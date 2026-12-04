@@ -21,18 +21,18 @@ Peak RSS is the largest peak resident set of a single module; aggregated RSS is 
 
 Nine operations ran; `modularize` did not complete. Instructions are that step's own share of the whole-project cost.
 
-| operation | what it does | instructions | peak RSS | aggregated RSS | build disk |
-|---|---|---|---|---|---|
-| dead_modules | deletes modules no root reaches | **−3.91%** (74 modules, 26,013 lines) | — | — | — |
-| dead_commands | deletes inert commands (`#check`, …) | 0 (none outside roots) | — | — | — |
-| dead_theorems | deletes theorems and definitions nothing kept reaches | **−14.23%** (11,253 in 1,413 files) | — | — | — |
-| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `grind` → `tauto`, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | **−3.07%** (2,016 edits in 684 files) | — | — | — |
-| modularize | turns `NavierStokes` and `Euler` into `module` files | not included (see below) | — | — | — |
-| merge | folds thin wrapper modules into what they wrap | −0.12% (13 wrappers) | — | — | — |
-| imports | gives each file the exact set of imported modules it uses | −0.57% (8,652 edits in 1,583 files) | — | — | — |
-| dead_modules (second pass) | deletes what the import edits orphaned | −0.02% (1 module) | — | — | — |
-| instances | adds shortcut instances for slow, repeated typeclass searches | −0.54% (2 shortcuts, 234.4G → 193.3G on those modules) | — | — | — |
-| kernel | re-proves slowly checked `rfl`s | 0 (no slow check above the threshold) | 4.76 / 7.26 GiB | 9,787 GB | 8.46 GB (−11.6%) |
+| operation | what it does | edits | instructions | peak RSS | aggregated RSS | build disk |
+|---|---|---|---|---|---|---|
+| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | **−3.91%** | — | — | — |
+| dead_commands | deletes inert commands (`#check`, …) | none outside the roots | 0 | — | — | — |
+| dead_theorems | deletes theorems and definitions nothing kept reaches | 11,253 in 1,413 files | **−14.23%** | — | — | — |
+| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `grind` → `tauto`, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,016 edits in 684 files | **−3.07%** | — | — | — |
+| modularize | turns `NavierStokes` and `Euler` into `module` files | not included (see below) | — | — | — | — |
+| merge | folds thin wrapper modules into what they wrap | 13 wrappers | −0.12% | — | — | — |
+| imports | gives each file the exact set of imported modules it uses | 8,652 edits in 1,583 files | −0.57% | — | — | — |
+| dead_modules (second pass) | deletes what the import edits orphaned | 1 module | −0.02% | — | — | — |
+| instances | adds shortcut instances for slow, repeated typeclass searches | 2 shortcuts | −0.54% | — | — | — |
+| kernel | re-proves slowly checked `rfl`s | none above the threshold | 0 | 4.76 / 7.26 GiB | 9,787 GB | 8.46 GB (−11.6%) |
 
 Memory and disk were measured at base and final only; base: peak RSS 7.22 / 7.40 GiB, aggregated 10,057 GB, disk 9.57 GB.
 
