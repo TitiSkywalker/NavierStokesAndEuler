@@ -1,0 +1,156 @@
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/01-dead_modules/changes.patch
+empty: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/02-dead_commands/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/03-dead_theorems/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/04-speedup_trials/changes.patch
+empty: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/05-modularize-NavierStokes,Euler/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/06-merge/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/07-imports/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/08-dead_modules/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/09-instances/changes.patch
+empty: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/10-kernel/changes.patch
+ROUNDTRIP IDENTICAL
+rm: cannot remove '/data/liguchan/Lean/Treant/local/ns-e2e2/final/tree/.lake/build/ir/Euler': Directory not empty
+rc=1 wall=.038439376 sorry=0 load=127.06
+1,8c1,25
+< NavierStokes.ComparatorSolution	NavierStokes.Comparator.navier_stokes_breakdown_R3	NavierStokes.ComparatorSolution	984145253874841999	Classical.choice,Quot.sound,propext
+< NavierStokes.ComparatorSolution	NavierStokes.Comparator.navier_stokes_breakdown_periodic	NavierStokes.ComparatorSolution	12874947029694932106	Classical.choice,Quot.sound,propext
+< Euler.Solution	Euler.euler_breakdown_R3	Euler.Solution	4429473085740034623	Classical.choice,Quot.sound,propext
+< Euler.Solution	Euler.exists_compact_smooth_euler_singularity	Euler.Solution	3089092246438130756	Classical.choice,Quot.sound,propext
+< ComparatorChallenges.NavierStokes	NavierStokes.Comparator.navier_stokes_breakdown_R3	ComparatorChallenges.NavierStokes	984145253874841999	Classical.choice,Quot.sound,propext,sorryAx
+< ComparatorChallenges.NavierStokes	NavierStokes.Comparator.navier_stokes_breakdown_periodic	ComparatorChallenges.NavierStokes	12874947029694932106	Classical.choice,Quot.sound,propext,sorryAx
+< ComparatorChallenges.Euler	Euler.euler_breakdown_R3	ComparatorChallenges.Euler	4429473085740034623	Classical.choice,Quot.sound,propext,sorryAx
+< ComparatorChallenges.Euler	Euler.exists_compact_smooth_euler_singularity	ComparatorChallenges.Euler	917384310807907022	Classical.choice,Quot.sound,propext,sorryAx
+---
+> ComparatorChallenges.Euler	uncaught exception: unknown module prefix 'ComparatorChallenges'
+> ComparatorChallenges.Euler	
+> ComparatorChallenges.Euler	No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> ComparatorChallenges.Euler	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> ComparatorChallenges.Euler	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> NavierStokes.ComparatorSolution	uncaught exception: unknown module prefix 'NavierStokes'
+> NavierStokes.ComparatorSolution	
+> NavierStokes.ComparatorSolution	No directory 'NavierStokes' or file 'NavierStokes.olean' in the search path entries:
+> NavierStokes.ComparatorSolution	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> NavierStokes.ComparatorSolution	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> Euler.Solution	uncaught exception: unknown module prefix 'Euler'
+> Euler.Solution	
+> Euler.Solution	No directory 'Euler' or file 'Euler.olean' in the search path entries:
+> Euler.Solution	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> Euler.Solution	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> ComparatorChallenges.NavierStokes	uncaught exception: unknown module prefix 'ComparatorChallenges'
+> ComparatorChallenges.NavierStokes	
+> ComparatorChallenges.NavierStokes	No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> ComparatorChallenges.NavierStokes	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> ComparatorChallenges.NavierStokes	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> ComparatorChallenges.Euler	uncaught exception: unknown module prefix 'ComparatorChallenges'
+> ComparatorChallenges.Euler	
+> ComparatorChallenges.Euler	No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> ComparatorChallenges.Euler	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> ComparatorChallenges.Euler	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+1,4c1,5
+< 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+< 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+< /data/liguchan/tmp/ax-ATa0yG.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+< /data/liguchan/tmp/ax-ATa0yG.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+---
+> /data/liguchan/tmp/ax-Apn6eR.lean:1:0: error: unknown module prefix 'NavierStokes'
+> 
+> No directory 'NavierStokes' or file 'NavierStokes.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+6,9c7,11
+< /data/liguchan/tmp/ax-R7BWd5.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+< /data/liguchan/tmp/ax-R7BWd5.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+< 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+< 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+---
+> /data/liguchan/tmp/ax-A8u9XM.lean:1:0: error: unknown module prefix 'Euler'
+> 
+> No directory 'Euler' or file 'Euler.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+11,17c13,17
+< 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+< 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext,
+<  sorryAx,
+<  Classical.choice,
+<  Quot.sound]
+< /data/liguchan/tmp/ax-4qwI3d.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+< /data/liguchan/tmp/ax-4qwI3d.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+---
+> /data/liguchan/tmp/ax-WBdyTt.lean:1:0: error: unknown module prefix 'ComparatorChallenges'
+> 
+> No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+19,22c19,23
+< /data/liguchan/tmp/ax-oAuOpv.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+< /data/liguchan/tmp/ax-oAuOpv.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+< 'Euler.euler_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+< 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+---
+> /data/liguchan/tmp/ax-DVjfPC.lean:1:0: error: unknown module prefix 'ComparatorChallenges'
+> 
+> No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+files=2571 lines=478698 bytes=24470051 decls=37523 theorems=27028
+Quot.sound,propext
+< Euler.Solution	Euler.exists_compact_smooth_euler_singularity	Euler.Solution	3089092246438130756	Classical.choice,Quot.sound,propext
+< ComparatorChallenges.NavierStokes	NavierStokes.Comparator.navier_stokes_breakdown_R3	ComparatorChallenges.NavierStokes	984145253874841999	Classical.choice,Quot.sound,propext,sorryAx
+< ComparatorChallenges.NavierStokes	NavierStokes.Comparator.navier_stokes_breakdown_periodic	ComparatorChallenges.NavierStokes	12874947029694932106	Classical.choice,Quot.sound,propext,sorryAx
+< ComparatorChallenges.Euler	Euler.euler_breakdown_R3	ComparatorChallenges.Euler	4429473085740034623	Classical.choice,Quot.sound,propext,sorryAx
+< ComparatorChallenges.Euler	Euler.exists_compact_smooth_euler_singularity	ComparatorChallenges.Euler	917384310807907022	Classical.choice,Quot.sound,propext,sorryAx
+---
+> ComparatorChallenges.Euler	uncaught exception: unknown module prefix 'ComparatorChallenges'
+> ComparatorChallenges.Euler	
+> ComparatorChallenges.Euler	No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> ComparatorChallenges.Euler	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> ComparatorChallenges.Euler	/data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+1,4c1,5
+< 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+< 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+< /data/liguchan/tmp/ax-ATa0yG.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+< /data/liguchan/tmp/ax-ATa0yG.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+---
+> /data/liguchan/tmp/ax-s3l8ME.lean:1:0: error: unknown module prefix 'NavierStokes'
+> 
+> No directory 'NavierStokes' or file 'NavierStokes.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+6,9c7,11
+< /data/liguchan/tmp/ax-R7BWd5.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+< /data/liguchan/tmp/ax-R7BWd5.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+< 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+< 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+---
+> /data/liguchan/tmp/ax-zkuxJG.lean:1:0: error: unknown module prefix 'Euler'
+> 
+> No directory 'Euler' or file 'Euler.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+11,17c13,17
+< 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+< 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext,
+<  sorryAx,
+<  Classical.choice,
+<  Quot.sound]
+< /data/liguchan/tmp/ax-4qwI3d.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+< /data/liguchan/tmp/ax-4qwI3d.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+---
+> /data/liguchan/tmp/ax-4h610C.lean:1:0: error: unknown module prefix 'ComparatorChallenges'
+> 
+> No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+19,22c19,23
+< /data/liguchan/tmp/ax-oAuOpv.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+< /data/liguchan/tmp/ax-oAuOpv.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+< 'Euler.euler_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+< 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+---
+> /data/liguchan/tmp/ax-doGnW7.lean:1:0: error: unknown module prefix 'ComparatorChallenges'
+> 
+> No directory 'ComparatorChallenges' or file 'ComparatorChallenges.olean' in the search path entries:
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+> /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0/lib/lean
+files=2571 lines=478698 bytes=24470051 decls=37523 theorems=27028

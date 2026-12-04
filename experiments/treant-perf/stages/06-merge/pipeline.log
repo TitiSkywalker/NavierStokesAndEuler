@@ -1,0 +1,44 @@
+[2026-12-03T15:42:43Z INFO  treant_optim::base] extract plan: merge: asks forest (core,occurrences,needs); a cache miss extracts forest (core,occurrences,needs)
+[2026-12-03T15:42:43Z INFO  treant_optim::pipeline] == merge (step 1/1)
+[2026-12-03T15:42:43Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/Treant/local/ns-e2e2/work (forest (core,occurrences,needs))
+[2026-12-03T15:42:43Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-03T16:15:33Z INFO  treant_project::builder] import graph: 2585 files
+[2026-12-03T16:15:34Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs)): 1901 files unchanged, 684 to extract
+[2026-12-03T16:21:42Z INFO  treant_lean::extractor] Extracted 2585 files in 367.4s (sum of per-file times 18610.7s, speedup 50.65x on 256 workers)
+[2026-12-03T16:21:44Z INFO  treant_project::builder] forest: 39022 declarations, 395682 edges
+[2026-12-03T16:21:46Z INFO  treant_optim_project::merge] merge: 13 wrappers into 13 modules, 38 files redirected (round 0)
+lake build: 9709/11337 jobs (85%)
+lake build: 10204/11337 jobs (90%)
+lake build: 11295/11337 jobs (99%)
+[2026-12-03T16:37:47Z INFO  treant_optim::base] merge             ok       64 files     3302s  13/13 wrapper modules merged (0 skipped, 0 reverted)
+[2026-12-03T16:37:47Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
+    merge             ok       64 files     3302s  13/13 wrapper modules merged (0 skipped, 0 reverted)
+workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
+merge             ok       64 files     3302s  13/13 wrapper modules merged (0 skipped, 0 reverted)
+summary: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/summary.md
+	Command being timed: "./treant-047a613 optimize --config optimize.toml --copy-build -w 256 --step merge --report stages/06-merge/report-full.json"
+	User time (seconds): 35146.92
+	System time (seconds): 4719.61
+	Percent of CPU this job got: 1170%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 56:45.48
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9253912
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 163
+	Minor (reclaiming a frame) page faults: 512099131
+	Voluntary context switches: 12029909
+	Involuntary context switches: 16589662
+	Swaps: 0
+	File system inputs: 825832
+	File system outputs: 29686464
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+treant rc=0
+STAGE-DONE

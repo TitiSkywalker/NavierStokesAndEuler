@@ -1,0 +1,38 @@
+{
+ "modules": 2659,
+ "own_by_category": {
+  "hash": 127632,
+  "ilean": 131350562,
+  "ir": 31490679,
+  "olean": 1505554512,
+  "other": 0,
+  "setup": 7894027119,
+  "trace": 9194587
+ },
+ "own_by_suffix": {
+  ".c": 31490679,
+  ".c.hash": 42544,
+  ".ilean": 131350562,
+  ".ilean.hash": 42544,
+  ".olean": 1505554512,
+  ".olean.hash": 42544,
+  ".setup.json": 7894027119,
+  ".trace": 9194587
+ },
+ "own_total": 9571745091,
+ "packages": {
+  "Cli": 0,
+  "Comparator": 0,
+  "LeanSearchClient": 4937425,
+  "Qq": 20760058,
+  "aesop": 132195893,
+  "batteries": 390709536,
+  "importGraph": 5239311,
+  "lean4export": 0,
+  "mathlib": 6593224589,
+  "plausible": 13096825,
+  "proofwidgets": 20154469
+ },
+ "tree": "/data/liguchan/Lean/projects/NavierStokesAndEuler-fork",
+ "unattributed": 0
+}

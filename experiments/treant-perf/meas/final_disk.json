@@ -1,0 +1,38 @@
+{
+ "modules": 2571,
+ "own_by_category": {
+  "hash": 123408,
+  "ilean": 95647135,
+  "ir": 30896790,
+  "olean": 1199934920,
+  "other": 0,
+  "setup": 7120089395,
+  "trace": 9451623
+ },
+ "own_by_suffix": {
+  ".c": 30896790,
+  ".c.hash": 41136,
+  ".ilean": 95647135,
+  ".ilean.hash": 41136,
+  ".olean": 1199934920,
+  ".olean.hash": 41136,
+  ".setup.json": 7120089395,
+  ".trace": 9451623
+ },
+ "own_total": 8456143271,
+ "packages": {
+  "Cli": 0,
+  "Comparator": 0,
+  "LeanSearchClient": 4937425,
+  "Qq": 20760058,
+  "aesop": 132195893,
+  "batteries": 390709536,
+  "importGraph": 5239311,
+  "lean4export": 0,
+  "mathlib": 6593224589,
+  "plausible": 13096825,
+  "proofwidgets": 20154469
+ },
+ "tree": "/data/liguchan/Lean/Treant/local/ns-e2e2/final/tree",
+ "unattributed": 0
+}

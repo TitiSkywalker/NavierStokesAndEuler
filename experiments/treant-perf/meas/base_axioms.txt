@@ -1,0 +1,23 @@
+'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+/data/liguchan/tmp/ax-ATa0yG.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+/data/liguchan/tmp/ax-ATa0yG.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+rc=1 module=NavierStokes.ComparatorSolution
+/data/liguchan/tmp/ax-R7BWd5.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+/data/liguchan/tmp/ax-R7BWd5.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=1 module=Euler.Solution
+'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/data/liguchan/tmp/ax-4qwI3d.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+/data/liguchan/tmp/ax-4qwI3d.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+rc=1 module=ComparatorChallenges.NavierStokes
+/data/liguchan/tmp/ax-oAuOpv.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+/data/liguchan/tmp/ax-oAuOpv.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+'Euler.euler_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+rc=1 module=ComparatorChallenges.Euler

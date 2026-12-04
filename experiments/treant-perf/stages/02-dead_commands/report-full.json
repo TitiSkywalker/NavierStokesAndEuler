@@ -1,0 +1,25 @@
+{
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "treant": "treant-rs 0.1.0",
+ "config_hash": "4ba3eed845bf144936aa7aea07dc73e1bc2add4fd5cf321fbb478e7c696cb47a",
+ "steps": [
+  {
+   "name": "dead_commands",
+   "ok": true,
+   "summary": "0/0 inert commands removed in 0 files",
+   "changed": [],
+   "result": {
+    "found": 0,
+    "removed": 0,
+    "files": 0,
+    "reverted": [],
+    "ok": true
+   },
+   "error": null,
+   "seconds": 251.640373178,
+   "builds": 1,
+   "lines_removed": 0,
+   "lines_added": 0
+  }
+ ]
+}

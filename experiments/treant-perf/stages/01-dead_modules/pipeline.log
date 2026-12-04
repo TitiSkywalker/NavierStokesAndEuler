@@ -1,0 +1,40 @@
+[2026-12-03T12:15:16Z INFO  treant_optim::optimizer] copying /data/liguchan/Lean/projects/NavierStokesAndEuler-fork -> /data/liguchan/Lean/Treant/local/ns-e2e2/work
+[2026-12-03T12:15:17Z INFO  treant_optim::optimizer] copying /data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/build -> /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/build (reflink where supported)
+[2026-12-03T12:17:41Z INFO  treant_optim::base] extract plan: dead_modules: asks nothing; a cache miss extracts nothing
+[2026-12-03T12:17:41Z INFO  treant_optim::pipeline] == dead_modules (step 1/1)
+[2026-12-03T12:17:50Z INFO  treant_optim_project::dead_modules] dead modules: 74/2659 library modules dead, 2585 live (0 unreadable headers)
+[2026-12-03T12:17:50Z INFO  treant_optim_project::dead_modules] dead modules: deleted 74 files
+lake build: 11308/11350 jobs (99%)
+lake build: 10173/10465 jobs (97%)
+[2026-12-03T12:19:01Z INFO  treant_optim::base] dead_modules      ok       74 files       80s  74/2659 modules deleted (1382125 bytes, 0 restored, 1 builds)
+[2026-12-03T12:19:01Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
+    dead_modules      ok       74 files       80s  74/2659 modules deleted (1382125 bytes, 0 restored, 1 builds)
+workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
+dead_modules      ok       74 files       80s  74/2659 modules deleted (1382125 bytes, 0 restored, 1 builds)
+summary: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/summary.md
+	Command being timed: "./treant-047a613 optimize --config optimize.toml --copy-build -w 128 --step dead_modules --report stages/01-dead_modules/report-full.json"
+	User time (seconds): 77.54
+	System time (seconds): 93.12
+	Percent of CPU this job got: 75%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:45.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9247428
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 833
+	Minor (reclaiming a frame) page faults: 4957350
+	Voluntary context switches: 333627
+	Involuntary context switches: 135941
+	Swaps: 0
+	File system inputs: 70496
+	File system outputs: 18987008
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+treant rc=0
+STAGE-DONE

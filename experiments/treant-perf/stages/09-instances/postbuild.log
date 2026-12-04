@@ -1,0 +1,15 @@
+⚠ [11310/11336] Replayed ComparatorChallenges.NavierStokes
+warning: ComparatorChallenges/NavierStokes.lean:384:8: declaration uses `sorry`
+warning: ComparatorChallenges/NavierStokes.lean:391:8: declaration uses `sorry`
+⚠ [11311/11336] Replayed ComparatorChallenges.Euler
+warning: ComparatorChallenges/Euler.lean:197:8: declaration uses `sorry`
+warning: ComparatorChallenges/Euler.lean:282:8: declaration uses `sorry`
+ℹ [11316/11336] Replayed NavierStokes.ComparatorSolution
+info: NavierStokes/ComparatorSolution.lean:29:0: 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: NavierStokes/ComparatorSolution.lean:30:0: 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [11333/11336] Replayed Euler.Solution
+info: Euler/Solution.lean:73:0: 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Euler/Solution.lean:75:0: 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (11336 jobs).
+postbuild rc=0 sorry=4
+guard diff rc=0

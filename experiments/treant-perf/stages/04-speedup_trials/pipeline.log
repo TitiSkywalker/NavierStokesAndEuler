@@ -1,0 +1,59 @@
+[2026-12-03T13:05:46Z INFO  treant_optim::base] extract plan: speedup_trials: asks tactic_spans (core,occurrences,needs,tactics); a cache miss extracts tactic_spans (core,occurrences,needs,tactics)
+[2026-12-03T13:05:46Z INFO  treant_optim::pipeline] == speedup_trials (step 1/1)
+[2026-12-03T13:05:46Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/Treant/local/ns-e2e2/work (tactic_spans (core,occurrences,needs,tactics))
+[2026-12-03T13:05:46Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-03T13:05:54Z INFO  treant_project::builder] import graph: 2585 files
+[2026-12-03T13:05:54Z INFO  treant_lean::extractor] extraction cache (tactic_spans (core,occurrences,needs,tactics)): 0 files unchanged, 2585 to extract
+[2026-12-03T13:09:08Z INFO  treant_lean::extractor] Extracted 2585 files in 194.6s (sum of per-file times 26542.2s, speedup 136.42x on 256 workers)
+[2026-12-03T13:09:09Z INFO  treant_project::builder] forest: 39022 declarations, 395774 edges
+[2026-12-03T13:09:10Z INFO  treant_optim_tree::speedup::trials] speedup: screening 42069 candidates (1771 files)
+[2026-12-03T13:28:21Z INFO  treant_optim_tree::speedup::trials] speedup: screen: 6003 of 42069 candidates go on to be compiled; 36066 screen-failed; baselines of 953 files (3 runs each)
+[2026-12-03T13:35:04Z WARN  treant_optim_tree::speedup::trials] speedup: Euler/EulerProof.lean: 526 candidates × 87s baseline exceed the file budget (3600s); trying the first 41, skipping 485
+[2026-12-03T13:35:04Z INFO  treant_optim_tree::speedup::trials] speedup: 5518 trials
+[2026-12-03T13:44:31Z INFO  treant_optim_tree::speedup::trials] speedup: 5518/5518 trials; re-measuring 2762 promising ones (2 runs each)
+[2026-12-03T13:54:38Z INFO  treant_optim_tree::speedup::trials] speedup: Euler/PhysicalL2Scaling.lean: the 2 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:54:42Z INFO  treant_optim_tree::speedup::trials] speedup: Euler/WholeSpaceGaussianKernel.lean: the 2 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:54:52Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/CycleStateCoherence.lean: the 2 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:54:53Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/FlatCutoff.lean: the 2 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:54:58Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/ActualParticularDynamics.lean: the 2 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:55:07Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/ActualCycleCoherence.lean: the 4 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:55:08Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/WeightedRadialPrimitive.lean: the 2 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:55:08Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/ActualPhaseDefect.lean: the 4 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:55:22Z INFO  treant_optim_tree::speedup::trials] speedup: NavierStokes/CorrectionInitialization.lean: the 4 kept edits together are not a robust win; adding them one by one
+[2026-12-03T13:57:24Z INFO  treant_optim_tree::gate] speedup: pre-check: 684 files compiled, 0 restored
+[2026-12-03T13:57:24Z INFO  treant_optim_tree::gate] speedup: running lake build, round 1 (684 remaining)
+lake build: 8776/9137 jobs (96%)
+lake build: 11308/11350 jobs (99%)
+[2026-12-03T14:03:58Z INFO  treant_optim_tree::speedup] speedup: 2016 kept in 684 files -> /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/speedup/kept.jsonl
+[2026-12-03T14:04:22Z INFO  treant_optim::base] speedup_trials    ok      684 files     3515s  42069 candidates, 36066 screened out, 42069 tried, 2016 kept in 684 files (0 restored); by operator: drop-simp-arg: 39425 tried/3388 compiled/642 kept, nlinarith-linarith: 2082 tried/1267 compiled/1258 kept, simpa-term: 562 tried/281 compiled/116 kept; 1 files over the per-file budget (485 candidates skipped); /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/speedup/kept.jsonl
+[2026-12-03T14:04:22Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
+    speedup_trials    ok      684 files     3515s  42069 candidates, 36066 screened out, 42069 tried, 2016 kept in 684 files (0 restored); by operator: drop-simp-arg: 39425 tried/3388 compiled/642 kept, nlinarith-linarith: 2082 tried/1267 compiled/1258 kept, simpa-term: 562 tried/281 compiled/116 kept; 1 files over the per-file budget (485 candidates skipped); /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/speedup/kept.jsonl
+workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
+speedup_trials    ok      684 files     3515s  42069 candidates, 36066 screened out, 42069 tried, 2016 kept in 684 files (0 restored); by operator: drop-simp-arg: 39425 tried/3388 compiled/642 kept, nlinarith-linarith: 2082 tried/1267 compiled/1258 kept, simpa-term: 562 tried/281 compiled/116 kept; 1 files over the per-file budget (485 candidates skipped); /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/speedup/kept.jsonl
+summary: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/summary.md
+	Command being timed: "./treant-047a613 optimize --config optimize.toml --copy-build -w 256 --step speedup_trials --report stages/04-speedup_trials/report-full.json"
+	User time (seconds): 298759.47
+	System time (seconds): 31317.75
+	Percent of CPU this job got: 9324%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 58:59.76
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9801936
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2379
+	Minor (reclaiming a frame) page faults: 2753315599
+	Voluntary context switches: 115751557
+	Involuntary context switches: 104602002
+	Swaps: 0
+	File system inputs: 39856
+	File system outputs: 22745520
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+treant rc=0
+STAGE-DONE

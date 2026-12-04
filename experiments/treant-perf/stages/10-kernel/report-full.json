@@ -1,0 +1,19 @@
+{
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "treant": "treant-rs 0.1.0",
+ "config_hash": "a599310082d3f6ab4991a6361f689e4bdae9e2db49e60af51ebfa0af74825381",
+ "steps": [
+  {
+   "name": "kernel",
+   "ok": true,
+   "summary": "0 slow kernel checks in 0 modules, 0 projection lemmas, 0 other defeq statements, 0 fixed (--0 kernel heartbeats)",
+   "changed": [],
+   "result": null,
+   "error": null,
+   "seconds": 66.975962409,
+   "builds": 0,
+   "lines_removed": 0,
+   "lines_added": 0
+  }
+ ]
+}

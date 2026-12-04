@@ -1,0 +1,17 @@
+2582 modules in common; excluded (fail under sync elaboration): Euler.PacketJoinedResidualFields, Euler.PacketResidualTailActual, Euler.PacketSourceResidualFields
+/data/liguchan/Lean/Treant/local/ns-e2e2/det/base: modules=2659 total=6.4488e+13 (+0.00%) imports=1.6233e+13 (+0.00%) elab=4.8254e+13 (+0.00%)
+/data/liguchan/Lean/Treant/local/ns-e2e2/det/s01: modules=2585 total=6.4485e+13 (-0.00%) imports=1.6231e+13 (-0.01%) elab=4.8254e+13 (-0.00%)
+per-module peak RSS (single-thread, wait4 ru_maxrss) over the same modules:
+  /data/liguchan/Lean/Treant/local/ns-e2e2/det/base: max=7.05 GiB (NavierStokes) p50=3.76 GiB p99=6.88 GiB sum=9638.72 GiB (+0.00%)
+  /data/liguchan/Lean/Treant/local/ns-e2e2/det/s01: max=7.05 GiB (NavierStokes) p50=3.76 GiB p99=6.96 GiB sum=9607.18 GiB (-0.33%)
+top 8 changed modules, /data/liguchan/Lean/Treant/local/ns-e2e2/det/s01 vs /data/liguchan/Lean/Treant/local/ns-e2e2/det/base:
+  -3.7295e+09 (-1.07%)  NavierStokes.CorrectionInitialization
+  +1.1385e+09 (+0.77%)  NavierStokes.ActualSignedStageControls
+  +8.6765e+08 (+0.31%)  NavierStokes.ActualSignedPhysicalBinding
+  +7.1704e+08 (+0.44%)  NavierStokes.ActualMeanPhysicalData
+  -4.2423e+08 (-0.14%)  NavierStokes.ActualCandidateConstruction
+  +4.0403e+08 (+0.36%)  NavierStokes.ActualParticularCoherence
+  -3.1064e+08 (-0.22%)  Euler.PacketTimeWordGluing
+  -3.0608e+08 (-0.10%)  NavierStokes.ActualReferenceRebase
+only in /data/liguchan/Lean/Treant/local/ns-e2e2/det/base: 74 modules (Euler.BaseFirstPacketChoiceNoOptions, Euler.BaseFirstPacketEvolutionNoOptions, Euler.BaseInductionStageNoOptions, Euler.GevreyGeneratingDerivativesNoOptions, Euler.LpCylinderCoefficientTimeInvestigation, ...)
+/data/liguchan/Lean/Treant/local/ns-e2e2/work: 2585 modules, total 6.4485e+13 instructions:u over 2582; 3 failed under sync elaboration (excluded): Euler.PacketJoinedResidualFields, Euler.PacketResidualTailActual, Euler.PacketSourceResidualFields

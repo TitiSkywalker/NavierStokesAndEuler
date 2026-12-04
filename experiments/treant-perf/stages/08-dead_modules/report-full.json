@@ -1,0 +1,30 @@
+{
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "treant": "treant-rs 0.1.0",
+ "config_hash": "ef2599076b392002d9d5c12413c92aff5a81f5b60b5dd608429d627888f46c37",
+ "steps": [
+  {
+   "name": "dead_modules",
+   "ok": true,
+   "summary": "1/2572 modules deleted (745 bytes, 0 restored, 1 builds)",
+   "changed": [
+    "Euler/DevelopmentBridge.lean"
+   ],
+   "result": {
+    "planned": 1,
+    "removed": [
+     "Euler/DevelopmentBridge.lean"
+    ],
+    "restored": [],
+    "bytes_removed": 745,
+    "rounds": 1,
+    "ok": true
+   },
+   "error": null,
+   "seconds": 29.389599868,
+   "builds": 2,
+   "lines_removed": 26,
+   "lines_added": 0
+  }
+ ]
+}
