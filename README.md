@@ -1,6 +1,6 @@
 # Treant performance run: how this tree was optimized
 
-> **What this is.** Treant is an optimizer for Lean projects. This fork holds its result on this project, one branch per optimization step, each on top of the one before, starting from `f9e8bc5` (2,659 Lean files). Every number below is instructions retired by Lean's own elaboration, measured module by module, so it does not depend on machine load. The original README of the project is at the bottom.
+> **What this is.** Treant is an optimizer for Lean projects. This fork holds its result on this project, one branch per optimization step, each on top of the one before, starting from `f9e8bc5` (2,659 Lean files). Every number below is instructions retired by Lean's own elaboration, measured module by module, so it does not depend on machine load. The project's own README is linked at the bottom.
 
 ## Result
 
