@@ -8,10 +8,10 @@
 
 | tree | total | import loading | elaboration |
 |---|---|---|---|
-| `f9e8bc5` (base) | 6.7106e13 | 1.6857e13 (25.1%) | 5.0269e13 |
-| **final (`treant/10-kernel`)** | **5.2878e13 (−21.20%)** | 1.5853e13 (−5.96%) | 3.7025e13 (−26.35%) |
+| `f9e8bc5` (base) | 67.11T | 16.86T (25.1%) | 50.27T |
+| **final (`treant/10-kernel`)** | **52.88T (−21.20%)** | 15.85T (−5.96%) | 37.02T (−26.35%) |
 
-A full `lake build NavierStokes Euler ComparatorChallenges` falls from 72.68e12 to 56.53e12 instructions (−22.22%); its wall time, 605 s to 373 s, is logistics, not a result.
+A full `lake build NavierStokes Euler ComparatorChallenges` falls from 72.68T to 56.53T instructions (−22.22%); its wall time, 605 s to 373 s, is logistics, not a result.
 
 Memory and disk move the same way:
 
@@ -22,7 +22,7 @@ Memory and disk move the same way:
 | the project's own `.lake/build` | 9.57 GB | 8.46 GB | −11.6% |
 | source lines | 641,332 | 478,698 | −25.4% |
 
-**How it is measured.** Each module is re-elaborated alone, on one thread, with synchronous elaboration (`lean -j1 -DElab.async=false` plus the lakefile's options) against the tree's own compiled files, under `perf stat -e instructions:u`; the imports column repeats that for the header alone, and elaboration is the difference. Repeat runs agree within ±0.02%. Three Euler modules, `Euler.PacketJoinedResidualFields`, `Euler.PacketResidualTailActual` and `Euler.PacketSourceResidualFields`, fail under synchronous elaboration in the base tree (the final tree elaborates them, for 2.21e10); excluding them from both trees gives 5.2856e13, −21.24%. Memory is each `lean` run's peak RSS from `wait4` on the same single-thread run; disk is the project's own artifacts by category, with the packages (Mathlib) counted apart, 7.18 GB and identical on both sides. Both are load-independent.
+**How it is measured.** Each module is re-elaborated alone, on one thread, with synchronous elaboration (`lean -j1 -DElab.async=false` plus the lakefile's options) against the tree's own compiled files, under `perf stat -e instructions:u`; the imports column repeats that for the header alone, and elaboration is the difference. Repeat runs agree within ±0.02%. Three Euler modules, `Euler.PacketJoinedResidualFields`, `Euler.PacketResidualTailActual` and `Euler.PacketSourceResidualFields`, fail under synchronous elaboration in the base tree (the final tree elaborates them, for 22.1G); excluding them from both trees gives 52.86T, −21.24%. Memory is each `lean` run's peak RSS from `wait4` on the same single-thread run; disk is the project's own artifacts by category, with the packages (Mathlib) counted apart, 7.18 GB and identical on both sides. Both are load-independent.
 
 ## What was optimized
 
@@ -67,7 +67,7 @@ Every stage is a branch, each one build-gated and statement-guarded before it wa
 | 09 | `treant/09-instances` | instances | 2 shortcuts | −0.54% | −21.11% |
 | 10 | `treant/10-kernel` | kernel | 0 | 0 | −21.11% |
 
-The work tree ends at 5.2942e13; the patches replayed on a fresh clone and rebuilt from scratch measure 5.2878e13, 0.12% lower, the difference between an incrementally built tree and a clean one. `treant/baseline` is a build of `f9e8bc5` itself.
+The work tree ends at 52.94T; the patches replayed on a fresh clone and rebuilt from scratch measure 52.88T, 0.12% lower, the difference between an incrementally built tree and a clean one. `treant/baseline` is a build of `f9e8bc5` itself.
 
 ## Per module
 
@@ -86,7 +86,7 @@ The work tree ends at 5.2942e13; the patches replayed on a fresh clone and rebui
 | `NavierStokes.ActualCandidateConstruction` | 313G | 230G | −26.8% |
 | `NavierStokes.OutgoingEntranceCone` | 172G | 88.8G | −48.4% |
 
-171 modules got more expensive, by 1.65e11 in total. The six largest rises all absorbed a wrapper module, so their figure now includes the wrapper's cost:
+171 modules got more expensive, by 165G in total. The six largest rises all absorbed a wrapper module, so their figure now includes the wrapper's cost:
 
 | module | base | final | change | why |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ The work tree ends at 5.2942e13; the patches replayed on a fresh clone and rebui
 ## Verification
 
 - **Round trip.** The seven non-empty stage patches, applied in order to a fresh clone of `f9e8bc5`, reproduce the work tree byte for byte (`ROUNDTRIP IDENTICAL`); the steps that edited nothing contribute no patch.
-- **Build.** A from-scratch `lake build NavierStokes Euler ComparatorChallenges` on that tree is green: rc=0, 11,336 jobs, 56.53e12 instructions:u, 373 s.
+- **Build.** A from-scratch `lake build NavierStokes Euler ComparatorChallenges` on that tree is green: rc=0, 11,336 jobs, 56.53T instructions:u, 373 s.
 - **Statements.** The statement guard of the four kept comparator theorems is byte-equal to base, in every root module that defines them.
 - **Axioms.** Identical to base: `[propext, Classical.choice, Quot.sound]` in the solution modules; the two challenge modules keep their by-design `sorryAx`.
 - **`sorry`.** Four warnings, all in `ComparatorChallenges/{NavierStokes,Euler}.lean`, the same declarations as base.
