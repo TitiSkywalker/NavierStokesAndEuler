@@ -55,22 +55,9 @@ theorem endpointCoordinate_supported (t : Icc (0 : ℝ) T) :
     (D.velocityPath_supported P S hS (D.endpointForcing P Y)
       (D.endpointForcing_supported P S hS Y hY) t)
 
-theorem endpointAcceleration_supported (t : Icc (0 : ℝ) T) :
-    D.endpointAcceleration P Y t ∈ Supported P U S hS := by
-  rw [D.endpointAcceleration_eq_forced P Y,ContinuousMap.neg_apply]
-  exact (Supported P U S hS).neg_mem
-    (D.accelerationPath_supported P S hS (D.endpointForcing P Y)
-      (D.endpointForcing_supported P S hS Y hY) t)
-
 theorem endpointVelocity_supported (t : Icc (0 : ℝ) T) :
     D.endpointVelocity P Y t ∈ Supported P E S hS :=
   D.frame_supported P S hS _ (D.endpointCoordinate_supported P S hS Y hY t) t
-
-theorem endpointDerivative_supported (t : Icc (0 : ℝ) T) :
-    D.endpointDerivative P Y t ∈ Supported P E S hS :=
-  (Supported P E S hS).add_mem
-    (D.frameDerivative_supported P S hS _ (D.endpointCoordinate_supported P S hS Y hY t) t)
-    (D.frame_supported P S hS _ (D.endpointAcceleration_supported P S hS Y hY t) t)
 
 end Support
 
@@ -90,23 +77,10 @@ theorem endpointCoordinate_mean_zero (t : Icc (0 : ℝ) T) :
   rw [D.endpointCoordinate_eq_const_sub P Y t,map_sub,map_smul,hY,smul_zero,
     D.velocityPath_mean_zero P (D.endpointForcing P Y) (D.endpointForcing_mean_zero P Y hY) t,sub_zero]
 
-theorem endpointAcceleration_mean_zero (t : Icc (0 : ℝ) T) :
-    average P (D.endpointAcceleration P Y t) = 0 := by
-  rw [D.endpointAcceleration_eq_forced P Y,ContinuousMap.neg_apply,map_neg,
-    D.accelerationPath_mean_zero P (D.endpointForcing P Y) (D.endpointForcing_mean_zero P Y hY) t,neg_zero]
-
 theorem endpointVelocity_mean_zero (t : Icc (0 : ℝ) T) :
     average P (D.endpointVelocity P Y t) = 0 := by
   change average P (fullOperatorMap P (D.Q t) (D.endpointCoordinate P Y t)) = 0
   rw [average_fullOperator,D.endpointCoordinate_mean_zero P Y hY t,map_zero]
-
-theorem endpointDerivative_mean_zero (t : Icc (0 : ℝ) T) :
-    average P (D.endpointDerivative P Y t) = 0 := by
-  change average P (fullOperatorMap P (D.Q₁ t) (D.endpointCoordinate P Y t)+
-    fullOperatorMap P (D.Q t) (D.endpointAcceleration P Y t)) = 0
-  rw [map_add,average_fullOperator,average_fullOperator,
-    D.endpointCoordinate_mean_zero P Y hY t,D.endpointAcceleration_mean_zero P Y hY t,
-    map_zero,map_zero,add_zero]
 
 end Mean
 

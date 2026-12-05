@@ -44,9 +44,6 @@ theorem zero_of_not_mem (hf : Shell a b f) (n : ℕ) (x : Point P)
   by_contra hn
   exact hx (hf.supported n hn)
 
-theorem zero : Shell a b (0 : ScalarField (Point P)) :=
-  ⟨fun _ => contDiff_const, fun _ _ hx => (hx rfl).elim⟩
-
 theorem add (hf : Shell a b f) (hg : Shell a b g) : Shell a b (f + g) := by
   refine ⟨fun n => (hf.smooth n).add (hg.smooth n), ?_⟩
   intro n x hx
@@ -60,11 +57,6 @@ theorem neg (hf : Shell a b f) : Shell a b (-f) := by
 
 theorem sub (hf : Shell a b f) (hg : Shell a b g) : Shell a b (f - g) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
-
-theorem mul (hf : Shell a b f) (hg : Shell a b g) : Shell a b (f * g) := by
-  refine ⟨fun n => (hf.smooth n).mul (hg.smooth n), ?_⟩
-  intro n x hx
-  exact hf.supported n (left_ne_zero_of_mul hx)
 
 theorem band_mul (hf : Shell a b f) (c : ℕ → ℝ) :
     Shell a b (fun n x => c n * f n x) := by
@@ -97,27 +89,12 @@ theorem coefficient_mul (hf : Shell a b f) (ha : 0 < a)
   · have hpos : x ∈ positiveDomain (P := P) := ha.trans_le (le_of_not_gt hx)
     exact ((hg n).contDiffAt (positiveDomain_open.mem_nhds hpos)).mul (hf.smooth n).contDiffAt
 
-theorem mul_coefficient (hf : Shell a b f) (ha : 0 < a)
-    (hg : SmoothOn (positiveDomain (P := P)) g) : Shell a b (f * g) := by
-  simpa only [mul_comm] using hf.coefficient_mul ha hg
-
-theorem smoothOn (hf : Shell a b f) (U : Set (Point P)) : SmoothOn U f :=
-  fun n => (hf.smooth n).contDiffOn
-
 end Shell
 
 structure ShellTriple (a b : ℝ) (m : Triple (Point P)) : Prop where
   radial : Shell a b m.radial
   angular : Shell a b m.angular
   axial : Shell a b m.axial
-
-theorem ShellTriple.updated {a b : ℝ} {m h : Triple (Point P)}
-    (hm : ShellTriple a b m) (hh : ShellTriple a b h) : ShellTriple a b (updated m h) :=
-  ⟨hm.radial.add hh.radial, hm.angular.add hh.angular, hm.axial.add hh.axial⟩
-
-theorem ShellTriple.smooth {a b : ℝ} {m : Triple (Point P)}
-    (hm : ShellTriple a b m) (U : Set (Point P)) : SmoothTriple U m :=
-  ⟨hm.radial.smoothOn U, hm.angular.smoothOn U, hm.axial.smoothOn U⟩
 
 /-- The radial chart has its actual radius and a coefficient smooth on the
 physical positive radial region. No estimate on a residual is assumed. -/
@@ -169,43 +146,6 @@ section FluxSupport
 variable {a b : ℝ} (ha : 0 < a) {base m h : Triple (Point P)}
   (hb : SmoothTriple (positiveDomain (P := P)) base)
   (hm : ShellTriple a b m) (hh : ShellTriple a b h)
-
-include ha hb hm in
-theorem thetaAxial_shell : Shell a b (thetaAxial base m) :=
-  ((hm.angular.coefficient_mul ha hb.axial).add
-    (hm.axial.coefficient_mul ha hb.angular)).add (hm.axial.mul hm.angular)
-
-include ha hb hm in
-theorem axialAxial_shell : Shell a b (axialAxial base m) :=
-  ((hm.axial.coefficient_mul ha hb.axial).smul 2).add (hm.axial.mul hm.axial)
-
-include ha hb hm in
-theorem axialRadial_shell : Shell a b (axialRadial base m) :=
-  ((hm.axial.coefficient_mul ha hb.radial).add
-    (hm.radial.mul_coefficient ha hb.axial)).add (hm.radial.mul hm.axial)
-
-include ha hb hm in
-theorem radialRadial_shell : Shell a b (radialRadial base m) :=
-  ((hm.radial.coefficient_mul ha hb.radial).smul 2).add (hm.radial.mul hm.radial)
-
-include ha hb hm in
-theorem radialAngular_shell : Shell a b (radialAngular base m) :=
-  ((hm.angular.coefficient_mul ha hb.angular).smul 2).add (hm.angular.mul hm.angular)
-
-include ha hb hm in
-theorem gr_shell {o : Operators (Point P)} (ho : PositiveOperators o)
-    (W : Fin 3 → Fin 3 → ScalarField (Point P)) (hW : ∀ i j, Shell a b (W i j)) :
-    Shell a b (gr o base m W) := by
-  exact (((((hm.radial.time o).add
-    (((radialRadial_shell ha hb hm).add (hW 0 0)).radialDiv ha ho 1)).add
-    (((axialRadial_shell ha hb hm).add (hW 2 0)).dz o)).sub
-    (((radialAngular_shell ha hb hm).add (hW 1 1)).inv_mul ha ho)).sub
-    (hm.radial.viscosity ha ho 1)).neg
-
-include ha hb hh in
-theorem leadingRadial_shell {o : Operators (Point P)} (ho : PositiveOperators o) :
-    Shell a b (leadingRadial o base h) :=
-  (((hh.angular.coefficient_mul ha hb.angular).smul 2).inv_mul ha ho)
 
 end FluxSupport
 
@@ -261,40 +201,10 @@ theorem barMoment_sub {a b : ℝ} {f g : ScalarField (Point P)}
   exact integral_sub (hf.barIntegrable k n p) (hg.barIntegrable k n p)
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem barMoment_smul (c : ℝ) (f : ScalarField (Point P)) (k : ℕ) :
-    barMoment k (c • f) = c • barMoment k f := by
-  funext n p
-  change PressureStream.pressureMass (fun x => x.1 ^ k * (c * f n x)) p =
-    c * PressureStream.pressureMass (fun x => x.1 ^ k * f n x) p
-  have he : (fun x : Point P => x.1 ^ k * (c * f n x)) =
-      (fun x => c * (x.1 ^ k * f n x)) := by funext x; ring
-  rw [he]
-  simp only [PressureStream.pressureMass, PressureStream.torusAverage, PressureStream.torusInner,
-    intervalIntegral.integral_const_mul, integral_const_mul]
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 @[simp] theorem barMoment_zero (k : ℕ) : barMoment k (0 : ScalarField (Point P)) = 0 := by
   funext n p
   simp [barMoment, CorrectionState.radialMoment, PressureStream.pressureMass,
     PressureStream.torusAverage, PressureStream.torusInner]
-
-theorem barMoment_mem
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) {α : ℝ} {f : ScalarField (Point P)}
-    (hf : Shell a b f)
-    (hclass : MeanClass
-      (WeightedRadialPrimitive.logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α f)
-    (k : ℕ) :
-    UnweightedClass (MeanMomentBounds.slowStripData (D := P) ε S hε hεone hS) α (barMoment k f) := by
-  have h := MeanMomentBounds.meanClass_radialMoment ha hab hcL hcR ε S hε hεone hS
-    hf.smooth hf.supported hclass k
-  have he : barMoment k f = fun n =>
-      IntegratedMeanBalances.radialMoment k (PressureStream.torusAverage (f n)) := by
-    funext n p
-    exact barMoment_apply k f n p
-  rw [he]
-  exact h
 
 /-! ## Literal changes, linear rows, and explicit nonlinear remainders -/
 
@@ -345,31 +255,6 @@ noncomputable def remainders (o : Operators (Point P)) (base m h : Triple (Point
     barMoment 1 (axialQuadratic m h) n p -
       (1 / 2) * barMoment 2 (actualRadialError o base m h W) n p]
 
-theorem thetaQuadratic_shell {a b : ℝ} {m h : Triple (Point P)}
-    (hm : ShellTriple a b m) (hh : ShellTriple a b h) : Shell a b (thetaQuadratic m h) :=
-  ((hm.axial.mul hh.angular).add (hh.axial.mul hm.angular)).add (hh.axial.mul hh.angular)
-
-theorem axialQuadratic_shell {a b : ℝ} {m h : Triple (Point P)}
-    (hm : ShellTriple a b m) (hh : ShellTriple a b h) : Shell a b (axialQuadratic m h) :=
-  ((hm.axial.mul hh.axial).smul 2).add (hh.axial.mul hh.axial)
-
-theorem thetaLeading_shell {a b : ℝ} (ha : 0 < a) {base h : Triple (Point P)}
-    (hb : SmoothTriple positiveDomain base) (hh : ShellTriple a b h) :
-    Shell a b (thetaLeading base h) :=
-  (hh.angular.coefficient_mul ha hb.axial).add (hh.axial.coefficient_mul ha hb.angular)
-
-theorem axialLeading_shell {a b : ℝ} (ha : 0 < a) {base h : Triple (Point P)}
-    (hb : SmoothTriple positiveDomain base) (hh : ShellTriple a b h) :
-    Shell a b (axialLeading base h) := (hh.axial.coefficient_mul ha hb.axial).smul 2
-
-theorem actualRadialError_shell {a b : ℝ} (ha : 0 < a) {o : Operators (Point P)}
-    (ho : PositiveOperators o) {base m h : Triple (Point P)}
-    (hb : SmoothTriple positiveDomain base) (hm : ShellTriple a b m) (hh : ShellTriple a b h)
-    (W : Fin 3 → Fin 3 → ScalarField (Point P)) (hW : ∀ i j, Shell a b (W i j)) :
-    Shell a b (actualRadialError o base m h W) :=
-  ((gr_shell ha hb (hm.updated hh) ho W hW).sub
-    (gr_shell ha hb hm ho W hW)).sub (leadingRadial_shell ha hb hh ho)
-
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 theorem thetaAxial_update_split (base m h : Triple (Point P))
     (W : Fin 3 → Fin 3 → ScalarField (Point P)) :
@@ -395,19 +280,6 @@ theorem radial_update_split (o : Operators (Point P)) (base m h : Triple (Point 
       gr o base m W + leadingRadial o base h + actualRadialError o base m h W := by
   unfold actualRadialError
   abel
-
-/-- The complete equation-(32) remainder: slow/fast time, radial transport,
-axial transport, old/new angular products, and viscosity are retained. -/
-theorem actualRadialError_eq_formula {U : Set (Point P)} (hU : IsOpen U)
-    (o : Operators (Point P)) (ha : ContDiffOn ℝ ∞ o.radialProfile U)
-    {base m h : Triple (Point P)} (hb : SmoothTriple U base)
-    (hm : SmoothTriple U m) (hh : SmoothTriple U h)
-    (W : Fin 3 → Fin 3 → ScalarField (Point P)) (hW : ∀ i j, SmoothOn U (W i j)) :
-    Agree U (actualRadialError o base m h W) (radialRemainder o base m h) := by
-  intro n x hx
-  have he := gr_change hU o ha hb hm hh W hW n hx
-  simp only [actualRadialError, Pi.add_apply, Pi.sub_apply] at he ⊢
-  linarith
 
 section RemainderClasses
 
@@ -448,80 +320,7 @@ variable {a b : ℝ} (ha : 0 < a) {o : Operators (Point P)} (hop : PositiveOpera
   (hm : ShellTriple a b m) (hh : ShellTriple a b h)
   (W : Fin 3 → Fin 3 → ScalarField (Point P)) (hW : ∀ i j, Shell a b (W i j))
 
-include ha hop hb hm hh hW in
-theorem pressureDefect_update :
-    pressureDefect o base (updated m h) W = pressureDefect o base m W +
-      barMoment 0 (leadingRadial o base h) + barMoment 0 (actualRadialError o base m h W) := by
-  have h0 := gr_shell ha hb hm hop W hW
-  have hl := leadingRadial_shell ha hb hh hop
-  have hr := actualRadialError_shell ha hop hb hm hh W hW
-  unfold pressureDefect
-  rw [radial_update_split, barMoment_add (h0.add hl) hr, barMoment_add h0 hl]
-
-include ha hb hm hh hW in
-theorem thetaDefect_update :
-    thetaDefect base (updated m h) W = thetaDefect base m W +
-      barMoment 2 (thetaLeading base h) + barMoment 2 (thetaQuadratic m h) := by
-  have h0 := (thetaAxial_shell ha hb hm).add (hW 2 1)
-  have hl := thetaLeading_shell ha hb hh
-  have hr := thetaQuadratic_shell hm hh
-  unfold thetaDefect
-  rw [thetaAxial_update_split, barMoment_add (h0.add hl) hr, barMoment_add h0 hl]
-
-include ha hop hb hm hh hW in
-theorem axialDefect_update :
-    axialDefect o base (updated m h) W = axialDefect o base m W +
-      (barMoment 1 (axialLeading base h) - (1 / 2 : ℝ) • barMoment 2 (leadingRadial o base h)) +
-      (barMoment 1 (axialQuadratic m h) -
-        (1 / 2 : ℝ) • barMoment 2 (actualRadialError o base m h W)) := by
-  have hz0 := (axialAxial_shell ha hb hm).add (hW 2 2)
-  have hzl := axialLeading_shell ha hb hh
-  have hzr := axialQuadratic_shell hm hh
-  have hr0 := gr_shell ha hb hm hop W hW
-  have hrl := leadingRadial_shell ha hb hh hop
-  have hrr := actualRadialError_shell ha hop hb hm hh W hW
-  unfold axialDefect
-  rw [axialAxial_update_split, radial_update_split,
-    barMoment_add (hz0.add hzl) hzr, barMoment_add hz0 hzl,
-    barMoment_add (hr0.add hrl) hrr, barMoment_add hr0 hrl]
-  simp only [smul_add]
-  abel
-
-include ha hop hb hm hh hW in
-/-- Every defect changes by the exact row (35) and its explicitly computed
-remainder.  No estimate or cancellation is a premise of this identity. -/
-theorem defects_update :
-    defects o base (updated m h) W =
-      defects o base m W + linearRows o base h + remainders o base m h W := by
-  have hp := pressureDefect_update ha hop hb hm hh W hW
-  have ht := thetaDefect_update ha hb hm hh W hW
-  have hz := axialDefect_update ha hop hb hm hh W hW
-  funext n p i
-  fin_cases i <;>
-    simp [defects, linearRows, remainders, hp, ht, hz, Pi.add_apply, Pi.sub_apply, smul_eq_mul]
-
-include ha hop hb hm hh hW in
-theorem defects_after_solved_rows
-    (hrows : linearRows o base h = -defects o base m W) :
-    defects o base (updated m h) W = remainders o base m h W := by
-  rw [defects_update ha hop hb hm hh W hW, hrows]
-  simp
-
 end ExactMoments
-
-theorem unweighted_sub {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData D} {α : ℝ} {f g : ScalarField D}
-    (hf : UnweightedClass s α f) (hg : UnweightedClass s α g) :
-    UnweightedClass s α (f - g) := by
-  have hn : UnweightedClass s α (-g) := by
-    exact hg.map (-ContinuousLinearMap.id ℝ ℝ)
-  simp only [sub_eq_add_neg]
-  exact hf.add hn
-
-theorem unweighted_smul {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData D} {α : ℝ} {f : ScalarField D}
-    (hf : UnweightedClass s α f) (c : ℝ) : UnweightedClass s α (c • f) := by
-  exact hf.map (c • ContinuousLinearMap.id ℝ ℝ)
 
 section IntegratedBounds
 
@@ -542,35 +341,6 @@ variable (ho : OperatorBounds
     (WeightedRadialPrimitive.logStripData a b cL cR ha hcL hcR ε S hε hεone hS) H h)
   (hH : 9 / 10 ≤ H)
 
-include ha hab hcL hcR hop hbs hms hhs hW ho hb hm hh hH in
-/-- The remainder bound is derived from the primitive mean classes and the
-literal equation-(32) source, then integrated by the actual moment map. -/
-theorem remainders_mem (i : Fin 3) :
-    UnweightedClass (MeanMomentBounds.slowStripData (D := P) ε S hε hεone hS) (H + 9 / 10 - 2 * κ)
-      (fun n p => remainders o base m h W n p i) := by
-  have hrc := actualRadialError_mem ho hb hm hh hH W
-    (fun i j => (hW i j).smoothOn
-      (WeightedRadialPrimitive.logStripData a b cL cR ha hcL hcR ε S hε hεone hS).domain)
-  have hrs := actualRadialError_shell ha hop hbs hms hhs W hW
-  have hr0 := barMoment_mem ha hab hcL hcR ε S hε hεone hS hrs hrc 0
-  have hr2 := barMoment_mem ha hab hcL hcR ε S hε hεone hS hrs hrc 2
-  have ht := barMoment_mem ha hab hcL hcR ε S hε hεone hS
-    (thetaQuadratic_shell hms hhs) (thetaQuadratic_mem ho hm hh hH) 2
-  have hz := barMoment_mem ha hab hcL hcR ε S hε hεone hS
-    (axialQuadratic_shell hms hhs) (axialQuadratic_mem ho hm hh hH) 1
-  fin_cases i
-  · exact hr0
-  · exact ht
-  · exact unweighted_sub hz (unweighted_smul hr2 (1 / 2))
-
-include ha hab hcL hcR hop hbs hms hhs hW ho hb hm hh hH in
-theorem defects_after_rank_mem
-    (hrows : linearRows o base h = -defects o base m W) (i : Fin 3) :
-    UnweightedClass (MeanMomentBounds.slowStripData (D := P) ε S hε hεone hS) (H + 9 / 10 - 2 * κ)
-      (fun n p => defects o base (updated m h) W n p i) := by
-  rw [defects_after_solved_rows ha hop hbs hms hhs W hW hrows]
-  exact remainders_mem ha hab hcL hcR ε S hε hεone hS hop hbs hms hhs W hW ho hb hm hh hH i
-
 end IntegratedBounds
 
 /-! ## Identification with the five solved rows and both exact masses -/
@@ -581,144 +351,17 @@ noncomputable def slowSlice (f : ScalarField (Point P)) (n : ℕ) (p : P) (r : �
 noncomputable def IsSlow (f : ScalarField (Point P)) : Prop :=
   ∀ n r p Y, f n (r, (p, Y)) = slowSlice f n p r
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem IsSlow.add {f g : ScalarField (Point P)} (hf : IsSlow f) (hg : IsSlow g) :
-    IsSlow (f + g) := by
-  intro n r p Y
-  simp only [Pi.add_apply, slowSlice, hf n r p Y, hg n r p Y]
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem IsSlow.mul {f g : ScalarField (Point P)} (hf : IsSlow f) (hg : IsSlow g) :
-    IsSlow (f * g) := by
-  intro n r p Y
-  simp only [Pi.mul_apply, slowSlice, hf n r p Y, hg n r p Y]
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem IsSlow.smul {f : ScalarField (Point P)} (hf : IsSlow f) (c : ℝ) : IsSlow (c • f) := by
-  intro n r p Y
-  simp only [Pi.smul_apply, smul_eq_mul, slowSlice, hf n r p Y]
-
-theorem PositiveOperators.invRadius_slow {o : Operators (Point P)} (ho : PositiveOperators o) :
-    IsSlow o.invRadius := by
-  intro n r p Y
-  simp only [Operators.invRadius, slowSlice, ho.radius_eq]
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem barMoment_slow {f : ScalarField (Point P)} (hf : IsSlow f) (k n : ℕ) (p : P) :
-    barMoment k f n p = ∫ r, r ^ k * slowSlice f n p r := by
-  rw [barMoment_apply]
-  apply integral_congr_ae
-  filter_upwards [] with r
-  congr 1
-  simp [PressureStream.torusAverage, PressureStream.torusInner, hf n r p]
-
 theorem Shell.sliceIntegrable {a b : ℝ} {f : ScalarField (Point P)} (hf : Shell a b f)
     (k n : ℕ) (p : P) : Integrable (fun r => r ^ k * slowSlice f n p r) :=
   IntegratedMeanBalances.weighted_integrable
     ((hf.smooth n).continuous.comp (continuous_id.prodMk continuous_const))
     (IntegratedMeanBalances.radial_slice_compact (hf.supported n) (p, 0)) k
 
-theorem fiveRows_mass_zero {o : Operators (Point P)} {base m h : Triple (Point P)}
-    {W : Fin 3 → Fin 3 → ScalarField (Point P)}
-    (hv : IsSlow h.angular) (hg : IsSlow h.axial)
-    (hrows : ∀ n p, FiveRowRank.FiveRows (slowSlice base.angular n p) (slowSlice base.axial n p)
-      (defects o base m W n p) (slowSlice h.angular n p) (slowSlice h.axial n p)) :
-    barMoment 2 h.angular = 0 ∧ barMoment 1 h.axial = 0 := by
-  constructor
-  · funext n p
-    rw [barMoment_slow hv]
-    exact (hrows n p).1
-  · funext n p
-    rw [barMoment_slow hg]
-    simpa only [pow_one, Pi.zero_apply] using (hrows n p).2.1
-
-theorem fiveRows_preserve_masses {a b : ℝ} {o : Operators (Point P)}
-    {base m h : Triple (Point P)} {W : Fin 3 → Fin 3 → ScalarField (Point P)}
-    (hm : ShellTriple a b m) (hh : ShellTriple a b h)
-    (hv : IsSlow h.angular) (hg : IsSlow h.axial)
-    (hrows : ∀ n p, FiveRowRank.FiveRows (slowSlice base.angular n p) (slowSlice base.axial n p)
-      (defects o base m W n p) (slowSlice h.angular n p) (slowSlice h.axial n p)) :
-    barMoment 2 (updated m h).angular = barMoment 2 m.angular ∧
-      barMoment 1 (updated m h).axial = barMoment 1 m.axial := by
-  obtain ⟨hzv, hzg⟩ := fiveRows_mass_zero hv hg hrows
-  change barMoment 2 (m.angular + h.angular) = _ ∧ barMoment 1 (m.axial + h.axial) = _
-  rw [barMoment_add hm.angular hh.angular, barMoment_add hm.axial hh.axial, hzv, hzg]
-  simp
-
-/-- The three moment rows are exactly those solved in (35), including the
-minus sign and factor one half in the axial pressure moment. -/
-theorem linearRows_eq_neg_of_fiveRows {a b : ℝ} (ha : 0 < a)
-    {o : Operators (Point P)} (hop : PositiveOperators o) {base m h : Triple (Point P)}
-    (hb : SmoothTriple positiveDomain base) (hh : ShellTriple a b h)
-    (hV : IsSlow base.angular) (hG : IsSlow base.axial)
-    (hv : IsSlow h.angular) (hg : IsSlow h.axial)
-    (W : Fin 3 → Fin 3 → ScalarField (Point P))
-    (hrows : ∀ n p, FiveRowRank.FiveRows (slowSlice base.angular n p) (slowSlice base.axial n p)
-      (defects o base m W n p) (slowSlice h.angular n p) (slowSlice h.axial n p)) :
-    linearRows o base h = -defects o base m W := by
-  have hrslow : IsSlow (leadingRadial o base h) :=
-    hop.invRadius_slow.mul ((hV.mul hv).smul 2)
-  have htslow : IsSlow (thetaLeading base h) := (hG.mul hv).add (hV.mul hg)
-  have hzslow : IsSlow (axialLeading base h) := (hG.mul hg).smul 2
-  have hrs := leadingRadial_shell ha hb hh hop
-  have hzs := axialLeading_shell ha hb hh
-  funext n p i
-  fin_cases i
-  · change barMoment 0 (leadingRadial o base h) n p = -(defects o base m W n p 0)
-    rw [barMoment_slow hrslow]
-    calc
-      _ = ∫ r, (2 * slowSlice base.angular n p r / r) * slowSlice h.angular n p r := by
-        apply integral_congr_ae
-        filter_upwards [] with r
-        simp only [slowSlice, leadingRadial, Operators.invRadius, hop.radius_eq,
-          Pi.mul_apply, Pi.smul_apply, smul_eq_mul, pow_zero, one_mul, div_eq_mul_inv]
-        ring
-      _ = _ := (hrows n p).2.2.1
-  · change barMoment 2 (thetaLeading base h) n p = -(defects o base m W n p 1)
-    rw [barMoment_slow htslow]
-    exact (hrows n p).2.2.2.1
-  · change barMoment 1 (axialLeading base h) n p -
-      (1 / 2) * barMoment 2 (leadingRadial o base h) n p = -(defects o base m W n p 2)
-    rw [barMoment_slow hzslow, barMoment_slow hrslow]
-    calc
-      _ = ∫ r, r ^ (1 : ℕ) * slowSlice (axialLeading base h) n p r -
-          (1 / 2) * (r ^ (2 : ℕ) * slowSlice (leadingRadial o base h) n p r) := by
-        rw [integral_sub (hzs.sliceIntegrable 1 n p) ((hrs.sliceIntegrable 2 n p).const_mul (1 / 2)),
-          integral_const_mul]
-      _ = ∫ r, 2 * r * slowSlice base.axial n p r * slowSlice h.axial n p r -
-          r * slowSlice base.angular n p r * slowSlice h.angular n p r := by
-        apply integral_congr_ae
-        filter_upwards [] with r
-        simp only [slowSlice, axialLeading, leadingRadial, Operators.invRadius, hop.radius_eq,
-          Pi.mul_apply, Pi.smul_apply, smul_eq_mul, pow_one]
-        by_cases hr : r = 0
-        · simp [hr]
-        · field_simp
-      _ = _ := (hrows n p).2.2.2.2
-
 /-! ## The actual constructed `CorrectionState.rankStage` -/
 
 theorem defects_eq_stateDebt (c : CorrectionState.Context (Point P))
     (u : CorrectionState.State (Point P)) :
     defects c.operators c.base u.mean u.covariance = CorrectionState.debt c u := rfl
-
-theorem rankStage_covariance (p : CorrectionState.ReconstructionData) (r : CorrectionState.RankData P)
-    (axial : P × PressureStream.Plane) (c : CorrectionState.Context (Point P))
-    (u : CorrectionState.State (Point P)) :
-    (CorrectionState.rankStage p r axial c u).covariance = u.covariance := by
-  funext i j
-  change CorrectionState.bilinearCovariance (u.oscillation + 0) (u.oscillation + 0) i j = _
-  rw [add_zero]
-  rfl
-
-theorem rankStage_debt_eq (p : CorrectionState.ReconstructionData) (r : CorrectionState.RankData P)
-    (axial : P × PressureStream.Plane) (c : CorrectionState.Context (Point P))
-    (u : CorrectionState.State (Point P)) :
-    CorrectionState.debt c (CorrectionState.rankStage p r axial c u) =
-      defects c.operators c.base
-        (updated u.mean (CorrectionState.rankIncrement p r axial c u)) u.covariance := by
-  rw [← defects_eq_stateDebt, rankStage_covariance]
-  rfl
 
 /-- Geometric and primitive regularity hypotheses for the constructed rank
 patch.  The conclusion is not among the fields: the inverse, actual stream,
@@ -742,13 +385,6 @@ structure RankGeometry (p : CorrectionState.ReconstructionData) (r : CorrectionS
   axial_model : ∀ n x R, R ∈ Ioo (r.length n x * r.inner) (r.length n x * r.outer) →
     c.base.axial n (R, (x, 0)) = 0
 
-theorem rankIncrement_angular_slow (p : CorrectionState.ReconstructionData)
-    (r : CorrectionState.RankData P) (axial : P × PressureStream.Plane)
-    (c : CorrectionState.Context (Point P)) (u : CorrectionState.State (Point P)) :
-    IsSlow (CorrectionState.rankIncrement p r axial c u).angular := by
-  intro n R x Y
-  rfl
-
 namespace RankGeometry
 
 variable {p : CorrectionState.ReconstructionData} {r : CorrectionState.RankData P}
@@ -756,73 +392,6 @@ variable {p : CorrectionState.ReconstructionData} {r : CorrectionState.RankData 
   (hg : RankGeometry p r c u) (axial : P × PressureStream.Plane)
 
 include hg
-
-theorem axial_exact (n : ℕ) (x : Point P) :
-    (CorrectionState.rankIncrement p r axial c u).axial n x =
-      CorrectionState.rankDesiredAxial r c u n (x.1, x.2.1) :=
-  CorrectionState.rank_axial_eq_desired p r axial c u hg.primitive_inner_pos hg.exponent_pos n
-    hg.lambda_pos (hg.coefficient_ne n) hg.inner_pos hg.inner_lt_outer (hg.length_pos n)
-    (hg.velocity_ne n) (hg.desired_smooth n) (hg.desired_supported n) x
-
-theorem axial_slow : IsSlow (CorrectionState.rankIncrement p r axial c u).axial := by
-  intro n R x Y
-  change (CorrectionState.rankIncrement p r axial c u).axial n (R, (x, Y)) =
-    (CorrectionState.rankIncrement p r axial c u).axial n (R, (x, 0))
-  rw [hg.axial_exact, hg.axial_exact]
-
-/-- These are the solved rows for the actual axial stream, not for an
-unrealized desired increment. -/
-theorem fiveRows (n : ℕ) (x : P) :
-    FiveRowRank.FiveRows (slowSlice c.base.angular n x) (slowSlice c.base.axial n x)
-      (defects c.operators c.base u.mean u.covariance n x)
-      (slowSlice (CorrectionState.rankIncrement p r axial c u).angular n x)
-      (slowSlice (CorrectionState.rankIncrement p r axial c u).axial n x) := by
-  have hax : slowSlice (CorrectionState.rankIncrement p r axial c u).axial n x =
-      fun R => CorrectionState.rankDesiredAxial r c u n (R, x) := by
-    funext R
-    exact hg.axial_exact axial n (R, (x, 0))
-  rw [hax]
-  exact CorrectionState.rank_rows_on_patch r c u n x 0 hg.lambda_pos (hg.coefficient_ne n x)
-    hg.inner_pos hg.inner_lt_outer (hg.length_pos n x) (hg.velocity_ne n x)
-    (hg.angular_model n x) (hg.axial_model n x)
-
-theorem solved_rows {a b : ℝ} (ha : 0 < a) (hop : PositiveOperators c.operators)
-    (hb : SmoothTriple positiveDomain c.base)
-    (hh : ShellTriple a b (CorrectionState.rankIncrement p r axial c u))
-    (hV : IsSlow c.base.angular) (hG : IsSlow c.base.axial) :
-    linearRows c.operators c.base (CorrectionState.rankIncrement p r axial c u) =
-      -defects c.operators c.base u.mean u.covariance :=
-  linearRows_eq_neg_of_fiveRows ha hop hb hh hV hG
-    (rankIncrement_angular_slow p r axial c u) (hg.axial_slow axial)
-    u.covariance (hg.fiveRows axial)
-
-theorem preserve_masses {a b : ℝ} (hm : ShellTriple a b u.mean)
-    (hh : ShellTriple a b (CorrectionState.rankIncrement p r axial c u)) :
-    CorrectionState.radialMoment 2 (CorrectionState.rankStage p r axial c u).mean.angular =
-        CorrectionState.radialMoment 2 u.mean.angular ∧
-      CorrectionState.radialMoment 1 (CorrectionState.rankStage p r axial c u).mean.axial =
-        CorrectionState.radialMoment 1 u.mean.axial :=
-  fiveRows_preserve_masses hm hh (rankIncrement_angular_slow p r axial c u)
-    (hg.axial_slow axial) (hg.fiveRows axial)
-
-theorem zeroMasses {a b : ℝ} (hm : ShellTriple a b u.mean)
-    (hh : ShellTriple a b (CorrectionState.rankIncrement p r axial c u))
-    (hzero : CorrectionState.ZeroMasses u) :
-    CorrectionState.ZeroMasses (CorrectionState.rankStage p r axial c u) := by
-  obtain ⟨hv, hz⟩ := hg.preserve_masses axial hm hh
-  exact ⟨hv.trans hzero.1, hz.trans hzero.2⟩
-
-theorem debt_eq_remainders {a b : ℝ} (ha : 0 < a) (hop : PositiveOperators c.operators)
-    (hb : SmoothTriple positiveDomain c.base) (hm : ShellTriple a b u.mean)
-    (hh : ShellTriple a b (CorrectionState.rankIncrement p r axial c u))
-    (hW : ∀ i j, Shell a b (u.covariance i j))
-    (hV : IsSlow c.base.angular) (hG : IsSlow c.base.axial) :
-    CorrectionState.debt c (CorrectionState.rankStage p r axial c u) =
-      remainders c.operators c.base u.mean (CorrectionState.rankIncrement p r axial c u)
-        u.covariance := by
-  rw [rankStage_debt_eq]
-  exact defects_after_solved_rows ha hop hb hm hh u.covariance hW
-    (hg.solved_rows axial ha hop hb hh hV hG)
 
 end RankGeometry
 
@@ -848,26 +417,6 @@ variable {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < 
     (WeightedRadialPrimitive.logStripData a b cL cR ha hcL hcR ε S hε hεone hS) H
       (CorrectionState.rankIncrement p r axial c u))
   (hH : 9 / 10 ≤ H)
-
-include ha hab hcL hcR axial hg hop hbs hms hhs hW hV hG ho hb hm hh hH in
-/-- The constructed rank solve followed by actual pressure recomputation
-has the claimed stronger defects. The inputs are primitive fields and their
-classes; no solved-row, defect-remainder, or pressure-error estimate is assumed. -/
-theorem rankStage_defect_class (i : Fin 3) :
-    UnweightedClass (MeanMomentBounds.slowStripData (D := P) ε S hε hεone hS)
-      (H + 9 / 10 - 2 * κ)
-      (fun n x => CorrectionState.debt c (CorrectionState.rankStage p r axial c u) n x i) := by
-  rw [rankStage_debt_eq]
-  exact defects_after_rank_mem ha hab hcL hcR ε S hε hεone hS hop hbs hms hhs
-    u.covariance hW ho hb hm hh hH (hg.solved_rows axial ha hop hbs hhs hV hG) i
-
-include ha hab hcL hcR axial hg hop hbs hms hhs hW hV hG ho hb hm hh hH in
-theorem rankStage_defectBounds {σ : ℝ} (hσ : 1 + σ ≤ H + 9 / 10 - 2 * κ) :
-    CorrectionState.DefectBounds (MeanMomentBounds.slowStripData (D := P) ε S hε hεone hS) σ c
-      (CorrectionState.rankStage p r axial c u) := by
-  intro i
-  exact (rankStage_defect_class ha hab hcL hcR ε S hε hεone hS axial hg hop hbs hms hhs hW
-    hV hG ho hb hm hh hH i).mono_exponent hσ
 
 end ConstructedBounds
 

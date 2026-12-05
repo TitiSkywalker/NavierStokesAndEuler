@@ -15,9 +15,4 @@ namespace NavierStokes.R3CompactCandidate
 
 open ProblemStatement
 
-theorem selected_compact_candidate :
-    ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField, Properties u p f := by
-  obtain ⟨a, _, ea, eb, ep, forcing, hc, _⟩ := ActualCandidateAssembly.selected_witness
-  exact ⟨_, _, _, of_localized_fields hc⟩
-
 end NavierStokes.R3CompactCandidate

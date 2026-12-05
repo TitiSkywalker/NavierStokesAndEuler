@@ -200,31 +200,6 @@ theorem angularMean_field {α : Type*} (c : Coefficients α) (k : ℝ) (Φ : α 
   · have hc : c 0 = 0 := Finsupp.notMem_support_iff.mp h0
     simp [h0, hc]
 
-noncomputable def coefficientMass {α : Type*} (c : Coefficients α) (x : α) : ℝ :=
-  ∑ j ∈ c.support, ‖c j x‖
-
-theorem coefficientMass_nonneg {α : Type*} (c : Coefficients α) (x : α) :
-    0 ≤ coefficientMass c x := Finset.sum_nonneg (fun _ _ => norm_nonneg _)
-
-/-- A value estimate with constant one, independent of every frequency
-and of the largest occupied harmonic. -/
-theorem norm_evaluate_le_mass {α : Type*} (c : Coefficients α) (x : α) (φ : ℝ) :
-    ‖evaluate c x φ‖ ≤ coefficientMass c x := by
-  calc
-    _ ≤ ∑ j ∈ c.support, ‖c j x * character j φ‖ := norm_sum_le _ _
-    _ = _ := by simp only [norm_mul, norm_character, mul_one, coefficientMass]
-
-theorem norm_field_le_mass {α : Type*} (c : Coefficients α) (k : ℝ) (Φ : α → ℝ)
-    (kp : ℤ) (p : α × ℝ) : ‖field c k Φ kp p‖ ≤ coefficientMass c p.1 :=
-  norm_evaluate_le_mass c p.1 _
-
-theorem norm_field_product_le {α : Type*} (c d : Coefficients α) (k : ℝ) (Φ : α → ℝ)
-    (kp : ℤ) (p : α × ℝ) :
-    ‖field (c * d) k Φ kp p‖ ≤ coefficientMass c p.1 * coefficientMass d p.1 := by
-  rw [field_mul, norm_mul]
-  exact mul_le_mul (norm_field_le_mass c k Φ kp p) (norm_field_le_mass d k Φ kp p)
-    (norm_nonneg _) (coefficientMass_nonneg c p.1)
-
 theorem convolution_apply {α : Type*} (c d : Coefficients α) (m : ℤ) (x : α) :
     (c * d) m x = ∑ j ∈ c.support, c j x * d (m - j) x := by
   rw [AddMonoidAlgebra.coeff_mul]
@@ -284,51 +259,6 @@ theorem field_real {α : Type*} {c : Coefficients α} (hc : ConjugateSymmetric c
     ((field c k Φ kp p).re : ℂ) = field c k Φ kp p :=
   Complex.conj_eq_iff_re.mp (evaluate_conj_eq_self hc p.1 _)
 
-/-- The zero mode of the actual product is the complex coefficient
-covariance, with conjugacy supplying the negative harmonics. -/
-theorem angularMean_coefficient_covariance {α : Type*} (c : Coefficients α)
-    {d : Coefficients α} (hd : ConjugateSymmetric d) (k : ℝ) (Φ : α → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0) (x : α) :
-    angularMean (fun θ => field c k Φ kp (x, θ) * field d k Φ kp (x, θ)) =
-      ∑ j ∈ c.support, c j x * conj (d j x) := by
-  rw [angularMean_product c d k Φ hkp x]
-  exact Finset.sum_congr rfl (fun j _ => congrArg (c j x * ·) (hd j x))
-
-theorem chart_trace (c : Coefficients ProblemStatement.SpaceTime) (Ψ : ProblemStatement.SpaceTime → ℝ)
-    (kp : ℤ) (hc : ∀ j ∈ c.support, MeanResidual.AngularInvariant (c j))
-    (hΨ : ∀ q θ, Ψ (MeanResidual.angularShift q θ) = Ψ q + (kp : ℝ) * θ)
-    (q : ProblemStatement.SpaceTime) (θ : ℝ) :
-    evaluate c (MeanResidual.angularShift q θ) (Ψ (MeanResidual.angularShift q θ)) =
-      field c 1 Ψ kp (q, θ) := by
-  rw [hΨ]
-  unfold evaluate field
-  simp only [one_mul]
-  exact Finset.sum_congr rfl (fun j hj => congrArg (· * character j (Ψ q + (kp : ℝ) * θ))
-    (hc j hj q θ))
-
-/-- The coefficient covariance is the actual angular average used by
-`MeanResidual`, when coefficients are angularly invariant and the phase
-has the stated integer angular increment. -/
-theorem meanResidual_product_covariance
-    (c d : Coefficients ProblemStatement.SpaceTime) (Ψ : ProblemStatement.SpaceTime → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0)
-    (hc : ∀ j ∈ c.support, MeanResidual.AngularInvariant (c j))
-    (hd : ∀ j ∈ d.support, MeanResidual.AngularInvariant (d j))
-    (hΨ : ∀ q θ, Ψ (MeanResidual.angularShift q θ) = Ψ q + (kp : ℝ) * θ)
-    (hconj : ConjugateSymmetric d) (q : ProblemStatement.SpaceTime) :
-    MeanResidual.average (fun y => evaluate c y (Ψ y) * evaluate d y (Ψ y)) q =
-      ∑ j ∈ c.support, c j q * conj (d j q) := by
-  have he : MeanResidual.average (fun y => evaluate c y (Ψ y) * evaluate d y (Ψ y)) q =
-      angularMean (fun θ => field c 1 Ψ kp (q, θ) * field d 1 Ψ kp (q, θ)) := by
-    simp only [MeanResidual.average, angularMean, MeanResidual.period, period,
-      Complex.real_smul, Complex.ofReal_inv]
-    congr 1
-    apply intervalIntegral.integral_congr
-    intro θ hθ
-    dsimp only
-    rw [chart_trace c Ψ kp hc hΨ, chart_trace d Ψ kp hd hΨ]
-  rw [he, angularMean_coefficient_covariance c hconj 1 Ψ hkp q]
-
 def BandLimited {α : Type*} (c : Coefficients α) (N : ℕ) : Prop :=
   ∀ j ∈ c.support, j.natAbs ≤ N
 
@@ -363,96 +293,13 @@ noncomputable def constantCoefficient {α : Type*} (a : α → ℂ) : Coefficien
 theorem band_constantCoefficient {α : Type*} (a : α → ℂ) :
     BandLimited (constantCoefficient a) 0 := band_single_zero a
 
-/-- A literal quadratic update with arbitrary slow coefficient functions. -/
-noncomputable def quadraticStep {α : Type*} (A B C : α → ℂ) (c : Coefficients α) :
-    Coefficients α :=
-  constantCoefficient A + constantCoefficient B * c + constantCoefficient C * (c * c)
-
-theorem band_quadraticStep {α : Type*} (A B C : α → ℂ) {c : Coefficients α} {N : ℕ}
-    (hc : BandLimited c N) : BandLimited (quadraticStep A B C c) (N + N) := by
-  have hB : BandLimited (constantCoefficient B * c) N := by
-    simpa only [zero_add] using (band_constantCoefficient B).mul hc
-  have hC : BandLimited (constantCoefficient C * (c * c)) (N + N) := by
-    simpa only [zero_add] using (band_constantCoefficient C).mul (hc.mul hc)
-  exact ((band_constantCoefficient A).mono (Nat.zero_le _) |>.add
-    (hB.mono (Nat.le_add_right _ _))).add hC
-
-noncomputable def quadraticIterate {α : Type*} (A B C : ℕ → α → ℂ) (c : Coefficients α) :
-    ℕ → Coefficients α
-  | 0 => c
-  | n + 1 => quadraticStep (A n) (B n) (C n) (quadraticIterate A B C c n)
-
-/-- Starting in harmonics `{-1,0,1}`, the actual convolution update has
-largest harmonic value at most `2^stage`. This is a bound on values,
-not merely on the number of supported frequencies. -/
-theorem band_quadraticIterate {α : Type*} (A B C : ℕ → α → ℂ) {c : Coefficients α}
-    (hc : BandLimited c 1) (n : ℕ) : BandLimited (quadraticIterate A B C c n) (2 ^ n) := by
-  induction n with
-  | zero => simpa only [quadraticIterate, pow_zero] using hc
-  | succ n ih =>
-    simpa only [quadraticIterate, pow_succ, mul_two] using
-      band_quadraticStep (A n) (B n) (C n) ih
-
-theorem quadratic_angular_frequency_bound {α : Type*} (A B C : ℕ → α → ℂ)
-    {c : Coefficients α} (hc : BandLimited c 1) (n : ℕ) (kp : ℤ)
-    {j : ℤ} (hj : j ∈ (quadraticIterate A B C c n).support) :
-    (j * kp).natAbs ≤ 2 ^ n * kp.natAbs := by
-  rw [Int.natAbs_mul]
-  exact Nat.mul_le_mul_right _ (band_quadraticIterate A B C hc n j hj)
-
-theorem field_quadraticStep {α : Type*} (A B C : α → ℂ) (c : Coefficients α)
-    (k : ℝ) (Φ : α → ℝ) (kp : ℤ) (p : α × ℝ) :
-    field (quadraticStep A B C c) k Φ kp p =
-      A p.1 + B p.1 * field c k Φ kp p + C p.1 * field c k Φ kp p ^ 2 := by
-  simp only [quadraticStep, field, evaluate_add, evaluate_mul, constantCoefficient, evaluate_single,
-    character_zero, mul_one, pow_two]
-
-noncomputable def quadraticEnvelope {α : Type*} (A B C : ℕ → α → ℂ)
-    (c : Coefficients α) (x : α) : ℕ → ℝ
-  | 0 => coefficientMass c x
-  | n + 1 => ‖A n x‖ + ‖B n x‖ * quadraticEnvelope A B C c x n +
-      ‖C n x‖ * quadraticEnvelope A B C c x n ^ 2
-
-/-- The value envelope follows the actual quadratic update and contains
-no factor involving the harmonic band or its cardinality. -/
-theorem norm_quadraticIterate_le {α : Type*} (A B C : ℕ → α → ℂ) (c : Coefficients α)
-    (k : ℝ) (Φ : α → ℝ) (kp : ℤ) (p : α × ℝ) (n : ℕ) :
-    ‖field (quadraticIterate A B C c n) k Φ kp p‖ ≤ quadraticEnvelope A B C c p.1 n := by
-  induction n with
-  | zero => exact norm_field_le_mass c k Φ kp p
-  | succ n ih =>
-    rw [quadraticIterate, field_quadraticStep, quadraticEnvelope]
-    calc
-      _ ≤ ‖A n p.1‖ + ‖B n p.1‖ * ‖field (quadraticIterate A B C c n) k Φ kp p‖ +
-          ‖C n p.1‖ * ‖field (quadraticIterate A B C c n) k Φ kp p‖ ^ 2 := by
-        exact (norm_add_le _ _).trans (add_le_add
-          ((norm_add_le _ _).trans (by rw [norm_mul])) (by rw [norm_mul, norm_pow]))
-      _ ≤ _ := add_le_add
-        (add_le_add_right (mul_le_mul_of_nonneg_left ih (norm_nonneg _)) _)
-        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) ih 2) (norm_nonneg _))
-
 section Derivatives
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-noncomputable def wave (c : Coefficients E) (k : ℝ) (Φ : E → ℝ) (x : E) : ℂ :=
-  c.sum (fun j a => HarmonicCalculus.mode (k * (j : ℝ)) Φ a x)
-
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 theorem character_eq_carrier (j : ℤ) (k : ℝ) (Φ : E → ℝ) (x : E) :
     character j (k * Φ x) = HarmonicCalculus.carrier (k * (j : ℝ)) Φ x := by
-  apply congrArg Complex.exp
-  simp only [HarmonicCalculus.phaseFactor, Complex.ofReal_mul, Complex.ofReal_intCast]
-  ring
-
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-theorem wave_eq_evaluate (c : Coefficients E) (k : ℝ) (Φ : E → ℝ) (x : E) :
-    wave c k Φ x = evaluate c x (k * Φ x) := by
-  apply Finset.sum_congr rfl
-  intro j hj
-  change c j x * Complex.exp (HarmonicCalculus.phaseFactor (k * (j : ℝ)) * (Φ x : ℂ)) =
-    c j x * Complex.exp ((j : ℂ) * ((k * Φ x : ℝ) : ℂ) * Complex.I)
-  apply congrArg (c j x * ·)
   apply congrArg Complex.exp
   simp only [HarmonicCalculus.phaseFactor, Complex.ofReal_mul, Complex.ofReal_intCast]
   ring
@@ -491,35 +338,6 @@ theorem BandLimited.differentiate (V : E → E) (k : ℝ) (Φ : E → ℝ)
     BandLimited (differentiate V k Φ c) N :=
   fun j hj => hc j (support_differentiate V k Φ c hj)
 
-theorem wave_differentiate_expansion (V : E → E) (k : ℝ) (Φ : E → ℝ)
-    (c : Coefficients E) (x : E) :
-    wave (differentiate V k Φ c) k Φ x =
-      ∑ j ∈ c.support, derivativeCoefficient V k Φ j (c j) x *
-        HarmonicCalculus.carrier (k * (j : ℝ)) Φ x := by
-  unfold wave Coefficients.sum Finsupp.sum
-  have hs := Finset.sum_subset (support_differentiate V k Φ c) (f := fun j : ℤ =>
-    HarmonicCalculus.mode (k * (j : ℝ)) Φ (differentiate V k Φ c j) x) (by
-      intro j hj hnot
-      change HarmonicCalculus.mode (k * (j : ℝ)) Φ (differentiate V k Φ c j) x = 0
-      rw [Finsupp.notMem_support_iff.mp hnot]
-      simp [HarmonicCalculus.mode])
-  exact hs
-
-/-- Differentiating the actual finite wave applies the full product rule
-to each coefficient and phase, and introduces no new harmonic values. -/
-theorem along_wave (V : E → E) (k : ℝ) (Φ : E → ℝ) (c : Coefficients E) {x : E}
-    (hΦ : DifferentiableAt ℝ Φ x) (hc : ∀ j ∈ c.support, DifferentiableAt ℝ (c j) x) :
-    HarmonicCalculus.along V (wave c k Φ) x = wave (differentiate V k Φ c) k Φ x := by
-  rw [wave_differentiate_expansion]
-  change fderiv ℝ (fun y => ∑ j ∈ c.support,
-    HarmonicCalculus.mode (k * (j : ℝ)) Φ (c j) y) x (V x) = _
-  dsimp only [HarmonicCalculus.mode]
-  rw [fderiv_fun_sum (fun j hj => (hc j hj).fun_mul
-    (HarmonicCalculus.differentiableAt_carrier (k * (j : ℝ)) hΦ))]
-  simp only [_root_.sum_apply]
-  exact Finset.sum_congr rfl (fun j hj => HarmonicCalculus.along_mode V
-    (k * (j : ℝ)) hΦ (hc j hj))
-
 theorem along_field_slow (V : E → E) (k : ℝ) (Φ : E → ℝ) (kp : ℤ)
     (c : Coefficients E) (θ : ℝ) {x : E}
     (hΦ : DifferentiableAt ℝ Φ x) (hc : ∀ j ∈ c.support, DifferentiableAt ℝ (c j) x) :
@@ -556,54 +374,6 @@ theorem derivativeCoefficient_contDiffOn {U : Set E} (hU : IsOpen U)
   (HarmonicCalculus.contDiffOn_along hU hV ha).add
     ((contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn
       (HarmonicCalculus.contDiffOn_along hU hV hΦ))).mul ha)
-
-theorem differentiate_contDiffOn {U : Set E} (hU : IsOpen U)
-    {V : E → E} {Φ : E → ℝ} (hV : ContDiffOn ℝ ∞ V U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (k : ℝ) {c : Coefficients E} (hc : ∀ j ∈ c.support, ContDiffOn ℝ ∞ (c j) U) :
-    ∀ j ∈ (differentiate V k Φ c).support, ContDiffOn ℝ ∞ (differentiate V k Φ c j) U := by
-  intro j hj
-  exact derivativeCoefficient_contDiffOn hU hV hΦ (hc j (support_differentiate V k Φ c hj)) k j
-
-noncomputable def iteratedCoefficients (V : E → E) (k : ℝ) (Φ : E → ℝ) (c : Coefficients E) :
-    ℕ → Coefficients E
-  | 0 => c
-  | n + 1 => differentiate V k Φ (iteratedCoefficients V k Φ c n)
-
-noncomputable def iteratedAlong (V : E → E) : ℕ → (E → ℂ) → E → ℂ
-  | 0, f => f
-  | n + 1, f => HarmonicCalculus.along V (iteratedAlong V n f)
-
-theorem band_iteratedCoefficients (V : E → E) (k : ℝ) (Φ : E → ℝ)
-    {c : Coefficients E} {N : ℕ} (hc : BandLimited c N) (n : ℕ) :
-    BandLimited (iteratedCoefficients V k Φ c n) N := by
-  induction n with
-  | zero => exact hc
-  | succ n ih => exact ih.differentiate V k Φ
-
-theorem iteratedCoefficients_contDiffOn {U : Set E} (hU : IsOpen U)
-    {V : E → E} {Φ : E → ℝ} (hV : ContDiffOn ℝ ∞ V U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (k : ℝ) {c : Coefficients E} (hc : ∀ j ∈ c.support, ContDiffOn ℝ ∞ (c j) U) (n : ℕ) :
-    ∀ j ∈ (iteratedCoefficients V k Φ c n).support,
-      ContDiffOn ℝ ∞ (iteratedCoefficients V k Φ c n j) U := by
-  induction n with
-  | zero => exact hc
-  | succ n ih => exact differentiate_contDiffOn hU hV hΦ k ih
-
-/-- All repeated actual directional derivatives retain the original
-finite set of harmonic values. Direction-field derivatives are included. -/
-theorem iteratedAlong_wave {U : Set E} (hU : IsOpen U)
-    {V : E → E} {Φ : E → ℝ} (hV : ContDiffOn ℝ ∞ V U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (k : ℝ) {c : Coefficients E} (hc : ∀ j ∈ c.support, ContDiffOn ℝ ∞ (c j) U) (n : ℕ) :
-    EqOn (iteratedAlong V n (wave c k Φ)) (wave (iteratedCoefficients V k Φ c n) k Φ) U := by
-  induction n with
-  | zero => exact fun _ _ => rfl
-  | succ n ih =>
-    intro x hx
-    change HarmonicCalculus.along V (iteratedAlong V n (wave c k Φ)) x = _
-    rw [HarmonicCalculus.along_congr hU ih hx]
-    exact along_wave V k Φ _ ((hΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-      (fun j hj => ((iteratedCoefficients_contDiffOn hU hV hΦ k hc n j hj).contDiffAt
-        (hU.mem_nhds hx)).differentiableAt (by simp))
 
 end Derivatives
 

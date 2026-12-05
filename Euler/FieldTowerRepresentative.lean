@@ -55,12 +55,4 @@ theorem pointField_eq_high (q : ℕ) (hq : 3 ≤ q) (t : Icc (0 : ℝ) T)
     A.pointField t x = pointEvaluation P x (restrictOperator P hq (A.realization q t)) :=
   congrArg (pointEvaluation P x) (A.restrict_realization hq t).symm
 
-theorem pointField_hasDerivWithinAt (B : EulerAllOrderCorrectionData.FieldTower P T)
-    (hT : 0 ≤ T) (t : Icc (0 : ℝ) T)
-    (hd : HasDerivWithinAt (extendPath T hT (A.realization 3))
-      (B.realization 3 t) (Icc (0 : ℝ) T) t) (x : LiftDomain P) :
-    HasDerivWithinAt (fun r => A.pointField (projIcc 0 T hT r) x)
-      (B.pointField t x) (Icc (0 : ℝ) T) t :=
-  (pointEvaluation P x).hasFDerivAt.comp_hasDerivWithinAt (t : ℝ) hd
-
 end EulerAllOrderCorrectionData.FieldTower

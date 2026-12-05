@@ -239,20 +239,6 @@ theorem graph_q_eq {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (n d : ℕ)
     (inv_pos.mpr (ChartScales.Q_pos n)) (sub_pos.mpr hw)
   simpa only [hp, div_eq_mul_inv, mul_comm] using he
 
-theorem graph_slow_normalized {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (n d : ℕ) {w : SpaceTime} (hw : w ∈ preterminal)
-    (hlo : physicalQ h w / 2 ≤ ChartScales.Q n) (hhi : ChartScales.Q n ≤ 2 * physicalQ h w) :
-    (graph h n d w).2.1 ∈ PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 := by
-  refine ⟨graph_time_pos h n d hw, ?_⟩
-  rw [graph_q_eq hh hh1 n d hw]
-  have hQ := ChartScales.Q_pos n
-  have hq := physicalQ_pos hh hh1 hw
-  constructor
-  · apply (lt_div_iff₀ hQ).mpr
-    nlinarith
-  · apply (div_lt_iff₀ hQ).mpr
-    nlinarith
-
 theorem graph_length_pos {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (n d : ℕ)
     {w : SpaceTime} (hw : w ∈ preterminal) :
     0 < VariableGaugeMean.qLength (2 * h) (graph h n d w).2.1 :=
@@ -387,56 +373,6 @@ def NativeJets (N : ℕ) (U : Set PhysicalGraphBounds.Plane) (gain : ℝ)
   ∀ m : ℕ, ∃ A : ℝ, 0 ≤ A ∧ ∃ e : ℕ, ∀ n ≥ N, ∀ z, z.2.1 ∈ U → ∀ j ≤ m,
     ‖iteratedFDeriv ℝ j (f n) z‖ ≤ A * ChartScales.Q n ^ gain * ChartScales.S n ^ e
 
-/-- A uniform estimate for the same coherent physical field.  A comparable
-band is selected at each point and used through an exact field germ. -/
-theorem CoherentFamily.field_jet_bound (D : CoherentFamily h degree N Δ U E)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b) (hN : 4 ≤ N)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) {gain : ℝ} (hj : NativeJets N U gain D.native)
-    (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ w : SpaceTime, w ∈ preterminal → |w.1| ≤ 1 →
-      physicalQ h w ≤ ChartScales.Q N →
-      ‖iteratedFDeriv ℝ m D.field w‖ ≤ C * physicalQ h w ^ (gain - loss degree m) := by
-  obtain ⟨A, hA, e, hjet⟩ := hj m
-  obtain ⟨C, hC, hb⟩ := bandField_jet_bound (E := E) (b := 2 * b)
-    hh.le hh1.le (div_pos ha (by norm_num : (0 : ℝ) < 4)) Δ m gain degree e A hA
-  refine ⟨C, hC, ?_⟩
-  intro w hw ht hsmall
-  have hq := physicalQ_pos hh hh1 hw
-  by_cases hts : w ∈ tsupport D.field
-  · obtain ⟨n, hn, hqn, hnq⟩ := exists_comparable_band N hq hsmall
-    have hlo : physicalQ h w / 2 ≤ ChartScales.Q n := by linarith
-    have hu := hcover (graph_slow_normalized hh hh1 n (D.gap n) hw hlo hnq.le)
-    have hann := D.annulus_on_tsupport hh hh1 ha hab hU hs n hn hw hu hlo hnq.le hts
-    rw [iteratedFDeriv_eq_of_eventuallyEq (D.field_germ hU n hn hw hu) m]
-    apply hb n (hN.trans hn) (D.gap n) (D.gap_le n hn) w hann ht
-      (physicalQ h w) hq hlo hnq.le (D.native n)
-    · exact SmoothNear.of_open (PhysicalMeanDomain.slowDomain_open hU) (hsm n hn) hu
-    · intro j hjm
-      simpa only [Real.rpow_natCast] using hjet n hn _ hu j hjm
-  · rw [jet_zero_off_tsupport _ _ hts, norm_zero]
-    positivity
-
-theorem CoherentFamily.field_smoothAt (D : CoherentFamily h degree N Δ U E)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) {w : SpaceTime} (hw : w ∈ preterminal)
-    (hsmall : physicalQ h w ≤ ChartScales.Q N) : ContDiffAt ℝ ∞ D.field w := by
-  classical
-  by_cases hts : w ∈ tsupport D.field
-  · obtain ⟨n, hn, hqn, hnq⟩ := exists_comparable_band N (physicalQ_pos hh hh1 hw) hsmall
-    have hlo : physicalQ h w / 2 ≤ ChartScales.Q n := by linarith
-    have hu := hcover (graph_slow_normalized hh hh1 n (D.gap n) hw hlo hnq.le)
-    have hann := D.annulus_on_tsupport hh hh1 ha hab hU hs n hn hw hu hlo hnq.le hts
-    have hnative := (hsm n hn).contDiffAt ((PhysicalMeanDomain.slowDomain_open hU).mem_nhds hu)
-    have hc := (hnative.comp w (graph_smoothAt (div_pos ha (by norm_num : (0 : ℝ) < 4)) h n
-      (D.gap n) hann)).const_smul (ChartScales.Q n ^ (-degree))
-    exact hc.congr_of_eventuallyEq (D.field_germ hU n hn hw hu)
-  · exact contDiffAt_const.congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.mp hts)
-
 /-! ## The local mean-class consumer -/
 
 theorem NativeJets.of_localBandJets {h α : ℝ} {N : ℕ} {U : Set PhysicalGraphBounds.Plane}
@@ -460,45 +396,10 @@ theorem NativeJets.of_localBandJets {h α : ℝ} {N : ℕ} {U : Set PhysicalGrap
         (mul_nonneg hA (by rw [hpow]; positivity))
     _ = _ := by rw [hpow, mul_pow, ← pow_mul]; ring
 
-/-- Incoming local band jets of any real class exponent give physical
-Cartesian jets of that same coherent field. -/
-theorem CoherentFamily.field_jet_bound_of_localBandJets (D : CoherentFamily h degree N Δ U E)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b) (hN : 4 ≤ N)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) {α : ℝ} {ε L : ℕ → ℝ}
-    (hj : PhysicalMeanDomain.LocalBandJets U ε L α D.native)
-    (hε : ∀ n ≥ N, ε n = ChartScales.epsilon h n)
-    (hL0 : ∀ n ≥ N, 0 ≤ L n) {C : ℝ} {p : ℕ} (hC : 1 ≤ C)
-    (hL : ∀ n ≥ N, L n ≤ C * ChartScales.S n ^ p) (m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ w : SpaceTime, w ∈ preterminal → |w.1| ≤ 1 →
-      physicalQ h w ≤ ChartScales.Q N →
-      ‖iteratedFDeriv ℝ m D.field w‖ ≤ K * physicalQ h w ^ (h * α - loss degree m) :=
-  D.field_jet_bound hh hh1 ha hab hN hU hcover hsm hs
-    (NativeJets.of_localBandJets hj hε hL0 hC hL) m
-
 /-- The open physical region on which the local native hypotheses imply
 smoothness, including the zero neighborhood at the spatial axis. -/
 noncomputable def physicalDomain (h : ℝ) (N : ℕ) : Set SpaceTime :=
   {w | w ∈ preterminal ∧ physicalQ h w < ChartScales.Q N}
-
-theorem physicalDomain_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (N : ℕ) :
-    IsOpen (physicalDomain h N) := by
-  apply isOpen_iff_mem_nhds.mpr
-  intro w hw
-  exact inter_mem (preterminal_open.mem_nhds hw.1)
-    ((physicalQ_smoothAt hh hh1 hw.1).continuousAt (isOpen_Iio.mem_nhds hw.2))
-
-theorem CoherentFamily.field_smooth (D : CoherentFamily h degree N Δ U E)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) :
-    ContDiffOn ℝ ∞ D.field (physicalDomain h N) := by
-  intro w hw
-  exact (D.field_smoothAt hh hh1 ha hab hU hcover hsm hs hw.1 hw.2.le).contDiffWithinAt
 
 @[simp] theorem loss_velocity (h : ℝ) (m : ℕ) :
     loss (CoordinateAlgebra.A h) m = PhysicalGraphBounds.graphLoss m + 1 + CoordinateAlgebra.A h := rfl
@@ -694,16 +595,6 @@ field.  The formula applies both to angular velocity and stream potential. -/
 noncomputable def CoherentFamily.angularField (D : CoherentFamily h degree N Δ U ℝ) : VelocityField :=
   fun w => D.field w • angularVector (PhysicalGraphBounds.radialProjection w)
 
-theorem CoherentFamily.angularField_formula (D : CoherentFamily h degree N Δ U ℝ) (w : SpaceTime) :
-    D.angularField w =
-      (-w.2 1 / PhysicalClassBounds.cartesianRadius (PhysicalGraphBounds.radialProjection w) *
-        D.field w) • coordinateVector 0 +
-      (w.2 0 / PhysicalClassBounds.cartesianRadius (PhysicalGraphBounds.radialProjection w) *
-        D.field w) • coordinateVector 1 := by
-  simp only [CoherentFamily.angularField, angularVector, smul_add, smul_smul]
-  change (D.field w * (-w.2 1 / _)) • _ + (D.field w * (w.2 0 / _)) • _ = _
-  rw [mul_comm (D.field w), mul_comm (D.field w)]
-
 theorem CoherentFamily.angularField_germ (D : CoherentFamily h degree N Δ U ℝ)
     (hU : IsOpen U) (n : ℕ) (hn : N ≤ n) {w : SpaceTime} (hw : w ∈ preterminal)
     (hu : (graph h n (D.gap n) w).2.1 ∈ U) :
@@ -718,98 +609,6 @@ theorem CoherentFamily.angularField_zero_germ (D : CoherentFamily h degree N Δ 
   change D.field z = 0 at hz
   change D.field z • _ = _
   simp only [hz, zero_smul]
-
-theorem CoherentFamily.angularField_jet_bound (D : CoherentFamily h degree N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b) (hN : 4 ≤ N)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) {gain : ℝ} (hj : NativeJets N U gain D.native)
-    (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ w : SpaceTime, w ∈ preterminal → |w.1| ≤ 1 →
-      physicalQ h w ≤ ChartScales.Q N →
-      ‖iteratedFDeriv ℝ m D.angularField w‖ ≤ C * physicalQ h w ^ (gain - loss degree m) := by
-  obtain ⟨A, hA, e, hjet⟩ := hj m
-  obtain ⟨C, hC, hb⟩ := bandAngularField_jet_bound (b := 2 * b)
-    hh.le hh1.le (div_pos ha (by norm_num : (0 : ℝ) < 4)) Δ m gain degree e A hA
-  refine ⟨C, hC, ?_⟩
-  intro w hw ht hsmall
-  have hq := physicalQ_pos hh hh1 hw
-  by_cases hts : w ∈ tsupport D.field
-  · obtain ⟨n, hn, hqn, hnq⟩ := exists_comparable_band N hq hsmall
-    have hlo : physicalQ h w / 2 ≤ ChartScales.Q n := by linarith
-    have hu := hcover (graph_slow_normalized hh hh1 n (D.gap n) hw hlo hnq.le)
-    have hann := D.annulus_on_tsupport hh hh1 ha hab hU hs n hn hw hu hlo hnq.le hts
-    rw [iteratedFDeriv_eq_of_eventuallyEq (D.angularField_germ hU n hn hw hu) m]
-    apply hb n (hN.trans hn) (D.gap n) (D.gap_le n hn) w hann ht
-      (physicalQ h w) hq hlo hnq.le (D.native n)
-    · exact SmoothNear.of_open (PhysicalMeanDomain.slowDomain_open hU) (hsm n hn) hu
-    · intro j hjm
-      simpa only [Real.rpow_natCast] using hjet n hn _ hu j hjm
-  · rw [jet_zero_off_tsupport _ _
-      (notMem_tsupport_iff_eventuallyEq.mpr (D.angularField_zero_germ hts)), norm_zero]
-    positivity
-
-theorem CoherentFamily.angularField_smoothAt (D : CoherentFamily h degree N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) {w : SpaceTime} (hw : w ∈ preterminal)
-    (hsmall : physicalQ h w ≤ ChartScales.Q N) : ContDiffAt ℝ ∞ D.angularField w := by
-  classical
-  by_cases hts : w ∈ tsupport D.field
-  · obtain ⟨n, hn, hqn, hnq⟩ := exists_comparable_band N (physicalQ_pos hh hh1 hw) hsmall
-    have hlo : physicalQ h w / 2 ≤ ChartScales.Q n := by linarith
-    have hu := hcover (graph_slow_normalized hh hh1 n (D.gap n) hw hlo hnq.le)
-    have hann := D.annulus_on_tsupport hh hh1 ha hab hU hs n hn hw hu hlo hnq.le hts
-    have haxis := PhysicalGraphBounds.scaledRadial_ne_zero
-      (PhysicalGraphBounds.annulus_axisFree (div_pos ha (by norm_num : (0 : ℝ) < 4)) hann)
-    exact (D.field_smoothAt hh hh1 ha hab hU hcover hsm hs hw hsmall).smul
-      ((angularVector_smooth.contDiffAt (PhysicalGraphBounds.axisFree_open.mem_nhds haxis)).comp w
-        PhysicalGraphBounds.radialProjection.contDiff.contDiffAt)
-  · exact contDiffAt_const.congr_of_eventuallyEq (D.angularField_zero_germ hts)
-
-theorem CoherentFamily.angularField_smooth (D : CoherentFamily h degree N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) :
-    ContDiffOn ℝ ∞ D.angularField (physicalDomain h N) := by
-  intro w hw
-  exact (D.angularField_smoothAt hh hh1 ha hab hU hcover hsm hs hw.1 hw.2.le).contDiffWithinAt
-
-/-- The actual spatial curl of the azimuthal stream potential.  Its
-fixed physical loss uses one more derivative; no derivative is postulated. -/
-theorem CoherentFamily.curl_angularField_jet_bound (D : CoherentFamily h degree N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b) (hN : 4 ≤ N)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) {gain : ℝ} (hj : NativeJets N U gain D.native)
-    (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ w : SpaceTime, w ∈ physicalDomain h N → |w.1| ≤ 1 →
-      ‖iteratedFDeriv ℝ m (SpatialCurl.spatialCurl D.angularField) w‖ ≤
-        C * physicalQ h w ^ (gain - loss degree (m + 1)) := by
-  obtain ⟨C, hC, hb⟩ := D.angularField_jet_bound hh hh1 ha hab hN hU hcover hsm hs hj (m + 1)
-  refine ⟨‖PhysicalClassBounds.jointCurl‖ * C,
-    mul_nonneg (norm_nonneg PhysicalClassBounds.jointCurl) hC, ?_⟩
-  intro w hw ht
-  exact (PhysicalClassBounds.spatialCurl_jet_bound (physicalDomain_open hh hh1 N)
-    (D.angularField_smooth hh hh1 ha hab hU hcover hsm hs) hw m).trans
-    ((mul_le_mul_of_nonneg_left (hb w hw.1 ht hw.2.le)
-      (norm_nonneg PhysicalClassBounds.jointCurl)).trans_eq (by ring))
-
-theorem CoherentFamily.curl_angularField_smooth (D : CoherentFamily h degree N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    (hU : IsOpen U)
-    (hcover : PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4 ⊆ U)
-    (hsm : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) :
-    ContDiffOn ℝ ∞ (SpatialCurl.spatialCurl D.angularField) (physicalDomain h N) := by
-  intro w hw
-  exact (SpatialCurl.contDiffAt_spatialCurl
-    (D.angularField_smoothAt hh hh1 ha hab hU hcover hsm hs hw.1 hw.2.le)
-    (by simp)).contDiffWithinAt
 
 /-! ## Genuine moving-weight mean classes -/
 
@@ -834,82 +633,5 @@ theorem NativeJets.of_movingMeanClass {h α a b cL cR : ℝ}
     hεnative (fun n _ => zero_le_one.trans (hL n)) hC hpoly
 
 /-! ## Coherence of the actual reconstructed pressure and stream -/
-
-theorem meanPressure_fiberLocal (d a b M : ℝ) (hab : a < b)
-    (ell : PhysicalGraphBounds.Plane → ℝ) (v : PressureStream.Plane) :
-    PhysicalMeanDomain.FiberLocal (VariableGaugeMean.meanPressure d a b M hab ell v) := by
-  intro f g s he r Y
-  apply VariableGaugeMean.compactPrimitive_fiberLocal d a b M ell v _ _ s ?_ r Y
-  intro R W
-  change f (R, (s, W)) - VariableGaugeMean.density a b hab ell (R, (s, W)) *
-      PressureStream.pressureMass f s =
-    g (R, (s, W)) - VariableGaugeMean.density a b hab ell (R, (s, W)) *
-      PressureStream.pressureMass g s
-  rw [he, show PressureStream.pressureMass f s = PressureStream.pressureMass g s from
-    PhysicalMeanDomain.liftedPressureMass_fiberLocal f g s he R W]
-
-theorem streamPotential_fiberLocal (d a b M : ℝ)
-    (ell : PhysicalGraphBounds.Plane → ℝ) (v : PressureStream.Plane) :
-    PhysicalMeanDomain.FiberLocal (VariableGaugeMean.streamPotential d a b M ell v) := by
-  intro f g s he r Y
-  apply congrArg (fun x : ℝ => x / r)
-  exact VariableGaugeMean.compactPrimitive_fiberLocal d a b M ell v _ _ s
-    (PhysicalMeanDomain.weightedSource_fiberLocal f g s he) r Y
-
-/-- Reconstruct the physical pressure from the coherent momentum source.
-The output coherence is proved from the actual integral operator; it is not
-an additional premise. -/
-noncomputable def CoherentFamily.reconstructPressure
-    (D : CoherentFamily h (2 * CoordinateAlgebra.A h + 1 / 2) N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    {d : ℝ} (hd : 0 < d) (M : ℝ) (hU : IsOpen U)
-    (hf : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hp : ∀ n ≥ N, PhysicalMeanDomain.PeriodicOn U (D.native n))
-    (hs : NativeSupport h a b N U D.native) :
-    CoherentFamily h (2 * CoordinateAlgebra.A h) N Δ U ℝ where
-  native n := VariableGaugeMean.meanPressure d a b
-    (MeanChartCompatibility.radialFrequency h n (ChartScales.nativeIndex h n - D.gap n) d M)
-    hab (VariableGaugeMean.qLength (2 * h)) (TorusInverse.vector .radial) (D.native n)
-  physical := VariableGaugeMean.meanPressure d a b M hab
-    (VariableGaugeMean.qLength (2 * h)) (TorusInverse.vector .radial) D.physical
-  gap := D.gap
-  gap_le := D.gap_le
-  gap_native := D.gap_native
-  coherent := by
-    intro n hn z ht hu
-    have he := meanPressure_fiberLocal d a b M hab (VariableGaugeMean.qLength (2 * h))
-      (TorusInverse.vector .radial) D.physical
-      (VariableGaugeMean.fieldOnPhysicalTZ h n (ChartScales.nativeIndex h n - D.gap n)
-        (2 * CoordinateAlgebra.A h + 1 / 2) (D.native n)) z.2.1
-      (fun r Y => D.coherent n hn (r, (z.2.1, Y)) ht hu) z.1 z.2.2
-    exact he.trans (VariableGaugeMean.physicalMeanPressure_naturality hh hh1 ha hab hd n
-      (ChartScales.nativeIndex h n - D.gap n) M hU (hf n hn) (hp n hn) (hs n hn) z ht hu)
-
-/-- Reconstruct the azimuthal stream potential from a coherent axial
-source.  Its physical degree is exactly `A h - 1/2`. -/
-noncomputable def CoherentFamily.reconstructStream
-    (D : CoherentFamily h (CoordinateAlgebra.A h) N Δ U ℝ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a < b)
-    {d : ℝ} (hd : 0 < d) (M : ℝ) (hU : IsOpen U)
-    (hf : ∀ n ≥ N, ContDiffOn ℝ ∞ (D.native n) (PhysicalMeanDomain.slowDomain U))
-    (hs : NativeSupport h a b N U D.native) :
-    CoherentFamily h (CoordinateAlgebra.A h - 1 / 2) N Δ U ℝ where
-  native n := VariableGaugeMean.streamPotential d a b
-    (MeanChartCompatibility.radialFrequency h n (ChartScales.nativeIndex h n - D.gap n) d M)
-    (VariableGaugeMean.qLength (2 * h)) (TorusInverse.vector .radial) (D.native n)
-  physical := VariableGaugeMean.streamPotential d a b M
-    (VariableGaugeMean.qLength (2 * h)) (TorusInverse.vector .radial) D.physical
-  gap := D.gap
-  gap_le := D.gap_le
-  gap_native := D.gap_native
-  coherent := by
-    intro n hn z ht hu
-    have he := streamPotential_fiberLocal d a b M (VariableGaugeMean.qLength (2 * h))
-      (TorusInverse.vector .radial) D.physical
-      (VariableGaugeMean.fieldOnPhysicalTZ h n (ChartScales.nativeIndex h n - D.gap n)
-        (CoordinateAlgebra.A h) (D.native n)) z.2.1
-      (fun r Y => D.coherent n hn (r, (z.2.1, Y)) ht hu) z.1 z.2.2
-    exact he.trans (VariableGaugeMean.physicalStreamPotential_naturality hh hh1 ha hab hd n
-      (ChartScales.nativeIndex h n - D.gap n) M hU (hf n hn) (hs n hn) z ht hu)
 
 end NavierStokes.PhysicalMeanJetBounds

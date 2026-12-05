@@ -65,29 +65,11 @@ theorem state_gr_mem {s : StripData D} {c : CorrectionState.Context D}
     MeanClass s (min (9 / 10) γ - 2 * κ) (u.gr c) :=
   radialSource_mem ho hb hu.velocity u.covariance hW
 
-theorem meanClass_unweighted {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {s : StripData D} {β : ℝ} {f : ℕ → D → E}
-    (hf : MeanClass s β f) (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1) :
-    UnweightedClass s β f :=
-  hf.mono_weight (fun _ _ _ => zero_le_one) (fun _ x hx => hζ x hx)
-
 end RadialSource
 
 section VectorLifts
 
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
-
-theorem pressureAlias_axisymmetric (g : GaugeData S)
-    (c : CorrectionState.Context (PressureStream.Lift S))
-    (u : CorrectionState.State (PressureStream.Lift S))
-    (n : ℕ) (z : PressureStream.Lift S) (θ : ℝ) :
-    pressureAliasState g c u n (z, θ) = pressureAliasState g c u n (z, 0) := rfl
-
-theorem temporalAlias_axisymmetric (g : GaugeData S) (h : ℝ) (index : ℕ → ℕ)
-    (c : CorrectionState.Context (PressureStream.Lift S))
-    (u : CorrectionState.State (PressureStream.Lift S))
-    (n : ℕ) (z : PressureStream.Lift S) (θ : ℝ) :
-    temporalAliasState g h index c u n (z, θ) = temporalAliasState g h index c u n (z, 0) := rfl
 
 theorem pressureAlias_vector_mem {s : StripData (PressureStream.Lift S)} {β : ℝ}
     (g : GaugeData S) (c : CorrectionState.Context (PressureStream.Lift S))
@@ -128,18 +110,6 @@ theorem temporalAlias_angle_mem {s : StripData (PressureStream.Lift S)} {β : �
 end VectorLifts
 
 section MovingWeight
-
-theorem movingStrip_zeta_le_one {coord a b cL cR : ℝ} (U : SlowRegion coord)
-    (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (x : MeanStateRegularity.Point) :
-    (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL).zeta x ≤ 1 := by
-  change WeightedRadialPrimitive.zeta cL cR (WeightedRadialPrimitive.logLength a b)
-    (WeightedRadialPrimitive.logPosition a (profileMap coord x).1) ≤ 1
-  unfold WeightedRadialPrimitive.zeta
-  exact (mul_le_mul (WeightedRadialPrimitive.edge_le_one hcL.le _)
-    (WeightedRadialPrimitive.edge_le_one hcR.le _) (FlatCutoff.edge_nonneg _ _)
-    zero_le_one).trans_eq (one_mul 1)
 
 end MovingWeight
 
@@ -187,26 +157,6 @@ theorem pressureAliasState_mean_bounds {κ γ : ℝ}
   exact ⟨pressureAlias_vector_mem (actualGauge h a b Mbase hab index) c u hs,
     pressureAlias_angle_mem (actualGauge h a b Mbase hab index) c u hs⟩
 
-include hM D hgapLower hS in
-/-- Every real target power is available, hence every positive one.
-The vector signs are those of the literal `pressureAliasState`. -/
-theorem pressureAliasState_bounds {κ γ : ℝ}
-    (H : MeanStateRegularity.PrimitiveData U a b c u)
-    (ho : OperatorBounds (actualStrip (b := b) U ha hcL hcR hh L hL) c.operators κ)
-    (hb : BaseBounds (actualStrip (b := b) U ha hcL hcR hh L hL) c.base)
-    (hu : CorrectionState.CumulativeBounds (actualStrip (b := b) U ha hcL hcR hh L hL) u)
-    (hW : ∀ i j, MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) γ (u.covariance i j)) (β : ℝ) :
-    UnweightedClass (actualStrip (b := b) U ha hcL hcR hh L hL) β
-      (fun n z => pressureAliasState (actualGauge h a b Mbase hab index) c u n (z, 0)) ∧
-      UnweightedClass (HarmonicWaveInteraction.productStrip (actualStrip (b := b) U ha hcL hcR hh L hL)) β
-        (pressureAliasState (actualGauge h a b Mbase hab index) c u) := by
-  obtain ⟨hv, hl⟩ := pressureAliasState_mean_bounds U ha hab hcL hcR hh hM index D hgapLower
-    L hL hS c u H ho hb hu hW β
-  have hζ (x : Point) : (actualStrip (b := b) U ha hcL hcR hh L hL).zeta x ≤ 1 :=
-    movingStrip_zeta_le_one U ha hcL hcR _ L _ _ hL x
-  exact ⟨meanClass_unweighted hv (fun x _ => hζ x),
-    meanClass_unweighted hl (fun x _ => hζ x.1)⟩
-
 include hM D hgapLower hgapUpper hS in
 /-- Regularity of the actual raw axial residual follows from the
 primitive fields and the pressure reconstruction invariant.  Only its
@@ -229,67 +179,9 @@ theorem temporalAliasState_mean_bounds {α : ℝ}
   exact ⟨temporalAlias_vector_mem (actualGauge h a b Mbase hab index) h index c u hs,
     temporalAlias_angle_mem (actualGauge h a b Mbase hab index) h index c u hs⟩
 
-include hM D hgapLower hgapUpper hS in
-theorem temporalAliasState_bounds {α : ℝ}
-    (H : MeanStateRegularity.PrimitiveData U a b c u)
-    (hfixed : (reconstructState (actualGauge h a b Mbase hab index) c u).pressure = u.pressure)
-    (hfast : c.operators.fastCoefficient =
-      fun n => ChartScales.Tg ^ index n * ChartScales.Q n ^ (1 + h))
-    (hv : c.operators.vT = (0, (0, TorusInverse.vector .temporal)))
-    (hraw : MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) α (u.axialResidual c)) (β : ℝ) :
-    UnweightedClass (actualStrip (b := b) U ha hcL hcR hh L hL) β
-      (fun n z => temporalAliasState (actualGauge h a b Mbase hab index) h index c u n (z, 0)) ∧
-      UnweightedClass (HarmonicWaveInteraction.productStrip (actualStrip (b := b) U ha hcL hcR hh L hL)) β
-        (temporalAliasState (actualGauge h a b Mbase hab index) h index c u) := by
-  obtain ⟨hm, hl⟩ := temporalAliasState_mean_bounds U ha hab hcL hcR hh hM index D
-    hgapLower hgapUpper L hL hS c u H hfixed hfast hv hraw β
-  have hζ (x : Point) : (actualStrip (b := b) U ha hcL hcR hh L hL).zeta x ≤ 1 :=
-    movingStrip_zeta_le_one U ha hcL hcR _ L _ _ hL x
-  exact ⟨meanClass_unweighted hm (fun x _ => hζ x),
-    meanClass_unweighted hl (fun x _ => hζ x.1)⟩
-
 end ActualAliases
 
 section ReconstructedInput
-
-theorem primitiveData_reconstruct {coord a b : ℝ} {U : SlowRegion coord}
-    {c : CorrectionState.Context Point} {u : CorrectionState.State Point}
-    (H : MeanStateRegularity.PrimitiveData U a b c u) (g : GaugeData TorusInverse.Plane) :
-    MeanStateRegularity.PrimitiveData U a b c (reconstructState g c u) :=
-  ⟨H.operators, H.base, H.mean, H.covariance, H.virtualTheta, H.virtualAxial⟩
-
-theorem reconstructed_pressure_fixed (g : GaugeData TorusInverse.Plane)
-    (c : CorrectionState.Context Point) (u : CorrectionState.State Point) :
-    (reconstructState g c (reconstructState g c u)).pressure = (reconstructState g c u).pressure := rfl
-
-/-- For a literally reconstructed incoming state the fixed-pressure
-invariant is discharged by the construction itself. -/
-theorem temporalAliasState_reconstructed_bounds
-    {a b h Mbase cL cR α : ℝ} (U : SlowRegion (2 * h)) (ha : 0 < a) (hab : a < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (hh : 0 < h) (hM : Mbase ≠ 0)
-    (index : ℕ → ℕ) (D : ℕ)
-    (hgapLower : ∀ n, ChartScales.nativeIndex h n ≤ index n + D)
-    (hgapUpper : ∀ n, index n ≤ ChartScales.nativeIndex h n + D)
-    (L : ℕ → ℝ) (hL : ∀ n, 1 ≤ L n) (hS : ∀ n, ChartScales.S n ≤ L n)
-    (c : CorrectionState.Context Point) (u : CorrectionState.State Point)
-    (H : MeanStateRegularity.PrimitiveData U a b c u)
-    (hfast : c.operators.fastCoefficient =
-      fun n => ChartScales.Tg ^ index n * ChartScales.Q n ^ (1 + h))
-    (hv : c.operators.vT = (0, (0, TorusInverse.vector .temporal)))
-    (hraw : MeanClass
-      (movingStripData U a b cL cR ha hcL hcR (ChartScales.epsilon h) L
-        (ChartScales.epsilon_pos h) (ChartScales.epsilon_le_one h hh.le) hL) α
-      ((reconstructState (similarityGauge h (ChartScales.radialExponent h) a b Mbase hab index) c u).axialResidual c))
-    (β : ℝ) :
-    let g := similarityGauge h (ChartScales.radialExponent h) a b Mbase hab index
-    let s := movingStripData U a b cL cR ha hcL hcR (ChartScales.epsilon h) L
-      (ChartScales.epsilon_pos h) (ChartScales.epsilon_le_one h hh.le) hL
-    UnweightedClass s β (fun n z => temporalAliasState g h index c (reconstructState g c u) n (z, 0)) ∧
-      UnweightedClass (HarmonicWaveInteraction.productStrip s) β
-        (temporalAliasState g h index c (reconstructState g c u)) := by
-  dsimp only
-  exact temporalAliasState_bounds U ha hab hcL hcR hh hM index D hgapLower hgapUpper L hL hS c _
-    (primitiveData_reconstruct H _) (reconstructed_pressure_fixed _ c u) hfast hv hraw β
 
 end ReconstructedInput
 

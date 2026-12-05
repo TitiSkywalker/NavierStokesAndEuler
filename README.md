@@ -1,42 +1,40 @@
-# Stage 02 — dead_commands
+# Stage 03 — dead_theorems
 
-This branch is stage 02 of Treant's performance run on this project: it deletes inert top-level commands (`#check`, `example`, `#eval`, `#guard_msgs` blocks). It is built on `treant/01-dead_modules`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+This branch is stage 03 of Treant's performance run on this project: it deletes every theorem and plain `def` that no protected declaration reaches in the whole-project forest. It is built on `treant/02-dead_commands`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## What changed
 
-Nothing. The extractor marked no command in the surviving 2,585 modules inert, so the step planned no edit and wrote an empty patch (`changes.patch` is 0 bytes). This branch is the stage's marker, with this README.
+The step read the `forest` of the stage-02 tree, started from the protected set (every declaration in a root file, every `@[...]`-tagged or `attribute` target, every non-`theorem`/`def` kind, every name a `macro`/`notation`/`export`/`deriving` command writes, and everything those reach through commands) and removed the rest: 11,253 declarations in 1,413 files, 140,456 lines. The gate took 3 builds; no failing file stayed red, so nothing was restored.
 
 | | |
 |---|---|
-| operation | `dead_commands` |
-| edits | 0 inert commands in 0 files |
-| kept, reverted | kept 0 of 0, reverted 0 |
+| operation | `dead_theorems` |
+| edits | 11,253 declarations in 1,413 files, 140,456 lines |
+| kept, reverted | 11,253 removed, 0 unlocatable; 3 builds, nothing restored |
 
 ## Effect
 
-No source changed, so the cost is stage 01's, re-measured as a control. Same units and module set as every stage (whole tree, one thread per module, `perf stat -e instructions:u`, three Euler sync-elaboration failures excluded).
+Same units and module set as every stage: every module of the tree, one thread each, `perf stat -e instructions:u`, the three Euler sync-elaboration failures excluded everywhere (they elaborate here, once their failing declarations are gone, but they are kept out of every total for comparability with base).
 
 | tree | instructions | vs previous stage | cumulative |
 |---|---|---|---|
 | `f9e8bc5` (base) | 67.11T | — | — |
-| stage 01 | 64.48T | — | −3.91% |
-| stage 02 (`treant/02-dead_commands`) | 64.49T | +0.005% | **−3.91%** |
+| stage 02 | 64.49T | — | −3.91% |
+| stage 03 (`treant/03-dead_theorems`) | 55.28T | **−14.27%** | **−17.62%** |
 
-The +0.005% is inside the ±0.02% repeat-run agreement: the two trees are byte-identical.
+Import loading is unchanged (16.25T → 16.23T, −0.03%); the drop is all elaboration (48.25T → 39.06T, −19.06%). Per-module peak RSS falls slightly: max 7.02 → 6.91 GiB, p99 6.94 → 6.86 GiB, sum over common modules 9,611 → 9,537 GiB (−0.78%).
 
 ## Verification
 
-The step ran one build gate, green, and the statement guard is unchanged. The post-build of `NavierStokes Euler ComparatorChallenges` succeeds (11,350 jobs) with the same four `sorry` warnings as base, all in `ComparatorChallenges/{NavierStokes,Euler}.lean`.
-
-Most of this stage's wall time (312 s) is the first `forest` extraction: 2,585 files in 302 s at 256 workers. Later steps read that cache.
+The build gate is green in 3 builds, with no restored file. The post-build of `NavierStokes Euler ComparatorChallenges` succeeds (11,350 jobs) with the same four `sorry` warnings as base, all in `ComparatorChallenges/{NavierStokes,Euler}.lean`. The statement guard is byte-identical to base (diff empty), and the axioms of the four kept theorems are unchanged.
 
 ## The diff
 
-`git diff treant/01-dead_modules..treant/02-dead_commands`: nothing. `changes.patch` is empty.
+`git diff treant/02-dead_commands..treant/03-dead_theorems`: 1,413 files, 140,456 deletions, 64 insertions (whitespace left where a declaration's trailing blank line was shared). The largest are `NavierStokes/CorrectionStep.lean` (4,702 lines), `Euler/EulerProof.lean` (4,477), `NavierStokes/CorrectionInitialization.lean` (1,819), `NavierStokes/ParticularWaveBounds.lean` (1,370) and `NavierStokes/SignedWaveUpdate.lean` (1,010).
 
 ## Where this sits
 
-Previous stage: `treant/01-dead_modules`. Next stage: `treant/03-dead_theorems`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+Previous stage: `treant/02-dead_commands`. Next stage: `treant/04-speedup_trials`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## The project's README
 

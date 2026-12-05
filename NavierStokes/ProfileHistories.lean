@@ -33,20 +33,6 @@ structure RadialDomain where
   isOpen : IsOpen carrier
   scale_mem : ∀ p ∈ carrier, ∀ t ∈ Icc (0 : ℝ) 1, (t * p.1, p.2) ∈ carrier
 
-/-- A concrete open rectangle meeting the axis. Positivity of R is needed
-only to make it nonempty, not for the radial stability proof. -/
-def RadialDomain.rectangle (R a b : ℝ) : RadialDomain where
-  carrier := Ioo (-R) R ×ˢ Ioo a b
-  isOpen := isOpen_Ioo.prod isOpen_Ioo
-  scale_mem := by
-    intro p hp t ht
-    refine ⟨?_, hp.2⟩
-    have hX : |p.1| < R := abs_lt.mpr hp.1
-    have hmul : |t * p.1| ≤ |p.1| := by
-      rw [abs_mul, abs_of_nonneg ht.1]
-      exact mul_le_of_le_one_left (abs_nonneg _) ht.2
-    exact abs_lt.mp (hmul.trans_lt hX)
-
 def radialPartial (F : Field) (p : Point) : ℝ := fderiv ℝ F p (1, 0)
 def parameterPartial (F : Field) (p : Point) : ℝ := fderiv ℝ F p (0, 1)
 
@@ -356,11 +342,6 @@ theorem W_smooth (h : ℝ) : ContDiffOn ℝ ∞ (P.W h) D.carrier := by
   · exact (contDiffOn_const.sub (contDiffOn_snd.pow 2)).mul
       (average_smooth D (parameterPartial_smooth D P.U_smooth))
 
-theorem Ubar_at_axis (η : ℝ) : P.Ubar (0, η) = P.U (0, η) := average_at_axis P.U η
-
-theorem Ubar_eq_mass_quotient {p : Point} (hX : p.1 ≠ 0) :
-    P.Ubar p = P.M p / p.1 := average_eq_quotient P.U hX
-
 theorem W_formula (h : ℝ) {p : Point} (hp : p ∈ D.carrier) :
     P.W h p = 1 - 2 * axialExponent h * p.2 * P.Ubar p -
       coordinateFactor p.2 * parameterPartial P.Ubar p := by
@@ -426,10 +407,6 @@ theorem E_mul_Eη {p : Point} (hX : 0 ≤ p.1) :
   calc
     _ = Real.sqrt (2 * p.1) ^ 2 * P.f p * parameterPartial P.f p := by ring
     _ = _ := by rw [hs]
-
-theorem Eη_hasDerivAt {p : Point} (hp : p ∈ D.carrier) :
-    HasDerivAt (fun η => P.E (p.1, η)) (P.Eη p) p.2 :=
-  (parameterPartial_hasDerivAt D P.f_smooth hp).const_mul (Real.sqrt (2 * p.1))
 
 theorem pressure_hasDerivAt {p : Point} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => P.pressure (x, p.2)) (P.f p ^ 2) p.1 := by
@@ -628,13 +605,6 @@ theorem angularLag_hasDerivAt (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
       ((hasDerivAt_id p.1).fun_mul (radialPartial_hasDerivAt D P.H_smooth hp))
         (mul_ne_zero hX hH)
 
-theorem axialLag_hasDerivAt (h : ℝ) {p : Point} (hp : p ∈ D.carrier) (hX : p.1 ≠ 0) :
-    HasDerivAt (fun x => P.axialLag h (x, p.2))
-      ((P.axialSource h p * p.1 - primitive (P.axialSource h) p) / p.1 ^ 2) p.1 := by
-  unfold axialLag
-  simpa only [id_eq, Prod.eta, mul_one] using
-    (primitive_hasDerivAt D (P.axialSource_smooth h) hp).fun_div (hasDerivAt_id p.1) hX
-
 /-- The angular differential equation (6), with logarithmic slopes as ratios
 of genuine derivatives. -/
 theorem angularLag_equation (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
@@ -646,60 +616,11 @@ theorem angularLag_equation (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
   unfold angularLag
   field_simp ; ring
 
-/-- The axial differential equation (6), with the actual primitive-defined N_s. -/
-theorem axialLag_equation (h : ℝ) {p : Point} (hp : p ∈ D.carrier) (hX : p.1 ≠ 0) :
-    p.1 * deriv (fun x => P.axialLag h (x, p.2)) p.1 + P.axialLag h p =
-      P.axialSource h p := by
-  rw [(P.axialLag_hasDerivAt h hp hX).deriv]
-  unfold axialLag
-  field_simp ; ring
-
 theorem H_ne_zero {p : Point} (hX : p.1 ≠ 0) (hf : P.f p ≠ 0) : P.H p ≠ 0 :=
   mul_ne_zero (mul_ne_zero (by norm_num) hX) hf
 
 theorem E_ne_zero {p : Point} (hX : 0 < p.1) (hf : P.f p ≠ 0) : P.E p ≠ 0 :=
   mul_ne_zero (ne_of_gt (Real.sqrt_pos.2 (by positivity))) hf
-
-theorem logH_radial_deriv {p : Point} (hp : p ∈ D.carrier) (hH : P.H p ≠ 0) :
-    deriv (fun x => Real.log (P.H (x, p.2))) p.1 = radialPartial P.H p / P.H p :=
-  ((radialPartial_hasDerivAt D P.H_smooth hp).log hH).deriv
-
-theorem logE_parameter_deriv {p : Point} (hp : p ∈ D.carrier)
-    (hX : 0 < p.1) (hf : P.f p ≠ 0) :
-    deriv (fun η => Real.log (P.E (p.1, η))) p.2 = parameterPartial P.H p / P.H p := by
-  rw [((P.Eη_hasDerivAt hp).log (P.E_ne_zero hX hf)).deriv, P.parameterPartial_H hp]
-  have hs : Real.sqrt (2 * p.1) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by positivity))
-  dsimp [Eη, E, H]
-  field_simp
-
-/-- The angular row of (6) with actual logarithms, not surrogate slope data. -/
-theorem angularLag_equation_logarithmic (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
-    (hX : 0 < p.1) (hf : P.f p ≠ 0) :
-    p.1 * deriv (fun x => P.angularLag h (x, p.2)) p.1 +
-      (1 + p.1 * deriv (fun x => Real.log (P.H (x, p.2))) p.1) * P.angularLag h p =
-        -P.W h p * (p.1 * deriv (fun x => Real.log (P.H (x, p.2))) p.1) -
-          h * (1 - 2 * p.2 * P.U p) -
-            (axialExponent h * p.2 + coordinateFactor p.2 * P.U p) *
-              deriv (fun η => Real.log (P.E (p.1, η))) p.2 := by
-  have hH := P.H_ne_zero hX.ne' hf
-  rw [P.logH_radial_deriv hp hH, P.logE_parameter_deriv hp hX hf]
-  rw [← mul_div_assoc]
-  rw [P.angularLag_equation h hp hX.ne' hH]
-  dsimp [angularSource, StressAlgebra.angularSource]
-  field_simp
-
-/-- The axial row of (6), with the pressure derivative proved from its integral. -/
-theorem axialLag_equation_explicit (h : ℝ) {p : Point} (hp : p ∈ D.carrier) (hX : 0 < p.1) :
-    p.1 * deriv (fun x => P.axialLag h (x, p.2)) p.1 + P.axialLag h p =
-      -P.W h p * (p.1 * radialPartial P.U p) -
-        velocityExponent h * (1 - 2 * p.2 * P.U p) * P.U p -
-          (axialExponent h * p.2 + coordinateFactor p.2 * P.U p) * parameterPartial P.U p -
-            coordinateFactor p.2 * parameterPartial P.pressure p +
-              4 * velocityExponent h * p.2 * P.pressure p +
-                2 * p.2 * (p.1 * radialPartial P.pressure p) := by
-  rw [P.axialLag_equation h hp hX.ne', P.radialPartial_pressure hp]
-  dsimp [axialSource, StressAlgebra.axialSource]
-  ring
 
 end Profiles
 

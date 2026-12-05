@@ -555,10 +555,6 @@ noncomputable def viewStrip {F : OutgoingProfile.Profile} (W : NominalProfile.Wi
     (UniformPrimaryWeights.reindexedStrip (BaseContextAssembly.nativeStrip W U)
       (fun n => (chart n, ())))
 
-theorem viewStrip_slow {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    (U : LocalSignedRequest.SlowRegion (2 * F.data.h)) (chart : ℕ → ℕ) (n : ℕ) :
-    (viewStrip W U chart).slow n = max 1 (ChartScales.S (chart n)) := rfl
-
 theorem viewStrip_mem {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
     (U : LocalSignedRequest.SlowRegion (2 * F.data.h)) (chart : ℕ → ℕ) (x : Native) :
     x ∈ (viewStrip W U chart).domain ↔ x.1 ∈ BaseContextAssembly.slowCarrier W U := Iff.rfl
@@ -736,134 +732,6 @@ variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
   (U : LocalSignedRequest.SlowRegion (2 * F.data.h))
   {Λ : Type} (reference : Λ → ℕ → Label H v a)
   (chart index : ℕ → ℕ) (sign : Λ → ℕ → Fin 2)
-
-noncomputable def copyLabel (l : Λ) (n : ℕ) : SlotColoring.Label :=
-  PartitionedCovariance.signedLabel (PrimaryGeometryAssembly.label W (reference l n)) (sign l n)
-
-noncomputable def phaseCell (l : Λ) (n : ℕ) (k : TorusInverse.Frequency) : Set Native :=
-  copyPoint sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) k ⁻¹'
-    (nativeDomain H v a).carrier (reference l n)
-
-theorem phaseCell_open (l : Λ) (n : ℕ) (k : TorusInverse.Frequency) :
-    IsOpen (phaseCell H v a sys hdet reference chart index sign l n k) := by
-  apply ((nativeDomain H v a).isOpen (reference l n)).preimage
-  exact ((slowChange F.data.h _ _).continuous.comp continuous_fst).prodMk
-    (((slotGeometry sys hdet _ _).coordinates_contDiff k).continuous.comp continuous_snd)
-
-theorem copy_weight_eq (hr0 : 0 < r0) (l : Λ) (n : ℕ) (k : TorusInverse.Frequency)
-    {x : Native} (hx : x ∈ (viewStrip W U chart).domain) :
-    (preparedChart H v a hr0).weight (reference l n)
-        (copyPoint sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) k x) =
-      (viewStrip W U chart).zeta x := by
-  have hp := (viewStrip_mem W U chart x).mp hx
-  have ht := BaseContextAssembly.nativeStrip_time W U hp
-  have hr := BaseContextAssembly.nativeStrip_radius W U hp
-  change PrimaryTargetBounds.movingWeight W (slowChange F.data.h _ _ x.1) = _
-  rw [movingWeight_slowChange W (ChartScales.Q_pos _) (ChartScales.Q_pos _) ht hr,
-    viewStrip_zeta]
-
-theorem copy_growth_le
-    (hchart : ∀ n, 1 ≤ chart n)
-    (hnear : ∀ l n, chart n ≤ BaseChartJets.cellBand (reference l n) + 4 ∧
-      BaseChartJets.cellBand (reference l n) ≤ chart n + 4)
-    (l : Λ) (n : ℕ) (k : TorusInverse.Frequency)
-    {x : Native} (hx : x ∈ (viewStrip W U chart).domain) :
-    (nativeDomain H v a).growth (reference l n)
-        (copyPoint sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) k x) ≤
-      25 * (viewStrip W U chart).growth n x := by
-  have hp := (viewStrip_mem W U chart x).mp hx
-  have ht := BaseContextAssembly.nativeStrip_time W U hp
-  have hr := BaseContextAssembly.nativeStrip_radius W U hp
-  have he : (BaseContextAssembly.nativeStrip W (standardSlowRegion F.data.h_pos F.data.h_lt_half)).delta
-      (BaseContextAssembly.insertSlow (slowChange F.data.h (ChartScales.Q (chart n))
-        (ChartScales.Q (BaseChartJets.cellBand (reference l n))) x.1)) =
-      (viewStrip W U chart).delta x := by
-    change (viewStrip W (standardSlowRegion F.data.h_pos F.data.h_lt_half) id).delta
-      (slowChange F.data.h (ChartScales.Q (chart n))
-        (ChartScales.Q (BaseChartJets.cellBand (reference l n))) x.1, 0) = _
-    rw [viewStrip_delta, viewStrip_delta,
-      profileRadius_slowChange (ChartScales.Q_pos _) (ChartScales.Q_pos _) ht hr]
-  have hSn := PhysicalGraphBounds.S_ge_one (hchart n)
-  have hSm := S_window_le (hchart n) (hnear l n).2
-  have hmax : BaseContextAssembly.slowScale (BaseChartJets.cellBand (reference l n)) ≤
-      25 * BaseContextAssembly.slowScale (chart n) := by
-    unfold BaseContextAssembly.slowScale
-    rw [max_eq_right hSn]
-    exact max_le (by linarith) hSm
-  change BaseContextAssembly.slowScale (BaseChartJets.cellBand (reference l n)) *
-    max 1 ((BaseContextAssembly.nativeStrip W _).delta
-      (BaseContextAssembly.insertSlow (slowChange F.data.h (ChartScales.Q (chart n))
-        (ChartScales.Q (BaseChartJets.cellBand (reference l n))) x.1)))⁻¹ ≤ _
-  rw [he]
-  exact (mul_le_mul_of_nonneg_right hmax (zero_le_one.trans (le_max_left 1 _))).trans_eq (by
-    change (25 * BaseContextAssembly.slowScale (chart n)) * max 1 ((viewStrip W U chart).delta x)⁻¹ =
-      25 * (BaseContextAssembly.slowScale (chart n) * max 1 ((viewStrip W U chart).delta x)⁻¹)
-    ring)
-
-/-- The copy chart is assembled from the actual dyadic and slot maps.
-The only indexing restrictions are the active four-level window and
-the chosen common-cover budget; all analytic comparisons are derived. -/
-noncomputable def copyChart (hr0 : 0 < r0)
-    (hchart : ∀ n, 1 ≤ chart n)
-    (hnear : ∀ l n, chart n ≤ BaseChartJets.cellBand (reference l n) + 4 ∧
-      BaseChartJets.cellBand (reference l n) ≤ chart n + 4)
-    {budget : ℕ} (hi : CommonBaseContext.IndexBounds F.data.h index budget) :
-    ActualSignedControl.CopyChart (viewStrip W U chart) (nativeDomain H v a)
-      (preparedChart H v a hr0).weight
-      (phaseCell H v a sys hdet reference chart index sign) where
-  index := reference
-  linear l n _ := copyLinear sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n))
-  shift l n k := copyPoint sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) k 0
-  maps l n k x hx hi := by
-    rw [← copyPoint_affine]
-    exact hi
-  growthConstant := 25
-  linearConstant := slowChangeCost F.data.h +
-    25 * CommonCoverClass.bandArgumentCost (TorusAverages.slotChart vr vt hdet)
-      (budget + SlotColoring.nativeGap F.data.h)
-  growth_one := by norm_num
-  linear_one := by
-    have h1 := slowChangeCost_one F.data.h
-    have h2 := CommonCoverClass.bandArgumentCost_one_le (TorusAverages.slotChart vr vt hdet)
-      (budget + SlotColoring.nativeGap F.data.h)
-    linarith
-  growthDegree := 1
-  linearDegree := 1
-  growth_bound l n k x hx _ := by
-    rw [← copyPoint_affine, pow_one]
-    exact copy_growth_le H v a sys hdet U reference chart index sign hchart hnear l n k hx
-  linear_bound l n _ := by
-    rw [pow_one]
-    exact norm_copyLinear_le sys hdet F.data.h_pos.le hi (hchart n)
-      (a.large _ (reference l n).property).four_le (hnear l n).1 (hnear l n).2
-  weight_eq l n k x hx _ := by
-    rw [← copyPoint_affine]
-    exact copy_weight_eq H v a sys hdet U reference chart index sign hr0 l n k hx
-  ratioLower := 1 / 5
-  ratioUpper := 5
-  ratio_pos := by norm_num
-  ratio_one := by norm_num
-  scale_ratio l n := by
-    change 1 / 5 ≤ Real.sqrt (max 1 (ChartScales.S (chart n))) /
-        Real.sqrt (ChartScales.S (BaseChartJets.cellBand (reference l n))) ∧
-      Real.sqrt (max 1 (ChartScales.S (chart n))) /
-        Real.sqrt (ChartScales.S (BaseChartJets.cellBand (reference l n))) ≤ 5
-    rw [max_eq_right (PhysicalGraphBounds.S_ge_one (hchart n))]
-    exact sqrt_S_window (hchart n) (reference l n).val.property.1 (hnear l n).1 (hnear l n).2
-
-theorem copyChart_pull (hr0 : 0 < r0) (hchart : ∀ n, 1 ≤ chart n)
-    (hnear : ∀ l n, chart n ≤ BaseChartJets.cellBand (reference l n) + 4 ∧
-      BaseChartJets.cellBand (reference l n) ≤ chart n + 4)
-    {budget : ℕ} (hi : CommonBaseContext.IndexBounds F.data.h index budget)
-    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : Label H v a → Native → E) (l : Λ) (n : ℕ) (k : TorusInverse.Frequency) (x : Native) :
-    (copyChart H v a sys hdet U reference chart index sign hr0 hchart hnear hi).pull f l n k x =
-      f (reference l n) (copyPoint sys hdet (copyLabel H v a reference sign l n)
-        (chart n) (index (chart n)) k x) := by
-  change f (reference l n)
-    (copyLinear sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) x +
-      copyPoint sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) k 0) = _
-  rw [← copyPoint_affine]
 
 end PreparedCopies
 
@@ -1119,16 +987,6 @@ theorem copyPoint_eq_reference_view (l : SlotColoring.Label) (n common : ℕ)
   apply Prod.ext rfl
   exact (slot_coordinates_from_zero sys hdet l _ k _).symm
 
-theorem reference_view_graph (l : SlotColoring.Label) (n common : ℕ)
-    (hi : common ≤ ChartScales.nativeIndex h l.1)
-    {z : ProblemStatement.SpaceTime} (hz : 0 < z.2 0) :
-    PhysicalParticularWave.cylinderChange h (ChartScales.Q n) (ChartScales.Q l.1)
-      (ChartScales.nativeIndex h l.1 - common)
-        ((PhysicalResidualBridge.commonGraph (ChartScales.Q n) h common).map z) =
-      (PhysicalResidualBridge.commonGraph (ChartScales.Q l.1) h (ChartScales.nativeIndex h l.1)).map z := by
-  rw [PhysicalParticularWave.cylinderChange_graph (ChartScales.Q_pos _) (ChartScales.Q_pos _) h common _ hz,
-    Nat.add_sub_of_le hi]
-
 end ReferenceViews
 
 section PreparedNormals
@@ -1268,47 +1126,7 @@ noncomputable def ActivePairCondition (l : Λ) (n : ℕ) : Prop :=
 
 abbrev ActivePair := {q : Λ × ℕ // ActivePairCondition H v a reference chart q.1 q.2}
 
-noncomputable def activePhaseCell (l : Λ) (n : ℕ) (k : TorusInverse.Frequency) : Set Native :=
-  {x | ActivePairCondition H v a reference chart l n ∧
-    x ∈ phaseCell H v a sys hdet reference chart index sign l n k}
-
 variable [Countable Λ] [Nonempty (ActivePair H v a reference chart)]
-
-noncomputable def activeEnumeration : ℕ → ActivePair H v a reference chart :=
-  Classical.choose (exists_surjective_nat (ActivePair H v a reference chart))
-
-theorem activeEnumeration_surjective : Surjective (activeEnumeration H v a reference chart) :=
-  Classical.choose_spec (exists_surjective_nat (ActivePair H v a reference chart))
-
-noncomputable def activeReference (_ : Unit) (q : ℕ) : Label H v a :=
-  reference (activeEnumeration H v a reference chart q).val.1
-    (activeEnumeration H v a reference chart q).val.2
-
-noncomputable def activeChart (q : ℕ) : ℕ :=
-  chart (activeEnumeration H v a reference chart q).val.2
-
-noncomputable def activeSign (_ : Unit) (q : ℕ) : Fin 2 :=
-  sign (activeEnumeration H v a reference chart q).val.1
-    (activeEnumeration H v a reference chart q).val.2
-
-theorem active_near (q : ℕ) :
-    activeChart H v a reference chart q ≤ BaseChartJets.cellBand (activeReference H v a reference chart () q) + 4 ∧
-      BaseChartJets.cellBand (activeReference H v a reference chart () q) ≤ activeChart H v a reference chart q + 4 :=
-  (activeEnumeration H v a reference chart q).property.2
-
-/-- Every input of this chart is the original active pair. Its uniform
-bounds are valid without any comparison for inactive label-band pairs. -/
-noncomputable def activeCopyChart (hr0 : 0 < r0) {budget : ℕ}
-    (hi : CommonBaseContext.IndexBounds F.data.h index budget) :=
-  copyChart H v a sys hdet U (activeReference H v a reference chart)
-    (activeChart H v a reference chart) index (activeSign H v a reference chart sign) hr0
-    (fun q => (activeEnumeration H v a reference chart q).property.1)
-    (fun _ q => active_near H v a reference chart q) hi
-
-theorem active_reindexed_strip :
-    viewStrip W U (activeChart H v a reference chart) =
-      UniformPrimaryWeights.reindexedStrip (viewStrip W U chart)
-        (fun q => ((activeEnumeration H v a reference chart q).val.2, ())) := rfl
 
 end ActiveCopies
 
@@ -1320,49 +1138,6 @@ noncomputable def cylinderNativeLinear : Cylinder →L[ℝ] Native :=
 
 @[simp] theorem cylinderNativeLinear_apply (x : Cylinder) :
     cylinderNativeLinear x = cylinderNative x := rfl
-
-theorem norm_cylinderNativeLinear : ‖cylinderNativeLinear‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro x
-  change ‖(ParticularWaveBounds.liftAssoc Plane) x.1‖ ≤ 1 * ‖x‖
-  rw [LinearIsometryEquiv.norm_map, one_mul]
-  exact norm_fst_le x
-
-noncomputable def cylinderStrip (s : StripData Native) : StripData Cylinder :=
-  ParticularWaveBounds.reindexStrip (StateReindex.cylinder (ParticularWaveBounds.liftAssoc Plane))
-    (HarmonicWaveInteraction.productStrip s)
-
-noncomputable def cylinderCopyChart {Λ I i : Type} {s : StripData Native}
-    {V : JetDomain i Native} {weight : i → Native → ℝ} {K : Λ → ℕ → I → Set Native}
-    (c : ActualSignedControl.CopyChart s V weight K) :
-    ActualSignedControl.CopyChart (cylinderStrip s) V weight
-      (fun l n k => cylinderNative ⁻¹' K l n k) where
-  index := c.index
-  linear l n k := (c.linear l n k).comp cylinderNativeLinear
-  shift := c.shift
-  maps l n k x hx hk := c.maps l n k (cylinderNative x) hx hk
-  growthConstant := c.growthConstant
-  linearConstant := c.linearConstant
-  growth_one := c.growth_one
-  linear_one := c.linear_one
-  growthDegree := c.growthDegree
-  linearDegree := c.linearDegree
-  growth_bound l n k x hx hk := c.growth_bound l n k (cylinderNative x) hx hk
-  linear_bound l n k := by
-    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      ((mul_le_of_le_one_right (norm_nonneg _) norm_cylinderNativeLinear).trans (c.linear_bound l n k))
-  weight_eq l n k x hx hk := c.weight_eq l n k (cylinderNative x) hx hk
-  ratioLower := c.ratioLower
-  ratioUpper := c.ratioUpper
-  ratio_pos := c.ratio_pos
-  ratio_one := c.ratio_one
-  scale_ratio := c.scale_ratio
-
-theorem cylinderCopyChart_pull {Λ I i E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {s : StripData Native} {V : JetDomain i Native} {weight : i → Native → ℝ}
-    {K : Λ → ℕ → I → Set Native} (c : ActualSignedControl.CopyChart s V weight K)
-    (f : i → Native → E) (l : Λ) (n : ℕ) (k : I) (x : Cylinder) :
-    (cylinderCopyChart c).pull f l n k x = c.pull f l n k (cylinderNative x) := rfl
 
 /-! ## The actual cutoffs locate every nonzero native contribution -/
 
@@ -1410,51 +1185,6 @@ theorem nativeCutoff_nonzero_mem (hr0 : 0 < r0) (L : Label H v a) {x : Native}
   apply (BaseContextAssembly.nativeStrip_mem W _ _).mpr
   exact ⟨⟨ht, hq⟩, hactive⟩
 
-theorem nativeCutoff_zero_germ_outside_q (L : Label H v a) {x : Native}
-    (ht : 0 < x.1.2.2)
-    (hq : SimilarityHomogeneity.chartQ F.data.h x.1 ∉ Icc (1 / 2 : ℝ) 2) :
-    nativeCutoff H v a L =ᶠ[𝓝 x] fun _ => 0 := by
-  have he : SquaredPartition.dyadicProfile =ᶠ[𝓝 (SimilarityHomogeneity.chartQ F.data.h x.1)] fun _ => 0 :=
-    notMem_tsupport_iff_eventuallyEq.mp (by simpa only [SquaredPartition.dyadicProfile_tsupport] using hq)
-  have hc : ContinuousAt (fun y : Native => SimilarityHomogeneity.chartQ F.data.h y.1) x := by
-    exact ((SimilarityCoordinates.coordinateQ_smooth
-      (by linarith [F.data.h_pos]) (by linarith [F.data.h_lt_half]) ht).continuousAt).comp
-        (continuousAt_fst.snd.snd.prodMk continuousAt_fst.snd.fst)
-  filter_upwards [hc.eventually he] with y hy
-  simp only [nativeCutoff, hy, zero_mul]
-
-theorem nativeCutoff_zero_germ_outside_cell (L : Label H v a) {x : Native}
-    (ht : 0 < x.1.2.2) (hx : x.1 ∉ (PrimaryGeometryAssembly.domain W a.N).carrier L) :
-    nativeCutoff H v a L =ᶠ[𝓝 x] fun _ => 0 := by
-  have hs : x.1 ∉ tsupport (PrimaryRepresentatives.nativeMask
-      (BaseChartJets.cellBand L) (PrimaryGeometryAssembly.label W L).2) := by
-    intro hs
-    exact hx (PrimaryGeometryAssembly.native_support_in_carrier W L ⟨hs, ht⟩)
-  have he := notMem_tsupport_iff_eventuallyEq.mp hs
-  filter_upwards [continuousAt_fst.eventually he] with y hy
-  simp only [nativeCutoff, hy, Pi.zero_apply, mul_zero, zero_mul]
-
-theorem copy_cutoff_mem_phaseCell (hr0 : 0 < r0)
-    {vr vt : Plane}
-    (sys : PartitionedCovariance.SlotSystem (CoordinateAlgebra.D F.data.h) F.data.h vr vt)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
-    (U : LocalSignedRequest.SlowRegion (2 * F.data.h))
-    {Λ : Type} (reference : Λ → ℕ → Label H v a) (chart index : ℕ → ℕ)
-    (sign : Λ → ℕ → Fin 2) (l : Λ) (n : ℕ) (k : TorusInverse.Frequency)
-    {x : Native} (hx : x ∈ (viewStrip W U chart).domain)
-    (hn : nativeCutoff H v a (reference l n)
-      (copyPoint sys hdet (copyLabel H v a reference sign l n) (chart n) (index (chart n)) k x) ≠ 0) :
-    x ∈ phaseCell H v a sys hdet reference chart index sign l n k := by
-  have hp := (viewStrip_mem W U chart x).mp hx
-  have ht := BaseContextAssembly.nativeStrip_time W U hp
-  have hr := BaseContextAssembly.nativeStrip_radius W U hp
-  have ha := ((BaseContextAssembly.nativeStrip_mem W U _).mp hp).2
-  apply nativeCutoff_nonzero_mem H v a hr0 (reference l n) _ _ hn
-  · exact slowChange_time (ChartScales.Q_pos _) (ChartScales.Q_pos _) ht
-  · change PrimaryTargetBounds.profileRadius F.data.h (slowChange F.data.h _ _ x.1) ∈ _
-    rw [profileRadius_slowChange (ChartScales.Q_pos _) (ChartScales.Q_pos _) ht hr]
-    exact ha
-
 end CutoffSupport
 
 /-! ## The solver's `(R,(T,Z))` parameter ordering -/
@@ -1476,19 +1206,5 @@ noncomputable def parameterLinear (h Q Qr : ℝ) : Slow →L[ℝ] Slow :=
 
 @[simp] theorem parameterLinear_apply (h Q Qr : ℝ) (x : Slow) :
     parameterLinear h Q Qr x = PhysicalParticularWave.parameterChange h Q Qr x := rfl
-
-theorem norm_parameterLinear_le (h : ℝ) {n m : ℕ}
-    (hnm : n ≤ m + 4) (hmn : m ≤ n + 4) :
-    ‖parameterLinear h (ChartScales.Q n) (ChartScales.Q m)‖ ≤ slowChangeCost h := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (zero_le_one.trans (slowChangeCost_one h))
-  intro x
-  change ‖swapParameter (slowChange h (ChartScales.Q n) (ChartScales.Q m) (swapParameter x))‖ ≤ _
-  rw [LinearIsometryEquiv.norm_map]
-  calc
-    _ ≤ ‖slowChange h (ChartScales.Q n) (ChartScales.Q m)‖ * ‖swapParameter x‖ :=
-      (slowChange h _ _).le_opNorm _
-    _ ≤ slowChangeCost h * ‖x‖ := by
-      rw [LinearIsometryEquiv.norm_map]
-      exact mul_le_mul_of_nonneg_right (norm_slowChange_le h hnm hmn) (norm_nonneg _)
 
 end NavierStokes.ActualSignedGeometry

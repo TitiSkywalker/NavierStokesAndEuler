@@ -144,26 +144,6 @@ theorem BandAnnulus.axis_zero_germ {h a b : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
   rw [profileRadius_zero_of_axis h haxis]
   exact fun hc => (not_le_of_gt ha) hc.1
 
-theorem BandAnnulus.map_zero {F : Type*} [NormedAddCommGroup F]
-    {h a b : ℝ} {N : ℕ} {f : ℕ → SpaceTime → E}
-    (hs : BandAnnulus h a b N f) (T : ℕ → SpaceTime → E → F)
-    (hT : ∀ n w, T n w 0 = 0) :
-    BandAnnulus h a b N (fun n w => T n w (f n w)) := by
-  intro n hn w hw hne
-  apply hs n hn w hw
-  intro hz
-  exact hne (by change T n w (f n w) = 0; rw [hz, hT])
-
-theorem BandAnnulus.add {h a b : ℝ} {N : ℕ} {f g : ℕ → SpaceTime → E}
-    (hf : BandAnnulus h a b N f) (hg : BandAnnulus h a b N g) :
-    BandAnnulus h a b N (fun n w => f n w + g n w) := by
-  intro n hn w hw hne
-  by_cases hz : f n w = 0
-  · apply hg n hn w hw
-    intro hgz
-    exact hne (by change f n w + g n w = 0; rw [hz, hgz, add_zero])
-  · exact hf n hn w hw hz
-
 theorem BandAnnulus.finset_sum {ι : Type*} {h a b : ℝ} {N : ℕ}
     {f : ι → ℕ → SpaceTime → E} (s : ℕ → Finset ι)
     (hs : ∀ i, BandAnnulus h a b N (f i)) :
@@ -377,31 +357,6 @@ theorem current_raw_pressure_zero_germs
     n hz hr
   exact ⟨hz'.1, hz'.2.2.1⟩
 
-theorem current_raw_pressure_annulus
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (x : CorrectionStep.CycleState (ActualCurrentParticularPhysical.Label B N0))
-    (l : ActualCurrentParticularPhysical.Label B N0)
-    (hs : HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
-      (ActualCoreSupport.refinedCarrier (l.2,l.1)) (x.coefficients.blocks l)
-      (x.coefficients.gaussian l) (x.coefficients.aliasCoefficients l))
-    (j : ℤ) (n : ℕ) {z : ActualCurrentParticularPhysical.Native}
-    (hz : z.1.1 ∈ ActualCarrierTransport.parameterDomain) :
-    ((ActualCurrentParticularPhysical.copyData x l j).common.amplitude n z ≠ 0 →
-      ActualCoreSupport.radialRatio (ActualCarrierTransport.associatedPoint z.1.1 z.2) ∈
-        Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
-          (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)) ∧
-    ((ActualCurrentParticularPhysical.copyData x l j).common.pressure n z ≠ 0 →
-      ActualCoreSupport.radialRatio (ActualCarrierTransport.associatedPoint z.1.1 z.2) ∈
-        Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
-          (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)) := by
-  constructor
-  · intro hne
-    by_contra hr
-    exact hne (current_raw_pressure_zero_germs hN x l hs j n hz hr).1.eq_of_nhds
-  · intro hne
-    by_contra hr
-    exact hne (current_raw_pressure_zero_germs hN x l hs j n hz hr).2.eq_of_nhds
-
 theorem current_native_zero_germs
     (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
     (x : CorrectionStep.CycleState (ActualCurrentParticularPhysical.Label B N0))
@@ -598,26 +553,6 @@ theorem current_annulus
       BandAnnulus.finset_sum (fun _ => ParticularWaveAssembly.modes x.coefficients.residualBand)
         (fun j => (current_mode_annulus hN x l (hs l) j N).2))
 
-theorem current_local_active_zero
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (x : CorrectionStep.CycleState (ActualCurrentParticularPhysical.Label B N0))
-    (hs : ∀ l, HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
-      (ActualCoreSupport.refinedCarrier (l.2,l.1)) (x.coefficients.blocks l)
-      (x.coefficients.gaussian l) (x.coefficients.aliasCoefficients l))
-    (n : ℕ) {w : SpaceTime} (hw : w ∈ ValidDyadicBandCover.band ActualPrimary.h n)
-    (hX : (SlowBorelBase.cartesianChart ActualPrimary.h w).2.1 ∉
-      Icc (NominalConeAssembly.activeLeft ActualPrimary.nominal)
-        (NominalConeAssembly.activeRight ActualPrimary.nominal)) :
-    ActualCurrentParticularPhysical.localPotential x n w = 0 ∧
-      ActualCurrentParticularPhysical.localPressure x n w = 0 := by
-  have hr : profileRadius ActualPrimary.h w ∉
-      Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
-        (PrimaryTargetBounds.rightRadius ActualPrimary.nominal) :=
-    fun hp => hX ((profileRadius_mem_iff_active hw.1).mp hp)
-  have hh := current_annulus hN x hs 0
-  exact ⟨hh.1.zero_of_exterior (Nat.zero_le n) hw hr,
-    hh.2.zero_of_exterior (Nat.zero_le n) hw hr⟩
-
 theorem current_local_axis_germs
     (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
     (x : CorrectionStep.CycleState (ActualCurrentParticularPhysical.Label B N0))
@@ -672,18 +607,6 @@ theorem current_field_active_germs {w : SpaceTime}
       ActualPrimary.outgoing.data.h_lt_half hA hqbig hw hr,
     hh.2.field_zero_germ ActualPrimary.outgoing.data.h_pos
       ActualPrimary.outgoing.data.h_lt_half hP hqbig hw hr⟩
-
-theorem current_field_active_zero {w : SpaceTime}
-    (hw : w ∈ CutStageEstimates.physicalSublevel ActualPrimary.h qbig)
-    (hX : (SlowBorelBase.cartesianChart ActualPrimary.h w).2.1 ∉
-      Icc (NominalConeAssembly.activeLeft ActualPrimary.nominal)
-        (NominalConeAssembly.activeRight ActualPrimary.nominal)) :
-    ValidDyadicBandCover.field ActualPrimary.h N
-      (ActualCurrentParticularPhysical.localPotential x) w = 0 ∧
-    ValidDyadicBandCover.field ActualPrimary.h N
-      (ActualCurrentParticularPhysical.localPressure x) w = 0 := by
-  have hh := current_field_active_germs hN x hs hA hP hqbig hw hX
-  exact ⟨hh.1.eq_of_nhds, hh.2.eq_of_nhds⟩
 
 theorem current_field_support :
     MixedDiagonalExtensions.SublevelShrinkingSupport ActualPrimary.h

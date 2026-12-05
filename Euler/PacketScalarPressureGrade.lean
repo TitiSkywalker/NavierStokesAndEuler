@@ -132,19 +132,6 @@ theorem Budget.angular_grade_bound (L : Budget D τ hτ hτT B (Fin 4) 6)
   simpa only [angularField,Field.WordBound,Field.normalized_path,
     show highShift p-1+1=highShift p by unfold highShift; omega] using hh
 
-theorem Budget.scalar_grade_bound (L : Budget D τ hτ hτT B (Fin 4) 6)
-    (N : NormalBudget D 6 L.R) (W : Budget.GradeGuards (P := P) L N)
-    (G : Forcing P D raw) (F : Field P D.T raw) (c : ℝ) (hc : 0 < c)
-    (p : ℕ) (hp : 2 ≤ p)
-    (hforce : (F.normalized D.T_pos.le (c • L.fullProfile)
-      (smul_profile_pos L.fullProfile L.fullProfile_pos c hc)).WordBound
-      6 L.R 1 (highForceShift p)) :
-    ((scalarField τ hτ hτT B G).normalized D.T_pos.le (c • L.fullProfile)
-      (smul_profile_pos L.fullProfile L.fullProfile_pos c hc)).WordBound
-      6 L.R 1 (highShift p) :=
-  (L.scalar_grade_bound_pred N W G F c hc p hp hforce).mono_shift
-    L.radius_bounds.1 zero_le_one (Nat.sub_le _ _)
-
 end EulerTransversePacketJoin
 
 namespace EulerTransversePacketPrimary
@@ -208,17 +195,5 @@ theorem Budget.angular_grade_bound
     D.m₀ D.m₀_unit.le (zero_le_one.trans L.radius_bounds.1) zero_le_one
     (H.scalar_grade_bound_pred N C W Y α hα hYb)
   exact hh
-
-theorem Budget.scalar_grade_bound
-    {L : EulerTransversePacketJoin.Budget D τ hτ hτT B (Fin 4) 6}
-    (H : Budget L) (N : EulerTransversePacketJoin.NormalBudget D 6 L.R) (C : ℝ)
-    (W : Budget.GradeGuards (P := P) H N C)
-    (Y : InitialData P D) (α : ℝ) (hα : 0 < α)
-    (hYb : ∀ n, block standardDirection 6
-      (fun a => translate P a (Y.value : CylinderL2 P U)) n 0 ≤ (α*C)*majorant L.R 0 n) :
-    ((scalarField τ hτ hτT B Y).normalized D.T_pos.le (α • L.fullProfile)
-      (smul_profile_pos L.fullProfile L.fullProfile_pos α hα)).WordBound 6 L.R 1 (highShift 1) :=
-  (H.scalar_grade_bound_pred N C W Y α hα hYb).mono_shift
-    L.radius_bounds.1 zero_le_one (Nat.sub_le _ _)
 
 end EulerTransversePacketPrimary

@@ -54,11 +54,6 @@ omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 @[simp] theorem total_zero : (zero : ExcludedErrors D).total = 0 := by
   simp [total, zero]
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem total_add (e f : ExcludedErrors D) : (e.add f).total = e.total + f.total := by
-  simp only [total, add]
-  abel
-
 end ExcludedErrors
 
 /-- An actual velocity/pressure state on a lifted chart and angular circle. -/
@@ -137,15 +132,6 @@ noncomputable def meanExcluded (s : State D) : MeanVector D :=
 noncomputable def meanGoodResidual (s : State D) (c : Context D) : MeanVector D :=
   s.meanResidual c - s.meanExcluded
 
-theorem meanResidual_eq_good_add_excluded (s : State D) (c : Context D) :
-    s.meanResidual c = s.meanGoodResidual c + s.meanExcluded := by
-  simp [meanGoodResidual]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem covariance_symm (s : State D) (i j : Fin 3) :
-    s.covariance i j = s.covariance j i :=
-  bilinearCovariance_comm _ _ _ _
-
 /-- Addition of actual fields.  No estimate or cancellation is part of this definition. -/
 noncomputable def addIncrement (s : State D) (m : Triple D) (p : ScalarField D)
     (u : Oscillation D) (q : OscillatoryScalar D) (e : ExcludedErrors D) : State D where
@@ -194,18 +180,7 @@ def WaveBounds (s : StripData D) (P : ℕ → D → ℝ) (α : ℝ)
   ∀ (i : Fin 3) (j : ℤ), j ≠ 0 →
     WaveClass s P α (fun n x => b.velocity n i j x)
 
-def PressureBounds (s : StripData D) (P : ℕ → D → ℝ) (α : ℝ)
-    (b : HarmonicBlock D) : Prop :=
-  ∀ j : ℤ, j ≠ 0 → WaveClass s P α (fun n x => b.pressure n j x)
-
 end HarmonicBlock
-
-/-- A representation on a finite set of labels active in a fixed chart.
-Global local-finiteness is a separate property of the physical label assembly. -/
-def Represents {ι : Type} (labels : Finset ι) (blocks : ι → HarmonicBlock D)
-    (s : State D) : Prop :=
-  s.oscillation = ∑ l ∈ labels, (blocks l).oscillation ∧
-    s.oscillatoryPressure = ∑ l ∈ labels, (blocks l).oscillatoryPressure
 
 /-- The mean portion of the cumulative bounds after initialization. -/
 structure CumulativeBounds (s : StripData D) (u : State D) : Prop where
@@ -247,9 +222,6 @@ def DefectBounds (s : StripData S) (σ : ℝ) (c : Context (PressureStream.Lift 
     (u : State (PressureStream.Lift S)) : Prop :=
   ∀ i : Fin 3, UnweightedClass s (1 + σ) (fun n x => debt c u n x i)
 
-def ZeroMasses (u : State (PressureStream.Lift S)) : Prop :=
-  radialMoment 2 u.mean.angular = 0 ∧ radialMoment 1 u.mean.axial = 0
-
 end Moments
 
 /-- Geometry of the genuine compact shifted pressure/stream primitive. -/
@@ -272,12 +244,6 @@ noncomputable def reconstructPressure (r : ReconstructionData) (c : Context (Lif
     (u : State (Lift S)) : State (Lift S) :=
   { u with pressure := (fun n => PressureStream.meanPressure r.exponent r.inner r.outer
       (r.frequency n) r.inner_lt_outer r.radialDirection (u.gr c n)) }
-
-/-- The pressure alias has the sign with which it occurs in the radial residual. -/
-noncomputable def pressureAlias (r : ReconstructionData) (c : Context (Lift S))
-    (u : State (Lift S)) : Oscillation (Lift S) :=
-  fun n p => ![-PressureStream.pressureAlias r.exponent r.inner r.outer (r.frequency n)
-    r.inner_lt_outer r.radialDirection (u.gr c n) p.1, 0, 0]
 
 @[simp] theorem reconstructPressure_gr (r : ReconstructionData) (c : Context (Lift S))
     (u : State (Lift S)) : (reconstructPressure r c u).gr c = u.gr c := rfl
@@ -328,32 +294,6 @@ theorem graphOperators_dz (r : ReconstructionData) (epsilon fast : ℕ → ℝ)
   rw [he, map_smul]
   rfl
 
-theorem graphOperators_fastTime (r : ReconstructionData) (epsilon : ℕ → ℝ) (h : ℝ)
-    (axial slowTime : S × PressureStream.Plane) (f : ScalarField (Lift S))
-    (n : ℕ) (x : Lift S) :
-    (graphOperators r epsilon (ChartScales.timeCoefficient h) axial slowTime
-      (TorusInverse.vector .temporal)).fastTime f n x =
-      TemporalMeanUpdate.fastDerivative h n (f n) x := rfl
-
-theorem reconstructed_radial_residual (r : ReconstructionData)
-    (ha : 0 < r.inner) (hd : 0 < r.exponent) (c : Context (Lift S))
-    (u : State (Lift S))
-    (hoperator : ∀ f : ScalarField (Lift S), ∀ n x, c.operators.dr f n x =
-      PressureStream.graphDr (PressureStream.physicalSpeed r.exponent (r.frequency n))
-        (0, r.radialDirection) (f n) x)
-    (hsmooth : ∀ n, ContDiff ℝ ∞ (u.gr c n))
-    (hsupport : ∀ n, RadialAlias.RadiallySupported r.inner r.outer (u.gr c n))
-    (n : ℕ) (x : Lift S) :
-    (reconstructPressure r c u).radialResidual c n x =
-      -PressureStream.rho r.inner r.outer r.inner_lt_outer x.1 * pressureDefect c u n x.2.1 +
-        pressureAlias r c u n (x, 0) 0 := by
-  rw [State.radialResidual, Pi.sub_apply, Pi.sub_apply, hoperator]
-  change PressureStream.graphDr _ _
-      (PressureStream.meanPressure _ _ _ _ _ _ (u.gr c n)) x - u.gr c n x = _
-  rw [PressureStream.meanPressure_radial_residual_global ha r.inner_lt_outer hd
-    r.radialDirection (hsmooth n) (hsupport n)]
-  simp [pressureDefect, radialMoment, pressureAlias, sub_eq_add_neg]
-
 end Fields
 
 section Temporal
@@ -382,23 +322,6 @@ noncomputable def temporalStage (r : ReconstructionData) (h : ℝ)
     State (Lift S) :=
   reconstructPressure r c (u.addIncrement (temporalIncrement r h axial c u) 0 0 0
     ⟨0, 0, temporalAlias r h c u⟩)
-
-theorem temporal_fast_cancellation (r : ReconstructionData) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S)) (u : State (Lift S))
-    (ha : 0 < r.inner) (hd : 0 < r.exponent)
-    (hθ : ∀ n, ContDiff ℝ ∞ (u.thetaResidual c n))
-    (hz : ∀ n, ContDiff ℝ ∞ (u.axialResidual c n))
-    (hpθ : ∀ n, PressureStream.TorusPeriodicLift (u.thetaResidual c n))
-    (hpz : ∀ n, PressureStream.TorusPeriodicLift (u.axialResidual c n))
-    (hsz : ∀ n, RadialAlias.RadiallySupported r.inner r.outer (u.axialResidual c n))
-    (n : ℕ) (x : Lift S) :
-    TemporalMeanUpdate.fastDerivative h n ((temporalIncrement r h axial c u).angular n) x +
-        TemporalMeanUpdate.centered (u.thetaResidual c n) x = 0 ∧
-    TemporalMeanUpdate.fastDerivative h n ((temporalIncrement r h axial c u).axial n) x +
-        TemporalMeanUpdate.centered (u.axialResidual c n) x = temporalAlias r h c u n (x, 0) 2 := by
-  have hv := TemporalMeanUpdate.temporal_mean_update (M := r.frequency n) ha r.inner_lt_outer hd r.radialDirection
-    (c.operators.epsilon n • axial) h n (hθ n) (hz n) (hpθ n) (hpz n) (hsz n) x
-  exact ⟨hv.1, hv.2.1⟩
 
 end Temporal
 
@@ -441,11 +364,6 @@ noncomputable def rankIncrement (p : ReconstructionData) (r : RankData S)
     (PressureStream.physicalSpeed p.exponent (p.frequency n)) ((0 : S), p.radialDirection)
     (rankPotential p r c u n)
 
-noncomputable def rankStage (p : ReconstructionData) (r : RankData S)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S)) (u : State (Lift S)) :
-    State (Lift S) :=
-  reconstructPressure p c (u.addIncrement (rankIncrement p r axial c u) 0 0 0 ExcludedErrors.zero)
-
 theorem rank_model_rows (r : RankData S) (c : Context (Lift S)) (u : State (Lift S))
     (n : ℕ) (x : S) (hlam : 0 < r.lambda) (hC : r.coefficient n x ≠ 0)
     (ha : 0 < r.inner) (hab : r.inner < r.outer) (hell : 0 < r.length n x)
@@ -474,32 +392,6 @@ theorem rank_rows_on_patch (r : RankData S) (c : Context (Lift S)) (u : State (L
       (fun R => rankAngular r c u n (R, x))
       (fun R => rankDesiredAxial r c u n (R, x)) :=
   MeanRankUpdate.physical_rows_on_patch hlam hC ha hab hell hU (debt c u n x) _ _ hV hG
-
-theorem rank_axial_eq_desired (p : ReconstructionData) (r : RankData S)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S)) (u : State (Lift S))
-    (ha : 0 < p.inner) (hd : 0 < p.exponent) (n : ℕ)
-    (hlam : 0 < r.lambda) (hC : ∀ x, r.coefficient n x ≠ 0)
-    (hra : 0 < r.inner) (hrab : r.inner < r.outer)
-    (hell : ∀ x, 0 < r.length n x) (hU : ∀ x, r.velocity n x ≠ 0)
-    (hf : ContDiff ℝ ∞ (rankDesiredAxial r c u n))
-    (hs : RadialAlias.RadiallySupported p.inner p.outer (rankDesiredAxial r c u n))
-    (x : Lift S) :
-    (rankIncrement p r axial c u).axial n x = rankDesiredAxial r c u n (x.1, x.2.1) := by
-  apply MeanRankUpdate.slow_streamGamma_eq_desired ha p.inner_lt_outer hd p.radialDirection hf hs
-  intro z
-  exact (rank_model_rows r c u n z hlam (hC z) hra hrab (hell z) (hU z)).2.1
-
-theorem rank_divergence_zero (p : ReconstructionData) (r : RankData S)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S)) (u : State (Lift S))
-    (ha : 0 < p.inner) (hd : 0 < p.exponent) (n : ℕ)
-    (hf : ContDiff ℝ ∞ (rankDesiredAxial r c u n))
-    (hs : RadialAlias.RadiallySupported p.inner p.outer (rankDesiredAxial r c u n))
-    (x : Lift S) :
-    PressureStream.graphDivergence (PressureStream.physicalSpeed p.exponent (p.frequency n))
-      ((0 : S), p.radialDirection) (c.operators.epsilon n • axial)
-      ((rankIncrement p r axial c u).radial n) ((rankIncrement p r axial c u).axial n) x = 0 :=
-  MeanRankUpdate.slow_stream_divergence_zero ha p.inner_lt_outer hd p.radialDirection
-    (c.operators.epsilon n • axial) hf hs x
 
 end Rank
 

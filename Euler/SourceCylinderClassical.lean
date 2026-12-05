@@ -38,11 +38,6 @@ def derivativeField (t : Icc (0 : ℝ) T) (x : LiftDomain period) : Space :=
   pointField period (includePath period S hS (velocityDerivative period S hS T hT Q Q₁ c hc hQ f a₀))
     (velocityDerivative_contDiff period S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀) t x
 
-theorem field_joint_continuous :
-    Continuous (fun z : Icc (0 : ℝ) T × LiftDomain period =>
-      field period S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ z.1 z.2) :=
-  pointField_joint_continuous period _ _
-
 theorem field_smooth (t : Icc (0 : ℝ) T) (x : LiftDomain period) :
     ContDiff ℝ ∞ (localFieldLift period (field period S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ t) x) :=
   pointField_smooth period _ _ t x
@@ -68,13 +63,6 @@ theorem field_tsupport_subset (t : Icc (0 : ℝ) T) :
   change tsupport (pointField period _ _ t) ⊆ _
   rw [pointField_eq_representative]
   exact representative_tsupport_subset period S hS hSc.isClosed _ _
-    (velocity period S hS T hT Q Q₁ c hc hQ f a₀ t).property
-
-theorem field_hasCompactSupport (t : Icc (0 : ℝ) T) :
-    HasCompactSupport (field period S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ t) := by
-  change HasCompactSupport (pointField period _ _ t)
-  rw [pointField_eq_representative]
-  exact representative_hasCompactSupport period S hS hSc _ _
     (velocity period S hS T hT Q Q₁ c hc hQ f a₀ t).property
 
 /-- Inclusion in full cylinder L² preserves the already proved time derivative. -/

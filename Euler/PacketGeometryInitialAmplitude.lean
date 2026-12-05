@@ -92,29 +92,4 @@ variable {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSp
   {D : Data U} {P : ParentFrame D 0} (J : ForwardGuards P)
   (hball : (1/2 : ℝ) ≤ J.radius)
 
-theorem primaryAmplitude_polynomial (X x : ℝ) (hX : 1 ≤ X)
-    (hH : P.horizon ≤ X) (hh : J.hchild ≤ X) (hδ : J.δ ≤ 1) (hσ : P.sigma*x ≤ 2) :
-    J.primaryAmplitude hball ≤ constant*X^degree*Real.exp (-x/8) := by
-  have hS := zero_le_one.trans (sourceEnvelope_one X hX)
-  have hX0 := zero_le_one.trans hX
-  have hH0 := zero_le_one.trans J.horizon_lower
-  have hc0 := J.child_nonneg
-  have hd0 := J.delta_nonneg
-  have hpref : 4*P.horizon*J.δ*J.hchild ≤ envelope X := by
-    calc
-      _ ≤ 4*X*1*X := by gcongr
-      _ ≤ 4*X*1*X*(1+sourceEnvelope X) := by nlinarith only [mul_nonneg (sq_nonneg X) hS]
-      _ = _ := by unfold envelope; ring
-  have hs := sigma_exponential_bound P.sigma x J.sigma_pos hσ
-  apply (J.primaryAmplitude_exponential hball).trans
-  apply (mul_le_mul hpref hs (Real.exp_pos _).le ?_).trans
-  · exact mul_le_mul_of_nonneg_right (envelope_bound X hX) (Real.exp_pos _).le
-  · unfold envelope
-    positivity
-
-include J hball in
-theorem horizon_le_growthCost : P.horizon ≤ 560*P.horizon^10/P.epsilon := by
-  have he : P.epsilon ≤ 1 := (J.lowGeometry hball).epsilon_le_one
-  exact horizon_le_cost P.horizon P.epsilon J.horizon_lower J.epsilon_pos he
-
 end EulerPacketSourceGeometry.ForwardGuards

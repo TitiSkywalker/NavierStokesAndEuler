@@ -48,25 +48,6 @@ theorem L_pos {h j η : ℝ} (p : Parameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 0 < L h η := by
   linarith [L_lower_bound p hη]
 
-theorem neg_W_lower_bound {h j η : ℝ} (p : Parameters h j)
-    (hη : η ∈ Icc (-1 : ℝ) 1) : 287 / 100 ≤ -W h j η := by
-  have hDj : 0 ≤ 2 * D h * j :=
-    mul_nonneg (mul_nonneg (by norm_num) (D_pos p).le) p.j_pos.le
-  have hDjle : 2 * D h * j ≤ j := by
-    nlinarith [mul_nonneg (show 0 ≤ 1 - 2 * D h by linarith [(D_bounds p).2]) p.j_pos.le]
-  have hηDj : -(2 * D h * j) ≤ 2 * D h * j * η := by
-    nlinarith [mul_nonneg hDj (show 0 ≤ η + 1 by linarith [hη.1])]
-  have hhη : h * η ^ 2 ≤ h := by
-    have hp := mul_nonneg p.h_pos.le (d_nonneg hη)
-    dsimp [d] at hp
-    nlinarith
-  rw [neg_W_formula]
-  nlinarith [p.h_le, p.j_le]
-
-theorem neg_W_gt {h j η : ℝ} (p : Parameters h j)
-    (hη : η ∈ Icc (-1 : ℝ) 1) : 14 / 5 < -W h j η := by
-  linarith [neg_W_lower_bound p hη]
-
 theorem H_left_neg {h j : ℝ} (p : Parameters h j) : H h j (-j / 4) < 0 := by
   rw [H_at_left]
   have hp := mul_pos (D_pos p) p.j_pos
@@ -88,13 +69,6 @@ theorem H_pos_of_nonneg {h j η : ℝ} (p : Parameters h j)
   · have hU : 0 ≤ U j η := by dsimp [U]; linarith [p.j_pos]
     exact add_pos_of_pos_of_nonneg (mul_pos (D_pos p) hpos)
       (mul_nonneg (d_nonneg hη) hU)
-
-theorem H_neg_of_le_left {h j η : ℝ} (p : Parameters h j)
-    (hη : η ∈ Icc (-1 : ℝ) 1) (hleft : η ≤ -j / 4) : H h j η < 0 := by
-  have hη0 : η < 0 := by linarith [p.j_pos]
-  have hU : U j η ≤ 0 := by dsimp [U]; linarith
-  exact add_neg_of_neg_of_nonpos (mul_neg_of_pos_of_neg (D_pos p) hη0)
-    (mul_nonpos_of_nonneg_of_nonpos (d_nonneg hη) hU)
 
 theorem root_negative {h j η : ℝ} (p : Parameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) (hzero : H h j η = 0) : η < 0 := by
@@ -227,16 +201,6 @@ theorem ideal_prefix_cutoff_parameters {h j : ℝ} (p : Parameters h j)
         |Z h j (PressureDatum.pressure g a) η| ≤ δ → 99 / 100 < chi h j σ η) ∧
       ContDiff ℝ ∞ (chi h j σ) :=
   exists_cutoff_parameters p (pressureData_of_ideal_prefix hp hB hg ha)
-
-theorem ideal_prefix_root_positive {h j : ℝ} (p : Parameters h j)
-    {g a : ℝ → ℝ} {cap B : ℝ}
-    (hp : PressureDatum.Admissible g a cap) (hB : 2 ≤ B)
-    (hg : ∀ y ≤ 0, g y = B ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
-    (ha : ∀ y ≤ 0, a y = 1) :
-    ∃ η₀ : ℝ, η₀ ∈ Ioo (-j / 4) (-j / 5) ∧ H h j η₀ = 0 ∧
-      j / 5 < Z h j (PressureDatum.pressure g a) η₀ ∧
-      ∀ η ∈ Icc (-1 : ℝ) 1, H h j η = 0 → η = η₀ :=
-  exists_root_with_positive_Z p (pressureData_of_ideal_prefix hp hB hg ha)
 
 /-- Cancellation in the complete axis source preserves its strict margin. -/
 theorem base_source_lower {h j η : ℝ} (p : Parameters h j)

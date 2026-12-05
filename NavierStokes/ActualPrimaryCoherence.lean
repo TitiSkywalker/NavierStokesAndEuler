@@ -746,36 +746,6 @@ theorem absoluteGaussianCoefficient_smooth (j : Fin 2) (L : Label B N0) :
       (absoluteCutoff_smooth j L).contDiffOn
   exact hd.smul (absoluteAmplitude_smooth j L)
 
-theorem absoluteGaussian_smooth (j : Fin 2) (L : Label B N0) :
-    ContDiffOn ℝ ∞ (absoluteGaussian j L) positiveAbsolute := by
-  have ha : ContDiffOn ℝ ∞ (absoluteGaussianCoefficient j L) positiveRadialAbsolute :=
-    (absoluteGaussianCoefficient_smooth j L).mono (fun _ hx => hx.2)
-  have hs : ContDiffOn ℝ ∞ (absoluteGaussian j L) positiveRadialAbsolute := by
-    apply contDiffOn_pi.mpr
-    intro i
-    exact Complex.reCLM.contDiff.comp_contDiffOn (HarmonicCalculus.contDiffOn_mode 1
-      (absolutePhase_smooth j L) (contDiffOn_pi.mp ha i))
-  intro x hx
-  by_cases hr : 0 < x.1.1.1
-  · exact (hs.contDiffAt (positiveRadialAbsolute_open.mem_nhds ⟨hr,hx⟩)).contDiffWithinAt
-  · have hp := (absolutePair_zero_germ_outside j L hx
-      (amplitudeRadius_outside_nonpositive L (le_of_not_gt hr))).1
-    have hz : absoluteGaussian j L =ᶠ[𝓝 x] fun _ => 0 := by
-      filter_upwards [hp] with y hy
-      funext i
-      simp [absoluteGaussian, absoluteGaussianCoefficient, vectorMode, mode, hy]
-    exact (contDiffAt_const.congr_of_eventuallyEq hz).contDiffWithinAt
-
-theorem piece_excluded_smooth (U : LocalSignedRequest.SlowRegion (2*h))
-    (j : Fin 2) (L : Label B N0) (n : ℕ) :
-    ContDiffOn ℝ ∞ ((piece U j L).excluded n) positiveChart := by
-  have hm : MapsTo (absoluteChart n) positiveChart positiveAbsolute := by
-    intro x hx
-    exact mul_pos (ChartScales.Q_pos n) hx
-  exact (((absoluteGaussian_smooth j L).comp (absoluteChart n).contDiff.contDiffOn hm).const_smul
-    (ChartScales.Q n ^ (2 * CoordinateAlgebra.A h + 1/2))).congr
-      (fun x _ => piece_excluded_representation U j L n x)
-
 theorem amplitudeRadius_chart (L : Label B N0) (n : ℕ) {x : ChartPoint}
     (hT : 0 < x.1.2.1.1) (hR : 0 < x.1.1) :
     amplitudeRadius L (absoluteChart n x) = x.1.1 / VariableGaugeMean.qLength (2*h) x.1.2.1 := by
@@ -987,78 +957,6 @@ theorem piece_tangentVelocity_periodic (U : LocalSignedRequest.SlowRegion (2*h))
   simp only [carrier, chart_phase_periodic j L n hi k]
   rfl
 
-theorem piece_pressure_periodic (U : LocalSignedRequest.SlowRegion (2*h))
-    (j : Fin 2) (L : Label B N0) (n : ℕ)
-    (hi : CommonWindow.index h n ≤ ChartScales.nativeIndex h (BaseChartJets.cellBand L))
-    (k : TorusInverse.Frequency) (x : ChartPoint) :
-    (piece U j L).pressure n (x+chartDeck k) = (piece U j L).pressure n x := by
-  change ((chartCutoff j L n (x+chartDeck k) • (chartCoefficients j L).pressure n (x+chartDeck k)) *
-    carrier ((chartCoefficients j L).frequency n) ((chartCoefficients j L).phase n) (x+chartDeck k)).re = _
-  rw [chart_cutoff_periodic j L n hi k, chart_pressure_periodic j L n hi k]
-  simp only [carrier, chart_phase_periodic j L n hi k]
-  rfl
-
-theorem piece_excluded_periodic (U : LocalSignedRequest.SlowRegion (2*h))
-    (j : Fin 2) (L : Label B N0) (n : ℕ)
-    (hi : CommonWindow.index h n ≤ ChartScales.nativeIndex h (BaseChartJets.cellBand L))
-    (k : TorusInverse.Frequency) (x : ChartPoint) :
-    (piece U j L).excluded n (x+chartDeck k) = (piece U j L).excluded n x := by
-  have hd := along_translate (chartDeck k) (chart_cutoff_periodic j L n hi k)
-    (show ∀ y, (piece U j L).directions.fastField n (y+chartDeck k) =
-      (piece U j L).directions.fastField n y from fun _ => rfl) x
-  funext i
-  change ((along ((piece U j L).directions.fastField n) (chartCutoff j L n) (x+chartDeck k) •
-    (chartCoefficients j L).amplitude n (x+chartDeck k) + (1-chartCutoff j L n (x+chartDeck k)) •
-      (0 : ComplexVector)) i * carrier ((chartCoefficients j L).frequency n)
-      ((chartCoefficients j L).phase n) (x+chartDeck k)).re = _
-  rw [hd, chart_amplitude_periodic j L n hi k, chart_cutoff_periodic j L n hi k]
-  simp only [carrier, chart_phase_periodic j L n hi k]
-  rfl
-
-theorem radius_mem_of_amplitudeRadius_mem (L : Label B N0) (n : ℕ) {x : ChartPoint}
-    (hT : 0 < x.1.2.1.1)
-    (hm : amplitudeRadius L (absoluteChart n x) ∈
-      Icc (PrimaryTargetBounds.leftRadius nominal) (PrimaryTargetBounds.rightRadius nominal)) :
-    x.1.1 ∈ Icc (VariableGaugeMean.qLength (2*h) x.1.2.1 * PrimaryTargetBounds.leftRadius nominal)
-      (VariableGaugeMean.qLength (2*h) x.1.2.1 * PrimaryTargetBounds.rightRadius nominal) := by
-  have hr : 0 < x.1.1 := by
-    by_contra hh
-    exact amplitudeRadius_outside_nonpositive L
-      (mul_nonpos_of_nonneg_of_nonpos (Real.sqrt_nonneg _) (le_of_not_gt hh)) hm
-  rw [amplitudeRadius_chart L n hT hr] at hm
-  have hq : 0 < VariableGaugeMean.qLength (2*h) x.1.2.1 :=
-    VariableGaugeMean.qLength_pos (by linarith [outgoing.data.h_pos])
-      (by linarith [outgoing.data.h_lt_half]) hT
-  exact ⟨by simpa only [mul_comm] using (le_div_iff₀ hq).mp hm.1,
-    by simpa only [mul_comm] using (div_le_iff₀ hq).mp hm.2⟩
-
-theorem piece_pressure_support (U : LocalSignedRequest.SlowRegion (2*h))
-    (j : Fin 2) (L : Label B N0) (n : ℕ) {x : ChartPoint}
-    (hT : 0 < x.1.2.1.1) (hne : (piece U j L).pressure n x ≠ 0) :
-    x.1.1 ∈ Icc (VariableGaugeMean.qLength (2*h) x.1.2.1 * PrimaryTargetBounds.leftRadius nominal)
-      (VariableGaugeMean.qLength (2*h) x.1.2.1 * PrimaryTargetBounds.rightRadius nominal) := by
-  apply radius_mem_of_amplitudeRadius_mem L n hT
-  by_contra hh
-  have hp := (absolutePair_zero_germ_outside j L (mul_pos (ChartScales.Q_pos n) hT) hh).2.self_of_nhds
-  change absolutePressure j L (toAbsolute n x.1) = 0 at hp
-  apply hne
-  rw [piece_pressure_representation]
-  simp [absolutePressureMode, mode, hp]
-
-theorem piece_excluded_support (U : LocalSignedRequest.SlowRegion (2*h))
-    (j : Fin 2) (L : Label B N0) (n : ℕ) {x : ChartPoint}
-    (hT : 0 < x.1.2.1.1) (hne : (piece U j L).excluded n x ≠ 0) :
-    x.1.1 ∈ Icc (VariableGaugeMean.qLength (2*h) x.1.2.1 * PrimaryTargetBounds.leftRadius nominal)
-      (VariableGaugeMean.qLength (2*h) x.1.2.1 * PrimaryTargetBounds.rightRadius nominal) := by
-  apply radius_mem_of_amplitudeRadius_mem L n hT
-  by_contra hh
-  have hp := (absolutePair_zero_germ_outside j L (mul_pos (ChartScales.Q_pos n) hT) hh).1.self_of_nhds
-  change absoluteAmplitude j L (toAbsolute n x.1) = 0 at hp
-  apply hne
-  rw [piece_excluded_representation]
-  ext i
-  simp [absoluteGaussian, absoluteGaussianCoefficient, vectorMode, mode, hp]
-
 /-! ## Tangency of the actual native pulse -/
 
 theorem constructed_frame_normal {ι : Type} {D : PhaseJetBounds.Domain ι PhaseCalculus.Slow}
@@ -1216,12 +1114,6 @@ theorem piece_phase_smooth (U : LocalSignedRequest.SlowRegion (2*h))
     ContDiffOn ℝ ∞ ((chartCoefficients j L).phase n)
       (HarmonicWaveInteraction.productStrip (BaseContextAssembly.nativeStrip nominal U)).domain :=
   (chart_phase_smooth j L n).mono (piece_domain_positive U)
-
-theorem piece_amplitude_smooth (U : LocalSignedRequest.SlowRegion (2*h))
-    (j : Fin 2) (L : Label B N0) (n : ℕ) :
-    ContDiffOn ℝ ∞ ((chartCoefficients j L).amplitude n)
-      (HarmonicWaveInteraction.productStrip (BaseContextAssembly.nativeStrip nominal U)).domain :=
-  (chart_amplitude_smooth j L n).mono (fun _ hx => (piece_domain_positive U hx).2)
 
 theorem chart_normal_copy (U : LocalSignedRequest.SlowRegion (2*h))
     (j : Fin 2) (L : Label B N0) (n : ℕ)
@@ -1877,14 +1769,6 @@ theorem cartesianPotential_smooth (j : Fin 2) (L : Label B N0) :
     (physicalPotential_smooth j L) (physicalPotential_periodic j L) (physicalPotential_zero_axis j L)).mono
       (fun _ hz => ⟨hz,trivial⟩)
 
-theorem cartesianVelocity_axis_zero (j : Fin 2) (L : Label B N0) (t : ℝ) (x : ProblemStatement.Space)
-    (hx : x 0 = 0) (hy : x 1 = 0) : cartesianVelocity j L (t,x) = 0 := by
-  apply PhysicalCurlCovariance.spatialCurl_zero_of_zero_near
-  apply PhysicalCurlCovariance.globalCartesianPotential_zero_germ (physicalAxisRadius_pos L)
-    (physicalPotential_zero_axis j L)
-  simpa only [PhysicalGraphBounds.radialProjection_apply,PolarCharts.radius,hx,hy,
-    zero_pow (by decide : 2 ≠ 0),zero_add,Real.sqrt_zero] using physicalAxisRadius_pos L
-
 /-- Every actual band velocity is the rotating-frame representation of
 the curl of the same constructed Cartesian potential.  This includes all
 positive radii and all angles, without a native-cover restriction. -/
@@ -1925,18 +1809,5 @@ theorem piece_physical_pressure (U : LocalSignedRequest.SlowRegion (2*h))
     absolutePressureMode j L (absoluteChart n _) = _
   rw [absoluteChart_physical n hr]
   rfl
-
-theorem cartesianVelocity_smooth (j : Fin 2) (L : Label B N0) :
-    ContDiffOn ℝ ∞ (cartesianVelocity j L) {z : ProblemStatement.SpaceTime | z.1 < 1} := by
-  have ha : ContDiffOn ℝ ∞ (cartesianPotential j L) ((Iio 1) ×ˢ (univ : Set ProblemStatement.Space)) :=
-    (cartesianPotential_smooth j L).mono (fun _ hx => hx.1)
-  exact (SpatialCurl.contDiffOn_spatialCurl ha (by simp)).mono (fun _ hx => ⟨hx,trivial⟩)
-
-theorem cartesianVelocity_divergence (j : Fin 2) (L : Label B N0) {t : ℝ}
-    (ht : t < 1) (x : ProblemStatement.Space) :
-    ProblemStatement.spatialDivergence (cartesianVelocity j L) t x = 0 := by
-  have ha : ContDiffOn ℝ 2 (cartesianPotential j L) ((Iio 1) ×ˢ (univ : Set ProblemStatement.Space)) :=
-    ((cartesianPotential_smooth j L).mono (fun _ hx => hx.1)).of_le (WithTop.coe_le_coe.mpr le_top)
-  exact SpatialCurl.spatialDivergence_spatialCurl_on ha ht x
 
 end NavierStokes.ActualPrimaryCoherence

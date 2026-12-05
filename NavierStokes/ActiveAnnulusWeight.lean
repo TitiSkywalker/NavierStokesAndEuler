@@ -76,41 +76,6 @@ theorem edgeDistance_le_left (a b y : ℝ) : edgeDistance a b y ≤ y-a :=
 theorem edgeDistance_le_right (a b y : ℝ) : edgeDistance a b y ≤ b-y :=
   (min_le_right _ _).trans (min_le_right _ _)
 
-theorem iteratedDeriv_zero_function (n : ℕ) : iteratedDeriv n (fun _ : ℝ => (0 : ℝ)) = fun _ => 0 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [iteratedDeriv_succ,ih,deriv_const']
-
-theorem flat_left_of_zero {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {a : ℝ}
-    (hz : ∀ x < a, f x = 0) (n : ℕ) : iteratedDeriv n f a = 0 := by
-  have heq : EqOn (iteratedDeriv n f) (fun _ => 0) (Iio a) := by
-    intro x hx
-    have he : f =ᶠ[𝓝 x] (fun _ => 0) := by
-      filter_upwards [Iio_mem_nhds hx] with y hy
-      exact hz y hy
-    rw [he.iteratedDeriv_eq n,iteratedDeriv_zero_function]
-  have hc := heq.closure (hf.continuous_iteratedDeriv n (by exact_mod_cast le_top)) continuous_const
-  exact hc (by simp)
-
-theorem flat_right_of_zero {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {b : ℝ}
-    (hz : ∀ x, b < x → f x = 0) (n : ℕ) : iteratedDeriv n f b = 0 := by
-  have heq : EqOn (iteratedDeriv n f) (fun _ => 0) (Ioi b) := by
-    intro x hx
-    have he : f =ᶠ[𝓝 x] (fun _ => 0) := by
-      filter_upwards [Ioi_mem_nhds hx] with y hy
-      exact hz y hy
-    rw [he.iteratedDeriv_eq n,iteratedDeriv_zero_function]
-  have hc := heq.closure (hf.continuous_iteratedDeriv n (by exact_mod_cast le_top)) continuous_const
-  exact hc (by simp)
-
-theorem weight_flat_left {c : ℝ} (hc : 0 < c) (a b : ℝ) (n : ℕ) :
-    iteratedDeriv n (weight c a b) a = 0 :=
-  flat_left_of_zero (weight_smooth hc a b) (fun _ hx => weight_zero_left c b hx.le) n
-
-theorem weight_flat_right {c : ℝ} (hc : 0 < c) (a b : ℝ) (n : ℕ) :
-    iteratedDeriv n (weight c a b) b = 0 :=
-  flat_right_of_zero (weight_smooth hc a b) (fun _ hx => weight_zero_right c a hx.le) n
-
 theorem radialWeight_zero_left (c b : ℝ) {a X : ℝ} (hX : X ≤ Real.exp a) : radialWeight c a b X = 0 := by
   by_cases hx : 0 < X
   · rw [radialWeight,ite_eq_left hx]
@@ -142,14 +107,6 @@ theorem radialWeight_smooth {c : ℝ} (hc : 0 < c) (a b : ℝ) : ContDiff ℝ �
       filter_upwards [Iio_mem_nhds hlow] with x hxp
       exact radialWeight_zero_left c b hxp.le
     exact contDiffAt_const.congr_of_eventuallyEq he
-
-theorem radialWeight_flat_left {c : ℝ} (hc : 0 < c) (a b : ℝ) (n : ℕ) :
-    iteratedDeriv n (radialWeight c a b) (Real.exp a) = 0 :=
-  flat_left_of_zero (radialWeight_smooth hc a b) (fun _ hx => radialWeight_zero_left c b hx.le) n
-
-theorem radialWeight_flat_right {c : ℝ} (hc : 0 < c) (a b : ℝ) (n : ℕ) :
-    iteratedDeriv n (radialWeight c a b) (Real.exp b) = 0 :=
-  flat_right_of_zero (radialWeight_smooth hc a b) (fun _ hx => radialWeight_zero_right c a hx.le) n
 
 theorem weight_lower_middle {c a b d y : ℝ} (hc : 0 ≤ c) (hd : 0 < d)
     (hy : y ∈ Icc (a+d) (b-d)) :
@@ -537,21 +494,6 @@ theorem exists_global_derivative_bound {K : Set E} (hK : IsCompact K)
       exact (hM i hi (p,y) ⟨hp,hym⟩).trans
         ((interior_bound_to_weight hc.le hCM.le hd hy hym (NL+NR)).trans (hmono AM hAMC))
 
-/-- Equation (20), for actual derivative tensors in the fixed logarithmic
-profile chart. The lower constant and the weight are independent of order. -/
-theorem global_weighted_bounds {K : Set E} (hK : IsCompact K)
-    (hKd : UniqueDiffOn ℝ K) {a b c : ℝ} (hab : a < b) (hc : 0 < c)
-    {T : E × ℝ → V} {O : Set (E × ℝ)} (hO : IsOpen O)
-    (hT : ContDiffOn ℝ ∞ T O) (hKO : K ×ˢ Icc a b ⊆ O)
-    (hinterior : ∀ p ∈ K, ∀ y ∈ Ioo a b, T (p,y) ≠ 0)
-    (FL : EdgeFactor K c (leftChart a T)) (FR : EdgeFactor K 4 (rightChart b T)) :
-    (∃ m : ℝ, 0 < m ∧ ∀ p ∈ K, ∀ y ∈ Ioo a b, m * weight c a b y ≤ ‖T (p,y)‖) ∧
-    ∀ n : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ i ≤ n, ∀ p ∈ K,
-      ∀ y ∈ Ioo a b, ‖iteratedFDeriv ℝ i T (p,y)‖ ≤
-        C * weight c a b y / edgeDistance a b y ^ N :=
-  ⟨exists_global_lower_bound hK hab hc (hT.continuousOn.mono hKO) hinterior FL FR,
-    exists_global_derivative_bound hK hKd hab hc hO hT hKO FL FR⟩
-
 end CompactFamilies
 
 section RadialChart
@@ -630,16 +572,6 @@ theorem exists_radial_derivative_bound {K : Set E} (hK : IsCompact K)
       dsimp [C]
       ring
 
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℝ V] in
-theorem radial_lower_bound {K : Set E} {a b c m : ℝ} {T : E × ℝ → V}
-    (hlower : ∀ p ∈ K, ∀ y ∈ Ioo a b, m * weight c a b y ≤ ‖T (p,y)‖)
-    {p : E} (hp : p ∈ K) {X : ℝ} (hX : X ∈ Ioo (Real.exp a) (Real.exp b)) :
-    m * radialWeight c a b X ≤ ‖radialPullback T (p,X)‖ := by
-  have hXp : 0 < X := (Real.exp_pos a).trans hX.1
-  rw [radialWeight,ite_eq_left hXp]
-  exact hlower p hp (Real.log X)
-    ⟨(Real.lt_log_iff_exp_lt hXp).2 hX.1,(Real.log_lt_iff_lt_exp hXp).2 hX.2⟩
-
 /-- The complete estimates in both fixed profile charts. -/
 noncomputable def WeightedBounds (K : Set E) (c a b : ℝ) (T : E × ℝ → V) : Prop :=
   (∃ m : ℝ, 0 < m ∧ ∀ p ∈ K, ∀ y ∈ Ioo a b, m * weight c a b y ≤ ‖T (p,y)‖) ∧
@@ -682,19 +614,9 @@ theorem unitOfTilt_smooth : ContDiff ℝ ∞ unitOfTilt := by
   have hne (t : ℝ) : Real.sqrt (1+t^2) ≠ 0 := (Real.sqrt_pos.2 (by positivity)).ne'
   exact (hs.inv hne).prodMk (contDiff_id.div hs hne)
 
-theorem unitOfTilt_normSq (t : ℝ) : (unitOfTilt t).1^2 + (unitOfTilt t).2^2 = 1 := by
-  have hs : 0 < Real.sqrt (1+t^2) := Real.sqrt_pos.2 (by positivity)
-  have hsq := Real.sq_sqrt (by positivity : 0 ≤ 1+t^2)
-  dsimp [unitOfTilt]
-  field_simp
-  exact hsq.symm
-
 theorem tilt_smul {r : ℝ} (hr : r ≠ 0) (v : ℝ × ℝ) : tilt (r • v) = tilt v := by
   simp only [tilt,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
   exact mul_div_mul_left _ _ hr
-
-theorem direction_smul {r : ℝ} (hr : r ≠ 0) (v : ℝ × ℝ) : direction (r • v) = direction v := by
-  simp only [direction,tilt_smul hr]
 
 theorem direction_smooth {O : Set (E × ℝ)} {B : E × ℝ → ℝ × ℝ}
     (hB : ContDiffOn ℝ ∞ B O) (hne : ∀ q ∈ O, (B q).1 ≠ 0) :
@@ -730,36 +652,6 @@ theorem compact_positive_collar {K : Set E} (hK : IsCompact K)
   have hh := hbound p hp x hx
   have hpos : 0 < g (p,x) := (hdom (show (p,x) ∈ K ×ˢ Icc (0 : ℝ) d from ⟨hp,hx⟩)).2
   simpa only [Real.norm_eq_abs,abs_of_pos hpos] using hh
-
-/-- A positive angular edge factor yields a genuine smooth unit direction
-for the stress, even where the stress itself vanishes at the edge. -/
-theorem EdgeFactor.direction_collar {K : Set E} (hK : IsCompact K) {c : ℝ}
-    {T : E × ℝ → ℝ × ℝ} (F : EdgeFactor K c T)
-    (hfirst : ∀ p ∈ K, 0 < (F.coefficient (p,0)).1) :
-    ∃ d : ℝ, ∃ W : Set (E × ℝ), 0 < d ∧ d < F.width ∧ IsOpen W ∧
-      K ×ˢ Icc (0 : ℝ) d ⊆ W ∧
-      ContDiffOn ℝ ∞ (fun q => direction (F.coefficient q)) W ∧
-      (∀ p ∈ K, ∀ x : ℝ, 0 < x → x ≤ d →
-        direction (T (p,x)) = direction (F.coefficient (p,x))) ∧
-      (∀ p ∈ K, ∀ x : ℝ, 0 < x → x ≤ d → 0 < (T (p,x)).1) := by
-  obtain ⟨d0,ε,hd0,hε,hdom,hbound⟩ := compact_positive_collar hK F.domain_open
-    F.smooth.fst.continuousOn F.boundary_mem hfirst
-  let W := {q | q ∈ F.domain ∧ 0 < (F.coefficient q).1}
-  let d := min d0 (F.width/2)
-  have hd : 0 < d := lt_min hd0 (half_pos F.width_pos)
-  have hdd : d ≤ d0 := min_le_left _ _
-  have hdw : d < F.width := (min_le_right _ _).trans_lt (half_lt_self F.width_pos)
-  have hpos (p : E) (hp : p ∈ K) (x : ℝ) (hx : x ∈ Icc (0 : ℝ) d) :
-      0 < (F.coefficient (p,x)).1 := hε.trans_le (hbound p hp x ⟨hx.1,hx.2.trans hdd⟩)
-  refine ⟨d,W,hd,hdw,positive_domain_open F.domain_open F.smooth.fst.continuousOn,?_,?_,?_,?_⟩
-  · exact fun q hq => ⟨hdom ⟨hq.1,hq.2.1,hq.2.2.trans hdd⟩,hpos q.1 hq.1 q.2 hq.2⟩
-  · exact direction_smooth (F.smooth.mono (fun _ hq => hq.1)) (fun _ hq => hq.2.ne')
-  · intro p hp x hx hxd
-    rw [F.identity p hp x hx (hxd.trans_lt hdw)]
-    exact direction_smul (div_pos (FlatCutoff.edge_pos _ hx) (pow_pos hx _)).ne' _
-  · intro p hp x hx hxd
-    rw [F.identity p hp x hx (hxd.trans_lt hdw),Prod.smul_fst,smul_eq_mul]
-    exact mul_pos (div_pos (FlatCutoff.edge_pos _ hx) (pow_pos hx _)) (hpos p hp x ⟨hx.le,hxd⟩)
 
 noncomputable def directionProjection (s t : ℝ) : ℝ := 1+s*t
 noncomputable def directionGap (v s t : ℝ) : ℝ := 2*(directionProjection s t)^2 - (v-2)*(t-s)^2
@@ -1097,85 +989,6 @@ theorem exists_natural_activation_factor_aligned {h j σ Λ C : ℝ} {P0 : ℝ �
     rw [activationCoefficient_edge,tilt_smul
       (div_pos (sub_pos.mpr hκ) (stepDenominator_pos T 0)).ne',hedge]
     exact mul_div_mul_left _ _ (Real.exp_pos _).ne'
-
-/-- The initial ACT stress has a genuine smooth unit-direction extension and
-a strict cone margin relative to its actual shear. -/
-theorem natural_activation_strict_direction {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
-    {d : NaturalAxisCoefficients.AnalyticInputs h j σ P0}
-    (hΛ : 0 < Λ) (F : NaturalEntrance.EntranceProfile d Λ C)
-    (hP0 : ContDiff ℝ ∞ P0) (hsmall : NaturalAxisData.SmallParameters h j)
-    {δ : ℝ} (hδ : 0 < δ) (hδlim : 2*δ < ReferencePath.rampLimit)
-    {T κ : ℝ} (hT : 0 < T) (hκ : κ < 1) :
-    let N := ReferencePath.Input.ofNatural hΛ F.profile.family
-    let L := FromReference.refLog N δ
-    let U := FromReference.refAxial N δ
-    let I := ActivationStocks.FromReference.initial N hδ hδlim P0 hP0
-    let S := fun q : ℝ × ℝ => activatedStress h N.endpoint I L U T κ (q.2,q.1)
-    ∃ G : EdgeFactor (Icc (-1 : ℝ) 1) (T^2) S,
-      HasStrictDirectionCollar (Icc (-1 : ℝ) 1) S G.coefficient
-        (fun q => shearSize T κ N.endpoint L U (q.2,q.1))
-        (fun q => shearSlope T κ N.endpoint L U (q.2,q.1)) G.width := by
-  let N := ReferencePath.Input.ofNatural hΛ F.profile.family
-  let L := FromReference.refLog N δ
-  let U := FromReference.refAxial N δ
-  have hL := FromReference.refLog_smooth N hδ hδlim
-  have hU := FromReference.refAxial_smooth N hδ hδlim
-  have hKJ : Icc (-1 : ℝ) 1 ⊆ ReferencePath.parameterInterval :=
-    NaturalAxisCoefficients.original_interval_interior
-  obtain ⟨G,hGfirst,hGalign⟩ := exists_natural_activation_factor_aligned hΛ F hP0 hsmall hδ hδlim hT hκ
-  obtain ⟨τ,α,M,hτ,_,hα,_,hb⟩ := natural_reference_bounds hΛ F hδ hδlim
-  have hA0 : ∀ η ∈ Icc (-1 : ℝ) 1, 0 < referenceP1 L (0,η) := by
-    intro η hη
-    exact hα.trans_le (hb 0 ⟨le_rfl,hτ.le⟩ η hη).1
-  obtain ⟨O,hO,hKO,hv,hs⟩ := actual_shear_domain hT κ N.endpoint_pos
-    ReferencePath.parameterInterval_open hKJ hL hU hA0
-  refine ⟨G,G.aligned_collar isCompact_Icc hGfirst hO hKO hv.continuousOn hs.continuousOn ?_⟩
-  intro η hη
-  obtain ⟨hAz,hBz⟩ := actual_shear_coordinates_zero hT κ N.endpoint_pos
-    ReferencePath.parameterInterval_open hL hU (hKJ hη)
-  rw [hGalign η hη]
-  change referenceP2 N.endpoint L U (0,η) / referenceP1 L (0,η) =
-    actualP2 T κ N.endpoint L U (0,η) / actualP1 T κ L (0,η)
-  rw [hAz,hBz]
-
-theorem natural_activation_true_direction {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
-    {d : NaturalAxisCoefficients.AnalyticInputs h j σ P0}
-    (hΛ : 0 < Λ) (F : NaturalEntrance.EntranceProfile d Λ C)
-    (hP0 : ContDiff ℝ ∞ P0) (hsmall : NaturalAxisData.SmallParameters h j)
-    {δ : ℝ} (hδ : 0 < δ) (hδlim : 2*δ < ReferencePath.rampLimit)
-    {T κ : ℝ} (hT : 0 < T) (hκ : κ < 1) :
-    let N := ReferencePath.Input.ofNatural hΛ F.profile.family
-    let L := FromReference.refLog N δ
-    let U := FromReference.refAxial N δ
-    let I := ActivationStocks.FromReference.initial N hδ hδlim P0 hP0
-    let S := fun q : ℝ × ℝ => activatedStress h N.endpoint I L U T κ (q.2,q.1)
-    ∃ G : EdgeFactor (Icc (-1 : ℝ) 1) (T^2) S,
-      HasTrueDirectionCollar (Icc (-1 : ℝ) 1) S G.coefficient
-        (fun q => shearSize T κ N.endpoint L U (q.2,q.1))
-        (fun q => shearSlope T κ N.endpoint L U (q.2,q.1)) G.width := by
-  let N := ReferencePath.Input.ofNatural hΛ F.profile.family
-  let L := FromReference.refLog N δ
-  let U := FromReference.refAxial N δ
-  have hL := FromReference.refLog_smooth N hδ hδlim
-  have hU := FromReference.refAxial_smooth N hδ hδlim
-  have hKJ : Icc (-1 : ℝ) 1 ⊆ ReferencePath.parameterInterval :=
-    NaturalAxisCoefficients.original_interval_interior
-  obtain ⟨G,hdir⟩ := natural_activation_strict_direction hΛ F hP0 hsmall hδ hδlim hT hκ
-  obtain ⟨τ,α,M,hτ,_,hα,_,hb⟩ := natural_reference_bounds hΛ F hδ hδlim
-  have hA0 : ∀ η ∈ Icc (-1 : ℝ) 1, 0 < referenceP1 L (0,η) := by
-    intro η hη
-    exact hα.trans_le (hb 0 ⟨le_rfl,hτ.le⟩ η hη).1
-  obtain ⟨O,hO,hKO,hv,hs⟩ := actual_shear_domain hT κ N.endpoint_pos
-    ReferencePath.parameterInterval_open hKJ hL hU hA0
-  refine ⟨G,hdir.true_of_speed isCompact_Icc hO hKO hv.continuousOn ?_⟩
-  intro η hη
-  obtain ⟨hAz,hBz⟩ := actual_shear_coordinates_zero hT κ N.endpoint_pos
-    ReferencePath.parameterInterval_open hL hU (hKJ hη)
-  change 2 < shearSize T κ N.endpoint L U (0,η)
-  unfold shearSize
-  rw [hAz,hBz]
-  have hh := (hb 0 ⟨le_rfl,hτ.le⟩ η hη).2.1
-  linarith
 
 end ActualActivation
 

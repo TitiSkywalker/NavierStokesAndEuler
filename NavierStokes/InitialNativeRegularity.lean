@@ -152,28 +152,12 @@ theorem copyAmplitude_invariant (l : SignedLabel B N0) (k : Frequency) (n : ℕ)
   PrimaryResidualClass.invariant_fst (fun y => copied (CoordinateAlgebra.A ActualPrimary.h)
     cutNativeVelocity l n k (ActualSignedGeometry.meanEquiv.symm y))
 
-theorem copyPressureCoefficient_invariant (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
-    CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1)
-      (copyPressureCoefficient l k n) :=
-  PrimaryResidualClass.invariant_fst (fun y => copied (2 * CoordinateAlgebra.A ActualPrimary.h)
-    cutNativePressure l n k (ActualSignedGeometry.meanEquiv.symm y))
-
 theorem copyPotentialCoefficient_invariant (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
     CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1)
       (copyPotentialCoefficient l k n) :=
   ((normal_invariant l n).map₂ (copyAmplitude_invariant l k n)
     CurlClassBounds.normalCoefficient).map
       (fun z => CurlClassBounds.inverseCarrier ((cutCoefficients l).frequency n) • z)
-
-theorem copyAmplitude_angle (l : SignedLabel B N0) (k : Frequency) (n : ℕ)
-    (x : LocalSignedRequest.Point) (θ : ℝ) :
-    copyAmplitude l k n (x, θ) = copyAmplitude l k n (x, 0) :=
-  CopyAngularInvariance.invariant_eq_zeroSlice (copyAmplitude_invariant l k n) x θ
-
-theorem copyPressureCoefficient_angle (l : SignedLabel B N0) (k : Frequency) (n : ℕ)
-    (x : LocalSignedRequest.Point) (θ : ℝ) :
-    copyPressureCoefficient l k n (x, θ) = copyPressureCoefficient l k n (x, 0) :=
-  CopyAngularInvariance.invariant_eq_zeroSlice (copyPressureCoefficient_invariant l k n) x θ
 
 theorem copyPotentialCoefficient_angle (l : SignedLabel B N0) (k : Frequency) (n : ℕ)
     (x : LocalSignedRequest.Point) (θ : ℝ) :

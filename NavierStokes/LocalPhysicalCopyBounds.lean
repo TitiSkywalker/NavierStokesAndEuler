@@ -47,11 +47,6 @@ theorem contDiff_of_patch_zero {f : E → F} {U : Set E} (hU : IsOpen U)
   · exact hf.contDiffAt (hU.mem_nhds hx)
   · exact contDiffAt_const.congr_of_eventuallyEq (hz x hx)
 
-theorem contDiff_of_patch_tsupport {f : E → F} {U : Set E} (hU : IsOpen U)
-    (hf : ContDiffOn ℝ ∞ f U) (hs : tsupport f ⊆ U) : ContDiff ℝ ∞ f :=
-  contDiff_of_patch_zero hU hf (fun _ hx =>
-    notMem_tsupport_iff_eventuallyEq.mp (fun hxs => hx (hs hxs)))
-
 /-- Construct the replacement using a smooth bump inside the actual open
 patch.  Its values and all its derivatives agree with the raw input near `x`.
 No bound on the extension away from `x` is imposed or used. -/
@@ -419,62 +414,6 @@ structure PatchData (f : CopyFamily H K) (a h r0 : ℝ) where
     PhysicalGraphBounds.scaledRadial I.1.val.1 y ∈ PolarCharts.chartDomain a chart →
     slotSlow ((f.carrier k I.1).withChart chart) a h I.1.val.1 r0 y ∈ slowCore k I.1
 
-/-- The constructed, already localized amplitude is globally smooth if its
-closed native support is contained in the local smooth patch.  This is a
-conclusion; raw phase profiles retain only local smoothness. -/
-theorem PatchData.amplitude_contDiff (hp : PatchData f a h r0) (k : K) (I : WaveIndex H) :
-    ContDiff ℝ ∞ (f.amplitude k I) := by
-  apply contDiff_of_patch_tsupport (hp.amplitudeOpen k I) (hp.amplitudeSmooth k I)
-  exact (closure_minimal (hp.amplitudeSupport k I) (hp.amplitudeClosed k I)).trans
-    (hp.amplitudeSubset k I)
-
-/-- Closed cores keep every supported phase evaluation inside the genuine
-smooth patch even at the boundary of the amplitude's support. -/
-theorem PatchData.smoothData (hp : PatchData f a h r0)
-    (hr : SupportData f a b h r0 Z Δ) (ha : 0 < a) : SmoothData f a h r0 := by
-  constructor
-  · intro k I w hw hts
-    have hgeo := hr.tsupport_geometry I k hts
-    have hx : commonLift h I.1.val.1 (f.gap I.1) w ∈ hp.amplitudeCore k I :=
-      closed_property_on_tsupport isOpen_univ (mem_univ w)
-        (commonLift_continuousAt_of_annulus ha _ _ hgeo.1) (hp.amplitudeClosed k I)
-        (fun y _ hy => hp.amplitudeSupport k I (globalWave_ne_zero_amp hy)) hts
-    exact SmoothNear.of_open (hp.amplitudeOpen k I) (hp.amplitudeSmooth k I)
-      (hp.amplitudeSubset k I hx)
-  · intro k I w hw hts chart hchart
-    have hgeo := hr.tsupport_geometry I k hts
-    have haxis := PhysicalGraphBounds.scaledRadial_ne_zero (PhysicalGraphBounds.annulus_axisFree ha hgeo.1)
-    let U : Set SpaceTime := preterminal ∩ (PhysicalGraphBounds.scaledRadial I.1.val.1) ⁻¹'
-      PolarCharts.chartDomain a chart
-    have hU : IsOpen U := preterminal_open.inter
-      ((PolarCharts.chartDomain_open a chart).preimage (PhysicalGraphBounds.scaledRadial I.1.val.1).continuous)
-    have hwU : w ∈ U := ⟨hw, hchart⟩
-    have hx : slotSlow ((f.carrier k I.1).withChart chart) a h I.1.val.1 r0 w ∈ hp.slowCore k I.1 :=
-      closed_property_on_tsupport hU hwU
-        (slotSlow_continuousAt ha ((f.carrier k I.1).withChart chart) h I.1.val.1 r0 haxis)
-        (hp.slowClosed k I.1)
-        (fun y hy hne => hp.slowSupport k I y hy.1 (globalWave_ne_zero_amp hne) chart hy.2) hts
-    exact ⟨SmoothNear.of_open (hp.slowOpen k I.1) (hp.FSmooth k I.1) (hp.slowSubset k I.1 hx),
-      SmoothNear.of_open (hp.slowOpen k I.1) (hp.GSmooth k I.1) (hp.slowSubset k I.1 hx)⟩
-
-theorem PatchData.sum_smooth (hp : PatchData f a h r0)
-    (hr : SupportData f a b h r0 Z Δ) (hc : SupportCells f) (ha : 0 < a)
-    (hh : 0 < h) (hh1 : h < 1 / 2) : ContDiffOn ℝ ∞ (f.sum a h r0) preterminal :=
-  hr.sum_smooth (hp.smoothData hr ha) hc ha hh hh1
-
-/-- The actual full sum still has a supported-copy witness.  This statement
-needs no smoothness of the raw coefficient or phase totalizations. -/
-theorem SupportData.sum_support (hr : SupportData f a b h r0 Z Δ)
-    {w : SpaceTime} (hw : w ∈ preterminal) (hn : f.sum a h r0 w ≠ 0) :
-    ∃ (I : WaveIndex H) (k : K),
-      f.amplitude k I (commonLift h I.1.val.1 (f.gap I.1) w) ≠ 0 ∧
-      PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b ∧
-      physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val := by
-  obtain ⟨I, k, hk⟩ := f.sum_nonzero_term hn
-  have ha := globalWave_ne_zero_amp hk
-  exact ⟨I, k, ha, (hr.geometry_support k I w ha).1,
-    physicalMask_support_subset _ _ (hr.mask_support k I w hw ha)⟩
-
 theorem SupportData.sum_locally_finite (hr : SupportData f a b h r0 Z Δ)
     (hh : 0 < h) (hh1 : h < 1 / 2) {w : SpaceTime} (hw : w ∈ preterminal) :
     ∃ s : Finset (WaveIndex H), s.card ≤ 2250 * (2 * H + 1) ∧
@@ -482,27 +421,6 @@ theorem SupportData.sum_locally_finite (hr : SupportData f a b h r0 Z Δ)
   obtain ⟨s, hs, he⟩ := masked_finsum_eventually hh hh1 (f.periodized a h r0)
     hr.periodized_support hw
   exact ⟨s, waveRegion_card_le (physicalQ_pos hh hh1 hw) s (fun I hI => (hs I).mp hI), he⟩
-
-theorem SupportData.periodized_germ_of_cell (hr : SupportData f a b h r0 Z Δ)
-    (hc : SupportCells f) (ha : 0 < a) (I : WaveIndex H) (k : K) {w : SpaceTime}
-    (hk : commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k) :
-    f.periodized a h r0 I =ᶠ[𝓝 w] f.term a h r0 I k := by
-  classical
-  by_cases hann : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b
-  · exact copySum_pullback_germ (hc.cells I.1) I.1.val.1
-      (commonLift h I.1.val.1 (f.gap I.1)) (f.term a h r0 I)
-      (hc.term_mem I) (commonLift_continuousAt_of_annulus ha _ _ hann) hk
-  · exact (hr.periodized_zero_off_annulus I hann).trans
-      (globalWave_eventually_zero_off_annulus (f.carrier k I.1) (f.amplitude k I) I.2.val
-        (fun y hy => (hr.geometry_support k I y hy).1) hann).symm
-
-theorem SupportData.periodized_jet_eq (hr : SupportData f a b h r0 Z Δ)
-    (hc : SupportCells f) (ha : 0 < a) (I : WaveIndex H) (k : K) {w : SpaceTime}
-    (hk : commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k)
-    (m : ℕ) :
-    iteratedFDeriv ℝ m (f.periodized a h r0 I) w =
-      iteratedFDeriv ℝ m (f.term a h r0 I k) w :=
-  iteratedFDeriv_eq_of_eventuallyEq (hr.periodized_germ_of_cell hc ha I k hk) m
 
 /-! ## Weighted bounds confined to the genuine native strip -/
 
@@ -702,63 +620,6 @@ theorem physical_sum_jet_bound_of_weighted {s : StripData D} {α σ P : ℝ}
 
 end LocalWeightedInputs
 
-/-- Direct interface for the actual valid native open patches, including
-patches whose raw totalizations need not be smooth on their boundary. -/
-theorem SmoothData.of_open_patches
-    (UA : K → WaveIndex H → Set LiftPoint) (UP : K → BandLabel → Set PhysicalGraphBounds.Slow)
-    (hUA : ∀ k I, IsOpen (UA k I)) (hUP : ∀ k L, IsOpen (UP k L))
-    (hA : ∀ k I, ContDiffOn ℝ ∞ (f.amplitude k I) (UA k I))
-    (hF : ∀ k L, ContDiffOn ℝ ∞ (f.carrier k L).F (UP k L))
-    (hG : ∀ k L, ContDiffOn ℝ ∞ (f.carrier k L).G (UP k L))
-    (haCover : ∀ k I w, w ∈ preterminal → w ∈ tsupport (f.term a h r0 I k) →
-      commonLift h I.1.val.1 (f.gap I.1) w ∈ UA k I)
-    (hpCover : ∀ k I w, w ∈ preterminal → w ∈ tsupport (f.term a h r0 I k) →
-      ∀ chart : PolarCharts.Index,
-      PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
-      slotSlow ((f.carrier k I.1).withChart chart) a h I.1.val.1 r0 w ∈ UP k I.1) :
-    SmoothData f a h r0 := by
-  constructor
-  · intro k I w hw hts
-    exact SmoothNear.of_open (hUA k I) (hA k I) (haCover k I w hw hts)
-  · intro k I w hw hts chart hchart
-    exact ⟨SmoothNear.of_open (hUP k I.1) (hF k I.1) (hpCover k I w hw hts chart hchart),
-      SmoothNear.of_open (hUP k I.1) (hG k I.1) (hpCover k I w hw hts chart hchart)⟩
-
-theorem JetData.of_stripped {hc : SupportCells f} {P A B g eAmp eBase : ℝ} {m : ℕ}
-    (hb : PhysicalCopyBounds.LocalStrippedClass f hc a b h r0 P A B g eAmp eBase m) :
-    JetData f hc a b h r0 P A B g eAmp eBase m := by
-  refine ⟨hb.parameters, ?_⟩
-  intro k I w hw hreg hann hcell _
-  exact ⟨hb.amplitude k I w hw hreg hann hcell,
-    fun chart hchart => ⟨hb.base_F k I w hw hreg hann hcell chart hchart,
-      hb.base_G k I w hw hreg hann hcell chart hchart⟩⟩
-
-/-- The native lattice-center construction proves the support data without
-any global smoothness hypotheses on amplitudes or phase profiles. -/
-theorem supportData_of_native {F : CopyFamily H TorusInverse.Frequency}
-    (g : BandLabel → CommonCoverSolve.Geometry) (U : BandLabel → Set Plane)
-    (hgap : ∀ L, (g L).gap = F.gap L)
-    (hcenter : ∀ k L, (F.carrier k L).center = nativeCenter (g L) k)
-    (hwidth : ∀ L z, z ∈ U L → |PhysicalGraphBounds.etaCoordinate ((g L).basis z)| ≤ r0)
-    (hs : ∀ k I x, F.amplitude k I x ≠ 0 → (g I.1).coordinates k x.2 ∈ U I.1)
-    (hgap_le : ∀ L, F.gap L ≤ Δ)
-    (hgap_native : ∀ L, F.gap L ≤ ChartScales.nativeIndex h L.val.1)
-    (hint : ∀ k L, ∃ m : ℤ,
-      (ChartScales.carrier h L.val.1 : ℝ) * (F.carrier k L).angular = (m : ℝ))
-    (hgeo : ∀ k I y, F.amplitude k I (commonLift h I.1.val.1 (F.gap I.1) y) ≠ 0 →
-      PhysicalGraphBounds.scaledRadial I.1.val.1 y ∈ PhysicalGraphBounds.annulus a b ∧
-      ‖PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h I.1.val.1 y)‖ ≤ Z)
-    (hmask : ∀ k I y, y ∈ preterminal →
-      F.amplitude k I (commonLift h I.1.val.1 (F.gap I.1) y) ≠ 0 →
-      physicalMask (CoordinateAlgebra.D h) I.1.val (physicalParams h y) ≠ 0) :
-    SupportData F a b h r0 Z Δ := by
-  refine ⟨hgap_le, hgap_native, hint, ?_, hmask⟩
-  intro k I y hy
-  refine ⟨(hgeo k I y hy).1, (hgeo k I y hy).2, ?_⟩
-  rw [hcenter]
-  exact physical_native_width (g I.1) k h I.1.val.1 (F.gap I.1) (hgap I.1)
-    (hwidth I.1) y (hs k I _ hy)
-
 /-! ## Real Cartesian vectors -/
 
 theorem vectorSum_smooth {f : Fin 3 → CopyFamily H K}
@@ -792,24 +653,6 @@ theorem vectorSum_jet_bound {f : Fin 3 → CopyFamily H K}
       exact (norm_jet_linear_comp_at (hlocal i) (realCoordinate i)).trans
         ((mul_le_of_le_one_left (norm_nonneg _) (norm_realCoordinate_le i)).trans (hb i))
     _ = 3 * B := by simp
-
-theorem physical_vector_sum_jet_bound {h a b Z r0 P B eBase : ℝ}
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a)
-    (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (heBase : 0 ≤ eBase)
-    (H Δ m : ℕ) (g eAmp A : ℝ) (hA : 0 ≤ A) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Fin 3 → CopyFamily H K,
-      (∀ i, SupportData (f i) a b h r0 Z Δ) →
-      (∀ i, SmoothData (f i) a h r0) → ∀ hc : ∀ i, SupportCells (f i),
-      (∀ i, JetData (f i) (hc i) a b h r0 P A B g eAmp eBase m) →
-      ∀ w : SpaceTime, w ∈ preterminal → |w.1| ≤ 1 →
-      ‖iteratedFDeriv ℝ m (PhysicalCopyBounds.vectorSum f a h r0) w‖ ≤
-        C * physicalQ h w ^ (g - PhysicalGraphBounds.waveLoss h m) := by
-  obtain ⟨C, hC, hb⟩ := physical_sum_jet_bound (K := K) (b := b)
-    hh hh1 ha hZ hr0 hP hB heBase H Δ m g eAmp A hA
-  refine ⟨3 * C, by positivity, ?_⟩
-  intro f hr hs hc hclass w hw ht
-  exact (vectorSum_jet_bound hr hs hc ha hh hh1 hw m
-    (fun i => hb (f i) (hr i) (hs i) (hc i) (hclass i) w hw ht)).trans_eq (by ring)
 
 section WeightedVector
 
