@@ -82,7 +82,7 @@ theorem angularAverage_sub_axisymmetric (f : OscillatoryScalar D) (a : ScalarFie
   simp only [angularAverage]
   rw [intervalIntegral.integral_sub hf intervalIntegrable_const,
     intervalIntegral.integral_const]
-  simp only [sub_zero, smul_eq_mul, sub_div]
+  simp only [sub_zero, smul_eq_mul]
   field_simp [Real.pi_ne_zero]
 
 /-- Adding an arbitrary axisymmetric alias leaves the nonconstant residual

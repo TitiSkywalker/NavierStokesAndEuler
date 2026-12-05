@@ -118,8 +118,7 @@ theorem finiteRate_negative_power {D : Type} [NormedAddCommGroup D] [NormedSpace
   have hpC : a ^ p ≤ C := by dsimp [C]; linarith
   have hiC : a⁻¹ ≤ C := by dsimp [C]; linarith
   have hU : IsOpen {z | 0 < f z} := isOpen_lt continuous_const hf.continuous
-  refine ⟨WeightedQuotients.orderBound p m * C ^ (2 * m + 1), by
-    exact mul_nonneg (WeightedQuotients.orderBound_nonneg p m) (pow_nonneg (zero_le_one.trans hC) _), ?_⟩
+  refine ⟨WeightedQuotients.orderBound p m * C ^ (2 * m + 1), mul_nonneg (WeightedQuotients.orderBound_nonneg p m) (pow_nonneg (zero_le_one.trans hC) _), ?_⟩
   filter_upwards [hq, hlower, hd] with z hz hlo hdz
   have hfp : 0 < f z := (mul_pos ha hz.1).trans_le hlo
   have hqpow : 1 ≤ q z ^ (-2 : ℝ) := by
@@ -190,8 +189,7 @@ theorem finiteRate_mul {l : Filter SpaceTime} {q f g : SpaceTime → ℝ}
     (hf : FiniteJetRate l q f m r) (hg : FiniteJetRate l q g m s)
     (hU : IsOpen U) (hlU : ∀ᶠ z in l, z ∈ U) (hq : ∀ᶠ z in l, 0 < q z)
     (hsf : ContDiffOn ℝ ∞ f U) (hsg : ContDiffOn ℝ ∞ g U) :
-    FiniteJetRate l q (fun z => f z * g z) m (r + s) := by
-  exact finiteRate_bilinear hf hg hU hlU hq hsf hsg (ContinuousLinearMap.mul ℝ ℝ)
+    FiniteJetRate l q (fun z => f z * g z) m (r + s) := finiteRate_bilinear hf hg hU hlU hq hsf hsg (ContinuousLinearMap.mul ℝ ℝ)
 
 noncomputable def positiveRadius : Set SpaceTime := {z | 0 < physicalEnergy z}
 
@@ -310,14 +308,14 @@ theorem heat_velocity_rate {l : Filter SpaceTime} (hl : l ≤ endpoint)
   have hC := scalarConst_rate hpe positiveRadius_isOpen hlU hs C
   have hlow2 : ∀ᶠ z in l, (2 * R) * q z ≤ 2 * physicalEnergy z := by
     filter_upwards [hlow] with z hz
-    nlinarith
+    linarith
   have hd := finiteRate_negative_power (contDiff_const.mul physicalEnergy_smooth)
     (isCompact_closedBall _ _) hK hq (mul_pos (by norm_num) hR) hlow2
     (p := -(1 / 2 : ℝ)) (by constructor <;> norm_num) m
   have hc : FiniteJetRate l q (heatModelCoefficient C h) m (-heatLoss m) := by
     convert! finiteRate_mul hC hd positiveRadius_isOpen hlU hq0
       (contDiffOn_const.mul hs) (doubleEnergyPower_smooth _) using 1
-    dsimp only [heatModelCoefficient, heatLoss, Function.comp_apply]
+    dsimp only [heatModelCoefficient, heatLoss]
     ring
   have hv : FiniteJetRate l q (heatModelVelocity C h) m (-heatLoss m) := by
     have he := finiteRate_bilinear hc
@@ -359,8 +357,7 @@ theorem leadingVelocity_eq (h C : ℝ) (d : Coefficients) (z : SpaceTime) :
   ext i
   fin_cases i <;>
     simp [leadingVelocity, AxisymmetricResidual.velocity, AxisymmetricResidual.componentX,
-      AxisymmetricResidual.componentY, AxisymmetricResidual.lift, AxisymmetricResidual.pack,
-      BaseExterior.leadingAngular, cartesianMonomial, angularVector, coordinateVector, Fin.ext_iff] <;> ring
+      AxisymmetricResidual.componentY, AxisymmetricResidual.lift, BaseExterior.leadingAngular, cartesianMonomial, angularVector, coordinateVector, Fin.ext_iff] <;> ring
 
 theorem leadingVelocity_rate {l : Filter SpaceTime} {h C lo hi : ℝ}
     (hh : 0 < h) (hh1 : h < 1 / 2) (A : PhysicalApproach l h lo hi)
@@ -387,7 +384,7 @@ theorem heatLoss_controls_core {h : ℝ} (hh1 : h < 1 / 2) (m : ℕ) :
     -heatLoss m ≤ -CoordinateAlgebra.A h - 2 * ((m : ℝ) + 1) := by
   unfold heatLoss powerLoss CoordinateAlgebra.A
   have hm : 0 ≤ (m : ℝ) := by positivity
-  nlinarith [sq_nonneg (m : ℝ)]
+  linarith [sq_nonneg (m : ℝ)]
 
 theorem heatLoss_controls_middle {h : ℝ} (hh1 : h < 1 / 2) (m : ℕ) :
     -heatLoss m ≤ -CoordinateAlgebra.A h - 1 / 2 - m := by

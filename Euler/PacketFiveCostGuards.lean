@@ -72,7 +72,7 @@ theorem five_costs_bound :
     simp only [initialRadius,one_div,inv_inv]
     unfold inverseRadiusEnvelope
     have hprod := mul_le_mul hM hRc Kc.Rc_nonneg hX0
-    nlinarith
+    linarith
   have hp := fiveEnvelope_power P X hX
   obtain ⟨hc₁,hc₂,hc₃,hc₄,hc₅⟩ := fiveEnvelope_components P X hX0
   refine ⟨?_,hCX.trans (hc₂.trans hp),?_,?_,?_⟩

@@ -79,7 +79,7 @@ theorem regularizerError_nonneg (n : ℕ) : 0 ≤ regularizerError n :=
 
 theorem regularizerError_tendsto : Tendsto regularizerError atTop (𝓝 (0 : ℝ)) := by
   change Tendsto (fun n => 6*EulerNoncompactTransport.cutoffScale n) atTop (𝓝 (0 : ℝ))
-  simpa only [regularizerError,mul_zero] using EulerNoncompactTransport.cutoffScale_tendsto.const_mul 6
+  simpa only [mul_zero] using EulerNoncompactTransport.cutoffScale_tendsto.const_mul 6
 
 theorem regularizer_error_wordBound (n : ℕ) (A : SmoothL2Field Space) (M : ℝ)
     (hM : WordBound 1 M A) :

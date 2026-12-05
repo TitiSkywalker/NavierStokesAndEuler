@@ -140,7 +140,7 @@ theorem vectorLaplacian_pack {a b c : Space → ℝ} {x : Space}
       (coordinateVector i)
   unfold vectorLaplacian
   simp_rw [hterm]
-  simp only [scalarLaplacian, direction, pack, Finset.sum_add_distrib, ← Finset.sum_smul]
+  simp only [scalarLaplacian, pack, Finset.sum_add_distrib, ← Finset.sum_smul]
 
 theorem contDiffAt_lift {G : Profile} {t : ℝ} {x : Space} {n : WithTop ℕ∞}
     (hG : ContDiffAt ℝ n G (profilePoint t x)) : ContDiffAt ℝ n (lift G t) x :=

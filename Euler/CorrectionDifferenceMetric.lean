@@ -62,7 +62,7 @@ theorem difference_metric_deriv_bound {q : ℕ} {T : Type*} [TopologicalSpace T]
   have hkt0 := (norm_nonneg K').trans hKt
   have heq : differenceRhs period D hq ν μ τ u v+top+(D.metric.coefficient τ).operator p =
       F+ν • laplacianEvaluation period (q+1) (by omega) d := by
-    dsimp only [differenceRhs,top,p,F,d]
+    dsimp only [differenceRhs,p,F,d]
     abel
   have hdiv : value period d ∈ divergenceFreeSpace period D.κ D.direction :=
     (divergenceFreeSpace period D.κ D.direction).sub_mem hud hvd
@@ -113,7 +113,7 @@ theorem difference_metric_deriv_bound {q : ℕ} {T : Type*} [TopologicalSpace T]
         _ = _ := one_mul _
     have hk : 2*‖K t‖*L ≤ 2*Kb*L := by
       have h := mul_le_mul_of_nonneg_right hkn (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hL)
-      nlinarith only [h]
+      linarith only [h]
     have hsum := add_le_add (add_le_add (add_le_add hKt (le_refl (2*(Kx*V)))) hh) hk
     exact (add_le_add hsum (le_refl 1)).trans_eq (by ring)
   have hd : (‖K t‖*(4*R))^2 ≤ defectConstant Kb R := by

@@ -67,7 +67,7 @@ theorem correctionIteration_norm_le
     _ ≤ β * (‖d‖ + ‖Q c‖) := mul_le_mul_of_nonneg_left (norm_sub_le _ _) hβ
     _ ≤ β * (‖d‖ + K * r ^ 2) :=
       mul_le_mul_of_nonneg_left (add_le_add_right hQc _) hβ
-    _ ≤ r := by nlinarith
+    _ ≤ r := by linarith
 
 /-- On the correction ball the iteration has Lipschitz constant at most `1/2`. -/
 theorem correctionIteration_sub_le
@@ -81,7 +81,7 @@ theorem correctionIteration_sub_le
     ‖correctionIteration B Q d x - correctionIteration B Q d y‖ ≤
       (1 / 2 : ℝ) * ‖x - y‖ := by
   have hsum : ‖x‖ + ‖y‖ ≤ 2 * r := by linarith
-  have hcoef : β * (K * (2 * r)) ≤ (1 / 2 : ℝ) := by nlinarith [hsmall]
+  have hcoef : β * (K * (2 * r)) ≤ (1 / 2 : ℝ) := by linarith [hsmall]
   calc
     ‖correctionIteration B Q d x - correctionIteration B Q d y‖ =
         ‖B.symm ((d - Q x) - (d - Q y))‖ := by rw [map_sub]; rfl
@@ -149,7 +149,7 @@ theorem exists_unique_small_correction [CompleteSpace E]
   have hdist := correctionIteration_sub_le B Q d β K r hβ hK hB hQdiff hsmall y c hy.1 hc
   change correctionIteration B Q d c = c at hfix
   rw [hyfix, hfix] at hdist
-  have hnorm : ‖y - c‖ = 0 := by nlinarith [norm_nonneg (y - c)]
+  have hnorm : ‖y - c‖ = 0 := by linarith [norm_nonneg (y - c)]
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
 
 end NonlinearRepair

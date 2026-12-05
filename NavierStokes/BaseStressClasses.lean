@@ -100,7 +100,7 @@ theorem class_comp_of_outer_jets {s : StripData D} {w : ℕ → D → ℝ} {α :
       · exact pow_le_pow_right₀ hD hj
       · positivity
       · positivity
-    _ = _ := by simp only [majorant, mul_pow, ← pow_mul, pow_add]; ring
+    _ = _ := by simp only [majorant, mul_pow, pow_add]; ring
 
 end Composition
 
@@ -319,7 +319,7 @@ theorem leading_composed_meanClass (hcone : LeadingStressWeights.FullTrueCone v)
     _ = D * s.zeta x * (FinalSlowBase.edgeDistance W (coordinates (F := F) x).2)⁻¹ ^ N := by rw [hw]
     _ ≤ D * s.zeta x * s.growth n x ^ N :=
       mul_le_mul_of_nonneg_left hi (mul_nonneg hD.le (s.zeta_nonneg x hx))
-    _ = _ := by simp only [majorant, Real.rpow_zero, mul_one]; ring
+    _ = _ := by simp only [majorant, Real.rpow_zero]; ring
 
 /-- The actual positive-order normalized tensor is one mean order smaller
 after the band rescaling, uniformly over all bands. -/
@@ -407,7 +407,7 @@ theorem raw_leading_meanClass (hcone : LeadingStressWeights.FullTrueCone v)
   have h0 : MeanClass (BaseContextAssembly.nativeStrip W U) 0
       (fun _ x => (coordinates (F := F) x).1 ^ (-CoordinateAlgebra.A F.data.h-1/2) •
         BaseResidual.stressPair (FinalSlowBase.coefficients H v) 0 (coordinates (F := F) x).2) := by
-    simpa only [MeanClass, UnweightedClass, one_mul, zero_add] using
+    simpa only [UnweightedClass, one_mul, zero_add] using
       (coordinate_power_unweighted W U (-CoordinateAlgebra.A F.data.h-1/2)).smul
         (leading_composed_meanClass H v hcone U)
   have h1 : MeanClass (BaseContextAssembly.nativeStrip W U) 1
@@ -436,7 +436,7 @@ theorem raw_higher_meanClass (upper : ℝ) (B : ℕ)
   have h0 : MeanClass (BaseContextAssembly.nativeStrip W U) 1
       (fun n x => (coordinates (F := F) x).1 ^ (-CoordinateAlgebra.A F.data.h-1/2) •
         correction H v upper B (SlowBorelBase.scaleMap (ChartScales.Q n) (coordinates (F := F) x))) := by
-    simpa only [MeanClass, UnweightedClass, one_mul, zero_add] using
+    simpa only [UnweightedClass, one_mul, zero_add] using
       (coordinate_power_unweighted W U (-CoordinateAlgebra.A F.data.h-1/2)).smul
         (correction_composed_meanClass H v upper B U)
   have h1 : MeanClass (BaseContextAssembly.nativeStrip W U) 2

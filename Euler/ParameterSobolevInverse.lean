@@ -111,7 +111,7 @@ theorem baseSize_inverse_bound (directions : ι → P)
     calc
       _ ≤ I*N+C*(N+(2 : ℝ)^q*B*(C*N)) := add_le_add hzero hsum
       _ = sobolevInverseCost I B (q+1)*baseSize directions (q+1) f x := by
-        simp only [sobolevInverseCost, C, N]
+        simp only [sobolevInverseCost, C]
         ring
 
 end EulerParameterWordGevrey

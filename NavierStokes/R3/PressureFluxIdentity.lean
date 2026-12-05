@@ -82,7 +82,7 @@ theorem sum_partial_realTest_weightedComponent {χ : Space → ℝ} {w : Space �
     realTest (fun x : Space => fderiv ℝ χ x (w x))
       (fluxFunction_smooth hχ hw) (fluxFunction_hasCompactSupport hcχ w) := by
   ext x
-  simp only [sum_apply, partialCLM_realTest, realTest_apply]
+  simp only [partialCLM_realTest, realTest_apply]
   calc
     (∑ k : Fin 3, ((spatialPartial k (weightedComponent χ w k) x : ℝ) : ℂ)) =
         ((∑ k : Fin 3, partialD k (weightedComponent χ w k) x : ℝ) : ℂ) :=
@@ -134,12 +134,12 @@ theorem pressure_flux_eq_of_gradient_identification
     have hibp :
         (∫ x : Space, partialD k π x * weightedComponent χ w k x) =
           -(∫ x : Space, π x * partialD k (weightedComponent χ w k) x) := by
-      simpa only [partialD, mul_comm] using
+      simpa only [mul_comm] using
         CompactEnergy.integral_mul_partial (weightedComponent_smooth hχ hw k) hπ
           (weightedComponent_hasCompactSupport hcχ w k) k
     have h := neg_injective (hibp.symm.trans (hgrad k (weightedComponent χ w k)
       (weightedComponent_smooth hχ hw k) (weightedComponent_hasCompactSupport hcχ w k)))
-    simpa only [Q, η, canonicalPressureLinear_apply] using h
+    simpa only [Q, canonicalPressureLinear_apply] using h
   have hfluxsum :
       (∫ x : Space, π x * fderiv ℝ χ x (w x)) =
         ∑ k : Fin 3, ∫ x : Space, π x * partialD k (weightedComponent χ w k) x := by

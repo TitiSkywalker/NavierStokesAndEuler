@@ -98,7 +98,7 @@ theorem packetBase_initialStrain (x : Space) (hx : x ∈ support) :
   rw [norm_smul,Real.norm_eq_abs,abs_of_pos hell]
   have hb := mul_le_mul_of_nonneg_right hell1 (norm_nonneg x)
   have hx' := norm_lt x hx
-  nlinarith only [hb,hx']
+  linarith only [hb,hx']
 
 def firstPacketInputs :
     ForwardInputs

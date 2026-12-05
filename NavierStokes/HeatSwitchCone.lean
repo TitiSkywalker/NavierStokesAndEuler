@@ -627,7 +627,7 @@ theorem observations_contDiffOn (F : Profile) :
     ContDiffOn ℝ ∞ (observations F) (regular F) := by
   apply contDiffOn_pi.mpr
   intro i
-  fin_cases i <;> dsimp only [observations, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  fin_cases i <;> dsimp only [Matrix.cons_val_zero, Matrix.cons_val_succ]
   · exact (value_contDiff (freeE_contDiff F)).contDiffOn
   · exact (radialJet_contDiff (freeE_contDiff F)).contDiffOn
   · exact (parameterJet_contDiff (freeE_contDiff F)).contDiffOn
@@ -685,7 +685,7 @@ theorem compensated_observations_bound (F : Profile) {anchor left : ℝ}
     apply (div_le_iff₀ hK).mpr
     have hh := (div_le_iff₀ (mul_pos hr hk)).mp hXR
     change D ≤ r * (XR * k)
-    nlinarith only [hh]
+    linarith only [hh]
   have hnorm := controls_norm F w hp.2
   have hob := he (controls F w p.2) (hnorm.trans hsmall) p hp
   refine ⟨hob.1, ?_⟩
@@ -919,7 +919,7 @@ theorem div_switch_le (F : Profile) {B eps XR : ℝ} (heps : 0 < eps) (hXR : 0 <
   apply (div_le_iff₀ (OutgoingDilation.switchRadius_pos F XR hXR)).mpr
   have hh := (div_le_iff₀ (mul_pos heps (Real.exp_pos _))).mp hlarge
   change B ≤ eps * (XR * Real.exp (HeatTailEdit.switchStart F.data))
-  nlinarith only [hh]
+  linarith only [hh]
 
 /-- Uniform strict source margins for every sufficiently large physical
 radius, with a bound for the two coordinates entering the finite-radius
@@ -1037,7 +1037,7 @@ theorem preserves_true_cone (F : Profile) {anchor left : ℝ}
     (OutgoingEntranceCone.parameter_square_le_one (abs_le.mpr hp.2))
   have hL1 : CoordinateAlgebra.L F.data.h p.2 ≤ 1 := by
     unfold CoordinateAlgebra.L
-    nlinarith [mul_nonneg F.data.h_pos.le (sq_nonneg p.2)]
+    linarith [mul_nonneg F.data.h_pos.le (sq_nonneg p.2)]
   have hscale : 0 < stressScale F XR w.coefficients p :=
     div_pos (mul_pos (mul_pos w.radius_pos (Real.exp_pos _)) hqpos) hL
   have hlow : XR * k * m ≤ stressScale F XR w.coefficients p := by
@@ -1062,11 +1062,11 @@ theorem preserves_true_cone (F : Profile) {anchor left : ℝ}
     hB.trans (mul_le_mul_of_nonneg_left hc hscale.le)
   have hP : 2 < normalP F XR w.coefficients p := by
     dsimp [B] at hpc
-    nlinarith [sq_nonneg T]
+    linarith [sq_nonneg T]
   have hvc : normalV F XR w.coefficients p < normalP F XR w.coefficients p := by
     have hvT' := (le_abs_self _).trans hvT
     dsimp [B] at hpc
-    nlinarith [sq_nonneg T]
+    linarith [sq_nonneg T]
   have hquad : 4 * sourceC F XR w.coefficients p * normalV F XR w.coefficients p <
       stressScale F XR w.coefficients p * leadingGap F XR w.coefficients p := by
     have hpT : sourceC F XR w.coefficients p * normalV F XR w.coefficients p ≤ T ^ 2 := by
@@ -1075,7 +1075,7 @@ theorem preserves_true_cone (F : Profile) {anchor left : ℝ}
       simpa only [pow_two] using hh
     have hgap := hB.trans (mul_le_mul_of_nonneg_left hg hscale.le)
     dsimp [B] at hgap
-    nlinarith
+    linarith
   refine ⟨hqpos, harpos, hvpos, hP, ?_⟩
   exact ConeAlgebra.finite_amplitude_cone hscale hP hvc hquad
 

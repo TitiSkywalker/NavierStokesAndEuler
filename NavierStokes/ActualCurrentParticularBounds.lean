@@ -445,7 +445,7 @@ theorem native_modulated_bound {α : ℝ}
       (ha l n hn z hz) (fun a h1 h2 => by
         simpa only [mul_right_comm] using hd l n k z hk a h1 h2) i him
     apply hh.trans_eq
-    simpa only [neg_zero, Real.rpow_zero, one_mul, sub_zero, h, C, mul_assoc] using
+    simpa only [neg_zero, Real.rpow_zero, one_mul, sub_zero, h, C] using
       mode_majorant_factorization hQ (ChartScales.S n) A D |(j : ℝ)| (h * α) 0 (2 * h) p r m
   · have hg : (fun y => PhysicalGraphBounds.character (j : ℝ)
         (ActualCurrentCarrierJets.weightedPhase l n y) • f l n y) =ᶠ[𝓝 z] fun _ => 0 := by

@@ -177,7 +177,7 @@ theorem Ns_after_endpoint (F : Profile) (XR : ℝ) (c : ℝ → Coeff)
   simp only [HeatSwitchCone.Ns, OutgoingHistories.M_after_endpoint F.data F.amp p.2 hp,
     OutgoingHistories.dEta_M_after_endpoint F.data F.amp_contDiff p.2 hp,
     show F.logU p = 0 from F.logU_after p.2 hp,
-    mul_zero, sub_zero, zero_div, add_zero, zero_add]
+    mul_zero, sub_zero, zero_div, zero_add]
 
 theorem radialB_after_endpoint (F : Profile) (XR : ℝ) (c : ℝ → Coeff)
     {p : ℝ × ℝ} (hp : F.data.core.endpoint < p.1) :
@@ -368,7 +368,7 @@ theorem thetaWeight_hasDerivAt (F : Profile) {XR C : ℝ} (w : CompensationWitne
     (CoordinateAlgebra.L F.data.h p.2)).fun_add
       ((hx.const_mul (Real.sqrt (2*XR))).fun_mul ((he'.const_mul 2).fun_sub he))
   convert! hd using 1
-  dsimp only [thetaWeight,angularResidual,id_eq]
+  dsimp only [angularResidual,id_eq]
   rw [sqrt_radius_exp w.radius_pos,
     show 3*p.1/2=p.1+p.1/2 by ring,Real.exp_add]
   have hX : XR*Real.exp p.1 ≠ 0 := mul_ne_zero w.radius_pos.ne' (Real.exp_ne_zero _)
@@ -392,7 +392,7 @@ theorem axialWeight_hasDerivAt (F : Profile) {XR C : ℝ} (w : CompensationWitne
         (hPm.const_mul (StressAlgebra.coordinateFactor p.2))))).div_const
           (CoordinateAlgebra.L F.data.h p.2)
   convert! hd using 1
-  dsimp only [axialWeight,axialResidual,etaDerivative]
+  dsimp only [axialResidual,etaDerivative]
   rw [F.logU_after p.2 hy]
   unfold StressAlgebra.velocityExponent
   ring
@@ -551,7 +551,7 @@ theorem physicalLog_amplitudeOperator {h b XR : ℝ} (hh : 0 < h) (hh' : h < 1/2
   have heta : (SimilarityProfile.inner h p).2 ∈ Ioo (-1) 1 := by
     change SimilarityProfile.eta h p ∈ Ioo (-1) 1
     have he := SimilarityProfile.eta_sq_lt_one hh hh' ht
-    constructor <;> nlinarith [sq_nonneg (SimilarityProfile.eta h p+1),sq_nonneg (SimilarityProfile.eta h p-1)]
+    constructor <;> linarith [sq_nonneg (SimilarityProfile.eta h p+1),sq_nonneg (SimilarityProfile.eta h p-1)]
   have hd := radialLift_contDiffAt hXR hG hx heta
   have hL := SimilarityProfile.L_pos hh hh' ht
   unfold amplitudeOperator physicalLog
@@ -580,7 +580,7 @@ theorem physicalLog_angularResidual (F : Profile) {XR C : ℝ} (w : Compensation
     div_pos hs (SimilarityProfile.q_pos F.data.h_pos F.data.h_lt_half ht)
   have heta : SimilarityProfile.eta F.data.h p ∈ Ioo (-1) 1 := by
     have he := SimilarityProfile.eta_sq_lt_one F.data.h_pos F.data.h_lt_half ht
-    constructor <;> nlinarith [sq_nonneg (SimilarityProfile.eta F.data.h p+1),sq_nonneg (SimilarityProfile.eta F.data.h p-1)]
+    constructor <;> linarith [sq_nonneg (SimilarityProfile.eta F.data.h p+1),sq_nonneg (SimilarityProfile.eta F.data.h p-1)]
   have hp : logPoint XR (SimilarityProfile.inner F.data.h p) ∈ HeatSwitchHistoryDerivatives.interiorDomain.carrier :=
     ⟨mem_univ _,heta⟩
   unfold angularResidual etaDerivative
@@ -600,7 +600,7 @@ theorem physicalLog_axialResidual (F : Profile) {XR C : ℝ} (w : CompensationWi
   have heta : (SimilarityProfile.inner F.data.h p).2 ∈ Ioo (-1) 1 := by
     change SimilarityProfile.eta F.data.h p ∈ Ioo (-1) 1
     have he := SimilarityProfile.eta_sq_lt_one F.data.h_pos F.data.h_lt_half ht
-    constructor <;> nlinarith [sq_nonneg (SimilarityProfile.eta F.data.h p+1),sq_nonneg (SimilarityProfile.eta F.data.h p-1)]
+    constructor <;> linarith [sq_nonneg (SimilarityProfile.eta F.data.h p+1),sq_nonneg (SimilarityProfile.eta F.data.h p-1)]
   have hm : logPoint XR (SimilarityProfile.inner F.data.h p) ∈ HeatSwitchHistoryDerivatives.interiorDomain.carrier :=
     ⟨mem_univ _,heta⟩
   have hg := HeatSwitchHistoryDerivatives.logPi_contDiffOn F w
@@ -705,7 +705,7 @@ theorem terminal_germs (F : Profile) {XR C : ℝ} (w : CompensationWitness F XR 
     have hx := div_pos hq.2.1 (SimilarityProfile.q_pos F.data.h_pos F.data.h_lt_half hq.1)
     have heta : SimilarityProfile.eta F.data.h q ∈ HeatedOutgoing.parameterDomain := by
       have he := SimilarityProfile.eta_sq_lt_one F.data.h_pos F.data.h_lt_half hq.1
-      constructor <;> nlinarith [sq_nonneg (SimilarityProfile.eta F.data.h q+1),sq_nonneg (SimilarityProfile.eta F.data.h q-1)]
+      constructor <;> linarith [sq_nonneg (SimilarityProfile.eta F.data.h q+1),sq_nonneg (SimilarityProfile.eta F.data.h q-1)]
     unfold physicalLog SimilarityProfile.pullback
     rw [logPi_radialLift F w hx heta]
     exact physicalPressure_eq_terminal F w.radius_pos w.coefficients hq.1 hq.2.1 hq.2.2.le
@@ -917,7 +917,7 @@ theorem eta_mem_interior {h : ℝ} (hh : 0 < h) (hh' : h < 1/2)
     {p : SimilarityProfile.PhysicalPoint} (ht : p.1 < 1) :
     SimilarityProfile.eta h p ∈ Ioo (-1) 1 := by
   have he := SimilarityProfile.eta_sq_lt_one hh hh' ht
-  constructor <;> nlinarith [sq_nonneg (SimilarityProfile.eta h p+1),sq_nonneg (SimilarityProfile.eta h p-1)]
+  constructor <;> linarith [sq_nonneg (SimilarityProfile.eta h p+1),sq_nonneg (SimilarityProfile.eta h p-1)]
 
 theorem full_switch_late (F : Profile) {XR X : ℝ} (hXR : 0 < XR) (hX : 0 < X)
     (hfull : 1/2 ≤ Real.log (X/OutgoingDilation.switchRadius F XR)+1/5) :

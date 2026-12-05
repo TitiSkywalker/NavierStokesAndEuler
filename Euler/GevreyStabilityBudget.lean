@@ -29,7 +29,7 @@ theorem coefficient_bound_le_block {s : ℕ} {A : SmoothCoefficient period}
   rw [hzero] at hsingle
   unfold coefficientBlock
   norm_num only [Nat.reduceAdd,zero_add,pow_succ,pow_zero,one_mul]
-  nlinarith only [hsum,hsingle]
+  linarith only [hsum,hsingle]
 
 omit [Fact (0 < period)] in
 /-- The actual uniform coefficient bound is contained in every positive-radius truncated Gevrey coefficient sum. -/

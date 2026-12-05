@@ -125,7 +125,7 @@ private theorem curve_energy_bound {f f' : ℝ → Space}
   have hcross (s : ℝ) : |2 * ⟪f s, f' s⟫_ℝ| ≤ ‖f s‖ ^ 2 + ‖f' s‖ ^ 2 := by
     rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
     have hinner := abs_real_inner_le_norm (f s) (f' s)
-    nlinarith [sq_nonneg (‖f s‖ - ‖f' s‖)]
+    linarith [sq_nonneg (‖f s‖ - ‖f' s‖)]
   have hh := scalar_le_average_add_average_bound (hf.norm.fun_pow 2)
     (continuous_const.mul (hf.inner hf')) ((hf.norm.fun_pow 2).fun_add (hf'.norm.fun_pow 2))
     (fun s => (hd s).norm_sq) hcross hx
@@ -317,7 +317,7 @@ theorem norm_le_three_derivativeH3Norm {f : Space → Space}
   have hsqrt := Real.sq_sqrt hnonneg
   have hs : ‖f x‖ ^ 2 ≤ (3 * derivativeH3Norm f) ^ 2 := by
     unfold derivativeH3Norm
-    nlinarith
+    linarith
   exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (by norm_num) (derivativeH3Norm_nonneg f))).mp hs
 
 def DerivativeH3UnboundedAtOne (u : VelocityField) : Prop :=

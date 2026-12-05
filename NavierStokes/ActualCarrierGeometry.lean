@@ -117,9 +117,9 @@ theorem logCoordinate_in_broad_band {q : ℝ} (hq : 0 < q) {n : ℕ}
     -Real.log q / Real.log 2 < (n : ℝ) + 2
   constructor
   · apply (lt_div_iff₀ h2).mpr
-    nlinarith
+    linarith
   · apply (div_lt_iff₀ h2).mpr
-    nlinarith
+    linarith
 
 variable {B N0 : ℕ}
 
@@ -223,7 +223,7 @@ theorem width_eq (D : ℝ) (j : Fin 3) (n : ℕ) :
       ChartScales.Q n ^ SlotColoring.axisExponent D j * SquaredPartition.nativeSpacing n := by
   unfold SlotColoring.width
   rw [SlotColoring.spacing_eq_scaled_mesh]
-  simp only [ChartScales.Q, SquaredPartition.nativeSpacing, ChartScales.S, one_div]
+  simp only [SquaredPartition.nativeSpacing, ChartScales.S, one_div]
 
 theorem nativeSlowCore_physicalBox (l : ActualPrimaryBounds.SignedLabel B N0)
     {p : Slow}

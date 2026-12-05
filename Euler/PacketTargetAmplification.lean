@@ -22,7 +22,7 @@ theorem equation30_target_exp_le {σ T Θ : ℝ} {Z Z₁ : ℝ → ℝ}
   have hTpos : 0 < T := lt_of_lt_of_le (by positivity : 0 < 1/σ) hTtarget
   have hx : 1 ≤ σ*T := by
     have hh := (div_le_iff₀ hσ).mp hTtarget
-    nlinarith only [hh]
+    linarith only [hh]
   have hxpos : 0 < σ*T := by positivity
   have hgrowth := equation30_endpoint_exponential (sq_pos_of_pos hσ)
     (by nlinarith only [hσ, hσsmall] : σ^2 ≤ 1/16)
@@ -32,10 +32,10 @@ theorem equation30_target_exp_le {σ T Θ : ℝ} {Z Z₁ : ℝ → ℝ}
   rw [mul_div_cancel_left₀ T (ne_of_gt hσ)] at hpost
   have hraw : exp (1/(4*σ)) ≤ (σ*T)*Z T := by
     have hh := (div_le_iff₀ hxpos).mp hpost.1
-    nlinarith only [hgrowth, hh]
+    linarith only [hgrowth, hh]
   have hcoeff : σ*T ≤ Θ := by
     have hh := mul_le_mul_of_nonneg_right (show σ ≤ 1 by linarith only [hσsmall]) hTpos.le
-    nlinarith only [hh, hTΘ]
+    linarith only [hh, hTΘ]
   exact hraw.trans (mul_le_mul_of_nonneg_right hcoeff hpost.2.le)
 
 theorem physical_target_exponential_lower (m v r w : ℝ → Space)
@@ -59,7 +59,7 @@ theorem physical_target_exponential_lower (m v r w : ℝ → Space)
     have hh := (abs_le.mp hV).1
     have hr : 1/2 ≤ scaledVelocity m v w t₀ a ε T 1/Z T := by linarith only [hh]
     have hb := (le_div_iff₀ hZpos).mp hr
-    nlinarith only [hb]
+    linarith only [hb]
   have hVpos : 0 < scaledVelocity m v w t₀ a ε T 1 := by linarith only [hVlower, hZpos]
   have hsize := physical_size_ge_second m v r w hs₀ hε hm hv hmv hN hVpos.le
   have hsizepos : 0 < ‖r (physicalTime t₀ a ε T)‖*‖w (physicalTime t₀ a ε T)‖ :=
@@ -68,7 +68,7 @@ theorem physical_target_exponential_lower (m v r w : ℝ → Space)
   have h1 := mul_le_mul_of_nonneg_left hexp hs₀.le
   have h2 := mul_le_mul_of_nonneg_left hVlower (show 0 ≤ 2*s₀*Θ by positivity)
   have h3 := mul_le_mul_of_nonneg_left hsize (show 0 ≤ 4*Θ by positivity)
-  exact ⟨hsizepos, by nlinarith only [h1, h2, h3]⟩
+  exact ⟨hsizepos, by linarith only [h1, h2, h3]⟩
 
 /-- A bounded physical history size, or the numerator used to choose a
 packet amplitude, gains the actual target's exponential factor. -/

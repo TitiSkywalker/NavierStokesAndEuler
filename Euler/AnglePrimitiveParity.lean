@@ -17,7 +17,7 @@ theorem primitive_reflection (P : ℝ) (hP : P ≠ 0) (f : ℝ → E) (hf : Cont
   symm
   apply primitive_unique P hP (fun θ => -f (-θ)) (hf.comp continuous_neg).neg
   · intro θ
-    simpa only [Function.comp_def, id_eq, neg_smul, one_smul] using
+    simpa only [Function.comp_def, neg_smul, one_smul] using
       (primitive_hasDerivAt P f hf (-θ)).scomp θ ((hasDerivAt_id θ).neg)
   · rw [intervalIntegral.integral_comp_neg, neg_zero]
     have h := (primitive_periodic P f hf hper hmean).intervalIntegral_add_eq (-P) 0

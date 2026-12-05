@@ -124,7 +124,7 @@ theorem context_angular_band (B n m k : ℕ) {x : Point} (hT : 0 < x.2.1.1) :
   simp only [BaseChartJets.frequency, BaseChartJets.frequencyFactor]
   rw [scaledCoordinates_band n m k hT]
   by_cases hR : x.1 = 0
-  · simp only [GaugeStateCoherence.bandChartEquiv_apply, hR, mul_zero, zero_mul, BaseContextAssembly.slowCoordinates_apply, div_zero]
+  · simp only [GaugeStateCoherence.bandChartEquiv_apply, hR, mul_zero, zero_mul, BaseContextAssembly.slowCoordinates_apply]
   · have hR' : (GaugeStateCoherence.bandChartEquiv CorrectionInitialization.ActualPrimary.h n m k x).1 ≠ 0 :=
       mul_ne_zero (GaugeStateCoherence.bandScale_pos n m).ne' hR
     have hfactor := axialFactor_band n m k hT
@@ -231,9 +231,9 @@ theorem context_frame_band (B : ℕ) {V : Set Plane} (htime : ∀ s ∈ V, 0 < s
       (ChartScales.epsilon h n • ((0, ((0,1),0)) : Point)) =
         bandScale n m • (ChartScales.epsilon h m • ((0, ((0,1),0)) : Point))
     apply Prod.ext
-    · simp [bandChartEquiv_apply]
+    · simp
     · have he := TemporalStateCoherence.band_axial_transport h n m k
-      simp only [bandChartEquiv_apply, Prod.smul_mk] at he ⊢
+      simp only [bandChartEquiv_apply] at he ⊢
       exact he
   · intro x hx
     change bandChartEquiv h n m k
@@ -543,7 +543,7 @@ theorem phase_split (l : Label B N0 × Fin 2) (n : ℕ) (x : Point) (θ : ℝ) :
   change (chartCoefficients l.2 l.1).frequency n * (chartCoefficients l.2 l.1).phase n (x, θ) =
     (chartCoefficients l.2 l.1).frequency n * (chartCoefficients l.2 l.1).phase n (x, 0) + _
   rw [chartCoefficients_phase, chartCoefficients_phase]
-  simp only [CorrectionInitialization.ActualPrimary.absolutePhase, angularMode, mul_zero, zero_add]
+  simp only [CorrectionInitialization.ActualPrimary.absolutePhase, angularMode, mul_zero]
   ring
 
 theorem exact_amplitude_angle (l : Label B N0 × Fin 2) :
@@ -602,7 +602,7 @@ theorem blockFields_band (l : Label B N0 × Fin 2) (U : Set Point) (n m k : ℕ)
     rw [gaussianBlock_represents]
     exact congrFun (ActualPrimaryCoherence.piece_excluded_band standardRegion l.2 l.1 n m k hi (x, θ)) i
   · intro x hx θ i
-    simp [HarmonicFields.field]
+    simp
 
 end IndividualBlocks
 
@@ -618,8 +618,7 @@ theorem seed_velocity_periodic (B N0 n : ℕ) (R : ℝ) (s : Plane) (θ : ℝ) :
   intro l hl
   have he := congrFun (ActualPrimaryCoherence.piece_velocity_periodic standardRegion l.2 l.1 n
     (active_index_le hl) k ((R, (s, Y)), θ)) i
-  simp only [ActualPrimaryCoherence.chartDeck, TorusAverages.latticePoint,
-    Prod.add_def, add_zero] at he
+  simp only [ActualPrimaryCoherence.chartDeck, Prod.add_def, add_zero] at he
   exact he
 
 theorem covariance_periodic_of_periodic {U : Set Plane} {u : Oscillation Point}

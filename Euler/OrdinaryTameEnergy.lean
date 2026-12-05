@@ -48,7 +48,7 @@ theorem tame_transportCommutator_word (A : SmoothL2Field Space) (m : ℕ) (hm : 
     have h1 := tame_advection_outer A m hm M N hM hN (by norm_num : 1 ≤ 1)
       (by omega : n+1+l ≤ m) (Fin.init a) (Fin.cons (a (Fin.last n)) Fin.elim0) v
     have h2 := ih (by omega : n+(l+1) ≤ m) (Fin.init a) (Fin.cons (a (Fin.last n)) v)
-    simp only [wordField_cons,wordField_zero] at h1
+    simp only [wordField_cons] at h1
     exact (add_le_add h1 h2).trans_eq (by rw [pow_succ]; ring)
 
 theorem tame_transportCommutator (A : SmoothL2Field Space) (m : ℕ) (hm : 3 ≤ m)

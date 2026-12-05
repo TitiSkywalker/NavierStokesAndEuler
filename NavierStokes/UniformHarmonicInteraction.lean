@@ -174,7 +174,7 @@ theorem blockAmplitude_uniform {a : ι → CorrectionState.HarmonicBlock D}
     UniformWaveClass s P α (fun l n x => amplitude (a l) j n x i) := by
   have h := ((ha i j hj).add ((ha i (-j) (neg_ne_zero.mpr hj)).map
     (Complex.conjCLE : ℂ →L[ℝ] ℂ))).map (ContinuousLinearMap.mul ℝ ℂ (2 : ℂ)⁻¹)
-  simp only [amplitude, blockAmplitude, HarmonicResidual.realCoefficients_apply, ContinuousLinearMap.mul_apply'] at h ⊢
+  simp only [amplitude, blockAmplitude, HarmonicResidual.realCoefficients_apply] at h ⊢
   exact h
 
 /-- The genuine ordered coefficient has a uniform class before summing
@@ -322,7 +322,7 @@ theorem mixed_uniform
     hb ha hb0 ha0 hN hΦ hk hdb hP0 hP1 m i
   have hba' : UniformWaveClass s P (α+β-κ)
       (fun l n x => blockTransport c (a l) (b l) (a l) n i m x) := by
-    simp only [blockTransport, withCarrier, add_comm β α] at hba ⊢
+    simp only [withCarrier, add_comm β α] at hba ⊢
     exact hba
   exact hab.add hba'
 

@@ -219,7 +219,7 @@ theorem directional_product {U : Set P} (hU : IsOpen U)
   have h := congrArg (fun M : P →L[ℝ] Curve a b E => M v)
     (hlin.clm_apply hdu.hasFDerivAt).fderiv
   simp only [_root_.add_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.flip_apply, add_comm] at h
+    ContinuousLinearMap.flip_apply] at h
   convert! h using 1 ; apply add_comm
 
 theorem jet_product {U : Set P} (hU : IsOpen U)

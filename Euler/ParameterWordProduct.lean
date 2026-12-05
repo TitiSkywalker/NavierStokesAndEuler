@@ -93,7 +93,7 @@ theorem wordSum_clm_apply_le (directions : ι → P) (A : P → E →L[ℝ] F)
     simp only [B, opNorm_flip, ContinuousLinearMap.apply]
     apply opNorm_le_bound _ zero_le_one
     intro z
-    simp only [coe_id', id_eq, one_mul]
+    simp only [coe_id', one_mul]
     rfl
   have h := wordSum_bilinear_le directions B A f hA hf n x
   exact h.trans ((mul_le_mul_of_nonneg_right hB

@@ -30,8 +30,7 @@ theorem sum_realCoordinate (v : ComplexVector) :
       PhysicalCurlCovariance.realVector v := by
   ext i
   fin_cases i <;>
-    simp [Fin.sum_univ_succ, PhysicalWaveSum.realCoordinate_apply,
-      coordinateVector, PhysicalCurlCovariance.realVector_apply]
+    simp [Fin.sum_univ_succ, coordinateVector, PhysicalCurlCovariance.realVector_apply]
 
 /-- An unrestricted scalar-label sum becomes the finite real-part sum once
 the labels outside the specified finite set vanish. -/

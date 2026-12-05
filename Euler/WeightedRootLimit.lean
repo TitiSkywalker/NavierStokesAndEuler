@@ -32,7 +32,7 @@ theorem regularized_integral_tendsto (Q A F : ℝ → ℝ) (s t : ℝ) (hst : s 
       (add_le_add_right (cutoffScale_le_one n) (√(Q u)))
     calc
       _ ≤ ‖A u‖ * √(Q u + cutoffScale n ^ 2) + ‖F u‖ := by
-        simpa only [fn, norm_mul, Real.norm_of_nonneg (sqrt_nonneg _)] using
+        simpa only [norm_mul, Real.norm_of_nonneg (sqrt_nonneg _)] using
           norm_add_le (A u * √(Q u + cutoffScale n ^ 2)) (F u)
       _ ≤ ‖A u‖ * (√(Q u) + 1) + ‖F u‖ :=
         add_le_add_left (mul_le_mul_of_nonneg_left hr (norm_nonneg (A u))) ‖F u‖
@@ -91,6 +91,6 @@ theorem weighted_root_integral_of_deriv_bound (Q a F w w' : ℝ → ℝ) (s t : 
   · intro u hu
     rw [((hwd u hu).fun_mul (hregd δ hδ u hu).hasDerivAt).deriv]
     have h := mul_le_mul_of_nonneg_left (hreg δ hδ u hu) (hw u hu)
-    nlinarith
+    linarith
 
 end EulerWeightedRootLimit

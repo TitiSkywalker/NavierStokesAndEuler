@@ -43,7 +43,7 @@ theorem scaledAverage_eq {t : ℝ} (ht : 0 < t) (f : Space → V) (x : Space) :
     simpa only [Real.sq_sqrt ht.le] using kernel_sq_smul hc y
   have h := Measure.integral_comp_smul_of_nonneg (volume : Measure Space)
     (fun y : Space => kernel t y • f (x+y)) (Real.sqrt t) (hR := hc.le)
-  have hdim : Module.finrank ℝ Space = 3 := by simp [Space]
+  have hdim : Module.finrank ℝ Space = 3 := by simp
   simp only [he, mul_smul, integral_smul, hdim] at h
   change (Real.sqrt t ^ 3)⁻¹ • scaledAverage t f x =
     (Real.sqrt t ^ 3)⁻¹ • average t f x at h

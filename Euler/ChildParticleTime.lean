@@ -76,7 +76,7 @@ theorem displacement_time (hP : TimeDerivative T hT P P₁) (hD : TimeDerivative
   have h := (hP.compDisplacement hD).add hD
   apply h.congr_fields (fun _ _ => rfl)
   intro t x
-  simp only [velocity,firstTerm,SmoothTimeField.add_apply,applyField_apply,compDisplacement_apply]
+  simp only [velocity,firstTerm,SmoothTimeField.add_apply,compDisplacement_apply]
   abel
 
 variable [FiniteDimensional ℝ E]

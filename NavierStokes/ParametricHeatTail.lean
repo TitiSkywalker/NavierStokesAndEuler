@@ -272,11 +272,11 @@ theorem diffusion_mem {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
   have hp := mul_nonneg (show 0 ≤ 1 - eta by linarith [hη.2])
     (show 0 ≤ 1 + eta by linarith [hη.1])
   dsimp [diffusion]
-  constructor <;> nlinarith [sq_nonneg eta]
+  constructor <;> linarith [sq_nonneg eta]
 
 theorem diffusion_hasDerivAt (eta : ℝ) : HasDerivAt diffusion (-2 * eta) eta := by
   convert! (hasDerivAt_const eta (1 : ℝ)).sub ((hasDerivAt_id eta).pow 2) using 1 ;
-    simp only [Nat.cast_ofNat, id_eq] ; ring
+    simp only [id_eq] ; ring
 
 theorem diffusion_deriv : deriv diffusion = fun eta => -2 * eta :=
   funext fun eta => (diffusion_hasDerivAt eta).deriv

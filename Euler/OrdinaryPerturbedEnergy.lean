@@ -59,7 +59,7 @@ theorem perturbed_difference_energy (A B : SmoothL2Field Space)
   have hpair : 2*⟪W,e⟫_ℝ ≤ ‖W‖^2+(ea+eb)^2 := by
     have hi : ⟪W,e⟫_ℝ ≤ ‖W‖*(ea+eb) :=
       (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left hn (norm_nonneg W))
-    nlinarith [sq_nonneg (‖W‖-(ea+eb))]
+    linarith [sq_nonneg (‖W‖-(ea+eb))]
   rw [he,inner_add_right,mul_add]
   exact (add_le_add (projected_difference_energy A B hA hB K hK) hpair).trans_eq (by dsimp [W]; ring)
 

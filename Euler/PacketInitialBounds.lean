@@ -108,7 +108,7 @@ theorem highGrade_bound (n : ℕ) :
     have hp := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ S.H0_one_le (by omega : 2*n ≤ 2*(n+1))) hγ
     exact ((hf' (n+1)).add hh).mono_amplitude (zero_le_one.trans hR) (by
       have := mul_nonneg hγ (pow_nonneg hH (2*(n+1)))
-      nlinarith)
+      linarith)
 
 theorem meanGrade_bound (n : ℕ) :
     (meanGradeField G t n).WordBound 6 R (3*S.H0^(2*n)) (highShift n) := by
@@ -124,7 +124,7 @@ theorem meanGrade_bound (n : ℕ) :
     apply h.mono_amplitude (zero_le_one.trans hR)
     have hp := S.mean_le_coarse i t
     have hH := pow_nonneg S.H0_pos.le (2*i)
-    nlinarith
+    linarith
 
 theorem high_bound (hN : 1 ≤ N) (C κ : ℝ) (hC : 1 ≤ C) (hκ : 0 ≤ κ)
     (hsmall : κ*tailBase R S.H0 C N ≤ 1/2) :

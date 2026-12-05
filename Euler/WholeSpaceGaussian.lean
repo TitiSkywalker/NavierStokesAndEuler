@@ -45,7 +45,7 @@ theorem kernel_smooth (t : ℝ) : ContDiff ℝ ∞ (kernel t) := by
 theorem exp_integrable {b : ℝ} (hb : 0 < b) :
     Integrable (fun x : Space => Real.exp (-b*‖x‖^2)) := by
   have h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
-    (V := Space) (b := (b : ℂ)) (by simpa using hb) 0 0).re
+    (V := Space) (b := (b : ℂ)) (hb) 0 0).re
   change Integrable (fun x : Space => (Complex.exp
     (-(b : ℂ)*‖x‖^2 + 0*inner ℝ (0 : Space) x)).re) at h
   simpa only [zero_mul, add_zero, ← Complex.ofReal_pow, ← Complex.ofReal_mul,

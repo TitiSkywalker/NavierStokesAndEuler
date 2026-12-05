@@ -23,11 +23,11 @@ theorem h3ProductConstant_nonneg : 0 ≤ h3ProductConstant := by
 
 theorem h3ProductConstant_left : 13*smoothEmbeddingConstant ≤ h3ProductConstant := by
   unfold h3ProductConstant
-  nlinarith [sq_nonneg (1+3*(sobolevConstant : ℝ))]
+  linarith [sq_nonneg (1+3*(sobolevConstant : ℝ))]
 
 theorem h3ProductConstant_middle : 4*(1+3*(sobolevConstant : ℝ))^2 ≤ h3ProductConstant := by
   unfold h3ProductConstant
-  nlinarith [smoothEmbeddingConstant_nonneg]
+  linarith [smoothEmbeddingConstant_nonneg]
 
 theorem scalarProduct_h1_bound (A : SmoothL2Field ℝ) (B : SmoothL2Field Space) :
     ‖(scalarProduct A B).toLp‖ ≤

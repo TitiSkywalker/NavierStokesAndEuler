@@ -492,7 +492,7 @@ theorem Qs_initial (w : ResetWitness d K) {Amp : ℝ → ℝ}
           (2 * eta / (1 + eta ^ 2))) / (8 / 5) := by
   rw [Qs_integrated]
   simp only [W, XW, X_zero, M_zero, dEta_M_zero d ha eta, I_zero, dEta_I_zero w eta,
-    J_zero, dEta_J_zero w ha eta, H_zero, one_mul, div_one]
+    J_zero, dEta_J_zero w ha eta, H_zero, one_mul]
   unfold initialM initialI initialJ axialExponent coordinateFactor
   have hp := d.core.P_pos.ne'
   have hs := (shape_pos eta).ne'

@@ -127,8 +127,7 @@ theorem norm_iteratedFDeriv_snd_le {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
   change ‖iteratedFDeriv ℝ n (f ∘ L) y‖ ≤ _
   rw [L.iteratedFDeriv_comp_right hf y (nat_le_infty n)]
   apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
-  have hprod : (∏ _i : Fin n, ‖L‖) ≤ 1 := by
-    exact Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => ContinuousLinearMap.norm_snd_le _ _ _)
+  have hprod : (∏ _i : Fin n, ‖L‖) ≤ 1 := Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => ContinuousLinearMap.norm_snd_le _ _ _)
   exact (mul_le_mul_of_nonneg_left hprod (norm_nonneg (iteratedFDeriv ℝ n f (L y)))).trans_eq (mul_one _)
 
 theorem compact_coefficient_jets {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

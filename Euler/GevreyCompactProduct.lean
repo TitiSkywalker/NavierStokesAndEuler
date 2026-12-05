@@ -23,7 +23,7 @@ theorem product_bound_at (f g : E → ℝ) (hf : ContDiff ℝ ∞ f) (hg : ContD
     (fun k => by simpa only [abs_norm] using hb₁ k)
     (fun k => by simpa only [abs_norm] using hb₂ k) n
   exact (norm_iteratedFDeriv_mul_le hf hg x (by simp)).trans
-    ((le_abs_self _).trans (by simpa using hp))
+    ((le_abs_self _).trans (hp))
 
 theorem majorant_one_le (R : ℝ) (hR : 1 ≤ R) (n : ℕ) : 1 ≤ majorant R 0 n := by
   have hf : (1 : ℝ) ≤ n.factorial := by exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos n)

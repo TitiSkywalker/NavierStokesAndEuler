@@ -69,7 +69,7 @@ theorem multiplier_bounds {h ν K X : ℝ} (hh : 0 < h) (hν : 0 ≤ ν) (hX : 0
   have hp := mul_nonneg (sub_nonneg.mpr hs.2) (sub_nonneg.mpr hH1)
   have hn := mul_nonpos_of_nonneg_of_nonpos hs.1 (sub_nonpos.mpr hH1)
   dsimp [multiplier]
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 theorem switch_contDiffOn {K : ℝ} (hK : 0 < K) :
     ContDiffOn ℝ ∞ (switch K) (Ioi 0) := by
@@ -136,7 +136,7 @@ theorem squareChange_bound {E : ℝ → ℝ} {h ν K X : ℝ} (hh : 0 < h) (hν 
   have hb := multiplier_sub_one_bound (K := K) hh hν hX
   rw [abs_of_nonpos (sub_nonpos.mpr hm.2)] at hb
   have hsq : -(multiplier h ν K X ^ 2 - 1) ≤ 2 * (heatConstant h ν / X) := by
-    nlinarith [sq_nonneg (multiplier h ν K X - 1)]
+    linarith [sq_nonneg (multiplier h ν K X - 1)]
   calc
     _ ≤ E X ^ 2 * (2 * (heatConstant h ν / X)) :=
       mul_le_mul_of_nonneg_left hsq (sq_nonneg _)
@@ -324,7 +324,7 @@ theorem powerTail_pressure {h ν K e M : ℝ} (hh : 0 < h) (hν : 0 < ν)
   · simpa only [Real.rpow_neg_one, div_eq_mul_inv, mul_comm] using hi
   · rw [pressureDebt_eq]
     convert! hb using 1 ;
-      simp only [Real.rpow_neg_one, sub_neg_eq_add, div_eq_mul_inv, mul_inv_rev] ; ring
+      simp only [Real.rpow_neg_one, div_eq_mul_inv, mul_inv_rev] ; ring
 
 theorem powerTail_energy {h ν K e M : ℝ} (hh : 0 < h) (hν : 0 < ν)
     (hK : 0 < K) (he : 0 ≤ e) (hM : 0 ≤ M) {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)

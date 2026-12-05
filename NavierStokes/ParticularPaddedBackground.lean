@@ -294,7 +294,7 @@ theorem actual_background_inputs (hN : ActualCarrierGeometry.geometricThreshold 
     simpa only [ActualParticularBackground.nativeToFull.apply_symm_apply] using hx
   have hh := ActualParticularBackground.inputBounds_reindex ActualParticularBackground.nativeToFull
     (full_background_inputs hN j Wfull hWfull)
-  simp only [Wfull, ActualParticularBackground.nativeToFull.symm_apply_apply] at hh
+  simp only [Wfull] at hh
   exact hh
 
 theorem background_normal_range
@@ -324,7 +324,7 @@ theorem background_inverse_frequency
   change (j : ℝ)⁻¹ * (1 / (ChartScales.carrier ActualPrimary.h n : ℝ)) =
     1 / (ActualParticularBackground.carrier b j i.1).frequency n
   rw [ActualParticularBackground.carrier_frequency b hb j]
-  simp only [one_div, mul_inv_rev]
+  simp only [one_div]
   ring
 
 end NavierStokes.ParticularPaddedBackground

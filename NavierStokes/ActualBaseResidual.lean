@@ -210,8 +210,7 @@ theorem physicalPoint_zero_angle (h : ℝ) (n : ℕ) (x : Point) :
   ext i
   fin_cases i <;>
     simp [physicalPoint, cylinderPoint, CylindricalResidual.chart,
-      BaseContextAssembly.physicalPoint, BaseChartJets.bandPoint,
-      BaseContextAssembly.slowCoordinates]
+      BaseContextAssembly.physicalPoint, BaseChartJets.bandPoint]
 
 
 /-- The elementary power identities used by the actual chart differential. -/

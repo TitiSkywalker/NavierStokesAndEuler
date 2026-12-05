@@ -68,7 +68,7 @@ theorem source_size_le (J D : ℕ) (hJ : 2 ≤ J) (X : ℝ) (hX : 1 ≤ X)
     apply (pow_le_pow_left₀ hK0 hKd R).trans
     rw [← exp_nat_mul]
     apply exp_le_exp.mpr
-    nlinarith only [mul_le_mul_of_nonneg_right hRc hz]
+    linarith only [mul_le_mul_of_nonneg_right hRc hz]
   have hξF : ξ ≤ Cξ*(F*E) := hξE.trans (mul_le_mul_of_nonneg_left hEE hξC)
   have hDF : (spike J X n)⁻¹ ≤ F*E :=
     (spike_inverse_le_exponential J hJ X hX n).trans (hExp.trans hEE)
@@ -87,7 +87,7 @@ theorem source_size_le (J D : ℕ) (hJ : 2 ≤ J) (X : ℝ) (hX : 1 ≤ X)
         apply hCp.trans
         gcongr
       _ = (1120*(2*Cθ)^10)*(((J+n : ℕ) : ℝ)^20*(scaleSequence J X n)^20)*exp z := by
-        simp only [mul_pow,← pow_mul]
+        simp only [mul_pow]
         ring
       _ ≤ (1120*(2*Cθ)^10)*F*E := by
         gcongr
@@ -95,7 +95,7 @@ theorem source_size_le (J D : ℕ) (hJ : 2 ≤ J) (X : ℝ) (hX : 1 ≤ X)
   have hsum : parameterSize K Ti TiTotal Cp B (spike J X n) ξ+shear J X n ≤
       constant Cθ CB Cξ*(F*E) := by
     unfold parameterSize constant
-    nlinarith only [hFE,hKF,hTiF,hTiTotalF,hBF,hξF,hDF,hhF,hCpF]
+    linarith only [hFE,hKF,hTiF,hTiTotalF,hBF,hξF,hDF,hhF,hCpF]
   apply hsum.trans_eq
   dsimp [F,E,z,parameterEnvelope,polynomialFactor,predecessorExponent]
   ring

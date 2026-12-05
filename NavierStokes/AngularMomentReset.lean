@@ -119,7 +119,7 @@ def linearMatrix (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem linearMatrix_det (lam : ℝ) :
     (linearMatrix lam).det = 2 * moment (angularSlope lam) * moment (pressureSlope lam) *
       (Real.exp (2 * pressureSlope lam) - Real.exp (2 * angularSlope lam)) := by
-  simp [linearMatrix, Matrix.det_fin_two]
+  simp [linearMatrix]
   ring
 
 def relative (c : Coeff) (y : ℝ) : ℝ := c 0 * bump 0 y + c 1 * bump 1 y
@@ -287,7 +287,7 @@ theorem relative_first_jet_bound :
       _ ≤ ‖c‖ * D0 + ‖c‖ * D1 := add_le_add
         (mul_le_mul hc0 (hb0 y) (abs_nonneg _) (norm_nonneg _))
         (mul_le_mul hc1 (hb1 y) (abs_nonneg _) (norm_nonneg _))
-      _ ≤ (2 + D0 + D1) * ‖c‖ := by nlinarith [norm_nonneg c]
+      _ ≤ (2 + D0 + D1) * ‖c‖ := by linarith [norm_nonneg c]
 
 /-- A constructed branch, with exact normalized integrals and quantitative first-jet control. -/
 structure ResetBranch (lam : ℝ) where

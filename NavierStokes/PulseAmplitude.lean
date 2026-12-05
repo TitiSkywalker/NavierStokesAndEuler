@@ -208,7 +208,7 @@ theorem mainPulse_mul_prefixRepair (c : Parameters) (y : ℝ) :
     mainPulse (c.lam * y) * prefixRepair c y = 0 := by
   have he := mainPulse_mul_correction c (fun _ => 0) 1 y
   rw [← prefixRepair_eq_correction] at he
-  nlinarith
+  linarith
 
 def pulseWeight (c : Parameters) (y : ℝ) : ℝ := Real.exp (-2 * c.lam * y)
 
@@ -266,7 +266,7 @@ theorem quadraticCoefficient_eq (c : Parameters) :
     funext y
     unfold amplitudeShape
     have hz := mainPulse_mul_amplitudeRepair c y
-    nlinarith [congrArg (fun x : ℝ => pulseWeight c y * x) hz]
+    linarith [congrArg (fun x : ℝ => pulseWeight c y * x) hz]
   unfold quadraticCoefficient
   rw [he, intervalIntegral.integral_add (hp.intervalIntegrable _ _) (hr.intervalIntegrable _ _),
     mul_add, normalized_main_energy]
@@ -312,7 +312,7 @@ theorem scaledPulseEnergy_eq (c : Parameters) (A eta : ℝ) :
   have hn' := normalized_negative_energy c
   simp only [intervalIntegral.integral_const_mul] at hn'
   unfold quadraticCoefficient linearCoefficient constantCorrection
-  nlinarith
+  linarith
 
 /-! ## Exact prefix coefficients and uniform bounds -/
 
@@ -390,7 +390,7 @@ theorem prefixAngularEnergy_bound (c : Parameters) :
     (fun y hy => div_le_div_of_nonneg_right (prefix_weight_bound c hy.1 hy.2) (by norm_num))
   simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hm
   unfold prefixAngularEnergy
-  nlinarith [initial_weight_bound c]
+  linarith [initial_weight_bound c]
 
 theorem prefixAxialEnergy_bound (c : Parameters) :
     prefixAxialEnergy c ≤ 16 * Real.exp (Real.exp c.m) := by
@@ -696,7 +696,7 @@ theorem negativeClamp_le (x : ℝ) : negativeClamp x ≤ -(1 / 10) := by
   · have h0 := sigma_nonneg (10 * (x + 1 / 5))
     have h1 := sigma_le_one (10 * (x + 1 / 5))
     unfold negativeClamp
-    nlinarith [mul_nonneg (sub_nonneg.mpr h1) (show 0 ≤ -(1 / 10) - x by linarith)]
+    linarith [mul_nonneg (sub_nonneg.mpr h1) (show 0 ≤ -(1 / 10) - x by linarith)]
   · simp only [negativeClamp, sigma_one (by linarith : 1 ≤ 10 * (x + 1 / 5))]
     norm_num
 
@@ -720,7 +720,7 @@ theorem logarithmicRate_pos (c : Parameters) : 0 < logarithmicRate c.lam :=
 
 theorem lambda_le_logarithmicRate (c : Parameters) : c.lam ≤ logarithmicRate c.lam := by
   unfold logarithmicRate
-  nlinarith [mul_nonneg c.lam_pos.le (log_inverse_nonneg c)]
+  linarith [mul_nonneg c.lam_pos.le (log_inverse_nonneg c)]
 
 theorem prefixAxialEnergy_nonneg (c : Parameters) : 0 ≤ prefixAxialEnergy c := by
   have hi := intervalIntegral.integral_nonneg_of_forall (μ := volume) c.pulseStart_pos.le
@@ -732,7 +732,7 @@ theorem prefixAngularEnergy_nonneg (c : Parameters) : 0 ≤ prefixAngularEnergy 
   have hi := intervalIntegral.integral_nonneg_of_forall (μ := volume) c.pulseStart_pos.le
     (fun y => div_nonneg (coreEnergyWeight_nonneg c y) (by norm_num : (0 : ℝ) ≤ 2))
   unfold prefixAngularEnergy
-  nlinarith [sq_nonneg c.P]
+  linarith [sq_nonneg c.P]
 
 theorem normalizedPrefix_nonneg (c : Parameters) :
     0 ≤ normalizedPrefixAxial c ∧ 0 ≤ normalizedPrefixAngular c :=
@@ -831,13 +831,12 @@ theorem normalizedTail_bound (d : OutgoingTail.TailData) (eta : ℝ) (heta : eta
   calc
     _ = (d.core.lam * TailEnergyBounds.postPulseEnergy d eta /
       (Real.exp d.core.pulseStart * pulseAmplitude d.core ^ 2 * shape eta ^ 2)) / 2 := by ring
-    _ ≤ (TailEnergyBounds.tailConstant * d.core.lam * (1 + Real.log (1 / d.core.lam))) / 2 := by
-      exact div_le_div_of_nonneg_right h (by norm_num)
+    _ ≤ (TailEnergyBounds.tailConstant * d.core.lam * (1 + Real.log (1 / d.core.lam))) / 2 := div_le_div_of_nonneg_right h (by norm_num)
     _ = _ := by ring
 
 theorem pulseWeight_le_one (c : Parameters) {y : ℝ} (hy : 0 ≤ y) : pulseWeight c y ≤ 1 := by
   apply Real.exp_le_one_iff.mpr
-  nlinarith [mul_nonneg c.lam_pos.le hy]
+  linarith [mul_nonneg c.lam_pos.le hy]
 
 theorem weighted_square_bound (c : Parameters) (f : ℝ → ℝ) (hf : Continuous f)
     (M : ℝ) (hM : 0 ≤ M) (hbound : ∀ y, |f y| ≤ M) :
@@ -895,7 +894,7 @@ theorem etaPolynomial_bounds {eta : ℝ} (heta : eta ^ 2 ≤ 1) :
   have he : |eta| ≤ 1 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
   constructor
   · rw [etaPolynomial, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 1 + eta ^ 2)]
-    nlinarith [mul_nonneg (show 0 ≤ 1 - |eta| by linarith) (show 0 ≤ 1 + eta ^ 2 by positivity)]
+    linarith [mul_nonneg (show 0 ≤ 1 - |eta| by linarith) (show 0 ≤ 1 + eta ^ 2 by positivity)]
   · rw [(etaPolynomial_hasDerivAt eta).deriv, abs_of_nonneg (by positivity : 0 ≤ 1 + 3 * eta ^ 2)]
     linarith
 
@@ -909,16 +908,16 @@ theorem quadratic_root_bracket {a b c r : ℝ}
   · by_contra h
     have hrl : r ≤ 9 / 10 := le_of_not_gt h
     have hs : r ^ 2 ≤ (9 / 10 : ℝ) ^ 2 := by
-      nlinarith [mul_nonneg (show 0 ≤ 9 / 10 - r by linarith) (show 0 ≤ 9 / 10 + r by linarith)]
+      linarith [mul_nonneg (show 0 ≤ 9 / 10 - r by linarith) (show 0 ≤ 9 / 10 + r by linarith)]
     have haR := mul_le_mul_of_nonneg_right ha' (sq_nonneg r)
     have hbR := mul_le_mul_of_nonneg_right hbu hr.le
-    nlinarith
+    linarith
   · by_contra h
     have hru : 6 / 5 ≤ r := le_of_not_gt h
     have hs := mul_nonneg (show 0 ≤ r - 6 / 5 by linarith) hr.le
     have haR := mul_le_mul_of_nonneg_right ha (sq_nonneg r)
     have hbR := mul_le_mul_of_nonneg_right hbl hr.le
-    nlinarith
+    linarith
 
 theorem prefixRepair_eq_affineProfile (c : Parameters) (y : ℝ) :
     prefixRepair c y = OutgoingPulseBounds.affineProfile c 1 0 y := by
@@ -959,7 +958,7 @@ theorem exp_inverse_bound {lam : ℝ} (hlam : 0 < lam) :
     simpa only [one_div, inv_inv] using hinv
   have hu : Real.exp (-(1 / (4 * lam))) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
   have hm := mul_le_mul hlin hu (Real.exp_pos _).le (by positivity : 0 ≤ 4 * lam)
-  nlinarith
+  linarith
 
 def correctionEnergyConstant (P m : ℝ) : ℝ :=
   104 * OutgoingPulseBounds.correctionJetBound P m 0 ^ 2
@@ -1003,13 +1002,13 @@ theorem correctionEnergy_bounds (c : Parameters) (hsmall : c.lam ≤ 1 / 120) :
   have hlarge : 26 * M ^ 2 ≤ correctionEnergyConstant c.P c.m * c.lam := by
     have he := mul_le_mul_of_nonneg_left (exp_inverse_bound c.lam_pos)
       (sq_nonneg (OutgoingPulseBounds.correctionJetBound c.P c.m 0))
-    dsimp [M, correctionEnergyConstant]
-    nlinarith
-  have hq : 13 * M ^ 2 ≤ 26 * M ^ 2 := by nlinarith [sq_nonneg M]
+    dsimp [correctionEnergyConstant]
+    linarith
+  have hq : 13 * M ^ 2 ≤ 26 * M ^ 2 := by linarith [sq_nonneg M]
   refine ⟨hb1.1, hb1.2.trans (hq.trans hlarge), ?_, hb0.1, hb0.2.trans (hq.trans hlarge)⟩
   rw [hlin, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   exact (mul_le_mul_of_nonneg_left hcross (by norm_num : (0 : ℝ) ≤ 2)).trans
-    (by nlinarith [hlarge])
+    (by linarith [hlarge])
 
 def errorConstant (P m : ℝ) : ℝ :=
   1 + prefixBoundConstant P m + correctionEnergyConstant P m +
@@ -1087,7 +1086,7 @@ theorem numerical_coefficient_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
   have hprod : (constantCorrection d.core + normalizedPrefixAxial d.core) * etaPolynomial eta ^ 2 ≤ 8 * e := by
     have hm := mul_le_mul (add_le_add h.correction_error h.prefix_axial_error) hq2
       (sq_nonneg (etaPolynomial eta)) (by linarith [h.scale_nonneg])
-    nlinarith
+    linarith
   have hb : |linearTerm d.core eta| ≤ e * 2 := by
     unfold linearTerm
     rw [abs_mul]
@@ -1117,7 +1116,7 @@ theorem normalizedTail_derivative_bound (d : OutgoingTail.TailData) (eta : ℝ)
     _ ≤ (OutgoingTail.flattenLength + 2 * TailEnergyBounds.tailConstant) *
         logarithmicRate d.core.lam := by
       unfold logarithmicRate
-      nlinarith
+      linarith
     _ ≤ errorScale d.core := mul_le_mul_of_nonneg_right hC (logarithmicRate_pos d.core).le
 
 theorem linearTerm_hasDerivAt (c : Parameters) (eta : ℝ) :
@@ -1149,7 +1148,7 @@ theorem coefficient_derivative_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
   constructor
   · rw [(linearTerm_hasDerivAt d.core eta).deriv, abs_mul, abs_of_nonneg hq']
     have hm := mul_le_mul h.linear_error hq4 hq' h.scale_nonneg
-    nlinarith
+    linarith
   · rw [(constantTerm_hasDerivAt d eta).deriv]
     calc
       _ ≤ |2 * (constantCorrection d.core + normalizedPrefixAxial d.core) *
@@ -1162,7 +1161,7 @@ theorem coefficient_derivative_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
           (mul_le_mul (mul_le_mul_of_nonneg_left hsum' (by norm_num : (0 : ℝ) ≤ 2)) hq.1
             (abs_nonneg _) (by linarith [h.scale_nonneg])) hq4 hq'
               (by linarith [h.scale_nonneg])
-        nlinarith
+        linarith
       _ = 33 * e := by ring
 
 theorem logarithmicRate_tendsto_zero : Tendsto logarithmicRate (𝓝[>] (0 : ℝ)) (𝓝 0) := by

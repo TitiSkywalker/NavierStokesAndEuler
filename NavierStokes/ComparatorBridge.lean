@@ -117,8 +117,7 @@ theorem zero_initial_condition :
     rfl
 
 theorem rescale_spatialDerivative (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space) :
-    spatialDerivative (rescale a c v) t x = a • spatialDerivative v (c * t) x := by
-  exact congrFun (fderiv_const_smul_field (𝕜 := ℝ) a) x
+    spatialDerivative (rescale a c v) t x = a • spatialDerivative v (c * t) x := congrFun (fderiv_const_smul_field (𝕜 := ℝ) a) x
 
 theorem rescale_divergence (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space) :
     spatialDivergence (rescale a c v) t x = a * spatialDivergence v (c * t) x := by

@@ -82,7 +82,7 @@ theorem successor_square_le_four_two_pow (n : ℕ) :
     have hn : (2 : ℝ) ≤ n := by exact_mod_cast (show 2 ≤ n by omega)
     have hs : ((n+1+1 : ℕ) : ℝ)^2 ≤ 2*((n+1 : ℕ) : ℝ)^2 := by
       push_cast
-      nlinarith [sq_nonneg ((n : ℝ)-2)]
+      linarith [sq_nonneg ((n : ℝ)-2)]
     calc
       _ ≤ 2*((n+1 : ℕ) : ℝ)^2 := hs
       _ ≤ 2*(4*(2 : ℝ)^n) := mul_le_mul_of_nonneg_left ih (by norm_num)
@@ -102,7 +102,7 @@ theorem weight_half_le_shift (R : ℝ) (hR : 0 < R) (n : ℕ) :
   rw [he, div_div]
   apply (div_le_div_iff₀ (mul_pos hp (sq_pos_of_pos hf)) (by positivity)).mpr
   have hm := mul_le_mul_of_nonneg_left hn (mul_nonneg (pow_nonneg hR.le n) (sq_nonneg (n.factorial : ℝ)))
-  nlinarith only [hm]
+  linarith only [hm]
 
 /-- Halving the positive radius pays for one full spatial/angular derivative,
 with no dependence on the external cutoff. -/

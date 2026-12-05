@@ -23,7 +23,7 @@ theorem scalar_precomp_bound (f : E → V) (hf : ContDiff ℝ ∞ f)
     Real.norm_eq_abs,abs_of_nonneg (pow_nonneg hell n)]
   calc
     _ ≤ ell^n*(C*majorant R 0 n) := mul_le_mul_of_nonneg_left (hb n (ell • x)) (pow_nonneg hell n)
-    _ = _ := by simp only [majorant,Nat.add_zero,mul_pow]; ring
+    _ = _ := by simp only [majorant,Nat.add_zero]; ring
 
 end EulerOperatorGevreyCalculus
 

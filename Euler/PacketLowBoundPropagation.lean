@@ -15,11 +15,11 @@ theorem gradient_bound (CM hprev hchild g b e : ℝ)
     (hbad : hchild*b+e ≤ 1) :
     CM*hprev+hchild*(g+b)+e ≤ CM*hchild := by
   have hCM0 : 0 ≤ CM := by linarith only [hCM]
-  have hh : hprev ≤ hchild/4 := by nlinarith only [hp,hscale,sq_nonneg (hprev-1)]
+  have hh : hprev ≤ hchild/4 := by linarith only [hp,hscale,sq_nonneg (hprev-1)]
   have ho := mul_le_mul_of_nonneg_left hh hCM0
   have hgood := mul_le_mul_of_nonneg_right hg (zero_le_one.trans hc)
   have hproduct : 4 ≤ CM*hchild := by nlinarith only [hCM,hc]
-  nlinarith only [ho,hgood,hbad,hproduct]
+  linarith only [ho,hgood,hbad,hproduct]
 
 theorem hessian_bound (CM CH hprev hold hchild g b e : ℝ)
     (hCH : 4 ≤ CH) (hp : 1 ≤ hprev) (hc : 1 ≤ hchild)
@@ -36,7 +36,7 @@ theorem hessian_bound (CM CH hprev hold hchild g b e : ℝ)
   have hgood := mul_le_mul_of_nonneg_right hg hprod0
   have hmon := mul_le_mul_of_nonneg_left hp (mul_nonneg hCH0 hc0)
   have hproduct : 4 ≤ CH*(hchild*hprev) := by nlinarith only [hCH,hprod]
-  nlinarith only [hh,hs,hgood,hmon,hbad,hproduct]
+  linarith only [hh,hs,hgood,hmon,hbad,hproduct]
 
 theorem localized_cost_le (J : ℕ) (X K Be Bc Kcap Becap CM Cboundary T : ℝ)
     (hK : 0 ≤ K) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc) (hT : 0 ≤ T)

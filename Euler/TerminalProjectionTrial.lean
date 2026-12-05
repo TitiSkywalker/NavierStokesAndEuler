@@ -141,7 +141,7 @@ theorem initialPrimitiveTimeLp_trialDerivative (Y : U) :
 omit [CompleteSpace E] [InnerProductSpace ℝ E] in
 theorem norm_add_sq_le (a b : E) : ‖a + b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
   have hs := pow_le_pow_left₀ (norm_nonneg (a + b)) (norm_add_le a b) 2
-  nlinarith only [hs, sq_nonneg (‖a‖ - ‖b‖)]
+  linarith only [hs, sq_nonneg (‖a‖ - ‖b‖)]
 
 omit [CompleteSpace E] in
 theorem trialFrameDerivative_apply_sq_le (M : ℝ) (_hM : 0 ≤ M)

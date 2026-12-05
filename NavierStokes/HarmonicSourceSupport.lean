@@ -186,7 +186,7 @@ theorem residualSource_apply_ne_zero (c : CorrectionState.Context D) (u : Correc
       realCoefficients (G n i) j x - realCoefficients (A n i) j x := by
   change nonconstant (realCoefficients (_ - _ - _)) j x = _
   simp only [HarmonicResidual.nonconstant, AddMonoidAlgebra.coeff_erase, Finsupp.erase_ne hj, realCoefficients_sub,
-    AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, Pi.sub_apply]
+    AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply]
   rfl
 
 /-! ## Support of the actual real fields suffices -/

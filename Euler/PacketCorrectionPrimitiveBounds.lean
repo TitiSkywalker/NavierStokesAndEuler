@@ -42,7 +42,7 @@ theorem correction_envelopes (c R C0 C1 CI X : ℝ)
   have hr : sobolevCoefficientRadius (Fin 4) (4*R) ≤ 64*X := by
     simp only [sobolevCoefficientRadius,Fintype.card_fin,Nat.cast_ofNat,
       max_eq_right (by norm_num : (1 : ℝ) ≤ 4)]
-    nlinarith
+    linarith
   have hr0 : 0 ≤ sobolevCoefficientRadius (Fin 4) (4*R) :=
     sobolevCoefficientRadius_nonneg (4*R) (by positivity)
   have hn : normalizedCoefficientRadius 6 (4*R) (3*CI*CI) ≤

@@ -89,7 +89,7 @@ theorem initial_vector_ae (θ : ℝ) :
       (G.solution.physicalPath_initial D.opF_initial)
   rw [hi] at hr
   simpa only [vector, Data.clamp, projIcc_of_mem D.T_pos.le (show (0 : ℝ) ∈ Icc 0 D.T from
-    ⟨le_rfl, D.T_pos.le⟩), t₀] using hr
+    ⟨le_rfl, D.T_pos.le⟩)] using hr
 
 /-- The initial support is contained in the source's scaled radius-two ball. -/
 theorem initial_vector_support (θ : ℝ) :

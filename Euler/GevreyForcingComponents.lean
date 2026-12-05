@@ -85,8 +85,7 @@ theorem externalPressureForcing_bound {s : ℕ} {A : SmoothCoefficient period}
 
 /-- At order zero the genuine Sobolev size is exactly the L² norm. -/
 theorem sobolevSize_order_zero (f : LiftL2 period) :
-    sobolevSize period (directions := standardDirection) 0 f = ‖f‖ := by
-  exact sobolevSize_eq period (EulerSpatialSobolevInverse.SpatialJet.zero f)
+    sobolevSize period (directions := standardDirection) 0 f = ‖f‖ := sobolevSize_eq period (EulerSpatialSobolevInverse.SpatialJet.zero f)
 
 /-- The literal base derivative commutator of G with each external pressure derivative. -/
 def basePressureForcing {s : ℕ} {A : SmoothCoefficient period}

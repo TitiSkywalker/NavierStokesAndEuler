@@ -266,7 +266,7 @@ theorem energy_rate_le {u f : VelocityField} {p : PressureField} {t : ℝ}
       2 * ⟪u (t, x), f (t, x)⟫_ℝ ≤ ‖u (t, x)‖ ^ 2 + ‖f (t, x)‖ ^ 2 := by
     have hinner := (le_abs_self ⟪u (t, x), f (t, x)⟫_ℝ).trans
       (abs_real_inner_le_norm (u (t, x)) (f (t, x)))
-    nlinarith [sq_nonneg (‖u (t, x)‖ - ‖f (t, x)‖)]
+    linarith [sq_nonneg (‖u (t, x)‖ - ‖f (t, x)‖)]
   have hforce : 2 * (∫ x, ⟪u (t, x), f (t, x)⟫_ℝ) ≤ l2Sq u t + l2Sq f t := by
     rw [← integral_const_mul]
     unfold l2Sq

@@ -59,7 +59,7 @@ theorem classicalPrimitive_smooth
   have he : localFieldLift P (classicalPrimitive P f hf hmean) 0 =
       fun z : LiftTangent => EulerAngleMeanZeroPrimitive.primitive P (fun s => F (z.1,s)) z.2 := by
     funext z
-    simp only [localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add,classicalPrimitive_cover,F]
+    simp only [localFieldLift,Prod.snd_zero,zero_add,classicalPrimitive_cover,F]
   rw [he]
   exact hq.comp (contDiff_const.add contDiff_id)
 

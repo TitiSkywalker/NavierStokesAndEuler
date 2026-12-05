@@ -161,7 +161,7 @@ theorem meanWeakSolution_strong
   }⟩
   · have hm := velocityRepresentative_momentum T hT Q Q₁ c hc hQ (u : TimeLp T L2) p 0
     simp only [extendPath, projIcc_of_mem hT ⟨le_rfl, hT⟩,
-      gramPath, mixedPath] at hm
+      gramPath] at hm
     have hm := hm.trans hp₀
     change gram ((F ⟨0, le_rfl, hT⟩).comp solenoidalSpace.subtypeL) (v 0) +
       ((F ⟨0, le_rfl, hT⟩).comp solenoidalSpace.subtypeL).adjoint

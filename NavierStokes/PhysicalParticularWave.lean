@@ -327,7 +327,7 @@ theorem nativeMap_add_angle (h Q : ℝ) (i : ℕ) (z : SpaceTime) (s : ℝ) :
     nativeMap h Q i (z + s • (0, coordinateVector 1)) =
       nativeMap h Q i z + s • (((0 : Parameter), (1 : ℝ)), (0 : Plane)) := by
   ext <;> simp [nativeMap, waveEquiv_apply, PhysicalResidualBridge.ScaledGraph.map,
-    coordinateVector, smul_eq_mul]
+    coordinateVector]
 
 theorem angle_translate_pack (t r theta z s : ℝ) :
     (t, AxisymmetricResidual.pack r theta z) + s • ((0 : ℝ), coordinateVector 1) =

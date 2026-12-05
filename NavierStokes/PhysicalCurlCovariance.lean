@@ -86,7 +86,7 @@ theorem cartesianCurl_components {a : Space → Space} {q : Space}
     rw [CylindricalResidual.cartesianDerivative_components ha hr,
       CylindricalResidual.cartesianDerivative_components ha hr]
     simp [cylindricalSpatialCurl, coordinateVector,
-      CylindricalResidual.connection_apply, div_eq_mul_inv]
+      CylindricalResidual.connection_apply]
     ring
   · change SpatialCurl.curlLinear _ 1 = _
     rw [SpatialCurl.curlLinear_apply_one]
@@ -94,14 +94,14 @@ theorem cartesianCurl_components {a : Space → Space} {q : Space}
     rw [CylindricalResidual.cartesianDerivative_components ha hr,
       CylindricalResidual.cartesianDerivative_components ha hr]
     simp [cylindricalSpatialCurl, coordinateVector,
-      CylindricalResidual.connection_apply, div_eq_mul_inv]
+      CylindricalResidual.connection_apply]
   · change SpatialCurl.curlLinear _ 2 = _
     rw [SpatialCurl.curlLinear_apply_two]
     simp only [ContinuousLinearMap.comp_apply]
     rw [CylindricalResidual.cartesianDerivative_components ha hr,
       CylindricalResidual.cartesianDerivative_components ha hr]
     simp [cylindricalSpatialCurl, coordinateVector,
-      CylindricalResidual.connection_apply, div_eq_mul_inv]
+      CylindricalResidual.connection_apply]
     ring
 
 theorem along_complex_pull {Γ : E → F} {V : E → E} {W : F → F}
@@ -229,7 +229,7 @@ theorem realCurl_eq_cylindrical {a : VelocityField} {t : ℝ} {q : Space}
     exact CylindricalResidual.dCoord_map (AxisymmetricFields.projection j) hs k
   fin_cases i <;>
     simp [realCurl, cylindricalSpatialCurl, LinearWaveResidual.coordinateRadius,
-      hfirst, div_eq_mul_inv] <;> ring
+      hfirst] <;> ring
 
 theorem cylindricalSpatialCurl_congr {a b : Space → Space} {q : Space}
     (hab : a =ᶠ[𝓝 q] b) : cylindricalSpatialCurl a q = cylindricalSpatialCurl b q := by

@@ -82,7 +82,7 @@ theorem energy_quadratic (t : Icc (0 : ℝ) T) :
   have hs := Real.sq_sqrt hx
   have hsq : Real.sqrt (U.energy 3 t)*U.energy 3 t ≤ (1+U.energy 3 t)^2 := by
     have hl : Real.sqrt (U.energy 3 t) ≤ 1+U.energy 3 t := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_right hl hx]
+    linarith [mul_le_mul_of_nonneg_right hl hx]
   simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hsq (tameEnergyConstant_nonneg 3)
 
 theorem short_energy (hsmall : tameEnergyConstant 3*T ≤ (1+U.energy 3 ⟨0,le_rfl,hT⟩)⁻¹/2)
@@ -143,7 +143,7 @@ theorem regularized_h3 (A : SmoothL2Field Space) {S : SmoothingOperator}
   have hs : tameEnergyConstant 3*regularizedTime A ≤ (1+wordEnergy 3 A)⁻¹/2 := by
     calc
       _ ≤ (1+tameEnergyConstant 3)*regularizedTime A := by
-        nlinarith [regularizedTime_pos A]
+        linarith [regularizedTime_pos A]
       _ = _ := by unfold regularizedTime; field_simp [hc.ne',ha.ne']
   have hu := U.short_energy (by simpa only [he] using hs) t
   rw [he] at hu

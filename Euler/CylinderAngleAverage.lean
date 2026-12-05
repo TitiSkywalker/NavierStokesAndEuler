@@ -57,8 +57,7 @@ theorem averageIntegral_norm (u : CylinderL2 P V) : ‖averageIntegral P u‖ �
   have hP : 0 < P := Fact.out
   have hb : ‖∫ s in (0 : ℝ)..P, angleCurve P u s‖ ≤ ‖u‖*P := by
     have h := intervalIntegral.norm_integral_le_of_norm_le_const
-      (a := (0 : ℝ)) (b := P) (f := angleCurve P u) (C := ‖u‖) (fun s _ => by
-        exact le_of_eq ((translate P (0,s)).norm_map u))
+      (a := (0 : ℝ)) (b := P) (f := angleCurve P u) (C := ‖u‖) (fun s _ => le_of_eq ((translate P (0,s)).norm_map u))
     simpa only [sub_zero, abs_of_pos hP] using h
   change ‖P⁻¹ • (∫ s in (0 : ℝ)..P, angleCurve P u s)‖ ≤ _
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hP)]

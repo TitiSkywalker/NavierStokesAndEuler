@@ -103,7 +103,7 @@ theorem productHighLow_sub {q : ℕ} (L : Vector3 →L[ℝ] ℝ)
   apply value_injective period
   change value period (productHighLow period L u v) - value period (productHighLow period L w z) =
     value period (productHighLow period L (u-w) v) + value period (productHighLow period L w (v-z))
-  simp only [productHighLow_value, map_sub]
+  simp only [productHighLow_value]
   rw [show value period (v-z) = value period v - value period z from map_sub (valueOperator period q) v z]
   change scalarProductBilinear period (le_refl 3) L _ _ - scalarProductBilinear period (le_refl 3) L _ _ =
     scalarProductBilinear period (le_refl 3) L _ _ + scalarProductBilinear period (le_refl 3) L _ _

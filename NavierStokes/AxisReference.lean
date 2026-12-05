@@ -101,7 +101,7 @@ theorem reference_coefficient (I : Window) {ε : ℝ} (hε : 0 < ε)
       have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
       have hn2 : (n : ℝ) + 2 ≠ 0 := by positivity
       simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-        radialDivisor, Nat.cast_ofNat, pow_succ]
+        radialDivisor, Nat.cast_ofNat]
       field_simp ; ring
 
 /-- Evaluation of the actual coefficient-space reference equals the
@@ -179,7 +179,7 @@ theorem log_slope_stability {v₀ v d₀ d : ℝ}
   rw [lt_div_iff₀ hv₀pos] at hslope
   have he0 := (abs_le.mp hvalue).2
   have he1 := (abs_le.mp hderiv).2
-  nlinarith
+  linarith
 
 /-- A single lower bound on the scale makes both evaluation constants
 small enough for positivity and logarithmic-slope stability. -/
@@ -188,9 +188,9 @@ theorem scaled_error_le {C C₀ C₁ K Λ : ℝ}
     (hK : 0 ≤ K) (hΛ : 1 + 500 * (C₀ + C₁) * K ≤ Λ) :
     C * (K / (2 * Λ)) ≤ 1 / 1000 := by
   have hsum : 0 ≤ C₀ + C₁ := add_nonneg hC₀ hC₁
-  have hΛpos : 0 < Λ := by nlinarith [mul_nonneg hsum hK]
+  have hΛpos : 0 < Λ := by linarith [mul_nonneg hsum hK]
   rw [← mul_div_assoc, div_le_iff₀ (by positivity : 0 < 2 * Λ)]
-  nlinarith [mul_le_mul_of_nonneg_right hCsum hK]
+  linarith [mul_le_mul_of_nonneg_right hCsum hK]
 
 /-- This explicit threshold controls both values and first radial derivatives
 on `|Y|≤5`, uniformly over the parameter interval. -/

@@ -71,8 +71,7 @@ theorem source_equation (t : ℝ) (ht : t ∈ Ioo 0 D.T) (z : LiftTangent) :
       D.FInv.field ⟨t,ht.1.le,ht.2.le⟩ z.1
         ((D.FInv.field ⟨t,ht.1.le,ht.2.le⟩ z.1).adjoint (S.rawPressure (t,z))) = 0 := by
   have h := S.raw_normalized_equation t ht z
-  simp only [correctionData_linear,correctionData_quadratic,correctionData_metric,
-    coveringMap,smul_apply,comp_apply] at h
+  simp only [correctionData_linear,correctionData_quadratic,coveringMap,smul_apply,comp_apply] at h
   have hquad := algebraic_formula D κ S.rawVelocity (t,z)
   simp only [algebraic,rawQuadratic,rawFrame,rawInverse,EulerTransversePacketProvider.Data.clamp,
     projIcc_of_mem D.T_pos.le ⟨ht.1.le,ht.2.le⟩,smul_apply,comp_apply] at hquad

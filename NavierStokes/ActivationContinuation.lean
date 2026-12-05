@@ -319,10 +319,10 @@ theorem holdModel_uniform_lower {h j σ : ℝ} (hsmall : NaturalAxisData.SmallPa
   have hnorm : ‖1 / Λ‖ < τ := by
     rw [Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hΛ0), div_lt_iff₀ hΛ0]
     have hm := (div_lt_iff₀ hτ).mp (show 1 / τ < Λ by linarith)
-    nlinarith
+    linarith
   have hp := (abs_lt.mp (hpert p (1 / Λ) hnorm)).1
   have hm := habsorb Λ ((le_max_left _ _).trans hΛ) p
-  nlinarith
+  linarith
 
 theorem hold_source_identity {D : RadialDomain} (P : Profiles D) (h j σ : ℝ)
     {Λ : ℝ} (hΛ : Λ ≠ 0) (p : Point)
@@ -702,7 +702,7 @@ theorem stockJet_uniform_bound {B B0 : ℝ} (hB : 0 ≤ B) (hB0 : 0 ≤ B0) :
   obtain ⟨K0, hK0, hb⟩ := uniform_density_bound B
   let K := 1 + B + B0 + 110 * K0
   have hK : 0 < K := by dsimp [K]; positivity
-  have hBK : B ≤ K := by dsimp [K]; nlinarith
+  have hBK : B ≤ K := by dsimp [K]; linarith
   have hHK : B0 + 110 * K0 ≤ K := by dsimp [K]; linarith
   refine ⟨K, hK, ?_⟩
   intro D P p hp hX hp0 hp0' hfield
@@ -837,12 +837,12 @@ theorem comparison_tolerances {M : ℝ} (hM : 0 ≤ M) :
     exact one_div_mul_cancel hkden.ne'
   refine ⟨ε, κstar, lt_min zero_lt_one (one_div_pos.mpr (mul_pos (by norm_num) hp)),
     min_le_left _ _, hk, ?_, ?_, ?_, ?_⟩
-  · nlinarith [mul_nonneg hk.le hv, mul_nonneg hk.le hM]
+  · linarith [mul_nonneg hk.le hv, mul_nonneg hk.le hM]
   · have hh := (le_div_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 8) hp)).mp (min_le_right 1 (1 / (8 * projectionConstant M)))
     dsimp [ε]
-    nlinarith
-  · nlinarith [mul_nonneg hk.le hM]
-  · nlinarith [mul_nonneg hk.le hv]
+    linarith
+  · linarith [mul_nonneg hk.le hM]
+  · linarith [mul_nonneg hk.le hv]
 
 theorem reference_fieldJet_bound {D : RadialDomain} (P : Profiles D)
     {h j σ Λ C B K : ℝ} (hsmall : NaturalAxisData.SmallParameters h j)
@@ -1742,7 +1742,7 @@ theorem exists_comparable_ramp {h j σ Λ C B K r0 : ℝ} {P0 : ℝ → ℝ}
     have hu : εU ≤ 1 / (4 * Λ) := min_le_right _ _
     have hid : 1 / (4 * Λ) = (1 / Λ) / 4 := by ring
     rw [hid] at hu
-    nlinarith [one_div_pos.mpr hΛ]
+    linarith [one_div_pos.mpr hΛ]
   have hUraw : εU + εU < c.fieldTolerance := by
     have hu : εU ≤ εF := min_le_left _ _
     dsimp [εF] at hu

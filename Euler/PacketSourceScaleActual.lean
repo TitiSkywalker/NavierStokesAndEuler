@@ -123,7 +123,7 @@ theorem geometryError_succ_le (J D : ℕ) (hJ : 3 ≤ J) (C c X : ℝ) (hC : 1 �
   have hn₀ : 0 ≤ sourceNeighborError J c (scaleSequence J X) (n+1) := (exp_pos _).le
   unfold geometryError sourceCoefficientError
   rw [priorError_succ_eq J D hJ1 X n]
-  nlinarith only [hprod, hn, hp₀, hn₀]
+  linarith only [hprod, hn, hp₀, hn₀]
 
 theorem geometryError_zero_le (J D : ℕ) (hJ : 3 ≤ J) (C c X : ℝ) (hC : 1 ≤ C)
     (hX : 1 ≤ X) (hc : 0 ≤ c) (a : ℕ → ℝ) (ha : 0 ≤ a 0) (ha₂ : a 0 ≤ 2)
@@ -147,7 +147,7 @@ theorem geometryError_zero_le (J D : ℕ) (hJ : 3 ≤ J) (C c X : ℝ) (hC : 1 �
   unfold geometryError sourceCoefficientError
   rw [priorError_zero_eq J D hXp]
   norm_num only [olderShear]
-  nlinarith only [he, hn, hp₀, hs₀]
+  linarith only [he, hn, hp₀, hs₀]
 
 theorem geometryErrorCost_bound (J D : ℕ) (hJ : 3 ≤ J) (C c X : ℝ) (hC : 1 ≤ C)
     (hX : 1 ≤ X) (hc : 0 ≤ c) (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (ha₂ : ∀ n, a n ≤ 2)
@@ -169,7 +169,7 @@ theorem geometryErrorCost_bound (J D : ℕ) (hJ : 3 ≤ J) (C c X : ℝ) (hC : 1
     have hc₀ := mul_nonneg he₀ (pow_nonneg hθ 60)
     simp only [ite_true]
     unfold geometryErrorCost coefficientCost baseErrorCost
-    nlinarith only [hh, hc₀]
+    linarith only [hh, hc₀]
   | succ n =>
     have hh := mul_le_mul_of_nonneg_right
       (geometryError_succ_le J D hJ C c X hC hX hc a ha ha₂ hbaseH hbaseK n)

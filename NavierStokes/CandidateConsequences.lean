@@ -41,11 +41,11 @@ private theorem future_spatial_translate (e : Space) :
   change z ∈ (fun w : SpaceTime => (0, e) + w) '' futureDomain ↔ z ∈ futureDomain
   constructor
   · rintro ⟨w, hw, rfl⟩
-    simpa only [futureDomain, mem_prod, mem_Ici, mem_univ, and_true,
+    simpa only [futureDomain, mem_prod, mem_univ, and_true,
       Prod.fst_add, Prod.fst_zero, zero_add] using hw
   · intro hz
     refine ⟨z - (0, e), ?_, ?_⟩
-    · simpa only [futureDomain, mem_prod, mem_Ici, mem_univ, and_true,
+    · simpa only [futureDomain, mem_prod, mem_univ, and_true,
         Prod.fst_sub, sub_zero] using hz
     · simpa only [add_comm] using sub_add_cancel z ((0, e) : SpaceTime)
 

@@ -225,11 +225,11 @@ theorem continuation_eq_master_hold {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ) (h�
     {t η : ℝ} (hη : η ∈ J) (_ : 0 ≤ t) :
     continuation δ G (t, η) = master G ((δ, holdTime δ t), η) := by
   by_cases hsmall : t ≤ 2 * δ
-  · have htdiv : t / δ ≤ 2 := (div_le_iff₀ hδ).2 (by nlinarith)
+  · have htdiv : t / δ ≤ 2 := (div_le_iff₀ hδ).2 (by linarith)
     rw [holdTime, min_eq_left htdiv, ← continuation_rescaled G hδ.ne']
     rw [mul_div_cancel₀ _ hδ.ne']
   · have hbig : 2 * δ ≤ t := (lt_of_not_ge hsmall).le
-    have htdiv : 2 ≤ t / δ := (le_div_iff₀ hδ).2 (by nlinarith)
+    have htdiv : 2 ≤ t / δ := (le_div_iff₀ hδ).2 (by linarith)
     rw [continuation_frozen hT hδ hδT hJ hG hη hbig,
       holdTime, min_eq_right htdiv, ← continuation_rescaled G hδ.ne']
     rw [mul_comm δ 2]
@@ -389,7 +389,7 @@ theorem fromLog_mem {p : Point}
   rw [N.fromLog_scaled]
   have hupper : Real.exp p.1 < 41 / 40 := by
     simpa only [rampLimit, Real.exp_log (by norm_num : (0 : ℝ) < 41 / 40)] using Real.exp_lt_exp.mpr hp.1
-  refine ⟨⟨?_, ?_⟩, hp.2⟩ <;> nlinarith [Real.exp_pos p.1]
+  refine ⟨⟨?_, ?_⟩, hp.2⟩ <;> linarith [Real.exp_pos p.1]
 
 theorem fromLog_f_pos {p : Point}
     (hp : p ∈ (earlyStrip rampLimit rampLimit_pos parameterInterval parameterInterval_open).carrier) :

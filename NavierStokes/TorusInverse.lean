@@ -126,7 +126,7 @@ theorem hasFDerivAt_term (a : Frequency → ℂ) (k : Frequency) (x : Plane) :
     intro y
     simp only [termDeriv, phase, derivX, derivY, liftX_apply, liftY_apply,
       add_apply, smul_apply,
-      Complex.real_smul, smul_eq_mul, mode]
+      Complex.real_smul, mode]
     ring
   simpa only [mode, hd] using h
 

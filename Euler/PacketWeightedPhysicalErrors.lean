@@ -77,13 +77,13 @@ theorem Budget.physical_gradient_hessian_of_weighted (k ρ Cw d : ℝ)
   let H := (1+9*CF)*physicalFixedCost D R CF ρ⁻¹ 1
   have hc := physicalFixedCost_nonneg D R CF ρ⁻¹ 1 hR hCF (inv_nonneg.mpr hρ.le)
   have hcv : physicalFixedCost D R CF ρ⁻¹ 1 ≤ H := by dsimp [H]; nlinarith
-  have hcp : 9*CF*physicalFixedCost D R CF ρ⁻¹ 1 ≤ H := by dsimp [H]; nlinarith
+  have hcp : 9*CF*physicalFixedCost D R CF ρ⁻¹ 1 ≤ H := by dsimp [H]; linarith
   have absorb (v c : ℝ) (hvc : v ≤ c*(Cpt*d)*k) (hcH : c ≤ H) :
       v ≤ weightedPhysicalGradientCost D P R CF ρ Cw*k*d := by
     apply hvc.trans
     apply (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hcH (mul_nonneg hCpt hd)) hk0.le).trans_eq
-    dsimp [weightedPhysicalGradientCost,H,Cpt]
+    dsimp [weightedPhysicalGradientCost,Cpt]
     ring
   constructor
   · apply absorb _ _ _ hcv

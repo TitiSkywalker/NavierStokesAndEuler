@@ -77,7 +77,7 @@ theorem integrable_norm_gaussian {a : ℝ} (ha : 0 < a) :
     ‖x‖ * Real.exp (-a * ‖x‖ ^ 2) ≤
         (1 + ‖x‖ ^ 2) * Real.exp (-a * ‖x‖ ^ 2) := by
       apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
-      nlinarith [sq_nonneg (‖x‖ - 1 / 2)]
+      linarith [sq_nonneg (‖x‖ - 1 / 2)]
     _ = Real.exp (-a * ‖x‖ ^ 2) + ‖x‖ ^ 2 * Real.exp (-a * ‖x‖ ^ 2) := by ring
 
 end NavierStokesR3.Comparison

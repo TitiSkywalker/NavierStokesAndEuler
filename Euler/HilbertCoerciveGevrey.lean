@@ -40,7 +40,7 @@ theorem derivative_recurrence
   have hBu : ContDiff ℝ ∞ (fun y => B y (u y)) := hB.clm_apply hu
   have hfreeze : u = I ∘ (fun y => f y - B y (u y)) := by
     funext y
-    dsimp [B]
+    dsimp
     rw [sub_apply, ← heq y, sub_sub_cancel]
     exact (hI (u y)).symm
   have hzero : ‖iteratedFDeriv ℝ 0 B x‖ = 0 := by

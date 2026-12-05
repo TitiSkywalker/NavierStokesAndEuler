@@ -32,8 +32,7 @@ theorem rescale_smooth_on {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 theorem rescale_smooth {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {g : SpaceTime → V} (hg : ContDiff ℝ ∞ g) (a b : ℝ) :
-    ContDiff ℝ ∞ (rescale a b g) := by
-  exact (hg.comp (contDiff_fst.prodMk (contDiff_snd.const_smul b))).const_smul a
+    ContDiff ℝ ∞ (rescale a b g) := (hg.comp (contDiff_fst.prodMk (contDiff_snd.const_smul b))).const_smul a
 
 theorem rescale_temporalDerivative (a b : ℝ) (u : VelocityField) (t : ℝ) (x : Space) :
     temporalDerivative (rescale a b u) t x = a • temporalDerivative u t (b • x) := by

@@ -55,7 +55,7 @@ theorem vector_homogeneous_time (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
   change derivative D Y (t,(x,θ))+D.M.field t x (vector D Y (t,(x,θ)))+
     deriv (fun s => scalar D Y (t,(x,s))) θ • D.normal.field t x=0 at hb
   rw [(scalar_angle D Y t x θ).deriv] at hb
-  simp only [neg_div,neg_smul] at hb
+  simp only [neg_div] at hb
   apply ((forcing D).vector_hasDerivWithinAt Y t x θ).congr_deriv
   rw [physicalGenerator_apply]
   linear_combination (norm := module) hb

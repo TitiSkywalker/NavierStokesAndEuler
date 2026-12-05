@@ -27,7 +27,7 @@ theorem viscousGrowth_uniform (K : SmoothCoefficient period) (K' : LiftL2 period
   have hheat : 0 ≤ heatEnergyConstant period K c := by unfold heatEnergyConstant; positivity
   have hv := mul_le_mul_of_nonneg_right hν hheat
   have hn : ‖K'‖+2*transportEnergyConstant period K κ m B+2*ν*heatEnergyConstant period K c ≤
-      ‖K'‖+2*transportEnergyConstant period K κ m B+2*heatEnergyConstant period K c := by nlinarith only [hv]
+      ‖K'‖+2*transportEnergyConstant period K κ m B+2*heatEnergyConstant period K c := by linarith only [hv]
   have h := div_le_div_of_nonneg_right hn (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg c))
   exact h.trans_eq (by unfold growthBase growthSlope transportEnergyConstant; ring)
 
@@ -52,6 +52,6 @@ theorem absorb_scalar_coefficients (g0 g1 f0 f1 f2 d r X Y B R C : ℝ)
   have h1 := mul_le_mul_of_nonneg_right hc1 hX
   have h2 := mul_le_mul_of_nonneg_right hc2 (sq_nonneg X)
   have h3 := mul_le_mul_of_nonneg_right hcd (mul_nonneg (mul_nonneg hR (add_nonneg hB hX)) hY)
-  nlinarith only [h0,h1,h2,h3]
+  linarith only [h0,h1,h2,h3]
 
 end EulerGevreyGrowthCoefficient

@@ -74,7 +74,7 @@ theorem covectorGrades_one (hN : 1 ≤ N) (hm : (a 1).meanPressure=0) :
   rw [covectorGrades,assemble_interior N 1 le_rfl hN]
   simp only [Nat.sub_self,hm,ha]
   funext z
-  simp [pressureGradient,angularPressure,pressureJet_zero]
+  simp [pressureGradient,pressureJet_zero]
 
 def covectorRemainder (κ : ℝ) : VectorField :=
   fieldSum (N+1) κ (covectorGrades N m a)-κ • angularPressure m (a 1).highPressure

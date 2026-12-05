@@ -36,17 +36,17 @@ def lattice (n : Lattice) : Space :=
 
 @[simp] theorem lattice_zero : lattice 0 = 0 := by
   ext i
-  simp [lattice]
+  simp
 
 @[simp] theorem lattice_add (m n : Lattice) :
     lattice (m + n) = lattice m + lattice n := by
   ext i
-  simp [lattice]
+  simp
 
 @[simp] theorem lattice_single (i : Fin 3) :
     lattice (Pi.single i 1) = coordinateVector i := by
   ext j
-  simp [lattice, coordinateVector, Pi.single_apply]
+  simp [coordinateVector, Pi.single_apply]
 
 variable {V : Type*} [NormedAddCommGroup V]
 
@@ -82,7 +82,7 @@ theorem mem_latticeBox_of_translate_ne_zero {r R : ℝ} {f : SpaceTime → V}
     (hn : translate f n z ≠ 0) : n ∈ latticeBox N := by
   intro i
   have hi : |z.2 i - (n i : ℝ)| ≤ r := by
-    simpa [translate, lattice] using hf (z.1, z.2 - lattice n) hn i
+    simpa [translate] using hf (z.1, z.2 - lattice n) hn i
   have hx : |z.2 i| ≤ R := by
     have hx' : |z.2 i| ≤ ‖z.2‖ := by
       simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le z.2 i
@@ -201,7 +201,7 @@ theorem translate_eq_zero_on_innerCube {r : ℝ} {f : SpaceTime → V}
   apply hn
   funext i
   have hi : |x i - (n i : ℝ)| ≤ r := by
-    simpa [translate, lattice] using hf (t, x - lattice n) hne i
+    simpa [translate] using hf (t, x - lattice n) hne i
   have hni : |(n i : ℝ)| < 1 := by
     calc
       |(n i : ℝ)| = |x i - (x i - (n i : ℝ))| := by ring_nf

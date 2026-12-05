@@ -49,7 +49,7 @@ theorem skewTest_compact (i j : Fin 3) (ψ : Space → ℝ) (hc : HasCompactSupp
 theorem skewTest_inner (i j : Fin 3) (ψ : Space → ℝ) (x v : Space) :
     ⟪v, skewTest i j ψ x⟫_ℝ = v i * partialDerivative ψ j x - v j * partialDerivative ψ i x := by
   simp only [skewTest, inner_sub_right, inner_smul_right,
-    EuclideanSpace.inner_single_right, RCLike.conj_to_real, one_mul]
+    EuclideanSpace.inner_single_right, RCLike.conj_to_real]
   ring
 
 theorem gradient_coordinate (φ : Space → ℝ) (x : Space) (i : Fin 3) :

@@ -33,7 +33,7 @@ theorem coefficient_amplitude_le (q : ℕ) (k C R : ℝ) (hk : 12 ≤ k)
   have hr := coefficient_radius_le k R hk hRb
   have hj (j : ℕ) (hj : j ∈ range (q+1)) :
       sobolevCoefficientRadius (Fin 3) R^j ≤ k^(6*q) := by
-    have hjq : j ≤ q := by simpa using Nat.le_of_lt_succ (mem_range.mp hj)
+    have hjq : j ≤ q := Nat.le_of_lt_succ (mem_range.mp hj)
     calc
       _ ≤ (k^6)^j := pow_le_pow_left₀ hr0 hr j
       _ = k^(6*j) := (pow_mul k 6 j).symm

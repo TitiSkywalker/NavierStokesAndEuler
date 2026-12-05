@@ -28,7 +28,7 @@ namespace NavierStokes.TailCone
 theorem initialLag_ge_half_lambda (d : TailData) : d.core.lam / 2 ≤ initialLag d := by
   have hd : 0 < 1 - d.core.lam := by linarith [d.core.lam_lt]
   apply (le_div_iff₀ hd).mpr
-  nlinarith [d.h_small, sq_nonneg d.core.lam]
+  linarith [d.h_small, sq_nonneg d.core.lam]
 
 theorem release_rate_integral_bound_all (d : TailData) {t : ℝ}
     (_ht : 0 ≤ t) (ht' : t ≤ d.rampEnd) : primitive (releaseRate d) t ≤ 2 := by
@@ -55,13 +55,13 @@ theorem releaseLag_lower_all (d : TailData) {t : ℝ}
   unfold releaseLag linearLag
   have h1 := mul_le_mul_of_nonneg_right he hq0
   have h2 := mul_le_mul_of_nonneg_left hq (Real.exp_pos (-2)).le
-  nlinarith [mul_nonneg (Real.exp_pos (-primitive (releaseRate d) t)).le hsource]
+  linarith [mul_nonneg (Real.exp_pos (-primitive (releaseRate d) t)).le hsource]
 
 theorem tailDebt_ge_coefficient (d : TailData) : tailCoefficient * d.h ≤ tailDebt d := by
   have hd : 0 < 1 - d.rho := by linarith [d.rho_lt_half]
   have h : d.rho ≤ d.rho / (1 - d.rho) := by
     apply (le_div_iff₀ hd).mpr
-    nlinarith [sq_nonneg d.rho]
+    linarith [sq_nonneg d.rho]
   exact h.trans (tailDebt_bounds d).1
 
 theorem holdLag_lower (d : TailData) {t : ℝ} (ht : t ≤ decayHold d) :
@@ -97,7 +97,7 @@ theorem tailLag_first_half_lower (d : TailData) {t : ℝ} (ht : 0 ≤ t) (ht' : 
   have he : Real.exp (-1) ≤ Real.exp (-(1 - d.h) * t) :=
     Real.exp_le_exp.mpr (by nlinarith [d.h_pos])
   have h := mul_le_mul (tailDebt_ge_coefficient d) he (Real.exp_pos (-1)).le (tailDebt_pos d).le
-  nlinarith
+  linarith
 
 noncomputable def releaseLowerConstant : ℝ := min (Real.exp (-2)) (Real.exp (-1) * tailCoefficient)
 
@@ -118,7 +118,7 @@ theorem normalizedLag_lower {d : TailData} {K : ℝ} (w : ResetWitness d K)
   · have h := normalizedLag_release_lower w eta hy h1
     have hc : releaseLowerConstant ≤ Real.exp (-2) := min_le_left _ _
     have hmul := mul_le_mul_of_nonneg_right hc d.h_pos.le
-    nlinarith [mul_le_mul_of_nonneg_left d.h_small.le (Real.exp_pos (-2)).le]
+    linarith [mul_le_mul_of_nonneg_left d.h_small.le (Real.exp_pos (-2)).le]
   · by_cases h2 : y ≤ tailStart d
     · rw [ReleaseMoments.ResetWitness.normalizedLag_hold w eta (le_of_not_ge h1) h2]
       have ht : y - (d.releaseStart + d.rampEnd) ≤ decayHold d := by
@@ -185,14 +185,14 @@ theorem finalAngular_suppressed (d : TailData) (eta : ℝ) {y : ℝ}
       d.h ^ 4 := by
     rw [← plateau_amplitude_suppression]
     apply Real.exp_le_exp.mpr
-    nlinarith [mul_nonneg d.h_pos.le (sub_nonneg.mpr ht)]
+    linarith [mul_nonneg d.h_pos.le (sub_nonneg.mpr ht)]
   have hratio0 : 0 ≤ tailShape d (y - tailStart d) / (1 - d.rho) :=
     div_nonneg (tailShape_pos d _).le (by linarith [d.rho_lt_half])
   rw [finalAngular_release_formula d eta (by linarith)]
   have h := mul_le_mul hex (tailShape_ratio_le_two d (y - tailStart d)) hratio0
     (pow_nonneg d.h_pos.le 4)
   have h' := mul_le_mul_of_nonneg_left h (finalAngular_pos d (d.releaseStart, eta)).le
-  nlinarith
+  linarith
 
 theorem profileSlope_bounds (d : TailData) (y : ℝ) :
     -1 ≤ profileSlope d y ∧ profileSlope d y ≤ -(3 * d.h / 4) := by
@@ -280,7 +280,7 @@ theorem weighted_square_release_integral_le (d : TailData) (eta : ℝ) {y : ℝ}
   have heq : d.h * (finalAngular d (y, eta) ^ 2 * (1 / (3 * d.h / 2))) =
       (2 / 3) * finalAngular d (y, eta) ^ 2 := by field_simp [d.h_pos.ne']
   rw [heq] at h
-  nlinarith [sq_nonneg (finalAngular d (y, eta))]
+  linarith [sq_nonneg (finalAngular d (y, eta))]
 
 noncomputable def releaseFutureEnergy (d : TailData) (y : ℝ) : ℝ :=
   ∫ t in Ioi y, Real.exp (t - y) * finalAngular d (t, 0) ^ 2
@@ -319,12 +319,12 @@ theorem releaseNumerator_abs_le (d : TailData) {eta y : ℝ}
     have h := abs_sub_le (d.h * releaseFutureEnergy d y) 0 ((1 / 2 + d.h) * releaseFutureMass d y)
     simp only [sub_zero, zero_sub, abs_neg, abs_of_nonneg (mul_nonneg d.h_pos.le he0),
       abs_of_nonneg (mul_nonneg hA hm0)] at h
-    nlinarith
+    linarith
   dsimp [releaseNumerator, numeratorConstant]
   rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   have h := mul_le_mul (mul_le_mul_of_nonneg_left heta (by norm_num : (0 : ℝ) ≤ 2)) hs
     (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 2 * 1)
-  nlinarith
+  linarith
 
 /-! ## Uniform smallness after dividing by the actual controller -/
 
@@ -468,12 +468,12 @@ theorem releaseVelocityRatio_uniform {d : TailData} {K : ℝ} (w : ResetWitness 
   dsimp [releaseConeConstant]
   by_cases h1 : y ≤ d.releaseStart + d.rampEnd
   · have h := releaseVelocityRatio_early w hwait heta hy h1
-    nlinarith [mul_nonneg lateRatioConstant_pos.le hP]
+    linarith [mul_nonneg lateRatioConstant_pos.le hP]
   · have hb : d.releaseStart + d.secondRampStart ≤ y := by
       dsimp [TailData.rampEnd] at h1
       linarith
     have h := releaseVelocityRatio_late w hwait heta hb hy'
-    nlinarith [mul_nonneg earlyRatioConstant_pos.le hP]
+    linarith [mul_nonneg earlyRatioConstant_pos.le hP]
 
 /-! ## Actual slopes and the finite stress cone -/
 
@@ -505,13 +505,13 @@ theorem cone_of_zero_bs {a r p : ℝ} (ha : 2 < a) (ha' : a ≤ 4)
     have h := abs_le.mp hr
     nlinarith
   have hmargin : 3 / 2 ≤ 2 - (a - 2) * r ^ 2 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr ha') (sq_nonneg r)]
+    linarith [mul_nonneg (sub_nonneg.mpr ha') (sq_nonneg r)]
   refine ⟨by linarith, ha, ?_⟩
   have h := ConeAlgebra.finite_amplitude_cone (c := 1) (j := r) (v := a) (p := p)
-    (by linarith) (by nlinarith) (by nlinarith) ?_
+    (by linarith) (by linarith) (by linarith) ?_
   · simpa using h
   · have hmul := mul_le_mul_of_nonneg_left hmargin (show 0 ≤ p by linarith)
-    nlinarith
+    linarith
 
 noncomputable def releaseP1 (d : TailData) (c : ℝ → Coeff) (XR eta y : ℝ) : ℝ :=
   XR * Real.exp y * ReleaseMoments.normalizedLag d c eta y / CoordinateAlgebra.L d.h eta
@@ -529,7 +529,7 @@ theorem releaseP1_large {d : TailData} {K : ℝ} (w : ResetWitness d K) {XR eta 
   have hL := CoordinateAlgebra.L_pos d.h_pos.le d.h_lt_half heta
   have hL1 : CoordinateAlgebra.L d.h eta ≤ 1 := by
     dsimp [CoordinateAlgebra.L]
-    nlinarith [mul_nonneg d.h_pos.le (sq_nonneg eta)]
+    linarith [mul_nonneg d.h_pos.le (sq_nonneg eta)]
   have hXR0 := (releaseRadiusThreshold_pos d).trans hXR
   have hscale : 16 < XR * (Real.exp d.releaseStart * (releaseLowerConstant * d.h)) := by
     exact (div_lt_iff₀ (mul_pos (Real.exp_pos _) (mul_pos releaseLowerConstant_pos d.h_pos))).mp hXR
@@ -539,7 +539,7 @@ theorem releaseP1_large {d : TailData} {K : ℝ} (w : ResetWitness d K) {XR eta 
   have hprod' := mul_le_mul_of_nonneg_left hprod hXR0.le
   unfold releaseP1
   apply (lt_div_iff₀ hL).mpr
-  nlinarith
+  linarith
 
 theorem exists_release_cone_threshold (P m : ℝ) (hP : 0 < P) :
     ∃ lam0 : ℝ, 0 < lam0 ∧ ∀ d : TailData, d.core.P = P → d.core.m = m →
@@ -557,7 +557,7 @@ theorem exists_release_cone_threshold (P m : ℝ) (hP : 0 < P) :
       _ = _ := mul_one _
   have hsmall := (lt_div_iff₀ hC).mp hd
   have h := mul_le_mul_of_nonneg_left hp hC.le
-  nlinarith
+  linarith
 
 /-! ## Identification with the actual global histories -/
 
@@ -838,7 +838,7 @@ theorem reset_radial_ratio_bound {d : TailData} {K : ℝ} (w : ResetWitness d K)
   have hprod := mul_le_mul_of_nonneg_left (resetFactor_ge_half w eta y)
     (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) resetJetConstant_pos.le)
       (ResetEnergyBounds.coefficient_scale_nonneg w))
-  nlinarith
+  linarith
 
 theorem reset_eta_ratio_bound {d : TailData} {K : ℝ} (w : ResetWitness d K) (eta y : ℝ) :
     |resetEtaDerivative w eta y / (1 + resetRelative w eta y)| ≤ 4 * (K * d.core.lam ^ (28 : ℕ)) := by
@@ -849,7 +849,7 @@ theorem reset_eta_ratio_bound {d : TailData} {K : ℝ} (w : ResetWitness d K) (e
   apply (div_le_iff₀ hden).mpr
   have hprod := mul_le_mul_of_nonneg_left (resetFactor_ge_half w eta y)
     (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) (ResetEnergyBounds.coefficient_scale_nonneg w))
-  nlinarith
+  linarith
 
 theorem eta_times_etaRate_nonpos (d : TailData) (eta y : ℝ) : eta * etaRate d eta y ≤ 0 := by
   have hp : 0 ≤ 2 * eta ^ 2 / (1 + eta ^ 2) := by positivity
@@ -867,7 +867,7 @@ theorem correctedFlatSlope_bounds {d : TailData} {K : ℝ} (w : ResetWitness d K
   have hr := abs_le.mp (reset_radial_ratio_bound w eta y)
   have hs := ResetEnergyBounds.coefficient_scale_nonneg w
   dsimp [correctedFlatSlope, resetSourceError]
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 theorem correctedFlat_source_lower {d : TailData} {K : ℝ} (w : ResetWitness d K)
     {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) (heta : |eta| ≤ 1) {y : ℝ}
@@ -885,13 +885,13 @@ theorem correctedFlat_source_lower {d : TailData} {K : ℝ} (w : ResetWitness d 
   have hbase := mul_nonpos_of_nonneg_of_nonpos hD (eta_times_etaRate_nonpos d eta y)
   have hDEta : |StressAlgebra.axialExponent d.h * eta| ≤ 1 / 2 := by
     rw [abs_mul, abs_of_nonneg hD]
-    nlinarith [mul_le_mul_of_nonneg_left heta hD]
+    linarith [mul_le_mul_of_nonneg_left heta hD]
   have he := mul_le_mul hDEta (reset_eta_ratio_bound w eta y) (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1 / 2)
   rw [← abs_mul] at he
   have he' := (le_abs_self _).trans he
   rw [correctedFlat_Sq w ha eta hy hy']
   dsimp [correctedFlatSlope, correctedEtaSlope, resetSourceError]
-  nlinarith [d.h_small]
+  linarith [d.h_small]
 
 theorem correctedFlat_geometry {d : TailData} {K : ℝ} (w : ResetWitness d K)
     (hsmall : resetSourceError d K ≤ d.core.lam / 4) (eta y : ℝ) (heta : eta ^ 2 ≤ 1) :
@@ -961,7 +961,7 @@ theorem flatten_Qs_lower_of_endpoint {d : TailData} {K : ℝ} (w : ResetWitness 
     have hrate := (correctedFlat_geometry w hsmall eta t heta2).2.2
     have hsource := correctedFlat_source_lower w ha eta heta ht.1.le htR
     have hm := mul_le_mul_of_nonneg_right hrate (div_nonneg d.core.lam_pos.le (by norm_num : (0 : ℝ) ≤ 4))
-    nlinarith
+    linarith
 
 theorem corrected_flatten_Qs_lower {d : TailData} {K : ℝ} (w : ResetWitness d K)
     (hK : 0 < K) (hwait : d.core.wait = 60 * Real.log (1 / d.core.lam))
@@ -991,7 +991,7 @@ theorem corrected_density_prefix_le {d : TailData} {K : ℝ} (w : ResetWitness d
   change Real.exp y * (finalAngular d (y, eta) *
     (1 + relative (w.coefficients eta) (y - correctionCenter d))) ^ 2 ≤ _
   dsimp [energyDensity] at h he ⊢
-  nlinarith
+  linarith
 
 theorem corrected_square_prefix_le {d : TailData} {K : ℝ} (w : ResetWitness d K)
     (eta : ℝ) (heta : eta ^ 2 ≤ 1) {y : ℝ} (hy : d.core.endpoint ≤ y)
@@ -1092,27 +1092,27 @@ theorem actualS_finite_bounds {d : TailData} {K : ℝ} (w : ResetWitness d K)
     rw [abs_of_nonneg (postPulseEnergy_nonneg d eta)] at hsum
     have hR := ResetEnergyBounds.resetEnergy_abs_le w eta heta
     have hs := mul_le_mul_of_nonneg_right hsmall hD
-    nlinarith [postPulseEnergy_le_length d eta heta]
+    linarith [postPulseEnergy_le_length d eta heta]
   have hSEI : |OutgoingHistories.dEta (OutgoingHistories.S w Amp) (d.core.endpoint, eta)| ≤
       (flattenLength + 12) * energyDensity d eta d.core.endpoint := by
     rw [actualS_eta_endpoint w ha eta hz, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     have hsum := abs_add_le (deriv (postPulseEnergy d) eta)
       (deriv (ResetEnergyBounds.resetEnergy d w.coefficients) eta)
     have hs := mul_le_mul_of_nonneg_right hsmall hD
-    nlinarith [abs_deriv_postPulseEnergy_le d eta heta, ResetEnergyBounds.resetEnergy_deriv_abs_le w eta heta]
+    linarith [abs_deriv_postPulseEnergy_le d eta heta, ResetEnergyBounds.resetEnergy_deriv_abs_le w eta heta]
   have hSD := abs_increment_le hy (fun t ht => actualS_after_hasDerivAt w ha eta ht.1)
     (C := 2 * energyDensity d eta d.core.endpoint) (fun t ht => by
       rw [abs_div, abs_neg, abs_of_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _))]
       norm_num
       have hd := corrected_density_prefix_le w eta heta ht.1 (ht.2.trans hy')
-      nlinarith)
+      linarith)
   have hSED := abs_increment_le hy (fun t ht => actualS_eta_after_hasDerivAt w ha eta ht.1)
     (C := 12 * energyDensity d eta d.core.endpoint) (fun t ht => by
       rw [abs_mul, abs_neg, abs_of_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _))]
       have hd := corrected_density_prefix_le w eta heta ht.1 (ht.2.trans hy')
       have hs := mul_le_mul_of_nonneg_left (correctedEtaSlope_abs_le w hsmall eta t)
         (mul_nonneg (Real.exp_pos t).le (sq_nonneg (OutgoingHistories.E w (t, eta))))
-      nlinarith)
+      linarith)
   have hlen := mul_le_mul_of_nonneg_right (show y - d.core.endpoint ≤ d.releaseStart - d.core.endpoint by linarith) hD
   have hS := abs_sub_le (OutgoingHistories.S w Amp (y, eta))
     (OutgoingHistories.S w Amp (d.core.endpoint, eta)) 0
@@ -1144,7 +1144,7 @@ theorem actualNs_finite_bound {d : TailData} {K : ℝ} (w : ResetWitness d K)
     apply (div_le_iff₀ (Real.exp_pos y)).mpr
     have hm := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hy) (mul_nonneg hB hF)
     dsimp [energyDensity] at hz
-    nlinarith
+    linarith
   have hs0 := hdiv _ hS.1
   have hs1 := hdiv _ hS.2
   have hP := CorrectedPressureBounds.corrected_bounds_of_small w hsmall
@@ -1165,11 +1165,11 @@ theorem actualNs_finite_bound {d : TailData} {K : ℝ} (w : ResetWitness d K)
   have hd : |StressAlgebra.coordinateFactor eta| ≤ 1 := by
     dsimp [StressAlgebra.coordinateFactor]
     rw [abs_of_nonneg (by linarith : 0 ≤ 1 - eta ^ 2)]
-    nlinarith [sq_nonneg eta]
+    linarith [sq_nonneg eta]
   have hh : |4 * d.h * eta| ≤ 2 := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos d.h_pos]
     have hm := mul_le_mul_of_nonneg_left heta (show 0 ≤ 4 * d.h by linarith [d.h_pos])
-    nlinarith [d.h_lt_half]
+    linarith [d.h_lt_half]
   have ha0 : 0 ≤ StressAlgebra.velocityExponent d.h := by
     dsimp [StressAlgebra.velocityExponent]; linarith [d.h_pos]
   have ha1 : StressAlgebra.velocityExponent d.h ≤ 1 := by
@@ -1177,7 +1177,7 @@ theorem actualNs_finite_bound {d : TailData} {K : ℝ} (w : ResetWitness d K)
   have hav : |4 * StressAlgebra.velocityExponent d.h * eta| ≤ 4 := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_nonneg ha0]
     have hm := mul_le_mul_of_nonneg_left heta (show 0 ≤ 4 * StressAlgebra.velocityExponent d.h by positivity)
-    nlinarith
+    linarith
   have h1 := mul_le_mul hh hs0 (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 2)
   have h2 := mul_le_mul hd hs1 (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
   have h3 := mul_le_mul hav (hP0.trans hE) (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 4)
@@ -1203,7 +1203,7 @@ theorem actualNs_finite_bound {d : TailData} {K : ℝ} (w : ResetWitness d K)
     (StressAlgebra.coordinateFactor eta * OutgoingHistories.dEta (OutgoingHistories.Pi w) (y, eta))
   simp only [sub_zero, zero_sub, abs_neg] at ht1 ht3
   dsimp [finiteNumeratorBudget]
-  nlinarith [mul_nonneg hB hF, mul_nonneg CorrectedPressureBounds.correctedConstant_pos.le hF]
+  linarith [mul_nonneg hB hF, mul_nonneg CorrectedPressureBounds.correctedConstant_pos.le hF]
 
 theorem lambda_log_bound (d : TailData) : d.core.lam * Real.log (1 / d.core.lam) ≤ 1 := by
   have h := Real.log_le_sub_one_of_pos (one_div_pos.mpr d.core.lam_pos)
@@ -1218,7 +1218,7 @@ theorem lambda_finite_length_bound (d : TailData) :
   have hf := mul_le_mul_of_nonneg_right (show d.core.lam ≤ 1 by linarith [d.core.lam_lt]) flattenLength_pos.le
   have hl := lambda_log_bound d
   dsimp [TailData.releaseStart, TailData.flattenEnd, TailData.uniformWait]
-  nlinarith
+  linarith
 
 noncomputable def finiteNumeratorConstant : ℝ :=
   5 * (flattenLength + releaseConstant + 40 + 20 * (flattenLength + 30)) +
@@ -1239,7 +1239,7 @@ theorem finiteNumeratorBudget_bound (d : TailData) :
   have hP := mul_le_mul_of_nonneg_right hl CorrectedPressureBounds.correctedConstant_pos.le
   have hlen := lambda_finite_length_bound d
   dsimp [finiteNumeratorBudget, finiteEnergyBudget, finiteNumeratorConstant]
-  nlinarith
+  linarith
 
 /-! ## A lower amplitude bound up to release
 
@@ -1248,12 +1248,12 @@ earlier scheduled wait has already supplied thirty powers.
 -/
 
 theorem flattenFactor_ge_half (d : TailData) (eta y : ℝ) : 1 / 2 ≤ flattenFactor d (y, eta) := by
-  have hJ : 0 ≤ logShape eta := Real.log_nonneg (by nlinarith [sq_nonneg eta])
+  have hJ : 0 ≤ logShape eta := Real.log_nonneg (by linarith [sq_nonneg eta])
   have hlog : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
   have hm := mul_le_mul_of_nonneg_right (sigma_le_one ((y - d.core.endpoint) / flattenLength)) hlog
   have hp := mul_nonneg (sigma_nonneg ((y - d.core.endpoint) / flattenLength)) hJ
   have hh : -Real.log 2 ≤ sigma ((y - d.core.endpoint) / flattenLength) * (logShape eta - Real.log 2) := by
-    nlinarith
+    linarith
   have he := Real.exp_le_exp.mpr hh
   simp only [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), inv_eq_one_div] at he
   exact he
@@ -1277,8 +1277,7 @@ theorem corrected_amplitude_finite_lower {d : TailData} {K : ℝ} (w : ResetWitn
     ring
   have hpow : Real.exp (-(3 / 5 : ℝ) * (d.releaseStart - d.core.endpoint)) =
       Real.exp (-(3 / 5 : ℝ) * flattenLength) * d.core.lam ^ (18 : ℕ) := by
-    have h18 : Real.exp (-(18 : ℝ) * Real.log (1 / d.core.lam)) = d.core.lam ^ (18 : ℕ) := by
-      simpa using OutgoingPulseBounds.exp_log_inverse_nat d.core.lam_pos 18
+    have h18 : Real.exp (-(18 : ℝ) * Real.log (1 / d.core.lam)) = d.core.lam ^ (18 : ℕ) := OutgoingPulseBounds.exp_log_inverse_nat d.core.lam_pos 18
     rw [show -(3 / 5 : ℝ) * (d.releaseStart - d.core.endpoint) =
       -(3 / 5 : ℝ) * flattenLength + -(18 : ℝ) * Real.log (1 / d.core.lam) by
         dsimp [TailData.releaseStart, TailData.flattenEnd, TailData.uniformWait]; ring,
@@ -1302,7 +1301,7 @@ theorem corrected_amplitude_finite_lower {d : TailData} {K : ℝ} (w : ResetWitn
   dsimp only [flattened]
   rw [hang]
   dsimp [finiteAmplitudeConstant]
-  nlinarith
+  linarith
 
 theorem endpointAmplitude_le_pulse (d : TailData) (eta : ℝ) :
     finalAngular d (d.core.endpoint, eta) ≤ pulseAmplitude d.core := by
@@ -1322,10 +1321,10 @@ theorem endpointAmplitude_le_pulse (d : TailData) (eta : ℝ) :
     dsimp [shape]
     rw [← one_div]
     apply (div_le_one (by positivity)).mpr
-    nlinarith [sq_nonneg eta]
+    linarith [sq_nonneg eta]
   have hm := mul_le_mul he hs (shape_pos eta).le (by norm_num : (0 : ℝ) ≤ 1)
   have hp := mul_le_mul_of_nonneg_left hm (pulseAmplitude_pos d.core).le
-  nlinarith
+  linarith
 
 noncomputable def finiteConeConstant (P m : ℝ) : ℝ :=
   (4 * finiteNumeratorConstant / finiteAmplitudeConstant) * (P * Real.exp (Real.exp m + 12))
@@ -1350,7 +1349,7 @@ theorem actual_finite_ratio_bound {d : TailData} {K : ℝ} (w : ResetWitness d K
   have hden := mul_pos (OutgoingHistories.E_pos w (y, eta)) hq
   have hnum := actualNs_finite_bound w ha hsmall eta heta hz hy hy'
   have hbud : finiteNumeratorBudget d ≤ finiteNumeratorConstant / d.core.lam :=
-    (le_div_iff₀ d.core.lam_pos).mpr (by nlinarith [finiteNumeratorBudget_bound d])
+    (le_div_iff₀ d.core.lam_pos).mpr (by linarith [finiteNumeratorBudget_bound d])
   have hend := (endpointAmplitude_le_pulse d eta).trans (OutgoingPulseBounds.pulseAmplitude_small d.core hwait)
   have hE := finalAngular_pos d (d.core.endpoint, eta)
   have he0 : 0 < finiteAmplitudeConstant * finalAngular d (d.core.endpoint, eta) * d.core.lam ^ (18 : ℕ) :=
@@ -1442,7 +1441,7 @@ theorem actualP1_finite_large {d : TailData} {K : ℝ} (w : ResetWitness d K)
   have hL := CoordinateAlgebra.L_pos d.h_pos.le d.h_lt_half heta
   have hL1 : CoordinateAlgebra.L d.h eta ≤ 1 := by
     dsimp [CoordinateAlgebra.L]
-    nlinarith [mul_nonneg d.h_pos.le (sq_nonneg eta)]
+    linarith [mul_nonneg d.h_pos.le (sq_nonneg eta)]
   have hXR0 := (finiteRadiusThreshold_pos d).trans hXR
   have hscale : 16 < XR * (Real.exp d.core.endpoint * (d.core.lam / 4)) :=
     (div_lt_iff₀ (mul_pos (Real.exp_pos _) (div_pos d.core.lam_pos (by norm_num)))).mp hXR
@@ -1451,7 +1450,7 @@ theorem actualP1_finite_large {d : TailData} {K : ℝ} (w : ResetWitness d K)
   have hp := mul_le_mul_of_nonneg_left hprod hXR0.le
   change 16 < XR * Real.exp y * OutgoingHistories.Qs w Amp (y, eta) / CoordinateAlgebra.L d.h eta
   apply (lt_div_iff₀ hL).mpr
-  nlinarith
+  linarith
 
 theorem corrected_amplitude_energy_zero_germ {d : TailData} {K : ℝ} (w : ResetWitness d K)
     (hK : 0 < K) (hwait : d.core.wait = 60 * Real.log (1 / d.core.lam))
@@ -1471,7 +1470,7 @@ theorem reset_scale_le_one {d : TailData} {K : ℝ} (w : ResetWitness d K)
   have h0 := ResetEnergyBounds.coefficient_scale_nonneg w
   have hp := mul_nonneg resetJetConstant_pos.le h0
   dsimp [resetSourceError] at hreset
-  nlinarith [d.core.lam_lt]
+  linarith [d.core.lam_lt]
 
 noncomputable def tailRadiusThreshold (d : TailData) : ℝ :=
   max (finiteRadiusThreshold d) (releaseRadiusThreshold d)
@@ -1553,7 +1552,7 @@ theorem exists_finite_cone_threshold (P m : ℝ) (hP : 0 < P) :
   have hpow : d.core.lam ^ (10 : ℕ) ≤ d.core.lam := lambda_power_le_self d 9
   have hsmall := (lt_div_iff₀ hC).mp hlam
   have hp := mul_le_mul_of_nonneg_left hpow hC.le
-  nlinarith
+  linarith
 
 theorem exists_reset_source_threshold (K : ℝ) (hK : 0 < K) :
     ∃ lam0 : ℝ, 0 < lam0 ∧ ∀ d : TailData, d.core.lam < lam0 →
@@ -1565,7 +1564,7 @@ theorem exists_reset_source_threshold (K : ℝ) (hK : 0 < K) :
   have hpow : d.core.lam ^ (27 : ℕ) ≤ d.core.lam := lambda_power_le_self d 26
   have hc := (lt_div_iff₀ hC).mp hlam
   have hp := mul_le_mul_of_nonneg_left hpow hC.le
-  have hb : C * d.core.lam ^ (27 : ℕ) ≤ 1 / 4 := by nlinarith
+  have hb : C * d.core.lam ^ (27 : ℕ) ≤ 1 / 4 := by linarith
   calc
     resetSourceError d K = d.core.lam * (C * d.core.lam ^ (27 : ℕ)) := by
       dsimp [resetSourceError, C]; ring
@@ -1607,7 +1606,7 @@ theorem exists_tail_smallness_threshold (P m K : ℝ) (hP : 0 < P) (hK : 0 < K) 
       (lt_div_iff₀ (PulseCone.sourceConstant_pos hP m)).mp hlsource
     have hp : d.core.lam ^ (29 : ℕ) ≤ d.core.lam := lambda_power_le_self d 28
     have hm := mul_le_mul_of_nonneg_left hp (PulseCone.sourceConstant_pos hP m).le
-    nlinarith
+    linarith
   · linarith [d.h_small]
   · have hhold : d.core.holdStart = Real.exp m + 12 := by
       dsimp [OutgoingSchedule.Parameters.holdStart, OutgoingSchedule.Parameters.dropLength]

@@ -49,7 +49,7 @@ theorem weightedNorm_le_energy {s : ℕ} (N : ℕ) (hN : N+6 ≤ s) (ρ : ℝ) (
   have he := energyNorm_nonneg period N hN ρ hρ K u
   change weightedNorm period 6 N ρ u ≤ (Real.sqrt 5461/c)*energyNorm period N hN ρ K u at h
   unfold metricAmplification
-  nlinarith only [h,he]
+  linarith only [h,he]
 
 /-- The actual radius-loss sum obeys the identical fixed metric conversion. -/
 theorem weightedLoss_le_energy {s : ℕ} (N : ℕ) (hN : N+6 ≤ s) (ρ : ℝ) (hρ : 0 < ρ)
@@ -61,7 +61,7 @@ theorem weightedLoss_le_energy {s : ℕ} (N : ℕ) (hN : N+6 ≤ s) (ρ : ℝ) (
   have he := energyLoss_nonneg period N hN ρ hρ K u
   change weightedLoss period 6 N ρ u ≤ (Real.sqrt 5461/c)*energyLoss period N hN ρ K u at h
   unfold metricAmplification
-  nlinarith only [h,he]
+  linarith only [h,he]
 
 /-- Exact scalar conversion of a Sobolev forcing polynomial to metric energy and metric radius loss. -/
 theorem metric_polynomial_conversion (S0 S1 S2 D R B a E Y X Z H : ℝ)
@@ -72,8 +72,8 @@ theorem metric_polynomial_conversion (S0 S1 S2 D R B a E Y X Z H : ℝ)
     H ≤ S0*R+(S1*a)*X+(S2*a^2)*X^2+(D*a^2)*(B+X)*Z := by
   have ha0 : 0 ≤ a := by linarith
   have hsq : E^2 ≤ a^2*X^2 := by
-    simpa only [pow_two, mul_assoc, mul_left_comm, mul_comm] using mul_le_mul hE hE hE0 (mul_nonneg ha0 hX0)
-  have hBE : B+E ≤ a*(B+X) := by nlinarith only [hE, mul_le_mul_of_nonneg_right ha hB]
+    simpa only [pow_two, mul_assoc, mul_left_comm] using mul_le_mul hE hE hE0 (mul_nonneg ha0 hX0)
+  have hBE : B+E ≤ a*(B+X) := by linarith only [hE, mul_le_mul_of_nonneg_right ha hB]
   have hBY : (B+E)*Y ≤ a^2*(B+X)*Z := by
     have h := mul_le_mul hBE hY hY0 (mul_nonneg ha0 (add_nonneg hB hX0))
     exact h.trans_eq (by ring)

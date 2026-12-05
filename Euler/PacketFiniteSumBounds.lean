@@ -29,7 +29,7 @@ theorem weighted_low_high_sum_le (N : ℕ) (hN : 1 ≤ N) (κ B C₁ C₂ : ℝ)
         rw [mul_sum]
         apply sum_congr rfl
         intro n _
-        simp only [pow_succ,mul_pow]
+        simp only [pow_succ]
         ring
       _ ≤ B*(2*(κ*B)^3) := mul_le_mul_of_nonneg_left
         (sum_geometric_Ico_le (κ*B) (mul_nonneg hκ hB) hsmall _ _) hB

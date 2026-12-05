@@ -74,10 +74,10 @@ theorem L_pos_on_window {h j : ℝ} (hp : NaturalAxisRange.Parameters h j)
   have hx' : -(11 / 10 : ℝ) ≤ x ∧ x ≤ 11 / 10 := by
     simpa [window, Window.interval, neg_div] using hx
   have hs : x ^ 2 ≤ 2 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr hx'.2) (show 0 ≤ x + 11 / 10 by linarith [hx'.1])]
+    linarith [mul_nonneg (sub_nonneg.mpr hx'.2) (show 0 ≤ x + 11 / 10 by linarith [hx'.1])]
   have hh := mul_le_mul_of_nonneg_left hs hp.h_pos.le
   dsimp [NaturalAxisData.L]
-  nlinarith [hp.h_le]
+  linarith [hp.h_le]
 
 theorem denominator_ne_zero_on_real (h j : ℝ) {σ : ℝ} (hσ : 0 < σ) (x : ℝ) :
     denominator h j σ (x : ℂ) ≠ 0 := by
@@ -165,7 +165,7 @@ theorem complexField_ofReal {g a : ℝ → ℝ} {cap : ℝ}
       (realField h j σ (PressureDatum.pressure g a) k x : ℂ) := by
   cases k <;>
     simp [complexField, realField, complexD, complexL, complexU, complexH, complexW,
-      complexZ, complexChi, complexGradient, denominator, realGradient,
+      complexZ, complexChi, denominator, realGradient,
       NaturalAxisData.d, NaturalAxisData.L, NaturalAxisData.U, NaturalAxisData.H,
       NaturalAxisData.W, NaturalAxisData.Z, NaturalAxisData.chi,
       deriv_complexPressure_ofReal hp]

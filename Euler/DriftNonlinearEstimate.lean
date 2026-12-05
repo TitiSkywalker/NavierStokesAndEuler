@@ -22,7 +22,7 @@ theorem drift_loss_absorption (P M Rc ρ B E Y D : ℝ)
   have hc : 4*(P*ρ⁻¹+8*Rc*M*P) ≤ ((4+32*M)*P)*(ρ⁻¹+Rc) := by
     have h1 := mul_nonneg hP hRc
     have h2 := mul_nonneg (mul_nonneg hM hP) (inv_nonneg.mpr hρ.le)
-    nlinarith only [h1,h2]
+    linarith only [h1,h2]
   calc
     _ ≤ (P*ρ⁻¹+8*Rc*M*P)*(4*(B+E))*Y :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hD ha) hY
@@ -87,7 +87,7 @@ theorem correctionForcing_polynomial {s : ℕ} (hs : 6 ≤ s) {A : SmoothCoeffic
       4*(B0+weightedNorm period 6 N ρ e) := by
     have h := (weightedDriftNorm_add_le period 6 N (by omega : N+6 ≤ s+1) ρ hρ (velocityMap L) z e).trans
       (add_le_add hb heD)
-    nlinarith only [h,hB0]
+    linarith only [h,hB0]
   have hraw := EulerDriftCorrectionForcing.correctionForcing_uniform_bound period hs KG KG0 κ m c hc hpos
     N hN ρ Rc M B hρ hRc hM hbase5 hbase6 hsmall hcoeff hG hG0 L hL (z+e) e f
   have hloss : (productConstant period 3*ρ⁻¹+8*Rc*M*productConstant period 3)*

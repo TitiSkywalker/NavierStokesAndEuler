@@ -34,13 +34,12 @@ theorem divergence_weighted {χ : Space → ℝ} {v : Space → Space}
       (fderiv ℝ (fun y => χ y • v y) x (coordinateVector i)) = _
     rw [fderiv_fun_smul (hχ.differentiable (by simp) x)
       (hv.differentiable (by simp) x)]
-    simp only [_root_.add_apply, _root_.smul_apply,
-      ContinuousLinearMap.smulRight_apply, map_add, map_smul, smul_eq_mul,
+    simp only [_root_.add_apply, ContinuousLinearMap.smulRight_apply, map_add, map_smul, smul_eq_mul,
       spatialPartial]
     rfl
   simp_rw [hpartial]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, fderiv_apply_eq_sum]
-  simp only [spatialPartial]
+  simp only
   rw [add_comm]
   congr 1
   apply Finset.sum_congr rfl

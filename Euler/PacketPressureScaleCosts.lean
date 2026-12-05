@@ -46,7 +46,7 @@ def badCostSpec (Cθ CM CMn CHn c : ℝ) (hθ : 0 ≤ Cθ)
 
 theorem sigma_exponential_bound (σ x : ℝ) (hσ : 0 < σ) (hσx : σ*x ≤ 2) :
     exp (-(1/(4*σ))) ≤ exp (-x/8) := by
-  have hdiv : x/8 ≤ 1/(4*σ) := (le_div_iff₀ (by positivity : 0 < 4*σ)).2 (by nlinarith)
+  have hdiv : x/8 ≤ 1/(4*σ) := (le_div_iff₀ (by positivity : 0 < 4*σ)).2 (by linarith)
   apply exp_le_exp.mpr
   linarith only [hdiv]
 
@@ -102,7 +102,7 @@ theorem badCost_bound (J : ℕ) (hJ : 3 ≤ J) (Cθ CM CMn CHn c : ℝ)
       exp (-(1/8)*(x n/j^0)+((degree : ℝ)*c+2)*z) := by
     rw [← exp_nat_mul,← exp_nat_mul,← exp_add,← exp_add]
     congr 1
-    simp only [pow_zero,div_one]
+    simp only [pow_zero]
     ring
   let B := 2*CM*badConstant*(4+CMn+CHn)^degree*(2*Cθ)^5
   calc
@@ -110,7 +110,7 @@ theorem badCost_bound (J : ℕ) (hJ : 3 ≤ J) (Cθ CM CMn CHn c : ℝ)
         (badConstant*((4+CMn+CHn)*exp (c*z))^degree*(2*Cθ*j^2*(x n)^2)^5*exp (-x n/8)) := hfirst
     _ = B*j^10*(x n)^10*((exp z)^2*(exp (c*z))^degree*exp (-x n/8)) := by
       dsimp [B]
-      simp only [mul_pow,← pow_mul]
+      simp only [mul_pow]
       ring
     _ = B*j^10*(x n)^10*exp (-(1/8)*(x n/j^0)+((degree : ℝ)*c+2)*z) := by rw [hexp]
     _ ≤ badCoefficient Cθ CM CMn CHn*j^10*(x n)^10*
@@ -119,7 +119,7 @@ theorem badCost_bound (J : ℕ) (hJ : 3 ≤ J) (Cθ CM CMn CHn c : ℝ)
       change B ≤ 1+B
       linarith
     _ = badCost J Cθ CM CMn CHn c x n := by
-      simp only [badCost,monomialCost,j,z,p,rpow_zero,pow_zero,div_one]
+      simp only [badCost,monomialCost,j,z,p,rpow_zero,pow_zero]
 
 theorem goodCost_bound (J : ℕ) (hJ : 1 ≤ J) (X CM M δ hchild : ℝ)
     (hM : 0 ≤ CM) (hδ : 0 ≤ δ) (hh : 0 ≤ hchild)
@@ -166,7 +166,7 @@ theorem parameters_le_source_exponential (J D : ℕ) (hJ : 3 ≤ J) (X c : ℝ)
     calc
       _ ≤ z := div_le_div_of_nonneg_left hxp.le (by positivity)
         (pow_le_pow_right₀ hp (by decide : 4 ≤ 7))
-      _ ≤ c*z := by nlinarith only [mul_le_mul_of_nonneg_right hc hz]
+      _ ≤ c*z := by linarith only [mul_le_mul_of_nonneg_right hc hz]
   exact parameter_sum_le K Ti Hi cm ch CMn CHn (exp (c*z))
     (one_le_exp (mul_nonneg (zero_le_one.trans hc) hz)) hK' hTi' hHi hcm hch hMn hHn
 

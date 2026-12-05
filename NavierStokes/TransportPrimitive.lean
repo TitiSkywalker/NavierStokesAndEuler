@@ -52,8 +52,7 @@ noncomputable def parameterDerivative (g : H × ℝ → G) (z : H × ℝ) : H �
   (fderiv ℝ g z).comp (ContinuousLinearMap.inl ℝ H ℝ)
 
 theorem parameterDerivative_contDiff {g : H × ℝ → G} (hg : ContDiff ℝ ∞ g) :
-    ContDiff ℝ ∞ (parameterDerivative g) := by
-  exact (hg.fderiv_right (by simp)).clm_comp contDiff_const
+    ContDiff ℝ ∞ (parameterDerivative g) := (hg.fderiv_right (by simp)).clm_comp contDiff_const
 
 theorem parameter_hasFDerivAt {g : H × ℝ → G} (hg : ContDiff ℝ ∞ g)
     (x : H) (u : ℝ) :
@@ -523,7 +522,7 @@ theorem pastIntegral_eq_radialInterval {a b M : ℝ} {v : E} {f : ℝ × E → F
       (fun u => f (u + z.1, z.2 + (M * ((u + z.1) - z.1)) • v)) := by
     funext u
     congr 1
-    ext <;> simp [shift, add_comm]
+    ext <;> simp [add_comm]
   rw [heq]
   simpa only [sub_add_cancel, zero_add] using
     (intervalIntegral.integral_comp_add_right
@@ -537,7 +536,7 @@ theorem totalIntegral_eq_radialInterval {a b M : ℝ} {v : E} {f : ℝ × E → 
       (fun u => f (u + z.1, z.2 + (M * ((u + z.1) - z.1)) • v)) := by
     funext u
     congr 1
-    ext <;> simp [shift, add_comm]
+    ext <;> simp [add_comm]
   rw [heq]
   simpa only [sub_add_cancel] using
     (intervalIntegral.integral_comp_add_right

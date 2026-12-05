@@ -47,7 +47,7 @@ theorem gradient_transportCommutator_word (A : SmoothL2Field Space) (K N : ℝ)
     have h1 := gradientSup_advection_outer A K N hK hN (by norm_num : 1 ≤ 1)
       (by omega : n+1+l ≤ 3) (Fin.init a) (Fin.cons (a (Fin.last n)) Fin.elim0) v
     have h2 := ih (by omega : n+(l+1) ≤ 3) (Fin.init a) (Fin.cons (a (Fin.last n)) v)
-    simp only [wordField_cons,wordField_zero] at h1
+    simp only [wordField_cons] at h1
     exact (add_le_add h1 h2).trans_eq (by rw [pow_succ]; ring)
 
 theorem gradient_transportCommutator (A : SmoothL2Field Space) (K N : ℝ)
@@ -59,8 +59,7 @@ theorem gradient_transportCommutator (A : SmoothL2Field Space) (K N : ℝ)
 
 def gradientEnergyConstant : ℝ := 54*(∑ n ∈ range 4, (6 : ℝ)^n)
 
-theorem gradientEnergyConstant_nonneg : 0 ≤ gradientEnergyConstant := by
-  exact mul_nonneg (by norm_num) (sum_nonneg (fun _ _ => by positivity))
+theorem gradientEnergyConstant_nonneg : 0 ≤ gradientEnergyConstant := mul_nonneg (by norm_num) (sum_nonneg (fun _ _ => by positivity))
 
 theorem eulerRhs_word_gradient (A P : SmoothL2Field Space) (K : ℝ)
     (hK : ∀ x, ‖fderiv ℝ A.field x‖ ≤ K) (hdiv : ∀ x, divergence A.field x=0)

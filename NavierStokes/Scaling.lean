@@ -89,8 +89,8 @@ theorem reciprocal_frequency_bounds {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1
   have hs : Real.sqrt ε ≤ 1 := Real.sqrt_le_one.mpr hε₁
   constructor
   · apply (le_div_iff₀ hk).mpr
-    nlinarith
+    linarith
   · apply (div_le_iff₀ hk).mpr
-    nlinarith
+    linarith
 
 end NavierStokes.Scaling

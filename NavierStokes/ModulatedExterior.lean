@@ -349,7 +349,7 @@ theorem exists_terminal_exterior_neighborhood {h R : ℝ}
     calc
       R * q h (AxisymmetricFields.profilePoint z.1 z.2) ≤ R * b :=
         mul_le_mul_of_nonneg_left hqb.le hR
-      _ < AxisymmetricFields.radialEnergy x / 2 := by nlinarith
+      _ < AxisymmetricFields.radialEnergy x / 2 := by linarith
       _ < AxisymmetricFields.radialEnergy z.2 := hz.1
 
 /-- The incoming field is retained at every past time; the actual heat

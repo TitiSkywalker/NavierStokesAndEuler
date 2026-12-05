@@ -26,7 +26,7 @@ theorem lifted_symmetry_of_coordinates (κ : ℝ) (m : Vector3)
     ⟪L (transportDirection κ m a), b⟫_ℝ = ⟪L (transportDirection κ m b), a⟫_ℝ := by
   rw [← coordinateDirections_sum κ m a, ← coordinateDirections_sum κ m b, map_sum, map_sum]
   simp only [map_smul, sum_inner, real_inner_smul_left]
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial, Pi.star_apply]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl

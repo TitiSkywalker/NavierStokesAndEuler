@@ -29,7 +29,7 @@ theorem slope_bounds (c : Parameters) (y : ℝ) :
   have ha := mul_nonneg c.lam_pos.le h2
   have hb := mul_nonneg c.lam_pos.le (sub_nonneg.mpr h3)
   dsimp [OutgoingSchedule.slope]
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 theorem logAmplitude_bounds (c : Parameters) {y : ℝ} (hy : 0 ≤ y) :
     -y ≤ logAmplitude c.dropLength c.lam y ∧
@@ -125,7 +125,7 @@ theorem prefixM_bounds (c : Parameters) :
           (dropCoefficient_bounds c.m y).1 (Real.exp_pos _).le
         _ = _ := by ring)
   simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hup
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 theorem prefixJ_bounds (c : Parameters) :
     0 ≤ prefixJ c ∧
@@ -171,7 +171,7 @@ theorem prefixJ_bounds (c : Parameters) :
   · have hP := c.P_pos
     exact add_nonneg (by positivity) hpos
   · dsimp [K] at hup
-    nlinarith
+    linarith
 
 /-! ## Decay along the explicitly timed shaped wait -/
 
@@ -279,7 +279,7 @@ theorem wait_decay (c : Parameters) (hwait : c.wait = 60 * Real.log (1 / c.lam))
   apply Real.exp_le_exp.mpr
   rw [hwait]
   have h := mul_le_mul_of_nonneg_right (beta_small_bounds c hsmall i).2 hlog
-  nlinarith
+  linarith
 
 theorem pulseAmplitude_small (c : Parameters)
     (hwait : c.wait = 60 * Real.log (1 / c.lam)) :
@@ -293,7 +293,7 @@ theorem pulseAmplitude_small (c : Parameters)
     apply Real.exp_le_exp.mpr
     have hprod := mul_nonneg c.lam_pos.le hw
     rw [hwait] at hprod ⊢
-    nlinarith
+    linarith
   have h := mul_le_mul hhold hdec (Real.exp_pos _).le
     (mul_nonneg c.P_pos.le (Real.exp_pos _).le)
   convert! h using 1 ; dsimp [Parameters.holdStart, Parameters.dropLength] ; congr 2 ; ring_nf
@@ -375,7 +375,7 @@ theorem parameterPolynomial_derivative_bound {eta : ℝ} (heta : |eta| ≤ 1) :
   have hs : eta ^ 2 ≤ 1 := by
     have h := sq_le_sq₀ (abs_nonneg eta) (by norm_num : (0 : ℝ) ≤ 1) |>.mpr heta
     simpa using h
-  nlinarith
+  linarith
 
 theorem normalized_mass_prefix (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
     massMoment c amp eta c.pulseStart /
@@ -612,15 +612,15 @@ theorem two_row_solution_bound {k lam A0 A1 r0 r1 x0 x1 d0 d1 : ℝ}
       lam * |x1| ≤ ((1 + Real.exp 1) / k) * (|d0| + |d1|) := by
   have hA0p := hk.trans_le hA0
   have hA1p := hk.trans_le hA1
-  have h0' : x0 + r0 * x1 = d0 / A0 := (eq_div_iff hA0p.ne').mpr (by nlinarith [h0])
-  have h1' : x0 + r1 * x1 = d1 / A1 := (eq_div_iff hA1p.ne').mpr (by nlinarith [h1])
+  have h0' : x0 + r0 * x1 = d0 / A0 := (eq_div_iff hA0p.ne').mpr (by linarith [h0])
+  have h1' : x0 + r1 * x1 = d1 / A1 := (eq_div_iff hA1p.ne').mpr (by linarith [h1])
   have ha0 : |d0 / A0| ≤ |d0| / k := by
     rw [abs_div, abs_of_pos hA0p]
     exact div_le_div_of_nonneg_left (abs_nonneg _) hk hA0
   have ha1 : |d1 / A1| ≤ |d1| / k := by
     rw [abs_div, abs_of_pos hA1p]
     exact div_le_div_of_nonneg_left (abs_nonneg _) hk hA1
-  have hdx : (r0 - r1) * x1 = d0 / A0 - d1 / A1 := by nlinarith [h0', h1']
+  have hdx : (r0 - r1) * x1 = d0 / A0 - d1 / A1 := by linarith [h0', h1']
   have hdiff := abs_sub (d0 / A0) (d1 / A1)
   rw [← hdx, abs_mul, abs_of_pos (hlam.trans_le hgap)] at hdiff
   have hx1 : lam * |x1| ≤ (|d0| + |d1|) / k := by
@@ -644,7 +644,7 @@ theorem two_row_solution_bound {k lam A0 A1 r0 r1 x0 x1 d0 d1 : ℝ}
   have hid : ((1 + Real.exp 1) / k) * (|d0| + |d1|) =
       (|d0| + |d1|) / k + Real.exp 1 * ((|d0| + |d1|) / k) := by ring
   constructor <;> rw [hid]
-  · nlinarith
+  · linarith
   · nlinarith
 
 theorem normalized_solution_bound (c : Parameters) (x d : Fin 2 → ℝ)
@@ -660,9 +660,9 @@ theorem normalized_solution_bound (c : Parameters) (x d : Fin 2 → ℝ)
     (show c.lam ≤ Real.exp (2 * beta c 0) - Real.exp (2 * beta c 1) by
       linarith [separation_exponential_gap c, c.lam_pos])
     (show rowMoment (c.exponents 0) * (x 0 + Real.exp (2 * beta c 0) * x 1) = d 0 by
-      nlinarith [h0])
+      linarith [h0])
     (show rowMoment (c.exponents 1) * (x 0 + Real.exp (2 * beta c 1) * x 1) = d 1 by
-      nlinarith [h1])
+      linarith [h1])
   fin_cases j
   · exact hb.1
   · exact hb.2
@@ -738,7 +738,7 @@ theorem mainMoment_log_short (c : Parameters) (i : Fin 2) :
   intro y hy
   have hp : 11 ≤ c.lam * y := by
     have h := (div_le_iff₀ c.lam_pos).mp hy
-    nlinarith
+    linarith
   simp only [Pi.mul_apply, Function.comp_apply, id_eq]
   rw [mainPulse_zero_right hp, mul_zero]
 
@@ -747,7 +747,7 @@ theorem center_gap_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120) (i : Fin 
   have hb := (beta_small_bounds c hsmall i).1
   have hp : 0 ≤ 2 - 3 * c.lam := by linarith [c.lam_pos]
   have hm := mul_le_mul_of_nonneg_right hb hp
-  have hnum : (1 / 2 : ℝ) ≤ beta c i * (2 - 3 * c.lam) := by nlinarith
+  have hnum : (1 / 2 : ℝ) ≤ beta c i * (2 - 3 * c.lam) := by linarith
   have hdiv := div_le_div_of_nonneg_right hnum c.lam_pos.le
   have he : beta c i * (center c 0 - 11 / c.lam) =
       (beta c i * (2 - 3 * c.lam)) / c.lam := by
@@ -808,7 +808,7 @@ theorem normalized_prefixCoefficient_bound (c : Parameters) (hsmall : c.lam ≤ 
     mul_nonneg (beta_bounds c i).1.le (div_nonneg (by norm_num) c.lam_pos.le)
   have he : Real.exp (-(beta c i * center c 0)) ≤ Real.exp (-(1 / (2 * c.lam))) := by
     apply Real.exp_le_exp.mpr
-    nlinarith
+    linarith
   rw [abs_mul, abs_of_pos (Real.exp_pos _)]
   calc
     _ ≤ Real.exp (-(1 / (2 * c.lam))) * prefixBound c.P c.m i :=
@@ -879,7 +879,7 @@ theorem inverse_square_exp_absorption {lam : ℝ} (hlam : 0 < lam) :
     norm_num only [Nat.cast_ofNat] at hsq
     rw [ht', he'] at hsq
     have h := (div_le_iff₀ (by positivity : 0 < 64 * lam ^ 2)).mp hsq
-    nlinarith
+    linarith
   have hprod := mul_le_mul_of_nonneg_right hfac (Real.exp_pos (-(1 / (2 * lam)))).le
   have hsum : 1 / (4 * lam) + -(1 / (2 * lam)) = -(1 / (4 * lam)) := by ring
   calc

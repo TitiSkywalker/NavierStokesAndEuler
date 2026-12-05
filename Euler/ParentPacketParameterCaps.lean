@@ -29,11 +29,11 @@ theorem boundary_parameter_bound (CM Bc L X : ℝ) (hX : 1 ≤ X)
     (hBc : Bc ≤ CM*X^1000+2) (hL : L=boundaryLocalizationC1*Bc+1) :
     L ≤ boundaryConstant CM*X^1000 := by
   have hp : 1 ≤ X^1000 := one_le_pow₀ hX
-  have hb : Bc ≤ (CM+2)*X^1000 := by nlinarith only [hBc,hp]
+  have hb : Bc ≤ (CM+2)*X^1000 := by linarith only [hBc,hp]
   have h := mul_le_mul_of_nonneg_left hb boundaryLocalizationC1_nonneg
   rw [hL]
   unfold boundaryConstant
-  nlinarith only [h,hp]
+  linarith only [h,hp]
 
 end EulerParentPacketParameterCaps
 
@@ -69,10 +69,10 @@ theorem selected_terminal_bound (hH : 1 ≤ P.shear) :
   have hEmb := embeddingCost_nonneg
   have hFcap : frameAmplitude L.K ≤ (1+embeddingCost)*L.K^2 := by
     unfold frameAmplitude gradientAmplitude
-    nlinarith only [hK2]
+    linarith only [hK2]
   have hFsquare := pow_le_pow_left₀ (frameAmplitude_nonneg L.K) hFcap 2
   have hIcap : D.inverseBound ≤ (1+3*(1+embeddingCost)^2)*L.K^4 := by
-    nlinarith only [hInv,hFsquare,hK4]
+    linarith only [hInv,hFsquare,hK4]
   have hAct : 0 ≤ 8*(activationConstant G.CM G.CH+1) := by
     unfold activationConstant
     positivity [G.CH_nonneg]

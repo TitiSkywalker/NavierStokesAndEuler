@@ -122,7 +122,7 @@ theorem absoluteLiftTZ_cylindricalPoint (h a : ℝ) (j : PolarCharts.Index) (n :
       PhysicalMeanJetBounds.physicalPoint h w := by
   simp only [PhysicalResidualTZ.absoluteLiftTZ, PhysicalResidualBridge.absoluteLift,
     cylindricalPoint_time, cylindricalPoint_radius, cylindricalPoint_axial,
-    PhysicalResidualTZ.swapSlow_apply, PhysicalMeanJetBounds.physicalPoint,
+    PhysicalMeanJetBounds.physicalPoint,
     PhysicalGraphBounds.radialProfile, PhysicalGraphBounds.radiusPower_eq]
   rfl
 

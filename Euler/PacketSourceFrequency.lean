@@ -65,7 +65,7 @@ theorem smallPower_le_exp_sqrt (k : ℝ) (hk : 0 < k) :
   rw [Real.rpow_def_of_pos hk]
   apply Real.exp_le_exp.mpr
   rw [hlog] at hl
-  nlinarith only [hl,hs]
+  linarith only [hl,hs]
 
 theorem correction_guards (C T D ρ0 k : ℝ) (hk : 1 ≤ k) (hρ : 0 < ρ0)
     (hX : 64 ≤ expansion k) (hlog : 1 ≤ Real.log k)
@@ -81,9 +81,9 @@ theorem correction_guards (C T D ρ0 k : ℝ) (hk : 1 ≤ k) (hρ : 0 < ρ0)
     linarith
   · apply radius_decay C T D ρ0 k (expansion k) hk0
     · have hh := (div_le_iff₀ hρ).mp (hdrift.trans (smallPower_le_frequency k hk))
-      nlinarith only [hh]
+      linarith only [hh]
     · have hh := (div_le_iff₀ hρ).mp (herror.trans (smallPower_le_exp_sqrt k hk0))
-      nlinarith only [hh]
+      linarith only [hh]
 
 /-- Every finite list of fixed source costs fits the required very small
 power after one sufficiently large frequency choice. -/

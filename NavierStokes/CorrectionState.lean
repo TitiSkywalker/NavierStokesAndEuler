@@ -281,7 +281,7 @@ theorem graphOperators_dr (r : ReconstructionData) (epsilon fast : ℕ → ℝ)
     simp [PressureStream.radialVector, PressureStream.physicalSpeed, mul_comm]
   rw [PressureStream.graphDr, ← he, map_add, map_smul]
   simp [graphOperators, MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
-    smul_eq_mul, mul_assoc]
+    mul_assoc]
 
 theorem graphOperators_dz (r : ReconstructionData) (epsilon fast : ℕ → ℝ)
     (axial slowTime : S × PressureStream.Plane) (temporal : PressureStream.Plane)

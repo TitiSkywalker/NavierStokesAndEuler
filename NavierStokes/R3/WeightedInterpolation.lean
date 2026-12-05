@@ -142,8 +142,8 @@ theorem cutoff_interpolation
           comparisonLpNorm 6 (fun x => (φ x ^ 4) • w x) ^ ((k : ℝ) / 4) := by
   apply memLp_and_lpNorm_le_rpow_mul hw hweighted ((hφm.pow k).smul hw.1)
       (by norm_num) (by norm_num) hr ha hb
-  · simpa using hra
-  · simpa using hab
+  · exact hra
+  · exact hab
   · exact Filter.Eventually.of_forall fun x => (norm_weight_pow_eq (hφ x) (w x) k).le
 
 /-- `φ w` belongs to `L^(12/5)` with the exact endpoint interpolation bound. -/
@@ -209,12 +209,11 @@ theorem cutoff_transport_bound
     ring
   have hint : Integrable (fun x => φ x ^ 6 * ‖w x‖ ^ 3) volume := by
     have hi := hmem.integrable_norm_rpow (by norm_num) (by norm_num)
-    exact hi.congr (Filter.Eventually.of_forall fun x => by simpa using hid x)
+    exact hi.congr (Filter.Eventually.of_forall fun x => hid x)
   refine ⟨hint, ?_⟩
   calc
     (∫ x : Space, φ x ^ 6 * ‖w x‖ ^ 3) =
-        (∫ x : Space, ‖(φ x ^ 2) • w x‖ ^ (3 : ℝ)) := by
-      exact integral_congr_ae (Filter.Eventually.of_forall fun x => (hid x).symm)
+        (∫ x : Space, ‖(φ x ^ 2) • w x‖ ^ (3 : ℝ)) := integral_congr_ae (Filter.Eventually.of_forall fun x => (hid x).symm)
     _ = comparisonLpNorm 3 (fun x => (φ x ^ 2) • w x) ^ (3 : ℝ) := by
       simpa using integral_norm_rpow_eq_lpNorm_rpow (by norm_num) hmem
     _ ≤ (comparisonLpNorm 2 w ^ (1 / 2 : ℝ) *

@@ -32,7 +32,7 @@ theorem forced_gronwall_weighted {T C : ℝ} {E E' : ℝ → ℝ}
   have hgderiv (t : ℝ) (ht : t ∈ Ioo 0 T) : HasDerivAt G (G' t) t := by
     have hexp := (hasDerivAt_id t).neg.exp
     convert! hexp.mul ((hderiv t ht).add_const C) using 1
-    try dsimp [G, G']
+    try dsimp [G]
     ring
   have hG : AntitoneOn G (Icc 0 T) := by
     apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T) hgcont

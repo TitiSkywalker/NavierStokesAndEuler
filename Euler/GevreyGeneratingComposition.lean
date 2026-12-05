@@ -122,7 +122,7 @@ theorem generatingSum_taylorComp_le
   have he := generating_sum_le_polynomial P Q N (normalizedJet P) (fun j => B*R^j)
     (fun j _ => by unfold normalizedJet; positivity) hb
     (fun j _ => (hP j).le)
-    (fun j hj => by simpa only [mul_comm, mul_left_comm, mul_assoc] using hQ j hj) z hz
+    (fun j hj => by simpa only [mul_comm, mul_left_comm] using hQ j hj) z hz
   have hg : (jetPolynomial N (normalizedJet P)).eval z = generatingSum P N z :=
     jetPolynomial_eval N (normalizedJet P) z
   change generatingSum (Q.taylorComp P) N z ≤ _ at he

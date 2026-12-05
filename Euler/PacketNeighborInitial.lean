@@ -43,7 +43,7 @@ theorem scaledVelocity_initial_difference_le {m v x y : ℝ → Space}
     |scaledVelocity m v x t₀ a ε 0 0-scaledVelocity m v y t₀ a ε 0 0|+
       |scaledVelocity m v x t₀ a ε 0 1-scaledVelocity m v y t₀ a ε 0 1| ≤ 2*D/ε := by
   simpa [scaledVelocity, movingVelocity, physicalTime, normalizedFrame, frame,
-    velocityScale, Fin.ext_iff] using
+    velocityScale] using
       frame_pair_difference_le (unit_norm hm0) (unit_norm hv0) hε hε1 hxy
 
 theorem scaled_inner_difference_le {p x y : Space} {b D : ℝ}
@@ -71,8 +71,7 @@ theorem scaledRay_initial_difference_le {m v x y : ℝ → Space} {s₀ t₀ a �
   have hall := add_le_add (add_le_add (hpn.trans hden) hqn) (hnn.trans hden)
   have hthree : D/(s₀*ε)+D/(s₀*ε)+D/(s₀*ε) = 3*D/(s₀*ε) := by ring
   rw [hthree] at hall
-  simpa [norm3, scaledRay, movingRay, physicalTime, normalizedFrame, frame, rayScale,
-    Fin.ext_iff] using hall
+  simpa [norm3, scaledRay, movingRay, physicalTime, normalizedFrame, frame, rayScale] using hall
 
 /-- A physical initial-ray error around the chosen normal becomes the
 source's scaled ray error with the fixed factor `(s₀ ε)⁻¹`. -/

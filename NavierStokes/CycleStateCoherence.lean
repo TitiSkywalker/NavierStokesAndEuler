@@ -84,8 +84,7 @@ theorem sum_eq_mul_sum_of_support {ι : Type*} (s t : Finset ι) (a : ℝ)
   classical
   have hs : (∑ i ∈ s, f i) = ∑ i ∈ s ∪ t, f i := by
     exact Finset.sum_subset (Finset.subset_union_left) (fun i _ hi => hf i hi)
-  have ht : (∑ i ∈ t, g i) = ∑ i ∈ s ∪ t, g i := by
-    exact Finset.sum_subset (Finset.subset_union_right) (fun i _ hi => hg i hi)
+  have ht : (∑ i ∈ t, g i) = ∑ i ∈ s ∪ t, g i := Finset.sum_subset (Finset.subset_union_right) (fun i _ hi => hg i hi)
   rw [hs, ht, Finset.mul_sum]
   exact Finset.sum_congr rfl (fun i _ => he i)
 

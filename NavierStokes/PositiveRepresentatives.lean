@@ -439,7 +439,7 @@ theorem representative_mem_cell (K : Set Slow) (L : ActiveLabel K) :
   have hr := PrimaryRepresentatives.nativeMask_tsupport_subset L.property.1 L.val.2
     (representative_mem_tsupport K L)
   refine ⟨gridBox_two_subset_openGrid L.property.1 L.val.2 (fun j => ?_), representative_time_pos K L⟩
-  exact (hr j).trans (by nlinarith)
+  exact (hr j).trans (by linarith)
 
 theorem enlarged_positive_subset_cell {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
     PrimaryRepresentatives.gridBox n k 2 ∩ positiveTime ⊆ positiveCell n k :=

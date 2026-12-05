@@ -224,7 +224,7 @@ theorem exists_slotSystem (D h : ℝ) (hh : 0 ≤ h) (vr vt : Plane) :
   refine ⟨⟨r, hr, ?_, ?_⟩⟩
   · intro L x hx y hy hxy
     exact hinj 0 (Nat.zero_le _) (SlotColoring.color L) x hx y hy
-      (by simpa using quotient_eq_torusEq hxy)
+      (quotient_eq_torusEq hxy)
   · intro L M hLM
     have hc := SlotColoring.color_proper D hLM
     have hd := SlotColoring.nativeIndex_gap h hh hLM.left_positive hLM.right_positive

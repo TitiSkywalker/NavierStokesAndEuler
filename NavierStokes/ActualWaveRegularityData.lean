@@ -389,8 +389,7 @@ theorem target_zero_outside {p : PhaseCalculus.Slow}
   have ha := PrimaryTargetBounds.leftRadius_pos ActualPrimary.nominal
   have hb := PrimaryTargetBounds.rightRadius_pos ActualPrimary.nominal
   have hasq : (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)^2 =
-      2 * NominalConeAssembly.activeLeft ActualPrimary.nominal := by
-    exact Real.sq_sqrt (mul_pos (by norm_num) (NominalConeAssembly.activeLeft_pos _)).le
+      2 * NominalConeAssembly.activeLeft ActualPrimary.nominal := Real.sq_sqrt (mul_pos (by norm_num) (NominalConeAssembly.activeLeft_pos _)).le
   have hbsq : (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)^2 =
       2 * NominalConeAssembly.activeRight ActualPrimary.nominal := by
     exact Real.sq_sqrt (mul_pos (by norm_num) (LeadingStressWeights.activeRight_pos _)).le
@@ -1223,7 +1222,7 @@ theorem particular_native_normal (l : ActualParticularStageControls.Label B N0) 
       ActualSignedStageControls.fullStrip n) hp
   simp only [ActualParticularStageControls.background, ActualParticularStageControls.directions,
     ActualSignedStageControls.parameters, LinearWaveBounds.WaveCoefficients.normal,
-    ParticularWaveBounds.reindexCoefficients, ParticularWaveBounds.reindex_radialField, nativeToFull_eq] at he ⊢
+    ParticularWaveBounds.reindexCoefficients, ParticularWaveBounds.reindex_radialField] at he ⊢
   exact he
 
 theorem particular_geometry_smooth (l : ActualParticularStageControls.Label B N0) (n : ℕ) :
@@ -1424,8 +1423,7 @@ theorem particular_mode_smooth :
       simp only [vectorMode, HarmonicCalculus.mode, hy, Pi.zero_apply, zero_mul]
       rfl
   exact hs.comp ActualWaveRegularity.particularChart.contDiff.contDiffOn
-    (fun x hx => by simp only [ActualWaveRegularity.nativeDomain, mem_preimage,
-      LinearIsometryEquiv.symm_apply_apply]; exact hx)
+    (fun x hx => by simp only [ActualWaveRegularity.nativeDomain, mem_preimage]; exact hx)
 
 include hz in
 theorem particular_mode_support :
@@ -1540,8 +1538,7 @@ theorem particular_mode_periodic
         (radial_deck (l.2,l.1) n m (ActualWaveRegularity.particularChart.symm v) (mem_univ _))
       simp only [ActualParticularStageControls.canonicalParameters, ActualParticularStageControls.directions,
         ParticularWaveBounds.reindex_radialField, ParticularWaveBounds.reindexVector,
-        nativeToFull_eq, map_add, LinearIsometryEquiv.symm_symm,
-        LinearIsometryEquiv.symm_apply_apply] at hh ⊢
+        nativeToFull_eq, map_add, LinearIsometryEquiv.symm_apply_apply] at hh ⊢
       exact hh
     have hp : ActualWaveRegularity.TranslationOn
         (ActualWaveRegularity.nativeDomain ActualWaveRegularity.particularChart ActualPrimary.standardRegion)
@@ -1645,7 +1642,7 @@ theorem zero_on_radial_faces {E : Type} [NormedAddCommGroup E] {f : FullPoint �
     apply hz (line r) hx
     intro hm
     have hR : r ≤ ell * PrimaryTargetBounds.rightRadius ActualPrimary.nominal := by
-      simpa only [mul_comm, Set.mem_Iic] using (div_le_iff₀ hell).mp hm.2
+      simpa only [mul_comm] using (div_le_iff₀ hell).mp hm.2
     exact (not_lt_of_ge hR) hr
   change (f ∘ line) x.1.1 = 0
   rcases not_and_or.mp ho with hleft | hright
@@ -1835,8 +1832,7 @@ theorem particular_coefficient_translations (l : ActualParticularStageControls.L
       (radial_deck (l.2,l.1) n m (ActualWaveRegularity.particularChart.symm z) (mem_univ _))
     simp only [p, v, ActualParticularStageControls.canonicalParameters, ActualParticularStageControls.directions,
       ParticularWaveBounds.reindex_radialField, ParticularWaveBounds.reindexVector,
-      nativeToFull_eq, map_add, LinearIsometryEquiv.symm_symm,
-      LinearIsometryEquiv.symm_apply_apply] at hh ⊢
+      nativeToFull_eq, map_add, LinearIsometryEquiv.symm_apply_apply] at hh ⊢
     exact hh
   have hΦ : ActualWaveRegularity.TranslationOn Ω v (a.background.phase n) := by
     intro z _

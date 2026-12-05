@@ -141,12 +141,12 @@ theorem exists_scales (c B : ℝ) (hc : 0 ≤ c) : Nonempty (Scales c B) := by
   have hδgeometry : 1000000*geometryConstant*δ ≤ 1 := by
     have hg : 0 < 1000000*geometryConstant := by positivity [geometryConstant_one]
     have hh := (le_div_iff₀ hg).mp (hδη.trans hηgeom)
-    nlinarith only [hh]
+    linarith only [hh]
   have hδrenew : 2*(1+errorConstant frameConstant)*δ ≤ 1/4 := by
     have hg : 0 < 8*(1+errorConstant frameConstant) := by
       positivity [errorConstant_nonneg frameConstant]
     have hh := (le_div_iff₀ hg).mp (hδη.trans hηrenew)
-    nlinarith only [hh]
+    linarith only [hh]
   have hevent : ∀ᶠ X : ℝ in atTop,
       X₀ ≤ X ∧ 48000 ≤ X ∧ FirstScaleGuards J D X ∧
       (∀ n, UniversalFrequency (frequency J X n)) ∧

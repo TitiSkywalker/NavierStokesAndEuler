@@ -69,13 +69,13 @@ theorem norm_coverEquiv_symm_le (y : TorusInverse.Plane) :
     apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 14)).mpr
     have ha := abs_sub (5 * y.1) y.2
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 5)] at ha
-    nlinarith [norm_nonneg y]
+    linarith [norm_nonneg y]
   have hY : |x.2| ≤ ‖y‖ := by
     rw [hy, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 14)]
     apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 14)).mpr
     have ha := abs_sub (3 * y.2) y.1
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)] at ha
-    nlinarith [norm_nonneg y]
+    linarith [norm_nonneg y]
   exact max_le hX hY
 
 theorem norm_coverPower_symm_le (d : ℕ) (y : TorusInverse.Plane) :

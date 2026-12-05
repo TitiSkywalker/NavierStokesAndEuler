@@ -54,7 +54,7 @@ theorem profile_eventually_zero {v : ℝ} (hv : 1 / 3 < |v - 1 / 2|) :
   apply notMem_tsupport_iff_eventuallyEq.mp
   change v ∉ tsupport (profileBump : ℝ → ℝ)
   rw [profileBump.tsupport_eq]
-  simpa [Metric.mem_closedBall, Real.dist_eq, profileBump] using (not_le.mpr hv)
+  simpa [Real.dist_eq, profileBump] using (not_le.mpr hv)
 
 theorem profile_iteratedDeriv_compact (m : ℕ) :
     HasCompactSupport (iteratedDeriv m profile) := by
@@ -142,12 +142,12 @@ theorem gaussian_beats_Q_power {c : ℝ} (hc : 0 < c) (p : ℕ) (N : ℝ) :
     suffices A * (n : ℝ) - c / 2 * (n : ℝ) ^ 2 ≤ K by linarith
     dsimp [K]
     apply (le_div_iff₀ hc2).2
-    nlinarith
+    linarith
   have hexp : Real.exp (-c * ChartScales.S n) ≤
       Real.exp (-(c / 2) * ChartScales.S n) * Real.exp K * ChartScales.Q n ^ N := by
     rw [Q_rpow_eq_exp, ← Real.exp_add, ← Real.exp_add]
     apply Real.exp_le_exp.2
-    dsimp [ChartScales.S, A] at *
+    dsimp [ChartScales.S] at *
     linarith
   calc
     _ ≤ (1 + ChartScales.S n) ^ p *
@@ -164,7 +164,7 @@ theorem gaussian_beats_Q_power {c : ℝ} (hc : 0 < c) (p : ℕ) (N : ℝ) :
 theorem gaussian_length_comparison {c κ L S : ℝ} (hc : 0 ≤ c) (hL : κ * S ≤ L) :
     Real.exp (-(c / 25) * L) ≤ Real.exp (-(c * κ / 25) * S) := by
   apply Real.exp_le_exp.2
-  nlinarith [mul_le_mul_of_nonneg_left hL hc]
+  linarith [mul_le_mul_of_nonneg_left hL hc]
 
 /-! ## The actual cutoff products and all their stripped derivatives -/
 

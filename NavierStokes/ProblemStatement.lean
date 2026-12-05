@@ -118,8 +118,7 @@ point, where the ordinary derivatives in the equation are evaluated. -/
 theorem smooth_at_interior {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {g : SpaceTime → V} (hg : ContDiffOn ℝ ∞ g preSingularDomain)
     {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (x : Space) :
-    ContDiffAt ℝ ∞ g (t, x) := by
-  exact hg.contDiffAt (prod_mem_nhds (Ico_mem_nhds ht.1 ht.2) Filter.univ_mem)
+    ContDiffAt ℝ ∞ g (t, x) := hg.contDiffAt (prod_mem_nhds (Ico_mem_nhds ht.1 ht.2) Filter.univ_mem)
 
 /-- The residual definition reduces to zero for zero velocity and pressure. -/
 @[simp] theorem zero_residual (t : ℝ) (x : Space) :

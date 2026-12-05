@@ -26,7 +26,7 @@ theorem linearLag_le_constant {r b : ℝ → ℝ} (hr : Continuous r) (hb : Cont
     {q₀ B y : ℝ} (hy : 0 ≤ y) (hq : q₀ ≤ B)
     (hs : ∀ t ∈ Icc (0 : ℝ) y, b t ≤ r t * B) : linearLag r b q₀ y ≤ B := by
   have h := linearLag_lower_barrier hr hb.fun_neg (q₀ := -q₀) (β := -B) (κ := 0) hy
-    (by linarith) (fun t ht => by have := hs t ht; nlinarith)
+    (by linarith) (fun t ht => by have := hs t ht; linarith)
   rw [linearLag_neg] at h
   linarith
 
@@ -39,7 +39,7 @@ theorem linearLag_abs_le {r b : ℝ → ℝ} (hr : Continuous r) (hb : Continuou
   have h := linearLag_lower_barrier hr hb (β := -B) (κ := 0) hy
     (by have := (abs_le.mp hq).1; linarith) (fun t ht => by
       have := (abs_le.mp (hs t ht)).1
-      nlinarith)
+      linarith)
   linarith
 
 theorem angularSource_abs_bound (c : Parameters) {h y η : ℝ} (hh : 0 ≤ h)
@@ -54,26 +54,26 @@ theorem angularSource_abs_bound (c : Parameters) {h y η : ℝ} (hh : 0 ≤ h)
       (transportW_bounds c hh hh1 hy hη).2.trans (by norm_num)⟩
   have hk := dropCoefficient_bounds c.m y
   have hsq := parameter_square_le_one hη
-  have hd : 0 ≤ d η ∧ d η ≤ 1 := by unfold d; constructor <;> nlinarith [sq_nonneg η]
+  have hd : 0 ≤ d η ∧ d η ≤ 1 := by unfold d; constructor <;> linarith [sq_nonneg η]
   have hD : 0 ≤ D h ∧ D h ≤ 1 / 2 := by unfold D; constructor <;> linarith
   have hJ := eta_shapeGradient_bounds hη
   have hcoef : |1 - 2 * dropCoefficient c.m y * η ^ 2| ≤ 9 := by
     have hp := mul_le_mul hk.2 hsq (sq_nonneg η) (by norm_num : (0 : ℝ) ≤ 4)
     apply abs_le.mpr
-    constructor <;> nlinarith [mul_nonneg hk.1 (sq_nonneg η)]
+    constructor <;> linarith [mul_nonneg hk.1 (sq_nonneg η)]
   have hfirst : |-slope c.dropLength c.lam y * transportW c h y η| ≤ 3 := by
     rw [abs_mul, abs_neg]
     exact (mul_le_mul hl hW (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)).trans_eq (by ring)
   have hsecond : |h * (1 - 2 * dropCoefficient c.m y * η ^ 2)| ≤ 9 / 100 := by
     rw [abs_mul, abs_of_nonneg hh]
     have hb := mul_le_mul hh1 hcoef (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1 / 100)
-    nlinarith
+    linarith
   have hbase : 0 ≤ D h + d η * dropCoefficient c.m y ∧ D h + d η * dropCoefficient c.m y ≤ 9 / 2 := by
     have hb := mul_le_mul hd.2 hk.2 hk.1 (by norm_num : (0 : ℝ) ≤ 1)
-    constructor <;> nlinarith [mul_nonneg hd.1 hk.1]
+    constructor <;> linarith [mul_nonneg hd.1 hk.1]
   have hthird : |(D h + d η * dropCoefficient c.m y) * η * shapeGradient η| ≤ 9 / 2 := by
-    rw [mul_assoc, abs_mul, abs_of_nonneg hbase.1, abs_of_nonneg (by nlinarith [sq_nonneg η] : 0 ≤ η * shapeGradient η)]
-    exact (mul_le_mul hbase.2 hJ.2 (by nlinarith [sq_nonneg η]) (by norm_num : (0 : ℝ) ≤ 9 / 2)).trans_eq (by ring)
+    rw [mul_assoc, abs_mul, abs_of_nonneg hbase.1, abs_of_nonneg (by linarith [sq_nonneg η] : 0 ≤ η * shapeGradient η)]
+    exact (mul_le_mul hbase.2 hJ.2 (by linarith [sq_nonneg η]) (by norm_num : (0 : ℝ) ≤ 9 / 2)).trans_eq (by ring)
   unfold angularSource
   have hs : |-slope c.dropLength c.lam y * transportW c h y η -
       h * (1 - 2 * dropCoefficient c.m y * η ^ 2) +
@@ -190,13 +190,13 @@ theorem equilibrium_bounds (v : TailData) {η : ℝ} (hh1 : v.h ≤ 1 / 100) (h�
   have hr := hold_rate_pos v.core
   have hj := eta_shapeGradient_bounds hη
   have hD : 0 ≤ D v.h ∧ D v.h ≤ 1 / 2 := by unfold D; constructor <;> linarith [v.h_pos]
-  have hprod := mul_le_mul hD.2 hj.2 (by nlinarith [sq_nonneg η]) (by norm_num : (0 : ℝ) ≤ 1 / 2)
-  have hprod0 := mul_nonneg hD.1 (show 0 ≤ η * shapeGradient η by nlinarith [sq_nonneg η])
+  have hprod := mul_le_mul hD.2 hj.2 (by linarith [sq_nonneg η]) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hprod0 := mul_nonneg hD.1 (show 0 ≤ η * shapeGradient η by linarith [sq_nonneg η])
   unfold equilibrium
   constructor
-  · exact div_nonneg (by nlinarith [v.h_small, v.h_pos]) hr.le
+  · exact div_nonneg (by linarith [v.h_small, v.h_pos]) hr.le
   · apply (div_le_iff₀ hr).mpr
-    nlinarith [v.core.lam_lt, v.h_pos]
+    linarith [v.core.lam_lt, v.h_pos]
 
 theorem holdCoefficient_bounds (c : Parameters) {h η : ℝ} (hh : 0 ≤ h)
     (hh1 : h ≤ 1 / 100) (hη : |η| ≤ 1) : 0 ≤ holdCoefficient c h η ∧ holdCoefficient c h η ≤ 4 := by
@@ -221,7 +221,7 @@ theorem angularLag_hold_error (v : TailData) {η t : ℝ} (hh1 : v.h ≤ 1 / 100
       (holdCoefficient v.core v.h η)).trans (add_le_add_left (abs_sub _ _) _)
     linarith
   have hex : Real.exp (-t) ≤ Real.exp (-(1 - v.core.lam) * t) :=
-    Real.exp_le_exp.mpr (by nlinarith [mul_nonneg v.core.lam_pos.le ht])
+    Real.exp_le_exp.mpr (by linarith [mul_nonneg v.core.lam_pos.le ht])
   rw [angularLag_hold_formula v.core v.h η ht]
   have hf : holdFormula v.core v.h η t - equilibrium v.core v.h η =
       (angularLag v.core v.h η v.core.holdStart - equilibrium v.core v.h η - holdCoefficient v.core v.h η) *
@@ -283,7 +283,7 @@ theorem holdFloor_bounds (m : ℝ) : holdFloor m ≤ coneFloor ∧ holdFloor m �
     linarith)
   have hc := coneFloor_pos
   refine ⟨?_, min_le_right _ _, by linarith⟩
-  nlinarith [mul_le_mul_of_nonneg_left he hc.le]
+  linarith [mul_le_mul_of_nonneg_left he hc.le]
 
 theorem holdSource_lower (v : TailData) {η t : ℝ} (hh1 : v.h ≤ 1 / 100)
     (hhlam : v.h ≤ v.core.lam / 4) (hη : |η| ≤ 1) (ht : 0 ≤ t) :
@@ -298,7 +298,7 @@ theorem holdSource_lower (v : TailData) {η t : ℝ} (hh1 : v.h ≤ 1 / 100)
   rw [← angularSource_hold v.core v.h η ht, angularSource,
     slope_hold v.core.dropLength_pos.le hy, dropCoefficient_hold v.core ht]
   simp only [mul_zero, add_zero, neg_neg]
-  nlinarith [mul_le_mul_of_nonneg_left hW v.core.lam_pos.le]
+  linarith [mul_le_mul_of_nonneg_left hW v.core.lam_pos.le]
 
 theorem holdFormula_eq_linearLag (c : Parameters) (h η t : ℝ) :
     holdFormula c h η t =
@@ -325,7 +325,7 @@ theorem angularLag_hold_lower (v : TailData) {η t : ℝ} (hh1 : v.h ≤ 1 / 100
       angularLag v.core v.h η v.core.holdStart := by
     have hs := mul_le_mul_of_nonneg_right hb.1 (sq_nonneg η)
     have hl := mul_le_mul_of_nonneg_left v.core.lam_lt.le hc.le
-    nlinarith
+    linarith
   have hsource : ∀ u ∈ Icc (0 : ℝ) t,
       (1 - v.core.lam) * (holdFloor v.core.m * (η ^ 2 + v.core.lam)) ≤ holdSource v.core v.h η u := by
     intro u hu
@@ -334,16 +334,16 @@ theorem angularLag_hold_lower (v : TailData) {η t : ℝ} (hh1 : v.h ≤ 1 / 100
         v.core.lam / 4 + (49 / 100) * η ^ 2 := by
       have hbη := mul_le_mul_of_nonneg_right hb.2.1 (sq_nonneg η)
       have hbLam := mul_le_mul_of_nonneg_right hb.2.1 v.core.lam_pos.le
-      nlinarith [sq_nonneg η, v.core.lam_pos]
+      linarith [sq_nonneg η, v.core.lam_pos]
     have hn : 0 ≤ holdFloor v.core.m * (η ^ 2 + v.core.lam) :=
       mul_nonneg hc.le (add_nonneg (sq_nonneg η) v.core.lam_pos.le)
-    nlinarith [mul_nonneg v.core.lam_pos.le hn]
+    linarith [mul_nonneg v.core.lam_pos.le hn]
   have hlo := linearLag_lower_barrier continuous_const
     (continuous_const.sub (continuous_const.mul (Real.continuous_exp.comp continuous_neg)))
     ht hinit hsource
   rw [angularLag_hold_formula v.core v.h η ht, holdFormula_eq_linearLag]
   have hp : -OutgoingSchedule.primitive (fun _ : ℝ => 1 - v.core.lam) t = -(1 - v.core.lam) * t := by
-    simp only [OutgoingSchedule.primitive, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+    simp only [OutgoingSchedule.primitive, intervalIntegral.integral_const, smul_eq_mul]
     ring
   rw [hp] at hlo
   convert! hlo using 1
@@ -501,12 +501,12 @@ theorem weighted_pressure_source_bound (v : TailData) {η t : ℝ}
         Real.exp (-2 * v.core.lam * t)) := by rw [weighted_angular_square_hold v.core η ht]
     _ ≤ _ := by
       have he : Real.exp (-2 * v.core.lam * t) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg v.core.lam_pos.le ht])
+        Real.exp_le_one_iff.mpr (by linarith [mul_nonneg v.core.lam_pos.le ht])
       have hp := mul_le_mul_of_nonneg_left he
         (show 0 ≤ pressureSourceBound * |η| * angular v.core.P v.core.dropLength v.core.lam (v.core.holdStart, η) ^ 2 by
           have := pressureSourceBound_pos
           positivity)
-      nlinarith
+      linarith
 
 theorem axialLag_hold_bound (v : TailData) {η t : ℝ}
     (hh1 : v.h ≤ 1 / 100) (hη : |η| ≤ 1) (ht : 0 ≤ t) (htw : t ≤ v.core.wait) :
@@ -537,7 +537,7 @@ theorem axialLag_hold_ratio_bound (v : TailData) {η t : ℝ}
   have hsecond : pressureSourceBound * E₀ ^ 2 ≤
       (pressureSourceBound * initialEnergyUpper v.core.P v.core.m) * E₀ := by
     have hp := mul_le_mul_of_nonneg_right hE.2 (mul_pos hC hE₀).le
-    nlinarith
+    linarith
   have hinside : initialAxialBound v.core.P v.core.m + t * (pressureSourceBound * E₀ ^ 2) ≤
       axialWaitConstant v.core.P v.core.m * (1 + t) * E₀ := by
     have hm := mul_le_mul_of_nonneg_left hsecond ht

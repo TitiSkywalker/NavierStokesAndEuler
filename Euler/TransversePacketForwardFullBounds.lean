@@ -66,7 +66,7 @@ theorem pressure_gradient_bound (n : ℕ) :
         (3*L.pressureAmplitude (P := P) N*A)*majorant L.R (d+2) n := by
   have h := G.scalarGradientField_normalized_bound I L.g L.positive q L.R
     (L.pressureAmplitude (P := P) N*A) (d+1) (L.pressure_bound N G I A hA d hforce hinitial) n
-  simpa only [show d+1+1=d+2 by omega,mul_assoc] using h
+  simpa only [mul_assoc] using h
 
 theorem corrector_bound (n : ℕ) :
     block standardDirection q (fun a => pathTranslate P a

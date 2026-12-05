@@ -112,7 +112,7 @@ theorem expSum_coefficients_zero :
         exact Fin.succ_ne_zero j hindex
       have hhead : c 0 = 0 := by
         have h := hz 0
-        simpa [expSum, Fin.sum_univ_succ, htail, Real.exp_ne_zero] using h
+        simpa [expSum, Fin.sum_univ_succ, htail] using h
       ext j
       exact Fin.cases hhead htail j
 

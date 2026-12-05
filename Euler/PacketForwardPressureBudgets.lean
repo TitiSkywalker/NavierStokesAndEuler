@@ -166,7 +166,7 @@ theorem forwardInitializedPressureBudget_exists (p : ℕ) :
       intro n
       have hh := initialData_common_radius D δ hδ (α • ξ) hs standardDirection
         (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) 6 hδ1 L.R hR n
-      simpa only [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_left_comm,mul_comm] using hh
+      simpa only [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_comm] using hh
     have hb := (L.primary_scalar_and_angular_grade_bound NB _ WP
       (initialData D δ hδ (α • ξ) hs) α hα hYb).2
     have hb' := hb.normalized_changeTime D.T_pos.le (α • L.g)

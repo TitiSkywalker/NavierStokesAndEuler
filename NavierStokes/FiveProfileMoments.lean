@@ -362,7 +362,7 @@ theorem normalizedMap_identity (P : Patch) (b : ℝ) (hb : GoodExponent b) (c : 
     fin_cases i <;> simp [quadraticCLM, quadraticBilin, normalizedMap]
   · ext i
     fin_cases i <;> simp [quadraticCLM, quadraticBilin, normalizedMap,
-      u, e, hUS, hES, hEP, Fin.sum_univ_two, Fin.sum_univ_three] <;> ring
+      u, e, hUS, hES, hEP, Fin.sum_univ_three] <;> ring
 
 theorem spatial_jet_bound (P : Patch) (k : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (c : Coeff) (x : ℝ),
@@ -436,7 +436,7 @@ theorem exists_normalized_repair (P : Patch) (b : ℝ) (hb : GoodExponent b) :
   have hsub : Metric.ball (0 : Coeff) ε ⊆ Metric.ball 0 (r / (4 * β)) :=
     Metric.ball_subset_ball (min_le_left _ _)
   have hC₀ : 2 * β ≤ C := by dsimp [C]; nlinarith
-  have hC₁ : D * (2 * β) ≤ C := by dsimp [C]; nlinarith
+  have hC₁ : D * (2 * β) ≤ C := by dsimp [C]; linarith
   have hzero : g 0 = 0 := by
     have hz := (hgeq 0 (Metric.mem_ball_self (div_pos hr (by positivity)))).2
     simpa only [norm_zero, mul_zero, norm_le_zero_iff] using hz
@@ -543,7 +543,7 @@ theorem physicalDensity_eq (P : Patch) (b A G : ℝ) (c : Coeff) (x : ℝ) :
     · simp [physicalDensity, physicalDebt, normalizedDensity, physicalU]
     · simp [physicalDensity, physicalDebt, normalizedDensity, physicalE, hs]
       ring
-    · simp only [physicalDensity, physicalDebt, normalizedDensity]
+    · simp only [physicalDensity, normalizedDensity]
       change physicalU P A G c x * Real.sqrt (2 * x) * physicalE P b A c x -
         G * Real.sqrt (2 * x) * (A * x ^ b) =
           Real.sqrt 2 * A ^ 2 * (x ^ (b + 1 / 2) * u P c x) +
@@ -568,7 +568,7 @@ theorem integrable_fin_vector {n : ℕ} (f : ℝ → Fin n → ℝ)
   classical
   have heq : f = fun x => ∑ i, f x i • (Pi.single i (1 : ℝ) : Fin n → ℝ) := by
     funext x j
-    simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply]
+    simp [Pi.smul_apply, Pi.single_apply]
   rw [heq]
   exact MeasureTheory.integrable_finsetSum _ (fun i _ => (hf i).smul_const (Pi.single i 1))
 
@@ -711,7 +711,7 @@ theorem normalizedDebt_eq_sum (A G : ℝ) (d : Debt) :
     normalizedDebt A G d = ∑ i, d i • normalizedDebt A G (Pi.single i 1) := by
   have h : (∑ i, d i • (Pi.single i (1 : ℝ) : Debt)) = d := by
     ext j
-    simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply]
+    simp [Pi.smul_apply, Pi.single_apply]
   have he := congrArg (normalizationLinearMap A G) h
   rw [map_sum] at he
   simp only [map_smul] at he

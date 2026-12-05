@@ -41,7 +41,7 @@ theorem physical_shear_motion_bound
   have hG0 : 0 ≤ G := by linarith
   have hscale : |ε/a| ≤ 2*ε := by
     rw [abs_div, abs_of_pos hε, abs_of_pos ha0, div_le_iff₀ ha0]
-    nlinarith only [mul_nonneg hε.le (sub_nonneg.mpr ha)]
+    linarith only [mul_nonneg hε.le (sub_nonneg.mpr ha)]
   have hBF : ∀ τ ∈ Icc 0 Θ, ∀ i j, |Bf τ i j| ≤ 4*G := by
     intro τ hτ i j
     have ht := hmap hτ
@@ -75,7 +75,7 @@ theorem physical_shear_motion_bound
     rw [abs_mul]
     calc
       _ ≤ (13*G^2)*(2*ε) := mul_le_mul hrate' hscale (abs_nonneg _) (by positivity)
-      _ ≤ 2*ε*(4*G)^2 := by nlinarith only [mul_nonneg hε.le (sq_nonneg G)]
+      _ ≤ 2*ε*(4*G)^2 := by linarith only [mul_nonneg hε.le (sq_nonneg G)]
   have hHF : ∀ τ ∈ Icc 0 Θ, HasDerivWithinAt Hf (H₁f τ) (Icc 0 Θ) τ := by
     intro τ hτ
     have ht := hmap hτ
@@ -95,7 +95,7 @@ theorem physical_shear_motion_bound
     calc
       _ ≤ (2*G*|Hf τ|)*(2*ε) := mul_le_mul hrate' hscale (abs_nonneg _) (by positivity)
       _ ≤ (4*ε*(4*G))*|Hf τ| := by
-        nlinarith only [mul_nonneg (mul_nonneg hε.le hG0) (abs_nonneg (Hf τ))]
+        linarith only [mul_nonneg (mul_nonneg hε.le hG0) (abs_nonneg (Hf τ))]
   have herr := normalized_motion_errors_within ha hε hΘ (show 1 ≤ 4*G by linarith)
     hd hsmall hBF hEF (fun τ hτ => hDF τ hτ 0 1) (fun τ hτ => hDF τ hτ 2 1)
     (fun τ hτ => hDFbound τ hτ 0 1) (fun τ hτ => hDFbound τ hτ 2 1)

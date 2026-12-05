@@ -77,8 +77,8 @@ theorem caccioppoli_weighted_bound (η ρ h : Space → ℝ) (C : ℝ)
     apply integral_mono (integrable_square_gradient_cutoff η h hcη hη hh.continuous)
       (hi.const_mul (C ^ 2))
     intro x
-    nlinarith [mul_le_mul_of_nonneg_left (hbound x) (sq_nonneg (h x))]
+    linarith [mul_le_mul_of_nonneg_left (hbound x) (sq_nonneg (h x))]
   have hc := caccioppoli_bound η h hcη hη hh hharmonic
-  nlinarith
+  linarith
 
 end EulerMeanHarmonic

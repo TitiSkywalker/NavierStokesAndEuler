@@ -107,7 +107,7 @@ theorem radial_average_sq_le_action (u : Space → Space) (hu : Continuous u) (x
   have h := norm_integral_sq_le_action (volume.restrict (Ioc (0 : ℝ) 1)) W hmem
   rw [radial_average_eq_quadratic u hu x,
     intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1)]
-  simpa [W] using h
+  simpa using h
 
 /-- The radial homotopy average preserves L², with operator norm at most two. -/
 theorem radial_average_memLp_and_energy (u : Space → Space) (hu : Continuous u)

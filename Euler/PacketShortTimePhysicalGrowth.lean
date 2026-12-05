@@ -15,7 +15,7 @@ open scoped ContDiff BoundedContinuousFunction
 theorem normal_reflection_norm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (m r : E) : ‖-r+(2*⟪m,r⟫_ℝ/‖m‖^2) • m‖ = ‖r‖ := by
   by_cases hm : m=0
-  · simp only [hm,inner_zero_left,mul_zero,zero_div,smul_zero,add_zero,norm_neg]
+  · simp only [hm,inner_zero_left,mul_zero,smul_zero,add_zero,norm_neg]
   have hn : ‖m‖^2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hm)
   have hh : ‖-r+(2*⟪m,r⟫_ℝ/‖m‖^2) • m‖^2 = ‖r‖^2 := by
     rw [norm_add_sq_real]

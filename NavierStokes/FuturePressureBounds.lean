@@ -184,9 +184,9 @@ theorem clock_le_four_angular_square (d : TailData) (y : ℝ) {eta : ℝ}
       have hdiv : (1 : ℝ) / 2 ≤ 1 / (1 + eta ^ 2) :=
         one_div_le_one_div_of_le (by positivity) (by linarith)
       simpa only [one_div] using hdiv
-    nlinarith [sq_nonneg ((1 + eta ^ 2)⁻¹ - 1 / 2)]
+    linarith [sq_nonneg ((1 + eta ^ 2)⁻¹ - 1 / 2)]
   rw [angular_square_factorization]
-  nlinarith [mul_le_mul_of_nonneg_left hk (clockWeight_pos d y).le]
+  linarith [mul_le_mul_of_nonneg_left hk (clockWeight_pos d y).le]
 
 /-- A single numerical constant, independent of every schedule parameter. -/
 noncomputable def envelopeConstant : ℝ := 5 * Real.exp (6 / 5)
@@ -405,11 +405,11 @@ theorem Pi_second_deriv_abs_le_pressure (d : TailData) (y : ℝ) {eta : ℝ}
   have h1 : |2 * (1 - eta ^ 2) / (1 + eta ^ 2) ^ 2| ≤ 2 := by
     rw [abs_of_nonneg (by positivity : 0 ≤ 2 * (1 - eta ^ 2) / (1 + eta ^ 2) ^ 2)]
     apply (div_le_iff₀ hpos).mpr
-    nlinarith [sq_nonneg eta]
+    linarith [sq_nonneg eta]
   have h2 : |8 * eta ^ 2 / (1 + eta ^ 2) ^ 2| ≤ 8 := by
     rw [abs_of_nonneg (by positivity : 0 ≤ 8 * eta ^ 2 / (1 + eta ^ 2) ^ 2)]
     apply (div_le_iff₀ hpos).mpr
-    nlinarith
+    linarith
   rw [Pi_second_deriv_eta]
   calc
     _ ≤ |(2 * (1 - eta ^ 2) / (1 + eta ^ 2) ^ 2) * futureMass d y 1 eta| +

@@ -40,7 +40,7 @@ theorem conjugate_product (p q : ℤ) :
     quadraticForm p q * quadraticForm p (-q) = (integerNorm p q : ℝ) := by
   simp only [quadraticForm, integerNorm, Int.cast_neg, Int.cast_sub,
     Int.cast_pow, Int.cast_mul, Int.cast_ofNat]
-  nlinarith [congrArg (fun x : ℝ => x * (q : ℝ) ^ 2) sqrt_two_square]
+  linarith [congrArg (fun x : ℝ => x * (q : ℝ) ^ 2) sqrt_two_square]
 
 theorem integerNorm_ne_zero (p q : ℤ) (hpq : p ≠ 0 ∨ q ≠ 0) :
     integerNorm p q ≠ 0 := by
@@ -151,11 +151,11 @@ theorem frequencyL1_le_twice_length (m n : ℤ) :
   have hm : |(m : ℝ)| ≤ frequencyLength m n := by
     apply (sq_le_sq₀ (abs_nonneg _) (frequencyLength_nonneg m n)).mp
     rw [sq_abs, hs]
-    nlinarith [sq_nonneg (n : ℝ)]
+    linarith [sq_nonneg (n : ℝ)]
   have hn : |(n : ℝ)| ≤ frequencyLength m n := by
     apply (sq_le_sq₀ (abs_nonneg _) (frequencyLength_nonneg m n)).mp
     rw [sq_abs, hs]
-    nlinarith [sq_nonneg (m : ℝ)]
+    linarith [sq_nonneg (m : ℝ)]
   unfold frequencyL1
   linarith
 

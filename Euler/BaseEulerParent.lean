@@ -154,7 +154,7 @@ theorem horizon_small (T B R : ℝ) (hT : 0 < T) (hB : 0 ≤ B) (hR : 0 ≤ R) :
   have hd : 0 < 8*(1+B*R) := by positivity
   have he := (le_div_iff₀ hd).1 (min_le_right T (1/(8*(1+B*R))))
   change horizon T B R*(8*(1+B*R)) ≤ 1 at he
-  nlinarith
+  linarith
 
 def ofInterval (T : ℝ) (hT : 0 < T)
     (A A₁ : SmoothTimeField (Icc (0 : ℝ) T) Space Space)

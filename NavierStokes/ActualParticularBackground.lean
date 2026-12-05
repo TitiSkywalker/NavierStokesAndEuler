@@ -169,7 +169,7 @@ theorem primary_phase_affine {B N0 : ℕ} (l : Label B N0) (n : ℕ)
     (PrimaryGeometryAssembly.angularMode ActualPrimary.certificate ActualPrimary.modulation
       (ActualPrimary.choice B N0).prepared l.1 l.2 : ℝ) /
       (ChartScales.carrier ActualPrimary.h n : ℝ) * θ
-  simp only [ActualPrimary.absolutePhase, mul_zero, zero_add]
+  simp only [ActualPrimary.absolutePhase, mul_zero]
   ring
 
 theorem carrier_phase {B N0 : ℕ} (b : Label B N0 → HarmonicBlock CyclePoint)

@@ -46,12 +46,12 @@ theorem compression_margin {e : ℝ} (he : e ≤ 1) :
   have hn : 0 ≤ G.ε*G.Θ*G.G^2 := by positivity [G.epsilon_pos,G.Theta_pos]
   have hd : G.d ≤ 1/16 := by
     unfold error at hbound
-    nlinarith only [hbound,hn]
+    linarith only [hbound,hn]
   have hsmall : G.ε*G.Θ*G.G^2 ≤ 1/256 := by
     unfold error at hbound
-    nlinarith only [hbound,G.d_nonneg]
+    linarith only [hbound,G.d_nonneg]
   have hg : 3*(G.G+G.d)+1 ≤ 5*G.G^2 := by
-    nlinarith only [hd,G.G_lower,sq_nonneg (G.G-1)]
+    linarith only [hd,G.G_lower,sq_nonneg (G.G-1)]
   have hprod := mul_le_mul_of_nonneg_right hg
     (mul_nonneg G.epsilon_pos.le G.Theta_pos.le)
   have htime := mul_le_mul_of_nonneg_left G.target_le_Theta G.epsilon_pos.le
@@ -60,7 +60,7 @@ theorem compression_margin {e : ℝ} (he : e ≤ 1) :
   have hstrong : 3*(G.G+G.d)+1 < G.compressionScale := by
     unfold compressionScale
     apply (lt_div_iff₀ (show 0 < 20*G.ε*G.target by positivity [G.epsilon_pos,G.target_pos])).mpr
-    nlinarith only [hprod,htarget,hsmall,G.a_lower]
+    linarith only [hprod,htarget,hsmall,G.a_lower]
   linarith only [he,hstrong]
 
 theorem nextCompression_le : G.nextCompression ≤ -G.compressionScale+3*(G.G+G.d) := by

@@ -92,7 +92,7 @@ theorem classical_uniqueness_on_Icc {ν a b : ℝ} (hν : 0 < ν)
     have hscaled := heq (ν * t)
       ⟨mul_le_mul_of_nonneg_left ht.1 hν.le, mul_le_mul_of_nonneg_left ht.2 hν.le⟩ x
     have h := congrArg (fun z : Space => ν • z) hscaled
-    simpa [rescale, smul_smul, ← mul_assoc, hν.ne'] using h
+    simpa [rescale, smul_smul, hν.ne'] using h
   · intro t ht x
     rw [rescale_divergence, hdu _ (normalized_time_mem_Ioo hν ht), mul_zero]
   · intro t ht x

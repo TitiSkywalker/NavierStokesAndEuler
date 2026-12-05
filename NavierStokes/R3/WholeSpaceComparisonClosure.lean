@@ -151,7 +151,7 @@ theorem eq_of_pressure_flux_bound {T M G CP R₀ : ℝ}
         (add_le_add hc (mul_le_mul_of_nonneg_left hlle (by norm_num : (0 : ℝ) ≤ 1 / 2)))
         (mul_le_mul_of_nonneg_left htle (by norm_num : (0 : ℝ) ≤ 1 / 2))) hple
       convert! hsum using 1
-      dsimp only [C0, C1, pressureEnvelope]
+      dsimp only [C0, pressureEnvelope]
       ring
   intro t ht x
   exact sub_eq_zero.mp (hwzero t ht x)

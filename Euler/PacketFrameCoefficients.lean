@@ -58,7 +58,7 @@ theorem velocityRate_norm_le (B : Space →L[ℝ] Space) {p q : Space}
   have hj := abs_inner_map_le B hq hq
   have h1 := norm_add_le (-B q) ((2*⟪p,B q⟫_ℝ) • p)
   have h2 := norm_add_le (-B q+(2*⟪p,B q⟫_ℝ) • p) (⟪q,B q⟫_ℝ • q)
-  simp only [norm_neg, norm_smul, Real.norm_eq_abs, hp, hq, mul_one, abs_mul,
+  simp only [norm_neg, norm_smul, Real.norm_eq_abs, hp, hq, abs_mul,
     abs_of_pos (by norm_num : (0:ℝ) < 2)] at h1 h2
   change ‖-B q+(2*⟪p,B q⟫_ℝ) • p+⟪q,B q⟫_ℝ • q‖ ≤ 4*‖B‖
   linarith only [h1, h2, hB, hi, hj]
@@ -117,7 +117,7 @@ theorem frameMatrixRate_abs_le (B B₁ : Space →L[ℝ] Space) (p q : Space)
   have h5 := abs_add_le ⟪frameRate B p q i,B (frame p q j)⟫_ℝ
     ⟪frame p q i,B₁ (frame p q j)+B (frameRate B p q j)⟫_ℝ
   unfold frameMatrixRate
-  nlinarith only [h1, h2, h3, h4, h5, hB₁j, hBr]
+  linarith only [h1, h2, h3, h4, h5, hB₁j, hBr]
 
 def primaryShear (c : ℝ) (m v : ℝ → Space) (t : ℝ) : ℝ := c*(‖m t‖*‖v t‖)
 

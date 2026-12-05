@@ -36,7 +36,7 @@ theorem normalTimeMap_vector (m mt : Space) (N : Space →L[ℝ] ℝ) (hm : m �
   apply ext_inner_right ℝ
   intro v
   rw [adjoint_inner_left, Real.inner_apply, one_mul, normalTimeMap_apply m mt N hm hN]
-  simp only [inner_sub_left, real_inner_smul_left, div_eq_mul_inv]
+  simp only [inner_sub_left, real_inner_smul_left]
   ring
 
 /-- This polynomial coefficient is exactly the derivative of −cross(m)/|m|². -/

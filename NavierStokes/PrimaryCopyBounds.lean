@@ -266,7 +266,7 @@ theorem covariance_weights_jets
     have h2 := mul_le_mul (hentry i x hx 0 1) (hentry i x hx 1 0)
       (abs_nonneg _) (zero_le_one.trans hM)
     simp only [abs_mul] at h1 h2 ⊢
-    nlinarith
+    linarith
   have hi := hD.inv hb hdet hDupper
   have hscale := (hr.pow 2).mul hi
   have hP (k l j : Fin 2) : NativeJets V w (fun i x => T i x j * H i x k l) := by
@@ -274,11 +274,10 @@ theorem covariance_weights_jets
   have hnum : NativeJets V w (fun i x => SmoothCovariance.cramerNumerator (H i x) (T i x) j) := by
     fin_cases j
     · have he := (hP 1 1 0).sub (hP 0 1 1)
-      simp only [SmoothCovariance.cramerNumerator, mul_comm] at he ⊢
+      simp only [mul_comm] at he ⊢
       exact he
     · have he := (hP 0 0 1).sub (hP 1 0 0)
-      simp only [SmoothCovariance.cramerNumerator,
-        mul_comm] at he ⊢
+      simp only [mul_comm] at he ⊢
       exact he
   apply (hnum.polynomial_mul hscale).congr
   intro i x hx
@@ -340,7 +339,7 @@ theorem pressureCoefficient_jets
     simp only [one_mul] at he
     exact he
   simpa only [TangentProjection.pressureCoefficient, inner_zero_right, add_zero,
-    real_inner_self_eq_norm_sq, div_eq_mul_inv, mul_comm] using hnum.polynomial_mul hInv
+    div_eq_mul_inv, mul_comm] using hnum.polynomial_mul hInv
 
 end Pressure
 

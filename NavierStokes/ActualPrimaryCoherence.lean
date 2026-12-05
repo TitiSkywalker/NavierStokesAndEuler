@@ -436,8 +436,7 @@ theorem frequencySlow_smoothAt (B n : ℕ) {p : PhaseCalculus.Slow}
       (x := BaseContextAssembly.insertSlow y) hyT hyR
     apply (eq_div_iff hyR.ne').mpr
     simp only [BaseContextAssembly.base, BaseContextAssembly.frequencyBase,
-      BaseContextAssembly.frequencySlow, BaseContextAssembly.insertSlow,
-      BaseContextAssembly.slowCoordinates_apply, mul_comm] at hh ⊢
+      BaseContextAssembly.frequencySlow, BaseContextAssembly.slowCoordinates_apply, mul_comm] at hh ⊢
     exact hh
   exact (hs.div contDiffAt_fst hR.ne').congr_of_eventuallyEq he
 
@@ -1622,7 +1621,7 @@ theorem periodic_value_of_polar_eq {E : Type} (f : TorusInverse.Plane → E)
     apply mul_left_cancel₀ hr
     simpa only [PolarCharts.polar,hqr] using congrArg Prod.snd hq
   obtain ⟨n,hn⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.mp (Real.Angle.cos_sin_inj hc hs)
-  have he : q.2 = θ+n*(2*Real.pi) := by nlinarith [hn]
+  have he : q.2 = θ+n*(2*Real.pi) := by linarith [hn]
   rw [← Prod.eta q,hqr,he]
   exact ((hf r).int_mul n) θ
 

@@ -35,7 +35,7 @@ theorem norm_linearization_remainder_le {E : Type*} [NormedAddCommGroup E] [Norm
     (𝕜 := ℝ) (f := f) (s := Metric.closedBall x ‖v‖) (C := M * ‖v‖)
     (φ := fderiv ℝ f x) (x := x) (y := x+v)
     (fun y _ => (hf.differentiable (by simp)) y) hbound (convex_closedBall x ‖v‖)
-    (by simp) (by simp [dist_eq_norm])
+    (by simp) (by simp)
   simpa only [add_sub_cancel_left, pow_two, mul_assoc] using H
 
 /-- Difference quotients converge with a quantitative first-order error. -/
@@ -115,7 +115,7 @@ theorem Cutoff.differenceError_support (χ : Cutoff) (R : ℝ)
   · exact differenceQuotient_support χ R hs a h hstep
   · intro x hx
     have ht := hs (Cutoff.directional_support χ a hx)
-    simp only [Metric.mem_closedBall, dist_zero_right] at ht ⊢
+    simp only [Metric.mem_closedBall] at ht ⊢
     linarith
 
 theorem Cutoff.differenceError_fderiv (χ : Cutoff) (a : Space) (h : ℝ) (x : Space) :

@@ -102,7 +102,7 @@ theorem det_forward_eq_initial (U : Evolution T hT B)
     have h := operatorJacobi (extendPath T hT U.forward) (extendPath T hT B)
       (Icc 0 T) s (by
         simpa only [extendPath, projIcc_of_mem hT hs] using hF)
-    simpa only [extendPath, projIcc_of_mem hT hs, htrace, zero_mul] using h
+    simpa only [extendPath, htrace, zero_mul] using h
   have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0) hd
     (fun s hs => by simp) (convex_Icc (0 : ℝ) T)
     (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩) t.property

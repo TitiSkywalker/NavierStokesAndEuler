@@ -73,7 +73,7 @@ theorem sigma_monotone : Monotone sigma := by
   have ha := edge_monotone hxy
   have hb := edge_monotone (show 1 - y ≤ 1 - x by linarith)
   have hcross := mul_le_mul ha hb (FlatCutoff.edge_nonneg 1 _) (FlatCutoff.edge_nonneg 1 _)
-  nlinarith
+  linarith
 
 /-! ## Smooth primitives and the single global slope -/
 
@@ -354,7 +354,7 @@ theorem intervals_separated (c : Parameters) (i j : Fin 2) (hij : i < j) :
 theorem one_lt_lower (c : Parameters) (i : Fin 2) : 1 < c.lower i := by
   have hL : 4 < c.pulseLength := by
     apply (lt_div_iff₀ c.lam_pos).mpr
-    nlinarith [c.lam_lt]
+    linarith [c.lam_lt]
   change 1 < Real.exp _
   rw [← Real.exp_zero]
   apply Real.exp_lt_exp.mpr
@@ -368,7 +368,7 @@ theorem upper_lt_end (c : Parameters) (i : Fin 2) :
 theorem main_end_lt_lower (c : Parameters) (i : Fin 2) :
     Real.exp (11 / c.lam) < c.lower i := by
   apply Real.exp_lt_exp.mpr
-  have hgap : (63 / 20 : ℝ) * c.lam < 2 := by nlinarith [c.lam_lt]
+  have hgap : (63 / 20 : ℝ) * c.lam < 2 := by linarith [c.lam_lt]
   have hgap' := (lt_div_iff₀ c.lam_pos).mpr hgap
   have hid : 13 / c.lam - 11 / c.lam = 2 / c.lam := by ring
   dsimp [lower, pulseLength]
@@ -488,7 +488,7 @@ theorem pulseRatio_zero_late (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y
     (hy : c.pulseLength ≤ y) : pulseRatio c amp (y, eta) = 0 := by
   have h13 : 13 ≤ c.lam * y := by
     have h := (div_le_iff₀ c.lam_pos).mp hy
-    nlinarith
+    linarith
   simp only [pulseRatio]
   rw [mainPulse_zero_right (by linarith : 11 ≤ c.lam * y),
     correction_zero_late c amp eta hy]

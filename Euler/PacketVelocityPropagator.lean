@@ -78,7 +78,7 @@ theorem velocity_propagator_bound_within
   have hspan : t-s ≤ Θ := by linarith only [ht, hT, hs]
   have hsmall' : 20*Θ^8*(e*Θ^12)*(t-s) ≤ 1/2 := by
     have hh := mul_le_mul_of_nonneg_left hspan (show 0 ≤ 20*e*Θ^20 by positivity)
-    nlinarith only [hh, hsmall]
+    linarith only [hh, hsmall]
   have he' : ∀ x ∈ Icc s t,
       |U₁ x-idealVelocityFirst (σ^2) x (U' x) (V' x)|+|V₁ x+U' x| ≤
         (e*Θ^12)*(|U' x|+|V' x|) := by

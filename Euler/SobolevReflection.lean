@@ -32,7 +32,7 @@ theorem reflectionArray_mem (q : ℕ) (u : SobolevSpace period q) :
   · funext t
     rw [map_smul]
     rfl
-  · simp only [pow_succ, mul_smul, neg_one_smul, smul_neg]
+  · simp only [pow_succ, mul_smul, neg_one_smul]
     rfl
 
 /-- Joint pullback reflection as a genuine bounded map of the complete Sobolev space. -/

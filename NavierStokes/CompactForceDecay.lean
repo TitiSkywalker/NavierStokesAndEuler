@@ -82,7 +82,7 @@ theorem iteratedFDeriv_eq_zero_after {f : SpaceTime → V} {T : ℝ}
   have heq' : f =ᶠ[𝓝[univ] (t, x)] (fun _ => 0) := by
     simpa only [nhdsWithin_univ] using heq
   have hj := heq'.iteratedFDerivWithin_eq heq.self_of_nhds m (𝕜 := ℝ)
-  simpa [iteratedFDerivWithin_univ, iteratedFDeriv_fun_zero] using hj
+  simpa [iteratedFDerivWithin_univ] using hj
 
 end Normed
 
@@ -94,7 +94,7 @@ def spacetimeCoordinate : Fin 4 → SpaceTime :=
   refine Fin.cases ?_ ?_ i
   · simp [spacetimeCoordinate, Prod.norm_def]
   · intro j
-    simp [spacetimeCoordinate, Prod.norm_def, coordinateVector]
+    simp [spacetimeCoordinate, coordinateVector]
 
 /-- Evaluating a full derivative on coordinate unit vectors, then taking one
 output component, is controlled by its full multilinear operator norm. -/

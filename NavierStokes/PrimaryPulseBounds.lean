@@ -144,7 +144,7 @@ noncomputable def rescaleConstant (N : ℕ) (K : ℝ) : ℝ := 2 ^ N * K ^ 2 + K
 
 theorem le_rescaleConstant (N : ℕ) (K : ℝ) : K ≤ rescaleConstant N K := by
   unfold rescaleConstant
-  nlinarith [mul_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) N) (sq_nonneg K)]
+  linarith [mul_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) N) (sq_nonneg K)]
 
 section JointEstimate
 
@@ -669,7 +669,7 @@ theorem EnvelopeJets.normalize_slot
     change max 1 (L i) ≤ (M + 1) * D.scale i
     apply max_le
     · nlinarith [D.one_le_scale i]
-    · nlinarith [hslot i, D.one_le_scale i]
+    · linarith [hslot i, D.one_le_scale i]
 
 end NormalizeSlot
 
@@ -686,7 +686,7 @@ theorem ambient_eq_synthesis (d : PrimaryODE.FrameData Q) (z : Q × ℝ) (w : St
     d.ambient z w = w 0 • synthesisColumn d 0 z + w 1 • synthesisColumn d 1 z := by
   ext i
   fin_cases i <;>
-    simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent, MovingFrameODE.pack, synthesisColumn] <;> ring
+    simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent, synthesisColumn] <;> ring
 
 theorem synthesisColumn_polynomial {D : PhaseJetBounds.Domain ι (Q × ℝ)}
     {d : ι → PrimaryODE.FrameData Q} (hd : PhaseJetBounds.FrameJets D d) (j : Fin 2) :
@@ -856,7 +856,7 @@ theorem EnvelopeJets.map {f : ι → E → F} (hf : EnvelopeJets D w f)
       have hs := pow_nonneg (zero_le_one.trans (D.one_le_scale i)) m
       have hw := hf.nonneg i x hx
       have hcw : 0 ≤ C * D.scale i ^ m * w i x := by positivity
-      nlinarith [mul_nonneg (show 0 ≤ C by linarith) (mul_nonneg hs hw)]
+      linarith [mul_nonneg (show 0 ≤ C by linarith) (mul_nonneg hs hw)]
 
 theorem EnvelopeJets.add {f g : ι → E → F}
     (hf : EnvelopeJets D w f) (hg : EnvelopeJets D w g) :

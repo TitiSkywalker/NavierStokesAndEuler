@@ -146,7 +146,7 @@ theorem complexCopyCoefficients_principal_at
     funext y
     exact hfast
   simpa only [LinearWaveBounds.WaveCoefficients.principal, complexCopyCoefficients,
-    hfast', Prod.mk.eta] using hh
+    hfast'] using hh
 
 end Particular
 

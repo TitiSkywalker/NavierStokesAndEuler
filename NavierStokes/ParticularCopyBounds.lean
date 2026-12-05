@@ -168,7 +168,7 @@ theorem localJets (hL : ∀ n, 0 < L n) (W : ℕ → P × Plane → ℝ)
         (K * s.growth n p ^ m) * (h.constant ^ N * s.growth n p ^ (h.coordinate_power * N)) := by
       gcongr
       exact hW n k p hp hcell
-    _ = _ := by unfold majorant; simp only [pow_add]; ring
+    _ = _ := by unfold majorant; simp only; ring
 
 end ModalControl
 

@@ -152,7 +152,7 @@ theorem coefficients_constant (e : D ≃ₗᵢ[ℝ] E) (a : E → ℂ) :
   ext j x
   by_cases hj : j = 0
   · subst j
-    simp [coefficients_apply, HarmonicFields.constantCoefficient]
+    simp [HarmonicFields.constantCoefficient]
   · simp [coefficients_apply, HarmonicFields.constantCoefficient, hj]
 
 theorem evaluate_pull (e : D ≃ₗᵢ[ℝ] E) (a : HarmonicFields.Coefficients E)
@@ -163,8 +163,7 @@ theorem evaluate_pull (e : D ≃ₗᵢ[ℝ] E) (a : HarmonicFields.Coefficients 
 theorem harmonicField_pull (e : D ≃ₗᵢ[ℝ] E) (a : HarmonicFields.Coefficients E)
     (k : ℝ) (Phi : E → ℝ) (kp : ℤ) (x : D × ℝ) :
     HarmonicFields.field (coefficients e a) k (fun y => Phi (e y)) kp x =
-      HarmonicFields.field a k Phi kp (cylinder e x) := by
-  exact evaluate_pull e a x.1 _
+      HarmonicFields.field a k Phi kp (cylinder e x) := evaluate_pull e a x.1 _
 
 theorem bandLimited_pull (e : D ≃ₗᵢ[ℝ] E) {a : HarmonicFields.Coefficients E} {N : ℕ}
     (ha : HarmonicFields.BandLimited a N) : HarmonicFields.BandLimited (coefficients e a) N := by
@@ -347,7 +346,7 @@ theorem ofBlock_pull (e : D ≃ₗᵢ[ℝ] E) (b : CorrectionState.HarmonicBlock
     (G A : HarmonicResidual.BlockCoefficients E) (n : ℕ) :
     HarmonicResidual.ofBlock (block e b) (blockCoefficients e G) (blockCoefficients e A) n =
       label e (HarmonicResidual.ofBlock b G A n) := by
-  simp only [HarmonicResidual.ofBlock, block, label, realCoefficients_pull]
+  simp only [HarmonicResidual.ofBlock, block, realCoefficients_pull]
   rfl
 
 /-- Exact reindexing of the stripped nonzero coefficients of the actual

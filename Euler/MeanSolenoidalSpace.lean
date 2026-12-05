@@ -27,8 +27,7 @@ theorem contDiff_gradient {φ : Space → ℝ} (hφ : ContDiff ℝ ∞ φ) :
     (hφ.fderiv_right (m := ∞) (by simp))
 
 theorem compactSupport_gradient {φ : Space → ℝ} (hφ : HasCompactSupport φ) :
-    HasCompactSupport (gradient φ) := by
-  exact (hφ.fderiv (𝕜 := ℝ)).comp_left (map_zero (toDual ℝ Space).symm)
+    HasCompactSupport (gradient φ) := (hφ.fderiv (𝕜 := ℝ)).comp_left (map_zero (toDual ℝ Space).symm)
 
 theorem gradient_memLp {φ : Space → ℝ}
     (hc : HasCompactSupport φ) (hs : ContDiff ℝ ∞ φ) :

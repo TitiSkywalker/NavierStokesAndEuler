@@ -169,7 +169,7 @@ theorem attachedVelocity_hasDerivAt (j : Fin 2) (L : Label B N0) {x : Native}
     exact (rawVelocity_hasDerivAt_on_slot j L hT (by simpa only [length_sign] using gaussian_slot L hg)).congr_of_eventuallyEq he
   · have hz (t : ℝ) : attachedRawVelocity j L (x.1,(x.2.1,t)) = 0 :=
       WaveEdgeExtension.nativeExtension_outside nominal _ hr
-    have hz' : attachedRawVelocity j L x = 0 := by simpa only [Prod.mk.eta] using hz x.2.2
+    have hz' : attachedRawVelocity j L x = 0 := by simpa only using hz x.2.2
     simp only [hz, map_zero]
     simpa [TangentProjection.projectedRhs, TangentProjection.tangentProj] using
       hasDerivAt_const x.2.2 (0 : Space)
@@ -449,7 +449,7 @@ theorem phase_germ (j : Fin 2) (L : Label B N0) (n : ℕ)
   change (ChartScales.carrier h (BaseChartJets.cellBand L) : ℝ) *
     (phases B N0 j).phase.p L = _ at hp
   filter_upwards [(coefficientPoint_smooth L n).continuous.continuousAt.eventually he] with y hy
-  simp only [chartCoefficients, absolutePhase, periodicPhase]
+  simp only [chartCoefficients, absolutePhase]
   change (_ + (ChartScales.carrier h (BaseChartJets.cellBand L) : ℝ) *
     (_ + _ - PeriodicPhaseAssembly.periodicClock (geometry j L) (clockWindow L).cutoff
       (coefficientPoint L n y).2 * _)) / (ChartScales.carrier h n : ℝ) = _
@@ -723,7 +723,7 @@ theorem copy_shear_function (j : Fin 2) (L : Label B N0) (n : ℕ)
   fin_cases i <;>
     simp [hrad, PrimaryCopyBridge.baseOperator_apply, MovingFrameODE.baseAction,
       PhaseJetBounds.PhaseFamily.shear, PhaseEstimates.shearVector,
-      MovingFrameODE.pack, MovingFrameODE.tail, MovingFrameODE.unitTheta,
+      MovingFrameODE.tail, MovingFrameODE.unitTheta,
       CurlClassBounds.complexify_apply, phasePoint, hr, Complex.ofReal_mul,
       Complex.ofReal_add, Complex.ofReal_neg] <;> ring
 
@@ -823,7 +823,7 @@ theorem copyVelocity_ode (j : Fin 2) (L : Label B N0) (n : ℕ)
   have hh := (copyVelocity_differentiable j L n k hT).hasFDerivAt.comp_hasDerivAt_of_eq
     (0 : ℝ) hline (by simp)
   simp only [Function.comp_def, copyVelocity, copyPoint_fast_line] at hh
-  simp only [Function.comp_def, z] at hd'
+  simp only [z] at hd'
   have he := hh.unique hd'
   change along ((PrimaryResidualClass.directions (commonContext B)).fastField n) (copyVelocity j L n k) x = _ at he
   rw [he, normal_eq_copy j L n U k hR hT hc, damping_scale]
@@ -917,8 +917,7 @@ theorem copy_principal_zero (j : Fin 2) (L : Label B N0) (n : ℕ)
   have hi := congrFun hh i
   simp only [LinearWaveResidual.principal] at hi
   rw [← hp] at hi
-  simp only [LinearWaveResidual.principal, copyVelocity, map_smul, copyAmplitude,
-    map_zero, Pi.neg_apply, Pi.zero_apply, neg_zero] at hi ⊢
+  simp only [LinearWaveResidual.principal, copyVelocity, map_smul, map_zero, Pi.neg_apply, Pi.zero_apply, neg_zero] at hi ⊢
   exact hi
 
 /-- The global attachment only satisfies the homogeneous equation on the
@@ -976,7 +975,7 @@ theorem localLinearIdentity (a : LinearWaveBounds.WaveCoefficients E)
       (vectorMode (a.frequency n) (a.phase n)
         (LinearWaveBounds.excludedSlotError d ψ a.amplitude 0 n) x i).re := by
   have hcut := LocalizedWaveBounds.principal_cutoff_at a s d ψ 0 n x hA hψ
-  simp only [Pi.zero_apply, add_zero, hz, zero_add] at hcut
+  simp only [Pi.zero_apply, add_zero, hz] at hcut
   have hadd := LocalizedWaveBounds.principal_add_at (a.withCutoff ψ) s d f n x
     (fun i => hψ.smul (hA i)) hf
   have he : ((a.withCutoff ψ).addAmplitude f).principal s d n x +
@@ -1104,7 +1103,7 @@ theorem exactOn (U : LocalSignedRequest.SlowRegion (2*h))
     rw [(hasFDerivAt_fst.fst (x := x)).fderiv]
     simp [LinearWaveBounds.GraphDirections.radialField, PrimaryResidualClass.directions,
       commonContext, CommonBaseContext.context, CommonBaseContext.operators,
-      CorrectionState.graphOperators, CommonBaseContext.reconstruction]
+      CorrectionState.graphOperators]
   · intro x hx i
     exact ((CopyAngularInvariance.base_invariant (ha.radius n) (ha.radialBase n)
       (ha.frequencyBase n) (ha.axialBase n)).component i).along_zero x

@@ -21,7 +21,7 @@ theorem coefficient_restrict_level {s q n : ℕ} {A : SmoothCoefficient period}
   | zero =>
     have hn0 : n = 0 := by omega
     subst n
-    simp [CoefficientJet.restrict, boundLevel]
+    simp [boundLevel]
   | succ q ih =>
     cases s with
     | zero => omega
@@ -29,7 +29,7 @@ theorem coefficient_restrict_level {s q n : ℕ} {A : SmoothCoefficient period}
       cases K with
       | succ dA lower hd =>
         cases n with
-        | zero => simp only [CoefficientJet.restrict, boundLevel]
+        | zero => simp only [boundLevel]
         | succ n =>
           simp only [CoefficientJet.restrict, boundLevel]
           exact Finset.sum_congr rfl (fun i _ => ih (lower i) (by omega) (by omega))
@@ -82,7 +82,7 @@ theorem productConstant_polynomial {q : ℕ} {A : SmoothCoefficient period}
         _ ≤ L + ∑ _i : Fin 4, ((9 : ℝ) ^ q * L + (9 : ℝ) ^ q * L) :=
           add_le_add hzero (Finset.sum_le_sum (fun i _ => add_le_add hbase (hchild i)))
         _ = L + 8 * ((9 : ℝ) ^ q * L) := by simp; ring
-        _ ≤ (9 : ℝ) ^ (q + 1) * L := by rw [pow_succ]; nlinarith only [hpower]
+        _ ≤ (9 : ℝ) ^ (q + 1) * L := by rw [pow_succ]; linarith only [hpower]
 
 /-- A simple bound used to keep the inverse majorant polynomial at each fixed order. -/
 theorem succ_le_three_pow (q : ℕ) : q + 1 ≤ 3 ^ q := by
@@ -114,7 +114,7 @@ theorem inverse_majorant_step {L B M : ℝ} (hL : 1 ≤ L) (hB : L ≤ B) (hM : 
   have hcube := mul_le_mul_of_nonneg_right hM2 hM0
   have hprod := mul_le_mul_of_nonneg_right hM (sq_nonneg M)
   have hcubepos : 0 ≤ M ^ 3 := by positivity
-  nlinarith only [hLleM, hcube, hprod, hcubepos]
+  linarith only [hLleM, hcube, hprod, hcubepos]
 
 omit [Fact (0 < period)] in
 /-- Every fixed-order coercive inverse constant is bounded by an explicit polynomial in L.

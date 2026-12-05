@@ -80,27 +80,27 @@ theorem grade_fields :
   have hv : ((G.vectorField I).normalized D.T_pos.le L.g L.positive).WordBound
       6 L.R ((L.commonCost*C)*c) (d+1) := by
     intro n
-    simpa only [Field.normalized_path,Forcing.vectorField,mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [Field.normalized_path,Forcing.vectorField,mul_assoc,mul_left_comm] using
       L.velocity_common_bound G I standardDirection hd (c*C) ha d hforce hinitial n
   have ht : ((G.vectorDerivativeField I).normalized D.T_pos.le L.g L.positive).WordBound
       6 L.R ((L.commonCost*C)*c) (d+1) := by
     intro n
-    simpa only [Field.normalized_path,Forcing.vectorDerivativeField,mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [Field.normalized_path,Forcing.vectorDerivativeField,mul_assoc,mul_left_comm] using
       L.derivative_common_bound G I standardDirection hd (c*C) ha d hforce hinitial n
   have hC : ((G.curlCorrectorField I).normalized D.T_pos.le L.g L.positive).WordBound
       6 L.R ((L.correctorAmplitude (P := P) N*C)*c) (d+2) := by
     intro n
-    simpa only [Field.normalized_path,Forcing.curlCorrectorField,mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [Field.normalized_path,Forcing.curlCorrectorField,mul_assoc,mul_left_comm] using
       L.corrector_bound N G I (c*C) ha d hforce hinitial n
   have hCt : ((G.correctorDerivativeField I).normalized D.T_pos.le L.g L.positive).WordBound
       6 L.R ((L.correctorTimeAmplitude (P := P) N*C)*c) (d+2) := by
     intro n
-    simpa only [Field.normalized_path,Forcing.correctorDerivativeField,mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [Field.normalized_path,Forcing.correctorDerivativeField,mul_assoc,mul_left_comm] using
       L.corrector_time_bound N G I (c*C) ha d hforce hinitial n
   have hπ : ((G.scalarGradientField I).normalized D.T_pos.le L.g L.positive).WordBound
       6 L.R ((3*L.pressureAmplitude (P := P) N*C)*c) (d+2) := by
     intro n
-    simpa only [Field.normalized_path,mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [Field.normalized_path,mul_assoc,mul_left_comm] using
       L.pressure_gradient_bound N G I (c*C) ha d hforce hinitial n
   refine ⟨?_,?_,?_,?_,?_⟩
   · exact (hv.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to

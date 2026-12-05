@@ -29,7 +29,7 @@ theorem derivativeSum_continuousOn (f : ℝ → E → F) (N : ℕ) (z T : ℝ) (
 
 theorem derivativeSum_zero (N : ℕ) (z : ℝ) (x : E) :
     derivativeSum (0 : E → F) N z x = 0 := by
-  simp [derivativeSum, generatingSum, normalizedJet, ftaylorSeries, iteratedFDeriv_zero]
+  simp [derivativeSum, generatingSum, normalizedJet, ftaylorSeries]
 
 theorem derivative_term_le_sum (f : E → F) (N n : ℕ) (z : ℝ) (x : E)
     (hn : n ∈ Finset.Icc 1 N) (hz : 0 ≤ z) :

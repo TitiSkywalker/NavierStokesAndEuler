@@ -91,8 +91,7 @@ theorem gaussianBlock_formula
         (ActualSignedStageControls.directions B) n (x,0) i *
         HarmonicFields.character 1
           ((chartCoefficients l.2 l.1).frequency n * (chartCoefficients l.2 l.1).phase n (x,0) +
-            (((ActualSignedStageControls.parameters l).angularFrequency n : ℤ) : ℝ) * theta)).re := by
-  exact SignedWaveUpdate.coefficientBlock_velocity _ _ _ _ _ n (x,theta) i
+            (((ActualSignedStageControls.parameters l).angularFrequency n : ℤ) : ℝ) * theta)).re := SignedWaveUpdate.coefficientBlock_velocity _ _ _ _ _ n (x,theta) i
 
 private theorem gaussianBlock_field_transport
     (l : ActualSignedStageControls.SignedLabel B N0)
@@ -116,7 +115,7 @@ private theorem gaussianBlock_field_transport
   rw [show (ActualSignedStageControls.parameters l).angularFrequency n =
     (ActualSignedStageControls.parameters l).angularFrequency m from rfl]
   simp only [Pi.smul_apply, Complex.real_smul, Complex.mul_re, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul]
   ring
 
 end ActualFourierField

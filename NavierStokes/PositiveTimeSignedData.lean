@@ -69,7 +69,7 @@ theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2)
   have hs := Real.sqrt_pos.mpr hq
   have hslow := normalized_slow_norm hh0 hh1 hx hy.1 hy.2.1
   have hlo : 1 / 2 ≤ Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) :=
-    (Real.le_sqrt (by norm_num) hq.le).mpr (by nlinarith [hy.1])
+    (Real.le_sqrt (by norm_num) hq.le).mpr (by linarith [hy.1])
   have hhi : Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ≤ 2 :=
     (Real.sqrt_le_left (by norm_num)).mpr (by linarith [hy.2.1])
   have hradlo := (le_div_iff₀ hs).mp hy.2.2.1
@@ -141,8 +141,7 @@ theorem potential_support (i : Fin 3) :
       simpa only [potentialCopies, PositiveTimeCopyFamily.gate,
         ActualSignedPhysicalData.potentialFamily, extendedCarrier, dite_eq_left hL] using
         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
-    · exact ⟨0, by simp [potentialCopies, PositiveTimeCopyFamily.gate,
-        ActualSignedPhysicalData.potentialFamily, extendedCarrier, hL,
+    · exact ⟨0, by simp [potentialCopies, ActualSignedPhysicalData.potentialFamily, extendedCarrier, hL,
         ActualSignedPhysicalData.carrier]⟩
   geometry_support k I w hw := by
     obtain ⟨hpast, hraw⟩ := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
@@ -185,8 +184,7 @@ theorem pressure_support :
       simpa only [pressureCopies, PositiveTimeCopyFamily.gate,
         ActualSignedPhysicalData.pressureFamily, extendedCarrier, dite_eq_left hL] using
         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
-    · exact ⟨0, by simp [pressureCopies, PositiveTimeCopyFamily.gate,
-        ActualSignedPhysicalData.pressureFamily, extendedCarrier, hL,
+    · exact ⟨0, by simp [pressureCopies, ActualSignedPhysicalData.pressureFamily, extendedCarrier, hL,
         ActualSignedPhysicalData.carrier]⟩
   geometry_support k I w hw := by
     obtain ⟨hpast, hraw⟩ := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff

@@ -8,7 +8,7 @@ namespace EulerGevrey
 theorem majorant_succ_identity (R : ℝ) (d n : ℕ) :
     majorant R (d+1) n=R*((n+d+1 : ℕ) : ℝ)^2*majorant R d n := by
   simp only [majorant, show n+(d+1)=n+d+1 by omega, Nat.factorial_succ,
-    Nat.cast_mul, pow_succ]
+    Nat.cast_mul]
   ring
 
 theorem majorant_mono_shift (R : ℝ) (hR : 1 ≤ R) (d D n : ℕ) (h : d ≤ D) :
@@ -44,7 +44,7 @@ theorem majorant_coarse_split (R : ℝ) (hR : 0 ≤ R) (d n : ℕ) :
       simp only [mul_pow, hpow]
       ring
     _ = _ := by
-      simp only [majorant, Nat.add_zero, pow_add]
+      simp only [majorant, Nat.add_zero]
       ring
 
 end EulerGevrey

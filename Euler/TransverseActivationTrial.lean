@@ -87,7 +87,7 @@ theorem projectionDerivativePath_norm_le (hR : ‖R‖ ≤ 1)
       apply mul_le_mul _ hR (norm_nonneg R) (by positivity)
       rw [hRay]
       exact normalProjectionDerivative_ray_bound (m t) (hne t) (M t)
-    _ ≤ 4 * B := by nlinarith only [hM t]
+    _ ≤ 4 * B := by linarith only [hM t]
 
 /-- The actual derivative of the explicit terminal-layer displacement. -/
 def activationTrial (h : ℝ) : U →L[ℝ] TimeLp T E :=

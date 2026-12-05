@@ -175,7 +175,7 @@ theorem solution_unique (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) (a : ℝ → E)
     change extendPath T hT U.backward 0 (a 0 - U.solution f a₀ ⟨0,le_rfl,hT⟩) = 0
     rw [h₀, U.solution_initial, sub_self, map_zero]
   have hqt : U.backward t (a t - U.solution f a₀ t) = 0 := by
-    simpa only [q, w, extendPath, projIcc_of_mem hT t.property, solution, ContinuousMap.coe_mk] using hconst.trans hq₀
+    simpa only [q, extendPath, projIcc_of_mem hT t.property, solution, ContinuousMap.coe_mk] using hconst.trans hq₀
   have hr := congrArg (U.forward t) hqt
   change ((U.forward t).comp (U.backward t)) (a t - U.solution f a₀ t) = U.forward t 0 at hr
   rw [U.forward_backward, id_apply, map_zero, sub_eq_zero] at hr

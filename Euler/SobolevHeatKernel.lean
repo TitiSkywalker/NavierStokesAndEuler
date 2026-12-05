@@ -117,7 +117,7 @@ theorem heatKernel_bound (q : ℕ) (ν : ℝ) (hν : 0 < ν) (t : ℝ) (ht : 0 <
     change gaussianAbsMoment 1 / Real.sqrt (2 * ν * t) =
       (gaussianAbsMoment 1 / Real.sqrt (2 * ν)) * t ^ (-(1 / 2 : ℝ))
     rw [Real.sqrt_mul (by positivity), Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow]
-    simp only [div_eq_mul_inv, mul_inv_rev]
+    simp only [div_eq_mul_inv]
     ring
   rw [he] at h
   apply h.trans

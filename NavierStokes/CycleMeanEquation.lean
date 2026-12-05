@@ -111,7 +111,7 @@ theorem block_divergence_zero {s : WeightedClasses.StripData D} {c : Context D}
     by_cases hj : j = 0
     · subst j
       rw [singleMode_zero hz n]
-      simp [cylindricalDivergence, along]
+      simp [cylindricalDivergence]
     · exact hs j hj n (x.1, θ) hx.1
   have hc (j : ℤ) : divergenceCoefficients g (b.frequency n) (b.phase n)
       (b.angularFrequency n) (blockAmplitude b n) j x.1 = 0 := by

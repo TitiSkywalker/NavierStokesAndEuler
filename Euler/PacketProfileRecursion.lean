@@ -76,7 +76,7 @@ theorem velocityJet_congr (s : Set ℝ) (p : ℕ) (a b : ℕ → Profile)
     velocityJet s a z i=velocityJet s b z i := by
   by_cases hz : i=0
   · simp only [velocityJet, hz, ite_true]
-  · simp only [velocityJet, hz, ite_false, h i hi, h (i-1) (by omega)]
+  · simp only [velocityJet, hz, h i hi, h (i-1) (by omega)]
 
 theorem knownJets_congr (O : Operators) (p : ℕ) (hp : 1 ≤ p) (a b : ℕ → Profile)
     (h : ∀ i<p, a i=b i) (z : Domain) : knownJets O p a z=knownJets O p b z := by

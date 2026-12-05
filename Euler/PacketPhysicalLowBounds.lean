@@ -85,14 +85,14 @@ theorem normal_projection_quadratic_le (r z : Space) :
   have h := norm_inner_le_norm (𝕜 := ℝ) r z
   have hsq := pow_le_pow_left₀ (norm_nonneg ⟪r,z⟫_ℝ) h 2
   rw [Real.norm_eq_abs,sq_abs] at hsq
-  exact (div_le_iff₀ hn).2 (by nlinarith only [hsq])
+  exact (div_le_iff₀ hn).2 (by linarith only [hsq])
 
 theorem pressureTerm_upper_flux (amp slope : ℝ) (M : Matrix) (r w z : Space)
     (hamp : 0 ≤ amp) (hslope : -1 ≤ slope) (hflux : 0 ≤ ⟪r,M w⟫_ℝ) :
     ⟪pressureTerm amp slope M r w z,z⟫_ℝ ≤ 2*amp*⟪r,M w⟫_ℝ*‖z‖^2 := by
   have hc : 0 ≤ 2*amp*⟪r,M w⟫_ℝ := by positivity
   have hs : -2*amp*⟪r,M w⟫_ℝ*slope ≤ 2*amp*⟪r,M w⟫_ℝ := by
-    nlinarith only [mul_le_mul_of_nonneg_left hslope hc]
+    linarith only [mul_le_mul_of_nonneg_left hslope hc]
   rw [pressureTerm_quadratic]
   exact (mul_le_mul_of_nonneg_right hs (div_nonneg (sq_nonneg _) (sq_nonneg _))).trans
     (mul_le_mul_of_nonneg_left (normal_projection_quadratic_le r z) hc)
@@ -144,7 +144,7 @@ theorem good_step_bounds (A B H J M : Matrix) (r w : Space)
   have hs : 0 ≤ size := by nlinarith only [hδ,hsize,mul_nonneg hamp (mul_nonneg (norm_nonneg r) (norm_nonneg w))]
   have hV : 0 ≤ V := (norm_nonneg _).trans hM
   have hv : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size :=
-    (shearTerm_norm_le amp _ δ r w hamp hslope).trans ((div_le_iff₀ hδ).2 (by nlinarith only [hsize]))
+    (shearTerm_norm_le amp _ δ r w hamp hslope).trans ((div_le_iff₀ hδ).2 (by linarith only [hsize]))
   have hp : ‖pressureTerm amp (deriv (profile δ) θ) M r w‖ ≤ 2*V*size :=
     (pressureTerm_norm_le amp _ δ M r w hamp hslope).trans
     ((div_le_iff₀ hδ).2 (by nlinarith only [mul_le_mul_of_nonneg_left hsize (by positivity : 0 ≤ 2*‖M‖),
@@ -177,7 +177,7 @@ theorem absolute_step_bounds (A B H J M : Matrix) (r w : Space)
   have hV : 0 ≤ V := (norm_nonneg _).trans hM
   have hv : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size :=
     (shearTerm_norm_le amp _ δ r w hamp hslope).trans
-      ((div_le_iff₀ hδ).2 (by nlinarith only [hsize]))
+      ((div_le_iff₀ hδ).2 (by linarith only [hsize]))
   have hp : ‖pressureTerm amp (deriv (profile δ) θ) M r w‖ ≤ 2*V*size :=
     (pressureTerm_norm_le amp _ δ M r w hamp hslope).trans
       ((div_le_iff₀ hδ).2 (by nlinarith only [

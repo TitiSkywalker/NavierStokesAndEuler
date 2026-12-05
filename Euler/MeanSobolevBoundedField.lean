@@ -109,7 +109,7 @@ def finiteField (A : EulerLpTranslation.SmoothL2Field V) : Space →ᵇ V :=
     finiteField A x = A.field x := by
   simp only [finiteField, BoundedContinuousFunction.sum_apply]
   change (∑ i : Fin (Module.finrank ℝ V), coordinateVector i (scalarField (mapField (coordinate i) A) x)) = _
-  simp only [scalarField_apply, mapField_field]
+  simp only [scalarField_apply]
   exact (Module.finBasis ℝ V).sum_repr (A.field x)
 
 /-- Continuity of the real L² spatial jets implies continuity in the uniform field norm. -/

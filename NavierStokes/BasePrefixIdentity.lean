@@ -45,7 +45,7 @@ theorem radialFlux_eq_neg_X_Z_average {U : Inner → ℝ} (hU : ContDiff ℝ ∞
   have hi := average_radial_identity hU w
   unfold SlowDivergence.radialFlux SimilarityProfile.Z CoordinateAlgebra.axialCoeff
   rw [← hi]
-  simp only [CoordinateAlgebra.A, CoordinateAlgebra.D, div_eq_mul_inv]
+  simp only [CoordinateAlgebra.A, CoordinateAlgebra.D]
   ring
 
 /-- The direct finite profile and the finite Borel prefix have the same local
@@ -347,7 +347,7 @@ theorem VelocityMatches.flux_contDiffAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
   have hs : w.2 ^ 2 ≤ 1 := by
     have h1 := hw.2.1
     have h2 := hw.2.2
-    nlinarith [mul_nonneg (show 0 ≤ 1 - w.2 by linarith) (show 0 ≤ 1 + w.2 by linarith)]
+    linarith [mul_nonneg (show 0 ≤ 1 - w.2 by linarith) (show 0 ≤ 1 + w.2 by linarith)]
   have hL := (CoordinateAlgebra.L_pos hh.le hh1 hs).ne'
   exact (SlowDivergence.radialFlux_smoothAt SlowBorelBase.globalRadialDomain
     (hd.axial n).contDiffOn h (SlowExpansionResidual.slowOrder h n) (mem_univ _) hL).congr_of_eventuallyEq

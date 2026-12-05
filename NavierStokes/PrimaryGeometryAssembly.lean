@@ -371,7 +371,7 @@ theorem radius_lower_of_majorant {lo M : ℝ} (hlo : 0 < lo) (hM : 1 ≤ M)
   have hs : 0 < Real.sqrt lo := Real.sqrt_pos.mpr hlo
   have hb := (div_le_iff₀ hs).mp hbound
   apply (div_le_iff₀ hM0).mpr
-  nlinarith
+  linarith
 
 /-- The smooth summed base, its positive mask representatives, and the
 actual strict cone supply every datum used by the phase theorem.  The

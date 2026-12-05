@@ -50,7 +50,7 @@ theorem velocityMap_split (κ : ℝ) (m : Space) :
   intro v
   ext i
   refine Fin.cases ?_ (fun j => ?_) i
-  · simp [velocityMap_apply,velocityComponents,spatialVelocityMap,normalVelocityMap,
+  · simp [velocityComponents,spatialVelocityMap,normalVelocityMap,
       toSpanSingleton_apply]
   · simp [velocityMap_apply,velocityComponents,spatialVelocityMap,normalVelocityMap,
       toSpanSingleton_apply]
@@ -63,8 +63,7 @@ theorem velocityMap_L2_bound (κ : ℝ) (m : Space) (u : LiftL2 P) :
   rw [velocityMap_split,add_compLpL,smul_compLpL,add_apply,smul_apply]
   have he : (normalVelocityMap.comp (normalComponentMap m)).compLpL 2 (liftMeasure P) u =
       normalVelocityMap.compLpL 2 (liftMeasure P)
-        ((normalComponentMap m).compLpL 2 (liftMeasure P) u) := by
-    exact congrArg (fun L => L u) (map_comp P normalVelocityMap (normalComponentMap m))
+        ((normalComponentMap m).compLpL 2 (liftMeasure P) u) := congrArg (fun L => L u) (map_comp P normalVelocityMap (normalComponentMap m))
   rw [he]
   calc
     _ ≤ |κ| * ‖spatialVelocityMap.compLpL 2 (liftMeasure P) u‖ +

@@ -155,7 +155,7 @@ theorem field_angular_periodic {α : Type*} (c : Coefficients α) (k : ℝ)
 theorem integral_character (j : ℤ) :
     (∫ θ in (0 : ℝ)..period, character j θ) = if j = 0 then (period : ℂ) else 0 := by
   by_cases hj : j = 0
-  · simp [hj, period]
+  · simp [hj]
   · rw [ite_eq_right hj]
     have hc : (j : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Int.cast_ne_zero.mpr hj) Complex.I_ne_zero
     have he : character j = fun θ : ℝ => Complex.exp (((j : ℂ) * Complex.I) * θ) := by

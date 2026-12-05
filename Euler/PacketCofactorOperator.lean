@@ -96,7 +96,7 @@ theorem cofactorValue_norm (A B : EndSpace) : ‖cofactorValue A B‖ ≤ 3*‖A
         ‖rowOperator 0 (crossOperator (A (basis 1)) (B (basis 2)))‖+
         ‖rowOperator 1 (crossOperator (A (basis 2)) (B (basis 0)))‖+
         ‖rowOperator 2 (crossOperator (A (basis 0)) (B (basis 1)))‖ := norm_add₃_le
-    _ ≤ 3*‖A‖*‖B‖ := by nlinarith [h 0 1 2,h 1 2 0,h 2 0 1]
+    _ ≤ 3*‖A‖*‖B‖ := by linarith [h 0 1 2,h 1 2 0,h 2 0 1]
 
 def cofactorBilinear : EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace :=
   cofactorLinear.mkContinuous₂ 3 cofactorValue_norm
@@ -118,7 +118,7 @@ theorem operatorMatrix_adjugate (A : EndSpace) :
   fin_cases i <;> fin_cases j <;>
     simp [operatorMatrix,adjugate,cofactorValue,rowOperator_apply,
       crossLeft_apply,cross,basis,EuclideanSpace.inner_single_right,
-      cross_apply,Matrix.adjugate_fin_three,Matrix.cons_val_two] <;> ring
+      cross_apply,Matrix.adjugate_fin_three] <;> ring
 
 theorem operatorMatrix_injective : Function.Injective operatorMatrix := by
   intro A B h

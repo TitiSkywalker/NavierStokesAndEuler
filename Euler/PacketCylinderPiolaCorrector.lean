@@ -43,7 +43,7 @@ theorem rawCorrector_eq_lifted
       (fun s : ℝ => raw (t,(y.1,s))) y.2 = _
     rw [EulerTransversePacketProvider.Data.clamp_coe,hraw]
     have hc := field_cover P (D.normal.field t) A hAc hAm y
-    simpa only [Q,coveringMap,coveringPotential,localFieldLift,Prod.fst_zero,
+    simpa only [coveringMap,coveringPotential,localFieldLift,Prod.fst_zero,
       Prod.snd_zero,zero_add] using hc.symm
   change EulerMeanBoundary.curlMatrix
     ((fderiv ℝ (fun y : LiftTangent => D.rawPotential P raw (t,y)) (x,θ)).comp

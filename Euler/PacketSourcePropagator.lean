@@ -76,7 +76,7 @@ theorem coordinate_hasDerivWithinAt (s t : Icc (0 : ℝ) D.T) (x : Space) (v : U
     t t.property x
   have ha := hd.clm_apply (hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) D.T)
     ((fundamental D).backward s x v))
-  simp only [extendPath,projIcc_of_mem D.T_pos.le t.property,map_zero,add_zero,comp_apply] at ha
+  simp only [extendPath,map_zero,add_zero,comp_apply] at ha
   convert ha using 1
   · rfl
   · simp only [coordinate,extendPath,projIcc_of_mem D.T_pos.le t.property]
@@ -111,7 +111,7 @@ theorem physical_hasDerivWithinAt (s t : Icc (0 : ℝ) D.T) (x : Space) (v : U) 
     simp only [physical,extendPath,projIcc_of_mem D.T_pos.le t.property,a]
   apply hd.congr_deriv
   rw [physicalRhs,hv]
-  simp only [inner_zero_right,zero_sub,neg_div,neg_smul] at hb
+  simp only [inner_zero_right,zero_sub,neg_div] at hb
   linear_combination (norm := module) hb
 
 /-- A physical growth assertion is tested only on genuine solutions of

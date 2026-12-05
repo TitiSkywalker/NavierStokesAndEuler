@@ -25,8 +25,7 @@ private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
 noncomputable def finiteBound (f : ℕ → ℝ) (m : ℕ) : ℝ :=
   1 + ∑ k ∈ Finset.range (m + 1), |f k|
 
-theorem finiteBound_one_le (f : ℕ → ℝ) (m : ℕ) : 1 ≤ finiteBound f m := by
-  exact le_add_of_nonneg_right (Finset.sum_nonneg (fun _ _ => abs_nonneg _))
+theorem finiteBound_one_le (f : ℕ → ℝ) (m : ℕ) : 1 ≤ finiteBound f m := le_add_of_nonneg_right (Finset.sum_nonneg (fun _ _ => abs_nonneg _))
 
 theorem le_finiteBound (f : ℕ → ℝ) {k m : ℕ} (hkm : k ≤ m) :
     f k ≤ finiteBound f m := by

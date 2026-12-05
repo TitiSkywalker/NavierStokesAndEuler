@@ -52,7 +52,7 @@ theorem parameterClamp_mem (eta : ℝ) : parameterClamp eta ∈ ReferencePath.pa
         _ ≤ |eta| := mul_le_of_le_one_right (abs_nonneg eta) (by linarith)
         _ < 11 / 10 := he
     · have hs := OutgoingSchedule.sigma_one (show 1 ≤ 20 * (eta ^ 2 - 1) - 1 by linarith)
-      simp only [parameterClamp, hs, sub_self, mul_zero, abs_zero]
+      simp only [parameterClamp, hs, sub_self, mul_zero]
       norm_num
   simpa only [ReferencePath.parameterInterval, NaturalAxisCoefficients.window, mem_Ioo,
     neg_div] using abs_lt.mp hnorm
@@ -90,7 +90,7 @@ theorem radialClamp_mem {scale : ℝ} (hscale : 0 < scale) (X : ℝ) :
       have hm : scale * X ≤ scale * X * OutgoingSchedule.sigma (scale * X + 2) := by
         nlinarith [mul_nonpos_of_nonneg_of_nonpos hscale.le hXn]
       dsimp [radialClamp]
-      nlinarith
+      linarith
 
 noncomputable def strip (scale : ℝ) : Set Point :=
   {p | -20 < scale * p.1 ∧ p.2 ∈ ReferencePath.parameterInterval}
@@ -172,7 +172,7 @@ theorem iteratedDeriv_component {d : ℝ → Debt} (hd : ContDiff ℝ ∞ d)
   have he := (ContinuousLinearMap.proj i : Debt →L[ℝ] ℝ).iteratedFDeriv_comp_left (x := eta)
     hd.contDiffAt (nat_le_infty n)
   have h := (congrArg (fun L => L (fun _ : Fin n => (1 : ℝ))) he).symm
-  simp only [ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_def] at h
+  simp only [Function.comp_def] at h
   exact h
 
 theorem vector_jet_le_sum {d : ℝ → Debt} (hd : ContDiff ℝ ∞ d) (n : ℕ) (eta : ℝ) :
@@ -554,7 +554,7 @@ theorem driftBudget_weighted {F : OutgoingProfile.Profile} {N : ℕ}
   have hm := (le_div_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 4) (mul_pos q.normalizer_pos hd))).mp
     (min_le_right 1 (rho / (4 * (q.normalizer * driftFactor N q.axial q.angular))))
   change driftBudget q rho * (4 * (q.normalizer * driftFactor N q.axial q.angular)) ≤ rho at hm
-  nlinarith
+  linarith
 
 theorem normalized_debt_small_of_budgets {F : OutgoingProfile.Profile} {A : NominalProfile.AxisStage F}
     (c : NominalProfile.Controls A) {N : ℕ} (q : FixedBounds F N) {B K BJ rho : ℝ}
@@ -570,10 +570,10 @@ theorem normalized_debt_small_of_budgets {F : OutgoingProfile.Profile} {A : Nomi
     (driftBudget_pos q hrho).le (driftBudget_le_one q rho) hC hsep hdef
   have hpre : q.normalizer * prefixBudget q B K BJ c.shapeTime A.normalization < rho / 4 := by
     have hh := (lt_div_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 4) q.normalizer_pos)).mp hp
-    nlinarith
+    linarith
   have hrest := driftBudget_weighted q rho
   intro n hn eta hη
-  exact (hb n hn eta hη).trans_lt (by nlinarith)
+  exact (hb n hn eta hη).trans_lt (by linarith)
 
 structure MatchingBounds {F : OutgoingProfile.Profile} {A : NominalProfile.AxisStage F}
     (c : NominalProfile.Controls A) (N : ℕ) (rho : ℝ) : Prop where
@@ -673,7 +673,7 @@ theorem exists_ordered_matching_threshold (F : OutgoingProfile.Profile) (N : ℕ
       ReferenceJetBounds.jetConstant prep.inputs.coefficients 0 n / Λ ≤ delta / 3 := by
     apply (div_le_iff₀ hΛ).mpr
     have hm := (div_le_iff₀ hd).mp hLD
-    nlinarith [hDb n hn]
+    linarith [hDb n hn]
   obtain ⟨B, hB, K, hK, BJ0, hBJ0, hseed⟩ := TransitionRamp.ordered_seed_bounds
     prep.inputs hΛ hj prep.sigma_pos hnatural F.axisDatum_contDiff N
   let BJ := max BJ0 q.logarithm

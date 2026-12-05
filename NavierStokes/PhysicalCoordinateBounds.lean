@@ -170,7 +170,7 @@ theorem normalized_slope_pos {a lo hi : ℝ} (ha : 0 < a) (ha1 : a < 1)
   have hz : y.2.2 ^ 2 ≤ 1 := by nlinarith [hy.2.2.1, hy.2.2.2]
   have haz := mul_le_mul_of_nonneg_left hz ha.le
   simp only [scalarSlope, hy1, Real.one_rpow, mul_one]
-  nlinarith
+  linarith
 
 theorem exists_normalized_jet_bound {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     {g : Point → ℝ} (hg : ContDiffOn ℝ ∞ g positiveTime) (lo hi : ℝ) (n : ℕ) :
@@ -418,7 +418,7 @@ theorem eta_derivative_bound {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     ∃ C : ℝ, 0 < C ∧ ∀ p ∈ positiveTime, qCoord a p ≤ qbig → xCoord a p ∈ Icc lo hi →
       ‖iteratedFDeriv ℝ n (etaCoord a) p‖ ≤ C * qCoord a p ^ (-(n : ℝ)) := by
   have heq : etaLift a ∘ inverseCoordinates a = etaCoord a := rfl
-  simpa only [heq, sub_zero, zero_sub] using
+  simpa only [heq, zero_sub] using
     homogeneous_derivative_bound ha ha1 (etaLift_contDiffOn a)
       (fun _r hr _y hy => etaLift_homogeneous a hr hy) lo hi qbig n
 

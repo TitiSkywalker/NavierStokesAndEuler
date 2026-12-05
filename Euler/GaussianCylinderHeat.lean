@@ -44,7 +44,7 @@ theorem lineHeat_norm_le (a : LiftTangent) (v : ℝ≥0) (f : LiftL2 period) :
     ‖lineHeat period a v f‖ ≤ ‖f‖ := by
   have h := norm_integral_le_of_norm_le (integrable_const ‖f‖ : Integrable (fun _ : ℝ => ‖f‖) (gaussianReal 0 v))
     (f := lineOrbit period a f) (Filter.Eventually.of_forall (fun x => (lineOrbit_norm period a f x).le))
-  simpa [lineHeat, measureReal_def] using h
+  simpa [lineHeat] using h
 
 theorem lineHeat_add (a : LiftTangent) (v : ℝ≥0) (f g : LiftL2 period) :
     lineHeat period a v (f+g) = lineHeat period a v f + lineHeat period a v g := by

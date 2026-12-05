@@ -64,7 +64,7 @@ theorem physicalGrowth_of_geometry
     have hm : G.r ξ r=D.normal.field sr x := by rw [← he]; exact hnormal ξ sr
     rw [hM,hm]
     have hd := (hw sr).scomp r ((hasDerivAt_id r).sub_const G.t₀).hasDerivWithinAt hmap
-    simpa only [one_smul,Function.comp_def,id_eq,physicalRhs,u,sr] using hd
+    simpa only [one_smul,Function.comp_def,id_eq,physicalRhs,u] using hd
   have htan : ⟪G.r ξ G.t₀,u G.t₀⟫_ℝ=0 := by
     have hm := hnormal ξ ⟨0,le_rfl,D.T_pos.le⟩
     simp only [add_zero] at hm

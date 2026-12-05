@@ -17,7 +17,7 @@ theorem norm_le_of_shear_error (V : Matrix) (amp δ θ ev size : ℝ) (r w : Spa
     (herr : ‖V-shearTerm amp (deriv (profile δ) θ) r w‖ ≤ ev) : ‖V‖ ≤ size+ev := by
   have hshear : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size :=
     (shearTerm_norm_le amp _ δ r w hamp (profile_deriv_abs δ hδ hδ1 θ)).trans
-      ((div_le_iff₀ hδ).2 (by nlinarith only [hsize]))
+      ((div_le_iff₀ hδ).2 (by linarith only [hsize]))
   have h := norm_of_remainder V 0 (shearTerm amp (deriv (profile δ) θ) r w) ev
     (by simpa only [sub_zero] using herr)
   simp only [norm_zero,zero_add] at h

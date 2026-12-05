@@ -503,7 +503,7 @@ theorem physicalCompact_fiberLocal (d a b M : ℝ) (v : PressureStream.Plane) :
   intro f g s he r Y
   simp [physicalCompact, pullback, Function.comp_apply, TransportPrimitive.compactIntegral,
     TransportPrimitive.pastIntegral, TransportPrimitive.totalIntegral, normalizeSource,
-    liftChart, TransportPrimitive.shift, he]
+    liftChart, he]
 
 omit [CompleteSpace V] in
 theorem physicalAlias_fiberLocal (d a b M : ℝ) (v : PressureStream.Plane) :
@@ -682,7 +682,7 @@ theorem iteratedFDeriv_affineAverage (L : D →L[ℝ] E) (hL : ‖L‖ ≤ 1)
     funext y
     exact intervalIntegral.integral_of_le hab
   rw [hg]
-  simpa only [μ, g, ← intervalIntegral.integral_of_le hab] using he
+  simpa only [μ, ← intervalIntegral.integral_of_le hab] using he
 
 omit [CompleteSpace F] in
 theorem affineAverage_jet_bound (L : D →L[ℝ] E) (hL : ‖L‖ ≤ 1)
@@ -959,7 +959,7 @@ theorem normalizedSlowDomain_open {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 
   convert! h using 1
   ext s
   simp [normalizedSlowDomain, MeanRankUpdate.normalizedDomain, chartQ_eq_slow,
-    PhysicalCoordinateBounds.positiveTime, MeanRankUpdate.chartInput_apply]
+    PhysicalCoordinateBounds.positiveTime]
 
 section TemporalClasses
 

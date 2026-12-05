@@ -42,7 +42,7 @@ theorem L_lower_bound {h j η : ℝ} (p : Parameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 49 / 50 ≤ L h η := by
   have hp := mul_nonneg p.h_pos.le (d_nonneg hη)
   dsimp [d, L] at *
-  nlinarith [p.h_le]
+  linarith [p.h_le]
 
 theorem L_pos {h j η : ℝ} (p : Parameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 0 < L h η := by
@@ -58,8 +58,8 @@ theorem H_right_pos {h j : ℝ} (p : Parameters h j) : 0 < H h j (-j / 5) := by
   apply mul_pos (div_pos p.j_pos (by norm_num))
   have hj1 : j ≤ 1 := by linarith [p.j_le]
   have hj2 : j ^ 2 ≤ 1 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr hj1) (show 0 ≤ j + 1 by linarith [p.j_pos])]
-  nlinarith [(D_bounds p).2]
+    linarith [mul_nonneg (sub_nonneg.mpr hj1) (show 0 ≤ j + 1 by linarith [p.j_pos])]
+  linarith [(D_bounds p).2]
 
 theorem H_pos_of_nonneg {h j η : ℝ} (p : Parameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) (hη0 : 0 ≤ η) : 0 < H h j η := by
@@ -114,23 +114,23 @@ theorem Z_at_root_lower {h j η : ℝ} {P : ℝ → ℝ} (p : Parameters h j)
   have hUj : U j η < j / 5 := by dsimp [U]; linarith [hη.2]
   have hrU : -η * U j η ≤ U j η := by
     simpa using mul_le_mul_of_nonneg_right (show -η ≤ 1 by linarith [hI.1]) hU.le
-  have hfactor : 1 - 2 * η * U j η ≤ 2 := by nlinarith [p.j_le]
+  have hfactor : 1 - 2 * η * U j η ≤ 2 := by linarith [p.j_le]
   have hadverse : (1 - 2 * η * U j η) * U j η < 2 * j / 5 :=
     lt_of_le_of_lt (mul_le_mul_of_nonneg_right hfactor hU.le) (by linarith)
   have hpressure := mul_le_mul_of_nonpos_left hP hηn.le
   have hcore : 2 * j / 5 < -(1 - 2 * η * U j η) * U j η + 4 * η * P η := by
-    nlinarith [hη.2]
+    linarith [hη.2]
   have hderiv : d η * deriv P η ≤ 0 :=
     mul_nonpos_of_nonneg_of_nonpos (d_nonneg hI) hP'
   calc
     j / 5 ≤ A h * (2 * j / 5) := by
-      nlinarith [mul_nonneg (show 0 ≤ A h - 1 / 2 by linarith [(A_bounds p).1]) p.j_pos.le]
+      linarith [mul_nonneg (show 0 ≤ A h - 1 / 2 by linarith [(A_bounds p).1]) p.j_pos.le]
     _ < A h * (-(1 - 2 * η * U j η) * U j η + 4 * η * P η) :=
       mul_lt_mul_of_pos_left hcore (A_pos p)
     _ ≤ Z h j P η := by
       unfold Z
       rw [hz]
-      nlinarith
+      linarith
 
 theorem exists_root_with_positive_Z {h j : ℝ} {P : ℝ → ℝ}
     (p : Parameters h j) (pP : PressureData P) :
@@ -178,10 +178,10 @@ theorem exists_sigma {h j : ℝ} {P : ℝ → ℝ}
   refine ⟨σ, hσ, ?_⟩
   intro η hη hZ
   have hH := hbound η hη hZ
-  have hden : 0 < (H h j η) ^ 2 + σ ^ 2 := by nlinarith [sq_nonneg σ]
+  have hden : 0 < (H h j η) ^ 2 + σ ^ 2 := by linarith [sq_nonneg σ]
   unfold chi
   apply (lt_div_iff₀ hden).mpr
-  nlinarith
+  linarith
 
 theorem exists_cutoff_parameters {h j : ℝ} {P : ℝ → ℝ}
     (p : Parameters h j) (pP : PressureData P) :
@@ -211,6 +211,6 @@ theorem base_source_lower {h j η : ℝ} (p : Parameters h j)
     ring
   rw [he]
   have hm := mul_nonneg p.j_pos.le (show 0 ≤ η + 1 by linarith [hη.1])
-  nlinarith [p.h_le, p.j_le]
+  linarith [p.h_le, p.j_le]
 
 end NavierStokes.NaturalAxisRange

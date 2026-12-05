@@ -26,10 +26,10 @@ theorem quadratic_energy_bound (T C : ℝ) (hT : 0 ≤ T)
   have hfd (r : ℝ) (hr : r ∈ Icc 0 T) : HasDerivWithinAt f (f' r) (Icc 0 T) r := by
     have hi := ((hd r hr).const_add 1).inv (hp r hr).ne'
     have hl := ((hasDerivAt_id r).const_mul C).hasDerivWithinAt (s := Icc 0 T)
-    simpa only [f,f',id_eq,mul_one,Pi.inv_apply] using hi.fun_add hl
+    simpa only [f,id_eq,mul_one,Pi.inv_apply] using hi.fun_add hl
   have hfn (r : ℝ) (hr : r ∈ Icc 0 T) : 0 ≤ f' r := by
     have hdv : X' r/(1+X r)^2 ≤ C := (div_le_iff₀ (sq_pos_of_pos (hp r hr))).mpr (by
-      simpa only [mul_comm C] using hb r hr)
+      simpa only using hb r hr)
     dsimp [f']
     rw [neg_div]
     linarith
@@ -47,6 +47,6 @@ theorem quadratic_energy_bound (T C : ℝ) (hT : 0 ≤ T)
     rw [he,one_div]
     linarith
   have hcross := (div_le_div_iff₀ (mul_pos (by norm_num) (hp 0 hz)) (hp t ht)).mp hi
-  nlinarith
+  linarith
 
 end EulerOrdinarySobolev

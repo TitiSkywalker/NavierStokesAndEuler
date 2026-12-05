@@ -136,7 +136,7 @@ theorem im_iteratedDeriv_zero {S : Set ℝ} (hS : IsOpen S) {f : ℝ → ℂ}
   have hv := congrArg (fun L : ℝ [×n]→L[ℝ] ℝ => L (fun _ => 1)) hc.symm
   have hm : (iteratedDeriv n f x).im = iteratedDeriv n (fun t => (f t).im) x := by
     simp only [iteratedFDerivWithin_of_isOpen n hS hx,
-      ContinuousLinearMap.compContinuousMultilinearMap_coe, Complex.imCLM_apply, Function.comp_def] at hv
+      Complex.imCLM_apply, Function.comp_def] at hv
     exact hv
   have he : (fun t => (f t).im) =ᶠ[𝓝 x] (fun _ => (0 : ℝ)) := by
     filter_upwards [hS.mem_nhds hx] with t ht
@@ -228,7 +228,7 @@ theorem hasDerivAt_conjugate {f : ℂ → ℂ} {d z : ℂ}
   change HasFDerivAt _ ((1 : ℂ →L[ℂ] ℂ).smulRight (starRingEnd ℂ d)) z
   apply hasFDerivAt_of_restrictScalars ℝ hh
   ext v
-  simp [J, map_mul]
+  simp [J]
 
 /-- Reflection gives a holomorphic extension of the actual real trace. -/
 noncomputable def realSymmetrization (F : Raw) (p : ℝ × ℂ) : ℂ :=
@@ -378,7 +378,7 @@ noncomputable def denominatorFunction (R : ℝ) (U : Set ℂ) (h : ℝ) : AxisFu
 
 theorem denominatorFunction_apply (R : ℝ) (U : Set ℂ) (h : ℝ) (p : ℝ × ℂ) :
     denominatorFunction R U h p = PositiveAxisSystem.ell (h : ℂ) p.2 := by
-  simp [denominatorFunction, parameter, realConstant, PositiveAxisSystem.ell]
+  simp [denominatorFunction, parameter, PositiveAxisSystem.ell]
 
 noncomputable def inverseDenominator {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h) :
     AxisFunction R U :=
@@ -537,7 +537,7 @@ theorem radialSource_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     axialOperator_value c _ _ hX heta, shiftedBetaDiffusion_value c _ _ hX heta,
     radialDerivative_value c.positive c.open_set _ hX heta,
     Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_sum,
-    Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
+    Complex.ofReal_div, Complex.ofReal_one]
   simp only [complexProfile_real c.positive _ ⟨hX.1.le, hX.2⟩ heta]
   congr 3
   · apply Finset.sum_congr rfl
@@ -620,7 +620,7 @@ theorem sourceData_real {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
   have hd (F : AxisFunction R U) := radialDerivative_value c.positive c.open_set F hX heta
   have he (F : AxisFunction R U) := parameterDerivative_value c.positive c.open_set F hX heta
   fin_cases i <;>
-    simp only [sourceData, sourceFunctions, PositiveAxisExistence.lowerHistoryData]
+    simp only [sourceData, PositiveAxisExistence.lowerHistoryData]
   · exact hv _
   · exact hd _
   · exact he _
@@ -1112,7 +1112,7 @@ theorem average_from_equation {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen 
       (profile u (Y, eta)) Y from by
       convert! (hasDerivAt_id Y).fun_mul ((hd u Y hY).fun_add (hd k Y hY)) using 1
       have hh := heq Y ⟨hY.1, lt_trans hY.2 hX.2⟩
-      simp only [id_eq, one_mul]
+      simp only [id_eq]
       linarith) hi
   have hmean : X * ProfileHistories.average (profile u) (X, eta) =
       ∫ Y in (0 : ℝ)..X, profile u (Y, eta) := by

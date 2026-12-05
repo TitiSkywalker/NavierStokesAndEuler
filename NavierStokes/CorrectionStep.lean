@@ -663,7 +663,7 @@ theorem gaugeRankStage_covariance (g : GaugeData S) (r : RankData S)
     (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
     (u : State (PressureStream.Lift S)) :
     (rankStageState g r axial c u).covariance = u.covariance := by
-  simp only [rankStageState, reconstructState, State.addIncrement, add_zero]
+  simp only [rankStageState, State.addIncrement, add_zero]
   rfl
 
 theorem gaugeTemporalStage_cumulative {s : StripData (PressureStream.Lift S)}
@@ -779,7 +779,7 @@ theorem gaugeTemporalStage_theta_exact {U : Set (PressureStream.Lift S)} (hU : I
       MeanIncrementBounds.thetaResidual c.operators c.base
         (updated u.mean (temporalIncrementState g h index axial c u)) u.covariance c.virtualTheta := by
     simp [State.thetaResidual, temporalStageState,
-      reconstructState, State.addIncrement]
+      State.addIncrement]
     rfl
   intro n x hx
   have hc := (gaugeTemporal_fastCancellation hU hV hUV g h index axial c u hv hfast
@@ -823,7 +823,7 @@ theorem gaugeTemporalStage_axial_exact {U : Set (PressureStream.Lift S)} (hU : I
         (u.pressure + gaugeTemporalPressureChange g h index axial c u) c.virtualAxial := by
     rw [hpressure]
     simp [State.axialResidual, temporalStageState,
-      reconstructState, State.addIncrement]
+      State.addIncrement]
     rfl
   intro n x hx
   have hc := (gaugeTemporal_fastCancellation hU hV hUV g h index axial c u hv hfast

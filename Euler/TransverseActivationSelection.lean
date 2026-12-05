@@ -103,7 +103,7 @@ theorem select_actual_activation
       R.norm_toContinuousLinearMap_le CM CH hCM hCH M hRay hM H hHs hHnorm K hK hH hsmall
   have hC : 1 ≤ activationConstant CM CH := by
     unfold activationConstant
-    nlinarith only [sq_nonneg CM, hCH]
+    linarith only [sq_nonneg CM, hCH]
   obtain ⟨yp, yq, hwq, hwpl, hwpu, hY⟩ :=
     select_endpoint_hilbert Λ B p q (activationConstant CM CH) ε h hΛ hp hq hpq
       hC hε hh hεsmall hΛnorm hB hBpp
@@ -130,7 +130,7 @@ theorem select_actual_activation
       Λ Y - B Y - (h * ⟪p, Y⟫_ℝ) • q := by
     dsimp only [w]
     rw [map_sub, hvt, hηT]
-    simp only [B, terminalPerturbation, sub_apply, comp_apply, smul_apply, rankOne_apply,
+    simp only [B, terminalPerturbation, sub_apply, smul_apply, rankOne_apply,
       smul_smul, extendPath, projIcc_of_mem hT.le (show T ∈ Icc (0 : ℝ) T from ⟨hT.le, le_rfl⟩)]
     abel
   have hwcoord (z : V) : ⟪w T, R z⟫_ℝ =
@@ -140,7 +140,7 @@ theorem select_actual_activation
   refine ⟨Y, initialRealPrimitive_initial T u, hηT,
     physicalVelocityPath_continuous T hT.le Q Q₁ c hc hQ H u, hdη, ?_, ?_, ?_, ?_, hY⟩
   · intro t
-    simpa only [w, extendPath, projIcc_of_mem hT.le t.property] using
+    simpa only [extendPath, projIcc_of_mem hT.le t.property] using
       corrected_velocity_tangent T hT m m₁ M hdm hRay η v hdη hηtan t
   · exact (hwcoord q).trans hwq
   · exact (hwcoord p).symm ▸ hwpl

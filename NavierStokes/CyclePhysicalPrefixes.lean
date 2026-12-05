@@ -213,7 +213,7 @@ theorem velocity_prefix (J : ℕ) :
   induction J with
   | zero =>
       funext z
-      simp [DiagonalJetBounds.uncutPrefix, velocityStages, CycleState.iterate]
+      simp [DiagonalJetBounds.uncutPrefix, CycleState.iterate]
   | succ J ih =>
       funext z
       calc
@@ -233,7 +233,7 @@ theorem pressure_prefix (p₀ : Cylinder → ℝ) (J : ℕ) :
   induction J with
   | zero =>
       funext z
-      simp [DiagonalJetBounds.uncutPrefix, pressureStages, CycleState.iterate]
+      simp [DiagonalJetBounds.uncutPrefix, CycleState.iterate]
   | succ J ih =>
       funext z
       calc

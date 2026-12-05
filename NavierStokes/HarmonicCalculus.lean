@@ -90,8 +90,7 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
   rw [carrier, he, Complex.norm_exp_ofReal_mul_I]
 
 theorem contDiffOn_carrier {U : Set E} (κ : ℝ) {Φ : E → ℝ}
-    (hΦ : ContDiffOn ℝ ∞ Φ U) : ContDiffOn ℝ ∞ (carrier κ Φ) U := by
-  exact (contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn hΦ)).cexp
+    (hΦ : ContDiffOn ℝ ∞ Φ U) : ContDiffOn ℝ ∞ (carrier κ Φ) U := (contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn hΦ)).cexp
 
 theorem differentiableAt_carrier (κ : ℝ) {Φ : E → ℝ} {x : E}
     (hΦ : DifferentiableAt ℝ Φ x) : DifferentiableAt ℝ (carrier κ Φ) x := by
@@ -200,7 +199,7 @@ theorem phaseSquare_eq_norm_sq (R : E → ℝ) (Vr Vθ Vz : E → E)
     (Φ : E → ℝ) (x : E) :
     phaseSquare R Vr Vθ Vz Φ x = ‖phaseNormal R Vr Vθ Vz Φ x‖ ^ 2 := by
   rw [PhaseCalculus.vec3_norm_sq]
-  simp [phaseSquare, phaseNormal, div_eq_mul_inv]
+  simp [phaseSquare, phaseNormal]
   ring
 
 /-- The phase/coefficient cross term in the scalar Laplacian. -/
@@ -329,7 +328,7 @@ theorem cylindricalVectorLaplacian_vectorMode {U : Set E} (R : E → ℝ)
   rw [hL i]
   fin_cases i <;>
     simp [cylindricalVectorLaplacian, angularGenerator, vectorMode, hD 0, hD 1,
-      mode, phaseNormal, Complex.real_smul, div_eq_mul_inv, pow_two] <;> ring
+      mode, phaseNormal, Complex.real_smul, pow_two] <;> ring
 
 /-- Angularly independent coefficients retain only the `J² a/R²`
 connection, namely `-(a_r,a_θ,0)/R²`. -/

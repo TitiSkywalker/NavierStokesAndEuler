@@ -47,7 +47,7 @@ theorem viscousSourcePath_tendsto {q : ℕ} (hq : 2 ≤ (q+1)+1) (T : ℝ)
   have hgval := ((valueOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T)).continuous.tendsto
     (sourcePath C e) |>.comp hg
   have hv := viscousDefect_tendsto_zero period hq T M u huM
-  simpa only [viscousSourcePath,v,valuePath,Function.comp_def,zero_add] using hv.add hgval
+  simpa only [viscousSourcePath,valuePath,Function.comp_def,zero_add] using hv.add hgval
 
 /-- Strong convergence after restriction preserves the underlying continuous L² path. -/
 theorem valuePath_tendsto_of_truncate {q : ℕ} (T : ℝ)

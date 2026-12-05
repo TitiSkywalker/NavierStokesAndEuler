@@ -107,7 +107,7 @@ theorem gradient_scaled_gevrey (u : L2) (hu : SmoothOrbit u)
   rw [L.iteratedFDeriv_comp_right (hf.fderiv_right (m := ∞) (by simp)) x (by simp)]
   have hc := (iteratedFDeriv ℝ n (fderiv ℝ f) (L x)).norm_compContinuousLinearMap_le
     (fun _ : Fin n => L)
-  simp only [prod_const,card_univ,Fintype.card_fin] at hc
+  simp only [prod_const,card_univ] at hc
   apply hc.trans
   apply le_trans _ (gradient_gevrey u hu f hf.continuous hrep q hq R A hR hA hb n (L x))
   simpa only [mul_one] using mul_le_mul_of_nonneg_left (pow_le_one₀ (norm_nonneg L) hL)

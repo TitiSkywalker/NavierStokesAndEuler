@@ -122,7 +122,7 @@ theorem pressureGradient_eq {S : Set ℝ} {h C : ℝ} (s : Scheme S h C) (n : �
       PositiveOrderMoments.jointPressureGradient n
         (fun j => angularField C (profiles s j).phi) (previousOmega s n) w := by
   simp only [PositiveOrderMoments.jointPressureGradient, PositiveOrderMoments.pressureGradient,
-    PositiveOrderMoments.cauchy, PositiveAxisSystem.convolution, PositiveOrderMoments.slice,
+    PositiveOrderMoments.cauchy, PositiveOrderMoments.slice,
     angularHistory_eq s _ hw]
 
 theorem pressureGradient_smooth {S : Set ℝ} {h C : ℝ} (s : Scheme S h C) (n : ℕ) :

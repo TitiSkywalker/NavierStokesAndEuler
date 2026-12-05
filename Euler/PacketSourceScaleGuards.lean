@@ -72,7 +72,7 @@ theorem actualWidths_contract (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
   have hh := (actualTimeRatio_le J (by omega) X (by linarith only [hX]) hb.initial_shear n).trans
     ((hb.normal.width.term_le n).trans hδ)
   have hmul := (div_le_iff₀ (timeWidth_pos J (by omega) (by linarith only [hX]) n)).mp hh
-  nlinarith only [hmul]
+  linarith only [hmul]
 
 theorem coefficient_small (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
     (hC : 1 ≤ C) (hX : 8 ≤ X) (hb : ActualBounds J D C c X δ)
@@ -93,13 +93,13 @@ theorem compression_of_error_small {a ε Θ target G d : ℝ}
     (hG : 1 ≤ G) (hd : 0 ≤ d)
     (herr : 16*(ε*Θ*(4*G)^2+d) ≤ 1) : 60*(G+d)*target*ε < a := by
   have hprod : 0 ≤ ε*Θ*G^2 := mul_nonneg (mul_nonneg hε hΘ) (sq_nonneg G)
-  have hd1 : d ≤ 1 := by nlinarith only [herr, hprod]
+  have hd1 : d ≤ 1 := by linarith only [herr, hprod]
   have hG₀ : 0 ≤ G := le_trans zero_le_one hG
-  have hGsq : G+d ≤ 2*G^2 := by nlinarith only [hG, hd1, sq_nonneg (G-1)]
+  have hGsq : G+d ≤ 2*G^2 := by linarith only [hG, hd1, sq_nonneg (G-1)]
   have htargetmul := mul_le_mul_of_nonneg_right htarget hε
   have hfull := mul_le_mul_of_nonneg_left htargetmul (show 0 ≤ 60*(G+d) by positivity)
   have hscale := mul_le_mul_of_nonneg_right hGsq (mul_nonneg hΘ hε)
-  nlinarith only [herr, hd, hfull, hscale, ha]
+  linarith only [herr, hd, hfull, hscale, ha]
 
 theorem scaleSequence_ge_initial (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 0 ≤ X) (n : ℕ) :
     X ≤ scaleSequence J X n := by
@@ -153,12 +153,11 @@ theorem stage_guards (J D : ℕ) (hJ : 3 ≤ J) (C c X K δ : ℝ)
   have ha₀ : ∀ m, 0 ≤ a m := fun m => by linarith only [ha m]
   have heps : 0 < epsilon J X (a n) n :=
     sqrt_pos.mpr (div_pos (by linarith only [ha n]) (previousShear_pos J hXp n))
-  have hextra₀ : 0 ≤ actualExtraTime J X (a n) n := by
-    exact mul_nonneg (mul_nonneg (by norm_num) (sqrt_nonneg _)) (timeWidth_pos J hJ1 hXp (n+1)).le
+  have hextra₀ : 0 ≤ actualExtraTime J X (a n) n := mul_nonneg (mul_nonneg (by norm_num) (sqrt_nonneg _)) (timeWidth_pos J hJ1 hXp (n+1)).le
   have hextra := actualExtraTime_small J D hJ C c X δ hC1 hX hb n (a n) (ha₀ n) (ha₂ n)
   have hextra1 : actualExtraTime J X (a n) n ≤ 1 := by
     have hh := mul_le_mul_of_nonneg_left (one_le_pow₀ hθ : 1 ≤ sourceTheta J C (scaleSequence J X) n^60) hextra₀
-    nlinarith only [hh, hextra, hδ]
+    linarith only [hh, hextra, hδ]
   have hpow : 0 < sourceTheta J C (scaleSequence J X) n^60 := pow_pos hθp 60
   have hextraSharp : actualExtraTime J X (a n) n ≤ 1/sourceTheta J C (scaleSequence J X) n^60 :=
     (le_div_iff₀ hpow).mpr (hextra.trans (by linarith only [hδ]))
@@ -178,17 +177,17 @@ theorem stage_guards (J D : ℕ) (hJ : 3 ≤ J) (C c X K δ : ℝ)
     norm_num only [pow_zero, mul_one] at hh
     linarith only [hh, hδ]
   have heps1 : epsilon J X (a n) n ≤ 1 := by
-    have hG : 1 ≤ (4*(1+olderShear J X n))^2 := by nlinarith only [hg, sq_nonneg (1+olderShear J X n-1)]
+    have hG : 1 ≤ (4*(1+olderShear J X n))^2 := by linarith only [hg, sq_nonneg (1+olderShear J X n-1)]
     have htG : 1 ≤ sourceTheta J C (scaleSequence J X) n*(4*(1+olderShear J X n))^2 :=
       one_le_mul_of_one_le_of_one_le hθ hG
     have hh := mul_le_mul_of_nonneg_left htG heps.le
     unfold geometryError at he0
-    nlinarith only [he0, hh, hd]
+    linarith only [he0, hh, hd]
   have htθ : targetTime J X (β n) n ≤ sourceTheta J C (scaleSequence J X) n := by
     have hnonneg : 0 ≤ ((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by positivity
     have hm := mul_le_mul_of_nonneg_right hC (by linarith only [hnonneg] : 0 ≤ 1+((J+n:ℕ):ℝ)^2*scaleSequence J X n^2)
     unfold sourceTheta
-    nlinarith only [hm, hnonneg, ht]
+    linarith only [hm, hnonneg, ht]
   refine ⟨heps, heps1, hact.2.2.1, hact.2.2.2.1, ?_, ?_, ?_, ?_, ?_, ?_,
     actualWidths_contract J D hJ C c X δ hX hb hδ n, ?_, ?_⟩
   · simpa only [one_div, scaleSequence_succ] using hact.2.2.2.2.2.2.1
@@ -198,12 +197,12 @@ theorem stage_guards (J D : ℕ) (hJ : 3 ≤ J) (C c X K δ : ℝ)
   · have hnonneg : 0 ≤ ((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by positivity
     have hm := mul_le_mul_of_nonneg_right hC (by linarith only [hnonneg] : 0 ≤ 1+((J+n:ℕ):ℝ)^2*scaleSequence J X n^2)
     unfold horizon sourceTheta
-    nlinarith only [hm, hnonneg, ht, hextra1]
+    linarith only [hm, hnonneg, ht, hextra1]
   · simpa only [horizon, add_sub_cancel_left] using hextraSharp
   · have hh := mul_le_mul_of_nonneg_left
       (coefficient_small J D hJ C c X δ hC1 hX hb a ha₀ ha₂ 40 (by omega) n)
       (show 0 ≤ 1000000*K by positivity)
-    nlinarith only [hh, hδK]
+    linarith only [hh, hδK]
   · exact compression_of_error_small (ha n) heps.le hθp.le htθ hg hd
       (by simpa only [geometryError, add_assoc] using he0)
 

@@ -579,7 +579,7 @@ theorem Estimates.localBaseBounds {ι : Type*} {D : Domain ι Slow} {Q : ι → 
     exact (hBGj i 2 le_rfl x hx).trans hBGK
   · intro x hx
     have he := hEF i x hx 0 (by norm_num)
-    simp only [norm_iteratedFDeriv_zero, Real.norm_eq_abs] at he
+    simp only [norm_iteratedFDeriv_zero] at he
     rw [hsquare]
     exact he.trans (mul_le_mul_of_nonneg_right hCFK (Real.rpow_nonneg (hQ i).le _))
   · intro x hx

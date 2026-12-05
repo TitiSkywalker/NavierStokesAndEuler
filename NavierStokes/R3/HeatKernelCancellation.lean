@@ -44,7 +44,7 @@ theorem abs_sq_sub_sq_le_one {a b : ℝ}
   rw [abs_le]
   have ha2 : a * a ≤ 1 * 1 := mul_le_mul ha.2 ha.2 ha.1 (by norm_num)
   have hb2 : b * b ≤ 1 * 1 := mul_le_mul hb.2 hb.2 hb.1 (by norm_num)
-  constructor <;> nlinarith [sq_nonneg a, sq_nonneg b]
+  constructor <;> linarith [sq_nonneg a, sq_nonneg b]
 
 theorem cutoffSquareDifference_abs_le_one {φ : Space → ℝ}
     (hφ : ∀ x, φ x ∈ Icc (0 : ℝ) 1) (x y : Space) :

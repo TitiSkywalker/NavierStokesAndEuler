@@ -46,7 +46,7 @@ theorem scaledRay_norm_le_norm3 (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ
   dsimp [norm3]
   have hbound := mul_le_mul_of_nonneg_left hε1
     (show 0 ≤ s₀*|scaledRay m v r s₀ t₀ a ε τ 1| by positivity)
-  nlinarith only [hh, hbound]
+  linarith only [hh, hbound]
 
 theorem scaledVelocity_norm_le_norm3 (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
     (hε : 0 < ε) (hε1 : ε ≤ 1)
@@ -66,7 +66,7 @@ theorem scaledVelocity_norm_le_norm3 (m v w : ℝ → Space) {t₀ a ε τ : ℝ
   dsimp [norm3]
   have h0 := mul_le_mul_of_nonneg_right hε1 (abs_nonneg (scaledVelocity m v w t₀ a ε τ 0))
   have h2 := mul_le_mul_of_nonneg_right hε1 (abs_nonneg (scaledVelocity m v w t₀ a ε τ 2))
-  nlinarith only [hh, h0, h2]
+  linarith only [hh, h0, h2]
 
 theorem physical_size_ge_second (m v r w : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
     (hs₀ : 0 < s₀) (hε : ε ≠ 0)
@@ -85,7 +85,7 @@ theorem physical_size_ge_second (m v r w : ℝ → Space) {s₀ t₀ a ε τ : �
   have hnpos : 0 ≤ scaledRay m v r s₀ t₀ a ε τ 2 := by linarith only [hN]
   rw [abs_of_pos hs₀, abs_of_nonneg hnpos] at hn
   have hr : s₀/2 ≤ ‖r (physicalTime t₀ a ε τ)‖ := by
-    nlinarith only [hn, mul_le_mul_of_nonneg_left hN hs₀.le]
+    linarith only [hn, mul_le_mul_of_nonneg_left hN hs₀.le]
   have hw := frame_coordinate_abs_le_norm (unit (m (physicalTime t₀ a ε τ)))
     (unit (v (physicalTime t₀ a ε τ))) (w (physicalTime t₀ a ε τ))
     (unit_inner_self hm) (unit_inner_self hv) (unit_inner_zero hmv) 1
@@ -94,7 +94,7 @@ theorem physical_size_ge_second (m v r w : ℝ → Space) {s₀ t₀ a ε τ : �
   norm_num [velocityScale, Fin.ext_iff] at hw
   rw [abs_of_nonneg hV] at hw
   have hp := mul_le_mul hr hw hV (norm_nonneg _)
-  nlinarith only [hp]
+  linarith only [hp]
 
 theorem physical_size_le_scaled_state (m v r w : ℝ → Space)
     {s₀ t₀ a ε τ Θ ρ P₀ Q₀ : ℝ}
@@ -124,13 +124,13 @@ theorem physical_size_le_scaled_state (m v r w : ℝ → Space)
   have hV : norm3 (V 0) (V 1) (V 2) ≤ 7*Θ^2*(|V 0|+|V 1|) := by
     dsimp [norm3]
     have ht := mul_le_mul_of_nonneg_right hΘ2 (add_nonneg (abs_nonneg (V 0)) (abs_nonneg (V 1)))
-    nlinarith only [hw, ht]
+    linarith only [hw, ht]
   have hrn := scaledRay_norm_le_norm3 m v r hs₀ hε hε1 hm hv hmv
   have hwn := scaledVelocity_norm_le_norm3 m v w hε hε1 hm hv hmv
   have hr' : ‖r (physicalTime t₀ a ε τ)‖ ≤ 7*s₀*Θ^2 := by
-    nlinarith only [hrn, mul_le_mul_of_nonneg_left hR hs₀.le]
+    linarith only [hrn, mul_le_mul_of_nonneg_left hR hs₀.le]
   have hw' := hwn.trans hV
   have hb := mul_le_mul hr' hw' (norm_nonneg _) (show 0 ≤ 7*s₀*Θ^2 by positivity)
-  nlinarith only [hb]
+  linarith only [hb]
 
 end EulerPacketMovingFrame

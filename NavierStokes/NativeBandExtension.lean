@@ -381,8 +381,8 @@ theorem radialInterior_spec {F : OutgoingProfile.Profile} (W : NominalProfile.Wi
       (WaveEdgeExtension.nativeRadius F.data.h x) ^ 2 / 2 <
         (PrimaryTargetBounds.rightRadius W) ^ 2 / 2
     constructor
-    · nlinarith [mul_pos (sub_pos.mpr hx.2.1) (add_pos hr ha)]
-    · nlinarith [mul_pos (sub_pos.mpr hx.2.2) (add_pos (hr.trans hx.2.2) hr)]
+    · linarith [mul_pos (sub_pos.mpr hx.2.1) (add_pos hr ha)]
+    · linarith [mul_pos (sub_pos.mpr hx.2.2) (add_pos (hr.trans hx.2.2) hr)]
   refine ⟨ht, hR, hX, ?_⟩
   exact WeightedRadialPrimitive.zeta_pos _ _ (WeightedRadialPrimitive.logPosition_mem ha hx.2)
 
@@ -397,7 +397,7 @@ theorem reference_of_closed_band {F : OutgoingProfile.Profile} (W : NominalProfi
   refine ⟨hR.le, ht.le, nativeQ F.data.h x, hq, hs.2, ?_⟩
   have he := And.intro hX.1.le hX.2.le
   simp only [BaseChartJets.normalizedCoordinates_eq, SimilarityHomogeneity.chartX,
-    SimilarityCoordinates.coordinateX, SimilarityHomogeneity.chartQ, div_div] at he
+    SimilarityCoordinates.coordinateX, div_div] at he
   exact he
 
 section PreparedRegularity
@@ -424,7 +424,7 @@ theorem prepared_strictCone (L : PrimaryGeometryAssembly.Index W a.N) {x : Nativ
     (Real.sqrt_pos.mpr (zero_lt_one.trans_le ((PrimaryGeometryAssembly.domain W a.N).one_le_scale L)))
     M.lower_pos (radialInterior_spec W hx).2.2.2
   simp only [PrimaryTargetBounds.preparedCovariance_eq_construction H v a vr vt hr0,
-    pulseMatrix, ActualSignedGeometry.pulseCoordinates] at hc ⊢
+    pulseMatrix] at hc ⊢
   exact hc
 
 theorem baseVelocity_contDiffAt_closed (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) {x : Native}
