@@ -90,7 +90,7 @@ theorem profile_jets : PolynomialJets (profileDomain B N0)
       have hp' : p ∈ (PrimaryGeometryAssembly.domain ActualPrimary.nominal
           (ActualPrimary.choice B N0).prepared.N).carrier (ActualSignedExterior.actualLabel L).1 := by
         simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_left hI,
-          ActualSignedPhysicalBinding.domain, ActualParticularStageControls.reindexDomain, L] using hp
+          ActualSignedPhysicalBinding.domain, ActualParticularStageControls.reindexDomain] using hp
       have hbound := hm (ActualSignedExterior.actualLabel L).1 j hj p hp'
       simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, profilePair,
         PrimaryGeometryAssembly.domain, PrimaryGeometryAssembly.cellDomain, hb] using hbound
@@ -228,8 +228,7 @@ theorem potential_profiles_jets (i : Fin 3) :
     simp only [ite_true] at he
     simp only [DependentSignedPhysicalFamily.Family.potentialCopies,
       DependentSignedPhysicalFamily.Family.assembled, DependentSignedPhysicalFamily.diagonal,
-      DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hactive,
-      ActualSignedPhysicalData.potentialFamily]
+      DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hactive]
     exact he.symm
   · have hempty : p ∈ (∅ : Set Slow) := by
       simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_right hI] using hp
@@ -247,11 +246,10 @@ theorem pressure_profiles_jets :
   by_cases hI : I.2 ∈ ActualSignedExterior.labels B N0
   · have hactive : I.2 ∈ (ActualSignedExterior.family s).active := hI
     have he := singleton_profiles s ⟨I.2.val,I.2.property,hI⟩ I.2 I.1 p
-    simp only [ite_true] at he
+    simp only at he
     simp only [DependentSignedPhysicalFamily.Family.pressureCopies,
       DependentSignedPhysicalFamily.Family.assembled, DependentSignedPhysicalFamily.diagonal,
-      DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hactive,
-      ActualSignedPhysicalData.pressureFamily]
+      DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hactive]
     exact he.symm
   · have hempty : p ∈ (∅ : Set Slow) := by
       simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_right hI] using hp

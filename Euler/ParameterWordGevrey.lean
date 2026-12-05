@@ -65,6 +65,6 @@ theorem wordSum_gevrey (directions : ι → P) (hd : ∀ i, ‖directions i‖ �
       mul_le_mul_of_nonneg_left (hb n x) (by positivity)
     _ ≤ m^(n+d) * (C*majorant R d n) :=
       mul_le_mul_of_nonneg_right hpow (mul_nonneg hC hM)
-    _ = C*majorant (m*R) d n := by simp only [majorant, mul_pow]; ring
+    _ = C*majorant (m*R) d n := by simp only [majorant]; ring
 
 end EulerParameterWordGevrey

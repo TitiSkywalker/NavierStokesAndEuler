@@ -302,7 +302,7 @@ theorem context_material_swap
   have hz : PhysicalResidualTZ.swapCylinder ((PrimaryResidualClass.directions c).axialField
       (HarmonicWaveInteraction.productStrip s) n x) = G.axial (PhysicalResidualTZ.swapCylinder x) := by
     simp [PrimaryResidualClass.directions, LinearWaveBounds.GraphDirections.axialField,
-      PhysicalResidualTZ.swapCylinder_apply, PhysicalResidualTZ.swapSlow_apply,
+      PhysicalResidualTZ.swapSlow_apply,
       hG.eZ, hepsilon, hG.epsilon, PhysicalResidualBridge.ScaledGraph.axial,
       HarmonicWaveInteraction.productStrip, HarmonicWaveInteraction.pullbackStrip]
   have ht : PhysicalResidualTZ.swapCylinder (LinearWaveResidual.timeDirection

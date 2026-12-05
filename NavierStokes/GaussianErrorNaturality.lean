@@ -38,8 +38,7 @@ theorem cutoffSum_transport (Γ : D →L[ℝ] E)
     (a : PeriodizedWaveBounds.CopyData D I) (b : PeriodizedWaveBounds.CopyData E I)
     (n nr : ℕ) (x : D)
     (hcutoff : ∀ i, a.cutoff n i x = b.cutoff nr i (Γ x)) :
-    a.cutoffSum n x = b.cutoffSum nr (Γ x) := by
-  exact tsum_congr hcutoff
+    a.cutoffSum n x = b.cutoffSum nr (Γ x) := tsum_congr hcutoff
 
 theorem localTail_transport (Γ : D →L[ℝ] E)
     (d : GraphDirections D) (dr : GraphDirections E)

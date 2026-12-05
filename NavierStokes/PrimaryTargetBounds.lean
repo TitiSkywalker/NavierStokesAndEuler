@@ -45,7 +45,7 @@ theorem basisMatrix_det (K : Plane) (hK : ‖K‖ = 1) : (basisMatrix K).det = -
   simp only [basisMatrix, Matrix.det_fin_two, ite_true, show (1 : Fin 2) ≠ 0 by decide,
     ite_false]
   change -K 1 * K 1 - K 0 * K 0 = -1
-  nlinarith
+  linarith
 
 theorem modelMatrix_column (c u : ℝ) (K : Plane) (i j : Fin 2) :
     modelMatrix c u K i j =
@@ -64,7 +64,7 @@ theorem basisMatrix_target (K T : Plane) (hK : ‖K‖ = 1) :
   fin_cases i <;>
     simp [basisMatrix, Covariance.target, modelNormal, modelTransverse, Matrix.mulVec,
       dotProduct, Fin.sum_univ_two, PiLp.inner_apply, MovingFrameODE.quarterTurn] <;>
-    nlinarith [congrArg (fun x : ℝ => x * T 0) hs, congrArg (fun x : ℝ => x * T 1) hs]
+    linarith [congrArg (fun x : ℝ => x * T 0) hs, congrArg (fun x : ℝ => x * T 1) hs]
 
 theorem weights_unique {H : Mat2} {T z : Vec2} (hd : H.det ≠ 0) (he : H.mulVec z = T) :
     SmoothCovariance.weights H T = z := by
@@ -95,7 +95,7 @@ theorem modelMatrix_strictCone {c u eta : ℝ} {K T : Plane}
     apply (div_lt_iff₀ hmp).mpr
     have hh := mul_pos heta hmp
     change |c * modelTransverse K T| < PrimaryRepresentatives.slopeRatio u * modelNormal K T
-    nlinarith
+    linarith
   have hbase := PulseCovariance.signedModel_strictCone hc hu (Covariance.cone_of_ratio hmp hratio)
   have hh := strictCone_mul_left (B := basisMatrix K) (by rw [basisMatrix_det K hK]; norm_num) hbase
   rwa [basisMatrix_target K T hK] at hh
@@ -337,7 +337,7 @@ theorem primary_ratio_error (i : ι) {p : Slow} (hp : p ∈ D.carrier i)
   have hprof := reference_profile_bounds (one_div_pos.mpr (zero_lt_one.trans_le hM))
     (a.ratio_bound i).1 (a.ratio_bound i).2 (a.magnitude_bound hr hu.le huM hv')
   have hH : |PrimaryODE.referenceProfile (a.c0 i) u (a.length i) v| ≤ eigenBound M :=
-    hprof.1.trans (by unfold eigenBound; nlinarith [show 0 ≤ M by linarith])
+    hprof.1.trans (by unfold eigenBound; linarith [show 0 ≤ M by linarith])
   have hgeom := tangent_ratio_error hB (a.unit i) hsmall hnormal
     (r := PrimaryODE.transversePrimary hlength.le (a.frame i)
       (fun z => PrimaryPulseBounds.referenceP (a.lam i) u (a.length i) z.2) p v /
@@ -410,7 +410,7 @@ theorem primary_center_error (i : ι) (j : Fin 2) (hsign : a.sigma i = phaseSign
   have hlength := a.length_pos hr i
   have hS : 0 < D.scale i := zero_lt_one.trans_le (D.one_le_scale i)
   have hslotL : a.length i ≤ (2*r0*ChartScales.Tg) * D.scale i := by
-    simpa only [FamilyData.length, a.scale_eq i, mul_assoc] using
+    simpa only [FamilyData.length, a.scale_eq i] using
       (ChartScales.slotLength_bounds r0 h hr.le hh (hlarge i).four_le).2
   have hratio := primary_ratio_error a hh hr hM hu huM hL hslot hlarge i hp hgap hg hcone hv
   have hslope : |a.slope i (p,v) - phaseSign j*u| = u*|v-a.length i/2|/a.length i := by
@@ -430,7 +430,7 @@ theorem primary_center_error (i : ι) (j : Fin 2) (hsign : a.sigma i = phaseSign
   have hratioL : ratioConstant M u gap / D.scale i ≤
       ((2*r0*ChartScales.Tg) * ratioConstant M u gap) / a.length i := by
     apply (div_le_div_iff₀ hS hlength).mpr
-    nlinarith [mul_le_mul_of_nonneg_left hslotL (ratioConstant_nonneg (u := u) hM hgap)]
+    linarith [mul_le_mul_of_nonneg_left hslotL (ratioConstant_nonneg (u := u) hM hgap)]
   have hcomponent := (PiLp.norm_apply_le
     (pulseRatio (a.frame i) (a.lam i) u (a.length i) p v -
       modelVector (a.c0 i) (phaseSign j*u) (a.K i)) k)
@@ -537,7 +537,7 @@ theorem exists_family_bounds (vr vt : TorusInverse.Plane)
       ((a j).length_pos hr i) (hN2 _ hn2)
       (by rw [slotRadius_sq hr, hlength j])
       (D.carrier i) (hA j) p hp (hk j) hgap hb hB herrors.2.1 herrors.2.2 hS hconeS
-    · simpa only [Kslot, FamilyData.length, (a j).scale_eq i, mul_assoc] using
+    · simpa only [Kslot, FamilyData.length, (a j).scale_eq i] using
         (ChartScales.slotLength_bounds r0 h hr.le hh (hlarge j i).four_le).2
     · exact hcoeff.eigenvalue
     · exact hcoeff.errors

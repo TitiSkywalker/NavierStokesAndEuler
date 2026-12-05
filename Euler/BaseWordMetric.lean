@@ -23,12 +23,12 @@ theorem sum_baseWordValues_norm {s : ℕ} {f : LiftL2 period}
     (J : SpatialJet period standardDirection s f) :
     (∑ w : BaseWord s, ‖baseWordValues period J w‖) = J.sobolevNorm := by
   rw [SpatialJet.sobolevNorm_eq_sum_words]
-  simp only [baseWordValues, Fintype.sum_sigma]
+  simp only [Fintype.sum_sigma]
   exact Fin.sum_univ_eq_sum_range (fun n => ∑ w : Fin n → Fin 4, ‖J.word w‖) (s + 1)
 
 /-- The number of base derivative words depends only on the fixed Sobolev index. -/
 theorem card_baseWord (s : ℕ) : Fintype.card (BaseWord s) = ∑ n ∈ Finset.range (s + 1), 4 ^ n := by
-  simp only [BaseWord, Fintype.card_sigma, Fintype.card_fun, Fintype.card_fin]
+  simp only [Fintype.card_sigma, Fintype.card_fun, Fintype.card_fin]
   exact Fin.sum_univ_eq_sum_range (fun n => 4 ^ n) (s + 1)
 
 /-- The source's root-of-sum metric energy for all base Sobolev words. -/

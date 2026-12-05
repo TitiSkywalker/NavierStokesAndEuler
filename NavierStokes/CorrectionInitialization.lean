@@ -2123,7 +2123,7 @@ theorem grid_mem_of_box {D M : ℝ} {m : ℕ} (hm : 1 ≤ m) {k : SlotColoring.G
   have hk : |(k j : ℝ)| ≤ M / SlotColoring.width D j m + 2 := by
     calc
       _ ≤ (M + 2 * SlotColoring.width D j m) / SlotColoring.width D j m :=
-        (le_div_iff₀ hw).mpr (by nlinarith [ha])
+        (le_div_iff₀ hw).mpr (by linarith [ha])
       _ = M / SlotColoring.width D j m + 2 := by field_simp
   have hc : |(k j : ℝ)| ≤ (gridRadius D M m j : ℝ) := hk.trans (Int.le_ceil _)
   have hlo : -gridRadius D M m j ≤ k j := by exact_mod_cast (abs_le.mp hc).1

@@ -32,7 +32,7 @@ theorem graph_vector_hasFDerivAt (q : LiftTangent → Space) (k : ℝ) (hk : k �
   apply ContinuousLinearMap.ext
   intro v
   simp only [slowGraphDerivative,add_apply,smul_apply,comp_apply,rankOne_apply,
-    graph_decomposition,map_add,map_smul,inl_apply,smul_add,smul_smul]
+    graph_decomposition,map_add,map_smul,inl_apply,smul_add]
   rw [← J.adjoint_inner_left v m]
   match_scalars <;> field_simp
 

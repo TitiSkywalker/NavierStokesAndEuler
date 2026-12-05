@@ -29,7 +29,7 @@ theorem forward_primary_center_term (η : U) (δ : ℝ) (hδ : 0 < δ) (α k : �
       (α/δ) • rankOne ℝ (G.sourceVelocity m hm R S hS η t) (G.sourceNormal m t) := by
   rw [hY]
   simp only [inner_zero_right,mul_zero,profile_deriv_zero δ hδ,
-    EulerPacketForwardFactorization.canonicalVelocity,innerCutoff_zero,one_smul,div_eq_mul_inv]
+    EulerPacketForwardFactorization.canonicalVelocity,innerCutoff_zero,one_smul]
   rw [G.source_normal_eq m hm R S hS]
   rfl
 

@@ -512,7 +512,7 @@ theorem modelBox_slope_pos {coord qlo qhi rlo rhi : ℝ} (hc : 0 < coord) (hc1 :
       (modelToInverse coord y).1 := by
   rw [modelToInverse_slope (hqlo.trans_le hy.1.1)]
   have hη : y.2.2 ^ 2 ≤ 1 := by nlinarith [hy.2.2.1, hy.2.2.2]
-  nlinarith [mul_le_mul_of_nonneg_left hη hc.le]
+  linarith [mul_le_mul_of_nonneg_left hη hc.le]
 
 theorem modelBox_image_isCompact {qlo qhi rlo rhi : ℝ} (hqlo : 0 < qlo) (coord : ℝ) :
     IsCompact (modelToInverse coord '' modelBox qlo qhi rlo rhi) :=
@@ -652,7 +652,7 @@ noncomputable def chartInput : ChartPoint →L[ℝ] ModelPoint :=
 theorem chartInput_norm_le_one : ‖chartInput‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
   intro p
-  simp only [chartInput_apply, one_mul, Prod.norm_def]
+  simp only [one_mul, Prod.norm_def]
   apply max_le
   · exact (le_max_left _ _).trans ((le_max_left _ _).trans (le_max_right _ _))
   · exact max_le (le_max_left _ _) ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_right _ _)))
@@ -1078,7 +1078,7 @@ theorem slow_streamPotential_congr_slice (lo hi power M : ℝ) (v : PressureStre
       PressureStream.streamPotential power lo hi M ((0 : E), v) (slowLift g) p := by
   simp [PressureStream.streamPotential, PressureStream.divideRadius, RadialPullback.physicalCompact,
     RadialPullback.pullback, TransportPrimitive.compactIntegral, TransportPrimitive.pastIntegral,
-    TransportPrimitive.totalIntegral, TransportPrimitive.shift, RadialPullback.normalizeSource,
+    TransportPrimitive.totalIntegral, RadialPullback.normalizeSource,
     RadialPullback.liftChart, PressureStream.weightedSource, slowLift, he]
 
 /-- Only the radial slice is needed for this identity; no extension of the

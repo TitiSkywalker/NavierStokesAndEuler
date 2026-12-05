@@ -89,7 +89,7 @@ theorem correctorTimePath_normalized_bound (n : ℕ) :
     have hn := mul_nonneg
       (show 0 ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A) by positivity)
       (majorant_nonneg R hRn d j)
-    nlinarith
+    linarith
   have h := EulerCylinderSlowCurl.normalized_derivative_block_bound P D.T g hg
     D.FInv.field D.inverseDerivative (potentialPath τ hτ hτT B Y) (potentialTimePath τ hτ hτT B Y)
     (potentialPath_orbit τ hτ hτT B Y) (potentialTimePath_orbit τ hτ hτT B Y) D.FInv.translation_contDiff D.inverseDerivative_orbit
@@ -231,7 +231,7 @@ theorem pressure_gradient_bound (n : ℕ) :
     (pressurePath τ hτ hτT B Y) (pressurePath_orbit τ hτ hτT B Y)
     L.fullProfile L.fullProfile_pos q L.R (H.pressureAmplitude (P := P) N*A) (d+3)
     (H.pressure_bound N Y A hA d hYb) n
-  simpa only [show d+3+1=d+4 by omega,mul_assoc] using h
+  simpa only [mul_assoc] using h
 
 theorem corrector_bound (n : ℕ) :
     block standardDirection q (fun a => pathTranslate P a

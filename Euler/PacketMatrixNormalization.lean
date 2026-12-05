@@ -35,6 +35,6 @@ theorem normalized_approximation_bound (Rc C : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤
     mul_nonneg (by norm_num) (sobolevCoefficientAmplitude_nonneg 6 Rc C hRc hC)
   have hb4 := fourth_power_le_frequency k B (by linarith) hB0 hB
   have hs := mul_le_mul_of_nonneg_left (normalized_low_high_le k B C₁ C₂ (by linarith) hC₂ hb4) hc
-  exact h.mono_amplitude hR (by simpa only [mul_assoc,mul_left_comm,mul_comm] using hs)
+  exact h.mono_amplitude hR (by simpa only [mul_assoc,mul_left_comm] using hs)
 
 end EulerPacketCylinderField.MatrixCoefficient

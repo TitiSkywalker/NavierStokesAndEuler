@@ -20,7 +20,7 @@ theorem frame_even (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
     (t : Icc (0 : ℝ) D.T) (x : Space) : D.frame.field t (-x) = D.frame.field t x := by
   apply ContinuousLinearMap.ext
   intro v
-  simp only [frame,coefficient_apply,hF]
+  simp only [coefficient_apply,hF]
 
 theorem frameDerivative_even (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
     (hM : ∀ t x, D.M.field t (-x) = D.M.field t x)

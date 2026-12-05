@@ -49,7 +49,7 @@ theorem scalar_grade_bound_pred (C : ℝ) (W : GradeGuards (P := P) L N C)
       6 L.R ((L.pressureAmplitude (P := P) N*C)*c) (d+1) := by
     apply scalarEmbeddingField_normalized_bound _ _ _ _ D.T_pos.le L.g L.positive
     intro n
-    simpa only [mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [mul_assoc,mul_left_comm] using
       L.pressure_bound N G I (c*C) (mul_nonneg hc.le W.data_nonneg) d hforce hinitial n
   have hnonneg := mul_nonneg (L.pressureAmplitude_nonneg (P := P) N) W.data_nonneg
   have hcost : L.pressureAmplitude (P := P) N*C ≤ L.R := by
@@ -70,7 +70,7 @@ theorem angular_grade_bound (C : ℝ) (W : GradeGuards (P := P) L N C)
     (c • L.g) (smul_profile_pos L.g L.positive c hc)
     D.m₀ D.m₀_unit.le (zero_le_one.trans L.radius_one) zero_le_one
     (L.scalar_grade_bound_pred N C W G I c hc d e hroom hforce hinitial)
-  simpa only [angularField,Field.WordBound,Field.normalized_path,
+  simpa only [angularField,Field.normalized_path,
     show e-1+1=e by omega] using hh
 
 theorem scalar_grade_bound (C : ℝ) (W : GradeGuards (P := P) L N C)

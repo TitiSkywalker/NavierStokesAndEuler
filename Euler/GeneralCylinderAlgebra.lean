@@ -35,7 +35,7 @@ theorem word_H3_le_Hq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     rw [hu]
     exact word_L2_le_liftSobolevNorm period (by have := Finset.mem_range.1 hn; omega) u f
   apply hA.trans_eq
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
   norm_num [Finset.sum_range_succ]
   ring
 
@@ -64,7 +64,7 @@ theorem tensor_low_le_Hq {q m : ℕ} (hm : m + 3 ≤ q) (f : LiftDomain period �
   have hB := Finset.sum_le_sum (fun w (_ : w ∈ (Finset.univ : Finset (Fin m → Fin 4))) =>
     word_pointwise_le_Hq period hm w f hf hfL2 x)
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-    nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat] at hB
+    nsmul_eq_mul, Nat.cast_pow] at hB
   have hp : (4 : ℝ) ^ m ≤ 4 ^ q := pow_le_pow_right₀ (by norm_num) (by omega)
   have hC := mul_le_mul_of_nonneg_right hp (mul_nonneg
     (cylinderEmbeddingConstant_nonneg period)

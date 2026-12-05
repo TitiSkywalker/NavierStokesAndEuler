@@ -27,7 +27,7 @@ theorem tangent_sum_coordinates (v : LiftTangent) :
   have he : (∑ i : Fin 4, (coordinateEquiv.symm v i) • EuclideanSpace.single i (1 : ℝ)) =
       coordinateEquiv.symm v := by
     ext i
-    simp [Pi.single_apply, mul_ite]
+    simp [Pi.single_apply]
   change (∑ i : Fin 4, (coordinateEquiv.symm v i) • coordinateEquiv (EuclideanSpace.single i (1 : ℝ))) = v
   simp_rw [← map_smul]
   rw [← map_sum, he, ContinuousLinearEquiv.apply_symm_apply]

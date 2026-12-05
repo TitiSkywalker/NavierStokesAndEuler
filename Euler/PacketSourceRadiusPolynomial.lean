@@ -45,7 +45,7 @@ theorem primitiveLift_bounds (W : ℝ) (hW : 0 ≤ W) :
   have hop : 0 ≤ operatorEnvelope W := by unfold operatorEnvelope; positivity
   have hp : 0 ≤ projectedEnvelope W := by unfold projectedEnvelope; positivity
   unfold primitiveLift
-  exact ⟨by nlinarith,by nlinarith,by nlinarith,by nlinarith,by nlinarith,by nlinarith,by nlinarith,by nlinarith⟩
+  exact ⟨by nlinarith,by nlinarith,by nlinarith,by nlinarith,by linarith,by nlinarith,by nlinarith,by nlinarith⟩
 
 theorem coeff_self_lower (W : ℝ) (hW : 0 ≤ W) : W ≤ coeff W W := by
   have hr : 0 ≤ sobolevCoefficientRadius (Fin 4) W := sobolevCoefficientRadius_nonneg W hW
@@ -57,7 +57,7 @@ theorem coeff_self_lower (W : ℝ) (hW : 0 ≤ W) : W ≤ coeff W W := by
   change W ≤ (2 : ℝ)^6*W*(∑ k ∈ Finset.range (6+1), sobolevCoefficientRadius (Fin 4) W^k*(k.factorial : ℝ)^2)
   have hm := mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ (2 : ℝ)^6*W)
   norm_num only [mul_one,pow_succ,pow_zero] at hm ⊢
-  nlinarith
+  linarith
 
 theorem weakEnvelope_lower_inputs (V : ℝ) (hV : 1 ≤ V) :
     V ≤ EulerPacketRadiusPolynomial.inverseEnvelope V ∧ V ≤ formEnvelope V ∧
@@ -65,21 +65,21 @@ theorem weakEnvelope_lower_inputs (V : ℝ) (hV : 1 ≤ V) :
   have hv0 := zero_le_one.trans hV
   have hv2 : V ≤ V^2 := by nlinarith
   have hv5 : 0 ≤ V^5 := pow_nonneg hv0 5
-  have hinner : V ≤ 1+2*V^5+2*V^2 := by nlinarith
-  have hinner1 : 1 ≤ 1+2*V^5+2*V^2 := by nlinarith only [hv5,sq_nonneg V]
+  have hinner : V ≤ 1+2*V^5+2*V^2 := by linarith
+  have hinner1 : 1 ≤ 1+2*V^5+2*V^2 := by linarith only [hv5,sq_nonneg V]
   have hi2 : 1+2*V^5+2*V^2 ≤ (1+2*V^5+2*V^2)^2 := by nlinarith
   have ha := coeff_self_lower V hv0
   have hb : coeff V V ≤ coeff V (2*V) := sobolevCoefficientAmplitude_mono_all 6 hv0 hv0 le_rfl (by linarith)
   have he : V ≤ endpointEnvelope V := by
     unfold endpointEnvelope
     nlinarith only [mul_le_mul_of_nonneg_right ha hv0,hv2]
-  refine ⟨by unfold EulerPacketRadiusPolynomial.inverseEnvelope; nlinarith,?_,?_⟩
+  refine ⟨by unfold EulerPacketRadiusPolynomial.inverseEnvelope; linarith,?_,?_⟩
   · unfold formEnvelope
     nlinarith only [mul_nonneg (sq_nonneg V) hv0,hv2]
   · have hprod := mul_le_mul_of_nonneg_right (ha.trans hb) (show 0 ≤ endpointEnvelope V by
       unfold endpointEnvelope
-      exact mul_nonneg (by nlinarith : 0 ≤ 6*coeff V V) hv0)
-    nlinarith only [hprod,mul_nonneg (sub_nonneg.mpr hV) (by nlinarith only [he,hv0] : 0 ≤ endpointEnvelope V),he]
+      exact mul_nonneg (by linarith : 0 ≤ 6*coeff V V) hv0)
+    nlinarith only [hprod,mul_nonneg (sub_nonneg.mpr hV) (by linarith only [he,hv0] : 0 ≤ endpointEnvelope V),he]
 
 theorem block_le_weak (V : ℝ) (hV : 1 ≤ V) (I R C D : ℝ)
     (hI0 : 0 ≤ I) (hR0 : 0 ≤ R) (hC0 : 0 ≤ C) (hD0 : 0 ≤ D)
@@ -164,7 +164,7 @@ theorem forward_scalar_le (T C A D CB R V : ℝ)
   have hc : C*A+C*T*D ≤ V*(2*V+2) := by
     calc
       _ ≤ V*V+V*1*V := by gcongr
-      _ ≤ _ := by nlinarith
+      _ ≤ _ := by linarith
   unfold forwardSobolevCost forwardEnvelope
   apply add_le_add le_rfl
   apply mul_le_mul hsi _ (by positivity) hsiV
@@ -207,7 +207,7 @@ theorem joined_radius_le (T S Ti R C C1 C2 Cp W : ℝ) (hW : 1 ≤ W)
     apply block_le_weak V hV _ _ _ _ (by unfold gramInverseEnvelope; positivity) hR0
       (by positivity) (accelerationBlockAmplitude_nonneg 6 R C C1 1 v hR0 hC0 hC10 zero_le_one hv0)
       (hGram.trans hWV) (hR.trans hWV)
-    · exact (by nlinarith only [pow_le_pow_left₀ hC0 hC 2] : 3*C^2 ≤ 3*W^2).trans hb.2.2.2.2.1
+    · exact (by linarith only [pow_le_pow_left₀ hC0 hC 2] : 3*C^2 ≤ 3*W^2).trans hb.2.2.2.2.1
     · exact (acceleration_scalar_le R C C1 v W hR0 hC0 hC10 hv0 hW0 hR hC hC1 hv).trans hb.2.2.2.2.2.1
   have ha1 := hacc 1 zero_le_one (by linarith)
   have ha2 := hacc (Ti+2) (by positivity) (by linarith)
@@ -239,7 +239,7 @@ theorem joined_radius_le (T S Ti R C C1 C2 Cp W : ℝ) (hW : 1 ≤ W)
         16*(4*V)+2*forwardEnvelope V*(16*(4*V)+1) := by gcongr
     _ ≤ sourceRadiusEnvelope W := by
       change _ ≤ 1+V+6*weakEnvelope V*(16*V+1)+64*V+2*forwardEnvelope V*(64*V+1)
-      nlinarith only [hV0]
+      linarith only [hV0]
 
 theorem mean_radius_le (T Ti R C C1 C2 L W : ℝ) (hW : 1 ≤ W)
     (hT0 : 0 ≤ T) (hT : T ≤ 1)
@@ -280,7 +280,7 @@ theorem mean_radius_le (T Ti R C C1 C2 L W : ℝ) (hW : 1 ≤ W)
     apply block_le_weak V hV _ _ _ _ (by unfold gramInverseEnvelope; positivity) hR0
       (by positivity) (accelerationBlockAmplitude_nonneg 6 R C C1 1 v hR0 hC0 hC10 zero_le_one hv0)
       (hGram.trans hWV) hRV
-    · exact (by nlinarith only [pow_le_pow_left₀ hC0 hC 2] : 3*C^2 ≤ 3*W^2).trans hb.2.2.2.2.1
+    · exact (by linarith only [pow_le_pow_left₀ hC0 hC 2] : 3*C^2 ≤ 3*W^2).trans hb.2.2.2.2.1
     · exact (acceleration_scalar_le R C C1 v W hR0 hC0 hC10 hv0 hW0 hR hC hC1 hv).trans hb.2.2.2.2.2.1
   have ha1 := hgram 1 zero_le_one (by linarith)
   have ha2 := hgram (Ti+2) (by positivity) (by linarith)
@@ -295,7 +295,7 @@ theorem mean_radius_le (T Ti R C C1 C2 L W : ℝ) (hW : 1 ≤ W)
     _ ≤ 1+2*(weakEnvelope V+weakEnvelope V+weakEnvelope V)*(16*V+1) := by gcongr
     _ ≤ sourceRadiusEnvelope W := by
       change _ ≤ 1+V+6*weakEnvelope V*(16*V+1)+64*V+2*forwardEnvelope V*(64*V+1)
-      nlinarith only [hV0,mul_nonneg hfw (by positivity : 0 ≤ 64*V+1)]
+      linarith only [hV0,mul_nonneg hfw (by positivity : 0 ≤ 64*V+1)]
 
 theorem le_sourceRadiusEnvelope (W : ℝ) (hW : 0 ≤ W) : W ≤ sourceRadiusEnvelope W := by
   have hv := (primitiveLift_bounds W hW).1
@@ -317,7 +317,7 @@ def primitivePolynomial : Polynomial ℝ :=
 
 theorem primitivePolynomial_eval (W : ℝ) : primitivePolynomial.eval W=primitiveLift W := by
   simp only [primitivePolynomial,primitiveLift,formEnvelope,forcingEnvelope,accelerationEnvelope,
-    operatorEnvelope,projectedEnvelope,coeffPoly,Polynomial.eval_add,Polynomial.eval_mul,
+    operatorEnvelope,projectedEnvelope,Polynomial.eval_add,Polynomial.eval_mul,
     Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_one,Polynomial.eval_X,Polynomial.eval_C,
     coefficientPolynomial_eval,coeff]
 
@@ -333,7 +333,7 @@ def sourceRadiusPolynomial : Polynomial ℝ :=
 theorem sourceRadiusPolynomial_eval (W : ℝ) : sourceRadiusPolynomial.eval W=sourceRadiusEnvelope W := by
   simp only [sourceRadiusPolynomial,sourceRadiusEnvelope,weakEnvelope,forwardEnvelope,
     EulerPacketRadiusPolynomial.inverseEnvelope,formEnvelope,endpointEnvelope,
-    coeffPoly,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
+    Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
     Polynomial.eval_one,inversePolynomial_eval,inverseBlockPolynomial_eval,
     coefficientPolynomial_eval,primitivePolynomial_eval,coeff]
 

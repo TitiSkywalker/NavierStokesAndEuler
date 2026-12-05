@@ -62,6 +62,6 @@ theorem compact_support_translation_margin (K Ω : Set Space) (hK : IsCompact K)
   apply hinside
   apply Metric.mem_thickening_iff.2
   refine ⟨x+a,hx,?_⟩
-  simpa [dist_eq_norm, sub_add_eq_sub_sub] using ha
+  simpa [sub_add_eq_sub_sub] using ha
 
 end EulerLpSupportedTranslation

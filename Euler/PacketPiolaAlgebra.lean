@@ -36,12 +36,12 @@ theorem operatorMatrix_apply (A : Space →L[ℝ] Space) (x : Space) (i : Fin 3)
     (A x) i = (operatorMatrix A).mulVec (WithLp.ofLp x) i := by
   have hx : (∑ j : Fin 3, x j • EuclideanSpace.single j (1 : ℝ)) = x := by
     ext j
-    simp [Pi.single_apply, mul_ite]
+    simp [Pi.single_apply]
   calc
     (A x) i = (A (∑ j : Fin 3, x j • EuclideanSpace.single j (1 : ℝ))) i := by rw [hx]
     _ = (operatorMatrix A).mulVec (WithLp.ofLp x) i := by
       simp only [map_sum, map_smul, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
-        Matrix.mulVec, dotProduct, operatorMatrix]
+        Matrix.mulVec, dotProduct]
       apply Finset.sum_congr rfl
       intro j _
       exact mul_comm _ _
@@ -60,7 +60,7 @@ theorem operatorMatrix_adjoint (A : Space →L[ℝ] Space) :
   ext i j
   have hi := A.adjoint_inner_right (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)
   simpa only [operatorMatrix, Matrix.transpose_apply, EuclideanSpace.inner_single_left,
-    EuclideanSpace.inner_single_right, conj_trivial, one_mul, mul_one] using hi
+    EuclideanSpace.inner_single_right, conj_trivial, one_mul] using hi
 
 theorem matrixAntisym_operator (A : Space →L[ℝ] Space) :
     matrixAntisym (operatorMatrix A) = WithLp.ofLp (curlMatrix A) := by

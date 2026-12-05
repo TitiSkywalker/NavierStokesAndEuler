@@ -505,7 +505,7 @@ theorem axial_flux_pressure_moment {coord : ℝ} (U : SlowRegion coord)
     ((pressureRecipe_movingField U g ha hd hg c u hf).containing hl hr) 1 n hs,
     pressureRecipe_moment U g ha hd hg c u hf n hs]
   simp only [axialDebtPotential, CorrectionState.axialDefect, Pi.sub_apply, Pi.smul_apply,
-    smul_eq_mul, axialAxialFlux]
+    axialAxialFlux]
   ring
 
 theorem state_angular_moment {coord a b : ℝ} (U : SlowRegion coord)
@@ -547,7 +547,7 @@ theorem reconstructed_state_axial_moment {coord : ℝ} (U : SlowRegion coord)
       fluxResidual (nativeOperators g.radial ε fast z t v) 1 0
         u.mean.axial (axialRadialFlux c u) (axialAxialFlux c u + pressureRecipe g c u) c.virtualAxial := by
     simp only [VariableGaugeMean.reconstructState, State.axialResidual,
-      MeanIncrementBounds.axialResidual, fluxResidual, axialRadialFlux, axialAxialFlux,
+      fluxResidual, axialRadialFlux, axialAxialFlux,
       pressureRecipe, ho]
     rfl
   have hh := local_axial_moment ha' U.isOpen g.radial ε fast z t v

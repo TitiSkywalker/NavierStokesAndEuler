@@ -145,7 +145,7 @@ theorem continuousOn_numerator
     (hT : ∀ i, ContinuousOn (fun x => T x i) K) (i : Fin 2) :
     ContinuousOn (fun x => cramerNumerator (H x) (T x) i) K := by
   fin_cases i
-  · simpa [Pi.mul_apply, Pi.sub_apply, cramerNumerator] using ((hT 0).fun_mul (hH 1 1)).fun_sub ((hH 0 1).fun_mul (hT 1))
+  · simpa [Pi.sub_apply, cramerNumerator] using ((hT 0).fun_mul (hH 1 1)).fun_sub ((hH 0 1).fun_mul (hT 1))
   · simpa [Pi.mul_apply, Pi.sub_apply, cramerNumerator] using ((hH 0 0).fun_mul (hT 1)).fun_sub ((hT 0).fun_mul (hH 1 0))
 
 theorem continuousOn_weights

@@ -19,7 +19,7 @@ theorem raise_energy_constant (C0 C X Y r b R B : ℝ) (hC : C0 ≤ C)
     C0*(X+X^2+r)+(b+C0*R*(B+X))*Y ≤ C*(X+X^2+r)+(b+C*R*(B+X))*Y := by
   have h1 := mul_le_mul_of_nonneg_right hC (add_nonneg (add_nonneg hX (sq_nonneg X)) hr)
   have h2 := mul_le_mul_of_nonneg_right hC (mul_nonneg (mul_nonneg hR (add_nonneg hB hX)) hY)
-  nlinarith only [h1,h2]
+  linarith only [h1,h2]
 
 variable (period : ℝ) [Fact (0 < period)]
 

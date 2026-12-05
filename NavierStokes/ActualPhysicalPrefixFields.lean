@@ -47,7 +47,7 @@ theorem periodic_eq_of_cos_sin {E : Type*} {f : ℝ → E}
     (hc : Real.cos alpha = Real.cos beta) (hs : Real.sin alpha = Real.sin beta) :
     f alpha = f beta := by
   obtain ⟨k, hk⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.mp (Real.Angle.cos_sin_inj hc hs)
-  have he : alpha = beta + (k : ℝ) * (2 * Real.pi) := by nlinarith [hk]
+  have he : alpha = beta + (k : ℝ) * (2 * Real.pi) := by linarith [hk]
   rw [he]
   exact hf.int_mul k beta
 

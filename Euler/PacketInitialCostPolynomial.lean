@@ -87,8 +87,8 @@ theorem costs_le_envelope (s : ℕ) (R H X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H)
     (physicalDerivativeCost_nonneg period (4*R) coordinateCost (by positivity) hc s) hm
   unfold envelope
   constructor
-  · nlinarith only [hh,mul_nonneg hm hd]
-  · nlinarith only [hm',mul_nonneg hv hd]
+  · linarith only [hh,mul_nonneg hm hd]
+  · linarith only [hm',mul_nonneg hv hd]
 
 def sourcePolynomial (s : ℕ) : Polynomial ℝ :=
   (polynomial s).comp ((1+Polynomial.X+EulerPacketRadiusPolynomial.radiusPolynomial+

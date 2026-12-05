@@ -236,7 +236,7 @@ theorem bandGeometry_argumentCost_le (B : Plane ≃L[ℝ] Plane) {h : ℝ} (hh :
       (1 + ChartScales.Tg) * ChartScales.S n := by
     rw [abs_of_pos (inv_pos.mpr (ChartScales.timeCoefficient_pos h n))]
     have hb := ChartScales.timeCoefficient_inv_upper h hh hn
-    nlinarith
+    linarith
   have hb : ‖(g.basis : Plane →L[ℝ] Plane)‖ ≤ ‖(B : Plane →L[ℝ] Plane)‖ :=
     norm_scaledBasis_le B _ hci
   have hbi : ‖(g.basis.symm : Plane →L[ℝ] Plane)‖ ≤
@@ -273,7 +273,7 @@ theorem bandGeometry_argumentCost_le (B : Plane ≃L[ℝ] Plane) {h : ℝ} (hh :
         (by positivity) hK0)
     _ ≤ bandArgumentCost B D * ChartScales.S n := by
       unfold bandArgumentCost
-      nlinarith [mul_nonneg hK0 (sub_nonneg.mpr hS)]
+      linarith [mul_nonneg hK0 (sub_nonneg.mpr hS)]
 
 end BandGeometry
 

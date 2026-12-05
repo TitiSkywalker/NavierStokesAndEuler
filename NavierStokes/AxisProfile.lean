@@ -59,7 +59,7 @@ theorem cubicLower_gt_quarter (t : ℝ) (ht : t ≤ 41 / 20) :
     ring
   norm_num [cubicLower] at hidentity
   unfold cubicLower
-  nlinarith
+  linarith
 
 /-- A direct rational verification of the numerical strict inequality
 used for the initial cone margin. -/
@@ -74,7 +74,7 @@ theorem quarticUpper_lt_neg_eighteen_hundredths
   have hfour := pow_le_pow_left₀ ht hhi 4
   norm_num at hsquare hcube hfour
   unfold quarticUpper
-  nlinarith
+  linarith
 
 end
 

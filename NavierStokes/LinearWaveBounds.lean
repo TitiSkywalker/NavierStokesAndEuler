@@ -40,8 +40,7 @@ theorem class_congr {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
 
 theorem constant_complex_mul {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
     {f : ℕ → D → ℂ} (hf : MemClass s w α f) (c : ℂ) :
-    MemClass s w α (fun n x => c * f n x) := by
-  exact hf.map ((ContinuousLinearMap.mul ℝ ℂ) c)
+    MemClass s w α (fun n x => c * f n x) := hf.map ((ContinuousLinearMap.mul ℝ ℂ) c)
 
 theorem band_epsilon (s : StripData D) : BandBound s 1 s.epsilon := by
   simpa only [Real.rpow_one] using bandBound_rpow s 1

@@ -44,7 +44,7 @@ theorem fderiv_radialB_apply {V : Profile} {p : ProfilePoint}
   have hb := (hV.hasFDerivAt.fun_mul hi).const_mul (-(1 / 2 : ℝ))
   have he : radialB V = (fun q => -(1 / 2 : ℝ) * (V q * (sProjection q)⁻¹)) := by
     funext q
-    simp only [radialB, sProjection_apply, div_eq_mul_inv, mul_inv_rev]
+    simp only [radialB, sProjection_apply, div_eq_mul_inv]
     ring
   rw [he, hb.fderiv]
   simp only [_root_.smul_apply, _root_.add_apply, sProjection_apply, smul_eq_mul]
@@ -58,7 +58,7 @@ theorem differentiableAt_radialB {V : Profile} {p : ProfilePoint}
   have hb := (hV.hasFDerivAt.fun_mul hi).const_mul (-(1 / 2 : ℝ))
   convert! hb.differentiableAt using 1
   funext q
-  simp only [radialB, sProjection_apply, div_eq_mul_inv, mul_inv_rev]
+  simp only [radialB, sProjection_apply, div_eq_mul_inv]
   ring
 
 theorem partialT_radialB {V : Profile} {p : ProfilePoint}

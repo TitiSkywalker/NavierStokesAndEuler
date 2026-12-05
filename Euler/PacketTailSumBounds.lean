@@ -18,7 +18,7 @@ theorem weighted_tail_sum_le (κ B : ℝ) (hκ : 0 ≤ κ) (hB : 0 ≤ B)
       rw [mul_sum]
       apply sum_congr rfl
       intro n _
-      simp only [pow_succ,mul_pow]
+      simp only [pow_succ]
       ring
     _ ≤ B*(2*(κ*B)^(N+1)) := mul_le_mul_of_nonneg_left
       (EulerPacketTailBound.sum_geometric_Ico_le (κ*B) (mul_nonneg hκ hB) hsmall _ _) hB

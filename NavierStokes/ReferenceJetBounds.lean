@@ -218,13 +218,13 @@ theorem natural_amplitude_bounds (hσ : 0 < σ) (hΛ : 0 < Λ) (hC : 0 < C)
   · apply hf0.trans
     have hb := mul_le_mul_of_nonneg_left
       (show (1 : ℝ) ≤ 1 + Λ * G + 8 * jetConstant d.coefficients 0 1 by
-        nlinarith [mul_nonneg hΛ.le hG]) hbase
+        linarith [mul_nonneg hΛ.le hG]) hbase
     simpa only [mul_one, amplitudeConstant, mul_div_assoc, div_mul_eq_mul_div, mul_assoc] using hb
   · apply hfη.trans
     have hb := mul_le_mul_of_nonneg_left
       (show Λ * G + 8 * jetConstant d.coefficients 0 1 ≤
         1 + Λ * G + 8 * jetConstant d.coefficients 0 1 by linarith) hbase
-    simpa only [amplitudeConstant, mul_div_assoc, div_mul_eq_mul_div, mul_assoc] using hb
+    simpa only [amplitudeConstant, div_mul_eq_mul_div, mul_assoc] using hb
 
 end Natural
 

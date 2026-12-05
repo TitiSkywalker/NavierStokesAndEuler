@@ -21,8 +21,7 @@ theorem angularInjection_norm : ‖angularInjection‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro v
   change ‖((0 : Space), scalarProject v)‖ ≤ 1 * ‖v‖
-  simpa only [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), one_mul,
-    scalarProject_norm] using scalarProject.le_opNorm v
+  simpa only [Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), scalarProject_norm] using scalarProject.le_opNorm v
 
 theorem spatialInjection_norm : ‖ContinuousLinearMap.inl ℝ Space ℝ‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one

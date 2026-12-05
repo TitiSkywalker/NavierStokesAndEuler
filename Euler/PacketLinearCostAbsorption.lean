@@ -7,7 +7,7 @@ namespace EulerGevrey
 theorem amplitude_absorbed (A R : ℝ) (hA : 0 ≤ A) (hAR : A ≤ R) (d n : ℕ) :
     A*majorant R d n ≤ majorant R (d+1) n := by
   have hcount : 1 ≤ (d+1)^2 := by
-    simpa only [one_pow] using Nat.pow_le_pow_left (by omega : 1 ≤ d+1) 2
+    simpa only using Nat.pow_le_pow_left (by omega : 1 ≤ d+1) 2
   have h := finite_cost_absorbed A R hA hAR 1 (d+1) n (by omega) hcount
   simpa only [Nat.cast_one,mul_one,Nat.add_sub_cancel] using h
 

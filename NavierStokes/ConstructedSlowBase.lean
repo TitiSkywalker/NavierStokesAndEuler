@@ -291,7 +291,7 @@ theorem outer_before_collar : nominalOuterX W < Real.exp (terminalShift W + 2) :
   (nominalOuterX_lt_switch W).trans (switch_before_collar W)
 
 theorem collar_before_upper : Real.exp (terminalShift W + 2) < activeUpper W :=
-  Real.exp_lt_exp.mpr (by dsimp [activeUpper, activeRight]; linarith)
+  Real.exp_lt_exp.mpr (by dsimp [activeRight]; linarith)
 
 theorem outer_before_upper : nominalOuterX W < activeUpper W :=
   (outer_before_collar W).trans (collar_before_upper W)

@@ -62,7 +62,7 @@ theorem coefficientJet_boundLevel_le_words (s n : ℕ) (t : K) :
     cases n with
     | zero =>
       rw [wordSum_zero,translateCoefficientPath_zero]
-      simp only [coefficientJet,boundLevel,smoothCoefficient]
+      simp only [coefficientJet,boundLevel]
       exact A.norm_coe_le_norm t
     | succ n =>
       rw [wordSum_succ coefficientDirections (translateCoefficientPath A) hA n 0]

@@ -41,7 +41,7 @@ theorem continuous_slice_of_continuousOn {times : Set ℝ} {u : VelocityField}
 theorem norm_sub_sq_le_twice {E : Type*} [SeminormedAddCommGroup E] (a b : E) :
     ‖a - b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
   have h := mul_self_le_mul_self (norm_nonneg (a - b)) (norm_sub_le a b)
-  nlinarith [sq_nonneg (‖a‖ - ‖b‖)]
+  linarith [sq_nonneg (‖a‖ - ‖b‖)]
 
 /-- A difference of square-integrable slices remains square integrable. -/
 theorem squareIntegrableAtTime_sub {u v : VelocityField} {t : ℝ}

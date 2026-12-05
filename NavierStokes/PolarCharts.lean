@@ -44,7 +44,7 @@ theorem rotate_contDiff (j : Index) : ContDiff ℝ ∞ (rotate j) := by
       (contDiff_snd.prodMk contDiff_fst.neg : ContDiff ℝ ∞ (fun p : Plane => (p.2, -p.1)))
   · simpa [rotate] using
       (contDiff_fst.neg.prodMk contDiff_snd.neg : ContDiff ℝ ∞ (fun p : Plane => (-p.1, -p.2)))
-  · simpa [rotate] using
+  · simpa using
       (contDiff_snd.neg.prodMk contDiff_fst : ContDiff ℝ ∞ (fun p : Plane => (-p.2, p.1)))
 
 theorem unrotate_rotate (j : Index) (p : Plane) : unrotate j (rotate j p) = p := by
@@ -281,7 +281,7 @@ noncomputable def scalePlane (Q : ℝ) : Plane →L[ℝ] Plane :=
     scalePlane Q p = Q ^ (-(1 / 2 : ℝ)) • p := rfl
 
 theorem rotate_smul (j : Index) (c : ℝ) (p : Plane) : rotate j (c • p) = c • rotate j p := by
-  fin_cases j <;> ext <;> simp [rotate, mul_neg]
+  fin_cases j <;> ext <;> simp [rotate]
 
 theorem radius_smul {c : ℝ} (hc : 0 < c) (p : Plane) : radius (c • p) = c * radius p := by
   simp only [radius, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
@@ -304,7 +304,7 @@ theorem localChart_angle_difference (i j : Index) {p : Plane}
   have hxj := congrArg Prod.fst (polar_localChart j hj)
   have hyi := congrArg Prod.snd (polar_localChart i hi)
   have hyj := congrArg Prod.snd (polar_localChart j hj)
-  simp only [polar, localChart_apply] at hxi hxj hyi hyj
+  simp only [localChart_apply] at hxi hxj hyi hyj
   have hcos : Real.cos (localChart i p).2 = Real.cos (localChart j p).2 := by
     apply mul_left_cancel₀ hr
     exact hxi.trans hxj.symm
@@ -321,7 +321,7 @@ theorem localChart_periodic_agree {V : Type*} (f : Plane → V)
     f (localChart i p) = f (localChart j p) := by
   obtain ⟨n, hn⟩ := localChart_angle_difference i j hi hj
   have he : (localChart i p).2 = (localChart j p).2 + n * (2 * Real.pi) := by
-    nlinarith [hn]
+    linarith [hn]
   have hv := ((hf (radius p)).int_mul n) (localChart j p).2
   have hri : (localChart i p).1 = radius p := by simp only [localChart_apply]
   have hrj : (localChart j p).1 = radius p := by simp only [localChart_apply]

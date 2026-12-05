@@ -234,7 +234,7 @@ private theorem referenceCone_of_speed {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   have he : a * (a * (1 + (c / a) ^ 2)) = a ^ 2 + c ^ 2 := by
     field_simp
   have hm := mul_lt_mul_of_pos_left hv ha
-  nlinarith
+  linarith
 
 private theorem normalized_target_of_tilt {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     (hv : 2 < a * (1 + (c / a) ^ 2)) (B : ℝ × ℝ) (hB : 0 < B.1)
@@ -309,8 +309,7 @@ theorem exists_closed_direction (hcone : LeadingStressWeights.FullTrueCone v) :
     have hin := hel.trans_le hm.1
     have hgap := hel.trans_le hm.2
     simp only [ActiveAnnulusWeight.leftChart, add_zero,
-      ActiveAnnulusWeight.directionProjection, ActiveAnnulusWeight.directionGap,
-      ActiveAnnulusWeight.tilt, LeadingStressWeights.logSlope,
+      ActiveAnnulusWeight.directionProjection, ActiveAnnulusWeight.tilt, LeadingStressWeights.logSlope,
       LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hgap
     have ht := normalized_target_of_tilt homega hspeed.1 hspeed.2
       (FL.coefficient (eta, 0)) (hFL eta heta) hin hgap
@@ -323,8 +322,7 @@ theorem exists_closed_direction (hcone : LeadingStressWeights.FullTrueCone v) :
     have hin := her.trans_le hm.1
     have hgap := her.trans_le hm.2
     simp only [ActiveAnnulusWeight.rightChart, sub_zero,
-      ActiveAnnulusWeight.directionProjection, ActiveAnnulusWeight.directionGap,
-      ActiveAnnulusWeight.tilt, LeadingStressWeights.logSlope,
+      ActiveAnnulusWeight.directionProjection, ActiveAnnulusWeight.tilt, LeadingStressWeights.logSlope,
       LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hgap
     have ht := normalized_target_of_tilt homega hspeed.1 hspeed.2
       (FR.coefficient (eta, 0)) (hFR eta heta) hin hgap

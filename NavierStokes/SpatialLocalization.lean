@@ -63,7 +63,7 @@ theorem isClosed_supportCylinder : IsClosed supportCylinder :=
 theorem isCompact_supportCylinder : IsCompact supportCylinder := by
   convert! AxisymmetricFields.isCompact_cylinder (1 / 32) (1 / 4) using 1
   ext x
-  simp only [supportCylinder, Set.mem_ofPred_eq, AxisymmetricFields.radialEnergy, radialSquare]
+  simp only [supportCylinder, AxisymmetricFields.radialEnergy, radialSquare]
   constructor <;> intro hx <;> constructor
   · linarith [hx.1]
   · exact hx.2
@@ -96,12 +96,12 @@ theorem supportCylinder_coordinate_bound {x : Space} (hx : x ∈ supportCylinder
   · change |x 0| ≤ 1 / 4
     have hs : |x 0| ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by
       rw [sq_abs]
-      nlinarith [sq_nonneg (x 1)]
+      linarith [sq_nonneg (x 1)]
     nlinarith [abs_nonneg (x 0)]
   · change |x 1| ≤ 1 / 4
     have hs : |x 1| ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by
       rw [sq_abs]
-      nlinarith [sq_nonneg (x 0)]
+      linarith [sq_nonneg (x 0)]
     nlinarith [abs_nonneg (x 1)]
   · exact hx.2
 

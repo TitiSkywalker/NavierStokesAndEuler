@@ -870,7 +870,7 @@ theorem outgoing_moments_ideal (F : Profile) {r : ℝ} (hr : r ≤ 1) (eta : ℝ
   have hc2 : IntegrableOn (fun x : ℝ => (x ^ (1 / 10 : ℝ)) ^ 2) (Ioc 0 r) :=
     ((Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 1 / 10)).pow 2).integrableOn_Ioc
   ext i
-  fin_cases i <;> simp only [idealPrefixRows]
+  fin_cases i <;> simp only
   · exact integral_const_mul _ _
   · exact integral_const_mul _ _
   · exact integral_const_mul _ _
@@ -1293,10 +1293,10 @@ theorem ideal_rows_moments (F : Profile) {r : ℝ} (hr : 0 ≤ r) (eta : ℝ) :
   · simp only [moments, density, manuscriptIdealRows, idealE,
       intervalIntegral.integral_of_le hr] at hI ⊢
     exact hI.symm
-  · simp only [moments, density, manuscriptIdealRows, idealE,
+  · simp only [moments, manuscriptIdealRows, idealE,
       intervalIntegral.integral_of_le hr] at hJ ⊢
     exact hJ.symm
-  · simp only [moments, density, manuscriptIdealRows, idealE,
+  · simp only [moments, manuscriptIdealRows, idealE,
       intervalIntegral.integral_of_le hr] at hS ⊢
     exact hS.symm
   · simp only [moments, density, manuscriptIdealRows, idealE,
@@ -1350,7 +1350,7 @@ theorem rawRows_eq_moments {r : ℝ} (hr : 0 ≤ r) (eta : ℝ) :
   ext i
   fin_cases i <;> simp only [rawRows, ShapeTransition.rowM, ShapeTransition.rowI,
     ShapeTransition.rowJ, ShapeTransition.rowS, ShapeTransition.rowP,
-    moments, density, intervalIntegral.integral_of_le hr] <;> rfl
+    moments, intervalIntegral.integral_of_le hr] <;> rfl
 
 theorem base_prefix_before_restore {r : ℝ} (hr : 0 ≤ r) (hr8 : r ≤ Real.exp (-8)) (eta : ℝ) :
     moments (baseU F A.normalization c.seedU)
@@ -1446,7 +1446,7 @@ theorem debt_eq_negative_manuscriptDebt
   rw [hdebt]
   congr 1
   ext i
-  fin_cases i <;> simp [manuscriptDebt, rawRows, manuscriptIdealRows, restoreRows,
+  fin_cases i <;> simp [manuscriptDebt, rawRows, restoreRows,
     ShapeTransition.resetDebtM, ShapeTransition.resetDebtI, ShapeTransition.resetDebtJ,
     ShapeTransition.resetDebtS, ShapeTransition.resetDebtP] <;> rfl
 

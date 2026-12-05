@@ -92,7 +92,7 @@ theorem vectorCurl_convection_of_divergence_zero (u : Space → Space)
 theorem vectorCurl_gradient_zero (p : Space → ℝ) (hp : ContDiff ℝ ∞ p) (x : Space) :
     vectorCurl (gradient p) x = 0 := by
   ext i
-  simp only [vectorCurl, curl_apply, gradient_coordinate, PiLp.zero_apply]
+  simp only [vectorCurl, curl_apply, gradient_coordinate]
   exact sub_eq_zero.mpr (partialDerivative_comm p (hp.of_le (by simp)) (i+2) (i+1) x)
 
 theorem vectorCurl_neg (f : Space → Space) (hf : Differentiable ℝ f) :

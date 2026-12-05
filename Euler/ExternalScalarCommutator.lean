@@ -71,7 +71,7 @@ def commutatorH6Norm (n : ℕ) (f : LiftDomain period → ℝ) (g : LiftDomain p
 
 @[simp] theorem commutatorH6Norm_zero (f : LiftDomain period → ℝ) (g : LiftDomain period → Vector3) :
     commutatorH6Norm period 0 f g = 0 := by
-  simp [commutatorH6Norm, scalarCommutator, iteratedFieldDerivative_zero, liftSobolevNorm, EulerH6Nonlinear.word_zero]
+  simp [commutatorH6Norm, scalarCommutator, liftSobolevNorm, EulerH6Nonlinear.word_zero]
 
 /-- The exact differential recurrence gives a recurrence of the actual fixed-base Sobolev norms. -/
 theorem commutatorH6Norm_succ_le (n : ℕ) (f : LiftDomain period → ℝ) (g : LiftDomain period → Vector3)
@@ -89,7 +89,7 @@ theorem commutatorH6Norm_succ_le (n : ℕ) (f : LiftDomain period → ℝ) (g : 
   apply Finset.sum_le_sum
   intro w _
   rw [scalarCommutator_recurrence period _ f g hf hg]
-  have hi : (Fin.snoc (α := fun _ : Fin (n+1) => Fin 4) w i) (Fin.last n) = i := by simp [Fin.snoc]
+  have hi : (Fin.snoc (α := fun _ : Fin (n+1) => Fin 4) w i) (Fin.last n) = i := by simp
   simp only [Fin.init_snoc, hi]
   have hdf := fieldDerivative_smooth period (standardDirection i) f hf
   have hdg := fieldDerivative_smooth period (standardDirection i) g hg

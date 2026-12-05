@@ -50,7 +50,7 @@ theorem meanOperator_coercive (u : V) :
   have hj := mul_le_mul_of_nonneg_left (hJ u) hK
   have hr := mul_le_mul_of_nonneg_left (hR u) hB
   have hs := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖u‖)
-  nlinarith only [hH (J u), hC u, hj, hr, hs]
+  linarith only [hH (J u), hC u, hj, hr, hs]
 
 /-- The forcing-to-derivative map constructed from the coercive mean form. -/
 def meanSolver : W →L[ℝ] V :=

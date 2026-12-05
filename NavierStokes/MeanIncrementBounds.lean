@@ -211,7 +211,7 @@ namespace Class
 theorem neg {s : StripData D} {α : ℝ} {f : Field D} (hf : MeanClass s α f) :
     MeanClass s α (-f) := by
   have h := hf.map (-ContinuousLinearMap.id ℝ ℝ)
-  simp only [_root_.neg_apply, ContinuousLinearMap.id_apply] at h
+  simp only [_root_.neg_apply] at h
   exact h
 
 theorem sub {s : StripData D} {α : ℝ} {f g : Field D}
@@ -228,8 +228,7 @@ theorem smul {s : StripData D} {α : ℝ} {f : Field D} (hf : MeanClass s α f) 
 
 theorem product {s : StripData D} {α β : ℝ} {f g : Field D}
     (hf : MeanClass s α f) (hg : MeanClass s β g)
-    (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1) : MeanClass s (α + β) (f * g) := by
-  exact hf.bilinear hg hζ (ContinuousLinearMap.lsmul ℝ ℝ)
+    (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1) : MeanClass s (α + β) (f * g) := hf.bilinear hg hζ (ContinuousLinearMap.lsmul ℝ ℝ)
 
 theorem coefficient_mul {s : StripData D} {α β : ℝ} {f g : Field D}
     (hf : UnweightedClass s α f) (hg : MeanClass s β g) :
@@ -273,7 +272,7 @@ theorem slowTime (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α
 theorem fastTime (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
     MeanClass s α (o.fastTime f) := by
   have h := (hf.directional o.vT).band_smul ho.fastCoefficient
-  simp only [smul_eq_mul, add_zero] at h
+  simp only [add_zero] at h
   exact h
 
 theorem time (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
@@ -607,7 +606,7 @@ theorem axialAxial_updated (b m h : Triple D) :
     axialAxial b (updated m h) = axialAxial b m + deltaAxialAxial b m h := by
   ext n x
   simp only [axialAxial, updated, deltaAxialAxial, Pi.add_apply, Pi.mul_apply,
-    Pi.smul_apply, smul_eq_mul]
+    Pi.smul_apply]
   ring
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
@@ -615,7 +614,7 @@ theorem radialRadial_updated (b m h : Triple D) :
     radialRadial b (updated m h) = radialRadial b m + deltaRadialRadial b m h := by
   ext n x
   simp only [radialRadial, updated, deltaRadialRadial, Pi.add_apply, Pi.mul_apply,
-    Pi.smul_apply, smul_eq_mul]
+    Pi.smul_apply]
   ring
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
@@ -624,7 +623,7 @@ theorem radialAngular_updated (b m h : Triple D) :
       (2 : ℝ) • (b.angular * h.angular) + radialAngularRemainder m h := by
   ext n x
   simp only [radialAngular, updated, radialAngularRemainder, Pi.add_apply, Pi.mul_apply,
-    Pi.smul_apply, smul_eq_mul]
+    Pi.smul_apply]
   ring
 
 section ExactChanges

@@ -68,7 +68,7 @@ theorem normalized_pressure (k : ℝ) (p : ScalarField) (z : Domain) :
         k • ((pressureJet p z).2 angleDirection • (rawInverse D z).adjoint D.m₀)) =
     rawInverse D z ((rawInverse D z).adjoint
       (k • pressureGradient p z + k^2 • ((pressureJet p z).2 angleDirection • D.m₀)))
-  simp only [map_add,map_smul,smul_add,smul_smul,pow_two]
+  simp only [map_add,map_smul,smul_add,pow_two]
   module
 
 section Fields
@@ -90,7 +90,7 @@ theorem normalized_linear (k : ℝ) (hW : TimeDerivative D.T_pos.le G Gt)
         D.strain (t,(x,θ)) (W (t,(x,θ)))) = _
   rw [G.slicedJet_temporal D.T_pos Gt hW,coordinateTime_formula]
   simp only [rawInverse,rawLinear,rawFrameTime,coordinate,Data.strain,Data.clamp_coe,
-    smul_apply,comp_apply,map_smul,hf,map_add,smul_add,smul_smul,smul_sub]
+    smul_apply,comp_apply,map_smul,hf,map_add,smul_smul,smul_sub]
   module
 
 include G in
@@ -157,7 +157,7 @@ theorem normalized_residual (k : ℝ) (hk : k ≠ 0) (hW : TimeDerivative D.T_po
   have hl := normalized_linear D G Gt k hW t x θ
   have hn := normalized_nonlinear D G k hk t x θ
   have hp := normalized_pressure D k p (t,(x,θ))
-  simp only [map_add,smul_add] at hl hn hp
+  simp only [map_add] at hl hn hp
   simp only [slicedMomentumResidual,inv_inv,map_add,smul_add]
   rw [hl]
   linear_combination (norm := module) hn + hp

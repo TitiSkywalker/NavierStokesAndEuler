@@ -179,7 +179,7 @@ structure SmoothHolomorphicSystem (T : ℝ) (U : Set ℂ) (A₀ A₁ : Coeff) (f
 theorem symmetricInterval_subset_radialDomain {R T : ℝ} (hRT : R < T) :
     Icc (-R) R ⊆ radialDomain T := by
   intro r hr
-  simpa only [radialDomain, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] using
+  simpa only [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] using
     (abs_le.mpr hr).trans_lt hRT
 
 theorem radialDomain_mono {R T : ℝ} (hRT : R ≤ T) : radialDomain R ⊆ radialDomain T :=
@@ -515,7 +515,7 @@ theorem square_mem_Ico {R r : ℝ} (hr : r ∈ Ioo (-R) R) :
     r ^ 2 ∈ Ico (0 : ℝ) (R ^ 2) := by
   refine ⟨sq_nonneg _, ?_⟩
   have hprod : 0 < (R - r) * (R + r) := mul_pos (by linarith [hr.2]) (by linarith [hr.1])
-  nlinarith
+  linarith
 
 /-- The genuine real first-order system, with all six ordinary derivatives. -/
 def RealSixSystem (R : ℝ) (J : Set ℝ) (h lam C : ℝ) (G : RealCoefficientData)
@@ -535,7 +535,7 @@ theorem positiveSolution_real_system {R T : ℝ} (hR : 0 < R) (hRT : R < T)
   have hW := positiveSolution_spec hR.le hRT hU (lam : ℂ) (C : ℂ) hF
   have hdata := ((hF.system hU (lam : ℂ) (C : ℂ)).restrict hRT.le).smooth
   intro r hr hr0 eta heta
-  have hr' : r ∈ radialDomain R := by simpa [radialDomain, Real.ball_eq_Ioo] using hr
+  have hr' : r ∈ radialDomain R := by simpa [Real.ball_eq_Ioo] using hr
   apply realTrace_solves_system h lam C r eta (realBase G (r ^ 2, eta))
     (realSource G (r ^ 2, eta)) W
   · intro i
@@ -549,7 +549,7 @@ theorem positiveSolution_real_system {R T : ℝ} (hR : 0 < R) (hRT : R < T)
       matrixRHS, hreal.base ⟨sq_pos_of_ne_zero hr0, (square_mem_Ico hr).2⟩ heta,
       hreal.source ⟨sq_pos_of_ne_zero hr0, (square_mem_Ico hr).2⟩ heta,
       Complex.real_smul, Complex.ofReal_div, Complex.ofReal_natCast, Pi.add_apply,
-      add_comm, add_left_comm] at he ⊢
+      add_comm] at he ⊢
     exact he
 
 theorem RealSixSystem.first_derivative {R : ℝ} {J : Set ℝ} {h lam C : ℝ}
@@ -558,7 +558,7 @@ theorem RealSixSystem.first_derivative {R : ℝ} {J : Set ℝ} {h lam C : ℝ}
     deriv (fun s => w s eta 0) r = w r eta 4 ∧
       deriv (fun s => w s eta 1) r = w r eta 5 := by
   constructor
-  · simpa [PositiveAxisSystem.diagonal, matrixRHS, A0, A1, forcing, Matrix.mulVec, dotProduct,
+  · simpa [PositiveAxisSystem.diagonal, matrixRHS, A0, A1, forcing, dotProduct,
       Fin.sum_univ_succ] using hw r hr hr0 eta heta 0
   · simpa [PositiveAxisSystem.diagonal, matrixRHS, A0, A1, forcing, Matrix.mulVec, dotProduct,
       Fin.sum_univ_succ] using hw r hr hr0 eta heta 1

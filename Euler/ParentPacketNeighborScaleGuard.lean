@@ -22,10 +22,10 @@ theorem polynomial_le_monomial (A K Ti H k h : ℝ) (n q c : ℕ)
   have hkk : k^q ≤ k^q*h := le_mul_of_one_le_right hkq0 hh
   have hhh : h ≤ k^q*h := le_mul_of_one_le_left hh0 hkq
   have hb : 1+K+Ti+H ≤ 4*k^q*h := by
-    nlinarith only [hkh,hKk.trans hkk,hTik.trans hkk,hHh.trans hhh]
+    linarith only [hkh,hKk.trans hkk,hTik.trans hkk,hHh.trans hhh]
   calc
     _ ≤ A*(4*k^q*h)^n := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hb n) hA
-    _ = (A*4^n)*(k^(q*n)*h^n) := by simp only [mul_pow,← pow_mul]; ring
+    _ = (A*4^n)*(k^(q*n)*h^n) := by simp only [mul_pow]; ring
     _ ≤ k*(k^(q*n)*h^n) := mul_le_mul_of_nonneg_right hcost (by positivity)
     _ = k^(q*n+1)*h^n := by rw [pow_succ]; ring
     _ ≤ k^c*h^c := mul_le_mul (pow_le_pow_right₀ hk hc) (pow_le_pow_right₀ hh hn)

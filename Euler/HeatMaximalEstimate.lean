@@ -94,6 +94,6 @@ theorem heat_time_H2_bound (T : ℝ) (hT : 0 ≤ T) (ν : ℝ) (hν : 0 < ν)
   have hb2 := time_H2_elliptic_bound period T hT u
   change _ ≤ T*‖low‖^2 + L at hb2
   change _ ≤ (T+4*ν⁻¹)*‖low‖^2 + (ν⁻¹)^2*‖pathLp T hT source‖^2
-  nlinarith
+  linarith
 
 end EulerHeatMaximalEstimate

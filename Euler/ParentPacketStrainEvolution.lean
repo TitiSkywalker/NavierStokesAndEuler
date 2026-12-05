@@ -52,7 +52,7 @@ theorem inverse_time : SmoothTimeField.TimeDerivative G.T G.T_pos.le G.inverse G
   apply ContinuousLinearMap.ext
   intro v
   have hv := congrArg (fun A : EndSpace => A (G.inverse.field t x v)) hz
-  simp only [add_apply,comp_apply,G.inverse_right,zero_apply] at hv
+  simp only [add_apply,comp_apply,G.inverse_right] at hv
   simpa only [neg_apply,comp_apply] using eq_neg_of_add_eq_zero_left hv
 
 def strainDerivative : SmoothTimeField (Icc (0 : ℝ) G.T) Space EndSpace :=

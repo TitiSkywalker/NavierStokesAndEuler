@@ -541,19 +541,19 @@ theorem divergence_germ {a b : D → ComplexVector} {x : D}
       (fun _ => 0) (fun _ => 0) = fun _ => 0 := by
   funext x i
   fin_cases i <;> simp [LinearWaveResidual.remainder, slowTransport, baseDerivativeRemainder,
-    strippedPressureGradient, viscousRemainder, angularGenerator, along_zero, along]
+    strippedPressureGradient, viscousRemainder, angularGenerator, along_zero]
 
 @[simp] theorem linearResidual_zero (ε : ℝ) (R : D → ℝ) (Vr Vθ Vz Vt : D → D)
     (B : D → ComplexVector) :
     linearResidual ε R Vr Vθ Vz Vt B (fun _ => 0) (fun _ => 0) = fun _ => 0 := by
   funext x i
   fin_cases i <;> simp [linearResidual, transport, gradient, cylindricalVectorLaplacian,
-    cylindricalLaplacian, angularGenerator, along_zero, along]
+    cylindricalLaplacian, angularGenerator, along_zero]
 
 @[simp] theorem cylindricalDivergence_zero (R : D → ℝ) (Vr Vθ Vz : D → D) :
     cylindricalDivergence R Vr Vθ Vz (fun _ => 0) = fun _ => 0 := by
   funext x
-  simp [cylindricalDivergence, along]
+  simp [cylindricalDivergence]
 
 end DifferentialGerms
 
@@ -633,7 +633,7 @@ theorem common_amplitude_germ (K : Cells D I)
   intro j y hy
   apply hs n j
   intro he
-  exact hy (by simp [localized, raw, WaveCoefficients.withCutoff, he])
+  exact hy (by simp [localized, WaveCoefficients.withCutoff, he])
 
 omit [NormedSpace ℝ D] in
 theorem common_pressure_germ (K : Cells D I)
@@ -679,7 +679,7 @@ theorem localized_amplitude_support (K : Cells D I)
   intro x hx
   apply hs n i
   intro hz
-  exact hx (by simp [localized, raw, WaveCoefficients.withCutoff, hz])
+  exact hx (by simp [localized, WaveCoefficients.withCutoff, hz])
 
 omit [NormedSpace ℝ D] in
 theorem localized_pressure_support (K : Cells D I)
@@ -688,7 +688,7 @@ theorem localized_pressure_support (K : Cells D I)
   intro x hx
   apply hs n i
   intro hz
-  exact hx (by simp [localized, raw, WaveCoefficients.withCutoff, hz])
+  exact hx (by simp [localized, WaveCoefficients.withCutoff, hz])
 
 omit [NormedSpace ℝ D] in
 theorem localized_zero_germs {n : ℕ} {i : I} {x : D}

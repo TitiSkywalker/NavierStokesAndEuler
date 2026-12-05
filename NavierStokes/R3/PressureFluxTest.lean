@@ -64,7 +64,7 @@ theorem norm_r_le {φ : Space → ℝ} {w : Space → Space} {x : Space}
     ‖r φ w x‖ ≤ (8 * L) * ‖(φ x ^ 3) • w x‖ := by
   have hp2 : φ x ^ 2 ≤ 1 := pow_le_one₀ hφ0 hφ1
   have hp : φ x ^ 5 ≤ φ x ^ 3 := by
-    nlinarith [mul_le_mul_of_nonneg_left hp2 (pow_nonneg hφ0 3)]
+    linarith [mul_le_mul_of_nonneg_left hp2 (pow_nonneg hφ0 3)]
   have happly : ‖fderiv ℝ φ x (w x)‖ ≤ L * ‖w x‖ :=
     ((fderiv ℝ φ x).le_opNorm (w x)).trans
       (mul_le_mul_of_nonneg_right hL (norm_nonneg _))
@@ -74,7 +74,7 @@ theorem norm_r_le {φ : Space → ℝ} {w : Space → Space} {x : Space}
     _ ≤ 8 * φ x ^ 5 * (L * ‖w x‖) :=
       mul_le_mul_of_nonneg_left happly (by positivity)
     _ ≤ (8 * L) * (φ x ^ 3 * ‖w x‖) := by
-      nlinarith [mul_le_mul_of_nonneg_right hp (mul_nonneg hL0 (norm_nonneg (w x)))]
+      linarith [mul_le_mul_of_nonneg_right hp (mul_nonneg hL0 (norm_nonneg (w x)))]
     _ = (8 * L) * ‖(φ x ^ 3) • w x‖ := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hφ0 3)]
 
@@ -194,7 +194,7 @@ theorem norm_fderiv_r_le_amplitude {φ : Space → ℝ} {w : Space → Space}
   have hp4 : φ x ^ 4 ≤ 1 := pow_le_one₀ hφ0 hφ1
   have hp5 : φ x ^ 5 ≤ 1 := pow_le_one₀ hφ0 hφ1
   have hp54 : φ x ^ 5 ≤ φ x ^ 4 := by
-    nlinarith [mul_le_mul_of_nonneg_left hφ1 (pow_nonneg hφ0 4)]
+    linarith [mul_le_mul_of_nonneg_left hφ1 (pow_nonneg hφ0 4)]
   have hgrad := GradientOperator.norm_fderiv_le_three_mul_sqrt_gradientSq w x
   have h1 : φ x ^ 5 * ‖fderiv ℝ φ x‖ * ‖fderiv ℝ w x‖ ≤
       3 * L * WeightedSobolev.cutoffGradientAmplitude φ w x := by

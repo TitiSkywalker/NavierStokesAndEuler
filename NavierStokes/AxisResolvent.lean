@@ -60,7 +60,7 @@ theorem factorialMajorant_succ (K : ℝ) (k : ℕ) :
   have h₁ : (k : ℝ) + 1 ≠ 0 := by positivity
   have h₂ : (k : ℝ) + 2 ≠ 0 := by positivity
   simp only [factorialMajorant, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
-    Nat.cast_one, pow_succ]
+    Nat.cast_one]
   field_simp ; ring
 
 section RadialJets

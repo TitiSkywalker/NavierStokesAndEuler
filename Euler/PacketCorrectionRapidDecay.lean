@@ -41,6 +41,6 @@ theorem correction_eventually_lt_inverse_power (C p : ℝ) :
   rw [Real.rpow_neg hk.le]
   rw [← one_div]
   apply (lt_div_iff₀ (Real.rpow_pos_of_pos hk p)).mpr
-  simpa only [mul_assoc, mul_left_comm, mul_comm] using he
+  simpa only [mul_assoc, mul_comm] using he
 
 end EulerPacketSourceFrequency

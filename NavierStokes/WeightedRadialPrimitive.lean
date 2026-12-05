@@ -34,8 +34,7 @@ def zeta (cL cR L x : ℝ) : ℝ := edge cL x * edge cR (L - x)
 def weight (cL cR L : ℝ) (m : ℕ) (x : ℝ) : ℝ := zeta cL cR L x / delta L x ^ m
 def singleWeight (c : ℝ) (m : ℕ) (x : ℝ) : ℝ := edge c x / x ^ m
 
-theorem delta_pos {L x : ℝ} (hx : x ∈ Ioo 0 L) : 0 < delta L x := by
-  exact lt_min zero_lt_one (lt_min hx.1 (sub_pos.mpr hx.2))
+theorem delta_pos {L x : ℝ} (hx : x ∈ Ioo 0 L) : 0 < delta L x := lt_min zero_lt_one (lt_min hx.1 (sub_pos.mpr hx.2))
 
 theorem delta_le_one (L x : ℝ) : delta L x ≤ 1 := min_le_left _ _
 theorem delta_le_left (L x : ℝ) : delta L x ≤ x :=
@@ -107,7 +106,7 @@ theorem single_primitive_uniform {c : ℝ} (hc : 0 < c) (m : ℕ) {R : ℝ} (hR 
       (singleWeight c m x * x ^ 3) * FlatPrimitiveFactor.factor c m (fun _ => 1) x := by
     unfold singleWeight
     simpa only [FlatPrimitive.primitive, FlatPrimitive.integrand, FlatPrimitive.scale,
-      singleWeight, mul_one] using
+      mul_one] using
       FlatPrimitiveFactor.primitive_eq_scale_mul_factor c m (fun _ => 1) hx
   rw [hid]
   calc
@@ -675,7 +674,7 @@ theorem logStrip_majorant_eq
   have hi : 1 ≤ (delta (logLength a b) (logPosition a z.1))⁻¹ :=
     (one_le_inv₀ (delta_pos (logPosition_mem ha hz))).mpr (delta_le_one _ _)
   simp only [WeightedClasses.majorant, WeightedClasses.StripData.growth, logStripData,
-    max_eq_right hi, mul_pow, inv_pow, logWeight, weight, div_eq_mul_inv]
+    max_eq_right hi, mul_pow, logWeight, weight, div_eq_mul_inv]
   ring
 
 variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]

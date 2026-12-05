@@ -18,7 +18,7 @@ theorem quadratic_stability_within (X X' : ℝ → ℝ) (C ε T : ℝ)
   let F : ℝ → ℝ := fun t => 2*ε*exp (3*C*t)
   have hF (t : ℝ) : HasDerivAt F (3*C*F t) t := by
     have hh := ((hasDerivAt_id t).const_mul (3*C)).exp.const_mul (2*ε)
-    simp only [id_eq,mul_one] at hh
+    simp only [id_eq] at hh
     change HasDerivAt (fun s => 2*ε*exp (3*C*s)) (3*C*(2*ε*exp (3*C*t))) t
     exact hh.congr_deriv (by ring)
   have hFp (t : ℝ) : 0 < F t := by dsimp [F]; positivity
@@ -36,7 +36,7 @@ theorem quadratic_stability_within (X X' : ℝ → ℝ) (C ε T : ℝ)
       rw [he] at hb
       have hfsq : (F t)^2 ≤ F t := by nlinarith [hFp t]
       have hh := mul_le_mul_of_nonneg_left hfsq hC.le
-      nlinarith [mul_pos hC (hFp t)]
+      linarith [mul_pos hC (hFp t)]
   intro t ht
   apply (hbound t ht).trans
   dsimp [F]

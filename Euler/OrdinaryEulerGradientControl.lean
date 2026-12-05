@@ -55,7 +55,7 @@ theorem gradientIntegral_le_const (U : Evolution T hT) (K : ℝ)
       intervalIntegral.integral_mono_on t.property.1 (hc.intervalIntegrable 0 t)
         (continuous_const.intervalIntegrable 0 t) (fun r _ =>
           (U.gradientNormPath_le_iff (projIcc 0 T hT r) K).mpr (hK _))
-    _ = _ := by simp only [intervalIntegral.integral_const,sub_zero,smul_eq_mul]; ring
+    _ = _ := by simp only [intervalIntegral.integral_const,sub_zero]; ring
 
 theorem integerEnergyDerivative_gradient (U : Evolution T hT) (K : ℝ)
     (t : Icc (0 : ℝ) T) (hK : ∀ x, ‖fderiv ℝ (U.velocity t).field x‖ ≤ K) :

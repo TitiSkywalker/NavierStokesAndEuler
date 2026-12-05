@@ -27,7 +27,7 @@ theorem activation_tilt_match (B : ℝ → Space →L[ℝ] Space)
   dsimp only
   rw [Real.sq_sqrt hβ]
   simp only [rescaledFrame,physicalTime,mul_zero,add_zero,frameMatrix,frame,
-    Matrix.cons_val_two,Matrix.cons_val_one,Matrix.cons_val_zero,normalizedTilt]
+    Matrix.cons_val_one,Matrix.cons_val_zero,normalizedTilt]
   exact (mul_div_cancel₀ _ ha).symm
 
 theorem activation_shear_match (c : ℝ) (m v : ℝ → Space) (t₀ a : ℝ)

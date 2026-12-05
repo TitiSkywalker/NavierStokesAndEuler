@@ -66,7 +66,6 @@ theorem potentialMultiplier_hasDerivWithinAt (s : Set ℝ) (t : ℝ)
   have hcross : HasDerivWithinAt (fun r => crossLeft (m r)) (crossLeft mt) s t :=
     crossOperator.hasFDerivAt.comp_hasDerivWithinAt t hm
   have h := hInv.neg.smul hcross
-  simpa only [potentialMultiplier, potentialMultiplierDerivative, Pi.neg_apply,
-    Pi.inv_apply, Pi.smul_def', Pi.neg_def, neg_div, neg_neg, sub_eq_add_neg, neg_smul, add_comm] using h
+  simpa only [potentialMultiplier, potentialMultiplierDerivative, Pi.inv_apply, Pi.smul_def', Pi.neg_def, neg_div, neg_neg, sub_eq_add_neg, neg_smul, add_comm] using h
 
 end EulerPacketCrossProduct

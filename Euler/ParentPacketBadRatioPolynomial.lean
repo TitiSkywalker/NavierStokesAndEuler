@@ -61,7 +61,7 @@ theorem initial_history_size_le_difference :
   have hx : ‖D.frame.field‖ ≤ L.frameDifferenceCost := by
     apply hq.trans
     unfold frameDifferenceCost
-    nlinarith only [mul_le_mul_of_nonneg_left hR (frameAmplitude_nonneg L.K)]
+    linarith only [mul_le_mul_of_nonneg_left hR (frameAmplitude_nonneg L.K)]
   apply historyCost_le_differenceCost τ D.frameLower _ _ _ _ _ _ _ _ hτ.le D.frameLower_pos.le
     (norm_nonneg _) (norm_nonneg _) (by positivity) (by positivity)
     (historyTransportCost_nonneg (D := D)) hx
@@ -216,7 +216,7 @@ theorem badRatio_polynomial :
   have hX : 1 ≤ 1+L.K+Ti+P.shear⁻¹+A.CM+A.CH := by
     have ht := (inv_pos.mpr hτ).le.trans hTi
     have hi := (inv_pos.mpr A.shear_pos).le
-    nlinarith only [L.K_one,ht,hi,A.CM_nonneg,A.CH_nonneg]
+    linarith only [L.K_one,ht,hi,A.CM_nonneg,A.CH_nonneg]
   have hh := L.historySizeRatio_polynomial m hm R S hS H τ hτ hτT P A Ti hτ1 hTi
   rw [A.badRatio_formula]
   calc

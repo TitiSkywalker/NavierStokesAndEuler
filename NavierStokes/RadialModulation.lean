@@ -159,8 +159,7 @@ def zeroMeanPrimitive (q : ℝ → ℝ) (θ : ℝ) : ℝ :=
 
 theorem zeroMeanPrimitive_hasDerivAt
     (q : ℝ → ℝ) (hq : Continuous q) (θ : ℝ) :
-    HasDerivAt (zeroMeanPrimitive q) (q θ) θ := by
-  exact (periodicPrimitive_hasDerivAt q hq θ).sub_const _
+    HasDerivAt (zeroMeanPrimitive q) (q θ) θ := (periodicPrimitive_hasDerivAt q hq θ).sub_const _
 
 /-! ### Uniform bounds for every fixed parameter jet -/
 

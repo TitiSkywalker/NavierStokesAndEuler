@@ -335,7 +335,7 @@ theorem unweighted_const (s : StripData D) (c : E) :
   intro n x hx j hj
   by_cases hj0 : j = 0
   · subst j
-    simp [majorant, norm_iteratedFDeriv_zero]
+    simp [majorant]
   · rw [iteratedFDeriv_const_of_ne hj0]
     simp [majorant]
 

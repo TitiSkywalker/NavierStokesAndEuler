@@ -49,6 +49,6 @@ theorem secondPartial_mul (f g : Space → ℝ) (hf : ContDiff ℝ ∞ f)
   ring
 
 theorem sq_add_three_le (a b c : ℝ) : (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2) := by
-  nlinarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (b - c)]
+  linarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (b - c)]
 
 end EulerMeanHarmonic

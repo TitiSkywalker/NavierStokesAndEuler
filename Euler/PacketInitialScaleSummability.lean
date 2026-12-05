@@ -81,7 +81,7 @@ theorem high_summable (J : ℕ) (hJ : 2 ≤ J) (C c K : ℝ)
       div_le_div_of_nonneg_left hx (by positivity) (pow_le_pow_right₀ hp (by decide))
     apply mul_le_mul_of_nonneg_left ?_ (by positivity)
     apply exp_le_exp.mpr
-    simp only [rpow_zero,div_one]
+    simp only [rpow_zero]
     nlinarith only [mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg m),
       mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg m),
       mul_le_mul_of_nonneg_left h3 (mul_nonneg (Nat.cast_nonneg N) hc)]
@@ -106,6 +106,6 @@ theorem mean_summable (J : ℕ) (hJ : 2 ≤ J) (C c K : ℝ)
     apply mul_le_mul_of_nonneg_left ?_ (by positivity)
     apply exp_le_exp.mpr
     norm_num only [rpow_ofNat]
-    nlinarith only [mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg m)]
+    linarith only [mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg m)]
 
 end EulerPacketInitialScale

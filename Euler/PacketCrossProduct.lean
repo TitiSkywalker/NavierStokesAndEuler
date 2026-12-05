@@ -30,13 +30,13 @@ theorem crossLeft_norm_le (a : Space) : ‖crossLeft a‖ ≤ ‖a‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) (cross_norm_le a)
 
 theorem dot_eq_inner (a b : Space) : ofLp a ⬝ᵥ ofLp b=⟪a,b⟫_ℝ := by
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct]
   exact dotProduct_comm _ _
 
 theorem cross_cross (m a : Space) :
     cross m (cross m a)=⟪m,a⟫_ℝ • m-‖m‖^2 • a := by
   simp only [cross, ofLp_toLp, cross_cross_eq_smul_sub_smul', toLp_sub, toLp_smul,
-    toLp_ofLp, dot_eq_inner, real_inner_self_eq_norm_sq]
+    dot_eq_inner, real_inner_self_eq_norm_sq]
 
 theorem cross_negative_normalized (m a : Space) (hm : m ≠ 0)
     (ha : ⟪m,a⟫_ℝ=0) : cross m (-((‖m‖^2)⁻¹) • cross m a)=a := by

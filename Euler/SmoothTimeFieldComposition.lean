@@ -42,7 +42,7 @@ theorem positive_identity_jet (n : ℕ) (hn : 0 < n) (x : E) :
   cases n with
   | zero => omega
   | succ n =>
-    simp only [Nat.succ_eq_add_one, iteratedFDeriv_succ_eq_comp_right, hid, Function.comp_apply]
+    simp only [iteratedFDeriv_succ_eq_comp_right, hid, Function.comp_apply]
     cases n with
     | zero => rfl
     | succ n => simp only [iteratedFDeriv_succ_const, Pi.zero_apply]

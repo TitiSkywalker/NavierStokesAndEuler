@@ -110,27 +110,23 @@ theorem potentialCells_active (i : Fin 3)
     (L : ActualSignedPhysicalData.NativeLabel (ActualSignedExterior.labels B N0)) :
     (originalPotentialCells s i).cells L =
       (ActualSignedPhysicalData.localizedPotentialCells slots outgoing.data.h_pos.le
-        ((ActualSignedExterior.family s).singleton L) i).cells L := by
-  exact branchCells_active (ActualSignedExterior.family s) _ _ L L
+        ((ActualSignedExterior.family s).singleton L) i).cells L := branchCells_active (ActualSignedExterior.family s) _ _ L L
 
 theorem pressureCells_active
     (L : ActualSignedPhysicalData.NativeLabel (ActualSignedExterior.labels B N0)) :
     (originalPressureCells s).cells L =
       (ActualSignedPhysicalData.localizedPressureCells slots outgoing.data.h_pos.le
-        ((ActualSignedExterior.family s).singleton L)).cells L := by
-  exact branchCells_active (ActualSignedExterior.family s) _ _ L L
+        ((ActualSignedExterior.family s).singleton L)).cells L := branchCells_active (ActualSignedExterior.family s) _ _ L L
 
 theorem potentialCells_inactive (i : Fin 3) {L : BandLabel}
     (hL : L ∉ ActualSignedExterior.labels B N0) :
     (originalPotentialCells s i).cells L =
-      (DependentSignedPhysicalFamily.zeroCells (H := 1)).cells L := by
-  exact branchCells_inactive (ActualSignedExterior.family s) _ _ L L hL
+      (DependentSignedPhysicalFamily.zeroCells (H := 1)).cells L := branchCells_inactive (ActualSignedExterior.family s) _ _ L L hL
 
 theorem pressureCells_inactive {L : BandLabel}
     (hL : L ∉ ActualSignedExterior.labels B N0) :
     (originalPressureCells s).cells L =
-      (DependentSignedPhysicalFamily.zeroCells (H := 1)).cells L := by
-  exact branchCells_inactive (ActualSignedExterior.family s) _ _ L L hL
+      (DependentSignedPhysicalFamily.zeroCells (H := 1)).cells L := branchCells_inactive (ActualSignedExterior.family s) _ _ L L hL
 
 noncomputable def originalPotentialCarrier (i : Fin 3) :
     CarrierBounds ((ActualSignedExterior.family s).potentialCopies slots outgoing.data.h_pos.le i)

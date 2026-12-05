@@ -271,7 +271,7 @@ theorem axialAxial_update_split (base m h : Triple (Point P))
       (axialAxial base m + W 2 2) + axialLeading base h + axialQuadratic m h := by
   ext n x
   simp only [axialAxial, updated, axialLeading, axialQuadratic, Pi.add_apply, Pi.mul_apply,
-    Pi.smul_apply, smul_eq_mul]
+    Pi.smul_apply]
   ring
 
 theorem radial_update_split (o : Operators (Point P)) (base m h : Triple (Point P))

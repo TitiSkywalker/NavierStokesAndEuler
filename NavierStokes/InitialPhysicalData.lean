@@ -691,7 +691,7 @@ theorem cut_pair_annulus (l : SignedLabel B N0) (L : PhysicalWaveSum.BandLabel)
   have hq : 0 < q := lt_trans (by norm_num) hqlo
   have hs := Real.sqrt_pos.mpr hq
   have hslo : (1 / 2 : ℝ) ≤ Real.sqrt q :=
-    (Real.le_sqrt (by norm_num) hq.le).mpr (by nlinarith)
+    (Real.le_sqrt (by norm_num) hq.le).mpr (by linarith)
   have hshi : Real.sqrt q ≤ 2 :=
     (Real.sqrt_le_left (by norm_num)).mpr (by linarith)
   have hradius : WaveEdgeExtension.nativeRadius ActualPrimary.h (nativeAt L k x) =
@@ -1698,7 +1698,7 @@ theorem cut_pair_physicalX (l : SignedLabel B N0) (L : PhysicalWaveSum.BandLabel
   have hlo := mul_pos (sub_pos.mpr hd.1.1) (add_pos hrad ha)
   have hhi := mul_pos (sub_pos.mpr hd.1.2) (add_pos hb hrad)
   rw [he]
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 theorem potential_amplitude_zero_exterior (B N0 : ℕ) (i : Fin 3) (k : Frequency)
     (I : PhysicalWaveSum.WaveIndex 1) {w : ProblemStatement.SpaceTime}

@@ -28,7 +28,7 @@ def potentialDerivative : C(Icc (0 : ℝ) T,LiftL2 P) :=
 include hB hB₁ hp hf in
 theorem potentialDerivative_orbit :
     ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (potentialDerivative P T B B₁ p f)) := by
-  simp only [potentialDerivative, map_add]
+  simp only [potentialDerivative]
   exact (potentialPath_orbit P B₁ hB₁ p hp).add (potentialPath_orbit P B hB f hf)
 
 private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance

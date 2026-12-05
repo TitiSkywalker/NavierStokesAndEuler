@@ -281,12 +281,10 @@ theorem complex_mul_real {f : ℕ → I → D → ℂ} {a : ℕ → I → D → 
   simpa only [mul_comm, add_comm] using real_mul_complex ha hf
 
 theorem constant_complex_mul {f : ℕ → I → D → ℂ} (hf : LocalClass s K w α f) (c : ℂ) :
-    LocalClass s K w α (fun n i x => c * f n i x) := by
-  simpa using hf.map (c • ContinuousLinearMap.id ℝ ℂ)
+    LocalClass s K w α (fun n i x => c * f n i x) := hf.map (c • ContinuousLinearMap.id ℝ ℂ)
 
 theorem constant_real_mul {f : ℕ → I → D → ℝ} (hf : LocalClass s K w α f) (c : ℝ) :
-    LocalClass s K w α (fun n i x => c * f n i x) := by
-  simpa using hf.map (c • ContinuousLinearMap.id ℝ ℝ)
+    LocalClass s K w α (fun n i x => c * f n i x) := hf.map (c • ContinuousLinearMap.id ℝ ℝ)
 
 theorem local_const (c : E) : LocalUnweighted s K 0 (fun _ _ _ => c) :=
   LocalClass.of_global (unweighted_const s c)
@@ -708,7 +706,7 @@ theorem viscousRemainder_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
   have hh := (((((hDrr'.add hri').add hDzz').add hjj').add hcross').add hdiv').add htheta'
   simpa only [LinearWaveResidual.viscousRemainder, Dr, Dz, WaveFamily.normal,
     WaveFamily.coefficients, WaveCoefficients.normal, Complex.real_smul,
-    div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv, mul_assoc] using hh
+    div_eq_mul_inv, Complex.ofReal_inv, mul_assoc] using hh
 
 theorem viscousPart_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x => (s.epsilon n : ℂ) *
@@ -853,13 +851,13 @@ theorem curlCorrection_class (h : InputBounds s K P α κ d a) {b M : ℝ} (hb :
     intro j
     fin_cases j
     · have hh := (hDθ 2).sub (hDz 1)
-      simp only [CurlClassBounds.cylindricalCurl, Dz] at hh ⊢
+      simp only [CurlClassBounds.cylindricalCurl] at hh ⊢
       exact hh
     · have hh := (hDz 0).sub (hDr 2)
-      simp only [CurlClassBounds.cylindricalCurl, Dz, Dr] at hh ⊢
+      simp only [CurlClassBounds.cylindricalCurl, Dz] at hh ⊢
       exact hh
     · have hh := ((hDr 1).add (hconn 1)).sub (hDθ 0)
-      simp only [CurlClassBounds.cylindricalCurl, Dr] at hh ⊢
+      simp only [Dr] at hh ⊢
       exact hh
   have hi := hcurl.map (Complex.I • ContinuousLinearMap.id ℝ ComplexVector)
   have hfinal := unweighted_smul hfreq hi

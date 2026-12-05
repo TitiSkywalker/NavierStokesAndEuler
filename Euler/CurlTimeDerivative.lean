@@ -125,7 +125,7 @@ theorem joint_vectorCurl_contDiffAt {u : ℝ × Space → Space} {t : ℝ} {x : 
     exact hz.differentiableAt (by norm_num)
   filter_upwards [hnear] with z hz
   have hspace : DifferentiableAt ℝ (fun y => u (z.1, y)) z.2 := by
-    simpa only [Function.comp_def, id_eq] using
+    simpa only [Function.comp_def] using
       hz.comp z.2 (differentiableAt_const z.1 |>.prodMk differentiableAt_id)
   rw [vectorCurl_eq_matrix _ z.2 hspace, fderiv_spatial_slice hz]
   rfl

@@ -48,7 +48,7 @@ theorem increment_eq_flat (H : Mat2) (T R : Vec2)
     increment H T R = FlatCovariance.signedAmplitude 0 0 0
       (fun _ => H) (fun _ => T) (fun _ => R) 1 := by
   funext j
-  simp only [increment, FlatCovariance.signedAmplitude, FlatCovariance.primaryAmplitude,
+  simp only [FlatCovariance.signedAmplitude, FlatCovariance.primaryAmplitude,
     FlatCovariance.inverseCoefficients, edge_matrix_zero, edge_target_zero]
   rw [SmoothCovariance.inverse_formula H T hcone.det_ne_zero]
   rfl

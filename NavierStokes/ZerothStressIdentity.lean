@@ -119,7 +119,7 @@ theorem weightedAxial_hasDerivAt (h : ℝ) {R eta : ℝ}
     (partialX (partialX P.U) (R ^ 2 / 2, eta) * R) R at hux
   have hd := (hprim.div_const (CoordinateAlgebra.L h eta)).add (((hasDerivAt_id R).pow 2).mul hux)
   convert! hd using 1
-  dsimp [weightedAxial, Function.comp_def]
+  dsimp [weightedAxial]
   ring
 
 theorem weightedTheta_eq (h : ℝ) {R eta : ℝ} (hR : 0 < R)

@@ -53,7 +53,7 @@ theorem norm_iteratedFDeriv_affine_le (L : D →L[ℝ] E) (hL : ‖L‖ ≤ 1)
       ‖iteratedFDeriv ℝ j f (L x + v)‖ := by
   rw [iteratedFDeriv_affine L v hf]
   refine ((iteratedFDeriv ℝ j f (L x + v)).norm_compContinuousLinearMap_le _).trans ?_
-  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  simp only [Finset.prod_const, Finset.card_univ]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg L) hL)
 
 /-- The unweighted slow strip keeps precisely the same band scales. -/

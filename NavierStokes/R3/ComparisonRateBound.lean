@@ -45,7 +45,7 @@ theorem exists_uniform_flux_absorption {C1 C2 S M δ : ℝ}
   have hSMQ : S * M ≤ Q :=
     (mul_le_mul_of_nonneg_left (le_max_right 1 M) hS).trans (le_max_right _ _)
   have hQ0 : 0 ≤ Q := (mul_nonneg hS hM).trans hSMQ
-  have hQsq1 : 1 ≤ Q ^ 2 := by nlinarith [sq_nonneg (Q - 1)]
+  have hQsq1 : 1 ≤ Q ^ 2 := by linarith [sq_nonneg (Q - 1)]
   let C : ℝ := (C1 + C2) * Q ^ 2
   have hC : 0 ≤ C := mul_nonneg (add_nonneg hC1 hC2) (sq_nonneg _)
   have hC1Q : C1 * Q ^ 2 ≤ C :=
@@ -119,7 +119,7 @@ theorem exists_uniform_flux_absorption {C1 C2 S M δ : ℝ}
       C * (x ^ (1 / 2 : ℝ) + 1) * (R⁻¹ * A + R ^ (-2 : ℝ)) +
         C * R ^ (-7 / 4 : ℝ) * x ^ (3 / 4 : ℝ) +
         C * R⁻¹ * x ^ (3 / 2 : ℝ) := by
-    nlinarith only [hpressure, hcommutator, htransport]
+    linarith only [hpressure, hcommutator, htransport]
   exact hsum.trans (hD_bound A hA R hR)
 
 /-- One radius-independent constant turns the full localized energy inequality
@@ -139,12 +139,12 @@ theorem exists_uniform_rate_bound {C0 C1 C2 S M : ℝ}
   refine ⟨2 * (C0 + D), by positivity, ?_⟩
   intro R hR A hA B hB hSobolev E E' G henergy
   have hRpos : 0 < R := zero_lt_one.trans_le hR
-  have hRsq : R ≤ R ^ 2 := by nlinarith [sq_nonneg (R - 1)]
+  have hRsq : R ≤ R ^ 2 := by linarith [sq_nonneg (R - 1)]
   have hC0radius : C0 / R ^ 2 ≤ C0 / R :=
     div_le_div_of_nonneg_left hC0 hRpos hRsq
   have hbound := hflux R hR A hA B hB hSobolev
   have hdivide : 2 * (C0 + D) / R = 2 * (C0 / R + D / R) := by ring
   rw [hdivide]
-  nlinarith only [henergy, hbound, hC0radius, sq_nonneg A]
+  linarith only [henergy, hbound, hC0radius, sq_nonneg A]
 
 end NavierStokesR3.ComparisonRateBound

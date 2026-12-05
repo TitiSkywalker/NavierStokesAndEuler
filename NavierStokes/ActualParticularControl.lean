@@ -98,8 +98,7 @@ theorem frame_coefficient_jets_bounded
   apply hh.congr
   intro i z _
   ext w k
-  fin_cases k <;> simp [PrimaryODE.FrameData.coefficient, PrimaryODE.FrameData.damping,
-    GrowingMode.modalOperator]
+  fin_cases k <;> simp [PrimaryODE.FrameData.coefficient, PrimaryODE.FrameData.damping]
 
 end SelectedFrame
 
@@ -459,7 +458,7 @@ private theorem majorant_enlarge (s : StripData E) (w : ℕ → E → ℝ) (α :
   have ht := mul_le_mul_of_nonneg_right hp
     (mul_nonneg (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le hw)
   unfold majorant
-  nlinarith only [ht]
+  linarith only [ht]
 
 end FiniteHarmonics
 
@@ -640,7 +639,7 @@ theorem transported_coefficient (d : PrimaryODE.FrameData P) (φ : Q → P)
   simp only [PrimaryODE.FrameData.coefficient,h11,h12,h21,h22,PrimaryODE.FrameData.damping]
   ext x i
   fin_cases i <;>
-    simp [transportedFrame, GrowingMode.modalOperator] <;> ring
+    simp [transportedFrame] <;> ring
 
 theorem transported_energy {ι : Type*} {D : PhaseJetBounds.Domain ι PhaseCalculus.Slow}
     (F : PhaseConstruction D) (i : ι) (φ : Q → PhaseCalculus.Slow)
@@ -659,7 +658,7 @@ theorem transported_envelope_deriv (lam u L shift rate v : ℝ) :
         referenceP lam u L (shift+rate*v)) v := by
   have ht : HasDerivAt (fun t : ℝ => shift+rate*t) rate v := by
     simpa using ((hasDerivAt_id v).const_mul rate).const_add shift
-  simpa only [Function.comp_def, smul_eq_mul, mul_assoc, mul_left_comm, mul_comm] using
+  simpa only [Function.comp_def, smul_eq_mul, mul_assoc, mul_left_comm] using
     (referenceP_hasDerivAt lam u L (shift+rate*v)).scomp v ht
 
 /-- Clock shortening exactly compensates the rescaling of the modal error
@@ -680,7 +679,7 @@ theorem transported_normal (d : PrimaryODE.FrameData P) (φ : Q → P)
       normalScale • d.normal (φ z.1,shift+rate*z.2) := by
   ext i
   fin_cases i <;>
-    simp [transportedFrame, PrimaryODE.FrameData.normal, MovingFrameODE.normal, MovingFrameODE.pack] <;> ring
+    simp [transportedFrame, PrimaryODE.FrameData.normal, MovingFrameODE.normal] <;> ring
 
 theorem transported_normalMotion (d : PrimaryODE.FrameData P) (φ : Q → P)
     (shift rate normalScale : ℝ) (z : Q × ℝ) :
@@ -688,8 +687,7 @@ theorem transported_normalMotion (d : PrimaryODE.FrameData P) (φ : Q → P)
       (normalScale*rate) • d.normalMotion (φ z.1,shift+rate*z.2) := by
   ext i
   fin_cases i <;>
-    simp [transportedFrame, PrimaryODE.FrameData.normalMotion, MovingFrameODE.normalMotion,
-      MovingFrameODE.pack] <;> ring
+    simp [transportedFrame, PrimaryODE.FrameData.normalMotion, MovingFrameODE.normalMotion] <;> ring
 
 theorem transported_kinematics (d : PrimaryODE.FrameData P) (φ : Q → P)
     (shift rate normalScale : ℝ) (hnormal : normalScale ≠ 0)
@@ -702,22 +700,22 @@ theorem transported_kinematics (d : PrimaryODE.FrameData P) (φ : Q → P)
     fun v hv => hd.eigenvector_ne_zero _ (hmap hv), ?_, ?_, ?_, ?_, ?_⟩
   · intro v hv
     have he := ((hd.beta_deriv _ (hmap hv)).scomp v (ht v)).const_mul normalScale
-    simpa only [transportedFrame,Function.comp_def,smul_eq_mul,mul_assoc,mul_left_comm,mul_comm] using he
+    simpa only [transportedFrame,Function.comp_def,smul_eq_mul,mul_assoc,mul_left_comm] using he
   · intro v hv
     have he := (hd.rho_deriv _ (hmap hv)).scomp v (ht v)
-    simp only [transportedFrame, Function.comp_def, smul_eq_mul, mul_comm] at he ⊢
+    simp only [transportedFrame, Function.comp_def, smul_eq_mul] at he ⊢
     exact he
   · intro v hv
     have he := (hd.eigenvector_deriv _ (hmap hv)).scomp v (ht v)
-    simp only [transportedFrame, Function.comp_def, smul_eq_mul, mul_assoc,mul_left_comm,mul_comm] at he ⊢
+    simp only [transportedFrame, Function.comp_def, smul_eq_mul, mul_assoc,mul_left_comm] at he ⊢
     exact he
   · intro v hv
     have he := (hd.frameK_deriv _ (hmap hv)).scomp v (ht v)
-    simp only [transportedFrame, Function.comp_def, smul_smul, mul_comm] at he ⊢
+    simp only [transportedFrame, Function.comp_def, smul_smul] at he ⊢
     exact he
   · intro v hv
     have he := (hd.frameN_deriv _ (hmap hv)).scomp v (ht v)
-    simp only [transportedFrame, Function.comp_def, smul_smul, mul_neg, mul_comm] at he ⊢
+    simp only [transportedFrame, Function.comp_def, smul_smul, mul_neg] at he ⊢
     exact he
 
 /-- The transformed frame is precisely the tangent transport already used
@@ -743,8 +741,7 @@ theorem frameTangentData_transport
     ext i
     fin_cases i <;>
       simp [ transportedFrame,
-        PrimaryCopyBridge.baseOperator_apply, MovingFrameODE.baseAction, MovingFrameODE.pack,
-        PrimaryCopyBridge.nativePoint, CopySolveCompatibility.nativeTimeMap] <;> ring
+        PrimaryCopyBridge.baseOperator_apply, MovingFrameODE.baseAction, PrimaryCopyBridge.nativePoint, CopySolveCompatibility.nativeTimeMap] <;> ring
   · funext z
     simp [ transportedFrame,
       PrimaryODE.FrameData.damping, PrimaryCopyBridge.nativePoint, CopySolveCompatibility.nativeTimeMap]

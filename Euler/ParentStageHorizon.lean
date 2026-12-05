@@ -118,7 +118,7 @@ theorem target_on_scales (J : ℕ) (X : ℝ) (a β : ℕ → ℝ) (n : ℕ)
     (hShear : P.shear=previousShear J X n) (hSigma : P.sigma=Real.sqrt (β n)) :
     physicalTime τ P.a P.epsilon (scaleSequence J X (n+1)/P.sigma)=
       τ+stepLength J X a β n := by
-  simp only [ParentFrame.epsilon,haMatch,hShear,hSigma,stepLength]
+  simp only [ParentFrame.epsilon,haMatch,hShear,hSigma]
   exact physical_target_identity ha hβ τ _
 
 theorem restricted_horizon_on_scales (J : ℕ) (X : ℝ) (hX : 0 < X) (a β : ℕ → ℝ) (n : ℕ)

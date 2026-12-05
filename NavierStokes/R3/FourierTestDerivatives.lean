@@ -34,7 +34,7 @@ def laplacianCLM : ComplexTest →L[ℂ] ComplexTest :=
     laplacianCLM ψ x =
       ∑ i : Fin 3, NavierStokes.PeriodicIntegration.spatialPartial i
         (fun y => NavierStokes.PeriodicIntegration.spatialPartial i (ψ : Space → ℂ) y) x := by
-  simp [laplacianCLM, Fin.sum_univ_succ, partialCLM,
+  simp [laplacianCLM, partialCLM,
     NavierStokes.PeriodicIntegration.spatialPartial, SchwartzMap.lineDerivOp_apply_eq_fderiv]
   rfl
 
@@ -43,13 +43,12 @@ theorem fourier_partialCLM_apply (i : Fin 3) (ψ : ComplexTest) (ξ : Space) :
     FourierTransform.fourierCLE ℂ ComplexTest (partialCLM i ψ) ξ =
       (2 * (Real.pi : ℂ) * Complex.I * (ξ i : ℂ)) *
         FourierTransform.fourierCLE ℂ ComplexTest ψ ξ := by
-  have hd : Integrable (fderiv ℝ (ψ : Space → ℂ)) := by
-    exact (SchwartzMap.fderivCLM ℂ Space ℂ ψ).integrable
+  have hd : Integrable (fderiv ℝ (ψ : Space → ℂ)) := (SchwartzMap.fderivCLM ℂ Space ℂ ψ).integrable
   change 𝓕 (fun x => fderiv ℝ (ψ : Space → ℂ) x
     (NavierStokes.ProblemStatement.coordinateVector i)) ξ = _
   rw [← Real.fourier_continuousLinearMap_apply hd,
     Real.fourier_fderiv ψ.integrable ψ.differentiable hd]
-  simp [VectorFourier.fourierSMulRight_apply, SchwartzMap.fourier_coe,
+  simp [SchwartzMap.fourier_coe,
     NavierStokes.ProblemStatement.coordinateVector,
     smul_eq_mul, mul_assoc]
   left

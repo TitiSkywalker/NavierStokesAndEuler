@@ -119,6 +119,6 @@ theorem productApprox_cauchy {q : ℕ} (hq : 6 ≤ q)
   have h2 := mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (smoothApprox_bound period m u) (sobolevProductConstant_nonneg period q))
     (dist_nonneg : 0 ≤ dist (V n) (V m))
-  exact h.trans ((add_le_add h1 h2).trans_eq (by dsimp [U, V]; ring))
+  exact h.trans ((add_le_add h1 h2).trans_eq (by dsimp [V]; ring))
 
 end EulerSobolevL2Product

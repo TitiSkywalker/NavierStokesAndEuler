@@ -66,7 +66,7 @@ theorem chartPoint_radial (G : ScaledGraph) {z : SpaceTime}
   ext <;> simp [PhysicalResidualBridge.ScaledGraph.radial, PhysicalResidualTZ.swapSlow_apply,
     PressureStream.radialVector, PressureStream.physicalSpeed, RadialPullback.radialJacobian,
     GraphCalculus.radialSpeed, chartPoint_radius, PhysicalResidualBridge.ScaledGraph.map,
-    smul_smul, smul_eq_mul] <;> ring_nf <;> simp
+    smul_eq_mul] <;> ring_nf <;> simp
 
 theorem chartPoint_axial (G : ScaledGraph) {z : SpaceTime}
     (hr : G.radialScale * z.2 0 ≠ 0) :
@@ -74,7 +74,7 @@ theorem chartPoint_axial (G : ScaledGraph) {z : SpaceTime}
       G.radialScale • ((0 : ℝ), G.epsilon • axial) := by
   rw [chartPoint_fderiv G hr, G.map_axial hr]
   ext <;> simp [PhysicalResidualBridge.ScaledGraph.axial, PhysicalResidualTZ.swapSlow_apply,
-    axial, smul_eq_mul]
+    axial]
 
 theorem scalar_radial (G : ScaledGraph) (hl : 0 < G.radialScale) {z : SpaceTime}
     (hr : 0 < z.2 0) {Ψ : Point → ℝ} (hΨ : DifferentiableAt ℝ Ψ (chartPoint G z)) :
@@ -125,8 +125,7 @@ theorem componentPotential_realCurl (G : ScaledGraph) (hl : 0 < G.radialScale) {
     AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_one, AxisymmetricResidual.pack_two,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, h0, hR, hZ,
     meridional, PressureStream.streamBeta, PressureStream.streamGamma,
-    PressureStream.divideRadius, LinearWaveResidual.coordinateRadius,
-    mul_zero, zero_sub, sub_zero]
+    PressureStream.divideRadius, mul_zero, zero_sub, sub_zero]
   · exact Or.inl rfl
   · rw [show (PhysicalResidualTZ.graphMapTZ G z).1.1 = G.radialScale * z.2 0 from rfl]
     change G.velocityScale * _ + (z.2 0)⁻¹ * ((G.velocityScale / G.radialScale) * Ψ (chartPoint G z)) = _
@@ -232,8 +231,7 @@ theorem polarCoordinates_back {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) {w 
   · ext i
     fin_cases i
     · simpa [PhysicalCurlCovariance.polarCoordinates, CylindricalResidual.chart,
-        AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_one,
-        PhysicalCurlCovariance.polarInput, PolarCharts.polar, PhysicalGraphBounds.radialProjection_apply]
+        AxisymmetricResidual.pack_zero, PhysicalCurlCovariance.polarInput, PolarCharts.polar, PhysicalGraphBounds.radialProjection_apply]
         using congrArg Prod.fst hp
     · simpa [PhysicalCurlCovariance.polarCoordinates, CylindricalResidual.chart,
         AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_one,

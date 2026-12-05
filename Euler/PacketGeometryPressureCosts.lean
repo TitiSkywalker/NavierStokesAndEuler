@@ -38,7 +38,7 @@ theorem joined_bad_pressure_cost_bound :
   have hx := quadratic_growth_one_le J (by omega) (scaleSequence J X) hX (scaleSequence_succ J X)
   have hs : 1 ≤ P.shear := by
     have hh := mul_le_mul_of_nonneg_left hτ1 A.shear_pos.le
-    nlinarith only [hh,A.history_layer]
+    linarith only [hh,A.history_layer]
   have hi : P.shear⁻¹ ≤ 1 := (inv_le_one₀ A.shear_pos).2 hs
   have hQ := parameters_le_source_exponential J D hJ X c hX hc hbaseH hbaseK n
     L.K Ti P.shear⁻¹ A.CM A.CH CMn CHn hK hTib hi hCMb hCHb hCMn hCHn
@@ -107,7 +107,7 @@ theorem bad_pressure_cost_bound :
   have hz : 0 ≤ c*(scaleSequence J X n/((J-1+n : ℕ) : ℝ)^4) := by positivity [hx n]
   have he := one_le_exp hz
   have hQ : 1 ≤ (4+CMn+CHn)*exp (c*(scaleSequence J X n/((J-1+n : ℕ) : ℝ)^4)) := by
-    nlinarith only [he,mul_nonneg hCMn (zero_le_one.trans he),mul_nonneg hCHn (zero_le_one.trans he)]
+    linarith only [he,mul_nonneg hCMn (zero_le_one.trans he),mul_nonneg hCHn (zero_le_one.trans he)]
   have hM' := hMb.trans (mul_le_mul_of_nonneg_left
     (previousShear_le_normal J (by omega) X hbaseH n) hCM)
   exact badCost_bound J hJ Cθ CM CMn CHn c hCθ hCM hCMn hCHn (scaleSequence J X) hx n

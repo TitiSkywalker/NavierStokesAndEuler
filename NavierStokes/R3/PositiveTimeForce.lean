@@ -29,7 +29,7 @@ theorem timeCutoff_eq_one {t : ℝ} (ht : t ∈ Icc (3 / 8 : ℝ) 1) :
     timeCutoff t = 1 := by
   apply NavierStokes.SmoothCutoffs.cutoff_one_of_abs_le
   rw [abs_le]
-  constructor <;> nlinarith [ht.1, ht.2]
+  constructor <;> linarith [ht.1, ht.2]
 
 theorem timeCutoff_eq_zero {t : ℝ} (ht : t ∉ Icc (1 / 16 : ℝ) (21 / 16)) :
     timeCutoff t = 0 := by

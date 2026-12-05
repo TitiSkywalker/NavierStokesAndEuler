@@ -110,6 +110,6 @@ theorem scaledVelocity_hasDerivWithinAt (B M : Space →L[ℝ] Space)
   rw [movingFlux_scaling M m v r w ha hs₀ hε, movingDenominator_scaling m v r hs₀ hε] at h
   simp_rw [← scaledVelocity_restore m v w hε, ← scaledRay_restore m v r hs₀ hε] at h
   rw [scaling_velocity_rate ha hε hs₀ (scaled_denominator_ne_zero m v r hs₀ hε hm0 hv0 hmv hr0)] at h
-  simpa only [scaledVelocityRhs, scaledTransport, scaledAction, scaledVelocity, Function.comp_def] using h
+  simpa only [scaledVelocityRhs, scaledTransport, scaledVelocity, Function.comp_def] using h
 
 end EulerPacketMovingFrame

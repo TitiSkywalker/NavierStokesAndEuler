@@ -140,7 +140,7 @@ theorem transport_realLift (R : D → ℝ) (Vr Vθ Vz : D → D)
   fin_cases i <;>
     simp [LinearWaveResidual.transport, LinearWaveResidual.realTransport,
       LinearWaveResidual.realLift, angularGenerator, LinearWaveResidual.realAngularGenerator,
-      hd, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_div]
+      hd, Complex.ofReal_add, Complex.ofReal_div]
 
 end
 

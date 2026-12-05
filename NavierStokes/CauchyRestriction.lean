@@ -66,7 +66,7 @@ theorem translated_mem (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
   calc
     dist (z.1 + circleMap 0 (σ - ρ) θ) c ≤
       dist (z.1 + circleMap 0 (σ - ρ) θ) z.1 + dist z.1 c := dist_triangle _ _ _
-    _ = ‖circleMap 0 (σ - ρ) θ‖ + dist z.1 c := by simp [dist_eq_norm]
+    _ = ‖circleMap 0 (σ - ρ) θ‖ + dist z.1 c := by simp
     _ ≤ ‖circleMap 0 (σ - ρ) θ‖ + ρ := add_le_add_right z.2 _
     _ = σ := by rw [norm_circleMap_zero, abs_of_pos (sub_pos.mpr hgap)]; ring
 
@@ -81,7 +81,7 @@ theorem continuous_weight {δ : ℝ} (hδ : 0 < δ) : Continuous (weight δ) :=
   continuous_const.div (continuous_circleMap 0 δ) (offset_ne_zero hδ)
 
 theorem norm_weight {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : ‖weight δ θ‖ = δ⁻¹ := by
-  simp [weight, norm_circleMap_zero, abs_of_pos hδ, one_div]
+  simp [weight, norm_circleMap_zero, abs_of_pos hδ]
 
 def integrand (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) (θ : ℝ) : C(Disk c ρ, E) :=
@@ -184,7 +184,7 @@ theorem circle_kernel_identity {δ : ℝ} (hδ : 0 < δ) (z : ℂ) (θ : ℝ) (v
     weight δ θ • v = deriv (circleMap z δ) θ •
       ((circleMap z δ θ - z) ^ (-2 : ℤ) • v) := by
   rw [deriv_circleMap, smul_smul]
-  have hsub : circleMap z δ θ - z = circleMap 0 δ θ := by simp [circleMap]
+  have hsub : circleMap z δ θ - z = circleMap 0 δ θ := by simp
   rw [hsub]
   congr 1
   rw [weight, zpow_neg, zpow_two]
@@ -198,7 +198,7 @@ theorem derivativeCLM_apply_of_eq (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     derivativeCLM c hgap f z = deriv F z := by
   have hci := DiffContOnCl.deriv_eq_smul_circleIntegral
     (sub_pos.mpr hgap) (hF.mono (ball_subset_outer c z))
-  have hfactor : (2 * (Real.pi : ℂ) * I) ≠ 0 := by simp [Real.pi_ne_zero]
+  have hfactor : (2 * (Real.pi : ℂ) * I) ≠ 0 := by simp
   have hder : deriv F z = (2 * (Real.pi : ℂ) * I)⁻¹ •
       ∮ w in C(z, σ - ρ), (1 / (w - z) ^ 2) • F w := by
     rw [hci, inv_smul_smul₀ hfactor]

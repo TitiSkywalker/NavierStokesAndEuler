@@ -31,8 +31,7 @@ def affineProfile (b : ℝ → ℝ) (c Λ : ℝ) (F : ℝ × ℝ → ℝ) (p : �
 def angularProfile (a : ℝ → ℝ) (Λ : ℝ) (Φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   a p.2 * pullback Λ Φ p
 
-theorem contDiff_rescalePoint (Λ : ℝ) : ContDiff ℝ ∞ (rescalePoint Λ) := by
-  exact (contDiff_const.mul contDiff_fst).prodMk contDiff_snd
+theorem contDiff_rescalePoint (Λ : ℝ) : ContDiff ℝ ∞ (rescalePoint Λ) := (contDiff_const.mul contDiff_fst).prodMk contDiff_snd
 
 theorem domain_isOpen (Λ : ℝ) : IsOpen (domain Λ) :=
   (AxisEvaluation.strip_isOpen window 20).preimage (contDiff_rescalePoint Λ).continuous
@@ -52,8 +51,7 @@ theorem affineProfile_smooth {b : ℝ → ℝ}
 theorem angularProfile_smooth {a : ℝ → ℝ}
     (ha : ContDiffOn ℝ ∞ a (Ioo window.left window.right))
     {Φ : ℝ × ℝ → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
-    (Λ : ℝ) : ContDiffOn ℝ ∞ (angularProfile a Λ Φ) (domain Λ) := by
-  exact (ha.comp contDiff_snd.contDiffOn (fun _ hp => hp.2)).mul (pullback_smooth hΦ Λ)
+    (Λ : ℝ) : ContDiffOn ℝ ∞ (angularProfile a Λ Φ) (domain Λ) := (ha.comp contDiff_snd.contDiffOn (fun _ hp => hp.2)).mul (pullback_smooth hΦ Λ)
 
 theorem sliceY_smooth {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
@@ -76,8 +74,8 @@ theorem pullback_hasDerivAt_Y {F : ℝ × ℝ → ℝ}
       (Λ * partialY F (rescalePoint Λ p)) p.1 := by
   have hf := (sliceY_smooth hF hp).differentiableAt (by norm_num)
   have hd := hf.hasDerivAt.comp p.1 ((hasDerivAt_id p.1).const_mul Λ)
-  simp only [Function.comp_def, mul_one] at hd
-  convert! hd using 1 ; simp only [rescalePoint, partialY, mul_comm]
+  simp only [mul_one] at hd
+  convert! hd using 1 ; simp only [partialY, mul_comm]
 
 theorem pullback_second_Y {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
@@ -233,8 +231,7 @@ theorem uStar_hasDerivAt (j η : ℝ) : HasDerivAt (NaturalAxisData.U j) 4 η :=
   change HasDerivAt (fun x : ℝ => 4 * x + j) 4 η
   simpa only [mul_one, id_eq] using ((hasDerivAt_id η).const_mul 4).add_const j
 
-theorem uStar_smooth (j : ℝ) : ContDiff ℝ ∞ (NaturalAxisData.U j) := by
-  exact (contDiff_const.mul contDiff_id).add contDiff_const
+theorem uStar_smooth (j : ℝ) : ContDiff ℝ ∞ (NaturalAxisData.U j) := (contDiff_const.mul contDiff_id).add contDiff_const
 
 /-- The natural transport coefficient recovered from the true radial average. -/
 def transportW (h : ℝ) (V : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
@@ -401,8 +398,7 @@ theorem axial_equation_reconstruct {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
   have hL : NaturalAxisData.L h p.2 ≠ 0 :=
     (L_pos_on_window hsmall ⟨hp.2.1.le, hp.2.2.le⟩).ne'
   apply axial_rescale_identity hΛ hL
-  simpa only [axialRemainder, actualData, NaturalAxisData.Z, reconstructedH,
-    rescalePoint, affineProfile, pullback, mul_assoc] using
+  simpa only [axialRemainder, actualData, NaturalAxisData.Z, rescalePoint, affineProfile, pullback, mul_assoc] using
       hs.axial_equation (rescalePoint Λ p) hp
 
 theorem domain_segment {Λ : ℝ} (hΛ : 0 < Λ) {p : ℝ × ℝ} (hp : p ∈ domain Λ)

@@ -262,18 +262,17 @@ theorem exterior_velocity_eq_leading {a : ℕ → ℕ} (ha : StrictMono a) {h C 
   · change baseVelocity a h C d z 0 = _
     rw [show baseVelocity a h C d z 0 = _ from AxisymmetricFields.velocity_zero _ _ _ _ hH hK]
     simp [hZ, hsw, AxisymmetricResidual.velocity, AxisymmetricResidual.componentX,
-      AxisymmetricResidual.componentY, AxisymmetricResidual.pack, AxisymmetricResidual.lift,
+      AxisymmetricResidual.pack, AxisymmetricResidual.lift,
       coordinateVector]
   · change baseVelocity a h C d z 1 = _
     rw [show baseVelocity a h C d z 1 = _ from AxisymmetricFields.velocity_one _ _ _ _ hH hK]
-    simp [hZ, hsw, AxisymmetricResidual.velocity, AxisymmetricResidual.componentX,
-      AxisymmetricResidual.componentY, AxisymmetricResidual.pack, AxisymmetricResidual.lift,
+    simp [hZ, hsw, AxisymmetricResidual.velocity, AxisymmetricResidual.componentY, AxisymmetricResidual.pack, AxisymmetricResidual.lift,
       coordinateVector]
   · change baseVelocity a h C d z 2 = _
     rw [show baseVelocity a h C d z 2 = _ from AxisymmetricFields.velocity_two _ _ _ _ hH hK]
     simp [h0, hS, AxisymmetricResidual.velocity, AxisymmetricResidual.componentX,
       AxisymmetricResidual.componentY, AxisymmetricResidual.pack, AxisymmetricResidual.lift,
-      coordinateVector, Fin.ext_iff]
+      coordinateVector]
 
 theorem exterior_pressure_eq_leading {a : ℕ → ℕ} {h C R : ℝ} {d : Coefficients}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hd : ExteriorCoefficients d R)
@@ -595,8 +594,7 @@ theorem heatVelocity_eq_angularVector (C h : ℝ) (z : SpaceTime) :
   ext i
   fin_cases i <;>
     simp [heatVelocity, AxisymmetricResidual.velocity, AxisymmetricResidual.componentX,
-      AxisymmetricResidual.componentY, AxisymmetricResidual.lift, AxisymmetricResidual.pack,
-      BaseResidual.angularVector, coordinateVector, Fin.ext_iff] <;> ring
+      AxisymmetricResidual.componentY, AxisymmetricResidual.lift, BaseResidual.angularVector, coordinateVector, Fin.ext_iff] <;> ring
 
 /-- The exact exterior solution is jointly smooth up to the terminal time
 on every region of positive physical radius, in Cartesian coordinates. -/

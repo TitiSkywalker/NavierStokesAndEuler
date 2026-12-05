@@ -27,8 +27,7 @@ def zeroExtension (T : ℝ) (u : TimeLp T E) : ℝ → E :=
 omit [NormedSpace ℝ E] in
 /-- Zero extension preserves genuine square integrability. -/
 theorem zeroExtension_memLp (T : ℝ) (u : TimeLp T E) :
-    MemLp (zeroExtension T u) 2 volume := by
-  exact (memLp_indicator_iff_restrict measurableSet_Icc).2 (Lp.memLp u)
+    MemLp (zeroExtension T u) 2 volume := (memLp_indicator_iff_restrict measurableSet_Icc).2 (Lp.memLp u)
 
 omit [NormedSpace ℝ E] in
 /-- The finite time interval makes the zero extension Bochner integrable. -/
@@ -316,7 +315,7 @@ theorem realPrimitive_poincare (T : ℝ) (hT : 0 ≤ T) (u : TimeLp T E) :
     rw [intervalIntegral.integral_mul_const,
       intervalIntegral.integral_sub hic hid,
       intervalIntegral.integral_const, integral_id]
-    simp only [sub_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), smul_eq_mul]
+    simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), smul_eq_mul]
     ring
   exact hi.trans_eq he
 

@@ -44,7 +44,7 @@ theorem theta_weighted_monomial_bound
   have hh := mul_le_mul_of_nonneg_left hθ
     (monomialCost_nonneg J d B a b c D p q x n hD (le_trans zero_le_one (hx n)))
   convert! hh using 1
-  simp only [monomialCost, mul_pow, pow_add, ← pow_mul]
+  simp only [monomialCost, mul_pow, ← pow_mul]
   ring
 
 theorem sourcePriorError_bound (J : ℕ) (hJ : 3 ≤ J) (x : ℕ → ℝ) (n : ℕ)
@@ -71,7 +71,7 @@ theorem sourceNeighborError_bound (J : ℕ) (hJ : 3 ≤ J) (c : ℝ) (hc : 0 ≤
   unfold sourceNeighborError
   apply exp_le_exp.mpr
   simp only [div_eq_mul_inv] at hd ⊢
-  nlinarith only [hd]
+  linarith only [hd]
 
 /-- The complete coefficient error is controlled by three explicit costs,
 with exactly the preceding-stage powers and the real support exponent 7/2. -/
@@ -93,7 +93,7 @@ theorem sourceCoefficientError_bound (J : ℕ) (hJ : 3 ≤ J) (C c : ℝ)
       sourceTheta J C x n^A ≤
       monomialCost J 2 9 7 (1/2) 2 (128*(2*C)^(A+1)) (2*(A+1)) (2*(A+1)) x n := by
     apply le_trans _ (by simpa only [Nat.zero_add] using hsm)
-    convert! hs16 using 1 <;> simp only [monomialCost, rpow_ofNat, pow_zero, mul_one, pow_succ] <;> ring
+    convert! hs16 using 1 <;> simp only [monomialCost, rpow_ofNat, pow_zero, pow_succ] <;> ring
   have hp := mul_le_mul_of_nonneg_right
     (sourcePriorError_bound J hJ x n (hxp n)) (pow_nonneg hθ A)
   have hp16 := mul_le_mul_of_nonneg_left hp (by norm_num : (0:ℝ) ≤ 16)
@@ -141,7 +141,7 @@ theorem sourceTimeRatio_bound (J : ℕ) (hJ : 1 ≤ J) (x : ℕ → ℝ) (n : �
     congr 1
     ring
   rw [hexp] at he
-  convert! he using 1 <;> simp only [sourceTimeRatio, monomialCost, rpow_ofNat, pow_zero, mul_one]
+  convert! he using 1 <;> simp only [sourceTimeRatio, monomialCost, rpow_ofNat, pow_zero]
   · rw [hexp]
   · ring
 
@@ -149,7 +149,7 @@ theorem sourceParentSquareRatio_eq (J : ℕ) (x : ℕ → ℝ) (n : ℕ) :
     exp (2*x n/((J-1+n : ℕ) : ℝ)^7)/exp (x n/((J+n : ℕ) : ℝ)^5) =
       monomialCost J 1 7 5 1 2 1 0 0 x n := by
   rw [← exp_sub]
-  simp only [monomialCost, pow_zero, mul_one, one_mul, neg_one_mul, rpow_ofNat]
+  simp only [monomialCost, pow_zero, mul_one, one_mul, rpow_ofNat]
   congr 1
   ring
 
@@ -166,6 +166,6 @@ theorem sourceGoodCost_bound (J : ℕ) (hJ : 3 ≤ J) (x : ℕ → ℝ) (n : ℕ
   simp only [monomialCost, pow_zero, mul_one, one_mul, neg_one_mul, rpow_ofNat]
   apply exp_le_exp.mpr
   simp only [div_eq_mul_inv] at hd₁ hd₂ ⊢
-  nlinarith only [hd₁, hd₂]
+  linarith only [hd₁, hd₂]
 
 end EulerPacketSourceScaleBounds

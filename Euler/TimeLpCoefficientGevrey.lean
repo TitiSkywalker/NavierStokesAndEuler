@@ -51,7 +51,7 @@ theorem primitive_norm_le_time : ‖primitiveTimeLp (E := E) T hT‖ ≤ T := by
   have h := (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg (T^2/2))).2
     (primitiveTimeLp_norm_le (E := E) T hT)
   rw [Real.sq_sqrt (by positivity)] at h
-  nlinarith [sq_nonneg T]
+  linarith [sq_nonneg T]
 
 /-- Actual multiplier derivatives retain the coefficient factorial bounds. -/
 theorem timeMultiplier_bound

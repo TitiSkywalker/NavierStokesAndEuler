@@ -21,7 +21,7 @@ theorem primitive_eq_translation_kernel (P : ℝ) (hP : P ≠ 0) (f : ℝ → E)
   have hd (s : ℝ) : HasDerivAt (fun r => r • q (θ+r))
       (q (θ+s)+s • f (θ+s)) s := by
     have hq' := (primitive_hasDerivAt P f hf (θ+s)).scomp s ((hasDerivAt_id s).const_add θ)
-    simpa only [Function.comp_def, id_eq, one_smul, Pi.smul_def', q, add_comm] using
+    simpa only [Function.comp_def, id_eq, one_smul, Pi.smul_def', add_comm] using
       (hasDerivAt_id s).smul hq'
   have hqc : Continuous (fun s => q (θ+s)) := hq.comp (continuous_const.add continuous_id)
   have hfc : Continuous (fun s => s • f (θ+s)) :=

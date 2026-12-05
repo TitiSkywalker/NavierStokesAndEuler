@@ -115,7 +115,7 @@ theorem cylindricalLaplacian_phase_at (R : D → ℝ) (Vr Vθ Vz : D → D)
       along Vr (fun y => phaseNormal R Vr Vθ Vz Φ y 0) x +
         phaseNormal R Vr Vθ Vz Φ x 0 / R x +
         along Vz (fun y => phaseNormal R Vr Vθ Vz Φ y 2) x := by
-  simp [cylindricalLaplacian, along_along_const_germ hΦθ, phaseNormal, smul_eq_mul, div_eq_mul_inv]
+  simp [cylindricalLaplacian, along_along_const_germ hΦθ, phaseNormal, smul_eq_mul]
   ring
 
 theorem cylindricalVectorLaplacian_mode_at (R : D → ℝ) {Vr Vθ Vz : D → D} (κ : ℝ)
@@ -141,7 +141,7 @@ theorem cylindricalVectorLaplacian_mode_at (R : D → ℝ) {Vr Vθ Vz : D → D}
   rw [hL i]
   fin_cases i <;>
     simp [cylindricalVectorLaplacian, angularGenerator, vectorMode, hD 0, hD 1,
-      mode, phaseNormal, Complex.real_smul, div_eq_mul_inv, pow_two] <;> ring
+      mode, phaseNormal, Complex.real_smul, pow_two] <;> ring
 
 theorem cylindricalVectorLaplacian_angular_independent_at (R : D → ℝ) (Vr Vθ Vz : D → D)
     {a : D → ComplexVector} {x : D}

@@ -34,8 +34,7 @@ theorem sourceGrowthProfile_amplitude (t : Icc (0 : ℝ) D.T) :
 
 omit [CompleteSpace U] in
 include G in
-theorem growth_constant_pos : 0 < 560*P.horizon^10/P.epsilon := by
-  exact div_pos (mul_pos (by norm_num) (pow_pos (zero_lt_one.trans_le G.horizon_lower) 10)) G.epsilon_pos
+theorem growth_constant_pos : 0 < 560*P.horizon^10/P.epsilon := div_pos (mul_pos (by norm_num) (pow_pos (zero_lt_one.trans_le G.horizon_lower) 10)) G.epsilon_pos
 
 end EulerPacketSourceGeometry.ForwardGuards
 

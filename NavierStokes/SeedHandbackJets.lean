@@ -50,7 +50,7 @@ private theorem fixed_L_bound (k : ℕ) (h : ℝ) :
     (contDiffOn_const.mul (contDiffOn_id.mul contDiffOn_id)) hc
   convert hb using 1
   · ext η; simp only [NaturalAxisData.L, id_eq]; ring
-  · simp only [abs_one, mul_one]; ring
+  · simp only [mul_one]; ring
 
 private theorem fixed_d_bound (k : ℕ) : Bound k NaturalAxisData.d (1+(2:ℝ)^k) := by
   have he := (Bound.id k).mul contDiffOn_id contDiffOn_id (Bound.id k)

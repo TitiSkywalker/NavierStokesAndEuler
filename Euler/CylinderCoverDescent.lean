@@ -15,7 +15,7 @@ def sectionPoint (q : LiftDomain P) : LiftTangent :=
   (q.1,(AddCircle.equivIoc P 0 q.2 : ℝ))
 
 theorem coveringMap_sectionPoint (q : LiftDomain P) : coveringMap P (sectionPoint P q)=q := by
-  simp only [sectionPoint,coveringMap,AddCircle.coe_equivIoc,Prod.mk.eta]
+  simp only [sectionPoint,coveringMap,AddCircle.coe_equivIoc]
 
 theorem sectionPoint_measurable : Measurable (sectionPoint P) :=
   measurable_fst.prodMk ((measurable_subtype_coe.comp

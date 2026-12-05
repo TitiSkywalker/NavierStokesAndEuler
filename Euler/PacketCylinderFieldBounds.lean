@@ -126,7 +126,7 @@ theorem WordBound.multiply (hG : G.WordBound q R A d)
       C*majorant Rc 0 n) :
     (K.multiply G).WordBound q R (3*sobolevCoefficientAmplitude (Fin 4) q Rc C*A) d :=
   product_orbit_block_bound P K.path K.orbit standardDirection
-    (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) q
+    (fun i => by cases i using Fin.cases <;> simp) q
     G.path G.orbit Rc C R A hRc hC hA hR hK d hG
 
 end EulerPacketCylinderField.Field

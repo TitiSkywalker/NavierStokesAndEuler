@@ -69,7 +69,7 @@ theorem gradient_mem_of_symmetric (A : SmoothL2Field Space)
     rw [hcurl,hdiv] at h
     have hc : vectorCurl (0 : Space → Space) x=0 := by
       ext i
-      simp [vectorCurl,curl,partialDerivative]
+      simp [vectorCurl,partialDerivative]
     have hg : gradient (0 : Space → ℝ) x=0 := by simp [gradient]
     simp only [hc,hg,Pi.sub_apply,zero_sub] at h
     exact neg_eq_zero.mp h.symm

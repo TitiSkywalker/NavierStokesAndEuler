@@ -50,7 +50,7 @@ theorem uncut_norm_le_two (ξ : U)
   let f' : ℝ → Space := fun r => physicalRhs D (projIcc 0 D.T D.T_pos.le r) x (f r)
   have hd (r : ℝ) (hr : r ∈ Icc (0 : ℝ) D.T) :
       HasDerivWithinAt f (f' r) (Icc (0 : ℝ) D.T) r := by
-    simpa only [f,f',projIcc_of_mem D.T_pos.le hr,physicalRhs,
+    simpa only [f',projIcc_of_mem D.T_pos.le hr,physicalRhs,
       EulerPacketPrimaryFactorization.physicalGenerator_apply] using uncutVelocity_equation D ξ ⟨r,hr⟩ x
   have hb (r : ℝ) (hr : r ∈ Icc (0 : ℝ) D.T) : ‖f' r‖ ≤ CM*‖f r‖ := by
     simp only [f',projIcc_of_mem D.T_pos.le hr,physicalRhs_norm]

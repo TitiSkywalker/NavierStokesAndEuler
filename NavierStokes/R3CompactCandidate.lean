@@ -53,7 +53,7 @@ theorem outerCutoff_one {x : Space} (hx : x ∈ supportCylinder) : outerCutoff x
   have hrad : |16 * radialSquare ((1 / 2 : ℝ) • x)| ≤ 1 / 2 := by
     rw [abs_of_nonneg (mul_nonneg (by norm_num) (radialSquare_nonneg _))]
     simp only [radialSquare, PiLp.smul_apply, smul_eq_mul] at hr ⊢
-    nlinarith
+    linarith
   have hax : |4 * ((1 / 2 : ℝ) • x) 2| ≤ 1 / 2 := by
     simp only [PiLp.smul_apply, smul_eq_mul, ← mul_assoc]
     norm_num

@@ -108,14 +108,14 @@ theorem data_sup_bounds_explicit (G : Data P T) (k : ℝ)
   have hg0 := graphFactor_nonneg k m
   have hdisp : G.B*T ≤ k^(-(1/4 : ℝ)) := by
     apply (show G.B*T ≤ T*G.B*(1+flowRadius G.B G.R T G.R) by
-      nlinarith [mul_nonneg (mul_nonneg hB0 hT0) hf0]).trans
+      linarith [mul_nonneg (mul_nonneg hB0 hT0) hf0]).trans
     simpa only [one_mul] using hn.1
   have hvel : G.B ≤ k^(-(1/4 : ℝ)) := by
-    apply (show G.B ≤ G.B*(1+flowRadius G.B G.R T G.R) by nlinarith [mul_nonneg hB0 hf0]).trans
+    apply (show G.B ≤ G.B*(1+flowRadius G.B G.R T G.R) by linarith [mul_nonneg hB0 hf0]).trans
     simpa only [one_mul] using hn.2.1
   have hRflow : G.R ≤ flowRadius G.B G.R T G.R := by
     have hleft : (1 : ℝ) ≤ 4*G.R+1 := by linarith
-    have hright : G.R ≤ (1+G.B*T)*G.R+2 := by nlinarith [mul_nonneg (mul_nonneg hB0 hT0) hR0]
+    have hright : G.R ≤ (1+G.B*T)*G.R+2 := by linarith [mul_nonneg (mul_nonneg hB0 hT0) hR0]
     have h := mul_le_mul hleft hright hR0 (by positivity : 0 ≤ 4*G.R+1)
     simpa only [one_mul,flowRadius] using h
   constructor
@@ -127,6 +127,6 @@ theorem data_sup_bounds_explicit (G : Data P T) (k : ℝ)
     rw [hgf]
     apply le_trans _ hrad
     gcongr
-    nlinarith
+    linarith
 
 end EulerPhysicalGraphFlowBounds

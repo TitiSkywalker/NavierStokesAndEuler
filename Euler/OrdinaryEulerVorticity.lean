@@ -77,7 +77,7 @@ theorem vorticityIntegral_le_const (K : ℝ)
       intervalIntegral.integral_mono_on t.property.1 (hc.intervalIntegrable 0 t)
         (continuous_const.intervalIntegrable 0 t) (fun r _ =>
           (U.vorticityNormPath_le_iff (projIcc 0 T hT r) K).mpr (hK _))
-    _ = _ := by simp only [intervalIntegral.integral_const,sub_zero,smul_eq_mul]; ring
+    _ = _ := by simp only [intervalIntegral.integral_const,sub_zero]; ring
 
 end Evolution
 end EulerOrdinarySobolev

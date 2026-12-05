@@ -27,7 +27,7 @@ theorem velocityComponents_direction (κ : ℝ) (m z : Vector3) :
     ∑ i : Fin 4, velocityComponents κ m i z • standardDirection i = transportDirection κ m z := by
   rw [Fin.sum_univ_succ]
   simp only [velocityComponents, Fin.cons_zero, Fin.cons_succ, innerSL_apply_apply,
-    smul_apply, smul_eq_mul]
+    smul_apply]
   have hz : ∑ i : Fin 3, z i • EuclideanSpace.single i 1 = z := by
     simpa only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply] using
       (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr z

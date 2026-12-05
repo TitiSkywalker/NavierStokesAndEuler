@@ -11,7 +11,7 @@ open EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay InnerProductSp
 
 theorem frameSkew_antisymm (B : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) :
     frameSkew B j i = -frameSkew B i j := by
-  fin_cases i <;> fin_cases j <;> simp [frameSkew, Fin.ext_iff]
+  fin_cases i <;> fin_cases j <;> simp [frameSkew]
 
 theorem frameMatrix_adjoint (B : Space →L[ℝ] Space) (p q : Space) (i j : Fin 3) :
     frameMatrix B.adjoint p q i j = frameMatrix B p q j i := by

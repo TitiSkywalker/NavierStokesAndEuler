@@ -200,14 +200,14 @@ theorem resetDensity_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) {y : ℝ}
   have hq : |(1 + r) ^ 2 - 1| ≤ 6 * (K * d.core.lam ^ (28 : ℕ)) := by
     rw [show (1 + r) ^ 2 - 1 = r * (2 + r) by ring, abs_mul]
     have h := mul_le_mul_of_nonneg_left h2 (abs_nonneg r)
-    nlinarith
+    linarith
   have hS : d.core.endpoint ≤ y :=
     (flattenEnd_gt_core d).le.trans ((last_four_after_flatten d).le.trans hy.1)
   have hE := energyDensity_prefix_le d eta heta hS hy.2
   rw [resetDensity_eq, abs_mul, abs_of_pos (energyDensity_pos d eta y)]
   change energyDensity d eta y * |(1 + r) ^ 2 - 1| ≤ _
   have h := mul_le_mul hE hq (abs_nonneg _) (energyDensity_pos d eta d.core.endpoint).le
-  nlinarith
+  linarith
 
 theorem resetDensityEta_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) {y : ℝ}
     (hy : y ∈ Icc (d.releaseStart - 4) d.releaseStart) :
@@ -224,7 +224,7 @@ theorem resetDensityEta_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) {y : ℝ}
   have hq : |2 * (1 + r) * r'| ≤ 6 * (K * d.core.lam ^ (28 : ℕ)) := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     have h := mul_le_mul_of_nonneg_right h1 (abs_nonneg r')
-    nlinarith
+    linarith
   have hS : d.core.endpoint ≤ y :=
     (flattenEnd_gt_core d).le.trans ((last_four_after_flatten d).le.trans hy.1)
   have hE := energyDensity_prefix_le d eta heta hS hy.2
@@ -233,7 +233,7 @@ theorem resetDensityEta_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) {y : ℝ}
     rw [original_matches_reference d eta hy]
   rw [hid, abs_mul, abs_of_pos (energyDensity_pos d eta y)]
   have h := mul_le_mul hE hq (abs_nonneg _) (energyDensity_pos d eta d.core.endpoint).le
-  nlinarith
+  linarith
 
 theorem resetEnergy_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) :
     |resetEnergy d w.coefficients eta| ≤
@@ -247,7 +247,7 @@ theorem resetEnergy_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) :
       simpa only [Real.norm_eq_abs] using resetDensity_abs_le w eta heta ⟨hy'.1.le, hy'.2⟩)
   rw [Real.norm_eq_abs, show d.releaseStart - (d.releaseStart - 4) = 4 by ring] at h
   norm_num at h
-  nlinarith
+  linarith
 
 theorem resetEnergy_deriv_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) :
     |deriv (resetEnergy d w.coefficients) eta| ≤
@@ -261,7 +261,7 @@ theorem resetEnergy_deriv_abs_le (eta : ℝ) (heta : eta ^ 2 ≤ 1) :
       simpa only [Real.norm_eq_abs] using resetDensityEta_abs_le w eta heta ⟨hy'.1.le, hy'.2⟩)
   rw [Real.norm_eq_abs, show d.releaseStart - (d.releaseStart - 4) = 4 by ring] at h
   norm_num at h
-  nlinarith
+  linarith
 
 end Bounds
 

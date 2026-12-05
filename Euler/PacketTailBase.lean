@@ -26,7 +26,7 @@ theorem tailBase_absorption (R H C : ℝ) (hC : 0 ≤ C) (N n : ℕ) :
     linarith only [h]
   have hf : (1+18*((N+2 : ℕ) : ℝ)^2)*C ≤ A^(n+1) := by
     calc
-      _ ≤ A := by dsimp [A]; nlinarith
+      _ ≤ A := by dsimp [A]; linarith
       _ ≤ A*A^n := le_mul_of_one_le_right (le_trans zero_le_one hA) (one_le_pow₀ hA)
       _ = A^(n+1) := (pow_succ' A n).symm
   have hH : H^(2*n+2) = (H^2)^(n+1) := by
@@ -67,10 +67,10 @@ theorem tailBase_polynomial_bound (R H C : ℝ) (hC : 0 ≤ C) (N : ℕ) (hN : 1
   have hp := pow_le_pow_left₀ (show (0 : ℝ) ≤ (N : ℝ)+2 by positivity) hnplus 2
   have hf : (1 : ℝ)+18*((N+2 : ℕ) : ℝ)^2 ≤ 163*(N : ℝ)^2 := by
     push_cast
-    nlinarith only [hp, hn2]
+    linarith only [hp, hn2]
   have hm := mul_le_mul_of_nonneg_left hf hC
   have hfactor : (1 : ℝ)+C*(1+18*((N+2 : ℕ) : ℝ)^2) ≤
-      (1+163*C)*(N : ℝ)^2 := by nlinarith only [hm, hn2]
+      (1+163*C)*(N : ℝ)^2 := by linarith only [hm, hn2]
   calc
     _ ≤ ((1+163*C)*(N : ℝ)^2)*H^2*gradeBase R N :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hfactor (sq_nonneg H))

@@ -118,8 +118,7 @@ theorem localized_amplitude_ratio (request : ℕ → FullPoint → Vec2) (L : La
         spatialMask L (nativePoint n x L)) •
       ActualSignedStageControls.fundamental (L, j) k n (x, 0)) = _
   rw [hr]
-  simp only [ActualSignedStageControls.cutoff, ActualSignedStageControls.fundamental,
-    ActualSignedStageControls.nativePoint, cutVelocity, rawVelocity, PartitionedCovariance.amplitude,
+  simp only [ActualSignedStageControls.cutoff, ActualSignedStageControls.nativePoint, cutVelocity, rawVelocity, PartitionedCovariance.amplitude,
     map_smul, smul_smul]
   congr 1
   simp only [commonMatrix, nativePoint]
@@ -250,7 +249,7 @@ theorem primary_diagonal_average (n : ℕ) {x : Point}
   rw [pair_diagonal_common P vectors_det (active_cover_le n hL), hmat]
   rw [primary_scalar_common, velocityScale_eq]
   change _ = (_ * PartitionedCovariance.amplitude _ _ _ _ j) ^ 2 * _
-  simp only [PartitionedCovariance.amplitude, commonMatrix, spatialMask]
+  simp only [commonMatrix, spatialMask]
   rw [show referenceTarget L n x = (fun i => PrimaryTargetBounds.actualTarget modulation
     (nativePoint n x L) i) from rfl]
   ring

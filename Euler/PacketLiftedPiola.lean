@@ -54,14 +54,14 @@ theorem coveringCurl_pullback (κ : ℝ) (m : Space) (Ξ : Space → Space)
         ((fderiv ℝ (fderiv ℝ Ξ) z.1).comp (ContinuousLinearMap.fst ℝ Space ℝ))).flip (q z)).comp
           (EulerGraphPullback.liftedDirection κ m)) = 0 := by
     ext i
-    simp only [curlMatrix, WithLp.ofLp_toLp, ContinuousLinearMap.comp_apply,
+    simp only [curlMatrix, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.flip_apply, EulerGraphPullback.liftedDirection_apply,
       ContinuousLinearMap.coe_fst', realAdjoint_apply, PiLp.zero_apply]
     change
       ((fderiv ℝ (fderiv ℝ Ξ) z.1 (κ • EuclideanSpace.single (i + 1) 1)).adjoint (q z)) (i + 2) -
       ((fderiv ℝ (fderiv ℝ Ξ) z.1 (κ • EuclideanSpace.single (i + 2) 1)).adjoint (q z)) (i + 1) = 0
     rw [adjoint_apply_coordinate, adjoint_apply_coordinate]
-    simp only [map_smul, smul_apply, real_inner_smul_left]
+    simp only [map_smul, smul_apply]
     have hs := ((hΞ.contDiffAt (x := z.1)).isSymmSndFDerivAt (n := 2) (by simp)).eq
       (EuclideanSpace.single (i + 1) 1) (EuclideanSpace.single (i + 2) 1)
     rw [hs, sub_self]

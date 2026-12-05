@@ -239,7 +239,7 @@ theorem pastResidual_derivative_recurrence (u : VelocityField) (p : PressureFiel
   have hi : ContDiffAt ℝ 1 (iteratedFDeriv ℝ n (pastResidual u p)) z :=
     hs.iteratedFDeriv_right (by exact_mod_cast (le_top : 1 + (n : ℕ∞) ≤ ⊤))
   have hd := (hi.differentiableAt (by simp)).hasFDerivAt
-  simp only [fderiv_iteratedFDeriv, Function.comp_apply] at hd
+  simp only [fderiv_iteratedFDeriv] at hd
   exact hd
 
 end NavierStokes.PastExtension

@@ -22,7 +22,7 @@ def laplacianEvaluation (q : ℕ) (hq : 2 ≤ q) : SobolevSpace period q →L[�
 theorem laplacianEvaluation_apply {q : ℕ} (hq : 2 ≤ q) (u : SobolevSpace period q) :
     laplacianEvaluation period q hq u =
       ∑ i : Fin 4, word period u hq (fun _ : Fin 2 => i) := by
-  simp only [laplacianEvaluation, sum_apply]
+  simp only [laplacianEvaluation]
   rfl
 
 /-- The actual Laplacian is bounded by four times the complete Sobolev norm. -/

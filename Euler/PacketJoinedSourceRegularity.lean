@@ -66,7 +66,7 @@ theorem joinedSource_meanPressure_smooth_all (hm : primary.meanPressure = 0)
     exact contDiff_const
   by_cases hp1 : p = 1
   · subst p
-    simp only [joinedSourceProfiles,profiles_one,hm,Pi.zero_apply]
+    simp only [joinedSourceProfiles,profiles_one,hm]
     exact contDiff_const
   exact joinedSource_meanPressure_smooth P M D hT τ hτ hτT B primary hprimary p (by omega) t
 

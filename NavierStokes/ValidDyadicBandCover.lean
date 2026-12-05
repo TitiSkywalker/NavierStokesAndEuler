@@ -33,7 +33,7 @@ theorem mem_band_iff {h : ℝ} {n : ℕ} {w : SpaceTime} :
     w ∈ band h n ↔ w ∈ preterminal ∧
       physicalQ h w / ChartScales.Q n ∈ Ioo (1 / 2 : ℝ) 2 := by
   have hQ := ChartScales.Q_pos n
-  simp only [band, Set.mem_ofPred_eq, mem_Ioo, lt_div_iff₀ hQ, div_lt_iff₀ hQ]
+  simp only [band, mem_Ioo, lt_div_iff₀ hQ, div_lt_iff₀ hQ]
   constructor <;> rintro ⟨ht, hl, hr⟩ <;> refine ⟨ht, ?_, hr⟩ <;> linarith
 
 theorem band_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (n : ℕ) :

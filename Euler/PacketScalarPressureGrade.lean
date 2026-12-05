@@ -49,8 +49,7 @@ theorem angularGradientField_normalized_bound (hT : 0 ≤ T)
     ((EulerPacketPressure.angularGradientField P raw p hp he m).normalized hT g hg).WordBound
       q R A (d+1) := by
   let L := (toSpanSingleton ℝ m).comp scalarProject
-  have hL : ‖L‖ ≤ 1 := by
-    exact (opNorm_comp_le _ _).trans (by simpa only [norm_toSpanSingleton,scalarProject_norm,mul_one])
+  have hL : ‖L‖ ≤ 1 := (opNorm_comp_le _ _).trans (by simpa only [norm_toSpanSingleton,scalarProject_norm,mul_one])
   have hh := (hb.normalized_derivative hT 0).map L
   have hh' := hh.mono_amplitude hR (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hL hA)
   apply hh'.of_path_eq
@@ -129,7 +128,7 @@ theorem Budget.angular_grade_bound (L : Budget D τ hτ hτT B (Fin 4) 6)
     (c • L.fullProfile) (smul_profile_pos L.fullProfile L.fullProfile_pos c hc)
     D.m₀ D.m₀_unit.le (zero_le_one.trans L.radius_bounds.1) zero_le_one
     (L.scalar_grade_bound_pred N W G F c hc p hp hforce)
-  simpa only [angularField,Field.WordBound,Field.normalized_path,
+  simpa only [angularField,Field.normalized_path,
     show highShift p-1+1=highShift p by unfold highShift; omega] using hh
 
 end EulerTransversePacketJoin
@@ -166,7 +165,7 @@ theorem Budget.scalar_grade_bound_pred
       L.fullProfile_pos).WordBound 6 L.R ((H.pressureAmplitude (P := P) N*C)*α) 3 := by
     apply scalarEmbeddingField_normalized_bound _ _ _ _ D.T_pos.le L.fullProfile L.fullProfile_pos
     intro n
-    simpa only [Nat.zero_add,mul_assoc,mul_left_comm,mul_comm] using
+    simpa only [Nat.zero_add,mul_assoc,mul_left_comm] using
       H.pressure_bound N Y (α*C) (mul_nonneg hα.le W.terminal_nonneg) 0 hYb n
   have hnonneg := mul_nonneg (H.pressureAmplitude_nonneg (P := P) N) W.terminal_nonneg
   have hcost : H.pressureAmplitude (P := P) N*C ≤ L.R := by

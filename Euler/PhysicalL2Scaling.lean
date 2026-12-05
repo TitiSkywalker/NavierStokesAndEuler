@@ -31,7 +31,7 @@ theorem lpNorm_inv_dilation_sq (f : Space → V) (hf : MemLp f 2 volume)
   rw [lpNorm_sq_integral _ (memLp_dilation f hf ell⁻¹ (inv_ne_zero hell.ne')),
     lpNorm_sq_integral f hf]
   rw [Measure.integral_comp_inv_smul_of_nonneg volume (fun x => ‖f x‖^2) hell.le]
-  simp [Space, smul_eq_mul]
+  simp [smul_eq_mul]
 
 theorem lpNorm_inv_dilation (f : Space → V) (hf : MemLp f 2 volume)
     (ell : ℝ) (hell : 0 < ell) :

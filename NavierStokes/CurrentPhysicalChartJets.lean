@@ -45,7 +45,7 @@ noncomputable def freePart : LiftPoint →L[ℝ] Native :=
 theorem norm_polarPart_le : ‖polarPart‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro y
-  simp [polarPart, Prod.norm_def, Real.norm_eq_abs, abs_nonneg]
+  simp [polarPart, Prod.norm_def, abs_nonneg]
 
 theorem norm_freePart_le : ‖freePart‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
@@ -67,8 +67,7 @@ theorem chartMap_decomposition (a : ℝ) (j : PolarCharts.Index) :
     chartMap a j = fun x => polarPart (PolarCharts.chart a j (PhysicalGraphBounds.liftXY x)) +
       freePart x := by
   funext x
-  ext <;> simp [chartMap, PhysicalParticularWave.waveEquiv_apply,
-    ActualSignedPhysicalData.cylinderAt, polarPart, freePart, reversePlane]
+  ext <;> simp [chartMap, ActualSignedPhysicalData.cylinderAt, polarPart, freePart, reversePlane]
 
 theorem chartMap_smooth {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) :
     ContDiff ℝ ∞ (chartMap a j) := by
@@ -253,7 +252,7 @@ theorem realVector_norm_le (z : ComplexVector) :
         Finset.sum_le_sum (fun i _ => pow_le_pow_left₀ (norm_nonneg _) (hi i) 2)
       _ = 3 * ‖z‖ ^ 2 := by simp
   apply (sq_le_sq₀ (norm_nonneg _) (by positivity : 0 ≤ 3 * ‖z‖)).mp
-  nlinarith [sq_nonneg ‖z‖]
+  linarith [sq_nonneg ‖z‖]
 
 /-- The literal real-vector constructor is a fixed bounded linear map.
 This provides the final codomain conversion for physical vector modes. -/

@@ -72,7 +72,7 @@ theorem select_history_coordinate
   have hqv : ⟪B.coefficients.labelVelocity 0 ξ ⟨D.T,D.T_pos.le,le_rfl⟩,R q⟫_ℝ=1 := by
     rw [hw]
     convert! hwq using 1
-    simp only [stationaryCorrectedVelocity,stationaryDerivative,L,C,m,M,
+    simp only [stationaryCorrectedVelocity,L,C,m,M,
       extendPath,projIcc_of_mem D.T_pos.le (show D.T ∈ Icc (0 : ℝ) D.T from ⟨D.T_pos.le,le_rfl⟩)]
     rfl
   have hpl : -8*(activationConstant CM CH+1) ≤

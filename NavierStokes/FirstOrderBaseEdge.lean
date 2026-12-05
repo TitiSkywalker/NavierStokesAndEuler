@@ -199,8 +199,7 @@ theorem actual_viscosity_eq_terminal (F : OutgoingProfile.Profile) {XR cost L : 
       (eta ^ 2, (R ^ 2 / 2, z)))) eta = _ at hf
   rw [← hd, hv] at hf
   have hexp : SlowStressSupport.orderExponent F.data.h 0 = -CoordinateAlgebra.A F.data.h := by
-    simp [SlowStressSupport.orderExponent, SlowExpansionResidual.slowOrder,
-      PositiveAxisSystem.a, CoordinateAlgebra.A]
+    simp [SlowStressSupport.orderExponent, PositiveAxisSystem.a, CoordinateAlgebra.A]
   rw [hexp]
   linarith
 
@@ -227,8 +226,7 @@ theorem actual_viscosity_total_zero (F : OutgoingProfile.Profile) {XR cost L : �
     intro R hR
     dsimp only
     rw [SlowResidualMatching.normalized_axial_viscosity F.data.h_pos F.data.h_lt_half hG hGE heta hR]
-    simp [SlowStressSupport.orderExponent, SlowExpansionResidual.slowOrder,
-      PositiveAxisSystem.a, CoordinateAlgebra.A]
+    simp [SlowStressSupport.orderExponent, PositiveAxisSystem.a, CoordinateAlgebra.A]
   exact ⟨hz.1.congr_fun he measurableSet_Ioi,
     (setIntegral_congr_fun measurableSet_Ioi he).symm.trans hz.2⟩
 

@@ -74,7 +74,7 @@ theorem equationRHS_reflect (A₀ A₁ : Coeff) (f W : Field) :
       reflectedForcing (equationRHS A₀ A₁ f W) := by
   funext r z i
   simp [equationRHS, reflectCoeff, reflectedForcing, reflectField, matrixAction,
-    parameterDeriv, Matrix.mulVec, dotProduct, Finset.sum_neg_distrib]
+    Matrix.mulVec, dotProduct, Finset.sum_neg_distrib]
   ring
 
 /-- The sign from radial reflection is exactly the sign in the reflected
@@ -267,8 +267,7 @@ noncomputable def sideData {R : ℝ} {E : Type*}
 theorem sideData_holomorphic {R : ℝ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] (hR : 0 ≤ R) (b : Bool)
     {F : ℂ → SymmetricPath R E} {U : Set ℂ} (hF : DifferentiableOn ℂ F U) :
-    DifferentiableOn ℂ (sideData hR b F) U := by
-  exact (signedRestriction (E := E) hR b).differentiable.comp_differentiableOn hF
+    DifferentiableOn ℂ (sideData hR b F) U := (signedRestriction (E := E) hR b).differentiable.comp_differentiableOn hF
 
 noncomputable def symmetricRawField {R : ℝ} (hR : 0 ≤ R)
     (F : ℂ → SymmetricPath R Vec) : Field :=

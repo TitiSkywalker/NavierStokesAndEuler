@@ -31,12 +31,12 @@ theorem initialRadius_bounds (R M Rc : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) (hRc :
   unfold initialRadius
   refine ⟨one_div_pos.mpr hd, ?_, ?_, ?_⟩
   · rw [div_mul_eq_mul_div,one_mul,div_le_iff₀ hd]
-    nlinarith
+    linarith
   · rw [show 4*M*(1/(1+8*R+4*M*Rc+Rc)*Rc) =
         (4*M*Rc)/(1+8*R+4*M*Rc+Rc) by ring, div_le_iff₀ hd]
-    nlinarith
+    linarith
   · rw [div_mul_eq_mul_div,one_mul,div_le_iff₀ hd]
-    nlinarith
+    linarith
 
 /-- The actual residual envelope wins over the Gronwall factor with an
 explicit linear bound on the source growth cost. -/
@@ -50,11 +50,11 @@ theorem residual_small (C T k X : ℝ) (hX : 64 ≤ X) (hk : 1 ≤ Real.log k)
     (Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 8)).trans (by linarith)
   have hxlog : X ≤ X*Real.log k := le_mul_of_one_le_right hX0 hk
   have he : Real.log 8 + (-(7/10)*X*Real.log k+3*C*T) ≤ -Real.sqrt X := by
-    nlinarith only [hX0,hs,hl,hxlog,hgrowth]
+    linarith only [hX0,hs,hl,hxlog,hgrowth]
   have hh := Real.exp_le_exp.mpr he
   rw [Real.exp_add,Real.exp_log (by norm_num : (0 : ℝ) < 8),Real.exp_add] at hh
   unfold residual delta
-  nlinarith only [hh]
+  linarith only [hh]
 
 /-- The two elementary frequency guards control the radius loss caused
 by the actual O(1/k) drift and the chosen error target. -/
@@ -69,7 +69,7 @@ theorem radius_decay (C T D ρ0 k X : ℝ) (hk : 0 < k)
   have he : 8*C*T*delta X ≤ ρ0 := by
     rw [delta,Real.exp_neg,← div_eq_mul_inv]
     exact (div_le_iff₀ (Real.exp_pos _)).mpr herror
-  nlinarith only [hf,he]
+  linarith only [hf,he]
 
 def radius (T C D ρ0 k X : ℝ) : C(Icc (0 : ℝ) T,ℝ) :=
   ⟨fun t => ρ0-2*C*(D/k+delta X)*t.val,

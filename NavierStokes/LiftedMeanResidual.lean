@@ -49,7 +49,7 @@ theorem uniform_local_bound {U : Set D} (hU : IsOpen U) {f : D × ℝ → E}
   have hW : IsOpen W := hf.norm.isOpen_inter_preimage (cylinder_open hU) isOpen_Iio
   have hsub : ({x} : Set D) ×ˢ uIcc a b ⊆ W := by
     rintro ⟨y, θ⟩ ⟨hy, hθ⟩
-    simp only [mem_singleton_iff] at hy
+    simp only at hy
     subst y
     exact ⟨⟨hx, mem_univ θ⟩, lt_of_le_of_lt (hC θ hθ) (lt_add_one C)⟩
   obtain ⟨V, Wθ, hV, _, hxV, hθW, hVW⟩ :=
@@ -459,7 +459,7 @@ theorem avg_conservativeFlux {U : Set D} {R : D → ℝ} {Vr Vz Vt : D → D}
         along angularDirection (J 1 0) p / R p.1 + along (liftDirection Vz) (J 2 0) p)
       (g := fun p => J 1 1 p / R p.1) (hcorec 0 1) ((hJc 1 1).div_const (R x))
     rw [hcore, avg_div] at hs
-    simp only [conservativeFlux, meanConservativeFlux, liftScalar, one_mul] at hs ⊢
+    simp only [conservativeFlux, liftScalar, one_mul] at hs ⊢
     exact hs
   · exact hcore 1 2
   · have h := hcore 2 1
@@ -673,8 +673,7 @@ theorem nonlinearResidual_realLift {U : Set D} {R : D → ℝ} {Vr Vz Vt : D →
     haC db ((hpC.contDiffAt (ho.mem_nhds hx)).differentiableAt (by simp)) hx) i
   have ht := WaveInteractionBounds.transport_realLift (liftScalar R) (liftDirection Vr)
     angularDirection (liftDirection Vz) a da i
-  simp only [nonlinearResidual, Pi.add_apply, Complex.add_re, ht, Complex.ofReal_re,
-    realNonlinearResidual]
+  simp only [nonlinearResidual, Pi.add_apply, Complex.add_re, ht, Complex.ofReal_re]
   congr 1
 
 theorem realNonlinearResidual_conservative (ε : ℝ) (R : D × ℝ → ℝ)
@@ -762,7 +761,7 @@ theorem radialDiv_eq (o : MeanIncrementBounds.Operators D) (c : ℝ)
     (f : MeanIncrementBounds.Field D) (n : ℕ) (x : D) :
     o.radialDiv c f n x = along (radialVector o n) (f n) x + c * f n x / o.radius x := by
   simp only [MeanIncrementBounds.Operators.radialDiv, dr_eq_along, Pi.add_apply,
-    Pi.smul_apply, Pi.mul_apply, MeanIncrementBounds.Operators.invRadius, smul_eq_mul]
+    Pi.smul_apply, Pi.mul_apply, MeanIncrementBounds.Operators.invRadius]
   ring
 
 theorem viscosity_eq (o : MeanIncrementBounds.Operators D) (c : ℝ)
@@ -1064,7 +1063,7 @@ theorem meanExpression_state {U : Set D} {c : CorrectionState.Context D} {u : Co
   simp only [Pi.add_apply] at h11
   fin_cases i
   · simp [CorrectionState.State.reducedMeanResidual, CorrectionState.State.radialResidual,
-      CorrectionState.State.gr, MeanIncrementBounds.gr, Matrix.cons_val_zero, Pi.sub_apply, Pi.add_apply, Pi.mul_apply]
+      CorrectionState.State.gr, MeanIncrementBounds.gr, Pi.sub_apply, Pi.add_apply, Pi.mul_apply]
     rw [← stateFlux_00, ← stateFlux_20, ← h11]
     simp [time_eq_along, radialDiv_eq, dz_eq_along, viscosity_eq, dr_eq_along,
       meanExpression, meanConservativeFlux, meanGradient, meanFrameLaplacian, tripleVector,
@@ -1074,22 +1073,22 @@ theorem meanExpression_state {U : Set D} {c : CorrectionState.Context D} {u : Co
     ring
 
   · simp [CorrectionState.State.reducedMeanResidual, CorrectionState.State.thetaResidual,
-      MeanIncrementBounds.thetaResidual, Matrix.cons_val_one, Matrix.cons_val_zero, Pi.sub_apply, Pi.add_apply]
+      MeanIncrementBounds.thetaResidual, Matrix.cons_val_one, Matrix.cons_val_zero, Pi.sub_apply]
     rw [← stateFlux_01, ← stateFlux_21]
     simp [time_eq_along, radialDiv_eq, dz_eq_along, viscosity_eq,
       meanExpression, meanConservativeFlux, meanGradient, meanFrameLaplacian, tripleVector,
       virtualDivergence, LinearWaveResidual.realAngularGenerator,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
+      Matrix.cons_val_one]
     ring
   · simp [CorrectionState.State.reducedMeanResidual, CorrectionState.State.axialResidual,
       MeanIncrementBounds.axialResidual, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, Pi.sub_apply, Pi.add_apply]
+      Matrix.tail_cons, Pi.sub_apply, Pi.add_apply]
     rw [← stateFlux_02, ← stateFlux_22, hz]
     simp [time_eq_along, radialDiv_eq, dz_eq_along, viscosity_eq,
       meanExpression, meanConservativeFlux, meanGradient, meanFrameLaplacian, tripleVector,
       virtualDivergence, LinearWaveResidual.realAngularGenerator,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
-      zero_mul, mul_zero, sub_zero, add_zero]
+      zero_mul, mul_zero, sub_zero]
     ring
 
 noncomputable def nonlinearField (c : CorrectionState.Context D) (u : CorrectionState.State D) :

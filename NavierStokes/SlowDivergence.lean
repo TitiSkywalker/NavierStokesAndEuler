@@ -46,7 +46,7 @@ theorem radialFlux_eq_histories (Ω : RadialDomain) {U : Field}
             CoordinateAlgebra.L h p.2 := by
   have hη : SimilarityProfile.partialEta (average U) p = average (parameterPartial U) p :=
     parameterPartial_average Ω hU hp
-  simp only [radialFlux, hη, primitive_eq_mul_average, div_eq_mul_inv]
+  simp only [radialFlux, hη, primitive_eq_mul_average]
   ring
 
 theorem radialFlux_smoothAt (Ω : RadialDomain) {U : Field}

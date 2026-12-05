@@ -78,7 +78,7 @@ theorem contDiff_average {f : ℝ → E} (hf : ContDiff ℝ ∞ f) :
   have hs : ∀ᵐ t ∂volume.restrict (Ioc (0 : ℝ) 1),
       ContDiff ℝ ∞ (fun x => f (t * x)) :=
     Filter.Eventually.of_forall fun t => hf.comp (contDiff_const.mul contDiff_id)
-  simpa only [average, intervalIntegral.integral_of_le zero_le_one] using
+  simpa only [intervalIntegral.integral_of_le zero_le_one] using
     SmoothParameterIntegral.contDiff_integral_of_iteratedDeriv hs
       (measurable_scaled_jet hf) (dominated_scaled_jet hf)
 

@@ -98,7 +98,7 @@ theorem nativeCutoff_source_time_zero_germ {r L c : ℝ}
     have hhigh : z.2 / (L / c) ≤ (5 / 6 : ℝ) := by linarith
     have hl := (le_div_iff₀ hlen).mp hlow
     have hh := (div_le_iff₀ hlen).mp hhigh
-    exact hz ⟨by nlinarith, by nlinarith⟩
+    exact hz ⟨by linarith, by linarith⟩
   have hd' : 1 / 3 < |c * z.2 / L - 1 / 2| := by
     simpa only [ActualGaussianCoverage.normalized_clock hL.ne' hc.ne'] using hd
   have ht : Continuous (fun y : Plane => c * y.2 / L) :=
@@ -209,7 +209,7 @@ theorem modeBlock_inputSupport {U : Set D} {K : ℕ → Set D}
     intro x hx hn
     simp only [hg n x hx hn, Pi.zero_apply]
   · intro n i m hm x hx hn
-    simp [realCoefficients_apply]
+    simp
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 /-- The actual carrier-retaining update preserves the very same support
@@ -250,7 +250,7 @@ theorem real_supported_sum {ι : Type} {U K : Set D} (L : Finset ι)
   induction L using Finset.induction_on with
   | empty =>
       intro j hj x hx hn
-      simp [realCoefficients_apply]
+      simp
   | @insert l L hl ih =>
       rw [Finset.sum_insert hl, realCoefficients_add]
       exact (hf l (Finset.mem_insert_self _ _)).add
@@ -271,7 +271,7 @@ theorem inputSupport_sumBlock {ι : Type} {U : Set D} {K : ℕ → Set D}
   · intro n i
     exact real_supported_sum L (fun l => gaussians l n i) (fun l hl => (hs l hl).gaussian n i)
   · intro n i m hm x hx hn
-    simp [realCoefficients_apply]
+    simp
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem assembledBlock_inputSupport {U : Set D} {K : ℕ → Set D}

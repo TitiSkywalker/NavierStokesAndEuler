@@ -33,7 +33,7 @@ theorem referenceCone_of_trueCone {F p₁ p₂ a c : ℝ} (hF : 0 < F)
   apply PrimaryRepresentatives.referenceCone_of_shear_coordinates hF h.1
   have he := shear_size_mul (c := c) h.1.ne'
   have hm := mul_lt_mul_of_pos_left h.2.1 h.1
-  nlinarith
+  linarith
 
 /-- The square of the actual unstable eigenvector slope. -/
 theorem c0_sq_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
@@ -42,7 +42,7 @@ theorem c0_sq_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   have ho : 2 * a < a ^ 2 + (-c) ^ 2 := by
     have he := shear_size_mul (c := c) ha.ne'
     have hm := mul_lt_mul_of_pos_left hv ha
-    nlinarith
+    linarith
   have hr := PrimaryRepresentatives.referenceCone_of_shear_coordinates hF ha ho
   have hn0 : ‖F • !₂[-a, -c]‖ ≠ 0 := norm_ne_zero_iff.mpr hr.shear_ne_zero
   have hn : ‖F • !₂[-a, -c]‖ ^ 2 = F ^ 2 * (a ^ 2 + c ^ 2) := by
@@ -59,7 +59,7 @@ theorem c0_sq_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   change -((2 * F * (F * -a)) / ‖F • !₂[-a, -c]‖ + ‖F • !₂[-a, -c]‖) /
       ((2 * F * (F * -a)) / ‖F • !₂[-a, -c]‖) = _
   field_simp [hF.ne', ha.ne', hn0]
-  nlinarith [hn]
+  linarith [hn]
 
 /-- Projection of the actual stress coordinates onto the normal. -/
 theorem stress_inner_normal (F τ p₁ p₂ a c : ℝ) (ha : a ≠ 0) :
@@ -113,7 +113,7 @@ theorem spectral_cones_of_trueCone {F τ p₁ p₂ a c : ℝ} (hF : 0 < F) (hτ 
   have hsq : (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))) ^ 2 <
       (p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2)) ^ 2 := by
     rw [mul_pow, hc]
-    nlinarith [hq.2]
+    linarith [hq.2]
   have habs : |PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))| <
       p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2) := by
     nlinarith [sq_abs (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))),
@@ -137,7 +137,7 @@ theorem targetCone_of_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   have ho : 2 * a < a ^ 2 + (-c) ^ 2 := by
     have he := shear_size_mul (c := c) ha.ne'
     have hm := mul_lt_mul_of_pos_left hv ha
-    nlinarith
+    linarith
   have hr := PrimaryRepresentatives.referenceCone_of_shear_coordinates hF ha ho
   have hk : 0 < F / ‖F • !₂[-a, -c]‖ :=
     div_pos hF (norm_pos_iff.mpr hr.shear_ne_zero)
@@ -153,7 +153,7 @@ theorem targetCone_of_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   have hsq : (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)) ^ 2 <
       (a * T 0 + c * T 1) ^ 2 := by
     rw [mul_pow, c0_sq_signedShear hF ha hv]
-    nlinarith only [hquad]
+    linarith only [hquad]
   have habs : |PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)| <
       a * T 0 + c * T 1 := by
     nlinarith [sq_abs (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)),
@@ -183,7 +183,7 @@ theorem targetCone_of_tilt {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     exact mul_pos (mul_pos ha hT) hin
   · rw [hi, ht]
     have hm := mul_pos (sq_pos_of_pos (mul_pos ha hT)) hgap
-    nlinarith only [hm]
+    linarith only [hm]
 
 /-! ## The actual profile histories and stresses -/
 

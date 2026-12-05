@@ -40,7 +40,7 @@ def physicalGenerator (D : Data U) (x : Space) : C(Icc (0 : ℝ) D.T,Space →L[
 theorem physicalGenerator_apply (D : Data U) (x : Space) (t : Icc (0 : ℝ) D.T) (v : Space) :
     physicalGenerator D x t v = -D.M.field t x v+
       (2*⟪D.normal.field t x,D.M.field t x v⟫_ℝ/‖D.normal.field t x‖^2) • D.normal.field t x := by
-  simp only [physicalGenerator,ContinuousMap.coe_mk,add_apply,neg_apply,smul_apply,comp_apply,
+  simp only [physicalGenerator,ContinuousMap.coe_mk,add_apply,smul_apply,comp_apply,
     rankOne_apply,smul_smul]
   congr 2
   ring

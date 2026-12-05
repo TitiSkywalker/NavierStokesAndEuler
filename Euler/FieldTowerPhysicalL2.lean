@@ -23,7 +23,7 @@ theorem frequencyFactor_le_linear (k : ℝ) (hk : 1 ≤ k) (m : Vector3) :
       (‖coordinateEquiv.symm.toContinuousLinearMap‖*(1+‖m‖))*k := by
   unfold frequencyFactor
   rw [abs_of_nonneg (by linarith)]
-  have h := mul_le_mul_of_nonneg_left (by nlinarith : 1+k*‖m‖ ≤ (1+‖m‖)*k)
+  have h := mul_le_mul_of_nonneg_left (by linarith : 1+k*‖m‖ ≤ (1+‖m‖)*k)
     (norm_nonneg coordinateEquiv.symm.toContinuousLinearMap)
   exact h.trans_eq (mul_assoc _ _ _).symm
 

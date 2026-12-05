@@ -65,7 +65,7 @@ theorem integral_first_moment_le {f : Space → ℂ}
   have hb_lp : MemLp b 2 := (memLp_two_iff_integrable_sq hb).mpr hb_int
   have hcs := integral_mul_le_Lp_mul_Lq_of_nonneg
     (μ := (volume : Measure Space)) (f := a) (g := b) Real.HolderConjugate.two_two
-    (Filter.Eventually.of_forall (fun ξ => by dsimp [a]; positivity))
+    (Filter.Eventually.of_forall (fun ξ => by dsimp; positivity))
     (Filter.Eventually.of_forall (fun ξ => by dsimp [b]; positivity))
     (by simpa using ha_lp) (by simpa using hb_lp)
   simp only [Real.rpow_two, ← Real.sqrt_eq_rpow] at hcs
@@ -115,8 +115,7 @@ theorem norm_fourier_partialCLM (i : Fin 3) (ψ : ComplexTest) (ξ : Space) :
     ‖FourierTransform.fourierCLE ℂ ComplexTest (partialCLM i ψ) ξ‖ =
       (2 * Real.pi) * ‖ξ i‖ * ‖FourierTransform.fourierCLE ℂ ComplexTest ψ ξ‖ := by
   rw [fourier_partialCLM_apply]
-  simp only [norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-    Real.norm_of_nonneg Real.pi_pos.le]
+  simp only [norm_mul, Complex.norm_real, Complex.norm_I, Real.norm_of_nonneg Real.pi_pos.le]
   norm_num
 
 theorem norm_fourier_partialCLM_le (i : Fin 3) (ψ : ComplexTest) (ξ : Space) :

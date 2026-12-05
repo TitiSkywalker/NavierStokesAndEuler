@@ -64,6 +64,6 @@ theorem residual_weighted {C R : ℝ} (hG : G.WordBound 6 R C 0)
     hR (by positivity) s N hN ρ hρ hsmall t
   apply hh.trans
   unfold residualCost
-  nlinarith only [sq_nonneg ε]
+  linarith only [sq_nonneg ε]
 
 end EulerSmallCorrection

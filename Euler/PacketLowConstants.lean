@@ -38,7 +38,7 @@ theorem hessian_properties : 4 ≤ hessianConstant ∧
   have hff := mul_nonneg h0M h1.le
   have hfg := mul_nonneg h0M h2.le
   unfold hessianConstant
-  exact ⟨by nlinarith,by nlinarith,by nlinarith⟩
+  exact ⟨by linarith,by linarith,by linarith⟩
 
 theorem hessian_nonneg : 0 ≤ hessianConstant := (by norm_num : (0 : ℝ) ≤ 4).trans hessian_properties.1
 
@@ -56,6 +56,6 @@ theorem initial_bounds (h e : ℝ) (hh : 1 ≤ h) (he : e ≤ 1) :
   have hc := mul_le_mul_of_nonneg_left hh h0
   have hm := mul_le_mul_of_nonneg_right gradient_properties.2.1 (zero_le_one.trans hh)
   have hH := mul_le_mul_of_nonneg_right hessian_properties.2.1 (zero_le_one.trans hh)
-  constructor <;> nlinarith only [hc,hm,hH,hh,he]
+  constructor <;> linarith only [hc,hm,hH,hh,he]
 
 end EulerPacketLowConstants

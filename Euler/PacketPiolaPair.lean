@@ -22,7 +22,7 @@ theorem curlMatrix_rankOne (a b : Space) :
     curlMatrix (rankOne ℝ a b) = cross b a := by
   ext i
   fin_cases i <;>
-    simp [curlMatrix, rankOne_apply, EuclideanSpace.inner_single_right,
+    simp [curlMatrix, EuclideanSpace.inner_single_right,
       cross, cross_apply]
 
 /-- The actual four-dimensional derivative splits into its slow and angular parts. -/

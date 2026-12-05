@@ -15,7 +15,7 @@ open Set Filter EulerLiftedGradientSpace EulerSmoothFlowGevrey
 private theorem radius_le_flowRadius (B R T : ℝ) (hB : 0 ≤ B) (hR : 0 ≤ R) (hT : 0 ≤ T) :
     R ≤ flowRadius B R T R := by
   have h₁ : (1 : ℝ) ≤ 4*R+1 := by linarith
-  have h₂ : R ≤ (1+B*T)*R+2 := by nlinarith [mul_nonneg (mul_nonneg hB hT) hR]
+  have h₂ : R ≤ (1+B*T)*R+2 := by linarith [mul_nonneg (mul_nonneg hB hT) hR]
   have h := mul_le_mul h₁ h₂ hR (by positivity : 0 ≤ 4*R+1)
   simpa only [one_mul,flowRadius] using h
 

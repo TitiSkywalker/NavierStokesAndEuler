@@ -105,7 +105,7 @@ theorem heat_gradient_energy_bound (u : ℝ → SobolevSpace period 3)
   rw [Real.norm_eq_abs] at hb
   have hc := neg_le_abs ⟪laplacianEvaluation period 3 (by norm_num) (u t), value period f⟫_ℝ
   have hy := viscosity_young ν ‖laplacianEvaluation period 3 (by norm_num) (u t)‖ ‖value period f‖ hν
-  nlinarith
+  linarith
 
 
 end EulerHeatGradientEnergy

@@ -142,7 +142,7 @@ theorem gradient_mode (R : E → ℝ) (Vr Vθ Vz : E → E) (κ : ℝ)
   ext i
   fin_cases i <;>
     simp [gradient, strippedPressureGradient, phaseNormal, along_mode _ κ hΦ hp,
-      hpθ, Complex.real_smul, div_eq_mul_inv]
+      hpθ, Complex.real_smul]
   all_goals ring
 
 /-- The two linear advection terms produce `K` and exactly the displayed
@@ -178,7 +178,7 @@ theorem linearAdvection_mode (R b F G : E → ℝ) (Vr Vθ Vz : E → E) (κ : �
     simp only [transport, hmode, hbase, haθ, hBθ, Complex.ofReal_zero,
       zero_add] <;>
     simp [complexBase, base, vectorMode, mode, shear, baseDerivativeRemainder,
-      angularGenerator, Complex.ofReal_add, Complex.ofReal_mul, hrad] <;>
+      angularGenerator, Complex.ofReal_add, hrad] <;>
     field_simp [hrC] <;> ring
 
 /-- The scalar and frame Laplacian identities assembled into the viscous

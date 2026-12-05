@@ -47,12 +47,10 @@ theorem stableLength_contDiffOn {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1)
   fun _ hs => (stableLength_contDiffAt hc hc1 hs).contDiffWithinAt
 
 theorem stableQ_eq_coordinateQ {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1)
-    {s : Slow} (hs : 0 < s.1) : stableQ coord s = SimilarityCoordinates.coordinateQ coord s := by
-  exact congrArg Prod.fst (PositiveRepresentatives.stableInverse_eq_inverseMap hc hc1 hs)
+    {s : Slow} (hs : 0 < s.1) : stableQ coord s = SimilarityCoordinates.coordinateQ coord s := congrArg Prod.fst (PositiveRepresentatives.stableInverse_eq_inverseMap hc hc1 hs)
 
 theorem stableLength_eq_qLength {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1)
-    {s : Slow} (hs : 0 < s.1) : stableLength coord s = VariableGaugeMean.qLength coord s := by
-  exact congrArg Real.sqrt (stableQ_eq_coordinateQ hc hc1 hs)
+    {s : Slow} (hs : 0 < s.1) : stableLength coord s = VariableGaugeMean.qLength coord s := congrArg Real.sqrt (stableQ_eq_coordinateQ hc hc1 hs)
 
 /-- A neighborhood on which the moving radial interval has fixed positive
 inner and finite outer bounds.  These bounds are constructed from the

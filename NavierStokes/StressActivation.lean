@@ -45,7 +45,7 @@ theorem activation_le_one (T κ y : ℝ) (hκ : κ ∈ Icc (0 : ℝ) 1) :
   have hs := OutgoingSchedule.sigma_le_one (y / T)
   have hl := OutgoingSchedule.sigma_nonneg (y / T)
   dsimp [activation]
-  nlinarith [mul_nonneg hκ.1 hl]
+  linarith [mul_nonneg hκ.1 hl]
 
 theorem activation_zero {T : ℝ} (hT : 0 < T) (κ : ℝ) {y : ℝ} (hy : y ≤ 0) :
     activation T κ y = 0 := by
@@ -413,7 +413,7 @@ noncomputable def profileInitial {D : RadialDomain} (P : Profiles D) : HistoryRo
 theorem profileHistory_eq_initial_add_primitive {D : RadialDomain} (P : Profiles D)
     (r : HistoryRow) (p : Point) :
     profileHistory P r p = profileInitial P r p.2 + primitive (profileDensity P r) p := by
-  cases r <;> simp only [profileHistory, profileInitial, zero_add] <;> rfl
+  cases r <;> simp only [profileInitial, zero_add] <;> rfl
 
 theorem profileDensity_smooth {D : RadialDomain} (P : Profiles D) (r : HistoryRow) :
     ContDiffOn ℝ ∞ (profileDensity P r) D.carrier := by
@@ -741,7 +741,7 @@ theorem damping_ge (T κ y : ℝ) (hκ : κ ≤ 1) : κ ≤ damping T κ y := by
   have hs := mul_le_mul_of_nonneg_left (OutgoingSchedule.sigma_le_one (y / T))
     (sub_nonneg.mpr hκ)
   dsimp only [damping, activation]
-  nlinarith
+  linarith
 
 theorem damping_pos (T κ y : ℝ) (hκ : κ ∈ Ioc (0 : ℝ) 1) : 0 < damping T κ y :=
   hκ.1.trans_le (damping_ge T κ y hκ.2)

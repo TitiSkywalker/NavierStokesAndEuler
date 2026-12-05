@@ -14,7 +14,7 @@ open Set EulerSmoothLimit EulerLiftedGradientSpace EulerMeanCoefficients EulerGe
 open scoped ContDiff
 
 private theorem direction_norm_bound (i : Fin 4) : ‖standardDirection i‖ ≤ 1 := by
-  cases i using Fin.cases <;> simp [Prod.norm_def]
+  cases i using Fin.cases <;> simp
 
 variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
@@ -84,7 +84,7 @@ theorem correctorTimePath_normalized_bound (n : ℕ) :
     have hn := mul_nonneg
       (show 0 ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A) by positivity)
       (majorant_nonneg R hRn d j)
-    nlinarith
+    linarith
   have h := EulerCylinderSlowCurl.normalized_derivative_block_bound P D.T g hg
     D.FInv.field D.inverseDerivative (G.potentialPath I) (G.potentialTimePath I)
     (G.potentialPath_orbit I) (G.potentialTimePath_orbit I) D.FInv.translation_contDiff D.inverseDerivative_orbit

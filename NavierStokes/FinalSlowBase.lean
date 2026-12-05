@@ -151,7 +151,7 @@ theorem leading_lowerBound (hcone : LeadingStressWeights.FullTrueCone v) :
   have he := hb p.2 hp.2 (Real.log p.1) hy
   simp only [weight, BaseResidual.activeZeta, ActiveAnnulusWeight.radialWeight, ite_eq_left hx,
     LeadingStressWeights.logStress, LeadingStressWeights.logPoint, Function.comp_apply,
-    Real.exp_log hx, Prod.mk.eta] at he ⊢
+    Real.exp_log hx] at he ⊢
   exact he
 
 theorem leading_radial_jets (hcone : LeadingStressWeights.FullTrueCone v) (m : ℕ) :
@@ -166,8 +166,7 @@ theorem leading_radial_jets (hcone : LeadingStressWeights.FullTrueCone v) (m : �
         BaseResidual.swapInner) := by
     filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds hX)] with y hy
     simp [leadingStress, ActiveAnnulusWeight.radialPullback, ActiveAnnulusWeight.logChart,
-      LeadingStressWeights.logStress, LeadingStressWeights.logPoint, BaseResidual.swapInner,
-      Function.comp_def]
+      LeadingStressWeights.logStress, LeadingStressWeights.logPoint, Function.comp_def]
     change LeadingStressWeights.stress v.profiles F.data.h y =
       LeadingStressWeights.stress v.profiles F.data.h (Real.exp (Real.log y.1), y.2)
     rw [Real.exp_log hy]
@@ -178,7 +177,7 @@ theorem leading_radial_jets (hcone : LeadingStressWeights.FullTrueCone v) (m : �
       simpa only [logLeft, logRight, Real.exp_log (NominalConeAssembly.activeLeft_pos W),
         Real.exp_log (terminal_pos W)] using hw.1)
   simp only [weight, edgeDistance, BaseResidual.activeZeta, BaseResidual.activeDelta,
-    div_eq_mul_inv, inv_pow] at hbound ⊢
+    inv_pow] at hbound ⊢
   exact hbound
 
 theorem leading_coefficient_jets (hcone : LeadingStressWeights.FullTrueCone v) (m : ℕ) :

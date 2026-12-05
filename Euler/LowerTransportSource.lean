@@ -81,7 +81,7 @@ theorem derivative_H5_le_H6 {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ 
     rw [hv]
     exact word_L2_le_liftSobolevNorm period (by have := Finset.mem_range.mp hr; omega) v f
   apply h.trans_eq
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
   norm_num [Finset.sum_range_succ]
   ring
 

@@ -412,7 +412,7 @@ theorem clock_outer_in_slot (hh : 0 ≤ h) {l : SlotColoring.Label} (hl : 4 ≤ 
       exact he
     have hlo := mul_le_mul_of_nonneg_left he.1 hci.le
     have hhi := mul_le_mul_of_nonneg_left he.2 hci.le
-    exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
   refine ⟨z.1, ChartScales.timeCoefficient h l.1 * z.2 - sys.radius, hz1, hz2, ?_⟩
   dsimp only
   rw [slotGeometry_basis]
@@ -452,7 +452,7 @@ theorem slotGeometry_common_cost (hh : 0 ≤ h) {index : ℕ → ℕ} {budget : 
   have hc := CommonCoverClass.bandArgumentCost_one_le (TorusAverages.slotChart vr vt hdet)
     (budget + SlotColoring.nativeGap h)
   have he := mul_le_mul_of_nonneg_left (S_window_le hn hln) (zero_le_one.trans hc)
-  nlinarith
+  linarith
 
 end Slots
 
@@ -744,7 +744,7 @@ noncomputable def temporalVector : Plane := TorusInverse.vector .temporal
 
 theorem vectors_det : radialVector.1 * temporalVector.2 - radialVector.2 * temporalVector.1 ≠ 0 := by
   dsimp [radialVector, temporalVector, TorusInverse.vector]
-  nlinarith [sq_nonneg (Real.sqrt 2 - 1)]
+  linarith [sq_nonneg (Real.sqrt 2 - 1)]
 
 noncomputable def slotLinear (g : CommonCoverSolve.Geometry) : Cylinder →L[ℝ] PhaseCalculus.Slot where
   toFun x := ((x.1.1, x.1.2.1), (x.2, (g.coordinateLinear x.1.2.2).2))

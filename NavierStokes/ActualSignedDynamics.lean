@@ -57,8 +57,7 @@ theorem nativeUnit_contDiffAt (j : Fin 2) (L : Label B N0) {x : Native}
   have hz : pulseCoordinates L x ∈
       (PrimaryPulseBounds.productDomain
         (PrimaryGeometryAssembly.domain nominal (choice B N0).prepared.N)
-        (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)).carrier L := by
-    exact ⟨hp, by simpa only [pulseCoordinates, length_sign] using ht⟩
+        (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)).carrier L := ⟨hp, by simpa only [pulseCoordinates, length_sign] using ht⟩
   exact (((phases B N0 j).pulse_jets.smooth L).contDiffAt
     ((PrimaryPulseBounds.productDomain _ _ _).isOpen L |>.mem_nhds hz)).comp x
       (pulseCoordinates_contDiff L).contDiffAt
@@ -232,7 +231,7 @@ theorem normal_eq_copy_germ (j : Fin 2) (L : Label B N0) (n : ℕ)
   fin_cases i <;>
     simp [LinearWaveBounds.WaveCoefficients.normal, HarmonicCalculus.phaseNormal,
       HarmonicCalculus.along, hd.fderiv,
-      ContinuousLinearMap.comp_apply, slotLinear_radial, slotLinear_angular j L n y,
+      slotLinear_radial, slotLinear_angular j L n y,
       slotLinear_axial, map_smul, smul_eq_mul, PiLp.smul_apply,
       PhaseCalculus.phaseNormal, normalScale, hrad, heps]
   · ring

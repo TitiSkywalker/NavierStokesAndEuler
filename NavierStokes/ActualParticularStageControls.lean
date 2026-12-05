@@ -123,7 +123,7 @@ theorem reference_refine (l : Label B N0) (n : ℕ) :
       chartGeometry n l.1 l.2 := by
   simp only [CopySolveCompatibility.refineGeometry, referenceGeometry,
     ActualSignedGeometry.slotGeometry, CommonCoverClass.bandGeometry, Nat.zero_add,
-    chartGeometry, geometry, spatialLabel, gap]
+    chartGeometry, spatialLabel, gap]
   rfl
 
 noncomputable def referenceCutoff (l : Label B N0) (z : Plane) : ℝ :=
@@ -210,7 +210,7 @@ theorem parameters_eq_canonical (x : CycleState (Label B N0)) (l : Label B N0)
     parameters x l = canonicalParameters l := by
   have he : (assembly x l).carrierBlock.frequency = fun n => (ChartScales.carrier h n : ℝ) :=
     funext hfrequency
-  dsimp only [parameters, canonicalParameters, ParticularParameters.fromReference,
+  dsimp only [parameters, ParticularParameters.fromReference,
     PhysicalParticularWave.referenceFrequency]
   rw [he]
   rfl
@@ -675,7 +675,7 @@ theorem selected_tangent_eq (x : CycleState (Label B N0))
     dsimp only [selectedClock, selectedNormal]
     rw [ht]
     dsimp only [parameters, ParticularParameters.nativeTangent, ParticularParameters.fromReference,
-      assembly, reference, PhysicalParticularWave.referenceFrequency, StateReindex.block]
+      assembly, PhysicalParticularWave.referenceFrequency, StateReindex.block]
     rw [hfrequency, hfrequency]
     rfl
   rw [ha]
@@ -1380,8 +1380,7 @@ theorem associated_wave_return {E : Type} [NormedAddCommGroup E] [NormedSpace �
     {α : ℝ} {f : Label B N0 → ℕ → Parameter × Plane → E}
     (hf : LabelSumBounds.UniformWaveClass associatedStrip envelope α f) :
     LabelSumBounds.UniformWaveClass (BaseContextAssembly.nativeStrip nominal standardRegion)
-      meanEnvelope α (fun l n z => f l n (cycleAssoc z)) := by
-  exact MeanBoundsReindex.uniformClass_return cycleAssoc hf
+      meanEnvelope α (fun l n z => f l n (cycleAssoc z)) := MeanBoundsReindex.uniformClass_return cycleAssoc hf
 
 /-- The finite harmonic assembly and coordinate association retain
 constants chosen before the spatial label and band. -/

@@ -93,7 +93,7 @@ theorem smooth_eLpNorm_six_le {f : Space → E} (hf : ContDiff ℝ 1 f)
       (fun n => (hu n).continuous.aestronglyMeasurable) f
       (Filter.Eventually.of_forall hpointwise)
   have hn_dim : Module.finrank ℝ Space = 3 := by
-    simp [Space, NavierStokes.ProblemStatement.Space]
+    simp [Space]
   have hbound : ∀ᶠ n : ℕ in atTop,
       eLpNorm (u n) 6 volume ≤
         C * (D + ENNReal.ofReal (derivativeConstant 1 / (n : ℝ)) * M) := by
@@ -107,7 +107,7 @@ theorem smooth_eLpNorm_six_le {f : Space → E} (hf : ContDiff ℝ 1 f)
       (by rw [hn_dim]; norm_num)
     have hSob' : eLpNorm (u n) 6 volume ≤
         C * eLpNorm (fderiv ℝ (u n)) 2 volume := by
-      simpa [C] using hSob
+      simpa using hSob
     exact hSob'.trans
       (mul_le_mul_right (eLpNorm_fderiv_cutoff_smul_le hf hnR) C)
   have herr : Tendsto

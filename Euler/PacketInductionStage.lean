@@ -110,7 +110,7 @@ theorem normalized_sigma : P.frame.sigma*scaleSequence S.J S.X n ≤ 2 := by
   have h := P.tilt_upper
   have hx := S.sequence_one n
   have hp := mul_nonneg P.sigma_nonneg (zero_le_one.trans hx)
-  nlinarith only [h,hp,sq_nonneg (P.frame.sigma*scaleSequence S.J S.X n-1)]
+  linarith only [h,hp,sq_nonneg (P.frame.sigma*scaleSequence S.J S.X n-1)]
 
 theorem strain_bound (t : Icc (0 : ℝ) P.parent.T) (x : Space) :
     ‖P.parent.strain.field t x‖ ≤ gradientConstant*previousShear S.J S.X n := by

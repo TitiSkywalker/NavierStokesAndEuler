@@ -318,9 +318,9 @@ theorem radial_support_margins (F : Profile) (XR : ℝ) (hXR : 0 < XR) (s : Slot
   have ha := left_pos F XR hXR s
   have hb := ha.trans hl
   have hc := hb.trans hm
-  exact ⟨Real.sqrt_lt_sqrt (by positivity) (by nlinarith),
-    Real.sqrt_lt_sqrt (by positivity) (by nlinarith),
-    Real.sqrt_lt_sqrt (by positivity) (by nlinarith)⟩
+  exact ⟨Real.sqrt_lt_sqrt (by positivity) (by linarith),
+    Real.sqrt_lt_sqrt (by positivity) (by linarith),
+    Real.sqrt_lt_sqrt (by positivity) (by linarith)⟩
 
 theorem radialSupportLeft_pos (F : Profile) (XR : ℝ) (hXR : 0 < XR) (s : Slot) :
     0 < radialSupportLeft F XR s :=
@@ -338,7 +338,7 @@ theorem square_half_mem_Ioo {a b R : ℝ} (ha : 0 < a)
   have hr := (sq_lt_sq₀ hRp.le (Real.sqrt_nonneg (2 * b))).mpr hR.2
   rw [Real.sq_sqrt (by positivity)] at hl
   rw [Real.sq_sqrt (by positivity)] at hr
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 theorem radial_mem_window (F : Profile) (XR : ℝ) (hXR : 0 < XR) (s : Slot)
     {R : ℝ} (hR : R ∈ radialWindow F XR s) : R ^ 2 / 2 ∈ window F XR s :=

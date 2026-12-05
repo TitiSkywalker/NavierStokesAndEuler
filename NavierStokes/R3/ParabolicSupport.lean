@@ -42,7 +42,7 @@ theorem CompactPositiveTimeSupport.affineScale {f : VelocityField}
     · dsimp
       field_simp
       ring
-    · simp [smul_smul, hb]
+    · simp [hb]
   constructor
   · exact (isCompact_affineSpacetime_image hf.1 b c d).of_isClosed_subset
       (isClosed_tsupport _) hsub

@@ -63,7 +63,7 @@ theorem edge_hasDerivAt {c : ℝ} (hc : 0 < c) (x : ℝ) :
   have h := polynomialEdge_hasDerivAt hc (1 : ℝ[X]) x
   rw [polynomialEdge_one] at h
   convert! h using 1
-  simp [polynomialEdge, derivativePolynomial, div_eq_mul_inv, inv_pow]
+  simp [polynomialEdge, derivativePolynomial, inv_pow]
   ring
 
 @[simp] theorem scale_zero (c : ℝ) (j : ℕ) : scale c j 0 = 0 := by simp [scale]

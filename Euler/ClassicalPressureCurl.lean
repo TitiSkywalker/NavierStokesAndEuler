@@ -60,7 +60,7 @@ theorem scalar_integration_by_parts_test (a : LiftTangent) (f ψ : LiftDomain pe
     have h := scalar_integration_by_parts period a
       (fun y => spatialCutoff period n y * f y) ψ
       (spatialCutoff_compact period n).mul_right hψc (hs n) hψ
-    simpa only [F, G, Dψ, mul_assoc] using h
+    simpa only [F, Dψ, mul_assoc] using h
   obtain ⟨M, hM, hMb⟩ := spatialCutoff_derivative_bound period
   have hDc (n : ℕ) (x : LiftDomain period) :
       ‖fieldDerivative period a (spatialCutoff period n) x‖ ≤ M * ‖a‖ := by

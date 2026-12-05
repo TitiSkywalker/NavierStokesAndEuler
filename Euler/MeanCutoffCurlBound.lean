@@ -178,6 +178,6 @@ theorem cutoff_curl_bound (ψ : Space → ℝ) (φ : Space → Space)
   have hb : 0 ≤ lpNorm (fderiv ℝ ψ) 3 volume := lpNorm_nonneg
   have hc : 0 ≤ (sobolevConstant : ℝ) := NNReal.coe_nonneg _
   unfold cutoffCurlConstant
-  nlinarith [mul_nonneg hc ha]
+  linarith [mul_nonneg hc ha]
 
 end EulerMeanCutoffCurl

@@ -47,7 +47,7 @@ theorem inner_cross_second (p q : Space) : ⟪q,cross p q⟫_ℝ = 0 := by
 
 theorem inner_cross_cross (p q r s : Space) :
     ⟪cross p q,cross r s⟫_ℝ = ⟪p,r⟫_ℝ*⟪q,s⟫_ℝ - ⟪p,s⟫_ℝ*⟪q,r⟫_ℝ := by
-  simp only [← dot_eq_inner, cross]
+  simp only [← dot_eq_inner]
   exact cross_dot_cross (ofLp p) (ofLp q) (ofLp r) (ofLp s)
 
 theorem inner_cross_exchange_first (p q r : Space) :
@@ -130,11 +130,11 @@ theorem frameRate_skew (B : Space →L[ℝ] Space) (p q : Space)
     rw [real_inner_comm p (B n)]
   have hpq' : ⟪p,velocityRate B p q⟫_ℝ = ⟪p,B q⟫_ℝ := by
     simp only [velocityRate, inner_add_right, inner_neg_right, real_inner_smul_right,
-      hp, hpq, mul_one, mul_zero, add_zero]
+      hp, hpq, mul_one, mul_zero]
     ring
   have hqq : ⟪q,velocityRate B p q⟫_ℝ = 0 := by
     simp only [velocityRate, inner_add_right, inner_neg_right, real_inner_smul_right,
-      hq, hqp, mul_one, mul_zero, add_zero]
+      hq, hqp, mul_one, mul_zero]
     ring
   have hnq' : ⟪n,velocityRate B p q⟫_ℝ = -⟪n,B q⟫_ℝ := by
     simp only [velocityRate, inner_add_right, inner_neg_right, real_inner_smul_right,
@@ -151,7 +151,7 @@ theorem frameRate_skew (B : Space →L[ℝ] Space) (p q : Space)
     ring
   intro i j
   fin_cases i <;> fin_cases j <;>
-    dsimp [frame, frameRate, frameMatrix, EulerPacketRay.frameSkew]
+    dsimp [frame, frameRate, frameMatrix]
   · exact hpp
   · exact hpq'
   · exact hpn'

@@ -110,7 +110,7 @@ theorem normalized_spatial_derivative (k : ℝ) (hk : k ≠ 0)
   rw [he,hh]
   simp only [smul_apply,add_apply,
     ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.flip_apply,rawInverse,Data.clamp_coe,map_smul,map_add,
+    rawInverse,Data.clamp_coe,map_smul,map_add,
     D.inverse_left,smul_smul,mul_inv_cancel₀ hk,one_smul]
   abel
 

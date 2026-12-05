@@ -63,7 +63,7 @@ theorem knownJets_eq_pieces (O : Operators) (p : ℕ) (hp : 2 ≤ p)
   by_cases hi1 : i = 1
   · subst i
     simp [knownJets, history, velocityJet, KnownPiece.jet, KnownPiece.raw,
-      KnownPiece.active, slicedJet_zero', show 1 < p by omega, hc, hb]
+      KnownPiece.active, show 1 < p by omega, hc, hb]
   have hi2 : 2 ≤ i := by omega
   by_cases hip : i < p
   · simp [knownJets, history, velocityJet, KnownPiece.jet, KnownPiece.raw,

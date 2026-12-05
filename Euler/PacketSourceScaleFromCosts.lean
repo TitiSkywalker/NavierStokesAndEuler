@@ -80,7 +80,7 @@ theorem actualBounds_of_uniform (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
       hn.coefficient.summable.mul_left 16,?_⟩
     change (∑' n,16*coefficientCost J C c 60 (scaleSequence J X) n) ≤ δ/2
     rw [tsum_mul_left]
-    nlinarith only [hn.coefficient.total_le]
+    linarith only [hn.coefficient.total_le]
   have hz : SmallSeries z (δ/2) := by
     refine ⟨?_,(hasSum_ite_eq 0 (baseErrorCost J D C X)).summable,?_⟩
     · intro n

@@ -46,7 +46,7 @@ theorem evaluate_assemble_from_one (M : ℕ) (κ : ℝ) (u c : ℕ → V)
     smul_sum, ← sum_add_distrib]
   apply sum_congr rfl
   intro i _
-  simp only [smul_smul, show i+2=(i+1)+1 by omega, pow_succ']
+  simp only [smul_smul, pow_succ']
 
 omit [Module ℝ V] in
 theorem assemble_zero (M : ℕ) (u c : ℕ → V) (hu : u 0=0) :

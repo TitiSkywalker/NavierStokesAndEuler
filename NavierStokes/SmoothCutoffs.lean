@@ -39,7 +39,7 @@ theorem cutoff_mem_Icc (x : ℝ) : cutoff x ∈ Icc (0 : ℝ) 1 :=
 
 theorem cutoff_one_of_abs_le {x : ℝ} (hx : |x| ≤ 1 / 2) : cutoff x = 1 := by
   apply cutoffBump.one_of_mem_closedBall
-  simpa [Metric.mem_closedBall, cutoffBump] using hx
+  simpa [cutoffBump] using hx
 
 theorem cutoff_zero_of_one_le_abs {x : ℝ} (hx : 1 ≤ |x|) : cutoff x = 0 := by
   apply cutoffBump.zero_of_le_dist
@@ -66,7 +66,7 @@ theorem cutoff_hasCompactSupport : HasCompactSupport cutoff :=
 theorem cutoff_eventually_one {x : ℝ} (hx : |x| < 1 / 2) :
     cutoff =ᶠ[𝓝 x] (fun _ => 1) := by
   apply cutoffBump.eventuallyEq_one_of_mem_ball
-  simpa [Metric.mem_ball, cutoffBump] using hx
+  simpa [cutoffBump] using hx
 
 theorem cutoff_eventually_zero {x : ℝ} (hx : 1 < |x|) :
     cutoff =ᶠ[𝓝 x] (fun _ => 0) := by
@@ -80,7 +80,7 @@ theorem iteratedDeriv_const_succ (n : ℕ) (c : ℝ) :
   induction n with
   | zero =>
       ext x
-      simp [iteratedDeriv_succ]
+      simp
   | succ n ih =>
       rw [iteratedDeriv_succ, ih]
       ext x
@@ -140,7 +140,7 @@ theorem scaledCutoff_zero_of_inv_le {a q : ℝ} (ha : 0 < a) (hq : 1 / a ≤ q) 
     scaledCutoff a q = 0 := by
   apply cutoff_zero_of_one_le
   have hprod := (div_le_iff₀ ha).mp hq
-  nlinarith
+  linarith
 
 theorem scaledCutoff_eventually_one {a q : ℝ} (hq : |a * q| < 1 / 2) :
     scaledCutoff a =ᶠ[𝓝 q] (fun _ => 1) :=

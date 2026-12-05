@@ -46,8 +46,7 @@ theorem frame_apply (θ : ℝ) (v : Space) :
     frame θ v = pack (Real.cos θ * v 0 - Real.sin θ * v 1)
       (Real.sin θ * v 0 + Real.cos θ * v 1) (v 2) := by
   ext i
-  fin_cases i <;> simp [frame, horizontal, connection, vertical, packDerivative,
-    pack, coordinateVector] <;> ring
+  fin_cases i <;> simp [frame, horizontal, connection, vertical, pack, coordinateVector] <;> ring
 
 theorem connection_apply (v : Space) : connection v = pack (-v 1) (v 0) 0 := by
   simp [connection, packDerivative_apply]
@@ -253,7 +252,7 @@ theorem scalarLaplacian_pullback {f : Space → E} {q : Space}
     dCoord_chart_one, dCoord_chart_two, hessian, pack, map_add, map_smul,
     map_zero, _root_.add_apply, _root_.smul_apply,
     zero_smul, add_zero]
-  match_scalars <;> field_simp [hr] <;> nlinarith [Real.cos_sq_add_sin_sq (q 1)]
+  match_scalars <;> field_simp [hr] <;> linarith [Real.cos_sq_add_sin_sq (q 1)]
 
 theorem contDiff_frame {n : WithTop ℕ∞} : ContDiff ℝ n frame := by
   unfold frame
@@ -268,8 +267,7 @@ theorem hasFDerivAt_frameField (q : Space) :
   convert! ((h1.cos.smul_const horizontal).add (h1.sin.smul_const connection)).add_const
     vertical using 1
   ext v w i
-  fin_cases i <;> simp [ frame_apply, horizontal, connection, packDerivative,
-    pack, coordinateVector] <;> ring
+  fin_cases i <;> simp [ frame_apply, horizontal, connection, pack, coordinateVector] <;> ring
 
 /-- Cartesian representation of cylindrical vector components. -/
 noncomputable def encode (w : Space → Space) (q : Space) : Space := frame (q 1) (w q)
@@ -435,7 +433,7 @@ theorem cartesianGradient_pullback {f : Space → ℝ} {q : Space}
     linear_combination -(fderiv ℝ f (chart q) (EuclideanSpace.single 1 1)) *
       Real.cos_sq_add_sin_sq (q 1)
   · simp [euclideanGradient, Fin.sum_univ_three, frame_apply,
-      pack, dCoord, coordinateVector]
+      dCoord, coordinateVector]
 
 /-- Pullback of a time-dependent velocity into the moving cylindrical frame. -/
 noncomputable def velocityComponents (u : VelocityField) : VelocityField :=

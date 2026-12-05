@@ -106,7 +106,7 @@ theorem rational_fraction_mono (B x y : ℝ) (hB : 0 ≤ B)
   have hx : 0 < 1-x := by linarith
   have hy' : 0 < 1-y := by linarith
   apply (div_le_div_iff₀ hx hy').2
-  nlinarith [mul_le_mul_of_nonneg_left hxy hB]
+  linarith [mul_le_mul_of_nonneg_left hxy hB]
 
 /-- The identity part of a flow costs exactly z in its generating sum. -/
 theorem derivativeSum_comp_id_add_le (f : E → E) (g : E → F) (N : ℕ)

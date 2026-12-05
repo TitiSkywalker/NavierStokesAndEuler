@@ -170,7 +170,7 @@ theorem E_smooth {a : ℝ} (ha : 0 < a) : ContDiff ℝ ∞ (d.E a) := by
 theorem E_eq {a : ℝ} (ha : 0 < a) {p : Point} (hX : a ≤ p.1) :
     d.E a p = d.profiles.E p := by
   simp only [E, AnnularAuxiliary.positiveMap_eq ha hX, Profiles.E, profiles,
-    ModulatedHistories.profiles, Prod.eta]
+    ModulatedHistories.profiles]
 
 theorem E_germ {a : ℝ} (ha : 0 < a) {p : Point} (hX : a < p.1) :
     d.E a =ᶠ[𝓝 p] d.profiles.E := by
@@ -592,12 +592,10 @@ theorem rows_before {X eta : ℝ} (hX : 0 ≤ X) (hbefore : X ≤ d.modulation.l
     exact (v.fields_outside (by intro hc; linarith [hx.2, hc.1])).2
 
 theorem exterior_mass {X eta : ℝ} (heta : eta ∈ d.parameters)
-    (hX : (repairPatch W).right ≤ X) : v.profiles.M (X, eta) = W.profiles.M (X, eta) := by
-  exact congrArg (fun rows => rows 0) (v.restored eta heta X hX)
+    (hX : (repairPatch W).right ≤ X) : v.profiles.M (X, eta) = W.profiles.M (X, eta) := congrArg (fun rows => rows 0) (v.restored eta heta X hX)
 
 theorem exterior_angular {X eta : ℝ} (heta : eta ∈ d.parameters)
-    (hX : (repairPatch W).right ≤ X) : v.profiles.I (X, eta) = W.profiles.I (X, eta) := by
-  exact congrArg (fun rows => rows 1) (v.restored eta heta X hX)
+    (hX : (repairPatch W).right ≤ X) : v.profiles.I (X, eta) = W.profiles.I (X, eta) := congrArg (fun rows => rows 1) (v.restored eta heta X hX)
 
 theorem rows_outside {X eta : ℝ} (hX : 0 ≤ X) (heta : eta ∈ d.parameters)
     (hout : X ∉ Ioo d.modulation.left (repairPatch W).right) :

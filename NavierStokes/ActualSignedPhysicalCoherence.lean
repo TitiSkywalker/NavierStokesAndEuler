@@ -376,7 +376,7 @@ theorem singletonVectorMode_eq (x : FullPoint) :
     (ActualSignedPhysicalBinding.curlPotential_reference l ActualInitialization.patch u H hp x)
   apply Eq.trans ?_ he
   funext i
-  dsimp only [singletonVectorMode, vectorMode, mode, ActualSignedPhysicalData.referencePotentialCoefficient]
+  dsimp only [singletonVectorMode, vectorMode, ActualSignedPhysicalData.referencePotentialCoefficient]
   erw [DependentSignedPhysicalFamily.Family.singleton_referenceRequest,
     ActualSignedExterior.family_referenceRequest_nativeLabel]
   dsimp only [DependentSignedPhysicalFamily.Family.singleton]
@@ -775,8 +775,7 @@ theorem cyclePotential_curl (n : ℕ) {α : ℝ}
       (ActualCycleParameters.fixedParameters B N0).signedVelocity
         x.coefficients (commonContext B) x.state n := by
     funext z j
-    simp only [Finset.sum_apply, CorrectionStep.CycleParameters.signedVelocity,
-      LabelSumBounds.fieldSum]
+    simp only [Finset.sum_apply, CorrectionStep.CycleParameters.signedVelocity]
     rfl
   have hh := measuredPotential_curl (cycleInput x) Hu hp hfixed HS x.coefficients hlabels n hamp
     (qbig := qbig) ha i

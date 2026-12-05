@@ -99,7 +99,7 @@ theorem gaussian_velocity_periodic (l : ActualInitialization.Index B N0) (n : â„
         (1 - ActualPrimary.chartCutoff l.2 l.1 n (y + pointDeck k, 0)) â€¢
           (0 : ComplexVector)) i) = _
   rw [hd, ha]
-  simp only [LinearWaveBounds.excludedSlotError, Pi.zero_apply, smul_zero, add_zero]
+  simp only [LinearWaveBounds.excludedSlotError, Pi.zero_apply, smul_zero]
   rfl
 
 end NavierStokes.ActualSeedPeriodicity

@@ -28,7 +28,7 @@ theorem frequency_monotone (J : ℕ) (hJ : 2 ≤ J) (X : ℝ) (hX : 0 ≤ X) :
     dsimp [j]
     push_cast
     ring
-  have hstep : j+1 ≤ j^2 := by nlinarith only [hj2,sq_nonneg (j-2)]
+  have hstep : j+1 ≤ j^2 := by linarith only [hj2,sq_nonneg (j-2)]
   have hsq : (j+1)^2 ≤ (j^2)^2 := pow_le_pow_left₀ (by positivity) hstep 2
   apply exp_le_exp.mpr
   change scaleSequence J X n/j^2 ≤ scaleSequence J X (n+1)/((J+(n+1) : ℕ) : ℝ)^2
@@ -50,7 +50,7 @@ theorem initial_frequency_le_first (J D : ℕ) (hJ : 3 ≤ J) (X : ℝ) (hX : 0 
   have hadd : (J : ℝ)=j+1 := by
     dsimp [j]
     exact_mod_cast (show J=J-1+1 by omega)
-  have hstep : j+1 ≤ j^2 := by nlinarith only [hj2,sq_nonneg (j-2)]
+  have hstep : j+1 ≤ j^2 := by linarith only [hj2,sq_nonneg (j-2)]
   have hsq : (J : ℝ)^2 ≤ j^4 := by
     rw [hadd]
     simpa only [← pow_mul] using pow_le_pow_left₀ (by positivity) hstep 2

@@ -18,7 +18,7 @@ private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstanc
 theorem coordinateTrace_eq_matrix (A : Space →L[ℝ] Space) :
     coordinateTrace A = (operatorMatrix A).trace := by
   simp only [coordinateTrace,operatorMatrix,Matrix.trace,Matrix.diag,
-    sum_apply,comp_apply,apply_apply]
+    sum_apply,comp_apply]
   rfl
 
 theorem operatorMatrix_det (A : Space →L[ℝ] Space) :
@@ -55,10 +55,10 @@ theorem determinant_derivative_trace_zero (F : Space → Space →L[ℝ] Space)
       simpa only [zero_smul,add_zero] using hF.hasFDerivAt
     have h := hF'.comp_hasDerivAt (0 : ℝ)
       ((hasDerivAt_const (0 : ℝ) x).add ((hasDerivAt_id (0 : ℝ)).smul_const v))
-    simpa only [Function.comp_def,Pi.add_apply,Pi.smul_apply,id_eq,
+    simpa only [Function.comp_def,Pi.add_apply,id_eq,
       zero_smul,add_zero,one_smul,zero_add] using h
   have hmat : M*L 0 = operatorMatrix (fderiv ℝ F x v) := by
-    dsimp only [M,L]
+    dsimp only [L]
     rw [zero_smul,add_zero,← operatorMatrix_comp]
     congr 1
     ext u

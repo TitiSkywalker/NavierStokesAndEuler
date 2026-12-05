@@ -38,8 +38,7 @@ def potential (H K : Profile) : VelocityField := fun w =>
 
 def velocity (H K : Profile) : VelocityField := SpatialCurl.spatialCurl (potential H K)
 
-theorem radialEnergy_nonneg (x : Space) : 0 ≤ radialEnergy x := by
-  exact div_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by norm_num)
+theorem radialEnergy_nonneg (x : Space) : 0 ≤ radialEnergy x := div_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by norm_num)
 
 theorem contDiff_radialEnergy {n : WithTop ℕ∞} : ContDiff ℝ n radialEnergy := by
   exact (((projection 0).contDiff.pow 2).add

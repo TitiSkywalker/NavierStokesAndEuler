@@ -43,7 +43,7 @@ def partialSum (A : ℕ → SmoothL2Field Space) : ℕ → SmoothL2Field Space
 theorem partialSum_field (A : ℕ → SmoothL2Field Space) (n : ℕ) (x : Space) :
     (partialSum A n).field x=∑ i ∈ range n, (A i).field x := by
   induction n with
-  | zero => simp only [partialSum,zeroField,sum_range_zero]; rfl
+  | zero => simp only [partialSum,zeroField]; rfl
   | succ n ih => simp only [partialSum,addField_field,ih,sum_range_succ]
 
 theorem partialSum_value (A : ℕ → SmoothL2Field Space) (n : ℕ) :

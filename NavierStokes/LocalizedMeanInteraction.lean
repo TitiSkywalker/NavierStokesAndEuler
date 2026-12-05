@@ -67,7 +67,7 @@ theorem local_along {s : StripData D} {C : ℕ → I → Set D}
     (hf : LocalClass s C w α f) (hV : LocalUnweighted s C β V) :
     LocalClass s C w (α + β) (fun n l => along (V n l) (f n l)) := by
   have hh := hV.bilinear hf.fderiv (ContinuousLinearMap.apply ℝ E)
-  simp only [one_mul, add_comm β α, ContinuousLinearMap.apply_apply] at hh ⊢
+  simp only [one_mul, add_comm β α] at hh ⊢
   exact hh
 
 theorem local_div_radius {s : StripData D} {C : ℕ → I → Set D}

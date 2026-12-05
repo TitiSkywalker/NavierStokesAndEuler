@@ -101,7 +101,7 @@ theorem rawCoordinateAcceleration_eq_generator (hTpos : 0 < T)
   rw [inverse_gram_apply] at he
   change _ = (-2 : ℝ) • gramInverse (Q t) c hc (hQ t)
     ((Q t).adjoint (Q₁ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t)))
-  simpa only [map_sub, map_zero, map_smul, zero_sub, neg_smul, map_neg] using he
+  simpa only [map_sub, map_smul, zero_sub, neg_smul, map_neg] using he
 
 /-- Equation (10) for the actual coordinate displacement, written as the
 first-order equation for its genuine derivative. -/

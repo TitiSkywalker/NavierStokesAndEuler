@@ -217,7 +217,7 @@ theorem requiredEnvelope_bounds (W : ℝ) (hW : 0 ≤ W) :
   have hps : 0 ≤ strongEnvelope W*(16*W+1) := mul_nonneg hs (by positivity)
   have hpf : 0 ≤ forwardEnvelope W*(64*W+1) := mul_nonneg hf (by positivity)
   unfold requiredEnvelope
-  exact ⟨by nlinarith,by nlinarith,by nlinarith,by nlinarith,by nlinarith⟩
+  exact ⟨by linarith,by linarith,by linarith,by linarith,by linarith⟩
 
 theorem jetRadius_le (δ W : ℝ) (hδ : 0 < δ) (hi : δ⁻¹ ≤ W) : jetRadius δ ≤ jetEnvelope W := by
   have hi0 := (inv_pos.mpr hδ).le
@@ -614,9 +614,9 @@ theorem initializedRadius_le_envelope (W : ℝ) (hδ : 0 < δ)
   apply max_le
   · apply hcommon.trans
     unfold radiusEnvelope
-    nlinarith only [hreq0,mul_nonneg hgrade0 hterminal0]
+    linarith only [hreq0,mul_nonneg hgrade0 hterminal0]
   · apply hgrade.trans
     unfold radiusEnvelope
-    nlinarith only [hW0,hreq0,hmean0,hgrade0]
+    linarith only [hW0,hreq0,hmean0,hgrade0]
 
 end EulerPacketRadiusPolynomial

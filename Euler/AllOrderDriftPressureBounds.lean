@@ -25,7 +25,7 @@ theorem sourceBound_scaling {B0 B1 A0 A2 residual E DE δ : ℝ}
   have hsq : δ^2 ≤ δ := by nlinarith
   have hm := mul_le_mul_of_nonneg_left hsq hquad
   unfold sourceBound
-  nlinarith only [hr, hm]
+  linarith only [hr, hm]
 
 end EulerGevreyCorrectionSourceBounds
 

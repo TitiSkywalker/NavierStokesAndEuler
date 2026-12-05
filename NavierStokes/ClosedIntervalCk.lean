@@ -91,7 +91,7 @@ theorem mem_jetSubmodule_iff (k : ℕ) (f : Jets E k) :
     f ∈ jetSubmodule k ↔ ∀ (j : Fin k) (x : I),
       f j.castSucc x = f j.castSucc leftEndpoint+
         ∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t := by
-  simp only [jetSubmodule, Submodule.mem_iInf, LinearMap.mem_ker]
+  simp only [jetSubmodule, Submodule.mem_iInf]
   constructor
   · intro hf j x
     have hx := hf j x

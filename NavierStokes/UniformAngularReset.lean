@@ -208,7 +208,7 @@ theorem tangent_lower_bound (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E)
       _ ≤ β * (‖tangent B A c x‖ + (2 * K * r) * ‖x‖) :=
         mul_le_mul_of_nonneg_left (add_le_add_right hrem _) hβ
       _ ≤ β * ‖tangent B A c x‖ + (1 / 2 : ℝ) * ‖x‖ := by
-        nlinarith [mul_le_mul_of_nonneg_right hsmall (norm_nonneg x)]
+        linarith [mul_le_mul_of_nonneg_right hsmall (norm_nonneg x)]
   linarith
 
 theorem tangent_invertible [FiniteDimensional ℝ E]
@@ -256,7 +256,7 @@ theorem quadratic_solution_distance (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[
       _ ≤ β * (‖d - f‖ + (2 * K * r) * ‖c - e‖) :=
         mul_le_mul_of_nonneg_left (add_le_add_right hrem _) hβ
       _ ≤ β * ‖d - f‖ + (1 / 2 : ℝ) * ‖c - e‖ := by
-        nlinarith [mul_le_mul_of_nonneg_right hsmall (norm_nonneg (c - e))]
+        linarith [mul_le_mul_of_nonneg_right hsmall (norm_nonneg (c - e))]
   linarith
 
 /-- Contraction uniqueness patches the local smooth inverses throughout one
@@ -369,7 +369,7 @@ theorem uniform_reset_branch :
   have hε : 0 < ε := div_pos hr (by positivity)
   have hL : 0 < L := mul_pos (by linarith) (by positivity)
   have hLbase : 2 * β ≤ L := by dsimp [L]; nlinarith
-  have hLD : D * (2 * β) ≤ L := by dsimp [L]; nlinarith
+  have hLD : D * (2 * β) ≤ L := by dsimp [L]; linarith
   have hsmall : 4 * β * K * r ≤ 1 := by dsimp [r]; field_simp ; rfl
   refine ⟨ε, L, hε, hL, ?_⟩
   intro lam hlam
@@ -509,7 +509,7 @@ theorem flattened_eq (d : TailData) (y eta : ℝ) :
 
 theorem flattenShape_le_one (d : TailData) (y eta : ℝ) : flattenShape d y eta ≤ 1 := by
   apply Real.exp_le_one_iff.mpr
-  have hl : 0 ≤ logShape eta := Real.log_nonneg (by nlinarith [sq_nonneg eta])
+  have hl : 0 ≤ logShape eta := Real.log_nonneg (by linarith [sq_nonneg eta])
   have ha := mul_nonpos_of_nonpos_of_nonneg
     (sub_nonpos.mpr (sigma_le_one ((y - d.core.endpoint) / flattenLength))) hl
   have hb := mul_nonneg (sigma_nonneg ((y - d.core.endpoint) / flattenLength))
@@ -547,7 +547,7 @@ theorem flatHistory_bounds (d : TailData) (eta : ℝ) {y : ℝ} (hy : 0 ≤ y) :
     · have hs : shape eta ≤ 1 := by
         unfold shape
         apply inv_le_one_of_one_le₀
-        nlinarith [sq_nonneg eta]
+        linarith [sq_nonneg eta]
       exact mul_le_of_le_one_right (mul_nonneg (by norm_num) d.core.P_pos.le) hs
     · exact intervalIntegral.integral_mono hy ((flatWeight_contDiff d eta).continuous.intervalIntegrable 0 y)
         ((baseWeight_contDiff d).continuous.intervalIntegrable 0 y) (flatWeight_le_base d eta)
@@ -587,7 +587,7 @@ theorem logShape_hasDerivAt (eta : ℝ) :
 theorem logShape_deriv_bound (eta : ℝ) : |2 * eta / (1 + eta ^ 2)| ≤ 1 := by
   rw [abs_div, abs_mul, abs_of_pos (by positivity : 0 < (2 : ℝ)), abs_of_pos (by positivity : 0 < 1 + eta ^ 2)]
   apply (div_le_one (by positivity : 0 < 1 + eta ^ 2)).mpr
-  nlinarith [sq_nonneg (|eta| - 1), sq_abs eta]
+  linarith [sq_nonneg (|eta| - 1), sq_abs eta]
 
 theorem etaRate_bound (d : TailData) (eta y : ℝ) : |etaRate d eta y| ≤ 1 := by
   unfold etaRate
@@ -636,7 +636,7 @@ theorem shape_hasDerivAt (eta : ℝ) :
 theorem shape_le_one (eta : ℝ) : shape eta ≤ 1 := by
   unfold shape
   apply inv_le_one_of_one_le₀
-  nlinarith [sq_nonneg eta]
+  linarith [sq_nonneg eta]
 
 theorem flatHistory_hasDerivAt (d : TailData) (eta y : ℝ) :
     HasDerivAt (fun eta => flatHistory d eta y)
@@ -816,7 +816,7 @@ theorem actual_debt_first_jet_bound (d : TailData) (hlam : d.core.lam ≤ 1 / 15
     |deriv (normalizedDebt d) eta| ≤ (3 * Real.exp 3) * d.core.lam ^ (28 : ℕ) := by
   have hb := normalizedDebt_bounds d eta
   have he := decayFactor_le d hlam
-  constructor <;> nlinarith [hb.1, hb.2]
+  constructor <;> linarith [hb.1, hb.2]
 
 theorem finalAngular_before_release (d : TailData) (eta : ℝ) {y : ℝ}
     (hy : y ≤ d.releaseStart) : finalAngular d (y, eta) = flattened d (y, eta) := by
@@ -916,12 +916,12 @@ theorem exists_scheduled_reset :
   have hδε : C * d.core.lam ^ (28 : ℕ) < ε := by
     apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (power28_le_self d) hC.le)
     have hlam := lt_of_lt_of_le hd ((min_le_right _ _).trans (min_le_left _ _))
-    nlinarith [(lt_div_iff₀ hC).mp hlam]
+    linarith [(lt_div_iff₀ hC).mp hlam]
   have hδsmall : L * (C * d.core.lam ^ (28 : ℕ)) ≤ d.core.lam / 4 := by
     have hlam := lt_of_lt_of_le hd ((min_le_right _ _).trans (min_le_right _ _))
     have hmul := (lt_div_iff₀ (show 0 < 4 * L * C by positivity)).mp hlam
     have hp := mul_le_mul_of_nonneg_left (power28_le_square d) (show 0 ≤ L * C by positivity)
-    nlinarith [mul_lt_mul_of_pos_right hmul d.core.lam_pos]
+    linarith [mul_lt_mul_of_pos_right hmul d.core.lam_pos]
   have hδ : ∀ eta, normalizedDebt d eta ∈ Ioo (-ε) ε := by
     intro eta
     exact abs_lt.mp ((actual_debt_first_jet_bound d hsmall eta).1.trans_lt hδε)

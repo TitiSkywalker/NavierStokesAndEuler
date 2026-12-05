@@ -280,8 +280,8 @@ theorem representative_coordinate_errors
   have h (i : Fin 2) := PiLp.norm_apply_le (representativeFrequency B sigma u L K g - B • K) i
   rw [representative_tilt, ← hfreq] at h
   constructor
-  · simpa using h 0
-  · simpa using h 1
+  · exact h 0
+  · exact h 1
 
 /-- The complete finite estimate starts from the chosen representative and
 the local derivatives of the actual base. -/
@@ -332,7 +332,7 @@ theorem inverse_cube_bounds {S : ℝ} (hS : 1 ≤ S) :
   have h2 : S ≤ S ^ 2 := by nlinarith only [hS]
   have h3 : S ^ 2 ≤ S ^ 3 := by
     have h := mul_le_mul_of_nonneg_left hS (sq_nonneg S)
-    nlinarith only [h]
+    linarith only [h]
   constructor
   · exact one_div_le_one_div_of_le hS0 (h2.trans h3)
   · have heq : S * (1 / S ^ 3) = 1 / S ^ 2 := by field_simp
@@ -403,20 +403,20 @@ theorem assembled_error_scaled {M S ε k v tilt : ℝ}
   have h2 : M ≤ M ^ 2 := by nlinarith only [hM]
   have h3 : M ^ 2 ≤ M ^ 3 := by
     have h := mul_le_mul_of_nonneg_left hM (sq_nonneg M)
-    nlinarith only [h]
+    linarith only [h]
   have hcoeff : M ^ 2 + M ≤ 2 * M ^ 3 := by linarith only [h2, h3]
   have hlast := mul_le_mul_of_nonneg_right hcoeff hE
   unfold phaseConstant
-  nlinarith only [hround, hbase, hangle, hdiam, htilt', haxial, hlast]
+  linarith only [hround, hbase, hangle, hdiam, htilt', haxial, hlast]
 
 theorem phaseError_le_four_div {S ε k : ℝ} (hS : 0 < S)
     (hε2 : S ^ 2 * ε ^ 2 ≤ 1) (hk2 : S ^ 2 / k ≤ 1) (hε1 : ε * S ^ 2 ≤ 1) :
     phaseError S ε k ≤ 4 / S := by
-  have h1 : S * ε ^ 2 ≤ 1 / S := (le_div_iff₀ hS).2 (by nlinarith only [hε2])
+  have h1 : S * ε ^ 2 ≤ 1 / S := (le_div_iff₀ hS).2 (by linarith only [hε2])
   have h2 : S / k ≤ 1 / S := (le_div_iff₀ hS).2 (by
     have heq : S / k * S = S ^ 2 / k := by ring
     rwa [heq])
-  have h3 : ε * S ≤ 1 / S := (le_div_iff₀ hS).2 (by nlinarith only [hε1])
+  have h3 : ε * S ≤ 1 / S := (le_div_iff₀ hS).2 (by linarith only [hε1])
   unfold phaseError
   rw [show 4 / S = 4 * (1 / S) by ring]
   linarith only [h1, h2, h3]
@@ -481,20 +481,20 @@ theorem velocity_error_scaled {M S ε k : ℝ}
       (add_le_add (inverse_cube_bounds hS).1
         (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hS (sq_nonneg ε))).trans h1
     have hh' := mul_le_mul_of_nonneg_left hh (show 0 ≤ 2 * M ^ 2 by positivity)
-    nlinarith only [hh']
+    linarith only [hh']
   have hd : |ε| * (3 * M ^ 2) ≤ 3 * M ^ 2 * phaseError S ε k := by
     rw [abs_of_nonneg hε]
     have hεle : ε ≤ ε * S := by simpa only [mul_one] using mul_le_mul_of_nonneg_left hS hε
     have hh : ε ≤ phaseError S ε k := hεle.trans h3
-    nlinarith only [mul_le_mul_of_nonneg_left hh (show 0 ≤ 3 * M ^ 2 by positivity)]
+    linarith only [mul_le_mul_of_nonneg_left hh (show 0 ≤ 3 * M ^ 2 by positivity)]
   have hm2 : M ≤ M ^ 2 := by nlinarith only [hM]
   have hm3 : M ^ 2 ≤ M ^ 3 := by
-    nlinarith only [mul_le_mul_of_nonneg_left hM (sq_nonneg M)]
+    linarith only [mul_le_mul_of_nonneg_left hM (sq_nonneg M)]
   have hm4 : 0 ≤ M ^ 4 := pow_nonneg hM0 _
   have hcoeff : M ^ 3 + M + 5 * M ^ 2 ≤ phaseConstant M := by
     unfold phaseConstant
     linarith only [hm2, hm3, hm4, pow_nonneg hM0 3]
-  nlinarith only [ha, hb, hc, hd, mul_le_mul_of_nonneg_right hcoeff hE]
+  linarith only [ha, hb, hc, hd, mul_le_mul_of_nonneg_right hcoeff hE]
 
 /-- Quantitative estimates for the actual rounded phase.  The C2 comparison
 lemma above supplies the two `M (S⁻³ + ε²)` derivative hypotheses. -/
@@ -688,7 +688,7 @@ theorem hasDerivAt_normalDirection {n : ℝ → Space} {n' : Space} {v : ℝ}
   convert! ((hasDerivAt_normalScale hn hne).fun_inv hβ.ne').smul ht using 1
   unfold directionDerivative MovingFrameODE.normalDirection
   ext i
-  simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+  simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply]
   field_simp [hβ.ne'] ; ring
 
 /-- The angular speed is computed from the actual normal derivative. -/
@@ -860,7 +860,7 @@ theorem localBase_shear_error {F G F0 G0 : Slow → ℝ} {U : Set Slow}
   have hh := mul_le_mul_of_nonneg_right hm2 he0
   have hd' : M * diameter ≤ M * (diameter + ε ^ 2) :=
     mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (sq_nonneg _)) hM0
-  nlinarith only [hn, ha, hG, hh, hd', mul_nonneg (sq_nonneg M) he0]
+  linarith only [hn, ha, hG, hh, hd', mul_nonneg (sq_nonneg M) he0]
 
 /-- The principal estimate stated for the actual PhaseCalculus normal, with
 local C1/C2 hypotheses and the actual punctured-lattice rounded frequency. -/
@@ -900,7 +900,7 @@ theorem radialSlope_uniform_bound {n : Space} {K : Plane} {B s δ A : ℝ}
   have hscale : 2 * (1 + |s|) * δ / B ≤ 1 + |s| := by
     apply (div_le_iff₀ hB).2
     have h := mul_le_mul_of_nonneg_left hδ (show 0 ≤ 2 * (1 + |s|) by positivity)
-    nlinarith only [h]
+    linarith only [h]
   have h := abs_add_le (MovingFrameODE.radialSlope n - s) s
   rw [sub_add_cancel] at h
   linarith only [hc, hscale, h, hs]
@@ -931,7 +931,7 @@ theorem representative_uniform_frequency_bounds
     calc
       |target| = |R0| * |target / R0| := by nth_rw 1 [heq]; rw [abs_mul]
       _ ≤ M * (M + M ^ 4) := mul_le_mul hRbound htarget (abs_nonneg _) hM
-  · simpa using h1
+  · exact h1
 
 theorem chart_carrier_ge_one (h : ℝ) (n : ℕ) : 1 ≤ (ChartScales.carrier h n : ℝ) := by
   have hk : 0 < (ChartScales.carrier h n : ℝ) :=

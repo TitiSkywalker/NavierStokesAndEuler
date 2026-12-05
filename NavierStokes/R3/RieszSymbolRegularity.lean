@@ -46,7 +46,7 @@ theorem measurable_rieszSymbol (i j : Fin 3) : Measurable (rieszSymbol i j) := b
 theorem rieszSymbol_mul_norm_sq (i j : Fin 3) (ξ : Space) :
     rieszSymbol i j ξ * ‖ξ‖ ^ 2 = -(ξ i * ξ j) := by
   by_cases hξ : ξ = 0
-  · simp [hξ, rieszSymbol]
+  · simp [hξ]
   · exact div_mul_cancel₀ _ (ne_of_gt (pow_pos (norm_pos_iff.mpr hξ) 2))
 
 theorem measurable_rieszMultiplier (i j : Fin 3) (ψ : ComplexTest) :

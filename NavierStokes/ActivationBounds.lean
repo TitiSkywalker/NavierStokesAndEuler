@@ -29,7 +29,7 @@ noncomputable def parameterFactor (B : E × Point → ℝ) (q : E × Point) : �
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem parameterFactor_eq (B : E × Point → ℝ) (q : E) (p : Point) :
     parameterFactor B (q, p) = primitiveFactor 1 (fun z => B (q, z)) p := by
-  simp only [parameterFactor, primitiveFactor, one_pow]
+  simp only [primitiveFactor, one_pow]
   rfl
 
 theorem parameterFactor_smooth {S : Set E} (hS : IsOpen S) {J : Set ℝ} (hJ : IsOpen J)
@@ -277,7 +277,7 @@ theorem width_uniform_jet_bound {J K : Set ℝ} (hJ : IsOpen J) (hK : IsCompact 
   have hm := mul_le_mul_of_nonneg_left
     (hb (κ, T) ⟨hκ, hT.1.le, hT.2⟩ u hu η hη)
     (mul_nonneg hy.1 (activation_nonneg T κ y hκ.2))
-  nlinarith
+  linarith
 
 /-! ## Width-uniform factors for the actual five histories -/
 
@@ -386,7 +386,7 @@ theorem history_scaled_factor {T : ℝ} (hT : T ≠ 0) (κ X0 : ℝ)
     (fun t => logDensity X0 (referenceAngular L) U r (t, η)) volume 0 (T * u) at hr
   have hsub : logHistory X0 initial (activatedAngular T κ L) (controlled T κ U) r (T * u, η) -
       logHistory X0 initial (referenceAngular L) U r (T * u, η) = primitive D (T * u, η) := by
-    dsimp only [logHistory, primitive, D]
+    dsimp only [logHistory, primitive]
     rw [add_sub_add_left_eq_sub, intervalIntegral.integral_sub ha hr]
   rw [hsub, primitive_rescaled]
   calc
@@ -419,7 +419,7 @@ theorem etaLinear_hasDerivAt {J : Set ℝ} (hJ : IsOpen J) {H : ScaledPoint → 
   have h := hd.hasFDerivAt.comp_hasDerivAt q.2.2
     ((hasDerivAt_const q.2.2 q.1).prodMk
       ((hasDerivAt_const q.2.2 q.2.1).prodMk (hasDerivAt_id q.2.2)))
-  simp only [Function.comp_def, id_eq] at h
+  simp only [Function.comp_def] at h
   exact h
 
 theorem etaD_eq_etaLinear {J : Set ℝ} (hJ : IsOpen J) {H : ScaledPoint → ℝ}
@@ -440,8 +440,7 @@ theorem etaD_hasDerivAt {J : Set ℝ} (hJ : IsOpen J) {H : ScaledPoint → ℝ}
   exact etaLinear_hasDerivAt hJ hH hq
 
 theorem etaD_scaledDistance_mul (H : ScaledPoint → ℝ) (q : ScaledPoint) :
-    etaD (fun z => scaledDistance z * H z) q = scaledDistance q * etaD H q := by
-  exact deriv_const_mul_field (scaledDistance q)
+    etaD (fun z => scaledDistance z * H z) q = scaledDistance q * etaD H q := deriv_const_mul_field (scaledDistance q)
 
 theorem etaD_congr {J : Set ℝ} (hJ : IsOpen J) {H G : ScaledPoint → ℝ}
     (h : ∀ q ∈ scaledDomain J, H q = G q) {q : ScaledPoint} (hq : q ∈ scaledDomain J) :

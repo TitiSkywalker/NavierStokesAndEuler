@@ -50,7 +50,7 @@ theorem Z_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
 
 theorem Z_congr_germ (h b : ℝ) {f g : InnerProfile} {w : InnerPoint}
     (hfg : f =ᶠ[𝓝 w] g) : Z h b f w = Z h b g w := by
-  simp only [Z, CoordinateAlgebra.axialCoeff, partialX, partialEta,
+  simp only [Z, partialX, partialEta,
     hfg.eq_of_nhds, hfg.fderiv_eq]
 
 theorem partialXX_axisFactor {v : InnerProfile} {w : InnerPoint}

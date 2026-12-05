@@ -31,7 +31,7 @@ theorem mean_boundary_lower_bound (χ : Cutoff) (R : ℝ) (hR : 0 < R)
   have hloc := mul_le_mul_of_nonneg_left
     (boundary_localization_form χ R hR z hz hχ r hr hrquarter) hBc
   have hcomp := mul_le_mul_of_nonneg_right hL (boundaryOperator_positive χ z)
-  nlinarith only [hcoeff, hloc, hcomp]
+  linarith only [hcoeff, hloc, hcomp]
 
 /-- The exact cutoff and physical-label core from source (7)–(8). -/
 theorem scaled_mean_boundary_lower_bound (ℓ : ℝ) (hℓ : 0 < ℓ)

@@ -70,7 +70,7 @@ theorem packetPosition_velocity_eventually (u : ℝ × Space → Space)
 theorem normalizedVelocity_restore (u : ℝ × Space → Space) (q : ℝ × Space) :
     EulerSpatialRescaling.velocity A.ell (A.normalizedVelocity u) q=u q := by
   simp only [EulerSpatialRescaling.velocity,EulerSpatialRescaling.coordinates_apply,
-    normalizedVelocity_apply,smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul,Prod.mk.eta]
+    normalizedVelocity_apply,smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul]
 
 theorem normalizedVelocity_add_restore (u w : ℝ × Space → Space) (q : ℝ × Space) :
     EulerSpatialRescaling.velocity A.ell (fun r => A.normalizedVelocity u r+w r) q =

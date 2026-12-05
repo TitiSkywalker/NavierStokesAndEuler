@@ -78,7 +78,7 @@ theorem cone_size_of_second_large {a b : ℝ} (ha : 0 < a) (hb : (6 / 5 : ℝ) ^
   calc
     12 / 5 < (a ^ 2 + b ^ 2) / a := by
       apply (lt_div_iff₀ ha).mpr
-      nlinarith [sq_nonneg (a - 6 / 5)]
+      linarith [sq_nonneg (a - 6 / 5)]
     _ = _ := by field_simp
 
 /-- Compactness supplies one absorption scale when the limiting remainder
@@ -419,13 +419,13 @@ theorem sourceRemainder_uniform_limit {h j σ : ℝ} {P0 : ℝ → ℝ}
   have hmul := (div_lt_iff₀ hδ).mp hratio
   have htime : |1 / Λ| < δ := by
     rw [abs_of_pos (one_div_pos.mpr hΛpos), div_lt_iff₀ hΛpos]
-    nlinarith [mul_nonneg hJ.le hK]
+    linarith [mul_nonneg hJ.le hK]
   have hjets : ‖sourceJets v.epsilon_pos x p -
       sourceJets v.epsilon_pos (referencePair v) p‖ < δ := by
     apply (sourceJets_sub_bound v.epsilon_pos x (referencePair v) p.property).trans_lt
     apply (mul_le_mul_of_nonneg_left hx hJ.le).trans_lt
     rw [← mul_div_assoc, div_lt_iff₀ (by positivity : 0 < 2 * Λ)]
-    nlinarith [mul_nonneg hJ.le hK]
+    linarith [mul_nonneg hJ.le hK]
   have hpert : ‖((1 / Λ), sourceJets v.epsilon_pos x p -
       sourceJets v.epsilon_pos (referencePair v) p)‖ < δ := by
     simpa only [Prod.norm_def, Real.norm_eq_abs, max_lt_iff] using And.intro htime hjets
@@ -451,7 +451,7 @@ theorem source_uniform_lower {h j σ : ℝ} {P0 : ℝ → ℝ}
   intro Λ hΛ x hx p
   have hbase := hmain Λ ((le_max_left _ _).trans hΛ) p
   have he := (abs_lt.mp (herr Λ ((le_max_right _ _).trans hΛ) x hx p)).1
-  nlinarith
+  linarith
 
 theorem angularProfile_radial_log_derivative {a : ℝ → ℝ} {Λ : ℝ}
     {Φ : ℝ × ℝ → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
@@ -593,7 +593,7 @@ theorem p1_pos_of_source {h j Λ R η : ℝ} {P0 a : ℝ → ℝ}
     simpa only [radialDifferential, partialY, iteratedDeriv_succ,
       iteratedDeriv_zero, Nat.cast_ofNat] using hsrc
   unfold p1 partialY
-  exact div_pos (mul_pos_of_neg_of_neg (by nlinarith) hneg) (hpos R ⟨hR.le, le_rfl⟩)
+  exact div_pos (mul_pos_of_neg_of_neg (by linarith) hneg) (hpos R ⟨hR.le, le_rfl⟩)
 
 /-- Applying the actual regular inverse to radially constant data gives
 exactly its degree-one polynomial. -/
@@ -774,7 +774,7 @@ theorem ns_separated {h j σ Λ K δ : ℝ} {P0 : ℝ → ℝ}
     apply he.trans_lt
     rw [div_lt_iff₀ hΛ]
     have ht := (div_lt_iff₀ hδ).mp hΛ'
-    nlinarith
+    linarith
   have hratio : δ < |NaturalAxisData.Z h j P0 p.2 / NaturalAxisData.L h p.2| := by
     rw [abs_div, abs_of_pos hL]
     apply hZ.trans_le
@@ -873,7 +873,7 @@ theorem angularField_small {h j σ Λ C δ : ℝ} {P0 : ℝ → ℝ}
       unfold entranceNormalization
       field_simp
     rwa [hid] at hh
-  nlinarith [mul_pos hT hδ]
+  linarith [mul_pos hT hδ]
 
 theorem second_coordinate_large {Λ δ f n : ℝ}
     (hΛ : 1 ≤ Λ) (hδ : 0 < δ) (hf : 0 < f)
@@ -892,13 +892,13 @@ theorem second_coordinate_large {Λ δ f n : ℝ}
   have hEb : Λ * (Real.sqrt (2 * (4 / Λ)) * f) ≤ 3 * δ / 100 := by
     have hm := mul_le_mul_of_nonneg_right hsqrt hf.le
     have hm' := mul_le_mul_of_nonneg_left hm hΛpos.le
-    nlinarith
+    linarith
   have hn' : 2 * δ < Λ * ((4 / Λ) * |n|) := by
     rw [← mul_assoc, hprod]
     linarith
   have hlarge : (6 / 5 : ℝ) * (Real.sqrt (2 * (4 / Λ)) * f) < (4 / Λ) * |n| := by
     apply (mul_lt_mul_iff_of_pos_left hΛpos).mp
-    nlinarith
+    linarith
   have habs : |(4 / Λ) * n / (Real.sqrt (2 * (4 / Λ)) * f)| =
       (4 / Λ) * |n| / (Real.sqrt (2 * (4 / Λ)) * f) := by
     rw [abs_div, abs_mul, abs_of_pos hX, abs_of_pos hE]
@@ -1213,7 +1213,7 @@ theorem angular_source_integral {h j Λ : ℝ} {P0 a : ℝ → ℝ}
       intro x hx
       dsimp only
       rw [Sq_eq_radial hs (hmem x hx) (hf x hx)]
-      simp only [radialDifferential, partialY, iteratedDeriv_succ, iteratedDeriv_zero, Nat.cast_ofNat]
+      simp only [radialDifferential, partialY, iteratedDeriv_succ, iteratedDeriv_zero]
       field_simp [hf x hx] ; ring
     _ = _ := angular_flux_integral (NaturalAxisData.L h p.2) p.1 hreg
 
