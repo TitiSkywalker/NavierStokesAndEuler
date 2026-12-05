@@ -52,12 +52,6 @@ theorem frame_apply (θ : ℝ) (v : Space) :
 theorem connection_apply (v : Space) : connection v = pack (-v 1) (v 0) 0 := by
   simp [connection, packDerivative_apply]
 
-theorem frame_connection (θ : ℝ) :
-    (frame θ).comp connection = -Real.sin θ • horizontal + Real.cos θ • connection := by
-  ext v i
-  fin_cases i <;> simp [frame_apply, connection_apply, horizontal, packDerivative_apply]
-  ring
-
 theorem frame_inverse (θ : ℝ) (v : Space) : frame (-θ) (frame θ v) = v := by
   ext i
   fin_cases i
@@ -279,10 +273,6 @@ theorem hasFDerivAt_frameField (q : Space) :
 
 /-- Cartesian representation of cylindrical vector components. -/
 noncomputable def encode (w : Space → Space) (q : Space) : Space := frame (q 1) (w q)
-
-theorem contDiffAt_encode {w : Space → Space} {q : Space} {n : WithTop ℕ∞}
-    (hw : ContDiffAt ℝ n w q) : ContDiffAt ℝ n (encode w) q :=
-  (contDiff_frame.contDiffAt.comp q (projection 1).contDiff.contDiffAt).clm_apply hw
 
 theorem fderiv_encode {w : Space → Space} {q : Space}
     (hw : DifferentiableAt ℝ w q) (v : Space) :
@@ -511,42 +501,6 @@ theorem divergence_cylindrical {u : VelocityField} {t : ℝ} {q : Space}
       vectorDivergence (fun y => velocityComponents u (t, y)) q :=
   cartesianDivergence_components hu (ne_of_gt hr)
 
-theorem vectorAdvection_radial (w : Space → Space) (q : Space) :
-    vectorAdvection w q 0 =
-      w q 0 * dCoord 0 w q 0 + w q 1 / q 0 * dCoord 1 w q 0 +
-        w q 2 * dCoord 2 w q 0 - (w q 1) ^ 2 / q 0 := by
-  simp [vectorAdvection, connection_apply]
-  ring
-
-theorem vectorAdvection_angular (w : Space → Space) (q : Space) :
-    vectorAdvection w q 1 =
-      w q 0 * dCoord 0 w q 1 + w q 1 / q 0 * dCoord 1 w q 1 +
-        w q 2 * dCoord 2 w q 1 + w q 0 * w q 1 / q 0 := by
-  simp [vectorAdvection, connection_apply]
-  ring
-
-theorem vectorAdvection_axial (w : Space → Space) (q : Space) :
-    vectorAdvection w q 2 =
-      w q 0 * dCoord 0 w q 2 + w q 1 / q 0 * dCoord 1 w q 2 +
-        w q 2 * dCoord 2 w q 2 := by
-  simp [vectorAdvection, connection_apply]
-
-theorem vectorLaplacian_radial (w : Space → Space) (q : Space) :
-    vectorLaplacian w q 0 = scalarLaplacian w q 0 -
-      w q 0 / (q 0) ^ 2 - 2 * dCoord 1 w q 1 / (q 0) ^ 2 := by
-  simp [vectorLaplacian, connection_apply]
-  ring
-
-theorem vectorLaplacian_angular (w : Space → Space) (q : Space) :
-    vectorLaplacian w q 1 = scalarLaplacian w q 1 -
-      w q 1 / (q 0) ^ 2 + 2 * dCoord 1 w q 0 / (q 0) ^ 2 := by
-  simp [vectorLaplacian, connection_apply]
-  ring
-
-theorem vectorLaplacian_axial (w : Space → Space) (q : Space) :
-    vectorLaplacian w q 2 = scalarLaplacian w q 2 := by
-  simp [vectorLaplacian, connection_apply]
-
 theorem dCoord_eventuallyEq {f g : Space → E} {q : Space}
     (h : f =ᶠ[𝓝 q] g) (i : Fin 3) : dCoord i f =ᶠ[𝓝 q] dCoord i g := by
   filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy
@@ -591,20 +545,6 @@ theorem navierStokesResidual_of_representation
     change frame (-(tq.2 1)) (u (tq.1, chart tq.2)) = w tq
     rw [hq, frame_inverse]
   rw [navierStokesResidual_cylindrical hu hp hr, cylindricalResidual_congr hc hP]
-
-theorem navierStokesResidual_zero_iff
-    {u : VelocityField} {p : PressureField} {t : ℝ} {q : Space}
-    (hu : ContDiffAt ℝ 2 u (t, chart q))
-    (hp : DifferentiableAt ℝ p (t, chart q)) (hr : 0 < q 0) :
-    navierStokesResidual u p t (chart q) = 0 ↔
-      cylindricalResidual (velocityComponents u) (pressurePullback p) t q = 0 := by
-  rw [navierStokesResidual_cylindrical hu hp hr]
-  constructor
-  · intro h
-    have h' := congrArg (frame (-(q 1))) h
-    simpa only [frame_inverse, map_zero] using h'
-  · intro h
-    rw [h, map_zero]
 
 theorem dCoord_dCoord_map (L : E →L[ℝ] F) {f : Space → E} {q : Space}
     (hf : ContDiffAt ℝ 2 f q) (i : Fin 3) :

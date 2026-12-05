@@ -91,12 +91,6 @@ theorem pressure_le_mass {g a : ℝ → ℝ} {A : ℝ}
   dsimp [pressure]
   nlinarith
 
-/-- Shifting the logarithmic clock leaves the datum unchanged. -/
-theorem pressure_translate (g a : ℝ → ℝ) (c η : ℝ) :
-    pressure (fun y => g (y + c)) (fun y => a (y + c)) η = pressure g a η := by
-  unfold pressure
-  rw [integral_add_right_eq_self (fun y => g y * kernel (a y) η) c]
-
 /-- A strip containing the complete real axis and therefore `[-1,1]`. -/
 def strip : Set ℂ := {z | |z.im| < (1 / 2 : ℝ)}
 
@@ -248,13 +242,6 @@ theorem pressure_contDiff {g a : ℝ → ℝ} {A : ℝ}
     (complexPressure_analytic h (η : ℂ) (real_mem_strip η)).contDiffAt
   simpa only [complexPressure_ofReal, Complex.ofReal_re] using hc.real_of_complex
 
-theorem complexPressure_bounded_on_compact {g a : ℝ → ℝ} {A : ℝ}
-    (h : Admissible g a A) {s : Set ℂ} (hs : IsCompact s) (hss : s ⊆ strip) :
-    ∃ M : ℝ, ∀ z ∈ s, ‖complexPressure g a z‖ ≤ M := by
-  apply hs.exists_bound_of_continuousOn
-  intro z hz
-  exact ((hasDerivAt_complexPressure h (hss hz)).continuousAt).continuousWithinAt
-
 theorem integrable_exponent_weight {g a : ℝ → ℝ} {A : ℝ}
     (h : Admissible g a A) : Integrable (fun y => g y * a y) := by
   apply (h.integrable.mul_const A).mono'
@@ -272,24 +259,6 @@ theorem exponent_weight_admissible {g a : ℝ → ℝ} {A : ℝ}
   measurable := h.measurable
   exponent_nonneg := h.exponent_nonneg
   exponent_le := h.exponent_le
-
-theorem exponent_mass_pos_of_active {g a : ℝ → ℝ} {A : ℝ}
-    (h : Admissible g a A)
-    (hactive : 0 < volume {y | 0 < g y ∧ 0 < a y}) :
-    0 < ∫ y, g y * a y := by
-  apply (integral_pos_iff_support_of_nonneg
-    (fun y => mul_nonneg (h.nonneg y) (h.exponent_nonneg y))
-    (integrable_exponent_weight h)).mpr
-  have heq : Function.support (fun y => g y * a y) = {y | 0 < g y ∧ 0 < a y} := by
-    ext y
-    simp only [Function.mem_support, mem_ofPred_eq, ne_eq, mul_eq_zero, not_or]
-    constructor
-    · rintro ⟨hg, ha⟩
-      exact ⟨lt_of_le_of_ne (h.nonneg y) (Ne.symm hg),
-        lt_of_le_of_ne (h.exponent_nonneg y) (Ne.symm ha)⟩
-    · rintro ⟨hg, ha⟩
-      exact ⟨ne_of_gt hg, ne_of_gt ha⟩
-  rwa [heq]
 
 theorem complexKernelDeriv_ofReal (a η : ℝ) :
     complexKernelDeriv a (η : ℂ) =
@@ -350,12 +319,6 @@ theorem deriv_pressure_pos {g a : ℝ → ℝ} {A : ℝ}
     {η : ℝ} (hη : 0 < η) : 0 < deriv (pressure g a) η := by
   rw [deriv_pressure h]
   exact mul_pos (div_pos (by positivity) (by positivity)) (weighted_kernel_pos h hmass η)
-
-theorem deriv_pressure_pos_of_active {g a : ℝ → ℝ} {A : ℝ}
-    (h : Admissible g a A)
-    (hactive : 0 < volume {y | 0 < g y ∧ 0 < a y})
-    {η : ℝ} (hη : 0 < η) : 0 < deriv (pressure g a) η :=
-  deriv_pressure_pos h (exponent_mass_pos_of_active h hactive) hη
 
 theorem deriv_pressure_neg {g a : ℝ → ℝ} {A : ℝ}
     (h : Admissible g a A) (hmass : 0 < ∫ y, g y * a y)
@@ -442,14 +405,5 @@ theorem exponent_mass_pos_of_ideal_prefix {g a : ℝ → ℝ} {A P : ℝ}
     rw [ha y hy, mul_one]
   rw [heq] at hp
   exact lt_of_lt_of_le (by positivity) hp
-
-theorem pressure_neg_of_ideal_prefix {g a : ℝ → ℝ} {A P : ℝ}
-    (h : Admissible g a A) (hP : 0 < P)
-    (hg : ∀ y ≤ 0, g y = P ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
-    (ha : ∀ y ≤ 0, a y = 1) (η : ℝ) : pressure g a η < 0 := by
-  apply lt_of_le_of_lt (pressure_le_of_ideal_prefix h hg ha η)
-  have hb : 0 < ((1 + η ^ 2)⁻¹) ^ 2 := by positivity
-  have hneg : -(5 / 2 : ℝ) * P ^ 2 < 0 := mul_neg_of_neg_of_pos (by norm_num) (by positivity)
-  exact mul_neg_of_neg_of_pos hneg hb
 
 end NavierStokes.PressureDatum

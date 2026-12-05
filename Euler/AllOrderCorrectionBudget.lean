@@ -49,33 +49,4 @@ structure Budget {T : ℝ} (hT : 0 < T) (A : Data period T) where
   /-- The prescribed approximate field is genuinely lifted divergence-free. -/
   divergence : ∀ t, A.approximation.field t ∈ divergenceFreeSpace period A.κ A.direction
 
-/-- The concrete all-order budgets construct an actual finite-order inviscid correction, with retained Gevrey energy and its actual equation. -/
-theorem finite_exists {T : ℝ} (hT : 0 < T) (A : Data period T) (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) :
-    ∃ e : C(Icc (0 : ℝ) T,SobolevSpace period (q+1)),
-      e ⟨0,le_rfl,hT.le⟩=0 ∧
-      (∀ t, value period (e t) ∈ divergenceFreeSpace period A.κ A.direction) ∧
-      (∀ (P : ℕ) (_ : P ≤ q-4) (hP : P+6 ≤ q+1) t,
-        energyNorm period P hP (B.radius t) (B.metric.operatorPath period t) (e t) ≤ B.delta/2) ∧
-      ∀ t (ht : t ∈ Ioo 0 T), HasDerivAt (fun r => value period (extendPath T hT.le e r))
-        (value period (((A.atOrder period q).coefficients period hq).apply
-          ⟨t,ht.1.le,ht.2.le⟩ (e ⟨t,ht.1.le,ht.2.le⟩))) t := by
-  have h := exists_global_inviscid_gevrey_PDE period hq T hT (A.atOrder period ((q+1)+1))
-    (A.metric.jet (q+1)) (A.linear.jet (q+1)) (fun i => (A.quadratic i).jet (q+1))
-    (A.metric.continuous (q+1)) (A.linear.continuous (q+1)) (fun i => (A.quadratic i).continuous (q+1))
-    (A.metric.jet q) (A.linear.jet q) (fun i => (A.quadratic i).jet q)
-    (A.metric.continuous q) (A.linear.continuous q) (fun i => (A.quadratic i).continuous q)
-    A.metric_continuous (q-4) (by omega) (by omega) B.radius (B.spatial q hq)
-    (A.metricBudget period hT.le B.metric (q+1)) B.constant B.delta B.initialRadius
-    (B.constant_bound q hq) B.delta_pos B.delta_le_one B.radius_pos (B.decay q hq)
-    (B.scale q hq) (B.small q hq) (B.radius_eq q hq)
-    (fun t => by simpa only [Data.atOrder,A.approximation.value_eq] using B.divergence t)
-  rw [A.lower_twice period q] at h
-  obtain ⟨e,hi,hd,_,he,hp⟩ := h
-  refine ⟨e,hi,hd,(fun P hP hPq t => (he P hP hPq t).2),?_⟩
-  intro t ht
-  have hs := hp t ht
-  rw [← CorrectionData.source_sobolev] at hs
-  exact (valueOperator period q).hasFDerivAt.comp_hasDerivAt t hs
-
 end EulerAllOrderCorrectionBudget

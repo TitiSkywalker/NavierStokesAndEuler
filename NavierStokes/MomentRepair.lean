@@ -26,22 +26,6 @@ section LinearRepair
 variable {ι V : Type*} [Fintype ι] [DecidableEq ι]
   [AddCommGroup V] [Module ℝ V]
 
-/-- The vector of prescribed linear moments. -/
-def moments (L : ι → V →ₗ[ℝ] ℝ) (u : V) : ι → ℝ := fun i => L i u
-
-/-- A finite correction assembled from fixed profiles. -/
-def synthesize (b : ι → V) (c : ι → ℝ) : V := ∑ j, c j • b j
-
-/-- Each column records the moments of one correction profile. -/
-def momentMatrix (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) : Matrix ι ι ℝ :=
-  fun i j => L i (b j)
-
-omit [DecidableEq ι] in
-theorem moments_synthesize (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (c : ι → ℝ) :
-    moments L (synthesize b c) = (momentMatrix L b).mulVec c := by
-  ext i
-  simp [moments, synthesize, momentMatrix, Matrix.mulVec, dotProduct, mul_comm]
-
 /-- Coefficients obtained using the actual matrix inverse. -/
 def coefficients (B : Matrix ι ι ℝ) (d : ι → ℝ) : ι → ℝ := B⁻¹.mulVec d
 
@@ -50,97 +34,13 @@ theorem matrix_mul_coefficients (B : Matrix ι ι ℝ) (hB : B.det ≠ 0)
   rw [coefficients, Matrix.mulVec_mulVec,
     Matrix.mul_nonsing_inv B (isUnit_iff_ne_zero.mpr hB), Matrix.one_mulVec]
 
-theorem coefficients_unique (B : Matrix ι ι ℝ) (hB : B.det ≠ 0)
-    (d c : ι → ℝ) (hc : B.mulVec c = d) : c = coefficients B d := by
-  rw [coefficients, ← hc, Matrix.mulVec_mulVec,
-    Matrix.nonsing_inv_mul B (isUnit_iff_ne_zero.mpr hB), Matrix.one_mulVec]
-
-/-- Add a finite correction which targets an arbitrary vector of moments. -/
-def repair (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (u : V) (target : ι → ℝ) : V :=
-  u + synthesize b (coefficients (momentMatrix L b) (target - moments L u))
-
-/-- Exact moment matching follows from nonsingularity, with no smallness needed. -/
-theorem repair_exact (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
-    (hB : (momentMatrix L b).det ≠ 0) (u : V) (target : ι → ℝ) :
-    moments L (repair L b u target) = target := by
-  have h := matrix_mul_coefficients (momentMatrix L b) hB (target - moments L u)
-  rw [← moments_synthesize L b] at h
-  ext i
-  have hi := congrFun h i
-  change L i (u + synthesize b _) = target i
-  rw [map_add]
-  change L i u + moments L (synthesize b _) i = target i
-  rw [hi]
-  simp [moments]
-
-theorem repair_unchanged_when_exact (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (u : V) :
-    repair L b u (moments L u) = u := by
-  simp [repair, coefficients, synthesize]
-
-/-- An arbitrary correction attaining the target has the computed coefficients. -/
-theorem repair_coefficients_unique (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
-    (hB : (momentMatrix L b).det ≠ 0) (u : V) (target c : ι → ℝ)
-    (hc : moments L (u + synthesize b c) = target) :
-    c = coefficients (momentMatrix L b) (target - moments L u) := by
-  apply coefficients_unique (momentMatrix L b) hB
-  rw [← moments_synthesize L b]
-  ext i
-  have hi := congrFun hc i
-  change L i (u + synthesize b c) = target i at hi
-  simp only [map_add] at hi
-  change L i (synthesize b c) = target i - L i u
-  linarith
-
-/-- The repair is idempotent for fixed target moments. -/
-theorem repair_idempotent (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
-    (hB : (momentMatrix L b).det ≠ 0) (u : V) (target : ι → ℝ) :
-    repair L b (repair L b u target) target = repair L b u target := by
-  conv_lhs => rhs; rw [← repair_exact L b hB u target]
-  exact repair_unchanged_when_exact L b (repair L b u target)
-
 end LinearRepair
 
 section Support
 
 variable {ι X : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Correction cannot change the function where every correction profile vanishes. -/
-theorem repair_eq_of_profiles_zero (L : ι → (X → ℝ) →ₗ[ℝ] ℝ) (b : ι → X → ℝ)
-    (u : X → ℝ) (target : ι → ℝ) (x : X) (hb : ∀ j, b j x = 0) :
-    repair L b u target x = u x := by
-  simp [repair, synthesize, Finset.sum_apply, hb]
-
-/-- A common support set is preserved by finite moment repair. -/
-theorem repair_support_subset (L : ι → (X → ℝ) →ₗ[ℝ] ℝ) (b : ι → X → ℝ)
-    (u : X → ℝ) (target : ι → ℝ) (S : Set X)
-    (hb : ∀ j, Function.support (b j) ⊆ S) :
-    Function.support (repair L b u target - u) ⊆ S := by
-  intro x hx
-  by_contra hxs
-  have hzero : ∀ j, b j x = 0 := by
-    intro j
-    by_contra h
-    exact hxs (hb j h)
-  have h := repair_eq_of_profiles_zero L b u target x hzero
-  exact hx (by simpa using sub_eq_zero.mpr h)
-
 end Support
-
-/-- The two-row weighted evaluation matrix for exponents `0` and `1`. -/
-def twoPointMatrix (x₁ x₂ w₁ w₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![w₁, w₂; x₁ * w₁, x₂ * w₂]
-
-theorem twoPointMatrix_det (x₁ x₂ w₁ w₂ : ℝ) :
-    (twoPointMatrix x₁ x₂ w₁ w₂).det = w₁ * w₂ * (x₂ - x₁) := by
-  simp [twoPointMatrix, Matrix.det_fin_two]
-  ring
-
-/-- Ordered nodes and positive weights genuinely imply nonsingularity in two rows. -/
-theorem twoPointMatrix_det_pos (x₁ x₂ w₁ w₂ : ℝ)
-    (hx : x₁ < x₂) (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) :
-    0 < (twoPointMatrix x₁ x₂ w₁ w₂).det := by
-  rw [twoPointMatrix_det]
-  exact mul_pos (mul_pos hw₁ hw₂) (sub_pos.mpr hx)
 
 section NonlinearRepair
 

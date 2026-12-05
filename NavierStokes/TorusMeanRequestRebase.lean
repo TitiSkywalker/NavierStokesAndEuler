@@ -106,33 +106,6 @@ end Freeze
 
 /-! ## The evaluation point carries no torus or angle dependence -/
 
-theorem fullRequest_free_variables (s : StripData Point) (P : SignedStressPrimitive.Patch)
-    (coord : ℝ) (c : Context Point) (u : State Point) (n : ℕ)
-    (r : ℝ) (z Y Y' : Plane) (theta theta' : ℝ) :
-    LocalSignedRequest.fullRequest s P coord c u n ((r, (z, Y)), theta) =
-      LocalSignedRequest.fullRequest s P coord c u n ((r, (z, Y')), theta') := rfl
-
-theorem stateRequest_free_variables (s : StripData Cylinder) (P : SignedStressPrimitive.Patch)
-    (h : ℝ) (c : Context Point) (u : State Point) (n : ℕ)
-    (r : ℝ) (z Y Y' : Plane) (theta theta' : ℝ) :
-    PhysicalSignedWave.stateRequest s P h c u n ((r, (z, Y)), theta) =
-      PhysicalSignedWave.stateRequest s P h c u n ((r, (z, Y')), theta') := rfl
-
-/-- This changes only the evaluation point, not the state or the measure
-used for its torus average. The fast-coordinate map can be arbitrary. -/
-theorem stateRequest_fast_map (s : StripData Cylinder) (P : SignedStressPrimitive.Patch)
-    (h : ℝ) (c : Context Point) (u : State Point) (n : ℕ)
-    (mapFast : Plane → Plane) (x : Cylinder) :
-    PhysicalSignedWave.stateRequest s P h c u n
-      ((x.1.1, (x.1.2.1, mapFast x.1.2.2)), x.2) =
-      PhysicalSignedWave.stateRequest s P h c u n x := rfl
-
-theorem stateRequest_inverseCover (s : StripData Cylinder) (P : SignedStressPrimitive.Patch)
-    (h : ℝ) (c : Context Point) (u : State Point) (n gap : ℕ) (x : Cylinder) :
-    PhysicalSignedWave.stateRequest s P h c u n
-      ((x.1.1, (x.1.2.1, (CommonCoverSolve.coverPower gap).symm x.1.2.2)), x.2) =
-      PhysicalSignedWave.stateRequest s P h c u n x := rfl
-
 /-- Equality uses exactly the source and target epsilons. No equality of
 their unrelated domains, phase frames, or native backgrounds is needed. -/
 theorem stateRequest_freeze (s sr : StripData Cylinder) (P : SignedStressPrimitive.Patch)
@@ -263,18 +236,6 @@ noncomputable def stateData : (identityViews B m h Q cover hQ hfrequency).StateD
     simpa only [freezeState_theta] using (H.theta P.a_pos P.a_lt_b).periodic m
   reference_axial_periodic _ := by
     simpa only [freezeState_axial] using (H.axial P.a_pos P.a_lt_b hp).periodic m
-
-theorem stateData_request (s : StripData Cylinder) (n : ℕ)
-    (hepsilon : B.strip.epsilon n = s.epsilon m) (x : Cylinder) :
-    (stateData B m h Q cover hQ hfrequency hh hh1 R P c u H hp hslow).request n x =
-      PhysicalSignedWave.stateRequest s P h c u m x :=
-  stateRequest_freeze s B.strip P h c u m n hepsilon x
-
-theorem stateData_referenceRequest (s : StripData Cylinder)
-    (hepsilon : B.strip.epsilon m = s.epsilon m) (x : Cylinder) :
-    (stateData B m h Q cover hQ hfrequency hh hh1 R P c u H hp hslow).referenceRequest m x =
-      PhysicalSignedWave.stateRequest s P h c u m x :=
-  stateRequest_freeze s B.strip P h c u m m hepsilon x
 
 /-- Exact binding to the original common-coordinate full signed request.
 The swap only puts the slow coordinates into their original `(time,axial)` order. -/

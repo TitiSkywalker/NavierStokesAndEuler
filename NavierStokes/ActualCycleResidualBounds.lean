@@ -68,12 +68,6 @@ theorem source_zero (l : Index B N0) (n : ℕ) (i : Fin 3) : (source x l).veloci
 theorem source_carrier (l : Index B N0) : CorrectionStep.SameCarrier (source x l) (ActualInitialization.primaryBlock l) :=
   ⟨(H.carrier l).frequency, (H.carrier l).phase, (H.carrier l).angular⟩
 
-theorem source_fullPhase (l : Index B N0) (j : ℤ) (n : ℕ) :
-    fullPhase (source x l) j n = fullPhase (ActualInitialization.primaryBlock l) j n := by
-  funext z
-  simp only [fullPhase, (H.source_carrier l).frequency, (H.source_carrier l).phase,
-    (H.source_carrier l).angular]
-
 theorem source_zero_germ (l : Index B N0) (j : ℤ) (n : ℕ) {z : Point}
     (hz : z ∈ ActualInitialization.geometry.domain) (hout : z ∉ labelCarrier l n) :
     (fun y => fun i => (source x l).velocity n i j y) =ᶠ[𝓝 z] fun _ => 0 := by
@@ -1144,9 +1138,6 @@ abbrev PhysicalData (B N : ℕ) (s : State Point) (u : VelocityField) (P : Press
 
 noncomputable def fixedLoss (m : ℕ) : ℝ := physicalLoss ActualPrimary.h (2 * ActualPrimary.h) m
 
-theorem fixedLoss_eq_ledger (m : ℕ) :
-    fixedLoss m = ActualIterationLedger.residualLoss ActualPrimary.h (2 * ActualPrimary.h) m := rfl
-
 namespace Invariant
 
 variable {B N0 N : ℕ} {σ : ℝ} {x : CycleState (Index B N0)} (H : Invariant σ x)
@@ -1172,10 +1163,6 @@ theorem residual_jetRate {u : VelocityField} {P : PressureField}
     (base_exterior_jetRate B m _)
 
 end Invariant
-
-theorem initial_invariant (B N0 : ℕ) :
-    Invariant (1/5) (ActualInitialization.initialCycleState B N0) :=
-  ActualInitialization.initial_invariant B N0
 
 theorem origin_positive_small : ∀ᶠ w in GlobalBaseError.originPast,
     0 < physicalQ ActualPrimary.h w ∧ physicalQ ActualPrimary.h w ≤ 1 := by

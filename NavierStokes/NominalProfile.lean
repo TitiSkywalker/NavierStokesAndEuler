@@ -44,19 +44,6 @@ structure AxisPreparation (F : Profile) (j : ℝ) where
     NaturalEntrance.entranceNormalization inputs Λ delta ≤ C →
       Nonempty (NaturalEntrance.EntranceProfile inputs Λ C)
 
-theorem prepare_axis (F : Profile) (hP : 2 ≤ F.data.core.P) {j : ℝ}
-    (hj : NaturalAxisData.SmallParameters F.data.h j) : Nonempty (AxisPreparation F j) := by
-  have he := NaturalEntrance.ideal_prefix_entranceProfile (NaturalAxisRange.ofSmall hj)
-    (SchedulePressure.admissible F.data) hP
-    (fun y hy => SchedulePressure.clockWeight_ideal F.data hy)
-    (fun y hy => SchedulePressure.shapeExponent_ideal F.data hy)
-  have hd : F.axisDatum = PressureDatum.pressure
-      (SchedulePressure.clockWeight F.data) (SchedulePressure.shapeExponent F.data) :=
-    F.axisDatum_eq.trans (SchedulePressure.axisPressure_eq F.data)
-  rw [← hd] at he
-  obtain ⟨delta, sigma, hdelta, hsigma, inputs, bound, hbound, entrances⟩ := he
-  exact ⟨⟨delta, sigma, hdelta, hsigma, inputs, bound, hbound, entrances⟩⟩
-
 /-- The scale is selected before the normalization; both retain the same
 outgoing profile and the same analytic axis data. -/
 structure AxisStage (F : Profile) where
@@ -86,16 +73,9 @@ noncomputable def natural : NaturalEntrance.EntranceProfile A.preparation.inputs
 noncomputable def referenceInput : ReferencePath.Input :=
   ReferencePath.Input.ofNatural A.scale_pos A.natural.profile.family
 
-theorem reference_scale : A.referenceInput.scale = A.scale := rfl
-theorem reference_f : A.referenceInput.f = A.natural.profile.family.f := rfl
-theorem reference_U : A.referenceInput.U = A.natural.profile.family.U := rfl
-
 noncomputable def reference (δ : ℝ) (hδ : 0 < δ) (hδsmall : 2 * δ < ReferencePath.rampLimit) :
     ProfileHistories.Profiles A.referenceInput.radialDomain :=
   A.referenceInput.histories hδ hδsmall F.axisDatum F.axisDatum_contDiff
-
-theorem reference_pressure0 (δ : ℝ) (hδ : 0 < δ) (hδsmall : 2 * δ < ReferencePath.rampLimit) :
-    (A.reference δ hδ hδsmall).pressure0 = F.axisDatum := rfl
 
 /-- The stocks used in ACT come from this exact REF profile. -/
 noncomputable def activation (δ : ℝ) (hδ : 0 < δ)
@@ -103,14 +83,6 @@ noncomputable def activation (δ : ℝ) (hδ : 0 < δ)
     TransitionRamp.StockReference ReferencePath.parameterInterval :=
   TransitionRamp.ofNatural A.natural.profile.family A.scale_pos A.small hδ hδsmall
     F.axisDatum_contDiff
-
-theorem activation_profiles (δ : ℝ) (hδ : 0 < δ)
-    (hδsmall : 2 * δ < ReferencePath.rampLimit) :
-    (A.activation δ hδ hδsmall).profiles = A.reference δ hδ hδsmall := rfl
-
-theorem activation_radius (δ : ℝ) (hδ : 0 < δ)
-    (hδsmall : 2 * δ < ReferencePath.rampLimit) :
-    (A.activation δ hδ hδsmall).radius0 = 4 / A.scale := rfl
 
 theorem activation_initial (δ : ℝ) (hδ : 0 < δ)
     (hδsmall : 2 * δ < ReferencePath.rampLimit) (T κ w₁ w₂ : ℝ) {p : Point}
@@ -125,24 +97,12 @@ theorem activation_initial (δ : ℝ) (hδ : 0 < δ)
 
 end AxisStage
 
-theorem exists_axis_stage (F : Profile) (hP : 2 ≤ F.data.core.P) {j : ℝ}
-    (hj : NaturalAxisData.SmallParameters F.data.h j) (scaleFloor normFloor : ℝ) :
-    ∃ A : AxisStage F, A.j = j ∧ scaleFloor ≤ A.scale ∧ normFloor ≤ A.normalization := by
-  obtain ⟨prep⟩ := prepare_axis F hP hj
-  let Λ := max prep.scaleBound scaleFloor
-  let C := max (NaturalEntrance.entranceNormalization prep.inputs Λ prep.delta) normFloor
-  exact ⟨⟨j, hj, prep, Λ, C, le_max_left _ _, le_max_left _ _,
-      Classical.choice (prep.entrances Λ (le_max_left _ _) C (le_max_left _ _))⟩,
-    rfl, le_max_right _ _, le_max_right _ _⟩
-
 /-! ## Matching geometry: the radius is derived from the same normalization -/
 
 noncomputable def Xi : ℝ := 110
 noncomputable def matchingRadius (F : Profile) (C : ℝ) : ℝ :=
   ShapeTransition.resetRadius Xi C F.data.core.P
 noncomputable def matchFraction : ℝ := Real.exp (-5)
-noncomputable def matchRadius (F : Profile) (C : ℝ) : ℝ := matchingRadius F C * matchFraction
-
 theorem Xi_pos : 0 < Xi := by norm_num [Xi]
 theorem matchingRadius_pos (F : Profile) {C : ℝ} (hC : 0 < C) : 0 < matchingRadius F C :=
   mul_pos Xi_pos (pow_pos (mul_pos hC F.data.core.P_pos) 10)
@@ -226,14 +186,6 @@ theorem resetCoefficients_equation (F : Profile) (debt : ℝ → Debt) (eta : �
   rw [FiveProfileMoments.physicalMoments_eq resetPatch (1 / 10) _ _ (idealAmplitude_pos F eta).ne']
   rw [resetCoefficients, resetSolver.equation _ (smallDebt_mem hs)]
   exact FiveProfileMoments.physical_normalized_debt _ _ (idealAmplitude_pos F eta).ne' _
-
-theorem resetCoefficients_smooth (F : Profile) {debt : ℝ → Debt} {V : Set ℝ}
-    (hd : ContDiffOn ℝ ∞ debt V) (hs : ∀ eta ∈ V, SmallDebt F debt eta) :
-    ContDiffOn ℝ ∞ (resetCoefficients F debt) V := by
-  apply resetSolver.smooth.comp
-    (FiveProfileMoments.normalizedDebt_contDiffOn (idealAmplitude_smooth F).contDiffOn
-      idealU_smooth.contDiffOn hd (fun eta _ => (idealAmplitude_pos F eta).ne'))
-  exact fun eta heta => smallDebt_mem (hs eta heta)
 
 /-! ## Literal row densities and compact edits -/
 
@@ -587,9 +539,6 @@ noncomputable def initialAxial : ℝ → ℝ :=
   c.reference.endpointU c.activationTime c.kappa c.axialWidth
 
 theorem reference_radius : c.reference.radius0 = 4 / A.scale := rfl
-theorem reference_profiles : c.reference.profiles =
-    A.reference c.referenceWidth c.referenceWidth_pos c.referenceWidth_small := rfl
-theorem reference_pressure : c.reference.profiles.pressure0 = F.axisDatum := rfl
 theorem reference_before_big : 0 < c.reference.bigTime :=
   c.referenceWidth_pos.trans_le c.before_big
 theorem radius_before_Xi : c.reference.radius0 < 110 :=
@@ -646,11 +595,6 @@ theorem seedU_held {X eta : ℝ} (hX : Xi ≤ X) (hη : eta ∈ ReferencePath.pa
       have hf : c.reference.bigTime + c.axialWidth + c.angularWidth ≤ c.reference.finalTime := c.finish
       linarith [c.angularWidth_pos]) c.radius_before_Xi hX hη
 
-theorem initialShape_value {eta : ℝ} (hη : eta ∈ ReferencePath.parameterInterval) :
-    c.initialShape eta = Real.log (A.normalization * (Real.sqrt (2 * Xi) * c.seedF (Xi, eta))) :=
-  c.reference.endpointLog_eq_actual ReferencePath.parameterInterval_open c.angularWidth_pos
-    c.finish c.radius_before_Xi A.normalization_pos hη
-
 /-- The nominal fields are functions of the actual stock-controlled seed. -/
 noncomputable def debt : ℝ → Debt :=
   actualDebt F A.normalization c.shapeTime c.initialShape c.seedF c.seedU
@@ -662,9 +606,6 @@ noncomputable def radius (_c : Controls A) : ℝ := matchingRadius F A.normaliza
 noncomputable def E (p : Point) : ℝ := c.normalizedE (p.1 / c.radius, p.2)
 noncomputable def U (p : Point) : ℝ := c.normalizedU (p.1 / c.radius, p.2)
 noncomputable def H (p : Point) : ℝ := Real.sqrt (2 * p.1) * c.E p
-noncomputable def Pi (p : Point) : ℝ :=
-  F.axisDatum p.2 + moments c.U c.E p.1 p.2 4
-
 theorem radius_pos : 0 < c.radius := matchingRadius_pos F A.normalization_pos
 
 theorem normalized_after_match {p : Point} (hp : matchFraction < p.1) :
@@ -741,60 +682,7 @@ theorem E_eq_sqrt_mul_f
   · rw [f, ite_eq_right hp, mul_div_cancel₀ _
       (Real.sqrt_pos.2 (mul_pos (by norm_num : (0 : ℝ) < 2) hX)).ne']
 
-theorem natural_prefix
-    (hsep : ShapeTransition.separation c.shapeTime A.normalization F.data.core.P ≤ Real.exp (-8))
-    (hscale : 1 ≤ A.scale) {p : Point} (hp : p.1 ≤ 4 / A.scale) :
-    c.f p = A.natural.profile.family.f p ∧ c.U p = A.natural.profile.family.U p := by
-  have hXi : (4 : ℝ) / A.scale ≤ Xi := by
-    apply (div_le_iff₀ A.scale_pos).mpr
-    have := mul_le_mul_of_nonneg_left hscale Xi_pos.le
-    norm_num [Xi] at *
-    linarith
-  exact ⟨(c.f_before_Xi (hp.trans hXi)).trans (c.seed_initial hp).1,
-    (c.physical_before_Xi hsep (hp.trans hXi)).1.trans (c.seed_initial hp).2⟩
-
 end Controls
-
-/-- All elementary clock constraints can be achieved with arbitrarily small
-widths after the axis profile and its normalization have been fixed. -/
-theorem controls_exist {F : Profile} (A : AxisStage F) (hscale : 1 ≤ A.scale)
-    (T : ℝ) (hT : 0 < T) {eps : ℝ} (heps : 0 < eps) :
-    ∃ c : Controls A, c.shapeTime = T ∧ c.referenceWidth < eps ∧
-      c.activationTime < eps ∧ c.kappa < eps ∧ c.axialWidth < eps ∧ c.angularWidth < eps := by
-  let δ := min A.preparation.delta (min (ReferencePath.rampLimit / 4) (eps / 2))
-  have hδ : 0 < δ := lt_min A.preparation.delta_pos
-    (lt_min (div_pos ReferencePath.rampLimit_pos (by norm_num)) (half_pos heps))
-  have hδlim : δ ≤ ReferencePath.rampLimit / 4 := (min_le_right _ _).trans (min_le_left _ _)
-  have hδeps : δ < eps := ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (half_lt_self heps)
-  have hδT : 2 * δ < ReferencePath.rampLimit := by linarith [ReferencePath.rampLimit_pos]
-  let R := A.activation δ hδ hδT
-  have hb : δ ≤ R.bigTime := by
-    have hf := A.referenceInput.freeze_before_Xbig hscale hδT
-    have he : Real.exp (2 * δ) < 100 / R.radius0 := by
-      apply (lt_div_iff₀ R.radius0_pos).mpr
-      simp only [R, AxisStage.activation, TransitionRamp.ofNatural, ReferencePath.Input.Xbig,
-        mul_comm] at hf ⊢
-      exact hf
-    have ht : 2 * δ < R.bigTime :=
-      (Real.lt_log_iff_exp_lt (div_pos (by norm_num) R.radius0_pos)).mpr he
-    linarith
-  let gap := R.finalTime - R.bigTime
-  have hgap : 0 < gap := sub_pos.mpr R.finalTime_gt_bigTime
-  let w := min (gap / 4) (eps / 2)
-  have hw : 0 < w := lt_min (div_pos hgap (by norm_num)) (half_pos heps)
-  have hweps : w < eps := (min_le_right _ _).trans_lt (half_lt_self heps)
-  have hfinish : R.bigTime + w + w ≤ R.finalTime := by
-    have h := min_le_left (gap / 4) (eps / 2)
-    dsimp only [gap] at h
-    change w ≤ (R.finalTime - R.bigTime) / 4 at h
-    linarith [R.finalTime_gt_bigTime]
-  let κ := min (1 / 2 : ℝ) (eps / 2)
-  have hκ : 0 < κ := lt_min (by norm_num) (half_pos heps)
-  have hκ1 : κ ≤ 1 := (min_le_left _ _).trans (by norm_num)
-  have hκeps : κ < eps := (min_le_right _ _).trans_lt (half_lt_self heps)
-  let c : Controls A := ⟨δ, hδ, hδT, δ / 2, half_pos hδ, (half_le_self hδ.le),
-    κ, hκ, hκ1, w, hw, w, hw, hb, hfinish, T, hT⟩
-  exact ⟨c, rfl, hδeps, (half_lt_self hδ).trans hδeps, hκeps, hweps, hweps⟩
 
 /-! ## Regular parameter-dependent prefix integrals -/
 
@@ -1014,11 +902,6 @@ variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
 theorem debt_smooth : ContDiffOn ℝ ∞ c.debt ReferencePath.parameterInterval :=
   (outgoing_prefix_smooth F matchFraction_lt_one.le).contDiffOn.sub c.base_moments_smooth
-
-theorem repair_coefficients_smooth
-    (hs : ∀ eta ∈ ReferencePath.parameterInterval, SmallDebt F c.debt eta) :
-    ContDiffOn ℝ ∞ (resetCoefficients F c.debt) ReferencePath.parameterInterval :=
-  resetCoefficients_smooth F c.debt_smooth hs
 
 theorem moments_at_match
     (hsep : ShapeTransition.separation c.shapeTime A.normalization F.data.core.P ≤ Real.exp (-8))
@@ -1630,16 +1513,6 @@ theorem physical_density_integrable (hsep : c.separation ≤ Real.exp (-8))
     (c.admissible_nonnegative hr hη hs) i) _ measurableSet_Ioc
   exact fun x hx => congrArg (fun q : Debt => q i) (c.physical_density_eq hsep hx.1 eta).symm
 
-theorem profiles_pressure (hsep : c.separation ≤ Real.exp (-8))
-    {p : Point} (hX : 0 ≤ p.1) : (c.profiles hsep).pressure p = c.Pi p := by
-  change F.axisDatum p.2 + ProfileHistories.primitive (fun q => c.f q ^ 2) p =
-    F.axisDatum p.2 + moments c.U c.E p.1 p.2 4
-  congr 1
-  rw [ProfileHistories.primitive, intervalIntegral.integral_of_le hX]
-  apply setIntegral_congr_fun measurableSet_Ioc
-  intro x hx
-  exact (congrArg (fun q : Debt => q 4) (c.physical_density_eq hsep hx.1 p.2)).symm
-
 end Controls
 
 theorem global_integral_replace {f g : ℝ → ℝ} {a : ℝ} (ha : 0 ≤ a)
@@ -1681,76 +1554,9 @@ theorem halfKernel_eq (E : Field) (eta x : ℝ) :
   unfold halfKernel
   rw [div_div, mul_comm x 2]
 
-theorem outgoing_halfKernel_integrable (F : Profile) (R eta : ℝ) (hR : 0 < R) :
-    IntegrableOn (halfKernel (OutgoingDilation.E F R) eta) (Ioi 0) := by
-  have he : halfKernel (OutgoingDilation.E F R) eta =
-      fun x => OutgoingDilation.canonicalKernel F R eta x / 2 :=
-    funext (halfKernel_eq (OutgoingDilation.E F R) eta)
-  rw [he]
-  exact (OutgoingDilation.canonicalKernel_integrable F R eta hR).div_const 2
-
-theorem outgoing_axis_halfKernel (F : Profile) (R eta : ℝ) (hR : 0 < R) :
-    F.axisDatum eta = -(∫ x in Ioi 0, halfKernel (OutgoingDilation.E F R) eta x) := by
-  have ha := congrFun (OutgoingDilation.axisDatum_unchanged F R hR) eta
-  simp only [OutgoingDilation.axisDatum, OutgoingDilation.canonicalKernel] at ha
-  simp_rw [halfKernel_eq]
-  rw [integral_div]
-  linarith
-
-theorem outgoing_pressure_halfKernel (F : Profile) (R eta : ℝ) (hR : 0 < R)
-    {X : ℝ} (hX : 0 < X) :
-    OutgoingDilation.Pi F R (X, eta) = -(∫ x in Ioi X, halfKernel (OutgoingDilation.E F R) eta x) := by
-  rw [OutgoingDilation.Pi_canonical F R eta X hR hX]
-  simp_rw [halfKernel_eq]
-  rw [integral_div]
-  ring
-
-theorem outgoing_pressure_prefix (F : Profile) (R eta : ℝ) (hR : 0 < R)
-    {X : ℝ} (hX : 0 < X) :
-    F.axisDatum eta + moments (OutgoingDilation.U F R) (OutgoingDilation.E F R) X eta 4 =
-      OutgoingDilation.Pi F R (X, eta) := by
-  rw [outgoing_axis_halfKernel F R eta hR, outgoing_pressure_halfKernel F R eta hR hX]
-  exact canonical_past_identity (outgoing_halfKernel_integrable F R eta hR) hX.le
-
 namespace Controls
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
-
-theorem pressure_after_match (hsep : c.separation ≤ Real.exp (-8))
-    {X eta : ℝ} (hX : c.radius * matchFraction ≤ X)
-    (hη : eta ∈ ReferencePath.parameterInterval) (hs : SmallDebt F c.debt eta) :
-    c.Pi (X, eta) = OutgoingDilation.Pi F c.radius (X, eta) := by
-  change F.axisDatum eta + moments c.U c.E X eta 4 = _
-  rw [c.physical_moments hsep hX hη hs]
-  exact outgoing_pressure_prefix F c.radius eta c.radius_pos
-    ((mul_pos c.radius_pos matchFraction_pos).trans_le hX)
-
-theorem kernel_integral (hsep : c.separation ≤ Real.exp (-8))
-    {eta : ℝ} (hη : eta ∈ ReferencePath.parameterInterval) (hs : SmallDebt F c.debt eta) :
-    IntegrableOn (halfKernel c.E eta) (Ioi 0) ∧
-      (∫ x in Ioi 0, halfKernel c.E eta x) =
-        ∫ x in Ioi 0, halfKernel (OutgoingDilation.E F c.radius) eta x := by
-  apply global_integral_replace (mul_pos c.radius_pos matchFraction_pos).le
-    (c.physical_density_integrable hsep (mul_pos c.radius_pos matchFraction_pos).le hη hs 4)
-    (outgoing_halfKernel_integrable F c.radius eta c.radius_pos)
-  · exact congrArg (fun q : Debt => q 4) (c.physical_moments hsep le_rfl hη hs)
-  · intro x hx
-    change c.E (x, eta) ^ 2 / (2 * x) = OutgoingDilation.E F c.radius (x, eta) ^ 2 / (2 * x)
-    rw [(c.physical_after_match (p := (x, eta)) hx).2]
-
-theorem pressure_canonical (hsep : c.separation ≤ Real.exp (-8))
-    {X eta : ℝ} (hX : 0 < X) (hη : eta ∈ ReferencePath.parameterInterval)
-    (hs : SmallDebt F c.debt eta) :
-    c.Pi (X, eta) = -(1 / 2 : ℝ) * ∫ x in Ioi X, c.E (x, eta) ^ 2 / x := by
-  have hk := c.kernel_integral hsep hη hs
-  have ha : F.axisDatum eta = -(∫ x in Ioi 0, halfKernel c.E eta x) := by
-    rw [hk.2]
-    exact outgoing_axis_halfKernel F c.radius eta c.radius_pos
-  change F.axisDatum eta + (∫ x in Ioc 0 X, halfKernel c.E eta x) = _
-  rw [ha, canonical_past_identity hk.1 hX.le]
-  simp_rw [halfKernel_eq]
-  rw [integral_div]
-  ring
 
 end Controls
 
@@ -1784,19 +1590,6 @@ noncomputable def Controls.ofContinuation {F : Profile} (A : AxisStage F) {N : �
   shapeTime := T
   shapeTime_pos := hT
 
-theorem Controls.ofContinuation_seed {F : Profile} (A : AxisStage F) {N : ℕ} {eps : ℝ}
-    (w : ActivationContinuation.ContinuationWitness A.natural A.scale_pos A.small
-      F.axisDatum_contDiff N eps) (T : ℝ) (hT : 0 < T) :
-    (Controls.ofContinuation A w T hT).seedF = w.parameters.profiles.f ∧
-      (Controls.ofContinuation A w T hT).seedU = w.parameters.profiles.U := ⟨rfl, rfl⟩
-
-theorem Controls.ofContinuation_log_control {F : Profile} (A : AxisStage F) {N : ℕ} {eps : ℝ}
-    (w : ActivationContinuation.ContinuationWitness A.natural A.scale_pos A.small
-      F.axisDatum_contDiff N eps) (T : ℝ) (hT : 0 < T) :
-    let c := Controls.ofContinuation A w T hT
-    c.reference.SmallLogControl (Icc (-1 : ℝ) 1) N eps
-      c.activationTime c.kappa c.axialWidth c.angularWidth := w.logarithmic_control
-
 /-! ## Joining the heat completion of the same outgoing profile -/
 
 theorem physical_band_in_parameterInterval {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
@@ -1812,13 +1605,8 @@ noncomputable def heatJoin : ℝ := c.radius * matchFraction
 noncomputable def heatBlend (X : ℝ) : ℝ := ShapeTransition.radialSwitch c.heatJoin 1 X
 noncomputable def heatedE (coef : ℝ → HeatedOutgoing.Coeff) (p : Point) : ℝ :=
   c.E p + c.heatBlend p.1 * (HeatedOutgoing.E F c.radius coef p - c.E p)
-noncomputable def heatedH (coef : ℝ → HeatedOutgoing.Coeff) (p : Point) : ℝ :=
-  Real.sqrt (2 * p.1) * c.heatedE coef p
 noncomputable def heatedPi (coef : ℝ → HeatedOutgoing.Coeff) (p : Point) : ℝ :=
   F.axisDatum p.2 + moments c.U (c.heatedE coef) p.1 p.2 4
-noncomputable def heatedf (coef : ℝ → HeatedOutgoing.Coeff) (p : Point) : ℝ :=
-  if p.1 ≤ Xi then c.f p else c.heatedE coef p / Real.sqrt (2 * p.1)
-
 theorem heatJoin_pos : 0 < c.heatJoin := mul_pos c.radius_pos matchFraction_pos
 theorem heatJoin_lt_radius : c.heatJoin < c.radius :=
   mul_lt_of_lt_one_right c.radius_pos matchFraction_lt_one
@@ -1863,28 +1651,6 @@ theorem heated_fields_after (coef : ℝ → HeatedOutgoing.Coeff) {p : Point}
     (hp : c.heatJoin < p.1) :
     c.U p = HeatedOutgoing.U F c.radius p ∧ c.heatedE coef p = HeatedOutgoing.E F c.radius coef p :=
   ⟨(c.physical_after_match hp).1, c.heatedE_after coef hp⟩
-
-theorem heated_natural_prefix (coef : ℝ → HeatedOutgoing.Coeff)
-    (hsep : c.separation ≤ Real.exp (-8)) (hscale : 1 ≤ A.scale)
-    {p : Point} (hp : p.1 ≤ 4 / A.scale) :
-    c.heatedf coef p = A.natural.profile.family.f p ∧ c.U p = A.natural.profile.family.U p := by
-  have hb : (4 : ℝ) / A.scale ≤ Xi := by
-    apply (div_le_iff₀ A.scale_pos).mpr
-    have := mul_le_mul_of_nonneg_left hscale Xi_pos.le
-    norm_num [Xi] at *
-    linarith
-  rw [heatedf, ite_eq_left (hp.trans hb)]
-  exact c.natural_prefix hsep hscale hp
-
-theorem heatedE_smooth {B : ℝ} (w : HeatedOutgoing.CompensationWitness F c.radius B)
-    (hsep : c.separation ≤ Real.exp (-8)) :
-    ContDiffOn ℝ ∞ (c.heatedE w.coefficients)
-      {p | p ∈ HeatedOutgoing.domain ∧ SmallDebt F c.debt p.2} := by
-  have hc : ContDiffOn ℝ ∞ c.E {p | p ∈ HeatedOutgoing.domain ∧ SmallDebt F c.debt p.2} := by
-    intro p hp
-    exact (c.E_smoothAt hsep hp.1.1 (physical_band_in_parameterInterval hp.1.2) hp.2).contDiffWithinAt
-  exact hc.add (((c.heatBlend_smooth.comp contDiff_fst).contDiffOn).mul
-    ((HeatedOutgoing.E_contDiffOn F c.radius c.radius_pos w.smooth).mono (fun _ hp => hp.1) |>.sub hc))
 
 end Controls
 
@@ -2164,27 +1930,7 @@ theorem heated_pressure_after {B : ℝ} (w : HeatedOutgoing.CompensationWitness 
   rw [c.heated_moments w hsep hη hs hX]
   exact heated_outgoing_pressure_prefix w hη (c.heatJoin_pos.le.trans hX)
 
-theorem heated_pressure_before (coef : ℝ → HeatedOutgoing.Coeff) {p : Point}
-    (hp : p.1 ≤ c.heatJoin) : c.heatedPi coef p = c.Pi p := by
-  change F.axisDatum p.2 + moments c.U (c.heatedE coef) p.1 p.2 4 =
-    F.axisDatum p.2 + moments c.U c.E p.1 p.2 4
-  congr 1
-  apply setIntegral_congr_fun measurableSet_Ioc
-  intro x hx
-  simp only [density, c.heatedE_before coef (p := (x, p.2)) (hx.2.trans hp)]
-
 end Controls
-
-theorem Controls.ofContinuation_reference {F : Profile} (A : AxisStage F) {N : ℕ} {eps : ℝ}
-    (w : ActivationContinuation.ContinuationWitness A.natural A.scale_pos A.small
-      F.axisDatum_contDiff N eps) (T : ℝ) (hT : 0 < T) :
-    (Controls.ofContinuation A w T hT).reference = w.parameters.reference := rfl
-
-theorem Controls.ofContinuation_endpoints {F : Profile} (A : AxisStage F) {N : ℕ} {eps : ℝ}
-    (w : ActivationContinuation.ContinuationWitness A.natural A.scale_pos A.small
-      F.axisDatum_contDiff N eps) (T : ℝ) (hT : 0 < T) :
-    (Controls.ofContinuation A w T hT).initialAxial = w.parameters.endpointAxial ∧
-      (Controls.ofContinuation A w T hT).initialShape = w.parameters.endpointLogarithm := ⟨rfl, rfl⟩
 
 namespace Controls
 
@@ -2207,82 +1953,6 @@ theorem activation_collar_le_Xi : (4 / A.scale) * Real.exp c.referenceWidth ≤ 
       mul_div_cancel₀ _ c.reference.radius0_pos.ne']
   change c.reference.radius0 * Real.exp c.referenceWidth ≤ Xi
   exact (h.trans_eq hr).trans (by norm_num [Xi])
-
-theorem heated_seed_fields (coef : ℝ → HeatedOutgoing.Coeff)
-    (hsep : c.separation ≤ Real.exp (-8)) {p : Point} (hp : p.1 ≤ Xi) :
-    c.heatedf coef p = c.seedProfiles.f p ∧ c.U p = c.seedProfiles.U p ∧
-      c.heatedE coef p = c.seedProfiles.E p := by
-  have hc := c.physical_before_Xi hsep hp
-  refine ⟨?_, hc.1, ?_⟩
-  · rw [heatedf, ite_eq_left hp, c.f_before_Xi hp]
-    rfl
-  · rw [c.heatedE_before coef (hp.trans (c.Xi_lt_heatJoin hsep).le), hc.2]
-    rfl
-
-theorem heated_seed_moments (coef : ℝ → HeatedOutgoing.Coeff)
-    (hsep : c.separation ≤ Real.exp (-8)) {X : ℝ} (hX : X ≤ Xi) (eta : ℝ) :
-    moments c.U (c.heatedE coef) X eta = moments c.seedProfiles.U c.seedProfiles.E X eta := by
-  ext i
-  apply setIntegral_congr_fun measurableSet_Ioc
-  intro x hx
-  rcases c.heated_seed_fields coef hsep (p := (x, eta)) (hx.2.trans hX) with ⟨_, hU, hE⟩
-  simp only [density, hU, hE]
-
-theorem heated_seed_pressure (coef : ℝ → HeatedOutgoing.Coeff)
-    (hsep : c.separation ≤ Real.exp (-8)) {p : Point} (hX : 0 ≤ p.1) (hp : p.1 ≤ Xi) :
-    c.heatedPi coef p = c.seedProfiles.pressure p := by
-  change F.axisDatum p.2 + moments c.U (c.heatedE coef) p.1 p.2 4 = _
-  rw [c.heated_seed_moments coef hsep hp]
-  change F.axisDatum p.2 + moments c.seedProfiles.U c.seedProfiles.E p.1 p.2 4 =
-    F.axisDatum p.2 + ProfileHistories.primitive (fun q => c.seedProfiles.f q ^ 2) p
-  congr 1
-  rw [ProfileHistories.primitive, intervalIntegral.integral_of_le hX]
-  apply setIntegral_congr_fun measurableSet_Ioc
-  intro x hx
-  exact congrArg (fun q : Debt => q 4) (regularDensity_eq c.seedProfiles hx.1 p.2)
-
-theorem Pi_smoothAt (hsep : c.separation ≤ Real.exp (-8)) {p : Point}
-    (hX : 0 < p.1) (hη : p.2 ∈ ReferencePath.parameterInterval) (hs : SmallDebt F c.debt p.2) :
-    ContDiffAt ℝ ∞ c.Pi p := by
-  have hp := c.admissible_nonnegative hX.le hη hs
-  apply ((c.profiles hsep).pressure_smooth.contDiffAt (c.admissibleDomain.isOpen.mem_nhds hp)).congr_of_eventuallyEq
-  filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds hX)] with q hq
-  exact (c.profiles_pressure hsep hq.le).symm
-
-theorem heated_pressure_blend {B : ℝ} (w : HeatedOutgoing.CompensationWitness F c.radius B)
-    (hsep : c.separation ≤ Real.exp (-8)) {p : Point}
-    (hX : 0 < p.1) (hη : p.2 ∈ HeatedOutgoing.parameterDomain) (hs : SmallDebt F c.debt p.2) :
-    c.heatedPi w.coefficients p = c.Pi p + c.heatBlend p.1 *
-      (HeatedOutgoing.Pi F c.radius w.coefficients p - c.Pi p) := by
-  by_cases ha : p.1 ≤ c.heatJoin
-  · rw [c.heated_pressure_before w.coefficients ha, c.heatBlend_before ha]
-    ring
-  · have hhot := c.heated_pressure_after w hsep (X := p.1) (eta := p.2) (le_of_not_ge ha) hη hs
-    change c.heatedPi w.coefficients (p.1, p.2) = _
-    rw [hhot]
-    by_cases hR : p.1 ≤ c.radius
-    · have hi := c.pressure_after_match hsep (X := p.1) (eta := p.2) (le_of_not_ge ha)
-        (physical_band_in_parameterInterval hη) hs
-      have ho := w.Pi_before_patch p.2 p.1 hη hX
-        (hR.trans (HeatedOutgoing.entrance_before_patch F c.radius c.radius_pos).le)
-      change HeatedOutgoing.Pi F c.radius w.coefficients p = _
-      rw [show c.Pi p = OutgoingDilation.Pi F c.radius p from hi,
-        show HeatedOutgoing.Pi F c.radius w.coefficients p = OutgoingDilation.Pi F c.radius p from ho]
-      ring
-    · rw [c.heatBlend_after (le_of_not_ge hR)]
-      ring
-
-theorem heatedPi_smooth {B : ℝ} (w : HeatedOutgoing.CompensationWitness F c.radius B)
-    (hsep : c.separation ≤ Real.exp (-8)) :
-    ContDiffOn ℝ ∞ (c.heatedPi w.coefficients)
-      {p | p ∈ HeatedOutgoing.domain ∧ SmallDebt F c.debt p.2} := by
-  have hc : ContDiffOn ℝ ∞ c.Pi {p | p ∈ HeatedOutgoing.domain ∧ SmallDebt F c.debt p.2} := by
-    intro p hp
-    exact (c.Pi_smoothAt hsep hp.1.1 (physical_band_in_parameterInterval hp.1.2) hp.2).contDiffWithinAt
-  apply (hc.add (((c.heatBlend_smooth.comp contDiff_fst).contDiffOn).mul
-    ((w.Pi_contDiffOn.mono (fun _ hp => hp.1)).sub hc))).congr
-  intro p hp
-  exact c.heated_pressure_blend w hsep hp.1.1 hp.1.2 hp.2
 
 theorem heatedE_positive {B : ℝ} (w : HeatedOutgoing.CompensationWitness F c.radius B)
     (hsep : c.separation ≤ Real.exp (-8)) {p : Point}
@@ -2366,27 +2036,12 @@ noncomputable def extendedProfiles {B : ℝ} (w : ExtendedHeatedOutgoing.Witness
   pressure0 := F.axisDatum
   pressure0_smooth := fun _ _ => F.axisDatum_contDiff.contDiffAt
 
-theorem extended_fields_smoothAt {B : ℝ} (w : ExtendedHeatedOutgoing.Witness F c.radius B)
-    (hsep : c.separation ≤ Real.exp (-8)) {p : Point} (hp : p ∈ c.extendedDomain.carrier) :
-    ContDiffAt ℝ ∞ (c.extendedf w.coefficients) p ∧ ContDiffAt ℝ ∞ c.U p ∧
-      ContDiffAt ℝ ∞ (c.extendedPi w.coefficients) p :=
-  ⟨c.extendedf_smoothAt w hsep hp, c.U_smoothAt hsep hp.1.1 hp.1.2,
-    (c.extendedProfiles w hsep).pressure_smooth.contDiffAt (c.extendedDomain.isOpen.mem_nhds hp)⟩
-
 theorem extendedE_physical (coef : ℝ → ExtendedHeatedOutgoing.Coeff) {p : Point}
     (hX : 0 < p.1) (hη : p.2 ∈ HeatedOutgoing.parameterDomain) :
     c.extendedE coef p = c.heatedE coef p := by
   unfold extendedE heatedE
   rw [show ExtendedHeatedOutgoing.E F c.radius coef p = HeatedOutgoing.E F c.radius coef p from
     ExtendedHeatedOutgoing.E_eq_physical F c.radius coef p.2 p.1 hη hX]
-
-theorem extendedf_physical (coef : ℝ → ExtendedHeatedOutgoing.Coeff) {p : Point}
-    (hX : 0 < p.1) (hη : p.2 ∈ HeatedOutgoing.parameterDomain) :
-    c.extendedf coef p = c.heatedf coef p := by
-  unfold extendedf heatedf
-  split_ifs
-  · rfl
-  · rw [c.extendedE_physical coef hX hη]
 
 theorem extendedPi_physical (coef : ℝ → ExtendedHeatedOutgoing.Coeff)
     (hsep : c.separation ≤ Real.exp (-8)) {p : Point}
@@ -2520,10 +2175,6 @@ theorem exists_parameter_interval :
   have hp := hV hη
   exact W.controls.extendedDomain_nonnegative hX hp.1.1.2 hp.2 hp.1.2
 
-theorem fields_smooth {p : Point} (hp : p ∈ W.domain.carrier) :
-    ContDiffAt ℝ ∞ W.f p ∧ ContDiffAt ℝ ∞ W.U p ∧ ContDiffAt ℝ ∞ W.Pi p :=
-  W.controls.extended_fields_smoothAt W.heat W.separated hp
-
 theorem E_eq_sqrt_f {p : Point} (hX : 0 < p.1) : W.E p = Real.sqrt (2 * p.1) * W.f p :=
   W.controls.extendedE_eq_sqrt_f W.heat.coefficients W.separated hX
 
@@ -2630,31 +2281,6 @@ theorem E_outgoing_between_patch_and_switch {X eta : ℝ} (hR : W.controls.radiu
     W.controls.radius_pos (W.controls.radius_pos.trans_le hR) hp hK
 
 end Witness
-
-/-- Heat completion imposes a late radius bound on the already selected
-outgoing profile. Any matched continuation beyond that bound gives one
-actual nominal witness, retaining its entrance and ramp parameters. -/
-theorem exists_assembly_threshold {F : Profile} {D : ℝ} (hF : OutgoingProfile.Specification F D) :
-    ∃ R0 : ℝ, 0 < R0 ∧ ∀ (A : AxisStage F) (c : Controls A), R0 ≤ c.radius →
-      c.separation ≤ Real.exp (-8) →
-      (∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F c.debt eta) → Nonempty (Witness F) := by
-  obtain ⟨R0, B, hR0, _hB, hw⟩ := ExtendedHeatedOutgoing.exists_witness F
-  refine ⟨R0, hR0, ?_⟩
-  intro A c hr hsep hs
-  obtain ⟨w⟩ := hw c.radius hr
-  exact ⟨⟨A, c, D, hF, B, w, hsep, hs⟩⟩
-
-theorem exists_assembly_threshold_preserving {F : Profile} {D : ℝ}
-    (hF : OutgoingProfile.Specification F D) :
-    ∃ R0 : ℝ, 0 < R0 ∧ ∀ (A : AxisStage F) (c : Controls A), R0 ≤ c.radius →
-      c.separation ≤ Real.exp (-8) →
-      (∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F c.debt eta) →
-        ∃ W : Witness F, W.axis = A ∧ HEq W.controls c := by
-  obtain ⟨R0, B, hR0, _hB, hw⟩ := ExtendedHeatedOutgoing.exists_witness F
-  refine ⟨R0, hR0, ?_⟩
-  intro A c hr hsep hs
-  obtain ⟨w⟩ := hw c.radius hr
-  exact ⟨⟨A, c, D, hF, B, w, hsep, hs⟩, rfl, HEq.rfl⟩
 
 /-- Retain the cutoff margin from the same analytic input construction;
 later ACT existence uses this margin without rechoosing the axis data. -/

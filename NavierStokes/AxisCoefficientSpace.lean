@@ -176,29 +176,6 @@ theorem iteratedDerivWithin_coefficient (I : Window) (w : ℕ → ℕ → ℝ)
     iteratedDerivWithin m (coefficient I w A n) I.interval x = jet I w A.1 n m x := by
   simpa only [coefficient, Nat.zero_add] using iteratedDerivWithin_jet I w A n 0 m hx
 
-/-- Genuine infinite smoothness on the full compact interval. -/
-theorem contDiffOn_jet (I : Window) (w : ℕ → ℕ → ℝ)
-    (A : CoefficientSpace I w) (n q : ℕ) :
-    ContDiffOn ℝ ∞ (jet I w A.1 n q) I.interval := by
-  apply contDiffOn_of_differentiableOn_deriv
-  intro m hm x hx
-  exact ((hasDerivWithinAt_jet I w A n (q + m) hx).congr_of_mem
-    (fun y hy => iteratedDerivWithin_jet I w A n q m hy) hx).differentiableWithinAt
-
-theorem contDiffOn_coefficient (I : Window) (w : ℕ → ℕ → ℝ)
-    (A : CoefficientSpace I w) (n : ℕ) :
-    ContDiffOn ℝ ∞ (coefficient I w A n) I.interval :=
-  contDiffOn_jet I w A n 0
-
-/-- On the interior these are ordinary smooth real functions on an open
-neighborhood, so an original interval may be placed inside this enlarged one. -/
-theorem contDiffAt_coefficient_interior (I : Window) (w : ℕ → ℕ → ℝ)
-    (A : CoefficientSpace I w) (n : ℕ) {x : ℝ}
-    (hx : x ∈ Ioo I.left I.right) :
-    ContDiffAt ℝ ∞ (coefficient I w A n) x :=
-  ((contDiffOn_coefficient I w A n) x ⟨hx.1.le, hx.2.le⟩).contDiffAt
-    (Icc_mem_nhds hx.1 hx.2)
-
 /-- The inherited norm controls every actual parameter derivative with its weight. -/
 theorem abs_jet_le (I : Window) (w : ℕ → ℕ → ℝ) (A : CoefficientSpace I w)
     (n m : ℕ) (x : ℝ) :
@@ -206,18 +183,6 @@ theorem abs_jet_le (I : Window) (w : ℕ → ℕ → ℝ) (A : CoefficientSpace 
   rw [jet, abs_mul]
   exact mul_le_mul_of_nonneg_left
     (A.1.norm_coe_le_norm ((n, m), I.project x)) (abs_nonneg _)
-
-theorem abs_iteratedDerivWithin_coefficient_le (I : Window) (w : ℕ → ℕ → ℝ)
-    (A : CoefficientSpace I w) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
-    |iteratedDerivWithin m (coefficient I w A n) I.interval x| ≤ |w n m| * ‖A‖ := by
-  rw [iteratedDerivWithin_coefficient I w A n m hx]
-  exact abs_jet_le I w A n m x
-
-/-- Norm convergence controls every derivative uniformly in the parameter. -/
-theorem abs_jet_sub_le (I : Window) (w : ℕ → ℕ → ℝ) (A B : CoefficientSpace I w)
-    (n m : ℕ) (x : ℝ) :
-    |jet I w A.1 n m x - jet I w B.1 n m x| ≤ |w n m| * ‖A - B‖ := by
-  simpa only [Submodule.coe_sub, jet_sub] using abs_jet_le I w (A - B) n m x
 
 /-- For nonzero weights, the normalized actual derivative recovers exactly
 the stored bounded-continuous coordinate. -/
@@ -369,82 +334,10 @@ theorem norm_ofJetFamily_le (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m
     jet_ofJetFamily I w hw J hcont hderiv C hC hbound n m x.property]
   exact (div_le_iff₀ (hw n m)).mpr (hbound n m x x.property)
 
-/-- A smooth coefficient family's genuine iterated derivatives form the
-adjacent derivative chain required by `ofJetFamily`. -/
-theorem hasDerivWithinAt_iterated_smooth (I : Window) (F : ℕ → ℝ → ℝ)
-    (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval) (n m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
-    HasDerivWithinAt (iteratedDerivWithin m (F n) I.interval)
-      (iteratedDerivWithin (m + 1) (F n) I.interval x) I.interval x := by
-  have hd : DifferentiableWithinAt ℝ (iteratedDerivWithin m (F n) I.interval) I.interval x :=
-    (hF n).differentiableOn_iteratedDerivWithin (m := m)
-      (by exact_mod_cast (ENat.natCast_lt_top m))
-      (uniqueDiffOn_Icc I.nondegenerate) x hx
-  simpa only [iteratedDerivWithin_succ] using hd.hasDerivWithinAt
-
-/-- Reverse constructor from actual smooth coefficient functions with
-uniform bounds on all their parameter derivatives. -/
-def ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
-    (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
-    (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ n m x, x ∈ I.interval →
-      |iteratedDerivWithin m (F n) I.interval x| ≤ C * w n m) : CoefficientSpace I w :=
-  ofJetFamily I w hw (fun n m => iteratedDerivWithin m (F n) I.interval)
-    (fun n m => (hF n).continuousOn_iteratedDerivWithin (m := m)
-      (by exact_mod_cast (ENat.natCast_lt_top m).le)
-      (uniqueDiffOn_Icc I.nondegenerate))
-    (fun n m _ hx => hasDerivWithinAt_iterated_smooth I F hF n m hx) C hC hbound
-
-theorem jet_ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
-    (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
-    (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ n m x, x ∈ I.interval →
-      |iteratedDerivWithin m (F n) I.interval x| ≤ C * w n m)
-    (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
-    jet I w (ofSmoothFamily I w hw F hF C hC hbound).1 n m x =
-      iteratedDerivWithin m (F n) I.interval x := by
-  unfold ofSmoothFamily
-  exact jet_ofJetFamily I w hw _ _ _ C hC hbound n m hx
-
-theorem coefficient_ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
-    (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
-    (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ n m x, x ∈ I.interval →
-      |iteratedDerivWithin m (F n) I.interval x| ≤ C * w n m)
-    (n : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
-    coefficient I w (ofSmoothFamily I w hw F hF C hC hbound) n x = F n x := by
-  simpa only [coefficient, iteratedDerivWithin_zero] using
-    jet_ofSmoothFamily I w hw F hF C hC hbound n 0 hx
-
-theorem norm_ofSmoothFamily_le (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
-    (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
-    (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ n m x, x ∈ I.interval →
-      |iteratedDerivWithin m (F n) I.interval x| ≤ C * w n m) :
-    ‖ofSmoothFamily I w hw F hF C hC hbound‖ ≤ C := by
-  unfold ofSmoothFamily
-  exact norm_ofJetFamily_le I w hw _ _ _ C hC hbound
-
 /-- The specific space in GAX.2, with the manuscript's exact positive weights
 when `ε>0`. Completeness and normed vector-space structures are inherited. -/
 abbrev AxisSpace (I : Window) (ε : ℝ) :=
   CoefficientSpace I (AxisWeightEstimates.weight ε)
-
-/-- The concrete space is a complete normed space of actual smooth functions. -/
-theorem axisSpace_complete (I : Window) (ε : ℝ) : CompleteSpace (AxisSpace I ε) :=
-  inferInstance
-
-theorem axisSpace_smooth (I : Window) (ε : ℝ) (A : AxisSpace I ε) (n : ℕ) :
-    ContDiffOn ℝ ∞ (coefficient I (AxisWeightEstimates.weight ε) A n) I.interval :=
-  contDiffOn_coefficient I (AxisWeightEstimates.weight ε) A n
-
-/-- Each actual derivative is controlled by exactly the printed weight. -/
-theorem axisSpace_derivative_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
-    |iteratedDerivWithin m (coefficient I (AxisWeightEstimates.weight ε) A n) I.interval x| ≤
-      AxisWeightEstimates.weight ε n m * ‖A‖ := by
-  simpa only [abs_of_pos (AxisWeightEstimates.weight_pos hε n m)] using
-    abs_iteratedDerivWithin_coefficient_le I (AxisWeightEstimates.weight ε) A n m hx
 
 /-- The exact manuscript norm, with actual derivatives in its quotient. -/
 theorem axisSpace_norm_le_iff (I : Window) {ε : ℝ} (hε : 0 < ε)

@@ -162,23 +162,11 @@ def Atlas.StateOverlap {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
     StateOn (PhysicalMeanDomain.slowDomain (overlap h U n m))
       (bandChartEquiv h n m k) (bandVelocityScale h n m) (bandScale n m) u u n m
 
-theorem Atlas.StateOverlap.radial {h : ℝ} {N Δ : ℕ} {A : Atlas h N Δ}
-    {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) :
-    A.OverlapLaw U (CoordinateAlgebra.A h) u.mean.radial := by
-  intro n hn m hm k hk x hx
-  exact (H n hn m hm k hk).mean.radial x hx
-
 theorem Atlas.StateOverlap.angular {h : ℝ} {N Δ : ℕ} {A : Atlas h N Δ}
     {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) :
     A.OverlapLaw U (CoordinateAlgebra.A h) u.mean.angular := by
   intro n hn m hm k hk x hx
   exact (H n hn m hm k hk).mean.angular x hx
-
-theorem Atlas.StateOverlap.axial {h : ℝ} {N Δ : ℕ} {A : Atlas h N Δ}
-    {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) :
-    A.OverlapLaw U (CoordinateAlgebra.A h) u.mean.axial := by
-  intro n hn m hm k hk x hx
-  exact (H n hn m hm k hk).mean.axial x hx
 
 theorem velocityScale_square (h : ℝ) (n m : ℕ) :
     bandVelocityScale h n m * bandVelocityScale h n m =
@@ -192,14 +180,8 @@ theorem Atlas.StateOverlap.pressure {h : ℝ} {N Δ : ℕ} {A : Atlas h N Δ}
   intro n hn m hm k hk x hx
   simpa only [velocityScale_square] using (H n hn m hm k hk).pressure x hx
 
-noncomputable def Atlas.radialFamily {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
-    {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) := A.family H.radial
-
 noncomputable def Atlas.angularFamily {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
     {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) := A.family H.angular
-
-noncomputable def Atlas.axialFamily {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
-    {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) := A.family H.axial
 
 noncomputable def Atlas.pressureFamily {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
     {U : Set Plane} {u : CorrectionState.State Point} (H : A.StateOverlap U u) := A.family H.pressure
@@ -215,14 +197,8 @@ theorem initialized_overlap (B N0 N : ℕ) :
   intro n hn m hm k hk
   exact ActualInitialCoherence.initialized_on_overlap B N0 n m k hk
 
-noncomputable def initialRadialFamily (B N0 N : ℕ) :=
-  (initialAtlas N).radialFamily (initialized_overlap B N0 N)
-
 noncomputable def initialAngularFamily (B N0 N : ℕ) :=
   (initialAtlas N).angularFamily (initialized_overlap B N0 N)
-
-noncomputable def initialAxialFamily (B N0 N : ℕ) :=
-  (initialAtlas N).axialFamily (initialized_overlap B N0 N)
 
 noncomputable def initialPressureFamily (B N0 N : ℕ) :=
   (initialAtlas N).pressureFamily (initialized_overlap B N0 N)
@@ -266,45 +242,17 @@ theorem initial_nativeJets_of_class {α : ℝ} {f : Scalar}
   intro n hn
   simpa only [one_mul, pow_one] using slowScale_le_S (hN.trans hn)
 
-theorem initialRadial_nativeJets (B N0 N : ℕ) (hN : 1 ≤ N) :
-    PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (19 / 10))
-      (initialRadialFamily B N0 N).native :=
-  initial_nativeJets_of_class (initial_mean_moving B N0).radial
-    (ActualInitialMean.initial_cumulative_bounds B N0).velocity.radial N hN
-
 theorem initialAngular_nativeJets (B N0 N : ℕ) (hN : 1 ≤ N) :
     PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (9 / 10))
       (initialAngularFamily B N0 N).native :=
   initial_nativeJets_of_class (initial_mean_moving B N0).angular
     (ActualInitialMean.initial_cumulative_bounds B N0).velocity.angular N hN
 
-theorem initialAxial_nativeJets (B N0 N : ℕ) (hN : 1 ≤ N) :
-    PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (9 / 10))
-      (initialAxialFamily B N0 N).native :=
-  initial_nativeJets_of_class (initial_mean_moving B N0).axial
-    (ActualInitialMean.initial_cumulative_bounds B N0).velocity.axial N hN
-
 theorem initialPressure_nativeJets (B N0 N : ℕ) (hN : 1 ≤ N) :
     PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (9 / 10))
       (initialPressureFamily B N0 N).native :=
   initial_nativeJets_of_class (initial_pressure_moving B N0)
     (ActualInitialMean.initial_cumulative_bounds B N0).pressure N hN
-
-theorem initialAngular_field_eq (B N0 N n : ℕ) (hn : N ≤ n) {w : SpaceTime}
-    (ht : w ∈ PhysicalWaveSum.preterminal)
-    (hu : (PhysicalMeanJetBounds.graph h n ((initialAtlas N).gap n) w).2.1 ∈ standardRegion.carrier) :
-    (initialAngularFamily B N0 N).field w = ChartScales.Q n ^ (-CoordinateAlgebra.A h) *
-      (ActualInitialCoherence.initialized B N0).mean.angular n
-        (PhysicalMeanJetBounds.graph h n ((initialAtlas N).gap n) w) :=
-  (initialAngularFamily B N0 N).field_eq n hn ht hu
-
-theorem initialPressure_field_eq (B N0 N n : ℕ) (hn : N ≤ n) {w : SpaceTime}
-    (ht : w ∈ PhysicalWaveSum.preterminal)
-    (hu : (PhysicalMeanJetBounds.graph h n ((initialAtlas N).gap n) w).2.1 ∈ standardRegion.carrier) :
-    (initialPressureFamily B N0 N).field w = ChartScales.Q n ^ (-(2 * CoordinateAlgebra.A h)) *
-      (ActualInitialCoherence.initialized B N0).pressure n
-        (PhysicalMeanJetBounds.graph h n ((initialAtlas N).gap n) w) :=
-  (initialPressureFamily B N0 N).field_eq n hn ht hu
 
 /-! ## Scalar stream overlap from the actual primitive operators -/
 
@@ -663,11 +611,6 @@ theorem stage_transport (j : ℕ) (n : ℕ) (hn : N ≤ n) (m : ℕ) (hm : N ≤
   · exact D.rank_geometry j
   · exact D.waves n hn m hm k hk j
 
-noncomputable def radialFamily (j : ℕ) := D.atlas.radialFamily (D.state_overlap j)
-noncomputable def angularFamily (j : ℕ) := D.atlas.angularFamily (D.state_overlap j)
-noncomputable def axialFamily (j : ℕ) := D.atlas.axialFamily (D.state_overlap j)
-noncomputable def pressureFamily (j : ℕ) := D.atlas.pressureFamily (D.state_overlap j)
-
 noncomputable def temporalScalar (_D : CycleData G N Δ p c seed U) (j : ℕ) : Scalar :=
   VariableGaugeMean.temporalPotential (p j).gauge (p j).timeExponent (p j).commonIndex c
     ((p j).afterSigned (CycleState.iterate p c seed j).coefficients c (CycleState.iterate p c seed j).state)
@@ -847,15 +790,6 @@ theorem Atlas.physical_add {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
   · simp only [Atlas.physical, dite_eq_left hz, Pi.add_apply, mul_add]
   · simp only [Atlas.physical, dite_eq_right hz, Pi.add_apply, zero_add]
 
-theorem Atlas.physical_sub {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
-    (U : Set Plane) (d : ℝ) (f g : Scalar) :
-    A.physical U d (f - g) = A.physical U d f - A.physical U d g := by
-  classical
-  funext z
-  by_cases hz : ∃ n, A.Valid U z n
-  · simp only [Atlas.physical, dite_eq_left hz, Pi.sub_apply, mul_sub]
-  · simp only [Atlas.physical, dite_eq_right hz, Pi.sub_apply, sub_self]
-
 noncomputable def initialStreamFamily (B N0 N : ℕ) :=
   (initialAtlas N).family ((initialTemporal_overlap B N0 N).add (initialRank_overlap B N0 N))
 
@@ -863,12 +797,6 @@ theorem initialStream_moving (B N0 : ℕ) :
     GaugeMomentBalances.MovingField standardRegion commonGauge.radial.inner commonGauge.radial.outer
       (initialTemporalScalar B N0 + initialRankScalar B N0) :=
   MeanStateRegularity.MovingField.add (initialTemporal_moving B N0) (initialRank_moving B N0)
-
-theorem initialStream_nativeJets (B N0 N : ℕ) (hN : 1 ≤ N) :
-    PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (1 - ChartScales.kappa))
-      (initialStreamFamily B N0 N).native :=
-  initial_nativeJets_of_class (initialStream_moving B N0)
-    ((initialTemporal_class B N0).add (initialRank_class B N0)) N hN
 
 namespace CycleData
 
@@ -898,10 +826,6 @@ theorem angularIncrement_native (j : ℕ) :
   change (_ + _) + _ - _ = _
   abel
 
-theorem pressureIncrement_native (j : ℕ) :
-    (D.pressureIncrementFamily j).native = (CycleState.iterate p c seed (j+1)).state.pressure -
-      (CycleState.iterate p c seed j).state.pressure := rfl
-
 theorem angularIncrement_moving (j : ℕ) :
     GaugeMomentBalances.MovingField U G.inner G.outer (D.angularIncrementFamily j).native :=
   MeanStateRegularity.MovingField.sub (D.primitives (j+1)).mean.angular (D.primitives j).mean.angular
@@ -924,25 +848,6 @@ section RunJets
 
 variable {B N0 N : ℕ} {p : ℕ → CycleParameters (ActualInitialization.Index B N0)}
     (H : InitialCycleInput B N0 N p)
-
-theorem cycleAngular_nativeJets (j : ℕ) (hN : 1 ≤ N)
-    (HC : CorrectionState.CumulativeBounds ActualInitialMean.strip
-      (CycleState.iterate p (commonContext B) (ActualInitialization.initialCycleState B N0) j).state) :
-    PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (9 / 10))
-      ((initialCycleData H).angularFamily j).native :=
-  initial_nativeJets_of_class ((initialCycleData H).primitives j).mean.angular HC.velocity.angular N hN
-
-theorem cyclePressure_nativeJets (j : ℕ) (hN : 1 ≤ N)
-    (HC : CorrectionState.CumulativeBounds ActualInitialMean.strip
-      (CycleState.iterate p (commonContext B) (ActualInitialization.initialCycleState B N0) j).state) :
-    PhysicalMeanJetBounds.NativeJets N standardRegion.carrier (h * (9 / 10))
-      ((initialCycleData H).pressureFamily j).native := by
-  have hs : (VariableGaugeMean.reconstructState initialGeometry.gauge (commonContext B)
-      (ActualInitialization.initialCycleState B N0).state).pressure =
-      (ActualInitialization.initialCycleState B N0).state.pressure := by
-    rw [initialGeometry_gauge]
-    rfl
-  exact initial_nativeJets_of_class ((initialCycleData H).pressure_moving hs j) HC.pressure N hN
 
 theorem angularIncrement_nativeJets (j : ℕ) (hN : 1 ≤ N) {α : ℝ}
     (HT : MeanIncrementBounds.IncrementBounds ActualInitialMean.strip α
@@ -992,28 +897,6 @@ theorem Atlas.field_on_chart {h d : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
   rw [(A.family H).field_eq n hn ht hu]
   change ChartScales.Q n ^ (-d) * f n (PhysicalMeanJetBounds.graph h n (A.gap n) w) = _
   rw [hc]
-
-theorem Atlas.stream_curl {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
-    {U : Set Plane} (hU : IsOpen U) {f : Scalar}
-    (H : A.OverlapLaw U (CoordinateAlgebra.A h - 1 / 2) f)
-    (hf : ∀ n ≥ N, ContDiffOn ℝ ∞ (f n) (PhysicalMeanDomain.slowDomain U))
-    {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ) (hn : N ≤ n)
-    {w : SpaceTime} (ht : w ∈ PhysicalWaveSum.preterminal)
-    (hu : (PhysicalMeanJetBounds.graph h n (A.gap n) w).2.1 ∈ U)
-    (hw : w ∈ ActualMeanPotentialRealization.cartesianDomain a j) :
-    SpatialCurl.spatialCurl (A.family H).angularField w =
-      let G := PhysicalResidualBridge.commonGraph (ChartScales.Q n) h (A.index n)
-      CyclePhysicalPrefixes.polarVelocityMap a j
-        (CyclePhysicalPrefixes.velocityMap G (ActualMeanPotentialRealization.meridional G (f n))) w := by
-  have hc := ActualMeanPotentialRealization.coherent_angularField_curl ha j (A.family H)
-    hU n hn ht hu hw ((hf n hn).contDiffAt ((PhysicalMeanDomain.slowDomain_open hU).mem_nhds hu))
-  change SpatialCurl.spatialCurl (A.family H).angularField w =
-    CyclePhysicalPrefixes.polarVelocityMap a j (CyclePhysicalPrefixes.velocityMap
-      (PhysicalResidualBridge.commonGraph (ChartScales.Q n) h (ChartScales.nativeIndex h n - A.gap n))
-      (ActualMeanPotentialRealization.meridional
-        (PhysicalResidualBridge.commonGraph (ChartScales.Q n) h (ChartScales.nativeIndex h n - A.gap n))
-        (f n))) w at hc
-  simpa only [A.index_eq hn] using hc
 
 theorem Atlas.angular_field {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
     {U : Set Plane} {f : Scalar} (H : A.OverlapLaw U (CoordinateAlgebra.A h) f)
@@ -1071,19 +954,6 @@ theorem Atlas.family_add_angular {h d : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
   simp only [PhysicalMeanJetBounds.CoherentFamily.angularField, A.family_add_field Hf Hg,
     Pi.add_apply, add_smul]
 
-theorem Atlas.family_sub_field {h d : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
-    {U : Set Plane} {f g : Scalar} (Hf : A.OverlapLaw U d f) (Hg : A.OverlapLaw U d g) :
-    (A.family (Hf.sub Hg)).field = (A.family Hf).field - (A.family Hg).field := by
-  funext w
-  exact congrFun (A.physical_sub U d f g) (PhysicalMeanJetBounds.physicalPoint h w)
-
-theorem Atlas.family_sub_angular {h d : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
-    {U : Set Plane} {f g : Scalar} (Hf : A.OverlapLaw U d f) (Hg : A.OverlapLaw U d g) :
-    (A.family (Hf.sub Hg)).angularField = (A.family Hf).angularField - (A.family Hg).angularField := by
-  funext w
-  simp only [PhysicalMeanJetBounds.CoherentFamily.angularField, A.family_sub_field Hf Hg,
-    Pi.sub_apply, sub_smul]
-
 theorem initialStream_angularField (B N0 N : ℕ) :
     (initialStreamFamily B N0 N).angularField =
       (initialTemporalFamily B N0 N).angularField + (initialRankFamily B N0 N).angularField :=
@@ -1098,15 +968,6 @@ variable {ι : Type} {G : CycleStateCoherence.Geometry} {N Δ : ℕ}
 theorem stream_angularField (j : ℕ) :
     (D.streamFamily j).angularField = (D.temporalFamily j).angularField + (D.rankFamily j).angularField :=
   D.atlas.family_add_angular (D.temporalScalar_overlap j) (D.rankScalar_overlap j)
-
-theorem angularIncrement_angularField (j : ℕ) :
-    (D.angularIncrementFamily j).angularField =
-      (D.angularFamily (j+1)).angularField - (D.angularFamily j).angularField :=
-  D.atlas.family_sub_angular (D.state_overlap (j+1)).angular (D.state_overlap j).angular
-
-theorem pressureIncrement_field (j : ℕ) :
-    (D.pressureIncrementFamily j).field = (D.pressureFamily (j+1)).field - (D.pressureFamily j).field :=
-  D.atlas.family_sub_field (D.state_overlap (j+1)).pressure (D.state_overlap j).pressure
 
 end CycleData
 

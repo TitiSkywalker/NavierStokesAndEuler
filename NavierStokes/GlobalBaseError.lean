@@ -138,20 +138,6 @@ theorem error_jetRate (upper : ℝ) (B : ℕ)
     exact mul_nonneg hC (Real.rpow_nonneg
       (cartesian_q_pos F.data.h_pos F.data.h_lt_half htz).le r)
 
-theorem error_allJetsFlat (upper : ℝ) (B : ℕ)
-    (hupper : BaseExterior.nominalExteriorRadius W ≤ upper)
-    {l : Filter SpaceTime} {K : Set SpaceTime} (hK : IsCompact K)
-    (hcarrier : ∀ᶠ z in l, z ∈ K) (ht : ∀ᶠ z in l, z.1 < 1)
-    (hq : Tendsto (fun z => (cartesianChart F.data.h z).1) l (𝓝 0)) :
-    ResidualStability.AllJetsFlat l (fun z => (cartesianChart F.data.h z).1)
-      (FinalSlowBase.error H v upper B) := by
-  intro m N
-  obtain ⟨C, hC, hb⟩ := error_jetRate H v upper B hupper hK hcarrier ht hq m N (Nat.cast_nonneg N)
-  refine ⟨C, hC, ?_⟩
-  filter_upwards [ht, hb] with z htz hbz
-  simpa only [abs_norm, abs_of_pos (cartesian_q_pos F.data.h_pos F.data.h_lt_half htz),
-    Real.rpow_natCast] using hbz
-
 end FixedSchedule
 
 /-! ## The joint past filter at the physical origin -/
@@ -188,53 +174,8 @@ theorem error_joint_jetRate (upper : ℝ) (B : ℕ)
   error_jetRate H v upper B hupper (isCompact_closedBall _ _) originPast_in_compact
     originPast_before (originPast_q_tendsto_zero F.data.h_pos F.data.h_lt_half) m r hr
 
-theorem error_joint_allJetsFlat (upper : ℝ) (B : ℕ)
-    (hupper : BaseExterior.nominalExteriorRadius W ≤ upper) :
-    ResidualStability.AllJetsFlat originPast (fun z => (cartesianChart F.data.h z).1)
-      (FinalSlowBase.error H v upper B) :=
-  error_allJetsFlat H v upper B hupper (isCompact_closedBall _ _) originPast_in_compact
-    originPast_before (originPast_q_tendsto_zero F.data.h_pos F.data.h_lt_half)
-
-/-- Full joint vanishing of all actual error jets at `(1,0)` from the past,
-with no bounded-similarity-radius premise. -/
-theorem error_vanishingJointJets (upper : ℝ) (B : ℕ)
-    (hupper : BaseExterior.nominalExteriorRadius W ≤ upper) :
-    JointResidualLimits.VanishingJointJets (FinalSlowBase.error H v upper B) := by
-  intro m
-  exact SimilarityApproach.jet_tendsto_zero
-    (error_joint_jetRate H v upper B hupper m 1 zero_le_one)
-    (originPast_q_tendsto_zero F.data.h_pos F.data.h_lt_half)
-
 end JointOrigin
 
 /-! ## One actual profile and one fixed enlarged schedule -/
-
-/-- The enlargement depends only on the originally selected profile and
-the supplied constant, never on the physical point, derivative order, or `q`. -/
-noncomputable def actualUpper (upper : ℝ) : ℝ :=
-  max upper (BaseExterior.nominalExteriorRadius FinalSlowBase.actualProfile.nominal)
-
-noncomputable def actualError (upper : ℝ) (B : ℕ) : VelocityField :=
-  FinalSlowBase.error FinalSlowBase.actualProfile.certificate FinalSlowBase.actualProfile.modulation
-    (actualUpper upper) B
-
-theorem actual_error_joint_jetRate (upper : ℝ) (B m : ℕ) (r : ℝ) (hr : 0 ≤ r) :
-    DiagonalResidual.JetRate originPast
-      (fun z => (cartesianChart FinalSlowBase.actualProfile.outgoing.data.h z).1)
-      (actualError upper B) m r :=
-  error_joint_jetRate FinalSlowBase.actualProfile.certificate FinalSlowBase.actualProfile.modulation
-    (actualUpper upper) B (le_max_right _ _) m r hr
-
-theorem actual_error_joint_allJetsFlat (upper : ℝ) (B : ℕ) :
-    ResidualStability.AllJetsFlat originPast
-      (fun z => (cartesianChart FinalSlowBase.actualProfile.outgoing.data.h z).1)
-      (actualError upper B) :=
-  error_joint_allJetsFlat FinalSlowBase.actualProfile.certificate FinalSlowBase.actualProfile.modulation
-    (actualUpper upper) B (le_max_right _ _)
-
-theorem actual_error_vanishingJointJets (upper : ℝ) (B : ℕ) :
-    JointResidualLimits.VanishingJointJets (actualError upper B) :=
-  error_vanishingJointJets FinalSlowBase.actualProfile.certificate FinalSlowBase.actualProfile.modulation
-    (actualUpper upper) B (le_max_right _ _)
 
 end NavierStokes.GlobalBaseError

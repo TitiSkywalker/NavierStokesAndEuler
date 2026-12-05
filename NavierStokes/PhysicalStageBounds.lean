@@ -171,48 +171,6 @@ structure MeanData (h degree : ℝ) where
   slow_growth : ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, ∀ n ≥ firstBand, slow n ≤ C * ChartScales.S n ^ p
   native_class : PhysicalMeanDomain.LocalBandJets region (ChartScales.epsilon h) slow alpha family.native
 
-theorem MeanData.nativeJets {h degree : ℝ} (M : MeanData h degree) :
-    PhysicalMeanJetBounds.NativeJets M.firstBand M.region (h * M.alpha) M.family.native := by
-  obtain ⟨C, hC, p, hp⟩ := M.slow_growth
-  exact PhysicalMeanJetBounds.NativeJets.of_localBandJets M.native_class
-    (fun _ _ => rfl) M.slow_nonneg hC hp
-
-theorem MeanData.field_smooth {h degree qbig : ℝ} (M : MeanData h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) :
-    ContDiffOn ℝ ∞ M.family.field (CutStageEstimates.physicalSublevel h qbig) := by
-  apply (M.family.field_smooth hh hh1 M.lower_pos M.radii_lt M.region_open
-    M.region_covers M.smooth M.support).mono
-  intro w hw
-  exact ⟨hw.1, hw.2.trans_le hq⟩
-
-theorem MeanData.angular_smooth {h degree qbig : ℝ} (M : MeanData h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) :
-    ContDiffOn ℝ ∞ M.family.angularField (CutStageEstimates.physicalSublevel h qbig) := by
-  apply (M.family.angularField_smooth hh hh1 M.lower_pos M.radii_lt M.region_open
-    M.region_covers M.smooth M.support).mono
-  intro w hw
-  exact ⟨hw.1, hw.2.trans_le hq⟩
-
-theorem MeanData.field_bound {h degree qbig : ℝ} (M : MeanData h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m M.family.field w‖ ≤
-        C * PhysicalWaveSum.physicalQ h w ^ (h * M.alpha - PhysicalMeanJetBounds.loss degree m) := by
-  obtain ⟨C, hC, hb⟩ := M.family.field_jet_bound hh hh1 M.lower_pos M.radii_lt M.band_four
-    M.region_open M.region_covers M.smooth M.support M.nativeJets m
-  exact ⟨C, hC, fun w hw hq1 => hb w hw.1 (abs_time_le_one hh hh1 hw.1 hq1) (hw.2.le.trans hq)⟩
-
-theorem MeanData.angular_bound {h degree qbig : ℝ} (M : MeanData h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m M.family.angularField w‖ ≤
-        C * PhysicalWaveSum.physicalQ h w ^ (h * M.alpha - PhysicalMeanJetBounds.loss degree m) := by
-  obtain ⟨C, hC, hb⟩ := M.family.angularField_jet_bound hh hh1 M.lower_pos M.radii_lt M.band_four
-    M.region_open M.region_covers M.smooth M.support M.nativeJets m
-  exact ⟨C, hC, fun w hw hq1 => hb w hw.1 (abs_time_le_one hh hh1 hw.1 hq1) (hw.2.le.trans hq)⟩
-
 section GainComparison
 
 private theorem norm_bound_mono_loss {E : Type*} [NormedAddCommGroup E] {v : E}
@@ -251,32 +209,6 @@ theorem WaveData.pressure_bound_with_gain (W : WaveData h D I K Unit)
   unfold PhysicalClassBounds.physicalLoss
   linarith
 
-theorem MeanData.field_bound_with_gain {degree qbig : ℝ} (M : MeanData h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand)
-    (hg : g ≤ h * M.alpha + delta) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m M.family.field w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^
-        (g - (PhysicalMeanJetBounds.loss degree m + delta)) := by
-  obtain ⟨C, hC, hb⟩ := M.field_bound hh hh1 hq m
-  refine ⟨C, hC, fun w hw hq1 => (hb w hw hq1).trans ?_⟩
-  exact mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hq1
-      (by linarith)) hC
-
-theorem MeanData.angular_bound_with_gain {degree qbig : ℝ} (M : MeanData h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand)
-    (hg : g ≤ h * M.alpha + delta) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m M.family.angularField w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^
-        (g - (PhysicalMeanJetBounds.loss degree m + delta)) := by
-  obtain ⟨C, hC, hb⟩ := M.angular_bound hh hh1 hq m
-  refine ⟨C, hC, fun w hw hq1 => (hb w hw hq1).trans ?_⟩
-  exact mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hq1
-      (by linarith)) hC
-
 end GainComparison
 
 section Assembly
@@ -286,10 +218,6 @@ variable {h : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {I K : 
 noncomputable def potentialIncrement (W : WaveData h D I K (Fin 3))
     (M : MeanData h (CoordinateAlgebra.A h - 1 / 2)) : VelocityField :=
   fun w => W.vector w + M.family.angularField w
-
-noncomputable def pressureIncrement (W : WaveData h D I K Unit)
-    (M : MeanData h (2 * CoordinateAlgebra.A h)) : PressureField :=
-  fun w => W.pressure w + M.family.field w
 
 /-- These losses depend only on fixed physical parameters and jet order.
 The five offsets are fixed once for the whole stage sequence. -/
@@ -312,62 +240,6 @@ private theorem norm_add_jet_le {E V : Type*} [NormedAddCommGroup E] [NormedSpac
   rw [fun_iteratedFDeriv_add_apply (hf.of_le (nat_le_infty m)) (hg.of_le (nat_le_infty m))]
   exact norm_add_le _ _
 
-theorem potentialIncrement_smooth {qbig : ℝ} (W : WaveData h D I K (Fin 3))
-    (M : MeanData h (CoordinateAlgebra.A h - 1 / 2)) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hq : qbig ≤ ChartScales.Q M.firstBand) :
-    ContDiffOn ℝ ∞ (potentialIncrement W M) (CutStageEstimates.physicalSublevel h qbig) :=
-  ((W.vector_smooth hh hh1).mono inter_subset_left).add (M.angular_smooth hh hh1 hq)
-
-theorem pressureIncrement_smooth {qbig : ℝ} (W : WaveData h D I K Unit)
-    (M : MeanData h (2 * CoordinateAlgebra.A h)) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hq : qbig ≤ ChartScales.Q M.firstBand) :
-    ContDiffOn ℝ ∞ (pressureIncrement W M) (CutStageEstimates.physicalSublevel h qbig) :=
-  ((W.pressure_smooth hh hh1).mono inter_subset_left).add (M.field_smooth hh hh1 hq)
-
-theorem potentialIncrement_bound {qbig g waveOffset meanOffset : ℝ}
-    (W : WaveData h D I K (Fin 3)) (M : MeanData h (CoordinateAlgebra.A h - 1 / 2))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand)
-    (hwave : g ≤ h * W.alpha + W.shift + waveOffset)
-    (hmean : g ≤ h * M.alpha + meanOffset) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m (potentialIncrement W M) w‖ ≤
-        C * PhysicalWaveSum.physicalQ h w ^ (g - potentialLoss h waveOffset meanOffset m) := by
-  obtain ⟨C₁, hC₁, h₁⟩ := W.vector_bound_with_gain hh hh1 hwave m
-  obtain ⟨C₂, hC₂, h₂⟩ := M.angular_bound_with_gain hh hh1 hq hmean m
-  refine ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun w hw hq1 => ?_⟩
-  have hpos := PhysicalWaveSum.physicalQ_pos hh hh1 hw.1
-  have ha := norm_bound_mono_loss (l₂ := potentialLoss h waveOffset meanOffset m)
-    hC₁ hpos hq1 (le_max_left _ _) (h₁ w hw.1 hq1)
-  have hb := norm_bound_mono_loss (l₂ := potentialLoss h waveOffset meanOffset m)
-    hC₂ hpos hq1 (le_max_right _ _) (h₂ w hw hq1)
-  have hsa := (W.vector_smooth hh hh1).contDiffAt (PhysicalWaveSum.preterminal_open.mem_nhds hw.1)
-  have hsb := (M.angular_smooth hh hh1 hq).contDiffAt
-    ((CutStageEstimates.physicalSublevel_open hh hh1 qbig).mem_nhds hw)
-  exact (norm_add_jet_le hsa hsb m).trans ((add_le_add ha hb).trans_eq (by ring))
-
-theorem pressureIncrement_bound {qbig g waveOffset meanOffset : ℝ}
-    (W : WaveData h D I K Unit) (M : MeanData h (2 * CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand)
-    (hwave : g ≤ h * W.alpha + W.shift + waveOffset)
-    (hmean : g ≤ h * M.alpha + meanOffset) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m (pressureIncrement W M) w‖ ≤
-        C * PhysicalWaveSum.physicalQ h w ^ (g - pressureLoss h waveOffset meanOffset m) := by
-  obtain ⟨C₁, hC₁, h₁⟩ := W.pressure_bound_with_gain hh hh1 hwave m
-  obtain ⟨C₂, hC₂, h₂⟩ := M.field_bound_with_gain hh hh1 hq hmean m
-  refine ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun w hw hq1 => ?_⟩
-  have hpos := PhysicalWaveSum.physicalQ_pos hh hh1 hw.1
-  have ha := norm_bound_mono_loss (l₂ := pressureLoss h waveOffset meanOffset m)
-    hC₁ hpos hq1 (le_max_left _ _) (h₁ w hw.1 hq1)
-  have hb := norm_bound_mono_loss (l₂ := pressureLoss h waveOffset meanOffset m)
-    hC₂ hpos hq1 (le_max_right _ _) (h₂ w hw hq1)
-  have hsa := (W.pressure_smooth hh hh1).contDiffAt (PhysicalWaveSum.preterminal_open.mem_nhds hw.1)
-  have hsb := (M.field_smooth hh hh1 hq).contDiffAt
-    ((CutStageEstimates.physicalSublevel_open hh hh1 qbig).mem_nhds hw)
-  exact (norm_add_jet_le hsa hsb m).trans ((add_le_add ha hb).trans_eq (by ring))
-
 end Assembly
 
 section InitializedStages
@@ -384,73 +256,11 @@ noncomputable def addBaseAtZero (base : X → V) (increments : ℕ → X → V) 
   funext x
   simp [addBaseAtZero]
 
-theorem addBaseAtZero_pos (base : X → V) (increments : ℕ → X → V) {j : ℕ} (hj : 1 ≤ j) :
-    addBaseAtZero base increments j = increments j := by
-  funext x
-  simp only [addBaseAtZero, ite_eq_right (by omega : j ≠ 0)]
-
 end InitializedStages
 
 section Sequences
 
 variable {h qbig : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {I K : Type*}
-
-noncomputable def potentialStages (base : VelocityField)
-    (W : ℕ → WaveData h D I K (Fin 3))
-    (M : ℕ → MeanData h (CoordinateAlgebra.A h - 1 / 2)) : ℕ → VelocityField :=
-  addBaseAtZero base (fun j => potentialIncrement (W j) (M j))
-
-noncomputable def directStages (M : ℕ → MeanData h (CoordinateAlgebra.A h)) : ℕ → VelocityField :=
-  fun j => (M j).family.angularField
-
-noncomputable def pressureStages (base : PressureField)
-    (W : ℕ → WaveData h D I K Unit)
-    (M : ℕ → MeanData h (2 * CoordinateAlgebra.A h)) : ℕ → PressureField :=
-  addBaseAtZero base (fun j => pressureIncrement (W j) (M j))
-
-theorem potentialStages_zero (base : VelocityField)
-    (W : ℕ → WaveData h D I K (Fin 3)) (M : ℕ → MeanData h (CoordinateAlgebra.A h - 1 / 2)) :
-    potentialStages base W M 0 = fun w => base w + ((W 0).vector w + (M 0).family.angularField w) :=
-  addBaseAtZero_zero _ _
-
-theorem pressureStages_zero (base : PressureField)
-    (W : ℕ → WaveData h D I K Unit) (M : ℕ → MeanData h (2 * CoordinateAlgebra.A h)) :
-    pressureStages base W M 0 = fun w => base w + ((W 0).pressure w + (M 0).family.field w) :=
-  addBaseAtZero_zero _ _
-
-theorem potentialStages_smooth (base : VelocityField)
-    (W : ℕ → WaveData h D I K (Fin 3)) (M : ℕ → MeanData h (CoordinateAlgebra.A h - 1 / 2))
-    (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hbase : ContDiffOn ℝ ∞ base (CutStageEstimates.physicalSublevel h qbig))
-    (hq : ∀ j, qbig ≤ ChartScales.Q (M j).firstBand) :
-    ∀ j, ContDiffOn ℝ ∞ (potentialStages base W M j) (CutStageEstimates.physicalSublevel h qbig) := by
-  intro j
-  have hs := potentialIncrement_smooth (W j) (M j) hh hh1 (hq j)
-  by_cases hj : j = 0
-  · subst j
-    exact hbase.add hs
-  · rw [potentialStages, addBaseAtZero_pos _ _ (by omega : 1 ≤ j)]
-    exact hs
-
-theorem pressureStages_smooth (base : PressureField)
-    (W : ℕ → WaveData h D I K Unit) (M : ℕ → MeanData h (2 * CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hbase : ContDiffOn ℝ ∞ base (CutStageEstimates.physicalSublevel h qbig))
-    (hq : ∀ j, qbig ≤ ChartScales.Q (M j).firstBand) :
-    ∀ j, ContDiffOn ℝ ∞ (pressureStages base W M j) (CutStageEstimates.physicalSublevel h qbig) := by
-  intro j
-  have hs := pressureIncrement_smooth (W j) (M j) hh hh1 (hq j)
-  by_cases hj : j = 0
-  · subst j
-    exact hbase.add hs
-  · rw [pressureStages, addBaseAtZero_pos _ _ (by omega : 1 ≤ j)]
-    exact hs
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem directStages_smooth (M : ℕ → MeanData h (CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : ∀ j, qbig ≤ ChartScales.Q (M j).firstBand) :
-    ∀ j, ContDiffOn ℝ ∞ (directStages M j) (CutStageEstimates.physicalSublevel h qbig) :=
-  fun j => (M j).angular_smooth hh hh1 (hq j)
 
 private theorem exists_raw_constants {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {F : ℕ → SpaceTime → V} {g L : ℕ → ℝ}
@@ -472,51 +282,6 @@ private theorem exists_raw_constants {V : Type*} [NormedAddCommGroup V] [NormedS
   refine ⟨C, hC, fun j hj m w hw hq => ?_⟩
   simpa only [Real.rpow_zero, mul_one] using hb j m hj w hw.2 hq
 
-/-- All potential-stage raw estimates are derived from the actual wave
-copies and azimuthal stream representations. -/
-theorem potentialStages_raw (base : VelocityField)
-    (W : ℕ → WaveData h D I K (Fin 3)) (M : ℕ → MeanData h (CoordinateAlgebra.A h - 1 / 2))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : ∀ j, qbig ≤ ChartScales.Q (M j).firstBand)
-    (g : ℕ → ℝ) (waveOffset meanOffset : ℝ)
-    (hwave : ∀ j, 1 ≤ j → g j ≤ h * (W j).alpha + (W j).shift + waveOffset)
-    (hmean : ∀ j, 1 ≤ j → g j ≤ h * (M j).alpha + meanOffset) :
-    ∃ C : ℕ → ℕ → ℝ, (∀ j m, 0 ≤ C j m) ∧
-      CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) (potentialStages base W M) g
-        (potentialLoss h waveOffset meanOffset) C (fun _ _ => 0)
-        (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) := by
-  apply exists_raw_constants
-  intro j hj m
-  simpa only [potentialStages, addBaseAtZero_pos _ _ hj] using
-    potentialIncrement_bound (W j) (M j) hh hh1 (hq j) (hwave j hj) (hmean j hj) m
-
-theorem pressureStages_raw (base : PressureField)
-    (W : ℕ → WaveData h D I K Unit) (M : ℕ → MeanData h (2 * CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : ∀ j, qbig ≤ ChartScales.Q (M j).firstBand)
-    (g : ℕ → ℝ) (waveOffset meanOffset : ℝ)
-    (hwave : ∀ j, 1 ≤ j → g j ≤ h * (W j).alpha + (W j).shift + waveOffset)
-    (hmean : ∀ j, 1 ≤ j → g j ≤ h * (M j).alpha + meanOffset) :
-    ∃ C : ℕ → ℕ → ℝ, (∀ j m, 0 ≤ C j m) ∧
-      CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) (pressureStages base W M) g
-        (pressureLoss h waveOffset meanOffset) C (fun _ _ => 0)
-        (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) := by
-  apply exists_raw_constants
-  intro j hj m
-  simpa only [pressureStages, addBaseAtZero_pos _ _ hj] using
-    pressureIncrement_bound (W j) (M j) hh hh1 (hq j) (hwave j hj) (hmean j hj) m
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem directStages_raw (M : ℕ → MeanData h (CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : ∀ j, qbig ≤ ChartScales.Q (M j).firstBand)
-    (g : ℕ → ℝ) (meanOffset : ℝ)
-    (hmean : ∀ j, 1 ≤ j → g j ≤ h * (M j).alpha + meanOffset) :
-    ∃ C : ℕ → ℕ → ℝ, (∀ j m, 0 ≤ C j m) ∧
-      CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) (directStages M) g
-        (directLoss h meanOffset) C (fun _ _ => 0)
-        (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) := by
-  apply exists_raw_constants
-  intro j hj m
-  exact (M j).angular_bound_with_gain hh hh1 (hq j) (hmean j hj) m
-
 end Sequences
 
 section JointInputs
@@ -525,83 +290,12 @@ variable {h qbig : ℝ}
   {DA DP : Type} [NormedAddCommGroup DA] [NormedSpace ℝ DA]
   [NormedAddCommGroup DP] [NormedSpace ℝ DP] {IA KA IP KP : Type*}
 
-/-- The six raw-stage inputs needed by the mixed diagonal construction,
-derived together for one gain sequence. The losses contain only the fixed
-five offsets and the derivative order. Initialization remains in stage zero.
-No finite-residual estimate or choice of the gain sequence is hidden here. -/
-theorem derived_stage_inputs (baseA : VelocityField) (baseP : PressureField)
-    (WA : ℕ → WaveData h DA IA KA (Fin 3))
-    (MA : ℕ → MeanData h (CoordinateAlgebra.A h - 1 / 2))
-    (MB : ℕ → MeanData h (CoordinateAlgebra.A h))
-    (WP : ℕ → WaveData h DP IP KP Unit)
-    (MP : ℕ → MeanData h (2 * CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hbaseA : ContDiffOn ℝ ∞ baseA (CutStageEstimates.physicalSublevel h qbig))
-    (hbaseP : ContDiffOn ℝ ∞ baseP (CutStageEstimates.physicalSublevel h qbig))
-    (hqA : ∀ j, qbig ≤ ChartScales.Q (MA j).firstBand)
-    (hqB : ∀ j, qbig ≤ ChartScales.Q (MB j).firstBand)
-    (hqP : ∀ j, qbig ≤ ChartScales.Q (MP j).firstBand)
-    (g : ℕ → ℝ) (deltaWA deltaMA deltaB deltaWP deltaMP : ℝ)
-    (hWA : ∀ j, 1 ≤ j → g j ≤ h * (WA j).alpha + (WA j).shift + deltaWA)
-    (hMA : ∀ j, 1 ≤ j → g j ≤ h * (MA j).alpha + deltaMA)
-    (hMB : ∀ j, 1 ≤ j → g j ≤ h * (MB j).alpha + deltaB)
-    (hWP : ∀ j, 1 ≤ j → g j ≤ h * (WP j).alpha + (WP j).shift + deltaWP)
-    (hMP : ∀ j, 1 ≤ j → g j ≤ h * (MP j).alpha + deltaMP) :
-    ∃ CA CB CP : ℕ → ℕ → ℝ,
-      (∀ j, ContDiffOn ℝ ∞ (potentialStages baseA WA MA j)
-        (CutStageEstimates.physicalSublevel h qbig)) ∧
-      (∀ j, ContDiffOn ℝ ∞ (directStages MB j)
-        (CutStageEstimates.physicalSublevel h qbig)) ∧
-      (∀ j, ContDiffOn ℝ ∞ (pressureStages baseP WP MP j)
-        (CutStageEstimates.physicalSublevel h qbig)) ∧
-      CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h)
-        (potentialStages baseA WA MA) g (potentialLoss h deltaWA deltaMA) CA (fun _ _ => 0)
-        (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) ∧
-      CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h)
-        (directStages MB) g (directLoss h deltaB) CB (fun _ _ => 0)
-        (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) ∧
-      CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h)
-        (pressureStages baseP WP MP) g (pressureLoss h deltaWP deltaMP) CP (fun _ _ => 0)
-        (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) := by
-  obtain ⟨CA, _, hA⟩ := potentialStages_raw baseA WA MA hh hh1 hqA g deltaWA deltaMA hWA hMA
-  obtain ⟨CB, _, hB⟩ := directStages_raw MB hh hh1 hqB g deltaB hMB
-  obtain ⟨CP, _, hP⟩ := pressureStages_raw baseP WP MP hh hh1 hqP g deltaWP deltaMP hWP hMP
-  exact ⟨CA, CB, CP, potentialStages_smooth baseA WA MA hh hh1 hbaseA hqA,
-    directStages_smooth MB hh hh1 hqB,
-    pressureStages_smooth baseP WP MP hh hh1 hbaseP hqP, hA, hB, hP⟩
-
 end JointInputs
 
 section RepresentationTransfer
 
 variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-/-- Actual field equality on the valid open physical domain identifies all
-ambient derivatives. No regularity of either totalization outside the domain
-is required. -/
-theorem jets_eq_of_eqOn_open {f g : E → V} {U : Set E} (hU : IsOpen U)
-    (he : EqOn f g U) {x : E} (hx : x ∈ U) (m : ℕ) :
-    iteratedFDeriv ℝ m f x = iteratedFDeriv ℝ m g x := by
-  have hg : f =ᶠ[𝓝 x] g := by
-    filter_upwards [hU.mem_nhds hx] with y hy
-    exact he hy
-  exact (SolenoidalDiagonal.iteratedFDeriv_eventuallyEq hg m).self_of_nhds
-
-/-- Transfer the proved raw estimates to a separately defined family by its
-literal representation on the valid physical neighborhood. -/
-theorem rawStageBounds_congr_on {F G : ℕ → E → V} {U S : Set E}
-    {q : E → ℝ} {g L : ℕ → ℝ} {C p : ℕ → ℕ → ℝ}
-    (hU : IsOpen U) (hSU : S ⊆ U) (he : ∀ j, EqOn (F j) (G j) U)
-    (hb : CutStageEstimates.RawStageBounds q G g L C p S) :
-    CutStageEstimates.RawStageBounds q F g L C p S := by
-  intro j hj m x hx hq
-  rw [jets_eq_of_eqOn_open hU (he j) (hSU hx) m]
-  exact hb j hj m x hx hq
-
-theorem stage_smooth_congr_on {F G : ℕ → E → V} {U : Set E}
-    (he : ∀ j, EqOn (F j) (G j) U) (hs : ∀ j, ContDiffOn ℝ ∞ (G j) U) :
-    ∀ j, ContDiffOn ℝ ∞ (F j) U := fun j => (hs j).congr (he j)
 
 end RepresentationTransfer
 
@@ -610,16 +304,6 @@ section ActualBase
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
   (H : NominalConeAssembly.Certificate W) {d : ModulatedProfileAssembly.LoopData W}
   (v : ModulatedProfileAssembly.Witness d)
-
-theorem actual_potential_base_smooth (upper : ℝ) (bandFloor : ℕ) (qbig : ℝ) :
-    ContDiffOn ℝ ∞ (TailGaugePotential.finalPotential H v upper bandFloor)
-      (CutStageEstimates.physicalSublevel F.data.h qbig) :=
-  (TailGaugePotential.finalPotential_smooth H v upper bandFloor).mono (fun _ hw => ⟨hw.1, mem_univ _⟩)
-
-theorem actual_pressure_base_smooth (upper : ℝ) (bandFloor : ℕ) (qbig : ℝ) :
-    ContDiffOn ℝ ∞ (FinalSlowBase.pressure H v upper bandFloor)
-      (CutStageEstimates.physicalSublevel F.data.h qbig) :=
-  (FinalSlowBase.pressure_smooth H v upper bandFloor).mono (fun _ hw => ⟨hw.1, mem_univ _⟩)
 
 end ActualBase
 

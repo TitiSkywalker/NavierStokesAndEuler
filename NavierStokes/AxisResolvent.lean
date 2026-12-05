@@ -156,18 +156,6 @@ theorem one_sub_mul_tsum_pow {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
   funext k
   rw [← mul_neg_geom_sum, Finset.mul_sum]
 
-/-- The same convergent series is also a right inverse in a possibly
-noncommutative ring. -/
-theorem tsum_pow_mul_one_sub {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
-    (∑' k : ℕ, Q ^ k) * (1 - Q) = 1 := by
-  have h := hs.hasSum.mul_right (1 - Q)
-  refine tendsto_nhds_unique h.tendsto_sum_nat ?_
-  have hz : Tendsto (fun k : ℕ => 1 - Q ^ k) atTop (𝓝 (1 : R)) := by
-    simpa using tendsto_const_nhds.sub hs.tendsto_atTop_zero
-  convert! ← hz using 1
-  funext k
-  rw [← geom_sum_mul_neg, Finset.sum_mul]
-
 theorem summable_norm_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     Summable (fun k : ℕ => ‖(-Q) ^ k‖) := by
@@ -182,33 +170,11 @@ theorem summable_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K)
     Summable (fun k : ℕ => (-Q) ^ k) :=
   (summable_norm_neg_pow_of_factorial_bound Q hK hQ).of_norm
 
-theorem hasSum_alternatingResolvent (Q : R) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
-    HasSum (fun k : ℕ => (-Q) ^ k) (alternatingResolvent Q) :=
-  (summable_neg_pow_of_factorial_bound Q hK hQ).hasSum
-
 theorem one_add_mul_alternatingResolvent (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     (1 + Q) * alternatingResolvent Q = 1 := by
   simpa only [alternatingResolvent, sub_neg_eq_add] using
     one_sub_mul_tsum_pow (summable_neg_pow_of_factorial_bound Q hK hQ)
-
-theorem alternatingResolvent_mul_one_add (Q : R) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
-    alternatingResolvent Q * (1 + Q) = 1 := by
-  simpa only [alternatingResolvent, sub_neg_eq_add] using
-    tsum_pow_mul_one_sub (summable_neg_pow_of_factorial_bound Q hK hQ)
-
-omit [CompleteSpace R] in
-theorem norm_alternatingResolvent_le (Q : R) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
-    ‖alternatingResolvent Q‖ ≤ ∑' k : ℕ, factorialMajorant K k := by
-  apply (norm_tsum_le_tsum_norm
-    (summable_norm_neg_pow_of_factorial_bound Q hK hQ)).trans
-  apply Summable.tsum_le_tsum
-    (fun k => by simpa only [norm_neg_pow_eq] using hQ k)
-    (summable_norm_neg_pow_of_factorial_bound Q hK hQ)
-    (summable_factorialMajorant hK)
 
 end BanachRing
 
@@ -258,40 +224,11 @@ theorem one_add_apply_alternatingResolvent (Q : E →L[ℝ] E) {K : ℝ} (hK : 0
     (one_add_mul_alternatingResolvent Q hK hQ)
   simpa only [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self] using h
 
-theorem alternatingResolvent_apply_one_add (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
-    alternatingResolvent Q ((1 + Q) x) = x := by
-  have h := congrArg (fun T : E →L[ℝ] E => T x)
-    (alternatingResolvent_mul_one_add Q hK hQ)
-  simpa only [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self] using h
-
 theorem alternatingResolvent_equation (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
     alternatingResolvent Q x + Q (alternatingResolvent Q x) = x := by
   simpa only [_root_.add_apply, _root_.one_apply_eq_self] using
     one_add_apply_alternatingResolvent Q hK hQ x
-
-/-- The inverse gives the unique solution of the integrated linear equation. -/
-theorem alternatingResolvent_unique (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k)
-    {x b : E} (hx : x + Q x = b) : x = alternatingResolvent Q b := by
-  calc
-    x = alternatingResolvent Q ((1 + Q) x) :=
-      (alternatingResolvent_apply_one_add Q hK hQ x).symm
-    _ = alternatingResolvent Q b := by
-      exact congrArg (fun y => alternatingResolvent Q y)
-        (by simpa only [_root_.add_apply, _root_.one_apply_eq_self] using hx)
-
-/-- Both continuous directions are constructed explicitly from the series. -/
-def oneAddEquiv (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) : E ≃L[ℝ] E where
-  toLinearEquiv :=
-    { (1 + Q).toLinearMap with
-      invFun := fun x => alternatingResolvent Q x
-      left_inv := alternatingResolvent_apply_one_add Q hK hQ
-      right_inv := one_add_apply_alternatingResolvent Q hK hQ }
-  continuous_toFun := (1 + Q).continuous
-  continuous_invFun := (alternatingResolvent Q).continuous
 
 end BanachOperators
 
@@ -388,13 +325,6 @@ theorem axisLinearOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     simpa only [radialDivisor, Nat.cast_ofNat] using
       axisLinearOperator_bound_on_order I hε χ Q hQ k A hA
 
-theorem axisLinearOperator_resolvent_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
-    (hQ : IsAxisLinearOperator I ε χ Q) (A : AxisSpace I ε) :
-    alternatingResolvent Q A + Q (alternatingResolvent Q A) = A :=
-  alternatingResolvent_equation Q (by positivity)
-    (axisLinearOperator_pow_bound I hε χ Q hQ) A
-
 /-- The exact bounded operator in the natural angular equation. -/
 def naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε) :
     AxisSpace I ε →L[ℝ] AxisSpace I ε :=
@@ -431,51 +361,10 @@ theorem naturalOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
 def naturalResolvent (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε) :
     AxisSpace I ε →L[ℝ] AxisSpace I ε := alternatingResolvent (naturalOperator I hε χ)
 
-theorem naturalResolvent_hasSum (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) :
-    HasSum (fun k : ℕ => (-naturalOperator I hε χ) ^ k) (naturalResolvent I hε χ) :=
-  hasSum_alternatingResolvent _ (by positivity) (naturalOperator_pow_bound I hε χ)
-
-theorem naturalResolvent_norm_le (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) :
-    ‖naturalResolvent I hε χ‖ ≤ ∑' k : ℕ, factorialMajorant (2560 * ‖χ‖) k :=
-  norm_alternatingResolvent_le _ (by positivity) (naturalOperator_pow_bound I hε χ)
-
-theorem one_add_mul_naturalResolvent (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) :
-    (1 + naturalOperator I hε χ) * naturalResolvent I hε χ = 1 :=
-  one_add_mul_alternatingResolvent _ (by positivity) (naturalOperator_pow_bound I hε χ)
-
-theorem naturalResolvent_mul_one_add (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) :
-    naturalResolvent I hε χ * (1 + naturalOperator I hε χ) = 1 :=
-  alternatingResolvent_mul_one_add _ (by positivity) (naturalOperator_pow_bound I hε χ)
-
-theorem one_add_apply_naturalResolvent (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ A : AxisSpace I ε) :
-    (1 + naturalOperator I hε χ) (naturalResolvent I hε χ A) = A :=
-  one_add_apply_alternatingResolvent _ (by positivity) (naturalOperator_pow_bound I hε χ) A
-
-theorem naturalResolvent_apply_one_add (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ A : AxisSpace I ε) :
-    naturalResolvent I hε χ ((1 + naturalOperator I hε χ) A) = A :=
-  alternatingResolvent_apply_one_add _ (by positivity) (naturalOperator_pow_bound I hε χ) A
-
 theorem naturalResolvent_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ A : AxisSpace I ε) :
     naturalResolvent I hε χ A + naturalOperator I hε χ (naturalResolvent I hε χ A) = A :=
   alternatingResolvent_equation _ (by positivity) (naturalOperator_pow_bound I hε χ) A
-
-theorem naturalResolvent_unique (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) {A b : AxisSpace I ε}
-    (hA : A + naturalOperator I hε χ A = b) : A = naturalResolvent I hε χ b :=
-  alternatingResolvent_unique _ (by positivity) (naturalOperator_pow_bound I hε χ) hA
-
-/-- In particular, the reference angular profile is obtained by applying this
-map to the constant coefficient representing `1`. -/
-def naturalEquationEquiv (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε) :
-    AxisSpace I ε ≃L[ℝ] AxisSpace I ε :=
-  oneAddEquiv _ (by positivity) (naturalOperator_pow_bound I hε χ)
 
 end AxisOperators
 

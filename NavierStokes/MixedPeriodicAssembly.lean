@@ -296,17 +296,6 @@ theorem boundaryLimits_joint {A v : VelocityField} {p : PressureField}
   exact hc.congr' ((periodicResidual_jets_locally_cut A v p x n).filter_mono
     nhdsWithin_le_nhds).symm
 
-theorem boundaryLimits_continuous {A v : VelocityField} {p : PressureField}
-    (hz : JointResidualLimits.VanishingJointJets (originalResidual A v p))
-    (eA : JointResidualLimits.AwayExtensions A)
-    (ev : JointResidualLimits.AwayExtensions v)
-    (ep : JointResidualLimits.AwayExtensions p) (n : ℕ) :
-    Continuous (fun x => boundaryLimits A v p eA ev ep x n) := by
-  apply JointResidualLimits.continuous_of_joint_limits
-    (p := 𝓝[<] (1 : ℝ)) (F := iteratedFDeriv ℝ n (periodicResidual A v p))
-  intro x
-  simpa only [JointResidualLimits.past_filter] using boundaryLimits_joint hz eA ev ep n x
-
 theorem boundaryLimits_locallyUniform {A v : VelocityField} {p : PressureField}
     (hz : JointResidualLimits.VanishingJointJets (originalResidual A v p))
     (eA : JointResidualLimits.AwayExtensions A)
@@ -366,49 +355,5 @@ theorem exists_candidate_force {A v : VelocityField} {p : PressureField}
     (periodicVelocity_speed_unbounded haxis)
   intro t ht x
   exact periodicVelocity_divergence_free hA hv hd ht.2 x
-
-/-- The actual angular stage sum, with the manuscript's implicit physical
-similarity scale and the same cutoff schedule as the other components. -/
-def angularDiagonal (h : ℝ) (a : ℕ → ℝ)
-    (D : ℕ → DirectAngularDiagonal.AngularData DirectAngularDiagonal.preterminalSlow) :
-    VelocityField :=
-  DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar)
-
-/-- The direct angular sum is zero on the axis, without changing the
-potential's axial value or requiring a radial integral cancellation. -/
-theorem angularDiagonal_origin (h : ℝ) (a : ℕ → ℝ)
-    (D : ℕ → DirectAngularDiagonal.AngularData DirectAngularDiagonal.preterminalSlow)
-    (t : ℝ) : angularDiagonal h a D (t, 0) = 0 :=
-  DirectAngularDiagonal.angularSum_axis a _ _ t 0 rfl rfl
-
-/-- The angular hypotheses are only its actual smooth supported scalar
-stages.  Its smoothness, localized divergence and zero axis value are proved
-before applying the force construction.  Residual flatness and extensions of
-the complete incoming fields remain separate analytic obligations. -/
-theorem exists_force_for_angular_stages {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → DirectAngularDiagonal.AngularData DirectAngularDiagonal.preterminalSlow)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
-    {A : VelocityField} {p : PressureField}
-    (hA : ContDiffOn ℝ ∞ A (SpacetimeEndpoint.openPast 1))
-    (hp : ContDiffOn ℝ ∞ p (SpacetimeEndpoint.openPast 1))
-    (hz : JointResidualLimits.VanishingJointJets (originalResidual A (angularDiagonal h a D) p))
-    (eA : JointResidualLimits.AwayExtensions A)
-    (ev : JointResidualLimits.AwayExtensions (angularDiagonal h a D))
-    (ep : JointResidualLimits.AwayExtensions p)
-    (haxis : Tendsto (fun t : ℝ => ‖SpatialCurl.spatialCurl A (t, 0)‖) (𝓝[<] 1) atTop) :
-    ∃ F : VelocityField,
-      CandidateProperties
-        (TimeLocalization.activatedVelocity (periodicVelocity A (angularDiagonal h a D)))
-        (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure p)) F ∧
-      ContDiff ℝ ∞ F ∧
-      (∀ n : ℕ, ∀ x : Space,
-        iteratedFDeriv ℝ n F (1, x) = boundaryLimits A (angularDiagonal h a D) p eA ev ep x n) := by
-  have hv : ContDiffOn ℝ ∞ (angularDiagonal h a D) (SpacetimeEndpoint.openPast 1) :=
-    (DirectAngularDiagonal.actual_diagonal_smooth hh hh1 D ha).mono (fun _ hx => hx.1)
-  have hd : ∀ t < 1, ∀ x,
-      spatialDivergence (SpatialLocalization.cutPotential (angularDiagonal h a D)) t x = 0 :=
-    DirectAngularDiagonal.actual_spatialCut_diagonal_divergence hh hh1 D ha
-  apply exists_candidate_force hA hv hp hd hz eA ev ep
-  simpa only [velocity, angularDiagonal_origin, add_zero] using haxis
 
 end NavierStokes.MixedPeriodicAssembly

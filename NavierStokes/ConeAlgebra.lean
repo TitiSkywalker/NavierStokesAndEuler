@@ -30,11 +30,6 @@ theorem rootTerm_sq {P J : ℝ} (hP : 2 < P) :
   unfold rootTerm
   rw [mul_pow, sq_abs, Real.sq_sqrt hrad]
 
-theorem boundary_polynomial (P J v : ℝ) :
-    2 * (P - v) ^ 2 - (v - 2) * J ^ 2 =
-      2 * v ^ 2 - (4 * P + J ^ 2) * v + 2 * P ^ 2 + 2 * J ^ 2 := by
-  ring
-
 theorem square_difference (P J v : ℝ) :
     (P + J ^ 2 / 4 - v) ^ 2 - J ^ 2 * ((P - 2) / 2 + J ^ 2 / 16) =
       (P - v) ^ 2 - (v - 2) * J ^ 2 / 2 := by
@@ -126,40 +121,5 @@ theorem finite_amplitude_cone {c j v p : ℝ} (hp : 0 < p)
       ring
     nlinarith [sq_nonneg v]
   · exact relaxed_cone_of_le_two hP (le_of_not_gt hv)
-
-/-- For fixed normalized parameters, a positive leading coefficient and strict
-quadratic margin give the relaxed cone at every sufficiently large amplitude. -/
-theorem sufficiently_large_amplitude_cone {c j v : ℝ} (hc : 0 < c)
-    (hmargin : (v - 2) * j ^ 2 < 2 * c ^ 2) :
-    ∃ p₀ : ℝ, ∀ p : ℝ, p₀ < p →
-      2 < p * c ∧ v < coneBound (p * c) (p * j) := by
-  let δ := 2 * c ^ 2 - (v - 2) * j ^ 2
-  have hδ : 0 < δ := sub_pos.mpr hmargin
-  let p₀ := max 0 (max (2 / c) (max (v / c) (4 * c * v / δ)))
-  refine ⟨p₀, fun p hlarge => ?_⟩
-  have h₀ : 0 ≤ p₀ := le_max_left _ _
-  have h₂ : 2 / c ≤ p₀ := (le_max_left _ _).trans (le_max_right _ _)
-  have hᵥ : v / c ≤ p₀ :=
-    ((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
-  have hδbound : 4 * c * v / δ ≤ p₀ :=
-    ((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
-  have hP : 2 < p * c := (div_lt_iff₀ hc).mp (lt_of_le_of_lt h₂ hlarge)
-  refine ⟨hP, finite_amplitude_cone (lt_of_le_of_lt h₀ hlarge) hP ?_ ?_⟩
-  · exact (div_lt_iff₀ hc).mp (lt_of_le_of_lt hᵥ hlarge)
-  · exact (div_lt_iff₀ hδ).mp (lt_of_le_of_lt hδbound hlarge)
-
-/-- Equation (11) is sufficient at all sufficiently large positive stress
-amplitudes for each fixed triple of parameters. -/
-theorem equation_eleven_sufficient {a b w : ℝ} (ha : 0 < a)
-    (hfirst : 0 < a - b * w)
-    (hsecond : 2 * b * w + b ^ 2 / a + (a - 2) * w ^ 2 < 2) :
-    ∃ p₀ : ℝ, ∀ p : ℝ, p₀ < p →
-      2 < p * (1 - b * w / a) ∧ a * (1 + (b / a) ^ 2) <
-        coneBound (p * (1 - b * w / a)) (p * (w + b / a)) := by
-  apply sufficiently_large_amplitude_cone
-  · apply sub_pos.mpr
-    exact (div_lt_one ha).mpr (by linarith)
-  · have h := normalized_test_negative ha hsecond
-    linarith
 
 end NavierStokes.ConeAlgebra

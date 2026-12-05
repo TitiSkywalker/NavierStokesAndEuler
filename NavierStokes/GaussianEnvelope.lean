@@ -117,23 +117,6 @@ theorem gaussian_envelope_bounds {D : Set ℝ} {rate : ℝ → ℝ}
 theorem envelope_pos (rate : ℝ → ℝ) (midpoint time : ℝ) :
     0 < envelope rate midpoint time := Real.exp_pos _
 
-/-- For positive `c` and slot length the midpoint is the unique maximum on the domain. -/
-theorem envelope_lt_one_away_from_midpoint {D : Set ℝ} {rate : ℝ → ℝ}
-    {midpoint time c C ell : ℝ} (hD : Convex ℝ D)
-    (hcont : ContinuousOn rate D)
-    (hdiff : DifferentiableOn ℝ rate (interior D))
-    (hderiv : ∀ x ∈ interior D,
-      -C / ell ≤ deriv rate x ∧ deriv rate x ≤ -c / ell)
-    (hm : midpoint ∈ D) (ht : time ∈ D) (hzero : rate midpoint = 0)
-    (hc : 0 < c) (hell : 0 < ell) (hne : time ≠ midpoint) :
-    envelope rate midpoint time < 1 := by
-  have hu := (gaussian_envelope_bounds hD hcont hdiff hderiv hm ht hzero).2
-  have hsq : 0 < (time - midpoint) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.2 hne)
-  have he : -c * (time - midpoint) ^ 2 / (2 * ell) < 0 :=
-    div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (neg_neg_of_pos hc) hsq)
-      (mul_pos (by norm_num) hell)
-  exact lt_of_le_of_lt hu (by simpa only [Real.exp_zero] using Real.exp_lt_exp.2 he)
-
 /-- Derivative of the manuscript's scalar reference rate in its magnitude variable. -/
 noncomputable def referenceSlope (lam u s : ℝ) : ℝ :=
   -lam * s / ((1 + s ^ 2) * Real.sqrt (1 + s ^ 2)) -
@@ -167,12 +150,6 @@ theorem referenceMinSlope_pos {lam u : ℝ} (hlam : 0 < lam) (hu : 0 < u) :
     0 < referenceMinSlope lam u := by
   unfold referenceMinSlope
   exact div_pos (mul_pos hlam hu) (PulseGrowth.dampingDenominator_pos u)
-
-theorem referenceMaxSlope_pos {lam u : ℝ} (hlam : 0 < lam) (hu : 0 < u) :
-    0 < referenceMaxSlope lam u := by
-  unfold referenceMaxSlope
-  exact add_pos (div_pos (mul_pos (mul_pos (by norm_num) hlam) hu) (by norm_num))
-    (div_pos (mul_pos (mul_pos (by norm_num) hlam) hu) (PulseGrowth.dampingDenominator_pos u))
 
 /-- Explicit, slot-length-independent bounds on the reference derivative. -/
 theorem referenceSlope_bounds {lam u s : ℝ} (hlam : 0 < lam) (hu : 0 < u)
@@ -263,23 +240,5 @@ theorem reference_gaussian_bounds {lam u ell time : ℝ}
   · constructor <;> linarith
   · exact ht
   · exact PulseGrowth.netGrowth_slot_midpoint lam u ell (ne_of_gt hell)
-
-/-- The reference envelope has positive Gaussian constants uniform in slot length. -/
-theorem reference_uniform_gaussian_bounds {lam u : ℝ} (hlam : 0 < lam) (hu : 0 < u) :
-    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ ell : ℝ, 0 < ell → ∀ time ∈ Icc 0 ell,
-      Real.exp (-C * (time - ell / 2) ^ 2 / ell) ≤
-          envelope (referenceRate lam u ell) (ell / 2) time ∧
-        envelope (referenceRate lam u ell) (ell / 2) time ≤
-          Real.exp (-c * (time - ell / 2) ^ 2 / ell) := by
-  refine ⟨u * referenceMinSlope lam u / 2, u * referenceMaxSlope lam u / 2,
-    div_pos (mul_pos hu (referenceMinSlope_pos hlam hu)) (by norm_num),
-    div_pos (mul_pos hu (referenceMaxSlope_pos hlam hu)) (by norm_num), ?_⟩
-  intro ell hell time ht
-  have hmax : -(u * referenceMaxSlope lam u / 2) * (time - ell / 2) ^ 2 / ell =
-      -(u * referenceMaxSlope lam u) * (time - ell / 2) ^ 2 / (2 * ell) := by ring
-  have hmin : -(u * referenceMinSlope lam u / 2) * (time - ell / 2) ^ 2 / ell =
-      -(u * referenceMinSlope lam u) * (time - ell / 2) ^ 2 / (2 * ell) := by ring
-  rw [hmax, hmin]
-  exact reference_gaussian_bounds hlam hu hell ht
 
 end NavierStokes.GaussianEnvelope

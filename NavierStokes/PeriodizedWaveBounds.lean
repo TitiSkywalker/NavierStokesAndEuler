@@ -123,37 +123,6 @@ theorem copySum_germ_cover (K : Cells D I) (n : ℕ) (f : I → D → E)
     exact Or.inl ⟨i, hi, copySum_germ K n f hs hi⟩
   · exact Or.inr (copySum_zero_germ K n f hs (not_exists.mp h))
 
-theorem copySum_memClass {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
-    (K : Cells D I) {f : ℕ → I → D → E}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hs : ∀ n i, support (f n i) ⊆ K.carrier n i)
-    (hj : LocalJets s w α K.carrier f) :
-    MemClass s w α (fun n => copySum (f n)) :=
-  memClass_of_local_germs hw hj (fun n x _ => copySum_germ_cover K n (f n) (hs n) x)
-
-/-- The proof also gives the very same prefix constants globally. -/
-theorem copySum_jet_bound (K : Cells D I) {s : StripData D} {w : ℕ → D → ℝ}
-    {α C : ℝ} {p m : ℕ} (hC : 0 ≤ C) (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    {f : ℕ → I → D → E} (hs : ∀ n i, support (f n i) ⊆ K.carrier n i)
-    (hb : ∀ n i x, x ∈ s.domain → x ∈ K.carrier n i → ∀ j ≤ m,
-      ‖iteratedFDeriv ℝ j (f n i) x‖ ≤ majorant s w α C p n x)
-    (n : ℕ) {x : D} (hx : x ∈ s.domain) (j : ℕ) (hj : j ≤ m) :
-    ‖iteratedFDeriv ℝ j (copySum (f n)) x‖ ≤ majorant s w α C p n x := by
-  rcases copySum_germ_cover K n (f n) (hs n) x with ⟨i, hxi, hg⟩ | hg
-  · rw [jets_eq_of_germ hg j]
-    exact hb n i x hx hxi j hj
-  · simp only [jets_eq_of_germ hg j, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
-    exact majorant_nonneg s w α hC p n x (hw n x hx)
-
-omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
-theorem copySum_support (K : Cells D I) (n : ℕ) (f : I → D → E)
-    (hs : ∀ i, support (f i) ⊆ K.carrier n i) :
-    support (copySum f) ⊆ ⋃ i, K.carrier n i := by
-  intro x hx
-  by_contra hn
-  have hz := copySum_zero_germ K n f hs (by simpa using hn)
-  exact hx hz.self_of_nhds
-
 omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
 theorem copySum_eventually_finite (K : Cells D I) (n : ℕ) (f : I → D → E)
     (hs : ∀ i, support (f i) ⊆ K.carrier n i) (x : D) :
@@ -167,12 +136,6 @@ theorem copySum_eventually_finite (K : Cells D I) (n : ℕ) (f : I → D → E)
   by_contra hne
   apply hi
   exact hfin.mem_toFinset.mpr ⟨y, hs i hne, hy⟩
-
-omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
-theorem copySum_tsupport (K : Cells D I) (n : ℕ) (f : I → D → E)
-    (hs : ∀ i, support (f i) ⊆ K.carrier n i) :
-    tsupport (copySum f) ⊆ ⋃ i, K.carrier n i :=
-  closure_minimal (copySum_support K n f hs) ((K.locallyFinite n).isClosed_iUnion (K.closed n))
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] [NormedSpace ℝ E] in
 theorem copySum_translate (f : I → D → E) (T : D → D) (e : I ≃ I)
@@ -233,13 +196,6 @@ theorem memClass_of_local_and_complement_germs
       exact (hB₀ n x hx (not_exists.mp h) j hj).trans
         ((majorant_mono_degree s w α hC₀ (le_max_right _ _) n x (hw n x hx)).trans
           (majorant_mono_constant s w α (le_add_of_nonneg_left hC) _ n x (hw n x hx)))
-
-omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
-theorem source_zero_germ (K : Cells D I) {f : ℕ → D → E}
-    (hs : ∀ n, support (f n) ⊆ ⋃ i, K.carrier n i) {n : ℕ} {x : D}
-    (hx : ∀ i, x ∉ K.carrier n i) : f n =ᶠ[𝓝 x] fun _ => 0 :=
-  zero_germ_of_support ((K.locallyFinite n).isClosed_iUnion (K.closed n)) (hs n)
-    (by simpa only [mem_iUnion, not_exists] using hx)
 
 end LocalGluing
 
@@ -344,29 +300,6 @@ theorem native_cutoff_support (g : Geometry) {K : Set Plane} {κ : Plane → ℝ
     support (fun z : P × Plane => κ (g.coordinates k z.2)) ⊆ nativeCell g K k :=
   fun _ hx => hκ hx
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem native_localized_support (g : Geometry) {K : Set Plane} {κ : Plane → ℝ}
-    (hκ : support κ ⊆ K) (f : Frequency → P × Plane → E) (k : Frequency) :
-    support (fun z => κ (g.coordinates k z.2) • f k z) ⊆ nativeCell g K k := by
-  intro z hz
-  apply hκ
-  intro he
-  exact hz (by simp only [he, zero_smul])
-
-/-- Whole-lift weighted bounds for the literal common-copy sum.  The native
-smoothness and all-jet estimates are needed only on their own support cell. -/
-theorem periodizedCopies_memClass {s : StripData (P × Plane)} {w : ℕ → P × Plane → ℝ}
-    {α : ℝ} (g : ℕ → Geometry) (K : ℕ → Set Plane) (hK : ∀ n, IsCompact (K n))
-    (hinj : ∀ n, InjOn quotientPoint ((fun z => (g n).center + (g n).basis z) '' K n))
-    (κ : ℕ → Plane → ℝ) (hκ : ∀ n, support (κ n) ⊆ K n)
-    (f : ℕ → Frequency → P × Plane → E)
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hj : LocalJets s w α (fun n => nativeCell (g n) (K n))
-      (fun n k x => κ n ((g n).coordinates k x.2) • f n k x)) :
-    MemClass s w α (fun n => ParticularWaveBounds.periodizedCopies (g n) (κ n) (f n)) :=
-  copySum_memClass (s := s) (w := w) (α := α) (nativeCells (P := P) g K hK hinj) hw
-    (fun n => native_localized_support (g n) (hκ n) (f n)) hj
-
 end NativeCells
 
 section NativeJetOperations
@@ -459,16 +392,6 @@ theorem add (hf : LocalJets s w α K f) (hg : LocalJets s w α K g)
         (majorant_mono_degree s w α hB (Nat.le_add_left _ _) n x (hw n x hx))
     _ = _ := by unfold majorant; ring
 
-theorem fderiv (hf : LocalJets s w α K f) :
-    LocalJets s w α K (fun n i => _root_.fderiv ℝ (f n i)) := by
-  refine ⟨fun n i x hx hi => (hf.smooth n i x hx hi).fderiv_right (by simp), ?_⟩
-  intro m
-  obtain ⟨C, hC, p, hb⟩ := hf.bounds (m + 1)
-  refine ⟨C, hC, p, ?_⟩
-  intro n i x hx hi j hj
-  rw [norm_iteratedFDeriv_fderiv]
-  exact hb n i x hx hi (j + 1) (Nat.add_le_add_right hj 1)
-
 theorem bilinear {u : ℕ → I → D → F} (hf : LocalJets s w α K f)
     (hu : LocalJets s v β K u) (L : E →L[ℝ] F →L[ℝ] G)
     (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
@@ -498,14 +421,6 @@ theorem smul {r : ℕ → I → D → ℝ} (hr : LocalJets s (fun _ _ => 1) 0 K 
   simp only [one_mul, zero_add] at h
   exact h
 
-theorem band_smul {r : ℕ → ℝ} (hf : LocalJets s w α K f)
-    (hr : BandBound s 0 r) (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x) :
-    LocalJets s w α K (fun n i x => r n • f n i x) := by
-  have hc : UnweightedClass s 0 (fun n (_ : D) => r n) := by
-    have h := (unweighted_const s (1 : ℝ)).band_smul hr
-    simpa using h
-  exact (LocalJets.of_memClass hc).smul hf hw
-
 end LocalJets
 
 end NativeJetOperations
@@ -516,109 +431,6 @@ open GaussianTailFlat
 
 variable {D E : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E] {I : Type*}
-
-/-- The Gaussian absorption argument is uniform in the native copy.  Its
-only local field estimate is the weighted jet bound before absorption. -/
-theorem local_gaussian_tail_bound {s : StripData D} {K : ℕ → I → Set D}
-    {W : ℕ → D → ℝ} {α c : ℝ} {f : ℕ → I → D → E}
-    (hf : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K f)
-    (edges : FlatEdges s) (scales : BandScaleControl s)
-    (θ : ℕ → I → D → ℝ) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n)
-    (ell : ℝ) (hell : 0 < ell) (hLell : ∀ n, ell * ChartScales.S n ≤ L n) (hc : 0 < c)
-    (hW : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      W n x ≤ Real.exp (-c * (θ n i x - 1 / 2) ^ 2 * L n))
-    (hzero : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      |θ n i x - 1 / 2| < 1 / 5 → f n i =ᶠ[𝓝 x] fun _ => 0)
-    (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ, ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      ∀ j ≤ m, ‖iteratedFDeriv ℝ j (f n i) x‖ ≤
-        C * (1 + ChartScales.S n) ^ p * Real.exp (-(c * ell / 50) * ChartScales.S n) := by
-  obtain ⟨A, hA, p, hb⟩ := hf.bounds m
-  obtain ⟨B, hB, hweight⟩ := edges.uniform_weight p
-  have hconstant := scales.constant_one_le
-  have hdec : 0 < c * ell / 25 := by positivity
-  obtain ⟨C, hC, hgauss⟩ := fixed_power_gaussian_bound hdec (scales.power * α)
-  refine ⟨A * B * scales.constant ^ p * C, by positivity, scales.degree * p, ?_⟩
-  intro n i x hx hi j hj
-  have hQ := ChartScales.Q_pos n
-  by_cases hmid : |θ n i x - 1 / 2| < 1 / 5
-  · rw [jets_eq_of_germ (hzero n i x hx hi hmid) j]
-    simp only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
-    have hS : 0 ≤ ChartScales.S n := sq_nonneg _
-    positivity
-  have htail : 1 / 5 ≤ |θ n i x - 1 / 2| := le_of_not_gt hmid
-  have hsq : (1 / 25 : ℝ) ≤ (θ n i x - 1 / 2) ^ 2 := by
-    have hh := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 / 5) htail 2
-    norm_num [sq_abs] at hh ⊢
-    exact hh
-  have hPg : W n x ≤ Real.exp (-(c * ell / 25) * ChartScales.S n) := by
-    apply (hW n i x hx hi).trans
-    apply (Real.exp_le_exp.2 ?_).trans (gaussian_length_comparison hc.le (hLell n))
-    nlinarith [mul_le_mul_of_nonneg_left hsq (mul_nonneg hc.le (hL n).le)]
-  have hslow0 : 0 ≤ s.slow n := zero_le_one.trans (s.one_le_slow n)
-  have hK0 : 0 ≤ scales.constant := zero_le_one.trans scales.constant_one_le
-  have hslowp : s.slow n ^ p ≤
-      scales.constant ^ p * (1 + ChartScales.S n) ^ (scales.degree * p) := by
-    simpa only [mul_pow, ← pow_mul] using pow_le_pow_left₀ hslow0 (scales.slow_le n) p
-  have hmajor : majorant s (fun n x => Real.sqrt (s.zeta x) * W n x) α A p n x ≤
-      (A * B * scales.constant ^ p) * ChartScales.Q n ^ (scales.power * α) *
-        ((1 + ChartScales.S n) ^ (scales.degree * p) *
-          Real.exp (-(c * ell / 25) * ChartScales.S n)) := by
-    rw [majorant, StripData.growth, mul_pow, scales.epsilon_eq, ← Real.rpow_mul hQ.le]
-    calc
-      _ = (A * ChartScales.Q n ^ (scales.power * α) * s.slow n ^ p) *
-          (Real.sqrt (s.zeta x) * max 1 (s.delta x)⁻¹ ^ p) * W n x := by ring
-      _ ≤ (A * ChartScales.Q n ^ (scales.power * α) * s.slow n ^ p) *
-          (Real.sqrt (s.zeta x) * max 1 (s.delta x)⁻¹ ^ p) *
-            Real.exp (-(c * ell / 25) * ChartScales.S n) :=
-        mul_le_mul_of_nonneg_left hPg (by positivity)
-      _ ≤ (A * ChartScales.Q n ^ (scales.power * α) * s.slow n ^ p) * B *
-            Real.exp (-(c * ell / 25) * ChartScales.S n) := by
-        gcongr
-        exact hweight x hx
-      _ ≤ (A * ChartScales.Q n ^ (scales.power * α) *
-          (scales.constant ^ p * (1 + ChartScales.S n) ^ (scales.degree * p))) * B *
-            Real.exp (-(c * ell / 25) * ChartScales.S n) := by gcongr
-      _ = _ := by ring
-  calc
-    _ ≤ majorant s (fun n x => Real.sqrt (s.zeta x) * W n x) α A p n x := hb n i x hx hi j hj
-    _ ≤ _ := hmajor
-    _ = (A * B * scales.constant ^ p) * (1 + ChartScales.S n) ^ (scales.degree * p) *
-        (ChartScales.Q n ^ (scales.power * α) *
-          Real.exp (-(c * ell / 25) * ChartScales.S n)) := by ring
-    _ ≤ (A * B * scales.constant ^ p) * (1 + ChartScales.S n) ^ (scales.degree * p) *
-        (C * Real.exp (-((c * ell / 25) / 2) * ChartScales.S n)) := by
-      have hS : 0 ≤ ChartScales.S n := sq_nonneg _
-      exact mul_le_mul_of_nonneg_left (hgauss n) (by positivity)
-    _ = _ := by
-      rw [show c * ell / 25 / 2 = c * ell / 50 by ring]
-      ring
-
-theorem local_gaussian_all_gains {s : StripData D} {K : ℕ → I → Set D}
-    {W : ℕ → D → ℝ} {α c : ℝ} {f : ℕ → I → D → E}
-    (hf : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K f)
-    (edges : FlatEdges s) (scales : BandScaleControl s)
-    (θ : ℕ → I → D → ℝ) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n)
-    (ell : ℝ) (hell : 0 < ell) (hLell : ∀ n, ell * ChartScales.S n ≤ L n) (hc : 0 < c)
-    (hW : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      W n x ≤ Real.exp (-c * (θ n i x - 1 / 2) ^ 2 * L n))
-    (hzero : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      |θ n i x - 1 / 2| < 1 / 5 → f n i =ᶠ[𝓝 x] fun _ => 0)
-    (β : ℝ) : LocalJets s (fun _ _ => 1) β K f := by
-  refine ⟨hf.smooth, ?_⟩
-  intro m
-  obtain ⟨A, hA, p, hb⟩ := local_gaussian_tail_bound hf edges scales θ L hL ell hell hLell hc hW hzero m
-  obtain ⟨B, hB, hflat⟩ := gaussian_beats_Q_power (by positivity : 0 < c * ell / 50) p (scales.power * β)
-  refine ⟨A * B, mul_nonneg hA hB.le, 0, ?_⟩
-  intro n i x hx hi j hj
-  have ht := (hb n i x hx hi j hj).trans
-    (show A * (1 + ChartScales.S n) ^ p * Real.exp (-(c * ell / 50) * ChartScales.S n) ≤
-      (A * B) * ChartScales.Q n ^ (scales.power * β) by
-        calc
-          _ = A * ((1 + ChartScales.S n) ^ p * Real.exp (-(c * ell / 50) * ChartScales.S n)) := by ring
-          _ ≤ A * (B * ChartScales.Q n ^ (scales.power * β)) := mul_le_mul_of_nonneg_left (hflat n) hA
-          _ = _ := by ring)
-  simpa only [majorant, pow_zero, mul_one, scales.epsilon_eq,
-    ← Real.rpow_mul (ChartScales.Q_pos n).le] using ht
 
 end NativeGaussianEstimates
 
@@ -951,14 +763,6 @@ theorem localTail_support (K : Cells D I)
   by_contra hn
   exact hx (a.localTail_zero_germ d (zero_germ_of_support (K.closed n i) (hs n i) hn)).self_of_nhds
 
-theorem corrected_support (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) (n : ℕ) (i : I) :
-    support ((a.corrected s d i).amplitude n) ⊆ K.carrier n i := by
-  intro x hx
-  by_contra hn
-  exact hx (a.corrected_zero_germ s d (zero_germ_of_support (K.closed n i) (hs n i) hn)).self_of_nhds
-
 omit [NormedSpace ℝ D] in
 theorem common_zero_germs (K : Cells D I)
     (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
@@ -1066,230 +870,6 @@ theorem common_cancellation (K : Cells D I)
       (a.globalGaussian_uncovered_germ K hs d hn).self_of_nhds]
     simp only [zero_add, Pi.zero_apply]
 
-/-- Global classes for the actually localized common velocity and pressure.
-The input fields need be smooth only at their own native support cells. -/
-theorem common_classes (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    {s : StripData D} {w : ℕ → D → ℝ} {α β : ℝ}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (ha : LocalJets s w α K.carrier (fun n i => (a.localized i).amplitude n))
-    (hp : LocalJets s w β K.carrier (fun n i => (a.localized i).pressure n)) :
-    MemClass s w α a.common.amplitude ∧ MemClass s w β a.common.pressure :=
-  ⟨copySum_memClass K hw (a.localized_amplitude_support K hs) ha,
-    copySum_memClass K hw (a.localized_pressure_support K hs) hp⟩
-
-theorem commonCorrected_class_of_native (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    {s : StripData D} (d : GraphDirections D) {w : ℕ → D → ℝ} {α : ℝ}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (ha : LocalJets s w α K.carrier (fun n i => (a.corrected s d i).amplitude n)) :
-    MemClass s w α (a.commonCorrected s d).amplitude := by
-  apply memClass_of_local_germs hw ha
-  intro n x _
-  classical
-  by_cases h : ∃ i, x ∈ K.carrier n i
-  · obtain ⟨i, hi⟩ := h
-    exact Or.inl ⟨i, hi, a.commonCorrected_amplitude_germ K hs s d n hi⟩
-  · exact Or.inr (a.commonCorrected_zero_germ K hs s d (not_exists.mp h))
-
-theorem globalGood_class_of_native (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    {s : StripData D} (d : GraphDirections D) {w : ℕ → D → ℝ} {α : ℝ}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hg : LocalJets s w α K.carrier (a.localGood s d)) :
-    MemClass s w α (a.globalGood s d) :=
-  copySum_memClass K hw (a.localGood_support K hs s d) hg
-
-/-- If the literal incoming source is supported in the union of native
-cores, the global Gaussian error is flat whenever the native error jets
-are uniformly flat.  No global error class is assumed. -/
-theorem globalGaussian_class_of_covered_source (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (hsource : ∀ n, support (a.source n) ⊆ ⋃ i, K.carrier n i)
-    {s : StripData D} (d : GraphDirections D) {w : ℕ → D → ℝ} {α : ℝ}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hg : LocalJets s w α K.carrier (a.localGaussian d)) :
-    MemClass s w α (a.globalGaussian d) := by
-  apply memClass_of_local_germs hw hg
-  intro n x _
-  classical
-  by_cases h : ∃ i, x ∈ K.carrier n i
-  · obtain ⟨i, hi⟩ := h
-    exact Or.inl ⟨i, hi, a.globalGaussian_germ K hs d n hi⟩
-  · have hn := not_exists.mp h
-    exact Or.inr ((a.globalGaussian_uncovered_germ K hs d hn).trans (source_zero_germ K hsource hn))
-
-/-- A nonzero uncovered source is retained and estimated from its own
-primitive jets on that complement. -/
-theorem globalGaussian_class_with_complement (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    {s : StripData D} (d : GraphDirections D) {w : ℕ → D → ℝ} {α : ℝ}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hg : LocalJets s w α K.carrier (a.localGaussian d))
-    (hf : ComplementJets s w α K.carrier a.source) :
-    MemClass s w α (a.globalGaussian d) :=
-  memClass_of_local_and_complement_germs hw hg hf
-    (fun n _ _ _ hx => a.globalGaussian_germ K hs d n hx)
-    (fun _ _ _ hx => a.globalGaussian_uncovered_germ K hs d hx)
-
-/-- The homogeneous construction has only the periodized derivative tail. -/
-theorem globalGaussian_of_source_zero (d : GraphDirections D)
-    (hf : a.source = fun _ _ => 0) : a.globalGaussian d = a.globalTail d := by
-  funext n x
-  simp [globalGaussian, hf]
-
-theorem globalGood_support (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) (n : ℕ) :
-    support (a.globalGood s d n) ⊆ ⋃ i, K.carrier n i :=
-  copySum_support K n _ (a.localGood_support K hs s d n)
-
-theorem globalGaussian_support (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (hsource : ∀ n, support (a.source n) ⊆ ⋃ i, K.carrier n i)
-    (d : GraphDirections D) (n : ℕ) :
-    support (a.globalGaussian d n) ⊆ ⋃ i, K.carrier n i := by
-  intro x hx
-  by_contra h
-  have hn : ∀ i, x ∉ K.carrier n i := by simpa only [mem_iUnion, not_exists] using h
-  have hz := (a.globalGaussian_uncovered_germ K hs d hn).trans (source_zero_germ K hsource hn)
-  exact hx hz.self_of_nhds
-
-/-- The global differential formula corresponding to the sum of native
-good terms.  Its equality with that sum is proved from actual germs. -/
-noncomputable def differentialGood (s : StripData D) (d : GraphDirections D) (n : ℕ) (x : D) :
-    ComplexVector :=
-  a.common.principalVelocity s d (a.common.curlCorrection s d) n x +
-    (a.commonCorrected s d).remainder s d n x
-
-theorem differentialGood_germ (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) (n : ℕ) {i : I} {x : D}
-    (hx : x ∈ K.carrier n i) :
-    a.differentialGood s d n =ᶠ[𝓝 x] a.localGood s d n i := by
-  have hc := curlCorrection_germ (a.common_amplitude_germ K hs n hx)
-    (a.background.frequency n) (a.background.radius n) (a.background.phase n)
-    (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-  have hp := principal_germ hc (Filter.EventuallyEq.refl (𝓝 x) (fun _ : D => (0 : ℂ)))
-    (s.epsilon n) (a.background.frequency n) (a.background.radius n)
-    (a.background.frequencyBase n) (a.background.axialBase n) (a.background.phase n)
-    (d.radialField n) (fun _ => d.angular) (d.axialField s n) (d.fastField n)
-  have hr := remainder_germ (a.commonCorrected_amplitude_germ K hs s d n hx)
-    (a.common_pressure_germ K hs n hx)
-    (s.epsilon n) (a.background.frequency n) (a.background.radius n)
-    (a.background.radialBase n) (a.background.frequencyBase n) (a.background.axialBase n)
-    (a.background.phase n) (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-    (d.fastField n) (fun _ => d.slow)
-  filter_upwards [hp, hr] with y hpy hry
-  exact congrArg₂ (· + ·) hpy hry
-
-theorem differentialGood_zero_germ (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) {n : ℕ} {x : D}
-    (hx : ∀ i, x ∉ K.carrier n i) :
-    a.differentialGood s d n =ᶠ[𝓝 x] fun _ => 0 := by
-  have hc := curlCorrection_germ (a.common_zero_germs K hs hx).1
-    (a.background.frequency n) (a.background.radius n) (a.background.phase n)
-    (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-  simp only [coefficient_zero, curlRemainder_zero] at hc
-  have hp := principal_germ hc (Filter.EventuallyEq.refl (𝓝 x) (fun _ : D => (0 : ℂ)))
-    (s.epsilon n) (a.background.frequency n) (a.background.radius n)
-    (a.background.frequencyBase n) (a.background.axialBase n) (a.background.phase n)
-    (d.radialField n) (fun _ => d.angular) (d.axialField s n) (d.fastField n)
-  have hr := remainder_germ (a.commonCorrected_zero_germ K hs s d hx) (a.common_zero_germs K hs hx).2
-    (s.epsilon n) (a.background.frequency n) (a.background.radius n)
-    (a.background.radialBase n) (a.background.frequencyBase n) (a.background.axialBase n)
-    (a.background.phase n) (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-    (d.fastField n) (fun _ => d.slow)
-  simp only [principal_zero] at hp
-  simp only [remainder_zero] at hr
-  filter_upwards [hp, hr] with y hpy hry
-  exact (congrArg₂ (· + ·) hpy hry).trans (zero_add 0)
-
-theorem globalGood_eq_differentialGood (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) :
-    a.globalGood s d = a.differentialGood s d := by
-  classical
-  funext n x
-  by_cases h : ∃ i, x ∈ K.carrier n i
-  · obtain ⟨i, hi⟩ := h
-    exact (a.globalGood_germ K hs s d n hi).self_of_nhds.trans
-      (a.differentialGood_germ K hs s d n hi).self_of_nhds.symm
-  · exact (a.globalGood_zero_germ K hs s d (not_exists.mp h)).self_of_nhds.trans
-      (a.differentialGood_zero_germ K hs s d (not_exists.mp h)).self_of_nhds.symm
-
-/-- Only the carrier, geometry, and base fields of this coefficient are
-used in the background estimates. -/
-noncomputable def backgroundOnly : WaveCoefficients D :=
-  { a.background with amplitude := fun _ _ => 0, pressure := fun _ _ => 0 }
-
-theorem common_inputBounds (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    {s : StripData D} {d : GraphDirections D} {W : ℕ → D → ℝ} {α κ : ℝ}
-    (hb : InputBounds s W α κ d a.backgroundOnly)
-    (ha : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K.carrier
-      (fun n i => (a.localized i).amplitude n))
-    (hp : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) (α + 1 / 2) K.carrier
-      (fun n i => (a.localized i).pressure n)) :
-    InputBounds s W α κ d a.common := by
-  obtain ⟨hva, hvp⟩ := a.common_classes K hs (hb.amplitude 0).weight_nonneg ha hp
-  exact { hb with amplitude := fun i => hva.map (ContinuousLinearMap.proj i), pressure := hvp }
-
-/-- Primitive background estimates and native localized velocity/pressure
-jets imply the actual global curl correction and good-remainder classes.
-Neither a local nor a global remainder-class hypothesis is used. -/
-theorem common_bounds_from_native (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    {s : StripData D} {d : GraphDirections D} {W : ℕ → D → ℝ} {α κ : ℝ}
-    (hb : InputBounds s W α κ d a.backgroundOnly)
-    (ha : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K.carrier
-      (fun n i => (a.localized i).amplitude n))
-    (hp : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) (α + 1 / 2) K.carrier
-      (fun n i => (a.localized i).pressure n))
-    (hκ : κ ≤ 1 / 2) {R : D → ℝ} (hR : a.background.radius = fun _ => R)
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) (a.background.normal s d))
-    {b M : ℝ} (hpos : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖a.background.normal s d n x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖a.background.normal s d n x‖ ≤ M)
-    (hK : BandBound s (1 / 2) (fun n => 1 / a.background.frequency n)) :
-    WaveClass s W α a.common.amplitude ∧
-    WaveClass s W α (a.commonCorrected s d).amplitude ∧
-    WaveClass s W (α + 1 / 2) a.common.pressure ∧
-    WaveClass s W (α + 1 / 2 - κ) (a.common.curlCorrection s d) ∧
-    WaveClass s W (α + 1 / 2 - 3 * κ) (a.globalGood s d) := by
-  have h := a.common_inputBounds K hs hb ha hp
-  have hc := h.curlCorrection_class hR hN hpos hlower hupper hK
-  have hci i := hc.map (ContinuousLinearMap.proj i)
-  have hcorrected := h.add_curl_amplitude hκ hci
-  refine ⟨component_classes h.amplitude, component_classes hcorrected.amplitude,
-    h.pressure, hc, ?_⟩
-  rw [a.globalGood_eq_differentialGood K hs s d]
-  exact (h.curl_principal_gain hci).add hcorrected.remainder_class
-
-theorem localGaussian_wave_jets {s : StripData D} (d : GraphDirections D)
-    {K : ℕ → I → Set D} {w : ℕ → D → ℝ} {α : ℝ}
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hψ : LocalJets s (fun _ _ => 1) 0 K a.cutoff)
-    (hfast : BandBound s 0 d.fastScale)
-    (hu : LocalJets s w α K a.amplitude)
-    (hf : LocalJets s w α K (fun n _ => a.source n)) :
-    LocalJets s w α K (a.localGaussian d) := by
-  have hdir := (hψ.fderiv.map (ContinuousLinearMap.apply ℝ ℝ d.fast)).band_smul hfast
-    (fun _ _ _ => zero_le_one)
-  have hD : LocalJets s (fun _ _ => 1) 0 K
-      (fun n i => d.Dfast (fun n => a.cutoff n i) n) := by
-    convert! hdir using 1
-    funext n i x
-    simp [GraphDirections.Dfast, GraphDirections.fastField, HarmonicCalculus.along]
-  have hconst : LocalJets s (fun _ _ => 1) 0 K (fun _ _ (_ : D) => (1 : ℝ)) :=
-    LocalJets.of_memClass (unweighted_const s 1)
-  have hneg := hψ.map (-ContinuousLinearMap.id ℝ ℝ)
-  have hminus : LocalJets s (fun _ _ => 1) 0 K (fun n i x => 1 - a.cutoff n i x) := by
-    simpa only [_root_.neg_apply, ContinuousLinearMap.id_apply, sub_eq_add_neg] using
-      hconst.add hneg (fun _ _ _ => zero_le_one)
-  exact (hD.smul hu hw).add (hminus.smul hf hw) hw
-
 theorem localGaussian_zero_of_cutoff_one (d : GraphDirections D)
     {n : ℕ} {i : I} {x : D} (hψ : a.cutoff n i =ᶠ[𝓝 x] fun _ => 1) :
     a.localGaussian d n i =ᶠ[𝓝 x] fun _ => 0 := by
@@ -1305,58 +885,6 @@ theorem localGaussian_zero_of_fields (d : GraphDirections D)
     a.localGaussian d n i =ᶠ[𝓝 x] fun _ => 0 := by
   filter_upwards [hu, hf] with y huy hfy
   simp only [localGaussian, excludedSlotError, huy, hfy, smul_zero, add_zero]
-
-/-- Primitive native amplitude/source/cutoff jets and a Gaussian envelope
-prove flatness of the actual two cutoff products, uniformly over every copy.
-The central alternative allows transverse regions where both fields vanish. -/
-theorem localGaussian_all_gains_from_native {s : StripData D} (d : GraphDirections D)
-    {K : ℕ → I → Set D} {W : ℕ → D → ℝ} {α c : ℝ}
-    (hWnonneg : ∀ n x, x ∈ s.domain → 0 ≤ W n x)
-    (hψ : LocalJets s (fun _ _ => 1) 0 K a.cutoff)
-    (hfast : BandBound s 0 d.fastScale)
-    (hu : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K a.amplitude)
-    (hf : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K (fun n _ => a.source n))
-    (edges : GaussianTailFlat.FlatEdges s) (scales : GaussianTailFlat.BandScaleControl s)
-    (θ : ℕ → I → D → ℝ) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n)
-    (ell : ℝ) (hell : 0 < ell) (hLell : ∀ n, ell * ChartScales.S n ≤ L n) (hc : 0 < c)
-    (hW : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      W n x ≤ Real.exp (-c * (θ n i x - 1 / 2) ^ 2 * L n))
-    (hcentral : ∀ n i x, x ∈ s.domain → x ∈ K n i → |θ n i x - 1 / 2| < 1 / 5 →
-      (a.cutoff n i =ᶠ[𝓝 x] fun _ => 1) ∨
-        ((a.amplitude n i =ᶠ[𝓝 x] fun _ => 0) ∧ (a.source n =ᶠ[𝓝 x] fun _ => 0)))
-    (β : ℝ) : LocalJets s (fun _ _ => 1) β K (a.localGaussian d) := by
-  have hj := a.localGaussian_wave_jets d
-    (fun n x hx => mul_nonneg (Real.sqrt_nonneg _) (hWnonneg n x hx)) hψ hfast hu hf
-  apply local_gaussian_all_gains hj edges scales θ L hL ell hell hLell hc hW _ β
-  intro n i x hx hi hmid
-  rcases hcentral n i x hx hi hmid with hone | ⟨hu0, hf0⟩
-  · exact a.localGaussian_zero_of_cutoff_one d hone
-  · exact a.localGaussian_zero_of_fields d hu0 hf0
-
-/-- The whole-lift Gaussian estimate derives every native output jet from
-primitive data, then glues using the actual periodized fields and source
-coverage.  No Gaussian error class is an input. -/
-theorem globalGaussian_all_gains_from_native (K : Cells D I)
-    (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (hsource : ∀ n, support (a.source n) ⊆ ⋃ i, K.carrier n i)
-    {s : StripData D} (d : GraphDirections D) {W : ℕ → D → ℝ} {α c : ℝ}
-    (hWnonneg : ∀ n x, x ∈ s.domain → 0 ≤ W n x)
-    (hψ : LocalJets s (fun _ _ => 1) 0 K.carrier a.cutoff)
-    (hfast : BandBound s 0 d.fastScale)
-    (hu : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K.carrier a.amplitude)
-    (hf : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α K.carrier (fun n _ => a.source n))
-    (edges : GaussianTailFlat.FlatEdges s) (scales : GaussianTailFlat.BandScaleControl s)
-    (θ : ℕ → I → D → ℝ) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n)
-    (ell : ℝ) (hell : 0 < ell) (hLell : ∀ n, ell * ChartScales.S n ≤ L n) (hc : 0 < c)
-    (hW : ∀ n i x, x ∈ s.domain → x ∈ K.carrier n i →
-      W n x ≤ Real.exp (-c * (θ n i x - 1 / 2) ^ 2 * L n))
-    (hcentral : ∀ n i x, x ∈ s.domain → x ∈ K.carrier n i → |θ n i x - 1 / 2| < 1 / 5 →
-      (a.cutoff n i =ᶠ[𝓝 x] fun _ => 1) ∨
-        ((a.amplitude n i =ᶠ[𝓝 x] fun _ => 0) ∧ (a.source n =ᶠ[𝓝 x] fun _ => 0)))
-    (β : ℝ) : UnweightedClass s β (a.globalGaussian d) :=
-  a.globalGaussian_class_of_covered_source K hs hsource d (fun _ _ _ => zero_le_one)
-    (a.localGaussian_all_gains_from_native d hWnonneg hψ hfast hu hf edges scales θ L hL
-      ell hell hLell hc hW hcentral β)
 
 theorem common_potential_germ (K : Cells D I)
     (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
@@ -1493,42 +1021,6 @@ theorem globalGood_invariant (s : StripData D) (d : GraphDirections D)
     (fun n => a.cutoff n i) hR hb hF hG hr hz hΦ (fun n => hu n i) (fun n => hp n i)
     (fun n => hψ n i) n)
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-/-- Deck reindexing is sufficient for common-field periodicity; individual
-uncut copies need not be periodic. -/
-theorem common_translate (n : ℕ) (T : D → D) (e : I ≃ I)
-    (hψ : ∀ i x, a.cutoff n (e i) (T x) = a.cutoff n i x)
-    (hu : ∀ i x, a.amplitude n (e i) (T x) = a.amplitude n i x)
-    (hp : ∀ i x, a.pressure n (e i) (T x) = a.pressure n i x) (x : D) :
-    a.common.amplitude n (T x) = a.common.amplitude n x ∧
-      a.common.pressure n (T x) = a.common.pressure n x := by
-  constructor
-  · apply copySum_translate _ T e _ x
-    intro i y
-    change a.cutoff n (e i) (T y) • a.amplitude n (e i) (T y) = _
-    rw [hψ, hu]
-    rfl
-  · apply copySum_translate _ T e _ x
-    intro i y
-    change (a.cutoff n (e i) (T y) : ℂ) * a.pressure n (e i) (T y) = _
-    rw [hψ, hp]
-    rfl
-
-theorem globalGaussian_translate (d : GraphDirections D) (n : ℕ) (z : D) (e : I ≃ I)
-    (hψ : ∀ i x, a.cutoff n (e i) (x + z) = a.cutoff n i x)
-    (hu : ∀ i x, a.amplitude n (e i) (x + z) = a.amplitude n i x)
-    (hf : ∀ x, a.source n (x + z) = a.source n x) (x : D) :
-    a.globalGaussian d n (x + z) = a.globalGaussian d n x := by
-  have hT : a.globalTail d n (x + z) = a.globalTail d n x := by
-    apply copySum_translate _ (fun x => x + z) e _ x
-    intro i y
-    have hD : fderiv ℝ (a.cutoff n (e i)) (y + z) = fderiv ℝ (a.cutoff n i) y := by
-      rw [← fderiv_comp_add_right z, show (fun x => a.cutoff n (e i) (x + z)) = a.cutoff n i from funext (hψ i)]
-    simp only [localTail, GraphDirections.Dfast, HarmonicCalculus.along,
-      GraphDirections.fastField, hD, hu]
-  have hS : a.cutoffSum n (x + z) = a.cutoffSum n x := copySum_translate _ (fun x => x + z) e hψ x
-  simp only [globalGaussian, hT, hS, hf]
-
 end CopyData
 
 end WaveData
@@ -1554,128 +1046,6 @@ noncomputable def complexCopyData (base : WaveCoefficients (P × Plane))
   pressure n k := complexCopyPressure (t n) (source n) (g n) (hab n) k (base.frequency n)
   cutoff n k z := κ n ((g n).coordinates k z.2)
   source := source
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem complexCopyData_common (base : WaveCoefficients (P × Plane))
-    (t : ℕ → TangentData P ProblemStatement.Space) (source : ℕ → P × Plane → ComplexVector)
-    (g : ℕ → Geometry) (entry exit : ℕ → ℝ) (hab : ∀ n, entry n ≤ exit n)
-    (κ : ℕ → Plane → ℝ) :
-    (complexCopyData base t source g entry exit hab κ).common =
-      { base with
-        amplitude := fun n => commonVelocity (t n) (source n) (g n) (hab n) (κ n)
-        pressure := fun n => commonPressure (t n) (source n) (g n) (hab n) (κ n) (base.frequency n) } := rfl
-
-theorem complexCopyData_common_periodic (base : WaveCoefficients (P × Plane))
-    (t : ℕ → TangentData P ProblemStatement.Space) (source : ℕ → P × Plane → ComplexVector)
-    (g : ℕ → Geometry) (entry exit : ℕ → ℝ) (hab : ∀ n, entry n ≤ exit n)
-    (κ : ℕ → Plane → ℝ) (n : ℕ) (p : P) (hp : PeriodicAt (source n) p) :
-    PeriodicAt ((complexCopyData base t source g entry exit hab κ).common.amplitude n) p ∧
-    PeriodicAt ((complexCopyData base t source g entry exit hab κ).common.pressure n) p :=
-  ⟨commonVelocity_periodic (t n) (source n) (g n) (hab n) (κ n) p hp,
-    commonPressure_periodic (t n) (source n) (g n) (hab n) (κ n) (base.frequency n) p hp⟩
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem complexCopyData_cutoff_support (base : WaveCoefficients (P × Plane))
-    (t : ℕ → TangentData P ProblemStatement.Space) (source : ℕ → P × Plane → ComplexVector)
-    (g : ℕ → Geometry) (entry exit : ℕ → ℝ) (hab : ∀ n, entry n ≤ exit n)
-    (κ : ℕ → Plane → ℝ) (K : ℕ → Set Plane) (hκ : ∀ n, support (κ n) ⊆ K n)
-    (n : ℕ) (k : Frequency) :
-    support ((complexCopyData base t source g entry exit hab κ).cutoff n k) ⊆
-      nativeCell (g n) (K n) k := native_cutoff_support (g n) (hκ n) k
-
-/-- The data-only binding to the actual fixed-reference particular solve.
-The source is the literal coefficient of the incoming harmonic residual;
-no inverse, output field, or residual witness is supplied separately. -/
-noncomputable def particularData (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) : CopyData ((P × ℝ) × Plane) Frequency where
-  background := actualCarrier base b j
-  amplitude n k := (actualCopyCoefficients r charts c u b G A j base (fun _ => k)).amplitude n
-  pressure n k := (actualCopyCoefficients r charts c u b G A j base (fun _ => k)).pressure n
-  cutoff n k z := r.cutoff ((bandGeometry r charts n).coordinates k z.2)
-  source n := angleLift (residualSource c u b G A j n)
-
-theorem particularData_eq_complexCopyData (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) :
-    particularData r charts c u b G A j base =
-      complexCopyData (actualCarrier base b j) (fun n => angleTangent (bandTangent r charts j n))
-        (fun n => angleLift (residualSource c u b G A j n)) (bandGeometry r charts)
-        (fun _ => 0) (fun _ => r.length) (fun _ => r.length_pos.le) (fun _ => r.cutoff) := rfl
-
-theorem particularData_raw (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (k : Frequency) :
-    (particularData r charts c u b G A j base).raw k =
-      actualCopyCoefficients r charts c u b G A j base (fun _ => k) := rfl
-
-theorem particularData_source (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (n : ℕ) (z : (P × ℝ) × Plane) (i : Fin 3) :
-    (particularData r charts c u b G A j base).source n z i =
-      (HarmonicResidual.residualBlock c u b G A).velocity n i j (z.1.1, z.2) := rfl
-
-theorem particularData_frequency (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (n : ℕ) :
-    (particularData r charts c u b G A j base).background.frequency n = (j : ℝ) * b.frequency n := rfl
-
-theorem particularData_phase (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (n : ℕ) (z : (P × ℝ) × Plane) :
-    (particularData r charts c u b G A j base).background.phase n z =
-      b.phase n (z.1.1, z.2) + (b.angularFrequency n : ℝ) / b.frequency n * z.1.2 := rfl
-
-theorem particularData_cutoff_support (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (K : ℕ → Set Plane)
-    (hK : ∀ n, support r.cutoff ⊆ K n) (n : ℕ) (k : Frequency) :
-    support ((particularData r charts c u b G A j base).cutoff n k) ⊆
-      nativeCell (bandGeometry r charts n) (K n) k :=
-  native_cutoff_support (bandGeometry r charts n) (hK n) k
-
-/-- This is the same actual periodization as `ParticularWaveAssembly`,
-with its single physical reference and original source. -/
-theorem particularData_common (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) :
-    (particularData r charts c u b G A j base).common =
-      actualCommonCoefficients r charts c u b G A j base := by
-  let a := particularData r charts c u b G A j base
-  have ha : a.common.amplitude = (actualCommonCoefficients r charts c u b G A j base).amplitude := by
-    funext n
-    rw [actualCommon_amplitude_periodization]
-    rfl
-  have hp : a.common.pressure = (actualCommonCoefficients r charts c u b G A j base).pressure := by
-    funext n
-    rw [actualCommon_pressure_periodization r charts c u b G A hj hfrequency]
-    rfl
-  calc
-    a.common = { actualCarrier base b j with amplitude := a.common.amplitude, pressure := a.common.pressure } := rfl
-    _ = { actualCarrier base b j with
-      amplitude := (actualCommonCoefficients r charts c u b G A j base).amplitude,
-      pressure := (actualCommonCoefficients r charts c u b G A j base).pressure } := by rw [ha, hp]
-    _ = _ := rfl
-
-theorem particularData_commonCorrected (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (s : StripData ((P × ℝ) × Plane))
-    (d : GraphDirections ((P × ℝ) × Plane)) :
-    (particularData r charts c u b G A j base).commonCorrected s d =
-      actualCorrectedCommon r charts c u b G A j base s d := by
-  unfold CopyData.commonCorrected actualCorrectedCommon
-  rw [particularData_common r charts c u b G A hj hfrequency]
 
 end ActualParticularData
 

@@ -88,25 +88,6 @@ theorem correction_nonneg {K f : ℝ → ℝ} {r : ℝ} (hr : 0 ≤ r)
   exact sub_nonneg.mpr ((mul_nonpos_of_nonneg_of_nonpos (sq_nonneg r) hKr).trans
     (mul_nonneg hr hK))
 
-/-- The backward stress controls the positive radial boundary term. -/
-theorem backwardStress_ge_boundary {K f T : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
-    (hK : ∀ u ∈ Ici r, DifferentiableAt ℝ K u)
-    (hf : ∀ u ∈ Ici r, ContDiffAt ℝ 2 f u)
-    (hv : IntegrableOn (fun u => u ^ 2 * viscousResidual K f u) (Ioi r))
-    (hc : IntegrableOn (correction K f) (Ioi r))
-    (ht : IntegrableOn (fun u => u ^ 2 * T u) (Ioi r))
-    (hboundary : Tendsto (boundary K f) atTop (𝓝 0))
-    (hKpos : ∀ u ∈ Ioi r, 0 ≤ K u) (hKdec : ∀ u ∈ Ioi r, deriv K u ≤ 0)
-    (hfinc : ∀ u ∈ Ioi r, 0 ≤ deriv f u) (hTpos : ∀ u ∈ Ioi r, 0 ≤ T u) :
-    K r * deriv f r ≤ backwardStress (fun u => T u + viscousResidual K f u) r := by
-  rw [backwardStress_formula hr hK hf hv hc ht hboundary]
-  have ht0 : 0 ≤ ∫ u in Ioi r, u ^ 2 * T u :=
-    setIntegral_nonneg measurableSet_Ioi (fun u hu => mul_nonneg (sq_nonneg u) (hTpos u hu))
-  have hc0 : 0 ≤ ∫ u in Ioi r, correction K f u :=
-    setIntegral_nonneg measurableSet_Ioi (fun u hu =>
-      correction_nonneg (hr.le.trans hu.le) (hKpos u hu) (hKdec u hu) (hfinc u hu))
-  exact le_add_of_nonneg_right (div_nonneg (add_nonneg ht0 hc0) (sq_nonneg r))
-
 /-- A precise version of the time-integral lower comparison. The extra
 coefficient comparison is distinct from mere monotonicity of `K`. -/
 theorem backwardStress_ge_mass {K f T : ℝ → ℝ} {r c : ℝ} (hr : 0 < r)
@@ -529,107 +510,6 @@ theorem pureSwirl_navierStokesResidual {F P : PhysicalProfile} {t : ℝ} {x : Pr
   · ring
   · ring
 
-/-- Exact axial viscosity retained in the terminal physical residual. -/
-noncomputable def axialViscosity (C h : ℝ) (f : ℝ → ℝ) (p : PhysicalPoint) : ℝ :=
-  Real.sqrt (2 * p.2.1) * partialZ (partialZ (swirlCoefficient C h f)) p
-
-noncomputable def terminalVelocity (C h : ℝ) (f : ℝ → ℝ) : ProblemStatement.VelocityField :=
-  AxisymmetricResidual.velocity (fun _ => 0) (swirlCoefficient C h f) (fun _ => 0)
-
-noncomputable def terminalPressure (C h : ℝ) (f : ℝ → ℝ) : ProblemStatement.PressureField :=
-  AxisymmetricResidual.pressure (canonicalPressure (swirlCoefficient C h f))
-
-theorem radiusPoint_profilePoint {t : ℝ} {x : ProblemStatement.Space}
-    (hs : 0 ≤ AxisymmetricFields.radialEnergy x) :
-    radiusPoint t (Real.sqrt (2 * AxisymmetricFields.radialEnergy x)) (x 2) =
-      AxisymmetricFields.profilePoint t x := by
-  unfold radiusPoint AxisymmetricFields.profilePoint
-  rw [Real.sq_sqrt (show 0 ≤ 2 * AxisymmetricFields.radialEnergy x by positivity)]
-  simp
-
-/-- Full terminal residual, with canonical radial balance and the omitted
-axial-viscosity term displayed. The pressure's joint differentiability and
-the tail-integral hypotheses are explicit and do not impose a residual identity. -/
-theorem terminal_navierStokesResidual (C : ℝ) {h t : ℝ} {x : ProblemStatement.Space}
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ht : t < 1)
-    (hs : 0 < AxisymmetricFields.radialEnergy x) {f : ℝ → ℝ}
-    (hf : ContDiffAt ℝ 2 f
-      (Real.log (SimilarityProfile.X h (AxisymmetricFields.profilePoint t x))))
-    {a : ℝ} (ha : a < AxisymmetricFields.radialEnergy x)
-    (hi : IntegrableOn (fun s => swirlCoefficient C h f (t, (s, x 2)) ^ 2) (Ioi a))
-    (hc : ContinuousOn (fun s => swirlCoefficient C h f (t, (s, x 2)) ^ 2) (Ioi a))
-    (hP : DifferentiableAt ℝ (canonicalPressure (swirlCoefficient C h f))
-      (AxisymmetricFields.profilePoint t x)) :
-    ProblemStatement.navierStokesResidual (terminalVelocity C h f) (terminalPressure C h f) t x =
-      AxisymmetricResidual.pack
-        (-x 1 / Real.sqrt (2 * AxisymmetricFields.radialEnergy x) *
-          (leadingResidual C h f t (Real.sqrt (2 * AxisymmetricFields.radialEnergy x)) (x 2) -
-            axialViscosity C h f (AxisymmetricFields.profilePoint t x)))
-        (x 0 / Real.sqrt (2 * AxisymmetricFields.radialEnergy x) *
-          (leadingResidual C h f t (Real.sqrt (2 * AxisymmetricFields.radialEnergy x)) (x 2) -
-            axialViscosity C h f (AxisymmetricFields.profilePoint t x)))
-        (partialZ (canonicalPressure (swirlCoefficient C h f)) (AxisymmetricFields.profilePoint t x)) := by
-  have hF : ContDiffAt ℝ 2 (swirlCoefficient C h f) (AxisymmetricFields.profilePoint t x) :=
-    swirlCoefficient_contDiffAt C (p := AxisymmetricFields.profilePoint t x) (f := f) hh hh1 ht hs hf
-  have hpS : partialS (canonicalPressure (swirlCoefficient C h f)) (AxisymmetricFields.profilePoint t x) =
-      swirlCoefficient C h f (AxisymmetricFields.profilePoint t x) ^ 2 :=
-    canonicalPressure_partialS (F := swirlCoefficient C h f) (p := AxisymmetricFields.profilePoint t x) ha hi hc hP
-  have hr : 0 < Real.sqrt (2 * AxisymmetricFields.radialEnergy x) := Real.sqrt_pos.2 (by positivity)
-  have hpoint := radiusPoint_profilePoint (t := t) hs.le
-  have hf' : ContDiffAt ℝ 2 f
-      (Real.log (SimilarityProfile.X h (radiusPoint t (Real.sqrt (2 * AxisymmetricFields.radialEnergy x)) (x 2)))) := by
-    rw [hpoint]
-    exact hf
-  have hlead := swirlCoefficient_leading_residual C (h := h) (t := t)
-    (r := Real.sqrt (2 * AxisymmetricFields.radialEnergy x)) (z := x 2) (f := f) hh hh1 ht hr hf'
-  rw [hpoint] at hlead
-  have hcoef : residualCoefficient (swirlCoefficient C h f) (AxisymmetricFields.profilePoint t x) =
-      (leadingResidual C h f t (Real.sqrt (2 * AxisymmetricFields.radialEnergy x)) (x 2) -
-        axialViscosity C h f (AxisymmetricFields.profilePoint t x)) /
-        Real.sqrt (2 * AxisymmetricFields.radialEnergy x) := by
-    apply (eq_div_iff hr.ne').2
-    dsimp [residualCoefficient, axialViscosity]
-    change _ = _ - Real.sqrt (2 * AxisymmetricFields.radialEnergy x) * _
-    linear_combination hlead
-  unfold terminalVelocity terminalPressure
-  rw [pureSwirl_navierStokesResidual (F := swirlCoefficient C h f)
-    (P := canonicalPressure (swirlCoefficient C h f)) hF hP,
-    hpS, sub_self, mul_zero, mul_zero, zero_sub, zero_add, hcoef]
-  apply congrArg₂ (fun a b : ℝ => AxisymmetricResidual.pack a b
-    (partialZ (canonicalPressure (swirlCoefficient C h f)) (AxisymmetricFields.profilePoint t x)))
-  · ring
-  · ring
-
-/-- A backward stress solves the actual radial divergence equation without
-any hypothesis about its integral over the whole radius. -/
-theorem backwardStress_divergence {R : ℝ → ℝ} {a r : ℝ} (hr : r ≠ 0) (ha : a < r)
-    (hi : IntegrableOn (fun u => u ^ 2 * R u) (Ioi a))
-    (hc : ContinuousOn (fun u => u ^ 2 * R u) (Ioi a)) :
-    deriv (backwardStress R) r + 2 * backwardStress R r / r = -R r := by
-  have hd := (neg_tailIntegral_hasDerivAt ha hi hc).fun_neg
-  have hd' : HasDerivAt (fun x => ∫ u in Ioi x, u ^ 2 * R u) (-(r ^ 2 * R r)) r := by
-    simpa only [neg_neg] using hd
-  have hT := hd'.fun_div ((hasDerivAt_id r).fun_pow 2) (pow_ne_zero 2 hr)
-  rw [show deriv (backwardStress R) r = _ from hT.deriv]
-  unfold backwardStress
-  simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one, id_eq]
-  field_simp ; ring
-
-noncomputable def forwardStress (R : ℝ → ℝ) (r : ℝ) : ℝ :=
-  -(∫ u in (0 : ℝ)..r, u ^ 2 * R u) / r ^ 2
-
-/-- The missing global matching condition is exactly the zero total weighted
-residual. It is not part of the definition of either stress primitive. -/
-theorem forward_eq_backward_iff {R : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
-    (hi : IntegrableOn (fun u => u ^ 2 * R u) (Ioi 0)) :
-    forwardStress R r = backwardStress R r ↔ (∫ u in Ioi (0 : ℝ), u ^ 2 * R u) = 0 := by
-  have he := MeasureTheory.setIntegral_sdiff (measurableSet_Ioi : MeasurableSet (Ioi r)) hi (Ioi_subset_Ioi hr.le)
-  rw [Set.Ioi_sdiff_Ioi] at he
-  unfold forwardStress backwardStress
-  rw [intervalIntegral.integral_of_le hr.le]
-  rw [div_left_inj' (pow_ne_zero 2 hr.ne')]
-  constructor <;> intro h <;> linarith
-
 noncomputable def timeDenominator (h t z : ℝ) : ℝ :=
   SimilarityProfile.q h (t, (0, z)) * CoordinateAlgebra.L h (SimilarityProfile.eta h (t, (0, z)))
 
@@ -647,23 +527,6 @@ theorem leadingResidual_eq_time_add (C h : ℝ) (f : ℝ → ℝ) (t r z : ℝ) 
   unfold leadingResidual timeResidual timeDenominator radiusPoint
   rw [mul_div_assoc]
   rfl
-
-theorem timeResidual_nonneg {C h t r z : ℝ} (hC : 0 < C) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (ht : t < 1) (hr : 0 < r) {f : ℝ → ℝ}
-    (hf : 0 ≤ deriv f (Real.log (SimilarityProfile.X h (radiusPoint t r z)))) :
-    0 ≤ timeResidual C h f t z r :=
-  div_nonneg (mul_nonneg (heatAmplitude_pos hC (by linarith) ht hr).le hf)
-    (timeDenominator_pos hh hh1 ht).le
-
-theorem terminal_correction_nonneg {C h t r z : ℝ} (hC : 0 < C) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (ht : t < 1) (hr : 0 < r) {f : ℝ → ℝ}
-    (hf : DifferentiableAt ℝ f (Real.log (SimilarityProfile.X h (radiusPoint t r z))))
-    (hfpos : 0 ≤ deriv f (Real.log (SimilarityProfile.X h (radiusPoint t r z)))) :
-    0 ≤ correction (heatAmplitude C (1 + h) t) (radialSlice (flattening h f) t z) r := by
-  apply correction_nonneg hr.le (heatAmplitude_pos hC (by linarith) ht hr).le
-    (heatAmplitude_deriv_neg hC (by linarith) ht hr).le
-  rw [(flattening_radial_hasDerivAt hh hh1 ht hr hf).deriv]
-  exact div_nonneg (mul_nonneg (by norm_num) hfpos) hr.le
 
 theorem heatAmplitude_antitoneOn {C a t : ℝ} (hC : 0 < C) (ha : 1 < a) (ht : t < 1) :
     AntitoneOn (heatAmplitude C a t) (Ioi 0) := by
@@ -750,46 +613,6 @@ theorem terminalStress_formula (C : ℝ) {h t r z : ℝ}
   unfold terminalStress
   rw [he]
   exact backwardStress_formula hr hK hF hv hc hT hb
-
-theorem terminalStress_ge_boundary {C h t r z : ℝ}
-    (hC : 0 < C) (hh : 0 < h) (hh1 : h < 1 / 2) (ht : t < 1) (hr : 0 < r)
-    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (hmono : ∀ y, 0 ≤ deriv f y)
-    (hv : IntegrableOn (fun u => u ^ 2 * viscousResidual (heatAmplitude C (1 + h) t)
-      (radialSlice (flattening h f) t z) u) (Ioi r))
-    (hc : IntegrableOn (correction (heatAmplitude C (1 + h) t)
-      (radialSlice (flattening h f) t z)) (Ioi r))
-    (hT : IntegrableOn (fun u => u ^ 2 * timeResidual C h f t z u) (Ioi r))
-    (hb : Tendsto (boundary (heatAmplitude C (1 + h) t)
-      (radialSlice (flattening h f) t z)) atTop (𝓝 0)) :
-    heatAmplitude C (1 + h) t r * deriv (radialSlice (flattening h f) t z) r ≤
-      terminalStress C h f t z r := by
-  rw [terminalStress_formula C hh hh1 ht hr hf hv hc hT hb]
-  apply le_add_of_nonneg_right
-  apply div_nonneg _ (sq_nonneg r)
-  apply add_nonneg
-  · apply setIntegral_nonneg measurableSet_Ioi
-    intro u hu
-    exact mul_nonneg (sq_nonneg u) (timeResidual_nonneg hC hh hh1 ht (hr.trans hu) (hmono _))
-  · apply setIntegral_nonneg measurableSet_Ioi
-    intro u hu
-    exact terminal_correction_nonneg hC hh hh1 ht (hr.trans hu)
-      (hf.differentiable (by norm_num) _) (hmono _)
-
-theorem terminalStress_nonneg {C h t r z : ℝ}
-    (hC : 0 < C) (hh : 0 < h) (hh1 : h < 1 / 2) (ht : t < 1) (hr : 0 < r)
-    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (hmono : ∀ y, 0 ≤ deriv f y)
-    (hv : IntegrableOn (fun u => u ^ 2 * viscousResidual (heatAmplitude C (1 + h) t)
-      (radialSlice (flattening h f) t z) u) (Ioi r))
-    (hc : IntegrableOn (correction (heatAmplitude C (1 + h) t)
-      (radialSlice (flattening h f) t z)) (Ioi r))
-    (hT : IntegrableOn (fun u => u ^ 2 * timeResidual C h f t z u) (Ioi r))
-    (hb : Tendsto (boundary (heatAmplitude C (1 + h) t)
-      (radialSlice (flattening h f) t z)) atTop (𝓝 0)) :
-    0 ≤ terminalStress C h f t z r := by
-  apply le_trans _ (terminalStress_ge_boundary hC hh hh1 ht hr hf hmono hv hc hT hb)
-  apply mul_nonneg (heatAmplitude_pos hC (by linarith) ht hr).le
-  rw [(flattening_radial_hasDerivAt hh hh1 ht hr (hf.differentiable (by norm_num) _)).deriv]
-  exact div_nonneg (mul_nonneg (by norm_num) (hmono _)) hr.le
 
 /-- A plateau at infinity automatically removes the radial boundary term,
 irrespective of the behavior of the heat carrier there. -/
@@ -917,38 +740,6 @@ theorem tailShapeDeriv_factorization (d : OutgoingTail.TailData) (δ : ℝ) :
 section ParametricEdge
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- The boundary term and actual backward integrals after the edge change of variables. -/
-noncomputable def edgeStress (c : ℝ) (b a : E × ℝ → ℝ) (y : E × ℝ) : ℝ :=
-  (FlatCutoff.edge c y.2 / y.2 ^ 3) * b y + ParametricFlatFactor.primitive c 3 a y
-
-noncomputable def normalizedEdgeStress (c : ℝ) (b a : E × ℝ → ℝ) (y : E × ℝ) : ℝ :=
-  b y + y.2 ^ 3 * ParametricFlatFactor.factor c 3 a y
-
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- Actual integral factorization, including auxiliary parameters. -/
-theorem edgeStress_factorization (c : ℝ) (b a : E × ℝ → ℝ) (y : E × ℝ) :
-    edgeStress c b a y = (FlatCutoff.edge c y.2 / y.2 ^ 3) * normalizedEdgeStress c b a y := by
-  rw [edgeStress, ParametricFlatFactor.primitive_eq_scale_mul_factor]
-  unfold FlatPrimitive.scale normalizedEdgeStress
-  ring
-
-theorem normalizedEdgeStress_contDiff {c : ℝ} (hc : 0 < c) {b a : E × ℝ → ℝ}
-    (hb : ContDiff ℝ ∞ b) (ha : ContDiff ℝ ∞ a) :
-    ContDiff ℝ ∞ (normalizedEdgeStress c b a) :=
-  hb.add ((contDiff_snd.pow 3).mul (ParametricFlatFactor.factor_contDiff hc 3 ha))
-
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
-theorem normalizedEdgeStress_zero (c : ℝ) (b a : E × ℝ → ℝ) (p : E) :
-    normalizedEdgeStress c b a (p, 0) = b (p, 0) := by simp [normalizedEdgeStress]
-
-theorem normalizedEdgeStress_eventually_pos {c : ℝ} (hc : 0 < c) {b a : E × ℝ → ℝ}
-    (hb : ContDiff ℝ ∞ b) (ha : ContDiff ℝ ∞ a) (p : E) (hbp : 0 < b (p, 0)) :
-    ∀ᶠ y in 𝓝 (p, 0), 0 < normalizedEdgeStress c b a y := by
-  have hp : 0 < normalizedEdgeStress c b a (p, 0) := by
-    rw [normalizedEdgeStress_zero]
-    exact hbp
-  exact (normalizedEdgeStress_contDiff hc hb ha).continuous.continuousAt.eventually (Ioi_mem_nhds hp)
 
 end ParametricEdge
 

@@ -255,19 +255,6 @@ theorem advection_velocity {B F U : Profile} {t : ℝ} {x : Space}
     advectionRadial, advectionAngular, advectionAxial, profilePoint, radialEnergy,
     pack, coordinateVector] <;> ring
 
-theorem divergence_velocity {B F U : Profile} {t : ℝ} {x : Space}
-    (hB : DifferentiableAt ℝ B (profilePoint t x))
-    (hF : DifferentiableAt ℝ F (profilePoint t x))
-    (hU : DifferentiableAt ℝ U (profilePoint t x)) :
-    spatialDivergence (velocity B F U) t x =
-      partialZ U (profilePoint t x) - 2 * B (profilePoint t x) -
-        2 * radialEnergy x * partialS B (profilePoint t x) := by
-  unfold spatialDivergence spatialDerivative
-  rw [(hasFDerivAt_velocity hB hF hU).fderiv, Fin.sum_univ_three]
-  simp [velocityJacobian, packDerivative_apply, profileDerivative_apply,
-    coordinateVector, profilePoint, radialEnergy, lift]
-  ring
-
 /-- The physical vector Laplacian is local in all three profiles. In
 particular this applies to a radial quotient at any point where it is C². -/
 theorem spatialLaplacian_velocity {B F U : Profile} {t : ℝ} {x : Space}
@@ -366,18 +353,5 @@ theorem navierStokesResidual_velocity {B F U P : Profile} {t : ℝ} {x : Space}
   ext i
   fin_cases i <;> simp [pack, coordinateVector,
     residualRadial, residualAngular, residualAxial] <;> ring
-
-/-- The three local coefficient equations imply the actual Cartesian PDE. -/
-theorem navierStokesResidual_eq_zero {B F U P : Profile} {t : ℝ} {x : Space}
-    (hB : ContDiffAt ℝ 2 B (profilePoint t x))
-    (hF : ContDiffAt ℝ 2 F (profilePoint t x))
-    (hU : ContDiffAt ℝ 2 U (profilePoint t x))
-    (hP : DifferentiableAt ℝ P (profilePoint t x))
-    (hr : residualRadial B F U P (profilePoint t x) = 0)
-    (ha : residualAngular B F U (profilePoint t x) = 0)
-    (hz : residualAxial B U P (profilePoint t x) = 0) :
-    navierStokesResidual (velocity B F U) (pressure P) t x = 0 := by
-  rw [navierStokesResidual_velocity hB hF hU hP]
-  simp [hr, ha, hz, pack]
 
 end NavierStokes.LocalAxisymmetricResidual

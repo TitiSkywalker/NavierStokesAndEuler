@@ -143,8 +143,6 @@ theorem derivativeCost_nonneg : 0 ≤ H.derivativeCost := by
 
 def commonCost : ℝ := H.velocityCost+H.derivativeCost
 def pressureAmplitude : ℝ := P*pressureCost (Fin 4) q N.Ri N.C N.C 0 H.commonCost
-def potentialAmplitude : ℝ := 3*N.blockAmplitude*(P*H.commonCost)
-def potentialTimeAmplitude : ℝ := 6*N.blockAmplitude*(P*H.commonCost)
 def correctorAmplitude : ℝ := 27*N.blockAmplitude^2*(P*H.commonCost)
 def correctorTimeAmplitude : ℝ := 108*N.blockAmplitude^2*(P*H.commonCost)
 
@@ -234,29 +232,6 @@ theorem pressure_gradient_bound (n : ℕ) :
     L.fullProfile L.fullProfile_pos q L.R (H.pressureAmplitude (P := P) N*A) (d+3)
     (H.pressure_bound N Y A hA d hYb) n
   simpa only [show d+3+1=d+4 by omega,mul_assoc] using h
-
-theorem potential_bound (n : ℕ) :
-    block standardDirection q (fun a => pathTranslate P a
-      (normalize L.fullProfile L.fullProfile_pos (potentialPath τ hτ hτT B Y))) n 0 ≤
-        (H.potentialAmplitude (P := P) N*A)*majorant L.R (d+3) n := by
-  have hc := N.coefficient_bounds
-  have h := potentialPath_normalized_bound τ hτ hτT B Y L.fullProfile L.fullProfile_pos
-    q N.coefficientRadius N.coefficientAmplitude L.R (H.commonCost*A)
-    hc.1 hc.2.1 (mul_nonneg H.commonCost_nonneg hA) N.radius (d+3)
-    (H.velocity_common_bound Y A hA d hYb) (fun j a => (hc.2.2 j a).2.2.1) n
-  exact h.trans_eq (by unfold potentialAmplitude EulerTransversePacketJoin.NormalBudget.blockAmplitude; ring)
-
-theorem potential_time_bound (n : ℕ) :
-    block standardDirection q (fun a => pathTranslate P a
-      (normalize L.fullProfile L.fullProfile_pos (potentialTimePath τ hτ hτT B Y))) n 0 ≤
-        (H.potentialTimeAmplitude (P := P) N*A)*majorant L.R (d+3) n := by
-  have hc := N.coefficient_bounds
-  have h := potentialTimePath_normalized_bound τ hτ hτT B Y L.fullProfile L.fullProfile_pos
-    q N.coefficientRadius N.coefficientAmplitude L.R (H.commonCost*A)
-    hc.1 hc.2.1 (mul_nonneg H.commonCost_nonneg hA) N.radius (d+3)
-    (H.velocity_common_bound Y A hA d hYb) (H.derivative_common_bound Y A hA d hYb)
-    (fun j a => (hc.2.2 j a).2.2.1) (fun j a => (hc.2.2 j a).2.2.2) n
-  exact h.trans_eq (by unfold potentialTimeAmplitude EulerTransversePacketJoin.NormalBudget.blockAmplitude; ring)
 
 theorem corrector_bound (n : ℕ) :
     block standardDirection q (fun a => pathTranslate P a

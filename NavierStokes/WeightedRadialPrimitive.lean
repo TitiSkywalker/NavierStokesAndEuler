@@ -292,88 +292,6 @@ theorem right_primitive_uniform
   simpa only [intervalIntegral.integral_comp_sub_left, sub_sub_cancel, sub_zero,
     weight_reflect] using h
 
-/-- Uniform total and partial mass bounds on the finite shell. Endpoint values
-of the source are immaterial to this Lebesgue-integral statement. -/
-theorem interval_primitive_uniform
-    {cL cR L : ℝ} (hcL : 0 < cL) (hcR : 0 < cR) (hL : 0 < L) (m : ℕ) :
-    ∃ D : ℝ, 0 ≤ D ∧ ∀ (f : ℝ → V) (A : ℝ), 0 ≤ A →
-      (∀ s ∈ Ioo (0 : ℝ) L, ‖f s‖ ≤ A * weight cL cR L m s) →
-      ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ L →
-        ‖intervalIntegral f a b volume‖ ≤ D * A := by
-  obtain ⟨D, hD, hb⟩ := weight_uniform_bound hcL hcR L m
-  refine ⟨D * L, mul_nonneg hD hL.le, ?_⟩
-  intro f A hA hf a b ha hab hbL
-  have hbound : ∀ s ∈ Ioo a b, ‖f s‖ ≤ A * D := by
-    intro s hs
-    have hsi : s ∈ Ioo 0 L := ⟨lt_of_le_of_lt ha hs.1, lt_of_lt_of_le hs.2 hbL⟩
-    exact (hf s hsi).trans (mul_le_mul_of_nonneg_left (hb s hsi) hA)
-  rw [intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
-  have hi := norm_setIntegral_le_of_norm_le_const
-    (by simp only [Real.volume_Ioo, ENNReal.ofReal_lt_top] : volume (Ioo a b) < ⊤) hbound
-  rw [Real.volume_real_Ioo_of_le hab] at hi
-  calc
-    _ ≤ (A * D) * (b - a) := hi
-    _ ≤ (A * D) * L := mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hA hD)
-    _ = (D * L) * A := by ring
-
-def compactPrimitive (χ : ℝ → ℝ) (f : ℝ → V) (L x : ℝ) : V :=
-  intervalIntegral f 0 x volume - χ x • intervalIntegral f 0 L volume
-
-/-- The actual compactified primitive preserves the same two-edge weighted
-envelope. The cutoff is only required to have two plateaus and remain bounded;
-no monotonicity of the weight or inverse estimate is assumed. -/
-theorem compact_primitive_uniform
-    {cL cR L ρ : ℝ} (hcL : 0 < cL) (hcR : 0 < cR) (hL : 0 < L)
-    (hρ : 0 < ρ) (hρL : ρ ≤ L / 2) (m : ℕ) (χ : ℝ → ℝ)
-    (hχ : ∀ x, |χ x| ≤ 1)
-    (hleft : ∀ x, x ≤ ρ → χ x = 0)
-    (hright : ∀ x, L - ρ ≤ x → χ x = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V), Continuous f → ∀ A : ℝ, 0 ≤ A →
-      (∀ s ∈ Ioo (0 : ℝ) L, ‖f s‖ ≤ A * weight cL cR L m s) →
-      ∀ x ∈ Ioo (0 : ℝ) L,
-        ‖compactPrimitive χ f L x‖ ≤ K * A * weight cL cR L m x := by
-  obtain ⟨KL, hKL, hbL⟩ := left_primitive_uniform (V := V) hcL hcR hL m
-  obtain ⟨KR, hKR, hbR⟩ := right_primitive_uniform (V := V) hcL hcR hL m
-  obtain ⟨D, hD, hbD⟩ := interval_primitive_uniform (V := V) hcL hcR hL m
-  obtain ⟨d, hd, hbd⟩ := middle_weight_lower_bound (L := L) hcL hcR hρ
-  let KM : ℝ := 2 * D / d
-  have hKM : 0 ≤ KM := div_nonneg (by positivity) hd.le
-  let K : ℝ := KL + KR + KM
-  have hKKL : KL ≤ K := by dsimp [K]; linarith
-  have hKKR : KR ≤ K := by dsimp [K]; linarith
-  have hKKM : KM ≤ K := by dsimp [K]; linarith
-  refine ⟨K, le_trans hKL hKKL, ?_⟩
-  intro f hfc A hA hf x hx
-  have hw := (weight_pos cL cR m hx).le
-  by_cases hl : x ≤ ρ
-  · simp only [compactPrimitive, hleft x hl, zero_smul, sub_zero]
-    exact (hbL f A hA hf x hx.1 (hl.trans hρL)).trans
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hKKL hA) hw)
-  · by_cases hr : L - ρ ≤ x
-    · have heq : compactPrimitive χ f L x = -intervalIntegral f x L volume := by
-        simp only [compactPrimitive, hright x hr, one_smul]
-        rw [intervalIntegral.integral_interval_sub_left (hfc.intervalIntegrable 0 x)
-          (hfc.intervalIntegrable 0 L), intervalIntegral.integral_symm]
-      rw [heq, norm_neg]
-      exact (hbR f A hA hf x (by linarith) hx.2).trans
-        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hKKR hA) hw)
-    · have hxd : d ≤ weight cL cR L m x := hbd m x ⟨le_of_not_ge hl, le_of_not_ge hr⟩
-      have hp := hbD f A hA hf 0 x le_rfl hx.1.le hx.2.le
-      have ht := hbD f A hA hf 0 L le_rfl hL.le le_rfl
-      have hn : ‖compactPrimitive χ f L x‖ ≤ 2 * D * A := by
-        calc
-          _ ≤ ‖intervalIntegral f 0 x volume‖ + ‖χ x • intervalIntegral f 0 L volume‖ := norm_sub_le _ _
-          _ ≤ D * A + 1 * (D * A) := by
-            rw [norm_smul, Real.norm_eq_abs]
-            exact add_le_add hp (mul_le_mul (hχ x) ht (norm_nonneg _) zero_le_one)
-          _ = 2 * D * A := by ring
-      have hm : 2 * D * A ≤ KM * A * weight cL cR L m x := by
-        calc
-          _ = KM * A * d := by dsimp [KM]; field_simp
-          _ ≤ KM * A * weight cL cR L m x := mul_le_mul_of_nonneg_left hxd (mul_nonneg hKM hA)
-      exact (hn.trans hm).trans
-        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hKKM hA) hw)
-
 end Integrals
 
 /-! ### Pullback to logarithmic edge distances on a fixed positive annulus -/
@@ -390,27 +308,6 @@ theorem logPosition_mem {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b) :
     logPosition a X ∈ Ioo 0 (logLength a b) := by
   exact ⟨Real.log_pos ((one_lt_div ha).mpr hX.1),
     Real.log_lt_log (div_pos (lt_trans ha hX.1) ha) (div_lt_div_of_pos_right hX.2 ha)⟩
-
-theorem log_remaining {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b) :
-    logLength a b - logPosition a X = Real.log (b / X) := by
-  have hx := lt_trans ha hX.1
-  have hb := lt_trans hx hX.2
-  simp only [logLength, logPosition, Real.log_div hb.ne' ha.ne', Real.log_div hx.ne' ha.ne',
-    Real.log_div hb.ne' hx.ne']
-  ring
-
-/-- The weight is exactly the manuscript's two logarithmic-edge exponential,
-with its clipped inverse-edge power. -/
-theorem logWeight_formula {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b)
-    (cL cR : ℝ) (m : ℕ) :
-    logWeight cL cR a b m X =
-      Real.exp (-cL / (Real.log (X / a)) ^ 2 - cR / (Real.log (b / X)) ^ 2) /
-        (min 1 (min (Real.log (X / a)) (Real.log (b / X)))) ^ m := by
-  have hp := logPosition_mem ha hX
-  rw [logWeight, weight, zeta, delta, edge_of_pos cL hp.1,
-    edge_of_pos cR (sub_pos.mpr hp.2), log_remaining ha hX]
-  rw [← Real.exp_add]
-  simp only [logPosition, neg_div, sub_eq_add_neg]
 
 def expCoordinate (a s : ℝ) : ℝ := a * Real.exp s
 
@@ -531,37 +428,6 @@ theorem log_interval_primitive_uniform
       mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hA hD)
     _ = (D * (b - a)) * A := by ring
 
-def logCompactPrimitive (χ : ℝ → ℝ) (f : ℝ → V) (a b X : ℝ) : V :=
-  intervalIntegral f a X volume - χ (logPosition a X) • intervalIntegral f a b volume
-
-/-- The compactified primitive preserves the explicit logarithmic two-edge
-weight uniformly on the whole positive annulus. -/
-theorem log_compact_primitive_uniform
-    {a b cL cR ρ : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (hρ : 0 < ρ) (hρL : ρ ≤ logLength a b / 2) (m : ℕ) (χ : ℝ → ℝ)
-    (hχ : ∀ x, |χ x| ≤ 1)
-    (hleft : ∀ x, x ≤ ρ → χ x = 0)
-    (hright : ∀ x, logLength a b - ρ ≤ x → χ x = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V), Continuous f → ∀ A : ℝ, 0 ≤ A →
-      (∀ X ∈ Ioo a b, ‖f X‖ ≤ A * logWeight cL cR a b m X) →
-      ∀ X ∈ Ioo a b,
-        ‖logCompactPrimitive χ f a b X‖ ≤ K * A * logWeight cL cR a b m X := by
-  obtain ⟨K, hK, hbound⟩ := compact_primitive_uniform (V := V) hcL hcR (logLength_pos ha hab)
-    hρ hρL m χ hχ hleft hright
-  refine ⟨K * b, mul_nonneg hK (lt_trans ha hab).le, ?_⟩
-  intro f hfc A hA hf X hX
-  have hgp : Continuous (expPullback a f) :=
-    (continuous_const.mul Real.continuous_exp).smul
-      (hfc.comp (continuous_const.mul Real.continuous_exp))
-  have h := hbound (expPullback a f) hgp (b * A) (mul_nonneg (lt_trans ha hab).le hA)
-    (expPullback_bound ha hab m f hA hf) (logPosition a X) (logPosition_mem ha hX)
-  have htop : expCoordinate a (logLength a b) = b := expCoordinate_logPosition ha (lt_trans ha hab)
-  unfold compactPrimitive at h
-  rw [expPullback_integral a f hfc, expPullback_integral a f hfc,
-    expCoordinate_logPosition ha (lt_trans ha hX.1), htop] at h
-  simpa only [logCompactPrimitive, logWeight, expCoordinate, Real.exp_zero, mul_one,
-    mul_assoc] using h
-
 end LogIntegrals
 
 /-! ### Physical cutoffs and auxiliary shifts -/
@@ -569,9 +435,6 @@ end LogIntegrals
 section PhysicalIntegrals
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-def radialCompactPrimitive (χ : ℝ → ℝ) (f : ℝ → V) (a b X : ℝ) : V :=
-  intervalIntegral f a X volume - χ X • intervalIntegral f a b volume
 
 /-- Any fixed pair of interior physical plateau thresholds gives positive
 logarithmic collars. This derives the collars from the endpoints. -/
@@ -605,26 +468,6 @@ theorem exists_log_plateau_width
       _ ≤ expCoordinate a s :=
         mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) ha.le
 
-/-- The cutoff can be specified directly in the physical radial coordinate.
-No logarithmic cutoff regularity or assumed inverse bound is required. -/
-theorem radial_compact_primitive_uniform
-    {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) (χ : ℝ → ℝ)
-    (hχ : ∀ X, |χ X| ≤ 1)
-    (hleft : ∀ X, X ≤ c → χ X = 0) (hright : ∀ X, d ≤ X → χ X = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V), Continuous f → ∀ A : ℝ, 0 ≤ A →
-      (∀ X ∈ Ioo a b, ‖f X‖ ≤ A * logWeight cL cR a b m X) →
-      ∀ X ∈ Ioo a b,
-        ‖radialCompactPrimitive χ f a b X‖ ≤ K * A * logWeight cL cR a b m X := by
-  obtain ⟨ρ, hρ, hρL, hl, hr⟩ := exists_log_plateau_width ha hac hcd hdb χ hleft hright
-  obtain ⟨K, hK, hbound⟩ := log_compact_primitive_uniform (V := V) ha (hac.trans (hcd.trans hdb))
-    hcL hcR hρ hρL m (fun s => χ (expCoordinate a s)) (fun s => hχ _) hl hr
-  refine ⟨K, hK, ?_⟩
-  intro f hfc A hA hf X hX
-  have h := hbound f hfc A hA hf X hX
-  simpa only [logCompactPrimitive, radialCompactPrimitive,
-    expCoordinate_logPosition ha (ha.trans hX.1)] using h
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A source slice along the actual affine shifted radial characteristic. -/
@@ -637,26 +480,6 @@ theorem radialSlice_continuous {f : ℝ × E → V} (hf : Continuous f)
   exact hf.comp (continuous_id.prodMk
     (continuous_const.add ((continuous_const.mul (continuous_id.sub continuous_const)).smul continuous_const)))
 
-/-- Auxiliary translation does not change a radial bound that is uniform in
-the auxiliary variable. Constants are independent of M, v, and the base point. -/
-theorem shifted_radial_compact_primitive_uniform
-    {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) (χ : ℝ → ℝ)
-    (hχ : ∀ X, |χ X| ≤ 1)
-    (hleft : ∀ X, X ≤ c → χ X = 0) (hright : ∀ X, d ≤ X → χ X = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (M : ℝ) (v : E) (f : ℝ × E → V), Continuous f →
-      ∀ A : ℝ, 0 ≤ A →
-      (∀ X ∈ Ioo a b, ∀ Y : E, ‖f (X, Y)‖ ≤ A * logWeight cL cR a b m X) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo a b →
-        ‖radialCompactPrimitive χ (radialSlice M v f z) a b z.1‖ ≤
-          K * A * logWeight cL cR a b m z.1 := by
-  obtain ⟨K, hK, hbound⟩ := radial_compact_primitive_uniform (V := V)
-    ha hac hcd hdb hcL hcR m χ hχ hleft hright
-  refine ⟨K, hK, ?_⟩
-  intro M v f hfc A hA hf z hz
-  exact hbound (radialSlice M v f z) (radialSlice_continuous hfc M v z) A hA
-    (fun X hX => hf X hX _) z.1 hz
-
 end PhysicalIntegrals
 
 /-! ### The actual transport operator -/
@@ -665,56 +488,6 @@ section Transport
 
 variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-theorem compactIntegral_eq_radialCompactPrimitive
-    {a b M : ℝ} {v : E} {f : ℝ × E → V} (χ : ℝ → ℝ)
-    (hf : Continuous f) (hs : RadialAlias.RadiallySupported a b f) (z : ℝ × E) :
-    TransportPrimitive.compactIntegral χ M v f z =
-      radialCompactPrimitive χ (radialSlice M v f z) a b z.1 := by
-  rw [TransportPrimitive.compactIntegral,
-    TransportPrimitive.pastIntegral_eq_radialInterval hf hs,
-    TransportPrimitive.totalIntegral_eq_radialInterval hf hs]
-  rfl
-
-/-- A uniform weighted inverse bound for the manuscript's actual shifted,
-compactified transport primitive. All shifts are quantified after the constant. -/
-theorem transport_compact_primitive_uniform
-    {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) (χ : ℝ → ℝ)
-    (hχ : ∀ X, |χ X| ≤ 1)
-    (hleft : ∀ X, X ≤ c → χ X = 0) (hright : ∀ X, d ≤ X → χ X = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (M : ℝ) (v : E) (f : ℝ × E → V), Continuous f →
-      RadialAlias.RadiallySupported a b f → ∀ A : ℝ, 0 ≤ A →
-      (∀ X ∈ Ioo a b, ∀ Y : E, ‖f (X, Y)‖ ≤ A * logWeight cL cR a b m X) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo a b →
-        ‖TransportPrimitive.compactIntegral χ M v f z‖ ≤
-          K * A * logWeight cL cR a b m z.1 := by
-  obtain ⟨K, hK, hbound⟩ := shifted_radial_compact_primitive_uniform (E := E) (V := V)
-    ha hac hcd hdb hcL hcR m χ hχ hleft hright
-  refine ⟨K, hK, ?_⟩
-  intro M v f hf hs A hA hb z hz
-  rw [compactIntegral_eq_radialCompactPrimitive χ hf hs]
-  exact hbound M v f hf A hA hb z hz
-
-/-- The cutoff itself is the explicit smooth transition constructed in
-`TransportPrimitive`; there is no cutoff-existence hypothesis. -/
-theorem canonical_transport_compact_uniform
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (M : ℝ) (v : E) (f : ℝ × E → V), Continuous f →
-      RadialAlias.RadiallySupported a b f → ∀ A : ℝ, 0 ≤ A →
-      (∀ X ∈ Ioo a b, ∀ Y : E, ‖f (X, Y)‖ ≤ A * logWeight cL cR a b m X) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo a b →
-        ‖TransportPrimitive.compactIntegral (TransportPrimitive.interiorCutoff a b) M v f z‖ ≤
-          K * A * logWeight cL cR a b m z.1 := by
-  apply transport_compact_primitive_uniform ha
-    (c := (2 * a + b) / 3) (d := (a + 2 * b) / 3)
-    (by linarith) (by linarith) (by linarith) hcL hcR m
-  · intro X
-    have h := TransportPrimitive.cutoff_mem_Icc ((2 * a + b) / 3) ((a + 2 * b) / 3) X
-    exact (abs_of_nonneg h.1).le.trans h.2
-  · exact fun X hX => TransportPrimitive.interiorCutoff_zero hab hX
-  · exact fun X hX => TransportPrimitive.interiorCutoff_one hab hX
 
 /-- The uncorrected past primitive obeys the left weighted estimate uniformly
 in every auxiliary shift. -/
@@ -858,140 +631,6 @@ theorem compact_jet_eq_neg_future_on_right
 
 variable [CompleteSpace V]
 
-/-- Every finite prefix of actual Fréchet derivatives of the compactified
-transport inverse preserves the same flat radial envelope. The estimate is
-uniform in the shift and in all auxiliary variables. -/
-theorem transport_compact_finiteJets_uniform
-    {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (p m : ℕ) (χ : ℝ → ℝ)
-    (hχ : ContDiff ℝ ∞ χ)
-    (hleft : ∀ X, X ≤ c → χ X = 0) (hright : ∀ X, d ≤ X → χ X = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (M : ℝ) (v : E) (f : ℝ × E → V), ContDiff ℝ ∞ f →
-      RadialAlias.RadiallySupported a b f → ∀ A : ℝ, 0 ≤ A →
-      (∀ j : ℕ, j ≤ m → ∀ X ∈ Ioo a b, ∀ Y : E,
-        ‖iteratedFDeriv ℝ j f (X, Y)‖ ≤ A * logWeight cL cR a b p X) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo a b → ∀ j : ℕ, j ≤ m →
-        ‖iteratedFDeriv ℝ j (TransportPrimitive.compactIntegral χ M v f) z‖ ≤
-          K * A * logWeight cL cR a b p z.1 := by
-  classical
-  have hab : a < b := hac.trans (hcd.trans hdb)
-  obtain ⟨ρ, hρ, hρL, hl, hr⟩ := exists_log_plateau_width ha hac hcd hdb χ hleft hright
-  obtain ⟨d₀, hd₀, hmiddle⟩ := middle_weight_lower_bound
-    (L := logLength a b) hcL hcR (half_pos hρ)
-  obtain ⟨B, hB, hcut⟩ := cutoff_finiteJet_bound (E := E) a b χ hχ m
-  choose KL hKL hbL using fun j : Fin (m + 1) =>
-    transport_past_left_uniform (E := E)
-      (V := ContinuousMultilinearMap ℝ (fun _ : Fin (j : ℕ) => ℝ × E) V)
-      ha hab hcL hcR p
-  choose KR hKR hbR using fun j : Fin (m + 1) =>
-    transport_future_right_uniform (E := E)
-      (V := ContinuousMultilinearMap ℝ (fun _ : Fin (j : ℕ) => ℝ × E) V)
-      ha hab hcL hcR p
-  choose DS hDS hbD using fun j : Fin (m + 1) =>
-    transport_mass_uniform (E := E)
-      (V := ContinuousMultilinearMap ℝ (fun _ : Fin (j : ℕ) => ℝ × E) V)
-      ha hab hcL hcR p
-  let L := ∑ j, KL j
-  let R := ∑ j, KR j
-  let D := ∑ j, DS j
-  have hL : 0 ≤ L := Finset.sum_nonneg (fun j _ => hKL j)
-  have hR : 0 ≤ R := Finset.sum_nonneg (fun j _ => hKR j)
-  have hD : 0 ≤ D := Finset.sum_nonneg (fun j _ => hDS j)
-  have hLL (j : Fin (m + 1)) : KL j ≤ L := Finset.single_le_sum (fun k _ => hKL k) (Finset.mem_univ j)
-  have hRR (j : Fin (m + 1)) : KR j ≤ R := Finset.single_le_sum (fun k _ => hKR k) (Finset.mem_univ j)
-  have hDD (j : Fin (m + 1)) : DS j ≤ D := Finset.single_le_sum (fun k _ => hDS k) (Finset.mem_univ j)
-  let KM := D * (1 + (2 : ℝ) ^ m * B) / d₀
-  have hKM : 0 ≤ KM := div_nonneg (mul_nonneg hD (by positivity)) hd₀.le
-  let K := L + R + KM
-  have hLK : L ≤ K := by dsimp [K]; linarith
-  have hRK : R ≤ K := by dsimp [K]; linarith
-  have hMK : KM ≤ K := by dsimp [K]; linarith
-  refine ⟨K, hL.trans hLK, ?_⟩
-  intro M v f hf hs A hA hsource z hz j hj
-  let j' : Fin (m + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
-  have hmass (i : ℕ) (hi : i ≤ m) :
-      ‖TransportPrimitive.pastIntegral M v (iteratedFDeriv ℝ i f) z‖ ≤ D * A ∧
-      ‖TransportPrimitive.totalIntegral M v (iteratedFDeriv ℝ i f) z‖ ≤ D * A := by
-    let i' : Fin (m + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
-    have h := hbD i' M v (iteratedFDeriv ℝ i f)
-      (TransportPrimitive.iteratedFDeriv_contDiff hf i).continuous
-      (TransportPrimitive.iteratedFDeriv_supported hs i) A hA (hsource i hi) z hz
-    exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (hDD i') hA),
-      h.2.trans (mul_le_mul_of_nonneg_right (hDD i') hA)⟩
-  have hw : 0 ≤ logWeight cL cR a b p z.1 :=
-    (weight_pos cL cR p (logPosition_mem ha hz)).le
-  by_cases hzl : logPosition a z.1 ≤ ρ / 2
-  · rw [compact_jet_eq_past_on_left ha hl z (ha.trans hz.1) (by linarith) j,
-      TransportPrimitive.iteratedFDeriv_pastIntegral hf hs]
-    have h := hbL j' M v (iteratedFDeriv ℝ j f)
-      (TransportPrimitive.iteratedFDeriv_contDiff hf j).continuous
-      (TransportPrimitive.iteratedFDeriv_supported hs j) A hA (hsource j hj) z hz (by linarith)
-    exact h.trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right ((hLL j').trans hLK) hA) hw)
-  · by_cases hzr : logLength a b - ρ / 2 ≤ logPosition a z.1
-    · rw [compact_jet_eq_neg_future_on_right ha hf.continuous hs hr z (ha.trans hz.1) (by linarith) j,
-        norm_neg, TransportPrimitive.iteratedFDeriv_futureIntegral hf hs]
-      have h := hbR j' M v (iteratedFDeriv ℝ j f)
-        (TransportPrimitive.iteratedFDeriv_contDiff hf j).continuous
-        (TransportPrimitive.iteratedFDeriv_supported hs j) A hA (hsource j hj) z hz (by linarith)
-      exact h.trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right ((hRR j').trans hRK) hA) hw)
-    · have hwm : d₀ ≤ logWeight cL cR a b p z.1 :=
-        hmiddle p (logPosition a z.1) ⟨le_of_not_ge hzl, le_of_not_ge hzr⟩
-      have hsum : (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
-          ‖iteratedFDeriv ℝ i (fun y : ℝ × E => χ y.1) z‖ *
-          ‖TransportPrimitive.totalIntegral M v (iteratedFDeriv ℝ (j - i) f) z‖) ≤
-          (2 : ℝ) ^ j * B * (D * A) := by
-        calc
-          _ ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * B * (D * A) := by
-            apply Finset.sum_le_sum
-            intro i hi
-            have him : i ≤ m := (Nat.le_of_lt_succ (Finset.mem_range.mp hi)).trans hj
-            exact mul_le_mul
-              (mul_le_mul_of_nonneg_left (hcut i him z ⟨hz.1.le, hz.2.le⟩) (Nat.cast_nonneg _))
-              (hmass (j - i) ((Nat.sub_le j i).trans hj)).2 (norm_nonneg _)
-              (mul_nonneg (Nat.cast_nonneg _) hB)
-          _ = (2 : ℝ) ^ j * B * (D * A) := by
-            rw [← Finset.sum_mul, ← Finset.sum_mul]
-            congr 2
-            exact_mod_cast Nat.sum_range_choose j
-      calc
-        _ ≤ ‖TransportPrimitive.pastIntegral M v (iteratedFDeriv ℝ j f) z‖ +
-            ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
-              ‖iteratedFDeriv ℝ i (fun y : ℝ × E => χ y.1) z‖ *
-              ‖TransportPrimitive.totalIntegral M v (iteratedFDeriv ℝ (j - i) f) z‖ :=
-          TransportPrimitive.iteratedFDeriv_compactIntegral_norm_le hχ hf hs j z
-        _ ≤ D * A + (2 : ℝ) ^ j * B * (D * A) := add_le_add (hmass j hj).1 hsum
-        _ ≤ D * A + (2 : ℝ) ^ m * B * (D * A) := by
-          exact add_le_add_right
-            (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hj) hB)
-              (mul_nonneg hD hA)) _
-        _ = (D * (1 + (2 : ℝ) ^ m * B)) * A := by ring
-        _ = KM * A * d₀ := by dsimp [KM]; field_simp
-        _ ≤ KM * A * logWeight cL cR a b p z.1 :=
-          mul_le_mul_of_nonneg_left hwm (mul_nonneg hKM hA)
-        _ ≤ K * A * logWeight cL cR a b p z.1 :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hMK hA) hw
-
-theorem canonical_transport_finiteJets_uniform
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
-    (hcL : 0 < cL) (hcR : 0 < cR) (p m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (M : ℝ) (v : E) (f : ℝ × E → V), ContDiff ℝ ∞ f →
-      RadialAlias.RadiallySupported a b f → ∀ A : ℝ, 0 ≤ A →
-      (∀ j : ℕ, j ≤ m → ∀ X ∈ Ioo a b, ∀ Y : E,
-        ‖iteratedFDeriv ℝ j f (X, Y)‖ ≤ A * logWeight cL cR a b p X) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo a b → ∀ j : ℕ, j ≤ m →
-        ‖iteratedFDeriv ℝ j
-          (TransportPrimitive.compactIntegral (TransportPrimitive.interiorCutoff a b) M v f) z‖ ≤
-          K * A * logWeight cL cR a b p z.1 := by
-  exact transport_compact_finiteJets_uniform (E := E) (V := V) ha
-    (c := (2 * a + b) / 3) (d := (a + 2 * b) / 3)
-    (by linarith) (by linarith) (by linarith) hcL hcR p m
-    (TransportPrimitive.interiorCutoff a b) (TransportPrimitive.interiorCutoff_contDiff a b)
-    (fun X hX => TransportPrimitive.interiorCutoff_zero hab hX)
-    (fun X hX => TransportPrimitive.interiorCutoff_one hab hX)
-
 end Transport
 
 /-! ### The manuscript's all-jet mean class on a concrete annulus -/
@@ -1040,65 +679,6 @@ theorem logStrip_majorant_eq
   ring
 
 variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
-
-/-- The concrete compactified shifted inverse preserves the all-jet mean
-class `M_α` on the explicit logarithmic annulus. Both radial support and global
-smoothness of the input are named hypotheses; neither the inverse estimate nor
-smoothness of the output is assumed. The bandwise shifts may be arbitrary. -/
-theorem meanClass_canonical_transport
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hS : ∀ n, 1 ≤ S n)
-    (α : ℝ) (M : ℕ → ℝ) (v : ℕ → E) (f : ℕ → ℝ × E → V)
-    (hf : ∀ n, ContDiff ℝ ∞ (f n)) (hs : ∀ n, RadialAlias.RadiallySupported a b (f n))
-    (hclass : WeightedClasses.MeanClass
-      (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α f) :
-    WeightedClasses.MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α
-      (fun n => TransportPrimitive.compactIntegral (TransportPrimitive.interiorCutoff a b)
-        (M n) (v n) (f n)) := by
-  refine ⟨hclass.weight_nonneg, ?_, ?_⟩
-  · intro n
-    exact (TransportPrimitive.compactIntegral_contDiff
-      (TransportPrimitive.interiorCutoff_contDiff a b) (hf n) (hs n)).contDiffOn
-  · intro m
-    obtain ⟨C, hC, p, hsource⟩ := hclass.bounds m
-    obtain ⟨K, hK, hbound⟩ := canonical_transport_finiteJets_uniform (E := E) (V := V)
-      ha hab hcL hcR p m
-    refine ⟨K * C, mul_nonneg hK hC, p, ?_⟩
-    intro n z hz j hj
-    change z.1 ∈ Ioo a b at hz
-    have hA : 0 ≤ C * (ε n) ^ α * (S n) ^ p :=
-      mul_nonneg (mul_nonneg hC (Real.rpow_pos_of_pos (hε n) α).le)
-        (pow_nonneg (zero_le_one.trans (hS n)) p)
-    have hinput : ∀ i : ℕ, i ≤ m → ∀ X ∈ Ioo a b, ∀ Y : E,
-        ‖iteratedFDeriv ℝ i (f n) (X, Y)‖ ≤
-          (C * (ε n) ^ α * (S n) ^ p) * logWeight cL cR a b p X := by
-      intro i hi X hX Y
-      have hpnt := hsource n (X, Y) hX i hi
-      rw [logStrip_majorant_eq ha hcL hcR ε S hε hεone hS α C p n (X, Y) hX] at hpnt
-      exact hpnt
-    have hout := hbound (M n) (v n) (f n) (hf n) (hs n)
-      (C * (ε n) ^ α * (S n) ^ p) hA hinput z hz j hj
-    rw [logStrip_majorant_eq ha hcL hcR ε S hε hεone hS α (K * C) p n z hz]
-    simpa only [mul_assoc] using hout
-
-/-- The full supported-mean conclusion includes global smoothness and the
-original radial support, as required by the smooth zero-extension convention. -/
-theorem supported_meanClass_canonical_transport
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hS : ∀ n, 1 ≤ S n)
-    (α : ℝ) (M : ℕ → ℝ) (v : ℕ → E) (f : ℕ → ℝ × E → V)
-    (hf : ∀ n, ContDiff ℝ ∞ (f n)) (hs : ∀ n, RadialAlias.RadiallySupported a b (f n))
-    (hclass : WeightedClasses.MeanClass
-      (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α f) :
-    let g := fun n => TransportPrimitive.compactIntegral (TransportPrimitive.interiorCutoff a b)
-      (M n) (v n) (f n)
-    (∀ n, ContDiff ℝ ∞ (g n)) ∧
-      (∀ n, RadialAlias.RadiallySupported a b (g n)) ∧
-      WeightedClasses.MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α g := by
-  refine ⟨?_, ?_, meanClass_canonical_transport ha hab hcL hcR ε S hε hεone hS α M v f hf hs hclass⟩
-  · exact fun n => TransportPrimitive.compactIntegral_contDiff
-      (TransportPrimitive.interiorCutoff_contDiff a b) (hf n) (hs n)
-  · exact fun n => TransportPrimitive.canonicalCompact_supported hab (hf n).continuous (hs n)
 
 end LogStrip
 

@@ -120,24 +120,6 @@ theorem physical_vector_of_components {Q : ℝ} (hQ : 0 < Q) (h θ : ℝ)
     ← Real.rpow_add hQ]
   simp
 
-theorem state_fullResidual_reconstructed {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {ι : Type*} {U : Set D} (hU : IsOpen U)
-    {c : CorrectionState.Context D} {s : CorrectionState.State D} {labels : ℕ → Finset ι}
-    {b : ι → CorrectionState.HarmonicBlock D} {G A : ι → HarmonicResidual.BlockCoefficients D}
-    (hrep : HarmonicResidual.BlockRepresentation labels b G A s)
-    (hmean : LiftedMeanResidual.MeanHypotheses U c s) {n : ℕ}
-    (hreg : HarmonicResidual.ExtractionRegular U c s labels b G A n)
-    {x : D × ℝ} (hx : x ∈ HarmonicResidual.liftDomain U) (i : Fin 3) :
-    LiftedMeanResidual.fullResidual c s n x i =
-      (∑ l ∈ labels n, (HarmonicResidual.residualBlock c s (b l) (G l) (A l)).oscillation n x i) +
-      s.meanGoodResidual c n x.1 i + s.errors.total n x i := by
-  change HarmonicResidual.stateFullResidual c s n x i = _
-  rw [HarmonicResidual.stateFullResidual_reconstructed hU hrep hreg hx i,
-    HarmonicResidual.stateMeanCoefficientValue_eq_average hU hrep hreg hx.1 i]
-  congr 1
-  congr 1
-  exact LiftedMeanResidual.angularMean_fullGoodResidual hmean n hx.1 i
-
 /-! ## The actual polar common graph and rotating Cartesian basis -/
 
 noncomputable def polarAssoc :
@@ -389,13 +371,6 @@ theorem zero : NativeBounds N U gain loss (fun (_ : ι) _ _ => (0 : E)) := by
   refine ⟨fun _ _ _ => contDiffOn_const, fun m => ⟨0, le_rfl, 0, ?_⟩⟩
   intros
   simp [iteratedFDeriv_fun_zero]
-
-theorem reindex (hf : NativeBounds N U gain loss f) (a : κ → ι) :
-    NativeBounds N U gain loss (fun l => f (a l)) := by
-  refine ⟨fun l => hf.smooth (a l), ?_⟩
-  intro m
-  obtain ⟨A, hA, p, hb⟩ := hf.bounds m
-  exact ⟨A, hA, p, fun l => hb (a l)⟩
 
 theorem map (hf : NativeBounds N U gain loss f) (hU : IsOpen U) (L : E →L[ℝ] F) :
     NativeBounds N U gain loss (fun l n x => L (f l n x)) := by
@@ -682,40 +657,6 @@ theorem block_nativeBounds {ι : Type} {N : ℕ} {U : Set Cylinder} {gain β : �
   intro l n hn x _
   exact (block_expansion (b l) J n i (hs l n hn i) x).symm
 
-/-- The exact reconstructed state residual is controlled by the true label
-overlap, the mean-good residual and the three excluded errors. -/
-theorem state_nativeBounds {ι : Type} {N : ℕ} {V : Set Point}
-    (hN : 1 ≤ N) (hV : IsOpen V) {gain β : ℝ}
-    {c : CorrectionState.Context Point} {s : CorrectionState.State Point}
-    (labels : ℕ → Finset ι) (b : ι → CorrectionState.HarmonicBlock Point)
-    (G A : ι → HarmonicResidual.BlockCoefficients Point)
-    (hrep : HarmonicResidual.BlockRepresentation labels b G A s)
-    (hmean : LiftedMeanResidual.MeanHypotheses V c s)
-    (hreg : ∀ n, N ≤ n → HarmonicResidual.ExtractionRegular V c s labels b G A n)
-    (hb : NativeBounds N (HarmonicResidual.liftDomain V) gain (fun m => β * m)
-      (fun l => (HarmonicResidual.residualBlock c s (b l) (G l) (A l)).oscillation))
-    (label : ℕ → ι → SlotColoring.Label)
-    (hinj : ∀ n, N ≤ n → Set.InjOn (label n) (labels n : Set ι))
-    (hlevel : ∀ n, N ≤ n → ∀ l ∈ labels n, 1 ≤ (label n l).1)
-    (d : ℝ) (χ : ℕ → Cylinder → WindowPoint)
-    (hχ : ∀ n, N ≤ n → ContinuousOn (χ n) (HarmonicResidual.liftDomain V))
-    (hs : ∀ n, N ≤ n → ∀ l ∈ labels n, ∀ x ∈ HarmonicResidual.liftDomain V,
-      (HarmonicResidual.residualBlock c s (b l) (G l) (A l)).oscillation n x ≠ 0 →
-        χ n x ∈ closedWindow d (label n l))
-    (hm : NativeBounds N (HarmonicResidual.liftDomain V) gain (fun m => β * m)
-      (fun (_ : Unit) n (x : Cylinder) => s.meanGoodResidual c n x.1))
-    (he : NativeBounds N (HarmonicResidual.liftDomain V) gain (fun m => β * m)
-      (fun (_ : Unit) => s.errors.total)) :
-    NativeBounds N (HarmonicResidual.liftDomain V) gain (fun m => β * m)
-      (fun (_ : Unit) => LiftedMeanResidual.fullResidual c s) := by
-  have hU : IsOpen (HarmonicResidual.liftDomain V) := HarmonicResidual.liftDomain_open hV
-  have hsum := hb.window_sum hU labels label hinj hlevel d χ hχ hs
-  apply ((hsum.add hN hU hm).add hN hU he).congr hU
-  intro _ n hn x hx
-  ext i
-  simpa only [Pi.add_apply, Finset.sum_apply] using
-    (state_fullResidual_reconstructed hV hrep hmean (hreg n hn) hx i).symm
-
 /-! ## One physical residual, selected comparable bands, and the base patch -/
 
 noncomputable def residual (u : VelocityField) (p : PressureField) : SpaceTime → Space :=
@@ -723,19 +664,6 @@ noncomputable def residual (u : VelocityField) (p : PressureField) : SpaceTime �
 
 noncomputable def changedSupport (u u₀ : VelocityField) (p p₀ : PressureField) : Set SpaceTime :=
   tsupport (fun w => u w - u₀ w) ∪ tsupport (fun w => p w - p₀ w)
-
-theorem residual_germ_off_changedSupport {u u₀ : VelocityField} {p p₀ : PressureField}
-    {w : SpaceTime} (hw : w ∉ changedSupport u u₀ p p₀) :
-    residual u p =ᶠ[𝓝 w] residual u₀ p₀ := by
-  have hu : u =ᶠ[𝓝 w] u₀ := by
-    have hz := notMem_tsupport_iff_eventuallyEq.mp (fun h => hw (Or.inl h))
-    filter_upwards [hz] with y hy
-    exact sub_eq_zero.mp hy
-  have hp : p =ᶠ[𝓝 w] p₀ := by
-    have hz := notMem_tsupport_iff_eventuallyEq.mp (fun h => hw (Or.inr h))
-    filter_upwards [hz] with y hy
-    exact sub_eq_zero.mp hy
-  exact ResidualRegularity.residual_eventuallyEq hu hp
 
 /-- The loss contains the actual physical residual degree, graph derivative
 loss, one polynomial-in-band absorption, and the fixed phase loss. -/
@@ -788,36 +716,6 @@ structure ResidualChartData (a b h : ℝ) (N Δ : ℕ) (U : Set Cylinder)
     PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j →
     polarGraph a h j n (gap n) w ∈ U
 
-/-- A comparable band is proved to exist at each supported point. Outside
-the correction support the actual finite residual has the base residual germ. -/
-theorem ResidualChartData.residual_jet_bound {a b h gain β : ℝ} {N Δ : ℕ} {U : Set Cylinder}
-    {F : ℕ → Cylinder → Components} {u u₀ : VelocityField} {p p₀ : PressureField}
-    (d : ResidualChartData a b h N Δ U F u u₀ p p₀)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hN : 4 ≤ N) (hU : IsOpen U)
-    (hF : NativeBounds N U gain (fun m => β * m) (fun (_ : Unit) => F)) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w, w ∈ preterminal → |w.1| ≤ 1 → physicalQ h w ≤ ChartScales.Q N →
-      w ∈ d.active → ‖iteratedFDeriv ℝ m (residual u p) w‖ ≤
-        C * physicalQ h w ^ (gain - physicalLoss h β m) := by
-  obtain ⟨A, hA, e, hjet⟩ := hF.bounds m
-  obtain ⟨C, hC, hb⟩ := cartesianPull_jet_bound (b := b) hh.le hh1.le ha Δ m
-    (gain - β * m) (residualDegree h) e A hA
-  refine ⟨C, hC, ?_⟩
-  intro w hw ht hsmall hs
-  have hq := physicalQ_pos hh hh1 hw
-  obtain ⟨n, hn, hlo, hhi⟩ := PhysicalMeanJetBounds.exists_comparable_band N hq hsmall
-  have hlo' : physicalQ h w / 2 ≤ ChartScales.Q n := by linarith
-  have hann := d.annulus n hn w hw hlo' hhi.le hs
-  obtain ⟨j, hj⟩ := PolarCharts.annulus_covered ha hann
-  have hc := PolarCharts.sector_subset_chartDomain ha j hj
-  have hdom := d.in_domain n hn w hw hlo' hhi.le hs j hc
-  rw [iteratedFDeriv_eq_of_eventuallyEq (d.realization.germ ha hU hn j hw hann hc hdom) m]
-  have he := hb n (hN.trans hn) (d.gap n) (d.gap_le n hn) w hann ht (physicalQ h w) hq
-    hlo' hhi.le j (F n) (SmoothNear.of_open hU (hF.smooth () n hn) hdom)
-    (by simpa only [Real.rpow_natCast] using hjet () n hn _ hdom)
-  have hexp : gain - β * m - PhysicalMeanJetBounds.loss (residualDegree h) m =
-      gain - physicalLoss h β m := by unfold physicalLoss; ring
-  simpa only [hexp] using he
-
 theorem eventually_time_small (x : Space) :
     ∀ᶠ w : SpaceTime in 𝓝[SpacetimeEndpoint.openPast 1] (1, x), |w.1| ≤ 1 := by
   have ht₀ : ∀ᶠ w : SpaceTime in 𝓝 (1, x), 0 < w.1 :=
@@ -827,38 +725,6 @@ theorem eventually_time_small (x : Space) :
   filter_upwards [ht, self_mem_nhdsWithin] with w hpos hpast
   rw [abs_of_pos hpos]
   exact hpast.1.le
-
-/-- The finite-residual rate consumed by the diagonal assembly. The same
-`physicalLoss h β m` works for every stage and every native exponent `gain`. -/
-theorem ResidualChartData.residual_jetRate {a b h gain β : ℝ} {N Δ : ℕ} {U : Set Cylinder}
-    {F : ℕ → Cylinder → Components} {u u₀ : VelocityField} {p p₀ : PressureField}
-    (d : ResidualChartData a b h N Δ U F u u₀ p p₀)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hN : 4 ≤ N) (hU : IsOpen U)
-    (hF : NativeBounds N U gain (fun m => β * m) (fun (_ : Unit) => F)) (m : ℕ)
-    (hbase : DiagonalResidual.JetRate
-      ((𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space))) ⊓ 𝓟 d.activeᶜ)
-      (physicalQ h) (residual u₀ p₀) m (gain - physicalLoss h β m)) :
-    DiagonalResidual.JetRate (𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space)))
-      (physicalQ h) (residual u p) m (gain - physicalLoss h β m) := by
-  obtain ⟨C, hC, hb⟩ := d.residual_jet_bound hh hh1 ha hN hU hF m
-  obtain ⟨B, hB, hbase⟩ := hbase
-  rw [Filter.eventually_inf_principal] at hbase
-  have hsmall : ∀ᶠ w : SpaceTime in 𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space)),
-      physicalQ h w ≤ ChartScales.Q N :=
-    (AnnularEndpoint.physicalQ_tendsto_zero hh hh1 (by simp)).eventually
-      (eventually_le_nhds (ChartScales.Q_pos N))
-  refine ⟨B + C, add_nonneg hB hC, ?_⟩
-  filter_upwards [hbase, hsmall, eventually_time_small (0 : Space), self_mem_nhdsWithin]
-    with w hbw hsw ht hw
-  have hp : w ∈ preterminal := hw.1
-  have hq := physicalQ_pos hh hh1 hp
-  by_cases hs : w ∈ d.active
-  · exact (hb w hp ht hsw hs).trans (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_left hB) (Real.rpow_pos_of_pos hq _).le)
-  · rw [iteratedFDeriv_eq_of_eventuallyEq
-      (residual_germ_off_changedSupport (fun hc => hs (d.changed_subset hc))) m]
-    exact (hbw hs).trans (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_right hC) (Real.rpow_pos_of_pos hq _).le)
 
 /-! ## Primitive physical-state realization -/
 
@@ -982,48 +848,6 @@ theorem coefficient_source_of_uniformVelocity {ι : Type} {s : StripData Point}
       (fun l n x => (b l).velocity n i j x) :=
   ⟨hb i j hj, hflat, hw, he, hslow⟩
 
-/-- This adapter uses the actual smooth edge extension of each coefficient,
-then lifts it to the angular product. The raw totalization need not be smooth. -/
-theorem block_nativeBounds_of_weighted {ι : Type} {N : ℕ} {V : Set Point}
-    {h α β : ℝ} {s : StripData Point} {w : ι → ℕ → Point → ℝ}
-    (hN : 4 ≤ N) (hV : IsOpen V) (hβ : 0 ≤ β)
-    (b : ι → CorrectionState.HarmonicBlock Point) (J : Finset ℤ)
-    (hs : ∀ l n, N ≤ n → ∀ i, ((b l).velocity n i).support ⊆ J)
-    (ha : ∀ i j, j ∈ J → LocalSourceBounds s h α w (fun l n x => (b l).velocity n i j x))
-    (hsm : ∀ i j, j ∈ J → ∀ l n, N ≤ n → ContDiffOn ℝ ∞ ((b l).velocity n i j) V)
-    (hcover : ∀ i j, j ∈ J → ∀ l n, N ≤ n → ∀ x ∈ V,
-      x ∈ closure s.domain ∨ x ∉ tsupport ((b l).velocity n i j))
-    (hΦ : ∀ i j, j ∈ J → SupportedPhaseBounds N (HarmonicResidual.liftDomain V) β
-      (fun l n (x : Cylinder) => (b l).velocity n i j x.1) (fun l => fullPhase (b l) j)) :
-    NativeBounds N (HarmonicResidual.liftDomain V) (h * α) (fun m => β * m)
-      (fun l => (b l).oscillation) := by
-  apply block_nativeBounds (by omega) (HarmonicResidual.liftDomain_open hV) hβ b J hs _ hΦ
-  intro i j hj
-  have hc := NativeBounds.of_localSource hN hV (ha i j hj) (hsm i j hj) (hcover i j hj)
-  let π : Cylinder →L[ℝ] Point := ContinuousLinearMap.fst ℝ Point ℝ
-  have hπ : ‖π‖ ≤ 1 := by
-    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-    intro x
-    simp only [one_mul]
-    exact norm_fst_le x
-  have hp := hc.pull_linear hV π hπ
-  have hdom : π ⁻¹' V = HarmonicResidual.liftDomain V := by
-    ext x
-    simp [π, HarmonicResidual.liftDomain]
-  rw [hdom] at hp
-  exact hp
-
-/-- Raising the fixed derivative loss never changes a coefficient field. -/
-theorem NativeBounds.to_phaseLoss {D E ι : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {N : ℕ} {U : Set D} {gain gain' β : ℝ}
-    {f : ι → ℕ → D → E} (hf : NativeBounds N U gain (fun _ => 0) f)
-    (hN : 1 ≤ N) (hβ : 0 ≤ β) (hg : gain' ≤ gain) :
-    NativeBounds N U gain' (fun m => β * m) f := by
-  apply hf.weaken hN
-  intro m
-  have hm := mul_nonneg hβ (Nat.cast_nonneg m : (0 : ℝ) ≤ m)
-  linarith
-
 theorem excluded_nativeBounds {N : ℕ} {U : Set Cylinder} {gain : ℝ} {loss : ℕ → ℝ}
     (hN : 1 ≤ N) (hU : IsOpen U) (e : CorrectionState.ExcludedErrors Point)
     (hb : NativeBounds N U gain loss (fun (_ : Unit) => e.base))
@@ -1033,31 +857,5 @@ theorem excluded_nativeBounds {N : ℕ} {U : Set Cylinder} {gain : ℝ} {loss : 
   have he := (hb.add hN hU hg).add hN hU ha
   simp only [CorrectionState.ExcludedErrors.total] at he ⊢
   exact he
-
-/-- An actual exterior zero germ proves every exterior residual rate. -/
-theorem jetRate_of_zero_germs {l : Filter SpaceTime} {q : SpaceTime → ℝ}
-    {R : SpaceTime → Space} (hz : ∀ᶠ w in l, R =ᶠ[𝓝 w] fun _ => 0) (m : ℕ) (r : ℝ) :
-    DiagonalResidual.JetRate l q R m r := by
-  refine ⟨0, le_rfl, ?_⟩
-  filter_upwards [hz] with w hw
-  rw [iteratedFDeriv_eq_of_eventuallyEq hw m, iteratedFDeriv_fun_zero]
-  simp
-
-/-- One fixed loss function applies to the actual residual after every
-finite correction stage. Constants and the finite harmonic cutoff may vary
-with the stage; the band floor, cover gap and phase loss stay fixed. -/
-theorem finite_residual_rates {a b h β : ℝ} {N Δ : ℕ} {gain : ℕ → ℝ}
-    {U : ℕ → Set Cylinder} {F : ℕ → ℕ → Cylinder → Components}
-    {u : ℕ → VelocityField} {p : ℕ → PressureField} {u₀ : VelocityField} {p₀ : PressureField}
-    (d : ∀ J, ResidualChartData a b h N Δ (U J) (F J) (u J) u₀ (p J) p₀)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hN : 4 ≤ N) (hU : ∀ J, IsOpen (U J))
-    (hF : ∀ J, NativeBounds N (U J) (gain J) (fun m => β * m) (fun (_ : Unit) => F J))
-    (hbase : ∀ J m, DiagonalResidual.JetRate
-      ((𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space))) ⊓ 𝓟 (d J).activeᶜ)
-      (physicalQ h) (residual u₀ p₀) m (gain J - physicalLoss h β m)) :
-    ∀ J m, DiagonalResidual.JetRate (𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space)))
-      (physicalQ h) (fun z => navierStokesResidual (u J) (p J) z.1 z.2)
-      m (gain J - physicalLoss h β m) :=
-  fun J m => (d J).residual_jetRate hh hh1 ha hN (hU J) (hF J) m (hbase J m)
 
 end NavierStokes.PhysicalResidualJetBounds

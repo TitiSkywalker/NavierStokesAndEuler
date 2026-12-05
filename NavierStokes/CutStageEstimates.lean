@@ -343,30 +343,6 @@ theorem cut_product_bound_of_threshold {U S : Set E} (hU : IsOpen U) (hSU : S �
     rw [cut_product_jets_zero hU hq hA (hSU hx) a hprod m, norm_zero]
     exact mul_nonneg hε (Real.rpow_nonneg hqx.le _)
 
-/-- One numeric scale sequence controls every derivative budget `m ≤ j+2`
-of every positive stage.  The actual cut-stage estimate is proved from the
-raw estimates and the coordinate estimates. -/
-theorem exists_diagonal_cut_bounds {U S : Set E} (hU : IsOpen U) (hSU : S ⊆ U)
-    {q : E → ℝ} (hq : ContDiffOn ℝ ∞ q U) (hpos : ∀ x ∈ S, 0 < q x)
-    (Bq : ℕ → ℝ)
-    (hBq : ∀ k x, x ∈ S → q x ≤ 1 →
-      ‖iteratedFDeriv ℝ k q x‖ ≤ Bq k * q x ^ (1 - (k : ℝ)))
-    {A : ℕ → E → V} (hA : ∀ j, 1 ≤ j → ContDiffOn ℝ ∞ (A j) U)
-    (g L : ℕ → ℝ) (C p : ℕ → ℕ → ℝ)
-    (hraw : RawStageBounds q A g L C p S) (hg : ∀ j, 1 ≤ j → 0 < g j) (lower : ℕ) :
-    ∃ a : ℕ → ℕ, lower ≤ a 0 ∧ (∀ j, 0 < a j) ∧
-      (∀ j, 2 * a j ≤ a (j + 1)) ∧ StrictMono a ∧
-      Tendsto (fun j => (a j : ℝ)) atTop atTop ∧
-      DiagonalJetBounds.CutStageBounds (fun j => (a j : ℝ)) q A
-        (fun j => g j / 2) (cutLoss L) S := by
-  obtain ⟨K, hK, hb⟩ := exists_cut_stage_constants hU hSU hq hpos Bq hBq hA g L C p hraw
-  obtain ⟨a, halower, hapos, hadouble, hamono, _, hasmall⟩ :=
-    DiagonalScale.exists_diagonal_scales K (cutLog p) g hg lower
-  refine ⟨a, halower, hapos, hadouble, hamono, SolenoidalDiagonal.realScales_tendsto hamono, ?_⟩
-  intro j hj m hm x hx
-  exact cut_product_bound_of_threshold hU hSU hq hpos (hA j hj) m
-    (by exact_mod_cast hapos j) (by positivity) (hb j hj m) (hasmall j hj m hm) x hx
-
 section FiniteFamilies
 
 variable {ι : Type*} [Fintype ι] {W : ι → Type*}
@@ -465,17 +441,6 @@ theorem positiveStages_cut_bounds {q : E → ℝ} {A : ℕ → E → V}
   rw [he]
   exact hb j hj m hm x hx
 
-/-- The selected positive-stage series is the actual locally finite sum
-and is smooth on the full positive-coordinate domain. -/
-theorem positive_sum_smooth {U : Set E} (hU : IsOpen U) {q : E → ℝ}
-    (hq : ContDiffOn ℝ ∞ q U) (hpos : ∀ x ∈ U, 0 < q x)
-    {A : ℕ → E → V} (hA : ∀ j, 1 ≤ j → ContDiffOn ℝ ∞ (A j) U)
-    {a : ℕ → ℕ} (ha : StrictMono a) :
-    ContDiffOn ℝ ∞ (SolenoidalDiagonal.potentialSum (fun j => (a j : ℝ)) q
-      (positiveStages A)) U :=
-  SolenoidalDiagonal.potentialSum_contDiffOn (SolenoidalDiagonal.realScales_tendsto ha)
-    hU hpos hq (positiveStages_smooth hA)
-
 omit [NormedSpace ℝ E] in
 /-- Beyond strict cutoff support the product has a zero germ, regardless
 of any arbitrary totalization of the raw field there. -/
@@ -563,110 +528,10 @@ theorem physicalQ_jet_bound {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (m : ℕ) :
       mul_le_mul hqb hpow (pow_nonneg (norm_nonneg _) _) (by positivity)
     _ = _ := by ring
 
-theorem physical_cutoff_jet_bound {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (m : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ a : ℝ, 0 ≤ a → ∀ w ∈ PhysicalWaveSum.preterminal,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m
-        (fun z => SmoothCutoffs.scaledCutoff a (PhysicalWaveSum.physicalQ h z)) w‖ ≤
-          C * PhysicalWaveSum.physicalQ h w ^ (-(m : ℝ)) := by
-  choose B hB hb using physicalQ_jet_bound hh hh1
-  obtain ⟨C, hC, hc⟩ := cutoff_jet_bound PhysicalWaveSum.preterminal_open
-    (S := PhysicalWaveSum.preterminal ∩ {w | PhysicalWaveSum.physicalQ h w ≤ 1})
-    (fun _ hw => hw.1)
-    (fun w hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt)
-    (fun w hw => PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) B
-    (fun k w hw => hb k w hw.1 hw.2) m
-  exact ⟨C, hC, fun a ha w hw hq1 => hc a ha w ⟨hw, hq1⟩⟩
-
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-/-- Actual physical cutoff stages and their single selected schedule.
-The only stage estimate premise concerns uncut physical derivatives. -/
-theorem exists_physical_diagonal_cut_bounds {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {S : Set SpaceTime} (hS : S ⊆ PhysicalWaveSum.preterminal)
-    {A : ℕ → SpaceTime → V}
-    (hA : ∀ j, 1 ≤ j → ContDiffOn ℝ ∞ (A j) PhysicalWaveSum.preterminal)
-    (g L : ℕ → ℝ) (C p : ℕ → ℕ → ℝ)
-    (hraw : RawStageBounds (PhysicalWaveSum.physicalQ h) A g L C p S)
-    (hg : ∀ j, 1 ≤ j → 0 < g j) (lower : ℕ) :
-    ∃ a : ℕ → ℕ, lower ≤ a 0 ∧ (∀ j, 0 < a j) ∧
-      (∀ j, 2 * a j ≤ a (j + 1)) ∧ StrictMono a ∧
-      Tendsto (fun j => (a j : ℝ)) atTop atTop ∧
-      DiagonalJetBounds.CutStageBounds (fun j => (a j : ℝ))
-        (PhysicalWaveSum.physicalQ h) A (fun j => g j / 2) (cutLoss L) S := by
-  choose B hB hb using physicalQ_jet_bound hh hh1
-  exact exists_diagonal_cut_bounds PhysicalWaveSum.preterminal_open hS
-    (fun w hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt)
-    (fun w hw => PhysicalWaveSum.physicalQ_pos hh hh1 (hS hw)) B
-    (fun k w hw hq1 => hb k w (hS hw) hq1) hA g L C p hraw hg lower
 
 variable {ι : Type*} [Fintype ι] {W : ι → Type*}
   [∀ i, NormedAddCommGroup (W i)] [∀ i, NormedSpace ℝ (W i)]
-
-/-- The same actual implicit coordinate and one unchanged schedule for all
-finite stream, direct-field, and pressure components. -/
-theorem exists_physical_finite_diagonal_cut_bounds {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {S : Set SpaceTime} (hS : S ⊆ PhysicalWaveSum.preterminal)
-    {A : ∀ i, ℕ → SpaceTime → W i}
-    (hA : ∀ i j, 1 ≤ j → ContDiffOn ℝ ∞ (A i j) PhysicalWaveSum.preterminal)
-    (g L : ℕ → ℝ) (C p : ι → ℕ → ℕ → ℝ)
-    (hraw : ∀ i, RawStageBounds (PhysicalWaveSum.physicalQ h) (A i) g L (C i) (p i) S)
-    (hg : ∀ j, 1 ≤ j → 0 < g j) (lower : ℕ) :
-    ∃ a : ℕ → ℕ, lower ≤ a 0 ∧ (∀ j, 0 < a j) ∧
-      (∀ j, 2 * a j ≤ a (j + 1)) ∧ StrictMono a ∧
-      Tendsto (fun j => (a j : ℝ)) atTop atTop ∧
-      ∀ i, DiagonalJetBounds.CutStageBounds (fun j => (a j : ℝ))
-        (PhysicalWaveSum.physicalQ h) (A i) (fun j => g j / 2) (cutLoss L) S := by
-  choose B hB hb using physicalQ_jet_bound hh hh1
-  exact exists_finite_diagonal_cut_bounds PhysicalWaveSum.preterminal_open hS
-    (fun w hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt)
-    (fun w hw => PhysicalWaveSum.physicalQ_pos hh hh1 (hS hw)) B
-    (fun k w hw hq1 => hb k w (hS hw) hq1) hA g L C p hraw hg lower
-
-/-- The common case supplied by physical-copy estimates: the uncut bounds
-have no logarithmic factor and their constants are existential.  The same
-constructed sequence controls all positive components and gives smooth
-actual sums on the entire preterminal spacetime domain. -/
-theorem exists_physical_positive_sums_of_power {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {S : Set SpaceTime} (hS : S ⊆ PhysicalWaveSum.preterminal)
-    {A : ∀ i, ℕ → SpaceTime → W i}
-    (hA : ∀ i j, 1 ≤ j → ContDiffOn ℝ ∞ (A i j) PhysicalWaveSum.preterminal)
-    (g L : ℕ → ℝ)
-    (hraw : ∀ i j, 1 ≤ j → ∀ m, ∃ C : ℝ, ∀ w ∈ S,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m (A i j) w‖ ≤
-        C * PhysicalWaveSum.physicalQ h w ^ (g j - L m))
-    (hg : ∀ j, 1 ≤ j → 0 < g j) (lower : ℕ) :
-    ∃ a : ℕ → ℕ, lower ≤ a 0 ∧ (∀ j, 0 < a j) ∧
-      (∀ j, 2 * a j ≤ a (j + 1)) ∧ StrictMono a ∧
-      Tendsto (fun j => (a j : ℝ)) atTop atTop ∧
-      ∀ i, DiagonalJetBounds.CutStageBounds (fun j => (a j : ℝ))
-          (PhysicalWaveSum.physicalQ h) (positiveStages (A i))
-          (fun j => g j / 2) (cutLoss L) S ∧
-        ContDiffOn ℝ ∞
-          (SolenoidalDiagonal.potentialSum (fun j => (a j : ℝ))
-            (PhysicalWaveSum.physicalQ h) (positiveStages (A i))) PhysicalWaveSum.preterminal := by
-  have hex : ∀ i j m, ∃ C : ℝ, 1 ≤ j → ∀ w ∈ S,
-      PhysicalWaveSum.physicalQ h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m (A i j) w‖ ≤
-        C * PhysicalWaveSum.physicalQ h w ^ (g j - L m) := by
-    intro i j m
-    by_cases hj : 1 ≤ j
-    · obtain ⟨C, hb⟩ := hraw i j hj m
-      exact ⟨C, fun _ => hb⟩
-    · exact ⟨0, fun hj' => False.elim (hj hj')⟩
-  choose C hC using hex
-  have hb : ∀ i, RawStageBounds (PhysicalWaveSum.physicalQ h) (A i) g L (C i)
-      (fun _ _ => 0) S := by
-    intro i j hj m w hw hq1
-    simpa only [Real.rpow_zero, mul_one] using hC i j m hj w hw hq1
-  obtain ⟨a, halower, hapos, hadouble, hamono, hatop, hab⟩ :=
-    exists_physical_finite_diagonal_cut_bounds hh hh1 hS hA g L C (fun _ _ _ => 0) hb hg lower
-  refine ⟨a, halower, hapos, hadouble, hamono, hatop, fun i => ?_⟩
-  exact ⟨positiveStages_cut_bounds (hab i),
-    positive_sum_smooth PhysicalWaveSum.preterminal_open
-      (fun w hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt)
-      (fun w hw => PhysicalWaveSum.physicalQ_pos hh hh1 hw) (hA i) hamono⟩
 
 /-- The genuine open validity region for locally constructed raw stages. -/
 noncomputable def physicalSublevel (h qbig : ℝ) : Set SpaceTime :=

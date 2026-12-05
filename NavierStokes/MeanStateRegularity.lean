@@ -35,9 +35,6 @@ namespace Periodic
 
 variable {U : Set Plane} {f g : Scalar}
 
-theorem positive (hf : Periodic U f) : PositivePeriodic U f :=
-  fun n R _ s hs => hf n R s hs
-
 theorem zero : Periodic U (0 : Scalar) := fun _ _ _ _ _ _ => rfl
 
 theorem add (hf : Periodic U f) (hg : Periodic U g) : Periodic U (f + g) :=
@@ -89,13 +86,6 @@ variable {U : Set Plane} {o : Operators Point}
 theorem inv_periodic (ho : OperatorData U o) : PositivePeriodic U o.invRadius := by
   intro n R hR s hs Y k
   simp only [Operators.invRadius, ho.regular.radius_eq]
-
-/-- The actual reconstruction operators meet the primitive hypotheses. -/
-theorem native (U : Set Plane) (r : ReconstructionData) (ε fast : ℕ → ℝ)
-    (z t v : Plane) : OperatorData U (StateMomentBalances.nativeOperators r ε fast z t v) := by
-  refine ⟨⟨rfl, ?_⟩, fun _ _ _ _ _ _ _ => rfl⟩
-  exact (StateMomentBalances.nativeOperators_positive r ε fast z t v).radialProfile.mono
-    (fun _ hx => hx.1)
 
 end OperatorData
 
@@ -221,10 +211,6 @@ structure PeriodicTriple (U : Set Plane) (m : Triple Point) : Prop where
   angular : Periodic U m.angular
   axial : Periodic U m.axial
 
-theorem BaseData.of_periodic {U : Set Plane} {b : Triple Point}
-    (hb : SmoothTriple (LocalRankDefect.positiveDomain U) b) (hp : PeriodicTriple U b) :
-    BaseData U b := ⟨hb, hp.radial.positive, hp.angular.positive, hp.axial.positive⟩
-
 structure MovingTriple {coord : ℝ} (U : SlowRegion coord) (a b : ℝ) (m : Triple Point) : Prop where
   radial : GaugeMomentBalances.MovingField U a b m.radial
   angular : GaugeMomentBalances.MovingField U a b m.angular
@@ -234,16 +220,8 @@ namespace MovingTriple
 
 variable {coord a b : ℝ} {U : SlowRegion coord} {m h base : Triple Point}
 
-theorem of_regular (hm : GaugeDebtIncrement.RegularTriple U a b m)
-    (hp : PeriodicTriple U.carrier m) : MovingTriple U a b m :=
-  ⟨MovingField.of_regular hm.radial hp.radial,
-    MovingField.of_regular hm.angular hp.angular, MovingField.of_regular hm.axial hp.axial⟩
-
 theorem regular (hm : MovingTriple U a b m) : GaugeDebtIncrement.RegularTriple U a b m :=
   ⟨MovingField.regular hm.radial, MovingField.regular hm.angular, MovingField.regular hm.axial⟩
-
-theorem periodic (hm : MovingTriple U a b m) : PeriodicTriple U.carrier m :=
-  ⟨hm.radial.periodic, hm.angular.periodic, hm.axial.periodic⟩
 
 theorem updated (hm : MovingTriple U a b m) (hh : MovingTriple U a b h) :
     MovingTriple U a b (MeanIncrementBounds.updated m h) :=
@@ -349,15 +327,6 @@ namespace PrimitiveData
 
 variable {coord a b : ℝ} {U : SlowRegion coord} {c : Context Point} {u : State Point}
 
-theorem of_regular (ho : OperatorData U.carrier c.operators) (hb : BaseData U.carrier c.base)
-    (hm : GaugeDebtIncrement.RegularTriple U a b u.mean) (hmp : PeriodicTriple U.carrier u.mean)
-    (hW : ∀ i j, GaugeDebtIncrement.Regular U a b (u.covariance i j))
-    (hWp : ∀ i j, Periodic U.carrier (u.covariance i j))
-    (hT : GaugeMomentBalances.MovingField U a b c.virtualTheta)
-    (hZ : GaugeMomentBalances.MovingField U a b c.virtualAxial) : PrimitiveData U a b c u :=
-  ⟨ho, hb, MovingTriple.of_regular hm hmp,
-    fun i j => MovingField.of_regular (hW i j) (hWp i j), hT, hZ⟩
-
 theorem angular_flux (H : PrimitiveData U a b c u) (ha : 0 < a) (hab : a < b) :
     GaugeMomentBalances.MovingAngularInputs U a b c u :=
   ⟨H.mean.angular,
@@ -417,14 +386,6 @@ theorem waveStage (H : PrimitiveData U a b c u) (g : VariableGaugeMean.GaugeData
     rw [SignedMeanGain.waveStage_covariance]
     exact MovingField.add (H.covariance i j) (hX i j)
 
-theorem waveStage_of_regular (H : PrimitiveData U a b c u) (g : VariableGaugeMean.GaugeData Plane)
-    (w : Oscillation Point) (q : OscillatoryScalar Point) (gaussian : Oscillation Point)
-    (hX : ∀ i j, GaugeDebtIncrement.Regular U a b
-      (SignedMeanGain.covarianceIncrement u.oscillation w i j))
-    (hXp : ∀ i j, Periodic U.carrier (SignedMeanGain.covarianceIncrement u.oscillation w i j)) :
-    PrimitiveData U a b c (SignedMeanGain.waveStage g c u w q gaussian) :=
-  H.waveStage g w q gaussian (fun i j => MovingField.of_regular (hX i j) (hXp i j))
-
 end PrimitiveData
 
 /-! ## Direct assembly of the signed mean-stage inputs -/
@@ -468,23 +429,6 @@ theorem localData (G : SignedMeanGain.Geometry) (c : Context Point) (u : State P
       reconstructed := hfixed
       angular_mass := hmθ
       axial_mass := hmz }
-
-/-- The regularity endpoint for the actual covariance increment, including
-the one supplied by `WaveStateRegularity`, combines with primitive
-periodicity and supplies the complete signed-stage input record. -/
-theorem localData_of_regular (G : SignedMeanGain.Geometry) (c : Context Point) (u : State Point)
-    (w : Oscillation Point) (q : OscillatoryScalar Point) (gaussian : Oscillation Point)
-    (H : PrimitiveData G.region G.patch.a G.patch.b c u)
-    (ho : c.operators = G.operators)
-    (hX : ∀ i j, GaugeDebtIncrement.Regular G.region G.patch.a G.patch.b
-      (SignedMeanGain.covarianceIncrement u.oscillation w i j))
-    (hXp : ∀ i j, Periodic G.region.carrier (SignedMeanGain.covarianceIncrement u.oscillation w i j))
-    (hfixed : VariableGaugeMean.reconstructState G.gauge c u = u)
-    (hmθ : ∀ n s, s ∈ G.region.carrier → radialMoment 2 u.mean.angular n s = 0)
-    (hmz : ∀ n s, s ∈ G.region.carrier → radialMoment 1 u.mean.axial n s = 0) :
-    SignedMeanGain.LocalData G c u w q gaussian :=
-  localData G c u w q gaussian H ho
-    (fun i j => MovingField.of_regular (hX i j) (hXp i j)) hfixed hmθ hmz
 
 end
 

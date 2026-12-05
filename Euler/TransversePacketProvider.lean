@@ -69,13 +69,6 @@ theorem vector_tangent (t : ℝ) (x : Space) (θ : ℝ) :
     D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
     G.path_orbit I.orbit D.normal D.frame_tangent (D.clamp t) (x,(θ : AddCircle P))
 
-theorem scalar_normalized (t : ℝ) (x : Space) :
-    (∫ θ in (0 : ℝ)..P, G.scalar I (t,(x,θ))) = 0 :=
-  pressureField_mean_zero P D.support D.support_measurable D.support_compact D.T D.T_pos.le
-    D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
-    G.path_orbit I.orbit D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-    G.mean_zero I.mean_zero (D.clamp t) x
-
 theorem vector_mean_zero (t : ℝ) (x : Space) :
     (∫ θ in (0 : ℝ)..P, G.vector I (t,(x,θ))) = 0 := by
   have hz := EulerSourceCylinderEquation.velocity_average_zero P D.support D.support_measurable
@@ -94,16 +87,6 @@ theorem vector_spatial_smooth (t : ℝ) :
   first
     | rfl
     | (funext y; simp only [vector,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add])
-
-theorem vectorDerivative_spatial_smooth (t : ℝ) :
-    ContDiff ℝ ∞ (fun y : Space × ℝ => G.vectorDerivative I (t,y)) := by
-  have h := derivativeField_smooth P D.support D.support_measurable D.support_compact D.T D.T_pos.le
-      D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
-      G.path_orbit I.orbit (D.clamp t) 0
-  convert h using 1
-  first
-    | rfl
-    | (funext y; simp only [vectorDerivative,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add])
 
 theorem scalar_spatial_smooth (t : ℝ) :
     ContDiff ℝ ∞ (fun y : Space × ℝ => G.scalar I (t,y)) := by
@@ -134,10 +117,6 @@ theorem vector_periodic (t : ℝ) (x : Space) : Function.Periodic (fun θ => G.v
   intro θ
   simp only [vector,AddCircle.coe_add_period]
 
-theorem scalar_periodic (t : ℝ) (x : Space) : Function.Periodic (fun θ => G.scalar I (t,(x,θ))) P := by
-  intro θ
-  simp only [scalar,AddCircle.coe_add_period]
-
 end Forcing
 
 /-- A total raw-field map backed by the actual forward solution on its admissible domain. -/
@@ -153,25 +132,5 @@ theorem highSolve_of_admissible (D : Data U) (I : InitialData P D) (raw : Vector
     (h : Nonempty (Forcing P D raw)) :
     highSolve P D I raw = ((Classical.choice h).vector I,(Classical.choice h).scalar I) := by
   simp only [highSolve,dite_eq_left h]
-
-theorem highSolve_contract (D : Data U) (I : InitialData P D) (raw : VectorField)
-    (h : Nonempty (Forcing P D raw)) :
-    ∃ a_t : VectorField,
-      (∀ (t : Icc (0 : ℝ) D.T) x θ,
-        HasDerivWithinAt (fun r => (highSolve P D I raw).1 (r,(x,θ)))
-          (a_t (t,(x,θ))) (Icc (0 : ℝ) D.T) t) ∧
-      (∀ (t : Icc (0 : ℝ) D.T) x θ,
-        a_t (t,(x,θ))+D.strain (t,(x,θ)) ((highSolve P D I raw).1 (t,(x,θ)))+
-          deriv (fun s => (highSolve P D I raw).2 (t,(x,s))) θ • D.normalField (t,(x,θ)) = raw (t,(x,θ))) ∧
-      (∀ t, ContDiff ℝ ∞ (fun y : Space × ℝ => (highSolve P D I raw).1 (t,y))) ∧
-      (∀ t, ContDiff ℝ ∞ (fun y : Space × ℝ => (highSolve P D I raw).2 (t,y))) ∧
-      (∀ t x, (∫ θ in (0 : ℝ)..P, (highSolve P D I raw).2 (t,(x,θ))) = 0) := by
-  rw [highSolve_of_admissible D I raw h]
-  exact ⟨(Classical.choice h).vectorDerivative I,
-    (Classical.choice h).vector_hasDerivWithinAt I,
-    (Classical.choice h).equation I,
-    (Classical.choice h).vector_spatial_smooth I,
-    (Classical.choice h).scalar_spatial_smooth I,
-    (Classical.choice h).scalar_normalized I⟩
 
 end EulerTransversePacketProvider

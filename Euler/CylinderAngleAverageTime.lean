@@ -24,19 +24,6 @@ theorem pointField_mean_zero_iff (p : C(K,LiftL2 P))
     (by simpa only [sobolevPath_value] using pointField_ae P p hp t)
   simpa only [sobolevPath_value] using h
 
-theorem pathAverage_eq_zero_iff (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
-    pathAverage P p = 0 ↔
-      ∀ t y, (∫ s in (0 : ℝ)..P, pointField P p hp t (y,(s : AddCircle P))) = 0 := by
-  constructor
-  · intro h t
-    apply (pointField_mean_zero_iff P p hp t).mp
-    exact congrArg (fun q : C(K,LiftL2 P) => q t) h
-  · intro h
-    apply ContinuousMap.ext
-    intro t
-    exact (pointField_mean_zero_iff P p hp t).mpr (h t)
-
 theorem pathAverage_orbit_contDiff (p : C(K,LiftL2 P))
     (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
     ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (pathAverage P p)) := by

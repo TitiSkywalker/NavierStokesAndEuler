@@ -40,19 +40,6 @@ noncomputable def reindexState {ι κ : Type} (e : κ ≃ ι)
   coefficients := reindexCoefficients e x.coefficients
   axisymmetricAlias := x.axisymmetricAlias
 
-noncomputable def reindexParameters {ι κ : Type} (e : κ ≃ ι)
-    (p : CycleParameters ι) : CycleParameters κ where
-  gauge := p.gauge
-  strip := p.strip
-  patch := p.patch
-  coordinate := p.coordinate
-  timeExponent := p.timeExponent
-  commonIndex := p.commonIndex
-  axial := p.axial
-  particular l := p.particular (e l)
-  signed l := p.signed (e l)
-  rank := p.rank
-
 @[simp] theorem reindexCoefficients_mem {ι κ : Type} (e : κ ≃ ι)
     (v : CycleCoefficients ι) (n : ℕ) (l : κ) :
     l ∈ (reindexCoefficients e v).labels n ↔ e l ∈ v.labels n := by
@@ -68,56 +55,6 @@ noncomputable def reindexParameters {ι κ : Type} (e : κ ≃ ι)
 @[simp] theorem reindexState_band {ι κ : Type} (e : κ ≃ ι)
     (x : CycleState ι) :
     (reindexState e x).coefficients.residualBand = x.coefficients.residualBand := rfl
-
-theorem reindexCoefficients_symm {ι κ : Type} (e : κ ≃ ι)
-    (v : CycleCoefficients ι) :
-    reindexCoefficients e.symm (reindexCoefficients e v) = v := by
-  classical
-  rcases v with ⟨labels, blocks, gaussian, aliasCoefficients, residualBand⟩
-  simp only [reindexCoefficients]
-  congr 1
-  · funext n
-    ext l
-    simp
-  · funext l
-    simp
-  · funext l
-    simp
-  · funext l
-    simp
-
-theorem reindexState_symm {ι κ : Type} (e : κ ≃ ι)
-    (x : CycleState ι) : reindexState e.symm (reindexState e x) = x := by
-  rcases x with ⟨state, coefficients, axis⟩
-  simp only [reindexState, reindexCoefficients_symm]
-
-theorem reindexCoefficients_sum {ι κ : Type} (e : κ ≃ ι)
-    (v : CycleCoefficients ι) {E : Type*} [AddCommMonoid E]
-    (n : ℕ) (f : ι → E) :
-    (∑ l ∈ (reindexCoefficients e v).labels n, f (e l)) = ∑ l ∈ v.labels n, f l := by
-  classical
-  simp [reindexCoefficients]
-
-theorem reindexState_representation {ι κ : Type} (e : κ ≃ ι)
-    (x : CycleState ι)
-    (H : CycleRepresentation x.coefficients x.state x.axisymmetricAlias) :
-    CycleRepresentation (reindexState e x).coefficients (reindexState e x).state
-      (reindexState e x).axisymmetricAlias := by
-  constructor
-  · intro n z i
-    simpa [reindexState, reindexCoefficients] using H.velocity n z i
-  · intro n z
-    simpa [reindexState, reindexCoefficients] using H.pressure n z
-  · intro n z i
-    simpa [reindexState, reindexCoefficients] using H.gaussian n z i
-  · intro n z i
-    simpa [reindexState, reindexCoefficients] using H.aliasError n z i
-
-theorem reindexState_bands {ι κ : Type} (e : κ ≃ ι)
-    (x : CycleState ι) (H : CoefficientBands x.coefficients) :
-    CoefficientBands (reindexState e x).coefficients :=
-  ⟨fun l => H.velocityPressure (e l), fun l => H.gaussian (e l),
-    fun l => H.aliasError (e l)⟩
 
 /-! ## The two label orders describe the same primary choice -/
 
@@ -157,10 +94,6 @@ noncomputable def particularState {B N0 : ℕ} (x : CycleState (Index B N0)) :
   simpa only [particularState, reindexState, Equiv.symm_apply_apply] using
     reindexCoefficients_mem (swap B N0).symm x.coefficients n (swap B N0 l)
 
-theorem particularState_roundtrip {B N0 : ℕ} (x : CycleState (Index B N0)) :
-    reindexState (swap B N0) (particularState x) = x :=
-  reindexState_symm (swap B N0).symm x
-
 /-! ## The actual four-stage parameter constructor -/
 
 noncomputable def parameters {B N0 : ℕ} (x : CycleState (Index B N0)) :
@@ -169,19 +102,6 @@ noncomputable def parameters {B N0 : ℕ} (x : CycleState (Index B N0)) :
     (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
     (fun l => ActualParticularStageControls.parameters (particularState x) (swap B N0 l))
     ActualSignedStageControls.parameters ActualPrimary.rankData
-
-/-- The same literal builder expressed in the particular solver's label
-order.  This has no additional geometric or analytic choices. -/
-noncomputable def parametersInParticularOrder {B N0 : ℕ}
-    (x : CycleState (ParticularIndex B N0)) : CycleParameters (ParticularIndex B N0) :=
-  CycleParameters.ofGeometry ActualInitialization.geometry ActualPrimary.h
-    (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
-    (ActualParticularStageControls.parameters x)
-    (fun l => ActualSignedStageControls.parameters ((swap B N0).symm l)) ActualPrimary.rankData
-
-theorem parameters_swap {B N0 : ℕ} (x : CycleState (Index B N0)) :
-    reindexParameters (swap B N0).symm (parameters x) =
-      parametersInParticularOrder (particularState x) := rfl
 
 @[simp] theorem parameters_gauge {B N0 : ℕ} (x : CycleState (Index B N0)) :
     (parameters x).gauge = ActualPrimary.commonGauge := rfl
@@ -216,39 +136,11 @@ theorem parameters_swap {B N0 : ℕ} (x : CycleState (Index B N0)) :
     (l : Index B N0) :
     (parameters x).signed l = ActualSignedStageControls.parameters l := rfl
 
-theorem parameters_indexBounds {B N0 : ℕ} (x : CycleState (Index B N0)) :
-    CommonBaseContext.IndexBounds ActualPrimary.h (parameters x).commonIndex
-      (CommonWindow.gap ActualPrimary.h) :=
-  CommonWindow.indexBounds ActualPrimary.h ActualPrimary.outgoing.data.h_pos.le
-
-theorem parameters_geometry_operators {B N0 : ℕ} (_x : CycleState (Index B N0)) :
-    ActualInitialization.geometry.operators = (ActualPrimary.commonContext B).operators := rfl
-
-theorem parameters_compatible {B N0 : ℕ} (x : CycleState (Index B N0)) :
-    ActualCycleExcluded.Compatible ActualCycleGeometry.similarityData (parameters x)
-      (ActualPrimary.commonContext B) :=
-  ActualCycleGeometry.compatible B
-    (fun l => ActualParticularStageControls.parameters (particularState x) (swap B N0 l))
-    ActualSignedStageControls.parameters
-
 /-- The physical band floor belongs to the already selected primary
 choice and does not change with the current correction state. -/
 noncomputable def bandFloor (B N0 : ℕ) : ℕ := (ActualPrimary.choice B N0).prepared.N
 
 noncomputable def sourceBand {B N0 : ℕ} (l : Index B N0) : ℕ := BaseChartJets.cellBand l.1
-
-theorem bandFloor_ge (B N0 : ℕ) : N0 ≤ bandFloor B N0 := ActualPrimary.threshold B N0
-
-theorem sourceBand_ge_floor {B N0 : ℕ} (l : Index B N0) :
-    bandFloor B N0 ≤ sourceBand l := l.1.property
-
-theorem particular_reference_band {B N0 : ℕ} (l : Index B N0) :
-    (ActualParticularStageControls.reference (swap B N0 l)).band = sourceBand l := rfl
-
-theorem particular_gap {B N0 : ℕ} (l : Index B N0) (n : ℕ) :
-    ActualParticularStageControls.gap (swap B N0 l) n =
-      ChartScales.nativeIndex ActualPrimary.h (sourceBand l) -
-        CommonWindow.index ActualPrimary.h n := rfl
 
 theorem activeLabel_band {B N0 : ℕ} (n : ℕ) (l : Index B N0)
     (hl : l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n) :
@@ -266,58 +158,7 @@ theorem activeLabel_index {B N0 : ℕ} (n : ℕ) (l : Index B N0)
       ChartScales.nativeIndex ActualPrimary.h (sourceBand l) :=
   CommonWindow.index_le (activeLabel_band n l hl)
 
-theorem activeLabel_particular {B N0 : ℕ} (n : ℕ) (hn : 1 ≤ n) (l : Index B N0)
-    (hl : l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n) :
-    1 ≤ n ∧ BaseChartJets.cellBand (swap B N0 l).2 ∈ CommonWindow.levels n :=
-  ⟨hn, activeLabel_band n l hl⟩
-
 /-! The particular source really is the current stored residual. -/
-
-theorem particular_assembly_context {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) :
-    (ActualParticularStageControls.assembly (particularState x) (swap B N0 l)).context =
-      StateReindex.context cycleAssoc.symm (ActualPrimary.commonContext B) := rfl
-
-theorem particular_assembly_state {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) :
-    (ActualParticularStageControls.assembly (particularState x) (swap B N0 l)).state =
-      StateReindex.state cycleAssoc.symm x.state := rfl
-
-theorem particular_assembly_carrier {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) :
-    (ActualParticularStageControls.assembly (particularState x) (swap B N0 l)).carrierBlock =
-      StateReindex.block cycleAssoc.symm (x.coefficients.blocks l) := rfl
-
-theorem particular_assembly_gaussian {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) :
-    (ActualParticularStageControls.assembly (particularState x) (swap B N0 l)).gaussianInput =
-      StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.gaussian l) := rfl
-
-theorem particular_assembly_alias {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) :
-    (ActualParticularStageControls.assembly (particularState x) (swap B N0 l)).aliasInput =
-      StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.aliasCoefficients l) := rfl
-
-theorem particular_source {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) (j : ℤ) :
-    (((parameters x).particular l).copyData
-      (StateReindex.context cycleAssoc.symm (ActualPrimary.commonContext B))
-      (StateReindex.state cycleAssoc.symm x.state)
-      (StateReindex.block cycleAssoc.symm (x.coefficients.blocks l))
-      (StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.gaussian l))
-      (StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.aliasCoefficients l)) j).source =
-    ParticularWaveAssembly.sourceFamily
-      (StateReindex.context cycleAssoc.symm (ActualPrimary.commonContext B))
-      (StateReindex.state cycleAssoc.symm x.state)
-      (StateReindex.block cycleAssoc.symm (x.coefficients.blocks l))
-      (StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.gaussian l))
-      (StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.aliasCoefficients l)) j := rfl
-
-theorem signed_request {B N0 : ℕ} (x : CycleState (Index B N0)) :
-    (parameters x).signedRequest x.coefficients (ActualPrimary.commonContext B) x.state =
-      LocalSignedRequest.fullRequest ActualInitialization.strip ActualInitialization.patch
-        (2 * ActualPrimary.h) (ActualPrimary.commonContext B)
-        ((parameters x).afterParticular x.coefficients (ActualPrimary.commonContext B) x.state) := rfl
 
 /-! ## The signed update uses the initialized primary carrier -/
 
@@ -374,42 +215,6 @@ theorem signed_tangent_carrier {B N0 : ℕ} (l : Index B N0)
   exact ⟨hs.frequency.trans hp.frequency.symm, hs.phase.trans hp.phase.symm,
     hs.angular.trans hp.angular.symm⟩
 
-theorem parameters_signed_carrier {B N0 : ℕ} (x : CycleState (Index B N0))
-    (c : Context CyclePoint) (l : Index B N0)
-    (H : SameCarrier (x.coefficients.blocks l) (ActualInitialization.tangentBlock l)) :
-    SameCarrier (x.coefficients.blocks l)
-      ((parameters x).signedBlock x.coefficients c x.state l) := by
-  have hs := signed_tangent_carrier l (parameters x).strip
-    ((parameters x).signedRequest x.coefficients c x.state)
-  exact ⟨hs.frequency.trans H.frequency, hs.phase.trans H.phase, hs.angular.trans H.angular⟩
-
-theorem parameters_particular_carrier {B N0 : ℕ} (x : CycleState (Index B N0))
-    (c : Context CyclePoint) (l : Index B N0) :
-    SameCarrier (x.coefficients.blocks l)
-      ((parameters x).particularBlock x.coefficients c x.state l) :=
-  (parameters x).particular_carrier x.coefficients c x.state l
-
-theorem parameters_gaussian_carrier {B N0 : ℕ} (x : CycleState (Index B N0))
-    (c : Context CyclePoint) (l : Index B N0) :
-    SameCarrier (x.coefficients.blocks l)
-      ((parameters x).particularGaussianBlock x.coefficients c x.state l) :=
-  (parameters x).particularGaussian_carrier x.coefficients c x.state l
-
-theorem invariant_signed_carrier {B N0 : ℕ} {x : CycleState (Index B N0)}
-    {P : Index B N0 → ℕ → CyclePoint → ℝ}
-    {labelCarrier : Index B N0 → ℕ → Set CyclePoint} {sigma : ℝ}
-    (H : CycleAnalyticInvariant ActualInitialization.geometry (ActualPrimary.commonContext B)
-      ActualInitialization.tangentBlock P labelCarrier sigma x) (l : Index B N0) :
-    SameCarrier (x.coefficients.blocks l)
-      ((parameters x).signedBlock x.coefficients (ActualPrimary.commonContext B) x.state l) :=
-  parameters_signed_carrier x _ l (H.carrier l)
-
-theorem initial_signed_carrier (B N0 : ℕ) (l : Index B N0) :
-    let x := ActualInitialization.initialCycleState B N0
-    SameCarrier (x.coefficients.blocks l)
-      ((parameters x).signedBlock x.coefficients (ActualPrimary.commonContext B) x.state l) :=
-  parameters_signed_carrier _ _ l (ActualInitialization.primary_tangent_carrier l)
-
 /-! ## The same fixed primitives at every valid state -/
 
 noncomputable def fixedParameters (B N0 : ℕ) : CycleParameters (Index B N0) :=
@@ -449,13 +254,6 @@ noncomputable def fixedParameters (B N0 : ℕ) : CycleParameters (Index B N0) :=
 @[simp] theorem fixedParameters_rank (B N0 : ℕ) :
     (fixedParameters B N0).rank = ActualPrimary.rankData := rfl
 
-theorem fixedParameters_compatible (B N0 : ℕ) :
-    ActualCycleExcluded.Compatible ActualCycleGeometry.similarityData (fixedParameters B N0)
-      (ActualPrimary.commonContext B) :=
-  ActualCycleGeometry.compatible B
-    (fun l => ActualParticularStageControls.canonicalParameters (swap B N0 l))
-    ActualSignedStageControls.parameters
-
 theorem current_frequency {B N0 : ℕ} (x : CycleState (Index B N0)) (l : Index B N0)
     (H : SameCarrier (x.coefficients.blocks l) (ActualInitialization.tangentBlock l)) (n : ℕ) :
     (x.coefficients.blocks l).frequency n = ChartScales.carrier ActualPrimary.h n := by
@@ -491,10 +289,6 @@ theorem invariant_parameters_eq_fixed {B N0 : ℕ} {x : CycleState (Index B N0)}
     (H : CycleAnalyticInvariant ActualInitialization.geometry (ActualPrimary.commonContext B)
       ActualInitialization.tangentBlock P labelCarrier sigma x) :
     parameters x = fixedParameters B N0 := parameters_eq_fixed x H.carrier
-
-theorem initial_parameters_eq_fixed (B N0 : ℕ) :
-    parameters (ActualInitialization.initialCycleState B N0) = fixedParameters B N0 :=
-  parameters_eq_fixed _ ActualInitialization.primary_tangent_carrier
 
 theorem fixedParameters_signed_carrier {B N0 : ℕ} (x : CycleState (Index B N0))
     (c : Context CyclePoint) (l : Index B N0)

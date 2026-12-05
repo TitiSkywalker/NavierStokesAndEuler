@@ -152,19 +152,6 @@ theorem velocity_two (H K : Profile) (t : ℝ) (x : Space)
   unfold radialEnergy
   ring
 
-/-- The Cartesian potential is smooth on all of space, including the axis. -/
-theorem contDiff_potential {H K : Profile} {n : WithTop ℕ∞}
-    (hH : ContDiff ℝ n H) (hK : ContDiff ℝ n K) : ContDiff ℝ n (potential H K) := by
-  have h0 : ContDiff ℝ n (fun w : SpaceTime => w.2 0) :=
-    (projection 0).contDiff.comp contDiff_snd
-  have h1 : ContDiff ℝ n (fun w : SpaceTime => w.2 1) :=
-    (projection 1).contDiff.comp contDiff_snd
-  have hHv := hH.comp contDiff_profilePoint
-  have hKv := hK.comp contDiff_profilePoint
-  exact (((contDiff_const.mul (h1.mul hHv)).smul contDiff_const).add
-    ((contDiff_const.mul (h0.mul hHv)).smul contDiff_const)).add
-    (hKv.smul contDiff_const)
-
 /-- Smoothness may be required only on a prescribed set of times. -/
 theorem contDiffOn_potential {H K : Profile} {times : Set ℝ} {n : WithTop ℕ∞}
     (hH : ContDiffOn ℝ n H (times ×ˢ (univ : Set (ℝ × ℝ))))
@@ -184,26 +171,11 @@ theorem contDiffOn_potential {H K : Profile} {times : Set ℝ} {n : WithTop ℕ�
     ((contDiffOn_const.mul (h0.mul hHv)).smul contDiffOn_const)).add
     (hKv.smul contDiffOn_const)
 
-theorem contDiff_velocity {H K : Profile} {m n : WithTop ℕ∞}
-    (hH : ContDiff ℝ n H) (hK : ContDiff ℝ n K) (hmn : m + 1 ≤ n) :
-    ContDiff ℝ m (velocity H K) :=
-  SpatialCurl.contDiff_spatialCurl (contDiff_potential hH hK) hmn
-
-theorem smooth_velocity {H K : Profile}
-    (hH : ContDiff ℝ ∞ H) (hK : ContDiff ℝ ∞ K) : ContDiff ℝ ∞ (velocity H K) :=
-  contDiff_velocity hH hK (by simp)
-
 theorem contDiffOn_velocity {H K : Profile} {times : Set ℝ} {m n : WithTop ℕ∞}
     (hH : ContDiffOn ℝ n H (times ×ˢ (univ : Set (ℝ × ℝ))))
     (hK : ContDiffOn ℝ n K (times ×ˢ (univ : Set (ℝ × ℝ)))) (hmn : m + 1 ≤ n) :
     ContDiffOn ℝ m (velocity H K) (times ×ˢ (univ : Set Space)) :=
   SpatialCurl.contDiffOn_spatialCurl (contDiffOn_potential hH hK) hmn
-
-theorem divergence_velocity {H K : Profile}
-    (hH : ContDiff ℝ 2 H) (hK : ContDiff ℝ 2 K) (t : ℝ) (x : Space) :
-    spatialDivergence (velocity H K) t x = 0 :=
-  SpatialCurl.spatialDivergence_spatialCurl (potential H K) t x
-    (((contDiff_potential hH hK).comp (contDiff_const.prodMk contDiff_id)).contDiffAt)
 
 theorem divergence_velocity_on {H K : Profile} {times : Set ℝ}
     (hH : ContDiffOn ℝ 2 H (times ×ˢ (univ : Set (ℝ × ℝ))))
@@ -229,38 +201,6 @@ theorem velocity_on_axis (H K : Profile) (t : ℝ) (x : Space)
     rw [velocity_two H K t x hH hK]
     simp [profilePoint, radialEnergy, hx0, hx1, coordinateVector]
 
-/-- The potential's closed spatial support is controlled by the two profile
-supports, pulled back under the smooth `(t,s,z)` coordinate map. -/
-theorem tsupport_potential_slice_subset (H K : Profile) (t : ℝ) :
-    tsupport (fun x : Space => potential H K (t, x)) ⊆
-      profilePoint t ⁻¹' (tsupport H ∪ tsupport K) := by
-  apply closure_minimal
-  · intro x hx
-    by_contra hn
-    have hnH : profilePoint t x ∉ tsupport H := fun h => hn (Or.inl h)
-    have hnK : profilePoint t x ∉ tsupport K := fun h => hn (Or.inr h)
-    have hHzero := image_eq_zero_of_notMem_tsupport hnH
-    have hKzero := image_eq_zero_of_notMem_tsupport hnK
-    exact hx (by simp [potential, hHzero, hKzero])
-  · exact ((isClosed_tsupport H).union (isClosed_tsupport K)).preimage
-      (contDiff_profilePoint_slice t (n := 0)).continuous
-
-/-- Taking the actual curl does not enlarge this closed spatial support. -/
-theorem tsupport_velocity_slice_subset (H K : Profile) (t : ℝ) :
-    tsupport (fun x : Space => velocity H K (t, x)) ⊆
-      profilePoint t ⁻¹' (tsupport H ∪ tsupport K) :=
-  (SpatialCurl.tsupport_curl_subset (fun x : Space => potential H K (t, x))).trans
-    (tsupport_potential_slice_subset H K t)
-
-theorem velocity_eq_zero_outside_profile_support (H K : Profile) (t : ℝ) (x : Space)
-    (hH : profilePoint t x ∉ tsupport H) (hK : profilePoint t x ∉ tsupport K) :
-    velocity H K (t, x) = 0 := by
-  apply image_eq_zero_of_notMem_tsupport (f := fun y : Space => velocity H K (t, y))
-  intro hx
-  rcases tsupport_velocity_slice_subset H K t hx with h | h
-  · exact hH h
-  · exact hK h
-
 /-- The Cartesian cylinder cut out by bounds on `s` and `z` is compact. -/
 theorem isCompact_cylinder (R Z : ℝ) :
     IsCompact {x : Space | radialEnergy x ≤ R ∧ |x 2| ≤ Z} := by
@@ -280,24 +220,5 @@ theorem isCompact_cylinder (R Z : ℝ) :
   rw [Metric.mem_closedBall, dist_zero_right, EuclideanSpace.norm_eq]
   apply Real.sqrt_le_sqrt
   simpa only [Real.norm_eq_abs, sq_abs] using hs
-
-/-- Bounds on profile support give a literal closed cylinder in Cartesian
-space: `s ≤ R` and `|z| ≤ Z`. -/
-theorem tsupport_velocity_cylinder_subset (H K : Profile) (t R Z : ℝ)
-    (hH : tsupport H ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z})
-    (hK : tsupport K ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z}) :
-    tsupport (fun x : Space => velocity H K (t, x)) ⊆
-      {x : Space | radialEnergy x ≤ R ∧ |x 2| ≤ Z} := by
-  intro x hx
-  rcases tsupport_velocity_slice_subset H K t hx with h | h
-  · exact hH h
-  · exact hK h
-
-theorem hasCompactSupport_velocity_of_profile_bounds (H K : Profile) (t R Z : ℝ)
-    (hH : tsupport H ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z})
-    (hK : tsupport K ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z}) :
-    HasCompactSupport (fun x : Space => velocity H K (t, x)) :=
-  (isCompact_cylinder R Z).of_isClosed_subset (isClosed_tsupport _)
-    (tsupport_velocity_cylinder_subset H K t R Z hH hK)
 
 end NavierStokes.AxisymmetricFields

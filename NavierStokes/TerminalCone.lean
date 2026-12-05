@@ -362,24 +362,6 @@ theorem profileAxialStress_le_angular (d : OutgoingTail.TailData) (hsmall : Smal
 
 /-! ## Uniform cone margin through the actual terminal edge -/
 
-theorem profileAngularFactor_pos {C : ℝ} (hC : 0 < C) (d : OutgoingTail.TailData) (y0 : ℝ)
-    {δ eta : ℝ} (hδ : 0 ≤ δ) (heta : eta ∈ Icc (-1 : ℝ) 1) :
-    0 < TerminalEdgeFactor.profileAngularFactor C d y0 (eta, δ) := by
-  rcases hδ.eq_or_lt with hzero | hpos
-  · rw [← hzero]
-    exact TerminalEdgeFactor.profileAngularFactor_zero_pos hC d y0 heta
-  · have hT := profileAngularStress_pos hC d y0 hpos heta
-    rw [TerminalEdgeFactor.profileAngularStress_factorization] at hT
-    exact (mul_pos_iff_of_pos_left (div_pos (FlatCutoff.edge_pos 4 hpos) (pow_pos hpos 3))).mp hT
-
-theorem profileTilt_contDiffAt {C : ℝ} (hC : 0 < C) (d : OutgoingTail.TailData) (y0 : ℝ)
-    {δ eta : ℝ} (hδ : 0 ≤ δ) (heta : eta ∈ Icc (-1 : ℝ) 1) :
-    ContDiffAt ℝ ∞ (TerminalEdgeFactor.profileTilt C d y0) (eta, δ) :=
-  ((contDiffAt_snd.pow 6).mul
-    (TerminalEdgeFactor.profileAxialFactor_contDiff C d y0).contDiffAt).div
-      (TerminalEdgeFactor.profileAngularFactor_contDiff C d y0).contDiffAt
-      (profileAngularFactor_pos hC d y0 hδ heta).ne'
-
 theorem profileTilt_abs_le_one (d : OutgoingTail.TailData) (hsmall : SmallTail d)
     {K δ eta : ℝ} (hK : 0 < K) (hδ : 0 ≤ δ) (hδ' : δ ≤ 5 / 2)
     (heta : eta ∈ Icc (-1 : ℝ) 1) :
@@ -510,22 +492,10 @@ theorem E_eq_profileAngularVelocity (F : OutgoingProfile.Profile) {XR : ℝ}
     ParametricHeatTail.diffusion]
   ring
 
-theorem U_eq_zero (F : OutgoingProfile.Profile) {XR : ℝ} (hXR : 0 < XR) {y eta : ℝ}
-    (hy : terminalStart F.data ≤ y) : HeatedOutgoing.U F XR (XR * Real.exp y, eta) = 0 := by
-  apply HeatedOutgoing.U_after_switch F XR eta (XR * Real.exp y) hXR
-  apply HeatedOutgoing.full_switch_above_radius (OutgoingDilation.switchRadius_pos F XR hXR)
-    (mul_pos hXR (Real.exp_pos y))
-  rw [tailTime_clock F hXR y]
-  dsimp only [terminalStart] at hy
-  linarith
-
 /-- Chosen only after the core schedule and `h`.  This bound contains no
 compensation coefficient or data-dependent edge-collar width. -/
 noncomputable def radiusThreshold (F : OutgoingProfile.Profile) : ℝ :=
   32 / Real.exp (HeatTailEdit.switchStart F.data)
-
-theorem radiusThreshold_pos (F : OutgoingProfile.Profile) : 0 < radiusThreshold F :=
-  div_pos (by norm_num) (Real.exp_pos _)
 
 theorem switchRadius_ge_32 (F : OutgoingProfile.Profile) {XR : ℝ}
     (hXR : radiusThreshold F ≤ XR) : 32 ≤ OutgoingDilation.switchRadius F XR := by
@@ -559,25 +529,5 @@ theorem full_interval_direction_margin (F : OutgoingProfile.Profile) {XR y eta :
     dsimp only [edgeDistance, OutgoingTail.tailEnd]
     linarith
   exact profile_cone_margin F.data hsmall (switchRadius_ge_32 F hXR) hδ hδ' heta
-
-/-- The actual compensated velocity uses precisely the terminal field whose
-true cone was proved above.  The existing witness, its coefficients, and the
-base outgoing profile are retained. -/
-theorem same_witness_full_cone (F : OutgoingProfile.Profile) {XR C y eta : ℝ}
-    (w : HeatedOutgoing.CompensationWitness F XR C)
-    (hsmall : SmallTail F.data) (hXR : radiusThreshold F ≤ XR)
-    (hy : terminalStart F.data ≤ y) (hy' : y < OutgoingTail.tailEnd F.data)
-    (heta : eta ∈ Icc (-1 : ℝ) 1) :
-    HeatedOutgoing.E F XR w.coefficients (XR * Real.exp y, eta) =
-      TerminalEdgeFactor.profileAngularVelocity (normalization F XR) F.data (shift F XR)
-        (profilePoint F y eta) ∧
-    HeatedOutgoing.U F XR (XR * Real.exp y, eta) = 0 ∧
-    2 < TerminalEdgeFactor.profileP (normalization F XR) F.data (shift F XR) (profilePoint F y eta) ∧
-    TerminalEdgeFactor.profileSpeed (normalization F XR) F.data (shift F XR) (profilePoint F y eta) <
-      ConeAlgebra.coneBound
-        (TerminalEdgeFactor.profileP (normalization F XR) F.data (shift F XR) (profilePoint F y eta))
-        (TerminalEdgeFactor.profileJ (normalization F XR) F.data (shift F XR) (profilePoint F y eta)) :=
-  ⟨E_eq_profileAngularVelocity F w.coefficients w.radius_pos hy heta,
-    U_eq_zero F w.radius_pos hy, full_interval_true_cone F hsmall hXR hy hy' heta⟩
 
 end NavierStokes.TerminalCone

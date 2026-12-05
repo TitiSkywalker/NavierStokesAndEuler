@@ -79,9 +79,6 @@ theorem inverseChart_contDiff {a : ℝ} (ha : 0 < a) (d : ℝ) :
   (positiveRadius_contDiff (a ^ d / 4)).rpow_const_of_ne
     (fun U => (positiveRadius_pos (div_pos (Real.rpow_pos_of_pos ha d) (by norm_num)) U).ne')
 
-theorem powerChart_pos {a : ℝ} (ha : 0 < a) (d R : ℝ) : 0 < powerChart d a R :=
-  Real.rpow_pos_of_pos (positiveRadius_pos (by positivity) R) d
-
 theorem inverseChart_pos {a : ℝ} (ha : 0 < a) (d U : ℝ) : 0 < inverseChart d a U :=
   Real.rpow_pos_of_pos
     (positiveRadius_pos (div_pos (Real.rpow_pos_of_pos ha d) (by norm_num)) U) d⁻¹
@@ -103,16 +100,6 @@ theorem inverseChart_power {a R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR : a ≤ R
   have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
   have hRU : a ^ d ≤ R ^ d := Real.rpow_le_rpow ha.le hR hd.le
   rw [inverseChart_eq ha d (by linarith), Real.rpow_rpow_inv (ha.le.trans hR) hd.ne']
-
-theorem powerChart_inverse {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : a ^ d ≤ U) :
-    powerChart d a (inverseChart d a U) = U := by
-  have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
-  have hUp : 0 < U := haU.trans_le hU
-  have hR : a ≤ U ^ d⁻¹ := by
-    have h := Real.rpow_le_rpow haU.le hU (inv_pos.mpr hd).le
-    simpa only [Real.rpow_rpow_inv ha.le hd.ne'] using h
-  rw [inverseChart_eq ha d (by linarith), powerChart_eq ha (by linarith) d,
-    Real.rpow_inv_rpow hUp.le hd.ne']
 
 theorem inverseChart_rpow {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : a ^ d ≤ U) :
     (inverseChart d a U) ^ d = U := by
@@ -276,18 +263,6 @@ theorem physicalGraphDeriv_pullback {a d M : ℝ} (ha : 0 < a) (v : E)
   rw [hv, map_smul]
   rfl
 
-/-- Pure auxiliary derivatives are unchanged by the radial coordinate map. -/
-theorem auxiliaryDeriv_pullback {a d : ℝ} (ha : 0 < a) (w : E)
-    {F : ℝ × E → V} (z : ℝ × E) (hz : a / 2 < z.1)
-    (hF : DifferentiableAt ℝ F (liftChart (powerChart d a) z)) :
-    TransportPrimitive.fixedDeriv (0, w) (pullback d a F) z =
-      TransportPrimitive.fixedDeriv (0, w) F (liftChart (powerChart d a) z) := by
-  have h := hF.hasFDerivAt.comp z (liftChart_hasFDerivAt z (powerChart_hasDerivAt ha hz d))
-  unfold TransportPrimitive.fixedDeriv pullback
-  rw [h.fderiv, ContinuousLinearMap.comp_apply]
-  congr 1
-  ext <;> simp
-
 /-- The positive power substitution includes the actual radial Jacobian. -/
 theorem power_substitution {a R d : ℝ} (ha : 0 < a) (hR : a ≤ R)
     (F : ℝ → V) (hF : Continuous F) :
@@ -320,18 +295,6 @@ theorem normalized_radial_integral {a R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR :
   dsimp only [F]
   rw [normalizeSource_at_power ha hd has, smul_smul,
     mul_inv_cancel₀ (radialJacobian_pos hd (ha.trans_le has)).ne', one_smul]
-
-/-- The total transformed integral has exactly the original physical radial
-measure. In particular no Jacobian remains when taking a torus mean later. -/
-theorem total_normalized_eq_radialIntegral {a b d : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) {g : ℝ × E → V}
-    (hg : ContDiff ℝ ∞ g) (hs : RadialAlias.RadiallySupported a b g)
-    (M U : ℝ) (v Y : E) :
-    TransportPrimitive.totalIntegral M v (normalizeSource d a g) (U, Y) =
-      ∫ s in a..b, g (s, Y + (M * (s ^ d - U)) • v) := by
-  rw [TransportPrimitive.totalIntegral_eq_radialInterval (normalizeSource_contDiff ha hd hg).continuous
-    (normalizeSource_supported ha hab hd hs)]
-  exact normalized_radial_integral ha hd hab.le hg M U v Y
 
 noncomputable def physicalCompact (d a b M : ℝ) (v : E) (g : ℝ × E → V) : ℝ × E → V :=
   pullback d a (TransportPrimitive.compactIntegral
@@ -709,151 +672,7 @@ section Weighted
 variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-theorem normalizeSource_finiteJets_uniform {a b d : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (cL cR : ℝ) (p m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (g : ℝ × E → V), ContDiff ℝ ∞ g → ∀ A : ℝ, 0 ≤ A →
-      (∀ j : ℕ, j ≤ m → ∀ R ∈ Ioo a b, ∀ Y : E,
-        ‖iteratedFDeriv ℝ j g (R, Y)‖ ≤ A * logWeight cL cR a b p R) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo (a ^ d) (b ^ d) → ∀ j : ℕ, j ≤ m →
-        ‖iteratedFDeriv ℝ j (normalizeSource d a g) z‖ ≤
-          K * A * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p z.1 := by
-  obtain ⟨KC, hKC, hbC⟩ := radial_comp_finiteJets_uniform (E := E) (V := V)
-    (a ^ d) (b ^ d) (inverseChart_contDiff ha d) m
-  obtain ⟨KM, hKM, hbM⟩ := radial_multiplier_finiteJets_uniform (E := E) (V := V)
-    (a ^ d) (b ^ d) (sourceMultiplier_contDiff ha hd) m
-  let Q := ((min 1 d⁻¹) ^ p)⁻¹
-  have hQ : 0 ≤ Q := (inv_pos.mpr (pow_pos (lt_min zero_lt_one (inv_pos.mpr hd)) p)).le
-  refine ⟨KM * KC * Q, mul_nonneg (mul_nonneg hKM hKC) hQ, ?_⟩
-  intro g hg A hA hsource z hz j hj
-  have hr := inverseChart_mem ha hab hd hz
-  have hw : 0 ≤ logWeight cL cR a b p (inverseChart d a z.1) :=
-    (weight_pos cL cR p (logPosition_mem ha hr)).le
-  have hcomp (i : ℕ) (hi : i ≤ m) :
-      ‖iteratedFDeriv ℝ i (g ∘ liftChart (inverseChart d a)) z‖ ≤
-        KC * (A * logWeight cL cR a b p (inverseChart d a z.1)) :=
-    hbC g hg z ⟨hz.1.le, hz.2.le⟩ _ (mul_nonneg hA hw)
-      (fun k hk => hsource k hk _ hr z.2) i hi
-  have hmul := hbM (g ∘ liftChart (inverseChart d a))
-    (hg.comp (liftChart_contDiff (inverseChart_contDiff ha d))) z ⟨hz.1.le, hz.2.le⟩
-    (KC * (A * logWeight cL cR a b p (inverseChart d a z.1)))
-    (mul_nonneg hKC (mul_nonneg hA hw)) hcomp j hj
-  change ‖iteratedFDeriv ℝ j (normalizeSource d a g) z‖ ≤
-    KM * (KC * (A * logWeight cL cR a b p (inverseChart d a z.1))) at hmul
-  have hweight := logWeight_power_reverse ha hd hr cL cR p
-  rw [inverseChart_rpow ha hd hz.1.le] at hweight
-  calc
-    _ ≤ KM * (KC * (A * logWeight cL cR a b p (inverseChart d a z.1))) := hmul
-    _ ≤ KM * (KC * (A * (Q * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p z.1))) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left hweight hA) hKC) hKM
-    _ = (KM * KC * Q) * A * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p z.1 := by ring
-
 variable [CompleteSpace V]
-
-/-- The complete physical inverse preserves the original exponential weight
-and the same finite inverse-edge degree. All constants precede the arbitrary
-transport shift, source, amplitude, and evaluation point. -/
-theorem physicalCompact_finiteJets_uniform {a b d cL cR : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (hcL : 0 < cL) (hcR : 0 < cR) (p m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (M : ℝ) (v : E) (g : ℝ × E → V), ContDiff ℝ ∞ g →
-      RadialAlias.RadiallySupported a b g → ∀ A : ℝ, 0 ≤ A →
-      (∀ j : ℕ, j ≤ m → ∀ R ∈ Ioo a b, ∀ Y : E,
-        ‖iteratedFDeriv ℝ j g (R, Y)‖ ≤ A * logWeight cL cR a b p R) →
-      ∀ z : ℝ × E, z.1 ∈ Ioo a b → ∀ j : ℕ, j ≤ m →
-        ‖iteratedFDeriv ℝ j (physicalCompact d a b M v g) z‖ ≤
-          K * A * logWeight cL cR a b p z.1 := by
-  have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
-  have habU : a ^ d < b ^ d := Real.rpow_lt_rpow ha.le hab hd
-  have hcLU : 0 < d ^ 2 * cL := mul_pos (sq_pos_of_pos hd) hcL
-  have hcRU : 0 < d ^ 2 * cR := mul_pos (sq_pos_of_pos hd) hcR
-  obtain ⟨KN, hKN, hbN⟩ := normalizeSource_finiteJets_uniform (E := E) (V := V) ha hab hd cL cR p m
-  obtain ⟨KT, hKT, hbT⟩ := canonical_transport_finiteJets_uniform (E := E) (V := V) haU habU hcLU hcRU p m
-  obtain ⟨KP, hKP, hbP⟩ := radial_comp_finiteJets_uniform (E := E) (V := V) a b
-    (powerChart_contDiff ha d) m
-  let Q := ((min 1 d) ^ p)⁻¹
-  have hQ : 0 ≤ Q := (inv_pos.mpr (pow_pos (lt_min zero_lt_one hd) p)).le
-  refine ⟨KP * KT * KN * Q, mul_nonneg (mul_nonneg (mul_nonneg hKP hKT) hKN) hQ, ?_⟩
-  intro M v g hg hs A hA hsource z hz j hj
-  have hnf := normalizeSource_contDiff ha hd hg
-  have hns := normalizeSource_supported ha hab hd hs
-  have hnsource : ∀ i : ℕ, i ≤ m → ∀ U ∈ Ioo (a ^ d) (b ^ d), ∀ Y : E,
-      ‖iteratedFDeriv ℝ i (normalizeSource d a g) (U, Y)‖ ≤
-        (KN * A) * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p U :=
-    fun i hi U hU Y => hbN g hg A hA hsource (U, Y) hU i hi
-  let F := TransportPrimitive.compactIntegral (TransportPrimitive.interiorCutoff (a ^ d) (b ^ d))
-    M v (normalizeSource d a g)
-  have hF : ContDiff ℝ ∞ F := TransportPrimitive.compactIntegral_contDiff
-    (TransportPrimitive.interiorCutoff_contDiff _ _) hnf hns
-  have hU := powerChart_mem ha hd hz
-  have hwU : 0 ≤ logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p (powerChart d a z.1) :=
-    (weight_pos _ _ p (logPosition_mem haU hU)).le
-  have ht (i : ℕ) (hi : i ≤ m) :
-      ‖iteratedFDeriv ℝ i F (liftChart (powerChart d a) z)‖ ≤
-        KT * (KN * A) * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p (powerChart d a z.1) :=
-    hbT M v _ hnf hns (KN * A) (mul_nonneg hKN hA) hnsource _ hU i hi
-  have hp := hbP F hF z ⟨hz.1.le, hz.2.le⟩
-    (KT * (KN * A) * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p (powerChart d a z.1))
-    (mul_nonneg (mul_nonneg hKT (mul_nonneg hKN hA)) hwU) ht j hj
-  change ‖iteratedFDeriv ℝ j (physicalCompact d a b M v g) z‖ ≤
-    KP * (KT * (KN * A) * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p (powerChart d a z.1)) at hp
-  rw [powerChart_eq ha (show a / 2 ≤ z.1 by linarith [hz.1]) d] at hp
-  have hw := logWeight_power_forward ha hd hz cL cR p
-  calc
-    _ ≤ KP * (KT * (KN * A) * logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p (z.1 ^ d)) := hp
-    _ ≤ KP * (KT * (KN * A) * (Q * logWeight cL cR a b p z.1)) :=
-      mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left hw (mul_nonneg hKT (mul_nonneg hKN hA))) hKP
-    _ = (KP * KT * KN * Q) * A * logWeight cL cR a b p z.1 := by ring
-
-/-- The physical/chart inverse maps the concrete all-jet mean class to itself.
-The input and output weights are exactly the same logarithmic exponential. -/
-theorem meanClass_physicalCompact {a b d cL cR : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hS : ∀ n, 1 ≤ S n)
-    (α : ℝ) (M : ℕ → ℝ) (v : ℕ → E) (g : ℕ → ℝ × E → V)
-    (hg : ∀ n, ContDiff ℝ ∞ (g n)) (hs : ∀ n, RadialAlias.RadiallySupported a b (g n))
-    (hclass : WeightedClasses.MeanClass
-      (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α g) :
-    WeightedClasses.MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α
-      (fun n => physicalCompact d a b (M n) (v n) (g n)) := by
-  refine ⟨hclass.weight_nonneg, ?_, ?_⟩
-  · exact fun n => (physicalCompact_contDiff ha hab hd (hg n) (hs n) (M n) (v n)).contDiffOn
-  · intro m
-    obtain ⟨C, hC, p, hsource⟩ := hclass.bounds m
-    obtain ⟨K, hK, hbound⟩ := physicalCompact_finiteJets_uniform (E := E) (V := V)
-      ha hab hd hcL hcR p m
-    refine ⟨K * C, mul_nonneg hK hC, p, ?_⟩
-    intro n z hz j hj
-    change z.1 ∈ Ioo a b at hz
-    have hA : 0 ≤ C * (ε n) ^ α * (S n) ^ p :=
-      mul_nonneg (mul_nonneg hC (Real.rpow_pos_of_pos (hε n) α).le)
-        (pow_nonneg (zero_le_one.trans (hS n)) p)
-    have hinput : ∀ i : ℕ, i ≤ m → ∀ R ∈ Ioo a b, ∀ Y : E,
-        ‖iteratedFDeriv ℝ i (g n) (R, Y)‖ ≤
-          (C * (ε n) ^ α * (S n) ^ p) * logWeight cL cR a b p R := by
-      intro i hi R hR Y
-      have hpnt := hsource n (R, Y) hR i hi
-      rw [logStrip_majorant_eq ha hcL hcR ε S hε hεone hS α C p n (R, Y) hR] at hpnt
-      exact hpnt
-    have hout := hbound (M n) (v n) (g n) (hg n) (hs n)
-      (C * (ε n) ^ α * (S n) ^ p) hA hinput z hz j hj
-    rw [logStrip_majorant_eq ha hcL hcR ε S hε hεone hS α (K * C) p n z hz]
-    simpa only [mul_assoc] using hout
-
-theorem supported_meanClass_physicalCompact {a b d cL cR : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hS : ∀ n, 1 ≤ S n)
-    (α : ℝ) (M : ℕ → ℝ) (v : ℕ → E) (g : ℕ → ℝ × E → V)
-    (hg : ∀ n, ContDiff ℝ ∞ (g n)) (hs : ∀ n, RadialAlias.RadiallySupported a b (g n))
-    (hclass : WeightedClasses.MeanClass
-      (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α g) :
-    let F := fun n => physicalCompact d a b (M n) (v n) (g n)
-    (∀ n, ContDiff ℝ ∞ (F n)) ∧
-      (∀ n, RadialAlias.RadiallySupported a b (F n)) ∧
-      WeightedClasses.MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α F := by
-  refine ⟨?_, ?_, meanClass_physicalCompact ha hab hd hcL hcR ε S hε hεone hS α M v g hg hs hclass⟩
-  · exact fun n => physicalCompact_contDiff ha hab hd (hg n) (hs n) (M n) (v n)
-  · exact fun n => physicalCompact_supported ha hab hd (hg n) (hs n) (M n) (v n)
 
 end Weighted
 

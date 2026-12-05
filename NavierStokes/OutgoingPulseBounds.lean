@@ -189,9 +189,6 @@ theorem beta_small_bounds (c : Parameters) (hc : c.lam ≤ 1 / 120) (i : Fin 2) 
 noncomputable def holdAmplitude (c : Parameters) : ℝ :=
   radialAmplitude c.P c.dropLength c.lam c.holdStart
 
-theorem holdAmplitude_pos (c : Parameters) : 0 < holdAmplitude c :=
-  mul_pos c.P_pos (Real.exp_pos _)
-
 theorem pulseAmplitude_split (c : Parameters) :
     pulseAmplitude c = holdAmplitude c * Real.exp (-(1 / 2 + c.lam) * c.wait) := by
   have h := radialAmplitude_hold (P := c.P) (lam := c.lam) c.dropLength_pos.le
@@ -392,18 +389,6 @@ theorem normalized_mass_prefix (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) 
   have hp : 0 < 1 + eta ^ 2 := by positivity
   field_simp
 
-theorem normalized_mass_prefix_small (c : Parameters)
-    (hwait : c.wait = 60 * Real.log (1 / c.lam)) (hsmall : c.lam ≤ 1 / 120)
-    (amp : ℝ → ℝ) {eta : ℝ} (heta : |eta| ≤ 1) :
-    |massMoment c amp eta c.pulseStart /
-        (Real.exp c.pulseStart * angular c.P c.dropLength c.lam (c.pulseStart, eta))| ≤
-      (2 * prefixBound c.P c.m 0) * c.lam ^ 29 := by
-  rw [normalized_mass_prefix, abs_mul]
-  have h := mul_le_mul (prefixCoefficient_small c hwait hsmall 0)
-    (parameterPolynomial_bound heta) (abs_nonneg _)
-    (mul_nonneg (prefixBound_pos c.P_pos c.m 0).le (pow_nonneg c.lam_pos.le 29))
-  nlinarith
-
 /-! ## The actual bump is one fixed template in log coordinates -/
 
 noncomputable def templateLower : ℝ := Real.exp (-(3 / 20 : ℝ))
@@ -595,9 +580,6 @@ theorem rowMoment_lower (c : Parameters) (i : Fin 2) : rowFloor ≤ rowMoment (c
   apply (rowMoment_bounds ?_ ?_).1
   all_goals fin_cases i <;> norm_num [Parameters.exponents] <;> linarith [c.lam_pos, c.lam_lt]
 
-theorem rowMoment_pos (c : Parameters) (i : Fin 2) : 0 < rowMoment (c.exponents i) :=
-  rowFloor_pos.trans_le (rowMoment_lower c i)
-
 theorem separation_exponential_bounds (c : Parameters) (i : Fin 2) :
     1 ≤ Real.exp (2 * beta c i) ∧ Real.exp (2 * beta c i) ≤ Real.exp 1 := by
   constructor
@@ -614,18 +596,6 @@ theorem separation_exponential_gap (c : Parameters) :
   have hb := (separation_exponential_bounds c 1).1
   nlinarith [mul_nonneg (by linarith : 0 ≤ Real.exp (2 * beta c 1) - 1)
     (by linarith [c.lam_pos] : 0 ≤ Real.exp (2 * c.lam) - 1)]
-
-theorem normalizedMatrix_det_ne_zero (c : Parameters) : (normalizedMatrix c).det ≠ 0 := by
-  rw [Matrix.det_fin_two]
-  simp only [normalizedMatrix_entry]
-  norm_num
-  have h0 := rowMoment_pos c 0
-  have h1 := rowMoment_pos c 1
-  have hg := separation_exponential_gap c
-  have hgap : Real.exp (2 * beta c 1) - Real.exp (2 * beta c 0) < 0 := by
-    linarith [c.lam_pos]
-  have hprod := mul_neg_of_pos_of_neg (mul_pos h0 h1) hgap
-  nlinarith
 
 /-- A uniform inverse estimate from the actual exponential column separation. -/
 noncomputable def inverseBound : ℝ := (1 + Real.exp 1) / rowFloor
@@ -696,33 +666,6 @@ theorem normalized_solution_bound (c : Parameters) (x d : Fin 2 → ℝ)
   fin_cases j
   · exact hb.1
   · exact hb.2
-
-theorem normalized_inverse_entry_bound (c : Parameters) (i j : Fin 2) :
-    c.lam * |(normalizedMatrix c)⁻¹ i j| ≤ inverseBound := by
-  let e : Fin 2 → ℝ := Pi.single j 1
-  have h := MomentRepair.matrix_mul_coefficients (normalizedMatrix c)
-    (normalizedMatrix_det_ne_zero c) e
-  have hb := normalized_solution_bound c _ e h i
-  have he : |e 0| + |e 1| = 1 := by fin_cases j <;> norm_num [e, Pi.single_apply]
-  rw [he, mul_one] at hb
-  have hc : MomentRepair.coefficients (normalizedMatrix c) e i = (normalizedMatrix c)⁻¹ i j := by
-    fin_cases j <;> simp [MomentRepair.coefficients, Matrix.mulVec, dotProduct,
-      e, Pi.single_apply]
-  simpa only [hc] using hb
-
-theorem normalized_inverse_norm_bound (c : Parameters) :
-    c.lam * ‖fun i : Fin 2 => fun j : Fin 2 => (normalizedMatrix c)⁻¹ i j‖ ≤ inverseBound := by
-  have hb : ‖fun i : Fin 2 => fun j : Fin 2 => c.lam * (normalizedMatrix c)⁻¹ i j‖ ≤
-      inverseBound := by
-    apply (pi_norm_le_iff_of_nonneg inverseBound_pos.le).mpr
-    intro i
-    apply (pi_norm_le_iff_of_nonneg inverseBound_pos.le).mpr
-    intro j
-    simpa only [Real.norm_eq_abs, abs_mul, abs_of_pos c.lam_pos] using
-      normalized_inverse_entry_bound c i j
-  have he : (fun i : Fin 2 => fun j : Fin 2 => c.lam * (normalizedMatrix c)⁻¹ i j) =
-      c.lam • (fun i : Fin 2 => fun j : Fin 2 => (normalizedMatrix c)⁻¹ i j) := rfl
-  rwa [he, norm_smul, Real.norm_eq_abs, abs_of_pos c.lam_pos] at hb
 
 noncomputable def normalizedDebt (c : Parameters) (d : Fin 2 → ℝ) (i : Fin 2) : ℝ :=
   Real.exp (-(beta c i * center c 0)) * d i
@@ -981,28 +924,6 @@ theorem affineCoefficients_exp_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 12
         (by positivity)
     _ = _ := by unfold coefficientBound; ring
 
-theorem pulse_coefficients_exp_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120)
-    (amp : ℝ → ℝ) {eta : ℝ} (heta : |eta| ≤ 1) (j : Fin 2) :
-    |LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp eta) j| ≤
-      (2 * coefficientBound c.P c.m) * Real.exp (-(1 / (4 * c.lam))) * (1 + |amp eta|) := by
-  have heq : debt c amp eta = affineDebt c (parameterPolynomial eta) (amp eta) := by
-    ext i
-    unfold debt affineDebt parameterPolynomial
-    ring
-  rw [heq]
-  have h := affineCoefficients_exp_bound c hsmall (parameterPolynomial eta) (amp eta) j
-  have hq := parameterPolynomial_bound heta
-  have he := Real.exp_pos (-(1 / (4 * c.lam)))
-  have hC := coefficientBound_pos c.P_pos c.m
-  change |affineCoefficients c (parameterPolynomial eta) (amp eta) j| ≤ _
-  refine h.trans ?_
-  calc
-    _ ≤ (coefficientBound c.P c.m * Real.exp (-(1 / (4 * c.lam)))) *
-        (2 * (1 + |amp eta|)) :=
-      mul_le_mul_of_nonneg_left (by linarith [abs_nonneg (amp eta)])
-        (mul_nonneg hC.le he.le)
-    _ = _ := by ring
-
 /-! ## Fixed radial jets and first parameter derivatives -/
 
 theorem affineCoefficients_decomposition (c : Parameters) (q A : ℝ) (j : Fin 2) :
@@ -1017,19 +938,6 @@ theorem debt_eq_affine (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
   ext i
   unfold debt affineDebt parameterPolynomial
   ring
-
-theorem pulse_coefficients_hasDerivAt (c : Parameters) {amp : ℝ → ℝ}
-    {eta amp' : ℝ} (ha : HasDerivAt amp amp' eta) (j : Fin 2) :
-    HasDerivAt (fun t => LocalizedMomentRepair.coefficients c.exponents c.lower c.upper
-      (debt c amp t) j) (affineCoefficients c (1 + 3 * eta ^ 2) amp' j) eta := by
-  have heq : (fun t => LocalizedMomentRepair.coefficients c.exponents c.lower c.upper
-      (debt c amp t) j) = (fun t => parameterPolynomial t * affineCoefficients c 1 0 j +
-      amp t * affineCoefficients c 0 1 j) := by
-    funext t
-    rw [debt_eq_affine]
-    exact affineCoefficients_decomposition c _ _ j
-  rw [heq, affineCoefficients_decomposition c (1 + 3 * eta ^ 2) amp' j]
-  exact ((parameterPolynomial_hasDerivAt eta).mul_const _).add (ha.mul_const _)
 
 noncomputable def affineProfile (c : Parameters) (q A y : ℝ) : ℝ :=
   ∑ j : Fin 2, affineCoefficients c q A j * logTemplate (y - center c j)
@@ -1119,224 +1027,5 @@ theorem affineProfile_jet_decomposition (c : Parameters) (q A : ℝ) (k : ℕ) (
   simp only [Fin.sum_univ_two]
   rw [affineCoefficients_decomposition c q A 0, affineCoefficients_decomposition c q A 1]
   ring
-
-noncomputable def correctionJet (c : Parameters) (amp : ℝ → ℝ) (k : ℕ) (eta y : ℝ) : ℝ :=
-  iteratedDeriv k (fun t => correction c amp eta (Real.exp t)) y
-
-theorem correctionJet_eq (c : Parameters) (amp : ℝ → ℝ) (k : ℕ) (eta y : ℝ) :
-    correctionJet c amp k eta y =
-      iteratedDeriv k (affineProfile c (parameterPolynomial eta) (amp eta)) y := by
-  unfold correctionJet
-  congr 2
-  funext t
-  exact correction_log_eq_affineProfile c amp eta t
-
-theorem correctionJet_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120)
-    (amp : ℝ → ℝ) (k : ℕ) {eta : ℝ} (heta : |eta| ≤ 1) (y : ℝ) :
-    |correctionJet c amp k eta y| ≤
-      (2 * correctionJetBound c.P c.m k) * Real.exp (-(1 / (4 * c.lam))) * (1 + |amp eta|) := by
-  rw [correctionJet_eq]
-  refine (affineProfile_jet_bound c hsmall _ _ k y).trans ?_
-  have hq := parameterPolynomial_bound heta
-  calc
-    _ ≤ (correctionJetBound c.P c.m k * Real.exp (-(1 / (4 * c.lam)))) *
-        (2 * (1 + |amp eta|)) :=
-      mul_le_mul_of_nonneg_left (by linarith [abs_nonneg (amp eta)])
-        (mul_nonneg (correctionJetBound_pos c.P_pos c.m k).le (Real.exp_pos _).le)
-    _ = _ := by ring
-
-theorem correctionJet_eta_hasDerivAt (c : Parameters) {amp : ℝ → ℝ}
-    {eta amp' : ℝ} (ha : HasDerivAt amp amp' eta) (k : ℕ) (y : ℝ) :
-    HasDerivAt (fun t => correctionJet c amp k t y)
-      (iteratedDeriv k (affineProfile c (1 + 3 * eta ^ 2) amp') y) eta := by
-  have heq : (fun t => correctionJet c amp k t y) =
-      (fun t => parameterPolynomial t * iteratedDeriv k (affineProfile c 1 0) y +
-        amp t * iteratedDeriv k (affineProfile c 0 1) y) := by
-    funext t
-    rw [correctionJet_eq, affineProfile_jet_decomposition]
-  rw [heq, affineProfile_jet_decomposition c (1 + 3 * eta ^ 2) amp' k y]
-  exact ((parameterPolynomial_hasDerivAt eta).mul_const _).add (ha.mul_const _)
-
-theorem correctionJet_eta_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120)
-    {amp : ℝ → ℝ} {eta amp' : ℝ} (ha : HasDerivAt amp amp' eta)
-    (heta : |eta| ≤ 1) (k : ℕ) (y : ℝ) :
-    |deriv (fun t => correctionJet c amp k t y) eta| ≤
-      (4 * correctionJetBound c.P c.m k) * Real.exp (-(1 / (4 * c.lam))) * (1 + |amp'|) := by
-  rw [(correctionJet_eta_hasDerivAt c ha k y).deriv]
-  refine (affineProfile_jet_bound c hsmall _ _ k y).trans ?_
-  have hq : |1 + 3 * eta ^ 2| ≤ 4 := by
-    simpa only [(parameterPolynomial_hasDerivAt eta).deriv] using parameterPolynomial_derivative_bound heta
-  calc
-    _ ≤ (correctionJetBound c.P c.m k * Real.exp (-(1 / (4 * c.lam)))) *
-        (4 * (1 + |amp'|)) :=
-      mul_le_mul_of_nonneg_left (by linarith [abs_nonneg amp'])
-        (mul_nonneg (correctionJetBound_pos c.P_pos c.m k).le (Real.exp_pos _).le)
-    _ = _ := by ring
-
-theorem normalized_mass_prefix_hasDerivAt (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
-    HasDerivAt (fun t => massMoment c amp t c.pulseStart /
-      (Real.exp c.pulseStart * angular c.P c.dropLength c.lam (c.pulseStart, t)))
-      (prefixCoefficient c 0 * (1 + 3 * eta ^ 2)) eta := by
-  have heq : (fun t => massMoment c amp t c.pulseStart /
-      (Real.exp c.pulseStart * angular c.P c.dropLength c.lam (c.pulseStart, t))) =
-      (fun t => prefixCoefficient c 0 * parameterPolynomial t) := by
-    funext t
-    exact normalized_mass_prefix c amp t
-  rw [heq]
-  exact (parameterPolynomial_hasDerivAt eta).const_mul _
-
-theorem normalized_mass_prefix_derivative_small (c : Parameters)
-    (hwait : c.wait = 60 * Real.log (1 / c.lam)) (hsmall : c.lam ≤ 1 / 120)
-    (amp : ℝ → ℝ) {eta : ℝ} (heta : |eta| ≤ 1) :
-    |deriv (fun t => massMoment c amp t c.pulseStart /
-        (Real.exp c.pulseStart * angular c.P c.dropLength c.lam (c.pulseStart, t))) eta| ≤
-      (4 * prefixBound c.P c.m 0) * c.lam ^ 29 := by
-  rw [(normalized_mass_prefix_hasDerivAt c amp eta).deriv, abs_mul]
-  have hq : |1 + 3 * eta ^ 2| ≤ 4 := by
-    simpa only [(parameterPolynomial_hasDerivAt eta).deriv] using parameterPolynomial_derivative_bound heta
-  have hb := mul_le_mul (prefixCoefficient_small c hwait hsmall 0) hq
-    (abs_nonneg _) (mul_nonneg (prefixBound_pos c.P_pos c.m 0).le (pow_nonneg c.lam_pos.le _))
-  nlinarith
-
-theorem individual_correction_jet_formula (c : Parameters) (amp : ℝ → ℝ)
-    (eta : ℝ) (j : Fin 2) (k : ℕ) (y : ℝ) :
-    iteratedDeriv k (fun t =>
-      LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp eta) j *
-        LocalizedMomentRepair.bump (c.lower j) (c.upper j) (Real.exp t)) y =
-      affineCoefficients c (parameterPolynomial eta) (amp eta) j *
-        iteratedDeriv k logTemplate (y - center c j) := by
-  have heq : (fun t =>
-      LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp eta) j *
-        LocalizedMomentRepair.bump (c.lower j) (c.upper j) (Real.exp t)) =
-      (fun t => affineCoefficients c (parameterPolynomial eta) (amp eta) j *
-        logTemplate (t - center c j)) := by
-    funext t
-    rw [bump_log_translate, debt_eq_affine]
-    rfl
-  rw [heq]
-  have hj : ContDiffAt ℝ k (fun t => logTemplate (t - center c j)) y :=
-    ((logTemplate_contDiff.comp (contDiff_id.sub contDiff_const)).of_le
-      (by exact_mod_cast (le_top : (k : ℕ∞) ≤ ⊤))).contDiffAt
-  rw [iteratedDeriv_const_mul _ hj]
-  congr 1
-  simpa only [sub_eq_add_neg] using
-    congrFun (iteratedDeriv_comp_add_const k logTemplate (-center c j)) y
-
-theorem individual_correction_jet_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120)
-    (amp : ℝ → ℝ) {eta : ℝ} (heta : |eta| ≤ 1) (j : Fin 2) (k : ℕ) (y : ℝ) :
-    |iteratedDeriv k (fun t =>
-      LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp eta) j *
-        LocalizedMomentRepair.bump (c.lower j) (c.upper j) (Real.exp t)) y| ≤
-      correctionJetBound c.P c.m k * Real.exp (-(1 / (4 * c.lam))) * (1 + |amp eta|) := by
-  rw [individual_correction_jet_formula, abs_mul]
-  have hc := pulse_coefficients_exp_bound c hsmall amp heta j
-  rw [debt_eq_affine] at hc
-  change |affineCoefficients c (parameterPolynomial eta) (amp eta) j| ≤ _ at hc
-  have hpos : 0 ≤ (2 * coefficientBound c.P c.m) *
-      Real.exp (-(1 / (4 * c.lam))) * (1 + |amp eta|) := by
-    have hp := coefficientBound_pos c.P_pos c.m
-    positivity
-  have h := mul_le_mul hc (logTemplate_jet_le k (y - center c j)) (abs_nonneg _) hpos
-  refine h.trans_eq ?_
-  unfold correctionJetBound
-  ring
-
-theorem individual_correction_jet_eta_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120)
-    {amp : ℝ → ℝ} {eta amp' : ℝ} (ha : HasDerivAt amp amp' eta) (heta : |eta| ≤ 1)
-    (j : Fin 2) (k : ℕ) (y : ℝ) :
-    |deriv (fun s => iteratedDeriv k (fun t =>
-      LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp s) j *
-        LocalizedMomentRepair.bump (c.lower j) (c.upper j) (Real.exp t)) y) eta| ≤
-      (2 * correctionJetBound c.P c.m k) * Real.exp (-(1 / (4 * c.lam))) * (1 + |amp'|) := by
-  have heq : (fun s => iteratedDeriv k (fun t =>
-      LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp s) j *
-        LocalizedMomentRepair.bump (c.lower j) (c.upper j) (Real.exp t)) y) =
-      (fun s => LocalizedMomentRepair.coefficients c.exponents c.lower c.upper (debt c amp s) j *
-        iteratedDeriv k logTemplate (y - center c j)) := by
-    funext s
-    rw [individual_correction_jet_formula, debt_eq_affine]
-    rfl
-  rw [heq, ((pulse_coefficients_hasDerivAt c ha j).mul_const
-    (iteratedDeriv k logTemplate (y - center c j))).deriv, abs_mul]
-  have hq : |1 + 3 * eta ^ 2| ≤ 4 := by
-    simpa only [(parameterPolynomial_hasDerivAt eta).deriv] using parameterPolynomial_derivative_bound heta
-  have hc := affineCoefficients_exp_bound c hsmall (1 + 3 * eta ^ 2) amp' j
-  have hp : 0 ≤ coefficientBound c.P c.m * Real.exp (-(1 / (4 * c.lam))) *
-      (|1 + 3 * eta ^ 2| + |amp'|) := by
-    have hP := coefficientBound_pos c.P_pos c.m
-    positivity
-  have h := mul_le_mul hc (logTemplate_jet_le k (y - center c j)) (abs_nonneg _) hp
-  refine h.trans ?_
-  have hfac := mul_le_mul_of_nonneg_left
-    (show |1 + 3 * eta ^ 2| + |amp'| ≤ 4 * (1 + |amp'|) by linarith [abs_nonneg amp'])
-    (mul_nonneg (mul_nonneg (coefficientBound_pos c.P_pos c.m).le
-      (Real.exp_pos (-(1 / (4 * c.lam)))).le)
-      (templateJetBound_pos k).le)
-  unfold correctionJetBound
-  convert! hfac using 1 <;> ring
-
-/-- One constant controls the two prefix estimates and the first parameter
-derivative for the exact family specified in the manuscript. -/
-theorem paper_prefix_bounds (P m : ℝ) (hP : 0 < P) (hm : 0 < m) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (lam : ℝ) (hlam : 0 < lam) (hsmall : lam ≤ 1 / 120),
-      let c := paperParameters P m lam hP hm hlam (by linarith)
-      pulseAmplitude c ≤ C * lam ^ 30 ∧
-        ∀ (amp : ℝ → ℝ) (eta : ℝ), |eta| ≤ 1 →
-          |massMoment c amp eta c.pulseStart /
-            (Real.exp c.pulseStart * angular c.P c.dropLength c.lam (c.pulseStart, eta))| ≤ C * lam ^ 29 ∧
-          |deriv (fun t => massMoment c amp t c.pulseStart /
-            (Real.exp c.pulseStart * angular c.P c.dropLength c.lam (c.pulseStart, t))) eta| ≤ C * lam ^ 29 := by
-  let C := P * Real.exp (Real.exp m + 12) + 4 * prefixBound P m 0
-  have hb := prefixBound_pos hP m 0
-  have he : 0 < P * Real.exp (Real.exp m + 12) := mul_pos hP (Real.exp_pos _)
-  refine ⟨C, by dsimp [C]; positivity, ?_⟩
-  intro lam hlam hsmall
-  let c := paperParameters P m lam hP hm hlam (by linarith)
-  change pulseAmplitude c ≤ C * lam ^ 30 ∧ _
-  have hwait : c.wait = 60 * Real.log (1 / c.lam) := rfl
-  have hl : c.lam ≤ 1 / 120 := hsmall
-  constructor
-  · have h := pulseAmplitude_small c hwait
-    refine h.trans ?_
-    apply mul_le_mul_of_nonneg_right _ (pow_nonneg hlam.le _)
-    dsimp [C, c, paperParameters]
-    linarith
-  · intro amp eta heta
-    constructor
-    · refine (normalized_mass_prefix_small c hwait hl amp heta).trans ?_
-      apply mul_le_mul_of_nonneg_right _ (pow_nonneg hlam.le _)
-      change 2 * prefixBound P m 0 ≤ C
-      dsimp [C]
-      linarith
-    · refine (normalized_mass_prefix_derivative_small c hwait hl amp heta).trans ?_
-      apply mul_le_mul_of_nonneg_right _ (pow_nonneg hlam.le _)
-      change 4 * prefixBound P m 0 ≤ C
-      dsimp [C]
-      linarith
-
-/-- For every fixed radial derivative order there is a single constant independent
-of `lam`, the amplitude function, the parameter, and the radial coordinate. -/
-theorem paper_correction_bounds (P m : ℝ) (hP : 0 < P) (hm : 0 < m) (k : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (lam : ℝ) (hlam : 0 < lam) (hsmall : lam ≤ 1 / 120),
-      let c := paperParameters P m lam hP hm hlam (by linarith)
-      ∀ (amp : ℝ → ℝ) (eta y : ℝ), |eta| ≤ 1 →
-        |correctionJet c amp k eta y| ≤ C * Real.exp (-(1 / (4 * lam))) * (1 + |amp eta|) ∧
-        ∀ amp' : ℝ, HasDerivAt amp amp' eta →
-          |deriv (fun t => correctionJet c amp k t y) eta| ≤
-            C * Real.exp (-(1 / (4 * lam))) * (1 + |amp'|) := by
-  refine ⟨4 * correctionJetBound P m k, mul_pos (by norm_num) (correctionJetBound_pos hP m k), ?_⟩
-  intro lam hlam hsmall
-  let c := paperParameters P m lam hP hm hlam (by linarith)
-  dsimp only
-  intro amp eta y heta
-  constructor
-  · have h := correctionJet_bound c hsmall amp k heta y
-    refine h.trans ?_
-    apply mul_le_mul_of_nonneg_right _ (by positivity)
-    apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-    change 2 * correctionJetBound P m k ≤ 4 * correctionJetBound P m k
-    linarith [correctionJetBound_pos hP m k]
-  · intro amp' ha
-    exact correctionJet_eta_bound c hsmall ha heta k y
 
 end NavierStokes.OutgoingPulseBounds

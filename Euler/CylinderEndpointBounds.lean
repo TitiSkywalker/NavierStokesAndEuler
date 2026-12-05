@@ -26,45 +26,4 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
 
 include hdir hY hA hYb
 
-theorem coordinate_bound (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate P a (D.endpointCoordinate P Y)) n 0 ≤
-      (L.coordinateCost*A)*majorant L.R (d+2) n :=
-  terminal_amplitude_bound P directions q (D.endpointCoordinate P)
-    (fun Z hZ => D.endpointCoordinate_orbit_contDiff P L.frame_smooth
-      L.frameDerivative_smooth L.hessian_smooth Z hZ)
-    L.R L.coordinateCost d (d+2)
-    (fun Z hZ hb => L.coordinate_unit_bound P directions hdir Z hZ d hb)
-    Y hY A hA hYb n
-
-theorem acceleration_bound (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate P a (D.endpointAcceleration P Y)) n 0 ≤
-      A*majorant L.R (d+3) n := by
-  simpa only [one_mul] using terminal_amplitude_bound P directions q (D.endpointAcceleration P)
-    (fun Z hZ => D.endpointAcceleration_orbit_contDiff P L.frame_smooth
-      L.frameDerivative_smooth L.hessian_smooth Z hZ)
-    L.R 1 d (d+3)
-    (fun Z hZ hb k => by
-      simpa only [one_mul] using L.acceleration_unit_bound P directions hdir Z hZ d hb k)
-    Y hY A hA hYb n
-
-theorem velocity_bound (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate P a (D.endpointVelocity P Y)) n 0 ≤
-      (L.velocityCost*A)*majorant L.R (d+2) n :=
-  terminal_amplitude_bound P directions q (D.endpointVelocity P)
-    (fun Z hZ => D.endpointVelocity_orbit_contDiff P L.frame_smooth
-      L.frameDerivative_smooth L.hessian_smooth Z hZ)
-    L.R L.velocityCost d (d+2)
-    (fun Z hZ hb => L.velocity_unit_bound P directions hdir Z hZ d hb)
-    Y hY A hA hYb n
-
-theorem derivative_bound (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate P a (D.endpointDerivative P Y)) n 0 ≤
-      (L.derivativeCost*A)*majorant L.R (d+3) n :=
-  terminal_amplitude_bound P directions q (D.endpointDerivative P)
-    (fun Z hZ => D.endpointDerivative_orbit_contDiff P L.frame_smooth
-      L.frameDerivative_smooth L.hessian_smooth Z hZ)
-    L.R L.derivativeCost d (d+3)
-    (fun Z hZ hb => L.derivative_unit_bound P directions hdir Z hZ d hb)
-    Y hY A hA hYb n
-
 end EulerCylinderDirichlet.Coefficients.EndpointBudget

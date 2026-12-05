@@ -81,12 +81,6 @@ omit [CompleteSpace V] in
 @[simp] theorem average_apply (u : CylinderL2 P V) :
     average P u = averageIntegral P u := rfl
 
-omit [CompleteSpace V] in
-theorem average_norm : ‖average (V := V) P‖ ≤ 1 :=
-  opNorm_le_bound _ zero_le_one (fun u => by
-    change ‖averageIntegral P u‖ ≤ (1 : ℝ)*‖u‖
-    simpa only [one_mul] using averageIntegral_norm P u)
-
 theorem average_translation (a : LiftTangent) (u : CylinderL2 P V) :
     average P (translate P a u) = translate P a (average P u) := by
   change P⁻¹ • (∫ s in (0 : ℝ)..P, angleCurve P (translate P a u) s) =
@@ -162,13 +156,6 @@ theorem average_fullOperator (A : Space →ᵇ E →L[ℝ] F) (u : CylinderL2 P 
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-theorem pathAverage_fullMultiplier (A : C(K,Space →ᵇ E →L[ℝ] F))
-    (u : C(K,CylinderL2 P E)) :
-    pathAverage P (fullMultiplierMap P A u) = fullMultiplierMap P A (pathAverage P u) := by
-  apply ContinuousMap.ext
-  intro t
-  exact average_fullOperator P (A t) (u t)
-
 end Coefficients
 
 section Supported
@@ -202,12 +189,6 @@ def supportedAverage : Supported P V S hS →L[ℝ] Supported P V S hS :=
 
 @[simp] theorem supportedAverage_coe (u : Supported P V S hS) :
     (supportedAverage P S hS u : CylinderL2 P V) = average P (u : CylinderL2 P V) := rfl
-
-theorem supportedAverage_norm : ‖supportedAverage (V := V) P S hS‖ ≤ 1 := by
-  apply opNorm_le_bound _ zero_le_one
-  intro u
-  change ‖averageIntegral P (u : CylinderL2 P V)‖ ≤ (1 : ℝ)*‖(u : CylinderL2 P V)‖
-  simpa only [one_mul] using averageIntegral_norm P (u : CylinderL2 P V)
 
 end Supported
 

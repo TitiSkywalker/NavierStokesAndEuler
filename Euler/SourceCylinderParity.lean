@@ -75,34 +75,5 @@ theorem velocity_reflection_neg (t : Icc (0 : ℝ) T) :
     coordinates_reflection_neg P S hS hSym T hT Q Q₁ c hc hQ hE hE₁ f a₀ hf ha₀, map_neg]
   rfl
 
-include hSym hE hE₁ hf ha₀ in
-theorem coordinateDerivative_reflection_neg (t : Icc (0 : ℝ) T) :
-    reflection P (coordinateDerivative P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) =
-      -(coordinateDerivative P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) := by
-  change reflection P
-    (fullOperatorMap P (sourceGenerator Q Q₁ c hc hQ t)
-        (coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) +
-      fullOperatorMap P (sourceForcing Q c hc hQ t) (f t : CylinderL2 P E)) = _
-  rw [map_add, reflection_fullOperator P _ (sourceGenerator_even Q Q₁ c hc hQ hE hE₁ t),
-    reflection_fullOperator P _ (sourceForcing_even Q c hc hQ hE t),
-    coordinates_reflection_neg P S hS hSym T hT Q Q₁ c hc hQ hE hE₁ f a₀ hf ha₀,
-    hf, map_neg, map_neg, ← neg_add]
-  rfl
-
-include hSym hE hE₁ hf ha₀ in
-theorem velocityDerivative_reflection_neg (t : Icc (0 : ℝ) T) :
-    reflection P (velocityDerivative P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P E) =
-      -(velocityDerivative P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P E) := by
-  change reflection P
-    (fullOperatorMap P (Q₁.field t)
-        (coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) +
-      fullOperatorMap P (Q.field t)
-        (coordinateDerivative P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U)) = _
-  rw [map_add, reflection_fullOperator P _ (hE₁ t), reflection_fullOperator P _ (hE t),
-    coordinates_reflection_neg P S hS hSym T hT Q Q₁ c hc hQ hE hE₁ f a₀ hf ha₀,
-    coordinateDerivative_reflection_neg P S hS hSym T hT Q Q₁ c hc hQ hE hE₁ f a₀ hf ha₀,
-    map_neg, map_neg, ← neg_add]
-  rfl
-
 end Evolution
 end EulerSourceCylinderParity

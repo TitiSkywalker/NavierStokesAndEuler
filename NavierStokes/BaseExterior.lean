@@ -325,10 +325,6 @@ end ExteriorSummation
 
 section PressureScaling
 
-theorem q_radial (h t s s' z : ℝ) : q h (t, (s, z)) = q h (t, (s', z)) := rfl
-
-theorem eta_radial (h t s s' z : ℝ) : eta h (t, (s, z)) = eta h (t, (s', z)) := rfl
-
 theorem pullback_radial_scaled (h b : ℝ) (f : InnerProfile) {p : PhysicalPoint}
     (hq : 0 < q h p) (u : ℝ) :
     pullback h b f (p.1, (q h p * u, p.2.2)) = q h p ^ b * f (u, eta h p) := by
@@ -485,24 +481,6 @@ theorem nominalExteriorRadius_gt_switch : nominalHeatSwitch W < nominalExteriorR
   exact (lt_mul_of_one_lt_right (nominalHeatSwitch_pos W) he).trans_le
     (nominalExteriorRadius_ge_late W)
 
-/-- All required original coefficient support and mass identities are
-discharged for the actual repaired nominal sequence. -/
-theorem nominal_exterior_coefficients :
-    ExteriorCoefficients (nominalCoefficients W) (nominalExteriorRadius W) := by
-  constructor
-  · intro n w hw he
-    exact nominalCoefficients_axial_zero_all W n
-      ((nominalExteriorRadius_ge_outer W).trans hw.le) (abs_le.mpr he)
-  · intro n w hw he
-    exact nominal_axial_primitive_zero_all W n
-      ((nominalExteriorRadius_ge_outer W).trans hw.le) (abs_le.mpr he)
-  · intro n hn w hw _
-    exact (nominalCoefficients_positive_exterior W hn
-      ((nominalExteriorRadius_ge_outer W).trans hw.le)).1
-  · intro n hn w hw _
-    exact (nominalCoefficients_positive_exterior W hn
-      ((nominalExteriorRadius_ge_outer W).trans hw.le)).2.2
-
 theorem nominal_leadingAngular_eq_pullback {p : PhysicalPoint}
     (ht : p.1 < 1) (hX : 0 ≤ X F.data.h p) :
     leadingAngular F.data.h W.axis.normalization (nominalCoefficients W) p =
@@ -604,49 +582,6 @@ theorem nominal_pressure_pure_heat {p : PhysicalPoint}
     ((nominalExteriorRadius_pos W).trans hx').le]
   exact nominal_angular_pure_heat W hpt
 
-/-- The actual summed nominal velocity and pressure are exactly the radial
-heat field outside one common profile radius, for every cutoff schedule. -/
-theorem nominal_base_eq_heat {a : ℕ → ℕ} (ha : StrictMono a) :
-    EqOn (baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W))
-      (heatVelocity (nominalHeatNormalization W) F.data.h)
-      (cartesianExterior F.data.h (nominalExteriorRadius W)) ∧
-    EqOn (basePressure a F.data.h W.axis.normalization (nominalCoefficients W))
-      (heatPressureField (nominalHeatNormalization W) F.data.h)
-      (cartesianExterior F.data.h (nominalExteriorRadius W)) :=
-  exterior_base_eq_heat ha F.data.h_pos F.data.h_lt_half (nominalExteriorRadius_pos W).le
-    (nominalCoefficients_smooth W) (nominal_exterior_coefficients W)
-    (fun _ hp => nominal_angular_pure_heat W hp) (fun _ hp => nominal_pressure_pure_heat W hp)
-
-/-- Exact zero residual in the actual summed exterior. No exterior
-solution property is supplied as a premise. -/
-theorem nominal_base_residual_zero {a : ℕ → ℕ} (ha : StrictMono a)
-    {z : SpaceTime} (hz : z ∈ cartesianExterior F.data.h (nominalExteriorRadius W)) :
-    navierStokesResidual (baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W))
-      (basePressure a F.data.h W.axis.normalization (nominalCoefficients W)) z.1 z.2 = 0 :=
-  exterior_base_residual_zero ha F.data.h_pos F.data.h_lt_half (nominalExteriorRadius_pos W).le
-    (nominalCoefficients_smooth W) (nominal_exterior_coefficients W)
-    (fun _ hp => nominal_angular_pure_heat W hp) (fun _ hp => nominal_pressure_pure_heat W hp) hz
-
-theorem nominal_base_residual_germ_zero {a : ℕ → ℕ} (ha : StrictMono a)
-    {z : SpaceTime} (hz : z ∈ cartesianExterior F.data.h (nominalExteriorRadius W)) :
-    (fun y => navierStokesResidual
-      (baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W))
-      (basePressure a F.data.h W.axis.normalization (nominalCoefficients W)) y.1 y.2)
-        =ᶠ[𝓝 z] (fun _ => 0) := by
-  filter_upwards [(cartesianExterior_isOpen F.data.h_pos F.data.h_lt_half
-    (nominalExteriorRadius W)).mem_nhds hz] with y hy
-  exact nominal_base_residual_zero W ha hy
-
-/-- Every physical derivative of the actual Cartesian residual is exactly
-zero on the exterior, not just asymptotically small. -/
-theorem nominal_base_residual_jets_zero {a : ℕ → ℕ} (ha : StrictMono a)
-    {z : SpaceTime} (hz : z ∈ cartesianExterior F.data.h (nominalExteriorRadius W)) (m : ℕ) :
-    iteratedFDeriv ℝ m (fun y => navierStokesResidual
-      (baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W))
-      (basePressure a F.data.h W.axis.normalization (nominalCoefficients W)) y.1 y.2) z = 0 := by
-  rw [(SolenoidalDiagonal.iteratedFDeriv_eventuallyEq (nominal_base_residual_germ_zero W ha hz) m).self_of_nhds,
-    iteratedFDeriv_fun_zero, Pi.zero_apply]
-
 end NominalExterior
 
 section TerminalExtension
@@ -684,57 +619,7 @@ theorem heatPressureField_contDiffOn_closed (C : ℝ) {h : ℝ} (hh : 0 < h) :
     (show MapsTo (fun z : SpaceTime => AxisymmetricFields.profilePoint z.1 z.2)
       closedCartesianHeatDomain closedHeatDomain from fun _ hz => hz)
 
-theorem near_one_in_exterior {h R : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (hR : 0 ≤ R)
-    {x : Space} (hx : x 2 = 0) (_hs : 0 < AxisymmetricFields.radialEnergy x)
-    {t : ℝ} (ht : t ∈ Ioo (1 - AxisymmetricFields.radialEnergy x / (R + 1)) 1) :
-    (t, x) ∈ cartesianExterior h R := by
-  have hq : q h (AxisymmetricFields.profilePoint t x) = 1 - t := by
-    change NaturalCore.physicalQ h (t, (AxisymmetricFields.radialEnergy x, x 2)) = _
-    rw [hx]
-    exact NaturalCore.physicalQ_at_zero_z hh hh1 ht.2 _
-  refine ⟨ht.2, ?_⟩
-  change R < AxisymmetricFields.radialEnergy x / q h (AxisymmetricFields.profilePoint t x)
-  rw [hq]
-  apply (lt_div_iff₀ (sub_pos.mpr ht.2)).mpr
-  have hRp : 0 < R + 1 := by linarith
-  have hsmall : 1 - t < AxisymmetricFields.radialEnergy x / (R + 1) := by linarith [ht.1]
-  have hprod := (lt_div_iff₀ hRp).mp hsmall
-  nlinarith [sub_pos.mpr ht.2]
-
 open AssembledSlowBase
-
-/-- For each fixed positive radius on the central plane, the actual base
-equals the explicit heat extension on a whole terminal time interval. -/
-theorem nominal_base_terminal_extension {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {a : ℕ → ℕ} (ha : StrictMono a) {x : Space} (hx : x 2 = 0)
-    (hs : 0 < AxisymmetricFields.radialEnergy x) :
-    ∃ δ : ℝ, 0 < δ ∧
-      (∀ t ∈ Ioo (1 - δ) 1,
-        baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W) (t, x) =
-          heatVelocity (nominalHeatNormalization W) F.data.h (t, x) ∧
-        basePressure a F.data.h W.axis.normalization (nominalCoefficients W) (t, x) =
-          heatPressureField (nominalHeatNormalization W) F.data.h (t, x)) ∧
-      ContDiffOn ℝ ∞ (fun t => heatVelocity (nominalHeatNormalization W) F.data.h (t, x)) (Iic 1) ∧
-      ContDiffOn ℝ ∞ (fun t => heatPressureField (nominalHeatNormalization W) F.data.h (t, x)) (Iic 1) := by
-  refine ⟨AxisymmetricFields.radialEnergy x / (nominalExteriorRadius W + 1),
-    div_pos hs (by linarith [nominalExteriorRadius_pos W]), ?_, ?_, ?_⟩
-  · intro t ht
-    have hm := near_one_in_exterior F.data.h_pos F.data.h_lt_half (nominalExteriorRadius_pos W).le hx hs ht
-    exact ⟨(nominal_base_eq_heat W ha).1 hm, (nominal_base_eq_heat W ha).2 hm⟩
-  · exact (heatVelocity_contDiffOn_closed (nominalHeatNormalization W) F.data.h_pos).comp
-      (contDiffOn_id.prodMk contDiffOn_const) (fun _ ht => ⟨ht, hs⟩)
-  · exact (heatPressureField_contDiffOn_closed (nominalHeatNormalization W) F.data.h_pos).comp
-      (contDiffOn_id.prodMk contDiffOn_const) (fun _ ht => ⟨ht, hs⟩)
-
-theorem nominal_base_meridional_zero {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {a : ℕ → ℕ} (ha : StrictMono a) {z : SpaceTime}
-    (hz : z ∈ cartesianExterior F.data.h (nominalExteriorRadius W)) :
-    baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W) z 2 = 0 ∧
-      z.2 0 * baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W) z 0 +
-        z.2 1 * baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W) z 1 = 0 := by
-  rw [(nominal_base_eq_heat W ha).1 hz, heatVelocity_eq_angularVector]
-  simp [BaseResidual.angularVector, coordinateVector, Fin.ext_iff]
-  ring
 
 end TerminalExtension
 

@@ -74,14 +74,6 @@ def toSmoothTimeField : SmoothTimeField (Icc (0 : ℝ) T) LiftTangent Space :=
 @[simp] theorem toSmoothTimeField_apply (t : Icc (0 : ℝ) T) (x : LiftTangent) :
     A.toSmoothTimeField.field t x = A.pointField t (coveringMap P x) := rfl
 
-theorem toSmoothTimeField_timeDerivative (B : EulerAllOrderCorrectionData.FieldTower P T)
-    (hT : 0 ≤ T)
-    (hd : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT (A.realization 3))
-      (B.realization 3 t) (Icc (0 : ℝ) T) t) :
-    SmoothTimeField.TimeDerivative T hT A.toSmoothTimeField B.toSmoothTimeField := by
-  intro t x
-  exact A.pointField_hasDerivWithinAt B hT t (hd t) (coveringMap P x)
-
 theorem toSmoothTimeField_timeDerivative_of_interior
     (B : EulerAllOrderCorrectionData.FieldTower P T) (hT : 0 ≤ T)
     (q : ℕ) (hq : 3 ≤ q)

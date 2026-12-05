@@ -30,10 +30,6 @@ def unitDerivativeCoefficient : SmoothTimeField (Icc (0 : ℝ) 1) Space Space :=
     ((Field.zero P 1).smul (amplitude P C R hC hR))).precompLinear
       (ContinuousLinearMap.inl ℝ Space ℝ)
 
-def unitForceCoefficient : SmoothTimeField (Icc (0 : ℝ) 1) Space Space :=
-  (exactPacket P u C R hC hR hu hdiv).pressure.toSmoothTimeField.precompLinear
-    (ContinuousLinearMap.inl ℝ Space ℝ)
-
 theorem unitCoefficient_time :
     SmoothTimeField.TimeDerivative 1 zero_le_one
       (unitVelocityCoefficient P u C R hC hR hu hdiv)
@@ -56,13 +52,6 @@ theorem unitVelocityCoefficient_apply (t : Icc (0 : ℝ) 1) (x : Space) :
   rw [projIcc_of_mem zero_le_one t.property]
   exact h
 
-theorem unitForceCoefficient_apply (t : Icc (0 : ℝ) 1) (x : Space) :
-    (unitForceCoefficient P u C R hC hR hu hdiv).field t x =
-      EulerConstantEuler.force (exactPacket P u C R hC hR hu hdiv) (t,x) := by
-  simp only [unitForceCoefficient,SmoothTimeField.precompLinear_apply,inl_apply,
-    FieldTower.toSmoothTimeField_apply,EulerConstantEuler.force,ExactLiftedPacket.rawPressure,
-    FieldTower.rawField,projIcc_of_mem zero_le_one t.property]
-
 def velocityCoefficient : SmoothTimeField (Icc (0 : ℝ) (amplitude P C R hC hR)) Space Space :=
   EulerTimeRescaling.coefficient (amplitude P C R hC hR) (amplitude_pos P C R hC hR)
     (unitVelocityCoefficient P u C R hC hR hu hdiv)
@@ -70,10 +59,6 @@ def velocityCoefficient : SmoothTimeField (Icc (0 : ℝ) (amplitude P C R hC hR)
 def derivativeCoefficient : SmoothTimeField (Icc (0 : ℝ) (amplitude P C R hC hR)) Space Space :=
   EulerTimeRescaling.derivativeCoefficient (amplitude P C R hC hR) (amplitude_pos P C R hC hR)
     (unitDerivativeCoefficient P u C R hC hR hu hdiv)
-
-def forceCoefficient : SmoothTimeField (Icc (0 : ℝ) (amplitude P C R hC hR)) Space Space :=
-  EulerTimeRescaling.derivativeCoefficient (amplitude P C R hC hR) (amplitude_pos P C R hC hR)
-    (unitForceCoefficient P u C R hC hR hu hdiv)
 
 theorem coefficient_time :
     SmoothTimeField.TimeDerivative (amplitude P C R hC hR) (amplitude_pos P C R hC hR).le

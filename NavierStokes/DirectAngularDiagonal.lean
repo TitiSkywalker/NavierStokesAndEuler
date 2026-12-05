@@ -263,31 +263,6 @@ theorem angularSum_eventuallyEq_partial {a : ℕ → ℝ} (ha : Tendsto a atTop 
     ∃ N : ℕ, angularSum a q b =ᶠ[𝓝 x] angularPartial a q b N :=
   SolenoidalDiagonal.potentialSum_eventuallyEq_partial ha hq hx _
 
-theorem angularSum_smooth {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    (hq : ContDiffOn ℝ ∞ q (physicalDomain U)) (hpos : ∀ x ∈ physicalDomain U, 0 < q x) :
-    ContDiffOn ℝ ∞ (angularSum a q (fun j => (D j).scalar)) (physicalDomain U) :=
-  SolenoidalDiagonal.potentialSum_contDiffOn ha (physicalDomain_open hU) hpos hq
-    (fun j => (D j).field_smooth hU)
-
-theorem angularSum_allJets {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    (hq : ContDiffOn ℝ ∞ q (physicalDomain U)) (hpos : ∀ x ∈ physicalDomain U, 0 < q x)
-    {x : SpaceTime} (hx : x ∈ physicalDomain U) :
-    ∃ N : ℕ, ∀ k : ℕ, ∀ᶠ y in 𝓝 x,
-      iteratedFDeriv ℝ k (angularSum a q (fun j => (D j).scalar)) y =
-        ∑ j ∈ Finset.range N, iteratedFDeriv ℝ k
-          (SolenoidalDiagonal.cutStage a q (fun j => angularField (D j).scalar) j) y :=
-  SolenoidalDiagonal.potentialSum_allJets_eventuallyEq_sum ha (physicalDomain_open hU)
-    hpos hq (fun j => (D j).field_smooth hU) hx
-
-theorem angularSum_locallyFinite {U : Set Slow} (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    (hq : ContinuousOn q (physicalDomain U)) (hpos : ∀ x ∈ physicalDomain U, 0 < q x) :
-    LocallyFinite (fun j => support (fun x : physicalDomain U =>
-      SolenoidalDiagonal.cutStage a q (fun j => angularField (D j).scalar) j x)) :=
-  SolenoidalDiagonal.locallyFinite_cutStage_support_on ha hq hpos _
-
 theorem angularSum_divergence {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
     {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) (q : Coefficient)
     (hq : ContDiffOn ℝ ∞ q (positiveDomain U))
@@ -318,57 +293,7 @@ theorem angularSum_axis (a : ℕ → ℝ) (q : SpaceTime → ℝ) (b : ℕ → C
   simp only [angularSum, SolenoidalDiagonal.potentialSum, SolenoidalDiagonal.cutStage,
     angularField_axis _ _ _ h0 h1, smul_zero, tsum_zero]
 
-theorem angularSum_axis_zero_germ {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    {x : SpaceTime} (hq : ContinuousAt q x) (hpos : 0 < q x) (hx : x ∈ physicalDomain U)
-    (haxis : radius x = 0) :
-    angularSum a q (fun j => (D j).scalar) =ᶠ[𝓝 x] fun _ => 0 := by
-  obtain ⟨N, hN⟩ := angularSum_eventuallyEq_partial ha hq hpos (fun j => (D j).scalar)
-  have hz (j : ℕ) : (fun y => SolenoidalDiagonal.cutStage a q
-      (fun j => angularField (D j).scalar) j y) =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [(D j).field_zero_germ hU hx (haxis ▸ (D j).inner_pos _ hx)] with y hy
-    simp only [SolenoidalDiagonal.cutStage, hy, smul_zero]
-  have hsum : angularPartial a q (fun j => (D j).scalar) N =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [(Filter.eventually_all_finset (Finset.range N)).2 (fun j _ => hz j)] with y hy
-    exact Finset.sum_eq_zero hy
-  exact hN.trans hsum
-
 /-! ## Curl potentials plus direct angular velocity -/
-
-noncomputable def mixedVelocity (a : ℕ → ℝ) (q : SpaceTime → ℝ)
-    (A : ℕ → VelocityField) (b : ℕ → Coefficient) : VelocityField :=
-  fun x => SolenoidalDiagonal.velocitySum a q A x + angularSum a q b x
-
-theorem mixedVelocity_smooth {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    (hq : ContDiffOn ℝ ∞ q (physicalDomain U)) (hpos : ∀ x ∈ physicalDomain U, 0 < q x)
-    {A : ℕ → VelocityField} (hA : ∀ j, ContDiffOn ℝ ∞ (A j) (physicalDomain U)) :
-    ContDiffOn ℝ ∞ (mixedVelocity a q A (fun j => (D j).scalar)) (physicalDomain U) :=
-  (SolenoidalDiagonal.velocitySum_contDiffOn ha (physicalDomain_open hU) hpos hq hA).add
-    (angularSum_smooth hU D ha hq hpos)
-
-theorem mixedVelocity_divergence {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) (q : Coefficient)
-    (hq : ContDiffOn ℝ ∞ q (positiveDomain U))
-    (hqp : ContDiffOn ℝ ∞ (fun x => q (cylPoint x)) (physicalDomain U))
-    (hpos : ∀ x ∈ physicalDomain U, 0 < q (cylPoint x))
-    {A : ℕ → VelocityField} (hA : ∀ j, ContDiffOn ℝ ∞ (A j) (physicalDomain U))
-    {x : SpaceTime} (hx : x ∈ physicalDomain U) :
-    spatialDivergence (mixedVelocity a (fun x => q (cylPoint x)) A (fun j => (D j).scalar)) x.1 x.2 = 0 := by
-  have hmem := (physicalDomain_open hU).mem_nhds hx
-  have hc := (SolenoidalDiagonal.velocitySum_contDiffOn ha (physicalDomain_open hU) hpos hqp hA).contDiffAt hmem
-  have hd := (angularSum_smooth hU D ha hqp hpos).contDiffAt hmem
-  unfold mixedVelocity
-  rw [ResidualCalculus.spatialDivergence_add _ _ _ _
-    ((hc.comp x.2 (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp))
-    ((hd.comp x.2 (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp)),
-    SolenoidalDiagonal.divergence_velocitySum_on ha (physicalDomain_open hU) hpos hqp hA x hx,
-    angularSum_divergence hU D ha q hq hqp hpos hx, add_zero]
-
-theorem mixedVelocity_axis (a : ℕ → ℝ) (q : SpaceTime → ℝ) (A : ℕ → VelocityField)
-    (b : ℕ → Coefficient) (t : ℝ) (x : Space) (h0 : x 0 = 0) (h1 : x 1 = 0) :
-    mixedVelocity a q A b (t, x) = SolenoidalDiagonal.velocitySum a q A (t, x) := by
-  rw [mixedVelocity, angularSum_axis a q b t x h0 h1, add_zero]
 
 /-! ## The actual similarity cutoff -/
 
@@ -378,40 +303,9 @@ theorem preterminalSlow_open : IsOpen preterminalSlow := isOpen_lt continuous_fs
 
 noncomputable def qCoefficient (h : ℝ) : Coefficient := SimilarityProfile.q h
 
-theorem qCoefficient_physical (h : ℝ) (w : SpaceTime) :
-    qCoefficient h (cylPoint w) = PhysicalWaveSum.physicalQ h w := rfl
-
-theorem physicalDomain_preterminal : physicalDomain preterminalSlow = PhysicalWaveSum.preterminal := rfl
-
 theorem qCoefficient_smooth {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) :
     ContDiffOn ℝ ∞ (qCoefficient h) (positiveDomain preterminalSlow) :=
   fun _ hp => (SimilarityProfile.q_smoothAt hh hh1 hp.1).contDiffWithinAt
-
-theorem physicalQ_smooth {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) :
-    ContDiffOn ℝ ∞ (PhysicalWaveSum.physicalQ h) (physicalDomain preterminalSlow) :=
-  fun _ hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt
-
-theorem actual_diagonal_divergence {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → AngularData preterminalSlow) {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
-    {w : SpaceTime} (hw : w.1 < 1) :
-    spatialDivergence (angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar)) w.1 w.2 = 0 :=
-  angularSum_divergence preterminalSlow_open D ha (qCoefficient h) (qCoefficient_smooth hh hh1)
-    (physicalQ_smooth hh hh1) (fun _ hx => PhysicalWaveSum.physicalQ_pos hh hh1 hx) hw
-
-theorem actual_diagonal_smooth {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → AngularData preterminalSlow) {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) :
-    ContDiffOn ℝ ∞ (angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar))
-      PhysicalWaveSum.preterminal :=
-  angularSum_smooth preterminalSlow_open D ha (physicalQ_smooth hh hh1)
-    (fun _ hx => PhysicalWaveSum.physicalQ_pos hh hh1 hx)
-
-theorem actual_mixed_divergence {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → AngularData preterminalSlow) {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
-    {A : ℕ → VelocityField} (hA : ∀ j, ContDiffOn ℝ ∞ (A j) PhysicalWaveSum.preterminal)
-    {w : SpaceTime} (hw : w.1 < 1) :
-    spatialDivergence (mixedVelocity a (PhysicalWaveSum.physicalQ h) A (fun j => (D j).scalar)) w.1 w.2 = 0 :=
-  mixedVelocity_divergence preterminalSlow_open D ha (qCoefficient h) (qCoefficient_smooth hh hh1)
-    (physicalQ_smooth hh hh1) (fun _ hx => PhysicalWaveSum.physicalQ_pos hh hh1 hx) hA hw
 
 /-! ## The existing Cartesian spatial cutoff is axisymmetric -/
 
@@ -427,18 +321,6 @@ theorem spatialProfile_physical (w : SpaceTime) :
     Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))
   simp only [spatialProfile, cylPoint, hr, SpatialLocalization.spatialCutoff,
     SpatialLocalization.radialSquare]
-
-theorem spatialCut_angular {U : Set Slow} (hU : IsOpen U) (D : AngularData U)
-    {w : SpaceTime} (hw : w ∈ physicalDomain U) :
-    spatialDivergence (SpatialLocalization.cutPotential (angularField D.scalar)) w.1 w.2 = 0 := by
-  have he : angularField (fun p => spatialProfile p * D.scalar p) =
-      SpatialLocalization.cutPotential (angularField D.scalar) := by
-    rw [angularField_mul]
-    funext x
-    rw [spatialProfile_physical]
-    rfl
-  rw [← he]
-  exact (D.multiply spatialProfile spatialProfile_smooth.contDiffOn).field_divergence hU hw
 
 theorem angularSum_multiply (a : ℕ → ℝ) (q : SpaceTime → ℝ) (f : Coefficient)
     (b : ℕ → Coefficient) :
@@ -468,250 +350,10 @@ theorem spatialCut_angularSum_divergence {U : Set Slow} (hU : IsOpen U) (D : ℕ
   exact angularSum_divergence hU
     (fun j => (D j).multiply spatialProfile spatialProfile_smooth.contDiffOn) ha q hq hqp hpos hx
 
-theorem actual_spatialCut_diagonal_divergence {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → AngularData preterminalSlow) {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
-    (t : ℝ) (ht : t < 1) (x : Space) :
-    spatialDivergence (SpatialLocalization.cutPotential
-      (angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar))) t x = 0 := by
-  have hqp : ContDiffOn ℝ ∞ (fun w => qCoefficient h (cylPoint w)) (physicalDomain preterminalSlow) := by
-    simpa only [qCoefficient_physical] using physicalQ_smooth hh hh1
-  have hpos : ∀ w ∈ physicalDomain preterminalSlow, 0 < qCoefficient h (cylPoint w) :=
-    fun _ hw => PhysicalWaveSum.physicalQ_pos hh hh1 hw
-  have he := spatialCut_angularSum_divergence preterminalSlow_open D ha (qCoefficient h)
-    (qCoefficient_smooth hh hh1) hqp hpos (x := (t, x)) ht
-  simpa only [qCoefficient_physical] using he
-
 /-! ## Actual full-fiber means restricted to a physical graph -/
-
-abbrev Lift := PressureStream.Lift Slow
-
-/-- The time/axial variables in the actual mean-field convention `(T,Z)`. -/
-noncomputable def graphSlow (G : PhysicalResidualBridge.ScaledGraph) (s : Slow) : Slow :=
-  (G.velocityScale * G.radialScale * G.epsilon * (1 - s.1),
-    G.radialScale * G.epsilon * s.2)
-
-noncomputable def graphPoint (G : PhysicalResidualBridge.ScaledGraph) (p : CylPoint) : Lift :=
-  (G.radialScale * p.2.1, (graphSlow G (slowOfCyl p),
-    (G.frequency * (G.radialScale * p.2.1) ^ G.exponent) • G.radialVector +
-      (G.velocityScale * G.radialScale * G.fastCoefficient * p.1) • G.temporalVector))
-
-/-- The physical velocity normalization is included here. -/
-noncomputable def graphCoefficient (G : PhysicalResidualBridge.ScaledGraph) (f : Lift → ℝ) : Coefficient :=
-  fun p => G.velocityScale * f (graphPoint G p)
-
-theorem graphPoint_actual (G : PhysicalResidualBridge.ScaledGraph) (p : CylPoint) (theta : ℝ) :
-    graphPoint G p = PhysicalResidualTZ.swapSlow
-      (G.map (p.1, AxisymmetricResidual.pack p.2.1 theta p.2.2)).1 := by
-  simp only [graphPoint, graphSlow, slowOfCyl, PhysicalResidualTZ.swapSlow_apply,
-    PhysicalResidualBridge.ScaledGraph.map, AxisymmetricResidual.pack_zero,
-    AxisymmetricResidual.pack_one, AxisymmetricResidual.pack_two]
-
-theorem graphCoefficient_actual (G : PhysicalResidualBridge.ScaledGraph) (f : Lift → ℝ)
-    (p : CylPoint) (theta : ℝ) :
-    graphCoefficient G f p = G.velocityScale *
-      f (PhysicalResidualTZ.swapSlow (G.map (p.1, AxisymmetricResidual.pack p.2.1 theta p.2.2)).1) := by
-  rw [graphCoefficient, graphPoint_actual G p theta]
-
-theorem graphSlow_smooth (G : PhysicalResidualBridge.ScaledGraph) : ContDiff ℝ ∞ (graphSlow G) :=
-  (contDiff_const.mul (contDiff_const.sub contDiff_fst)).prodMk (contDiff_const.mul contDiff_snd)
-
-theorem graphPoint_smoothAt (G : PhysicalResidualBridge.ScaledGraph) (hG : 0 < G.radialScale)
-    {p : CylPoint} (hp : 0 < p.2.1) : ContDiffAt ℝ ∞ (graphPoint G) p := by
-  have hr : ContDiffAt ℝ ∞ (fun p : CylPoint => (G.radialScale * p.2.1) ^ G.exponent) p :=
-    (contDiffAt_const.mul contDiffAt_snd.fst).rpow_const_of_ne (mul_pos hG hp).ne'
-  exact (contDiffAt_const.mul contDiffAt_snd.fst).prodMk
-    (((graphSlow_smooth G).contDiffAt.comp p (contDiffAt_fst.prodMk contDiffAt_snd.snd)).prodMk
-      (((contDiffAt_const.mul hr).smul contDiffAt_const).add
-        ((contDiffAt_const.mul contDiffAt_fst).smul contDiffAt_const)))
-
-/-- Smoothness and the positive moving support of the actual mean field
-produce the angular data. No divergence or physical output is assumed. -/
-noncomputable def graphAngularData (G : PhysicalResidualBridge.ScaledGraph) (hG : 0 < G.radialScale)
-    {U : Set Slow} (hU : IsOpen U) {a b : ℝ} (ha : 0 < a) (ell : Slow → ℝ)
-    (hell : ContinuousOn ell U) (hpos : ∀ s ∈ U, 0 < ell s)
-    (f : Lift → ℝ) (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U))
-    (hs : VariableGaugeMean.SupportedGauge a b ell U f) : AngularData (graphSlow G ⁻¹' U) where
-  scalar := graphCoefficient G f
-  smooth := by
-    intro p hp
-    have hfAt : ContDiffAt ℝ ∞ f (graphPoint G p) :=
-      hf.contDiffAt ((PhysicalMeanDomain.slowDomain_open hU).mem_nhds hp.1)
-    exact (contDiffAt_const.mul (hfAt.comp p (graphPoint_smoothAt G hG hp.2))).contDiffWithinAt
-  inner s := ell (graphSlow G s) * a / G.radialScale
-  inner_continuous := ((hell.comp (graphSlow_smooth G).continuous.continuousOn (fun _ hx => hx)).mul
-    continuousOn_const).div_const _
-  inner_pos s hs := div_pos (mul_pos (hpos _ hs) ha) hG
-  vanishes := by
-    classical
-    intro p hp _ hi
-    have hz : f (graphPoint G p) = 0 := by
-      by_contra hn
-      have hbound := (hs (graphPoint G p) hp hn).1
-      have hlt := (lt_div_iff₀ hG).mp hi
-      apply (not_lt_of_ge hbound)
-      simpa only [graphPoint, mul_comm G.radialScale p.2.1] using hlt
-    simp only [graphCoefficient, hz, mul_zero]
-
-noncomputable def commonAngularData {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (cover : ℕ)
-    {U : Set Slow} (hU : IsOpen U) {a b : ℝ} (ha : 0 < a) (ell : Slow → ℝ)
-    (hell : ContinuousOn ell U) (hpos : ∀ s ∈ U, 0 < ell s)
-    (f : Lift → ℝ) (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U))
-    (hs : VariableGaugeMean.SupportedGauge a b ell U f) :
-    AngularData (graphSlow (PhysicalResidualBridge.commonGraph Q h cover) ⁻¹' U) :=
-  graphAngularData _ (Real.rpow_pos_of_pos hQ _) hU ha ell hell hpos f hf hs
-
-/-- The common-graph coefficient carries exactly the manuscript's
-`Q^(-A)` velocity factor, with no independent angular choice. -/
-theorem commonCoefficient_actual (Q h : ℝ) (cover : ℕ) (f : Lift → ℝ) (p : CylPoint) (theta : ℝ) :
-    graphCoefficient (PhysicalResidualBridge.commonGraph Q h cover) f p =
-      Q ^ (-CoordinateAlgebra.A h) *
-        f (PhysicalResidualTZ.swapSlow
-          ((PhysicalResidualBridge.commonGraph Q h cover).map
-            (p.1, AxisymmetricResidual.pack p.2.1 theta p.2.2)).1) :=
-  graphCoefficient_actual _ f p theta
-
-/-- The direct angular part of the literal temporal update, with its
-regularity and support inherited from the actual input residual. -/
-noncomputable def temporalAngularData (G : PhysicalResidualBridge.ScaledGraph) (hG : 0 < G.radialScale)
-    (g : VariableGaugeMean.GaugeData Slow) (h : ℝ) (index : ℕ → ℕ)
-    (axial : Slow × PressureStream.Plane) (c : CorrectionState.Context Lift)
-    (u : CorrectionState.State Lift) (n : ℕ) {U : Set Slow} (hU : IsOpen U)
-    {a b : ℝ} (ha : 0 < a) (ell : Slow → ℝ) (hell : ContinuousOn ell U)
-    (hpos : ∀ s ∈ U, 0 < ell s)
-    (hf : ContDiffOn ℝ ∞ (u.thetaResidual c n) (PhysicalMeanDomain.slowDomain U))
-    (hp : PhysicalMeanDomain.PeriodicOn U (u.thetaResidual c n))
-    (hs : VariableGaugeMean.SupportedGauge a b ell U (u.thetaResidual c n)) :
-    AngularData (graphSlow G ⁻¹' U) :=
-  graphAngularData G hG hU ha ell hell hpos
-    ((VariableGaugeMean.temporalIncrementState g h index axial c u).angular n)
-    (VariableGaugeMean.temporalAtIndex_contDiffOn h n (index n) hU hf hp)
-    (VariableGaugeMean.temporalAtIndex_supportedGauge h n (index n) hs)
-
-/-- The direct angular part of the literal rank update. Its smoothness
-comes from the actual five-row rank family and current debt. -/
-noncomputable def rankAngularData (G : PhysicalResidualBridge.ScaledGraph) (hG : 0 < G.radialScale)
-    (g : VariableGaugeMean.GaugeData Slow) (r : CorrectionState.RankData Slow)
-    (axial : Slow × PressureStream.Plane) (c : CorrectionState.Context Lift)
-    (u : CorrectionState.State Lift) (n : ℕ) {U : Set Slow} (hU : IsOpen U)
-    (H : LocalRankDefect.RankGeometry g r U c u) : AngularData (graphSlow G ⁻¹' U) :=
-  graphAngularData G hG hU H.inner_pos (r.length n) (H.length_smooth n).continuousOn
-    (H.length_pos n) ((VariableGaugeMean.rankIncrementState g r axial c u).angular n)
-    (H.angular_lift_smooth n) (H.angular_supportedGauge axial n)
 
 /-! ## Agreement with the actual offplane continuation fields -/
 
-noncomputable def nativeGraphData (h : ℝ) (n : ℕ) : PhysicalResidualBridge.ScaledGraph where
-  radialScale := 1
-  velocityScale := 1
-  epsilon := 1
-  exponent := ChartScales.radialExponent h
-  frequency := ChartScales.Lambda ^ ChartScales.nativeIndex h n
-  fastCoefficient := ChartScales.Tg ^ ChartScales.nativeIndex h n
-  radialVector := PhysicalGraphBounds.radialDirection
-  temporalVector := PhysicalGraphBounds.timeDirection
-
-theorem native_graphPoint (h : ℝ) (n : ℕ) (w : SpaceTime) :
-    graphPoint (nativeGraphData h n) (cylPoint w) = OffplaneCorrectionExtensions.physicalLift h n w := by
-  simp only [graphPoint, nativeGraphData, cylPoint, graphSlow, slowOfCyl, one_mul,
-    OffplaneCorrectionExtensions.physicalLift, OffplaneCorrectionExtensions.physicalSlow,
-    PhysicalGraphBounds.nativeGraph_eq, PhysicalGraphBounds.radialProfile,
-    PhysicalGraphBounds.radiusPower_eq, smul_smul]
-  rfl
-
-/-- This is the direct continuation field, with no curl applied. -/
-theorem native_angularField (h : ℝ) (n : ℕ) (f : Lift → ℝ) :
-    angularField (graphCoefficient (nativeGraphData h n) f) =
-      OffplaneCorrectionExtensions.angularField h n f := by
-  funext w
-  simp only [angularField, graphCoefficient]
-  rw [native_graphPoint]
-  simp only [nativeGraphData, one_mul,
-    OffplaneCorrectionExtensions.angularField, OffplaneCorrectionExtensions.azimuthalPotential,
-    OffplaneCorrectionExtensions.physicalScalar, Function.comp_apply]
-  rfl
-
-noncomputable def continuationAngularData {coord a b : ℝ}
-    {W : OffplaneCorrectionExtensions.Window coord a b} {f : Lift → ℝ}
-    (e : OffplaneCorrectionExtensions.SupportedContinuation W f) (h : ℝ) (n : ℕ) :
-    AngularData (graphSlow (nativeGraphData h n) ⁻¹' W.carrier) :=
-  graphAngularData (nativeGraphData h n) (by norm_num [nativeGraphData]) W.isOpen W.lower_pos
-    (fun _ => 1) continuousOn_const (fun _ _ => by norm_num) e.value e.smooth (by
-      intro p hp hn
-      simpa only [one_mul] using W.fixed_support e.supported p hp hn)
-
-theorem continuation_angular_divergence {coord a b : ℝ}
-    {W : OffplaneCorrectionExtensions.Window coord a b} {f : Lift → ℝ}
-    (e : OffplaneCorrectionExtensions.SupportedContinuation W f) (h : ℝ) (n : ℕ)
-    {w : SpaceTime} (hw : w ∈ OffplaneCorrectionExtensions.physicalDomain W.carrier) :
-    spatialDivergence (OffplaneCorrectionExtensions.angularField h n e.value) w.1 w.2 = 0 := by
-  rw [← native_angularField]
-  apply (continuationAngularData e h n).field_divergence
-    (W.isOpen.preimage (graphSlow_smooth _).continuous)
-  simpa only [physicalDomain, Set.mem_preimage, slowPoint, graphSlow, nativeGraphData,
-    one_mul, OffplaneCorrectionExtensions.physicalDomain, OffplaneCorrectionExtensions.physicalSlow] using hw
-
 /-! ## Mixed finite prefixes and preservation of every axis jet -/
-
-theorem mixedVelocity_allJets {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    (hq : ContDiffOn ℝ ∞ q (physicalDomain U)) (hpos : ∀ x ∈ physicalDomain U, 0 < q x)
-    {A : ℕ → VelocityField} (hA : ∀ j, ContDiffOn ℝ ∞ (A j) (physicalDomain U))
-    {x : SpaceTime} (hx : x ∈ physicalDomain U) :
-    ∃ N M : ℕ, ∀ k : ℕ,
-      iteratedFDeriv ℝ k (mixedVelocity a q A (fun j => (D j).scalar)) =ᶠ[𝓝 x]
-      iteratedFDeriv ℝ k (fun y =>
-        (∑ j ∈ Finset.range N, SpatialCurl.spatialCurl (SolenoidalDiagonal.cutStage a q A j) y) +
-          angularPartial a q (fun j => (D j).scalar) M y) := by
-  obtain ⟨N, hN⟩ := SolenoidalDiagonal.velocitySum_eventuallyEq_sum ha
-    (physicalDomain_open hU) hpos hq hA hx
-  obtain ⟨M, hM⟩ := angularSum_eventuallyEq_partial ha
-    (hq.contDiffAt ((physicalDomain_open hU).mem_nhds hx)).continuousAt (hpos x hx)
-    (fun j => (D j).scalar)
-  exact ⟨N, M, fun k => SolenoidalDiagonal.iteratedFDeriv_eventuallyEq (hN.add hM) k⟩
-
-theorem angularSum_axis_jets {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    {x : SpaceTime} (hq : ContinuousAt q x) (hpos : 0 < q x) (hx : x ∈ physicalDomain U)
-    (haxis : radius x = 0) (k : ℕ) :
-    iteratedFDeriv ℝ k (angularSum a q (fun j => (D j).scalar)) x = 0 := by
-  have he := (SolenoidalDiagonal.iteratedFDeriv_eventuallyEq
-    (angularSum_axis_zero_germ hU D ha hq hpos hx haxis) k).self_of_nhds
-  simpa only [iteratedFDeriv_fun_zero, Pi.zero_apply] using he
-
-theorem potentialSum_zero_germ {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
-    {q : SpaceTime → ℝ} {x : SpaceTime} (hq : ContinuousAt q x) (hpos : 0 < q x)
-    (A : ℕ → VelocityField) (hA : ∀ j, A j =ᶠ[𝓝 x] fun _ => 0) :
-    SolenoidalDiagonal.potentialSum a q A =ᶠ[𝓝 x] fun _ => 0 := by
-  obtain ⟨N, hN⟩ := SolenoidalDiagonal.potentialSum_eventuallyEq_partial ha hq hpos A
-  have hz (j : ℕ) : SolenoidalDiagonal.cutStage a q A j =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [hA j] with y hy
-    simp only [SolenoidalDiagonal.cutStage, hy, smul_zero]
-  apply hN.trans
-  filter_upwards [(Filter.eventually_all_finset (Finset.range N)).2 (fun j _ => hz j)] with y hy
-  exact Finset.sum_eq_zero hy
-
-/-- If the actual potentials vanish near the axis, adding the direct
-angular diagonal preserves the entire axis germ, hence every axis jet. -/
-theorem mixedVelocity_axis_zero_germ {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    {x : SpaceTime} (hq : ContinuousAt q x) (hpos : 0 < q x) (hx : x ∈ physicalDomain U)
-    (haxis : radius x = 0) (A : ℕ → VelocityField) (hA : ∀ j, A j =ᶠ[𝓝 x] fun _ => 0) :
-    mixedVelocity a q A (fun j => (D j).scalar) =ᶠ[𝓝 x] fun _ => 0 := by
-  have hc := SolenoidalDiagonal.spatialCurl_eventuallyEq (potentialSum_zero_germ ha hq hpos A hA)
-  have hd := angularSum_axis_zero_germ hU D ha hq hpos hx haxis
-  filter_upwards [hc, hd] with y hy hdy
-  change SpatialCurl.spatialCurl (SolenoidalDiagonal.potentialSum a q A) y +
-    angularSum a q (fun j => (D j).scalar) y = 0
-  rw [hy, hdy]
-  simp [SpatialCurl.spatialCurl, SpatialCurl.curl]
-
-theorem mixedVelocity_axis_jets {U : Set Slow} (hU : IsOpen U) (D : ℕ → AngularData U)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {q : SpaceTime → ℝ}
-    {x : SpaceTime} (hq : ContinuousAt q x) (hpos : 0 < q x) (hx : x ∈ physicalDomain U)
-    (haxis : radius x = 0) (A : ℕ → VelocityField) (hA : ∀ j, A j =ᶠ[𝓝 x] fun _ => 0) (k : ℕ) :
-    iteratedFDeriv ℝ k (mixedVelocity a q A (fun j => (D j).scalar)) x = 0 := by
-  have he := (SolenoidalDiagonal.iteratedFDeriv_eventuallyEq
-    (mixedVelocity_axis_zero_germ hU D ha hq hpos hx haxis A hA) k).self_of_nhds
-  simpa only [iteratedFDeriv_fun_zero, Pi.zero_apply] using he
 
 end NavierStokes.DirectAngularDiagonal

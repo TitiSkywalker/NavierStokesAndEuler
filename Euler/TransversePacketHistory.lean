@@ -34,9 +34,6 @@ abbrev forcingPath := includePath P D.support D.support_measurable G.path
 def coordinatePath : C(Icc (0 : ℝ) D.T,CylinderL2 P U) :=
   B.coefficients.velocityPath P (pathLp D.T D.T_pos.le (forcingPath G))
 
-def coordinateDerivativePath : C(Icc (0 : ℝ) D.T,CylinderL2 P U) :=
-  B.coefficients.accelerationPath P (forcingPath G)
-
 def velocityPath : C(Icc (0 : ℝ) D.T,CylinderL2 P Space) :=
   B.coefficients.physicalVelocity P (forcingPath G)
 
@@ -51,11 +48,6 @@ theorem coordinatePath_orbit : ContDiff ℝ ∞ (fun a => pathTranslate P a (B.c
   B.coefficients.velocityPath_orbit_contDiff P D.frame.translation_contDiff
     D.frameDerivative.translation_contDiff B.H.translation_contDiff (forcingPath G) G.path_orbit
 
-theorem coordinateDerivativePath_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (B.coordinateDerivativePath G)) :=
-  B.coefficients.accelerationPath_orbit_contDiff P D.frame.translation_contDiff
-    D.frameDerivative.translation_contDiff B.H.translation_contDiff (forcingPath G) G.path_orbit
-
 theorem velocityPath_orbit : ContDiff ℝ ∞ (fun a => pathTranslate P a (B.velocityPath G)) :=
   B.coefficients.physicalVelocity_orbit_contDiff P D.frame.translation_contDiff
     D.frameDerivative.translation_contDiff B.H.translation_contDiff (forcingPath G) G.path_orbit
@@ -67,11 +59,6 @@ theorem derivativePath_orbit : ContDiff ℝ ∞ (fun a => pathTranslate P a (B.d
 theorem pressurePath_orbit : ContDiff ℝ ∞ (fun a => pathTranslate P a (B.pressurePath G)) :=
   sourcePressure_contDiff P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
     (forcingPath G) (B.velocityPath G) G.path_orbit (B.velocityPath_orbit G)
-
-theorem coordinatePath_time (t : Icc (0 : ℝ) D.T) :
-    HasDerivWithinAt (extendPath D.T D.T_pos.le (B.coordinatePath G))
-      (B.coordinateDerivativePath G t) (Icc (0 : ℝ) D.T) t :=
-  B.coefficients.velocity_hasDerivWithinAt P (forcingPath G) t
 
 theorem velocityPath_time (t : Icc (0 : ℝ) D.T) :
     HasDerivWithinAt (extendPath D.T D.T_pos.le (B.velocityPath G))
@@ -88,19 +75,11 @@ theorem velocityPath_supported (t : Icc (0 : ℝ) D.T) :
   B.coefficients.physicalVelocity_supported P D.support D.support_measurable
     (forcingPath G) (fun s => (G.path s).property) t
 
-theorem derivativePath_supported (t : Icc (0 : ℝ) D.T) :
-    B.derivativePath G t ∈ Supported P Space D.support D.support_measurable :=
-  B.coefficients.physicalDerivative_supported P D.support D.support_measurable
-    (forcingPath G) (fun s => (G.path s).property) t
-
 theorem coordinatePath_mean_zero (t : Icc (0 : ℝ) D.T) : average P (B.coordinatePath G t) = 0 :=
   B.coefficients.velocityPath_mean_zero P (forcingPath G) G.mean_zero t
 
 theorem velocityPath_mean_zero (t : Icc (0 : ℝ) D.T) : average P (B.velocityPath G t) = 0 :=
   B.coefficients.physicalVelocity_mean_zero P (forcingPath G) G.mean_zero t
-
-theorem derivativePath_mean_zero (t : Icc (0 : ℝ) D.T) : average P (B.derivativePath G t) = 0 :=
-  B.coefficients.physicalDerivative_mean_zero P (forcingPath G) G.mean_zero t
 
 def field (t : Icc (0 : ℝ) D.T) : LiftDomain P → Space :=
   pointField P (B.velocityPath G) (B.velocityPath_orbit G) t
@@ -124,25 +103,12 @@ theorem derivativeField_ae (t : Icc (0 : ℝ) D.T) :
     B.derivativePath G t =ᵐ[liftMeasure P] B.derivativeField G t :=
   pointField_ae P (B.derivativePath G) (B.derivativePath_orbit G) t
 
-theorem field_hasDerivWithinAt (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
-    HasDerivWithinAt (fun s => B.field G (D.clamp s) x)
-      (B.derivativeField G t x) (Icc (0 : ℝ) D.T) t :=
-  pointField_hasDerivWithinAt P D.T D.T_pos.le (B.velocityPath G) (B.derivativePath G)
-    (B.velocityPath_orbit G) (B.derivativePath_orbit G) (B.velocityPath_time G) t x
-
 theorem field_zero_outside (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) (hx : x.1 ∉ D.support) :
     B.field G t x = 0 := by
   change pointField P (B.velocityPath G) (B.velocityPath_orbit G) t x = 0
   rw [pointField_eq_representative]
   exact representative_zero_outside P D.support D.support_measurable D.support_compact.isClosed
     _ _ (B.velocityPath_supported G t) x hx
-
-theorem derivativeField_zero_outside (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) (hx : x.1 ∉ D.support) :
-    B.derivativeField G t x = 0 := by
-  change pointField P (B.derivativePath G) (B.derivativePath_orbit G) t x = 0
-  rw [pointField_eq_representative]
-  exact representative_zero_outside P D.support D.support_measurable D.support_compact.isClosed
-    _ _ (B.derivativePath_supported G t) x hx
 
 omit [CompleteSpace U] in
 theorem normal_ne_zero (t : Icc (0 : ℝ) D.T) (x : Space) : D.normal.field t x ≠ 0 := by

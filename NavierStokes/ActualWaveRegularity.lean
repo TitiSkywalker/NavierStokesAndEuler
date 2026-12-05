@@ -38,10 +38,6 @@ noncomputable def onDomain (s : StripData D) (Ω : Set D) (hΩ : IsOpen Ω) : St
   zeta_smooth := contDiffOn_const
   zeta_nonneg := fun _ _ => le_rfl
 
-theorem commonCorrected_onDomain (a : CopyData D I) (s : StripData D)
-    (d : GraphDirections D) (Ω : Set D) (hΩ : IsOpen Ω) :
-    a.commonCorrected (onDomain s Ω hΩ) d = a.commonCorrected s d := rfl
-
 /-- These are native, uncorrected data.  In particular the smoothness of
 the common corrected velocity is a conclusion, not a field of this record. -/
 structure NativeData (a : CopyData D I) (s : StripData D) (d : GraphDirections D)
@@ -59,106 +55,6 @@ variable {a : CopyData D I} {s : StripData D} {d : GraphDirections D}
   {Ω : Set D} {hΩ : IsOpen Ω} (h : NativeData a s d Ω hΩ)
 
 include h
-
-theorem common_velocity_smooth (n : ℕ) :
-    ContDiffOn ℝ ∞ (vectorMode (a.background.frequency n) (a.background.phase n)
-      ((a.commonCorrected s d).amplitude n)) Ω :=
-  LocalizedCurlRealization.RawData.common_velocity_smooth h.raw h.cells h.cutoff_support h.cover n
-
-theorem common_potential_smooth (n : ℕ) :
-    ContDiffOn ℝ ∞ (a.common.curlPotential s d n) Ω :=
-  LocalizedCurlRealization.RawData.common_potential_smooth h.raw h.cells h.cutoff_support h.cover n
-
-theorem glue_smooth {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (F : ℕ → D → E) (f : ℕ → I → D → E)
-    (hg : ∀ n i x, x ∈ h.cells.carrier n i → F n =ᶠ[𝓝 x] f n i)
-    (hz : ∀ n x, (∀ i, x ∉ h.cells.carrier n i) → F n =ᶠ[𝓝 x] fun _ => 0)
-    (hs : ∀ n i, ContDiffOn ℝ ∞ (f n i) (Ω ∩ h.patch n i))
-    (hflat : ∀ n i x, ((a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0) →
-      f n i =ᶠ[𝓝 x] fun _ => 0) (n : ℕ) : ContDiffOn ℝ ∞ (F n) Ω := by
-  intro x hx
-  apply ContDiffAt.contDiffWithinAt
-  classical
-  by_cases hi : ∃ i, x ∈ h.cells.carrier n i
-  · obtain ⟨i, hi⟩ := hi
-    rcases h.cover n i x hx hi with hC | h0
-    · exact ((hs n i).contDiffAt ((h.raw.geometry n i).isOpen.mem_nhds ⟨hx, hC⟩)).congr_of_eventuallyEq
-        (hg n i x hi)
-    · exact contDiffAt_const.congr_of_eventuallyEq ((hg n i x hi).trans (hflat n i x h0))
-  · exact contDiffAt_const.congr_of_eventuallyEq (hz n x (not_exists.mp hi))
-
-theorem common_raw_smooth (n : ℕ) : ContDiffOn ℝ ∞ (a.common.amplitude n) Ω := by
-  apply h.glue_smooth a.common.amplitude (fun n i => (a.localized i).amplitude n)
-  · exact fun n _ _ hi => a.common_amplitude_germ h.cells h.cutoff_support n hi
-  · exact fun _ _ hi => (a.common_zero_germs h.cells h.cutoff_support hi).1
-  · exact h.raw.localized_smooth
-  · exact fun _ _ _ hz => hz
-
-theorem native_normal_smooth (n : ℕ) (i : I) :
-    ContDiffOn ℝ ∞ (coefficient (a.background.radius n) (d.radialField n)
-      (fun _ => d.angular) (d.axialField s n) (a.background.phase n)
-      ((a.localized i).amplitude n)) (Ω ∩ h.patch n i) :=
-  normalCoefficient_contDiffOn (phaseNormal_contDiffOn (h.raw.geometry n i) (h.raw.phase n i))
-    (h.raw.localized_smooth n i) (h.raw.normal n i)
-
-/-- The actual normalized vector-potential coefficient has a smooth zero
-extension too; smoothness of the bare phase normal off support is not used. -/
-theorem common_normal_smooth (n : ℕ) :
-    ContDiffOn ℝ ∞ (coefficient (a.background.radius n) (d.radialField n)
-      (fun _ => d.angular) (d.axialField s n) (a.background.phase n) (a.common.amplitude n)) Ω := by
-  let B := fun n (f : D → ComplexVector) => coefficient (a.background.radius n) (d.radialField n)
-    (fun _ => d.angular) (d.axialField s n) (a.background.phase n) f
-  have hmap {n : ℕ} {f g : D → ComplexVector} {x : D} (he : f =ᶠ[𝓝 x] g) :
-      B n f =ᶠ[𝓝 x] B n g := by
-    filter_upwards [he] with y hy
-    simp only [B, coefficient, hy]
-  change ContDiffOn ℝ ∞ (B n (a.common.amplitude n)) Ω
-  apply h.glue_smooth (fun n => B n (a.common.amplitude n))
-    (fun n i => B n ((a.localized i).amplitude n))
-  · exact fun n _ _ hi => hmap (a.common_amplitude_germ h.cells h.cutoff_support n hi)
-  · intro m x hi
-    simpa only [B, coefficient_zero] using hmap (n := m) (a.common_zero_germs h.cells h.cutoff_support hi).1
-  · exact h.native_normal_smooth
-  · intro m i x hz
-    simpa only [B, coefficient_zero] using hmap (n := m) hz
-
-theorem native_corrected_smooth (n : ℕ) (i : I) :
-    ContDiffOn ℝ ∞ ((a.corrected s d i).amplitude n) (Ω ∩ h.patch n i) := by
-  have G := h.raw.geometry n i
-  have hc := cylindricalCurl_contDiffOn G.isOpen (G.radius_smooth.inv G.radius_ne)
-    G.radial_smooth G.angular_smooth G.axial_smooth (h.native_normal_smooth n i)
-  exact (h.raw.localized_smooth n i).add
-    ((hc.const_smul Complex.I).const_smul (1 / a.background.frequency n))
-
-theorem common_corrected_smooth (n : ℕ) :
-    ContDiffOn ℝ ∞ ((a.commonCorrected s d).amplitude n) Ω := by
-  apply h.glue_smooth (a.commonCorrected s d).amplitude (fun n i => (a.corrected s d i).amplitude n)
-  · exact fun n _ _ hi => a.commonCorrected_amplitude_germ h.cells h.cutoff_support s d n hi
-  · exact fun _ _ hi => a.commonCorrected_zero_germ h.cells h.cutoff_support s d hi
-  · exact h.native_corrected_smooth
-  · exact fun _ _ _ hz => (LocalizedCurlRealization.native_zero_germs a s d hz).2.1
-
-/-- Locally finite native zero germs give a zero germ for the common
-corrected amplitude, even if the phase or normal is singular at this point. -/
-theorem common_zero_germ {n : ℕ} {x : D}
-    (hz : ∀ i, x ∈ h.cells.carrier n i →
-      (a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0) :
-    (a.commonCorrected s d).amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
-  classical
-  by_cases hi : ∃ i, x ∈ h.cells.carrier n i
-  · obtain ⟨i, hi⟩ := hi
-    exact (a.commonCorrected_amplitude_germ h.cells h.cutoff_support s d n hi).trans
-      (LocalizedCurlRealization.native_zero_germs a s d (hz i hi)).2.1
-  · exact a.commonCorrected_zero_germ h.cells h.cutoff_support s d (not_exists.mp hi)
-
-theorem common_velocity_zero_germ {n : ℕ} {x : D}
-    (hz : ∀ i, x ∈ h.cells.carrier n i →
-      (a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0) :
-    vectorMode (a.background.frequency n) (a.background.phase n)
-      ((a.commonCorrected s d).amplitude n) =ᶠ[𝓝 x] fun _ => 0 := by
-  filter_upwards [h.common_zero_germ hz] with y hy
-  ext j
-  simp only [vectorMode, mode, hy, Pi.zero_apply, zero_mul]
 
 end NativeData
 
@@ -308,54 +204,7 @@ structure ModalSmooth (t : ℕ → TangentData P ProblemStatement.Space)
     (synthesisColumn (copyFrame (frame n) (g n) k) i) (neighborhood n k ×ˢ interval n)
   current_slot : ∀ n k x, x ∈ neighborhood n k → ((g n).coordinates k x.2).2 ∈ Ioo 0 (L n)
 
-theorem ModalSmooth.copySolve_smooth
-    {t : ℕ → TangentData P ProblemStatement.Space} {harmonic : ℤ}
-    {g : ℕ → Geometry} {L : ℕ → ℝ} {Ω : Set (P × Plane)}
-    {C : ℕ → Frequency → Set (P × Plane)} (h : ModalSmooth t harmonic g L Ω C)
-    (hL : ∀ n, 0 < L n) (n : ℕ) (k : Frequency) :
-    ContDiffOn ℝ ∞ ((t n).linearData.copySolve (g n) (hL n).le k) (Ω ∩ C n k) :=
-  (copySolve_contDiffOn_from_modal (h.frame n) (t n) harmonic (g n) k (hL n)
-    (h.open_neighborhood n k) (h.open_interval n) (h.contains_interval n) (h.bridge n k)
-    (h.coefficient n k) (h.forcing n k) (h.columns n k) (h.current_slot n k)).mono
-      (h.contains n k)
-
-theorem complexCopy_smooth
-    {t : ℕ → TangentData P ProblemStatement.Space} {source : ℕ → P × Plane → ComplexVector}
-    {harmonic : ℤ} {g : ℕ → Geometry} {L : ℕ → ℝ} {Ω : Set (P × Plane)}
-    {C : ℕ → Frequency → Set (P × Plane)}
-    (hr : ModalSmooth (fun n => realData (t n) (source n)) harmonic g L Ω C)
-    (hi : ModalSmooth (fun n => imagData (t n) (source n)) harmonic g L Ω C)
-    (hL : ∀ n, 0 < L n) (n : ℕ) (k : Frequency) :
-    ContDiffOn ℝ ∞ (complexCopyVelocity (t n) (source n) (g n) (hL n).le k) (Ω ∩ C n k) := by
-  have hreal := complexify.contDiff.comp_contDiffOn (hr.copySolve_smooth hL n k)
-  have himag := complexify.contDiff.comp_contDiffOn (hi.copySolve_smooth hL n k)
-  have hc := hreal.add (himag.const_smul Complex.I)
-  simp only [Function.comp_def] at hc ⊢
-  exact hc
-
 end Modal
-
-/-- The actual signed quotient is smooth from its matrix, target, request,
-mask and homogeneous fundamental, on the strict covariance cone. -/
-theorem signed_coefficients_smooth (s : StripData D) (d : GraphDirections D)
-    (a : WaveCoefficients D) (H : ℕ → D → SignedWaveUpdate.Mat2)
-    (T R : ℕ → D → SignedWaveUpdate.Vec2) (mask : ℕ → D → ℝ)
-    (v Ndot : ℕ → D → ProblemStatement.Space)
-    (A : ℕ → D → ProblemStatement.Space →L[ℝ] ProblemStatement.Space)
-    (j : Fin 2) (n : ℕ) {Ω : Set D}
-    (hH : ∀ i j, ContDiffOn ℝ ∞ (fun x => H n x i j) Ω)
-    (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T n x i) Ω)
-    (hR : ∀ i, ContDiffOn ℝ ∞ (fun x => R n x i) Ω)
-    (hm : ContDiffOn ℝ ∞ (mask n) Ω) (hv : ContDiffOn ℝ ∞ (v n) Ω)
-    (hc : ∀ x ∈ Ω, SmoothCovariance.StrictCone (H n x) (T n x)) :
-    ContDiffOn ℝ ∞ ((SignedWaveUpdate.coefficients a s d H T R mask v Ndot A j).amplitude n) Ω := by
-  have hnum := SmoothCovariance.contDiffOn_inverse_solution hH hR
-    (fun x hx => (hc x hx).det_ne_zero) j
-  have hden := SmoothCovariance.contDiffOn_amplitudes hH hT hc j
-  have hinc : ContDiffOn ℝ ∞ (fun x => SignedCovariance.increment (H n x) (T n x) (R n x) j) Ω :=
-    hnum.div (contDiffOn_const.mul hden)
-      (fun x hx => mul_ne_zero (by norm_num) ((hc x hx).amplitudes_pos j).ne')
-  exact complexify.contDiff.comp_contDiffOn ((contDiffOn_const.mul hinc |>.mul hm).smul hv)
 
 /-! ## One actual mode on the full physical slow domain -/
 
@@ -412,51 +261,6 @@ variable {a : CopyData D I} {s : StripData D} {d : GraphDirections D}
     {U : LocalSignedRequest.SlowRegion coord} (h : ModeData a s d e U r₀ r₁)
 
 include h
-
-theorem smooth : WaveStateRegularity.AngularSmooth
-    (PhysicalMeanDomain.slowDomain U.carrier) (modeOscillation a s d e) := by
-  intro n i
-  have hs := (h.native.common_velocity_smooth n).comp e.contDiff.contDiffOn
-    (show MapsTo e (fullDomain U) (nativeDomain e U) from fun x hx => by
-      simpa only [nativeDomain, mem_preimage, e.symm_apply_apply] using hx)
-  exact Complex.reCLM.contDiff.comp_contDiffOn
-    ((ContinuousLinearMap.proj i : ComplexVector →L[ℝ] ℂ).contDiff.comp_contDiffOn hs)
-
-theorem periodic : CorrectionStep.OscillationPeriodic U.carrier (modeOscillation a s d e) := by
-  intro n R t ht θ Y k
-  have hx : e ((R, (t, Y)), θ) ∈ nativeDomain e U := by
-    simpa only [nativeDomain, mem_preimage, e.symm_apply_apply, fullDomain,
-      HarmonicResidual.liftDomain, mem_prod, mem_univ, and_true,
-      PhysicalMeanDomain.slowDomain, Set.mem_ofPred_eq] using ht
-  have hp := common_velocity_translation a s d (nativeDomain_open e U) n
-    (h.radius_deck n k) (h.radial_deck n k) (h.phase_deck n k)
-    (common_amplitude_translation a n (h.reindex n k)
-      (h.cutoff_deck n k) (h.amplitude_deck n k)) (e ((R, (t, Y)), θ)) hx
-  have he : e ((R, (t, Y + ((k.1 : ℝ), (k.2 : ℝ)))), θ) =
-      e ((R, (t, Y)), θ) + e (deckShift k) := by
-    rw [← map_add]
-    congr 1
-    simp only [deckShift, Prod.add_def, add_zero]
-  funext i
-  change (vectorMode _ _ _ (e ((R, (t, Y + ((k.1 : ℝ), (k.2 : ℝ)))), θ)) i).re = _
-  rw [he, hp]
-  rfl
-
-theorem support : WaveStateRegularity.WaveSupport U r₀ r₁ (modeOscillation a s d e) := by
-  intro n θ i x hx hn
-  by_contra hout
-  have hz := (h.native.common_velocity_zero_germ (h.radial_zero n (x, θ) hx hout)).self_of_nhds
-  apply hn
-  change (vectorMode _ _ _ (e (x, θ)) i).re = 0
-  rw [hz]
-  rfl
-
-theorem regular :
-    WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier)
-      (modeOscillation a s d e) ∧
-    CorrectionStep.OscillationPeriodic U.carrier (modeOscillation a s d e) ∧
-    WaveStateRegularity.WaveSupport U r₀ r₁ (modeOscillation a s d e) :=
-  ⟨h.smooth, h.periodic, h.support⟩
 
 end ModeData
 
@@ -523,32 +327,6 @@ noncomputable def particularCopyData {ι : Type} (p : CycleParameters ι)
     (StateReindex.blockCoefficients cycleAssoc.symm (v.gaussian l))
     (StateReindex.blockCoefficients cycleAssoc.symm (v.aliasCoefficients l)) j
 
-/-- Deck covariance of the actual Volterra coefficient follows from
-periodicity of its incoming residual coefficient, with the same anchor. -/
-theorem particular_amplitude_deck {ι : Type} (p : CycleParameters ι)
-    (v : CycleCoefficients ι) (c : Context Point) (u : State Point) (l : ι) (j : ℤ)
-    (n : ℕ) (k m : TorusInverse.Frequency) (x : ParticularSpace)
-    (hp : CommonCoverSolve.PeriodicAt ((particularCopyData p v c u l j).source n) x.1) :
-    (particularCopyData p v c u l j).amplitude n
-      (k + CommonCoverSolve.coverIndex ((p.particular l).geometry n).gap m)
-      (x.1, x.2 + TorusAverages.latticePoint m) =
-        (particularCopyData p v c u l j).amplitude n k x := by
-  exact complexCopyVelocity_deck _ _ _ ((p.particular l).length_pos n).le k m x.1 hp x.2
-
-theorem particular_cutoff_deck {ι : Type} (p : CycleParameters ι)
-    (v : CycleCoefficients ι) (c : Context Point) (u : State Point) (l : ι) (j : ℤ)
-    (n : ℕ) (k m : TorusInverse.Frequency) (x : ParticularSpace) :
-    (particularCopyData p v c u l j).cutoff n
-      (k + CommonCoverSolve.coverIndex ((p.particular l).geometry n).gap m)
-      (x.1, x.2 + TorusAverages.latticePoint m) =
-        (particularCopyData p v c u l j).cutoff n k x := by
-  change (p.particular l).cutoff n
-    (((p.particular l).geometry n).coordinates
-      (k + CommonCoverSolve.coverIndex ((p.particular l).geometry n).gap m)
-        (x.2 + TorusAverages.latticePoint m)) = _
-  rw [CommonCoverSolve.Geometry.coordinates_deck]
-  rfl
-
 /-- This representation is derived from the actual angle-lifted Volterra
 solve and the original carrier. No equality of completed output fields is
 an assumption. -/
@@ -614,27 +392,6 @@ structure ParticularData {ι : Type} (p : CycleParameters ι) (v : CycleCoeffici
   radial_angular : ∀ l n, Invariant (((0 : CycleSlow), 1), (0 : TorusInverse.Plane))
     ((p.particular l).directions.radialField n)
   frequency : ∀ l n, (v.blocks l).frequency n ≠ 0
-
-theorem ParticularData.block_regular {ι : Type} {p : CycleParameters ι} {v : CycleCoefficients ι}
-    {c : Context Point} {u : State Point} {coord r₀ r₁ : ℝ}
-    {U : LocalSignedRequest.SlowRegion coord} (h : ParticularData p v c u U r₀ r₁) (l : ι) :
-    WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier)
-      (p.particularBlock v c u l).oscillation ∧
-    OscillationPeriodic U.carrier (p.particularBlock v c u l).oscillation ∧
-    WaveStateRegularity.WaveSupport U r₀ r₁ (p.particularBlock v c u l).oscillation := by
-  rw [particularBlock_eq_modes p v c u l (h.radius_angular l) (h.radial_angular l) (h.frequency l)]
-  exact finset_regular _ _ (fun j hj => (h.mode l j hj).regular)
-
-theorem ParticularData.regular {ι : Type} {p : CycleParameters ι} {v : CycleCoefficients ι}
-    {c : Context Point} {u : State Point} {coord r₀ r₁ : ℝ}
-    {U : LocalSignedRequest.SlowRegion coord} (h : ParticularData p v c u U r₀ r₁) :
-    WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier)
-      (p.particularVelocity v c u) ∧
-    OscillationPeriodic U.carrier (p.particularVelocity v c u) ∧
-    WaveStateRegularity.WaveSupport U r₀ r₁ (p.particularVelocity v c u) :=
-  ⟨finite_smooth _ _ (fun l => (h.block_regular l).1),
-    finite_periodic _ _ (fun l => (h.block_regular l).2.1),
-    finite_support _ _ (fun l => (h.block_regular l).2.2)⟩
 
 end ParticularCycle
 
@@ -727,47 +484,6 @@ theorem block_eq_mode :
 
 end SignedAngles
 
-/-- The existing native angular inputs imply the smaller qualitative
-record. Their quantitative-domain smoothness field is not extended or used. -/
-noncomputable def signedAngles_of_inputs (p : PeriodizedSignedParameters Point I) (s : StripData Point)
-    (request : ℕ → Cylinder → SignedWaveUpdate.Vec2) (m : ℕ → ℝ) (i₀ : I)
-    (hθ : p.directions.angular = ((0 : Point), 1))
-    (hf : ∀ n, p.base.frequency n * m n = (p.angularFrequency n : ℝ))
-    (h : ∀ i, SignedWaveUpdate.AngularInputs (HarmonicWaveInteraction.productStrip s)
-      p.directions p.base (p.matrix i) (p.target i) request (p.mask i) (p.fundamental i)
-        (p.normalMotion i) (p.action i) (p.cutoff i) m) : SignedAngles p s request := by
-  refine ⟨m, ?_, ?_, ?_, hf, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    have he := (h i₀).radius n
-    simp only [hθ] at he
-    exact he
-  · intro n; simpa only [hθ] using (h i₀).radialField n
-  · intro n; simpa only [hθ] using (h i₀).phase n
-  · intro i n
-    have he := (h i).matrix n
-    simp only [hθ] at he
-    exact he
-  · intro i n
-    have he := (h i).primary_target n
-    simp only [hθ] at he
-    exact he
-  · intro n
-    have he := (h i₀).signed_target n
-    simp only [hθ] at he
-    exact he
-  · intro i n
-    have he := (h i).mask n
-    simp only [hθ] at he
-    exact he
-  · intro i n
-    have he := (h i).fundamental n
-    simp only [hθ] at he
-    exact he
-  · intro i n
-    have he := (h i).cutoff n
-    simp only [hθ] at he
-    exact he
-
 /-- All fields use the literal post-particular request.  The old state,
 profile, and native data are not reselected. -/
 structure SignedData {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
@@ -778,48 +494,7 @@ structure SignedData {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients
       (LinearIsometryEquiv.refl ℝ Cylinder) U r₀ r₁
   angles : ∀ l, SignedAngles (p.signed l) p.strip (p.signedRequest v c u)
 
-theorem SignedData.block_regular {ι : Type} {p : CycleParameters ι} {v : CycleCoefficients ι}
-    {c : Context Point} {u : State Point} {coord r₀ r₁ : ℝ}
-    {U : LocalSignedRequest.SlowRegion coord} (h : SignedData p v c u U r₀ r₁) (l : ι) :
-    WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier)
-      (p.signedBlock v c u l).oscillation ∧
-    OscillationPeriodic U.carrier (p.signedBlock v c u l).oscillation ∧
-    WaveStateRegularity.WaveSupport U r₀ r₁ (p.signedBlock v c u l).oscillation := by
-  unfold CycleParameters.signedBlock
-  rw [(h.angles l).block_eq_mode]
-  exact (h.mode l).regular
-
-theorem SignedData.regular {ι : Type} {p : CycleParameters ι} {v : CycleCoefficients ι}
-    {c : Context Point} {u : State Point} {coord r₀ r₁ : ℝ}
-    {U : LocalSignedRequest.SlowRegion coord} (h : SignedData p v c u U r₀ r₁) :
-    WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier)
-      (p.signedVelocity v c u) ∧
-    OscillationPeriodic U.carrier (p.signedVelocity v c u) ∧
-    WaveStateRegularity.WaveSupport U r₀ r₁ (p.signedVelocity v c u) :=
-  ⟨finite_smooth _ _ (fun l => (h.block_regular l).1),
-    finite_periodic _ _ (fun l => (h.block_regular l).2.1),
-    finite_support _ _ (fun l => (h.block_regular l).2.2)⟩
-
 end SignedCycle
-
-/-- The qualitative oscillation fields of the actual next cycle state.
-The intervening temporal, rank, and pressure-refresh operations preserve the
-same oscillation by the literal recurrence. -/
-theorem next_regular {ι : Type} {p : CorrectionStep.CycleParameters ι}
-    {v : CorrectionStep.CycleCoefficients ι} {c : Context Point} {u : State Point}
-    {coord r₀ r₁ : ℝ} {U : LocalSignedRequest.SlowRegion coord}
-    (hp : ParticularData p v c u U r₀ r₁) (hs : SignedData p v c u U r₀ r₁)
-    (hu : WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier) u.oscillation)
-    (hper : CorrectionStep.OscillationPeriodic U.carrier u.oscillation)
-    (hsup : WaveStateRegularity.WaveSupport U r₀ r₁ u.oscillation) :
-    WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier)
-      (p.next v c u).oscillation ∧
-    CorrectionStep.OscillationPeriodic U.carrier (p.next v c u).oscillation ∧
-    WaveStateRegularity.WaveSupport U r₀ r₁ (p.next v c u).oscillation := by
-  rw [p.next_oscillation]
-  exact ⟨(hu.add hp.regular.1).add hs.regular.1,
-    (hper.add hp.regular.2.1).add hs.regular.2.1,
-    (hsup.add hp.regular.2.2).add hs.regular.2.2⟩
 
 /-! ## Moving radial edges of the literal coefficients
 
@@ -862,29 +537,6 @@ theorem literal_moving_regular {Ω : Set D} (hΩ : IsOpen Ω) {ρ : D → ℝ}
     exact he hy
   rw [← jets_eq_of_germ hg n]
   exact iteratedFDeriv_extension_edge hΩ hρ ha hab hcL hcR hf hB n hx hedge
-
-/-- Apply the already proved native Gaussian derivative estimates to the
-same literal coefficient. The constants are those in the native estimates;
-no full-domain estimate or output smoothness is assumed. -/
-theorem literal_native_regular {J : Type} {V : PrimaryCopyBounds.JetDomain J D}
-    {Ω : Set D} (hΩ : IsOpen Ω) {ρ : D → ℝ} (hρ : ContDiffOn ℝ ∞ ρ Ω)
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    {A S : J → ℝ} {P : J → D → ℝ} {f : J → D → E}
-    (hf : PrimaryCopyBounds.NativeJets V
-      (fun i x => A i * Real.sqrt (flatWeight ρ a b cL cR x) * P i x) f)
-    (hA : ∀ i, 0 ≤ A i) (hS : ∀ i, 1 ≤ S i)
-    (hP : ∀ i, ContinuousOn (P i) Ω) (hP0 : ∀ i x, x ∈ Ω → 0 ≤ P i x)
-    (hdom : ∀ i, windowDomain Ω ρ a b ⊆ V.carrier i)
-    (q : ℕ) (hG : ∀ i x, x ∈ windowDomain Ω ρ a b →
-      V.growth i x ≤ S i * edgeGrowth ρ a b x ^ q)
-    (hz : ∀ i x, x ∈ Ω → x ∉ window ρ a b → f i x = 0) :
-    ∀ i, ContDiffOn ℝ ∞ (f i) Ω ∧
-      ∀ n x, x ∈ Ω → (ρ x = a ∨ ρ x = b) → iteratedFDeriv ℝ n (f i) x = 0 := by
-  intro i
-  have hB := boundaryControls_of_majorants hΩ hρ (hP i) ha hab hcL hcR
-    (native_jet_majorant hf hA hS hP0 hdom q hG i)
-  exact literal_moving_regular hΩ hρ ha hab (half_pos hcL) (half_pos hcR)
-    ((hf.smooth i).mono (hdom i)) hB (hz i)
 
 end RadialEdges
 
