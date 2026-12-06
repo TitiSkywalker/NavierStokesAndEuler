@@ -12,4 +12,3 @@ warning: ComparatorChallenges/Euler.lean:85:8: declaration uses `sorry`
 warning: ComparatorChallenges/Euler.lean:170:8: declaration uses `sorry`
 Build completed successfully (11350 jobs).
 postbuild rc=0 sorry=4
-guard diff rc=0

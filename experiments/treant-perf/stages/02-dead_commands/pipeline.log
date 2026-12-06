@@ -1,44 +1,40 @@
-[2026-12-03T12:47:06Z INFO  treant_optim::base] extract plan: dead_commands: asks forest (core,occurrences,needs); a cache miss extracts forest (core,occurrences,needs)
-[2026-12-03T12:47:06Z INFO  treant_optim::pipeline] == dead_commands (step 1/1)
-[2026-12-03T12:47:07Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/Treant/local/ns-e2e2/work (forest (core,occurrences,needs))
-[2026-12-03T12:47:07Z INFO  treant_project::builder] lake build (default targets)
-[2026-12-03T12:47:15Z INFO  treant_project::builder] import graph: 2585 files
-[2026-12-03T12:47:15Z INFO  treant_lean::toolchain] compiling the extractor for leanprover/lean4:v4.34.0-rc2 (once) in /data/liguchan/.cache/treant/extract/leanprover_lean4_v4.34.0-rc2-6f3dad8abe54/.staging
-[2026-12-03T12:47:27Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs)): 0 files unchanged, 2585 to extract
-[2026-12-03T12:51:17Z INFO  treant_lean::extractor] Extracted 2585 files in 230.5s (sum of per-file times 31394.1s, speedup 136.19x on 256 workers)
-[2026-12-03T12:51:18Z INFO  treant_project::builder] forest: 50275 declarations, 529235 edges
-[2026-12-03T12:51:18Z INFO  treant_optim_project::dead_command] dead commands: lake build (0 files edited, round 0)
-[2026-12-03T12:51:18Z INFO  treant_lean::cmd] lake build skipped in /data/liguchan/Lean/Treant/local/ns-e2e2/work: the last green build saw these sources
-[2026-12-03T12:51:18Z INFO  treant_optim::base] dead_commands     ok        0 files      252s  0/0 inert commands removed in 0 files
-[2026-12-03T12:51:18Z INFO  treant_optim::optimizer] 
-    workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
-    dead_commands     ok        0 files      252s  0/0 inert commands removed in 0 files
-workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
-dead_commands     ok        0 files      252s  0/0 inert commands removed in 0 files
-summary: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/summary.md
-	Command being timed: "./treant-047a613 optimize --config optimize.toml --copy-build -w 256 --step dead_commands --report stages/02-dead_commands/report-full.json"
-	User time (seconds): 26211.05
-	System time (seconds): 3107.29
-	Percent of CPU this job got: 10504%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:39.10
+[2026-12-05T12:54:50Z INFO  treant_optim::base] extract plan: dead_commands: asks forest (core,occurrences,needs); a cache miss extracts forest (core,occurrences,needs)
+[2026-12-05T12:54:50Z INFO  treant_optim::pipeline] == dead_commands (step 1/1)
+[2026-12-05T12:54:50Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/Treant/local/ns-e2e3/work (forest (core,occurrences,needs))
+[2026-12-05T12:54:50Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-05T12:54:58Z INFO  treant_project::builder] import graph: 2585 files
+[2026-12-05T12:54:59Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs)): 0 files unchanged, 2585 to extract
+[2026-12-05T13:00:00Z INFO  treant_lean::extractor] Extracted 2585 files in 301.8s (sum of per-file times 46527.6s, speedup 154.17x on 256 workers)
+[2026-12-05T13:00:01Z INFO  treant_project::builder] forest: 50275 declarations, 529235 edges
+[2026-12-05T13:00:01Z INFO  treant_optim_project::dead_command] dead commands: lake build (0 files edited, round 0)
+[2026-12-05T13:00:01Z INFO  treant_lean::cmd] lake build skipped in /data/liguchan/Lean/Treant/local/ns-e2e3/work: the last green build saw these sources
+[2026-12-05T13:00:01Z INFO  treant_optim::base] dead_commands     ok        0 files      312s  0/0 inert commands removed in 0 files
+[2026-12-05T13:00:02Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/Treant/local/ns-e2e3/work
+    dead_commands     ok        0 files      312s  0/0 inert commands removed in 0 files
+workspace: /data/liguchan/Lean/Treant/local/ns-e2e3/work
+dead_commands     ok        0 files      312s  0/0 inert commands removed in 0 files
+summary: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/summary.md
+	Command being timed: "/data/liguchan/Lean/Treant/local/ns-e2e3/treant-32e0328 optimize --config optimize.toml --step dead_commands --copy-build -w 256 --report /data/liguchan/Lean/Treant/local/ns-e2e3/stages/02-dead_commands/report-full.json"
+	User time (seconds): 24776.80
+	System time (seconds): 20735.38
+	Percent of CPU this job got: 13120%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:46.87
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 11029660
+	Maximum resident set size (kbytes): 10971456
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 2787
-	Minor (reclaiming a frame) page faults: 275003967
-	Voluntary context switches: 12994197
-	Involuntary context switches: 12701551
+	Major (requiring I/O) page faults: 8988
+	Minor (reclaiming a frame) page faults: 288480978
+	Voluntary context switches: 12612056
+	Involuntary context switches: 16315633
 	Swaps: 0
-	File system inputs: 2759176
-	File system outputs: 5426024
+	File system inputs: 534632
+	File system outputs: 4918512
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
 	Page size (bytes): 4096
 	Exit status: 0
-treant rc=0
-empty patch: det_cost skipped
-STAGE-DONE

@@ -1,1 +1,1 @@
-files=2571 lines=478698 bytes=24470051 decls=37523 theorems=27028
+files=2571 lines=478668 bytes=24467494 decls=37524 theorems=27028

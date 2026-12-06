@@ -1,1 +1,1 @@
-/data/liguchan/Lean/projects/NavierStokesAndEuler-fork: 2659 modules, total 6.7106e+13 instructions:u over 2656; 3 failed under sync elaboration (excluded): Euler.PacketJoinedResidualFields, Euler.PacketResidualTailActual, Euler.PacketSourceResidualFields
+/data/liguchan/Lean/projects/NavierStokesAndEuler-fork: 2659 modules, total 6.7107e+13 instructions:u over 2656; 3 failed under sync elaboration (excluded): Euler.PacketJoinedResidualFields, Euler.PacketResidualTailActual, Euler.PacketSourceResidualFields

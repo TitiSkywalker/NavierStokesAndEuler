@@ -1,7 +1,7 @@
 {
- "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e3/work",
  "treant": "treant-rs 0.1.0",
- "config_hash": "6e1039c36dc909b9767f5e6e15534190a07e60ca0cc0fc3120a70cef1ddba848",
+ "config_hash": "3d9ea950da8497ae683b4ae8f376ecd8bffaf2b3b162858ce71670cbd3aafeff",
  "steps": [
   {
    "name": "dead_theorems",
@@ -12693,7 +12693,7 @@
     "unlocalized": []
    },
    "error": null,
-   "seconds": 435.584004314,
+   "seconds": 532.211097265,
    "builds": 3,
    "lines_removed": 140456,
    "lines_added": 64

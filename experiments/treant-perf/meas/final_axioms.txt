@@ -1,10 +1,10 @@
 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
-/data/liguchan/tmp/ax-LV5OAG.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
-/data/liguchan/tmp/ax-LV5OAG.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+/data/liguchan/tmp/ax-TJEucl.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+/data/liguchan/tmp/ax-TJEucl.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
 rc=1 module=NavierStokes.ComparatorSolution
-/data/liguchan/tmp/ax-DZNhXT.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
-/data/liguchan/tmp/ax-DZNhXT.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+/data/liguchan/tmp/ax-bFbEjt.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+/data/liguchan/tmp/ax-bFbEjt.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
 rc=1 module=Euler.Solution
@@ -13,11 +13,11 @@ rc=1 module=Euler.Solution
  sorryAx,
  Classical.choice,
  Quot.sound]
-/data/liguchan/tmp/ax-hRk50m.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
-/data/liguchan/tmp/ax-hRk50m.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
+/data/liguchan/tmp/ax-4OVpqu.lean:4:14: error(lean.unknownIdentifier): Unknown constant `Euler.euler_breakdown_R3`
+/data/liguchan/tmp/ax-4OVpqu.lean:5:14: error(lean.unknownIdentifier): Unknown constant `Euler.exists_compact_smooth_euler_singularity`
 rc=1 module=ComparatorChallenges.NavierStokes
-/data/liguchan/tmp/ax-dm3Tdr.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
-/data/liguchan/tmp/ax-dm3Tdr.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
+/data/liguchan/tmp/ax-11iraW.lean:2:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_R3`
+/data/liguchan/tmp/ax-11iraW.lean:3:14: error(lean.unknownIdentifier): Unknown constant `NavierStokes.Comparator.navier_stokes_breakdown_periodic`
 'Euler.euler_breakdown_R3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
 rc=1 module=ComparatorChallenges.Euler

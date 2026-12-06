@@ -1,80 +1,85 @@
 # Treant performance run: how this tree was optimized
 
-> Treant is an optimizer for Lean projects. This fork holds its result on this project, one stage per branch (`treant/01`…`treant/10`), starting from `f9e8bc5`. Every number is instructions retired by Lean's own elaboration, measured module by module, so it does not depend on machine load.
+> Treant is an optimizer for Lean projects. This fork holds its result on this project, one stage per branch (`treant/01`…`treant/09`), starting from `f9e8bc5`. Every number is instructions retired by Lean's own elaboration, measured module by module, so it does not depend on machine load.
 
 ## Result
 
-**The optimized tree needs 21.20% fewer instructions and 2.7% less aggregated RSS to elaborate than `f9e8bc5`, with the same root statements and base axioms; the disk usage drops by 11.6%.**
+**The optimized tree needs 21.31% fewer instructions and 2.3% less aggregated RSS to elaborate than `f9e8bc5`, with the same root statements and base axioms; the disk usage drops by 11.7%.**
 
 | tree | instructions | peak RSS (p99 / max) | aggregated RSS | build disk |
 |---|---|---|---|---|
-| `f9e8bc5` (base) | 67.11T | 7.22 / 7.40 GiB | 10,057 GB | 9.57 GB |
-| **final (`treant/10-kernel`)** | **52.88T (−21.20%)** | **4.76 / 7.26 GiB** | **9,787 GB (−2.7%)** | **8.46 GB (−11.6%)** |
+| `f9e8bc5` (base) | 67.11T | 6.94 / 7.02 GiB | 9,557 GiB | 9.57 GB |
+| **final (`treant/09-instances`, from scratch)** | **52.81T (−21.31%)** | **4.53 / 6.93 GiB** | **9,334 GiB (−2.3%)** | **8.46 GB (−11.7%)** |
 
-Import loading falls 5.96% and elaboration 26.35%. The full build falls from 72.68T to 56.53T instructions (−22.22%).
+Import loading falls 16.84T → 15.83T (−5.96%) and elaboration 50.27T → 36.98T (−26.45%). Peak RSS is the largest peak resident set of a single module; aggregated RSS is the sum of every module's peak, each compiled alone, over the 2,568 modules present in both trees. The peak drops at the tail (p99 6.94 → 4.53 GiB) while the aggregate moves little (−2.3%), because most modules were never at the tail.
 
-Peak RSS is the largest peak resident set of a single module; aggregated RSS is the sum of every module's peak, each compiled alone, over the 2,568 modules present in both trees. The peak drops sharply at the tail (p99 7.22 → 4.76 GiB) while the aggregate moves little (−2.7%), because most modules were never at the tail: the large drops are concentrated in a few dozen modules.
-
-**How it is measured.** Each module is re-elaborated alone, on one thread, with synchronous elaboration (`lean -j1 -DElab.async=false` plus the lakefile options) against the tree's own compiled files, under `perf stat -e instructions:u`; peak RSS is that run's kernel-reported maximum (`wait4`), and the aggregated figure sums it over modules. Repeat runs agree within ±0.02%. Three Euler modules fail under synchronous elaboration in both trees (`PacketJoinedResidualFields`, `PacketResidualTailActual`, `PacketSourceResidualFields`) and are excluded everywhere.
+**How it is measured.** Each module is re-elaborated alone, on one thread, with synchronous elaboration (`lean -j1 -DElab.async=false` plus the lakefile options) against the tree's own compiled files, under `perf stat -e instructions:u`; peak RSS is that run's kernel-reported maximum (`wait4`), and the aggregated figure sums it over modules. Repeat runs agree within ±0.02%. Three Euler modules failed under synchronous elaboration in the base tree (`PacketJoinedResidualFields`, `PacketResidualTailActual`, `PacketSourceResidualFields`); they elaborate after the dead-code stages and are excluded from every total for like-for-like comparison. The from-scratch build of the final tree is green in 11,336 jobs, 56.48T instructions:u and 407 s at 256 threads (the base tree's from-scratch build measured 72.68T and 605 s at 128 threads in the earlier run on the same commit and toolchain).
 
 ## What was optimized
 
-Nine operations ran; `modularize` did not complete. Instructions are that step's own share of the whole-project cost.
+Nine operations ran; `modularize` was attempted and is not applied, and `kernel` is not in the pipeline any more. Instructions are the operation's share of the whole-project cost.
 
 | operation | what it does | edits | instructions | peak RSS | aggregated RSS | build disk |
 |---|---|---|---|---|---|---|
-| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | **−3.91%** | — | — | — |
-| dead_commands | deletes inert commands (`#check`, …) | none outside the roots | 0 | — | — | — |
-| dead_theorems | deletes theorems and definitions nothing kept reaches | 11,253 in 1,413 files | **−14.23%** | — | — | — |
-| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `grind` → `tauto`, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,016 edits in 684 files | **−3.07%** | — | — | — |
-| modularize | turns `NavierStokes` and `Euler` into `module` files | not included (see below) | — | — | — | — |
-| merge | folds thin wrapper modules into what they wrap | 13 wrappers | −0.12% | — | — | — |
-| imports | gives each file the exact set of imported modules it uses | 8,652 edits in 1,583 files | −0.57% | — | — | — |
-| dead_modules (second pass) | deletes what the import edits orphaned | 1 module | −0.02% | — | — | — |
-| instances | adds shortcut instances for slow, repeated typeclass searches | 2 shortcuts | −0.54% | — | — | — |
-| kernel | re-proves slowly checked `rfl`s | none above the threshold | 0 | 4.76 / 7.26 GiB | 9,787 GB | 8.46 GB (−11.6%) |
+| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | **−3.91%** | 7.02 GiB | 9,602 GiB | — |
+| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 0 | 7.02 GiB | 9,611 GiB | — |
+| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | **−14.27%** | 6.91 GiB | 9,537 GiB | — |
+| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | **−3.09%** | 6.91 GiB | 9,545 GiB | — |
+| modularize | would turn `NavierStokes` and `Euler` into `module` files | attempted, not applied (all or none; one file red) | 0 | — | — | — |
+| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 38 imports | −0.12% | 6.93 GiB | 9,515 GiB | — |
+| imports | gives each file the exact set of imported modules it uses | 8,652 edits in 1,583 files | −0.57% | 6.93 GiB | 9,340 GiB | — |
+| dead_modules (second pass) | deletes what the import edits orphaned | 1 module, 26 lines | −0.02% | 6.93 GiB | 9,332 GiB | — |
+| instances | adds shortcut instances for slow, repeated typeclass searches | 3 shortcuts in 3 files | **−0.62%** | 6.93 GiB | 9,333 GiB | — |
+| kernel | not run: the method is out of the pipeline (its remaining class is structurally unfixable; see Treant's `docs/methods/kernel.md`) | — | — | — | — | — |
+| **whole tree, after stage 09** | | | **52.81T (−21.31%)** | **4.53 / 6.93 GiB** | **9,334 GiB** | **8.46 GB (−11.7%)** |
 
-Memory and disk were measured at base and final only; base: peak RSS 7.22 / 7.40 GiB, aggregated 10,057 GB, disk 9.57 GB.
+The dominant operation is `dead_theorems` (−14.27%), then `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). Peak and aggregated RSS are the stage's tables over the modules common with base; build disk is the from-scratch trees only (base 9.57 GB → final 8.46 GB; `.setup.json` 7.89 → 7.12 GB, `.olean` 1.51 → 1.20 GB, `.ilean` 0.13 → 0.10 GB).
 
-The dominant operation is `dead_theorems` (−14.23%), then `dead_modules` (−3.91%) and `speedup_trials` (−3.07%). `imports` is small here because the project's headers are already narrow; on RH the same step was also small, and the structural `module` conversion is what moved memory there.
-
-**`modularize` is not in this run.** The step is all-or-none, and at run time the repair phase could not make the whole tree green, so it was left out. A later run with the improved repair converts the whole tree green with the same statements and axioms: whole-project instructions −0.39%, import loading −16.63%, elaboration +5.05% (the rise is the duplicate-not-import policy for three risky Euler files, `PacketForcingBounds`, `PacketKnownTermBounds`, `PacketKnownTermSums`), per-module peak RSS summed −43.8%. It is not part of the state table here.
+**`modularize` was attempted five times and is not applied.** The step is all or none, and at run time the repair fixed the earlier classes but the final build was still red on one file, `NavierStokes/ActualParticularStageControls.lean`: four exported `rfl` theorems whose unfolded definitions are already under `@[expose] public section`, where nothing is left to expose (the write-up is in Treant's `docs/todo/modularize-exported-defeq-visible-bodies.md`). It is recorded on branch `treant/05-modularize` as attempted, not applied; the tree there equals stage 04's.
 
 ## Per module
 
-2,397 of the 2,568 modules common to both trees got cheaper and 171 more expensive, +1.65e11 instructions in total.
+2,568 modules are common to both trees; 2,397 got cheaper and 171 more expensive, +0.164T instructions in total.
 
 | module | base | final | change |
 |---|---|---|---|
-| `NavierStokes.WholeDomainInitializationBounds` | 75.9G | 6.2G | −91.8% |
-| `NavierStokes.SharpCurrentParticularBounds` | 72.8G | 6.2G | −91.5% |
-| `Euler.MeanVelocityOperator` | 71.2G | 8.1G | −88.6% |
-| `NavierStokes.AxisInverseFactors` | 47.1G | 5.8G | −87.7% |
-| `NavierStokes.MeanResidual` | 56.0G | 7.2G | −87.1% |
-| `Euler.FrozenEvolutionGevrey` | 39.7G | 6.3G | −84.1% |
+| `Euler.EulerProof` | 1,726.7G | 1,205.1G | −30.2% |
+| `NavierStokes.ActualReferenceRebase` | 314.2G | 80.0G | −74.5% |
+| `NavierStokes.ShapedWaitBounds` | 194.8G | 36.1G | −81.5% |
+| `NavierStokes.CorrectionStep` | 288.2G | 145.6G | −49.5% |
+| `NavierStokes.ActivationCone` | 203.5G | 63.0G | −69.1% |
+| `NavierStokes.BasePhaseGeometry` | 163.7G | 61.9G | −62.2% |
 
 | module | base | final | change |
 |---|---|---|---|
 | `NavierStokes.RadialAlias` | 12.9G | 59.3G | +357.8% |
 | `NavierStokes.AxisProfile` | 14.0G | 50.0G | +258.2% |
-| `NavierStokes.ClosedIntervalCk` | 20.9G | 44.8G | +114.6% |
-| `NavierStokes.DiophantineGraph` | 13.2G | 26.2G | +98.2% |
+| `NavierStokes.ClosedIntervalCk` | 20.9G | 44.8G | +114.7% |
+| `NavierStokes.DiophantineGraph` | 13.2G | 26.2G | +98.1% |
 
 The rises are modules whose imports changed shape after the dead-code and merge stages; each still compiles in the same time order of magnitude, and the tree-wide total falls throughout.
 
 ## Verification
 
-- **Round trip.** The stage patches, applied in order to a fresh clone of `f9e8bc5`, reproduce this tree exactly.
-- **From-scratch build.** Green, 11,336 jobs.
+- **Round trip.** The stage patches, applied in order to a fresh clone of `f9e8bc5`, reproduce the work tree byte for byte (`ROUNDTRIP IDENTICAL`).
+- **From-scratch build.** Green, 11,336 jobs, 0 errors; 56.48T instructions:u, 407 s at 256 threads.
 - **Statement guard.** The four comparator theorems' statements are byte-equal to base: `NavierStokes.Comparator.navier_stokes_breakdown_R3`, `NavierStokes.Comparator.navier_stokes_breakdown_periodic`, `Euler.euler_breakdown_R3`, `Euler.exists_compact_smooth_euler_singularity`.
 - **Axioms.** `[propext, Classical.choice, Quot.sound]`, unchanged; `sorryAx` only in the two challenge modules, by design.
-- **`sorry`.** Four warnings, all in `ComparatorChallenges/`, exactly as in base.
-- **Size.** 2,659 → 2,571 files, 641,332 → 478,698 lines, 51,018 declarations before the run (−26.5%), theorems −29.9%.
+- **`sorry`.** Four warnings, all in `ComparatorChallenges/` (`Euler.lean` 197, 282; `NavierStokes.lean` 384, 391), exactly as in base.
+- **Size.** 2,659 → 2,571 files, 641,332 → 478,668 lines, 33.72 → 24.47 MB, 51,018 → 37,524 declarations, 38,554 → 27,028 theorems.
+
+## Reproduce
+
+The experiment artifacts (configs, per-step patches and reports, det tables, build/guard/axiom records, scripts) are in [`experiments/treant-perf/`](experiments/treant-perf/). Apply the patches in order on `f9e8bc5`:
+
+```
+for p in experiments/treant-perf/stages/*/changes.patch.gz; do zcat "$p" | git apply --whitespace=nowarn; done
+```
+
+Measure with `experiments/treant-perf/det_cost.py run <tree> <prefix> -w <cores>` and compare with `compare <base prefix> <prefix>`; the whole-tree split is `fulltotal.py`.
 
 ## Per-stage detail
 
-Branches `treant/baseline` and `treant/01`…`treant/10`, each with its own README: what it changed, its counts, its effect and the diff to its predecessor. There is no stage-5 branch.
-
-The experiment artifacts (per-step patches and reports, measurement tables, configs, scripts) are under `experiments/treant-perf/`.
+Branches `treant/baseline` (an empty marker on `f9e8bc5`) and `treant/01`…`treant/09`, each with its own README: what it changed, its counts, its effect and the diff to its predecessor. `treant/05-modularize` is the attempt that was undone and has no patch; there is no kernel branch.
 
 The project's original README is [here](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).

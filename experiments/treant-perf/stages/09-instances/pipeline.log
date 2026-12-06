@@ -1,34 +1,37 @@
-[2026-12-03T17:33:05Z INFO  treant_optim::base] extract plan: instances: asks nothing; a cache miss extracts nothing
-[2026-12-03T17:33:05Z INFO  treant_optim::pipeline] == instances (step 1/1)
-[2026-12-03T17:56:23Z INFO  treant_optim::base] instances         ok        2 files     1398s  2 modules with shortcuts (accept: 234.4G -> 193.3G instructions (-17.5%))
-[2026-12-03T17:56:23Z INFO  treant_optim::optimizer] 
-    workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
-    instances         ok        2 files     1398s  2 modules with shortcuts (accept: 234.4G -> 193.3G instructions (-17.5%))
-workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
-instances         ok        2 files     1398s  2 modules with shortcuts (accept: 234.4G -> 193.3G instructions (-17.5%))
-summary: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/summary.md
-	Command being timed: "./treant-21f3ece optimize --config optimize-imports.toml --copy-build -w 256 --step instances --report stages/09-instances/report-full.json"
-	User time (seconds): 19547.92
-	System time (seconds): 3564.08
-	Percent of CPU this job got: 1626%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 23:41.37
+[2026-12-06T02:22:08Z INFO  treant_optim::base] extract plan: instances: asks nothing; a cache miss extracts nothing
+[2026-12-06T02:22:08Z INFO  treant_optim::pipeline] == instances (step 1/1)
+[2026-12-06T02:22:08Z INFO  treant_optim_instance::instance::optimizer] 256 workers -> 150 lean runs at once by memory (603 GiB of MemAvailable); up to 3 rounds
+[2026-12-06T02:33:43Z INFO  treant_optim_instance::instance::optimizer] 22 anchors, 8 live: statements 153s, placement 15s, baselines 0s, judge 21s, together 53s
+[2026-12-06T02:47:27Z INFO  treant_optim_instance::instance::optimizer] ordered: 3 builds, 3 kept, 0 dropped
+[2026-12-06T02:54:54Z INFO  treant_optim_instance::instance::optimizer] 21 anchors, 6 live: statements 175s, placement 17s, baselines 0s, judge 24s, together 0s
+[2026-12-06T02:54:54Z INFO  treant_optim_instance::instance::optimizer] 2 rounds, 62 candidates in 1966s (11.0 lean cores mean); 256 workers -> 150 lean runs at once (memory), peak 128 GiB held
+[2026-12-06T02:55:17Z INFO  treant_optim::base] instances         ok        3 files     1989s  3 modules with shortcuts (accept: 374.7G -> 303.5G instructions (-19.0%)); 256 workers -> 150 lean runs at once (memory), peak 128 GiB held
+[2026-12-06T02:55:17Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/Treant/local/ns-e2e3/work
+    instances         ok        3 files     1989s  3 modules with shortcuts (accept: 374.7G -> 303.5G instructions (-19.0%)); 256 workers -> 150 lean runs at once (memory), peak 128 GiB held
+workspace: /data/liguchan/Lean/Treant/local/ns-e2e3/work
+instances         ok        3 files     1989s  3 modules with shortcuts (accept: 374.7G -> 303.5G instructions (-19.0%)); 256 workers -> 150 lean runs at once (memory), peak 128 GiB held
+summary: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/summary.md
+	Command being timed: "/data/liguchan/Lean/Treant/local/ns-e2e3/treant-2b7c4ef optimize --config optimize.toml --step instances --copy-build -w 256 --report /data/liguchan/Lean/Treant/local/ns-e2e3/stages/09-instances/report-full.json"
+	User time (seconds): 27194.47
+	System time (seconds): 4766.73
+	Percent of CPU this job got: 1575%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 33:49.25
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 10166480
+	Maximum resident set size (kbytes): 10088472
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 351
-	Minor (reclaiming a frame) page faults: 544129477
-	Voluntary context switches: 22941100
-	Involuntary context switches: 1683786
+	Major (requiring I/O) page faults: 416
+	Minor (reclaiming a frame) page faults: 653697165
+	Voluntary context switches: 24000226
+	Involuntary context switches: 3616897
 	Swaps: 0
-	File system inputs: 13728
-	File system outputs: 9896200
+	File system inputs: 12440
+	File system outputs: 16359448
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
 	Page size (bytes): 4096
 	Exit status: 0
-treant rc=0
-STAGE-DONE

@@ -1,0 +1,24 @@
+2568 modules in common; excluded (fail under sync elaboration): Euler.PacketJoinedResidualFields, Euler.PacketResidualTailActual, Euler.PacketSourceResidualFields
+/data/liguchan/Lean/Treant/local/ns-e2e3/det/base: modules=2659 total=6.4173e+13 (+0.00%) imports=1.6153e+13 (+0.00%) elab=4.8019e+13 (+0.00%)
+/data/liguchan/Lean/Treant/local/ns-e2e3/det/final: modules=2571 total=5.2809e+13 (-17.71%) imports=1.5834e+13 (-1.97%) elab=3.6975e+13 (-23.00%)
+per-module peak RSS (single-thread, wait4 ru_maxrss) over the same modules:
+  /data/liguchan/Lean/Treant/local/ns-e2e3/det/base: max=7.02 GiB (NavierStokes) p50=3.75 GiB p99=6.94 GiB sum=9556.59 GiB (+0.00%)
+  /data/liguchan/Lean/Treant/local/ns-e2e3/det/final: max=6.93 GiB (Euler.Solution) p50=3.71 GiB p99=4.53 GiB sum=9333.78 GiB (-2.33%)
+top 16 changed modules, /data/liguchan/Lean/Treant/local/ns-e2e3/det/final vs /data/liguchan/Lean/Treant/local/ns-e2e3/det/base:
+  -5.2159e+11 (-30.21%)  Euler.EulerProof
+  -2.3417e+11 (-74.52%)  NavierStokes.ActualReferenceRebase
+  -1.5871e+11 (-81.48%)  NavierStokes.ShapedWaitBounds
+  -1.4256e+11 (-49.47%)  NavierStokes.CorrectionStep
+  -1.4052e+11 (-69.05%)  NavierStokes.ActivationCone
+  -1.0185e+11 (-62.21%)  NavierStokes.BasePhaseGeometry
+  -8.6695e+10 (-41.20%)  NavierStokes.PulseCone
+  -8.5302e+10 (-47.71%)  NavierStokes.TailCone
+  -8.4893e+10 (-27.00%)  NavierStokes.ActualCandidateConstruction
+  -8.3175e+10 (-48.34%)  NavierStokes.OutgoingEntranceCone
+  -7.6558e+10 (-59.21%)  Euler.MeanVariationalInverse
+  -6.9740e+10 (-91.81%)  NavierStokes.WholeDomainInitializationBounds
+  -6.8574e+10 (-48.56%)  Euler.PacketTimeWordGluing
+  -6.6546e+10 (-91.48%)  NavierStokes.SharpCurrentParticularBounds
+  -6.4775e+10 (-81.40%)  Euler.PacketSizeComparison
+  -6.3156e+10 (-88.65%)  Euler.MeanVelocityOperator
+only in /data/liguchan/Lean/Treant/local/ns-e2e3/det/base: 88 modules (Euler.BaseFirstPacketChoiceNoOptions, Euler.BaseFirstPacketEvolutionNoOptions, Euler.BaseInductionStageNoOptions, Euler.DevelopmentBridge, Euler.GevreyGeneratingDerivativesNoOptions, ...)

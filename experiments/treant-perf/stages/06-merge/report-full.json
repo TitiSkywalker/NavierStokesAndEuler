@@ -1,7 +1,7 @@
 {
- "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e3/work",
  "treant": "treant-rs 0.1.0",
- "config_hash": "59ab1b8fa9a9ceb01a7da198e8ff8e94c0c0358c9d1c88537fb61dfcfd77df05",
+ "config_hash": "b943507f16639db2442179679962798af14594122200438777fa5414a666649c",
  "steps": [
   {
    "name": "merge",
@@ -83,7 +83,7 @@
     "ok": true
    },
    "error": null,
-   "seconds": 3302.017519853,
+   "seconds": 917.868056815,
    "builds": 3,
    "lines_removed": 3498,
    "lines_added": 3552

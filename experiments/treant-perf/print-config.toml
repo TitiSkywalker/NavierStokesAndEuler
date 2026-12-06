@@ -1,0 +1,262 @@
+project = "/data/liguchan/Lean/projects/NavierStokesAndEuler-fork"
+work_dir = "/data/liguchan/Lean/Treant/local/ns-e2e3/work"
+roots = ["NavierStokes/ComparatorSolution.lean", "Euler/Solution.lean", "ComparatorChallenges/NavierStokes.lean", "ComparatorChallenges/Euler.lean"]
+keep = ["NavierStokes.Comparator.navier_stokes_breakdown_R3", "NavierStokes.Comparator.navier_stokes_breakdown_periodic", "Euler.euler_breakdown_R3", "Euler.exists_compact_smooth_euler_singularity"]
+only = []
+part_of = ""
+extract_cache = "/data/liguchan/.cache/treant-ns-e2e3"
+workers = "256"  # 256 cores
+copy_build = true
+line = "performance"
+steps = ["dead_modules", "dead_commands", "dead_theorems", "speedup_trials", "modularize", "merge", "imports", "dead_modules", "instances", "kernel"]
+stop_on_failure = false
+report = "/data/liguchan/Lean/Treant/local/ns-e2e3/report.json"
+
+[step.dead_modules]
+enabled = true
+build_timeout = 21600
+max_rounds = 10
+
+[step.dead_commands]
+enabled = true
+build_timeout = 21600
+
+[step.dead_theorems]
+enabled = true
+kinds = ["theorem", "def"]
+build_timeout = 21600
+max_rounds = 40
+
+[step.library_dups]
+enabled = false
+stage = ""
+only = []
+probe_mode = "server"
+heartbeats = 5000
+escalate = []
+import_heartbeats = 5000
+file_timeout = 3600
+side_goals = 1
+glue = []
+instances = true
+apply = true
+build_timeout = 21600
+
+[step.alias_merge]
+enabled = false
+only = []
+wrappers = true
+duplicates = true
+reverse = true
+library = false
+rounds = 3
+jobs = 0
+compile_cap = 30
+gate_ratio = 1.5
+max_ratio = 2.5
+gate_cap = 8
+timeout = 2400
+build_timeout = 21600
+
+[step.collapse]
+enabled = false
+only = []
+rounds = 4
+binder_collapse = true
+eliminate = true
+have_alias = true
+tuple_inline = true
+collapse_compiles = 25
+eliminate_compiles = 35
+alias_compiles = 10
+tuple_compiles = 6
+compile_cap = 80
+gate_cap = 16
+gate_ratio = 1.5
+max_ratio = 2.5
+jobs = 0
+timeout = 2400
+build_timeout = 21600
+
+[step.dead_haves]
+enabled = false
+stage = ""
+only = []
+build_timeout = 10800
+incr_snapshots = true
+
+[step.have_elim]
+enabled = false
+only = []
+rounds = 8
+compile_cap = 60
+gate_cap = 16
+gate_ratio = 1.5
+max_ratio = 2.5
+jobs = 0
+timeout = 2400
+build_timeout = 21600
+
+[step.local_rewrites]
+enabled = false
+only = []
+families = ["inline_haves", "unused_have", "redundant_line", "calc_rw", "skeleton", "subtree_closer", "golf"]
+jobs = 0
+compile_cap = 60
+gate_cap = 16
+gate_ratio = 1.5
+max_ratio = 2.5
+batch_size = 40
+skeleton_limit = 40
+subtree_limit = 8
+min_body = 40
+timeout = 2400
+build_timeout = 21600
+hashes = true
+theorems = []
+closers = ["simp", "simp_all", "simpa", "grind", "simp<;>grind", "aesop"]
+checker = "inproc"
+heartbeats = 0
+
+[step.proof_rules]
+enabled = false
+only = []
+precheck = true
+build_timeout = 21600
+extra_rules = []
+style = "explicit"
+
+[step.simp_hoist]
+enabled = false
+only = []
+min_uses = 3
+scoped = true
+resolve = true
+precheck = true
+jobs = 0
+compile_cap = 24
+gate_ratio = 1.5
+max_ratio = 2.5
+gate_cap = 8
+timeout = 2400
+build_timeout = 21600
+
+[step.text_rules]
+enabled = false
+only = []
+rules = ["simp_only", "mp", "by_exact", "cdot", "binder_types", "sig_binder_types", "open_prefix", "open_add", "rename_locals"]
+rename_style = "hA"
+rename_min_len = 4
+open_add_min_uses = 4
+open_add_max = 6
+theorem_to_lemma = false
+strip_comments = false
+docstrings = "keep"
+module_docs = "keep"
+precheck = ["binder_types", "sig_binder_types"]
+log_failures = false
+iterations = 4
+bisect_budget = 6
+jobs = 0
+compile_cap = 60
+gate_ratio = 1.5
+max_ratio = 2.5
+timeout = 2400
+build_timeout = 21600
+
+[step.proof_mutation]
+enabled = false
+mutations = []
+only = []
+min_heartbeats = 1200
+profile_timeout = 7200
+build_timeout = 10800
+precheck = true
+incr_snapshots = true
+
+[step.speedup_trials]
+enabled = true
+operators = []
+repeats = 3
+timeout_factor = 3.0
+timeout_extra = 60
+budget = 0
+file_budget = 3600
+min_share = 0.0
+only = []
+build_timeout = 21600
+precheck = true
+
+[step.modularize]
+enabled = true
+libraries = ["NavierStokes", "Euler"]
+build_timeout = 21600
+
+[step.merge]
+enabled = true
+shared = []
+build_timeout = 21600
+
+[step.imports]
+enabled = true
+kinds = []
+demote = true
+keep_order = true
+keep_downstream = []
+oracle = false
+predict = true
+build_timeout = 21600
+
+[step.instances]
+enabled = true
+top = 20
+max_rounds = 5
+
+[step.kernel]
+enabled = true
+top = 20
+max_rounds = 3
+
+# steps (run a slice with --from/--to, one step with --step)
+#  1. dead_modules
+#  2. dead_commands
+#  3. dead_theorems
+#  4. speedup_trials
+#  5. modularize:NavierStokes,Euler
+#  6. merge
+#  7. imports
+#  8. dead_modules
+#  9. instances
+# 10. kernel
+# extract plan (the components each step reads; a cache miss extracts the rest's too):
+#  1. dead_modules     - / core,occurrences,needs,accesses,tactics
+#  2. dead_commands    forest (core,occurrences,needs) / core,occurrences,needs,accesses,tactics
+#  3. dead_theorems    forest (core,occurrences,needs) / core,occurrences,needs,accesses,tactics
+#  4. speedup_trials   tactic_spans (core,occurrences,needs,tactics) / core,occurrences,needs,accesses,tactics
+#  5. modularize:NavierStokes,Euler - / imports (core,occurrences,needs,accesses)
+#  6. merge            forest (core,occurrences,needs) / imports (core,occurrences,needs,accesses)
+#  7. imports          imports (core,occurrences,needs,accesses) / imports (core,occurrences,needs,accesses)
+#  8. dead_modules     - / -
+#  9. instances        - / -
+# 10. kernel           - / -
+# config hash: 2a8a7e5e5a41bc524a3d422e0193dc52b136499d3caf2b5548c69afc6f28200b
+# methods and their sub-stages:
+#   dead_modules
+#   dead_commands
+#   dead_theorems
+#   library_dups: candidates, probe, collect, apply
+#   alias_merge
+#   collapse
+#   dead_haves: candidates, gate
+#   have_elim
+#   local_rewrites
+#   proof_rules
+#   simp_hoist
+#   text_rules
+#   proof_mutation: prune
+#   speedup_trials
+#   modularize
+#   merge
+#   imports
+#   instances
+#   kernel

@@ -1,7 +1,7 @@
 {
- "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e3/work",
  "treant": "treant-rs 0.1.0",
- "config_hash": "c0c8b4a0112c8dce33726f8f8976869d4b77c8565254fbad06a85173a6c892a4",
+ "config_hash": "ed8b2b58b907660f4a5e361106a14ea71f2b8dee87100c61860f9fb573ff932e",
  "steps": [
   {
    "name": "imports",
@@ -1543,7 +1543,7 @@
     "ok": true
    },
    "error": null,
-   "seconds": 1807.122628288,
+   "seconds": 1103.10829598,
    "builds": 3,
    "lines_removed": 2037,
    "lines_added": 5915

@@ -1,10 +1,10 @@
-# NS end-to-end run 2 (2026-12-03): user's fork, performance line, stage by stage.
+# NS end-to-end run 3 (2026-12-05): user's fork, performance line, stage by stage, with modularize.
 project = "/data/liguchan/Lean/projects/NavierStokesAndEuler-fork"
 work_dir = "work"
 roots = ["NavierStokes/ComparatorSolution.lean", "Euler/Solution.lean", "ComparatorChallenges/NavierStokes.lean", "ComparatorChallenges/Euler.lean"]
 keep = ["NavierStokes.Comparator.navier_stokes_breakdown_R3", "NavierStokes.Comparator.navier_stokes_breakdown_periodic", "Euler.euler_breakdown_R3", "Euler.exists_compact_smooth_euler_singularity"]
-extract_cache = "/data/liguchan/.cache/treant-ns-e2e2"
-workers = 128
+extract_cache = "/data/liguchan/.cache/treant-ns-e2e3"
+workers = 256
 copy_build = true
 line = "performance"
 steps = ["dead_modules", "dead_commands", "dead_theorems", "speedup_trials", "modularize", "merge", "imports", "dead_modules", "instances", "kernel"]
@@ -18,5 +18,6 @@ kinds = ["theorem", "def"]
 libraries = ["NavierStokes", "Euler"]
 
 [step.imports]
+predict = true
 oracle = false
 keep_order = true

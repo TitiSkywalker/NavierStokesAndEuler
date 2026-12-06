@@ -1,0 +1,106 @@
+ℹ [11205/11350] Replayed Euler.Solution
+info: Euler/Solution.lean:472:0: 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Euler/Solution.lean:474:0: 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [11207/11350] Replayed ComparatorChallenges.NavierStokes
+warning: ComparatorChallenges/NavierStokes.lean:273:8: declaration uses `sorry`
+warning: ComparatorChallenges/NavierStokes.lean:280:8: declaration uses `sorry`
+⚠ [11208/11350] Replayed ComparatorChallenges.Euler
+warning: ComparatorChallenges/Euler.lean:85:8: declaration uses `sorry`
+warning: ComparatorChallenges/Euler.lean:170:8: declaration uses `sorry`
+✔ [11210/11350] Built NavierStokes.CorrectionStep (13s)
+✔ [11211/11350] Built NavierStokes.ActualCycleExcluded (4.5s)
+✔ [11212/11350] Built NavierStokes.GaussianErrorNaturality (4.7s)
+✔ [11213/11350] Built NavierStokes.CyclePhysicalPrefixes (4.8s)
+✔ [11214/11350] Built NavierStokes.CycleStateCoherence (5.2s)
+✔ [11215/11350] Built NavierStokes.ActualWaveRegularity (5.8s)
+✔ [11216/11350] Built NavierStokes.ActualParticularRealization (1.5s)
+✔ [11217/11350] Built NavierStokes.CrossBasedMeanComposition (7.4s)
+✔ [11218/11350] Built NavierStokes.CorrectionInitialization (18s)
+✔ [11219/11350] Built NavierStokes.ActualMeanPotentialRealization (4.4s)
+✔ [11220/11350] Built NavierStokes.ActualPrimaryCovariance (7.1s)
+✔ [11221/11350] Built NavierStokes.ActualPrimaryCoherence (7.2s)
+✔ [11222/11350] Built NavierStokes.ActualPhaseDefect (9.4s)
+✔ [11223/11350] Built NavierStokes.ActualInitialCoherence (2.2s)
+✔ [11224/11350] Built NavierStokes.ActualInitialMeanEquation (6.6s)
+✔ [11225/11350] Built NavierStokes.ActualPrimaryDynamics (9.7s)
+✔ [11226/11350] Built NavierStokes.ActualPrimaryBounds (10s)
+✔ [11227/11350] Built NavierStokes.CycleMeanEquation (4.1s)
+✔ [11228/11350] Built NavierStokes.ActualSignedDynamics (4.7s)
+✔ [11229/11350] Built NavierStokes.ActualParticularBackground (5.1s)
+✔ [11230/11350] Built NavierStokes.InitialNativeRegularity (5.2s)
+✔ [11231/11350] Built NavierStokes.ActualInitialMean (5.4s)
+✔ [11232/11350] Built NavierStokes.ActualPhaseJetBounds (6.4s)
+✔ [11233/11350] Built NavierStokes.CorrectionAnalyticStep (8.0s)
+✔ [11234/11350] Built NavierStokes.ActualInitialExcluded (4.1s)
+✔ [11235/11350] Built NavierStokes.ActualCarrierGeometry (2.2s)
+✔ [11236/11350] Built NavierStokes.ActualInitialization (3.8s)
+✔ [11237/11350] Built NavierStokes.ActualSignedStageControls (11s)
+✔ [11238/11350] Built NavierStokes.ParticularPaddedBackground (5.0s)
+✔ [11239/11350] Built NavierStokes.ActualCarrierTransportBase (5.8s)
+✔ [11240/11350] Built NavierStokes.ActualPolarCoverage (5.9s)
+✔ [11241/11350] Built NavierStokes.ActualCycleGeometry (6.0s)
+✔ [11242/11350] Built NavierStokes.ActualCoreSupport (6.3s)
+✔ [11243/11350] Built NavierStokes.PhysicalStageSupport (6.6s)
+✔ [11244/11350] Built NavierStokes.ActualSignedCoherence (8.4s)
+✔ [11245/11350] Built NavierStokes.InitialPhysicalData (11s)
+✖ [11246/11350] Building NavierStokes.ActualParticularStageControls (6.2s)
+trace: .> LEAN_PATH=/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/Cli/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/batteries/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/Qq/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/aesop/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/proofwidgets/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/importGraph/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/plausible/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/lean4export/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/mathlib/.lake/build/lib/lean:/data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/packages/Comparator/.lake/build/lib/lean:/data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/build/lib/lean /data/liguchan/.elan/toolchains/leanprover--lean4---v4.34.0-rc2/bin/lean /data/liguchan/Lean/Treant/local/ns-e2e3/work/NavierStokes/ActualParticularStageControls.lean -o /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/build/lib/lean/NavierStokes/ActualParticularStageControls.olean -i /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/build/lib/lean/NavierStokes/ActualParticularStageControls.ilean -c /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/build/ir/NavierStokes/ActualParticularStageControls.c --setup /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/build/ir/NavierStokes/ActualParticularStageControls.setup.json --json
+error: NavierStokes/ActualParticularStageControls.lean:807:0: Not a definitional equality: the left-hand side
+  (data x (selectedLabel e q) j).amplitude (selectedBand e q) k
+is not definitionally equal to the right-hand side
+  (ParticularWaveBounds.complexCopyCoefficients (selectedBackground e x j u) (selectedTangent e x j u)
+        (selectedSource e x j u) (selectedGeometry e u) (fun x => k) (selectedLength e u) ⋯).amplitude
+    q
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: NavierStokes/ActualParticularStageControls.lean:815:0: Not a definitional equality: the left-hand side
+  (data x (selectedLabel e q) j).pressure (selectedBand e q) k
+is not definitionally equal to the right-hand side
+  (ParticularWaveBounds.complexCopyCoefficients (selectedBackground e x j u) (selectedTangent e x j u)
+        (selectedSource e x j u) (selectedGeometry e u) (fun x => k) (selectedLength e u) ⋯).pressure
+    q
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: NavierStokes/ActualParticularStageControls.lean:1169:0: Not a definitional equality: the left-hand side
+  (data x (selectedLabel e n) j).cutoff (selectedBand e n) k
+is not definitionally equal to the right-hand side
+  NativeCutoffJets.literalCutoff (selectedConstruction e) (selectedClock e) (selectedGeometry e)
+    (fun x x_1 => slots.radius) ⋯ u n k
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: NavierStokes/ActualParticularStageControls.lean:1296:0: Not a definitional equality: the left-hand side
+  jointRawBackground fun l => data x l j
+is not definitionally equal to the right-hand side
+  ActualParticularBackground.backgroundFamily (fun l => x.coefficients.blocks l) j
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+✔ [11278/11350] Built NavierStokes.LocalMeanPhysicalBounds (4.5s)
+✔ [11279/11350] Built NavierStokes.ActualCycleResidualBounds (5.5s)
+⚠ [11280/11350] Built NavierStokes.ActualSignedGaussianCoherence (2.4s)
+warning: NavierStokes/ActualSignedGaussianCoherence.lean:116:491: Variable name `x` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _x
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: NavierStokes/ActualSignedGaussianCoherence.lean:116:493: Variable name `x_1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _x_1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [11281/11350] Built NavierStokes.ActualSignedPotentialCoherence (2.4s)
+✔ [11282/11350] Built NavierStokes.SharpMeanJetBounds (1.1s)
+✔ [11283/11350] Built NavierStokes.ActualExteriorPrefix (2.5s)
+✔ [11284/11350] Built NavierStokes.WholeDomainStageBounds (2.5s)
+✔ [11285/11350] Built NavierStokes.ActualSignedPhysicalGeometry (2.6s)
+✔ [11287/11350] Built NavierStokes.ActualPhysicalPrefixFields (2.7s)
+✔ [11289/11350] Built NavierStokes.ActualMeanPhysicalData (9.7s)
+✔ [11308/11350] Built NavierStokes.ActualPhysicalStageBounds (2.5s)
+✔ [11313/11350] Built NavierStokes.SharpMeanStageBounds (2.3s)
+✔ [11315/11350] Built NavierStokes.OffplaneJetExtensions (2.9s)
+✔ [11316/11350] Built NavierStokes.ActualMeanStageData (5.5s)
+✔ [11320/11350] Built NavierStokes.ActualMeanExterior (1.4s)
+Some required targets logged failures:
+- NavierStokes.ActualParticularStageControls
+error: build failed

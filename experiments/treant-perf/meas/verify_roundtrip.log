@@ -1,0 +1,27 @@
+Note: switching to 'f9e8bc5b38b6e212696e8a30e3e91517af887bbd'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/01-dead_modules/changes.patch
+empty: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/02-dead_commands/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/03-dead_theorems/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/04-speedup_trials/changes.patch
+empty: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/05-modularize-NavierStokes,Euler/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/06-merge/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/07-imports/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/08-dead_modules/changes.patch
+applied: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/09-instances/changes.patch
+ROUNDTRIP IDENTICAL

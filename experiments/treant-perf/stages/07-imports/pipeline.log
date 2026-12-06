@@ -1,44 +1,42 @@
-[2026-12-03T16:51:03Z INFO  treant_optim::base] extract plan: imports: asks imports (core,occurrences,needs,accesses); a cache miss extracts imports (core,occurrences,needs,accesses)
-[2026-12-03T16:51:03Z INFO  treant_optim::pipeline] == imports (step 1/1)
-[2026-12-03T16:51:03Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/Treant/local/ns-e2e2/work (imports (core,occurrences,needs,accesses))
-[2026-12-03T16:51:03Z INFO  treant_project::builder] lake build (default targets)
-[2026-12-03T16:51:28Z INFO  treant_project::builder] import graph: 2572 files
-[2026-12-03T16:51:29Z INFO  treant_lean::extractor] extraction cache (imports (core,occurrences,needs,accesses)): 0 files unchanged, 2572 to extract
-[2026-12-03T17:01:16Z INFO  treant_lean::extractor] Extracted 2572 files in 587.2s (sum of per-file times 61647.0s, speedup 104.99x on 256 workers)
-[2026-12-03T17:01:17Z INFO  treant_project::builder] forest: 39022 declarations, 395681 edges
-[2026-12-03T17:01:36Z INFO  treant_optim_project::imports::record] imports: repair record of 1583 files, 10276 KB: /data/liguchan/Lean/Treant/local/ns-e2e2/.work-imports-record.json
-[2026-12-03T17:01:36Z INFO  treant_optim_project::imports::optimizer] imports: running lake build (8652 clauses edited, 1583 files)
-lake build: 4228/4406 jobs (95%)
+[2026-12-06T01:41:05Z INFO  treant_optim::base] extract plan: imports: asks imports (core,occurrences,needs,accesses); a cache miss extracts imports (core,occurrences,needs,accesses)
+[2026-12-06T01:41:05Z INFO  treant_optim::pipeline] == imports (step 1/1)
+[2026-12-06T01:41:05Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/Treant/local/ns-e2e3/work (imports (core,occurrences,needs,accesses))
+[2026-12-06T01:41:05Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-06T01:41:20Z INFO  treant_project::builder] import graph: 2572 files
+[2026-12-06T01:41:20Z INFO  treant_lean::extractor] extraction cache (imports (core,occurrences,needs,accesses)): 0 files unchanged, 2572 to extract
+[2026-12-06T01:48:12Z INFO  treant_lean::extractor] Extracted 2572 files in 411.9s (sum of per-file times 67021.8s, speedup 162.73x on 256 workers)
+[2026-12-06T01:48:12Z INFO  treant_project::builder] forest: 39022 declarations, 395664 edges
+[2026-12-06T01:48:27Z INFO  treant_optim_project::imports::record] imports: repair record of 1583 files, 10274 KB: /data/liguchan/Lean/Treant/local/ns-e2e3/.work-imports-record.json
+[2026-12-06T01:48:27Z INFO  treant_optim_project::imports::optimizer] imports: running lake build (8652 clauses edited, 1583 files)
+lake build: 7301/8075 jobs (90%)
 lake build: 11310/11337 jobs (99%)
-[2026-12-03T17:21:11Z INFO  treant_optim::base] imports           ok     1527 files     1807s  8652 import edits in 1583 files (0 reverted); predict: 0 clause(s) in 0 file(s)
-[2026-12-03T17:21:13Z INFO  treant_optim::optimizer] 
-    workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
-    imports           ok     1527 files     1807s  8652 import edits in 1583 files (0 reverted); predict: 0 clause(s) in 0 file(s)
-workspace: /data/liguchan/Lean/Treant/local/ns-e2e2/work
-imports           ok     1527 files     1807s  8652 import edits in 1583 files (0 reverted); predict: 0 clause(s) in 0 file(s)
-summary: /data/liguchan/Lean/Treant/local/ns-e2e2/work/.lake/treant/pipeline/summary.md
-	Command being timed: "./treant-21f3ece optimize --config optimize-imports.toml --copy-build -w 256 --step imports --report stages/07-imports/report-full.json"
-	User time (seconds): 40467.41
-	System time (seconds): 5427.28
-	Percent of CPU this job got: 2456%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 31:08.29
+[2026-12-06T01:59:29Z INFO  treant_optim::base] imports           ok     1527 files     1103s  8652 import edits in 1583 files (0 reverted); predict: 0 clause(s) in 0 file(s)
+[2026-12-06T01:59:31Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/Treant/local/ns-e2e3/work
+    imports           ok     1527 files     1103s  8652 import edits in 1583 files (0 reverted); predict: 0 clause(s) in 0 file(s)
+workspace: /data/liguchan/Lean/Treant/local/ns-e2e3/work
+imports           ok     1527 files     1103s  8652 import edits in 1583 files (0 reverted); predict: 0 clause(s) in 0 file(s)
+summary: /data/liguchan/Lean/Treant/local/ns-e2e3/work/.lake/treant/pipeline/summary.md
+	Command being timed: "/data/liguchan/Lean/Treant/local/ns-e2e3/treant-2b7c4ef optimize --config optimize.toml --step imports --copy-build -w 256 --report /data/liguchan/Lean/Treant/local/ns-e2e3/stages/07-imports/report-full.json"
+	User time (seconds): 37582.92
+	System time (seconds): 21755.69
+	Percent of CPU this job got: 5181%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 19:05.19
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 10101836
+	Maximum resident set size (kbytes): 10099416
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 48
-	Minor (reclaiming a frame) page faults: 547368501
-	Voluntary context switches: 13684583
-	Involuntary context switches: 19266033
+	Major (requiring I/O) page faults: 1404
+	Minor (reclaiming a frame) page faults: 586180992
+	Voluntary context switches: 19109761
+	Involuntary context switches: 17920323
 	Swaps: 0
-	File system inputs: 6096
-	File system outputs: 20886880
+	File system inputs: 328672
+	File system outputs: 20886256
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
 	Page size (bytes): 4096
 	Exit status: 0
-treant rc=0
-STAGE-DONE

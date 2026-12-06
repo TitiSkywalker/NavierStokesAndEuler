@@ -1,7 +1,7 @@
 {
- "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e3/work",
  "treant": "treant-rs 0.1.0",
- "config_hash": "0ee07f079049380908eff377551fbfe4d8cb70f3c5666cd1cef553059c0c2a50",
+ "config_hash": "ef2599076b392002d9d5c12413c92aff5a81f5b60b5dd608429d627888f46c37",
  "steps": [
   {
    "name": "dead_modules",
@@ -167,7 +167,7 @@
     "ok": true
    },
    "error": null,
-   "seconds": 80.206796436,
+   "seconds": 31.584461419,
    "builds": 2,
    "lines_removed": 26013,
    "lines_added": 0

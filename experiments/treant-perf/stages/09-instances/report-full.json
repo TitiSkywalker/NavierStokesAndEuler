@@ -1,14 +1,15 @@
 {
- "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e2/work",
+ "workspace": "/data/liguchan/Lean/Treant/local/ns-e2e3/work",
  "treant": "treant-rs 0.1.0",
- "config_hash": "e55bd9946b2314ef8e5f2ae9b9172a3a7b4d6feb118096d28fdfa2cc5365655c",
+ "config_hash": "1f1b787111678d436f796b595c8ba03cb579dec8df9a6f628b1cf644fb4ba17b",
  "steps": [
   {
    "name": "instances",
    "ok": true,
-   "summary": "2 modules with shortcuts (accept: 234.4G -> 193.3G instructions (-17.5%))",
+   "summary": "3 modules with shortcuts (accept: 374.7G -> 303.5G instructions (-19.0%)); 256 workers -> 150 lean runs at once (memory), peak 128 GiB held",
    "changed": [
     "Euler/CylinderSobolevSpace.lean",
+    "Euler/HeatMaximalCauchy.lean",
     "Euler/SourcePotentialTimeCoefficient.lean"
    ],
    "result": {
@@ -25,17 +26,18 @@
      "Euler.LpCylinderCoefficients",
      "Euler.PacketTimeWordGluing",
      "Euler.ViscousSourcePathLimit",
-     "Euler.MeanFixedCoefficientRegularity",
      "Euler.SourceCylinderTimeBounds",
-     "Euler.SourcePotentialCoefficient",
+     "Euler.MeanFixedCoefficientRegularity",
      "Euler.MeanFixedSobolevGevrey",
-     "Euler.TransverseCoefficientGevrey",
-     "Euler.RegularizedMildEquation",
+     "Euler.SourcePotentialCoefficient",
      "Euler.MeanBoundaryGevrey",
+     "Euler.RegularizedMildEquation",
      "Euler.TransverseFixedSobolev",
+     "Euler.TransverseCoefficientGevrey",
+     "Euler.BoundedFieldForwardGenerator",
      "Euler.MeanFixedCoefficientGevrey",
-     "Euler.LpCylinderCoefficientTime",
-     "Euler.LpCylinderRegularForward"
+     "Euler.LpCylinderRegularForward",
+     "Euler.TransverseForwardCoefficientGevrey"
     ],
     "candidates": [
      {
@@ -51,8 +53,8 @@
       "module": "Euler.BoundedFieldCalculus",
       "goal": "AddCommMonoid C(K, α →ᵇ U →L[ℝ] E)",
       "heartbeats": 138535.701,
-      "stage": "statement",
-      "reason": "does not round-trip (elab: stuck at solving universe constraint\n  max (max u_1 u_2) u_3 =?= max (max ?u.132 ?u.133) ?u.134\nwhile trying to unify\n  (X : Type u_5) →\n    (Y : Type (max (max u_3 u_2) u_1)) →\n      [inst : TopologicalSpace X] →\n        [inst_1 : TopologicalSpace Y] →\n          AddCommMonoid C(X, Y) : Type (): universe u_5 u_3 u_2 u_1 in\ninstance _root_.instShortcutAddCommMonoidContinuousMap (X : Type u_5) (Y : Type (max (max u_3 u_2) u_1)) [i1 : TopologicalSpace.{u_5} X] [i2 : TopologicalSpace.{max (max u_3 u_2) u_1} Y] : AddCommMonoid.{max (max (max u_3 u_2) u_1) u_5} (@ContinuousMap.{u_5, max (max u_3 u_2) u_1} X Y i1 i2) := inferInstance"
+      "stage": "judge",
+      "reason": "reject-build; /data/liguchan/tmp/treant-overlay-LEmCC1/src/Euler/BoundedFieldCalculus.lean:221:0: error: cannot omit referenced section variable `inst✝`"
      },
      {
       "round": 1,
@@ -75,8 +77,8 @@
       "module": "Euler.LpCylinderRectangular",
       "goal": "AddCommMonoid C(K, Space →ᵇ E →L[ℝ] F)",
       "heartbeats": 39863.853,
-      "stage": "statement",
-      "reason": "does not round-trip (elab: stuck at solving universe constraint\n  max (max u_1 u_2) u_3 =?= max (max ?u.132 ?u.133) ?u.134\nwhile trying to unify\n  (X : Type u_5) →\n    (Y : Type (max (max u_3 u_2) u_1)) →\n      [inst : TopologicalSpace X] →\n        [inst_1 : TopologicalSpace Y] →\n          AddCommMonoid C(X, Y) : Type (): universe u_5 u_3 u_2 u_1 in\ninstance _root_.instShortcutAddCommMonoidContinuousMap (X : Type u_5) (Y : Type (max (max u_3 u_2) u_1)) [i1 : TopologicalSpace.{u_5} X] [i2 : TopologicalSpace.{max (max u_3 u_2) u_1} Y] : AddCommMonoid.{max (max (max u_3 u_2) u_1) u_5} (@ContinuousMap.{u_5, max (max u_3 u_2) u_1} X Y i1 i2) := inferInstance"
+      "stage": "judge",
+      "reason": "reject-regression: 155.1G -> 189.4G instructions (+22.1%)"
      },
      {
       "round": 1,
@@ -99,16 +101,16 @@
       "module": "Euler.HeatMaximalCauchy",
       "goal": "HSub C(↑(Icc 0 T), ↥(SobolevSpace period 3)) C(↑(Icc 0 T), ↥(SobolevSpace period 3)) C(↑(Icc 0 T), ↥(SobolevSpace period 3))",
       "heartbeats": 612874.713,
-      "stage": "statement",
-      "reason": "target is in a library module (Mathlib.Topology.ContinuousMap.Defs)"
+      "stage": "accepted",
+      "reason": "Euler.HeatMaximalCauchy: accept: 140.3G -> 122.0G instructions (-13.1%)"
      },
      {
       "round": 1,
       "module": "Euler.HeatMaximalCauchy",
       "goal": "HSub C(↑(Icc 0 T), ↥(SobolevSpace period 1)) C(↑(Icc 0 T), ↥(SobolevSpace period 1)) C(↑(Icc 0 T), ↥(SobolevSpace period 1))",
       "heartbeats": 224637.203,
-      "stage": "statement",
-      "reason": "target is in a library module (Mathlib.Topology.ContinuousMap.Defs)"
+      "stage": "accepted",
+      "reason": "Euler.HeatMaximalCauchy: accept: 140.3G -> 122.0G instructions (-13.1%)"
      },
      {
       "round": 1,
@@ -196,7 +198,7 @@
       "goal": "ContinuousAdd ↥(SobolevSpace period (q + 1))",
       "heartbeats": 68094.03300000001,
       "stage": "accepted",
-      "reason": "Euler.CylinderSobolevSpace: accept: 97.6G -> 65.9G instructions (-32.6%)"
+      "reason": "Euler.CylinderSobolevSpace: accept: 97.6G -> 65.8G instructions (-32.6%)"
      },
      {
       "round": 1,
@@ -204,21 +206,13 @@
       "goal": "ContinuousAdd ↥(SobolevSpace period (q + 1 + 1))",
       "heartbeats": 67772.91200000001,
       "stage": "accepted",
-      "reason": "Euler.CylinderSobolevSpace: accept: 97.6G -> 65.9G instructions (-32.6%)"
-     },
-     {
-      "round": 1,
-      "module": "Euler.MeanFixedCoefficientRegularity",
-      "goal": "",
-      "heartbeats": 0.0,
-      "stage": "detect",
-      "reason": "no search group of 25000 heartbeats or more"
+      "reason": "Euler.CylinderSobolevSpace: accept: 97.6G -> 65.8G instructions (-32.6%)"
      },
      {
       "round": 1,
       "module": "Euler.SourceCylinderTimeBounds",
       "goal": "CoeFun (C(?, Space →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ↥(Supported P ? S hS)) →L[ℝ] C(?, ↥(Supported P ? S hS))) fun x => C(?, Space →ᵇ ? →L[ℝ] ?) → C(?, ↥(Supported P ? S hS)) →L[ℝ] C(?, ↥(Supported P ? S hS))",
-      "heartbeats": 113211.534,
+      "heartbeats": 113211.037,
       "stage": "statement",
       "reason": "goal text does not parse in the site's scope"
      },
@@ -226,13 +220,13 @@
       "round": 1,
       "module": "Euler.SourceCylinderTimeBounds",
       "goal": "CoeFun (C(?, ↥(Supported P ? S hS)) →L[ℝ] C(?, ↥(CylinderL2 P ?))) fun x => C(?, ↥(Supported P ? S hS)) → C(?, ↥(CylinderL2 P ?))",
-      "heartbeats": 49177.35199999999,
+      "heartbeats": 49176.638,
       "stage": "statement",
       "reason": "goal text does not parse in the site's scope"
      },
      {
       "round": 1,
-      "module": "Euler.SourcePotentialCoefficient",
+      "module": "Euler.MeanFixedCoefficientRegularity",
       "goal": "",
       "heartbeats": 0.0,
       "stage": "detect",
@@ -248,15 +242,7 @@
      },
      {
       "round": 1,
-      "module": "Euler.TransverseCoefficientGevrey",
-      "goal": "Norm (P [×n]→L[ℝ] ↥(zeroTraceDerivatives T hT) →L[ℝ] ↥(TimeLp T E))",
-      "heartbeats": 32607.965,
-      "stage": "statement",
-      "reason": "goal does not elaborate at the declaration: typeclass instance problem is stuck\n  InnerProductSpace ℝ ?m.273\n\nNote: Lean will not try to resolve this typeclass instance problem because the second and four"
-     },
-     {
-      "round": 1,
-      "module": "Euler.RegularizedMildEquation",
+      "module": "Euler.SourcePotentialCoefficient",
       "goal": "",
       "heartbeats": 0.0,
       "stage": "detect",
@@ -265,6 +251,14 @@
      {
       "round": 1,
       "module": "Euler.MeanBoundaryGevrey",
+      "goal": "",
+      "heartbeats": 0.0,
+      "stage": "detect",
+      "reason": "no search group of 25000 heartbeats or more"
+     },
+     {
+      "round": 1,
+      "module": "Euler.RegularizedMildEquation",
       "goal": "",
       "heartbeats": 0.0,
       "stage": "detect",
@@ -283,16 +277,32 @@
       "module": "Euler.TransverseFixedSobolev",
       "goal": "Norm (X [×n]→L[ℝ] C(↑(Icc 0 T), U →L[ℝ] E))",
       "heartbeats": 29516.89,
-      "stage": "statement",
-      "reason": "does not round-trip (elab: stuck at solving universe constraint\n  max u_2 u_3 =?= max ?u.255 ?u.256\nwhile trying to unify\n  (R ι : Type) →\n    (M₁ : ι → Type u_1) →\n      (M₂ : Type (max u_3 u_2)) →\n        [inst : Semiring R] →\n          [inst_1 : (i : ι) → AddCommMonoid (M₁ i)] →\n            [inst_2 : AddCommMonoid M₂): universe u_1 u_3 u_2 in\ninstance _root_.instShortcutNormContinuousMultilinearMap (R : Type) (ι : Type) (M₁ : ι → Type u_1) (M₂ : Type (max u_3 u_2)) [i1 : Semiring.{0} R] [i2 : (i : ι) → AddCommMonoid.{u_1} (M₁ i)] [i3 : AddCommMonoid.{max u_3 u_2} M₂] [i4 : (i : ι) → Module.{0, u_1} R (M₁ i)] [i5 : Module.{0, max u_3 u_2} R M₂] [i6 : (i : ι) → TopologicalSpace.{u_1} (M₁ i)] [i7 : TopologicalSpace.{max u_3 u_2} M₂] : Norm.{max (max u_3 u_2) u_1} (@ContinuousMultilinearMap.{0, 0, u_1, max u_3 u_2} R ι M₁ M₂ i1 i2 i3 i4 i5 i6 i7) := inferInstance"
+      "stage": "placement",
+      "reason": "reject-placement; The '⋯' token is used by the pretty printer to indicate omitted terms, and it should not be used directly. It logs this warning and then elaborates like '_'.\n\nThe presence of '⋯' in pretty printing output is controlled by the 'pp.maxSteps', 'pp.deepTerms' and 'pp.proofs' options. These options can b -- in: universe u_1 u_2 u_3 in\ninstance _root_.instShortcutNormContinuousMultilinearMapClosed256c28 (X : Type u_1) (U : Type u_2) (E : Type u_3) [i1 : NormedAddCommGroup.{u_1} X] [i2 : NormedSpace.{0, u_1} R"
      },
      {
       "round": 1,
-      "module": "Euler.MeanFixedCoefficientGevrey",
-      "goal": "",
-      "heartbeats": 0.0,
-      "stage": "detect",
-      "reason": "no search group of 25000 heartbeats or more"
+      "module": "Euler.TransverseCoefficientGevrey",
+      "goal": "Norm (P [×n]→L[ℝ] ↥(zeroTraceDerivatives T hT) →L[ℝ] ↥(TimeLp T E))",
+      "heartbeats": 32607.965,
+      "stage": "statement",
+      "reason": "goal does not elaborate at the declaration: typeclass instance problem is stuck\n  InnerProductSpace ℝ ?m.273\n\nNote: Lean will not try to resolve this typeclass instance problem because the second and four"
+     },
+     {
+      "round": 1,
+      "module": "Euler.BoundedFieldForwardGenerator",
+      "goal": "DistribSMul ℝ C(K, α →ᵇ U →L[ℝ] U)",
+      "heartbeats": 30167.288,
+      "stage": "judge",
+      "reason": "reject-no-gain: 76.1G -> 72.5G instructions (-4.7%)"
+     },
+     {
+      "round": 1,
+      "module": "Euler.BoundedFieldForwardGenerator",
+      "goal": "CoeFun (C(?, ? →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ? →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ? →ᵇ ? →L[ℝ] ?)) fun x => C(?, ? →ᵇ ? →L[ℝ] ?) → C(?, ? →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ? →ᵇ ? →L[ℝ] ?)",
+      "heartbeats": 28438.877999999997,
+      "stage": "statement",
+      "reason": "goal text does not parse in the site's scope"
      },
      {
       "round": 2,
@@ -307,8 +317,8 @@
       "module": "Euler.BoundedFieldCalculus",
       "goal": "AddCommMonoid C(K, α →ᵇ U →L[ℝ] E)",
       "heartbeats": 138535.701,
-      "stage": "statement",
-      "reason": "does not round-trip (elab: stuck at solving universe constraint\n  max (max u_1 u_2) u_3 =?= max (max ?u.132 ?u.133) ?u.134\nwhile trying to unify\n  (X : Type u_5) →\n    (Y : Type (max (max u_3 u_2) u_1)) →\n      [inst : TopologicalSpace X] →\n        [inst_1 : TopologicalSpace Y] →\n          AddCommMonoid C(X, Y) : Type (): universe u_5 u_3 u_2 u_1 in\ninstance _root_.instShortcutAddCommMonoidContinuousMap (X : Type u_5) (Y : Type (max (max u_3 u_2) u_1)) [i1 : TopologicalSpace.{u_5} X] [i2 : TopologicalSpace.{max (max u_3 u_2) u_1} Y] : AddCommMonoid.{max (max (max u_3 u_2) u_1) u_5} (@ContinuousMap.{u_5, max (max u_3 u_2) u_1} X Y i1 i2) := inferInstance"
+      "stage": "judge",
+      "reason": "reject-build; /data/liguchan/tmp/treant-overlay-k49tDh/src/Euler/BoundedFieldCalculus.lean:221:0: error: cannot omit referenced section variable `inst✝`"
      },
      {
       "round": 2,
@@ -331,8 +341,8 @@
       "module": "Euler.LpCylinderRectangular",
       "goal": "AddCommMonoid C(K, Space →ᵇ E →L[ℝ] F)",
       "heartbeats": 39863.853,
-      "stage": "statement",
-      "reason": "does not round-trip (elab: stuck at solving universe constraint\n  max (max u_1 u_2) u_3 =?= max (max ?u.132 ?u.133) ?u.134\nwhile trying to unify\n  (X : Type u_5) →\n    (Y : Type (max (max u_3 u_2) u_1)) →\n      [inst : TopologicalSpace X] →\n        [inst_1 : TopologicalSpace Y] →\n          AddCommMonoid C(X, Y) : Type (): universe u_5 u_3 u_2 u_1 in\ninstance _root_.instShortcutAddCommMonoidContinuousMap (X : Type u_5) (Y : Type (max (max u_3 u_2) u_1)) [i1 : TopologicalSpace.{u_5} X] [i2 : TopologicalSpace.{max (max u_3 u_2) u_1} Y] : AddCommMonoid.{max (max (max u_3 u_2) u_1) u_5} (@ContinuousMap.{u_5, max (max u_3 u_2) u_1} X Y i1 i2) := inferInstance"
+      "stage": "judge",
+      "reason": "reject-regression: 155.1G -> 189.4G instructions (+22.1%)"
      },
      {
       "round": 2,
@@ -357,22 +367,6 @@
       "heartbeats": 311091.43100000004,
       "stage": "detect",
       "reason": "no search for it succeeds"
-     },
-     {
-      "round": 2,
-      "module": "Euler.HeatMaximalCauchy",
-      "goal": "HSub C(↑(Icc 0 T), ↥(SobolevSpace period 3)) C(↑(Icc 0 T), ↥(SobolevSpace period 3)) C(↑(Icc 0 T), ↥(SobolevSpace period 3))",
-      "heartbeats": 612863.309,
-      "stage": "statement",
-      "reason": "target is in a library module (Mathlib.Topology.ContinuousMap.Defs)"
-     },
-     {
-      "round": 2,
-      "module": "Euler.HeatMaximalCauchy",
-      "goal": "HSub C(↑(Icc 0 T), ↥(SobolevSpace period 1)) C(↑(Icc 0 T), ↥(SobolevSpace period 1)) C(↑(Icc 0 T), ↥(SobolevSpace period 1))",
-      "heartbeats": 224625.13299999997,
-      "stage": "statement",
-      "reason": "target is in a library module (Mathlib.Topology.ContinuousMap.Defs)"
      },
      {
       "round": 2,
@@ -416,11 +410,19 @@
      },
      {
       "round": 2,
+      "module": "Euler.HeatMaximalCauchy",
+      "goal": "HSub C(↑(Icc 0 T), ↥(SobolevSpace period 1)) C(↑(Icc 0 T), ↥(SobolevSpace period 1)) C(↑(Icc 0 T), ↥(SobolevSpace period 1))",
+      "heartbeats": 225791.57400000002,
+      "stage": "judge",
+      "reason": "reject-no-gain: 95.0G -> 92.2G instructions (-2.9%)"
+     },
+     {
+      "round": 2,
       "module": "Euler.LpCylinderCoefficients",
       "goal": "Module ℝ C(↑(Icc 0 T), ↥(Supported period ? S hS) →L[ℝ] ↥(Supported period ? S hS))",
       "heartbeats": 63911.148,
       "stage": "judge",
-      "reason": "reject-regression: 187.6G -> 198.2G instructions (+5.7%)"
+      "reason": "reject-regression: 187.6G -> 198.1G instructions (+5.6%)"
      },
      {
       "round": 2,
@@ -450,7 +452,7 @@
       "round": 2,
       "module": "Euler.SourceCylinderTimeBounds",
       "goal": "CoeFun (C(?, Space →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ↥(Supported P ? S hS)) →L[ℝ] C(?, ↥(Supported P ? S hS))) fun x => C(?, Space →ᵇ ? →L[ℝ] ?) → C(?, ↥(Supported P ? S hS)) →L[ℝ] C(?, ↥(Supported P ? S hS))",
-      "heartbeats": 113211.534,
+      "heartbeats": 113211.037,
       "stage": "statement",
       "reason": "goal text does not parse in the site's scope"
      },
@@ -458,7 +460,7 @@
       "round": 2,
       "module": "Euler.SourceCylinderTimeBounds",
       "goal": "CoeFun (C(?, ↥(Supported P ? S hS)) →L[ℝ] C(?, ↥(CylinderL2 P ?))) fun x => C(?, ↥(Supported P ? S hS)) → C(?, ↥(CylinderL2 P ?))",
-      "heartbeats": 49177.35199999999,
+      "heartbeats": 49176.638,
       "stage": "statement",
       "reason": "goal text does not parse in the site's scope"
      },
@@ -480,11 +482,11 @@
      },
      {
       "round": 2,
-      "module": "Euler.TransverseCoefficientGevrey",
-      "goal": "Norm (P [×n]→L[ℝ] ↥(zeroTraceDerivatives T hT) →L[ℝ] ↥(TimeLp T E))",
-      "heartbeats": 32607.965,
-      "stage": "statement",
-      "reason": "goal does not elaborate at the declaration: typeclass instance problem is stuck\n  InnerProductSpace ℝ ?m.273\n\nNote: Lean will not try to resolve this typeclass instance problem because the second and four"
+      "module": "Euler.MeanBoundaryGevrey",
+      "goal": "",
+      "heartbeats": 0.0,
+      "stage": "detect",
+      "reason": "no search group of 25000 heartbeats or more"
      },
      {
       "round": 2,
@@ -499,8 +501,16 @@
       "module": "Euler.TransverseFixedSobolev",
       "goal": "Norm (X [×n]→L[ℝ] C(↑(Icc 0 T), U →L[ℝ] E))",
       "heartbeats": 29516.89,
+      "stage": "placement",
+      "reason": "reject-placement; The '⋯' token is used by the pretty printer to indicate omitted terms, and it should not be used directly. It logs this warning and then elaborates like '_'.\n\nThe presence of '⋯' in pretty printing output is controlled by the 'pp.maxSteps', 'pp.deepTerms' and 'pp.proofs' options. These options can b -- in: universe u_1 u_2 u_3 in\ninstance _root_.instShortcutNormContinuousMultilinearMapClosed256c28 (X : Type u_1) (U : Type u_2) (E : Type u_3) [i1 : NormedAddCommGroup.{u_1} X] [i2 : NormedSpace.{0, u_1} R"
+     },
+     {
+      "round": 2,
+      "module": "Euler.TransverseCoefficientGevrey",
+      "goal": "Norm (P [×n]→L[ℝ] ↥(zeroTraceDerivatives T hT) →L[ℝ] ↥(TimeLp T E))",
+      "heartbeats": 32607.965,
       "stage": "statement",
-      "reason": "does not round-trip (elab: stuck at solving universe constraint\n  max u_2 u_3 =?= max ?u.255 ?u.256\nwhile trying to unify\n  (R ι : Type) →\n    (M₁ : ι → Type u_1) →\n      (M₂ : Type (max u_3 u_2)) →\n        [inst : Semiring R] →\n          [inst_1 : (i : ι) → AddCommMonoid (M₁ i)] →\n            [inst_2 : AddCommMonoid M₂): universe u_1 u_3 u_2 in\ninstance _root_.instShortcutNormContinuousMultilinearMap (R : Type) (ι : Type) (M₁ : ι → Type u_1) (M₂ : Type (max u_3 u_2)) [i1 : Semiring.{0} R] [i2 : (i : ι) → AddCommMonoid.{u_1} (M₁ i)] [i3 : AddCommMonoid.{max u_3 u_2} M₂] [i4 : (i : ι) → Module.{0, u_1} R (M₁ i)] [i5 : Module.{0, max u_3 u_2} R M₂] [i6 : (i : ι) → TopologicalSpace.{u_1} (M₁ i)] [i7 : TopologicalSpace.{max u_3 u_2} M₂] : Norm.{max (max u_3 u_2) u_1} (@ContinuousMultilinearMap.{0, 0, u_1, max u_3 u_2} R ι M₁ M₂ i1 i2 i3 i4 i5 i6 i7) := inferInstance"
+      "reason": "goal does not elaborate at the declaration: typeclass instance problem is stuck\n  InnerProductSpace ℝ ?m.273\n\nNote: Lean will not try to resolve this typeclass instance problem because the second and four"
      },
      {
       "round": 2,
@@ -512,43 +522,27 @@
      },
      {
       "round": 2,
-      "module": "Euler.MeanBoundaryGevrey",
-      "goal": "",
-      "heartbeats": 0.0,
-      "stage": "detect",
-      "reason": "no search group of 25000 heartbeats or more"
-     },
-     {
-      "round": 2,
-      "module": "Euler.LpCylinderCoefficientTime",
-      "goal": "CoeFun (C(?, Space →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ↥(Supported period ? S hS)) →L[ℝ] C(?, ↥(Supported period ? S hS))) fun x => C(?, Space →ᵇ ? →L[ℝ] ?) → C(?, ↥(Supported period ? S hS)) →L[ℝ] C(?, ↥(Supported period ? S hS))",
-      "heartbeats": 58263.553,
-      "stage": "statement",
-      "reason": "goal text does not parse in the site's scope"
-     },
-     {
-      "round": 2,
-      "module": "Euler.LpCylinderCoefficientTime",
-      "goal": "CoeFun (C(?, Space →ᵇ ? →L[ℝ] ?) →L[ℝ] C(?, ↥(Supported period ? S hS) →L[ℝ] ↥(Supported period ? S hS))) fun x => C(?, Space →ᵇ ? →L[ℝ] ?) → C(?, ↥(Supported period ? S hS) →L[ℝ] ↥(Supported period ? S hS))",
-      "heartbeats": 27730.315000000002,
-      "stage": "statement",
-      "reason": "goal text does not parse in the site's scope"
-     },
-     {
-      "round": 2,
       "module": "Euler.LpCylinderRegularForward",
       "goal": "NormedSpace ℝ ↥(Supported period ? Ω hΩ)",
       "heartbeats": 67294.086,
       "stage": "judge",
-      "reason": "reject-regression: 150.7G -> 159.4G instructions (+5.8%)"
+      "reason": "reject-regression: 150.7G -> 159.5G instructions (+5.8%)"
+     },
+     {
+      "round": 2,
+      "module": "Euler.TransverseForwardCoefficientGevrey",
+      "goal": "Norm (P [×n]→L[ℝ] C(↑(Icc 0 T), V →L[ℝ] E))",
+      "heartbeats": 63399.85799999999,
+      "stage": "statement",
+      "reason": "Lean stated no shortcut for its goal"
      }
     ]
    },
    "error": null,
-   "seconds": 1398.196515865,
-   "builds": 4,
+   "seconds": 1988.914376522,
+   "builds": 6,
    "lines_removed": 0,
-   "lines_added": 6
+   "lines_added": 11
   }
  ]
 }
