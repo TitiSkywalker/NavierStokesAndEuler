@@ -21,17 +21,17 @@ Nine operations ran; `modularize` was attempted and is not applied, and `kernel`
 
 | operation | what it does | edits | instructions | peak RSS mean | peak RSS p99 | peak RSS max | build disk |
 |---|---|---|---|---|---|---|---|
-| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | **−3.91%** | — | — | 7.02 GiB (0.0%) | — |
-| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 0 | — | — | 7.02 GiB (0.0%) | — |
-| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | **−14.27%** | — | — | 6.91 GiB (−1.6%) | — |
-| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | **−3.09%** | — | — | 6.91 GiB (−1.6%) | — |
-| modularize | would turn `NavierStokes` and `Euler` into `module` files | attempted, not applied (all or none; one file red) | 0 | — | — | — | — |
-| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 38 imports | −0.12% | — | — | 6.93 GiB (−1.3%) | — |
-| imports | gives each file the exact set of imported modules it uses | 8,652 edits in 1,583 files | −0.57% | — | — | 6.93 GiB (−1.3%) | — |
-| dead_modules (second pass) | deletes what the import edits orphaned | 1 module, 26 lines | −0.02% | — | — | 6.93 GiB (−1.3%) | — |
-| instances | adds shortcut instances for slow, repeated typeclass searches | 3 shortcuts in 3 files | **−0.62%** | — | — | 6.93 GiB (−1.3%) | — |
+| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | 64.48T (−3.91%) | — | — | 7.02 GiB (0.0%) | — |
+| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.005%) | — | — | 7.02 GiB (0.0%) | — |
+| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.28T (−14.27%) | — | — | 6.91 GiB (−1.6%) | — |
+| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.57T (−3.09%) | — | — | 6.91 GiB (−1.6%) | — |
+| modularize | would turn `NavierStokes` and `Euler` into `module` files | attempted, not applied (all or none; one file red) | — | — | — | — | — |
+| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 38 imports | 53.51T (−0.12%) | — | — | 6.93 GiB (−1.3%) | — |
+| imports | gives each file the exact set of imported modules it uses | 8,652 edits in 1,583 files | 53.20T (−0.57%) | — | — | 6.93 GiB (−1.3%) | — |
+| dead_modules (second pass) | deletes what the import edits orphaned | 1 module, 26 lines | 53.20T (−0.02%) | — | — | 6.93 GiB (−1.3%) | — |
+| instances | adds shortcut instances for slow, repeated typeclass searches | 3 shortcuts in 3 files | 52.87T (−0.62%) | — | — | 6.93 GiB (−1.3%) | — |
 | kernel | not run: the method is out of the pipeline (its remaining class is structurally unfixable; see Treant's `docs/methods/kernel.md`) | — | — | — | — | — | — |
-| **whole tree, after stage 09** |  |  | **52.81T (−21.31%)** | **3.63 GiB (+1.0%)** | 4.53 GiB (−34.7%) | 6.93 GiB (−1.3%) | 8.46 GB (−11.6%) |
+| **whole tree, after stage 09** |  |  | 52.81T (−21.31%) | **3.63 GiB (+1.0%)** | 4.53 GiB (−34.7%) | 6.93 GiB (−1.3%) | 8.46 GB (−11.6%) |
 
 The dominant operation is `dead_theorems` (−14.27%), then `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). Peak and aggregated RSS are the stage's tables over the modules common with base; build disk is the from-scratch trees only (base 9.57 GB → final 8.46 GB; `.setup.json` 7.89 → 7.12 GB, `.olean` 1.51 → 1.20 GB, `.ilean` 0.13 → 0.10 GB).
 
