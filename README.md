@@ -9,7 +9,7 @@
 | tree | instructions | peak RSS mean | peak RSS p99 | peak RSS max | build disk |
 |---|---|---|---|---|---|
 | `f9e8bc5` (base) | 67.11T | 3.72 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB |
-| **final (`treant/09-instances`)** | **50.33T (−25.00%)** | **2.08 GiB (−44.1%)** | **3.99 GiB (−42.5%)** | **6.50 GiB (−7.4%)** | — |
+| **final (`treant/09-instances`)** | **50.33T (−25.00%)** | **2.08 GiB (−44.1%)** | **3.99 GiB (−42.5%)** | **6.50 GiB (−7.4%)** | **7.54 GB (−21.2%)** |
 
 Import loading falls 16.86T → 13.46T (−20.2%) and elaboration 50.25T → 36.87T (−26.6%). Peak RSS is the largest peak resident set of a single module, averaged over the modules the two trees share; aggregated RSS is the sum of every module's peak, each compiled alone. Modularize moves both together: a `module` file no longer loads its library's aggregate header (mean 3.70 → 2.08 GiB, p99 6.86 → 3.99 GiB, aggregate 9,504 → 5,351 GiB).
 
@@ -21,18 +21,18 @@ Nine operations ran; `kernel` is not in the pipeline any more. Instructions are 
 
 | operation | what it does | edits | instructions | peak RSS mean | peak RSS p99 | peak RSS max | build disk |
 |---|---|---|---|---|---|---|---|
-| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | 64.48T (−3.91%) | 3.72 GiB | 6.94 GiB | 7.02 GiB | — |
-| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.00%) | 3.73 GiB | 6.94 GiB | 7.02 GiB | — |
-| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.31T (−14.24%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | — |
-| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.60T (−3.09%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | — |
-| modularize | turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses | 2,581 files, 2 repair edits | 50.50T (−5.78%) | 2.08 GiB | 3.99 GiB | 6.50 GiB | — |
-| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 64 files | 50.43T (−0.13%) | 2.08 GiB | 3.99 GiB | 6.50 GiB | — |
-| imports | gives each file the exact set of imported modules it uses | 2,808 edits in 141 files (2,401 reverted) | 50.42T (−0.02%) | 2.08 GiB | 3.98 GiB | 6.50 GiB | — |
-| dead_modules (second pass) | deletes what the import edits orphaned | 0 of 2,572 modules | 50.42T (+0.00%) | 2.08 GiB | 3.98 GiB | 6.50 GiB | — |
-| instances | adds shortcut instances for slow, repeated typeclass searches | 11 shortcuts in 11 modules (every module traced) | 50.33T (−0.19%) | 2.08 GiB | 3.99 GiB | 6.50 GiB | — |
-| **whole tree, after stage 09** |  |  | **50.33T (−25.00%)** | **2.08 GiB (−44.1%)** | **3.99 GiB (−42.5%)** | **6.50 GiB (−7.4%)** | — |
+| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | 64.48T (−3.91%) | 3.72 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB (0.0%) |
+| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.00%) | 3.73 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB (0.0%) |
+| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.31T (−14.24%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | 9.28 GB (−3.0%) |
+| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.60T (−3.09%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | 9.28 GB (−3.0%) |
+| modularize | turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses | 2,581 files, 2 repair edits | 50.50T (−5.78%) | 2.08 GiB | 3.99 GiB | 6.50 GiB | 7.49 GB (−21.7%) |
+| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 64 files | 50.43T (−0.13%) | 2.08 GiB | 3.99 GiB | 6.50 GiB | 7.50 GB (−21.6%) |
+| imports | gives each file the exact set of imported modules it uses | 2,808 edits in 141 files (2,401 reverted) | 50.42T (−0.02%) | 2.08 GiB | 3.98 GiB | 6.50 GiB | 7.50 GB (−21.6%) |
+| dead_modules (second pass) | deletes what the import edits orphaned | 0 of 2,572 modules | 50.42T (+0.00%) | 2.08 GiB | 3.98 GiB | 6.50 GiB | 7.50 GB (−21.6%) |
+| instances | adds shortcut instances for slow, repeated typeclass searches | 11 shortcuts in 11 modules (every module traced) | 50.33T (−0.19%) | 2.08 GiB | 3.99 GiB | 6.50 GiB | 7.54 GB (−21.2%) |
+| **whole tree, after stage 09** |  |  | **50.33T (−25.00%)** | **2.08 GiB (−44.1%)** | **3.99 GiB (−42.5%)** | **6.50 GiB (−7.4%)** | **7.54 GB (−21.2%)** |
 
-The dominant operation is `dead_theorems` (−14.24%), then `modularize` (−5.78%), `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). Peak and aggregated RSS are the stage's tables over the modules common with base; build disk is not re-measured for the modularized tree, whose per-file import lists make it larger in source lines. Every number is instructions retired measured module by module, so it does not depend on machine load.
+The dominant operation is `dead_theorems` (−14.24%), then `modularize` (−5.78%), `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). Peak and aggregated RSS are the stage's tables over the modules common with base; build disk is the tree's own build artifacts (at the final tree: `.setup.json` 6.19 GB, `.olean` 1.16 GB, `.ilean` 0.10 GB, `.ir` 0.07 GB), measured on the built stage trees. Every number is instructions retired measured module by module, so it does not depend on machine load.
 
 **`modularize` is applied.** 2,581 files became `module` files, two repair edits in one file, and the build gate took 5 builds. Import loading falls 16.25T → 13.52T (−16.82%) and elaboration 37.35T → 36.98T (−0.98%), for a net −5.78%; mean per-module peak RSS falls 3.70 → 2.08 GiB and the aggregate 9,504 → 5,351 GiB. A file whose `variable` embeds a proof is emitted once and shared (`set_option backward.proofsInPublic true`) rather than copied into every module importing it; before that fix three such files were copied into 237 modules each, which cost 4.8 percentage points of elaboration for declarations no consumer used. Branch `treant/05-modularize` carries the converted tree.
 
