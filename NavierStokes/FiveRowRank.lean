@@ -1,6 +1,8 @@
 module
 
 public import NavierStokes.LocalizedMomentRepair
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Batteries.Tactic.Init

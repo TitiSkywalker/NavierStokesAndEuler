@@ -2,6 +2,7 @@ module
 
 public import Euler.TransversePacketPrimaryMatching
 public import Euler.TransversePacketJoinedSupport
+public import Euler.TransversePacketRegularity
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

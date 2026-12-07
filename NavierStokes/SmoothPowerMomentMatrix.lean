@@ -1,8 +1,8 @@
 module
 
-public import NavierStokes.PowerMomentMatrix
-public import NavierStokes.ParametricRephase
-public import Aesop.BuiltinRules
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
 public import Init.BinderPredicates
 public import Init.Coe
 public import Init.Core
@@ -17,7 +17,6 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SizeOf
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 @[expose] public section
 

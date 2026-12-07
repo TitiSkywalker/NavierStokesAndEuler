@@ -1,6 +1,10 @@
 module
 
 public import Euler.PacketCorrectionScalar
+public import Euler.PacketCorrectionConstants
+public import Euler.PacketFiniteAssemblyBounds
+public import Euler.PacketFiniteProfileBounds
+public import Euler.PacketMeanGradeBounds
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.Coe

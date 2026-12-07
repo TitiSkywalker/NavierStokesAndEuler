@@ -2,6 +2,8 @@ module
 
 public import Euler.PacketPressureFastHessian
 public import Euler.PacketPressureRemainder
+public import Euler.PacketAngularPressureStepBound
+public import Euler.PacketMeanPressureStepBound
 public import Euler.PacketInitializedRemainder
 public import Aesop.BuiltinRules
 public import Init.Coe

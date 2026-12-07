@@ -1,6 +1,7 @@
 module
 
 public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.LinearWaveBounds
 public import NavierStokes.FinalSlowBase
 public import Aesop.BuiltinRules
 public import Init.Coe

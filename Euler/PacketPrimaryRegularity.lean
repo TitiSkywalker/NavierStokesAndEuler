@@ -3,6 +3,7 @@ module
 public import Euler.PacketRecursiveBase
 public import Euler.TransversePacketPressureGradientProperties
 public import Euler.PacketProfileRegularity
+public import Euler.PacketCylinderRecursiveAdmissibility
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

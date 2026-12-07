@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketCylinderBoundTransfer
 public import Euler.PacketCylinderTermBudget
+public import Euler.PacketCylinderCoefficientBounds
 public import Euler.PacketTimeProfileArithmetic
 public import Aesop.BuiltinRules
 public import Init.Core

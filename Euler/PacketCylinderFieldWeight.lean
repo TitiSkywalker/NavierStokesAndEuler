@@ -2,6 +2,10 @@ module
 
 public import Euler.CylinderPotentialWeight
 public import Euler.PacketCylinderFieldBounds
+public import Euler.CylinderConstantMapBounds
+public import Euler.CylinderPathBilinearBounds
+public import Euler.PacketCylinderFieldUnique
+public import Euler.PacketCylinderJetOperations
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

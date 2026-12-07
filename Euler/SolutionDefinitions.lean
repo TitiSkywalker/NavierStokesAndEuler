@@ -1,6 +1,5 @@
 module
 
-public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.Classical
 public import Init.Core
@@ -18,93 +17,6 @@ public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
 public import Mathlib
-public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Algebra.Group.Action.Defs
-public import Mathlib.Algebra.Group.Basic
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Algebra.Group.DivInvMonoid
-public import Mathlib.Algebra.Group.Monoid
-public import Mathlib.Algebra.Group.Pi.Basic
-public import Mathlib.Algebra.Group.Semigroup
-public import Mathlib.Algebra.Group.Subgroup.Defs
-public import Mathlib.Algebra.GroupWithZero.Action.Defs
-public import Mathlib.Algebra.Module.Defs
-public import Mathlib.Algebra.Module.LinearMap.Defs
-public import Mathlib.Algebra.Module.Pi
-public import Mathlib.Algebra.Ring.Defs
-public import Mathlib.Algebra.Ring.Hom.Defs
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Mathlib.Analysis.Calculus.Gradient.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.InnerProductSpace.Defs
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Analysis.Normed.Group.Constructions
-public import Mathlib.Analysis.Normed.Group.Continuity
-public import Mathlib.Analysis.Normed.Group.Defs
-public import Mathlib.Analysis.Normed.Group.Real
-public import Mathlib.Analysis.Normed.Group.Uniform
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.Normed.Lp.WithLp
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
-public import Mathlib.Analysis.Normed.Operator.Basic
-public import Mathlib.Analysis.Normed.Ring.Basic
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Analysis.RCLike.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Countable.Defs
-public import Mathlib.Data.ENNReal.Basic
-public import Mathlib.Data.ENat.Defs
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.FunLike.Basic
-public import Mathlib.Data.Nat.Cast.Defs
-public import Mathlib.Data.Nat.Init
-public import Mathlib.Data.Nat.Notation
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.SProd
-public import Mathlib.Data.Set.Defs
-public import Mathlib.Data.Set.Operations
-public import Mathlib.Data.SetLike.Basic
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-public import Mathlib.MeasureTheory.Function.AEEqFun
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
-public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
-public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-public import Mathlib.Order.CompleteBooleanAlgebra
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Order.Notation
-public import Mathlib.Order.SetNotation
-public import Mathlib.Order.TypeTags
-public import Mathlib.RingTheory.Finiteness.Defs
-public import Mathlib.Tactic.Basic
-public import Mathlib.Tactic.ToAdditive
-public import Mathlib.Tactic.ToDual
-public import Mathlib.Topology.Algebra.Group.Defs
-public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
-public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
-public import Mathlib.Topology.Algebra.Module.Multilinear.Topology
-public import Mathlib.Topology.Defs.Basic
-public import Mathlib.Topology.Defs.Filter
-public import Mathlib.Topology.EMetricSpace.Defs
-public import Mathlib.Topology.MetricSpace.Algebra
-public import Mathlib.Topology.MetricSpace.ProperSpace
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Topology.UniformSpace.Defs
-public import Mathlib.Topology.UniformSpace.Real
-public import Mathlib.Util.Notation3
-public meta import Aesop.BuiltinRules
 public meta import Init.BinderPredicates
 public meta import Init.Classical
 public meta import Init.Core
@@ -122,92 +34,6 @@ public meta import Init.Notation
 public meta import Init.NotationExtra
 public meta import Init.Prelude
 public meta import Mathlib
-public meta import Mathlib.Algebra.Field.Defs
-public meta import Mathlib.Algebra.Group.Action.Defs
-public meta import Mathlib.Algebra.Group.Basic
-public meta import Mathlib.Algebra.Group.Defs
-public meta import Mathlib.Algebra.Group.DivInvMonoid
-public meta import Mathlib.Algebra.Group.Monoid
-public meta import Mathlib.Algebra.Group.Pi.Basic
-public meta import Mathlib.Algebra.Group.Semigroup
-public meta import Mathlib.Algebra.Group.Subgroup.Defs
-public meta import Mathlib.Algebra.GroupWithZero.Action.Defs
-public meta import Mathlib.Algebra.Module.Defs
-public meta import Mathlib.Algebra.Module.LinearMap.Defs
-public meta import Mathlib.Algebra.Module.Pi
-public meta import Mathlib.Algebra.Ring.Defs
-public meta import Mathlib.Algebra.Ring.Hom.Defs
-public meta import Mathlib.Analysis.Calculus.ContDiff.Defs
-public meta import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-public meta import Mathlib.Analysis.Calculus.Deriv.Basic
-public meta import Mathlib.Analysis.Calculus.FDeriv.Defs
-public meta import Mathlib.Analysis.Calculus.Gradient.Basic
-public meta import Mathlib.Analysis.InnerProductSpace.Basic
-public meta import Mathlib.Analysis.InnerProductSpace.Defs
-public meta import Mathlib.Analysis.InnerProductSpace.PiL2
-public meta import Mathlib.Analysis.Normed.Field.Basic
-public meta import Mathlib.Analysis.Normed.Group.Constructions
-public meta import Mathlib.Analysis.Normed.Group.Continuity
-public meta import Mathlib.Analysis.Normed.Group.Defs
-public meta import Mathlib.Analysis.Normed.Group.Real
-public meta import Mathlib.Analysis.Normed.Group.Uniform
-public meta import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public meta import Mathlib.Analysis.Normed.Lp.PiLp
-public meta import Mathlib.Analysis.Normed.Lp.WithLp
-public meta import Mathlib.Analysis.Normed.Module.Basic
-public meta import Mathlib.Analysis.Normed.Module.Multilinear.Basic
-public meta import Mathlib.Analysis.Normed.Operator.Basic
-public meta import Mathlib.Analysis.Normed.Ring.Basic
-public meta import Mathlib.Analysis.RCLike.Basic
-public meta import Mathlib.Analysis.RCLike.Lemmas
-public meta import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public meta import Mathlib.Data.Countable.Defs
-public meta import Mathlib.Data.ENNReal.Basic
-public meta import Mathlib.Data.ENat.Defs
-public meta import Mathlib.Data.Fintype.Basic
-public meta import Mathlib.Data.Fintype.EquivFin
-public meta import Mathlib.Data.FunLike.Basic
-public meta import Mathlib.Data.Nat.Cast.Defs
-public meta import Mathlib.Data.Nat.Init
-public meta import Mathlib.Data.Nat.Notation
-public meta import Mathlib.Data.Real.Basic
-public meta import Mathlib.Data.SProd
-public meta import Mathlib.Data.Set.Defs
-public meta import Mathlib.Data.Set.Operations
-public meta import Mathlib.Data.SetLike.Basic
-public meta import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public meta import Mathlib.LinearAlgebra.Trace
-public meta import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-public meta import Mathlib.MeasureTheory.Function.AEEqFun
-public meta import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
-public meta import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public meta import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public meta import Mathlib.MeasureTheory.MeasurableSpace.Constructions
-public meta import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public meta import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-public meta import Mathlib.Order.CompleteBooleanAlgebra
-public meta import Mathlib.Order.CompletePartialOrder
-public meta import Mathlib.Order.Interval.Set.Defs
-public meta import Mathlib.Order.Notation
-public meta import Mathlib.Order.SetNotation
-public meta import Mathlib.Order.TypeTags
-public meta import Mathlib.RingTheory.Finiteness.Defs
-public meta import Mathlib.Tactic.Basic
-public meta import Mathlib.Tactic.ToAdditive
-public meta import Mathlib.Tactic.ToDual
-public meta import Mathlib.Topology.Algebra.Group.Defs
-public meta import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
-public meta import Mathlib.Topology.Algebra.Module.Multilinear.Basic
-public meta import Mathlib.Topology.Algebra.Module.Multilinear.Topology
-public meta import Mathlib.Topology.Defs.Basic
-public meta import Mathlib.Topology.Defs.Filter
-public meta import Mathlib.Topology.EMetricSpace.Defs
-public meta import Mathlib.Topology.MetricSpace.Algebra
-public meta import Mathlib.Topology.MetricSpace.ProperSpace
-public meta import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public meta import Mathlib.Topology.UniformSpace.Defs
-public meta import Mathlib.Topology.UniformSpace.Real
-public meta import Mathlib.Util.Notation3
 
 @[expose] public section
 

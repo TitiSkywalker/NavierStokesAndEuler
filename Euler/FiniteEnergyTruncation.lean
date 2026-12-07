@@ -3,6 +3,7 @@ module
 public import Euler.CompactParameterIntegral
 public import Euler.MeanCutoffCurlBound
 public import Euler.RadialPotentialL2
+public import Euler.FlowEscapeBound
 public import Aesop.BuiltinRules
 public import Init.Classical
 public import Init.Coe

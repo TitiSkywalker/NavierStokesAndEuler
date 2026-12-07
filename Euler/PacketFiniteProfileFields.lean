@@ -3,6 +3,7 @@ module
 public import Euler.PacketRecursiveCancellation
 public import Euler.PacketFiniteFieldAlgebra
 public import Euler.PacketProfileRegularity
+public import Euler.PacketCylinderRecursiveAdmissibility
 public import Aesop.BuiltinRules
 public import Init.Data.Zero
 public import Init.Ext

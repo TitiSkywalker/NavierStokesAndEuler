@@ -2,6 +2,7 @@ module
 
 public import Euler.ElapsedTimePathWeight
 public import Euler.PacketGevreyProfileChoice
+public import Euler.PacketProfileBudget
 public import Init.ByCases
 public import Init.Coe
 public import Init.Core

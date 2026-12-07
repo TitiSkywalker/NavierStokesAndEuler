@@ -2,6 +2,9 @@ module
 
 public import Euler.PacketPhysicalLowBounds
 public import Euler.ParentEulerState
+public import Euler.BoundedEvaluationDifferentiation
+public import Euler.CylinderJetLp
+public import Euler.SmoothTimeFieldSecondJoint
 public import Init.Coe
 public import Init.Core
 public import Init.Data.Int.Basic

@@ -2,9 +2,12 @@ module
 
 public import Euler.PacketLiftedSmallness
 public import Euler.PacketInitializedTimeBounds
+public import Euler.PacketMatrixNormalization
 public import Euler.PacketGraphFlowFieldBounds
 public import Euler.PacketGraphFlowSupBounds
 public import Euler.PacketLiftedFlowData
+public import Euler.CylinderJetLpAlgebra
+public import Euler.LiftedSmoothTimeFieldBounds
 public import Euler.PacketWeightedPhysicalErrors
 public import Euler.PacketExactGlobalChoice
 public import Init.Data.Function

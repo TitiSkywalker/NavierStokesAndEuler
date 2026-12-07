@@ -1,7 +1,23 @@
 module
 
 public import Euler.FiniteGradeAlgebra
-public import Aesop.BuiltinRules
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.RingTheory.MvPowerSeries.Basic
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Measurability.Init
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Init.Core
 public import Init.Data.Cast
 public import Init.Data.Int.Basic
@@ -21,9 +37,6 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.SimpLemmas
-public import Mathlib.Algebra.BigOperators.NatAntidiagonal
-public import Mathlib.Algebra.Order.Antidiag.Prod
-public import Mathlib.Data.Finset.NatAntidiagonal
 
 @[expose] public section
 

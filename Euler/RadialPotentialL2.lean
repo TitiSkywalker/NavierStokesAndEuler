@@ -1,8 +1,9 @@
 module
 
-public import Euler.FlowEscapeBound
-public import Aesop.BuiltinRules
-public import Batteries.Logic
+import Euler.FlowEscapeBound
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.Prod
 public import Init.Core
 public import Init.Data.Cast
 public import Init.Data.Int.Basic
@@ -19,18 +20,10 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-public import Mathlib.Tactic.Basic
-public import Mathlib.Tactic.FieldSimp.Lemmas
-public import Mathlib.Tactic.FunProp.Elab
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public meta import Euler.FlowEscapeBound
-public meta import Aesop.BuiltinRules
-public meta import Batteries.Logic
+meta import Euler.FlowEscapeBound
 public meta import Init.Core
 public meta import Init.Data.Cast
 public meta import Init.Data.Int.Basic
@@ -47,15 +40,9 @@ public meta import Init.Notation
 public meta import Init.Prelude
 public meta import Init.SimpLemmas
 public meta import Init.Tactics
-public meta import Mathlib.Analysis.Calculus.Deriv.Pow
-public meta import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+meta import Mathlib.Analysis.Calculus.Deriv.Pow
 public meta import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-public meta import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public meta import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-public meta import Mathlib.Tactic.Basic
-public meta import Mathlib.Tactic.FieldSimp.Lemmas
-public meta import Mathlib.Tactic.FunProp.Elab
-public meta import Mathlib.Analysis.InnerProductSpace.PiL2
 
 @[expose] public section
 

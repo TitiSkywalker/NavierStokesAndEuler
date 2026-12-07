@@ -2,8 +2,14 @@ module
 
 public import Euler.TransversePacketNormalBudget
 public import Euler.PacketSourceCoefficientBudget
+public import Euler.PacketCylinderCoefficientBounds
 public import Euler.PacketJoinedSourceOperators
+public import Euler.TransversePacketHomogeneity
+public import Euler.TransversePacketJets
+public import Euler.TransversePacketJoinedParity
+public import Euler.TransversePacketJoinedPressure
 public import Euler.PacketCorrectionCoefficientBudget
+public import Euler.PacketMatrixCoefficientGevrey
 public import Aesop.BuiltinRules
 public import Init.Data.Zero
 public import Init.Ext

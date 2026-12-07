@@ -2,6 +2,8 @@ module
 
 public import Euler.MeanCylinderSolenoidal
 public import Euler.PacketSourceEquations
+public import Euler.TransverseHighSolveFields
+public import Euler.TransversePacketJets
 public import Euler.PacketSourceRegularity
 public import Aesop.BuiltinRules
 public import Init.ByCases

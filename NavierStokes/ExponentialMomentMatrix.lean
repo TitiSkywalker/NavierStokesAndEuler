@@ -1,6 +1,8 @@
 module
 
 public import NavierStokes.PowerMomentMatrix
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 @[expose] public section
 

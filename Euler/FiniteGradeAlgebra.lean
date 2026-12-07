@@ -1,7 +1,5 @@
 module
 
-public import Aesop.BuiltinRules
-public import Batteries.Logic
 public import Init.ByCases
 public import Init.Core
 public import Init.Data.Cast
@@ -23,56 +21,25 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.SimpLemmas
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Algebra.Group.Action.Defs
-public import Mathlib.Algebra.Group.Basic
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Algebra.Group.DivInvMonoid
-public import Mathlib.Algebra.Group.Hom.Defs
-public import Mathlib.Algebra.Group.Monoid
-public import Mathlib.Algebra.Group.Semigroup
-public import Mathlib.Algebra.GroupWithZero.Action.Defs
-public import Mathlib.Algebra.GroupWithZero.Basic
-public import Mathlib.Algebra.GroupWithZero.Defs
-public import Mathlib.Algebra.GroupWithZero.NeZero
-public import Mathlib.Algebra.GroupWithZero.Units.Basic
-public import Mathlib.Algebra.Module.Defs
-public import Mathlib.Algebra.Module.LinearMap.Basic
-public import Mathlib.Algebra.Module.LinearMap.Defs
-public import Mathlib.Algebra.Module.Submodule.LinearMap
-public import Mathlib.Algebra.NeZero
-public import Mathlib.Algebra.Notation.Defs
-public import Mathlib.Algebra.Ring.Action.Basic
-public import Mathlib.Algebra.Ring.Defs
-public import Mathlib.Algebra.Ring.Hom.Defs
-public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Analysis.Normed.Ring.Basic
-public import Mathlib.Data.Finset.Defs
-public import Mathlib.Data.Finset.Range
-public import Mathlib.Data.FunLike.Basic
-public import Mathlib.Data.Nat.Basic
-public import Mathlib.Data.Nat.Notation
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.SetLike.Basic
-public import Mathlib.GroupTheory.GroupAction.Hom
-public import Mathlib.Order.Interval.Finset.Defs
-public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.Order.RelClasses
-public import Mathlib.Tactic
-public import Mathlib.Tactic.Attr.Core
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FieldSimp.Lemmas
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Tactic.Simps
-public import Mathlib.Tactic.ToAdditive
-public import Mathlib.Tactic.ToDual
-public import Mathlib.Tactic.Widget.Calc
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.RingTheory.MvPowerSeries.Basic
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Measurability.Init
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Topology.ContinuousMap.Bounded.Normed
+import Mathlib.Tactic.ReduceModChar
 
 @[expose] public section
 

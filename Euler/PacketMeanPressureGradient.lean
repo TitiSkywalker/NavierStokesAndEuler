@@ -4,6 +4,7 @@ public import Euler.MeanPacketJets
 public import Euler.MeanPacketCylinderFields
 public import Euler.MeanPacketPressureForcing
 public import Euler.PacketPressureWitness
+public import Euler.PacketFiniteFieldAlgebra
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

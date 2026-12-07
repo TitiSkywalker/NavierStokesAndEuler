@@ -1,6 +1,9 @@
 module
 
 public import Euler.PacketPrimaryScaling
+public import Euler.PacketPrimaryFullShear
+public import Euler.TransversePacketHomogeneity
+public import Euler.TransversePacketPrimaryHomogeneity
 public import Euler.PacketPressureFastHessian
 public import Aesop.BuiltinRules
 public import Batteries.Logic

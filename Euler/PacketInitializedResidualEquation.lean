@@ -2,6 +2,22 @@ module
 
 public import Euler.PacketCoordinateSobolev
 public import Euler.PacketInitializedCorrectionData
+public import Euler.PacketConvolutionBounds
+public import Euler.PacketCylinderMeanParity
+public import Euler.PacketCylinderMeanSolenoidal
+public import Euler.PacketCylinderPiolaPair
+public import Euler.PacketFiniteAssemblyBounds
+public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketGevreyProfileChoice
+public import Euler.PacketInitialAmplitude
+public import Euler.PacketKnownTermSums
+public import Euler.PacketProfileBudgetTransport
+public import Euler.PacketRecursiveResidual
+public import Euler.PacketResidualTailActual
+public import Euler.PacketTailLinearBounds
+public import Euler.PacketTailSumBounds
+public import Euler.PacketUnweightedAdvection
+public import Euler.TransversePacketJoinedParity
 public import Euler.PacketJoinedPressureAssembly
 public import Euler.AllOrderDriftEquation
 public import Aesop.BuiltinRules

@@ -1,6 +1,5 @@
 module
 
-public import Aesop.BuiltinRules
 public import Init.ByCases
 public import Init.Core
 public import Init.Data.Cast
@@ -21,49 +20,24 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
-public import Mathlib.Algebra.Group.Basic
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Algebra.Group.DivInvMonoid
-public import Mathlib.Algebra.Group.Monoid
-public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Algebra.Group.Semigroup
-public import Mathlib.Algebra.GroupWithZero.Defs
-public import Mathlib.Algebra.GroupWithZero.Nat
-public import Mathlib.Algebra.Order.GroupWithZero.Basic
-public import Mathlib.Algebra.Order.GroupWithZero.Defs
-public import Mathlib.Algebra.Order.Monoid.Defs
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
-public import Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE
-public import Mathlib.Algebra.Order.Ring.Defs
-public import Mathlib.Algebra.Order.Ring.Unbundled.Basic
-public import Mathlib.Algebra.Ring.Defs
-public import Mathlib.Algebra.Ring.Nat
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Int.Cast.Defs
-public import Mathlib.Data.Nat.Cast.Defs
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Order.Basic
-public import Mathlib.Order.Defs.PartialOrder
-public import Mathlib.Order.Lattice
-public import Mathlib.Order.RelClasses
-public import Mathlib.Tactic
-public import Mathlib.Tactic.Attr.Core
-public import Mathlib.Tactic.Bound
-public import Mathlib.Tactic.Convert
-public import Mathlib.Tactic.Linarith.Frontend
-public import Mathlib.Tactic.Linarith.Lemmas
-public import Mathlib.Tactic.Monotonicity.Lemmas
-public import Mathlib.Tactic.NormNum.Basic
-public import Mathlib.Tactic.NormNum.Result
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Tactic.Ring.Basic
-public import Mathlib.Tactic.Ring.Common
-public import Mathlib.Tactic.Ring.RingNF
-public import Mathlib.Tactic.Simps
-public import Mathlib.Tactic.ToAdditive
-public import Mathlib.Tactic.ToDual
-public import Mathlib.Tactic.Widget.Calc
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Measurability.Init
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.ReduceModChar
 
 @[expose] public section
 

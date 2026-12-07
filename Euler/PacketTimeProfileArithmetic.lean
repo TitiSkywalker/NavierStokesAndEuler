@@ -4,6 +4,7 @@ public import Euler.PacketCylinderWeightedProduct
 public import Aesop.BuiltinRules
 public import Lean.Meta.Tactic.NormCast
 public import Euler.PacketCylinderProfileChange
+public import Euler.PacketGradeAbsorption
 
 @[expose] public section
 

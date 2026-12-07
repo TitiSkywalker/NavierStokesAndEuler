@@ -2,6 +2,7 @@ module
 
 public import NavierStokes.MixedDiagonalSchedule
 public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.WaveEnvelopeTransport
 public import NavierStokes.TailGaugePotential
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates

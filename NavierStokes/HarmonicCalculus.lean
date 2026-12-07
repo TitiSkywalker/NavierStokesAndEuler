@@ -1,6 +1,7 @@
 module
 
 public import NavierStokes.GraphCalculus
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import NavierStokes.JetBounds
 public import NavierStokes.PhaseCalculus
 public import Aesop.BuiltinRules

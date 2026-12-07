@@ -3,6 +3,8 @@ module
 public import Euler.PacketActivationScales
 public import Euler.PacketActivationLipschitz
 public import Euler.PacketActivationConstructed
+public import Euler.PacketActivationInitial
+public import Euler.PacketActivationSourceData
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.Classical

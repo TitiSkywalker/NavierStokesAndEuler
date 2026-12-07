@@ -1,6 +1,10 @@
 module
 
 public import Euler.PacketPrimaryFactorization
+public import Euler.CylinderScalarParity
+public import Euler.PacketCylinderPressureLocality
+public import Euler.TransversePacketJets
+public import Euler.TransversePacketPrimaryPressure
 public import Euler.PacketPrimaryShearIdentity
 
 @[expose] public section

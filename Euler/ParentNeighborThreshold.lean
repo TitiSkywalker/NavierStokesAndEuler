@@ -2,6 +2,7 @@ module
 
 public import Euler.ParentHistoryFrequencyGuard
 public import Euler.ParentPacketNeighborScaleGuard
+public import Euler.ParentPacketRestriction
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

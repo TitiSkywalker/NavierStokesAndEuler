@@ -3,6 +3,7 @@ module
 public import Euler.PacketRecursiveCancellation
 public import Euler.PacketGraphHessian
 public import Euler.PacketPressureWitness
+public import Euler.PacketFiniteFieldAlgebra
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.Core

@@ -1,8 +1,7 @@
 module
 
 public import Euler.FlowEscapeBound
-public import Aesop.BuiltinRules
-public import Batteries.Tactic.Init
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Init.BinderPredicates
 public import Init.Classical
 public import Init.Core
@@ -20,16 +19,9 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SizeOf
 public import Init.Tactics
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Tactic
-public import Mathlib.Tactic.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.MeasureTheory.Measure.OpenPos
-public import Mathlib.Topology.Algebra.Order.Field
 public meta import Euler.FlowEscapeBound
-public meta import Aesop.BuiltinRules
-public meta import Batteries.Tactic.Init
 public meta import Init.BinderPredicates
 public meta import Init.Classical
 public meta import Init.Core
@@ -47,13 +39,8 @@ public meta import Init.NotationExtra
 public meta import Init.Prelude
 public meta import Init.SizeOf
 public meta import Init.Tactics
-public meta import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public meta import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public meta import Mathlib.Tactic
-public meta import Mathlib.Tactic.Basic
-public meta import Mathlib.Analysis.InnerProductSpace.PiL2
-public meta import Mathlib.MeasureTheory.Measure.OpenPos
-public meta import Mathlib.Topology.Algebra.Order.Field
 
 @[expose] public section
 

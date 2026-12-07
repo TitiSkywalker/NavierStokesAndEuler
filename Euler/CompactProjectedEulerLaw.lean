@@ -3,6 +3,11 @@ module
 public import Euler.ProjectedEulerPairing
 public import Euler.CompactSolenoidalDensity
 public import Euler.CompactProjectedPairing
+public import Euler.NonnegativeLogConvex
+public import Euler.OrdinaryEulerStability
+public import Euler.OrdinaryQuadraticStability
+public import Euler.OrdinarySobolevTower
+public import Euler.OrdinaryTransportCancellation
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

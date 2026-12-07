@@ -5,7 +5,16 @@ public import Euler.DivCurlTensorRecovery
 public import Euler.ComparatorLocalCompactVorticity
 public import Euler.CompactProjectedEulerLaw
 public import Euler.ComparatorEvolutionIdentification
+public import Euler.OrdinaryEulerUniqueness
+public import Euler.OrdinaryGradientProducts
+public import Euler.OrdinaryGradientStability
+public import Euler.OrdinaryVariableGronwall
 public import Euler.CompactVorticityTimeUpgrade
+public import Euler.DevelopmentBridge
+public import Euler.OrdinaryEulerLifespan
+public import Euler.OrdinaryEulerRescaling
+public import Euler.OrdinaryStrongTime
+public import Euler.WeakHilbertODE
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.Coe

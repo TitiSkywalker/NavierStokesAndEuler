@@ -3,6 +3,8 @@ module
 public import Euler.ParentPacketFrames
 public import Euler.TransversePacketHistoryData
 public import Euler.PacketSourceEquations
+public import Euler.TransverseHighSolveFields
+public import Euler.TransversePacketJets
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Int.Basic

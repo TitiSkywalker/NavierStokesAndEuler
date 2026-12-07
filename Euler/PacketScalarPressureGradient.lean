@@ -2,6 +2,8 @@ module
 
 public import Euler.CylinderGradientEmbedding
 public import Euler.PacketCoordinateResidual
+public import Euler.PacketCylinderPressureLocality
+public import Euler.PacketCylinderScalarGradient
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

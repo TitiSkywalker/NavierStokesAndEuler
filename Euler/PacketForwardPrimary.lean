@@ -4,6 +4,8 @@ public import Euler.PacketTerminalEnvelope
 public import Euler.TransversePacketJets
 public import Euler.TransversePacketInitialRepresentative
 public import Euler.PacketPrimaryParity
+public import Euler.PacketCylinderHighParity
+public import Euler.PacketCylinderMeanParity
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

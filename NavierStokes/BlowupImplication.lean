@@ -1,6 +1,5 @@
 module
 
-public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Zero
 public import Init.Grind.Cases
@@ -9,48 +8,7 @@ public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
-public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Algebra.Group.Basic
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Algebra.Group.DivInvMonoid
-public import Mathlib.Algebra.Group.Monoid
-public import Mathlib.Algebra.Group.Semigroup
-public import Mathlib.Algebra.GroupWithZero.Defs
-public import Mathlib.Algebra.GroupWithZero.Units.Basic
-public import Mathlib.Algebra.Order.Group.Unbundled.Basic
-public import Mathlib.Algebra.Order.Monoid.Defs
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
-public import Mathlib.Algebra.Ring.Defs
-public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.Set.Defs
-public import Mathlib.Data.Set.Operations
-public import Mathlib.Order.Defs.PartialOrder
-public import Mathlib.Order.Filter.AtTopBot.Defs
-public import Mathlib.Order.Filter.Defs
-public import Mathlib.Order.Filter.Tendsto
-public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Order.Lattice
-public import Mathlib.Order.RelClasses
-public import Mathlib.Tactic.Attr.Core
-public import Mathlib.Tactic.Bound
-public import Mathlib.Tactic.Continuity
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.ToAdditive
-public import Mathlib.Tactic.ToDual
-public import Mathlib.Topology.Algebra.Group.Defs
-public import Mathlib.Topology.Algebra.Order.Field
-public import Mathlib.Topology.Algebra.Ring.Real
-public import Mathlib.Topology.Defs.Filter
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-public import Mathlib.Topology.Neighborhoods
-public import Mathlib.Topology.NhdsWithin
-public import Mathlib.Topology.Order.LeftRightNhds
-public import Mathlib.Topology.UniformSpace.Defs
 
 @[expose] public section
 

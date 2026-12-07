@@ -2,6 +2,9 @@ module
 
 public import Euler.PacketGraphHessian
 public import Euler.PacketPrimaryScaling
+public import Euler.PacketPrimaryFullShear
+public import Euler.TransversePacketHomogeneity
+public import Euler.TransversePacketPrimaryHomogeneity
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

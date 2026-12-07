@@ -1,9 +1,13 @@
 module
 
 public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketExponentialTail
 public import Euler.PacketFiniteSumBounds
 public import Euler.PacketInitialFields
+public import Euler.PacketFiniteAssemblyBounds
+public import Euler.PacketMeanGradeBounds
 public import Euler.PacketFiniteCoarseBounds
+public import Euler.PacketFiniteProfileBounds
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Init.ByCases

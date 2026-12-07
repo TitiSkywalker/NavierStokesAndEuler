@@ -1,8 +1,9 @@
 module
 
-public import NavierStokes.ExponentialMomentMatrix
-public import NavierStokes.SmoothPowerMomentMatrix
-public import Aesop.BuiltinRules
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
 public import Init.BinderPredicates
 public import Init.Coe
 public import Init.Core

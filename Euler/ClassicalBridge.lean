@@ -1,7 +1,6 @@
 module
 
 public import Euler.SolutionDefinitions
-public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Function
 public import Init.Data.Nat.Basic
@@ -14,13 +13,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Comp
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.ReduceModChar
 public meta import Euler.SolutionDefinitions
-public meta import Aesop.BuiltinRules
 public meta import Init.Core
 public meta import Init.Data.Function
 public meta import Init.Data.Nat.Basic
@@ -33,11 +26,6 @@ public meta import Init.Grind.Tactics
 public meta import Init.Notation
 public meta import Init.Prelude
 public meta import Init.SimpLemmas
-public meta import Mathlib.Analysis.Calculus.ContDiff.Basic
-public meta import Mathlib.Analysis.Calculus.ContDiff.Comp
-public meta import Mathlib.Analysis.Calculus.ContDiff.Operations
-public meta import Mathlib.Tactic.ENatToNat
-public meta import Mathlib.Tactic.ReduceModChar
 
 @[expose] public section
 

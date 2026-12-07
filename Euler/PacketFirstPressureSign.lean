@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketShortTimePhysicalGrowth
 public import Euler.PacketForwardFactorization
+public import Euler.PacketPrimaryUncut
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Int.Basic

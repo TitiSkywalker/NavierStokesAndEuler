@@ -1,6 +1,7 @@
 module
 
 public import Euler.PacketPrimaryScaling
+public import Euler.PacketPrimaryFullShear
 public import Euler.PacketFieldGraphBounds
 public import Euler.FieldTowerPhysicalL2
 public import Euler.PacketInitializedResidualEquation

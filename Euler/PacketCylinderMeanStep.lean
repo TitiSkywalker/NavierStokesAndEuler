@@ -3,6 +3,7 @@ module
 public import Euler.MeanPacketContract
 public import Euler.MeanPacketCylinderFields
 public import Euler.PacketCylinderHighMean
+public import Euler.PacketCylinderAngularRegularity
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

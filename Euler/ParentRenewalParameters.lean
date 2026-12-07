@@ -3,6 +3,17 @@ module
 public import Euler.PacketGeometryAssembly
 public import Euler.ParentPacketGeometryGuards
 public import Euler.ParentStateGeometry
+public import Euler.GraphDivergence
+public import Euler.PacketExactEulerianField
+public import Euler.PacketExactPhysicalDivergence
+public import Euler.PacketExactSourceEquation
+public import Euler.PacketForwardInitializedProfilesParity
+public import Euler.PacketLiftedParity
+public import Euler.ParentEulerEndpoints
+public import Euler.ParentEulerParity
+public import Euler.SmoothFlowParity
+public import Euler.SmoothL2ScalingContinuity
+public import Euler.SmoothTimeFieldParity
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Batteries.Tactic.Init

@@ -3,6 +3,7 @@ module
 public import Euler.CoefficientCostMonotone
 public import Euler.PacketParentTransverseCosts
 public import Euler.PacketInitializedCanonicalRadius
+public import Euler.PacketInitializedRadius
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Nat.Basic

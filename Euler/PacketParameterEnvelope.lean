@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketSourceParameterScales
 public import Euler.ParentInitializedRadiusPolynomial
+public import Euler.ParentPacketRestriction
 public import Init.Coe
 public import Init.Core
 public import Init.Data.Cast

@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketGeometrySourceGrowth
 public import Euler.PacketForwardGeometryData
+public import Euler.PacketActivationNeighbor
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.Coe

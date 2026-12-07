@@ -1,6 +1,7 @@
 module
 
 public import Euler.PacketTailBound
+public import Euler.PacketMomentumExpansion
 public import Euler.CoefficientPathBounds
 public import Aesop.BuiltinRules
 public import Batteries.Logic

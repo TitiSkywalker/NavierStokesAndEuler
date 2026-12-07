@@ -2,6 +2,13 @@ module
 
 public import NavierStokes.MixedDiagonalResidual
 public import NavierStokes.CorrectionStep
+public import NavierStokes.BandReindexedSignedMeanGain
+public import NavierStokes.ExponentLedger
+public import NavierStokes.HarmonicStructurePreservation
+public import NavierStokes.LocalizedCurlRealization
+public import NavierStokes.MovingMomentBounds
+public import NavierStokes.NativePrincipalEquations
+public import NavierStokes.PrimaryFieldAssembly
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Fin.Basic

@@ -2,6 +2,7 @@ module
 
 public import Euler.CylinderPotentialWeight
 public import Euler.PacketCylinderScalarGradientBounds
+public import Euler.CylinderConstantMapBounds
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

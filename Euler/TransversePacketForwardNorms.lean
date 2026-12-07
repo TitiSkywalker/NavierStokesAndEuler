@@ -2,6 +2,7 @@ module
 
 public import Euler.TransversePacketForwardBudget
 public import Euler.TransversePacketPairAmplitude
+public import Euler.TransversePacketAmplitude
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Nat.Basic

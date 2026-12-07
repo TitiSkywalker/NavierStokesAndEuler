@@ -2,7 +2,9 @@ module
 
 public import Euler.CoefficientCostMonotone
 public import Euler.PacketCylinderTermBudget
+public import Euler.PacketCylinderCoefficientBounds
 public import Euler.PacketCorrectionCoefficientBudget
+public import Euler.PacketMatrixCoefficientGevrey
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Int.Basic

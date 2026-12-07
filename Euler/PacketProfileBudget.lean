@@ -3,6 +3,7 @@ module
 public import Euler.PacketCylinderTimeUnique
 public import Euler.PacketKnownPieceBounds
 public import Euler.PacketProfileRegularity
+public import Euler.PacketCylinderRecursiveAdmissibility
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Data.Zero

@@ -3,6 +3,7 @@ module
 public import Euler.CylinderEndpointLabels
 public import Euler.ParentPacketHessianSymmetry
 public import Euler.ParentPacketJoinedInput
+public import Euler.ParentPacketRestriction
 
 @[expose] public section
 

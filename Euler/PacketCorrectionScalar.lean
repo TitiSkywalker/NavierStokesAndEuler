@@ -1,7 +1,36 @@
 module
 
-public import Euler.PacketCorrectionConstants
-public import Aesop.BuiltinRules
+import Mathlib.Algebra.Algebra.Spectrum.Quasispectrum
+import Mathlib.Algebra.Lie.Basic
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import Mathlib.RingTheory.MvPowerSeries.Basic
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
+import Mathlib.Topology.Sets.VietorisTopology
 public import Init.Coe
 public import Init.Core
 public import Init.Data.Int.Basic
@@ -14,7 +43,6 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
-public import Mathlib.Analysis.Real.Sqrt
 
 @[expose] public section
 

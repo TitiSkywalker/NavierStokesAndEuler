@@ -4,7 +4,10 @@ public import Euler.PacketInitializedRadiusPolynomial
 public import Euler.PacketCorrectionOutputPolynomial
 public import Euler.PacketInitializedHessianError
 public import Euler.PacketExactGlobalShear
+public import Euler.PacketPrimaryDynamics
 public import Euler.PacketLiftedFlowData
+public import Euler.CylinderJetLpAlgebra
+public import Euler.LiftedSmoothTimeFieldBounds
 public import Euler.PacketWeightedPhysicalErrors
 public import Aesop.BuiltinRules
 public import Init.Core

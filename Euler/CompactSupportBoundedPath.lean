@@ -1,6 +1,5 @@
 module
 
-public import Aesop.BuiltinRules
 public import Init.ByCases
 public import Init.Classical
 public import Init.Core
@@ -13,49 +12,7 @@ public import Init.Grind.Tactics
 public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
-public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Algebra.Group.Basic
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Algebra.Group.DivInvMonoid
-public import Mathlib.Algebra.GroupWithZero.Defs
-public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Algebra.Order.GroupWithZero.Basic
-public import Mathlib.Algebra.Order.GroupWithZero.Defs
-public import Mathlib.Algebra.Order.Ring.Defs
-public import Mathlib.Algebra.Ring.Defs
-public import Mathlib.Analysis.Normed.Group.Defs
-public import Mathlib.Data.FunLike.Basic
-public import Mathlib.Data.Nat.Cast.Defs
-public import Mathlib.Data.Nat.Init
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.SProd
-public import Mathlib.Data.Set.Defs
-public import Mathlib.Data.Set.Operations
-public import Mathlib.Order.Basic
-public import Mathlib.Order.Defs.PartialOrder
-public import Mathlib.Order.Filter.Defs
-public import Mathlib.Order.RelClasses
-public import Mathlib.Tactic.Attr.Core
-public import Mathlib.Tactic.Continuity
-public import Mathlib.Tactic.SetNotationForOrder
-public import Mathlib.Tactic.ToAdditive
-public import Mathlib.Tactic.ToDual
-public import Mathlib.Topology.Algebra.Support
-public import Mathlib.Topology.Bornology.Basic
-public import Mathlib.Topology.Compactness.Compact
-public import Mathlib.Topology.Constructions.SumProd
-public import Mathlib.Topology.Continuous
-public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
-public import Mathlib.Topology.ContinuousMap.Defs
-public import Mathlib.Topology.ContinuousOn
-public import Mathlib.Topology.Defs.Basic
-public import Mathlib.Topology.Defs.Filter
-public import Mathlib.Topology.MetricSpace.Bounded
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Topology.NhdsWithin
-public import Mathlib.Topology.UniformSpace.Defs
-public import Mathlib.Topology.UniformSpace.HeineCantor
 
 @[expose] public section
 

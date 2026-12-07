@@ -2,6 +2,7 @@ module
 
 public import Euler.TransversePacketJoinedUnitBounds
 public import Euler.TransversePacketAmplitude
+public import Euler.ParameterSobolevScaling
 public import Aesop.BuiltinRules
 public import Init.Data.Nat.Basic
 public import Init.Data.Zero

@@ -1,6 +1,7 @@
 module
 
 public import Euler.PacketTailBound
+public import Euler.PacketMomentumExpansion
 public import Euler.PacketFiniteFieldAlgebra
 public import Euler.PacketCylinderBoundTransfer
 public import Euler.PacketCylinderHighPartBounds

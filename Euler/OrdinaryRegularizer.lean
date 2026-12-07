@@ -2,6 +2,14 @@ module
 
 public import Euler.OrdinaryMollifier
 public import Euler.OrdinarySmoothingOperator
+public import Euler.NonnegativeLogConvex
+public import Euler.OrdinaryEulerRestriction
+public import Euler.OrdinaryEulerUniqueness
+public import Euler.OrdinaryGradientProducts
+public import Euler.OrdinaryGradientStability
+public import Euler.OrdinaryQuadraticStability
+public import Euler.OrdinaryTransportCancellation
+public import Euler.OrdinaryVariableGronwall
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

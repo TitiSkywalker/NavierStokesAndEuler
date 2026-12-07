@@ -1,6 +1,7 @@
 module
 
 public import NavierStokes.UniformHarmonicInteraction
+public import NavierStokes.UniformPrimaryWeights
 public import NavierStokes.ResidualPolarGraph
 public import NavierStokes.AnnularEndpoint
 public import Aesop.BuiltinRules

@@ -2,6 +2,10 @@ module
 
 public import Euler.SmoothEulerEvolution
 public import Euler.ParentEulerState
+public import Euler.BoundedEvaluationDifferentiation
+public import Euler.CylinderJetLp
+public import Euler.GevreyInverseMap
+public import Euler.SmoothTimeFieldSecondJoint
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

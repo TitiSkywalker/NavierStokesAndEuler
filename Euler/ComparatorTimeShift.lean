@@ -1,7 +1,6 @@
 module
 
 public import Euler.ClassicalBridge
-public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Function
 public import Init.Data.String.Basic
@@ -14,10 +13,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.RingTheory.WittVector.IsPoly
 public meta import Euler.ClassicalBridge
-public meta import Aesop.BuiltinRules
 public meta import Init.Core
 public meta import Init.Data.Function
 public meta import Init.Data.String.Basic
@@ -30,8 +26,6 @@ public meta import Init.Notation
 public meta import Init.Prelude
 public meta import Init.SimpLemmas
 public meta import Init.Tactics
-public meta import Mathlib.Analysis.Calculus.Deriv.Add
-public meta import Mathlib.RingTheory.WittVector.IsPoly
 
 @[expose] public section
 

@@ -3,6 +3,7 @@ module
 public import Euler.SmoothTimeFieldPrecomp
 public import Euler.SmoothTimeAmplitudeScaling
 public import Euler.PacketLiftedCoefficient
+public import Euler.CylinderJetLp
 public import Euler.StaticEulerCorrection
 public import Euler.ConstantEulerGraph
 public import Aesop.BuiltinRules

@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketContinuousInverse
 public import Euler.PacketCylinderPressureLocality
+public import Euler.PacketCylinderScalarGradient
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

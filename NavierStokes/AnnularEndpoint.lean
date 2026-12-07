@@ -2,6 +2,8 @@ module
 
 public import NavierStokes.SimilarityApproach
 public import NavierStokes.PhysicalCopyBounds
+public import NavierStokes.PhysicalClassBounds
+public import NavierStokes.WaveEnvelopeTransport
 public import NavierStokes.TailGaugePotential
 public import Aesop.BuiltinRules
 public import Batteries.Tactic.Init

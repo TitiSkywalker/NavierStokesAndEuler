@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketTriangular
 public import Euler.PeriodicDerivativeMean
+public import Euler.AngleMeanZeroPrimitive
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.ByCases

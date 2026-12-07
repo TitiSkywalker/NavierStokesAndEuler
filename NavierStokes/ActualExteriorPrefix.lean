@@ -2,6 +2,7 @@ module
 
 public import NavierStokes.MixedDiagonalResidual
 public import NavierStokes.ActualCycleResidualBounds
+public import NavierStokes.GaugeRadialResidualBounds
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Nat.Basic

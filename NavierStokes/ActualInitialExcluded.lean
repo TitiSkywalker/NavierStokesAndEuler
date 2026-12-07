@@ -1,9 +1,17 @@
 module
 
 public import NavierStokes.GaugeExcludedBounds
+public import NavierStokes.MovingMomentBounds
 public import NavierStokes.GlobalBaseError
 public import NavierStokes.SlowBaseEndpoint
 public import NavierStokes.ActualInitialCoherence
+public import NavierStokes.BandReindexedSignedMeanGain
+public import NavierStokes.BaseRankPatch
+public import NavierStokes.ExponentLedger
+public import NavierStokes.HarmonicStructurePreservation
+public import NavierStokes.LocalizedCurlRealization
+public import NavierStokes.NativePrincipalEquations
+public import NavierStokes.PhysicalClassBounds
 public import NavierStokes.ActualPrimaryDynamics
 public import NavierStokes.ActualInitialMean
 public import NavierStokes.ActualPhaseJetBounds

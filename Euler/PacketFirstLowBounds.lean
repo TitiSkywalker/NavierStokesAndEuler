@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketShortTimePhysicalGrowth
 public import Euler.PacketForwardGeometryLowBounds
+public import Euler.PacketSourceGeometryGrowth
 public import Init.ByCases
 public import Init.Coe
 public import Init.Core

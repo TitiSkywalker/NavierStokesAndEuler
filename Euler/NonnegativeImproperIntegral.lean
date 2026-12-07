@@ -1,7 +1,5 @@
 module
 
-public import Aesop.BuiltinRules
-public import Batteries.Tactic.Init
 public import Init.BinderPredicates
 public import Init.Core
 public import Init.Data.Zero
@@ -11,43 +9,7 @@ public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
-public import Mathlib.Algebra.Notation.Pi.Defs
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.InnerProductSpace.Defs
-public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Analysis.Normed.Group.Continuity
-public import Mathlib.Analysis.Normed.Group.Defs
-public import Mathlib.Analysis.Normed.Group.Real
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.Normed.Order.Lattice
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Data.ENNReal.Basic
-public import Mathlib.Data.ENNReal.Real
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.Set.Defs
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-public import Mathlib.MeasureTheory.Measure.Restrict
-public import Mathlib.Order.Basic
-public import Mathlib.Order.Defs.LinearOrder
-public import Mathlib.Order.Defs.PartialOrder
-public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Order.Lattice
-public import Mathlib.Order.Notation
-public import Mathlib.Order.RelClasses
-public import Mathlib.Tactic.Attr.Core
-public import Mathlib.Tactic.ToDual
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Topology.Order.OrderClosed
-public import Mathlib.Topology.UniformSpace.Defs
-public import Mathlib.Util.Notation3
 
 @[expose] public section
 

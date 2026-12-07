@@ -2,6 +2,8 @@ module
 
 public import NavierStokes.SharpPhysicalLoss
 public import NavierStokes.LocalPhysicalCopyBounds
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import NavierStokes.WaveEnvelopeTransport
 
 @[expose] public section
 

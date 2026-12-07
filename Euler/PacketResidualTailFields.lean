@@ -2,6 +2,7 @@ module
 
 public import Euler.PacketResidualTailDecomposition
 public import Euler.PacketProfileRegularity
+public import Euler.PacketCylinderRecursiveAdmissibility
 public import Aesop.BuiltinRules
 public import Init.ByCases
 public import Init.Coe

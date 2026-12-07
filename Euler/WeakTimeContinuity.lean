@@ -1,8 +1,6 @@
 module
 
 public import Euler.ClassicalBridge
-public import Aesop.BuiltinRules
-public import Batteries.Logic
 public import Init.Conv
 public import Init.Core
 public import Init.Data.Function
@@ -21,26 +19,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.MeasureTheory.Function.ContinuousMapDense
-public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic
-public import Mathlib.Tactic.CancelDenoms.Core
-public import Mathlib.Tactic.FieldSimp.Lemmas
-public import Mathlib.Tactic.Linarith.Lemmas
-public import Mathlib.Tactic.Monotonicity.Lemmas
-public import Mathlib.Tactic.NormNum.Result
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.Widget.Calc
-public import Mathlib.Topology.Separation.CompletelyRegular
-public import Mathlib.Topology.UniformSpace.Uniformizable
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.InnerProductSpace.Continuous
 public meta import Euler.ClassicalBridge
-public meta import Aesop.BuiltinRules
-public meta import Batteries.Logic
 public meta import Init.Conv
 public meta import Init.Core
 public meta import Init.Data.Function
@@ -59,23 +38,6 @@ public meta import Init.Notation
 public meta import Init.Prelude
 public meta import Init.SimpLemmas
 public meta import Init.Tactics
-public meta import Mathlib.Algebra.Order.Star.Real
-public meta import Mathlib.MeasureTheory.Function.ContinuousMapDense
-public meta import Mathlib.MeasureTheory.Function.L2Space
-public meta import Mathlib.MeasureTheory.Integral.Bochner.Set
-public meta import Mathlib.RingTheory.WittVector.IsPoly
-public meta import Mathlib.Tactic
-public meta import Mathlib.Tactic.CancelDenoms.Core
-public meta import Mathlib.Tactic.FieldSimp.Lemmas
-public meta import Mathlib.Tactic.Linarith.Lemmas
-public meta import Mathlib.Tactic.Monotonicity.Lemmas
-public meta import Mathlib.Tactic.NormNum.Result
-public meta import Mathlib.Tactic.Polynomial.Basic
-public meta import Mathlib.Tactic.Widget.Calc
-public meta import Mathlib.Topology.Separation.CompletelyRegular
-public meta import Mathlib.Topology.UniformSpace.Uniformizable
-public meta import Mathlib.Analysis.Calculus.ContDiff.Basic
-public meta import Mathlib.Analysis.InnerProductSpace.Continuous
 
 @[expose] public section
 

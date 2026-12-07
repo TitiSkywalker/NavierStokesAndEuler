@@ -3,6 +3,7 @@ module
 public import Euler.SmoothTimeFieldAlgebra
 public import Euler.CylinderSmoothTimeField
 public import Euler.PacketFieldTensorBounds
+public import Euler.PacketCylinderScalarGradient
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

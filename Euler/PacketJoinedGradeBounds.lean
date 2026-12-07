@@ -5,6 +5,10 @@ public import Euler.TransversePacketParity
 public import Euler.PacketCylinderBoundTransfer
 public import Euler.PacketCylinderProfileChange
 public import Euler.TransversePacketJoinedFullBounds
+public import Euler.CylinderPotentialTimeWeight
+public import Euler.CylinderSlowCurlWeight
+public import Euler.TransversePacketJoinedBounds
+public import Euler.TransversePacketJoinedPressure
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Init.Classical

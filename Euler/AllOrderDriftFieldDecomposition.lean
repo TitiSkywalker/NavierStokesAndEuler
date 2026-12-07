@@ -3,6 +3,10 @@ module
 public import Euler.FieldTowerAlgebra
 public import Euler.AllOrderDriftGraph
 public import Euler.PacketInitializedExactLifted
+public import Euler.PacketCorrectionCoefficientParity
+public import Euler.PacketInitializedCorrectionChoice
+public import Euler.PacketInitializedCorrectionParity
+public import Euler.PacketPrimarySourceParity
 public import Init.Core
 public import Init.Data.Zero
 public import Init.Grind.Tactics

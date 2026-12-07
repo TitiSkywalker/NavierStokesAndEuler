@@ -1,7 +1,9 @@
 module
 
-public import NavierStokes.BaseExterior
-public import Aesop.BuiltinRules
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Choose.Multinomial
 public import Init.Core
 public import Init.Data.Cast
 public import Init.Data.Int.Basic
@@ -14,7 +16,6 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 @[expose] public section
 

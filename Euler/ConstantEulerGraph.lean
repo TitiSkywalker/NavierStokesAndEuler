@@ -3,6 +3,12 @@ module
 public import Euler.ConstantCorrectionData
 public import Euler.FieldTowerPhysicalContinuity
 public import Euler.ExactLiftedGraphPressure
+public import Euler.BoundedEvaluationDifferentiation
+public import Euler.GraphDivergence
+public import Euler.PacketCorrectionCoefficientParity
+public import Euler.PacketInitializedCorrectionChoice
+public import Euler.PacketInitializedCorrectionParity
+public import Euler.PacketPrimarySourceParity
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

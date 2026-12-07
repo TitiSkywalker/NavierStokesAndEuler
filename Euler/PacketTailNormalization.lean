@@ -1,6 +1,8 @@
 module
 
 public import Euler.PacketExponentialTail
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketTailBound
 public import Euler.PacketCylinderLinearTermBudget
 public import Init.Coe
 public import Init.Core

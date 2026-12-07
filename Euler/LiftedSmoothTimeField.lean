@@ -3,6 +3,9 @@ module
 public import Euler.SmoothTimeFieldLinear
 public import Euler.LiftedTransportTrace
 public import Euler.PacketNormalDriftBounds
+public import Euler.PacketFiniteAssemblyBounds
+public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketMeanGradeBounds
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Nat.Basic

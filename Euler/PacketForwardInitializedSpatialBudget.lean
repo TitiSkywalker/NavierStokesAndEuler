@@ -2,7 +2,23 @@ module
 
 public import Euler.AllOrderDriftBudget
 public import Euler.PacketCorrectionGrowth
+public import Euler.PacketMatrixCoefficientGevrey
 public import Euler.PacketForwardInitializedCorrectionNorms
+public import Euler.LiftedVelocitySplit
+public import Euler.PacketConvolutionBounds
+public import Euler.PacketCylinderPiolaPair
+public import Euler.PacketFieldMap
+public import Euler.PacketFiniteAssemblyBounds
+public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketGevreyProfileChoice
+public import Euler.PacketKnownTermSums
+public import Euler.PacketProfileBudgetTimeChange
+public import Euler.PacketProfileBudgetTransport
+public import Euler.PacketRecursiveResidual
+public import Euler.PacketResidualTailActual
+public import Euler.PacketTailLinearBounds
+public import Euler.PacketTailSumBounds
+public import Euler.PacketUnweightedAdvection
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Cast

@@ -3,6 +3,7 @@ module
 public import NavierStokes.PhysicalStageBounds
 public import NavierStokes.MixedCandidateAssembly
 public import NavierStokes.ActualInitialization
+public import NavierStokes.GaugeRadialResidualBounds
 public import Aesop.BuiltinRules
 public import Init.ByCases
 public import Init.Classical

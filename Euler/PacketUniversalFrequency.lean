@@ -3,6 +3,7 @@ module
 public import Euler.PacketTerminalDatum
 public import Euler.PacketUniformFrequencyMargin
 public import Euler.PhysicalChildSourceBound
+public import Euler.PhysicalGraphFlowSupBounds
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Int.Basic

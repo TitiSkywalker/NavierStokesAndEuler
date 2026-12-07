@@ -2,6 +2,8 @@ module
 
 public import Euler.FieldTowerPhysicalL2
 public import Euler.PacketForwardPrimaryShear
+public import Euler.PacketPrimaryPressureShear
+public import Euler.PacketPrimaryUncut
 public import Euler.PacketForwardInitializedResidualEquation
 public import Aesop.BuiltinRules
 public import Batteries.Logic
