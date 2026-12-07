@@ -17,7 +17,7 @@ Import loading falls 16.84T → 15.83T (−5.96%) and elaboration 50.27T → 36.
 
 ## What was optimized
 
-Nine operations ran; `modularize` was attempted and is not applied, and `kernel` is not in the pipeline any more. Instructions are the operation's share of the whole-project cost.
+Nine operations ran; `kernel` is not in the pipeline any more. Instructions are the operation's share of the whole-project cost.
 
 | operation | what it does | edits | instructions | peak RSS mean | peak RSS p99 | peak RSS max | build disk |
 |---|---|---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Nine operations ran; `modularize` was attempted and is not applied, and `kernel`
 | dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.005%) | — | — | 7.02 GiB (0.0%) | — |
 | dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.28T (−14.27%) | — | — | 6.91 GiB (−1.6%) | — |
 | speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.57T (−3.09%) | — | — | 6.91 GiB (−1.6%) | — |
-| modularize | would turn `NavierStokes` and `Euler` into `module` files | attempted, not applied (all or none; one file red) | — | — | — | — | — |
+| modularize | turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses | 2,583 files, 1 repaired | 52.68T (−1.72%) | 2.07 GiB (−43.9%) | 3.96 GiB (−41.7%) | 6.47 GiB (−6.4%) | — |
 | merge | folds thin wrapper modules into what they wrap | 13 wrappers, 38 imports | 53.51T (−0.12%) | — | — | 6.93 GiB (−1.3%) | — |
 | imports | gives each file the exact set of imported modules it uses | 8,652 edits in 1,583 files | 53.20T (−0.57%) | — | — | 6.93 GiB (−1.3%) | — |
 | dead_modules (second pass) | deletes what the import edits orphaned | 1 module, 26 lines | 53.20T (−0.02%) | — | — | 6.93 GiB (−1.3%) | — |
@@ -35,7 +35,9 @@ Nine operations ran; `modularize` was attempted and is not applied, and `kernel`
 
 The dominant operation is `dead_theorems` (−14.27%), then `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). Peak and aggregated RSS are the stage's tables over the modules common with base; build disk is the from-scratch trees only (base 9.57 GB → final 8.46 GB; `.setup.json` 7.89 → 7.12 GB, `.olean` 1.51 → 1.20 GB, `.ilean` 0.13 → 0.10 GB).
 
-**`modularize` was attempted five times and is not applied.** The step is all or none, and at run time the repair fixed the earlier classes but the final build was still red on one file, `NavierStokes/ActualParticularStageControls.lean`: four exported `rfl` theorems whose unfolded definitions are already under `@[expose] public section`, where nothing is left to expose (the write-up is in Treant's `docs/todo/modularize-exported-defeq-visible-bodies.md`). It is recorded on branch `treant/05-modularize` as attempted, not applied; the tree there equals stage 04's.
+**`modularize` is applied.** 2,583 files became `module` files, one file needed a repair edit, and the build gate took 5 builds. Import loading falls 16.25T → 13.52T (−16.80%) and elaboration rises 37.35T → 39.16T (+4.85%), for a net −1.72%; aggregated peak RSS falls 9,560 → 5,360 GiB over the 2,585 common modules. The elaboration cost is duplication the module system forces: a proof whose statement embeds a section variable is copied into each consuming module rather than exported, so theorem occurrences rise 26,985 → 30,287 while the set of names is unchanged. Branch `treant/05-modularize` now carries the converted tree.
+
+**Stages 06–09 were measured before stage 05 was applied** — the tree they ran on had no modularize — so the whole-run figures below still describe the chain without it. Re-running those four stages on top of `treant/05-modularize` is the next step, and their rows will be replaced then.
 
 ## Per module
 
@@ -80,6 +82,6 @@ Measure with `experiments/treant-perf/det_cost.py run <tree> <prefix> -w <cores>
 
 ## Per-stage detail
 
-Branches `treant/baseline` (an empty marker on `f9e8bc5`) and `treant/01`…`treant/09`, each with its own README: what it changed, its counts, its effect and the diff to its predecessor. `treant/05-modularize` is the attempt that was undone and has no patch; there is no kernel branch.
+Branches `treant/baseline` (an empty marker on `f9e8bc5`) and `treant/01`…`treant/09`, each with its own README: what it changed, its counts, its effect and the diff to its predecessor. `treant/05-modularize` carries the converted tree; there is no kernel branch.
 
 The project's original README is [here](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).
