@@ -67,6 +67,9 @@ theorem gramInverse_bound : D.frameLower⁻¹ ≤ gramInverseEnvelope C := by
   rw [inv_inv]
   gcongr
 
+
+local instance _root_.instShortcutSeminormedAddGroupContinuousMapClosed80070b_Euler_PacketParentMeanCoercivity (D : EulerMeanPacketProvider.Data) : SeminormedAddGroup C(↑(Set.Icc 0 D.T), ↥EulerMeanSolenoidal.solenoidalSpace →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
 include hC hC₁ hdet hF hF₁ in
 theorem transport_bound (hT : D.T ≤ 1) :
     meanTransportCost D.T D.opInv D.opF D.opF₁ ≤ transportEnvelope C C₁ := by

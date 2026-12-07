@@ -22,6 +22,9 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
 
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_ViscousSourcePathLimit (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
 @[expose] public section
 
 /-! Strong convergence of the actual nonlinear and viscous right-hand sides. -/

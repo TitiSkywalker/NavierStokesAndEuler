@@ -21,6 +21,9 @@ public import Init.Prelude
 public import Init.Tactics
 public import Euler.InviscidCorrectionUniqueness
 
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_InviscidCorrectionCompatibility (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
 @[expose] public section
 
 /-! Actual inviscid corrections agree across compatible Sobolev levels. -/

@@ -16,6 +16,11 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
 
+
+noncomputable local instance _root_.instShortcutHSubContinuousMapClosedc3d5de_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (T : ℝ) : HSub C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3)) := inferInstance
+
 @[expose] public section
 
 /-! Strong L²-time H² Cauchy convergence from genuine heat energy, avoiding weak compactness. -/

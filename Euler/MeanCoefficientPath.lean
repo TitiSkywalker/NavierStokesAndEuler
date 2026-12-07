@@ -56,6 +56,10 @@ omit [CompactSpace K] in
 @[simp] theorem pathDirection_apply (DA : C(K, Space →ᵇ (Space →L[ℝ] V)))
     (a : Space) (t : K) (x : Space) : pathDirection DA a t x = DA t x a := rfl
 
+
+universe u_1 u_2 in
+local instance _root_.instShortcutNormContinuousMapClosed66c87d_Euler_MeanCoefficientPath (K : Type u_1) (V : Type u_2) [TopologicalSpace K] [CompactSpace K] [NormedAddCommGroup V] [NormedSpace ℝ V] : Norm (ContinuousMap.{u_1, u_2} K (EulerSmoothLimit.Space →ᵇ EulerSmoothLimit.Space →L[ℝ] V)) := inferInstance
+
 theorem pathDirection_norm_le (DA : C(K, Space →ᵇ (Space →L[ℝ] V))) (a : Space) :
     ‖pathDirection DA a‖ ≤ ‖DA‖ * ‖a‖ := by
   apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).2

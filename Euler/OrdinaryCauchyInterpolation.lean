@@ -24,6 +24,9 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Euler.SobolevCauchyInterpolation
 
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_OrdinaryCauchyInterpolation (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
 @[expose] public section
 
 /-! Actual ordinary L² convergence upgrades to convergence in every

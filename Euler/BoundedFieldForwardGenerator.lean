@@ -84,6 +84,10 @@ theorem leftInversePath_contDiff (c : ℝ) (hc : 0 < c) (Q : P → C(K,α →ᵇ
     ContDiff ℝ n (fun y => leftInversePath c hc (Q y) (hQ y)) :=
   pathComposition_contDiff _ _ (inversePath_contDiff c hc Q hQ hQr) ((pathAdjointMap (α := α) (K := K) (U := U) (E := E)).contDiff.comp hQr)
 
+
+universe u_1 u_2 u_3 in
+local instance _root_.instShortcutDistribSMulContinuousMapCloseda280d6_Euler_BoundedFieldForwardGenerator (α : Type u_1) (K : Type u_2) (U : Type u_3) [TopologicalSpace α] [TopologicalSpace K] [CompactSpace K] [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] : DistribSMul ℝ C(K, BoundedContinuousFunction.{u_1, u_3} α (U →L[ℝ] U)) := inferInstance
+
 /-- Genuine parameter regularity of the actual source generator. -/
 theorem generatorPath_contDiff (c : ℝ) (hc : 0 < c) (Q Q₁ : P → C(K,α →ᵇ U →L[ℝ] E))
     (hQ : ∀ y t x v, c*‖v‖^2 ≤ ‖Q y t x v‖^2) {n : ℕ∞ω}

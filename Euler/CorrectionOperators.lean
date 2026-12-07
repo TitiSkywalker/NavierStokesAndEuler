@@ -57,6 +57,13 @@ variable (period : ℝ) [Fact (0 < period)]
 
 local instance sobolevGroup (q : ℕ) : NormedAddCommGroup (SobolevSpace period q) := inferInstance
 local instance sobolevRealSpace (q : ℕ) : NormedSpace ℝ (SobolevSpace period q) := inferInstance
+
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutAddCommMonoidSobolevSpace_Euler_CorrectionOperators (period : ℝ) [Fact (0 < period)] (q : ℕ) : AddCommMonoid ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+local instance _root_.instShortcutTopologicalSpaceContinuousLinearMapClosed50b307_Euler_CorrectionOperators (period : ℝ) [Fact (0 < period)] (q : ℕ) : TopologicalSpace
+  (↥(EulerCylinderSobolevSpace.SobolevSpace period (q + 1)) →L[ℝ] ↥(EulerCylinderSobolevSpace.SobolevSpace period q)) := inferInstance
+
 local instance sobolevBilinearGroup (q : ℕ) : SeminormedAddCommGroup
     (SobolevSpace period (q+1) →L[ℝ] SobolevSpace period (q+1) →L[ℝ] SobolevSpace period q) := inferInstance
 

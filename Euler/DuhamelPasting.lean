@@ -41,6 +41,10 @@ theorem duhamel_congr_initial {q : ℕ} (ν T1 T2 : ℝ) (hT1 : 0 ≤ T1) (hT2 :
   rw [uIcc_of_le ht] at hr
   exact congrArg (heatFlow period q ν (t-r)) (hf r hr)
 
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutHAddSobolevSpace_Euler_DuhamelPasting (period : ℝ) [Fact (0 < period)] (q : ℕ) : HAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) ↥(EulerCylinderSobolevSpace.SobolevSpace period q)
+  ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
 /-- The exact inhomogeneous heat restart identity in elapsed time. -/
 theorem inhomogeneous_restart_shifted {q : ℕ} (ν : ℝ) (hν : 0 ≤ ν)
     (T : ℝ) (hT : 0 ≤ T) (f : C(Icc (0 : ℝ) T, SobolevSpace period q))

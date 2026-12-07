@@ -63,6 +63,9 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   (N : X → C(K,NormalField)) (Q₁ : X → C(K,Space →ᵇ ℝ →L[ℝ] Space))
   (hN : ContDiff ℝ ∞ N) (hQ₁ : ContDiff ℝ ∞ Q₁)
 
+
+local instance _root_.instShortcutDistribSMulContinuousMapClosed8ce0e5_Euler_SourcePotentialTimeCoefficient (K : Type*) [TopologicalSpace K] [CompactSpace K] : DistribSMul ℝ C(K, EulerSmoothLimit.Space →ᵇ EulerSmoothLimit.Space →L[ℝ] ℝ) := inferInstance
+
 include hN hQ₁ in
 theorem timeNormalPath_contDiff : ContDiff ℝ ∞ (fun a => timeNormalPath (N a) (Q₁ a)) := by
   have hNa := (pathAdjointMap (α := Space) (K := K) (U := Space) (E := ℝ)).contDiff.comp hN

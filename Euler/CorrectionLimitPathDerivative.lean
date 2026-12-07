@@ -23,6 +23,9 @@ public import Euler.QuadraticSourceLimit
 public import Euler.ViscosityCauchy
 public import Euler.ViscosityDefect
 
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_CorrectionLimitPathDerivative (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
 @[expose] public section
 
 /-! The actual viscous derivative expressed using the identical lower-order nonlinear source. -/
