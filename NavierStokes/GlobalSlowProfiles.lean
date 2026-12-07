@@ -40,7 +40,7 @@ public import Lean.Meta.Tactic.NormCast
 public import NavierStokes.PositiveOrderMoments
 public import NavierStokes.SlowRecursion
 public import NavierStokes.SlowStressSupport
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 
 @[expose] public section
 

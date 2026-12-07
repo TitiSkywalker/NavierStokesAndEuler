@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.R3.ComparisonRateBound
+public import NavierStokes.R3.ComparisonYoung
 public import NavierStokes.R3.LocalizedFluxEstimates
 public import NavierStokes.R3.WholeSpaceEnergyLimit
 public import Aesop.BuiltinRules

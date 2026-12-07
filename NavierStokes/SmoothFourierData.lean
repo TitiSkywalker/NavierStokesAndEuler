@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.TorusInverse
+public import NavierStokes.DiophantineGraph
 public import Aesop.BuiltinRules
 public import Init.BinderPredicates
 public import Init.ByCases

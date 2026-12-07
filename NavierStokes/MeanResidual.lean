@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.CylindricalResidual
 public import Aesop.BuiltinRules
 public import Init.Coe

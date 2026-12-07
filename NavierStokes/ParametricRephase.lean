@@ -1,7 +1,7 @@
 module
 
 public import NavierStokes.SmoothParameterIntegral
-public import NavierStokes.SmoothLoop
+public import NavierStokes.LoopMoments
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

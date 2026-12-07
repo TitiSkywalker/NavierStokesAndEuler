@@ -24,7 +24,7 @@ public import Init.Tactics
 public import Mathlib.Analysis.Calculus.Deriv.Support
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 
 @[expose] public section
 

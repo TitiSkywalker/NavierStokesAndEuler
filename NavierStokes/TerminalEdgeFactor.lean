@@ -25,7 +25,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import NavierStokes.TerminalStress
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.UniformCone
 
 @[expose] public section

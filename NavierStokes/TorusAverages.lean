@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.SmoothLoop
+public import NavierStokes.LoopMoments
 public import NavierStokes.SmoothFourierData
 public import NavierStokes.PulseCovariance
 public import Aesop.BuiltinRules

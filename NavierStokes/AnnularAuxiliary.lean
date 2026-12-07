@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.ParametricRadialExtension
 public import Init.ByCases
 public import Init.Coe

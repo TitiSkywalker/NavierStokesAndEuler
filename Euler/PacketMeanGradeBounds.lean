@@ -3,7 +3,7 @@ module
 public import Euler.PacketLinearCostAbsorption
 public import Euler.PacketCylinderBoundTransfer
 public import Euler.MeanPacketBudget
-public import Euler.PacketTimeProfiles
+public import Euler.PacketTimeProfileArithmetic
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Init.Coe

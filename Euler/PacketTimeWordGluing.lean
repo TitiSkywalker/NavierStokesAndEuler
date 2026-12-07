@@ -1,6 +1,6 @@
 module
 
-public import Euler.PacketTimePathGluing
+public import Euler.TimeIntervalGlue
 public import Euler.ParameterSobolevLinear
 public import Aesop.BuiltinRules
 public import Init.Coe

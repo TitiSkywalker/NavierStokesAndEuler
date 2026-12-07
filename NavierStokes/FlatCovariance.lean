@@ -1,7 +1,7 @@
 module
 
 public import NavierStokes.FlatCutoff
-public import NavierStokes.SmoothCovariance
+public import NavierStokes.Covariance
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Init.ByCases

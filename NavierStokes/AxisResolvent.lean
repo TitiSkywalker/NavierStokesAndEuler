@@ -32,7 +32,7 @@ public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Topology.Algebra.InfiniteSum.Ring
-public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisWeightEstimates
 
 @[expose] public section
 

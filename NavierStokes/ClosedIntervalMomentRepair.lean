@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.ClosedIntervalCkOperators
+public import NavierStokes.ClosedIntervalCk
 public import NavierStokes.QuadraticLinearization
 public import NavierStokes.SmoothQuadraticBranch
 public import NavierStokes.MomentRepairPicard

@@ -1,7 +1,7 @@
 module
 
 public import Euler.PacketKnownPieces
-public import Euler.PacketTimeProfiles
+public import Euler.PacketTimeProfileArithmetic
 public import Aesop.BuiltinRules
 public import Init.Core
 public import Init.Data.Cast

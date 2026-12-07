@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.SmoothLoop
+public import NavierStokes.LoopMoments
 public import Aesop.BuiltinRules
 public import Batteries.Logic
 public import Init.BinderPredicates

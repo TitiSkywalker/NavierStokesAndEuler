@@ -1,7 +1,7 @@
 module
 
 public import Euler.SobolevCoefficientPressure
-public import Euler.QuadraticCoefficients
+public import Euler.QuadraticSource
 public import Euler.SobolevTransport
 public import Aesop.BuiltinRules
 public import Init.Coe

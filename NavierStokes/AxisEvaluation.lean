@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisWeightEstimates
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.AxisSeries
+public import NavierStokes.AxisProfile
 
 @[expose] public section
 

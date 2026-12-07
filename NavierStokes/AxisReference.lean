@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.AxisSeries
+public import NavierStokes.AxisProfile
 public import NavierStokes.NaturalAxisBridge
 public import Aesop.BuiltinRules
 public import Batteries.Logic

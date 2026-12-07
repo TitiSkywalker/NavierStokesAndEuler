@@ -1,7 +1,7 @@
 module
 
 public import NavierStokes.SmoothCutoffs
-public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PulseGrowth
 public import NavierStokes.PhysicalGraphBounds
 public import Aesop.BuiltinRules
 public import Batteries.Logic

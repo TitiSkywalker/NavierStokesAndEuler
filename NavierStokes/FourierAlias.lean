@@ -20,7 +20,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import NavierStokes.SmoothFourierData
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 
 @[expose] public section
 

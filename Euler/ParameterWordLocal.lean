@@ -1,6 +1,6 @@
 module
 
-public import Euler.ParameterWordCalculus
+public import Euler.ParameterWordGevrey
 public import Init.Core
 public import Init.Grind.Tactics
 public import Init.Notation

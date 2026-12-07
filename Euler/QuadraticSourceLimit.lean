@@ -1,6 +1,6 @@
 module
 
-public import Euler.QuadraticCoefficients
+public import Euler.QuadraticSource
 public import Aesop.BuiltinRules
 public import Init.Coe
 public import Init.Core

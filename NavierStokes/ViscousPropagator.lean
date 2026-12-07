@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PulseGrowth
 public import NavierStokes.TangentODE
 public import Aesop.BuiltinRules
 public import Batteries.Logic

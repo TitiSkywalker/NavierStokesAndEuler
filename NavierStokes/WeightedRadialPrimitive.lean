@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.UniformCone
 public import NavierStokes.WeightedClasses
 public import NavierStokes.ParametricFlatFactor

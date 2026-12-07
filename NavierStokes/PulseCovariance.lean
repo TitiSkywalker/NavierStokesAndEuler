@@ -1,6 +1,6 @@
 module
 
-public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PulseGrowth
 public import NavierStokes.FlatCovariance
 public import Aesop.BuiltinRules
 public import Batteries.Logic
@@ -33,7 +33,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
-public import NavierStokes.SmoothCovariance
+public import NavierStokes.Covariance
 
 @[expose] public section
 

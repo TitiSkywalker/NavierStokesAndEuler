@@ -28,7 +28,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 
 @[expose] public section
 
