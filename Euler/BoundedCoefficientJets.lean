@@ -1,5 +1,21 @@
-import Euler.BoundedCoefficientSmooth
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+
+public import Euler.BoundedCoefficientSmooth
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
 
 /-! Actual derivatives and factorial bounds for the translated multiplication operators. -/
 
@@ -44,10 +60,10 @@ theorem BoundedSmoothField.norm_iteratedFDeriv_translation_le (A : BoundedSmooth
 
 end BoundedFields
 
-private local instance : NormedAddCommGroup Field := inferInstance
-private local instance : NormedSpace ℝ Field := inferInstance
-private local instance : NormedAddCommGroup (EulerMeanSolenoidal.L2 →L[ℝ] EulerMeanSolenoidal.L2) := inferInstance
-private local instance : NormedSpace ℝ (EulerMeanSolenoidal.L2 →L[ℝ] EulerMeanSolenoidal.L2) := inferInstance
+local instance instNormedAddCommGroupField_BoundedCoefficientJets : NormedAddCommGroup Field := inferInstance
+local instance instNormedSpaceRealField_BoundedCoefficientJets : NormedSpace ℝ Field := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_BoundedCoefficientJets : NormedAddCommGroup (EulerMeanSolenoidal.L2 →L[ℝ] EulerMeanSolenoidal.L2) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_BoundedCoefficientJets : NormedSpace ℝ (EulerMeanSolenoidal.L2 →L[ℝ] EulerMeanSolenoidal.L2) := inferInstance
 
 theorem multiplierMap_norm_le_one : ‖multiplierMap‖ ≤ 1 :=
   multiplierMap.opNorm_le_bound zero_le_one (fun A => by

@@ -1,7 +1,26 @@
-import NavierStokes.ClosedIntervalCk
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Data.Nat.Choose.Sum
+module
+
+public import NavierStokes.ClosedIntervalCk
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Data.Nat.Choose.Sum
+
+@[expose] public section
 
 noncomputable section
 

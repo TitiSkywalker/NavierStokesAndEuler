@@ -1,5 +1,20 @@
-import Euler.PacketInitializedInitial
-import Euler.PacketExactShearError
+module
+
+public import Euler.PacketInitializedInitial
+public import Euler.PacketExactShearError
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The exact correction has zero initial value, so the two actual
 compactly supported initial increments are precisely the finite-packet

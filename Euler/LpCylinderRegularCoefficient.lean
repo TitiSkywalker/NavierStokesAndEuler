@@ -1,4 +1,20 @@
-import Euler.LpCylinderCoefficients
+module
+
+public import Euler.LpCylinderCoefficients
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A genuinely smooth translated bounded-field family lifts to actual mixed cylinder coefficients. -/
 
@@ -16,16 +32,16 @@ variable (period : ℝ) [Fact (0 < period)]
   (B : C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V))
   (hB : ContDiff ℝ ∞ (translateCoefficientPath B))
 
-private local instance : NormedAddCommGroup (V →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ (V →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ V →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
+local instance : NormedAddCommGroup (V →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ (V →L[ℝ] V) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_LpCylinderRegularCoefficient : NormedAddCommGroup (Supported period V S hS) := inferInstance
+local instance : NormedSpace ℝ (Supported period V S hS) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRegularCoefficient : NormedAddCommGroup (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRegularCoefficient : NormedSpace ℝ (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
 
 include hB in
 /-- This requires only actual translated coefficient regularity, so applies to the constructed Gram generator. -/

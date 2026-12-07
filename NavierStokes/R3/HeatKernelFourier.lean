@@ -1,8 +1,30 @@
-import NavierStokes.R3.HeatKernel
-import NavierStokes.R3.GaussianMoments
-import NavierStokes.R3.RieszTestOperators
-import NavierStokes.R3.RieszHeatRepresentation
-import Mathlib.Analysis.Fourier.Inversion
+module
+
+public import NavierStokes.R3.GaussianMoments
+public import NavierStokes.R3.RieszHeatRepresentation
+public import NavierStokes.R3.RieszTestOperators
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Fourier.Inversion
+public import NavierStokes.R3.HeatKernel
+
+@[expose] public section
 
 /-!
 # Fourier representation of the heat kernel
@@ -62,12 +84,12 @@ theorem fourierIntegralInv_heatGaussian {s : ℝ} (hs : 0 < s) (z : Space) :
   rw [hpower, hexponent]
   rfl
 
-private theorem continuous_complex_coordinate (i : Fin 3) :
+theorem continuous_complex_coordinate (i : Fin 3) :
     Continuous (fun x : Space => (x i : ℂ)) := by
   exact Complex.continuous_ofReal.comp
     ((continuous_apply i).comp (EuclideanSpace.equiv (Fin 3) ℝ).continuous)
 
-private theorem norm_coordinate_multiplier_le (c : ℂ) (i : Fin 3)
+theorem norm_coordinate_multiplier_le (c : ℂ) (i : Fin 3)
     (f : Space → ℂ) (ξ : Space) :
     ‖c * (ξ i : ℂ) * f ξ‖ ≤ ‖c‖ * (‖ξ‖ * ‖f ξ‖) := by
   have hcoord : ‖(ξ i : ℂ)‖ ≤ ‖ξ‖ := by
@@ -79,7 +101,7 @@ private theorem norm_coordinate_multiplier_le (c : ℂ) (i : Fin 3)
         (mul_le_mul_of_nonneg_left hcoord (norm_nonneg _)) (norm_nonneg _)
     _ = _ := by ring
 
-private theorem integrable_coordinate_multiplier {f : Space → ℂ}
+theorem integrable_coordinate_multiplier {f : Space → ℂ}
     (c : ℂ) (i : Fin 3) (hf : AEStronglyMeasurable f)
     (h1 : Integrable (fun ξ : Space => ‖ξ‖ * ‖f ξ‖)) :
     Integrable (fun ξ : Space => c * (ξ i : ℂ) * f ξ) := by
@@ -88,7 +110,7 @@ private theorem integrable_coordinate_multiplier {f : Space → ℂ}
   · filter_upwards with ξ
     exact norm_coordinate_multiplier_le c i f ξ
 
-private theorem integrable_coordinate_multiplier_moment {f : Space → ℂ}
+theorem integrable_coordinate_multiplier_moment {f : Space → ℂ}
     (c : ℂ) (i : Fin 3) (hf : AEStronglyMeasurable f)
     (h2 : Integrable (fun ξ : Space => ‖ξ‖ ^ 2 * ‖f ξ‖)) :
     Integrable (fun ξ : Space => ‖ξ‖ * ‖c * (ξ i : ℂ) * f ξ‖) := by
@@ -103,7 +125,7 @@ private theorem integrable_coordinate_multiplier_moment {f : Space → ℂ}
         mul_le_mul_of_nonneg_left (norm_coordinate_multiplier_le c i f ξ) (norm_nonneg _)
       _ = _ := by ring
 
-private theorem partialD_ofReal {f : Space → ℝ} (hf : Differentiable ℝ f)
+theorem partialD_ofReal {f : Space → ℝ} (hf : Differentiable ℝ f)
     (i : Fin 3) (z : Space) :
     partialD i (fun x : Space => (f x : ℂ)) z = (partialD (E := ℝ) i f z : ℂ) := by
   unfold partialD NavierStokes.PeriodicIntegration.spatialPartial
@@ -112,7 +134,7 @@ private theorem partialD_ofReal {f : Space → ℝ} (hf : Differentiable ℝ f)
   rw [((Complex.ofRealCLM.hasFDerivAt).comp z (hf z).hasFDerivAt).fderiv]
   rfl
 
-private theorem differentiable_partial_heatKernel {s : ℝ} (hs : 0 < s) (j : Fin 3) :
+theorem differentiable_partial_heatKernel {s : ℝ} (hs : 0 < s) (j : Fin 3) :
     Differentiable ℝ (partialD j (heatKernel s)) := by
   have hc : Differentiable ℝ (fun x : Space => x j) := by
     convert! (innerSL ℝ (NavierStokes.ProblemStatement.coordinateVector j)).differentiable
@@ -125,7 +147,7 @@ private theorem differentiable_partial_heatKernel {s : ℝ} (hs : 0 < s) (j : Fi
   simpa only [div_eq_mul_inv] using!
     ((hc.mul_const ((2 * s)⁻¹)).neg.mul (differentiable_heatKernel hs))
 
-private theorem secondPartial_ofReal_heatKernel {s : ℝ} (hs : 0 < s)
+theorem secondPartial_ofReal_heatKernel {s : ℝ} (hs : 0 < s)
     (i j : Fin 3) (z : Space) :
     partialD i (partialD j (fun x : Space => (heatKernel s x : ℂ))) z =
       (heatKernelSecond s i j z : ℂ) := by
@@ -135,7 +157,7 @@ private theorem secondPartial_ofReal_heatKernel {s : ℝ} (hs : 0 < s)
   rw [hfirst, partialD_ofReal (differentiable_partial_heatKernel hs j) i z,
     ← heatKernelSecond_eq_partial hs i j z]
 
-private theorem heatKernelFourierData {s : ℝ} (hs : 0 < s) (i j : Fin 3) :
+theorem heatKernelFourierData {s : ℝ} (hs : 0 < s) (i j : Fin 3) :
     Integrable (fun ξ : Space => (heatSecondSymbol s i j ξ : ℂ)) ∧
       ∀ z : Space, FourierTransform.fourierInv
         (fun ξ : Space => (heatSecondSymbol s i j ξ : ℂ)) z =

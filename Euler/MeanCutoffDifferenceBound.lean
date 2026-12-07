@@ -1,6 +1,26 @@
-import Euler.MeanBoundaryDifference
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+module
+
+public import Euler.MeanBoundaryDifference
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+
+@[expose] public section
 
 /-! Uniform bounds for actual cutoff difference quotients from classical derivative bounds. -/
 

@@ -1,6 +1,21 @@
-import Euler.CylinderPathProduct
-import Euler.CylinderSobolevWordBounds
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.CylinderPathProduct
+public import Euler.CylinderSobolevWordBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.OperatorGevreyCalculus
+
+@[expose] public section
 
 /-!
 # Same-radius fixed-H6 estimates for actual cylinder products
@@ -22,10 +37,10 @@ open scoped ContDiff
 
 variable (P : ℝ) [Fact (0 < P)] {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (C(K,SobolevSpace P 6)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,SobolevSpace P 6)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,SobolevSpace P 6) →L[ℝ] C(K,SobolevSpace P 6)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,SobolevSpace P 6) →L[ℝ] C(K,SobolevSpace P 6)) := inferInstance
+local instance : NormedAddCommGroup (C(K,SobolevSpace P 6)) := inferInstance
+local instance : NormedSpace ℝ (C(K,SobolevSpace P 6)) := inferInstance
+local instance : NormedAddCommGroup (C(K,SobolevSpace P 6) →L[ℝ] C(K,SobolevSpace P 6)) := inferInstance
+local instance : NormedSpace ℝ (C(K,SobolevSpace P 6) →L[ℝ] C(K,SobolevSpace P 6)) := inferInstance
 
 variable (L : Space →L[ℝ] ℝ) (hL : ‖L‖ ≤ 1) (p q : C(K,LiftL2 P))
   (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))

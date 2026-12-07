@@ -1,7 +1,19 @@
-import Euler.TransversePacketHistory
-import Euler.CylinderEndpointEquation
-import Euler.CylinderEndpointRegularity
-import Euler.CylinderEndpointSupport
+module
+
+public import Euler.CylinderEndpointEquation
+public import Euler.CylinderEndpointRegularity
+public import Euler.CylinderEndpointSupport
+public import Euler.TransversePacketHistory
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The actual source history with prescribed compact terminal displacement.

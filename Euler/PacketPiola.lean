@@ -1,5 +1,15 @@
-import Euler.PacketPiolaAlgebra
-import Euler.TransverseGramInverse
+module
+
+public import Euler.PacketPiolaAlgebra
+public import Euler.TransverseGramInverse
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The actual curl Piola identity for a determinant-one coordinate map.
@@ -16,8 +26,8 @@ open EulerSmoothLimit EulerMeanBoundary EulerMeanCutoffCurl EulerVectorCalculus
   InnerProductSpace ContinuousLinearMap EulerTransverseGramInverse
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketPiola : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketPiola : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
 
 theorem adjoint_apply_coordinate (A : Space →L[ℝ] Space) (q : Space) (i : Fin 3) :
     (A.adjoint q) i = ⟪A (EuclideanSpace.single i 1), q⟫_ℝ := by

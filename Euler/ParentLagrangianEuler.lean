@@ -1,5 +1,23 @@
-import Euler.ParentPacketPhysicalCoefficients
-import Euler.PacketPhysicalEulerTransform
+module
+
+public import Euler.PacketPhysicalEulerTransform
+public import Euler.ParentPacketPhysicalCoefficients
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! A true particle velocity law and the actual Euler equation determine
 the particle acceleration. Continuity extends the identity to both

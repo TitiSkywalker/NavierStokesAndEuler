@@ -1,9 +1,24 @@
-import Euler.CylinderEndpointLabels
-import Euler.CylinderEndpointRegularity
-import Euler.CylinderEndpointEquation
-import Euler.CylinderRetractRepresentative
-import Euler.CylinderPathIntegral
-import Euler.FixedEndpointClassical
+module
+
+public import Euler.CylinderPathIntegral
+public import Euler.CylinderRetractRepresentative
+public import Euler.FixedEndpointClassical
+public import Euler.CylinderEndpointLabels
+public import Euler.CylinderEndpointEquation
+public import Euler.CylinderEndpointRegularity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The actual cylinder endpoint inverse agrees at every spatial/angular point

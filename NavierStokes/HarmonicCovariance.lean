@@ -1,6 +1,18 @@
-import NavierStokes.CorrectionState
-import NavierStokes.WaveInteractionBounds
-import NavierStokes.HarmonicResidual
+module
+
+public import NavierStokes.WaveInteractionBounds
+public import NavierStokes.HarmonicResidual
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import NavierStokes.CorrectionState
+
+@[expose] public section
 
 /-!
 # Covariance of actual finite real harmonic fields

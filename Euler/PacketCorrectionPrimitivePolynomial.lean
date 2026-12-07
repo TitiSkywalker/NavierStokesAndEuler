@@ -1,6 +1,21 @@
-import Euler.CoefficientCostMonotone
-import Euler.PacketCorrectionCoefficientBudget
-import Euler.PacketCylinderTermBudget
+module
+
+public import Euler.CoefficientCostMonotone
+public import Euler.PacketCylinderTermBudget
+public import Euler.PacketCorrectionCoefficientBudget
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Fixed polynomials majorize all primitive coefficient constants of the
 packet correction. The pressure inverse is the genuine fixed-order recursion. -/

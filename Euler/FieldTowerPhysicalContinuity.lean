@@ -1,5 +1,20 @@
-import Euler.FieldTowerPhysicalL2
-import Euler.CylinderPhysicalTensorDifference
+module
+
+public import Euler.CylinderPhysicalTensorDifference
+public import Euler.FieldTowerPhysicalL2
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Every ordinary spatial derivative tensor of the actual physical graph
 field is a continuous L² path. The proof controls differences by the genuine

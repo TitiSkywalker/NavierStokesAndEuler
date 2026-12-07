@@ -1,4 +1,8 @@
-import Euler.ParentEulerSobolev
+module
+
+public import Euler.ParentEulerSobolev
+
+@[expose] public section
 
 /-! The physical gradient is continuous up to the endpoints in the
 actual Sobolev class. Incompressibility therefore holds at time zero

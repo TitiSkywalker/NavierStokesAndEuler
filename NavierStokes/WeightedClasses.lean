@@ -1,6 +1,31 @@
-import NavierStokes.JetBounds
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Tactic.Linarith
+module
+
+public import NavierStokes.JetBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # Indexed weighted classes of actual stripped derivatives
@@ -209,7 +234,7 @@ theorem directional (hf : MemClass s w α f) (v : D) :
     MemClass s w α (fun n x => _root_.fderiv ℝ (f n) x v) :=
   hf.fderiv.map (ContinuousLinearMap.apply ℝ E v)
 
-private theorem bilinear_bound_at (L : E →L[ℝ] F →L[ℝ] G)
+theorem bilinear_bound_at (L : E →L[ℝ] F →L[ℝ] G)
     {u : D → E} {v : D → F} {A B : ℝ} {m j : ℕ} {x : D}
     (hx : x ∈ s.domain) (hu : ContDiffOn ℝ ∞ u s.domain)
     (hv : ContDiffOn ℝ ∞ v s.domain) (hA : 0 ≤ A) (hB : 0 ≤ B)

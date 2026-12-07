@@ -1,8 +1,38 @@
-import Euler.TransversePacketJoinedFullBounds
-import Euler.TransversePacketParity
-import Euler.PacketLinearCostAbsorption
-import Euler.PacketCylinderProfileChange
-import Euler.PacketCylinderBoundTransfer
+module
+
+public import Euler.PacketLinearCostAbsorption
+public import Euler.TransversePacketParity
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketCylinderProfileChange
+public import Euler.TransversePacketJoinedFullBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A single source budget closes every forced transverse grade.  The actual
 profile is retained, its positive scalar factor cancels exactly, and one
@@ -87,7 +117,7 @@ structure GradeGuards : Prop where
   correctorTime : L.correctorTimeAmplitude (P := P) N ≤ L.R
   pressureGradient : 3*L.pressureAmplitude (P := P) N ≤ L.R
 
-private theorem grade_shift_room (p : ℕ) (hp : 2 ≤ p) :
+theorem grade_shift_room (p : ℕ) (hp : 2 ≤ p) :
     highForceShift p+3+1 ≤ highShift p ∧ highForceShift p+4+1 ≤ highShift p := by
   simp only [highForceShift,highShift]
   omega

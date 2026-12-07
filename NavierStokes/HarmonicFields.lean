@@ -1,7 +1,40 @@
-import NavierStokes.HarmonicCalculus
-import NavierStokes.MeanResidual
-import Mathlib.Algebra.MonoidAlgebra.Support
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import NavierStokes.HarmonicCalculus
+public import NavierStokes.MeanResidual
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Support
+
+@[expose] public section
 
 /-!
 # Finite integer-harmonic fields
@@ -17,6 +50,7 @@ open Set Filter Function MeasureTheory
 open scoped BigOperators Topology ContDiff ComplexConjugate Pointwise
 
 namespace NavierStokes.HarmonicFields
+open scoped BigOperators Topology ContDiff ComplexConjugate Pointwise
 
 abbrev Coefficients (α : Type*) := AddMonoidAlgebra (α → ℂ) ℤ
 

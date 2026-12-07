@@ -1,6 +1,26 @@
-import Euler.MeanSpatialEvaluation
-import Euler.LpSmoothFieldAlgebra
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.MeanSpatialEvaluation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # Actual bounded continuous representatives from smooth L² jets
@@ -20,7 +40,7 @@ open MeasureTheory Set ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoidal
   EulerLpTranslation.SmoothL2Field EulerLpDerivative
 open scoped BoundedContinuousFunction ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 /-- The genuine cylinder Sobolev representative, restricted to ordinary space. -/
 def sobolevField (u : SobolevSpace 1 3) : Space →ᵇ Space :=

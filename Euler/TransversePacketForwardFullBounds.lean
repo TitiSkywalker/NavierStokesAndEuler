@@ -1,7 +1,35 @@
-import Euler.TransversePacketForwardNorms
-import Euler.TransversePacketNormalBudget
-import Euler.TransversePacketCorrectorBounds
-import Euler.TransversePacketPressureGradientBounds
+module
+
+public import Euler.TransversePacketCorrectorBounds
+public import Euler.TransversePacketPressureGradientBounds
+public import Euler.TransversePacketNormalBudget
+public import Euler.TransversePacketForwardNorms
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 All eight genuine direct-forward outputs obey one fixed mixed-word Sobolev
@@ -20,7 +48,7 @@ open Set EulerSmoothLimit EulerTransversePacketProvider EulerLiftedGradientSpace
   EulerSourceNormalResidualBounds
 open scoped ContDiff
 
-private theorem standard_norm (i : Fin 4) : ‖standardDirection i‖ ≤ 1 := by
+theorem standard_norm (i : Fin 4) : ‖standardDirection i‖ ≤ 1 := by
   cases i using Fin.cases <;> simp [Prod.norm_def]
 
 variable {P : ℝ} [Fact (0 < P)]

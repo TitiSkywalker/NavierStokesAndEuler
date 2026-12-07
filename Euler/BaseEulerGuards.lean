@@ -1,6 +1,27 @@
-import Euler.ParentPacketScaledBounds
-import Euler.ParentPacketRestriction
-import Euler.PacketFirstPressureSign
+module
+
+public import Euler.PacketFirstPressureSign
+public import Euler.ParentPacketRestriction
+public import Euler.ParentPacketScaledBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The genuine base parent can be restricted to one explicit positive
 time on which the low-order source guards hold. The constants depend

@@ -1,4 +1,13 @@
-import Euler.ContinuousTimeIntegral
+module
+
+public import Euler.ContinuousTimeIntegral
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Uniform bounds on a genuine time derivative turn a continuous family
 of paths into a continuous path of bounded fields. -/
@@ -8,6 +17,7 @@ noncomputable section
 open scoped BoundedContinuousFunction
 
 namespace EulerBoundedPathFamily
+open scoped BoundedContinuousFunction
 
 open Set EulerVolterraConvolution
 

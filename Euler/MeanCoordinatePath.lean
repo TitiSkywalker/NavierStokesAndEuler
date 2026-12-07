@@ -1,6 +1,21 @@
-import Euler.MeanClassicalTime
-import Euler.MeanStrongGevrey
-import Euler.TimeH1ReconstructionNaturality
+module
+
+public import Euler.MeanClassicalTime
+public import Euler.MeanStrongGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.TimeH1ReconstructionNaturality
+
+@[expose] public section
 
 /-!
 # Actual continuous coordinate-velocity spatial orbits

@@ -1,5 +1,28 @@
-import Euler.SmoothTimeField
-import Euler.ContinuousPathCalculus
+module
+
+public import Euler.SmoothTimeField
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.ContinuousPathCalculus
+
+@[expose] public section
 
 /-!
 # Smooth substitution of a continuous path into a smooth coefficient field
@@ -15,6 +38,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction Topology
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction Topology
 
 open EulerContinuousTimeIntegral EulerContinuousPathCalculus
 
@@ -24,15 +48,15 @@ variable {K E : Type u} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   {V : Type u} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(K, E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ C(K, E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeSuperposition (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeSuperposition (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeSuperposition (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeSuperposition (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup C(K, E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ C(K, E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 omit [TopologicalSpace K] [CompactSpace K] in
-private theorem quadratic_taylor_bound
+theorem quadratic_taylor_bound
     (f : E → V) (hf : ContDiff ℝ ∞ f) (M : ℝ) (hM : 0 ≤ M)
     (hD₂ : ∀ x, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ M) (x v : E) :
     ‖f (x+v) - f x - fderiv ℝ f x v‖ ≤ M * ‖v‖ ^ 2 := by
@@ -111,7 +135,7 @@ theorem superposition_fderiv (A : SmoothTimeField K E V) :
     fderiv ℝ A.superposition = A.superpositionDerivative :=
   funext (fun u => (A.superposition_hasFDerivAt u).fderiv)
 
-private theorem superposition_contDiff_nat (n : ℕ) :
+theorem superposition_contDiff_nat (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V]
       (A : SmoothTimeField K E V), ContDiff ℝ n A.superposition := by
   induction n with

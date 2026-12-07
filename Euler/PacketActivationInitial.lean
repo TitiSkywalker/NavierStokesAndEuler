@@ -1,6 +1,21 @@
-import Euler.PacketActivationFrame
-import Euler.PacketActivationRay
-import Euler.PacketPrimaryUncut
+module
+
+public import Euler.PacketActivationRay
+public import Euler.PacketActivationFrame
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketPrimaryUncut
+
+@[expose] public section
 
 /-! Actual center initial data for the geometric propagation theorem.
 The selected terminal coordinate drives the same stationary history and

@@ -1,8 +1,55 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.CrossBasedMeanComposition
-import NavierStokes.ActualCycleExcluded
-import NavierStokes.CycleMeanEquation
-import NavierStokes.SignedCrossDefectClass
+module
+
+public import NavierStokes.SignedCrossDefectClass
+public import NavierStokes.ActualCycleExcluded
+public import NavierStokes.CrossBasedMeanComposition
+public import NavierStokes.CycleMeanEquation
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import NavierStokes.CorrectionStep
+public meta import NavierStokes.SignedCrossDefectClass
+public meta import NavierStokes.ActualCycleExcluded
+public meta import NavierStokes.CrossBasedMeanComposition
+public meta import NavierStokes.CycleMeanEquation
+public meta import Aesop.BuiltinRules
+public meta import Init.BinderPredicates
+public meta import Init.Coe
+public meta import Init.Core
+public meta import Init.Data.Fin.Basic
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.SizeOf
+public meta import NavierStokes.CorrectionStep
+
+@[expose] public section
 
 /-!
 # Analytic preservation for the literal correction cycle
@@ -218,7 +265,7 @@ theorem compatible {ι : Type} (particular : ι → ParticularParameters CycleSl
 
 end StaticData
 
-private theorem primitive_region_transport {coord coord' a b : ℝ}
+theorem primitive_region_transport {coord coord' a b : ℝ}
     {U : SlowRegion coord} {V : SlowRegion coord'} {c : Context Point} {u : State Point}
     (hc : coord = coord') (hU : HEq U V)
     (H : MeanStateRegularity.PrimitiveData U a b c u) :
@@ -228,7 +275,7 @@ private theorem primitive_region_transport {coord coord' a b : ℝ}
   subst V
   exact H
 
-private theorem moving_region_transport {coord coord' a b : ℝ}
+theorem moving_region_transport {coord coord' a b : ℝ}
     {U : SlowRegion coord} {V : SlowRegion coord'} {f : MeanIncrementBounds.Field Point}
     (hc : coord = coord') (hU : HEq U V)
     (H : GaugeMomentBalances.MovingField U a b f) :
@@ -238,7 +285,7 @@ private theorem moving_region_transport {coord coord' a b : ℝ}
   subst V
   exact H
 
-private theorem region_carrier_eq {coord coord' : ℝ} {U : SlowRegion coord} {V : SlowRegion coord'}
+theorem region_carrier_eq {coord coord' : ℝ} {U : SlowRegion coord} {V : SlowRegion coord'}
     (hc : coord = coord') (hU : HEq U V) : U.carrier = V.carrier := by
   subst coord'
   have hUV := eq_of_heq hU
@@ -262,7 +309,7 @@ local notation "u" => x.state
 /-- Assemble the invariant after the quantitative mean calculation.
 The public preservation theorem below derives those mean inputs from
 the same finite waves and measured cross defects. -/
-private theorem assemble
+theorem assemble
     (H : CycleAnalyticInvariant G c primary P S σ x)
     (W : WaveData G p v c u P S σ κ)
     (hσ : 1/5 ≤ σ) (hκsmall : κ ≤ 1/100000)

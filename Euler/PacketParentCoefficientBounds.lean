@@ -1,6 +1,17 @@
-import Euler.PacketCofactorGevrey
-import Euler.MeanCoefficientPathJets
-import Euler.TransversePacketData
+module
+
+public import Euler.PacketCofactorGevrey
+public import Euler.TransversePacketData
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.MeanCoefficientPathJets
+
+@[expose] public section
 
 /-! The actual parent deformation supplies inverse and strain bounds with
 polynomial constants.  Determinant one removes any inverse-derivative input. -/
@@ -15,12 +26,12 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup EndSpace := inferInstance
-private local instance : NormedSpace ℝ EndSpace := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ EndSpace) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ EndSpace) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →ᵇ EndSpace) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →ᵇ EndSpace) := inferInstance
+local instance instNormedAddCommGroupEndSpace_PacketParentCoefficientBounds : NormedAddCommGroup EndSpace := inferInstance
+local instance instNormedSpaceRealEndSpace_PacketParentCoefficientBounds : NormedSpace ℝ EndSpace := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ EndSpace) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ EndSpace) := inferInstance
+local instance : NormedAddCommGroup C(K,Space →ᵇ EndSpace) := inferInstance
+local instance : NormedSpace ℝ C(K,Space →ᵇ EndSpace) := inferInstance
 
 theorem coefficientPath_norm_le (F : SmoothCoefficientPath K EndSpace)
     (C : ℝ) (hC : 0 ≤ C) (hF : ∀ t x, ‖F.field t x‖ ≤ C) : ‖F.field‖ ≤ C :=

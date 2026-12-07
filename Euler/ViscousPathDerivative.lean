@@ -1,5 +1,18 @@
-import Euler.ViscosityDefect
-import Euler.ViscosityCauchy
+module
+
+public import Euler.ViscosityDefect
+public import Euler.ViscosityCauchy
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A pointwise viscous derivative expressed as a continuous path. -/
 

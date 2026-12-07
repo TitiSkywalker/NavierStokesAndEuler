@@ -1,5 +1,21 @@
-import Euler.PDESubintervalEnergyLimit
-import Euler.WeightedSobolevMajorant
+module
+
+public import Euler.WeightedSobolevMajorant
+public import Euler.PDESubintervalEnergyLimit
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual PDE energy passage with continuous scalar majorants on every time subinterval. -/
 

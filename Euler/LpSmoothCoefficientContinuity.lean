@@ -1,4 +1,19 @@
-import Euler.LpSmoothCoefficientProduct
+module
+
+public import Euler.LpSmoothCoefficientProduct
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Continuity of actual L² product jets
@@ -57,7 +72,7 @@ theorem continuous_product_value (A : SmoothCoefficientPath K (V →L[ℝ] W))
   rw [he]
   exact hm.clm_apply (continuous_toLp f hf)
 
-private theorem continuous_product_jet_aux (n : ℕ) :
+theorem continuous_product_jet_aux (n : ℕ) :
     ∀ (V W : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V]
       [NormedAddCommGroup W] [NormedSpace ℝ W]
       (A : SmoothCoefficientPath K (V →L[ℝ] W)) (f : K → SmoothL2Field V),

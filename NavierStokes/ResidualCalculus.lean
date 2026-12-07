@@ -1,7 +1,21 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Tactic.Abel
+module
+
+public import NavierStokes.ProblemStatement
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 /-!
 # Calculus of the physical Navier--Stokes residual

@@ -1,6 +1,20 @@
-import Euler.TransversePacketPrimaryMatching
-import Euler.TransversePacketJoinedSupport
-import Euler.SourceNormalResidualBounds
+module
+
+public import Euler.TransversePacketPrimaryMatching
+public import Euler.TransversePacketJoinedSupport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.SourceNormalResidualBounds
+
+@[expose] public section
 
 /-!
 The actual primary field on the full history-plus-forward interval.

@@ -1,6 +1,19 @@
-import Euler.SourceCylinderPressureField
-import Euler.SourceCylinderWeight
-import Euler.SourceNormalResidualBounds
+module
+
+public import Euler.SourceNormalResidualBounds
+public import Euler.SourceCylinderWeight
+public import Euler.SourceCylinderPressureField
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The pressure estimate is for the actual normalized PDE pressure

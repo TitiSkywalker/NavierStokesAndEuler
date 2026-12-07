@@ -1,10 +1,28 @@
-import NavierStokes.R3.PressureFluxTest
-import NavierStokes.R3.PressureRecoveryHelpers
-import NavierStokes.R3.RieszTestOperators
-import NavierStokes.R3.LocalizedTensorBounds
-import NavierStokes.R3.ActualPressureFlux
-import NavierStokes.R3.HeatKernelCommutator
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import NavierStokes.R3.LocalizedTensorBounds
+public import NavierStokes.R3.PressureFluxTest
+public import NavierStokes.R3.ActualPressureFlux
+public import NavierStokes.R3.HeatKernelCommutator
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.MeanValue
+public import NavierStokes.R3.PressureRecoveryHelpers
+public import NavierStokes.R3.RieszTestOperators
+
+@[expose] public section
 
 /-!
 # Canonical pressure flux
@@ -21,6 +39,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff ENNReal Topology BigOperators
 
 namespace NavierStokesR3.PressureFlux
+open scoped ContDiff ENNReal Topology BigOperators
 
 open ProblemStatement Comparison
 
@@ -65,7 +84,7 @@ theorem cutoff_lipschitz {R : ℝ} (hR : 0 < R) (x y : Space) :
     (convex_univ : Convex ℝ (univ : Set Space)) (mem_univ y) (mem_univ x)
   exact h
 
-private instance holder_six_fifths_six :
+instance holder_six_fifths_six :
     ENNReal.HolderTriple (6 / 5) 6 1 := ⟨by
   have hz : (6 / 5 : ℝ≥0∞) ≠ 0 :=
     (ENNReal.toReal_pos_iff.mp (by norm_num : 0 < (6 / 5 : ℝ≥0∞).toReal)).1.ne'

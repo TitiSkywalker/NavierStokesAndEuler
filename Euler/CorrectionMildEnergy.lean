@@ -1,6 +1,10 @@
-import Euler.CorrectionEnergyMajorants
-import Euler.CorrectionEnergyRestriction
-import Euler.MildMajorantEnergy
+module
+
+public import Euler.MildMajorantEnergy
+public import Euler.CorrectionEnergyRestriction
+public import Euler.CorrectionEnergyMajorants
+
+@[expose] public section
 
 /-! Actual nonlinear correction mild solutions obey the full-order continuous scalar integral energy estimate. -/
 

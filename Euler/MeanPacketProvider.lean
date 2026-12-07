@@ -1,5 +1,21 @@
-import Euler.MeanPacketForcing
-import Euler.MeanPathTimeDerivative
+module
+
+public import Euler.MeanPacketForcing
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.MeanPathTimeDerivative
+
+@[expose] public section
 
 /-!
 # A concrete raw-field provider for the mean packet equation

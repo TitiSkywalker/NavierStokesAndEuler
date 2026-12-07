@@ -1,5 +1,29 @@
-import Euler.MeanCutoffTaylor
-import Euler.ContinuousPathComposition
+module
+
+public import Euler.MeanCutoffTaylor
+public import Euler.ContinuousPathComposition
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # Actual spatial derivatives in the uniform norm on continuous paths
@@ -24,14 +48,14 @@ section Bundling
 variable {K : Type u} [TopologicalSpace K] [CompactSpace K]
   {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup C(K,V) := inferInstance
-private local instance : NormedSpace ℝ C(K,V) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] C(K,V)) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] C(K,V)) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
+local instance : NormedAddCommGroup C(K,V) := inferInstance
+local instance : NormedSpace ℝ C(K,V) := inferInstance
+local instance : NormedAddCommGroup C(K,Space →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ C(K,Space →L[ℝ] V) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] C(K,V)) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] C(K,V)) := inferInstance
 
 def direction (D : C(K,Space →L[ℝ] V)) (a : Space) : C(K,V) :=
   ⟨fun t => D t a, D.continuous.clm_apply continuous_const⟩
@@ -71,7 +95,7 @@ def derivativeBundling : C(K,Space →L[ℝ] V) →L[ℝ] (Space →L[ℝ] C(K,V
       change ‖derivativeMap D‖ ≤ 1*‖D‖
       simpa only [one_mul] using derivativeMap_norm_le D)
 
-theorem derivativeBundling_norm_le_one : ‖derivativeBundling (K := K) (V := V)‖ ≤ 1 := by
+private theorem derivativeBundling_norm_le_one : ‖derivativeBundling (K := K) (V := V)‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro D
   change ‖derivativeMap D‖ ≤ 1*‖D‖
@@ -96,14 +120,14 @@ namespace SpatialFamily
 variable {K : Type u} [TopologicalSpace K] [CompactSpace K]
   {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup C(K,V) := inferInstance
-private local instance : NormedSpace ℝ C(K,V) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] C(K,V)) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] C(K,V)) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
+local instance : NormedAddCommGroup C(K,V) := inferInstance
+local instance : NormedSpace ℝ C(K,V) := inferInstance
+local instance : NormedAddCommGroup C(K,Space →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ C(K,Space →L[ℝ] V) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] C(K,V)) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] C(K,V)) := inferInstance
 
 def derivativeField (A : SpatialFamily K V) (a : Space) : C(K,Space →L[ℝ] V) :=
   (continuousMultilinearCurryFin1 ℝ Space V).toContinuousLinearEquiv.toContinuousLinearMap.compLeftContinuous ℝ K
@@ -187,7 +211,7 @@ theorem fderiv_field (A : SpatialFamily K V) :
     fderiv ℝ A.field = fun a => derivativeBundling (A.derivative.field a) :=
   funext (fun a => (A.hasFDerivAt_field a).fderiv)
 
-private theorem contDiff_field_aux (n : ℕ) :
+theorem contDiff_field_aux (n : ℕ) :
     ∀ (V : Type v) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SpatialFamily K V),
       ContDiff ℝ n A.field := by
   induction n with

@@ -1,6 +1,22 @@
-import Euler.TransverseCoordinateRegularity
-import Euler.TransverseStrongAlgebra
-import Euler.TimeH1FieldProduct
+module
+
+public import Euler.TimeH1FieldProduct
+public import Euler.TransverseStrongAlgebra
+public import Euler.TransverseCoordinateRegularity
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Strong transverse evolution from the actual variational solve

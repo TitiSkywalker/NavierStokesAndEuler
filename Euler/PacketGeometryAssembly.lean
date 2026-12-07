@@ -1,9 +1,32 @@
-import Euler.PacketGeometryGuards
-import Euler.PacketPhysicalSign
-import Euler.PacketPhysicalCompression
-import Euler.PacketEarlyPhysical
-import Euler.PacketPhysicalPropagator
-import Euler.PacketPropagationTime
+module
+
+public import Euler.PacketPropagationTime
+public import Euler.PacketPhysicalCompression
+public import Euler.PacketPhysicalSign
+public import Euler.PacketPhysicalPropagator
+public import Euler.PacketEarlyPhysical
+public import Euler.PacketGeometryGuards
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 One geometric stage: actual neighboring physical fields, the constructed

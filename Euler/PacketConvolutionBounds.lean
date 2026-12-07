@@ -1,6 +1,24 @@
-import Euler.PacketCylinderConvolution
-import Euler.PacketCylinderHighPartBounds
-import Euler.PacketCylinderBoundTransfer
+module
+
+public import Euler.PacketCylinderConvolution
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketCylinderHighPartBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Fixed-radius word bounds for the actual finite grade convolution. -/
 

@@ -1,6 +1,25 @@
-import Euler.MeanCutoffCurlBound
-import Euler.MeanSolenoidalSpace
-import Mathlib.Analysis.Normed.Operator.Extend
+module
+
+public import Euler.MeanCutoffCurlBound
+public import Euler.MeanSolenoidalSpace
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Normed.Operator.Extend
+
+@[expose] public section
 
 /-! The actual homogeneous first-order test space on ordinary Euclidean three-space. -/
 

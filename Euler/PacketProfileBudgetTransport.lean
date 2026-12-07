@@ -1,4 +1,11 @@
-import Euler.PacketProfileBudget
+module
+
+public import Euler.PacketProfileBudget
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Quantitative profile estimates do not depend on the particular regularity witness. -/
 

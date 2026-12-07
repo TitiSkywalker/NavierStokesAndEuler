@@ -1,8 +1,37 @@
-import NavierStokes.BaseResidual
-import NavierStokes.PhysicalHeatCoordinates
-import NavierStokes.TerminalPressure
-import NavierStokes.HeatProfileExtension
-import NavierStokes.AssembledSlowBase
+module
+
+public import NavierStokes.AssembledSlowBase
+public import NavierStokes.BaseResidual
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Div.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.HeatProfileExtension
+public import NavierStokes.PhysicalHeatCoordinates
+public import NavierStokes.TerminalPressure
+
+@[expose] public section
 
 /-!
 # The actual pure-heat exterior of the summed slow base
@@ -18,10 +47,11 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.BaseExterior
+open scoped Topology ContDiff BigOperators
 
 open SimilarityProfile ProblemStatement SlowBorelBase
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
 section PureHeat

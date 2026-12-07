@@ -1,5 +1,9 @@
-import NavierStokes.CommonCoverWithin
-import NavierStokes.ParticularWaveBounds
+module
+
+public import NavierStokes.CommonCoverWithin
+public import NavierStokes.ParticularWaveBounds
+
+@[expose] public section
 
 /-! # One-sided jets of the actual particular velocity and pressure -/
 

@@ -1,7 +1,35 @@
-import NavierStokes.MovingFrameODE
-import NavierStokes.ChartScales
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import NavierStokes.ChartScales
+public import NavierStokes.MovingFrameODE
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Mathlib.Tactic.NthRewrite
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 /-!
 # Quantitative estimates for the actual pulse normal

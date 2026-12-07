@@ -1,6 +1,31 @@
-import Euler.PacketFieldGraphBounds
-import Euler.FieldTowerPhysicalL2
-import Euler.PhysicalL2Scaling
+module
+
+public import Euler.PhysicalL2Scaling
+public import Euler.PacketFieldGraphBounds
+public import Euler.FieldTowerPhysicalL2
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Fixed physical Sobolev bounds from the genuine all-order cylinder
 word bounds. The constants are finite polynomials at each fixed order;
@@ -12,6 +37,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerPhysicalL2Scaling
+open scoped ContDiff
 
 open Finset MeasureTheory EulerSmoothLimit
 
@@ -40,6 +66,7 @@ theorem physicalDerivativeCost_nonneg (P R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C
 end EulerPhysicalL2Scaling
 
 namespace EulerPacketCylinderField.Field
+open scoped ContDiff
 
 open Set Finset MeasureTheory EulerSmoothLimit EulerLiftedGradientSpace
   EulerCylinderSmoothOrbit EulerCylinderSobolev EulerPacketProfileRecursion

@@ -1,4 +1,15 @@
-import Euler.PacketInitializedRadius
+module
+
+public import Euler.PacketInitializedRadius
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The literal common radius of the initialized packet, with named
 budgets that retain it. Quantitative bounds must concern this radius,

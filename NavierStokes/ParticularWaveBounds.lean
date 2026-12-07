@@ -1,11 +1,41 @@
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.CommonCoverSolve
-import NavierStokes.CommonCoverClass
-import NavierStokes.CopySolveCompatibility
-import NavierStokes.CopyAngularInvariance
-import NavierStokes.PrimaryODE
-import NavierStokes.PrimaryCopyBridge
-import NavierStokes.LinearWaveBounds
+module
+
+public import NavierStokes.PrimaryCopyBridge
+public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.CopyAngularInvariance
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.CommonCoverClass
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.CopySolveCompatibility
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.PrimaryODE
+
+@[expose] public section
 
 /-!
 # Particular waves from the actual forced copy-path solve
@@ -387,7 +417,7 @@ theorem normalDot_complexify (N a : ProblemStatement.Space) :
 
 /-- The coefficient family to which the cutoff and exact-curl construction
 is applied; neither velocity nor pressure is supplied as an output input. -/
-noncomputable def copyCoefficients (base : LinearWaveBounds.WaveCoefficients (P × Plane))
+private noncomputable def copyCoefficients (base : LinearWaveBounds.WaveCoefficients (P × Plane))
     (t : ℕ → TangentData P ProblemStatement.Space) (g : ℕ → Geometry)
     (copy : ℕ → Frequency) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n) :
     LinearWaveBounds.WaveCoefficients (P × Plane) :=
@@ -444,7 +474,7 @@ open PrimaryODE
 
 variable {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl n
 
 noncomputable def ambientJetConstant (N : ℕ) : ℝ :=
@@ -885,7 +915,7 @@ theorem principal_add_smul (ε frequency : ℝ) (R F G Φ : E → ℝ) (Vr Vθ V
   rw [hd]
   fin_cases i <;> simp [LinearWaveResidual.shear] <;> ring
 
-private theorem principal_parts_cancel (ε frequency : ℝ) (R F G Φ : E → ℝ)
+theorem principal_parts_cancel (ε frequency : ℝ) (R F G Φ : E → ℝ)
     (Vr Vθ Vz Vf : E → E) (a b : E → ComplexVector) (p q : E → ℂ)
     (u v : ComplexVector) {x : E}
     (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x)
@@ -898,7 +928,7 @@ private theorem principal_parts_cancel (ε frequency : ℝ) (R F G Φ : E → �
   rw [principal_add_smul ε frequency R F G Φ Vr Vθ Vz Vf a b p q Complex.I ha hb, hra, hrb]
   simp only [smul_neg, neg_add]
 
-private theorem shear_at_constant (R F G : E → ℝ) (Vr : E → E)
+theorem shear_at_constant (R F G : E → ℝ) (Vr : E → E)
     (a : E → ComplexVector) (x : E) :
     LinearWaveResidual.shear R F G Vr (fun _ => a x) x =
       LinearWaveResidual.shear R F G Vr a x := rfl

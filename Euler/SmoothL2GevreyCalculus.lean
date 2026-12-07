@@ -1,8 +1,31 @@
-import Euler.SmoothL2Gevrey
-import Euler.GevreyCompositionLp
-import Euler.GevreyProductLp
-import Euler.GevreyFixedShift
-import Euler.GevreyGeneratingDerivatives
+module
+
+public import Euler.GevreyGeneratingDerivatives
+public import Euler.SmoothL2Gevrey
+public import Euler.GevreyProductLp
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Euler.GevreyCompositionLp
+public import Euler.GevreyFixedShift
+
+@[expose] public section
 
 /-! Quantitative calculus for concrete smooth L² fields, with the outer
 factor in L² and the inner coordinate change preserving volume. -/

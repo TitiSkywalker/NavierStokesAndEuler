@@ -1,4 +1,23 @@
-import Euler.PacketLiftedCoefficientBounds
+module
+
+public import Euler.PacketLiftedCoefficientBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual lifted time coefficient has simultaneous sup and cylinder
 L² bounds from the genuine approximation and correction time derivatives. -/
@@ -18,20 +37,20 @@ open scoped ContDiff BoundedContinuousFunction
 variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {hT : 0 < T} {A : Data P T}
   (B : Budget P hT A) {raw_t : VectorField}
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangentSpace_PacketLiftedTimeBounds (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangentSpace_PacketLiftedTimeBounds (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangent_PacketLiftedTimeBounds (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangent_PacketLiftedTimeBounds (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFinSpace_PacketLiftedTimeBounds (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFinSpace_PacketLiftedTimeBounds (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFin_PacketLiftedTimeBounds (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFin_PacketLiftedTimeBounds (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFinSpace_PacketLiftedTimeBounds (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
     LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFin_PacketLiftedTimeBounds (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
     LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
 
-private theorem time_envelope_mono {C D R S : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R)
+theorem time_envelope_mono {C D R S : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R)
     (hCD : C ≤ D) (hRS : R ≤ S) (n : ℕ) :
     C*R^n*(n.factorial : ℝ)^2 ≤ D*S^n*(n.factorial : ℝ)^2 :=
   mul_le_mul_of_nonneg_right

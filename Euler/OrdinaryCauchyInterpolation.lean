@@ -1,5 +1,30 @@
-import Euler.OrdinaryEulerHigherEnergy
-import Euler.SobolevCauchyInterpolation
+module
+
+public import Euler.OrdinaryEulerHigherEnergy
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Euler.SobolevCauchyInterpolation
+
+@[expose] public section
 
 /-! Actual ordinary L² convergence upgrades to convergence in every
 fixed Sobolev norm under uniform higher-order bounds. -/
@@ -14,7 +39,7 @@ open Set Filter MeasureTheory EulerSmoothLimit EulerLpTranslation
   EulerCylinderSobolevSpace EulerSobolevCauchyInterpolation Finset
 open scoped ContDiff Topology
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_OrdinaryCauchyInterpolation : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 theorem wordMaximum_zero (A : SmoothL2Field Space) : wordMaximum 0 A=‖A.toLp‖ := by
   apply sup'_eq_of_forall

@@ -1,6 +1,22 @@
-import Euler.PacketGraphFlowFieldBounds
-import Euler.PacketGraphFlowSupBounds
-import Euler.PacketUniformFrequencyMargin
+module
+
+public import Euler.PacketUniformFrequencyMargin
+public import Euler.PacketGraphFlowFieldBounds
+public import Euler.PacketGraphFlowSupBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The quarter-power physical-flow bounds follow from the same tiny-power
 source comparison and one parent-independent numerical margin. -/

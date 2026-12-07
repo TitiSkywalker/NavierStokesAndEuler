@@ -1,8 +1,35 @@
-import NavierStokes.PeriodicLocalization
-import NavierStokes.SolenoidalDiagonal
-import NavierStokes.CylindricalResidual
-import NavierStokes.ResidualRegularity
-import NavierStokes.TimeLocalization
+module
+
+public import NavierStokes.PeriodicLocalization
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.SolenoidalDiagonal
+public import NavierStokes.TimeLocalization
+public import NavierStokes.CylindricalResidual
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+
+@[expose] public section
 
 /-!
 # Spatial localization through actual Cartesian potentials
@@ -25,7 +52,7 @@ open ProblemStatement Set Filter
 open AxisymmetricFields (projection)
 open scoped ContDiff Topology
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
 /-- Squared distance to the symmetry axis, with no square-root singularity. -/

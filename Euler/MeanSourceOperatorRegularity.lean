@@ -1,8 +1,22 @@
-import Euler.MeanConcreteTranslation
-import Euler.MeanCoefficientPathJets
-import Euler.MeanBoundaryFrechet
-import Euler.MeanFixedCoefficientRegularity
-import Euler.MeanTranslatedInverse
+module
+
+public import Euler.MeanBoundaryFrechet
+public import Euler.MeanConcreteTranslation
+public import Euler.MeanCoefficientPathJets
+public import Euler.MeanFixedCoefficientRegularity
+public import Euler.MeanTranslatedInverse
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Spatial regularity of the actual source mean operator
@@ -23,12 +37,12 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoi
 open scoped ContDiff
 
 -- Reuse the nested Hilbert-space instances before forming operator families.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (F F₁ H : SmoothCoefficientPath (Icc (0 : ℝ) T) (Space →L[ℝ] Space))

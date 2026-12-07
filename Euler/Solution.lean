@@ -1,10 +1,41 @@
-import Euler.InitialDataBridge
-import Euler.ComparatorLocalEvolution
-import Euler.ComparatorIdentification
-import Euler.CanonicalVorticityConfinement
-import Euler.CompactVorticityContradiction
-import Euler.EulerFiniteLifespan
-import Euler.ComparatorMaximalSolution
+module
+
+public import Euler.ComparatorIdentification
+public import Euler.ComparatorLocalEvolution
+public import Euler.CompactVorticityContradiction
+public import Euler.CanonicalVorticityConfinement
+public import Euler.ComparatorMaximalSolution
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.EulerFiniteLifespan
+public import Euler.InitialDataBridge
+public meta import Euler.ComparatorIdentification
+public meta import Euler.ComparatorLocalEvolution
+public meta import Euler.CompactVorticityContradiction
+public meta import Euler.CanonicalVorticityConfinement
+public meta import Euler.ComparatorMaximalSolution
+public meta import Aesop.BuiltinRules
+public meta import Init.BinderPredicates
+public meta import Init.Core
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Prelude
+public meta import Euler.EulerFiniteLifespan
+public meta import Euler.InitialDataBridge
+
+@[expose] public section
 
 /-!
 The independent solution to the unforced Euler Comparator challenge.
@@ -21,7 +52,7 @@ open scoped ENNReal Topology
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
-private theorem initialDatum_no_global_solution :
+theorem initialDatum_no_global_solution :
     ¬ (∃ v p, EulerExistenceAndSmoothnessR3 initialDatum.field v p) := by
   rintro ⟨v, p, h⟩
   exact finiteLifespan_contradiction_of_compact_vorticity lifespan h

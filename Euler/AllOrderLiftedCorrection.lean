@@ -1,5 +1,9 @@
-import Euler.AllOrderCorrectionFamily
-import Euler.ClassicalDivergence
+module
+
+public import Euler.ClassicalDivergence
+public import Euler.AllOrderCorrectionFamily
+
+@[expose] public section
 
 /-! A common actual lifted inviscid correction with genuine jets of every order and smooth spatial representatives. -/
 

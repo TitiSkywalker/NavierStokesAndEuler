@@ -1,5 +1,28 @@
-import NavierStokes.ActualParticularControl
-import NavierStokes.ActualSignedGeometry
+module
+
+public import NavierStokes.ActualParticularControl
+public import NavierStokes.ActualSignedGeometry
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # Complete controls for the scaled actual particular inverse
@@ -94,7 +117,7 @@ theorem neighborhood_open (s : StripData P) (F : PhaseConstruction D)
     (((D.isOpen (l,n)).preimage (((φ (l,n)).comp χ).continuous.comp continuous_fst)).inter
       (isOpen_Ioo.preimage (((g l n).coordinates_contDiff k).continuous.comp continuous_snd |>.snd)))
 
-private theorem frame_smooth_mono {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
+theorem frame_smooth_mono {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
     {d : PrimaryODE.FrameData Q} {U V : Set (Q × ℝ)} (h : d.SmoothOn U) (hVU : V ⊆ U) :
     d.SmoothOn V :=
   ⟨h.beta.mono hVU, h.betaDot.mono hVU, h.rho.mono hVU, h.rhoDot.mono hVU,

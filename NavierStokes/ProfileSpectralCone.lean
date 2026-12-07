@@ -1,7 +1,32 @@
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.PrimaryRepresentatives
-import NavierStokes.LeadingStress
-import NavierStokes.BaseChartJets
+module
+
+public import NavierStokes.BaseChartJets
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.LeadingStress
+public import NavierStokes.ModulatedProfileAssembly
+public import NavierStokes.PrimaryRepresentatives
+
+@[expose] public section
 
 /-!
 # From the actual profile cone to the primary spectral cone
@@ -23,7 +48,7 @@ open scoped ContDiff Topology InnerProductSpace
 abbrev Plane := MovingFrameODE.Plane
 abbrev Slow := PhaseCalculus.Slow
 
-private theorem shear_size_mul {a c : ℝ} (ha : a ≠ 0) :
+theorem shear_size_mul {a c : ℝ} (ha : a ≠ 0) :
     a * (a * (1 + (c / a) ^ 2)) = a ^ 2 + c ^ 2 := by
   field_simp
 
@@ -89,7 +114,7 @@ theorem stress_inner_transverse (F τ p₁ p₂ a c : ℝ) (ha : a ≠ 0) :
       ring
     _ = _ := by rw [← he]; ring
 
-private theorem cancel_signed_scale (q k j d : ℝ) (hk : k ≠ 0) :
+theorem cancel_signed_scale (q k j d : ℝ) (hk : k ≠ 0) :
     q * (k * j) / (-k * d) = -(q * j / d) := by
   rw [neg_mul, div_neg]
   congr 1
@@ -242,13 +267,13 @@ theorem normalizedCoordinates_radial (h : ℝ) (p : Slow) (R : ℝ) :
     SimilarityHomogeneity.chartX, SimilarityHomogeneity.chartEta,
     SimilarityCoordinates.coordinateX]
 
-private theorem slowR_hasDerivAt {f : Slow → ℝ} {p : Slow}
+theorem slowR_hasDerivAt {f : Slow → ℝ} {p : Slow}
     (hf : DifferentiableAt ℝ f p) :
     HasDerivAt (fun R => f (R, p.2)) (PhaseCalculus.slowR f p) p.1 :=
   hf.hasFDerivAt.comp_hasDerivAt p.1
     ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
 
-private theorem radial_composition_hasDerivAt {f : Point → ℝ} {rho eta R : ℝ}
+theorem radial_composition_hasDerivAt {f : Point → ℝ} {rho eta R : ℝ}
     (hf : DifferentiableAt ℝ f ((R ^ 2 / 2) / rho, eta)) :
     HasDerivAt (fun r => f ((r ^ 2 / 2) / rho, eta))
       (R / rho * SimilarityProfile.partialX f ((R ^ 2 / 2) / rho, eta)) R := by

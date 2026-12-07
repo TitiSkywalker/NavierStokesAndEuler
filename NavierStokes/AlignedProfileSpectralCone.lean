@@ -1,5 +1,33 @@
-import NavierStokes.ProfileSpectralCone
-import NavierStokes.EntranceAlignedBase
+module
+
+public import NavierStokes.EntranceAlignedBase
+public import NavierStokes.ProfileSpectralCone
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The spectral cone of the actual aligned modulated base
@@ -109,7 +137,7 @@ theorem normalDirection_pos_smul (T : Plane) {c : ℝ} (hc : 0 < c) :
     Real.norm_of_nonneg hc.le, mul_inv_rev, smul_smul]
   rw [mul_assoc, inv_mul_cancel₀ hc.ne', mul_one]
 
-private theorem normalDirection_continuousAt {S : (ℝ × ℝ) → Plane} {p : ℝ × ℝ}
+theorem normalDirection_continuousAt {S : (ℝ × ℝ) → Plane} {p : ℝ × ℝ}
     (hS : ContinuousAt S p) (hne : S p ≠ 0) :
     ContinuousAt (fun q => PrimaryRepresentatives.normalDirection (S q)) p :=
   (hS.norm.inv₀ (norm_ne_zero_iff.mpr hne)).smul hS
@@ -126,7 +154,7 @@ theorem gluedDirection_interior {a b : ℝ} (S BL BR : (ℝ × ℝ) → Plane) {
     (hp : p.2 ∈ Ioo a b) : gluedDirection a b S BL BR p = PrimaryRepresentatives.normalDirection (S p) := by
   simp [gluedDirection, not_le.mpr hp.1, not_le.mpr hp.2]
 
-private theorem gluedDirection_left_germ {J : Set ℝ} {a b cL cR : ℝ}
+theorem gluedDirection_left_germ {J : Set ℝ} {a b cL cR : ℝ}
     {S : (ℝ × ℝ) → Plane} (hab : a < b)
     (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
     (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
@@ -149,7 +177,7 @@ private theorem gluedDirection_left_germ {J : Set ℝ} {a b cL cR : ℝ}
     change S q = _ at he
     rw [he, normalDirection_pos_smul _ (div_pos (FlatCutoff.edge_pos _ hx) (pow_pos hx _))]
 
-private theorem gluedDirection_right_germ {J : Set ℝ} {a b cL cR : ℝ}
+theorem gluedDirection_right_germ {J : Set ℝ} {a b cL cR : ℝ}
     {S : (ℝ × ℝ) → Plane} (hab : a < b)
     (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
     (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
@@ -227,7 +255,7 @@ theorem gluedDirection_norm {J : Set ℝ} {a b cL cR : ℝ}
   exact PrimaryRepresentatives.normalDirection_unit (hne p ⟨hp.1, lt_of_not_ge hl, lt_of_not_ge hr⟩)
 
 
-private theorem referenceCone_of_speed {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
+theorem referenceCone_of_speed {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     (hv : 2 < a * (1 + (c / a) ^ 2)) :
     PrimaryRepresentatives.ReferenceCone F (F • !₂[-a, -c]) := by
   apply PrimaryRepresentatives.referenceCone_of_shear_coordinates hF ha
@@ -236,7 +264,7 @@ private theorem referenceCone_of_speed {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   have hm := mul_lt_mul_of_pos_left hv ha
   linarith
 
-private theorem normalized_target_of_tilt {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
+theorem normalized_target_of_tilt {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     (hv : 2 < a * (1 + (c / a) ^ 2)) (B : ℝ × ℝ) (hB : 0 < B.1)
     (hin : 0 < 1 + (c / a) * (B.2 / B.1))
     (hgap : 0 < 2 * (1 + (c / a) * (B.2 / B.1)) ^ 2 -
@@ -370,7 +398,7 @@ structure ReferencePointData {F : OutgoingProfile.Profile} (W : NominalProfile.W
   log_mem : referenceLogPoint W p ∈ Icc (-1 : ℝ) 1 ×ˢ
     Icc (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W)
 
-private theorem active_order {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F) :
+theorem active_order {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F) :
     NominalConeAssembly.activeLeft W < NominalConeAssembly.activeRight W := by
   have he := Real.exp_lt_exp.mpr (LeadingStressWeights.edges_ordered W)
   simpa only [LeadingStressWeights.leftEdge, LeadingStressWeights.rightEdge,

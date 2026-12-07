@@ -1,4 +1,19 @@
-import NavierStokes.R3.ComparisonSetup
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Real-valued whole-space `Lᵖ` norms
@@ -15,6 +30,7 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace NavierStokesR3.LpNormTools
+open scoped ENNReal
 
 open ProblemStatement Comparison
 

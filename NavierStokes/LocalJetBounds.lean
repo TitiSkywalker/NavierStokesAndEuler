@@ -1,7 +1,11 @@
-import NavierStokes.JointResidualLimits
-import NavierStokes.LocalScaleGeometry
-import NavierStokes.AnnularEndpoint
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+
+public import NavierStokes.LocalScaleGeometry
+public import NavierStokes.AnnularEndpoint
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import NavierStokes.JointResidualLimits
+
+@[expose] public section
 
 /-!
 # Uniform local jet bounds up to the terminal slice
@@ -17,6 +21,7 @@ open Set Filter Bornology
 open scoped Topology ContDiff
 
 namespace NavierStokes.LocalJetBounds
+open scoped Topology ContDiff
 
 open ProblemStatement
 open JointResidualLimits (AwayExtensions)

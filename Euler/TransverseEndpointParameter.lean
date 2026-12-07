@@ -1,5 +1,17 @@
-import Euler.TransverseFixedEndpoint
-import Euler.TransverseParameterRegularity
+module
+
+public import Euler.TransverseFixedEndpoint
+public import Euler.TransverseParameterRegularity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Actual parameter regularity of the nonzero-terminal transverse inverse.

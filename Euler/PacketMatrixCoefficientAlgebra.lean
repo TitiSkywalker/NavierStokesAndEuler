@@ -1,5 +1,21 @@
-import Euler.PacketCylinderCoefficientData
-import Euler.CoefficientPathOrbit
+module
+
+public import Euler.CoefficientPathOrbit
+public import Euler.PacketCylinderCoefficientData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Literal composition, scaling and spatial differentiation of the
 actual matrix-coefficient witnesses. -/
@@ -12,10 +28,10 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients EulerBounded
   EulerPacketPointJets
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketMatrixCoefficientAlgebra : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketMatrixCoefficientAlgebra : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketMatrixCoefficientAlgebra : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketMatrixCoefficientAlgebra : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable {T : ℝ} {a b : Domain → Space →L[ℝ] Space}
 

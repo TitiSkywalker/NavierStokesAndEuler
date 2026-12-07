@@ -1,7 +1,26 @@
-import Euler.PacketLiftedCoefficient
-import Euler.LiftedSmoothTimeFieldBounds
-import Euler.PacketFieldJetLp
-import Euler.CylinderJetLpAlgebra
+module
+
+public import Euler.PacketFieldJetLp
+public import Euler.LiftedSmoothTimeFieldBounds
+public import Euler.CylinderJetLpAlgebra
+public import Euler.PacketLiftedCoefficient
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! One fixed coefficient radius controls both the true cover sup norms
 and the actual cylinder L² norms of the corrected lifted velocity. -/
@@ -50,7 +69,7 @@ theorem liftedInputRadius_error (R ρ : ℝ) (hR : 0 ≤ R) :
   dsimp [liftedInputRadius]
   linarith
 
-private theorem jet_envelope_mono {C D R S : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R)
+theorem jet_envelope_mono {C D R S : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R)
     (hCD : C ≤ D) (hRS : R ≤ S) (n : ℕ) :
     C*R^n*(n.factorial : ℝ)^2 ≤ D*S^n*(n.factorial : ℝ)^2 := by
   exact mul_le_mul_of_nonneg_right
@@ -60,20 +79,20 @@ private theorem jet_envelope_mono {C D R S : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R)
 variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {hT : 0 < T} {A : Data P T}
   (B : Budget P hT A) {raw : VectorField}
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangentSpace_PacketLiftedCoefficientBounds (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangentSpace_PacketLiftedCoefficientBounds (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangent_PacketLiftedCoefficientBounds (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangent_PacketLiftedCoefficientBounds (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFinSpace_PacketLiftedCoefficientBounds (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFinSpace_PacketLiftedCoefficientBounds (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFin_PacketLiftedCoefficientBounds (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFin_PacketLiftedCoefficientBounds (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFinSpace_PacketLiftedCoefficientBounds (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
     LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFin_PacketLiftedCoefficientBounds (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T,
     LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
 
-private theorem pointField_map (G : Field P T raw) (L : Space →L[ℝ] Space)
+theorem pointField_map (G : Field P T raw) (L : Space →L[ℝ] Space)
     (t : Icc (0 : ℝ) T) :
     (G.map L).toFieldTower.pointField t = fun q => L (G.toFieldTower.pointField t q) := by
   funext q

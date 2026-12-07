@@ -1,6 +1,17 @@
-import Euler.CylinderPotentialPath
-import Euler.LpCylinderFullTime
-import Euler.PacketCurlTime
+module
+
+public import Euler.LpCylinderFullTime
+public import Euler.CylinderPotentialPath
+public import Euler.PacketCurlTime
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine time derivatives of the constructed vector potential and its slow curl. -/
 
@@ -31,10 +42,10 @@ theorem potentialDerivative_orbit :
   simp only [potentialDerivative]
   exact (potentialPath_orbit P B₁ hB₁ p hp).add (potentialPath_orbit P B hB f hf)
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable
   (hBt : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,

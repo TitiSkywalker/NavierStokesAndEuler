@@ -1,6 +1,25 @@
-import NavierStokes.R3.CompactEnergy
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+module
+
+public import NavierStokes.R3.CompactEnergy
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+
+@[expose] public section
 
 /-! # Sobolev fields represented by smooth compact approximations
 
@@ -15,6 +34,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)
@@ -71,6 +91,7 @@ structure H3Approximation (f : Space → E) (df : Fin 3 → Space → E)
         (𝓝 ((third_memLp i j k).toLp (dddf i j k)))
 
 namespace H3Approximation
+open scoped ContDiff Topology
 
 variable {f : Space → E} {df : Fin 3 → Space → E}
   {ddf : Fin 3 → Fin 3 → Space → E} {dddf : Fin 3 → Fin 3 → Fin 3 → Space → E}

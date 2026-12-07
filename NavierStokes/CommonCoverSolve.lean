@@ -1,8 +1,29 @@
-import NavierStokes.TorusAverages
-import NavierStokes.SlotGeometry
-import NavierStokes.SmoothPathFamily
-import NavierStokes.JointODE
-import NavierStokes.WeightedODEJets
+module
+
+public import NavierStokes.SlotGeometry
+public import NavierStokes.JointODE
+public import NavierStokes.TorusAverages
+public import NavierStokes.WeightedODEJets
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import NavierStokes.SmoothPathFamily
+
+@[expose] public section
 
 /-!
 # Actual slot solves on a common torus

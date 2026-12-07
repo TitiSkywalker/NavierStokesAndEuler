@@ -1,7 +1,25 @@
-import Euler.ParentForwardInitialSupport
-import Euler.ParentHomogeneousPacketLowBounds
-import Euler.ParentEulerLowBounds
-import Euler.ParentEulerChild
+module
+
+public import Euler.ParentEulerLowBounds
+public import Euler.ParentEulerChild
+public import Euler.ParentForwardInitialSupport
+public import Euler.ParentHomogeneousPacketLowBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The first packet preserves the exterior initial bound exactly and
 creates the small core used by later stages. Its pressure guard comes

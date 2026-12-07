@@ -1,5 +1,16 @@
-import Euler.PacketCylinderCoefficientData
-import Euler.CoefficientPathSobolev
+module
+
+public import Euler.PacketCylinderCoefficientData
+public import Euler.CoefficientPathSobolev
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual packet matrix coefficients provide the complete coefficient
 towers required by the all-order nonlinear correction construction. -/

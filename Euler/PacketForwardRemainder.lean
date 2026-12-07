@@ -1,8 +1,30 @@
-import Euler.PacketForwardInitializedResidualEquation
-import Euler.PacketRemainderBounds
-import Euler.PacketForwardPrimaryShear
-import Euler.PacketFieldGraphBounds
-import Euler.FieldTowerPhysicalL2
+module
+
+public import Euler.FieldTowerPhysicalL2
+public import Euler.PacketForwardPrimaryShear
+public import Euler.PacketForwardInitializedResidualEquation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Euler.PacketFieldGraphBounds
+public import Euler.PacketRemainderBounds
+
+@[expose] public section
 
 /-! The literal forward finite packet is its actual primary plus a
 remainder with a proved physical C1 bound. -/

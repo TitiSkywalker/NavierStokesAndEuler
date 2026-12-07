@@ -1,5 +1,24 @@
-import Euler.SmoothFieldSobolevTime
-import Euler.LpSmoothCoefficientContinuity
+module
+
+public import Euler.LpSmoothCoefficientContinuity
+public import Euler.SmoothFieldSobolevTime
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The classical Euler equation supplies strong evolution in every
 Sobolev norm once the actual velocity and pressure-gradient L² jets are

@@ -1,6 +1,26 @@
-import Euler.LpBochnerRealization
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Euler.LpBochnerRealization
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+@[expose] public section
 
 /-! Actual integration of uniformly L²-bounded parameter families.
 The result is proved directly on raw jointly measurable representatives,
@@ -12,6 +32,7 @@ open MeasureTheory Filter Set
 open scoped ENNReal
 
 namespace EulerLpParameterIntegral
+open scoped ENNReal
 
 variable {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β]
   [NormedAddCommGroup E] [NormedSpace ℝ E]

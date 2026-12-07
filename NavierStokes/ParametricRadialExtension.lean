@@ -1,6 +1,31 @@
-import NavierStokes.BoundaryAxisJets
-import NavierStokes.SpacetimeGluing
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import NavierStokes.SpacetimeGluing
+public import NavierStokes.BoundaryAxisJets
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Topology.MetricSpace.Thickening
+
+@[expose] public section
 
 /-!
 # Joint smooth extension of even radial profiles
@@ -20,6 +45,7 @@ open Set Filter Function Metric
 open scoped Topology ContDiff
 
 namespace NavierStokes.ParametricRadialExtension
+open scoped Topology ContDiff
 
 abbrev Plane := ℝ × ℝ
 
@@ -58,6 +84,7 @@ noncomputable def parameterWindow {S : Set ℝ} (hS : IsOpen S)
   Classical.choice (exists_parameterWindow hS hI)
 
 namespace ParameterWindow
+open scoped Topology ContDiff
 
 variable {S : Set ℝ} (w : ParameterWindow S)
 

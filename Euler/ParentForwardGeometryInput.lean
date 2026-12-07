@@ -1,6 +1,19 @@
-import Euler.PacketGeometryControlledGrowth
-import Euler.ParentPacketForwardInput
-import Euler.PacketParentPhysicalBudgets
+module
+
+public import Euler.PacketParentPhysicalBudgets
+public import Euler.PacketGeometryControlledGrowth
+public import Euler.ParentPacketForwardInput
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The first normal stage supplies its forward packet budget from the
 actual amplification geometry. The large parent shear needs no short-time

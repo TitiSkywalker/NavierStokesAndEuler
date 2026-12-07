@@ -1,5 +1,41 @@
-import NavierStokes.HeatProfileExtension
-import NavierStokes.ParametricTerminalCompensation
+module
+
+public import NavierStokes.HeatProfileExtension
+public import NavierStokes.ParametricTerminalCompensation
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Bool
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Lean.Meta.Tactic.NormCast
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Core
+
+@[expose] public section
 
 /-!
 # Literal heat debts on an open physical parameter domain
@@ -16,6 +52,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokes.ExtendedHeatDebts
+open scoped Topology ContDiff
 
 open HeatTailEdit OutgoingTail
 open ParametricHeatTail (jetProduct jetProduct_nonneg jetProduct_continuousOn

@@ -1,7 +1,24 @@
-import Euler.ConstantCorrectionData
-import Euler.ExactLiftedGraphPressure
-import Euler.FieldTowerPhysicalContinuity
-import Euler.LpSmoothField
+module
+
+public import Euler.ConstantCorrectionData
+public import Euler.FieldTowerPhysicalContinuity
+public import Euler.ExactLiftedGraphPressure
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.LpSmoothField
+
+@[expose] public section
 
 /-! With spatial scale one and angular direction zero, the zero-angle
 slice of the actual exact lifted solution solves ordinary three-dimensional
@@ -17,10 +34,10 @@ open Set MeasureTheory InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerVolterraConvolution EulerLagrangian EulerLpTranslation
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
-private local instance : NormedAddCommGroup LiftTangent := inferInstance
-private local instance : NormedSpace ℝ LiftTangent := inferInstance
+local instance : NormedAddCommGroup Space := inferInstance
+local instance : NormedSpace ℝ Space := inferInstance
+local instance : NormedAddCommGroup LiftTangent := inferInstance
+local instance : NormedSpace ℝ LiftTangent := inferInstance
 
 def inclusion : (ℝ × Space) →L[ℝ] (ℝ × LiftTangent) :=
   (ContinuousLinearMap.id ℝ ℝ).prodMap (ContinuousLinearMap.inl ℝ Space ℝ)

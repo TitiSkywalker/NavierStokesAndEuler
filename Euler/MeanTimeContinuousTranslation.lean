@@ -1,5 +1,19 @@
-import Euler.MeanTimeTranslation
-import Euler.TimeH1ReconstructionNaturality
+module
+
+public import Euler.MeanTimeTranslation
+public import Euler.TimeH1ReconstructionNaturality
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Spatial translations of continuous ordinary-L² time paths
@@ -18,8 +32,8 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoidal EulerMeanTimeT
   EulerTimeLp EulerTimeH1Reconstruction EulerOperatorGevreyCalculus EulerGevrey
 open scoped ContDiff
 
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T, L2) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T, L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T, L2) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T, L2) := inferInstance
 
 /-- Ordinary spatial translation of every time value of a continuous L² path. -/
 def pathTranslation (T : ℝ) (a : Space) :

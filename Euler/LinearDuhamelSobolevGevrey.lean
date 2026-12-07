@@ -1,5 +1,19 @@
-import Euler.LinearDuhamelFrozenGevrey
-import Euler.ParameterSobolevGevreyAt
+module
+
+public import Euler.LinearDuhamelFrozenGevrey
+public import Euler.ParameterSobolevGevreyAt
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The forward estimate in actual fixed-Sobolev external-word blocks
@@ -36,14 +50,14 @@ variable {P E ι : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
   (f : P → C(Icc (0 : ℝ) T,E)) (a₀ : P → E)
 
-private local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
-private local instance : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LinearDuhamelSobolevGevrey : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LinearDuhamelSobolevGevrey : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNat_euler_LinearDuhamelSobolevGevrey : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNat_euler_LinearDuhamelSobolevGevrey : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatContinuousLinearMapId_euler_LinearDuhamelSobolevGevrey : NormedAddCommGroup C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatContinuousLinearMapId_euler_LinearDuhamelSobolevGevrey : NormedSpace ℝ C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdContinuousMapElemIccOfNat_euler_LinearDuhamelSobolevGevrey : NormedAddCommGroup (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdContinuousMapElemIccOfNat_euler_LinearDuhamelSobolevGevrey : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
 
 include hd in
 /-- The actual fixed-Hq block of the forward solution gains just one shift,

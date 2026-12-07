@@ -1,5 +1,16 @@
-import Euler.MeanHarmonicInterior
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+
+public import Euler.MeanHarmonicInterior
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+
+@[expose] public section
 
 /-! A dimensional r³ localization estimate, derived from the interior bound. -/
 

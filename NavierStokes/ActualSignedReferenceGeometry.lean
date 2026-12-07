@@ -1,4 +1,21 @@
-import NavierStokes.ActualSignedExterior
+module
+
+public import NavierStokes.ActualSignedExterior
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Reference geometry of the actual signed family

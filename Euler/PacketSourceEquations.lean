@@ -1,6 +1,21 @@
-import Euler.PacketSourceProfiles
-import Euler.TransversePacketJets
-import Euler.MeanPacketJets
+module
+
+public import Euler.TransversePacketJets
+public import Euler.PacketSourceProfiles
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.MeanPacketJets
+
+@[expose] public section
 
 /-! Actual defining equations of the generated mean and high profiles. -/
 

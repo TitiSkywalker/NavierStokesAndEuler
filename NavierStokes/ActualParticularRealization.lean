@@ -1,5 +1,23 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.CyclePhysicalPrefixes
+module
+
+public import NavierStokes.CyclePhysicalPrefixes
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import NavierStokes.CorrectionStep
+
+@[expose] public section
 
 /-!
 # Cartesian realization of the actual reference particular update
@@ -15,6 +33,7 @@ open Set Filter Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.ActualParticularRealization
+open scoped Topology ContDiff BigOperators
 
 open HarmonicCalculus ParticularWaveAssembly ParticularWaveBounds
 open CurlClassBounds hiding ComplexVector
@@ -187,6 +206,7 @@ include G hK hb hKL hΦ hx hB
 end FullVariable
 
 namespace SpatialScaling
+open scoped Topology ContDiff BigOperators
 
 open PhysicalParticularWave
 

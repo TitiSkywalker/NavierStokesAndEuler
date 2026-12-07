@@ -1,5 +1,31 @@
-import Euler.PacketKnownDecomposition
-import Euler.PacketKnownPieceScales
+module
+
+public import Euler.PacketKnownDecomposition
+public import Euler.PacketKnownPieceScales
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Bool
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Bitwise.Basic
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Every nonzero known summand fits strictly below its target forcing shift. -/
 
@@ -24,7 +50,7 @@ def budgetShift (k : KnownTerm) (p i j : ℕ) : ℕ :=
       if i+j=p+1 ∧ KnownPiece.corrector.active p i ∧ KnownPiece.corrector.active p j then
         KnownPiece.corrector.shift i+KnownPiece.corrector.shift j+1 else 0
 
-private theorem previous_shift_lt (p : ℕ) (hp : 2 ≤ p) : highShift (p-1) < meanForceShift p := by
+theorem previous_shift_lt (p : ℕ) (hp : 2 ≤ p) : highShift (p-1) < meanForceShift p := by
   have h := previous_linear_room p hp
   omega
 

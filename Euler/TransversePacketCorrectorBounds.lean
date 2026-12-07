@@ -1,6 +1,26 @@
-import Euler.TransversePacketCorrector
-import Euler.CylinderSlowCurlWeight
-import Euler.CylinderPotentialTimeWeight
+module
+
+public import Euler.CylinderPotentialTimeWeight
+public import Euler.CylinderSlowCurlWeight
+public import Euler.TransversePacketCorrector
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Same-radius estimates for the actual corrector, divided by the prescribed time profile. -/
 
@@ -13,7 +33,7 @@ open Set EulerSmoothLimit EulerLiftedGradientSpace EulerMeanCoefficients EulerGe
   EulerCylinderSmoothOrbit EulerLpCylinderTranslation EulerContinuousTimeWeight
 open scoped ContDiff
 
-private theorem direction_norm_bound (i : Fin 4) : ‖standardDirection i‖ ≤ 1 := by
+theorem direction_norm_bound (i : Fin 4) : ‖standardDirection i‖ ≤ 1 := by
   cases i using Fin.cases <;> simp
 
 variable {P : ℝ} [Fact (0 < P)]

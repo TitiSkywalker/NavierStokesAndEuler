@@ -1,15 +1,65 @@
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Data.EReal.Operations
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.MetricSpace.Bounded
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import NavierStokes.AnalyticCoefficientBounds
+module
+
+public import NavierStokes.AnalyticCoefficientBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.AC
+public import Init.Data.Bool
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.DivMod.Basic
+public import Init.Data.Int.DivMod.Bootstrap
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.Notation
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.Nat.MinMax
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Init.WF
+public import Init.WFTactics
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.Basic
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Data.EReal.Operations
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Topology.MetricSpace.Bounded
+
+@[expose] public section
 
 /-!
 # Actual analytic Volterra words for the slow axis recursion

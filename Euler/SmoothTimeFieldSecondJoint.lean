@@ -1,4 +1,20 @@
-import Euler.SmoothTimeFieldTimeJets
+module
+
+public import Euler.SmoothTimeFieldTimeJets
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Two actual time-derivative pairs give genuine joint C² regularity
 for a smooth spatial coefficient path on interior times. -/
@@ -8,6 +24,7 @@ noncomputable section
 open scoped ContDiff Topology
 
 namespace SmoothTimeField
+open scoped ContDiff Topology
 
 open Set Filter
 

@@ -1,5 +1,19 @@
-import Euler.HilbertCoerciveGevrey
-import Euler.TransverseGramInverse
+module
+
+public import Euler.TransverseGramInverse
+public import Euler.HilbertCoerciveGevrey
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Factorial bounds for genuine operator-valued derivatives
@@ -14,6 +28,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerOperatorGevreyCalculus
+open scoped ContDiff
 
 open ContinuousLinearMap EulerGevrey EulerTransverseGramInverse
 

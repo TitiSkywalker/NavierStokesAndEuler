@@ -1,6 +1,27 @@
-import Euler.PacketActivationConstructed
-import Euler.PacketActivationLipschitz
-import Euler.PacketActivationScales
+module
+
+public import Euler.PacketActivationScales
+public import Euler.PacketActivationLipschitz
+public import Euler.PacketActivationConstructed
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! Construction of geometric source data from the actual parent strain,
 normal and stationary primary.  Only the older homogeneous frame, parent

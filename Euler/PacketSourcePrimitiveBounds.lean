@@ -1,6 +1,13 @@
-import Euler.PacketCorrectionPrimitiveBounds
-import Euler.PacketJoinedCoefficientBudgets
-import Euler.PacketForwardCoefficientBudgets
+module
+
+public import Euler.PacketForwardCoefficientBudgets
+public import Euler.PacketJoinedCoefficientBudgets
+public import Euler.PacketCorrectionPrimitiveBounds
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual joined and forward source budgets retain the polynomial
 correction envelope. Only their original coefficient leaves enter it. -/

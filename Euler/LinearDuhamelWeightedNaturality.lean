@@ -1,5 +1,14 @@
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelWeighted
+module
+
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelWeighted
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine scalar-profile normalization commutes with bounded linear intertwiners. -/
 

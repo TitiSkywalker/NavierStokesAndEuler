@@ -1,6 +1,41 @@
-import Euler.ParentShortForwardRadius
-import Euler.PacketSourceUniformEnvelope
-import Euler.BasePacketSetup
+module
+
+public import Euler.ParentShortForwardRadius
+public import Euler.PacketSourceUniformEnvelope
+public import Euler.BasePacketSetup
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.ParentShortForwardRadius
+public meta import Euler.PacketSourceUniformEnvelope
+public meta import Euler.BasePacketSetup
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! The concrete compact base Euler solution supplies a uniform polynomial
 source envelope for its first packet, independent of beta and the support scale. -/

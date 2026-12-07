@@ -1,7 +1,33 @@
-import NavierStokes.PrimaryCopyBounds
-import NavierStokes.PhysicalClassBounds
-import NavierStokes.FlatZeroExtension
-import NavierStokes.VariableGaugeMean
+module
+
+public import NavierStokes.PhysicalClassBounds
+public import NavierStokes.VariableGaugeMean
+public import NavierStokes.PrimaryCopyBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import NavierStokes.FlatZeroExtension
+
+@[expose] public section
 
 /-!
 # Smooth zero extension across both moving radial edges
@@ -133,7 +159,7 @@ def BoundaryControls (Ω : Set D) (ρ : D → ℝ) (a b cL cR : ℝ) (f : D → 
 noncomputable def extendedJets (ρ : D → ℝ) (a b : ℝ) (f : D → E) (x : D) :
     FormalMultilinearSeries ℝ D E := fun n => extension ρ a b (iteratedFDeriv ℝ n f) x
 
-private theorem tensor_hasFDerivAt {f : D → E} {x : D} (hf : ContDiffAt ℝ ∞ f x) (n : ℕ) :
+theorem tensor_hasFDerivAt {f : D → E} {x : D} (hf : ContDiffAt ℝ ∞ f x) (n : ℕ) :
     HasFDerivAt (iteratedFDeriv ℝ n f) (iteratedFDeriv ℝ (n + 1) f x).curryLeft x := by
   have hi : ContDiffAt ℝ 1 (iteratedFDeriv ℝ n f) x :=
     hf.iteratedFDeriv_right (by exact_mod_cast (le_top : 1 + (n : ℕ∞) ≤ ⊤))
@@ -284,7 +310,7 @@ theorem edgeGrowth_one_le (ρ : D → ℝ) (a b : ℝ) (x : D) : 1 ≤ edgeGrowt
   le_max_left _ _
 
 omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
-private theorem edgeControl_of_factor {ρ d H P : D → ℝ} {a b c C : ℝ}
+theorem edgeControl_of_factor {ρ d H P : D → ℝ} {a b c C : ℝ}
     {g : D → E} {x : D} {N : ℕ} (hC : 0 ≤ C) (hP : ContinuousAt P x)
     (hH : ∀ y, 0 ≤ H y)
     (hb : ∀ᶠ y in 𝓝 x, y ∈ window ρ a b → ‖g y‖ ≤ C * H y * P y)

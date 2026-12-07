@@ -1,5 +1,9 @@
-import Euler.SobolevViscousEnergy
-import Euler.WeightedCylinderEnergy
+module
+
+public import Euler.WeightedCylinderEnergy
+public import Euler.SobolevViscousEnergy
+
+@[expose] public section
 
 /-! Exact signed Gevrey integral energy for actual finite-Sobolev viscous solutions. -/
 

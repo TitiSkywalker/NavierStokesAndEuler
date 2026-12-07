@@ -1,8 +1,37 @@
-import NavierStokes.BasePhaseGeometry
-import NavierStokes.SlowBorelBase
-import NavierStokes.SimilarityHomogeneity
-import NavierStokes.ConstructedSlowBase
-import NavierStokes.PositiveRepresentatives
+module
+
+public import NavierStokes.PositiveRepresentatives
+public import NavierStokes.BasePhaseGeometry
+public import NavierStokes.ConstructedSlowBase
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.SimilarityHomogeneity
+public import NavierStokes.SlowBorelBase
+
+@[expose] public section
 
 /-!
 # Actual summed base fields in normalized band charts
@@ -256,7 +285,7 @@ structure GeometryBounds {ι : Type*} (D : Domain ι Slow)
 noncomputable def unitScale {ι E : Type*} [NormedAddCommGroup E] (D : Domain ι E) : Domain ι E :=
   oneDomain ι D.carrier D.isOpen
 
-private theorem iteratedFDeriv_pair {E F G : Type*}
+theorem iteratedFDeriv_pair {E F G : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : E → F} {g : E → G} {x : E} {j : ℕ}

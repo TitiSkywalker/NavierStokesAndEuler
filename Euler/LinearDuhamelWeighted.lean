@@ -1,5 +1,15 @@
-import Euler.LinearDuhamelOperator
-import Euler.ContinuousTimeWeight
+module
+
+public import Euler.ContinuousTimeWeight
+public import Euler.LinearDuhamelOperator
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Duhamel operators in the source's time profile

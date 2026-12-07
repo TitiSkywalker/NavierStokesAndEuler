@@ -1,4 +1,15 @@
-import Euler.PacketSourceCorrectionCoefficients
+module
+
+public import Euler.PacketSourceCorrectionCoefficients
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Positivity and the literal inverse identity for the pressure metric.
 Both follow from the prescribed deformation and its two-sided inverse. -/

@@ -1,5 +1,26 @@
-import Euler.SmoothCoefficientPath
-import Euler.ContinuousPathCalculus
+module
+
+public import Euler.ContinuousPathCalculus
+public import Euler.SmoothCoefficientPath
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Smooth substitution of a continuous path into a smooth coefficient field
@@ -14,6 +35,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction Topology
 
 namespace EulerMeanCoefficients.SmoothCoefficientPath
+open scoped ContDiff BoundedContinuousFunction Topology
 
 open EulerSmoothLimit EulerContinuousTimeIntegral EulerContinuousPathCalculus
 
@@ -22,12 +44,12 @@ universe u v
 variable {K : Type u} [TopologicalSpace K] [CompactSpace K]
   {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(K, Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ C(K, Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousMultilinearMapRealFin_SmoothPathSuperposition (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousMultilinearMapFin_SmoothPathSuperposition (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup C(K, Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ C(K, Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
 
 def superposition (A : SmoothCoefficientPath K V) (u : C(K, Space)) : C(K,V) where
   toFun t := A.field t (u t)

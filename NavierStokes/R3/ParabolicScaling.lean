@@ -1,6 +1,26 @@
-import NavierStokes.R3.ParabolicCalculus
-import NavierStokes.R3.ParabolicEnergy
-import NavierStokes.R3.ParabolicSupport
+module
+
+public import NavierStokes.R3.ParabolicSupport
+public import NavierStokes.R3.ParabolicCalculus
+public import NavierStokes.R3.ParabolicEnergy
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Parabolic compression with singular time fixed at one

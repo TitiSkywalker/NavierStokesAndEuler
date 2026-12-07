@@ -1,7 +1,29 @@
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualPeriodizedSignedRealization
-import NavierStokes.CycleStateCoherence
+module
+
+public import NavierStokes.ActualPeriodizedSignedRealization
+public import NavierStokes.CycleStateCoherence
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualInitialization
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Coherence of the literal signed correction
@@ -192,11 +214,11 @@ theorem ratioPower_comp (n m r : ℕ) (a : ℝ) :
   unfold PhysicalParticularWave.ratioPower
   field_simp [(Real.rpow_pos_of_pos (ChartScales.Q_pos m) a).ne']
 
-private theorem coefficient_scale_algebra (a b c e f : ℝ) (he : e ≠ 0) (hf : f ≠ 0) :
+theorem coefficient_scale_algebra (a b c e f : ℝ) (he : e ≠ 0) (hf : f ≠ 0) :
     (a*b)*c/e = (a*f/e)*(b*c/f) := by
   field_simp
 
-private theorem normal_scale_algebra (K Km Kr a b : ℝ) (hK : K ≠ 0) (hKm : Km ≠ 0) :
+theorem normal_scale_algebra (K Km Kr a b : ℝ) (hK : K ≠ 0) (hKm : Km ≠ 0) :
     (Kr/K)*(a*b) = ((Km/K)*a)*((Kr/Km)*b) := by
   field_simp
 

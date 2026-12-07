@@ -1,5 +1,13 @@
-import Euler.PacketInitializedAllOrderBudget
-import Euler.AllOrderDriftResidualBounds
+module
+
+public import Euler.PacketInitializedAllOrderBudget
+public import Euler.AllOrderDriftResidualBounds
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Fixed source constants in the smaller-radius estimates for the actual
 initialized all-order correction. They do not depend on the cutoff or frequency. -/
@@ -27,4 +35,3 @@ def correctionTimeCost (R H C : ℝ) : ℝ :=
   (1+2*Kc.M*(448*Kc.B+1))*correctionSourceCost D P Kc R H C
 
 end EulerPacketCorrectionConstants
-

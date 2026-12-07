@@ -1,7 +1,44 @@
-import NavierStokes.ActualSignedControl
-import NavierStokes.BaseContextAssembly
-import NavierStokes.CommonBaseContext
-import NavierStokes.PeriodicPhaseAssembly
+module
+
+public import NavierStokes.ActualSignedControl
+public import NavierStokes.CommonBaseContext
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.BaseContextAssembly
+public import NavierStokes.PeriodicPhaseAssembly
+
+@[expose] public section
 
 /-!
 # Geometry of the actual prepared primary charts
@@ -834,7 +871,7 @@ theorem periodicPhase_germ (hh : 0 ≤ h) {l : SlotColoring.Label} (hl : 4 ≤ l
   filter_upwards [ht.eventually he] with y hy
   simp only [periodicPhase, Function.comp_apply, slotCoordinates, hy]
 
-private theorem normal_pullback {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
+theorem normal_pullback {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (chi : X → PhaseCalculus.Slot) (epsilon p pz x0 : ℝ) (F G : Slow → ℝ)
     (Vr Vtheta Vz : X → X) {x : X} (hchi : DifferentiableAt ℝ chi x)
     (hF : DifferentiableAt ℝ F (chi x).1) (hG : DifferentiableAt ℝ G (chi x).1)

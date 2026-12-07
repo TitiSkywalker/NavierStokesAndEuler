@@ -1,11 +1,34 @@
-import NavierStokes.AssembledSlowBase
-import NavierStokes.GlobalStressSupport
-import NavierStokes.BasePrefixIdentity
-import NavierStokes.PreparedOutgoing
-import NavierStokes.BaseExterior
-import NavierStokes.TerminalHistoryBridge
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.FirstOrderBaseEdge
+module
+
+public import NavierStokes.BaseExterior
+public import NavierStokes.BasePrefixIdentity
+public import NavierStokes.FirstOrderBaseEdge
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import NavierStokes.AssembledSlowBase
+public import NavierStokes.GlobalStressSupport
+public import NavierStokes.ModulatedProfileAssembly
+public import NavierStokes.PreparedOutgoing
+public import NavierStokes.TerminalHistoryBridge
+
+@[expose] public section
 
 /-!
 # The actual constructed slow base
@@ -21,10 +44,11 @@ open Set Filter Function
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokes.ConstructedSlowBase
+open scoped ContDiff Topology BigOperators
 
 open GlobalSlowProfiles AssembledSlowBase SlowBorelBase
 
-private theorem parameter_abs_le {eta : ℝ} (h : eta ∈ Ioo (-1 : ℝ) 1) :
+theorem parameter_abs_le {eta : ℝ} (h : eta ∈ Ioo (-1 : ℝ) 1) :
     |eta| ≤ 1 := (abs_lt.mpr h).le
 
 /-- Restricting the compact set preserves the very same cutoff schedule. -/
@@ -340,6 +364,7 @@ variable {D : ProfileHistories.RadialDomain} (Q : ProfileHistories.Profiles D)
 end ActualWeightedStress
 
 namespace Modulated
+open scoped ContDiff Topology BigOperators
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
   {ld : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness ld)

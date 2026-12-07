@@ -1,6 +1,20 @@
-import Euler.TerminalTimePrimitive
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Euler.TerminalTimePrimitive
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+
+@[expose] public section
 
 /-!
 # The actual mean-zero periodic angular primitive

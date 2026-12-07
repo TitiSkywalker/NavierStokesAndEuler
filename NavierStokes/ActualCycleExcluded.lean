@@ -1,5 +1,22 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.GaugeExcludedBounds
+module
+
+public import NavierStokes.GaugeExcludedBounds
+public import NavierStokes.CorrectionStep
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Every-power bounds for the literal cycle's axisymmetric alias
@@ -135,7 +152,7 @@ theorem nextAxisymmetricAlias_eq (axis : AxisymmetricAlias) :
 
 end ExactStages
 
-private theorem meanClass_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem meanClass_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : StripData Point} {β : ℝ} {f g : ℕ → Point → E}
     (hf : MeanClass s β f) (hg : MeanClass s β g) : MeanClass s β (f - g) := by
   have hn := hg.map (-ContinuousLinearMap.id ℝ E)

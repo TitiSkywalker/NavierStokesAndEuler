@@ -1,5 +1,21 @@
-import Euler.ParentPacketNeighborPolynomial
-import Euler.PacketSourceScaleActual
+module
+
+public import Euler.PacketSourceScaleActual
+public import Euler.ParentPacketNeighborPolynomial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The computed neighboring-label cost fits the source's monomial
 majorant under fixed degree and constant guards. Thus the small support

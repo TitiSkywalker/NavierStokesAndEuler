@@ -1,8 +1,27 @@
-import NavierStokes.NaturalProfile
-import NavierStokes.SimilarityCoordinates
-import NavierStokes.AxisymmetricFields
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.BlowupImplication
+module
+
+public import NavierStokes.BlowupImplication
+public import NavierStokes.SimilarityCoordinates
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.AxisymmetricFields
+public import NavierStokes.NaturalProfile
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The physical natural core
@@ -19,6 +38,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff Interval BigOperators
 
 namespace NavierStokes.NaturalCore
+open scoped Topology ContDiff Interval BigOperators
 
 open ProblemStatement AxisymmetricFields
 

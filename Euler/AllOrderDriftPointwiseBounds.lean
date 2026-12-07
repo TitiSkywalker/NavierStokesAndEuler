@@ -1,6 +1,10 @@
-import Euler.AllOrderDriftGraph
-import Euler.AllOrderDriftPressureBounds
-import Euler.FieldTowerPointwiseGevrey
+module
+
+public import Euler.FieldTowerPointwiseGevrey
+public import Euler.AllOrderDriftGraph
+public import Euler.AllOrderDriftPressureBounds
+
+@[expose] public section
 
 /-! Pointwise mixed-word Gevrey estimates for the actual common
 correction, its signed pressure gradient, and its actual time derivative. -/

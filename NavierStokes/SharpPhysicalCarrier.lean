@@ -1,4 +1,16 @@
-import NavierStokes.SharpPhysicalPhase
+module
+
+public import NavierStokes.SharpPhysicalPhase
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpPhysicalCarrier

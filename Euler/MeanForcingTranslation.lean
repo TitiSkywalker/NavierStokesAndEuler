@@ -1,6 +1,22 @@
-import Euler.LpSmoothFieldJets
-import Euler.LpSmoothFamilyJets
-import Euler.MeanTimeTranslation
+module
+
+public import Euler.LpSmoothFamilyJets
+public import Euler.LpSmoothFieldJets
+public import Euler.MeanTimeTranslation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual spatial derivatives of the forcing supply the time-space translation hypotheses. -/
 

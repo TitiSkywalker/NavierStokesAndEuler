@@ -1,6 +1,22 @@
-import Euler.ParentGeometryForwardChoice
-import Euler.ParentGeometryJoinedChoice
-import Euler.ParentPacketChildLowGuards
+module
+
+public import Euler.ParentPacketChildLowGuards
+public import Euler.ParentGeometryForwardChoice
+public import Euler.ParentGeometryJoinedChoice
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The same geometrically selected correction supplies the actual
 child's whole-horizon physical bounds and its next localized source guard. -/

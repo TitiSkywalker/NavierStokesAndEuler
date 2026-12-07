@@ -1,5 +1,9 @@
-import NavierStokes.SharpPhysicalLoss
-import NavierStokes.LocalPhysicalCopyBounds
+module
+
+public import NavierStokes.SharpPhysicalLoss
+public import NavierStokes.LocalPhysicalCopyBounds
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpCommonGraphJets

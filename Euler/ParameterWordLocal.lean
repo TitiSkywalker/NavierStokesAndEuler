@@ -1,4 +1,13 @@
-import Euler.ParameterWordCalculus
+module
+
+public import Euler.ParameterWordCalculus
+public import Init.Core
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual ordered derivative sums depend only on the local function germ. -/
 

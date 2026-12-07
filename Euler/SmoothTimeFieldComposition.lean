@@ -1,6 +1,30 @@
-import Euler.BoundedFieldPullback
-import Euler.BoundedFieldMultilinear
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+
+public import Euler.BoundedFieldMultilinear
+public import Euler.BoundedFieldPullback
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+
+@[expose] public section
 
 /-! Composition with identity plus a bounded smooth displacement preserves
 the actual continuous-time bounded spatial jets. The finite Faà di Bruno
@@ -14,6 +38,7 @@ open scoped ContDiff BoundedContinuousFunction BigOperators NNReal
 universe u
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction BigOperators NNReal
 
 open EulerBoundedFieldPullback EulerBoundedFieldCalculus
 
@@ -21,10 +46,10 @@ variable {K E V : Type u} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeFieldComposition (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeFieldComposition (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeFieldComposition (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeFieldComposition (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 theorem field_lipschitz (A : SmoothTimeField K E V) (t : K) :
     LipschitzWith ‖A.jet 1‖₊ (A.field t) := by

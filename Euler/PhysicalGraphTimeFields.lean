@@ -1,5 +1,22 @@
-import Euler.PhysicalGraphFlowBounds
-import Euler.SmoothFlowDeformation
+module
+
+public import Euler.SmoothFlowDeformation
+public import Euler.PhysicalGraphFlowBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual continuous bounded coefficient paths for the graph-flow
 displacement, velocity, and acceleration. No extra supremum estimate on

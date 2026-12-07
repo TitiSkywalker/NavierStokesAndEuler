@@ -1,5 +1,21 @@
-import NavierStokes.ExtendedHeatedOutgoing
-import NavierStokes.TerminalCone
+module
+
+public import NavierStokes.ExtendedHeatedOutgoing
+public import NavierStokes.TerminalCone
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # A common scheduled profile below caller-supplied parameter bounds

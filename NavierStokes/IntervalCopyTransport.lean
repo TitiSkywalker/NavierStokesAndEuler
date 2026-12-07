@@ -1,4 +1,27 @@
-import NavierStokes.ScaledTangentTransport
+module
+
+public import NavierStokes.ScaledTangentTransport
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+
+@[expose] public section
 
 /-!
 # Copy transport from continuity on the anchored interval
@@ -291,14 +314,14 @@ theorem complexCopyPressure_transport (t : TangentData P ProblemStatement.Space)
   simp only [Complex.real_smul]
   ring
 
-private theorem interval_congr {E : Type} (F : (a b : ℝ) → a ≤ b → E)
+theorem interval_congr {E : Type} (F : (a b : ℝ) → a ≤ b → E)
     {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (ha : a = c) (hb : b = d) :
     F a b hab = F c d hcd := by
   subst c
   subst d
   rfl
 
-private theorem continuous_interval_congr {E : Type*} [TopologicalSpace E]
+theorem continuous_interval_congr {E : Type*} [TopologicalSpace E]
     (F : ℝ → E) {a b c d : ℝ} (ha : a = c) (hb : b = d)
     (hf : Continuous (fun s : Icc c d => F s)) :
     Continuous (fun s : Icc a b => F s) := by
@@ -306,7 +329,7 @@ private theorem continuous_interval_congr {E : Type*} [TopologicalSpace E]
   subst d
   exact hf
 
-private theorem continuous_zeroEntry_interval {E : Type*} [TopologicalSpace E]
+theorem continuous_zeroEntry_interval {E : Type*} [TopologicalSpace E]
     (L rate : ℝ) (hrate : rate ≠ 0) (F : ℝ → E)
     (hf : Continuous (fun s : Icc 0 L => F s)) :
     Continuous (fun s : Icc (0 + rate * 0) (0 + rate * (L / rate)) => F s) := by
@@ -426,7 +449,7 @@ omit [CompleteSpace E] in
 /-- The algebraic periodization step only needs copy identities where its
 reference cutoff is nonzero. The following theorems derive those identities
 from the actual finite-path solve. -/
-private theorem periodizedCopies_transport_of_nonzeroCutoff
+theorem periodizedCopies_transport_of_nonzeroCutoff
     (g : Geometry) (parameter : Q → P) (gap : ℕ) (shift rate scale : ℝ)
     (hrate : rate ≠ 0) (cutoff : Plane → ℝ)
     (F : Frequency → Q × Plane → E) (G : Frequency → P × Plane → E)
@@ -448,7 +471,7 @@ private theorem periodizedCopies_transport_of_nonzeroCutoff
       · rw [hcopy copy hz, smul_comm]
     _ = _ := tsum_const_smul'' scale
 
-private theorem current_zeroEntry_slot (g : Geometry) (gap : ℕ) (L rate : ℝ)
+theorem current_zeroEntry_slot (g : Geometry) (gap : ℕ) (L rate : ℝ)
     (hrate : 0 < rate) (cutoff : Plane → ℝ)
     (hcutoff : support cutoff ⊆ univ ×ˢ Icc 0 L) (copy : Frequency) (Y : Plane)
     (hactive : cutoff (g.coordinates copy (coverPower gap Y)) ≠ 0) :

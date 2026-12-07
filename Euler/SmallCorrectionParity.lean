@@ -1,6 +1,21 @@
-import Euler.SmallCorrectionResidual
-import Euler.PacketFieldParityAlgebra
-import Euler.PacketCylinderJetParity
+module
+
+public import Euler.SmallCorrectionResidual
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.PacketCylinderJetParity
+public import Euler.PacketFieldParityAlgebra
+
+@[expose] public section
 
 /-! Odd static data give the genuine parity hypotheses of the constructed
 correction. In particular the actual convection residual is odd; this is

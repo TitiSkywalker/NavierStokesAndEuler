@@ -1,6 +1,23 @@
-import Euler.TimeH1PointwiseBounds
-import Euler.VolterraConvolution
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
+module
+
+public import Euler.TimeH1PointwiseBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.VolterraConvolution
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+
+@[expose] public section
 
 /-!
 # Continuous derivatives upgrade genuine time-H¹ paths to classical paths

@@ -1,5 +1,25 @@
-import Euler.BoundedCoefficientSmooth
-import Euler.MeanCoefficientTime
+module
+
+public import Euler.MeanCoefficientTime
+public import Euler.BoundedCoefficientSmooth
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Spatial translation calculus for coefficients uniformly on a compact time interval. -/
 
@@ -15,10 +35,10 @@ section Paths
 variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_MeanCoefficientPath : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_MeanCoefficientPath : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
 
 def translateCoefficientPath (A : C(K, Space →ᵇ V)) (a : Space) : C(K, Space →ᵇ V) :=
   (BoundedContinuousFunction.compContinuousCLM V ℝ
@@ -114,8 +134,8 @@ theorem translateCoefficientPath_hasFDerivAt (A : C(K, Space →ᵇ V))
 
 end Paths
 
-private local instance : NormedAddCommGroup Field := inferInstance
-private local instance : NormedSpace ℝ Field := inferInstance
+local instance instNormedAddCommGroupField_MeanCoefficientPath : NormedAddCommGroup Field := inferInstance
+local instance instNormedSpaceRealField_MeanCoefficientPath : NormedSpace ℝ Field := inferInstance
 
 abbrev translatedPath (T : ℝ) (A : C(Icc (0 : ℝ) T, Field)) (a : Space) :
     C(Icc (0 : ℝ) T, Field) := translateCoefficientPath A a

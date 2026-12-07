@@ -1,5 +1,24 @@
-import Euler.TerminalTimePrimitive
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Euler.TerminalTimePrimitive
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+
+@[expose] public section
 
 /-!
 # Recovering actual time derivatives from the zero-endpoint weak identity

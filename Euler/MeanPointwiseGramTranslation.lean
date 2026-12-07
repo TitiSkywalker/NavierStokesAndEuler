@@ -1,4 +1,18 @@
-import Euler.MeanGramTranslation
+module
+
+public import Euler.MeanGramTranslation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Ordinary spatial covariance of the mean Gram inverse
@@ -15,7 +29,7 @@ namespace EulerMeanPointwiseGramTranslation
 open InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoidal
   EulerMeanTimeTranslation EulerMeanOperatorTranslation EulerTransverseGramInverse
 
-private theorem eq_of_translated_inner (a : Space) (x y : solenoidalSpace)
+theorem eq_of_translated_inner (a : Space) (x y : solenoidalSpace)
     (h : ∀ v, ⟪x,solenoidalTranslation a v⟫_ℝ = ⟪y,solenoidalTranslation a v⟫_ℝ) : x = y := by
   apply ext_inner_right ℝ
   intro v

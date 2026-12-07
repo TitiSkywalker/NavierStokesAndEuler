@@ -1,6 +1,31 @@
-import NavierStokes.R3.ComparisonCutoffs
-import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
-import Mathlib.MeasureTheory.Function.LpSpace.Complete
+module
+
+public import NavierStokes.R3.ComparisonCutoffs
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Rat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+public import Mathlib.MeasureTheory.Function.LpSpace.Complete
+
+@[expose] public section
 
 /-!
 # Homogeneous Sobolev bounds for smooth square-integrable functions
@@ -17,6 +42,7 @@ open MeasureTheory Filter
 open scoped ContDiff ENNReal Topology
 
 namespace NavierStokesR3.RieszTestOperators
+open scoped ContDiff ENNReal Topology
 
 open ProblemStatement ComparisonCutoffs
 

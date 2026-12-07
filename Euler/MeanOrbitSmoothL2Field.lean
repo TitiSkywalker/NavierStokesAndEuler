@@ -1,7 +1,23 @@
-import Euler.LpFiniteTensorReconstruction
-import Euler.MeanClassicalWordBounds
-import Euler.MeanPathSpatialRepresentative
-import Euler.LpSmoothFieldAlgebra
+module
+
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.MeanPathSpatialRepresentative
+public import Euler.MeanClassicalWordBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Literal smooth L² fields from the actual solved translation orbit

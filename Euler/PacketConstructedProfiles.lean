@@ -1,5 +1,16 @@
-import Euler.PacketProfilesRegularity
-import Euler.PacketPrimaryRegularity
+module
+
+public import Euler.PacketPrimaryRegularity
+public import Euler.PacketProfilesRegularity
+public import Aesop.BuiltinRules
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Actual homogeneous primary and recursively solved profiles

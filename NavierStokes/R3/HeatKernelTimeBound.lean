@@ -1,5 +1,30 @@
-import NavierStokes.R3.HeatKernel
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import NavierStokes.R3.HeatKernel
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+@[expose] public section
 
 /-!
 # Integration in time for the heat-kernel Hessian
@@ -18,7 +43,7 @@ namespace NavierStokesR3.Comparison
 
 open ProblemStatement
 
-private theorem inverseTimeGamma_transform (a p s : ℝ) (hs : 0 < s) :
+theorem inverseTimeGamma_transform (a p s : ℝ) (hs : 0 < s) :
     (|(-1 : ℝ)| * s ^ ((-1 : ℝ) - 1)) •
         ((s ^ (-1 : ℝ)) ^ (p - 1) * Real.exp (-(a * s ^ (-1 : ℝ)))) =
       s ^ (-(p + 1)) * Real.exp (-a / s) := by
@@ -63,7 +88,7 @@ theorem integral_inverseTimeGamma {a p : ℝ} (ha : 0 < a) (hp : 0 < p) :
     _ = a ^ (-p) * Real.Gamma p := by
       rw [one_div, Real.inv_rpow ha.le, Real.rpow_neg ha.le]
 
-private theorem square_quarter_rpow (r p : ℝ) (hr : 0 < r) :
+theorem square_quarter_rpow (r p : ℝ) (hr : 0 < r) :
     (r ^ 2 / 4) ^ (-p) = 4 ^ p * r ^ (-2 * p) := by
   rw [Real.div_rpow (sq_nonneg r) (by norm_num : (0 : ℝ) ≤ 4),
     ← Real.rpow_natCast r 2, ← Real.rpow_mul hr.le,
@@ -126,7 +151,7 @@ theorem integral_heatKernelSecondTimeEnvelope {r : ℝ} (hr : 0 < r) :
           4 ^ (3 / 2 : ℝ) / 2 * Real.Gamma (3 / 2) * r ^ (-3 : ℝ)) := by ring
     _ = _ := by rw [hpow]; ring
 
-private theorem heatKernel_invTime_decomposition {s : ℝ} (hs : 0 < s)
+theorem heatKernel_invTime_decomposition {s : ℝ} (hs : 0 < s)
     (z : Space) (a b : ℝ) :
     (a / (4 * s ^ 2) + b / (2 * s)) * heatKernel s z =
       (4 * Real.pi) ^ (-(3 / 2 : ℝ)) *

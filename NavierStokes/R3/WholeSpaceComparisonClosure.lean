@@ -1,6 +1,23 @@
-import NavierStokes.R3.WholeSpaceEnergyLimit
-import NavierStokes.R3.LocalizedFluxEstimates
-import NavierStokes.R3.ComparisonRateBound
+module
+
+public import NavierStokes.R3.ComparisonRateBound
+public import NavierStokes.R3.LocalizedFluxEstimates
+public import NavierStokes.R3.WholeSpaceEnergyLimit
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Closing the whole-space comparison estimate
@@ -17,6 +34,7 @@ open Set MeasureTheory
 open scoped ContDiff BigOperators InnerProductSpace
 
 namespace NavierStokesR3.WholeSpaceComparisonClosure
+open scoped ContDiff BigOperators InnerProductSpace
 
 open ProblemStatement Comparison ComparisonCutoffs
 open NavierStokes.ProblemStatement (spatialDerivative spatialDivergence)

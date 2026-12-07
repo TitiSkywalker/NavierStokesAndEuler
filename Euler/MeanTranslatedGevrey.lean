@@ -1,6 +1,20 @@
-import Euler.MeanTranslatedInverse
-import Euler.MeanFixedCoefficientGevrey
-import Euler.HilbertCoerciveGevrey
+module
+
+public import Euler.MeanTranslatedInverse
+public import Euler.MeanFixedCoefficientGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.HilbertCoerciveGevrey
+
+@[expose] public section
 
 /-!
 # Genuine all-order spatial estimates for the translated mean inverse
@@ -23,12 +37,12 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoi
 open scoped ContDiff
 
 -- Reuse the nested Hilbert-space instances in the translated inverse estimates.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 /-- The proved polynomial amplitude for the actual fixed mean operator. -/
 def operatorAmplitude (T CF CF₁ CH CM CA L : ℝ) : ℝ :=

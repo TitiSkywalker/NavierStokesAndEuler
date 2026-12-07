@@ -1,4 +1,19 @@
-import NavierStokes.R3.ComparisonFourierSetup
+module
+
+public import NavierStokes.R3.ComparisonFourierSetup
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Fourier pairings and Parseval on Schwartz functions
@@ -15,6 +30,7 @@ open MeasureTheory
 open scoped FourierTransform ComplexConjugate RealInnerProductSpace
 
 namespace NavierStokesR3.SchwartzParseval
+open scoped FourierTransform ComplexConjugate RealInnerProductSpace
 
 open ProblemStatement Comparison
 

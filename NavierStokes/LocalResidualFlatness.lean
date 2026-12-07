@@ -1,4 +1,8 @@
-import NavierStokes.ActualCandidateAssembly
+module
+
+public import NavierStokes.ActualCandidateAssembly
+
+@[expose] public section
 
 /-!
 # All quantitative residual orders for one actual diagonal schedule

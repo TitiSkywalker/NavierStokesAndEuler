@@ -1,5 +1,20 @@
-import Euler.CylinderDescentJets
-import Euler.LpParameterIntegral
+module
+
+public import Euler.LpParameterIntegral
+public import Euler.CylinderDescentJets
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A phase-independent L² trace estimate for actual descended tensors.
 One extra angular derivative suffices, and its norm is controlled by

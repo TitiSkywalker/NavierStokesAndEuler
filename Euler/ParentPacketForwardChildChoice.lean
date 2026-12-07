@@ -1,6 +1,10 @@
-import Euler.ParentParticleInverse
-import Euler.ParentPacketForwardInput
-import Euler.PacketForwardInitializedChildShear
+module
+
+public import Euler.ParentPacketForwardInput
+public import Euler.ParentParticleInverse
+public import Euler.PacketForwardInitializedChildShear
+
+@[expose] public section
 
 /-! The first, zero-history packet produces an actual next parent with
 the H⁶ label bound k^80, a continuous two-sided inverse, and the same

@@ -1,5 +1,22 @@
-import Euler.PacketCylinderFieldSupport
-import Euler.PacketCylinderKnownJets
+module
+
+public import Euler.PacketCylinderKnownJets
+public import Euler.PacketCylinderFieldSupport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual spatial jets outside a closed support and for angle-independent fields. -/
 

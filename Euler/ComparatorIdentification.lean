@@ -1,5 +1,16 @@
-import Euler.ComparatorEvolutionIdentification
-import Euler.OrdinaryEulerMaximal
+module
+
+public import Euler.ComparatorEvolutionIdentification
+public import Euler.OrdinaryEulerMaximal
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Local recovery and ordinary uniqueness identify the canonical maximal
 velocity with every global Comparator solution. -/

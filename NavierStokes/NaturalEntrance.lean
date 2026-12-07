@@ -1,8 +1,47 @@
-import NavierStokes.NaturalProfile
-import NavierStokes.ProfileHistories
-import Mathlib.Topology.Order.Compact
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
+
+public import NavierStokes.ProfileHistories
+public import NavierStokes.NaturalProfile
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Topology.Order.Compact
+
+@[expose] public section
 
 /-!
 # Entrance estimates for the actual natural profiles
@@ -19,9 +58,9 @@ namespace NavierStokes.NaturalEntrance
 open Set Filter NaturalProfile NaturalAxisBridge NaturalAxisCoefficients
 open scoped Topology ContDiff
 
-private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
+local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
     NormedAddCommGroup (AxisCoefficientSpace.AxisSpace I ε) := inferInstance
-private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
+local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
     NormedSpace ℝ (AxisCoefficientSpace.AxisSpace I ε) := inferInstance
 
 def Sq (h : ℝ) (f U V : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
@@ -478,7 +517,7 @@ theorem angularProfile_parameter_log_derivative {a : ℝ → ℝ} {Λ κ : ℝ}
   simp only [angularProfile, pullback]
   field_simp
 
-private theorem source_remainder_algebra {Λ L χ Hs κ d u W h η U Y φ φY φEta : ℝ}
+theorem source_remainder_algebra {Λ L χ Hs κ d u W h η U Y φ φY φEta : ℝ}
     (hΛ : Λ ≠ 0) (hφ : φ ≠ 0) (hgrad : Hs * κ = -L * χ) :
     -W * (1 + Y * φY / φ) - h * (1 - 2 * η * U) -
       (Hs + (1 / Λ) * d * u) * (Λ * κ + φEta / φ) =
@@ -1132,7 +1171,7 @@ theorem exists_entranceProfile {h j σ δ : ℝ} {P0 : ℝ → ℝ}
   exact F.cone_at_four hsmall hδ hΛone hΛN hC hcut hη
     (ha (4 / Λ, η) hpoint (by positivity))
 
-private theorem first_two_derivatives_continuous {g : ℝ → ℝ} {x : ℝ}
+theorem first_two_derivatives_continuous {g : ℝ → ℝ} {x : ℝ}
     (hg : ContDiffAt ℝ 2 g x) :
     ContinuousAt (deriv g) x ∧ ContinuousAt (deriv (deriv g)) x := by
   have hfirst : ContDiffAt ℝ 1 (deriv g) x := by

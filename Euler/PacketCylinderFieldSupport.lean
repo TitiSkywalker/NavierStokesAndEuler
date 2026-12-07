@@ -1,6 +1,22 @@
-import Euler.PacketCylinderField
-import Euler.CylinderPathProductSupport
-import Euler.CylinderLocalSupport
+module
+
+public import Euler.PacketCylinderField
+public import Euler.CylinderLocalSupport
+public import Euler.CylinderPathProductSupport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Support of a raw packet witness is exactly support of its actual L² path. -/
 

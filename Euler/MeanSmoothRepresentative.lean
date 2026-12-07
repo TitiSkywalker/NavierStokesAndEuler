@@ -1,5 +1,23 @@
-import Euler.MeanOrdinaryLift
-import Euler.IsometricActionCalculus
+module
+
+public import Euler.IsometricActionCalculus
+public import Euler.MeanOrdinaryLift
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Genuine smooth ordinary-space representatives reconstructed from smooth L² translation orbits. -/
 
@@ -13,7 +31,7 @@ open MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerMeanOrdinaryLift
   EulerPressureSpatialRegularity
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_MeanSmoothRepresentative : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 /-- Smoothness is required only of the actual ordinary L² translation orbit. -/
 abbrev SmoothOrbit (u : EulerMeanSolenoidal.L2) : Prop :=

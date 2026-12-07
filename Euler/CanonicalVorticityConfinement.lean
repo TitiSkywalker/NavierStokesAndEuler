@@ -1,7 +1,24 @@
-import Euler.CanonicalPacketHorizons
-import Euler.StageVorticityConfinement
-import Euler.H3CurlConvergence
-import Euler.OrdinaryEulerMaximal
+module
+
+public import Euler.H3CurlConvergence
+public import Euler.OrdinaryEulerMaximal
+public import Euler.CanonicalPacketHorizons
+public import Euler.StageVorticityConfinement
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Uniformly compact vorticity of the canonical packet solution

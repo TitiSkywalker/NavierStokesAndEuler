@@ -1,4 +1,16 @@
-import Euler.PacketApproximationNormalization
+module
+
+public import Euler.PacketApproximationNormalization
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Fixed smooth matrix coefficients preserve the finite packet's
 inverse-frequency normalization with an explicit, frequency-independent

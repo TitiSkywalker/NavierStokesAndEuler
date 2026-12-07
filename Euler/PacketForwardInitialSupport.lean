@@ -1,6 +1,22 @@
-import Euler.PacketForwardExactFields
-import Euler.PacketInitialSupport
-import Euler.PacketSourceInitialMean
+module
+
+public import Euler.PacketInitialSupport
+public import Euler.PacketSourceInitialMean
+public import Euler.PacketForwardExactFields
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! With the base boundary parameter zero, the entire actual forward
 initial increment is supported in the small physical packet ball. The

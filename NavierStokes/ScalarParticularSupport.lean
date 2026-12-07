@@ -1,4 +1,21 @@
-import NavierStokes.LabelSupportPreservation
+module
+
+public import NavierStokes.LabelSupportPreservation
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Scalar-clock support of the actual particular solve

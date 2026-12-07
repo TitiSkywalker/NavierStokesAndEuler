@@ -1,5 +1,36 @@
-import Euler.MeanSmoothRepresentative
-import Euler.SobolevJointEvaluation
+module
+
+public import Euler.SobolevJointEvaluation
+public import Euler.MeanSmoothRepresentative
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Fin
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Genuine Sobolev arrays and bounded spatial evaluation for ordinary L² translation orbits. -/
 
@@ -14,7 +45,7 @@ open MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerMeanOrdinaryLift
 
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_MeanOrbitSobolev : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 def coordinateTuple {n : ℕ} (w : Fin n → Fin 4) : Fin n → Space :=
   fun i => (standardDirection (w i)).1

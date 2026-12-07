@@ -1,5 +1,20 @@
-import Euler.SourceCylinderForward
-import Euler.SourceCylinderForcing
+module
+
+public import Euler.SourceCylinderForcing
+public import Euler.SourceCylinderForward
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The complete physical forward bound at one mixed-word radius
@@ -30,8 +45,8 @@ variable (period : ℝ) [Fact (0 < period)]
   (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
   (f : C(Icc (0 : ℝ) T,Supported period E S hS)) (a₀ : Supported period U S hS)
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance instNormedRingContinuousLinearMapRealId_euler_SourceCylinderForwardSobolev : NormedRing (U →L[ℝ] U) := inferInstance
+local instance instNormedRingBoundedContinuousFunctionSpaceContinuousLinearMapRealId_SourceCylinderForwardSobolev : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 /-- Actual profile-normalized coordinates with physical forcing as input. -/
 def normalizedCoordinates : C(Icc (0 : ℝ) T,Supported period U S hS) :=

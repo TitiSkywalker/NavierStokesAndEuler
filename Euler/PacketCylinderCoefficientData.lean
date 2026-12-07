@@ -1,5 +1,22 @@
-import Euler.PacketCylinderFieldProducts
-import Euler.BoundedFieldCalculus
+module
+
+public import Euler.BoundedFieldCalculus
+public import Euler.PacketCylinderFieldProducts
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual bounded coefficient paths identified with the raw packet coefficients. -/
 
@@ -11,10 +28,10 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients EulerBounded
   EulerPacketPointJets EulerPacketProfileRecursion
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketCylinderCoefficientData : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketCylinderCoefficientData : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketCylinderCoefficientData : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketCylinderCoefficientData : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 structure MatrixCoefficient (T : ℝ) (raw : Domain → Space →L[ℝ] Space) where
   path : C(Icc (0 : ℝ) T,Space →ᵇ Space →L[ℝ] Space)

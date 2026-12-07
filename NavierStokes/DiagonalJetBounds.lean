@@ -1,5 +1,32 @@
-import NavierStokes.SolenoidalDiagonal
-import Mathlib.Analysis.Normed.Group.InfiniteSum
+module
+
+public import NavierStokes.SolenoidalDiagonal
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+
+@[expose] public section
 
 /-!
 # Quantitative jets of the actual diagonal sum
@@ -23,7 +50,7 @@ section LocalSums
 variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private theorem finite_sum_jet {F : ℕ → E → V} {x : E}
+theorem finite_sum_jet {F : ℕ → E → V} {x : E}
     (hF : ∀ j, ContDiffAt ℝ ∞ (F j) x) (K m : ℕ) :
     iteratedFDeriv ℝ m (fun y => ∑ j ∈ Finset.range K, F j y) x =
       ∑ j ∈ Finset.range K, iteratedFDeriv ℝ m (F j) x := by

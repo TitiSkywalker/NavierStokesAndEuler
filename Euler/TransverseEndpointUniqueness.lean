@@ -1,4 +1,21 @@
-import Euler.TransverseEndpointEnergy
+module
+
+public import Euler.TransverseEndpointEnergy
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Uniqueness and trial independence for the actual nonzero-terminal transverse

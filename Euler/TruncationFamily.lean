@@ -1,6 +1,20 @@
-import Euler.SmoothTimeField
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import Euler.SmoothTimeField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 /-! Concrete data required of compact solenoidal velocity truncations.
 The actual radial-potential construction supplies this record separately. -/
@@ -10,6 +24,7 @@ open Set MeasureTheory EulerSmoothLimit
 open scoped ContDiff
 
 namespace Euler.ComparatorBridge
+open scoped ContDiff
 
 /-- A family of smooth bounded truncations on a fixed unit time interval,
 with uniform kinetic energy and agreement inside the prescribed radius. -/

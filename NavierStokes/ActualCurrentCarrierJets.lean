@@ -1,7 +1,25 @@
-import NavierStokes.ActualPhaseJetBounds
-import NavierStokes.ParticularPaddedBackground
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.ActualParticularStageControls
+module
+
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.ActualParticularStageControls
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import NavierStokes.ActualPhaseJetBounds
+public import NavierStokes.ParticularPaddedBackground
+
+@[expose] public section
 
 /-!
 # Uniform phase jets for the actual current-chart copies
@@ -69,7 +87,7 @@ theorem mem_cells_iff (n : ℕ) (i : ActualPhaseJetBounds.CopyIndex B N0) (z : N
     z ∈ ParticularPaddedBackground.cells n i ↔
       ActualParticularBackground.nativeToFull z ∈ ActualPhaseJetBounds.phaseCell n i := Iff.rfl
 
-private theorem smoothNear_congr {E F : Type*}
+theorem smoothNear_congr {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f g : E → F} {x : E} (hf : LocalPhysicalCopyBounds.SmoothNear f x)

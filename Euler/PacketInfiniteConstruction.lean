@@ -1,7 +1,22 @@
-import Euler.BaseInductionStage
-import Euler.PacketForwardSuccessor
-import Euler.PacketJoinedSuccessor
-import Euler.PacketStageGrowth
+module
+
+public import Euler.BaseInductionStage
+public import Euler.PacketStageGrowth
+public import Euler.PacketForwardSuccessor
+public import Euler.PacketJoinedSuccessor
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual infinite packet family, from the concrete first stage
 and the two genuine successor constructions. -/

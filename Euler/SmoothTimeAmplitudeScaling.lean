@@ -1,6 +1,17 @@
-import Euler.SmoothTimeFieldRestriction
-import Euler.SmoothTimeFieldLinear
-import Euler.EulerTimeRescaling
+module
+
+public import Euler.EulerTimeRescaling
+public import Euler.SmoothTimeFieldLinear
+public import Euler.SmoothTimeFieldRestriction
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual smooth coefficient paths and their true time derivatives under
 the Euler amplitude/time scaling. The time interval is shortened by the

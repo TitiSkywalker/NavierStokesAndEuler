@@ -1,5 +1,18 @@
-import Euler.OrdinaryEulerStability
-import Euler.SmoothCoefficientTimeRestriction
+module
+
+public import Euler.OrdinaryEulerStability
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.SmoothCoefficientTimeRestriction
+
+@[expose] public section
 
 /-! Restriction of a genuine ordinary Euler evolution to an initial
 closed interval. The reference size of the original solution still

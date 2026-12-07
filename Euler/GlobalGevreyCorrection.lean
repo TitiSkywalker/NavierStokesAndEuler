@@ -1,6 +1,10 @@
-import Euler.PartialCorrectionBootstrap
-import Euler.GevreyPathNorm
-import Euler.CorrectionMildEquation
+module
+
+public import Euler.CorrectionMildEquation
+public import Euler.GevreyPathNorm
+public import Euler.PartialCorrectionBootstrap
+
+@[expose] public section
 
 /-! Actual global-in-time viscous correction from concrete Gevrey coefficient and residual budgets. -/
 

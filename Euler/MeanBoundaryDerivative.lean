@@ -1,5 +1,22 @@
-import Euler.MeanCutoffTaylor
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import Euler.MeanCutoffTaylor
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+
+@[expose] public section
 
 /-! Genuine directional derivatives of the localized Newtonian operator family in operator norm. -/
 
@@ -11,10 +28,10 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanSolenoidal EulerM
   Filter
 open scoped ContDiff Topology
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_MeanBoundaryDerivative : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_MeanBoundaryDerivative : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_1_MeanBoundaryDerivative : NormedAddCommGroup (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_1_MeanBoundaryDerivative : NormedSpace ℝ (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
 
 @[simp] theorem Cutoff.translate_zero (χ : Cutoff) : χ.translate 0 = χ := by
   apply Cutoff.ext

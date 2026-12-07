@@ -1,6 +1,22 @@
-import Euler.ParentRenewalScaleCosts
-import Euler.ParentRenewalPrefix
-import Euler.PacketForwardGeometryLowBounds
+module
+
+public import Euler.ParentRenewalPrefix
+public import Euler.ParentRenewalScaleCosts
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.PacketForwardGeometryLowBounds
+
+@[expose] public section
 
 /-! The fixed scalar envelope bounds the literal lowGeometry of both
 source branches. Its inputs are the existing frame and neighbor costs,

@@ -1,8 +1,28 @@
-import NavierStokes.R3.ProblemStatement
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Comp
+module
+
+public import NavierStokes.R3.ProblemStatement
+public import Aesop.BuiltinRules
+public import Aesop.Main
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+
+@[expose] public section
 
 /-!
 # Time derivatives of integrals with uniform compact spatial support
@@ -18,6 +38,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokesR3.CompactTimeIntegral
+open scoped Topology ContDiff
 
 open ProblemStatement
 

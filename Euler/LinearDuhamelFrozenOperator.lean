@@ -1,4 +1,14 @@
-import Euler.LinearDuhamelGevrey
+module
+
+public import Euler.LinearDuhamelGevrey
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # A frozen bounded-operator equation for the actual forward solve
@@ -24,14 +34,14 @@ variable {P E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   (U : ∀ x, Evolution T hT (B x))
   (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
 
-private local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
-private local instance : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LinearDuhamelFrozenOperator : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LinearDuhamelFrozenOperator : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNat_euler_LinearDuhamelFrozenOperator : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNat_euler_LinearDuhamelFrozenOperator : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatContinuousLinearMapId_euler_LinearDuhamelFrozenOperator : NormedAddCommGroup C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatContinuousLinearMapId_euler_LinearDuhamelFrozenOperator : NormedSpace ℝ C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdContinuousMapElemIccOfNat_euler_LinearDuhamelFrozenOperator : NormedAddCommGroup (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdContinuousMapElemIccOfNat_euler_LinearDuhamelFrozenOperator : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
 
 /-- The exact frozen coefficient, using the actual weighted Green operator. -/
 def frozenOperator (x y : P) : C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E) :=

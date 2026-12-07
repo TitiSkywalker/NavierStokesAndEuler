@@ -1,5 +1,17 @@
-import Euler.CylinderSobolevWordBounds
-import Euler.SobolevJointEvaluation
+module
+
+public import Euler.CylinderSobolevWordBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.SobolevJointEvaluation
+
+@[expose] public section
 
 /-! The real periodic lift of a genuine cylinder H3 field is bounded and
 continuous. This construction uses the cylinder norm, never an L² norm on
@@ -16,10 +28,10 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable (P : ℝ) [Fact (0 < P)]
 
-private local instance : NormedAddCommGroup (SobolevSpace P 3) := inferInstance
-private local instance : NormedSpace ℝ (SobolevSpace P 3) := inferInstance
-private local instance : NormedAddCommGroup (LiftTangent →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ (LiftTangent →ᵇ Space) := inferInstance
+local instance : NormedAddCommGroup (SobolevSpace P 3) := inferInstance
+local instance : NormedSpace ℝ (SobolevSpace P 3) := inferInstance
+local instance : NormedAddCommGroup (LiftTangent →ᵇ Space) := inferInstance
+local instance : NormedSpace ℝ (LiftTangent →ᵇ Space) := inferInstance
 
 def cover (u : SobolevSpace P 3) : LiftTangent →ᵇ Space :=
   BoundedContinuousFunction.ofNormedAddCommGroup
@@ -57,10 +69,10 @@ def coverMap : SobolevSpace P 3 →L[ℝ] (LiftTangent →ᵇ Space) where
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup C(K, SobolevSpace P 3) := inferInstance
-private local instance : NormedSpace ℝ C(K, SobolevSpace P 3) := inferInstance
-private local instance : NormedAddCommGroup C(K, LiftTangent →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ C(K, LiftTangent →ᵇ Space) := inferInstance
+local instance : NormedAddCommGroup C(K, SobolevSpace P 3) := inferInstance
+local instance : NormedSpace ℝ C(K, SobolevSpace P 3) := inferInstance
+local instance : NormedAddCommGroup C(K, LiftTangent →ᵇ Space) := inferInstance
+local instance : NormedSpace ℝ C(K, LiftTangent →ᵇ Space) := inferInstance
 
 def coverPathMap : C(K, SobolevSpace P 3) →L[ℝ] C(K, LiftTangent →ᵇ Space) :=
   (coverMap P).compLeftContinuous ℝ K

@@ -1,7 +1,21 @@
-import Euler.PacketProfileRegularity
-import Euler.PacketRecursiveBase
-import Euler.TransversePacketPressureGradientProperties
-import Euler.TransversePacketCorrectorOperator
+module
+
+public import Euler.PacketRecursiveBase
+public import Euler.TransversePacketPressureGradientProperties
+public import Euler.PacketProfileRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.TransversePacketCorrectorOperator
+
+@[expose] public section
 
 /-! The genuine homogeneous high-mode solution supplies the primary profile's regularity. -/
 

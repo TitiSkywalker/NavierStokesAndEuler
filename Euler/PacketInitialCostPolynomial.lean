@@ -1,6 +1,23 @@
-import Euler.PacketInitializedInitial
-import Euler.PacketInitializedParameterBounds
-import Euler.PacketSourceUniformEnvelope
+module
+
+public import Euler.PacketInitializedInitial
+public import Euler.PacketSourceUniformEnvelope
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.PacketInitializedParameterBounds
+
+@[expose] public section
 
 /-! At each fixed Sobolev order, the two actual initial-increment costs
 are fixed polynomials in the source primitives. Frequency and amplitude

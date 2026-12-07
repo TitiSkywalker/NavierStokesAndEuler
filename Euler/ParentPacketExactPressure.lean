@@ -1,4 +1,24 @@
-import Euler.ParentPacketExactEuler
+module
+
+public import Euler.ParentPacketExactEuler
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual scalar pressure of the corrected source packet has the
 constructed continuous physical pressure force, at every time. -/
@@ -12,10 +32,10 @@ open Set EulerSmoothLimit EulerLiftedGradientSpace EulerTransverseFrameCoordinat
   EulerPacketPhysicalTransform EulerLagrangian
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupSpace_ParentPacketExactPressure : NormedAddCommGroup Space := inferInstance
+local instance instNormedSpaceRealSpace_ParentPacketExactPressure : NormedSpace ℝ Space := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
 
 variable (A : EulerParentPacketFrames.Parent)
 

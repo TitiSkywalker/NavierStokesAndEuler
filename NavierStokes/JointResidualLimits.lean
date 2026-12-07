@@ -1,5 +1,28 @@
-import NavierStokes.SpacetimeEndpoint
-import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+module
+
+public import NavierStokes.SpacetimeEndpoint
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Mathlib.Tactic.NormNum.Result
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+
+@[expose] public section
 
 /-!
 # Endpoint limits from actual joint jets and local one-sided extensions

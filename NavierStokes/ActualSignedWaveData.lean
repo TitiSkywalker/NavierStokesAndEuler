@@ -1,13 +1,36 @@
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualSignedNativeProfiles
-import NavierStokes.ActualPhaseJetBounds
-import NavierStokes.PositiveTimeCopyFamily
-import NavierStokes.PositiveTimeSignedData
-import NavierStokes.ActualSignedReferenceGeometry
-import NavierStokes.ActualSignedFamilySupport
-import NavierStokes.ActualSignedNativeRegularity
-import NavierStokes.ActualSignedNativeBounds
-import NavierStokes.GluedStageEstimates
+module
+
+public import NavierStokes.ActualSignedNativeBounds
+public import NavierStokes.ActualSignedReferenceGeometry
+public import NavierStokes.ActualSignedNativeRegularity
+public import NavierStokes.ActualSignedFamilySupport
+public import NavierStokes.GluedStageEstimates
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.ActualPhaseJetBounds
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualSignedNativeProfiles
+public import NavierStokes.PositiveTimeCopyFamily
+public import NavierStokes.PositiveTimeSignedData
+
+@[expose] public section
 
 /-!
 # Physical wave data for the actual signed cycle fields
@@ -58,13 +81,13 @@ noncomputable def singletonGeometry
 
 end Geometry
 
-private theorem cells_mpr {H : ℕ} {K : Type*} {f g : CopyFamily H K}
+theorem cells_mpr {H : ℕ} {K : Type*} {f g : CopyFamily H K}
     (he : f = g) (c : SupportCells g) (L : BandLabel) :
     (Eq.mpr (congrArg SupportCells he) c).cells L = c.cells L := by
   cases he
   rfl
 
-private theorem branchCells_active (f : DependentSignedPhysicalFamily.Family)
+theorem branchCells_active (f : DependentSignedPhysicalFamily.Family)
     {H : ℕ} {K : Type*}
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
     (c : ∀ L, SupportCells (copies L))
@@ -74,7 +97,7 @@ private theorem branchCells_active (f : DependentSignedPhysicalFamily.Family)
   simp only [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_left L.mem]
   exact cells_mpr (f.copyAt_active copies L) (c L) M
 
-private theorem branchCells_inactive (f : DependentSignedPhysicalFamily.Family)
+theorem branchCells_inactive (f : DependentSignedPhysicalFamily.Family)
     {H : ℕ} {K : Type*}
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
     (c : ∀ L, SupportCells (copies L)) (L M : BandLabel) (hL : L ∉ f.active) :

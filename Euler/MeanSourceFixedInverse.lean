@@ -1,5 +1,17 @@
-import Euler.MeanSourceVariationalInverse
-import Euler.MeanSourceOperatorRegularity
+module
+
+public import Euler.MeanSourceVariationalInverse
+public import Euler.MeanSourceOperatorRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The actual source mean inverse on a fixed spatial Hilbert space
@@ -21,12 +33,12 @@ open MeasureTheory Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit Eu
 open scoped NNReal ContDiff
 
 -- Reuse the nested Hilbert-space instances in the source solver construction.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 variable (T : ℝ) (hT : 0 ≤ T) (ℓ : ℝ) (hℓ : 0 < ℓ)
   (F F₁ H : SmoothCoefficientPath (Icc (0 : ℝ) T) (Space →L[ℝ] Space))

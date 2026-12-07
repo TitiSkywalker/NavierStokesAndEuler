@@ -1,4 +1,19 @@
-import Euler.BoundedFlowContinuity
+module
+
+public import Euler.BoundedFlowContinuity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Construction of the flow and its continuous inverse from a genuine
 bounded continuous velocity on the prescribed finite time interval.
@@ -11,6 +26,7 @@ open Set Metric
 open scoped Topology NNReal BoundedContinuousFunction
 
 namespace EulerBoundedLipschitzFlow
+open scoped Topology NNReal BoundedContinuousFunction
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 

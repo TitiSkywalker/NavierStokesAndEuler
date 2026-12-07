@@ -1,5 +1,12 @@
-import NavierStokes.ActualCarrierTransportBase
-import NavierStokes.ActualCycleParameters
+module
+
+public import NavierStokes.ActualCycleParameters
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import NavierStokes.ActualCarrierTransportBase
+
+@[expose] public section
 
 /-!
 # Binding the primitive carrier transport to the actual cycle parameters

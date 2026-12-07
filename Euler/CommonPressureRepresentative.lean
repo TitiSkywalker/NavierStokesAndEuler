@@ -1,5 +1,13 @@
-import Euler.AllOrderSmoothPressure
-import Euler.SobolevJointEvaluation
+module
+
+public import Euler.SobolevJointEvaluation
+public import Euler.AllOrderSmoothPressure
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! A canonical, jointly continuous representative of the constructed common signed pressure. -/
 

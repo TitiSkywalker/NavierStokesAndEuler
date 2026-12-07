@@ -1,4 +1,27 @@
-import NavierStokes.R3.WeightedSobolev
+module
+
+public import NavierStokes.R3.WeightedSobolev
+public import Aesop.BuiltinRules
+public import Aesop.Main
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.CancelDenoms.Core
+public import Mathlib.Tactic.Linarith.Preprocessing
+
+@[expose] public section
 
 /-!
 # Weighted tensor bounds for the localized pressure
@@ -15,16 +38,17 @@ open MeasureTheory Filter
 open scoped ENNReal
 
 namespace NavierStokesR3.LocalizedTensorBounds
+open scoped ENNReal
 
 open ProblemStatement Comparison
 
-private theorem six_fifths_ne_zero : (6 / 5 : ℝ≥0∞) ≠ 0 :=
+theorem six_fifths_ne_zero : (6 / 5 : ℝ≥0∞) ≠ 0 :=
   (ENNReal.toReal_pos_iff.mp (by norm_num : 0 < (6 / 5 : ℝ≥0∞).toReal)).1.ne'
 
-private theorem six_fifths_ne_top : (6 / 5 : ℝ≥0∞) ≠ ⊤ :=
+theorem six_fifths_ne_top : (6 / 5 : ℝ≥0∞) ≠ ⊤ :=
   (ENNReal.toReal_pos_iff.mp (by norm_num : 0 < (6 / 5 : ℝ≥0∞).toReal)).2.ne
 
-private theorem twelve_fifths_ne_zero : (12 / 5 : ℝ≥0∞) ≠ 0 :=
+theorem twelve_fifths_ne_zero : (12 / 5 : ℝ≥0∞) ≠ 0 :=
   (ENNReal.toReal_pos_iff.mp (by norm_num : 0 < (12 / 5 : ℝ≥0∞).toReal)).1.ne'
 
 /-- Scalar Hölder with finite real-valued norms. -/

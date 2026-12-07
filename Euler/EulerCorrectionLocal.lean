@@ -1,6 +1,20 @@
-import Euler.CorrectionTime
-import Euler.QuadraticHeatConstraint
-import Euler.LiftedTransportComponents
+module
+
+public import Euler.QuadraticHeatConstraint
+public import Euler.LiftedTransportComponents
+public import Euler.CorrectionTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! A genuine local divergence-free viscous correction for the transformed Euler equation. -/
 

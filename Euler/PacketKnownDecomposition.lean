@@ -1,4 +1,37 @@
-import Euler.PacketKnownPieces
+module
+
+public import Euler.PacketKnownPieces
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Bitwise.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import Mathlib.Tactic.DeriveFintype
+
+@[expose] public section
 
 /-!
 Exact finite A/B/C decomposition of the known force.  The only fast products
@@ -114,7 +147,7 @@ theorem sum_knownTerm_raw (O : Operators) (p : ℕ) (a : ℕ → Profile) (z : D
         (KnownPiece.corrector.jet O p a z) (KnownPiece.corrector.jet O p a z) (p+1) := by
   simp [knownTermIndices, sum_product, sum_knownTerm, KnownTerm.raw, ite_and, convolution]
 
-private theorem convolution_sum_pieces (M n : ℕ)
+theorem convolution_sum_pieces (M n : ℕ)
     (B : VectorJet →ₗ[ℝ] VectorJet →ₗ[ℝ] Space) (u : KnownPiece → ℕ → VectorJet) :
     convolution M B (fun i => ∑ k, u k i) (fun i => ∑ k, u k i) n =
       ∑ l : KnownPiece, ∑ r : KnownPiece, convolution M B (u l) (u r) n := by
@@ -128,7 +161,7 @@ private theorem convolution_sum_pieces (M n : ℕ)
   split_ifs <;> simp only [map_add, LinearMap.add_apply, add_zero]
   abel
 
-private theorem fast_pieces_reduced (M n : ℕ) (m : Space)
+theorem fast_pieces_reduced (M n : ℕ) (m : Space)
     (u : KnownPiece → ℕ → VectorJet)
     (ha : ∀ i, inner ℝ m (u .high i).1 = 0)
     (hb : ∀ i, (u .mean i).2 angleDirection = 0) :

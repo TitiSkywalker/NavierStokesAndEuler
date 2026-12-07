@@ -1,6 +1,21 @@
-import Euler.SmoothCylinderFlow
-import Euler.CylinderDescentJets
-import Euler.SmoothFlowJets
+module
+
+public import Euler.CylinderDescentJets
+public import Euler.SmoothFlowJets
+public import Euler.SmoothCylinderFlow
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual periodic displacement jets and their differentiated integral
 equation. The real covering displacement is periodic, so its descent is
@@ -14,8 +29,8 @@ open Set MeasureTheory EulerLiftedGradientSpace EulerCylinderCoverDescent
   EulerSmoothBanachFlow EulerFinitePathTensor EulerVolterraConvolution
 open scoped ContDiff Interval
 
-private local instance (n : ℕ) : MeasurableSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := borel _
-private local instance (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
+local instance instMeasurableSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderJets (n : ℕ) : MeasurableSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := borel _
+local instance instBorelSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderJets (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
 
 variable (P T : ℝ) [Fact (0 < P)] (hT : 0 ≤ T)
   (A : SmoothTimeField (Icc (0 : ℝ) T) LiftTangent LiftTangent)

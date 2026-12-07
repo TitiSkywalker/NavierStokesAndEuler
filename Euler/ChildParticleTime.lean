@@ -1,4 +1,18 @@
-import Euler.SmoothTimeFieldChain
+module
+
+public import Euler.SmoothTimeFieldChain
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal child map X(t,Y(t,a)), its actual velocity, and its
 actual acceleration, as continuous smooth coefficient paths. -/
@@ -8,6 +22,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace EulerChildParticleTime
+open scoped ContDiff BoundedContinuousFunction
 
 open Set SmoothTimeField
 

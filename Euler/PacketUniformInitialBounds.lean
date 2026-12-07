@@ -1,6 +1,45 @@
-import Euler.PacketInitialCostPolynomial
-import Euler.PacketInitializedInitialExact
-import Euler.PacketInitializedUniformBudget
+module
+
+public import Euler.PacketInitializedInitialExact
+public import Euler.PacketInitialCostPolynomial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Euler.PacketInitializedUniformBudget
+public meta import Euler.PacketInitializedInitialExact
+public meta import Euler.PacketInitialCostPolynomial
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.Order
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+public meta import Lean.Meta.Tactic.NormCast
+public meta import Euler.PacketInitializedUniformBudget
+
+@[expose] public section
 
 /-! The actual initial increments for the canonical uniformly selected
 packet satisfy source (22), with fixed-order polynomial costs. -/

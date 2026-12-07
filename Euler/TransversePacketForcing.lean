@@ -1,6 +1,21 @@
-import Euler.TransversePacketData
-import Euler.SourceCylinderPressureRegularity
-import Euler.PacketProfileRecursion
+module
+
+public import Euler.PacketProfileRecursion
+public import Euler.TransversePacketData
+public import Euler.SourceCylinderPressureRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # Actual forcing and initial data for the transverse forward provider

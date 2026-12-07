@@ -1,7 +1,24 @@
-import Euler.DriftViscousCorrectionFamily
-import Euler.GevreyStabilityBudget
-import Euler.GevreyFamilyCompactness
-import Euler.GevreyEnergyPathLimit
+module
+
+public import Euler.GevreyEnergyPathLimit
+public import Euler.GevreyFamilyCompactness
+public import Euler.DriftViscousCorrectionFamily
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.Tactics
+public import Euler.GevreyStabilityBudget
+
+@[expose] public section
 
 /-! Drift-aware version: Actual strong inviscid compactness retaining the quantitative Gevrey metric energies. -/
 

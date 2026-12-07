@@ -1,7 +1,22 @@
-import Euler.LpCylinderCoefficients
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelWeighted
-import Euler.LinearDuhamelWeightedNaturality
+module
+
+public import Euler.LinearDuhamelWeightedNaturality
+public import Euler.LpCylinderCoefficients
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelWeighted
+
+@[expose] public section
 
 /-!
 # The cylinder forward solution has its actual mixed translation orbit
@@ -30,18 +45,18 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
   (B : C(Icc (0 : ℝ) T,Field (α := Space) (V := V)))
   (U : Evolution (E := Supported period V K hK) T hT (liftedOperatorPath period K hK T B))
 
-private local instance : NormedAddCommGroup (CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V K hK) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V K hK) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V Ω hΩ) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V Ω hΩ) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V K hK) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V K hK) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
+local instance : NormedAddCommGroup (CylinderL2 period V) := inferInstance
+local instance : NormedSpace ℝ (CylinderL2 period V) := inferInstance
+local instance : NormedAddCommGroup (Supported period V K hK) := inferInstance
+local instance : NormedSpace ℝ (Supported period V K hK) := inferInstance
+local instance : NormedAddCommGroup (Supported period V Ω hΩ) := inferInstance
+local instance : NormedSpace ℝ (Supported period V Ω hΩ) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V K hK) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V K hK) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
 
 /-- The normalized supported solution has the actual normalized translation orbit. -/
 theorem weighted_solution_translation (a : LiftTangent) (ha : shiftedSet a.1 K ⊆ Ω)

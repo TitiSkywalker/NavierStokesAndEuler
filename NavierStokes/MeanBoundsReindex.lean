@@ -1,5 +1,17 @@
-import NavierStokes.UniformBlockBounds
-import NavierStokes.UniformHarmonicInteraction
+module
+
+public import NavierStokes.UniformBlockBounds
+public import NavierStokes.UniformHarmonicInteraction
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Exact transport of mean bounds and residual coefficient classes

@@ -1,7 +1,21 @@
-import Euler.CylinderAngleAverage
-import Euler.LpCylinderCoefficientTime
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelOperator
+module
+
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelOperator
+public import Euler.CylinderAngleAverage
+public import Euler.LpCylinderCoefficientTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual supported Duhamel solution preserves zero angular mean. -/
 
@@ -36,12 +50,12 @@ variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (S : Set Space) (hS : MeasurableSet S)
 
-private local instance : NormedAddCommGroup (Supported P V S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported P V S hS) := inferInstance
-private local instance : NormedAddCommGroup C(K,Supported P V S hS) := inferInstance
-private local instance : NormedSpace ℝ C(K,Supported P V S hS) := inferInstance
-private local instance : NormedAddCommGroup (C(K,Supported P V S hS) →L[ℝ] C(K,Supported P V S hS)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,Supported P V S hS) →L[ℝ] C(K,Supported P V S hS)) := inferInstance
+local instance : NormedAddCommGroup (Supported P V S hS) := inferInstance
+local instance : NormedSpace ℝ (Supported P V S hS) := inferInstance
+local instance : NormedAddCommGroup C(K,Supported P V S hS) := inferInstance
+local instance : NormedSpace ℝ C(K,Supported P V S hS) := inferInstance
+local instance : NormedAddCommGroup (C(K,Supported P V S hS) →L[ℝ] C(K,Supported P V S hS)) := inferInstance
+local instance : NormedSpace ℝ (C(K,Supported P V S hS) →L[ℝ] C(K,Supported P V S hS)) := inferInstance
 
 def supportedPathAverage : C(K,Supported P V S hS) →L[ℝ] C(K,Supported P V S hS) :=
   (supportedAverage P S hS).compLeftContinuous ℝ K

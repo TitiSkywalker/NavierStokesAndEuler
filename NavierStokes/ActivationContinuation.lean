@@ -1,7 +1,34 @@
-import NavierStokes.ReferenceBounds
-import NavierStokes.ActivationCone
-import NavierStokes.TransitionRamp
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+
+public import NavierStokes.ReferenceBounds
+public import NavierStokes.ActivationCone
+public import NavierStokes.TransitionRamp
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+
+@[expose] public section
 
 /-!
 # The relaxed continuation after the initial activation
@@ -16,6 +43,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.ActivationContinuation
+open scoped Topology ContDiff BigOperators
 
 open ProfileHistories
 
@@ -1489,6 +1517,7 @@ structure RampParameters {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
       (TransitionRamp.ofNatural F hΛ hsmall refTime_pos refTime_bound hP0).finalTime
 
 namespace RampParameters
+open scoped Topology ContDiff BigOperators
 
 variable {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
     {d : AnalyticInputs h j σ P0} {F : NaturalProfile.ProfileFamily d Λ C}
@@ -1973,6 +2002,7 @@ theorem exists_activation_continuation {h j σ ν : ℝ} {P0 : ℝ → ℝ}
 /-! ## Exact data passed to the shape transition -/
 
 namespace RampParameters
+open scoped Topology ContDiff BigOperators
 
 variable {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
     {d : AnalyticInputs h j σ P0} {F : NaturalProfile.ProfileFamily d Λ C}

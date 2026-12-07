@@ -1,5 +1,26 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+
+@[expose] public section
 
 /-!
 # Interpolation for the comparison cutoff weights
@@ -17,6 +38,7 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace NavierStokesR3.WeightedInterpolation
+open scoped ENNReal
 
 open ProblemStatement Comparison
 

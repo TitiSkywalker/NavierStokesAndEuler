@@ -1,5 +1,21 @@
-import NavierStokes.ParametricRadialExtension
-import NavierStokes.TransportPrimitive
+module
+
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.ParametricRadialExtension
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!+# Smooth auxiliary fields for an annulus
 
@@ -16,6 +32,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology
 
 namespace NavierStokes.AnnularAuxiliary
+open scoped ContDiff Topology
 
 noncomputable def positiveMap (a X : ℝ) : ℝ :=
   a + TransportPrimitive.cutoff (a / 2) a X * (X - a)

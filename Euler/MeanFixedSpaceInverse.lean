@@ -1,5 +1,21 @@
-import Euler.MeanFixedFrameTransport
-import Euler.HilbertCoerciveTransport
+module
+
+public import Euler.HilbertCoerciveTransport
+public import Euler.MeanFixedFrameTransport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual mean variational inverse on a fixed Hilbert space
@@ -21,14 +37,14 @@ open Set InnerProductSpace ContinuousLinearMap EulerTimeLp EulerTerminalTimePrim
   EulerCoerciveProjection EulerTransverseVariationalInverse
 
 -- Cache the nested Hilbert-space instances used throughout the operator identities.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
-private theorem coercive_forcing_inner {V W : Type*}
+theorem coercive_forcing_inner {V W : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
     (O : V →L[ℝ] V) (J : V →L[ℝ] W) (c : ℝ) (hc : 0 < c)
@@ -36,7 +52,7 @@ private theorem coercive_forcing_inner {V W : Type*}
     ⟪O (coerciveInverse O c hc hO (-J.adjoint f)), v⟫_ℝ = -⟪f,J v⟫_ℝ := by
   rw [operator_inverse_apply, inner_neg_left, adjoint_inner_left]
 
-private theorem coercive_forcing_unique {V W : Type*}
+theorem coercive_forcing_unique {V W : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
     (O : V →L[ℝ] V) (J : V →L[ℝ] W) (c : ℝ) (hc : 0 < c)

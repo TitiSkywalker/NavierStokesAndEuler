@@ -1,5 +1,28 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Tactic.FunProp.Elab
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 /-!
 # Cancellation in the heat-kernel commutator
@@ -17,6 +40,7 @@ open Set MeasureTheory
 open scoped ENNReal NNReal
 
 namespace NavierStokesR3.Comparison
+open scoped ENNReal NNReal
 
 open ProblemStatement
 

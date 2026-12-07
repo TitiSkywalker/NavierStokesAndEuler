@@ -1,6 +1,23 @@
-import Euler.ParentPacketHistoryNeighbor
-import Euler.ParentPacketHessianSymmetry
-import Euler.PacketSourceScaleGuards
+module
+
+public import Euler.PacketSourceScaleGuards
+public import Euler.ParentPacketHessianSymmetry
+public import Euler.ParentPacketHistoryNeighbor
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The scalar induction guards apply to the actual parent source data.
 History norms and symmetry are derived from the parent fields, and the

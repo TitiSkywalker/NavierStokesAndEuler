@@ -1,6 +1,28 @@
-import NavierStokes.R3.ComparisonFiniteEnergy
-import NavierStokes.R3.CompactTimeIntegral
-import NavierStokes.R3.ComparisonCutoffs
+module
+
+public import NavierStokes.R3.CompactTimeIntegral
+public import NavierStokes.R3.ComparisonCutoffs
+public import NavierStokes.R3.ComparisonFiniteEnergy
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Constants supplied by the compactly supported comparison solution
@@ -16,6 +38,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff ENNReal Topology
 
 namespace NavierStokesR3.CompactComparisonBounds
+open scoped ContDiff ENNReal Topology
 
 open ProblemStatement Comparison
 open NavierStokes.ProblemStatement (spatialDerivative)

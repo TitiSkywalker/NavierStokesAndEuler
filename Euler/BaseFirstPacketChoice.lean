@@ -1,7 +1,25 @@
-import Euler.BaseFirstPacket
-import Euler.ParentForwardInitialSupport
-import Euler.BasePacketUniformCosts
-import Euler.ParentUniformForwardChild
+module
+
+public import Euler.ParentUniformForwardChild
+public import Euler.BasePacketUniformCosts
+public import Euler.BaseFirstPacket
+public import Aesop.BuiltinRules
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+public import Euler.ParentForwardInitialSupport
+
+@[expose] public section
 
 /-! One actual first-packet correction, its physical flow, labels and
 source errors. The uniform scalar frequency guard constructs the record. -/

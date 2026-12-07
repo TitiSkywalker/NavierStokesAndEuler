@@ -1,6 +1,20 @@
-import Euler.PacketCylinderTermBudget
-import Euler.PacketSourceOperators
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.PacketSourceOperators
+public import Euler.PacketCylinderTermBudget
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.MeanCoefficientPathJets
+
+@[expose] public section
 
 /-! The nonlinear packet coefficient budget follows from the original spatial
 jets of the inverse deformation and strain.  The transported unit normal uses

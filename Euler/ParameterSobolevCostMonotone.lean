@@ -1,4 +1,16 @@
-import Euler.ParameterSobolevTensorInverse
+module
+
+public import Euler.ParameterSobolevTensorInverse
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Monotonicity of the explicit finite-order inverse polynomials. These
 lemmas replace actual operator constants by source-scale upper bounds. -/

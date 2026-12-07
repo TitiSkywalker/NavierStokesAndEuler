@@ -1,4 +1,22 @@
-import Euler.MeanTimeTranslation
+module
+
+public import Euler.MeanTimeTranslation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! An isometric embedding of ordinary R³ L² into the angle-independent part of the unit cylinder. -/
 
@@ -10,9 +28,9 @@ open MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerLiftedGradientSpace
   EulerMetricTransport
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
-private local instance : IsProbabilityMeasure (volume : Measure (AddCircle (1 : ℝ))) := by
+local instance : IsProbabilityMeasure (volume : Measure (AddCircle (1 : ℝ))) := by
   constructor
   simp only [AddCircle.measure_univ, ENNReal.ofReal_one]
 

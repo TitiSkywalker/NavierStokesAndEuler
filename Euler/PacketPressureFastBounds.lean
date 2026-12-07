@@ -1,6 +1,27 @@
-import Euler.PacketPressureFastHessian
-import Euler.PacketPhysicalPressureGevrey
-import Euler.TransversePacketNormalBudget
+module
+
+public import Euler.TransversePacketNormalBudget
+public import Euler.PacketPressureFastHessian
+public import Euler.PacketPhysicalPressureGevrey
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Quantitative Hessian errors retain one inverse-frequency factor.
 The coefficient bounds are those of the actual source deformation. -/

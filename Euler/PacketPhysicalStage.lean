@@ -1,6 +1,10 @@
-import Euler.PacketMatrixContinuity
-import Euler.PacketWithinRay
-import Euler.PacketTangentInvariant
+module
+
+public import Euler.PacketTangentInvariant
+public import Euler.PacketMatrixContinuity
+public import Euler.PacketWithinRay
+
+@[expose] public section
 
 /-!
 The physical ray and velocity equations, the actual parent rank-one

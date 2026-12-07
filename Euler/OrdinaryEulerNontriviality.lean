@@ -1,4 +1,19 @@
-import Euler.OrdinaryEulerContinuation
+module
+
+public import Euler.OrdinaryEulerContinuation
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The genuine zero Euler solution rules out zero initial data for a
 positive finite maximal lifespan. -/
@@ -10,7 +25,7 @@ namespace EulerOrdinarySobolev
 open Set MeasureTheory EulerSmoothLimit EulerLpTranslation
   EulerLpTranslation.SmoothL2Field EulerMeanSolenoidal
 
-private theorem zeroField_toLp : (zeroField : SmoothL2Field Space).toLp=0 := by
+theorem zeroField_toLp : (zeroField : SmoothL2Field Space).toLp=0 := by
   apply Lp.ext
   filter_upwards [(zeroField : SmoothL2Field Space).toLp_ae,
     Lp.coeFn_zero Space 2 (volume : Measure Space)] with x hx hz

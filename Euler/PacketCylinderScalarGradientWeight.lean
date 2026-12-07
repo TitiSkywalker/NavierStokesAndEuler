@@ -1,5 +1,20 @@
-import Euler.PacketCylinderScalarGradientBounds
-import Euler.CylinderPotentialWeight
+module
+
+public import Euler.CylinderPotentialWeight
+public import Euler.PacketCylinderScalarGradientBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Pressure-gradient bounds after literal time-profile division, with no profile extrema or time derivative. -/
 
@@ -17,7 +32,7 @@ open scoped ContDiff
 variable {P : ℝ} [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private theorem pathMap_timeWeight
+theorem pathMap_timeWeight
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) (g : C(K,ℝ)) (p : C(K,CylinderL2 P E)) :

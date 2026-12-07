@@ -1,4 +1,17 @@
-import Euler.ParameterSobolevBlocks
+module
+
+public import Euler.ParameterSobolevBlocks
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Direct two-input linear bounds for genuine fixed Sobolev word blocks. -/
 

@@ -1,5 +1,25 @@
-import Euler.BasePacketSetup
-import Euler.ParentHomogeneousPacketLowBounds
+module
+
+public import Euler.ParentHomogeneousPacketLowBounds
+public import Euler.BasePacketSetup
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The first packet's size and sign hypotheses are proved for the
 concrete base solution on its actual restricted horizon. -/

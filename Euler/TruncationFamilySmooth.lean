@@ -1,5 +1,24 @@
-import Euler.FiniteEnergyTruncation
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Euler.FiniteEnergyTruncation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-!
 # Time dependence of the radial truncation
@@ -18,6 +37,7 @@ open Set MeasureTheory Filter EulerSmoothLimit EulerVectorCalculus
 open scoped ContDiff Topology
 
 namespace Euler.ComparatorBridge
+open scoped ContDiff Topology
 
 /-- Radial integration preserves joint smoothness with an auxiliary parameter. -/
 theorem radialAverage_family_smooth (v : Space × ℝ → Space)

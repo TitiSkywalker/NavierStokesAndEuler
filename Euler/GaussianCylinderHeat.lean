@@ -1,5 +1,22 @@
-import Euler.EulerProof
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+
+public import Euler.EulerProof
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.MeasureTheory.Measure.RegularityCompacts
+public import Mathlib.Probability.Distributions.Gaussian.Real
+
+@[expose] public section
 
 /-! Gaussian heat averaging in the genuine cylinder L² translation representation. -/
 

@@ -1,4 +1,21 @@
-import NavierStokes.CorrectionStep
+module
+
+public import NavierStokes.CorrectionStep
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Naturality of the actual Gaussian cutoff error

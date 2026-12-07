@@ -1,6 +1,21 @@
-import Euler.SmoothTimeFieldFromPaths
-import Euler.SmoothFlowTimeGevrey
-import Euler.SmoothFlowJoint
+module
+
+public import Euler.SmoothTimeFieldFromPaths
+public import Euler.SmoothFlowJoint
+public import Euler.SmoothFlowTimeGevrey
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual flow displacement and material velocity, with every spatial
 jet in the uniform continuous-time bounded-field space. -/
@@ -11,6 +26,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace EulerSmoothBanachFlow
+open scoped ContDiff BoundedContinuousFunction
 
 open Set EulerVolterraConvolution EulerContinuousTimeIntegral EulerSmoothFlowGevrey
 
@@ -18,10 +34,10 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   (T : ℝ) (hT : 0 ≤ T) (A : SmoothTimeField (Icc (0 : ℝ) T) E E)
   (B R : ℝ)
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] E) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] E) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_euler_SmoothFlowCoefficientPaths (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_euler_SmoothFlowCoefficientPaths (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_euler_SmoothFlowCoefficientPaths (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_euler_SmoothFlowCoefficientPaths (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
 
 variable (hB : 0 ≤ B) (hR : 0 < R) (hsmall : B*R*T ≤ 1/8)
   (hb : ∀ n, ‖A.jet n‖ ≤ B*R^n*(n.factorial : ℝ)^2)

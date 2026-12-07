@@ -1,7 +1,22 @@
-import Euler.PacketParentLabelCoefficients
-import Euler.PacketParentNormalBudget
-import Euler.PacketParentTransverseCosts
-import Euler.PolynomialCostMajorant
+module
+
+public import Euler.PolynomialCostMajorant
+public import Euler.PacketParentLabelCoefficients
+public import Euler.PacketParentTransverseCosts
+public import Euler.PacketParentNormalBudget
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! A fixed polynomial in the genuine parent label bound controls the
 coefficient leaves of the normal, joined and mean packet budgets. -/

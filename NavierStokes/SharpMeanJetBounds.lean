@@ -1,5 +1,15 @@
-import NavierStokes.LocalMeanPhysicalBounds
-import NavierStokes.SharpPhysicalLoss
+module
+
+public import NavierStokes.SharpPhysicalLoss
+public import NavierStokes.LocalMeanPhysicalBounds
+public import Init.Coe
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpMeanJetBounds

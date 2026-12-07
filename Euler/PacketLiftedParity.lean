@@ -1,5 +1,18 @@
-import Euler.PacketLiftedCoefficient
-import Euler.PacketInitializedExactLifted
+module
+
+public import Euler.PacketLiftedCoefficient
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.PacketInitializedExactLifted
+
+@[expose] public section
 
 /-! The actual corrected lifted velocity is odd when its prescribed
 correction data have the checked parity. Passing from L² symmetry to

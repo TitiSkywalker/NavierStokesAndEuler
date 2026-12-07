@@ -1,12 +1,54 @@
-import NavierStokes.SlowBorelBase
-import NavierStokes.NaturalCore
-import NavierStokes.DiagonalResidual
-import NavierStokes.ParametricModulation
-import NavierStokes.SlowResidualMatching
-import NavierStokes.ParametricRadialExtension
-import NavierStokes.ActiveAnnulusWeight
-import NavierStokes.AxisTailRegularity
-import NavierStokes.SlowFirstOrderEdge
+module
+
+public import NavierStokes.DiagonalResidual
+public import NavierStokes.ParametricModulation
+public import NavierStokes.NaturalCore
+public import NavierStokes.ParametricRadialExtension
+public import NavierStokes.AxisTailRegularity
+public import NavierStokes.ActiveAnnulusWeight
+public import NavierStokes.SlowFirstOrderEdge
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Core
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Fin
+public import NavierStokes.SlowBorelBase
+public import NavierStokes.SlowResidualMatching
+
+@[expose] public section
 
 /-!
 # Residual and axis values of the asymptotically summed slow base
@@ -21,10 +63,11 @@ open Set Filter Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.BaseResidual
+open scoped Topology ContDiff BigOperators
 
 open SlowBorelBase
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
 section Axis
@@ -1803,7 +1846,7 @@ theorem activeZeta_edgeJets {a b c : ℝ} (hab : a < b) (hc : 0 < c) :
   have he : activeZeta c a b =ᶠ[𝓝 w] (radialPullback (logWeightProfile c a b) ∘ swapInner) := by
     filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds hX)] with y hy
     simp [activeZeta, radialWeight, hy, radialPullback, logChart, logWeightProfile]
-    rfl
+    all_goals rfl
   rw [(SolenoidalDiagonal.iteratedFDeriv_eventuallyEq he m).self_of_nhds,
     swapInner.norm_iteratedFDeriv_comp_right]
   have hbound := hb w.2 hw.2 w.1 hw.1

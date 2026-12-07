@@ -1,5 +1,20 @@
-import Euler.TimeLpCoefficientMap
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.TimeLpCoefficientMap
+public import Euler.OperatorGevreyCalculus
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Quantitative parameter derivatives of time multipliers
@@ -15,6 +30,7 @@ open scoped ContDiff
 
 
 namespace EulerTimeLpCoefficientGevrey
+open scoped ContDiff
 
 open Set ContinuousLinearMap EulerTimeLp EulerTerminalTimePrimitive
   EulerVolterraConvolution EulerTimeH1OperatorProduct EulerTimeLpCoefficientMap

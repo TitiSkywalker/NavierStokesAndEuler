@@ -1,6 +1,21 @@
-import Euler.ViscosityCauchy
-import Euler.SobolevCauchyInterpolation
-import Euler.SobolevPathLimits
+module
+
+public import Euler.SobolevCauchyInterpolation
+public import Euler.SobolevPathLimits
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.ViscosityCauchy
+
+@[expose] public section
 
 /-! Strong lower-Sobolev compactness of an actual uniformly bounded correction family. -/
 

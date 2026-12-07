@@ -1,5 +1,20 @@
-import Euler.ParentPacketHistoryNeighbor
-import Euler.ParentHistoryCostPolynomial
+module
+
+public import Euler.ParentHistoryCostPolynomial
+public import Euler.ParentPacketHistoryNeighbor
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual restricted history sensitivity has a single fixed
 polynomial dependence on the parent label constant and reciprocal
@@ -15,8 +30,8 @@ open scoped BoundedContinuousFunction
 variable {J V : Type} [TopologicalSpace J] [CompactSpace J]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_ParentPacketHistoryPolynomial : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_ParentPacketHistoryPolynomial : NormedSpace ℝ (Space →ᵇ V) := inferInstance
 
 theorem field_norm_le_of_bound (A : SmoothCoefficientPath J V) (C : ℝ) (hC : 0 ≤ C)
     (hb : ∀ t x, ‖A.field t x‖ ≤ C) : ‖A.field‖ ≤ C :=

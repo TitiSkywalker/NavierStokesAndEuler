@@ -1,4 +1,28 @@
-import NavierStokes.CutStageEstimates
+module
+
+public import NavierStokes.CutStageEstimates
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+
+@[expose] public section
 
 /-!
 # One physical diagonal schedule for potentials, direct fields, and pressure
@@ -117,7 +141,7 @@ theorem cut_bounds_of_positiveStages {a : ℕ → ℝ} {q : E → ℝ}
 
 end RawLoss
 
-private theorem family_raw_bounds {h : ℝ} {S : Set SpaceTime}
+theorem family_raw_bounds {h : ℝ} {S : Set SpaceTime}
     (hpos : ∀ x ∈ S, 0 < PhysicalWaveSum.physicalQ h x)
     {A B : ℕ → VelocityField} {P : ℕ → PressureField}
     {g LA LB LP : ℕ → ℝ} {CA CB CP pA pB pP : ℕ → ℕ → ℝ}

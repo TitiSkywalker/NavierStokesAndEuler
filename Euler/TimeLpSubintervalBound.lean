@@ -1,5 +1,22 @@
-import Euler.TimeLpSubinterval
-import Euler.PDESubintervalEnergyLimit
+module
+
+public import Euler.PDESubintervalEnergyLimit
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TimeLpSubinterval
+
+@[expose] public section
 
 /-! Actual L² forcing bounds imply continuous scalar integral majorants on every time subinterval. -/
 

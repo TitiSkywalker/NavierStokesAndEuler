@@ -1,6 +1,55 @@
-import Euler.PacketInitializedUniformBudget
-import Euler.PacketInitializedParameterBounds
-import Euler.PacketCorrectionOutputPolynomial
+module
+
+public import Euler.PacketInitializedParameterBounds
+public import Euler.PacketInitializedUniformBudget
+public import Euler.PacketCorrectionOutputPolynomial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.PacketInitializedParameterBounds
+public meta import Euler.PacketInitializedUniformBudget
+public meta import Euler.PacketCorrectionOutputPolynomial
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.Lemmas
+public meta import Init.Data.Int.Order
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Homo.Int
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Omega.Coeffs
+public meta import Init.Omega.Constraint
+public meta import Init.Omega.Int
+public meta import Init.Omega.LinearCombo
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! The very same canonical correction has uniform all-order weighted
 bounds for its field, pressure and actual time derivative. -/

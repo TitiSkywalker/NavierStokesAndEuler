@@ -1,5 +1,23 @@
-import Euler.TransversePacketJoinedField
-import Euler.TransversePacketRegularity
+module
+
+public import Euler.TransversePacketRegularity
+public import Euler.TransversePacketJoinedField
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual support and angular normalization of the joined transverse provider. -/
 

@@ -1,4 +1,8 @@
-import NavierStokes.HolomorphicFamily
+module
+
+public import NavierStokes.HolomorphicFamily
+
+@[expose] public section
 
 noncomputable section
 

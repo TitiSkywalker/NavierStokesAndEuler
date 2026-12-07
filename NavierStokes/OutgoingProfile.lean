@@ -1,7 +1,33 @@
-import NavierStokes.CorrectedPulseAmplitude
-import NavierStokes.ReleaseMoments
-import NavierStokes.SchedulePressure
-import NavierStokes.ParametricRephase
+module
+
+public import NavierStokes.ReleaseMoments
+public import NavierStokes.CorrectedPulseAmplitude
+public import NavierStokes.SchedulePressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import NavierStokes.ParametricRephase
+
+@[expose] public section
 
 /-!
 # A single outgoing profile before the heat-tail edit
@@ -19,6 +45,7 @@ open NavierStokes.OutgoingSchedule NavierStokes.OutgoingTail
 open NavierStokes.AngularMomentReset NavierStokes.UniformAngularReset
 
 namespace NavierStokes.OutgoingProfile
+open scoped ContDiff Topology
 
 /-- One reset, used by both the angular profile and the energy root. -/
 structure Profile where
@@ -27,6 +54,7 @@ structure Profile where
   reset : ResetWitness data coefficientBound
 
 namespace Profile
+open scoped ContDiff Topology
 
 def amp (F : Profile) : ℝ → ℝ :=
   CorrectedPulseAmplitude.amplitude F.data F.reset.coefficients
@@ -149,6 +177,7 @@ theorem logarithmic_coordinates_contDiffOn :
   exact (contDiffOn_fst.log (fun p hp => ne_of_gt hp.1)).prodMk contDiffOn_snd
 
 namespace Profile
+open scoped ContDiff Topology
 
 theorem E_contDiffOn (F : Profile) : ContDiffOn ℝ ∞ F.E domain :=
   F.logE_contDiff.comp_contDiffOn logarithmic_coordinates_contDiffOn
@@ -250,6 +279,7 @@ theorem primitive_joint_contDiff (f : ℝ × ℝ → ℝ) (hf : ContDiff ℝ ∞
   exact contDiff_fst.mul hi
 
 namespace Profile
+open scoped ContDiff Topology
 
 theorem massWeight_continuous (F : Profile) (eta : ℝ) : Continuous (F.massWeight eta) :=
   Real.continuous_exp.mul ((F.logU_contDiff.comp (contDiff_id.prodMk contDiff_const)).continuous)
@@ -511,6 +541,7 @@ theorem image_exp_Ioi (y : ℝ) : Real.exp '' Ioi y = Ioi (Real.exp y) := by
     exact Real.exp_lt_exp.mp (by rw [Real.exp_log hp]; exact hX)
 
 namespace Profile
+open scoped ContDiff Topology
 
 def canonicalKernel (F : Profile) (eta X : ℝ) : ℝ := F.E (X, eta) ^ 2 / X
 

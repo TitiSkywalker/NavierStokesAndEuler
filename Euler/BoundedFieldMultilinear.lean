@@ -1,5 +1,19 @@
-import Euler.BoundedFieldCalculus
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+module
+
+public import Euler.BoundedFieldCalculus
+public import Init.ByCases
+public import Init.Classical
+public import Init.Core
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+
+@[expose] public section
 
 /-! A continuous multilinear operation acts on genuine bounded fields in
 the uniform norm. This includes the finite Faà di Bruno operations. -/
@@ -10,15 +24,16 @@ noncomputable section
 open scoped BigOperators BoundedContinuousFunction
 
 namespace EulerBoundedFieldCalculus
+open scoped BigOperators BoundedContinuousFunction
 
 variable {α ι : Type*} [TopologicalSpace α] [Fintype ι]
   {V : ι → Type*} [∀ i, NormedAddCommGroup (V i)] [∀ i, NormedSpace ℝ (V i)]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-private local instance (i : ι) : NormedAddCommGroup (α →ᵇ V i) := inferInstance
-private local instance (i : ι) : NormedSpace ℝ (α →ᵇ V i) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ W) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ W) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunction_euler_BoundedFieldMultilinear (i : ι) : NormedAddCommGroup (α →ᵇ V i) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunction_euler_BoundedFieldMultilinear (i : ι) : NormedSpace ℝ (α →ᵇ V i) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunction_euler_1_BoundedFieldMultilinear : NormedAddCommGroup (α →ᵇ W) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunction_euler_1_BoundedFieldMultilinear : NormedSpace ℝ (α →ᵇ W) := inferInstance
 
 def multilinearValue (L : ContinuousMultilinearMap ℝ V W)
     (f : ∀ i, α →ᵇ V i) : α →ᵇ W :=

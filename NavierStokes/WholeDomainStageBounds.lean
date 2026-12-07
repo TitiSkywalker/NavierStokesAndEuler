@@ -1,7 +1,28 @@
-import NavierStokes.WholeDomainPhysicalCompact
-import NavierStokes.ActualCycleResidualBounds
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.AnnularEndpoint
+module
+
+public import NavierStokes.WholeDomainPhysicalCompact
+public import NavierStokes.ActualCycleResidualBounds
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Init.TacticsExtra
+public import NavierStokes.AnnularEndpoint
+public import NavierStokes.PhysicalStageBounds
+
+@[expose] public section
 
 noncomputable section
 
@@ -16,7 +37,7 @@ section BaseResidual
 
 open CorrectionInitialization CorrectionInitialization.ActualPrimary ActualCycleResidualBounds
 
-private abbrev baseResidual (B : ℕ) : VelocityField :=
+abbrev baseResidual (B : ℕ) : VelocityField :=
   PhysicalResidualJetBounds.residual (FinalSlowBase.velocity certificate modulation upper B)
     (FinalSlowBase.pressure certificate modulation upper B)
 
@@ -34,7 +55,7 @@ private theorem baseResidual_smooth (B : ℕ) :
 
 /-- At nonzero limiting axial coordinate the genuine endpoint chart has
 a positive limiting scale. -/
-theorem physicalQ_tendsto_offplane {x : Space} (hx : x 2 ≠ 0) :
+private theorem physicalQ_tendsto_offplane {x : Space} (hx : x 2 ≠ 0) :
     Tendsto (physicalQ h) (𝓝[SpacetimeEndpoint.openPast 1] (1,x))
       (𝓝 ((EndpointCoordinates.cartesianExtension h (1,x)).1)) := by
   have hc := (EndpointCoordinates.cartesianExtension_smoothAt outgoing.data.h_pos

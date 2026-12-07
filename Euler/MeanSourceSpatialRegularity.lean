@@ -1,9 +1,23 @@
-import Euler.MeanSourceGevrey
-import Euler.MeanSourceStrongInverse
-import Euler.MeanAccelerationGevrey
-import Euler.MeanPhysicalTranslation
-import Euler.MeanContinuousVelocity
-import Euler.MeanSmoothRepresentative
+module
+
+public import Euler.MeanSmoothRepresentative
+public import Euler.MeanContinuousVelocity
+public import Euler.MeanSourceStrongInverse
+public import Euler.MeanAccelerationGevrey
+public import Euler.MeanPhysicalTranslation
+public import Euler.MeanSourceGevrey
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Spatial regularity of the actual source mean inverse

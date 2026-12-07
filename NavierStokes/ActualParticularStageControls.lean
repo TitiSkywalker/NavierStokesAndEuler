@@ -1,11 +1,37 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.ScaledActualParticularControl
-import NavierStokes.ScaledParticularFrameJets
-import NavierStokes.ActualParticularBackground
-import NavierStokes.ActualCarrierTransportBase
-import NavierStokes.ScalarParticularSupport
-import NavierStokes.NativeCutoffJets
-import NavierStokes.ParticularPaddedBackground
+module
+
+public import NavierStokes.ScaledParticularFrameJets
+public import NavierStokes.NativeCutoffJets
+public import NavierStokes.ScalarParticularSupport
+public import NavierStokes.ActualCarrierTransportBase
+public import NavierStokes.ParticularPaddedBackground
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import NavierStokes.ActualParticularBackground
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.ScaledActualParticularControl
+
+@[expose] public section
 
 /-!
 # Actual particular-wave data on the active label-band pairs

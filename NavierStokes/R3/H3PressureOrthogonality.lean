@@ -1,5 +1,13 @@
-import NavierStokes.R3.H3PressureDistribution
-import NavierStokes.R3.H3DivCurlFourier
+module
+
+public import NavierStokes.R3.H3DivCurlFourier
+public import NavierStokes.R3.H3PressureDistribution
+public import Init.Coe
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! # Pressure cancellation for ordinary first-order Sobolev fields
 
@@ -13,6 +21,7 @@ open Set Filter MeasureTheory LineDeriv
 open scoped ContDiff Topology BigOperators LineDeriv
 
 namespace NavierStokesR3.H3PressureOrthogonality
+open scoped ContDiff Topology BigOperators LineDeriv
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)

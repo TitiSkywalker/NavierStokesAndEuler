@@ -1,7 +1,21 @@
-import Euler.ParentInitializedRadiusPolynomial
-import Euler.PacketGeometryProfileEnvelope
-import Euler.PacketInitializedOutputCosts
-import Euler.PacketForwardRadiusPolynomial
+module
+
+public import Euler.PacketForwardRadiusPolynomial
+public import Euler.PacketInitializedOutputCosts
+public import Euler.ParentInitializedRadiusPolynomial
+public import Euler.PacketGeometryProfileEnvelope
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The chosen geometric profile contributes only another fixed
 polynomial in the source primitives, including the target shear. -/

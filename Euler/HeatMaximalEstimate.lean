@@ -1,6 +1,25 @@
-import Euler.HeatGradientIntegral
-import Euler.SobolevEllipticBound
-import Euler.TimeLp
+module
+
+public import Euler.TimeLp
+public import Euler.HeatGradientIntegral
+public import Euler.SobolevEllipticBound
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A genuine L²-time H² estimate for regularized heat solutions, with only L² forcing. -/
 

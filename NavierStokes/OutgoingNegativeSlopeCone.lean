@@ -1,4 +1,17 @@
-import NavierStokes.OutgoingCone
+module
+
+public import NavierStokes.OutgoingCone
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! # The admissible cone starts during the negative-slope transition
 
@@ -14,6 +27,7 @@ open Set
 open scoped Topology
 
 namespace NavierStokes.OutgoingNegativeSlopeCone
+open scoped Topology
 
 open OutgoingSchedule OutgoingTail OutgoingCone
 open UniformAngularReset (ResetWitness)

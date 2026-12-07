@@ -1,5 +1,18 @@
-import Euler.SourceForwardCoefficient
-import Euler.LpCylinderRegularSobolev
+module
+
+public import Euler.SourceForwardCoefficient
+public import Euler.LpCylinderRegularSobolev
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The source Gram generator on the genuine cylinder L²
@@ -30,8 +43,8 @@ variable (period : ℝ) [Fact (0 < period)]
   (Q Q₁ : SmoothCoefficientPath (Icc (0 : ℝ) T) (U →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q.field t x v‖^2)
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 /-- Actual homogeneous evolution from the source Gram generator. -/
 def evolution (S : Set Space) (hS : MeasurableSet S) :=

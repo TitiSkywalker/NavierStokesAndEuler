@@ -1,7 +1,32 @@
-import NavierStokes.OutgoingTail
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+module
+
+public import NavierStokes.ParametricRephase
+public import NavierStokes.OutgoingTail
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Tactic.FunProp.Elab
+
+@[expose] public section
 
 /-!
 # Energy of the constructed outgoing tail
@@ -18,6 +43,7 @@ open scoped Topology ContDiff
 open NavierStokes.OutgoingSchedule NavierStokes.OutgoingTail
 
 namespace NavierStokes.TailEnergyBounds
+open scoped Topology ContDiff
 
 noncomputable def energyDensity (d : TailData) (eta y : ℝ) : ℝ :=
   Real.exp y * finalAngular d (y, eta) ^ 2

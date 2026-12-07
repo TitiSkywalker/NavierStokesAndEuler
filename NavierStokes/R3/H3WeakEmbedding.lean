@@ -1,6 +1,20 @@
-import NavierStokes.R3.H3Embedding
-import NavierStokes.R3.H3Approximation
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+module
+
+public import NavierStokes.R3.H3Approximation
+public import NavierStokes.R3.H3Embedding
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+
+@[expose] public section
 
 /-! # Sobolev embedding for genuine weak H³ fields
 
@@ -14,6 +28,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology InnerProductSpace BigOperators
 
 namespace NavierStokesR3.H3Embedding
+open scoped ContDiff Topology InnerProductSpace BigOperators
 
 open NavierStokes.ProblemStatement NavierStokes.PeriodicIntegration
 open H3Comparison

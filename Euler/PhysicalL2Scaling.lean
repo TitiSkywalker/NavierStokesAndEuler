@@ -1,6 +1,27 @@
-import Euler.MeanL2Scaling
-import Euler.LpDominatedConvergence
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+
+public import Euler.LpDominatedConvergence
+public import Euler.MeanL2Scaling
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+
+@[expose] public section
 
 /-! The physical dilation f(x) ↦ ell*f(x/ell), including actual spatial
 derivatives and their genuine Banach-valued L² norms. -/
@@ -11,6 +32,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerPhysicalL2Scaling
+open scoped ContDiff
 
 open MeasureTheory EulerSmoothLimit EulerMeanHarmonic
 

@@ -1,13 +1,41 @@
-import NavierStokes.NominalProfile
-import NavierStokes.MatchingDebtBounds
-import NavierStokes.OutgoingCone
-import NavierStokes.HeatSwitchCone
-import NavierStokes.TerminalHistoryBridge
-import NavierStokes.TrueConeLoop
-import NavierStokes.ModulatedCone
-import NavierStokes.MatchingConeBounds
-import NavierStokes.PreparedOutgoing
-import NavierStokes.RepairConeBounds
+module
+
+public import NavierStokes.ModulatedCone
+public import NavierStokes.MatchingConeBounds
+public import NavierStokes.RepairConeBounds
+public import NavierStokes.TerminalHistoryBridge
+public import NavierStokes.PreparedOutgoing
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Std.Data.DTreeMap.Internal.Balancing
+public import NavierStokes.HeatSwitchCone
+public import NavierStokes.MatchingDebtBounds
+public import NavierStokes.NominalProfile
+public import NavierStokes.OutgoingCone
+public import NavierStokes.TrueConeLoop
+
+@[expose] public section
 
 /-!
 # Cone coordinates of one actual nominal profile
@@ -27,6 +55,7 @@ open NavierStokes.NominalProfile (AxisStage Controls SmallDebt)
 open NavierStokes.StressActivation
 
 namespace NavierStokes.NominalConeAssembly
+open scoped Topology ContDiff
 
 noncomputable def IsTrue {D : RadialDomain} (P : Profiles D) (h : ℝ) (p : Point) : Prop :=
   ActivationContinuation.IsRelaxed P h p ∧
@@ -214,6 +243,7 @@ theorem history_eq_moment {D : RadialDomain} (P : Profiles D) (r : HistoryRow)
     (NominalProfile.regularDensity_eq P hx.1 eta).symm
 
 namespace Witness
+open scoped Topology ContDiff
 
 variable {F : Profile} (W : NominalProfile.Witness F)
 
@@ -439,6 +469,7 @@ theorem heated_J_chart (F : Profile) {XR : ℝ} (hXR : 0 < XR)
   rw [he, HeatedOutgoing.J_unchanged F XR coef eta _ hXR, outgoing_J_chart F hXR]
 
 namespace Witness
+open scoped Topology ContDiff
 
 variable {F : Profile} (W : NominalProfile.Witness F)
 
@@ -552,6 +583,7 @@ theorem modulated_shears_eq {D : RadialDomain} (P : Profiles D) {p : Point}
     ring
 
 namespace Witness
+open scoped Topology ContDiff
 
 variable {F : Profile} (W : NominalProfile.Witness F)
 
@@ -853,6 +885,7 @@ theorem heated_relaxed_before_patch (F : Profile) {R : ℝ} (hR : 0 < R)
     exact hc.root_strict
 
 namespace Witness
+open scoped Topology ContDiff
 
 variable {F : Profile} (W : NominalProfile.Witness F)
 
@@ -940,6 +973,7 @@ theorem exists_compensatedFamily (F : Profile) {anchor left : ℝ}
     fun XR hXR w p hp => hcone XR ((le_max_right _ _).trans hXR) w.physical p hp⟩⟩
 
 namespace CompensatedFamily
+open scoped Topology ContDiff
 
 variable {F : Profile} (G : CompensatedFamily F)
 
@@ -1034,6 +1068,7 @@ theorem prepared_shape_relaxed {D : ℝ} (hF : OutgoingProfile.Specification F D
 end CompensatedFamily
 
 namespace Initial
+open scoped Topology ContDiff
 
 open NaturalAxisCoefficients
 
@@ -1315,6 +1350,7 @@ structure Assembly (d : PreparedOutgoing.PreparedProfile) where
       (matching.controls.profiles matching.bounds.matching.separation.le) d.profile.data.h p
 
 namespace Assembly
+open scoped Topology ContDiff
 
 variable {d : PreparedOutgoing.PreparedProfile} (A : Assembly d)
 

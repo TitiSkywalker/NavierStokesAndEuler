@@ -1,7 +1,27 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.DirectAngularDiagonal
-import NavierStokes.AxisPreservation
-import NavierStokes.TailGaugePotential
+module
+
+public import NavierStokes.AxisPreservation
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.DirectAngularDiagonal
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import NavierStokes.TailGaugePotential
+
+@[expose] public section
 
 /-!
 # Axis preservation for the mixed physical diagonal

@@ -1,4 +1,15 @@
-import Euler.EulerCorrectionLocal
+module
+
+public import Euler.EulerCorrectionLocal
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual correction coefficient data restricted along continuous time maps. -/
 

@@ -1,6 +1,21 @@
-import Euler.LpSupportedMultiplier
-import Euler.BoundedFieldTimeDerivative
-import Euler.LinearDuhamel
+module
+
+public import Euler.LpSupportedMultiplier
+public import Euler.LinearDuhamel
+public import Euler.BoundedFieldTimeDerivative
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Lifting the localized homogeneous propagator to actual spatial L²
@@ -26,17 +41,17 @@ variable {α V : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace �
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (S : Set α) (hS : MeasurableSet S)
 
-private local instance : NormedRing (V →L[ℝ] V) := inferInstance
-private local instance : NormedRing (Field (α := α) (V := V)) := inferInstance
-private local instance : NormedAddCommGroup (Field (α := α) (V := V)) := inferInstance
-private local instance : NormedSpace ℝ (Field (α := α) (V := V)) := inferInstance
-private local instance : NormedAddCommGroup (Lp V 2 μ) := inferInstance
-private local instance : InnerProductSpace ℝ (Lp V 2 μ) := inferInstance
-private local instance : NormedAddCommGroup (supportedSpace (V := V) μ S hS) := inferInstance
-private local instance : InnerProductSpace ℝ (supportedSpace (V := V) μ S hS) := inferInstance
-private local instance : NormedSpace ℝ (supportedSpace (V := V) μ S hS) := inferInstance
-private local instance : NormedAddCommGroup (supportedSpace (V := V) μ S hS →L[ℝ] supportedSpace (V := V) μ S hS) := inferInstance
-private local instance : NormedSpace ℝ (supportedSpace (V := V) μ S hS →L[ℝ] supportedSpace (V := V) μ S hS) := inferInstance
+local instance : NormedRing (V →L[ℝ] V) := inferInstance
+local instance : NormedRing (Field (α := α) (V := V)) := inferInstance
+local instance : NormedAddCommGroup (Field (α := α) (V := V)) := inferInstance
+local instance : NormedSpace ℝ (Field (α := α) (V := V)) := inferInstance
+local instance : NormedAddCommGroup (Lp V 2 μ) := inferInstance
+local instance : InnerProductSpace ℝ (Lp V 2 μ) := inferInstance
+local instance : NormedAddCommGroup (supportedSpace (V := V) μ S hS) := inferInstance
+local instance : InnerProductSpace ℝ (supportedSpace (V := V) μ S hS) := inferInstance
+local instance : NormedSpace ℝ (supportedSpace (V := V) μ S hS) := inferInstance
+local instance : NormedAddCommGroup (supportedSpace (V := V) μ S hS →L[ℝ] supportedSpace (V := V) μ S hS) := inferInstance
+local instance : NormedSpace ℝ (supportedSpace (V := V) μ S hS →L[ℝ] supportedSpace (V := V) μ S hS) := inferInstance
 
 /-- The actual supported-space operator associated with a continuous field path. -/
 def operatorPath (T : ℝ) (A : C(Icc (0 : ℝ) T,Field (α := α) (V := V))) :

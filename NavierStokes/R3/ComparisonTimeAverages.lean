@@ -1,6 +1,28 @@
-import NavierStokes.R3.ComparisonFiniteEnergy
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import NavierStokes.R3.ComparisonFiniteEnergy
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 /-!
 # Time averages of finite-energy fields
@@ -18,6 +40,7 @@ open Set MeasureTheory
 open scoped ENNReal InnerProductSpace
 
 namespace NavierStokesR3.Comparison
+open scoped ENNReal InnerProductSpace
 
 open ProblemStatement
 

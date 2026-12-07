@@ -1,12 +1,53 @@
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.CartesianCopySource
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.MixedAxisPreservation
-import NavierStokes.InitialNativeRegularity
+module
+
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.InitialNativeRegularity
+public import NavierStokes.ActualCarrierGeometry
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderNameHint
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Div.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.CartesianCopySource
+public import NavierStokes.MixedAxisPreservation
+public import NavierStokes.PhysicalStageBounds
+
+@[expose] public section
 
 /-!
 # The actual initial primary potential and its physical copies
@@ -628,7 +669,7 @@ theorem cells_bandLabel (l : SignedLabel B N0) (n : ℕ) (k : Frequency) (x : Li
 
 noncomputable def potentialCells (B N0 : ℕ) (i : Fin 3) :
     PhysicalCopyBounds.SupportCells (potentialFamily B N0 i) where
-  cells := cells
+  cells := cells (B := B) (N0 := N0)
   support I k x hx := by
     obtain ⟨l, hl, _, _, hn⟩ := potential_amplitude_data i k I x hx
     have hi := cut_pair_support l (nativeAt I.1 k x) (Or.inl hn)
@@ -637,7 +678,7 @@ noncomputable def potentialCells (B N0 : ℕ) (i : Fin 3) :
 
 noncomputable def pressureCells (B N0 : ℕ) :
     PhysicalCopyBounds.SupportCells (pressureFamily B N0) where
-  cells := cells
+  cells := cells (B := B) (N0 := N0)
   support I k x hx := by
     obtain ⟨l, hl, _, _, hn⟩ := pressure_amplitude_data k I x hx
     have hi := cut_pair_support l (nativeAt I.1 k x) (Or.inr hn)

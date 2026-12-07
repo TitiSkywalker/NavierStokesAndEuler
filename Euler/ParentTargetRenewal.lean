@@ -1,5 +1,35 @@
-import Euler.ParentRenewalParameters
-import Euler.PacketForwardGeometryLowBounds
+module
+
+public import Euler.PacketForwardGeometryLowBounds
+public import Euler.ParentRenewalParameters
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.PacketForwardGeometryLowBounds
+public meta import Euler.ParentRenewalParameters
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Fin.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! The geometric target of the actual forward or joined primary is the
 activation time of the next parent frame. These factories are the checked

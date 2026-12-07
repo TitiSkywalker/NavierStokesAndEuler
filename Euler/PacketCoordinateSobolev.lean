@@ -1,7 +1,25 @@
-import Euler.PacketCoordinateResidual
-import Euler.PacketCorrectionSourceData
-import Euler.CorrectionResidualCancellation
-import Euler.LiftedTransportComponents
+module
+
+public import Euler.CorrectionResidualCancellation
+public import Euler.PacketCoordinateResidual
+public import Euler.PacketCorrectionSourceData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.LiftedTransportComponents
+
+@[expose] public section
 
 /-! The actual coordinate residual identity in every finite Sobolev space.
 This discharges the approximation equation, using the source coefficients
@@ -20,12 +38,12 @@ open Set MeasureTheory ContinuousLinearMap InnerProductSpace EulerSmoothLimit
   EulerVolterraConvolution EulerMetricTransport EulerLiftedWeakDerivative EulerLpCylinderTranslation
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
+local instance instNormedAddCommGroupSpace_PacketCoordinateSobolev : NormedAddCommGroup Space := inferInstance
+local instance instNormedSpaceRealSpace_PacketCoordinateSobolev : NormedSpace ℝ Space := inferInstance
 
 variable {P : ℝ} [Fact (0 < P)]
 
-private theorem coefficient_value_ae {T : ℝ} {a : Domain → Space →L[ℝ] Space}
+theorem coefficient_value_ae {T : ℝ} {a : Domain → Space →L[ℝ] Space}
     (A : MatrixCoefficient T a) (q : ℕ) (t : Icc (0 : ℝ) T)
     (u : SobolevSpace P q) (f : LiftDomain P → Space)
     (hu : (value P u : LiftDomain P → Space) =ᵐ[liftMeasure P] f) :
@@ -36,7 +54,7 @@ private theorem coefficient_value_ae {T : ℝ} {a : Domain → Space →L[ℝ] S
     (value P u),hu] with x hA hf
   exact hA.trans (congrArg (A.path t x.1) hf)
 
-private theorem transport_value_ae {T : ℝ} {z : VectorField}
+theorem transport_value_ae {T : ℝ} {z : VectorField}
     (Z : Field P T z) (κ : ℝ) (m : Space) (hκ : |κ| ≤ 1) (hm : ‖m‖ ≤ 1)
     (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
     (value P (transportBilinear P hq (velocityComponents κ m)
@@ -63,7 +81,7 @@ def normalizedResidual (k : ℝ) (W : VectorField) (p : ScalarField) (z : Domain
   k • rawInverse D z (slicedMomentumResidual (Icc (0 : ℝ) D.T) k⁻¹
     (rawInverse D z) (D.strain z) (D.normalField z) W p z)
 
-private theorem nonlinearity_value_ae (κ : ℝ) (hκ : |κ| ≤ 1)
+theorem nonlinearity_value_ae (κ : ℝ) (hκ : |κ| ≤ 1)
     {z r : VectorField} (Z : Field P D.T z) (R : Field P D.T r)
     (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) D.T) :
     (value P (nonlinearity P ((correctionDataOfFields D P κ hκ Z R).atOrder P q) hq t

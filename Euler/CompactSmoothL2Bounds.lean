@@ -1,5 +1,24 @@
-import Euler.SmoothL2GevreyCalculus
-import Euler.MeanCutoffDifferenceBound
+module
+
+public import Euler.SmoothL2GevreyCalculus
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.MeanCutoffDifferenceBound
+
+@[expose] public section
 
 /-! Compact support turns actual uniform tensor bounds into the ordinary
 L² tensor bounds used in the label Sobolev estimates. -/

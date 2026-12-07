@@ -1,5 +1,20 @@
-import Euler.CylinderPotentialTime
-import Euler.CylinderPotentialWeight
+module
+
+public import Euler.CylinderPotentialWeight
+public import Euler.CylinderPotentialTime
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Same-radius bounds and literal profile normalization for the constructed potential time derivative. -/
 
@@ -20,10 +35,10 @@ variable (P : ℝ) [Fact (0 < P)] (T : ℝ)
   (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
   (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a f))
 
-private local instance : NormedAddCommGroup (LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ (LiftL2 P) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderPotentialTimeWeight : NormedAddCommGroup (LiftL2 P) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderPotentialTimeWeight : NormedSpace ℝ (LiftL2 P) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
 
 include hB hB₁ hp hf in
 theorem potentialDerivative_block_bound {ι : Type*} [Fintype ι]

@@ -1,7 +1,24 @@
-import Euler.ExactLiftedJointDifferentiability
-import Euler.PacketCorrectionSourceData
-import Euler.PacketCoordinateResidual
-import Euler.TransversePacketPiolaData
+module
+
+public import Euler.ExactLiftedJointDifferentiability
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketCoordinateResidual
+public import Euler.PacketCorrectionSourceData
+public import Euler.TransversePacketPiolaData
+
+@[expose] public section
 
 /-! The actual pointwise equation of the exact packet, expressed with the
 prescribed deformation and its genuine time and spatial derivatives. -/

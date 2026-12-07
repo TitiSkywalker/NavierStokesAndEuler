@@ -1,8 +1,36 @@
-import NavierStokes.LocalAxisymmetricResidual
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.LinearCombination
+module
+
+public import NavierStokes.LocalAxisymmetricResidual
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Core
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Fin
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+
+@[expose] public section
 
 /-!
 # Actual Cartesian differential operators in cylindrical coordinates

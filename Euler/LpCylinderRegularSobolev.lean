@@ -1,5 +1,20 @@
-import Euler.LpCylinderRegularForward
-import Euler.LinearDuhamelSobolevGevrey
+module
+
+public import Euler.LinearDuhamelSobolevGevrey
+public import Euler.LpCylinderRegularForward
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Localized H3 gives actual mixed cylinder L² fixed-Hq forward estimates
@@ -30,17 +45,17 @@ variable {V ι : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Comple
   (hB : ContDiff ℝ ∞ (translateCoefficientPath B))
   (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t) (hg₀ : g ⟨0,le_rfl,hT⟩ = 1)
 
-private local instance : NormedRing (V →L[ℝ] V) := inferInstance
-private local instance : NormedRing (Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance instNormedRingContinuousLinearMapRealId_euler_LpCylinderRegularSobolev : NormedRing (V →L[ℝ] V) := inferInstance
+local instance instNormedRingBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderRegularSobolev : NormedRing (Space →ᵇ V →L[ℝ] V) := inferInstance
 
-private local instance : NormedAddCommGroup (CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V Ω hΩ) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V Ω hΩ) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularSobolev : NormedAddCommGroup (CylinderL2 period V) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularSobolev : NormedSpace ℝ (CylinderL2 period V) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_LpCylinderRegularSobolev : NormedAddCommGroup (Supported period V Ω hΩ) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRegularSobolev : NormedSpace ℝ (Supported period V Ω hΩ) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularSobolev : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularSobolev : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpENNRealSubmoduleSupported_LpCylinderRegularSobolev : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpENNRealSubmoduleSupported_LpCylinderRegularSobolev : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
 
 include hd hg₀ hΩ hB
 

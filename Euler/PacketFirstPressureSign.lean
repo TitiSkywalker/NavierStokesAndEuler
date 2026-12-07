@@ -1,6 +1,21 @@
-import Euler.PacketShortTimePhysicalGrowth
-import Euler.PacketForwardFactorization
-import Euler.TransversePacketTimeData
+module
+
+public import Euler.PacketShortTimePhysicalGrowth
+public import Euler.PacketForwardFactorization
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TransversePacketTimeData
+
+@[expose] public section
 
 /-! Positivity of the first packet's actual pressure numerator on a short
 base interval. The normal and uncut velocity are the constructed source
@@ -16,7 +31,7 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
 
 def firstSignRate (CM CH : ℝ) : ℝ := 4*(3*CM^2+CH)
 
-private theorem numerator_derivative_bound (CM CH : ℝ) (hCM : 0 ≤ CM) (hCH : 0 ≤ CH)
+theorem numerator_derivative_bound (CM CH : ℝ) (hCM : 0 ≤ CM) (hCH : 0 ≤ CH)
     (m m₁ v v₁ : Space) (A A₁ : Space →L[ℝ] Space)
     (hm : ‖m‖ ≤ 2) (hm₁ : ‖m₁‖ ≤ 2*CM) (hv : ‖v‖ ≤ 2) (hv₁ : ‖v₁‖ ≤ 2*CM)
     (hA : ‖A‖ ≤ CM) (hA₁ : ‖A₁‖ ≤ CM^2+CH) :

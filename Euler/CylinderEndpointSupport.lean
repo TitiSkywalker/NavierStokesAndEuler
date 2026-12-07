@@ -1,6 +1,19 @@
-import Euler.CylinderEndpointForcing
-import Euler.CylinderDirichletSupport
-import Euler.CylinderDirichletMean
+module
+
+public import Euler.CylinderDirichletMean
+public import Euler.CylinderDirichletSupport
+public import Euler.CylinderEndpointForcing
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Spatial support and zero angular mean of the actual affine-terminal

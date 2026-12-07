@@ -1,6 +1,20 @@
-import Euler.TransversePacketJoinedPaths
-import Euler.CylinderSliceRepresentatives
-import Euler.TransversePacketPressureGradient
+module
+
+public import Euler.CylinderSliceRepresentatives
+public import Euler.TransversePacketPressureGradient
+public import Euler.TransversePacketJoinedPaths
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The complete transverse history/forward field as a genuine cylinder path

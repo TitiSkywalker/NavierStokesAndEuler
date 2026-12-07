@@ -1,6 +1,21 @@
-import Euler.PacketJoinedGradeBounds
-import Euler.PacketMeanGradeBounds
-import Euler.PacketCylinderTermBudget
+module
+
+public import Euler.PacketCylinderTermBudget
+public import Euler.PacketMeanGradeBounds
+public import Euler.PacketJoinedGradeBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Monotone enlargement of the actual source budgets and a common external
 radius for the mean, forced transverse and nonlinear packet estimates. -/

@@ -1,6 +1,14 @@
-import Euler.SmoothTimeField
-import Euler.SmoothPathTimeJets
-import Euler.BoundedPathFamily
+module
+
+public import Euler.BoundedPathFamily
+public import Euler.SmoothPathTimeJets
+public import Euler.SmoothTimeField
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Constructing literal bounded smooth coefficient paths from an actual
 smooth path family and uniform bounds on its differentiated evolution. -/
@@ -11,6 +19,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction
 
 open Set EulerSmoothPathTimeJets EulerBoundedPathFamily EulerVolterraConvolution
 
@@ -25,19 +34,19 @@ variable {E V : Type}
   (hC : ∀ n t x, ‖iteratedFDeriv ℝ n (fun y => f y t) x‖ ≤ C n)
   (hD : ∀ n t x, ‖iteratedFDeriv ℝ n (fun y => q y t) x‖ ≤ D n)
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeFieldFromPaths (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeFieldFromPaths (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeFieldFromPaths (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeFieldFromPaths (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] in
 include hC in
-private theorem value_bound (t : Icc (0 : ℝ) T) (x : E) : ‖f x t‖ ≤ C 0 := by
+theorem value_bound (t : Icc (0 : ℝ) T) (x : E) : ‖f x t‖ ≤ C 0 := by
   simpa only [norm_iteratedFDeriv_zero] using hC 0 t x
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] in
 include hT hD in
-private theorem derivativeBound_nonneg (n : ℕ) : 0 ≤ D n :=
+theorem derivativeBound_nonneg (n : ℕ) : 0 ≤ D n :=
   (norm_nonneg _).trans (hD n ⟨0,le_rfl,hT⟩ 0)
 
 def ofPathFamily : SmoothTimeField (Icc (0 : ℝ) T) E V where

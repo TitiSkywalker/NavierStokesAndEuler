@@ -1,6 +1,21 @@
-import Euler.CylinderSobolevOrbit
-import Euler.SobolevProduct
-import Euler.ContinuousPathComposition
+module
+
+public import Euler.SobolevProduct
+public import Euler.ContinuousPathComposition
+public import Euler.CylinderSobolevOrbit
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Actual nonlinear products of smooth continuous cylinder paths
@@ -27,16 +42,16 @@ section Bilinear
 variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-private local instance : NormedAddCommGroup (F →L[ℝ] G) := inferInstance
-private local instance : NormedSpace ℝ (F →L[ℝ] G) := inferInstance
-private local instance : NormedAddCommGroup C(K,E) := inferInstance
-private local instance : NormedSpace ℝ C(K,E) := inferInstance
-private local instance : NormedAddCommGroup C(K,F) := inferInstance
-private local instance : NormedSpace ℝ C(K,F) := inferInstance
-private local instance : NormedAddCommGroup C(K,G) := inferInstance
-private local instance : NormedSpace ℝ C(K,G) := inferInstance
-private local instance : NormedAddCommGroup (C(K,F) →L[ℝ] C(K,G)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,F) →L[ℝ] C(K,G)) := inferInstance
+local instance : NormedAddCommGroup (F →L[ℝ] G) := inferInstance
+local instance : NormedSpace ℝ (F →L[ℝ] G) := inferInstance
+local instance : NormedAddCommGroup C(K,E) := inferInstance
+local instance : NormedSpace ℝ C(K,E) := inferInstance
+local instance : NormedAddCommGroup C(K,F) := inferInstance
+local instance : NormedSpace ℝ C(K,F) := inferInstance
+local instance : NormedAddCommGroup C(K,G) := inferInstance
+local instance : NormedSpace ℝ C(K,G) := inferInstance
+local instance : NormedAddCommGroup (C(K,F) →L[ℝ] C(K,G)) := inferInstance
+local instance : NormedSpace ℝ (C(K,F) →L[ℝ] C(K,G)) := inferInstance
 
 /-- A genuine bounded bilinear map acts pointwise on continuous paths. -/
 def pathBilinear (B : E →L[ℝ] F →L[ℝ] G) : C(K,E) →L[ℝ] C(K,F) →L[ℝ] C(K,G) :=

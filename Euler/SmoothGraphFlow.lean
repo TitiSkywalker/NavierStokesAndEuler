@@ -1,8 +1,21 @@
-import Euler.GraphVelocityTrace
-import Euler.SmoothTimeFieldPrecomp
-import Euler.SmoothTimeFieldLinear
-import Euler.SmoothFlowVolume
-import Euler.SmoothFlowJets
+module
+
+public import Euler.GraphVelocityTrace
+public import Euler.SmoothFlowJets
+public import Euler.SmoothTimeFieldLinear
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.SmoothFlowVolume
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The graph restriction of the actual lifted flow is the actual flow
 of a smooth three-dimensional velocity. It preserves ordinary spatial

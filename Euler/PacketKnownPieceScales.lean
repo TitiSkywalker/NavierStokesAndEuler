@@ -1,6 +1,29 @@
-import Euler.PacketKnownPieces
-import Euler.PacketTimeProfiles
-import Euler.PacketShiftArithmetic
+module
+
+public import Euler.PacketKnownPieces
+public import Euler.PacketTimeProfiles
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketShiftArithmetic
+
+@[expose] public section
 
 /-! Uniform shifts and actual time profiles for the three known pieces of every grade. -/
 
@@ -81,7 +104,7 @@ theorem fast_corrector_shift_room (l : KnownPiece) (i j p : ℕ)
   change highShift (i-1)+_+1 < _
   omega
 
-private theorem envelope_slow_mean (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem envelope_slow_mean (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
     (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p) (t : K) :
     k.envelope S i t*l.envelope S j t ≤ S.mean p t := by
   cases k <;> cases l <;> dsimp only [envelope]
@@ -91,7 +114,7 @@ private theorem envelope_slow_mean (k l : KnownPiece) (S : Scales K) (i j p : �
     | exact S.slow_mean_mean_bound i j p hi hj hij t
     | simpa only [mul_comm] using S.slow_mean_high_mean_bound j i p hj hi (by omega) t
 
-private theorem envelope_slow_high (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem envelope_slow_high (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
     (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p)
     (hhigh : ¬ (k = .mean ∧ l = .mean)) (t : K) :
     k.envelope S i t*l.envelope S j t ≤ S.high p t := by

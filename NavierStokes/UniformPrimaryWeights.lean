@@ -1,6 +1,26 @@
-import NavierStokes.LabelSumBounds
-import NavierStokes.LinearWaveBounds
-import Mathlib.Data.Countable.Defs
+module
+
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.LabelSumBounds
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.TacticsExtra
+public import Mathlib.Data.Countable.Defs
+
+@[expose] public section
 
 /-!
 # Uniform primary weights and curl estimates

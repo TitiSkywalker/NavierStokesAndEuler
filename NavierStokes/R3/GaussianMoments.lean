@@ -1,5 +1,31 @@
-import NavierStokes.R3.HeatKernel
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+module
+
+public import NavierStokes.R3.HeatKernel
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Tactic.CancelDenoms.Core
+public import Mathlib.Tactic.FunProp.Elab
+
+@[expose] public section
 
 /-!
 # Gaussian moments for Fourier differentiation
@@ -33,7 +59,7 @@ theorem integrable_gaussian {a : ℝ} (ha : 0 < a) :
   filter_upwards with x
   exact Complex.norm_of_nonneg (Real.exp_nonneg _)
 
-private theorem sq_mul_gaussian_le (a r : ℝ) (ha : 0 < a) :
+theorem sq_mul_gaussian_le (a r : ℝ) (ha : 0 < a) :
     r ^ 2 * Real.exp (-a * r ^ 2) ≤
       (2 / a) * Real.exp (-(a / 2) * r ^ 2) := by
   have hlinear : (a / 2) * r ^ 2 ≤ Real.exp ((a / 2) * r ^ 2) := by

@@ -1,6 +1,28 @@
-import NavierStokes.MixedDiagonalResidual
-import NavierStokes.MixedDiagonalExtensions
-import NavierStokes.LocalAngularDiagonal
+module
+
+public import NavierStokes.MixedDiagonalExtensions
+public import NavierStokes.LocalAngularDiagonal
+public import NavierStokes.MixedDiagonalResidual
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Candidate assembly from the actual finite-stage obligations

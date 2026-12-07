@@ -1,6 +1,21 @@
-import Euler.TransversePacketData
-import Euler.DeformationTimeInverse
-import Euler.SourcePotentialTimePath
+module
+
+public import Euler.DeformationTimeInverse
+public import Euler.TransversePacketData
+public import Euler.SourcePotentialTimePath
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Time identities derived from the source deformation data, including the actual inverse and normal paths. -/
 
@@ -15,16 +30,16 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] (D : Data U)
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_TransversePacketTimeData : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_TransversePacketTimeData : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_TransversePacketTimeData : NormedAddCommGroup (Space →ᵇ Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_TransversePacketTimeData : NormedSpace ℝ (Space →ᵇ Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatTBoundedContinuousFunctionSpace_TransversePacketTimeData : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatTBoundedContinuousFunctionSpace_TransversePacketTimeData : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
 
 /-- The derivative of the inverse is constructed from the original fields. -/
 def inverseDerivative : C(Icc (0 : ℝ) D.T,Space →ᵇ Space →L[ℝ] Space) :=

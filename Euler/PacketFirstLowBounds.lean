@@ -1,6 +1,20 @@
-import Euler.PacketForwardGeometryLowBounds
-import Euler.PacketShortTimePhysicalGrowth
-import Euler.TransversePacketTimeData
+module
+
+public import Euler.PacketShortTimePhysicalGrowth
+public import Euler.PacketForwardGeometryLowBounds
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TransversePacketTimeData
+
+@[expose] public section
 
 /-! On the short base interval the actual normal and homogeneous
 velocity have absolute size at most two. This gives the first packet's

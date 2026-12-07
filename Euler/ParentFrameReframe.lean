@@ -1,6 +1,18 @@
-import Euler.ParentPacketSourceData
-import Euler.PacketSourceGeometryData
-import Euler.PacketActivationSourceData
+module
+
+public import Euler.ParentPacketSourceData
+public import Euler.PacketSourceGeometryData
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.PacketActivationSourceData
+
+@[expose] public section
 
 /-! Changing the source normal and reference plane leaves the older
 physical frame and its scalar parameters unchanged. The source strain

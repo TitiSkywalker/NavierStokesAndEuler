@@ -1,4 +1,23 @@
-import Euler.MeanCoefficientPath
+module
+
+public import Euler.MeanCoefficientPath
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! All-order spatial translation regularity uniformly over a compact parameter interval. -/
 
@@ -17,10 +36,10 @@ variable {K : Type u} [TopologicalSpace K] [CompactSpace K]
   {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
   {W : Type w} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ W) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ W) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_SmoothCoefficientPath : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_SmoothCoefficientPath : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ W) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ W) := inferInstance
 
 def mapCoefficientPath (L : V →L[ℝ] W) : C(K, Space →ᵇ V) →L[ℝ] C(K, Space →ᵇ W) :=
   (L.compLeftContinuousBounded Space).compLeftContinuous ℝ K
@@ -44,12 +63,12 @@ namespace SmoothCoefficientPath
 variable {K : Type u} [TopologicalSpace K] [CompactSpace K]
   {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_SmoothCoefficientPath : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_SmoothCoefficientPath : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_SmoothCoefficientPath : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_SmoothCoefficientPath : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousMultilinearMapRealFin_SmoothCoefficientPath (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousMultilinearMapFin_SmoothCoefficientPath (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
 
 def derivativeField (A : SmoothCoefficientPath K V) : C(K, Space →ᵇ (Space →L[ℝ] V)) :=
   mapCoefficientPath
@@ -105,7 +124,7 @@ theorem translation_fderiv (A : SmoothCoefficientPath K V) :
       fun a => pathDerivativeBundling (translateCoefficientPath A.derivative.field a) :=
   funext (fun a => (A.translation_hasFDerivAt a).fderiv)
 
-private theorem translation_contDiff_nat_aux (n : ℕ) :
+theorem translation_contDiff_nat_aux (n : ℕ) :
     ∀ (V : Type v) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothCoefficientPath K V),
       ContDiff ℝ n (translateCoefficientPath A.field) := by
   induction n with

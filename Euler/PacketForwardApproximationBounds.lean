@@ -1,6 +1,21 @@
-import Euler.PacketForwardUniformProfiles
-import Euler.PacketSourceSolenoidal
-import Euler.PacketNormalDriftBounds
+module
+
+public import Euler.PacketForwardUniformProfiles
+public import Euler.PacketSourceSolenoidal
+public import Euler.PacketNormalDriftBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual zero-history packet has a bounded normalized velocity and a
 small normal drift, at a single radius inherited from the profile construction. -/

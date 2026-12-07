@@ -1,12 +1,36 @@
-import NavierStokes.OutgoingSchedule
-import NavierStokes.OutgoingTail
-import NavierStokes.TailEnergyBounds
-import NavierStokes.OutgoingPulseBounds
-import NavierStokes.RadialSchedule
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.MeasureTheory.Function.Jacobian
+module
+
+public import NavierStokes.RadialSchedule
+public import NavierStokes.OutgoingPulseBounds
+public import NavierStokes.TailEnergyBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import NavierStokes.OutgoingSchedule
+public import NavierStokes.OutgoingTail
+
+@[expose] public section
 
 /-!
 # Actual pulse energy and its scalar amplitude
@@ -23,6 +47,7 @@ open scoped ContDiff Topology BigOperators
 open NavierStokes.OutgoingSchedule
 
 namespace NavierStokes.PulseAmplitude
+open scoped ContDiff Topology BigOperators
 
 theorem pulseRamp_nonneg {z : ℝ} (hz : 0 ≤ z) : 0 ≤ pulseRamp z :=
   intervalIntegral.integral_nonneg_of_forall hz (fun _ => sigma_nonneg _)
@@ -104,7 +129,7 @@ theorem pulseConstant_upper : pulseConstant ≤ 1 / 4 := by
   simp only [id_eq, neg_mul] at *
   linarith
 
-private theorem exp_neg_ten_le : Real.exp (-10 : ℝ) ≤ 1 / 1024 := by
+theorem exp_neg_ten_le : Real.exp (-10 : ℝ) ≤ 1 / 1024 := by
   have he : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have hp : (1024 : ℝ) ≤ Real.exp 10 := calc
     (1024 : ℝ) = 2 ^ 10 := by norm_num
@@ -1208,7 +1233,7 @@ theorem energyIntegrand_integrable (d : OutgoingTail.TailData) (A eta : ℝ) :
   have h := (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le).union hr
   simpa only [Iic_union_Ioi, integrableOn_univ] using h
 
-def radialEnergyIntegrand (d : OutgoingTail.TailData) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
+private def radialEnergyIntegrand (d : OutgoingTail.TailData) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
   axial d.core amp (Real.log (X / XR), eta) ^ 2 -
     OutgoingTail.finalAngular d (Real.log (X / XR), eta) ^ 2 / 2
 

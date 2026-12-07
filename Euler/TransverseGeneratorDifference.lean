@@ -1,6 +1,18 @@
-import Euler.TransverseEndpointBounds
-import Euler.TransverseForwardInverse
-import Euler.TransverseStrongEstimates
+module
+
+public import Euler.TransverseForwardInverse
+public import Euler.TransverseEndpointBounds
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TransverseStrongEstimates
+
+@[expose] public section
 
 /-! Polynomial size and coefficient sensitivity of the actual source (10) generator. -/
 

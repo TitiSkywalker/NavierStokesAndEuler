@@ -1,8 +1,28 @@
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.StateReindex
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.HarmonicWaveInteraction
-import NavierStokes.PeriodizedWaveBounds
+module
+
+public import NavierStokes.StateReindex
+public import NavierStokes.HarmonicWaveInteraction
+public import NavierStokes.PeriodizedWaveBounds
+public import NavierStokes.UniformPrimaryWeights
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.ParticularWaveAssembly
+
+@[expose] public section
 
 /-!
 # Uniform coefficient bounds for the literal harmonic blocks

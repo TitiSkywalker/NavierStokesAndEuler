@@ -1,5 +1,22 @@
-import Euler.TransversePacketJoinedField
-import Euler.TransversePacketJets
+module
+
+public import Euler.TransversePacketJets
+public import Euler.TransversePacketJoinedField
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The complete constructed transverse path satisfies the literal packet equation on the whole closed interval. -/
 

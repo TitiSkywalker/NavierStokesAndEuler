@@ -1,6 +1,31 @@
-import NavierStokes.ActualMeanPhysicalData
-import NavierStokes.LocalAngularDiagonal
-import NavierStokes.PhysicalStageSupport
+module
+
+public import NavierStokes.ActualMeanPhysicalData
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.LocalAngularDiagonal
+public import NavierStokes.PhysicalStageSupport
+
+@[expose] public section
 
 /-!
 # Angular stage data for the actual physical means

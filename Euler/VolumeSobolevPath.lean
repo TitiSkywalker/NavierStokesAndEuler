@@ -1,5 +1,23 @@
-import Euler.VolumeSobolevComposition
-import Euler.LpPointwiseMultiplier
+module
+
+public import Euler.LpPointwiseMultiplier
+public import Euler.VolumeSobolevComposition
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Strong Sobolev continuity under genuine varying volume-preserving
 maps. Faà di Bruno gives actual derivative tensors, and dominated
@@ -15,11 +33,11 @@ open scoped Topology ContDiff
 
 abbrev Tensor (n : ℕ) := Vector3 [×n]→L[ℝ] Vector3
 
-private local instance (n : ℕ) : NormedAddCommGroup (Tensor n) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Tensor n) := inferInstance
-private local instance (a b : ℕ) : NormedAddCommGroup (Tensor a →L[ℝ] Tensor b) := inferInstance
-private local instance (a b : ℕ) : NormedSpace ℝ (Tensor a →L[ℝ] Tensor b) := inferInstance
-private local instance (a b : ℕ) : SecondCountableTopologyEither Vector3 (Tensor a →L[ℝ] Tensor b) :=
+local instance (n : ℕ) : NormedAddCommGroup (Tensor n) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Tensor n) := inferInstance
+local instance (a b : ℕ) : NormedAddCommGroup (Tensor a →L[ℝ] Tensor b) := inferInstance
+local instance (a b : ℕ) : NormedSpace ℝ (Tensor a →L[ℝ] Tensor b) := inferInstance
+local instance (a b : ℕ) : SecondCountableTopologyEither Vector3 (Tensor a →L[ℝ] Tensor b) :=
   ⟨Or.inl inferInstance⟩
 
 variable {K : Type*} [TopologicalSpace K]

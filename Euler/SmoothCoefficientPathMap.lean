@@ -1,4 +1,17 @@
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.MeanCoefficientPathJets
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Bounded linear images of genuine uniformly smooth coefficient paths. -/
 

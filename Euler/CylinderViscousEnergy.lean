@@ -1,4 +1,13 @@
-import Euler.FiniteMetricEnergy
+module
+
+public import Euler.FiniteMetricEnergy
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Finite-word viscous energy for the actual lifted transport and projected-pressure equation. -/
 

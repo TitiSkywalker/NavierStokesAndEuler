@@ -1,5 +1,12 @@
-import Euler.PacketTerminalPrimaryBudget
-import Euler.PacketJoinedUniformProfiles
+module
+
+public import Euler.PacketTerminalPrimaryBudget
+public import Euler.PacketJoinedUniformProfiles
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Uniform recursive packet bounds with the literal primary initialization discharged. -/
 

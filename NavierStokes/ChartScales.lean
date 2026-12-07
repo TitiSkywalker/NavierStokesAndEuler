@@ -1,6 +1,34 @@
-import NavierStokes.SlotColoring
-import NavierStokes.Scaling
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import NavierStokes.Scaling
+public import NavierStokes.SlotColoring
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 /-!
 # The actual native chart scales
@@ -108,7 +136,7 @@ theorem Lambda_pow_eq (n : ℕ) : Lambda ^ n = ((Tg ^ n : ℝ) ^ rho) := by
     _ = Tg ^ ((n : ℝ) * rho) := by rw [mul_comm]
     _ = (Tg ^ n : ℝ) ^ rho := Real.rpow_natCast_mul Tg_pos.le n rho
 
-private theorem growth_at_nativeArgument (h : ℝ) {n : ℕ} (hn : 1 ≤ n) :
+theorem growth_at_nativeArgument (h : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     Tg ^ SlotColoring.nativeArgument h n = Q n ^ (-1 - h) / S n := by
   have ha : 0 < Q n ^ (-1 - h) / S n := div_pos (Real.rpow_pos_of_pos (Q_pos n) _) (S_pos hn)
   change Tg ^ (Real.log (Q n ^ (-1 - h) / S n) / Real.log Tg) = _
@@ -129,7 +157,7 @@ theorem native_power_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     Real.rpow_natCast, Real.rpow_one] at hi
   exact ⟨lo, by simpa only [SlotColoring.nativeIndex, mul_comm] using hi⟩
 
-private theorem target_times_Q (h : ℝ) {n : ℕ} :
+theorem target_times_Q (h : ℝ) {n : ℕ} :
     (Q n ^ (-1 - h) / S n) * Q n ^ (1 + h) = 1 / S n := by
   calc
     (Q n ^ (-1 - h) / S n) * Q n ^ (1 + h) =
@@ -177,13 +205,13 @@ theorem radialCoefficient_eq (h : ℝ) (n : ℕ) :
   rw [hd, Real.rpow_add (Q_pos n)]
   ring
 
-private theorem one_div_S_rpow {n : ℕ} (hn : 1 ≤ n) :
+theorem one_div_S_rpow {n : ℕ} (hn : 1 ≤ n) :
     (1 / S n) ^ rho = S n ^ (-rho) := by
   rw [Real.div_rpow zero_le_one (S_pos hn).le, Real.one_rpow,
     Real.rpow_neg (S_pos hn).le]
   exact one_div _
 
-private theorem one_div_TS_rpow {n : ℕ} (hn : 1 ≤ n) :
+theorem one_div_TS_rpow {n : ℕ} (hn : 1 ≤ n) :
     (1 / (Tg * S n)) ^ rho = S n ^ (-rho) / Lambda := by
   rw [Real.div_rpow zero_le_one (mul_pos Tg_pos (S_pos hn)).le, Real.one_rpow,
     Real.mul_rpow Tg_pos.le (S_pos hn).le, Tg_rpow_rho, Real.rpow_neg (S_pos hn).le]

@@ -1,7 +1,43 @@
-import Euler.PacketSourceRadiusPolynomial
-import Euler.ParentPacketJoinedInput
-import Euler.ParentCorrectionCostEnvelope
-import Euler.PacketJoinedCoefficientBudgets
+module
+
+public import Euler.PacketSourceRadiusPolynomial
+public import Euler.PacketJoinedCoefficientBudgets
+public import Euler.ParentCorrectionCostEnvelope
+public import Euler.ParentPacketJoinedInput
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public meta import Euler.PacketSourceRadiusPolynomial
+public meta import Euler.PacketJoinedCoefficientBudgets
+public meta import Euler.ParentCorrectionCostEnvelope
+public meta import Euler.ParentPacketJoinedInput
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Polynomial control of the literal canonical initialized radius built from
 the parent fields. The boundary coefficient remains an explicit scalar input. -/

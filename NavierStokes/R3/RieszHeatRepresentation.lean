@@ -1,6 +1,31 @@
-import NavierStokes.R3.ComparisonFourierSetup
-import NavierStokes.R3.RieszSymbolRegularity
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import NavierStokes.R3.RieszSymbolRegularity
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.FunProp.Elab
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import NavierStokes.R3.ComparisonFourierSetup
+
+@[expose] public section
 
 /-!
 # Heat multipliers for the double Riesz transform
@@ -17,10 +42,11 @@ open Set MeasureTheory
 open scoped RealInnerProductSpace
 
 namespace NavierStokesR3.Comparison
+open scoped RealInnerProductSpace
 
 open ProblemStatement
 
-private theorem realAlgebraMap_apply (r : ℝ) : (algebraMap ℝ ℂ) r = (r : ℂ) := rfl
+theorem realAlgebraMap_apply (r : ℝ) : (algebraMap ℝ ℂ) r = (r : ℂ) := rfl
 
 /-- The Fourier multiplier of a second derivative of the heat semigroup. -/
 def heatSecondSymbol (s : ℝ) (i j : Fin 3) (ξ : Space) : ℝ :=
@@ -72,7 +98,7 @@ def heatSecondTest (s : ℝ) (i j : Fin 3) (ψ : ComplexTest) : Space → ℂ :=
   FourierTransform.fourierInv (fun ξ : Space =>
     (heatSecondSymbol s i j ξ : ℂ) * (FourierTransform.fourierCLE ℂ ComplexTest ψ) ξ)
 
-private theorem heatSecondTest_eq_integral (s : ℝ) (i j : Fin 3)
+theorem heatSecondTest_eq_integral (s : ℝ) (i j : Fin 3)
     (ψ : ComplexTest) (x : Space) :
     heatSecondTest s i j ψ x =
       ∫ ξ : Space, heatSecondSymbol s i j ξ •
@@ -83,7 +109,7 @@ private theorem heatSecondTest_eq_integral (s : ℝ) (i j : Fin 3)
   simp only [Circle.smul_def, smul_eq_mul, Algebra.smul_def, realAlgebraMap_apply]
   ring
 
-private theorem integrable_heatFourierProduct (i j : Fin 3) (ψ : ComplexTest)
+theorem integrable_heatFourierProduct (i j : Fin 3) (ψ : ComplexTest)
     (x : Space) :
     Integrable (fun p : Space × ℝ => heatSecondSymbol p.2 i j p.1 •
       (Real.fourierChar ⟪p.1, x⟫ • (FourierTransform.fourierCLE ℂ ComplexTest ψ) p.1))

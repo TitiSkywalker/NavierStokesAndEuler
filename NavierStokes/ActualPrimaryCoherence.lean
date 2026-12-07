@@ -1,6 +1,42 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.PhysicalCurlCovariance
-import NavierStokes.TemporalStateCoherence
+module
+
+public import NavierStokes.TemporalStateCoherence
+public import NavierStokes.CorrectionInitialization
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderNameHint
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.PhysicalCurlCovariance
+
+@[expose] public section
 
 /-!
 # Coherence of the constructed primary waves
@@ -172,7 +208,7 @@ theorem absoluteChart_radial (B n : ℕ) (x : ChartPoint) :
       commonContext, CommonBaseContext.context, CommonBaseContext.operators,
       CorrectionState.graphOperators, CommonBaseContext.reconstruction,
       CommonBaseContext.radialFrequency, smul_smul, radialVector]
-    rfl
+    all_goals rfl
   rw [he]
   change (toAbsolute n
     (1, ((0,0), ((ChartScales.Lambda ^ CommonWindow.index h n *
@@ -215,7 +251,7 @@ theorem absoluteChart_fast (B n : ℕ) (x : ChartPoint) :
     simp [LinearWaveBounds.GraphDirections.fastField, PrimaryResidualClass.directions,
       commonContext, CommonBaseContext.context, CommonBaseContext.operators,
       CorrectionState.graphOperators, CommonBaseContext.fastCoefficient, temporalVector]
-    rfl
+    all_goals rfl
   rw [he]
   change (toAbsolute n (0, ((0,0),
     (ChartScales.Tg ^ CommonWindow.index h n * ChartScales.Q n ^ (1+h)) • temporalVector)),0) = _

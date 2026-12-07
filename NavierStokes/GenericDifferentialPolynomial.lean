@@ -1,4 +1,17 @@
-import NavierStokes.GenericJetRateAlgebra
+module
+
+public import NavierStokes.GenericJetRateAlgebra
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Mathlib.Tactic.Basic
+
+@[expose] public section
 
 noncomputable section
 

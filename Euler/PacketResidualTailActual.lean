@@ -1,5 +1,10 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketSourceRegularity
+module
+
+public import Euler.PacketResidualTailFields
+public import Euler.PacketSourceRegularity
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The actual sliced momentum coefficient equals the tail decomposition using

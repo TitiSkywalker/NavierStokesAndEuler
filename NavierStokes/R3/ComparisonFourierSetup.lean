@@ -1,5 +1,18 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.Fourier.Notation
+
+@[expose] public section
 
 /-! # Fourier test expressions used in pressure recovery -/
 

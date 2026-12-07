@@ -1,5 +1,22 @@
-import Euler.OrdinaryL2Integration
-import Euler.OrdinaryFieldAlgebra
+module
+
+public import Euler.OrdinaryL2Integration
+public import Euler.OrdinaryFieldAlgebra
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The sharp middle-derivative interpolation needed by H³ Euler
 energy.  Everything is an actual smooth L² field.  Cubic testing and

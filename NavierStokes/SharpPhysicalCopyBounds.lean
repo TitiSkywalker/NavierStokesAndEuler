@@ -1,5 +1,10 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.SharpPhysicalLoss
+module
+
+public import NavierStokes.SharpPhysicalLoss
+public import NavierStokes.LocalPhysicalCopyBounds
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpPhysicalCopyBounds

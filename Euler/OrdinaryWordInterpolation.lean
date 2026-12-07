@@ -1,6 +1,33 @@
-import Euler.OrdinaryWordBounds
-import Euler.OrdinaryL2Integration
-import Euler.NonnegativeLogConvex
+module
+
+public import Euler.NonnegativeLogConvex
+public import Euler.OrdinaryL2Integration
+public import Euler.OrdinaryWordBounds
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine L² interpolation of ordinary derivative words. Integration
 by parts gives log-convexity of the largest norm at each order. This

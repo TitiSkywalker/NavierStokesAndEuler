@@ -1,5 +1,20 @@
-import Euler.ParentEulerSobolev
-import Euler.OrdinaryEulerDifference
+module
+
+public import Euler.OrdinaryEulerDifference
+public import Euler.ParentEulerSobolev
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual particle-parent Euler solution supplies the ordinary
 Sobolev evolution used by the H³ stability estimate. The solenoidal

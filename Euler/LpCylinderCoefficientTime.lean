@@ -1,5 +1,21 @@
-import Euler.LpCylinderRectangular
-import Euler.LpCylinderCoefficients
+module
+
+public import Euler.LpCylinderCoefficients
+public import Euler.LpCylinderRectangular
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual coefficient time derivatives on the cylinder
@@ -53,16 +69,16 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   (S : Set Space) (hS : MeasurableSet S) (T : ℝ) (hT : 0 ≤ T)
   (A A₁ : C(Icc (0 : ℝ) T,Space →ᵇ E →L[ℝ] F))
 
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (Supported period E S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period E S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period F S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period F S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LpCylinderCoefficientTime : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LpCylinderCoefficientTime : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderCoefficientTime : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_LpCylinderCoefficientTime : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_LpCylinderCoefficientTime : NormedAddCommGroup (Supported period E S hS) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderCoefficientTime : NormedSpace ℝ (Supported period E S hS) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_1_LpCylinderCoefficientTime : NormedAddCommGroup (Supported period F S hS) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_1_LpCylinderCoefficientTime : NormedSpace ℝ (Supported period F S hS) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderCoefficientTime : NormedAddCommGroup (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderCoefficientTime : NormedSpace ℝ (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
 
 variable (hA : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
   HasDerivWithinAt (fun s => extendPath T hT A s x)

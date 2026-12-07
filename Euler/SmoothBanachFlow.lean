@@ -1,8 +1,23 @@
-import Euler.FiniteIntervalFlow
-import Euler.SmoothTimeSuperposition
-import Euler.SmoothImplicitLift
-import Euler.LinearFundamentalPath
-import Euler.LinearDuhamelOperator
+module
+
+public import Euler.SmoothImplicitLift
+public import Euler.FiniteIntervalFlow
+public import Euler.LinearDuhamelOperator
+public import Euler.LinearFundamentalPath
+public import Euler.SmoothTimeSuperposition
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Smooth dependence of the constructed flow on its initial position
@@ -19,6 +34,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction NNReal
 
 namespace EulerSmoothBanachFlow
+open scoped ContDiff BoundedContinuousFunction NNReal
 
 open Set EulerContinuousTimeIntegral
   EulerBoundedLipschitzFlow EulerLinearDuhamel

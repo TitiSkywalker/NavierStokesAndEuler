@@ -1,4 +1,22 @@
-import NavierStokes.R3.ComparisonFourierSetup
+module
+
+public import NavierStokes.R3.ComparisonFourierSetup
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # An inverse Fourier multiplier as a convolution
@@ -16,10 +34,11 @@ open MeasureTheory
 open scoped RealInnerProductSpace
 
 namespace NavierStokesR3.Comparison
+open scoped RealInnerProductSpace
 
 open ProblemStatement
 
-private theorem integrable_inverseFourierProduct {A ψ : Space → ℂ}
+theorem integrable_inverseFourierProduct {A ψ : Space → ℂ}
     (hA : Integrable A) (hψ : Integrable ψ) (x : Space) :
     Integrable (fun p : Space × Space =>
       Real.fourierChar ⟪p.1, x - p.2⟫ • (A p.1 * ψ p.2))
@@ -33,14 +52,14 @@ private theorem integrable_inverseFourierProduct {A ψ : Space → ℂ}
   · exact Filter.Eventually.of_forall fun p => by
       simp only [Circle.norm_smul, norm_mul, le_refl]
 
-private theorem inverseFourierProduct_integral_frequency (A ψ : Space → ℂ)
+theorem inverseFourierProduct_integral_frequency (A ψ : Space → ℂ)
     (x y : Space) :
     (∫ ξ : Space, Real.fourierChar ⟪ξ, x - y⟫ • (A ξ * ψ y)) =
       FourierTransform.fourierInv A (x - y) * ψ y := by
   rw [Real.fourierInv_eq]
   simp only [Circle.smul_def, smul_eq_mul, ← mul_assoc, integral_mul_const]
 
-private theorem inverseFourierProduct_integral_space (A ψ : Space → ℂ)
+theorem inverseFourierProduct_integral_space (A ψ : Space → ℂ)
     (x ξ : Space) :
     (∫ y : Space, Real.fourierChar ⟪ξ, x - y⟫ • (A ξ * ψ y)) =
       Real.fourierChar ⟪ξ, x⟫ • (A ξ * FourierTransform.fourier ψ ξ) := by

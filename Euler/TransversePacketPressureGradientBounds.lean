@@ -1,6 +1,18 @@
-import Euler.TransversePacketPressureGradient
-import Euler.PacketCylinderScalarGradientWeight
-import Euler.SourceCylinderPressureWeight
+module
+
+public import Euler.SourceCylinderPressureWeight
+public import Euler.TransversePacketPressureGradient
+public import Euler.PacketCylinderScalarGradientWeight
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Bounds for the actual high-pressure gradient from the normalized forcing and solved velocity. -/
 

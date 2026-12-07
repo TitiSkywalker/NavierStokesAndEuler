@@ -1,5 +1,23 @@
-import Euler.LiftedSmoothTimeField
-import Euler.SmoothTimeFieldAlgebra
+module
+
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.LiftedSmoothTimeField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The true lifted coefficient of an approximation plus correction has
 a small amplitude controlled by the scaled spatial field, the actual
@@ -16,14 +34,14 @@ open scoped ContDiff BoundedContinuousFunction
 variable {K E : Type} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinSpace_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinSpace_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangent_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangent_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFinSpace_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFinSpace_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFinLiftTangent_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFinLiftTangent_LiftedSmoothTimeFieldBounds (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
 
 theorem lift_add_jet_norm_le (A B : SmoothTimeField K E Space)
     (κ : ℝ) (m : Space) (n : ℕ) :

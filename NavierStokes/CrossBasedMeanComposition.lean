@@ -1,5 +1,51 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.FiniteHeadClass
+module
+
+public import NavierStokes.FiniteHeadClass
+public import NavierStokes.CorrectionStep
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public meta import NavierStokes.FiniteHeadClass
+public meta import NavierStokes.CorrectionStep
+public meta import Aesop.BuiltinRules
+public meta import Init.Coe
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Fin.Basic
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Meta
+public meta import Init.Meta.Defs
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Mean composition with the actual signed cross covariance

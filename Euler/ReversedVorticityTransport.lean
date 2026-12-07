@@ -1,5 +1,16 @@
-import Euler.ScalarEulerVorticity
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+
+public import Euler.ScalarEulerVorticity
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+
+@[expose] public section
 
 /-! Nonzero vorticity cannot disappear on an existing reverse-time particle
 trajectory of a Comparator solution. -/
@@ -10,6 +21,7 @@ open Set EulerSmoothLimit EulerMeanCutoffCurl
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 variable {u₀ : Space → Space} {v : Space → ℝ → Space} {p : Space → ℝ → ℝ}
   (h : EulerExistenceAndSmoothnessR3 u₀ v p)

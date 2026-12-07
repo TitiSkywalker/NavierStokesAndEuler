@@ -1,6 +1,18 @@
-import Euler.PacketProfileRegularity
-import Euler.PacketKnownPieceBounds
-import Euler.PacketCylinderTimeUnique
+module
+
+public import Euler.PacketCylinderTimeUnique
+public import Euler.PacketKnownPieceBounds
+public import Euler.PacketProfileRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual field estimates needed to close the recursive packet construction. -/
 

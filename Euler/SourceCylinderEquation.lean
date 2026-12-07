@@ -1,7 +1,26 @@
-import Euler.SourceCylinderForward
-import Euler.SourceCylinderForcing
-import Euler.LpCylinderCoefficientTime
-import Euler.TransverseNormalResidual
+module
+
+public import Euler.LpCylinderCoefficientTime
+public import Euler.SourceCylinderForcing
+public import Euler.SourceCylinderForward
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.TransverseNormalResidual
+
+@[expose] public section
 
 /-!
 # The actual source forward equation on cylinder L²
@@ -31,10 +50,10 @@ variable (period : ℝ) [Fact (0 < period)]
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q.field t x v‖^2)
   (f : C(Icc (0 : ℝ) T,Supported period E S hS)) (a₀ : Supported period U S hS)
 
-private local instance : NormedAddCommGroup (Supported period U S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period U S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period E S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period E S hS) := inferInstance
+local instance : NormedAddCommGroup (Supported period U S hS) := inferInstance
+local instance : NormedSpace ℝ (Supported period U S hS) := inferInstance
+local instance : NormedAddCommGroup (Supported period E S hS) := inferInstance
+local instance : NormedSpace ℝ (Supported period E S hS) := inferInstance
 
 /-- The actual unnormalized coordinate solution; no regularity of a profile g is needed. -/
 def coordinates : C(Icc (0 : ℝ) T,Supported period U S hS) :=

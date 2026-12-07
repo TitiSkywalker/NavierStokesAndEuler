@@ -1,8 +1,24 @@
-import Euler.SmoothTimeFieldComposition
-import Euler.SmoothTimeFieldBilinear
-import Euler.SmoothTimeFieldAlgebra
-import Euler.SmoothTimeFieldTimeJets
-import Euler.SeparatingTimeDerivative
+module
+
+public import Euler.SeparatingTimeDerivative
+public import Euler.SmoothTimeFieldComposition
+public import Euler.SmoothTimeFieldTimeJets
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.SmoothTimeFieldBilinear
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine time product and chain rules for the constructed smooth
 bounded coefficient paths. The closed-interval statements include both
@@ -13,6 +29,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction
 
 open Set EulerVolterraConvolution
 

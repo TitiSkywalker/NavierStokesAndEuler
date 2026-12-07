@@ -1,4 +1,8 @@
-import Euler.HilbertCoerciveGevrey
+module
+
+public import Euler.HilbertCoerciveGevrey
+
+@[expose] public section
 
 /-!
 # Differentiating a genuine frozen-evolution identity

@@ -1,9 +1,27 @@
-import Euler.CylinderBoundedCover
-import Euler.CylinderCoverTensor
-import Euler.BoundedTensorCoordinates
-import Euler.FieldTowerPointwiseGevrey
-import Euler.SmoothTimeFieldJoint
-import Euler.InjectivePathDerivativeWithin
+module
+
+public import Euler.BoundedTensorCoordinates
+public import Euler.SmoothTimeFieldJoint
+public import Euler.CylinderCoverTensor
+public import Euler.CylinderBoundedCover
+public import Euler.FieldTowerPointwiseGevrey
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.InjectivePathDerivativeWithin
+
+@[expose] public section
 
 /-! An actual coherent Sobolev tower gives a smooth bounded coefficient
 on the real cylinder cover, including all spatial jets in the continuous
@@ -31,13 +49,13 @@ def coverBasis : Module.Basis (Fin 4) ℝ LiftTangent :=
 
 variable {P T : ℝ} [Fact (0 < P)] (A : EulerAllOrderCorrectionData.FieldTower P T)
 
-private local instance (q : ℕ) : NormedAddCommGroup (SobolevSpace P q) := inferInstance
-private local instance (q : ℕ) : NormedSpace ℝ (SobolevSpace P q) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup
+local instance (q : ℕ) : NormedAddCommGroup (SobolevSpace P q) := inferInstance
+local instance (q : ℕ) : NormedSpace ℝ (SobolevSpace P q) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangentSpace_FieldTowerSmoothTimeField (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangentSpace_FieldTowerSmoothTimeField (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFinSpace_FieldTowerSmoothTimeField (n : ℕ) : NormedAddCommGroup
     (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFinSpace_FieldTowerSmoothTimeField (n : ℕ) : NormedSpace ℝ
     (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
 
 def boundedCover : C(Icc (0 : ℝ) T, LiftTangent →ᵇ Space) :=

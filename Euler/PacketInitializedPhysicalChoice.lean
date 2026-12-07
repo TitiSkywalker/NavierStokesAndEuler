@@ -1,6 +1,12 @@
-import Euler.PacketInitializedPointwiseChoice
-import Euler.PacketPhysicalFrequencyBounds
-import Euler.PacketContinuousInverse
+module
+
+public import Euler.PacketContinuousInverse
+public import Euler.PacketPhysicalFrequencyBounds
+public import Euler.PacketInitializedPointwiseChoice
+public import Init.Data.Function
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual initialized correction is smaller than every prescribed
 inverse power in every fixed physical C^N norm, uniformly over the full

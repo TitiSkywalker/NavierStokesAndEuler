@@ -1,15 +1,51 @@
-import NavierStokes.ChartScales
-import NavierStokes.GraphCalculus
-import NavierStokes.SlotGeometry
-import NavierStokes.AxisymmetricFields
-import NavierStokes.JetBounds
-import NavierStokes.PhaseCalculus
-import NavierStokes.CoordinateAlgebra
-import NavierStokes.PolarCharts
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+
+public import NavierStokes.CoordinateAlgebra
+public import NavierStokes.GraphCalculus
+public import NavierStokes.PhaseCalculus
+public import NavierStokes.AxisymmetricFields
+public import NavierStokes.ChartScales
+public import NavierStokes.PolarCharts
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import NavierStokes.JetBounds
+public import NavierStokes.SlotGeometry
+
+@[expose] public section
 
 /-!
 # Physical derivatives of the native graph
@@ -26,7 +62,7 @@ open Set Function
 open ProblemStatement
 open scoped ContDiff Topology BigOperators
 
-private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
 abbrev Plane := ℝ × ℝ

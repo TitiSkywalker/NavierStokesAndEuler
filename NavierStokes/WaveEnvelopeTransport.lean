@@ -1,5 +1,28 @@
-import NavierStokes.GaussianTailFlat
-import NavierStokes.CommonCoverClass
+module
+
+public import NavierStokes.CommonCoverClass
+public import NavierStokes.GaussianTailFlat
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+
+@[expose] public section
 
 /-!
 # Source envelopes along an entire common-cover slot path
@@ -17,7 +40,7 @@ open Set Function Filter
 open scoped ContDiff Topology BigOperators
 open CommonCoverSolve CommonCoverClass TorusInverse
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl n
 
 /-- The full padded integration rectangle, including both time endpoints. -/

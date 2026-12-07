@@ -1,7 +1,24 @@
-import Euler.BoundedFieldGramInverse
-import Euler.BoundedInverseGevrey
-import Euler.TimeLpGramGevrey
-import Euler.GevreyFixedShift
+module
+
+public import Euler.BoundedInverseGevrey
+public import Euler.GevreyFixedShift
+public import Euler.TimeLpGramGevrey
+public import Euler.BoundedFieldGramInverse
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual factorial estimates for the uniformly bounded space-time Gram inverse. -/
 
@@ -18,24 +35,24 @@ variable {α K P U E : Type*} [TopologicalSpace α] [TopologicalSpace K] [Compac
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_BoundedFieldGramGevrey : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_BoundedFieldGramGevrey : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_1_BoundedFieldGramGevrey : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_1_BoundedFieldGramGevrey : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] U) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousLinearMapRealId_euler_BoundedFieldGramGevrey : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousLinearMapId_euler_BoundedFieldGramGevrey : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousLinearMapRealId_euler_1_BoundedFieldGramGevrey : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousLinearMapId_euler_1_BoundedFieldGramGevrey : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionContinuousLinearMapRealId_euler_BoundedFieldGramGevrey : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionContinuousLinearMapId_euler_BoundedFieldGramGevrey : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionContinuousLinearMapRealId_euler_1_BoundedFieldGramGevrey : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionContinuousLinearMapId_euler_1_BoundedFieldGramGevrey : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
 
 /-- The actual Gram field has the sharp fixed factorial product bound. -/
 theorem gramPath_bound (Q : P → C(K,α →ᵇ U →L[ℝ] E)) (hQ : ContDiff ℝ ∞ Q)
@@ -52,7 +69,7 @@ theorem gramPath_bound (Q : P → C(K,α →ᵇ U →L[ℝ] E)) (hQ : ContDiff �
   exact (congrArg (fun g : P → C(K,α →ᵇ U →L[ℝ] U) => ‖iteratedFDeriv ℝ n g x‖) hfun).trans_le
     (by simpa only [Nat.add_zero,he] using h)
 
-private theorem cost_bounds (c C : ℝ) (hc : 0 < c) :
+theorem cost_bounds (c C : ℝ) (hc : 0 < c) :
     1 ≤ gramCost c C 1 ∧ c⁻¹*(3*C^2) ≤ gramCost c C 1 ∧ c⁻¹ ≤ gramCost c C 1 := by
   have hi : 0 ≤ c⁻¹ := inv_nonneg.mpr hc.le
   unfold gramCost
@@ -61,10 +78,10 @@ private theorem cost_bounds (c C : ℝ) (hc : 0 < c) :
     linarith
   constructor <;> nlinarith [sq_nonneg C]
 
-private local instance : NormedAddCommGroup C(K,α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ C(K,α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U) →L[ℝ] C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U) →L[ℝ] C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup C(K,α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ C(K,α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U) →L[ℝ] C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U) →L[ℝ] C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
 
 /-- The genuinely constructed inverse has one factorial shift in the uniform time-space norm. -/
 theorem inversePath_gevrey (Q : P → C(K,α →ᵇ U →L[ℝ] E))

@@ -1,7 +1,22 @@
-import Euler.LpCylinderSolutionTranslation
-import Euler.LpCylinderRegularCoefficient
-import Euler.LpCylinderOrbit
-import Euler.LinearDuhamelGevrey
+module
+
+public import Euler.LinearDuhamelGevrey
+public import Euler.LpCylinderOrbit
+public import Euler.LpCylinderRegularCoefficient
+public import Euler.LpCylinderSolutionTranslation
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual fixed-space family for a genuinely regular bounded forward coefficient
@@ -31,17 +46,17 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
   (B : C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V))
   (hB : ContDiff ℝ ∞ (translateCoefficientPath B))
 
-private local instance : NormedRing (V →L[ℝ] V) := inferInstance
-private local instance : NormedRing (Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance instNormedRingContinuousLinearMapRealId_euler_LpCylinderRegularForward : NormedRing (V →L[ℝ] V) := inferInstance
+local instance instNormedRingBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderRegularForward : NormedRing (Space →ᵇ V →L[ℝ] V) := inferInstance
 
-private local instance : NormedAddCommGroup (CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V Ω hΩ) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V Ω hΩ) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularForward : NormedAddCommGroup (CylinderL2 period V) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularForward : NormedSpace ℝ (CylinderL2 period V) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_LpCylinderRegularForward : NormedAddCommGroup (Supported period V Ω hΩ) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRegularForward : NormedSpace ℝ (Supported period V Ω hΩ) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularForward : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRegularForward : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 period V) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpENNRealSubmoduleSupported_LpCylinderRegularForward : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpENNRealSubmoduleSupported_LpCylinderRegularForward : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
 
 /-- The actual multiplication coefficient on the one fixed supported space. -/
 def coefficientFamily (a : LiftTangent) :

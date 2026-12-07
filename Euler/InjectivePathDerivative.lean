@@ -1,4 +1,17 @@
-import Euler.IntegralPathLimit
+module
+
+public import Euler.IntegralPathLimit
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Lifting an actual continuous evolution equation through an injective bounded linear map. -/
 

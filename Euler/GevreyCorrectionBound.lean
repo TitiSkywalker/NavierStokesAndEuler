@@ -1,5 +1,16 @@
-import Euler.GevreyUniformConstants
-import Euler.GevreyRestriction
+module
+
+public import Euler.GevreyUniformConstants
+public import Euler.GevreyRestriction
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual nonlinear correction forcing with explicit constants independent of the derivative cutoff. -/
 

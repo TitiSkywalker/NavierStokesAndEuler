@@ -1,5 +1,16 @@
-import NavierStokes.SmoothMomentRepair
-import Mathlib.Analysis.Calculus.ImplicitContDiff
+module
+
+public import NavierStokes.SmoothMomentRepair
+public import Aesop.BuiltinRules
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+
+@[expose] public section
 
 /-! Smoothness of a continuous quadratic correction branch, including on
 closed parameter sets. The implicit function theorem is applied in the
@@ -11,6 +22,7 @@ open Set Filter Function
 open scoped Topology ContDiff
 
 namespace NavierStokes.SmoothQuadraticBranch
+open scoped Topology ContDiff
 
 variable {P D E : Type*}
   [NormedAddCommGroup P] [NormedSpace ℝ P]
@@ -20,7 +32,7 @@ variable {P D E : Type*}
 open SmoothMomentRepair
 
 /-- The universal quadratic residual in coefficients, debt, and correction. -/
-def residual (z : RepairData E × E) : E :=
+private def residual (z : RepairData E × E) : E :=
   z.1.1.1 z.2 + z.1.1.2 z.2 z.2 - z.1.2
 
 end NavierStokes.SmoothQuadraticBranch

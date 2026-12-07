@@ -1,8 +1,63 @@
-import Euler.FlowEscapeBound
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+
+public import Euler.FlowEscapeBound
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.Tactic.Basic
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.FunProp.Elab
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public meta import Euler.FlowEscapeBound
+public meta import Aesop.BuiltinRules
+public meta import Batteries.Logic
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.Tactics
+public meta import Mathlib.Analysis.Calculus.Deriv.Pow
+public meta import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public meta import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public meta import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public meta import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public meta import Mathlib.Tactic.Basic
+public meta import Mathlib.Tactic.FieldSimp.Lemmas
+public meta import Mathlib.Tactic.FunProp.Elab
+public meta import Mathlib.Analysis.InnerProductSpace.PiL2
+
+@[expose] public section
 
 /-!
 # Finite-energy estimate for the radial homotopy operator
@@ -19,6 +74,7 @@ open Set MeasureTheory Filter
 open scoped ENNReal
 
 namespace Euler.ComparatorBridge
+open scoped ENNReal
 
 local notation "Space" => EuclideanSpace ℝ (Fin 3)
 

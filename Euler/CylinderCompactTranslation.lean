@@ -1,7 +1,32 @@
-import Euler.LpCylinderTranslation
-import Euler.LpDominatedDerivative
-import Euler.IsometricActionCalculus
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Euler.LpDominatedDerivative
+public import Euler.LpCylinderTranslation
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Euler.IsometricActionCalculus
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 /-!
 # Compact smooth fields have actual smooth mixed L² translation orbits
@@ -146,7 +171,7 @@ theorem translation_fderiv (A : CompactField P V) :
       fun a => derivativeBundling (liftMeasure P) (translate P a A.derivative.toLp) :=
   funext (fun a => (A.translation_hasFDerivAt a).fderiv)
 
-private theorem translation_contDiff_aux (n : ℕ) :
+theorem translation_contDiff_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : CompactField P V),
       ContDiff ℝ n (fun a : LiftTangent => translate P a A.toLp) := by
   induction n with

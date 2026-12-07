@@ -1,5 +1,20 @@
-import Euler.CylinderSobolevEmbedding
-import Euler.ClassicalPressureCurl
+module
+
+public import Euler.ClassicalPressureCurl
+public import Euler.CylinderSobolevEmbedding
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual continuous representatives and point evaluation as bounded linear maps on cylinder H3. -/
 

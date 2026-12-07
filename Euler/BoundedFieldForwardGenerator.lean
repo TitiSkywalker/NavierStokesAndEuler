@@ -1,6 +1,20 @@
-import Euler.BoundedFieldGramGevrey
-import Euler.TransverseForwardCoefficientGevrey
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.MeanCoefficientPathJets
+public import Euler.BoundedFieldGramGevrey
+public import Euler.TransverseForwardCoefficientGevrey
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The actual source forward generator in uniform space-time coefficient norm
@@ -24,24 +38,24 @@ variable {α K U E : Type*} [TopologicalSpace α] [TopologicalSpace K] [CompactS
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
 
 /-- The actual projected-forcing coefficient field. -/
 def leftInversePath (c : ℝ) (hc : 0 < c) (Q : C(K,α →ᵇ U →L[ℝ] E))

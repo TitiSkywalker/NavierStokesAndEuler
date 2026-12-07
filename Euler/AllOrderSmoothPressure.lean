@@ -1,5 +1,9 @@
-import Euler.AllOrderPressureCoherence
-import Euler.GraphPressurePotential
+module
+
+public import Euler.GraphPressurePotential
+public import Euler.AllOrderPressureCoherence
+
+@[expose] public section
 
 /-! Smooth actual pressure and graph potentials of the constructed common inviscid correction. -/
 

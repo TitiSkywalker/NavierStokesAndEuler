@@ -1,7 +1,17 @@
-import Euler.SmoothTimeFieldJoint
-import Euler.SmoothTimeSuperposition
-import Euler.SmoothPathTimeJets
-import Euler.BoundedFieldTimeDerivative
+module
+
+public import Euler.BoundedFieldTimeDerivative
+public import Euler.SmoothPathTimeJets
+public import Euler.SmoothTimeFieldJoint
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.SmoothTimeSuperposition
+
+@[expose] public section
 
 /-! A literal time derivative of smooth bounded fields differentiates
 every actual spatial jet, both pointwise and in the uniform field norm. -/
@@ -12,6 +22,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction
 
 open Set EulerVolterraConvolution EulerSmoothPathTimeJets
 
@@ -19,10 +30,10 @@ variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   (T : ℝ) (hT : 0 ≤ T) (A A₁ : SmoothTimeField (Icc (0 : ℝ) T) E V)
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeFieldTimeJets (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeFieldTimeJets (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeFieldTimeJets (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeFieldTimeJets (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 def sliceFamily (x : E) : C(Icc (0 : ℝ) T,V) :=
   A.superposition ((ContinuousLinearMap.const ℝ (Icc (0 : ℝ) T)) x)

@@ -1,6 +1,20 @@
-import Euler.DriftGevreyInviscidEnergyCompactness
-import Euler.CorrectionLimitEquation
-import Euler.InviscidSobolevEvolution
+module
+
+public import Euler.InviscidSobolevEvolution
+public import Euler.CorrectionLimitEquation
+public import Euler.DriftGevreyInviscidEnergyCompactness
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Drift-aware version: Whole-interval inviscid correction retaining quantitative Gevrey bounds and its actual finite-Sobolev pressure equation. -/
 

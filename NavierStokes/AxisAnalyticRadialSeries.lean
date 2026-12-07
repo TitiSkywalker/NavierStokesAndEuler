@@ -1,5 +1,9 @@
-import NavierStokes.AxisAnalyticCoefficients
-import NavierStokes.CauchyRestriction
+module
+
+public import NavierStokes.CauchyRestriction
+public import NavierStokes.AxisAnalyticCoefficients
+
+@[expose] public section
 
 /-! # A convergent radial series in a Banach space of parameter-disk functions -/
 
@@ -11,6 +15,7 @@ open NavierStokes.AxisCoefficientSpace NavierStokes.AxisWeightEstimates
 open NavierStokes.AxisEvaluation NavierStokes.AxisHolomorphic NavierStokes.CauchyRestriction
 
 namespace NavierStokes.AxisJointAnalytic
+open scoped Topology
 
 section Geometric
 

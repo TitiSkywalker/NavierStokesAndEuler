@@ -1,7 +1,26 @@
-import Euler.SmoothTimeField
-import Euler.CompactSupportBoundedPath
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.TangentCone.Prod
+module
+
+public import Euler.CompactSupportBoundedPath
+public import Euler.SmoothTimeField
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.TangentCone.Prod
+
+@[expose] public section
 
 /-! Jointly smooth spatially compact families define smooth time fields.
 The compact support is common to the time slices, so compact joint continuity
@@ -14,6 +33,7 @@ open scoped ContDiff BoundedContinuousFunction Topology
 
 
 namespace EulerCompactSmoothTimeField
+open scoped ContDiff BoundedContinuousFunction Topology
 
 variable {P E V : Type}
   [NormedAddCommGroup P] [NormedSpace ℝ P]
@@ -58,6 +78,7 @@ theorem contDiffOn_spatial_jet {s : Set P} {u : P × E → V}
 end EulerCompactSmoothTimeField
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction Topology
 
 variable {K L E V : Type} [TopologicalSpace K] [CompactSpace K]
   [TopologicalSpace L] [CompactSpace L]
@@ -80,15 +101,16 @@ def reparametrize (A : SmoothTimeField K E V) (r : C(L, K)) : SmoothTimeField L 
 end SmoothTimeField
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction Topology
 
 variable {A E V : Type} [TopologicalSpace A] [CompactSpace A]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_CompactSmoothTimeField (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_CompactSmoothTimeField (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_CompactSmoothTimeField (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_CompactSmoothTimeField (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 /-- Continuous spatial jets with one common compact support yield a bounded
 smooth coefficient path. The support condition on derivatives is derived. -/
@@ -115,6 +137,7 @@ def ofCompactSupportJets (u : A × E → V) (hu : Continuous u)
 end SmoothTimeField
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction Topology
 
 variable {P E V : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup E] [NormedSpace ℝ E]

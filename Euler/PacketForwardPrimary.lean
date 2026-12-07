@@ -1,8 +1,23 @@
-import Euler.PacketPrimaryRegularity
-import Euler.PacketPrimaryParity
-import Euler.PacketTerminalEnvelope
-import Euler.TransversePacketJets
-import Euler.TransversePacketInitialRepresentative
+module
+
+public import Euler.PacketTerminalEnvelope
+public import Euler.TransversePacketJets
+public import Euler.TransversePacketInitialRepresentative
+public import Euler.PacketPrimaryParity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketPrimaryRegularity
+
+@[expose] public section
 
 /-!
 The actual compact-wave primary starting at time zero.  It is the genuine

@@ -1,5 +1,17 @@
-import NavierStokes.WholeDomainStageBounds
-import NavierStokes.ActualCandidateAssembly
+module
+
+public import NavierStokes.WholeDomainStageBounds
+public import NavierStokes.ActualCandidateAssembly
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 noncomputable section
 

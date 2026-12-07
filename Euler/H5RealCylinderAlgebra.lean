@@ -1,5 +1,20 @@
-import Euler.H5CylinderAlgebra
-import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+module
+
+public import Euler.H5CylinderAlgebra
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+
+@[expose] public section
 
 /-! Actual real and scalar-vector cylinder multiplication at every fixed Sobolev order q≥5. -/
 

@@ -1,5 +1,20 @@
-import Euler.ParentPacketScaledBounds
-import Euler.PacketActivationLipschitz
+module
+
+public import Euler.PacketActivationLipschitz
+public import Euler.ParentPacketScaledBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual source coefficient differences retain a factor ell.
 The stationary history sensitivity is linear in these differences, so
@@ -15,10 +30,10 @@ open scoped BoundedContinuousFunction
 variable {J V : Type} [TopologicalSpace J] [CompactSpace J]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_ParentPacketNeighborBounds : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_ParentPacketNeighborBounds : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
 
 theorem derivative_norm_le_of_bound (A : SmoothCoefficientPath J V) (C : ℝ) (hC : 0 ≤ C)
     (hb : ∀ t x, ‖iteratedFDeriv ℝ 1 (A.field t : Space → V) x‖ ≤ C) :

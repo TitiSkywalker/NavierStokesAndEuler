@@ -1,7 +1,36 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Integral.Layercake
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Operations
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+public import Mathlib.MeasureTheory.Integral.Layercake
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.FunProp.Elab
+
+@[expose] public section
 
 /-!
 # The radial majorant of the cutoff commutator
@@ -18,6 +47,7 @@ open Set MeasureTheory
 open scoped ENNReal NNReal
 
 namespace NavierStokesR3.Comparison
+open scoped ENNReal NNReal
 
 open ProblemStatement
 
@@ -39,12 +69,12 @@ theorem radialCommutatorKernel_measurable (R : ℝ) :
     radialCommutatorKernel R 0 = 0 := by
   simp [radialCommutatorKernel]
 
-private theorem kernel_one_le_cube (z : Space) :
+theorem kernel_one_le_cube (z : Space) :
     radialCommutatorKernel 1 z ≤ ‖z‖ ^ (-3 : ℝ) := by
   unfold radialCommutatorKernel
   exact mul_le_of_le_one_right (Real.rpow_nonneg (norm_nonneg _) _) (min_le_right _ _)
 
-private theorem kernel_one_le_square (z : Space) :
+theorem kernel_one_le_square (z : Space) :
     radialCommutatorKernel 1 z ≤ ‖z‖ ^ (-2 : ℝ) := by
   by_cases hz : z = 0
   · simp [hz]
@@ -59,7 +89,7 @@ private theorem kernel_one_le_square (z : Space) :
         _ = ‖z‖ ^ (-3 : ℝ) * ‖z‖ ^ (1 : ℝ) := by rw [Real.rpow_one]
         _ = _ := by rw [← Real.rpow_add hn]; norm_num
 
-private theorem kernel_one_power_le_four (z : Space) :
+theorem kernel_one_power_le_four (z : Space) :
     radialCommutatorKernel 1 z ^ (4 / 3 : ℝ) ≤ ‖z‖ ^ (-4 : ℝ) := by
   calc
     _ ≤ (‖z‖ ^ (-3 : ℝ)) ^ (4 / 3 : ℝ) :=
@@ -67,7 +97,7 @@ private theorem kernel_one_power_le_four (z : Space) :
         (kernel_one_le_cube z) (by norm_num)
     _ = _ := by rw [← Real.rpow_mul (norm_nonneg _)]; norm_num
 
-private theorem kernel_one_power_le_eight_thirds (z : Space) :
+theorem kernel_one_power_le_eight_thirds (z : Space) :
     radialCommutatorKernel 1 z ^ (4 / 3 : ℝ) ≤ ‖z‖ ^ (-(8 / 3) : ℝ) := by
   calc
     _ ≤ (‖z‖ ^ (-2 : ℝ)) ^ (4 / 3 : ℝ) :=
@@ -75,7 +105,7 @@ private theorem kernel_one_power_le_eight_thirds (z : Space) :
         (kernel_one_le_square z) (by norm_num)
     _ = _ := by rw [← Real.rpow_mul (norm_nonneg _)]; norm_num
 
-private theorem levelset_measure_le_ball {f : Space → ℝ} {q t : ℝ}
+theorem levelset_measure_le_ball {f : Space → ℝ} {q t : ℝ}
     (hq : q < 0) (ht : 0 < t) (hf : ∀ z, f z ≤ ‖z‖ ^ q) :
     volume {z | t ≤ f z} ≤ volume (Metric.closedBall (0 : Space) (t ^ q⁻¹)) := by
   apply measure_mono
@@ -89,7 +119,7 @@ private theorem levelset_measure_le_ball {f : Space → ℝ} {q t : ℝ}
   rw [Metric.mem_closedBall, dist_zero_right]
   exact (Real.le_rpow_inv_iff_of_neg hn ht hq).mpr (hz.trans (hf z))
 
-private theorem ball_measure_power (t q : ℝ) (ht : 0 < t) :
+theorem ball_measure_power (t q : ℝ) (ht : 0 < t) :
     volume (Metric.closedBall (0 : Space) (t ^ q)) =
       ENNReal.ofReal (t ^ (q * 3)) * volume (Metric.ball (0 : Space) 1) := by
   rw [Measure.addHaar_closedBall volume (0 : Space) (Real.rpow_nonneg ht.le _)]
@@ -99,7 +129,7 @@ private theorem ball_measure_power (t q : ℝ) (ht : 0 < t) :
   rw [Real.rpow_mul ht.le]
   exact (Real.rpow_natCast (t ^ q) 3).symm
 
-private theorem kernel_one_power_integrable :
+theorem kernel_one_power_integrable :
     Integrable (fun z : Space => radialCommutatorKernel 1 z ^ (4 / 3 : ℝ)) := by
   let f : Space → ℝ := fun z => radialCommutatorKernel 1 z ^ (4 / 3 : ℝ)
   have hm : Measurable f := (radialCommutatorKernel_measurable 1).pow_const _
@@ -171,7 +201,7 @@ theorem radialCommutatorKernel_scale {R : ℝ} (hR : 0 < R) (z : Space) :
   simp only [div_eq_mul_inv]
   field_simp
 
-private theorem kernel_power_scale {R : ℝ} (hR : 0 < R) (z : Space) :
+theorem kernel_power_scale {R : ℝ} (hR : 0 < R) (z : Space) :
     radialCommutatorKernel R z ^ (4 / 3 : ℝ) =
       R ^ (-4 : ℝ) * radialCommutatorKernel 1 (R⁻¹ • z) ^ (4 / 3 : ℝ) := by
   rw [radialCommutatorKernel_scale hR, Real.mul_rpow (Real.rpow_nonneg hR.le _)
@@ -196,7 +226,7 @@ theorem radialCommutatorKernel_memLp {R : ℝ} (hR : 0 < R) :
     abs_of_nonneg (radialCommutatorKernel_nonneg hR _)] using
     radialCommutatorKernel_power_integrable hR
 
-private theorem kernel_power_integral_scale {R : ℝ} (hR : 0 < R) :
+theorem kernel_power_integral_scale {R : ℝ} (hR : 0 < R) :
     (∫ z : Space, radialCommutatorKernel R z ^ (4 / 3 : ℝ)) =
       R ^ (-1 : ℝ) * ∫ z : Space, radialCommutatorKernel 1 z ^ (4 / 3 : ℝ) := by
   have hpow : R ^ (-4 : ℝ) * R ^ (3 : ℕ) = R ^ (-1 : ℝ) := by
@@ -210,7 +240,7 @@ private theorem kernel_power_integral_scale {R : ℝ} (hR : 0 < R) :
   simp only [Space, NavierStokes.ProblemStatement.Space, finrank_euclideanSpace,
     Fintype.card_fin, smul_eq_mul, ← mul_assoc, hpow]
 
-private theorem kernel_lpNorm_formula {R : ℝ} (hR : 0 < R) :
+theorem kernel_lpNorm_formula {R : ℝ} (hR : 0 < R) :
     comparisonLpNorm (4 / 3) (radialCommutatorKernel R) =
       (∫ z : Space, radialCommutatorKernel R z ^ (4 / 3 : ℝ)) ^ (3 / 4 : ℝ) := by
   unfold comparisonLpNorm

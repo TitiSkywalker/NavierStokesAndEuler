@@ -1,11 +1,36 @@
-import Euler.CylinderDirichletRegularity
-import Euler.CylinderActionWords
-import Euler.LpCylinderPathBounds
-import Euler.TransverseFixedSobolev
-import Euler.FixedEvolutionSobolev
-import Euler.CylinderDirichletSobolev
-import Euler.CylinderDirichletTimeBounds
-import Euler.LpCylinderRectangularRegularity
+module
+
+public import Euler.CylinderDirichletTimeBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.CylinderActionWords
+public import Euler.CylinderDirichletRegularity
+public import Euler.CylinderDirichletSobolev
+public import Euler.FixedEvolutionSobolev
+public import Euler.LpCylinderPathBounds
+public import Euler.LpCylinderRectangularRegularity
+public import Euler.TransverseFixedSobolev
+
+@[expose] public section
 
 /-!
 # Actual physical history fields at the same external radius
@@ -31,18 +56,18 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   (D : Coefficients T U E)
 
-private local instance : NormedAddCommGroup (CylinderL2 P U) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P U) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P E) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_CylinderDirichletPhysicalBounds : NormedAddCommGroup (CylinderL2 P U) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_CylinderDirichletPhysicalBounds : NormedSpace ℝ (CylinderL2 P U) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletPhysicalBounds : NormedAddCommGroup (CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletPhysicalBounds : NormedSpace ℝ (CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_CylinderDirichletPhysicalBounds : NormedAddCommGroup (CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_CylinderDirichletPhysicalBounds : NormedSpace ℝ (CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletPhysicalBounds : NormedAddCommGroup (CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletPhysicalBounds : NormedSpace ℝ (CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_CylinderDirichletPhysicalBounds : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_CylinderDirichletPhysicalBounds : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 P U →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletPhysicalBounds : NormedAddCommGroup C(Icc (0 : ℝ) T,CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletPhysicalBounds : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
 
 variable {ι : Type*} [Fintype ι]
   (directions : ι → LiftTangent) (hdir : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)

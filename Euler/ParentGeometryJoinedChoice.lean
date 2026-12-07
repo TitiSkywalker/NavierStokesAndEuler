@@ -1,7 +1,23 @@
-import Euler.ParentUniformJoinedChild
-import Euler.ParentInitializedState
-import Euler.PacketChildLowBounds
-import Euler.PacketInitialExactLimit
+module
+
+public import Euler.ParentUniformJoinedChild
+public import Euler.PacketChildLowBounds
+public import Euler.ParentInitializedState
+public import Euler.PacketInitialExactLimit
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual activation geometry and one uniform frequency comparison
 construct the joined packet, its physical state, and both source errors. -/

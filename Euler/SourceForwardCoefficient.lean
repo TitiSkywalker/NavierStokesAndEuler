@@ -1,4 +1,16 @@
-import Euler.BoundedFieldForwardGenerator
+module
+
+public import Euler.BoundedFieldForwardGenerator
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual source forward coefficient and its translated factorial bounds
@@ -23,24 +35,24 @@ variable {K U E : Type*} [TopologicalSpace K] [CompactSpace K]
   (Q Q₁ : SmoothCoefficientPath K (U →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q.field t x v‖^2)
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (C(K,Space →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,Space →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,Space →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,Space →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,Space →ᵇ U →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,Space →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (C(K,Space →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedSpace ℝ (C(K,Space →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedAddCommGroup (C(K,Space →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,Space →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (C(K,Space →ᵇ U →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,Space →ᵇ U →L[ℝ] U)) := inferInstance
 
 /-- The actual bounded continuous source generator. -/
 def sourceGenerator : C(K,Space →ᵇ U →L[ℝ] U) := generatorPath c hc Q.field Q₁.field hQ

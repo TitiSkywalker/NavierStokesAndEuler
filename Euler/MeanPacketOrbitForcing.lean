@@ -1,6 +1,22 @@
-import Euler.MeanOrbitSmoothL2Field
-import Euler.MeanPacketNonlinearForcing
-import Euler.MeanPacketProvider
+module
+
+public import Euler.MeanOrbitSmoothL2Field
+public import Euler.MeanPacketNonlinearForcing
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.MeanPacketProvider
+
+@[expose] public section
 
 /-!
 # Solved mean fields are actual admissible forcing fields

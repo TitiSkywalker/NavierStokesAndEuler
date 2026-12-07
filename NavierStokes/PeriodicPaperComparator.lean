@@ -1,5 +1,17 @@
-import NavierStokes.PeriodicComparatorSolution
-import NavierStokes.CandidateConsequences
+module
+
+public import NavierStokes.PeriodicComparatorSolution
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import NavierStokes.CandidateConsequences
+
+@[expose] public section
 
 /-!
 # The periodic paper theorem implies the exact comparator statement

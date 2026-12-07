@@ -1,8 +1,22 @@
-import NavierStokes.R3.HeatKernelCancellation
-import NavierStokes.R3.HeatKernelFourier
-import NavierStokes.R3.FourierConvolution
-import NavierStokes.R3.HeatKernelFubini
-import NavierStokes.R3.HeatKernelPairedBound
+module
+
+public import NavierStokes.R3.FourierConvolution
+public import NavierStokes.R3.HeatKernelFubini
+public import NavierStokes.R3.HeatKernelPairedBound
+public import NavierStokes.R3.HeatKernelFourier
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import NavierStokes.R3.HeatKernelCancellation
+
+@[expose] public section
 
 /-!
 # The pressure commutator
@@ -20,15 +34,16 @@ open Set MeasureTheory
 open scoped ENNReal
 
 namespace NavierStokesR3.Comparison
+open scoped ENNReal
 
 open ProblemStatement
 
-private theorem real_smul_as_complex_mul (a : ℝ) (z : ℂ) :
+theorem real_smul_as_complex_mul (a : ℝ) (z : ℂ) :
     a • z = (a : ℂ) * z := by
   rw [Algebra.smul_def]
   rfl
 
-private theorem integrable_real_smul {α : Type*} [MeasurableSpace α]
+theorem integrable_real_smul {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f : α → ℂ} (hf : Integrable f μ) (a : ℝ) :
     Integrable (fun x => a • f x) μ := by
   simpa only [real_smul_as_complex_mul] using hf.const_mul (a : ℂ)

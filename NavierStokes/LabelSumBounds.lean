@@ -1,6 +1,41 @@
-import NavierStokes.PhysicalWaveSum
-import NavierStokes.HarmonicCovariance
-import NavierStokes.PrimaryPulseBounds
+module
+
+public import NavierStokes.PhysicalWaveSum
+public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.HarmonicCovariance
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # Uniform weighted bounds for actual label sums
@@ -16,10 +51,11 @@ open Set Function Filter
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokes.LabelSumBounds
+open scoped ContDiff Topology BigOperators
 
 open WeightedClasses
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl m
 
 variable {ι κ E F G : Type*} {D : Type}
@@ -47,6 +83,7 @@ noncomputable abbrev UniformWaveClass (s : StripData D) (P : ι → ℕ → D �
   UniformClass s (fun l n x => Real.sqrt (s.zeta x) * P l n x) α f
 
 namespace UniformClass
+open scoped ContDiff Topology BigOperators
 
 variable {s : StripData D} {w v : ι → ℕ → D → ℝ} {α β : ℝ}
 variable {f g : ι → ℕ → D → E}
@@ -198,6 +235,7 @@ theorem bilinear_jet_bound (L : E →L[ℝ] F →L[ℝ] G) {U : Set D} (hU : IsO
   exact (h.trans (mul_le_mul_of_nonneg_left hs (norm_nonneg L))).trans_eq (by ring)
 
 namespace UniformClass
+open scoped ContDiff Topology BigOperators
 
 variable {s : StripData D} {w v : ι → ℕ → D → ℝ} {α β : ℝ}
 variable {f : ι → ℕ → D → E} {g : ι → ℕ → D → F}

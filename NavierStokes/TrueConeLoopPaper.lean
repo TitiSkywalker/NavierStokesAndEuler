@@ -1,6 +1,10 @@
-import NavierStokes.TrueConeLoop
-import NavierStokes.FlatPrimitivePaper
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import NavierStokes.TrueConeLoop
+public import NavierStokes.FlatPrimitivePaper
+public import Mathlib.Topology.MetricSpace.Thickening
+
+@[expose] public section
 
 /-! Compact loop data specified on a neighborhood of the closed parameter
 set suffice for the loop construction and its uniform cone margin. -/
@@ -11,6 +15,7 @@ open Set
 open scoped ContDiff
 
 namespace NavierStokes.TrueConeLoopPaper
+open scoped ContDiff
 
 open TrueConeLoop SmoothLoop LoopMoments LoopVariance ConeAlgebra
 

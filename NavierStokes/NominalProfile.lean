@@ -1,13 +1,43 @@
-import NavierStokes.OutgoingDilation
-import NavierStokes.OutgoingHistories
-import NavierStokes.NaturalEntrance
-import NavierStokes.ReferencePath
-import NavierStokes.ShapeTransition
-import NavierStokes.FiveProfileMoments
-import NavierStokes.TransitionRamp
-import NavierStokes.HeatedOutgoing
-import NavierStokes.ActivationContinuation
-import NavierStokes.ExtendedHeatedOutgoing
+module
+
+public import NavierStokes.ShapeTransition
+public import NavierStokes.FiveProfileMoments
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.ExtendedHeatedOutgoing
+public import NavierStokes.ActivationContinuation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.OutgoingDilation
+public import NavierStokes.ReferencePath
+public import NavierStokes.TransitionRamp
+
+@[expose] public section
 
 /-!
 # A common witness for nominal-profile assembly
@@ -25,6 +55,7 @@ open scoped Topology ContDiff BigOperators
 open NavierStokes.OutgoingProfile
 
 namespace NavierStokes.NominalProfile
+open scoped Topology ContDiff BigOperators
 
 abbrev Point := ℝ × ℝ
 abbrev Field := Point → ℝ
@@ -58,6 +89,7 @@ structure AxisStage (F : Profile) where
   chosenNatural : NaturalEntrance.EntranceProfile preparation.inputs scale normalization
 
 namespace AxisStage
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} (A : AxisStage F)
 
@@ -523,6 +555,7 @@ structure Controls {F : Profile} (A : AxisStage F) where
   shapeTime_pos : 0 < shapeTime
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -737,6 +770,7 @@ theorem regularDensity_integrable {D : ProfileHistories.RadialDomain}
   (ProfileHistories.radial_slice_intervalIntegrable D (regularDensity_smooth P i) hp).1
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -897,6 +931,7 @@ theorem outgoing_prefix_smooth (F : Profile) {r : ℝ} (hr : r ≤ 1) :
   · exact (((idealAmplitude_smooth F).pow 2).div_const 2).mul contDiff_const
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -934,6 +969,7 @@ theorem splice_smoothOn {V : Set Point} (hV : IsOpen V) {r b : ℝ} (hr : 0 < r)
     exact splice_outer _ _ hq
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1056,6 +1092,7 @@ theorem correction_smoothAt {n : ℕ} (P : FiveProfileMoments.Patch)
     ((FiveProfileMoments.bump_contDiff P i).contDiffAt.comp p contDiffAt_fst)
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1219,6 +1256,7 @@ theorem moments_dilate (R : ℝ) (hR : 0 < R) (U E : Field) (X eta : ℝ) :
   simpa only [abs_of_pos hR, smul_eq_mul] using density_dilate R hR U E eta hx.1 i
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1313,6 +1351,7 @@ theorem outgoing_manuscript_rows (F : Profile) {r : ℝ} (hr : 0 ≤ r) (hr1 : r
     F.E_ideal eta hx.1 (hx.2.trans hr1), idealU, idealE, idealAmplitude]
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1455,6 +1494,7 @@ end Controls
 /-! ## The actual smooth profiles and their canonical pressure -/
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1555,6 +1595,7 @@ theorem halfKernel_eq (E : Field) (eta x : ℝ) :
   rw [div_div, mul_comm x 2]
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1598,6 +1639,7 @@ theorem physical_band_in_parameterInterval {eta : ℝ} (hη : eta ∈ Icc (-1 : 
   constructor <;> linarith [hη.1, hη.2]
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1730,6 +1772,7 @@ theorem global_integral_replace_renormalized {f g b : ℝ → ℝ} {a : ℝ} (ha
     rw [tail x hx]
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1855,6 +1898,7 @@ structure FiveMomentCertificate (U E : Field) (powerH : ℝ → ℝ) (P0 eta : �
   pressure_datum : P0 = -(∫ x in Ioi 0, halfKernel E eta x)
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1933,6 +1977,7 @@ theorem heated_pressure_after {B : ℝ} (w : HeatedOutgoing.CompensationWitness 
 end Controls
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -1969,6 +2014,7 @@ end Controls
 /-! ## One ordinary smooth extension of the same physical nominal profile -/
 
 namespace Controls
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} {A : AxisStage F} (c : Controls A)
 
@@ -2144,6 +2190,7 @@ structure Witness (F : Profile) where
   debt_small : ∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F controls.debt eta
 
 namespace Witness
+open scoped Topology ContDiff BigOperators
 
 variable {F : Profile} (W : Witness F)
 

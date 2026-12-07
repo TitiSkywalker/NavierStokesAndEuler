@@ -1,5 +1,11 @@
-import Euler.PacketInitializedFlowAndShear
-import Euler.PhysicalChildSourceBound
+module
+
+public import Euler.PhysicalChildSourceBound
+public import Euler.PacketInitializedFlowAndShear
+public import Init.Data.Function
+public import Init.Prelude
+
+@[expose] public section
 
 /-! One actual initialized correction simultaneously satisfies the
 global shear/Hessian estimates and the source C*=10(s+2) child-label

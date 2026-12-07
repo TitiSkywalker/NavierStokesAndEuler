@@ -1,4 +1,18 @@
-import Euler.MeanCoefficientTime
+module
+
+public import Euler.MeanCoefficientTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine matrix-frame identities induce the operator identities used by the mean inverse. -/
 
@@ -10,8 +24,8 @@ open MeasureTheory InnerProductSpace Set EulerSmoothLimit EulerMeanSolenoidal
   EulerLiftedPressure
 open scoped BoundedContinuousFunction NNReal
 
-private local instance : NormedAddCommGroup Field := inferInstance
-private local instance : NormedSpace ℝ Field := inferInstance
+local instance instNormedAddCommGroupField_MeanCoefficientFrame : NormedAddCommGroup Field := inferInstance
+local instance instNormedSpaceRealField_MeanCoefficientFrame : NormedSpace ℝ Field := inferInstance
 
 def adjointField (A : Field) : Field :=
   (ContinuousLinearMap.adjoint.toContinuousLinearEquiv.toContinuousLinearMap

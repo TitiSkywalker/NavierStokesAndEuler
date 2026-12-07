@@ -1,9 +1,35 @@
-import NavierStokes.ActualPrimaryCoherence
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualBaseResidual
-import NavierStokes.MeanStageRegularity
-import NavierStokes.WaveStateRegularity
-import NavierStokes.RankStateCoherence
+module
+
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.RankStateCoherence
+public import NavierStokes.ActualPrimaryCoherence
+public import NavierStokes.ActualPrimaryCovariance
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import NavierStokes.MeanStageRegularity
+public import NavierStokes.WaveStateRegularity
+
+@[expose] public section
 
 /-!
 # Coherence of the literal initialized state

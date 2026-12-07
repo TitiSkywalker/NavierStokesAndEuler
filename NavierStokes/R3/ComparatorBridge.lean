@@ -1,6 +1,25 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.ComparatorR3Bridge
-import NavierStokes.CompactSpatialForceDecay
+module
+
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.CompactSpatialForceDecay
+public import NavierStokes.ComparatorR3Bridge
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Tactic.CancelDenoms.Core
+
+@[expose] public section
 
 /-!
 # The full whole-space candidate implies the comparator statement
@@ -16,6 +35,7 @@ open Set MeasureTheory
 open scoped ContDiff
 
 namespace NavierStokesR3
+open scoped ContDiff
 
 open ProblemStatement NavierStokes.ComparatorBridge
 

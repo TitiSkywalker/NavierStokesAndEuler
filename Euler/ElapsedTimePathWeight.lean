@@ -1,7 +1,23 @@
-import Euler.ElapsedTimePathNaturality
-import Euler.CylinderTimePrecomposition
-import Euler.SmoothCoefficientTimeRestriction
-import Euler.LpCylinderTimeWeight
+module
+
+public import Euler.SmoothCoefficientTimeRestriction
+public import Euler.LpCylinderTimeWeight
+public import Euler.ElapsedTimePathNaturality
+public import Euler.CylinderTimePrecomposition
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Profile normalization across the history/forward junction

@@ -1,5 +1,18 @@
-import Euler.CorrectionEnergyData
-import Euler.TimeLpSubintervalBound
+module
+
+public import Euler.TimeLpSubintervalBound
+public import Euler.CorrectionEnergyData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Continuous scalar majorants derived from actual coefficient budgets and actual nonlinear time fields. -/
 

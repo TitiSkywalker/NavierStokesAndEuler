@@ -1,4 +1,8 @@
-import NavierStokes.R3.H3Comparison
+module
+
+public import NavierStokes.R3.H3Comparison
+
+@[expose] public section
 
 /-! # L² product limits used in Sobolev energy comparison -/
 
@@ -8,6 +12,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokesR3.H3Comparison
+open scoped Topology ContDiff
 
 open NavierStokes.ProblemStatement
 

@@ -1,18 +1,44 @@
-import NavierStokes.ActualCandidateConstruction
-import NavierStokes.InitialPhysicalData
-import NavierStokes.ActualPhysicalStageBounds
-import NavierStokes.GermCandidateAssembly
-import NavierStokes.ActualValidBandWaves
-import NavierStokes.ActualMeanExterior
-import NavierStokes.ActualPhysicalPrefixFields
-import NavierStokes.ActualStageEstimates
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualCurrentParticularAssembly
-import NavierStokes.GluedStageEstimates
-import NavierStokes.ActualSignedWaveData
-import NavierStokes.CurrentSignedCurl
-import NavierStokes.ActualSignedPhysicalCoherence
-import NavierStokes.GermEndpointInputs
+module
+
+public import NavierStokes.ActualCandidateConstruction
+public import NavierStokes.ActualMeanExterior
+public import NavierStokes.ActualCurrentParticularAssembly
+public import NavierStokes.ActualSignedPhysicalCoherence
+public import NavierStokes.GermEndpointInputs
+public import NavierStokes.ActualSignedWaveData
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.ActualPhysicalPrefixFields
+public import NavierStokes.ActualPhysicalStageBounds
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualStageEstimates
+public import NavierStokes.ActualValidBandWaves
+public import NavierStokes.CurrentSignedCurl
+public import NavierStokes.GermCandidateAssembly
+public import NavierStokes.GluedStageEstimates
+public import NavierStokes.InitialPhysicalData
+
+@[expose] public section
 
 /-!
 # Literal physical data for the actual candidate

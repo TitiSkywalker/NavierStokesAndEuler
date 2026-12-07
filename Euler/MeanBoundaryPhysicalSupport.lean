@@ -1,4 +1,20 @@
-import Euler.MeanScaledCutoff
+module
+
+public import Euler.MeanScaledCutoff
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual initial support in physical-label coordinates for the mean boundary operator. -/
 

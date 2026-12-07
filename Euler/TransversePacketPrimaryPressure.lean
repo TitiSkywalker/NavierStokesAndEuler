@@ -1,8 +1,26 @@
-import Euler.TransversePacketPrimaryField
-import Euler.CylinderScalarAverage
-import Euler.CylinderScalarParity
-import Euler.PacketCylinderPressureLocality
-import Euler.TransversePacketJets
+module
+
+public import Euler.CylinderScalarParity
+public import Euler.TransversePacketJets
+public import Euler.PacketCylinderPressureLocality
+public import Euler.TransversePacketPrimaryField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.CylinderScalarAverage
+
+@[expose] public section
 
 /-! The primary pressure is the actual mean-zero angular primitive of the
 normal residual.  Its field satisfies the homogeneous packet equation. -/

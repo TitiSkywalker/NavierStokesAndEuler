@@ -1,6 +1,26 @@
-import Euler.TransversePacketLocalHistory
-import Euler.TransversePacketHistoryPressure
-import Euler.TransversePacketProvider
+module
+
+public import Euler.TransversePacketProvider
+public import Euler.TransversePacketHistoryPressure
+public import Euler.TransversePacketLocalHistory
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The history trace matches the actual forward transverse solve

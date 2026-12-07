@@ -1,4 +1,11 @@
-import Euler.TransverseVariationalOperator
+module
+
+public import Euler.TransverseVariationalOperator
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Coercive operator transport between Hilbert models

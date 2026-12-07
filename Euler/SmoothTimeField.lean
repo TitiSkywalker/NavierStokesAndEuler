@@ -1,4 +1,23 @@
-import Euler.SmoothPathSuperposition
+module
+
+public import Euler.SmoothPathSuperposition
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Smooth bounded fields on a general real normed domain, with actual
 spatial jets continuous in the uniform time-path norm. This extends the
@@ -19,20 +38,21 @@ structure SmoothTimeField (K E V : Type u) [TopologicalSpace K] [CompactSpace K]
   jet_eq : ∀ n t x, jet n t x = iteratedFDeriv ℝ n (field t : E → V) x
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction
 
 variable {K E V W : Type u} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
   [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-private local instance : NormedAddCommGroup (E →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (E →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup (E →ᵇ W) := inferInstance
-private local instance : NormedSpace ℝ (E →ᵇ W) := inferInstance
-private local instance : NormedAddCommGroup (E →ᵇ (E →L[ℝ] V)) := inferInstance
-private local instance : NormedSpace ℝ (E →ᵇ (E →L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance : NormedAddCommGroup (E →ᵇ V) := inferInstance
+local instance : NormedSpace ℝ (E →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup (E →ᵇ W) := inferInstance
+local instance : NormedSpace ℝ (E →ᵇ W) := inferInstance
+local instance : NormedAddCommGroup (E →ᵇ (E →L[ℝ] V)) := inferInstance
+local instance : NormedSpace ℝ (E →ᵇ (E →L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeField (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeField (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 def mapPath (L : V →L[ℝ] W) : C(K,E →ᵇ V) →L[ℝ] C(K,E →ᵇ W) :=
   (L.compLeftContinuousBounded E).compLeftContinuous ℝ K
@@ -79,6 +99,7 @@ def derivative (A : SmoothTimeField K E V) : SmoothTimeField K E (E →L[ℝ] V)
 end SmoothTimeField
 
 namespace EulerMeanCoefficients.SmoothCoefficientPath
+open scoped ContDiff BoundedContinuousFunction
 
 open EulerSmoothLimit
 

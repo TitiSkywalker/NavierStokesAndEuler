@@ -1,8 +1,37 @@
-import NavierStokes.GaussianEnvelope
-import NavierStokes.SmoothCutoffs
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.WeightedClasses
-import NavierStokes.PhysicalGraphBounds
+module
+
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PhysicalGraphBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.WeightedClasses
+public import NavierStokes.WeightedRadialPrimitive
+
+@[expose] public section
 
 /-!
 # The actual Gaussian slot-cutoff errors
@@ -19,7 +48,7 @@ namespace NavierStokes.GaussianTailFlat
 open Set Filter Function
 open scoped ContDiff Topology BigOperators
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl m
 
 /-- The fixed profile has plateau radius `1/5` and support radius `1/3`. -/

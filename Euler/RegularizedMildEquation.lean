@@ -1,5 +1,19 @@
-import Euler.HeatRegularizedPaths
-import Euler.SobolevHeatDerivativeCommutation
+module
+
+public import Euler.HeatRegularizedPaths
+public import Euler.SobolevHeatDerivativeCommutation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine heat regularizations of the constructed mild solution satisfy the differentiated heat equation. -/
 

@@ -1,5 +1,20 @@
-import Euler.TransversePacketHistoryPressure
-import Euler.TransversePacketPressureParity
+module
+
+public import Euler.TransversePacketHistoryPressure
+public import Euler.TransversePacketPressureParity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Joint parity of the actual source history inverse and its normalized pressure. -/
 

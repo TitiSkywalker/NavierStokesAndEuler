@@ -1,4 +1,21 @@
-import Euler.OrdinaryEulerEndpoint
+module
+
+public import Euler.OrdinaryEulerEndpoint
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! The maximal positive horizon of a fixed ordinary Euler datum.
 Existence below the supremum and failure above it follow from restriction;

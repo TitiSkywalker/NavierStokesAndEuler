@@ -1,6 +1,21 @@
-import Euler.CoefficientCostMonotone
-import Euler.PacketInitializedCanonicalRadius
-import Euler.PacketParentTransverseCosts
+module
+
+public import Euler.CoefficientCostMonotone
+public import Euler.PacketParentTransverseCosts
+public import Euler.PacketInitializedCanonicalRadius
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Polynomial formulas for the fixed-order inverse and for a common
 source-radius envelope. No target radius, forcing amplitude or grade

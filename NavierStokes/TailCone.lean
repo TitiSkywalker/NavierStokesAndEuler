@@ -1,11 +1,37 @@
-import NavierStokes.ReleaseMoments
-import NavierStokes.CorrectedPulseAmplitude
-import NavierStokes.FuturePressureBounds
-import NavierStokes.UniformCone
-import NavierStokes.CoordinateAlgebra
-import NavierStokes.OutgoingHistories
-import NavierStokes.CorrectedPressureBounds
-import NavierStokes.PulseCone
+module
+
+public import NavierStokes.CoordinateAlgebra
+public import NavierStokes.ReleaseMoments
+public import NavierStokes.CorrectedPressureBounds
+public import NavierStokes.PulseCone
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.CorrectedPulseAmplitude
+public import NavierStokes.FuturePressureBounds
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.UniformCone
+
+@[expose] public section
 
 /-!
 # The actual outgoing tail and its cone estimates
@@ -24,6 +50,7 @@ open NavierStokes.AngularMomentReset NavierStokes.UniformAngularReset
 open NavierStokes.TailEnergyBounds
 
 namespace NavierStokes.TailCone
+open scoped Topology ContDiff
 
 theorem initialLag_ge_half_lambda (d : TailData) : d.core.lam / 2 ≤ initialLag d := by
   have hd : 0 < 1 - d.core.lam := by linarith [d.core.lam_lt]

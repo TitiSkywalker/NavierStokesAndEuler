@@ -1,14 +1,40 @@
-import NavierStokes.FlatPrimitiveFactor
-import NavierStokes.ParametricFlatFactor
-import NavierStokes.UniformCone
-import NavierStokes.TransportPrimitive
-import NavierStokes.WeightedClasses
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
-import Mathlib.Tactic.GCongr
+module
+
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.UniformCone
+public import NavierStokes.WeightedClasses
+public import NavierStokes.ParametricFlatFactor
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.EReal.Inv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.Tactic.GCongr
+public import NavierStokes.FlatPrimitiveFactor
+
+@[expose] public section
 
 /-!
 # Uniform flat-weight estimates for radial primitives
@@ -26,7 +52,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff BigOperators
 open FlatCutoff
 
-private theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   le_of_lt (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top n))
 
 def delta (L x : ℝ) : ℝ := min 1 (min x (L - x))
@@ -575,7 +601,7 @@ theorem cutoff_finiteJet_bound (a b : ℝ) (χ : ℝ → ℝ) (hχ : ContDiff �
     _ ≤ C j' := hb j' z.1 hz
     _ ≤ ∑ k, C k := hCj
 
-private theorem iteratedFDeriv_eq_of_eventuallyEq
+theorem iteratedFDeriv_eq_of_eventuallyEq
     {f g : ℝ × E → V} {z : ℝ × E} (h : f =ᶠ[𝓝 z] g) (j : ℕ) :
     iteratedFDeriv ℝ j f z = iteratedFDeriv ℝ j g z := by
   have hw : f =ᶠ[𝓝[Set.univ] z] g := by simpa only [nhdsWithin_univ] using h

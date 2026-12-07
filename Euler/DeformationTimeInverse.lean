@@ -1,5 +1,15 @@
-import Euler.PacketNormalTimeMap
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+module
+
+public import Euler.PacketNormalTimeMap
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+
+@[expose] public section
 
 /-! Genuine time derivatives of the inverse deformation and its transported normal. -/
 
@@ -9,8 +19,8 @@ namespace EulerDeformationTime
 
 open Set ContinuousLinearMap EulerSmoothLimit
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
 
 def inverseUnit (F G : Space →L[ℝ] Space)
     (hFG : F.comp G = ContinuousLinearMap.id ℝ Space)

@@ -1,6 +1,17 @@
-import Euler.ContinuousGramAcceleration
-import Euler.ContinuousGramGevrey
-import Euler.ContinuousAccelerationForcing
+module
+
+public import Euler.ContinuousAccelerationForcing
+public import Euler.ContinuousGramAcceleration
+public import Euler.ContinuousGramGevrey
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Uniform-time regularity of actual acceleration

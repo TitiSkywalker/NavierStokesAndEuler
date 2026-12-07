@@ -1,6 +1,27 @@
-import Euler.PacketScaledRay
-import Euler.PacketMovingVelocity
-import Euler.PacketScaledVelocityAlgebra
+module
+
+public import Euler.PacketScaledVelocityAlgebra
+public import Euler.PacketMovingVelocity
+public import Euler.PacketScaledRay
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 The actual projected velocity equation after the source scaling, with its

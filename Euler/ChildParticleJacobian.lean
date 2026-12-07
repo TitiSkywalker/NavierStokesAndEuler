@@ -1,5 +1,17 @@
-import Euler.ChildParticleTime
-import Mathlib.LinearAlgebra.Determinant
+module
+
+public import Euler.ChildParticleTime
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.LinearAlgebra.Determinant
+
+@[expose] public section
 
 /-! Exact Jacobian composition for the child displacement. -/
 

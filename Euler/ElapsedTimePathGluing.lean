@@ -1,5 +1,22 @@
-import Euler.PacketMatchingFamily
-import Euler.PacketShiftedTimeGluing
+module
+
+public import Euler.PacketMatchingFamily
+public import Euler.PacketShiftedTimeGluing
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Joining an actual history with a forward elapsed-time path

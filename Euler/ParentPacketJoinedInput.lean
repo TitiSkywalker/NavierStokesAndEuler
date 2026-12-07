@@ -1,6 +1,21 @@
-import Euler.ParentPacketRestriction
-import Euler.PacketParentPhysicalBudgets
-import Euler.PacketCommonRadius
+module
+
+public import Euler.PacketParentPhysicalBudgets
+public import Euler.PacketCommonRadius
+public import Euler.ParentPacketRestriction
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual parent fields and the physical tangent growth estimate supply
 the complete joined-packet input at one common radius. The history

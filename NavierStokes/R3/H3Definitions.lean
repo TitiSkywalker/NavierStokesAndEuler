@@ -1,5 +1,16 @@
-import NavierStokes.PeriodicSobolev
-import NavierStokes.R3.ProblemStatement
+module
+
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.PeriodicSobolev
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! # Derivative H³ norms on Euclidean three-space
 
@@ -14,6 +25,7 @@ open Set MeasureTheory
 open scoped BigOperators ContDiff
 
 namespace NavierStokesR3.H3Embedding
+open scoped BigOperators ContDiff
 
 open NavierStokes.ProblemStatement NavierStokes.PeriodicIntegration
 

@@ -1,4 +1,14 @@
-import Euler.AnglePrimitiveTranslation
+module
+
+public import Euler.AnglePrimitiveTranslation
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The normalized angular primitive reverses joint reflection parity. -/
 

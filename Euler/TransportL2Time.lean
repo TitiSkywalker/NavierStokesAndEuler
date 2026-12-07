@@ -1,5 +1,17 @@
-import Euler.SobolevMetricTransport
-import Euler.TimeLpMultiplier
+module
+
+public import Euler.TimeLpMultiplier
+public import Euler.SobolevMetricTransport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Genuine time-continuous transport operators at the H¹→L² metric-energy level. -/
 

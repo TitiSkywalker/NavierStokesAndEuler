@@ -1,7 +1,23 @@
-import Euler.MeanStrongEstimates
-import Euler.ContinuousGramAcceleration
-import Euler.TimeH1ContinuousDerivative
-import Euler.TimeH1Reconstruction
+module
+
+public import Euler.TimeH1ContinuousDerivative
+public import Euler.TimeH1Reconstruction
+public import Euler.ContinuousGramAcceleration
+public import Euler.MeanStrongEstimates
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Continuous acceleration and classical time derivatives for the mean inverse
@@ -22,9 +38,9 @@ open Set MeasureTheory InnerProductSpace ContinuousLinearMap EulerTimeLp
   EulerContinuousGramAcceleration
 
 -- Fix the Hilbert-space instances before forming continuous operator paths.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
 
 variable {T : ℝ} {hT : 0 ≤ T}
   {FInv F F₁ : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)}

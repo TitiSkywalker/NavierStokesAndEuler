@@ -1,5 +1,25 @@
-import Euler.LpSupportedSubspace
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+
+public import Euler.LpSupportedSubspace
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+
+@[expose] public section
 
 /-!
 # Rectangular coefficient fields acting on actual spatial L²
@@ -21,16 +41,16 @@ variable {α E F : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace
   [SecondCountableTopology α] (μ : Measure α)
   [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ (E →L[ℝ] F)) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ (E →L[ℝ] F)) := inferInstance
-private local instance : NormedAddCommGroup (Lp E 2 μ) := inferInstance
-private local instance : NormedSpace ℝ (Lp E 2 μ) := inferInstance
-private local instance : NormedAddCommGroup (Lp F 2 μ) := inferInstance
-private local instance : NormedSpace ℝ (Lp F 2 μ) := inferInstance
-private local instance : NormedAddCommGroup (Lp E 2 μ →L[ℝ] Lp F 2 μ) := inferInstance
-private local instance : NormedSpace ℝ (Lp E 2 μ →L[ℝ] Lp F 2 μ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LpOperatorField : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LpOperatorField : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousLinearMapRealId_euler_LpOperatorField : NormedAddCommGroup (α →ᵇ (E →L[ℝ] F)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousLinearMapId_euler_LpOperatorField : NormedSpace ℝ (α →ᵇ (E →L[ℝ] F)) := inferInstance
+local instance : NormedAddCommGroup (Lp E 2 μ) := inferInstance
+local instance : NormedSpace ℝ (Lp E 2 μ) := inferInstance
+local instance : NormedAddCommGroup (Lp F 2 μ) := inferInstance
+local instance : NormedSpace ℝ (Lp F 2 μ) := inferInstance
+local instance : NormedAddCommGroup (Lp E 2 μ →L[ℝ] Lp F 2 μ) := inferInstance
+local instance : NormedSpace ℝ (Lp E 2 μ →L[ℝ] Lp F 2 μ) := inferInstance
 
 /-- Literal coefficient application is genuinely square integrable. -/
 theorem apply_memLp (A : α →ᵇ (E →L[ℝ] F)) (u : Lp E 2 μ) :

@@ -1,6 +1,24 @@
-import Euler.LpCylinderTranslation
-import Euler.LpBochnerRealization
-import Mathlib.MeasureTheory.Function.LpSeminorm.Prod
+module
+
+public import Euler.LpBochnerRealization
+public import Euler.LpCylinderTranslation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Prod
+
+@[expose] public section
 
 /-! The genuine constant-angle embedding of ordinary spatial L² into cylinder L². -/
 

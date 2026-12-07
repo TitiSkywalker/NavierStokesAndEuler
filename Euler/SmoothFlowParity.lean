@@ -1,5 +1,15 @@
-import Euler.SmoothBanachFlow
-import Mathlib.Algebra.Group.EvenFunction
+module
+
+public import Euler.SmoothBanachFlow
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Algebra.Group.EvenFunction
+
+@[expose] public section
 
 /-! Odd prescribed velocity gives an odd actual Picard flow and inverse.
 The symmetry is proved by uniqueness of the genuine ODE solution. -/

@@ -1,5 +1,22 @@
-import Euler.PacketPrimaryScaling
-import Euler.PacketGraphHessian
+module
+
+public import Euler.PacketGraphHessian
+public import Euler.PacketPrimaryScaling
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The leading pressure tensor of the actual joined primary.  Both angular
 derivatives below are derivatives of its constructed scalar pressure. -/

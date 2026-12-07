@@ -1,5 +1,15 @@
-import Euler.PacketTerminalPrimaryFields
-import Euler.PacketPrimaryGradeBounds
+module
+
+public import Euler.PacketPrimaryGradeBounds
+public import Euler.PacketTerminalPrimaryFields
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal compact terminal wave initializes the mean-time packet budget. -/
 

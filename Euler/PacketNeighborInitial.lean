@@ -1,5 +1,18 @@
-import Euler.PacketInitialGeometry
-import Euler.TransverseHistoryLipschitz
+module
+
+public import Euler.PacketInitialGeometry
+public import Euler.TransverseHistoryLipschitz
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The actual fixed-terminal history estimate controls the scaled neighbor

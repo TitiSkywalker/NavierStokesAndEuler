@@ -1,4 +1,31 @@
-import NavierStokes.TerminalEdgeFactor
+module
+
+public import NavierStokes.TerminalEdgeFactor
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # The first slow-order stress at the terminal edge
@@ -17,6 +44,8 @@ open NavierStokes.OutgoingTail NavierStokes.TerminalStress
 open NavierStokes.TerminalEdgeFactor
 
 namespace NavierStokes.SlowFirstOrderEdge
+open scoped Topology ContDiff
+open scoped BigOperators
 
 noncomputable def beta (d : TailData) (η : ℝ) : ℝ :=
   (2 * CoordinateAlgebra.D d.h * η * profileChi d η -

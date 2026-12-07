@@ -1,4 +1,16 @@
-import Euler.SobolevCoefficientPressure
+module
+
+public import Euler.SobolevCoefficientPressure
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Exact resolvent identities for the actual coercive pressure operators on complete Sobolev spaces. -/
 

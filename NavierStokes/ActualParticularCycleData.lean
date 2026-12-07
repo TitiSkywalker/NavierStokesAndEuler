@@ -1,9 +1,29 @@
-import NavierStokes.ActualCycleAssembly
-import NavierStokes.ActualParticularMeanGain
-import NavierStokes.ActualCycleCoherence
-import NavierStokes.ActualCyclePeriodicity
-import NavierStokes.ActualParticularDynamics
-import NavierStokes.ActualParticularGaussian
+module
+
+public import NavierStokes.ActualParticularDynamics
+public import NavierStokes.ActualParticularGaussian
+public import NavierStokes.ActualParticularMeanGain
+public import NavierStokes.ActualCycleAssembly
+public import NavierStokes.ActualCycleCoherence
+public import NavierStokes.ActualCyclePeriodicity
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Particular-wave data for the actual correction cycle

@@ -1,4 +1,19 @@
-import Euler.PacketWithinStage
+module
+
+public import Euler.PacketWithinStage
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Ray control for the genuine within-interval packet equations. -/
 

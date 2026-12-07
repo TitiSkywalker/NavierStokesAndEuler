@@ -1,7 +1,29 @@
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.PhysicalResidualNaturality
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.SubcoverPeriodicity
+module
+
+public import NavierStokes.SubcoverPeriodicity
+public import NavierStokes.ActualParticularStageControls
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.ActualInitialCoherence
+public import NavierStokes.PhysicalResidualNaturality
+
+@[expose] public section
 
 /-!
 # Native reference data from the actual common-cover state
@@ -104,7 +126,7 @@ theorem associatedContext_frame (B n : ℕ) :
       CommonBaseContext.radialFrequency, PhysicalResidualBridge.ScaledGraph.radial,
       PhysicalResidualBridge.commonGraph, GraphCalculus.radialSpeed, RadialPullback.radialJacobian, PhysicalGraphBounds.radialDirection, TorusInverse.vector, StateReindex.vector, ParticularWaveBounds.reindexVector,
       PhysicalResidualNaturality.associatedToLift_apply]
-    rfl
+    all_goals rfl
   · funext x
     simp [HarmonicResidual.contextFrame, commonContext, CommonBaseContext.context,
       CommonBaseContext.operators, CorrectionState.graphOperators, ChartScales.epsilon,

@@ -1,9 +1,61 @@
-import Euler.WeakTimeContinuity
-import Euler.CurlTimeDerivative
-import Euler.CompactPressurePairing
-import Euler.LpSmoothField
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Euler.WeakTimeContinuity
+public import Euler.CompactPressurePairing
+public import Euler.CurlTimeDerivative
+public import Euler.LpSmoothField
+public import Aesop.BuiltinRules
+public import Aesop.Main
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public meta import Euler.WeakTimeContinuity
+public meta import Euler.CompactPressurePairing
+public meta import Euler.CurlTimeDerivative
+public meta import Euler.LpSmoothField
+public meta import Aesop.BuiltinRules
+public meta import Aesop.Main
+public meta import Init.BinderPredicates
+public meta import Init.Core
+public meta import Init.Data.Function
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.Order.Lemmas
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.Tactics
+public meta import Mathlib.Analysis.Calculus.ParametricIntegral
+public meta import Mathlib.Analysis.InnerProductSpace.Calculus
+
+@[expose] public section
 
 /-!
 # The Euler equation tested against compact vector fields
@@ -19,6 +71,7 @@ open Set Filter MeasureTheory EulerSmoothLimit
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
@@ -131,6 +184,7 @@ theorem velocity_solenoidal_test_pairing_hasDerivAt
 end Euler.EulerExistenceAndSmoothnessR3
 
 namespace Euler.ComparatorBridge
+open scoped ContDiff Topology
 
 open EulerLpTranslation EulerMeanSolenoidal
 

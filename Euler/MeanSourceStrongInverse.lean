@@ -1,6 +1,19 @@
-import Euler.MeanSourceVariationalInverse
-import Euler.MeanStrongInverse
-import Euler.MeanBoundaryPhysicalSupport
+module
+
+public import Euler.MeanBoundaryPhysicalSupport
+public import Euler.MeanStrongInverse
+public import Euler.MeanSourceVariationalInverse
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual strong mean inverse under the manuscript's spatial hypotheses. -/
 

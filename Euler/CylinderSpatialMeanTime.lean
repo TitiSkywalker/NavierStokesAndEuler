@@ -1,7 +1,19 @@
-import Euler.CylinderSpatialMeanPath
-import Euler.CylinderSpatialMeanRepresentative
-import Euler.CylinderTimeRegularity
-import Euler.MeanSmoothRepresentative
+module
+
+public import Euler.MeanSmoothRepresentative
+public import Euler.CylinderSpatialMeanPath
+public import Euler.CylinderSpatialMeanRepresentative
+public import Euler.CylinderTimeRegularity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal angular mean of a solved cylinder path is an actual smooth spatial L² path. -/
 

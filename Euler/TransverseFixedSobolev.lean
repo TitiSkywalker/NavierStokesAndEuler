@@ -1,8 +1,26 @@
-import Euler.TransverseGevreyInverse
-import Euler.FixedEvolutionRegularity
-import Euler.ParameterSobolevTensorInverse
-import Euler.ParameterSobolevProductGevrey
-import Euler.ParameterSobolevLinear
+module
+
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.ParameterSobolevTensorInverse
+public import Euler.TransverseGevreyInverse
+public import Euler.FixedEvolutionRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.ParameterSobolevLinear
+
+@[expose] public section
 
 /-!
 # Same-radius fixed-Sobolev estimates for the actual transverse history

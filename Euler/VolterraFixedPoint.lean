@@ -1,5 +1,23 @@
-import Euler.VolterraConvolution
-import Mathlib.Topology.MetricSpace.Contracting
+module
+
+public import Euler.VolterraConvolution
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Topology.MetricSpace.Contracting
+
+@[expose] public section
 
 /-! Banach's theorem applied to the actual singular Volterra integral on continuous paths. -/
 

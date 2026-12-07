@@ -1,5 +1,9 @@
-import Euler.CorrectionAssemblyParity
-import Euler.CorrectionAssemblyReconstruction
+module
+
+public import Euler.CorrectionAssemblyParity
+public import Euler.CorrectionAssemblyReconstruction
+
+@[expose] public section
 
 /-! Pointwise parity and canonical normalization of the assembled actual pressure. -/
 

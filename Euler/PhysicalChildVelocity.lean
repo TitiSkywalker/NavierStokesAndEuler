@@ -1,5 +1,16 @@
-import Euler.PhysicalChildParent
-import Euler.ParentPacketPhysicalCoefficients
+module
+
+public import Euler.ParentPacketPhysicalCoefficients
+public import Euler.PhysicalChildParent
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The constructed child particle velocity is the Eulerian pushforward
 of the actual graph velocity. The normalized packet formula follows

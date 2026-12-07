@@ -1,5 +1,19 @@
-import Euler.CoefficientPathSmooth
-import Euler.SobolevOperatorCoordinates
+module
+
+public import Euler.SobolevOperatorCoordinates
+public import Euler.CoefficientPathSmooth
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The constructed coefficient jets act continuously in operator norm
 on every finite cylinder Sobolev space. -/
@@ -16,10 +30,10 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CoefficientPathSobolev : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_CoefficientPathSobolev : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_CoefficientPathSobolev : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_CoefficientPathSobolev : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable (P : ℝ) [Fact (0 < P)]
   (A : C(K, Space →ᵇ Space →L[ℝ] Space))
@@ -70,7 +84,7 @@ theorem sobolevOperator_derivative_comp (q : ℕ) (t : K) (i : Fin 4) :
   intro u
   exact sobolevOperator_derivative P A hA q t i u
 
-private theorem sobolevOperator_continuous_aux (q : ℕ) :
+theorem sobolevOperator_continuous_aux (q : ℕ) :
     ∀ (A : C(K, Space →ᵇ Space →L[ℝ] Space))
       (hA : ContDiff ℝ ∞ (translateCoefficientPath A)),
       Continuous (fun t => sobolevOperator P A hA q t) := by

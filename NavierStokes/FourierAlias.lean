@@ -1,9 +1,28 @@
-import NavierStokes.TransportPrimitive
-import NavierStokes.SmoothFourierData
-import NavierStokes.ParametricTorusInverse
-import NavierStokes.ChartScales
-import NavierStokes.Flatness
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+module
+
+public import NavierStokes.Flatness
+public import NavierStokes.ChartScales
+public import NavierStokes.ParametricTorusInverse
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import NavierStokes.SmoothFourierData
+public import NavierStokes.TransportPrimitive
+
+@[expose] public section
 
 /-!
 # Exact radial aliases and Fourier suppression
@@ -18,6 +37,7 @@ open Set Function Filter MeasureTheory
 open scoped ContDiff Interval Topology BigOperators
 
 namespace NavierStokes.FourierAlias
+open scoped ContDiff Interval Topology BigOperators
 
 open TorusInverse
 

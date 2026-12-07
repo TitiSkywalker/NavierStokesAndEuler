@@ -1,5 +1,19 @@
-import Euler.PacketFiniteParity
-import Euler.PacketCylinderRecursiveAdmissibility
+module
+
+public import Euler.PacketFiniteParity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketCylinderRecursiveAdmissibility
+
+@[expose] public section
 
 /-! Oddness of actual cylinder paths is preserved by scalar multiplication,
 time identification, and multiplication by an even matrix coefficient. -/

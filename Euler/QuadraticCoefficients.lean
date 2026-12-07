@@ -1,4 +1,19 @@
-import Euler.QuadraticSource
+module
+
+public import Euler.QuadraticSource
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! Continuous coefficient data for the correction source, with proved uniform ball bounds. -/
 

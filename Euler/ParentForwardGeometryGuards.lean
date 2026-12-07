@@ -1,6 +1,21 @@
-import Euler.PacketForwardGeometryData
-import Euler.ParentPacketNeighborBounds
-import Euler.PacketSourceScaleGuards
+module
+
+public import Euler.PacketSourceScaleGuards
+public import Euler.PacketForwardGeometryData
+public import Euler.ParentPacketNeighborBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The literal numerical scale guards also initialize the zero-history
 amplification stage. Its new ray and velocity start exactly in the old

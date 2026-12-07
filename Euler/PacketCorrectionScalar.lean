@@ -1,5 +1,22 @@
-import Euler.PacketCorrectionConstants
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import Euler.PacketCorrectionConstants
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Real.Sqrt
+
+@[expose] public section
 
 /-! Explicit scalar choices for the actual drift-aware correction budget.
 The error target is exp(-sqrt X), with X=k^ϑ in the source construction. -/

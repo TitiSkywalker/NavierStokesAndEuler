@@ -1,4 +1,20 @@
-import Euler.CylinderGraphRealization
+module
+
+public import Euler.CylinderGraphRealization
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Restriction to a fixed continuous phase graph preserves time continuity
 in actual spatial L². The proof uses the uniform trace estimate for differences. -/

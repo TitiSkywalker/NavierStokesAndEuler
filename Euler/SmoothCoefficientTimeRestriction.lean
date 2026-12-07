@@ -1,5 +1,20 @@
-import Euler.MeanCoefficientPathJets
-import Euler.ParameterSobolevLinear
+module
+
+public import Euler.MeanCoefficientPathJets
+public import Euler.ParameterSobolevLinear
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Restricting the time parameter of genuine smooth coefficient fields
@@ -21,10 +36,10 @@ variable {K L V : Type*} [TopologicalSpace K] [CompactSpace K]
   [TopologicalSpace L] [CompactSpace L]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_SmoothCoefficientTimeRestriction : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_SmoothCoefficientTimeRestriction : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] V)) := inferInstance
 
 namespace SmoothCoefficientPath
 

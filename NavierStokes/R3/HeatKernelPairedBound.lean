@@ -1,7 +1,23 @@
-import NavierStokes.R3.HeatKernelCancellation
-import NavierStokes.R3.HeatKernelTimeBound
-import NavierStokes.R3.RadialKernelBounds
-import NavierStokes.R3.PairedKernelBound
+module
+
+public import NavierStokes.R3.HeatKernelCancellation
+public import NavierStokes.R3.PairedKernelBound
+public import NavierStokes.R3.RadialKernelBounds
+public import NavierStokes.R3.HeatKernelTimeBound
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The paired estimate for the heat commutator kernel
@@ -18,6 +34,7 @@ open Set MeasureTheory
 open scoped ENNReal
 
 namespace NavierStokesR3.Comparison
+open scoped ENNReal
 
 open ProblemStatement
 

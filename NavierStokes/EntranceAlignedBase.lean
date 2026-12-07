@@ -1,8 +1,42 @@
-import NavierStokes.ConstructedSlowBase
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.FirstOrderBaseEdge
-import NavierStokes.ZerothStressIdentity
-import NavierStokes.LeadingStressWeights
+module
+
+public import NavierStokes.ZerothStressIdentity
+public import NavierStokes.LeadingStressWeights
+public import NavierStokes.ConstructedSlowBase
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Batteries.Tactic.SeqFocus
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Std.Data.DTreeMap.Internal.Balancing
+public import NavierStokes.FirstOrderBaseEdge
+public import NavierStokes.ModulatedProfileAssembly
+
+@[expose] public section
 
 /-!
 # A slow base whose cutoffs are aligned with the natural entrance
@@ -19,6 +53,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.EntranceAlignedBase
+open scoped Topology ContDiff BigOperators
 
 open GlobalSlowProfiles AssembledSlowBase
 

@@ -1,4 +1,22 @@
-import NavierStokes.PositiveTimeSignedData
+module
+
+public import NavierStokes.PositiveTimeSignedData
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Support and local smoothness of the actual signed copy family
@@ -17,13 +35,13 @@ open Set Function Filter ProblemStatement CorrectionInitialization
 open CorrectionInitialization.ActualPrimary PhysicalWaveSum PhysicalCopyBounds
 open scoped Topology ContDiff
 
-private theorem gate_zeroCopies {H : ℕ} {K : Type*} :
+theorem gate_zeroCopies {H : ℕ} {K : Type*} :
     PositiveTimeCopyFamily.gate
       (DependentSignedPhysicalFamily.zeroCopies : CopyFamily H K) =
         DependentSignedPhysicalFamily.zeroCopies := by
   simp only [PositiveTimeCopyFamily.gate, DependentSignedPhysicalFamily.zeroCopies, ite_self]
 
-private theorem gate_copyAt {H : ℕ} {K : Type*}
+theorem gate_copyAt {H : ℕ} {K : Type*}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
     (L : BandLabel) :
@@ -34,13 +52,13 @@ private theorem gate_copyAt {H : ℕ} {K : Type*}
   · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
   · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL, gate_zeroCopies]
 
-private theorem gate_diagonal {H : ℕ} {K : Type*}
+theorem gate_diagonal {H : ℕ} {K : Type*}
     (f : BandLabel → CopyFamily H K) :
     PositiveTimeCopyFamily.gate (DependentSignedPhysicalFamily.diagonal f) =
       DependentSignedPhysicalFamily.diagonal
         (fun L => PositiveTimeCopyFamily.gate (f L)) := rfl
 
-private theorem gate_assembled {H : ℕ} {K : Type*}
+theorem gate_assembled {H : ℕ} {K : Type*}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K) :
     PositiveTimeCopyFamily.gate (f.assembled copies) =
@@ -51,7 +69,7 @@ private theorem gate_assembled {H : ℕ} {K : Type*}
   funext L
   exact gate_copyAt f copies L
 
-private theorem gated_assembled_support {H : ℕ} {K : Type*}
+theorem gated_assembled_support {H : ℕ} {K : Type*}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
     {a b h r Z : ℝ} {gap : ℕ}
@@ -62,7 +80,7 @@ private theorem gated_assembled_support {H : ℕ} {K : Type*}
   rw [gate_assembled]
   exact DependentSignedPhysicalFamily.diagonalSupport _ (f.branchSupport _ hs)
 
-private theorem gated_assembled_smooth {H : ℕ} {K : Type*}
+theorem gated_assembled_smooth {H : ℕ} {K : Type*}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
     {a h r : ℝ}

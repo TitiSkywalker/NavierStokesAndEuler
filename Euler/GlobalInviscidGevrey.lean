@@ -1,6 +1,10 @@
-import Euler.GevreyInviscidEnergyCompactness
-import Euler.CorrectionLimitEquation
-import Euler.InviscidSobolevEvolution
+module
+
+public import Euler.InviscidSobolevEvolution
+public import Euler.CorrectionLimitEquation
+public import Euler.GevreyInviscidEnergyCompactness
+
+@[expose] public section
 
 /-! Whole-interval inviscid correction retaining quantitative Gevrey bounds and its actual finite-Sobolev pressure equation. -/
 

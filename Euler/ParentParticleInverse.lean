@@ -1,6 +1,23 @@
-import Euler.ParentNormalizedGeometry
-import Euler.ParentPacketRestriction
-import Euler.FlowL2Transport
+module
+
+public import Euler.ParentPacketRestriction
+public import Euler.ParentNormalizedGeometry
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+public import Euler.FlowL2Transport
+
+@[expose] public section
 
 /-! The inverse carried by the physical particle map. Preservation of
 volume follows from the actual determinant, and both time restriction

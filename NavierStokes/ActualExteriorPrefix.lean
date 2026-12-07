@@ -1,7 +1,22 @@
-import NavierStokes.ActualCycleResidualBounds
-import NavierStokes.MixedDiagonalResidual
-import NavierStokes.TailGaugePotential
-import NavierStokes.PhysicalCurlCovariance
+module
+
+public import NavierStokes.MixedDiagonalResidual
+public import NavierStokes.ActualCycleResidualBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import NavierStokes.PhysicalCurlCovariance
+public import NavierStokes.TailGaugePotential
+
+@[expose] public section
 
 /-!
 # Exterior identities for the actual finite physical prefixes

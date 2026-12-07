@@ -1,9 +1,36 @@
-import NavierStokes.TransportPrimitive
-import NavierStokes.FourierAlias
-import NavierStokes.RadialPullback
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+
+public import NavierStokes.FourierAlias
+public import NavierStokes.RadialPullback
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import NavierStokes.TransportPrimitive
+
+@[expose] public section
 
 /-!
 # Pressure and divergence reconstruction with the exact compactification error
@@ -19,6 +46,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff Interval
 
 namespace NavierStokes.PressureStream
+open scoped Topology ContDiff Interval
 
 open TransportPrimitive
 

@@ -1,9 +1,43 @@
-import NavierStokes.OutgoingSchedule
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.ParametricFlatFactor
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import NavierStokes.OutgoingSchedule
+public import NavierStokes.ParametricFlatFactor
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Std.Data.DTreeMap.Internal.Operations
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import NavierStokes.SmoothParameterIntegral
+
+@[expose] public section
 
 /-!
 # The explicit shape transition and its reset-prefix debts
@@ -19,6 +53,7 @@ open Set Filter MeasureTheory Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.ShapeTransition
+open scoped Topology ContDiff BigOperators
 
 noncomputable def logShape (eta : ℝ) : ℝ := Real.log (OutgoingSchedule.shape eta)
 
@@ -471,7 +506,7 @@ theorem shapeField_jet_bound {Xi C T X B K : ℝ} (hXi : 0 < Xi) (hC : 0 < C)
 
 /-! ## Actual compact integrals and their parameter jets -/
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
 theorem partial_jet_continuous {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (n : ℕ) :

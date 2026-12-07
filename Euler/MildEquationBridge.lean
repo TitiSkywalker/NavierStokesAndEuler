@@ -1,5 +1,22 @@
-import Euler.DuhamelEquation
-import Euler.SobolevHeatVolterra
+module
+
+public import Euler.SobolevHeatVolterra
+public import Euler.DuhamelEquation
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The constructed gained-derivative heat fixed point satisfies the actual differential PDE in L². -/
 

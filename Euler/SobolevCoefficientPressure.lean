@@ -1,5 +1,20 @@
-import Euler.CylinderSobolevOperators
-import Euler.H6Pressure
+module
+
+public import Euler.H6Pressure
+public import Euler.CylinderSobolevOperators
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual coefficient multiplication and the coercive projected pressure inverse as Sobolev CLMs. -/
 

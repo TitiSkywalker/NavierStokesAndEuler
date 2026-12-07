@@ -1,5 +1,18 @@
-import Euler.ParameterSobolevLinear
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.ParameterSobolevLinear
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.OperatorGevreyCalculus
+
+@[expose] public section
 
 /-!
 # Multiplication preserves the radius of genuine fixed-Sobolev word blocks

@@ -1,6 +1,17 @@
-import Euler.ContinuousPathComposition
-import Euler.TransverseGramPath
-import Euler.TransverseStrongEstimates
+module
+
+public import Euler.ContinuousPathComposition
+public import Euler.TransverseStrongEstimates
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.TransverseGramPath
+
+@[expose] public section
 
 /-!
 # Genuine inverse Gram calculus in the uniform time norm

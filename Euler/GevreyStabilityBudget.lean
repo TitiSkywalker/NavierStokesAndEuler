@@ -1,6 +1,25 @@
-import Euler.ViscosityCauchy
-import Euler.CorrectionEnergyData
-import Euler.CorrectionLowerData
+module
+
+public import Euler.ViscosityCauchy
+public import Euler.CorrectionLowerData
+public import Euler.CorrectionEnergyData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+
+@[expose] public section
 
 /-! The already-proved Gevrey budgets supply every actual vanishing-viscosity stability budget. -/
 

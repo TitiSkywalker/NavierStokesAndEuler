@@ -1,4 +1,18 @@
-import Euler.ParentPacketSourceData
+module
+
+public import Euler.ParentPacketSourceData
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The coefficient factory agrees with the physical velocity gradient
 and pressure Hessian. The only matching data are the literal Lagrangian

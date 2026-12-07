@@ -1,8 +1,42 @@
-import NavierStokes.HarmonicResidual
-import NavierStokes.ErrorHarmonics
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.CopyAngularInvariance
-import NavierStokes.SignedWaveUpdate
+module
+
+public import NavierStokes.HarmonicResidual
+public import NavierStokes.SignedWaveUpdate
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.AC
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import NavierStokes.CopyAngularInvariance
+public import NavierStokes.ErrorHarmonics
+public import NavierStokes.ParticularWaveBounds
+
+@[expose] public section
 
 /-!
 # Actual particular-wave assembly
@@ -444,14 +478,14 @@ theorem principal_invariant (ε K : ℝ) (hR : Invariant θ R)
     (hr : Invariant θ Vr) (hθ : Invariant θ Vθ) (hz : Invariant θ Vz)
     (hf : Invariant θ Vf) (hΦ : AffinePhase θ m Φ)
     (ha : Invariant θ a) (hp : Invariant θ p) :
-    Invariant θ (principal ε K R F G Vr Vθ Vz Vf Φ a p) := by
+    Invariant θ (LinearWaveResidual.principal ε K R F G Vr Vθ Vz Vf Φ a p) := by
   have hN := phaseNormal_invariant hR hr hθ hz hΦ
   intro x t
   have hsh : shear R F G Vr a (x + t • θ) = shear R F G Vr a x := by
     simp only [shear, hF x t, hR x t, ha x t,
       hF.along hr x t, hG.along hr x t]
   funext i
-  simp only [principal, hsh, hN x t, ha x t, hp x t, (ha.component i).along hf x t]
+  simp only [LinearWaveResidual.principal, hsh, hN x t, ha x t, hp x t, (ha.component i).along hf x t]
 
 theorem remainder_invariant (ε K : ℝ) (hR : Invariant θ R) (hb : Invariant θ b)
     (hF : Invariant θ F) (hG : Invariant θ G)

@@ -1,6 +1,29 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketTailProductBounds
-import Euler.PacketConvolutionBounds
+module
+
+public import Euler.PacketConvolutionBounds
+public import Euler.PacketResidualTailFields
+public import Euler.PacketTailProductBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The complete nonlinear tail is bounded using its actual finite convolution. -/
 

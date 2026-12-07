@@ -1,5 +1,16 @@
-import Euler.PacketCorrectionMetric
-import Euler.PacketFieldTower
+module
+
+public import Euler.PacketFieldTower
+public import Euler.PacketCorrectionMetric
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual all-order correction data from the source deformation and two
 prescribed packet fields. No correction solution or energy budget is assumed. -/

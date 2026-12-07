@@ -1,4 +1,10 @@
-import NavierStokes.PeriodicPaperTheorem
-import NavierStokes.LocalAngularGrowth
-import NavierStokes.LocalPaperHeat
-import NavierStokes.PaperAdditionalResults
+module
+
+public import NavierStokes.PeriodicPaperTheorem
+public import NavierStokes.PaperAdditionalResults
+public import NavierStokes.LocalAngularGrowth
+public import NavierStokes.LocalPaperHeat
+
+@[expose] public section
+
+

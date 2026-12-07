@@ -1,6 +1,15 @@
-import Euler.PacketForwardUniformProfiles
-import Euler.PacketForwardPrimaryBounds
-import Euler.PacketProfileBudgetTimeChange
+module
+
+public import Euler.PacketProfileBudgetTimeChange
+public import Euler.PacketForwardPrimaryBounds
+public import Euler.PacketForwardUniformProfiles
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! All-grade bounds for the actual zero-history source recursion, initialized
 by the literal compact periodic wave.  Every later forcing and solution is

@@ -1,5 +1,14 @@
-import Euler.BaseStaticEuler
-import Euler.BaseEulerUniform
+module
+
+public import Euler.BaseEulerUniform
+public import Euler.BaseStaticEuler
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! A single positive time and a single label bound work for every
 compact base datum with |β|≤1. The parent, inverse and Euler evolution
@@ -11,7 +20,7 @@ namespace EulerBaseDatum
 
 open Set EulerSmoothLimit EulerParentPacketFrames
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+local instance instFactLtRealOfNat_euler_BaseEulerInput : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 
 def solutionTime : ℝ :=
   EulerStaticEuler.baseTime 1 uniformL2Amplitude 1024 uniformL2Amplitude_nonneg (by norm_num)

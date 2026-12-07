@@ -1,7 +1,24 @@
-import Euler.LpSupportedMultiplier
-import Euler.LpTranslation
-import Euler.MeanCoefficientPath
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import Euler.LpSupportedMultiplier
+public import Euler.LpTranslation
+public import Euler.MeanCoefficientPath
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Topology.MetricSpace.Thickening
+
+@[expose] public section
 
 /-!
 # Actual spatial translations between supported L² spaces

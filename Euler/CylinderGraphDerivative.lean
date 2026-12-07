@@ -1,4 +1,8 @@
-import Euler.CylinderGraphAffine
+module
+
+public import Euler.CylinderGraphAffine
+
+@[expose] public section
 
 /-! A genuine cylinder L² time derivative, together with its genuine angular
 derivative, remains a genuine spatial L² derivative on every fixed phase graph. -/

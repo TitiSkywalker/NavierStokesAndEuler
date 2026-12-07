@@ -1,14 +1,43 @@
-import NavierStokes.AxisCoefficientSpace
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
-import Mathlib.Tactic.GCongr
+module
+
+public import NavierStokes.AxisCoefficientSpace
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Data.EReal.Inv
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Tactic.GCongr
+
+@[expose] public section
 
 /-!
 # Evaluation of the complete axis coefficient space
@@ -25,6 +54,7 @@ open scoped Topology ContDiff BigOperators
 open NavierStokes.AxisCoefficientSpace NavierStokes.AxisWeightEstimates
 
 namespace NavierStokes.AxisEvaluation
+open scoped Topology ContDiff BigOperators
 
 def polynomialJet (n k : ℕ) (Y : ℝ) : ℝ :=
   (n.descFactorial k : ℝ) * Y ^ (n - k)

@@ -1,5 +1,25 @@
-import Euler.PacketInductionScales
-import Euler.PacketLowBoundPropagation
+module
+
+public import Euler.PacketInductionScales
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Euler.PacketLowBoundPropagation
+
+@[expose] public section
 
 /-! Pointwise and partial-sum consequences of the one global scale
 choice, ready for a finite-prefix packet induction. -/

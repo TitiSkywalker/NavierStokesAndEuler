@@ -1,10 +1,26 @@
-import Euler.ComparatorEvolutionIdentification
-import Euler.ComparatorLocalCompactVorticity
-import Euler.ComparatorTruncationFamily
-import Euler.ComparatorUniformSpatialJets
-import Euler.DivCurlTensorRecovery
-import Euler.CompactVorticityTimeUpgrade
-import Euler.CompactProjectedEulerLaw
+module
+
+public import Euler.ComparatorUniformSpatialJets
+public import Euler.DivCurlTensorRecovery
+public import Euler.ComparatorLocalCompactVorticity
+public import Euler.CompactProjectedEulerLaw
+public import Euler.ComparatorEvolutionIdentification
+public import Euler.CompactVorticityTimeUpgrade
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.ComparatorTruncationFamily
+
+@[expose] public section
 
 /-!
 # The concrete local Comparator-to-development conversion

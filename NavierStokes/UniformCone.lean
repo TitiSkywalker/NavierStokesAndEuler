@@ -1,6 +1,29 @@
-import NavierStokes.ConeAlgebra
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import NavierStokes.ConeAlgebra
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.Bound
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.Topology.Order.Compact
+
+@[expose] public section
 
 /-!
 # Compact-family uniformity and stability of the stress cone
@@ -19,7 +42,7 @@ namespace NavierStokes.UniformCone
 
 variable {X : Type*} [TopologicalSpace X]
 
-private theorem continuousOn_max {K : Set X} {f g : X → ℝ}
+theorem continuousOn_max {K : Set X} {f g : X → ℝ}
     (hf : ContinuousOn f K) (hg : ContinuousOn g K) :
     ContinuousOn (fun x => max (f x) (g x)) K :=
   continuous_max.comp_continuousOn (hf.prodMk hg)

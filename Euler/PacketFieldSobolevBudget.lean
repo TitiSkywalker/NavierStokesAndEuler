@@ -1,5 +1,34 @@
-import Euler.PacketFieldSobolev
-import Euler.PacketTailBound
+module
+
+public import Euler.PacketTailBound
+public import Euler.PacketFieldSobolev
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual packet word bounds give the finite weighted Sobolev budgets
 used by the nonlinear correction, with no change to the spatial radius. -/
@@ -72,7 +101,7 @@ theorem weight_majorant_one (ρ R : ℝ) (n : ℕ) :
     _ = R*((weight ρ n*majorant R 0 n)*((n+1 : ℕ) : ℝ)^2) := by ring
     _ = _ := by rw [weight_majorant_zero]
 
-private theorem half_square_sum_identity (N : ℕ) :
+theorem half_square_sum_identity (N : ℕ) :
     (∑ n ∈ range N, (1/2 : ℝ)^n*((n+1 : ℕ) : ℝ)^2) +
       (2*(N : ℝ)^2+8*(N : ℝ)+12)*(1/2 : ℝ)^N = 12 := by
   induction N with

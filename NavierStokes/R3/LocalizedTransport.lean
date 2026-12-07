@@ -1,4 +1,24 @@
-import NavierStokes.R3.CompactEnergy
+module
+
+public import NavierStokes.R3.CompactEnergy
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.CancelDenoms.Core
+
+@[expose] public section
 
 /-!
 # Transport and pressure with a compact spatial weight
@@ -14,12 +34,13 @@ open Set Filter MeasureTheory Function
 open scoped Topology BigOperators ContDiff InnerProductSpace
 
 namespace NavierStokesR3.LocalizedDifferenceEnergy
+open scoped Topology BigOperators ContDiff InnerProductSpace
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)
 open NavierStokes.PeriodicUniqueness
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+private theorem nat_le_infty_LocalizedTransport (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
 /-- The divergence of a scalar-weighted vector field. -/

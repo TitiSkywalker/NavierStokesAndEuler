@@ -1,5 +1,9 @@
-import Euler.AllOrderCorrectionBudget
-import Euler.GevreyStabilityBudget
+module
+
+public import Euler.AllOrderCorrectionBudget
+public import Euler.GevreyStabilityBudget
+
+@[expose] public section
 
 /-! One concrete stability budget compares every finite realization of the same prescribed data. -/
 

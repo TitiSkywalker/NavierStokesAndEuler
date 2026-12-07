@@ -1,5 +1,18 @@
-import Euler.ElapsedTimePathGluing
-import Euler.LpCylinderPaths
+module
+
+public import Euler.LpCylinderPaths
+public import Euler.ElapsedTimePathGluing
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Bounded spatial maps and mixed derivative words commute with the actual elapsed-time join. -/
 

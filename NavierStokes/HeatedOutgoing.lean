@@ -1,6 +1,37 @@
-import NavierStokes.OutgoingDilation
-import NavierStokes.ParametricTerminalCompensation
-import NavierStokes.HeatProfileExtension
+module
+
+public import NavierStokes.HeatProfileExtension
+public import NavierStokes.ParametricTerminalCompensation
+public import NavierStokes.OutgoingDilation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+
+@[expose] public section
 
 /-!
 # The physical heat continuation with exact terminal compensation
@@ -18,6 +49,7 @@ open NavierStokes.OutgoingProfile (Profile)
 open NavierStokes.OutgoingDilation (switchRadius patchRadius patchRatio compensationPatch shapedPatchAmplitude)
 
 namespace NavierStokes.HeatedOutgoing
+open scoped ContDiff Topology BigOperators
 
 abbrev Coeff := TerminalCompensation.Coeff
 
@@ -291,6 +323,7 @@ structure CompensationWitness (F : Profile) (XR C : ℝ) where
       (patchRadius F XR) (shapedPatchAmplitude F eta) (coefficients eta) X
 
 namespace CompensationWitness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : CompensationWitness F XR C)
 
@@ -403,6 +436,7 @@ theorem entrance_before_patch (F : Profile) (XR : ℝ) (hXR : 0 < XR) : XR < pat
   simpa only [mul_one] using mul_lt_mul_of_pos_left he hXR
 
 namespace CompensationWitness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : CompensationWitness F XR C)
 
@@ -565,6 +599,7 @@ theorem Pi_exp (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta y : ℝ) :
   simp_rw [canonicalKernel_comp_exp]
 
 namespace CompensationWitness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : CompensationWitness F XR C)
 
@@ -638,6 +673,7 @@ theorem E_eventual_heat (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : �
   rw [E_full_switch F XR c eta X hXR hX (by linarith), OutgoingTail.tailShape_late F.data hlate, mul_one]
 
 namespace CompensationWitness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : CompensationWitness F XR C)
 

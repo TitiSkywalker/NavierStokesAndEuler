@@ -1,4 +1,14 @@
-import Euler.AngleMeanZeroPrimitive
+module
+
+public import Euler.AngleMeanZeroPrimitive
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The mean of a genuine derivative of a periodic field is zero. -/
 

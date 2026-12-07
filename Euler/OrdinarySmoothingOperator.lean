@@ -1,7 +1,24 @@
-import Euler.OrdinarySobolevTower
-import Euler.OrdinaryEulerUniqueness
-import Euler.OrdinaryFieldScaling
-import Mathlib.Analysis.Normed.Operator.Banach
+module
+
+public import Euler.OrdinaryFieldScaling
+public import Euler.OrdinaryEulerUniqueness
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Euler.OrdinarySobolevTower
+public import Mathlib.Analysis.Normed.Operator.Banach
+
+@[expose] public section
 
 /-! Actual smooth regularizers of ordinary solenoidal L². Their maps
 into every complete Sobolev space are bounded by the closed graph
@@ -17,7 +34,7 @@ open Set Filter MeasureTheory InnerProductSpace ContinuousLinearMap EulerSmoothL
   EulerParameterWordGevrey EulerSmoothSobolev Finset
 open scoped ContDiff Topology
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_OrdinarySmoothingOperator : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 structure SmoothingOperator where
   op : L2 →L[ℝ] L2
@@ -36,7 +53,7 @@ def field (u : L2) : SmoothL2Field Space := smoothL2Field (S.op u) (S.smooth u)
 
 @[simp] theorem field_toLp (u : L2) : (S.field u).toLp=S.op u := smoothL2Field_toLp _ _
 
-private theorem valueOperator_ordinary (q : ℕ) (u : L2) (hu : SmoothOrbit u) :
+theorem valueOperator_ordinary (q : ℕ) (u : L2) (hu : SmoothOrbit u) :
     valueOperator 1 q (ordinarySobolev q u hu)=ordinaryLift u :=
   ordinarySobolev_value q u hu
 

@@ -1,5 +1,16 @@
-import Euler.TransversePacketHistoryData
-import Euler.SmoothCoefficientTimeRestriction
+module
+
+public import Euler.SmoothCoefficientTimeRestriction
+public import Euler.TransversePacketHistoryData
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Actual source data on the history and forward time intervals
@@ -20,10 +31,10 @@ open scoped BoundedContinuousFunction ContDiff
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 namespace Data
 

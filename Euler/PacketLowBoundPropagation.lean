@@ -1,4 +1,17 @@
-import Euler.PacketBaseGuardScales
+module
+
+public import Euler.PacketBaseGuardScales
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Numerical absorption in the sharp gradient and Hessian bounds,
 and the common localized coercivity guard for all nested horizons. -/

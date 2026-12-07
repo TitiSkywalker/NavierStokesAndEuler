@@ -1,6 +1,21 @@
-import Euler.ParentPacketChildChoice
-import Euler.PacketInitializedUniformChild
-import Euler.PacketUniversalFrequency
+module
+
+public import Euler.PacketUniversalFrequency
+public import Euler.PacketInitializedUniformChild
+public import Euler.ParentPacketChildChoice
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The positive-history packet at the fixed frequency constructs the
 actual next parent, with the same errors and the k^80 label bound. -/

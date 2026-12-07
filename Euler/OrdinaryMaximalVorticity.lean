@@ -1,6 +1,16 @@
-import Euler.OrdinaryEulerVorticity
-import Euler.OrdinaryEulerContinuation
-import Euler.OrdinaryEulerMaximal
+module
+
+public import Euler.OrdinaryEulerVorticity
+public import Euler.OrdinaryEulerMaximal
+public import Euler.OrdinaryEulerContinuation
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual vorticity supremum norms and their partial integrals on a
 half-open maximal Euler interval. All quantities agree exactly with

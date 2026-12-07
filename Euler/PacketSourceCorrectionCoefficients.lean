@@ -1,6 +1,21 @@
-import Euler.PacketCoefficientTower
-import Euler.PacketMatrixCoefficientAlgebra
-import Euler.TransversePacketForcing
+module
+
+public import Euler.TransversePacketForcing
+public import Euler.PacketMatrixCoefficientAlgebra
+public import Euler.PacketCoefficientTower
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The correction coefficients constructed from the prescribed deformation.
 The order-zero terms have the positive sign of the transformed equation;

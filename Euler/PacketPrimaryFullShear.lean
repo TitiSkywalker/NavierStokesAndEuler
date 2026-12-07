@@ -1,5 +1,9 @@
-import Euler.PacketPrimaryFactorization
-import Euler.PacketPrimaryShearIdentity
+module
+
+public import Euler.PacketPrimaryFactorization
+public import Euler.PacketPrimaryShearIdentity
+
+@[expose] public section
 
 /-! Exact rank-one primary shear throughout the joined history and forward
 interval, obtained from the proved factorization of the actual primary. -/

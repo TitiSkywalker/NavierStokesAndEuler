@@ -1,5 +1,22 @@
-import NavierStokes.R3.RieszSymbolRegularity
-import NavierStokes.R3.SchwartzParseval
+module
+
+public import NavierStokes.R3.RieszSymbolRegularity
+public import NavierStokes.R3.SchwartzParseval
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Pairings for the double Riesz transform on test functions
@@ -17,6 +34,7 @@ open MeasureTheory
 open scoped FourierTransform ComplexConjugate RealInnerProductSpace
 
 namespace NavierStokesR3.RieszTestOperators
+open scoped FourierTransform ComplexConjugate RealInnerProductSpace
 
 open ProblemStatement Comparison
 

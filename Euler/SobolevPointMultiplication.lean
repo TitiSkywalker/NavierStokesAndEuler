@@ -1,6 +1,19 @@
-import Euler.SobolevPointEvaluation
-import Euler.SobolevCoefficientPressure
-import Euler.SobolevRestriction
+module
+
+public import Euler.SobolevCoefficientPressure
+public import Euler.SobolevRestriction
+public import Euler.SobolevPointEvaluation
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Pointwise evaluation of actual smooth coefficient multiplication in finite cylinder Sobolev spaces. -/
 

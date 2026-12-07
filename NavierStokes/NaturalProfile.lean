@@ -1,6 +1,30 @@
-import NavierStokes.NaturalAxisCoefficients
-import NavierStokes.AxisReference
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+
+public import NavierStokes.AxisReference
+public import NavierStokes.NaturalAxisCoefficients
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+
+@[expose] public section
 
 /-!
 # Actual natural profiles in the original radial variable
@@ -293,7 +317,7 @@ structure IsNaturalSolution (h j Λ : ℝ) (P0 a₀ : ℝ → ℝ)
       transportH h U p * partialEta U p + NaturalAxisData.d p.2 * partialEta Pr p -
       4 * NaturalAxisData.A h * p.2 * Pr p - 2 * p.2 * p.1 * partialY Pr p
 
-private theorem angular_rescale_identity
+theorem angular_rescale_identity
     {Λ L X η h d u U W H Hs κ χ a φ φY φEta R : ℝ}
     (hΛ : Λ ≠ 0) (hL : L ≠ 0) (hχ : Hs * κ = -L * χ)
     (hH : H = Hs + (1 / Λ) * d * u)
@@ -316,7 +340,7 @@ private theorem angular_rescale_identity
       rw [hH]
       field_simp ; ring
 
-private theorem axial_rescale_identity
+theorem axial_rescale_identity
     {Λ L X η A d Us UsEta Hs W u uY uEta P0 P0Eta P PY PEta R : ℝ}
     (hΛ : Λ ≠ 0) (hL : L ≠ 0)
     (heq : 2 * R = -L⁻¹ *

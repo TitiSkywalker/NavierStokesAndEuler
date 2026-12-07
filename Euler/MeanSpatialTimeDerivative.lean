@@ -1,4 +1,18 @@
-import Euler.MeanSpatialEvaluation
+module
+
+public import Euler.MeanSpatialEvaluation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine time derivatives pass through the reconstructed ordinary spatial representatives. -/
 
@@ -11,7 +25,7 @@ open MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerMeanOrdinaryLift
   EulerLiftedGradientSpace EulerCylinderSobolevSpace EulerSobolevPointEvaluation
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_MeanSpatialTimeDerivative : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 private theorem hasDerivAt_submodule_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : Submodule ℝ E) (f : ℝ → S) (v : S) (t : ℝ) :

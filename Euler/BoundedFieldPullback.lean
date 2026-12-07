@@ -1,5 +1,20 @@
-import Euler.SmoothTimeField
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Euler.SmoothTimeField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 /-! Pullback of a bounded field by identity plus a bounded displacement.
 Uniform spatial Lipschitz control proves continuity in the genuine sup norm. -/
@@ -10,6 +25,7 @@ noncomputable section
 open scoped BoundedContinuousFunction ContDiff NNReal
 
 namespace EulerBoundedFieldPullback
+open scoped BoundedContinuousFunction ContDiff NNReal
 
 variable {E V : Type*} [NormedAddCommGroup E] [NormedAddCommGroup V]
 
@@ -67,6 +83,7 @@ def pathPullback (A : C(K,E →ᵇ V)) (d : C(K,E →ᵇ E))
 end EulerBoundedFieldPullback
 
 namespace SmoothTimeField
+open scoped BoundedContinuousFunction ContDiff NNReal
 
 universe u
 
@@ -74,10 +91,10 @@ variable {K E V : Type u} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_BoundedFieldPullback (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_BoundedFieldPullback (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_BoundedFieldPullback (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_BoundedFieldPullback (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 theorem jet_lipschitz (A : SmoothTimeField K E V) (n : ℕ) (t : K) :
     LipschitzWith ‖A.jet (n+1)‖₊ (A.jet n t) := by

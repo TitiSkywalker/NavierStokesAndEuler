@@ -1,9 +1,43 @@
-import NavierStokes.ActualStageEstimates
-import NavierStokes.ActualParticularCycleData
-import NavierStokes.ActualValidBandWaves
-import NavierStokes.InitialPhysicalData
-import NavierStokes.CurrentParticularLabelBounds
-import NavierStokes.ActualCurrentParticularBounds
+module
+
+public import NavierStokes.InitialPhysicalData
+public import NavierStokes.ActualStageEstimates
+public import NavierStokes.ActualValidBandWaves
+public import NavierStokes.ActualCurrentParticularBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.ActualParticularCycleData
+public import NavierStokes.CurrentParticularLabelBounds
+
+@[expose] public section
 
 /-!
 # Stage estimates with the current-band particular fields
@@ -86,7 +120,7 @@ theorem direct_smooth {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j : ℕ) :
   (ActualStageEstimates.angularInput R M hN j).angular_smooth
     outgoing.data.h_pos outgoing.data.h_lt_half hq
 
-private theorem potential_gain (j : ℕ) :
+theorem potential_gain (j : ℕ) :
     ActualIterationLedger.gain h (j + 1) ≤
       h * (W.potential j).alpha + (W.potential j).shift + h := by
   have hg := ActualIterationLedger.gain_le_wave outgoing.data.h_pos.le
@@ -96,7 +130,7 @@ private theorem potential_gain (j : ℕ) :
   rw [W.potential_shift]
   linarith
 
-private theorem pressure_gain (j : ℕ) :
+theorem pressure_gain (j : ℕ) :
     ActualIterationLedger.gain h (j + 1) ≤
       h * (W.pressure j).alpha + (W.pressure j).shift + 2 * CoordinateAlgebra.A h := by
   have hg := ActualIterationLedger.gain_le_wavePressure outgoing.data.h_pos.le
@@ -106,7 +140,7 @@ private theorem pressure_gain (j : ℕ) :
   rw [W.pressure_shift]
   linarith
 
-private theorem mean_gain (j : ℕ) :
+theorem mean_gain (j : ℕ) :
     ActualIterationLedger.gain h (j + 1) ≤
       h * (1 + ActualIterationLedger.sigma j - 2 * ChartScales.kappa) + 0 := by
   simpa only [← ActualStageEstimates.nativeMean_eq_ledger, add_zero] using
@@ -464,7 +498,7 @@ theorem glued_bound_of_local {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     hf hw.1 (hw.2.le.trans hq) m
     (fun n hn hband hcomp => hb n hn w hband hcomp hqw)
 
-private theorem choose_mode_constants {P : ℤ → ℝ → Prop}
+theorem choose_mode_constants {P : ℤ → ℝ → Prop}
     (hP : ∀ k, k ≠ 0 → ∃ C : ℝ, 0 ≤ C ∧ P k C) :
     ∃ C : ℤ → ℝ, (∀ k, 0 ≤ C k) ∧ ∀ k, k ≠ 0 → P k (C k) := by
   classical

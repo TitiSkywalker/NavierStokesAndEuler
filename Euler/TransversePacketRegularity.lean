@@ -1,4 +1,15 @@
-import Euler.TransversePacketProvider
+module
+
+public import Euler.TransversePacketProvider
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Joint continuity and actual spatial support of the concrete forward packet fields. -/
 

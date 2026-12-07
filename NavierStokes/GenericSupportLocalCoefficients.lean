@@ -1,4 +1,8 @@
-import NavierStokes.GenericSupportedPolynomial
+module
+
+public import NavierStokes.GenericSupportedPolynomial
+
+@[expose] public section
 
 /-! # Differential polynomials with coefficients smooth only on factor supports
 

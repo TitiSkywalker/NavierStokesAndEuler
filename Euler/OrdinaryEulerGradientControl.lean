@@ -1,6 +1,20 @@
-import Euler.OrdinaryGradientEnergy
-import Euler.OrdinaryVariableGronwall
-import Euler.OrdinaryEulerHigherEnergy
+module
+
+public import Euler.OrdinaryGradientEnergy
+public import Euler.OrdinaryEulerHigherEnergy
+public import Euler.OrdinaryVariableGronwall
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual gradient-supremum control of Euler Sobolev norms.  The
 gradient norm is a constructed continuous path, its time integral

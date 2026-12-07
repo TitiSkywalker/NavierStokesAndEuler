@@ -1,5 +1,23 @@
-import Euler.PacketNeighborStability
-import Euler.PacketWithinRay
+module
+
+public import Euler.PacketNeighborStability
+public import Euler.PacketWithinRay
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The normalized physical equations retain the actual neighboring initial

@@ -1,5 +1,23 @@
-import Euler.PacketInitialFields
-import Euler.PhysicalL2Scaling
+module
+
+public import Euler.PhysicalL2Scaling
+public import Euler.PacketInitialFields
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Common compact support for the two actual initial increments after
 the physical spatial dilation. -/

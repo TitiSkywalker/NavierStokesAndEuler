@@ -1,49 +1,179 @@
-import NavierStokes.LabelSupportPreservation
-import NavierStokes.HarmonicStructurePreservation
-import NavierStokes.LocalResidualGrouping
-import NavierStokes.AxisymmetricResidualGrouping
-import NavierStokes.MeanBoundsReindex
-import NavierStokes.MeanStageRegularity
-import NavierStokes.WaveStateRegularity
-import NavierStokes.MeanStateRegularity
-import NavierStokes.BandReindexedSignedMeanGain
-import NavierStokes.PhysicalResidualNaturality
-import NavierStokes.UniformBlockBounds
-import NavierStokes.UniformHarmonicInteraction
-import NavierStokes.LocalizedCurlRealization
-import NavierStokes.LocalizedMeanInteraction
-import NavierStokes.HarmonicSourceSupport
-import NavierStokes.NativePrincipalEquations
-import NavierStokes.ParticularCopyBounds
-import NavierStokes.SignedCopyBounds
-import NavierStokes.LocalizedWaveBounds
-import NavierStokes.MovingMomentBounds
-import NavierStokes.GaugeDebtIncrement
-import NavierStokes.GaugeMassPreservation
-import NavierStokes.RankStateBounds
-import NavierStokes.SignedMeanGain
-import NavierStokes.PeriodizedWaveBounds
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.HarmonicFields
-import NavierStokes.ExponentLedger
-import NavierStokes.CorrectionState
-import NavierStokes.LinearWaveResidual
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.HarmonicResidual
-import NavierStokes.LiftedMeanResidual
-import NavierStokes.MeanChartCompatibility
-import NavierStokes.HarmonicCovariance
-import NavierStokes.HarmonicMeanInteraction
-import NavierStokes.PhysicalMeanDomain
-import NavierStokes.SignedWaveUpdate
-import NavierStokes.VariableGaugeMean
-import NavierStokes.PhysicalResidualBridge
-import NavierStokes.LabelSumBounds
-import NavierStokes.HarmonicWaveInteraction
-import NavierStokes.LocalSignedRequest
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.LocalRankDefect
-import NavierStokes.StateReindex
+module
+
+public import NavierStokes.ExponentLedger
+public import NavierStokes.LocalResidualGrouping
+public import NavierStokes.HarmonicStructurePreservation
+public import NavierStokes.LocalizedCurlRealization
+public import NavierStokes.NativePrincipalEquations
+public import NavierStokes.RankStateBounds
+public import NavierStokes.BandReindexedSignedMeanGain
+public import NavierStokes.GaugeMassPreservation
+public import NavierStokes.MeanBoundsReindex
+public import NavierStokes.WaveStateRegularity
+public import NavierStokes.MeanStageRegularity
+public import NavierStokes.LabelSupportPreservation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.AxisymmetricResidualGrouping
+public import NavierStokes.CorrectionState
+public import NavierStokes.DefectIncrementBounds
+public import NavierStokes.GaugeDebtIncrement
+public import NavierStokes.HarmonicCovariance
+public import NavierStokes.HarmonicFields
+public import NavierStokes.HarmonicMeanInteraction
+public import NavierStokes.HarmonicResidual
+public import NavierStokes.HarmonicSourceSupport
+public import NavierStokes.HarmonicWaveInteraction
+public import NavierStokes.LabelSumBounds
+public import NavierStokes.LiftedMeanResidual
+public import NavierStokes.LinearWaveResidual
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.LocalSignedRequest
+public import NavierStokes.LocalizedMeanInteraction
+public import NavierStokes.LocalizedWaveBounds
+public import NavierStokes.MeanChartCompatibility
+public import NavierStokes.MeanIncrementBounds
+public import NavierStokes.MeanStateRegularity
+public import NavierStokes.MovingMomentBounds
+public import NavierStokes.ParticularCopyBounds
+public import NavierStokes.ParticularWaveAssembly
+public import NavierStokes.PeriodizedWaveBounds
+public import NavierStokes.PhysicalMeanDomain
+public import NavierStokes.PhysicalResidualBridge
+public import NavierStokes.PhysicalResidualNaturality
+public import NavierStokes.SignedCopyBounds
+public import NavierStokes.SignedMeanGain
+public import NavierStokes.SignedWaveUpdate
+public import NavierStokes.StateReindex
+public import NavierStokes.UniformBlockBounds
+public import NavierStokes.UniformHarmonicInteraction
+public import NavierStokes.VariableGaugeMean
+public meta import NavierStokes.ExponentLedger
+public meta import NavierStokes.LocalResidualGrouping
+public meta import NavierStokes.HarmonicStructurePreservation
+public meta import NavierStokes.LocalizedCurlRealization
+public meta import NavierStokes.NativePrincipalEquations
+public meta import NavierStokes.RankStateBounds
+public meta import NavierStokes.BandReindexedSignedMeanGain
+public meta import NavierStokes.GaugeMassPreservation
+public meta import NavierStokes.MeanBoundsReindex
+public meta import NavierStokes.WaveStateRegularity
+public meta import NavierStokes.MeanStageRegularity
+public meta import NavierStokes.LabelSupportPreservation
+public meta import Aesop.BuiltinRules
+public meta import Batteries.Logic
+public meta import Batteries.Tactic.Init
+public meta import Init.BinderPredicates
+public meta import Init.ByCases
+public meta import Init.Classical
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Fin.Basic
+public meta import Init.Data.Fin.Lemmas
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.Lemmas
+public meta import Init.Data.Int.Order
+public meta import Init.Data.List.Basic
+public meta import Init.Data.List.FinRange
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Homo.Int
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Omega.Coeffs
+public meta import Init.Omega.Constraint
+public meta import Init.Omega.Int
+public meta import Init.Omega.LinearCombo
+public meta import Init.Omega.Logic
+public meta import Init.Prelude
+public meta import Init.PropLemmas
+public meta import Init.SimpLemmas
+public meta import Init.SizeOf
+public meta import Init.Tactics
+public meta import Init.TacticsExtra
+public meta import Std.Data.DTreeMap.Internal.Balancing
+public meta import Std.Data.DTreeMap.Internal.Operations
+public meta import NavierStokes.AxisymmetricResidualGrouping
+public meta import NavierStokes.CorrectionState
+public meta import NavierStokes.DefectIncrementBounds
+public meta import NavierStokes.GaugeDebtIncrement
+public meta import NavierStokes.HarmonicCovariance
+public meta import NavierStokes.HarmonicFields
+public meta import NavierStokes.HarmonicMeanInteraction
+public meta import NavierStokes.HarmonicResidual
+public meta import NavierStokes.HarmonicSourceSupport
+public meta import NavierStokes.HarmonicWaveInteraction
+public meta import NavierStokes.LabelSumBounds
+public meta import NavierStokes.LiftedMeanResidual
+public meta import NavierStokes.LinearWaveResidual
+public meta import NavierStokes.LocalRankDefect
+public meta import NavierStokes.LocalSignedRequest
+public meta import NavierStokes.LocalizedMeanInteraction
+public meta import NavierStokes.LocalizedWaveBounds
+public meta import NavierStokes.MeanChartCompatibility
+public meta import NavierStokes.MeanIncrementBounds
+public meta import NavierStokes.MeanStateRegularity
+public meta import NavierStokes.MovingMomentBounds
+public meta import NavierStokes.ParticularCopyBounds
+public meta import NavierStokes.ParticularWaveAssembly
+public meta import NavierStokes.PeriodizedWaveBounds
+public meta import NavierStokes.PhysicalMeanDomain
+public meta import NavierStokes.PhysicalResidualBridge
+public meta import NavierStokes.PhysicalResidualNaturality
+public meta import NavierStokes.SignedCopyBounds
+public meta import NavierStokes.SignedMeanGain
+public meta import NavierStokes.SignedWaveUpdate
+public meta import NavierStokes.StateReindex
+public meta import NavierStokes.UniformBlockBounds
+public meta import NavierStokes.UniformHarmonicInteraction
+public meta import NavierStokes.VariableGaugeMean
+
+@[expose] public section
 
 /-!
 # Exact field bookkeeping for one correction cycle
@@ -780,7 +910,7 @@ theorem gaugeTemporalStage_theta_exact {U : Set (PressureStream.Lift S)} (hU : I
         (updated u.mean (temporalIncrementState g h index axial c u)) u.covariance c.virtualTheta := by
     simp [State.thetaResidual, temporalStageState,
       State.addIncrement]
-    rfl
+    all_goals rfl
   intro n x hx
   have hc := (gaugeTemporal_fastCancellation hU hV hUV g h index axial c u hv hfast
     hi hθ hz hpθ hpz n hx).1
@@ -824,7 +954,7 @@ theorem gaugeTemporalStage_axial_exact {U : Set (PressureStream.Lift S)} (hU : I
     rw [hpressure]
     simp [State.axialResidual, temporalStageState,
       State.addIncrement]
-    rfl
+    all_goals rfl
   intro n x hx
   have hc := (gaugeTemporal_fastCancellation hU hV hUV g h index axial c u hv hfast
     hi hθ hz hpθ hpz n hx).2
@@ -1427,6 +1557,8 @@ def GaugeSupported (a b : ℝ) (ell : S → ℝ) (U : Set S)
   ∀ n, SupportedGauge a b ell U (f n)
 
 namespace GaugeSupported
+open scoped Topology
+open scoped InnerProductSpace
 
 variable {a b : ℝ} {ell : S → ℝ} {U : Set S}
   {f g : ScalarField (PressureStream.Lift S)}
@@ -1780,6 +1912,8 @@ structure PeriodizedSignedParameters (D I : Type) [NormedAddCommGroup D] [Normed
   column : Fin 2
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
 variable (p : PeriodizedSignedParameters D I)
 
 noncomputable def native (i : I) : SignedParameters D where
@@ -1868,6 +2002,8 @@ structure ParticularParameters (P : Type) [NormedAddCommGroup P] [NormedSpace �
   directions : LinearWaveBounds.GraphDirections ((P × ℝ) × TorusInverse.Plane)
 
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
 variable (p : ParticularParameters P)
 
 noncomputable def copyData (c : Context (P × TorusInverse.Plane)) (u : State (P × TorusInverse.Plane))
@@ -1970,6 +2106,8 @@ structure CycleParameters (ι : Type) where
   rank : RankData PressureStream.Plane
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -2266,6 +2404,9 @@ open Set WeightedClasses MeanIncrementBounds CorrectionState VariableGaugeMean L
 open scoped ContDiff BigOperators
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -2355,6 +2496,10 @@ open Set WeightedClasses MeanIncrementBounds CorrectionState VariableGaugeMean L
 open scoped ContDiff BigOperators
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
     {coord cL cR A B : ℝ} (U : SlowRegion coord)
@@ -2389,6 +2534,11 @@ noncomputable def nativeBackground (a : LinearWaveBounds.WaveCoefficients D) :
     { a with amplitude := 0, pressure := 0 })
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
 
 variable (p : PeriodizedSignedParameters D I) (s : StripData D)
 
@@ -2449,6 +2599,11 @@ theorem localized_zero_of_mask (request : ℕ → D × ℝ → SignedWaveUpdate.
 end PeriodizedSignedParameters
 
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
 
 open CommonCoverSolve TorusInverse
 
@@ -2579,6 +2734,12 @@ theorem local_cancellation_of_zero_germs
   simp
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
 
 variable {p : PeriodizedSignedParameters D I} {s : StripData D}
     {P : ℕ → D → ℝ} {κ β : ℝ} (h : p.NativeControl s P κ)
@@ -2618,6 +2779,12 @@ variable {h request}
 end PeriodizedSignedParameters
 
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
 
 open CommonCoverSolve TorusInverse ParticularWaveAssembly CopyAngularInvariance
 
@@ -2657,6 +2824,13 @@ open scoped ContDiff Topology
 variable {D I : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
 namespace NativeAngularGeometry
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
 variable {a : PeriodizedWaveBounds.CopyData D I} {s : StripData D}
   {d : LinearWaveBounds.GraphDirections D} {C : ℕ → I → Set D}
   (g : NativeAngularGeometry a s d C)
@@ -2666,6 +2840,13 @@ include g
 end NativeAngularGeometry
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
 variable {p : PeriodizedSignedParameters D I} {s : StripData D}
   {P : ℕ → D → ℝ} {κ β : ℝ} {h : p.NativeControl s P κ}
   {request : ℕ → D × ℝ → SignedWaveUpdate.Vec2}
@@ -2723,6 +2904,14 @@ open CorrectionState TorusInverse CommonCoverSolve ParticularWaveAssembly CopyAn
 open scoped ContDiff BigOperators
 
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
 variable {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
   {p : ParticularParameters Q} {s : StripData (Q × Plane)}
   {c : Context (Q × Plane)} {u : State (Q × Plane)} {b : HarmonicBlock (Q × Plane)}
@@ -2808,6 +2997,16 @@ structure CoefficientBands {ι : Type} (v : CycleCoefficients ι) : Prop where
   aliasError : ∀ l n i, HarmonicFields.BandLimited (v.aliasCoefficients l n i) v.residualBand
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -2940,6 +3139,16 @@ structure CycleState (ι : Type) where
   axisymmetricAlias : AxisymmetricAlias
 
 namespace CycleState
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
 variable {ι : Type}
 
 noncomputable def step (p : CycleParameters ι) (c : Context CyclePoint) (u : CycleState ι) : CycleState ι where
@@ -2982,6 +3191,17 @@ theorem cylindricalDivergence_reindex {E : Type} [NormedAddCommGroup E] [NormedS
   simp only [cylindricalDivergence, StateReindex.along_pull_component]
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
 variable {p : PeriodizedSignedParameters D I} {s : StripData D}
   {P : ℕ → D → ℝ} {κ β : ℝ} (h : p.NativeControl s P κ)
   (request : ℕ → D × ℝ → SignedWaveUpdate.Vec2)
@@ -2993,6 +3213,17 @@ end PeriodizedSignedParameters
 open CommonCoverSolve TorusInverse ParticularWaveAssembly ParticularWaveBounds LinearWaveBounds
 
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
 variable {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
   {p : ParticularParameters Q} {s : StripData (Q × Plane)}
   {c : Context (Q × Plane)} {u : State (Q × Plane)} {b : HarmonicBlock (Q × Plane)}
@@ -3179,12 +3410,38 @@ theorem meanIncrement_of_cumulative {s : StripData D} {m : Triple D}
   ⟨by convert! h.radial using 1; norm_num, h.angular, h.axial⟩
 
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
 open TorusInverse
 variable {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 
 end ParticularParameters
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
 variable {I : Type} {p : PeriodizedSignedParameters D I} {s : StripData D}
   {P : ℕ → D → ℝ} {B κ : ℝ} {h : p.NativeControl s P κ}
   {request : ℕ → D × ℝ → SignedWaveUpdate.Vec2}
@@ -3321,6 +3578,21 @@ open Set Filter WeightedClasses MeanIncrementBounds CorrectionState
 open scoped ContDiff Topology BigOperators
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -3352,7 +3624,7 @@ theorem signedVelocity_split :
     PeriodizedSignedParameters.exactBlock_split, LabelSumBounds.fieldSum,
     Pi.add_apply, Finset.sum_add_distrib]
 
-private theorem block_band_mono {b : HarmonicBlock CyclePoint} {N M : ℕ}
+theorem block_band_mono {b : HarmonicBlock CyclePoint} {N M : ℕ}
     (h : b.BandLimited N) (hle : N ≤ M) : b.BandLimited M :=
   ⟨fun n i => (h.1 n i).mono hle, fun n => (h.2 n).mono hle⟩
 
@@ -3494,6 +3766,23 @@ theorem uniform_common_bounds_from_raw
     hκ hlo hLower hUpper hfreq hcover
 
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
 variable (p : ι → PeriodizedSignedParameters D I) (s : StripData D)
     (request : ℕ → D×ℝ → SignedWaveUpdate.Vec2)
 
@@ -3542,6 +3831,24 @@ section CoherentReferenceParticular
 open Set Filter Function CorrectionState WeightedClasses ParticularWaveAssembly ParticularWaveBounds
 open scoped ContDiff Topology BigOperators
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
 open TorusInverse
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
@@ -3724,6 +4031,26 @@ section UniformParticularGain
 open Set Filter Function WeightedClasses CorrectionState ParticularWaveAssembly ParticularWaveBounds
 open scoped ContDiff Topology BigOperators
 namespace ParticularParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
 open TorusInverse
 variable {Q ι : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
     (p : ι → ParticularParameters Q) (s : StripData (Q×Plane))
@@ -3769,6 +4096,28 @@ section UniformSignedGain
 open Set Filter Function WeightedClasses MeanIncrementBounds CorrectionState
 open scoped ContDiff Topology BigOperators InnerProductSpace
 namespace PeriodizedSignedParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
 variable {D I ι : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
     (p : ι → PeriodizedSignedParameters D I) (s : StripData D)
     (request : ℕ → D×ℝ → SignedWaveUpdate.Vec2)
@@ -3820,6 +4169,30 @@ theorem updated_assoc {D : Type} (a b c : Triple D) :
   apply triple_ext <;> exact add_assoc _ _ _
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -4023,6 +4396,32 @@ theorem fieldSum_angularMean_zero {D ι : Type} [NormedAddCommGroup D] [NormedSp
     exact (block_angularContinuous (b l) n x i).intervalIntegrable _ _
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -4177,6 +4576,33 @@ section ActualCycleMeanGain
 open Set WeightedClasses MeanIncrementBounds CorrectionState VariableGaugeMean LocalSignedRequest
 open scoped ContDiff BigOperators
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
 
 /-- One geometric choice is shared by all four literal stages. -/
 noncomputable def ofGeometry {ι : Type} (G : SignedMeanGain.Geometry)
@@ -4235,6 +4661,33 @@ section CycleRegularityPreservation
 
 open Set CorrectionState VariableGaugeMean LocalSignedRequest MeanStateRegularity
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -4316,6 +4769,35 @@ section CycleResidualGrouping
 open Set CorrectionState
 open scoped BigOperators
 namespace CycleRepresentation
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped BigOperators
+open scoped BigOperators
 variable {ι : Type} {v : CycleCoefficients ι} {u : State CyclePoint} {axis : AxisymmetricAlias}
 
 theorem withAxis (h : CycleRepresentation v u axis) :
@@ -4348,19 +4830,49 @@ structure CycleRealCoefficients {ι : Type} (v : CycleCoefficients ι) : Prop wh
   pressure : ∀ l n, ConjugateSymmetric ((v.blocks l).pressure n)
   gaussian : ∀ l n i, ConjugateSymmetric (v.gaussian l n i)
 
-private theorem conjugate_add {D : Type} {a b : Coefficients D}
+theorem conjugate_add {D : Type} {a b : Coefficients D}
     (ha : ConjugateSymmetric a) (hb : ConjugateSymmetric b) : ConjugateSymmetric (a+b) := by
   intro j x
   change a (-j) x + b (-j) x = conj (a j x + b j x)
   rw [ha j x, hb j x, map_add]
 
-private theorem conjugate_pull {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
+theorem conjugate_pull {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (e : D ≃ₗᵢ[ℝ] E) {a : Coefficients E} (ha : ConjugateSymmetric a) :
     ConjugateSymmetric (StateReindex.coefficients e a) :=
   fun j x => ha j (e x)
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped BigOperators
+open scoped BigOperators
+open scoped Topology ComplexConjugate
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -4432,6 +4944,37 @@ open Set WeightedClasses MeanIncrementBounds CorrectionState LocalSignedRequest
 open scoped ContDiff BigOperators
 
 namespace CycleRepresentation
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped BigOperators
+open scoped BigOperators
+open scoped Topology ComplexConjugate
+open scoped ContDiff BigOperators
 variable {ι : Type} {v : CycleCoefficients ι} {u : State CyclePoint} {axis : AxisymmetricAlias}
 
 theorem alias_eq_lift (h : CycleRepresentation v u axis) (hz : ∀ l, v.aliasCoefficients l = 0) :
@@ -4512,6 +5055,37 @@ structure CycleAnalyticInvariant {ι : Type} (G : SignedMeanGain.Geometry)
     Continuous (fun θ : ℝ => x.state.errors.base n (z, θ) i)
 
 namespace CycleAnalyticInvariant
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped BigOperators
+open scoped BigOperators
+open scoped Topology ComplexConjugate
+open scoped ContDiff BigOperators
 variable {ι : Type} {G : SignedMeanGain.Geometry} {c : Context CyclePoint}
     {primary : ι → HarmonicBlock CyclePoint} {P : ι → ℕ → CyclePoint → ℝ}
     {labelCarrier : ι → ℕ → Set CyclePoint} {σ : ℝ} {x : CycleState ι}
@@ -4562,6 +5136,38 @@ open LabelSumBounds UniformHarmonicInteraction
 open scoped ContDiff Topology BigOperators
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped BigOperators
+open scoped BigOperators
+open scoped Topology ComplexConjugate
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 
@@ -4773,6 +5379,40 @@ open Set WeightedClasses MeanIncrementBounds CorrectionState
 open scoped ContDiff
 
 namespace CycleParameters
+open scoped Topology
+open scoped InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff Topology
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped BigOperators
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff Topology
+open scoped ContDiff Topology InnerProductSpace
+open scoped ContDiff BigOperators Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators InnerProductSpace
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped ContDiff BigOperators
+open scoped BigOperators
+open scoped BigOperators
+open scoped Topology ComplexConjugate
+open scoped ContDiff BigOperators
+open scoped ContDiff Topology BigOperators
+open scoped ContDiff
+open scoped ContDiff
 variable {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
     (c : Context CyclePoint) (u : State CyclePoint)
 

@@ -1,10 +1,37 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.OutgoingSchedule
-import NavierStokes.ParametricFlatFactor
-import NavierStokes.ReferencePath
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+
+public import NavierStokes.OutgoingSchedule
+public import NavierStokes.ReferencePath
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Bitwise.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import NavierStokes.ParametricFlatFactor
+public import NavierStokes.ProfileHistories
+
+@[expose] public section
 
 /-!
 # Actual initial stress activation

@@ -1,7 +1,23 @@
-import Euler.SmoothCylinderJets
-import Euler.SmoothFlowTimeGevrey
-import Euler.GevreyFlowLpIntegration
-import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+module
+
+public import Euler.SmoothFlowTimeGevrey
+public import Euler.SmoothCylinderJets
+public import Euler.GevreyFlowLpIntegration
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+
+@[expose] public section
 
 /-! The actual periodic flow displacement has simultaneous uniform and
 L² Gevrey bounds. The L² estimate uses the cylinder's own Haar measure
@@ -15,13 +31,13 @@ open Set MeasureTheory EulerLiftedGradientSpace EulerCylinderCoverDescent
   EulerSmoothBanachFlow EulerSmoothFlowGevrey
 open scoped ContDiff Interval BoundedContinuousFunction
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : MeasurableSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := borel _
-private local instance (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
-private local instance (n : ℕ) : FiniteDimensional ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := by
+local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFin_SmoothCylinderGevrey (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFin_SmoothCylinderGevrey (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instMeasurableSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderGevrey (n : ℕ) : MeasurableSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := borel _
+local instance instBorelSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderGevrey (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
+local instance instFiniteDimensionalRealContinuousMultilinearMapFinLiftTangent_SmoothCylinderGevrey (n : ℕ) : FiniteDimensional ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := by
   let J : (LiftTangent [×n]→L[ℝ] LiftTangent) →ₗ[ℝ]
       MultilinearMap ℝ (fun _ : Fin n => LiftTangent) LiftTangent :=
     ContinuousMultilinearMap.toMultilinearMapLinear

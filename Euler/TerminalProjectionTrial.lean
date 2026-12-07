@@ -1,6 +1,22 @@
-import Euler.TerminalLayerRamp
-import Euler.TimeH1PointwiseBounds
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.TimeH1OperatorProduct
+public import Euler.TimeH1PointwiseBounds
+public import Euler.TerminalLayerRamp
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 An explicit terminal-layer H¹ trial obtained by multiplying a differentiable
@@ -22,13 +38,13 @@ variable {E U : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [NormedSpace ℝ U]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : AddCommGroup (U →L[ℝ] E) :=
+local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance : AddCommGroup (U →L[ℝ] E) :=
   (inferInstance : NormedAddCommGroup (U →L[ℝ] E)).toAddCommGroup
-private local instance : Module ℝ (U →L[ℝ] E) :=
+local instance : Module ℝ (U →L[ℝ] E) :=
   (inferInstance : NormedSpace ℝ (U →L[ℝ] E)).toModule
-private local instance : TopologicalSpace (U →L[ℝ] E) :=
+local instance : TopologicalSpace (U →L[ℝ] E) :=
   (inferInstance : PseudoMetricSpace (U →L[ℝ] E)).toUniformSpace.toTopologicalSpace
 
 variable (T : ℝ) (hT : 0 ≤ T) (L : ℝ)

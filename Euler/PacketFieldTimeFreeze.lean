@@ -1,6 +1,20 @@
-import Euler.PacketCylinderBoundTransfer
-import Euler.PacketCylinderFieldWeight
-import Euler.PacketProfileBudget
+module
+
+public import Euler.PacketProfileBudget
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketCylinderFieldWeight
+
+@[expose] public section
 
 /-! Time evaluation and constant extension preserve every genuine spatial
 word bound. Restoring a time weight uses its value at that time, retaining
@@ -12,6 +26,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerContinuousTimeFreeze
+open scoped ContDiff
 
 variable {K E : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -33,6 +48,7 @@ theorem freezePath_norm (t : K) : ‖freezePath (E := E) t‖ ≤ 1 := by
 end EulerContinuousTimeFreeze
 
 namespace EulerPacketCylinderField.Field
+open scoped ContDiff
 
 open Set MeasureTheory EulerSmoothLimit EulerLiftedGradientSpace EulerLpCylinderTranslation
   EulerCylinderSmoothOrbit EulerCylinderSobolev EulerContinuousTimeFreeze EulerParameterWordGevrey
@@ -102,6 +118,7 @@ theorem WordBound.freeze_normalized {G : Field P T raw} {q d : ℕ} {R A : ℝ}
 end EulerPacketCylinderField.Field
 
 namespace EulerPacketCylinderField.ProfileBudget
+open scoped ContDiff
 
 open Set EulerPacketProfileRecursion EulerPacketTimeProfile EulerPacketShiftArithmetic
 

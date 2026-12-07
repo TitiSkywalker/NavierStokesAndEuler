@@ -1,6 +1,25 @@
-import Euler.PacketTerminalDatum
-import Euler.CylinderCompactBounds
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.PacketTerminalDatum
+public import Euler.CylinderCompactBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.OperatorGevreyCalculus
+
+@[expose] public section
 
 /-!
 Actual mixed L² and fixed-Hq bounds for χ₁(y) fδ(θ) ξT.  All constants
@@ -32,7 +51,7 @@ theorem scalarJetCost_nonneg (δ : ℝ) : 0 ≤ scalarJetCost δ := by
   unfold scalarJetCost
   positivity
 
-private theorem cutoffLift_bound (y : Space) (n : ℕ) (a : LiftTangent) :
+theorem cutoffLift_bound (y : Space) (n : ℕ) (a : LiftTangent) :
     ‖iteratedFDeriv ℝ n (fun b : LiftTangent => innerCutoff (y+b.1)) a‖ ≤
       (9 / rawBump 0)^3 * majorant 64 0 n := by
   let L : LiftTangent →L[ℝ] Space := ContinuousLinearMap.fst ℝ Space ℝ

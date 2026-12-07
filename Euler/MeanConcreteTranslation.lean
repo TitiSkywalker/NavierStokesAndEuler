@@ -1,7 +1,21 @@
-import Euler.MeanOperatorTranslation
-import Euler.MeanCoefficientSpatial
-import Euler.MeanCoefficientPath
-import Euler.MeanBoundaryTranslation
+module
+
+public import Euler.MeanCoefficientPath
+public import Euler.MeanOperatorTranslation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.MeanBoundaryTranslation
+public import Euler.MeanCoefficientSpatial
+
+@[expose] public section
 
 /-!
 # Identification of the translated mean coefficients

@@ -1,6 +1,22 @@
-import Euler.LpOperatorFieldAlgebra
-import Euler.LpCylinderFullTime
-import Euler.TransverseFixedClassical
+module
+
+public import Euler.LpOperatorFieldAlgebra
+public import Euler.TransverseFixedClassical
+public import Euler.LpCylinderFullTime
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # The actual history inverse on the spatial-angular cylinder

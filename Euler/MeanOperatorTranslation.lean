@@ -1,5 +1,21 @@
-import Euler.MeanTimeTranslation
-import Euler.MeanDisplacementRegularity
+module
+
+public import Euler.MeanDisplacementRegularity
+public import Euler.MeanTimeTranslation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Actual translated coefficient operators for the mean equation

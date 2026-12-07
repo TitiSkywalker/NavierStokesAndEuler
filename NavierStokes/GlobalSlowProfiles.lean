@@ -1,8 +1,48 @@
-import NavierStokes.SlowRecursion
-import NavierStokes.PositiveOrderMoments
-import NavierStokes.TransportPrimitive
-import NavierStokes.SlowStressSupport
-import NavierStokes.SlowResidualMatching
+module
+
+public import NavierStokes.SlowResidualMatching
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.WF
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.PositiveOrderMoments
+public import NavierStokes.SlowRecursion
+public import NavierStokes.SlowStressSupport
+public import NavierStokes.TransportPrimitive
+
+@[expose] public section
 
 /-!
 # Globalization of the positive slow profiles
@@ -22,6 +62,7 @@ open Set Filter Function MeasureTheory
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokes.GlobalSlowProfiles
+open scoped ContDiff Topology BigOperators
 
 abbrev Field := ℝ × ℝ → ℝ
 abbrev History := ℕ → Field

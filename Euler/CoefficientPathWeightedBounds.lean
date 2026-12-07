@@ -1,6 +1,27 @@
-import Euler.CoefficientPathBounds
-import Euler.SobolevGevreyOperators
-import Euler.PacketTailBound
+module
+
+public import Euler.PacketTailBound
+public import Euler.CoefficientPathBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.SobolevGevreyOperators
+
+@[expose] public section
 
 /-!
 Cutoff-independent weighted estimates for the actual coefficient jets.
@@ -55,7 +76,7 @@ theorem coefficientJet_block_normalized (s q : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc
     (amplitude_majorant_le_normalized q Rc C hRc n hn)
   exact h.trans (majorant_radius_mono _ R (normalizedCoefficientRadius_nonneg q Rc C hRc) hR 0 n)
 
-private theorem weight_majorant_zero (ρ R : ℝ) (n : ℕ) :
+theorem weight_majorant_zero (ρ R : ℝ) (n : ℕ) :
     weight ρ n*majorant R 0 n = (ρ*R)^n := by
   unfold weight majorant
   simp only [Nat.add_zero,mul_pow]

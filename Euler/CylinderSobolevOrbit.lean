@@ -1,5 +1,20 @@
-import Euler.CylinderPathWords
-import Euler.HilbertProductSubspaceRetraction
+module
+
+public import Euler.HilbertProductSubspaceRetraction
+public import Euler.CylinderPathWords
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Smoothness of the actual translated continuous Sobolev path

@@ -1,6 +1,10 @@
-import NavierStokes.R3.WholeSpaceUniqueness
-import NavierStokes.R3CompactCandidate
-import NavierStokes.ComparatorR3Bridge
+module
+
+public import NavierStokes.ComparatorR3Bridge
+public import NavierStokes.R3CompactCandidate
+public import NavierStokes.R3.WholeSpaceUniqueness
+
+@[expose] public section
 
 /-!
 # Comparison with the compact candidate on all of R³

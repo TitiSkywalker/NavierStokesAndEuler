@@ -1,4 +1,16 @@
-import Euler.PacketCylinderBoundTransfer
+module
+
+public import Euler.PacketCylinderBoundTransfer
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine time-derivative witnesses are unique, including at both endpoints. -/
 

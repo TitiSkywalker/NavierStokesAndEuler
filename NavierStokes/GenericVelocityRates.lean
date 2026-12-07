@@ -1,4 +1,11 @@
-import NavierStokes.GenericSolenoidalRealization
+module
+
+public import NavierStokes.GenericSolenoidalRealization
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,9 @@
-import NavierStokes.GenericSummationRealization
-import NavierStokes.GenericSupportLocalCoefficients
+module
+
+public import NavierStokes.GenericSupportLocalCoefficients
+public import NavierStokes.GenericSummationRealization
+
+@[expose] public section
 
 /-! # Actual summation residuals with support-local coefficient regularity
 

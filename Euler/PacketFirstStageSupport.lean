@@ -1,5 +1,17 @@
-import Euler.BaseFirstPacketSupport
-import Euler.PacketForwardSuccessor
+module
+
+public import Euler.BaseFirstPacketSupport
+public import Euler.PacketForwardSuccessor
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The finite initial base used by the limiting construction is the
 actual first normal forward packet over the actual first packet state. -/

@@ -1,5 +1,20 @@
-import Euler.SourceNormalCoefficient
-import Euler.PacketPotentialNormalMap
+module
+
+public import Euler.PacketPotentialNormalMap
+public import Euler.SourceNormalCoefficient
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The literal vector-potential multiplier inherits the source normal coefficient bounds. -/
 
@@ -16,14 +31,14 @@ abbrev PotentialField := Space →ᵇ (Space →L[ℝ] Space)
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup NormalField := inferInstance
-private local instance : NormedSpace ℝ NormalField := inferInstance
-private local instance : NormedAddCommGroup PotentialField := inferInstance
-private local instance : NormedSpace ℝ PotentialField := inferInstance
-private local instance : NormedAddCommGroup C(K,NormalField) := inferInstance
-private local instance : NormedSpace ℝ C(K,NormalField) := inferInstance
-private local instance : NormedAddCommGroup C(K,PotentialField) := inferInstance
-private local instance : NormedSpace ℝ C(K,PotentialField) := inferInstance
+local instance instNormedAddCommGroupNormalField_SourcePotentialCoefficient : NormedAddCommGroup NormalField := inferInstance
+local instance instNormedSpaceRealNormalField_SourcePotentialCoefficient : NormedSpace ℝ NormalField := inferInstance
+local instance instNormedAddCommGroupPotentialField_SourcePotentialCoefficient : NormedAddCommGroup PotentialField := inferInstance
+local instance instNormedSpaceRealPotentialField_SourcePotentialCoefficient : NormedSpace ℝ PotentialField := inferInstance
+local instance instNormedAddCommGroupContinuousMapNormalField_SourcePotentialCoefficient : NormedAddCommGroup C(K,NormalField) := inferInstance
+local instance instNormedSpaceRealContinuousMapNormalField_SourcePotentialCoefficient : NormedSpace ℝ C(K,NormalField) := inferInstance
+local instance instNormedAddCommGroupContinuousMapPotentialField_SourcePotentialCoefficient : NormedAddCommGroup C(K,PotentialField) := inferInstance
+local instance instNormedSpaceRealContinuousMapPotentialField_SourcePotentialCoefficient : NormedSpace ℝ C(K,PotentialField) := inferInstance
 
 def potentialPathMap : C(K,NormalField) →L[ℝ] C(K,PotentialField) :=
   (normalPotentialMap.compLeftContinuousBounded Space).compLeftContinuous ℝ K

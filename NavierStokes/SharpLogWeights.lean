@@ -1,4 +1,8 @@
-import NavierStokes.SharpPhysicalCarrier
+module
+
+public import NavierStokes.SharpPhysicalCarrier
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpLogWeights

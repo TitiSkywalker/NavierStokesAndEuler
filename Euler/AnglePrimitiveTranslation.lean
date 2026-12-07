@@ -1,4 +1,8 @@
-import Euler.AngleMeanZeroPrimitive
+module
+
+public import Euler.AngleMeanZeroPrimitive
+
+@[expose] public section
 
 /-! The normalized periodic angular primitive commutes with actual angular translation. -/
 

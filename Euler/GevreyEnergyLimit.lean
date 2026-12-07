@@ -1,6 +1,19 @@
-import Euler.GevreyRestriction
-import Euler.GevreyMetricEstimate
-import Euler.MetricPathConvergence
+module
+
+public import Euler.MetricPathConvergence
+public import Euler.GevreyMetricEstimate
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.GevreyRestriction
+
+@[expose] public section
 
 /-! The actual finite Gevrey metric energy passes to strong Sobolev limits. -/
 

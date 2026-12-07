@@ -1,9 +1,48 @@
-import NavierStokes.SlowExpansionResidual
-import NavierStokes.SlowRecursion
-import NavierStokes.LeadingStress
-import NavierStokes.SlowStressSupport
-import NavierStokes.SlowBorelBase
-import NavierStokes.RenormalizedHeatMoment
+module
+
+public import NavierStokes.LeadingStress
+public import NavierStokes.SlowBorelBase
+public import NavierStokes.SlowRecursion
+public import NavierStokes.SlowStressSupport
+public import NavierStokes.RenormalizedHeatMoment
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Option.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import NavierStokes.SlowExpansionResidual
+
+@[expose] public section
 
 /-!
 # Finite slow residuals and their radial stress primitives
@@ -22,6 +61,7 @@ open Set Filter
 open scoped BigOperators Topology ContDiff
 
 namespace NavierStokes.SlowResidualMatching
+open scoped BigOperators Topology ContDiff
 
 open SimilarityProfile (InnerPoint InnerProfile PhysicalPoint PhysicalProfile
   partialX partialEta T Z pullback)
@@ -238,7 +278,7 @@ theorem slowOrder_mono {h : ℝ} (hh : 0 ≤ h) : Monotone (slowOrder h) := by
   unfold slowOrder
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Nat.mul_le_mul_left 2 hij)) hh
 
-noncomputable def pairTailSize (N : ℕ) (K : ℕ → ℕ → ℝ) : ℝ :=
+private noncomputable def pairTailSize (N : ℕ) (K : ℕ → ℕ → ℝ) : ℝ :=
   ∑ ij ∈ (pairs N).filter (fun ij => N < ij.1 + ij.2), |K ij.1 ij.2|
 
 noncomputable def transportKernel (h e α : ℝ) (v u f : ℕ → InnerProfile)
@@ -246,12 +286,12 @@ noncomputable def transportKernel (h e α : ℝ) (v u f : ℕ → InnerProfile)
   transportPair w.1 α (fun j => v j w) (fun j => u j w) (fun j => f j w)
     (fun j => partialX (f j) w) (fun j => Z h (e + slowOrder h j) (f j) w)
 
-noncomputable def transportTailSize (N : ℕ) (h e α : ℝ)
+private noncomputable def transportTailSize (N : ℕ) (h e α : ℝ)
     (v u f : ℕ → InnerProfile) (w : InnerPoint) : ℝ :=
   pairTailSize N (transportKernel h e α v u f w) +
     |Z2 h (e + slowOrder h N) (f N) w|
 
-noncomputable def pressureTailSize (N : ℕ) (h C : ℝ) (f : SlowProfiles)
+private noncomputable def pressureTailSize (N : ℕ) (h C : ℝ) (f : SlowProfiles)
     (w : InnerPoint) : ℝ :=
   transportTailSize N h 0 (-1 / 2) f.flux f.axial f.flux w +
     |omegaCoefficient h f N w| +

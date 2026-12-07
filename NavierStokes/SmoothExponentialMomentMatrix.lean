@@ -1,5 +1,23 @@
-import NavierStokes.SmoothPowerMomentMatrix
-import NavierStokes.ExponentialMomentMatrix
+module
+
+public import NavierStokes.ExponentialMomentMatrix
+public import NavierStokes.SmoothPowerMomentMatrix
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # Smooth parameter families of exponential bump moments
@@ -16,6 +34,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff Interval BigOperators Matrix.Norms.Elementwise
 
 namespace NavierStokes.SmoothExponentialMomentMatrix
+open scoped Topology ContDiff Interval BigOperators Matrix.Norms.Elementwise
 
 /-- Primitive data on an open parameter domain. Logarithmic-coordinate support
 intervals may lie anywhere on the real line. -/
@@ -36,6 +55,7 @@ structure Family (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   bump_support : ∀ p ∈ U, ∀ j, support (bump p j) ⊆ Icc (lower p j) (upper p j)
 
 namespace Family
+open scoped Topology ContDiff Interval BigOperators Matrix.Norms.Elementwise
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {n : ℕ} {U : Set E} (D : Family E n U)

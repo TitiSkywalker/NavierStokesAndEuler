@@ -1,6 +1,25 @@
-import NavierStokes.R3.HeatKernelCancellation
-import NavierStokes.R3.PairedKernelBound
-import NavierStokes.R3.RadialKernelBounds
+module
+
+public import NavierStokes.R3.HeatKernelCancellation
+public import NavierStokes.R3.PairedKernelBound
+public import NavierStokes.R3.RadialKernelBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.CStarAlgebra.Classes
+
+@[expose] public section
 
 /-!
 # Fubini after insertion of the cutoff difference
@@ -17,6 +36,7 @@ open Set MeasureTheory
 open scoped ENNReal
 
 namespace NavierStokesR3.Comparison
+open scoped ENNReal
 
 open ProblemStatement
 
@@ -34,7 +54,7 @@ theorem cancelledComplexTimeIntegrand_measurable {K : ℝ → Space → ℝ}
   exact ((cancelledTimeIntegrand_measurable hK hφ).comp hmap).smul
     (hr.comp measurable_fst)
 
-private theorem cancelledComplexTimeIntegrand_norm_timeIntegral
+theorem cancelledComplexTimeIntegrand_norm_timeIntegral
     (K : ℝ → Space → ℝ) (φ : Space → ℝ) (r : Space → ℂ) (x y : Space) :
     (∫ s in Ioi (0 : ℝ), ‖cancelledComplexTimeIntegrand K φ r x (y, s)‖) =
       absoluteCancelledTimeKernel K φ x y * ‖r y‖ := by

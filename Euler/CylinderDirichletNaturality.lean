@@ -1,7 +1,20 @@
-import Euler.CylinderDirichletData
-import Euler.FixedEvolutionNaturality
-import Euler.GramNaturality
-import Euler.CylinderTranslationAdjoint
+module
+
+public import Euler.GramNaturality
+public import Euler.CylinderTranslationAdjoint
+public import Euler.FixedEvolutionNaturality
+public import Euler.CylinderDirichletData
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Spatial intertwiners for the actual cylinder history

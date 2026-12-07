@@ -1,8 +1,27 @@
-import Euler.StaticEulerGevrey
-import Euler.StaticEulerParity
-import Euler.BaseEulerLabelData
-import Euler.BaseEulerParity
-import Euler.ParentEulerState
+module
+
+public import Euler.StaticEulerParity
+public import Euler.StaticEulerGevrey
+public import Euler.BaseEulerParity
+public import Euler.ParentEulerState
+public import Euler.BaseEulerLabelData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The locally constructed ordinary Euler solution supplies a concrete
 first parent, its label budget and its genuine particle inverse. All

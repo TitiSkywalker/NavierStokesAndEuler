@@ -1,9 +1,33 @@
-import Euler.TransverseFixedSobolev
-import Euler.TimeLpAccelerationSobolev
-import Euler.TimeH1SobolevReconstruction
-import Euler.ContinuousAccelerationSobolev
-import Euler.MeanPathLpBlocks
-import Euler.PacketMajorantShift
+module
+
+public import Euler.MeanPathLpBlocks
+public import Euler.TimeH1SobolevReconstruction
+public import Euler.TimeLpAccelerationSobolev
+public import Euler.ContinuousAccelerationSobolev
+public import Euler.TransverseFixedSobolev
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Euler.PacketMajorantShift
+
+@[expose] public section
 
 /-!
 # Same-radius history acceleration and time trace

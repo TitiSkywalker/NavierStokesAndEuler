@@ -1,5 +1,20 @@
-import Euler.MeanMomentumRegularity
-import Euler.TimeWeakBoundary
+module
+
+public import Euler.TimeWeakBoundary
+public import Euler.MeanMomentumRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The mean variational solve determines its actual initial momentum trace
@@ -19,12 +34,12 @@ open MeasureTheory Set InnerProductSpace ContinuousLinearMap EulerTimeLp
   EulerTimeH1OperatorProduct EulerTransverseMomentumRegularity EulerTimeWeakBoundary
 
 -- Cache the nested Hilbert-space instances used throughout the operator identities.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleRealSolenoidalSpace_MeanMomentumBoundary : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleSolenoidalSpace_MeanMomentumBoundary : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (FInv F F' : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))

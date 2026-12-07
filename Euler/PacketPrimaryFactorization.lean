@@ -1,6 +1,28 @@
-import Euler.TransversePacketPrimaryPressure
-import Euler.TransversePacketPrimaryHistory
-import Euler.LinearFundamentalPath
+module
+
+public import Euler.TransversePacketPrimaryHistory
+public import Euler.TransversePacketPrimaryPressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.LinearFundamentalPath
+
+@[expose] public section
 
 /-! The actual primary retains its angular profile on the entire joined
 interval. This follows from uniqueness for its genuine homogeneous linear
@@ -16,8 +38,8 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerSpatialCutoffs EulerLinearDuhamel
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
+local instance : NormedAddCommGroup Space := inferInstance
+local instance : NormedSpace ℝ Space := inferInstance
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
@@ -71,7 +93,7 @@ theorem vector_homogeneous_time {P : ℝ} [Fact (0 < P)] (Y : InitialData P D)
     exact (eq_sub_of_add_eq hh).trans (by abel)
   rwa [he] at h
 
-private theorem homogeneous_unique (T : ℝ) (hT : 0 ≤ T)
+theorem homogeneous_unique (T : ℝ) (hT : 0 ≤ T)
     (G : C(Icc (0 : ℝ) T,Space →L[ℝ] Space)) (f g : ℝ → Space)
     (hf : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt f (G t (f t)) (Icc (0 : ℝ) T) t)
     (hg : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt g (G t (g t)) (Icc (0 : ℝ) T) t)

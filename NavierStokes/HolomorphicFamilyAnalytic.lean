@@ -1,6 +1,20 @@
-import NavierStokes.HolomorphicFamily
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Topology.ContinuousMap.Units
+module
+
+public import NavierStokes.HolomorphicFamily
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Topology.ContinuousMap.Units
+public import Mathlib.Analysis.Analytic.Constructions
+
+@[expose] public section
 
 /-! # Joint analyticity from analytic disk-valued families
 
@@ -15,6 +29,7 @@ open Set Filter Metric Complex
 open scoped Topology
 
 namespace NavierStokes.HolomorphicFamily
+open scoped Topology
 
 private def constantPath : ℂ →L[ℝ] C(Angles, ℂ) :=
   LinearMap.mkContinuous {

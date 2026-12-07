@@ -1,6 +1,20 @@
-import Euler.FieldTowerRepresentative
-import Euler.SobolevWordLevel
-import Euler.GevreyRadiusReduction
+module
+
+public import Euler.GevreyRadiusReduction
+public import Euler.FieldTowerRepresentative
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.SobolevWordLevel
+
+@[expose] public section
 
 /-! Actual pointwise mixed derivatives from the finite weighted Sobolev
 norms of one coherent field tower. No pointwise estimate is assumed. -/

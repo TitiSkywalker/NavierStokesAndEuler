@@ -1,5 +1,22 @@
-import Euler.TransversePacketForwardBounds
-import Euler.TransversePacketCorrector
+module
+
+public import Euler.TransversePacketCorrector
+public import Euler.TransversePacketForwardBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 Source-only budgets for the genuine forward transverse problem starting at
@@ -21,8 +38,8 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 structure Budget (D : Data U) (ι : Type*) [Fintype ι] (q : ℕ) where
   g : C(Icc (0 : ℝ) D.T,ℝ)

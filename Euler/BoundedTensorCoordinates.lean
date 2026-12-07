@@ -1,5 +1,21 @@
-import Euler.ContinuousBoundedTensor
-import Euler.SmoothTimeField
+module
+
+public import Euler.ContinuousBoundedTensor
+public import Euler.SmoothTimeField
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Continuous bounded coordinate fields reconstruct the actual tensor
 field. This is a qualitative finite-dimensional construction; subsequent
@@ -12,16 +28,17 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace EulerBoundedTensorCoordinates
+open scoped ContDiff BoundedContinuousFunction
 
 variable {K X E V ι : Type*} [TopologicalSpace K] [CompactSpace K]
   [TopologicalSpace X] [Fintype ι]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
 def coordinates (b : Module.Basis ι ℝ E) (n : ℕ) :
     (E [×n]→L[ℝ] V) →L[ℝ] ((Fin n → ι) → V) :=
@@ -87,6 +104,7 @@ end EulerBoundedTensorCoordinates
 universe u
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction
 
 open EulerBoundedTensorCoordinates
 

@@ -1,4 +1,17 @@
-import NavierStokes.R3.ComparisonSetup
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 /-!
 # The differential operator norm and the coordinate gradient energy
@@ -14,6 +27,7 @@ noncomputable section
 open scoped BigOperators ContDiff
 
 namespace NavierStokesR3.GradientOperator
+open scoped BigOperators ContDiff
 
 open ProblemStatement Comparison
 

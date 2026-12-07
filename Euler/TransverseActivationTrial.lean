@@ -1,5 +1,24 @@
-import Euler.MovingNormalProjection
-import Euler.TerminalProjectionTrial
+module
+
+public import Euler.TerminalProjectionTrial
+public import Euler.MovingNormalProjection
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The explicit activation trial and its endpoint-energy bound.  The trial uses
@@ -22,21 +41,21 @@ variable {E U : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
-private local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
-private local instance : AddCommGroup (E →L[ℝ] E) :=
+local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
+local instance : AddCommGroup (E →L[ℝ] E) :=
   (inferInstance : NormedAddCommGroup (E →L[ℝ] E)).toAddCommGroup
-private local instance : Module ℝ (E →L[ℝ] E) :=
+local instance : Module ℝ (E →L[ℝ] E) :=
   (inferInstance : NormedSpace ℝ (E →L[ℝ] E)).toModule
-private local instance : TopologicalSpace (E →L[ℝ] E) :=
+local instance : TopologicalSpace (E →L[ℝ] E) :=
   (inferInstance : PseudoMetricSpace (E →L[ℝ] E)).toUniformSpace.toTopologicalSpace
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : AddCommGroup (U →L[ℝ] E) :=
+local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance : AddCommGroup (U →L[ℝ] E) :=
   (inferInstance : NormedAddCommGroup (U →L[ℝ] E)).toAddCommGroup
-private local instance : Module ℝ (U →L[ℝ] E) :=
+local instance : Module ℝ (U →L[ℝ] E) :=
   (inferInstance : NormedSpace ℝ (U →L[ℝ] E)).toModule
-private local instance : TopologicalSpace (U →L[ℝ] E) :=
+local instance : TopologicalSpace (U →L[ℝ] E) :=
   (inferInstance : PseudoMetricSpace (U →L[ℝ] E)).toUniformSpace.toTopologicalSpace
 
 variable (T : ℝ) (hT : 0 ≤ T) (m m₁ : C(Icc (0 : ℝ) T, E))

@@ -1,6 +1,20 @@
-import Euler.CylinderSmoothTimeField
-import Euler.PacketFieldTensorBounds
-import Euler.SmoothTimeFieldAlgebra
+module
+
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.CylinderSmoothTimeField
+public import Euler.PacketFieldTensorBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual finite packet fields supply bounded smooth cover
 coefficients. Their fixed-Hq word bounds give uniform tensor-jet bounds,
@@ -18,11 +32,11 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {P T : ℝ} [Fact (0 < P)] {raw raw_t : VectorField}
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup
+local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup
     (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ
+local instance (n : ℕ) : NormedSpace ℝ
     (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
 
 def toSmoothTimeField (G : Field P T raw) : SmoothTimeField (Icc (0 : ℝ) T) LiftTangent Space :=

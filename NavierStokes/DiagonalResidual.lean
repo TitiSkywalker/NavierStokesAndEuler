@@ -1,5 +1,35 @@
-import NavierStokes.DiagonalJetBounds
-import NavierStokes.ResidualStability
+module
+
+public import NavierStokes.ResidualStability
+public import NavierStokes.DiagonalJetBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # Residual flatness from quantitative finite-stage data
@@ -17,10 +47,10 @@ namespace NavierStokes.DiagonalResidual
 open Set Filter Function
 open scoped Topology BigOperators ContDiff
 
-private local instance : NormedAddCommGroup
+local instance : NormedAddCommGroup
     (ProblemStatement.SpaceTime →L[ℝ] ProblemStatement.SpaceTime →L[ℝ] ProblemStatement.Space) :=
   inferInstance
-private local instance : NormedSpace ℝ
+local instance : NormedSpace ℝ
     (ProblemStatement.SpaceTime →L[ℝ] ProblemStatement.SpaceTime →L[ℝ] ProblemStatement.Space) :=
   inferInstance
 

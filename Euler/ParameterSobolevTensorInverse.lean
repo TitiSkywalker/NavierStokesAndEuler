@@ -1,5 +1,18 @@
-import Euler.ParameterSobolevGevrey
-import Euler.ParameterSobolevCoefficient
+module
+
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevGevrey
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # One-time coefficient absorption for a genuine fixed-Sobolev inverse

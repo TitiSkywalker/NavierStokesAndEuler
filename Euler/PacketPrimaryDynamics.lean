@@ -1,7 +1,26 @@
-import Euler.PacketPrimaryFactorization
-import Euler.PacketPrimaryScaling
-import Euler.FixedEndpointClassical
-import Euler.TransversePacketTimeData
+module
+
+public import Euler.PacketPrimaryScaling
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderNameHint
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.FixedEndpointClassical
+public import Euler.PacketPrimaryFactorization
+public import Euler.TransversePacketTimeData
+
+@[expose] public section
 
 /-! Tangency, the physical tangent ODE, and nonvanishing of the actual
 canonical primary. Nonvanishing follows from the prescribed nonzero

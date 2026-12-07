@@ -1,6 +1,19 @@
-import Euler.CylinderDirichletNaturality
-import Euler.CylinderFieldReflection
-import Euler.TimeLpLinearity
+module
+
+public import Euler.CylinderFieldReflection
+public import Euler.CylinderDirichletNaturality
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TimeLpLinearity
+
+@[expose] public section
 
 /-!
 # Joint parity of the constructed cylinder history

@@ -1,6 +1,19 @@
-import Euler.LpCylinderTranslation
-import Euler.ParameterSobolevLinear
-import Euler.ParameterSobolevLocal
+module
+
+public import Euler.LpCylinderTranslation
+public import Euler.ParameterSobolevLinear
+public import Euler.ParameterSobolevLocal
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Continuous paths and actual mixed translations in supported cylinder L²
@@ -29,14 +42,14 @@ variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   (S : Set Space) (hS : MeasurableSet S)
 
-private local instance : NormedAddCommGroup (CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V S hS) := inferInstance
-private local instance : NormedAddCommGroup C(K,CylinderL2 period V) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 period V) := inferInstance
-private local instance : NormedAddCommGroup C(K,Supported period V S hS) := inferInstance
-private local instance : NormedSpace ℝ C(K,Supported period V S hS) := inferInstance
+local instance : NormedAddCommGroup (CylinderL2 period V) := inferInstance
+local instance : NormedSpace ℝ (CylinderL2 period V) := inferInstance
+local instance : NormedAddCommGroup (Supported period V S hS) := inferInstance
+local instance : NormedSpace ℝ (Supported period V S hS) := inferInstance
+local instance : NormedAddCommGroup C(K,CylinderL2 period V) := inferInstance
+local instance : NormedSpace ℝ C(K,CylinderL2 period V) := inferInstance
+local instance : NormedAddCommGroup C(K,Supported period V S hS) := inferInstance
+local instance : NormedSpace ℝ C(K,Supported period V S hS) := inferInstance
 
 /-- Inclusion of a supported path into the genuine ordinary L² path space. -/
 def includePath : C(K,Supported period V S hS) →L[ℝ] C(K,CylinderL2 period V) :=

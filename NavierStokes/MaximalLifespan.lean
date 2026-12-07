@@ -1,4 +1,24 @@
-import NavierStokes.PeriodicUniqueness
+module
+
+public import NavierStokes.PeriodicUniqueness
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Conditional maximal classical lifespan of the candidate
@@ -15,6 +35,7 @@ open Set
 open scoped Topology ContDiff
 
 namespace NavierStokes.MaximalLifespan
+open scoped Topology ContDiff
 
 open ProblemStatement PeriodicIntegration
 

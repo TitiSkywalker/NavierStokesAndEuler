@@ -1,5 +1,19 @@
-import NavierStokes.R3.H3Definitions
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import NavierStokes.R3.H3Definitions
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Integral.Pi
+
+@[expose] public section
 
 noncomputable section
 
@@ -9,9 +23,9 @@ namespace NavierStokesR3.H3Embedding
 
 open NavierStokes.ProblemStatement NavierStokes.PeriodicIntegration
 
-private def unitMeasure : Measure ℝ := volume.restrict (Icc 0 1)
+def unitMeasure : Measure ℝ := volume.restrict (Icc 0 1)
 
-private instance : IsFiniteMeasure unitMeasure := by
+instance : IsFiniteMeasure unitMeasure := by
   unfold unitMeasure
   infer_instance
 

@@ -1,4 +1,22 @@
-import Euler.MeanHarmonicCutoffEnergy
+module
+
+public import Euler.MeanHarmonicCutoffEnergy
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual nested smooth cutoffs, with finite derivative bounds independent of the field. -/
 
@@ -9,7 +27,7 @@ namespace EulerMeanHarmonic
 open MeasureTheory InnerProductSpace EulerSmoothLimit EulerVectorCalculus EulerMeanSolenoidal
 open scoped ContDiff
 
-private theorem derivative_bound_exists (f : Space → ℝ) (hc : HasCompactSupport f)
+theorem derivative_bound_exists (f : Space → ℝ) (hc : HasCompactSupport f)
     (hs : ContDiff ℝ ∞ f) (n : ℕ) : ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n f x‖ ≤ C :=
   (hc.iteratedFDeriv n).exists_bound_of_continuous (hs.continuous_iteratedFDeriv (by simp))
 

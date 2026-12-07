@@ -1,9 +1,32 @@
-import NavierStokes.NilpotentVolterra
-import NavierStokes.VolterraParity
-import NavierStokes.CauchyRestriction
-import NavierStokes.CompactSmoothFamily
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+
+public import NavierStokes.CauchyRestriction
+public import NavierStokes.CompactSmoothFamily
+public import NavierStokes.VolterraParity
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import NavierStokes.NilpotentVolterra
+
+@[expose] public section
 
 /-!
 # Radial smoothness for the actual regular Volterra integral

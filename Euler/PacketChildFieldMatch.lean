@@ -1,9 +1,28 @@
-import Euler.PacketPhysicalLowBounds
-import Euler.ParentPacketExactPressure
-import Euler.ParentParticleInverse
-import Euler.ParentPacketHistoryLowBounds
-import Euler.PacketExactShearError
-import Euler.PacketExactPressureError
+module
+
+public import Euler.PacketPhysicalLowBounds
+public import Euler.PacketExactShearError
+public import Euler.PacketExactPressureError
+public import Euler.ParentPacketHistoryLowBounds
+public import Euler.ParentParticleInverse
+public import Euler.ParentPacketExactPressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Literal rescaling and field identities for a child packet.  The
 physical velocity gradient and scalar-pressure Hessian retain the

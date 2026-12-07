@@ -1,5 +1,25 @@
-import Euler.PacketStageGeometry
-import Euler.PacketForwardGeometryLowBounds
+module
+
+public import Euler.PacketStageGeometry
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.PacketForwardGeometryLowBounds
+
+@[expose] public section
 
 /-! Literal forward and joined source guards for the next packet of an
 actual finite stage. The radius is one, the spike and target shear are

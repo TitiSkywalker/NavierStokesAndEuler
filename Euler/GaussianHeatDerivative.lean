@@ -1,6 +1,29 @@
-import Euler.GaussianCylinderHeat
-import Euler.ClosedTranslationGraph
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import Euler.ClosedTranslationGraph
+public import Euler.GaussianCylinderHeat
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+@[expose] public section
 
 /-! A genuine one-derivative Gaussian smoothing estimate for cylinder L² fields. -/
 

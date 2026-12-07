@@ -1,6 +1,30 @@
-import NavierStokes.AxisEvaluation
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.RealDeriv
+module
+
+public import NavierStokes.AxisEvaluation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.RealDeriv
+
+@[expose] public section
 
 /-!
 # Holomorphic parameter extension of the evaluated axis space
@@ -17,6 +41,7 @@ open NavierStokes.AxisCoefficientSpace NavierStokes.AxisWeightEstimates
 open NavierStokes.AxisEvaluation
 
 namespace NavierStokes.AxisHolomorphic
+open scoped Topology ContDiff BigOperators
 
 /-- The polynomial moment of a geometric series. -/
 noncomputable def geometricMoment (q : ℝ) (k : ℕ) : ℝ :=

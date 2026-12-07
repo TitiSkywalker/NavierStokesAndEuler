@@ -1,6 +1,22 @@
-import Euler.ParameterSobolevInverse
-import Euler.ParameterSobolevCommutator
-import Euler.ParameterWordInverse
+module
+
+public import Euler.ParameterWordInverse
+public import Euler.ParameterSobolevCommutator
+public import Euler.ParameterSobolevInverse
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # A single-radius inverse estimate in genuine fixed Sobolev blocks

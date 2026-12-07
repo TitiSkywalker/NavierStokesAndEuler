@@ -1,4 +1,18 @@
-import Euler.OrdinaryEulerL2Stability
+module
+
+public import Euler.OrdinaryEulerL2Stability
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A uniform short-time bound for a nonnegative genuine energy with
 a quadratic differential upper bound. -/

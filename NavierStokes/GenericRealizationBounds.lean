@@ -1,4 +1,11 @@
-import NavierStokes.MixedFiniteBackground
+module
+
+public import NavierStokes.MixedFiniteBackground
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Quantitative bounds for general diagonal realizations

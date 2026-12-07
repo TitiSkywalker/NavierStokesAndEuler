@@ -1,6 +1,10 @@
-import Euler.CorrectionEnergyBootstrap
-import Euler.CorrectionBudgetRestriction
-import Euler.CorrectionContinuation
+module
+
+public import Euler.CorrectionContinuation
+public import Euler.CorrectionBudgetRestriction
+public import Euler.CorrectionEnergyBootstrap
+
+@[expose] public section
 
 /-! The actual nonlinear Gevrey bootstrap applies uniformly to every partial correction solution. -/
 

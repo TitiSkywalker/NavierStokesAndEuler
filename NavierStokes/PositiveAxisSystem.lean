@@ -1,13 +1,51 @@
-import NavierStokes.SimilarityProfile
-import NavierStokes.SlowDivergence
-import NavierStokes.VolterraAnalyticBounds
-import NavierStokes.VolterraParity
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
+module
+
+public import NavierStokes.SlowDivergence
+public import NavierStokes.VolterraParity
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.VolterraAnalyticBounds
+
+@[expose] public section
 
 /-!
 # Explicit positive-order axis matrices
@@ -23,6 +61,7 @@ open Set
 open scoped BigOperators ContDiff
 
 namespace NavierStokes.PositiveAxisSystem
+open scoped BigOperators ContDiff
 
 structure Jet (K : Type*) where
   value : K
@@ -178,7 +217,7 @@ theorem matrixRHS_jet (h lam C r eta : K) (b : BaseJet K) (s : SourceJet K)
       pressureValue, pressureSource, angularRHS, axialRHS, timeValue, axialValue,
       betaValue] <;> ring
 
-private theorem average_row_iff {r : K} (hr : r ≠ 0) (ux kx kv : K) :
+theorem average_row_iff {r : K} (hr : r ≠ 0) (ux kx kv : K) :
     2 * r * kx + 2 / r * kv = -(2 * r * ux) ↔ r ^ 2 * (ux + kx) + kv = 0 := by
   constructor
   · intro h
@@ -188,7 +227,7 @@ private theorem average_row_iff {r : K} (hr : r ≠ 0) (ux kx kv : K) :
     field_simp [hr]
     linear_combination h
 
-private theorem second_row_iff {r : K} (hr : r ≠ 0) (v vx rhs : K) (c : K) :
+theorem second_row_iff {r : K} (hr : r ≠ 0) (v vx rhs : K) (c : K) :
     2 * v + 4 * r ^ 2 * vx + c / r * (2 * r * v) = 2 * rhs ↔
       2 * (r ^ 2 * vx + ((c + 1) / 2) * v) = rhs := by
   have he : c / r * (2 * r * v) = 2 * c * v := by field_simp

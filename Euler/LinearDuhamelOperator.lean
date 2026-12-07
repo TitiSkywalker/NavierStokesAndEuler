@@ -1,5 +1,19 @@
-import Euler.LinearDuhamel
-import Euler.ContinuousTimeIntegral
+module
+
+public import Euler.ContinuousTimeIntegral
+public import Euler.LinearDuhamel
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The actual bounded solution and Volterra inverse

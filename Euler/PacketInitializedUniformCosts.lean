@@ -1,6 +1,21 @@
-import Euler.PacketInitializedRadiusPolynomial
-import Euler.PacketSourcePrimitiveBounds
-import Euler.PacketFiveCostGuards
+module
+
+public import Euler.PacketInitializedRadiusPolynomial
+public import Euler.PacketSourcePrimitiveBounds
+public import Euler.PacketFiveCostGuards
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! A fixed polynomial bounds all five costs for the literal canonical
 initialized packet radius. No arbitrary radius witness is used. -/

@@ -1,14 +1,35 @@
-import NavierStokes.AxisCoefficientSpace
-import NavierStokes.AxisEvaluation
-import NavierStokes.AxisOperators
-import NavierStokes.AxisResolvent
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import NavierStokes.AxisEvaluation
+public import NavierStokes.AxisResolvent
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisOperators
+
+@[expose] public section
 
 /-!
 # The nonlinear natural-axis fixed point

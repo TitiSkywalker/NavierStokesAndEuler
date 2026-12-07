@@ -1,6 +1,23 @@
-import Euler.SmoothTimeFieldLinear
-import Euler.BoundedFieldCalculus
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+
+public import Euler.BoundedFieldCalculus
+public import Euler.SmoothTimeFieldLinear
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
 
 /-! Constants and bounded bilinear operations on actual smooth bounded
 coefficient paths, with the spatial product rule at every order. -/
@@ -13,6 +30,7 @@ open scoped ContDiff BoundedContinuousFunction
 universe u
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction
 
 open EulerBoundedFieldCalculus
 
@@ -50,16 +68,16 @@ variable {V W Z : Type u}
   [NormedAddCommGroup W] [NormedSpace ℝ W]
   [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] Z) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] Z) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] Z)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] Z)) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] Z) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] Z) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] (E →L[ℝ] Z)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] (E →L[ℝ] Z)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] (E →L[ℝ] Z))) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] (E →L[ℝ] Z))) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeFieldBilinear (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] Z) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeFieldBilinear (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] Z) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeFieldBilinear (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] Z)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeFieldBilinear (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] Z)) := inferInstance
+local instance : NormedAddCommGroup (E →L[ℝ] Z) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] Z) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] (E →L[ℝ] Z)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] (E →L[ℝ] Z)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFinContinuousLinearMapId_SmoothTimeFieldBilinear (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] (E →L[ℝ] Z))) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFinContinuousLinearMapId_SmoothTimeFieldBilinear (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] (E →L[ℝ] Z))) := inferInstance
 
 def bilinearPath (B : V →L[ℝ] W →L[ℝ] Z)
     (A : SmoothTimeField K E V) (C : SmoothTimeField K E W) : C(K,E →ᵇ Z) :=

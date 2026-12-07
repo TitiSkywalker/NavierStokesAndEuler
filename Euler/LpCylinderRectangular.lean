@@ -1,6 +1,21 @@
-import Euler.LpCylinderPaths
-import Euler.LpOperatorFieldPath
-import Euler.ContinuousPathCalculus
+module
+
+public import Euler.ContinuousPathCalculus
+public import Euler.LpOperatorFieldPath
+public import Euler.LpCylinderPaths
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Rectangular coefficient fields on the actual cylinder
@@ -26,28 +41,28 @@ variable (period : ℝ) [Fact (0 < period)]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (LiftDomain period →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (LiftDomain period →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 period E) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period E) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 period F) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period F) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup C(K,CylinderL2 period E) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 period E) := inferInstance
-private local instance : NormedAddCommGroup C(K,CylinderL2 period F) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 period F) := inferInstance
-private local instance : NormedAddCommGroup C(K,CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
-private local instance : NormedAddCommGroup (C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F)) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LpCylinderRectangular : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LpCylinderRectangular : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderRectangular : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_LpCylinderRectangular : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance : NormedAddCommGroup (LiftDomain period →ᵇ E →L[ℝ] F) := inferInstance
+local instance : NormedSpace ℝ (LiftDomain period →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedAddCommGroup (CylinderL2 period E) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedSpace ℝ (CylinderL2 period E) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderRectangular : NormedAddCommGroup (CylinderL2 period F) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderRectangular : NormedSpace ℝ (CylinderL2 period F) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedAddCommGroup (CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedSpace ℝ (CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderRectangular : NormedAddCommGroup C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapId_LpCylinderRectangular : NormedSpace ℝ C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupContinuousMapSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedAddCommGroup C(K,CylinderL2 period E) := inferInstance
+local instance instNormedSpaceRealContinuousMapSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedSpace ℝ C(K,CylinderL2 period E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderRectangular : NormedAddCommGroup C(K,CylinderL2 period F) := inferInstance
+local instance instNormedSpaceRealContinuousMapSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderRectangular : NormedSpace ℝ C(K,CylinderL2 period F) := inferInstance
+local instance instNormedAddCommGroupContinuousMapContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedAddCommGroup C(K,CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
+local instance instNormedSpaceRealContinuousMapContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedSpace ℝ C(K,CylinderL2 period E →L[ℝ] CylinderL2 period F) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdContinuousMapSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedAddCommGroup (C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F)) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdContinuousMapSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderRectangular : NormedSpace ℝ (C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F)) := inferInstance
 
 /-- Actual multiplication on cylinder L² by an angle-independent field. -/
 def fullOperatorMap : (Space →ᵇ E →L[ℝ] F) →L[ℝ]
@@ -139,20 +154,20 @@ theorem fullMultiplier_translation (a : LiftTangent) (A : C(K,Space →ᵇ E →
 
 variable (S : Set Space) (hS : MeasurableSet S)
 
-private local instance : NormedAddCommGroup (Supported period E S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period E S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period F S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period F S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
-private local instance : NormedAddCommGroup C(K,Supported period E S hS) := inferInstance
-private local instance : NormedSpace ℝ C(K,Supported period E S hS) := inferInstance
-private local instance : NormedAddCommGroup C(K,Supported period F S hS) := inferInstance
-private local instance : NormedSpace ℝ C(K,Supported period F S hS) := inferInstance
-private local instance : NormedAddCommGroup C(K,Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
-private local instance : NormedSpace ℝ C(K,Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
-private local instance : NormedAddCommGroup (C(K,Supported period E S hS) →L[ℝ] C(K,Supported period F S hS)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,Supported period E S hS) →L[ℝ] C(K,Supported period F S hS)) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_LpCylinderRectangular : NormedAddCommGroup (Supported period E S hS) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRectangular : NormedSpace ℝ (Supported period E S hS) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_1_LpCylinderRectangular : NormedAddCommGroup (Supported period F S hS) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_1_LpCylinderRectangular : NormedSpace ℝ (Supported period F S hS) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRectangular : NormedAddCommGroup (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderRectangular : NormedSpace ℝ (Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
+local instance : NormedAddCommGroup C(K,Supported period E S hS) := inferInstance
+local instance : NormedSpace ℝ C(K,Supported period E S hS) := inferInstance
+local instance : NormedAddCommGroup C(K,Supported period F S hS) := inferInstance
+local instance : NormedSpace ℝ C(K,Supported period F S hS) := inferInstance
+local instance : NormedAddCommGroup C(K,Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
+local instance : NormedSpace ℝ C(K,Supported period E S hS →L[ℝ] Supported period F S hS) := inferInstance
+local instance : NormedAddCommGroup (C(K,Supported period E S hS) →L[ℝ] C(K,Supported period F S hS)) := inferInstance
+local instance : NormedSpace ℝ (C(K,Supported period E S hS) →L[ℝ] C(K,Supported period F S hS)) := inferInstance
 
 /-- Restriction to the closed spatial-support subspaces. -/
 def supportedOperatorMap : (Space →ᵇ E →L[ℝ] F) →L[ℝ]

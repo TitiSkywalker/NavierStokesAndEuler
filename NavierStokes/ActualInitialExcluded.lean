@@ -1,15 +1,55 @@
-import NavierStokes.GaugeExcludedBounds
-import NavierStokes.ActualBaseResidual
-import NavierStokes.GlobalBaseError
-import NavierStokes.SlowBaseEndpoint
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualGaussianCoverage
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualInitialMean
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.ActualPhaseJetBounds
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+
+public import NavierStokes.GaugeExcludedBounds
+public import NavierStokes.GlobalBaseError
+public import NavierStokes.SlowBaseEndpoint
+public import NavierStokes.ActualInitialCoherence
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.ActualInitialMean
+public import NavierStokes.ActualPhaseJetBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.ActualGaussianCoverage
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryCovariance
+
+@[expose] public section
 
 /-!
 # Excluded errors of the actual initialized state

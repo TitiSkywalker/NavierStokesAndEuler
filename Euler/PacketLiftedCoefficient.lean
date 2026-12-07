@@ -1,7 +1,21 @@
-import Euler.PacketFieldSmoothTimeField
-import Euler.CorrectionSmoothTimeField
-import Euler.AllOrderDriftFieldDecomposition
-import Euler.CylinderJetLp
+module
+
+public import Euler.CylinderJetLp
+public import Euler.PacketFieldSmoothTimeField
+public import Euler.CorrectionSmoothTimeField
+public import Euler.AllOrderDriftFieldDecomposition
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual smooth four-dimensional coefficients of the corrected packet.
 The lifted field equals the constructed exact velocity, has the genuine

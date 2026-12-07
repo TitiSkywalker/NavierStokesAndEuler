@@ -1,6 +1,26 @@
-import Euler.OrdinaryCauchyInterpolation
-import Euler.FieldTowerGraphGevrey
-import Euler.LpFiniteTensorReconstruction
+module
+
+public import Euler.FieldTowerGraphGevrey
+public import Euler.OrdinaryCauchyInterpolation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+public import Euler.LpFiniteTensorReconstruction
+
+@[expose] public section
 
 /-! An actual ordinary L² path with coherent Sobolev realizations has
 genuine smooth spatial representatives and continuous L² tensor jets.
@@ -18,7 +38,7 @@ open Set Filter MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerLpTransl
   EulerCylinderSobolevSpace EulerMetricTransport EulerLpFiniteTensor
 open scoped ContDiff Topology
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_OrdinarySobolevTower : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 structure SobolevTower (T : ℝ) where
   field : C(Icc (0 : ℝ) T,EulerMeanSolenoidal.L2)

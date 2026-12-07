@@ -1,6 +1,12 @@
-import Euler.PacketExactGlobalShear
-import Euler.PacketExactPressureError
-import Euler.PacketInitializedHessianChoice
+module
+
+public import Euler.PacketExactGlobalShear
+public import Euler.PacketExactPressureError
+public import Euler.PacketInitializedHessianChoice
+public import Init.Data.Function
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Both global identities in source (20) for one actual exact packet.
 The velocity and canonical scalar pressure have uniform O(1/k) errors. -/

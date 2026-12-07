@@ -1,5 +1,12 @@
-import Euler.BaseEulerState
-import Euler.ParentState
+module
+
+public import Euler.ParentState
+public import Euler.BaseEulerState
+public import Init.Data.Zero
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The concrete compactly supported datum supplies the full recursive
 state: the physical Euler solution, all Sobolev orders, particle labels,

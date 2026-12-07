@@ -1,6 +1,24 @@
-import Euler.MeanFrameCoefficients
-import Euler.MeanMomentumBoundary
-import Euler.TransverseStrongEquation
+module
+
+public import Euler.MeanFrameCoefficients
+public import Euler.MeanMomentumBoundary
+public import Euler.TransverseStrongEquation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual mean strong equation and initial velocity condition

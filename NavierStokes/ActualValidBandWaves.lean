@@ -1,12 +1,33 @@
-import NavierStokes.ValidDyadicBandCover
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.ActualCycleParameters
-import NavierStokes.ActualCycleCoherence
-import NavierStokes.ActualCyclePreservation
-import NavierStokes.ActualCurrentWaveSupport
-import NavierStokes.ActualParticularPotentialCoherence
-import NavierStokes.CurrentParticularPhysicalCoherence
-import NavierStokes.ActualParticularCycleData
+module
+
+public import NavierStokes.ActualParticularPotentialCoherence
+public import NavierStokes.ActualCyclePreservation
+public import NavierStokes.ActualCurrentWaveSupport
+public import NavierStokes.CurrentParticularPhysicalCoherence
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.ActualCycleCoherence
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.ActualParticularCycleData
+public import NavierStokes.ValidDyadicBandCover
+
+@[expose] public section
 
 /-!
 # The actual particular waves on valid physical charts
@@ -103,7 +124,7 @@ theorem nativePoint_overlap (n m k : ℕ)
   rw [nativePoint_slowChange n m k hi w hr]
   exact ActualCurrentWaveSupport.nativePoint_parameterDomain m hm
 
-private theorem sum_eq_of_agree_and_zero {ι E : Type*} [AddCommMonoid E]
+theorem sum_eq_of_agree_and_zero {ι E : Type*} [AddCommMonoid E]
     (s t : Finset ι) (f g : ι → E) (he : ∀ i, f i = g i)
     (hf : ∀ i, i ∉ s → f i = 0) (hg : ∀ i, i ∉ t → g i = 0) :
     ∑ i ∈ s, f i = ∑ i ∈ t, g i := by

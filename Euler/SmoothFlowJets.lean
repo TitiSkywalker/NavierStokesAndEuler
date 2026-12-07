@@ -1,5 +1,19 @@
-import Euler.SmoothBanachFlow
-import Euler.FinitePathTensorIntegral
+module
+
+public import Euler.FinitePathTensorIntegral
+public import Euler.SmoothBanachFlow
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Actual time identities for all spatial jets of the constructed flow
@@ -16,6 +30,7 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace EulerSmoothBanachFlow
+open scoped ContDiff BoundedContinuousFunction
 
 open Set EulerContinuousTimeIntegral EulerVolterraConvolution EulerFinitePathTensor
 

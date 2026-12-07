@@ -1,5 +1,13 @@
-import Euler.OrdinaryGradientStability
-import Euler.OrdinaryEulerCauchy
+module
+
+public import Euler.OrdinaryGradientStability
+public import Euler.OrdinaryEulerCauchy
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Common-interval smooth Euler limits under a uniform bound on the
 actual time integral of the velocity gradient. The H³ bound, all higher

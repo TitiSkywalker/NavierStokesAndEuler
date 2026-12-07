@@ -1,7 +1,24 @@
-import Euler.MeanWeakCurl
-import Euler.CanonicalGraphPotential
-import Euler.MeanCoefficientMultipliers
-import Mathlib.LinearAlgebra.BilinearForm.Properties
+module
+
+public import Euler.MeanCoefficientMultipliers
+public import Euler.MeanWeakCurl
+public import Euler.CanonicalGraphPotential
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+
+@[expose] public section
 
 /-! A canonically normalized actual scalar potential for ordinary mean pressure gradients. -/
 

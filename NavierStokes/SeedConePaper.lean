@@ -1,4 +1,8 @@
-import NavierStokes.UniformCone
+module
+
+public import NavierStokes.UniformCone
+
+@[expose] public section
 
 /-!
 # The compact large-lag assertion of the seed cone lemma

@@ -1,6 +1,21 @@
-import Euler.ParentPacketForwardChildChoice
-import Euler.PacketForwardUniformChild
-import Euler.PacketUniversalFrequency
+module
+
+public import Euler.PacketUniversalFrequency
+public import Euler.ParentPacketForwardChildChoice
+public import Euler.PacketForwardUniformChild
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The uniform direct-forward source comparison constructs the actual
 next parent and its k^80 labels, with the same global physical errors. -/

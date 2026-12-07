@@ -1,6 +1,25 @@
-import Euler.ParentFrameReframe
-import Euler.ParentPacketRestriction
-import Euler.PacketNestedHorizons
+module
+
+public import Euler.PacketNestedHorizons
+public import Euler.ParentFrameReframe
+public import Euler.ParentPacketRestriction
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Restricting the actual parent frame to the next packet horizon,
 and identifying its physical and scaled times with the literal scales. -/

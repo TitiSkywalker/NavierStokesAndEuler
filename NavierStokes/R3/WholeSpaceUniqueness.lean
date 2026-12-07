@@ -1,6 +1,22 @@
-import NavierStokes.R3.WholeSpaceComparisonClosure
-import NavierStokes.R3.PressureFlux
-import NavierStokes.R3.CompactComparisonBounds
+module
+
+public import NavierStokes.R3.CompactComparisonBounds
+public import NavierStokes.R3.WholeSpaceComparisonClosure
+public import NavierStokes.R3.PressureFlux
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Whole-space finite-energy comparison
@@ -20,6 +36,7 @@ open Set MeasureTheory
 open scoped ContDiff
 
 namespace NavierStokesR3.WholeSpaceUniqueness
+open scoped ContDiff
 
 open ProblemStatement Comparison
 open NavierStokes.ProblemStatement (spatialDivergence)

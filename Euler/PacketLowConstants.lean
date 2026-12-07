@@ -1,6 +1,21 @@
-import Euler.BasePacketSetup
-import Euler.PacketFirstLowBounds
-import Euler.PacketGeometryLowBounds
+module
+
+public import Euler.PacketFirstLowBounds
+public import Euler.BasePacketSetup
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketGeometryLowBounds
+
+@[expose] public section
 
 /-! Fixed low-order constants are chosen before the stage and base scale.
 Their slack absorbs the universal good-time and first-packet ratios. -/

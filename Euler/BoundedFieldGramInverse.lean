@@ -1,5 +1,17 @@
-import Euler.BoundedFieldCalculus
-import Euler.HilbertCoerciveParameter
+module
+
+public import Euler.BoundedFieldCalculus
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.HilbertCoerciveParameter
+
+@[expose] public section
 
 /-!
 # The constructed inverse Gram field in the uniform space-time norm
@@ -22,19 +34,19 @@ variable {α U E : Type*} [TopologicalSpace α]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_BoundedFieldGramInverse : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_BoundedFieldGramInverse : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_1_BoundedFieldGramInverse : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_1_BoundedFieldGramInverse : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousLinearMapRealId_euler_BoundedFieldGramInverse : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousLinearMapId_euler_BoundedFieldGramInverse : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousLinearMapRealId_euler_1_BoundedFieldGramInverse : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousLinearMapId_euler_1_BoundedFieldGramInverse : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedAlgebra ℝ (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (α →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedAlgebra ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedAlgebra ℝ (U →L[ℝ] U) := inferInstance
+local instance : NormedRing (α →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedAlgebra ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
 
 /-- The literal positive Gram coefficient field. -/
 def gramField (Q : α →ᵇ U →L[ℝ] E) : α →ᵇ U →L[ℝ] U :=
@@ -95,10 +107,10 @@ section Paths
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionContinuousLinearMapRealId_euler_BoundedFieldGramInverse : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionContinuousLinearMapId_euler_BoundedFieldGramInverse : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionContinuousLinearMapRealId_euler_1_BoundedFieldGramInverse : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionContinuousLinearMapId_euler_1_BoundedFieldGramInverse : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] U)) := inferInstance
 
 /-- The Gram field as an actual uniform time path. -/
 def gramPath (Qp : C(K,α →ᵇ U →L[ℝ] E)) : C(K,α →ᵇ U →L[ℝ] U) :=

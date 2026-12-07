@@ -1,6 +1,20 @@
-import Euler.CorrectionOperators
-import Euler.SobolevPressureTime
-import Euler.QuadraticHeatLocal
+module
+
+public import Euler.SobolevPressureTime
+public import Euler.QuadraticHeatLocal
+public import Euler.CorrectionOperators
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual time-dependent coefficients and nonlinear source of the lifted Euler correction. -/
 

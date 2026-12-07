@@ -1,4 +1,15 @@
-import Euler.MeanBoundaryTranslation
+module
+
+public import Euler.MeanBoundaryTranslation
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact spatial difference-quotient commutators with the actual mixed boundary operator. -/
 

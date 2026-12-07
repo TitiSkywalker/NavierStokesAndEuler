@@ -1,5 +1,19 @@
-import Euler.PacketResidualTailActual
-import Euler.PacketJoinedSourceResidual
+module
+
+public import Euler.PacketResidualTailActual
+public import Euler.PacketJoinedSourceResidual
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual tail-grade and full residual fields for the joined source construction. -/
 

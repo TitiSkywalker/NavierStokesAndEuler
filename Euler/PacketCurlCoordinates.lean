@@ -1,5 +1,26 @@
-import Euler.PacketPotentialRegularity
-import Euler.LpCylinderRectangularRegularity
+module
+
+public import Euler.PacketPotentialRegularity
+public import Euler.LpCylinderRectangularRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Coordinate realization of the actual slow curl and its bounded coefficients. -/
 
@@ -11,8 +32,8 @@ open Set ContinuousLinearMap InnerProductSpace EulerSmoothLimit EulerLiftedGradi
   EulerMeanBoundary EulerPacketCrossProduct EulerCylinderSobolev EulerMeanCoefficients
 open scoped BoundedContinuousFunction ContDiff
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketCurlCoordinates : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketCurlCoordinates : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
 
 /-- The coefficient of one genuine spatial derivative in the slow curl. -/
 def curlCoefficient (i : Fin 3) : (Space →L[ℝ] Space) →L[ℝ] (Space →L[ℝ] Space) :=
@@ -65,8 +86,8 @@ theorem curlMatrix_coordinates (D : LiftTangent →L[ℝ] Space) (G : Space →L
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 def curlCoefficientPath (i : Fin 3) :
     C(K,Space →ᵇ Space →L[ℝ] Space) →L[ℝ] C(K,Space →ᵇ Space →L[ℝ] Space) :=

@@ -1,6 +1,19 @@
-import NavierStokes.JointResidualLimits
-import NavierStokes.DiagonalResidual
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+module
+
+public import NavierStokes.JointResidualLimits
+public import NavierStokes.DiagonalResidual
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+
+@[expose] public section
 
 /-!
 # Uniform bounds on the common finite-stage domain

@@ -1,6 +1,25 @@
-import Euler.CoefficientPathSmooth
-import Euler.ParameterSobolevCoefficient
-import Euler.H6Pressure
+module
+
+public import Euler.ParameterSobolevCoefficient
+public import Euler.CoefficientPathSmooth
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.H6Pressure
+
+@[expose] public section
 
 /-!
 The bounds stored in the actual recursive coefficient jet are controlled
@@ -36,10 +55,10 @@ theorem translateCoefficientPath_zero {V : Type*} [NormedAddCommGroup V] [Normed
   change A t (x+0) = A t x
   rw [add_zero]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CoefficientPathBounds : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_CoefficientPathBounds : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_CoefficientPathBounds : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_CoefficientPathBounds : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable (P : ℝ) [Fact (0 < P)]
   (A : C(K,Space →ᵇ Space →L[ℝ] Space))

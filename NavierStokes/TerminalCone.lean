@@ -1,5 +1,26 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.TerminalEdgeFactor
+module
+
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.TerminalEdgeFactor
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The full fully-switched terminal cone
@@ -16,6 +37,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokes.TerminalCone
+open scoped Topology ContDiff
 
 /-- The clock at which the heat switch is complete. -/
 noncomputable def terminalStart (d : OutgoingTail.TailData) : ℝ := OutgoingTail.tailStart d + 1 / 2

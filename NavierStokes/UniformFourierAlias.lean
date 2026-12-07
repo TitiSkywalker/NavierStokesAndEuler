@@ -1,7 +1,33 @@
-import NavierStokes.FourierAlias
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.RadialPullback
-import NavierStokes.SmoothFamilyTorusInverse
+module
+
+public import NavierStokes.FourierAlias
+public import NavierStokes.SmoothFamilyTorusInverse
+public import NavierStokes.RadialPullback
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.RingTheory.Finiteness.Prod
+public import NavierStokes.WeightedRadialPrimitive
+
+@[expose] public section
 
 /-!
 # Uniform seminorm bounds for families of exact Fourier aliases
@@ -16,10 +42,11 @@ open Set Function Filter MeasureTheory
 open scoped ContDiff Interval Topology BigOperators
 
 namespace NavierStokes.UniformFourierAlias
+open scoped ContDiff Interval Topology BigOperators
 
 open TorusInverse JetBounds
 
-private theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   le_of_lt (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top n))
 
 section JetOperations

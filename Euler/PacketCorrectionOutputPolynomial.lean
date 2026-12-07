@@ -1,5 +1,19 @@
-import Euler.PacketInitializedCorrectionBounds
-import Euler.PacketFiveCostPolynomial
+module
+
+public import Euler.PacketFiveCostPolynomial
+public import Euler.PacketInitializedCorrectionBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Uniform polynomial bounds for the actual correction, pressure and
 time-derivative amplitudes at the retained radius. -/

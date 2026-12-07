@@ -1,4 +1,17 @@
-import Euler.LpSmoothFieldAlgebra
+module
+
+public import Euler.LpSmoothFieldAlgebra
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Every actual spatial derivative tensor remains a smooth L² field. -/
 
@@ -11,7 +24,7 @@ open scoped ContDiff
 
 universe u v
 
-private def jetFieldAux (n : ℕ) :
+def jetFieldAux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V],
       SmoothL2Field V → SmoothL2Field (Space [×n]→L[ℝ] V) :=
   Nat.rec (motive := fun n => ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V],
@@ -38,7 +51,7 @@ def jetField (n : ℕ) {V : Type u} [NormedAddCommGroup V] [NormedSpace ℝ V]
       (continuousMultilinearCurryRightEquiv' ℝ n Space V).symm.toContinuousLinearEquiv.toContinuousLinearMap
       (jetField n A.derivative) := rfl
 
-private theorem jetField_field_aux (n : ℕ) :
+theorem jetField_field_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothL2Field V) (x : Space),
       (jetField n A).field x = iteratedFDeriv ℝ n A.field x := by
   induction n with
@@ -61,7 +74,7 @@ private theorem jetField_field_aux (n : ℕ) :
 
 variable {K : Type v} [TopologicalSpace K]
 
-private theorem continuous_jetField_jet_aux (n : ℕ) :
+theorem continuous_jetField_jet_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : K → SmoothL2Field V),
       (∀ k, Continuous (fun t => (A t).jetLp k)) →
       ∀ k, Continuous (fun t => (jetField n (A t)).jetLp k) := by

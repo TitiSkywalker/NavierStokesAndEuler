@@ -1,6 +1,17 @@
-import Euler.LinearDuhamelOperator
-import Euler.ContinuousPathCalculus
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+
+public import Euler.LinearDuhamelOperator
+public import Euler.ContinuousPathCalculus
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+
+@[expose] public section
 
 /-!
 # Genuine parameter regularity of the forced initial value problem

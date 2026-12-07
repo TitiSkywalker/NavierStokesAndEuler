@@ -1,6 +1,32 @@
-import Euler.AllOrderDriftRadiusBounds
-import Euler.CorrectionAssemblySourceTower
-import Euler.GevreyCorrectionSourceBounds
+module
+
+public import Euler.GevreyCorrectionSourceBounds
+public import Euler.AllOrderDriftRadiusBounds
+public import Euler.CorrectionAssemblySourceTower
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Smaller-radius quantitative bounds for the constructed common pressure
 and the actual first time derivative of the correction. -/
@@ -80,7 +106,7 @@ theorem Budget.sourceSize_le_delta (B : Budget period hT A) (q : ℕ) (hq : 6 �
     congr 1 <;> ring
   · rfl
 
-private theorem tower_weightedNorm_eq (F : FieldTower period T) (s u N : ℕ)
+theorem tower_weightedNorm_eq (F : FieldTower period T) (s u N : ℕ)
     (hs : N+6 ≤ s) (hu : N+6 ≤ u) (r : ℝ) (t : Icc (0 : ℝ) T) :
     weightedNorm period 6 N r (F.realization s t) =
       weightedNorm period 6 N r (F.realization u t) := by

@@ -1,6 +1,24 @@
-import Euler.MeanPacketZeroForcing
-import Euler.MeanPacketSobolevData
-import Euler.ParameterSobolevScaling
+module
+
+public import Euler.ParameterSobolevScaling
+public import Euler.MeanPacketSobolevData
+public import Euler.MeanPacketZeroForcing
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+
+@[expose] public section
 
 /-!
 # Mean inverse estimates with an external forcing envelope

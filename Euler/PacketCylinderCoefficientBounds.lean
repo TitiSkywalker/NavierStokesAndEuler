@@ -1,6 +1,25 @@
-import Euler.PacketCylinderCoefficientData
-import Euler.PacketCylinderFieldAdvection
-import Euler.BoundedFieldCalculus
+module
+
+public import Euler.PacketCylinderCoefficientData
+public import Euler.PacketCylinderFieldAdvection
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.BoundedFieldCalculus
+
+@[expose] public section
 
 /-! Norm-one coefficient constructions used by the actual slow and fast packet terms. -/
 
@@ -13,7 +32,7 @@ open Set ContinuousLinearMap InnerProductSpace EulerSmoothLimit EulerLiftedGradi
   EulerPacketPointJets EulerPacketProfileRecursion EulerGevrey
 open scoped ContDiff BoundedContinuousFunction
 
-private theorem mapped_derivative_le
+theorem mapped_derivative_le
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1) (f : Space → E) (hf : ContDiff ℝ ∞ f)
@@ -32,7 +51,7 @@ theorem normalComponentMap_norm : ‖normalComponentMap‖ ≤ 1 := by
   rw [normalComponentMap_apply,scalarEmbed,toSpanSingleton_apply,norm_smul,unitVector_norm,mul_one]
   exact norm_inner_le_norm m v
 
-private theorem mapCoefficientPath_norm_le
+theorem mapCoefficientPath_norm_le
     {K E F : Type*} [TopologicalSpace K] [CompactSpace K]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) : ‖mapCoefficientPath (K := K) L‖ ≤ ‖L‖ := by

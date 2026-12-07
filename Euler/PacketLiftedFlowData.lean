@@ -1,5 +1,22 @@
-import Euler.PhysicalGraphFlowBounds
-import Euler.PacketLiftedTimeBounds
+module
+
+public import Euler.PhysicalGraphFlowBounds
+public import Euler.PacketLiftedTimeBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A fixed actual correction and the derived approximation bounds
 construct physical graph-flow data. No new solution or inverse is an input. -/
@@ -20,7 +37,7 @@ def physicalInputRadius (R Rt ρ : ℝ) : ℝ :=
 def physicalInputSize (P k C0 Cn Ev : ℝ) [Fact (0 < P)] : ℝ :=
   liftedInputConstant P*((C0+Cn)/k+2*Ev)
 
-private theorem envelope_radius_mono {C R S : ℝ} (hC : 0 ≤ C) (hR : 0 ≤ R)
+theorem envelope_radius_mono {C R S : ℝ} (hC : 0 ≤ C) (hR : 0 ≤ R)
     (hRS : R ≤ S) (n : ℕ) :
     C*R^n*(n.factorial : ℝ)^2 ≤ C*S^n*(n.factorial : ℝ)^2 :=
   mul_le_mul_of_nonneg_right

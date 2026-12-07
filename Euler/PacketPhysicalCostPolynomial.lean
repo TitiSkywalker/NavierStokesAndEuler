@@ -1,9 +1,24 @@
-import Euler.PacketCorrectionOutputPolynomial
-import Euler.PacketInitializedRadiusPolynomial
-import Euler.PacketWeightedPhysicalErrors
-import Euler.PacketExactGlobalShear
-import Euler.PacketInitializedHessianError
-import Euler.PacketLiftedFlowData
+module
+
+public import Euler.PacketInitializedRadiusPolynomial
+public import Euler.PacketCorrectionOutputPolynomial
+public import Euler.PacketInitializedHessianError
+public import Euler.PacketExactGlobalShear
+public import Euler.PacketLiftedFlowData
+public import Euler.PacketWeightedPhysicalErrors
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Fixed polynomial envelopes for the physical remainder, correction
 error and lifted-flow input costs. All spatial derivative orders here are

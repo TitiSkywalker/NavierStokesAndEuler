@@ -1,6 +1,10 @@
-import NavierStokes.ParticularWithinPressure
-import NavierStokes.ParticularWithinBounds
-import NavierStokes.GenericEndpointExtension
+module
+
+public import NavierStokes.GenericEndpointExtension
+public import NavierStokes.ParticularWithinBounds
+public import NavierStokes.ParticularWithinPressure
+
+@[expose] public section
 
 /-! # The slow-time-zero clause of the common-torus particular inverse
 

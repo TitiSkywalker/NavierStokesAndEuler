@@ -1,6 +1,34 @@
-import NavierStokes.IntegratedMeanBalances
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.RadialPullback
+module
+
+public import NavierStokes.IntegratedMeanBalances
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import NavierStokes.RadialPullback
+public import NavierStokes.WeightedRadialPrimitive
+
+@[expose] public section
 
 /-!
 # The actual compact signed-stress primitive
@@ -16,6 +44,7 @@ open Set Function Filter MeasureTheory
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokes.SignedStressPrimitive
+open scoped ContDiff Topology BigOperators
 
 private theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top

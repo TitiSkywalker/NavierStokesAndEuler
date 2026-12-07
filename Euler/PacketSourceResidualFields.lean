@@ -1,5 +1,13 @@
-import Euler.PacketResidualTailActual
-import Euler.PacketSourceResidual
+module
+
+public import Euler.PacketResidualTailActual
+public import Euler.PacketSourceResidual
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual tail-grade and full residual fields for the source construction.
 The full residual is identified with its finite tail by the equations of the

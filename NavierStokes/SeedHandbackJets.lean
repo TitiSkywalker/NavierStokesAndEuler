@@ -1,6 +1,30 @@
-import NavierStokes.ClosedIntervalJetAlgebra
-import NavierStokes.NaturalAxisData
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import NavierStokes.NaturalAxisData
+public import NavierStokes.ClosedIntervalJetAlgebra
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+@[expose] public section
 
 /-!
 # Parameter-jet comparison for the actual five cumulative seed histories
@@ -20,7 +44,7 @@ open scoped ContDiff
 abbrev Packet := Fin 12 → ℝ → ℝ
 abbrev Basis := Fin 19 → ℝ → ℝ
 
-def basis (h X : ℝ) (p : Packet) : Basis :=
+private def basis (h X : ℝ) (p : Packet) : Basis :=
   ![p 0, p 1, p 2, p 3, p 4, p 5, p 6, p 7, p 8, p 9, p 10, p 11,
     (fun η => η), (fun _ => X), (fun _ => X⁻¹),
     (fun _ => (Real.sqrt (2*X))⁻¹), (fun η => (p 0 η)⁻¹),
@@ -124,7 +148,7 @@ namespace Profile
 end Profile
 
 /-- Values of all component parameter derivatives through order `k`, including zero. -/
-def jetValues {m : ℕ} (k : ℕ) (X₀ X₁ : ℝ) (f : Fin m → ℝ → ℝ → ℝ) : Set ℝ :=
+private def jetValues {m : ℕ} (k : ℕ) (X₀ X₁ : ℝ) (f : Fin m → ℝ → ℝ → ℝ) : Set ℝ :=
   {z | z = 0 ∨ ∃ i X, X ∈ Icc X₀ X₁ ∧ ∃ n, n ≤ k ∧ ∃ η, η ∈ J ∧
     z = ‖iteratedFDerivWithin ℝ n (f i X) J η‖}
 

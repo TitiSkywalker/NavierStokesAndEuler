@@ -1,5 +1,20 @@
-import Euler.OrdinaryEulerDifference
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+
+public import Euler.OrdinaryEulerDifference
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+
+@[expose] public section
 
 /-! Restriction of an ordinary Euler evolution to a translated closed interval. -/
 

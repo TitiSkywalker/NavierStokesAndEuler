@@ -1,5 +1,29 @@
-import Euler.MeanCutoffDifferenceBound
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+
+public import Euler.MeanCutoffDifferenceBound
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+
+@[expose] public section
 
 /-! Uniform Taylor remainders for the actual smooth compact cutoffs. -/
 
@@ -11,10 +35,10 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanSolenoidal EulerM
 open scoped ContDiff ENNReal
 
 -- Fix the canonical structures before forming the third nested operator space.
-private local instance : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_MeanCutoffTaylor : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_MeanCutoffTaylor : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_1_MeanCutoffTaylor : NormedAddCommGroup (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_1_MeanCutoffTaylor : NormedSpace ℝ (Space →L[ℝ] Space →L[ℝ] ℝ) := inferInstance
 
 /-- A global second derivative bound gives the quadratic Taylor remainder directly by mean value. -/
 theorem norm_linearization_remainder_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

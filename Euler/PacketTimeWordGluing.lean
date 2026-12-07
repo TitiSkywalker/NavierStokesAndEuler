@@ -1,5 +1,17 @@
-import Euler.PacketTimePathGluing
-import Euler.ParameterSobolevLinear
+module
+
+public import Euler.PacketTimePathGluing
+public import Euler.ParameterSobolevLinear
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Matching time paths glue without any external-word or fixed-Sobolev loss. -/
 

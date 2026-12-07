@@ -1,4 +1,12 @@
-import NavierStokes.SignedMeanGain
+module
+
+public import NavierStokes.SignedMeanGain
+public import Init.Data.Int.Basic
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Signed mean gain with fixed physical labels

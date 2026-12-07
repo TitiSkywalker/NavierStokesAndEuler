@@ -1,8 +1,31 @@
-import NavierStokes.GlobalStressSupport
-import NavierStokes.SlowFirstOrderEdge
-import NavierStokes.TerminalHistoryBridge
-import NavierStokes.BaseResidual
-import NavierStokes.ModulatedProfileAssembly
+module
+
+public import NavierStokes.GlobalStressSupport
+public import NavierStokes.BaseResidual
+public import NavierStokes.ModulatedProfileAssembly
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.SlowFirstOrderEdge
+public import NavierStokes.TerminalHistoryBridge
+
+@[expose] public section
 
 /-!
 # The first stress coefficient on the terminal collar
@@ -18,6 +41,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.FirstOrderBaseEdge
+open scoped Topology ContDiff BigOperators
 
 open GlobalSlowProfiles GlobalStressSupport AssembledSlowBase
 

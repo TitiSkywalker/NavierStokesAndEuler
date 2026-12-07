@@ -1,6 +1,20 @@
-import Euler.MeanCoefficientPathJets
-import Euler.TransverseSourceFrame
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.OperatorGevreyCalculus
+public import Euler.MeanCoefficientPathJets
+public import Euler.TransverseSourceFrame
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual source coefficient paths for the transverse inverse
@@ -18,6 +32,7 @@ open scoped ContDiff BoundedContinuousFunction
 
 
 namespace EulerTransverseSourceCoefficientPath
+open scoped ContDiff BoundedContinuousFunction
 
 open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients
   EulerTransverseFrameCoordinates EulerTransverseSourceFrame
@@ -28,8 +43,8 @@ section Evaluation
 variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
 
 /-- Actual spatial evaluation, performed uniformly along the time path. -/
 def pathEvaluation (x : Space) : C(K,Space →ᵇ V) →L[ℝ] C(K,V) :=
@@ -53,12 +68,12 @@ section Frame
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,U →L[ℝ] Space) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,U →L[ℝ] Space) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →L[ℝ] Space) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,U →L[ℝ] Space) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,U →L[ℝ] Space) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →L[ℝ] Space) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →L[ℝ] Space) := inferInstance
 
 variable (m₀ : Space) (Rperp : U ≃ₗᵢ[ℝ] referencePlane m₀)
 

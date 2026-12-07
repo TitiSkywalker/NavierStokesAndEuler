@@ -1,5 +1,9 @@
-import NavierStokes.TransitionRamp
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+
+public import NavierStokes.TransitionRamp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+
+@[expose] public section
 
 /-! # Uniform parameter jets of the actual reference continuation -/
 

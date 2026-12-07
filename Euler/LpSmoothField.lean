@@ -1,4 +1,25 @@
-import Euler.LpSmoothApproximation
+module
+
+public import Euler.LpSmoothApproximation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual all-order translation regularity from ordinary square-integrable spatial derivatives. -/
 
@@ -65,7 +86,7 @@ theorem translation_fderiv (A : SmoothL2Field V) :
       fun a => derivativeBundling volume (translation a A.derivative.toLp) :=
   funext (fun a => (A.translation_hasFDerivAt a).fderiv)
 
-private theorem translation_contDiff_nat_aux (n : ℕ) :
+theorem translation_contDiff_nat_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothL2Field V),
       ContDiff ℝ n (fun a : Space => translation a A.toLp) := by
   induction n with
@@ -97,7 +118,7 @@ theorem norm_derivative_jetLp (A : SmoothL2Field V) (n : ℕ) :
   congr 1
   exact eLpNorm_congr_norm_ae (Eventually.of_forall (fun x => norm_iteratedFDeriv_fderiv))
 
-private theorem norm_iteratedFDeriv_translation_aux (n : ℕ) :
+theorem norm_iteratedFDeriv_translation_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothL2Field V) (a : Space),
       ‖iteratedFDeriv ℝ n (fun b : Space => translation b A.toLp) a‖ ≤ ‖A.jetLp n‖ := by
   induction n with

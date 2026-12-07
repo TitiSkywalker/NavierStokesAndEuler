@@ -1,5 +1,18 @@
-import Euler.CylinderPeriodicFlow
-import Euler.SmoothFlowVolume
+module
+
+public import Euler.CylinderPeriodicFlow
+public import Euler.SmoothFlowVolume
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A smooth periodic divergence-free cover velocity constructs an actual
 volume-preserving cylinder flow with continuous inverse. -/
@@ -10,7 +23,7 @@ namespace EulerSmoothCylinderFlow
 
 open Set MeasureTheory EulerLiftedGradientSpace EulerSmoothBanachFlow
 
-private local instance : Measure.IsAddHaarMeasure (volume : Measure LiftTangent) := by
+local instance : Measure.IsAddHaarMeasure (volume : Measure LiftTangent) := by
   change Measure.IsAddHaarMeasure ((volume : Measure Vector3).prod (volume : Measure ℝ))
   infer_instance
 

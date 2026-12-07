@@ -1,5 +1,24 @@
-import Euler.PacketTailGradeBounds
-import Euler.PacketResidualTailActual
+module
+
+public import Euler.PacketResidualTailActual
+public import Euler.PacketTailGradeBounds
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Uniform profile budgets bound each literal residual grade of the finite packet. -/
 

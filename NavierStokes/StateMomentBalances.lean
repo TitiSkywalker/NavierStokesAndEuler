@@ -1,8 +1,31 @@
-import NavierStokes.CorrectionState
-import NavierStokes.IntegratedMeanBalances
-import NavierStokes.MeanMomentBounds
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.SignedStressPrimitive
+module
+
+public import NavierStokes.SignedStressPrimitive
+public import NavierStokes.DefectIncrementBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.CorrectionState
+public import NavierStokes.IntegratedMeanBalances
+public import NavierStokes.MeanMomentBounds
+
+@[expose] public section
 
 /-!
 # Actual state moment balances

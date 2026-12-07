@@ -1,6 +1,21 @@
-import Euler.PacketInitializedCorrectionData
-import Euler.PacketInitializedProfilesParity
-import Euler.PacketFieldParityAlgebra
+module
+
+public import Euler.PacketFieldParityAlgebra
+public import Euler.PacketInitializedProfilesParity
+public import Euler.PacketInitializedCorrectionData
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The literal initialized packet and its exact residual tail are odd
 as actual cylinder L² paths, before and after coordinate normalization. -/

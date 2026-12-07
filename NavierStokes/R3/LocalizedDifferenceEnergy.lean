@@ -1,7 +1,26 @@
-import NavierStokes.R3.CompactEnergy
-import NavierStokes.R3.ComparisonSetup
-import NavierStokes.R3.LocalizedLaplacian
-import NavierStokes.R3.LocalizedTransport
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import NavierStokes.R3.LocalizedLaplacian
+public import NavierStokes.R3.LocalizedTransport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Algebra.Order.Star.Real
+public import NavierStokes.R3.CompactEnergy
+
+@[expose] public section
 
 /-!
 # The compactly weighted difference-energy identity on R³
@@ -18,16 +37,17 @@ open Set Filter MeasureTheory
 open scoped Topology BigOperators ContDiff InnerProductSpace
 
 namespace NavierStokesR3.LocalizedDifferenceEnergy
+open scoped Topology BigOperators ContDiff InnerProductSpace
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)
 open NavierStokes.PeriodicUniqueness
 open Comparison (weightedEnergy weightedEnergyRate weightedDissipation gradientSq)
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty_LocalizedDifferenceEnergy (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
-private theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
+theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
   simpa only [ENat.coe_top_add_one] using (le_rfl : (∞ : WithTop ℕ∞) ≤ ∞)
 
 /-- A continuous factor needs no decay when multiplied by the compact cutoff. -/
@@ -66,7 +86,7 @@ theorem weightedEnergy_hasDerivAt {a b t : ℝ} {χ : Space → ℝ} {w : Veloci
     HasDerivAt (weightedEnergy χ w) (weightedEnergyRate χ w t) t := by
   have hF : ContDiffOn ℝ 1 (fun z : SpaceTime => χ z.2 * ‖w z‖ ^ 2)
       (Icc a b ×ˢ univ) :=
-    (((hχ.comp contDiff_snd).contDiffOn).mul (hw.norm_sq ℝ)).of_le (nat_le_infty 1)
+    (((hχ.comp contDiff_snd).contDiffOn).mul (hw.norm_sq ℝ)).of_le (nat_le_infty_LocalizedDifferenceEnergy 1)
   refine CompactTimeIntegral.hasDerivAt_integral_of_contDiffOn_of_hasDerivAt hcχ hF ?_ ht ?_
   · intro r hr x hx
     rw [image_eq_zero_of_notMem_tsupport hx, zero_mul]

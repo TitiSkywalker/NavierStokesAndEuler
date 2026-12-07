@@ -1,5 +1,21 @@
-import Euler.LpOperatorField
-import Euler.BoundedFieldTimeDerivative
+module
+
+public import Euler.LpOperatorField
+public import Euler.BoundedFieldTimeDerivative
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual rectangular L² frame paths and their time derivatives
@@ -24,17 +40,17 @@ variable {α E F : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (supportedSpace (V := E) μ S hS) := inferInstance
-private local instance : NormedSpace ℝ (supportedSpace (V := E) μ S hS) := inferInstance
-private local instance : NormedAddCommGroup (supportedSpace (V := F) μ S hS) := inferInstance
-private local instance : NormedSpace ℝ (supportedSpace (V := F) μ S hS) := inferInstance
-private local instance : NormedAddCommGroup
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LpOperatorFieldPath : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LpOperatorFieldPath : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousLinearMapRealId_euler_LpOperatorFieldPath : NormedAddCommGroup (α →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousLinearMapId_euler_LpOperatorFieldPath : NormedSpace ℝ (α →ᵇ E →L[ℝ] F) := inferInstance
+local instance : NormedAddCommGroup (supportedSpace (V := E) μ S hS) := inferInstance
+local instance : NormedSpace ℝ (supportedSpace (V := E) μ S hS) := inferInstance
+local instance : NormedAddCommGroup (supportedSpace (V := F) μ S hS) := inferInstance
+local instance : NormedSpace ℝ (supportedSpace (V := F) μ S hS) := inferInstance
+local instance : NormedAddCommGroup
     (supportedSpace (V := E) μ S hS →L[ℝ] supportedSpace (V := F) μ S hS) := inferInstance
-private local instance : NormedSpace ℝ
+local instance : NormedSpace ℝ
     (supportedSpace (V := E) μ S hS →L[ℝ] supportedSpace (V := F) μ S hS) := inferInstance
 
 /-- Linearity in the actual rectangular coefficient field. -/

@@ -1,5 +1,18 @@
-import Euler.PacketJoinedSourceOperators
-import Euler.PacketJoinedProfilesParity
+module
+
+public import Euler.PacketJoinedSourceOperators
+public import Euler.PacketJoinedProfilesParity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 Actual source profiles for the complete high inverse. The primary datum is a

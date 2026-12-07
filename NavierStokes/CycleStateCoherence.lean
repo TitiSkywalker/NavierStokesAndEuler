@@ -1,8 +1,28 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.GaugeStateCoherence
-import NavierStokes.TemporalStateCoherence
-import NavierStokes.RankStateCoherence
-import NavierStokes.MeanStageRegularity
+module
+
+public import NavierStokes.RankStateCoherence
+public import NavierStokes.CorrectionStep
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import NavierStokes.GaugeStateCoherence
+public import NavierStokes.MeanStageRegularity
+public import NavierStokes.TemporalStateCoherence
+
+@[expose] public section
 
 /-!
 # Full-fiber coherence through the actual correction recurrence

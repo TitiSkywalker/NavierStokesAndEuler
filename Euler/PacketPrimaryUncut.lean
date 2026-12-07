@@ -1,5 +1,26 @@
-import Euler.PacketPrimaryDynamics
-import Euler.PacketSourcePropagator
+module
+
+public import Euler.PacketSourcePropagator
+public import Euler.PacketPrimaryDynamics
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The uncut primary is the genuine homogeneous physical evolution of
 the actual stationary history's initial coordinate.  Its all-time relation
@@ -18,7 +39,7 @@ open scoped ContDiff
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-private theorem physical_homogeneous_unique (T : ℝ) (hT : 0 ≤ T)
+theorem physical_homogeneous_unique (T : ℝ) (hT : 0 ≤ T)
     (G : C(Icc (0 : ℝ) T,Space →L[ℝ] Space)) (f g : ℝ → Space)
     (hf : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt f (G t (f t)) (Icc (0 : ℝ) T) t)
     (hg : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt g (G t (g t)) (Icc (0 : ℝ) T) t)

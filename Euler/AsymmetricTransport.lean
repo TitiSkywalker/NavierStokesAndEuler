@@ -1,5 +1,18 @@
-import Euler.SobolevTransport
-import Euler.GevreyOrderZero
+module
+
+public import Euler.GevreyOrderZero
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.SobolevTransport
+
+@[expose] public section
 
 /-! The actual asymmetric Sobolev transport map needed for the parabolic source upgrade. -/
 

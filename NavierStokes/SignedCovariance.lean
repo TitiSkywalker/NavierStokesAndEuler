@@ -1,7 +1,27 @@
-import NavierStokes.PartitionedCovariance
-import NavierStokes.FlatCovariance
-import NavierStokes.WeightedQuotients
-import NavierStokes.WeightedClasses
+module
+
+public import NavierStokes.WeightedClasses
+public import NavierStokes.WeightedQuotients
+public import NavierStokes.PartitionedCovariance
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.FlatCovariance
+
+@[expose] public section
 
 /-!
 # Signed covariance updates with the constructed primary waves
@@ -28,16 +48,16 @@ abbrev Plane := TorusInverse.Plane
 noncomputable def increment (H : Mat2) (T R : Vec2) (j : Fin 2) : ℝ :=
   (H⁻¹.mulVec R) j / (2 * SmoothCovariance.amplitudes H T j)
 
-private theorem edge_zero_one : FlatCutoff.edge 0 1 = 1 := by
+theorem edge_zero_one : FlatCutoff.edge 0 1 = 1 := by
   rw [FlatCutoff.edge_of_pos 0 (by norm_num : (0 : ℝ) < 1)]
   norm_num
 
-private theorem edge_matrix_zero (H : Mat2) :
+theorem edge_matrix_zero (H : Mat2) :
     FlatCovariance.edgeMatrix 0 (fun _ => H) 1 = H := by
   ext i j
   simp [FlatCovariance.edgeMatrix, FlatCovariance.columns, edge_zero_one]
 
-private theorem edge_target_zero (R : Vec2) :
+theorem edge_target_zero (R : Vec2) :
     FlatCovariance.edgeTarget 0 (fun _ => R) 1 = R := by
   ext i
   simp [FlatCovariance.edgeTarget, FlatCovariance.scaledTarget, edge_zero_one]

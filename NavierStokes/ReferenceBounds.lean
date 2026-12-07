@@ -1,10 +1,40 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.NaturalProfile
-import NavierStokes.NaturalEntrance
-import NavierStokes.ReferencePath
-import NavierStokes.ReferenceJetBounds
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import NavierStokes.ReferenceJetBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Fin
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.NaturalProfile
+public import NavierStokes.ProfileHistories
+public import NavierStokes.ReferencePath
+
+@[expose] public section
 
 /-!
 # Bounds for the actual reference continuation
@@ -20,6 +50,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.ReferenceBounds
+open scoped Topology ContDiff BigOperators
 
 
 open ProfileHistories

@@ -1,8 +1,24 @@
-import Euler.MeanSourceStrongInverse
-import Euler.MeanSourceSpatialRegularity
-import Euler.MeanPressureRepresentative
-import Euler.ContinuousForcingTimeLp
-import Euler.TimeLpLinearity
+module
+
+public import Euler.ContinuousForcingTimeLp
+public import Euler.MeanSourceSpatialRegularity
+public import Euler.MeanPressureRepresentative
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Euler.MeanSourceStrongInverse
+public import Euler.TimeLpLinearity
+
+@[expose] public section
 
 /-!
 # Concrete source data for the mean packet provider

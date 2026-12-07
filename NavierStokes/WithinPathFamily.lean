@@ -1,4 +1,8 @@
-import NavierStokes.SmoothPathFamily
+module
+
+public import NavierStokes.SmoothPathFamily
+
+@[expose] public section
 
 /-! # Smooth parameter families on a convex closed domain
 

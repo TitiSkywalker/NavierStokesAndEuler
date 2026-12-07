@@ -1,5 +1,11 @@
-import Euler.PacketInitializedPhysicalFieldsChoice
-import Euler.PacketPhysicalCorrectionPotential
+module
+
+public import Euler.PacketPhysicalCorrectionPotential
+public import Euler.PacketInitializedPhysicalFieldsChoice
+public import Init.Data.Function
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The same constructed correction is small in the actual physical
 velocity gradient and the Hessian of its actual scalar pressure. -/

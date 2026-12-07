@@ -1,5 +1,17 @@
-import Euler.PacketCylinderFieldProducts
-import Euler.AllOrderCorrectionData
+module
+
+public import Euler.PacketCylinderFieldProducts
+public import Euler.AllOrderCorrectionData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual smooth cylinder paths produced by the packet construction
 give coherent continuous Sobolev realizations at every finite order. -/

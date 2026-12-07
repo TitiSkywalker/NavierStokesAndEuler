@@ -1,4 +1,22 @@
-import Euler.GevreyCompositionLp
+module
+
+public import Euler.GevreyCompositionLp
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The L² composition estimate over an arbitrary measure space.  This
 version allows the base to be a periodic cylinder while the derivatives
@@ -11,6 +29,7 @@ open MeasureTheory
 open scoped BigOperators ENNReal
 
 namespace EulerGevreyJetCompositionLp
+open scoped BigOperators ENNReal
 
 open EulerGevreyComposition EulerGevreyCompositionLp
 

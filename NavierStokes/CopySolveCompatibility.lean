@@ -1,4 +1,21 @@
-import NavierStokes.CommonCoverClass
+module
+
+public import NavierStokes.CommonCoverClass
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Compatibility of the actual copy-path solve with a common-cover change

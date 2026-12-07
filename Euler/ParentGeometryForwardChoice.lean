@@ -1,7 +1,27 @@
-import Euler.ParentUniformForwardChild
-import Euler.ParentInitializedState
-import Euler.PacketForwardChildLowBounds
-import Euler.ParentForwardUniformCosts
+module
+
+public import Euler.ParentForwardUniformCosts
+public import Euler.ParentUniformForwardChild
+public import Euler.PacketForwardChildLowBounds
+public import Euler.ParentInitializedState
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual zero-history geometry constructs the forward packet and
 its new smooth Euler state at the uniformly chosen frequency. -/

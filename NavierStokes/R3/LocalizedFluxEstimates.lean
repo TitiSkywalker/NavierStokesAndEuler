@@ -1,6 +1,24 @@
-import NavierStokes.R3.LocalizedDifferenceEnergy
-import NavierStokes.R3.WeightedSobolev
-import NavierStokes.R3.ComparisonCutoffs
+module
+
+public import NavierStokes.R3.ComparisonCutoffs
+public import NavierStokes.R3.LocalizedDifferenceEnergy
+public import NavierStokes.R3.WeightedSobolev
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+
+@[expose] public section
 
 /-!
 # Non-pressure terms in the localized difference energy balance
@@ -17,6 +35,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff BigOperators InnerProductSpace
 
 namespace NavierStokesR3.LocalizedFluxEstimates
+open scoped ContDiff BigOperators InnerProductSpace
 
 open ProblemStatement Comparison
 open NavierStokes.ProblemStatement (spatialDerivative coordinateVector)
@@ -164,16 +183,16 @@ theorem laplacian_flux_bound {χ : Space → ℝ} {w : Space → Space}
     _ = K * l2Sq w := integral_const_mul _ _
     _ = K * comparisonLpNorm 2 w ^ 2 := by rw [← LpNormTools.lpNorm_two_sq_eq_l2Sq hw2]
 
-private def baseWeight (x : Space) : ℝ := ComparisonCutoffs.baseCutoff x ^ 8
+def baseWeight (x : Space) : ℝ := ComparisonCutoffs.baseCutoff x ^ 8
 
-private theorem baseWeight_smooth : ContDiff ℝ ∞ baseWeight :=
+theorem baseWeight_smooth : ContDiff ℝ ∞ baseWeight :=
   ComparisonCutoffs.baseCutoff_smooth.pow 8
 
-private theorem baseWeight_hasCompactSupport : HasCompactSupport baseWeight :=
+theorem baseWeight_hasCompactSupport : HasCompactSupport baseWeight :=
   ComparisonCutoffs.baseCutoff_hasCompactSupport.comp_left
     (g := fun r : ℝ => r ^ 8) (by norm_num)
 
-private theorem exists_weight_second_derivative_bound :
+theorem exists_weight_second_derivative_bound :
     ∃ C : ℝ, 0 < C ∧ ∀ x : Space, ‖iteratedFDeriv ℝ 2 baseWeight x‖ ≤ C := by
   obtain ⟨C, hC⟩ := (baseWeight_hasCompactSupport.iteratedFDeriv 2).exists_bound_of_continuous
     (ContDiff.continuous_iteratedFDeriv le_rfl (contDiff_infty.1 baseWeight_smooth 2))
@@ -186,14 +205,14 @@ def weightSecondDerivativeConstant : ℝ := Classical.choose exists_weight_secon
 theorem weightSecondDerivativeConstant_pos : 0 < weightSecondDerivativeConstant :=
   (Classical.choose_spec exists_weight_second_derivative_bound).1
 
-private theorem baseWeight_iteratedFDeriv_two_le (x : Space) :
+theorem baseWeight_iteratedFDeriv_two_le (x : Space) :
     ‖iteratedFDeriv ℝ 2 baseWeight x‖ ≤ weightSecondDerivativeConstant :=
   (Classical.choose_spec exists_weight_second_derivative_bound).2 x
 
-private def weightDilation (R : ℝ) : Space →L[ℝ] Space :=
+def weightDilation (R : ℝ) : Space →L[ℝ] Space :=
   R⁻¹ • ContinuousLinearMap.id ℝ Space
 
-private theorem norm_weightDilation_le {R : ℝ} (hR : 0 < R) :
+theorem norm_weightDilation_le {R : ℝ} (hR : 0 < R) :
     ‖weightDilation R‖ ≤ R⁻¹ := by
   apply ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr hR.le)
   intro x

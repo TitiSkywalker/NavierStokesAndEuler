@@ -1,6 +1,22 @@
-import NavierStokes.ActualSignedPhysicalBinding
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.InitialPhysicalData
+module
+
+public import NavierStokes.InitialPhysicalData
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualSignedPhysicalBinding
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Localization of the actual signed inputs at positive native time

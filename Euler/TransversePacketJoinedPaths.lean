@@ -1,6 +1,18 @@
-import Euler.TransversePacketTraceMatching
-import Euler.ElapsedTimePathNaturality
-import Euler.TransversePacketCylinderFields
+module
+
+public import Euler.ElapsedTimePathNaturality
+public import Euler.TransversePacketCylinderFields
+public import Euler.TransversePacketTraceMatching
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The actual complete forced transverse path

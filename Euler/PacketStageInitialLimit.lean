@@ -1,7 +1,59 @@
-import Euler.PacketStageInputs
-import Euler.PacketSourceScaleShift
-import Euler.PacketInitialSmoothLimit
-import Euler.PacketStageContradiction
+module
+
+public import Euler.PacketSourceScaleShift
+public import Euler.PacketInitialSmoothLimit
+public import Euler.PacketStageContradiction
+public import Euler.PacketStageInputs
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public meta import Euler.PacketSourceScaleShift
+public meta import Euler.PacketInitialSmoothLimit
+public meta import Euler.PacketStageContradiction
+public meta import Euler.PacketStageInputs
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.Lemmas
+public meta import Init.Data.Int.Order
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Homo.Int
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Omega.Coeffs
+public meta import Init.Omega.Constraint
+public meta import Init.Omega.Int
+public meta import Init.Omega.LinearCombo
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The literal initial increments of an actual stage family have one
 smooth L² limit in every Sobolev order. The finite exceptional prefix

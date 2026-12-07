@@ -1,5 +1,17 @@
-import Euler.SmoothBanachFlow
-import Euler.ContinuousInverseDerivative
+module
+
+public import Euler.ContinuousInverseDerivative
+public import Euler.SmoothBanachFlow
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The genuine invertible Jacobian of the constructed nonlinear flow
@@ -16,6 +28,7 @@ noncomputable section
 open scoped ContDiff Topology
 
 namespace EulerSmoothBanachFlow
+open scoped ContDiff Topology
 
 open Set EulerContinuousTimeIntegral EulerLinearDuhamel
 
@@ -26,7 +39,7 @@ def jacobianEvolution (x : E) :
     Evolution T hT (A.derivative.superposition (pathFamily T hT A x)) :=
   constructedEvolution T hT (A.derivative.superposition (pathFamily T hT A x))
 
-private theorem volterra_initialOperator {B : C(Icc (0 : ℝ) T,E →L[ℝ] E)}
+theorem volterra_initialOperator {B : C(Icc (0 : ℝ) T,E →L[ℝ] E)}
     (U : Evolution T hT B) (v : E) :
     volterraOperator T hT B (U.initialOperator v) =
       (ContinuousLinearMap.const ℝ (Icc (0 : ℝ) T)) v := by

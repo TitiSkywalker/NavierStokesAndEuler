@@ -1,6 +1,20 @@
-import Euler.TransversePacketPrimaryPaths
-import Euler.CylinderEndpointParity
-import Euler.TransversePacketParity
+module
+
+public import Euler.CylinderEndpointParity
+public import Euler.TransversePacketParity
+public import Euler.TransversePacketPrimaryPaths
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Odd compact terminal data propagate through the genuine history and forward primary solve. -/
 

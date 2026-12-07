@@ -1,8 +1,39 @@
-import NavierStokes.ActualPeriodizedSignedRealization
-import NavierStokes.ActualSignedGeometry
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.MixedAxisPreservation
-import NavierStokes.CartesianCopySource
+module
+
+public import NavierStokes.ActualPeriodizedSignedRealization
+public import NavierStokes.CartesianCopySource
+public import NavierStokes.PhysicalStageBounds
+public import NavierStokes.ActualSignedGeometry
+public import NavierStokes.MixedAxisPreservation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+
+@[expose] public section
 
 /-!
 # Physical data of the actual native signed copies
@@ -1054,7 +1085,7 @@ variable {a b : ℝ} {s : StripData Native}
 
 include hloc
 
-theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 < b)
+private theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 < b)
     (L : NativeLabel f.active) (x : LiftPoint)
     (hm : (f.primary L).mask L.val.1 (cylinderZero x) ≠ 0)
     (hT : (f.primary L).target L.val.1 (cylinderZero x) ≠ 0) :
@@ -1086,7 +1117,7 @@ theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 <
     change max ‖x.1.1‖ ‖x.1.2.2.2‖ ≤ 2 at hslow
     simpa only [max_comm] using hslow
 
-theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
+private theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
     (ha : 0 < a) (hb : 0 < b) (i : Fin 3) :
     LocalPhysicalCopyBounds.SupportData (potentialFamily sys hh f i) (a / 4) (2 * b) h sys.radius 2 0 where
   gap_le _ := le_rfl
@@ -1119,7 +1150,7 @@ theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h <
 
 /-- The actual vector-potential sum is an axis-preserving copy potential,
 with the same fixed outer radius used by the physical stage estimates. -/
-noncomputable def copyPotential (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
+private noncomputable def copyPotential (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
     (ha : 0 < a) (hb : 0 < b) : MixedAxisPreservation.CopyPotential h where
   Copy := Frequency
   harmonics := 1

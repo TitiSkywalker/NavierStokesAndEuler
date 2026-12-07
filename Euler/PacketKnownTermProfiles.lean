@@ -1,4 +1,17 @@
-import Euler.PacketKnownTermScales
+module
+
+public import Euler.PacketKnownTermScales
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Bool
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Bitwise.Basic
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The time-profile inequalities for every surviving term of the mean and high forces. -/
 

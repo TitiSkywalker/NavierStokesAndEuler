@@ -1,6 +1,10 @@
-import NavierStokes.LocalPaperTheorem
-import NavierStokes.LocalHeatFormula
-import NavierStokes.LocalHeatPressure
+module
+
+public import NavierStokes.LocalHeatFormula
+public import NavierStokes.LocalPaperTheorem
+public import NavierStokes.LocalHeatPressure
+
+@[expose] public section
 
 /-!
 # The local theorem's literal radial heat formulas

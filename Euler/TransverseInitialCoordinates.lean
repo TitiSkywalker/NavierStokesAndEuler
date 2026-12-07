@@ -1,6 +1,20 @@
-import Euler.InitialTimePrimitive
-import Euler.TransverseGramPath
-import Euler.TimeH1FieldProduct
+module
+
+public import Euler.InitialTimePrimitive
+public import Euler.TimeH1FieldProduct
+public import Euler.TransverseGramPath
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 Actual moving-frame coordinates for initial-zero H¹ paths with arbitrary

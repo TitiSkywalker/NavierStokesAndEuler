@@ -1,4 +1,16 @@
-import Euler.ViscosityCauchy
+module
+
+public import Euler.ViscosityCauchy
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine norm, trace, and divergence constraints persist under actual uniform Sobolev limits. -/
 

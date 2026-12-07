@@ -1,5 +1,17 @@
-import Euler.MeanFrameCoefficients
-import Euler.TimeH1FrameTransport
+module
+
+public import Euler.MeanFrameCoefficients
+public import Euler.TimeH1FrameTransport
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # A fixed Hilbert derivative space for the actual mean inverse

@@ -1,4 +1,8 @@
-import NavierStokes.WholeDomainHeatGeometry
+module
+
+public import NavierStokes.WholeDomainHeatGeometry
+
+@[expose] public section
 
 /-! # Uniform heat jets on the normalized compact annulus -/
 
@@ -8,6 +12,7 @@ open Set Filter Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.WholeDomainHeatBounds
+open scoped Topology ContDiff BigOperators
 
 open ProblemStatement PhysicalWaveSum WholeDomainStageBounds
 

@@ -1,6 +1,34 @@
-import Euler.SmoothL2CoefficientPath
-import Euler.SeparatingTimeDerivative
-import Euler.SobolevRestriction
+module
+
+public import Euler.SobolevRestriction
+public import Euler.SeparatingTimeDerivative
+public import Euler.SmoothL2CoefficientPath
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Pointwise evolution of smooth L² fields upgrades to genuine strong
 Sobolev evolution when all spatial L² jets of the field and its prescribed
@@ -17,7 +45,7 @@ open Set MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerMeanOrdinaryLif
   EulerVolterraConvolution
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 variable {K : Type*} [TopologicalSpace K]
 

@@ -1,6 +1,21 @@
-import Euler.CylinderDirichletNaturality
-import Euler.CylinderAngleAverage
-import Euler.TimeLpLinearity
+module
+
+public import Euler.CylinderAngleAverage
+public import Euler.CylinderDirichletNaturality
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.TimeLpLinearity
+
+@[expose] public section
 
 /-!
 # Actual zero angular mean of the history solution
@@ -91,7 +106,7 @@ variable (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (hf : ∀ t, average P (f t) = 
 
 omit [CompleteSpace E] in
 include hf in
-private theorem averagedPath_zero : pathAverage P f = 0 := by
+theorem averagedPath_zero : pathAverage P f = 0 := by
   apply ContinuousMap.ext
   intro t
   exact hf t

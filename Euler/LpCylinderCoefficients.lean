@@ -1,6 +1,24 @@
-import Euler.LpCylinderPaths
-import Euler.LpSupportedConstructedEvolution
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.LpSupportedConstructedEvolution
+public import Euler.MeanCoefficientPathJets
+public import Euler.LpCylinderPaths
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Angle-independent coefficients acting on the genuine cylinder L²
@@ -25,17 +43,17 @@ open scoped BoundedContinuousFunction ContDiff
 variable (period : ℝ) [Fact (0 < period)]
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
-private local instance : NormedRing (V →L[ℝ] V) := inferInstance
-private local instance : NormedRing (Space →ᵇ V →L[ℝ] V) := inferInstance
-private local instance : NormedRing (LiftDomain period →ᵇ V →L[ℝ] V) := inferInstance
+local instance : NormedRing (V →L[ℝ] V) := inferInstance
+local instance : NormedRing (Space →ᵇ V →L[ℝ] V) := inferInstance
+local instance : NormedRing (LiftDomain period →ᵇ V →L[ℝ] V) := inferInstance
 
 variable (S : Set Space) (hS : MeasurableSet S)
 
-private local instance : NormedAddCommGroup (Supported period V S hS) := inferInstance
-private local instance : InnerProductSpace ℝ (Supported period V S hS) := inferInstance
-private local instance : NormedAddCommGroup (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
-private local instance : NormedSpace ℝ (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
-private local instance : NormedRing (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleRealSupported_LpCylinderCoefficients : NormedAddCommGroup (Supported period V S hS) := inferInstance
+local instance : InnerProductSpace ℝ (Supported period V S hS) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderCoefficients : NormedAddCommGroup (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupLpOfNatENNRealSubmoduleSupported_LpCylinderCoefficients : NormedSpace ℝ (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
+local instance : NormedRing (Supported period V S hS →L[ℝ] Supported period V S hS) := inferInstance
 
 /-- The actual cylinder operator of a spatial coefficient. -/
 def liftedOperator (A : Space →ᵇ V →L[ℝ] V) : Supported period V S hS →L[ℝ] Supported period V S hS :=

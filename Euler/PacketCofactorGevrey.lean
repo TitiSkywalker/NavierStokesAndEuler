@@ -1,4 +1,20 @@
-import Euler.PacketCofactorOperator
+module
+
+public import Euler.PacketCofactorOperator
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Polynomial Gevrey bounds for the actual inverse, strain and curvature
 recovered from a determinant-one deformation and its first two time jets. -/
@@ -11,12 +27,12 @@ open Set ContinuousLinearMap InnerProductSpace EulerSmoothLimit EulerPacketPiola
   EulerOperatorGevreyCalculus EulerGevrey
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup EndSpace := inferInstance
-private local instance : NormedSpace ℝ EndSpace := inferInstance
-private local instance : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace) := inferInstance
-private local instance : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace) := inferInstance
-private local instance : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
-private local instance : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedAddCommGroupEndSpace_PacketCofactorGevrey : NormedAddCommGroup EndSpace := inferInstance
+local instance instNormedSpaceRealEndSpace_PacketCofactorGevrey : NormedSpace ℝ EndSpace := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdEndSpace_PacketCofactorGevrey : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdEndSpace_PacketCofactorGevrey : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdEndSpace_1_PacketCofactorGevrey : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdEndSpace_1_PacketCofactorGevrey : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 

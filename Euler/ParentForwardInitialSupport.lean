@@ -1,5 +1,25 @@
-import Euler.PacketChildFieldMatch
-import Euler.PacketForwardInitialSupport
+module
+
+public import Euler.PacketForwardInitialSupport
+public import Euler.PacketChildFieldMatch
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The same forward correction used by the actual child has the
 literal compact initial support when the mean boundary parameter is zero. -/

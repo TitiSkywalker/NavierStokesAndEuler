@@ -1,9 +1,45 @@
-import NavierStokes.AxisymmetricResidual
-import NavierStokes.SimilarityProfile
-import NavierStokes.RadialFluxResidual
-import NavierStokes.LocalAxisymmetricResidual
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.RadialFluxResidual
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Classical
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.Algebra.BigOperators.NatAntidiagonal
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import NavierStokes.AxisymmetricResidual
+public import NavierStokes.LocalAxisymmetricResidual
+
+@[expose] public section
 
 /-!
 # Finite slow expansions and their physical residuals

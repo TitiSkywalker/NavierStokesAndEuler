@@ -1,6 +1,12 @@
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.Normed.Field.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Order.Filter.Defs
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Scalar flatness and fixed power losses

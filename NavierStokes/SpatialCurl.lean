@@ -1,8 +1,32 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FinCases
+module
+
+public import NavierStokes.ProblemStatement
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Tactic.NormNum.Result
+public import Mathlib.Topology.Algebra.Module.PerfectSpace
+public import Mathlib.Topology.Perfect
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 /-!
 # The physical Euclidean curl

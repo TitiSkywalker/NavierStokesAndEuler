@@ -1,5 +1,29 @@
-import NavierStokes.UniformAngularReset
-import NavierStokes.TailEnergyBounds
+module
+
+public import NavierStokes.TailEnergyBounds
+public import NavierStokes.UniformAngularReset
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual energy cost of the scheduled angular reset
@@ -18,6 +42,7 @@ open NavierStokes.AngularMomentReset NavierStokes.UniformAngularReset
 open NavierStokes.TailEnergyBounds
 
 namespace NavierStokes.ResetEnergyBounds
+open scoped Topology ContDiff
 
 theorem relative_abs_le_two_norm (c : Coeff) (y : ℝ) : |relative c y| ≤ 2 * ‖c‖ := by
   have hc0 : |c 0| ≤ ‖c‖ := by simpa only [Real.norm_eq_abs] using norm_le_pi_norm c 0

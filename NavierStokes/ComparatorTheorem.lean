@@ -1,7 +1,19 @@
-import NavierStokes.ComparatorBridge
-import NavierStokes.ActualCandidateAssembly
-import NavierStokes.CandidateConsequences
-import NavierStokes.PeriodicPaperComparator
+module
+
+public import NavierStokes.PeriodicPaperComparator
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import NavierStokes.ActualCandidateAssembly
+public import NavierStokes.CandidateConsequences
+public import NavierStokes.ComparatorBridge
+
+@[expose] public section
 
 /-!
 # The full periodic corollary implies option (D)

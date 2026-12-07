@@ -1,5 +1,9 @@
-import NavierStokes.SharpGluedStageBounds
-import NavierStokes.ActualCandidateAssembly
+module
+
+public import NavierStokes.SharpGluedStageBounds
+public import NavierStokes.ActualCandidateAssembly
+
+@[expose] public section
 
 noncomputable section
 

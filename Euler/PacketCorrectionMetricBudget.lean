@@ -1,5 +1,17 @@
-import Euler.PacketCorrectionSourceData
-import Euler.PacketCorrectionMetricTime
+module
+
+public import Euler.PacketCorrectionMetricTime
+public import Euler.PacketCorrectionSourceData
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! A genuine inverse-metric budget for the source correction data.
 Its time derivative, symmetry, coercivity and inverse identity are proved
@@ -16,10 +28,10 @@ open Set EulerSmoothLimit EulerPacketCylinderField EulerAllOrderCorrectionData
   EulerPacketProfileRecursion
 open scoped BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketCorrectionMetricBudget : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketCorrectionMetricBudget : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketCorrectionMetricBudget : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketCorrectionMetricBudget : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : EulerTransversePacketProvider.Data U) (P : ℝ) [Fact (0 < P)]

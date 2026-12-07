@@ -1,7 +1,15 @@
-import Euler.PacketInitializedExactLifted
-import Euler.PacketForwardInitializedResidualEquation
-import Euler.PacketForwardInitializedCorrectionChoice
-import Euler.PacketForwardInitializedCorrectionParity
+module
+
+public import Euler.PacketForwardInitializedCorrectionParity
+public import Euler.PacketForwardInitializedCorrectionChoice
+public import Euler.PacketForwardInitializedResidualEquation
+public import Euler.PacketInitializedExactLifted
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Source budgets and the actual zero-history initialized residual construct exact
 corrected lifted packets at every sufficiently large frequency. -/

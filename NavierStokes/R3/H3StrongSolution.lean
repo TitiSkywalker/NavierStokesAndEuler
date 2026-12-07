@@ -1,4 +1,19 @@
-import NavierStokes.R3.H3Curve
+module
+
+public import NavierStokes.R3.H3Curve
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! # The classical H³ solution class on a finite Euclidean slab
 
@@ -14,6 +29,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators
 
 open ProblemStatement
 

@@ -1,5 +1,18 @@
-import Euler.GevreyForcingComponents
-import Euler.GevreyPressureComplete
+module
+
+public import Euler.GevreyForcingComponents
+public import Euler.GevreyPressureComplete
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual differentiated correction forcing and its cutoff-independent nonlinear bound. -/
 

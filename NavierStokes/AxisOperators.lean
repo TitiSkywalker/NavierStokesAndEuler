@@ -1,8 +1,39 @@
-import NavierStokes.AxisCoefficientSpace
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Tactic.Ring
+module
+
+public import NavierStokes.AxisCoefficientSpace
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Actual bounded operators on the compatible natural-axis coefficient space
@@ -20,8 +51,8 @@ open Finset Finset.Nat Set
 open AxisWeightEstimates AxisCoefficientSpace
 open scoped BigOperators Topology BoundedContinuousFunction
 
-private local instance (I : Window) (ε : ℝ) : NormedAddCommGroup (AxisSpace I ε) := inferInstance
-private local instance (I : Window) (ε : ℝ) : NormedSpace ℝ (AxisSpace I ε) := inferInstance
+local instance (I : Window) (ε : ℝ) : NormedAddCommGroup (AxisSpace I ε) := inferInstance
+local instance (I : Window) (ε : ℝ) : NormedSpace ℝ (AxisSpace I ε) := inferInstance
 
 /-- The finite Leibniz sum for one parameter derivative order. -/
 def leibnizSum (f g : ℕ → ℝ) (m : ℕ) : ℝ :=

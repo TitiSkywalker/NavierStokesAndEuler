@@ -1,5 +1,24 @@
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.ActualPhysicalPrefixFields
+module
+
+public import NavierStokes.ActualPhysicalPrefixFields
+public import NavierStokes.ActualCurrentParticularPhysical
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The Cartesian curl of the actual finite particular-wave sum

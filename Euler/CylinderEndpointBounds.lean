@@ -1,4 +1,9 @@
-import Euler.CylinderEndpointUnitBounds
+module
+
+public import Euler.CylinderEndpointUnitBounds
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The actual primary endpoint map at arbitrary terminal amplitude. These

@@ -1,7 +1,21 @@
-import Euler.SourceCylinderMeanZero
-import Euler.SourceCylinderPressureSource
-import Euler.SourceCylinderClassicalEquation
-import Euler.CylinderScalarAverage
+module
+
+public import Euler.CylinderScalarAverage
+public import Euler.SourceCylinderMeanZero
+public import Euler.SourceCylinderPressureSource
+public import Euler.SourceCylinderClassicalEquation
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The solved normal pressure source has zero angular mean

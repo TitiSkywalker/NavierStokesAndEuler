@@ -1,5 +1,21 @@
-import Euler.CylinderSlowCurlTime
-import Euler.CylinderPotentialWeight
+module
+
+public import Euler.CylinderPotentialWeight
+public import Euler.CylinderSlowCurlTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact time-profile normalization of the actual slow curl and its time derivative. -/
 
@@ -18,10 +34,10 @@ section General
 variable (P : ℝ) [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ (LiftL2 P) := inferInstance
-private local instance : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurlWeight : NormedAddCommGroup (LiftL2 P) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurlWeight : NormedSpace ℝ (LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupContinuousMapSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurlWeight : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
+local instance instNormedSpaceRealContinuousMapSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurlWeight : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
 
 variable (g : C(K,ℝ)) (G : C(K,Space →ᵇ Space →L[ℝ] Space))
   (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))

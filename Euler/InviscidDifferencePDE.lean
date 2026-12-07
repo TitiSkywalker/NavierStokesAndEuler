@@ -1,4 +1,17 @@
-import Euler.CorrectionDifferencePDE
+module
+
+public import Euler.CorrectionDifferencePDE
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal difference equation of two actual inviscid corrections. -/
 

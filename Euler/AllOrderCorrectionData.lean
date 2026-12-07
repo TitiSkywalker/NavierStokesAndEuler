@@ -1,5 +1,20 @@
-import Euler.GlobalInviscidGevrey
-import Euler.InviscidCorrectionCompatibility
+module
+
+public import Euler.InviscidCorrectionCompatibility
+public import Euler.GlobalInviscidGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Coherent prescribed cylinder data at every finite Sobolev order. -/
 

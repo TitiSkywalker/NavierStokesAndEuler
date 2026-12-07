@@ -1,6 +1,21 @@
-import Euler.PacketCylinderWeightedProduct
-import Euler.PacketCylinderWeightedLinear
-import Euler.PacketCylinderCoefficientBounds
+module
+
+public import Euler.PacketCylinderCoefficientBounds
+public import Euler.PacketCylinderWeightedProduct
+public import Euler.PacketCylinderWeightedLinear
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Same-radius normalized bounds for the literal slow and fast packet jet expressions. -/
 

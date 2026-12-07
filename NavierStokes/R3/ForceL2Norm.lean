@@ -1,5 +1,14 @@
-import NavierStokes.R3.CompactEnergy
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import NavierStokes.R3.CompactEnergy
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
 
 /-!
 # The time primitive of the spatial L² norm of a compact force
@@ -13,6 +22,7 @@ open Set Filter MeasureTheory Function
 open scoped Topology BigOperators ContDiff InnerProductSpace
 
 namespace NavierStokesR3.CompactEnergy
+open scoped Topology BigOperators ContDiff InnerProductSpace
 
 open NavierStokes.ProblemStatement
 

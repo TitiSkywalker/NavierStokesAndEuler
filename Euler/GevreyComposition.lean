@@ -1,5 +1,22 @@
-import Euler.GevreyCompositionPartitions
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+
+public import Euler.GevreyCompositionPartitions
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+
+@[expose] public section
 
 /-!
 # Composition preserves the Gevrey-two factorial bound
@@ -15,6 +32,7 @@ noncomputable section
 open scoped BigOperators ContDiff
 
 namespace EulerGevreyComposition
+open scoped BigOperators ContDiff
 
 variable {E F G : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E]

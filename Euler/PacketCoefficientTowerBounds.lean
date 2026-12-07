@@ -1,5 +1,15 @@
-import Euler.PacketCoefficientTower
-import Euler.CoefficientPathPressureBounds
+module
+
+public import Euler.PacketCoefficientTower
+public import Euler.CoefficientPathPressureBounds
+public import Init.Coe
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Quantitative bounds for the actual packet coefficient towers. -/
 

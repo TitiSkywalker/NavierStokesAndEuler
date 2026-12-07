@@ -1,11 +1,35 @@
-import NavierStokes.ConeAlgebra
-import NavierStokes.StressActivation
-import NavierStokes.UniformCone
-import NavierStokes.NaturalEntrance
-import NavierStokes.ActivationBounds
-import NavierStokes.ActivationStocks
-import Mathlib.Tactic.GCongr
-import Mathlib.Topology.UniformSpace.HeineCantor
+module
+
+public import NavierStokes.UniformCone
+public import NavierStokes.ActivationStocks
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Topology.UniformSpace.HeineCantor
+public import NavierStokes.ActivationBounds
+public import NavierStokes.ConeAlgebra
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.StressActivation
+
+@[expose] public section
 
 /-!
 # Initial activation cone estimates
@@ -329,7 +353,7 @@ theorem cone_error_bounds {κ A B z dA dB dR M : ℝ}
       _ ≤ 1 * M * M * (2 + M) := by gcongr
       _ ≤ comparisonConstant M := by unfold comparisonConstant; linarith
 
-private theorem bounded_error_factor {M z x : ℝ} (hM : 0 ≤ M) (hz : 0 ≤ z)
+theorem bounded_error_factor {M z x : ℝ} (hM : 0 ≤ M) (hz : 0 ≤ z)
     (hx : |x| ≤ M * z) : ∃ d : ℝ, |d| ≤ M ∧ x = z * d := by
   by_cases hz0 : z = 0
   · have hx0 : x = 0 := abs_nonpos_iff.mp (by simpa only [hz0, mul_zero] using hx)
@@ -631,7 +655,7 @@ theorem compact_reference_bounds {K : Set ℝ} (hK : IsCompact K)
   · linarith [abs_nonneg (B (y, η)), abs_nonneg (B (y, η) / A (y, η)),
       abs_nonneg (A (y, η) + B (y, η) ^ 2 / A (y, η))]
 
-private theorem radialPartial_eq_partialY {F : Field} {p : Point}
+theorem radialPartial_eq_partialY {F : Field} {p : Point}
     (hF : ContDiffAt ℝ ∞ F p) : radialPartial F p = NaturalAxisBridge.partialY F p := by
   have hd := (hF.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt p.1
     ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))

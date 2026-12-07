@@ -1,6 +1,21 @@
-import Euler.PacketCorrectionMetric
-import Euler.TransverseGramPath
-import Euler.LpCylinderFullTime
+module
+
+public import Euler.LpCylinderFullTime
+public import Euler.PacketCorrectionMetric
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.TransverseGramPath
+
+@[expose] public section
 
 /-! The time derivative of the actual inverse pressure metric, first as
 a bounded matrix field and then as its cylinder L² multiplier. -/
@@ -14,10 +29,10 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerPacketPointJets
   EulerVolterraConvolution EulerTransverseGramPath EulerMeanCoefficients
 open scoped BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketCorrectionMetricTime : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketCorrectionMetricTime : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketCorrectionMetricTime : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketCorrectionMetricTime : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : EulerTransversePacketProvider.Data U)

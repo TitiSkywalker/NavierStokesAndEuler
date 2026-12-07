@@ -1,5 +1,21 @@
-import Euler.PacketLiftedSmallness
-import Euler.PacketGraphFlowFrequency
+module
+
+public import Euler.PacketGraphFlowFrequency
+public import Euler.PacketLiftedSmallness
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Parent-independent frequency margins. Once every source cost is below
 the same tiny power, these margins yield both small physical errors and

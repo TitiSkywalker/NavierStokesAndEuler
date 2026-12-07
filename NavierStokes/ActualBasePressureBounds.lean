@@ -1,5 +1,9 @@
-import NavierStokes.ActualBaseVelocityBounds
-import NavierStokes.WholeDomainHeatBounds
+module
+
+public import NavierStokes.ActualBaseVelocityBounds
+public import NavierStokes.WholeDomainHeatBounds
+
+@[expose] public section
 
 /-! Fixed polynomial losses for the actual slow pressure. -/
 
@@ -9,6 +13,7 @@ open Set Filter Function
 open scoped Topology ContDiff
 
 namespace NavierStokes.ActualBasePressureBounds
+open scoped Topology ContDiff
 
 open ProblemStatement SlowBorelBase BaseResidual DiagonalResidual ActualBaseVelocityBounds
 

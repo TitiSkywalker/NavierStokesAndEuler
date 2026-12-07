@@ -1,4 +1,11 @@
-import Euler.PacketCorrectionRapidDecay
+module
+
+public import Euler.PacketCorrectionRapidDecay
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The literal correction target and a fixed inverse-frequency packet
 amplitude give the small lifted velocity required by the finite flow

@@ -1,7 +1,30 @@
-import Euler.PacketInitializedExactLifted
-import Euler.FieldTowerRepresentative
-import Euler.SobolevPointMultiplication
-import Euler.LiftedTransportComponents
+module
+
+public import Euler.FieldTowerRepresentative
+public import Euler.PacketInitializedExactLifted
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.LiftedTransportComponents
+public import Euler.SobolevPointMultiplication
+
+@[expose] public section
 
 /-! The exact Sobolev equation is the literal pointwise normalized equation
 for the canonical smooth representatives. No pointwise PDE is assumed. -/
@@ -20,7 +43,7 @@ open scoped ContDiff
 
 variable (P : ℝ) [Fact (0 < P)] {T : ℝ}
 
-private theorem coefficient_value_ae (C : SmoothCoefficient P)
+theorem coefficient_value_ae (C : SmoothCoefficient P)
     {q : ℕ} (K : CoefficientJet P standardDirection q C)
     (u : SobolevSpace P q) (f : LiftDomain P → Vector3)
     (hu : (value P u : LiftDomain P → Vector3) =ᵐ[liftMeasure P] f) :

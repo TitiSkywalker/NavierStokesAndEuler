@@ -1,7 +1,21 @@
-import Euler.ParentParticleInverse
-import Euler.SmoothTimeFieldParity
-import Euler.SmoothFlowParity
-import Euler.MeanPacketReflection
+module
+
+public import Euler.SmoothFlowParity
+public import Euler.SmoothTimeFieldParity
+public import Euler.ParentParticleInverse
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.MeanPacketReflection
+
+@[expose] public section
 
 /-! Oddness of the actual displacement propagates to its true velocity
 and acceleration, fixes the origin, and gives every even source

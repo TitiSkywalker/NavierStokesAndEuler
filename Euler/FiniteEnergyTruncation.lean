@@ -1,8 +1,35 @@
-import Euler.EulerProof
-import Euler.CompactParameterIntegral
-import Euler.MeanCutoffCurlBound
-import Euler.RadialPotentialL2
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Euler.CompactParameterIntegral
+public import Euler.MeanCutoffCurlBound
+public import Euler.RadialPotentialL2
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.EulerProof
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
 
 /-!
 # Divergence-free truncation by a radial vector potential
@@ -20,6 +47,7 @@ open Set MeasureTheory Filter EulerSmoothLimit EulerVectorCalculus
 open scoped ContDiff Topology
 
 namespace Euler.ComparatorBridge
+open scoped ContDiff Topology
 
 /-- The coordinate potential `-x × u(x)`. -/
 def negativeCrossPotential (u : Space → Space) (i : Fin 3) (x : Space) : ℝ :=
@@ -440,7 +468,7 @@ theorem finiteEnergyTruncation_eq
     finiteEnergyTruncation u R x = u x :=
   potentialTruncation_eq u hu hdiv _ x (truncationCutoff_eventually_one R hR x hx)
 
-private theorem unitTruncationBump_derivative_bound :
+theorem unitTruncationBump_derivative_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖fderiv ℝ (unitTruncationBump : Space → ℝ) x‖ * ‖x‖ ≤ C :=
   exists_derivative_position_bound _ unitTruncationBump.contDiff unitTruncationBump.hasCompactSupport
 

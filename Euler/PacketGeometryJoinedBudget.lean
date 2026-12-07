@@ -1,5 +1,18 @@
-import Euler.PacketGeometryControlledGrowth
-import Euler.PacketParentPhysicalBudgets
+module
+
+public import Euler.PacketParentPhysicalBudgets
+public import Euler.PacketGeometryControlledGrowth
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual activation geometry supplies H3 in the complete joined
 packet budget.  Source label bounds and the original curvature hypotheses

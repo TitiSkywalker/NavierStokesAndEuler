@@ -1,6 +1,24 @@
-import NavierStokes.PeriodicPaperSupport
-import NavierStokes.R3.ParabolicDefinitions
-import NavierStokes.R3.ParabolicSupport
+module
+
+public import NavierStokes.PeriodicPaperSupport
+public import NavierStokes.R3.ParabolicSupport
+public import NavierStokes.R3.ParabolicDefinitions
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! # Support bounds for the compressed fields used on the torus -/
 

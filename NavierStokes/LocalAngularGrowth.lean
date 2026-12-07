@@ -1,6 +1,13 @@
-import NavierStokes.R3.ActualCandidate
-import NavierStokes.ActualExteriorPrefix
-import NavierStokes.BaseAngularGrowth
+module
+
+public import NavierStokes.BaseAngularGrowth
+public import NavierStokes.R3.ActualCandidate
+public import Init.Coe
+public import Init.Data.Cast
+public import Init.Prelude
+public import NavierStokes.ActualExteriorPrefix
+
+@[expose] public section
 
 /-!
 # Angular growth of the selected solution in the inner core
@@ -16,6 +23,7 @@ open Set Filter
 open scoped Topology ContDiff
 
 namespace NavierStokes.LocalAngularGrowth
+open scoped Topology ContDiff
 
 open ProblemStatement CorrectionInitialization
 

@@ -1,5 +1,18 @@
-import Euler.EulerCorrectionLocal
-import Euler.MildEquationBridge
+module
+
+public import Euler.MildEquationBridge
+public import Euler.EulerCorrectionLocal
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The constructed local viscous Euler correction satisfies the actual differential equation and pressure constraint. -/
 

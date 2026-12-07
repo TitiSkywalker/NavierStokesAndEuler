@@ -1,5 +1,22 @@
-import Euler.LpSmoothField
-import Euler.LpMultilinearBundling
+module
+
+public import Euler.LpMultilinearBundling
+public import Euler.LpSmoothField
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact identification of ordinary spatial derivatives with all translation jets in L². -/
 
@@ -18,7 +35,7 @@ variable {V : Type u} [NormedAddCommGroup V] [NormedSpace ℝ V]
 theorem jetLp_ae (A : SmoothL2Field V) (n : ℕ) :
     A.jetLp n =ᵐ[volume] iteratedFDeriv ℝ n A.field := (A.integrable n).coeFn_toLp
 
-private theorem iteratedFDeriv_translation_ae_aux (n : ℕ) :
+theorem iteratedFDeriv_translation_ae_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothL2Field V)
       (a : Space) (v : Fin n → Space),
       iteratedFDeriv ℝ n (fun b : Space => translation b A.toLp) a v =ᵐ[volume]

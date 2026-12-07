@@ -1,6 +1,24 @@
-import Euler.PacketPhysicalNeighbor
-import Euler.PacketBeforeTargetSize
-import Euler.PacketScalarUniqueness
+module
+
+public import Euler.PacketScalarUniqueness
+public import Euler.PacketBeforeTargetSize
+public import Euler.PacketPhysicalNeighbor
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Uniform neighboring amplification and before-target size control from the

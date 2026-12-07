@@ -1,5 +1,20 @@
-import Euler.PhysicalGraphTimeFields
-import Euler.ChildParticleJacobian
+module
+
+public import Euler.ChildParticleJacobian
+public import Euler.PhysicalGraphTimeFields
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Initial identity and determinant one for the actual child coefficient
 map. These invariants pass directly to the next parent coefficient data. -/

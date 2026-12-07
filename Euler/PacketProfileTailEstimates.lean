@@ -1,7 +1,23 @@
-import Euler.PacketProfileTailGrade
-import Euler.PacketTailBase
-import Euler.PacketTailSumBounds
-import Euler.PacketTailNormalization
+module
+
+public import Euler.PacketTailBase
+public import Euler.PacketTailNormalization
+public import Euler.PacketTailSumBounds
+public import Euler.PacketProfileTailGrade
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Actual residual tail estimates after the single final factorial split. -/
 

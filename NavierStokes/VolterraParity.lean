@@ -1,6 +1,29 @@
-import NavierStokes.NilpotentVolterra
-import Mathlib.Topology.Piecewise
-import Mathlib.Topology.Order.OrderClosed
+module
+
+public import NavierStokes.NilpotentVolterra
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Bool
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Topology.Piecewise
+
+@[expose] public section
 
 /-!
 # Symmetric extension and parity for the actual Volterra solution

@@ -1,5 +1,18 @@
-import Euler.AllOrderDriftFinite
-import Euler.CorrectionAssemblyPressureParity
+module
+
+public import Euler.AllOrderDriftFinite
+public import Euler.CorrectionAssemblyPressureParity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual common pressure and a canonically normalized scalar graph pressure
 constructed from all-order drift-aware input budgets. -/

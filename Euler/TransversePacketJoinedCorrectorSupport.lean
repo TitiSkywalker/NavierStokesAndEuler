@@ -1,6 +1,19 @@
-import Euler.TransversePacketJoinedCorrector
-import Euler.CylinderLocalSupport
-import Euler.CylinderCorrectorMeanZero
+module
+
+public import Euler.TransversePacketJoinedCorrector
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.CylinderCorrectorMeanZero
+public import Euler.CylinderLocalSupport
+
+@[expose] public section
 
 /-! Support and zero angular mean of the literal joined corrector and its actual time derivative. -/
 

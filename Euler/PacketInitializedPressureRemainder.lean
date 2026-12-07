@@ -1,7 +1,25 @@
-import Euler.PacketPressureRemainder
-import Euler.PacketInitializedRemainder
-import Euler.PacketJoinedPressureAssembly
-import Euler.PacketPressureFastHessian
+module
+
+public import Euler.PacketPressureFastHessian
+public import Euler.PacketPressureRemainder
+public import Euler.PacketInitializedRemainder
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.PacketJoinedPressureAssembly
+
+@[expose] public section
 
 /-! The initialized finite pressure has its actual leading angular force
 and a uniformly small covector remainder. -/

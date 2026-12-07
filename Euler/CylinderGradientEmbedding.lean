@@ -1,5 +1,23 @@
-import Euler.CylinderSpatialEmbedding
-import Euler.MeanSolenoidalSpace
+module
+
+public import Euler.CylinderSpatialEmbedding
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import Euler.MeanSolenoidalSpace
+
+@[expose] public section
 
 /-! The actual constant-angle embedding preserves the closed gradient
 spaces.  Compact ordinary scalar tests give compact cylinder scalar tests,

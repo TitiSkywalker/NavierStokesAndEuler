@@ -1,7 +1,25 @@
-import Euler.MeanTranslatedGevrey
-import Euler.ParameterSobolevGevrey
-import Euler.ParameterSobolevCoefficient
-import Euler.ParameterSobolevProductGevrey
+module
+
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevGevrey
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.MeanTranslatedGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Genuine fixed-Hq bounds for the constructed mean inverse
@@ -25,12 +43,12 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoi
 open scoped ContDiff
 
 -- Reuse the nested Hilbert-space instances in the adjoint and inverse estimates.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 /-- Coefficient-only amplitude of the full mean form in a fixed base order. -/
 def operatorBlockAmplitude (ι : Type*) [Fintype ι] (q : ℕ)

@@ -1,7 +1,26 @@
-import Euler.ParentPacketStrainEvolution
-import Euler.ParentPacketHessianSymmetry
-import Euler.PacketSourceGeometryData
-import Euler.PacketForwardFactorization
+module
+
+public import Euler.PacketForwardFactorization
+public import Euler.ParentPacketHessianSymmetry
+public import Euler.ParentPacketStrainEvolution
+public import Euler.PacketSourceGeometryData
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual parent source trajectories supply the older geometric frame.
 Its matrix derivative is derived from the parent curvature, and its ray

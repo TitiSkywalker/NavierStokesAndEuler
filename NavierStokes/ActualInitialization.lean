@@ -1,12 +1,45 @@
-import NavierStokes.ActualInitialMeanEquation
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualInitialExcluded
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.ActualInitialMean
-import NavierStokes.GaugeRadialResidualBounds
-import NavierStokes.CorrectionInitialization
-import NavierStokes.ActualBaseResidual
-import NavierStokes.ActualPrimaryBounds
+module
+
+public import NavierStokes.GaugeRadialResidualBounds
+public import NavierStokes.ActualInitialMeanEquation
+public import NavierStokes.ActualInitialExcluded
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.ActualInitialCoherence
+public import NavierStokes.ActualInitialMean
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.CorrectionInitialization
+import all Mathlib.Data.Finsupp.Defs
+
+@[expose] public section
 
 /-!
 # The actual initialized correction state
@@ -476,7 +509,7 @@ open scoped ContDiff Topology
 /-- The actual initialized mean changes the primary residual by a term of
 order at least nine tenths.  The retained axisymmetric aliases do not enter
 the nonzero harmonic coefficients. -/
-theorem initial_residual_uniform_of_primary (B N0 : ℕ)
+private theorem initial_residual_uniform_of_primary (B N0 : ℕ)
     (hprimary : UniformVelocity strip envelope (1/2) (primaryBlock (B := B) (N0 := N0)))
     (hlinear : UniformVelocity strip envelope (7/10)
       (fun l : Index B N0 => linearGoodBlock (CorrectionInitialization.ActualPrimary.commonContext B)

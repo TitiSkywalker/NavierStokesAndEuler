@@ -1,5 +1,22 @@
-import Euler.HilbertCoerciveParameter
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+
+public import Euler.HilbertCoerciveParameter
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
 
 /-!
 # Actual all-order estimates for a coercive inverse
@@ -16,6 +33,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerHilbertCoerciveGevrey
+open scoped ContDiff
 
 open ContinuousLinearMap Finset InnerProductSpace EulerGevrey
   EulerCoerciveProjection EulerHilbertCoerciveParameter

@@ -1,8 +1,36 @@
-import NavierStokes.VolterraRegularity
-import NavierStokes.ParametricEvenDescent
-import NavierStokes.PositiveAxisSystem
-import NavierStokes.HolomorphicFamily
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+
+public import NavierStokes.HolomorphicFamily
+public import NavierStokes.ParametricEvenDescent
+public import NavierStokes.PositiveAxisSystem
+public import NavierStokes.VolterraRegularity
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # Actual positive-order axis solutions

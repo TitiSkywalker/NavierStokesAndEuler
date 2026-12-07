@@ -1,6 +1,20 @@
-import Euler.MeanSourceFixedInverse
-import Euler.MeanTranslatedGevrey
-import Euler.MeanScaledBoundaryGevrey
+module
+
+public import Euler.MeanScaledBoundaryGevrey
+public import Euler.MeanSourceFixedInverse
+public import Euler.MeanTranslatedGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The actual source mean coordinate inverse has Gevrey spatial bounds

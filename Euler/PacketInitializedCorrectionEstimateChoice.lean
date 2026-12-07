@@ -1,6 +1,11 @@
-import Euler.PacketInitializedCorrectionChoice
-import Euler.PacketInitializedCorrectionBounds
-import Euler.PacketCorrectionRapidDecay
+module
+
+public import Euler.PacketCorrectionRapidDecay
+public import Euler.PacketInitializedCorrectionChoice
+public import Euler.PacketInitializedCorrectionBounds
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Source-only frequency choices with quantitative bounds for the actual
 correction, its pressure gradient and its time derivative. -/

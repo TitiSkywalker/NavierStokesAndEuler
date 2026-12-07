@@ -1,6 +1,22 @@
-import NavierStokes.R3.L2TimeDerivative
-import NavierStokes.R3.H3CompactCurve
-import NavierStokes.R3.H3StrongSolution
+module
+
+public import NavierStokes.R3.L2TimeDerivative
+public import NavierStokes.R3.H3CompactCurve
+public import NavierStokes.R3.H3StrongSolution
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 noncomputable section
 
@@ -8,6 +24,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators
 
 open ProblemStatement
 open NavierStokes.ProblemStatement (temporalDerivative advection spatialDerivative spatialDivergence)

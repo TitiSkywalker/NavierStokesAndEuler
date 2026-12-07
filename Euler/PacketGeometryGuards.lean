@@ -1,5 +1,25 @@
-import Euler.PacketGeometryData
-import Euler.PacketShearMotion
+module
+
+public import Euler.PacketShearMotion
+public import Euler.PacketGeometryData
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Consequences of the literal numerical guards for a physical geometry stage. -/
 

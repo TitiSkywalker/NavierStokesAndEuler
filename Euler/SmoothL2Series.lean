@@ -1,6 +1,25 @@
-import Euler.OrdinarySmoothLimit
-import Euler.PacketFieldPhysicalSobolev
-import Euler.SmoothL2ScalingContinuity
+module
+
+public import Euler.SmoothL2ScalingContinuity
+public import Euler.PacketFieldPhysicalSobolev
+public import Euler.OrdinarySmoothLimit
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A series of genuine smooth spatial L² fields that is absolutely
 summable at every finite Sobolev order has one smooth L² sum. -/
@@ -14,7 +33,7 @@ open Set Filter Finset MeasureTheory EulerSmoothLimit EulerLpTranslation
   EulerSmoothFieldSobolevTime EulerMeanSmoothRepresentative
 open scoped Topology ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 theorem tensorNorm_eq_derivativeSum (A : SmoothL2Field Space) (s : ℕ) :
     tensorNorm s A=derivativeSum s A.field := by
@@ -76,7 +95,7 @@ theorem partialSum_value_cauchy : CauchySeq (fun n => (partialSum A n).toLp) := 
   have hs : Summable (fun n => ‖(A n).toLp‖) := by simpa only [tensorNorm_zero] using hA 0
   simpa only [partialSum_value] using hs.of_norm.hasSum.tendsto_sum_nat.cauchySeq
 
-private theorem partialSum_path_cauchy :
+theorem partialSum_path_cauchy :
     CauchySeq (fun n => fieldPath (fun _ : Icc (0 : ℝ) 0 => partialSum A n)
       (fun _ => continuous_const)) := by
   let C : EulerMeanSolenoidal.L2 →L[ℝ] C(Icc (0 : ℝ) 0,EulerMeanSolenoidal.L2) :=

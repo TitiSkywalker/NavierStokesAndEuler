@@ -1,5 +1,16 @@
-import NavierStokes.R3.H3Energy
-import NavierStokes.R3.H3StrongSolution
+module
+
+public import NavierStokes.R3.H3Energy
+public import NavierStokes.R3.H3StrongSolution
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! # Weak–strong comparison in the ordinary H³ class -/
 
@@ -9,6 +20,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators InnerProductSpace
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators InnerProductSpace
 
 open ProblemStatement
 open NavierStokes.ProblemStatement (pressureGradient)

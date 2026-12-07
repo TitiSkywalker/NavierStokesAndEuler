@@ -1,6 +1,19 @@
-import Euler.CylinderAngleRepresentative
-import Euler.CylinderAngleWordBounds
-import Euler.CylinderTimeRegularity
+module
+
+public import Euler.CylinderAngleRepresentative
+public import Euler.CylinderAngleWordBounds
+public import Euler.CylinderTimeRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Time differentiation of the actual normalized angular integral on the cylinder. -/
 

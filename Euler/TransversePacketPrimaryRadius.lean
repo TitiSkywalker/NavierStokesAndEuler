@@ -1,5 +1,13 @@
-import Euler.TransversePacketPrimaryBudget
-import Euler.PacketCommonRadius
+module
+
+public import Euler.TransversePacketPrimaryBudget
+public import Euler.PacketCommonRadius
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The additional primary guards can be met by one explicit enlargement of

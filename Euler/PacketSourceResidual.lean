@@ -1,6 +1,21 @@
-import Euler.PacketSourceRegularity
-import Euler.PacketSourceEquations
-import Euler.PacketRecursiveResidual
+module
+
+public import Euler.PacketRecursiveResidual
+public import Euler.PacketSourceEquations
+public import Euler.PacketSourceRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual constructed source packet has only the uncancelled residual tail

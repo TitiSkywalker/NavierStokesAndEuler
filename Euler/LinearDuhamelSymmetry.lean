@@ -1,4 +1,13 @@
-import Euler.LinearDuhamelWeighted
+module
+
+public import Euler.LinearDuhamelWeighted
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Independence and symmetries of the actual forward solve

@@ -1,6 +1,30 @@
-import NavierStokes.SchedulePressure
-import NavierStokes.UniformAngularReset
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+
+public import NavierStokes.UniformAngularReset
+public import NavierStokes.SchedulePressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+
+@[expose] public section
 
 /-!
 # Uniform future-pressure bounds for the actual outgoing schedule
@@ -19,6 +43,7 @@ open NavierStokes.OutgoingSchedule NavierStokes.OutgoingTail
 open NavierStokes.SchedulePressure
 
 namespace NavierStokes.FuturePressureBounds
+open scoped Topology ContDiff
 
 /-- The logarithm of the clock factor, omitting its positive constant prefactor. -/
 noncomputable def logClock (d : TailData) (y : ℝ) : ℝ :=

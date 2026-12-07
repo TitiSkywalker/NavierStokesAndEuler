@@ -1,7 +1,18 @@
-import Euler.PacketCorrectionCoefficientBudget
-import Euler.PacketSourceCoefficientBudget
-import Euler.PacketJoinedSourceOperators
-import Euler.TransversePacketNormalBudget
+module
+
+public import Euler.TransversePacketNormalBudget
+public import Euler.PacketSourceCoefficientBudget
+public import Euler.PacketJoinedSourceOperators
+public import Euler.PacketCorrectionCoefficientBudget
+public import Aesop.BuiltinRules
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Both nonlinear-profile and exact-correction coefficient budgets are
 derived from the original joined-source coefficient bounds. -/

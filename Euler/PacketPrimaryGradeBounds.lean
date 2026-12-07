@@ -1,8 +1,27 @@
-import Euler.TransversePacketPrimaryFullBounds
-import Euler.PacketPrimarySourceRegularity
-import Euler.PacketJoinedGradeBounds
-import Euler.PacketProfileBudget
-import Euler.PacketTerminalEnvelope
+module
+
+public import Euler.PacketTerminalEnvelope
+public import Euler.PacketJoinedGradeBounds
+public import Euler.PacketProfileBudget
+public import Euler.PacketPrimarySourceRegularity
+public import Euler.TransversePacketPrimaryFullBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual primary closes the first packet grade.  Its terminal scalar
 amplitude is canceled against the actual time profile, and only fixed source

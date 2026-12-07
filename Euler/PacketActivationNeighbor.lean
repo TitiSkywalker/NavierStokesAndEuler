@@ -1,5 +1,18 @@
-import Euler.PacketActivationInitial
-import Euler.PacketActivationLipschitz
+module
+
+public import Euler.PacketActivationLipschitz
+public import Euler.PacketActivationInitial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual source normal and the same selected terminal coordinate
 give the scaled neighboring-label initial errors.  Their constants only

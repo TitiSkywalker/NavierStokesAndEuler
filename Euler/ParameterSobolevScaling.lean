@@ -1,4 +1,16 @@
-import Euler.ParameterSobolevOperations
+module
+
+public import Euler.ParameterSobolevOperations
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Scalar normalization preserves the external word radius and fixed Sobolev order. -/
 

@@ -1,5 +1,27 @@
-import NavierStokes.PulseAmplitude
-import NavierStokes.ResetEnergyBounds
+module
+
+public import NavierStokes.PulseAmplitude
+public import NavierStokes.ResetEnergyBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Pulse amplitude after the actual angular-moment reset
@@ -17,6 +39,7 @@ open NavierStokes.OutgoingSchedule NavierStokes.OutgoingTail
 open NavierStokes.AngularMomentReset NavierStokes.UniformAngularReset
 
 namespace NavierStokes.CorrectedPulseAmplitude
+open scoped ContDiff Topology
 
 def energyIntegrand (d : TailData) (c : ℝ → Coeff) (A eta y : ℝ) : ℝ :=
   Real.exp y * (axial d.core (fun _ => A) (y, eta) ^ 2 - correctedAngular d c (y, eta) ^ 2 / 2)
@@ -339,7 +362,7 @@ theorem amplitude_unique (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
 def radialEnergyIntegrand (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
   axial d.core amp (Real.log (X / XR), eta) ^ 2 - correctedAngular d c (Real.log (X / XR), eta) ^ 2 / 2
 
-private theorem radialCoordinate_image (XR : ℝ) (hXR : 0 < XR) :
+theorem radialCoordinate_image (XR : ℝ) (hXR : 0 < XR) :
     (fun y : ℝ => XR * Real.exp y) '' univ = Ioi 0 := by
   ext X
   constructor
@@ -351,7 +374,7 @@ private theorem radialCoordinate_image (XR : ℝ) (hXR : 0 < XR) :
     rw [Real.exp_log (div_pos hX hXR)]
     field_simp [hXR.ne']
 
-private theorem radialCoordinate_transform (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ)
+theorem radialCoordinate_transform (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ)
     (eta XR : ℝ) (hXR : 0 < XR) :
     (fun y => |XR * Real.exp y| • radialEnergyIntegrand d c amp eta XR (XR * Real.exp y)) =
       (fun y => XR * energyIntegrand d c (amp eta) eta y) := by

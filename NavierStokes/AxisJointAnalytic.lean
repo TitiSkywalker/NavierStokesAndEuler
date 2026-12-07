@@ -1,5 +1,16 @@
-import NavierStokes.AxisAnalyticRadialSeries
-import NavierStokes.HolomorphicFamilyAnalytic
+module
+
+public import NavierStokes.HolomorphicFamilyAnalytic
+public import NavierStokes.AxisAnalyticRadialSeries
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! # Joint real analyticity of the actual evaluated axis profiles
 
@@ -16,6 +27,7 @@ open NavierStokes.AxisCoefficientSpace NavierStokes.AxisWeightEstimates
 open NavierStokes.AxisEvaluation NavierStokes.AxisHolomorphic NavierStokes.CauchyRestriction
 
 namespace NavierStokes.AxisJointAnalytic
+open scoped Topology
 
 private theorem ratio_lt_one {R s : ℝ} (hR : 1 ≤ R) (hs : R / 20 < s) :
     R * (1 / 20 / s) < 1 := by

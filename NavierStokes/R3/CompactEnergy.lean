@@ -1,8 +1,31 @@
-import NavierStokes.PeriodicUniqueness
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import NavierStokes.R3.CompactTimeIntegral
-import NavierStokes.R3.ScalarEnergyBound
-import NavierStokes.R3.CompactForceBound
+module
+
+public import NavierStokes.R3.ScalarEnergyBound
+public import NavierStokes.R3.CompactForceBound
+public import NavierStokes.PeriodicUniqueness
+public import NavierStokes.R3.CompactTimeIntegral
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+
+@[expose] public section
 
 /-!
 # Energy of compactly supported fields on Euclidean three-space
@@ -19,15 +42,16 @@ open Set Filter MeasureTheory Function
 open scoped Topology BigOperators ContDiff InnerProductSpace
 
 namespace NavierStokesR3.CompactEnergy
+open scoped Topology BigOperators ContDiff InnerProductSpace
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)
 open NavierStokes.PeriodicUniqueness
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
-private theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
+theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
   simpa only [ENat.coe_top_add_one] using (le_rfl : (∞ : WithTop ℕ∞) ≤ ∞)
 
 theorem compact_inner_left {f g : Space → Space} (hf : HasCompactSupport f) :

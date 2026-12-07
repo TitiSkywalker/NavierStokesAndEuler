@@ -1,5 +1,21 @@
-import Euler.MeanBoundaryOperator
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Euler.MeanBoundaryOperator
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+
+@[expose] public section
 
 noncomputable section
 
@@ -7,6 +23,7 @@ open EulerSmoothLimit
 open scoped RealInnerProductSpace
 
 namespace EulerMeanBoundary
+open scoped RealInnerProductSpace
 
 /-- The curl vanishes precisely when the real derivative matrix is symmetric. -/
 theorem curlMatrix_eq_zero_iff_isSymmetric (A : Space →L[ℝ] Space) :

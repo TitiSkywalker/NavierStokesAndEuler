@@ -1,5 +1,17 @@
-import Euler.BaseEulerParent
-import Euler.ParentPacketParity
+module
+
+public import Euler.BaseEulerParent
+public import Euler.ParentPacketParity
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Oddness of the genuine base velocity propagates through its actual
 flow to the base parent, using ODE uniqueness. -/

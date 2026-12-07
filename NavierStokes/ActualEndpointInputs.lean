@@ -1,9 +1,20 @@
-import NavierStokes.OffplaneJetExtensions
-import NavierStokes.MixedCandidateAssembly
-import NavierStokes.ActualMeanStageData
-import NavierStokes.TailGaugePotential
-import NavierStokes.SlowBaseEndpoint
-import NavierStokes.ActualStageEstimates
+module
+
+public import NavierStokes.ActualMeanStageData
+public import NavierStokes.OffplaneJetExtensions
+public import NavierStokes.ActualStageEstimates
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import NavierStokes.MixedCandidateAssembly
+public import NavierStokes.SlowBaseEndpoint
+public import NavierStokes.TailGaugePotential
+
+@[expose] public section
 
 /-!
 # Endpoint inputs for the actual raw candidate stages

@@ -1,4 +1,8 @@
-import NavierStokes.ParticularWaveBounds
+module
+
+public import NavierStokes.ParticularWaveBounds
+
+@[expose] public section
 
 /-!
 # A single deck shift of the actual particular solve

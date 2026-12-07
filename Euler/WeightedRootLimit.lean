@@ -1,4 +1,18 @@
-import Euler.MetricRootLimit
+module
+
+public import Euler.MetricRootLimit
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Weighted removal of root regularization, preserving the signed derivative of the radius. -/
 

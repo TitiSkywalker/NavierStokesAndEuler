@@ -1,6 +1,13 @@
-import NavierStokes.MeanLocalCoefficient
-import NavierStokes.MovingMomentBounds
-import NavierStokes.RankStateBounds
+module
+
+public import NavierStokes.MeanLocalCoefficient
+public import NavierStokes.MovingMomentBounds
+public import NavierStokes.RankStateBounds
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Defect gain with coefficient bounds on the correcting potential support

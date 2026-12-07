@@ -1,7 +1,21 @@
-import Euler.TransverseVariationalInverse
-import Euler.TransverseGramInverse
-import Euler.TimeWeakDerivative
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.TimeH1OperatorProduct
+public import Euler.TimeWeakDerivative
+public import Euler.TransverseGramInverse
+public import Euler.TransverseVariationalInverse
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual momentum regularity of the transverse variational inverse

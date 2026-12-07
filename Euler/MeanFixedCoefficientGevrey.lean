@@ -1,6 +1,23 @@
-import Euler.MeanFixedCoefficientRegularity
-import Euler.TimeLpCoefficientGevrey
-import Euler.MeanFormGevrey
+module
+
+public import Euler.MeanFormGevrey
+public import Euler.TimeLpCoefficientGevrey
+public import Euler.MeanFixedCoefficientRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Quantitative genuine coefficient calculus for the fixed mean inverse
@@ -20,16 +37,16 @@ open Set ContinuousLinearMap EulerTimeLp EulerTerminalTimePrimitive EulerMeanSol
   EulerMeanFormGevrey EulerGevrey EulerVolterraConvolution
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
-private local instance : NormedSpace ℝ (solenoidalSpace →L[ℝ] L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T, solenoidalSpace →L[ℝ] L2) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T, solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance : NormedSpace ℝ (solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T, solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T, solenoidalSpace →L[ℝ] L2) := inferInstance
 
-private theorem scalar_bound {P E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+theorem scalar_bound {P E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     [NormedAddCommGroup E] [NormedSpace ℝ E] (a : ℝ) (f : P → E) (hf : ContDiff ℝ ∞ f)
     (r C : ℝ) (d : ℕ) (hb : ∀ n x, ‖iteratedFDeriv ℝ n f x‖ ≤ C*majorant r d n)
     (n : ℕ) (x : P) :

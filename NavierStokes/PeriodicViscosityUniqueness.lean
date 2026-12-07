@@ -1,6 +1,26 @@
-import NavierStokes.PeriodicUniqueness
-import NavierStokes.ComparatorBridge
-import NavierStokes.R3.ProblemStatement
+module
+
+public import NavierStokes.ComparatorBridge
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.PeriodicUniqueness
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.FieldSimp.Lemmas
+
+@[expose] public section
 
 /-!
 # Periodic classical uniqueness for every positive viscosity
@@ -16,6 +36,7 @@ open Set
 open scoped ContDiff
 
 namespace NavierStokes.PeriodicViscosityUniqueness
+open scoped ContDiff
 
 open ProblemStatement PeriodicUniqueness ComparatorBridge
 

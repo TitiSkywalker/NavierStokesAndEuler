@@ -1,7 +1,27 @@
-import NavierStokes.SmoothLoop
-import NavierStokes.SmoothParameterIntegral
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.SmoothLoop
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # Jointly smooth rephasing by positive periodic densities
@@ -18,6 +38,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff Interval
 
 namespace NavierStokes.ParametricRephase
+open scoped Topology ContDiff Interval
 
 open SmoothLoop
 

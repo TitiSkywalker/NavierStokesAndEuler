@@ -1,6 +1,21 @@
-import Euler.SmoothFlowJets
-import Euler.SmoothTimeFieldJoint
-import Euler.SeparatingTimeDerivative
+module
+
+public import Euler.SeparatingTimeDerivative
+public import Euler.SmoothTimeFieldJoint
+public import Euler.SmoothFlowJets
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual acceleration of the constructed nonlinear flow is the
 material derivative of its velocity, including the one-sided endpoint
@@ -12,6 +27,7 @@ noncomputable section
 open scoped ContDiff Topology
 
 namespace EulerSmoothBanachFlow
+open scoped ContDiff Topology
 
 open Set Filter EulerVolterraConvolution EulerContinuousTimeIntegral
 

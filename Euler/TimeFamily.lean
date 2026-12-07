@@ -1,4 +1,22 @@
-import Euler.TimeLpLinearity
+module
+
+public import Euler.TimeLpLinearity
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual finite families of continuous and Bochner time fields, with exact norm-topology compatibility. -/
 

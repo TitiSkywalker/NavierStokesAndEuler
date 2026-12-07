@@ -1,6 +1,20 @@
-import Euler.InitialH1OperatorProduct
-import Euler.TransverseEndpointUniqueness
-import Euler.TransverseFixedSpaceInverse
+module
+
+public import Euler.InitialH1OperatorProduct
+public import Euler.TransverseEndpointUniqueness
+public import Euler.TransverseFixedSpaceInverse
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The nonzero-terminal variational inverse on the same fixed coordinate Hilbert

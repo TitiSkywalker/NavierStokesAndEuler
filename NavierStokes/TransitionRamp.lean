@@ -1,6 +1,40 @@
-import NavierStokes.ActivationStocks
-import NavierStokes.ReferenceJetBounds
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+
+public import NavierStokes.ReferenceJetBounds
+public import NavierStokes.ActivationStocks
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Lean.Meta.Tactic.NormCast
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Core
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
 
 /-!
 # The stock-driven ACT continuation and its final two ramps

@@ -1,7 +1,22 @@
-import Euler.CylinderAngleEvolution
-import Euler.LpCylinderRectangularRegularity
-import Euler.PacketPeriodicPotential
-import Euler.AnglePrimitiveMap
+module
+
+public import Euler.AnglePrimitiveMap
+public import Euler.PacketPeriodicPotential
+public import Euler.LpCylinderRectangularRegularity
+public import Euler.CylinderAngleEvolution
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal periodic vector potential as an actual continuous cylinder L² path. -/
 

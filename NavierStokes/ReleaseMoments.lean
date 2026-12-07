@@ -1,6 +1,29 @@
-import NavierStokes.UniformAngularReset
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.MeasureTheory.Function.Jacobian
+module
+
+public import NavierStokes.UniformAngularReset
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.MeasureTheory.Function.Jacobian
+
+@[expose] public section
 
 /-!
 # Actual angular history through the release and terminal tail
@@ -19,6 +42,7 @@ open NavierStokes.OutgoingSchedule NavierStokes.OutgoingTail
 open NavierStokes.AngularMomentReset NavierStokes.UniformAngularReset
 
 namespace NavierStokes.ReleaseMoments
+open scoped Topology ContDiff
 
 noncomputable def correctedWeight (d : TailData) (c : ℝ → Coeff) (eta y : ℝ) : ℝ :=
   Real.exp (3 * y / 2) * correctedAngular d c (y, eta)
@@ -65,6 +89,7 @@ theorem correctedWeight_ideal (d : TailData) (c : ℝ → Coeff) (eta : ℝ) {y 
   exact full_weight_ideal d eta hy
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 
@@ -140,6 +165,7 @@ theorem momentCandidate_hasDerivAt (d : TailData) (q : ℝ → ℝ) {y : ℝ}
   field_simp [d.one_sub_h_pos.ne'] ; ring
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 
@@ -192,6 +218,7 @@ theorem shifted_releaseLag_hasDerivAt (d : TailData) {y : ℝ} (hy : y ≤ tailS
   simpa only [profileSlope_before_tail d hy, Function.comp_def, id_eq, mul_one] using hd
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 
@@ -264,6 +291,7 @@ theorem tailLag_zero_late (d : TailData) {t : ℝ} (ht : 3 ≤ t) : tailLag d t 
   simp [tailLag, tailNumerator, he]
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 
@@ -279,6 +307,7 @@ noncomputable def normalizedLag (d : TailData) (c : ℝ → Coeff) (eta y : ℝ)
   (1 - d.h) * history d c eta y / releaseWeight d y - 1
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 
@@ -349,6 +378,7 @@ theorem powerWeight_integral (d : TailData) (y : ℝ) :
   ring
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 
@@ -417,6 +447,7 @@ theorem image_exp_Iic (y : ℝ) : Real.exp '' Iic y = Ioc 0 (Real.exp y) := by
     exact Real.exp_le_exp.mp (by rw [Real.exp_log hX.1]; exact hX.2)
 
 namespace ResetWitness
+open scoped Topology ContDiff
 
 variable {d : TailData} {K : ℝ} (w : UniformAngularReset.ResetWitness d K)
 

@@ -1,5 +1,19 @@
-import Euler.TransversePacketForwardGradeBounds
-import Euler.PacketCommonRadius
+module
+
+public import Euler.PacketCommonRadius
+public import Euler.TransversePacketForwardGradeBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! One finite source radius accommodates the zero-history primary, every
 forced direct-forward grade, the mean solve and the nonlinear coefficients.

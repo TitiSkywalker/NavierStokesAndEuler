@@ -1,6 +1,21 @@
-import Euler.PacketSourceRadiusPolynomial
-import Euler.PacketForwardCommonRadius
-import Euler.PacketParentForwardBudget
+module
+
+public import Euler.PacketParentForwardBudget
+public import Euler.PacketForwardCommonRadius
+public import Euler.PacketSourceRadiusPolynomial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The direct-forward source radius and its literal common-radius
 enlargement obey the same fixed polynomial envelope as the joined branch.

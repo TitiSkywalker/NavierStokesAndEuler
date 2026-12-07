@@ -1,5 +1,18 @@
-import NavierStokes.R3.PressureRecovery
-import NavierStokes.R3.PressureFluxIdentity
+module
+
+public import NavierStokes.R3.PressureFluxIdentity
+public import NavierStokes.R3.PressureRecovery
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual pressure flux equals the canonical pressure flux
@@ -15,6 +28,7 @@ open Set MeasureTheory
 open scoped BigOperators ContDiff
 
 namespace NavierStokesR3.ActualPressureFlux
+open scoped BigOperators ContDiff
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicUniqueness

@@ -1,4 +1,11 @@
-import Euler.SmoothTimeField
+module
+
+public import Euler.SmoothTimeField
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The ordinary three-dimensional coefficient interface is a literal
 restriction of the generic smooth time-field interface. -/

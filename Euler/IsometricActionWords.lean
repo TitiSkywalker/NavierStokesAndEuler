@@ -1,5 +1,21 @@
-import Euler.IsometricActionCalculus
-import Euler.ParameterSobolevBlocks
+module
+
+public import Euler.IsometricActionCalculus
+public import Euler.ParameterSobolevBlocks
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Exact word-norm invariance along a genuine isometric orbit

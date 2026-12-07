@@ -1,6 +1,30 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Tactic.FunProp.Elab
+public import Mathlib.Analysis.Normed.Group.Bounded
+
+@[expose] public section
 
 /-!
 # Smooth spatial cutoffs for whole-space comparison
@@ -17,6 +41,7 @@ open Set Filter Metric
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokesR3.ComparisonCutoffs
+open scoped ContDiff Topology BigOperators
 
 open ProblemStatement
 open NavierStokes.ProblemStatement (coordinateVector)
@@ -115,7 +140,7 @@ theorem weight_hasCompactSupport {R : ℝ} (hR : 0 < R) :
 theorem weight_eq_one {R : ℝ} (hR : 0 < R) {x : Space} (hx : ‖x‖ ≤ R) :
     weight R x = 1 := by simp [weight, cutoff_eq_one hR hx]
 
-private theorem exists_derivative_bound (n : ℕ) :
+theorem exists_derivative_bound (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ x : Space, ‖iteratedFDeriv ℝ n baseCutoff x‖ ≤ C := by
   obtain ⟨C, hC⟩ := (baseCutoff_hasCompactSupport.iteratedFDeriv n).exists_bound_of_continuous
     (ContDiff.continuous_iteratedFDeriv le_rfl (contDiff_infty.1 baseCutoff_smooth n))
@@ -132,10 +157,10 @@ theorem baseCutoff_iteratedFDeriv_le (n : ℕ) (x : Space) :
     ‖iteratedFDeriv ℝ n baseCutoff x‖ ≤ derivativeConstant n :=
   (Classical.choose_spec (exists_derivative_bound n)).2 x
 
-private def dilation (R : ℝ) : Space →L[ℝ] Space :=
+def dilation (R : ℝ) : Space →L[ℝ] Space :=
   R⁻¹ • ContinuousLinearMap.id ℝ Space
 
-private theorem norm_dilation_le {R : ℝ} (hR : 0 < R) : ‖dilation R‖ ≤ R⁻¹ := by
+theorem norm_dilation_le {R : ℝ} (hR : 0 < R) : ‖dilation R‖ ≤ R⁻¹ := by
   apply ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr hR.le)
   intro x
   change ‖R⁻¹ • x‖ ≤ R⁻¹ * ‖x‖

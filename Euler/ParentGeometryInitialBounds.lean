@@ -1,6 +1,39 @@
-import Euler.ParentInitializedUniformCosts
-import Euler.PacketGeometryInitialAmplitude
-import Euler.PacketInitialPolynomialBounds
+module
+
+public import Euler.ParentInitializedUniformCosts
+public import Euler.PacketGeometryInitialAmplitude
+public import Euler.PacketInitialPolynomialBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.ParentInitializedUniformCosts
+public meta import Euler.PacketGeometryInitialAmplitude
+public meta import Euler.PacketInitialPolynomialBounds
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! Source-only initial estimates for the actual packet constructed from
 a parent and its activation geometry. No initial-field estimate is an input. -/

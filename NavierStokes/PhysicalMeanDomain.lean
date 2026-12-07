@@ -1,7 +1,38 @@
-import NavierStokes.MeanRankUpdate
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.TemporalMeanUpdate
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+
+public import NavierStokes.TemporalMeanUpdate
+public import NavierStokes.MeanIncrementBounds
+public import NavierStokes.MeanRankUpdate
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+
+@[expose] public section
 
 /-!
 # Mean reconstruction on an open slow domain

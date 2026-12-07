@@ -1,6 +1,24 @@
-import Euler.EulerProof
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Euler.TimeLpMultiplier
+module
+
+public import Euler.TimeLpMultiplier
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.EulerProof
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+
+@[expose] public section
 
 /-!
 # The constructed Hilbert operator for the transverse displacement form

@@ -1,5 +1,18 @@
-import Euler.PacketInitializedFieldParity
-import Euler.PacketCorrectionCoefficientParity
+module
+
+public import Euler.PacketCorrectionCoefficientParity
+public import Euler.PacketInitializedFieldParity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual initialized correction data have all the joint parities
 required by the drift-aware correction and pressure construction. -/

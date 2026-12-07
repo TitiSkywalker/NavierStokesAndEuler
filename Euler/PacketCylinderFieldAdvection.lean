@@ -1,6 +1,25 @@
-import Euler.PacketCylinderFieldProducts
-import Euler.CylinderScalarPrimitive
-import Euler.SmoothCoefficientPath
+module
+
+public import Euler.SmoothCoefficientPath
+public import Euler.CylinderScalarPrimitive
+public import Euler.PacketCylinderFieldProducts
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual raw slow and normal-weighted angular advection on cylinder-path witnesses. -/
 
@@ -14,12 +33,12 @@ open Set MeasureTheory ContinuousLinearMap InnerProductSpace EulerSmoothLimit Eu
   EulerLiftedWeakDerivative EulerCylinderSobolev EulerPacketProfileRecursion
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketCylinderFieldAdvection : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketCylinderFieldAdvection : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketCylinderFieldAdvection : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketCylinderFieldAdvection : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 /-- Embed the actual normal component into a fixed unit vector. -/
 def normalComponentMap : Space →L[ℝ] Space →L[ℝ] Space :=

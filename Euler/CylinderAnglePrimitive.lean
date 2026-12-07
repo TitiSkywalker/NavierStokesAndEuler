@@ -1,5 +1,25 @@
-import Euler.CylinderSobolevOperators
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Euler.CylinderSobolevOperators
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+@[expose] public section
 
 /-! A genuine bounded angular primitive on the full cylinder L² space. -/
 

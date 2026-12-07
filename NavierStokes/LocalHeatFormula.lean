@@ -1,5 +1,9 @@
-import NavierStokes.LocalHeatPressure
-import NavierStokes.DirectAngularDiagonal
+module
+
+public import NavierStokes.LocalHeatPressure
+public import NavierStokes.DirectAngularDiagonal
+
+@[expose] public section
 
 /-!
 # The literal exterior heat profile in radial coordinates

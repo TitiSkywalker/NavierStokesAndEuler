@@ -1,5 +1,19 @@
-import Euler.SourcePotentialCoefficient
-import Euler.PacketNormalTimeMap
+module
+
+public import Euler.PacketNormalTimeMap
+public import Euler.SourcePotentialCoefficient
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual time coefficient of the vector potential, with uniform factorial bounds. -/
 
@@ -14,30 +28,30 @@ open scoped BoundedContinuousFunction ContDiff
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup (ℝ →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (ℝ →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup NormalField := inferInstance
-private local instance : NormedSpace ℝ NormalField := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (ℝ →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (ℝ →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup C(K,NormalField) := inferInstance
-private local instance : NormedSpace ℝ C(K,NormalField) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup PotentialField := inferInstance
-private local instance : NormedSpace ℝ PotentialField := inferInstance
-private local instance : NormedAddCommGroup C(K,PotentialField) := inferInstance
-private local instance : NormedSpace ℝ C(K,PotentialField) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_SourcePotentialTimeCoefficient : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_SourcePotentialTimeCoefficient : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_1_SourcePotentialTimeCoefficient : NormedAddCommGroup (ℝ →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_1_SourcePotentialTimeCoefficient : NormedSpace ℝ (ℝ →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupNormalField_SourcePotentialTimeCoefficient : NormedAddCommGroup NormalField := inferInstance
+local instance instNormedSpaceRealNormalField_SourcePotentialTimeCoefficient : NormedSpace ℝ NormalField := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_SourcePotentialTimeCoefficient : NormedAddCommGroup (Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_SourcePotentialTimeCoefficient : NormedSpace ℝ (Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (ℝ →L[ℝ] ℝ) := inferInstance
+local instance : NormedSpace ℝ (ℝ →L[ℝ] ℝ) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousMapNormalField_SourcePotentialTimeCoefficient : NormedAddCommGroup C(K,NormalField) := inferInstance
+local instance instNormedSpaceRealContinuousMapNormalField_SourcePotentialTimeCoefficient : NormedSpace ℝ C(K,NormalField) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapRealId_SourcePotentialTimeCoefficient : NormedAddCommGroup C(K,Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapId_SourcePotentialTimeCoefficient : NormedSpace ℝ C(K,Space →ᵇ ℝ →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup C(K,Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
+local instance : NormedSpace ℝ C(K,Space →ᵇ ℝ →L[ℝ] ℝ) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_2_SourcePotentialTimeCoefficient : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_2_SourcePotentialTimeCoefficient : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupPotentialField_SourcePotentialTimeCoefficient : NormedAddCommGroup PotentialField := inferInstance
+local instance instNormedSpaceRealPotentialField_SourcePotentialTimeCoefficient : NormedSpace ℝ PotentialField := inferInstance
+local instance instNormedAddCommGroupContinuousMapPotentialField_SourcePotentialTimeCoefficient : NormedAddCommGroup C(K,PotentialField) := inferInstance
+local instance instNormedSpaceRealContinuousMapPotentialField_SourcePotentialTimeCoefficient : NormedSpace ℝ C(K,PotentialField) := inferInstance
 
 def timeNormalPath (N : C(K,NormalField)) (Q₁ : C(K,Space →ᵇ ℝ →L[ℝ] Space)) : C(K,NormalField) :=
   pathCompositionMap (pathCompositionMap N (pathAdjointMap N)) (pathAdjointMap Q₁) -

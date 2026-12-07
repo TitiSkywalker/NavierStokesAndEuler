@@ -1,5 +1,24 @@
-import NavierStokes.R3.H3UniformApproximation
-import NavierStokes.R3.H3Continuity
+module
+
+public import NavierStokes.R3.H3Continuity
+public import NavierStokes.R3.H3UniformApproximation
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! # Curves in the genuine whole-space H³ topology
 
@@ -14,6 +33,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokesR3.H3Comparison
+open scoped Topology ContDiff BigOperators
 
 open ProblemStatement H3Embedding
 
@@ -37,6 +57,7 @@ structure H3Curve (u : VelocityField) (s : Set ℝ) where
     ((approximation t t.property).third_memLp i j k).toLp (fun x => third i j k (t, x)))
 
 namespace H3Curve
+open scoped Topology ContDiff BigOperators
 
 variable {u : VelocityField} {s : Set ℝ}
 

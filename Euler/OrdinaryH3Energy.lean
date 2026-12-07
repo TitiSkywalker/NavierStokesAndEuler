@@ -1,5 +1,29 @@
-import Euler.OrdinaryH3Commutator
-import Euler.OrdinaryWordConstraints
+module
+
+public import Euler.OrdinaryWordConstraints
+public import Euler.OrdinaryH3Commutator
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The genuine spatial H³ difference-energy estimate for ordinary Euler.
 The pressure term vanishes exactly. The constant uses only the reference

@@ -1,5 +1,17 @@
-import Euler.MeanVariationalInverse
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.TimeH1OperatorProduct
+public import Euler.MeanVariationalInverse
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Genuine H¹ label displacements and mean variational tests
@@ -24,7 +36,7 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (FInv FInv' : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
 
 /-- The actual L² time derivative of the label path `FInv η`. -/
-def labelDerivative : meanDerivatives T hT FInv →L[ℝ] TimeLp T L2 :=
+private def labelDerivative : meanDerivatives T hT FInv →L[ℝ] TimeLp T L2 :=
   (productDerivative T hT FInv FInv').comp (meanDerivatives T hT FInv).subtypeL
 
 variable (hFInv : ∀ t : Icc (0 : ℝ) T,

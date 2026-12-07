@@ -1,5 +1,22 @@
-import Euler.PacketParentTransverseCosts
-import Euler.PacketParentJacobiCoefficient
+module
+
+public import Euler.PacketParentJacobiCoefficient
+public import Euler.PacketParentTransverseCosts
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Construct the joined transverse budget from the parent deformation,
 its two actual time derivatives, and the source weighted propagator.
@@ -21,8 +38,8 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 def sourceJoinedBudget (D : Data U) (τ : ℝ) (hτ : 0 < τ) (hτT : τ < D.T)
     (B : HistoryData (D.initial τ hτ hτT.le)) (q : ℕ)

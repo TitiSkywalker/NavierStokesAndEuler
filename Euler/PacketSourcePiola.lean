@@ -1,6 +1,22 @@
-import Euler.PacketCylinderPiolaPair
-import Euler.PacketSourceMeanZero
-import Euler.PacketCylinderFieldUnique
+module
+
+public import Euler.PacketCylinderFieldUnique
+public import Euler.PacketCylinderPiolaPair
+public import Euler.PacketSourceMeanZero
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The genuine Piola constraint for every generated source high/corrector pair. -/
 

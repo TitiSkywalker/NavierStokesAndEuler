@@ -1,4 +1,20 @@
-import Euler.FinitePathTensorIntegral
+module
+
+public import Euler.FinitePathTensorIntegral
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! An actual smooth family of time paths carries the differentiated time
 equation at every spatial order. This is proved by the bounded Bochner
@@ -10,6 +26,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerSmoothPathTimeJets
+open scoped ContDiff
 
 open Set EulerContinuousTimeIntegral EulerVolterraConvolution EulerFinitePathTensor
 

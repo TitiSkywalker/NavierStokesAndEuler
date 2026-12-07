@@ -1,5 +1,17 @@
-import Euler.PDEEnergyLimit
-import Euler.TimeLpSubinterval
+module
+
+public import Euler.TimeLpSubinterval
+public import Euler.PDEEnergyLimit
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine finite-Sobolev PDE energy passage on every time subinterval. -/
 

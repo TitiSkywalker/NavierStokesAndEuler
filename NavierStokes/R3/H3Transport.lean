@@ -1,5 +1,20 @@
-import NavierStokes.R3.H3Products
-import NavierStokes.R3.H3UniformApproximation
+module
+
+public import NavierStokes.R3.H3Products
+public import NavierStokes.R3.H3UniformApproximation
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! # Divergence-free transport for weak H³ limits
 
@@ -13,6 +28,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators InnerProductSpace
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators InnerProductSpace
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)

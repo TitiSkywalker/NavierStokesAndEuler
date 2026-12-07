@@ -1,5 +1,19 @@
-import Euler.TransverseCoefficientGevrey
-import Euler.HilbertCoerciveGevrey
+module
+
+public import Euler.TransverseCoefficientGevrey
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.HilbertCoerciveGevrey
+
+@[expose] public section
 
 /-!
 # Uniform factorial estimates for the constructed transverse inverse
@@ -15,6 +29,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerTransverseGevreyInverse
+open scoped ContDiff
 
 open Set InnerProductSpace ContinuousLinearMap EulerTimeLp EulerTerminalTimePrimitive
   EulerTimeH1FrameTransport EulerTransverseFixedSpaceInverse

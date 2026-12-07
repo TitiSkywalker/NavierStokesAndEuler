@@ -1,5 +1,18 @@
-import Euler.CylinderSpatialMean
-import Euler.ParameterSobolevProductGevrey
+module
+
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.CylinderSpatialMean
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Continuous-time and same-radius word estimates for the actual spatial mean. -/
 
@@ -15,12 +28,12 @@ variable (P : ℝ) [Fact (0 < P)]
   {V K : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup C(K,CylinderL2 P V) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 P V) := inferInstance
-private local instance : NormedAddCommGroup C(K,SpatialL2 V) := inferInstance
-private local instance : NormedSpace ℝ C(K,SpatialL2 V) := inferInstance
-private local instance : NormedAddCommGroup (C(K,CylinderL2 P V) →L[ℝ] C(K,SpatialL2 V)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,CylinderL2 P V) →L[ℝ] C(K,SpatialL2 V)) := inferInstance
+local instance : NormedAddCommGroup C(K,CylinderL2 P V) := inferInstance
+local instance : NormedSpace ℝ C(K,CylinderL2 P V) := inferInstance
+local instance : NormedAddCommGroup C(K,SpatialL2 V) := inferInstance
+local instance : NormedSpace ℝ C(K,SpatialL2 V) := inferInstance
+local instance : NormedAddCommGroup (C(K,CylinderL2 P V) →L[ℝ] C(K,SpatialL2 V)) := inferInstance
+local instance : NormedSpace ℝ (C(K,CylinderL2 P V) →L[ℝ] C(K,SpatialL2 V)) := inferInstance
 
 def pathMean : C(K,CylinderL2 P V) →L[ℝ] C(K,SpatialL2 V) :=
   (mean P).compLeftContinuous ℝ K

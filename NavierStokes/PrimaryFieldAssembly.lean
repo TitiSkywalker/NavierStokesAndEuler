@@ -1,5 +1,29 @@
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.LinearWaveBounds
+module
+
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.PrimaryPulseBounds
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # Assembly of the actual primary tangent field
@@ -27,7 +51,7 @@ noncomputable def pulseVector (P : Pulse) (r : ℝ) (z : Plane) : Vector :=
 @[simp] theorem pulseVector_succ (P : Pulse) (r : ℝ) (z : Plane) (i : Fin 2) :
     pulseVector P r z i.succ = P.tangentProfile r i z := rfl
 
-private theorem compact_vector {f : Plane → Vector}
+theorem compact_vector {f : Plane → Vector}
     (hf : ∀ i, HasCompactSupport (fun z => f z i)) : HasCompactSupport f := by
   apply HasCompactSupport.intro (isCompact_iUnion (fun i => (hf i).isCompact))
   intro z hz
@@ -335,7 +359,7 @@ noncomputable def actualAmplitude (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
 
 end SourcePair
 
-private theorem periodize_scaled_real_vector {f : Plane → Vector}
+theorem periodize_scaled_real_vector {f : Plane → Vector}
     (hf : HasCompactSupport f) (c : ℝ) (Y : Plane) (i : Fin 3) :
     TorusAverages.periodize (fun z => fun j => ((c * f z j : ℝ) : ℂ)) Y i =
       ((c * TorusAverages.periodize f Y i : ℝ) : ℂ) := by

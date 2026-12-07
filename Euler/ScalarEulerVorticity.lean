@@ -1,7 +1,29 @@
-import Euler.ClassicalBridge
-import Euler.CurlTimeDerivative
-import Euler.CurlTransportAlgebra
-import Euler.VorticityTransport
+module
+
+public import Euler.VorticityTransport
+public import Euler.ClassicalBridge
+public import Euler.CurlTimeDerivative
+public import Euler.CurlTransportAlgebra
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.RingTheory.WittVector.IsPoly
+
+@[expose] public section
 
 /-! The ordinary vorticity equation of a Comparator solution follows from
 its scalar-pressure, unforced Euler equation. -/
@@ -12,6 +34,7 @@ open Set InnerProductSpace EulerSmoothLimit EulerMeanCutoffCurl
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 variable {u₀ : Space → Space} {v : Space → ℝ → Space} {p : Space → ℝ → ℝ}
   (h : EulerExistenceAndSmoothnessR3 u₀ v p)

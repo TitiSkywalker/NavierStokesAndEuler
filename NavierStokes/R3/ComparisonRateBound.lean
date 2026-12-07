@@ -1,4 +1,20 @@
-import NavierStokes.R3.ComparisonYoung
+module
+
+public import NavierStokes.R3.ComparisonYoung
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # A uniform rate bound from the localized energy estimate
@@ -14,7 +30,7 @@ noncomputable section
 
 namespace NavierStokesR3.ComparisonRateBound
 
-private theorem rpow_le_square_mul_rpow {B Q x p : ℝ}
+theorem rpow_le_square_mul_rpow {B Q x p : ℝ}
     (hB : 0 ≤ B) (hx : 0 ≤ x) (hQ : 1 ≤ Q) (hBQ : B ≤ Q * x)
     (hp0 : 0 ≤ p) (hp2 : p ≤ 2) :
     B ^ p ≤ Q ^ 2 * x ^ p := by

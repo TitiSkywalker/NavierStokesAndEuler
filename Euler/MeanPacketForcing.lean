@@ -1,6 +1,21 @@
-import Euler.MeanPacketData
-import Euler.PacketProfileRecursion
-import Euler.MeanClassicalSpatialTime
+module
+
+public import Euler.PacketProfileRecursion
+public import Euler.MeanClassicalSpatialTime
+public import Euler.MeanPacketData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # Admissible raw mean forcing and its actual solved continuous paths

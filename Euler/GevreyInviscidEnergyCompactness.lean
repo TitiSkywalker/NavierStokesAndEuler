@@ -1,7 +1,17 @@
-import Euler.ViscousCorrectionFamily
-import Euler.GevreyStabilityBudget
-import Euler.GevreyFamilyCompactness
-import Euler.GevreyEnergyPathLimit
+module
+
+public import Euler.GevreyEnergyPathLimit
+public import Euler.GevreyFamilyCompactness
+public import Euler.ViscousCorrectionFamily
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+public import Euler.GevreyStabilityBudget
+
+@[expose] public section
 
 /-! Actual strong inviscid compactness retaining the quantitative Gevrey metric energies. -/
 

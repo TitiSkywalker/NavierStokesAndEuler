@@ -1,5 +1,21 @@
-import NavierStokes.R3.ProblemStatement
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+module
+
+public import NavierStokes.R3.ProblemStatement
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+
+@[expose] public section
 
 /-!
 # Compact smooth test functions as Schwartz functions
@@ -16,6 +32,7 @@ open Set
 open scoped ContDiff
 
 namespace NavierStokesR3.CompactSchwartz
+open scoped ContDiff
 
 open ProblemStatement
 

@@ -1,5 +1,28 @@
-import Euler.PacketForwardUniformFlow
-import Euler.PhysicalChildSourceBound
+module
+
+public import Euler.PhysicalChildSourceBound
+public import Euler.PacketForwardUniformFlow
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The uniform source comparison gives the actual child label estimate
 at exponent 10(q+2), retaining the same exact correction and its errors. -/

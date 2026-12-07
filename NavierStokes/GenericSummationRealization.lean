@@ -1,5 +1,9 @@
-import NavierStokes.GenericTupleSupport
-import NavierStokes.GenericAngularRecovery
+module
+
+public import NavierStokes.GenericAngularRecovery
+public import NavierStokes.GenericTupleSupport
+
+@[expose] public section
 
 noncomputable section
 

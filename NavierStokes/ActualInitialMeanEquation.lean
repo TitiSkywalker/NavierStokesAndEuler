@@ -1,5 +1,35 @@
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.LiftedMeanResidual
+module
+
+public import NavierStokes.ActualInitialCoherence
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Trans
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.DivMod.Lemmas
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.LiftedMeanResidual
+
+@[expose] public section
 
 /-!
 # The actual initialized mean equation and incompressibility
@@ -253,7 +283,7 @@ theorem radialDirection_match {c : Context Point} {G : PhysicalResidualBridge.Sc
   simp [LiftedMeanResidual.radialDirection, LiftedMeanResidual.liftDirection,
     LiftedMeanResidual.radialVector, H.eR, H.frequency, H.profile, H.vR,
     PhysicalResidualTZ.graphRadialTZ_eq]
-  rfl
+  all_goals rfl
 
 theorem axialDirection_match {c : Context Point} {G : PhysicalResidualBridge.ScaledGraph} {n : ℕ}
     (H : PhysicalResidualTZ.MatchesAtTZ c.operators G n) :
@@ -361,7 +391,7 @@ theorem piece_divergence {B N0 : ℕ} (l : Label B N0 × Fin 2) (n : ℕ) {x : F
     funext y
     simp [PrimaryResidualClass.directions, LinearWaveBounds.GraphDirections.axialField,
       LiftedMeanResidual.axialDirection, LiftedMeanResidual.liftDirection]
-    rfl
+    all_goals rfl
   rw [hr, hzz] at hz
   exact componentDivergence_of_complex _ _ _ _ hv hz
 
@@ -486,7 +516,7 @@ theorem piece_pressure_angularPeriodic (l : Label B N0 × Fin 2) (n : ℕ) (x : 
   intro θ
   exact congrArg Complex.re (HarmonicFields.field_angular_periodic _ _ _ _ _ θ)
 
-private theorem conjugatePair_zero (a : Point → ℂ) (x : Point) :
+theorem conjugatePair_zero (a : Point → ℂ) (x : Point) :
     ErrorHarmonics.conjugatePair 1 a 0 x = 0 := by
   classical
   change Finsupp.single (1 : ℤ) (fun y => a y / 2) 0 x +

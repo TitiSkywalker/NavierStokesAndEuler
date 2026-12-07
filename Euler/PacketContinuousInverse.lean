@@ -1,5 +1,18 @@
-import Euler.ContinuousInverseDerivative
-import Euler.PacketInverseFlowContinuity
+module
+
+public import Euler.ContinuousInverseDerivative
+public import Euler.PacketInverseFlowContinuity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual inverse parent flow needs only continuity as an input.
 Its differentiability, smooth spatial slices, and jointly continuous
@@ -10,6 +23,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerPacketInverseFlowGevrey
+open scoped ContDiff
 
 open Set EulerSmoothLimit EulerContinuousInverseDerivative
 

@@ -1,5 +1,9 @@
-import Euler.SmoothPathTimeJets
-import Mathlib.Analysis.Calculus.FDeriv.Partial
+module
+
+public import Euler.SmoothPathTimeJets
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
+
+@[expose] public section
 
 /-! Joint time-space differentiability of a genuine smooth family of
 continuous paths, and the actual mixed derivative of its spatial Jacobian. -/
@@ -10,6 +14,7 @@ noncomputable section
 open scoped ContDiff Topology
 
 namespace EulerSmoothPathJoint
+open scoped ContDiff Topology
 
 open Set Filter EulerVolterraConvolution EulerSmoothPathTimeJets
 

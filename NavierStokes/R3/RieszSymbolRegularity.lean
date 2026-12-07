@@ -1,4 +1,23 @@
-import NavierStokes.R3.ComparisonFourierSetup
+module
+
+public import NavierStokes.R3.ComparisonFourierSetup
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 /-!
 # Bounded Riesz symbols and smooth Riesz transforms of test functions
@@ -15,6 +34,7 @@ open MeasureTheory
 open scoped ContDiff
 
 namespace NavierStokesR3.RieszTestOperators
+open scoped ContDiff
 
 open ProblemStatement Comparison
 

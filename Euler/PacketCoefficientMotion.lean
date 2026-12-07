@@ -1,5 +1,26 @@
-import Euler.EulerProof
-import Euler.ClosedIntervalDerivativeExtension
+module
+
+public import Euler.ClosedIntervalDerivativeExtension
+public import Euler.EulerProof
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+
+@[expose] public section
 
 /-! Normalized coefficient motion from genuine one-sided time derivatives. -/
 

@@ -1,34 +1,147 @@
-import NavierStokes.CorrectionState
-import NavierStokes.PartitionedCovariance
-import NavierStokes.LinearWaveBounds
-import NavierStokes.TemporalMeanUpdate
-import NavierStokes.MeanRankUpdate
-import NavierStokes.CorrectionStep
-import NavierStokes.IntegratedMeanBalances
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.WaveInteractionBounds
-import NavierStokes.HarmonicCovariance
-import NavierStokes.ErrorHarmonics
-import NavierStokes.PrimaryFieldAssembly
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.StateMomentBalances
-import NavierStokes.SignedWaveUpdate
-import NavierStokes.VariableGaugeMean
-import NavierStokes.PrimaryMaterialDefect
-import NavierStokes.PrimaryResidualClass
-import NavierStokes.LabelSumBounds
-import NavierStokes.LocalRankDefect
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.RankStateBounds
-import NavierStokes.MovingMomentBounds
-import NavierStokes.GaugeMassPreservation
-import NavierStokes.PrimaryTargetBounds
-import NavierStokes.BaseContextAssembly
-import NavierStokes.CommonBaseContext
-import NavierStokes.PeriodicPhaseAssembly
-import NavierStokes.BaseRankPatch
-import NavierStokes.ActualSignedGeometry
-import NavierStokes.NativeBandExtension
+module
+
+public import NavierStokes.BaseRankPatch
+public import NavierStokes.NativeBandExtension
+public import NavierStokes.CorrectionStep
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.DivMod.Lemmas
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.ActualSignedGeometry
+public import NavierStokes.BaseContextAssembly
+public import NavierStokes.CommonBaseContext
+public import NavierStokes.CorrectionState
+public import NavierStokes.DefectIncrementBounds
+public import NavierStokes.ErrorHarmonics
+public import NavierStokes.GaugeMassPreservation
+public import NavierStokes.HarmonicCovariance
+public import NavierStokes.IntegratedMeanBalances
+public import NavierStokes.LabelSumBounds
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.MeanRankUpdate
+public import NavierStokes.MovingMomentBounds
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.PeriodicPhaseAssembly
+public import NavierStokes.PrimaryFieldAssembly
+public import NavierStokes.PrimaryMaterialDefect
+public import NavierStokes.PrimaryResidualClass
+public import NavierStokes.PrimaryTargetBounds
+public import NavierStokes.RankStateBounds
+public import NavierStokes.SignedWaveUpdate
+public import NavierStokes.StateMomentBalances
+public import NavierStokes.TemporalMeanUpdate
+public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.VariableGaugeMean
+public import NavierStokes.WaveInteractionBounds
+public meta import NavierStokes.BaseRankPatch
+public meta import NavierStokes.NativeBandExtension
+public meta import NavierStokes.CorrectionStep
+public meta import Aesop.BuiltinRules
+public meta import Batteries.Logic
+public meta import Batteries.Tactic.Init
+public meta import Init.ByCases
+public meta import Init.Classical
+public meta import Init.Coe
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Fin.Basic
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.DivMod.Lemmas
+public meta import Init.Data.Int.Lemmas
+public meta import Init.Data.Int.Order
+public meta import Init.Data.List.Basic
+public meta import Init.Data.List.FinRange
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Homo.Int
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Omega.Coeffs
+public meta import Init.Omega.Constraint
+public meta import Init.Omega.Int
+public meta import Init.Omega.LinearCombo
+public meta import Init.Omega.Logic
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.SizeOf
+public meta import Init.TacticsExtra
+public meta import Lean.Meta.Tactic.NormCast
+public meta import Std.Data.DTreeMap.Internal.Balancing
+public meta import Std.Data.DTreeMap.Internal.Operations
+public meta import NavierStokes.ActualSignedGeometry
+public meta import NavierStokes.BaseContextAssembly
+public meta import NavierStokes.CommonBaseContext
+public meta import NavierStokes.CorrectionState
+public meta import NavierStokes.DefectIncrementBounds
+public meta import NavierStokes.ErrorHarmonics
+public meta import NavierStokes.GaugeMassPreservation
+public meta import NavierStokes.HarmonicCovariance
+public meta import NavierStokes.IntegratedMeanBalances
+public meta import NavierStokes.LabelSumBounds
+public meta import NavierStokes.LinearWaveBounds
+public meta import NavierStokes.LocalRankDefect
+public meta import NavierStokes.MeanRankUpdate
+public meta import NavierStokes.MovingMomentBounds
+public meta import NavierStokes.ParticularWaveBounds
+public meta import NavierStokes.PartitionedCovariance
+public meta import NavierStokes.PeriodicPhaseAssembly
+public meta import NavierStokes.PrimaryFieldAssembly
+public meta import NavierStokes.PrimaryMaterialDefect
+public meta import NavierStokes.PrimaryResidualClass
+public meta import NavierStokes.PrimaryTargetBounds
+public meta import NavierStokes.RankStateBounds
+public meta import NavierStokes.SignedWaveUpdate
+public meta import NavierStokes.StateMomentBalances
+public meta import NavierStokes.TemporalMeanUpdate
+public meta import NavierStokes.UniformPrimaryWeights
+public meta import NavierStokes.VariableGaugeMean
+public meta import NavierStokes.WaveInteractionBounds
+
+@[expose] public section
 
 /-!
 # Construction of the initial correction fields
@@ -164,7 +277,7 @@ noncomputable def coefficients (a : WaveCoefficients X) (s : StripData X)
     WaveCoefficients X :=
   SignedWaveUpdate.coefficients a s d H T (fun n x => (2 : ℝ) • T n x) mask v Ndot A j
 
-private theorem class_pair {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem class_pair {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {s : StripData X} {w : ℕ → X → ℝ}
     {α : ℝ} {f : ℕ → X → E} {g : ℕ → X → F}
     (hf : MemClass s w α f) (hg : MemClass s w α g) :
@@ -554,19 +667,19 @@ open MeanIncrementBounds WeightedClasses
 
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
-private theorem dr_zero (o : Operators D) : o.dr (0 : ScalarField D) = 0 := by
+theorem dr_zero (o : Operators D) : o.dr (0 : ScalarField D) = 0 := by
   funext n x
   simp [Operators.dr, graphDerivative]
 
-private theorem dz_zero (o : Operators D) : o.dz (0 : ScalarField D) = 0 := by
+theorem dz_zero (o : Operators D) : o.dz (0 : ScalarField D) = 0 := by
   funext n x
   simp [Operators.dz]
 
-private theorem time_zero (o : Operators D) : o.time (0 : ScalarField D) = 0 := by
+theorem time_zero (o : Operators D) : o.time (0 : ScalarField D) = 0 := by
   funext n x
   simp [Operators.time, Operators.slowTime, Operators.fastTime]
 
-private theorem viscosity_zero (o : Operators D) (k : ℝ) :
+theorem viscosity_zero (o : Operators D) (k : ℝ) :
     o.viscosity k (0 : ScalarField D) = 0 := by
   funext n x
   simp [Operators.viscosity, dr_zero, dz_zero]
@@ -1100,7 +1213,7 @@ theorem block_uniform {s : StripData D} {P : ι → ℕ → D → ℝ} {α : ℝ
   fun i j => conjugatePair_uniform (UniformPrimaryWeights.component_class ha i) j
 
 /-- Uniform coefficient bounds for the exact, tangent, and correction blocks. -/
-private theorem primary_block_uniform_bounds {s : StripData D} {P : ι → ℕ → D → ℝ}
+theorem primary_block_uniform_bounds {s : StripData D} {P : ι → ℕ → D → ℝ}
     (pieces : ι → PrimaryPiece (D × ℝ)) (Φ : ι → ℕ → D → ℝ) (kp : ι → ℕ → ℤ)
     (ht : UniformWaveClass s P (1 / 2)
       (fun l n x => ((pieces l).coefficients.withCutoff (pieces l).cutoff).amplitude n (x, 0)))
@@ -1128,7 +1241,7 @@ private theorem primary_block_uniform_bounds {s : StripData D} {P : ι → ℕ �
 
 omit [Countable ι] [Nonempty ι] in
 /-- The concrete harmonic blocks have the required supports and finite sums. -/
-private theorem primary_block_support_and_sums {s : StripData D}
+theorem primary_block_support_and_sums {s : StripData D}
     {d h : ℝ} {vr vt : TorusInverse.Plane}
     (sys : PartitionedCovariance.SlotSystem d h vr vt)
     (labels : ℕ → Finset ι) (label : ℕ → ι → SlotColoring.Label)
@@ -1206,7 +1319,7 @@ private theorem primary_block_support_and_sums {s : StripData D}
 
 omit [Countable ι] [Nonempty ι] in
 /-- Transfer the generic harmonic covariance estimates along the sum identities. -/
-private theorem covariance_bounds_of_blocks {s : StripData D} {P : ι → ℕ → D → ℝ}
+theorem covariance_bounds_of_blocks {s : StripData D} {P : ι → ℕ → D → ℝ}
     {d h : ℝ} {vr vt : TorusInverse.Plane}
     {sys : PartitionedCovariance.SlotSystem d h vr vt}
     (labels : ℕ → Finset ι) (label : ℕ → ι → SlotColoring.Label)

@@ -1,10 +1,51 @@
-import NavierStokes.DiagonalJetBounds
-import NavierStokes.SpatialBorelExtension
-import NavierStokes.SlowExpansionResidual
-import NavierStokes.PhysicalCoordinateBounds
-import NavierStokes.ProfileHistories
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import NavierStokes.PhysicalCoordinateBounds
+public import NavierStokes.SpatialBorelExtension
+public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.ProfileHistories
+public import NavierStokes.SlowExpansionResidual
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 /-!
 # Constructing the slow asymptotic base from smooth coefficient data
@@ -582,7 +623,7 @@ theorem physicalChart_inner_mem {h lo hi : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     (by positivity : 0 < 2 * h) (by linarith : 2 * h < 1) hp
   exact ⟨hX, (abs_lt.mp he).1.le, (abs_lt.mp he).2.le⟩
 
-private theorem iteratedFDeriv_pair {E F G : Type*}
+theorem iteratedFDeriv_pair {E F G : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G]

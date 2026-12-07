@@ -1,7 +1,27 @@
-import Euler.PacketMatrixCoefficientAlgebra
-import Euler.PacketCylinderCoefficientBounds
-import Euler.GevreyFixedShift
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.GevreyFixedShift
+public import Euler.PacketCylinderCoefficientBounds
+public import Euler.PacketMatrixCoefficientAlgebra
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.MeanCoefficientPathJets
+
+@[expose] public section
 
 /-! Bounds for the actual composition, scalar multiple and spatial derivative
 of packet matrix-coefficient witnesses.  The derivative radius enlargement
@@ -15,10 +35,10 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients EulerBounded
   EulerPacketPointJets EulerGevrey EulerOperatorGevreyCalculus
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketMatrixCoefficientGevrey : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketMatrixCoefficientGevrey : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketMatrixCoefficientGevrey : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketMatrixCoefficientGevrey : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable {T : ℝ} {a b : Domain → Space →L[ℝ] Space}
 

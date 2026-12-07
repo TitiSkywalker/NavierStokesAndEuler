@@ -1,5 +1,23 @@
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualWaveRegularityData
+module
+
+public import NavierStokes.ActualInitialization
+public import NavierStokes.ActualWaveRegularityData
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Torus periodicity of the actual seed coefficients

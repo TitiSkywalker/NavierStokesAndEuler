@@ -1,5 +1,17 @@
-import Euler.LpDerivativeBundling
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+module
+
+public import Euler.LpDerivativeBundling
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+
+@[expose] public section
 
 /-! Pointwise multilinear L² fields define genuine bounded multilinear maps into L². -/
 

@@ -1,5 +1,21 @@
-import Euler.OrdinaryEulerStability
-import Euler.MeanBoundaryOperator
+module
+
+public import Euler.OrdinaryEulerStability
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Rat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.MeanBoundaryOperator
+
+@[expose] public section
 
 /-! Convergence of ordinary Euler velocities in the initial H³ norm gives
 pointwise convergence of their curls at every time in their common interval. -/

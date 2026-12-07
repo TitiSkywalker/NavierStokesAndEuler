@@ -1,8 +1,23 @@
-import Euler.PacketTerminalDatum
-import Euler.CylinderAngleAverageRepresentative
-import Euler.CylinderScalarPrimitive
-import Euler.CylinderSmoothOrbit
-import Euler.CylinderFieldReflection
+module
+
+public import Euler.PacketTerminalDatum
+public import Euler.CylinderScalarPrimitive
+public import Euler.CylinderFieldReflection
+public import Euler.CylinderSmoothOrbit
+public import Euler.CylinderAngleAverageRepresentative
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal terminal datum belongs to the actual supported, mean-zero cylinder space. -/
 
@@ -26,7 +41,7 @@ theorem terminal_map {U V : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
   rw [hl,hr,hu]
   exact (L.map_smul (scalarField δ x) ξ).symm
 
-private theorem terminal_vector_average (δ : ℝ) (hδ : 0 < δ) :
+theorem terminal_vector_average (δ : ℝ) (hδ : 0 < δ) :
     average period (terminal δ hδ unitVector) = 0 := by
   let J := EulerCylinderSmoothOrbit.sobolev period 3 (terminal δ hδ unitVector)
     (terminal_orbit_contDiff δ hδ unitVector)

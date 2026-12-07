@@ -1,13 +1,173 @@
-import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import Mathlib.Topology.Instances.Int
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Abel
+module
+
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Fin
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Algebra.CharZero.Defs
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.DivInvMonoid
+public import Mathlib.Algebra.Group.Hom.Defs
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.Algebra.Group.Monoid
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Algebra.Group.Prod
+public import Mathlib.Algebra.Group.Semigroup
+public import Mathlib.Algebra.GroupWithZero.Action.Defs
+public import Mathlib.Algebra.GroupWithZero.Basic
+public import Mathlib.Algebra.GroupWithZero.Defs
+public import Mathlib.Algebra.GroupWithZero.NeZero
+public import Mathlib.Algebra.GroupWithZero.Units.Basic
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Algebra.Module.LinearMap.Defs
+public import Mathlib.Algebra.Module.NatInt
+public import Mathlib.Algebra.Module.Prod
+public import Mathlib.Algebra.NeZero
+public import Mathlib.Algebra.Notation.Defs
+public import Mathlib.Algebra.Notation.Pi.Defs
+public import Mathlib.Algebra.Notation.Prod
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Floor.Defs
+public import Mathlib.Algebra.Order.Group.Unbundled.Abs
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Algebra.Order.GroupWithZero.Defs
+public import Mathlib.Algebra.Order.Monoid.Defs
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Algebra.Order.Ring.Cast
+public import Mathlib.Algebra.Order.Ring.Defs
+public import Mathlib.Algebra.Order.ZeroLEOne
+public import Mathlib.Algebra.Ring.Defs
+public import Mathlib.Algebra.Ring.Hom.Defs
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Algebra.Ring.Nat
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.Normed.Group.Defs
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Analysis.Normed.MulAction
+public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.FunLike.Basic
+public import Mathlib.Data.FunLike.IsApply
+public import Mathlib.Data.Int.Cast.Basic
+public import Mathlib.Data.Int.Cast.Defs
+public import Mathlib.Data.Int.Notation
+public import Mathlib.Data.Int.Order.Basic
+public import Mathlib.Data.Nat.Cast.Defs
+public import Mathlib.Data.Nat.Cast.Order.Basic
+public import Mathlib.Data.Nat.Init
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.SProd
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.BooleanAlgebra
+public import Mathlib.Data.Set.Defs
+public import Mathlib.Data.Set.Disjoint
+public import Mathlib.Data.Set.Operations
+public import Mathlib.GroupTheory.GroupAction.Hom
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Order.Basic
+public import Mathlib.Order.BoundedOrder.Basic
+public import Mathlib.Order.BourbakiWitt
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Order.Defs.LinearOrder
+public import Mathlib.Order.Defs.PartialOrder
+public import Mathlib.Order.Disjoint
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.RelClasses
+public import Mathlib.Order.SetNotation
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Attr.Core
+public import Mathlib.Tactic.CancelDenoms.Core
+public import Mathlib.Tactic.Continuity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.Linarith.Lemmas
+public import Mathlib.Tactic.Linarith.Preprocessing
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.NormNum.Abs
+public import Mathlib.Tactic.NormNum.Basic
+public import Mathlib.Tactic.NormNum.Core
+public import Mathlib.Tactic.NormNum.Ineq
+public import Mathlib.Tactic.NormNum.Inv
+public import Mathlib.Tactic.NormNum.Result
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Positivity.Core
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Ring.Basic
+public import Mathlib.Tactic.Ring.Common
+public import Mathlib.Tactic.Ring.RingNF
+public import Mathlib.Tactic.SetNotationForOrder
+public import Mathlib.Tactic.SplitIfs
+public import Mathlib.Tactic.ToAdditive
+public import Mathlib.Tactic.ToDual
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Algebra.Group.Defs
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Algebra.Monoid.Defs
+public import Mathlib.Topology.Algebra.Ring.Basic
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Topology.Basic
+public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Topology.Continuous
+public import Mathlib.Topology.Defs.Basic
+public import Mathlib.Topology.Defs.Induced
+public import Mathlib.Topology.Instances.Int
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.Order
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Topology.UniformSpace.Defs
+public import Mathlib.Util.Notation3
+
+@[expose] public section
 
 /-!
 # Rational auxiliary slots separated under bounded covering powers
@@ -201,16 +361,16 @@ theorem centers_avoid_covering (m D : ℕ) (i j : Fin m) (n : ℕ) (hn : n ≤ D
 /-- Closed rectangles in the product supremum norm. -/
 def rectangle (c : Plane) (r : ℝ) : Set Plane := {x | ‖x - c‖ ≤ r}
 
-private def separationOffsets (m D : ℕ) (n : Fin (D + 1)) (i j : Fin m) :
+def separationOffsets (m D : ℕ) (n : Fin (D + 1)) (i j : Fin m) :
     Set (Plane × Plane) :=
   if 0 < n.val ∨ i ≠ j then
     {e | ¬ torusEq ((cover ^ n.val) (center m D i + e.1)) (center m D j + e.2)}
   else Set.univ
 
-private def injectiveOffsets (n : ℕ) : Set (Plane × Plane) :=
+def injectiveOffsets (n : ℕ) : Set (Plane × Plane) :=
   {e | ‖(cover ^ n) (e.1 - e.2)‖ < 1}
 
-private theorem isOpen_separationOffsets (m D : ℕ) (n : Fin (D + 1)) (i j : Fin m) :
+theorem isOpen_separationOffsets (m D : ℕ) (n : Fin (D + 1)) (i j : Fin m) :
     IsOpen (separationOffsets m D n i j) := by
   unfold separationOffsets
   split_ifs
@@ -221,15 +381,15 @@ private theorem isOpen_separationOffsets (m D : ℕ) (n : Fin (D + 1)) (i j : Fi
     exact (isClosed_lattice.preimage hc).isOpen_compl
   · exact isOpen_univ
 
-private theorem isOpen_injectiveOffsets (n : ℕ) : IsOpen (injectiveOffsets n) := by
+theorem isOpen_injectiveOffsets (n : ℕ) : IsOpen (injectiveOffsets n) := by
   apply isOpen_lt _ continuous_const
   exact (((cover ^ n).continuous).comp (continuous_fst.sub continuous_snd)).norm
 
-private def safeOffsets (m D : ℕ) : Set (Plane × Plane) :=
+def safeOffsets (m D : ℕ) : Set (Plane × Plane) :=
   (⋂ n : Fin (D + 1), injectiveOffsets n.val) ∩
     (⋂ n : Fin (D + 1), ⋂ i : Fin m, ⋂ j : Fin m, separationOffsets m D n i j)
 
-private theorem isOpen_safeOffsets (m D : ℕ) : IsOpen (safeOffsets m D) := by
+theorem isOpen_safeOffsets (m D : ℕ) : IsOpen (safeOffsets m D) := by
   apply IsOpen.inter
   · exact isOpen_iInter_of_finite (fun n => isOpen_injectiveOffsets n.val)
   · apply isOpen_iInter_of_finite
@@ -238,7 +398,7 @@ private theorem isOpen_safeOffsets (m D : ℕ) : IsOpen (safeOffsets m D) := by
     intro i
     exact isOpen_iInter_of_finite (fun j => isOpen_separationOffsets m D n i j)
 
-private theorem zero_mem_safeOffsets (m D : ℕ) : (0 : Plane × Plane) ∈ safeOffsets m D := by
+theorem zero_mem_safeOffsets (m D : ℕ) : (0 : Plane × Plane) ∈ safeOffsets m D := by
   constructor
   · apply mem_iInter.mpr
     intro n
@@ -256,7 +416,7 @@ private theorem zero_mem_safeOffsets (m D : ℕ) : (0 : Plane × Plane) ∈ safe
     · rw [separationOffsets, ite_eq_right hh]
       exact mem_univ _
 
-private theorem exists_safe_offset_radius (m D : ℕ) :
+theorem exists_safe_offset_radius (m D : ℕ) :
     ∃ r : ℝ, 0 < r ∧ ∀ e : Plane × Plane,
       ‖e.1‖ ≤ 2 * r → ‖e.2‖ ≤ 2 * r → e ∈ safeOffsets m D := by
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (isOpen_safeOffsets m D)

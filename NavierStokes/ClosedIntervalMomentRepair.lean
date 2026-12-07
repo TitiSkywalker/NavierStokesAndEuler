@@ -1,7 +1,22 @@
-import NavierStokes.ClosedIntervalCkOperators
-import NavierStokes.MomentRepairPicard
-import NavierStokes.QuadraticLinearization
-import NavierStokes.SmoothQuadraticBranch
+module
+
+public import NavierStokes.ClosedIntervalCkOperators
+public import NavierStokes.QuadraticLinearization
+public import NavierStokes.SmoothQuadraticBranch
+public import NavierStokes.MomentRepairPicard
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+
+@[expose] public section
 
 noncomputable section
 

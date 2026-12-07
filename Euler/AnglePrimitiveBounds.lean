@@ -1,4 +1,8 @@
-import Euler.AngleMeanZeroPrimitive
+module
+
+public import Euler.AngleMeanZeroPrimitive
+
+@[expose] public section
 
 /-! Uniform bounds for the actual mean-zero angular primitive. -/
 

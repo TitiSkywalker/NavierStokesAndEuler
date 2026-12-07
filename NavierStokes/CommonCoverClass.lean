@@ -1,7 +1,33 @@
-import NavierStokes.CommonCoverSolve
-import NavierStokes.PhysicalGraphBounds
-import NavierStokes.WeightedClasses
-import NavierStokes.SimilarityHomogeneity
+module
+
+public import NavierStokes.SimilarityHomogeneity
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.PhysicalGraphBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.WeightedClasses
+
+@[expose] public section
 
 /-!
 # Uniform stripped jets on a common cover

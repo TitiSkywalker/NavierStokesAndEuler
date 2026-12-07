@@ -1,6 +1,19 @@
-import Euler.SourceNormalCoefficient
-import Euler.LpCylinderNormalBounds
-import Euler.CylinderScalarPrimitive
+module
+
+public import Euler.CylinderScalarPrimitive
+public import Euler.LpCylinderNormalBounds
+public import Euler.SourceNormalCoefficient
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Source coefficient bounds for the actual pressure path

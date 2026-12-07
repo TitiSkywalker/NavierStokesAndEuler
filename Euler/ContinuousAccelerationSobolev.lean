@@ -1,6 +1,17 @@
-import Euler.ContinuousAccelerationGevrey
-import Euler.ContinuousGramSobolev
-import Euler.ParameterSobolevAcceleration
+module
+
+public import Euler.ContinuousAccelerationGevrey
+public import Euler.ParameterSobolevAcceleration
+public import Euler.ContinuousGramSobolev
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual uniform-time acceleration in fixed Sobolev word blocks

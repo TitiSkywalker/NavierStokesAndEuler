@@ -1,4 +1,20 @@
-import Euler.ParentGeometryChoiceInitial
+module
+
+public import Euler.ParentGeometryChoiceInitial
+public import Aesop.BuiltinRules
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The actual chosen packet states preserve common compact initial
 support. The forward mean contribution is localized even when its

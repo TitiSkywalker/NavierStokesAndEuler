@@ -1,5 +1,16 @@
-import Euler.PacketConstructedProfiles
-import Euler.PacketSourceOperators
+module
+
+public import Euler.PacketSourceOperators
+public import Euler.PacketConstructedProfiles
+public import Aesop.BuiltinRules
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Qualitative admissibility of the actual source packet recursion

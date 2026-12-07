@@ -1,5 +1,20 @@
-import Euler.FieldTowerPhysicalContinuity
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+module
+
+public import Euler.FieldTowerPhysicalContinuity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+
+@[expose] public section
 
 /-! A genuine determinant-one flow transports continuous spatial L² paths
 through its actual inverse, preserving the norm exactly. -/

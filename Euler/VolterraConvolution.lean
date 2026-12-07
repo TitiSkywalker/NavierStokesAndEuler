@@ -1,7 +1,24 @@
-import Euler.CylinderSobolevSpace
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Topology.ContinuousMap.Compact
+module
+
+public import Euler.CylinderSobolevSpace
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.Topology.Order.ProjIcc
+
+@[expose] public section
 
 /-! A genuine singular-kernel Volterra convolution on continuous Banach-valued paths. -/
 

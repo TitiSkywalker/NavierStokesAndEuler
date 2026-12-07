@@ -1,5 +1,21 @@
-import NavierStokes.PhysicalSignedWave
-import NavierStokes.MeanStateRegularity
+module
+
+public import NavierStokes.PhysicalSignedWave
+public import NavierStokes.MeanStateRegularity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # A common-torus signed request with native wave geometry

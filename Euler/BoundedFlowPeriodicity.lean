@@ -1,4 +1,13 @@
-import Euler.BoundedFlowContinuity
+module
+
+public import Euler.BoundedFlowContinuity
+public import Init.Core
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Periodicity of the prescribed velocity gives exact translation
 equivariance of the constructed global flow, by ODE uniqueness. -/

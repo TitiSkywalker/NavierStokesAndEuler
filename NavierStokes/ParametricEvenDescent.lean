@@ -1,6 +1,33 @@
-import NavierStokes.EvenSmoothDescent
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import NavierStokes.EvenSmoothDescent
+public import NavierStokes.ParametricRephase
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+
+@[expose] public section
 
 /-!
 # Joint smoothness of even descent
@@ -17,6 +44,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokes.ParametricEvenDescent
+open scoped Topology ContDiff
 
 universe u
 
@@ -186,7 +214,7 @@ theorem hasFDerivWithinAt_descend {F : Plane → E} (hF : ContDiff ℝ ∞ F)
     (ht.congr' heq.symm)
   simpa only [s, closure_prod_eq, closure_univ, closure_Ioi] using h
 
-private theorem contDiffOn_descend_nat (n : ℕ) :
+theorem contDiffOn_descend_nat (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
       (F : Plane → V), ContDiff ℝ ∞ F → EvenRadial F →
         ContDiffOn ℝ n (descend F) (univ ×ˢ Ici (0 : ℝ)) := by
@@ -219,7 +247,7 @@ noncomputable def localized (a A R : ℝ) (F : Plane → E) (q : Plane) : E :=
   (EvenSmoothDescent.evenCutoff A (q.1 - a) *
     EvenSmoothDescent.evenCutoff R q.2) • F q
 
-private theorem cutoff_eventually_zero {R x : ℝ} (hR : 0 < R) (hx : R ≤ |x|) :
+theorem cutoff_eventually_zero {R x : ℝ} (hR : 0 < R) (hx : R ≤ |x|) :
     EvenSmoothDescent.evenCutoff R =ᶠ[𝓝 x] (fun _ => 0) := by
   filter_upwards [EvenSmoothDescent.localized_eventually_zero hR hx (fun _ => (1 : ℝ))]
     with y hy

@@ -1,6 +1,20 @@
-import Euler.PacketPotentialMultiplier
-import Euler.PacketPiolaPair
-import Euler.AnglePrimitiveSpatialRegularity
+module
+
+public import Euler.PacketPotentialMultiplier
+public import Euler.AnglePrimitiveSpatialRegularity
+public import Euler.PacketPiolaPair
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Spatial smoothness of the source vector potential, derived from its literal integral. -/
 

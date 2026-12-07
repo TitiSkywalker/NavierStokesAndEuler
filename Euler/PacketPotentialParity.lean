@@ -1,5 +1,19 @@
-import Euler.PacketAngularPotential
-import Euler.AnglePrimitiveParity
+module
+
+public import Euler.AnglePrimitiveParity
+public import Euler.PacketAngularPotential
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Jointly odd transverse profiles give the actual jointly even vector potential. -/
 

@@ -1,6 +1,38 @@
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.WaveEnvelopeTransport
-import NavierStokes.LabelSumBounds
+module
+
+public import NavierStokes.WaveEnvelopeTransport
+public import NavierStokes.LabelSumBounds
+public import NavierStokes.ParticularWaveAssembly
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+
+@[expose] public section
 
 /-!
 # Whole-lift bounds from the actual native copies
@@ -308,10 +340,10 @@ variable {D E F G : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] {I : Type*}
 
-private theorem finite_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem finite_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
-private theorem bilinear_jet_at (L : E →L[ℝ] F →L[ℝ] G)
+theorem bilinear_jet_at (L : E →L[ℝ] F →L[ℝ] G)
     {u : D → E} {v : D → F} {x : D} (hu : ContDiffAt ℝ ∞ u x)
     (hv : ContDiffAt ℝ ∞ v x) {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     {m j : ℕ} (hj : j ≤ m)

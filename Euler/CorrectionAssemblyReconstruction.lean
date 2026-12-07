@@ -1,6 +1,28 @@
-import Euler.CorrectionAssemblyPressure
-import Euler.CanonicalGraphPotential
-import Euler.CommonPressureRepresentative
+module
+
+public import Euler.CanonicalGraphPotential
+public import Euler.CorrectionAssemblyPressure
+public import Euler.CommonPressureRepresentative
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Canonical smooth pressure reconstruction for the generic finite-solution assembly. -/
 

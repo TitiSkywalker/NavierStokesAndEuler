@@ -1,12 +1,37 @@
-import NavierStokes.TangentProjection
-import NavierStokes.PhaseCalculus
-import NavierStokes.GrowingMode
-import NavierStokes.ViscousPropagator
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Positivity
+module
+
+public import NavierStokes.PhaseCalculus
+public import NavierStokes.GrowingMode
+public import NavierStokes.ViscousPropagator
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Positivity
+public import NavierStokes.TangentProjection
+
+@[expose] public section
 
 /-!
 # The actual moving tangent frame

@@ -1,6 +1,25 @@
-import Euler.GevreyCompactProduct
-import Euler.PacketPotentialRegularity
-import Euler.MeanSolenoidalSpace
+module
+
+public import Euler.GevreyCompactProduct
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.MeanSolenoidalSpace
+public import Euler.PacketPotentialRegularity
+
+@[expose] public section
 
 /-! The compact initial velocity in the manuscript is constructed using
 the fixed factorial-bounded outer cutoff and the actual curl potential. -/

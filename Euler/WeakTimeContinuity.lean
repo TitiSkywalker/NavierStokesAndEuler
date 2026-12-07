@@ -1,10 +1,83 @@
-import Euler.ClassicalBridge
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Analysis.InnerProductSpace.Continuous
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
-import Mathlib.Tactic
+module
+
+public import Euler.ClassicalBridge
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Prod
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic
+public import Mathlib.Tactic.CancelDenoms.Core
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.Linarith.Lemmas
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Tactic.NormNum.Result
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Topology.Separation.CompletelyRegular
+public import Mathlib.Topology.UniformSpace.Uniformizable
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.InnerProductSpace.Continuous
+public meta import Euler.ClassicalBridge
+public meta import Aesop.BuiltinRules
+public meta import Batteries.Logic
+public meta import Init.Conv
+public meta import Init.Core
+public meta import Init.Data.Function
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.Prod
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.Tactics
+public meta import Mathlib.Algebra.Order.Star.Real
+public meta import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public meta import Mathlib.MeasureTheory.Function.L2Space
+public meta import Mathlib.MeasureTheory.Integral.Bochner.Set
+public meta import Mathlib.RingTheory.WittVector.IsPoly
+public meta import Mathlib.Tactic
+public meta import Mathlib.Tactic.CancelDenoms.Core
+public meta import Mathlib.Tactic.FieldSimp.Lemmas
+public meta import Mathlib.Tactic.Linarith.Lemmas
+public meta import Mathlib.Tactic.Monotonicity.Lemmas
+public meta import Mathlib.Tactic.NormNum.Result
+public meta import Mathlib.Tactic.Polynomial.Basic
+public meta import Mathlib.Tactic.Widget.Calc
+public meta import Mathlib.Topology.Separation.CompletelyRegular
+public meta import Mathlib.Topology.UniformSpace.Uniformizable
+public meta import Mathlib.Analysis.Calculus.ContDiff.Basic
+public meta import Mathlib.Analysis.InnerProductSpace.Continuous
+
+@[expose] public section
 
 /-!
 # Weak time continuity in `L²`
@@ -23,10 +96,11 @@ open Set MeasureTheory
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
-private theorem inner_toLp_eq_integral
+theorem inner_toLp_eq_integral
     (a b : ℝ³ → ℝ³) (ha : MemLp a 2 volume) (hb : MemLp b 2 volume) :
     inner ℝ (ha.toLp a) (hb.toLp b) = ∫ x, inner ℝ (a x) (b x) := by
   rw [L2.inner_def]

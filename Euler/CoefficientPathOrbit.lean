@@ -1,4 +1,20 @@
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.MeanCoefficientPathJets
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A genuinely smooth bounded-coefficient translation orbit supplies
 actual bounded spatial derivatives, continuously over the time parameter. -/
@@ -13,10 +29,10 @@ open scoped ContDiff BoundedContinuousFunction
 variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup C(K, Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ C(K, Space →ᵇ V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_CoefficientPathOrbit : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_CoefficientPathOrbit : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup C(K, Space →ᵇ V) := inferInstance
+local instance : NormedSpace ℝ C(K, Space →ᵇ V) := inferInstance
 
 theorem coefficientOrbit_smooth (A : C(K, Space →ᵇ V))
     (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) (t : K) :

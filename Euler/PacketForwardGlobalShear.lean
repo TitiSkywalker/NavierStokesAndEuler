@@ -1,6 +1,29 @@
-import Euler.PacketForwardPrimaryShear
-import Euler.PacketForwardRemainder
-import Euler.PacketForwardExactFields
+module
+
+public import Euler.PacketForwardRemainder
+public import Euler.PacketForwardExactFields
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Euler.PacketForwardPrimaryShear
+
+@[expose] public section
 
 /-! The actual finite and exact packets have the source shear at every
 physical point. The slow primary derivative and finite tail contribute

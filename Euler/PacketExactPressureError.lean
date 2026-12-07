@@ -1,7 +1,31 @@
-import Euler.PacketInitializedHessianError
-import Euler.AllOrderDriftFieldDecomposition
-import Euler.ExactLiftedGraphPressure
-import Euler.PacketPhysicalCorrectionPotential
+module
+
+public import Euler.PacketPhysicalCorrectionPotential
+public import Euler.AllOrderDriftFieldDecomposition
+public import Euler.PacketInitializedHessianError
+public import Euler.ExactLiftedGraphPressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The canonical scalar pressure of the actual exact packet has the
 finite pressure's Hessian plus the Hessian of its actual correction.

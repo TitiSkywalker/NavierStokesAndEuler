@@ -1,5 +1,9 @@
-import NavierStokes.WithinJointODE
-import NavierStokes.ParticularWaveBounds
+module
+
+public import NavierStokes.WithinJointODE
+public import NavierStokes.ParticularWaveBounds
+
+@[expose] public section
 
 /-! # The particular inverse estimate at closed slow and pulse endpoints -/
 

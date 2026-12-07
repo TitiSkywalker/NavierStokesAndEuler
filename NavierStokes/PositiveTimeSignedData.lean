@@ -1,7 +1,32 @@
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.PositiveTimeCopyFamily
-import NavierStokes.PositiveTimeSignedLocalization
-import NavierStokes.ActualSignedNativeProfiles
+module
+
+public import NavierStokes.PositiveTimeCopyFamily
+public import NavierStokes.PositiveTimeSignedLocalization
+public import NavierStokes.ActualSignedNativeProfiles
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.ActualSignedPhysicalData
+
+@[expose] public section
 
 /-!
 # Signed physical data from positive native time

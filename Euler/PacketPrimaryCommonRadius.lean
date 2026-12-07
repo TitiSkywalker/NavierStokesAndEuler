@@ -1,5 +1,17 @@
-import Euler.PacketPrimaryGradeBounds
-import Euler.TransversePacketPrimaryRadius
+module
+
+public import Euler.PacketPrimaryGradeBounds
+public import Euler.TransversePacketPrimaryRadius
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The primary grade imposes only finitely many fixed lower bounds on the
 external radius.  Enlarging it leaves the time profile and every source cost

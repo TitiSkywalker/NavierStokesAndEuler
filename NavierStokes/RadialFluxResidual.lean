@@ -1,8 +1,31 @@
-import NavierStokes.AxisymmetricResidual
-import NavierStokes.LocalAxisymmetricResidual
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+
+public import NavierStokes.LocalAxisymmetricResidual
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import NavierStokes.AxisymmetricResidual
+
+@[expose] public section
 
 /-!
 # Radial flux coordinates for the actual axisymmetric residual
@@ -23,11 +46,11 @@ open scoped BigOperators ContDiff Topology
 noncomputable def radialB (V : Profile) : Profile :=
   fun p => -V p / (2 * p.2.1)
 
-private noncomputable def sProjection : ProfilePoint →L[ℝ] ℝ :=
+noncomputable def sProjection : ProfilePoint →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp
     (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
-@[simp] private theorem sProjection_apply (p : ProfilePoint) : sProjection p = p.2.1 := rfl
+@[simp] theorem sProjection_apply (p : ProfilePoint) : sProjection p = p.2.1 := rfl
 
 theorem contDiffAt_radialB {V : Profile} {p : ProfilePoint} {n : WithTop ℕ∞}
     (hV : ContDiffAt ℝ n V p) (hs : p.2.1 ≠ 0) :
@@ -88,12 +111,12 @@ theorem partialS_radialB {V : Profile} {p : ProfilePoint}
   unfold radialB
   field_simp [hs]
 
-private theorem differentiableAt_partialS {V : Profile} {p : ProfilePoint}
+theorem differentiableAt_partialS {V : Profile} {p : ProfilePoint}
     (hV : ContDiffAt ℝ 2 V p) : DifferentiableAt ℝ (partialS V) p :=
   (((hV.fderiv_right (m := 1) (by norm_num)).clm_apply
     contDiffAt_const).differentiableAt (by norm_num))
 
-private theorem differentiableAt_partialZ {V : Profile} {p : ProfilePoint}
+theorem differentiableAt_partialZ {V : Profile} {p : ProfilePoint}
     (hV : ContDiffAt ℝ 2 V p) : DifferentiableAt ℝ (partialZ V) p :=
   (((hV.fderiv_right (m := 1) (by norm_num)).clm_apply
     contDiffAt_const).differentiableAt (by norm_num))

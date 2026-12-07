@@ -1,7 +1,33 @@
-import NavierStokes.CorrectedPulseAmplitude
-import NavierStokes.SchedulePressure
-import NavierStokes.ProfileHistories
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import NavierStokes.ProfileHistories
+public import NavierStokes.CorrectedPulseAmplitude
+public import NavierStokes.SchedulePressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+@[expose] public section
 
 /-!
 # Actual histories of the corrected outgoing fields
@@ -26,6 +52,7 @@ open NavierStokes.AngularMomentReset NavierStokes.UniformAngularReset
 open NavierStokes.StressAlgebra
 
 namespace NavierStokes.OutgoingHistories
+open scoped Topology ContDiff
 
 abbrev Point := ℝ × ℝ
 abbrev Field := Point → ℝ

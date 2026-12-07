@@ -1,4 +1,18 @@
-import Euler.CylinderMeasureDescent
+module
+
+public import Euler.CylinderMeasureDescent
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Canonical descent of periodic cover fields and deck-equivariant maps
 to the cylinder, with genuine continuity, inverse and volume properties. -/

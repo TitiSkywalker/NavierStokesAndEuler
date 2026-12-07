@@ -1,5 +1,29 @@
-import NavierStokes.WeightedQuotients
-import NavierStokes.ParametricFlatFactor
+module
+
+public import NavierStokes.WeightedQuotients
+public import NavierStokes.ParametricFlatFactor
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # Genuine derivative bounds for polynomially weighted Gaussian edges
@@ -15,6 +39,7 @@ open Set Function Filter Polynomial
 open scoped BigOperators ContDiff Topology
 
 namespace NavierStokes.EdgeWeightJets
+open scoped BigOperators ContDiff Topology
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top

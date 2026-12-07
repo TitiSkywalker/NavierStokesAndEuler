@@ -1,4 +1,19 @@
-import Euler.ParameterSobolevGevrey
+module
+
+public import Euler.ParameterSobolevGevrey
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The fixed-Sobolev inverse estimate needs bounds only at its base point

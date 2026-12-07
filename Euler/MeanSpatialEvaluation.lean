@@ -1,4 +1,17 @@
-import Euler.MeanOrbitSobolev
+module
+
+public import Euler.MeanOrbitSobolev
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Bounded point evaluation and joint continuity of reconstructed ordinary-space fields. -/
 
@@ -10,7 +23,7 @@ open MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerMeanOrdinaryLift
   EulerLiftedGradientSpace EulerCylinderSobolevSpace EulerSobolevPointEvaluation
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_MeanSpatialEvaluation : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 theorem ordinaryLift_representative_ae (u : EulerMeanSolenoidal.L2) (hu : SmoothOrbit u) :
     (ordinaryLift u : LiftDomain 1 → Space) =ᵐ[liftMeasure 1]

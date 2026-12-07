@@ -1,4 +1,8 @@
-import Euler.GevreyMetricEstimate
+module
+
+public import Euler.GevreyMetricEstimate
+
+@[expose] public section
 
 /-! The actual complete Euler forcing estimate in metric-energy variables. -/
 

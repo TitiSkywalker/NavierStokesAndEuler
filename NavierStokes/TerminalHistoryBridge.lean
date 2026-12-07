@@ -1,10 +1,35 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.TerminalEdgeFactor
-import NavierStokes.LeadingStress
-import NavierStokes.HeatSwitchCone
-import NavierStokes.TerminalCone
-import NavierStokes.HeatSwitchHistoryDerivatives
-import NavierStokes.HeatTailHistoryLimits
+module
+
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.HeatSwitchHistoryDerivatives
+public import NavierStokes.TerminalCone
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.HeatSwitchCone
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.LeadingStress
+public import NavierStokes.TerminalEdgeFactor
+
+@[expose] public section
 
 /-!
 # The same compensated histories and the terminal backward stress
@@ -23,7 +48,7 @@ open scoped Topology ContDiff
 open OutgoingProfile (Profile)
 open HeatedOutgoing (CompensationWitness Coeff)
 
-private theorem two_le_infty : (2 : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
+theorem two_le_infty : (2 : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
 
 noncomputable def angularHistory (F : Profile) (XR : ℝ) (c : ℝ → Coeff)
     (η X : ℝ) : ℝ := ∫ u in Ioc 0 X, HeatedOutgoing.H F XR c (u,η)

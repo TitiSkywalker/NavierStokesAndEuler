@@ -1,5 +1,30 @@
-import Euler.H5RealCylinderAlgebra
-import Euler.ExternalTransportCommutator
+module
+
+public import Euler.ExternalTransportCommutator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.H5RealCylinderAlgebra
+
+@[expose] public section
 
 /-! Actual lower-base Sobolev bounds for the transport pressure, without an external derivative loss. -/
 

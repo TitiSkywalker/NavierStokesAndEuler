@@ -1,6 +1,22 @@
-import Euler.CylinderPathWords
-import Euler.CylinderTimeGradient
-import Euler.PacketCurlCoordinates
+module
+
+public import Euler.PacketCurlCoordinates
+public import Euler.CylinderPathWords
+public import Euler.CylinderTimeGradient
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The literal slow curl as a continuous cylinder L² path with same-radius bounds. -/
 
@@ -17,18 +33,18 @@ open scoped ContDiff BoundedContinuousFunction
 variable (P : ℝ) [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (LiftTangent →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (LiftTangent →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ (LiftL2 P) := inferInstance
-private local instance : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CylinderSlowCurl : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_CylinderSlowCurl : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdLiftTangentSpace_CylinderSlowCurl : NormedAddCommGroup (LiftTangent →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdLiftTangentSpace_CylinderSlowCurl : NormedSpace ℝ (LiftTangent →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_CylinderSlowCurl : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_CylinderSlowCurl : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapRealId_CylinderSlowCurl : NormedAddCommGroup C(K,Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapId_CylinderSlowCurl : NormedSpace ℝ C(K,Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurl : NormedAddCommGroup (LiftL2 P) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurl : NormedSpace ℝ (LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupContinuousMapSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurl : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
+local instance instNormedSpaceRealContinuousMapSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_CylinderSlowCurl : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
 
 variable
   (G : C(K,Space →ᵇ Space →L[ℝ] Space))

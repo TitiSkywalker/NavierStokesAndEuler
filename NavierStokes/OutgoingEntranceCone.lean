@@ -1,9 +1,35 @@
-import NavierStokes.SchedulePressure
-import NavierStokes.ProfileHistories
-import NavierStokes.OutgoingPulseBounds
-import NavierStokes.FuturePressureBounds
-import NavierStokes.OutgoingHistories
-import NavierStokes.UniformCone
+module
+
+public import NavierStokes.UniformCone
+public import NavierStokes.FuturePressureBounds
+public import NavierStokes.OutgoingHistories
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.OutgoingPulseBounds
+public import NavierStokes.ProfileHistories
+public import NavierStokes.SchedulePressure
+
+@[expose] public section
 
 /-!
 # Actual outgoing histories through the axial drop

@@ -1,6 +1,20 @@
-import Euler.ParentFrameReframe
-import Euler.ParentPacketJoinedInput
-import Euler.PacketForwardGeometryData
+module
+
+public import Euler.ParentFrameReframe
+public import Euler.PacketForwardGeometryData
+public import Euler.ParentPacketJoinedInput
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The source direction at a stage is constructed from the actual
 parent deformation and older frame. Both branch-specific normal-choice

@@ -1,5 +1,16 @@
-import Euler.ContinuousGramGevrey
-import Euler.TimeLpGramSobolev
+module
+
+public import Euler.ContinuousGramGevrey
+public import Euler.TimeLpGramSobolev
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual uniform-time Gram inverse in fixed Sobolev word blocks. -/
 

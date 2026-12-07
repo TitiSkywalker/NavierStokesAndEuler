@@ -1,6 +1,21 @@
-import Euler.PacketCylinderTermBudget
-import Euler.PacketTimeProfiles
-import Euler.PacketCylinderBoundTransfer
+module
+
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketCylinderTermBudget
+public import Euler.PacketTimeProfiles
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The old-corrector time term and old pressure term use the same fixed coefficient budget. -/
 

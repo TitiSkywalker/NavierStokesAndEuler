@@ -1,6 +1,20 @@
-import Euler.MeanPacketOrbitForcing
-import Euler.PacketCylinderFieldAlgebra
-import Euler.CylinderSpatialMean
+module
+
+public import Euler.CylinderSpatialMean
+public import Euler.PacketCylinderFieldAlgebra
+public import Euler.MeanPacketOrbitForcing
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Actual mean outputs as constant-angle cylinder paths
@@ -22,10 +36,10 @@ open scoped ContDiff
 
 variable (P T : ℝ) [Fact (0 < P)]
 
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,L2) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,L2) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanPacketCylinderFields : NormedAddCommGroup C(Icc (0 : ℝ) T,L2) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanPacketCylinderFields : NormedSpace ℝ C(Icc (0 : ℝ) T,L2) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_MeanPacketCylinderFields : NormedAddCommGroup C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_MeanPacketCylinderFields : NormedSpace ℝ C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
 
 def spatialEmbeddingPath : C(Icc (0 : ℝ) T,L2) →L[ℝ] C(Icc (0 : ℝ) T,LiftL2 P) :=
   (embedding (V := Space) P).compLeftContinuous ℝ (Icc (0 : ℝ) T)

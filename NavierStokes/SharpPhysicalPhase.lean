@@ -1,5 +1,23 @@
-import NavierStokes.SharpGraphBounds
-import NavierStokes.SharpPhaseJetAlgebra
+module
+
+public import NavierStokes.SharpGraphBounds
+public import NavierStokes.SharpPhaseJetAlgebra
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpPhysicalPhase
@@ -10,10 +28,10 @@ open scoped ContDiff
 private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
-noncomputable def polarMap (κ : Plane → Plane) (n : ℕ) : SpaceTime → Plane :=
+private noncomputable def polarMap (κ : Plane → Plane) (n : ℕ) : SpaceTime → Plane :=
   κ ∘ scaledRadial n
 
-noncomputable def slowMap (κ : Plane → Plane) (h : ℝ) (n : ℕ) (w : SpaceTime) : Slow :=
+private noncomputable def slowMap (κ : Plane → Plane) (h : ℝ) (n : ℕ) (w : SpaceTime) : Slow :=
   ((polarMap κ n w).1, liftZT (physicalLift h n w))
 
 private theorem pow_scale {h : ℝ} (hh : 0 ≤ h) (n k : ℕ) :

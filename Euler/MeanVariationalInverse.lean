@@ -1,6 +1,21 @@
-import Euler.TerminalTimePrimitive
-import Euler.MeanSolenoidalSpace
-import Euler.MeanVariationalOperator
+module
+
+public import Euler.MeanSolenoidalSpace
+public import Euler.TerminalTimePrimitive
+public import Euler.MeanVariationalOperator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # A genuine mean time-variational inverse on ordinary spatial L²

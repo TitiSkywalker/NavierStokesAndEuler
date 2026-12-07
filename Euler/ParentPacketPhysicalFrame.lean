@@ -1,4 +1,22 @@
-import Euler.ParentPacketGeometryFrame
+module
+
+public import Euler.ParentPacketGeometryFrame
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The next source's center expansion follows from the actual physical
 velocity update. Odd particle displacements fix the origin, and the two

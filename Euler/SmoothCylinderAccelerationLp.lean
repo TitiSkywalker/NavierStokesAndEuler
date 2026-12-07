@@ -1,5 +1,29 @@
-import Euler.SmoothCylinderComposition
-import Euler.GevreyProductLp
+module
+
+public import Euler.GevreyProductLp
+public import Euler.SmoothCylinderComposition
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Fin
+
+@[expose] public section
 
 /-! The actual material acceleration has cylinder L² bounds with the
 small source amplitudes retained. The product term uses one bounded
@@ -13,11 +37,11 @@ open Set MeasureTheory EulerLiftedGradientSpace EulerCylinderCoverDescent
   EulerSmoothBanachFlow EulerSmoothFlowGevrey EulerGevrey EulerOperatorGevreyCalculus
 open scoped ContDiff BoundedContinuousFunction ENNReal
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : MeasurableSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := borel _
-private local instance (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
-private local instance (n : ℕ) : FiniteDimensional ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := by
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFin_SmoothCylinderAccelerationLp (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFin_SmoothCylinderAccelerationLp (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instMeasurableSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderAccelerationLp (n : ℕ) : MeasurableSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := borel _
+local instance instBorelSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderAccelerationLp (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
+local instance instFiniteDimensionalRealContinuousMultilinearMapFinLiftTangent_SmoothCylinderAccelerationLp (n : ℕ) : FiniteDimensional ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := by
   let J : (LiftTangent [×n]→L[ℝ] LiftTangent) →ₗ[ℝ]
       MultilinearMap ℝ (fun _ : Fin n => LiftTangent) LiftTangent :=
     ContinuousMultilinearMap.toMultilinearMapLinear

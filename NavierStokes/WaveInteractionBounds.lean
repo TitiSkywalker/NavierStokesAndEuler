@@ -1,7 +1,34 @@
-import NavierStokes.WeightedClasses
-import NavierStokes.LinearWaveResidual
-import NavierStokes.PartitionedCovariance
-import NavierStokes.CurlClassBounds
+module
+
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.LinearWaveResidual
+public import NavierStokes.CurlClassBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import NavierStokes.WeightedClasses
+
+@[expose] public section
 
 /-!
 # All-jet bounds for actual nonlinear wave interactions

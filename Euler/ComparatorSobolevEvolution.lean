@@ -1,5 +1,26 @@
-import Euler.SolutionDefinitions
-import Euler.EulerSingularity
+module
+
+public import Euler.SolutionDefinitions
+public import Euler.EulerSingularity
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.RingTheory.WittVector.IsPoly
+
+@[expose] public section
 
 /-! Repackaging the reference's ordinary functions as the development's smooth
 L² fields. The scalar Euler equations and time-regularity hypotheses coincide. -/
@@ -11,6 +32,7 @@ open Set Filter MeasureTheory EulerSmoothLimit EulerLpTranslation
 open scoped Topology ContDiff
 
 namespace Euler.ComparatorBridge
+open scoped Topology ContDiff
 
 theorem toL2_field (A : SmoothL2Field Space) : Euler.toL2 A.field = A.toLp := by
   simp only [Euler.toL2, dite_eq_left A.memLp, SmoothL2Field.toLp]
@@ -53,6 +75,7 @@ theorem sobolevSmoothOn_of_path {I : Set ℝ} (A : I → SmoothL2Field Space)
 end Euler.ComparatorBridge
 
 namespace Euler.SobolevSmoothOn
+open scoped Topology ContDiff
 
 variable {I : Set ℝ} {v : Space → ℝ → Space} (h : SobolevSmoothOn I v)
 
@@ -75,6 +98,7 @@ theorem field_continuous (n : ℕ) : Continuous (fun t => (h.field t).jetLp n) :
 end Euler.SobolevSmoothOn
 
 namespace Euler.ComparatorBridge
+open scoped Topology ContDiff
 
 theorem hasScalarEulerEvolution_of_sobolev
     {A : SmoothL2Field Space} {T : ℝ} (hT : 0 < T)

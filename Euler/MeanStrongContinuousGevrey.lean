@@ -1,5 +1,15 @@
-import Euler.MeanContinuousPhysical
-import Euler.MeanStrongGevrey
+module
+
+public import Euler.MeanContinuousPhysical
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.MeanStrongGevrey
+
+@[expose] public section
 
 /-!
 # Uniform-time factorial bounds for the strong mean solution

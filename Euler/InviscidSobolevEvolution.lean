@@ -1,6 +1,20 @@
-import Euler.InjectivePathDerivative
-import Euler.QuadraticSourceLimit
-import Euler.EulerCorrectionEquation
+module
+
+public import Euler.InjectivePathDerivative
+public import Euler.QuadraticSourceLimit
+public import Euler.EulerCorrectionEquation
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual finite-order Sobolev time regularity of the inviscid cylinder correction. -/
 

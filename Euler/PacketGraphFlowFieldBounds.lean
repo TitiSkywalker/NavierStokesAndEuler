@@ -1,5 +1,9 @@
-import Euler.PhysicalGraphFlowBounds
-import Euler.PacketGraphFlowFrequency
+module
+
+public import Euler.PacketGraphFlowFrequency
+public import Euler.PhysicalGraphFlowBounds
+
+@[expose] public section
 
 /-! The frequency estimates apply directly to the actual rescaled graph
 flow fields, with arbitrarily small losses in the frequency exponent. -/

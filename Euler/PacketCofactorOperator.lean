@@ -1,6 +1,26 @@
-import Euler.PacketPiolaAlgebra
-import Euler.PacketPotentialMultiplier
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.PacketPotentialMultiplier
+public import Euler.PacketPiolaAlgebra
+public import Euler.OperatorGevreyCalculus
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! A determinant-one three-dimensional matrix has a quadratic inverse.
 This realizes the cofactor as an actual bounded bilinear map; its estimates
@@ -16,12 +36,12 @@ open scoped ContDiff
 
 abbrev EndSpace := Space →L[ℝ] Space
 
-private local instance : NormedAddCommGroup EndSpace := inferInstance
-private local instance : NormedSpace ℝ EndSpace := inferInstance
-private local instance : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace) := inferInstance
-private local instance : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace) := inferInstance
-private local instance : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
-private local instance : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedAddCommGroupEndSpace_PacketCofactorOperator : NormedAddCommGroup EndSpace := inferInstance
+local instance instNormedSpaceRealEndSpace_PacketCofactorOperator : NormedSpace ℝ EndSpace := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdEndSpace_PacketCofactorOperator : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdEndSpace_PacketCofactorOperator : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdEndSpace_1_PacketCofactorOperator : NormedAddCommGroup (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdEndSpace_1_PacketCofactorOperator : NormedSpace ℝ (EndSpace →L[ℝ] EndSpace →L[ℝ] EndSpace) := inferInstance
 
 def basis (i : Fin 3) : Space := EuclideanSpace.single i 1
 

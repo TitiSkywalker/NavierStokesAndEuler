@@ -1,4 +1,25 @@
-import Euler.PacketLiftedCurl
+module
+
+public import Euler.PacketLiftedCurl
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The curl Piola identity on the actual periodic cylinder.  The Jacobian acts
@@ -18,8 +39,8 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanBoundary
   EulerLiftedWeakDerivative EulerTransverseGramInverse
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketLiftedPiola : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketLiftedPiola : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
 
 theorem realAdjoint_apply (A : Space →L[ℝ] Space) :
     realAdjoint A = A.adjoint := rfl

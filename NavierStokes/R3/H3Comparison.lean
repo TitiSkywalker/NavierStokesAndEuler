@@ -1,4 +1,19 @@
-import NavierStokes.R3.H3Approximation
+module
+
+public import NavierStokes.R3.H3Approximation
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! # Whole-space integration by parts for Sobolev competitors
 
@@ -12,6 +27,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators InnerProductSpace
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators InnerProductSpace
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)
@@ -19,7 +35,7 @@ open NavierStokes.PeriodicUniqueness (spatial_partial_contDiff)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-theorem integrable_inner_of_memLp {f g : Space → E}
+private theorem integrable_inner_of_memLp {f g : Space → E}
     (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     Integrable (fun x => ⟪f x, g x⟫_ℝ) := by
   apply (L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)).congr

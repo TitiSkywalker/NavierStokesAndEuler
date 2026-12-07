@@ -1,4 +1,8 @@
-import NavierStokes.NilpotentVolterra
+module
+
+public import NavierStokes.NilpotentVolterra
+
+@[expose] public section
 
 noncomputable section
 

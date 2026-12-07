@@ -1,5 +1,16 @@
-import Euler.PacketCorrectionMetricBudget
-import Euler.PacketSourceCoefficientGevrey
+module
+
+public import Euler.PacketSourceCoefficientGevrey
+public import Euler.PacketCorrectionMetricBudget
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Quantitative bounds for the actual inverse metric and its first spatial
 and time derivatives, from the prescribed deformation jets. -/

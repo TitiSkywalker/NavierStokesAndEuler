@@ -1,5 +1,20 @@
-import Euler.PacketPhysicalGevrey
-import Euler.FieldTowerPhysicalL2
+module
+
+public import Euler.PacketPhysicalGevrey
+public import Euler.FieldTowerPhysicalL2
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A fixed polynomial frequency loss for every actual physical spatial
 derivative of a reconstructed lifted field. -/

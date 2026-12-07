@@ -1,5 +1,39 @@
-import Euler.ClassicalBridge
-import Mathlib.Analysis.Calculus.Deriv.Add
+module
+
+public import Euler.ClassicalBridge
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.RingTheory.WittVector.IsPoly
+public meta import Euler.ClassicalBridge
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Function
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.Tactics
+public meta import Mathlib.Analysis.Calculus.Deriv.Add
+public meta import Mathlib.RingTheory.WittVector.IsPoly
+
+@[expose] public section
 
 /-! Time translation preserves the independent whole-space Euler class,
 including its one-sided initial-time equation and uniform energy bound. -/
@@ -11,6 +45,7 @@ open Set MeasureTheory
 open scoped ContDiff
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 

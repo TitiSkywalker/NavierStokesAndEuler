@@ -1,5 +1,16 @@
-import Euler.MeanDisplacementRegularity
-import Euler.TransverseMomentumRegularity
+module
+
+public import Euler.MeanDisplacementRegularity
+public import Euler.TransverseMomentumRegularity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Genuine mean momentum regularity from the variational solve

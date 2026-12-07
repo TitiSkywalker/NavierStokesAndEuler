@@ -1,4 +1,22 @@
-import Euler.CylinderJetLpMap
+module
+
+public import Euler.CylinderJetLpMap
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Addition and transport of the actual cylinder derivative tensors.
 All norm statements concern genuine L² functions on the cylinder. -/
@@ -16,8 +34,8 @@ open scoped ContDiff
 variable (P : ℝ) [Fact (0 < P)]
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] V) := inferInstance
 
 theorem tensor_add (f g : LiftDomain P → V)
     (hf : ∀ q, ContDiff ℝ ∞ (localFieldLift P f q))

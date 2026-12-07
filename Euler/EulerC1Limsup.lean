@@ -1,6 +1,20 @@
-import Euler.EulerC1Breakdown
-import Mathlib.Topology.Order.AtTopBotIxx
-import Mathlib.Order.Filter.ENNReal
+module
+
+public import Euler.EulerC1Breakdown
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Topology.Order.AtTopBotIxx
+public import Mathlib.Order.Filter.ENNReal
+
+@[expose] public section
 
 /-! Exact infinite upper limits at the maximal time. The endpoint filter
 is the pullback of the ordinary left-neighborhood filter, so its meaning

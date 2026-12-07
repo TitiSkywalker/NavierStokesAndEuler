@@ -1,5 +1,20 @@
-import Euler.ParentEulerState
-import Euler.PacketPhysicalLowBounds
+module
+
+public import Euler.PacketPhysicalLowBounds
+public import Euler.ParentEulerState
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Low-order source guards can be carried from one actual physical
 Euler state to the next. The only update costs are the initial velocity

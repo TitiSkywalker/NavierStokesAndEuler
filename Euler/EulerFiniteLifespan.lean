@@ -1,6 +1,15 @@
-import Euler.PacketFiniteLifespan
-import Euler.PacketFirstStageSupport
-import Euler.PacketInitialDatumSupport
+module
+
+public import Euler.PacketFirstStageSupport
+public import Euler.PacketInitialDatumSupport
+public import Euler.PacketFiniteLifespan
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! A compactly supported, smooth, divergence-free initial velocity
 whose ordinary smooth Euler solutions have a finite maximal horizon.

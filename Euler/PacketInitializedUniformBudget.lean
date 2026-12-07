@@ -1,5 +1,20 @@
-import Euler.PacketInitializedUniformCosts
-import Euler.PacketProfileEnvelope
+module
+
+public import Euler.PacketProfileEnvelope
+public import Euler.PacketInitializedUniformCosts
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! An actual canonical all-order correction from one polynomial frequency
 guard. This constructor does not appeal to an eventual threshold depending

@@ -1,4 +1,22 @@
-import Euler.MeanHarmonicSmallBall
+module
+
+public import Euler.MeanHarmonicSmallBall
+public import Aesop.BuiltinRules
+public import Aesop.Main
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Local energies of actual L² fields, including the decomposition estimate. -/
 

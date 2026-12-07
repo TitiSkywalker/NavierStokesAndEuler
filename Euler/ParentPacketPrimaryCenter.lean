@@ -1,4 +1,20 @@
-import Euler.ParentPacketPhysicalFrame
+module
+
+public import Euler.ParentPacketPhysicalFrame
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal primary terms in source (20) initialize the next geometric
 parent frame. The forward coordinate is prescribed; the joined coordinate

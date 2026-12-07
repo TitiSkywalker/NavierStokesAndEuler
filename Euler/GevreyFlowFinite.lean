@@ -1,5 +1,22 @@
-import Euler.GevreyGeneratingDerivatives
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Euler.GevreyGeneratingDerivatives
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
 
 /-! Finite-order small-flow estimates.  The only evolution input is the
 literal integral (or, in the final theorem, differential) equation for
@@ -12,6 +29,7 @@ open Set MeasureTheory
 open scoped BigOperators ContDiff Interval
 
 namespace EulerGevreyFlowFinite
+open scoped BigOperators ContDiff Interval
 
 open EulerGevreyGeneratingComposition EulerGevreyGeneratingDerivatives
   EulerGevreyFlowBootstrap

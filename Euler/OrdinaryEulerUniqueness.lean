@@ -1,6 +1,19 @@
-import Euler.OrdinaryGradientStability
-import Euler.OrdinaryHelmholtzField
-import Euler.OrdinaryEulerRestriction
+module
+
+public import Euler.OrdinaryEulerRestriction
+public import Euler.OrdinaryGradientStability
+public import Euler.OrdinaryHelmholtzField
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Uniqueness of actual smooth ordinary Euler evolutions, including
 their pressure force. No assumed energy inequality is needed. -/

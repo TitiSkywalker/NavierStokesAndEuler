@@ -1,5 +1,30 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.FiveProfileMoments
+module
+
+public import NavierStokes.FiveProfileMoments
+public import NavierStokes.HeatedOutgoing
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Bitwise.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+
+@[expose] public section
 
 /-!
 # Four disjoint reservations on the actual outgoing shaped wait
@@ -18,6 +43,7 @@ open scoped ContDiff Topology BigOperators
 open NavierStokes.OutgoingProfile (Profile)
 
 namespace NavierStokes.ReservedPatches
+open scoped ContDiff Topology BigOperators
 
 inductive Slot where
   | modulation

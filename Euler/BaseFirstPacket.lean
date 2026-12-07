@@ -1,6 +1,18 @@
-import Euler.BasePacketLowBounds
-import Euler.ParentInitializedState
-import Euler.ParentFirstPacketLowGuards
+module
+
+public import Euler.ParentFirstPacketLowGuards
+public import Euler.ParentInitializedState
+public import Euler.BasePacketLowBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The first packet over the concrete base solution produces an actual
 smooth Euler state and its localized source bounds. All analytic input

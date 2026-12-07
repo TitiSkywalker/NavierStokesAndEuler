@@ -1,6 +1,24 @@
-import NavierStokes.ActualPolarCoverage
-import NavierStokes.ActualSignedPotentialCoherence
-import NavierStokes.ActualSignedPhysicalData
+module
+
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.ActualPolarCoverage
+public import NavierStokes.ActualSignedPotentialCoherence
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Geometry for current signed waves in physical polar charts

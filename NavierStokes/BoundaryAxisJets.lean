@@ -1,9 +1,31 @@
-import NavierStokes.EvenSmoothDescent
-import NavierStokes.ParametricEvenDescent
-import NavierStokes.HolomorphicFamily
-import NavierStokes.VolterraRegularity
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import NavierStokes.HolomorphicFamily
+public import NavierStokes.ParametricEvenDescent
+public import NavierStokes.VolterraRegularity
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.EvenSmoothDescent
+
+@[expose] public section
 
 /-!
 # Canonical axis jets without a negative squared-radius extension
@@ -19,6 +41,7 @@ open Set Filter Function MeasureTheory Metric
 open scoped Topology ContDiff
 
 namespace NavierStokes.BoundaryAxisJets
+open scoped Topology ContDiff
 
 variable {E P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 

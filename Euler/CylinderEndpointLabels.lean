@@ -1,5 +1,15 @@
-import Euler.CylinderEndpointData
-import Euler.TransverseSourceCoefficientPath
+module
+
+public import Euler.TransverseSourceCoefficientPath
+public import Euler.CylinderEndpointData
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Evaluation of the actual cylinder coefficients at a spatial label. -/
 

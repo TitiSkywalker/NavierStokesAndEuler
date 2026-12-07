@@ -1,5 +1,32 @@
-import Euler.H5RealCylinderAlgebra
-import Euler.H6NonlinearProduct
+module
+
+public import Euler.H5RealCylinderAlgebra
+public import Euler.H6NonlinearProduct
+public import Aesop.BuiltinRules
+public import Aesop.Main
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Mixed derivative product estimates with only five total derivatives, for the base transport commutator. -/
 

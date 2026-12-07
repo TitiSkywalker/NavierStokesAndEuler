@@ -1,9 +1,26 @@
-import NavierStokes.R3.ComparisonCutoffs
-import NavierStokes.R3.ComparisonFiniteEnergy
-import NavierStokes.R3.ComparisonGronwall
-import NavierStokes.R3.LocalizedDifferenceEnergy
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Measure.OpenPos
+module
+
+public import NavierStokes.R3.ComparisonGronwall
+public import NavierStokes.R3.ComparisonCutoffs
+public import NavierStokes.R3.ComparisonFiniteEnergy
+public import NavierStokes.R3.LocalizedDifferenceEnergy
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Measure.OpenPos
+
+@[expose] public section
 
 /-!
 # Removing the spatial energy cutoff
@@ -19,6 +36,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokesR3.WholeSpaceEnergyLimit
+open scoped Topology ContDiff
 
 open ProblemStatement Comparison ComparisonCutoffs
 

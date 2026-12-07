@@ -1,4 +1,22 @@
-import NavierStokes.ActualSignedCoherence
+module
+
+public import NavierStokes.ActualSignedCoherence
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Full-fiber coherence of the actual signed Gaussian error
@@ -93,7 +111,7 @@ theorem gaussianBlock_formula
           ((chartCoefficients l.2 l.1).frequency n * (chartCoefficients l.2 l.1).phase n (x,0) +
             (((ActualSignedStageControls.parameters l).angularFrequency n : ℤ) : ℝ) * theta)).re := SignedWaveUpdate.coefficientBlock_velocity _ _ _ _ _ n (x,theta) i
 
-private theorem gaussianBlock_field_transport
+theorem gaussianBlock_field_transport
     (l : ActualSignedStageControls.SignedLabel B N0)
     (s : WeightedClasses.StripData LocalSignedRequest.Point)
     (request : ℕ → LocalSignedRequest.Point × ℝ → SignedWaveUpdate.Vec2)

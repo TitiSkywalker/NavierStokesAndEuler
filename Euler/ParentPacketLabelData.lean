@@ -1,6 +1,24 @@
-import Euler.ParentPacketSourceData
-import Euler.PhysicalChildParent
-import Euler.PacketParentLabelBudgets
+module
+
+public import Euler.ParentPacketSourceData
+public import Euler.PhysicalChildParent
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+public import Euler.PacketParentLabelBudgets
+
+@[expose] public section
 
 /-! The literal physical-label bounds feed the source coefficient factory.
 The constructed child inherits this interface from its proved three-field

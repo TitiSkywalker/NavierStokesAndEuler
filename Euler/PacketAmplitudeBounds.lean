@@ -1,5 +1,17 @@
-import Euler.PacketHorizonSize
-import Euler.PacketTargetAmplification
+module
+
+public import Euler.PacketTargetAmplification
+public import Euler.PacketHorizonSize
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Bounds for the actual source choice of the packet amplitude. -/
 

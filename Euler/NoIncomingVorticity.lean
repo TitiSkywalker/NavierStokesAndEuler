@@ -1,9 +1,61 @@
-import Euler.FlowEscapeBound
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Tactic
+module
+
+public import Euler.FlowEscapeBound
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Tactic
+public import Mathlib.Tactic.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.Topology.Algebra.Order.Field
+public meta import Euler.FlowEscapeBound
+public meta import Aesop.BuiltinRules
+public meta import Batteries.Tactic.Init
+public meta import Init.BinderPredicates
+public meta import Init.Classical
+public meta import Init.Core
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Prelude
+public meta import Init.SizeOf
+public meta import Init.Tactics
+public meta import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public meta import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public meta import Mathlib.Tactic
+public meta import Mathlib.Tactic.Basic
+public meta import Mathlib.Analysis.InnerProductSpace.PiL2
+public meta import Mathlib.MeasureTheory.Measure.OpenPos
+public meta import Mathlib.Topology.Algebra.Order.Field
+
+@[expose] public section
 
 /-!
 # No vorticity arriving from spatial infinity
@@ -22,10 +74,11 @@ open Set MeasureTheory Filter
 open scoped ENNReal Topology
 
 namespace Euler.ComparatorBridge
+open scoped ENNReal Topology
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
-private theorem positive_volume_set_of_nonzero_outside
+theorem positive_volume_set_of_nonzero_outside
     (w : ℝ³ → ℝ³) (hw : Continuous w) (B : ℝ) (x : ℝ³)
     (hxB : B < ‖x‖) (hxw : w x ≠ 0) :
     ∃ S : Set ℝ³, MeasurableSet S ∧ volume S ≠ ⊤ ∧
@@ -68,6 +121,7 @@ structure BackwardVorticityFlows
   forward_trap : ∀ R a, a ∈ K → ‖(flow R T).symm a‖ ≤ supportRadius
 
 namespace BackwardVorticityFlows
+open scoped ENNReal Topology
 
 variable {T energy supportRadius : ℝ} {K : Set ℝ³} {w₀ w : ℝ³ → ℝ³}
   (F : BackwardVorticityFlows T energy supportRadius K w₀ w)

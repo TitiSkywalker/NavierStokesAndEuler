@@ -1,5 +1,18 @@
-import Euler.CylinderPathWords
-import Euler.LpBochnerRealization
+module
+
+public import Euler.LpBochnerRealization
+public import Euler.CylinderPathWords
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual spatial L² restrictions of smooth cylinder fields. The bound is
 uniform over every continuous phase graph, including arbitrarily high
@@ -15,7 +28,7 @@ open scoped ContDiff Topology
 
 variable (P : ℝ) [Fact (0 < P)]
 
-private theorem norm_sq_of_ae {X : Type*} [MeasurableSpace X]
+theorem norm_sq_of_ae {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (u : Lp Vector3 2 μ) (f : X → Vector3)
     (hu : (u : X → Vector3) =ᵐ[μ] f) :
     ‖u‖^2 = ∫ x, ‖f x‖^2 ∂μ := by

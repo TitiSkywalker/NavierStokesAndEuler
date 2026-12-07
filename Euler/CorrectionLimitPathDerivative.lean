@@ -1,8 +1,29 @@
-import Euler.CorrectionLimitDerivative
-import Euler.ViscousPathDerivative
-import Euler.QuadraticSourceLimit
-import Euler.ViscosityDefect
-import Euler.ViscosityCauchy
+module
+
+public import Euler.ViscousPathDerivative
+public import Euler.CorrectionLimitDerivative
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Euler.QuadraticSourceLimit
+public import Euler.ViscosityCauchy
+public import Euler.ViscosityDefect
+
+@[expose] public section
 
 /-! The actual viscous derivative expressed using the identical lower-order nonlinear source. -/
 

@@ -1,10 +1,41 @@
-import NavierStokes.AngularMomentReset
-import NavierStokes.OutgoingTail
-import NavierStokes.ParametricFlatFactor
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import NavierStokes.AngularMomentReset
+public import NavierStokes.OutgoingTail
+public import NavierStokes.ParametricFlatFactor
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 /-!
 # Uniform applicability of the angular reset
@@ -21,6 +52,7 @@ open scoped BigOperators ContDiff Topology
 open NavierStokes.AngularMomentReset
 
 namespace NavierStokes.UniformAngularReset
+open scoped BigOperators ContDiff Topology
 
 def lambdaRange : Set ℝ := Icc 0 (1 / 10)
 
@@ -1063,6 +1095,7 @@ theorem corrected_pressure_reference (d : TailData) (c : ℝ → Coeff) (eta y :
     simp [modifiedE, relative_zero_outside d (c eta) hy]
 
 namespace ResetWitness
+open scoped BigOperators ContDiff Topology
 
 variable {d : TailData} {K : ℝ} (w : ResetWitness d K)
 
@@ -1114,6 +1147,7 @@ def correctedHistory (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : ℝ :=
     ∫ t in (0 : ℝ)..d.releaseStart, Real.exp (3 * t / 2) * correctedAngular d c (t, eta)
 
 namespace ResetWitness
+open scoped BigOperators ContDiff Topology
 
 variable {d : TailData} {K : ℝ} (w : ResetWitness d K)
 
@@ -1194,6 +1228,7 @@ theorem history_from_ideal_prefix (d : TailData) (eta : ℝ) (f : ℝ → ℝ)
   linarith
 
 namespace ResetWitness
+open scoped BigOperators ContDiff Topology
 
 variable {d : TailData} {K : ℝ} (w : ResetWitness d K)
 

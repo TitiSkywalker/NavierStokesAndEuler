@@ -1,5 +1,9 @@
-import NavierStokes.WithinPathFamily
-import NavierStokes.JointODE
+module
+
+public import NavierStokes.JointODE
+public import NavierStokes.WithinPathFamily
+
+@[expose] public section
 
 /-! # Joint ODE jets on closed parameter and pulse domains -/
 

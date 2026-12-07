@@ -1,8 +1,32 @@
-import NavierStokes.R3.ComparisonSetup
-import NavierStokes.R3.LpNormTools
-import NavierStokes.R3.GradientOperator
-import NavierStokes.R3.WeightedInterpolation
-import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+module
+
+public import NavierStokes.R3.GradientOperator
+public import NavierStokes.R3.LpNormTools
+public import NavierStokes.R3.WeightedInterpolation
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+public import NavierStokes.R3.ComparisonSetup
+
+@[expose] public section
 
 /-!
 # Weighted Sobolev estimates for compact cutoffs
@@ -18,6 +42,7 @@ open Set MeasureTheory
 open scoped ContDiff ENNReal NNReal
 
 namespace NavierStokesR3.WeightedSobolev
+open scoped ContDiff ENNReal NNReal
 
 open ProblemStatement Comparison
 

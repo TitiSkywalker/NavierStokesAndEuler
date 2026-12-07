@@ -1,5 +1,17 @@
-import NavierStokes.R3.DelayedExtension
-import NavierStokes.R3.ViscosityScaling
+module
+
+public import NavierStokes.R3.DelayedExtension
+public import NavierStokes.R3.ViscosityScaling
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 

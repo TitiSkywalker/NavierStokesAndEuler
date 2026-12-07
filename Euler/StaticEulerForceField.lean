@@ -1,5 +1,19 @@
-import Euler.StaticEulerRegularity
-import Euler.FieldTowerGraphGevrey
+module
+
+public import Euler.FieldTowerGraphGevrey
+public import Euler.StaticEulerRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual normalized Euler pressure force has smooth ordinary L²
 slices, with all derivative tensors continuous in time. -/

@@ -1,5 +1,19 @@
-import Euler.ExternalTransportCommutator
-import Euler.LiftedTransportComponents
+module
+
+public import Euler.ExternalTransportCommutator
+public import Euler.LiftedTransportComponents
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual four-dimensional velocity fields assembled from bounded vector functionals. -/
 

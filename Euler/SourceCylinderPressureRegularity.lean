@@ -1,5 +1,16 @@
-import Euler.SourceCylinderPressureField
-import Euler.CylinderScalarTime
+module
+
+public import Euler.CylinderScalarTime
+public import Euler.SourceCylinderPressureField
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The literal pressure integral is the genuine jointly continuous scalar path representative. -/
 

@@ -1,4 +1,17 @@
-import Euler.FinitePathTensor
+module
+
+public import Euler.FinitePathTensor
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual tensor-path map commutes with the initial value and the
 Bochner time integral. These identities permit differentiation of a

@@ -1,6 +1,26 @@
-import Euler.LpSmoothFieldAlgebra
-import Euler.SmoothCoefficientPathMap
-import Euler.LpOperatorField
+module
+
+public import Euler.LpOperatorField
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.SmoothCoefficientPathMap
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual smooth L² multiplication by bounded smooth coefficients

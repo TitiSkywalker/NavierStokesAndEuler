@@ -1,4 +1,8 @@
-import NavierStokes.R3.CompactEnergy
+module
+
+public import NavierStokes.R3.CompactEnergy
+
+@[expose] public section
 
 /-!
 # Compact whole-space energy balance at arbitrary viscosity
@@ -13,6 +17,7 @@ open Set Filter MeasureTheory Function
 open scoped Topology BigOperators ContDiff InnerProductSpace
 
 namespace NavierStokesR3.CompactEnergy
+open scoped Topology BigOperators ContDiff InnerProductSpace
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)

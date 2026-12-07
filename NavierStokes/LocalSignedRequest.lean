@@ -1,7 +1,41 @@
-import NavierStokes.PhysicalMeanDomain
-import NavierStokes.SignedWaveUpdate
-import NavierStokes.MeanChartCompatibility
-import NavierStokes.HarmonicWaveInteraction
+module
+
+public import NavierStokes.PhysicalMeanDomain
+public import NavierStokes.MeanChartCompatibility
+public import NavierStokes.SignedWaveUpdate
+public import NavierStokes.HarmonicWaveInteraction
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # A physical signed request on its moving radial shell
@@ -23,7 +57,7 @@ open scoped ContDiff Topology Interval BigOperators
 abbrev Plane := PressureStream.Plane
 abbrev Point := PressureStream.Lift Plane
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
 section Composition
@@ -148,19 +182,19 @@ theorem inverseProfileMap_profile (coord : ℝ) (x : Point) (hq : 0 < MeanRankUp
     field_simp
   · rfl
 
-private noncomputable def profileModel (x : PhysicalCoordinateBounds.Point) : ℝ :=
+noncomputable def profileModel (x : PhysicalCoordinateBounds.Point) : ℝ :=
   x.2.1 / Real.sqrt x.1
 
-private noncomputable def inverseProfileModel (x : PhysicalCoordinateBounds.Point) : ℝ :=
+noncomputable def inverseProfileModel (x : PhysicalCoordinateBounds.Point) : ℝ :=
   Real.sqrt x.1 * x.2.1
 
-private theorem profileModel_smooth :
+theorem profileModel_smooth :
     ContDiffOn ℝ ∞ profileModel PhysicalCoordinateBounds.positiveTime := by
   intro x hx
   exact (contDiffAt_snd.fst.div (contDiffAt_fst.sqrt (ne_of_gt hx))
     (Real.sqrt_pos.mpr hx).ne').contDiffWithinAt
 
-private theorem inverseProfileModel_smooth :
+theorem inverseProfileModel_smooth :
     ContDiffOn ℝ ∞ inverseProfileModel PhysicalCoordinateBounds.positiveTime := by
   intro x hx
   exact ((contDiffAt_fst.sqrt (ne_of_gt hx)).mul contDiffAt_snd.fst).contDiffWithinAt
@@ -209,7 +243,7 @@ theorem movingStrip_majorant_eq {coord : ℝ} (U : SlowRegion coord)
   PhysicalMeanDomain.localStrip_majorant_eq ha hcL hcR ε L hε hεone hL U.carrier U.isOpen
     α C k n (profileMap coord x) hx
 
-private theorem radialMap_positiveJets {U : Set Plane} (hU : IsOpen U)
+theorem radialMap_positiveJets {U : Set Plane} (hU : IsOpen U)
     {φ : Point → ℝ} (hφ : ContDiffOn ℝ ∞ φ (PhysicalMeanDomain.slowDomain U))
     {S : Set Point} (hS : S ⊆ PhysicalMeanDomain.slowDomain U)
     (hb : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ JetBounds.FiniteJetBound m φ S C) :
@@ -751,10 +785,10 @@ end ChartCoherence
 
 section LocalIdentities
 
-private noncomputable def frozenBar (f : Point → ℝ) (s : Plane) (x : ℝ × ℝ) : ℝ :=
+noncomputable def frozenBar (f : Point → ℝ) (s : Plane) (x : ℝ × ℝ) : ℝ :=
   PressureStream.torusAverage f (x.1, s)
 
-private theorem frozenBar_smooth {U : Set Plane} (hU : IsOpen U) {s : Plane} (hs : s ∈ U)
+theorem frozenBar_smooth {U : Set Plane} (hU : IsOpen U) {s : Plane} (hs : s ∈ U)
     {f : Point → ℝ} (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U)) :
     ContDiff ℝ ∞ (frozenBar f s) := by
   have hb := PhysicalMeanDomain.liftedTorusAverage_contDiffOn hU hf
@@ -769,7 +803,7 @@ private theorem frozenBar_smooth {U : Set Plane} (hU : IsOpen U) {s : Plane} (hs
   have hc := hh.comp x hmap
   exact hc
 
-private theorem frozenBar_supported {coord : ℝ} (P : SignedStressPrimitive.Patch)
+theorem frozenBar_supported {coord : ℝ} (P : SignedStressPrimitive.Patch)
     {U : Set Plane} {s : Plane} (hs : s ∈ U) {f : Point → ℝ}
     (hsupp : MovingSupport P.a P.b coord U f) :
     SignedStressPrimitive.PhysicalSupport P (fun _ : ℝ => SimilarityCoordinates.coordinateQ coord s)
@@ -782,7 +816,7 @@ private theorem frozenBar_supported {coord : ℝ} (P : SignedStressPrimitive.Pat
   by_contra hY
   exact hn (hsupp (x.1, (s, Y)) hs hY)
 
-private theorem frozenBar_sigma (P : SignedStressPrimitive.Patch) (e : ℕ)
+theorem frozenBar_sigma (P : SignedStressPrimitive.Patch) (e : ℕ)
     (coord : ℝ) (f : Point → ℝ) (s : Plane) (r : ℝ) :
     SignedStressPrimitive.physicalBarSigma P e (SimilarityCoordinates.coordinateQ coord) f (r, s) =
       SignedStressPrimitive.physicalSigma P e

@@ -1,5 +1,25 @@
-import NavierStokes.ActualMeanStageData
-import NavierStokes.ActualPolarCoverage
+module
+
+public import NavierStokes.ActualPolarCoverage
+public import NavierStokes.ActualMeanStageData
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # Exact exterior vanishing of the actual mean fields
@@ -133,7 +153,7 @@ variable {B N0 N : ℕ} {p : ℕ → CycleParameters (ActualInitialization.Index
     (ht : w ∈ preterminal) (hq : physicalQ h w ≤ ChartScales.Q N)
     (he : w ∉ ActualPolarCoverage.active)
 
-private theorem seed_reconstructed :
+theorem seed_reconstructed :
     (VariableGaugeMean.reconstructState initialGeometry.gauge (commonContext B)
       (ActualInitialization.initialCycleState B N0).state).pressure =
       (ActualInitialization.initialCycleState B N0).state.pressure := by

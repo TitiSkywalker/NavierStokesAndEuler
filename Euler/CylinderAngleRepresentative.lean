@@ -1,6 +1,21 @@
-import Euler.CylinderAnglePrimitive
-import Euler.AnglePrimitiveKernel
-import Euler.SobolevPointEvaluation
+module
+
+public import Euler.CylinderAnglePrimitive
+public import Euler.SobolevPointEvaluation
+public import Euler.AnglePrimitiveKernel
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The genuine cylinder L² angular operator represents the literal classical primitive. -/
 

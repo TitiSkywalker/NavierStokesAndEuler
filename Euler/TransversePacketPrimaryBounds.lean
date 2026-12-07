@@ -1,5 +1,16 @@
-import Euler.TransversePacketPrimaryUnitBounds
-import Euler.PacketInitialAmplitude
+module
+
+public import Euler.TransversePacketPrimaryUnitBounds
+public import Euler.PacketInitialAmplitude
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The actual primary A/g and A_t/g retain one fixed mixed Sobolev radius.

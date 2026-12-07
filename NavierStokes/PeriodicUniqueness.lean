@@ -1,14 +1,40 @@
-import Mathlib.Analysis.Calculus.TangentCone.Prod
-import NavierStokes.ProblemStatement
-import NavierStokes.PeriodicIntegration
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import NavierStokes.PeriodicIntegration
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.TangentCone.Prod
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Tactic.Linarith.Lemmas
+public import Mathlib.Tactic.NormNum.Result
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Ring.Periodic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import NavierStokes.ProblemStatement
+
+@[expose] public section
 
 /-!
 # Classical uniqueness for periodic Navier--Stokes fields
@@ -23,13 +49,14 @@ open Set Filter
 open scoped Topology BigOperators ContDiff InnerProductSpace
 
 namespace NavierStokes.PeriodicUniqueness
+open scoped Topology BigOperators ContDiff InnerProductSpace
 
 open ProblemStatement
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
 
-private theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
+theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
   simpa only [ENat.coe_top_add_one] using (le_rfl : (∞ : WithTop ℕ∞) ≤ ∞)
 
 noncomputable def slab (a b : ℝ) : Set SpaceTime := Icc a b ×ˢ univ

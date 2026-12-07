@@ -1,5 +1,20 @@
-import Euler.WeightedCylinderEnergy
-import Euler.TimeLp
+module
+
+public import Euler.TimeLp
+public import Euler.WeightedCylinderEnergy
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Uniform convergence of actual finite metric energies along continuous Hilbert-space paths. -/
 

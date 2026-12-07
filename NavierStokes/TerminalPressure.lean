@@ -1,7 +1,33 @@
-import NavierStokes.TerminalStress
-import NavierStokes.ParametricHeatTail
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.TailCone
+module
+
+public import NavierStokes.ParametricHeatTail
+public import NavierStokes.TerminalStress
+public import NavierStokes.TailCone
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import NavierStokes.SmoothParameterIntegral
+
+@[expose] public section
 
 /-!
 # Canonical pressure of the physical terminal heat tail
@@ -17,6 +43,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokes.TerminalPressure
+open scoped Topology ContDiff
 
 
 /-- The exponent of the physical angular heat amplitude. -/

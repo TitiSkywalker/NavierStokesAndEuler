@@ -1,6 +1,13 @@
-import NavierStokes.GenericRealization
-import NavierStokes.DirectAngularDiagonal
-import NavierStokes.MixedPeriodicAssembly
+module
+
+public import NavierStokes.GenericRealization
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import NavierStokes.DirectAngularDiagonal
+public import NavierStokes.MixedPeriodicAssembly
+
+@[expose] public section
 
 noncomputable section
 

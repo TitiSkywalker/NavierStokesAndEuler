@@ -1,4 +1,18 @@
-import Euler.OrdinaryHelmholtzField
+module
+
+public import Euler.OrdinaryHelmholtzField
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Pairing the projected Euler right-hand side
@@ -17,6 +31,7 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerLpTranslation
 open scoped ContDiff
 
 namespace EulerCompactProjectedPairing
+open scoped ContDiff
 
 /-- The Helmholtz projection can be removed in a solenoidal pairing. -/
 theorem inner_solenoidalProjection (φ b : L2) (hφ : φ ∈ solenoidalSpace) :

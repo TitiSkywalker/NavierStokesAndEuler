@@ -1,5 +1,14 @@
-import Euler.ParameterWordLocal
-import Euler.ParameterSobolevBlocks
+module
+
+public import Euler.ParameterWordLocal
+public import Euler.ParameterSobolevBlocks
+public import Init.Core
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Local equality preserves genuine fixed-Sobolev external derivative blocks. -/
 

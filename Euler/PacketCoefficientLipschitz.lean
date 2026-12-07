@@ -1,5 +1,17 @@
-import Euler.TransverseSourceCoefficientPath
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Euler.TransverseSourceCoefficientPath
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 /-! Uniform label difference estimates from genuine coefficient derivatives. -/
 
@@ -14,16 +26,16 @@ section Coefficients
 
 variable {T : ℝ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →ᵇ V) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →ᵇ (Space →L[ℝ] V)) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →ᵇ V) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →ᵇ V) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketCoefficientLipschitz : NormedAddCommGroup (Space →L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketCoefficientLipschitz : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketCoefficientLipschitz : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketCoefficientLipschitz : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Space →ᵇ (Space →L[ℝ] V)) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Space →ᵇ (Space →L[ℝ] V)) := inferInstance
 
 theorem coefficient_label_norm (A : SmoothCoefficientPath (Icc (0 : ℝ) T) V) (x : Space) :
     ‖pathEvaluation x A.field‖ ≤ ‖A.field‖ := by

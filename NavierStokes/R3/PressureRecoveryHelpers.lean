@@ -1,7 +1,23 @@
-import NavierStokes.R3.PressureTemporalIdentity
-import NavierStokes.R3.CompactSchwartz
-import NavierStokes.R3.FourierTestDerivatives
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import NavierStokes.R3.CompactSchwartz
+public import NavierStokes.R3.FourierTestDerivatives
+public import NavierStokes.R3.PressureTemporalIdentity
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+
+@[expose] public section
 
 /-!
 # Compact tests used in pressure recovery
@@ -18,6 +34,7 @@ open Set Filter MeasureTheory
 open scoped Topology BigOperators ContDiff
 
 namespace NavierStokesR3.PressureRecovery
+open scoped Topology BigOperators ContDiff
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)

@@ -1,5 +1,19 @@
-import Euler.StaticEulerTime
-import Euler.StaticEulerSolution
+module
+
+public import Euler.StaticEulerSolution
+public import Euler.StaticEulerTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual local Euler velocity and pressure force agree with the
 constructed smooth coefficient paths. In particular the local velocity

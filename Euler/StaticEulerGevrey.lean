@@ -1,7 +1,27 @@
-import Euler.StaticEulerRegularity
-import Euler.StaticEulerWeightedBounds
-import Euler.FieldTowerGraphGevrey
-import Euler.SmoothTimeAmplitudeBounds
+module
+
+public import Euler.SmoothTimeAmplitudeBounds
+public import Euler.FieldTowerGraphGevrey
+public import Euler.StaticEulerWeightedBounds
+public import Euler.StaticEulerRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Uniform source-only Gevrey bounds for the actual local Euler solution
 and its genuine time derivative. The same spatial radius works for sup
@@ -17,12 +37,12 @@ open Set MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerLpTranslation
   EulerCylinderCoordinates EulerCylinderSobolevSpace EulerPacketCylinderField
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup Space := inferInstance
+local instance : NormedSpace ℝ Space := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] Space) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] Space) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
 
 def coverRadius (R : ℝ) : ℝ := ‖coordinateEquiv.symm.toContinuousLinearMap‖*(retainedRadius R)⁻¹
 
@@ -63,20 +83,20 @@ theorem outputDerivativeSize_nonneg (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
   exact mul_nonneg (mul_nonneg (inv_nonneg.mpr (amplitude_pos P C R hC hR).le)
     (graphCost_nonneg P R hR)) (staticTimeCost_nonneg P R hR)
 
-private theorem graphCost_embedding (R : ℝ) (hR : 0 ≤ R) :
+theorem graphCost_embedding (R : ℝ) (hR : 0 ≤ R) :
     sobolevEmbeddingConstant P 3 ≤ graphCost P R := by
   have h := mul_nonneg (Real.sqrt_nonneg (2/P+2*P))
     (add_nonneg zero_le_one (coverRadius_nonneg R hR))
   unfold graphCost
   linarith
 
-private theorem graphCost_trace (R : ℝ) :
+theorem graphCost_trace (R : ℝ) :
     Real.sqrt (2/P+2*P)*(1+coverRadius R) ≤ graphCost P R := by
   have h := sobolevEmbeddingConstant_nonneg P 3
   unfold graphCost
   linarith
 
-private theorem jet_mono {a b r s : ℝ} (hb : 0 ≤ b) (hr : 0 ≤ r)
+theorem jet_mono {a b r s : ℝ} (hb : 0 ≤ b) (hr : 0 ≤ r)
     (hab : a ≤ b) (hrs : r ≤ s) (n : ℕ) :
     a*r^n*(n.factorial : ℝ)^2 ≤ b*s^n*(n.factorial : ℝ)^2 :=
   mul_le_mul_of_nonneg_right

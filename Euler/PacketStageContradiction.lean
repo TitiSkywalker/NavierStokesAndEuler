@@ -1,7 +1,20 @@
-import Euler.PacketStageGrowth
-import Euler.ParentOrdinaryEvolution
-import Euler.OrdinaryEulerVaryingHorizon
-import Euler.SmoothL2Series
+module
+
+public import Euler.OrdinaryEulerVaryingHorizon
+public import Euler.SmoothL2Series
+public import Euler.ParentOrdinaryEvolution
+public import Euler.PacketStageGrowth
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Any actual family of packet stages with convergent H³ initial data
 excludes an ordinary Euler evolution on the base horizon. Each stage is

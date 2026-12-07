@@ -1,4 +1,29 @@
-import Euler.PacketShortTimePropagator
+module
+
+public import Euler.PacketShortTimePropagator
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The source tangent equation is a reflection of the strain applied to
 the velocity. Its actual norm is therefore unchanged by the normal factor.
@@ -52,8 +77,8 @@ theorem physicalGrowth_one_of_short (S : Set Space) (C : ℝ) (hC : 0 ≤ C)
   simpa only [mul_one,div_one] using
     EulerShortTimeLinearGrowth.norm_le_two D.T C hC w f' hd' hb hshort s t hst
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance instNormedRingContinuousLinearMapRealId_euler_PacketShortTimePhysicalGrowth : NormedRing (U →L[ℝ] U) := inferInstance
+local instance instNormedRingBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketShortTimePhysicalGrowth : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 /-- A low strain bound on the H3 ball suffices for the entire source
 forward budget. The coordinate propagation cost is the polynomial 6 C³. -/

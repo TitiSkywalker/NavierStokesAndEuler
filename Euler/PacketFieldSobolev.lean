@@ -1,6 +1,30 @@
-import Euler.PacketFieldTower
-import Euler.PacketCylinderFieldBounds
-import Euler.SobolevGevreyOperators
+module
+
+public import Euler.PacketCylinderFieldBounds
+public import Euler.PacketFieldTower
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.SobolevGevreyOperators
+
+@[expose] public section
 
 /-! Exact identification of the packet's ordered-word blocks with the
 genuine Sobolev blocks used in the correction energy. -/

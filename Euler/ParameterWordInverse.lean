@@ -1,5 +1,9 @@
-import Euler.ParameterWordProduct
-import Euler.BoundedInverseGevrey
+module
+
+public import Euler.BoundedInverseGevrey
+public import Euler.ParameterWordProduct
+
+@[expose] public section
 
 /-!
 # A genuine inverse recurrence for the unchanged word sums

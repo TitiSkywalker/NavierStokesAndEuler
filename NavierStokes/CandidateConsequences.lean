@@ -1,8 +1,32 @@
-import NavierStokes.MaximalLifespan
-import NavierStokes.PeriodicSobolev
-import NavierStokes.CompactForceDecay
-import NavierStokes.CandidateFromLimits
-import NavierStokes.MixedPeriodicAssembly
+module
+
+public import NavierStokes.MaximalLifespan
+public import NavierStokes.PeriodicSobolev
+public import NavierStokes.MixedPeriodicAssembly
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.CandidateFromLimits
+public import NavierStokes.CompactForceDecay
+
+@[expose] public section
 
 /-!
 # Consequences of the actual candidate fields
@@ -20,7 +44,7 @@ namespace NavierStokes.CandidateConsequences
 open Set Filter Function ProblemStatement
 open scoped ContDiff Topology BigOperators Pointwise
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   (ENat.natCast_lt_of_coe_top_le_withTop le_rfl m).le
 
 theorem future_uniqueDiff : UniqueDiffOn ℝ futureDomain :=
@@ -35,7 +59,7 @@ theorem futureJet_continuous {f : VelocityField}
     ContinuousOn (futureJet f m) futureDomain :=
   hf.continuousOn_iteratedFDerivWithin (nat_le_infty m) future_uniqueDiff
 
-private theorem future_spatial_translate (e : Space) :
+theorem future_spatial_translate (e : Space) :
     ((0, e) : SpaceTime) +ᵥ futureDomain = futureDomain := by
   ext z
   change z ∈ (fun w : SpaceTime => (0, e) + w) '' futureDomain ↔ z ∈ futureDomain

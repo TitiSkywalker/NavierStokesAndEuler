@@ -1,6 +1,18 @@
-import Euler.SourceCylinderEquation
-import Euler.SourceCylinderForwardSobolev
-import Euler.LpCylinderTimeWeight
+module
+
+public import Euler.LpCylinderTimeWeight
+public import Euler.SourceCylinderEquation
+public import Euler.SourceCylinderForwardSobolev
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The profile estimate belongs to the actual unnormalized PDE solution

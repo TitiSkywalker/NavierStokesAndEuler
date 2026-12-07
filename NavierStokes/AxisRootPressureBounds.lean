@@ -1,4 +1,8 @@
-import NavierStokes.NaturalAxisRange
+module
+
+public import NavierStokes.NaturalAxisRange
+
+@[expose] public section
 
 /-! # Pressure-scaled positivity at the actual natural-axis root -/
 

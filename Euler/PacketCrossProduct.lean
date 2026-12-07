@@ -1,5 +1,20 @@
-import Euler.EulerProof
-import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
+module
+
+public import Euler.EulerProof
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
+public import Mathlib.LinearAlgebra.CrossProduct
+
+@[expose] public section
 
 /-! The ordinary Euclidean cross product as an actual bounded linear operator. -/
 

@@ -1,4 +1,20 @@
-import Euler.LpCylinderRectangularRegularity
+module
+
+public import Euler.LpCylinderRectangularRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual mixed coefficient jets in the uniform-time L² operator norm. -/
 
@@ -15,20 +31,20 @@ variable (P : ℝ) [Fact (0 < P)] {E F K : Type*}
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P E) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P F) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P F) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
-private local instance : NormedAddCommGroup C(K,CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LpCylinderPathBounds : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LpCylinderPathBounds : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderPathBounds : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_LpCylinderPathBounds : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderPathBounds : NormedAddCommGroup C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionSpaceContinuousLinearMapId_LpCylinderPathBounds : NormedSpace ℝ C(K,Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderPathBounds : NormedAddCommGroup (CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderPathBounds : NormedSpace ℝ (CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderPathBounds : NormedAddCommGroup (CylinderL2 P F) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderPathBounds : NormedSpace ℝ (CylinderL2 P F) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderPathBounds : NormedAddCommGroup (CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderPathBounds : NormedSpace ℝ (CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
+local instance instNormedAddCommGroupContinuousMapContinuousLinearMapRealIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderPathBounds : NormedAddCommGroup C(K,CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
+local instance instNormedSpaceRealContinuousMapContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderPathBounds : NormedSpace ℝ C(K,CylinderL2 P E →L[ℝ] CylinderL2 P F) := inferInstance
 
 def mixedOperatorPath (A : C(K,Space →ᵇ E →L[ℝ] F)) (a : LiftTangent) :
     C(K,CylinderL2 P E →L[ℝ] CylinderL2 P F) := fullPathMap P (translateCoefficientPath A a.1)

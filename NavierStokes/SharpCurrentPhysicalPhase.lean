@@ -1,6 +1,21 @@
-import NavierStokes.ActualCurrentParticularBounds
-import NavierStokes.SharpCommonGraphJets
-import NavierStokes.SharpGeometricModeJets
+module
+
+public import NavierStokes.SharpCommonGraphJets
+public import NavierStokes.SharpGeometricModeJets
+public import NavierStokes.ActualCurrentParticularBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpCurrentPhysicalPhase
@@ -46,7 +61,7 @@ theorem fullMap_smoothNear {a : ℝ} (ha : 0 < a) (c : PolarCharts.Index) (n d :
   obtain ⟨U,hU,hx,hs⟩ := nativeMap_smoothNear ha c n d hw
   exact ⟨U,hU,hx,ActualParticularBackground.nativeToFull.toContinuousLinearEquiv.contDiff.comp_contDiffOn hs⟩
 
-noncomputable def remainder (n : ℕ) (i : ActualPhaseJetBounds.CopyIndex B N0)
+private noncomputable def remainder (n : ℕ) (i : ActualPhaseJetBounds.CopyIndex B N0)
     (x : ActualPrimary.FullPoint) : ℝ := ActualPhaseJetBounds.nativeRemainder i.1
       ((ActualPrimaryBounds.fullCopy i.1 n i.2 x).1,(ActualPrimaryBounds.fullCopy i.1 n i.2 x).2.2)
 

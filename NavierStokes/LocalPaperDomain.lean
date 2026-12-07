@@ -1,4 +1,8 @@
-import NavierStokes.LocalAngularGrowth
+module
+
+public import NavierStokes.LocalAngularGrowth
+
+@[expose] public section
 
 /-! # A common local domain for the paper's heat-exterior formula -/
 

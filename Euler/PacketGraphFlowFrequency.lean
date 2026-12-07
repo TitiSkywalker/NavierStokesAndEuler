@@ -1,4 +1,20 @@
-import Euler.SmoothFlowTimeGevrey
+module
+
+public import Euler.SmoothFlowTimeGevrey
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Frequency arithmetic for the genuine graph-flow estimates. Fixed
 source constants affect only the frequency threshold. The power losses
@@ -11,7 +27,7 @@ namespace EulerPacketGraphFlowFrequency
 
 open Filter Real EulerSmoothFlowGevrey
 
-private theorem flow_radius_polynomial (B R T w : ℝ)
+theorem flow_radius_polynomial (B R T w : ℝ)
     (hB : 0 ≤ B) (hR : 0 ≤ R) (hT : 0 ≤ T) (hw : 71 ≤ w)
     (hRw : R ≤ w) (hTw : T ≤ w) (hsmall : B*w ≤ 1) :
     1+flowRadius B R T R ≤ w^3 ∧ 1+flowRadius B R T (6*R) ≤ w^3 := by
@@ -35,7 +51,7 @@ private theorem flow_radius_polynomial (B R T w : ℝ)
   have hb : 1+flowRadius B R T (6*R) ≤ w^3 := by linarith
   exact ⟨(add_le_add le_rfl hsmallR).trans hb,hb⟩
 
-private theorem physical_polynomial_bounds (K B R T C1 k ell w : ℝ)
+theorem physical_polynomial_bounds (K B R T C1 k ell w : ℝ)
     (_hK : 0 ≤ K) (hB : 0 ≤ B) (hR : 0 ≤ R) (hT : 0 ≤ T) (hC1 : 0 ≤ C1)
     (hk : 1 ≤ k) (hell : 0 < ell) (hw : 71 ≤ w)
     (hKw : K ≤ w) (hRw : R ≤ w) (hTw : T ≤ w) (hCw : C1 ≤ w)

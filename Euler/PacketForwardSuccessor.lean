@@ -1,8 +1,53 @@
-import Euler.PacketStageInputs
-import Euler.PacketStageEstimates
-import Euler.PacketStagePhysicalBounds
-import Euler.ParentGeometryChoiceLow
-import Euler.ParentGeometryChoiceRenewal
+module
+
+public import Euler.ParentGeometryChoiceLow
+public import Euler.ParentGeometryChoiceRenewal
+public import Euler.PacketStageEstimates
+public import Euler.PacketStageInputs
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketStagePhysicalBounds
+public meta import Euler.ParentGeometryChoiceLow
+public meta import Euler.ParentGeometryChoiceRenewal
+public meta import Euler.PacketStageEstimates
+public meta import Euler.PacketStageInputs
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.Lemmas
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Omega.Coeffs
+public meta import Init.Omega.Constraint
+public meta import Init.Omega.Int
+public meta import Init.Omega.LinearCombo
+public meta import Init.Prelude
+public meta import Init.Tactics
+public meta import Euler.PacketStagePhysicalBounds
+
+@[expose] public section
 
 /-! The time-zero normal step: the same selected correction supplies
 the next actual state, low source bounds and renewed geometric frame. -/

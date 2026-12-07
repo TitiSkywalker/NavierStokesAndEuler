@@ -1,5 +1,17 @@
-import Euler.ParentPacketJoinedInput
-import Euler.PacketGeometryJoinedBudget
+module
+
+public import Euler.PacketGeometryJoinedBudget
+public import Euler.ParentPacketJoinedInput
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual activation geometry fills the remaining propagator input
 in the parent-to-packet constructor. All three source budgets share one

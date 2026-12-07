@@ -1,7 +1,31 @@
-import NavierStokes.MeanMomentBounds
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.MeanRankUpdate
-import NavierStokes.CorrectionState
+module
+
+public import NavierStokes.CorrectionState
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import NavierStokes.MeanIncrementBounds
+public import NavierStokes.MeanMomentBounds
+public import NavierStokes.MeanRankUpdate
+
+@[expose] public section
 
 /-!
 # Actual defect changes under the slow rank update

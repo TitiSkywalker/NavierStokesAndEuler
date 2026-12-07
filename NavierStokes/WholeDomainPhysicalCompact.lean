@@ -1,5 +1,9 @@
-import NavierStokes.WholeDomainCompactBounds
-import NavierStokes.PhysicalStageBounds
+module
+
+public import NavierStokes.WholeDomainCompactBounds
+public import NavierStokes.PhysicalStageBounds
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.WholeDomainStageBounds

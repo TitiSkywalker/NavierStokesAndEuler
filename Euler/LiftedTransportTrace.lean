@@ -1,5 +1,22 @@
-import Euler.ClassicalDivergence
-import Euler.FieldTowerRepresentative
+module
+
+public import Euler.ClassicalDivergence
+public import Euler.FieldTowerRepresentative
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+
+@[expose] public section
 
 /-! The four-dimensional transport velocity associated with a lifted
 solenoidal field has zero ordinary trace on the real covering space. -/

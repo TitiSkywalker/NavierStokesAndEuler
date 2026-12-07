@@ -1,5 +1,19 @@
-import Euler.PacketForwardCanonicalRadius
-import Euler.PacketInitializedParameterBounds
+module
+
+public import Euler.PacketForwardCanonicalRadius
+public import Euler.PacketInitializedParameterBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The direct-forward branch uses the identical fixed polynomial cost
 envelope as the positive-history branch. -/

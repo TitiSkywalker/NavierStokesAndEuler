@@ -1,5 +1,15 @@
-import Euler.PacketPotentialMultiplier
-import Euler.TransverseGramInverse
+module
+
+public import Euler.PacketPotentialMultiplier
+public import Euler.TransverseGramInverse
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The vector-potential multiplier is a fixed linear contraction of the normal functional. -/
 

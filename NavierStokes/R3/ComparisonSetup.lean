@@ -1,6 +1,18 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.PeriodicUniqueness
-import Mathlib.MeasureTheory.Function.L2Space
+module
+
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.PeriodicUniqueness
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.MeasureTheory.Function.L2Space
+
+@[expose] public section
 
 /-!
 # Common definitions for whole-space comparison
@@ -16,6 +28,7 @@ open Set MeasureTheory
 open scoped ContDiff BigOperators ENNReal InnerProductSpace
 
 namespace NavierStokesR3.Comparison
+open scoped ContDiff BigOperators ENNReal InnerProductSpace
 
 open ProblemStatement
 

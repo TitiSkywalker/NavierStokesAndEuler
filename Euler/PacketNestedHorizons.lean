@@ -1,5 +1,16 @@
-import Euler.PacketBaseGuardScales
-import Euler.PacketSourceScaleGuards
+module
+
+public import Euler.PacketBaseGuardScales
+public import Euler.PacketSourceScaleGuards
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The literal activation times and nested horizons in (38). The same
 positive initial time interval is available to every finite packet state. -/

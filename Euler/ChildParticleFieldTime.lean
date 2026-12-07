@@ -1,5 +1,19 @@
-import Euler.ChildParticleTime
-import Euler.ChildParticleFieldBounds
+module
+
+public import Euler.ChildParticleTime
+public import Euler.ChildParticleFieldBounds
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The L² child fields used in the estimates are exactly the actual
 first and second time derivatives of the composed particle map. -/

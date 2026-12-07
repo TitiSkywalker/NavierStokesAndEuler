@@ -1,4 +1,13 @@
-import Euler.LinearDuhamel
+module
+
+public import Euler.LinearDuhamel
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Naturality of the actual Duhamel solution

@@ -1,8 +1,25 @@
-import Euler.FieldTowerJetLp
-import Euler.FieldTowerPhysicalContinuity
-import Euler.PhysicalGraphGevrey
-import Euler.SmoothTimeFieldPrecomp
-import Euler.LiftedSmoothTimeField
+module
+
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.PhysicalGraphGevrey
+public import Euler.FieldTowerJetLp
+public import Euler.FieldTowerPhysicalContinuity
+public import Euler.LiftedSmoothTimeField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! A genuine coherent cylinder tower with a weighted bound yields actual
 ordinary three-dimensional smooth L² slices and bounded coefficient paths.
@@ -20,20 +37,20 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {P T : ℝ} [Fact (0 < P)] (A : FieldTower P T)
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
-private local instance : NormedAddCommGroup LiftTangent := inferInstance
-private local instance : NormedSpace ℝ LiftTangent := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T, LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T, Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup Space := inferInstance
+local instance : NormedSpace ℝ Space := inferInstance
+local instance : NormedAddCommGroup LiftTangent := inferInstance
+local instance : NormedSpace ℝ LiftTangent := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangentSpace_FieldTowerGraphGevrey (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangentSpace_FieldTowerGraphGevrey (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionLiftTangentContinuousMultilinearMapRealFinSpace_FieldTowerGraphGevrey (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionLiftTangentContinuousMultilinearMapFinSpace_FieldTowerGraphGevrey (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T, LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] Space) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] Space) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup C(Icc (0 : ℝ) T, Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
 
 def zeroGraphField (t : Icc (0 : ℝ) T) : SmoothL2Field Space where
   field := A.physicalPointField 1 0 t

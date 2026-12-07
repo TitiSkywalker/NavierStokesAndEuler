@@ -1,5 +1,20 @@
-import Euler.LpFiniteTensorReconstruction
-import Euler.ContinuousTimeIntegral
+module
+
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.ContinuousTimeIntegral
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+
+@[expose] public section
 
 /-! A continuous multilinear map with continuous-path values gives a
 genuine continuous path of tensors. Finite spatial coordinates establish
@@ -12,19 +27,20 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerFinitePathTensor
+open scoped ContDiff
 
 variable {K E V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-private def coordinates (n : ℕ) :
+def coordinates (n : ℕ) :
     (E [×n]→L[ℝ] V) →L[ℝ] ((Fin n → Fin (Module.finrank ℝ E)) → V) :=
   ContinuousLinearMap.pi (fun w =>
     (ContinuousLinearMap.id ℝ (E [×n]→L[ℝ] V)).flipMultilinear
       (fun i => Module.finBasis ℝ E (w i)))
 
 omit [FiniteDimensional ℝ V] in
-private theorem coordinates_injective (n : ℕ) :
+theorem coordinates_injective (n : ℕ) :
     Function.Injective (coordinates (E := E) (V := V) n) := by
   intro A B h
   apply ContinuousMultilinearMap.toMultilinearMap_injective
@@ -32,11 +48,11 @@ private theorem coordinates_injective (n : ℕ) :
   intro w
   exact congrFun h w
 
-private def reassembly (n : ℕ) :
+def reassembly (n : ℕ) :
     ((Fin n → Fin (Module.finrank ℝ E)) → V) →L[ℝ] (E [×n]→L[ℝ] V) :=
   ((coordinates (E := E) (V := V) n).toLinearMap.leftInverse).toContinuousLinearMap
 
-private theorem reassembly_coordinates (n : ℕ) (A : E [×n]→L[ℝ] V) :
+theorem reassembly_coordinates (n : ℕ) (A : E [×n]→L[ℝ] V) :
     reassembly n (coordinates n A) = A :=
   LinearMap.leftInverse_apply_of_inj
     (LinearMap.ker_eq_bot.mpr (coordinates_injective n)) A

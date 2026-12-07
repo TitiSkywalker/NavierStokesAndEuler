@@ -1,7 +1,35 @@
-import NavierStokes.SmoothCutoffs
-import NavierStokes.DiagonalScale
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Calculus.Deriv.Pow
+module
+
+public import NavierStokes.DiagonalScale
+public import NavierStokes.SmoothCutoffs
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Nat.Lemmas
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+
+@[expose] public section
 
 /-!
 # A constructed compactly supported Taylor–Borel extension
@@ -17,10 +45,11 @@ open Set Filter Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.BorelExtension
+open scoped Topology ContDiff BigOperators
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by
   exact_mod_cast (le_top : (n : ℕ∞) ≤ ⊤)
 
 def monomial (j : ℕ) (v : E) (s : ℝ) : E := (s ^ j / (j.factorial : ℝ)) • v
@@ -40,7 +69,7 @@ theorem deriv_monomial_succ (j : ℕ) (v : E) :
   simp only [Nat.add_sub_cancel]
   field_simp
 
-private theorem iteratedDeriv_zero_curve (n : ℕ) :
+theorem iteratedDeriv_zero_curve (n : ℕ) :
     iteratedDeriv n (fun _ : ℝ => (0 : E)) = fun _ => 0 := by
   induction n with
   | zero => rfl
@@ -152,7 +181,7 @@ theorem norm_iteratedDeriv_term_le {b : ℝ} (hb : 0 < b)
   exact mul_le_mul_of_nonneg_left (norm_template_iteratedDeriv_le j k v (b * s))
     (by positivity)
 
-private theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j : ℕ} (hkj : k < j) :
+theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j : ℕ} (hkj : k < j) :
     b ^ k / b ^ j ≤ 1 / b := by
   have hbpos : 0 < b := lt_of_lt_of_le zero_lt_one hb
   apply (le_div_iff₀ hbpos).2

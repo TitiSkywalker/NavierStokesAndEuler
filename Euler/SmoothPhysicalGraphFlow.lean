@@ -1,5 +1,14 @@
-import Euler.SmoothGraphFlow
-import Euler.SmoothScaledFlow
+module
+
+public import Euler.SmoothGraphFlow
+public import Euler.SmoothScaledFlow
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The true physical graph flow and its first two time derivatives.
 The change of labels is an actual ODE conjugacy, and the resulting

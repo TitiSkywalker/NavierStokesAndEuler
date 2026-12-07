@@ -1,5 +1,9 @@
-import NavierStokes.R3.H3BoxIntegral
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import NavierStokes.R3.H3BoxIntegral
+public import Mathlib.MeasureTheory.Group.Integral
+
+@[expose] public section
 
 /-! # The whole-space H³ supremum estimate
 
@@ -14,6 +18,7 @@ open Set MeasureTheory
 open scoped BigOperators ContDiff
 
 namespace NavierStokesR3.H3Embedding
+open scoped BigOperators ContDiff
 
 open NavierStokes.ProblemStatement NavierStokes.PeriodicIntegration
 

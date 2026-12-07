@@ -1,5 +1,23 @@
-import Euler.SobolevTransportCommutator
-import Euler.LowerTransportSource
+module
+
+public import Euler.SobolevTransportCommutator
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Lean.Meta.Tactic.NormCast
+public import Euler.LowerTransportSource
+
+@[expose] public section
 
 /-! The fixed-base transport commutator estimate with only H⁶ velocity norms. -/
 

@@ -1,6 +1,22 @@
-import Euler.ParentEulerChild
-import Euler.ParentEulerSobolev
-import Euler.ParentPacketSobolevFields
+module
+
+public import Euler.ParentPacketSobolevFields
+public import Euler.ParentEulerSobolev
+public import Euler.ParentEulerChild
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The constructed child Euler evolution remains in the actual
 all-order spatial Sobolev class. Its fields are the parent fields plus

@@ -1,4 +1,12 @@
-import Euler.TransverseStrongEquation
+module
+
+public import Euler.TransverseStrongEquation
+public import Aesop.BuiltinRules
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The source frame `Q = F R⊥`

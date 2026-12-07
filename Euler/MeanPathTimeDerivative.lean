@@ -1,6 +1,25 @@
-import Euler.MeanPathSpatialRepresentative
-import Euler.MeanSpatialTimeDerivative
-import Euler.ContinuousTimeIntegral
+module
+
+public import Euler.ContinuousTimeIntegral
+public import Euler.MeanPathSpatialRepresentative
+public import Euler.MeanSpatialTimeDerivative
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Commuting actual spatial derivatives with the time derivative
@@ -22,12 +41,12 @@ open Set MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoidal
   EulerSobolevPointEvaluation
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup L2 := inferInstance
-private local instance : NormedSpace ℝ L2 := inferInstance
-private local instance : AddCommGroup L2 := (inferInstance : NormedAddCommGroup L2).toAddCommGroup
-private local instance : Module ℝ L2 := (inferInstance : NormedSpace ℝ L2).toModule
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,L2) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,L2) := inferInstance
+local instance : NormedAddCommGroup L2 := inferInstance
+local instance : NormedSpace ℝ L2 := inferInstance
+local instance : AddCommGroup L2 := (inferInstance : NormedAddCommGroup L2).toAddCommGroup
+local instance : Module ℝ L2 := (inferInstance : NormedSpace ℝ L2).toModule
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,L2) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,L2) := inferInstance
 
 /-- The constant path with the same initial value, as an actual bounded linear map. -/
 def initialValueMap (T : ℝ) (hT : 0 ≤ T) :
@@ -102,13 +121,13 @@ theorem spatialJetPath_hasDerivWithinAt (n : ℕ) (v : Fin n → Space) (t : Icc
   rw [hfun]
   exact hd
 
-private theorem hasDerivWithinAt_submodule_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem hasDerivWithinAt_submodule_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : Submodule ℝ E) (f : ℝ → S) (v : S) (U : Set ℝ) (t : ℝ) :
     HasDerivWithinAt f v U t ↔ HasDerivWithinAt (fun s => (f s : E)) (v : E) U t := by
   rw [hasDerivWithinAt_iff_tendsto, hasDerivWithinAt_iff_tendsto]
   rfl
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 include hder hp hq in
 /-- The complete finite Sobolev array has the actual time derivative; no

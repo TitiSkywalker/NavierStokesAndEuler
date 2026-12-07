@@ -1,6 +1,33 @@
-import Euler.SobolevGevreyOperators
-import Euler.BaseWordMetric
-import Euler.WeightedCylinderEnergy
+module
+
+public import Euler.BaseWordMetric
+public import Euler.WeightedCylinderEnergy
+public import Euler.SobolevGevreyOperators
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Fin
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Cutoff-independent comparison between actual Sobolev Gevrey sums and the source's metric root energies. -/
 

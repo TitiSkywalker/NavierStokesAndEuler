@@ -1,4 +1,22 @@
-import Euler.CylinderPhysicalTensorLp
+module
+
+public import Euler.CylinderPhysicalTensorLp
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The physical tensor estimate controls differences of actual L²
 representatives, which supplies time continuity without a domination premise. -/

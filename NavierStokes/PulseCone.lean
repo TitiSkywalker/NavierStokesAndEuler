@@ -1,8 +1,32 @@
-import NavierStokes.PulseLag
-import NavierStokes.OutgoingHistories
-import NavierStokes.OutgoingEntranceCone
-import NavierStokes.PulseEnergyHistory
-import NavierStokes.ShapedWaitBounds
+module
+
+public import NavierStokes.PulseEnergyHistory
+public import NavierStokes.ShapedWaitBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.OutgoingEntranceCone
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.PulseLag
+
+@[expose] public section
 
 /-!
 # The actual pulse contribution to the outgoing stress cone
@@ -1004,7 +1028,7 @@ noncomputable def mainDirection (d : TailData) (amp : ℝ → ℝ) (eta y : ℝ)
   ((1 - d.core.lam) / decay d.core) * pulseRatio d.core amp (y, eta) -
     derivativeCoefficient d eta * deriv (scaledPulse d.core amp eta) (d.core.lam * y)
 
-private theorem direction_identity_algebra {β C A r : ℝ} (lam R Z : ℝ)
+theorem direction_identity_algebra {β C A r : ℝ} (lam R Z : ℝ)
     (hβ : β ≠ 0) (hA : A ≠ 0) (hr : r ≠ 0) (hrel : A = C - β) :
     -R + C * (R / β - lam * Z / β ^ 2) =
       A / r * (r / β * R - (lam * C * r / (β ^ 2 * A)) * Z) := by
@@ -1168,7 +1192,7 @@ theorem W_pulse_error_bound (w : ResetWitness d K)
   convert! mul_le_mul_of_nonneg_left hm (E_pos w _).le using 1
   ring
 
-private theorem normalized_axial_bound {E u R a b c S Seta P Peta M F Ks Kp Kpe : ℝ}
+theorem normalized_axial_bound {E u R a b c S Seta P Peta M F Ks Kp Kpe : ℝ}
     (hE : 0 ≤ E) (hu : |u| ≤ M) (hR : |R| ≤ F)
     (ha : |a| ≤ 2) (hb : |b| ≤ 1) (hc : |c| ≤ 4)
     (hS : |S| ≤ Ks) (hSe : |Seta| ≤ Ks) (hP : |P| ≤ Kp) (hPe : |Peta| ≤ Kpe) :
@@ -1349,7 +1373,7 @@ theorem mainDirection_abs_le (d : TailData)
   dsimp [mainDirectionBound]
   linarith
 
-private theorem quotient_remainder_bound
+theorem quotient_remainder_bound
     {N Q q B C D eta e m H eQ eE eM eH BM I J : ℝ}
     (hQ : 0 < Q) (hid : N = q * B + C * e - D * eta * m + H)
     (hC : |C| ≤ 1) (hD : |D| ≤ 1) (hq : |Q - q| ≤ eQ)
@@ -1665,7 +1689,7 @@ theorem coneRate_tendsto_zero : Tendsto coneRate (𝓝[>] (0 : ℝ)) (𝓝 0) :=
     ring
   · norm_num
 
-private theorem raw_error_le_rate {lam Q B M H P A F v : ℝ}
+theorem raw_error_le_rate {lam Q B M H P A F v : ℝ}
     (hlam : 0 < lam) (hsmall : lam ≤ 1)
     (hQ : 0 ≤ Q) (hB : 0 ≤ B) (hM : 0 ≤ M) (hH : 0 ≤ H)
     (hP : 0 ≤ P) (hA : 0 ≤ A) (hF : 0 ≤ F)
@@ -1793,7 +1817,7 @@ theorem actual_component_errors (w : ResetWitness d K)
 noncomputable def pulseBudget (P m A lam : ℝ) : ℝ :=
   coneErrorBudget mainRatioBound idealDirectionBound (componentConstant P m A * coneRate lam) lam
 
-private theorem cone_budget_eps_le_one {F M eps lam : ℝ}
+theorem cone_budget_eps_le_one {F M eps lam : ℝ}
     (hF : 0 ≤ F) (hM : 0 ≤ M) (heps : 0 ≤ eps) (hlam : 0 ≤ lam)
     (hb : coneErrorBudget F M eps lam ≤ 1 / 100) : eps ≤ 1 := by
   have h₁ := mul_nonneg heps (add_nonneg hM hF)

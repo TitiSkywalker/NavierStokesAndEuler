@@ -1,5 +1,25 @@
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryCoherence
+module
+
+public import NavierStokes.ActualPrimaryCoherence
+public import NavierStokes.ActualPrimaryBounds
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Full-chart regularity of the initial native copy coefficients

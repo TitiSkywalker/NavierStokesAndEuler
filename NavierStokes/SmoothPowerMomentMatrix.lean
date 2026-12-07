@@ -1,7 +1,25 @@
-import NavierStokes.PowerMomentMatrix
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import NavierStokes.PowerMomentMatrix
+public import NavierStokes.ParametricRephase
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+
+@[expose] public section
 
 /-!
 # Smooth families of actual power moment matrices
@@ -18,6 +36,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff Interval BigOperators Matrix.Norms.Elementwise
 
 namespace NavierStokes.SmoothPowerMomentMatrix
+open scoped Topology ContDiff Interval BigOperators Matrix.Norms.Elementwise
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -41,6 +60,7 @@ structure Family (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   bump_support : ∀ p ∈ U, ∀ j, support (bump p j) ⊆ Icc (lower p j) (upper p j)
 
 namespace Family
+open scoped Topology ContDiff Interval BigOperators Matrix.Norms.Elementwise
 
 variable {n : ℕ} {U : Set E} (D : Family E n U)
 

@@ -1,6 +1,18 @@
-import Euler.CylinderAnglePrimitive
-import Euler.ParameterSobolevProductGevrey
-import Euler.LpCylinderOrbit
+module
+
+public import Euler.CylinderAnglePrimitive
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.LpCylinderOrbit
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Same-radius mixed-word and continuous-time estimates for the actual angular operator. -/
 
@@ -27,10 +39,10 @@ variable {X ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Fintype ι]
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
-private local instance : NormedAddCommGroup (C(K,LiftL2 P) →L[ℝ] C(K,LiftL2 P)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,LiftL2 P) →L[ℝ] C(K,LiftL2 P)) := inferInstance
+local instance : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
+local instance : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
+local instance : NormedAddCommGroup (C(K,LiftL2 P) →L[ℝ] C(K,LiftL2 P)) := inferInstance
+local instance : NormedSpace ℝ (C(K,LiftL2 P) →L[ℝ] C(K,LiftL2 P)) := inferInstance
 
 def pathPrimitive : C(K,LiftL2 P) →L[ℝ] C(K,LiftL2 P) :=
   (primitive P).compLeftContinuous ℝ K

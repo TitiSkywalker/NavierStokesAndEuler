@@ -1,11 +1,30 @@
-import NavierStokes.R3.PressureRecoveryHelpers
-import NavierStokes.R3.PressureFunctionals
-import NavierStokes.R3.ComparisonTimeAverages
-import NavierStokes.R3.WeakTimeContinuity
-import NavierStokes.R3.TemporalTestUniqueness
-import NavierStokes.R3.HarmonicTestFunctionals
-import NavierStokes.R3.RieszTestOperators
-import NavierStokes.R3.RieszLinearityDecay
+module
+
+public import NavierStokes.R3.TemporalTestUniqueness
+public import NavierStokes.R3.WeakTimeContinuity
+public import NavierStokes.R3.ComparisonTimeAverages
+public import NavierStokes.R3.HarmonicTestFunctionals
+public import NavierStokes.R3.PressureRecoveryHelpers
+public import NavierStokes.R3.PressureFunctionals
+public import NavierStokes.R3.RieszTestOperators
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.R3.RieszLinearityDecay
+
+@[expose] public section
 
 /-!
 # Pressure recovery for smooth finite-energy comparisons
@@ -22,6 +41,7 @@ open Set Filter MeasureTheory
 open scoped Topology BigOperators ContDiff
 
 namespace NavierStokesR3.PressureRecovery
+open scoped Topology BigOperators ContDiff
 
 open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)

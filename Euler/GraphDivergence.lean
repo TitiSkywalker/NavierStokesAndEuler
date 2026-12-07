@@ -1,5 +1,22 @@
-import Euler.ClassicalDivergence
-import Euler.GraphPressurePotential
+module
+
+public import Euler.ClassicalDivergence
+public import Euler.GraphPressurePotential
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine lifted divergence-free fields remain divergence-free on the oscillating graph. -/
 

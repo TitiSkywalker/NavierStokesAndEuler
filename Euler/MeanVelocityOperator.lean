@@ -1,4 +1,9 @@
-import Euler.MeanVelocityPressure
+module
+
+public import Euler.MeanVelocityPressure
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The actual bounded linear mean velocity inverse
@@ -15,11 +20,13 @@ open scoped Topology
 
 
 namespace EulerMeanVariationalInverse
+open scoped Topology
 
 open MeasureTheory Set InnerProductSpace ContinuousLinearMap EulerTimeLp
   EulerTerminalTimePrimitive EulerMeanSolenoidal EulerVolterraConvolution EulerTimeH1FieldProduct
 
 namespace StrongMeanEvolution
+open scoped Topology
 
 variable {T : ℝ} {hT : 0 ≤ T}
   {FInv F F₁ : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)}

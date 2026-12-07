@@ -1,4 +1,8 @@
-import NavierStokes.PhysicalWaveSum
+module
+
+public import NavierStokes.PhysicalWaveSum
+
+@[expose] public section
 
 /-!
 # Spatial and temporal bounds in terms of the physical similarity scale

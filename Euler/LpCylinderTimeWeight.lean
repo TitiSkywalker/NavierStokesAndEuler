@@ -1,5 +1,17 @@
-import Euler.LpCylinderRectangular
-import Euler.ContinuousTimeWeight
+module
+
+public import Euler.ContinuousTimeWeight
+public import Euler.LpCylinderRectangular
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual scalar time weighting commutes with cylinder inclusion, translations, and rectangular multiplication. -/
 

@@ -1,6 +1,19 @@
-import Euler.SmoothFlowAcceleration
-import Euler.SmoothFlowJacobian
-import Euler.SmoothPathJoint
+module
+
+public import Euler.SmoothPathJoint
+public import Euler.SmoothFlowJacobian
+public import Euler.SmoothFlowAcceleration
+public import Aesop.BuiltinRules
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine joint time-space regularity of the constructed flow and its
 inverse. Interior C² uses only the actual first time derivative of the
@@ -12,6 +25,7 @@ noncomputable section
 open scoped ContDiff Topology
 
 namespace EulerSmoothBanachFlow
+open scoped ContDiff Topology
 
 open Set Filter EulerVolterraConvolution EulerContinuousTimeIntegral
   EulerSmoothPathJoint EulerContinuousPathCalculus

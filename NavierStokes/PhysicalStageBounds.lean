@@ -1,6 +1,32 @@
-import NavierStokes.PhysicalMeanJetBounds
-import NavierStokes.MixedDiagonalSchedule
-import NavierStokes.TailGaugePotential
+module
+
+public import NavierStokes.MixedDiagonalSchedule
+public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.TailGaugePotential
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Raw physical stage estimates from native wave and mean data
@@ -17,7 +43,7 @@ namespace NavierStokes.PhysicalStageBounds
 open Set Function Filter ProblemStatement
 open scoped Topology ContDiff BigOperators
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl m
 
 /-- Small physical q automatically restricts time to the interval on which
@@ -215,7 +241,7 @@ section Assembly
 
 variable {h : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {I K : Type*}
 
-noncomputable def potentialIncrement (W : WaveData h D I K (Fin 3))
+private noncomputable def potentialIncrement (W : WaveData h D I K (Fin 3))
     (M : MeanData h (CoordinateAlgebra.A h - 1 / 2)) : VelocityField :=
   fun w => W.vector w + M.family.angularField w
 

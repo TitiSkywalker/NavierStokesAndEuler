@@ -1,5 +1,9 @@
-import NavierStokes.ActualCandidateAssembly
-import NavierStokes.R3.ActualCandidate
+module
+
+public import NavierStokes.R3.ActualCandidate
+public import NavierStokes.ActualCandidateAssembly
+
+@[expose] public section
 
 /-!
 # Endpoint extensions for every admissible diagonal schedule

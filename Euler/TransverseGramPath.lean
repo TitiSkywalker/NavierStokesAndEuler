@@ -1,5 +1,18 @@
-import Euler.TransverseGramInverse
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.TimeH1OperatorProduct
+public import Euler.TransverseGramInverse
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Time-dependent inverse of a coercive transverse Gram matrix

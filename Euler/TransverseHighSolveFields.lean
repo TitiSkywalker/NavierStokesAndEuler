@@ -1,4 +1,9 @@
-import Euler.TransversePacketCorrectorOperator
+module
+
+public import Euler.TransversePacketCorrectorOperator
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual cylinder witnesses for the total high-solve operator and its literal corrector. -/
 

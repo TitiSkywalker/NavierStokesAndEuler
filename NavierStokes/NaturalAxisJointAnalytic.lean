@@ -1,5 +1,9 @@
-import NavierStokes.AxisJointAnalytic
-import NavierStokes.NaturalEntrance
+module
+
+public import NavierStokes.AxisJointAnalytic
+public import NavierStokes.NaturalEntrance
+
+@[expose] public section
 
 /-! # Joint analyticity of the constructed natural-axis solution
 
@@ -14,6 +18,7 @@ open Set Filter
 open scoped Topology
 
 namespace NavierStokes.NaturalEntrance
+open scoped Topology
 
 open AxisCoefficientSpace NaturalProfile NaturalAxisBridge NaturalAxisCoefficients
 

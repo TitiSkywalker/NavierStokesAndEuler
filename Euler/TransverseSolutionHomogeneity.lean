@@ -1,6 +1,20 @@
-import Euler.CylinderDirichletData
-import Euler.SourceCylinderEquation
-import Euler.LinearDuhamelOperator
+module
+
+public import Euler.CylinderDirichletData
+public import Euler.SourceCylinderEquation
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.LinearDuhamelOperator
+
+@[expose] public section
 
 /-! Exact scalar homogeneity of the constructed history and forward paths. -/
 
@@ -60,7 +74,7 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients EulerLpCylin
   EulerSourceCylinderForcing EulerLinearDuhamel
 open scoped BoundedContinuousFunction
 
-private theorem solution_smul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+theorem solution_smul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [CompleteSpace X] {T : ℝ} {hT : 0 ≤ T} {B : C(Icc (0 : ℝ) T,X →L[ℝ] X)}
     (W : Evolution T hT B) (a : ℝ) (f : C(Icc (0 : ℝ) T,X)) (a₀ : X) :
     W.solution (a • f) (a • a₀) = a • W.solution f a₀ := by

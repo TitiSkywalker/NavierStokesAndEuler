@@ -1,5 +1,14 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.SharpPhaseJetAlgebra
+module
+
+public import NavierStokes.SharpPhaseJetAlgebra
+public import NavierStokes.LocalPhysicalCopyBounds
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpGeometricModeJets

@@ -1,6 +1,22 @@
-import Euler.TimeH1Reconstruction
-import Euler.ParameterSobolevProductGevrey
-import Euler.ParameterSobolevPair
+module
+
+public import Euler.TimeH1Reconstruction
+public import Euler.ParameterSobolevPair
+public import Euler.ParameterSobolevProductGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Uniform-time reconstruction preserves fixed Sobolev word blocks
@@ -20,10 +36,10 @@ open scoped ContDiff
 variable {P E ι : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
 
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T E) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ (TimeLp T E) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T E) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ (TimeLp T E) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
+local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
 
 /-- The exact finite Sobolev block is bounded by the blocks of the L² value
 and its genuine L² time derivative. -/

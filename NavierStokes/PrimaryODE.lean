@@ -1,9 +1,39 @@
-import NavierStokes.MovingFrameODE
-import NavierStokes.SmoothPathFamily
-import NavierStokes.WeightedODEJets
-import NavierStokes.PulseCovariance
-import NavierStokes.PhaseEstimates
-import NavierStokes.JointODE
+module
+
+public import NavierStokes.PulseCovariance
+public import NavierStokes.JointODE
+public import NavierStokes.PhaseEstimates
+public import NavierStokes.WeightedODEJets
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Core
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import NavierStokes.MovingFrameODE
+public import NavierStokes.SmoothPathFamily
+
+@[expose] public section
 
 /-!
 # Constructed primary pulse solutions
@@ -299,7 +329,7 @@ theorem FrameData.SmoothOn.modal_errors {d : FrameData Q} {Ω : Set (Q × ℝ)}
     (((h.errorA.add hb).sub hc).add h.eigenRate).div_const 2,
     (((h.errorA.sub hb).sub hc).sub h.eigenRate).div_const 2⟩
 
-private theorem modalOperator_expansion (lam damping e11 e12 e21 e22 : ℝ) :
+theorem modalOperator_expansion (lam damping e11 e12 e21 e22 : ℝ) :
     GrowingMode.modalOperator lam damping e11 e12 e21 e22 =
       (lam - damping + e11) • GrowingMode.modalOperator 0 0 1 0 0 0 +
       e12 • GrowingMode.modalOperator 0 0 0 1 0 0 +

@@ -1,4 +1,22 @@
-import Euler.MeanHarmonicEnergy
+module
+
+public import Euler.MeanHarmonicEnergy
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Canonical Laplacian and the quantitative local harmonic energy bound. -/
 
@@ -49,7 +67,7 @@ theorem caccioppoli_identity_of_laplacian (η h : Space → ℝ)
   caccioppoli_identity η h hcη hη hh
     (fun x hx => (divergence_gradient_eq_laplacian h hh x).trans (hharmonic x hx))
 
-private theorem norm_sub_sq_le_twice (a b : Space) :
+theorem norm_sub_sq_le_twice (a b : Space) :
     ‖a - b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
   have h := norm_sub_le a b
   have ha := norm_nonneg a

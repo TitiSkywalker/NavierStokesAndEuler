@@ -1,5 +1,16 @@
-import Euler.ContinuousTimeIntegral
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+
+public import Euler.ContinuousTimeIntegral
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+
+@[expose] public section
 
 /-!
 # Actual time derivatives of uniformly continuous bounded fields

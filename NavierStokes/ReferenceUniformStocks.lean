@@ -1,5 +1,18 @@
-import NavierStokes.ReferenceUniformJets
-import NavierStokes.ClosedIntervalJetAlgebra
+module
+
+public import NavierStokes.ClosedIntervalJetAlgebra
+public import NavierStokes.ReferenceUniformJets
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! # Reference history and stock bounds chosen before amplitude and width -/
 

@@ -1,5 +1,21 @@
-import Euler.TransversePacketCorrector
-import Euler.MeanCoefficientPathJets
+module
+
+public import Euler.TransversePacketCorrector
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.MeanCoefficientPathJets
+
+@[expose] public section
 
 /-! Explicit polynomial coefficient budgets for the actual transverse potential and slow curl. -/
 
@@ -19,22 +35,22 @@ def correctorCoefficientAmplitude (C Ri : ℝ) : ℝ :=
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] (D : Data U)
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup PotentialField := inferInstance
-private local instance : NormedSpace ℝ PotentialField := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
-private local instance : NormedAddCommGroup NormalField := inferInstance
-private local instance : NormedSpace ℝ NormalField := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,NormalField) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,NormalField) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_TransversePacketCoefficientBounds : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_TransversePacketCoefficientBounds : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupPotentialField_TransversePacketCoefficientBounds : NormedAddCommGroup PotentialField := inferInstance
+local instance instNormedSpaceRealPotentialField_TransversePacketCoefficientBounds : NormedSpace ℝ PotentialField := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatTPotentialField_TransversePacketCoefficientBounds : NormedAddCommGroup C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatTPotentialField_TransversePacketCoefficientBounds : NormedSpace ℝ C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] ℝ) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] ℝ) := inferInstance
+local instance : NormedAddCommGroup NormalField := inferInstance
+local instance : NormedSpace ℝ NormalField := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,NormalField) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,NormalField) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_TransversePacketCoefficientBounds : NormedAddCommGroup (Space →ᵇ Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_TransversePacketCoefficientBounds : NormedSpace ℝ (Space →ᵇ Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatTBoundedContinuousFunctionSpace_TransversePacketCoefficientBounds : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatTBoundedContinuousFunctionSpace_TransversePacketCoefficientBounds : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
 
 /-- All four coefficients used in C and C_t follow from the original F⁻¹ and M bounds. -/
 theorem corrector_coefficient_bounds (R C Ri : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (hRi : 0 ≤ Ri)

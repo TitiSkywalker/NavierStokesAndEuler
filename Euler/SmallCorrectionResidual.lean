@@ -1,6 +1,21 @@
-import Euler.SmallCorrectionBounds
-import Euler.ExactLiftedPointwise
-import Euler.PacketTimeAlgebra
+module
+
+public import Euler.SmallCorrectionBounds
+public import Euler.ExactLiftedPointwise
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketTimeAlgebra
+
+@[expose] public section
 
 /-! For a static approximation the prescribed residual is exactly its
 spatial convection, at every finite Sobolev order. This verifies the

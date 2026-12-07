@@ -1,7 +1,27 @@
-import NavierStokes.AxisContraction
-import NavierStokes.AxisEvaluationAlgebra
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Tactic.Ring
+module
+
+public import NavierStokes.AxisEvaluationAlgebra
+public import NavierStokes.AxisContraction
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # From the coefficient fixed point to actual natural-axis profiles
@@ -15,9 +35,9 @@ noncomputable section
 
 namespace NavierStokes.NaturalAxisBridge
 
-private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
+local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
     NormedAddCommGroup (AxisCoefficientSpace.AxisSpace I ε) := inferInstance
-private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
+local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
     NormedSpace ℝ (AxisCoefficientSpace.AxisSpace I ε) := inferInstance
 
 open Set Filter

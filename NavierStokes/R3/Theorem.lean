@@ -1,7 +1,21 @@
-import NavierStokes.R3.ActualCandidate
-import NavierStokes.R3.CandidateBreakdown
-import NavierStokes.R3.ViscosityScaling
-import NavierStokes.R3.IntegratedDissipation
+module
+
+public import NavierStokes.R3.ViscosityScaling
+public import NavierStokes.R3.IntegratedDissipation
+public import NavierStokes.R3.CandidateBreakdown
+public import NavierStokes.R3.ActualCandidate
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Theorem 1.1: unconditional whole-space forced Navier–Stokes blowup

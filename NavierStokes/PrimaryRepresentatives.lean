@@ -1,7 +1,37 @@
-import NavierStokes.PartitionedCovariance
-import NavierStokes.UniformCone
-import NavierStokes.SimilarityHomogeneity
-import Mathlib.Topology.UniformSpace.HeineCantor
+module
+
+public import NavierStokes.UniformCone
+public import NavierStokes.SimilarityHomogeneity
+public import NavierStokes.PartitionedCovariance
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Topology.UniformSpace.HeineCantor
+
+@[expose] public section
 
 /-!
 # Actual grid representatives and uniform primary reference parameters
@@ -327,7 +357,7 @@ theorem compact_parameter_bounds {K : Set Slow} (hK : IsCompact K)
   · simpa [parameterScalars, abs_of_pos (inv_pos.mpr (hc q hq).lambda0_pos)] using hb 7
   · simpa [parameterScalars, abs_inv] using hb 8
 
-private theorem reciprocal_lower {M x : ℝ} (hM : 0 < M) (hx : 0 < x) (h : x⁻¹ ≤ M) :
+theorem reciprocal_lower {M x : ℝ} (hM : 0 < M) (hx : 0 < x) (h : x⁻¹ ≤ M) :
     M⁻¹ ≤ x := by
   have hb := mul_le_mul_of_nonneg_right h hx.le
   rw [inv_mul_cancel₀ hx.ne'] at hb

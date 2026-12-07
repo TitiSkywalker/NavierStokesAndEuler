@@ -1,6 +1,22 @@
-import Euler.PacketCylinderFieldAlgebra
-import Euler.CylinderPathAdvection
-import Euler.LpCylinderRectangularRegularity
+module
+
+public import Euler.LpCylinderRectangularRegularity
+public import Euler.PacketCylinderFieldAlgebra
+public import Euler.CylinderPathAdvection
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual nonlinear and coefficient operations on raw cylinder-path witnesses. -/
 
@@ -43,10 +59,10 @@ def scalarProduct (G : Field P T raw) (H : Field P T raw')
     rw [G.raw_eq,H.raw_eq]
     exact (pointField_scalarProductPath P L hL G.path H.path G.orbit H.orbit t (x,(θ : AddCircle P))).symm
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 /-- A genuine smooth coefficient path multiplies a raw field without a new regularity premise. -/
 def multiply (G : Field P T raw) (A : C(Icc (0 : ℝ) T,Space →ᵇ Space →L[ℝ] Space))

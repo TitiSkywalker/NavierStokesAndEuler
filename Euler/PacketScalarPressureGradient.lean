@@ -1,5 +1,26 @@
-import Euler.PacketCoordinateResidual
-import Euler.CylinderGradientEmbedding
+module
+
+public import Euler.CylinderGradientEmbedding
+public import Euler.PacketCoordinateResidual
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+
+@[expose] public section
 
 /-! A genuine compact scalar cylinder path supplies the actual lifted
 pressure-gradient Field and belongs to the closed lifted gradient space. -/

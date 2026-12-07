@@ -1,6 +1,24 @@
-import Euler.PhysicalGraphGevrey
-import Euler.SmoothPhysicalGraphFlow
-import Euler.SmoothCylinderAccelerationComposition
+module
+
+public import Euler.SmoothPhysicalGraphFlow
+public import Euler.PhysicalGraphGevrey
+public import Euler.SmoothCylinderAccelerationComposition
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual physical graph flow has smooth square-integrable
 displacement, velocity and acceleration, with explicit Gevrey bounds.
@@ -17,8 +35,8 @@ open Set MeasureTheory ContinuousLinearMap EulerLiftedGradientSpace EulerCylinde
   EulerCylinderGraphGevrey
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] LiftTangent)) := inferInstance
 
 structure Data (P T : ℝ) [Fact (0 < P)] where
   time_nonneg : 0 ≤ T

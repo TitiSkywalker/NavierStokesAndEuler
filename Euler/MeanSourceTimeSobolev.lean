@@ -1,8 +1,24 @@
-import Euler.MeanSourceSpatialRegularity
-import Euler.MeanStrongGevrey
-import Euler.MeanSourceSobolev
-import Euler.MeanSourceStrongSobolev
-import Euler.MeanStrongSobolev
+module
+
+public import Euler.MeanSourceStrongSobolev
+public import Euler.MeanStrongSobolev
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.MeanSourceSobolev
+public import Euler.MeanSourceSpatialRegularity
+public import Euler.MeanStrongGevrey
+
+@[expose] public section
 
 /-!
 # Concrete source estimates for the strong mean inverse

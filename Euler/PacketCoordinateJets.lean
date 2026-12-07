@@ -1,9 +1,27 @@
-import Euler.PacketSourceCorrectionCoefficients
-import Euler.TransversePacketTimeData
-import Euler.PacketCylinderFieldAlgebra
-import Euler.PacketSlicedResidual
-import Euler.LpCylinderFullTime
-import Euler.CylinderPathBilinear
+module
+
+public import Euler.TransversePacketTimeData
+public import Euler.PacketSourceCorrectionCoefficients
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.CylinderPathBilinear
+public import Euler.LpCylinderFullTime
+public import Euler.PacketCylinderFieldAlgebra
+public import Euler.PacketSlicedResidual
+
+@[expose] public section
 
 /-! Genuine time and spatial derivatives of z = k F⁻¹ W.  The inverse
 derivative is derived from the prescribed deformation, including at the
@@ -19,8 +37,8 @@ open Set ContinuousLinearMap InnerProductSpace EulerSmoothLimit
   EulerVolterraConvolution EulerLpCylinderRectangular
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
+local instance instNormedAddCommGroupSpace_PacketCoordinateJets : NormedAddCommGroup Space := inferInstance
+local instance instNormedSpaceRealSpace_PacketCoordinateJets : NormedSpace ℝ Space := inferInstance
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : Data U)

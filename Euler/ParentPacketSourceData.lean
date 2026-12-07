@@ -1,7 +1,23 @@
-import Euler.ParentPacketFrames
-import Euler.TransversePacketHistoryData
-import Euler.MeanPacketData
-import Euler.PacketSourceEquations
+module
+
+public import Euler.ParentPacketFrames
+public import Euler.TransversePacketHistoryData
+public import Euler.PacketSourceEquations
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Euler.MeanPacketData
+
+@[expose] public section
 
 /-! The actual parent label fields construct both source-provider data
 records. Their coefficient agreement, inverses and time identities are

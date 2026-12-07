@@ -1,5 +1,17 @@
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.PhysicalParticularWave
+module
+
+public import NavierStokes.ActualCurrentParticularPhysical
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import NavierStokes.PhysicalParticularWave
+
+@[expose] public section
 
 /-!
 # Removing the native scales from the current particular modes

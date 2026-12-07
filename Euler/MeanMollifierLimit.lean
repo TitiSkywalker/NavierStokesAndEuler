@@ -1,5 +1,19 @@
-import Euler.MeanScalarMollification
-import Euler.MeanHarmonicScaling
+module
+
+public import Euler.MeanHarmonicScaling
+public import Euler.MeanScalarMollification
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A fixed shrinking compact mollifier and distributional scalar harmonicity. -/
 

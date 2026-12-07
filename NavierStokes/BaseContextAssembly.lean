@@ -1,11 +1,40 @@
-import NavierStokes.FinalSlowBase
-import NavierStokes.LocalSignedRequest
-import NavierStokes.LocalRankDefect
-import NavierStokes.PrimaryResidualClass
-import NavierStokes.PrimaryMaterialDefect
-import NavierStokes.PhysicalResidualTZ
-import NavierStokes.PrimaryTargetBounds
-import NavierStokes.AllBandBaseJets
+module
+
+public import NavierStokes.PrimaryMaterialDefect
+public import NavierStokes.PhysicalResidualTZ
+public import NavierStokes.PrimaryResidualClass
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.AllBandBaseJets
+public import NavierStokes.PrimaryTargetBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.FinalSlowBase
+public import NavierStokes.LocalSignedRequest
+
+@[expose] public section
 
 /-!
 # The correction context of the actual slow base

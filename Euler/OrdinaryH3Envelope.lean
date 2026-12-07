@@ -1,6 +1,22 @@
-import Euler.OrdinaryEulerDifference
-import Euler.OrdinaryH3Norms
-import Euler.OrdinaryQuadraticStability
+module
+
+public import Euler.OrdinaryQuadraticStability
+public import Euler.OrdinaryH3Norms
+public import Euler.OrdinaryEulerDifference
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A regularized H³ norm of the actual Euler difference satisfies the
 quadratic stability inequality. The regularization only removes the

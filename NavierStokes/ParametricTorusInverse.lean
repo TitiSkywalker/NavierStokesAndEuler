@@ -1,6 +1,24 @@
-import NavierStokes.SmoothFourierData
-import NavierStokes.TransportPrimitive
-import Mathlib.Analysis.Calculus.SmoothSeries
+module
+
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.SmoothFourierData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.SmoothSeries
+
+@[expose] public section
 
 /-!
 # The actual smooth torus inverse with an external real parameter

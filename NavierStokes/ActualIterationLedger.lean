@@ -1,5 +1,28 @@
-import NavierStokes.ExponentLedger
-import NavierStokes.PhysicalStageBounds
+module
+
+public import NavierStokes.ExponentLedger
+public import NavierStokes.PhysicalStageBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-!
 # The arithmetic ledger for actual correction stages
@@ -17,6 +40,7 @@ open Set Filter
 open scoped Topology ContDiff
 
 namespace NavierStokes.ActualIterationLedger
+open scoped Topology ContDiff
 
 /-- Accuracy of the state after this many correction cycles. -/
 noncomputable def sigma (J : ℕ) : ℝ := ExponentLedger.stageParameter J
@@ -29,7 +53,7 @@ noncomputable def inputSigma (j : ℕ) : ℝ := sigma (j - 1)
 noncomputable def gain (h : ℝ) (j : ℕ) : ℝ := h * (j : ℝ) / 10
 
 /-- The same admissible loss is used at every cycle. -/
-noncomputable def kappa : ℝ := 1 / 100000
+private noncomputable def kappa : ℝ := 1 / 100000
 
 @[simp] theorem sigma_zero : sigma 0 = 1 / 5 := ExponentLedger.stage_parameter_zero
 

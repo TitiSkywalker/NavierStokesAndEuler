@@ -1,5 +1,16 @@
-import Euler.PacketSourcePressureAssembly
-import Euler.PacketForwardInitializedProfiles
+module
+
+public import Euler.PacketForwardInitializedProfiles
+public import Euler.PacketSourcePressureAssembly
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The finite zero-history pressure and its actual lifted gradient. -/
 

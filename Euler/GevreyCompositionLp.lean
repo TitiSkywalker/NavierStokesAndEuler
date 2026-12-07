@@ -1,5 +1,23 @@
-import Euler.GevreyComposition
-import Euler.VolumeSobolevComposition
+module
+
+public import Euler.GevreyComposition
+public import Euler.VolumeSobolevComposition
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Gevrey-two composition with the outer derivatives in actual L².
 Only the inner positive derivatives are bounded in sup norm.  The outer
@@ -12,6 +30,7 @@ open MeasureTheory
 open scoped BigOperators ContDiff ENNReal
 
 namespace EulerGevreyCompositionLp
+open scoped BigOperators ContDiff ENNReal
 
 open EulerGevreyComposition
 

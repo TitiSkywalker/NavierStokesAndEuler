@@ -1,5 +1,25 @@
-import Euler.PacketCorrectionScalar
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import Euler.PacketCorrectionScalar
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 /-! The literal source truncation floor(k^ϑ), ϑ=10⁻⁶, meets the packet
 and correction guards from finitely many fixed-cost bounds. -/

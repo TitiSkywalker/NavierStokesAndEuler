@@ -1,6 +1,43 @@
-import Euler.ClassicalBridge
-import Mathlib.Analysis.Calculus.TangentCone.Prod
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+
+public import Euler.ClassicalBridge
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.TangentCone.Prod
+public import Mathlib.Analysis.Normed.Group.Bounded
+public meta import Euler.ClassicalBridge
+public meta import Aesop.BuiltinRules
+public meta import Init.BinderPredicates
+public meta import Init.Core
+public meta import Init.Data.Function
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.NotationExtra
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+public meta import Init.Tactics
+public meta import Mathlib.Analysis.Calculus.TangentCone.Prod
+public meta import Mathlib.Analysis.Normed.Group.Bounded
+
+@[expose] public section
 
 /-! Joint smoothness in the reference bounds spatial derivatives on every fixed
 compact spatial set and closed finite time interval, including time zero. -/
@@ -11,6 +48,7 @@ open Set Filter MeasureTheory ContinuousLinearMap
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 

@@ -1,5 +1,12 @@
-import Euler.FieldTowerCanonicalGraph
-import Euler.CorrectionAssemblySourceTower
+module
+
+public import Euler.FieldTowerCanonicalGraph
+public import Euler.CorrectionAssemblySourceTower
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual spatial L² paths of the constructed correction and its pressure
 on every fixed continuous phase graph, including every cylinder word and

@@ -1,13 +1,49 @@
-import NavierStokes.ValidDyadicBandCover
-import NavierStokes.CartesianCopySource
-import NavierStokes.ParticularPaddedBackground
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.ActualCurrentCarrierJets
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.CurrentPhysicalChartJets
-import NavierStokes.CurrentPhysicalModeGerms
-import NavierStokes.CurrentParticularLabelBounds
-import NavierStokes.CurrentModeGeometry
+module
+
+public import NavierStokes.ActualCurrentCarrierJets
+public import NavierStokes.CurrentModeGeometry
+public import NavierStokes.CurrentParticularLabelBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.ActualParticularStageControls
+public import NavierStokes.CartesianCopySource
+public import NavierStokes.CurrentPhysicalChartJets
+public import NavierStokes.CurrentPhysicalModeGerms
+public import NavierStokes.ParticularPaddedBackground
+public import NavierStokes.ValidDyadicBandCover
+
+@[expose] public section
 
 /-!
 # Quantitative bounds for actual current-band particular fields
@@ -25,7 +61,7 @@ open Set Function Filter ProblemStatement WeightedClasses HarmonicCalculus Linea
 open scoped Topology ContDiff BigOperators
 
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl m
 
 /-! ## The literal native potential coefficient -/
@@ -355,7 +391,7 @@ end Carrier
 noncomputable def currentLoss (degree ρ : ℝ) (m : ℕ) : ℝ :=
   degree + ρ * m + PhysicalGraphBounds.graphLoss m + 1
 
-private theorem mode_majorant_factorization {Q : ℝ} (hQ : 0 < Q)
+theorem mode_majorant_factorization {Q : ℝ} (hQ : 0 < Q)
     (S A B H gain degree ρ : ℝ) (p q m : ℕ) :
     Q ^ (-degree) * ((2 : ℝ) ^ m * (A * Q ^ gain * S ^ p) *
       ((m.factorial : ℝ) * (1 + H) ^ m * (B * Q ^ (-ρ) * S ^ q) ^ m)) =
@@ -747,7 +783,7 @@ open CorrectionStep CorrectionInitialization CorrectionInitialization.ActualPrim
 variable {B N0 : ℕ} {σ : ℝ}
   {x : CycleState (ActualInitialization.Index B N0)}
 
-private theorem commonGap_bound (n : ℕ) :
+theorem commonGap_bound (n : ℕ) :
     CurrentPhysicalModeGerms.commonGap n ≤ CommonWindow.gap h := by
   have hn := CommonWindow.native_le_index_add h outgoing.data.h_pos.le n
   unfold CurrentPhysicalModeGerms.commonGap

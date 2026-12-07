@@ -1,4 +1,17 @@
-import Euler.ParameterSobolevCoefficient
+module
+
+public import Euler.ParameterSobolevCoefficient
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact parameter restriction and injective subalphabet bounds for genuine derivative words. -/
 

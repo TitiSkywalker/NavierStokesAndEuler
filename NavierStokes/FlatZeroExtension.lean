@@ -1,5 +1,18 @@
-import NavierStokes.FlatCutoff
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+
+public import NavierStokes.FlatCutoff
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+
+@[expose] public section
 
 /-!
 # Jointly smooth zero extension from locally uniform Gaussian bounds
@@ -17,6 +30,7 @@ open Set Filter
 open scoped Topology ContDiff
 
 namespace NavierStokes.FlatZeroExtension
+open scoped Topology ContDiff
 
 open FlatCutoff
 

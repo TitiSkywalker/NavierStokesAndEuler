@@ -1,7 +1,21 @@
-import Euler.PacketGeometryJoinedBudget
-import Euler.ParentForwardGeometryInput
-import Euler.PacketProfileEnvelope
-import Euler.PacketParentCoefficientBounds
+module
+
+public import Euler.PacketProfileEnvelope
+public import Euler.PacketGeometryJoinedBudget
+public import Euler.ParentForwardGeometryInput
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketParentCoefficientBounds
+
+@[expose] public section
 
 /-! The chosen geometric growth profile carries a polynomial amplitude
 bound. This controls the actual grade scale, including its history part. -/

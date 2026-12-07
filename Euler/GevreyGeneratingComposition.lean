@@ -1,5 +1,36 @@
-import Euler.GevreyGeneratingAlgebra
-import Euler.GevreyFlowBootstrap
+module
+
+public import Euler.GevreyFlowBootstrap
+public import Euler.GevreyGeneratingAlgebra
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The finite Gevrey-two generating sum obeys an actual composition
 estimate.  In contrast to replacing all jets by one order-dependent bound,
@@ -10,6 +41,7 @@ noncomputable section
 open scoped BigOperators ContDiff Polynomial
 
 namespace EulerGevreyGeneratingComposition
+open scoped BigOperators ContDiff Polynomial
 
 open EulerGevreyComposition EulerGevreyGeneratingAlgebra
 

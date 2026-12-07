@@ -1,7 +1,14 @@
-import Euler.PacketCorrectionCoefficientBudget
-import Euler.PacketSourceCoefficientBudget
-import Euler.TransversePacketForwardBudget
-import Euler.TransversePacketNormalBudget
+module
+
+public import Euler.TransversePacketForwardBudget
+public import Euler.TransversePacketNormalBudget
+public import Euler.PacketSourceCoefficientBudget
+public import Euler.PacketCorrectionCoefficientBudget
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual forward source coefficients supply both the nonlinear-profile
 budget and the all-order correction coefficient budget. -/

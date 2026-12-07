@@ -1,5 +1,16 @@
-import NavierStokes.GenericDiagonalSchedule
-import NavierStokes.GenericSupportedPolynomial
+module
+
+public import NavierStokes.GenericDiagonalSchedule
+public import NavierStokes.GenericSupportedPolynomial
+public import Init.Coe
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # A single smooth diagonal realization with finite differential-polynomial tests

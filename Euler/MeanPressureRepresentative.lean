@@ -1,9 +1,24 @@
-import Euler.MeanContinuousPressure
-import Euler.MeanClassicalConstraints
-import Euler.MeanCoefficientFrame
-import Euler.SmoothCoefficientPath
-import Euler.MeanPathSpatialRepresentative
-import Euler.MeanClassicalWordBounds
+module
+
+public import Euler.MeanCoefficientFrame
+public import Euler.SmoothCoefficientPath
+public import Euler.MeanClassicalConstraints
+public import Euler.MeanPathSpatialRepresentative
+public import Euler.MeanClassicalWordBounds
+public import Euler.MeanContinuousPressure
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # A normalized scalar pressure for the actual mean solution

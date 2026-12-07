@@ -1,7 +1,24 @@
-import Euler.PacketPressureWitness
-import Euler.MeanPacketPressureForcing
-import Euler.MeanPacketCylinderFields
-import Euler.MeanPacketJets
+module
+
+public import Euler.MeanPacketJets
+public import Euler.MeanPacketCylinderFields
+public import Euler.MeanPacketPressureForcing
+public import Euler.PacketPressureWitness
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual mean pressure enters the lifted gradient closure.
 Only its genuine L² gradient is embedded; its scalar potential need not be L². -/

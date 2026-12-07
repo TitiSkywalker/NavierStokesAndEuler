@@ -1,6 +1,22 @@
-import Euler.PacketUniformFrequencyMargin
-import Euler.PhysicalChildSourceBound
-import Euler.PacketTerminalDatum
+module
+
+public import Euler.PacketTerminalDatum
+public import Euler.PacketUniformFrequencyMargin
+public import Euler.PhysicalChildSourceBound
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The only eventual frequency conditions left after the uniform source
 cost comparison form one fixed, parent-independent numerical record. -/

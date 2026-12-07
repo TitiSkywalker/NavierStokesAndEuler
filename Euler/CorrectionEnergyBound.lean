@@ -1,6 +1,16 @@
-import Euler.CorrectionEnergyTime
-import Euler.EnergyMetricPaths
-import Euler.GevreyMetricForcing
+module
+
+public import Euler.EnergyMetricPaths
+public import Euler.GevreyMetricForcing
+public import Euler.CorrectionEnergyTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual nonlinear Bochner forcing is bounded by a continuous metric-energy polynomial, with constants independent of the external cutoff. -/
 

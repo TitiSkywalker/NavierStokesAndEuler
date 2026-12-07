@@ -1,5 +1,19 @@
-import Euler.CylinderCoverDescent
-import Euler.BoundedFlowPeriodicity
+module
+
+public import Euler.CylinderCoverDescent
+public import Euler.BoundedFlowPeriodicity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual flow of a periodic cover velocity descends to a genuine
 continuous cylinder flow with two-sided inverse. -/

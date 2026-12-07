@@ -1,5 +1,25 @@
-import NavierStokes.R3.ComparisonSetup
-import NavierStokes.R3.LpNormTools
+module
+
+public import NavierStokes.R3.LpNormTools
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Tactic.CancelDenoms.Core
+public import NavierStokes.R3.ComparisonSetup
+
+@[expose] public section
 
 /-!
 # Finite-energy bounds for whole-space comparison
@@ -16,6 +36,7 @@ open Set MeasureTheory
 open scoped ContDiff ENNReal
 
 namespace NavierStokesR3.Comparison
+open scoped ContDiff ENNReal
 
 open ProblemStatement
 

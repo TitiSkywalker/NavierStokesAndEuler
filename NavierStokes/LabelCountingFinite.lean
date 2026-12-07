@@ -1,5 +1,9 @@
-import NavierStokes.SlotColoring
-import Mathlib.Data.Set.Card
+module
+
+public import NavierStokes.SlotColoring
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
 
 noncomputable section
 

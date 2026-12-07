@@ -1,4 +1,18 @@
-import NavierStokes.ModulatedCone
+module
+
+public import NavierStokes.ModulatedCone
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 noncomputable section
 

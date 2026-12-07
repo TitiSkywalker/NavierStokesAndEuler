@@ -1,7 +1,28 @@
-import Mathlib.Analysis.Calculus.FDeriv.Extend
-import Mathlib.Analysis.Calculus.TangentCone.Prod
-import Mathlib.Topology.UniformSpace.UniformApproximation
-import NavierStokes.ProblemStatement
+module
+
+public import NavierStokes.ProblemStatement
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.FDeriv.Extend
+public import Mathlib.Analysis.Calculus.TangentCone.Prod
+public import Mathlib.Topology.Algebra.Module.PerfectSpace
+public import Mathlib.Topology.Perfect
+public import Mathlib.Topology.UniformSpace.UniformApproximation
+
+@[expose] public section
 
 /-!
 # Joint spacetime endpoint regularity from locally uniform derivative limits
@@ -18,6 +39,7 @@ open Set Filter
 open scoped Topology ContDiff
 
 namespace NavierStokes.SpacetimeEndpoint
+open scoped Topology ContDiff
 
 abbrev Space := ProblemStatement.Space
 abbrev SpaceTime := ProblemStatement.SpaceTime

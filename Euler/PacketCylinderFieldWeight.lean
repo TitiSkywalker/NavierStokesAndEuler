@@ -1,5 +1,21 @@
-import Euler.PacketCylinderFieldBounds
-import Euler.CylinderPotentialWeight
+module
+
+public import Euler.CylinderPotentialWeight
+public import Euler.PacketCylinderFieldBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual time-profile multiplication of raw cylinder witnesses and their same-radius bounds. -/
 

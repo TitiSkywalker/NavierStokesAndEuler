@@ -1,5 +1,33 @@
-import Euler.GevreyTransportCommutator
-import Euler.NonlinearPressureLower
+module
+
+public import Euler.NonlinearPressureLower
+public import Euler.GevreyTransportCommutator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Cutoff-independent nonlinear pressure bounds for actual finite-Sobolev transport sources. -/
 

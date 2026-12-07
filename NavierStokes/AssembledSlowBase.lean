@@ -1,12 +1,44 @@
-import NavierStokes.GlobalSlowProfiles
-import NavierStokes.ParametricRadialExtension
-import NavierStokes.SlowBorelBase
-import NavierStokes.ModulatedHistories
-import NavierStokes.ModulatedCone
-import NavierStokes.ReservedPatches
-import NavierStokes.NominalProfile
-import NavierStokes.ActualSlowAxis
-import NavierStokes.NaturalCoefficientBridge
+module
+
+public import NavierStokes.ParametricRadialExtension
+public import NavierStokes.ReservedPatches
+public import NavierStokes.ModulatedCone
+public import NavierStokes.GlobalSlowProfiles
+public import NavierStokes.NaturalCoefficientBridge
+public import NavierStokes.NominalProfile
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import NavierStokes.ActualSlowAxis
+public import NavierStokes.ModulatedHistories
+public import NavierStokes.SlowBorelBase
+
+@[expose] public section
 
 /-!
 # Assembling the actual global slow coefficients and their common base
@@ -22,6 +54,7 @@ open Set Filter Function MeasureTheory
 open scoped ContDiff Topology BigOperators
 
 namespace NavierStokes.AssembledSlowBase
+open scoped ContDiff Topology BigOperators
 
 open GlobalSlowProfiles
 

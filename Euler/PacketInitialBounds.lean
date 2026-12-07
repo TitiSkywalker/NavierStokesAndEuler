@@ -1,7 +1,39 @@
-import Euler.PacketInitialFields
-import Euler.PacketFiniteCoarseBounds
-import Euler.PacketFiniteSumBounds
-import Euler.PacketFiniteFrequencyBounds
+module
+
+public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketFiniteSumBounds
+public import Euler.PacketInitialFields
+public import Euler.PacketFiniteCoarseBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Initial high and mean estimates retain their distinct small factors.
 The only truncation-dependent quantity is the already controlled tail base. -/

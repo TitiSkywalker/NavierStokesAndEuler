@@ -1,10 +1,32 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.R3.SpatialEnergyScaling
-import NavierStokes.R3.SpatialSupportScaling
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import NavierStokes.R3.SpatialEnergyScaling
+public import NavierStokes.R3.SpatialSupportScaling
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.Widget.Calc
+public import Mathlib.Analysis.Calculus.FDeriv.Equiv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import NavierStokes.R3.ProblemStatement
+
+@[expose] public section
 
 /-!
 # Spatial changes of viscosity preserving the singular time

@@ -1,5 +1,22 @@
-import Euler.LpDerivativeMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Euler.LpDerivativeMap
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+@[expose] public section
 
 /-! Dominated convergence in genuine L², also for Banach-valued representatives. -/
 

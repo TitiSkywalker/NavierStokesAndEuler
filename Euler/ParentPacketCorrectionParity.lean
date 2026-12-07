@@ -1,7 +1,19 @@
-import Euler.ParentPacketParity
-import Euler.ParentPacketJoinedInput
-import Euler.PacketLiftedParity
-import Euler.PacketForwardInitializedCorrectionParity
+module
+
+public import Euler.PacketForwardInitializedCorrectionParity
+public import Euler.PacketLiftedParity
+public import Euler.ParentPacketJoinedInput
+public import Euler.ParentPacketParity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual odd parent fields supply the parity data for both initialized
 packet branches. The resulting corrected coefficient, and hence the

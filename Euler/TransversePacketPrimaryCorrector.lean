@@ -1,8 +1,23 @@
-import Euler.TransversePacketPrimaryField
-import Euler.CylinderLocalSupport
-import Euler.CylinderCorrectorMeanZero
-import Euler.TransversePacketCorrectorOperator
-import Euler.TransversePacketCorrectorParity
+module
+
+public import Euler.TransversePacketPrimaryField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.CylinderCorrectorMeanZero
+public import Euler.CylinderLocalSupport
+public import Euler.TransversePacketCorrectorOperator
+public import Euler.TransversePacketCorrectorParity
+
+@[expose] public section
 
 /-!
 # The literal corrector of the terminal-data primary solution

@@ -1,5 +1,19 @@
-import Euler.PacketKnownPieceBounds
-import Euler.PacketCylinderLinearTermBudget
+module
+
+public import Euler.PacketCylinderLinearTermBudget
+public import Euler.PacketKnownPieceBounds
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Bounds on the actual masked slow and fast products, with zero terms charged no shifts. -/
 

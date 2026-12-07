@@ -1,5 +1,20 @@
-import Euler.BoundedMildContinuation
-import Euler.CorrectionTimeRestriction
+module
+
+public import Euler.CorrectionTimeRestriction
+public import Euler.BoundedMildContinuation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual divergence-free continuation of the concrete viscous correction equation. -/
 

@@ -1,5 +1,15 @@
-import Euler.TransversePacketCorrectorOperator
-import Euler.PacketConstructedPiola
+module
+
+public import Euler.PacketConstructedPiola
+public import Euler.TransversePacketCorrectorOperator
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The given inverse deformation defines the exact equivalences used by the Piola packet construction. -/
 

@@ -1,4 +1,17 @@
-import Euler.TimeLp
+module
+
+public import Euler.TimeLp
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Strong Cauchy convergence from a quadratic norm estimate in complete-space arguments. -/
 

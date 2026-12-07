@@ -1,4 +1,16 @@
-import Euler.BaseEulerGevrey
+module
+
+public import Euler.BaseEulerGevrey
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A single factorial budget for every base datum with |β|≤1.
 In particular this covers β=x₀⁻² with x₀≥1, independently of the

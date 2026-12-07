@@ -1,5 +1,23 @@
-import Euler.MeanBoundaryFrechet
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+
+public import Euler.MeanBoundaryFrechet
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
 
 /-! Genuine all-order derivatives of the cutoff operators, with a fixed support-volume factor. -/
 

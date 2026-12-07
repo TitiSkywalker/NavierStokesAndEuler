@@ -1,6 +1,47 @@
-import Euler.PacketInitializedSpatialBudget
-import Euler.PacketInitializedSolenoidal
-import Euler.PacketSourceFrequency
+module
+
+public import Euler.PacketSourceFrequency
+public import Euler.PacketInitializedSolenoidal
+public import Euler.PacketInitializedSpatialBudget
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public meta import Euler.PacketSourceFrequency
+public meta import Euler.PacketInitializedSolenoidal
+public meta import Euler.PacketInitializedSpatialBudget
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Int.Order
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+public meta import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The literal initialized packet supplies a complete drift-aware
 all-order correction budget, from fixed source data and explicit scalar

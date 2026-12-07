@@ -1,7 +1,21 @@
-import Euler.TimeH1Reconstruction
-import Euler.ContinuousPathCalculus
-import Euler.CoerciveEndpointBounds
-import Euler.TransverseEndpointBounds
+module
+
+public import Euler.ContinuousPathCalculus
+public import Euler.TimeH1Reconstruction
+public import Euler.TransverseEndpointBounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.CoerciveEndpointBounds
+
+@[expose] public section
 
 /-! Uniform-time polynomial bounds from an actual L² value and generator derivative. -/
 

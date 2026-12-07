@@ -1,4 +1,29 @@
-import NavierStokes.SlowResidualMatching
+module
+
+public import NavierStokes.SlowResidualMatching
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Option.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Regular finite tail coefficients at the symmetry axis
@@ -14,6 +39,7 @@ open Set Filter
 open scoped BigOperators Topology ContDiff
 
 namespace NavierStokes.AxisTailRegularity
+open scoped BigOperators Topology ContDiff
 
 open SimilarityProfile (InnerPoint InnerProfile PhysicalPoint partialX Z)
 open SlowExpansionResidual

@@ -1,6 +1,21 @@
-import Euler.MeanVelocityOperator
-import Euler.TransverseStrongEstimates
-import Euler.TimeH1PointwiseBounds
+module
+
+public import Euler.TimeH1PointwiseBounds
+public import Euler.TransverseStrongEstimates
+public import Euler.MeanVelocityOperator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Quantitative time estimates for the genuine mean inverse
@@ -22,9 +37,9 @@ open MeasureTheory Set InnerProductSpace ContinuousLinearMap EulerTimeLp
   EulerTransverseStrongEstimates
 
 -- Cache the inherited structures before forming norms of nested operator paths.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleRealSolenoidalSpace_MeanStrongEstimates : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleSolenoidalSpace_MeanStrongEstimates : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
 
 /-- Restricting F to the actual solenoidal subspace does not increase its norm. -/
 theorem solenoidalFrame_norm_le (T : ℝ) (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) :

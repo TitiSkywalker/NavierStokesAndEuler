@@ -1,4 +1,18 @@
-import Euler.TransversePacketProvider
+module
+
+public import Euler.TransversePacketProvider
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The constructed raw forward field has the prescribed actual initial data. -/
 

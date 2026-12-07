@@ -1,5 +1,21 @@
-import Euler.PacketExactPhysicalEuler
-import Euler.PacketEulerianRegularity
+module
+
+public import Euler.PacketEulerianRegularity
+public import Euler.PacketExactPhysicalEuler
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Literal agreement between the exact physical Euler fields and their
 constructed smooth L² representatives, including the scalar pressure. -/

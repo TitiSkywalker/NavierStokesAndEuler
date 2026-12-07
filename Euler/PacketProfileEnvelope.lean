@@ -1,5 +1,16 @@
-import Euler.PacketGevreyProfileChoice
-import Euler.ElapsedTimePathWeight
+module
+
+public import Euler.ElapsedTimePathWeight
+public import Euler.PacketGevreyProfileChoice
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual grade scale is controlled by the source bound on `alpha*g`.
 No reciprocal of alpha or extremum ratio of g enters this estimate. -/

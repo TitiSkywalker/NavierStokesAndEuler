@@ -1,6 +1,22 @@
-import Euler.SmoothTimeFieldLinear
-import Euler.LiftedTransportTrace
-import Euler.PacketNormalDriftBounds
+module
+
+public import Euler.SmoothTimeFieldLinear
+public import Euler.LiftedTransportTrace
+public import Euler.PacketNormalDriftBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The actual lifted velocity retains the small normal component in its
 coefficient estimates. No division by the packet amplitude is used. -/
@@ -67,14 +83,14 @@ theorem transport_tensor_norm {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 variable {K E : Type} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] LiftTangent) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinSpace_LiftedSmoothTimeField (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinSpace_LiftedSmoothTimeField (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinLiftTangent_LiftedSmoothTimeField (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinLiftTangent_LiftedSmoothTimeField (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] LiftTangent) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFinSpace_LiftedSmoothTimeField (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFinSpace_LiftedSmoothTimeField (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFinLiftTangent_LiftedSmoothTimeField (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFinLiftTangent_LiftedSmoothTimeField (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] LiftTangent)) := inferInstance
 
 def lift (A : SmoothTimeField K E Space) (κ : ℝ) (m : Space) : SmoothTimeField K E LiftTangent :=
   A.map (transportLinear κ m)

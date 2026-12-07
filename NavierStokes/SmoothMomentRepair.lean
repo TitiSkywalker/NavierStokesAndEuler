@@ -1,10 +1,33 @@
-import NavierStokes.MomentRepair
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import NavierStokes.MomentRepair
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 /-!
 # Smooth dependence of quadratic moment repair
@@ -21,6 +44,7 @@ open Set Function Filter
 open scoped Topology ContDiff
 
 namespace NavierStokes.SmoothMomentRepair
+open scoped Topology ContDiff
 
 variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
 

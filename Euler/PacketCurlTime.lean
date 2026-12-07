@@ -1,5 +1,9 @@
-import Euler.CylinderTimeGradient
-import Euler.PacketPotentialRegularity
+module
+
+public import Euler.PacketPotentialRegularity
+public import Euler.CylinderTimeGradient
+
+@[expose] public section
 
 /-! Actual one-sided time differentiation of the packet's spatial curl corrector. -/
 

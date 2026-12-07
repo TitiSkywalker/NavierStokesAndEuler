@@ -1,4 +1,15 @@
-import NavierStokes.TailGaugePotential
+module
+
+public import NavierStokes.TailGaugePotential
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The axial part of the actual slow-base potential

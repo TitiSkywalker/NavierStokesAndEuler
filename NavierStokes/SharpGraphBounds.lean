@@ -1,4 +1,13 @@
-import NavierStokes.PhysicalGraphBounds
+module
+
+public import NavierStokes.PhysicalGraphBounds
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Linear derivative loss for the physical graph

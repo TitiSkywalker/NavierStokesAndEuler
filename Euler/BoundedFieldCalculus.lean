@@ -1,5 +1,16 @@
-import Euler.ContinuousPathComposition
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+
+public import Euler.ContinuousPathComposition
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+
+@[expose] public section
 
 /-!
 # Actual bounded-field bilinear and adjoint calculus
@@ -26,16 +37,16 @@ variable {E F G : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-private local instance : NormedAddCommGroup (F →L[ℝ] G) := inferInstance
-private local instance : NormedSpace ℝ (F →L[ℝ] G) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] F →L[ℝ] G) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F →L[ℝ] G) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ F) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ F) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ G) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ G) := inferInstance
+local instance : NormedAddCommGroup (F →L[ℝ] G) := inferInstance
+local instance : NormedSpace ℝ (F →L[ℝ] G) := inferInstance
+local instance : NormedAddCommGroup (E →L[ℝ] F →L[ℝ] G) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] F →L[ℝ] G) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunction_euler_BoundedFieldCalculus : NormedAddCommGroup (α →ᵇ E) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunction_euler_BoundedFieldCalculus : NormedSpace ℝ (α →ᵇ E) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunction_euler_1_BoundedFieldCalculus : NormedAddCommGroup (α →ᵇ F) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunction_euler_1_BoundedFieldCalculus : NormedSpace ℝ (α →ᵇ F) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ G) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ G) := inferInstance
 
 /-- The literal pointwise bounded bilinear field. -/
 def bilinearValue (B : E →L[ℝ] F →L[ℝ] G) (f : α →ᵇ E) (g : α →ᵇ F) : α →ᵇ G :=
@@ -93,20 +104,20 @@ variable {U E F : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (U →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F)) := inferInstance
-private local instance : NormedSpace ℝ ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F)) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] F) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] F) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] F) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] F) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] F) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] F) := inferInstance
+local instance : NormedAddCommGroup ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F)) := inferInstance
+local instance : NormedSpace ℝ ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F)) := inferInstance
 
 /-- The literal composition of two bounded operator fields. -/
 def compositionMap : (α →ᵇ E →L[ℝ] F) →L[ℝ] (α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F) :=
@@ -117,16 +128,16 @@ def compositionMap : (α →ᵇ E →L[ℝ] F) →L[ℝ] (α →ᵇ U →L[ℝ] 
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] F)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] F)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,(α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F))) := inferInstance
-private local instance : NormedSpace ℝ (C(K,(α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F))) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] F)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] F)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
+local instance : NormedAddCommGroup (C(K,(α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F))) := inferInstance
+local instance : NormedSpace ℝ (C(K,(α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F))) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ U →L[ℝ] F)) := inferInstance
 
 /-- Pointwise spatial composition, uniformly along a compact time path. -/
 def pathCompositionMap : C(K,α →ᵇ E →L[ℝ] F) →L[ℝ]
@@ -183,16 +194,16 @@ variable {U E : Type*}
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-private local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
-private local instance : NormedAddCommGroup ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (E →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ U →L[ℝ] E) := inferInstance
+local instance : NormedAddCommGroup (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ (α →ᵇ E →L[ℝ] U) := inferInstance
+local instance : NormedAddCommGroup ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U)) := inferInstance
 
 /-- The actual adjoint of every bounded coefficient operator. -/
 def adjointMap : (α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U) :=
@@ -202,12 +213,12 @@ def adjointMap : (α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U) :
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
-private local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedAddCommGroup (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
+local instance : NormedSpace ℝ (C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ E →L[ℝ] U)) := inferInstance
 
 /-- The bounded adjoint map on entire coefficient paths. -/
 def pathAdjointMap : C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ E →L[ℝ] U) :=

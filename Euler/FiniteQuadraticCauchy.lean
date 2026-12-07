@@ -1,4 +1,18 @@
-import Euler.QuadraticCauchy
+module
+
+public import Euler.QuadraticCauchy
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Strong Cauchy convergence controlled by finitely many genuine norm observations. -/
 

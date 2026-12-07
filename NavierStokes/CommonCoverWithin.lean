@@ -1,6 +1,10 @@
-import NavierStokes.WithinJointODE
-import NavierStokes.CommonCoverSolve
-import NavierStokes.CommonCoverClass
+module
+
+public import NavierStokes.WithinJointODE
+public import NavierStokes.CommonCoverClass
+public import NavierStokes.CommonCoverSolve
+
+@[expose] public section
 
 /-! # Common-torus inverse at a one-sided slow endpoint
 

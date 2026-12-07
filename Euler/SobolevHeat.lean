@@ -1,5 +1,18 @@
-import Euler.SobolevSmoothing
-import Euler.GaussianHeatTotal
+module
+
+public import Euler.GaussianHeatTotal
+public import Euler.SobolevSmoothing
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The actual Gaussian cylinder heat semigroup on the complete Sobolev scale. -/
 

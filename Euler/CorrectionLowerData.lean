@@ -1,5 +1,17 @@
-import Euler.CorrectionEnergyTime
-import Euler.GevreyCorrectionSplit
+module
+
+public import Euler.CorrectionEnergyTime
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.GevreyCorrectionSplit
+
+@[expose] public section
 
 /-! The actual lower Sobolev equation and its continuous source and pressure paths. -/
 

@@ -1,5 +1,15 @@
-import Euler.QuadraticHeatLocal
-import Euler.DivergenceFreeHeat
+module
+
+public import Euler.DivergenceFreeHeat
+public import Euler.QuadraticHeatLocal
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The local quadratic heat construction preserves the actual lifted divergence constraint. -/
 

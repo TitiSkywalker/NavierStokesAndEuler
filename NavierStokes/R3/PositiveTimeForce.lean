@@ -1,5 +1,26 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.SmoothCutoffs
+module
+
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.R3.ProblemStatement
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # A smooth force cutoff separated from initial time
@@ -15,6 +36,7 @@ open Set Function
 open scoped ContDiff
 
 namespace NavierStokesR3.PositiveTimeForce
+open scoped ContDiff
 
 open ProblemStatement
 

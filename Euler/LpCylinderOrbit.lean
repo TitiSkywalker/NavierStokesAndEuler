@@ -1,4 +1,20 @@
-import Euler.LpCylinderPaths
+module
+
+public import Euler.LpCylinderPaths
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual mixed translation orbits are smooth everywhere as soon as they are smooth at zero. -/
 

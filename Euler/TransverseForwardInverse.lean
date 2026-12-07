@@ -1,6 +1,15 @@
-import Euler.LinearDuhamelOperator
-import Euler.TransverseGramPath
-import Euler.TransverseNormalResidual
+module
+
+public import Euler.LinearDuhamelOperator
+public import Euler.TransverseNormalResidual
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Euler.TransverseGramPath
+
+@[expose] public section
 
 /-!
 # The actual forward transverse initial value problem

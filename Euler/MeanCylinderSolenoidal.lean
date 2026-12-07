@@ -1,6 +1,22 @@
-import Euler.CylinderClassicalSolenoidal
-import Euler.CylinderSpatialEmbedding
-import Euler.MeanClassicalConstraints
+module
+
+public import Euler.CylinderClassicalSolenoidal
+public import Euler.MeanClassicalConstraints
+public import Euler.CylinderSpatialEmbedding
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A genuine smooth ordinary solenoidal L² field remains solenoidal on the periodic cylinder. -/
 

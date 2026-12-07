@@ -1,6 +1,10 @@
-import Euler.TransverseForwardInverse
-import Euler.LinearDuhamelParameter
-import Euler.ContinuousGramPath
+module
+
+public import Euler.LinearDuhamelParameter
+public import Euler.TransverseForwardInverse
+public import Euler.ContinuousGramPath
+
+@[expose] public section
 
 /-!
 # Genuine parameter regularity of the transverse forward inverse

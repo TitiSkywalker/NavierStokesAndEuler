@@ -1,5 +1,20 @@
-import Euler.CompactCurlBounds
-import Euler.OrdinaryEulerBKM
+module
+
+public import Euler.CompactCurlBounds
+public import Euler.OrdinaryEulerBKM
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A classical comparison field with uniformly confined vorticity cannot
 agree with the maximal ordinary solution throughout a finite lifespan.

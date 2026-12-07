@@ -1,6 +1,17 @@
-import Euler.BaseEulerInput
-import Euler.StaticEulerForceField
-import Euler.ParentEulerSobolev
+module
+
+public import Euler.StaticEulerForceField
+public import Euler.ParentEulerSobolev
+public import Euler.BaseEulerInput
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The concrete local base evolution has actual continuous L² jets for
 both velocity and pressure force. Consequently its Euler equation holds
@@ -32,7 +43,7 @@ namespace EulerBaseDatum
 
 open EulerParentPacketFrames
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+local instance instFactLtRealOfNat_euler_BaseEulerSobolev : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 
 def solutionSobolevData (β : ℝ) (hβ : |β| ≤ 1) (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1) :
     SobolevData (solutionEvolution β hβ ell hell hell1) :=

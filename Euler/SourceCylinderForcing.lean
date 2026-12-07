@@ -1,5 +1,19 @@
-import Euler.SourceForwardCoefficient
-import Euler.LpCylinderRectangularRegularity
+module
+
+public import Euler.LpCylinderRectangularRegularity
+public import Euler.SourceForwardCoefficient
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Actual source forcing and physical velocity on cylinder L²

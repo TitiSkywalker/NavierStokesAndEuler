@@ -1,4 +1,15 @@
-import Euler.VolumeSobolevPath
+module
+
+public import Euler.VolumeSobolevPath
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual all-order field towers retain their spatial Sobolev regularity
 after a smooth volume-preserving change of coordinates. -/

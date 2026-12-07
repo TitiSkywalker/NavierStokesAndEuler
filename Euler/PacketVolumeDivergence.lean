@@ -1,5 +1,20 @@
-import Euler.PacketPiolaAlgebra
-import Euler.PacketParentFlowDifferentiation
+module
+
+public import Euler.PacketParentFlowDifferentiation
+public import Euler.PacketPiolaAlgebra
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.CategoryTheory.Category.Basic
+
+@[expose] public section
 
 /-! Divergence under the actual determinant-one pushforward. Jacobi's
 formula controls the derivative of the Jacobian, and symmetry of the
@@ -12,8 +27,8 @@ namespace EulerPacketVolumeDivergence
 open Set Filter ContinuousLinearMap EulerSmoothLimit EulerPacketPiola
 open scoped Topology ContDiff
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
 
 theorem coordinateTrace_eq_matrix (A : Space →L[ℝ] Space) :
     coordinateTrace A = (operatorMatrix A).trace := by

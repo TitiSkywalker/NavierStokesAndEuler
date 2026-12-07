@@ -1,6 +1,21 @@
-import Euler.TransversePacketData
-import Euler.CylinderDirichletData
-import Euler.BoundedFieldCalculus
+module
+
+public import Euler.TransversePacketData
+public import Euler.CylinderDirichletData
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+public import Euler.BoundedFieldCalculus
+
+@[expose] public section
 
 /-!
 # Source Hessian data construct the transverse history inverse
@@ -38,14 +53,14 @@ namespace HistoryData
 
 variable {D : Data U} (B : HistoryData D)
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ U →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ U →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] Space) := inferInstance
 
 /-- The second frame derivative is the prescribed Hessian product. -/
 def frameSecond : C(Icc (0 : ℝ) D.T,Space →ᵇ U →L[ℝ] Space) :=

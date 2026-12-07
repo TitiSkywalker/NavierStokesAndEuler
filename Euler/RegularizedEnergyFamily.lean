@@ -1,6 +1,20 @@
-import Euler.RegularizedForcingWord
-import Euler.TimeFamily
-import Euler.SobolevEnergyPaths
+module
+
+public import Euler.TimeFamily
+public import Euler.SobolevEnergyPaths
+public import Euler.RegularizedForcingWord
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual finite energy families of all required derivative words and their strong weighted limits. -/
 
@@ -17,7 +31,7 @@ variable (period : ℝ) [Fact (0 < period)]
 variable {α β : Type*} [Fintype α] [Fintype β] {q : ℕ}
 
 /-- A finite actual family of energy-order heat-regularized Sobolev word paths. -/
-def regularizedFamily (d : α → β → ℕ) (w : ∀ i j, Fin (d i j) → Fin 4)
+private def regularizedFamily (d : α → β → ℕ) (w : ∀ i j, Fin (d i j) → Fin 4)
     (hd : ∀ i j, d i j ≤ q+1) (n : ℕ) (T : ℝ)
     (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (i : α) :
     C(Icc (0 : ℝ) T, β → SobolevSpace period 2) :=

@@ -1,8 +1,20 @@
-import Euler.TransverseFixedClassical
-import Euler.TransverseParameterRegularity
-import Euler.TimeLpAccelerationForcing
-import Euler.ContinuousAccelerationGevrey
-import Euler.TimeLpLinearity
+module
+
+public import Euler.TimeLpAccelerationForcing
+public import Euler.ContinuousAccelerationGevrey
+public import Euler.TransverseParameterRegularity
+public import Euler.TransverseFixedClassical
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TimeLpLinearity
+
+@[expose] public section
 
 /-!
 # Smooth dependence of the actual fixed-coordinate history

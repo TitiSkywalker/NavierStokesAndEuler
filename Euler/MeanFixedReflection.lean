@@ -1,4 +1,19 @@
-import Euler.MeanOperatorReflection
+module
+
+public import Euler.MeanOperatorReflection
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Reflection covariance of the full mean variational inverse
@@ -17,14 +32,14 @@ open Set MeasureTheory InnerProductSpace ContinuousLinearMap EulerMeanSolenoidal
   EulerMeanVariationalInverse EulerMeanFixedSpaceInverse EulerTimeH1OperatorProduct
   EulerCoerciveProjection
 
-private local instance : NormedAddCommGroup L2 := inferInstance
-private local instance : InnerProductSpace ℝ L2 := inferInstance
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanFixedReflection : NormedAddCommGroup L2 := inferInstance
+local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanFixedReflection : InnerProductSpace ℝ L2 := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleRealSolenoidalSpace_MeanFixedReflection : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleSolenoidalSpace_MeanFixedReflection : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunRealSpaceVolumeMemAddSubgroupL2TimeMeasureTimeLp_MeanFixedReflection (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2TimeMeasureTimeLp_MeanFixedReflection (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunRealSpaceVolumeMemAddSubgroupL2SubmoduleSolenoidalSpaceTimeMeasureTimeLp_MeanFixedReflection (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2SubmoduleSolenoidalSpaceTimeMeasureTimeLp_MeanFixedReflection (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (F F₁ H : C(Icc (0 : ℝ) T,L2 →L[ℝ] L2)) (M0 A : L2 →L[ℝ] L2) (L : ℝ)

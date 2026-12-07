@@ -1,5 +1,19 @@
-import Euler.PacketInitializedAllOrderBudget
-import Euler.PolynomialCostMajorant
+module
+
+public import Euler.PolynomialCostMajorant
+public import Euler.PacketInitializedAllOrderBudget
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A single explicit polynomial controls the five scalar costs used by
 the actual all-order packet correction. This is a uniform estimate on
@@ -17,10 +31,10 @@ open EulerPacketCorrectionConstants EulerPacketCorrectionCoefficients
   EulerPacketProfileRecursion EulerPacketShiftArithmetic EulerSmoothLimit
 open scoped BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
 
 variable (P : ℝ) [Fact (0 < P)]
 
@@ -135,7 +149,7 @@ theorem drift_mono {R H C X : ℝ} (hR : 0 ≤ R) (hH : 0 ≤ H) (hC : 0 ≤ C)
   unfold fixedVelocityGradeCost
   gcongr
 
-private theorem rawGrowth_mono {i m f t B M A0 A2 B0 B1 X Y0 Y1 : ℝ}
+theorem rawGrowth_mono {i m f t B M A0 A2 B0 B1 X Y0 Y1 : ℝ}
     (hi : 0 ≤ i) (_hm : 0 ≤ m) (hf : 0 ≤ f) (_ht : 0 ≤ t) (hB : 0 ≤ B) (hM : 0 ≤ M)
     (hA0 : 0 ≤ A0) (hA2 : 0 ≤ A2) (hB0 : 0 ≤ B0) (hB1 : 0 ≤ B1)
     (hiX : i ≤ X) (hmX : m ≤ X) (hfX : f ≤ X) (htX : t ≤ X) (hBX : B ≤ X)
@@ -155,7 +169,7 @@ private theorem rawGrowth_mono {i m f t B M A0 A2 B0 B1 X Y0 Y1 : ℝ}
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : EulerTransversePacketProvider.Data U) (Kc : CorrectionCoefficientBudget D P)
 
-private local instance : NormedAddCommGroup C(Set.Icc (0 : ℝ) D.T, Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup C(Set.Icc (0 : ℝ) D.T, Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
 
 theorem growth_eq_raw (R H C : ℝ) :
     growth D P Kc R H C = rawGrowth P D.inverseBound (inverseMetricBound D)

@@ -1,4 +1,8 @@
-import NavierStokes.CutStageEstimates
+module
+
+public import NavierStokes.CutStageEstimates
+
+@[expose] public section
 
 /-!
 # A common diagonal schedule with arbitrary additional finite tests

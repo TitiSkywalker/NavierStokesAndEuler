@@ -1,7 +1,11 @@
-import NavierStokes.R3.H3WeakStrong
-import NavierStokes.R3.H3CandidateStrong
-import NavierStokes.R3.H3PressureOrthogonality
-import NavierStokes.R3.CompactComparisonBounds
+module
+
+public import NavierStokes.R3.CompactComparisonBounds
+public import NavierStokes.R3.H3PressureOrthogonality
+public import NavierStokes.R3.H3CandidateStrong
+public import NavierStokes.R3.H3WeakStrong
+
+@[expose] public section
 
 noncomputable section
 
@@ -9,6 +13,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators InnerProductSpace
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators InnerProductSpace
 
 open ProblemStatement
 open NavierStokes.ProblemStatement (pressureGradient spatialDerivative coordinateVector)

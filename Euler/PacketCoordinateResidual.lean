@@ -1,6 +1,25 @@
-import Euler.PacketCoordinateJets
-import Euler.PacketCylinderPressureLocality
-import Mathlib.Tactic.Module
+module
+
+public import Euler.PacketCylinderPressureLocality
+public import Euler.PacketCoordinateJets
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.Module
+
+@[expose] public section
 
 /-! Exact coordinate normalization of the actual packet residual.  The
 linear, metric, and derivative-free quadratic coefficients are precisely
@@ -16,8 +35,8 @@ open Set ContinuousLinearMap InnerProductSpace EulerSmoothLimit
   EulerCylinderPathProduct
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
+local instance instNormedAddCommGroupSpace_PacketCoordinateResidual : NormedAddCommGroup Space := inferInstance
+local instance instNormedSpaceRealSpace_PacketCoordinateResidual : NormedSpace ℝ Space := inferInstance
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : Data U)

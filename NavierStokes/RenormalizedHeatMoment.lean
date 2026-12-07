@@ -1,10 +1,35 @@
-import NavierStokes.ParametricHeatTail
-import NavierStokes.ParametricRephase
-import NavierStokes.SimilarityProfile
-import NavierStokes.OutgoingDilation
-import NavierStokes.HeatedOutgoing
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.HeatedOutgoing
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import NavierStokes.OutgoingDilation
+public import NavierStokes.ParametricHeatTail
+public import NavierStokes.ParametricRephase
+
+@[expose] public section
 
 /-!
 # The renormalized angular moment and physical axial viscosity
@@ -20,8 +45,9 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 
 namespace NavierStokes.RenormalizedHeatMoment
+open scoped Topology ContDiff
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
 /-! ## Smooth integrals of locally uniformly supported differences -/

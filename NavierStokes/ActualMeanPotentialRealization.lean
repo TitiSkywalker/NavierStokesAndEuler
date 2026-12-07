@@ -1,7 +1,36 @@
-import NavierStokes.PhysicalMeanJetBounds
-import NavierStokes.OffplaneCorrectionExtensions
-import NavierStokes.CyclePhysicalPrefixes
-import NavierStokes.CorrectionInitialization
+module
+
+public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.CyclePhysicalPrefixes
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.OffplaneCorrectionExtensions
+
+@[expose] public section
 
 /-!
 # Actual Cartesian curls of the mean stream potentials

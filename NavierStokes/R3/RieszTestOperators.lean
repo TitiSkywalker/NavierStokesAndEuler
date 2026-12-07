@@ -1,9 +1,34 @@
-import NavierStokes.R3.RieszSymbolRegularity
-import NavierStokes.R3.RieszL2Bounds
-import NavierStokes.R3.SmoothSobolevL6
-import NavierStokes.R3.LpNormTools
-import NavierStokes.R3.FourierTestDerivatives
-import NavierStokes.R3.RieszLinearityDecay
+module
+
+public import NavierStokes.R3.LpNormTools
+public import NavierStokes.R3.FourierTestDerivatives
+public import NavierStokes.R3.SmoothSobolevL6
+public import NavierStokes.R3.RieszLinearityDecay
+public import NavierStokes.R3.RieszL2Bounds
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import NavierStokes.R3.RieszSymbolRegularity
+
+@[expose] public section
 
 /-!
 # Differential identities for the Riesz test operators
@@ -19,6 +44,7 @@ open MeasureTheory
 open scoped ContDiff FourierTransform RealInnerProductSpace BigOperators ENNReal
 
 namespace NavierStokesR3.RieszTestOperators
+open scoped ContDiff FourierTransform RealInnerProductSpace BigOperators ENNReal
 
 open ProblemStatement Comparison
 open HarmonicTestFunctionals
@@ -148,7 +174,7 @@ theorem norm_clm_le_sum_coordinate_norms {E : Type*} [NormedAddCommGroup E]
     _ = (∑ k : Fin 3, ‖A (NavierStokes.ProblemStatement.coordinateVector k)‖) * ‖v‖ := by
       rw [← Finset.mul_sum, mul_comm]
 
-private theorem memLp_partial_norm_sum (i j : Fin 3) (ψ : ComplexTest) :
+theorem memLp_partial_norm_sum (i j : Fin 3) (ψ : ComplexTest) :
     MemLp (fun x : Space => ∑ k : Fin 3,
       ‖Comparison.partialD k (rieszTest i j ψ) x‖) 2 volume := by
   exact MeasureTheory.memLp_finsetSum Finset.univ
@@ -164,7 +190,7 @@ theorem memLp_fderiv_rieszTest (i j : Fin 3) (ψ : ComplexTest) :
   filter_upwards with x
   exact norm_clm_le_sum_coordinate_norms (fderiv ℝ (rieszTest i j ψ) x)
 
-private theorem lpNorm_two_fin3_sum_le {E : Type*} [NormedAddCommGroup E]
+theorem lpNorm_two_fin3_sum_le {E : Type*} [NormedAddCommGroup E]
     (f : Fin 3 → Space → E) (hf : ∀ k, MemLp (f k) 2 volume) :
     comparisonLpNorm 2 (fun x => ∑ k : Fin 3, f k x) ≤ ∑ k : Fin 3, comparisonLpNorm 2 (f k) := by
   have h := (LpNormTools.lpNorm_add_le (by norm_num : (1 : ℝ≥0∞) ≤ 2)

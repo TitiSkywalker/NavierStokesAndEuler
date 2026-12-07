@@ -1,5 +1,18 @@
-import NavierStokes.BasePhaseGeometry
-import NavierStokes.LinearWaveBounds
+module
+
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.BasePhaseGeometry
+public import Aesop.BuiltinRules
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual primary material-phase defect

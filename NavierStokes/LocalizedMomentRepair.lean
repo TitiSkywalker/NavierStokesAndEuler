@@ -1,6 +1,28 @@
-import NavierStokes.SmoothCutoffs
-import NavierStokes.PowerMomentMatrix
-import NavierStokes.MomentRepair
+module
+
+public import NavierStokes.MomentRepair
+public import NavierStokes.PowerMomentMatrix
+public import NavierStokes.SmoothCutoffs
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+
+@[expose] public section
 
 /-!
 # Constructed smooth moment repairs
@@ -17,6 +39,7 @@ open scoped BigOperators ContDiff
 open Set Function MeasureTheory
 
 namespace NavierStokes.LocalizedMomentRepair
+open scoped BigOperators ContDiff
 
 def innerLower (l u : ℝ) : ℝ := (3 * l + u) / 4
 def innerUpper (l u : ℝ) : ℝ := (l + 3 * u) / 4

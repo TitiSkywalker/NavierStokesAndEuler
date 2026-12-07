@@ -1,10 +1,35 @@
-import Mathlib.Analysis.Normed.Operator.Prod
-import NavierStokes.FlatKernelBounds
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
+module
+
+public import NavierStokes.FlatKernelBounds
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.EReal.Inv
+
+@[expose] public section
 
 /-!
 # Joint parameter derivatives of the normalized flat kernel
@@ -19,10 +44,11 @@ open Set
 open scoped ContDiff BigOperators
 
 namespace NavierStokes.ParametricKernelBounds
+open scoped ContDiff BigOperators
 
 open FlatKernelBounds
 
-private theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   le_of_lt (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top n))
 
 /-- Combine finitely many polynomial bounds, allowing distinct initial constants and degrees. -/

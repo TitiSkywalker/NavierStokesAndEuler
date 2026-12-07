@@ -1,6 +1,19 @@
-import Euler.TimeLpAccelerationForcing
-import Euler.TimeLpGramSobolev
-import Euler.ParameterSobolevAcceleration
+module
+
+public import Euler.TimeLpAccelerationForcing
+public import Euler.ParameterSobolevAcceleration
+public import Euler.TimeLpGramSobolev
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Actual projected acceleration in the same fixed Sobolev word blocks. -/
 

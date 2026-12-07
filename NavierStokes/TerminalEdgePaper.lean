@@ -1,4 +1,8 @@
-import NavierStokes.TerminalEdgeFactor
+module
+
+public import NavierStokes.TerminalEdgeFactor
+
+@[expose] public section
 
 /-! The lower weighted estimate for the actual terminal stress. -/
 

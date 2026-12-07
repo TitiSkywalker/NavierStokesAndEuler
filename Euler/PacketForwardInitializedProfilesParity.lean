@@ -1,6 +1,19 @@
-import Euler.PacketForwardInitializedProfiles
-import Euler.PacketSourceParity
-import Euler.PacketTerminalAdmissible
+module
+
+public import Euler.PacketSourceParity
+public import Euler.PacketForwardInitializedProfiles
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.PacketTerminalAdmissible
+
+@[expose] public section
 
 /-! Reflection parity of every zero-history profile, derived from the
 literal terminal wave and the prescribed coefficient symmetries. -/

@@ -1,5 +1,23 @@
-import Euler.ComparatorSingularityNorms
-import Euler.OrdinaryEulerKineticEnergy
+module
+
+public import Euler.ComparatorSingularityNorms
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.OrdinaryEulerKineticEnergy
+
+@[expose] public section
 
 /-! The canonical maximal fields in the challenge's position-first, real-time
 convention. Extension by zero outside the lifespan has no role in the equation. -/
@@ -11,6 +29,7 @@ open Set Filter MeasureTheory InnerProductSpace EulerSmoothLimit EulerLpTranslat
 open scoped ENNReal Topology ContDiff
 
 namespace Euler.ComparatorBridge
+open scoped ENNReal Topology ContDiff
 
 variable {A : SmoothL2Field Space} (L : FiniteLifespan A)
 

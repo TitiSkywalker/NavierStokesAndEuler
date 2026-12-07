@@ -1,6 +1,26 @@
-import Euler.MeanBoundaryOperator
-import Euler.PacketCrossProduct
-import Mathlib.LinearAlgebra.Matrix.Adjugate
+module
+
+public import Euler.PacketCrossProduct
+public import Euler.MeanBoundaryOperator
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+
+@[expose] public section
 
 /-!
 The finite-dimensional algebra in the curl Piola identity.  Antisymmetrizing

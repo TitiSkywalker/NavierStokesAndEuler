@@ -1,6 +1,22 @@
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.ActualBaseVelocityBounds
-import NavierStokes.MixedFiniteBackground
+module
+
+public import NavierStokes.PhysicalStageBounds
+public import NavierStokes.ActualBaseVelocityBounds
+public import NavierStokes.MixedFiniteBackground
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Initial physical velocity bounds from the actual base and native data

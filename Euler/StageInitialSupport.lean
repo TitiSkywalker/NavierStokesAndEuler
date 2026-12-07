@@ -1,6 +1,21 @@
-import Euler.PacketInfiniteConstruction
-import Euler.PacketFirstStageSupport
-import Euler.CurlSupport
+module
+
+public import Euler.CurlSupport
+public import Euler.PacketFirstStageSupport
+public import Euler.PacketInfiniteConstruction
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Common initial support of every constructed packet stage

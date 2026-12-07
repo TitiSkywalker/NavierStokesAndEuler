@@ -1,4 +1,23 @@
-import NavierStokes.R3.ComparisonFourierSetup
+module
+
+public import NavierStokes.R3.ComparisonFourierSetup
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Spatial derivatives of Fourier test functions
@@ -15,6 +34,7 @@ open MeasureTheory
 open scoped BigOperators FourierTransform
 
 namespace NavierStokesR3.HarmonicTestFunctionals
+open scoped BigOperators FourierTransform
 
 open ProblemStatement Comparison
 
@@ -36,7 +56,7 @@ def laplacianCLM : ComplexTest →L[ℂ] ComplexTest :=
         (fun y => NavierStokes.PeriodicIntegration.spatialPartial i (ψ : Space → ℂ) y) x := by
   simp [laplacianCLM, partialCLM,
     NavierStokes.PeriodicIntegration.spatialPartial, SchwartzMap.lineDerivOp_apply_eq_fderiv]
-  rfl
+  all_goals rfl
 
 /-- Fourier transform of a coordinate derivative. -/
 theorem fourier_partialCLM_apply (i : Fin 3) (ψ : ComplexTest) (ξ : Space) :

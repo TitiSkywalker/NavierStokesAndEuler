@@ -1,5 +1,21 @@
-import Euler.SmoothFlowJets
-import Euler.GevreyFlowFinite
+module
+
+public import Euler.GevreyFlowFinite
+public import Euler.SmoothFlowJets
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Source-scale Gevrey bounds for the actual globally constructed Picard
 flow.  Only bounds on the given velocity jets and the small product BRT
@@ -12,6 +28,7 @@ open Set MeasureTheory
 open scoped ContDiff BoundedContinuousFunction Interval
 
 namespace EulerSmoothFlowGevrey
+open scoped ContDiff BoundedContinuousFunction Interval
 
 open EulerSmoothBanachFlow EulerGevreyFlowFinite EulerGevreyGeneratingDerivatives
   EulerVolterraConvolution
@@ -19,10 +36,10 @@ open EulerSmoothBanachFlow EulerGevreyFlowFinite EulerGevreyGeneratingDerivative
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   (T : ℝ) (hT : 0 ≤ T) (A : SmoothTimeField (Icc (0 : ℝ) T) E E)
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] E) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] E) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_euler_SmoothFlowGevrey (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_euler_SmoothFlowGevrey (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_euler_SmoothFlowGevrey (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_euler_SmoothFlowGevrey (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
 
 def velocityExtension (t : ℝ) (x : E) : E := A.field (projIcc 0 T hT t) x
 

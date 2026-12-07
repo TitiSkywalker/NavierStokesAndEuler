@@ -1,5 +1,18 @@
-import Euler.ParentStateGeometry
-import Euler.PacketChildFieldMatch
+module
+
+public import Euler.PacketChildFieldMatch
+public import Euler.ParentStateGeometry
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The physical increment between the actual packet states has exactly
 the normalized packet's gradient. At the fixed center this is the same

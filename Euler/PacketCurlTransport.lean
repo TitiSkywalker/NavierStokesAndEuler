@@ -1,6 +1,19 @@
-import Euler.FrameWronskian
-import Euler.CurlMatrixSymmetry
-import Euler.PacketPressureSymmetry
+module
+
+public import Euler.FrameWronskian
+public import Euler.CurlMatrixSymmetry
+public import Euler.PacketPressureSymmetry
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Zero initial vorticity remains zero along every genuine finite-stage
 particle trajectory. The proof uses the conserved antisymmetric pairing

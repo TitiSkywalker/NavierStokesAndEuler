@@ -1,5 +1,17 @@
-import Euler.PacketTailNormalization
-import Euler.PacketFiniteFrequencyBounds
+module
+
+public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketTailNormalization
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Inverse-frame normalized approximation bounds are independent of truncation length. -/
 

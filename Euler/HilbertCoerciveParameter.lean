@@ -1,4 +1,17 @@
-import Euler.TransverseVariationalOperator
+module
+
+public import Euler.TransverseVariationalOperator
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Parameter regularity of the genuinely constructed coercive inverse
@@ -13,6 +26,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerHilbertCoerciveParameter
+open scoped ContDiff
 
 open ContinuousLinearMap InnerProductSpace EulerCoerciveProjection EulerInverseRegularity
 

@@ -1,4 +1,16 @@
-import Euler.LpCylinderCoefficientTime
+module
+
+public import Euler.LpCylinderCoefficientTime
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine time derivatives for the full-cylinder rectangular products. -/
 
@@ -16,14 +28,14 @@ variable (P : ℝ) [Fact (0 < P)]
   (T : ℝ) (hT : 0 ≤ T)
   (A A₁ : C(Icc (0 : ℝ) T,Space →ᵇ E →L[ℝ] F))
 
-private local instance : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P E) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P E) := inferInstance
-private local instance : NormedAddCommGroup (CylinderL2 P F) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 P F) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LpCylinderFullTime : NormedAddCommGroup (E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LpCylinderFullTime : NormedSpace ℝ (E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_LpCylinderFullTime : NormedAddCommGroup (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_LpCylinderFullTime : NormedSpace ℝ (Space →ᵇ E →L[ℝ] F) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderFullTime : NormedAddCommGroup (CylinderL2 P E) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_LpCylinderFullTime : NormedSpace ℝ (CylinderL2 P E) := inferInstance
+local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderFullTime : NormedAddCommGroup (CylinderL2 P F) := inferInstance
+local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderFullTime : NormedSpace ℝ (CylinderL2 P F) := inferInstance
 
 variable
   (hA : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,

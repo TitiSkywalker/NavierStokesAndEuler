@@ -1,5 +1,15 @@
-import Euler.PacketPointJets
-import Euler.FiniteGradeAssembly
+module
+
+public import Euler.FiniteGradeAssembly
+public import Euler.PacketPointJets
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal packet sums and their genuine first derivatives match the graded assembly. -/
 

@@ -1,5 +1,17 @@
-import Euler.PacketInitializedInitialExact
-import Euler.LpSmoothField
+module
+
+public import Euler.PacketInitializedInitialExact
+public import Aesop.BuiltinRules
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.LpSmoothField
+
+@[expose] public section
 
 /-! Ordinary smooth square-integrable fields realizing both actual
 initial increments, with the same concrete high and mean functions. -/

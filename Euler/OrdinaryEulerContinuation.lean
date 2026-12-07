@@ -1,5 +1,26 @@
-import Euler.OrdinaryEulerLocalExistence
-import Euler.OrdinaryEulerConcatenation
+module
+
+public import Euler.OrdinaryEulerConcatenation
+public import Euler.OrdinaryEulerLocalExistence
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderNameHint
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine continuation of every closed smooth Euler evolution, and
 the resulting gradient blowup criterion at a finite maximal horizon. -/

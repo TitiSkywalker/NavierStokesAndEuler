@@ -1,6 +1,24 @@
-import Euler.WholeSpaceGaussianTimeKernel
-import Euler.WholeSpaceGaussianIntegration
-import Euler.WholeSpaceGaussianScale
+module
+
+public import Euler.WholeSpaceGaussianIntegration
+public import Euler.WholeSpaceGaussianScale
+public import Euler.WholeSpaceGaussianTimeKernel
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The true heat-time evolution of Gaussian averaging on ordinary space. -/
 

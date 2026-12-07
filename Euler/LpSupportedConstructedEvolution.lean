@@ -1,5 +1,14 @@
-import Euler.LpSupportedEvolution
-import Euler.LinearFundamentalPath
+module
+
+public import Euler.LinearFundamentalPath
+public import Euler.LpSupportedEvolution
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Constructed spatial L² evolution from the coefficient field alone
@@ -23,10 +32,10 @@ open scoped BoundedContinuousFunction
 variable {α V : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
   [SecondCountableTopology α] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
-private local instance : NormedRing (V →L[ℝ] V) := inferInstance
-private local instance : NormedAlgebra ℝ (V →L[ℝ] V) := inferInstance
-private local instance : NormedRing (Field (α := α) (V := V)) := inferInstance
-private local instance : NormedAlgebra ℝ (Field (α := α) (V := V)) := inferInstance
+local instance : NormedRing (V →L[ℝ] V) := inferInstance
+local instance : NormedAlgebra ℝ (V →L[ℝ] V) := inferInstance
+local instance : NormedRing (Field (α := α) (V := V)) := inferInstance
+local instance : NormedAlgebra ℝ (Field (α := α) (V := V)) := inferInstance
 
 variable (T : ℝ) (hT : 0 ≤ T) (B : C(Icc (0 : ℝ) T,Field (α := α) (V := V)))
 

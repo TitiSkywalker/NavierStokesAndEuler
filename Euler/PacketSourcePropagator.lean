@@ -1,7 +1,32 @@
-import Euler.PacketParentCoefficientBounds
-import Euler.SourceForwardCoefficient
-import Euler.LpSupportedConstructedEvolution
-import Euler.TransverseNormalResidual
+module
+
+public import Euler.LpSupportedConstructedEvolution
+public import Euler.PacketParentCoefficientBounds
+public import Euler.SourceForwardCoefficient
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.TransverseNormalResidual
+
+@[expose] public section
 
 /-! The constructed source coordinate propagator is an actual physical
 tangent solution after multiplication by F R.  Consequently a physical
@@ -21,15 +46,15 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-private local instance : NormedSpace ℝ U := inferInstance
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
-private local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedAlgebra ℝ (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
-private local instance : NormedAlgebra ℝ (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedSpace ℝ U := inferInstance
+local instance : NormedAddCommGroup Space := inferInstance
+local instance : NormedSpace ℝ Space := inferInstance
+local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
+local instance instNormedRingContinuousLinearMapRealId_euler_PacketSourcePropagator : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedAlgebra ℝ (U →L[ℝ] U) := inferInstance
+local instance instNormedRingBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketSourcePropagator : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedAlgebra ℝ (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 variable (D : Data U)
 

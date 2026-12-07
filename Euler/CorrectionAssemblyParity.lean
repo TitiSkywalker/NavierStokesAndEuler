@@ -1,5 +1,18 @@
-import Euler.InviscidCorrectionParity
-import Euler.CorrectionAssemblyRealizations
+module
+
+public import Euler.InviscidCorrectionParity
+public import Euler.CorrectionAssemblyRealizations
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Odd parity of the actual common correction and pressure assembled from finite genuine solutions. -/
 

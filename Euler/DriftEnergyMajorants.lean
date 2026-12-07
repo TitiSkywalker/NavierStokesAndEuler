@@ -1,6 +1,20 @@
-import Euler.CorrectionEnergyScalar
-import Euler.DriftCorrectionBudget
-import Euler.DriftEnergyConstants
+module
+
+public import Euler.DriftEnergyConstants
+public import Euler.DriftCorrectionBudget
+public import Euler.CorrectionEnergyScalar
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Continuous energy majorants that retain the actual small transport drift. -/
 

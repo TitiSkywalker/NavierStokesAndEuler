@@ -1,8 +1,30 @@
-import Euler.MeanPacketCylinderFields
-import Euler.CylinderSpatialMeanPath
-import Euler.ParameterWordRestriction
-import Euler.CylinderActionWords
-import Euler.PacketCylinderFieldBounds
+module
+
+public import Euler.ParameterWordRestriction
+public import Euler.CylinderActionWords
+public import Euler.CylinderSpatialMeanPath
+public import Euler.PacketCylinderFieldBounds
+public import Euler.MeanPacketCylinderFields
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Exact parameter restriction transfers the ordinary mean estimates to the
@@ -27,10 +49,10 @@ theorem spatialDirection_norm (i : Fin 4) : ‖spatialDirection i‖ ≤ 1 := by
 
 variable (P T : ℝ) [Fact (0 < P)]
 
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,L2) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,L2) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanCylinderWordBounds : NormedAddCommGroup C(Icc (0 : ℝ) T,L2) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanCylinderWordBounds : NormedSpace ℝ C(Icc (0 : ℝ) T,L2) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_MeanCylinderWordBounds : NormedAddCommGroup C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDomainVector3LiftMeasureMemAddSubgroupLiftL2_MeanCylinderWordBounds : NormedSpace ℝ C(Icc (0 : ℝ) T,LiftL2 P) := inferInstance
 
 theorem spatialEmbeddingPath_norm : ‖spatialEmbeddingPath P T‖ ≤ sqrt P := by
   apply opNorm_le_bound _ (sqrt_nonneg P)

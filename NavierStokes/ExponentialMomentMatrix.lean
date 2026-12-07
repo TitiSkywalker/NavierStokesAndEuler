@@ -1,4 +1,8 @@
-import NavierStokes.PowerMomentMatrix
+module
+
+public import NavierStokes.PowerMomentMatrix
+
+@[expose] public section
 
 /-!
 # Exponential moments on separated intervals
@@ -14,6 +18,7 @@ open MeasureTheory
 open scoped BigOperators
 
 namespace NavierStokes.ExponentialMomentMatrix
+open scoped BigOperators
 
 open PowerMomentMatrix
 

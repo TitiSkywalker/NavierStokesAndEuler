@@ -1,6 +1,25 @@
-import Euler.CoefficientPathOrbit
-import Euler.LpCylinderRectangular
-import Euler.AllOrderCorrectionData
+module
+
+public import Euler.CoefficientPathOrbit
+public import Euler.LpCylinderRectangular
+public import Euler.AllOrderCorrectionData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine bounded smooth cylinder coefficients and all their derivative
 jets are constructed from the actual coefficient translation orbit. -/
@@ -20,8 +39,8 @@ section General
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
 
 theorem cylinder_norm_iteratedFDeriv_le (P : ℝ) (A : C(K, Space →ᵇ V))
     (hA : ContDiff ℝ ∞ (translateCoefficientPath A))
@@ -65,10 +84,10 @@ theorem cylinder_fieldDerivative (P : ℝ) (A : C(K, Space →ᵇ V))
 
 end General
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CoefficientPathSmooth : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_CoefficientPathSmooth : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_CoefficientPathSmooth : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_CoefficientPathSmooth : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 section Basic
 

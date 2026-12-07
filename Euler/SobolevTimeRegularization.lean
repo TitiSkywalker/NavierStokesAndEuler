@@ -1,6 +1,10 @@
-import Euler.TimeLpStrongOperators
-import Euler.TimeLpMultiplier
-import Euler.HeatRegularizedPaths
+module
+
+public import Euler.TimeLpMultiplier
+public import Euler.TimeLpStrongOperators
+public import Euler.HeatRegularizedPaths
+
+@[expose] public section
 
 /-! Strong actual heat approximation and time-dependent operator commutators in Bochner Sobolev spaces. -/
 

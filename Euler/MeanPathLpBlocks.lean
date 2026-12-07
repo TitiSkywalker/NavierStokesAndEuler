@@ -1,6 +1,23 @@
-import Euler.MeanTimeContinuousTranslation
-import Euler.TimeLpLinearity
-import Euler.ParameterSobolevLinear
+module
+
+public import Euler.MeanTimeContinuousTranslation
+public import Euler.ParameterSobolevLinear
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.TimeLpLinearity
+
+@[expose] public section
 
 /-! Uniform-time spatial word bounds imply the genuine Bochner word bounds. -/
 

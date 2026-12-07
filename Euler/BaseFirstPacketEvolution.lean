@@ -1,6 +1,23 @@
-import Euler.BaseFirstPacketChoice
-import Euler.BasePacketFrameValues
-import Euler.ParentPacketStateGeometry
+module
+
+public import Euler.ParentPacketStateGeometry
+public import Euler.BasePacketFrameValues
+public import Euler.BaseFirstPacketChoice
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! The first constructed packet supplies the physical low bounds and
 the actual center expansion needed by the first normal stage. -/
@@ -22,7 +39,7 @@ variable {A : Parent} (S : SmoothState A) (H : LowBounds A)
   (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
 
 /-- Transfer the center error before specializing the parent to its concrete flow. -/
-private theorem forwardChild_center_error
+theorem forwardChild_center_error
     (Q : Budget period A.T_pos
       (forwardInitializedCorrectionData (A.meanData H) (A.transverseData m hm J support hSupport)
         rfl δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk))

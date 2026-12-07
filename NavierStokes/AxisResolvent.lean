@@ -1,9 +1,40 @@
-import NavierStokes.AxisCoefficientSpace
-import NavierStokes.AxisOperators
-import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.InfiniteSum.Ring
-import Mathlib.Tactic.GCongr
+module
+
+public import NavierStokes.AxisOperators
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Topology.Algebra.InfiniteSum.Ring
+public import NavierStokes.AxisCoefficientSpace
+
+@[expose] public section
 
 /-!
 # The natural-axis resolvent from factorial decay of radial shifts
@@ -20,9 +51,9 @@ namespace NavierStokes.AxisResolvent
 open scoped BigOperators Topology
 open Filter
 
-private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
+local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
     NormedAddCommGroup (AxisCoefficientSpace.AxisSpace I ε) := inferInstance
-private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
+local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
     NormedSpace ℝ (AxisCoefficientSpace.AxisSpace I ε) := inferInstance
 
 /-- The majorant produced by `k` applications of the regular radial inverse. -/

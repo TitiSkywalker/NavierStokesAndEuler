@@ -1,6 +1,21 @@
-import Euler.OrdinaryFieldAlgebra
-import Euler.OrdinaryWordBounds
-import Euler.OrdinaryH3Norms
+module
+
+public import Euler.OrdinaryFieldAlgebra
+public import Euler.OrdinaryH3Norms
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.OrdinaryWordBounds
+
+@[expose] public section
 
 /-! Literal scalar multiplication of smooth ordinary L² fields and all
 of their genuine spatial derivatives. -/

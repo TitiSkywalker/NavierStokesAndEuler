@@ -1,8 +1,30 @@
-import NavierStokes.ActualBaseResidual
-import NavierStokes.CorrectionInitialization
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualPrimaryCoherence
+module
+
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.ActualPrimaryCoherence
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualPrimaryBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.CorrectionInitialization
+
+@[expose] public section
 
 /-!
 # Mean estimates for the chosen initial primary family
@@ -490,7 +512,7 @@ theorem initialized_mean_bounds_of_rank (B N0 : ℕ) {sigma : ℝ}
     simp [State.reducedMeanResidual, initialAlias, VariableGaugeMean.temporalAliasState,
       VariableGaugeMean.pressureAliasState, initialized, GaugeInitialization.initializedBands,
       GaugeInitialization.retainPressureAlias]
-    rfl
+    all_goals rfl
   · apply MeanIncrementBounds.class_congr haxial
     intro n x hx
     change (initialized B N0).meanGoodResidual (ActualPrimary.commonContext B) n x 2 = _
@@ -498,7 +520,7 @@ theorem initialized_mean_bounds_of_rank (B N0 : ℕ) {sigma : ℝ}
       ActualPrimary.nominal ActualPrimary.standardRegion hx) 2]
     simp [State.reducedMeanResidual, initialAlias, VariableGaugeMean.pressureAliasState,
       initialized, GaugeInitialization.initializedBands, GaugeInitialization.retainPressureAlias]
-    rfl
+    all_goals rfl
 
 theorem initial_bounds_of_primaryData (B N0 : ℕ) (d : PrimaryData B N0)
     (htheta : MeanClass strip (3 / 2 - ChartScales.kappa)

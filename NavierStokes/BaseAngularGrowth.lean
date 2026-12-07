@@ -1,4 +1,17 @@
-import NavierStokes.FinalSlowBase
+module
+
+public import NavierStokes.FinalSlowBase
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Angular growth of the actual slow base
@@ -13,6 +26,7 @@ open Set
 open scoped Topology ContDiff
 
 namespace NavierStokes.BaseAngularGrowth
+open scoped Topology ContDiff
 
 open ProblemStatement
 

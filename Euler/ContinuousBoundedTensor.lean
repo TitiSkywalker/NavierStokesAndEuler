@@ -1,5 +1,22 @@
-import Euler.FinitePathTensor
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+
+public import Euler.FinitePathTensor
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+
+@[expose] public section
 
 /-! Transposing a tensor with continuous bounded path values gives an
 actual continuous path of bounded tensor fields. Finite coordinates prove
@@ -12,25 +29,26 @@ noncomputable section
 open scoped ContDiff BoundedContinuousFunction
 
 namespace EulerContinuousBoundedTensor
+open scoped ContDiff BoundedContinuousFunction
 
 variable {K X E V : Type*} [TopologicalSpace K] [CompactSpace K]
   [TopologicalSpace X]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
-private def coordinates (n : ℕ) :
+def coordinates (n : ℕ) :
     (E [×n]→L[ℝ] V) →L[ℝ] ((Fin n → Fin (Module.finrank ℝ E)) → V) :=
   ContinuousLinearMap.pi (fun w =>
     (ContinuousLinearMap.id ℝ (E [×n]→L[ℝ] V)).flipMultilinear
       (fun i => Module.finBasis ℝ E (w i)))
 
 omit [FiniteDimensional ℝ V] in
-private theorem coordinates_injective (n : ℕ) :
+theorem coordinates_injective (n : ℕ) :
     Function.Injective (coordinates (E := E) (V := V) n) := by
   intro A B h
   apply ContinuousMultilinearMap.toMultilinearMap_injective
@@ -38,16 +56,16 @@ private theorem coordinates_injective (n : ℕ) :
   intro w
   exact congrFun h w
 
-private def reassembly (n : ℕ) :
+def reassembly (n : ℕ) :
     ((Fin n → Fin (Module.finrank ℝ E)) → V) →L[ℝ] (E [×n]→L[ℝ] V) :=
   ((coordinates (E := E) (V := V) n).toLinearMap.leftInverse).toContinuousLinearMap
 
-private theorem reassembly_coordinates (n : ℕ) (A : E [×n]→L[ℝ] V) :
+theorem reassembly_coordinates (n : ℕ) (A : E [×n]→L[ℝ] V) :
     reassembly n (coordinates n A) = A :=
   LinearMap.leftInverse_apply_of_inj
     (LinearMap.ker_eq_bot.mpr (coordinates_injective n)) A
 
-private def tupleBounded {ι : Type*} [Fintype ι] :
+def tupleBounded {ι : Type*} [Fintype ι] :
     (ι → (X →ᵇ V)) →L[ℝ] (X →ᵇ (ι → V)) := by
   classical
   exact ∑ i : ι,
@@ -55,7 +73,7 @@ private def tupleBounded {ι : Type*} [Fintype ι] :
       (ContinuousLinearMap.proj i)
 
 omit [FiniteDimensional ℝ V] in
-private theorem tupleBounded_apply {ι : Type*} [Fintype ι]
+theorem tupleBounded_apply {ι : Type*} [Fintype ι]
     (u : ι → (X →ᵇ V)) (x : X) (i : ι) :
     tupleBounded u x i = u i x := by
   classical
@@ -89,10 +107,10 @@ omit [CompactSpace K] in
   rw [tensorPath_eq]
   rfl
 
-private local instance (n : ℕ) : NormedAddCommGroup (C(K, X →ᵇ (E [×n]→L[ℝ] V))) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (C(K, X →ᵇ (E [×n]→L[ℝ] V))) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] C(K, X →ᵇ V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] C(K, X →ᵇ V)) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (C(K, X →ᵇ (E [×n]→L[ℝ] V))) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (C(K, X →ᵇ (E [×n]→L[ℝ] V))) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] C(K, X →ᵇ V)) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] C(K, X →ᵇ V)) := inferInstance
 
 theorem tensorPath_norm_le (n : ℕ) (A : E [×n]→L[ℝ] C(K, X →ᵇ V)) :
     ‖tensorPath n A‖ ≤ ‖A‖ := by

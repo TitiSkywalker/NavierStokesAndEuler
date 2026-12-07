@@ -1,4 +1,9 @@
-import Euler.TransverseVariationalOperator
+module
+
+public import Euler.TransverseVariationalOperator
+public import Init.Core
+
+@[expose] public section
 
 /-!
 # Recovering the source's transverse coordinates

@@ -1,5 +1,19 @@
-import Euler.TransverseVariationalOperator
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.TransverseVariationalOperator
+public import Euler.TimeH1OperatorProduct
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Dependence of the actual Bochner multiplier on its coefficient
@@ -15,6 +29,7 @@ open scoped ContDiff
 
 
 namespace EulerTimeLpCoefficientMap
+open scoped ContDiff
 
 open Set MeasureTheory ContinuousLinearMap EulerTimeLp EulerTerminalTimePrimitive
   EulerVolterraConvolution EulerTimeH1OperatorProduct

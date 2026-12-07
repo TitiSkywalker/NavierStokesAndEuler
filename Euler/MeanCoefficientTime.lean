@@ -1,5 +1,22 @@
-import Euler.MeanCoefficientMultipliers
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.MeanCoefficientMultipliers
+public import Euler.TimeH1OperatorProduct
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Pointwise time differentiation of actual matrix fields yields differentiation
@@ -14,10 +31,10 @@ namespace EulerMeanCoefficients
 open MeasureTheory InnerProductSpace Set EulerSmoothLimit EulerMeanSolenoidal EulerVolterraConvolution
 open scoped BoundedContinuousFunction
 
-private local instance : NormedAddCommGroup Field := inferInstance
-private local instance : NormedSpace ℝ Field := inferInstance
-private local instance : NormedAddCommGroup (L2 →L[ℝ] L2) := inferInstance
-private local instance : NormedSpace ℝ (L2 →L[ℝ] L2) := inferInstance
+local instance instNormedAddCommGroupField_MeanCoefficientTime : NormedAddCommGroup Field := inferInstance
+local instance instNormedSpaceRealField_MeanCoefficientTime : NormedSpace ℝ Field := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanCoefficientTime : NormedAddCommGroup (L2 →L[ℝ] L2) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanCoefficientTime : NormedSpace ℝ (L2 →L[ℝ] L2) := inferInstance
 
 def operatorPath (T : ℝ) (A : C(Icc (0 : ℝ) T, Field)) :
     C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) :=

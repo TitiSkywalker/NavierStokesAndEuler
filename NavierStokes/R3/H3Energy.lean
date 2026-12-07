@@ -1,5 +1,9 @@
-import NavierStokes.R3.H3Transport
-import NavierStokes.R3.ComparisonGronwall
+module
+
+public import NavierStokes.R3.ComparisonGronwall
+public import NavierStokes.R3.H3Transport
+
+@[expose] public section
 
 /-! # Difference energy for ordinary H³ fields
 
@@ -13,6 +17,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology BigOperators InnerProductSpace
 
 namespace NavierStokesR3.H3Comparison
+open scoped ContDiff Topology BigOperators InnerProductSpace
 
 open NavierStokes.ProblemStatement
 

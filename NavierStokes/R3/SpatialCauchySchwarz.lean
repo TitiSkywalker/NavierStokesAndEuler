@@ -1,5 +1,9 @@
-import NavierStokes.R3.CompactEnergy
-import Mathlib.MeasureTheory.Function.L2Space
+module
+
+public import NavierStokes.R3.CompactEnergy
+public import Mathlib.MeasureTheory.Function.L2Space
+
+@[expose] public section
 
 /-!
 # Spatial Cauchy--Schwarz for the force work
@@ -14,6 +18,7 @@ open Set MeasureTheory
 open scoped InnerProductSpace
 
 namespace NavierStokesR3.CompactEnergy
+open scoped InnerProductSpace
 
 open NavierStokes.ProblemStatement
 

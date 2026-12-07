@@ -1,6 +1,26 @@
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.ActualCoreSupport
-import NavierStokes.ActualCarrierGeometry
+module
+
+public import NavierStokes.ActualCoreSupport
+public import NavierStokes.ActualParticularStageControls
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.ActualCarrierGeometry
+
+@[expose] public section
 
 /-!
 # Continuity on the actual finite tangent-copy intervals

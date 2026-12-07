@@ -1,4 +1,17 @@
-import Euler.TimeH1OperatorProduct
+module
+
+public import Euler.TimeH1OperatorProduct
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Operator products of genuine H¹ fields with arbitrary terminal trace

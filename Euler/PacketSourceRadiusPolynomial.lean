@@ -1,6 +1,24 @@
-import Euler.PacketInitializedRadiusPolynomial
-import Euler.PacketParentMeanBudget
-import Euler.ParentCoefficientPolynomial
+module
+
+public import Euler.ParentCoefficientPolynomial
+public import Euler.PacketInitializedRadiusPolynomial
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.PacketParentMeanBudget
+
+@[expose] public section
 
 /-! Polynomial control of the original source-solver radii, before the
 canonical primary/common enlargement. The boundary coefficient L is an

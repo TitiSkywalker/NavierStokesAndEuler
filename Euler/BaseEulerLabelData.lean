@@ -1,5 +1,17 @@
-import Euler.BaseEulerFlowL2
-import Euler.ParentPacketLabelData
+module
+
+public import Euler.BaseEulerFlowL2
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.ParentPacketLabelData
+
+@[expose] public section
 
 /-! The three actual base-flow fields satisfy the source's fixed-H6
 label bound with one explicit constant, independent of derivative order. -/
@@ -20,7 +32,7 @@ def labelCost : ℝ :=
     sobolevCoefficientRadius (Fin 3) L.velocityRadius +
     sobolevCoefficientRadius (Fin 3) L.accelerationRadius
 
-private theorem costs_nonneg :
+theorem costs_nonneg :
     0 ≤ sobolevCoefficientAmplitude (Fin 3) 6 L.velocityRadius (I.T*L.C) ∧
     0 ≤ sobolevCoefficientAmplitude (Fin 3) 6 L.velocityRadius L.C ∧
     0 ≤ sobolevCoefficientAmplitude (Fin 3) 6 L.accelerationRadius L.accelerationAmplitude ∧

@@ -1,4 +1,22 @@
-import NavierStokes.ActualCurrentParticularBounds
+module
+
+public import NavierStokes.ActualCurrentParticularBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Bounds on the open profile annulus extend to its closed edges while
 the physical similarity scale and the dyadic band remain fixed. -/
@@ -9,6 +27,7 @@ open Set Filter
 open scoped Topology ContDiff
 
 namespace NavierStokes.CurrentPhysicalRadialClosure
+open scoped Topology ContDiff
 
 open ProblemStatement PhysicalWaveSum ActualCurrentWaveSupport
 

@@ -1,10 +1,44 @@
-import NavierStokes.FlatPrimitive
-import NavierStokes.LocalizedMomentRepair
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Tactic.FinCases
+module
+
+public import NavierStokes.FlatPrimitive
+public import NavierStokes.LocalizedMomentRepair
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Core
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Fin
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.Tactic.Linarith.Preprocessing
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 /-!
 # Constructed outgoing profiles through the axial pulse
@@ -20,6 +54,7 @@ open Set Filter Function MeasureTheory
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.OutgoingSchedule
+open scoped Topology ContDiff BigOperators
 
 /-! ## The manuscript's smooth step -/
 
@@ -298,6 +333,7 @@ structure Parameters where
   wait_gt : 25 < wait
 
 namespace Parameters
+open scoped Topology ContDiff BigOperators
 
 def dropLength (c : Parameters) : ℝ := Real.exp c.m + 10
 def holdStart (c : Parameters) : ℝ := c.dropLength + 2

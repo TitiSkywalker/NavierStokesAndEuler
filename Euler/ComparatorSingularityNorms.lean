@@ -1,5 +1,22 @@
-import Euler.SolutionDefinitions
-import Euler.EulerSingularity
+module
+
+public import Euler.SolutionDefinitions
+public import Euler.EulerSingularity
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.RingTheory.DedekindDomain.Basic
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+
+@[expose] public section
 
 /-! The extended spatial suprema in the independent challenge agree with the
 ordinary development's bounded-function norms on every smooth Sobolev slice. -/
@@ -12,6 +29,7 @@ open Set MeasureTheory EulerSmoothLimit EulerLpTranslation
 open scoped ENNReal Topology ContDiff BoundedContinuousFunction
 
 namespace Euler.ComparatorBridge
+open scoped ENNReal Topology ContDiff BoundedContinuousFunction
 
 theorem vorticity_eq_vectorCurl (u : Space → Space) (hu : ContDiff ℝ ∞ u) :
     Euler.vorticity u = vectorCurl u := by

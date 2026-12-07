@@ -1,5 +1,21 @@
-import Euler.TransversePacketCorrectorOperator
-import Euler.PacketPotentialParity
+module
+
+public import Euler.PacketPotentialParity
+public import Euler.TransversePacketCorrectorOperator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal corrector preserves joint odd parity under the actual even inverse deformation. -/
 
@@ -11,7 +27,7 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerLiftedGradientSpace EulerPack
   EulerPacketPiola EulerPacketAngularPotential EulerCylinderSmoothOrbit
 open scoped ContDiff
 
-private theorem fderiv_of_even (f : LiftTangent → Space) (hf : ContDiff ℝ ∞ f)
+theorem fderiv_of_even (f : LiftTangent → Space) (hf : ContDiff ℝ ∞ f)
     (he : ∀ z, f (-z) = f z) (z : LiftTangent) : fderiv ℝ f (-z) = -fderiv ℝ f z := by
   have hd := ((hf.differentiable (by simp) (-z)).hasFDerivAt).comp z
     ((hasFDerivAt_id (𝕜 := ℝ) z).neg)

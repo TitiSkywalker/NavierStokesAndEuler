@@ -1,6 +1,31 @@
-import Euler.PacketPressureWitness
-import Euler.PacketGraphHessian
-import Euler.PacketRecursiveCancellation
+module
+
+public import Euler.PacketRecursiveCancellation
+public import Euler.PacketGraphHessian
+public import Euler.PacketPressureWitness
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The genuine physical pressure gradient has a finite covector
 expansion. The angular factor k shifts only the high-pressure series. -/

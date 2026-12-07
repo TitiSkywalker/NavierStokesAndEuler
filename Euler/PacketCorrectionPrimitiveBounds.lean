@@ -1,6 +1,22 @@
-import Euler.PacketCorrectionPrimitivePolynomial
-import Euler.PacketCorrectionMetricBounds
-import Euler.PacketParentCoefficientBounds
+module
+
+public import Euler.PacketParentCoefficientBounds
+public import Euler.PacketCorrectionPrimitivePolynomial
+public import Euler.PacketCorrectionMetricBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The polynomial primitive envelope applies to the constructed correction
 coefficients, using only the original deformation and inverse-deformation jets. -/

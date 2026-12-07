@@ -1,8 +1,36 @@
-import NavierStokes.LocalizedMomentRepair
-import NavierStokes.SmoothMomentRepair
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Tactic.FinCases
+module
+
+public import NavierStokes.LocalizedMomentRepair
+public import NavierStokes.SmoothMomentRepair
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # A pressure-neutral angular-moment reset
@@ -18,6 +46,7 @@ open Set Function Filter MeasureTheory
 open scoped BigOperators ContDiff Topology
 
 namespace NavierStokes.AngularMomentReset
+open scoped BigOperators ContDiff Topology
 
 abbrev Coeff := Fin 2 → ℝ
 
@@ -363,6 +392,7 @@ theorem sqrt_exp_half (y : ℝ) : Real.sqrt (Real.exp y) = Real.exp (y / 2) := b
   ring
 
 namespace ResetBranch
+open scoped BigOperators ContDiff Topology
 
 variable {lam : ℝ} (B : ResetBranch lam)
 

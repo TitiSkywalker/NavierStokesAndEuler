@@ -1,5 +1,21 @@
-import Euler.AllOrderCorrectionData
-import Euler.SobolevJointEvaluation
+module
+
+public import Euler.SobolevJointEvaluation
+public import Euler.AllOrderCorrectionData
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Canonical smooth pointwise representatives of any genuine all-order
 field tower. All spatial regularity follows from its actual Sobolev jets. -/

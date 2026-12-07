@@ -1,5 +1,28 @@
-import Euler.SourceCylinderDerivativeWeight
-import Euler.PacketMajorantShift
+module
+
+public import Euler.SourceCylinderDerivativeWeight
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketMajorantShift
+
+@[expose] public section
 
 /-!
 # Actual forward coordinate and time-derivative bounds at one radius
@@ -30,8 +53,8 @@ variable (P : ℝ) [Fact (0 < P)]
   (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
   (f : C(Icc (0 : ℝ) T,Supported P E S hS)) (a₀ : Supported P U S hS)
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance instNormedRingContinuousLinearMapRealId_euler_SourceCylinderDerivativeBounds : NormedRing (U →L[ℝ] U) := inferInstance
+local instance instNormedRingBoundedContinuousFunctionSpaceContinuousLinearMapRealId_SourceCylinderDerivativeBounds : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 theorem normalizedCoordinates_contDiff (hSc : IsCompact S)
     (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (includePath P S hS f)))

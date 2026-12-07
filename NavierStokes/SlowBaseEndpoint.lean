@@ -1,9 +1,37 @@
-import NavierStokes.EndpointCoordinates
-import NavierStokes.ModulatedExterior
-import NavierStokes.FinalSlowBase
-import NavierStokes.JointResidualLimits
-import NavierStokes.SpacetimeGluing
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+
+public import NavierStokes.JointResidualLimits
+public import NavierStokes.EndpointCoordinates
+public import NavierStokes.FinalSlowBase
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import NavierStokes.ModulatedExterior
+public import NavierStokes.SpacetimeGluing
+
+@[expose] public section
 
 /-!
 # Endpoint extensions of the actual summed slow base

@@ -1,5 +1,20 @@
-import Euler.SobolevParityOperators
-import Euler.EulerCorrectionEquation
+module
+
+public import Euler.SobolevParityOperators
+public import Euler.EulerCorrectionEquation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Joint odd symmetry of the actual correction source and its coercive pressure. -/
 

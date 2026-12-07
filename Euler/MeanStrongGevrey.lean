@@ -1,6 +1,19 @@
-import Euler.MeanAccelerationGevrey
-import Euler.MeanPhysicalTranslation
-import Euler.MeanContinuousVelocity
+module
+
+public import Euler.MeanContinuousVelocity
+public import Euler.MeanAccelerationGevrey
+public import Euler.MeanPhysicalTranslation
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # All-order estimates for the genuine strong mean fields

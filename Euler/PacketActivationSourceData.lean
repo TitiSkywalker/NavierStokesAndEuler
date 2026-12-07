@@ -1,5 +1,18 @@
-import Euler.PacketActivationRay
-import Euler.TransversePacketHistoryData
+module
+
+public import Euler.PacketActivationRay
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.TransversePacketHistoryData
+
+@[expose] public section
 
 /-! The source deformation can be equipped with the actual activation
 normal.  The new reference plane is the literal orthogonal complement,

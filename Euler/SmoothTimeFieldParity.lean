@@ -1,5 +1,19 @@
-import Euler.SmoothTimeFieldTimeJets
-import Mathlib.Algebra.Group.EvenFunction
+module
+
+public import Euler.SmoothTimeFieldTimeJets
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Group.EvenFunction
+
+@[expose] public section
 
 /-! Spatial derivatives and genuine within-time derivatives preserve
 the expected parity, including the closed interval's endpoints. -/

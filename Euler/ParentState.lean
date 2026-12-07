@@ -1,7 +1,20 @@
-import Euler.ParentEulerSobolevChild
-import Euler.ParentEulerParity
-import Euler.ParentEulerEndpoints
-import Euler.ParentPacketCorrectionParity
+module
+
+public import Euler.ParentPacketCorrectionParity
+public import Euler.ParentEulerParity
+public import Euler.ParentEulerEndpoints
+public import Euler.ParentEulerSobolevChild
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! The recursive physical state consists of the actual Euler solution,
 its all-order Sobolev fields, its particle-label bounds, and its symmetry.

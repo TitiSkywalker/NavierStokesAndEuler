@@ -1,5 +1,31 @@
-import Euler.SobolevInterpolation
-import Euler.VolterraConvolution
+module
+
+public import Euler.VolterraConvolution
+public import Euler.SobolevInterpolation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Actual uniform-in-time interpolation and its Cauchy consequence. -/
 
@@ -30,7 +56,7 @@ theorem cauchySeq_of_square_bound {E F : Type*} [NormedAddCommGroup E] [NormedAd
   nlinarith
 
 /-- Linear interpolation bounds transfer to differences using only the two state bounds. -/
-private theorem clm_difference_square_bound {V W : Type*}
+theorem clm_difference_square_bound {V W : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V]
     [NormedAddCommGroup W] [NormedSpace ℝ W]
     (A B : V →L[ℝ] W) (h : ∀ u, ‖A u‖^2 ≤ ‖B u‖*‖u‖)

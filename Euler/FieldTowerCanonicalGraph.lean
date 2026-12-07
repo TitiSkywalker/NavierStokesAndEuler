@@ -1,5 +1,17 @@
-import Euler.FieldTowerGraphDerivative
-import Euler.FieldTowerTimeRestriction
+module
+
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerTimeRestriction
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Canonical graph restrictions need no additional representative or
 regularity assumptions beyond the actual all-order tower. -/

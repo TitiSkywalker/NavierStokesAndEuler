@@ -1,4 +1,19 @@
-import Euler.PacketPressureJet
+module
+
+public import Euler.PacketPressureJet
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact residual expansion with genuine derivatives within the prescribed time interval. -/
 

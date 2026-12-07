@@ -1,6 +1,17 @@
-import Euler.MeanVariationalOperator
-import Euler.HilbertCoerciveTransport
-import Euler.OperatorGevreyCalculus
+module
+
+public import Euler.HilbertCoerciveTransport
+public import Euler.MeanVariationalOperator
+public import Euler.OperatorGevreyCalculus
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Polynomial factorial bounds for the full mean variational form

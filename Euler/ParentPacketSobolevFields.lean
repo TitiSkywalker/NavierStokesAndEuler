@@ -1,7 +1,23 @@
-import Euler.ParentPacketScaledBounds
-import Euler.ParentParticleInverse
-import Euler.PacketEulerianRegularity
-import Euler.SmoothL2ScalingContinuity
+module
+
+public import Euler.SmoothL2ScalingContinuity
+public import Euler.PacketEulerianRegularity
+public import Euler.ParentPacketScaledBounds
+public import Euler.ParentParticleInverse
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual physical L² fields of a packet over a parent. The genuine
 inverse and the proved parent label bound supply all reconstruction

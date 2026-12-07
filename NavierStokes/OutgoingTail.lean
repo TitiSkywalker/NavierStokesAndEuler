@@ -1,5 +1,31 @@
-import NavierStokes.OutgoingSchedule
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+
+public import NavierStokes.OutgoingSchedule
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.Analysis.Normed.Group.Bounded
+
+@[expose] public section
 
 /-!
 # Constructed flattening, release, and terminal power tail
@@ -17,6 +43,7 @@ open scoped Topology ContDiff
 open NavierStokes.OutgoingSchedule
 
 namespace NavierStokes.OutgoingTail
+open scoped Topology ContDiff
 
 /-! ## A proved, fixed bound on the actual step derivative -/
 
@@ -107,6 +134,7 @@ structure TailData where
   h_small : 2 * h < core.lam
 
 namespace TailData
+open scoped Topology ContDiff
 
 theorem h_lt_half (d : TailData) : d.h < 1 / 2 := by
   linarith [d.h_small, d.core.lam_lt]

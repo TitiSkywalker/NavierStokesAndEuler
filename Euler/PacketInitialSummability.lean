@@ -1,5 +1,16 @@
-import Euler.PacketInitialInput
-import Euler.PacketInitialScaleSummability
+module
+
+public import Euler.PacketInitialScaleSummability
+public import Euler.PacketInitialInput
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Source (22) for a sequence of the actual solved packet increments.
 Only the source parameter cap and literal scale identities are supplied;

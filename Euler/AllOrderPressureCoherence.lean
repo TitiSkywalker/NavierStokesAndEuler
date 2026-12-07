@@ -1,5 +1,9 @@
-import Euler.AllOrderLiftedCorrection
-import Euler.CorrectionSourceRestriction
+module
+
+public import Euler.AllOrderLiftedCorrection
+public import Euler.CorrectionSourceRestriction
+
+@[expose] public section
 
 /-! The actual nonlinear source and signed coercive pressure agree across the constructed Sobolev solutions. -/
 

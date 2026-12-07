@@ -1,9 +1,44 @@
-import NavierStokes.ProblemStatement
-import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import NavierStokes.ProblemStatement
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.MeasureTheory.Measure.Restrict
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.OuterMeasure.AE
+
+@[expose] public section
 
 /-!
 # Integration of periodic fields on the unit cube
@@ -19,6 +54,7 @@ open Set MeasureTheory Filter
 open scoped BigOperators ContDiff Topology
 
 namespace NavierStokes.PeriodicIntegration
+open scoped BigOperators ContDiff Topology
 
 open ProblemStatement
 
@@ -90,7 +126,7 @@ theorem cubeIntegral_mono_on_cube {f g : Space → ℝ} (hf : Continuous f) (hg 
   filter_upwards [ae_restrict_mem (show MeasurableSet cube from measurableSet_Icc)] with y hy
   exact hfg y hy
 
-private theorem insertNth_one_eq (i : Fin 3) (y : Fin 2 → ℝ) :
+theorem insertNth_one_eq (i : Fin 3) (y : Fin 2 → ℝ) :
     i.insertNth (1 : ℝ) y = (i.insertNth (0 : ℝ) y : Coords) + Pi.single i (1 : ℝ) := by
   ext k
   by_cases hk : k = i
@@ -99,7 +135,7 @@ private theorem insertNth_one_eq (i : Fin 3) (y : Fin 2 → ℝ) :
   · obtain ⟨l, rfl⟩ := Fin.exists_succAbove_eq hk
     simp
 
-private theorem coord_partial_eq {f : Space → ℝ} (hf : ContDiff ℝ 1 f)
+theorem coord_partial_eq {f : Space → ℝ} (hf : ContDiff ℝ 1 f)
     (i : Fin 3) (y : Coords) :
     fderiv ℝ (fun z : Coords => f (toSpace z)) y (Pi.single i 1) =
       spatialPartial i f (toSpace y) := by
@@ -185,7 +221,7 @@ theorem cubeIntegral_mul_partial {f g : Space → ℝ} (hf : ContDiff ℝ 1 f)
     (hg.continuous.fun_mul (continuous_partial hf i))] at hz
   exact eq_neg_of_add_eq_zero_left hz
 
-private theorem cube_subset_closure_interior : cube ⊆ closure (interior cube) := by
+theorem cube_subset_closure_interior : cube ⊆ closure (interior cube) := by
   have h : closure (interior cube) = cube := by
     simp only [cube, ← pi_univ_Icc, interior_pi_set (Set.toFinite univ), interior_Icc,
       closure_pi_set, Pi.zero_apply, Pi.one_apply, closure_Ioo (zero_ne_one : (0 : ℝ) ≠ 1)]
@@ -216,7 +252,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {I : Set ℝ} {F : ℝ × Space → E}
 
 omit [NormedSpace ℝ E] in
-private theorem continuous_space_slice
+theorem continuous_space_slice
     (hF : ContinuousOn F (I ×ˢ (univ : Set Space))) {t : ℝ} (ht : t ∈ I) :
     Continuous (fun x : Space => F (t, x)) := by
   rw [← continuousOn_univ]
@@ -224,14 +260,14 @@ private theorem continuous_space_slice
     (fun _ _ => ⟨ht, mem_univ _⟩)
 
 omit [NormedSpace ℝ E] in
-private theorem continuousOn_time_slice
+theorem continuousOn_time_slice
     (hF : ContinuousOn F (I ×ˢ (univ : Set Space))) (x : Space) :
     ContinuousOn (fun t : ℝ => F (t, x)) I :=
   hF.comp (continuous_id.prodMk continuous_const).continuousOn
     (fun _ ht => ⟨ht, mem_univ _⟩)
 
 omit [NormedSpace ℝ E] in
-private theorem continuousOn_time_cube
+theorem continuousOn_time_cube
     (hF : ContinuousOn F (I ×ˢ (univ : Set Space))) :
     ContinuousOn (fun z : ℝ × Coords => F (z.1, toSpace z.2)) (I ×ˢ cube) :=
   hF.comp (continuous_fst.prodMk (toSpace.continuous.comp continuous_snd)).continuousOn

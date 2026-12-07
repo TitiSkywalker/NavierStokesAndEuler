@@ -1,5 +1,9 @@
-import NavierStokes.R3.H3CompactCurve
-import NavierStokes.R3.H3StrongSolution
+module
+
+public import NavierStokes.R3.H3CompactCurve
+public import NavierStokes.R3.H3StrongSolution
+
+@[expose] public section
 
 /-! # Whole-space H³ blowup and the exclusion of H³ continuation
 
@@ -13,6 +17,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff Topology
 
 namespace NavierStokesR3.H3Embedding
+open scoped ContDiff Topology
 
 open ProblemStatement H3Comparison
 open NavierStokes.PeriodicUniqueness (slab spatial_smooth)

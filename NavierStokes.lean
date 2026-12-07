@@ -1,2 +1,4 @@
-import NavierStokes.ComparatorSolution
-import NavierStokes.PaperResults
+module
+
+public import NavierStokes.ComparatorSolution
+public import NavierStokes.PaperResults

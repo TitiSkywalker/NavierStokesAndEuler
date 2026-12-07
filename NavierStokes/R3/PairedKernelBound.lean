@@ -1,8 +1,26 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+
+public import NavierStokes.R3.ComparisonSetup
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 /-!
 # An integrable majorant for the paired commutator kernel
@@ -21,17 +39,18 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace NavierStokesR3.PairedKernelBound
+open scoped ENNReal
 
 open ProblemStatement Comparison
 
-private theorem measurePreserving_reflect_translate (x : Space) :
+theorem measurePreserving_reflect_translate (x : Space) :
     MeasurePreserving (fun y : Space => x - y) volume volume := by
   have hneg : MeasurePreserving (fun y : Space => -y) volume volume :=
     (LinearIsometryEquiv.neg ℝ : Space ≃ₗᵢ[ℝ] Space).measurePreserving
   simpa only [Function.comp_def, sub_eq_add_neg] using
     (measurePreserving_add_left volume x).comp hneg
 
-private instance fourThirds_four_holder :
+instance fourThirds_four_holder :
     ENNReal.HolderTriple (4 / 3 : ℝ≥0∞) 4 1 where
   inv_add_inv_eq_inv := by
     rw [ENNReal.inv_div (Or.inl (by norm_num)) (Or.inl (by norm_num))]

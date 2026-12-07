@@ -1,6 +1,35 @@
-import Euler.PacketPrimaryGradeBounds
-import Euler.PacketCylinderScalarGradientWeight
-import Euler.PacketScalarPressureGradient
+module
+
+public import Euler.PacketPrimaryGradeBounds
+public import Euler.PacketScalarPressureGradient
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Euler.PacketCylinderScalarGradientWeight
+
+@[expose] public section
 
 /-! Retain the actual scalar angular pressure in the quantitative grade
 bounds. Its norm-one embedding supplies genuine vector-valued Sobolev

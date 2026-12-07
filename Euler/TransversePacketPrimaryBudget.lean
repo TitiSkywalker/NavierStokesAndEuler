@@ -1,5 +1,15 @@
-import Euler.TransversePacketBudget
-import Euler.CylinderEndpointBounds
+module
+
+public import Euler.CylinderEndpointBounds
+public import Euler.TransversePacketBudget
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Additional source-only radius guards for the primary endpoint history.

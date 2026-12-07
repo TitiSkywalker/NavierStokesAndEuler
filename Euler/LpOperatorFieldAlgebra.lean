@@ -1,5 +1,23 @@
-import Euler.LpOperatorFieldPath
-import Euler.BoundedFieldCalculus
+module
+
+public import Euler.LpOperatorFieldPath
+public import Euler.BoundedFieldCalculus
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Algebra and coercivity of actual full-space L² multipliers

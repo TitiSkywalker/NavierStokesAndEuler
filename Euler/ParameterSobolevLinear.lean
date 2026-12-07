@@ -1,4 +1,15 @@
-import Euler.ParameterSobolevBlocks
+module
+
+public import Euler.ParameterSobolevBlocks
+public import Init.Coe
+public import Init.Core
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Fixed bounded maps preserve the actual fixed-Sobolev external word sums. -/
 

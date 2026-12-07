@@ -1,4 +1,18 @@
-import Euler.PacketCylinderFieldAlgebra
+module
+
+public import Euler.PacketCylinderFieldAlgebra
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Genuine within-interval time derivatives commute with the finite packet algebra. -/
 

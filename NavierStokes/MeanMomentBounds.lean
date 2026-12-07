@@ -1,7 +1,28 @@
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.PressureStream
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.IntegratedMeanBalances
+module
+
+public import NavierStokes.IntegratedMeanBalances
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import NavierStokes.PressureStream
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.WeightedRadialPrimitive
+
+@[expose] public section
 
 /-!
 # Actual slow moments of flat weighted mean fields

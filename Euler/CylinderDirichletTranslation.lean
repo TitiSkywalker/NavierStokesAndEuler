@@ -1,5 +1,18 @@
-import Euler.CylinderDirichletNaturality
-import Euler.MeanCoefficientPath
+module
+
+public import Euler.CylinderDirichletNaturality
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.MeanCoefficientPath
+
+@[expose] public section
 
 /-! The actual history solve commutes with all mixed spatial/angular translations. -/
 

@@ -1,7 +1,28 @@
-import Euler.ParentLagrangianEuler
-import Euler.PhysicalChildPacketMatch
-import Euler.SmoothTimeFieldSecondJoint
-import Euler.SmoothFlowJoint
+module
+
+public import Euler.SmoothTimeFieldSecondJoint
+public import Euler.ParentLagrangianEuler
+public import Euler.PhysicalChildPacketMatch
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.SmoothFlowJoint
+
+@[expose] public section
 
 /-! The actual normalized parent coordinates used by the packet. Joint
 regularity, the frame, and inverse regularity are derived from the parent
@@ -16,10 +37,10 @@ open scoped ContDiff Topology
 
 variable (A : EulerParentPacketFrames.Parent)
 
-private local instance : NormedAddCommGroup Space := inferInstance
-private local instance : NormedSpace ℝ Space := inferInstance
-private local instance : NormedAddCommGroup (ℝ × Space) := inferInstance
-private local instance : NormedSpace ℝ (ℝ × Space) := inferInstance
+local instance instNormedAddCommGroupSpace_ParentNormalizedGeometry : NormedAddCommGroup Space := inferInstance
+local instance instNormedSpaceRealSpace_ParentNormalizedGeometry : NormedSpace ℝ Space := inferInstance
+local instance : NormedAddCommGroup (ℝ × Space) := inferInstance
+local instance : NormedSpace ℝ (ℝ × Space) := inferInstance
 
 def packetPosition (q : ℝ × Space) : Space :=
   A.ell⁻¹ • A.realPosition q.1 (A.ell • q.2)

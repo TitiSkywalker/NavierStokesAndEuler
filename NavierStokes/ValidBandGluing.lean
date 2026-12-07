@@ -1,4 +1,16 @@
-import NavierStokes.SpatialCurl
+module
+
+public import NavierStokes.SpatialCurl
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # A representative on the union of valid open charts

@@ -1,4 +1,23 @@
-import Euler.LpSmoothFamily
+module
+
+public import Euler.LpSmoothFamily
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! All-order L² parameter regularity with the original square-integrable derivative bounds. -/
 
@@ -16,7 +35,7 @@ variable {X : Type u} [MeasurableSpace X] {μ : Measure X} {P : Type}
   [NormedAddCommGroup P] [NormedSpace ℝ P] {V : Type w}
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private theorem contDiff_value_nat_aux (n : ℕ) :
+theorem contDiff_value_nat_aux (n : ℕ) :
     ∀ (V : Type w) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothFamily μ P V),
       ContDiff ℝ n A.value := by
   induction n with

@@ -1,8 +1,18 @@
-import Euler.SmoothTimeFieldPrecomp
-import Euler.SmoothTimeFieldLinear
-import Euler.SmoothFlowTimeGevrey
-import Euler.SmoothFlowVolume
-import Euler.SmoothFlowAcceleration
+module
+
+public import Euler.SmoothTimeFieldLinear
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.SmoothFlowAcceleration
+public import Euler.SmoothFlowVolume
+public import Euler.SmoothFlowTimeGevrey
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! A physical label dilation of a smooth velocity has the conjugate
 actual flow. Displacement, material velocity and material acceleration

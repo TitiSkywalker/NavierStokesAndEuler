@@ -1,5 +1,22 @@
-import Euler.ParentPacketLabelData
-import Euler.SmoothL2GevreyCalculus
+module
+
+public import Euler.ParentPacketLabelData
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.SmoothL2GevreyCalculus
+
+@[expose] public section
 
 /-! Keeping the physical label scale in the coefficient bounds gives one
 factor ell for each normalized spatial derivative. This factor is needed

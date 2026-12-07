@@ -1,5 +1,18 @@
-import Euler.ChildParticleFieldBounds
-import Euler.PhysicalGraphFlowSupBounds
+module
+
+public import Euler.ChildParticleFieldBounds
+public import Euler.PhysicalGraphFlowSupBounds
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Applying the child composition estimate to the actual physical
 graph flow. The input fields are the concrete displacement, velocity and

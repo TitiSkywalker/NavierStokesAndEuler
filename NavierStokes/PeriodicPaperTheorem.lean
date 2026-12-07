@@ -1,10 +1,27 @@
-import NavierStokes.PeriodicPaperSupport
-import NavierStokes.PeriodicPaperScalingSupport
-import NavierStokes.R3.ParabolicScaling
-import NavierStokes.R3.Theorem
-import NavierStokes.PeriodizePDE
-import NavierStokes.PeriodicViscosity
-import NavierStokes.CandidateConsequences
+module
+
+public import NavierStokes.PeriodizePDE
+public import NavierStokes.PeriodicViscosity
+public import NavierStokes.PeriodicPaperScalingSupport
+public import NavierStokes.R3.ParabolicScaling
+public import NavierStokes.R3.Theorem
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import NavierStokes.CandidateConsequences
+public import NavierStokes.PeriodicPaperSupport
+
+@[expose] public section
 
 /-!
 # The full periodic corollary of the paper

@@ -1,5 +1,20 @@
-import Euler.SourceCylinderRegularity
-import Euler.SourceNormalCoefficient
+module
+
+public import Euler.SourceNormalCoefficient
+public import Euler.SourceCylinderRegularity
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual scalar pressure source on cylinder L²

@@ -1,4 +1,26 @@
-import NavierStokes.HeatSwitchCone
+module
+
+public import NavierStokes.HeatSwitchCone
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+
+@[expose] public section
 
 /-!
 # Derivatives of the actual compensated heat histories
@@ -16,6 +38,7 @@ open NavierStokes.OutgoingProfile (Profile)
 open NavierStokes.HeatSwitchCone
 
 namespace NavierStokes.HeatSwitchHistoryDerivatives
+open scoped ContDiff Topology
 
 noncomputable def interiorDomain : ProfileHistories.RadialDomain where
   carrier := univ ×ˢ Ioo (-1) 1

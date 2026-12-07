@@ -1,5 +1,10 @@
-import NavierStokes.SharpPhysicalLogBounds
-import NavierStokes.MixedFiniteBackground
+module
+
+public import NavierStokes.SharpPhysicalLogBounds
+public import NavierStokes.MixedFiniteBackground
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 

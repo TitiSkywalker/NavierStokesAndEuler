@@ -1,4 +1,29 @@
-import Euler.PacketSourceParameterScales
+module
+
+public import Euler.PacketSourceParameterScales
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+
+@[expose] public section
 
 /-! The two literal initial-increment majorants are summable on the
 source scale sequence. The mean retains its full inverse-frequency square. -/

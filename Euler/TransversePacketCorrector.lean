@@ -1,7 +1,22 @@
-import Euler.TransversePacketTimeData
-import Euler.TransversePacketProvider
-import Euler.CylinderSlowCurlTime
-import Euler.CylinderPotentialTime
+module
+
+public import Euler.CylinderSlowCurlTime
+public import Euler.TransversePacketTimeData
+public import Euler.TransversePacketProvider
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.CylinderPotentialTime
+
+@[expose] public section
 
 /-! The potential and slow curl of the actual transverse solution, with their genuine time derivatives. -/
 
@@ -18,12 +33,12 @@ namespace Data
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] (D : Data U)
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup PotentialField := inferInstance
-private local instance : NormedSpace ℝ PotentialField := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_TransversePacketCorrector : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_TransversePacketCorrector : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupPotentialField_TransversePacketCorrector : NormedAddCommGroup PotentialField := inferInstance
+local instance instNormedSpaceRealPotentialField_TransversePacketCorrector : NormedSpace ℝ PotentialField := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatTPotentialField_TransversePacketCorrector : NormedAddCommGroup C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatTPotentialField_TransversePacketCorrector : NormedSpace ℝ C(Icc (0 : ℝ) D.T,PotentialField) := inferInstance
 
 abbrev potentialCoefficientPath :=
   potentialCoefficient D.normal D.normalLower D.normalLower_pos D.normal_lower
@@ -47,12 +62,12 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
 
-private local instance : NormedAddCommGroup (LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ (LiftL2 P) := inferInstance
-private local instance : NormedAddCommGroup (Supported P Space D.support D.support_measurable) := inferInstance
-private local instance : NormedSpace ℝ (Supported P Space D.support D.support_measurable) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,LiftL2 P) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,LiftL2 P) := inferInstance
+local instance : NormedAddCommGroup (LiftL2 P) := inferInstance
+local instance : NormedSpace ℝ (LiftL2 P) := inferInstance
+local instance : NormedAddCommGroup (Supported P Space D.support D.support_measurable) := inferInstance
+local instance : NormedSpace ℝ (Supported P Space D.support D.support_measurable) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,LiftL2 P) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,LiftL2 P) := inferInstance
 
 abbrev fullVelocityPath := includePath P D.support D.support_measurable (G.velocityPath I)
 abbrev fullDerivativePath := includePath P D.support D.support_measurable (G.derivativePath I)

@@ -1,6 +1,16 @@
-import Euler.PacketInitializedProfiles
-import Euler.PacketPrimarySourceParity
-import Euler.PacketJoinedSourceProfiles
+module
+
+public import Euler.PacketPrimarySourceParity
+public import Euler.PacketInitializedProfiles
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketJoinedSourceProfiles
+
+@[expose] public section
 
 /-! Every initialized profile inherits reflection parity from the actual
 terminal wave and the prescribed source coefficient symmetries. -/

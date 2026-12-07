@@ -1,6 +1,30 @@
-import Euler.ParentParticleInverse
-import Euler.SmoothFlowDeformation
-import Euler.SmoothTimeFieldRestriction
+module
+
+public import Euler.ParentParticleInverse
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+public import Euler.SmoothFlowDeformation
+public import Euler.SmoothTimeFieldRestriction
+
+@[expose] public section
 
 /-! The genuine ordinary flow of a smooth divergence-free velocity gives
 the first parent particle data. Its horizon can be shortened by an explicit
@@ -14,10 +38,10 @@ open Set MeasureTheory EulerSmoothLimit EulerSmoothBanachFlow
   EulerParentPacketFrames EulerVolterraConvolution EulerTimeIntervalRestriction
 open scoped ContDiff BoundedContinuousFunction
 
-private local instance (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] Space) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFinSpace_BaseEulerParent (n : ℕ) : NormedAddCommGroup (Space [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFinSpace_BaseEulerParent (n : ℕ) : NormedSpace ℝ (Space [×n]→L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousMultilinearMapRealFin_BaseEulerParent (n : ℕ) : NormedAddCommGroup (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousMultilinearMapFin_BaseEulerParent (n : ℕ) : NormedSpace ℝ (Space →ᵇ (Space [×n]→L[ℝ] Space)) := inferInstance
 
 structure Input where
   T : ℝ

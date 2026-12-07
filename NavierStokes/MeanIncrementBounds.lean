@@ -1,7 +1,35 @@
-import NavierStokes.MeanResidual
-import NavierStokes.WeightedClasses
-import NavierStokes.PressureStream
-import NavierStokes.MeanMomentBounds
+module
+
+public import NavierStokes.MeanResidual
+public import NavierStokes.MeanMomentBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import NavierStokes.PressureStream
+public import NavierStokes.WeightedClasses
+
+@[expose] public section
 
 /-!
 # Changes of the literal mean equations under an actual mean increment
@@ -957,12 +985,12 @@ section PhysicalIdentification
 
 open ProblemStatement
 
-noncomputable def physicalField (f : MeanResidual.Scalar) : Field SpaceTime := fun _ => f
+private noncomputable def physicalField (f : MeanResidual.Scalar) : Field SpaceTime := fun _ => f
 
-noncomputable def physicalTriple (b : MeanResidual.Components) : Triple SpaceTime :=
+private noncomputable def physicalTriple (b : MeanResidual.Components) : Triple SpaceTime :=
   ⟨physicalField (b 0), physicalField (b 1), physicalField (b 2)⟩
 
-noncomputable def physicalCovariance (w : MeanResidual.Components) :
+private noncomputable def physicalCovariance (w : MeanResidual.Components) :
     Fin 3 → Fin 3 → Field SpaceTime := fun i j => physicalField (MeanResidual.covariance w i j)
 
 private theorem physical_thetaRadial (b m w : MeanResidual.Components) :

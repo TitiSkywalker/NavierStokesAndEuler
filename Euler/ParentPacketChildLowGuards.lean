@@ -1,5 +1,18 @@
-import Euler.ParentPacketInitialLowBounds
-import Euler.ParentEulerChild
+module
+
+public import Euler.ParentEulerChild
+public import Euler.ParentPacketInitialLowBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The next packet's localized lower initial-gradient bounds and upper
 pressure bound are consequences of the exact physical estimates. The

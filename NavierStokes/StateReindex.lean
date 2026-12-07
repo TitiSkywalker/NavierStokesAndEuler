@@ -1,6 +1,30 @@
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.HarmonicResidual
-import NavierStokes.LiftedMeanResidual
+module
+
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.HarmonicResidual
+public import NavierStokes.LiftedMeanResidual
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Isometric reindexing of the actual correction state
@@ -362,6 +386,8 @@ theorem residualBlock_pull (e : D ≃ₗᵢ[ℝ] E)
   · funext n
     rw [ofBlock_pull, contextFrame_pull, contextBase_pull, stateMean_pull, labelWaveResidual_pull]
     rfl
+  · ext j x
+    simp [HarmonicResidual.residualBlock]
 
 /-! ## The full differential residual -/
 

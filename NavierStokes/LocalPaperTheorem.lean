@@ -1,10 +1,26 @@
-import NavierStokes.LocalPotentialRebundle
-import NavierStokes.LocalResidualFlatness
-import NavierStokes.LocalScheduleWitness
-import NavierStokes.LocalScheduleAngular
-import NavierStokes.LocalScaleApproach
-import NavierStokes.LocalJetBounds
-import NavierStokes.LocalPaperDomain
+module
+
+public import NavierStokes.LocalScaleApproach
+public import NavierStokes.LocalJetBounds
+public import NavierStokes.LocalResidualFlatness
+public import NavierStokes.LocalScheduleAngular
+public import NavierStokes.LocalScheduleWitness
+public import NavierStokes.LocalPaperDomain
+public import NavierStokes.LocalPotentialRebundle
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # The local theorem, with all conclusions for the same fields

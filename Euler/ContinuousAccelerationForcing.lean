@@ -1,4 +1,12 @@
-import Euler.ContinuousPathComposition
+module
+
+public import Euler.ContinuousPathComposition
+public import Init.Data.Nat.Basic
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 # Actual continuous-time acceleration forcing

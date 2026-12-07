@@ -1,5 +1,19 @@
-import Euler.SmoothTimeFieldJoint
-import Mathlib.Analysis.Calculus.ContDiff.Basic
+module
+
+public import Euler.SmoothTimeFieldJoint
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+
+@[expose] public section
 
 /-! Genuine linear restriction of smooth coefficient fields, including
 the exact spatial tensors and preservation of actual time derivatives. -/
@@ -12,20 +26,21 @@ open scoped ContDiff BoundedContinuousFunction BigOperators
 universe u
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction BigOperators
 
 variable {K E F V : Type u} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (F [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (F [×n]→L[ℝ] V) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (F →ᵇ (F [×n]→L[ℝ] V)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (F →ᵇ (F [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeFieldPrecomp (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeFieldPrecomp (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_1_SmoothTimeFieldPrecomp (n : ℕ) : NormedAddCommGroup (F [×n]→L[ℝ] V) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_1_SmoothTimeFieldPrecomp (n : ℕ) : NormedSpace ℝ (F [×n]→L[ℝ] V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_SmoothTimeFieldPrecomp (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_SmoothTimeFieldPrecomp (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_1_SmoothTimeFieldPrecomp (n : ℕ) : NormedAddCommGroup (F →ᵇ (F [×n]→L[ℝ] V)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_1_SmoothTimeFieldPrecomp (n : ℕ) : NormedSpace ℝ (F →ᵇ (F [×n]→L[ℝ] V)) := inferInstance
 
 def precompLinear (A : SmoothTimeField K E V) (L : F →L[ℝ] E) :
     SmoothTimeField K F V where
@@ -63,6 +78,7 @@ theorem precompLinear_jet_norm_le (A : SmoothTimeField K E V) (L : F →L[ℝ] E
 end SmoothTimeField
 
 namespace SmoothTimeField
+open scoped ContDiff BoundedContinuousFunction BigOperators
 
 open Set
 

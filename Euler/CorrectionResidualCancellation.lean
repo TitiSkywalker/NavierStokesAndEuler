@@ -1,4 +1,18 @@
-import Euler.InviscidSobolevEvolution
+module
+
+public import Euler.InviscidSobolevEvolution
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Adding the actual correction removes a genuine approximate-solution residual. -/
 

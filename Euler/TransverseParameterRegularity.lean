@@ -1,7 +1,19 @@
-import Euler.TransverseFixedSpaceInverse
-import Euler.TimeLpCoefficientMap
-import Euler.HilbertCoerciveParameter
-import Euler.TransverseGramInverse
+module
+
+public import Euler.HilbertCoerciveParameter
+public import Euler.TimeLpCoefficientMap
+public import Euler.TransverseFixedSpaceInverse
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TransverseGramInverse
+
+@[expose] public section
 
 /-!
 # Actual all-order parameter regularity of the transverse inverse
@@ -17,6 +29,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerTransverseParameterRegularity
+open scoped ContDiff
 
 open Set InnerProductSpace ContinuousLinearMap
   EulerTimeLp EulerTerminalTimePrimitive EulerVolterraConvolution

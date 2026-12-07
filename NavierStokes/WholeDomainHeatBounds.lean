@@ -1,5 +1,13 @@
-import NavierStokes.WholeDomainHeatScaling
-import NavierStokes.WholeDomainHeatCompact
+module
+
+public import NavierStokes.WholeDomainHeatCompact
+public import NavierStokes.WholeDomainHeatScaling
+public import Init.Coe
+public import Init.Data.Cast
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! # Whole-domain jet bounds for the actual exterior heat fields
 
@@ -14,6 +22,7 @@ open Set Filter Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.WholeDomainHeatBounds
+open scoped Topology ContDiff BigOperators
 
 open ProblemStatement PhysicalWaveSum
 

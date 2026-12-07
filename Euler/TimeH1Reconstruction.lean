@@ -1,6 +1,28 @@
-import Euler.TimeH1PointwiseBounds
-import Euler.TimeWeakDerivative
-import Euler.TimeLpCoefficientGevrey
+module
+
+public import Euler.TimeH1PointwiseBounds
+public import Euler.TimeWeakDerivative
+public import Euler.TimeLpCoefficientGevrey
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # A bounded reconstruction of genuine time-H¹ fields
@@ -16,6 +38,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerTimeH1Reconstruction
+open scoped ContDiff
 
 open Set MeasureTheory ContinuousLinearMap EulerTimeLp EulerTerminalTimePrimitive
   EulerTimeWeakDerivative EulerTimeH1PointwiseBounds EulerTimeLpCoefficientGevrey

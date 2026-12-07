@@ -1,4 +1,20 @@
-import Euler.MeanPacketContract
+module
+
+public import Euler.MeanPacketContract
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual localized mean initial condition vanishes when the source
 boundary coefficient L is zero. -/

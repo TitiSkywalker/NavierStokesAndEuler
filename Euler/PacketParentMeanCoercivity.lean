@@ -1,6 +1,24 @@
-import Euler.PacketParentCoefficientBounds
-import Euler.MeanPacketData
-import Euler.MeanStrongEstimates
+module
+
+public import Euler.PacketParentCoefficientBounds
+public import Euler.MeanPacketData
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.MeanStrongEstimates
+
+@[expose] public section
 
 /-! Explicit polynomial bounds for the actual mean Gram and time-form
 inverse constants, derived from a determinant-one parent deformation. -/
@@ -13,10 +31,10 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients EulerPacketP
   EulerPacketCofactor EulerMeanSolenoidal EulerMeanVariationalInverse
   EulerMeanSourceFixedInverse EulerMeanFixedSpaceInverse EulerTimeH1FrameTransport
 
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
-private local instance : NormedSpace ℝ (solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
+local instance : NormedSpace ℝ (solenoidalSpace →L[ℝ] L2) := inferInstance
 
 def gramInverseEnvelope (C : ℝ) : ℝ := (3*C^2+1)^2
 

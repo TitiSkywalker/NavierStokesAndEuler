@@ -1,6 +1,29 @@
-import Euler.PacketFieldMap
-import Euler.PacketFieldSobolevBudget
-import Euler.LiftedVelocitySplit
+module
+
+public import Euler.LiftedVelocitySplit
+public import Euler.PacketFieldMap
+public import Euler.PacketFieldSobolevBudget
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual small drift budget from the packet's spatial and normal
 word bounds, with the same radius and no full-velocity substitution. -/

@@ -1,6 +1,21 @@
-import Euler.PacketCylinderSpatialJet
-import Euler.PacketCylinderFieldAdvection
-import Euler.PacketCylinderCoefficientData
+module
+
+public import Euler.PacketCylinderSpatialJet
+public import Euler.PacketCylinderCoefficientData
+public import Euler.PacketCylinderFieldAdvection
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal linear, pressure and nonlinear jet expressions have actual cylinder-path witnesses. -/
 

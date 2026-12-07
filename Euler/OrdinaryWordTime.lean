@@ -1,7 +1,28 @@
-import Euler.OrdinaryWordConstraints
-import Euler.SmoothFieldSobolevTime
-import Euler.CylinderSobolevOperators
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Euler.SmoothFieldSobolevTime
+public import Euler.OrdinaryWordConstraints
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.CylinderSobolevOperators
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+
+@[expose] public section
 
 /-! Strong time differentiation of every actual ordinary L² word,
 derived from the pointwise evolution and continuous L² spatial jets. -/
@@ -16,7 +37,7 @@ open Set MeasureTheory InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerSmoothFieldSobolevTime EulerVolterraConvolution Finset
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_OrdinaryWordTime : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 def ordinaryWordOperator {n : ℕ} (w : Fin n → Fin 3) :
     SobolevSpace 1 n →L[ℝ] EulerMeanSolenoidal.L2 :=

@@ -1,11 +1,51 @@
-import NavierStokes.PhysicalResidualJetBounds
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualInitialExcluded
-import NavierStokes.GaugeExcludedBounds
-import NavierStokes.ActualIterationLedger
-import NavierStokes.GlobalBaseError
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ActualPolarCoverage
+module
+
+public import NavierStokes.ActualIterationLedger
+public import NavierStokes.ActualCarrierGeometry
+public import NavierStokes.ActualPolarCoverage
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Omega.Logic
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.ActualInitialExcluded
+public import NavierStokes.ActualInitialization
+public import NavierStokes.GaugeExcludedBounds
+public import NavierStokes.GlobalBaseError
+public import NavierStokes.PhysicalResidualJetBounds
+
+@[expose] public section
 
 /-!
 # Residual estimates from the actual correction-cycle invariant

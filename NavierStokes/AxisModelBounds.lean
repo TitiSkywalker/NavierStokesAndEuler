@@ -1,4 +1,8 @@
-import NavierStokes.AxisSeries
+module
+
+public import NavierStokes.AxisSeries
+
+@[expose] public section
 
 /-!
 # The numerical bounds for the axis comparison profile

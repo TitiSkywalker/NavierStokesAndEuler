@@ -1,4 +1,19 @@
-import Euler.OrdinaryEulerKineticEnergy
+module
+
+public import Euler.OrdinaryEulerKineticEnergy
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The scalar part of the vorticity continuation argument. A genuine
 logarithmic gradient estimate bounds the gradient integral using only

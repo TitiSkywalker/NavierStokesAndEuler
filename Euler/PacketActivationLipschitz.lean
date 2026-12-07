@@ -1,6 +1,18 @@
-import Euler.PacketPrimaryUncut
-import Euler.PacketNeighborInitial
-import Euler.PacketCoefficientLipschitz
+module
+
+public import Euler.PacketCoefficientLipschitz
+public import Euler.PacketNeighborInitial
+public import Euler.PacketPrimaryUncut
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine label sensitivity of the stationary source history.  All
 constants below are computed from the supplied smooth coefficient paths;
@@ -16,7 +28,7 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerMeanCoeffic
   EulerTransverseEndpointCoordinates
 open scoped BoundedContinuousFunction
 
-private theorem transport_polynomial_mono {ci T q Q p P : ℝ}
+theorem transport_polynomial_mono {ci T q Q p P : ℝ}
     (hci : 0 ≤ ci) (hT : 0 ≤ T) (hq0 : 0 ≤ q) (hp0 : 0 ≤ p)
     (hq : q ≤ Q) (hp : p ≤ P) :
     1+((2*ci^2*q^2*p+ci*p)*T+ci*q) ≤ 1+((2*ci^2*Q^2*P+ci*P)*T+ci*Q) := by
@@ -25,24 +37,24 @@ private theorem transport_polynomial_mono {ci T q Q p P : ℝ}
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} (B : HistoryData D)
 
-private local instance : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (U →L[ℝ] Space)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (U →L[ℝ] Space)) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ (U →L[ℝ] Space)) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ (U →L[ℝ] Space)) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] (U →L[ℝ] Space)) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] (U →L[ℝ] Space)) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_PacketActivationLipschitz : NormedAddCommGroup (U →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_PacketActivationLipschitz : NormedSpace ℝ (U →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_PacketActivationLipschitz : NormedAddCommGroup (Space →ᵇ (U →L[ℝ] Space)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_PacketActivationLipschitz : NormedSpace ℝ (Space →ᵇ (U →L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ (U →L[ℝ] Space)) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ (U →L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] (U →L[ℝ] Space)) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] (U →L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] (U →L[ℝ] Space))) := inferInstance
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance : NormedAddCommGroup C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
+local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ (Space →L[ℝ] Space)) := inferInstance
 
 def historyTransportCost : ℝ :=
   1+((2*(D.frameLower⁻¹)^2*‖D.frame.field‖^2*‖D.frameDerivative.field‖+

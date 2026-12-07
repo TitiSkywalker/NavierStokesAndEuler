@@ -1,10 +1,38 @@
-import NavierStokes.AnalyticCoefficientBounds
-import NavierStokes.AnalyticPrimitive
-import NavierStokes.NaturalAxisRange
-import NavierStokes.NaturalAxisBridge
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Tactic.FunProp
+module
+
+public import NavierStokes.AnalyticPrimitive
+public import NavierStokes.AnalyticCoefficientBounds
+public import NavierStokes.NaturalAxisRange
+public import NavierStokes.NaturalAxisBridge
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.TacticsExtra
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Topology.MetricSpace.Thickening
+
+@[expose] public section
 
 /-!
 # The actual fixed coefficients of the natural-axis problem

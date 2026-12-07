@@ -1,7 +1,22 @@
-import Euler.EulerC1Limsup
-import Euler.OrdinaryEulerBKM
-import Euler.OrdinaryEulerClassicalClass
-import Euler.OrdinaryEulerNontriviality
+module
+
+public import Euler.OrdinaryEulerClassicalClass
+public import Euler.OrdinaryEulerNontriviality
+public import Euler.OrdinaryEulerBKM
+public import Euler.EulerC1Limsup
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.Classical
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 The final statement for the concrete packet construction. The initial

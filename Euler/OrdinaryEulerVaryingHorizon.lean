@@ -1,4 +1,35 @@
-import Euler.OrdinaryEulerRestriction
+module
+
+public import Euler.OrdinaryEulerRestriction
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Rat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public meta import Euler.OrdinaryEulerRestriction
+public meta import Init.Core
+public meta import Init.Data.Cast
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.Rat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Tactics
+public meta import Init.MetaTypes
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+
+@[expose] public section
 
 /-! H³ stability on varying initial horizons. The comparison constant
 uses only the original reference Euler solution and its full horizon. -/

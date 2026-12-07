@@ -1,5 +1,21 @@
-import Euler.WholeSpaceGaussianHigh
-import Euler.MeanVectorIdentities
+module
+
+public import Euler.WholeSpaceGaussianHigh
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.MeanVectorIdentities
+
+@[expose] public section
 
 /-! The logarithmic middle heat scales for an actual elliptic curl equation. -/
 

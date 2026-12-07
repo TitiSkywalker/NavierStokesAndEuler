@@ -1,4 +1,8 @@
-import NavierStokes.ActualCandidateAssembly
+module
+
+public import NavierStokes.ActualCandidateAssembly
+
+@[expose] public section
 
 /-!
 # Solenoidality for every admissible actual schedule

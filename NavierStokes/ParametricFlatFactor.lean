@@ -1,6 +1,30 @@
-import NavierStokes.FlatPrimitiveFactor
-import NavierStokes.ParametricKernelBounds
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+
+public import NavierStokes.ParametricKernelBounds
+public import NavierStokes.FlatPrimitiveFactor
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # Joint dependence of terminal flat primitive factors
@@ -15,6 +39,7 @@ open Filter Topology Set MeasureTheory
 open scoped ContDiff
 
 namespace NavierStokes.ParametricFlatFactor
+open scoped ContDiff
 
 section PartialJets
 

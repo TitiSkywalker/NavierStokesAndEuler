@@ -1,5 +1,36 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.ExtendedHeatDebts
+module
+
+public import NavierStokes.ExtendedHeatDebts
+public import NavierStokes.HeatedOutgoing
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Balancing
+
+@[expose] public section
 
 /-!
 # An actual compensated outgoing profile on an open parameter neighborhood
@@ -17,6 +48,7 @@ open NavierStokes.OutgoingProfile (Profile)
 open NavierStokes.OutgoingDilation (switchRadius patchRadius patchRatio compensationPatch shapedPatchAmplitude)
 
 namespace NavierStokes.ExtendedHeatedOutgoing
+open scoped ContDiff Topology BigOperators
 
 abbrev Coeff := TerminalCompensation.Coeff
 
@@ -121,6 +153,7 @@ theorem exists_witness (F : Profile) :
     exact (hspec eta heta).2.2.2.2 X hX
 
 namespace Witness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 
@@ -308,6 +341,7 @@ theorem heatRow_integral (F : Profile) (XR eta : ℝ) (i : Fin 3) (hXR : 0 < XR)
   fin_cases i <;> rfl
 
 namespace Witness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 
@@ -367,6 +401,7 @@ theorem freeLogE_eq (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta y : ℝ) :
     HeatedOutgoing.freeLogE F XR ((c eta, eta), y) = E F XR c (Real.exp y, eta) := rfl
 
 namespace Witness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 
@@ -546,6 +581,7 @@ theorem exists_symmetric_neighborhood {V : Set ℝ} (hV : IsOpen V)
     · exact hband ⟨le_of_not_gt hlow, le_of_not_gt hhigh⟩
 
 namespace Witness
+open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 

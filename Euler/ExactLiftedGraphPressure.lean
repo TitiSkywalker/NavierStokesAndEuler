@@ -1,7 +1,23 @@
-import Euler.ExactLiftedJointDifferentiability
-import Euler.CanonicalGraphPotential
-import Euler.CommonPressureRepresentative
-import Euler.GraphDivergence
+module
+
+public import Euler.GraphDivergence
+public import Euler.ExactLiftedJointDifferentiability
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.CanonicalGraphPotential
+public import Euler.CommonPressureRepresentative
+
+@[expose] public section
 
 /-! The actual total pressure of an exact lifted packet has a canonically
 normalized scalar pressure on the oscillating graph. -/

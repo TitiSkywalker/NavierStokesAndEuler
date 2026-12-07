@@ -1,5 +1,43 @@
-import NavierStokes.MeanStateRegularity
-import NavierStokes.RankStateBounds
+module
+
+public import NavierStokes.RankStateBounds
+public import NavierStokes.MeanStateRegularity
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public meta import NavierStokes.RankStateBounds
+public meta import NavierStokes.MeanStateRegularity
+public meta import Aesop.BuiltinRules
+public meta import Init.BinderPredicates
+public meta import Init.Core
+public meta import Init.Data.Fin.Basic
+public meta import Init.Data.Int.Basic
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.NeZero
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Ext
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The radial residual of the actual moving pressure gauge

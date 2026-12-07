@@ -1,5 +1,20 @@
-import Euler.ParameterSobolevScaling
-import Euler.ParameterSobolevCoefficient
+module
+
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevScaling
+public import Init.BinderPredicates
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Finite sums preserve genuine fixed-Sobolev external-word estimates. -/
 

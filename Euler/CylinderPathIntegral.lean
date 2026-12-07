@@ -1,5 +1,19 @@
-import Euler.LpCylinderTranslation
-import Euler.ContinuousTimeIntegral
+module
+
+public import Euler.ContinuousTimeIntegral
+public import Euler.LpCylinderTranslation
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Initial time integration commutes with the genuine mixed cylinder action. -/
 

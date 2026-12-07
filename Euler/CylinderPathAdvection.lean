@@ -1,7 +1,27 @@
-import Euler.CylinderPathBilinear
-import Euler.CylinderPathDerivativeProduct
-import Euler.CylinderTimeGradient
-import Euler.ParameterSobolevFiniteSum
+module
+
+public import Euler.ParameterSobolevFiniteSum
+public import Euler.CylinderTimeGradient
+public import Euler.CylinderPathBilinear
+public import Euler.CylinderPathDerivativeProduct
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Literal spatial advection of smooth continuous cylinder paths, with unchanged word radius. -/
 

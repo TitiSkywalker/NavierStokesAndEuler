@@ -1,4 +1,21 @@
-import Euler.OrdinaryEulerSobolevClass
+module
+
+public import Euler.OrdinaryEulerSobolevClass
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The reverse bridge from ordinary scalar-pressure Euler to the
 projected equation. The only regularity inputs are the velocity and its
@@ -16,7 +33,7 @@ open Set MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerLpTranslation
   EulerCylinderSobolevSpace EulerLiftedGradientSpace EulerVolterraConvolution
 open scoped ContDiff
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_OrdinaryEulerClassicalClass : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 variable {T : ℝ} {hT : 0 ≤ T}
 
@@ -71,7 +88,7 @@ theorem isSmoothProjectedEuler_of_scalarEuler
     exact eq_neg_of_add_eq_zero_left (neg_eq_zero.mp hzero)
   exact hR ▸ hd t ht
 
-def evolutionOfScalarEuler
+private def evolutionOfScalarEuler
     (A B : Icc (0 : ℝ) T → SmoothL2Field Space)
     (hA : ∀ n, Continuous (fun t => (A t).jetLp n))
     (hd : ∀ t (ht : t ∈ Ioo 0 T),

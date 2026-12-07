@@ -1,4 +1,26 @@
-import NavierStokes.ActualSignedCoherence
+module
+
+public import NavierStokes.ActualSignedCoherence
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Current-band signed vector potentials and pressure modes
@@ -63,7 +85,7 @@ theorem pressure_weight (n m : ℕ) :
   congr 1
   ring
 
-private theorem inverseCarrier_scale (K L b s c : ℝ)
+theorem inverseCarrier_scale (K L b s c : ℝ)
     (hK : K ≠ 0) (hb : b ≠ 0) (hs : s ≠ 0) (hKL : K*b = L) :
     CurlClassBounds.inverseCarrier K * ((c / (b*s) : ℝ) : ℂ) =
       ((c/s : ℝ) : ℂ) * CurlClassBounds.inverseCarrier L := by

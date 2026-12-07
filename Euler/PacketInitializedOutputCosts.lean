@@ -1,5 +1,20 @@
-import Euler.PacketInitializedUniformBounds
-import Euler.PacketPhysicalCostPolynomial
+module
+
+public import Euler.PacketInitializedUniformBounds
+public import Euler.PacketPhysicalCostPolynomial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! One fixed polynomial controls both correction admissibility and every
 source multiplier in the same-Q shear/Hessian and graph-flow estimates. -/

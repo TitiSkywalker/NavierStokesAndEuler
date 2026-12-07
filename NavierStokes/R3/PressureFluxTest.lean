@@ -1,5 +1,29 @@
-import NavierStokes.R3.ComparisonCutoffs
-import NavierStokes.R3.WeightedSobolev
+module
+
+public import NavierStokes.R3.ComparisonCutoffs
+public import NavierStokes.R3.WeightedSobolev
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.Simp.BuiltinSimprocs.Nat
+public import Mathlib.Tactic.FieldSimp.Lemmas
+
+@[expose] public section
 
 /-!
 # The compact test function in the pressure flux
@@ -16,6 +40,7 @@ open Set MeasureTheory
 open scoped ContDiff ENNReal
 
 namespace NavierStokesR3.PressureFluxTest
+open scoped ContDiff ENNReal
 
 open ProblemStatement Comparison
 
@@ -107,7 +132,7 @@ theorem memLp_and_lpNorm_r_four_le {φ : Space → ℝ} {w : Space → Space}
     _ = 8 * L * comparisonLpNorm 2 w ^ (1 / 4 : ℝ) *
         comparisonLpNorm 6 (fun x => φ x ^ 4 • w x) ^ (3 / 4 : ℝ) := by ring
 
-private theorem norm_fderiv_product_le {f g : Space → ℝ} {x : Space}
+theorem norm_fderiv_product_le {f g : Space → ℝ} {x : Space}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     ‖fderiv ℝ (fun y => f y * g y) x‖ ≤
       ‖f x‖ * ‖fderiv ℝ g x‖ + ‖g x‖ * ‖fderiv ℝ f x‖ := by
@@ -115,7 +140,7 @@ private theorem norm_fderiv_product_le {f g : Space → ℝ} {x : Space}
   exact (norm_add_le _ _).trans (add_le_add
     (ContinuousLinearMap.opNorm_smul_le _ _) (ContinuousLinearMap.opNorm_smul_le _ _))
 
-private theorem norm_fderiv_apply_le {φ : Space → ℝ} {w : Space → Space} {x : Space}
+theorem norm_fderiv_apply_le {φ : Space → ℝ} {w : Space → Space} {x : Space}
     (hφ : DifferentiableAt ℝ (fderiv ℝ φ) x) (hw : DifferentiableAt ℝ w x) :
     ‖fderiv ℝ (fun y => fderiv ℝ φ y (w y)) x‖ ≤
       ‖fderiv ℝ φ x‖ * ‖fderiv ℝ w x‖ + ‖fderiv ℝ (fderiv ℝ φ) x‖ * ‖w x‖ := by

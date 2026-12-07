@@ -1,6 +1,19 @@
-import Euler.CylinderEndpointRegularity
-import Euler.ParameterSobolevScaling
-import Euler.ParameterSobolevLinear
+module
+
+public import Euler.ParameterSobolevScaling
+public import Euler.CylinderEndpointRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.ParameterSobolevLinear
+
+@[expose] public section
 
 /-!
 Scalar amplitudes for actual terminal L² data. A unit-input estimate for a

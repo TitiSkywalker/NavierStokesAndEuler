@@ -1,4 +1,20 @@
-import Euler.BoundedLipschitzFlow
+module
+
+public import Euler.BoundedLipschitzFlow
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual bounded Lipschitz flow is jointly continuous in both times
 and the initial point. Reversing its two time arguments gives its genuine
@@ -10,6 +26,7 @@ open Set Function Metric
 open scoped Topology NNReal
 
 namespace EulerBoundedLipschitzFlow.Data
+open scoped Topology NNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   (V : EulerBoundedLipschitzFlow.Data E)

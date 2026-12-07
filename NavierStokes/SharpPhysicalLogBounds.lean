@@ -1,4 +1,9 @@
-import NavierStokes.PhysicalStageBounds
+module
+
+public import NavierStokes.PhysicalStageBounds
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 

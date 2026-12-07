@@ -1,5 +1,24 @@
-import Euler.OrdinarySobolevTower
-import Euler.ContinuousTimeIntegral
+module
+
+public import Euler.OrdinarySobolevTower
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Euler.ContinuousTimeIntegral
+
+@[expose] public section
 
 /-! The genuine Helmholtz projection preserves ordinary smooth L²
 fields and continuous paths of all their jets. Euler pressure and time

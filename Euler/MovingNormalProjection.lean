@@ -1,5 +1,25 @@
-import Euler.TransverseEndpointEnergy
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Euler.TransverseEndpointEnergy
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+
+@[expose] public section
 
 /-!
 The actual orthogonal projection onto a moving ray's perpendicular plane.
@@ -16,13 +36,13 @@ open InnerProductSpace ContinuousLinearMap
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
-private local instance : AddCommGroup (E →L[ℝ] E) :=
+local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
+local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
+local instance : AddCommGroup (E →L[ℝ] E) :=
   (inferInstance : NormedAddCommGroup (E →L[ℝ] E)).toAddCommGroup
-private local instance : Module ℝ (E →L[ℝ] E) :=
+local instance : Module ℝ (E →L[ℝ] E) :=
   (inferInstance : NormedSpace ℝ (E →L[ℝ] E)).toModule
-private local instance : TopologicalSpace (E →L[ℝ] E) :=
+local instance : TopologicalSpace (E →L[ℝ] E) :=
   (inferInstance : PseudoMetricSpace (E →L[ℝ] E)).toUniformSpace.toTopologicalSpace
 
 def normalProjection (m : E) : E →L[ℝ] E :=

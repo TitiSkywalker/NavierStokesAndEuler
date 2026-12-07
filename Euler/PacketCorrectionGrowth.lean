@@ -1,6 +1,17 @@
-import Euler.PacketCorrectionMetricBudget
-import Euler.PacketCorrectionCoefficientBudget
-import Euler.CorrectionEnergyMajorants
+module
+
+public import Euler.PacketCorrectionCoefficientBudget
+public import Euler.PacketCorrectionMetricBudget
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.CorrectionEnergyMajorants
+
+@[expose] public section
 
 /-! The exact nonlinear energy constant is a fixed source quantity,
 independent of the Sobolev order, truncation and oscillation frequency. -/

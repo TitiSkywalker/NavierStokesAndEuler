@@ -1,5 +1,19 @@
-import Euler.PacketInverseFlowGevrey
-import Euler.CylinderPhysicalTensor
+module
+
+public import Euler.PacketInverseFlowGevrey
+public import Euler.CylinderPhysicalTensor
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Physical reconstruction preserves the small amplitude of a lifted
 correction. All spatial derivatives are actual derivatives of κF e

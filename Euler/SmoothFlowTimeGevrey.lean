@@ -1,6 +1,30 @@
-import Euler.SmoothFlowGevrey
-import Euler.GevreyComposition
-import Euler.GevreyFixedShift
+module
+
+public import Euler.GevreyComposition
+public import Euler.GevreyFixedShift
+public import Euler.SmoothFlowGevrey
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Polynomial-radius bounds for the velocity and material acceleration
 of the constructed flow.  The second expression is literally
@@ -13,6 +37,7 @@ open Set
 open scoped ContDiff BoundedContinuousFunction
 
 namespace EulerSmoothFlowGevrey
+open scoped ContDiff BoundedContinuousFunction
 
 open EulerSmoothBanachFlow EulerGevreyGeneratingDerivatives
   EulerGevreyComposition EulerGevrey EulerOperatorGevreyCalculus
@@ -20,10 +45,10 @@ open EulerSmoothBanachFlow EulerGevreyGeneratingDerivatives
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   (T : ℝ) (hT : 0 ≤ T) (A : SmoothTimeField (Icc (0 : ℝ) T) E E)
 
-private local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] E) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] E) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
+local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_euler_SmoothFlowTimeGevrey (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousMultilinearMapFin_euler_SmoothFlowTimeGevrey (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionContinuousMultilinearMapRealFin_euler_SmoothFlowTimeGevrey (n : ℕ) : NormedAddCommGroup (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinearMapFin_euler_SmoothFlowTimeGevrey (n : ℕ) : NormedSpace ℝ (E →ᵇ (E [×n]→L[ℝ] E)) := inferInstance
 
 def flowRadius (B R T S : ℝ) : ℝ := (4*R+1)*((1+B*T)*S+2)
 

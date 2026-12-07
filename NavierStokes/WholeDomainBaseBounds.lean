@@ -1,6 +1,10 @@
-import NavierStokes.WholeDomainHeatBounds
-import NavierStokes.ActualBaseVelocityBounds
-import NavierStokes.ActualBasePressureBounds
+module
+
+public import NavierStokes.ActualBasePressureBounds
+public import NavierStokes.ActualBaseVelocityBounds
+public import NavierStokes.WholeDomainHeatBounds
+
+@[expose] public section
 
 /-! # Whole-domain bounds for the uncut, actual slow base -/
 
@@ -10,6 +14,7 @@ open Set Filter Function
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.WholeDomainBaseBounds
+open scoped Topology ContDiff BigOperators
 
 open ProblemStatement PhysicalWaveSum WholeDomainStageBounds
 

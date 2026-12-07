@@ -1,4 +1,17 @@
-import Euler.PacketMovingFrame
+module
+
+public import Euler.PacketMovingFrame
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The physical ray ODE in the actual normalized moving frame. -/
 

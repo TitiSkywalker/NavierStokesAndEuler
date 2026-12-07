@@ -1,6 +1,26 @@
-import Euler.CoefficientPathWeightedBounds
-import Euler.CoefficientJetPressureBounds
-import Euler.H6PressureConstants
+module
+
+public import Euler.CoefficientJetPressureBounds
+public import Euler.CoefficientPathWeightedBounds
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.H6PressureConstants
+
+@[expose] public section
 
 /-! Actual coefficient-orbit bounds control the fixed H5/H6 pressure
 constants uniformly over all higher jet truncations. -/

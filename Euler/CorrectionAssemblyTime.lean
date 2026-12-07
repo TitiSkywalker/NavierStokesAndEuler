@@ -1,6 +1,10 @@
-import Euler.CorrectionAssemblyReconstruction
-import Euler.InviscidSobolevEvolution
-import Euler.SobolevPointMultiplication
+module
+
+public import Euler.SobolevPointMultiplication
+public import Euler.CorrectionAssemblyReconstruction
+public import Euler.InviscidSobolevEvolution
+
+@[expose] public section
 
 /-! Genuine pointwise time differentiation of the generically assembled correction. -/
 

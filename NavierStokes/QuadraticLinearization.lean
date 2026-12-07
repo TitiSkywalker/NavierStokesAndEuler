@@ -1,5 +1,9 @@
-import NavierStokes.SmoothMomentRepair
-import Mathlib.Analysis.Normed.Ring.Units
+module
+
+public import NavierStokes.SmoothMomentRepair
+public import Mathlib.Analysis.Normed.Ring.Units
+
+@[expose] public section
 
 noncomputable section
 

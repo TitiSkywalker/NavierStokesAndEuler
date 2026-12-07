@@ -1,4 +1,18 @@
-import Euler.TimeCorrectionRestriction
+module
+
+public import Euler.TimeCorrectionRestriction
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The constructed Bochner correction source is literally the higher-order nonlinear correction almost everywhere. -/
 

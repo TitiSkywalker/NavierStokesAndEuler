@@ -1,6 +1,20 @@
-import Euler.TransversePacketHistoryBounds
-import Euler.ElapsedTimePathWeight
-import Euler.SourceCylinderDerivativeBounds
+module
+
+public import Euler.ElapsedTimePathWeight
+public import Euler.SourceCylinderDerivativeBounds
+public import Euler.TransversePacketHistoryBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The source forward estimates apply to the actual packet paths
@@ -26,8 +40,8 @@ open scoped ContDiff BoundedContinuousFunction
 variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 variable
   {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)

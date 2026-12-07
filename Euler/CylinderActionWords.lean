@@ -1,7 +1,20 @@
-import Euler.IsometricActionWords
-import Euler.LpCylinderOrbit
-import Euler.CylinderTranslationAdjoint
-import Euler.MeanPathLpBlocks
+module
+
+public import Euler.CylinderTranslationAdjoint
+public import Euler.IsometricActionWords
+public import Euler.MeanPathLpBlocks
+public import Euler.LpCylinderOrbit
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact mixed-word invariance on cylinder L² and its time-function spaces. -/
 

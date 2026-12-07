@@ -1,5 +1,18 @@
-import Euler.ParentPacketLabelData
-import Euler.SmoothTimeFieldRestriction
+module
+
+public import Euler.SmoothTimeFieldRestriction
+public import Euler.ParentPacketLabelData
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Restricting the actual parent to a nested horizon preserves its
 flow identities, physical-label budget and the source low-order guards. -/

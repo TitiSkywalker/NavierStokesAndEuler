@@ -1,5 +1,18 @@
-import Euler.GevreyContinuationNorm
-import Euler.EnergyMetricPaths
+module
+
+public import Euler.EnergyMetricPaths
+public import Euler.GevreyContinuationNorm
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A genuine metric Gevrey bound supplies the uniform Banach norm used in actual continuation. -/
 

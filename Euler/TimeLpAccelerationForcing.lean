@@ -1,5 +1,18 @@
-import Euler.TimeLpGramGevrey
-import Euler.TimeLpCoefficientGevrey
+module
+
+public import Euler.TimeLpGramGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Euler.TimeLpCoefficientGevrey
+
+@[expose] public section
 
 /-!
 # The actual forcing in the projected acceleration equation
@@ -14,6 +27,7 @@ noncomputable section
 open scoped ContDiff
 
 namespace EulerTimeLpAccelerationForcing
+open scoped ContDiff
 
 open Set ContinuousLinearMap EulerTimeLp EulerVolterraConvolution
   EulerTransverseGramInverse EulerTimeLpCoefficientMap EulerTimeLpCoefficientGevrey

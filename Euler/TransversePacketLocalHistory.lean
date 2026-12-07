@@ -1,4 +1,15 @@
-import Euler.TransversePacketIntervalForcing
+module
+
+public import Euler.TransversePacketIntervalForcing
+public import Aesop.BuiltinRules
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-!
 The joined inverse uses coercivity only on the actual history interval.

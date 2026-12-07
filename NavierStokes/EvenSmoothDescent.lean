@@ -1,9 +1,31 @@
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.SmoothCutoffs
-import Mathlib.Analysis.Calculus.FDeriv.Extend
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Algebra.Group.EvenFunction
+module
+
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.SmoothParameterIntegral
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.FDeriv.Extend
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Algebra.Group.EvenFunction
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 /-!
 # Descent of an even smooth curve through the square map
@@ -19,10 +41,11 @@ open Set Filter MeasureTheory Function
 open scoped Topology ContDiff
 
 namespace NavierStokes.EvenSmoothDescent
+open scoped Topology ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
 private theorem nat_lt_infty (n : ℕ) : (n : WithTop ℕ∞) < ∞ :=
@@ -255,7 +278,7 @@ theorem evenCutoff_eventually_one (r : ℝ) : evenCutoff r =ᶠ[𝓝 0] (fun _ =
     with x hx hn
   simp only [evenCutoff, hx, hn, mul_one]
 
-private theorem one_lt_scaled_abs {r x : ℝ} (hr : 0 < r) (hx : r ≤ |x|) :
+theorem one_lt_scaled_abs {r x : ℝ} (hr : 0 < r) (hx : r ≤ |x|) :
     1 < |(2 / r) * x| := by
   rw [abs_mul, abs_of_pos (div_pos (by norm_num) hr)]
   calc

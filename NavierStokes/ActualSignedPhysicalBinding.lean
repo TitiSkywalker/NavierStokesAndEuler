@@ -1,8 +1,33 @@
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualReferenceRebase
-import NavierStokes.TorusMeanRequestRebase
-import NavierStokes.ActualCycleParameters
+module
+
+public import NavierStokes.TorusMeanRequestRebase
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.ActualReferenceRebase
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Conv
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.ActualSignedStageControls
+
+@[expose] public section
 
 /-!
 # The actual signed family at its native reference bands

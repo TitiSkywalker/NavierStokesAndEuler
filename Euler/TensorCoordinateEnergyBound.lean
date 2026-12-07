@@ -1,4 +1,14 @@
-import Euler.LpFiniteTensorReconstruction
+module
+
+public import Euler.LpFiniteTensorReconstruction
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Bounding a tensor by the energies of its coordinate evaluations

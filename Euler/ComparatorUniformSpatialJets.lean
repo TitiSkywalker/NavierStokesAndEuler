@@ -1,5 +1,22 @@
-import Euler.CompactSpatialJets
-import Euler.ScalarEulerVorticity
+module
+
+public import Euler.ScalarEulerVorticity
+public import Euler.CompactSpatialJets
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Uniform spatial derivative energies for a Comparator solution whose
 vorticity stays in one compact set on a finite time interval. Ordinary joint
@@ -14,6 +31,7 @@ open Set MeasureTheory InnerProductSpace Laplacian EulerSmoothLimit EulerVectorC
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 variable {u₀ : Space → Space} {v : Space → ℝ → Space} {p : Space → ℝ → ℝ}
   (h : EulerExistenceAndSmoothnessR3 u₀ v p)

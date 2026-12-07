@@ -1,4 +1,22 @@
-import Euler.OrdinarySobolevTower
+module
+
+public import Euler.OrdinarySobolevTower
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! A Cauchy sequence of genuine smooth L² paths with uniform bounds at
 every Sobolev order has a single genuine smooth limit path. All its
@@ -15,7 +33,7 @@ open Set Filter MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerLpTransl
   EulerCylinderSobolevSpace
 open scoped ContDiff Topology
 
-private local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_OrdinarySmoothLimit : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
 variable {T : ℝ}
 

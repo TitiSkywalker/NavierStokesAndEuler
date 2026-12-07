@@ -1,5 +1,19 @@
-import Euler.SobolevTransportCommutator
-import Euler.SobolevMetricTransport
+module
+
+public import Euler.SobolevMetricTransport
+public import Euler.SobolevTransportCommutator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Genuine transport as a bounded bilinear map from Sobolev velocity and an H¹ transported field into L². -/
 

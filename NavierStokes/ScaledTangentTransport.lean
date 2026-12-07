@@ -1,5 +1,21 @@
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.NormalScaling
+module
+
+public import NavierStokes.NormalScaling
+public import NavierStokes.ParticularWaveBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Normal and clock transport of the actual tangent inverse

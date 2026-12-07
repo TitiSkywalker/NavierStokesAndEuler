@@ -1,6 +1,18 @@
-import Euler.LinearDuhamelFrozenOperator
-import Euler.ParameterSobolevCoefficient
-import Euler.ParameterSobolevLinear
+module
+
+public import Euler.LinearDuhamelFrozenOperator
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevLinear
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # Quantitative bounds for the actual frozen forward equation
@@ -25,14 +37,14 @@ variable {P E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   (U : ∀ x, Evolution T hT (B x))
   (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
 
-private local instance : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
-private local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
-private local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
-private local instance : NormedAddCommGroup (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
-private local instance : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealId_euler_LinearDuhamelFrozenGevrey : NormedAddCommGroup (E →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapId_euler_LinearDuhamelFrozenGevrey : NormedSpace ℝ (E →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNat_euler_LinearDuhamelFrozenGevrey : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNat_euler_LinearDuhamelFrozenGevrey : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
+local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatContinuousLinearMapId_euler_LinearDuhamelFrozenGevrey : NormedAddCommGroup C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
+local instance instNormedSpaceRealContinuousMapElemIccOfNatContinuousLinearMapId_euler_LinearDuhamelFrozenGevrey : NormedSpace ℝ C(Icc (0 : ℝ) T,E →L[ℝ] E) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdContinuousMapElemIccOfNat_euler_LinearDuhamelFrozenGevrey : NormedAddCommGroup (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdContinuousMapElemIccOfNat_euler_LinearDuhamelFrozenGevrey : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
 
 /-- The frozen coefficient amplitude is polynomial in the original coefficient and H3 constant. -/
 def frozenAmplitude (T C CB : ℝ) : ℝ := 1+2*C*T*CB

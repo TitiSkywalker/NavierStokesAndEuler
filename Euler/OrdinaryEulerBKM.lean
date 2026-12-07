@@ -1,6 +1,18 @@
-import Euler.OrdinaryLogarithmicGradient
-import Euler.OrdinaryBKMReduction
-import Euler.OrdinaryMaximalVorticityIntegral
+module
+
+public import Euler.OrdinaryLogarithmicGradient
+public import Euler.OrdinaryBKMReduction
+public import Euler.OrdinaryMaximalVorticityIntegral
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The ordinary Euler vorticity blowup criterion, with the whole-space
 logarithmic estimate proved and instantiated. No spatial estimate or

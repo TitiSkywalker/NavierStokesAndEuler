@@ -1,5 +1,24 @@
-import Euler.PacketParentTransverseCosts
-import Euler.TransversePacketForwardBudget
+module
+
+public import Euler.TransversePacketForwardBudget
+public import Euler.PacketParentTransverseCosts
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The zero-history forward budget has an explicit polynomial source
 radius.  Cofactor bounds discharge the Gram inverse cost.  The sole growth
@@ -41,8 +60,8 @@ theorem radius_guards (q : ℕ) (T R C C₁ Cp : ℝ)
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-private local instance : NormedRing (U →L[ℝ] U) := inferInstance
-private local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
+local instance : NormedRing (U →L[ℝ] U) := inferInstance
+local instance : NormedRing (Space →ᵇ U →L[ℝ] U) := inferInstance
 
 def sourceForwardBudget (D : Data U) (q : ℕ) (R C C₁ Cp : ℝ)
     (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) (hCp : 0 ≤ Cp)

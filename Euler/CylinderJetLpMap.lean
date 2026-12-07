@@ -1,5 +1,23 @@
-import Euler.CylinderJetLp
-import Euler.LiftedSmoothTimeField
+module
+
+public import Euler.CylinderJetLp
+public import Euler.LiftedSmoothTimeField
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Bounded linear maps act on the actual descended tensors and their
 L² classes. In particular the small normal component is retained in the
@@ -56,7 +74,7 @@ variable (κ : ℝ) (m : Vector3) (f : LiftDomain P → Vector3)
 
 include hf in
 omit [Fact (0 < P)] in
-private theorem normal_smooth (q : LiftDomain P) :
+theorem normal_smooth (q : LiftDomain P) :
     ContDiff ℝ ∞ (localFieldLift P (fun x => normalComponentMap m (f x)) q) :=
   (normalComponentMap m).contDiff.comp (hf q)
 

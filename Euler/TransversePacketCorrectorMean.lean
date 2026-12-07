@@ -1,5 +1,9 @@
-import Euler.TransversePacketCorrector
-import Euler.CylinderCorrectorMeanZero
+module
+
+public import Euler.CylinderCorrectorMeanZero
+public import Euler.TransversePacketCorrector
+
+@[expose] public section
 
 /-! Zero angular mean of the actual transverse potential, corrector, and time derivatives. -/
 

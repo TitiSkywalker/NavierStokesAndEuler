@@ -1,7 +1,32 @@
-import NavierStokes.ProblemStatement
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Topology.Algebra.Support
+module
+
+public import NavierStokes.ProblemStatement
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.Topology.Algebra.Support
+
+@[expose] public section
 
 /-!
 # The whole-space assertion of Part II, Theorem 1.1
@@ -33,6 +58,7 @@ open Set MeasureTheory
 open scoped ContDiff
 
 namespace NavierStokesR3.ProblemStatement
+open scoped ContDiff
 
 /-- R³ with its ordinary Euclidean norm. -/
 abbrev Space := NavierStokes.ProblemStatement.Space

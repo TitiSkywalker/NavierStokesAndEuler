@@ -1,8 +1,25 @@
-import Euler.LinearFundamentalPath
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import Euler.LinearFundamentalPath
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 /-! Jacobi's formula in every finite dimension, and determinant preservation
 for the actual linear evolution with trace-free coefficient. -/
@@ -15,7 +32,7 @@ namespace EulerLinearEvolutionDeterminant
 open Set Matrix EulerVolterraConvolution EulerLinearDuhamel
 open scoped Matrix.Norms.Elementwise
 
-private def determinantRows (ι : Type*) [Fintype ι] [DecidableEq ι] :
+def determinantRows (ι : Type*) [Fintype ι] [DecidableEq ι] :
     ContinuousMultilinearMap ℝ (fun _ : ι => ι → ℝ) ℝ where
   toMultilinearMap := Matrix.detRowAlternating.toMultilinearMap
   cont := continuous_id.matrix_det
@@ -46,21 +63,21 @@ section Operators
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-private def operatorCoordinates :
+def operatorCoordinates :
     (E →L[ℝ] E) →L[ℝ] Matrix (Fin (Module.finrank ℝ E)) (Fin (Module.finrank ℝ E)) ℝ :=
   ((LinearMap.toMatrix (Module.finBasis ℝ E) (Module.finBasis ℝ E)).toLinearMap.comp
     (ContinuousLinearMap.coeLM ℝ)).toContinuousLinearMap
 
-private theorem operatorCoordinates_comp (A B : E →L[ℝ] E) :
+theorem operatorCoordinates_comp (A B : E →L[ℝ] E) :
     operatorCoordinates (A.comp B) = operatorCoordinates A * operatorCoordinates B := by
   exact LinearMap.toMatrix_comp (Module.finBasis ℝ E) (Module.finBasis ℝ E)
     (Module.finBasis ℝ E) A.toLinearMap B.toLinearMap
 
-private theorem operatorCoordinates_det (A : E →L[ℝ] E) :
+theorem operatorCoordinates_det (A : E →L[ℝ] E) :
     (operatorCoordinates A).det = A.det :=
   LinearMap.det_toMatrix (Module.finBasis ℝ E) A.toLinearMap
 
-private theorem operatorCoordinates_trace (A : E →L[ℝ] E) :
+theorem operatorCoordinates_trace (A : E →L[ℝ] E) :
     (operatorCoordinates A).trace = LinearMap.trace ℝ E A.toLinearMap :=
   (LinearMap.trace_eq_matrix_trace ℝ (Module.finBasis ℝ E) A.toLinearMap).symm
 

@@ -1,5 +1,24 @@
-import Euler.PacketForwardPrimary
-import Euler.PacketPrimaryUncut
+module
+
+public import Euler.PacketForwardPrimary
+public import Euler.PacketPrimaryUncut
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual zero-history primary is the compact angular profile times
 the genuine homogeneous physical propagator.  Its scalar pressure has the
@@ -83,7 +102,7 @@ theorem uncutVelocity_tangent (ξ : U) (t : Icc (0 : ℝ) D.T) (x : Space) :
     ⟪D.normal.field t x,uncutVelocity D ξ t x⟫_ℝ=0 :=
   physical_tangent D ⟨0,le_rfl,D.T_pos.le⟩ t x ξ
 
-private theorem homogeneous_unique (T : ℝ) (hT : 0 ≤ T)
+theorem homogeneous_unique (T : ℝ) (hT : 0 ≤ T)
     (G : C(Icc (0 : ℝ) T,Space →L[ℝ] Space)) (f g : ℝ → Space)
     (hf : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt f (G t (f t)) (Icc (0 : ℝ) T) t)
     (hg : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt g (G t (g t)) (Icc (0 : ℝ) T) t)

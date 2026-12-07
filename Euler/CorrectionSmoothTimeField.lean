@@ -1,7 +1,14 @@
-import Euler.FieldTowerSmoothTimeField
-import Euler.AllOrderDriftPressureBounds
-import Euler.SmoothTimeFieldAlgebra
-import Euler.LiftedSmoothTimeField
+module
+
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.FieldTowerSmoothTimeField
+public import Euler.LiftedSmoothTimeField
+public import Euler.AllOrderDriftPressureBounds
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The constructed all-order correction and its true time derivative
 are actual smooth bounded cover coefficients. Their quantitative bounds
@@ -18,11 +25,11 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {hT : 0 < T} {A : Data P T}
 
-private local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Vector3) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Vector3) := inferInstance
-private local instance (n : ℕ) : NormedAddCommGroup
+local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Vector3) := inferInstance
+local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Vector3) := inferInstance
+local instance (n : ℕ) : NormedAddCommGroup
     (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Vector3)) := inferInstance
-private local instance (n : ℕ) : NormedSpace ℝ
+local instance (n : ℕ) : NormedSpace ℝ
     (LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Vector3)) := inferInstance
 
 def Budget.correctionCoefficient (B : Budget P hT A) :

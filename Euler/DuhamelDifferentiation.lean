@@ -1,6 +1,24 @@
-import Euler.SobolevHeatGenerator
-import Euler.VolterraConvolution
-import Mathlib.Analysis.Calculus.ParametricIntegral
+module
+
+public import Euler.VolterraConvolution
+public import Euler.SobolevHeatGenerator
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+
+@[expose] public section
 
 /-! Differentiation of the actual heat Duhamel integral in L² from finite Sobolev forcing. -/
 

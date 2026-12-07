@@ -1,7 +1,25 @@
-import Euler.ComparatorTimeShift
-import Euler.EvolutionTimeShift
-import Euler.OrdinaryEulerUniqueness
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Euler.ComparatorTimeShift
+public import Euler.EvolutionTimeShift
+public import Euler.OrdinaryEulerUniqueness
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Mathlib.Topology.Order.IntermediateValue
+
+@[expose] public section
 
 /-!
 # Identification after local regularity recovery
@@ -20,6 +38,7 @@ open Set Filter MeasureTheory EulerSmoothLimit EulerLpTranslation
 open scoped ContDiff Topology
 
 namespace Euler.ComparatorBridge
+open scoped ContDiff Topology
 
 variable {A : SmoothL2Field Space}
   {v : Space → ℝ → Space} {p : Space → ℝ → ℝ}

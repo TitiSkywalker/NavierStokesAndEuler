@@ -1,6 +1,21 @@
-import Euler.SobolevTransport
-import Euler.SobolevCoefficientPressure
-import Euler.QuadraticCoefficients
+module
+
+public import Euler.SobolevCoefficientPressure
+public import Euler.QuadraticCoefficients
+public import Euler.SobolevTransport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The literal transport and order-zero quadratic operators in the Euler correction equation. -/
 

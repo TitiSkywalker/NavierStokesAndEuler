@@ -1,6 +1,20 @@
-import Euler.TransversePacketPrimaryPressure
-import Euler.TransversePacketPrimaryCorrector
-import Euler.PacketPrimaryRegularity
+module
+
+public import Euler.PacketPrimaryRegularity
+public import Euler.TransversePacketPrimaryCorrector
+public import Euler.TransversePacketPrimaryPressure
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The actual terminal-data primary supplies the grade-one profile and all
 regularity/locality data required by the recursive packet construction. -/

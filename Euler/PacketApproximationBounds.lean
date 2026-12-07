@@ -1,5 +1,20 @@
-import Euler.PacketFiniteApproximationBounds
-import Euler.PacketApproximationNormalization
+module
+
+public import Euler.PacketApproximationNormalization
+public import Euler.PacketFiniteApproximationBounds
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! Actual inverse-frame approximate fields have bounds independent of packet length. -/
 

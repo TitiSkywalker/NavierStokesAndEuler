@@ -1,7 +1,33 @@
-import NavierStokes.PeriodicUniqueness
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Tactic.FinCases
+module
+
+public import NavierStokes.PeriodicUniqueness
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 /-!
 # A concrete periodic H³ supremum bound
@@ -17,6 +43,7 @@ open Set Filter MeasureTheory
 open scoped BigOperators ContDiff Topology InnerProductSpace
 
 namespace NavierStokes.PeriodicSobolev
+open scoped BigOperators ContDiff Topology InnerProductSpace
 
 open ProblemStatement PeriodicIntegration
 
@@ -80,7 +107,7 @@ theorem average_add {h k : Space → ℝ} (hh : Continuous h) (hk : Continuous k
 theorem average_const_mul (a : ℝ) (h : Space → ℝ) (i : Fin 3) (x : Space) :
     average i (fun y => a * h y) x = a * average i h x := integral_const_mul _ _
 
-private theorem scalar_le_average_add_average_bound
+theorem scalar_le_average_add_average_bound
     {f f' h : ℝ → ℝ} (hf : Continuous f) (hf' : Continuous f') (hh : Continuous h)
     (hd : ∀ s, HasDerivAt f (f' s) s) (hb : ∀ s, |f' s| ≤ h s)
     {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
@@ -117,7 +144,7 @@ private theorem scalar_le_average_add_average_bound
     (fun y hy => by linarith [hdiff y hy])
   simpa [intervalIntegral.integral_add (hf.intervalIntegrable _ _) intervalIntegrable_const] using havg
 
-private theorem curve_energy_bound {f f' : ℝ → Space}
+theorem curve_energy_bound {f f' : ℝ → Space}
     (hf : Continuous f) (hf' : Continuous f')
     (hd : ∀ s, HasDerivAt f (f' s) s) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     ‖f x‖ ^ 2 ≤ 2 * ((∫ s in (0 : ℝ)..1, ‖f s‖ ^ 2) +

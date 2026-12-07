@@ -1,5 +1,19 @@
-import Euler.PacketActivationInitial
-import Euler.PacketActivationSourceData
+module
+
+public import Euler.PacketActivationSourceData
+public import Euler.PacketActivationInitial
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! A fully constructed normal and terminal coordinate for a positive
 activation time.  The initial matching statements concern the actual

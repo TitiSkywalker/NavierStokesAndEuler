@@ -1,11 +1,44 @@
-import NavierStokes.SmoothFourierData
-import NavierStokes.SmoothLoop
-import NavierStokes.PulseCovariance
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
+module
+
+public import NavierStokes.SmoothLoop
+public import NavierStokes.SmoothFourierData
+public import NavierStokes.PulseCovariance
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Std.Data.DTreeMap.Internal.Balancing
+public import Mathlib.RingTheory.Finiteness.Prod
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+
+@[expose] public section
 
 /-!
 # Actual torus and native-coordinate averages
@@ -20,6 +53,7 @@ open Set Function MeasureTheory
 open scoped BigOperators Topology ContDiff Interval
 
 namespace NavierStokes.TorusAverages
+open scoped BigOperators Topology ContDiff Interval
 
 open TorusInverse SmoothFourierData
 

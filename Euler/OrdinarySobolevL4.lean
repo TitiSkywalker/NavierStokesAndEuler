@@ -1,6 +1,29 @@
-import Euler.LpSmoothApproximation
-import Euler.MeanCutoffCurlBound
-import Mathlib.MeasureTheory.Function.LpSpace.Complete
+module
+
+public import Euler.MeanCutoffCurlBound
+public import Euler.LpSmoothApproximation
+public import Aesop.BuiltinRules
+public import Aesop.Main
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.LpSpace.Complete
+
+@[expose] public section
 
 /-! The ordinary three-dimensional H¹ product estimate. The homogeneous
 L⁶ inequality is extended from compact fields by genuine cutoff limits;
@@ -76,7 +99,7 @@ theorem cube_norm {f : Space → E} (h6 : MemLp f 6 volume) :
   rw [← toReal_eLpNorm (cube_memLp h6).aestronglyMeasurable,he,ENNReal.toReal_pow,
     toReal_eLpNorm h6.aestronglyMeasurable]
 
-private theorem square_domination (a z : ℝ) (ha : 0 < a) (hz : 0 ≤ z) :
+theorem square_domination (a z : ℝ) (ha : 0 < a) (hz : 0 ≤ z) :
     z^2 ≤ a*z+a⁻¹*z^3 := by
   have h : a*z^2 ≤ a^2*z+z^3 := by
     nlinarith [mul_nonneg hz (sq_nonneg (z-a))]

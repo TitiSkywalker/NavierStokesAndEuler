@@ -1,4 +1,21 @@
-import Euler.CylinderTimeWords
+module
+
+public import Euler.CylinderTimeWords
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Time regularity of the full genuine covering derivative, reconstructed from its four directions. -/
 

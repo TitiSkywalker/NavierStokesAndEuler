@@ -1,5 +1,20 @@
-import Euler.SmoothTimeSuperposition
-import Mathlib.Analysis.Calculus.FDeriv.Partial
+module
+
+public import Euler.SmoothTimeSuperposition
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
+
+@[expose] public section
 
 /-! Actual time derivatives and the genuine spatial jets give joint C¹
 regularity on the interior of the time interval. -/
@@ -10,6 +25,7 @@ noncomputable section
 open scoped ContDiff Topology BoundedContinuousFunction
 
 namespace SmoothTimeField
+open scoped ContDiff Topology BoundedContinuousFunction
 
 open Set Filter EulerVolterraConvolution
 

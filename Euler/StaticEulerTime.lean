@@ -1,8 +1,22 @@
-import Euler.StaticEulerCorrection
-import Euler.ConstantEulerGraph
-import Euler.PacketLiftedCoefficient
-import Euler.SmoothTimeFieldPrecomp
-import Euler.SmoothTimeAmplitudeScaling
+module
+
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.SmoothTimeAmplitudeScaling
+public import Euler.PacketLiftedCoefficient
+public import Euler.StaticEulerCorrection
+public import Euler.ConstantEulerGraph
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The constructed static-datum solution and its actual time derivative
 have smooth bounded spatial jets continuous in time. This includes the

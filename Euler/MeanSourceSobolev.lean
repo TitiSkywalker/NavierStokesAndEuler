@@ -1,5 +1,19 @@
-import Euler.MeanSourceGevrey
-import Euler.MeanFixedSobolevGevrey
+module
+
+public import Euler.MeanFixedSobolevGevrey
+public import Euler.MeanSourceGevrey
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 # The actual source mean inverse preserves fixed Sobolev word estimates

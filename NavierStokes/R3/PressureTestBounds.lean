@@ -1,8 +1,28 @@
-import NavierStokes.R3.SchwartzParseval
-import NavierStokes.R3.FourierTestDerivatives
-import NavierStokes.R3.FourierSobolevWeights
-import NavierStokes.R3.RieszSymbolRegularity
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+module
+
+public import NavierStokes.R3.FourierSobolevWeights
+public import NavierStokes.R3.FourierTestDerivatives
+public import NavierStokes.R3.RieszSymbolRegularity
+public import NavierStokes.R3.SchwartzParseval
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Tactic.FunProp.Elab
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+
+@[expose] public section
 
 /-! # Fourier bounds for pressure test functionals -/
 
@@ -13,6 +33,7 @@ open MeasureTheory
 open scoped FourierTransform
 
 namespace NavierStokesR3.PressureTestBounds
+open scoped FourierTransform
 
 open ProblemStatement Comparison HarmonicTestFunctionals
 

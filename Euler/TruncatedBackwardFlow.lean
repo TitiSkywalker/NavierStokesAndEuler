@@ -1,7 +1,25 @@
-import Euler.SmoothFlowVolume
-import Euler.SmoothTimeFieldRestriction
-import Euler.SmoothTimeFieldLinear
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+module
+
+public import Euler.SmoothTimeFieldLinear
+public import Euler.SmoothTimeFieldRestriction
+public import Euler.SmoothFlowVolume
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+
+@[expose] public section
 
 /-! Actual backward particle flows of smooth finite-energy truncations.
 The maps are clamped outside the chosen interval, preserving volume at every
@@ -14,6 +32,7 @@ open Set MeasureTheory
 open scoped ContDiff Topology BoundedContinuousFunction
 
 namespace Euler.ComparatorBridge.TruncatedBackwardFlow
+open scoped ContDiff Topology BoundedContinuousFunction
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E]

@@ -1,5 +1,20 @@
-import Euler.PacketCrossProduct
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+
+public import Euler.PacketCrossProduct
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+
+@[expose] public section
 
 /-! Smoothness and actual time differentiation of the normalized cross multiplier. -/
 
@@ -10,13 +25,13 @@ namespace EulerPacketCrossProduct
 open EulerSmoothLimit InnerProductSpace Matrix WithLp
 open scoped ContDiff
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : AddCommGroup (Space →L[ℝ] Space) :=
+local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance : AddCommGroup (Space →L[ℝ] Space) :=
   (inferInstance : NormedAddCommGroup (Space →L[ℝ] Space)).toAddCommGroup
-private local instance : Module ℝ (Space →L[ℝ] Space) :=
+local instance : Module ℝ (Space →L[ℝ] Space) :=
   (inferInstance : NormedSpace ℝ (Space →L[ℝ] Space)).toModule
-private local instance : TopologicalSpace (Space →L[ℝ] Space) :=
+local instance : TopologicalSpace (Space →L[ℝ] Space) :=
   (inferInstance : PseudoMetricSpace (Space →L[ℝ] Space)).toUniformSpace.toTopologicalSpace
 
 def crossOperatorLinear : Space →ₗ[ℝ] (Space →L[ℝ] Space) where

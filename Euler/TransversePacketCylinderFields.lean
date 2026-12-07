@@ -1,5 +1,19 @@
-import Euler.TransversePacketCorrectorSupport
-import Euler.PacketCylinderField
+module
+
+public import Euler.PacketCylinderField
+public import Euler.TransversePacketCorrectorSupport
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual cylinder-path witnesses for the constructed transverse solution and corrector. -/
 

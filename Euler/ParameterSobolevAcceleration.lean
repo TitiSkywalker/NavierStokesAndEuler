@@ -1,5 +1,17 @@
-import Euler.ParameterSobolevOperations
-import Euler.ParameterSobolevCoefficient
+module
+
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevOperations
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Coefficient-only Sobolev costs for the actual acceleration right side. -/
 

@@ -1,4 +1,8 @@
-import NavierStokes.ReferenceBounds
+module
+
+public import NavierStokes.ReferenceBounds
+
+@[expose] public section
 
 /-!
 # Additional literal bounds in the axis and joining appendices

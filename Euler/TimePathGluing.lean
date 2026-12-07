@@ -1,4 +1,18 @@
-import Euler.UniformHeatLocal
+module
+
+public import Euler.UniformHeatLocal
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Exact pasting of actual continuous solution paths on adjacent compact time intervals. -/
 

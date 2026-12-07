@@ -1,7 +1,31 @@
-import NavierStokes.R3.RieszPairing
-import NavierStokes.R3.SchwartzParseval
-import NavierStokes.R3.CompactSchwartz
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+
+public import NavierStokes.R3.CompactSchwartz
+public import NavierStokes.R3.RieszPairing
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import NavierStokes.R3.SchwartzParseval
+
+@[expose] public section
 
 /-!
 # The `L²` bound for Riesz operators on Schwartz tests
@@ -19,6 +43,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff FourierTransform ComplexConjugate ENNReal Topology
 
 namespace NavierStokesR3.RieszTestOperators
+open scoped ContDiff FourierTransform ComplexConjugate ENNReal Topology
 
 open ProblemStatement Comparison
 
@@ -55,13 +80,13 @@ theorem norm_rieszTest_pairing_le (i j : Fin 3) (ψ φ : ComplexTest) :
         SchwartzParseval.integral_norm_sq_fourier φ
       simpa only [Real.rpow_two, ← Real.sqrt_eq_rpow, hψ, hφ] using h
 
-private noncomputable def l2Cutoff (n : ℕ) : ContDiffBump (0 : Space) where
+noncomputable def l2Cutoff (n : ℕ) : ContDiffBump (0 : Space) where
   rIn := (n : ℝ) + 1
   rOut := (n : ℝ) + 2
   rIn_pos := by positivity
   rIn_lt_rOut := by linarith
 
-private theorem l2Cutoff_eventually_one (x : Space) :
+theorem l2Cutoff_eventually_one (x : Space) :
     ∀ᶠ n : ℕ in atTop, l2Cutoff n x = 1 := by
   obtain ⟨N, hN⟩ := exists_nat_ge ‖x‖
   filter_upwards [eventually_ge_atTop N] with n hn
@@ -71,7 +96,7 @@ private theorem l2Cutoff_eventually_one (x : Space) :
   have hNn : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   linarith
 
-private theorem cutoff_energy_le_of_pairing_bound {f : Space → ℂ}
+theorem cutoff_energy_le_of_pairing_bound {f : Space → ℂ}
     (hf : ContDiff ℝ ∞ f) {C : ℝ} (hC : 0 ≤ C)
     (hpair : ∀ φ : ComplexTest,
       ‖∫ x : Space, f x * conj (φ x)‖ ≤

@@ -1,7 +1,27 @@
-import Euler.PacketInductionScaleBounds
-import Euler.ParentStageHorizon
-import Euler.ParentStageDirection
-import Euler.BaseFirstPacketFrame
+module
+
+public import Euler.ParentStageHorizon
+public import Euler.ParentStageDirection
+public import Euler.BaseFirstPacketFrame
+public import Euler.PacketInductionScaleBounds
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+
+@[expose] public section
 
 /-! The invariant for a finite, actually constructed packet stage.
 All fields refer to its genuine Euler state, source guards and frame.

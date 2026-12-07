@@ -1,6 +1,41 @@
-import NavierStokes.DiagonalJetBounds
-import NavierStokes.PhysicalCoordinateBounds
-import NavierStokes.PhysicalWaveSum
+module
+
+public import NavierStokes.PhysicalCoordinateBounds
+public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.PhysicalWaveSum
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import Std.Data.DTreeMap.Internal.Balancing
+
+@[expose] public section
 
 /-!
 # Physical jet estimates for the actual diagonal cutoff stages
@@ -18,7 +53,7 @@ namespace NavierStokes.CutStageEstimates
 open Set Function Filter
 open scoped Topology ContDiff BigOperators
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   ENat.natCast_le_of_coe_top_le_withTop le_rfl n
 
 /-- A concrete finite bound, used only for constants and derivative losses. -/
@@ -201,7 +236,7 @@ def RawStageBounds (q : E → ℝ) (A : ℕ → E → V) (g L : ℕ → ℝ)
     ‖iteratedFDeriv ℝ m (A j) x‖ ≤
       C j m * (1 + |Real.log (q x)|) ^ (p j m) * q x ^ (g j - L m)
 
-private theorem sum_choose_real (m : ℕ) :
+theorem sum_choose_real (m : ℕ) :
     (∑ i ∈ Finset.range (m + 1), (m.choose i : ℝ)) = 2 ^ m := by
   exact_mod_cast Nat.sum_range_choose m
 

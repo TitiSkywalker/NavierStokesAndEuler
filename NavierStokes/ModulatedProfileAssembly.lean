@@ -1,9 +1,37 @@
-import NavierStokes.AnnularAuxiliary
-import NavierStokes.ModulatedCone
-import NavierStokes.NominalProfile
-import NavierStokes.ReservedPatches
-import NavierStokes.NominalConeAssembly
-import NavierStokes.AssembledSlowBase
+module
+
+public import NavierStokes.AnnularAuxiliary
+public import NavierStokes.AssembledSlowBase
+public import NavierStokes.NominalConeAssembly
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.ModulatedCone
+public import NavierStokes.NominalProfile
+public import NavierStokes.ReservedPatches
+
+@[expose] public section
 
 /-!
 # Modulation of one actual nominal profile
@@ -23,6 +51,7 @@ open scoped Topology ContDiff
 open NavierStokes.ProfileHistories
 
 namespace NavierStokes.ModulatedProfileAssembly
+open scoped Topology ContDiff
 
 
 /-- Restrict parameters without changing any radial segment or any field. -/
@@ -72,6 +101,7 @@ theorem exists_parameterData {F : OutgoingProfile.Profile} (W : NominalProfile.W
     constructor <;> linarith [heta.1, heta.2], hd⟩⟩
 
 namespace ParameterData
+open scoped Topology ContDiff
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F} (d : ParameterData W)
 
@@ -314,6 +344,7 @@ structure LoopData {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F) 
     TrueConeLoop.InTrueCone (p₁ p) (p₂ p) (a p) (a p * m p)
 
 namespace LoopData
+open scoped Topology ContDiff
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F} (d : LoopData W)
 
@@ -573,6 +604,7 @@ theorem exists_witness {F : OutgoingProfile.Profile} {W : NominalProfile.Witness
     exact hcR.2
 
 namespace Witness
+open scoped Topology ContDiff
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : LoopData W} (v : Witness d)
@@ -775,6 +807,7 @@ structure NominalBounds {F : OutgoingProfile.Profile} (W : NominalProfile.Witnes
   true_following : ∀ p ∈ followingRegion W modulation 1, NominalConeAssembly.IsTrue W.profiles F.data.h p
 
 namespace NominalBounds
+open scoped Topology ContDiff
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F} (b : NominalBounds W)
 
@@ -919,6 +952,7 @@ theorem exists_modulated : ∃ d : LoopData W, d.modulation = b.modulation ∧ N
 end NominalBounds
 
 namespace Witness
+open scoped Topology ContDiff
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : LoopData W} (v : Witness d)

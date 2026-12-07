@@ -1,6 +1,19 @@
-import Euler.ParentPacketNeighborBounds
-import Euler.ParentPacketJoinedInput
-import Euler.PacketSourceGeometryData
+module
+
+public import Euler.PacketSourceGeometryData
+public import Euler.ParentPacketJoinedInput
+public import Euler.ParentPacketNeighborBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Spatial variation of the actual activation history retains the
 parent's label scale.  The constants are computed from the prescribed

@@ -1,7 +1,24 @@
-import Euler.PacketParentLabelBudgets
-import Euler.PacketParentJoinedBudget
-import Euler.PacketParentForwardBudget
-import Euler.PacketSourcePropagator
+module
+
+public import Euler.PacketSourcePropagator
+public import Euler.PacketParentForwardBudget
+public import Euler.PacketParentJoinedBudget
+public import Euler.PacketParentLabelBudgets
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Subtype.Order
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Source-budget constructors using the literal parent fields in (21) and
 the physical tangent growth estimate.  H3 for the constructed coordinate

@@ -1,10 +1,36 @@
-import NavierStokes.AxisHolomorphicJoint
-import NavierStokes.HolomorphicFamily
-import NavierStokes.ReferenceJetBounds
-import NavierStokes.StressActivation
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Algebra.Group.EvenFunction
+module
+
+public import NavierStokes.AxisHolomorphicJoint
+public import NavierStokes.ReferenceJetBounds
+public import NavierStokes.StressActivation
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Algebra.Group.EvenFunction
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import NavierStokes.HolomorphicFamily
+
+@[expose] public section
 
 /-!
 # A common holomorphic parameter neighborhood through initial activation

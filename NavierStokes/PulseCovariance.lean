@@ -1,9 +1,41 @@
-import NavierStokes.SmoothCovariance
-import NavierStokes.FlatCovariance
-import NavierStokes.GaussianEnvelope
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+
+public import NavierStokes.GaussianEnvelope
+public import NavierStokes.FlatCovariance
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Batteries.Tactic.Init
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Prod
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import NavierStokes.SmoothCovariance
+
+@[expose] public section
 
 /-!
 # Concentration of actual pulse covariance columns
@@ -25,15 +57,15 @@ private theorem inverse_length_mass (r u v : ℝ) (hr : r ≠ 0) :
     (u / r ^ 2) * (v * r) = u * v / r := by
   field_simp
 
-private theorem normalize_mass_product (u k r : ℝ) (hk : k ≠ 0) :
+theorem normalize_mass_product (u k r : ℝ) (hk : k ≠ 0) :
     u * r ^ 2 = (u / k) * r * (k * r) := by
   field_simp
 
-private theorem sub_normalized_mass (u m v : ℝ) (hm : m ≠ 0) :
+theorem sub_normalized_mass (u m v : ℝ) (hm : m ≠ 0) :
     u / m - v = (u - m * v) / m := by
   field_simp
 
-private theorem normalize_direction_product (r ε K C m : ℝ) (hr : r ≠ 0) :
+theorem normalize_direction_product (r ε K C m : ℝ) (hr : r ≠ 0) :
     ε * m + (K / r ^ 2) * (C * r * m) = (ε + K * C / r) * m := by
   field_simp
 

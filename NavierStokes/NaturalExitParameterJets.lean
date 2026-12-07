@@ -1,5 +1,14 @@
-import NavierStokes.TransitionRamp
-import NavierStokes.SharpPhaseJetAlgebra
+module
+
+public import NavierStokes.SharpPhaseJetAlgebra
+public import NavierStokes.TransitionRamp
+public import Aesop.BuiltinRules
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Prelude
+
+@[expose] public section
 
 noncomputable section
 

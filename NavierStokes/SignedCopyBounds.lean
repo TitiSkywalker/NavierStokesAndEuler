@@ -1,6 +1,42 @@
-import NavierStokes.PeriodizedWaveBounds
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.SignedWaveUpdate
+module
+
+public import NavierStokes.PeriodizedWaveBounds
+public import NavierStokes.UniformPrimaryWeights
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+public import NavierStokes.SignedWaveUpdate
+
+@[expose] public section
 
 /-!
 # Uniform native-cell bounds for actual signed coefficients
@@ -23,7 +59,7 @@ variable {D E F G I : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
 /-- The quantitative chain rule needs only the actual finite jet at the
@@ -672,6 +708,7 @@ structure UniformNativeCovariance {L : Type} (s : StripData D)
     primaryLower * s.zeta x ≤ SmoothCovariance.weights (H l i n x) (T l i n x) j
 
 namespace UniformNativeCovariance
+open scoped InnerProductSpace
 
 variable {L : Type} {s : StripData D} {K : L → ℕ → I → Set D}
   {H : L → I → ℕ → D → Mat2} {T : L → I → ℕ → D → Vec2}

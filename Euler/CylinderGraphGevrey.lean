@@ -1,6 +1,26 @@
-import Euler.CylinderJetGraphTrace
-import Euler.CylinderPhysicalTensor
-import Euler.GevreyFixedShift
+module
+
+public import Euler.CylinderJetGraphTrace
+public import Euler.GevreyFixedShift
+public import Euler.CylinderPhysicalTensor
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Periodic cover Gevrey bounds give actual physical graph bounds.
 The L² trace uses one extra angular derivative but no extra factor of

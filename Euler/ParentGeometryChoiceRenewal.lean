@@ -1,5 +1,35 @@
-import Euler.ParentGeometryChoiceCenter
-import Euler.ParentTargetRenewal
+module
+
+public import Euler.ParentTargetRenewal
+public import Euler.ParentGeometryChoiceCenter
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.ParentTargetRenewal
+public meta import Euler.ParentGeometryChoiceCenter
+public meta import Aesop.BuiltinRules
+public meta import Init.Coe
+public meta import Init.Core
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! Actual frame renewal for the very correction and flow chosen by
 the geometric packet factories. Center source matching is derived. -/

@@ -1,12 +1,41 @@
-import NavierStokes.ActualSignedPotentialCoherence
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualSignedNativeRegularity
-import NavierStokes.ActualPhysicalPrefixFields
-import NavierStokes.ActualSignedReferenceGeometry
-import NavierStokes.ActualSignedPhysicalGeometry
-import NavierStokes.ActualSignedCurrentSupport
-import NavierStokes.ActualSignedPhysicalZeros
-import NavierStokes.SignedPhysicalSumCalculus
+module
+
+public import NavierStokes.SignedPhysicalSumCalculus
+public import NavierStokes.ActualSignedReferenceGeometry
+public import NavierStokes.ActualSignedCurrentSupport
+public import NavierStokes.ActualSignedPhysicalZeros
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.GeneralizeProofs
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Function
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Meta
+public import Init.Meta.Defs
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import NavierStokes.ActualPhysicalPrefixFields
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualSignedNativeRegularity
+public import NavierStokes.ActualSignedPhysicalGeometry
+public import NavierStokes.ActualSignedPotentialCoherence
+
+@[expose] public section
 
 /-!
 # The canonical signed physical family and its current-band realization

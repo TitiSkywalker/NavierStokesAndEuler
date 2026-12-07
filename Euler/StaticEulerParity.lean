@@ -1,6 +1,19 @@
-import Euler.StaticEulerSolution
-import Euler.SmallCorrectionParity
-import Euler.AllOrderDriftFieldDecomposition
+module
+
+public import Euler.AllOrderDriftFieldDecomposition
+public import Euler.SmallCorrectionParity
+public import Euler.StaticEulerSolution
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Odd initial velocity produces the actual odd local Euler velocity
 and odd pressure force. The scalar pressure, normalized at the origin,

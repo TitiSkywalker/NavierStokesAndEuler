@@ -1,6 +1,22 @@
-import Euler.SmoothCoefficientPath
-import Euler.BoundedCoefficientJets
-import Euler.MeanCoefficientFrame
+module
+
+public import Euler.MeanCoefficientFrame
+public import Euler.BoundedCoefficientJets
+public import Euler.SmoothCoefficientPath
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Uniform time-path bounds for actual spatial derivatives of the multiplication operators. -/
 
@@ -16,8 +32,8 @@ section Paths
 variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private local instance : NormedAddCommGroup (Space →ᵇ V) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ V) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_MeanCoefficientPathJets : NormedAddCommGroup (Space →ᵇ V) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpace_MeanCoefficientPathJets : NormedSpace ℝ (Space →ᵇ V) := inferInstance
 
 theorem SmoothCoefficientPath.iteratedFDeriv_translation_apply (A : SmoothCoefficientPath K V)
     (n : ℕ) (a : Space) (t : K) (x : Space) (v : Fin n → Space) :
@@ -51,10 +67,10 @@ theorem SmoothCoefficientPath.norm_iteratedFDeriv_translation_le (A : SmoothCoef
 
 end Paths
 
-private local instance : NormedAddCommGroup Field := inferInstance
-private local instance : NormedSpace ℝ Field := inferInstance
-private local instance : NormedAddCommGroup (L2 →L[ℝ] L2) := inferInstance
-private local instance : NormedSpace ℝ (L2 →L[ℝ] L2) := inferInstance
+local instance instNormedAddCommGroupField_MeanCoefficientPathJets : NormedAddCommGroup Field := inferInstance
+local instance instNormedSpaceRealField_MeanCoefficientPathJets : NormedSpace ℝ Field := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanCoefficientPathJets : NormedAddCommGroup (L2 →L[ℝ] L2) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSubtypeAEEqFunSpaceVolumeMemAddSubgroupL2_MeanCoefficientPathJets : NormedSpace ℝ (L2 →L[ℝ] L2) := inferInstance
 
 def operatorPathMap (T : ℝ) : C(Icc (0 : ℝ) T, Field) →L[ℝ]
     C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) :=

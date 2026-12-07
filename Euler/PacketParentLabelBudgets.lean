@@ -1,7 +1,23 @@
-import Euler.PacketParentLabelCoefficients
-import Euler.PacketParentNormalBudget
-import Euler.PacketParentMeanBudget
-import Euler.SmoothL2CoefficientPath
+module
+
+public import Euler.PacketParentLabelCoefficients
+public import Euler.PacketParentNormalBudget
+public import Euler.PacketParentMeanBudget
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.SmoothL2CoefficientPath
+
+@[expose] public section
 
 /-! Concrete source budgets from (21), stated in the actual classical
 physical-label H⁶ word norms of the displacement, velocity and acceleration.

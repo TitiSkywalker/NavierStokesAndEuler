@@ -1,5 +1,17 @@
-import Euler.CorrectionEnergyBound
-import Euler.GevreyGrowthCoefficient
+module
+
+public import Euler.GevreyGrowthCoefficient
+public import Euler.CorrectionEnergyBound
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! One explicit cutoff-independent scalar constant absorbs the actual metric growth and nonlinear forcing coefficients. -/
 

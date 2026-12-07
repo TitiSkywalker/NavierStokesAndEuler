@@ -1,6 +1,28 @@
-import Euler.SobolevHeatKernel
-import Euler.CylinderHeatLaplacian
-import Euler.H6Pressure
+module
+
+public import Euler.H6Pressure
+public import Euler.SobolevHeatKernel
+public import Euler.CylinderHeatLaplacian
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 /-! A bounded actual Laplacian evaluation and the genuine heat generator on finite Sobolev data. -/
 

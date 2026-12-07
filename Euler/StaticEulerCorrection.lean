@@ -1,6 +1,18 @@
-import Euler.StaticCylinderField
-import Euler.SmallCorrectionBudget
-import Euler.SmallCorrectionResidual
+module
+
+public import Euler.StaticCylinderField
+public import Euler.SmallCorrectionBudget
+public import Euler.SmallCorrectionResidual
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! An actual exact lifted Euler solution is constructed from any genuine
 smooth solenoidal L² datum with factorial derivative bounds. The amplitude

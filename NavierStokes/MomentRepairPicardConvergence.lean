@@ -1,4 +1,8 @@
-import NavierStokes.SmoothMomentRepair
+module
+
+public import NavierStokes.SmoothMomentRepair
+
+@[expose] public section
 
 /-! # Convergence of the actual quadratic moment-repair iterates
 
@@ -13,6 +17,7 @@ open Set Function Filter
 open scoped Topology NNReal
 
 namespace NavierStokes.MomentRepairPicardConvergence
+open scoped Topology NNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 

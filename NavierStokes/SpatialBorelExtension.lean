@@ -1,9 +1,35 @@
-import NavierStokes.BorelExtension
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
+module
+
+public import NavierStokes.BorelExtension
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.PropLemmas
+public import Init.SimpLemmas
+public import Init.TacticsExtra
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.EReal.Inv
+
+@[expose] public section
 
 /-!
 # Jointly smooth Taylor–Borel extension of spatially smooth jets
@@ -19,11 +45,12 @@ open Set Filter Function Metric
 open scoped Topology ContDiff BigOperators
 
 namespace NavierStokes.SpatialBorelExtension
+open scoped Topology ContDiff BigOperators
 
 variable {X V : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [FiniteDimensional ℝ X] [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ := by
+theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ := by
   exact_mod_cast (le_top : (k : ℕ∞) ≤ ⊤)
 
 def spatialBump (m : ℕ) : ContDiffBump (0 : X) where
@@ -207,7 +234,7 @@ theorem boundSum_le_scale (j : ℕ) : boundSum a ha j ≤ (1 / 2 : ℝ) ^ j * sc
       norm_num
     _ ≤ (1 / 2 : ℝ) ^ j * scale a ha j := mul_le_mul_of_nonneg_left hs (by positivity)
 
-private theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j : ℕ} (hkj : k < j) :
+theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j : ℕ} (hkj : k < j) :
     b ^ k / b ^ j ≤ 1 / b := by
   have hbpos : 0 < b := lt_of_lt_of_le zero_lt_one hb
   apply (le_div_iff₀ hbpos).2
@@ -259,7 +286,7 @@ theorem term_eventuallyEq_localized (m : ℕ) {z : ℝ × X}
   simp only [localizedTerm, hw, one_smul]
 
 omit [FiniteDimensional ℝ X] in
-private theorem iteratedFDeriv_eq_of_eventuallyEq {f g : (ℝ × X) → V} {z : ℝ × X}
+theorem iteratedFDeriv_eq_of_eventuallyEq {f g : (ℝ × X) → V} {z : ℝ × X}
     (h : f =ᶠ[𝓝 z] g) (k : ℕ) : iteratedFDeriv ℝ k f z = iteratedFDeriv ℝ k g z := by
   have h' : f =ᶠ[𝓝[univ] z] g := h.filter_mono nhdsWithin_le_nhds
   simpa only [iteratedFDerivWithin_univ] using

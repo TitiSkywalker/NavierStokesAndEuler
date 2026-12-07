@@ -1,7 +1,21 @@
-import NavierStokes.R3.PressureRecoveryHelpers
-import NavierStokes.R3.LocalizedTransport
-import NavierStokes.R3.PressureFunctionals
-import NavierStokes.R3.RieszLinearityDecay
+module
+
+public import NavierStokes.R3.LocalizedTransport
+public import NavierStokes.R3.PressureRecoveryHelpers
+public import NavierStokes.R3.PressureFunctionals
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import NavierStokes.R3.RieszLinearityDecay
+
+@[expose] public section
 
 /-!
 # From scalar pressure-gradient identification to the cutoff pressure flux
@@ -18,6 +32,7 @@ open Set Filter MeasureTheory
 open scoped ContDiff BigOperators
 
 namespace NavierStokesR3.PressureFluxIdentity
+open scoped ContDiff BigOperators
 
 open ProblemStatement Comparison PressureRecovery HarmonicTestFunctionals
 open NavierStokes.PeriodicIntegration (spatialPartial)

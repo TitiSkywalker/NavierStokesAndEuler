@@ -1,5 +1,21 @@
-import Euler.CylinderSlowCurlBounds
-import Euler.LpCylinderFullTime
+module
+
+public import Euler.LpCylinderFullTime
+public import Euler.CylinderSlowCurlBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Actual within-time differentiation and bounds for the constructed slow-curl path. -/
 
@@ -29,10 +45,10 @@ theorem derivative_orbit :
   simp only [derivative, map_add]
   exact (path_orbit P G₁ hG₁ p hp).add (path_orbit P G hG f hf)
 
-private local instance : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
-private local instance : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
-private local instance : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CylinderSlowCurlTime : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealContinuousLinearMapIdSpace_CylinderSlowCurlTime : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
+local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_CylinderSlowCurlTime : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
+local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_CylinderSlowCurlTime : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable
   (hGt : ∀ t ∈ Icc (0 : ℝ) T, ∀ y : Space,

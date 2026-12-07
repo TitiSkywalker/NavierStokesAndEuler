@@ -1,5 +1,17 @@
-import Euler.SobolevPressureResolvent
-import Euler.ResolventCalculus
+module
+
+public import Euler.ResolventCalculus
+public import Euler.SobolevPressureResolvent
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+
+@[expose] public section
 
 /-! Time regularity of the actual Sobolev pressure inverse, derived from its genuine resolvent. -/
 

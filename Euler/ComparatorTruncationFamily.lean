@@ -1,7 +1,25 @@
-import Euler.ClassicalBridge
-import Euler.TruncationFamily
-import Euler.TruncationFamilySmooth
-import Euler.CompactSmoothTimeField
+module
+
+public import Euler.ClassicalBridge
+public import Euler.TruncationFamilySmooth
+public import Euler.CompactSmoothTimeField
+public import Euler.TruncationFamily
+public import Aesop.BuiltinRules
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Function
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+
+@[expose] public section
 
 /-! The actual radial-potential truncation of a Comparator Euler solution
 forms a smooth bounded coefficient family with uniformly bounded energy.
@@ -14,6 +32,7 @@ open Set MeasureTheory EulerSmoothLimit Euler.ComparatorBridge
 open scoped ContDiff Topology
 
 namespace Euler.ComparatorBridge
+open scoped ContDiff Topology
 
 /-- Square-root reparametrization of the unit time interval. -/
 def unitSqrtTime : C(Icc (0 : ℝ) 1, Icc (0 : ℝ) 1) where
@@ -27,6 +46,7 @@ def unitSqrtTime : C(Icc (0 : ℝ) 1, Icc (0 : ℝ) 1) where
 end Euler.ComparatorBridge
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 variable {u₀ : Space → Space} {v : Space → ℝ → Space} {p : Space → ℝ → ℝ}
   (h : EulerExistenceAndSmoothnessR3 u₀ v p)

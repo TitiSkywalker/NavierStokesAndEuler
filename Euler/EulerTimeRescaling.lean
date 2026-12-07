@@ -1,4 +1,19 @@
-import Euler.EulerSpatialRescaling
+module
+
+public import Euler.EulerSpatialRescaling
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! The genuine Euler time/amplitude scaling. A solution starting from
 ε u₀ on [0,1] gives a solution starting from u₀ on [0,ε]. -/

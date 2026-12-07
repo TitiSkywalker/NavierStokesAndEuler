@@ -1,5 +1,21 @@
-import Euler.TransversePacketPrimaryPaths
-import Euler.TransversePacketHomogeneity
+module
+
+public import Euler.TransversePacketHomogeneity
+public import Euler.TransversePacketPrimaryPaths
+public import Aesop.BuiltinRules
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Exact scalar homogeneity of the actual compact terminal-data primary. -/
 

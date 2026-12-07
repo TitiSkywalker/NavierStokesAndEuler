@@ -1,5 +1,22 @@
-import Euler.TimeH1ContinuousDerivative
-import Mathlib.Topology.Piecewise
+module
+
+public import Euler.TimeH1ContinuousDerivative
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Mathlib.Topology.Piecewise
+
+@[expose] public section
 
 /-! Genuine first-order evolution paths glue through a matching interior trace. -/
 

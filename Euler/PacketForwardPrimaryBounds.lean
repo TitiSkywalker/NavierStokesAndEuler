@@ -1,6 +1,25 @@
-import Euler.PacketForwardPrimary
-import Euler.TransversePacketForwardGradeBounds
-import Euler.PacketProfileBudget
+module
+
+public import Euler.PacketProfileBudget
+public import Euler.PacketForwardPrimary
+public import Euler.TransversePacketForwardGradeBounds
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The literal compact initial wave supplies the seven-field primary
 budget for the direct-forward, zero-history packet construction. -/

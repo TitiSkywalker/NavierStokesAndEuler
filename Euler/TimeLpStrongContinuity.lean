@@ -1,5 +1,9 @@
-import Euler.TimeLpBoundedMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Euler.TimeLpBoundedMap
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+@[expose] public section
 
 /-!
 # Strong continuity of isometric spatial actions on time L²

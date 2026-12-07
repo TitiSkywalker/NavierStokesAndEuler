@@ -1,5 +1,22 @@
-import NavierStokes.BaseExterior
-import Mathlib.MeasureTheory.Function.JacobianOneDim
+module
+
+public import NavierStokes.BaseExterior
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+
+@[expose] public section
 
 /-!
 # Canonical heat pressure in the radius coordinate

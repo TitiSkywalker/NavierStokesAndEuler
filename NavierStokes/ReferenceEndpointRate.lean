@@ -1,5 +1,9 @@
-import NavierStokes.ReferenceUniformStocks
-import NavierStokes.AppendixJoiningResults
+module
+
+public import NavierStokes.AppendixJoiningResults
+public import NavierStokes.ReferenceUniformStocks
+
+@[expose] public section
 
 /-! # The literal linear joining-width estimate at the actual held endpoint -/
 

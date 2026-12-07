@@ -1,5 +1,9 @@
-import NavierStokes.UniformQuadraticBranch
-import NavierStokes.ClosedIntervalMomentRepair
+module
+
+public import NavierStokes.UniformQuadraticBranch
+public import NavierStokes.ClosedIntervalMomentRepair
+
+@[expose] public section
 
 noncomputable section
 

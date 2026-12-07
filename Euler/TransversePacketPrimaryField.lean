@@ -1,8 +1,24 @@
-import Euler.TransversePacketPrimaryEquation
-import Euler.TransversePacketPrimaryParity
-import Euler.PacketCylinderScalarGradient
-import Euler.PacketCylinderFieldSupport
-import Euler.PacketCylinderTimeParity
+module
+
+public import Euler.PacketCylinderTimeParity
+public import Euler.PacketCylinderFieldSupport
+public import Euler.TransversePacketPrimaryEquation
+public import Euler.TransversePacketPrimaryParity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Euler.PacketCylinderScalarGradient
+
+@[expose] public section
 
 /-! Canonical raw fields for the actual terminal-history/forward primary
 solution, with genuine time derivative, support, mean and tangent constraints. -/

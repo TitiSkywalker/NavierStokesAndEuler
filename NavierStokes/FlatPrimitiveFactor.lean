@@ -1,11 +1,34 @@
-import NavierStokes.FlatPrimitive
-import NavierStokes.FlatKernelBounds
-import NavierStokes.SmoothParameterIntegral
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.MeasureTheory.Integral.ExpDecay
+module
+
+public import NavierStokes.FlatKernelBounds
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.FlatPrimitive
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.MeasureTheory.Integral.ExpDecay
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 /-!
 # The transformed integral for a terminal flat primitive
@@ -22,6 +45,7 @@ open scoped ContDiff
 open NavierStokes.FlatCutoff NavierStokes.FlatPrimitive
 
 namespace NavierStokes.FlatPrimitiveFactor
+open scoped ContDiff
 
 def denominator (x t : ℝ) : ℝ := Real.sqrt (1 + x ^ 2 * t)
 

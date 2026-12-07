@@ -1,7 +1,21 @@
-import Euler.CylinderFieldReflection
-import Euler.LpCylinderCoefficientTime
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelSymmetry
+module
+
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelSymmetry
+public import Euler.CylinderFieldReflection
+public import Euler.LpCylinderCoefficientTime
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! Actual supported forward evolution preserves joint odd parity for even coefficients. -/
 

@@ -1,5 +1,20 @@
-import Euler.TimeWeakDerivative
-import Euler.TimeH1PointwiseBounds
+module
+
+public import Euler.TimeH1PointwiseBounds
+public import Euler.TimeWeakDerivative
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-!
 Integration by parts for an actual H¹ representative against zero-endpoint

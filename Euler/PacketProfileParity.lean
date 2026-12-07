@@ -1,5 +1,20 @@
-import Euler.PacketCylinderHighParity
-import Euler.PacketProfileRegularity
+module
+
+public import Euler.PacketCylinderHighParity
+public import Euler.PacketProfileRegularity
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-! Joint parity carried by the actual profile fields and their true time derivatives. -/
 

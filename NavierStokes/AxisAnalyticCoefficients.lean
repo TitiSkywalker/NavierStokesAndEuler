@@ -1,5 +1,9 @@
-import NavierStokes.AxisHolomorphic
-import Mathlib.Analysis.Complex.LocallyUniformLimit
+module
+
+public import NavierStokes.AxisHolomorphic
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+
+@[expose] public section
 
 /-! # Holomorphic radial coefficients with a common geometric bound -/
 
@@ -11,5 +15,6 @@ open NavierStokes.AxisCoefficientSpace NavierStokes.AxisWeightEstimates
 open NavierStokes.AxisEvaluation NavierStokes.AxisHolomorphic
 
 namespace NavierStokes.AxisJointAnalytic
+open scoped Topology
 
 end NavierStokes.AxisJointAnalytic

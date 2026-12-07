@@ -1,5 +1,33 @@
-import Euler.PacketSourceUniformEnvelope
-import Euler.ParentForwardRadiusPolynomial
+module
+
+public import Euler.ParentForwardRadiusPolynomial
+public import Euler.PacketSourceUniformEnvelope
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.ParentForwardRadiusPolynomial
+public meta import Euler.PacketSourceUniformEnvelope
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! The actual first-normal-stage geometry supplies the same polynomial
 source guard for its direct-forward packet. -/

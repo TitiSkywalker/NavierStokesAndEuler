@@ -1,5 +1,18 @@
-import Euler.MeanOperatorTranslation
-import Euler.MeanFixedSpaceInverse
+module
+
+public import Euler.MeanOperatorTranslation
+public import Euler.MeanFixedSpaceInverse
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Coe
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # Spatial translation covariance of the actual fixed mean form
@@ -19,12 +32,12 @@ open Set MeasureTheory InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerMeanFixedSpaceInverse
 
 -- Reuse the nested Hilbert-space instances in the translation and adjoint identities.
-private local instance : NormedAddCommGroup solenoidalSpace := inferInstance
-private local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
-private local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
-private local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
+local instance : NormedAddCommGroup solenoidalSpace := inferInstance
+local instance : InnerProductSpace ℝ solenoidalSpace := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T L2) := inferInstance
+local instance (T : ℝ) : NormedAddCommGroup (TimeLp T solenoidalSpace) := inferInstance
+local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := inferInstance
 
 variable (T : ℝ) (hT : 0 ≤ T) (a : Space)
   (F F₁ H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (M0 A : L2 →L[ℝ] L2) (L : ℝ)
@@ -88,7 +101,7 @@ theorem fixedMeanForm_translate (u v : TimeLp T solenoidalSpace) :
     ((congrArg₂ (fun x y : ℝ => x+y) (congrArg₂ (fun x y : ℝ => x-y) hkin hpot) hboundary).trans
       (fixedMeanOperator_inner T hT F F₁ H M0 A L u v).symm)
 
-private theorem timeSolenoidalTranslation_neg_cancel (v : TimeLp T solenoidalSpace) :
+theorem timeSolenoidalTranslation_neg_cancel (v : TimeLp T solenoidalSpace) :
     timeSolenoidalTranslation T a (timeSolenoidalTranslation T (-a) v) = v :=
   (timeSolenoidalTranslation_add T a (-a) v).trans
     ((congrArg (fun b : Space => timeSolenoidalTranslation T b v) (add_neg_cancel a)).trans

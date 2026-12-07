@@ -1,7 +1,19 @@
-import NavierStokes.R3FiniteEnergyComparison
-import NavierStokes.R3ActualCandidate
-import NavierStokes.R3.Theorem
-import NavierStokes.R3.ComparatorBridge
+module
+
+public import NavierStokes.R3.ComparatorBridge
+public import NavierStokes.R3FiniteEnergyComparison
+public import NavierStokes.R3.Theorem
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import NavierStokes.R3ActualCandidate
+
+@[expose] public section
 
 /-!
 # The full whole-space theorem implies option (C)

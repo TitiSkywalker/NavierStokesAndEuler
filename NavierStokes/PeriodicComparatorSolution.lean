@@ -1,5 +1,14 @@
-import NavierStokes.ComparatorBridge
-import NavierStokes.PeriodicPaperTheorem
+module
+
+public import NavierStokes.PeriodicPaperTheorem
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import NavierStokes.ComparatorBridge
+
+@[expose] public section
 
 /-!
 # The periodic comparator in the paper's coordinates

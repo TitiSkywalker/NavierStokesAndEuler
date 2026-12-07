@@ -1,4 +1,8 @@
-import Euler.AllOrderCorrectionStability
+module
+
+public import Euler.AllOrderCorrectionStability
+
+@[expose] public section
 
 /-! Constructed compatible inviscid corrections at every finite Sobolev order. -/
 

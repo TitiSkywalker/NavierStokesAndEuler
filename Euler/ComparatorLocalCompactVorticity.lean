@@ -1,10 +1,31 @@
-import Euler.ScalarEulerVorticity
-import Euler.NoIncomingVorticity
-import Euler.ReversedVorticityTransport
-import Euler.TruncationFamily
-import Euler.TruncatedBackwardFlow
-import Euler.LocalFlowTrap
-import Euler.ComparatorTruncationFamily
+module
+
+public import Euler.LocalFlowTrap
+public import Euler.NoIncomingVorticity
+public import Euler.ReversedVorticityTransport
+public import Euler.ComparatorTruncationFamily
+public import Euler.TruncatedBackwardFlow
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Core
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.ScalarEulerVorticity
+public import Euler.TruncationFamily
+
+@[expose] public section
 
 /-!
 # Short-time compact vorticity from finite-energy truncations
@@ -21,6 +42,7 @@ open Set MeasureTheory EulerSmoothLimit EulerMeanCutoffCurl
 open scoped ContDiff Topology
 
 namespace Euler.EulerExistenceAndSmoothnessR3
+open scoped ContDiff Topology
 
 variable {u₀ : Space → Space} {v : Space → ℝ → Space} {p : Space → ℝ → ℝ}
   (h : EulerExistenceAndSmoothnessR3 u₀ v p)
@@ -59,7 +81,7 @@ theorem exists_local_trapping_constants
 
 
 omit h in
-private theorem truncation_realField_agrees
+theorem truncation_realField_agrees
     (F : ComparatorBridge.FiniteEnergyTruncationFamily v)
     (R : ℝ) (hR : 0 < R) (r : ℝ) (hr : r ∈ Icc 0 1)
     (x : Space) (hx : ‖x‖ < R) :

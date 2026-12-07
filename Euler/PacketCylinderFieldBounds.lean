@@ -1,8 +1,30 @@
-import Euler.PacketCylinderFieldUnique
-import Euler.PacketCylinderJetOperations
-import Euler.CylinderPathBilinearBounds
-import Euler.CylinderConstantMapBounds
-import Euler.PacketMajorantShift
+module
+
+public import Euler.CylinderConstantMapBounds
+public import Euler.PacketCylinderFieldUnique
+public import Euler.CylinderPathBilinearBounds
+public import Euler.PacketCylinderJetOperations
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Order.Lemmas
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Euler.PacketMajorantShift
+
+@[expose] public section
 
 /-! Same-radius word bounds on the actual raw-field witnesses used by the packet recursion. -/
 

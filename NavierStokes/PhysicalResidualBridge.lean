@@ -1,7 +1,35 @@
-import NavierStokes.LinearWaveResidual
-import NavierStokes.PhysicalGraphBounds
-import NavierStokes.LiftedMeanResidual
-import NavierStokes.MeanChartCompatibility
+module
+
+public import NavierStokes.LiftedMeanResidual
+public import NavierStokes.MeanChartCompatibility
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import Std.Data.DTreeMap.Internal.Operations
+public import NavierStokes.LinearWaveResidual
+public import NavierStokes.PhysicalGraphBounds
+
+@[expose] public section
 
 /-!
 # The physical residual of a scaled graph pullback
@@ -677,7 +705,7 @@ theorem MatchesAt.radialDirection {c : CorrectionState.Context Lift} {G : Scaled
   funext x
   simp [LiftedMeanResidual.radialDirection, LiftedMeanResidual.liftDirection,
     LiftedMeanResidual.radialVector, H.eR, H.frequency, H.profile, H.vR]
-  rfl
+  all_goals rfl
 
 theorem MatchesAt.axialDirection {c : CorrectionState.Context Lift} {G : ScaledGraph} {n : ℕ}
     (H : MatchesAt c.operators G n) : LiftedMeanResidual.axialDirection c n = G.axial := by

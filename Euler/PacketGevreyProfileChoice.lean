@@ -1,4 +1,15 @@
-import Euler.PacketBudgetTimeChange
+module
+
+public import Euler.PacketBudgetTimeChange
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! One positive growth profile and one scalar amplitude determine all grade profiles. -/
 

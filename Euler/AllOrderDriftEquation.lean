@@ -1,6 +1,29 @@
-import Euler.AllOrderDriftCorrection
-import Euler.AllOrderDriftPressure
-import Euler.CorrectionResidualCancellation
+module
+
+public import Euler.CorrectionResidualCancellation
+public import Euler.AllOrderDriftCorrection
+public import Euler.AllOrderDriftPressure
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 # Actual residual cancellation for the constructed all-order correction

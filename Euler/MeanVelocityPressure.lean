@@ -1,5 +1,17 @@
-import Euler.MeanStrongInverse
-import Euler.TimeH1FieldProduct
+module
+
+public import Euler.MeanStrongInverse
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.TimeH1FieldProduct
+
+@[expose] public section
 
 /-!
 # The actual mean velocity and pressure-gradient residual

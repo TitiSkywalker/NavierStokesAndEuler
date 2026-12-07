@@ -1,5 +1,18 @@
-import Euler.SourceCylinderTimeBounds
-import Euler.SourceCylinderWeight
+module
+
+public import Euler.SourceCylinderTimeBounds
+public import Euler.SourceCylinderWeight
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Prelude
+public import Init.Tactics
+
+@[expose] public section
 
 /-! The bounded time-right-side estimate applies to the actual PDE time derivative divided by g. -/
 

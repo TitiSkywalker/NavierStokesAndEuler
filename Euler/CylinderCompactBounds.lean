@@ -1,5 +1,25 @@
-import Euler.CylinderCompactTranslation
-import Euler.ParameterSobolevCoefficient
+module
+
+public import Euler.CylinderCompactTranslation
+public import Euler.ParameterSobolevCoefficient
+public import Aesop.BuiltinRules
+public import Batteries.Tactic.Init
+public import Init.ByCases
+public import Init.Classical
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 True mixed L² derivative bounds for compact smooth cylinder data. One
@@ -49,7 +69,7 @@ theorem toLp_norm_le (A : CompactField P V) (K : Set (LiftDomain P)) (hK : IsCom
   · have hz : A.field x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hx (hs h))
     simp only [Set.indicator_of_notMem hx,hz,norm_zero,mul_zero,le_refl]
 
-private theorem norm_iteratedFDeriv_translation_aux (n : ℕ) :
+theorem norm_iteratedFDeriv_translation_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : CompactField P V)
       (K : Set (LiftDomain P)) (hK : IsCompact K) (_hs : tsupport A.field ⊆ K)
       (C : ℝ) (_hb : ∀ x, ‖iteratedFDeriv ℝ n (localFieldLift P A.field x) 0‖ ≤ C)

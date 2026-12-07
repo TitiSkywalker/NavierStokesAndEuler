@@ -1,11 +1,36 @@
-import NavierStokes.SolenoidalDiagonal
-import NavierStokes.AxisymmetricResidual
-import NavierStokes.PhysicalWaveSum
-import NavierStokes.VariableGaugeMean
-import NavierStokes.ResidualCalculus
-import NavierStokes.SpatialLocalization
-import NavierStokes.OffplaneCorrectionExtensions
-import NavierStokes.LocalRankDefect
+module
+
+public import NavierStokes.SpatialLocalization
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.OffplaneCorrectionExtensions
+public import Aesop.BuiltinRules
+public import Init.BinderPredicates
+public import Init.ByCases
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.NotationExtra
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.SizeOf
+public import Init.Tactics
+public import NavierStokes.AxisymmetricResidual
+public import NavierStokes.PhysicalWaveSum
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.SolenoidalDiagonal
+public import NavierStokes.VariableGaugeMean
+
+@[expose] public section
 
 /-!
 # Direct angular means in the physical diagonal

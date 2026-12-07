@@ -1,5 +1,9 @@
-import NavierStokes.LocalPaperHeat
-import NavierStokes.R3.Theorem
+module
+
+public import NavierStokes.R3.Theorem
+public import NavierStokes.LocalPaperHeat
+
+@[expose] public section
 
 /-!
 # Localization of the same fields as the local theorem

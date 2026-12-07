@@ -1,7 +1,43 @@
-import NavierStokes.ParticularCopyBounds
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.WaveEnvelopeTransport
-import NavierStokes.ScaledTangentTransport
+module
+
+public import NavierStokes.ScaledTangentTransport
+public import NavierStokes.ParticularCopyBounds
+public import Aesop.BuiltinRules
+public import Batteries.Logic
+public import Init.BinderPredicates
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Fin.Basic
+public import Init.Data.Fin.Lemmas
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Lemmas
+public import Init.Data.Int.Order
+public import Init.Data.List.Basic
+public import Init.Data.List.FinRange
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Homo.Int
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SimpLemmas
+public import Init.Tactics
+public import Lean.Meta.Tactic.NormCast
+public import Std.Data.DTreeMap.Internal.Balancing
+public import NavierStokes.ParticularWaveAssembly
+public import NavierStokes.WaveEnvelopeTransport
+
+@[expose] public section
 
 /-!
 # Modal inputs for the actual residual inverse
@@ -261,7 +297,7 @@ section NativeInputs
 variable {Label : Type*} {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   {D : PhaseJetBounds.Domain (Label × ℕ) PhaseCalculus.Slow}
 
-private theorem raise_polynomial_bound {A B S G : ℝ} {p q : ℕ}
+theorem raise_polynomial_bound {A B S G : ℝ} {p q : ℕ}
     (hA : 0 ≤ A) (hAB : A ≤ B) (hS : 0 ≤ S) (hSG : S ≤ G)
     (hG : 1 ≤ G) (hpq : p ≤ q) : A*S^p ≤ B*G^q := by
   exact mul_le_mul hAB ((pow_le_pow_left₀ hS hSG p).trans

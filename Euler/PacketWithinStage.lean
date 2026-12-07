@@ -1,5 +1,9 @@
-import Euler.PacketScaledVelocitySystem
-import Euler.ClosedIntervalDerivativeExtension
+module
+
+public import Euler.ClosedIntervalDerivativeExtension
+public import Euler.PacketScaledVelocitySystem
+
+@[expose] public section
 
 /-!
 The actual closed-interval packet equations feed the checked scalar

@@ -1,10 +1,16 @@
-import Euler.PacketLiftedFlowData
-import Euler.PacketWeightedPhysicalErrors
-import Euler.PacketGraphFlowFieldBounds
-import Euler.PacketGraphFlowSupBounds
-import Euler.PacketExactGlobalChoice
-import Euler.PacketInitializedTimeBounds
-import Euler.PacketLiftedSmallness
+module
+
+public import Euler.PacketLiftedSmallness
+public import Euler.PacketInitializedTimeBounds
+public import Euler.PacketGraphFlowFieldBounds
+public import Euler.PacketGraphFlowSupBounds
+public import Euler.PacketLiftedFlowData
+public import Euler.PacketWeightedPhysicalErrors
+public import Euler.PacketExactGlobalChoice
+public import Init.Data.Function
+public import Init.Prelude
+
+@[expose] public section
 
 /-! One constructed correction satisfies the source shear/Hessian
 estimates and all physical graph-flow bounds simultaneously. The full

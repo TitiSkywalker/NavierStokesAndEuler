@@ -1,5 +1,27 @@
-import Euler.PacketSourceCoefficientGevrey
-import Euler.PacketCoefficientTowerBounds
+module
+
+public import Euler.PacketCoefficientTowerBounds
+public import Euler.PacketSourceCoefficientGevrey
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Omega.Coeffs
+public import Init.Omega.Constraint
+public import Init.Omega.Int
+public import Init.Omega.LinearCombo
+public import Init.Prelude
+public import Init.SizeOf
+
+@[expose] public section
 
 /-!
 One quantitative coefficient budget for the actual source correction data.
@@ -64,7 +86,7 @@ def correctionPressureEnvelope (c R CI : ℝ) : ℝ :=
   max 1 (max (pressureCost c (correctionMetricEnvelope R CI) 5)
     (pressureCost c (correctionMetricEnvelope R CI) 6))
 
-private theorem series_radius_small (ρ Rc M B : ℝ) (hρ : 0 ≤ ρ) (hB : 0 ≤ B)
+theorem series_radius_small (ρ Rc M B : ℝ) (hρ : 0 ≤ ρ) (hB : 0 ≤ B)
     (hBR : B ≤ Rc) (hM : 1 ≤ M) (hg : 4*M*(ρ*Rc) ≤ 1) : ρ*B ≤ 1/2 := by
   have hR : 0 ≤ Rc := hB.trans hBR
   have hp : 0 ≤ ρ*Rc := mul_nonneg hρ hR

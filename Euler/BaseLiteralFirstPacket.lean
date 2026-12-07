@@ -1,6 +1,21 @@
-import Euler.BaseFirstPacketChoice
-import Euler.BaseFirstPacketScales
-import Euler.PacketSourceScaleSequence
+module
+
+public import Euler.BaseFirstPacketChoice
+public import Euler.BaseFirstPacketScales
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Euler.PacketSourceScaleSequence
+
+@[expose] public section
 
 /-! The literal base scale constructs the first actual smooth Euler
 packet state and its localized source bounds. -/

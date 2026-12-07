@@ -1,5 +1,23 @@
-import Euler.CylinderConstantMap
-import Euler.CylinderAnglePrimitive
+module
+
+public import Euler.CylinderAnglePrimitive
+public import Euler.CylinderConstantMap
+public import Aesop.BuiltinRules
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Fin.Basic
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Ext
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.SimpLemmas
+
+@[expose] public section
 
 /-!
 # The genuine scalar angular primitive on cylinder L²
@@ -79,10 +97,10 @@ theorem primitive_translation (a : LiftTangent) (u : CylinderL2 period ℝ) :
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-private local instance : NormedAddCommGroup (CylinderL2 period ℝ) := inferInstance
-private local instance : NormedSpace ℝ (CylinderL2 period ℝ) := inferInstance
-private local instance : NormedAddCommGroup C(K,CylinderL2 period ℝ) := inferInstance
-private local instance : NormedSpace ℝ C(K,CylinderL2 period ℝ) := inferInstance
+local instance : NormedAddCommGroup (CylinderL2 period ℝ) := inferInstance
+local instance : NormedSpace ℝ (CylinderL2 period ℝ) := inferInstance
+local instance : NormedAddCommGroup C(K,CylinderL2 period ℝ) := inferInstance
+local instance : NormedSpace ℝ C(K,CylinderL2 period ℝ) := inferInstance
 
 def pathPrimitive : C(K,CylinderL2 period ℝ) →L[ℝ] C(K,CylinderL2 period ℝ) :=
   (primitive period).compLeftContinuous ℝ K

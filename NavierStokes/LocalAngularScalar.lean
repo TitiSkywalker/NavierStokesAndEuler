@@ -1,4 +1,8 @@
-import NavierStokes.LocalAngularGrowth
+module
+
+public import NavierStokes.LocalAngularGrowth
+
+@[expose] public section
 
 /-!
 # A scalar representation of the selected direct angular field
@@ -14,6 +18,7 @@ open Set Filter
 open scoped Topology
 
 namespace NavierStokes.LocalAngularScalar
+open scoped Topology
 
 open ProblemStatement DirectAngularDiagonal CorrectionInitialization
 

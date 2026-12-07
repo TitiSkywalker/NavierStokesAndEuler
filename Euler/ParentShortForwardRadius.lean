@@ -1,7 +1,37 @@
-import Euler.ParentInitializedRadiusPolynomial
-import Euler.PacketForwardRadiusPolynomial
-import Euler.ParentPacketForwardInput
-import Euler.PacketForwardCoefficientBudgets
+module
+
+public import Euler.PacketForwardRadiusPolynomial
+public import Euler.PacketForwardCoefficientBudgets
+public import Euler.ParentPacketForwardInput
+public import Euler.ParentInitializedRadiusPolynomial
+public import Aesop.BuiltinRules
+public import Init.Core
+public import Init.Data.Nat.Basic
+public import Init.Data.String.Basic
+public import Init.Data.Zero
+public import Init.Grind.Cases
+public import Init.Grind.Ext
+public import Init.Grind.Tactics
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public meta import Euler.PacketForwardRadiusPolynomial
+public meta import Euler.PacketForwardCoefficientBudgets
+public meta import Euler.ParentPacketForwardInput
+public meta import Euler.ParentInitializedRadiusPolynomial
+public meta import Aesop.BuiltinRules
+public meta import Init.Core
+public meta import Init.Data.Nat.Basic
+public meta import Init.Data.String.Basic
+public meta import Init.Data.Zero
+public meta import Init.Grind.Cases
+public meta import Init.Grind.Ext
+public meta import Init.Grind.Tactics
+public meta import Init.Notation
+public meta import Init.Prelude
+public meta import Init.Tactics
+
+@[expose] public section
 
 /-! The genuine short-time forward factory obeys the same source
 polynomial, using its proved constant profile and physical propagator cost 2. -/

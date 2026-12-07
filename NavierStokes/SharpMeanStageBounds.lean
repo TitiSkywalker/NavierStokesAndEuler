@@ -1,5 +1,24 @@
-import NavierStokes.ActualPhysicalStageBounds
-import NavierStokes.SharpMeanJetBounds
+module
+
+public import NavierStokes.SharpMeanJetBounds
+public import NavierStokes.ActualPhysicalStageBounds
+public import Init.Coe
+public import Init.Core
+public import Init.Data.Cast
+public import Init.Data.Int.Basic
+public import Init.Data.Int.Order
+public import Init.Data.Nat.Basic
+public import Init.Data.NeZero
+public import Init.Data.Zero
+public import Init.Grind.Tactics
+public import Init.MetaTypes
+public import Init.Notation
+public import Init.Prelude
+public import Init.Tactics
+public import Init.TacticsExtra
+public import Lean.Meta.Tactic.NormCast
+
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.ActualPhysicalStageBounds.MeanInput

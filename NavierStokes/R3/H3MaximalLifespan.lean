@@ -1,7 +1,11 @@
-import NavierStokes.R3.H3CandidateStrong
-import NavierStokes.R3.H3CandidateUniqueness
-import NavierStokes.R3.H3Blowup
-import NavierStokes.R3.Theorem
+module
+
+public import NavierStokes.R3.H3Blowup
+public import NavierStokes.R3.H3CandidateUniqueness
+public import NavierStokes.R3.Theorem
+public import NavierStokes.R3.H3CandidateStrong
+
+@[expose] public section
 
 /-! # Exact maximal classical H³ lifespan on ℝ³
 
