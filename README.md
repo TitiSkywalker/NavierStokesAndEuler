@@ -30,7 +30,6 @@ Nine operations ran; `kernel` is not in the pipeline any more. Instructions are 
 | imports | gives each file the exact set of imported modules it uses | 36,216 edits in 1,831 files (733 reverted) | stages 06–09 measured together | — | — | — | — |
 | dead_modules (second pass) | deletes what the import edits orphaned | 0 of 2,585 modules | 0 | — | — | — | — |
 | instances | adds shortcut instances for slow, repeated typeclass searches | 2 shortcuts in 2 files | joint **−0.82%** for stages 06–09 (52.68T → 52.25T) | 2.05 GiB (−44.6%) | 3.98 GiB (−41.4%) | 4.26 GiB (−38.3%) | — |
-| kernel | not run: the method is out of the pipeline (its remaining class is structurally unfixable; see Treant's `docs/methods/kernel.md`) | — | — | — | — | — | — |
 | **whole tree, after stage 09** |  |  | **52.25T (−22.14%)** | **2.05 GiB (−44.6%)** | **3.98 GiB (−41.4%)** | **4.26 GiB (−38.3%)** | — |
 
 The dominant operation is `dead_theorems` (−14.27%), then `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). Peak and aggregated RSS are the stage's tables over the modules common with base; build disk was measured on the pre-modularize trees only (base 9.57 GB → 8.46 GB) and has not been re-measured for the modularized tree, whose per-file import lists make it larger in source lines.
