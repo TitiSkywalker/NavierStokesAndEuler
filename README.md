@@ -1,8 +1,22 @@
-# Treant performance run: how this tree was optimized
+# Treant on this project: two independent runs
 
-> Treant is an optimizer for Lean projects. This fork holds its result on this project, one stage per branch (`treant/01`…`treant/09`), starting from `f9e8bc5`. Every number is instructions retired by Lean's own elaboration, measured module by module, so it does not depend on machine load.
+> Treant is an optimizer for Lean projects. This fork holds **two separate experiments** on this project, documented
+> independently below:
+>
+> 1. **Performance optimization** (branches `treant/01`…`treant/09`, from `f9e8bc5`) — makes the build cheaper to
+>    elaborate: −25.00% instructions, −44.1% peak RSS.
+> 2. **Proof rewrite** (branch `treant/10-rewrite`) — shortens and canonicalizes proofs on the performance run's final
+>    tree. It is a size step, not a speed step: −6.5% source lines, +0.78% instructions.
+>
+> The second run takes the first run's final tree as its input and does not alter the first run's result. Every
+> number in both sections is instructions retired by Lean's own elaboration, measured module by module, so it does
+> not depend on machine load.
 
-## Result
+## 1. Performance optimization (stages 01–09)
+
+> Starts from `f9e8bc5`, one stage per branch (`treant/01`…`treant/09`).
+
+### Result
 
 **The optimized tree needs 25.00% fewer instructions and 44.0% less aggregated RSS to elaborate than `f9e8bc5`, with the same root statements and base axioms.**
 
@@ -15,7 +29,7 @@ Import loading falls 16.86T → 13.46T (−20.2%) and elaboration 50.25T → 36.
 
 **How it is measured.** Each module is re-elaborated alone, on one thread, with synchronous elaboration (`lean -j1 -DElab.async=false` plus the lakefile options) against the tree's own compiled files, under `perf stat -e instructions:u`; peak RSS is that run's kernel-reported maximum (`wait4`), and the aggregated figure sums it over modules. Repeat runs agree within ±0.02%. Three Euler modules failed under synchronous elaboration in the base tree (`PacketJoinedResidualFields`, `PacketResidualTailActual`, `PacketSourceResidualFields`); they elaborate after the dead-code stages and are excluded from every total for like-for-like comparison. The from-scratch build of the final tree is green in 11,336 jobs, 56.48T instructions:u and 407 s at 256 threads (the base tree's from-scratch build measured 72.68T and 605 s at 128 threads in the earlier run on the same commit and toolchain).
 
-## What was optimized
+### What was optimized
 
 Nine operations ran; `kernel` is not in the pipeline any more. Instructions are the operation's share of the whole-project cost.
 
@@ -38,7 +52,7 @@ The dominant operation is `dead_theorems` (−14.24%), then `modularize` (−5.7
 
 **Stages 06–09 were re-run on top of the applied modularize.** Merge folds 13 import-only wrappers (they exist again on a module tree), imports narrows 2,808 clauses in 141 files of which 407 survive — nearly a no-op, because modularize already wrote each file's exact imports — the second dead_modules pass finds nothing, and instances traces every module and accepts 11 shortcuts. Together they are worth −0.46%; the final tree is 50.33T against 67.11T, −25.00%.
 
-## Per module
+### Per module
 
 2,568 modules are common to both trees; 2,397 got cheaper and 171 more expensive, +0.164T instructions in total.
 
@@ -60,16 +74,16 @@ The dominant operation is `dead_theorems` (−14.24%), then `modularize` (−5.7
 
 The rises are modules whose imports changed shape after the dead-code and merge stages; each still compiles in the same time order of magnitude, and the tree-wide total falls throughout.
 
-## Verification
+### Verification
 
 - **Round trip.** The stage patches, applied in order to a fresh clone of `f9e8bc5`, reproduce the work tree byte for byte (`ROUNDTRIP IDENTICAL`).
 - **From-scratch build.** Green, 11,336 jobs, 0 errors; 56.48T instructions:u, 407 s at 256 threads.
 - **Statement guard.** The four comparator theorems' statements are byte-equal to base: `NavierStokes.Comparator.navier_stokes_breakdown_R3`, `NavierStokes.Comparator.navier_stokes_breakdown_periodic`, `Euler.euler_breakdown_R3`, `Euler.exists_compact_smooth_euler_singularity`.
 - **Axioms.** `[propext, Classical.choice, Quot.sound]`, unchanged; `sorryAx` only in the two challenge modules, by design.
 - **`sorry`.** Four warnings, all in `ComparatorChallenges/` (`Euler.lean` 197, 282; `NavierStokes.lean` 384, 391), exactly as in base.
-- **Size.** 2,659 → 2,571 files, 641,332 → 478,668 lines, 33.72 → 24.47 MB, 51,018 → 37,524 declarations, 38,554 → 27,028 theorems.
+- **Size.** 2,659 → 2,571 files, 641,332 → 478,668 lines, 33.72 → 24.47 MB, 51,018 → 37,524 declarations, 38,554 → 27,028 theorems. (Line and file counts come from the declaration-trace count; section 2 counts raw `.lean` lines, so the two size figures are not directly comparable.)
 
-## Reproduce
+### Reproduce
 
 The experiment artifacts (configs, per-step patches and reports, det tables, build/guard/axiom records, scripts) are in [`experiments/treant-perf/`](experiments/treant-perf/). Apply the patches in order on `f9e8bc5`:
 
@@ -79,8 +93,87 @@ for p in experiments/treant-perf/stages/*/changes.patch.gz; do zcat "$p" | git a
 
 Measure with `experiments/treant-perf/det_cost.py run <tree> <prefix> -w <cores>` and compare with `compare <base prefix> <prefix>`; the whole-tree split is `fulltotal.py`.
 
-## Per-stage detail
+### Per-stage detail
 
 Branches `treant/baseline` (an empty marker on `f9e8bc5`) and `treant/01`…`treant/09`, each with its own README: what it changed, its counts, its effect and the diff to its predecessor. `treant/05-modularize` carries the converted tree; there is no kernel branch.
+
+## 2. Proof rewrite (independent run)
+
+> Starts from the performance run's final tree (`treant/09-instances`) and applies only the rewrite line: ten operations
+> that shorten and canonicalize proofs. Branch `treant/10-rewrite` carries the tree; its README and artifacts are
+> [here](https://github.com/TitiSkywalker/NavierStokesAndEuler/tree/treant/10-rewrite).
+
+### Result
+
+**The rewritten tree is 6.5% smaller — 528,077 → 493,800 raw source lines, 25.87 → 24.55 MB over the same 2,572 files —
+with every statement and every kept theorem's axioms unchanged. It is not cheaper to compile: +0.78% instructions,
+50.33T → 50.72T.**
+
+| tree | lines | source size | instructions | peak RSS mean | p99 | max | sum |
+|---|---|---|---|---|---|---|---|
+| `treant/09-instances` (start) | 528,077 | 25.87 MB | 50.33T | 2.08 GiB | 3.97 GiB | 6.48 GiB | 5,342 GiB |
+| **`treant/10-rewrite`** | **493,800 (−6.5%)** | **24.55 MB (−5.1%)** | **50.72T (+0.78%)** | 2.08 GiB | 3.96 GiB | 6.48 GiB | 5,343 GiB |
+
+The rewrite line is a size and canonical-form step, not a speed step: it makes no compile-cost claim, and this run
+measured a small regression. 1,392 of the 2,572 modules got more expensive and 1,180 got cheaper; no import line
+changed, so the whole delta is elaboration. The largest rises are `NavierStokes.NominalProfile` (55.8G → 90.9G),
+`NavierStokes.ActualParticularDynamics` (255.3G → 284.1G) and `NavierStokes.BasePhaseGeometry` (61.0G → 88.6G); the
+largest falls are `Euler.EulerProof` (1,211.8G → 1,152.3G), `Euler.MildTopWord` (92.0G → 39.4G) and
+`NavierStokes.CorrectionInitialization` (294.5G → 244.1G). Several operations rewrite proofs into forms that are
+shorter to read but not cheaper to elaborate.
+
+Measured with the same deterministic cost as section 1 (every module alone, one thread, `lean -j1
+-DElab.async=false`, `perf stat -e instructions:u`, peak RSS from `wait4`), both trees back to back; no module failed
+under synchronous elaboration.
+
+### What was rewritten
+
+Ten operations ran, one per `treant optimize --step` invocation, 23,974 s (6 h 40 m) in total. Line counts are gross
+removals/insertions across the touched files, so their sum exceeds the net −34,277 lines: a re-rendered proof often
+replaces a multi-line block.
+
+| operation | what it does | edits | wall |
+|---|---|---|---|
+| library_dups | a theorem a library constant already proves: delete it and redirect its uses, or re-prove it with the library term | 115 edits in 123 files (15 deleted, 100 re-proved) | 2,030 s |
+| alias_merge | pass-through wrapper theorems and duplicate statements replaced by their target, then deleted | 18 files | 645 s |
+| collapse | a single-use file-local lemma moved into its one caller, then the new `have` eliminated | 953 files | 3,437 s |
+| dead_haves | `have`/`let` that the final proof term never uses, deleted | 56 haves in 38 files | 635 s |
+| have_elim | a single-use `have` substituted at its use as a term, typed forms first, each variant Lean-checked | 1,740 files | 1,226 s |
+| local_rewrites | local body edits: inline single-use haves, drop unused ones, fold a `calc` into one `rw`, close a subtree with one tactic, golf | 1,210 files | 3,981 s |
+| proof_rules | every tactic proof re-rendered from its proof tree in canonical form | 292 files, 3,412 theorems | 446 s |
+| simp_hoist | a lemma repeated in many non-`only` `simp` lists becomes `attribute [local simp] L` | 103 files | 1,042 s |
+| text_rules | Lean-checked textual proof rules over whole files | 2,112 files | 9,296 s |
+| proof_mutation | expensive tactic calls profiled in heartbeats, cheaper equivalents tried under `first`, the branch that ran kept | 3,498 targets in 733 files | 1,236 s |
+
+The 69 and 184 restores in `local_rewrites` and `text_rules` are candidates the per-file checker accepted and the
+whole-project build rejected (cross-file interaction); the gate reverted them, so they are not in the tree.
+
+### Verification
+
+- **Build.** The final tree builds green (`lake build`, exit 0).
+- **Statement guard.** After every operation, the four comparator theorems' elaborated statements are byte-identical
+  to the start tree; no operation was undone for a statement or axiom change.
+- **Axioms.** `#print axioms` of those four theorems, run on both trees, is identical. The `sorryAx` seen when the
+  same names are read from `ComparatorChallenges/{NavierStokes,Euler}` is pre-existing: those challenge files declare
+  their own `sorry`-proved copies, and the start tree shows exactly the same.
+- **Scope.** 2,314 of the 2,572 files changed; no file added or removed; no import line added, removed or changed.
+
+### Reproduce
+
+The run's configuration, per-step reports and patches, and both measurement tables are in
+[`experiments/treant-rewrite/`](https://github.com/TitiSkywalker/NavierStokesAndEuler/tree/treant/10-rewrite/experiments/treant-rewrite).
+The operations were run on a copy of `treant/09-instances`; apply the patches in order to reproduce the tree:
+
+```
+for p in experiments/treant-rewrite/0*/changes.patch.gz; do gzip -dc "$p" | git apply --whitespace=nowarn; done
+```
+
+### Where this sits
+
+This run is **not a stage of the performance run** and does not extend it: the performance run ends at
+`treant/09-instances` with its 50.33T (−25.00%) result unchanged. `treant/10-rewrite` is a second, independent
+experiment that takes that final tree as its input; `treant/10-rewrite`'s README documents it in full.
+
+## The project's README
 
 The project's original README is [here](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).
