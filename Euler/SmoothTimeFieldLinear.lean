@@ -52,14 +52,14 @@ def map (L : V →L[ℝ] W) (A : SmoothTimeField K E V) : SmoothTimeField K E W 
     rw [A.jet_eq]
     exact (L.iteratedFDeriv_comp_left (A.smooth t).contDiffAt (by simp)).symm
 
-@[simp] theorem map_apply (L : V →L[ℝ] W) (A : SmoothTimeField K E V) (t : K) (x : E) :
+@[simp] theorem map_apply (L : V →L[ℝ] W) (A : SmoothTimeField K E V) t x :
     (A.map L).field t x = L (A.field t x) := rfl
 
 @[simp] theorem map_jet_apply (L : V →L[ℝ] W) (A : SmoothTimeField K E V)
-    (n : ℕ) (t : K) (x : E) :
+    n t x :
     (A.map L).jet n t x = L.compContinuousMultilinearMap (A.jet n t x) := rfl
 
-theorem map_jet_norm_le (L : V →L[ℝ] W) (A : SmoothTimeField K E V) (n : ℕ) :
+theorem map_jet_norm_le (L : V →L[ℝ] W) (A : SmoothTimeField K E V) n :
     ‖(A.map L).jet n‖ ≤ ‖L‖ * ‖A.jet n‖ := by
   apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg L) (norm_nonneg _))).2
   intro t

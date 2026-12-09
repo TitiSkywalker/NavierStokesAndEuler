@@ -29,19 +29,16 @@ variable {P T : ℝ} [Fact (0 < P)] {raw : VectorField}
 @[simp] theorem highPart_path (G : Field P T raw) :
     G.highPart.path = G.path-pathAverage P G.path := by
   change G.path + -(pathAverage P G.path) = G.path-pathAverage P G.path
-  rw [sub_eq_add_neg]
+  simp only [sub_eq_add_neg]
 
 theorem wordBound_of_zero (G : Field P T raw)
     (hz : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(x,θ)) = 0)
-    (q : ℕ) (R : ℝ) (d : ℕ) : G.WordBound q R 0 d := by
-  have hp : G.path = (Field.zero P T).path :=
-    G.path_eq_of_raw_eq (Field.zero P T) (fun t x θ => (hz t x θ).symm)
-  exact (wordBound_zero P T q R d).of_path_eq G hp
+    q R d : G.WordBound q R 0 d := (wordBound_zero P T q R d).of_path_eq G (G.path_eq_of_raw_eq (zero P T) (fun t x θ => (hz t x θ).symm) : G.path = (zero P T).path)
 
 theorem wordBound_normalized_of_zero (G : Field P T raw)
     (hz : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(x,θ)) = 0)
-    (hT : 0 ≤ T) (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
-    (q : ℕ) (R : ℝ) (d : ℕ) : (G.normalized hT g hg).WordBound q R 0 d := by
+    hT g hg
+    q R d : (G.normalized hT g hg).WordBound q R 0 d := by
   apply wordBound_of_zero
   intro t x θ
   change (g (projIcc 0 T hT t))⁻¹ • raw (t,(x,θ)) = 0
@@ -49,11 +46,9 @@ theorem wordBound_normalized_of_zero (G : Field P T raw)
 
 variable {G : Field P T raw} {q d : ℕ} {R A : ℝ}
 
-theorem WordBound.normalized_highPart (hT : 0 ≤ T)
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
+theorem WordBound.normalized_highPart hT
+    g hg
     (hG : (G.normalized hT g hg).WordBound q R A d) :
-    (G.highPart.normalized hT g hg).WordBound q R (2*A) d := by
-  have h := hG.normalized_sub hT (hG.normalized_angleMean hT)
-  simpa only [Field.highPart,two_mul] using h
+    (G.highPart.normalized hT g hg).WordBound q R (2*A) d := by simp [highPart, two_mul, hG.normalized_sub, hG.normalized_angleMean]
 
 end EulerPacketCylinderField.Field

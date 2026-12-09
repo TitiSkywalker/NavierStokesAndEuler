@@ -41,7 +41,7 @@ def hilbertSubspace (S : ClosedSubmodule ℝ (ι → E)) :
 
 def restriction (S : ClosedSubmodule ℝ (ι → E)) : hilbertSubspace S →L[ℝ] S :=
   (hilbertEquiv.symm.toContinuousLinearMap.comp (hilbertSubspace S).toSubmodule.subtypeL).codRestrict
-    S.toSubmodule (fun u => (ClosedSubmodule.mem_mapEquiv_iff hilbertEquiv S u).mp u.property)
+    S.toSubmodule (fun u => (ClosedSubmodule.mem_mapEquiv_iff hilbertEquiv S u).1 u.property)
 
 /-- A genuine bounded retraction, obtained from orthogonal projection in the equivalent Hilbert norm. -/
 def retraction (S : ClosedSubmodule ℝ (ι → E)) : (ι → E) →L[ℝ] S :=
@@ -50,15 +50,11 @@ def retraction (S : ClosedSubmodule ℝ (ι → E)) : (ι → E) →L[ℝ] S :=
 
 @[simp] theorem retraction_subtype (S : ClosedSubmodule ℝ (ι → E)) (u : S) :
     retraction S (u : ι → E) = u := by
-  have hu : hilbertEquiv (u : ι → E) ∈ hilbertSubspace S :=
-    (ClosedSubmodule.mem_mapEquiv_iff' hilbertEquiv S (u : ι → E)).mpr u.property
-  have hp := (hilbertSubspace S).toSubmodule.orthogonalProjectionOnto_mem_subspace_eq_self
-    (⟨hilbertEquiv (u : ι → E),hu⟩ : hilbertSubspace S)
   apply Subtype.ext
   change hilbertEquiv.symm
     (((hilbertSubspace S).toSubmodule.orthogonalProjectionOnto (hilbertEquiv (u : ι → E))) :
-      PiLp 2 (fun _ : ι => E)) = (u : ι → E)
-  rw [hp]
+      PiLp 2 (fun _ => E)) = (u : ι → E)
+  simp only [((hilbertSubspace S).toSubmodule.orthogonalProjectionOnto_mem_subspace_eq_self (⟨hilbertEquiv (u : ι → E),((ClosedSubmodule.mem_mapEquiv_iff' hilbertEquiv S (u : ι → E)).2 u.property : hilbertEquiv (u : ι → E) ∈ hilbertSubspace S)⟩ : hilbertSubspace S))]
   exact hilbertEquiv.symm_apply_apply (u : ι → E)
 
 section Paths
@@ -69,15 +65,15 @@ variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
 /-- Interchange a finite tuple and a continuous path by a bounded linear map. -/
 def packPaths : (ι → C(K,V)) →L[ℝ] C(K,ι → V) := by
   classical
-  exact ∑ i : ι, ((ContinuousLinearMap.single ℝ (fun _ : ι => V) i).compLeftContinuous ℝ K).comp
-    (ContinuousLinearMap.proj i)
+  exact ∑ i, ((single ℝ (fun _ : ι => V) i).compLeftContinuous ℝ K).comp
+    (proj i)
 
 omit [CompactSpace K] in
-@[simp] theorem packPaths_apply (p : ι → C(K,V)) (t : K) (i : ι) :
+@[simp] theorem packPaths_apply p t i :
     packPaths (ι := ι) (K := K) (V := V) p t i = p i t := by
   classical
   simp [packPaths, sum_apply]
-  change (∑ j : ι, Pi.single j (p j t) i) = p i t
+  change (∑ j, Pi.single j (p j t) i) = p i t
   simp [Pi.single_apply]
 
 end Paths

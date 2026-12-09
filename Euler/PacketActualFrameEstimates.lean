@@ -38,12 +38,12 @@ theorem thirdRatio_from_pairing (R V : Fin 3 → ℝ) (hN : R 2 ≠ 0) (hV : V 1
     (hpair : R 0*V 0+R 1*V 1+R 2*V 2 = 0) :
     V 2/V 1 = velocityThird (R 0) (R 1) (R 2) (V 0/V 1) 1 := by
   unfold velocityThird
-  apply (eq_div_iff hN).mpr
+  apply (eq_div_iff hN).2
   field_simp
   linarith only [hpair]
 
-theorem physical_frame_renewal_order40 (M : Space →L[ℝ] Space) (m v r w : ℝ → Space)
-    {s₀ t₀ a ε σ y Θ K e : ℝ} {Z Z₁ : ℝ → ℝ}
+theorem physical_frame_renewal_order40 M m v r w
+    {s₀ t₀ a ε σ y Θ K e} {Z Z₁ : ℝ → ℝ}
     (ha : a ≠ 0) (hs₀ : 0 < s₀) (hε : 0 < ε)
     (hm : m (physicalTime t₀ a ε (y⁻¹/σ)) ≠ 0)
     (hv : v (physicalTime t₀ a ε (y⁻¹/σ)) ≠ 0)
@@ -72,25 +72,25 @@ theorem physical_frame_renewal_order40 (M : Space →L[ℝ] Space) (m v r w : �
   let V := scaledVelocity m v w t₀ a ε (y⁻¹/σ)
   have hp := scaled_power_le hΘ hK he (by decide : 5 ≤ 40)
   have hρ : 800*e*Θ^5 ≤ 1/2 := by linarith only [hsmall, hp]
-  have hNne : R 2 ≠ 0 := by
-    have hh := (abs_le.mp hN).1
+  have hD : R 2 ≠ 0 := by
+    have hh := (abs_le.1 hN).1
     change -(800*e*Θ^5) ≤ R 2-1 at hh
     linarith only [hh, hρ]
   have hr : r (physicalTime t₀ a ε (y⁻¹/σ)) ≠ 0 := by
     intro hz
-    apply hNne
-    simp only [R, scaledRay, movingRay, hz, inner_zero_right, zero_div]
-  have hpair := scaled_pairing_zero m v r w (ne_of_gt hs₀) (ne_of_gt hε) hm hv hmv hrw
-  have hthird := thirdRatio_from_pairing R V hNne (ne_of_gt hV) hpair
-  have hform := physical_frame_formulas M m v r w ha hs₀ (ne_of_gt hε) hm hv hmv hr hV
-  have hbound := frame_renewal_order40 hσ hσsmall hy hysmall hΘ hK he hε.le hεe htΘ hsmall
+    apply hD
+    simp [R, scaledRay, movingRay, hz, inner_zero_right, zero_div]
+  have hF := scaled_pairing_zero m v r w (ne_of_gt hs₀) (ne_of_gt hε) hm hv hmv hrw
+  have hE := thirdRatio_from_pairing R V hD (ne_of_gt hV) hF
+  have hC := physical_frame_formulas M m v r w ha hs₀ (ne_of_gt hε) hm hv hmv hr hV
+  have hB := frame_renewal_order40 hσ hσsmall hy hysmall hΘ hK he hε.le hεe htΘ hsmall
     hZ hfluxZ hZ0 hZ₁0 hP hQ hN hratio hA
-  dsimp only at hbound hform
-  rw [← hthird] at hbound
+  dsimp at hB hC
+  rw [← hE] at hB
   constructor
-  · rw [hform.1]
-    exact hbound.1
-  · rw [hform.2]
-    simpa only [mul_div_assoc] using hbound.2
+  · rw [hC.1]
+    exact hB.1
+  · rw [hC.2]
+    simpa [mul_div_assoc] using hB.2
 
 end EulerPacketMovingFrame

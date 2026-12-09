@@ -47,10 +47,10 @@ structure Family (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   lower : E → Fin n → ℝ
   upper : E → Fin n → ℝ
   bump : E → Fin n → ℝ → ℝ
-  exponent_smooth : ∀ i, ContDiffOn ℝ ∞ (fun p => exponent p i) U
-  lower_continuous : ∀ j, ContinuousOn (fun p => lower p j) U
-  upper_continuous : ∀ j, ContinuousOn (fun p => upper p j) U
-  bump_smooth : ∀ j, ContDiffOn ℝ ∞ (fun z : E × ℝ => bump z.1 j z.2) (U ×ˢ univ)
+  exponent_smooth : ∀ i, ContDiffOn ℝ ∞ (exponent · i) U
+  lower_continuous : ∀ j, ContinuousOn (lower · j) U
+  upper_continuous : ∀ j, ContinuousOn (upper · j) U
+  bump_smooth : ∀ j, ContDiffOn ℝ ∞ (fun z => bump z.1 j z.2) (U ×ˢ univ)
   exponent_injective : ∀ p ∈ U, Injective (exponent p)
   lower_pos : ∀ p ∈ U, ∀ j, 0 < lower p j
   separated : ∀ p ∈ U, ∀ i j, i < j → upper p i < lower p j

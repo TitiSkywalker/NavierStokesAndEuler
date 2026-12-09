@@ -35,17 +35,14 @@ variable {P T : ℝ} [Fact (0 < P)] {N : ℕ} {a : ℕ → Profile} {support : S
 
 include hG hR ha hN hRc
 
-theorem normalizedVelocity_bound (k : ℝ) (hk : 4 ≤ k)
+theorem normalizedVelocity_bound k (hk : 4 ≤ k)
     (hbase : tailBase R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     ((C.inverse.multiply (velocityField hT G k⁻¹)).smul k).WordBound 6 (4*R)
       (BC.multiplierCost*(fixedVelocityGradeCost R S.H0 1+fixedVelocityGradeCost R S.H0 2+1)) 0 := by
-  have hk0 : 0 ≤ k := by linarith
-  have hsmall : k⁻¹*tailBase R S.H0 BC.termCost N ≤ 1/2 := by
-    simpa only [div_eq_mul_inv,mul_comm] using
-      EulerPacketTailBound.grade_ratio_le_half k (tailBase R S.H0 BC.termCost N) hk hbase
-  have h := velocity_bound hT G hG hR ha hN BC.termCost BC.one_le_termCost
-    k⁻¹ (inv_nonneg.mpr hk0) hsmall
-  exact BC.normalized_approximation_bound (velocityField hT G k⁻¹) h (by linarith)
+  exact BC.normalized_approximation_bound (velocityField hT G k⁻¹) (velocity_bound hT G hG hR ha hN BC.termCost BC.one_le_termCost
+      k⁻¹ (inv_nonneg.2 (show 0 ≤ k by linarith)) (show k⁻¹*tailBase R S.H0 BC.termCost N ≤ 1/2 by
+          simpa [div_eq_mul_inv,mul_comm] using
+            EulerPacketTailBound.grade_ratio_le_half k (tailBase R S.H0 BC.termCost N) hk hbase)) (by linarith)
     (hRc.trans (by linarith)) hk (tailBase_nonneg R S.H0 BC.termCost BC.termCost_nonneg N) hbase
     (fixedVelocityGradeCost_nonneg R S.H0 (zero_le_one.trans hR) 1)
     (fixedVelocityGradeCost_nonneg R S.H0 (zero_le_one.trans hR) 2)

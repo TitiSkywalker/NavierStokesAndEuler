@@ -25,28 +25,27 @@ open Set Real EulerSmoothLimit EulerPacketGrowth
 def primaryAmplitude (δ hchild : ℝ) (r w : ℝ → Space) (t : ℝ) : ℝ :=
   δ*hchild/(‖r t‖*‖w t‖)
 
-theorem primaryAmplitude_nonneg (δ hchild : ℝ) (r w : ℝ → Space) (t : ℝ)
+theorem primaryAmplitude_nonneg δ hchild r w t
     (hδ : 0 ≤ δ) (hh : 0 ≤ hchild) : 0 ≤ primaryAmplitude δ hchild r w t := by
   unfold primaryAmplitude
   positivity
 
-theorem primaryAmplitude_target_identity (δ hchild : ℝ) (r w : ℝ → Space) (t : ℝ)
+theorem primaryAmplitude_target_identity δ hchild r w t
     (ht : 0 < ‖r t‖*‖w t‖) :
     primaryAmplitude δ hchild r w t*(‖r t‖*‖w t‖) = δ*hchild := by
   unfold primaryAmplitude
   exact div_mul_cancel₀ _ (ne_of_gt ht)
 
-theorem primaryAmplitude_exponential_bound (r w : ℝ → Space)
-    {δ hchild s₀ Θ x t : ℝ} (hδ : 0 ≤ δ) (hh : 0 ≤ hchild) (hs₀ : 0 < s₀) (hΘ : 0 < Θ)
+theorem primaryAmplitude_exponential_bound r w
+    {δ hchild s₀ Θ x t} (hδ : 0 ≤ δ) (hh : 0 ≤ hchild) (hs₀ : 0 < s₀) (hΘ : 0 < Θ)
     (hgrowth : s₀*exp x ≤ 4*Θ*(‖r t‖*‖w t‖)) :
     primaryAmplitude δ hchild r w t ≤ (4*Θ*δ*hchild/s₀)*exp (-x) := by
-  have hb := (ratio_bound_from_target_growth hs₀ hΘ (mul_nonneg hδ hh) le_rfl hgrowth).2
-  simpa only [primaryAmplitude, mul_assoc] using hb
+  simpa [primaryAmplitude, mul_assoc] using ((ratio_bound_from_target_growth hs₀ hΘ (mul_nonneg hδ hh) le_rfl hgrowth).2)
 
 /-- The profile-weighted amplitude is bounded uniformly on the full
 forward horizon, including before scaled time one. -/
-theorem primaryAmplitude_profile_bound (r w : ℝ → Space)
-    {δ hchild s₀ σ T H targetTime : ℝ} {Z Z₁ : ℝ → ℝ}
+theorem primaryAmplitude_profile_bound r w
+    {δ hchild s₀ σ T H targetTime} {Z Z₁ : ℝ → ℝ}
     (hδ : 0 ≤ δ) (hh : 0 ≤ hchild) (hs₀ : 0 < s₀)
     (hσ : 0 < σ) (hσsmall : σ ≤ 1/4) (hT : 1 ≤ T) (hshort : H-T ≤ 1)
     (hZ : ∀ t, 0 ≤ t → HasDerivAt Z (Z₁ t) t)
@@ -57,29 +56,15 @@ theorem primaryAmplitude_profile_bound (r w : ℝ → Space)
     ∀ τ ∈ Icc 0 H, primaryAmplitude δ hchild r w targetTime*Z τ ≤ 8*exp 6*δ*hchild/s₀ := by
   let A := primaryAmplitude δ hchild r w targetTime
   have hA : 0 ≤ A := primaryAmplitude_nonneg δ hchild r w targetTime hδ hh
-  have hZpos := equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0
-  have hT0 : 0 ≤ T := by linarith only [hT]
-  have hIpos : 0 < idealPrimarySize σ Z T :=
-    mul_pos (sqrt_pos.mpr (by positivity)) (hZpos T hT0)
-  have htarget : 0 < ‖r targetTime‖*‖w targetTime‖ :=
-    lt_of_lt_of_le (div_pos (mul_pos hs₀ hIpos) (by norm_num)) hlower
-  have hid : A*(‖r targetTime‖*‖w targetTime‖) = δ*hchild :=
-    primaryAmplitude_target_identity δ hchild r w targetTime htarget
-  have hl : s₀*A*idealPrimarySize σ Z T ≤ 4*δ*hchild := by
-    have hb := mul_le_mul_of_nonneg_left hlower hA
-    rw [hid] at hb
-    linarith only [hb]
+  have hB := equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0
   intro τ hτ
-  have hroot : 1 ≤ sqrt (1+(σ^2*τ^2)^2) := one_le_sqrt.mpr (by linarith [sq_nonneg (σ^2*τ^2)])
-  have hz : Z τ ≤ idealPrimarySize σ Z τ := by
-    have hb := mul_le_mul_of_nonneg_right hroot (hZpos τ hτ.1).le
-    simpa only [one_mul, idealPrimarySize] using hb
-  have hi := equation30_horizon_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hT hshort hτ.1 hτ.2
-  have hz' := hz.trans hi
-  have h1 := mul_le_mul_of_nonneg_left hz' (mul_nonneg hs₀.le hA)
-  have h2 := mul_le_mul_of_nonneg_left hl (show 0 ≤ 2*exp (6:ℝ) by positivity)
-  apply (le_div_iff₀ hs₀).mpr
+  apply (le_div_iff₀ hs₀).2
   change A*Z τ*s₀ ≤ 8*exp 6*δ*hchild
-  linarith only [h1, h2]
+  linarith only [(mul_le_mul_of_nonneg_left ((show Z τ ≤ idealPrimarySize σ Z τ by
+      have hb := mul_le_mul_of_nonneg_right (one_le_sqrt.2 (by linarith [sq_nonneg (σ^2*τ^2)]) : 1 ≤ sqrt (1+(σ^2*τ^2)^2)) (hB τ hτ.1).le
+      simpa [one_mul, idealPrimarySize] using hb).trans (equation30_horizon_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hT hshort hτ.1 hτ.2)) (mul_nonneg hs₀.le hA)), (mul_le_mul_of_nonneg_left (show s₀*A*idealPrimarySize σ Z T ≤ 4*δ*hchild by
+          have hb := mul_le_mul_of_nonneg_left hlower hA
+          rw [(primaryAmplitude_target_identity δ hchild r w targetTime (lt_of_lt_of_le (div_pos (mul_pos hs₀ (mul_pos (sqrt_pos.2 (by positivity)) (hB T (show 0 ≤ T by linarith only [hT])) : 0 < idealPrimarySize σ Z T)) (by norm_num)) hlower : 0 < ‖r targetTime‖*‖w targetTime‖) : A*(‖r targetTime‖*‖w targetTime‖) = δ*hchild)] at hb
+          linarith only [hb]) (show 0 ≤ 2*exp (6:ℝ) by positivity))]
 
 end EulerPacketMovingFrame

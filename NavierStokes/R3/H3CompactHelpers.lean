@@ -23,7 +23,6 @@ open NavierStokes.ProblemStatement (coordinateVector)
 open NavierStokes.PeriodicIntegration (spatialPartial)
 open NavierStokes.PeriodicUniqueness (slab spatial_smooth)
 
-private theorem infinity_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
-  simpa only [ENat.coe_top_add_one] using (le_rfl : (∞ : WithTop ℕ∞) ≤ ∞)
+private theorem infinity_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by aesop
 
 end NavierStokesR3.H3Compact

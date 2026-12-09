@@ -36,6 +36,7 @@ public import Init.Tactics
 public import Lean.Meta.Tactic.NormCast
 public import NavierStokes.ActualParticularCycleData
 public import NavierStokes.CurrentParticularLabelBounds
+open Nat
 
 @[expose] public section
 
@@ -59,7 +60,7 @@ open scoped ContDiff Topology BigOperators
 
 abbrev Bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (qbig : ℝ) (f : SpaceTime → E) (m : ℕ) (r : ℝ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+  ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
     PhysicalWaveSum.physicalQ h w ≤ 1 →
     ‖iteratedFDeriv ℝ m f w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r
 
@@ -97,7 +98,7 @@ noncomputable def signedMeanPressure (j : ℕ) : PressureField := fun w =>
 noncomputable def direct (j : ℕ) : VelocityField :=
   (ActualStageEstimates.angularInput R M hN j).family.angularField
 
-theorem signedMeanPotential_smooth {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j : ℕ) :
+theorem signedMeanPotential_smooth {qbig} (hq : qbig ≤ ChartScales.Q N) j :
     ContDiffOn ℝ ∞ (signedMeanPotential R M hN W j)
       (CutStageEstimates.physicalSublevel h qbig) :=
   (((W.potential j).vector_smooth outgoing.data.h_pos outgoing.data.h_lt_half).mono
@@ -107,7 +108,7 @@ theorem signedMeanPotential_smooth {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) 
       ((ActualStageEstimates.rankInput R M hN j).angular_smooth
         outgoing.data.h_pos outgoing.data.h_lt_half hq)
 
-theorem signedMeanPressure_smooth {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j : ℕ) :
+theorem signedMeanPressure_smooth {qbig} (hq : qbig ≤ ChartScales.Q N) j :
     ContDiffOn ℝ ∞ (signedMeanPressure R M hN W j)
       (CutStageEstimates.physicalSublevel h qbig) :=
   (((W.pressure j).pressure_smooth outgoing.data.h_pos outgoing.data.h_lt_half).mono
@@ -115,39 +116,39 @@ theorem signedMeanPressure_smooth {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (
       ((ActualStageEstimates.pressureInput R M hN j).field_smooth
         outgoing.data.h_pos outgoing.data.h_lt_half hq)
 
-theorem direct_smooth {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j : ℕ) :
+theorem direct_smooth {qbig} (hq : qbig ≤ ChartScales.Q N) j :
     ContDiffOn ℝ ∞ (direct R M hN j) (CutStageEstimates.physicalSublevel h qbig) :=
   (ActualStageEstimates.angularInput R M hN j).angular_smooth
     outgoing.data.h_pos outgoing.data.h_lt_half hq
 
-theorem potential_gain (j : ℕ) :
+theorem potential_gain j :
     ActualIterationLedger.gain h (j + 1) ≤
       h * (W.potential j).alpha + (W.potential j).shift + h := by
   have hg := ActualIterationLedger.gain_le_wave outgoing.data.h_pos.le
-    ActualCyclePreservation.kappa_small (Nat.succ_pos j)
+    ActualCyclePreservation.kappa_small (succ_pos j)
   rw [← ActualStageEstimates.nativePotential_eq_ledger j] at hg
   have ha := mul_le_mul_of_nonneg_left (W.potential_exponent j) outgoing.data.h_pos.le
   rw [W.potential_shift]
   linarith
 
-theorem pressure_gain (j : ℕ) :
+theorem pressure_gain j :
     ActualIterationLedger.gain h (j + 1) ≤
       h * (W.pressure j).alpha + (W.pressure j).shift + 2 * CoordinateAlgebra.A h := by
   have hg := ActualIterationLedger.gain_le_wavePressure outgoing.data.h_pos.le
-    ActualCyclePreservation.kappa_small (Nat.succ_pos j)
+    ActualCyclePreservation.kappa_small (succ_pos j)
   rw [← ActualStageEstimates.nativePressure_eq_ledger j] at hg
   have ha := mul_le_mul_of_nonneg_left (W.pressure_exponent j) outgoing.data.h_pos.le
   rw [W.pressure_shift]
   linarith
 
-theorem mean_gain (j : ℕ) :
+theorem mean_gain j :
     ActualIterationLedger.gain h (j + 1) ≤
       h * (1 + ActualIterationLedger.sigma j - 2 * ChartScales.kappa) + 0 := by
-  simpa only [← ActualStageEstimates.nativeMean_eq_ledger, add_zero] using
+  simpa [← ActualStageEstimates.nativeMean_eq_ledger, add_zero] using
     ActualIterationLedger.gain_le_mean outgoing.data.h_pos.le
-      ActualCyclePreservation.kappa_small (Nat.succ_pos j)
+      ActualCyclePreservation.kappa_small (succ_pos j)
 
-theorem signedMeanPotential_bound {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j m : ℕ) :
+theorem signedMeanPotential_bound {qbig} (hq : qbig ≤ ChartScales.Q N) j m :
     Bound qbig (signedMeanPotential R M hN W j) m
       (ActualIterationLedger.gain h (j + 1) - PhysicalStageBounds.potentialLoss h h 0 m) := by
   have hs0 := (W.potential j).vector_bound_with_gain
@@ -179,7 +180,7 @@ theorem signedMeanPotential_bound {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (
       outgoing.data.h_pos outgoing.data.h_lt_half hq)
     (add_bounds outgoing.data.h_pos outgoing.data.h_lt_half ss st hs ht) hr
 
-theorem signedMeanPressure_bound {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j m : ℕ) :
+theorem signedMeanPressure_bound {qbig} (hq : qbig ≤ ChartScales.Q N) j m :
     Bound qbig (signedMeanPressure R M hN W j) m
       (ActualIterationLedger.gain h (j + 1) -
         PhysicalStageBounds.pressureLoss h (2 * CoordinateAlgebra.A h) 0 m) := by
@@ -204,7 +205,7 @@ theorem signedMeanPressure_bound {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j
     ((ActualStageEstimates.pressureInput R M hN j).field_smooth
       outgoing.data.h_pos outgoing.data.h_lt_half hq) hs hm
 
-theorem direct_bound {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j m : ℕ) :
+theorem direct_bound {qbig} (hq : qbig ≤ ChartScales.Q N) j m :
     Bound qbig (direct R M hN j) m
       (ActualIterationLedger.gain h (j + 1) - PhysicalStageBounds.directLoss h 0 m) :=
   (ActualStageEstimates.angularInput R M hN j).angular_bound_with_gain
@@ -250,24 +251,20 @@ noncomputable def pressure (j : ℕ) : PressureField := fun w =>
   particularP j w + (W.pressure j).pressure w +
     (ActualStageEstimates.pressureInput R M hN j).family.field w
 
-theorem potential_eq (j : ℕ) :
+theorem potential_eq j :
     potential R M hN W particularA j =
-      fun w => particularA j w + signedMeanPotential R M hN W j w := by
-  funext w
-  simp only [potential, signedMeanPotential, add_assoc]
+      fun w => particularA j w + signedMeanPotential R M hN W j w := by grind [potential, signedMeanPotential, add_assoc]
 
-theorem pressure_eq (j : ℕ) :
+theorem pressure_eq j :
     pressure R M hN W particularP j =
-      fun w => particularP j w + signedMeanPressure R M hN W j w := by
-  funext w
-  simp only [pressure, signedMeanPressure, add_assoc]
+      fun w => particularP j w + signedMeanPressure R M hN W j w := by grind [pressure, signedMeanPressure, add_assoc]
 
 variable {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N)
 
 include hq in
 theorem potential_smooth
     (hs : ∀ j, ContDiffOn ℝ ∞ (particularA j) (CutStageEstimates.physicalSublevel h qbig))
-    (j : ℕ) :
+    j :
     ContDiffOn ℝ ∞ (potential R M hN W particularA j)
       (CutStageEstimates.physicalSublevel h qbig) := by
   rw [potential_eq]
@@ -276,17 +273,17 @@ theorem potential_smooth
 include hq in
 theorem pressure_smooth
     (hs : ∀ j, ContDiffOn ℝ ∞ (particularP j) (CutStageEstimates.physicalSublevel h qbig))
-    (j : ℕ) :
+    j :
     ContDiffOn ℝ ∞ (pressure R M hN W particularP j)
       (CutStageEstimates.physicalSublevel h qbig) := by
   rw [pressure_eq]
   exact (hs j).add (signedMeanPressure_smooth R M hN W hq j)
 
 include hq in
-theorem potential_bound {L : ℕ → ℝ}
+theorem potential_bound {L}
     (hs : ∀ j, ContDiffOn ℝ ∞ (particularA j) (CutStageEstimates.physicalSublevel h qbig))
     (hb : ∀ j m, Bound qbig (particularA j) m (ActualIterationLedger.gain h (j + 1) - L m))
-    (j m : ℕ) :
+    j m :
     Bound qbig (potential R M hN W particularA j) m
       (ActualIterationLedger.gain h (j + 1) - potentialLoss L m) := by
   rw [potential_eq]
@@ -298,10 +295,10 @@ theorem potential_bound {L : ℕ → ℝ}
       (sub_le_sub_left (le_max_right _ _) _) (signedMeanPotential_bound R M hN W hq j m)
 
 include hq in
-theorem pressure_bound {L : ℕ → ℝ}
+theorem pressure_bound {L}
     (hs : ∀ j, ContDiffOn ℝ ∞ (particularP j) (CutStageEstimates.physicalSublevel h qbig))
     (hb : ∀ j m, Bound qbig (particularP j) m (ActualIterationLedger.gain h (j + 1) - L m))
-    (j m : ℕ) :
+    j m :
     Bound qbig (pressure R M hN W particularP j) m
       (ActualIterationLedger.gain h (j + 1) - pressureLoss L m) := by
   rw [pressure_eq]
@@ -344,7 +341,7 @@ include e hq
 
 theorem Representations.potential_smooth
     (hs : ∀ j, ContDiffOn ℝ ∞ (particularA j) (CutStageEstimates.physicalSublevel h qbig))
-    (j : ℕ) : ContDiffOn ℝ ∞ (A j) (CutStageEstimates.physicalSublevel h qbig) := by
+    j : ContDiffOn ℝ ∞ (A j) (CutStageEstimates.physicalSublevel h qbig) := by
   cases j with
   | zero =>
     exact (initialPotential_smooth certificate modulation upper B WA
@@ -354,7 +351,7 @@ theorem Representations.potential_smooth
     exact (GluedStageEstimates.potential_smooth R M hN W particularA hq hs j).congr
       (fun _ hw => (e.potential_succ j hw).symm)
 
-theorem Representations.direct_smooth (j : ℕ) :
+theorem Representations.direct_smooth j :
     ContDiffOn ℝ ∞ (Bdirect j) (CutStageEstimates.physicalSublevel h qbig) := by
   cases j with
   | zero =>
@@ -366,7 +363,7 @@ theorem Representations.direct_smooth (j : ℕ) :
 
 theorem Representations.pressure_smooth
     (hs : ∀ j, ContDiffOn ℝ ∞ (particularP j) (CutStageEstimates.physicalSublevel h qbig))
-    (j : ℕ) : ContDiffOn ℝ ∞ (P j) (CutStageEstimates.physicalSublevel h qbig) := by
+    j : ContDiffOn ℝ ∞ (P j) (CutStageEstimates.physicalSublevel h qbig) := by
   cases j with
   | zero =>
     have hb : ContDiffOn ℝ ∞ (FinalSlowBase.pressure certificate modulation upper B)
@@ -381,12 +378,12 @@ theorem Representations.pressure_smooth
 
 /-- The algebraic consumer of the separate current-particular estimates.
 The fixed-run native inputs derive all signed and mean estimates here. -/
-theorem represented_raw_bounds {LA LP : ℕ → ℝ}
+theorem represented_raw_bounds {LA LP}
     (hsA : ∀ j, ContDiffOn ℝ ∞ (particularA j) (CutStageEstimates.physicalSublevel h qbig))
     (hsP : ∀ j, ContDiffOn ℝ ∞ (particularP j) (CutStageEstimates.physicalSublevel h qbig))
     (hbA : ∀ j m, Bound qbig (particularA j) m (ActualIterationLedger.gain h (j + 1) - LA m))
     (hbP : ∀ j m, Bound qbig (particularP j) m (ActualIterationLedger.gain h (j + 1) - LP m)) :
-    ∃ CA CB CP : ℕ → ℕ → ℝ,
+    ∃ CA CB CP,
       (∀ j m, 0 ≤ CA j m ∧ 0 ≤ CB j m ∧ 0 ≤ CP j m) ∧
       CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) A (ActualIterationLedger.gain h)
         (potentialLoss LA) CA (fun _ _ => 0)
@@ -462,14 +459,14 @@ noncomputable def stageEstimates_of_component_bounds {LA LP : ℕ → ℝ}
       (ActualBaseVelocityBounds.endpoint_q_small outgoing.data.h_pos outgoing.data.h_lt_half)
       hsa hsb hc.2.1 hc.2.2.1 (fun j _ => ActualIterationLedger.gain_nonneg outgoing.data.h_pos.le j)
     intro m
-    simpa only [actualInitialTemporalInput, actualInitialRankInput,
+    simpa [actualInitialTemporalInput, actualInitialRankInput,
       actualInitialAngularInput, MeanInput.ofMoving, min_self] using
       represented_initial_rate certificate modulation upper B WA
         (actualInitialTemporalInput B N0 N hN) (actualInitialRankInput B N0 N hN)
         (actualInitialAngularInput B N0 N hN) hU hlU e.potential_zero e.direct_zero m
   · exact ActualCycleResidualBounds.finite_residual_rates hGeom (by omega)
       (fun _ => ActualCycleParameters.fixedParameters B N0)
-      (fun J => MixedDiagonalResidual.uncutVelocity A Bdirect J)
+      (MixedDiagonalResidual.uncutVelocity A Bdirect ·)
       (fun J => DiagonalJetBounds.uncutPrefix P (J + 1))
       (fun J => ActualCyclePreservation.broad_invariant (R.invariant J)) d
 
@@ -485,10 +482,10 @@ noncomputable def currentPressure (B N0 N : ℕ) (j : ℕ) : PressureField :=
 
 /-- Transfer a uniform estimate on comparable current bands to their
 actual glued representative.  The bound has no factor counting charts. -/
-theorem glued_bound_of_local {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {N : ℕ} {f : ℕ → SpaceTime → E} {qbig r : ℝ} (m : ℕ)
+theorem glued_bound_of_local {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {N} {f : ℕ → SpaceTime → E} {qbig r} m
     (hf : ValidDyadicBandCover.Compatible h N f) (hq : qbig ≤ ChartScales.Q N)
-    (hb : ∃ C : ℝ, 0 ≤ C ∧ ∀ n, N ≤ n → ∀ w ∈ ValidDyadicBandCover.band h n,
+    (hb : ∃ C, 0 ≤ C ∧ ∀ n, N ≤ n → ∀ w ∈ ValidDyadicBandCover.band h n,
       PhysicalWaveSum.physicalQ h w ≤ ChartScales.Q n → PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (f n) w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r) :
     Bound qbig (ValidDyadicBandCover.field h N f) m r := by
@@ -496,13 +493,12 @@ theorem glued_bound_of_local {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   refine ⟨C, hC, fun w hw hqw => ?_⟩
   exact ValidDyadicBandCover.field_jet_bound_at outgoing.data.h_pos outgoing.data.h_lt_half
     hf hw.1 (hw.2.le.trans hq) m
-    (fun n hn hband hcomp => hb n hn w hband hcomp hqw)
+    (fun n hn hA hB => hb n hn w hA hB hqw)
 
 theorem choose_mode_constants {P : ℤ → ℝ → Prop}
-    (hP : ∀ k, k ≠ 0 → ∃ C : ℝ, 0 ≤ C ∧ P k C) :
+    (hP : ∀ k, k ≠ 0 → ∃ C, 0 ≤ C ∧ P k C) :
     ∃ C : ℤ → ℝ, (∀ k, 0 ≤ C k) ∧ ∀ k, k ≠ 0 → P k (C k) := by
-  classical
-  have hs (k : ℤ) : ∃ C : ℝ, 0 ≤ C ∧ (k ≠ 0 → P k C) := by
+  have hs (k : ℤ) : ∃ C, 0 ≤ C ∧ (k ≠ 0 → P k C) := by
     by_cases hk : k = 0
     · exact ⟨0, le_rfl, fun hn => (hn hk).elim⟩
     · obtain ⟨C, hC, hc⟩ := hP k hk
@@ -520,50 +516,48 @@ include H hGeom
 
 /-- The actual finite harmonic sum keeps the geometric factor 2250.
 The harmonic constants are summed before the band and point are chosen. -/
-theorem localPotential_bound_of_modes (m : ℕ) {r : ℝ}
-    (hb : ∀ k : ℤ, k ≠ 0 → ∃ C : ℝ, 0 ≤ C ∧
+theorem localPotential_bound_of_modes m {r : ℝ}
+    (hb : ∀ k, k ≠ 0 → ∃ C, 0 ≤ C ∧
       ∀ (l : ActualParticularStageControls.Label B N0) (n : ℕ), 4 ≤ n →
       ∀ w ∈ ValidDyadicBandCover.band h n, PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (ActualCurrentParticularPhysical.localPotentialMode
         (ActualCycleParameters.particularState x) l k n) w‖ ≤
           C * PhysicalWaveSum.physicalQ h w ^ r) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ w ∈ ValidDyadicBandCover.band h n,
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ w ∈ ValidDyadicBandCover.band h n,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (ActualValidBandWaves.localPotential x n) w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^ r := by
-  classical
   obtain ⟨C, hC, hc⟩ := choose_mode_constants hb
   refine ⟨2250 * ∑ k ∈ ParticularWaveAssembly.modes x.coefficients.residualBand, C k,
     mul_nonneg (by norm_num) (Finset.sum_nonneg (fun k _ => hC k)), ?_⟩
   intro n hn w hw hq
   have hq0 := (PhysicalWaveSum.physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1).le
   have he := CurrentParticularLabelBounds.localPotential_jet_bound_of_invariant H hGeom n m hw
-    (fun k => C k * PhysicalWaveSum.physicalQ h w ^ r)
+    (C · * PhysicalWaveSum.physicalQ h w ^ r)
     (fun k _ => mul_nonneg (hC k) (Real.rpow_nonneg hq0 r))
-    (fun l _ k hk _ => hc k ((ParticularWaveAssembly.mem_modes _ _).mp hk).1 l n hn w hw hq)
+    (fun l _ k hk _ => hc k ((ParticularWaveAssembly.mem_modes _ _).1 hk).1 l n hn w hw hq)
   exact he.trans_eq (by rw [← Finset.sum_mul, mul_assoc])
 
-theorem localPressure_bound_of_modes (m : ℕ) {r : ℝ}
-    (hb : ∀ k : ℤ, k ≠ 0 → ∃ C : ℝ, 0 ≤ C ∧
+theorem localPressure_bound_of_modes m {r : ℝ}
+    (hb : ∀ k, k ≠ 0 → ∃ C, 0 ≤ C ∧
       ∀ (l : ActualParticularStageControls.Label B N0) (n : ℕ), 4 ≤ n →
       ∀ w ∈ ValidDyadicBandCover.band h n, PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (ActualCurrentParticularPhysical.localPressureMode
         (ActualCycleParameters.particularState x) l k n) w‖ ≤
           C * PhysicalWaveSum.physicalQ h w ^ r) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ w ∈ ValidDyadicBandCover.band h n,
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ w ∈ ValidDyadicBandCover.band h n,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (ActualValidBandWaves.localPressure x n) w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^ r := by
-  classical
   obtain ⟨C, hC, hc⟩ := choose_mode_constants hb
   refine ⟨2250 * ∑ k ∈ ParticularWaveAssembly.modes x.coefficients.residualBand, C k,
     mul_nonneg (by norm_num) (Finset.sum_nonneg (fun k _ => hC k)), ?_⟩
   intro n hn w hw hq
   have hq0 := (PhysicalWaveSum.physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1).le
   have he := CurrentParticularLabelBounds.localPressure_jet_bound_of_invariant H hGeom n m hw
-    (fun k => C k * PhysicalWaveSum.physicalQ h w ^ r)
+    (C · * PhysicalWaveSum.physicalQ h w ^ r)
     (fun k _ => mul_nonneg (hC k) (Real.rpow_nonneg hq0 r))
-    (fun l _ k hk _ => hc k ((ParticularWaveAssembly.mem_modes _ _).mp hk).1 l n hn w hw hq)
+    (fun l _ k hk _ => hc k ((ParticularWaveAssembly.mem_modes _ _).1 hk).1 l n hn w hw hq)
   exact he.trans_eq (by rw [← Finset.sum_mul, mul_assoc])
 
 end HarmonicSums
@@ -576,7 +570,7 @@ include R
 
 theorem current_compatible
     (C : ∀ j, ActualCycleCoherence.Coherent (ActualCyclePreservation.state B N0 j))
-    (hGeom : ActualCarrierGeometry.geometricThreshold ≤ N0) (j N : ℕ) :
+    (hGeom : ActualCarrierGeometry.geometricThreshold ≤ N0) j N :
     ValidDyadicBandCover.Compatible h N
         (ActualValidBandWaves.localPotential (ActualCyclePreservation.state B N0 j)) ∧
       ValidDyadicBandCover.Compatible h N
@@ -587,17 +581,17 @@ theorem current_compatible
 theorem current_fields_smooth
     (C : ∀ j, ActualCycleCoherence.Coherent (ActualCyclePreservation.state B N0 j))
     (hGeom : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j : ℕ) :
+    {qbig} (hq : qbig ≤ ChartScales.Q N) j :
     ContDiffOn ℝ ∞ (currentPotential B N0 N j) (CutStageEstimates.physicalSublevel h qbig) ∧
       ContDiffOn ℝ ∞ (currentPressure B N0 N j) (CutStageEstimates.physicalSublevel h qbig) :=
   ActualValidBandWaves.fields_smooth (R.invariant j) (C j) hGeom
     ActualCoreSupport.refinedCarrier_closed (fun _ _ => subset_rfl) hq
 
 omit R in
-theorem gain_le_current_exponent (j : ℕ) :
+theorem gain_le_current_exponent j :
     ActualIterationLedger.gain h (j + 1) ≤ h * ((1 / 2 + ActualIterationLedger.sigma j) + 1 / 2) := by
   have hg := ActualIterationLedger.gain_le_wave outgoing.data.h_pos.le
-    ActualCyclePreservation.kappa_small (Nat.succ_pos j)
+    ActualCyclePreservation.kappa_small (succ_pos j)
   rw [← ActualStageEstimates.nativePotential_eq_ledger j] at hg
   apply hg.trans
   apply mul_le_mul_of_nonneg_left _ outgoing.data.h_pos.le
@@ -607,65 +601,43 @@ theorem gain_le_current_exponent (j : ℕ) :
 omit R in
 /-- The current-phase loss fits inside the original physical wave loss.
 The inequality uses the fixed condition `h < 1/2`. -/
-theorem current_loss_le_wave (degree : ℝ) (m : ℕ) :
+theorem current_loss_le_wave degree (m : ℕ) :
     degree + (2 * h) * (m : ℝ) + PhysicalGraphBounds.graphLoss m + 1 ≤
       PhysicalGraphBounds.waveLoss h m + degree := by
-  have hm : 0 ≤ (m : ℝ) := Nat.cast_nonneg m
-  have hh : 0 ≤ 2 - 3 * h := by linarith [outgoing.data.h_lt_half]
-  have hb := mul_nonneg hh hm
+  have hb := mul_nonneg (by linarith [outgoing.data.h_lt_half] : 0 ≤ 2 - 3 * h) (cast_nonneg m : 0 ≤ (m : ℝ))
   unfold PhysicalGraphBounds.waveLoss
   linarith
-
-omit R in
-theorem current_potential_loss_le (m : ℕ) :
-    h + (2 * h) * (m : ℝ) + PhysicalGraphBounds.graphLoss m + 1 ≤
-      PhysicalStageBounds.potentialLoss h h 0 m :=
-  (current_loss_le_wave h m).trans (le_max_left _ _)
-
-omit R in
-theorem current_pressure_loss_le (m : ℕ) :
-    2 * CoordinateAlgebra.A h + (2 * h) * (m : ℝ) + PhysicalGraphBounds.graphLoss m + 1 ≤
-      PhysicalStageBounds.pressureLoss h (2 * CoordinateAlgebra.A h) 0 m :=
-  (current_loss_le_wave (2 * CoordinateAlgebra.A h) m).trans (le_max_left _ _)
 
 theorem current_potential_bound
     (C : ∀ j, ActualCycleCoherence.Coherent (ActualCyclePreservation.state B N0 j))
     (hGeom : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (hN : 4 ≤ N) {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j m : ℕ) :
+    (hN : 4 ≤ N) {qbig} (hq : qbig ≤ ChartScales.Q N) j m :
     Bound qbig (currentPotential B N0 N j) m
       (ActualIterationLedger.gain h (j + 1) - PhysicalStageBounds.potentialLoss h h 0 m) := by
   obtain ⟨K, hK, hb⟩ := localPotential_bound_of_modes (R.invariant j) hGeom m
     (fun k hk => ActualCurrentParticularBounds.current_potential_mode_bound
       (R.invariant j) hGeom k hk m)
-  have hg : Bound qbig (currentPotential B N0 N j) m
-      (h * ((1 / 2 + ActualIterationLedger.sigma j) + 1 / 2) -
-        ActualCurrentParticularBounds.currentLoss h (2 * h) m) :=
-    glued_bound_of_local m (current_compatible R C hGeom j N).1 hq
-      ⟨K, hK, fun n hn w hw _ hqw => hb n (hN.trans hn) w hw hqw⟩
-  apply weaken_bound outgoing.data.h_pos outgoing.data.h_lt_half _ hg
-  have hgain := gain_le_current_exponent j
-  have hloss := current_potential_loss_le m
+  apply weaken_bound outgoing.data.h_pos outgoing.data.h_lt_half _ (glued_bound_of_local m (current_compatible R C hGeom j N).1 hq ⟨K, hK, fun n hn w hw _ hqw => hb n (hN.trans hn) w hw hqw⟩ : Bound qbig (currentPotential B N0 N j) m (h * ((1 / 2 + ActualIterationLedger.sigma j) + 1 / 2) - ActualCurrentParticularBounds.currentLoss h (2 * h) m))
+  have hA := gain_le_current_exponent j
+  have hB := ((current_loss_le_wave h m).trans (le_max_left _ _) : h + (2 * h) * (m : ℝ) + PhysicalGraphBounds.graphLoss m + 1 ≤
+   PhysicalStageBounds.potentialLoss h h 0 m)
   unfold ActualCurrentParticularBounds.currentLoss
   linarith
 
 theorem current_pressure_bound
     (C : ∀ j, ActualCycleCoherence.Coherent (ActualCyclePreservation.state B N0 j))
     (hGeom : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (hN : 4 ≤ N) {qbig : ℝ} (hq : qbig ≤ ChartScales.Q N) (j m : ℕ) :
+    (hN : 4 ≤ N) {qbig} (hq : qbig ≤ ChartScales.Q N) j m :
     Bound qbig (currentPressure B N0 N j) m
       (ActualIterationLedger.gain h (j + 1) -
         PhysicalStageBounds.pressureLoss h (2 * CoordinateAlgebra.A h) 0 m) := by
   obtain ⟨K, hK, hb⟩ := localPressure_bound_of_modes (R.invariant j) hGeom m
     (fun k hk => ActualCurrentParticularBounds.current_pressure_mode_bound
       (R.invariant j) hGeom k hk m)
-  have hg : Bound qbig (currentPressure B N0 N j) m
-      (h * ((1 / 2 + ActualIterationLedger.sigma j) + 1 / 2) -
-        ActualCurrentParticularBounds.currentLoss (2 * CoordinateAlgebra.A h) (2 * h) m) :=
-    glued_bound_of_local m (current_compatible R C hGeom j N).2 hq
-      ⟨K, hK, fun n hn w hw _ hqw => hb n (hN.trans hn) w hw hqw⟩
-  apply weaken_bound outgoing.data.h_pos outgoing.data.h_lt_half _ hg
-  have hgain := gain_le_current_exponent j
-  have hloss := current_pressure_loss_le m
+  apply weaken_bound outgoing.data.h_pos outgoing.data.h_lt_half _ (glued_bound_of_local m (current_compatible R C hGeom j N).2 hq ⟨K, hK, fun n hn w hw _ hqw => hb n (hN.trans hn) w hw hqw⟩ : Bound qbig (currentPressure B N0 N j) m (h * ((1 / 2 + ActualIterationLedger.sigma j) + 1 / 2) - ActualCurrentParticularBounds.currentLoss (2 * CoordinateAlgebra.A h) (2 * h) m))
+  have hA := gain_le_current_exponent j
+  have hB := ((current_loss_le_wave (2 * CoordinateAlgebra.A h) m).trans (le_max_left _ _) : 2 * CoordinateAlgebra.A h + (2 * h) * (m : ℝ) + PhysicalGraphBounds.graphLoss m + 1 ≤
+   PhysicalStageBounds.pressureLoss h (2 * CoordinateAlgebra.A h) 0 m)
   unfold ActualCurrentParticularBounds.currentLoss
   linarith
 
@@ -712,7 +684,7 @@ noncomputable def actualStageEstimates
   have hBg : E.backgroundLoss = ActualStageEstimates.backgroundLoss 1 (-h) := by
     change backgroundLoss (PhysicalStageBounds.potentialLoss h h 0) 1 (-h) = _
     funext m
-    simp only [backgroundLoss, ActualStageEstimates.backgroundLoss,
+    simp [backgroundLoss, ActualStageEstimates.backgroundLoss,
       MixedFiniteBackground.initialBackgroundLoss, potentialLoss, max_self]
   refine { E with
     potentialLoss := PhysicalStageBounds.potentialLoss h h 0

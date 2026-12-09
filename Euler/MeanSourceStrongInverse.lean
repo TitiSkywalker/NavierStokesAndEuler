@@ -28,25 +28,25 @@ open scoped NNReal
 
 /-- The constructed source mean inverse has H² solenoidal coordinates and the
 original compact-support-producing initial velocity condition. -/
-theorem sourceMeanSolver_strong (T : ℝ) (hT : 0 ≤ T) (ℓ : ℝ) (hℓ : 0 < ℓ)
+theorem sourceMeanSolver_strong (T : ℝ) (hT : 0 ≤ T) ℓ hℓ
     (M : Space → Space →L[ℝ] Space) (hM : AEStronglyMeasurable M volume)
     (C : ℝ≥0) (hC : ∀ x, ‖M x‖ ≤ C)
-    (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
-    (hL : boundaryLocalizationC1 * Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-    (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-    (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-    (FInv F F₁ F₂ H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (K : ℝ) (hK : 0 ≤ K)
-    (hF0 : FInv ⟨0, le_rfl, hT⟩ = ContinuousLinearMap.id ℝ L2)
-    (hH : ∀ t z, ⟪H t z, z⟫_ℝ ≤ K*‖z‖^2)
-    (hsmall : K*(T^2/2) + Be*T + boundaryLocalizationC2*Bc*r^3*T ≤ 1/2)
-    (hF : ∀ t : Icc (0 : ℝ) T,
+    Be Bc L r hBe hBc
+    hL hr hrquarter
+    (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
+    (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
+    (FInv F F₁ F₂ H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) K hK
+    hF0
+    hH
+    hsmall
+    (hF : ∀ t,
       HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t)
-    (hF₁ : ∀ t : Icc (0 : ℝ) T,
+    (hF₁ : ∀ t,
       HasDerivWithinAt (extendPath T hT F₁) (F₂ t) (Icc (0 : ℝ) T) t)
     (hInv : ∀ (t : Icc (0 : ℝ) T) (x : L2), FInv t (F t x) = x)
     (hRight : ∀ (t : Icc (0 : ℝ) T) (x : L2), F t (FInv t x) = x)
     (hF₁₀ : F₁ ⟨0, le_rfl, hT⟩ = coefficientOperator M hM C hC)
-    (hODE : ∀ t, F₂ t = -(H t).comp (F t)) (f : TimeLp T L2) :
+    (hODE : ∀ t, F₂ t = -(H t).comp (F t)) f :
     Nonempty (StrongMeanEvolution T hT FInv F F₁ (boundaryOperator (scaledCutoff ℓ hℓ)) L
       (sourceMeanSolver T hT ℓ hℓ M hM C hC Be Bc L r hBe hBc hL hr hrquarter
         hext hcore FInv H K hK hF0 hH hsmall f) f) :=

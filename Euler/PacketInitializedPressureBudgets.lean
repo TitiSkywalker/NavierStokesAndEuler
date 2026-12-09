@@ -61,7 +61,7 @@ variable (M : EulerMeanPacketProvider.Data)
   (B : HistoryData (D.initial τ hτ hτT.le))
   (δ : ℝ) (hδ : 0 < δ) (ξ : U) (hs : tsupport innerCutoff ⊆ D.support) (α : ℝ)
   (L : EulerTransversePacketJoin.Budget D τ hτ hτT B (Fin 4) 6)
-  (H : EulerTransversePacketPrimary.Budget L)
+  (H : Budget L)
   (NB : EulerTransversePacketJoin.NormalBudget D 6 L.R)
   (W : EulerTransversePacketJoin.Budget.GradeGuards (P := period) L NB)
   (LM : EulerMeanPacketProvider.Budget M 6 L.R)
@@ -69,13 +69,15 @@ variable (M : EulerMeanPacketProvider.Data)
   (BC : CoefficientBudget (joinedSourceCoefficientData period M D τ hτ hτT B hTime))
   (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ L.R) (hcost : BC.termCost ≤ L.R)
   (hδ1 : δ ≤ 1) (hα : 0 < α) (hR : wordRadius (Fin 4) δ ≤ L.R)
-  (WP : EulerTransversePacketPrimary.Budget.GradeGuards (P := period) H NB (wordCost (Fin 4) 6 δ*‖ξ‖))
+  (WP : Budget.GradeGuards (P := period) H NB (wordCost (Fin 4) 6 δ*‖ξ‖))
   (S : Scales (Icc (0 : ℝ) M.T))
   (hgrowth : timeProfileChange S.growth hTime=α • L.fullProfile)
 
 include H NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem initializedPressureBudget_exists (p : ℕ) :
+attribute [local simp] pressureJet_zero
+
+theorem initializedPressureBudget_exists p :
     Nonempty (PressureBudget period M.T M.T_pos.le D.m₀
       (initializedProfiles M D τ hτ hτT B δ hδ ξ hs α p) S L.R p) := by
   let a := initializedProfiles M D τ hτ hτT B δ hδ ξ hs α
@@ -84,20 +86,19 @@ theorem initializedPressureBudget_exists (p : ℕ) :
   have hb0 : pressureGradient (a 0).meanPressure=0 := by
     rw [ha0]
     funext z
-    simp [pressureGradient,pressureJet_zero]
+    simp [pressureGradient]
   have hb1 : pressureGradient (a 1).meanPressure=0 := by
-    have he : (a 1).meanPressure=0 := by
-      simp only [a,initializedProfiles,joinedSourceProfiles,profiles_one]
-      rfl
-    rw [he]
+    rw [(show (a 1).meanPressure=0 by
+        simp [a,initializedProfiles,joinedSourceProfiles,profiles_one]
+        rfl)]
     funext z
-    simp [pressureGradient,pressureJet_zero]
+    simp [pressureGradient]
   by_cases hp0 : p=0
   · subst p
     have han : (fun z => (pressureJet (a 0).highPressure z).2 angleDirection • D.m₀)=0 := by
       rw [ha0]
       funext z
-      simp [pressureJet_zero]
+      simp
     let Q := (Field.zero period M.T).congr (fun _ _ _ => congrFun hb0 _)
     let A : Field period M.T (fun z => (pressureJet (a 0).highPressure z).2 angleDirection • D.m₀) :=
       (Field.zero period M.T).congr (fun _ _ _ => congrFun han _)
@@ -111,21 +112,15 @@ theorem initializedPressureBudget_exists (p : ℕ) :
   by_cases hp1 : p=1
   · subst p
     let Q := (Field.zero period M.T).congr (fun _ _ _ => congrFun hb1 _)
-    have hs1 : S.high 1=S.growth := ContinuousMap.ext (fun t => S.high_one t)
-    have ht : timeProfileChange (α • L.fullProfile) hTime.symm=S.high 1 := by
-      rw [← hgrowth,timeProfileChange_roundtrip,hs1]
-    have hb := H.angular_grade_bound NB _ WP (initialData D δ hδ (α • ξ) hs) α hα
-      (scaled_initialData_bound (L := L) δ hδ hδ1 ξ hs α hα hR)
-    have hb' := hb.normalized_changeTime D.T_pos.le (α • L.fullProfile)
-      (smul_profile_pos L.fullProfile L.fullProfile_pos α hα) hTime.symm M.T_pos.le
-      (S.high 1) (S.high_pos 1) ht
-    have he : (a 1).highPressure=scalar τ hτ hτT B (initialData D δ hδ (α • ξ) hs) := by
-      simp only [a,initializedProfiles,joinedSourceProfiles,profiles_one]
-      rfl
     let A : Field period M.T (fun z => (pressureJet (a 1).highPressure z).2 angleDirection • D.m₀) :=
       ((angularField τ hτ hτT B (initialData D δ hδ (α • ξ) hs)).changeTime hTime.symm).congr
-        (fun _ _ _ => by rw [he])
-    refine ⟨⟨Q,A,?_,hb'.of_path_eq _ rfl⟩⟩
+        (fun _ _ _ => by rw [(show (a 1).highPressure=scalar τ hτ hτT B (initialData D δ hδ (α • ξ) hs) by
+            simp [a,initializedProfiles,joinedSourceProfiles,profiles_one]
+            rfl)])
+    refine ⟨⟨Q,A,?_,((H.angular_grade_bound NB _ WP (initialData D δ hδ (α • ξ) hs) α hα
+        (scaled_initialData_bound (L := L) δ hδ hδ1 ξ hs α hα hR)).normalized_changeTime D.T_pos.le (α • L.fullProfile)
+        (smul_profile_pos L.fullProfile L.fullProfile_pos α hα) hTime.symm M.T_pos.le
+        (S.high 1) (S.high_pos 1) (show timeProfileChange (α • L.fullProfile) hTime.symm=S.high 1 by rw [← hgrowth,timeProfileChange_roundtrip,(ContinuousMap.ext (S.high_one ·) : S.high 1=S.growth)])).of_path_eq _ rfl⟩⟩
     exact (Field.wordBound_normalized_of_zero Q (fun _ _ _ => congrFun hb1 _)
       M.T_pos.le (S.mean 1) (S.mean_pos 1) 6 L.R (meanShift 1)).mono_amplitude
         (zero_le_one.trans L.radius_bounds.1) zero_le_one
@@ -140,15 +135,13 @@ theorem initializedPressureBudget_exists (p : ℕ) :
   have he : a p=step O p a := profiles_step O primary p hp
   have hc₀ : (a 0).corrector=0 := by rw [ha0]; rfl
   have hB₁ : (a 1).mean=0 := by
-    simp only [a,initializedProfiles,joinedSourceProfiles,profiles_one]
+    simp [a,initializedProfiles,joinedSourceProfiles,profiles_one]
     rfl
   have hA : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
       inner ℝ (O.normal (t,(x,θ))) ((a i).high (t,(x,θ)))=0 := by
     intro i _ t x θ
     by_cases hi : i=0
-    · subst i
-      rw [ha0]
-      exact inner_zero_right _
+    · aesop
     · exact joinedSource_high_tangent_all period M D hTime τ hτ hτT B primary
         (joinedTerminalPrimaryWitness period M D hTime τ hτ hτT B (initialData D δ hδ (α • ξ) hs))
         (joinedTerminalPrimary_tangent period M D hTime τ hτ hτT B (initialData D δ hδ (α • ξ) hs))

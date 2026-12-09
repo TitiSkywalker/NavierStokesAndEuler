@@ -44,7 +44,7 @@ variable (T : ℝ) (hT : 0 ≤ T) (m : Icc (0 : ℝ) T → E)
 def energyOperator : TimeLp T E →L[ℝ] TimeLp T E :=
   dirichletOperator (initialPrimitiveTimeLp T hT) (timeMultiplier T hT H)
 
-theorem energyOperator_inner (u v : TimeLp T E) :
+theorem energyOperator_inner u v :
     ⟪energyOperator T hT H u, v⟫_ℝ = ⟪u, v⟫_ℝ -
       ⟪timeMultiplier T hT H (initialPrimitiveTimeLp T hT u),
         initialPrimitiveTimeLp T hT v⟫_ℝ :=
@@ -52,9 +52,9 @@ theorem energyOperator_inner (u v : TimeLp T E) :
 
 /-- The source upper Hessian bound and time smallness give actual coercivity,
 also when the terminal value is nonzero. -/
-theorem energyOperator_coercive (K : ℝ) (hK : 0 ≤ K)
+theorem energyOperator_coercive K (hK : 0 ≤ K)
     (hH : ∀ t x, ⟪H t x, x⟫_ℝ ≤ K * ‖x‖ ^ 2)
-    (hsmall : K * (T ^ 2 / 2) ≤ 1 / 2) (u : TimeLp T E) :
+    (hsmall : K * (T ^ 2 / 2) ≤ 1 / 2) u :
     (1 / 2 : ℝ) * ‖u‖ ^ 2 ≤ ⟪energyOperator T hT H u, u⟫_ℝ :=
   dirichletOperator_coercive (initialPrimitiveTimeLp (E := E) T hT)
     (timeMultiplier T hT H) (T ^ 2 / 2) K hK
@@ -89,7 +89,7 @@ theorem energyOperator_symmetric (hH : ∀ t, (H t).IsSymmetric) :
 
 omit [CompleteSpace E] in
 theorem initialPrimitive_transverse (u : transverseDerivatives T hT m)
-    (t : Icc (0 : ℝ) T) :
+    t :
     initialPrimitive T hT (u : TimeLp T E) t =
       terminalPrimitive T hT (u : TimeLp T E) t := by
   rw [initialPrimitive_eq_terminal_sub, u.property.1, sub_zero]
@@ -122,13 +122,13 @@ def dirichletToNeumann (L : U →L[ℝ] TimeLp T E) : U →L[ℝ] U :=
     (1 / 2) (by norm_num) (energyOperator_coercive T hT H K hK hH hsmall) L
 
 omit [CompleteSpace U] in
-theorem endpointDerivative_sub_mem (L : U →L[ℝ] TimeLp T E) (Y : U) :
+theorem endpointDerivative_sub_mem L (Y : U) :
     endpointDerivative T hT m H K hK hH hsmall L Y - L Y ∈ transverseDerivatives T hT m :=
   stationaryPart_sub_mem _ _ _ _ _ (L Y)
 
 omit [CompleteSpace U] in
 /-- The stationary correction preserves the actual terminal trace. -/
-theorem endpointDisplacement_terminal (L : U →L[ℝ] TimeLp T E) (Y : U) :
+theorem endpointDisplacement_terminal L (Y : U) :
     endpointDisplacement T hT m H K hK hH hsmall L Y ⟨T, hT, le_rfl⟩ =
       initialPrimitive T hT (L Y) ⟨T, hT, le_rfl⟩ := by
   let v : transverseDerivatives T hT m :=
@@ -138,14 +138,14 @@ theorem endpointDisplacement_terminal (L : U →L[ℝ] TimeLp T E) (Y : U) :
   rw [terminalPrimitive_terminal] at hv
   change initialPrimitive T hT
     (endpointDerivative T hT m H K hK hH hsmall L Y - L Y) ⟨T, hT, le_rfl⟩ = 0 at hv
-  rw [map_sub, ContinuousMap.sub_apply] at hv
-  exact sub_eq_zero.mp hv
+  simp only [map_sub, ContinuousMap.sub_apply] at hv
+  exact sub_eq_zero.1 hv
 
 omit [CompleteSpace U] in
 /-- A genuinely tangent trial produces a genuinely tangent stationary path. -/
-theorem endpointDisplacement_tangent (L : U →L[ℝ] TimeLp T E)
+theorem endpointDisplacement_tangent L
     (hL : ∀ Y t, ⟪m t, initialPrimitive T hT (L Y) t⟫_ℝ = 0) (Y : U)
-    (t : Icc (0 : ℝ) T) :
+    t :
     ⟪m t, endpointDisplacement T hT m H K hK hH hsmall L Y t⟫_ℝ = 0 := by
   let v : transverseDerivatives T hT m :=
     ⟨endpointDerivative T hT m H K hK hH hsmall L Y - L Y,
@@ -155,12 +155,12 @@ theorem endpointDisplacement_tangent (L : U →L[ℝ] TimeLp T E)
     exact v.property.2 t
   change ⟪m t, initialPrimitive T hT
     (endpointDerivative T hT m H K hK hH hsmall L Y - L Y) t⟫_ℝ = 0 at hv
-  rw [map_sub, ContinuousMap.sub_apply, inner_sub_right, hL, sub_zero] at hv
+  simp only [map_sub, ContinuousMap.sub_apply, inner_sub_right, hL, sub_zero] at hv
   exact hv
 
 omit [CompleteSpace U] in
 /-- Every zero-endpoint transverse test satisfies the literal stationary weak equation. -/
-theorem endpointDerivative_weak (L : U →L[ℝ] TimeLp T E) (Y : U)
+theorem endpointDerivative_weak L (Y : U)
     (v : transverseDerivatives T hT m) :
     ⟪endpointDerivative T hT m H K hK hH hsmall L Y, (v : TimeLp T E)⟫_ℝ -
       ⟪timeMultiplier T hT H
@@ -173,14 +173,14 @@ theorem endpointDerivative_weak (L : U →L[ℝ] TimeLp T E) (Y : U)
   exact hh
 
 /-- The endpoint pairing is the actual kinetic-minus-potential energy pairing. -/
-theorem dirichletToNeumann_inner (L : U →L[ℝ] TimeLp T E) (Y Z : U) :
+theorem dirichletToNeumann_inner L (Y Z : U) :
     ⟪dirichletToNeumann T hT m H K hK hH hsmall L Y, Z⟫_ℝ =
       ⟪endpointDerivative T hT m H K hK hH hsmall L Y,
         endpointDerivative T hT m H K hK hH hsmall L Z⟫_ℝ -
       ⟪timeMultiplier T hT H
         (initialPrimitiveTimeLp T hT (endpointDerivative T hT m H K hK hH hsmall L Y)),
         initialPrimitiveTimeLp T hT (endpointDerivative T hT m H K hK hH hsmall L Z)⟫_ℝ := by
-  rw [dirichletToNeumann, endpointOperator_inner, energyOperator_inner]
+  simp only [dirichletToNeumann, endpointOperator_inner, energyOperator_inner]
   rfl
 
 /-- The source endpoint operator is symmetric positive semidefinite. -/
@@ -191,7 +191,7 @@ theorem dirichletToNeumann_positive (hHs : ∀ t, (H t).IsSymmetric)
 
 /-- The endpoint norm costs only trial energy, with no inverse or frame norm factor. -/
 theorem dirichletToNeumann_norm_le (hHs : ∀ t, (H t).IsSymmetric)
-    (L : U →L[ℝ] TimeLp T E) (C : ℝ) (hC : 0 ≤ C)
+    (L : U →L[ℝ] TimeLp T E) C (hC : 0 ≤ C)
     (hL : ∀ Y, ‖L Y‖ ^ 2 -
       ⟪timeMultiplier T hT H (initialPrimitiveTimeLp T hT (L Y)),
         initialPrimitiveTimeLp T hT (L Y)⟫_ℝ ≤ C * ‖Y‖ ^ 2) :

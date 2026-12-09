@@ -40,8 +40,8 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 /-- The original Hessian law and upper bound, before the actual solve. -/
 structure HistoryData (D : Data U) where
   H : SmoothCoefficientPath (Icc (0 : ℝ) D.T) (Space →L[ℝ] Space)
-  jacobi : ∀ t ∈ Icc (0 : ℝ) D.T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath D.T D.T_pos.le D.F₁.field s x)
+  jacobi : ∀ t ∈ Icc (0 : ℝ) D.T, ∀ x,
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.F₁.field · x)
       (-((extendPath D.T D.T_pos.le H.field t x).comp
         (extendPath D.T D.T_pos.le D.F.field t x))) (Icc (0 : ℝ) D.T) t
   potential : ℝ
@@ -66,14 +66,12 @@ local instance : NormedSpace ℝ (Space →ᵇ U →L[ℝ] Space) := inferInstan
 def frameSecond : C(Icc (0 : ℝ) D.T,Space →ᵇ U →L[ℝ] Space) :=
   -pathCompositionMap B.H.field D.frame.field
 
-@[simp] theorem frameSecond_apply (t : Icc (0 : ℝ) D.T) (x : Space) (v : U) :
+@[simp] theorem frameSecond_apply t x v :
     B.frameSecond t x v = -(B.H.field t x (D.frame.field t x v)) := rfl
 
-theorem frameSecond_derivative (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) (x : Space) :
-    HasDerivWithinAt (fun s => extendPath D.T D.T_pos.le D.frameDerivative.field s x)
-      (extendPath D.T D.T_pos.le B.frameSecond t x) (Icc (0 : ℝ) D.T) t := by
-  have hd := (referenceRestriction D.m₀ D.R).hasFDerivAt.comp_hasDerivWithinAt t (B.jacobi t ht x)
-  exact hd.congr_deriv (by
+theorem frameSecond_derivative t (ht : t ∈ Icc (0 : ℝ) D.T) x :
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.frameDerivative.field · x)
+      (extendPath D.T D.T_pos.le B.frameSecond t x) (Icc (0 : ℝ) D.T) t := ((referenceRestriction D.m₀ D.R).hasFDerivAt.comp_hasDerivWithinAt t (B.jacobi t ht x)).congr_deriv (by
     apply ContinuousLinearMap.ext
     intro v
     rfl)

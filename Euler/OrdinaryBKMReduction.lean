@@ -36,19 +36,19 @@ variable (C : ℝ) (hC : 0 ≤ C)
 
 include hC hlog
 
-theorem Evolution.gradientIntegral_of_vorticity_bound {T : ℝ} {hT : 0 ≤ T}
-    (U : Evolution T hT) (Tmax G : ℝ) (hTmax : T ≤ Tmax)
-    (hG : ∀ t, U.vorticityIntegral t ≤ G) (t : Icc (0 : ℝ) T) :
+theorem Evolution.gradientIntegral_of_vorticity_bound {T} {hT}
+    (U : Evolution T hT) Tmax G (hTmax : T ≤ Tmax)
+    (hG : ∀ t, U.vorticityIntegral t ≤ G) t :
     U.gradientIntegral t ≤
       exp (logarithmicGronwallConstant C (U.velocity ⟨0,le_rfl,hT⟩)*(Tmax+G)) := by
   apply U.gradientIntegral_logarithmic_uniform C hC U.vorticityNormPath
     U.vorticityNormPath_nonneg _ Tmax G hTmax hG t
   intro s
-  apply (U.gradientNormPath_le_iff s _).mpr
+  apply (U.gradientNormPath_le_iff s _).2
   exact hlog (U.velocity s) (U.vorticityNormPath s) (U.solenoidal s) (U.pointwise_vorticity_le s)
 
-theorem FiniteLifespan.vorticity_unbounded_of_logarithmic {A : SmoothL2Field Space}
-    (L : FiniteLifespan A) (G : ℝ) :
+theorem FiniteLifespan.vorticity_unbounded_of_logarithmic {A}
+    (L : FiniteLifespan A) G :
     ∃ (S : ℝ) (hS : 0 < S) (hSL : S < L.duration) (t : Icc (0 : ℝ) S),
       G < (L.evolution S hS hSL).vorticityIntegral t := by
   by_contra hn
@@ -57,8 +57,7 @@ theorem FiniteLifespan.vorticity_unbounded_of_logarithmic {A : SmoothL2Field Spa
   apply L.endpoint_of_bounded_gradient
     (exp (logarithmicGronwallConstant C A*(L.duration+G)))
   intro S hS hSL t
-  have h := (L.evolution S hS hSL).gradientIntegral_of_vorticity_bound C hC hlog
-    L.duration G hSL.le (hn S hS hSL) t
-  simpa only [L.evolution_initial S hS hSL] using h
+  simpa [L.evolution_initial S hS hSL] using ((L.evolution S hS hSL).gradientIntegral_of_vorticity_bound C hC hlog
+      L.duration G hSL.le (hn S hS hSL) t)
 
 end EulerOrdinarySobolev

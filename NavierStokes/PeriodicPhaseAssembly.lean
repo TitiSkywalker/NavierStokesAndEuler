@@ -20,6 +20,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+open Real
 
 @[expose] public section
 
@@ -43,33 +44,25 @@ open CommonCoverSolve TorusInverse TorusAverages
 /-- A concrete smooth interval cutoff. Its plateau includes an extra
 padding interval on each side of `[a,b]`. -/
 noncomputable def intervalCutoff (a b d x : ℝ) : ℝ :=
-  Real.smoothTransition ((x - (a - 2 * d)) / d) *
-    Real.smoothTransition (((b + 2 * d) - x) / d)
+  smoothTransition ((x - (a - 2 * d)) / d) *
+    smoothTransition (((b + 2 * d) - x) / d)
 
-theorem intervalCutoff_contDiff (a b d : ℝ) : ContDiff ℝ ∞ (intervalCutoff a b d) :=
-  (Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const d)).mul
-    (Real.smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).div_const d))
+theorem intervalCutoff_contDiff a b d : ContDiff ℝ ∞ (intervalCutoff a b d) :=
+  (smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const d)).mul
+    (smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).div_const d))
 
-theorem intervalCutoff_one {a b d x : ℝ} (hd : 0 < d)
+theorem intervalCutoff_one {a b d x} (hd : 0 < d)
     (ha : a - d ≤ x) (hb : x ≤ b + d) : intervalCutoff a b d x = 1 := by
-  have h1 : 1 ≤ (x - (a - 2 * d)) / d := (le_div_iff₀ hd).2 (by linarith)
-  have h2 : 1 ≤ ((b + 2 * d) - x) / d := (le_div_iff₀ hd).2 (by linarith)
-  simp only [intervalCutoff, Real.smoothTransition.one_of_one_le h1,
-    Real.smoothTransition.one_of_one_le h2, mul_one]
+  simp [intervalCutoff, smoothTransition.one_of_one_le ((le_div_iff₀ hd).2 (by linarith) : 1 ≤ (x - (a - 2 * d)) / d),
+    smoothTransition.one_of_one_le ((le_div_iff₀ hd).2 (by linarith) : 1 ≤ ((b + 2 * d) - x) / d), mul_one]
 
-theorem intervalCutoff_support {a b d : ℝ} (hd : 0 < d) :
+theorem intervalCutoff_support {a b d} (hd : 0 < d) :
     support (intervalCutoff a b d) ⊆ Icc (a - 2 * d) (b + 2 * d) := by
   intro x hx
-  have hne := mul_ne_zero_iff.mp hx
-  constructor
-  · by_contra hn
-    have harg : (x - (a - 2 * d)) / d ≤ 0 :=
-      div_nonpos_of_nonpos_of_nonneg (by linarith) hd.le
-    exact hne.1 (Real.smoothTransition.zero_of_nonpos harg)
-  · by_contra hn
-    have harg : ((b + 2 * d) - x) / d ≤ 0 :=
-      div_nonpos_of_nonpos_of_nonneg (by linarith) hd.le
-    exact hne.2 (Real.smoothTransition.zero_of_nonpos harg)
+  have hne := mul_ne_zero_iff.1 hx
+  constructor <;> by_contra hn
+  · exact hne.1 (smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hd.le : (x - (a - 2 * d)) / d ≤ 0))
+  · exact hne.2 (smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hd.le : ((b + 2 * d) - x) / d ≤ 0))
 
 /-- Input geometry for the compact clock cutoff. The full sampled native
 path and all wave cutoff supports are placed inside `core`. -/
@@ -123,18 +116,18 @@ theorem cutoff_contDiff : ContDiff ℝ ∞ w.cutoff :=
 
 theorem cutoff_support : support w.cutoff ⊆ w.outer := by
   intro z hz
-  have hne := mul_ne_zero_iff.mp hz
+  have hne := mul_ne_zero_iff.1 hz
   exact ⟨intervalCutoff_support w.padding_pos hne.1,
     intervalCutoff_support w.padding_pos hne.2⟩
 
 theorem cutoff_compact : HasCompactSupport w.cutoff :=
   HasCompactSupport.of_support_subset_isCompact w.outer_compact w.cutoff_support
 
-theorem cutoff_one {z : Plane} (hz : z ∈ w.plateau) : w.cutoff z = 1 := by
-  simp only [cutoff, intervalCutoff_one w.padding_pos hz.1.1.le hz.1.2.le,
+theorem cutoff_one {z} (hz : z ∈ w.plateau) : w.cutoff z = 1 := by
+  simp [cutoff, intervalCutoff_one w.padding_pos hz.1.1.le hz.1.2.le,
     intervalCutoff_one w.padding_pos hz.2.1.le hz.2.2.le, mul_one]
 
-theorem cutoff_germ {z : Plane} (hz : z ∈ w.core) : w.cutoff =ᶠ[𝓝 z] fun _ => 1 :=
+theorem cutoff_germ {z} (hz : z ∈ w.core) : w.cutoff =ᶠ[𝓝 z] fun _ => 1 :=
   eventually_of_mem (w.plateau_open.mem_nhds (w.core_subset_plateau hz))
     (fun _ hx => w.cutoff_one hx)
 
@@ -142,58 +135,42 @@ end ClockWindow
 
 /-- The literal lattice sum of a native scalar. -/
 noncomputable def periodizeScalar (g : Geometry) (f : Plane → ℝ) (Y : Plane) : ℝ :=
-  ∑' k : Frequency, f (g.coordinates k Y)
-
-theorem periodizeScalar_eventually_finite (g : Geometry) {f : Plane → ℝ}
-    (hf : HasCompactSupport f) (Y : Plane) :
-    ∃ J : Finset Frequency, periodizeScalar g f =ᶠ[𝓝 Y]
-      fun Z => ∑ k ∈ J, f (g.coordinates k Z) := by
-  classical
-  obtain ⟨J, hJ⟩ := g.finite_copy_cutoffs hf (‖Y‖ + 1)
-  refine ⟨J, ?_⟩
-  filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds
-    (show ‖Y‖ < ‖Y‖ + 1 by linarith)] with Z hZ
-  exact tsum_eq_sum (fun k hk => hJ Z hZ.le k hk)
-
-theorem periodizeScalar_contDiff (g : Geometry) {f : Plane → ℝ}
-    (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f) :
-    ContDiff ℝ ∞ (periodizeScalar g f) := by
-  rw [contDiff_iff_contDiffAt]
-  intro Y
-  obtain ⟨J, hJ⟩ := periodizeScalar_eventually_finite g hc Y
-  have hs : ContDiff ℝ ∞ (fun Z => ∑ k ∈ J, f (g.coordinates k Z)) :=
-    ContDiff.sum (fun k _ => hf.comp (g.coordinates_contDiff k))
-  exact hs.contDiffAt.congr_of_eventuallyEq hJ
-
-theorem periodizeScalar_periodic (g : Geometry) (f : Plane → ℝ) (Y : Plane) (n : Frequency) :
-    periodizeScalar g f (Y + latticePoint n) = periodizeScalar g f Y := by
-  change PeriodizedWaveBounds.copySum (fun k Y => f (g.coordinates k Y)) (Y + latticePoint n) = _
-  apply PeriodizedWaveBounds.copySum_translate _ (fun Z => Z + latticePoint n)
-    (Equiv.addRight (coverIndex g.gap n))
-  intro k Z
-  exact congrArg f (g.coordinates_deck k n Z)
-
-theorem periodizeScalar_refine (g : Geometry) (f : Plane → ℝ) (d : ℕ) (Y : Plane) :
-    periodizeScalar (CopySolveCompatibility.refineGeometry g d) f Y =
-      periodizeScalar g f (coverPower d Y) :=
-  CopySolveCompatibility.native_copy_sum_refine g d f Y
+  ∑' k, f (g.coordinates k Y)
 
 /-- The clock itself is periodicized together with its cutoff. -/
 noncomputable def periodicClock (g : Geometry) (χ : Plane → ℝ) : Plane → ℝ :=
   periodizeScalar g (fun z => χ z * z.2)
 
-theorem periodicClock_contDiff (g : Geometry) (w : ClockWindow) :
-    ContDiff ℝ ∞ (periodicClock g w.cutoff) :=
-  periodizeScalar_contDiff g (w.cutoff_contDiff.mul contDiff_snd) w.cutoff_compact.mul_right
+theorem periodicClock_contDiff g (w : ClockWindow) :
+    ContDiff ℝ ∞ (periodicClock g w.cutoff) := (fun {f : Plane → ℝ}
+   (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f) ↦ show ContDiff ℝ ∞ (periodizeScalar g f) by
+      rw [contDiff_iff_contDiffAt]
+      intro Y
+      obtain ⟨J, hJ⟩ := (fun (g : Geometry) {f : Plane → ℝ}
+          (hf : HasCompactSupport f) (Y : Plane) ↦ show ∃ J : Finset Frequency, periodizeScalar g f =ᶠ[𝓝 Y]
+            fun Z => ∑ k ∈ J, f (g.coordinates k Z) by
+          obtain ⟨J, hJ⟩ := g.finite_copy_cutoffs hf (‖Y‖ + 1)
+          refine ⟨J, ?_⟩
+          filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds
+            (show ‖Y‖ < ‖Y‖ + 1 by linarith)] with Z hZ
+          exact tsum_eq_sum (fun k hk => hJ Z hZ.le k hk)) g hc Y
+      exact (ContDiff.sum (fun k _ => hf.comp (g.coordinates_contDiff k)) : ContDiff ℝ ∞ (fun Z => ∑ k ∈ J, f (g.coordinates k Z))).contDiffAt.congr_of_eventuallyEq hJ) (w.cutoff_contDiff.mul contDiff_snd) w.cutoff_compact.mul_right
 
-theorem periodicClock_periodic (g : Geometry) (χ : Plane → ℝ) (Y : Plane) (n : Frequency) :
-    periodicClock g χ (Y + latticePoint n) = periodicClock g χ Y :=
-  periodizeScalar_periodic g _ Y n
+theorem periodicClock_periodic g χ Y n :
+    periodicClock g χ (Y + latticePoint n) = periodicClock g χ Y := (fun (f : Plane → ℝ) ↦ show periodizeScalar g f (Y + latticePoint n) = periodizeScalar g f Y by
+      change PeriodizedWaveBounds.copySum (fun k Y => f (g.coordinates k Y)) (Y + latticePoint n) = _
+      apply PeriodizedWaveBounds.copySum_translate _ (fun Z => Z + latticePoint n)
+        (Equiv.addRight (coverIndex g.gap n))
+      intro k Z
+      exact congrArg f (g.coordinates_deck k n Z)) _
 
-theorem periodicClock_refine (g : Geometry) (χ : Plane → ℝ) (d : ℕ) (Y : Plane) :
+theorem periodicClock_refine g χ d Y :
     periodicClock (CopySolveCompatibility.refineGeometry g d) χ Y =
-      periodicClock g χ (coverPower d Y) :=
-  periodizeScalar_refine g _ d Y
+      periodicClock g χ (coverPower d Y) := by
+  have periodizeScalar_refine (f : Plane → ℝ) :
+   periodizeScalar (CopySolveCompatibility.refineGeometry g d) f Y =
+   periodizeScalar g f (coverPower d Y) := CopySolveCompatibility.native_copy_sum_refine g d f Y
+  exact periodizeScalar_refine _
 
 section Germs
 
@@ -202,24 +179,22 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 omit [NormedSpace ℝ P] in
 /-- Exact clock agreement on a neighborhood of every closed native core.
 The geometric input is injectivity of the larger padded support cell. -/
-theorem periodicClock_germ (g : Geometry) (w : ClockWindow)
-    (hinj : InjOn quotientPoint ((fun z => g.center + g.basis z) '' w.outer))
-    (k : Frequency) {z : P × Plane} (hz : g.coordinates k z.2 ∈ w.core) :
-    (fun x : P × Plane => periodicClock g w.cutoff x.2) =ᶠ[𝓝 z]
+theorem periodicClock_germ g (w : ClockWindow)
+    (hinj : InjOn quotientPoint ((g.center + g.basis ·) '' w.outer))
+    k {z : P × Plane} (hz : g.coordinates k z.2 ∈ w.core) :
+    (fun x => periodicClock g w.cutoff x.2) =ᶠ[𝓝 z]
       fun x => (g.coordinates k x.2).2 := by
   let K := PeriodizedWaveBounds.nativeCells (P := P) (fun _ => g) (fun _ => w.outer)
     (fun _ => w.outer_compact) (fun _ => hinj)
   let f (j : Frequency) (x : P × Plane) : ℝ :=
     w.cutoff (g.coordinates j x.2) * (g.coordinates j x.2).2
-  have hs : ∀ j, support (f j) ⊆ K.carrier 0 j := by
-    intro j x hx
-    exact w.cutoff_support (mul_ne_zero_iff.mp hx).1
-  have he := PeriodizedWaveBounds.copySum_germ K 0 f hs (w.core_subset_outer hz)
   have hc : Continuous (fun x : P × Plane => g.coordinates k x.2) :=
     (g.coordinates_contDiff k).continuous.comp continuous_snd
-  filter_upwards [he, hc.continuousAt.preimage_mem_nhds
+  filter_upwards [(PeriodizedWaveBounds.copySum_germ K 0 f (show ∀ j, support (f j) ⊆ K.carrier 0 j by
+      intro j x hx
+      exact w.cutoff_support (mul_ne_zero_iff.1 hx).1) (w.core_subset_outer hz)), hc.continuousAt.preimage_mem_nhds
     (w.plateau_open.mem_nhds (w.core_subset_plateau hz))] with x hx hp
-  change (∑' j : Frequency, w.cutoff (g.coordinates j x.2) * (g.coordinates j x.2).2) = _ at hx ⊢
+  change (∑' j, w.cutoff (g.coordinates j x.2) * (g.coordinates j x.2).2) = _ at hx ⊢
   change _ = w.cutoff (g.coordinates k x.2) * (g.coordinates k x.2).2 at hx
   rw [hx, w.cutoff_one hp, one_mul]
 

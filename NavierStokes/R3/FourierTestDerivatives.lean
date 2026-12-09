@@ -16,6 +16,7 @@ public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open FourierTransform
 
 @[expose] public section
 
@@ -44,25 +45,26 @@ def partialCLM (i : Fin 3) : ComplexTest →L[ℂ] ComplexTest :=
 
 /-- The ordinary spatial Laplacian acting on Schwartz tests. -/
 def laplacianCLM : ComplexTest →L[ℂ] ComplexTest :=
-  ∑ i : Fin 3, (partialCLM i).comp (partialCLM i)
+  ∑ i, (partialCLM i).comp (partialCLM i)
 
-@[simp] theorem partialCLM_apply (i : Fin 3) (ψ : ComplexTest) (x : Space) :
+@[simp] theorem partialCLM_apply i ψ x :
     partialCLM i ψ x =
       NavierStokes.PeriodicIntegration.spatialPartial i (ψ : Space → ℂ) x := rfl
 
-@[simp] theorem laplacianCLM_apply (ψ : ComplexTest) (x : Space) :
+@[simp] theorem laplacianCLM_apply ψ x :
     laplacianCLM ψ x =
-      ∑ i : Fin 3, NavierStokes.PeriodicIntegration.spatialPartial i
-        (fun y => NavierStokes.PeriodicIntegration.spatialPartial i (ψ : Space → ℂ) y) x := by
-  simp [laplacianCLM, partialCLM,
-    NavierStokes.PeriodicIntegration.spatialPartial, SchwartzMap.lineDerivOp_apply_eq_fderiv]
-  all_goals rfl
+      ∑ i, NavierStokes.PeriodicIntegration.spatialPartial i
+        (NavierStokes.PeriodicIntegration.spatialPartial i (ψ : Space → ℂ) ·) x := by aesop
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Fourier transform of a coordinate derivative. -/
-theorem fourier_partialCLM_apply (i : Fin 3) (ψ : ComplexTest) (ξ : Space) :
-    FourierTransform.fourierCLE ℂ ComplexTest (partialCLM i ψ) ξ =
+theorem fourier_partialCLM_apply i ψ ξ :
+    fourierCLE ℂ ComplexTest (partialCLM i ψ) ξ =
       (2 * (Real.pi : ℂ) * Complex.I * (ξ i : ℂ)) *
-        FourierTransform.fourierCLE ℂ ComplexTest ψ ξ := by
+        fourierCLE ℂ ComplexTest ψ ξ := by
   have hd : Integrable (fderiv ℝ (ψ : Space → ℂ)) := (SchwartzMap.fderivCLM ℂ Space ℂ ψ).integrable
   change 𝓕 (fun x => fderiv ℝ (ψ : Space → ℂ) x
     (NavierStokes.ProblemStatement.coordinateVector i)) ξ = _
@@ -76,21 +78,17 @@ theorem fourier_partialCLM_apply (i : Fin 3) (ψ : ComplexTest) (ξ : Space) :
   simpa using! (EuclideanSpace.inner_single_right i (1 : ℝ) ξ)
 
 /-- The ordinary Laplacian has Fourier multiplier `-4π²‖ξ‖²`. -/
-theorem fourier_laplacianCLM_apply (ψ : ComplexTest) (ξ : Space) :
-    FourierTransform.fourierCLE ℂ ComplexTest (laplacianCLM ψ) ξ =
+theorem fourier_laplacianCLM_apply ψ ξ :
+    fourierCLE ℂ ComplexTest (laplacianCLM ψ) ξ =
       (-(4 * (Real.pi : ℂ) ^ 2) * ((‖ξ‖ ^ 2 : ℝ) : ℂ)) *
-        FourierTransform.fourierCLE ℂ ComplexTest ψ ξ := by
-  have hnorm : ‖ξ‖ ^ 2 = (ξ 0) ^ 2 + (ξ 1) ^ 2 + (ξ 2) ^ 2 := by
-    simp [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_succ, Real.norm_eq_abs, sq_abs, add_assoc]
-  have hsplit : laplacianCLM ψ = partialCLM 0 (partialCLM 0 ψ) +
-      (partialCLM 1 (partialCLM 1 ψ) + partialCLM 2 (partialCLM 2 ψ)) := by
-    simp [laplacianCLM, Fin.sum_univ_succ]
-  rw [hsplit, map_add, map_add]
-  change FourierTransform.fourierCLE ℂ ComplexTest (partialCLM 0 (partialCLM 0 ψ)) ξ +
-      (FourierTransform.fourierCLE ℂ ComplexTest (partialCLM 1 (partialCLM 1 ψ)) ξ +
-       FourierTransform.fourierCLE ℂ ComplexTest (partialCLM 2 (partialCLM 2 ψ)) ξ) = _
+        fourierCLE ℂ ComplexTest ψ ξ := by
+  rw [(show laplacianCLM ψ = partialCLM 0 (partialCLM 0 ψ) +
+      (partialCLM 1 (partialCLM 1 ψ) + partialCLM 2 (partialCLM 2 ψ)) by simp [laplacianCLM, Fin.sum_univ_succ]), map_add, map_add]
+  change fourierCLE ℂ ComplexTest (partialCLM 0 (partialCLM 0 ψ)) ξ +
+      (fourierCLE ℂ ComplexTest (partialCLM 1 (partialCLM 1 ψ)) ξ +
+       fourierCLE ℂ ComplexTest (partialCLM 2 (partialCLM 2 ψ)) ξ) = _
   simp_rw [fourier_partialCLM_apply]
-  rw [hnorm]
+  rw [(show ‖ξ‖ ^ 2 = (ξ 0) ^ 2 + (ξ 1) ^ 2 + (ξ 2) ^ 2 by simp [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_succ, Real.norm_eq_abs, sq_abs, add_assoc])]
   push_cast
   ring_nf
   simp [Complex.I_sq]

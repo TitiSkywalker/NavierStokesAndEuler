@@ -59,11 +59,9 @@ theorem initializedCorrectionData_divergence (N : ℕ) (hN : 1 ≤ N) (k : ℝ) 
       divergenceFreeSpace period k⁻¹ D.m₀ := by
   let tm : Icc (0 : ℝ) M.T := ⟨t.val,by simpa only [hTime] using t.property⟩
   let G := initializedPacketField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹
-  have hm : G.path tm ∈ divergenceFreeSpace period k⁻¹ D.m₀ :=
-    initializedPacketField_mem M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N k⁻¹ tm
-      (Ξ t) (hΞ t) (hF t) (hdet t)
   change ((G.smul k).changeTime hTime).path t ∈ divergenceFreeSpace period k⁻¹ D.m₀
   rw [(G.smul k).changeTime_apply hTime tm]
-  exact (divergenceFreeSpace period k⁻¹ D.m₀).smul_mem k hm
+  exact (divergenceFreeSpace period k⁻¹ D.m₀).smul_mem k (initializedPacketField_mem M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N k⁻¹ tm
+      (Ξ t) (hΞ t) (hF t) (hdet t) : G.path tm ∈ divergenceFreeSpace period k⁻¹ D.m₀)
 
 end EulerPacketTerminalDatum

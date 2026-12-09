@@ -43,14 +43,12 @@ theorem forwardChild_center_error
     (Q : Budget period A.T_pos
       (forwardInitializedCorrectionData (A.meanData H) (A.transverseData m hm J support hSupport)
         rfl δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk))
-    (G : EulerPhysicalGraphFlowBounds.Data period A.T)
-    (hG : G.A=Q.liftedPacketCoefficient period
-      (forwardInitializedNormalizedField (A.meanData H) (A.transverseData m hm J support hSupport)
-        rfl δ hδ ξ hs α N k))
-    (hgraph : ∀ t q, graphConstraint k m (G.A.field t q)=0)
-    (nextEll : ℝ) (hnext : 0 < nextEll) (hnext1 : nextEll ≤ 1)
-    (labels : LabelData (A.child G k m hgraph nextEll hnext hnext1))
-    (C : Icc (0 : ℝ) A.T → Space →L[ℝ] Space) (error : ℝ)
+    G
+    hG
+    hgraph
+    nextEll hnext hnext1
+    labels
+    (C : Icc (0 : ℝ) A.T → Space →L[ℝ] Space) error
     (herr : ∀ t, ‖fderiv ℝ
       (A.normalizedPacketVelocity m hm J support hSupport Q
         (forwardInitializedApproximationResidual (A.meanData H)
@@ -60,8 +58,7 @@ theorem forwardChild_center_error
     (t : Icc (0 : ℝ) A.T) :
     ‖fderiv ℝ (S.velocityIncrement
       (S.forwardChild H m hm J support hSupport hSym δ hδ ξ hs α N hN k hk
-        Q G hG hgraph nextEll hnext hnext1 labels) t) 0-C t‖ ≤ error := by
-  exact S.packetChild_center_error m hm J support hSupport Q
+        Q G hG hgraph nextEll hnext hnext1 labels) t) 0-C t‖ ≤ error := S.packetChild_center_error m hm J support hSupport Q
     (forwardInitializedApproximationResidual (A.meanData H)
       (A.transverseData m hm J support hSupport) rfl δ hδ ξ hs α
       (A.sourceAgreement m hm J support hSupport H) N hN k hk)
@@ -89,7 +86,7 @@ variable {β : ℝ} {hβ : |β| ≤ 1} {ell : ℝ} {hell : 0 < ell} {hell1 : ell
   (F : FirstPacketChoice β hβ ell hell hell1 T hT hTB δ hδ hchild k hk nextEll hnext hnext1)
 
 theorem physical_bounds (hδ1 : δ ≤ 1) (hh : 0 ≤ hchild)
-    (t : Icc (0 : ℝ) T) (x : Space) :
+    (t : Icc (0 : ℝ) T) x :
     ‖fderiv ℝ (fun y => F.state.evolution.velocity (t,y)) x‖ ≤
       initialCoefficientCost+hchild*firstRatio+k^(-(1/4 : ℝ)) ∧
     ‖fderiv ℝ (F.state.evolution.force t) x‖ ≤
@@ -108,14 +105,12 @@ theorem physical_bounds (hδ1 : δ ≤ 1) (hh : 0 ≤ hchild)
     (packetBase_physical_strain β hβ ell hell hell1 T hT hTB t x)
     (packetBase_physical_force β hβ ell hell hell1 T hT hTB t x)
     (S.evolution.force_quadratic_upper_of_lowBounds (packetBaseLowBounds β hβ ell hell hell1 T hT hTB) t x)
-  dsimp only [S, M, D, res, firstPacketMeanData, firstPacketData] at h
+  dsimp [S, M, D, res, firstPacketMeanData, firstPacketData] at h
   constructor
-  · dsimp only [state, firstPacketState, SmoothState.forwardChild,
-      SmoothState.packetChild, Evolution.child]
-    with_reducible exact h.1
-  · refine (congrArg (fun M : Space →L[ℝ] Space => ‖M‖)
+  · simp_all [state, firstPacketState, SmoothState.forwardChild, SmoothState.packetChild, Evolution.child]
+  · refine (congrArg (fun M => ‖M‖)
       (F.state.evolution.pressure_hessian_eq_force t x).symm).trans_le ?_
-    dsimp only [state, firstPacketState, SmoothState.forwardChild,
+    dsimp [state, firstPacketState, SmoothState.forwardChild,
       SmoothState.packetChild, Evolution.child]
     with_reducible exact h.2.1
 
@@ -134,7 +129,7 @@ theorem center_error (t : Icc (0 : ℝ) T) :
     (deriv (profile δ) (k*⟪firstNormal,S.evolution.inverse.normalized s 0⟫_ℝ))
     (D.normal.field s (S.evolution.inverse.normalized s 0))
     (canonicalVelocity D firstCoordinate s (S.evolution.inverse.normalized s 0))
-  dsimp only [state, firstPacketState]
+  dsimp [state, firstPacketState]
   exact S.forwardChild_center_error H
     firstNormal firstNormal_unit firstFrame support compact symmetric δ hδ firstCoordinate
     (subset_refl _) (δ*hchild) (truncation k) F.hn k hk.four F.Q F.G F.coefficient F.graph

@@ -75,90 +75,69 @@ theorem cutNativePressure_smooth (l : SignedLabel B N0) :
     ContDiffOn ℝ ∞ (cutNativePressure l) WaveEdgeExtension.nativeSlowDomain :=
   (gaussian_smooth l).contDiffOn.smul (ActualPrimary.attachedRawPressure_smooth B N0 l.1 l.2)
 
-theorem copyPoint_mapsTo (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
-    MapsTo (fun x : Point => copyPoint l n k (nativeOfFull x))
-      ActualPrimaryCoherence.positiveChart WaveEdgeExtension.nativeSlowDomain := by
-  intro x hx
-  change 0 < (ActualSignedGeometry.slowChange ActualPrimary.h (ChartScales.Q n)
-    (ChartScales.Q (spatialLabel l).1) (nativeOfFull x).1).2.2
-  exact ActualSignedGeometry.slowChange_time (ChartScales.Q_pos n) (ChartScales.Q_pos _) hx
-
 /-- The band cutoff is discrete.  In active bands the copy map preserves
 positive native time, and in all other bands the field is identically zero. -/
-theorem copied_smooth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (a : ℝ) (f : SignedLabel B N0 → Native → E)
+theorem copied_smooth {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    a (f : SignedLabel B N0 → Native → E)
     (hf : ∀ l, ContDiffOn ℝ ∞ (f l) WaveEdgeExtension.nativeSlowDomain)
-    (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
+    l (k : Frequency) n :
     ContDiffOn ℝ ∞ (fun x : Point => copied a f l n k (nativeOfFull x))
       ActualPrimaryCoherence.positiveChart := by
-  classical
   by_cases hn : near l n
-  · simp only [copied, ite_eq_left hn]
+  · simp [copied, ite_eq_left hn]
     exact ((hf l).comp ((copyPoint_smooth l n k).comp nativeOfFull.contDiff).contDiffOn
-      (copyPoint_mapsTo l k n)).const_smul _
-  · simp only [copied, ite_eq_right hn]
+      ((show MapsTo (fun x => copyPoint l n k (nativeOfFull x))
+   ActualPrimaryCoherence.positiveChart WaveEdgeExtension.nativeSlowDomain by
+          intro x hx
+          change 0 < (ActualSignedGeometry.slowChange ActualPrimary.h (ChartScales.Q n)
+            (ChartScales.Q (spatialLabel l).1) (nativeOfFull x).1).2.2
+          exact ActualSignedGeometry.slowChange_time (ChartScales.Q_pos n) (ChartScales.Q_pos _) hx))).const_smul _
+  · simp [copied, ite_eq_right hn]
     exact contDiffOn_const
 
-theorem copyAmplitude_smooth (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
-    ContDiffOn ℝ ∞ (copyAmplitude l k n) ActualPrimaryCoherence.positiveChart :=
-  copied_smooth _ cutNativeVelocity cutNativeVelocity_smooth l k n
-
-/-- This holds on the larger positive-time chart, including zero radius. -/
-theorem copyPressureCoefficient_smooth (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
-    ContDiffOn ℝ ∞ (copyPressureCoefficient l k n) ActualPrimaryCoherence.positiveChart :=
-  copied_smooth _ cutNativePressure cutNativePressure_smooth l k n
-
-theorem cutNormal_eq (l : SignedLabel B N0) (n : ℕ) :
+theorem cutNormal_eq (l : SignedLabel B N0) n :
     (cutCoefficients l).normal fullStrip (directions B) n =
-      (ActualPrimary.chartCoefficients l.1 l.2).normal fullStrip (directions B) n := by
-  simp only [cutCoefficients, LinearWaveBounds.WaveCoefficients.withCutoff,
-    LinearWaveBounds.WaveCoefficients.normal]
+      (ActualPrimary.chartCoefficients l.1 l.2).normal fullStrip (directions B) n := by aesop
 
-theorem normal_eq_absolute (l : SignedLabel B N0) (n : ℕ) :
-    (cutCoefficients l).normal fullStrip (directions B) n = fun x =>
-      ((1 / (ChartScales.carrier ActualPrimary.h n : ℝ)) * Real.sqrt (ChartScales.Q n)) •
-        ActualPrimaryCoherence.absoluteNormal l.1 l.2 (ActualPrimaryCoherence.absoluteChart n x) := by
-  rw [cutNormal_eq]
-  funext x
-  simpa only [ActualPrimary.piece, fullStrip, strip, directions] using
-    (ActualPrimaryCoherence.chart_normal_absolute (B := B) (N0 := N0) region l.1 l.2 n x)
-
-theorem normal_smooth (l : SignedLabel B N0) (n : ℕ) :
+theorem normal_smooth (l : SignedLabel B N0) n :
     ContDiffOn ℝ ∞ ((cutCoefficients l).normal fullStrip (directions B) n)
       ActualPrimaryCoherence.positiveRadialChart := by
-  rw [normal_eq_absolute]
-  have hm : MapsTo (ActualPrimaryCoherence.absoluteChart n)
-      ActualPrimaryCoherence.positiveRadialChart ActualPrimaryCoherence.positiveRadialAbsolute := by
-    intro x hx
-    exact ⟨mul_pos (Real.sqrt_pos.mpr (ChartScales.Q_pos n)) hx.1,
-      mul_pos (ChartScales.Q_pos n) hx.2⟩
+  rw [(fun l n ↦ show (cutCoefficients l).normal fullStrip (directions B) n = fun x =>
+        ((1 / (ChartScales.carrier ActualPrimary.h n : ℝ)) * Real.sqrt (ChartScales.Q n)) •
+          ActualPrimaryCoherence.absoluteNormal l.1 l.2 (ActualPrimaryCoherence.absoluteChart n x) by
+      rw [cutNormal_eq]
+      funext x
+      simpa [ActualPrimary.piece, fullStrip, strip, directions] using
+        (ActualPrimaryCoherence.chart_normal_absolute (B := B) (N0 := N0) region l.1 l.2 n x))]
   exact ((ActualPrimaryCoherence.absoluteNormal_smooth l.1 l.2).comp
-    (ActualPrimaryCoherence.absoluteChart n).contDiff.contDiffOn hm).const_smul _
+    (ActualPrimaryCoherence.absoluteChart n).contDiff.contDiffOn (show MapsTo (ActualPrimaryCoherence.absoluteChart n)
+      ActualPrimaryCoherence.positiveRadialChart ActualPrimaryCoherence.positiveRadialAbsolute by
+        intro x hx
+        exact ⟨mul_pos (Real.sqrt_pos.2 (ChartScales.Q_pos n)) hx.1,
+          mul_pos (ChartScales.Q_pos n) hx.2⟩)).const_smul _
 
-theorem normal_ne (l : SignedLabel B N0) (n : ℕ) {x : Point}
+theorem normal_ne (l : SignedLabel B N0) n {x : Point}
     (hx : x ∈ ActualPrimaryCoherence.positiveRadialChart) :
     (cutCoefficients l).normal fullStrip (directions B) n x ≠ 0 := by
   rw [cutNormal_eq]
-  simpa only [ActualPrimary.piece, fullStrip, strip, directions] using
+  simpa [ActualPrimary.piece, fullStrip, strip, directions] using
     (ActualPrimaryCoherence.piece_normal_ne (B := B) (N0 := N0) region l.1 l.2 n hx)
 
 /-- Joint smoothness includes every radial support boundary at positive
 radius and time.  There is no interior-support restriction. -/
-theorem copyPotentialCoefficient_smooth (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
+theorem copyPotentialCoefficient_smooth (l : SignedLabel B N0) k n :
     ContDiffOn ℝ ∞ (copyPotentialCoefficient l k n)
-      ActualPrimaryCoherence.positiveRadialChart :=
-  (CurlClassBounds.normalCoefficient_contDiffOn (normal_smooth l n)
-    ((copyAmplitude_smooth l k n).mono (fun _ hx => hx.2))
+      ActualPrimaryCoherence.positiveRadialChart := (CurlClassBounds.normalCoefficient_contDiffOn (normal_smooth l n)
+    (((copied_smooth _ cutNativeVelocity cutNativeVelocity_smooth l k n : ContDiffOn ℝ ∞ (copyAmplitude l k n) ActualPrimaryCoherence.positiveChart)).mono (fun _ hx => hx.2))
     (fun _ hx => normal_ne l n hx)).const_smul _
 
-theorem copyPressureCoefficient_smooth_radial (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
+theorem copyPressureCoefficient_smooth_radial (l : SignedLabel B N0) k n :
     ContDiffOn ℝ ∞ (copyPressureCoefficient l k n)
-      ActualPrimaryCoherence.positiveRadialChart :=
-  (copyPressureCoefficient_smooth l k n).mono (fun _ hx => hx.2)
+      ActualPrimaryCoherence.positiveRadialChart := ((copied_smooth _ cutNativePressure cutNativePressure_smooth l k n : ContDiffOn ℝ ∞ (copyPressureCoefficient l k n) ActualPrimaryCoherence.positiveChart)).mono (fun _ hx => hx.2)
 
 /-- The true phase is affine in angle, so its actual phase normal is
 angle-independent even where derivatives are defined by totalization. -/
-theorem normal_invariant (l : SignedLabel B N0) (n : ℕ) :
+theorem normal_invariant (l : SignedLabel B N0) n :
     CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1)
       ((cutCoefficients l).normal fullStrip (directions B) n) := by
   let h := ActualPrimary.chartCoefficients_angular l.1 l.2
@@ -167,21 +146,13 @@ theorem normal_invariant (l : SignedLabel B N0) (n : ℕ) :
     (PrimaryResidualClass.directions_radial_invariant (ActualPrimary.commonContext B) n)
     (CopyAngularInvariance.Invariant.const _) (CopyAngularInvariance.Invariant.const _) hm
 
-theorem copyAmplitude_invariant (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
-    CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1) (copyAmplitude l k n) :=
-  PrimaryResidualClass.invariant_fst (fun y => copied (CoordinateAlgebra.A ActualPrimary.h)
-    cutNativeVelocity l n k (ActualSignedGeometry.meanEquiv.symm y))
-
-theorem copyPotentialCoefficient_invariant (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
-    CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1)
-      (copyPotentialCoefficient l k n) :=
-  ((normal_invariant l n).map₂ (copyAmplitude_invariant l k n)
-    CurlClassBounds.normalCoefficient).map
-      (fun z => CurlClassBounds.inverseCarrier ((cutCoefficients l).frequency n) • z)
-
-theorem copyPotentialCoefficient_angle (l : SignedLabel B N0) (k : Frequency) (n : ℕ)
-    (x : LocalSignedRequest.Point) (θ : ℝ) :
-    copyPotentialCoefficient l k n (x, θ) = copyPotentialCoefficient l k n (x, 0) :=
-  CopyAngularInvariance.invariant_eq_zeroSlice (copyPotentialCoefficient_invariant l k n) x θ
+theorem copyPotentialCoefficient_angle (l : SignedLabel B N0) k n
+    x θ :
+    copyPotentialCoefficient l k n (x, θ) = copyPotentialCoefficient l k n (x, 0) := CopyAngularInvariance.invariant_eq_zeroSlice ((show CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1)
+   (copyPotentialCoefficient l k n) by
+      exact ((normal_invariant l n).map₂ ((PrimaryResidualClass.invariant_fst (fun y => copied (CoordinateAlgebra.A ActualPrimary.h)
+          cutNativeVelocity l n k (ActualSignedGeometry.meanEquiv.symm y)) : CopyAngularInvariance.Invariant ((0 : LocalSignedRequest.Point), 1) (copyAmplitude l k n)))
+        CurlClassBounds.normalCoefficient).map
+          (fun z => CurlClassBounds.inverseCarrier ((cutCoefficients l).frequency n) • z))) x θ
 
 end NavierStokes.InitialNativeRegularity

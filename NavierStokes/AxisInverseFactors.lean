@@ -31,12 +31,10 @@ local instance (I : Window) (ε : ℝ) : NormedSpace ℝ (AxisSpace I ε) := inf
 
 def degreeMultiplier (r n : ℕ) : ℝ := (n : ℝ) * ((n : ℝ) + r - 1)
 
-@[simp] theorem degreeMultiplier_zero (r : ℕ) : degreeMultiplier r 0 = 0 := by
+@[simp] theorem degreeMultiplier_zero r : degreeMultiplier r 0 = 0 := by
   simp [degreeMultiplier]
 
-@[simp] theorem degreeMultiplier_succ (r n : ℕ) :
-    degreeMultiplier r (n+1) = radialDivisor r n := by
-  simp only [degreeMultiplier, radialDivisor, Nat.cast_add, Nat.cast_one]
-  ring
+@[simp] theorem degreeMultiplier_succ r n :
+    degreeMultiplier r (n+1) = radialDivisor r n := by grind [degreeMultiplier, radialDivisor, Nat.cast_add, Nat.cast_one]
 
 end NavierStokes.AxisInverseFactors

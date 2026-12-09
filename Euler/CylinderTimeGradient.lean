@@ -32,48 +32,36 @@ def tangentCoordinate (i : Fin 4) : LiftTangent →L[ℝ] ℝ :=
   (EuclideanSpace.proj i).comp coordinateEquiv.symm.toContinuousLinearMap
 
 def fromCoordinates : (Fin 4 → Space) →L[ℝ] (LiftTangent →L[ℝ] Space) :=
-  ∑ i : Fin 4, (ContinuousLinearMap.smulRightL ℝ LiftTangent Space (tangentCoordinate i)).comp
-    (ContinuousLinearMap.proj i)
-
-theorem fromCoordinates_apply (u : Fin 4 → Space) (v : LiftTangent) :
-    fromCoordinates u v = ∑ i : Fin 4, (coordinateEquiv.symm v i) • u i := by
-  simp [fromCoordinates, tangentCoordinate]
-
-theorem tangent_sum_coordinates (v : LiftTangent) :
-    (∑ i : Fin 4, (coordinateEquiv.symm v i) • standardDirection i) = v := by
-  have he : (∑ i : Fin 4, (coordinateEquiv.symm v i) • EuclideanSpace.single i (1 : ℝ)) =
-      coordinateEquiv.symm v := by
-    ext i
-    simp [Pi.single_apply]
-  change (∑ i : Fin 4, (coordinateEquiv.symm v i) • coordinateEquiv (EuclideanSpace.single i (1 : ℝ))) = v
-  simp_rw [← map_smul]
-  rw [← map_sum, he, ContinuousLinearEquiv.apply_symm_apply]
-
-theorem fromCoordinates_eq (D : LiftTangent →L[ℝ] Space) :
-    fromCoordinates (fun i => D (standardDirection i)) = D := by
-  apply ContinuousLinearMap.ext
-  intro v
-  rw [fromCoordinates_apply]
-  calc
-    _ = D (∑ i : Fin 4, (coordinateEquiv.symm v i) • standardDirection i) := by
-      simp only [map_sum, map_smul]
-    _ = D v := congrArg D (tangent_sum_coordinates v)
+  ∑ i, (smulRightL ℝ LiftTangent Space (tangentCoordinate i)).comp
+    (proj i)
 
 variable (P : ℝ) [Fact (0 < P)]
 
 theorem pointField_fderiv_joint_continuous {K : Type*} [TopologicalSpace K] [CompactSpace K]
-    (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
+    (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
     Continuous (fun z : K × LiftDomain P => fieldFDeriv P (pointField P p hp z.1) z.2) := by
-  have hc : Continuous (fun z : K × LiftDomain P =>
-      fun i : Fin 4 => fieldFDeriv P (pointField P p hp z.1) z.2 (standardDirection i)) := by
-    apply continuous_pi
-    intro i
-    exact pointField_word_joint_continuous P p hp 1 (fun _ => i)
-  simpa only [Function.comp_def, fromCoordinates_eq] using fromCoordinates.continuous.comp hc
+  simpa [Function.comp_def, (fun D ↦ show fromCoordinates (fun i => D (standardDirection i)) = D by
+      apply ContinuousLinearMap.ext
+      intro v
+      rw [(fun u v ↦ show fromCoordinates u v = ∑ i, (coordinateEquiv.symm v i) • u i by simp [fromCoordinates, tangentCoordinate])]
+      calc
+        _ = D (∑ i, (coordinateEquiv.symm v i) • standardDirection i) := by
+          simp [map_sum, map_smul]
+        _ = D v := congrArg D ((fun v ↦ show (∑ i, (coordinateEquiv.symm v i) • standardDirection i) = v by
+            change (∑ i, (coordinateEquiv.symm v i) • coordinateEquiv (EuclideanSpace.single i (1 : ℝ))) = v
+            simp_rw [← map_smul]
+            rw [← map_sum, (show (∑ i, (coordinateEquiv.symm v i) • EuclideanSpace.single i (1 : ℝ)) =
+                coordinateEquiv.symm v by
+                ext i
+                simp [Pi.single_apply]), ContinuousLinearEquiv.apply_symm_apply]) v))] using fromCoordinates.continuous.comp (show Continuous (fun z : K × LiftDomain P =>
+      fun i => fieldFDeriv P (pointField P p hp z.1) z.2 (standardDirection i)) by
+                apply continuous_pi
+                intro i
+                exact pointField_word_joint_continuous P p hp 1 (fun _ => i))
 
 variable (T : ℝ) (hT : 0 ≤ T) (p f : C(Icc (0 : ℝ) T,LiftL2 P))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-  (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a f))
-  (hd : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+  (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f))
+  (hd : ∀ t, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
 
 end EulerCylinderSmoothOrbit

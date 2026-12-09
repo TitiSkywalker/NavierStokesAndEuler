@@ -94,9 +94,8 @@ theorem vector_zero_outside (t : ℝ) (x : Space) (hx : x ∉ D.support) (θ : �
     _ _ (velocityPath_supported τ hτ hτT B Y (D.clamp t)) (x,(θ : AddCircle P)) hx
 
 theorem vector_mean_zero (t : ℝ) (x : Space) :
-    (∫ θ in (0 : ℝ)..P, vector τ hτ hτT B Y (t,(x,θ))) = 0 :=
-  (pointField_mean_zero_iff P (velocityPath τ hτ hτT B Y)
-    (velocityPath_orbit τ hτ hτT B Y) (D.clamp t)).mp
+    (∫ θ in (0 : ℝ)..P, vector τ hτ hτT B Y (t,(x,θ))) = 0 := (pointField_mean_zero_iff P (velocityPath τ hτ hτT B Y)
+    (velocityPath_orbit τ hτ hτT B Y) (D.clamp t)).1
       (velocityPath_mean_zero τ hτ hτT B Y (D.clamp t)) x
 
 theorem vector_periodic (t : ℝ) (x : Space) :
@@ -106,19 +105,14 @@ theorem vector_periodic (t : ℝ) (x : Space) :
 
 theorem vector_tangent (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
     ⟪D.normalField (t,(x,θ)),vector τ hτ hτT B Y (t,(x,θ))⟫_ℝ = 0 := by
-  have hae : (fun z : LiftDomain P => ⟪D.normal.field t z.1,
+  simpa only [vector,Data.normalField,Data.clamp_coe] using (congrFun (Measure.eq_of_ae_eq (show (fun z : LiftDomain P => ⟪D.normal.field t z.1,
       pointField P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t z⟫_ℝ)
-      =ᵐ[liftMeasure P] (fun _ => (0 : ℝ)) := by
-    filter_upwards [tangent_ae τ hτ hτT B Y t,
-      pointField_ae P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t]
-      with z hz hv
-    rwa [hv] at hz
-  have hm : Continuous (fun z : LiftDomain P => D.normal.field t z.1) :=
-    (D.normal.field t).continuous.comp continuous_fst
-  have hv := smoothField_continuous P _
-    (pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t)
-  have he := congrFun (Measure.eq_of_ae_eq hae (hm.inner hv) continuous_const) (x,(θ : AddCircle P))
-  simpa only [vector,Data.normalField,Data.clamp_coe] using he
+      =ᵐ[liftMeasure P] (fun _ => (0 : ℝ)) by
+      filter_upwards [tangent_ae τ hτ hτT B Y t,
+        pointField_ae P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t]
+        with z hz hv
+      rwa [hv] at hz) (((D.normal.field t).continuous.comp continuous_fst : Continuous (fun z : LiftDomain P => D.normal.field t z.1)).inner (smoothField_continuous P _
+      (pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t))) continuous_const) (x,(θ : AddCircle P)))
 
 variable (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
   (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)

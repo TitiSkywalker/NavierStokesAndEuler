@@ -53,19 +53,25 @@ def amplitude (k : KnownTerm) (B : CoefficientBudget C) : ℝ :=
   | _ => B.fastCost
 
 theorem amplitude_nonneg (k : KnownTerm) (B : CoefficientBudget C) : 0 ≤ k.amplitude B := by
-  cases k <;> first
-    | exact B.linearCost_nonneg
-    | exact B.multiplierCost_nonneg
-    | exact B.slowCost_nonneg
-    | exact B.fastCost_nonneg
+  cases k
+  · exact B.linearCost_nonneg
+  · exact B.multiplierCost_nonneg
+  · exact B.slowCost_nonneg
+  · exact B.fastCost_nonneg
+  · exact B.fastCost_nonneg
+  · exact B.fastCost_nonneg
+  · exact B.fastCost_nonneg
 
 theorem twice_amplitude_le (k : KnownTerm) (B : CoefficientBudget C) :
     2*k.amplitude B ≤ B.termCost := by
-  cases k <;> first
-    | exact B.twice_linearCost_le
-    | exact B.twice_multiplierCost_le
-    | exact B.twice_slowCost_le
-    | exact B.twice_fastCost_le
+  cases k
+  · exact B.twice_linearCost_le
+  · exact B.twice_multiplierCost_le
+  · exact B.twice_slowCost_le
+  · exact B.twice_fastCost_le
+  · exact B.twice_fastCost_le
+  · exact B.twice_fastCost_le
+  · exact B.twice_fastCost_le
 
 theorem amplitude_le (k : KnownTerm) (B : CoefficientBudget C) : k.amplitude B ≤ B.termCost := by
   have h := k.twice_amplitude_le B
@@ -110,30 +116,26 @@ theorem raw_term_bound (k : KnownTerm) (i j : ℕ)
       by_cases hij : i=0 ∧ j=0
       · have hbound := BC.previousLinear_bound hT S p b hb (F.corrector (p-1) (by omega)) Ct hCt
           (BF.corrector (p-1) (by omega) (by omega)) hCtBound hRc hprofile
-        have ht := hbound.normalized_of_raw_eq (F.termField C (by omega) hT Ct hCt pressure .previousLinear i j)
-          hT.le b hb (fun t x θ => by simp only [KnownTerm.raw,ite_eq_left hij])
-        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_left hij] using ht
+        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_left hij] using (hbound.normalized_of_raw_eq (F.termField C (by omega) hT Ct hCt pressure .previousLinear i j)
+            hT.le b hb (fun t x θ => by simp only [KnownTerm.raw,ite_eq_left hij]))
       · have hz : ∀ (t : Icc (0 : ℝ) T) x θ, KnownTerm.previousLinear.raw O p a i j (t,(x,θ)) = 0 := by
           intro t x θ
           simp only [KnownTerm.raw,ite_eq_right hij]
-        have ht := (Field.wordBound_normalized_of_zero
-          (F.termField C (by omega) hT Ct hCt pressure .previousLinear i j) hz hT.le b hb 6 R 0).mono_amplitude
-            hR BC.linearCost_nonneg
-        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_right hij] using ht
+        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_right hij] using ((Field.wordBound_normalized_of_zero
+            (F.termField C (by omega) hT Ct hCt pressure .previousLinear i j) hz hT.le b hb 6 R 0).mono_amplitude
+              hR BC.linearCost_nonneg)
   | previousPressure =>
       by_cases hij : i=0 ∧ j=0
       · have hbound := BC.previousPressure_bound hT S p b hb (a (p-1)).highPressure pressure
           hPressureBound hRc hprofile
-        have ht := hbound.normalized_of_raw_eq (F.termField C (by omega) hT Ct hCt pressure .previousPressure i j)
-          hT.le b hb (fun t x θ => by simp only [KnownTerm.raw,ite_eq_left hij])
-        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_left hij] using ht
+        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_left hij] using (hbound.normalized_of_raw_eq (F.termField C (by omega) hT Ct hCt pressure .previousPressure i j)
+            hT.le b hb (fun t x θ => by simp only [KnownTerm.raw,ite_eq_left hij]))
       · have hz : ∀ (t : Icc (0 : ℝ) T) x θ, KnownTerm.previousPressure.raw O p a i j (t,(x,θ)) = 0 := by
           intro t x θ
           simp only [KnownTerm.raw,ite_eq_right hij]
-        have ht := (Field.wordBound_normalized_of_zero
-          (F.termField C (by omega) hT Ct hCt pressure .previousPressure i j) hz hT.le b hb 6 R 0).mono_amplitude
-            hR BC.multiplierCost_nonneg
-        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_right hij] using ht
+        simpa only [KnownTerm.amplitude,KnownTerm.budgetShift,ite_eq_right hij] using ((Field.wordBound_normalized_of_zero
+            (F.termField C (by omega) hT Ct hCt pressure .previousPressure i j) hz hT.le b hb 6 R 0).mono_amplitude
+              hR BC.multiplierCost_nonneg)
   | slow l r =>
       exact BF.maskedSlow_bound BC l r i j p (F.termField C (by omega) hT Ct hCt pressure (.slow l r) i j)
         (fun _ _ _ => rfl) b hb hR hRc hprofile
@@ -161,17 +163,14 @@ theorem mean_term_bound (k : KnownTerm) (i j : ℕ) :
   · have hzraw : ∀ (t : Icc (0 : ℝ) T) x θ, k.meanRaw O p a i j (t,(x,θ)) = 0 := by
       intro t x θ
       simp only [KnownTerm.meanRaw,ite_eq_left hz,Pi.zero_apply]
-    have ht := (Field.wordBound_normalized_of_zero
-      (F.meanTermField C (by omega) hT Ct hCt pressure k i j) hzraw hT.le
-      (S.mean p) (S.mean_pos p) 6 R 0).mono_amplitude hR BC.termCost_nonneg
-    simpa only [KnownTerm.meanBudgetShift,ite_eq_left hz] using ht
+    simpa only [KnownTerm.meanBudgetShift,ite_eq_left hz] using ((Field.wordBound_normalized_of_zero
+        (F.meanTermField C (by omega) hT Ct hCt pressure k i j) hzraw hT.le
+        (S.mean p) (S.mean_pos p) 6 R 0).mono_amplitude hR BC.termCost_nonneg)
   · have hbound := raw_term_bound hp hT Ct hCt pressure BF BC hCtBound hPressureBound hR hRc
       k i j (S.mean p) (S.mean_pos p) (k.mean_profile_fits S p i j hp (Bool.eq_false_of_not_eq_true hz))
-    have ht := (hbound.normalized_angleMean hT.le).normalized_of_raw_eq
-      (F.meanTermField C (by omega) hT Ct hCt pressure k i j) hT.le (S.mean p) (S.mean_pos p)
-      (fun t x θ => by simp only [KnownTerm.meanRaw,ite_eq_right hz,C.period_eq])
-    have hh := ht.mono_amplitude hR (k.amplitude_le BC)
-    simpa only [KnownTerm.meanBudgetShift,ite_eq_right hz] using hh
+    simpa only [KnownTerm.meanBudgetShift,ite_eq_right hz] using (((hbound.normalized_angleMean hT.le).normalized_of_raw_eq
+        (F.meanTermField C (by omega) hT Ct hCt pressure k i j) hT.le (S.mean p) (S.mean_pos p)
+        (fun t x θ => by simp only [KnownTerm.meanRaw,ite_eq_right hz,C.period_eq])).mono_amplitude hR (k.amplitude_le BC))
 
 theorem high_term_bound (k : KnownTerm) (i j : ℕ) :
     ((F.highTermField C (by omega) hT Ct hCt pressure k i j).normalized hT.le (S.high p) (S.high_pos p)).WordBound

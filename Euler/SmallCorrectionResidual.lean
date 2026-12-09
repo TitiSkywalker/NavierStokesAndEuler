@@ -35,20 +35,17 @@ open Set MeasureTheory InnerProductSpace ContinuousLinearMap EulerSmoothLimit
 
 variable {P T : ℝ} [Fact (0 < P)] {raw : VectorField} (G : Field P T raw)
 
-theorem fieldTower_pointField (t : Icc (0 : ℝ) T) :
-    G.toFieldTower.pointField t=pointField P G.path G.orbit t :=
-  G.toFieldTower.pointField_unique t _
-    (smoothField_continuous P _ (pointField_smooth P G.path G.orbit t))
-    (pointField_ae P G.path G.orbit t)
+theorem fieldTower_pointField t :
+    G.toFieldTower.pointField t=pointField P G.path G.orbit t := by aesop
 
-theorem nonlinearity_eq_residual (ε : ℝ) (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+theorem nonlinearity_eq_residual ε q hq t :
     nonlinearity P ((input G ε).atOrder P q) hq t
       ((G.smul ε).toFieldTower.realization (q+1) t) =
       (residual G ε).toFieldTower.realization q t := by
   apply value_injective P
   rw [(residual G ε).toFieldTower_value]
   apply Lp.ext
-  have hn := EulerAllOrderDriftCorrection.nonlinearity_value_ae P (input G ε)
+  have hn := nonlinearity_value_ae P (input G ε)
     (G.smul ε).toFieldTower q hq t
   have hr := advectionPath_ae P (G.smul ε).path (G.smul ε).path
     (G.smul ε).orbit (G.smul ε).orbit t
@@ -62,13 +59,13 @@ theorem nonlinearity_eq_residual (ε : ℝ) (q : ℕ) (hq : 6 ≤ q) (t : Icc (0
     transportDirection,one_smul,inner_zero_left]
   rw [fieldTower_pointField (G.smul ε)]
 
-theorem zero_tower (q : ℕ) (t : Icc (0 : ℝ) T) :
+theorem zero_tower q t :
     (Field.zero P T).toFieldTower.realization q t=0 := by
   apply value_injective P
   rw [(Field.zero P T).toFieldTower_value]
   rfl
 
-theorem scaled_zero_tower (ε : ℝ) (q : ℕ) (t : Icc (0 : ℝ) T) :
+theorem scaled_zero_tower ε q t :
     ((Field.zero P T).smul ε).toFieldTower.realization q t=0 := by
   apply value_injective P
   rw [((Field.zero P T).smul ε).toFieldTower_value]

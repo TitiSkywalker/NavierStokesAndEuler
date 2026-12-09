@@ -46,35 +46,30 @@ variable {D E F : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
-theorem supported_zero_outside_open {a b : ℝ} {f : ℝ × D → E}
+theorem supported_zero_outside_open {a b} {f : ℝ × D → E}
     (hf : Continuous f) (hs : RadialAlias.RadiallySupported a b f)
-    {x : ℝ × D} (hx : x.1 ∉ Ioo a b) : f x = 0 := by
-  have hslice : Continuous (fun r => f (r, x.2)) :=
+    {x} (hx : x.1 ∉ Ioo a b) : f x = 0 := by
+  have hB : Continuous (fun r => f (r, x.2)) :=
     hf.comp (continuous_id.prodMk continuous_const)
-  have hclosed : support (fun r => f (r, x.2)) ⊆ Icc a b := fun r hr => hs hr
-  have hopen : support (fun r => f (r, x.2)) ⊆ Ioo a b := by
-    simpa only [interior_Icc] using hslice.isOpen_support.subset_interior_iff.mpr hclosed
+  have hA : support (fun r => f (r, x.2)) ⊆ Icc a b := fun r hr => hs hr
   by_contra hn
-  exact hx (hopen hn)
+  exact hx ((show support (fun r => f (r, x.2)) ⊆ Ioo a b by simpa [interior_Icc] using hB.isOpen_support.subset_interior_iff.2 hA) hn)
 
 /-- Exact higher chain rule for an affine map. -/
-theorem iteratedFDeriv_affine (L : D →L[ℝ] E) (v : E) {f : E → F}
-    (hf : ContDiff ℝ ∞ f) (j : ℕ) (x : D) :
+theorem iteratedFDeriv_affine (L : D →L[ℝ] E) v {f : E → F}
+    (hf : ContDiff ℝ ∞ f) j x :
     iteratedFDeriv ℝ j (fun y => f (L y + v)) x =
       (iteratedFDeriv ℝ j f (L x + v)).compContinuousLinearMap (fun _ => L) := by
-  have ht : ContDiff ℝ ∞ (fun y => f (y + v)) :=
-    hf.comp (contDiff_id.add contDiff_const)
-  have he := L.iteratedFDeriv_comp_right ht x
-    (show (j : WithTop ℕ∞) ≤ ∞ from by exact_mod_cast (le_top : (j : ℕ∞) ≤ ⊤))
-  simpa only [Function.comp_def, iteratedFDeriv_comp_add_right] using he
+  simpa [comp_def, iteratedFDeriv_comp_add_right] using (L.iteratedFDeriv_comp_right (hf.comp (contDiff_id.add contDiff_const) : ContDiff ℝ ∞ (fun y => f (y + v))) x
+      (show (j : WithTop ℕ∞) ≤ ∞ from by exact_mod_cast (le_top : (j : ℕ∞) ≤ ⊤)))
 
 theorem norm_iteratedFDeriv_affine_le (L : D →L[ℝ] E) (hL : ‖L‖ ≤ 1)
-    (v : E) {f : E → F} (hf : ContDiff ℝ ∞ f) (j : ℕ) (x : D) :
+    v {f : E → F} (hf : ContDiff ℝ ∞ f) j x :
     ‖iteratedFDeriv ℝ j (fun y => f (L y + v)) x‖ ≤
       ‖iteratedFDeriv ℝ j f (L x + v)‖ := by
   rw [iteratedFDeriv_affine L v hf]
   refine ((iteratedFDeriv ℝ j f (L x + v)).norm_compContinuousLinearMap_le _).trans ?_
-  simp only [Finset.prod_const, Finset.card_univ]
+  simp [Finset.prod_const, Finset.card_univ]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg L) hL)
 
 /-- The unweighted slow strip keeps precisely the same band scales. -/
@@ -103,9 +98,8 @@ special cases. -/
 noncomputable def affineAverage (L : D →L[ℝ] E) (v : E) (a b : ℝ) (f : E → F) (x : D) : F :=
   ∫ t in a..b, f (L x + t • v)
 
-theorem affineAverage_contDiff (L : D →L[ℝ] E) (v : E) (a b : ℝ) {f : E → F}
-    (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (affineAverage L v a b f) := by
-  exact TransportPrimitive.parameterIntegral_contDiff
+theorem affineAverage_contDiff (L : D →L[ℝ] E) v a b {f : E → F}
+    (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (affineAverage L v a b f) := TransportPrimitive.parameterIntegral_contDiff
     (g := fun q : D × ℝ => f (L q.1 + q.2 • v))
     (hf.comp ((L.contDiff.comp contDiff_fst).add (contDiff_snd.smul contDiff_const))) a b
 
@@ -146,11 +140,11 @@ theorem norm_eraseAuxY_le : ‖eraseAuxY (P := P)‖ ≤ 1 := by
 noncomputable def auxX : PressureStream.Lift P := (0, (0, (1, 0)))
 noncomputable def auxY : PressureStream.Lift P := (0, (0, (0, 1)))
 
-@[simp] theorem eraseAuxX_add_smul (x : PressureStream.Lift P) (t : ℝ) :
+@[simp] theorem eraseAuxX_add_smul (x : PressureStream.Lift P) t :
     eraseAuxX x + t • auxX = (x.1, (x.2.1, (t, x.2.2.2))) := by
   ext <;> simp [eraseAuxX, auxX]
 
-@[simp] theorem eraseAuxY_add_smul (x : PressureStream.Lift P) (t : ℝ) :
+@[simp] theorem eraseAuxY_add_smul (x : PressureStream.Lift P) t :
     eraseAuxY x + t • auxY = (x.1, (x.2.1, (x.2.2.1, t))) := by
   ext <;> simp [eraseAuxY, auxY]
 
@@ -161,7 +155,7 @@ theorem liftedTorusAverage_eq_affine (f : PressureStream.Lift P → ℝ) :
     liftedTorusAverage f = affineAverage eraseAuxY auxY 0 1
       (affineAverage eraseAuxX auxX 0 1 f) := by
   funext x
-  simp only [affineAverage, eraseAuxY_add_smul, eraseAuxX_add_smul,
+  simp [affineAverage, eraseAuxY_add_smul, eraseAuxX_add_smul,
     liftedTorusAverage, PressureStream.torusAverage, PressureStream.torusInner]
 
 theorem liftedTorusAverage_contDiff {f : PressureStream.Lift P → ℝ}
@@ -169,7 +163,7 @@ theorem liftedTorusAverage_contDiff {f : PressureStream.Lift P → ℝ}
   (PressureStream.torusAverage_contDiff hf).comp (contDiff_fst.prodMk contDiff_snd.fst)
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem liftedTorusAverage_supported {a b : ℝ} {f : PressureStream.Lift P → ℝ}
+theorem liftedTorusAverage_supported {a b} {f : PressureStream.Lift P → ℝ}
     (hs : RadialAlias.RadiallySupported a b f) :
     RadialAlias.RadiallySupported a b (liftedTorusAverage f) := by
   intro x hx
@@ -182,12 +176,12 @@ section RadialIntegral
 variable [CompleteSpace E]
 
 omit [CompleteSpace E] in
-theorem totalIntegral_zero_eq (f : ℝ × D → E) (x : ℝ × D) :
+theorem totalIntegral_zero_eq (f : ℝ × D → E) x :
     TransportPrimitive.totalIntegral 0 0 f x = ∫ r, f (r, x.2) := by
-  simp only [TransportPrimitive.totalIntegral, TransportPrimitive.shift, zero_mul,
+  simp [TransportPrimitive.totalIntegral, TransportPrimitive.shift, zero_mul,
     zero_smul]
   change (∫ u, f (x.1 + u, x.2 + 0)) = _
-  simp only [add_zero]
+  simp [add_zero]
   exact integral_add_left_eq_self (μ := volume) (fun r => f (r, x.2)) x.1
 
 end RadialIntegral
@@ -205,7 +199,7 @@ theorem liftedPressureMass_eq (f : PressureStream.Lift P → ℝ) :
   rw [totalIntegral_zero_eq]
   rfl
 
-theorem liftedPressureMass_contDiff {a b : ℝ} {f : PressureStream.Lift P → ℝ}
+theorem liftedPressureMass_contDiff {a b} {f : PressureStream.Lift P → ℝ}
     (hf : ContDiff ℝ ∞ f) (hs : RadialAlias.RadiallySupported a b f) :
     ContDiff ℝ ∞ (liftedPressureMass f) :=
   (PressureStream.pressureMass_contDiff hf hs).comp contDiff_snd.fst
@@ -231,9 +225,9 @@ section WeightedMoments
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 theorem radialCoefficient_unweighted
-    {a b cL cR : ℝ} (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
+    {a b cL cR} ha hcL hcR
+    ε S hε hεone
+    hS {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
     UnweightedClass (logStripData (E := P) a b cL cR ha hcL hcR ε S hε hεone hS) 0
       (fun _ x => g x.1) := by
   apply unweighted_of_finiteJetBounds _ _ (hg.comp contDiff_fst).contDiffOn
@@ -247,12 +241,9 @@ noncomputable def radialWeighted (k : ℕ) (f : ℝ × P → ℝ) (x : ℝ × P)
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 /-- The radial power is outside the auxiliary torus average, exactly as in
 the pressure and two integrated flux defects. -/
-theorem pressureMass_radialWeighted (k : ℕ) (f : PressureStream.Lift P → ℝ) (p : P) :
+theorem pressureMass_radialWeighted k (f : PressureStream.Lift P → ℝ) p :
     PressureStream.pressureMass (radialWeighted k f) p =
-      IntegratedMeanBalances.radialMoment k (PressureStream.torusAverage f) p := by
-  simp only [PressureStream.pressureMass, PressureStream.torusAverage,
-    PressureStream.torusInner, radialWeighted, IntegratedMeanBalances.radialMoment,
-    IntegratedMeanBalances.moment, intervalIntegral.integral_const_mul]
+      IntegratedMeanBalances.radialMoment k (PressureStream.torusAverage f) p := by simp [PressureStream.pressureMass, PressureStream.torusAverage, PressureStream.torusInner, radialWeighted, IntegratedMeanBalances.radialMoment, IntegratedMeanBalances.moment, intervalIntegral.integral_const_mul]
 
 end WeightedMoments
 

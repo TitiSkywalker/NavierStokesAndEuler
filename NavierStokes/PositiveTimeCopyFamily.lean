@@ -58,19 +58,16 @@ variable {H : ℕ} {K : Type*}
 
 @[simp] theorem gate_carrier (f : CopyFamily H K) : (gate f).carrier = f.carrier := rfl
 
-theorem gate_amplitude_eq (f : CopyFamily H K) (k : K) (I : WaveIndex H)
-    {x : LiftPoint} (hx : x ∈ liftPast) : (gate f).amplitude k I x = f.amplitude k I x := by
-  simp only [gate, ite_eq_left hx]
+theorem gate_amplitude_eq f (k : K) (I : WaveIndex H)
+    {x} (hx : x ∈ liftPast) : (gate f).amplitude k I x = f.amplitude k I x := by
+  simp [gate, ite_eq_left hx]
 
-theorem gate_amplitude_ne_zero_iff (f : CopyFamily H K) (k : K) (I : WaveIndex H)
+theorem gate_amplitude_ne_zero_iff f (k : K) (I : WaveIndex H)
     (x : LiftPoint) :
-    (gate f).amplitude k I x ≠ 0 ↔ x ∈ liftPast ∧ f.amplitude k I x ≠ 0 := by
-  classical
-  by_cases hx : x ∈ liftPast <;> simp [gate, hx]
+    (gate f).amplitude k I x ≠ 0 ↔ x ∈ liftPast ∧ f.amplitude k I x ≠ 0 := by simp [gate]
 
-theorem gate_amplitude_support_subset (f : CopyFamily H K) (k : K) (I : WaveIndex H) :
-    support ((gate f).amplitude k I) ⊆ support (f.amplitude k I) :=
-  fun x hx => ((gate_amplitude_ne_zero_iff f k I x).mp hx).2
+theorem gate_amplitude_support_subset f (k : K) (I : WaveIndex H) :
+    support ((gate f).amplitude k I) ⊆ support (f.amplitude k I) := by simp [gate_amplitude_ne_zero_iff]
 
 /-- The original closed copy cells still contain the gated amplitude. -/
 noncomputable def gateCells {f : CopyFamily H K} (hc : SupportCells f) : SupportCells (gate f) where
@@ -88,41 +85,31 @@ noncomputable def gateCarrier {f : CopyFamily H K} (hc : SupportCells f) {a b h 
   jets := hb.jets
   contains := hb.contains
 
-@[simp] theorem gateCarrier_region {f : CopyFamily H K} (hc : SupportCells f) {a b h r0 : ℝ}
+@[simp] theorem gateCarrier_region {f : CopyFamily H K} hc {a b h r0}
     (hb : CarrierBounds f hc a b h r0) : (gateCarrier hc hb).region = hb.region := rfl
-
-theorem commonLift_time (h : ℝ) (n d : ℕ) (w : SpaceTime) :
-    (commonLift h n d w).1.1 = (1 - w.1) / ChartScales.Q n :=
-  PhysicalGraphBounds.physicalChart_time h n w
-
-/-- This identity also holds on the axis and for arbitrary cover gap. -/
-theorem commonLift_mem_liftPast_iff (h : ℝ) (n d : ℕ) (w : SpaceTime) :
-    commonLift h n d w ∈ liftPast ↔ w ∈ preterminal := by
-  change 0 < (commonLift h n d w).1.1 ↔ w.1 < 1
-  rw [commonLift_time, div_pos_iff_of_pos_right (ChartScales.Q_pos n), sub_pos]
-
-theorem commonLift_mem_liftPast (h : ℝ) (n d : ℕ) {w : SpaceTime} (hw : w ∈ preterminal) :
-    commonLift h n d w ∈ liftPast := (commonLift_mem_liftPast_iff h n d w).mpr hw
 
 section PhysicalFields
 
 variable (f : CopyFamily H K) (a h r0 : ℝ)
 
-theorem term_eq (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∈ preterminal) :
+theorem term_eq I k {w} (hw : w ∈ preterminal) :
     (gate f).term a h r0 I k w = f.term a h r0 I k w := by
-  have hl := commonLift_mem_liftPast h I.1.val.1 (f.gap I.1) hw
-  simp only [CopyFamily.term, CopyFamily.copy, PhysicalWaveSum.WaveFamily.term,
-    PhysicalWaveSum.globalWave, PhysicalWaveSum.commonWave, gate, ite_eq_left hl]
+  simp [CopyFamily.term, CopyFamily.copy, PhysicalWaveSum.WaveFamily.term,
+    PhysicalWaveSum.globalWave, PhysicalWaveSum.commonWave, gate, ite_eq_left ((fun h (n d : ℕ) {w : SpaceTime} (hw : w ∈ preterminal) ↦ show commonLift h n d w ∈ liftPast by
+        exact ((show commonLift h n d w ∈ liftPast ↔ w ∈ preterminal by
+            change 0 < (commonLift h n d w).1.1 ↔ w.1 < 1
+            have commonLift_time (h : ℝ) (n d : ℕ) (w : SpaceTime) :
+                (commonLift h n d w).1.1 = (1 - w.1) / ChartScales.Q n := PhysicalGraphBounds.physicalChart_time h n w
+            rw [commonLift_time, div_pos_iff_of_pos_right (ChartScales.Q_pos n), sub_pos])).2 hw) h I.1.val.1 (f.gap I.1) hw)]
 
-theorem periodized_eq (I : WaveIndex H) {w : SpaceTime} (hw : w ∈ preterminal) :
+theorem periodized_eq I {w} (hw : w ∈ preterminal) :
     (gate f).periodized a h r0 I w = f.periodized a h r0 I w := by
   apply tsum_congr
   intro k
   exact term_eq f a h r0 I k hw
 
-theorem sum_eq {w : SpaceTime} (hw : w ∈ preterminal) :
-    (gate f).sum a h r0 w = f.sum a h r0 w := by
-  exact congrArg (fun g : WaveIndex H → ℂ => ∑ᶠ I, g I)
+theorem sum_eq {w} (hw : w ∈ preterminal) :
+    (gate f).sum a h r0 w = f.sum a h r0 w := congrArg (fun g : WaveIndex H → ℂ => ∑ᶠ I, g I)
     (funext (fun I => periodized_eq f a h r0 I hw))
 
 end PhysicalFields
@@ -131,10 +118,10 @@ section VectorFields
 
 variable (f : Fin 3 → CopyFamily H K) (a h r0 : ℝ)
 
-theorem vectorSum_eq {w : SpaceTime} (hw : w ∈ preterminal) :
-    PhysicalCopyBounds.vectorSum (fun i => gate (f i)) a h r0 w =
-      PhysicalCopyBounds.vectorSum f a h r0 w := by
-  simp only [PhysicalCopyBounds.vectorSum, sum_eq (f _) a h r0 hw]
+theorem vectorSum_eq {w} (hw : w ∈ preterminal) :
+    vectorSum (fun i => gate (f i)) a h r0 w =
+      vectorSum f a h r0 w := by
+  simp [vectorSum, sum_eq (f _) a h r0 hw]
 
 end VectorFields
 

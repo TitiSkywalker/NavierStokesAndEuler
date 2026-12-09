@@ -54,9 +54,9 @@ variable (u : VelocityField) (p : PressureField)
 variable (hu : ContDiffOn ℝ ∞ u preSingularDomain)
 variable (hp : ContDiffOn ℝ ∞ p preSingularDomain)
 variable (L : Space → FormalMultilinearSeries ℝ SpaceTime Space)
-variable (hlim : ∀ n : ℕ, TendstoLocallyUniformly
+variable (hlim : ∀ n, TendstoLocallyUniformly
   (fun t x => iteratedFDeriv ℝ n (fun z => navierStokesResidual u p z.1 z.2) (t, x))
-  (fun x => L x n) (𝓝[<] (1 : ℝ)))
+  (L · n) (𝓝[<] (1 : ℝ)))
 
 include hu hp hlim
 
@@ -70,18 +70,7 @@ theorem tracedResidual_smooth :
     rfl
   · exact PastExtension.pastResidual_derivative_recurrence u p hu hp
   · intro n
-    exact PastExtension.pastResidual_locallyUniform_limit u p n (fun x => L x n) (hlim n)
-
-theorem tracedResidual_boundary_jets (n : ℕ) (x : Space) :
-    iteratedFDerivWithin ℝ n (tracedResidual u p L)
-      (SpacetimeEndpoint.closedPast 1) (1, x) = L x n := by
-  apply SpacetimeEndpoint.boundary_jets_eq_limits
-    (J := ftaylorSeries ℝ (PastExtension.pastResidual u p))
-  · intro z _
-    rfl
-  · exact PastExtension.pastResidual_derivative_recurrence u p hu hp
-  · intro k
-    exact PastExtension.pastResidual_locallyUniform_limit u p k (fun y => L y k) (hlim k)
+    exact PastExtension.pastResidual_locallyUniform_limit u p n (L · n) (hlim n)
 
 omit hu hp in
 theorem tracedResidual_periodic
@@ -92,7 +81,7 @@ theorem tracedResidual_periodic
     (J := ftaylorSeries ℝ (PastExtension.pastResidual u p))
   · intro z _
     rfl
-  · exact PastExtension.pastResidual_locallyUniform_limit u p 0 (fun x => L x 0) (hlim 0)
+  · exact PastExtension.pastResidual_locallyUniform_limit u p 0 (L · 0) (hlim 0)
   · exact PastExtension.pastResidual_periodic u p huper hpper
 
 /-- The specified force: glue the traced past residual to the Taylor--Borel
@@ -112,48 +101,34 @@ theorem force_periodic
   intro t _ x i
   exact tracedResidual_periodic u p L hlim huper hpper t (mem_univ t) x i
 
-/-- The force agrees with the actual activated residual throughout the
-whole past, not just on an arbitrarily short terminal overlap. -/
-theorem force_eq_pastResidual {t : ℝ} (ht : t < 1) (x : Space) :
-    force u p hu hp L hlim (t, x) = PastExtension.pastResidual u p (t, x) := by
-  calc
-    _ = tracedResidual u p L (t, x) :=
-      SpacetimeGluing.smoothExtension_eqOn_past
-        (tracedResidual_smooth u p hu hp L hlim)
-        (show (t, x) ∈ SpacetimeGluing.past 1 from ⟨ht.le, mem_univ x⟩)
-    _ = _ := SpacetimeEndpoint.extendTrace_of_lt (z := (t, x)) ht
-
-theorem force_eq_activated_residual {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) (x : Space) :
-    force u p hu hp L hlim (t, x) =
-      navierStokesResidual (activatedVelocity u) (activatedPressure p) t x := by
-  rw [force_eq_pastResidual u p hu hp L hlim ht1 x]
-  exact PastExtension.pastResidual_eq_activated u p ht0 x
-
-theorem force_zero_from {t : ℝ} (ht : 2 ≤ t) (x : Space) :
-    force u p hu hp L hlim (t, x) = 0 :=
-  SpacetimeGluing.smoothExtension_zero_from
-    (tracedResidual_smooth u p hu hp L hlim) (by linarith) x
-
-theorem force_time_support : CompactFutureTimeSupport (force u p hu hp L hlim) :=
-  ⟨2, by norm_num, fun t ht x => force_zero_from u p hu hp L hlim ht x⟩
+theorem force_time_support : CompactFutureTimeSupport (force u p hu hp L hlim) := ⟨2, by norm_num, fun t ht x => (fun {t : ℝ} (ht : 2 ≤ t) (x : Space) ↦ ((SpacetimeGluing.smoothExtension_zero_from
+      (tracedResidual_smooth u p hu hp L hlim) (by linarith) x) : force u p hu hp L hlim (t, x) = 0)) ht x⟩
 
 /-- Every full spacetime boundary derivative is exactly its supplied limit. -/
-theorem force_boundary_jets (n : ℕ) (x : Space) :
+theorem force_boundary_jets n x :
     iteratedFDeriv ℝ n (force u p hu hp L hlim) (1, x) = L x n := by
   calc
     _ = iteratedFDerivWithin ℝ n (tracedResidual u p L)
         (SpacetimeEndpoint.closedPast 1) (1, x) :=
       SpacetimeGluing.smoothExtension_iteratedFDeriv
         (tracedResidual_smooth u p hu hp L hlim) n
-        ⟨mem_Iic.mpr (le_refl (1 : ℝ)), mem_univ x⟩
-    _ = L x n := tracedResidual_boundary_jets u p hu hp L hlim n x
+        ⟨mem_Iic.2 (le_refl (1 : ℝ)), mem_univ x⟩
+    _ = L x n := (show iteratedFDerivWithin ℝ n (tracedResidual u p L)
+   (SpacetimeEndpoint.closedPast 1) (1, x) = L x n by
+        apply SpacetimeEndpoint.boundary_jets_eq_limits
+          (J := ftaylorSeries ℝ (PastExtension.pastResidual u p))
+        · intro z _
+          rfl
+        · exact PastExtension.pastResidual_derivative_recurrence u p hu hp
+        · intro k
+          exact PastExtension.pastResidual_locallyUniform_limit u p k (L · k) (hlim k))
 
 /-- The constructed force and activated fields satisfy the original explicit
 candidate specification. No force or closed-side regularity is assumed. -/
 theorem candidate_properties
     (huper : UnitSpatialPeriodsOn (Ico (0 : ℝ) 1) u)
     (hpper : UnitSpatialPeriodsOn (Ico (0 : ℝ) 1) p)
-    (hdiv : ∀ t ∈ Ico (0 : ℝ) 1, ∀ x : Space, spatialDivergence u t x = 0)
+    (hdiv : ∀ t ∈ Ico (0 : ℝ) 1, ∀ x, spatialDivergence u t x = 0)
     (hunbounded : SpeedUnboundedAtOne u) :
     CandidateProperties (activatedVelocity u) (activatedPressure p) (force u p hu hp L hlim) := by
   refine ⟨activatedVelocity_smooth u hu, activatedPressure_smooth p hp,
@@ -165,7 +140,16 @@ theorem candidate_properties
   · intro t _ x i
     exact force_periodic u p hu hp L hlim huper hpper t (mem_univ t) x i
   · intro t ht x
-    exact (force_eq_activated_residual u p hu hp L hlim ht.1.le ht.2 x).symm
+    exact ((fun {t : ℝ} ht0 (ht1 : t < 1) x ↦ show force u p hu hp L hlim (t, x) =
+        navierStokesResidual (activatedVelocity u) (activatedPressure p) t x by
+        rw [(fun {t : ℝ} (ht : t < 1) ↦ show force u p hu hp L hlim (t, x) = PastExtension.pastResidual u p (t, x) by
+            calc
+              _ = tracedResidual u p L (t, x) :=
+                SpacetimeGluing.smoothExtension_eqOn_past
+                  (tracedResidual_smooth u p hu hp L hlim)
+                  (show (t, x) ∈ SpacetimeGluing.past 1 from ⟨ht.le, mem_univ x⟩)
+              _ = _ := SpacetimeEndpoint.extendTrace_of_lt (z := (t, x)) ht) ht1]
+        exact PastExtension.pastResidual_eq_activated u p ht0 x) ht.1.le ht.2 x).symm
 
 end Construction
 

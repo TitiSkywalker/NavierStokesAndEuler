@@ -62,17 +62,17 @@ structure Data where
   r_nonneg : 0 ≤ r
   r_le_quarter : r ≤ 1/4
   K_nonneg : 0 ≤ K
-  exterior_lower : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ
-  core_lower : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ
+  exterior_lower : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ
+  core_lower : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ
   inverse_left : ∀ t x v, FInv t x (F.field t x v) = v
   inverse_right : ∀ t x v, F.field t x (FInv t x v) = v
   inverse_initial : ∀ x v, FInv ⟨0, le_rfl, T_pos.le⟩ x v = v
   derivative_initial : ∀ x, F₁.field ⟨0, le_rfl, T_pos.le⟩ x = M0.field x
-  frame_time : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath (Y := Field) T T_pos.le F.field s x)
+  frame_time : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath (Y := Field) T T_pos.le F.field · x)
       (extendPath (Y := Field) T T_pos.le F₁.field t x) (Icc (0 : ℝ) T) t
-  derivative_time : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath (Y := Field) T T_pos.le F₁.field s x)
+  derivative_time : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath (Y := Field) T T_pos.le F₁.field · x)
       (extendPath (Y := Field) T T_pos.le F₂.field t x) (Icc (0 : ℝ) T) t
   second_equation : ∀ t x v, F₂.field t x v = -(H.field t x (F.field t x v))
   strain_equation : ∀ t x v, F₁.field t x v = M.field t x (F.field t x v)
@@ -99,11 +99,11 @@ theorem opInv_right : ∀ t v, D.opF t (D.opInv t v) = v :=
 theorem opInv_initial : D.opInv ⟨0, le_rfl, D.T_pos.le⟩ = ContinuousLinearMap.id ℝ L2 :=
   operatorPath_identity_at D.T D.FInv ⟨0, le_rfl, D.T_pos.le⟩ D.inverse_initial
 
-theorem opF_time : ∀ t : Icc (0 : ℝ) D.T,
+theorem opF_time : ∀ t,
     HasDerivWithinAt (extendPath D.T D.T_pos.le D.opF) (D.opF₁ t) (Icc (0 : ℝ) D.T) t :=
   operatorPath_hasDerivWithinAt D.T D.T_pos.le D.F.field D.F₁.field D.frame_time
 
-theorem opF₁_time : ∀ t : Icc (0 : ℝ) D.T,
+theorem opF₁_time : ∀ t,
     HasDerivWithinAt (extendPath D.T D.T_pos.le D.opF₁) (D.opF₂ t) (Icc (0 : ℝ) D.T) t :=
   operatorPath_hasDerivWithinAt D.T D.T_pos.le D.F₁.field D.F₂.field D.derivative_time
 

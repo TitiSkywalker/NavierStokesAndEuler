@@ -28,6 +28,7 @@ public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.EReal.Inv
+open Classical
 
 @[expose] public section
 
@@ -50,8 +51,8 @@ open scoped Topology ContDiff BigOperators
 variable {X V : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [FiniteDimensional ℝ X] [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ := by
-  exact_mod_cast (le_top : (k : ℕ∞) ≤ ⊤)
+theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
+  le_of_inf_eq rfl
 
 def spatialBump (m : ℕ) : ContDiffBump (0 : X) where
   rIn := (m : ℝ) + 1
@@ -61,18 +62,13 @@ def spatialBump (m : ℕ) : ContDiffBump (0 : X) where
 
 def spatialCutoff (m : ℕ) : X → ℝ := (spatialBump (X := X) m : X → ℝ)
 
-theorem spatialCutoff_contDiff (m : ℕ) : ContDiff ℝ ∞ (spatialCutoff (X := X) m) :=
+theorem spatialCutoff_contDiff m : ContDiff ℝ ∞ (spatialCutoff (X := X) m) :=
   (spatialBump (X := X) m).contDiff
 
 theorem spatialCutoff_eventually_one (m : ℕ) {x : X} (hx : ‖x‖ < (m : ℝ) + 1) :
     spatialCutoff m =ᶠ[𝓝 x] (fun _ => 1) := by
   apply (spatialBump (X := X) m).eventuallyEq_one_of_mem_ball
-  simpa only [mem_ball, dist_zero_right, spatialBump] using hx
-
-theorem spatialCutoff_zero (m : ℕ) {x : X} (hx : (m : ℝ) + 2 ≤ ‖x‖) :
-    spatialCutoff m x = 0 := by
-  apply (spatialBump (X := X) m).zero_of_le_dist
-  simpa only [dist_zero_right, spatialBump] using hx
+  simpa [mem_ball, dist_zero_right, spatialBump] using hx
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
 theorem exists_spatial_plateau (x : X) : ∃ m : ℕ, ‖x‖ < (m : ℝ) + 1 := by
@@ -88,109 +84,98 @@ def localizedTerm (m : ℕ) (b : ℝ) (j : ℕ) (a : X → V) (z : ℝ × X) : V
 def template (m j : ℕ) (a : X → V) : ℝ × X → V := localizedTerm m 1 j a
 
 omit [FiniteDimensional ℝ X] in
-theorem term_contDiff {a : X → V} (ha : ContDiff ℝ ∞ a) (b : ℝ) (j : ℕ) :
-    ContDiff ℝ ∞ (term b j a) := by
-  exact ((SmoothCutoffs.scaledCutoff_contDiff b).comp contDiff_fst).smul
+theorem term_contDiff {a : X → V} (ha : ContDiff ℝ ∞ a) b j :
+    ContDiff ℝ ∞ (term b j a) := ((SmoothCutoffs.scaledCutoff_contDiff b).comp contDiff_fst).smul
     (((contDiff_fst.pow j).div_const _).smul (ha.comp contDiff_snd))
 
 theorem localizedTerm_contDiff {a : X → V} (ha : ContDiff ℝ ∞ a)
-    (m : ℕ) (b : ℝ) (j : ℕ) : ContDiff ℝ ∞ (localizedTerm m b j a) :=
+    m b j : ContDiff ℝ ∞ (localizedTerm m b j a) :=
   ((spatialCutoff_contDiff m).comp contDiff_snd).smul (term_contDiff ha b j)
 
-theorem template_contDiff {a : X → V} (ha : ContDiff ℝ ∞ a) (m j : ℕ) :
+theorem template_contDiff {a : X → V} (ha : ContDiff ℝ ∞ a) m j :
     ContDiff ℝ ∞ (template m j a) := localizedTerm_contDiff ha m 1 j
 
-theorem template_hasCompactSupport (m j : ℕ) (a : X → V) :
+theorem template_hasCompactSupport m j (a : X → V) :
     HasCompactSupport (template m j a) := by
-  have hs : support (template m j a) ⊆
-      Icc (-1 : ℝ) 1 ×ˢ closedBall (0 : X) ((m : ℝ) + 2) := by
-    intro z hz
-    have ht : |z.1| < 1 := by
-      apply lt_of_not_ge
-      intro ht
-      apply hz
-      simp only [template, localizedTerm, term, BorelExtension.term, one_mul,
-        SmoothCutoffs.cutoff_zero_of_one_le_abs ht, zero_smul, smul_zero]
-    have hx : ‖z.2‖ < (m : ℝ) + 2 := by
-      apply lt_of_not_ge
-      intro hx
-      apply hz
-      simp only [template, localizedTerm, spatialCutoff_zero m hx, zero_smul]
-    exact ⟨abs_le.mp ht.le, by simpa only [mem_closedBall, dist_zero_right] using hx.le⟩
   apply (isCompact_Icc.prod (isCompact_closedBall (0 : X) ((m : ℝ) + 2))).of_isClosed_subset
     isClosed_closure
-  exact closure_minimal hs (isClosed_Icc.prod isClosed_closedBall)
+  exact closure_minimal (show support (template m j a) ⊆
+      Icc (-1 : ℝ) 1 ×ˢ closedBall (0 : X) ((m : ℝ) + 2) by
+      intro z hz
+      exact ⟨abs_le.1 (show |z.1| < 1 by
+          apply lt_of_not_ge
+          intro ht
+          apply hz
+          simp [template, localizedTerm, term, BorelExtension.term, one_mul,
+            SmoothCutoffs.cutoff_zero_of_one_le_abs ht, zero_smul, smul_zero]).le, by simpa [mem_closedBall, dist_zero_right] using (show ‖z.2‖ < (m : ℝ) + 2 by
+          apply lt_of_not_ge
+          intro hx
+          apply hz
+          simp [template, localizedTerm, (fun (m : ℕ) {x : X} (hx : (m : ℝ) + 2 ≤ ‖x‖) ↦ show spatialCutoff m x = 0 by
+              apply (spatialBump (X := X) m).zero_of_le_dist
+              simpa [dist_zero_right, spatialBump] using hx) m hx, zero_smul]).le⟩) (isClosed_Icc.prod isClosed_closedBall)
 
 def timeScale (b : ℝ) : (ℝ × X) →L[ℝ] (ℝ × X) :=
   (b • ContinuousLinearMap.fst ℝ ℝ X).prod (ContinuousLinearMap.snd ℝ ℝ X)
 
 omit [FiniteDimensional ℝ X] in
-@[simp] theorem timeScale_apply (b : ℝ) (z : ℝ × X) : timeScale b z = (b * z.1, z.2) := rfl
+@[simp] theorem timeScale_apply b (z : ℝ × X) : timeScale b z = (b * z.1, z.2) := rfl
 
 omit [FiniteDimensional ℝ X] in
-theorem norm_timeScale_le {b : ℝ} (hb : 1 ≤ b) : ‖timeScale (X := X) b‖ ≤ b := by
+theorem norm_timeScale_le {b} (hb : 1 ≤ b) : ‖timeScale (X := X) b‖ ≤ b := by
   have hb0 : 0 ≤ b := le_trans zero_le_one hb
   apply ContinuousLinearMap.opNorm_le_bound _ hb0
   intro z
   simp only [timeScale_apply, Prod.norm_def, norm_mul, Real.norm_of_nonneg hb0]
   apply max_le
   · exact mul_le_mul_of_nonneg_left (le_max_left _ _) hb0
-  · exact (le_max_right _ _).trans
-      (le_mul_of_one_le_left (le_trans (norm_nonneg z.1) (le_max_left _ _)) hb)
+  · grind [le_max_right, le_mul_of_one_le_left, le_trans, norm_nonneg, le_max_left]
 
-theorem localizedTerm_eq_scaled {b : ℝ} (hb : b ≠ 0) (m j : ℕ) (a : X → V) :
-    localizedTerm m b j a = (b ^ j)⁻¹ • (template m j a ∘ timeScale b) := by
-  funext z
-  simp only [localizedTerm, template, term, BorelExtension.term, BorelExtension.monomial,
-    Pi.smul_apply, comp_apply, timeScale_apply, one_mul, smul_smul, mul_pow]
-  congr 1
-  field_simp
-
-theorem exists_template_bound {a : X → V} (ha : ContDiff ℝ ∞ a) (m j k : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ z : ℝ × X, ‖iteratedFDeriv ℝ k (template m j a) z‖ ≤ C := by
+theorem exists_template_bound {a : X → V} (ha : ContDiff ℝ ∞ a) m j k :
+    ∃ C, 0 ≤ C ∧ ∀ z, ‖iteratedFDeriv ℝ k (template m j a) z‖ ≤ C := by
   obtain ⟨C, hC⟩ := ((template_hasCompactSupport m j a).iteratedFDeriv k).exists_bound_of_continuous
     ((template_contDiff ha m j).continuous_iteratedFDeriv (nat_le_infty k))
   exact ⟨max C 0, le_max_right _ _, fun z => (hC z).trans (le_max_left _ _)⟩
 
 def templateBound {a : X → V} (ha : ContDiff ℝ ∞ a) (m j k : ℕ) : ℝ :=
-  Classical.choose (exists_template_bound ha m j k)
+  choose (exists_template_bound ha m j k)
 
-theorem templateBound_nonneg {a : X → V} (ha : ContDiff ℝ ∞ a) (m j k : ℕ) :
-    0 ≤ templateBound ha m j k := (Classical.choose_spec (exists_template_bound ha m j k)).1
+theorem templateBound_nonneg {a : X → V} (ha : ContDiff ℝ ∞ a) m j k :
+    0 ≤ templateBound ha m j k := (choose_spec (exists_template_bound ha m j k)).1
 
-theorem template_deriv_le {a : X → V} (ha : ContDiff ℝ ∞ a) (m j k : ℕ) (z : ℝ × X) :
+theorem template_deriv_le {a : X → V} (ha : ContDiff ℝ ∞ a) m j k z :
     ‖iteratedFDeriv ℝ k (template m j a) z‖ ≤ templateBound ha m j k :=
-  (Classical.choose_spec (exists_template_bound ha m j k)).2 z
+  (choose_spec (exists_template_bound ha m j k)).2 z
 
 theorem localizedTerm_deriv_bound {a : X → V} (ha : ContDiff ℝ ∞ a)
-    {b : ℝ} (hb : 1 ≤ b) (m j k : ℕ) (z : ℝ × X) :
+    {b} (hb : 1 ≤ b) m j k z :
     ‖iteratedFDeriv ℝ k (localizedTerm m b j a) z‖ ≤
       (b ^ k / b ^ j) * templateBound ha m j k := by
-  have hbpos : 0 < b := lt_of_lt_of_le zero_lt_one hb
   have ht := template_contDiff ha m j
-  have hc : ContDiff ℝ (k : WithTop ℕ∞) (template m j a ∘ timeScale b) :=
-    ht.comp_continuousLinearMap.of_le (nat_le_infty k)
-  rw [localizedTerm_eq_scaled (ne_of_gt hbpos),
-    iteratedFDeriv_const_smul_apply hc.contDiffAt]
+  rw [(fun {b : ℝ} (hb : b ≠ 0) (m j : ℕ) a ↦ show localizedTerm m b j a = (b ^ j)⁻¹ • (template m j a ∘ timeScale b) by
+      funext z
+      simp [localizedTerm, template, term, BorelExtension.term, BorelExtension.monomial,
+        Pi.smul_apply, comp_apply, timeScale_apply, one_mul, smul_smul, mul_pow]
+      congr 1
+      field_simp) (ne_of_gt (lt_of_lt_of_le zero_lt_one hb : 0 < b)),
+    iteratedFDeriv_const_smul_apply (ht.comp_continuousLinearMap.of_le (nat_le_infty k) : ContDiff ℝ (k : WithTop ℕ∞) (template m j a ∘ timeScale b)).contDiffAt]
   rw [norm_smul ((b ^ j)⁻¹ : ℝ) (iteratedFDeriv ℝ k (template m j a ∘ timeScale b) z),
     Real.norm_of_nonneg (by positivity : 0 ≤ (b ^ j)⁻¹),
     (timeScale b).iteratedFDeriv_comp_right ht z (nat_le_infty k)]
-  have hcomp :
-      ‖(iteratedFDeriv ℝ k (template m j a) (timeScale b z)).compContinuousLinearMap
-        (fun _ => timeScale b)‖ ≤ templateBound ha m j k * b ^ k := by
-    calc
-      _ ≤ ‖iteratedFDeriv ℝ k (template m j a) (timeScale b z)‖ *
-          ∏ _ : Fin k, ‖timeScale (X := X) b‖ :=
-        ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
-      _ = ‖iteratedFDeriv ℝ k (template m j a) (timeScale b z)‖ *
-          ‖timeScale (X := X) b‖ ^ k := by simp
-      _ ≤ templateBound ha m j k * b ^ k :=
-        mul_le_mul (template_deriv_le ha m j k (timeScale b z))
-          (pow_le_pow_left₀ (norm_nonneg _) (norm_timeScale_le hb) k)
-          (by positivity) (templateBound_nonneg ha m j k)
   calc
     _ ≤ (b ^ j)⁻¹ * (templateBound ha m j k * b ^ k) :=
-      mul_le_mul_of_nonneg_left hcomp (by positivity)
+      mul_le_mul_of_nonneg_left (show ‖(iteratedFDeriv ℝ k (template m j a) (timeScale b z)).compContinuousLinearMap
+        (fun _ => timeScale b)‖ ≤ templateBound ha m j k * b ^ k by
+          calc
+            _ ≤ ‖iteratedFDeriv ℝ k (template m j a) (timeScale b z)‖ *
+                ∏ _, ‖timeScale (X := X) b‖ :=
+              ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
+            _ = ‖iteratedFDeriv ℝ k (template m j a) (timeScale b z)‖ *
+                ‖timeScale (X := X) b‖ ^ k := by simp
+            _ ≤ templateBound ha m j k * b ^ k :=
+              mul_le_mul (template_deriv_le ha m j k (timeScale b z))
+                (pow_le_pow_left₀ (norm_nonneg _) (norm_timeScale_le hb) k)
+                (by positivity) (templateBound_nonneg ha m j k)) (by positivity)
     _ = (b ^ k / b ^ j) * templateBound ha m j k := by ring
 
 section Family
@@ -201,52 +186,50 @@ variable (a : ℕ → X → V) (ha : ∀ j, ContDiff ℝ ∞ (a j))
 def boundSum (j : ℕ) : ℝ :=
   ∑ m ∈ Finset.range j, ∑ k ∈ Finset.range j, templateBound (ha j) m j k
 
-theorem templateBound_le_boundSum {m j k : ℕ} (hm : m < j) (hk : k < j) :
+theorem templateBound_le_boundSum {m j k} (hm : m < j) (hk : k < j) :
     templateBound (ha j) m j k ≤ boundSum a ha j := by
   apply (Finset.single_le_sum (fun i _ => templateBound_nonneg (ha j) m j i)
-    (Finset.mem_range.mpr hk)).trans
+    (Finset.mem_range.2 hk)).trans
   exact Finset.single_le_sum
     (fun i _ => Finset.sum_nonneg fun l _ => templateBound_nonneg (ha j) i j l)
-    (Finset.mem_range.mpr hm)
+    (Finset.mem_range.2 hm)
 
-def localScale (j : ℕ) : ℕ := Classical.choose (exists_nat_gt ((2 : ℝ) ^ j * boundSum a ha j))
+def localScale (j : ℕ) : ℕ := choose (exists_nat_gt ((2 : ℝ) ^ j * boundSum a ha j))
 
-theorem localScale_bound (j : ℕ) : (2 : ℝ) ^ j * boundSum a ha j < localScale a ha j :=
-  Classical.choose_spec (exists_nat_gt ((2 : ℝ) ^ j * boundSum a ha j))
+theorem localScale_bound j : (2 : ℝ) ^ j * boundSum a ha j < localScale a ha j :=
+  choose_spec (exists_nat_gt ((2 : ℝ) ^ j * boundSum a ha j))
 
 /-- The scale depends on the degree and the whole input family, never on the
 evaluation point or on the derivative order subsequently requested. -/
 def scale : ℕ → ℕ := DiagonalScale.doublingEnvelope (localScale a ha)
 
-theorem scale_pos (j : ℕ) : 0 < scale a ha j :=
+theorem scale_pos j : 0 < scale a ha j :=
   DiagonalScale.doublingEnvelope_pos (localScale a ha) j
 
-theorem scale_ge_one (j : ℕ) : (1 : ℝ) ≤ scale a ha j := by
+theorem scale_ge_one j : (1 : ℝ) ≤ scale a ha j := by
   exact_mod_cast scale_pos a ha j
 
-theorem boundSum_le_scale (j : ℕ) : boundSum a ha j ≤ (1 / 2 : ℝ) ^ j * scale a ha j := by
-  have hs : (2 : ℝ) ^ j * boundSum a ha j ≤ scale a ha j :=
-    (localScale_bound a ha j).le.trans
-      (by exact_mod_cast DiagonalScale.doublingEnvelope_ge (localScale a ha) j)
+theorem boundSum_le_scale j : boundSum a ha j ≤ (1 / 2 : ℝ) ^ j * scale a ha j := by
   calc
     boundSum a ha j = (1 / 2 : ℝ) ^ j * ((2 : ℝ) ^ j * boundSum a ha j) := by
       rw [← mul_assoc, ← mul_pow]
       norm_num
-    _ ≤ (1 / 2 : ℝ) ^ j * scale a ha j := mul_le_mul_of_nonneg_left hs (by positivity)
+    _ ≤ (1 / 2 : ℝ) ^ j * scale a ha j := mul_le_mul_of_nonneg_left ((localScale_bound a ha j).le.trans
+        (by exact_mod_cast DiagonalScale.doublingEnvelope_ge (localScale a ha) j) : (2 : ℝ) ^ j * boundSum a ha j ≤ scale a ha j) (by positivity)
 
-theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j : ℕ} (hkj : k < j) :
+theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j} (hkj : k < j) :
     b ^ k / b ^ j ≤ 1 / b := by
-  have hbpos : 0 < b := lt_of_lt_of_le zero_lt_one hb
-  apply (le_div_iff₀ hbpos).2
+  have hA : 0 < b := lt_of_lt_of_le zero_lt_one hb
+  apply (le_div_iff₀ hA).2
   calc
     (b ^ k / b ^ j) * b = b ^ (k + 1) / b ^ j := by rw [pow_succ]; ring
-    _ ≤ 1 := (div_le_one (pow_pos hbpos j)).2
+    _ ≤ 1 := (div_le_one (pow_pos hA j)).2
       (pow_le_pow_right₀ hb (Nat.succ_le_of_lt hkj))
 
-theorem localized_derivative_tail_bound {m j k : ℕ} (hm : m < j) (hk : k < j) (z : ℝ × X) :
+theorem localized_derivative_tail_bound {m j k} (hm : m < j) (hk : k < j) z :
     ‖iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z‖ ≤ (1 / 2 : ℝ) ^ j := by
   have hb := scale_ge_one a ha j
-  have hbpos : (0 : ℝ) < scale a ha j := lt_of_lt_of_le zero_lt_one hb
+  have hA : (0 : ℝ) < scale a ha j := lt_of_lt_of_le zero_lt_one hb
   calc
     _ ≤ (((scale a ha j : ℝ) ^ k) / (scale a ha j : ℝ) ^ j) * templateBound (ha j) m j k :=
       localizedTerm_deriv_bound (ha j) hb m j k z
@@ -261,77 +244,72 @@ def majorant (m k j : ℕ) : ℝ :=
   if m < j ∧ k < j then (1 / 2 : ℝ) ^ j
   else (((scale a ha j : ℝ) ^ k) / (scale a ha j : ℝ) ^ j) * templateBound (ha j) m j k
 
-theorem majorant_summable (m k : ℕ) : Summable (majorant a ha m k) := by
+theorem majorant_summable m k : Summable (majorant a ha m k) := by
   apply summable_geometric_two.congr_cofinite
   rw [Nat.cofinite_eq_atTop]
   filter_upwards [eventually_gt_atTop (max m k)] with j hj
-  have hm : m < j := lt_of_le_of_lt (le_max_left _ _) hj
-  have hk : k < j := lt_of_le_of_lt (le_max_right _ _) hj
-  have hmk : m < j ∧ k < j := ⟨hm, hk⟩
-  simp only [majorant, ite_eq_left hmk]
+  simp [majorant, ite_eq_left (⟨(lt_of_le_of_lt (le_max_left _ _) hj : m < j), (lt_of_le_of_lt (le_max_right _ _) hj : k < j)⟩ : m < j ∧ k < j)]
 
-theorem localized_derivative_bound (m k j : ℕ) (z : ℝ × X) :
+theorem localized_derivative_bound m k j z :
     ‖iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z‖ ≤ majorant a ha m k j := by
   unfold majorant
   split_ifs with h
   · exact localized_derivative_tail_bound a ha h.1 h.2 z
   · exact localizedTerm_deriv_bound (ha j) (scale_ge_one a ha j) m j k z
 
-theorem term_eventuallyEq_localized (m : ℕ) {z : ℝ × X}
-    (hz : ‖z.2‖ < (m : ℝ) + 1) (b : ℝ) (j : ℕ) (f : X → V) :
+theorem term_eventuallyEq_localized (m : ℕ) {z}
+    (hz : ‖z.2‖ < (m : ℝ) + 1) b j (f : X → V) :
     term b j f =ᶠ[𝓝 z] localizedTerm m b j f := by
   have heq := (spatialCutoff_eventually_one m hz).comp_tendsto continuous_snd.continuousAt
   filter_upwards [heq] with w hw
   change spatialCutoff m w.2 = 1 at hw
-  simp only [localizedTerm, hw, one_smul]
+  simp [localizedTerm, hw, one_smul]
 
 omit [FiniteDimensional ℝ X] in
-theorem iteratedFDeriv_eq_of_eventuallyEq {f g : (ℝ × X) → V} {z : ℝ × X}
-    (h : f =ᶠ[𝓝 z] g) (k : ℕ) : iteratedFDeriv ℝ k f z = iteratedFDeriv ℝ k g z := by
-  have h' : f =ᶠ[𝓝[univ] z] g := h.filter_mono nhdsWithin_le_nhds
-  simpa only [iteratedFDerivWithin_univ] using
-    h'.iteratedFDerivWithin_eq (𝕜 := ℝ) h.eq_of_nhds k
+theorem iteratedFDeriv_eq_of_eventuallyEq {f g : (ℝ × X) → V} {z}
+    (h : f =ᶠ[𝓝 z] g) k : iteratedFDeriv ℝ k f z = iteratedFDeriv ℝ k g z := by
+  simpa [iteratedFDerivWithin_univ] using
+    (h.filter_mono nhdsWithin_le_nhds : f =ᶠ[𝓝[univ] z] g).iteratedFDerivWithin_eq (𝕜 := ℝ) h.eq_of_nhds k
 
 section Complete
 
 variable [CompleteSpace V]
 
-def extension (z : ℝ × X) : V := ∑' j : ℕ, term (scale a ha j) j (a j) z
+def extension (z : ℝ × X) : V := ∑' j, term (scale a ha j) j (a j) z
 
 def localizedExtension (m : ℕ) (z : ℝ × X) : V :=
-  ∑' j : ℕ, localizedTerm m (scale a ha j) j (a j) z
+  ∑' j, localizedTerm m (scale a ha j) j (a j) z
 
-theorem localized_derivatives_summable (m k : ℕ) (z : ℝ × X) :
-    Summable (fun j : ℕ => iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z) :=
+theorem localized_derivatives_summable m k z :
+    Summable (fun j => iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z) :=
   .of_norm_bounded (majorant_summable a ha m k)
-    (fun j => localized_derivative_bound a ha m k j z)
+    (localized_derivative_bound a ha m k · z)
 
-theorem localizedExtension_contDiff (m : ℕ) : ContDiff ℝ ∞ (localizedExtension a ha m) :=
+theorem localizedExtension_contDiff m : ContDiff ℝ ∞ (localizedExtension a ha m) :=
   contDiff_tsum (N := ⊤) (fun j => localizedTerm_contDiff (ha j) m (scale a ha j) j)
     (fun k _ => majorant_summable a ha m k)
     (fun k j z _ => localized_derivative_bound a ha m k j z)
 
-theorem localizedExtension_iteratedFDeriv (m k : ℕ) (z : ℝ × X) :
+theorem localizedExtension_iteratedFDeriv m k z :
     iteratedFDeriv ℝ k (localizedExtension a ha m) z =
-      ∑' j : ℕ, iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z :=
+      ∑' j, iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z :=
   iteratedFDeriv_tsum_apply (N := ⊤)
     (fun j => localizedTerm_contDiff (ha j) m (scale a ha j) j)
     (fun l _ => majorant_summable a ha m l)
     (fun l j w _ => localized_derivative_bound a ha m l j w) le_top z
 
 omit [CompleteSpace V] in
-theorem extension_eq_localized (m : ℕ) (z : ℝ × X) (hz : spatialCutoff m z.2 = 1) :
+theorem extension_eq_localized m z (hz : spatialCutoff m z.2 = 1) :
     extension a ha z = localizedExtension a ha m z := by
   apply tsum_congr
   intro j
-  simp only [localizedTerm, hz, one_smul]
+  simp [localizedTerm, hz, one_smul]
 
 omit [CompleteSpace V] in
-theorem extension_eventuallyEq_localized (m : ℕ) {z : ℝ × X}
+theorem extension_eventuallyEq_localized (m : ℕ) {z}
     (hz : ‖z.2‖ < (m : ℝ) + 1) :
     extension a ha =ᶠ[𝓝 z] localizedExtension a ha m := by
-  have heq := (spatialCutoff_eventually_one m hz).comp_tendsto continuous_snd.continuousAt
-  filter_upwards [heq] with w hw
+  filter_upwards [((spatialCutoff_eventually_one m hz).comp_tendsto continuous_snd.continuousAt)] with w hw
   exact extension_eq_localized a ha m w hw
 
 /-- Joint smoothness in time and space follows from local equality with an
@@ -343,17 +321,17 @@ theorem extension_contDiff : ContDiff ℝ ∞ (extension a ha) := by
   exact (localizedExtension_contDiff a ha m).contDiffAt.congr_of_eventuallyEq
     (extension_eventuallyEq_localized a ha m hm)
 
-theorem derivatives_summable (k : ℕ) (z : ℝ × X) :
-    Summable (fun j : ℕ => iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z) := by
+theorem derivatives_summable k z :
+    Summable (fun j => iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z) := by
   obtain ⟨m, hm⟩ := exists_spatial_plateau z.2
   apply (localized_derivatives_summable a ha m k z).congr
   intro j
   exact (iteratedFDeriv_eq_of_eventuallyEq
     (term_eventuallyEq_localized m hm (scale a ha j) j (a j)) k).symm
 
-theorem extension_iteratedFDeriv (k : ℕ) (z : ℝ × X) :
+theorem extension_iteratedFDeriv k z :
     iteratedFDeriv ℝ k (extension a ha) z =
-      ∑' j : ℕ, iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z := by
+      ∑' j, iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z := by
   obtain ⟨m, hm⟩ := exists_spatial_plateau z.2
   rw [iteratedFDeriv_eq_of_eventuallyEq (extension_eventuallyEq_localized a ha m hm) k,
     localizedExtension_iteratedFDeriv]
@@ -364,87 +342,87 @@ theorem extension_iteratedFDeriv (k : ℕ) (z : ℝ × X) :
 
 omit [FiniteDimensional ℝ X] [CompleteSpace V] in
 theorem time_iteratedDeriv {f : (ℝ × X) → V} (hf : ContDiff ℝ ∞ f)
-    (k : ℕ) (t : ℝ) (x : X) :
-    iteratedDeriv k (fun s : ℝ => f (s, x)) t =
-      iteratedFDeriv ℝ k f (t, x) (fun _ : Fin k => (1, (0 : X))) := by
+    k t x :
+    iteratedDeriv k (fun s => f (s, x)) t =
+      iteratedFDeriv ℝ k f (t, x) (fun _ => (1, (0 : X))) := by
   let L : ℝ →L[ℝ] (ℝ × X) := ContinuousLinearMap.inl ℝ ℝ X
   let g : (ℝ × X) → V := fun z => f (z + (0, x))
   have hg : ContDiff ℝ ∞ g := hf.comp (contDiff_id.add contDiff_const)
-  have heq : (fun s : ℝ => f (s, x)) = g ∘ L := by
-    funext s
-    simp [g, L]
-  rw [heq, iteratedDeriv_eq_iteratedFDeriv,
+  rw [(show (fun s => f (s, x)) = g ∘ L by
+      funext s
+      simp [g, L]), iteratedDeriv_eq_iteratedFDeriv,
     L.iteratedFDeriv_comp_right hg t (nat_le_infty k)]
   change iteratedFDeriv ℝ k (fun z => f (z + (0, x))) (t, 0)
-    (fun _ : Fin k => (1, (0 : X))) = _
+    (fun _ => (1, (0 : X))) = _
   rw [iteratedFDeriv_comp_add_right]
   simp
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- All prescribed time jets hold as equalities of smooth spatial functions. -/
-theorem extension_time_jets (k : ℕ) (x : X) :
-    iteratedDeriv k (fun t : ℝ => extension a ha (t, x)) 0 = a k x := by
+theorem extension_time_jets k x :
+    iteratedDeriv k (fun t => extension a ha (t, x)) 0 = a k x := by
   rw [time_iteratedDeriv (extension_contDiff a ha), extension_iteratedFDeriv,
     ContinuousMultilinearMap.tsum_eval (derivatives_summable a ha k (0, x))]
-  have hterm (j : ℕ) :
-      iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) (0, x)
-        (fun _ : Fin k => (1, (0 : X))) = if k = j then a j x else 0 := by
-    rw [← time_iteratedDeriv (term_contDiff (ha j) (scale a ha j) j)]
-    exact BorelExtension.iteratedDeriv_term_zero (scale a ha j) j k (a j x)
-  simp only [hterm]
+  simp only [(fun j ↦ show iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) (0, x)
+        (fun _ => (1, (0 : X))) = if k = j then a j x else 0 by
+      rw [← time_iteratedDeriv (term_contDiff (ha j) (scale a ha j) j)]
+      exact BorelExtension.iteratedDeriv_term_zero (scale a ha j) j k (a j x))]
   rw [tsum_eq_single k]
   · simp
   · intro j hj
     simp [Ne.symm hj]
 
 omit [CompleteSpace V] in
-theorem extension_zero_of_one_le_abs {z : ℝ × X} (hz : 1 ≤ |z.1|) : extension a ha z = 0 := by
+theorem extension_zero_of_one_le_abs {z} (hz : 1 ≤ |z.1|) : extension a ha z = 0 := by
   calc
-    extension a ha z = ∑' _ : ℕ, (0 : V) := by
+    extension a ha z = ∑' _, (0 : V) := by
       apply tsum_congr
       intro j
-      have harg : 1 ≤ |(scale a ha j : ℝ) * z.1| := by
-        rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-        exact one_le_mul_of_one_le_of_one_le (scale_ge_one a ha j) hz
-      simp only [term, BorelExtension.term,
-        SmoothCutoffs.cutoff_zero_of_one_le_abs harg, zero_smul]
+      simp [term, BorelExtension.term,
+        SmoothCutoffs.cutoff_zero_of_one_le_abs (show 1 ≤ |(scale a ha j : ℝ) * z.1| by
+            rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+            exact one_le_mul_of_one_le_of_one_le (scale_ge_one a ha j) hz), zero_smul]
     _ = 0 := tsum_zero
 
 omit [CompleteSpace V] in
 /-- Spatial periods of every coefficient pass to the same actual series. -/
-theorem extension_add_period (p : X) (hp : ∀ j x, a j (x + p) = a j x)
-    (t : ℝ) (x : X) : extension a ha (t, x + p) = extension a ha (t, x) := by
+theorem extension_add_period p (hp : ∀ j x, a j (x + p) = a j x)
+    t x : extension a ha (t, x + p) = extension a ha (t, x) := by
   apply tsum_congr
   intro j
-  simp only [term, hp]
+  simp [term, hp]
 
 def rightExtension (T : ℝ) (z : ℝ × X) : V := extension a ha (z.1 - T, z.2)
 
-theorem rightExtension_contDiff (T : ℝ) : ContDiff ℝ ∞ (rightExtension a ha T) :=
+theorem rightExtension_contDiff T : ContDiff ℝ ∞ (rightExtension a ha T) :=
   (extension_contDiff a ha).comp ((contDiff_fst.sub contDiff_const).prodMk contDiff_snd)
 
-theorem rightExtension_time_jets (T : ℝ) (k : ℕ) (x : X) :
-    iteratedDeriv k (fun t : ℝ => rightExtension a ha T (t, x)) T = a k x := by
+theorem rightExtension_time_jets T k x :
+    iteratedDeriv k (fun t => rightExtension a ha T (t, x)) T = a k x := by
   have h := congrFun (iteratedDeriv_comp_add_const k
-    (fun t : ℝ => extension a ha (t, x)) (-T)) T
-  simp only [add_neg_cancel] at h
-  simpa only [rightExtension, sub_eq_add_neg] using h.trans (extension_time_jets a ha k x)
+    (fun t => extension a ha (t, x)) (-T)) T
+  simp [add_neg_cancel] at h
+  simpa [rightExtension, sub_eq_add_neg] using h.trans (extension_time_jets a ha k x)
 
-theorem rightExtension_right_jets (T : ℝ) (k : ℕ) (x : X) :
-    iteratedDerivWithin k (fun t : ℝ => rightExtension a ha T (t, x)) (Ici T) T = a k x := by
-  have hs : ContDiff ℝ ∞ (fun t : ℝ => rightExtension a ha T (t, x)) :=
+theorem rightExtension_right_jets T k x :
+    iteratedDerivWithin k (fun t => rightExtension a ha T (t, x)) (Ici T) T = a k x := by
+  have hs : ContDiff ℝ ∞ (fun t => rightExtension a ha T (t, x)) :=
     (rightExtension_contDiff a ha T).comp (contDiff_id.prodMk contDiff_const)
   rw [iteratedDerivWithin_eq_iteratedFDerivWithin,
     iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Ici T)
-      (hs.of_le (nat_le_infty k)).contDiffAt (mem_Ici.mpr le_rfl)]
+      (hs.of_le (nat_le_infty k)).contDiffAt (mem_Ici.2 le_rfl)]
   exact rightExtension_time_jets a ha T k x
 
 omit [CompleteSpace V] in
-theorem rightExtension_add_period (T : ℝ) (p : X) (hp : ∀ j x, a j (x + p) = a j x)
-    (t : ℝ) (x : X) : rightExtension a ha T (t, x + p) = rightExtension a ha T (t, x) :=
+theorem rightExtension_add_period T p (hp : ∀ j x, a j (x + p) = a j x)
+    t x : rightExtension a ha T (t, x + p) = rightExtension a ha T (t, x) :=
   extension_add_period a ha p hp (t - T) x
 
 omit [CompleteSpace V] in
-theorem rightExtension_zero_from (T : ℝ) {t : ℝ} (ht : T + 1 ≤ t) (x : X) :
+theorem rightExtension_zero_from T {t} (ht : T + 1 ≤ t) x :
     rightExtension a ha T (t, x) = 0 := by
   apply extension_zero_of_one_le_abs
   exact (show 1 ≤ t - T by linarith).trans (le_abs_self _)

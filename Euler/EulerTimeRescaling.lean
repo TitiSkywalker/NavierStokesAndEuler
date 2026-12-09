@@ -30,7 +30,7 @@ def coordinates (ε : ℝ) : (ℝ × E) →L[ℝ] (ℝ × E) :=
   ((ε⁻¹ • ContinuousLinearMap.id ℝ ℝ).comp (fst ℝ ℝ E)).prod (snd ℝ ℝ E)
 
 omit [CompleteSpace E] in
-@[simp] theorem coordinates_apply (ε : ℝ) (q : ℝ × E) :
+@[simp] theorem coordinates_apply ε (q : ℝ × E) :
     coordinates ε q=(ε⁻¹*q.1,q.2) := rfl
 
 def velocity (ε : ℝ) (u : ℝ × E → E) (q : ℝ × E) : E :=
@@ -40,13 +40,13 @@ def pressure (ε : ℝ) (p : ℝ × E → ℝ) (q : ℝ × E) : ℝ :=
   (ε⁻¹)^2*p (coordinates ε q)
 
 omit [CompleteSpace E] in
-theorem velocity_hasFDerivAt (ε : ℝ) (u : ℝ × E → E) (q : ℝ × E)
+theorem velocity_hasFDerivAt ε u (q : ℝ × E)
     (hu : DifferentiableAt ℝ u (coordinates ε q)) :
     HasFDerivAt (velocity ε u)
       (ε⁻¹ • (fderiv ℝ u (coordinates ε q)).comp (coordinates ε)) q :=
   (hu.hasFDerivAt.comp q (coordinates (E := E) ε).hasFDerivAt).const_smul ε⁻¹
 
-theorem pressure_gradient (ε : ℝ) (p : ℝ × E → ℝ) (q : ℝ × E)
+theorem pressure_gradient ε p (q : ℝ × E)
     (hp : DifferentiableAt ℝ (fun y => p (ε⁻¹*q.1,y)) q.2) :
     gradient (fun y => pressure ε p (q.1,y)) q.2 =
       (ε⁻¹)^2 • gradient (fun y => p (ε⁻¹*q.1,y)) q.2 := by
@@ -58,7 +58,11 @@ theorem pressure_gradient (ε : ℝ) (p : ℝ × E → ℝ) (q : ℝ × E)
   rw [inner_gradient_left,real_inner_smul_left,inner_gradient_left,hs.fderiv]
   rfl
 
-theorem momentumResidual_eq (ε : ℝ) (u : ℝ × E → E) (p : ℝ × E → ℝ) (q : ℝ × E)
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
+theorem momentumResidual_eq ε u p (q : ℝ × E)
     (hu : DifferentiableAt ℝ u (coordinates ε q))
     (hp : DifferentiableAt ℝ (fun y => p (ε⁻¹*q.1,y)) q.2) :
     momentumResidual (velocity ε u) (pressure ε p) q =
@@ -66,13 +70,11 @@ theorem momentumResidual_eq (ε : ℝ) (u : ℝ × E → E) (p : ℝ × E → �
   unfold momentumResidual
   rw [(velocity_hasFDerivAt ε u q hu).fderiv,pressure_gradient ε p q hp]
   simp only [smul_apply,comp_apply]
-  have hd : coordinates ε ((1 : ℝ),velocity ε u q) =
-      ε⁻¹ • (1,u (coordinates ε q)) := by
-    simp only [coordinates_apply,velocity,Prod.smul_mk,smul_eq_mul]
-  rw [hd,map_smul,smul_smul,← pow_two,← smul_add]
+  rw [(show coordinates ε ((1 : ℝ),velocity ε u q) =
+      ε⁻¹ • (1,u (coordinates ε q)) by simp only [coordinates_apply,velocity,Prod.smul_mk,smul_eq_mul]),map_smul,smul_smul,← pow_two,← smul_add]
   rfl
 
-theorem momentumResidual_zero (ε : ℝ) (u : ℝ × E → E) (p : ℝ × E → ℝ) (q : ℝ × E)
+theorem momentumResidual_zero ε u p (q : ℝ × E)
     (hu : DifferentiableAt ℝ u (coordinates ε q))
     (hp : DifferentiableAt ℝ (fun y => p (ε⁻¹*q.1,y)) q.2)
     (he : momentumResidual u p (coordinates ε q)=0) :
@@ -80,19 +82,19 @@ theorem momentumResidual_zero (ε : ℝ) (u : ℝ × E → E) (p : ℝ × E → 
   rw [momentumResidual_eq ε u p q hu hp,he,smul_zero]
 
 omit [CompleteSpace E] in
-theorem spatial_derivative (ε : ℝ) (u : ℝ × E → E) (t : ℝ) (x : E)
+theorem spatial_derivative ε u t (x : E)
     (hu : DifferentiableAt ℝ (fun y => u (ε⁻¹*t,y)) x) :
     fderiv ℝ (fun y => velocity ε u (t,y)) x =
       ε⁻¹ • fderiv ℝ (fun y => u (ε⁻¹*t,y)) x :=
-  (hu.hasFDerivAt.const_smul ε⁻¹).fderiv
+  fderiv_fun_const_smul hu ε⁻¹
 
 def timeMap (ε : ℝ) (hε : 0 < ε) : C(Icc (0 : ℝ) ε,Icc (0 : ℝ) 1) where
-  toFun t := ⟨t/ε,div_nonneg t.property.1 hε.le,(div_le_one hε).mpr t.property.2⟩
+  toFun t := ⟨t/ε,div_nonneg t.property.1 hε.le,(div_le_one hε).2 t.property.2⟩
   continuous_toFun := (continuous_subtype_val.div_const ε).subtype_mk _
 
-theorem scaled_time_interior (ε : ℝ) (hε : 0 < ε) (t : ℝ) (ht : t ∈ Ioo 0 ε) :
+theorem scaled_time_interior ε (hε : 0 < ε) t (ht : t ∈ Ioo 0 ε) :
     ε⁻¹*t ∈ Ioo (0 : ℝ) 1 := by
   rw [mul_comm,← div_eq_mul_inv]
-  exact ⟨div_pos ht.1 hε,(div_lt_one hε).mpr ht.2⟩
+  exact ⟨div_pos ht.1 hε,(div_lt_one hε).2 ht.2⟩
 
 end EulerTimeRescaling

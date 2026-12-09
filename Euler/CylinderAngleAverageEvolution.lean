@@ -36,7 +36,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
   (S : Set Space) (hS : MeasurableSet S)
 
-theorem supportedAverage_operator (A : Space →ᵇ E →L[ℝ] F) (u : Supported P E S hS) :
+theorem supportedAverage_operator (A : Space →ᵇ E →L[ℝ] F) u :
     supportedAverage P S hS (supportedOperatorMap P S hS A u) =
       supportedOperatorMap P S hS A (supportedAverage P S hS u) := by
   apply Subtype.ext
@@ -61,7 +61,7 @@ def supportedPathAverage : C(K,Supported P V S hS) →L[ℝ] C(K,Supported P V S
   (supportedAverage P S hS).compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem supportedPathAverage_apply (p : C(K,Supported P V S hS)) (t : K) :
+@[simp] theorem supportedPathAverage_apply (p : C(K,Supported P V S hS)) t :
     supportedPathAverage P S hS p t = supportedAverage P S hS (p t) := rfl
 
 end Paths
@@ -74,40 +74,35 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
   (U : Evolution T hT (liftedOperatorPath P S hS T B))
 
 /-- Averaging the genuine forced solution equals solving with averaged data. -/
-theorem solution_average (f : C(Icc (0 : ℝ) T,Supported P V S hS)) (a₀ : Supported P V S hS) :
+theorem solution_average (f : C(Icc (0 : ℝ) T,Supported P V S hS)) a₀ :
     supportedPathAverage P S hS (U.solution f a₀) =
       U.solution (supportedPathAverage P S hS f) (supportedAverage P S hS a₀) := by
   apply (U.solution_map U (supportedAverage P S hS) _ f a₀).symm
   intro t u
   change liftedOperator P S hS (B t) (supportedAverage P S hS u) =
     supportedAverage P S hS (liftedOperator P S hS (B t) u)
-  rw [← supportedOperator_eq_square]
+  simp only [← supportedOperator_eq_square]
   exact (supportedAverage_operator P S hS (B t) u).symm
 
 /-- Zero mean of the data propagates by the proved uniqueness of the actual ODE. -/
 theorem solution_average_zero (f : C(Icc (0 : ℝ) T,Supported P V S hS))
-    (a₀ : Supported P V S hS)
+    a₀
     (hf : ∀ t, supportedAverage P S hS (f t) = 0)
-    (ha₀ : supportedAverage P S hS a₀ = 0) (t : Icc (0 : ℝ) T) :
+    (ha₀ : supportedAverage P S hS a₀ = 0) t :
     supportedAverage P S hS (U.solution f a₀ t) = 0 := by
-  have hfp : supportedPathAverage P S hS f = 0 := by
-    apply ContinuousMap.ext
-    exact hf
   have he := solution_average P S hS T hT B U f a₀
-  have hz : U.solution 0 0 = 0 := by
-    rw [U.solution_eq_operators, map_zero, map_zero, add_zero]
-  rw [hfp, ha₀, hz] at he
-  exact congrArg (fun p : C(Icc (0 : ℝ) T,Supported P V S hS) => p t) he
+  rw [(show supportedPathAverage P S hS f = 0 by
+      apply ContinuousMap.ext
+      exact hf), ha₀, (show U.solution 0 0 = 0 by rw [U.solution_eq_operators, map_zero, map_zero, add_zero])] at he
+  exact congrArg (fun p => p t) he
 
 /-- The same theorem in the ordinary cylinder L² space used by the classical representatives. -/
 theorem solution_full_average_zero (f : C(Icc (0 : ℝ) T,Supported P V S hS))
     (a₀ : Supported P V S hS)
     (hf : ∀ t, average P (f t : CylinderL2 P V) = 0)
-    (ha₀ : average P (a₀ : CylinderL2 P V) = 0) (t : Icc (0 : ℝ) T) :
-    average P (U.solution f a₀ t : CylinderL2 P V) = 0 := by
-  have hs := solution_average_zero P S hS T hT B U f a₀
-    (fun s => Subtype.ext (hf s)) (Subtype.ext ha₀) t
-  exact congrArg (fun u : Supported P V S hS => (u : CylinderL2 P V)) hs
+    (ha₀ : average P (a₀ : CylinderL2 P V) = 0) t :
+    average P (U.solution f a₀ t : CylinderL2 P V) = 0 := congrArg (fun u : Supported P V S hS => (u : CylinderL2 P V)) (solution_average_zero P S hS T hT B U f a₀
+      (fun s => Subtype.ext (hf s)) (Subtype.ext ha₀) t)
 
 end Evolution
 end EulerCylinderAngleAverage

@@ -27,28 +27,28 @@ open MeasureTheory Set EulerTimeLp EulerVolterraConvolution
 open scoped Topology
 
 /-- Integration preserves a finite quadratic norm comparison between bounded spatial observations. -/
-theorem pathLp_quadratic_bound {X Y Z I : Type*} [Fintype I]
+theorem pathLp_quadratic_bound {X Y Z I} [Fintype I]
     [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (A : X →L[ℝ] Y) (B : I → X →L[ℝ] Z)
     (hb : ∀ x, ‖x‖^2 ≤ ‖A x‖^2 + ∑ i, ‖B i x‖^2)
-    (T : ℝ) (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) :
+    T hT u :
     ‖pathLp T hT u‖^2 ≤ ‖pathLp T hT (A.compLeftContinuous ℝ (Icc (0 : ℝ) T) u)‖^2 +
       ∑ i, ‖pathLp T hT ((B i).compLeftContinuous ℝ (Icc (0 : ℝ) T) u)‖^2 := by
   have hu := extendPath_continuous T hT u
   have hA : Continuous (fun t => ‖A (extendPath T hT u t)‖^2) := (A.continuous.comp hu).norm.pow 2
   have hB : ∀ i, Continuous (fun t => ‖B i (extendPath T hT u t)‖^2) :=
     fun i => ((B i).continuous.comp hu).norm.pow 2
-  have hsum : Continuous (fun t => ∑ i, ‖B i (extendPath T hT u t)‖^2) := continuous_finsetSum _ (fun i _ => hB i)
+  have hC : Continuous (fun t => ∑ i, ‖B i (extendPath T hT u t)‖^2) := continuous_finsetSum _ (fun i _ => hB i)
   have h := intervalIntegral.integral_mono_on hT ((hu.norm.pow 2).intervalIntegrable (μ := volume) 0 T)
-    ((hA.add hsum).intervalIntegrable (μ := volume) 0 T) (fun t _ => hb (extendPath T hT u t))
+    ((hA.add hC).intervalIntegrable (μ := volume) 0 T) (fun t _ => hb (extendPath T hT u t))
   change (∫ t in (0 : ℝ)..T, ‖extendPath T hT u t‖^2) ≤
     ∫ t in (0 : ℝ)..T, ‖A (extendPath T hT u t)‖^2 + ∑ i, ‖B i (extendPath T hT u t)‖^2 at h
   rw [intervalIntegral.integral_add (hA.intervalIntegrable (μ := volume) 0 T)
-    (hsum.intervalIntegrable (μ := volume) 0 T),
+    (hC.intervalIntegrable (μ := volume) 0 T),
     intervalIntegral.integral_finsetSum (fun i _ => (hB i).intervalIntegrable (μ := volume) 0 T)] at h
-  simp only [pathLp_norm_sq]
+  simp [pathLp_norm_sq]
   exact h
 
 end EulerTopBlockTimeNorm

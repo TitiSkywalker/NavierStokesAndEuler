@@ -92,15 +92,12 @@ theorem solution_integral (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) :
     U.solution f a₀ = (ContinuousLinearMap.const ℝ (Icc (0 : ℝ) T)) a₀ +
       integral T hT (multiplier B (U.solution f a₀) + f) := by
   ext t
-  have hd : ∀ s : Icc (0 : ℝ) T,
-      HasDerivWithinAt (U.solutionReal f a₀)
-        ((multiplier B (U.solution f a₀) + f) s) (Icc (0 : ℝ) T) s :=
-    U.solution_derivative f a₀
-  have he := eq_initial_add_integral T hT (multiplier B (U.solution f a₀) + f)
-    (U.solutionReal f a₀) hd t
   have h₀ : U.solutionReal f a₀ 0 = a₀ := U.solution_initial f a₀
   change U.solutionReal f a₀ t = a₀ + integral T hT (multiplier B (U.solution f a₀) + f) t
-  simpa only [h₀] using he
+  simpa only [h₀] using (eq_initial_add_integral T hT (multiplier B (U.solution f a₀) + f)
+      (U.solutionReal f a₀) (U.solution_derivative f a₀ : ∀ s : Icc (0 : ℝ) T,
+        HasDerivWithinAt (U.solutionReal f a₀)
+          ((multiplier B (U.solution f a₀) + f) s) (Icc (0 : ℝ) T) s) t)
 
 end Evolution
 
@@ -121,41 +118,36 @@ def volterraInverse : C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E) :=
 theorem volterra_operator_inverse (h : C(Icc (0 : ℝ) T,E)) :
     volterraOperator T hT B (U.volterraInverse h) = h := by
   let w := U.solution (multiplier B h) 0
-  have hw : w = integral T hT (multiplier B w + multiplier B h) := by
-    simpa only [map_zero, zero_add] using U.solution_integral (multiplier B h) 0
   change h + U.forcingOperator (multiplier B h) -
     integral T hT (multiplier B (h + U.forcingOperator (multiplier B h))) = h
   rw [U.forcingOperator_eq]
   change h + w - integral T hT (multiplier B (h+w)) = h
-  rw [map_add, add_comm (multiplier B h), ← hw]
+  rw [map_add, add_comm (multiplier B h), ← (show w = integral T hT (multiplier B w + multiplier B h) by simpa only [map_zero, zero_add] using U.solution_integral (multiplier B h) 0)]
   exact add_sub_cancel_right h w
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 include U in
 /-- The homogeneous Volterra equation has only its zero solution. -/
 theorem volterraOperator_injective : Function.Injective (volterraOperator T hT B) := by
-  have hker : ∀ h, volterraOperator T hT B h = 0 → h = 0 := by
-    intro h hh
-    have he : h = integral T hT (multiplier B h) := sub_eq_zero.mp hh
-    have hd : ∀ t : Icc (0 : ℝ) T,
-        HasDerivWithinAt (extendPath T hT h)
-          (B t (extendPath T hT h t) + (0 : C(Icc (0 : ℝ) T,E)) t) (Icc (0 : ℝ) T) t := by
-      intro t
-      have hp := integral_hasDerivWithinAt T hT (multiplier B h) t
-      rw [← he] at hp
-      simpa only [extendPath, projIcc_of_mem hT t.property, ContinuousMap.zero_apply,
-        add_zero, multiplier_apply] using hp
-    have h₀ : extendPath T hT h 0 = 0 := by
-      rw [he]
-      simpa only [extendPath, projIcc_of_mem hT (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩)] using
-        integral_initial T hT (multiplier B h)
-    have hz : U.solution (0 : C(Icc (0 : ℝ) T,E)) 0 = 0 := by
-      rw [← U.forcingOperator_eq, map_zero]
-    ext t
-    have hu := U.solution_unique 0 0 (extendPath T hT h) hd h₀ t
-    simpa only [extendPath, projIcc_of_mem hT t.property, hz, ContinuousMap.zero_apply] using hu
   intro u v huv
-  have hz : volterraOperator T hT B (u-v) = 0 := by rw [map_sub, huv, sub_self]
-  exact sub_eq_zero.mp (hker (u-v) hz)
+  exact sub_eq_zero.1 ((show ∀ h, volterraOperator T hT B h = 0 → h = 0 by
+      intro h hh
+      have he : h = integral T hT (multiplier B h) := sub_eq_zero.1 hh
+      ext t
+      simpa only [extendPath, projIcc_of_mem hT t.property, (show U.solution (0 : C(Icc (0 : ℝ) T,E)) 0 = 0 by rw [← U.forcingOperator_eq, map_zero]), ContinuousMap.zero_apply] using (U.solution_unique 0 0 (extendPath T hT h) (show ∀ t : Icc (0 : ℝ) T,
+          HasDerivWithinAt (extendPath T hT h)
+            (B t (extendPath T hT h t) + (0 : C(Icc (0 : ℝ) T,E)) t) (Icc (0 : ℝ) T) t by
+          intro t
+          have hp := integral_hasDerivWithinAt T hT (multiplier B h) t
+          rw [← he] at hp
+          simpa only [extendPath, projIcc_of_mem hT t.property, ContinuousMap.zero_apply,
+            add_zero, multiplier_apply] using hp) (show extendPath T hT h 0 = 0 by
+          rw [he]
+          simpa only [extendPath, projIcc_of_mem hT (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩)] using
+            integral_initial T hT (multiplier B h)) t)) (u-v) (show volterraOperator T hT B (u-v) = 0 by rw [map_sub, huv, sub_self]))
 
 /-- The constructed inverse is also a left inverse. -/
 theorem volterra_inverse_operator (h : C(Icc (0 : ℝ) T,E)) :

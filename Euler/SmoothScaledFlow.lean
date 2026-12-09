@@ -46,18 +46,14 @@ theorem scaled_flow_eq (hell : ell ≠ 0) (s t : ℝ) (x : E) :
     (flowData T hT (scaledCoefficient T A ell)).flow s t x =
       ell • (flowData T hT A).flow s t (ell⁻¹ • x) := by
   let V := flowData T hT (scaledCoefficient T A ell)
-  have hd (r : ℝ) : HasDerivAt (fun q => ell • (flowData T hT A).flow s q (ell⁻¹ • x))
-      (V.velocity r (ell • (flowData T hT A).flow s r (ell⁻¹ • x))) r := by
-    have h := ((flowData T hT A).flow_hasDerivAt s r (ell⁻¹ • x)).const_smul ell
-    convert h using 1
-    · rfl
-    · change ell • A.field (projIcc 0 T hT r)
-        (ell⁻¹ • (ell • (flowData T hT A).flow s r (ell⁻¹ • x))) = _
-      simp only [smul_smul,inv_mul_cancel₀ hell,one_smul]
-      rfl
-  have hi : ell • (flowData T hT A).flow s s (ell⁻¹ • x) = x := by
-    simp only [EulerBoundedLipschitzFlow.Data.flow_initial,smul_smul,mul_inv_cancel₀ hell,one_smul]
-  exact (congrFun (V.flow_unique s x _ hd hi) t).symm
+  exact (congrFun (V.flow_unique s x _ (fun (r : ℝ) ↦ show HasDerivAt (fun q => ell • (flowData T hT A).flow s q (ell⁻¹ • x))
+      (V.velocity r (ell • (flowData T hT A).flow s r (ell⁻¹ • x))) r by
+      convert (((flowData T hT A).flow_hasDerivAt s r (ell⁻¹ • x)).const_smul ell) using 1
+      · rfl
+      · change ell • A.field (projIcc 0 T hT r)
+          (ell⁻¹ • (ell • (flowData T hT A).flow s r (ell⁻¹ • x))) = _
+        simp only [smul_smul,inv_mul_cancel₀ hell,one_smul]
+        rfl) (show ell • (flowData T hT A).flow s s (ell⁻¹ • x) = x by simp only [EulerBoundedLipschitzFlow.Data.flow_initial,smul_smul,mul_inv_cancel₀ hell,one_smul])) t).symm
 
 theorem scaled_displacement_eq (hell : ell ≠ 0) (t : Icc (0 : ℝ) T) (x : E) :
     displacement T hT (scaledCoefficient T A ell) t x =

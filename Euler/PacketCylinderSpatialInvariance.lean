@@ -40,7 +40,7 @@ theorem zero : AngleIndependentJet (fun _ => (0 : VectorJet)) where
   spatial _ _ := rfl
   angular _ := rfl
 
-theorem add {J K : ℝ → VectorJet} (hJ : AngleIndependentJet J) (hK : AngleIndependentJet K) :
+theorem add {J K} (hJ : AngleIndependentJet J) (hK : AngleIndependentJet K) :
     AngleIndependentJet (fun θ => J θ+K θ) where
   value θ := by
     change (J θ).1+(K θ).1 = (J 0).1+(K 0).1
@@ -57,20 +57,17 @@ end AngleIndependentJet
 
 variable {P T : ℝ} [Fact (0 < P)] {raw : VectorField}
 
-theorem raw_fderiv_zero_outside (S : Set Space) (hS : IsClosed S)
-    (h : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, raw (t,(x,θ)) = 0)
-    (t : Icc (0 : ℝ) T) (x : Space) (hx : x ∉ S) (θ : ℝ) :
-    fderiv ℝ (fun y : Space × ℝ => raw (t,y)) (x,θ) = 0 := by
-  have hn : {y : Space × ℝ | y.1 ∉ S} ∈ 𝓝 (x,θ) :=
-    (hS.isOpen_compl.preimage continuous_fst).mem_nhds hx
-  have he : (fun y : Space × ℝ => raw (t,y)) =ᶠ[𝓝 (x,θ)] fun _ => (0 : Space) := by
-    filter_upwards [hn] with y hy
-    exact h t y.1 hy y.2
-  simpa only [fderiv_const_apply] using he.fderiv_eq (𝕜 := ℝ)
+theorem raw_fderiv_zero_outside S (hS : IsClosed S)
+    (h : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, raw (t,(x,θ)) = 0)
+    (t : Icc (0 : ℝ) T) x (hx : x ∉ S) θ :
+    fderiv ℝ (fun y => raw (t,y)) (x,θ) = 0 := by
+  simpa [fderiv_const_apply] using (show (fun y => raw (t,y)) =ᶠ[𝓝 (x,θ)] fun _ => (0 : Space) by
+      filter_upwards [((hS.isOpen_compl.preimage continuous_fst).mem_nhds hx : {y | y.1 ∉ S} ∈ 𝓝 (x,θ))] with y hy
+      exact h t y.1 hy y.2).fderiv_eq (𝕜 := ℝ)
 
-theorem slicedJet_angleIndependent_of_support (s : Set ℝ) (S : Set Space) (hS : IsClosed S)
-    (h : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, raw (t,(x,θ)) = 0)
-    (t : Icc (0 : ℝ) T) (x : Space) (hx : x ∉ S) :
+theorem slicedJet_angleIndependent_of_support s S (hS : IsClosed S)
+    (h : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, raw (t,(x,θ)) = 0)
+    (t : Icc (0 : ℝ) T) x (hx : x ∉ S) :
     AngleIndependentJet (fun θ => slicedJet s raw (t,(x,θ))) where
   value θ := by
     change raw (t,(x,θ)) = raw (t,(x,0))
@@ -83,21 +80,16 @@ theorem slicedJet_angleIndependent_of_support (s : Set ℝ) (S : Set Space) (hS 
 
 theorem Field.raw_fderiv_of_angleIndependent (G : Field P T raw)
     (h : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(x,θ)) = raw (t,(x,0)))
-    (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) :
-    fderiv ℝ (fun y : Space × ℝ => raw (t,y)) (x,θ) =
-      (fderiv ℝ (fun y : Space => raw (t,(y,0))) x).comp (ContinuousLinearMap.fst ℝ Space ℝ) := by
-  have hg : ContDiff ℝ ∞ (fun y : Space => raw (t,(y,0))) :=
-    (G.raw_smooth t).comp (contDiff_id.prodMk contDiff_const)
-  have hd := (hg.differentiable (by simp) x).hasFDerivAt.comp (x,θ)
-    (ContinuousLinearMap.fst ℝ Space ℝ).hasFDerivAt
-  have he : (fun y : Space × ℝ => raw (t,y)) = fun y => raw (t,(y.1,0)) :=
-    funext (fun y => h t y.1 y.2)
-  rw [he]
-  exact hd.fderiv
+    (t : Icc (0 : ℝ) T) x θ :
+    fderiv ℝ (fun y => raw (t,y)) (x,θ) =
+      (fderiv ℝ (fun y => raw (t,(y,0))) x).comp (fst ℝ Space ℝ) := by
+  rw [(funext (fun y => h t y.1 y.2) : (fun y => raw (t,y)) = fun y => raw (t,(y.1,0)))]
+  exact ((((G.raw_smooth t).comp (contDiff_id.prodMk contDiff_const) : ContDiff ℝ ∞ (fun y => raw (t,(y,0)))).differentiable (by simp) x).hasFDerivAt.comp (x,θ)
+      (fst ℝ Space ℝ).hasFDerivAt).fderiv
 
-theorem Field.slicedJet_angleIndependent (G : Field P T raw) (s : Set ℝ)
+theorem Field.slicedJet_angleIndependent (G : Field P T raw) s
     (h : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(x,θ)) = raw (t,(x,0)))
-    (t : Icc (0 : ℝ) T) (x : Space) :
+    (t : Icc (0 : ℝ) T) x :
     AngleIndependentJet (fun θ => slicedJet s raw (t,(x,θ))) where
   value θ := h t x θ
   spatial θ v := by
@@ -105,7 +97,7 @@ theorem Field.slicedJet_angleIndependent (G : Field P T raw) (s : Set ℝ)
       G.raw_fderiv_of_angleIndependent h t x 0]
   angular θ := by
     rw [slicedJet_angle,G.raw_fderiv_of_angleIndependent h t x θ]
-    change (fderiv ℝ (fun y : Space => raw (t,(y,0))) x) 0 = 0
+    change (fderiv ℝ (fun y => raw (t,(y,0))) x) 0 = 0
     exact map_zero _
 
 end EulerPacketCylinderField

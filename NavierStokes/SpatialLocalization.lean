@@ -53,12 +53,12 @@ open AxisymmetricFields (projection)
 open scoped ContDiff Topology
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
+  le_of_inf_eq rfl
 
 /-- Squared distance to the symmetry axis, with no square-root singularity. -/
 noncomputable def radialSquare (x : Space) : ℝ := (x 0) ^ 2 + (x 1) ^ 2
 
-theorem radialSquare_nonneg (x : Space) : 0 ≤ radialSquare x :=
+theorem radialSquare_nonneg x : 0 ≤ radialSquare x :=
   add_nonneg (sq_nonneg _) (sq_nonneg _)
 
 theorem radialSquare_contDiff : ContDiff ℝ ∞ radialSquare :=
@@ -99,24 +99,18 @@ theorem isCompact_supportCylinder : IsCompact supportCylinder := by
 
 theorem spatialCutoff_support_subset : Function.support spatialCutoff ⊆ supportCylinder := by
   intro x hx
-  have hprod : SmoothCutoffs.cutoff (16 * radialSquare x) *
+  have hA : SmoothCutoffs.cutoff (16 * radialSquare x) *
       SmoothCutoffs.cutoff (4 * x 2) ≠ 0 := hx
-  have hr : 16 * radialSquare x < 1 := by
-    by_contra h
-    exact (mul_ne_zero_iff.mp hprod).1
-      (SmoothCutoffs.cutoff_zero_of_one_le (le_of_not_gt h))
-  have hz : |4 * x 2| < 1 := by
-    by_contra h
-    exact (mul_ne_zero_iff.mp hprod).2
-      (SmoothCutoffs.cutoff_zero_of_one_le_abs (le_of_not_gt h))
-  simp only [abs_mul, abs_of_pos (show (0 : ℝ) < 4 by norm_num)] at hz
+  have hr : 16 * radialSquare x < 1 := by grind [SmoothCutoffs.cutoff_zero_of_one_le, le_of_not_gt]
+  have hz : |4 * x 2| < 1 := by grind [SmoothCutoffs.cutoff_zero_of_one_le_abs, le_of_not_gt]
+  simp [abs_mul, abs_of_pos (show (0 : ℝ) < 4 by norm_num)] at hz
   exact ⟨by linarith, by linarith⟩
 
 theorem spatialCutoff_tsupport_subset : tsupport spatialCutoff ⊆ supportCylinder :=
   closure_minimal spatialCutoff_support_subset isClosed_supportCylinder
 
-theorem supportCylinder_coordinate_bound {x : Space} (hx : x ∈ supportCylinder)
-    (i : Fin 3) : |x i| ≤ 1 / 4 := by
+theorem supportCylinder_coordinate_bound {x} (hx : x ∈ supportCylinder)
+    i : |x i| ≤ 1 / 4 := by
   have hr := hx.1
   change (x 0) ^ 2 + (x 1) ^ 2 ≤ 1 / 16 at hr
   fin_cases i
@@ -135,32 +129,24 @@ theorem supportCylinder_coordinate_bound {x : Space} (hx : x ∈ supportCylinder
 /-- An open cylinder on which the cutoff is identically one. -/
 noncomputable def plateau : Set Space := {x | radialSquare x < 1 / 32 ∧ |x 2| < 1 / 8}
 
-theorem isOpen_plateau : IsOpen plateau :=
-  (isOpen_lt radialSquare_contDiff.continuous continuous_const).inter
-    (isOpen_lt (projection 2).continuous.abs continuous_const)
-
 theorem zero_mem_plateau : (0 : Space) ∈ plateau := by
   norm_num [plateau, radialSquare]
 
-theorem spatialCutoff_eq_one {x : Space} (hx : x ∈ plateau) : spatialCutoff x = 1 := by
-  have hr : |16 * radialSquare x| ≤ 1 / 2 := by
-    rw [abs_of_nonneg (mul_nonneg (by norm_num) (radialSquare_nonneg x))]
-    linarith [hx.1]
-  have hz : |4 * x 2| ≤ 1 / 2 := by
-    rw [abs_mul, abs_of_pos (show (0 : ℝ) < 4 by norm_num)]
-    linarith [hx.2]
-  simp only [spatialCutoff, cutoffProfile, SmoothCutoffs.cutoff_one_of_abs_le hr,
-    SmoothCutoffs.cutoff_one_of_abs_le hz, one_mul]
-
-theorem spatialCutoff_eventually_one {x : Space} (hx : x ∈ plateau) :
+theorem spatialCutoff_eventually_one {x} (hx : x ∈ plateau) :
     spatialCutoff =ᶠ[𝓝 x] (fun _ => 1) := by
-  filter_upwards [isOpen_plateau.mem_nhds hx] with y hy
-  exact spatialCutoff_eq_one hy
+  filter_upwards [((isOpen_lt radialSquare_contDiff.continuous continuous_const).inter
+      (isOpen_lt (projection 2).continuous.abs continuous_const) : IsOpen plateau).mem_nhds hx] with y hy
+  exact (fun {x : Space} (hx : x ∈ plateau) ↦ show spatialCutoff x = 1 by
+      simp [spatialCutoff, cutoffProfile, SmoothCutoffs.cutoff_one_of_abs_le (show |16 * radialSquare x| ≤ 1 / 2 by
+          rw [abs_of_nonneg (mul_nonneg (by norm_num) (radialSquare_nonneg x))]
+          linarith [hx.1]),
+        SmoothCutoffs.cutoff_one_of_abs_le (show |4 * x 2| ≤ 1 / 2 by
+            rw [abs_mul, abs_of_pos (show (0 : ℝ) < 4 by norm_num)]
+            linarith [hx.2]), one_mul]) hy
 
 theorem plateau_subset_innerCube : plateau ⊆ PeriodicLocalization.innerCube (1 / 4) := by
   intro x hx i
-  have hb : x ∈ supportCylinder := ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  have := supportCylinder_coordinate_bound hb i
+  have := supportCylinder_coordinate_bound (⟨by linarith [hx.1], by linarith [hx.2]⟩ : x ∈ supportCylinder) i
   linarith
 
 /-- Multiplication of the actual Cartesian potential, before any curl. -/
@@ -173,23 +159,21 @@ noncomputable def cutPressure (p : PressureField) : PressureField :=
 noncomputable def cutVelocity (A : VelocityField) : VelocityField :=
   SpatialCurl.spatialCurl (cutPotential A)
 
-theorem cutPotential_supported (A : VelocityField) :
+theorem cutPotential_supported A :
     PeriodicLocalization.SupportedInCube (1 / 4) (cutPotential A) := by
   intro z hz i
-  have hc : spatialCutoff z.2 ≠ 0 := by
-    intro h
-    exact hz (by simp only [cutPotential, h, zero_smul])
-  exact supportCylinder_coordinate_bound (spatialCutoff_support_subset hc) i
+  exact supportCylinder_coordinate_bound (spatialCutoff_support_subset (show spatialCutoff z.2 ≠ 0 by
+      intro h
+      exact hz (by simp [cutPotential, h, zero_smul]))) i
 
-theorem cutPressure_supported (p : PressureField) :
+theorem cutPressure_supported p :
     PeriodicLocalization.SupportedInCube (1 / 4) (cutPressure p) := by
   intro z hz i
-  have hc : spatialCutoff z.2 ≠ 0 := by
-    intro h
-    exact hz (by simp only [cutPressure, h, zero_mul])
-  exact supportCylinder_coordinate_bound (spatialCutoff_support_subset hc) i
+  exact supportCylinder_coordinate_bound (spatialCutoff_support_subset (show spatialCutoff z.2 ≠ 0 by
+      intro h
+      exact hz (by simp [cutPressure, h, zero_mul]))) i
 
-theorem cutVelocity_tsupport (A : VelocityField) (t : ℝ) :
+theorem cutVelocity_tsupport A t :
     tsupport (fun x => cutVelocity A (t, x)) ⊆ supportCylinder :=
   (SpatialCurl.tsupport_curl_cutoff_subset spatialCutoff (fun x => A (t, x))).trans
     spatialCutoff_tsupport_subset
@@ -204,78 +188,68 @@ noncomputable def periodicVelocity (A : VelocityField) : VelocityField :=
 noncomputable def periodicPressure (p : PressureField) : PressureField :=
   PeriodicLocalization.periodize (cutPressure p)
 
-theorem periodicPotential_smoothOn {A : VelocityField} {times : Set ℝ}
+theorem periodicPotential_smoothOn {A : VelocityField} {times}
     (hA : ContDiffOn ℝ ∞ A (times ×ˢ (univ : Set Space))) :
     ContDiffOn ℝ ∞ (periodicPotential A) (times ×ˢ (univ : Set Space)) :=
   PeriodicLocalization.contDiffOn_periodize (cutPotential_supported A)
     ((spatialCutoff_contDiff.comp contDiff_snd).contDiffOn.smul hA)
 
-theorem periodicVelocity_smoothOn {A : VelocityField} {times : Set ℝ}
+theorem periodicVelocity_smoothOn {A : VelocityField} {times}
     (hA : ContDiffOn ℝ ∞ A (times ×ˢ (univ : Set Space))) :
     ContDiffOn ℝ ∞ (periodicVelocity A) (times ×ˢ (univ : Set Space)) :=
   SpatialCurl.contDiffOn_spatialCurl (periodicPotential_smoothOn hA) (by simp)
 
-theorem periodicPressure_smoothOn {p : PressureField} {times : Set ℝ}
+theorem periodicPressure_smoothOn {p : PressureField} {times}
     (hp : ContDiffOn ℝ ∞ p (times ×ˢ (univ : Set Space))) :
     ContDiffOn ℝ ∞ (periodicPressure p) (times ×ˢ (univ : Set Space)) :=
   PeriodicLocalization.contDiffOn_periodize (cutPressure_supported p)
     ((spatialCutoff_contDiff.comp contDiff_snd).contDiffOn.mul hp)
 
-theorem periodicPotential_periodic (A : VelocityField) (times : Set ℝ) :
-    UnitSpatialPeriodsOn times (periodicPotential A) :=
-  PeriodicLocalization.unitSpatialPeriodsOn_periodize (cutPotential A) times
+theorem periodicVelocity_periodic A times :
+    UnitSpatialPeriodsOn times (periodicVelocity A) := SpatialCurl.spatialCurl_periodic ((PeriodicLocalization.unitSpatialPeriodsOn_periodize (cutPotential A) times : UnitSpatialPeriodsOn times (periodicPotential A)))
 
-theorem periodicVelocity_periodic (A : VelocityField) (times : Set ℝ) :
-    UnitSpatialPeriodsOn times (periodicVelocity A) :=
-  SpatialCurl.spatialCurl_periodic (periodicPotential_periodic A times)
-
-theorem periodicPressure_periodic (p : PressureField) (times : Set ℝ) :
+theorem periodicPressure_periodic p times :
     UnitSpatialPeriodsOn times (periodicPressure p) :=
   PeriodicLocalization.unitSpatialPeriodsOn_periodize (cutPressure p) times
 
-theorem periodicVelocity_divergence_free {A : VelocityField} {times : Set ℝ}
-    (hA : ContDiffOn ℝ ∞ A (times ×ˢ (univ : Set Space))) {t : ℝ}
-    (ht : t ∈ times) (x : Space) : spatialDivergence (periodicVelocity A) t x = 0 :=
+theorem periodicVelocity_divergence_free {A : VelocityField} {times}
+    (hA : ContDiffOn ℝ ∞ A (times ×ˢ (univ : Set Space))) {t}
+    (ht : t ∈ times) x : spatialDivergence (periodicVelocity A) t x = 0 :=
   SpatialCurl.spatialDivergence_spatialCurl_on
     ((periodicPotential_smoothOn hA).of_le (nat_le_infty 2)) ht x
 
 /-- Throughout the central no-overlap cube, periodization agrees locally
 with the actual cut field, including its cutoff derivative terms. -/
-theorem periodicVelocity_eventuallyEq_cut (A : VelocityField) {z : SpaceTime}
+theorem periodicVelocity_eventuallyEq_cut A {z}
     (hz : z.2 ∈ PeriodicLocalization.innerCube (1 / 4)) :
     periodicVelocity A =ᶠ[𝓝 z] cutVelocity A :=
   SolenoidalDiagonal.spatialCurl_eventuallyEq
     (PeriodicLocalization.periodize_eventuallyEq (cutPotential_supported A) hz)
 
-theorem periodicPressure_eventuallyEq_cut (p : PressureField) {z : SpaceTime}
+theorem periodicPressure_eventuallyEq_cut p {z}
     (hz : z.2 ∈ PeriodicLocalization.innerCube (1 / 4)) :
     periodicPressure p =ᶠ[𝓝 z] cutPressure p :=
   PeriodicLocalization.periodize_eventuallyEq (cutPressure_supported p) hz
 
-theorem cutPotential_eventuallyEq (A : VelocityField) {z : SpaceTime}
+theorem cutPotential_eventuallyEq A {z}
     (hz : z.2 ∈ plateau) : cutPotential A =ᶠ[𝓝 z] A := by
   have he := (spatialCutoff_eventually_one hz).comp_tendsto continuous_snd.continuousAt
   filter_upwards [he] with w hw
   change spatialCutoff w.2 = 1 at hw
-  simp only [cutPotential, hw, one_smul]
+  simp [cutPotential, hw, one_smul]
 
-theorem cutPressure_eventuallyEq (p : PressureField) {z : SpaceTime}
+theorem cutPressure_eventuallyEq p {z}
     (hz : z.2 ∈ plateau) : cutPressure p =ᶠ[𝓝 z] p := by
-  have he := (spatialCutoff_eventually_one hz).comp_tendsto continuous_snd.continuousAt
-  filter_upwards [he] with w hw
+  filter_upwards [((spatialCutoff_eventually_one hz).comp_tendsto continuous_snd.continuousAt)] with w hw
   change spatialCutoff w.2 = 1 at hw
-  simp only [cutPressure, hw, one_mul]
+  simp [cutPressure, hw, one_mul]
 
-private theorem unbounded_of_origin_blowup {u : VelocityField}
-    (hu : Tendsto (fun t : ℝ => ‖u (t, 0)‖) (𝓝[<] 1) atTop) :
+private theorem unbounded_of_origin_blowup {u}
+    (hu : Tendsto (fun t => ‖u (t, 0)‖) (𝓝[<] 1) atTop) :
     SpeedUnboundedAtOne u := by
   intro M _ δ hδ
-  have hlow : Ioi (max 0 (1 - δ)) ∈ 𝓝[<] (1 : ℝ) :=
-    mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds (max_lt (by norm_num) (by linarith)))
-  have hlarge : ∀ᶠ t in 𝓝[<] (1 : ℝ), M < ‖u (t, 0)‖ :=
-    hu.eventually (eventually_gt_atTop M)
-  have hbefore : ∀ᶠ t in 𝓝[<] (1 : ℝ), t < 1 := self_mem_nhdsWithin
-  obtain ⟨t, ht, hMt, hlo⟩ := (hbefore.and (hlarge.and hlow)).exists
+  have hA : ∀ᶠ t in 𝓝[<] (1 : ℝ), t < 1 := self_mem_nhdsWithin
+  obtain ⟨t, ht, hMt, hlo⟩ := (hA.and ((hu.eventually (eventually_gt_atTop M) : ∀ᶠ t in 𝓝[<] (1 : ℝ), M < ‖u (t, 0)‖).and (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds (max_lt (by norm_num) (by linarith))) : Ioi (max 0 (1 - δ)) ∈ 𝓝[<] (1 : ℝ)))).exists
   exact ⟨t, 0, ⟨(le_max_left _ _).trans_lt hlo, ht⟩,
     (le_max_right _ _).trans_lt hlo, hMt⟩
 

@@ -40,23 +40,22 @@ noncomputable def representative [Zero E] (U : ι → Set D) (f : ι → D → E
   classical
   exact if h : ∃ i, x ∈ U i then f (Classical.choose h) x else 0
 
-theorem mem_domain_iff {U : ι → Set D} {x : D} : x ∈ domain U ↔ ∃ i, x ∈ U i :=
+theorem mem_domain_iff {U : ι → Set D} {x} : x ∈ domain U ↔ ∃ i, x ∈ U i :=
   mem_iUnion
 
-theorem representative_eq_of_mem [Zero E] {U : ι → Set D} {f : ι → D → E}
-    (hf : Compatible U f) {i : ι} {x : D} (hx : x ∈ U i) :
+theorem representative_eq_of_mem [Zero E] {U} {f : ι → D → E}
+    (hf : Compatible U f) {i} {x} (hx : x ∈ U i) :
     representative U f x = f i x := by
-  classical
   have h : ∃ j, x ∈ U j := ⟨i, hx⟩
-  simp only [representative, dite_eq_left h]
+  simp [representative, dite_eq_left h]
   exact hf (Classical.choose h) i ⟨Classical.choose_spec h, hx⟩
 
 section Topology
 
 variable [TopologicalSpace D]
 
-theorem representative_germ [Zero E] {U : ι → Set D} {f : ι → D → E}
-    (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f) {i : ι} {x : D} (hx : x ∈ U i) :
+theorem representative_germ [Zero E] {U} {f : ι → D → E}
+    (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f) {i} {x} (hx : x ∈ U i) :
     representative U f =ᶠ[𝓝 x] f i :=
   eventually_of_mem ((hU i).mem_nhds hx) (fun _ hy => representative_eq_of_mem hf hy)
 
@@ -68,30 +67,28 @@ variable [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   {U : ι → Set D} {f : ι → D → E}
 
-theorem representative_contDiffAt {n : WithTop ℕ∞}
-    (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f) {i : ι} {x : D} (hx : x ∈ U i)
+theorem representative_contDiffAt {n}
+    (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f) {i} {x} (hx : x ∈ U i)
     (hs : ContDiffOn ℝ n (f i) (U i)) : ContDiffAt ℝ n (representative U f) x :=
   (hs.contDiffAt ((hU i).mem_nhds hx)).congr_of_eventuallyEq (representative_germ hU hf hx)
 
-theorem representative_contDiffOn {n : WithTop ℕ∞}
+theorem representative_contDiffOn {n}
     (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f)
     (hs : ∀ i, ContDiffOn ℝ n (f i) (U i)) : ContDiffOn ℝ n (representative U f) (domain U) := by
   intro x hx
-  obtain ⟨i, hi⟩ := mem_domain_iff.mp hx
+  obtain ⟨i, hi⟩ := mem_domain_iff.1 hx
   exact (representative_contDiffAt hU hf hi (hs i)).contDiffWithinAt
 
 /-- The actual multilinear derivative tensors agree as functions near
 each valid point. No differentiability premise is needed for germ locality. -/
 theorem representative_iteratedFDeriv_germ (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f)
-    {i : ι} {x : D} (hx : x ∈ U i) (m : ℕ) :
+    {i} {x} (hx : x ∈ U i) m :
     iteratedFDeriv ℝ m (representative U f) =ᶠ[𝓝 x] iteratedFDeriv ℝ m (f i) := by
-  have he : representative U f =ᶠ[𝓝[univ] x] f i := by
-    simpa only [nhdsWithin_univ] using representative_germ hU hf hx
-  simpa only [nhdsWithin_univ, iteratedFDerivWithin_univ] using
-    he.iteratedFDerivWithin (𝕜 := ℝ) m
+  simpa [nhdsWithin_univ, iteratedFDerivWithin_univ] using
+    (show representative U f =ᶠ[𝓝[univ] x] f i by simpa [nhdsWithin_univ] using representative_germ hU hf hx).iteratedFDerivWithin (𝕜 := ℝ) m
 
 theorem representative_iteratedFDeriv_eq (hU : ∀ i, IsOpen (U i)) (hf : Compatible U f)
-    {i : ι} {x : D} (hx : x ∈ U i) (m : ℕ) :
+    {i} {x} (hx : x ∈ U i) m :
     iteratedFDeriv ℝ m (representative U f) x = iteratedFDeriv ℝ m (f i) x :=
   (representative_iteratedFDeriv_germ hU hf hx m).self_of_nhds
 

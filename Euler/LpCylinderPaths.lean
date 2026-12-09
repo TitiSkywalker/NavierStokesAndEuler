@@ -60,18 +60,18 @@ def projectPath : C(K,CylinderL2 period V) →L[ℝ] C(K,Supported period V S hS
   (projection (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS)).compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem includePath_apply (f : C(K,Supported period V S hS)) (t : K) :
+@[simp] theorem includePath_apply (f : C(K,Supported period V S hS)) t :
     includePath period S hS f t = (f t : CylinderL2 period V) := rfl
 
 omit [CompactSpace K] in
-@[simp] theorem projectPath_apply (f : C(K,CylinderL2 period V)) (t : K) :
+@[simp] theorem projectPath_apply (f : C(K,CylinderL2 period V)) t :
     projectPath period S hS f t = projection (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS) (f t) := rfl
 
 /-- Time-path inclusion is a contraction (indeed an isometry). -/
 theorem includePath_norm : ‖includePath (K := K) (V := V) period S hS‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro f
-  rw [one_mul]
+  simp only [one_mul]
   apply (ContinuousMap.norm_le _ (norm_nonneg f)).2
   intro t
   exact f.norm_coe_le_norm t
@@ -80,7 +80,7 @@ theorem includePath_norm : ‖includePath (K := K) (V := V) period S hS‖ ≤ 1
 theorem projectPath_norm : ‖projectPath (K := K) (V := V) period S hS‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro f
-  rw [one_mul]
+  simp only [one_mul]
   apply (ContinuousMap.norm_le _ (norm_nonneg f)).2
   intro t
   exact (cutoff_norm (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS) (f t)).trans (f.norm_coe_le_norm t)
@@ -103,17 +103,16 @@ def translatedForcing (f : C(K,CylinderL2 period V)) (a : LiftTangent) :
   projectPath period S hS (pathTranslate period a f)
 
 /-- On the allowed translation neighborhood, projected data are exact translations. -/
-theorem translatedData_eq_intoLarger (S₀ : Set Space) (hS₀ : MeasurableSet S₀)
-    (u : Supported period V S₀ hS₀) (a : LiftTangent)
-    (ha : shiftedSet a.1 S₀ ⊆ S) :
-    translatedData period S hS (u : CylinderL2 period V) a = EulerLpCylinderTranslation.intoLarger period a S₀ S hS₀ hS ha u := by
-  exact projection_supported (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS) (EulerLpCylinderTranslation.intoLarger period a S₀ S hS₀ hS ha u)
+theorem translatedData_eq_intoLarger S₀ hS₀
+    (u : Supported period V S₀ hS₀) a
+    ha :
+    translatedData period S hS (u : CylinderL2 period V) a = EulerLpCylinderTranslation.intoLarger period a S₀ S hS₀ hS ha u := projection_supported (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS) (EulerLpCylinderTranslation.intoLarger period a S₀ S hS₀ hS ha u)
 
 omit [CompactSpace K] in
 /-- The same exact identity holds for whole continuous forcing paths. -/
-theorem translatedForcing_eq_intoLarger (S₀ : Set Space) (hS₀ : MeasurableSet S₀)
-    (f : C(K,Supported period V S₀ hS₀)) (a : LiftTangent)
-    (ha : shiftedSet a.1 S₀ ⊆ S) :
+theorem translatedForcing_eq_intoLarger S₀ hS₀
+    (f : C(K,Supported period V S₀ hS₀)) a
+    ha :
     translatedForcing period S hS (includePath period S₀ hS₀ f) a =
       (EulerLpCylinderTranslation.intoLarger period a S₀ S hS₀ hS ha).toContinuousLinearMap.compLeftContinuous ℝ K f := by
   apply ContinuousMap.ext
@@ -122,47 +121,43 @@ theorem translatedForcing_eq_intoLarger (S₀ : Set Space) (hS₀ : MeasurableSe
 
 /-- Smoothness is inherited from the true ordinary L² translation orbit. -/
 theorem translatedData_contDiff (u : CylinderL2 period V)
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => translate period a u)) :
-    ContDiff ℝ ∞ (translatedData period S hS u) := by
-  exact (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞) (E := CylinderL2 period V)
+    (hu : ContDiff ℝ ∞ (fun a => translate period a u)) :
+    ContDiff ℝ ∞ (translatedData period S hS u) := (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞) (E := CylinderL2 period V)
     (F := Supported period V S hS) (projection (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS))).comp hu
 
 /-- Uniform-time orbit smoothness is preserved by the fixed support projection. -/
 theorem translatedForcing_contDiff (f : C(K,CylinderL2 period V))
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a f)) :
-    ContDiff ℝ ∞ (translatedForcing period S hS f) := by
-  exact (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞) (E := C(K,CylinderL2 period V))
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a f)) :
+    ContDiff ℝ ∞ (translatedForcing period S hS f) := (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞) (E := C(K,CylinderL2 period V))
     (F := C(K,Supported period V S hS)) (projectPath period S hS)).comp hf
 
 variable {ι : Type*} [Fintype ι] (directions : ι → LiftTangent) (q : ℕ)
 
 /-- The true mixed initial-data derivative blocks are unchanged by support projection. -/
 theorem translatedData_block_le (u : CylinderL2 period V)
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => translate period a u)) (n : ℕ) (a : LiftTangent) :
+    (hu : ContDiff ℝ ∞ (fun a => translate period a u)) n a :
     block directions q (translatedData period S hS u) n a ≤
-      block directions q (fun b : LiftTangent => translate period b u) n a := by
-  have h := block_comp_clm_le directions q
-    (projection (V := V) (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS))
-    (fun b : LiftTangent => translate period b u) hu n a
-  exact h.trans ((mul_le_mul_of_nonneg_right
+      block directions q (fun b => translate period b u) n a := (block_comp_clm_le directions q
+      (projection (V := V) (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS))
+      (fun b : LiftTangent => translate period b u) hu n a).trans ((mul_le_mul_of_nonneg_right
     (projection_norm (V := V) (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS))
     (block_nonneg directions q _ n a)).trans_eq (one_mul _))
 
 /-- The true mixed forcing derivative blocks are unchanged by support projection. -/
 theorem translatedForcing_block_le (f : C(K,CylinderL2 period V))
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a f))
-    (n : ℕ) (a : LiftTangent) :
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a f))
+    n a :
     block directions q (translatedForcing period S hS f) n a ≤
-      block directions q (fun b : LiftTangent => pathTranslate period b f) n a := by
+      block directions q (fun b => pathTranslate period b f) n a := by
   have h := block_comp_clm_le directions q (projectPath (V := V) period S hS)
-    (fun b : LiftTangent => pathTranslate period b f) hf n a
+    (fun b => pathTranslate period b f) hf n a
   exact h.trans ((mul_le_mul_of_nonneg_right
     (projectPath_norm (K := K) (V := V) period S hS)
     (block_nonneg directions q _ n a)).trans_eq (one_mul _))
 
 /-- Inclusion transfers the same fixed-Hq block to actual cylinder L². -/
 theorem includePath_block_le (u : LiftTangent → C(K,Supported period V S hS))
-    (hu : ContDiff ℝ ∞ u) (n : ℕ) (a : LiftTangent) :
+    (hu : ContDiff ℝ ∞ u) n a :
     block directions q (fun b => includePath period S hS (u b)) n a ≤ block directions q u n a := by
   have h := block_comp_clm_le directions q (includePath (V := V) period S hS) u hu n a
   exact h.trans ((mul_le_mul_of_nonneg_right

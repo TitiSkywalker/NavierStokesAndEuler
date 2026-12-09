@@ -33,7 +33,7 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
 theorem continuousVelocity_smul :
     D.velocityPath P (pathLp T D.time_pos.le (a • f)) =
       a • D.velocityPath P (pathLp T D.time_pos.le f) := by
-  rw [pathLp_smul,map_smul]
+  simp only [pathLp_smul, map_smul]
 
 theorem accelerationPath_smul : D.accelerationPath P (a • f) = a • D.accelerationPath P f := by
   apply ContinuousMap.ext
@@ -53,7 +53,7 @@ theorem physicalVelocity_smul : D.physicalVelocity P (a • f) = a • D.physica
   intro t
   change D.frame P t (D.velocityPath P (pathLp T D.time_pos.le (a • f)) t) =
     a • D.frame P t (D.velocityPath P (pathLp T D.time_pos.le f) t)
-  rw [D.continuousVelocity_smul P a f,ContinuousMap.smul_apply,map_smul]
+  simp only [D.continuousVelocity_smul P a f, ContinuousMap.smul_apply, map_smul]
 
 theorem physicalDerivative_smul : D.physicalDerivative P (a • f) = a • D.physicalDerivative P f := by
   apply ContinuousMap.ext
@@ -63,7 +63,7 @@ theorem physicalDerivative_smul : D.physicalDerivative P (a • f) = a • D.phy
     a • (D.frameDerivative P t (D.velocityPath P (pathLp T D.time_pos.le f) t)+
       D.frame P t (D.accelerationPath P f t))
   rw [D.continuousVelocity_smul P a f,D.accelerationPath_smul P a f]
-  simp only [ContinuousMap.smul_apply,map_smul,smul_add]
+  simp [ContinuousMap.smul_apply,map_smul,smul_add]
 
 end EulerCylinderDirichlet.Coefficients
 
@@ -74,11 +74,10 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerMeanCoefficients EulerLpCylin
   EulerSourceCylinderForcing EulerLinearDuhamel
 open scoped BoundedContinuousFunction
 
-theorem solution_smul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    [CompleteSpace X] {T : ℝ} {hT : 0 ≤ T} {B : C(Icc (0 : ℝ) T,X →L[ℝ] X)}
-    (W : Evolution T hT B) (a : ℝ) (f : C(Icc (0 : ℝ) T,X)) (a₀ : X) :
-    W.solution (a • f) (a • a₀) = a • W.solution f a₀ := by
-  simp only [Evolution.solution_eq_operators, map_smul, smul_add]
+theorem solution_smul {X} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [CompleteSpace X] {T} {hT} {B}
+    (W : Evolution T hT B) (a : ℝ) f (a₀ : X) :
+    W.solution (a • f) (a • a₀) = a • W.solution f a₀ := by simp [Evolution.solution_eq_operators, map_smul, smul_add]
 
 variable (P : ℝ) [Fact (0 < P)] {U E : Type*}
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
@@ -93,19 +92,19 @@ theorem coordinates_smul :
       a • coordinates P S hS T hT Q Q₁ c hc hQ f a₀ := by
   unfold coordinates projectedForcing
   rw [map_smul]
-  exact solution_smul (X := Supported P U S hS) _ a _ a₀
+  apply solution_smul (X := Supported P U S hS) _ a _ a₀
 
 theorem velocity_smul :
     velocity P S hS T hT Q Q₁ c hc hQ (a • f) (a • a₀) =
       a • velocity P S hS T hT Q Q₁ c hc hQ f a₀ := by
   unfold velocity physicalVelocity
-  rw [coordinates_smul,map_smul]
+  simp only [coordinates_smul, map_smul]
 
 theorem velocityDerivative_smul :
     velocityDerivative P S hS T hT Q Q₁ c hc hQ (a • f) (a • a₀) =
       a • velocityDerivative P S hS T hT Q Q₁ c hc hQ f a₀ := by
   unfold velocityDerivative coordinateDerivative projectedForcing
   rw [coordinates_smul]
-  simp only [map_smul,smul_add,map_add]
+  simp [map_smul,smul_add,map_add]
 
 end EulerSourceCylinderEquation

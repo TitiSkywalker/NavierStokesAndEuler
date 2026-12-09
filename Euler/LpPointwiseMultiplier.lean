@@ -43,11 +43,11 @@ theorem apply_memLp (u : Lp E 2 μ) : MemLp (fun x => A x (u x)) 2 μ := by
 def applyLp (u : Lp E 2 μ) : Lp F 2 μ :=
   (apply_memLp μ A hA C hC u).toLp (fun x => A x (u x))
 
-theorem applyLp_ae (u : Lp E 2 μ) :
+theorem applyLp_ae u :
     (applyLp μ A hA C hC u : X → F) =ᵐ[μ] fun x => A x (u x) :=
   (apply_memLp μ A hA C hC u).coeFn_toLp
 
-theorem applyLp_norm_le (u : Lp E 2 μ) :
+theorem applyLp_norm_le u :
     ‖applyLp μ A hA C hC u‖ ≤ C*‖u‖ := by
   apply Lp.norm_le_mul_norm_of_ae_le_mul
   filter_upwards [applyLp_ae μ A hA C hC u] with x hx
@@ -76,21 +76,21 @@ def linear : Lp E 2 μ →ₗ[ℝ] Lp F 2 μ where
 def operator : Lp E 2 μ →L[ℝ] Lp F 2 μ :=
   (linear μ A hA C hC).mkContinuous C (applyLp_norm_le μ A hA C hC)
 
-theorem operator_ae (u : Lp E 2 μ) :
+theorem operator_ae u :
     (operator μ A hA C hC u : X → F) =ᵐ[μ] fun x => A x (u x) :=
   applyLp_ae μ A hA C hC u
 
-theorem operator_bound (u : Lp E 2 μ) : ‖operator μ A hA C hC u‖ ≤ C*‖u‖ :=
+theorem operator_bound u : ‖operator μ A hA C hC u‖ ≤ C*‖u‖ :=
   applyLp_norm_le μ A hA C hC u
 
 variable {K : Type*} [TopologicalSpace K] [FirstCountableTopology K]
   (B : K → X → E →L[ℝ] F) (hB : ∀ t, AEStronglyMeasurable (B t) μ)
-  (hBt : ∀ x, Continuous (fun t => B t x)) (hBC : ∀ t x, ‖B t x‖ ≤ C)
+  (hBt : ∀ x, Continuous (B · x)) (hBC : ∀ t x, ‖B t x‖ ≤ C)
 
 include hBt in
-theorem operator_strongly_continuous (u : Lp E 2 μ) :
+theorem operator_strongly_continuous u :
     Continuous (fun t => operator μ (B t) (hB t) C (hBC t) u) := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro t₀
   apply EulerLpConvergence.tendsto_of_dominated μ
     (fun t => operator μ (B t) (hB t) C (hBC t) u)
@@ -98,7 +98,7 @@ theorem operator_strongly_continuous (u : Lp E 2 μ) :
     (fun t x => B t x (u x)) (fun x => B t₀ x (u x))
     (fun t => operator_ae μ (B t) (hB t) C (hBC t) u)
     (operator_ae μ (B t₀) (hB t₀) C (hBC t₀) u)
-    (fun x => (2*C)*‖u x‖) ((Lp.memLp u).norm.const_mul (2*C))
+    ((2*C)*‖u ·‖) ((Lp.memLp u).norm.const_mul (2*C))
   · apply Eventually.of_forall
     intro t
     apply Eventually.of_forall
@@ -112,19 +112,16 @@ theorem operator_strongly_continuous (u : Lp E 2 μ) :
   · exact Eventually.of_forall (fun x => ((hBt x).clm_apply continuous_const).tendsto t₀)
 
 include hBt in
-theorem operator_path_continuous (u : K → Lp E 2 μ) (hu : Continuous u) :
+theorem operator_path_continuous u (hu : Continuous u) :
     Continuous (fun t => operator μ (B t) (hB t) C (hBC t) (u t)) := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro t₀
-  apply tendsto_iff_norm_sub_tendsto_zero.mpr
-  have h₁ : Tendsto (fun t => C*‖u t-u t₀‖) (𝓝 t₀) (𝓝 (0 : ℝ)) := by
-    simpa only [sub_self,norm_zero,mul_zero] using ((hu.tendsto t₀).sub_const (u t₀)).norm.const_mul C
-  have h₂ : Tendsto (fun t => ‖operator μ (B t) (hB t) C (hBC t) (u t₀) -
-      operator μ (B t₀) (hB t₀) C (hBC t₀) (u t₀)‖) (𝓝 t₀) (𝓝 (0 : ℝ)) := by
-    simpa only [sub_self,norm_zero] using
-      (((operator_strongly_continuous μ C B hB hBt hBC (u t₀)).tendsto t₀).sub_const
-        (operator μ (B t₀) (hB t₀) C (hBC t₀) (u t₀))).norm
-  apply squeeze_zero (fun _ => norm_nonneg _) _ (by simpa only [add_zero] using h₁.add h₂)
+  apply tendsto_iff_norm_sub_tendsto_zero.2
+  apply squeeze_zero (fun _ => norm_nonneg _) _ (by simpa [add_zero] using (show Tendsto (C*‖u ·-u t₀‖) (𝓝 t₀) (𝓝 (0 : ℝ)) by simpa [sub_self,norm_zero,mul_zero] using ((hu.tendsto t₀).sub_const (u t₀)).norm.const_mul C).add (show Tendsto (fun t => ‖operator μ (B t) (hB t) C (hBC t) (u t₀) -
+      operator μ (B t₀) (hB t₀) C (hBC t₀) (u t₀)‖) (𝓝 t₀) (𝓝 (0 : ℝ)) by
+      simpa [sub_self,norm_zero] using
+        (((operator_strongly_continuous μ C B hB hBt hBC (u t₀)).tendsto t₀).sub_const
+          (operator μ (B t₀) (hB t₀) C (hBC t₀) (u t₀))).norm))
   intro t
   calc
     _ ≤ ‖operator μ (B t) (hB t) C (hBC t) (u t) -

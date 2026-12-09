@@ -40,7 +40,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 def sourceMatrix (D : Data U) (x : Space) (t : ℝ) : Space →L[ℝ] Space := D.M.field (D.clamp t) x
 def sourceRay (D : Data U) (x : Space) (t : ℝ) : Space := D.normal.field (D.clamp t) x
 
-theorem sourceMatrix_continuous (D : Data U) (x : Space) : Continuous (sourceMatrix D x) :=
+theorem sourceMatrix_continuous (D : Data U) x : Continuous (sourceMatrix D x) :=
   extendPath_continuous D.T D.T_pos.le (pathEvaluation x D.M.field)
 
 variable [CompleteSpace U] {D : Data U} {τ : ℝ}
@@ -58,32 +58,30 @@ def sourceVelocity (x : Space) (t : ℝ) : Space := uncutVelocity τ hτ hτT H 
 
 omit [CompleteSpace U] in
 include hτ in
-theorem sourceRay_equation (x : Space) (t : ℝ) (ht : t ∈ Icc τ D.T) :
+theorem sourceRay_equation x t (ht : t ∈ Icc τ D.T) :
     HasDerivWithinAt (sourceRay D x) (-(sourceMatrix D x t).adjoint (sourceRay D x t))
       (Icc τ D.T) t := by
-  have hsub : Icc τ D.T ⊆ Icc (0 : ℝ) D.T := fun _ hs => ⟨hτ.le.trans hs.1,hs.2⟩
-  have hclamp : D.clamp t=⟨t,hsub ht⟩ := Data.clamp_coe D ⟨t,hsub ht⟩
+  have hA : Icc τ D.T ⊆ Icc (0 : ℝ) D.T := fun _ hs => ⟨hτ.le.trans hs.1,hs.2⟩
   change HasDerivWithinAt (fun s => D.normal.field (D.clamp s) x)
     (-(D.M.field (D.clamp t) x).adjoint (D.normal.field (D.clamp t) x)) (Icc τ D.T) t
-  rw [hclamp]
-  exact (canonicalNormal_equation (D := D) ⟨t,hsub ht⟩ x).mono hsub
+  rw [(Data.clamp_coe D ⟨t,hA ht⟩ : D.clamp t=⟨t,hA ht⟩)]
+  exact (canonicalNormal_equation (D := D) ⟨t,hA ht⟩ x).mono hA
 
-theorem sourceVelocity_equation (x : Space) (t : ℝ) (ht : t ∈ Icc τ D.T) :
+theorem sourceVelocity_equation x t (ht : t ∈ Icc τ D.T) :
     HasDerivWithinAt (A.sourceVelocity x)
       (-(sourceMatrix D x t) (A.sourceVelocity x t)+
         (2*⟪sourceRay D x t,(sourceMatrix D x t) (A.sourceVelocity x t)⟫_ℝ/
           ‖sourceRay D x t‖^2) • sourceRay D x t) (Icc τ D.T) t := by
-  have hsub : Icc τ D.T ⊆ Icc (0 : ℝ) D.T := fun _ hs => ⟨hτ.le.trans hs.1,hs.2⟩
-  have hclamp : D.clamp t=⟨t,hsub ht⟩ := Data.clamp_coe D ⟨t,hsub ht⟩
+  have hA : Icc τ D.T ⊆ Icc (0 : ℝ) D.T := fun _ hs => ⟨hτ.le.trans hs.1,hs.2⟩
   unfold sourceVelocity sourceRay sourceMatrix
-  rw [hclamp]
-  have he := (uncutVelocity_equation τ hτ hτT H A.terminal ⟨t,hsub ht⟩ x).mono hsub
-  rw [EulerPacketPrimaryFactorization.physicalGenerator_apply] at he
+  rw [(Data.clamp_coe D ⟨t,hA ht⟩ : D.clamp t=⟨t,hA ht⟩)]
+  have he := (uncutVelocity_equation τ hτ hτT H A.terminal ⟨t,hA ht⟩ x).mono hA
+  rw [physicalGenerator_apply] at he
   exact he
 
-theorem source_initial_tangent (x : Space) : ⟪sourceRay D x τ,A.sourceVelocity x τ⟫_ℝ=0 := by
-  have hclamp : D.clamp τ=⟨τ,hτ.le,hτT.le⟩ := Data.clamp_coe D ⟨τ,hτ.le,hτT.le⟩
-  simpa only [sourceRay,sourceVelocity,hclamp] using
+theorem source_initial_tangent x : ⟪sourceRay D x τ,A.sourceVelocity x τ⟫_ℝ=0 := by
+  have hA : D.clamp τ=⟨τ,hτ.le,hτT.le⟩ := Data.clamp_coe D ⟨τ,hτ.le,hτT.le⟩
+  simpa [sourceRay,sourceVelocity,hA] using
     uncutVelocity_tangent τ hτ hτT H A.terminal ⟨τ,hτ.le,hτT.le⟩ x
 
 omit [CompleteSpace U] in
@@ -103,7 +101,7 @@ theorem neighbor_components :
   unfold ParentFrame.neighborCost
   constructor
   · linarith only [hr,hv]
-  constructor <;> linarith only [hn,hr,hv]
+  · constructor <;> linarith only [hn,hr,hv]
 
 omit [CompleteSpace U] in
 theorem radius_cost_le_error : P.neighborCost hτ hτT H A.CM A.CH*A.radius ≤
@@ -112,7 +110,7 @@ theorem radius_cost_le_error : P.neighborCost hτ hτT H A.CM A.CH*A.radius ≤
   linarith only [P.error_nonneg]
 
 omit [CompleteSpace U] in
-theorem sourceError_bound (x : Space) (hx : ‖x‖ ≤ A.radius) (t : ℝ) (ht : t ∈ Icc τ D.T) :
+theorem sourceError_bound x (hx : ‖x‖ ≤ A.radius) t (ht : t ∈ Icc τ D.T) :
     ‖P.sourceError x t‖ ≤ P.totalError hτ hτT H A.CM A.CH A.radius := by
   have hd := coefficient_difference D.M (D.clamp t) x 0
   rw [sub_zero] at hd
@@ -128,7 +126,7 @@ theorem sourceError_bound (x : Space) (hx : ‖x‖ ≤ A.radius) (t : ℝ) (ht 
     _ ≤ P.neighborCost hτ hτT H A.CM A.CH*A.radius+P.error := add_le_add hm le_rfl
     _ = P.totalError hτ hτT H A.CM A.CH A.radius := by unfold ParentFrame.totalError; ring
 
-theorem source_velocity_initial_error (x : Space) (hx : ‖x‖ ≤ A.radius) :
+theorem source_velocity_initial_error x (hx : ‖x‖ ≤ A.radius) :
     |scaledVelocity P.m P.v (A.sourceVelocity x) τ P.a P.epsilon 0 1-1|+
       |scaledVelocity P.m P.v (A.sourceVelocity x) τ P.a P.epsilon 0 0+A.slope| ≤
       P.totalError hτ hτT H A.CM A.CH A.radius := by
@@ -149,15 +147,14 @@ theorem source_velocity_initial_error (x : Space) (hx : ‖x‖ ≤ A.radius) :
     _ ≤ P.totalError hτ hτT H A.CM A.CH A.radius := A.radius_cost_le_error
 
 omit [CompleteSpace U] in
-theorem source_ray_initial_error (x : Space) (hx : ‖x‖ ≤ A.radius) :
+theorem source_ray_initial_error x (hx : ‖x‖ ≤ A.radius) :
     norm3 (scaledRay P.m P.v (sourceRay D x) (P.rayScale hτ hτT) τ P.a P.epsilon 0 0)
       (scaledRay P.m P.v (sourceRay D x) (P.rayScale hτ hτT) τ P.a P.epsilon 0 1)
       (scaledRay P.m P.v (sourceRay D x) (P.rayScale hτ hτT) τ P.a P.epsilon 0 2-1) ≤
       P.totalError hτ hτT H A.CM A.CH A.radius := by
-  have he := actual_scaled_ray_initial_error (D := D) τ hτ hτT P.m P.v
-    (P.ray_nonzero τ ⟨le_rfl,hτT.le⟩) (P.velocity_nonzero τ ⟨le_rfl,hτT.le⟩)
-    (P.tangent τ ⟨le_rfl,hτT.le⟩) A.normal_choice P.a P.epsilon A.epsilon_pos A.epsilon_small x
-  apply he.trans
+  apply (actual_scaled_ray_initial_error (D := D) τ hτ hτT P.m P.v
+      (P.ray_nonzero τ ⟨le_rfl,hτT.le⟩) (P.velocity_nonzero τ ⟨le_rfl,hτT.le⟩)
+      (P.tangent τ ⟨le_rfl,hτT.le⟩) A.normal_choice P.a P.epsilon A.epsilon_pos A.epsilon_small x).trans
   calc
     3*‖D.normal.derivative.field‖*‖x‖/(P.rayScale hτ hτT*P.epsilon) =
       (3*‖D.normal.derivative.field‖/(P.rayScale hτ hτT*P.epsilon))*‖x‖ := by ring
@@ -169,9 +166,9 @@ omit [CompleteSpace U] in
 theorem error_le_scaled_error : P.totalError hτ hτT H A.CM A.CH A.radius ≤
     16*(P.epsilon*P.horizon*(4*P.G)^2+P.totalError hτ hτT H A.CM A.CH A.radius) := by
   have he := A.totalError_nonneg
-  have hbase : 0 ≤ P.epsilon*P.horizon*(4*P.G)^2 :=
+  have hA : 0 ≤ P.epsilon*P.horizon*(4*P.G)^2 :=
     mul_nonneg (mul_nonneg A.epsilon_pos.le (zero_le_one.trans A.horizon_lower)) (sq_nonneg _)
-  linarith only [he,hbase]
+  linarith only [he,hA]
 
 /-- Every new analytic component is the actual source field or the
 selected stationary/forward primary.  The parent input and scalar guard
@@ -240,7 +237,7 @@ def geometryData (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ �
     module
   initial_coupling := activation_coupling_match P.B P.m P.v τ P.epsilon
   initial_tilt := activation_tilt_match P.B P.m P.v τ P.epsilon A.a_pos.ne'
-    (Real.sqrt_pos.mp A.sigma_pos).le
+    (Real.sqrt_pos.1 A.sigma_pos).le
   initial_shear := (activation_shear_match P.c P.m P.v τ P.a A.a_pos A.shear_pos).2
   initial_ray_error := fun x => (A.source_ray_initial_error x (hΩ x x.property)).trans A.error_le_scaled_error
   initial_velocity_error := fun x =>

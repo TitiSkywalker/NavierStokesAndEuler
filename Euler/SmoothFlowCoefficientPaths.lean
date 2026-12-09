@@ -42,28 +42,25 @@ local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinear
 variable (hB : 0 ≤ B) (hR : 0 < R) (hsmall : B*R*T ≤ 1/8)
   (hb : ∀ n, ‖A.jet n‖ ≤ B*R^n*(n.factorial : ℝ)^2)
 
-theorem displacementFamily_time_derivative (x : E) (t : Icc (0 : ℝ) T) :
+theorem displacementFamily_time_derivative x t :
     HasDerivWithinAt (extendPath T hT (displacementFamily T hT A x))
-      (velocityFamily T hT A x t) (Icc (0 : ℝ) T) t := by
-  rw [displacementFamily_integral]
-  exact integral_hasDerivWithinAt T hT _ t
+      (velocityFamily T hT A x t) (Icc (0 : ℝ) T) t := by simp [displacementFamily_integral, integral_hasDerivWithinAt]
 
 include hB hR hsmall hb in
-theorem displacementFamily_jet_bound (n : ℕ) (t : Icc (0 : ℝ) T) (x : E) :
-    ‖iteratedFDeriv ℝ n (fun y => displacementFamily T hT A y t) x‖ ≤
+theorem displacementFamily_jet_bound n t x :
+    ‖iteratedFDeriv ℝ n (displacementFamily T hT A · t) x‖ ≤
       B*T*(4*R)^n*(n.factorial : ℝ)^2 := by
-  have he : (fun y => displacementFamily T hT A y t) = displacement T hT A t := by
-    funext y
-    simp only [displacement, extendPath, projIcc_of_mem hT t.property]
-  rw [he]
+  rw [(show (displacementFamily T hT A · t) = displacement T hT A t by
+      funext y
+      simp [displacement, extendPath, projIcc_of_mem hT t.property])]
   apply (displacement_bound T hT A B R hB hR hsmall hb n t t.property x).trans
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left t.property.2 hB)
       (pow_nonneg (by positivity) n)) (sq_nonneg _)
 
 include hB hR hsmall hb in
-theorem velocityFamily_jet_bound (n : ℕ) (t : Icc (0 : ℝ) T) (x : E) :
-    ‖iteratedFDeriv ℝ n (fun y => velocityFamily T hT A y t) x‖ ≤
+theorem velocityFamily_jet_bound n t x :
+    ‖iteratedFDeriv ℝ n (velocityFamily T hT A · t) x‖ ≤
       B*(flowRadius B R T R)^n*(n.factorial : ℝ)^2 :=
   materialVelocity_bound T hT A B R hB hR hsmall hb n t x
 
@@ -77,7 +74,7 @@ def displacementCoefficient : SmoothTimeField (Icc (0 : ℝ) T) E E :=
     (displacementFamily_jet_bound T hT A B R hB hR hsmall hb)
     (velocityFamily_jet_bound T hT A B R hB hR hsmall hb)
 
-@[simp] theorem displacementCoefficient_apply (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem displacementCoefficient_apply t x :
     (displacementCoefficient T hT A B R hB hR hsmall hb).field t x =
       (flowData T hT A).forward t x-x := rfl
 
@@ -87,12 +84,11 @@ variable (A₁ : SmoothTimeField (Icc (0 : ℝ) T) E E)
   (hb₁ : ∀ n, ‖A₁.jet n‖ ≤ B₁*R₁^n*(n.factorial : ℝ)^2)
 
 include hB hR hsmall hb hB₁ hR₁ hb₁ in
-theorem accelerationFamily_jet_bound (n : ℕ) (t : Icc (0 : ℝ) T) (x : E) :
-    ‖iteratedFDeriv ℝ n (fun y => accelerationFamily T hT A A₁ y t) x‖ ≤
+theorem accelerationFamily_jet_bound n t x :
+    ‖iteratedFDeriv ℝ n (accelerationFamily T hT A A₁ · t) x‖ ≤
       (B₁+3*B^2*R)*(flowRadius B R T (4*R+R₁))^n*(n.factorial : ℝ)^2 := by
-  have he : (fun y => accelerationFamily T hT A A₁ y t) =
-      materialAcceleration T hT A A₁ t := funext (fun y => accelerationFamily_apply T hT A A₁ y t)
-  rw [he]
+  rw [(funext (accelerationFamily_apply T hT A A₁ · t) : (accelerationFamily T hT A A₁ · t) =
+      materialAcceleration T hT A A₁ t)]
   exact materialAcceleration_bound T hT A A₁ B R B₁ R₁ hB hR hB₁ hR₁ hsmall hb hb₁ n t x
 
 def velocityCoefficient : SmoothTimeField (Icc (0 : ℝ) T) E E :=
@@ -105,7 +101,7 @@ def velocityCoefficient : SmoothTimeField (Icc (0 : ℝ) T) E E :=
     (velocityFamily_jet_bound T hT A B R hB hR hsmall hb)
     (accelerationFamily_jet_bound T hT A B R hB hR hsmall hb A₁ B₁ R₁ hB₁ hR₁ hb₁)
 
-@[simp] theorem velocityCoefficient_apply (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem velocityCoefficient_apply t x :
     (velocityCoefficient T hT A B R hB hR hsmall hb A₁ htime B₁ R₁ hB₁ hR₁ hb₁).field t x =
       A.field t ((flowData T hT A).forward t x) := rfl
 

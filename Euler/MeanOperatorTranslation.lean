@@ -39,18 +39,14 @@ def translateOperator (a : Space) (A : L2 →L[ℝ] L2) : L2 →L[ℝ] L2 :=
   (translation a).toContinuousLinearMap.comp
     (A.comp (translation (-a)).toContinuousLinearMap)
 
-@[simp] theorem translateOperator_apply (a : Space) (A : L2 →L[ℝ] L2) (u : L2) :
+@[simp] theorem translateOperator_apply a A u :
     translateOperator a A u = translation a (A (translation (-a) u)) := rfl
 
 /-- Applying the translated coefficient to the translated field is exact covariance. -/
-theorem translateOperator_translation (a : Space) (A : L2 →L[ℝ] L2) (u : L2) :
-    translateOperator a A (translation a u) = translation a (A u) := by
-  simp only [translateOperator_apply, translation_add, neg_add_cancel, translation_zero]
+theorem translateOperator_translation a A u :
+    translateOperator a A (translation a u) = translation a (A u) := by simp [translateOperator_apply, translation_add, neg_add_cancel, translation_zero]
 
-@[simp] theorem translateOperator_zero (A : L2 →L[ℝ] L2) : translateOperator 0 A = A := by
-  apply ContinuousLinearMap.ext
-  intro u
-  simp only [translateOperator_apply, neg_zero, translation_zero]
+@[simp] theorem translateOperator_zero A : translateOperator 0 A = A := by aesop
 
 /-- Translate the spatial operator at every time in the coefficient path. -/
 def translatePath (T : ℝ) (a : Space) (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) :
@@ -58,13 +54,13 @@ def translatePath (T : ℝ) (a : Space) (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)
   ⟨fun t => translateOperator a (F t),
     continuous_const.clm_comp (F.continuous.clm_comp continuous_const)⟩
 
-@[simp] theorem translatePath_apply (T : ℝ) (a : Space)
-    (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (t : Icc (0 : ℝ) T) :
+@[simp] theorem translatePath_apply T a
+    F t :
     translatePath T a F t = translateOperator a (F t) := rfl
 
 /-- Translation commutes with the genuine time multiplier. -/
-theorem timeMultiplier_translate (T : ℝ) (hT : 0 ≤ T) (a : Space)
-    (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (u : TimeLp T L2) :
+theorem timeMultiplier_translate T hT a
+    F u :
     timeMultiplier T hT (translatePath T a F) (timeTranslation T a u) =
       timeTranslation T a (timeMultiplier T hT F u) := by
   apply Lp.ext
@@ -76,8 +72,8 @@ theorem timeMultiplier_translate (T : ℝ) (hT : 0 ≤ T) (a : Space)
       ((congrArg (translation a) hF).symm.trans hτ.symm))
 
 /-- The actual solenoidal frame multiplier has the corresponding covariance. -/
-theorem frameMultiplier_translate (T : ℝ) (hT : 0 ≤ T) (a : Space)
-    (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (u : TimeLp T solenoidalSpace) :
+theorem frameMultiplier_translate T hT a
+    F u :
     timeMultiplier T hT (solenoidalFrame T (translatePath T a F))
         (timeSolenoidalTranslation T a u) =
       timeTranslation T a (timeMultiplier T hT (solenoidalFrame T F) u) := by
@@ -93,8 +89,8 @@ theorem frameMultiplier_translate (T : ℝ) (hT : 0 ≤ T) (a : Space)
       ((congrArg (translation a) hF).symm.trans hτ.symm))
 
 /-- The genuine H¹ product derivative commutes with translated coefficients. -/
-theorem frameDerivative_translate (T : ℝ) (hT : 0 ≤ T) (a : Space)
-    (F F₁ : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (u : TimeLp T solenoidalSpace) :
+theorem frameDerivative_translate T hT a
+    F F₁ u :
     productDerivative T hT (solenoidalFrame T (translatePath T a F))
         (solenoidalFrame T (translatePath T a F₁)) (timeSolenoidalTranslation T a u) =
       timeTranslation T a
@@ -102,10 +98,9 @@ theorem frameDerivative_translate (T : ℝ) (hT : 0 ≤ T) (a : Space)
   change timeMultiplier T hT (solenoidalFrame T (translatePath T a F₁))
       (primitiveTimeLp T hT (timeSolenoidalTranslation T a u))+
     timeMultiplier T hT (solenoidalFrame T (translatePath T a F)) (timeSolenoidalTranslation T a u) = _
-  have h₁ := (congrArg (timeMultiplier T hT (solenoidalFrame T (translatePath T a F₁)))
-    (timeSolenoidalTranslation_primitiveTimeLp T hT a u)).trans
-    (frameMultiplier_translate T hT a F₁ (primitiveTimeLp T hT u))
-  exact (congrArg₂ (fun x y : TimeLp T L2 => x+y) h₁ (frameMultiplier_translate T hT a F u)).trans
+  exact (congrArg₂ (fun x y => x+y) ((congrArg (timeMultiplier T hT (solenoidalFrame T (translatePath T a F₁)))
+      (timeSolenoidalTranslation_primitiveTimeLp T hT a u)).trans
+      (frameMultiplier_translate T hT a F₁ (primitiveTimeLp T hT u))) (frameMultiplier_translate T hT a F u)).trans
     ((timeTranslation T a).map_add _ _).symm
 
 end EulerMeanOperatorTranslation

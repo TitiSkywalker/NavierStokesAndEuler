@@ -63,12 +63,11 @@ structure H1Approximation (f : Space → E) (df : Fin 3 → Space → E) where
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
-private theorem partial_comp (L : E →L[ℝ] F) {f : Space → E}
-    (hf : ContDiff ℝ ∞ f) (i : Fin 3) :
+private theorem partial_comp (L : E →L[ℝ] F) {f}
+    (hf : ContDiff ℝ ∞ f) i :
     spatialPartial i (L ∘ f) = L ∘ spatialPartial i f := by
   funext x
-  have hd := (L.hasFDerivAt.comp x (hf.differentiable (by simp) x).hasFDerivAt).fderiv
-  exact congrArg (fun M => M (coordinateVector i)) hd
+  exact congrArg (· (coordinateVector i)) ((L.hasFDerivAt.comp x (hf.differentiable (by simp) x).hasFDerivAt).fderiv)
 
 /-- One smooth compact approximation controls all ordered derivatives through
 order three, the usual completion definition of H³ on Euclidean space. -/

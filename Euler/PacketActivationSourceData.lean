@@ -27,31 +27,29 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
-theorem Data.activationRayScale_bounds (D : Data U) (t₀ : Icc (0 : ℝ) D.T) (n : Space)
+theorem Data.activationRayScale_bounds (D : Data U) t₀ n
     (hn : ‖n‖=1) :
     0 < activationRayScale (D.deformationEquiv t₀ 0) n ∧
       activationRayScale (D.deformationEquiv t₀ 0) n ≤ D.inverseBound ∧
       (activationRayScale (D.deformationEquiv t₀ 0) n)⁻¹ ≤ D.frameBound := by
   have hn0 : n ≠ 0 := by intro hz; rw [hz,norm_zero] at hn; norm_num at hn
   let F := D.deformationEquiv t₀ 0
-  have hpos : 0 < ‖F.toContinuousLinearMap.adjoint n‖ :=
-    norm_pos_iff.mpr (forward_adjoint_ne_zero F hn0)
-  have hlo : 1 ≤ D.inverseBound*‖F.toContinuousLinearMap.adjoint n‖ := by
-    calc
-      1 = ‖F.symm.toContinuousLinearMap.adjoint (F.toContinuousLinearMap.adjoint n)‖ := by
-        rw [inverse_adjoint_forward_adjoint,hn]
-      _ ≤ ‖F.symm.toContinuousLinearMap.adjoint‖*‖F.toContinuousLinearMap.adjoint n‖ :=
-        F.symm.toContinuousLinearMap.adjoint.le_opNorm _
-      _ ≤ D.inverseBound*‖F.toContinuousLinearMap.adjoint n‖ := by
-        rw [LinearIsometryEquiv.norm_map]
-        exact mul_le_mul_of_nonneg_right (D.inverse_norm t₀ 0) (norm_nonneg _)
-  have hhi : ‖F.toContinuousLinearMap.adjoint n‖ ≤ D.frameBound := by
-    calc
-      _ ≤ ‖F.toContinuousLinearMap.adjoint‖*‖n‖ := F.toContinuousLinearMap.adjoint.le_opNorm n
-      _ = ‖D.F.field t₀ 0‖ := by rw [LinearIsometryEquiv.norm_map,hn,mul_one]; rfl
-      _ ≤ D.frameBound := D.frame_norm t₀ 0
   refine ⟨activationRayScale_pos F hn0,?_,?_⟩
-  · simpa only [activationRayScale,one_div] using (div_le_iff₀ hpos).mpr hlo
-  · simpa only [activationRayScale,inv_inv] using hhi
+  · simpa only [activationRayScale,one_div] using (div_le_iff₀ (norm_pos_iff.2 (forward_adjoint_ne_zero F hn0) : 0 < ‖F.toContinuousLinearMap.adjoint n‖)).2 (show 1 ≤ D.inverseBound*‖F.toContinuousLinearMap.adjoint n‖ by
+          calc
+            1 = ‖F.symm.toContinuousLinearMap.adjoint (F.toContinuousLinearMap.adjoint n)‖ := by
+              rw [inverse_adjoint_forward_adjoint,hn]
+            _ ≤ ‖F.symm.toContinuousLinearMap.adjoint‖*‖F.toContinuousLinearMap.adjoint n‖ :=
+              F.symm.toContinuousLinearMap.adjoint.le_opNorm _
+            _ ≤ D.inverseBound*‖F.toContinuousLinearMap.adjoint n‖ := by
+              rw [LinearIsometryEquiv.norm_map]
+              exact mul_le_mul_of_nonneg_right (D.inverse_norm t₀ 0) (norm_nonneg _))
+  · simpa only [activationRayScale,inv_inv] using (show ‖F.toContinuousLinearMap.adjoint n‖ ≤ D.frameBound by
+          calc
+            _ ≤ ‖F.toContinuousLinearMap.adjoint‖*‖n‖ := F.toContinuousLinearMap.adjoint.le_opNorm n
+            _ = ‖D.F.field t₀ 0‖ := by
+              simp only [LinearIsometryEquiv.norm_map, hn, mul_one]
+              rfl
+            _ ≤ D.frameBound := D.frame_norm t₀ 0)
 
 end EulerTransversePacketProvider

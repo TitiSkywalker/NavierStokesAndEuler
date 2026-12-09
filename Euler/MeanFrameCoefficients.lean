@@ -39,44 +39,39 @@ theorem meanFrameCoercivity_pos : 0 < meanFrameCoercivity T FInv := by
 /-- Bounded left inversion of F gives genuine coercivity of the solenoidal frame. -/
 theorem solenoidalFrame_lower
     (hInv : ∀ (t : Icc (0 : ℝ) T) (x : L2), FInv t (F t x) = x)
-    (t : Icc (0 : ℝ) T) (z : solenoidalSpace) :
+    t z :
     meanFrameCoercivity T FInv * ‖z‖^2 ≤ ‖solenoidalFrame T F t z‖^2 := by
-  have hd : 0 < ‖FInv‖+1 := by positivity
-  have hn : ‖z‖ ≤ (‖FInv‖+1)*‖solenoidalFrame T F t z‖ := by
-    calc
-      ‖z‖ = ‖FInv t (F t (z : L2))‖ := by rw [hInv]; rfl
-      _ ≤ ‖FInv t‖ * ‖F t (z : L2)‖ := (FInv t).le_opNorm _
-      _ ≤ (‖FInv‖+1) * ‖solenoidalFrame T F t z‖ := by
-        apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-        exact (FInv.norm_coe_le_norm t).trans (by linarith)
-  have hs := pow_le_pow_left₀ (norm_nonneg z) hn 2
   calc
     meanFrameCoercivity T FInv * ‖z‖^2 = ‖z‖^2 / (‖FInv‖+1)^2 := by
-      simp only [meanFrameCoercivity, div_eq_mul_inv]
+      simp [meanFrameCoercivity, div_eq_mul_inv]
       ring
     _ ≤ ‖solenoidalFrame T F t z‖^2 := by
-      apply (div_le_iff₀ (sq_pos_of_pos hd)).2
-      linarith only [hs]
+      apply (div_le_iff₀ (sq_pos_of_pos (show 0 < ‖FInv‖+1 by positivity))).2
+      linarith only [(pow_le_pow_left₀ (norm_nonneg z) (show ‖z‖ ≤ (‖FInv‖+1)*‖solenoidalFrame T F t z‖ by
+          calc
+            ‖z‖ = ‖FInv t (F t (z : L2))‖ := by rw [hInv]; rfl
+            _ ≤ ‖FInv t‖ * ‖F t (z : L2)‖ := (FInv t).le_opNorm _
+            _ ≤ (‖FInv‖+1) * ‖solenoidalFrame T F t z‖ := by
+              apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+              exact (FInv.norm_coe_le_norm t).trans (by linarith)) 2)]
 
 /-- The actual mean constraint and right inversion place every physical
 primitive in the range of the solenoidal frame, at every time. -/
 theorem meanPrimitive_in_frame_range
     (hRight : ∀ (t : Icc (0 : ℝ) T) (x : L2), F t (FInv t x) = x)
-    (u : meanDerivatives T hT FInv) (t : Icc (0 : ℝ) T) :
-    ∃ z : solenoidalSpace, solenoidalFrame T F t z = realPrimitive T (u : TimeLp T L2) t := by
-  have hz : FInv t (realPrimitive T (u : TimeLp T L2) t) ∈ solenoidalSpace := by
-    simpa only [terminalPrimitive_apply] using u.property t
-  refine ⟨⟨FInv t (realPrimitive T (u : TimeLp T L2) t), hz⟩, ?_⟩
+    (u : meanDerivatives T hT FInv) t :
+    ∃ z, solenoidalFrame T F t z = realPrimitive T (u : TimeLp T L2) t := by
+  refine ⟨⟨FInv t (realPrimitive T (u : TimeLp T L2) t), (show FInv t (realPrimitive T (u : TimeLp T L2) t) ∈ solenoidalSpace by simpa [terminalPrimitive_apply] using u.property t)⟩, ?_⟩
   exact hRight t _
 
 /-- The genuine deformation ODE descends to its restriction to solenoidal fields. -/
 theorem solenoidalFrame_ode
     (F₂ H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
-    (hODE : ∀ t, F₂ t = -(H t).comp (F t)) (t : Icc (0 : ℝ) T) :
+    (hODE : ∀ t, F₂ t = -(H t).comp (F t)) t :
     solenoidalFrame T F₂ t = -(H t).comp (solenoidalFrame T F t) := by
   apply ContinuousLinearMap.ext
   intro z
   change F₂ t (z : L2) = -(H t (F t (z : L2)))
-  simpa only [neg_apply, comp_apply] using congrArg (fun A : L2 →L[ℝ] L2 => A (z : L2)) (hODE t)
+  simpa [neg_apply, comp_apply] using congrArg (fun A => A (z : L2)) (hODE t)
 
 end EulerMeanVariationalInverse

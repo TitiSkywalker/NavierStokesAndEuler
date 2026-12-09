@@ -18,6 +18,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Metric
 
 @[expose] public section
 
@@ -32,11 +33,7 @@ open EulerSmoothLimit Set
 
 variable {A : Parent} (I : ParticleInverse A)
 
-theorem normalized_initial (x : Space) : I.normalized A.zeroTime x=x := by
-  simp only [normalized,Parent.packetInverse,Parent.zeroTime,
-    projIcc_of_mem A.T_pos.le (show (0 : ℝ) ∈ Icc 0 A.T from ⟨le_rfl,A.T_pos.le⟩)]
-  change A.ell⁻¹ • I.field A.zeroTime (A.ell • x)=x
-  rw [I.field_initial,smul_smul,inv_mul_cancel₀ A.ell_pos.ne',one_smul]
+theorem normalized_initial x : I.normalized A.zeroTime x=x := by grind [normalized, Parent.packetInverse, Parent.zeroTime, I.field_initial, smul_smul, inv_mul_cancel₀ A.ell_pos.ne', one_smul, projIcc_of_mem, A.T_pos, le_rfl, inv_mul_cancel₀]
 
 end EulerParentPacketFrames.ParticleInverse
 
@@ -57,7 +54,7 @@ variable (A : Parent) (H : LowBounds A)
       (A.sourceAgreement m hm J support hSupport H) N hN k hk))
   (I : ParticleInverse A)
 
-theorem normalizedPacketVelocity_forwardInitialized (t : Icc (0 : ℝ) A.T) :
+theorem normalizedPacketVelocity_forwardInitialized t :
     A.normalizedPacketVelocity m hm J support hSupport Q
       (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
         δ hδ ξ hs α
@@ -66,7 +63,7 @@ theorem normalizedPacketVelocity_forwardInitialized (t : Icc (0 : ℝ) A.T) :
       δ hδ ξ hs α
       (A.sourceAgreement m hm J support hSupport H) N hN k hk Q t (I.normalized t) := rfl
 
-theorem normalizedPacketPressure_forwardInitialized (t : Icc (0 : ℝ) A.T) :
+theorem normalizedPacketPressure_forwardInitialized t :
     A.normalizedPacketPressure m hm J support hSupport Q
       (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
         δ hδ ξ hs α
@@ -77,60 +74,54 @@ theorem normalizedPacketPressure_forwardInitialized (t : Icc (0 : ℝ) A.T) :
 
 
 theorem exactForwardPacket_initial_increment_support (hL : H.L=0)
-    (hS : support ⊆ Metric.closedBall 0 (1/2 : ℝ)) (u : ℝ × Space → Space) :
+    (hS : support ⊆ closedBall 0 (1/2 : ℝ)) u :
     tsupport (fun x => A.exactPacketVelocity m hm J support hSupport Q
       (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
         δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I.field u (0,x)-u (0,x)) ⊆
-      Metric.closedBall 0 (A.ell/2) := by
-  have hi : I.normalized A.zeroTime=id := funext I.normalized_initial
+      closedBall 0 (A.ell/2) := by
   have hv := A.normalizedPacketVelocity_forwardInitialized H m hm J support hSupport
     δ hδ ξ hs α N hN k hk Q I A.zeroTime
-  rw [hi] at hv
-  have he : (fun x => A.exactPacketVelocity m hm J support hSupport Q
+  rw [(funext I.normalized_initial : I.normalized A.zeroTime=id)] at hv
+  rw [(show (fun x => A.exactPacketVelocity m hm J support hSupport Q
       (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
         δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I.field u (0,x)-u (0,x)) =
     EulerPhysicalL2Scaling.scale A.ell
       (forwardInitializedExactPhysicalVelocity (A.meanData H) (A.transverseData m hm J support hSupport) rfl
-        δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk Q A.zeroTime id) := by
-    funext x
-    calc
-      _ = EulerPacketPhysicalLowBounds.addVelocity A.ell (fun y => u (0,y))
-          (A.normalizedPacketVelocity m hm J support hSupport Q
-            (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
-              δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I A.zeroTime) x-u (0,x) :=
-        congrArg (fun v : Space => v-u (0,x))
-          (A.exactPacketVelocity_eq_addVelocity m hm J support hSupport Q
-            (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
-              δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I u A.zeroTime x)
-      _ = _ := by
-        simp only [EulerPacketPhysicalLowBounds.addVelocity,add_sub_cancel_left,hv,EulerPhysicalL2Scaling.scale]
-  rw [he]
+        δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk Q A.zeroTime id) by
+      funext x
+      calc
+        _ = EulerPacketPhysicalLowBounds.addVelocity A.ell (fun y => u (0,y))
+            (A.normalizedPacketVelocity m hm J support hSupport Q
+              (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
+                δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I A.zeroTime) x-u (0,x) :=
+          congrArg (fun v => v-u (0,x))
+            (A.exactPacketVelocity_eq_addVelocity m hm J support hSupport Q
+              (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
+                δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I u A.zeroTime x)
+        _ = _ := by
+          simp [EulerPacketPhysicalLowBounds.addVelocity,add_sub_cancel_left,hv,EulerPhysicalL2Scaling.scale])]
   exact forwardInitializedExactPhysicalVelocity_initial_support (A.meanData H)
     (A.transverseData m hm J support hSupport) rfl δ hδ ξ hs α
     (A.sourceAgreement m hm J support hSupport H) N hN k hk Q hL hS
 
 theorem exactForwardPacket_initial_gradient_exterior (hL : H.L=0)
-    (hS : support ⊆ Metric.closedBall 0 (1/2 : ℝ)) (u : ℝ × Space → Space)
-    (x : Space) (hx : A.ell ≤ ‖x‖) :
+    (hS : support ⊆ closedBall 0 (1/2 : ℝ)) u
+    x (hx : A.ell ≤ ‖x‖) :
     fderiv ℝ (fun y => A.exactPacketVelocity m hm J support hSupport Q
       (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
         δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I.field u (0,y)) x=
-      fderiv ℝ (fun y => u (0,y)) x := by
-  have hnot : x ∉ tsupport (fun y => A.exactPacketVelocity m hm J support hSupport Q
-      (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
-        δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I.field u (0,y)-u (0,y)) := by
-    intro h
-    have hh := A.exactForwardPacket_initial_increment_support H m hm J support hSupport
-      δ hδ ξ hs α N hN k hk Q I hL hS u h
-    rw [Metric.mem_closedBall,dist_zero_right] at hh
-    linarith only [hh,hx,A.ell_pos]
-  have heq := notMem_tsupport_iff_eventuallyEq.mp hnot
-  have hfun : (fun y => A.exactPacketVelocity m hm J support hSupport Q
+      fderiv ℝ (fun y => u (0,y)) x := (show (fun y => A.exactPacketVelocity m hm J support hSupport Q
       (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
         δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I.field u (0,y)) =ᶠ[nhds x]
-      (fun y => u (0,y)) := by
-    filter_upwards [heq] with y hy
-    exact sub_eq_zero.mp hy
-  exact hfun.fderiv_eq
+      (fun y => u (0,y)) by
+      filter_upwards [(notMem_tsupport_iff_eventuallyEq.1 (show x ∉ tsupport (fun y => A.exactPacketVelocity m hm J support hSupport Q
+          (forwardInitializedApproximationResidual (A.meanData H) (A.transverseData m hm J support hSupport) rfl
+            δ hδ ξ hs α (A.sourceAgreement m hm J support hSupport H) N hN k hk) k I.field u (0,y)-u (0,y)) by
+          intro h
+          have hh := A.exactForwardPacket_initial_increment_support H m hm J support hSupport
+            δ hδ ξ hs α N hN k hk Q I hL hS u h
+          rw [Metric.mem_closedBall,dist_zero_right] at hh
+          linarith only [hh,hx,A.ell_pos]))] with y hy
+      exact sub_eq_zero.1 hy).fderiv_eq
 
 end EulerParentPacketFrames.Parent

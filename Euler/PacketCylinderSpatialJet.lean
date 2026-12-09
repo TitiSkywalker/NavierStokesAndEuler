@@ -48,7 +48,7 @@ def ofField {raw : VectorField} (s : Set ℝ) (G : Field P T raw) :
   value_eq _ _ _ := rfl
   spatial_eq t x θ v := by
     change joinDerivative _ _ (0,v) = _
-    simp only [joinDerivative_apply,zero_smul,zero_add]
+    simp [joinDerivative_apply,zero_smul,zero_add]
 
 def zero (P T : ℝ) [Fact (0 < P)] : SpatialJetField P T (0 : Domain → VectorJet) where
   raw := 0

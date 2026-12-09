@@ -45,8 +45,8 @@ def weightedForcing : C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E) :=
 
 omit [CompleteSpace E] in
 /-- The initial-data norm uses just the relative propagator constant. -/
-theorem weightedInitial_norm (hg₀ : g ⟨0,le_rfl,hT⟩ = 1) (C : ℝ) (hC : 0 ≤ C)
-    (hU : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ‖U.propagator t s‖ ≤ C*g t/g s) :
+theorem weightedInitial_norm (hg₀ : g ⟨0,le_rfl,hT⟩ = 1) C (hC : 0 ≤ C)
+    (hU : ∀ t s, s ≤ t → ‖U.propagator t s‖ ≤ C*g t/g s) :
     ‖U.weightedInitial g hg‖ ≤ C := by
   apply opNorm_le_bound _ hC
   intro a₀
@@ -56,8 +56,8 @@ theorem weightedInitial_norm (hg₀ : g ⟨0,le_rfl,hT⟩ = 1) (C : ℝ) (hC : 0
 
 /-- The Green-operator norm is interval length times the relative propagator
 constant. Neither the maximum nor minimum of the profile appears. -/
-theorem weightedForcing_norm (hg₀ : g ⟨0,le_rfl,hT⟩ = 1) (C : ℝ) (hC : 0 ≤ C)
-    (hU : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ‖U.propagator t s‖ ≤ C*g t/g s) :
+theorem weightedForcing_norm (hg₀ : g ⟨0,le_rfl,hT⟩ = 1) C (hC : 0 ≤ C)
+    (hU : ∀ t s, s ≤ t → ‖U.propagator t s‖ ≤ C*g t/g s) :
     ‖U.weightedForcing g hg‖ ≤ C*T := by
   apply opNorm_le_bound _ (mul_nonneg hC hT)
   intro f
@@ -77,35 +77,32 @@ def weightedSolution (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) : C(Icc (0 : ℝ) T,E
 variable {D : C(Icc (0 : ℝ) T,E →L[ℝ] E)} (V : Evolution T hT D)
 
 /-- Freezing the coefficient is an actual identity of constructed solutions. -/
-theorem frozen_solution (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) :
+theorem frozen_solution f a₀ :
     V.solution f a₀ = U.initialOperator a₀ +
       U.forcingOperator (f + multiplier (D-B) (V.solution f a₀)) := by
   rw [← U.solution_eq_operators]
   ext t
   apply U.solution_unique _ a₀ (V.solutionReal f a₀) _ (V.solution_initial f a₀) t
   intro s
-  have hd := V.solution_derivative f a₀ s
-  convert hd using 1
+  convert (V.solution_derivative f a₀ s) using 1
   change B s (V.solution f a₀ s) +
     (f s + (D s-B s) (V.solution f a₀ s)) = D s (V.solution f a₀ s) + f s
   rw [sub_apply]
   abel
 
 /-- The exact frozen identity in the fixed profile-normalized path space. -/
-theorem weighted_frozen_solution (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) :
+theorem weighted_frozen_solution f a₀ :
     V.weightedSolution g hg f a₀ = U.weightedInitial g hg a₀ +
       U.weightedForcing g hg (f + multiplier (D-B) (V.weightedSolution g hg f a₀)) := by
-  have he := U.frozen_solution V (weight g f) a₀
-  have hw : weight g (f + multiplier (D-B) (V.weightedSolution g hg f a₀)) =
-      weight g f + multiplier (D-B) (V.solution (weight g f) a₀) := by
-    rw [map_add, weight_multiplier]
-    change _ + multiplier (D-B) (weight g (normalize g hg (V.solution (weight g f) a₀))) = _
-    rw [weight_normalize]
   change normalize g hg (V.solution (weight g f) a₀) =
     normalize g hg (U.initialOperator a₀) +
       normalize g hg (U.forcingOperator (weight g (f + multiplier (D-B) (V.weightedSolution g hg f a₀))))
-  rw [hw]
-  simpa only [map_add] using congrArg (normalize g hg) he
+  rw [(show weight g (f + multiplier (D-B) (V.weightedSolution g hg f a₀)) =
+      weight g f + multiplier (D-B) (V.solution (weight g f) a₀) by
+      rw [map_add, weight_multiplier]
+      change _ + multiplier (D-B) (weight g (normalize g hg (V.solution (weight g f) a₀))) = _
+      rw [weight_normalize])]
+  simpa [map_add] using congrArg (normalize g hg) (U.frozen_solution V (weight g f) a₀)
 
 end Evolution
 

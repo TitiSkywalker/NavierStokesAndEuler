@@ -37,7 +37,7 @@ variable {A : Parent} (L : LabelData A)
   (support : Set Space) (hSupport : IsCompact support)
   (P : ParentFrame (A.transverseData m hm R support hSupport) 0)
 
-theorem forwardError_bound (ρ E N : ℝ) (hρ : 0 ≤ ρ) (hE : P.error ≤ E)
+theorem forwardError_bound ρ E N (hρ : 0 ≤ ρ) (hE : P.error ≤ E)
     (hN : L.strainDifferenceCost*A.ell*ρ ≤ N) : P.forwardError ρ ≤ E+N := by
   unfold ParentFrame.forwardError
   exact add_le_add hE
@@ -50,7 +50,7 @@ def forwardGeometryGuardsOfStage
     (ha : 1/2 ≤ a n) (ha_match : P.a=a n)
     (hshear : P.shear=previousShear J X n)
     (hsigma : P.sigma=Real.sqrt (β n))
-    (htime : P.horizon=EulerPacketSourceScaleGuards.horizon J X (a n) (β n) n)
+    (htime : P.horizon=horizon J X (a n) (β n) n)
     (hG : P.G ≤ CF*(1+olderShear J X n))
     (herr : P.error ≤ priorError J D X n)
     (ρ δ hchild : ℝ) (hρ : 0 ≤ ρ) (hδ : 0 ≤ δ) (hhchild : 0 ≤ hchild)
@@ -136,8 +136,8 @@ def forwardGeometryGuardsOfStage
     small := hsmall, compression_guard := ?_, initial_frame := A.frame_initial,
     normal_choice := hnormal }
   · have haP : 0 < P.a := by rw [ha_match]; linarith only [ha]
-    have hdiv : 0 < P.a/P.shear := Real.sqrt_pos.mp heps
-    exact (div_pos_iff.mp hdiv).resolve_right (by intro h; exact (not_lt_of_ge haP.le) h.1) |>.2
+    have hdiv : 0 < P.a/P.shear := Real.sqrt_pos.1 heps
+    exact (div_pos_iff.1 hdiv).resolve_right (by intro h; exact (not_lt_of_ge haP.le) h.1) |>.2
   · rw [htarget]
     exact compression_of_error_small (by simpa only [ha_match] using ha) heps.le
       (zero_le_one.trans hH) htH P.G_lower herror0 hplain

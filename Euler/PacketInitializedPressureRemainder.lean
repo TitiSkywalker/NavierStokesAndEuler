@@ -76,36 +76,29 @@ theorem initializedPressure_gradient_decomposition (N : ℕ) (k : ℝ) (hk : k �
   let primary := joinedTerminalPrimary period M D τ hτ hτT B (initialData D δ hδ (α • ξ) hs)
   let hprimary := joinedTerminalPrimaryWitness period M D hTime τ hτ hτT B
     (initialData D δ hδ (α • ξ) hs)
-  have hm (i : ℕ) : ContDiff ℝ ∞ (fun z => (a i).meanPressure (t,z)) :=
-    joinedSource_meanPressure_smooth_all period M D hTime τ hτ hτT B primary hprimary rfl i tm
   have hh (i : ℕ) : ContDiff ℝ ∞ (fun z => (a i).highPressure (t,z)) :=
     joinedSource_highPressure_smooth_all period M D hTime τ hτ hτT B primary hprimary
       (fun s => joinedTerminalPrimary_pressure_smooth period M D τ hτ hτT B _ s.val) i tm
-  have ha (i : ℕ) : (pressureJet (a i).meanPressure (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))).2 angleDirection=0 :=
-    joinedSource_meanPressure_angle_all period M D hTime τ hτ hτT B primary hprimary rfl i tm _ _
-  have hp : DifferentiableAt ℝ
+  rw [gradient_physical_covector k D.m₀ _ t Y _ x hY (((initializedPressureWitness M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).smooth tm).differentiable
+      (by simp) _ : DifferentiableAt ℝ
       (fun z => initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹ (t,z))
-      (graphMap k D.m₀ (Y x)) :=
-    ((initializedPressureWitness M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).smooth tm).differentiable
-      (by simp) _
-  rw [gradient_physical_covector k D.m₀ _ t Y _ x hY hp]
+      (graphMap k D.m₀ (Y x)))]
   have he := covector_finite N k⁻¹ (inv_ne_zero hk) D.m₀ a
     (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))
-    (fun i _ => (hm i).differentiable (by simp) _) (fun i _ => (hh i).differentiable (by simp) _)
-    (fun i _ => ha i)
+    (fun i _ => ((fun (i : ℕ) ↦ (joinedSource_meanPressure_smooth_all period M D hTime τ hτ hτT B primary hprimary rfl i tm : ContDiff ℝ ∞ (fun z => (a i).meanPressure (t,z)))) i).differentiable (by simp) _) (fun i _ => (hh i).differentiable (by simp) _)
+    (fun i _ => (fun (i : ℕ) ↦ (joinedSource_meanPressure_angle_all period M D hTime τ hτ hτT B primary hprimary rfl i tm _ _ : (pressureJet (a i).meanPressure (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))).2 angleDirection=0)) i)
   rw [inv_inv] at he
   change covector k D.m₀ (initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹)
     (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) = _ at he
   rw [he]
   have h1 : (a 1).highPressure=scalar τ hτ hτT B (initialData D δ hδ (α • ξ) hs) :=
     initializedProfiles_one_highPressure M D τ hτ hτT B δ hδ ξ hs α
-  have hv : fieldSum (N+1) k⁻¹ (covectorGrades N D.m₀ a) (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) =
+  rw [(show fieldSum (N+1) k⁻¹ (covectorGrades N D.m₀ a) (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) =
       k⁻¹ • angularPressure D.m₀ (a 1).highPressure (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) +
       initializedCovectorRemainder M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
-        (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) := by
-    dsimp only [initializedCovectorRemainder,covectorRemainder,Pi.sub_apply,Pi.smul_apply]
-    abel
-  rw [hv,map_add,map_smul]
+        (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) by
+      dsimp only [initializedCovectorRemainder,covectorRemainder,Pi.sub_apply,Pi.smul_apply]
+      abel),map_add,map_smul]
   simp only [fastForce,transportedNormal,graphMap_apply,angularPressure,
     initializedAngularPressure,map_smul,h1]
 
@@ -142,12 +135,10 @@ theorem initializedAngularPressure_bound :
   have hb := K.angular_bound.remove_profile M.T_pos.le (S.high 1) (S.high_pos 1)
     (S.H0^(2*1)) (pow_nonneg S.H0_pos.le _) (S.high_le_coarse 1 le_rfl)
   simp only [mul_one] at hb
-  have ha : S.H0^2 ≤ 3*S.H0^(2*1) := by
-    norm_num only [Nat.mul_one]
-    linarith [sq_nonneg S.H0]
-  have hc := (hb.mono_amplitude (zero_le_one.trans L.radius_bounds.1) ha).fixed_velocity_grade
-    (n := 1) (zero_le_one.trans L.radius_bounds.1) S.H0_pos.le
-  exact (hc.changeTime hTime).of_raw_eq _
+  exact (((hb.mono_amplitude (zero_le_one.trans L.radius_bounds.1) (show S.H0^2 ≤ 3*S.H0^(2*1) by
+      norm_num only [Nat.mul_one]
+      linarith [sq_nonneg S.H0])).fixed_velocity_grade
+      (n := 1) (zero_le_one.trans L.radius_bounds.1) S.H0_pos.le).changeTime hTime).of_raw_eq _
     (fun _ _ _ => by rw [initializedProfiles_one_highPressure]; rfl)
 
 def initializedCovectorRemainderField (N : ℕ) (hN : 1 ≤ N) (κ : ℝ) :

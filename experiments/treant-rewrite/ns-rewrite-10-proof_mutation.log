@@ -1,0 +1,30 @@
+[2026-12-08T18:24:10Z INFO  treant_optim::base] extract plan: proof_mutation: asks proof_trees (core,occurrences,needs,tactics,used_fvars,goals); a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T18:24:10Z INFO  treant_optim::pipeline] == proof_mutation (step 1/1)
+[2026-12-08T18:24:10Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/work/ns-rewrite (proof_trees (core,occurrences,needs,tactics,used_fvars,goals))
+[2026-12-08T18:24:10Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-08T18:24:19Z INFO  treant_project::builder] import graph: 2572 files
+[2026-12-08T18:24:19Z INFO  treant_lean::extractor] extraction cache (proof_trees (core,occurrences,needs,tactics,used_fvars,goals)): 22 files unchanged, 2550 to extract
+[2026-12-08T18:27:46Z INFO  treant_lean::extractor] Extracted 2572 files in 207.0s (sum of per-file times 26526.8s, speedup 128.16x on 256 workers)
+[2026-12-08T18:27:46Z INFO  treant_project::builder] forest: 35278 declarations, 366343 edges
+[2026-12-08T18:27:47Z INFO  treant_optim_tree::mutate::profile] profiling 2572 modules
+[2026-12-08T18:31:22Z INFO  treant_optim_tree::mutate::profile] profiled 2572 modules (2572 ok, 0 failed, 0 timed out at 7200s): max 215s, p50 5.6s, p90 13.4s, p99 31.0s; >600s: 0, >1200s: 0, >1800s: 0, >3600s: 0 (per module: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/proof_mutation/calls.jsonl.times.jsonl)
+[2026-12-08T18:32:21Z INFO  treant_optim_tree::gate] regenerate: pre-check: 765 files compiled, 8 restored
+[2026-12-08T18:32:21Z INFO  treant_optim_tree::gate] regenerate: running lake build, round 1 (757 remaining)
+lake build: 8769/8923 jobs (98%)
+lake build: 8763/9296 jobs (94%)
+[2026-12-08T18:36:47Z INFO  treant_optim_tree::mutate::optimizer] instrument: 757 files kept, 8 restored
+[2026-12-08T18:38:14Z INFO  treant_optim_tree::mutate::optimizer] recover: 7/8 files, 10 theorems dropped
+[2026-12-08T18:40:26Z INFO  treant_lean::extractor] Extracted 764 files in 132.0s (sum of per-file times 11369.2s, speedup 86.12x on 256 workers)
+[2026-12-08T18:41:22Z INFO  treant_optim_tree::gate] mutate: pre-check: 733 files compiled, 0 restored
+[2026-12-08T18:41:22Z INFO  treant_optim_tree::gate] mutate: running lake build, round 1 (733 remaining)
+lake build: 8769/8832 jobs (99%)
+lake build: 8763/9365 jobs (93%)
+[2026-12-08T18:44:22Z INFO  treant_optim_tree::mutate::optimizer] prune: 733 files changed, 0 restored, ok=true
+[2026-12-08T18:44:23Z INFO  treant_optim_tree::mutate::optimizer] 1892 candidates -> /data/liguchan/Lean/work/ns-rewrite/.lake/treant/proof_mutation/candidates.jsonl
+[2026-12-08T18:44:47Z INFO  treant_optim::base] proof_mutation    ok      733 files     1236s  3498 targets, 733 files changed, 0 restored; kept by operator: rw→simp only: 619, exact→apply: 195, have→have by apply: 44, nlinarith→nlinarith only: 110, nlinarith→linarith: 74; candidates: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/proof_mutation/candidates.jsonl
+[2026-12-08T18:44:48Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    proof_mutation    ok      733 files     1236s  3498 targets, 733 files changed, 0 restored; kept by operator: rw→simp only: 619, exact→apply: 195, have→have by apply: 44, nlinarith→nlinarith only: 110, nlinarith→linarith: 74; candidates: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/proof_mutation/candidates.jsonl
+workspace: /data/liguchan/Lean/work/ns-rewrite
+proof_mutation    ok      733 files     1236s  3498 targets, 733 files changed, 0 restored; kept by operator: rw→simp only: 619, exact→apply: 195, have→have by apply: 44, nlinarith→nlinarith only: 110, nlinarith→linarith: 74; candidates: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/proof_mutation/candidates.jsonl
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

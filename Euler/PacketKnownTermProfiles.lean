@@ -35,7 +35,7 @@ def ProfileFits (k : KnownTerm) (S : Scales K) (p i j : ℕ) (b : C(K,ℝ)) : Pr
   | .fastCorrectorCorrector => i+j=p+1 → KnownPiece.corrector.active p i → KnownPiece.corrector.active p j →
       ∀ t, KnownPiece.corrector.profile S i t*KnownPiece.corrector.profile S j t ≤ b t
 
-theorem mean_profile_fits (k : KnownTerm) (S : Scales K) (p i j : ℕ)
+theorem mean_profile_fits (k : KnownTerm) (S : Scales K) p i j
     (hp : 2 ≤ p) (hk : k.zeroMean = false) : k.ProfileFits S p i j (S.mean p) := by
   cases k with
   | previousLinear => exact S.previous_linear_mean_bound p hp
@@ -54,18 +54,17 @@ theorem mean_profile_fits (k : KnownTerm) (S : Scales K) (p i j : ℕ)
       exact KnownPiece.fast_corrector_profile_mean .corrector S i j p (by decide) hl.1
         (KnownPiece.active_one_le .corrector p j hr) hn
 
-theorem high_profile_fits (k : KnownTerm) (S : Scales K) (p i j : ℕ)
+theorem high_profile_fits (k : KnownTerm) (S : Scales K) p i j
     (hk : k.meanOnly = false) : k.ProfileFits S p i j (S.high p) := by
   cases k with
   | previousLinear => exact S.high_mono (Nat.sub_le p 1)
   | previousPressure => exact S.high_mono (Nat.sub_le p 1)
   | slow l r =>
-      have hnot : ¬ (l = .mean ∧ r = .mean) := by
-        rintro ⟨rfl,rfl⟩
-        simp [meanOnly] at hk
       intro hn hl hr
       exact KnownPiece.slow_profile_high l r S i j p
-        (l.active_one_le p i hl) (r.active_one_le p j hr) hn hnot
+        (l.active_one_le p i hl) (r.active_one_le p j hr) hn (show ¬ (l = .mean ∧ r = .mean) by
+            rintro ⟨rfl,rfl⟩
+            simp [meanOnly] at hk)
   | fastMeanHigh =>
       intro hn hl hr
       exact KnownPiece.fast_mean_profile_high .high S i j p (by decide)

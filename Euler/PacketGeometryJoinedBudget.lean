@@ -34,11 +34,11 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
 def sourceGrowthProfile : C(Icc (0 : ℝ) (D.T-τ),ℝ) :=
   (J.halfBall_controlledGrowth hball).choose
 
-theorem sourceGrowthProfile_positive (t : Icc (0 : ℝ) (D.T-τ)) :
+theorem sourceGrowthProfile_positive t :
     0 < J.sourceGrowthProfile hball t := (J.halfBall_controlledGrowth hball).choose_spec.1 t
 
 theorem sourceGrowthProfile_initial :
-    J.sourceGrowthProfile hball ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩=1 :=
+    J.sourceGrowthProfile hball ⟨0,le_rfl,(sub_pos.2 hτT).le⟩=1 :=
   (J.halfBall_controlledGrowth hball).choose_spec.2.1
 
 theorem sourceGrowthProfile_propagator :
@@ -46,7 +46,7 @@ theorem sourceGrowthProfile_propagator :
       (J.sourceGrowthProfile hball) (560*P.horizon^10/P.epsilon) :=
   (J.halfBall_controlledGrowth hball).choose_spec.2.2.1
 
-theorem sourceGrowthProfile_amplitude (t : Icc (0 : ℝ) (D.T-τ)) :
+theorem sourceGrowthProfile_amplitude t :
     J.primaryAmplitude hball*J.sourceGrowthProfile hball t ≤
       8*Real.exp 6*J.δ*J.hchild/P.rayScale hτ hτT :=
   (J.halfBall_controlledGrowth hball).choose_spec.2.2.2 t

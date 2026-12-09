@@ -27,8 +27,8 @@ def accelerationBlockAmplitude (ι : Type*) [Fintype ι] (q : ℕ)
   3*sobolevCoefficientAmplitude ι q Rc CA*
     (Cf+6*sobolevCoefficientAmplitude ι q Rc CB*Cv)
 
-theorem accelerationBlockAmplitude_nonneg {ι : Type*} [Fintype ι] (q : ℕ)
-    (Rc CA CB Cf Cv : ℝ) (hRc : 0 ≤ Rc) (hCA : 0 ≤ CA) (hCB : 0 ≤ CB)
+theorem accelerationBlockAmplitude_nonneg {ι} [Fintype ι] q
+    Rc CA CB Cf Cv (hRc : 0 ≤ Rc) (hCA : 0 ≤ CA) (hCB : 0 ≤ CB)
     (hCf : 0 ≤ Cf) (hCv : 0 ≤ Cv) :
     0 ≤ accelerationBlockAmplitude ι q Rc CA CB Cf Cv := by
   have ha := sobolevCoefficientAmplitude_nonneg (ι := ι) q Rc CA hRc hCA
@@ -44,18 +44,18 @@ variable {P E F G ι : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 /-- Only coefficient tensors are converted to fixed Sobolev blocks. Neither
 the forcing nor velocity radius changes. -/
 theorem block_acceleration_forcing_of_tensor (directions : ι → P)
-    (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (A : P → E →L[ℝ] F) (B : P → G →L[ℝ] E) (f : P → E) (v : P → G)
+    (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    (A : P → E →L[ℝ] F) (B : P → G →L[ℝ] E) f v
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B)
     (hf : ContDiff ℝ ∞ f) (hv : ContDiff ℝ ∞ v)
-    (Rc R CA CB Cf Cv : ℝ) (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
+    Rc R CA CB Cf Cv (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
     (hCA : 0 ≤ CA) (hCB : 0 ≤ CB) (hCf : 0 ≤ Cf) (hCv : 0 ≤ Cv)
     (hbA : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ CA*majorant Rc 0 n)
     (hbB : ∀ n x, ‖iteratedFDeriv ℝ n B x‖ ≤ CB*majorant Rc 0 n)
-    (d : ℕ)
+    d
     (hbf : ∀ n x, block directions q f n x ≤ Cf*majorant R d n)
     (hbv : ∀ n x, block directions q v n x ≤ Cv*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     block directions q (fun y => A y (f y-(2 : ℝ) • B y (v y))) n x ≤
       accelerationBlockAmplitude ι q Rc CA CB Cf Cv*majorant R d n :=
   block_acceleration_forcing_gevrey directions q A B f v hA hB hf hv

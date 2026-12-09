@@ -33,7 +33,7 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable (P : ℝ) [Fact (0 < P)] {K : Type} [TopologicalSpace K] [CompactSpace K]
   (p : C(K, LiftL2 P))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
 local instance (n : ℕ) : NormedAddCommGroup (LiftTangent [×n]→L[ℝ] Space) := inferInstance
 local instance (n : ℕ) : NormedSpace ℝ (LiftTangent [×n]→L[ℝ] Space) := inferInstance
@@ -45,23 +45,21 @@ local instance (n : ℕ) : NormedSpace ℝ
 def coverJet (n : ℕ) : C(K, LiftTangent →ᵇ (LiftTangent [×n]→L[ℝ] Space)) :=
   tensorPathMap n (iteratedFDeriv ℝ n (coverOrbit P p hp) 0)
 
-theorem coverJet_eq (n : ℕ) (t : K) (x : LiftTangent) :
+theorem coverJet_eq n t x :
     coverJet P p hp n t x = iteratedFDeriv ℝ n (coverPath P p hp t : LiftTangent → Space) x := by
   rw [coverJet, tensorPath_iteratedFDeriv _ (coverOrbit_contDiff P p hp)]
-  have he : (fun a => coverOrbit P p hp a t x) =
-      fun a => coverPath P p hp t (x+a) := funext (fun a => coverOrbit_apply P p hp a t x)
-  rw [he, iteratedFDeriv_comp_add_left]
-  simp only [add_zero]
+  rw [(funext (coverOrbit_apply P p hp · t x) : (coverOrbit P p hp · t x) =
+      fun a => coverPath P p hp t (x+a)), iteratedFDeriv_comp_add_left]
+  simp [add_zero]
 
-theorem coverPath_smooth (t : K) :
+theorem coverPath_smooth t :
     ContDiff ℝ ∞ (coverPath P p hp t : LiftTangent → Space) := by
   have hc := (BoundedContinuousFunction.evalCLM ℝ (0 : LiftTangent)).contDiff.comp
     ((ContinuousMap.evalCLM ℝ t).contDiff.comp (coverOrbit_contDiff P p hp))
-  have he : (fun a => coverOrbit P p hp a t 0) =
-      (coverPath P p hp t : LiftTangent → Space) := by
-    funext a
-    simpa only [zero_add] using coverOrbit_apply P p hp a t 0
-  exact he ▸ hc
+  exact (show (coverOrbit P p hp · t 0) =
+      (coverPath P p hp t : LiftTangent → Space) by
+      funext a
+      simpa [zero_add] using coverOrbit_apply P p hp a t 0) ▸ hc
 
 def ofPath : SmoothTimeField K LiftTangent Space where
   field := coverPath P p hp
@@ -69,10 +67,10 @@ def ofPath : SmoothTimeField K LiftTangent Space where
   jet := coverJet P p hp
   jet_eq := coverJet_eq P p hp
 
-@[simp] theorem ofPath_apply (t : K) (x : LiftTangent) :
+@[simp] theorem ofPath_apply t x :
     (ofPath P p hp).field t x = pointField P p hp t (coveringMap P x) := rfl
 
-theorem ofPath_jet_norm_le (n : ℕ) (C : ℝ) (hC : 0 ≤ C)
+theorem ofPath_jet_norm_le n C (hC : 0 ≤ C)
     (hb : ∀ (t : K) (x : LiftTangent),
       ‖iteratedFDeriv ℝ n (fun y => pointField P p hp t (coveringMap P y)) x‖ ≤ C) :
     ‖(ofPath P p hp).jet n‖ ≤ C := by

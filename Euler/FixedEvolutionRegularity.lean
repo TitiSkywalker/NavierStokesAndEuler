@@ -48,24 +48,23 @@ variable {X U E : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 include hQ hQ₁ hH
 
-theorem velocityLp_contDiff (f : X → TimeLp T E) (hf : ContDiff ℝ n f) :
+theorem velocityLp_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => velocityLp T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
       K hK (hPotential x) hsmall (f x)) :=
   (zeroTraceDerivatives (U := U) T hT).subtypeL.contDiff.comp
     (contDiff_fixedFrameSolution T hT Q Q₁ H c hc hLower hd K hK hPotential hsmall hQ hQ₁ hH f hf)
 
-theorem accelerationLp_contDiff (f : X → TimeLp T E) (hf : ContDiff ℝ n f) :
+theorem accelerationLp_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => accelerationLp T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
       K hK (hPotential x) hsmall (f x)) := by
   let v := fun x => velocityLp T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
     K hK (hPotential x) hsmall (f x)
-  have hv : ContDiff ℝ n v := velocityLp_contDiff T hT Q Q₁ H c hc hLower hd
-    K hK hPotential hsmall hQ hQ₁ hH f hf
   exact gramSolution_contDiff T hT Q c hc hLower
     (EulerTimeLpAccelerationForcing.forcing T hT Q Q₁ f v) hQ
-    (EulerTimeLpAccelerationForcing.forcing_contDiff T hT Q Q₁ f v hQ hQ₁ hf hv)
+    (EulerTimeLpAccelerationForcing.forcing_contDiff T hT Q Q₁ f v hQ hQ₁ hf (velocityLp_contDiff T hT Q Q₁ H c hc hLower hd
+        K hK hPotential hsmall hQ hQ₁ hH f hf : ContDiff ℝ n v))
 
-theorem velocityPath_contDiff (f : X → TimeLp T E) (hf : ContDiff ℝ n f) :
+theorem velocityPath_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => velocityPath T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
       K hK (hPotential x) hsmall (f x)) :=
   ((valuePart T hT).contDiff.comp
@@ -73,15 +72,12 @@ theorem velocityPath_contDiff (f : X → TimeLp T E) (hf : ContDiff ℝ n f) :
   ((derivativePart T hT).contDiff.comp
     (accelerationLp_contDiff T hT Q Q₁ H c hc hLower hd K hK hPotential hsmall hQ hQ₁ hH f hf))
 
-theorem continuousVelocity_contDiff (f : X → C(Icc (0 : ℝ) T,E)) (hf : ContDiff ℝ n f) :
+theorem continuousVelocity_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => velocityPath T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
-      K hK (hPotential x) hsmall (pathLp T hT (f x))) := by
-  have hmap : ContDiff ℝ n (pathLpOperator (E := E) T hT) :=
-    (pathLpOperator (E := E) T hT).contDiff
-  exact velocityPath_contDiff T hT Q Q₁ H c hc hLower hd K hK hPotential hsmall hQ hQ₁ hH
-    (fun x => pathLp T hT (f x)) (hmap.comp hf)
+      K hK (hPotential x) hsmall (pathLp T hT (f x))) := velocityPath_contDiff T hT Q Q₁ H c hc hLower hd K hK hPotential hsmall hQ hQ₁ hH
+    (fun x => pathLp T hT (f x)) (((pathLpOperator (E := E) T hT).contDiff : ContDiff ℝ n (pathLpOperator (E := E) T hT)).comp hf)
 
-theorem classicalAcceleration_contDiff (f : X → C(Icc (0 : ℝ) T,E)) (hf : ContDiff ℝ n f) :
+theorem classicalAcceleration_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => classicalAcceleration T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
       K hK (hPotential x) hsmall (f x)) :=
   EulerContinuousAccelerationGevrey.acceleration_contDiff T Q Q₁ c hc hLower
@@ -89,13 +85,12 @@ theorem classicalAcceleration_contDiff (f : X → C(Icc (0 : ℝ) T,E)) (hf : Co
       K hK (hPotential x) hsmall (pathLp T hT (f x))) f hQ hQ₁
     (continuousVelocity_contDiff T hT Q Q₁ H c hc hLower hd K hK hPotential hsmall hQ hQ₁ hH f hf) hf
 
-theorem physicalVelocity_contDiff (f : X → C(Icc (0 : ℝ) T,E)) (hf : ContDiff ℝ n f) :
+theorem physicalVelocity_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => physicalVelocityPath T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
-      K hK (hPotential x) hsmall (f x)) := by
-  exact EulerContinuousPathCalculus.contDiff_apply Q _ hQ
+      K hK (hPotential x) hsmall (f x)) := EulerContinuousPathCalculus.contDiff_apply Q _ hQ
     (continuousVelocity_contDiff T hT Q Q₁ H c hc hLower hd K hK hPotential hsmall hQ hQ₁ hH f hf)
 
-theorem physicalDerivative_contDiff (f : X → C(Icc (0 : ℝ) T,E)) (hf : ContDiff ℝ n f) :
+theorem physicalDerivative_contDiff f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => physicalDerivativePath T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
       K hK (hPotential x) hsmall (f x)) :=
   (EulerContinuousPathCalculus.contDiff_apply Q₁ _ hQ₁

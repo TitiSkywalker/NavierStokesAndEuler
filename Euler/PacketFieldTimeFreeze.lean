@@ -37,14 +37,6 @@ def freezePath (t : K) : C(K,E) →L[ℝ] C(K,E) :=
 omit [CompactSpace K] in
 @[simp] theorem freezePath_apply (t s : K) (p : C(K,E)) : freezePath t p s = p t := rfl
 
-theorem freezePath_norm (t : K) : ‖freezePath (E := E) t‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro p
-  rw [one_mul]
-  apply (ContinuousMap.norm_le _ (norm_nonneg p)).2
-  intro s
-  exact p.norm_coe_le_norm t
-
 end EulerContinuousTimeFreeze
 
 namespace EulerPacketCylinderField.Field
@@ -56,8 +48,8 @@ open Set MeasureTheory EulerSmoothLimit EulerLiftedGradientSpace EulerLpCylinder
 
 variable {P T : ℝ} [Fact (0 < P)] {raw : VectorField}
 
-theorem freezePath_translate (t : Icc (0 : ℝ) T) (p : C(Icc (0 : ℝ) T,LiftL2 P))
-    (a : LiftTangent) :
+theorem freezePath_translate t (p : C(Icc (0 : ℝ) T,LiftL2 P))
+    a :
     pathTranslate P a (freezePath t p) = freezePath t (pathTranslate P a p) := by
   apply ContinuousMap.ext
   intro s
@@ -67,49 +59,47 @@ def freeze (G : Field P T raw) (t : Icc (0 : ℝ) T) :
     Field P T (fun z => raw (t,z.2)) :=
   ofLifted (freezePath t G.path)
     (by
-      have he : (fun a : LiftTangent => pathTranslate P a (freezePath t G.path)) =
-          freezePath t ∘ (fun a : LiftTangent => pathTranslate P a G.path) :=
-        funext (freezePath_translate t G.path)
-      rw [he]
+      rw [(funext (freezePath_translate t G.path) : (fun a => pathTranslate P a (freezePath t G.path)) =
+          freezePath t ∘ (fun a => pathTranslate P a G.path))]
       exact (freezePath t).contDiff.comp G.orbit)
     (fun _ => pointField P G.path G.orbit t)
     (fun _ => EulerMetricTransport.smoothField_continuous P _ (pointField_smooth P G.path G.orbit t))
     (fun _ => pointField_ae P G.path G.orbit t)
     (fun _ x θ => G.raw_eq t x θ)
 
-@[simp] theorem freeze_path (G : Field P T raw) (t : Icc (0 : ℝ) T) :
+@[simp] theorem freeze_path (G : Field P T raw) t :
     (G.freeze t).path = freezePath t G.path := rfl
 
-theorem WordBound.freeze {G : Field P T raw} {q d : ℕ} {R A : ℝ}
-    (hG : G.WordBound q R A d) (t : Icc (0 : ℝ) T) :
+theorem WordBound.freeze {G : Field P T raw} {q d} {R A}
+    (hG : G.WordBound q R A d) t :
     (G.freeze t).WordBound q R A d := by
   intro n
-  have he : (fun a : LiftTangent => pathTranslate P a (G.freeze t).path) =
-      freezePath t ∘ (fun a : LiftTangent => pathTranslate P a G.path) :=
-    funext (freezePath_translate t G.path)
-  rw [he]
-  have hb := block_comp_clm_le standardDirection q
-    (freezePath (E := LiftL2 P) t)
-    (fun a : LiftTangent => pathTranslate P a G.path) G.orbit n 0
-  have hp : 0 ≤ block standardDirection q
-      (fun a : LiftTangent => pathTranslate P a G.path) n 0 :=
-    block_nonneg standardDirection q (fun a : LiftTangent => pathTranslate P a G.path) n 0
-  have hn : ‖freezePath (E := LiftL2 P) t‖ ≤ 1 := freezePath_norm t
-  have hm := mul_le_mul_of_nonneg_right hn hp
-  rw [one_mul] at hm
-  exact hb.trans (hm.trans (hG n))
+  rw [(funext (freezePath_translate t G.path) : (fun a => pathTranslate P a (G.freeze t).path) =
+      freezePath t ∘ (fun a => pathTranslate P a G.path))]
+  have hm := mul_le_mul_of_nonneg_right (show ‖freezePath (E := LiftL2 P) t‖ ≤ 1 by
+      apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+      intro p
+      simp only [one_mul]
+      apply (ContinuousMap.norm_le _ (norm_nonneg p)).2
+      intro s
+      exact p.norm_coe_le_norm t) (block_nonneg standardDirection q (fun a => pathTranslate P a G.path) n 0 : 0 ≤ block standardDirection q
+      (fun a => pathTranslate P a G.path) n 0)
+  simp only [one_mul] at hm
+  exact (block_comp_clm_le standardDirection q
+      (freezePath (E := LiftL2 P) t)
+      (fun a => pathTranslate P a G.path) G.orbit n 0).trans (hm.trans (hG n))
 
-theorem freeze_normalized_restore (G : Field P T raw) (hT : 0 ≤ T)
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t) (t : Icc (0 : ℝ) T) :
+theorem freeze_normalized_restore (G : Field P T raw) hT
+    g hg t :
     (G.freeze t).path = (((G.normalized hT g hg).freeze t).smul (g t)).path := by
   apply ContinuousMap.ext
   intro s
   change G.path t = g t • ((g t)⁻¹ • G.path t)
-  rw [smul_smul, mul_inv_cancel₀ (ne_of_gt (hg t)), one_smul]
+  simp only [smul_smul, mul_inv_cancel₀ (ne_of_gt (hg t)), one_smul]
 
-theorem WordBound.freeze_normalized {G : Field P T raw} {q d : ℕ} {R A : ℝ}
-    (hT : 0 ≤ T) (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
-    (hG : (G.normalized hT g hg).WordBound q R A d) (t : Icc (0 : ℝ) T) :
+theorem WordBound.freeze_normalized {G : Field P T raw} {q d} {R A}
+    hT g hg
+    (hG : (G.normalized hT g hg).WordBound q R A d) t :
     (G.freeze t).WordBound q R (g t*A) d := by
   have h := (hG.freeze t).smul (g t)
   rw [abs_of_pos (hg t)] at h
@@ -126,16 +116,13 @@ variable {P T : ℝ} [Fact (0 < P)] {hT : 0 ≤ T} {support : Set EulerSmoothLim
   {a : Profile} {G : ProfileRegularity P T hT support a}
   {S : Scales (Icc (0 : ℝ) T)} {R : ℝ} {p : ℕ}
 
-theorem high_freeze (hG : ProfileBudget G S R p) (t : Icc (0 : ℝ) T) :
-    (G.high.freeze t).WordBound 6 R (S.high p t) (highShift p) := by
-  simpa only [mul_one] using hG.high.freeze_normalized hT (S.high p) (S.high_pos p) t
+theorem high_freeze (hG : ProfileBudget G S R p) t :
+    (G.high.freeze t).WordBound 6 R (S.high p t) (highShift p) := by grind [mul_one, hG.high.freeze_normalized, S.high_pos]
 
-theorem corrector_freeze (hG : ProfileBudget G S R p) (t : Icc (0 : ℝ) T) :
-    (G.corrector.freeze t).WordBound 6 R (S.high p t) (highShift p) := by
-  simpa only [mul_one] using hG.corrector.freeze_normalized hT (S.high p) (S.high_pos p) t
+theorem corrector_freeze (hG : ProfileBudget G S R p) t :
+    (G.corrector.freeze t).WordBound 6 R (S.high p t) (highShift p) := by grind [mul_one, hG.corrector.freeze_normalized, S.high_pos]
 
-theorem mean_freeze (hG : ProfileBudget G S R p) (t : Icc (0 : ℝ) T) :
-    (G.mean.freeze t).WordBound 6 R (S.mean p t) (meanShift p) := by
-  simpa only [mul_one] using hG.mean.freeze_normalized hT (S.mean p) (S.mean_pos p) t
+theorem mean_freeze (hG : ProfileBudget G S R p) t :
+    (G.mean.freeze t).WordBound 6 R (S.mean p t) (meanShift p) := by grind [mul_one, hG.mean.freeze_normalized, S.mean_pos]
 
 end EulerPacketCylinderField.ProfileBudget

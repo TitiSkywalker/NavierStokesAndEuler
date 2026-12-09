@@ -35,7 +35,7 @@ open scoped ContDiff
 
 variable {D : Data} {raw : VectorField} (G : Forcing D raw)
 
-theorem path_ae_raw_zeroAngle (t : Icc (0 : ℝ) D.T) :
+theorem path_ae_raw_zeroAngle t :
     (G.path t : Space → Space) =ᵐ[volume] fun x => raw (t,(x,0)) := by
   rw [G.path_eq]
   filter_upwards [(G.slices t).toLp_ae] with x hx
@@ -43,27 +43,27 @@ theorem path_ae_raw_zeroAngle (t : Icc (0 : ℝ) D.T) :
 
 /-- The classical gradient constructed from the radial potential is the same
 ordinary L² element as the projected pressure residual. -/
-theorem scalarGradient_path_eq (t : Icc (0 : ℝ) D.T) :
+theorem scalarGradient_path_eq t :
     G.scalarGradientForcing.path t = (D.opF t).adjoint (G.pressureForcePath t) := by
   change G.scalarGradientForcing.path t =
-    (EulerMeanCoefficients.multiplier (D.F.field t)).adjoint (G.pressureForcePath t)
+    (multiplier (D.F.field t)).adjoint (G.pressureForcePath t)
   rw [← multiplier_adjointField]
   apply Lp.ext
   filter_upwards [G.scalarGradientForcing.path_ae_raw_zeroAngle t,
     G.pressureForceForcing.path_ae_raw_zeroAngle t,
     multiplier_ae (adjointField (D.F.field t)) (G.pressureForcePath t)] with x hg hp hm
   change G.scalarGradientForcing.path t x =
-    (EulerMeanCoefficients.multiplier (adjointField (D.F.field t)) (G.pressureForcePath t)) x
+    (multiplier (adjointField (D.F.field t)) (G.pressureForcePath t)) x
   rw [hg,hm,adjointField_apply]
   change G.scalarGradient (t,(x,0)) = (D.F.field t x).adjoint (G.pressureForceForcing.path t x)
-  rw [hp,G.scalarGradient_eq]
+  simp only [hp, G.scalarGradient_eq]
 
-theorem scalarGradient_path_mem (t : Icc (0 : ℝ) D.T) :
-    G.scalarGradientForcing.path t ∈ EulerMeanSolenoidal.gradientSpace := by
+theorem scalarGradient_path_mem t :
+    G.scalarGradientForcing.path t ∈ gradientSpace := by
   rw [G.scalarGradient_path_eq]
   exact G.solution.pressurePath_gradient D.frameLower D.frameLower_pos D.frame_lower G.path t
 
-theorem pressureGradient_eq_scalarGradient (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem pressureGradient_eq_scalarGradient (t : Icc (0 : ℝ) D.T) x θ :
     pressureGradient G.scalar (t,(x,θ)) = G.scalarGradient (t,(x,θ)) := by
   change (toDual ℝ Space).symm ((pressureJet G.scalar (t,(x,θ))).2.comp spatialInjection) = _
   rw [pressureJet_spatial_derivative G.scalar t x θ

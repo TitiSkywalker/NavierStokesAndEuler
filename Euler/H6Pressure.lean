@@ -72,7 +72,7 @@ theorem norm_unique {s : ℕ} {f g : LiftL2 period}
   apply Finset.sum_congr rfl
   intro w _
   rw [EulerPressureJetIdentities.SpatialJet.word_unique J K hfg
-    (by have := Finset.mem_range.mp hn; omega) (by have := Finset.mem_range.mp hn; omega) w]
+    (by have := Finset.mem_range.1 hn; omega) (by have := Finset.mem_range.1 hn; omega) w]
 
 /-- A derivative word carries the remaining genuine Sobolev jet. -/
 def wordJet {q n : ℕ} {f : LiftL2 period}
@@ -144,7 +144,6 @@ end SpatialJet
 
 theorem sobolevSize_nonneg (q : ℕ) (f : LiftL2 period) :
     0 ≤ sobolevSize period (directions := directions) q f := by
-  classical
   unfold sobolevSize
   split
   · exact EulerSpatialSobolevInverse.SpatialJet.nonneg _
@@ -182,7 +181,7 @@ theorem blockNorm_truncate {s q n : ℕ} {f : LiftL2 period}
     blockNorm period J.truncate q n = blockNorm period J q n := by
   apply Finset.sum_congr rfl
   intro r hr
-  exact levelNorm_truncate J (by have := Finset.mem_range.mp hr; omega)
+  exact levelNorm_truncate J (by have := Finset.mem_range.1 hr; omega)
 
 omit [Fact (0 < period)] in
 theorem coefficientBlock_truncate {s q n : ℕ} {A : SmoothCoefficient period}
@@ -192,7 +191,7 @@ theorem coefficientBlock_truncate {s q n : ℕ} {A : SmoothCoefficient period}
   congr 1
   apply Finset.sum_congr rfl
   intro r hr
-  exact boundLevel_truncate K (by have := Finset.mem_range.mp hr; omega)
+  exact boundLevel_truncate K (by have := Finset.mem_range.1 hr; omega)
 
 theorem blockNorm_succ {s : ℕ} {f : LiftL2 period}
     (J : EulerSpatialSobolevInverse.SpatialJet period directions (s + 1) f) (q n : ℕ) :
@@ -230,7 +229,7 @@ theorem blockNorm_zero_eq_size {s q : ℕ} {f : LiftL2 period}
   apply Finset.sum_congr rfl
   intro w _
   rw [EulerPressureJetIdentities.SpatialJet.word_unique J (SpatialJet.restrict J q h)
-    rfl (by have := Finset.mem_range.mp hr; omega) (by have := Finset.mem_range.mp hr; omega) w]
+    rfl (by have := Finset.mem_range.1 hr; omega) (by have := Finset.mem_range.1 hr; omega) w]
 
 /-- A fixed-index block is exactly the sum of the Sobolev norms of the external words. -/
 theorem blockNorm_eq_word_sizes {s q n : ℕ} {f : LiftL2 period}
@@ -266,10 +265,10 @@ theorem triangle_sum_le_product (q : ℕ) (A B : ℕ → ℝ)
   let e : (Σ _r : ℕ, ℕ) → ℕ × ℕ := fun p => (p.2, p.1 - p.2)
   have hi : Set.InjOn e ((Finset.range (q + 1)).sigma (fun r => Finset.range (r + 1))) := by
     rintro ⟨r, l⟩ hx ⟨r', l'⟩ hy he
-    have hx' := Finset.mem_sigma.mp hx
-    have hy' := Finset.mem_sigma.mp hy
-    have hl := Finset.mem_range.mp hx'.2
-    have hl' := Finset.mem_range.mp hy'.2
+    have hx' := Finset.mem_sigma.1 hx
+    have hy' := Finset.mem_sigma.1 hy
+    have hl := Finset.mem_range.1 hx'.2
+    have hl' := Finset.mem_range.1 hy'.2
     change l < r + 1 at hl
     change l' < r' + 1 at hl'
     have heq : l = l' ∧ r - l = r' - l' := Prod.mk.inj he
@@ -281,10 +280,10 @@ theorem triangle_sum_le_product (q : ℕ) (A B : ℕ → ℝ)
   have himg : Finset.image e ((Finset.range (q + 1)).sigma (fun r => Finset.range (r + 1))) ⊆
       (Finset.range (q + 1)) ×ˢ (Finset.range (q + 1)) := by
     intro p hp
-    obtain ⟨⟨r, l⟩, hx, rfl⟩ := Finset.mem_image.mp hp
-    have hx' := Finset.mem_sigma.mp hx
-    have hr := Finset.mem_range.mp hx'.1
-    have hl := Finset.mem_range.mp hx'.2
+    obtain ⟨⟨r, l⟩, hx, rfl⟩ := Finset.mem_image.1 hp
+    have hx' := Finset.mem_sigma.1 hx
+    have hr := Finset.mem_range.1 hx'.1
+    have hl := Finset.mem_range.1 hx'.2
     change r < q + 1 at hr
     change l < r + 1 at hl
     simp only [e, Finset.mem_product, Finset.mem_range]
@@ -312,7 +311,7 @@ theorem base_convolution_bound (q : ℕ) (A B : ℕ → ℝ)
       intro l _
       have hc : (r.choose l : ℝ) ≤ (2 : ℝ) ^ q := by
         have hcr : (r.choose l : ℝ) ≤ (2 : ℝ) ^ r := by exact_mod_cast Nat.choose_le_two_pow r l
-        exact hcr.trans (pow_le_pow_right₀ (by norm_num) (by have := Finset.mem_range.mp hr; omega))
+        exact hcr.trans (pow_le_pow_right₀ (by norm_num) (by have := Finset.mem_range.1 hr; omega))
       simpa only [mul_assoc] using mul_le_mul_of_nonneg_right hc (mul_nonneg (hA l) (hB (r - l)))
     _ = (2 : ℝ) ^ q * (∑ r ∈ Finset.range (q + 1), ∑ l ∈ Finset.range (r + 1),
         A l * B (r - l)) := by simp only [Finset.mul_sum]
@@ -339,7 +338,7 @@ theorem multiply_base_block_bound {s q : ℕ} {A : SmoothCoefficient period} {f 
   simp only [Nat.zero_add]
   calc
     _ ≤ ∑ r ∈ Finset.range (q + 1), leibnizConvolution (boundLevel period K) (levelNorm period J) r :=
-      Finset.sum_le_sum (fun r hr => multiply_levelNorm_le K J (by have := Finset.mem_range.mp hr; omega))
+      Finset.sum_le_sum (fun r hr => multiply_levelNorm_le K J (by have := Finset.mem_range.1 hr; omega))
     _ ≤ _ := base_convolution_bound q (boundLevel period K) (levelNorm period J)
       (fun _ => boundLevel_nonneg K) (fun _ => levelNorm_nonneg J)
 
@@ -395,8 +394,8 @@ theorem multiply_blockNorm_bound {s q n : ℕ} {A : SmoothCoefficient period} {f
               rw [Finset.sum_add_distrib, sum_leibnizConvolution_right, sum_leibnizConvolution_left]
             _ = leibnizConvolution (coefficientBlock period K q) (blockNorm period J q) (n + 1) := by
               rw [leibnizConvolution_succ]
-              congr 2
-              · funext l; exact (blockNorm_succ J q l).symm
-              · funext l; exact (coefficientBlock_succ dA lowerA hA q l).symm
+              congr 2 <;> funext l
+              · exact (blockNorm_succ J q l).symm
+              · exact (coefficientBlock_succ dA lowerA hA q l).symm
 
 end EulerH6Pressure

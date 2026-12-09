@@ -63,7 +63,7 @@ namespace Shell
 
 variable {a b : ℝ} {f g : ScalarField (Point P)}
 
-theorem zero_of_not_mem (hf : Shell a b f) (n : ℕ) (x : Point P)
+theorem zero_of_not_mem (hf : Shell a b f) n x
     (hx : x.1 ∉ Icc a b) : f n x = 0 := by
   by_contra hn
   exact hx (hf.supported n hn)
@@ -77,10 +77,10 @@ theorem add (hf : Shell a b f) (hg : Shell a b g) : Shell a b (f + g) := by
 theorem neg (hf : Shell a b f) : Shell a b (-f) := by
   refine ⟨fun n => (hf.smooth n).neg, ?_⟩
   intro n x hx
-  exact hf.supported n (neg_ne_zero.mp hx)
+  exact hf.supported n (neg_ne_zero.1 hx)
 
 theorem sub (hf : Shell a b f) (hg : Shell a b g) : Shell a b (f - g) := by
-  simpa only [sub_eq_add_neg] using hf.add hg.neg
+  simpa [sub_eq_add_neg] using hf.add hg.neg
 
 theorem band_mul (hf : Shell a b f) (c : ℕ → ℝ) :
     Shell a b (fun n x => c n * f n x) := by
@@ -91,7 +91,7 @@ theorem band_mul (hf : Shell a b f) (c : ℕ → ℝ) :
 theorem smul (hf : Shell a b f) (c : ℝ) : Shell a b (c • f) :=
   hf.band_mul (fun _ => c)
 
-theorem directional (hf : Shell a b f) (v : Point P) :
+theorem directional (hf : Shell a b f) v :
     Shell a b (fun n x => fderiv ℝ (f n) x v) :=
   ⟨fun n => ((hf.smooth n).fderiv_right (by simp)).clm_apply contDiff_const,
     fun n => RadialAlias.radialSupport_fderiv_apply (hf.supported n) v⟩
@@ -103,15 +103,14 @@ theorem coefficient_mul (hf : Shell a b f) (ha : 0 < a)
     (hg : SmoothOn (positiveDomain (P := P)) g) : Shell a b (g * f) := by
   refine ⟨?_, fun n x hx => hf.supported n (right_ne_zero_of_mul hx)⟩
   intro n
-  apply contDiff_iff_contDiffAt.mpr
+  apply contDiff_iff_contDiffAt.2
   intro x
   by_cases hx : x.1 < a
-  · apply (contDiffAt_const : ContDiffAt ℝ ∞ (fun _ : Point P => (0 : ℝ)) x).congr_of_eventuallyEq
+  · apply (contDiffAt_const : ContDiffAt ℝ ∞ (fun _ => (0 : ℝ)) x).congr_of_eventuallyEq
     filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds hx] with y hy
-    have hzero := hf.zero_of_not_mem n y (fun h => (not_le_of_gt hy) h.1)
-    simp only [Pi.mul_apply, hzero, mul_zero]
-  · have hpos : x ∈ positiveDomain (P := P) := ha.trans_le (le_of_not_gt hx)
-    exact ((hg n).contDiffAt (positiveDomain_open.mem_nhds hpos)).mul (hf.smooth n).contDiffAt
+    simp [Pi.mul_apply, (hf.zero_of_not_mem n y ((not_le_of_gt hy) ·.1)), mul_zero]
+  · have hA : x ∈ positiveDomain (P := P) := ha.trans_le (le_of_not_gt hx)
+    exact ((hg n).contDiffAt (positiveDomain_open.mem_nhds hA)).mul (hf.smooth n).contDiffAt
 
 end Shell
 
@@ -126,7 +125,7 @@ structure PositiveOperators (o : Operators (Point P)) : Prop where
   radius_eq : o.radius = Prod.fst
   radialProfile : ContDiffOn ℝ ∞ o.radialProfile (positiveDomain (P := P))
 
-theorem PositiveOperators.invRadius_smooth {o : Operators (Point P)}
+theorem PositiveOperators.invRadius_smooth {o}
     (ho : PositiveOperators o) : SmoothOn (positiveDomain (P := P)) o.invRadius := by
   intro n
   change ContDiffOn ℝ ∞ (fun x => (o.radius x)⁻¹) positiveDomain
@@ -138,11 +137,8 @@ namespace Shell
 variable {a b : ℝ} {f : ScalarField (Point P)} {o : Operators (Point P)}
 
 theorem dr (hf : Shell a b f) (ha : 0 < a) (ho : PositiveOperators o) :
-    Shell a b (o.dr f) := by
-  have hr := hf.directional o.eR
-  have hv := ((hf.directional o.vR).coefficient_mul ha
-    (fun _ => ho.radialProfile)).band_mul o.radialFrequency
-  exact hr.add hv
+    Shell a b (o.dr f) := (hf.directional o.eR).add (((hf.directional o.vR).coefficient_mul ha
+      (fun _ => ho.radialProfile)).band_mul o.radialFrequency)
 
 theorem dz (hf : Shell a b f) (o : Operators (Point P)) : Shell a b (o.dz f) :=
   (hf.directional o.eZ).band_mul o.epsilon
@@ -154,13 +150,12 @@ theorem time (hf : Shell a b f) (o : Operators (Point P)) : Shell a b (o.time f)
 theorem inv_mul (hf : Shell a b f) (ha : 0 < a) (ho : PositiveOperators o) :
     Shell a b (o.invRadius * f) := hf.coefficient_mul ha ho.invRadius_smooth
 
-theorem radialDiv (hf : Shell a b f) (ha : 0 < a) (ho : PositiveOperators o) (c : ℝ) :
+theorem radialDiv (hf : Shell a b f) (ha : 0 < a) (ho : PositiveOperators o) c :
     Shell a b (o.radialDiv c f) :=
   (hf.dr ha ho).add ((hf.inv_mul ha ho).smul c)
 
-theorem viscosity (hf : Shell a b f) (ha : 0 < a) (ho : PositiveOperators o) (c : ℝ) :
-    Shell a b (o.viscosity c f) := by
-  exact (((((hf.dr ha ho).dr ha ho).add ((hf.dr ha ho).inv_mul ha ho)).add
+theorem viscosity (hf : Shell a b f) (ha : 0 < a) (ho : PositiveOperators o) c :
+    Shell a b (o.viscosity c f) := (((((hf.dr ha ho).dr ha ho).add ((hf.dr ha ho).inv_mul ha ho)).add
     ((hf.dz o).dz o)).sub (((hf.inv_mul ha ho).inv_mul ha ho).smul c)).band_mul o.epsilon
 
 end Shell
@@ -179,13 +174,13 @@ noncomputable def barMoment (k : ℕ) (f : ScalarField (Point P)) : ScalarField 
   CorrectionState.radialMoment k f
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem barMoment_apply (k : ℕ) (f : ScalarField (Point P)) (n : ℕ) (p : P) :
+theorem barMoment_apply k f n (p : P) :
     barMoment k f n p = ∫ r, r ^ k * PressureStream.torusAverage (f n) (r, p) :=
   MeanMomentBounds.pressureMass_radialWeighted k (f n) p
 
 omit [NormedSpace ℝ P] in
 theorem torusAverage_add {f g : Point P → ℝ} (hf : Continuous f) (hg : Continuous g)
-    (p : ℝ × P) :
+    p :
     PressureStream.torusAverage (fun x => f x + g x) p =
       PressureStream.torusAverage f p + PressureStream.torusAverage g p := by
   change FourierAlias.torusMean (fun Y => f (p.1, (p.2, Y)) + g (p.1, (p.2, Y))) = _
@@ -193,39 +188,37 @@ theorem torusAverage_add {f g : Point P → ℝ} (hf : Continuous f) (hg : Conti
     (hf.comp (continuous_const.prodMk (continuous_const.prodMk continuous_id)))
     (hg.comp (continuous_const.prodMk (continuous_const.prodMk continuous_id)))
 
-theorem Shell.barIntegrable {a b : ℝ} {f : ScalarField (Point P)} (hf : Shell a b f)
-    (k n : ℕ) (p : P) :
+theorem Shell.barIntegrable {a b} {f} (hf : Shell a b f)
+    k n (p : P) :
     Integrable (fun r => r ^ k * PressureStream.torusAverage (f n) (r, p)) :=
   IntegratedMeanBalances.weighted_integrable
     (PressureStream.torusAverage_slice_contDiff (hf.smooth n) p).continuous
     (PressureStream.torusAverage_slice_hasCompactSupport (hf.supported n) p) k
 
-theorem barMoment_add {a b : ℝ} {f g : ScalarField (Point P)}
-    (hf : Shell a b f) (hg : Shell a b g) (k : ℕ) :
+theorem barMoment_add {a b} {f g : ScalarField (Point P)}
+    (hf : Shell a b f) (hg : Shell a b g) k :
     barMoment k (f + g) = barMoment k f + barMoment k g := by
   funext n p
   change barMoment k (f + g) n p = barMoment k f n p + barMoment k g n p
-  have he : PressureStream.torusAverage ((f + g) n) =
-      fun q => PressureStream.torusAverage (f n) q + PressureStream.torusAverage (g n) q := by
-    funext q
-    exact torusAverage_add (hf.smooth n).continuous (hg.smooth n).continuous q
-  simp only [barMoment_apply, he, mul_add]
+  simp only [barMoment_apply, (show PressureStream.torusAverage ((f + g) n) =
+      fun q => PressureStream.torusAverage (f n) q + PressureStream.torusAverage (g n) q by
+      funext q
+      exact torusAverage_add (hf.smooth n).continuous (hg.smooth n).continuous q), mul_add]
   exact integral_add (hf.barIntegrable k n p) (hg.barIntegrable k n p)
 
-theorem barMoment_sub {a b : ℝ} {f g : ScalarField (Point P)}
-    (hf : Shell a b f) (hg : Shell a b g) (k : ℕ) :
+theorem barMoment_sub {a b} {f g : ScalarField (Point P)}
+    (hf : Shell a b f) (hg : Shell a b g) k :
     barMoment k (f - g) = barMoment k f - barMoment k g := by
   funext n p
   change barMoment k (f - g) n p = barMoment k f n p - barMoment k g n p
-  have he : PressureStream.torusAverage ((f - g) n) =
-      fun q => PressureStream.torusAverage (f n) q - PressureStream.torusAverage (g n) q := by
-    funext q
-    exact PressureStream.torusAverage_sub (hf.smooth n).continuous (hg.smooth n).continuous q
-  simp only [barMoment_apply, he, mul_sub]
+  simp only [barMoment_apply, (show PressureStream.torusAverage ((f - g) n) =
+      fun q => PressureStream.torusAverage (f n) q - PressureStream.torusAverage (g n) q by
+      funext q
+      exact PressureStream.torusAverage_sub (hf.smooth n).continuous (hg.smooth n).continuous q), mul_sub]
   exact integral_sub (hf.barIntegrable k n p) (hg.barIntegrable k n p)
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-@[simp] theorem barMoment_zero (k : ℕ) : barMoment k (0 : ScalarField (Point P)) = 0 := by
+@[simp] theorem barMoment_zero k : barMoment k (0 : ScalarField (Point P)) = 0 := by
   funext n p
   simp [barMoment, CorrectionState.radialMoment, PressureStream.pressureMass,
     PressureStream.torusAverage, PressureStream.torusInner]
@@ -280,25 +273,25 @@ noncomputable def remainders (o : Operators (Point P)) (base m h : Triple (Point
       (1 / 2) * barMoment 2 (actualRadialError o base m h W) n p]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem thetaAxial_update_split (base m h : Triple (Point P))
+theorem thetaAxial_update_split base m h
     (W : Fin 3 → Fin 3 → ScalarField (Point P)) :
     thetaAxial base (updated m h) + W 2 1 =
       (thetaAxial base m + W 2 1) + thetaLeading base h + thetaQuadratic m h := by
   ext n x
-  simp only [thetaAxial, updated, thetaLeading, thetaQuadratic, Pi.add_apply, Pi.mul_apply]
+  simp [thetaAxial, updated, thetaLeading, thetaQuadratic, Pi.add_apply, Pi.mul_apply]
   ring
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem axialAxial_update_split (base m h : Triple (Point P))
+theorem axialAxial_update_split base m h
     (W : Fin 3 → Fin 3 → ScalarField (Point P)) :
     axialAxial base (updated m h) + W 2 2 =
       (axialAxial base m + W 2 2) + axialLeading base h + axialQuadratic m h := by
   ext n x
-  simp only [axialAxial, updated, axialLeading, axialQuadratic, Pi.add_apply, Pi.mul_apply,
+  simp [axialAxial, updated, axialLeading, axialQuadratic, Pi.add_apply, Pi.mul_apply,
     Pi.smul_apply]
   ring
 
-theorem radial_update_split (o : Operators (Point P)) (base m h : Triple (Point P))
+theorem radial_update_split o base m h
     (W : Fin 3 → Fin 3 → ScalarField (Point P)) :
     gr o base (updated m h) W =
       gr o base m W + leadingRadial o base h + actualRadialError o base m h W := by
@@ -314,24 +307,17 @@ variable {s : StripData (Point P)} {o : Operators (Point P)} {κ H : ℝ}
 
 include ho hm hh hH in
 theorem thetaQuadratic_mem : MeanClass s (H + 9 / 10 - 2 * κ) (thetaQuadratic m h) := by
-  have h1 : MeanClass s (H + 9 / 10) (m.axial * h.angular) := by
-    simpa only [add_comm] using Class.product hm.axial hh.angular ho.weight_le_one
-  have h2 := Class.product hh.axial hm.angular ho.weight_le_one
-  have h3 := (Class.product hh.axial hh.angular ho.weight_le_one).mono_exponent
-    (show H + 9 / 10 ≤ H + H from by linarith)
-  exact ((h1.add h2).add h3).mono_exponent (by linarith [ho.kappa_nonneg])
+  exact (((show MeanClass s (H + 9 / 10) (m.axial * h.angular) by simpa [add_comm] using Class.product hm.axial hh.angular ho.weight_le_one).add (Class.product hh.axial hm.angular ho.weight_le_one)).add ((Class.product hh.axial hh.angular ho.weight_le_one).mono_exponent
+      (show H + 9 / 10 ≤ H + H from by linarith))).mono_exponent (by linarith [ho.kappa_nonneg])
 
 include ho hm hh hH in
 theorem axialQuadratic_mem : MeanClass s (H + 9 / 10 - 2 * κ) (axialQuadratic m h) := by
-  have h1 : MeanClass s (H + 9 / 10) ((2 : ℝ) • (m.axial * h.axial)) := by
-    simpa only [add_comm] using Class.smul (Class.product hm.axial hh.axial ho.weight_le_one) 2
-  have h2 := (Class.product hh.axial hh.axial ho.weight_le_one).mono_exponent
-    (show H + 9 / 10 ≤ H + H from by linarith)
-  exact (h1.add h2).mono_exponent (by linarith [ho.kappa_nonneg])
+  exact ((show MeanClass s (H + 9 / 10) ((2 : ℝ) • (m.axial * h.axial)) by simpa [add_comm] using Class.smul (Class.product hm.axial hh.axial ho.weight_le_one) 2).add ((Class.product hh.axial hh.axial ho.weight_le_one).mono_exponent
+      (show H + 9 / 10 ≤ H + H from by linarith))).mono_exponent (by linarith [ho.kappa_nonneg])
 
 include ho hb hm hh hH in
 theorem actualRadialError_mem
-    (W : Fin 3 → Fin 3 → ScalarField (Point P)) (hW : ∀ i j, SmoothOn s.domain (W i j)) :
+    W (hW : ∀ i j, SmoothOn s.domain (W i j)) :
     MeanClass s (H + 9 / 10 - 2 * κ) (actualRadialError o base m h W) :=
   gr_change_sub_leading_mem ho hb hm hh hH W hW
 
@@ -375,8 +361,8 @@ noncomputable def slowSlice (f : ScalarField (Point P)) (n : ℕ) (p : P) (r : �
 noncomputable def IsSlow (f : ScalarField (Point P)) : Prop :=
   ∀ n r p Y, f n (r, (p, Y)) = slowSlice f n p r
 
-theorem Shell.sliceIntegrable {a b : ℝ} {f : ScalarField (Point P)} (hf : Shell a b f)
-    (k n : ℕ) (p : P) : Integrable (fun r => r ^ k * slowSlice f n p r) :=
+theorem Shell.sliceIntegrable {a b} {f} (hf : Shell a b f)
+    k n (p : P) : Integrable (fun r => r ^ k * slowSlice f n p r) :=
   IntegratedMeanBalances.weighted_integrable
     ((hf.smooth n).continuous.comp (continuous_id.prodMk continuous_const))
     (IntegratedMeanBalances.radial_slice_compact (hf.supported n) (p, 0)) k

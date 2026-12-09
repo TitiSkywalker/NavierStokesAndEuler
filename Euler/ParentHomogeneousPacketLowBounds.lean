@@ -11,6 +11,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.Tactics
+open EulerPacketFirstLowBounds
 
 @[expose] public section
 
@@ -59,44 +60,44 @@ def HomogeneousSourceErrors (ev ep : ℝ) : Prop :=
 
 include hk hδ hδ1 hhchild in
 theorem exactHomogeneousPacket_low_bounds
-    (ev ep CM CH Kupper : ℝ)
+    ev ep CM CH Kupper
     (herr : E.HomogeneousSourceErrors m hm J support hSupport B residual k δ hchild ξ ev ep)
     (hsize : ∀ (s : Icc (0 : ℝ) A.T) y,
       ‖(A.transverseData m hm J support hSupport).normal.field s y‖*
-        ‖canonicalVelocity (A.transverseData m hm J support hSupport) ξ s y‖ ≤ EulerPacketFirstLowBounds.firstRatio)
+        ‖canonicalVelocity (A.transverseData m hm J support hSupport) ξ s y‖ ≤ firstRatio)
     (hflux : ∀ (s : Icc (0 : ℝ) A.T) y,
       0 ≤ ⟪(A.transverseData m hm J support hSupport).normal.field s y,
         (A.transverseData m hm J support hSupport).M.field s y
           (canonicalVelocity (A.transverseData m hm J support hSupport) ξ s y)⟫_ℝ)
-    (t : Icc (0 : ℝ) A.T) (x : Space)
+    (t : Icc (0 : ℝ) A.T) x
     (hCM : ‖fderiv ℝ (fun y => E.velocity (t,y)) x‖ ≤ CM)
     (hCH : ‖fderiv ℝ (E.force t) x‖ ≤ CH)
     (hupper : ∀ z, ⟪fderiv ℝ (E.force t) x z,z⟫_ℝ ≤ Kupper*‖z‖^2) :
     ‖fderiv ℝ (fun y => A.exactPacketVelocity m hm J support hSupport B residual k E.inverse.field E.velocity (t,y)) x‖ ≤
-      CM+hchild*EulerPacketFirstLowBounds.firstRatio+ev ∧
+      CM+hchild*firstRatio+ev ∧
     ‖fderiv ℝ (gradient (fun y => A.exactPacketPressure m hm J support hSupport B residual k E.inverse.field E.pressure (t,y))) x‖ ≤
-      CH+2*CM*(hchild*EulerPacketFirstLowBounds.firstRatio)+ep ∧
+      CH+2*CM*(hchild*firstRatio)+ep ∧
     ∀ z, ⟪fderiv ℝ (gradient (fun y => A.exactPacketPressure m hm J support hSupport B residual k E.inverse.field E.pressure (t,y))) x z,z⟫_ℝ ≤
-      (Kupper+2*CM*δ*(hchild*EulerPacketFirstLowBounds.firstRatio)+ep)*‖z‖^2 := by
+      (Kupper+2*CM*δ*(hchild*firstRatio)+ep)*‖z‖^2 := by
   let y := E.inverse.normalized t (A.ell⁻¹ • x)
-  have herr' := herr t (A.ell⁻¹ • x)
+  have hA := herr t (A.ell⁻¹ • x)
   have he := E.exactPacket_derivative_split m hm J support hSupport B residual k hk t x
   have hm' : (A.transverseData m hm J support hSupport).M.field t y=
       fderiv ℝ (fun y => E.velocity (t,y)) x := E.strain_at_normalized_inverse t x
   apply good_step_bounds _ _ _ _ ((A.transverseData m hm J support hSupport).M.field t y)
     ((A.transverseData m hm J support hSupport).normal.field t y)
     (canonicalVelocity (A.transverseData m hm J support hSupport) ξ t y)
-    (δ*hchild) δ (k*⟪m,y⟫_ℝ) ev ep CM CM CH (hchild*EulerPacketFirstLowBounds.firstRatio)
+    (δ*hchild) δ (k*⟪m,y⟫_ℝ) ev ep CM CM CH (hchild*firstRatio)
     (mul_nonneg hδ.le hhchild) hδ hδ1
   · have hh := mul_le_mul_of_nonneg_left (hsize t y) (mul_nonneg hδ.le hhchild)
-    simpa only [mul_assoc] using hh
+    simpa [mul_assoc] using hh
   · rw [hm']; exact hCM
   · exact hCM
   · exact hCH
   · rw [he.1,add_sub_cancel_left]
-    exact herr'.1
+    exact hA.1
   · rw [he.2,add_sub_cancel_left]
-    exact herr'.2
+    exact hA.2
   · exact hflux t y
   · exact hupper
 

@@ -30,7 +30,7 @@ open H3Comparison H3PressureDistribution
 def complexComponent (i : Fin 3) : Space →L[ℝ] ℂ :=
   Complex.ofRealCLM.comp (EuclideanSpace.proj i)
 
-@[simp] theorem complexComponent_apply (i : Fin 3) (x : Space) :
+@[simp] theorem complexComponent_apply i x :
     complexComponent i x = (x i : ℂ) := rfl
 
 end NavierStokesR3.H3PressureOrthogonality

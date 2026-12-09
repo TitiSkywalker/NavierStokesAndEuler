@@ -49,7 +49,7 @@ variable {P : ℝ} [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
   (hprimaryParity : ProfileParity M.T primary)
 
 include hT τ hτ hτT B C hmean hhigh hcorrector E eM hSym hF hDM hBH hprimary hprimaryParity in
-theorem joined_profiles_parity (p : ℕ) : ProfileParity M.T (profiles O primary p) := by
+theorem joined_profiles_parity p : ProfileParity M.T (profiles O primary p) := by
   induction p using Nat.strong_induction_on with
   | h p ih =>
     by_cases hp0 : p = 0
@@ -57,9 +57,7 @@ theorem joined_profiles_parity (p : ℕ) : ProfileParity M.T (profiles O primary
       rw [profiles_zero]
       exact ProfileParity.zero M.T
     by_cases hp1 : p = 1
-    · subst p
-      rw [profiles_one]
-      exact hprimaryParity
+    · aesop
     have hp : 2 ≤ p := by omega
     let G : ∀ i, i < p → ProfileRegularity P M.T M.T_pos.le D.support (profiles O primary i) :=
       fun i _ => joinedProfileWitness M D hT τ hτ hτT B C hmean hhigh hcorrector primary hprimary i

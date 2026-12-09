@@ -51,12 +51,12 @@ def full (A : Field (α := α) (V := V)) : Lp V 2 μ →L[ℝ] Lp V 2 μ :=
   coefficientOperator A A.continuous.aestronglyMeasurable ‖A‖₊ A.norm_coe_le_norm
 
 /-- Its representative is actual pointwise multiplication. -/
-theorem full_ae (A : Field (α := α) (V := V)) (u : Lp V 2 μ) :
+theorem full_ae A (u : Lp V 2 μ) :
     full μ A u =ᵐ[μ] fun x => A x (u x) :=
   coefficientOperator_ae A A.continuous.aestronglyMeasurable ‖A‖₊ A.norm_coe_le_norm u
 
 /-- Coefficient multiplication cannot enlarge support. -/
-theorem full_mem (A : Field (α := α) (V := V)) (u : supportedSpace (V := V) μ S hS) :
+theorem full_mem A (u : supportedSpace (V := V) μ S hS) :
     full μ A (u : Lp V 2 μ) ∈ supportedSpace μ S hS := by
   apply (mem_supportedSpace_ae μ S hS _).2
   filter_upwards [full_ae μ A (u : Lp V 2 μ),
@@ -70,7 +70,7 @@ def operator (A : Field (α := α) (V := V)) :
     (supportedSpace μ S hS) (full_mem μ S hS A)
 
 /-- The actual L² bound only requires control on the set supporting the input. -/
-theorem operator_apply_norm_le (A : Field (α := α) (V := V)) (C : ℝ)
+theorem operator_apply_norm_le A C
     (hbound : ∀ x ∈ S, ‖A x‖ ≤ C) (u : supportedSpace (V := V) μ S hS) :
     ‖operator μ S hS A u‖ ≤ C*‖u‖ := by
   change ‖full μ A (u : Lp V 2 μ)‖ ≤ C*‖(u : Lp V 2 μ)‖
@@ -84,9 +84,8 @@ theorem operator_apply_norm_le (A : Field (α := α) (V := V)) (C : ℝ)
   · rw [hu hx, map_zero, norm_zero, mul_zero]
 
 /-- The localized coefficient bound is the genuine supported-space operator bound. -/
-theorem operator_norm_le (A : Field (α := α) (V := V)) (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ x ∈ S, ‖A x‖ ≤ C) : ‖operator μ S hS A‖ ≤ C :=
-  opNorm_le_bound _ hC (operator_apply_norm_le μ S hS A C hbound)
+theorem operator_norm_le (A : Field (α := α) (V := V)) C (hC : 0 ≤ C)
+    (hbound : ∀ x ∈ S, ‖A x‖ ≤ C) : ‖operator μ S hS A‖ ≤ C := by grind [opNorm_le_bound, operator_apply_norm_le]
 
 /-- Equality on the supporting set suffices for equality of the actual operators. -/
 theorem operator_congr_on (A B : Field (α := α) (V := V))
@@ -105,32 +104,11 @@ theorem operator_congr_on (A B : Field (α := α) (V := V))
 
 /-- Addition of coefficient fields is actual addition of supported multipliers. -/
 theorem operator_add (A B : Field (α := α) (V := V)) :
-    operator μ S hS (A+B) = operator μ S hS A + operator μ S hS B := by
-  apply ContinuousLinearMap.ext
-  intro u
-  apply Subtype.ext
-  change full μ (A+B) (u : Lp V 2 μ) = full μ A (u : Lp V 2 μ) + full μ B (u : Lp V 2 μ)
-  apply Lp.ext
-  filter_upwards [full_ae μ (A+B) (u : Lp V 2 μ), full_ae μ A (u : Lp V 2 μ),
-    full_ae μ B (u : Lp V 2 μ), Lp.coeFn_add (full μ A (u : Lp V 2 μ)) (full μ B (u : Lp V 2 μ))]
-    with x hab ha hb hs
-  simp only [Pi.add_apply] at hs
-  rw [hab,hs,ha,hb]
-  rfl
+    operator μ S hS (A+B) = operator μ S hS A + operator μ S hS B := by aesop
 
 /-- Scalar multiplication commutes with the actual supported multiplier. -/
 theorem operator_smul (r : ℝ) (A : Field (α := α) (V := V)) :
-    operator μ S hS (r • A) = r • operator μ S hS A := by
-  apply ContinuousLinearMap.ext
-  intro u
-  apply Subtype.ext
-  change full μ (r • A) (u : Lp V 2 μ) = r • full μ A (u : Lp V 2 μ)
-  apply Lp.ext
-  filter_upwards [full_ae μ (r • A) (u : Lp V 2 μ), full_ae μ A (u : Lp V 2 μ),
-    Lp.coeFn_smul r (full μ A (u : Lp V 2 μ))] with x hra ha hs
-  simp only [Pi.smul_apply] at hs
-  rw [hra,hs,ha]
-  rfl
+    operator μ S hS (r • A) = r • operator μ S hS A := by aesop
 
 /-- Pointwise composition of fields is actual operator composition. -/
 theorem operator_mul (A B : Field (α := α) (V := V)) :

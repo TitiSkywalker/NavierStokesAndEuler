@@ -37,7 +37,7 @@ def multilinearBundling : Lp (P [×n]→L[ℝ] V) 2 μ →L[ℝ] (P [×n]→L[�
       (ContinuousLinearMap.id ℝ ((P [×n]→L[ℝ] V) →L[ℝ] V))
   exact (lift.compContinuousMultilinearMap ev).flipLinear
 
-theorem multilinearBundling_ae (D : Lp (P [×n]→L[ℝ] V) 2 μ) (v : Fin n → P) :
+theorem multilinearBundling_ae D v :
     multilinearBundling (P := P) (V := V) μ n D v =ᵐ[μ] fun x => D x v := by
   let L : (P [×n]→L[ℝ] V) →L[ℝ] V :=
     (ContinuousLinearMap.id ℝ (P [×n]→L[ℝ] V)).flipMultilinear v

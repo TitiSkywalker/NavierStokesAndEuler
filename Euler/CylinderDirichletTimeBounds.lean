@@ -79,23 +79,22 @@ include hdir hQ hQ₁ hH hRc hC₀ hC₁ hCH hCf hbQ hbQ₁ hbH hRweak hRstrong
 /-- The actual continuous velocity trace from cylinder forcing. -/
 theorem continuousVelocity_block_bound (hT1 : T ≤ 1)
     (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f))
-    (d : ℕ) (hfb : ∀ n, block directions q (fun a => pathTranslate P a f) n 0 ≤ Cf*majorant R d n)
-    (n : ℕ) (a : LiftTangent) :
+    (hf : ContDiff ℝ ∞ (pathTranslate P · f))
+    d (hfb : ∀ n, block directions q (pathTranslate P · f) n 0 ≤ Cf*majorant R d n)
+    n a :
     block directions q (fun b => pathTranslate P b
       (D.velocityPath P (pathLp T D.time_pos.le f))) n a ≤ traceCost T*majorant R (d+2) n := by
-  have he : (fun b : LiftTangent => (D.shifted b.1).velocityPath P
+  rw [← (show (fun b => (D.shifted b.1).velocityPath P
       (pathLp T D.time_pos.le (pathTranslate P b f))) =
-      fun b => pathTranslate P b (D.velocityPath P (pathLp T D.time_pos.le f)) := by
-    funext b
-    apply ContinuousMap.ext
-    intro t
-    exact D.continuousVelocity_translation P b f t
-  rw [← he]
-  apply EulerFixedEvolutionSobolev.continuousVelocity_block_gevrey directions hdir q T D.time_pos.le
-    (fun b : LiftTangent => (D.shifted b.1).frame P)
-    (fun b : LiftTangent => (D.shifted b.1).frameDerivative P)
-    (fun b : LiftTangent => (D.shifted b.1).hessian P)
+      fun b => pathTranslate P b (D.velocityPath P (pathLp T D.time_pos.le f)) by
+      funext b
+      apply ContinuousMap.ext
+      intro t
+      exact D.continuousVelocity_translation P b f t)]
+  apply continuousVelocity_block_gevrey directions hdir q T D.time_pos.le
+    (fun b => (D.shifted b.1).frame P)
+    (fun b => (D.shifted b.1).frameDerivative P)
+    (fun b => (D.shifted b.1).hessian P)
     D.lower D.lower_pos (fun b => (D.shifted b.1).frame_lower P)
     (fun b => (D.shifted b.1).frame_derivative P)
     D.potential D.potential_nonneg (fun b => (D.shifted b.1).hessian_upper P) D.small
@@ -104,7 +103,7 @@ theorem continuousVelocity_block_bound (hT1 : T ≤ 1)
     (fun k b => D.frameOrbit_bound P hQ k _ (hbQ k) b)
     (fun k b => D.frameDerivativeOrbit_bound P hQ₁ k _ (hbQ₁ k) b)
     (fun k b => D.hessianOrbit_bound P hH k _ (hbH k) b) hRweak hRstrong D.time_pos hT1
-    (fun b => pathTranslate P b f) hf d _ n a
+    (pathTranslate P · f) hf d _ n a
   intro k b
   rw [path_block_constant P directions q f hf k b]
   exact hfb k
@@ -114,22 +113,21 @@ theorem accelerationPath_block_bound (hT1 : T ≤ 1)
     (hRuniform : 2*gramBlockCost ι q D.lower Rc C₀
       (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf (traceCost T))*(sobolevCoefficientRadius ι Rc+1) ≤ R)
     (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f))
-    (d : ℕ) (hfb : ∀ n, block directions q (fun a => pathTranslate P a f) n 0 ≤ Cf*majorant R d n)
-    (n : ℕ) (a : LiftTangent) :
-    block directions q (fun b => pathTranslate P b (D.accelerationPath P f)) n a ≤
+    (hf : ContDiff ℝ ∞ (pathTranslate P · f))
+    d (hfb : ∀ n, block directions q (pathTranslate P · f) n 0 ≤ Cf*majorant R d n)
+    n a :
+    block directions q (pathTranslate P · (D.accelerationPath P f)) n a ≤
       majorant R (d+3) n := by
-  have he : (fun b : LiftTangent => (D.shifted b.1).accelerationPath P (pathTranslate P b f)) =
-      fun b => pathTranslate P b (D.accelerationPath P f) := by
-    funext b
-    apply ContinuousMap.ext
-    intro t
-    exact D.accelerationPath_translation P b f t
-  rw [← he]
-  apply EulerFixedEvolutionSobolev.classicalAcceleration_block_gevrey directions hdir q T D.time_pos.le
-    (fun b : LiftTangent => (D.shifted b.1).frame P)
-    (fun b : LiftTangent => (D.shifted b.1).frameDerivative P)
-    (fun b : LiftTangent => (D.shifted b.1).hessian P)
+  rw [← (show (fun b => (D.shifted b.1).accelerationPath P (pathTranslate P b f)) =
+      fun b => pathTranslate P b (D.accelerationPath P f) by
+      funext b
+      apply ContinuousMap.ext
+      intro t
+      exact D.accelerationPath_translation P b f t)]
+  apply classicalAcceleration_block_gevrey directions hdir q T D.time_pos.le
+    (fun b => (D.shifted b.1).frame P)
+    (fun b => (D.shifted b.1).frameDerivative P)
+    (fun b => (D.shifted b.1).hessian P)
     D.lower D.lower_pos (fun b => (D.shifted b.1).frame_lower P)
     (fun b => (D.shifted b.1).frame_derivative P)
     D.potential D.potential_nonneg (fun b => (D.shifted b.1).hessian_upper P) D.small
@@ -138,7 +136,7 @@ theorem accelerationPath_block_bound (hT1 : T ≤ 1)
     (fun k b => D.frameOrbit_bound P hQ k _ (hbQ k) b)
     (fun k b => D.frameDerivativeOrbit_bound P hQ₁ k _ (hbQ₁ k) b)
     (fun k b => D.hessianOrbit_bound P hH k _ (hbH k) b) hRweak hRstrong D.time_pos hT1 hRuniform
-    (fun b => pathTranslate P b f) hf d _ n a
+    (pathTranslate P · f) hf d _ n a
   intro k b
   rw [path_block_constant P directions q f hf k b]
   exact hfb k

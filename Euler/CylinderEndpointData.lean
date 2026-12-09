@@ -13,6 +13,7 @@ public import Init.Grind.Tactics
 public import Init.MetaTypes
 public import Init.Prelude
 public import Init.Tactics
+open EulerContinuousTimeIntegral
 
 @[expose] public section
 
@@ -68,24 +69,24 @@ def endpointCoordinate : CylinderL2 P U →L[ℝ] C(Icc (0 : ℝ) T,CylinderL2 P
 
 /-- Its acceleration is the actual homogeneous right hand side. -/
 def endpointAcceleration : CylinderL2 P U →L[ℝ] C(Icc (0 : ℝ) T,CylinderL2 P U) :=
-  (EulerContinuousTimeIntegral.multiplier
+  (multiplier
     (generator T (D.frame P) (D.frameDerivative P) D.lower D.lower_pos (D.frame_lower P))).comp
       (D.endpointCoordinate P)
 
 /-- The physical history velocity, with a genuine L² terminal datum. -/
 def endpointVelocity : CylinderL2 P U →L[ℝ] C(Icc (0 : ℝ) T,CylinderL2 P E) :=
-  (EulerContinuousTimeIntegral.multiplier (D.frame P)).comp (D.endpointCoordinate P)
+  (multiplier (D.frame P)).comp (D.endpointCoordinate P)
 
 /-- The product-rule expression for the actual physical time derivative. -/
 def endpointDerivative : CylinderL2 P U →L[ℝ] C(Icc (0 : ℝ) T,CylinderL2 P E) :=
-  (EulerContinuousTimeIntegral.multiplier (D.frameDerivative P)).comp (D.endpointCoordinate P)+
-    (EulerContinuousTimeIntegral.multiplier (D.frame P)).comp (D.endpointAcceleration P)
+  (multiplier (D.frameDerivative P)).comp (D.endpointCoordinate P)+
+    (multiplier (D.frame P)).comp (D.endpointAcceleration P)
 
-theorem endpointDisplacement_initial (Y : CylinderL2 P U) :
+theorem endpointDisplacement_initial Y :
     D.endpointDisplacement P Y ⟨0,le_rfl,D.time_pos.le⟩ = 0 :=
   initialPrimitive_initial T D.time_pos.le _
 
-theorem endpointDisplacement_terminal (Y : CylinderL2 P U) :
+theorem endpointDisplacement_terminal Y :
     D.endpointDisplacement P Y ⟨T,D.time_pos.le,le_rfl⟩ = Y := by
   have hr : initialTrace T D.time_pos.le
       (D.endpointCorrection P Y : TimeLp T (CylinderL2 P U)) = 0 :=
@@ -97,9 +98,9 @@ theorem endpointDisplacement_terminal (Y : CylinderL2 P U) :
     initialPrimitive_eq_terminal_sub,terminalPrimitive_terminal]
   change T • (T⁻¹ • Y)-(0-initialTrace T D.time_pos.le
     (D.endpointCorrection P Y : TimeLp T (CylinderL2 P U))) = Y
-  rw [hr,sub_self,sub_zero,smul_smul,mul_inv_cancel₀ D.time_pos.ne',one_smul]
+  simp only [hr, sub_self, sub_zero, smul_smul, mul_inv_cancel₀ D.time_pos.ne', one_smul]
 
-theorem endpointCoordinate_eq (Y : CylinderL2 P U) (t : Icc (0 : ℝ) T) :
+theorem endpointCoordinate_eq Y t :
     D.endpointCoordinate P Y t =
       EulerTransverseEndpointVelocity.coordinateVelocityPath T D.time_pos.le
         (D.frame P) (D.frameDerivative P) D.lower D.lower_pos (D.frame_lower P) (D.hessian P)
@@ -115,36 +116,34 @@ theorem endpointCoordinate_eq (Y : CylinderL2 P U) (t : Icc (0 : ℝ) T) :
 
 /-- This reconstruction has the original L² coordinate derivative as its
 almost-everywhere representative. -/
-theorem endpointCoordinate_ae (Y : CylinderL2 P U) :
+theorem endpointCoordinate_ae Y :
     (D.endpointSlope P Y : ℝ → CylinderL2 P U) =ᵐ[timeMeasure T]
       extendPath T D.time_pos.le (D.endpointCoordinate P Y) := by
-  have ha := EulerFixedEndpointStrong.coordinateSlope_ae T D.time_pos.le
-    (D.frame P) (D.frameDerivative P) (D.hessian P)
-    D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
-    D.potential D.potential_nonneg (D.hessian_upper P) D.small D.time_pos Y
-  filter_upwards [ha,ae_restrict_mem measurableSet_Icc] with t ht hmem
+  filter_upwards [(EulerFixedEndpointStrong.coordinateSlope_ae T D.time_pos.le
+      (D.frame P) (D.frameDerivative P) (D.hessian P)
+      D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
+      D.potential D.potential_nonneg (D.hessian_upper P) D.small D.time_pos Y),ae_restrict_mem measurableSet_Icc] with t ht hA
   change D.endpointSlope P Y t = _ at ht
   rw [ht]
   change _ = D.endpointCoordinate P Y (projIcc 0 T D.time_pos.le t)
-  rw [projIcc_of_mem D.time_pos.le hmem]
-  exact (D.endpointCoordinate_eq P Y ⟨t,hmem⟩).symm
+  simp only [projIcc_of_mem D.time_pos.le hA]
+  exact (D.endpointCoordinate_eq P Y ⟨t,hA⟩).symm
 
-theorem endpointDisplacement_hasDerivWithinAt (Y : CylinderL2 P U) (t : Icc (0 : ℝ) T) :
+theorem endpointDisplacement_hasDerivWithinAt Y t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.endpointDisplacement P Y))
       (D.endpointCoordinate P Y t) (Icc (0 : ℝ) T) t := by
-  have hd := EulerTimeH1ContinuousDerivative.hasDerivWithinAt_of_continuous_representative
-    T D.time_pos.le (D.endpointSlope P Y) (D.endpointCoordinate P Y)
-    (D.endpointCoordinate_ae P Y) (initialRealPrimitive T (D.endpointSlope P Y))
-    (initialRealPrimitive_absolutelyContinuous T _)
-    (initialRealPrimitive_hasDerivAt_ae T _) t
-  apply hd.congr_of_mem _ t.property
+  apply (EulerTimeH1ContinuousDerivative.hasDerivWithinAt_of_continuous_representative
+      T D.time_pos.le (D.endpointSlope P Y) (D.endpointCoordinate P Y)
+      (D.endpointCoordinate_ae P Y) (initialRealPrimitive T (D.endpointSlope P Y))
+      (initialRealPrimitive_absolutelyContinuous T _)
+      (initialRealPrimitive_hasDerivAt_ae T _) t).congr_of_mem _ t.property
   intro s hs
   change initialRealPrimitive T (D.endpointSlope P Y) (projIcc 0 T D.time_pos.le s) = _
-  rw [projIcc_of_mem D.time_pos.le hs]
+  simp only [projIcc_of_mem D.time_pos.le hs]
 
 /-- Equation (10) holds throughout the closed time interval for the actual
 affine-terminal solution. -/
-theorem endpointCoordinate_hasDerivWithinAt (Y : CylinderL2 P U) (t : Icc (0 : ℝ) T) :
+theorem endpointCoordinate_hasDerivWithinAt Y t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.endpointCoordinate P Y))
       (D.endpointAcceleration P Y t) (Icc (0 : ℝ) T) t :=
   EulerFixedEndpointStrong.continuousCoordinateVelocity_hasDerivWithinAt_generator
@@ -153,25 +152,24 @@ theorem endpointCoordinate_hasDerivWithinAt (Y : CylinderL2 P U) (t : Icc (0 : �
     D.potential D.potential_nonneg (D.hessian_upper P) D.small
     (D.frameSecond P) D.time_pos (D.frame_second_derivative P) (D.frame_equation P) Y t
 
-theorem endpointVelocity_hasDerivWithinAt (Y : CylinderL2 P U) (t : Icc (0 : ℝ) T) :
+theorem endpointVelocity_hasDerivWithinAt Y t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.endpointVelocity P Y))
       (D.endpointDerivative P Y t) (Icc (0 : ℝ) T) t := by
-  have hd := (D.frame_derivative P t).clm_apply (D.endpointCoordinate_hasDerivWithinAt P Y t)
   change HasDerivWithinAt
     (fun s => extendPath (Y := CylinderL2 P U →L[ℝ] CylinderL2 P E) T D.time_pos.le (D.frame P) s
       (extendPath T D.time_pos.le (D.endpointCoordinate P Y) s))
     (D.frameDerivative P t (D.endpointCoordinate P Y t)+
       D.frame P t (D.endpointAcceleration P Y t)) (Icc (0 : ℝ) T) t
-  simpa only [extendPath,projIcc_of_mem D.time_pos.le t.property] using hd
+  simpa [extendPath,projIcc_of_mem D.time_pos.le t.property] using ((D.frame_derivative P t).clm_apply (D.endpointCoordinate_hasDerivWithinAt P Y t))
 
 /-- The literal homogeneous projected equation, with no prescribed solution
 or strong derivative among the data. -/
-theorem endpoint_projected_equation (Y : CylinderL2 P U) (t : Icc (0 : ℝ) T) :
+theorem endpoint_projected_equation Y t :
     gram (D.frame P t) (D.endpointAcceleration P Y t) =
       (D.frame P t).adjoint (-(2 : ℝ) • D.frameDerivative P t (D.endpointCoordinate P Y t)) := by
   change gram (D.frame P t) ((-2 : ℝ) • gramInverse (D.frame P t) D.lower D.lower_pos
     (D.frame_lower P t) ((D.frame P t).adjoint
       (D.frameDerivative P t (D.endpointCoordinate P Y t)))) = _
-  rw [map_smul,gram_inverse_apply,map_smul]
+  simp only [map_smul, gram_inverse_apply]
 
 end EulerCylinderDirichlet.Coefficients

@@ -35,26 +35,25 @@ local instance : NormedAddCommGroup C(K, Space →ᵇ V) := inferInstance
 local instance : NormedSpace ℝ C(K, Space →ᵇ V) := inferInstance
 
 theorem coefficientOrbit_smooth (A : C(K, Space →ᵇ V))
-    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) (t : K) :
+    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) t :
     ContDiff ℝ ∞ (A t : Space → V) := by
   let ev : C(K, Space →ᵇ V) →L[ℝ] V :=
     (BoundedContinuousFunction.evalCLM ℝ (0 : Space)).comp (ContinuousMap.evalCLM ℝ t)
-  have h := (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+  have h := (contDiff (𝕜 := ℝ) (n := ∞)
     (E := C(K, Space →ᵇ V)) (F := V) ev).comp hA
-  change ContDiff ℝ ∞ (fun a : Space => A t (0+a)) at h
-  simpa only [zero_add] using h
+  change ContDiff ℝ ∞ (fun a => A t (0+a)) at h
+  simpa [zero_add] using h
 
 theorem coefficientOrbit_iteratedFDeriv_apply (A : C(K, Space →ᵇ V))
     (hA : ContDiff ℝ ∞ (translateCoefficientPath A))
-    (n : ℕ) (a : Space) (t : K) (x : Space) (v : Fin n → Space) :
+    n a t x v :
     (iteratedFDeriv ℝ n (translateCoefficientPath A) a v) t x =
       iteratedFDeriv ℝ n (A t : Space → V) (x+a) v := by
   let ev : C(K, Space →ᵇ V) →L[ℝ] V :=
     (BoundedContinuousFunction.evalCLM ℝ x).comp (ContinuousMap.evalCLM ℝ t)
-  have he := ContinuousLinearMap.iteratedFDeriv_comp_left (𝕜 := ℝ)
-    (E := Space) (F := C(K, Space →ᵇ V)) (G := V) ev
-    (hA.contDiffAt (x := a)) (i := n) (by simp)
-  have hv := congrArg (fun L : Space [×n]→L[ℝ] V => L v) he
+  have hv := congrArg (fun L => L v) (iteratedFDeriv_comp_left (𝕜 := ℝ)
+      (E := Space) (F := C(K, Space →ᵇ V)) (G := V) ev
+      (hA.contDiffAt (x := a)) (i := n) (by simp))
   change iteratedFDeriv ℝ n (fun b => A t (x+b)) a v =
     (iteratedFDeriv ℝ n (translateCoefficientPath A) a v) t x at hv
   rw [iteratedFDeriv_comp_add_left] at hv
@@ -62,10 +61,10 @@ theorem coefficientOrbit_iteratedFDeriv_apply (A : C(K, Space →ᵇ V))
 
 theorem coefficientOrbit_fderiv_apply (A : C(K, Space →ᵇ V))
     (hA : ContDiff ℝ ∞ (translateCoefficientPath A))
-    (a v : Space) (t : K) (x : Space) :
+    a v t x :
     (fderiv ℝ (translateCoefficientPath A) a v) t x =
       fderiv ℝ (A t : Space → V) (x+a) v := by
-  simpa only [iteratedFDeriv_one_apply] using
+  simpa [iteratedFDeriv_one_apply] using
     coefficientOrbit_iteratedFDeriv_apply A hA 1 a t x (fun _ => v)
 
 /-- The derivative is itself an actual continuous path of bounded fields. -/
@@ -73,13 +72,13 @@ def orbitDerivativePath (A : C(K, Space →ᵇ V)) (v : Space) : C(K, Space →�
   fderiv ℝ (translateCoefficientPath A) 0 v
 
 theorem orbitDerivativePath_apply (A : C(K, Space →ᵇ V))
-    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) (v : Space) (t : K) (x : Space) :
+    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) v t x :
     orbitDerivativePath A v t x = fderiv ℝ (A t : Space → V) x v := by
   unfold orbitDerivativePath
-  simpa only [add_zero] using coefficientOrbit_fderiv_apply A hA 0 v t x
+  simpa [add_zero] using coefficientOrbit_fderiv_apply A hA 0 v t x
 
 theorem orbitDerivativePath_translation (A : C(K, Space →ᵇ V))
-    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) (v a : Space) :
+    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) v a :
     translateCoefficientPath (orbitDerivativePath A v) a =
       fderiv ℝ (translateCoefficientPath A) a v := by
   apply ContinuousMap.ext
@@ -90,24 +89,22 @@ theorem orbitDerivativePath_translation (A : C(K, Space →ᵇ V))
   rw [orbitDerivativePath_apply A hA,coefficientOrbit_fderiv_apply A hA]
 
 theorem orbitDerivativePath_orbit (A : C(K, Space →ᵇ V))
-    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) (v : Space) :
+    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) v :
     ContDiff ℝ ∞ (translateCoefficientPath (orbitDerivativePath A v)) := by
-  have he : translateCoefficientPath (orbitDerivativePath A v) =
-      fun a => fderiv ℝ (translateCoefficientPath A) a v :=
-    funext (orbitDerivativePath_translation A hA v)
-  rw [he]
+  rw [(funext (orbitDerivativePath_translation A hA v) : translateCoefficientPath (orbitDerivativePath A v) =
+      fun a => fderiv ℝ (translateCoefficientPath A) a v)]
   exact (hA.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
 
 /-- A single genuine Banach-space derivative at zero controls the spatial
 derivative uniformly at every time and spatial point. -/
 theorem coefficientOrbit_norm_iteratedFDeriv_le (A : C(K, Space →ᵇ V))
-    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) (n : ℕ) (t : K) (x : Space) :
+    (hA : ContDiff ℝ ∞ (translateCoefficientPath A)) n t x :
     ‖iteratedFDeriv ℝ n (A t : Space → V) x‖ ≤
       ‖iteratedFDeriv ℝ n (translateCoefficientPath A) 0‖ := by
   apply ContinuousMultilinearMap.opNorm_le_bound (norm_nonneg _)
   intro v
   have he := coefficientOrbit_iteratedFDeriv_apply A hA n 0 t x v
-  simp only [add_zero] at he
+  simp [add_zero] at he
   rw [← he]
   exact (((iteratedFDeriv ℝ n (translateCoefficientPath A) 0 v t).norm_coe_le_norm x).trans
     ((iteratedFDeriv ℝ n (translateCoefficientPath A) 0 v).norm_coe_le_norm t)).trans

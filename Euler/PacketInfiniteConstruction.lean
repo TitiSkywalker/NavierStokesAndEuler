@@ -15,6 +15,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open Nat
 
 @[expose] public section
 
@@ -37,14 +38,14 @@ def successor {n : ℕ} (P : Stage S n) (hq : requiredExponent ≤ q)
     (hB : commonThreshold gradientConstant hessianConstant ≤ B) : Stage S (n+1) := by
   cases n with
   | zero => exact P.forwardNext hq hB
-  | succ n => exact P.joinedNext (Nat.succ_ne_zero n) hq hB
+  | succ n => exact P.joinedNext (succ_ne_zero n) hq hB
 
-theorem successor_time {n : ℕ} (P : Stage S n) (hq : requiredExponent ≤ q)
-    (hB : commonThreshold gradientConstant hessianConstant ≤ B) :
+theorem successor_time {n} (P : Stage S n) hq
+    hB :
     (P.successor hq hB).time=P.nextTime := by
   cases n with
   | zero => exact P.forwardNext_time hq hB
-  | succ n => exact P.joinedNext_time (Nat.succ_ne_zero n) hq hB
+  | succ n => exact P.joinedNext_time (succ_ne_zero n) hq hB
 
 end Stage
 
@@ -55,25 +56,25 @@ def stages : (n : ℕ) → Stage S n
   | 0 => S.firstStage
   | n+1 => (stages n).successor hq hB
 
-theorem stages_time (n : ℕ) :
+theorem stages_time n :
     (stages S hq hB (n+1)).time=(stages S hq hB n).nextTime :=
   (stages S hq hB n).successor_time hq hB
 
-theorem stages_initial_step (n : ℕ) (hn : n ≠ 0) :
+theorem stages_initial_step n hn :
     (fun x => (stages S hq hB (n+1)).state.evolution.velocity (0,x)) =
       (fun x => (stages S hq hB n).state.evolution.velocity (0,x))+
       (((stages S hq hB n).joinedInput hn hq hB).high (frequency S.J S.X n)+
         ((stages S hq hB n).joinedInput hn hq hB).mean (frequency S.J S.X n)) := by
   cases n with
   | zero => exact (hn rfl).elim
-  | succ n => exact (stages S hq hB (n+1)).joinedNext_initial_velocity (Nat.succ_ne_zero n) hq hB
+  | succ n => exact (stages S hq hB (n+1)).joinedNext_initial_velocity (succ_ne_zero n) hq hB
 
 abbrev ConstructionScales :=
   Scales (requiredExponent : ℝ) (commonThreshold gradientConstant hessianConstant)
 
 def constructionScales : ConstructionScales :=
   Classical.choice (exists_scales (requiredExponent : ℝ)
-    (commonThreshold gradientConstant hessianConstant) (Nat.cast_nonneg _))
+    (commonThreshold gradientConstant hessianConstant) (cast_nonneg _))
 
 def packets (n : ℕ) : Stage constructionScales n := stages constructionScales le_rfl le_rfl n
 

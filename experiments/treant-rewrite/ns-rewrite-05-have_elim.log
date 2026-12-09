@@ -1,0 +1,14 @@
+[2026-12-08T13:49:25Z INFO  treant_optim::base] extract plan: have_elim: asks nothing; a cache miss extracts nothing
+[2026-12-08T13:49:25Z INFO  treant_optim::pipeline] == have_elim (step 1/1)
+[2026-12-08T14:03:53Z INFO  treant_optim_tree::gate] have_elim: running lake build, round 1 (1741 remaining)
+lake build: 8761/8897 jobs (98%)
+[2026-12-08T14:07:44Z INFO  treant_optim_tree::gate] have_elim: running lake build, round 2 (1740 remaining)
+lake build: 8959/9195 jobs (97%)
+lake build: 8959/9507 jobs (94%)
+[2026-12-08T14:09:51Z INFO  treant_optim::base] have_elim         ok     1740 files     1226s  1740/2572 files shrunk, code chars 18467902 -> 18348773 (1 restored by the build)
+[2026-12-08T14:09:52Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    have_elim         ok     1740 files     1226s  1740/2572 files shrunk, code chars 18467902 -> 18348773 (1 restored by the build)
+workspace: /data/liguchan/Lean/work/ns-rewrite
+have_elim         ok     1740 files     1226s  1740/2572 files shrunk, code chars 18467902 -> 18348773 (1 restored by the build)
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

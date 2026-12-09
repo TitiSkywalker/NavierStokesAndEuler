@@ -74,113 +74,88 @@ def signedAmplitude (σ τ : ℝ) (κ : Vec2) (G : ℝ → Mat2)
     (T R : ℝ → Vec2) (x : ℝ) : Vec2 :=
   fun i => inverseCoefficients τ κ G R x i / (2 * primaryAmplitude σ κ G T x i)
 
-theorem determinant_columns (G : Mat2) (c : Vec2) :
-    (columns G c).det = c 0 * c 1 * G.det := by
-  simp only [Matrix.det_fin_two, columns]
-  ring
+theorem determinant_columns G c :
+    (columns G c).det = c 0 * c 1 * G.det := by grind [det_fin_two, columns]
 
-theorem columns_det_ne_zero {G : Mat2} {c : Vec2}
-    (hG : G.det ≠ 0) (hc : ∀ i, c i ≠ 0) : (columns G c).det ≠ 0 := by
-  rw [determinant_columns]
-  exact mul_ne_zero (mul_ne_zero (hc 0) (hc 1)) hG
+theorem columns_det_ne_zero {G} {c}
+    (hG : G.det ≠ 0) (hc : ∀ i, c i ≠ 0) : (columns G c).det ≠ 0 := by grind [determinant_columns, mul_ne_zero]
 
 /-- Cramer's formula records the exact effect of individual column factors. -/
-theorem weights_columns (G : Mat2) (c : Vec2) (T : Vec2) (r : ℝ)
-    (hG : G.det ≠ 0) (hc : ∀ i, c i ≠ 0) (i : Fin 2) :
+theorem weights_columns G c T r
+    (hG : G.det ≠ 0) (hc : ∀ i, c i ≠ 0) i :
     SmoothCovariance.weights (columns G c) (scaledTarget r T) i =
       (r / c i) * SmoothCovariance.weights G T i := by
   have hc0 := hc 0
   have hc1 := hc 1
   fin_cases i <;>
-    simp only [SmoothCovariance.weights, determinant_columns,
+    simp [SmoothCovariance.weights, determinant_columns,
       SmoothCovariance.cramerNumerator, columns, scaledTarget,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one] <;>
+      cons_val_zero, cons_val_one, Fin.zero_eta, Fin.mk_one] <;>
     field_simp
 
-theorem edgeMatrix_det_ne_zero {κ : Vec2} {G : ℝ → Mat2} {x : ℝ}
+theorem edgeMatrix_det_ne_zero {κ} {G} {x}
     (hG : (G x).det ≠ 0) (hx : 0 < x) : (edgeMatrix κ G x).det ≠ 0 :=
   columns_det_ne_zero hG (fun i => ne_of_gt (FlatCutoff.edge_pos (κ i) hx))
 
-theorem inverseCoefficients_of_nonpos (σ : ℝ) (κ : Vec2)
-    (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hx : x ≤ 0) :
+theorem inverseCoefficients_of_nonpos σ κ
+    G T {x} (hx : x ≤ 0) :
     inverseCoefficients σ κ G T x = 0 := by
-  have ht : edgeTarget σ T x = 0 := by
-    ext i
-    simp [edgeTarget, scaledTarget, FlatCutoff.edge_of_nonpos σ hx]
-  simp [inverseCoefficients, ht]
+  simp [inverseCoefficients, (show edgeTarget σ T x = 0 by
+      ext i
+      simp [edgeTarget, scaledTarget, FlatCutoff.edge_of_nonpos σ hx])]
 
-theorem primaryAmplitude_of_nonpos (σ : ℝ) (κ : Vec2)
-    (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hx : x ≤ 0) (i : Fin 2) :
-    primaryAmplitude σ κ G T x i = 0 := by
-  simp [primaryAmplitude, inverseCoefficients_of_nonpos σ κ G T hx]
-
-/-- Exact cancellation of the column exponential in the actual inverse.
-This identity includes the edge and the full zero half-line. -/
-theorem inverseCoefficients_factor (σ : ℝ) (κ : Vec2)
-    (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hG : (G x).det ≠ 0) (i : Fin 2) :
-    inverseCoefficients σ κ G T x i =
-      edge (σ - κ i) x * SmoothCovariance.weights (G x) (T x) i := by
-  by_cases hx : x ≤ 0
-  · simp [inverseCoefficients_of_nonpos σ κ G T hx,
-      FlatCutoff.edge_of_nonpos (σ - κ i) hx]
-  · have hp : 0 < x := lt_of_not_ge hx
-    have hs := SmoothCovariance.inverse_formula (edgeMatrix κ G x) (edgeTarget σ T x)
-      (edgeMatrix_det_ne_zero hG hp)
-    change ((edgeMatrix κ G x)⁻¹.mulVec (edgeTarget σ T x)) i = _
-    rw [hs]
-    dsimp only [edgeMatrix, edgeTarget]
-    rw [weights_columns (G x) (fun j => edge (κ j) x) (T x) (edge σ x) hG
-      (fun j => ne_of_gt (FlatCutoff.edge_pos (κ j) hp)) i]
-    rw [congrFun (FlatCutoff.edge_div_edge σ (κ i)) x]
-
-theorem inverseCoefficients_pos {σ : ℝ} {κ : Vec2}
-    {G : ℝ → Mat2} {T : ℝ → Vec2} {x : ℝ}
-    (hcone : SmoothCovariance.StrictCone (G x) (T x)) (hx : 0 < x) (i : Fin 2) :
+theorem inverseCoefficients_pos {σ} {κ}
+    {G} {T} {x}
+    (hcone : SmoothCovariance.StrictCone (G x) (T x)) (hx : 0 < x) i :
     0 < inverseCoefficients σ κ G T x i := by
-  rw [inverseCoefficients_factor σ κ G T hcone.det_ne_zero i]
+  rw [(fun σ κ
+      G T {x : ℝ} (hG : (G x).det ≠ 0) i ↦ show inverseCoefficients σ κ G T x i =
+        edge (σ - κ i) x * SmoothCovariance.weights (G x) (T x) i by
+      by_cases hx : x ≤ 0
+      · simp [inverseCoefficients_of_nonpos σ κ G T hx,
+          FlatCutoff.edge_of_nonpos (σ - κ i) hx]
+      · have hp : 0 < x := lt_of_not_ge hx
+        change ((edgeMatrix κ G x)⁻¹.mulVec (edgeTarget σ T x)) i = _
+        rw [(SmoothCovariance.inverse_formula (edgeMatrix κ G x) (edgeTarget σ T x)
+            (edgeMatrix_det_ne_zero hG hp))]
+        dsimp [edgeMatrix, edgeTarget]
+        rw [weights_columns (G x) (fun j => edge (κ j) x) (T x) (edge σ x) hG
+          (fun j => ne_of_gt (FlatCutoff.edge_pos (κ j) hp)) i]
+        rw [congrFun (FlatCutoff.edge_div_edge σ (κ i)) x]) σ κ G T hcone.det_ne_zero i]
   exact mul_pos (FlatCutoff.edge_pos _ hx) (hcone.weights_pos i)
 
-theorem primaryAmplitude_pos {σ : ℝ} {κ : Vec2}
-    {G : ℝ → Mat2} {T : ℝ → Vec2} {x : ℝ}
-    (hcone : SmoothCovariance.StrictCone (G x) (T x)) (hx : 0 < x) (i : Fin 2) :
-    0 < primaryAmplitude σ κ G T x i :=
-  Real.sqrt_pos.mpr (inverseCoefficients_pos hcone hx i)
-
-/-- The inverse still reconstructs its target at every real point, including
-the zero half-line where the matrix itself is singular. -/
-theorem inverse_reconstruct (σ : ℝ) (κ : Vec2)
-    (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hG : (G x).det ≠ 0) :
-    (edgeMatrix κ G x).mulVec (inverseCoefficients σ κ G T x) = edgeTarget σ T x := by
-  by_cases hx : x ≤ 0
-  · rw [inverseCoefficients_of_nonpos σ κ G T hx, Matrix.mulVec_zero]
-    ext i
-    simp [edgeTarget, scaledTarget, FlatCutoff.edge_of_nonpos σ hx]
-  · have hp : 0 < x := lt_of_not_ge hx
-    unfold inverseCoefficients
-    rw [Matrix.mulVec_mulVec,
-      Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (edgeMatrix_det_ne_zero hG hp)),
-      Matrix.one_mulVec]
+theorem primaryAmplitude_pos {σ} {κ}
+    {G} {T} {x}
+    (hcone : SmoothCovariance.StrictCone (G x) (T x)) (hx : 0 < x) i :
+    0 < primaryAmplitude σ κ G T x i := Real.sqrt_pos.2 (inverseCoefficients_pos hcone hx i)
 
 /-- Exact two-sided cross covariance of the primary and signed increment. -/
-theorem signed_cross_reconstruct {σ τ : ℝ} {κ : Vec2}
-    {G : ℝ → Mat2} {T R : ℝ → Vec2} {x : ℝ}
+theorem signed_cross_reconstruct {σ τ} {κ}
+    {G} {T R} {x}
     (hcone : SmoothCovariance.StrictCone (G x) (T x)) :
     (edgeMatrix κ G x).mulVec
         (fun i => 2 * primaryAmplitude σ κ G T x i * signedAmplitude σ τ κ G T R x i) =
       edgeTarget τ R x := by
-  have hcross :
-      (fun i => 2 * primaryAmplitude σ κ G T x i * signedAmplitude σ τ κ G T R x i) =
-        inverseCoefficients τ κ G R x := by
-    funext i
-    by_cases hx : x ≤ 0
-    · simp [primaryAmplitude_of_nonpos σ κ G T hx,
-        inverseCoefficients_of_nonpos τ κ G R hx]
-    · have ha : primaryAmplitude σ κ G T x i ≠ 0 :=
-        ne_of_gt (primaryAmplitude_pos hcone (lt_of_not_ge hx) i)
-      unfold signedAmplitude
-      field_simp
-  rw [hcross]
-  exact inverse_reconstruct τ κ G R hcone.det_ne_zero
+  rw [(show (fun i => 2 * primaryAmplitude σ κ G T x i * signedAmplitude σ τ κ G T R x i) =
+        inverseCoefficients τ κ G R x by
+      funext i
+      by_cases hx : x ≤ 0
+      · simp [inverseCoefficients_of_nonpos τ κ G R hx, primaryAmplitude, inverseCoefficients_of_nonpos σ κ G T hx, inverseCoefficients_of_nonpos]
+      · have ha : primaryAmplitude σ κ G T x i ≠ 0 :=
+          ne_of_gt (primaryAmplitude_pos hcone (lt_of_not_ge hx) i)
+        unfold signedAmplitude
+        field_simp)]
+  exact (fun σ κ
+      G T {x : ℝ} (hG : (G x).det ≠ 0) ↦ show (edgeMatrix κ G x).mulVec (inverseCoefficients σ κ G T x) = edgeTarget σ T x by
+      by_cases hx : x ≤ 0
+      · rw [inverseCoefficients_of_nonpos σ κ G T hx, mulVec_zero]
+        ext i
+        simp [edgeTarget, scaledTarget, FlatCutoff.edge_of_nonpos σ hx]
+      · have hp : 0 < x := lt_of_not_ge hx
+        unfold inverseCoefficients
+        rw [mulVec_mulVec,
+          mul_nonsing_inv _ (isUnit_iff_ne_zero.2 (edgeMatrix_det_ne_zero hG hp)),
+          one_mulVec]) τ κ G R hcone.det_ne_zero
 
 section Smooth
 

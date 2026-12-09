@@ -29,17 +29,16 @@ variable (P : ℝ) [Fact (0 < P)] (f : LiftDomain P → ℝ) (hf : Continuous f)
 
 theorem classicalPrimitive_joint_even
     (hodd : ∀ y θ, f (-y,((-θ : ℝ) : AddCircle P)) = -f (y,(θ : AddCircle P)))
-    (y : Space) (θ : ℝ) :
+    (y : Space) θ :
     classicalPrimitive P f hf hmean (-y,((-θ : ℝ) : AddCircle P)) =
       classicalPrimitive P f hf hmean (y,(θ : AddCircle P)) := by
   rw [classicalPrimitive_cover,classicalPrimitive_cover]
-  have he : (fun s : ℝ => f (-y,(s : AddCircle P))) = fun s => -f (y,((-s : ℝ) : AddCircle P)) := by
-    funext s
-    simpa only [neg_neg] using hodd y (-s)
-  rw [he,primitive_reflection P (Fact.out : 0 < P).ne'
-    (fun s : ℝ => f (y,(s : AddCircle P)))
+  rw [(show (fun s : ℝ => f (-y,(s : AddCircle P))) = fun s => -f (y,((-s : ℝ) : AddCircle P)) by
+      funext s
+      simpa [neg_neg] using hodd y (-s)),primitive_reflection P (Fact.out : 0 < P).ne'
+    (fun s => f (y,(s : AddCircle P)))
     (hf.comp (continuous_const.prodMk (AddCircle.continuous_mk' P)))
     (scalarAngle_periodic P f y) (hmean y)]
-  simp only [neg_neg]
+  simp [neg_neg]
 
 end EulerCylinderScalarPrimitive

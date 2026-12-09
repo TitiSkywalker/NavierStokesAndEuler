@@ -50,12 +50,12 @@ def coordinateDerivative (u : TimeLp T E) : TimeLp T U :=
   productDerivative T hT (frameLeftInversePath T Q c hc hQ)
     (frameLeftInverseDerivativePath T Q Q₁ c hc hQ) u
 
-variable (hd : ∀ t : Icc (0 : ℝ) T,
+variable (hd : ∀ t,
   HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
 
 include hd in
 /-- The canonical coordinates are genuinely absolutely continuous. -/
-theorem coordinatePrimitive_absolutelyContinuous (u : TimeLp T E) :
+theorem coordinatePrimitive_absolutelyContinuous u :
     AbsolutelyContinuousOnInterval (coordinatePrimitive T hT Q c hc hQ u) 0 T :=
   productPrimitive_absolutelyContinuous T hT (frameLeftInversePath T Q c hc hQ)
     (frameLeftInverseDerivativePath T Q Q₁ c hc hQ)
@@ -63,7 +63,7 @@ theorem coordinatePrimitive_absolutelyContinuous (u : TimeLp T E) :
 
 include hd in
 /-- The explicitly constructed L² field is the actual a.e. coordinate derivative. -/
-theorem coordinatePrimitive_hasDerivAt_ae (u : TimeLp T E) :
+theorem coordinatePrimitive_hasDerivAt_ae u :
     ∀ᵐ t ∂timeMeasure T,
       HasDerivAt (coordinatePrimitive T hT Q c hc hQ u)
         (coordinateDerivative T hT Q Q₁ c hc hQ u t) t :=
@@ -73,35 +73,34 @@ theorem coordinatePrimitive_hasDerivAt_ae (u : TimeLp T E) :
 
 include hd in
 /-- Integrating the coordinate derivative recovers the canonical coordinates. -/
-theorem terminalPrimitive_coordinateDerivative (u : TimeLp T E) (t : Icc (0 : ℝ) T) :
+theorem terminalPrimitive_coordinateDerivative u t :
     terminalPrimitive T hT (coordinateDerivative T hT Q Q₁ c hc hQ u) t =
-      coordinatePrimitive T hT Q c hc hQ u t := by
-  exact (productPrimitive_eq_realPrimitive T hT (frameLeftInversePath T Q c hc hQ)
+      coordinatePrimitive T hT Q c hc hQ u t := (productPrimitive_eq_realPrimitive T hT (frameLeftInversePath T Q c hc hQ)
     (frameLeftInverseDerivativePath T Q Q₁ c hc hQ)
     (frameLeftInversePath_hasDerivWithinAt T Q Q₁ c hc hQ hT hd) u t t.property).symm
 
 /-- The terminal coordinate trace vanishes identically. -/
-theorem coordinatePrimitive_terminal (u : TimeLp T E) :
+theorem coordinatePrimitive_terminal u :
     coordinatePrimitive T hT Q c hc hQ u T = 0 :=
   productPrimitive_terminal T hT (frameLeftInversePath T Q c hc hQ) u
 
 /-- Reconstruction only requires the prescribed physical displacement to lie
 in the actual range of the frame. This general statement also applies to
 infinite-dimensional spatial constraint spaces. -/
-theorem coordinatePrimitive_reconstruct_of_range (u : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t)
-    (t : Icc (0 : ℝ) T) :
+theorem coordinatePrimitive_reconstruct_of_range u
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t)
+    t :
     Q t (coordinatePrimitive T hT Q c hc hQ u t) = realPrimitive T u t := by
   obtain ⟨x, hx⟩ := huRange t
-  simp only [coordinatePrimitive, productPrimitive, extendPath, projIcc_of_mem hT t.property]
+  simp [coordinatePrimitive, productPrimitive, extendPath, projIcc_of_mem hT t.property]
   rw [← hx]
   change Q t (frameLeftInverse (Q t) c hc (hQ t) (Q t x)) = Q t x
   rw [frameLeftInverse_apply]
 
 include hd in
 /-- The kinetic identity follows from injectivity of the genuine time primitive. -/
-theorem coordinateDerivative_reconstruct_of_range (u : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t) :
+theorem coordinateDerivative_reconstruct_of_range u
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t) :
     productDerivative T hT Q Q₁ (coordinateDerivative T hT Q Q₁ c hc hQ u) = u := by
   apply terminalPrimitive_injective T hT
   apply ContinuousMap.ext
@@ -113,44 +112,39 @@ theorem coordinateDerivative_reconstruct_of_range (u : TimeLp T E)
 include hd in
 /-- The L² primitive of the coordinate derivative has the actual coordinate
 path as its representative. -/
-theorem coordinatePrimitive_ae (u : TimeLp T E) :
+theorem coordinatePrimitive_ae u :
     (primitiveTimeLp T hT (coordinateDerivative T hT Q Q₁ c hc hQ u) : ℝ → U) =ᵐ[timeMeasure T]
       coordinatePrimitive T hT Q c hc hQ u := by
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Icc (0 : ℝ) T :=
-    ae_restrict_mem measurableSet_Icc
-  filter_upwards [hmem,
+  filter_upwards [(ae_restrict_mem measurableSet_Icc : ∀ᵐ t ∂timeMeasure T, t ∈ Icc (0 : ℝ) T),
     primitiveTimeLp_ae T hT (coordinateDerivative T hT Q Q₁ c hc hQ u)] with t ht hp
   exact hp.trans (terminalPrimitive_coordinateDerivative T hT Q Q₁ c hc hQ hd u ⟨t, ht⟩)
 
 include hd in
 /-- The physical derivative has the literal expression `Q_t ξ + Q ξ_t` a.e. -/
-theorem coordinateDerivative_reconstruct_ae_of_range (u : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t) :
+theorem coordinateDerivative_reconstruct_ae_of_range u
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t) :
     ∀ᵐ t ∂timeMeasure T,
       u t = extendPath T hT Q₁ t (coordinatePrimitive T hT Q c hc hQ u t) +
         extendPath T hT Q t (coordinateDerivative T hT Q Q₁ c hc hQ u t) := by
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Icc (0 : ℝ) T :=
-    ae_restrict_mem measurableSet_Icc
-  have hid := coordinateDerivative_reconstruct_of_range T hT Q Q₁ c hc hQ hd u huRange
-  have hprod := productDerivative_ae T hT Q Q₁ (coordinateDerivative T hT Q Q₁ c hc hQ u)
-  rw [hid] at hprod
-  filter_upwards [hmem, hprod] with t ht hprod
-  rw [hprod]
+  have hA := productDerivative_ae T hT Q Q₁ (coordinateDerivative T hT Q Q₁ c hc hQ u)
+  rw [(coordinateDerivative_reconstruct_of_range T hT Q Q₁ c hc hQ hd u huRange)] at hA
+  filter_upwards [(ae_restrict_mem measurableSet_Icc : ∀ᵐ t ∂timeMeasure T, t ∈ Icc (0 : ℝ) T), hA] with t ht hA
+  rw [hA]
   congr 2
   exact terminalPrimitive_coordinateDerivative T hT Q Q₁ c hc hQ hd u ⟨t, ht⟩
 
 omit [CompleteSpace U] [CompleteSpace E] in
 /-- A transverse constraint puts the physical displacement in the frame's range. -/
-theorem transverse_range (m : Icc (0 : ℝ) T → E)
-    (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x : U, Q t x = η)
-    (u : transverseDerivatives T hT m) (t : Icc (0 : ℝ) T) :
-    ∃ x : U, Q t x = realPrimitive T (u : TimeLp T E) t :=
+theorem transverse_range m
+    (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x, Q t x = η)
+    (u : transverseDerivatives T hT m) t :
+    ∃ x, Q t x = realPrimitive T (u : TimeLp T E) t :=
   hRange t _ (u.property.2 t)
 
 include hd in
 /-- The transverse derivative is the derivative of its reconstructed coordinates. -/
-theorem coordinateDerivative_reconstruct (m : Icc (0 : ℝ) T → E)
-    (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x : U, Q t x = η)
+theorem coordinateDerivative_reconstruct m
+    (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x, Q t x = η)
     (u : transverseDerivatives T hT m) :
     productDerivative T hT Q Q₁
       (coordinateDerivative T hT Q Q₁ c hc hQ (u : TimeLp T E)) =

@@ -14,6 +14,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Filter
 
 @[expose] public section
 
@@ -32,30 +33,28 @@ variable {I H : Type*} [Fintype I] [NormedAddCommGroup H] [NormedSpace ℝ H]
 def familyHilbertMap : (I → H) →L[ℝ] PiLp 2 (fun _ : I => H) :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : I => H)).symm.toContinuousLinearMap
 
-/-- The actual root of the sum of squares equals the genuine finite L²-product norm. -/
-theorem familyNorm_eq_piLp (u : I → H) : familyNorm u = ‖familyHilbertMap u‖ := by
-  rw [PiLp.norm_eq_of_L2]
-  rfl
-
 /-- The finite forcing norm is Lipschitz, with a fixed base-cardinality constant. -/
-theorem familyNorm_lipschitz : LipschitzWith ‖(familyHilbertMap : (I → H) →L[ℝ] PiLp 2 (fun _ : I => H))‖₊
+theorem familyNorm_lipschitz : LipschitzWith ‖(familyHilbertMap : (I → H) →L[ℝ] PiLp 2 (fun _ => H))‖₊
     (familyNorm : (I → H) → ℝ) := by
-  have h := lipschitzWith_one_norm.comp (familyHilbertMap : (I → H) →L[ℝ] PiLp 2 (fun _ : I => H)).lipschitzWith
-  simpa only [one_mul, Function.comp_def, ← familyNorm_eq_piLp] using h
+  simpa [one_mul, Function.comp_def, ← (fun (u : I → H) ↦ show familyNorm u = ‖familyHilbertMap u‖ by
+      rw [PiLp.norm_eq_of_L2]
+      rfl)] using (lipschitzWith_one_norm.comp (familyHilbertMap : (I → H) →L[ℝ] PiLp 2 (fun _ => H)).lipschitzWith)
+
+attribute [local simp] familySquaredNorm
 
 /-- The actual scalar finite-family norm represented in Bochner L² time. -/
 def familyNormTime (T : ℝ) (u : TimeLp T (I → H)) : TimeLp T ℝ :=
-  familyNorm_lipschitz.compLp (by simp [familyNorm, familySquaredNorm]) u
+  familyNorm_lipschitz.compLp (by simp [familyNorm]) u
 
 /-- This scalar Bochner element is the literal family forcing norm almost everywhere. -/
-theorem familyNormTime_ae (T : ℝ) (u : TimeLp T (I → H)) :
+theorem familyNormTime_ae T (u : TimeLp T (I → H)) :
     (familyNormTime T u : ℝ → ℝ) =ᵐ[timeMeasure T] fun t => familyNorm (u t) :=
-  familyNorm_lipschitz.coeFn_compLp (by simp [familyNorm, familySquaredNorm]) u
+  familyNorm_lipschitz.coeFn_compLp (by simp [familyNorm]) u
 
 /-- Strong L²-time forcing convergence gives strong convergence of its actual finite-family norm. -/
-theorem familyNormTime_tendsto (T : ℝ) (u : ℕ → TimeLp T (I → H)) (v : TimeLp T (I → H))
-    (hu : Filter.Tendsto u Filter.atTop (𝓝 v)) :
-    Filter.Tendsto (fun n => familyNormTime T (u n)) Filter.atTop (𝓝 (familyNormTime T v)) :=
-  (familyNorm_lipschitz.continuous_compLp (by simp [familyNorm, familySquaredNorm])).continuousAt.tendsto.comp hu
+theorem familyNormTime_tendsto T (u : ℕ → TimeLp T (I → H)) v
+    (hu : Tendsto u atTop (𝓝 v)) :
+    Tendsto (fun n => familyNormTime T (u n)) atTop (𝓝 (familyNormTime T v)) :=
+  (familyNorm_lipschitz.continuous_compLp (by simp [familyNorm])).continuousAt.tendsto.comp hu
 
 end EulerFamilyNormTime

@@ -11,6 +11,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
+open Metric
 
 @[expose] public section
 
@@ -34,20 +35,20 @@ namespace EulerParentPacketFrames.Parent
 
 open Set EulerSmoothLimit EulerLiftedGradientSpace EulerGraphInvariantFlow
 
-variable (A : EulerParentPacketFrames.Parent)
+variable (A : Parent)
   {P : ℝ} [Fact (0 < P)] (G : EulerPhysicalGraphFlowBounds.Data P A.T)
   (k : ℝ) (m : Vector3) (hgraph : ∀ t z, graphConstraint k m (G.A.field t z) = 0)
   (nextEll : ℝ) (hnext : 0 < nextEll) (hnext1 : nextEll ≤ 1)
 
-theorem child_displacement_norm_le {M δ : ℝ}
+theorem child_displacement_norm_le {M δ}
     (hparent : ∀ (t : Icc (0 : ℝ) A.T) (x : Space), ‖A.displacement.field t x‖ ≤ M)
     (hsmall : ∀ (t : Icc (0 : ℝ) A.T) (x : Space),
       ‖(G.displacementField k m A.ell A.ell_pos t).field x‖ ≤ δ)
-    (t : Icc (0 : ℝ) A.T) (x : Space) :
+    (t : Icc (0 : ℝ) A.T) x :
     ‖(A.child G k m hgraph nextEll hnext hnext1).displacement.field t x‖ ≤ M + δ := by
   change ‖(EulerChildParticleTime.displacement A.displacement
     (G.physicalDisplacementCoefficient k m A.ell)).field t x‖ ≤ M + δ
-  simp only [EulerChildParticleTime.displacement_apply,
+  simp [EulerChildParticleTime.displacement_apply,
     G.physicalDisplacementCoefficient_eq k m A.ell A.ell_pos]
   exact (norm_add_le _ _).trans (add_le_add (hparent t _) (hsmall t x))
 
@@ -62,11 +63,11 @@ open Set Finset EulerSmoothLimit EulerParentPacketFrames EulerPacketInductionSca
 variable {q : ℕ} {B : ℝ} {S : Scales (q : ℝ) B}
 
 theorem forwardNext_displacement_norm_le (P : Stage S 0)
-    (hq : requiredExponent ≤ q) (hB : commonThreshold gradientConstant hessianConstant ≤ B)
-    {M : ℝ}
+    hq hB
+    {M}
     (hparent : ∀ (t : Icc (0 : ℝ) P.parent.T) (x : Space),
       ‖P.parent.displacement.field t x‖ ≤ M)
-    (t : Icc (0 : ℝ) (P.forwardNext hq hB).parent.T) (x : Space) :
+    t x :
     ‖(P.forwardNext hq hB).parent.displacement.field t x‖ ≤
       M + (frequency S.J S.X 0)^(-(1/4 : ℝ)) := by
   let F := P.chooseForward hq hB
@@ -76,12 +77,12 @@ theorem forwardNext_displacement_norm_le (P : Stage S 0)
     (fun s y => hparent (initialInclusion P.parent.T P.nextHorizon P.nextHorizon_le s) y)
     F.displacement_bound t x
 
-theorem joinedNext_displacement_norm_le {n : ℕ} (P : Stage S n) (hn : n ≠ 0)
-    (hq : requiredExponent ≤ q) (hB : commonThreshold gradientConstant hessianConstant ≤ B)
-    {M : ℝ}
+theorem joinedNext_displacement_norm_le {n} (P : Stage S n) hn
+    hq hB
+    {M}
     (hparent : ∀ (t : Icc (0 : ℝ) P.parent.T) (x : Space),
       ‖P.parent.displacement.field t x‖ ≤ M)
-    (t : Icc (0 : ℝ) (P.joinedNext hn hq hB).parent.T) (x : Space) :
+    t x :
     ‖(P.joinedNext hn hq hB).parent.displacement.field t x‖ ≤
       M + (frequency S.J S.X n)^(-(1/4 : ℝ)) := by
   let F := P.chooseJoined hn hq hB
@@ -91,12 +92,12 @@ theorem joinedNext_displacement_norm_le {n : ℕ} (P : Stage S n) (hn : n ≠ 0)
     (fun s y => hparent (initialInclusion P.parent.T P.nextHorizon P.nextHorizon_le s) y)
     F.displacement_bound t x
 
-theorem successor_displacement_norm_le {n : ℕ} (P : Stage S n)
-    (hq : requiredExponent ≤ q) (hB : commonThreshold gradientConstant hessianConstant ≤ B)
-    {M : ℝ}
+theorem successor_displacement_norm_le {n} (P : Stage S n)
+    hq hB
+    {M}
     (hparent : ∀ (t : Icc (0 : ℝ) P.parent.T) (x : Space),
       ‖P.parent.displacement.field t x‖ ≤ M)
-    (t : Icc (0 : ℝ) (P.successor hq hB).parent.T) (x : Space) :
+    t x :
     ‖(P.successor hq hB).parent.displacement.field t x‖ ≤
       M + (frequency S.J S.X n)^(-(1/4 : ℝ)) := by
   cases n with
@@ -113,7 +114,7 @@ open Set Finset EulerSmoothLimit EulerParentPacketFrames EulerPacketInductionSca
 variable {q : ℕ} {B : ℝ} (S : Scales (q : ℝ) B) (hq : requiredExponent ≤ q)
   (hB : commonThreshold gradientConstant hessianConstant ≤ B)
 
-theorem stages_displacement_norm_le_partial_sum (n : ℕ) :
+theorem stages_displacement_norm_le_partial_sum n :
     ∀ (t : Icc (0 : ℝ) (stages S hq hB n).parent.T) (x : Space),
       ‖(stages S hq hB n).parent.displacement.field t x‖ ≤
         ‖(stages S hq hB 0).parent.displacement.field‖ +
@@ -121,7 +122,7 @@ theorem stages_displacement_norm_le_partial_sum (n : ℕ) :
   induction n with
   | zero =>
     intro t x
-    simpa only [range_zero,sum_empty,add_zero] using
+    simpa [range_zero,sum_empty,add_zero] using
       (BoundedContinuousFunction.norm_coe_le_norm
         ((stages S hq hB 0).parent.displacement.field t) x).trans
           (ContinuousMap.norm_coe_le_norm (stages S hq hB 0).parent.displacement.field t)
@@ -132,25 +133,24 @@ theorem stages_displacement_norm_le_partial_sum (n : ℕ) :
 
 def particleDisplacementCap : ℝ := ‖(stages S hq hB 0).parent.displacement.field‖ + S.δ
 
-theorem stages_displacement_norm_le (n : ℕ)
-    (t : Icc (0 : ℝ) (stages S hq hB n).parent.T) (x : Space) :
-    ‖(stages S hq hB n).parent.displacement.field t x‖ ≤ particleDisplacementCap S hq hB := by
-  exact (stages_displacement_norm_le_partial_sum S hq hB n t x).trans
+theorem stages_displacement_norm_le n
+    t x :
+    ‖(stages S hq hB n).parent.displacement.field t x‖ ≤ particleDisplacementCap S hq hB := (stages_displacement_norm_le_partial_sum S hq hB n t x).trans
     (add_le_add le_rfl (EulerPacketPressureScale.finite_sum_le S.correction_series n))
 
-theorem stages_position_mapsTo_closedBall (R : ℝ) (n : ℕ)
-    (t : Icc (0 : ℝ) (stages S hq hB n).parent.T) :
-    MapsTo ((stages S hq hB n).parent.position t) (Metric.closedBall 0 R)
-      (Metric.closedBall 0 (R + particleDisplacementCap S hq hB)) := by
+theorem stages_position_mapsTo_closedBall R n
+    t :
+    MapsTo ((stages S hq hB n).parent.position t) (closedBall 0 R)
+      (closedBall 0 (R + particleDisplacementCap S hq hB)) := by
   intro x hx
-  rw [Metric.mem_closedBall, dist_zero_right] at hx ⊢
+  rw [mem_closedBall, dist_zero_right] at hx ⊢
   exact (norm_add_le _ _).trans
     (add_le_add hx (stages_displacement_norm_le S hq hB n t x))
 
-theorem packets_position_mapsTo_closedBall (R : ℝ) (n : ℕ)
-    (t : Icc (0 : ℝ) (packets n).parent.T) :
-    MapsTo ((packets n).parent.position t) (Metric.closedBall 0 R)
-      (Metric.closedBall 0 (R + particleDisplacementCap constructionScales le_rfl le_rfl)) :=
+theorem packets_position_mapsTo_closedBall R n
+    t :
+    MapsTo ((packets n).parent.position t) (closedBall 0 R)
+      (closedBall 0 (R + particleDisplacementCap constructionScales le_rfl le_rfl)) :=
   stages_position_mapsTo_closedBall constructionScales le_rfl le_rfl R n t
 
 end EulerPacketInduction

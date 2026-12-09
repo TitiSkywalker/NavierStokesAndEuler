@@ -28,18 +28,12 @@ variable {E V : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-theorem tensorPath_const {K : Type*} [TopologicalSpace K] [CompactSpace K]
-    (n : ℕ) (A : E [×n]→L[ℝ] V) :
+theorem tensorPath_const {K} [TopologicalSpace K] [CompactSpace K]
+    n (A : E [×n]→L[ℝ] V) :
     tensorPathMap n ((ContinuousLinearMap.const ℝ K).compContinuousMultilinearMap A) =
-      (ContinuousLinearMap.const ℝ K) A := by
-  apply ContinuousMap.ext
-  intro t
-  apply ContinuousMultilinearMap.ext
-  intro v
-  rw [tensorPathMap_apply]
-  rfl
+      (ContinuousLinearMap.const ℝ K) A := by aesop
 
-theorem tensorPath_integral (T : ℝ) (hT : 0 ≤ T) (n : ℕ)
+theorem tensorPath_integral T hT n
     (A : E [×n]→L[ℝ] C(Icc (0 : ℝ) T,V)) :
     tensorPathMap n ((integral T hT).compContinuousMultilinearMap A) =
       integral T hT (tensorPathMap n A) := by
@@ -47,17 +41,16 @@ theorem tensorPath_integral (T : ℝ) (hT : 0 ≤ T) (n : ℕ)
   intro t
   apply ContinuousMultilinearMap.ext
   intro v
-  rw [tensorPathMap_apply]
+  simp only [tensorPathMap_apply]
   let ev : (E [×n]→L[ℝ] V) →L[ℝ] V :=
     (ContinuousLinearMap.id ℝ (E [×n]→L[ℝ] V)).flipMultilinear v
   change (∫ s in (0 : ℝ)..(t : ℝ), extendPath T hT (A v) s) =
     ev (∫ s in (0 : ℝ)..(t : ℝ), extendPath T hT (tensorPathMap n A) s)
-  have he : extendPath T hT (A v) =
-      fun s => ev (extendPath T hT (tensorPathMap n A) s) := by
-    funext s
-    change A v (projIcc 0 T hT s) = tensorPathMap n A (projIcc 0 T hT s) v
-    rw [tensorPathMap_apply]
-  rw [he]
+  rw [(show extendPath T hT (A v) =
+      fun s => ev (extendPath T hT (tensorPathMap n A) s) by
+      funext s
+      change A v (projIcc 0 T hT s) = tensorPathMap n A (projIcc 0 T hT s) v
+      rw [tensorPathMap_apply])]
   exact ev.intervalIntegral_comp_comm
     ((extendPath_continuous T hT (tensorPathMap n A)).intervalIntegrable 0 t)
 

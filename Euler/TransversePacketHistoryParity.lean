@@ -36,41 +36,39 @@ variable {P : ℝ} [Fact (0 < P)]
 
 include hF hM hH hraw
 
-theorem coordinatePath_reflection_neg (t : Icc (0 : ℝ) D.T) :
+theorem coordinatePath_reflection_neg t :
     reflection P (B.coordinatePath G t) = -B.coordinatePath G t :=
   B.coefficients.velocityPath_odd P (D.frame_even hF) (D.frameDerivative_even hF hM) hH
     (forcingPath G) (G.path_reflection_neg hraw) t
 
-theorem velocityPath_reflection_neg (t : Icc (0 : ℝ) D.T) :
+theorem velocityPath_reflection_neg t :
     reflection P (B.velocityPath G t) = -B.velocityPath G t :=
   B.coefficients.physicalVelocity_odd P (D.frame_even hF) (D.frameDerivative_even hF hM) hH
     (forcingPath G) (G.path_reflection_neg hraw) t
 
-theorem field_odd (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem field_odd t (x : Space) θ :
     B.field G t (-x,((-θ : ℝ) : AddCircle P)) = -B.field G t (x,(θ : AddCircle P)) := by
-  have he := representative_of_reflection P (B.velocityPath G t) (B.field G t)
-    (B.field_ae G t) (smoothField_continuous P _ (B.field_smooth G t)) (-1)
-    (by simpa only [neg_one_smul] using B.velocityPath_reflection_neg G hF hM hH hraw t)
-    (x,(θ : AddCircle P))
-  simpa only [Prod.neg_mk,AddCircle.coe_neg,neg_one_smul] using he
+  simpa [Prod.neg_mk,AddCircle.coe_neg,neg_one_smul] using (representative_of_reflection P (B.velocityPath G t) (B.field G t)
+      (B.field_ae G t) (smoothField_continuous P _ (B.field_smooth G t)) (-1)
+      (by simpa [neg_one_smul] using B.velocityPath_reflection_neg G hF hM hH hraw t)
+      (x,(θ : AddCircle P)))
 
-theorem normalResidual_odd (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem normalResidual_odd t (x : Space) θ :
     B.normalResidual G t (-x,((-θ : ℝ) : AddCircle P)) =
       -B.normalResidual G t (x,(θ : AddCircle P)) := by
-  have hf : forceField G t (-x,((-θ : ℝ) : AddCircle P)) =
-      -forceField G t (x,(θ : AddCircle P)) := by
-    change pointField P (forcingPath G) G.path_orbit t (-x,((-θ : ℝ) : AddCircle P)) =
-      -pointField P (forcingPath G) G.path_orbit t (x,(θ : AddCircle P))
-    rw [← G.raw_eq t (-x) (-θ),← G.raw_eq t x θ]
-    exact hraw t x θ
   change (⟪D.normal.field t (-x),forceField G t (-x,((-θ : ℝ) : AddCircle P))⟫_ℝ-
     2*⟪D.normal.field t (-x),D.M.field t (-x) (B.field G t (-x,((-θ : ℝ) : AddCircle P)))⟫_ℝ)/
     ‖D.normal.field t (-x)‖^2 = _
-  rw [D.normal_even hF,hM,hf,B.field_odd G hF hM hH hraw]
-  simp only [map_neg,inner_neg_right,normalResidual]
+  rw [D.normal_even hF,hM,(show forceField G t (-x,((-θ : ℝ) : AddCircle P)) =
+      -forceField G t (x,(θ : AddCircle P)) by
+      change pointField P (forcingPath G) G.path_orbit t (-x,((-θ : ℝ) : AddCircle P)) =
+        -pointField P (forcingPath G) G.path_orbit t (x,(θ : AddCircle P))
+      rw [← G.raw_eq t (-x) (-θ),← G.raw_eq t x θ]
+      exact hraw t x θ),B.field_odd G hF hM hH hraw]
+  simp [map_neg,inner_neg_right,normalResidual]
   ring
 
-theorem pressureField_even (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem pressureField_even t (x : Space) θ :
     B.pressureField G t (-x,((-θ : ℝ) : AddCircle P)) =
       B.pressureField G t (x,(θ : AddCircle P)) :=
   classicalPrimitive_joint_even P (B.normalResidual G t) (B.normalResidual_continuous G t)

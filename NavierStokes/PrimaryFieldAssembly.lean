@@ -43,22 +43,13 @@ open scoped BigOperators Topology
 abbrev Vector := Fin 3 → ℝ
 /-- The three components of one literal native pulse. -/
 noncomputable def pulseVector (P : Pulse) (r : ℝ) (z : Plane) : Vector :=
-  Fin.cases (P.radialProfile r z) (fun i => P.tangentProfile r i z)
+  Fin.cases (P.radialProfile r z) (P.tangentProfile r · z)
 
-@[simp] theorem pulseVector_zero (P : Pulse) (r : ℝ) (z : Plane) :
+@[simp] theorem pulseVector_zero P r z :
     pulseVector P r z 0 = P.radialProfile r z := rfl
 
-@[simp] theorem pulseVector_succ (P : Pulse) (r : ℝ) (z : Plane) (i : Fin 2) :
+@[simp] theorem pulseVector_succ P r z i :
     pulseVector P r z i.succ = P.tangentProfile r i z := rfl
-
-theorem compact_vector {f : Plane → Vector}
-    (hf : ∀ i, HasCompactSupport (fun z => f z i)) : HasCompactSupport f := by
-  apply HasCompactSupport.intro (isCompact_iUnion (fun i => (hf i).isCompact))
-  intro z hz
-  funext i
-  by_contra hi
-  apply hz
-  exact mem_iUnion.mpr ⟨i, subset_tsupport (fun z => f z i) hi⟩
 
 variable {D h : ℝ} {vr vt : Plane} {sys : SlotSystem D h vr vt}
 
@@ -71,18 +62,25 @@ noncomputable def nativeVector {U : UnsignedLabel} (P : PairData sys U)
     (TorusAverages.transverseStretch (P.ci j) sys.radius
       (pulseVector (P.pulses j) sys.radius))
 
-@[simp] theorem nativeVector_zero {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (j : Fin 2) (Y : Plane) :
+@[simp] theorem nativeVector_zero {U} (P : PairData sys U)
+    hdet j Y :
     nativeVector P hdet j Y 0 = P.rawRadial hdet j Y := rfl
 
-@[simp] theorem nativeVector_succ {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (j : Fin 2) (Y : Plane) (i : Fin 2) :
+@[simp] theorem nativeVector_succ {U} (P : PairData sys U)
+    hdet j Y i :
     nativeVector P hdet j Y i.succ = P.rawTangent hdet j i Y := rfl
 
-theorem nativeVector_compact {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (j : Fin 2) :
+theorem nativeVector_compact {U} (P : PairData sys U)
+    hdet j :
     HasCompactSupport (nativeVector P hdet j) := by
-  apply compact_vector
+  apply (fun {f : Plane → Vector}
+      (hf : ∀ i, HasCompactSupport (f · i)) ↦ show HasCompactSupport f by
+      apply HasCompactSupport.intro (isCompact_iUnion (fun i => (hf i).isCompact))
+      intro z hz
+      funext i
+      by_contra hi
+      apply hz
+      exact mem_iUnion.2 ⟨i, subset_tsupport (f · i) hi⟩)
   intro i
   refine Fin.cases ?_ (fun k => ?_) i
   · exact P.rawRadial_compact hdet j
@@ -91,22 +89,21 @@ theorem nativeVector_compact {U : UnsignedLabel} (P : PairData sys U)
 /-- Evaluation commutes with the actual lattice sum because its support is
 finite at the evaluation point. -/
 theorem periodize_apply {f : Plane → Vector} (hf : HasCompactSupport f)
-    (Y : Plane) (i : Fin 3) :
+    (Y : Plane) i :
     TorusAverages.periodize f Y i =
-      TorusAverages.periodize (fun z => f z i) Y := by
+      TorusAverages.periodize (f · i) Y := by
   obtain ⟨s, hs⟩ := TorusAverages.finite_translates_on_ball hf ‖Y‖
   have hv : TorusAverages.periodize f Y =
       ∑ k ∈ s, f (TorusAverages.latticePoint k + Y) :=
     tsum_eq_sum (hs Y le_rfl)
-  have hi : TorusAverages.periodize (fun z => f z i) Y =
-      ∑ k ∈ s, f (TorusAverages.latticePoint k + Y) i := by
-    apply tsum_eq_sum
-    intro k hk
-    change f (TorusAverages.latticePoint k + Y) i = 0
-    rw [hs Y le_rfl k hk]
-    rfl
-  rw [hv, hi]
-  simp only [Finset.sum_apply]
+  rw [hv, (show TorusAverages.periodize (f · i) Y =
+      ∑ k ∈ s, f (TorusAverages.latticePoint k + Y) i by
+      apply tsum_eq_sum
+      intro k hk
+      change f (TorusAverages.latticePoint k + Y) i = 0
+      rw [hs Y le_rfl k hk]
+      rfl)]
+  simp [Finset.sum_apply]
 
 /-- The covering is the same integer linear map as the slot construction. -/
 noncomputable def coveredVector {U : UnsignedLabel} (P : PairData sys U)
@@ -114,16 +111,16 @@ noncomputable def coveredVector {U : UnsignedLabel} (P : PairData sys U)
   TorusAverages.periodize (nativeVector P hdet j)
     ((SlotGeometry.cover ^ SlotColoring.nativeIndex h U.1) Y)
 
-@[simp] theorem coveredVector_zero {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (j : Fin 2) (Y : Plane) :
+@[simp] theorem coveredVector_zero {U} (P : PairData sys U)
+    hdet j Y :
     coveredVector P hdet j Y 0 =
       covered (SlotColoring.nativeIndex h U.1) (P.rawRadial hdet j) Y := by
   unfold coveredVector covered
   rw [periodize_apply (nativeVector_compact P hdet j), cover_power_eq_iterate]
   rfl
 
-@[simp] theorem coveredVector_succ {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (j : Fin 2) (Y : Plane) (i : Fin 2) :
+@[simp] theorem coveredVector_succ {U} (P : PairData sys U)
+    hdet j Y i :
     coveredVector P hdet j Y i.succ =
       covered (SlotColoring.nativeIndex h U.1) (P.rawTangent hdet j i) Y := by
   unfold coveredVector covered
@@ -148,76 +145,72 @@ noncomputable def slotVelocity {U : UnsignedLabel} (P : PairData sys U)
     (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (outer ε : ℝ) (T : Vec2)
     (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) (θ : ℝ) : Vector :=
   fun i => (vectorMode 1 (slotPhase P j)
-    (fun z => slotAmplitude P hdet outer ε T q x j z.1) (Y, θ) i).re
+    (slotAmplitude P hdet outer ε T q x j ·.1) (Y, θ) i).re
 
-theorem real_vectorMode {X : Type*} (κ : ℝ) (Φ : X → ℝ) (a : X → Vector)
-    (x : X) (i : Fin 3) :
+theorem real_vectorMode {X} κ Φ (a : X → Vector)
+    x i :
     (vectorMode κ Φ (fun z j => (a z j : ℂ)) x i).re =
       a x i * Real.cos (κ * Φ x) := by
   simp [vectorMode, mode, carrier, phaseFactor, Complex.exp_re,
     Complex.mul_re, Complex.mul_im]
 
-theorem slotVelocity_formula {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (outer ε : ℝ) (T : Vec2)
-    (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) (θ : ℝ) (i : Fin 3) :
+theorem slotVelocity_formula {U} (P : PairData sys U)
+    hdet outer ε T
+    q x j Y θ i :
     slotVelocity P hdet outer ε T q x j Y θ i =
       outer * amplitude ε (mask D U q x) P.matrix T j *
         coveredVector P hdet j Y i * Real.cos ((P.modes j : ℝ) * θ + P.phases j Y) := by
   unfold slotVelocity slotAmplitude
   rw [real_vectorMode]
-  simp only [one_mul, slotPhase]
+  simp [one_mul, slotPhase]
 
-@[simp] theorem slotVelocity_zero {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (outer ε : ℝ) (T : Vec2)
-    (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) (θ : ℝ) :
+@[simp] theorem slotVelocity_zero {U} (P : PairData sys U)
+    hdet outer ε T
+    q x j Y θ :
     slotVelocity P hdet outer ε T q x j Y θ 0 =
       P.radialWave hdet outer ε T q x j Y θ := by
   rw [slotVelocity_formula, coveredVector_zero]
   rfl
 
-@[simp] theorem slotVelocity_succ {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (outer ε : ℝ) (T : Vec2)
-    (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) (θ : ℝ) (i : Fin 2) :
+@[simp] theorem slotVelocity_succ {U} (P : PairData sys U)
+    hdet outer ε T
+    q x j Y θ i :
     slotVelocity P hdet outer ε T q x j Y θ i.succ =
       P.tangentWave hdet outer ε T q x j i Y θ := by
   rw [slotVelocity_formula, coveredVector_succ]
   rfl
 
-private theorem finsum_vector_apply {ι : Type*} (f : ι → Vector) (s : Finset ι)
-    (hf : ∀ a, a ∉ s → f a = 0) (i : Fin 3) :
+private theorem finsum_vector_apply {ι} (f : ι → Vector) (s : Finset ι)
+    (hf : ∀ a, a ∉ s → f a = 0) i :
     (∑ᶠ a, f a) i = ∑ᶠ a, f a i := by
-  classical
-  have hv : (∑ᶠ a, f a) = ∑ a ∈ s, f a := by
-    apply finsum_eq_sum_of_support_subset
-    intro a ha
-    by_contra hn
-    exact ha (hf a hn)
-  have hi : (∑ᶠ a, f a i) = ∑ a ∈ s, f a i := by
-    apply finsum_eq_sum_of_support_subset
-    intro a ha
-    by_contra hn
-    exact ha (by change f a i = 0; rw [hf a hn]; rfl)
-  rw [hv, hi]
-  simp only [Finset.sum_apply]
+  rw [(show (∑ᶠ a, f a) = ∑ a ∈ s, f a by
+      apply finsum_eq_sum_of_support_subset
+      intro a ha
+      by_contra hn
+      exact ha (hf a hn)), (show (∑ᶠ a, f a i) = ∑ a ∈ s, f a i by
+      apply finsum_eq_sum_of_support_subset
+      intro a ha
+      by_contra hn
+      exact ha (by change f a i = 0; rw [hf a hn]; rfl))]
+  simp [Finset.sum_apply]
 
 /-! ## A single cutoff, before periodization -/
 
 /-- Identification with any actual frequency/phase presentation of the
 same harmonic, including the frequency convention of `WaveCoefficients`. -/
-theorem mode_identification {X : Type*} (κ : ℝ) (Φ : X → ℝ)
-    (a : X → ComplexVector) (z : X) {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (outer ε : ℝ) (T : Vec2)
-    (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) (θ : ℝ)
+theorem mode_identification {X} κ Φ
+    a (z : X) {U} (P : PairData sys U)
+    hdet outer ε T
+    q x j Y θ
     (ha : a z = slotAmplitude P hdet outer ε T q x j Y)
     (hphase : κ * Φ z = slotPhase P j (Y, θ)) :
     (fun i => (vectorMode κ Φ a z i).re) =
       slotVelocity P hdet outer ε T q x j Y θ := by
   funext i
-  have ha' := congrFun ha i
   rw [slotVelocity_formula]
   unfold vectorMode mode
-  dsimp only
-  rw [ha']
+  dsimp
+  rw [(congrFun ha i)]
   change (((outer * amplitude ε (mask D U q x) P.matrix T j *
     coveredVector P hdet j Y i : ℝ) : ℂ) * carrier κ Φ z).re = _
   have hr := real_vectorMode κ Φ
@@ -250,9 +243,9 @@ private theorem squareAverage_add {f g : Plane → ℝ} (hf : Continuous f) (hg 
     TorusAverages.squareAverage_eq_setIntegral hf, TorusAverages.squareAverage_eq_setIntegral hg]
   apply MeasureTheory.integral_add
   · exact (hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (Set.prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
+      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
   · exact (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (Set.prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
+      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
 
 /-! ## Canonical source data: actual ODE pulses and the same matrix -/
 
@@ -311,12 +304,11 @@ noncomputable def sourceMatrix : Mat2 :=
     (fun j _ => A.frame j) (fun j _ => A.lam j) (fun j _ => A.rate j)
     (fun j _ => A.length j) () A.point
 
-theorem sourceMatrix_eq : A.sourceMatrix = A.pairData.matrix := by
-  exact primaryCovariance_eq_canonicalPairMatrix _ _ _ _ _ () A.domain A.point A.point_mem
+theorem sourceMatrix_eq : A.sourceMatrix = A.pairData.matrix := primaryCovariance_eq_canonicalPairMatrix _ _ _ _ _ () A.domain A.point A.point_mem
     A.length_pos A.coefficient_continuous A.kinematics vr vt sys.radius A.stretch
     (fun _ => rfl)
 
-theorem pulseVector_eq (j : Fin 2) (z : Plane) :
+theorem pulseVector_eq j z :
     pulseVector (A.pairData.pulses j) sys.radius z =
       fun i => localPrimaryProfile (A.frame j) (A.lam j) (A.rate j)
         (A.length j) sys.radius A.point z i := by
@@ -337,7 +329,7 @@ noncomputable def nativeSource (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
       (fun z i => localPrimaryProfile (A.frame j) (A.lam j) (A.rate j)
         (A.length j) sys.radius A.point z i))
 
-theorem nativeSource_eq (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (j : Fin 2) :
+theorem nativeSource_eq hdet j :
     A.nativeSource hdet j = nativeVector A.pairData hdet j := by
   funext Y
   symm
@@ -359,50 +351,46 @@ noncomputable def actualAmplitude (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
 
 end SourcePair
 
-theorem periodize_scaled_real_vector {f : Plane → Vector}
-    (hf : HasCompactSupport f) (c : ℝ) (Y : Plane) (i : Fin 3) :
-    TorusAverages.periodize (fun z => fun j => ((c * f z j : ℝ) : ℂ)) Y i =
-      ((c * TorusAverages.periodize f Y i : ℝ) : ℂ) := by
-  obtain ⟨s, hs⟩ := TorusAverages.finite_translates_on_ball hf ‖Y‖
-  have hreal : TorusAverages.periodize f Y =
-      ∑ k ∈ s, f (TorusAverages.latticePoint k + Y) := tsum_eq_sum (hs Y le_rfl)
-  have hcomplex : TorusAverages.periodize (fun z => fun j => ((c * f z j : ℝ) : ℂ)) Y =
-      ∑ k ∈ s, fun j => ((c * f (TorusAverages.latticePoint k + Y) j : ℝ) : ℂ) := by
-    apply tsum_eq_sum
-    intro k hk
-    funext j
-    simp [hs Y le_rfl k hk]
-  rw [hreal, hcomplex]
-  simp [Finset.sum_apply, Finset.mul_sum]
-
 namespace SourcePair
 
 variable {U : UnsignedLabel} (A : SourcePair Q sys U)
 
 /-- The actual periodized complex coefficient equals the coefficient used
 in the radial/tangent covariance assembly. -/
-theorem actualAmplitude_eq (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
-    (outer ε : ℝ) (T : Vec2) (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) :
+theorem actualAmplitude_eq hdet
+    outer ε T q x j Y :
     A.actualAmplitude hdet outer ε T q x j Y =
       slotAmplitude A.pairData hdet outer ε T q x j Y := by
   unfold actualAmplitude nativeCoefficient
   rw [A.sourceMatrix_eq, A.nativeSource_eq]
   funext i
-  exact periodize_scaled_real_vector (nativeVector_compact A.pairData hdet j) _ _ i
+  exact (fun {f : Plane → Vector}
+      hf c Y i ↦ show TorusAverages.periodize (fun z => fun j => ((c * f z j : ℝ) : ℂ)) Y i =
+        ((c * TorusAverages.periodize f Y i : ℝ) : ℂ) by
+      obtain ⟨s, hs⟩ := TorusAverages.finite_translates_on_ball hf ‖Y‖
+      have hA : TorusAverages.periodize f Y =
+          ∑ k ∈ s, f (TorusAverages.latticePoint k + Y) := tsum_eq_sum (hs Y le_rfl)
+      rw [hA, (show TorusAverages.periodize (fun z => fun j => ((c * f z j : ℝ) : ℂ)) Y =
+          ∑ k ∈ s, fun j => ((c * f (TorusAverages.latticePoint k + Y) j : ℝ) : ℂ) by
+          apply tsum_eq_sum
+          intro k hk
+          funext j
+          simp [hs Y le_rfl k hk])]
+      simp [Finset.sum_apply, Finset.mul_sum]) (nativeVector_compact A.pairData hdet j) _ _ i
 
 noncomputable def actualVelocity (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
     (outer ε : ℝ) (T : Vec2) (q : ℝ) (x : SlotColoring.Position)
     (j : Fin 2) (Y : Plane) (θ : ℝ) : Vector :=
   fun i => (vectorMode 1 (slotPhase A.pairData j)
-    (fun z => A.actualAmplitude hdet outer ε T q x j z.1) (Y, θ) i).re
+    (A.actualAmplitude hdet outer ε T q x j ·.1) (Y, θ) i).re
 
-theorem actualVelocity_eq (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
-    (outer ε : ℝ) (T : Vec2) (q : ℝ) (x : SlotColoring.Position)
-    (j : Fin 2) (Y : Plane) (θ : ℝ) :
+theorem actualVelocity_eq hdet
+    outer ε T q x
+    j Y θ :
     A.actualVelocity hdet outer ε T q x j Y θ =
       slotVelocity A.pairData hdet outer ε T q x j Y θ := by
   apply mode_identification 1 (slotPhase A.pairData j)
-    (fun z => A.actualAmplitude hdet outer ε T q x j z.1) (Y, θ)
+    (A.actualAmplitude hdet outer ε T q x j ·.1) (Y, θ)
   · exact A.actualAmplitude_eq hdet outer ε T q x j Y
   · simp
 
@@ -426,29 +414,22 @@ end CoefficientAssembly
 private noncomputable def latticeCover (k : TorusInverse.Frequency) : TorusInverse.Frequency :=
   (3 * k.1 + k.2, k.1 + 5 * k.2)
 
-private theorem covering_add_lattice (Y : Plane) (k : TorusInverse.Frequency) :
-    TorusAverages.covering (Y + TorusAverages.latticePoint k) =
-      TorusAverages.covering Y + TorusAverages.latticePoint (latticeCover k) := by
-  ext <;> simp [TorusAverages.covering, TorusAverages.latticePoint, latticeCover] <;> ring
-
 private theorem covering_iterate_add_lattice (n : ℕ) (Y : Plane) (k : TorusInverse.Frequency) :
     TorusAverages.covering^[n] (Y + TorusAverages.latticePoint k) =
       TorusAverages.covering^[n] Y + TorusAverages.latticePoint (latticeCover^[n] k) := by
   induction n with
   | zero => rfl
   | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, covering_add_lattice,
-        Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rw [iterate_succ_apply', ih, (fun Y k ↦ show TorusAverages.covering (Y + TorusAverages.latticePoint k) =
+            TorusAverages.covering Y + TorusAverages.latticePoint (latticeCover k) by ext <;> simp [TorusAverages.covering, TorusAverages.latticePoint, latticeCover] <;> ring),
+        iterate_succ_apply', iterate_succ_apply']
 
 /-! ## Explicit conversion from chart velocity to physical velocity -/
 
-theorem slotVelocity_outer_scale {U : UnsignedLabel} (P : PairData sys U)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (outer ε : ℝ) (T : Vec2)
-    (q : ℝ) (x : SlotColoring.Position) (j : Fin 2) (Y : Plane) (θ : ℝ) :
-    slotVelocity P hdet outer ε T q x j Y θ = outer • slotVelocity P hdet 1 ε T q x j Y θ := by
-  funext i
-  simp only [Pi.smul_apply, smul_eq_mul, slotVelocity_formula]
-  ring
+theorem slotVelocity_outer_scale {U} (P : PairData sys U)
+    hdet outer ε T
+    q x j Y θ :
+    slotVelocity P hdet outer ε T q x j Y θ = outer • slotVelocity P hdet 1 ε T q x j Y θ := by grind [Pi.smul_apply, smul_eq_mul, slotVelocity_formula]
 
 section PhysicalCoefficientAssembly
 

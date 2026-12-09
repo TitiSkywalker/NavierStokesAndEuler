@@ -39,78 +39,32 @@ open Real Filter EulerScale EulerPacketScaleGeometry EulerPacketScaleActivation
 
 open scoped Topology
 
-theorem actualTimeRatio_le (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 0 < X)
-    (hbase : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) (n : ℕ) :
-    timeWidth J X (n+1)/timeWidth J X n ≤ sourceTimeRatio J (scaleSequence J X) n := by
-  apply (div_le_iff₀ (timeWidth_pos J hJ hX n)).mpr
-  rw [timeWidth_succ_eq, source_time_ratio_identity]
-  apply mul_le_mul_of_nonneg_left (sourceTimeWidth_le J hJ X hX hbase n)
-  unfold sourceTimeRatio
-  positivity
-
-theorem actualExtraTime_le (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 0 < X)
-    (hbase : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) (n : ℕ) (a : ℝ) (ha : 0 ≤ a) :
-    2*sqrt (a*previousShear J X n)*timeWidth J X (n+1) ≤
-      2*sqrt (a*exp (scaleSequence J X n/((J-1+n:ℕ):ℝ)^7))*
-        sourceNextTimeWidth J (scaleSequence J X) n := by
-  have hh := sqrt_le_sqrt (mul_le_mul_of_nonneg_left (previousShear_le_normal J hJ X hbase n) ha)
-  have hm := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh (by norm_num : (0:ℝ) ≤ 2))
-    (timeWidth_pos J hJ hX (n+1)).le
-  simpa only [timeWidth_succ_eq] using hm
-
-theorem actualParentRatio_le (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 0 < X)
-    (hbase : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) (n : ℕ) :
+theorem actualParentRatio_le J (hJ : 1 ≤ J) X (hX : 0 < X)
+    (hbase : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) n :
     previousShear J X n^2/shear J X n ≤ parentSquareRatio J (scaleSequence J X) n := by
   have hh := pow_le_pow_left₀ (previousShear_pos J hX n).le (previousShear_le_normal J hJ X hbase n) 2
-  have he : exp (scaleSequence J X n/((J-1+n:ℕ):ℝ)^7)^2 =
-      exp (2*scaleSequence J X n/((J-1+n:ℕ):ℝ)^7) := by
-    rw [pow_two, ← exp_add]
-    congr 1
-    ring
-  rw [he] at hh
+  rw [(show exp (scaleSequence J X n/((J-1+n:ℕ):ℝ)^7)^2 =
+      exp (2*scaleSequence J X n/((J-1+n:ℕ):ℝ)^7) by
+      rw [pow_two, ← exp_add]
+      congr 1
+      ring)] at hh
   exact div_le_div_of_nonneg_right hh (exp_pos _).le
 
-theorem actualGoodCost_le (J : ℕ) (hJ : 1 ≤ J) (X : ℝ)
-    (hbase : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) (n : ℕ) :
-    spike J X n*shear J X n*previousShear J X n ≤ goodCost J (scaleSequence J X) n := by
-  exact mul_le_mul_of_nonneg_left (previousShear_le_normal J hJ X hbase n)
+theorem actualGoodCost_le J (hJ : 1 ≤ J) X
+    (hbase : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) n :
+    spike J X n*shear J X n*previousShear J X n ≤ goodCost J (scaleSequence J X) n := mul_le_mul_of_nonneg_left (previousShear_le_normal J hJ X hbase n)
     (mul_nonneg (exp_pos _).le (exp_pos _).le)
 
 def actualExtraTime (J : ℕ) (X a : ℝ) (n : ℕ) : ℝ :=
   2*sqrt (a*previousShear J X n)*timeWidth J X (n+1)
 
-theorem actualExtraTime_small (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
+theorem coefficient_small J D (hJ : 3 ≤ J) C c X δ
     (hC : 1 ≤ C) (hX : 8 ≤ X) (hb : ActualBounds J D C c X δ)
-    (n : ℕ) (a : ℝ) (ha : 0 ≤ a) (ha₂ : a ≤ 2) :
-    actualExtraTime J X a n * sourceTheta J C (scaleSequence J X) n^60 ≤ δ := by
-  have hx1 := quadratic_growth_one_le J (by omega) (scaleSequence J X) (by change 1 ≤ X; linarith only [hX])
-    (scaleSequence_succ J X)
-  have hθ : 0 ≤ sourceTheta J C (scaleSequence J X) n :=
-    le_trans zero_le_one (sourceTheta_bounds (by omega : 1 ≤ J) hC hx1 n).1
-  have hfirst := mul_le_mul_of_nonneg_right
-    (actualExtraTime_le J (by omega) X (by linarith only [hX]) hb.initial_shear n a ha)
-    (pow_nonneg hθ 60)
-  exact hfirst.trans ((hb.normal.extraTime (fun _ => a) (fun _ => ha) (fun _ => ha₂)).term_le n)
-
-theorem actualWidths_contract (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
-    (hX : 8 ≤ X) (hb : ActualBounds J D C c X δ) (hδ : δ ≤ 1/2) (n : ℕ) :
-    timeWidth J X (n+1) ≤ timeWidth J X n/2 := by
-  have hh := (actualTimeRatio_le J (by omega) X (by linarith only [hX]) hb.initial_shear n).trans
-    ((hb.normal.width.term_le n).trans hδ)
-  have hmul := (div_le_iff₀ (timeWidth_pos J (by omega) (by linarith only [hX]) n)).mp hh
-  linarith only [hmul]
-
-theorem coefficient_small (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
-    (hC : 1 ≤ C) (hX : 8 ≤ X) (hb : ActualBounds J D C c X δ)
-    (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (ha₂ : ∀ n, a n ≤ 2)
-    (A : ℕ) (hA : A ≤ 60) (n : ℕ) :
-    geometryError J D C c X a n * sourceTheta J C (scaleSequence J X) n^A ≤ δ := by
-  have hx1 := quadratic_growth_one_le J (by omega) (scaleSequence J X) (by change 1 ≤ X; linarith only [hX])
-    (scaleSequence_succ J X)
-  have hθ := (sourceTheta_bounds (by omega : 1 ≤ J) hC hx1 n).1
-  have hh := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hθ hA)
-    (geometryError_nonneg J D C c X a n (le_trans zero_le_one hC) (by linarith only [hX]))
-  exact hh.trans ((hb.coefficient a ha ha₂).term_le n)
+    a (ha : ∀ n, 0 ≤ a n) (ha₂ : ∀ n, a n ≤ 2)
+    A (hA : A ≤ 60) n :
+    geometryError J D C c X a n * sourceTheta J C (scaleSequence J X) n^A ≤ δ := (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ ((sourceTheta_bounds (by omega : 1 ≤ J) hC (quadratic_growth_one_le J (by omega) (scaleSequence J X) (by change 1 ≤ X; linarith only [hX])
+      (scaleSequence_succ J X)) n).1) hA)
+      (geometryError_nonneg J D C c X a n (le_trans zero_le_one hC) (by linarith only [hX]))).trans ((hb.coefficient a ha ha₂).term_le n)
 
 /-- The strong coefficient-error guard already implies compression
 domination; no independent scale choice is required for it. -/
@@ -118,23 +72,16 @@ theorem compression_of_error_small {a ε Θ target G d : ℝ}
     (ha : 1/2 ≤ a) (hε : 0 ≤ ε) (hΘ : 0 ≤ Θ) (htarget : target ≤ Θ)
     (hG : 1 ≤ G) (hd : 0 ≤ d)
     (herr : 16*(ε*Θ*(4*G)^2+d) ≤ 1) : 60*(G+d)*target*ε < a := by
-  have hprod : 0 ≤ ε*Θ*G^2 := mul_nonneg (mul_nonneg hε hΘ) (sq_nonneg G)
-  have hd1 : d ≤ 1 := by linarith only [herr, hprod]
   have hG₀ : 0 ≤ G := le_trans zero_le_one hG
-  have hGsq : G+d ≤ 2*G^2 := by linarith only [hG, hd1, sq_nonneg (G-1)]
-  have htargetmul := mul_le_mul_of_nonneg_right htarget hε
-  have hfull := mul_le_mul_of_nonneg_left htargetmul (show 0 ≤ 60*(G+d) by positivity)
-  have hscale := mul_le_mul_of_nonneg_right hGsq (mul_nonneg hΘ hε)
-  linarith only [herr, hd, hfull, hscale, ha]
+  linarith only [herr, hd, (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right htarget hε) (show 0 ≤ 60*(G+d) by positivity)), (mul_le_mul_of_nonneg_right (show G+d ≤ 2*G^2 by linarith only [hG, (show d ≤ 1 by linarith only [herr, (mul_nonneg (mul_nonneg hε hΘ) (sq_nonneg G) : 0 ≤ ε*Θ*G^2)]), sq_nonneg (G-1)]) (mul_nonneg hΘ hε)), ha]
 
-theorem scaleSequence_ge_initial (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 0 ≤ X) (n : ℕ) :
+theorem scaleSequence_ge_initial J (hJ : 1 ≤ J) X (hX : 0 ≤ X) n :
     X ≤ scaleSequence J X n := by
   induction n with
   | zero => exact le_rfl
   | succ n ih =>
-    have hj : (1:ℝ) ≤ (J+n:ℕ) := by exact_mod_cast (show 1 ≤ J+n by omega)
     rw [scaleSequence_succ]
-    exact ih.trans (le_mul_of_one_le_left (hX.trans ih) (one_le_pow₀ hj))
+    exact ih.trans (le_mul_of_one_le_left (hX.trans ih) (one_le_pow₀ (show (1:ℝ) ≤ (J+n:ℕ) by exact_mod_cast (show 1 ≤ J+n by omega))))
 
 def targetTime (J : ℕ) (X β : ℝ) (n : ℕ) : ℝ := scaleSequence J X (n+1)/sqrt β
 
@@ -157,36 +104,38 @@ structure StageGuards (J D : ℕ) (C c X K : ℝ) (a β : ℕ → ℝ) (n : ℕ)
   compression : 60*((1+olderShear J X n)+(priorError J D X n+neighborError J D X c n))*
     targetTime J X (β n) n*epsilon J X (a n) n < a n
 
-theorem stage_guards (J D : ℕ) (hJ : 3 ≤ J) (C c X K δ : ℝ)
+theorem stage_guards J D (hJ : 3 ≤ J) C c X K δ
     (hC : 4 ≤ C) (hX : 8 ≤ X) (hK : 1 ≤ K) (hδ : δ ≤ 1/2)
     (hδK : 1000000*K*δ ≤ 1) (hb : ActualBounds J D C c X δ)
-    (a β : ℕ → ℝ) (ha : ∀ n, 1/2 ≤ a n) (ha₂ : ∀ n, a n ≤ 2)
+    a β (ha : ∀ n, 1/2 ≤ a n) (ha₂ : ∀ n, a n ≤ 2)
     (hβ : ∀ n, 1/2 ≤ β n*scaleSequence J X n^2)
-    (hβ₂ : ∀ n, β n*scaleSequence J X n^2 ≤ 2) (n : ℕ) :
+    (hβ₂ : ∀ n, β n*scaleSequence J X n^2 ≤ 2) n :
     StageGuards J D C c X K a β n := by
   have hJ1 : 1 ≤ J := by omega
   have hC1 : 1 ≤ C := by linarith only [hC]
   have hXp : 0 < X := by linarith only [hX]
-  have hxn : 8 ≤ scaleSequence J X n := hX.trans (scaleSequence_ge_initial J hJ1 X hXp.le n)
-  have hj : (3:ℝ) ≤ (J+n:ℕ) := by exact_mod_cast (show 3 ≤ J+n by omega)
-  have hact := source_activation_ode_guards hj hxn (hβ n) (hβ₂ n)
+  have hB := source_activation_ode_guards (show (3:ℝ) ≤ (J+n:ℕ) by exact_mod_cast (show 3 ≤ J+n by omega)) (hX.trans (scaleSequence_ge_initial J hJ1 X hXp.le n) : 8 ≤ scaleSequence J X n) (hβ n) (hβ₂ n)
   have ht : targetTime J X (β n) n ≤ 2*((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by
-    simpa only [targetTime, scaleSequence_succ] using hact.2.2.2.2.2.1
-  have hx1 : ∀ m, 1 ≤ scaleSequence J X m := fun m =>
-    (by linarith only [hX] : 1 ≤ X).trans (scaleSequence_ge_initial J hJ1 X hXp.le m)
-  have hθ := (sourceTheta_bounds hJ1 hC1 hx1 n).1
+    simpa [targetTime, scaleSequence_succ] using hB.2.2.2.2.2.1
+  have hθ := (sourceTheta_bounds hJ1 hC1 (fun m =>
+      (by linarith only [hX] : 1 ≤ X).trans (scaleSequence_ge_initial J hJ1 X hXp.le m) : ∀ m, 1 ≤ scaleSequence J X m) n).1
   have hθp : 0 < sourceTheta J C (scaleSequence J X) n := lt_of_lt_of_le zero_lt_one hθ
   have ha₀ : ∀ m, 0 ≤ a m := fun m => by linarith only [ha m]
-  have heps : 0 < epsilon J X (a n) n :=
-    sqrt_pos.mpr (div_pos (by linarith only [ha n]) (previousShear_pos J hXp n))
-  have hextra₀ : 0 ≤ actualExtraTime J X (a n) n := mul_nonneg (mul_nonneg (by norm_num) (sqrt_nonneg _)) (timeWidth_pos J hJ1 hXp (n+1)).le
-  have hextra := actualExtraTime_small J D hJ C c X δ hC1 hX hb n (a n) (ha₀ n) (ha₂ n)
-  have hextra1 : actualExtraTime J X (a n) n ≤ 1 := by
-    have hh := mul_le_mul_of_nonneg_left (one_le_pow₀ hθ : 1 ≤ sourceTheta J C (scaleSequence J X) n^60) hextra₀
-    linarith only [hh, hextra, hδ]
-  have hpow : 0 < sourceTheta J C (scaleSequence J X) n^60 := pow_pos hθp 60
-  have hextraSharp : actualExtraTime J X (a n) n ≤ 1/sourceTheta J C (scaleSequence J X) n^60 :=
-    (le_div_iff₀ hpow).mpr (hextra.trans (by linarith only [hδ]))
+  have hG : 0 < epsilon J X (a n) n :=
+    sqrt_pos.2 (div_pos (by linarith only [ha n]) (previousShear_pos J hXp n))
+  have hD : 0 ≤ actualExtraTime J X (a n) n := mul_nonneg (mul_nonneg (by norm_num) (sqrt_nonneg _)) (timeWidth_pos J hJ1 hXp (n+1)).le
+  have hF := (fun (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
+      (hC : 1 ≤ C) (hX : 8 ≤ X) (hb : ActualBounds J D C c X δ)
+      n a (ha : 0 ≤ a) (ha₂ : a ≤ 2) ↦ show actualExtraTime J X a n * sourceTheta J C (scaleSequence J X) n^60 ≤ δ by
+      exact (mul_le_mul_of_nonneg_right
+          ((fun J hJ X hX
+            (hE : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) n a (ha : 0 ≤ a) ↦ show 2*sqrt (a*previousShear J X n)*timeWidth J X (n+1) ≤
+              2*sqrt (a*exp (scaleSequence J X n/((J-1+n:ℕ):ℝ)^7))*
+                sourceNextTimeWidth J (scaleSequence J X) n by
+              simpa [timeWidth_succ_eq] using (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (sqrt_le_sqrt (mul_le_mul_of_nonneg_left (previousShear_le_normal J hJ X hE n) ha)) (by norm_num : (0:ℝ) ≤ 2))
+                  (timeWidth_pos J hJ hX (n+1)).le)) J (by omega) X (by linarith only [hX]) hb.initial_shear n a ha)
+          (pow_nonneg (le_trans zero_le_one (sourceTheta_bounds (by omega : 1 ≤ J) hC (quadratic_growth_one_le J (by omega) (scaleSequence J X) (by change 1 ≤ X; linarith only [hX])
+              (scaleSequence_succ J X)) n).1 : 0 ≤ sourceTheta J C (scaleSequence J X) n) 60)).trans ((hb.normal.extraTime (fun _ => a) (fun _ => ha) (fun _ => ha₂)).term_le n)) J D hJ C c X δ hC1 hX hb n (a n) (ha₀ n) (ha₂ n)
   have hg : 1 ≤ 1+olderShear J X n := by
     cases n with
     | zero => norm_num [olderShear]
@@ -202,34 +151,37 @@ theorem stage_guards (J D : ℕ) (hJ : 3 ≤ J) (C c X K δ : ℝ)
     have hh := coefficient_small J D hJ C c X δ hC1 hX hb a ha₀ ha₂ 0 (by omega) n
     norm_num only [pow_zero, mul_one] at hh
     linarith only [hh, hδ]
-  have heps1 : epsilon J X (a n) n ≤ 1 := by
-    have hG : 1 ≤ (4*(1+olderShear J X n))^2 := by linarith only [hg, sq_nonneg (1+olderShear J X n-1)]
-    have htG : 1 ≤ sourceTheta J C (scaleSequence J X) n*(4*(1+olderShear J X n))^2 :=
-      one_le_mul_of_one_le_of_one_le hθ hG
-    have hh := mul_le_mul_of_nonneg_left htG heps.le
-    unfold geometryError at he0
-    linarith only [he0, hh, hd]
-  have htθ : targetTime J X (β n) n ≤ sourceTheta J C (scaleSequence J X) n := by
-    have hnonneg : 0 ≤ ((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by positivity
-    have hm := mul_le_mul_of_nonneg_right hC (by linarith only [hnonneg] : 0 ≤ 1+((J+n:ℕ):ℝ)^2*scaleSequence J X n^2)
-    unfold sourceTheta
-    linarith only [hm, hnonneg, ht]
-  refine ⟨heps, heps1, hact.2.2.1, hact.2.2.2.1, ?_, ?_, ?_, ?_, ?_, ?_,
-    actualWidths_contract J D hJ C c X δ hX hb hδ n, ?_, ?_⟩
-  · simpa only [one_div, scaleSequence_succ] using hact.2.2.2.2.2.2.1
-  · simpa only [one_div, scaleSequence_succ] using hact.2.2.2.2.2.2.2
-  · simpa only [targetTime, scaleSequence_succ] using hact.2.2.2.2.1
-  · exact le_add_of_nonneg_right hextra₀
-  · have hnonneg : 0 ≤ ((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by positivity
-    have hm := mul_le_mul_of_nonneg_right hC (by linarith only [hnonneg] : 0 ≤ 1+((J+n:ℕ):ℝ)^2*scaleSequence J X n^2)
+  refine ⟨hG, (show epsilon J X (a n) n ≤ 1 by
+      unfold geometryError at he0
+      linarith only [he0, (mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hθ (show 1 ≤ (4*(1+olderShear J X n))^2 by linarith only [hg, sq_nonneg (1+olderShear J X n-1)]) : 1 ≤ sourceTheta J C (scaleSequence J X) n*(4*(1+olderShear J X n))^2) hG.le), hd]), hB.2.2.1, hB.2.2.2.1, ?_, ?_, ?_, ?_, ?_, ?_,
+    (fun (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
+      (hX : 8 ≤ X) (hb : ActualBounds J D C c X δ) (hδ : δ ≤ 1/2) n ↦ show timeWidth J X (n+1) ≤ timeWidth J X n/2 by
+        linarith only [((div_le_iff₀ (timeWidth_pos J (by omega) (by linarith only [hX]) n)).1 (((fun J hJ X hX
+              (hE : X^1000 ≤ exp (X/((J-1:ℕ):ℝ)^7)) n ↦ show timeWidth J X (n+1)/timeWidth J X n ≤ sourceTimeRatio J (scaleSequence J X) n by
+              apply (div_le_iff₀ (timeWidth_pos J hJ hX n)).2
+              rw [timeWidth_succ_eq, source_time_ratio_identity]
+              apply mul_le_mul_of_nonneg_left (sourceTimeWidth_le J hJ X hX hE n)
+              unfold sourceTimeRatio
+              positivity) J (by omega) X (by linarith only [hX]) hb.initial_shear n).trans
+            ((hb.normal.width.term_le n).trans hδ)))]) J D hJ C c X δ hX hb hδ n, ?_, ?_⟩
+  · simpa [one_div, scaleSequence_succ] using hB.2.2.2.2.2.2.1
+  · simpa [one_div, scaleSequence_succ] using hB.2.2.2.2.2.2.2
+  · simpa [targetTime, scaleSequence_succ] using hB.2.2.2.2.1
+  · exact le_add_of_nonneg_right hD
+  · have hA : 0 ≤ ((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by positivity
     unfold horizon sourceTheta
-    linarith only [hm, hnonneg, ht, hextra1]
-  · simpa only [horizon, add_sub_cancel_left] using hextraSharp
+    linarith only [(mul_le_mul_of_nonneg_right hC (by linarith only [hA] : 0 ≤ 1+((J+n:ℕ):ℝ)^2*scaleSequence J X n^2)), hA, ht, (show actualExtraTime J X (a n) n ≤ 1 by
+        linarith only [(mul_le_mul_of_nonneg_left (one_le_pow₀ hθ : 1 ≤ sourceTheta J C (scaleSequence J X) n^60) hD), hF, hδ])]
+  · simpa [horizon, add_sub_cancel_left] using ((le_div_iff₀ (pow_pos hθp 60 : 0 < sourceTheta J C (scaleSequence J X) n^60)).2 (hF.trans (by linarith only [hδ])) : actualExtraTime J X (a n) n ≤ 1/sourceTheta J C (scaleSequence J X) n^60)
   · have hh := mul_le_mul_of_nonneg_left
       (coefficient_small J D hJ C c X δ hC1 hX hb a ha₀ ha₂ 40 (by omega) n)
       (show 0 ≤ 1000000*K by positivity)
     linarith only [hh, hδK]
-  · exact compression_of_error_small (ha n) heps.le hθp.le htθ hg hd
-      (by simpa only [geometryError, add_assoc] using he0)
+  · exact compression_of_error_small (ha n) hG.le hθp.le (show targetTime J X (β n) n ≤ sourceTheta J C (scaleSequence J X) n by
+      have hA : 0 ≤ ((J+n:ℕ):ℝ)^2*scaleSequence J X n^2 := by positivity
+      have hm := mul_le_mul_of_nonneg_right hC (by linarith only [hA] : 0 ≤ 1+((J+n:ℕ):ℝ)^2*scaleSequence J X n^2)
+      unfold sourceTheta
+      linarith only [hm, hA, ht]) hg hd
+      (by simpa [geometryError, add_assoc] using he0)
 
 end EulerPacketSourceScaleGuards

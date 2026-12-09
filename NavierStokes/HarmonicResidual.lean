@@ -33,6 +33,7 @@ public import Init.SizeOf
 public import Init.Tactics
 public import Mathlib.Algebra.Polynomial.Laurent
 public import NavierStokes.HarmonicFields
+open Complex
 
 @[expose] public section
 
@@ -68,31 +69,30 @@ noncomputable def angularDirection (_p : D × ℝ) : D × ℝ := (0, 1)
 
 /-- Smoothness is required of actual coefficient functions. -/
 def SmoothCoefficients (U : Set D) (c : Coefficients D) : Prop :=
-  ∀ j : ℤ, ContDiffOn ℝ ∞ (c j) U
+  ∀ j, ContDiffOn ℝ ∞ (c j) U
 
 theorem smoothCoefficients_zero (U : Set D) : SmoothCoefficients U 0 := fun _ => contDiffOn_const
 
-theorem SmoothCoefficients.add {U : Set D} {c d : Coefficients D}
+theorem SmoothCoefficients.add {U} {c d : Coefficients D}
     (hc : SmoothCoefficients U c) (hd : SmoothCoefficients U d) : SmoothCoefficients U (c + d) :=
   fun j => (hc j).add (hd j)
 
-theorem SmoothCoefficients.neg {U : Set D} {c : Coefficients D}
+theorem SmoothCoefficients.neg {U} {c : Coefficients D}
     (hc : SmoothCoefficients U c) : SmoothCoefficients U (-c) := fun j => (hc j).neg
 
-theorem SmoothCoefficients.sub {U : Set D} {c d : Coefficients D}
+theorem SmoothCoefficients.sub {U} {c d : Coefficients D}
     (hc : SmoothCoefficients U c) (hd : SmoothCoefficients U d) : SmoothCoefficients U (c - d) :=
   fun j => (hc j).sub (hd j)
 
-theorem SmoothCoefficients.mul {U : Set D} {c d : Coefficients D}
+theorem SmoothCoefficients.mul {U} {c d : Coefficients D}
     (hc : SmoothCoefficients U c) (hd : SmoothCoefficients U d) : SmoothCoefficients U (c * d) := by
   intro j
-  have he : (c * d) j = fun x => ∑ i ∈ c.support, c i x * d (j - i) x := by
-    funext x
-    exact HarmonicFields.convolution_apply c d j x
-  rw [he]
+  rw [(show (c * d) j = fun x => ∑ i ∈ c.support, c i x * d (j - i) x by
+      funext x
+      exact convolution_apply c d j x)]
   exact ContDiffOn.sum (fun i _ => (hc i).mul (hd (j - i)))
 
-theorem smoothCoefficients_constant {U : Set D} {f : D → ℂ}
+theorem smoothCoefficients_constant {U} {f : D → ℂ}
     (hf : ContDiffOn ℝ ∞ f U) : SmoothCoefficients U (constantCoefficient f) := by
   intro j
   by_cases hj : j = 0
@@ -101,91 +101,81 @@ theorem smoothCoefficients_constant {U : Set D} {f : D → ℂ}
     rw [Finsupp.single_eq_of_ne hj]
     exact contDiffOn_const
 
-theorem SmoothCoefficients.differentiate {U : Set D} (hU : IsOpen U)
-    {V : D → D} {Φ : D → ℝ} (hV : ContDiffOn ℝ ∞ V U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (k : ℝ) {c : Coefficients D} (hc : SmoothCoefficients U c) :
+theorem SmoothCoefficients.differentiate {U} (hU : IsOpen U)
+    {V} {Φ} (hV : ContDiffOn ℝ ∞ V U) (hΦ : ContDiffOn ℝ ∞ Φ U)
+    k {c : Coefficients D} (hc : SmoothCoefficients U c) :
     SmoothCoefficients U (differentiate V k Φ c) :=
   fun j => derivativeCoefficient_contDiffOn hU hV hΦ (hc j) k j
 
-theorem SmoothCoefficients.angular {U : Set D} {c : Coefficients D}
-    (hc : SmoothCoefficients U c) (kp : ℤ) : SmoothCoefficients U (angularDifferentiate kp c) :=
+theorem SmoothCoefficients.angular {U} {c : Coefficients D}
+    (hc : SmoothCoefficients U c) kp : SmoothCoefficients U (angularDifferentiate kp c) :=
   fun j => contDiffOn_const.mul (hc j)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem field_add (c d : Coefficients D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (p : D × ℝ) :
+@[simp] theorem field_add (c d : Coefficients D) k Φ kp p :
     field (c + d) k Φ kp p = field c k Φ kp p + field d k Φ kp p :=
   evaluate_add c d p.1 _
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem field_zero (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (p : D × ℝ) :
+@[simp] theorem field_zero k Φ kp p :
     field (0 : Coefficients D) k Φ kp p = 0 := evaluate_zero _ _
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem field_neg (c : Coefficients D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (p : D × ℝ) :
+@[simp] theorem field_neg (c : Coefficients D) k Φ kp p :
     field (-c) k Φ kp p = -field c k Φ kp p := (evaluateHom p.1 _).map_neg c
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem field_sub (c d : Coefficients D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (p : D × ℝ) :
+@[simp] theorem field_sub (c d : Coefficients D) k Φ kp p :
     field (c - d) k Φ kp p = field c k Φ kp p - field d k Φ kp p := (evaluateHom p.1 _).map_sub c d
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem field_constant (f : D → ℂ) (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (p : D × ℝ) :
+@[simp] theorem field_constant f k Φ kp (p : D × ℝ) :
     field (constantCoefficient f) k Φ kp p = f p.1 := by
   unfold field constantCoefficient
   rw [evaluate_single, character_zero, mul_one]
 
-theorem field_smoothOn {U : Set D} {c : Coefficients D} (hc : SmoothCoefficients U c)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ) :
+theorem field_smoothOn {U} {c} (hc : SmoothCoefficients U c)
+    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp :
     ContDiffOn ℝ ∞ (field c k Φ kp) (liftDomain U) := by
-  have hfst : MapsTo (Prod.fst : D × ℝ → D) (liftDomain U) U := fun _ hp => hp.1
-  have hphase : ContDiffOn ℝ ∞ (fun p : D × ℝ => k * Φ p.1 + (kp : ℝ) * p.2) (liftDomain U) :=
-    (contDiffOn_const.mul (hΦ.comp contDiffOn_fst hfst)).add
-      (contDiffOn_const.mul contDiffOn_snd)
-  unfold field evaluate HarmonicFields.Coefficients.sum Finsupp.sum
+  have hA : MapsTo (Prod.fst : D × ℝ → D) (liftDomain U) U := fun _ hp => hp.1
+  unfold field evaluate Coefficients.sum Finsupp.sum
   apply ContDiffOn.sum
   intro j _
-  apply ((hc j).comp contDiffOn_fst hfst).mul
+  apply ((hc j).comp contDiffOn_fst hA).mul
   unfold character
-  exact ((contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn hphase)).mul contDiffOn_const).cexp
+  exact ((contDiffOn_const.mul (ofRealCLM.contDiff.comp_contDiffOn ((contDiffOn_const.mul (hΦ.comp contDiffOn_fst hA)).add
+      (contDiffOn_const.mul contDiffOn_snd) : ContDiffOn ℝ ∞ (fun p => k * Φ p.1 + (kp : ℝ) * p.2) (liftDomain U)))).mul contDiffOn_const).cexp
 
-theorem along_liftDirection {f : D × ℝ → ℂ} {x : D} {θ : ℝ}
-    (hf : DifferentiableAt ℝ f (x, θ)) (V : D → D) :
-    along (liftDirection V) f (x, θ) = along V (fun y => f (y, θ)) x := by
-  have hi : HasFDerivAt (fun y : D => (y, θ))
-      ((ContinuousLinearMap.id ℝ D).prod (0 : D →L[ℝ] ℝ)) x :=
-    (hasFDerivAt_id x).prodMk (hasFDerivAt_const θ x)
-  have hd := hf.hasFDerivAt.comp x hi
-  simp only [Function.comp_def] at hd
-  unfold along liftDirection
-  rw [hd.fderiv]
-  rfl
-
-theorem along_angularDirection {f : D × ℝ → ℂ} {x : D} {θ : ℝ}
+theorem along_angularDirection {f : D × ℝ → ℂ} {x} {θ}
     (hf : DifferentiableAt ℝ f (x, θ)) :
-    along angularDirection f (x, θ) = deriv (fun t => f (x, t)) θ := by
-  have hi : HasDerivAt (fun t : ℝ => (x, t)) (0, 1) θ :=
-    (hasDerivAt_const θ x).prodMk (hasDerivAt_id θ)
-  have hd := hf.hasFDerivAt.comp_hasDerivAt θ hi
-  exact hd.deriv.symm
+    along angularDirection f (x, θ) = deriv (fun t => f (x, t)) θ := (hf.hasFDerivAt.comp_hasDerivAt θ ((hasDerivAt_const θ x).prodMk (hasDerivAt_id θ) : HasDerivAt (fun t => (x, t)) (0, 1) θ)).deriv.symm
 
-theorem field_differentiate {U : Set D} (hU : IsOpen U) {c : Coefficients D}
-    (hc : SmoothCoefficients U c) {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (V : D → D) (k : ℝ) (kp : ℤ) {p : D × ℝ} (hp : p ∈ liftDomain U) :
+theorem field_differentiate {U} (hU : IsOpen U) {c}
+    (hc : SmoothCoefficients U c) {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U)
+    V k kp {p : D × ℝ} (hp : p ∈ liftDomain U) :
     field (differentiate V k Φ c) k Φ kp p = along (liftDirection V) (field c k Φ kp) p := by
   rcases p with ⟨x, θ⟩
   have hd := ((field_smoothOn hc hΦ k kp).contDiffAt ((liftDomain_open hU).mem_nhds hp)).differentiableAt (by simp)
-  rw [along_liftDirection hd]
+  rw [(fun {f : D × ℝ → ℂ} {x : D} {θ : ℝ}
+      (hf : DifferentiableAt ℝ f (x, θ)) V ↦ show along (liftDirection V) f (x, θ) = along V (fun y => f (y, θ)) x by
+      have hi : HasFDerivAt (fun y => (y, θ))
+          ((ContinuousLinearMap.id ℝ D).prod (0 : D →L[ℝ] ℝ)) x :=
+        (hasFDerivAt_id x).prodMk (hasFDerivAt_const θ x)
+      have hd := hf.hasFDerivAt.comp x hi
+      simp [comp_def] at hd
+      unfold along liftDirection
+      rw [hd.fderiv]
+      rfl) hd]
   exact (along_field_slow V k Φ kp c θ
     ((hΦ.contDiffAt (hU.mem_nhds hp.1)).differentiableAt (by simp))
     (fun j _ => ((hc j).contDiffAt (hU.mem_nhds hp.1)).differentiableAt (by simp))).symm
 
-theorem field_angularDifferentiate {U : Set D} (hU : IsOpen U) {c : Coefficients D}
-    (hc : SmoothCoefficients U c) {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (k : ℝ) (kp : ℤ) {p : D × ℝ} (hp : p ∈ liftDomain U) :
+theorem field_angularDifferentiate {U} (hU : IsOpen U) {c}
+    (hc : SmoothCoefficients U c) {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U)
+    k kp {p : D × ℝ} (hp : p ∈ liftDomain U) :
     field (angularDifferentiate kp c) k Φ kp p = along angularDirection (field c k Φ kp) p := by
   rcases p with ⟨x, θ⟩
-  have hd := ((field_smoothOn hc hΦ k kp).contDiffAt ((liftDomain_open hU).mem_nhds hp)).differentiableAt (by simp)
-  rw [along_angularDirection hd]
+  rw [along_angularDirection (((field_smoothOn hc hΦ k kp).contDiffAt ((liftDomain_open hU).mem_nhds hp)).differentiableAt (by simp))]
   exact (field_hasDerivAt_angle c k Φ kp x θ).deriv.symm
 
 /-- The directions and the cylindrical radius of one normalized graph. -/
@@ -201,12 +191,14 @@ noncomputable def vectorField (a : VectorCoefficients D) (k : ℝ) (Φ : D → �
 
 noncomputable def rotate (a : VectorCoefficients D) : VectorCoefficients D := ![-a 1, a 0, 0]
 
+attribute [local simp] angularGenerator
+
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem vectorField_rotate (a : VectorCoefficients D) (k : ℝ) (Φ : D → ℝ)
-    (kp : ℤ) (p : D × ℝ) :
+@[simp] theorem vectorField_rotate a k Φ
+    kp (p : D × ℝ) :
     vectorField (rotate a) k Φ kp p = angularGenerator (vectorField a k Φ kp p) := by
   ext i
-  fin_cases i <;> simp [vectorField, rotate, angularGenerator]
+  fin_cases i <;> simp [vectorField, rotate]
 
 noncomputable def scalarLaplacian (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
     (c : Coefficients D) : Coefficients D :=
@@ -220,7 +212,7 @@ noncomputable def vectorLaplacian (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp :
     (a : VectorCoefficients D) : VectorCoefficients D := fun i =>
   scalarLaplacian g k Φ kp (a i) +
     constantCoefficient (fun x => (((g.radius x) ^ 2)⁻¹ : ℝ) : D → ℂ) *
-      (constantCoefficient (fun _ : D => (2 : ℂ)) * rotate (fun j => angularDifferentiate kp (a j)) i +
+      (constantCoefficient (fun _ => (2 : ℂ)) * rotate (fun j => angularDifferentiate kp (a j)) i +
         rotate (rotate a) i)
 
 noncomputable def transport (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
@@ -247,9 +239,9 @@ noncomputable def nonlinearResidual (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp
     (B a : VectorCoefficients D) (p : Coefficients D) : VectorCoefficients D := fun i =>
   linearResidual g k Φ kp B a p i + transport g k Φ kp a a i
 
-theorem field_secondDerivative {U : Set D} (hU : IsOpen U) {c : Coefficients D}
-    (hc : SmoothCoefficients U c) {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U)
-    {V : D → D} (hV : ContDiffOn ℝ ∞ V U) (k : ℝ) (kp : ℤ)
+theorem field_secondDerivative {U} (hU : IsOpen U) {c}
+    (hc : SmoothCoefficients U c) {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U)
+    {V} (hV : ContDiffOn ℝ ∞ V U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     field (differentiate V k Φ (differentiate V k Φ c)) k Φ kp p =
       along (liftDirection V) (along (liftDirection V) (field c k Φ kp)) p := by
@@ -257,62 +249,61 @@ theorem field_secondDerivative {U : Set D} (hU : IsOpen U) {c : Coefficients D}
   exact along_congr (liftDomain_open hU)
     (fun _ hy => field_differentiate hU hc hΦ V k kp hy) hp
 
-theorem field_secondAngular {U : Set D} (hU : IsOpen U) {c : Coefficients D}
-    (hc : SmoothCoefficients U c) {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (k : ℝ) (kp : ℤ) {p : D × ℝ} (hp : p ∈ liftDomain U) :
+theorem field_secondAngular {U} (hU : IsOpen U) {c}
+    (hc : SmoothCoefficients U c) {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U)
+    k kp {p : D × ℝ} (hp : p ∈ liftDomain U) :
     field (angularDifferentiate kp (angularDifferentiate kp c)) k Φ kp p =
       along angularDirection (along angularDirection (field c k Φ kp)) p := by
   rw [field_angularDifferentiate hU (hc.angular kp) hΦ k kp hp]
   exact along_congr (liftDomain_open hU)
     (fun _ hy => field_angularDifferentiate hU hc hΦ k kp hy) hp
 
-theorem field_scalarLaplacian {U : Set D} (hU : IsOpen U) (g : Frame D)
+theorem field_scalarLaplacian {U} (hU : IsOpen U) g
     (hr : ContDiffOn ℝ ∞ g.radial U) (hz : ContDiffOn ℝ ∞ g.axial U)
-    {c : Coefficients D} (hc : SmoothCoefficients U c)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+    {c} (hc : SmoothCoefficients U c)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     field (scalarLaplacian g k Φ kp c) k Φ kp p =
-      cylindricalLaplacian (fun q => g.radius q.1) (liftDirection g.radial)
+      cylindricalLaplacian (g.radius ·.1) (liftDirection g.radial)
         angularDirection (liftDirection g.axial) (field c k Φ kp) p := by
-  simp only [scalarLaplacian, field_add, HarmonicFields.field_mul, field_constant,
+  simp [scalarLaplacian, field_add, field_mul, field_constant,
     field_secondDerivative hU hc hΦ hr k kp hp,
     field_secondDerivative hU hc hΦ hz k kp hp,
     field_differentiate hU hc hΦ g.radial k kp hp,
-    field_secondAngular hU hc hΦ k kp hp, cylindricalLaplacian, Complex.real_smul]
+    field_secondAngular hU hc hΦ k kp hp, cylindricalLaplacian, real_smul]
 
-theorem field_vectorLaplacian {U : Set D} (hU : IsOpen U) (g : Frame D)
+theorem field_vectorLaplacian {U} (hU : IsOpen U) g
     (hr : ContDiffOn ℝ ∞ g.radial U) (hz : ContDiffOn ℝ ∞ g.axial U)
-    {a : VectorCoefficients D} (ha : ∀ i, SmoothCoefficients U (a i))
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+    {a} (ha : ∀ i, SmoothCoefficients U (a i))
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     vectorField (vectorLaplacian g k Φ kp a) k Φ kp p =
-      cylindricalVectorLaplacian (fun q => g.radius q.1) (liftDirection g.radial)
+      cylindricalVectorLaplacian (g.radius ·.1) (liftDirection g.radial)
         angularDirection (liftDirection g.axial) (vectorField a k Φ kp) p := by
-  have hang : vectorField (fun i => angularDifferentiate kp (a i)) k Φ kp p =
-      fun i => along angularDirection (fun q => vectorField a k Φ kp q i) p := by
-    ext i
-    exact field_angularDifferentiate hU (ha i) hΦ k kp hp
   ext i
   change field (vectorLaplacian g k Φ kp a i) k Φ kp p = _
-  simp only [vectorLaplacian, field_add, HarmonicFields.field_mul, field_constant]
+  simp only [vectorLaplacian, field_add, field_mul, field_constant]
   rw [field_scalarLaplacian hU g hr hz (ha i) hΦ k kp hp]
   change _ + _ * ((2 : ℂ) * vectorField (rotate _) k Φ kp p i +
     vectorField (rotate (rotate a)) k Φ kp p i) = _
-  rw [vectorField_rotate, vectorField_rotate, vectorField_rotate, hang]
+  rw [vectorField_rotate, vectorField_rotate, vectorField_rotate, (show vectorField (fun i => angularDifferentiate kp (a i)) k Φ kp p =
+      fun i => along angularDirection (vectorField a k Φ kp · i) p by
+      ext i
+      exact field_angularDifferentiate hU (ha i) hΦ k kp hp)]
   rfl
 
-theorem field_transport {U : Set D} (hU : IsOpen U) (g : Frame D)
-    (a : VectorCoefficients D) {b : VectorCoefficients D}
+theorem field_transport {U} (hU : IsOpen U) g
+    a {b}
     (hb : ∀ i, SmoothCoefficients U (b i))
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     vectorField (transport g k Φ kp a b) k Φ kp p =
-      LinearWaveResidual.transport (fun q => g.radius q.1) (liftDirection g.radial)
+      LinearWaveResidual.transport (g.radius ·.1) (liftDirection g.radial)
         angularDirection (liftDirection g.axial) (vectorField a k Φ kp)
           (vectorField b k Φ kp) p := by
   ext i
   change field (transport g k Φ kp a b i) k Φ kp p = _
-  simp only [transport, field_add, HarmonicFields.field_mul, field_constant,
+  simp [transport, field_add, field_mul, field_constant,
     field_differentiate hU (hb i) hΦ g.radial k kp hp,
     field_differentiate hU (hb i) hΦ g.axial k kp hp,
     field_angularDifferentiate hU (hb i) hΦ k kp hp]
@@ -320,32 +311,34 @@ theorem field_transport {U : Set D} (hU : IsOpen U) (g : Frame D)
   rw [vectorField_rotate]
   rfl
 
-theorem field_gradient {U : Set D} (hU : IsOpen U) (g : Frame D)
-    {c : Coefficients D} (hc : SmoothCoefficients U c)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+attribute [local simp] LinearWaveResidual.gradient
+
+theorem field_gradient {U} (hU : IsOpen U) g
+    {c} (hc : SmoothCoefficients U c)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     vectorField (gradient g k Φ kp c) k Φ kp p =
-      LinearWaveResidual.gradient (fun q => g.radius q.1) (liftDirection g.radial)
+      LinearWaveResidual.gradient (g.radius ·.1) (liftDirection g.radial)
         angularDirection (liftDirection g.axial) (field c k Φ kp) p := by
   ext i
-  fin_cases i <;> simp [gradient, vectorField, LinearWaveResidual.gradient,
-    HarmonicFields.field_mul, field_differentiate hU hc hΦ _ k kp hp,
-    field_angularDifferentiate hU hc hΦ k kp hp, Complex.real_smul]
+  fin_cases i <;> simp [gradient, vectorField,
+    field_mul, field_differentiate hU hc hΦ _ k kp hp,
+    field_angularDifferentiate hU hc hΦ k kp hp, real_smul]
 
-theorem field_linearResidual {U : Set D} (hU : IsOpen U) (g : Frame D)
+theorem field_linearResidual {U} (hU : IsOpen U) g
     (hr : ContDiffOn ℝ ∞ g.radial U) (hz : ContDiffOn ℝ ∞ g.axial U)
-    {B a : VectorCoefficients D} (hB : ∀ i, SmoothCoefficients U (B i))
-    (ha : ∀ i, SmoothCoefficients U (a i)) {c : Coefficients D} (hc : SmoothCoefficients U c)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+    {B a} (hB : ∀ i, SmoothCoefficients U (B i))
+    (ha : ∀ i, SmoothCoefficients U (a i)) {c} (hc : SmoothCoefficients U c)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     vectorField (linearResidual g k Φ kp B a c) k Φ kp p =
-      LinearWaveResidual.linearResidual g.viscosity (fun q => g.radius q.1)
+      LinearWaveResidual.linearResidual g.viscosity (g.radius ·.1)
         (liftDirection g.radial) angularDirection (liftDirection g.axial)
         (liftDirection g.time) (vectorField B k Φ kp) (vectorField a k Φ kp)
         (field c k Φ kp) p := by
   ext i
   change field (linearResidual g k Φ kp B a c i) k Φ kp p = _
-  simp only [linearResidual, field_sub, field_add, HarmonicFields.field_mul, field_constant,
+  simp [linearResidual, field_sub, field_add, field_mul, field_constant,
     field_differentiate hU (ha i) hΦ g.time k kp hp]
   change _ + vectorField (transport _ _ _ _ _ _) k Φ kp p i +
     vectorField (transport _ _ _ _ _ _) k Φ kp p i +
@@ -355,18 +348,18 @@ theorem field_linearResidual {U : Set D} (hU : IsOpen U) (g : Frame D)
     field_gradient hU g hc hΦ k kp hp, field_vectorLaplacian hU g hr hz ha hΦ k kp hp]
   rfl
 
-theorem field_nonlinearResidual {U : Set D} (hU : IsOpen U) (g : Frame D)
+theorem field_nonlinearResidual {U} (hU : IsOpen U) g
     (hr : ContDiffOn ℝ ∞ g.radial U) (hz : ContDiffOn ℝ ∞ g.axial U)
-    {B a : VectorCoefficients D} (hB : ∀ i, SmoothCoefficients U (B i))
-    (ha : ∀ i, SmoothCoefficients U (a i)) {c : Coefficients D} (hc : SmoothCoefficients U c)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+    {B a} (hB : ∀ i, SmoothCoefficients U (B i))
+    (ha : ∀ i, SmoothCoefficients U (a i)) {c} (hc : SmoothCoefficients U c)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {p : D × ℝ} (hp : p ∈ liftDomain U) :
     vectorField (nonlinearResidual g k Φ kp B a c) k Φ kp p =
-      LinearWaveResidual.linearResidual g.viscosity (fun q => g.radius q.1)
+      LinearWaveResidual.linearResidual g.viscosity (g.radius ·.1)
         (liftDirection g.radial) angularDirection (liftDirection g.axial)
         (liftDirection g.time) (vectorField B k Φ kp) (vectorField a k Φ kp)
         (field c k Φ kp) p +
-      LinearWaveResidual.transport (fun q => g.radius q.1) (liftDirection g.radial)
+      LinearWaveResidual.transport (g.radius ·.1) (liftDirection g.radial)
         angularDirection (liftDirection g.axial) (vectorField a k Φ kp) (vectorField a k Φ kp) p := by
   ext i
   change field (linearResidual _ _ _ _ _ _ _ i + transport _ _ _ _ _ _ i) _ _ _ _ = _
@@ -377,12 +370,12 @@ theorem field_nonlinearResidual {U : Set D} (hU : IsOpen U) (g : Frame D)
 /-! ## Reality, actual extraction, and harmonic values -/
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_zero (N : ℕ) : BandLimited (0 : Coefficients D) N := by
+theorem band_zero N : BandLimited (0 : Coefficients D) N := by
   intro j hj
   simp at hj
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_neg {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
+theorem band_neg {c : Coefficients D} {N} (hc : BandLimited c N) :
     BandLimited (-c) N := by
   intro j hj
   have hj' : j ∈ (-c.coeff).support := hj
@@ -390,22 +383,17 @@ theorem band_neg {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
   exact hc j hj'
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_sub {c d : Coefficients D} {N : ℕ} (hc : BandLimited c N)
+theorem band_sub {c d : Coefficients D} {N} (hc : BandLimited c N)
     (hd : BandLimited d N) : BandLimited (c - d) N := by
-  simpa only [sub_eq_add_neg] using hc.add (band_neg hd)
+  simpa [sub_eq_add_neg] using hc.add (band_neg hd)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_constant_mul (f : D → ℂ) {c : Coefficients D} {N : ℕ}
+theorem band_constant_mul f {c : Coefficients D} {N}
     (hc : BandLimited c N) : BandLimited (constantCoefficient f * c) N := by
-  simpa only [zero_add] using (band_constantCoefficient f).mul hc
+  simpa [zero_add] using (band_constantCoefficient f).mul hc
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_mul_constant {c : Coefficients D} {N : ℕ}
-    (hc : BandLimited c N) (f : D → ℂ) : BandLimited (c * constantCoefficient f) N := by
-  simpa only [add_zero] using hc.mul (band_constantCoefficient f)
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_rotate {a : VectorCoefficients D} {N : ℕ} (ha : ∀ i, BandLimited (a i) N) :
+theorem band_rotate {a : VectorCoefficients D} {N} (ha : ∀ i, BandLimited (a i) N) :
     ∀ i, BandLimited (rotate a i) N := by
   intro i
   fin_cases i
@@ -413,92 +401,69 @@ theorem band_rotate {a : VectorCoefficients D} {N : ℕ} (ha : ∀ i, BandLimite
   · exact ha 0
   · exact band_zero N
 
-theorem band_scalarLaplacian (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
-    BandLimited (scalarLaplacian g k Φ kp c) N := by
-  unfold scalarLaplacian
-  exact (((hc.differentiate _ _ _).differentiate _ _ _).add
-    (band_constant_mul _ (hc.differentiate _ _ _))).add
-    (band_constant_mul _ ((hc.angularDifferentiate kp).angularDifferentiate kp)) |>.add
-      ((hc.differentiate _ _ _).differentiate _ _ _)
-
-theorem band_vectorLaplacian (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    {a : VectorCoefficients D} {N : ℕ} (ha : ∀ i, BandLimited (a i) N) :
-    ∀ i, BandLimited (vectorLaplacian g k Φ kp a i) N := by
-  intro i
-  exact (band_scalarLaplacian g k Φ kp (ha i)).add
-    (band_constant_mul _ ((band_constant_mul _ (band_rotate
-      (fun j => (ha j).angularDifferentiate kp) i)).add (band_rotate (band_rotate ha) i)))
-
-theorem band_transport (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    {a b : VectorCoefficients D} {M N : ℕ}
+theorem band_transport g k Φ kp
+    {a b : VectorCoefficients D} {M N}
     (ha : ∀ i, BandLimited (a i) M) (hb : ∀ i, BandLimited (b i) N) :
     ∀ i, BandLimited (transport g k Φ kp a b i) (M + N) := by
   intro i
   exact (((ha 0).mul ((hb i).differentiate _ _ _)).add
-    ((band_mul_constant (ha 1) _).mul (((hb i).angularDifferentiate kp).add
+    (((fun {c : Coefficients D} {N : ℕ}
+      hc f ↦ show BandLimited (c * constantCoefficient f) N by simpa [add_zero] using hc.mul (band_constantCoefficient f)) (ha 1) _).mul (((hb i).angularDifferentiate kp).add
       (band_rotate hb i)))).add ((ha 2).mul ((hb i).differentiate _ _ _))
 
-theorem band_gradient (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
-    ∀ i, BandLimited (gradient g k Φ kp c i) N := by
-  intro i
-  fin_cases i
-  · exact hc.differentiate _ _ _
-  · exact band_constant_mul _ (hc.angularDifferentiate kp)
-  · exact hc.differentiate _ _ _
-
-theorem band_linearResidual (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    {B a : VectorCoefficients D} {c : Coefficients D} {N : ℕ}
-    (hB : ∀ i, BandLimited (B i) 0) (ha : ∀ i, BandLimited (a i) N)
-    (hc : BandLimited c N) : ∀ i, BandLimited (linearResidual g k Φ kp B a c i) N := by
-  intro i
-  have hBa : BandLimited (transport g k Φ kp B a i) N := by
-    simpa only [zero_add] using band_transport g k Φ kp hB ha i
-  have haB : BandLimited (transport g k Φ kp a B i) N := by
-    simpa only [add_zero] using band_transport g k Φ kp ha hB i
-  exact band_sub ((((ha i).differentiate _ _ _).add hBa).add haB |>.add
-    (band_gradient g k Φ kp hc i))
-    (band_constant_mul _ (band_vectorLaplacian g k Φ kp ha i))
-
 /-- The bound concerns harmonic values `|j|`, not the number of terms. -/
-theorem band_nonlinearResidual (g : Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    {B a : VectorCoefficients D} {c : Coefficients D} {N : ℕ}
+theorem band_nonlinearResidual g k Φ kp
+    {B a} {c : Coefficients D} {N}
     (hB : ∀ i, BandLimited (B i) 0) (ha : ∀ i, BandLimited (a i) N)
     (hc : BandLimited c N) :
     ∀ i, BandLimited (nonlinearResidual g k Φ kp B a c i) (N + N) := by
   intro i
-  exact ((band_linearResidual g k Φ kp hB ha hc i).mono (Nat.le_add_right _ _)).add
+  exact (((fun g k Φ kp
+      {B a : VectorCoefficients D} {c : Coefficients D} {N : ℕ}
+      (hB : ∀ i, BandLimited (B i) 0) (ha : ∀ i, BandLimited (a i) N)
+      (hc : BandLimited c N) ↦ show ∀ i, BandLimited (linearResidual g k Φ kp B a c i) N by
+      intro i
+      exact band_sub ((((ha i).differentiate _ _ _).add (show BandLimited (transport g k Φ kp B a i) N by simpa [zero_add] using band_transport g k Φ kp hB ha i)).add (show BandLimited (transport g k Φ kp a B i) N by simpa [add_zero] using band_transport g k Φ kp ha hB i) |>.add
+        ((fun g k Φ kp
+          {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) ↦ show ∀ i, BandLimited (gradient g k Φ kp c i) N by
+            intro i
+            fin_cases i
+            · exact hc.differentiate _ _ _
+            · exact band_constant_mul _ (hc.angularDifferentiate kp)
+            · exact hc.differentiate _ _ _) g k Φ kp hc i))
+        (band_constant_mul _ ((fun g k Φ kp
+          {a : VectorCoefficients D} {N : ℕ} (ha : ∀ i, BandLimited (a i) N) ↦ show ∀ i, BandLimited (vectorLaplacian g k Φ kp a i) N by
+            intro i
+            exact ((fun g k Φ kp
+                {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) ↦ show BandLimited (scalarLaplacian g k Φ kp c) N by
+                unfold scalarLaplacian
+                exact (((hc.differentiate _ _ _).differentiate _ _ _).add
+                  (band_constant_mul _ (hc.differentiate _ _ _))).add
+                  (band_constant_mul _ ((hc.angularDifferentiate kp).angularDifferentiate kp)) |>.add
+                    ((hc.differentiate _ _ _).differentiate _ _ _)) g k Φ kp (ha i)).add
+              (band_constant_mul _ ((band_constant_mul _ (band_rotate
+                (fun j => (ha j).angularDifferentiate kp) i)).add (band_rotate (band_rotate ha) i)))) g k Φ kp ha i))) g k Φ kp hB ha hc i).mono (Nat.le_add_right _ _)).add
     (band_transport g k Φ kp ha ha i)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_conjugateReverse {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
+theorem band_conjugateReverse {c : Coefficients D} {N} (hc : BandLimited c N) :
     BandLimited (conjugateReverse c) N := by
   intro j hj
-  have hj' : -j ∈ c.support := by
-    by_contra hh
-    have he : c (-j) = 0 := Finsupp.notMem_support_iff.mp hh
-    apply (Finsupp.mem_support_iff.mp hj)
-    ext x
-    simp [he]
-  simpa only [Int.natAbs_neg] using hc (-j) hj'
+  simpa [Int.natAbs_neg] using hc (-j) (show -j ∈ c.support by
+      by_contra hh
+      apply (Finsupp.mem_support_iff.1 hj)
+      ext x
+      simp [(Finsupp.notMem_support_iff.1 hh : c (-j) = 0)])
 
 /-- Canonical real projection, with exactly the conjugate negative harmonics. -/
 noncomputable def realCoefficients (c : Coefficients D) : Coefficients D :=
   constantCoefficient (fun _ : D => (2 : ℂ)⁻¹) * (c + conjugateReverse c)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem realCoefficients_apply (c : Coefficients D) (j : ℤ) (x : D) :
+@[simp] theorem realCoefficients_apply c j (x : D) :
     realCoefficients c j x = (2 : ℂ)⁻¹ * (c j x + conj (c (-j) x)) := by
   rw [realCoefficients, constantCoefficient, AddMonoidAlgebra.coeff_single_zero_mul]
   rfl
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem realCoefficients_conjugate (c : Coefficients D) :
-    ConjugateSymmetric (realCoefficients c) := by
-  intro j x
-  have htwo : conj (2 : ℂ) = (2 : ℂ) := Complex.conj_ofReal 2
-  simp [realCoefficients_apply, map_mul, map_add, htwo, add_comm]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem realCoefficients_eq_self {c : Coefficients D} (hc : ConjugateSymmetric c) :
@@ -509,26 +474,26 @@ theorem realCoefficients_eq_self {c : Coefficients D} (hc : ConjugateSymmetric c
   ring
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem field_realCoefficients (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
-    (kp : ℤ) (p : D × ℝ) :
+theorem field_realCoefficients c k Φ
+    kp (p : D × ℝ) :
     field (realCoefficients c) k Φ kp p = ((field c k Φ kp p).re : ℂ) := by
-  simp only [realCoefficients, HarmonicFields.field_mul, field_constant, field_add]
+  simp [realCoefficients, field_mul, field_constant, field_add]
   rw [show field (conjugateReverse c) k Φ kp p = conj (field c k Φ kp p) from
     evaluate_conjugateReverse c p.1 _]
-  rw [Complex.add_conj]
+  rw [add_conj]
   push_cast
   ring
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_realCoefficients {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
+theorem band_realCoefficients {c : Coefficients D} {N} (hc : BandLimited c N) :
     BandLimited (realCoefficients c) N :=
   band_constant_mul _ (hc.add (band_conjugateReverse hc))
 
-theorem SmoothCoefficients.conjugateReverse {U : Set D} {c : Coefficients D}
+theorem SmoothCoefficients.conjugateReverse {U} {c : Coefficients D}
     (hc : SmoothCoefficients U c) : SmoothCoefficients U (conjugateReverse c) :=
-  fun j => Complex.conjCLE.contDiff.comp_contDiffOn (hc (-j))
+  fun j => conjCLE.contDiff.comp_contDiffOn (hc (-j))
 
-theorem SmoothCoefficients.realCoefficients {U : Set D} {c : Coefficients D}
+theorem SmoothCoefficients.realCoefficients {U} {c : Coefficients D}
     (hc : SmoothCoefficients U c) : SmoothCoefficients U (realCoefficients c) :=
   (smoothCoefficients_constant contDiffOn_const).mul (hc.add hc.conjugateReverse)
 
@@ -536,16 +501,16 @@ theorem SmoothCoefficients.realCoefficients {U : Set D} {c : Coefficients D}
 noncomputable def extract (f : D × ℝ → ℂ) (k : ℝ) (Φ : D → ℝ) (kp j : ℤ)
     (x : D) : ℂ :=
   angularMean (fun θ => f (x, θ) *
-    field (AddMonoidAlgebra.single (-j) (fun _ : D => (1 : ℂ))) k Φ kp (x, θ))
+    field (AddMonoidAlgebra.single (-j) (fun _ => (1 : ℂ))) k Φ kp (x, θ))
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem extract_field (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0) (j : ℤ) (x : D) :
+theorem extract_field (c : Coefficients D) k Φ
+    {kp} (hkp : kp ≠ 0) j x :
     extract (field c k Φ kp) k Φ kp j x = c j x := by
   unfold extract
-  simp_rw [← HarmonicFields.field_mul]
+  simp_rw [← field_mul]
   rw [angularMean_field _ k Φ hkp x]
-  change (c * AddMonoidAlgebra.single (-j) (fun _ : D => (1 : ℂ))).coeff 0 x = _
+  change (c * AddMonoidAlgebra.single (-j) (fun _ => (1 : ℂ))).coeff 0 x = _
   rw [AddMonoidAlgebra.coeff_mul_single_apply]
   simp
 
@@ -563,51 +528,43 @@ theorem nonconstant_eq_sub (c : Coefficients D) :
       hj]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem field_nonconstant (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
-    (kp : ℤ) (p : D × ℝ) :
+theorem field_nonconstant c k Φ
+    kp (p : D × ℝ) :
     field (nonconstant c) k Φ kp p = field c k Φ kp p - c 0 p.1 := by
   rw [nonconstant_eq_sub, field_sub, field_constant]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem nonconstant_conjugate {c : Coefficients D} (hc : ConjugateSymmetric c) :
-    ConjugateSymmetric (nonconstant c) := by
-  intro j x
-  by_cases hj : j = 0
-  · simp [nonconstant, hj]
-  · simp [nonconstant, Finsupp.erase_ne hj, Finsupp.erase_ne (neg_ne_zero.mpr hj), hc j x]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_nonconstant {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
+theorem band_nonconstant {c : Coefficients D} {N} (hc : BandLimited c N) :
     BandLimited (nonconstant c) N := by
   intro j hj
-  exact hc j ((Finset.mem_erase.mp (show j ∈ c.support.erase 0 by
-    simpa only [nonconstant, HarmonicFields.Coefficients.support, AddMonoidAlgebra.coeff_erase, Finsupp.support_erase] using hj)).2)
+  exact hc j ((Finset.mem_erase.1 (show j ∈ c.support.erase 0 by
+    simpa [nonconstant, Coefficients.support, AddMonoidAlgebra.coeff_erase, Finsupp.support_erase] using hj)).2)
 
-theorem SmoothCoefficients.nonconstant {U : Set D} {c : Coefficients D}
+theorem SmoothCoefficients.nonconstant {U} {c : Coefficients D}
     (hc : SmoothCoefficients U c) : SmoothCoefficients U (nonconstant c) := by
   rw [nonconstant_eq_sub]
   exact hc.sub (smoothCoefficients_constant (hc 0))
 
 namespace Actual
 
-theorem angularGenerator_add (a b : ComplexVector) :
+theorem angularGenerator_add a b :
     angularGenerator (a + b) = angularGenerator a + angularGenerator b := by
   ext i
-  fin_cases i <;> simp [angularGenerator]
+  fin_cases i <;> simp
   abel
 
-theorem transport_add_left (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (a b v : D → ComplexVector) (x : D) :
+theorem transport_add_left R Vr Vθ Vz
+    a b v (x : D) :
     LinearWaveResidual.transport R Vr Vθ Vz (a + b) v x =
       LinearWaveResidual.transport R Vr Vθ Vz a v x + LinearWaveResidual.transport R Vr Vθ Vz b v x := by
   ext i
-  simp only [LinearWaveResidual.transport, Pi.add_apply]
+  simp [LinearWaveResidual.transport, Pi.add_apply]
   ring
 
-theorem transport_add_right (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (u a b : D → ComplexVector) {x : D}
-    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x)
-    (hb : ∀ i, DifferentiableAt ℝ (fun y => b y i) x) :
+theorem transport_add_right R Vr Vθ Vz
+    u a b {x : D}
+    (ha : ∀ i, DifferentiableAt ℝ (a · i) x)
+    (hb : ∀ i, DifferentiableAt ℝ (b · i) x) :
     LinearWaveResidual.transport R Vr Vθ Vz u (a + b) x =
       LinearWaveResidual.transport R Vr Vθ Vz u a x + LinearWaveResidual.transport R Vr Vθ Vz u b x := by
   ext i
@@ -615,84 +572,69 @@ theorem transport_add_right (R : D → ℝ) (Vr Vθ Vz : D → D)
     along_add _ (ha i) (hb i)]
   ring
 
-theorem twiceAlong_add {U : Set D} (hU : IsOpen U) {V : D → D}
+theorem twiceAlong_add {U} (hU : IsOpen U) {V}
     (hV : ContDiffOn ℝ ∞ V U) {f g : D → ℂ}
     (hf : ContDiffOn ℝ ∞ f U) (hg : ContDiffOn ℝ ∞ g U)
-    {x : D} (hx : x ∈ U) :
+    {x} (hx : x ∈ U) :
     along V (along V (f + g)) x = along V (along V f) x + along V (along V g) x := by
-  have heq : EqOn (along V (f + g)) (along V f + along V g) U := by
-    intro y hy
-    exact along_add V ((hf.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))
-      ((hg.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))
-  rw [along_congr hU heq hx]
+  rw [along_congr hU (show EqOn (along V (f + g)) (along V f + along V g) U by
+      intro y hy
+      exact along_add V ((hf.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))
+        ((hg.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))) hx]
   exact along_add V
     (((contDiffOn_along hU hV hf).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
     (((contDiffOn_along hU hV hg).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
 
-theorem cylindricalLaplacian_add {U : Set D} (hU : IsOpen U) (R : D → ℝ)
-    {Vr Vθ Vz : D → D} (hr : ContDiffOn ℝ ∞ Vr U)
+theorem cylindricalLaplacian_add {U} (hU : IsOpen U) R
+    {Vr Vθ Vz} (hr : ContDiffOn ℝ ∞ Vr U)
     (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
     {f g : D → ℂ} (hf : ContDiffOn ℝ ∞ f U) (hg : ContDiffOn ℝ ∞ g U)
-    {x : D} (hx : x ∈ U) :
+    {x} (hx : x ∈ U) :
     cylindricalLaplacian R Vr Vθ Vz (f + g) x =
       cylindricalLaplacian R Vr Vθ Vz f x + cylindricalLaplacian R Vr Vθ Vz g x := by
-  have df := (hf.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have dg := (hg.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have hfirst : along Vr (f + g) x = along Vr f x + along Vr g x := along_add Vr df dg
-  simp only [cylindricalLaplacian, twiceAlong_add hU hr hf hg hx,
+  have hA : along Vr (f + g) x = along Vr f x + along Vr g x := along_add Vr ((hf.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) ((hg.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
+  simp [cylindricalLaplacian, twiceAlong_add hU hr hf hg hx,
     twiceAlong_add hU hθ hf hg hx, twiceAlong_add hU hz hf hg hx,
-    hfirst, smul_add]
+    hA, smul_add]
   abel
 
-theorem cylindricalVectorLaplacian_add {U : Set D} (hU : IsOpen U) (R : D → ℝ)
-    {Vr Vθ Vz : D → D} (hr : ContDiffOn ℝ ∞ Vr U)
-    (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    {a b : D → ComplexVector}
-    (ha : ∀ i, ContDiffOn ℝ ∞ (fun y => a y i) U)
-    (hb : ∀ i, ContDiffOn ℝ ∞ (fun y => b y i) U)
-    {x : D} (hx : x ∈ U) :
-    cylindricalVectorLaplacian R Vr Vθ Vz (a + b) x =
-      cylindricalVectorLaplacian R Vr Vθ Vz a x +
-        cylindricalVectorLaplacian R Vr Vθ Vz b x := by
-  have hL i : cylindricalLaplacian R Vr Vθ Vz (fun y => a y i + b y i) x =
-      cylindricalLaplacian R Vr Vθ Vz (fun y => a y i) x +
-        cylindricalLaplacian R Vr Vθ Vz (fun y => b y i) x :=
-    cylindricalLaplacian_add hU R hr hθ hz (ha i) (hb i) hx
-  have hD i := along_add Vθ
-    (((ha i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-    (((hb i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-  ext i
-  fin_cases i <;>
-    simp [cylindricalVectorLaplacian, angularGenerator, hL 0, hL 1, hL 2,
-      hD 0, hD 1, Complex.real_smul] <;> ring
-
-theorem gradient_add (R : D → ℝ) (Vr Vθ Vz : D → D)
-    {p q : D → ℂ} {x : D} (hp : DifferentiableAt ℝ p x)
+theorem gradient_add R Vr Vθ Vz
+    {p q} {x : D} (hp : DifferentiableAt ℝ p x)
     (hq : DifferentiableAt ℝ q x) :
       LinearWaveResidual.gradient R Vr Vθ Vz (p + q) x = LinearWaveResidual.gradient R Vr Vθ Vz p x + LinearWaveResidual.gradient R Vr Vθ Vz q x := by
   have hd (V : D → D) : along V (p + q) x = along V p x + along V q x := along_add V hp hq
   ext i
-  fin_cases i <;> simp [LinearWaveResidual.gradient, hd, smul_add]
+  fin_cases i <;> simp [hd, smul_add]
 
-theorem linearResidual_add {U : Set D} (hU : IsOpen U) (ε : ℝ) (R : D → ℝ)
-    {Vr Vθ Vz : D → D} (Vt : D → D) (hr : ContDiffOn ℝ ∞ Vr U)
+theorem linearResidual_add {U} (hU : IsOpen U) ε R
+    {Vr Vθ Vz} Vt (hr : ContDiffOn ℝ ∞ Vr U)
     (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    (B a b : D → ComplexVector) (p q : D → ℂ)
-    (ha : ∀ i, ContDiffOn ℝ ∞ (fun y => a y i) U)
-    (hb : ∀ i, ContDiffOn ℝ ∞ (fun y => b y i) U)
+    B a b p q
+    (ha : ∀ i, ContDiffOn ℝ ∞ (a · i) U)
+    (hb : ∀ i, ContDiffOn ℝ ∞ (b · i) U)
     (hp : ContDiffOn ℝ ∞ p U) (hq : ContDiffOn ℝ ∞ q U)
     {x : D} (hx : x ∈ U) :
     LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B (a + b) (p + q) x =
       LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B a p x + LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B b q x := by
   have da i := ((ha i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
   have db i := ((hb i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have dp := (hp.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have dq := (hq.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have hL := cylindricalVectorLaplacian_add hU R hr hθ hz ha hb hx
   ext i
   simp only [LinearWaveResidual.linearResidual, Pi.add_apply, along_add _ (da i) (db i),
     transport_add_left, transport_add_right R Vr Vθ Vz B a b da db,
-    gradient_add R Vr Vθ Vz dp dq, hL]
+    gradient_add R Vr Vθ Vz ((hp.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) ((hq.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)), (show cylindricalVectorLaplacian R Vr Vθ Vz (a + b) x =
+      cylindricalVectorLaplacian R Vr Vθ Vz a x +
+        cylindricalVectorLaplacian R Vr Vθ Vz b x by
+        have hL i : cylindricalLaplacian R Vr Vθ Vz (fun y => a y i + b y i) x =
+            cylindricalLaplacian R Vr Vθ Vz (a · i) x +
+              cylindricalLaplacian R Vr Vθ Vz (b · i) x :=
+          cylindricalLaplacian_add hU R hr hθ hz (ha i) (hb i) hx
+        have hD i := along_add Vθ
+          (((ha i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
+          (((hb i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
+        ext i
+        fin_cases i <;>
+          simp [cylindricalVectorLaplacian, hL 0, hL 1, hL 2,
+            hD 0, hD 1, real_smul] <;> ring)]
   ring
 
 /-- Exact residual of a perturbation of a fixed base, before the virtual
@@ -701,12 +643,12 @@ noncomputable def nonlinearResidual (ε : ℝ) (R : D → ℝ) (Vr Vθ Vz Vt : D
     (B a : D → ComplexVector) (p : D → ℂ) (x : D) : ComplexVector :=
   LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B a p x + LinearWaveResidual.transport R Vr Vθ Vz a a x
 
-theorem nonlinearResidual_add_sub {U : Set D} (hU : IsOpen U) (ε : ℝ) (R : D → ℝ)
-    {Vr Vθ Vz : D → D} (Vt : D → D) (hr : ContDiffOn ℝ ∞ Vr U)
+theorem nonlinearResidual_add_sub {U} (hU : IsOpen U) ε R
+    {Vr Vθ Vz} Vt (hr : ContDiffOn ℝ ∞ Vr U)
     (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    (B a b : D → ComplexVector) (p q : D → ℂ)
-    (ha : ∀ i, ContDiffOn ℝ ∞ (fun y => a y i) U)
-    (hb : ∀ i, ContDiffOn ℝ ∞ (fun y => b y i) U)
+    B a b p q
+    (ha : ∀ i, ContDiffOn ℝ ∞ (a · i) U)
+    (hb : ∀ i, ContDiffOn ℝ ∞ (b · i) U)
     (hp : ContDiffOn ℝ ∞ p U) (hq : ContDiffOn ℝ ∞ q U)
     {x : D} (hx : x ∈ U) :
     nonlinearResidual ε R Vr Vθ Vz Vt B (a + b) (p + q) x -
@@ -721,109 +663,95 @@ theorem nonlinearResidual_add_sub {U : Set D} (hU : IsOpen U) (ε : ℝ) (R : D 
   abel
 
 
-theorem transport_sum_left {ι : Type*} (s : Finset ι) (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (u : ι → D → ComplexVector) (v : D → ComplexVector) (x : D) :
+attribute [local simp] LinearWaveResidual.transport
+
+theorem transport_sum_left {ι} s R Vr Vθ Vz
+    (u : ι → D → ComplexVector) v x :
     LinearWaveResidual.transport R Vr Vθ Vz (∑ l ∈ s, u l) v x =
       ∑ l ∈ s, LinearWaveResidual.transport R Vr Vθ Vz (u l) v x := by
   classical
   induction s using Finset.induction_on with
   | empty =>
       ext i
-      simp [LinearWaveResidual.transport]
+      simp
   | @insert l s hl ih =>
       rw [Finset.sum_insert hl, Finset.sum_insert hl, transport_add_left, ih]
 
-theorem transport_sum_right {ι : Type*} (s : Finset ι) (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (u : D → ComplexVector) (v : ι → D → ComplexVector) {x : D}
-    (hv : ∀ l ∈ s, ∀ i, DifferentiableAt ℝ (fun y => v l y i) x) :
+theorem transport_sum_right {ι} s R Vr Vθ Vz
+    u (v : ι → D → ComplexVector) {x}
+    (hv : ∀ l ∈ s, ∀ i, DifferentiableAt ℝ (v l · i) x) :
     LinearWaveResidual.transport R Vr Vθ Vz u (∑ l ∈ s, v l) x =
       ∑ l ∈ s, LinearWaveResidual.transport R Vr Vθ Vz u (v l) x := by
   classical
   induction s using Finset.induction_on with
   | empty =>
       ext i
-      fin_cases i <;> simp [LinearWaveResidual.transport, along, angularGenerator]
+      fin_cases i <;> simp [along]
   | @insert l s hl ih =>
       rw [Finset.sum_insert hl, Finset.sum_insert hl]
-      have hlv := hv l (Finset.mem_insert_self l s)
       have hsv := fun j hj => hv j (Finset.mem_insert_of_mem hj)
-      have hsum (i : Fin 3) : DifferentiableAt ℝ (fun y => (∑ j ∈ s, v j) y i) x := by
-        simpa only [Finset.sum_apply] using DifferentiableAt.fun_sum (fun j hj => hsv j hj i)
-      rw [transport_add_right R Vr Vθ Vz u (v l) _ hlv hsum, ih hsv]
+      rw [transport_add_right R Vr Vθ Vz u (v l) _ (hv l (Finset.mem_insert_self l s)) (fun i ↦ show DifferentiableAt ℝ ((∑ j ∈ s, v j) · i) x by simpa [Finset.sum_apply] using DifferentiableAt.fun_sum (fun j hj => hsv j hj i)), ih hsv]
 
-theorem linearResidual_sum {ι : Type*} (s : Finset ι) {U : Set D} (hU : IsOpen U)
-    (ε : ℝ) (R : D → ℝ) {Vr Vθ Vz : D → D} (Vt : D → D)
+theorem linearResidual_sum {ι} s {U} (hU : IsOpen U)
+    ε R {Vr Vθ Vz} Vt
     (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    (B : D → ComplexVector) (u : ι → D → ComplexVector) (p : ι → D → ℂ)
-    (hu : ∀ l ∈ s, ∀ i, ContDiffOn ℝ ∞ (fun y => u l y i) U)
-    (hp : ∀ l ∈ s, ContDiffOn ℝ ∞ (p l) U) {x : D} (hx : x ∈ U) :
+    B (u : ι → D → ComplexVector) (p : ι → D → ℂ)
+    (hu : ∀ l ∈ s, ∀ i, ContDiffOn ℝ ∞ (u l · i) U)
+    (hp : ∀ l ∈ s, ContDiffOn ℝ ∞ (p l) U) {x} (hx : x ∈ U) :
     LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B (∑ l ∈ s, u l) (∑ l ∈ s, p l) x =
       ∑ l ∈ s, LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B (u l) (p l) x := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-      have hzero (V : D → D) : along V (fun _ : D => (0 : ℂ)) = 0 := by
-        funext y
-        simp [along]
       ext i
       fin_cases i <;>
-        simp [LinearWaveResidual.linearResidual, LinearWaveResidual.transport,
-          LinearWaveResidual.gradient, cylindricalVectorLaplacian, cylindricalLaplacian,
-          hzero, along, angularGenerator]
+        simp [LinearWaveResidual.linearResidual, cylindricalVectorLaplacian, cylindricalLaplacian,
+          (fun V ↦ show along V (fun _ : D => (0 : ℂ)) = 0 by
+              funext y
+              simp [along]), along]
   | @insert l s hl ih =>
       rw [Finset.sum_insert hl, Finset.sum_insert hl, Finset.sum_insert hl]
-      have hlu := hu l (Finset.mem_insert_self l s)
-      have hlp := hp l (Finset.mem_insert_self l s)
       have hsu := fun j hj => hu j (Finset.mem_insert_of_mem hj)
       have hsp := fun j hj => hp j (Finset.mem_insert_of_mem hj)
-      have hsum (i : Fin 3) : ContDiffOn ℝ ∞ (fun y => (∑ j ∈ s, u j) y i) U := by
-        simpa only [Finset.sum_apply] using ContDiffOn.sum (fun j hj => hsu j hj i)
-      have hsump : ContDiffOn ℝ ∞ (∑ j ∈ s, p j) U := by
-        convert! ContDiffOn.sum hsp using 1
-        ext y
-        simp only [Finset.sum_apply]
-      rw [linearResidual_add hU ε R Vt hr hθ hz B (u l) _ (p l) _ hlu hsum hlp
-        hsump hx, ih hsu hsp]
+      rw [linearResidual_add hU ε R Vt hr hθ hz B (u l) _ (p l) _ (hu l (Finset.mem_insert_self l s)) (fun i ↦ show ContDiffOn ℝ ∞ ((∑ j ∈ s, u j) · i) U by simpa [Finset.sum_apply] using ContDiffOn.sum (fun j hj => hsu j hj i)) (hp l (Finset.mem_insert_self l s))
+        (show ContDiffOn ℝ ∞ (∑ j ∈ s, p j) U by
+            convert! ContDiffOn.sum hsp using 1
+            ext y
+            simp [Finset.sum_apply]) hx, ih hsu hsp]
 
-theorem linearResidual_base_add (ε : ℝ) (R : D → ℝ) (Vr Vθ Vz Vt : D → D)
-    (B M a : D → ComplexVector) (p : D → ℂ) {x : D}
-    (hB : ∀ i, DifferentiableAt ℝ (fun y => B y i) x)
-    (hM : ∀ i, DifferentiableAt ℝ (fun y => M y i) x) :
-    LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt (B + M) a p x =
-      LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B a p x +
-      LinearWaveResidual.transport R Vr Vθ Vz M a x +
-      LinearWaveResidual.transport R Vr Vθ Vz a M x := by
-  ext i
-  simp only [LinearWaveResidual.linearResidual, transport_add_left,
-    transport_add_right R Vr Vθ Vz a B M hB hM, Pi.add_apply]
-  ring
-
-theorem nonlinearResidual_mean_add {U : Set D} (hU : IsOpen U)
-    (ε : ℝ) (R : D → ℝ) {Vr Vθ Vz : D → D} (Vt : D → D)
+theorem nonlinearResidual_mean_add {U} (hU : IsOpen U)
+    ε R {Vr Vθ Vz} Vt
     (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    (B M a : D → ComplexVector) (p q : D → ℂ)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U)
-    (ha : ∀ i, ContDiffOn ℝ ∞ (fun y => a y i) U)
+    B M a p q
+    (hB : ∀ i, ContDiffOn ℝ ∞ (B · i) U)
+    (hM : ∀ i, ContDiffOn ℝ ∞ (M · i) U)
+    (ha : ∀ i, ContDiffOn ℝ ∞ (a · i) U)
     (hp : ContDiffOn ℝ ∞ p U) (hq : ContDiffOn ℝ ∞ q U)
     {x : D} (hx : x ∈ U) :
     nonlinearResidual ε R Vr Vθ Vz Vt B (M + a) (p + q) x =
       nonlinearResidual ε R Vr Vθ Vz Vt B M p x +
       nonlinearResidual ε R Vr Vθ Vz Vt (B + M) a q x := by
-  have he := nonlinearResidual_add_sub hU ε R Vt hr hθ hz B M a p q hM ha hp hq hx
-  have hb := linearResidual_base_add ε R Vr Vθ Vz Vt B M a q
-    (fun i => ((hB i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-    (fun i => ((hM i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-  have hb' : nonlinearResidual ε R Vr Vθ Vz Vt (B + M) a q x =
+  rw [(show nonlinearResidual ε R Vr Vθ Vz Vt (B + M) a q x =
       LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B a q x +
       LinearWaveResidual.transport R Vr Vθ Vz M a x +
       LinearWaveResidual.transport R Vr Vθ Vz a M x +
-      LinearWaveResidual.transport R Vr Vθ Vz a a x := by
-    change _ + _ = _
-    rw [hb]
-  rw [hb']
+      LinearWaveResidual.transport R Vr Vθ Vz a a x by
+      change _ + _ = _
+      rw [((fun ε R (Vr Vθ Vz Vt : D → D)
+            (B M a : D → ComplexVector) p {x : D}
+            (hB : ∀ i, DifferentiableAt ℝ (B · i) x)
+            (hM : ∀ i, DifferentiableAt ℝ (M · i) x) ↦ show LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt (B + M) a p x =
+              LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt B a p x +
+              LinearWaveResidual.transport R Vr Vθ Vz M a x +
+              LinearWaveResidual.transport R Vr Vθ Vz a M x by
+            ext i
+            simp only [LinearWaveResidual.linearResidual, transport_add_left,
+              transport_add_right R Vr Vθ Vz a B M hB hM, Pi.add_apply]
+            ring) ε R Vr Vθ Vz Vt B M a q
+          (fun i => ((hB i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
+          (fun i => ((hM i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)))])]
   ext i
-  have hei := congrFun he i
+  have hei := congrFun (nonlinearResidual_add_sub hU ε R Vt hr hθ hz B M a p q hM ha hp hq hx) i
   simp only [Pi.sub_apply, Pi.add_apply] at hei ⊢
   linear_combination hei
 
@@ -837,11 +765,11 @@ structure Frame.Regular (g : Frame D) (U : Set D) : Prop where
   axial : ContDiffOn ℝ ∞ g.axial U
   time : ContDiffOn ℝ ∞ g.time U
 
-theorem liftDirection_smooth {U : Set D} {V : D → D} (hV : ContDiffOn ℝ ∞ V U) :
+theorem liftDirection_smooth {U} {V : D → D} (hV : ContDiffOn ℝ ∞ V U) :
     ContDiffOn ℝ ∞ (liftDirection V) (liftDomain U) :=
   (hV.comp contDiffOn_fst (fun _ hp => hp.1)).prodMk contDiffOn_const
 
-theorem smooth_rotate {U : Set D} {a : VectorCoefficients D}
+theorem smooth_rotate {U} {a : VectorCoefficients D}
     (ha : ∀ i, SmoothCoefficients U (a i)) : ∀ i, SmoothCoefficients U (rotate a i) := by
   intro i
   fin_cases i
@@ -849,17 +777,17 @@ theorem smooth_rotate {U : Set D} {a : VectorCoefficients D}
   · exact ha 0
   · exact smoothCoefficients_zero U
 
-theorem Frame.Regular.invRadius {g : Frame D} {U : Set D} (hg : g.Regular U) :
+theorem Frame.Regular.invRadius {g : Frame D} {U} (hg : g.Regular U) :
     SmoothCoefficients U (constantCoefficient (fun x => ((g.radius x)⁻¹ : ℝ) : D → ℂ)) :=
-  smoothCoefficients_constant (Complex.ofRealCLM.contDiff.comp_contDiffOn (hg.radius.inv hg.radius_ne))
+  smoothCoefficients_constant (ofRealCLM.contDiff.comp_contDiffOn (hg.radius.inv hg.radius_ne))
 
-theorem Frame.Regular.invSquare {g : Frame D} {U : Set D} (hg : g.Regular U) :
+theorem Frame.Regular.invSquare {g : Frame D} {U} (hg : g.Regular U) :
     SmoothCoefficients U (constantCoefficient (fun x => (((g.radius x) ^ 2)⁻¹ : ℝ) : D → ℂ)) :=
-  smoothCoefficients_constant (Complex.ofRealCLM.contDiff.comp_contDiffOn
+  smoothCoefficients_constant (ofRealCLM.contDiff.comp_contDiffOn
     ((hg.radius.pow 2).inv (fun x hx => pow_ne_zero 2 (hg.radius_ne x hx))))
 
-theorem smooth_scalarLaplacian {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+theorem smooth_scalarLaplacian {U} (hU : IsOpen U) {g} (hg : g.Regular U)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {c : Coefficients D} (hc : SmoothCoefficients U c) :
     SmoothCoefficients U (scalarLaplacian g k Φ kp c) :=
   (((hc.differentiate hU hg.radial hΦ k).differentiate hU hg.radial hΦ k).add
@@ -867,28 +795,26 @@ theorem smooth_scalarLaplacian {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g
     (hg.invSquare.mul ((hc.angular kp).angular kp)) |>.add
     ((hc.differentiate hU hg.axial hΦ k).differentiate hU hg.axial hΦ k)
 
-theorem smooth_vectorLaplacian {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+theorem smooth_vectorLaplacian {U} (hU : IsOpen U) {g} (hg : g.Regular U)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {a : VectorCoefficients D} (ha : ∀ i, SmoothCoefficients U (a i)) :
     ∀ i, SmoothCoefficients U (vectorLaplacian g k Φ kp a i) := fun i =>
   (smooth_scalarLaplacian hU hg hΦ k kp (ha i)).add
     (hg.invSquare.mul (((smoothCoefficients_constant contDiffOn_const).mul
       (smooth_rotate (fun j => (ha j).angular kp) i)).add (smooth_rotate (smooth_rotate ha) i)))
 
-theorem smooth_transport {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+theorem smooth_transport {U} (hU : IsOpen U) {g} (hg : g.Regular U)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {a b : VectorCoefficients D} (ha : ∀ i, SmoothCoefficients U (a i))
     (hb : ∀ i, SmoothCoefficients U (b i)) :
     ∀ i, SmoothCoefficients U (transport g k Φ kp a b i) := by
-  have hri : SmoothCoefficients U (constantCoefficient (fun x => (g.radius x : ℂ)⁻¹)) := by
-    simpa only [Complex.ofReal_inv] using hg.invRadius
   intro i
   exact (((ha 0).mul ((hb i).differentiate hU hg.radial hΦ k)).add
-    (((ha 1).mul hri).mul (((hb i).angular kp).add (smooth_rotate hb i)))).add
+    (((ha 1).mul (show SmoothCoefficients U (constantCoefficient (fun x => (g.radius x : ℂ)⁻¹)) by simpa [ofReal_inv] using hg.invRadius)).mul (((hb i).angular kp).add (smooth_rotate hb i)))).add
       ((ha 2).mul ((hb i).differentiate hU hg.axial hΦ k))
 
-theorem smooth_gradient {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
+theorem smooth_gradient {U} (hU : IsOpen U) {g} (hg : g.Regular U)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
     {c : Coefficients D} (hc : SmoothCoefficients U c) :
     ∀ i, SmoothCoefficients U (gradient g k Φ kp c i) := by
   intro i
@@ -897,9 +823,9 @@ theorem smooth_gradient {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regula
   · exact hg.invRadius.mul (hc.angular kp)
   · exact hc.differentiate hU hg.axial hΦ k
 
-theorem smooth_nonlinearResidual {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (k : ℝ) (kp : ℤ)
-    {B a : VectorCoefficients D} (hB : ∀ i, SmoothCoefficients U (B i))
+theorem smooth_nonlinearResidual {U} (hU : IsOpen U) {g} (hg : g.Regular U)
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U) k kp
+    {B a} (hB : ∀ i, SmoothCoefficients U (B i))
     (ha : ∀ i, SmoothCoefficients U (a i)) {c : Coefficients D} (hc : SmoothCoefficients U c) :
     ∀ i, SmoothCoefficients U (nonlinearResidual g k Φ kp B a c i) := fun i =>
   (((((ha i).differentiate hU hg.time hΦ k).add (smooth_transport hU hg hΦ k kp hB ha i)).add
@@ -908,11 +834,11 @@ theorem smooth_nonlinearResidual {U : Set D} (hU : IsOpen U) {g : Frame D} (hg :
     (smooth_transport hU hg hΦ k kp ha ha i)
 
 noncomputable def constantVector (a : D → ComplexVector) : VectorCoefficients D :=
-  fun i => constantCoefficient (fun x => a x i)
+  fun i => constantCoefficient (a · i)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem vectorField_constantVector (a : D → ComplexVector) (k : ℝ) (Φ : D → ℝ)
-    (kp : ℤ) (p : D × ℝ) : vectorField (constantVector a) k Φ kp p = a p.1 := by
+@[simp] theorem vectorField_constantVector a k Φ
+    kp (p : D × ℝ) : vectorField (constantVector a) k Φ kp p = a p.1 := by
   ext i
   exact field_constant _ _ _ _ _
 
@@ -925,15 +851,14 @@ theorem band_zero_eq_constant {c : Coefficients D} (hc : BandLimited c 0) :
   · simp [hj]
   · have hnj : j ∉ c.support := by
       intro h
-      have hz : j.natAbs = 0 := Nat.eq_zero_of_le_zero (hc j h)
-      exact hj (Int.natAbs_eq_zero.mp hz)
-    simp [Finsupp.notMem_support_iff.mp hnj, hj]
+      exact hj (Int.natAbs_eq_zero.1 (Nat.eq_zero_of_le_zero (hc j h) : j.natAbs = 0))
+    simp [Finsupp.notMem_support_iff.1 hnj, hj]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem field_band_zero {c : Coefficients D} (hc : BandLimited c 0)
-    (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (p : D × ℝ) : field c k Φ kp p = c 0 p.1 := by
+    k Φ kp p : field c k Φ kp p = c 0 p.1 := by
   calc
-    _ = field (constantCoefficient (c 0)) k Φ kp p := congrArg (fun a => field a k Φ kp p)
+    _ = field (constantCoefficient (c 0)) k Φ kp p := congrArg (field · k Φ kp p)
       (band_zero_eq_constant hc)
     _ = _ := field_constant _ _ _ _ _
 
@@ -981,80 +906,78 @@ noncomputable def LabelData.waveResidualCoefficients (d : LabelData D) (g : Fram
 noncomputable def goodResidual {ι : Type*} (labels : Finset ι) (data : ι → LabelData D)
     (g : Frame D) (B M : D → ComplexVector) (p : D → ℂ) (virtual : D → Fin 3 → ℝ)
     (x : D × ℝ) (i : Fin 3) : ℝ :=
-  (Actual.nonlinearResidual g.viscosity (fun y => g.radius y.1)
+  (Actual.nonlinearResidual g.viscosity (g.radius ·.1)
     (liftDirection g.radial) angularDirection (liftDirection g.axial) (liftDirection g.time)
-    (fun y => B y.1) ((fun y => M y.1) + ∑ l ∈ labels, (data l).wave)
-    ((fun y => p y.1) + ∑ l ∈ labels, (data l).pressureField) x i).re + virtual x.1 i -
+    (B ·.1) ((M ·.1) + ∑ l ∈ labels, (data l).wave)
+    ((p ·.1) + ∑ l ∈ labels, (data l).pressureField) x i).re + virtual x.1 i -
       ∑ l ∈ labels, ((data l).gaussianField x i).re -
       ∑ l ∈ labels, ((data l).aliasField x i).re
 
-theorem meanCoefficients_band (g : Frame D) (B M : D → ComplexVector) (p : D → ℂ) :
+theorem meanCoefficients_band g B M (p : D → ℂ) :
     ∀ i, BandLimited (meanCoefficients g B M p i) 0 := by
   intro i
   exact band_nonlinearResidual g 0 (fun _ => 0) 1 (fun _ => band_constantCoefficient _)
     (fun _ => band_constantCoefficient _) (band_constantCoefficient _) i
 
-theorem meanCoefficients_field {U : Set D} (hU : IsOpen U) (g : Frame D)
+theorem meanCoefficients_field {U} (hU : IsOpen U) g
     (hr : ContDiffOn ℝ ∞ g.radial U) (hz : ContDiffOn ℝ ∞ g.axial U)
-    (B M : D → ComplexVector) (p : D → ℂ)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U) (hp : ContDiffOn ℝ ∞ p U)
+    B M p
+    (hB : ∀ i, ContDiffOn ℝ ∞ (B · i) U)
+    (hM : ∀ i, ContDiffOn ℝ ∞ (M · i) U) (hp : ContDiffOn ℝ ∞ p U)
     {x : D × ℝ} (hx : x ∈ liftDomain U) :
-    Actual.nonlinearResidual g.viscosity (fun y => g.radius y.1)
+    Actual.nonlinearResidual g.viscosity (g.radius ·.1)
       (liftDirection g.radial) angularDirection (liftDirection g.axial) (liftDirection g.time)
-      (fun y => B y.1) (fun y => M y.1) (fun y => p y.1) x =
+      (B ·.1) (M ·.1) (p ·.1) x =
       fun i => meanCoefficients g B M p i 0 x.1 := by
   have he := field_nonlinearResidual hU g hr hz
     (fun i => smoothCoefficients_constant (hB i)) (fun i => smoothCoefficients_constant (hM i))
     (smoothCoefficients_constant hp) (Φ := fun _ => 0) contDiffOn_const 0 1 hx
-  have hconst (a : D → ComplexVector) :
-      vectorField (constantVector a) 0 (fun _ => 0) 1 = fun y : D × ℝ => a y.1 := by
+  have hA (a : D → ComplexVector) :
+      vectorField (constantVector a) 0 (fun _ => 0) 1 = fun y => a y.1 := by
     funext y
     exact vectorField_constantVector a _ _ _ y
-  have hpconst : field (constantCoefficient p) 0 (fun _ => 0) 1 = fun y : D × ℝ => p y.1 := by
-    funext y
-    exact field_constant _ _ _ _ _
   change vectorField (meanCoefficients g B M p) 0 (fun _ => 0) 1 x =
-    Actual.nonlinearResidual g.viscosity (fun y => g.radius y.1)
+    Actual.nonlinearResidual g.viscosity (g.radius ·.1)
       (liftDirection g.radial) angularDirection (liftDirection g.axial) (liftDirection g.time)
       (vectorField (constantVector B) 0 (fun _ => 0) 1)
       (vectorField (constantVector M) 0 (fun _ => 0) 1)
       (field (constantCoefficient p) 0 (fun _ => 0) 1) x at he
-  rw [hconst, hconst, hpconst] at he
+  rw [hA, hA, (show field (constantCoefficient p) 0 (fun _ => 0) 1 = fun y => p y.1 by
+      funext y
+      exact field_constant _ _ _ _ _)] at he
   rw [← he]
   ext i
   exact field_band_zero (meanCoefficients_band g B M p i) _ _ _ _
 
-theorem LabelData.residualCoefficients_field {U : Set D} (hU : IsOpen U) (g : Frame D)
+theorem LabelData.residualCoefficients_field {U} (hU : IsOpen U) g
     (hr : ContDiffOn ℝ ∞ g.radial U) (hz : ContDiffOn ℝ ∞ g.axial U)
-    (B M : D → ComplexVector) (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U)
-    (d : LabelData D) (hd : d.Regular U) {x : D × ℝ} (hx : x ∈ liftDomain U) (i : Fin 3) :
+    B M (hB : ∀ i, ContDiffOn ℝ ∞ (B · i) U)
+    (hM : ∀ i, ContDiffOn ℝ ∞ (M · i) U)
+    (d : LabelData D) (hd : d.Regular U) {x} (hx : x ∈ liftDomain U) i :
     (field (d.residualCoefficients g B M i) d.frequency d.phase d.angularFrequency x).re =
-      (Actual.nonlinearResidual g.viscosity (fun y => g.radius y.1)
+      (Actual.nonlinearResidual g.viscosity (g.radius ·.1)
         (liftDirection g.radial) angularDirection (liftDirection g.axial) (liftDirection g.time)
-        ((fun y => B y.1) + (fun y => M y.1)) d.wave d.pressureField x i).re -
+        ((B ·.1) + (M ·.1)) d.wave d.pressureField x i).re -
           (d.gaussianField x i).re - (d.aliasField x i).re := by
   have he := field_nonlinearResidual hU g hr hz
     (fun i => smoothCoefficients_constant ((hB i).add (hM i))) hd.velocity hd.pressure hd.phase
     d.frequency d.angularFrequency hx
-  have hconst : vectorField (constantVector (B + M)) d.frequency d.phase d.angularFrequency =
-      (fun y : D × ℝ => B y.1) + (fun y => M y.1) := by
-    funext y
-    exact vectorField_constantVector (B + M) _ _ _ y
   change vectorField (nonlinearResidual g d.frequency d.phase d.angularFrequency
     (constantVector (B + M)) d.velocity d.pressure) d.frequency d.phase d.angularFrequency x =
-    Actual.nonlinearResidual g.viscosity (fun y => g.radius y.1) (liftDirection g.radial)
+    Actual.nonlinearResidual g.viscosity (g.radius ·.1) (liftDirection g.radial)
       angularDirection (liftDirection g.axial) (liftDirection g.time)
       (vectorField (constantVector (B + M)) d.frequency d.phase d.angularFrequency)
       d.wave d.pressureField x at he
-  rw [hconst] at he
-  simp only [residualCoefficients, field_realCoefficients, Complex.ofReal_re, field_sub, Complex.sub_re]
+  rw [(show vectorField (constantVector (B + M)) d.frequency d.phase d.angularFrequency =
+      (fun y => B y.1) + (M ·.1) by
+      funext y
+      exact vectorField_constantVector (B + M) _ _ _ y)] at he
+  simp [residualCoefficients, field_realCoefficients, ofReal_re, field_sub, sub_re]
   rw [← he]
   rfl
 
-theorem LabelData.residualCoefficients_band (d : LabelData D) (g : Frame D)
-    (B M : D → ComplexVector) {N E : ℕ}
+theorem LabelData.residualCoefficients_band (d : LabelData D) g
+    B M {N E}
     (hu : ∀ i, BandLimited (d.velocity i) N) (hp : BandLimited d.pressure N)
     (hg : ∀ i, BandLimited (d.gaussian i) E) (ha : ∀ i, BandLimited (d.aliasError i) E) :
     ∀ i, BandLimited (d.residualCoefficients g B M i) (max (N + N) E) := by
@@ -1064,25 +987,30 @@ theorem LabelData.residualCoefficients_band (d : LabelData D) (g : Frame D)
     (fun _ => band_constantCoefficient _) hu hp i).mono (Nat.le_max_left _ _))
       ((hg i).mono (Nat.le_max_right _ _))) ((ha i).mono (Nat.le_max_right _ _))
 
-theorem LabelData.waveResidualCoefficients_band (d : LabelData D) (g : Frame D)
-    (B M : D → ComplexVector) {N E : ℕ}
+theorem LabelData.waveResidualCoefficients_band (d : LabelData D) g
+    B M {N E}
     (hu : ∀ i, BandLimited (d.velocity i) N) (hp : BandLimited d.pressure N)
     (hg : ∀ i, BandLimited (d.gaussian i) E) (ha : ∀ i, BandLimited (d.aliasError i) E) :
     ∀ i, BandLimited (d.waveResidualCoefficients g B M i) (max (N + N) E) :=
   fun i => band_nonconstant (d.residualCoefficients_band g B M hu hp hg ha i)
 
-theorem LabelData.residualCoefficients_conjugate (d : LabelData D) (g : Frame D)
-    (B M : D → ComplexVector) (i : Fin 3) : ConjugateSymmetric (d.residualCoefficients g B M i) :=
-  realCoefficients_conjugate _
+theorem LabelData.residualCoefficients_conjugate (d : LabelData D) g
+    B M i : ConjugateSymmetric (d.residualCoefficients g B M i) := (fun (c : Coefficients D) ↦ show ConjugateSymmetric (realCoefficients c) by
+      intro j x
+      have htwo : conj (2 : ℂ) = (2 : ℂ) := Complex.conj_ofReal 2
+      simp [realCoefficients_apply, map_mul, map_add, htwo, add_comm]) _
 
-theorem LabelData.waveResidualCoefficients_conjugate (d : LabelData D) (g : Frame D)
-    (B M : D → ComplexVector) (i : Fin 3) : ConjugateSymmetric (d.waveResidualCoefficients g B M i) :=
-  nonconstant_conjugate (d.residualCoefficients_conjugate g B M i)
+theorem LabelData.waveResidualCoefficients_conjugate (d : LabelData D) g
+    B M i : ConjugateSymmetric (d.waveResidualCoefficients g B M i) := (fun {c : Coefficients D} (hc : ConjugateSymmetric c) ↦ show ConjugateSymmetric (nonconstant c) by
+      intro j x
+      by_cases hj : j = 0
+      · simp [nonconstant, hj]
+      · simp [nonconstant, Finsupp.erase_ne hj, Finsupp.erase_ne (neg_ne_zero.2 hj), hc j x]) (d.residualCoefficients_conjugate g B M i)
 
-theorem LabelData.waveResidualCoefficients_smooth {U : Set D} (hU : IsOpen U)
-    {g : Frame D} (hg : g.Regular U) (B M : D → ComplexVector)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U)
+theorem LabelData.waveResidualCoefficients_smooth {U} (hU : IsOpen U)
+    {g} (hg : g.Regular U) B M
+    (hB : ∀ i, ContDiffOn ℝ ∞ (B · i) U)
+    (hM : ∀ i, ContDiffOn ℝ ∞ (M · i) U)
     (d : LabelData D) (hd : d.Regular U)
     (hgaussian : ∀ i, SmoothCoefficients U (d.gaussian i))
     (halias : ∀ i, SmoothCoefficients U (d.aliasError i)) :
@@ -1095,33 +1023,31 @@ theorem LabelData.waveResidualCoefficients_smooth {U : Set D} (hU : IsOpen U)
 noncomputable def realAngularMean (f : ℝ → ℝ) : ℝ :=
   (∫ θ in (0 : ℝ)..period, f θ) / period
 
-theorem realAngularMean_const (a : ℝ) : realAngularMean (fun _ => a) = a := by
-  simp only [realAngularMean, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
-  field_simp [period_ne_zero]
+theorem realAngularMean_const a : realAngularMean (fun _ => a) = a := by simp [realAngularMean, intervalIntegral.integral_const, sub_zero, smul_eq_mul, period_ne_zero]
 
-theorem realAngularMean_add {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
+theorem realAngularMean_add {f g} (hf : Continuous f) (hg : Continuous g) :
     realAngularMean (fun θ => f θ + g θ) = realAngularMean f + realAngularMean g := by
-  simp only [realAngularMean]
+  simp [realAngularMean]
   rw [intervalIntegral.integral_add (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _), add_div]
 
-theorem realAngularMean_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ)
+theorem realAngularMean_sum {ι} s (f : ι → ℝ → ℝ)
     (hf : ∀ l ∈ s, Continuous (f l)) :
-    realAngularMean (fun θ => ∑ l ∈ s, f l θ) = ∑ l ∈ s, realAngularMean (f l) := by
-  simp only [realAngularMean]
+    realAngularMean (∑ l ∈ s, f l ·) = ∑ l ∈ s, realAngularMean (f l) := by
+  simp [realAngularMean]
   rw [intervalIntegral.integral_finsetSum (fun l hl => (hf l hl).intervalIntegrable _ _), Finset.sum_div]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem realAngularMean_field (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0) (x : D) :
+theorem realAngularMean_field (c : Coefficients D) k Φ
+    {kp} (hkp : kp ≠ 0) x :
     realAngularMean (fun θ => (field c k Φ kp (x, θ)).re) = (c 0 x).re := by
-  have hi := Complex.reCLM.intervalIntegral_comp_comm (μ := volume)
+  have hi := reCLM.intervalIntegral_comp_comm (μ := volume)
     ((field_angular_continuous c k Φ kp x).intervalIntegrable (0 : ℝ) period)
-  have he := congrArg Complex.re (angularMean_field c k Φ hkp x)
-  simp only [Complex.reCLM_apply] at hi
-  simp only [angularMean, ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, sub_zero] at he
+  have he := congrArg re (angularMean_field c k Φ hkp x)
+  simp [reCLM_apply] at hi
+  simp [angularMean, ← ofReal_inv, mul_re, ofReal_re,
+    ofReal_im, zero_mul, sub_zero] at he
   rw [← hi] at he
-  simpa only [realAngularMean, div_eq_mul_inv, mul_comm] using he
+  simpa [realAngularMean, div_eq_mul_inv, mul_comm] using he
 
 noncomputable def meanResidualValue {ι : Type*} (labels : Finset ι) (data : ι → LabelData D)
     (g : Frame D) (B M : D → ComplexVector) (p : D → ℂ) (virtual : D → Fin 3 → ℝ)
@@ -1165,10 +1091,10 @@ noncomputable def contextVirtual (c : CorrectionState.Context D) (n : ℕ) (x : 
 /-- The same full normalized differential field used by the correction cycle. -/
 noncomputable def stateFullResidual (c : CorrectionState.Context D) (s : CorrectionState.State D)
     (n : ℕ) (x : D × ℝ) (i : Fin 3) : ℝ :=
-  (Actual.nonlinearResidual (contextFrame c n).viscosity (fun y => (contextFrame c n).radius y.1)
+  (Actual.nonlinearResidual (contextFrame c n).viscosity ((contextFrame c n).radius ·.1)
     (liftDirection (contextFrame c n).radial) angularDirection
     (liftDirection (contextFrame c n).axial) (liftDirection (contextFrame c n).time)
-    (fun y => contextBase c n y.1) (statePerturbation s n) (statePressure s n) x i).re +
+    (contextBase c n ·.1) (statePerturbation s n) (statePressure s n) x i).re +
     contextVirtual c n x.1 i + s.errors.base n x i
 
 noncomputable def stateGoodResidual (c : CorrectionState.Context D) (s : CorrectionState.State D) :
@@ -1194,34 +1120,30 @@ noncomputable def ofBlock (b : CorrectionState.HarmonicBlock D)
   aliasError := aliasError n
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem ofBlock_wave (b : CorrectionState.HarmonicBlock D)
-    (gaussian aliasError : BlockCoefficients D) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem ofBlock_wave b
+    gaussian aliasError n (x : D × ℝ) i :
     (ofBlock b gaussian aliasError n).wave x i = (b.oscillation n x i : ℂ) :=
   field_realCoefficients _ _ _ _ _
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem ofBlock_pressure (b : CorrectionState.HarmonicBlock D)
-    (gaussian aliasError : BlockCoefficients D) (n : ℕ) (x : D × ℝ) :
+theorem ofBlock_pressure b
+    gaussian aliasError n (x : D × ℝ) :
     (ofBlock b gaussian aliasError n).pressureField x = (b.oscillatoryPressure n x : ℂ) :=
   field_realCoefficients _ _ _ _ _
 
 omit [NormedSpace ℝ D] in
-theorem ofBlock_tsupport_wave (b : CorrectionState.HarmonicBlock D)
-    (gaussian aliasError : BlockCoefficients D) (n : ℕ) :
+theorem ofBlock_tsupport_wave b
+    (gaussian aliasError : BlockCoefficients D) n :
     tsupport (ofBlock b gaussian aliasError n).wave = tsupport (b.oscillation n) := by
   apply congrArg closure
   ext x
   change (_ ≠ 0) ↔ (_ ≠ 0)
   apply not_congr
-  constructor
-  · intro h
-    ext i
-    have hi := congrFun h i
+  constructor <;> intro h <;> ext i
+  · have hi := congrFun h i
     rw [ofBlock_wave] at hi
-    exact Complex.ofReal_eq_zero.mp hi
-  · intro h
-    ext i
-    rw [ofBlock_wave, h]
+    exact ofReal_eq_zero.1 hi
+  · rw [ofBlock_wave, h]
     rfl
 
 /-- Only representations of the stored fields are inputs; no residual identity is assumed.
@@ -1237,38 +1159,38 @@ structure BlockRepresentation {ι : Type*} (labels : ℕ → Finset ι)
     ∑ l ∈ labels n, ((ofBlock (blocks l) (gaussianCoeffs l) (aliasCoeffs l) n).aliasField x i).re
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem BlockRepresentation.perturbation {ι : Type*} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    {s : CorrectionState.State D} (hrep : BlockRepresentation labels blocks gaussian aliasError s) (n : ℕ) :
-    statePerturbation s n = (fun x => stateMean s n x.1) +
+theorem BlockRepresentation.perturbation {ι} {labels}
+    {blocks} {gaussian aliasError : ι → BlockCoefficients D}
+    {s} (hrep : BlockRepresentation labels blocks gaussian aliasError s) n :
+    statePerturbation s n = (stateMean s n ·.1) +
       ∑ l ∈ labels n, (ofBlock (blocks l) (gaussian l) (aliasError l) n).wave := by
   ext x i
   fin_cases i <;>
     simp [statePerturbation, stateMean, Finset.sum_apply, ofBlock_wave, hrep.velocity,
-      Complex.ofReal_sum, Complex.ofReal_add]
+      ofReal_sum, ofReal_add]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem BlockRepresentation.pressureField {ι : Type*} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    {s : CorrectionState.State D} (hrep : BlockRepresentation labels blocks gaussian aliasError s) (n : ℕ) :
+theorem BlockRepresentation.pressureField {ι} {labels}
+    {blocks} {gaussian aliasError : ι → BlockCoefficients D}
+    {s} (hrep : BlockRepresentation labels blocks gaussian aliasError s) n :
     statePressure s n = (fun x => (s.pressure n x.1 : ℂ)) +
       ∑ l ∈ labels n, (ofBlock (blocks l) (gaussian l) (aliasError l) n).pressureField := by
   ext x
   simp [statePressure, CorrectionState.State.totalPressureIncrement, Finset.sum_apply,
-    ofBlock_pressure, hrep.pressure, Complex.ofReal_sum, Complex.ofReal_add]
+    ofBlock_pressure, hrep.pressure, ofReal_sum, ofReal_add]
 
 /-- The fixed base error cancels literally; Gaussian and alias errors stay additive. -/
-theorem BlockRepresentation.goodResidual_eq {ι : Type*} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    {s : CorrectionState.State D} (hrep : BlockRepresentation labels blocks gaussian aliasError s)
-    (c : CorrectionState.Context D) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem BlockRepresentation.goodResidual_eq {ι} {labels}
+    {blocks} {gaussian aliasError : ι → BlockCoefficients D}
+    {s} (hrep : BlockRepresentation labels blocks gaussian aliasError s)
+    c n x i :
     stateGoodResidual c s n x i = goodResidual (labels n)
       (fun l => ofBlock (blocks l) (gaussian l) (aliasError l) n)
       (contextFrame c n) (contextBase c n) (stateMean s n) (fun y => (s.pressure n y : ℂ))
       (contextVirtual c n) x i := by
-  simp only [stateGoodResidual, Pi.sub_apply, stateFullResidual, goodResidual]
+  simp [stateGoodResidual, Pi.sub_apply, stateFullResidual, goodResidual]
   rw [hrep.perturbation n, hrep.pressureField n]
-  simp only [CorrectionState.ExcludedErrors.total, Pi.add_apply]
+  simp [CorrectionState.ExcludedErrors.total, Pi.add_apply]
   rw [hrep.gaussian n x i, hrep.aliasError n x i]
   ring
 
@@ -1282,15 +1204,15 @@ noncomputable def residualBlock (c : CorrectionState.Context D) (s : CorrectionS
   phase := b.phase
   angularFrequency := b.angularFrequency
 
-theorem BlockRepresentation.goodWaveResidual_eq {ι : Type*} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    {s : CorrectionState.State D} (hrep : BlockRepresentation labels blocks gaussian aliasError s)
-    (c : CorrectionState.Context D) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem BlockRepresentation.goodWaveResidual_eq {ι} {labels}
+    {blocks} {gaussian aliasError : ι → BlockCoefficients D}
+    {s} (hrep : BlockRepresentation labels blocks gaussian aliasError s)
+    c n x i :
     stateGoodWaveResidual c s n x i = goodWaveResidual (labels n)
       (fun l => ofBlock (blocks l) (gaussian l) (aliasError l) n)
       (contextFrame c n) (contextBase c n) (stateMean s n) (fun y => (s.pressure n y : ℂ))
       (contextVirtual c n) x i := by
-  simp only [stateGoodWaveResidual, goodWaveResidual, CorrectionState.angularAverage,
+  simp [stateGoodWaveResidual, goodWaveResidual, CorrectionState.angularAverage,
     realAngularMean, period]
   simp_rw [hrep.goodResidual_eq c n]
 
@@ -1300,8 +1222,8 @@ structure ExtractionRegular {ι : Type*} (U : Set D) (c : CorrectionState.Contex
     (blockFamily : ι → CorrectionState.HarmonicBlock D)
     (gaussianCoeffs aliasCoeffs : ι → BlockCoefficients D) (n : ℕ) : Prop where
   frame : (contextFrame c n).Regular U
-  base : ∀ i, ContDiffOn ℝ ∞ (fun x => contextBase c n x i) U
-  mean : ∀ i, ContDiffOn ℝ ∞ (fun x => stateMean s n x i) U
+  base : ∀ i, ContDiffOn ℝ ∞ (contextBase c n · i) U
+  mean : ∀ i, ContDiffOn ℝ ∞ (stateMean s n · i) U
   pressure : ContDiffOn ℝ ∞ (s.pressure n) U
   blocks : ∀ l ∈ labels n, (ofBlock (blockFamily l) (gaussianCoeffs l) (aliasCoeffs l) n).Regular U
   gaussian : ∀ l ∈ labels n, ∀ i, SmoothCoefficients U (gaussianCoeffs l n i)
@@ -1317,9 +1239,9 @@ noncomputable def stateMeanCoefficientValue {ι : Type*} (labels : ℕ → Finse
     (contextFrame c n) (contextBase c n) (stateMean s n) (fun y => (s.pressure n y : ℂ))
     (contextVirtual c n) x i
 
-theorem residualBlock_band (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D)
-    {N E : ℕ} (hb : b.BandLimited N)
+theorem residualBlock_band c s
+    b (gaussian aliasError : BlockCoefficients D)
+    {N E} (hb : b.BandLimited N)
     (hg : ∀ n i, BandLimited (gaussian n i) E) (ha : ∀ n i, BandLimited (aliasError n i) E) :
     (residualBlock c s b gaussian aliasError).BandLimited (max (N + N) E) := by
   refine ⟨?_, fun n => band_zero _⟩
@@ -1327,19 +1249,19 @@ theorem residualBlock_band (c : CorrectionState.Context D) (s : CorrectionState.
   exact (ofBlock b gaussian aliasError n).waveResidualCoefficients_band _ _ _
     (fun j => band_realCoefficients (hb.1 n j)) (band_realCoefficients (hb.2 n)) (hg n) (ha n) i
 
-theorem residualBlock_conjugate (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D) (n : ℕ) (i : Fin 3) :
+theorem residualBlock_conjugate c s
+    b (gaussian aliasError : BlockCoefficients D) n i :
     ConjugateSymmetric ((residualBlock c s b gaussian aliasError).velocity n i) :=
   LabelData.waveResidualCoefficients_conjugate _ _ _ _ _
 
-theorem residualBlock_zero_mode (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D) (n : ℕ) (i : Fin 3) :
+theorem residualBlock_zero_mode c s
+    b (gaussian aliasError : BlockCoefficients D) n i :
     (residualBlock c s b gaussian aliasError).velocity n i 0 = 0 :=
   Finsupp.erase_same
 
 /-- The actual graph formula gives smooth directions whenever its primitive radius
 and radial profile are smooth on the annular domain. -/
-theorem contextFrame_regular {U : Set D} (c : CorrectionState.Context D) (n : ℕ)
+theorem contextFrame_regular {U} (c : CorrectionState.Context D) n
     (hR : ContDiffOn ℝ ∞ c.operators.radius U)
     (hRn : ∀ x ∈ U, c.operators.radius x ≠ 0)
     (hprofile : ContDiffOn ℝ ∞ c.operators.radialProfile U) :

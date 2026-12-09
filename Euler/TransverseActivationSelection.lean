@@ -49,29 +49,6 @@ def terminalPerturbation (T : ℝ) (hT : 0 ≤ T) (R : V →ₗᵢ[ℝ] E)
   R.toContinuousLinearMap.adjoint.comp
     ((M ⟨T, hT, le_rfl⟩).comp R.toContinuousLinearMap) - h • rankOne ℝ q p
 
-/-- Differentiating the actual moving tangency constraint makes η_t−Mη tangent. -/
-theorem corrected_velocity_tangent (T : ℝ) (hT : 0 < T)
-    (m m₁ : C(Icc (0 : ℝ) T, E))
-    (M : C(Icc (0 : ℝ) T, E →L[ℝ] E))
-    (hdm : ∀ t : Icc (0 : ℝ) T,
-      HasDerivWithinAt (extendPath T hT.le m) (m₁ t) (Icc (0 : ℝ) T) t)
-    (hRay : ∀ t, m₁ t = -(M t).adjoint (m t))
-    (η v : ℝ → E)
-    (hdη : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt η (v t) (Icc (0 : ℝ) T) t)
-    (htan : ∀ t : Icc (0 : ℝ) T, ⟪m t, η t⟫_ℝ = 0)
-    (t : Icc (0 : ℝ) T) : ⟪m t, v t - M t (η t)⟫_ℝ = 0 := by
-  have hd := (hdm t).inner ℝ (hdη t)
-  have hz : HasDerivWithinAt (fun s => ⟪extendPath T hT.le m s, η s⟫_ℝ)
-      (0 : ℝ) (Icc (0 : ℝ) T) t := by
-    apply (hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (0 : ℝ)).congr_of_mem _ t.property
-    intro s hs
-    simpa only [extendPath, projIcc_of_mem hT.le hs] using htan ⟨s, hs⟩
-  have he := (hd.derivWithin ((uniqueDiffOn_Icc hT) t t.property)).symm.trans
-    (hz.derivWithin ((uniqueDiffOn_Icc hT) t t.property))
-  simp only [extendPath, projIcc_of_mem hT.le t.property, hRay,
-    inner_neg_left, adjoint_inner_left, inner_sub_right] at he ⊢
-  linarith only [he]
-
 /-- The activation choice is attached to the actual weak inverse, its continuous
 physical derivative, and the derived endpoint energy bound. -/
 theorem select_actual_activation
@@ -114,17 +91,12 @@ theorem select_actual_activation
   let L := activationTrial T hT.le m m₁ hne R.toContinuousLinearMap h
   let Λ := dirichletToNeumann T hT.le (fun t => m t) H K hK hH hsmall L
   let B := terminalPerturbation T hT.le R M p q h
-  have hΛ : Λ.IsPositive :=
-    dirichletToNeumann_positive T hT.le (fun t => m t) H K hK hH hsmall hHs L
-  have hΛnorm : ‖Λ‖ ≤ activationConstant CM CH * h :=
-    activation_endpoint_norm T hT.le m m₁ hne R.toContinuousLinearMap hdm h hh hLayer
-      R.norm_toContinuousLinearMap_le CM CH hCM hCH M hRay hM H hHs hHnorm K hK hH hsmall
-  have hC : 1 ≤ activationConstant CM CH := by
-    unfold activationConstant
-    linarith only [sq_nonneg CM, hCH]
   obtain ⟨yp, yq, hwq, hwpl, hwpu, hY⟩ :=
-    select_endpoint_hilbert Λ B p q (activationConstant CM CH) ε h hΛ hp hq hpq
-      hC hε hh hεsmall hΛnorm hB hBpp
+    select_endpoint_hilbert Λ B p q (activationConstant CM CH) ε h (dirichletToNeumann_positive T hT.le (fun t => m t) H K hK hH hsmall hHs L : Λ.IsPositive) hp hq hpq
+      (show 1 ≤ activationConstant CM CH by
+          unfold activationConstant
+          linarith only [sq_nonneg CM, hCH]) hε hh hεsmall (activation_endpoint_norm T hT.le m m₁ hne R.toContinuousLinearMap hdm h hh hLayer
+          R.norm_toContinuousLinearMap_le CM CH hCM hCH M hRay hM H hHs hHnorm K hK hH hsmall : ‖Λ‖ ≤ activationConstant CM CH * h) hB hBpp
   let Y := yp • p + yq • q
   let u := endpointDerivative T hT.le (fun t => m t) H K hK hH hsmall L Y
   let η := initialRealPrimitive T u
@@ -139,29 +111,42 @@ theorem select_actual_activation
   have hdη : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt η (v t) (Icc (0 : ℝ) T) t :=
     endpointDisplacement_hasDerivWithinAt T hT.le Q Q₁ c hc hQ H hdQ hT
       (fun t => m t) hm hRange K hK hH hsmall L hLt Y
-  have hηtan : ∀ t : Icc (0 : ℝ) T, ⟪m t, η t⟫_ℝ = 0 :=
-    endpointDisplacement_tangent T hT.le (fun t => m t) H K hK hH hsmall L hLt Y
-  have hvt : R.toContinuousLinearMap.adjoint (v T) = Λ Y :=
-    (dirichletToNeumann_eq_terminal_velocity T hT.le Q Q₁ c hc hQ H hdQ hT
-      (fun t => m t) hm hRange K hK hH hsmall L R.toContinuousLinearMap hLt hLT Y).symm
-  have hwt : R.toContinuousLinearMap.adjoint (w T) =
-      Λ Y - B Y - (h * ⟪p, Y⟫_ℝ) • q := by
-    dsimp only [w]
-    rw [map_sub, hvt, hηT]
-    simp only [B, terminalPerturbation, sub_apply, smul_apply, rankOne_apply,
-      smul_smul, extendPath, projIcc_of_mem hT.le (show T ∈ Icc (0 : ℝ) T from ⟨hT.le, le_rfl⟩)]
-    abel
   have hwcoord (z : V) : ⟪w T, R z⟫_ℝ =
       ⟪Λ Y - B Y - (h * ⟪p, Y⟫_ℝ) • q, z⟫_ℝ := by
     change ⟪w T, R.toContinuousLinearMap z⟫_ℝ = _
-    rw [← R.toContinuousLinearMap.adjoint_inner_left, hwt]
+    rw [← R.toContinuousLinearMap.adjoint_inner_left, (show R.toContinuousLinearMap.adjoint (w T) =
+      Λ Y - B Y - (h * ⟪p, Y⟫_ℝ) • q by
+        dsimp only [w]
+        rw [map_sub, ((dirichletToNeumann_eq_terminal_velocity T hT.le Q Q₁ c hc hQ H hdQ hT
+            (fun t => m t) hm hRange K hK hH hsmall L R.toContinuousLinearMap hLt hLT Y).symm : R.toContinuousLinearMap.adjoint (v T) = Λ Y), hηT]
+        simp only [B, terminalPerturbation, sub_apply, smul_apply, rankOne_apply,
+          smul_smul, extendPath, projIcc_of_mem hT.le (show T ∈ Icc (0 : ℝ) T from ⟨hT.le, le_rfl⟩)]
+        abel)]
   refine ⟨Y, initialRealPrimitive_initial T u, hηT,
     physicalVelocityPath_continuous T hT.le Q Q₁ c hc hQ H u, hdη, ?_, ?_, ?_, ?_, hY⟩
   · intro t
     simpa only [extendPath, projIcc_of_mem hT.le t.property] using
-      corrected_velocity_tangent T hT m m₁ M hdm hRay η v hdη hηtan t
-  · exact (hwcoord q).trans hwq
-  · exact (hwcoord p).symm ▸ hwpl
-  · exact (hwcoord p).symm ▸ hwpu
+      (fun (T : ℝ) (hT : 0 < T)
+      (m m₁ : C(Icc (0 : ℝ) T, E))
+      (M : C(Icc (0 : ℝ) T, E →L[ℝ] E))
+      (hdm : ∀ t : Icc (0 : ℝ) T,
+        HasDerivWithinAt (extendPath T hT.le m) (m₁ t) (Icc (0 : ℝ) T) t)
+      (hRay : ∀ t, m₁ t = -(M t).adjoint (m t))
+      (η v : ℝ → E)
+      (hdη : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt η (v t) (Icc (0 : ℝ) T) t)
+      (htan : ∀ t : Icc (0 : ℝ) T, ⟪m t, η t⟫_ℝ = 0)
+      (t : Icc (0 : ℝ) T) ↦ show ⟪m t, v t - M t (η t)⟫_ℝ = 0 by
+          have he := (((hdm t).inner ℝ (hdη t)).derivWithin ((uniqueDiffOn_Icc hT) t t.property)).symm.trans
+            ((show HasDerivWithinAt (fun s => ⟪extendPath T hT.le m s, η s⟫_ℝ)
+              (0 : ℝ) (Icc (0 : ℝ) T) t by
+                apply (hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (0 : ℝ)).congr_of_mem _ t.property
+                intro s hs
+                simpa only [extendPath, projIcc_of_mem hT.le hs] using htan ⟨s, hs⟩).derivWithin ((uniqueDiffOn_Icc hT) t t.property))
+          simp only [extendPath, projIcc_of_mem hT.le t.property, hRay,
+            inner_neg_left, adjoint_inner_left, inner_sub_right] at he ⊢
+          linarith only [he]) T hT m m₁ M hdm hRay η v hdη (endpointDisplacement_tangent T hT.le (fun t => m t) H K hK hH hsmall L hLt Y : ∀ t : Icc (0 : ℝ) T, ⟪m t, η t⟫_ℝ = 0) t
+  · apply (hwcoord q).trans hwq
+  · apply (hwcoord p).symm ▸ hwpl
+  · apply (hwcoord p).symm ▸ hwpu
 
 end EulerTransverseActivationSelection

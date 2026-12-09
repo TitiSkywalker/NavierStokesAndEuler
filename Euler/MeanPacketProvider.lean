@@ -73,49 +73,43 @@ def scalar : ScalarField := fun z =>
     (D.clamp z.1) z.2.1
 
 /-- The representative of the prescribed forcing is the original raw field, pointwise. -/
-theorem forcingRepresentative_eq (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
-    pathRepresentative D.T G.path G.path_orbit t x = raw (t,(x,θ)) := by
-  have hrep : (G.path t : Space → Space) =ᵐ[volume] (G.slices t).field := by
-    rw [G.path_eq]
-    exact (G.slices t).toLp_ae
-  have he := representative_unique (G.path t)
-    (pathTranslation_evaluation_contDiff D.T G.path G.path_orbit t) (G.slices t).field
-    (G.slices t).smooth.continuous hrep
-  exact (congrFun he x).trans (G.raw_eq t x θ).symm
+theorem forcingRepresentative_eq t x θ :
+    pathRepresentative D.T G.path G.path_orbit t x = raw (t,(x,θ)) := (congrFun (representative_unique (G.path t)
+      (pathTranslation_evaluation_contDiff D.T G.path G.path_orbit t) (G.slices t).field
+      (G.slices t).smooth.continuous (show (G.path t : Space → Space) =ᵐ[volume] (G.slices t).field by
+          rw [G.path_eq]
+          exact (G.slices t).toLp_ae)) x).trans (G.raw_eq t x θ).symm
 
-theorem vector_angle_independent (t : ℝ) (x : Space) (θ η : ℝ) :
+theorem vector_angle_independent t x θ η :
     G.vector (t,(x,θ)) = G.vector (t,(x,η)) := rfl
 
-theorem scalar_angle_independent (t : ℝ) (x : Space) (θ η : ℝ) :
+theorem scalar_angle_independent t x θ η :
     G.scalar (t,(x,θ)) = G.scalar (t,(x,η)) := rfl
 
 /-- Actual spatial and angular regularity at every time. -/
-theorem vector_spatial_smooth (t : ℝ) : ContDiff ℝ ∞ (fun y : Space × ℝ => G.vector (t,y)) :=
+theorem vector_spatial_smooth t : ContDiff ℝ ∞ (fun y => G.vector (t,y)) :=
   (pathRepresentative_smooth D.T G.velocityPath G.velocityPath_orbit (D.clamp t)).comp contDiff_fst
 
-theorem scalar_spatial_smooth (t : ℝ) : ContDiff ℝ ∞ (fun y : Space × ℝ => G.scalar (t,y)) :=
+theorem scalar_spatial_smooth t : ContDiff ℝ ∞ (fun y => G.scalar (t,y)) :=
   (pressureScalar_spec D.T D.T_pos.le D.F D.F₁ D.opInv G.solution
     D.frameLower D.frameLower_pos D.frame_lower G.path G.pressureForcePath_orbit (D.clamp t)).1.comp contDiff_fst
 
 /-- The returned velocity has the genuine within-time derivative at both endpoints too. -/
-theorem vector_hasDerivWithinAt (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem vector_hasDerivWithinAt (t : Icc (0 : ℝ) D.T) x θ :
     HasDerivWithinAt (fun r => G.vector (r,(x,θ))) (G.vectorDerivative (t,(x,θ)))
       (Icc (0 : ℝ) D.T) t := by
-  have ht := representative_hasDerivWithinAt D.T D.T_pos.le G.velocityPath G.derivativePath
-    G.velocityPath_time G.velocityPath_orbit G.derivativePath_orbit t x
-  simpa only [vector, vectorDerivative, pathRepresentative, Data.clamp, extendPath,
-    projIcc_of_mem D.T_pos.le t.property] using ht
+  simpa [vector, vectorDerivative, pathRepresentative, Data.clamp, extendPath,
+    projIcc_of_mem D.T_pos.le t.property] using (representative_hasDerivWithinAt D.T D.T_pos.le G.velocityPath G.derivativePath
+        G.velocityPath_time G.velocityPath_orbit G.derivativePath_orbit t x)
 
 /-- The genuine raw mean equation, with the normalized actual scalar pressure. -/
-theorem equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem equation (t : Icc (0 : ℝ) D.T) x θ :
     G.vectorDerivative (t,(x,θ))+D.strain (t,(x,θ)) (G.vector (t,(x,θ)))+
       (D.inverseFrame (t,(x,θ))).adjoint (gradient (fun y => G.scalar (t,(y,θ))) x) = raw (t,(x,θ)) := by
-  have hp := pressureScalar_equation D.T D.T_pos.le D.F D.F₁ D.opInv G.solution
-    D.frameLower D.frameLower_pos D.frame_lower G.path G.pressureForcePath_orbit
-    D.T_pos D.opF_time D.M D.strain_equation D.FInv D.inverse_right
-    G.velocityPath_orbit G.derivativePath_orbit G.path_orbit t x
-  have hp := hp.trans (G.forcingRepresentative_eq t x θ)
-  simpa only [vector, vectorDerivative, scalar, Data.strain, Data.inverseFrame, Data.clamp_coe] using hp
+  simpa [vector, vectorDerivative, scalar, Data.strain, Data.inverseFrame, Data.clamp_coe] using ((pressureScalar_equation D.T D.T_pos.le D.F D.F₁ D.opInv G.solution
+      D.frameLower D.frameLower_pos D.frame_lower G.path G.pressureForcePath_orbit
+      D.T_pos D.opF_time D.M D.strain_equation D.FInv D.inverse_right
+      G.velocityPath_orbit G.derivativePath_orbit G.path_orbit t x).trans (G.forcingRepresentative_eq t x θ))
 
 end Forcing
 
@@ -127,8 +121,8 @@ def meanSolve (D : Data) (raw : VectorField) : VectorField × ScalarField := by
     (G.vector,G.scalar)
   else (0,0)
 
-theorem meanSolve_of_admissible (D : Data) (raw : VectorField) (h : Nonempty (Forcing D raw)) :
+theorem meanSolve_of_admissible D raw (h : Nonempty (Forcing D raw)) :
     meanSolve D raw = ((Classical.choice h).vector,(Classical.choice h).scalar) := by
-  simp only [meanSolve, dite_eq_left h]
+  simp [meanSolve, dite_eq_left h]
 
 end EulerMeanPacketProvider

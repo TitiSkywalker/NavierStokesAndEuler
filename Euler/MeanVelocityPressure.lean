@@ -48,7 +48,7 @@ def velocityDerivative : TimeLp T L2 :=
 
 /-- This field really is B_t, and B has an actual absolutely continuous representative. -/
 theorem physical_h1
-    (hF : ∀ t : Icc (0 : ℝ) T,
+    (hF : ∀ t,
       HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t) :
     AbsolutelyContinuousOnInterval s.physicalPath 0 T ∧
       (s.velocityField : ℝ → L2) =ᵐ[timeMeasure T] s.physicalPath ∧
@@ -62,7 +62,7 @@ theorem physicalPath_initial
     (hF₀ : F ⟨0, le_rfl, hT⟩ = ContinuousLinearMap.id ℝ L2) :
     s.physicalPath 0 = L • A (s.label 0 : L2) := by
   change F (projIcc 0 T hT 0) (s.velocity 0 : L2) = _
-  rw [projIcc_of_mem hT ⟨le_rfl, hT⟩, hF₀, ContinuousLinearMap.id_apply]
+  simp only [projIcc_of_mem hT ⟨le_rfl, hT⟩, hF₀, ContinuousLinearMap.id_apply]
   exact s.initial_velocity
 
 end EulerMeanVariationalInverse.StrongMeanEvolution

@@ -49,24 +49,26 @@ noncomputable def cylindricalPoint (a : ℝ) (j : PolarCharts.Index) (n : ℕ)
   (w.1, pack (PolarCharts.radius (PhysicalGraphBounds.radialProjection w))
     (angle a j n w) (w.2 2))
 
-@[simp] theorem cylindricalPoint_time (a : ℝ) (j : PolarCharts.Index) (n : ℕ) (w : SpaceTime) :
+@[simp] theorem cylindricalPoint_time a j n w :
     (cylindricalPoint a j n w).1 = w.1 := rfl
 
-@[simp] theorem cylindricalPoint_radius (a : ℝ) (j : PolarCharts.Index) (n : ℕ) (w : SpaceTime) :
+attribute [local simp] cylindricalPoint
+
+@[simp] theorem cylindricalPoint_radius a j n w :
     (cylindricalPoint a j n w).2 0 =
       PolarCharts.radius (PhysicalGraphBounds.radialProjection w) := by
-  simp [cylindricalPoint]
+  simp
 
-@[simp] theorem cylindricalPoint_angle (a : ℝ) (j : PolarCharts.Index) (n : ℕ) (w : SpaceTime) :
+@[simp] theorem cylindricalPoint_angle a j n w :
     (cylindricalPoint a j n w).2 1 = angle a j n w := by
-  simp [cylindricalPoint]
+  simp
 
-@[simp] theorem cylindricalPoint_axial (a : ℝ) (j : PolarCharts.Index) (n : ℕ) (w : SpaceTime) :
+@[simp] theorem cylindricalPoint_axial a j n w :
     (cylindricalPoint a j n w).2 2 = w.2 2 := by
-  simp [cylindricalPoint]
+  simp
 
-theorem rotated_projection_pos {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
+theorem rotated_projection_pos {a} (ha : 0 < a) j n
+    {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     0 < (PolarCharts.rotate j (PhysicalGraphBounds.radialProjection w)).1 := by
   have hs : 0 < (PolarCharts.rotate j (PhysicalGraphBounds.scaledRadial n w)).1 :=
@@ -74,24 +76,22 @@ theorem rotated_projection_pos {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n
   change 0 < (PolarCharts.rotate j
     ((ChartScales.Q n ^ (-(1 / 2 : ℝ))) • PhysicalGraphBounds.radialProjection w)).1 at hs
   rw [PolarCharts.rotate_smul, Prod.smul_fst, smul_eq_mul] at hs
-  exact (mul_pos_iff_of_pos_left (Real.rpow_pos_of_pos (ChartScales.Q_pos n) _)).mp hs
+  exact (mul_pos_iff_of_pos_left (Real.rpow_pos_of_pos (ChartScales.Q_pos n) _)).1 hs
 
-theorem radial_projection_radius_pos {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
+theorem radial_projection_radius_pos {a} (ha : 0 < a) j n
+    {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     0 < PolarCharts.radius (PhysicalGraphBounds.radialProjection w) := by
   rw [← PolarCharts.radius_rotate j]
   exact PolarCharts.radius_pos_of_fst_pos (rotated_projection_pos ha j n hw)
 
-theorem cylindricalPoint_radius_pos {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
+theorem cylindricalPoint_radius_pos {a} (ha : 0 < a) j n
+    {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
-    0 < (cylindricalPoint a j n w).2 0 := by
-  rw [cylindricalPoint_radius]
-  exact radial_projection_radius_pos ha j n hw
+    0 < (cylindricalPoint a j n w).2 0 := by grind [cylindricalPoint_radius, radial_projection_radius_pos]
 
-theorem angle_eq_localChart {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
+theorem angle_eq_localChart {a} (ha : 0 < a) j n
+    {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     angle a j n w = (PolarCharts.localChart j (PhysicalGraphBounds.radialProjection w)).2 := by
   unfold angle
@@ -100,56 +100,39 @@ theorem angle_eq_localChart {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : 
     ((ChartScales.Q n ^ (-(1 / 2 : ℝ))) • PhysicalGraphBounds.radialProjection w)).2 = _
   rw [PolarCharts.localChart_smul j (Real.rpow_pos_of_pos (ChartScales.Q_pos n) _)]
 
-theorem polar_radius_angle {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
-    (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
-    PolarCharts.polar (PolarCharts.radius (PhysicalGraphBounds.radialProjection w), angle a j n w) =
-      PhysicalGraphBounds.radialProjection w := by
-  rw [angle_eq_localChart ha j n hw]
-  convert! PolarCharts.polar_localChart j (rotated_projection_pos ha j n hw) using 1
-  rw [PolarCharts.localChart_apply]
+attribute [local simp] CylindricalResidual.chart
 
 /-- The spatial cylindrical chart returns the original Cartesian point. -/
-theorem chart_cylindricalPoint {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
+theorem chart_cylindricalPoint {a} (ha : 0 < a) j n
+    {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     CylindricalResidual.chart (cylindricalPoint a j n w).2 = w.2 := by
-  have hp := polar_radius_angle ha j n hw
+  have hp : PolarCharts.polar (PolarCharts.radius (PhysicalGraphBounds.radialProjection w), angle a j n w) =
+      PhysicalGraphBounds.radialProjection w := by
+    rw [angle_eq_localChart ha j n hw]
+    convert! PolarCharts.polar_localChart j (rotated_projection_pos ha j n hw) using 1
+    rw [PolarCharts.localChart_apply]
   ext i
   fin_cases i
-  · simpa [CylindricalResidual.chart, cylindricalPoint, PolarCharts.polar] using congrArg Prod.fst hp
-  · simpa [CylindricalResidual.chart, cylindricalPoint, PolarCharts.polar] using congrArg Prod.snd hp
-  · simp [CylindricalResidual.chart, cylindricalPoint]
+  · simp_all [PolarCharts.polar]
+  · simp_all [PolarCharts.polar]
+  · simp
 
 /-- The time coordinate is unchanged by the actual spatial chart. -/
-theorem spacetimeChart_cylindricalPoint {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) (n : ℕ)
-    {w : SpaceTime}
+theorem spacetimeChart_cylindricalPoint {a} (ha : 0 < a) j n
+    {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     ((cylindricalPoint a j n w).1, CylindricalResidual.chart (cylindricalPoint a j n w).2) = w := by
   rw [cylindricalPoint_time, chart_cylindricalPoint ha j n hw]
 
 /-- The two frozen graph interfaces use the same linear map in `(T,Z)` order. -/
-theorem physicalToChartTZ_eq (h : ℝ) (n k : ℕ) :
-    PhysicalResidualTZ.physicalToChartTZ h n k = VariableGaugeMean.physicalToChartTZ h n k := by
-  rw [PhysicalResidualTZ.physicalToChartTZ_eq_formula]
-  rfl
-
-/-- The absolute cylindrical lift is the actual physical mean input,
-including its radial and time auxiliary profile. -/
-theorem absoluteLiftTZ_cylindricalPoint (h a : ℝ) (j : PolarCharts.Index) (n : ℕ)
-    (w : SpaceTime) :
-    PhysicalResidualTZ.absoluteLiftTZ h (cylindricalPoint a j n w) =
-      PhysicalMeanJetBounds.physicalPoint h w := by
-  simp only [PhysicalResidualTZ.absoluteLiftTZ, PhysicalResidualBridge.absoluteLift,
-    cylindricalPoint_time, cylindricalPoint_radius, cylindricalPoint_axial,
-    PhysicalMeanJetBounds.physicalPoint,
-    PhysicalGraphBounds.radialProfile, PhysicalGraphBounds.radiusPower_eq]
-  rfl
+theorem physicalToChartTZ_eq h n k :
+    PhysicalResidualTZ.physicalToChartTZ h n k = VariableGaugeMean.physicalToChartTZ h n k := by aesop
 
 /-- Exact compatibility of the residual graph and the mean-field common
 cover, with the same native-index gap and the actual local chart angle. -/
-theorem graphMapTZ_cylindricalPoint {a : ℝ} (ha : 0 < a) (h : ℝ) (j : PolarCharts.Index)
-    (n d : ℕ) (hd : d ≤ ChartScales.nativeIndex h n) {w : SpaceTime}
+theorem graphMapTZ_cylindricalPoint {a} (ha : 0 < a) h j
+    n d (hd : d ≤ ChartScales.nativeIndex h n) {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     PhysicalResidualTZ.graphMapTZ
       (PhysicalResidualBridge.commonGraph (ChartScales.Q n) h (ChartScales.nativeIndex h n - d))
@@ -157,21 +140,28 @@ theorem graphMapTZ_cylindricalPoint {a : ℝ} (ha : 0 < a) (h : ℝ) (j : PolarC
         (PhysicalMeanJetBounds.graph h n d w, angle a j n w) := by
   rw [PhysicalResidualTZ.commonGraph_eq_physicalToChartTZ h n
     (ChartScales.nativeIndex h n - d) (cylindricalPoint_radius_pos ha j n hw),
-    absoluteLiftTZ_cylindricalPoint, physicalToChartTZ_eq,
+    (fun (h a : ℝ) j n
+      w ↦ show PhysicalResidualTZ.absoluteLiftTZ h (cylindricalPoint a j n w) =
+        PhysicalMeanJetBounds.physicalPoint h w by
+        simp only [PhysicalResidualTZ.absoluteLiftTZ, PhysicalResidualBridge.absoluteLift,
+          cylindricalPoint_time, cylindricalPoint_radius, cylindricalPoint_axial,
+          PhysicalMeanJetBounds.physicalPoint,
+          PhysicalGraphBounds.radialProfile, PhysicalGraphBounds.radiusPower_eq]
+        rfl), physicalToChartTZ_eq,
     ← PhysicalMeanJetBounds.graph_eq_physicalToChartTZ h n d hd w,
     cylindricalPoint_angle]
 
 /-- The radial coordinate of the scaled polar chart is exactly the first
 coordinate used by the physical common graph. -/
-theorem chart_radius_eq_graph {a : ℝ} (ha : 0 < a) (h : ℝ) (j : PolarCharts.Index)
-    (n d : ℕ) {w : SpaceTime}
+theorem chart_radius_eq_graph {a} (ha : 0 < a) h j
+    n d {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     (PolarCharts.chart a j (PhysicalGraphBounds.scaledRadial n w)).1 =
       (PhysicalMeanJetBounds.graph h n d w).1 := by
   rw [PhysicalMeanJetBounds.graph_radius, PolarCharts.chart_eq_localChart ha j hw,
     PolarCharts.localChart_apply]
 
-theorem eventually_chartDomain {a : ℝ} (j : PolarCharts.Index) (n : ℕ) {w : SpaceTime}
+theorem eventually_chartDomain {a} j n {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a j) :
     ∀ᶠ z in 𝓝 w, PhysicalGraphBounds.scaledRadial n z ∈ PolarCharts.chartDomain a j :=
   ((PolarCharts.chartDomain_open a j).preimage (PhysicalGraphBounds.scaledRadial n).continuous).mem_nhds hw

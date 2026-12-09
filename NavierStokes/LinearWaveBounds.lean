@@ -41,7 +41,7 @@ variable {D E F : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-theorem class_congr {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
+theorem class_congr {s} {w} {α}
     {f g : ℕ → D → E} (hf : MemClass s w α f)
     (he : ∀ n, EqOn (f n) (g n) s.domain) : MemClass s w α g := by
   refine ⟨hf.weight_nonneg, fun n => (hf.smooth n).congr (he n).symm, ?_⟩
@@ -49,19 +49,18 @@ theorem class_congr {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   refine ⟨C, hC, p, ?_⟩
   intro n x hx j hj
-  have hlocal : f n =ᶠ[𝓝 x] g n := eventually_of_mem (s.isOpen_domain.mem_nhds hx) (he n)
-  have hlocal' : f n =ᶠ[𝓝[univ] x] g n := by simpa only [nhdsWithin_univ] using hlocal
-  have hjet := hlocal'.iteratedFDerivWithin_eq (𝕜 := ℝ) hlocal.self_of_nhds j
-  simp only [iteratedFDerivWithin_univ] at hjet
-  rw [← hjet]
+  have hA : f n =ᶠ[𝓝 x] g n := eventually_of_mem (s.isOpen_domain.mem_nhds hx) (he n)
+  have hB := (show f n =ᶠ[𝓝[univ] x] g n by simpa [nhdsWithin_univ] using hA).iteratedFDerivWithin_eq (𝕜 := ℝ) hA.self_of_nhds j
+  simp [iteratedFDerivWithin_univ] at hB
+  rw [← hB]
   exact hb n x hx j hj
 
-theorem constant_complex_mul {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
-    {f : ℕ → D → ℂ} (hf : MemClass s w α f) (c : ℂ) :
+theorem constant_complex_mul {s} {w} {α}
+    {f : ℕ → D → ℂ} (hf : MemClass s w α f) c :
     MemClass s w α (fun n x => c * f n x) := hf.map ((ContinuousLinearMap.mul ℝ ℂ) c)
 
 theorem band_epsilon (s : StripData D) : BandBound s 1 s.epsilon := by
-  simpa only [Real.rpow_one] using bandBound_rpow s 1
+  simpa [Real.rpow_one] using bandBound_rpow s 1
 
 /-- Raw direction data. Its numerical and class hypotheses are separate. -/
 structure GraphDirections (D : Type*) [NormedAddCommGroup D] [NormedSpace ℝ D] where
@@ -223,11 +222,10 @@ structure ExactConditions (s : StripData D) (d : GraphDirections D) (a : WaveCoe
   radius_nonzero : ∀ n x, x ∈ s.domain → a.radius n x ≠ 0
   radial_radius : ∀ n x, x ∈ s.domain → along (d.radialField n) (a.radius n) x = 1
   base_angular : ∀ n x, x ∈ s.domain → ∀ i,
-    along (fun _ => d.angular) (fun y =>
-      LinearWaveResidual.base (a.radius n) (a.radialBase n) (a.frequencyBase n) (a.axialBase n) y i) x = 0
+    along (fun _ => d.angular) (LinearWaveResidual.base (a.radius n) (a.radialBase n) (a.frequencyBase n) (a.axialBase n) · i) x = 0
   amplitude_angular : ∀ n i, EqOn
-    (along (fun _ => d.angular) (fun y => a.amplitude n y i)) (fun _ => 0) s.domain
-  phase_angular : ∀ n, ∃ p : ℝ, EqOn (along (fun _ => d.angular) (a.phase n)) (fun _ => p) s.domain
+    (along (fun _ => d.angular) (a.amplitude n · i)) (fun _ => 0) s.domain
+  phase_angular : ∀ n, ∃ p, EqOn (along (fun _ => d.angular) (a.phase n)) (fun _ => p) s.domain
   pressure_angular : ∀ n x, x ∈ s.domain → along (fun _ => d.angular) (a.pressure n) x = 0
 
 /-- The two excluded slot terms remain explicit fields. Their Gaussian

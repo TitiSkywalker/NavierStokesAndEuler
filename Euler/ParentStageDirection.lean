@@ -35,17 +35,12 @@ variable {A : Parent} {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U
 
 def crossDirection : Space := cross (unit (P.m τ)) (unit (P.v τ))
 
-theorem crossDirection_unit (hτT : τ ≤ A.T) : ‖P.crossDirection‖=1 := by
-  exact (frame_orthonormal (unit (P.m τ)) (unit (P.v τ))
+theorem crossDirection_unit (hτT : τ ≤ A.T) : ‖P.crossDirection‖=1 := (frame_orthonormal (unit (P.m τ)) (unit (P.v τ))
     (unit_inner_self (P.ray_nonzero τ ⟨le_rfl,hτT⟩))
     (unit_inner_self (P.velocity_nonzero τ ⟨le_rfl,hτT⟩))
     (unit_inner_zero (P.tangent τ ⟨le_rfl,hτT⟩))).norm_eq_one 2
 
-theorem crossDirection_ne_zero (hτT : τ ≤ A.T) : P.crossDirection ≠ 0 := by
-  intro hz
-  have h := P.crossDirection_unit hτT
-  rw [hz,norm_zero] at h
-  norm_num at h
+theorem crossDirection_ne_zero (hτT : τ ≤ A.T) : P.crossDirection ≠ 0 := by grind [norm_zero, P.crossDirection_unit]
 
 variable (hτ : 0 < τ) (hτT : τ < A.T)
 

@@ -41,16 +41,11 @@ namespace Parent
 
 variable (A : Parent)
 
-theorem position_contDiff (t : Icc (0 : ℝ) A.T) : ContDiff ℝ ∞ (A.position t) :=
-  contDiff_id.add (A.displacement.smooth t)
-
 theorem packetPosition_contDiff (t : Icc (0 : ℝ) A.T) :
     ContDiff ℝ ∞ (fun x => A.packetPosition (t,x)) := by
-  have he : (fun x => A.packetPosition (t,x)) =
-      (fun x => A.ell⁻¹ • A.position t (A.ell • x)) :=
-    funext (A.packetPosition_apply t)
-  rw [he]
-  exact ((A.position_contDiff t).comp (contDiff_id.const_smul A.ell)).const_smul A.ell⁻¹
+  rw [(funext (A.packetPosition_apply t) : (fun x => A.packetPosition (t,x)) =
+      (fun x => A.ell⁻¹ • A.position t (A.ell • x)))]
+  exact (((contDiff_id.add (A.displacement.smooth t) : ContDiff ℝ ∞ (A.position t))).comp (contDiff_id.const_smul A.ell)).const_smul A.ell⁻¹
 
 end Parent
 
@@ -58,18 +53,17 @@ namespace ParticleInverse
 
 variable {A : Parent} (I : ParticleInverse A)
 
-theorem field_initial (x : Space) : I.field A.zeroTime x=x := by
-  have h := I.left_inverse A.zeroTime x
-  simpa only [Parent.position, Parent.zeroTime, A.initial, add_zero] using h
+theorem field_initial x : I.field A.zeroTime x=x := by
+  simpa [Parent.position, Parent.zeroTime, A.initial, add_zero] using (I.left_inverse A.zeroTime x)
 
 def normalized (t : Icc (0 : ℝ) A.T) (x : Space) : Space :=
   A.packetInverse I.field (t,x)
 
-theorem normalized_left (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem normalized_left t x :
     I.normalized t (A.packetPosition (t,x))=x :=
   A.packetInverse_left I.field I.left_inverse (t,x)
 
-theorem normalized_right (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem normalized_right (t : Icc (0 : ℝ) A.T) x :
     A.packetPosition (t,I.normalized t x)=x :=
   A.packetInverse_right I.field I.right_inverse (t,x)
 

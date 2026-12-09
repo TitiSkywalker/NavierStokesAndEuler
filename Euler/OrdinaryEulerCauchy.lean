@@ -46,7 +46,7 @@ theorem wordEnergy_le_tensorNorm (A : SmoothL2Field Space) (m : ℕ) :
       apply sum_le_sum
       intro w _
       exact pow_le_pow_left₀ (norm_nonneg _) (wordBound_tensorNorm m A n
-        (by have := mem_range.mp hn; omega) w) 2
+        (by have := mem_range.1 hn; omega) w) 2
     _ = _ := by
       simp only [sum_const,card_univ,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,
         Nat.cast_pow,Nat.cast_ofNat]
@@ -58,10 +58,7 @@ namespace Evolution
 variable {T : ℝ} {hT : 0 ≤ T}
 
 theorem fieldPath_eq_velocityPath (U : Evolution T hT) :
-    fieldPath U.velocity U.velocity_continuous=U.velocityPath := by
-  apply ContinuousMap.ext
-  intro t
-  exact (U.velocityPath_apply t).symm
+    fieldPath U.velocity U.velocity_continuous=U.velocityPath := by aesop
 
 theorem gradient_le_h3 (U : Evolution T hT) (M : ℝ)
     (hM : ∀ t, tensorNorm 3 (U.velocity t) ≤ M) (t : Icc (0 : ℝ) T) (x : Space) :
@@ -77,19 +74,14 @@ theorem cauchyPath_of_initial (V : ℕ → Evolution T hT) (M : ℝ)
     (hinit : CauchySeq (fun k => ((V k).velocity ⟨0,le_rfl,hT⟩).toLp)) :
     CauchySeq (fun k => fieldPath (V k).velocity (V k).velocity_continuous) := by
   let K := (9*smoothEmbeddingConstant)*M
-  have hM0 : 0 ≤ M := (tensorNorm_nonneg 3 ((V 0).velocity ⟨0,le_rfl,hT⟩)).trans (hM 0 _)
-  have hK0 : 0 ≤ K := mul_nonneg (mul_nonneg (by norm_num) smoothEmbeddingConstant_nonneg) hM0
-  have hK (k : ℕ) (t : Icc (0 : ℝ) T) (x : Space) :
-      ‖fderiv ℝ ((V k).velocity t).field x‖ ≤ K := (V k).gradient_le_h3 M (hM k) t x
-  apply Metric.cauchySeq_iff.mpr
+  apply Metric.cauchySeq_iff.2
   intro ε hε
-  obtain ⟨N,hN⟩ := Metric.cauchySeq_iff.mp hinit (ε/Real.exp (K*T)) (div_pos hε (Real.exp_pos _))
+  obtain ⟨N,hN⟩ := Metric.cauchySeq_iff.1 hinit (ε/Real.exp (K*T)) (div_pos hε (Real.exp_pos _))
   refine ⟨N,fun j hj k hk => ?_⟩
-  have hb := (V k).velocityPath_norm_sub_le (V j) K hK0 (hK k)
   have hi := mul_lt_mul_of_pos_right (hN j hj k hk) (Real.exp_pos (K*T))
   rw [div_mul_cancel₀ _ (ne_of_gt (Real.exp_pos (K*T)))] at hi
   rw [dist_eq_norm,fieldPath_eq_velocityPath,fieldPath_eq_velocityPath]
-  apply hb.trans_lt
+  apply ((V k).velocityPath_norm_sub_le (V j) K (mul_nonneg (mul_nonneg (by norm_num) smoothEmbeddingConstant_nonneg) ((tensorNorm_nonneg 3 ((V 0).velocity ⟨0,le_rfl,hT⟩)).trans (hM 0 _) : 0 ≤ M) : 0 ≤ K) ((fun (k : ℕ) (t : Icc (0 : ℝ) T) (x : Space) ↦ ((V k).gradient_le_h3 M (hM k) t x : ‖fderiv ℝ ((V k).velocity t).field x‖ ≤ K)) k)).trans_lt
   simpa only [dist_eq_norm,velocityPath_apply] using hi
 
 theorem all_order_bounds_of_h3 (V : ℕ → Evolution T hT) (M : ℝ)
@@ -99,7 +91,6 @@ theorem all_order_bounds_of_h3 (V : ℕ → Evolution T hT) (M : ℝ)
   intro q
   by_cases hq : 3 ≤ q
   · obtain ⟨R,hR⟩ := hinit q
-    have hR0 : 0 ≤ R := (tensorNorm_nonneg q ((V 0).velocity ⟨0,le_rfl,hT⟩)).trans (hR 0)
     refine ⟨wordCount q*Real.sqrt (wordCount q*R^2*Real.exp (tameEnergyConstant q*M*T)),?_⟩
     intro k t
     apply (tensorNorm_le_energy ((V k).velocity t) q).trans

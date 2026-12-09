@@ -103,15 +103,12 @@ theorem mem_supportedSpace_iff (u : Lp V 2 μ) :
 theorem mem_supportedSpace_ae (u : Lp V 2 μ) :
     u ∈ supportedSpace μ S hS ↔ ∀ᵐ x ∂μ, x ∉ S → u x = 0 := by
   rw [mem_supportedSpace_iff]
-  constructor
-  · intro hu
-    have he : u =ᵐ[μ] S.indicator u := by
-      conv_lhs => rw [hu]
-      exact cutoff_ae μ S hS u
-    filter_upwards [he] with x hx hs
+  constructor <;> intro hu
+  · filter_upwards [(show u =ᵐ[μ] S.indicator u by
+        conv_lhs => rw [hu]
+        exact cutoff_ae μ S hS u)] with x hx hs
     rw [hx, indicator_of_notMem hs]
-  · intro hu
-    apply Lp.ext
+  · apply Lp.ext
     filter_upwards [cutoff_ae μ S hS u, hu] with x hx ho
     rw [hx]
     by_cases hs : x ∈ S

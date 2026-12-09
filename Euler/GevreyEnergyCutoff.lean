@@ -43,41 +43,27 @@ def externalWordInclusion {N M : ℕ} (hNM : N ≤ M) (I : ExternalWord N) : Ext
   ⟨Fin.castLE (Nat.succ_le_succ hNM) I.1,I.2⟩
 
 /-- Increasing the cutoff does not identify distinct derivative words. -/
-theorem externalWordInclusion_injective {N M : ℕ} (hNM : N ≤ M) :
+theorem externalWordInclusion_injective {N M} (hNM : N ≤ M) :
     Function.Injective (externalWordInclusion hNM) := by
   intro I J h
   obtain ⟨i,w⟩ := I
   obtain ⟨j,v⟩ := J
-  have h1 := congrArg Sigma.fst h
-  have hij : i=j := Fin.castLE_injective (Nat.succ_le_succ hNM) h1
+  have hij : i=j := Fin.castLE_injective (Nat.succ_le_succ hNM) (congrArg Sigma.fst h)
   subst j
-  have hw : w=v := by
-    have hh := (Sigma.mk.inj h).2
-    exact eq_of_heq hh
+  have hw : w=v := eq_of_heq ((Sigma.mk.inj h).2)
   subst v
   rfl
 
 variable (period : ℝ) [Fact (0 < period)]
 
-/-- The retained energy coordinates are identical in a larger cutoff. -/
-theorem energyValues_inclusion {s N M q : ℕ} (hNM : N ≤ M) (hM : M+q ≤ s)
-    (u : SobolevSpace period s) (I : ExternalWord N) :
-    energyValues period q M hM u (externalWordInclusion hNM I) =
-      energyValues period q N (by omega) u I := by
-  funext a
-  rw [energyValues_eq_word,energyValues_eq_word]
-  rfl
-
 /-- The literal finite Gevrey metric energy increases with its external derivative cutoff. -/
-theorem energyNorm_cutoff_mono {s N M : ℕ} (hNM : N ≤ M) (hM : M+6 ≤ s)
-    (ρ : ℝ) (hρ : 0 < ρ) (K : LiftL2 period →L[ℝ] LiftL2 period) (u : SobolevSpace period s) :
+theorem energyNorm_cutoff_mono {s N M} (hNM : N ≤ M) hM
+    ρ (hρ : 0 < ρ) K (u : SobolevSpace period s) :
     energyNorm period N (by omega) ρ K u ≤ energyNorm period M hM ρ K u := by
   unfold energyNorm weightedMetricSum
   apply Finset.sum_le_sum_of_injOn (externalWordInclusion hNM)
     (externalWordInclusion_injective hNM).injOn (Finset.subset_univ _)
-  · intro I _
-    rw [energyValues_inclusion]
-    exact le_refl _
+  · aesop
   · intro I _ _
     exact mul_nonneg (weight_pos hρ I.1.val).le (Real.sqrt_nonneg _)
 

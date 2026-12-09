@@ -37,11 +37,11 @@ variable {K V : Type*} [TopologicalSpace K] [CompactSpace K]
 
 /-- Ordinary translation applied to every value of an actual continuous L² path. -/
 def translate (a : Space) (f : C(K,L2Space V)) : C(K,L2Space V) :=
-  (EulerLpTranslation.translation a).toContinuousLinearMap.compLeftContinuous ℝ K f
+  (translation a).toContinuousLinearMap.compLeftContinuous ℝ K f
 
 omit [CompactSpace K] in
-@[simp] theorem translate_apply (a : Space) (f : C(K,L2Space V)) (t : K) :
-    translate a f t = EulerLpTranslation.translation a (f t) := rfl
+@[simp] theorem translate_apply a (f : C(K,L2Space V)) t :
+    translate a f t = translation a (f t) := rfl
 
 variable (A : K → SmoothL2Field V)
   (hA : ∀ n, Continuous (fun t => (A t).jetLp n))
@@ -59,11 +59,11 @@ def orbitJetPath (n : ℕ) (a : Space) : C(K,Space [×n]→L[ℝ] L2Space V) :=
 
 include hf in
 omit [CompactSpace K] in
-theorem orbitJetPath_eq (n : ℕ) (a : Space) (t : K) :
-    orbitJetPath A hA n a t = iteratedFDeriv ℝ n (fun b : Space => translate b f t) a := by
+theorem orbitJetPath_eq n a t :
+    orbitJetPath A hA n a t = iteratedFDeriv ℝ n (fun b => translate b f t) a := by
   change multilinearBundling (P := Space) (V := V) volume n
-      (EulerLpTranslation.translation a ((A t).jetLp n)) =
-    iteratedFDeriv ℝ n (fun b : Space => EulerLpTranslation.translation b (f t)) a
+      (translation a ((A t).jetLp n)) =
+    iteratedFDeriv ℝ n (fun b => translation b (f t)) a
   rw [hf t]
   exact ((A t).iteratedFDeriv_translation_eq n a).symm
 
@@ -72,7 +72,7 @@ original uniform-time L² bounds. -/
 def forcingFamily : SpatialFamily K (L2Space V) where
   field a := translate a f
   smooth t := by
-    change ContDiff ℝ ∞ (fun a : Space => EulerLpTranslation.translation a (f t))
+    change ContDiff ℝ ∞ (fun a => translation a (f t))
     rw [hf t]
     exact (A t).translation_contDiff
   jet := orbitJetPath A hA
@@ -80,7 +80,7 @@ def forcingFamily : SpatialFamily K (L2Space V) where
   bound n := ‖spatialJetPath A hA n‖
   bound_nonneg n := norm_nonneg _
   bounded n a t := by
-    change ‖iteratedFDeriv ℝ n (fun b : Space => EulerLpTranslation.translation b (f t)) a‖ ≤ _
+    change ‖iteratedFDeriv ℝ n (fun b => translation b (f t)) a‖ ≤ _
     rw [hf t]
     exact ((A t).norm_iteratedFDeriv_translation_le n a).trans
       ((spatialJetPath A hA n).norm_coe_le_norm t)
@@ -89,7 +89,7 @@ include hA hf
 
 /-- Literal smooth forcing slices with continuous spatial L² jets have a
 genuinely smooth translation orbit in the uniform time norm. -/
-theorem forcing_translation_contDiff : ContDiff ℝ ∞ (fun a : Space => translate a f) :=
+theorem forcing_translation_contDiff : ContDiff ℝ ∞ (fun a => translate a f) :=
   (forcingFamily A hA f hf).contDiff_field
 
 end EulerContinuousForcing

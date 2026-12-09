@@ -33,60 +33,7 @@ namespace EulerPacketMovingFrame
 
 open Set Real EulerSmoothLimit EulerPacketGrowth EulerPacketFrameStability InnerProductSpace
 
-theorem equation30_short_size_comparison {σ s t : ℝ} {Z Z₁ : ℝ → ℝ}
-    (hσ : 0 < σ) (hσsmall : σ ≤ 1/4)
-    (hZ : ∀ x, 0 ≤ x → HasDerivAt Z (Z₁ x) x)
-    (hfluxZ : ∀ x, 0 ≤ x → HasDerivAt (fun u => (1+(σ^2*u^2)^2)*Z₁ u)
-      (2*(1-σ^2*(σ^2*x^2))*Z x) x)
-    (hZ0 : Z 0 = 1) (hZ₁0 : 0 ≤ Z₁ 0) (hs : 1 ≤ s) (hst : s ≤ t) (hshort : t-s ≤ 1) :
-    idealPrimarySize σ Z t ≤ 2*exp 6*idealPrimarySize σ Z s := by
-  let W : ℝ → ℝ := fun x => (1+σ^2*x^2)*Z x
-  let W₁ : ℝ → ℝ := fun x => (2*σ^2*x)*Z x+(1+σ^2*x^2)*Z₁ x
-  have hzpos := equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0
-  have hW (x : ℝ) (hx : 0 ≤ x) : HasDerivAt W (W₁ x) x := by
-    convert! (((((hasDerivAt_id x).pow 2).const_mul (σ^2)).const_add 1).mul (hZ x hx)) using 1
-    dsimp
-    ring
-  have hWpos (x : ℝ) (hx : 0 ≤ x) : 0 < W x := mul_pos (by positivity) (hzpos x hx)
-  have hderivBound (x : ℝ) (hx : 1 ≤ x) : |W₁ x| ≤ 6*W x := by
-    have hx0 : 0 ≤ x := by linarith only [hx]
-    have hlog := equation30_primary_logderivative_bound hσ hσsmall hZ hfluxZ hZ0 hZ₁0 x hx
-    have hzx := hzpos x hx0
-    rw [abs_div, abs_of_pos hzx, div_le_iff₀ hzx] at hlog
-    have ht := abs_add_le ((2*σ^2*x)*Z x) ((1+σ^2*x^2)*Z₁ x)
-    rw [abs_of_nonneg (by positivity : 0 ≤ (2*σ^2*x)*Z x), abs_mul,
-      abs_of_pos (by positivity : 0 < 1+σ^2*x^2)] at ht
-    have hh := mul_le_mul_of_nonneg_left hlog (show 0 ≤ 1+σ^2*x^2 by positivity)
-    have hx2 : x ≤ x^2 := by nlinarith only [hx]
-    have hcoef := mul_le_mul_of_nonneg_right hx2 (show 0 ≤ 2*σ^2*Z x by positivity)
-    dsimp [W]
-    linarith only [ht, hh, hcoef, hzx]
-  have hcont : ContinuousOn W (Icc s t) := fun x hx =>
-    (hW x (by linarith only [hs, hx.1])).continuousAt.continuousWithinAt
-  have hright : ∀ x ∈ Ico s t, HasDerivWithinAt W (W₁ x) (Ici x) x :=
-    fun x hx => (hW x (by linarith only [hs, hx.1])).hasDerivWithinAt
-  have hs0 : 0 ≤ s := by linarith only [hs]
-  have ht0 : 0 ≤ t := hs0.trans hst
-  have hbound : ∀ x ∈ Ico s t, ‖W₁ x‖ ≤ 6*‖W x‖+0 := by
-    intro x hx
-    have hx1 : 1 ≤ x := hs.trans hx.1
-    simpa only [Real.norm_eq_abs, abs_of_pos (hWpos x (by linarith only [hx1])), add_zero]
-      using hderivBound x hx1
-  have hg := norm_le_gronwallBound_of_norm_deriv_right_le hcont hright
-    (show ‖W s‖ ≤ W s by rw [Real.norm_eq_abs, abs_of_pos (hWpos s hs0)]) hbound t ⟨hst, le_rfl⟩
-  rw [gronwallBound_ε0, Real.norm_eq_abs, abs_of_pos (hWpos t ht0)] at hg
-  have hexp : exp (6*(t-s)) ≤ exp 6 := exp_le_exp.mpr (by linarith only [hshort])
-  have hgrowth : W t ≤ W s*exp 6 := hg.trans (mul_le_mul_of_nonneg_left hexp (hWpos s hs0).le)
-  have htWeight := (quadratic_weight_sqrt (show 0 ≤ σ^2*t^2 by positivity)).1
-  have hsWeight := (quadratic_weight_sqrt (show 0 ≤ σ^2*s^2 by positivity)).2
-  have hleft := mul_le_mul_of_nonneg_right htWeight (hzpos t ht0).le
-  have hright' := mul_le_mul_of_nonneg_right hsWeight (hzpos s hs0).le
-  have hrightExp := mul_le_mul_of_nonneg_right hright' (exp_pos (6:ℝ)).le
-  dsimp [W] at hgrowth
-  dsimp [idealPrimarySize]
-  linarith only [hleft, hgrowth, hrightExp]
-
-theorem equation30_horizon_size_comparison {σ T H τ : ℝ} {Z Z₁ : ℝ → ℝ}
+theorem equation30_horizon_size_comparison {σ T H τ} {Z Z₁ : ℝ → ℝ}
     (hσ : 0 < σ) (hσsmall : σ ≤ 1/4)
     (hZ : ∀ x, 0 ≤ x → HasDerivAt Z (Z₁ x) x)
     (hfluxZ : ∀ x, 0 ≤ x → HasDerivAt (fun u => (1+(σ^2*u^2)^2)*Z₁ u)
@@ -94,18 +41,51 @@ theorem equation30_horizon_size_comparison {σ T H τ : ℝ} {Z Z₁ : ℝ → �
     (hZ0 : Z 0 = 1) (hZ₁0 : 0 ≤ Z₁ 0) (hT : 1 ≤ T) (hshort : H-T ≤ 1)
     (hτ : 0 ≤ τ) (hτH : τ ≤ H) :
     idealPrimarySize σ Z τ ≤ 2*exp 6*idealPrimarySize σ Z T := by
-  by_cases hpre : τ ≤ T
-  · have hbound := equation30_ideal_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hτ hpre
-    have hpos : 0 ≤ idealPrimarySize σ Z T := mul_nonneg (sqrt_nonneg _)
+  by_cases hF : τ ≤ T
+  · have hD := equation30_ideal_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hτ hF
+    have hG : 0 ≤ idealPrimarySize σ Z T := mul_nonneg (sqrt_nonneg _)
       (equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0 T (by linarith only [hT])).le
-    have he : 1 ≤ exp (6:ℝ) := one_le_exp_iff.mpr (by norm_num)
-    have hh := mul_le_mul_of_nonneg_right he hpos
-    linarith only [hbound, hh]
-  · exact equation30_short_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hT
-      (le_of_not_ge hpre) (by linarith only [hshort, hτH])
+    linarith only [hD, (mul_le_mul_of_nonneg_right (one_le_exp_iff.2 (by norm_num) : 1 ≤ exp (6:ℝ)) hG)]
+  · exact (fun {σ s t : ℝ} {Z Z₁ : ℝ → ℝ}
+      (hσ : 0 < σ) (hσsmall : σ ≤ 1/4)
+      (hZ : ∀ x, 0 ≤ x → HasDerivAt Z (Z₁ x) x)
+      (hfluxZ : ∀ x, 0 ≤ x → HasDerivAt (fun u => (1+(σ^2*u^2)^2)*Z₁ u)
+        (2*(1-σ^2*(σ^2*x^2))*Z x) x)
+      (hZ0 : Z 0 = 1) (hZ₁0 : 0 ≤ Z₁ 0) (hs : 1 ≤ s) (hst : s ≤ t) (hshort : t-s ≤ 1) ↦ show idealPrimarySize σ Z t ≤ 2*exp 6*idealPrimarySize σ Z s by
+      let W : ℝ → ℝ := fun x => (1+σ^2*x^2)*Z x
+      let W₁ : ℝ → ℝ := fun x => (2*σ^2*x)*Z x+(1+σ^2*x^2)*Z₁ x
+      have hB := equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0
+      have hW (x : ℝ) (hx : 0 ≤ x) : HasDerivAt W (W₁ x) x := by
+        convert! (((((hasDerivAt_id x).pow 2).const_mul (σ^2)).const_add 1).mul (hZ x hx)) using 1
+        dsimp
+        ring
+      have hA (x : ℝ) (hx : 0 ≤ x) : 0 < W x := mul_pos (by positivity) (hB x hx)
+      have hs0 : 0 ≤ s := by linarith only [hs]
+      have ht0 : 0 ≤ t := hs0.trans hst
+      have hg := norm_le_gronwallBound_of_norm_deriv_right_le (fun x hx =>
+          (hW x (by linarith only [hs, hx.1])).continuousAt.continuousWithinAt : ContinuousOn W (Icc s t)) (fun x hx => (hW x (by linarith only [hs, hx.1])).hasDerivWithinAt : ∀ x ∈ Ico s t, HasDerivWithinAt W (W₁ x) (Ici x) x)
+        (show ‖W s‖ ≤ W s by rw [norm_eq_abs, abs_of_pos (hA s hs0)]) (show ∀ x ∈ Ico s t, ‖W₁ x‖ ≤ 6*‖W x‖+0 by
+            intro x hx
+            have hx1 : 1 ≤ x := hs.trans hx.1
+            simpa [norm_eq_abs, abs_of_pos (hA x (by linarith only [hx1])), add_zero]
+              using (fun x hx ↦ show |W₁ x| ≤ 6*W x by
+                  have hE := equation30_primary_logderivative_bound hσ hσsmall hZ hfluxZ hZ0 hZ₁0 x hx
+                  have hzx := hB x (show 0 ≤ x by linarith only [hx])
+                  rw [abs_div, abs_of_pos hzx, div_le_iff₀ hzx] at hE
+                  have ht := abs_add_le ((2*σ^2*x)*Z x) ((1+σ^2*x^2)*Z₁ x)
+                  rw [abs_of_nonneg (by positivity : 0 ≤ (2*σ^2*x)*Z x), abs_mul,
+                    abs_of_pos (by positivity : 0 < 1+σ^2*x^2)] at ht
+                  dsimp [W]
+                  linarith only [ht, (mul_le_mul_of_nonneg_left hE (show 0 ≤ 1+σ^2*x^2 by positivity)), (mul_le_mul_of_nonneg_right (show x ≤ x^2 by nlinarith only [hx]) (show 0 ≤ 2*σ^2*Z x by positivity)), hzx]) x hx1) t ⟨hst, le_rfl⟩
+      rw [gronwallBound_ε0, norm_eq_abs, abs_of_pos (hA t ht0)] at hg
+      have hC : W t ≤ W s*exp 6 := hg.trans (mul_le_mul_of_nonneg_left (exp_le_exp.2 (by linarith only [hshort]) : exp (6*(t-s)) ≤ exp 6) (hA s hs0).le)
+      dsimp [W] at hC
+      dsimp [idealPrimarySize]
+      linarith only [(mul_le_mul_of_nonneg_right ((quadratic_weight_sqrt (show 0 ≤ σ^2*t^2 by positivity)).1) (hB t ht0).le), hC, (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ((quadratic_weight_sqrt (show 0 ≤ σ^2*s^2 by positivity)).2) (hB s hs0).le) (exp_pos (6:ℝ)).le)]) hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hT
+      (le_of_not_ge hF) (by linarith only [hshort, hτH])
 
-theorem physical_horizon_size_bound {α : Type*} (center : α)
-    (m v r w : α → ℝ → Space) {s₀ t₀ a ε T H Θ K e σ : ℝ} {Z Z₁ : ℝ → ℝ}
+theorem physical_horizon_size_bound {α : Type*} center
+    (m v r w : α → ℝ → Space) {s₀ t₀ a ε T H Θ K e σ} {Z Z₁ : ℝ → ℝ}
     (hs₀ : 0 < s₀) (hε : 0 < ε) (hσ : 0 < σ) (hσsmall : σ ≤ 1/4)
     (hT : 1 ≤ T) (hTH : T ≤ H) (hHΘ : H ≤ Θ) (hshort : H-T ≤ 1)
     (hΘ : 1 ≤ Θ) (hK : 1 ≤ K) (he : 0 ≤ e) (hεe : ε ≤ e)
@@ -134,18 +114,13 @@ theorem physical_horizon_size_bound {α : Type*} (center : α)
     ∀ ξ τ, τ ∈ Icc 1 H →
       ‖r ξ (physicalTime t₀ a ε τ)‖*‖w ξ (physicalTime t₀ a ε τ)‖ ≤
         64*exp 6*(‖r center (physicalTime t₀ a ε T)‖*‖w center (physicalTime t₀ a ε T)‖) := by
-  have hcomparison (ξ : α) (τ : ℝ) (hτ : τ ∈ Icc 1 H) :=
+  have hA (ξ : α) (τ : ℝ) (hτ : τ ∈ Icc 1 H) :=
     physical_ideal_size_comparison_order40 (m ξ) (v ξ) (r ξ) (w ξ) hs₀ hε hσ hσsmall
       (hm ξ τ hτ) (hv ξ τ hτ) (hmv ξ τ hτ) (hrw ξ τ hτ)
       hΘ hK he hεe hsmall hτ.1 (hτ.2.trans hHΘ) hZ hfluxZ hZ0 hZ₁0
       (hP ξ τ hτ) (hQ ξ τ hτ) (hN ξ τ hτ) (hVrel ξ τ hτ) (hratio ξ τ hτ)
-  have htarget := (hcomparison center T ⟨hT, hTH⟩).1
   intro ξ τ hτ
-  have hcurrent := (hcomparison ξ τ hτ).2
-  have hideal := equation30_horizon_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hT hshort
-    (by linarith only [hτ.1] : 0 ≤ τ) hτ.2
-  have hh := mul_le_mul_of_nonneg_left hideal hs₀.le
-  have ht := mul_le_mul_of_nonneg_left htarget (exp_pos (6:ℝ)).le
-  linarith only [ht, hcurrent, hh]
+  linarith only [(mul_le_mul_of_nonneg_left ((hA center T ⟨hT, hTH⟩).1) (exp_pos (6:ℝ)).le), ((hA ξ τ hτ).2), (mul_le_mul_of_nonneg_left (equation30_horizon_size_comparison hσ hσsmall hZ hfluxZ hZ0 hZ₁0 hT hshort
+      (by linarith only [hτ.1] : 0 ≤ τ) hτ.2) hs₀.le)]
 
 end EulerPacketMovingFrame

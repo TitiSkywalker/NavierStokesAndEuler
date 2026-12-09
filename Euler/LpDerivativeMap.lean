@@ -32,11 +32,11 @@ variable {X P V : Type*} [MeasurableSpace X]
 def applyDerivative (D : Lp (P →L[ℝ] V) 2 μ) (a : P) : Lp V 2 μ :=
   (ContinuousLinearMap.apply ℝ V a).compLpL 2 μ D
 
-theorem applyDerivative_ae (D : Lp (P →L[ℝ] V) 2 μ) (a : P) :
+theorem applyDerivative_ae (D : Lp (P →L[ℝ] V) 2 μ) a :
     applyDerivative μ D a =ᵐ[μ] fun x => D x a :=
   (ContinuousLinearMap.apply ℝ V a).coeFn_compLp D
 
-theorem applyDerivative_norm_le (D : Lp (P →L[ℝ] V) 2 μ) (a : P) :
+theorem applyDerivative_norm_le (D : Lp (P →L[ℝ] V) 2 μ) a :
     ‖applyDerivative μ D a‖ ≤ ‖D‖ * ‖a‖ := by
   rw [mul_comm]
   apply Lp.norm_le_mul_norm_of_ae_le_mul
@@ -67,7 +67,7 @@ def derivativeLinear (D : Lp (P →L[ℝ] V) 2 μ) : P →ₗ[ℝ] Lp V 2 μ whe
 def derivativeMap (D : Lp (P →L[ℝ] V) 2 μ) : P →L[ℝ] Lp V 2 μ :=
   (derivativeLinear μ D).mkContinuous ‖D‖ (applyDerivative_norm_le μ D)
 
-theorem derivativeMap_ae (D : Lp (P →L[ℝ] V) 2 μ) (a : P) :
+theorem derivativeMap_ae (D : Lp (P →L[ℝ] V) 2 μ) a :
     derivativeMap μ D a =ᵐ[μ] fun x => D x a := applyDerivative_ae μ D a
 
 theorem derivativeMap_norm_le (D : Lp (P →L[ℝ] V) 2 μ) : ‖derivativeMap μ D‖ ≤ ‖D‖ :=

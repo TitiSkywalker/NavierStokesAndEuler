@@ -17,6 +17,7 @@ public import Init.Prelude
 public import Init.PropLemmas
 public import Init.Tactics
 public import Euler.GevreyStabilityBudget
+open Filter
 
 @[expose] public section
 
@@ -59,14 +60,14 @@ theorem exists_gevrey_inviscid_energy_limit {q : ℕ} (hq : 6 ≤ q) (S : ℝ) (
     (hR : ∀ t, R t = ρ0-2*C*(B.drift+Δ)*t.val)
     (hz : ∀ t, value period (D.approximation t) ∈ divergenceFreeSpace period D.κ D.direction) :
     ∃ u : ℕ → C(Icc (0 : ℝ) S,SobolevSpace period (q+1)),
-      ∃ e : C(Icc (0 : ℝ) S,SobolevSpace period q),
+      ∃ e,
         (∀ n, u n ⟨0,le_rfl,hS.le⟩ = 0 ∧
           (∀ t, value period (u n t) ∈ divergenceFreeSpace period D.κ D.direction) ∧
           (∀ t, u n t = quadraticDuhamel period (viscositySequence n) (viscositySequence_pos n) hS.le le_rfl
             ((lowerData period D KG KL KQ hGq hLq hQq).coefficients period hq) 0 (u n) t) ∧
           ‖u n‖ ≤ metricAmplification K.c*(Δ/2)/weight (min (ρ0/2) 1) N) ∧
-        Filter.Tendsto (fun n => (truncateOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) S) (u n))
-          Filter.atTop (𝓝 e) ∧
+        Tendsto (fun n => (truncateOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) S) (u n))
+          atTop (𝓝 e) ∧
         e ⟨0,le_rfl,hS.le⟩ = 0 ∧
         (∀ t, value period (e t) ∈ divergenceFreeSpace period D.κ D.direction) ∧
         ‖e‖ ≤ metricAmplification K.c*(Δ/2)/weight (min (ρ0/2) 1) N ∧
@@ -74,38 +75,36 @@ theorem exists_gevrey_inviscid_energy_limit {q : ℕ} (hq : 6 ≤ q) (S : ℝ) (
           energyNorm period P hP (R t) (K.operatorPath period t) (e t) ≤
             2*B.full.residual*Real.exp (3*C*t.val) ∧
           energyNorm period P hP (R t) (K.operatorPath period t) (e t) ≤ Δ/2 := by
-  obtain ⟨u,hu,hdefect⟩ := EulerDriftViscousCorrectionFamily.exists_viscous_correction_family period (q := q) hq S hS D KG KL KQ hGq hLq hQq hG
+  obtain ⟨u,hu,hH⟩ := exists_viscous_correction_family period (q := q) hq S hS D KG KL KQ hGq hLq hQq hG
     N hN hNfull R B K C Δ ρ0 hC hΔ hΔ1 hρ0 hdecay hscale hsmall hR hz
   refine ⟨u,?_⟩
   let M := metricAmplification K.c*(Δ/2)/weight (min (ρ0/2) 1) N
   have huM (n : ℕ) : ‖u n‖ ≤ M := (hu n).2.2.2.2
-  have hiFamily : ∀ n, u n ⟨0,le_rfl,hS.le⟩ = 0 := fun n => (hu n).1
-  have hdFamily : ∀ n t, value period (u n t) ∈ divergenceFreeSpace period D.κ D.direction :=
+  have hD : ∀ n, u n ⟨0,le_rfl,hS.le⟩ = 0 := fun n => (hu n).1
+  have hA : ∀ n t, value period (u n t) ∈ divergenceFreeSpace period D.κ D.direction :=
     fun n => (hu n).2.1
-  have hmFamily : ∀ n t, u n t = quadraticDuhamel period (viscositySequence n) (viscositySequence_pos n) hS.le le_rfl
+  have hE : ∀ n t, u n t = quadraticDuhamel period (viscositySequence n) (viscositySequence_pos n) hS.le le_rfl
       ((lowerData period D KG KL KQ hGq hLq hQq).coefficients period hq) 0 (u n) t :=
     fun n => (hu n).2.2.1
-  have heFamily : ∀ n t, energyNorm period N hN (R t) (K.operatorPath period t) (u n t)
+  have hB : ∀ n t, energyNorm period N hN (R t) (K.operatorPath period t) (u n t)
       ≤ 2*B.full.residual*Real.exp (3*C*t.val) ∧
       energyNorm period N hN (R t) (K.operatorPath period t) (u n t) ≤ Δ/2 :=
     fun n => (hu n).2.2.2.1
-  clear hu hdefect hG hNfull hC hΔ hΔ1 hρ0 hdecay hscale hsmall hR
-  have hvc : CauchySeq viscositySequence := viscositySequence_tendsto.cauchySeq
-  have hlim := exists_limit_of_gevrey_family period (q := q) hq S hS.le D KG KL KQ hGq hLq hQq N R B.full K
-    viscositySequence viscositySequence_pos viscositySequence_le_one hvc
-  apply Exists.imp (fun e he => ?_) (hlim u M huM hiFamily hmFamily hz hdFamily)
-  refine ⟨(fun n => ⟨hiFamily n,hdFamily n,hmFamily n,huM n⟩),
+  clear hu hH hG hNfull hC hΔ hΔ1 hρ0 hdecay hscale hsmall hR
+  apply Exists.imp (fun e he => ?_) ((exists_limit_of_gevrey_family period (q := q) hq S hS.le D KG KL KQ hGq hLq hQq N R B.full K
+      viscositySequence viscositySequence_pos viscositySequence_le_one (viscositySequence_tendsto.cauchySeq : CauchySeq viscositySequence)) u M huM hD hE hz hA)
+  refine ⟨(fun n => ⟨hD n,hA n,hE n,huM n⟩),
     he.1,he.2.1,he.2.2.1,he.2.2.2,?_⟩
   intro P hPN hP t
-  have hconv : Filter.Tendsto (fun n =>
+  have hF : Tendsto (fun n =>
       (restrictOperator period (Nat.le_succ q)).compLeftContinuous ℝ (Icc (0 : ℝ) S) (u n))
-      Filter.atTop (𝓝 e) := by
-    simpa only [restrict_eq_truncate] using he.1
+      atTop (𝓝 e) := by
+    simpa [restrict_eq_truncate] using he.1
   exact ⟨energyNorm_path_limit_bound period (Nat.le_succ q) hN S R B.full.radius_pos
-      (K.operatorPath period) u e hconv (fun τ => 2*B.full.residual*Real.exp (3*C*τ.val))
-      (fun n τ => (heFamily n τ).1) P hPN hP t,
+      (K.operatorPath period) u e hF (fun τ => 2*B.full.residual*Real.exp (3*C*τ.val))
+      (fun n τ => (hB n τ).1) P hPN hP t,
     energyNorm_path_limit_bound period (Nat.le_succ q) hN S R B.full.radius_pos
-      (K.operatorPath period) u e hconv (fun _ => Δ/2)
-      (fun n τ => (heFamily n τ).2) P hPN hP t⟩
+      (K.operatorPath period) u e hF (fun _ => Δ/2)
+      (fun n τ => (hB n τ).2) P hPN hP t⟩
 
 end EulerDriftGevreyInviscidEnergyCompactness

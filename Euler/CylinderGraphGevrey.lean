@@ -82,23 +82,17 @@ theorem graph_evaluated_tensor_bound (k : ℝ) (m : Vector3) (C R : ℝ)
       (eLpNorm (fun x => iteratedFDeriv ℝ n f (graphMap k m x)) 2 volume).toReal ≤
         (Real.sqrt (2/P+2*P)*C*(1+R))*(4*R)^n*(n.factorial : ℝ)^2 := by
   let θ : Vector3 → AddCircle P := fun x => (k*inner ℝ m x : ℝ)
-  have hθ : Continuous θ := (AddCircle.continuous_mk' P).comp
-    (continuous_const.mul (continuous_const.inner continuous_id))
   obtain ⟨hg,hgNorm⟩ := jet_graph_memLp_and_bound P f hperiod hf n (hLp n) (hLp (n+1))
-    θ hθ (C*R^n*(n.factorial : ℝ)^2) (C*R^(n+1)*((n+1).factorial : ℝ)^2)
+    θ ((AddCircle.continuous_mk' P).comp
+        (continuous_const.mul (continuous_const.inner continuous_id)) : Continuous θ) (C*R^n*(n.factorial : ℝ)^2) (C*R^(n+1)*((n+1).factorial : ℝ)^2)
     (by positivity) (by positivity) (hn n) (hn (n+1))
-  have he : (fun x => jetSeries P f (x,θ x) n) =
-      fun x => iteratedFDeriv ℝ n f (graphMap k m x) :=
-    funext (fun x => jetSeries_cover P f hperiod n (graphMap k m x))
-  rw [he] at hg hgNorm
+  simp only [(funext (fun x => jetSeries_cover P f hperiod n (graphMap k m x)) : (fun x => jetSeries P f (x,θ x) n) = fun x => iteratedFDeriv ℝ n f (graphMap k m x))] at hg hgNorm
   refine ⟨hg,hgNorm.trans ?_⟩
-  have hfirst : C*R^n*(n.factorial : ℝ)^2 ≤ C*majorant (4*R) 0 n := by
-    simpa only [majorant,Nat.add_zero,mul_assoc] using mul_le_mul_of_nonneg_left
-      (majorant_radius_mono R (4*R) hR (by linarith) 0 n) hC
-  have hsecond : C*R^(n+1)*((n+1).factorial : ℝ)^2 ≤ C*R*majorant (4*R) 0 n := by
-    simpa only [majorant,mul_assoc] using mul_le_mul_of_nonneg_left
-      (majorant_one_le_radius_four R hR n) hC
-  exact (mul_le_mul_of_nonneg_left (add_le_add hfirst hsecond) (Real.sqrt_nonneg _)).trans_eq
+  exact (mul_le_mul_of_nonneg_left (add_le_add (show C*R^n*(n.factorial : ℝ)^2 ≤ C*majorant (4*R) 0 n by
+      simpa only [majorant,Nat.add_zero,mul_assoc] using mul_le_mul_of_nonneg_left
+        (majorant_radius_mono R (4*R) hR (by linarith) 0 n) hC) (show C*R^(n+1)*((n+1).factorial : ℝ)^2 ≤ C*R*majorant (4*R) 0 n by
+      simpa only [majorant,mul_assoc] using mul_le_mul_of_nonneg_left
+        (majorant_one_le_radius_four R hR n) hC)) (Real.sqrt_nonneg _)).trans_eq
     (by simp only [majorant,Nat.add_zero]; ring)
 
 include hperiod hf in
@@ -111,20 +105,16 @@ theorem graph_Lp_bound (k : ℝ) (m : Vector3) (C R : ℝ)
       (eLpNorm (iteratedFDeriv ℝ n (f ∘ graphMap k m)) 2 volume).toReal ≤
         (Real.sqrt (2/P+2*P)*C*(1+R))*(4*R*graphFactor k m)^n*(n.factorial : ℝ)^2 := by
   obtain ⟨hg,hgNorm⟩ := graph_evaluated_tensor_bound P f hperiod hf k m C R hC hR hLp hn n
-  have hm : AEStronglyMeasurable (iteratedFDeriv ℝ n (f ∘ graphMap k m)) volume :=
-    ((hf.comp (graphMap k m).contDiff).continuous_iteratedFDeriv (m := n) (by simp)).aestronglyMeasurable
   have hbound := norm_graph_derivative_le f hf k m n
   have hcomp : MemLp (iteratedFDeriv ℝ n (f ∘ graphMap k m)) 2 volume :=
-    hg.of_le_mul hm (Eventually.of_forall hbound)
-  have hnorm : (eLpNorm (iteratedFDeriv ℝ n (f ∘ graphMap k m)) 2 volume).toReal ≤
-      (graphFactor k m)^n*(eLpNorm (fun x => iteratedFDeriv ℝ n f (graphMap k m x)) 2 volume).toReal := by
-    have h : ‖hcomp.toLp _‖ ≤ (graphFactor k m)^n*‖hg.toLp _‖ := by
-      apply Lp.norm_le_mul_norm_of_ae_le_mul
-      filter_upwards [hcomp.coeFn_toLp,hg.coeFn_toLp] with x hx hy
-      rw [hx,hy]
-      exact hbound x
-    simpa only [Lp.norm_toLp] using h
-  refine ⟨hcomp,hnorm.trans ?_⟩
+    hg.of_le_mul (((hf.comp (graphMap k m).contDiff).continuous_iteratedFDeriv (m := n) (by simp)).aestronglyMeasurable : AEStronglyMeasurable (iteratedFDeriv ℝ n (f ∘ graphMap k m)) volume) (Eventually.of_forall hbound)
+  refine ⟨hcomp,(show (eLpNorm (iteratedFDeriv ℝ n (f ∘ graphMap k m)) 2 volume).toReal ≤
+      (graphFactor k m)^n*(eLpNorm (fun x => iteratedFDeriv ℝ n f (graphMap k m x)) 2 volume).toReal by
+      simpa only [Lp.norm_toLp] using (show ‖hcomp.toLp _‖ ≤ (graphFactor k m)^n*‖hg.toLp _‖ by
+          apply Lp.norm_le_mul_norm_of_ae_le_mul
+          filter_upwards [hcomp.coeFn_toLp,hg.coeFn_toLp] with x hx hy
+          rw [hx,hy]
+          exact hbound x)).trans ?_⟩
   exact (mul_le_mul_of_nonneg_left hgNorm (pow_nonneg (graphFactor_nonneg k m) n)).trans_eq
     (by rw [mul_pow]; ring)
 

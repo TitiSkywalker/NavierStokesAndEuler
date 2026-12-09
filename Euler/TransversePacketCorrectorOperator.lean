@@ -38,7 +38,7 @@ def rawPotential (P : ℝ) (A : VectorField) : VectorField := fun z =>
 def curlCorrector (P : ℝ) (A : VectorField) : VectorField := fun z =>
   EulerMeanBoundary.curlMatrix
     ((fderiv ℝ (fun y : LiftTangent => D.rawPotential P A (z.1,y)) z.2).comp
-      ((ContinuousLinearMap.inl ℝ Space ℝ).comp (D.FInv.field (D.clamp z.1) z.2.1)))
+      ((inl ℝ Space ℝ).comp (D.FInv.field (D.clamp z.1) z.2.1)))
 
 end Data
 
@@ -48,24 +48,21 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
 
-theorem rawPotential_eq (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem rawPotential_eq (t : Icc (0 : ℝ) D.T) x θ :
     D.rawPotential P (G.vector I) (t,(x,θ)) =
       pointField P (G.potentialPath I) (G.potentialPath_orbit I) t (x,(θ : AddCircle P)) := by
-  have he : (fun s : ℝ => G.vector I (t,(x,s))) = fun s : ℝ =>
-      pointField P (G.fullVelocityPath I) (G.velocityPath_orbit I) t (x,(s : AddCircle P)) :=
-    funext (fun s => (G.vectorField I).raw_eq t x s)
-  rw [Data.rawPotential, Data.clamp_coe, he]
+  rw [Data.rawPotential, Data.clamp_coe, (funext ((G.vectorField I).raw_eq t x ·) : (fun s => G.vector I (t,(x,s))) = fun s : ℝ =>
+      pointField P (G.fullVelocityPath I) (G.velocityPath_orbit I) t (x,(s : AddCircle P)))]
   exact (EulerCylinderPotential.potentialField_source_formula P D.potentialCoefficientPath
     D.potentialCoefficientPath_orbit (G.fullVelocityPath I) (G.velocityPath_orbit I)
     (G.fullVelocityPath_mean_zero I) (fun t x => D.normal.field t x)
     (potentialCoefficient_apply D.normal D.normalLower D.normalLower_pos D.normal_lower) t x θ).symm
 
-theorem curlCorrector_eq (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem curlCorrector_eq (t : Icc (0 : ℝ) D.T) x θ :
     D.curlCorrector P (G.vector I) (t,(x,θ)) = G.corrector I (t,(x,θ)) := by
-  have he : (fun y : LiftTangent => D.rawPotential P (G.vector I) (t,y)) =
-      fun y : LiftTangent => pointField P (G.potentialPath I) (G.potentialPath_orbit I)
-        t (y.1,(y.2 : AddCircle P)) := funext (fun y => G.rawPotential_eq I t y.1 y.2)
-  rw [Data.curlCorrector, Data.clamp_coe, he, coverField_fderiv, G.corrector_formula I t x θ]
+  rw [Data.curlCorrector, Data.clamp_coe, (funext (fun y => G.rawPotential_eq I t y.1 y.2) : (fun y => D.rawPotential P (G.vector I) (t,y)) =
+      fun y => pointField P (G.potentialPath I) (G.potentialPath_orbit I)
+        t (y.1,(y.2 : AddCircle P))), coverField_fderiv, G.corrector_formula I t x θ]
 
 /-- The literal recursion operator has the already-constructed continuous L² witness. -/
 def curlCorrectorField : Field P D.T (D.curlCorrector P (G.vector I)) where

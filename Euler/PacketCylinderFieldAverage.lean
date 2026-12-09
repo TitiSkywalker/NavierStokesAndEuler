@@ -36,12 +36,11 @@ def angleMean (G : Field P T raw) : Field P T (EulerPacketProfileRecursion.angle
     (fun t x => rawMean P (pointField P G.path G.orbit t) x.1)
     (fun t => (rawMean_continuous P (sobolevPath P 3 G.path G.orbit t)
       (pointField P G.path G.orbit t) (smoothField_continuous P _ (pointField_smooth P G.path G.orbit t))
-      (by simpa only [sobolevPath_value] using pointField_ae P G.path G.orbit t)).comp continuous_fst)
+      (by simpa [sobolevPath_value] using pointField_ae P G.path G.orbit t)).comp continuous_fst)
     (fun t => by
-      have h := average_ae_rawMean P (sobolevPath P 3 G.path G.orbit t)
-        (pointField P G.path G.orbit t) (smoothField_continuous P _ (pointField_smooth P G.path G.orbit t))
-        (by simpa only [sobolevPath_value] using pointField_ae P G.path G.orbit t)
-      simpa only [sobolevPath_value,pathAverage_apply] using h)
+      simpa [sobolevPath_value,pathAverage_apply] using (average_ae_rawMean P (sobolevPath P 3 G.path G.orbit t)
+          (pointField P G.path G.orbit t) (smoothField_continuous P _ (pointField_smooth P G.path G.orbit t))
+          (by simpa [sobolevPath_value] using pointField_ae P G.path G.orbit t)))
     (fun t x θ => by
       change P⁻¹ • (∫ s in (0 : ℝ)..P, raw (t,(x,s))) =
         P⁻¹ • (∫ s in (0 : ℝ)..P, pointField P G.path G.orbit t (x,(s : AddCircle P)))

@@ -184,22 +184,19 @@ theorem taylor_bound (A : SpatialFamily K V) (a b : Space) :
   intro t
   change ‖A.field b t-A.field a t-A.derivativeField a t (b-a)‖ ≤ _
   rw [A.derivativeField_eq]
-  have hD (x : Space) : ‖fderiv ℝ (fderiv ℝ (fun y => A.field y t)) x‖ ≤ A.bound 2 := by
-    simpa only [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv] using A.bounded 2 x t
-  have h := EulerMeanBoundary.norm_linearization_remainder_le
-    (fun x => A.field x t) (A.smooth t) (A.bound 2) (A.bound_nonneg 2) hD a (b-a)
-  simpa only [add_sub_cancel] using h
+  simpa only [add_sub_cancel] using (EulerMeanBoundary.norm_linearization_remainder_le
+      (fun x => A.field x t) (A.smooth t) (A.bound 2) (A.bound_nonneg 2) (fun (x : Space) ↦ show ‖fderiv ℝ (fderiv ℝ (fun y => A.field y t)) x‖ ≤ A.bound 2 by simpa only [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv] using A.bounded 2 x t) a (b-a))
 
 /-- Genuine differentiability in the uniform path norm, from the pointwise Taylor estimate. -/
 theorem hasFDerivAt_field (A : SpatialFamily K V) (a : Space) :
     HasFDerivAt A.field (derivativeMap (A.derivative.field a)) a := by
-  apply hasFDerivAt_iff_tendsto.mpr
-  apply squeeze_zero (fun b => mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (norm_nonneg _))
+  apply hasFDerivAt_iff_tendsto.2
+  apply squeeze_zero (fun b => mul_nonneg (inv_nonneg.2 (norm_nonneg _)) (norm_nonneg _))
     (g := fun b : Space => A.bound 2*‖b-a‖)
   · intro b
     calc
       _ ≤ ‖b-a‖⁻¹*(A.bound 2*‖b-a‖^2) := mul_le_mul_of_nonneg_left
-        (A.taylor_bound a b) (inv_nonneg.mpr (norm_nonneg _))
+        (A.taylor_bound a b) (inv_nonneg.2 (norm_nonneg _))
       _ = A.bound 2*‖b-a‖ := by
         by_cases h : ‖b-a‖ = 0
         · simp only [h, inv_zero, zero_mul, mul_zero]
@@ -217,7 +214,7 @@ theorem contDiff_field_aux (n : ℕ) :
   induction n with
   | zero =>
     intro V _ _ A
-    exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
+    exact contDiff_zero.2 (continuous_iff_continuousAt.2
       (fun a => (A.hasFDerivAt_field a).continuousAt))
   | succ n ih =>
     intro V _ _ A
@@ -229,8 +226,7 @@ theorem contDiff_field_aux (n : ℕ) :
       (derivativeBundling (K := K) (V := V))).comp (ih (Space →L[ℝ] V) A.derivative)
 
 /-- All ordinary pointwise derivatives produce genuine uniform-path smoothness. -/
-theorem contDiff_field (A : SpatialFamily K V) : ContDiff ℝ ∞ A.field :=
-  contDiff_infty.mpr (fun n => contDiff_field_aux n V A)
+theorem contDiff_field (A : SpatialFamily K V) : ContDiff ℝ ∞ A.field := by simp [contDiff_infty, contDiff_field_aux]
 
 private theorem norm_iteratedFDeriv_field_aux (n : ℕ) :
     ∀ (V : Type v) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SpatialFamily K V) (a : Space),
@@ -245,11 +241,10 @@ private theorem norm_iteratedFDeriv_field_aux (n : ℕ) :
   | succ n ih =>
     intro V _ _ A a
     rw [← norm_iteratedFDeriv_fderiv, A.fderiv_field]
-    have h := ContinuousLinearMap.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := Space)
-      (F := C(K,Space →L[ℝ] V)) (G := Space →L[ℝ] C(K,V))
-      (derivativeBundling (K := K) (V := V))
-      (A.derivative.contDiff_field.contDiffAt (x := a)) (n := n) (by simp)
-    exact h.trans ((mul_le_mul_of_nonneg_right
+    exact (ContinuousLinearMap.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := Space)
+        (F := C(K,Space →L[ℝ] V)) (G := Space →L[ℝ] C(K,V))
+        (derivativeBundling (K := K) (V := V))
+        (A.derivative.contDiff_field.contDiffAt (x := a)) (n := n) (by simp)).trans ((mul_le_mul_of_nonneg_right
       (derivativeBundling_norm_le_one (K := K) (V := V)) (norm_nonneg _)).trans
       (by simpa only [one_mul, derivative_bound] using ih (Space →L[ℝ] V) A.derivative a))
 

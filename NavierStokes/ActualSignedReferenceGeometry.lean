@@ -46,23 +46,23 @@ theorem singleton_index_eq (f : DependentSignedPhysicalFamily.Family)
   apply ActualSignedExterior.nativeLabel_ext
   exact f.singleton_label_val L K
 
-theorem reband_exponent {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    {P : PhysicalSignedWave.PrimaryData U} {n m : ℕ} (he : n = m)
-    (V : P.Views n) (s : V.StateData) :
+theorem reband_exponent {U}
+    {P : PhysicalSignedWave.PrimaryData U} {n m} (he : n = m)
+    (V : P.Views n) s :
     (ActualSignedExterior.rebandPayload he V s).1.exponent = V.exponent := by
   cases he
   rfl
 
-theorem reband_scale {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    {P : PhysicalSignedWave.PrimaryData U} {n m : ℕ} (he : n = m)
-    (V : P.Views n) (s : V.StateData) :
+theorem reband_scale {U}
+    {P : PhysicalSignedWave.PrimaryData U} {n m} (he : n = m)
+    (V : P.Views n) s :
     (ActualSignedExterior.rebandPayload he V s).1.referenceScale = V.referenceScale := by
   cases he
   rfl
 
-theorem reband_cover {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    {P : PhysicalSignedWave.PrimaryData U} {n m : ℕ} (he : n = m)
-    (V : P.Views n) (s : V.StateData) :
+theorem reband_cover {U}
+    {P : PhysicalSignedWave.PrimaryData U} {n m} (he : n = m)
+    (V : P.Views n) s :
     (ActualSignedExterior.rebandPayload he V s).1.referenceCover = V.referenceCover := by
   cases he
   rfl
@@ -107,7 +107,7 @@ noncomputable def singletonGeometryOfAngular
       (ActualSignedPhysicalBinding.primary (ActualSignedExterior.actualLabel L)).strip
       (ActualSignedPhysicalBinding.primary (ActualSignedExterior.actualLabel L)).directions
       L.val.1 h (ChartScales.Q L.val.1) (ChartScales.nativeIndex h L.val.1)
-    simpa only [ActualSignedExterior.actualLabel_reference L] using
+    simpa [ActualSignedExterior.actualLabel_reference L] using
       ActualSignedPhysicalBinding.primary_chart (ActualSignedExterior.actualLabel L) L.val.1
   exponent K := by
     rw [singleton_index_eq (ActualSignedExterior.family s) L K]
@@ -141,7 +141,7 @@ noncomputable def singletonGeometry (P : SignedStressPrimitive.Patch)
       ((ActualSignedExterior.family (fun l : Label B N0 =>
         ActualSignedPhysicalBinding.nativeStateData l P u H hp)).singleton L) :=
   singletonGeometryOfAngular _
-    (fun l => ActualSignedPhysicalBinding.primaryAngular l P u H hp) L
+    (ActualSignedPhysicalBinding.primaryAngular · P u H hp) L
 
 /-- Original-label form, suitable for the per-label current-chart
 coherence theorems. -/

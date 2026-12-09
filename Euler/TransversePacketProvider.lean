@@ -66,10 +66,9 @@ def scalar : ScalarField := fun z =>
 theorem vector_hasDerivWithinAt (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
     HasDerivWithinAt (fun r => G.vector I (r,(x,θ))) (G.vectorDerivative I (t,(x,θ)))
       (Icc (0 : ℝ) D.T) t := by
-  have h := field_hasDerivWithinAt P D.support D.support_measurable D.support_compact D.T D.T_pos.le
-    D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
-    G.path_orbit I.orbit D.frame_derivative t (x,(θ : AddCircle P))
-  simpa only [vector,vectorDerivative,Data.clamp,projIcc_of_mem D.T_pos.le t.property] using h
+  simpa only [vector,vectorDerivative,Data.clamp,projIcc_of_mem D.T_pos.le t.property] using (field_hasDerivWithinAt P D.support D.support_measurable D.support_compact D.T D.T_pos.le
+      D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
+      G.path_orbit I.orbit D.frame_derivative t (x,(θ : AddCircle P)))
 
 /-- The literal transverse equation, including its constructed angular pressure. -/
 theorem equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
@@ -90,33 +89,28 @@ theorem vector_tangent (t : ℝ) (x : Space) (θ : ℝ) :
 
 theorem vector_mean_zero (t : ℝ) (x : Space) :
     (∫ θ in (0 : ℝ)..P, G.vector I (t,(x,θ))) = 0 := by
-  have hz := EulerSourceCylinderEquation.velocity_average_zero P D.support D.support_measurable
-    D.T D.T_pos.le D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower
-    G.path I.value G.mean_zero I.mean_zero (D.clamp t)
   exact (pointField_mean_zero_iff P
     (includePath P D.support D.support_measurable (G.velocityPath I))
-    (G.velocityPath_orbit I) (D.clamp t)).mp hz x
+    (G.velocityPath_orbit I) (D.clamp t)).1 (EulerSourceCylinderEquation.velocity_average_zero P D.support D.support_measurable
+        D.T D.T_pos.le D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower
+        G.path I.value G.mean_zero I.mean_zero (D.clamp t)) x
 
 theorem vector_spatial_smooth (t : ℝ) :
     ContDiff ℝ ∞ (fun y : Space × ℝ => G.vector I (t,y)) := by
-  have h := field_smooth P D.support D.support_measurable D.support_compact D.T D.T_pos.le
+  convert (field_smooth P D.support D.support_measurable D.support_compact D.T D.T_pos.le
       D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
-      G.path_orbit I.orbit (D.clamp t) 0
-  convert h using 1
-  first
-    | rfl
-    | (funext y; simp only [vector,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add])
+      G.path_orbit I.orbit (D.clamp t) 0) using 1
+  funext y
+  simp only [vector,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add]
 
 theorem scalar_spatial_smooth (t : ℝ) :
     ContDiff ℝ ∞ (fun y : Space × ℝ => G.scalar I (t,y)) := by
-  have h := pressureField_smooth P D.support D.support_measurable D.support_compact D.T D.T_pos.le
+  convert (pressureField_smooth P D.support D.support_measurable D.support_compact D.T D.T_pos.le
       D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
       G.path_orbit I.orbit D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-      G.mean_zero I.mean_zero (D.clamp t) 0
-  convert h using 1
-  first
-    | rfl
-    | (funext y; simp only [scalar,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add])
+      G.mean_zero I.mean_zero (D.clamp t) 0) using 1
+  funext y
+  simp only [scalar,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add]
 
 theorem vector_zero_outside (t : ℝ) (x : Space) (hx : x ∉ D.support) (θ : ℝ) :
     G.vector I (t,(x,θ)) = 0 := by

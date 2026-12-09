@@ -65,16 +65,16 @@ def velocityRepresentative (u : TimeLp T E) (p : ℝ → U) : ℝ → U :=
     (p t - extendPath T hT (mixedPath T Q Q₁) t
       (coordinatePrimitive T hT Q c hc hQ u t))
 
-variable (hd : ∀ t : Icc (0 : ℝ) T,
+variable (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-  (hd₁ : ∀ t : Icc (0 : ℝ) T,
+  (hd₁ : ∀ t,
     HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
 
 include hd in
 /-- The inverse momentum formula recovers the existing coordinate derivative
 as an equality of genuine Bochner fields. -/
-theorem coordinateDerivative_eq_inverse_momentum (u : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t) :
+theorem coordinateDerivative_eq_inverse_momentum u
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t) :
     coordinateDerivative T hT Q Q₁ c hc hQ u =
       timeMultiplier T hT (gramInversePath T Q c hc hQ)
         (momentum T hT Q u - timeMultiplier T hT (mixedPath T Q Q₁)
@@ -99,7 +99,7 @@ theorem coordinateDerivative_eq_inverse_momentum (u : TimeLp T E)
 
 /-- The momentum reconstruction is a pointwise identity at every real time;
 clamping preserves the actual Gram inverse identities. -/
-theorem velocityRepresentative_momentum (u : TimeLp T E) (p : ℝ → U) (t : ℝ) :
+theorem velocityRepresentative_momentum u p t :
     extendPath T hT (gramPath T Q) t (velocityRepresentative T hT Q Q₁ c hc hQ u p t) +
       extendPath T hT (mixedPath T Q Q₁) t (coordinatePrimitive T hT Q c hc hQ u t) = p t := by
   change gram (Q (projIcc 0 T hT t))
@@ -112,9 +112,9 @@ include hd hd₁ in
 /-- Actual H¹ regularity of the coordinate velocity follows from actual H¹
 momentum and the coefficient bounds. -/
 theorem velocityRepresentative_h1
-    (H : C(Icc (0 : ℝ) T, E →L[ℝ] E)) (u f : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t)
-    (p : ℝ → U) (hpAC : AbsolutelyContinuousOnInterval p 0 T)
+    H u f
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t)
+    p (hpAC : AbsolutelyContinuousOnInterval p 0 T)
     (hp : (momentum T hT Q u : ℝ → U) =ᵐ[timeMeasure T] p)
     (hpder : ∀ᵐ t ∂timeMeasure T, HasDerivAt p (momentumForcing T hT Q Q₁ H u f t) t) :
     AbsolutelyContinuousOnInterval (velocityRepresentative T hT Q Q₁ c hc hQ u p) 0 T ∧
@@ -138,32 +138,29 @@ theorem velocityRepresentative_h1
   let r := momentum T hT Q u - timeMultiplier T hT C ξ
   let r₁ := momentumForcing T hT Q Q₁ H u f - fieldProductDerivative T hT C C₁ ξ v
   let rPath := fun t => p t - extendPath T hT C t (coordinatePrimitive T hT Q c hc hQ u t)
-  have hr : (r : ℝ → U) =ᵐ[timeMeasure T] rPath := by
-    filter_upwards [Lp.coeFn_sub (momentum T hT Q u) (timeMultiplier T hT C ξ), hp, hC.2.1]
-      with t hsub hpt hCt
-    exact hsub.trans (congrArg₂ (fun a b : U => a - b) hpt hCt)
-  have hrder : ∀ᵐ t ∂timeMeasure T, HasDerivAt rPath (r₁ t) t := by
-    filter_upwards [hpder, hC.2.2,
-      Lp.coeFn_sub (momentumForcing T hT Q Q₁ H u f) (fieldProductDerivative T hT C C₁ ξ v)]
-      with t hpt hCt hsub
-    rw [hsub]
-    exact hpt.sub hCt
   have hB := fieldProduct_h1 T hT B B₁
     (gramInversePath_hasDerivWithinAt T Q Q₁ c hc hQ hT hd) r r₁ rPath
-    (hpAC.sub hC.1) hr hrder
+    (hpAC.sub hC.1) (show (r : ℝ → U) =ᵐ[timeMeasure T] rPath by
+        filter_upwards [Lp.coeFn_sub (momentum T hT Q u) (timeMultiplier T hT C ξ), hp, hC.2.1]
+          with t hA hpt hCt
+        exact hA.trans (congrArg₂ (fun a b => a - b) hpt hCt)) (show ∀ᵐ t ∂timeMeasure T, HasDerivAt rPath (r₁ t) t by
+        filter_upwards [hpder, hC.2.2,
+          Lp.coeFn_sub (momentumForcing T hT Q Q₁ H u f) (fieldProductDerivative T hT C C₁ ξ v)]
+          with t hpt hCt hA
+        rw [hA]
+        exact hpt.sub hCt)
   refine ⟨hB.1, ?_, hB.2.2⟩
-  have heq := coordinateDerivative_eq_inverse_momentum T hT Q Q₁ c hc hQ hd u huRange
-  rw [heq]
+  rw [(coordinateDerivative_eq_inverse_momentum T hT Q Q₁ c hc hQ hd u huRange)]
   exact hB.2.1
 
 include hd hd₁ in
 /-- Differentiating the actual momentum identity gives exactly the projected
 strong equation; the sole potential cancellation is the prescribed frame ODE. -/
 theorem velocityRepresentative_projected_equation
-    (H : C(Icc (0 : ℝ) T, E →L[ℝ] E)) (u f : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t)
+    H u f
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t)
     (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
-    (p : ℝ → U) (hpAC : AbsolutelyContinuousOnInterval p 0 T)
+    p (hpAC : AbsolutelyContinuousOnInterval p 0 T)
     (hp : (momentum T hT Q u : ℝ → U) =ᵐ[timeMeasure T] p)
     (hpder : ∀ᵐ t ∂timeMeasure T, HasDerivAt p (momentumForcing T hT Q Q₁ H u f t) t) :
     ∀ᵐ t ∂timeMeasure T,
@@ -172,25 +169,19 @@ theorem velocityRepresentative_projected_equation
           (f t - (2 : ℝ) • extendPath T hT Q₁ t
             (coordinateDerivative T hT Q Q₁ c hc hQ u t)) := by
   have hV := velocityRepresentative_h1 T hT Q Q₁ Q₂ c hc hQ hd hd₁ H u f huRange p hpAC hp hpder
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Icc (0 : ℝ) T :=
-    ae_restrict_mem measurableSet_Icc
-  have hG := operatorPath_hasDerivAt_ae T hT (gramPath T Q) (gramDerivativePath T Q Q₁)
-    (gramPath_hasDerivWithinAt T Q Q₁ hT hd)
-  have hC := operatorPath_hasDerivAt_ae T hT (mixedPath T Q Q₁) (mixedDerivativePath T Q Q₁ Q₂)
-    (mixedPath_hasDerivWithinAt T Q Q₁ Q₂ hT hd hd₁)
-  filter_upwards [hmem, hG, hC, hV.2.1, hV.2.2,
+  filter_upwards [(ae_restrict_mem measurableSet_Icc : ∀ᵐ t ∂timeMeasure T, t ∈ Icc (0 : ℝ) T), (operatorPath_hasDerivAt_ae T hT (gramPath T Q) (gramDerivativePath T Q Q₁)
+      (gramPath_hasDerivWithinAt T Q Q₁ hT hd)), (operatorPath_hasDerivAt_ae T hT (mixedPath T Q Q₁) (mixedDerivativePath T Q Q₁ Q₂)
+      (mixedPath_hasDerivWithinAt T Q Q₁ Q₂ hT hd hd₁)), hV.2.1, hV.2.2,
     coordinatePrimitive_hasDerivAt_ae T hT Q Q₁ c hc hQ hd u,
     hpder, momentumForcing_ae T hT Q Q₁ H u f,
     coordinateDerivative_reconstruct_ae_of_range T hT Q Q₁ c hc hQ hd u huRange]
-    with t ht hGt hCt hvt hvdt hξt hpt hft hut
-  have hbalanceDer := (hGt.clm_apply hvdt).add (hCt.clm_apply hξt)
-  have hbalance := hpt.unique (hbalanceDer.congr_of_eventuallyEq
+    with t ht hGt hCt hvt hB hξt hpt hft hut
+  have hA := hpt.unique (((hGt.clm_apply hB).add (hCt.clm_apply hξt)).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun s =>
       (velocityRepresentative_momentum T hT Q Q₁ c hc hQ u p s).symm))
-  rw [hft, ← hvt] at hbalance
-  have hη := coordinatePrimitive_reconstruct_of_range T hT Q c hc hQ u huRange ⟨t, ht⟩
-  rw [← hη] at hbalance
-  simp only [extendPath, projIcc_of_mem hT ht] at hbalance hut ⊢
+  rw [hft, ← hvt] at hA
+  rw [← (coordinatePrimitive_reconstruct_of_range T hT Q c hc hQ u huRange ⟨t, ht⟩)] at hA
+  simp only [extendPath, projIcc_of_mem hT ht] at hA hut ⊢
   exact projected_equation_of_momentum_balance (Q ⟨t, ht⟩) (Q₁ ⟨t, ht⟩) (Q₂ ⟨t, ht⟩)
     (H ⟨t, ht⟩) (coordinatePrimitive T hT Q c hc hQ u t)
     (coordinateDerivative T hT Q Q₁ c hc hQ u t)
@@ -205,21 +196,21 @@ theorem velocityRepresentative_projected_equation
           (Q ⟨t, ht⟩).adjoint.comp (Q₂ ⟨t, ht⟩))
           (coordinatePrimitive T hT Q c hc hQ u t) +
         (Q ⟨t, ht⟩).adjoint ((Q₁ ⟨t, ht⟩)
-          (coordinateDerivative T hT Q Q₁ c hc hQ u t))) at hbalance
-      simpa only [add_assoc] using hbalance)
+          (coordinateDerivative T hT Q Q₁ c hc hQ u t))) at hA
+      simpa only [add_assoc] using hA)
 
 include hd hd₁ in
 /-- A general moving-frame weak solution has genuine H² coordinates and the
 literal strong projected evolution. The hypotheses concern only the original
 weak equation and the prescribed coefficient frame. -/
 theorem exists_strong_of_weak_momentum (hTpos : 0 < T)
-    (H : C(Icc (0 : ℝ) T, E →L[ℝ] E)) (u f : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = realPrimitive T u t)
+    H u f
+    (huRange : ∀ t, ∃ x, Q t x = realPrimitive T u t)
     (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
-    (hweak : ∀ v : TimeLp T U, initialTrace T hT v = 0 →
+    (hweak : ∀ v, initialTrace T hT v = 0 →
       ⟪momentum T hT Q u, v⟫_ℝ =
         -⟪momentumForcing T hT Q Q₁ H u f, primitiveTimeLp T hT v⟫_ℝ) :
-    ∃ v : ℝ → U,
+    ∃ v,
       AbsolutelyContinuousOnInterval (coordinatePrimitive T hT Q c hc hQ u) 0 T ∧
       AbsolutelyContinuousOnInterval v 0 T ∧
       (coordinateDerivative T hT Q Q₁ c hc hQ u : ℝ → U) =ᵐ[timeMeasure T] v ∧
@@ -229,9 +220,9 @@ theorem exists_strong_of_weak_momentum (hTpos : 0 < T)
       ∀ᵐ t ∂timeMeasure T,
         gram (extendPath T hT Q t) (coordinateSecondDerivative T hT Q Q₁ Q₂ c hc hQ H u f t) =
           (extendPath T hT Q t).adjoint (f t - (2 : ℝ) • extendPath T hT Q₁ t (v t)) := by
-  obtain ⟨p, hpAC, hp, hpder⟩ := exists_ac_representative_of_weak T hTpos
+  obtain ⟨p, hB, hp, hA⟩ := exists_ac_representative_of_weak T hTpos
     (momentum T hT Q u) (momentumForcing T hT Q Q₁ H u f) hweak
-  have hV := velocityRepresentative_h1 T hT Q Q₁ Q₂ c hc hQ hd hd₁ H u f huRange p hpAC hp hpder
+  have hV := velocityRepresentative_h1 T hT Q Q₁ Q₂ c hc hQ hd hd₁ H u f huRange p hB hp hA
   refine ⟨velocityRepresentative T hT Q Q₁ c hc hQ u p,
     coordinatePrimitive_absolutelyContinuous T hT Q Q₁ c hc hQ hd u,
     hV.1, hV.2.1, ?_, hV.2.2, ?_⟩
@@ -240,7 +231,7 @@ theorem exists_strong_of_weak_momentum (hTpos : 0 < T)
     rw [← hvt]
     exact hdt
   · filter_upwards [velocityRepresentative_projected_equation T hT Q Q₁ Q₂ c hc hQ hd hd₁
-      H u f huRange hframe p hpAC hp hpder, hV.2.1] with t he ht
+      H u f huRange hframe p hB hp hA, hV.2.1] with t he ht
     rw [← ht]
     exact he
 

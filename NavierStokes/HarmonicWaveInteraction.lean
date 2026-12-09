@@ -34,6 +34,7 @@ public import Init.Omega.Logic
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Complex
 
 @[expose] public section
 
@@ -72,17 +73,17 @@ noncomputable def pullbackStrip (s : StripData D) (L : E →L[ℝ] D) : StripDat
   zeta_smooth := s.zeta_smooth.comp L.contDiff.contDiffOn (fun _ hx => hx)
   zeta_nonneg := fun x hx => s.zeta_nonneg (L x) hx
 
-theorem norm_jet_comp_linear {f : D → F} {U : Set D} (hU : IsOpen U)
-    (hf : ContDiffOn ℝ ∞ f U) (L : E →L[ℝ] D) {x : E} (hx : L x ∈ U) (m : ℕ) :
+theorem norm_jet_comp_linear {f : D → F} {U} (hU : IsOpen U)
+    (hf : ContDiffOn ℝ ∞ f U) (L : E →L[ℝ] D) {x} (hx : L x ∈ U) m :
     ‖iteratedFDeriv ℝ m (f ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ m f (L x)‖ * ‖L‖ ^ m := by
-  have hpre := hU.preimage L.continuous
-  have he := L.iteratedFDerivWithin_comp_right hf hU.uniqueDiffOn hpre.uniqueDiffOn hx
-    (i := m) (show (m : WithTop ℕ∞) ≤ ∞ from WithTop.coe_le_coe.mpr le_top)
-  rw [iteratedFDerivWithin_of_isOpen m hpre hx, iteratedFDerivWithin_of_isOpen m hU hx] at he
+  have hA := hU.preimage L.continuous
+  have he := L.iteratedFDerivWithin_comp_right hf hU.uniqueDiffOn hA.uniqueDiffOn hx
+    (i := m) (show (m : WithTop ℕ∞) ≤ ∞ from WithTop.coe_le_coe.2 le_top)
+  rw [iteratedFDerivWithin_of_isOpen m hA hx, iteratedFDerivWithin_of_isOpen m hU hx] at he
   rw [he]
   simpa using (iteratedFDeriv ℝ m f (L x)).norm_compContinuousLinearMap_le (fun _ => L)
 
-theorem class_pullback {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {f : ℕ → D → F}
+theorem class_pullback {s} {w} {α} {f : ℕ → D → F}
     (hf : MemClass s w α f) (L : E →L[ℝ] D) (hL : ‖L‖ ≤ 1) :
     MemClass (pullbackStrip s L) (fun n x => w n (L x)) α (fun n x => f n (L x)) := by
   refine ⟨fun n x hx => hf.weight_nonneg n (L x) hx,
@@ -91,9 +92,7 @@ theorem class_pullback {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {f :
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   refine ⟨C, hC, p, ?_⟩
   intro n x hx j hj
-  have hc := norm_jet_comp_linear s.isOpen_domain (hf.smooth n) L hx j
-  have hpow : ‖L‖ ^ j ≤ 1 := pow_le_one₀ (norm_nonneg L) hL
-  exact (hc.trans (mul_le_of_le_one_right (norm_nonneg _) hpow)).trans (hb n (L x) hx j hj)
+  exact ((norm_jet_comp_linear s.isOpen_domain (hf.smooth n) L hx j).trans (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg L) hL : ‖L‖ ^ j ≤ 1))).trans (hb n (L x) hx j hj)
 
 noncomputable def projection : D × ℝ →L[ℝ] D := ContinuousLinearMap.fst ℝ D ℝ
 noncomputable def inclusion : D →L[ℝ] D × ℝ :=
@@ -103,7 +102,7 @@ theorem projection_norm : ‖projection (D := D)‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
   intro x
   change ‖x.1‖ ≤ 1 * ‖x‖
-  simpa only [one_mul] using norm_fst_le x
+  simpa [one_mul] using norm_fst_le x
 
 theorem inclusion_norm : ‖inclusion (D := D)‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
@@ -112,19 +111,18 @@ theorem inclusion_norm : ‖inclusion (D := D)‖ ≤ 1 := by
 
 noncomputable def productStrip (s : StripData D) : StripData (D × ℝ) := pullbackStrip s projection
 
-theorem class_lift {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {f : ℕ → D → F}
+theorem class_lift {s} {w} {α} {f : ℕ → D → F}
     (hf : MemClass s w α f) :
     MemClass (productStrip s) (fun n p => w n p.1) α (fun n p => f n p.1) :=
   class_pullback hf projection projection_norm
 
-theorem class_slice {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {f : ℕ → D × ℝ → F}
+theorem class_slice {s} {w} {α} {f : ℕ → D × ℝ → F}
     (hf : MemClass (productStrip s) (fun n p => w n p.1) α f) :
     MemClass s w α (fun n x => f n (x, 0)) := by
   have hh := class_pullback hf inclusion inclusion_norm
-  have he : pullbackStrip (productStrip s) (inclusion (D := D)) = s := by
-    cases s
-    rfl
-  rw [he] at hh
+  rw [(show pullbackStrip (productStrip s) (inclusion (D := D)) = s by
+      cases s
+      rfl)] at hh
   exact hh
 
 noncomputable def liftedGeometry {s : StripData D} {κ : ℝ} (G : Geometry s κ) :
@@ -146,119 +144,108 @@ noncomputable def amplitude (b : CorrectionState.HarmonicBlock D) (j : ℤ)
 
 noncomputable def singleMode (b : CorrectionState.HarmonicBlock D) (j : ℤ)
     (n : ℕ) (p : D × ℝ) : ComplexVector :=
-  HarmonicResidual.vectorField (fun i => AddMonoidAlgebra.single j (fun x => amplitude b j n x i))
+  HarmonicResidual.vectorField (fun i => AddMonoidAlgebra.single j (amplitude b j n · i))
     (b.frequency n) (b.phase n) (b.angularFrequency n) p
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem singleMode_eq (b : CorrectionState.HarmonicBlock D) (j : ℤ) (n : ℕ)
+theorem singleMode_eq (b : CorrectionState.HarmonicBlock D) j n
     (hk : b.frequency n ≠ 0) :
     singleMode b j n = vectorMode (b.frequency n * (j : ℝ)) (fullPhase b n)
-      (fun p => amplitude b j n p.1) := by
+      (amplitude b j n ·.1) := by
   ext p i
   simp only [singleMode, HarmonicResidual.vectorField, field, evaluate_single,
     vectorMode, mode, character, carrier, phaseFactor, fullPhase]
   congr 1
   congr 1
-  have hkc : (b.frequency n : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk
+  have hkc : (b.frequency n : ℂ) ≠ 0 := ofReal_ne_zero.2 hk
   push_cast
   field_simp
 
 /-- The primitive divergence condition is imposed on each actual harmonic field. -/
 def ModeSolenoidal (s : StripData D) (c : CorrectionState.Context D)
     (b : CorrectionState.HarmonicBlock D) : Prop :=
-  ∀ j : ℤ, j ≠ 0 → ∀ n p, p.1 ∈ s.domain →
-    cylindricalDivergence (fun q => c.operators.radius q.1)
+  ∀ j, j ≠ 0 → ∀ n p, p.1 ∈ s.domain →
+    cylindricalDivergence (c.operators.radius ·.1)
       (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).radial)
       HarmonicResidual.angularDirection
       (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).axial)
       (singleMode b j n) p = 0
 
-theorem lifted_amplitude_angularIndependent {s : StripData D} {κ α : ℝ} {P : ℕ → D → ℝ}
+theorem lifted_amplitude_angularIndependent {s} {κ α} {P}
     (G : Geometry s κ) {b : CorrectionState.HarmonicBlock D} (hb : b.WaveBounds s P α)
-    {j : ℤ} (hj : j ≠ 0) :
+    {j} (hj : j ≠ 0) :
     AngularIndependent (liftedGeometry G) (fun n p => amplitude b j n p.1) := by
   intro n i p hp
   rcases p with ⟨x, θ⟩
-  have hs := class_lift (blockAmplitude_class hb hj i)
-  have hd := ((hs.smooth n).contDiffAt ((productStrip s).isOpen_domain.mem_nhds hp)).differentiableAt (by simp)
-  change DifferentiableAt ℝ (fun q : D × ℝ => amplitude b j n q.1 i) (x, θ) at hd
-  change along HarmonicResidual.angularDirection (fun q => amplitude b j n q.1 i) (x, θ) = 0
+  have hd := (((class_lift (blockAmplitude_class hb hj i)).smooth n).contDiffAt ((productStrip s).isOpen_domain.mem_nhds hp)).differentiableAt (by simp)
+  change DifferentiableAt ℝ (fun q => amplitude b j n q.1 i) (x, θ) at hd
+  change along HarmonicResidual.angularDirection (amplitude b j n ·.1 i) (x, θ) = 0
   rw [HarmonicResidual.along_angularDirection hd]
   simp
 
-theorem along_fst (V : D → D) {f : D → F} {p : D × ℝ}
+theorem along_fst V {f : D → F} {p}
     (hf : DifferentiableAt ℝ f p.1) :
-    along (HarmonicResidual.liftDirection V) (fun q => f q.1) p = along V f p.1 := by
+    along (HarmonicResidual.liftDirection V) (f ·.1) p = along V f p.1 := by
   have hd := hf.hasFDerivAt.comp p (projection (D := D)).hasFDerivAt
-  change HasFDerivAt (fun q : D × ℝ => f q.1) ((fderiv ℝ f p.1).comp projection) p at hd
-  simp only [along, hd.fderiv]
+  change HasFDerivAt (fun q => f q.1) ((fderiv ℝ f p.1).comp projection) p at hd
+  simp [along, hd.fderiv]
   rfl
 
-theorem fullPhase_hasFDerivAt (b : CorrectionState.HarmonicBlock D) (n : ℕ) {p : D × ℝ}
+theorem fullPhase_hasFDerivAt b n {p : D × ℝ}
     (hΦ : DifferentiableAt ℝ (b.phase n) p.1) :
     HasFDerivAt (fullPhase b n)
       ((fderiv ℝ (b.phase n) p.1).comp projection +
-        ((b.angularFrequency n : ℝ) / b.frequency n) • ContinuousLinearMap.snd ℝ D ℝ) p := by
-  exact (hΦ.hasFDerivAt.comp p (projection (D := D)).hasFDerivAt).add
+        ((b.angularFrequency n : ℝ) / b.frequency n) • ContinuousLinearMap.snd ℝ D ℝ) p := (hΦ.hasFDerivAt.comp p (projection (D := D)).hasFDerivAt).add
     ((ContinuousLinearMap.snd ℝ D ℝ).hasFDerivAt.const_mul _)
-
-theorem along_fullPhase_lift (b : CorrectionState.HarmonicBlock D) (n : ℕ) (V : D → D)
-    {p : D × ℝ} (hΦ : DifferentiableAt ℝ (b.phase n) p.1) :
-    along (HarmonicResidual.liftDirection V) (fullPhase b n) p = along V (b.phase n) p.1 := by
-  simp only [along, (fullPhase_hasFDerivAt b n hΦ).fderiv,
-    _root_.add_apply, ContinuousLinearMap.comp_apply]
-  change (fderiv ℝ (b.phase n) p.1) (V p.1) + ((b.angularFrequency n : ℝ) / b.frequency n) * 0 = _
-  ring
-
-theorem along_fullPhase_angular (b : CorrectionState.HarmonicBlock D) (n : ℕ)
-    {p : D × ℝ} (hΦ : DifferentiableAt ℝ (b.phase n) p.1) :
-    along HarmonicResidual.angularDirection (fullPhase b n) p =
-      (b.angularFrequency n : ℝ) / b.frequency n := by
-  simp only [along, (fullPhase_hasFDerivAt b n hΦ).fderiv,
-    _root_.add_apply, ContinuousLinearMap.comp_apply]
-  change (fderiv ℝ (b.phase n) p.1) 0 + ((b.angularFrequency n : ℝ) / b.frequency n) * 1 = _
-  simp
 
 /-- The exact ordered coefficient from harmonic `j` advecting harmonic `l`.
 The first index is carried by the first input function; `l` enters the derivatives. -/
 noncomputable def orderedKernel (g : HarmonicResidual.Frame D) (k : ℝ) (Φ : D → ℝ) (kp l : ℤ)
     (a b : D → ComplexVector) (x : D) (i : Fin 3) : ℂ :=
-  a x 0 * derivativeCoefficient g.radial k Φ l (fun y => b y i) x +
+  a x 0 * derivativeCoefficient g.radial k Φ l (b · i) x +
     (a x 1 / (g.radius x : ℂ)) *
-      ((((l * kp : ℤ) : ℂ) * Complex.I) * b x i + angularGenerator (b x) i) +
-    a x 2 * derivativeCoefficient g.axial k Φ l (fun y => b y i) x
+      ((((l * kp : ℤ) : ℂ) * I) * b x i + angularGenerator (b x) i) +
+    a x 2 * derivativeCoefficient g.axial k Φ l (b · i) x
 
-theorem orderedKernel_eq_fullCoefficient {s : StripData D} {κ : ℝ}
-    (c : CorrectionState.Context D) (ho : MeanIncrementBounds.OperatorBounds s c.operators κ)
-    (hR : ∀ x ∈ s.domain, 0 < c.operators.radius x)
-    (carrierData : CorrectionState.HarmonicBlock D) (a b : Family D) (l : ℤ) (n : ℕ)
-    {x : D} (hx : x ∈ s.domain) (hk : carrierData.frequency n ≠ 0)
+theorem orderedKernel_eq_fullCoefficient {s} {κ}
+    c (ho : MeanIncrementBounds.OperatorBounds s c.operators κ)
+    hR
+    carrierData (a b : Family D) l n
+    {x} (hx : x ∈ s.domain) (hk : carrierData.frequency n ≠ 0)
     (hΦ : DifferentiableAt ℝ (carrierData.phase n) x)
-    (hb : ∀ i, DifferentiableAt ℝ (fun y => b n y i) x) (i : Fin 3) :
+    (hb : ∀ i, DifferentiableAt ℝ (b n · i) x) i :
     orderedKernel (HarmonicResidual.contextFrame c n) (carrierData.frequency n)
       (carrierData.phase n) (carrierData.angularFrequency n) l (a n) (b n) x i =
     sameCoefficient (liftedGeometry (slowGeometry c ho hR)) (fullPhase carrierData)
-      (fun n => carrierData.frequency n * (l : ℝ))
+      (carrierData.frequency · * (l : ℝ))
       (fun n p => a n p.1) (fun n p => b n p.1) n (x, 0) i := by
-  have hp (V : D → D) := along_fullPhase_lift carrierData n V (p := (x, 0)) hΦ
-  have hθ := along_fullPhase_angular carrierData n (p := (x, 0)) hΦ
-  have hd (V : D → D) (j : Fin 3) := along_fst V (p := (x, 0)) (hb j)
-  simp only [sameCoefficient, strippedTransport, liftedGeometry, slowGeometry, phaseNormal]
+  simp [sameCoefficient, strippedTransport, liftedGeometry, slowGeometry, phaseNormal]
   change orderedKernel _ _ _ _ _ _ _ _ _ =
-    a n x 0 * along (HarmonicResidual.liftDirection _) (fun p => b n p.1 i) (x, 0) +
+    a n x 0 * along (HarmonicResidual.liftDirection _) (b n ·.1 i) (x, 0) +
     (a n x 1 / (c.operators.radius x : ℂ)) * angularGenerator (b n x) i +
-    a n x 2 * along (HarmonicResidual.liftDirection _) (fun p => b n p.1 i) (x, 0) +
+    a n x 2 * along (HarmonicResidual.liftDirection _) (b n ·.1 i) (x, 0) +
     phaseFactor (carrierData.frequency n * (l : ℝ)) *
-      (normalDot (phaseNormal (fun p => c.operators.radius p.1)
+      (normalDot (phaseNormal (c.operators.radius ·.1)
         (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).radial)
         HarmonicResidual.angularDirection
         (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).axial)
         (fullPhase carrierData n) (x, 0)) (a n x)) * b n x i
-  simp only [normalDot, phaseNormal, hp, hθ, hd, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+  simp [normalDot, phaseNormal, (fun V ↦ ((fun b n V
+      {p : D × ℝ} (hΦ : DifferentiableAt ℝ (b.phase n) p.1) ↦ show along (HarmonicResidual.liftDirection V) (fullPhase b n) p = along V (b.phase n) p.1 by
+      simp [along, (fullPhase_hasFDerivAt b n hΦ).fderiv,
+        _root_.add_apply, ContinuousLinearMap.comp_apply]
+      change (fderiv ℝ (b.phase n) p.1) (V p.1) + ((b.angularFrequency n : ℝ) / b.frequency n) * 0 = _
+      ring) carrierData n V (p := (x, 0)) hΦ)), ((fun b
+      {p : D × ℝ} (hΦ : DifferentiableAt ℝ (b.phase n) p.1) ↦ show along HarmonicResidual.angularDirection (fullPhase b n) p =
+      (b.angularFrequency n : ℝ) / b.frequency n by
+         simp [along, (fullPhase_hasFDerivAt b n hΦ).fderiv,
+           _root_.add_apply, ContinuousLinearMap.comp_apply]
+         change (fderiv ℝ (b.phase n) p.1) 0 + ((b.angularFrequency n : ℝ) / b.frequency n) * 1 = _
+         simp) carrierData (p := (x, 0)) hΦ), (fun V j ↦ along_fst V (p := (x, 0)) (hb j)), Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
     orderedKernel, derivativeCoefficient, HarmonicResidual.contextFrame,
-    phaseFactor, Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_intCast, Int.cast_mul]
-  have hkc : (carrierData.frequency n : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk
-  have hrc : (c.operators.radius x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hR x hx).ne'
+    phaseFactor, ofReal_mul, ofReal_div, ofReal_intCast, Int.cast_mul]
+  have hkc : (carrierData.frequency n : ℂ) ≠ 0 := ofReal_ne_zero.2 hk
+  have hrc : (c.operators.radius x : ℂ) ≠ 0 := ofReal_ne_zero.2 (hR x hx).ne'
   field_simp ; ring
 
 /-- Oscillatory input blocks have no stored velocity at harmonic zero. -/
@@ -266,21 +253,20 @@ def ZeroMode (b : CorrectionState.HarmonicBlock D) : Prop :=
   ∀ n i, b.velocity n i 0 = 0
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem amplitude_zero {b : CorrectionState.HarmonicBlock D} (hb : ZeroMode b) (n : ℕ) :
+theorem amplitude_zero {b : CorrectionState.HarmonicBlock D} (hb : ZeroMode b) n :
     amplitude b 0 n = 0 := by
   ext x i
-  have hzero := hb n i
-  simp [amplitude, blockAmplitude, HarmonicResidual.realCoefficients_apply, hzero]
+  simp [amplitude, blockAmplitude, HarmonicResidual.realCoefficients_apply, (hb n i)]
 
-theorem orderedKernel_zero_left (g : HarmonicResidual.Frame D) (k : ℝ) (Φ : D → ℝ)
-    (kp l : ℤ) (b : D → ComplexVector) (x : D) (i : Fin 3) :
+theorem orderedKernel_zero_left g k Φ
+    kp l b (x : D) i :
     orderedKernel g k Φ kp l 0 b x i = 0 := by
   simp [orderedKernel]
 
-theorem orderedKernel_zero_right (g : HarmonicResidual.Frame D) (k : ℝ) (Φ : D → ℝ)
-    (kp l : ℤ) (a : D → ComplexVector) (x : D) (i : Fin 3) :
+theorem orderedKernel_zero_right g k Φ
+    kp l a (x : D) i :
     orderedKernel g k Φ kp l a 0 x i = 0 := by
-  simp only [orderedKernel, Pi.zero_apply, mul_zero]
+  simp [orderedKernel, Pi.zero_apply, mul_zero]
   fin_cases i <;> simp [angularGenerator, derivativeCoefficient, along]
 
 /-- A common finite range is fixed for the whole family, not chosen anew on
@@ -288,36 +274,36 @@ each band. This is the finiteness needed by the uniform class estimates. -/
 noncomputable def harmonicRange (N : ℕ) : Finset ℤ := Finset.Icc (-(N : ℤ)) N
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem band_support_range {a : Coefficients D} {N : ℕ} (ha : BandLimited a N) :
+theorem band_support_range {a : Coefficients D} {N} (ha : BandLimited a N) :
     a.support ⊆ harmonicRange N := by
   intro j hj
   have hh := ha j hj
-  simp only [harmonicRange, Finset.mem_Icc]
+  simp [harmonicRange, Finset.mem_Icc]
   omega
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem convolution_apply_finset (a b : Coefficients D) (K : Finset ℤ)
-    (ha : a.support ⊆ K) (m : ℤ) (x : D) :
+theorem convolution_apply_finset (a b : Coefficients D) K
+    (ha : a.support ⊆ K) m x :
     (a * b) m x = ∑ j ∈ K, a j x * b (m - j) x := by
   rw [convolution_apply]
   apply Finset.sum_subset ha
   intro j _ hj
-  rw [Finsupp.notMem_support_iff.mp hj]
+  rw [Finsupp.notMem_support_iff.1 hj]
   simp
 
-theorem transport_convolution (g : HarmonicResidual.Frame D) (k : ℝ) (Φ : D → ℝ)
-    (kp : ℤ) (a b : HarmonicResidual.VectorCoefficients D) (K : Finset ℤ)
-    (ha : ∀ i, (a i).support ⊆ K) (m : ℤ) (x : D) (i : Fin 3) :
+theorem transport_convolution g k Φ
+    kp a b K
+    (ha : ∀ i, (a i).support ⊆ K) m (x : D) i :
     HarmonicResidual.transport g k Φ kp a b i m x =
       ∑ j ∈ K, orderedKernel g k Φ kp (m - j)
         (fun y r => a r j y) (fun y r => b r (m - j) y) x i := by
-  simp only [HarmonicResidual.transport, coeff_add]
+  simp [HarmonicResidual.transport, coeff_add]
   rw [mul_assoc, convolution_apply_finset _ _ K (ha 0),
     convolution_apply_finset _ _ K (ha 1), convolution_apply_finset _ _ K (ha 2),
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
-  simp only [orderedKernel, constant_mul, coeff_add, angularDifferentiate_apply,
+  simp [orderedKernel, constant_mul, coeff_add, angularDifferentiate_apply,
     differentiate_apply, rotate_apply, div_eq_mul_inv]
   ring
 
@@ -340,7 +326,7 @@ noncomputable def addBlock (a b : CorrectionState.HarmonicBlock D) :
   angularFrequency := a.angularFrequency
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem blockAmplitude_addBlock (a b : CorrectionState.HarmonicBlock D) (n : ℕ) :
+theorem blockAmplitude_addBlock (a b : CorrectionState.HarmonicBlock D) n :
     blockAmplitude (addBlock a b) n = blockAmplitude a n + blockAmplitude b n := by
   funext i
   exact realCoefficients_add _ _
@@ -359,8 +345,8 @@ noncomputable def nonlinearCoefficients (c : CorrectionState.Context D)
 /-! ## Identification with the actual differentiated residual -/
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem coefficient_eq_of_field_eq_at (a b : Coefficients D) (k : ℝ) (Φ : D → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0) (j : ℤ) (x : D)
+theorem coefficient_eq_of_field_eq_at a b k Φ
+    {kp} (hkp : kp ≠ 0) j (x : D)
     (he : ∀ θ, field a k Φ kp (x, θ) = field b k Φ kp (x, θ)) : a j x = b j x := by
   rw [← HarmonicResidual.extract_field a k Φ hkp j x,
     ← HarmonicResidual.extract_field b k Φ hkp j x]
@@ -368,112 +354,6 @@ theorem coefficient_eq_of_field_eq_at (a b : Coefficients D) (k : ℝ) (Φ : D �
   congr 1
   funext θ
   rw [he θ]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem vectorField_add (a b : HarmonicResidual.VectorCoefficients D)
-    (k : ℝ) (Φ : D → ℝ) (kp : ℤ) :
-    HarmonicResidual.vectorField (a + b) k Φ kp =
-      HarmonicResidual.vectorField a k Φ kp + HarmonicResidual.vectorField b k Φ kp := by
-  ext p i
-  exact HarmonicResidual.field_add (a i) (b i) k Φ kp p
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem scalarField_add (a b : Coefficients D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ) :
-    field (a + b) k Φ kp = field a k Φ kp + field b k Φ kp := by
-  ext p
-  exact HarmonicResidual.field_add a b k Φ kp p
-
-/-- The coefficient identity is extracted from the proved product rules for
-the actual cylindrical differential operators. -/
-theorem nonlinear_update_coefficients {U : Set D} (hU : IsOpen U)
-    (g : HarmonicResidual.Frame D) (hr : ContDiffOn ℝ ∞ g.radial U)
-    (hz : ContDiffOn ℝ ∞ g.axial U) (k : ℝ) {Φ : D → ℝ}
-    (hΦ : ContDiffOn ℝ ∞ Φ U) {kp : ℤ} (hkp : kp ≠ 0)
-    (B a b : HarmonicResidual.VectorCoefficients D) (p q : Coefficients D)
-    (hB : ∀ i, HarmonicResidual.SmoothCoefficients U (B i))
-    (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a i))
-    (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b i))
-    (hp : HarmonicResidual.SmoothCoefficients U p) (hq : HarmonicResidual.SmoothCoefficients U q)
-    {x : D} (hx : x ∈ U) (j : ℤ) (i : Fin 3) :
-    HarmonicResidual.nonlinearResidual g k Φ kp B (a + b) (p + q) i j x -
-      HarmonicResidual.nonlinearResidual g k Φ kp B a p i j x =
-      HarmonicResidual.linearResidual g k Φ kp B b q i j x +
-        HarmonicResidual.transport g k Φ kp a b i j x +
-        HarmonicResidual.transport g k Φ kp b a i j x +
-        HarmonicResidual.transport g k Φ kp b b i j x := by
-  change (HarmonicResidual.nonlinearResidual g k Φ kp B (a + b) (p + q) i -
-    HarmonicResidual.nonlinearResidual g k Φ kp B a p i) j x =
-    (HarmonicResidual.linearResidual g k Φ kp B b q i +
-      HarmonicResidual.transport g k Φ kp a b i +
-      HarmonicResidual.transport g k Φ kp b a i +
-      HarmonicResidual.transport g k Φ kp b b i) j x
-  apply coefficient_eq_of_field_eq_at _ _ k Φ hkp j x
-  intro θ
-  have hxθ : (x, θ) ∈ HarmonicResidual.liftDomain U := ⟨hx, trivial⟩
-  have hnew := HarmonicResidual.field_nonlinearResidual hU g hr hz (a := a + b) hB
-    (fun r => (ha r).add (hb r)) (hp.add hq) hΦ k kp hxθ
-  have hold := HarmonicResidual.field_nonlinearResidual hU g hr hz hB ha hp hΦ k kp hxθ
-  have hlin := HarmonicResidual.field_linearResidual hU g hr hz hB hb hq hΦ k kp hxθ
-  have hab := HarmonicResidual.field_transport hU g a hb hΦ k kp hxθ
-  have hba := HarmonicResidual.field_transport hU g b ha hΦ k kp hxθ
-  have hbb := HarmonicResidual.field_transport hU g b hb hΦ k kp hxθ
-  simp only [HarmonicResidual.field_sub, HarmonicResidual.field_add]
-  change (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i -
-    (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i =
-    (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i +
-    (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i +
-    (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i +
-    (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i
-  rw [hnew, hold, hlin, hab, hba, hbb, vectorField_add, scalarField_add]
-  have he := HarmonicResidual.Actual.nonlinearResidual_add_sub (Vθ := HarmonicResidual.angularDirection)
-    (HarmonicResidual.liftDomain_open hU) g.viscosity (fun y => g.radius y.1)
-    (HarmonicResidual.liftDirection g.time) (HarmonicResidual.liftDirection_smooth hr)
-    contDiffOn_const (HarmonicResidual.liftDirection_smooth hz)
-    (HarmonicResidual.vectorField B k Φ kp) (HarmonicResidual.vectorField a k Φ kp)
-    (HarmonicResidual.vectorField b k Φ kp) (field p k Φ kp) (field q k Φ kp)
-    (fun r => HarmonicResidual.field_smoothOn (ha r) hΦ k kp)
-    (fun r => HarmonicResidual.field_smoothOn (hb r) hΦ k kp)
-    (HarmonicResidual.field_smoothOn hp hΦ k kp) (HarmonicResidual.field_smoothOn hq hΦ k kp) hxθ
-  exact congrFun he i
-
-theorem linear_mean_difference (g : HarmonicResidual.Frame D) (k : ℝ) (Φ : D → ℝ) (kp : ℤ)
-    (B m : D → ComplexVector) (a : HarmonicResidual.VectorCoefficients D) (p : Coefficients D) {x : D}
-    (hB : ∀ i, DifferentiableAt ℝ (fun y => B y i) x)
-    (hm : ∀ i, DifferentiableAt ℝ (fun y => m y i) x) (j : ℤ) (i : Fin 3) :
-    HarmonicResidual.linearResidual g k Φ kp (HarmonicResidual.constantVector (B + m)) a p i j x -
-      HarmonicResidual.linearResidual g k Φ kp (HarmonicResidual.constantVector B) a p i j x =
-        crossCoefficients g k Φ kp m a i j x := by
-  simp only [HarmonicResidual.linearResidual, crossCoefficients, coeff_add, coeff_sub,
-    transport_constant_left, transport_constant_right, Pi.add_apply,
-    along_add _ (hB i) (hm i), HarmonicResidual.Actual.angularGenerator_add]
-  ring
-
-theorem nonlinear_update_with_mean {U : Set D} (hU : IsOpen U)
-    (g : HarmonicResidual.Frame D) (hr : ContDiffOn ℝ ∞ g.radial U)
-    (hz : ContDiffOn ℝ ∞ g.axial U) (k : ℝ) {Φ : D → ℝ}
-    (hΦ : ContDiffOn ℝ ∞ Φ U) {kp : ℤ} (hkp : kp ≠ 0)
-    (B M : D → ComplexVector) (a b : HarmonicResidual.VectorCoefficients D)
-    (p q : Coefficients D) (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U)
-    (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a i))
-    (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b i))
-    (hp : HarmonicResidual.SmoothCoefficients U p) (hq : HarmonicResidual.SmoothCoefficients U q)
-    {x : D} (hx : x ∈ U) (j : ℤ) (i : Fin 3) :
-    HarmonicResidual.nonlinearResidual g k Φ kp (HarmonicResidual.constantVector (B + M))
-        (a + b) (p + q) i j x -
-      HarmonicResidual.nonlinearResidual g k Φ kp (HarmonicResidual.constantVector (B + M)) a p i j x =
-      HarmonicResidual.linearResidual g k Φ kp (HarmonicResidual.constantVector B) b q i j x +
-        crossCoefficients g k Φ kp M b i j x +
-        HarmonicResidual.transport g k Φ kp a b i j x +
-        HarmonicResidual.transport g k Φ kp b a i j x +
-        HarmonicResidual.transport g k Φ kp b b i j x := by
-  have hn := nonlinear_update_coefficients hU g hr hz k hΦ hkp
-    (HarmonicResidual.constantVector (B + M)) a b p q
-    (fun r => HarmonicResidual.smoothCoefficients_constant ((hB r).add (hM r))) ha hb hp hq hx j i
-  have hm := linear_mean_difference g k Φ kp B M b q
-    (fun r => ((hB r).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-    (fun r => ((hM r).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) j i
-  linear_combination hn + hm
 
 noncomputable def linearCoefficients (c : CorrectionState.Context D)
     (carrierData b : CorrectionState.HarmonicBlock D) : HarmonicResidual.BlockCoefficients D :=
@@ -490,86 +370,160 @@ noncomputable def waveChangeCoefficients (c : CorrectionState.Context D) (u : Co
   linearCoefficients c a b + meanCross c u.mean (withCarrier a b) + nonlinearCoefficients c a b -
     g - (A₁ - A₀)
 
-theorem residualCoefficients_wave_update {U : Set D} (hU : IsOpen U)
-    (c : CorrectionState.Context D) (u₀ u₁ : CorrectionState.State D) (he : u₁.mean = u₀.mean)
-    (a b : CorrectionState.HarmonicBlock D) (G g A₀ A₁ : HarmonicResidual.BlockCoefficients D)
-    (n : ℕ) (hr : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).radial U)
-    (hz : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).axial U)
-    (hΦ : ContDiffOn ℝ ∞ (a.phase n) U) (hkp : a.angularFrequency n ≠ 0)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => HarmonicResidual.contextBase c n y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => HarmonicResidual.stateMean u₀ n y i) U)
-    (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a.velocity n i))
-    (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b.velocity n i))
-    (hp : HarmonicResidual.SmoothCoefficients U (a.pressure n))
-    (hq : HarmonicResidual.SmoothCoefficients U (b.pressure n))
-    {x : D} (hx : x ∈ U) (j : ℤ) (i : Fin 3) :
-    (HarmonicResidual.ofBlock (addBlock a b) (G + g) A₁ n).residualCoefficients
-        (HarmonicResidual.contextFrame c n) (HarmonicResidual.contextBase c n)
-        (HarmonicResidual.stateMean u₁ n) i j x -
-      (HarmonicResidual.ofBlock a G A₀ n).residualCoefficients
-        (HarmonicResidual.contextFrame c n) (HarmonicResidual.contextBase c n)
-        (HarmonicResidual.stateMean u₀ n) i j x =
-      HarmonicResidual.realCoefficients (waveChangeCoefficients c u₀ a b g A₀ A₁ n i) j x := by
-  have hstate : HarmonicResidual.stateMean u₁ n = HarmonicResidual.stateMean u₀ n := by
-    change tripleField u₁.mean n = tripleField u₀.mean n
-    rw [he]
-  let N₀ := HarmonicResidual.nonlinearResidual (HarmonicResidual.contextFrame c n)
-    (a.frequency n) (a.phase n) (a.angularFrequency n)
-    (HarmonicResidual.constantVector (HarmonicResidual.contextBase c n + HarmonicResidual.stateMean u₀ n))
-    (blockAmplitude a n) (HarmonicResidual.realCoefficients (a.pressure n))
-  let N₁ := HarmonicResidual.nonlinearResidual (HarmonicResidual.contextFrame c n)
-    (a.frequency n) (a.phase n) (a.angularFrequency n)
-    (HarmonicResidual.constantVector (HarmonicResidual.contextBase c n + HarmonicResidual.stateMean u₀ n))
-    (blockAmplitude a n + blockAmplitude b n)
-    (HarmonicResidual.realCoefficients (a.pressure n) + HarmonicResidual.realCoefficients (b.pressure n))
-  have hd (m : ℤ) : N₁ i m x - N₀ i m x =
-      linearCoefficients c a b n i m x + meanCross c u₀.mean (withCarrier a b) n i m x +
-        nonlinearCoefficients c a b n i m x := by
-    have hh := nonlinear_update_with_mean hU (HarmonicResidual.contextFrame c n) hr hz
-      (a.frequency n) hΦ hkp (HarmonicResidual.contextBase c n) (HarmonicResidual.stateMean u₀ n)
-      (blockAmplitude a n) (blockAmplitude b n) (HarmonicResidual.realCoefficients (a.pressure n))
-      (HarmonicResidual.realCoefficients (b.pressure n)) hB hM
-      (fun r => (ha r).realCoefficients) (fun r => (hb r).realCoefficients)
-      hp.realCoefficients hq.realCoefficients hx m i
-    change N₁ i m x - N₀ i m x = _ at hh
-    change N₁ i m x - N₀ i m x = _
-    simp only [linearCoefficients, meanCross, nonlinearCoefficients,
-      blockTransport, Pi.add_apply, coeff_add, add_assoc] at hh ⊢
-    exact hh
-  simp only [HarmonicResidual.LabelData.residualCoefficients, HarmonicResidual.ofBlock,
-    addBlock, realCoefficients_add, hstate]
-  change HarmonicResidual.realCoefficients (N₁ i - (G n i + g n i) - A₁ n i) j x -
-    HarmonicResidual.realCoefficients (N₀ i - G n i - A₀ n i) j x = _
-  rw [← coeff_sub, ← realCoefficients_sub]
-  have hdiff (m : ℤ) : ((N₁ i - (G n i + g n i) - A₁ n i) -
-      (N₀ i - G n i - A₀ n i)) m x = waveChangeCoefficients c u₀ a b g A₀ A₁ n i m x := by
-    simp only [waveChangeCoefficients, Pi.sub_apply, Pi.add_apply, coeff_sub, coeff_add]
-    linear_combination hd m
-  simp only [HarmonicResidual.realCoefficients_apply, hdiff]
+attribute [local simp] HarmonicResidual.nonconstant
 
-theorem residualBlock_wave_update {U : Set D} (hU : IsOpen U)
-    (c : CorrectionState.Context D) (u₀ u₁ : CorrectionState.State D) (he : u₁.mean = u₀.mean)
-    (a b : CorrectionState.HarmonicBlock D) (G g A₀ A₁ : HarmonicResidual.BlockCoefficients D)
-    (n : ℕ) (hr : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).radial U)
+theorem residualBlock_wave_update {U} (hU : IsOpen U)
+    c u₀ u₁ (he : u₁.mean = u₀.mean)
+    a b G g A₀ A₁
+    n (hr : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).radial U)
     (hz : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).axial U)
     (hΦ : ContDiffOn ℝ ∞ (a.phase n) U) (hkp : a.angularFrequency n ≠ 0)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => HarmonicResidual.contextBase c n y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => HarmonicResidual.stateMean u₀ n y i) U)
+    (hB : ∀ i, ContDiffOn ℝ ∞ (HarmonicResidual.contextBase c n · i) U)
+    (hM : ∀ i, ContDiffOn ℝ ∞ (HarmonicResidual.stateMean u₀ n · i) U)
     (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a.velocity n i))
     (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b.velocity n i))
     (hp : HarmonicResidual.SmoothCoefficients U (a.pressure n))
     (hq : HarmonicResidual.SmoothCoefficients U (b.pressure n))
-    {x : D} (hx : x ∈ U) (j : ℤ) (i : Fin 3) :
+    {x : D} (hx : x ∈ U) j i :
     (HarmonicResidual.residualBlock c u₁ (addBlock a b) (G + g) A₁).velocity n i j x -
       (HarmonicResidual.residualBlock c u₀ a G A₀).velocity n i j x =
       HarmonicResidual.nonconstant
         (HarmonicResidual.realCoefficients (waveChangeCoefficients c u₀ a b g A₀ A₁ n i)) j x := by
   by_cases hj : j = 0
   · subst j
-    simp [HarmonicResidual.residualBlock_zero_mode, HarmonicResidual.nonconstant]
+    simp [HarmonicResidual.residualBlock_zero_mode]
   change HarmonicResidual.nonconstant _ j x - HarmonicResidual.nonconstant _ j x = _
   simp only [nonconstant_apply_of_ne _ hj]
-  exact residualCoefficients_wave_update hU c u₀ u₁ he a b G g A₀ A₁ n hr hz hΦ hkp
+  exact (fun {U : Set D} hU
+      c (u₀ u₁ : CorrectionState.State D) (he : u₁.mean = u₀.mean)
+      (a b : CorrectionState.HarmonicBlock D) (G g A₀ A₁ : HarmonicResidual.BlockCoefficients D)
+      n (hr : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).radial U)
+      (hz : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).axial U)
+      (hΦ : ContDiffOn ℝ ∞ (a.phase n) U) (hkp : a.angularFrequency n ≠ 0)
+      (hB : ∀ i, ContDiffOn ℝ ∞ (HarmonicResidual.contextBase c n · i) U)
+      (hM : ∀ i, ContDiffOn ℝ ∞ (HarmonicResidual.stateMean u₀ n · i) U)
+      (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a.velocity n i))
+      (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b.velocity n i))
+      (hp : HarmonicResidual.SmoothCoefficients U (a.pressure n))
+      (hq : HarmonicResidual.SmoothCoefficients U (b.pressure n))
+      {x : D} (hx : x ∈ U) j i ↦ show (HarmonicResidual.ofBlock (addBlock a b) (G + g) A₁ n).residualCoefficients
+          (HarmonicResidual.contextFrame c n) (HarmonicResidual.contextBase c n)
+          (HarmonicResidual.stateMean u₁ n) i j x -
+        (HarmonicResidual.ofBlock a G A₀ n).residualCoefficients
+          (HarmonicResidual.contextFrame c n) (HarmonicResidual.contextBase c n)
+          (HarmonicResidual.stateMean u₀ n) i j x =
+        HarmonicResidual.realCoefficients (waveChangeCoefficients c u₀ a b g A₀ A₁ n i) j x by
+      let N₀ := HarmonicResidual.nonlinearResidual (HarmonicResidual.contextFrame c n)
+        (a.frequency n) (a.phase n) (a.angularFrequency n)
+        (HarmonicResidual.constantVector (HarmonicResidual.contextBase c n + HarmonicResidual.stateMean u₀ n))
+        (blockAmplitude a n) (HarmonicResidual.realCoefficients (a.pressure n))
+      let N₁ := HarmonicResidual.nonlinearResidual (HarmonicResidual.contextFrame c n)
+        (a.frequency n) (a.phase n) (a.angularFrequency n)
+        (HarmonicResidual.constantVector (HarmonicResidual.contextBase c n + HarmonicResidual.stateMean u₀ n))
+        (blockAmplitude a n + blockAmplitude b n)
+        (HarmonicResidual.realCoefficients (a.pressure n) + HarmonicResidual.realCoefficients (b.pressure n))
+      simp only [HarmonicResidual.LabelData.residualCoefficients, HarmonicResidual.ofBlock,
+        addBlock, realCoefficients_add, (show HarmonicResidual.stateMean u₁ n = HarmonicResidual.stateMean u₀ n by
+            change tripleField u₁.mean n = tripleField u₀.mean n
+            rw [he])]
+      change HarmonicResidual.realCoefficients (N₁ i - (G n i + g n i) - A₁ n i) j x -
+        HarmonicResidual.realCoefficients (N₀ i - G n i - A₀ n i) j x = _
+      rw [← coeff_sub, ← realCoefficients_sub]
+      simp only [HarmonicResidual.realCoefficients_apply, (fun m ↦ show ((N₁ i - (G n i + g n i) - A₁ n i) -
+          (N₀ i - G n i - A₀ n i)) m x = waveChangeCoefficients c u₀ a b g A₀ A₁ n i m x by
+          simp only [waveChangeCoefficients, Pi.sub_apply, Pi.add_apply, coeff_sub, coeff_add]
+          linear_combination (fun m ↦ show N₁ i m x - N₀ i m x =
+            linearCoefficients c a b n i m x + meanCross c u₀.mean (withCarrier a b) n i m x +
+              nonlinearCoefficients c a b n i m x by
+              have hh := (fun {U : Set D} hU
+                g (hr : ContDiffOn ℝ ∞ g.radial U)
+                (hz : ContDiffOn ℝ ∞ g.axial U) k {Φ : D → ℝ}
+                (hΦ : ContDiffOn ℝ ∞ Φ U) {kp : ℤ} (hkp : kp ≠ 0)
+                (B M : D → ComplexVector) (a b : HarmonicResidual.VectorCoefficients D)
+                (p q : Coefficients D) (hB : ∀ i, ContDiffOn ℝ ∞ (B · i) U)
+                (hM : ∀ i, ContDiffOn ℝ ∞ (M · i) U)
+                (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a i))
+                (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b i))
+                (hp : HarmonicResidual.SmoothCoefficients U p) (hq : HarmonicResidual.SmoothCoefficients U q)
+                {x : D} (hx : x ∈ U) j i ↦ show HarmonicResidual.nonlinearResidual g k Φ kp (HarmonicResidual.constantVector (B + M))
+                    (a + b) (p + q) i j x -
+                  HarmonicResidual.nonlinearResidual g k Φ kp (HarmonicResidual.constantVector (B + M)) a p i j x =
+                  HarmonicResidual.linearResidual g k Φ kp (HarmonicResidual.constantVector B) b q i j x +
+                    crossCoefficients g k Φ kp M b i j x +
+                    HarmonicResidual.transport g k Φ kp a b i j x +
+                    HarmonicResidual.transport g k Φ kp b a i j x +
+                    HarmonicResidual.transport g k Φ kp b b i j x by
+                  linear_combination ((fun {U : Set D} hU
+                        g (hr : ContDiffOn ℝ ∞ g.radial U)
+                        (hz : ContDiffOn ℝ ∞ g.axial U) k {Φ : D → ℝ}
+                        (hΦ : ContDiffOn ℝ ∞ Φ U) {kp : ℤ} (hkp : kp ≠ 0)
+                        (B a b : HarmonicResidual.VectorCoefficients D) (p q : Coefficients D)
+                        (hB : ∀ i, HarmonicResidual.SmoothCoefficients U (B i))
+                        (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a i))
+                        (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b i))
+                        (hp : HarmonicResidual.SmoothCoefficients U p) (hq : HarmonicResidual.SmoothCoefficients U q)
+                        {x : D} (hx : x ∈ U) j i ↦ show HarmonicResidual.nonlinearResidual g k Φ kp B (a + b) (p + q) i j x -
+                          HarmonicResidual.nonlinearResidual g k Φ kp B a p i j x =
+                          HarmonicResidual.linearResidual g k Φ kp B b q i j x +
+                            HarmonicResidual.transport g k Φ kp a b i j x +
+                            HarmonicResidual.transport g k Φ kp b a i j x +
+                            HarmonicResidual.transport g k Φ kp b b i j x by
+                        change (HarmonicResidual.nonlinearResidual g k Φ kp B (a + b) (p + q) i -
+                          HarmonicResidual.nonlinearResidual g k Φ kp B a p i) j x =
+                          (HarmonicResidual.linearResidual g k Φ kp B b q i +
+                            HarmonicResidual.transport g k Φ kp a b i +
+                            HarmonicResidual.transport g k Φ kp b a i +
+                            HarmonicResidual.transport g k Φ kp b b i) j x
+                        apply coefficient_eq_of_field_eq_at _ _ k Φ hkp j x
+                        intro θ
+                        have hxθ : (x, θ) ∈ HarmonicResidual.liftDomain U := ⟨hx, trivial⟩
+                        simp only [HarmonicResidual.field_sub, HarmonicResidual.field_add]
+                        change (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i -
+                          (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i =
+                          (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i +
+                          (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i +
+                          (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i +
+                          (HarmonicResidual.vectorField _ k Φ kp (x, θ)) i
+                        rw [(HarmonicResidual.field_nonlinearResidual hU g hr hz (a := a + b) hB
+                            (fun r => (ha r).add (hb r)) (hp.add hq) hΦ k kp hxθ), (HarmonicResidual.field_nonlinearResidual hU g hr hz hB ha hp hΦ k kp hxθ), (HarmonicResidual.field_linearResidual hU g hr hz hB hb hq hΦ k kp hxθ), (HarmonicResidual.field_transport hU g a hb hΦ k kp hxθ), (HarmonicResidual.field_transport hU g b ha hΦ k kp hxθ), (HarmonicResidual.field_transport hU g b hb hΦ k kp hxθ), (fun (a b : HarmonicResidual.VectorCoefficients D)
+                            k Φ kp ↦ show HarmonicResidual.vectorField (a + b) k Φ kp =
+                              HarmonicResidual.vectorField a k Φ kp + HarmonicResidual.vectorField b k Φ kp by
+                            ext p i
+                            exact HarmonicResidual.field_add (a i) (b i) k Φ kp p), (fun (a b : Coefficients D) k Φ kp ↦ show field (a + b) k Φ kp = field a k Φ kp + field b k Φ kp by
+                            ext p
+                            exact HarmonicResidual.field_add a b k Φ kp p)]
+                        exact congrFun (HarmonicResidual.Actual.nonlinearResidual_add_sub (Vθ := HarmonicResidual.angularDirection)
+                            (HarmonicResidual.liftDomain_open hU) g.viscosity (g.radius ·.1)
+                            (HarmonicResidual.liftDirection g.time) (HarmonicResidual.liftDirection_smooth hr)
+                            contDiffOn_const (HarmonicResidual.liftDirection_smooth hz)
+                            (HarmonicResidual.vectorField B k Φ kp) (HarmonicResidual.vectorField a k Φ kp)
+                            (HarmonicResidual.vectorField b k Φ kp) (field p k Φ kp) (field q k Φ kp)
+                            (fun r => HarmonicResidual.field_smoothOn (ha r) hΦ k kp)
+                            (fun r => HarmonicResidual.field_smoothOn (hb r) hΦ k kp)
+                            (HarmonicResidual.field_smoothOn hp hΦ k kp) (HarmonicResidual.field_smoothOn hq hΦ k kp) hxθ) i) hU g hr hz k hΦ hkp
+                      (HarmonicResidual.constantVector (B + M)) a b p q
+                      (fun r => HarmonicResidual.smoothCoefficients_constant ((hB r).add (hM r))) ha hb hp hq hx j i) + ((fun g k Φ kp
+                        (B m : D → ComplexVector) a p {x : D}
+                        (hB : ∀ i, DifferentiableAt ℝ (B · i) x)
+                        (hm : ∀ i, DifferentiableAt ℝ (m · i) x) j i ↦ show HarmonicResidual.linearResidual g k Φ kp (HarmonicResidual.constantVector (B + m)) a p i j x -
+                          HarmonicResidual.linearResidual g k Φ kp (HarmonicResidual.constantVector B) a p i j x =
+                            crossCoefficients g k Φ kp m a i j x by
+                        simp only [HarmonicResidual.linearResidual, crossCoefficients, coeff_add, coeff_sub,
+                          transport_constant_left, transport_constant_right, Pi.add_apply,
+                          along_add _ (hB i) (hm i), HarmonicResidual.Actual.angularGenerator_add]
+                        ring) g k Φ kp B M b q
+                      (fun r => ((hB r).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
+                      (fun r => ((hM r).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) j i)) hU (HarmonicResidual.contextFrame c n) hr hz
+                (a.frequency n) hΦ hkp (HarmonicResidual.contextBase c n) (HarmonicResidual.stateMean u₀ n)
+                (blockAmplitude a n) (blockAmplitude b n) (HarmonicResidual.realCoefficients (a.pressure n))
+                (HarmonicResidual.realCoefficients (b.pressure n)) hB hM
+                (fun r => (ha r).realCoefficients) (fun r => (hb r).realCoefficients)
+                hp.realCoefficients hq.realCoefficients hx m i
+              change N₁ i m x - N₀ i m x = _ at hh
+              change N₁ i m x - N₀ i m x = _
+              simp only [linearCoefficients, meanCross, nonlinearCoefficients,
+                blockTransport, Pi.add_apply, coeff_add, add_assoc] at hh ⊢
+              exact hh) m)]) hU c u₀ u₁ he a b G g A₀ A₁ n hr hz hΦ hkp
     hB hM ha hb hp hq hx j i
 
 noncomputable def interactionCoefficients (c : CorrectionState.Context D) (u : CorrectionState.State D)
@@ -595,67 +549,51 @@ noncomputable def linearGoodBlock (c : CorrectionState.Context D)
   phase := a.phase
   angularFrequency := a.angularFrequency
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem nonconstant_add (a b : Coefficients D) :
-    HarmonicResidual.nonconstant (a + b) =
-      HarmonicResidual.nonconstant a + HarmonicResidual.nonconstant b := by
-  ext j x
-  by_cases hj : j = 0
-  · subst j
-    simp [HarmonicResidual.nonconstant]
-  simp only [nonconstant_apply_of_ne _ hj, coeff_add]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-/-- The zero-mode alias remains in the complete residual but vanishes under
-the actual nonconstant projection. -/
-theorem nonconstant_real_sub_axisymmetric (a b : Coefficients D) (hb : BandLimited b 0) :
-    HarmonicResidual.nonconstant (HarmonicResidual.realCoefficients (a - b)) =
-      HarmonicResidual.nonconstant (HarmonicResidual.realCoefficients a) := by
-  ext j x
-  by_cases hj : j = 0
-  · subst j
-    simp [HarmonicResidual.nonconstant]
-  simp only [nonconstant_apply_of_ne _ hj, HarmonicResidual.realCoefficients_apply,
-    coeff_sub, band_zero_coefficient hb hj, band_zero_coefficient hb (neg_ne_zero.mpr hj),
-    Pi.zero_apply, sub_zero]
-
-theorem waveChange_projection_split (c : CorrectionState.Context D) (u : CorrectionState.State D)
-    (a b : CorrectionState.HarmonicBlock D) (g A₀ A₁ : HarmonicResidual.BlockCoefficients D)
-    (hA : ∀ n i, BandLimited (A₁ n i - A₀ n i) 0) (n : ℕ) (i : Fin 3) :
-    HarmonicResidual.nonconstant
-        (HarmonicResidual.realCoefficients (waveChangeCoefficients c u a b g A₀ A₁ n i)) =
-      (linearGoodBlock c a b g).velocity n i + (interactionBlock c u a b).velocity n i := by
-  change HarmonicResidual.nonconstant (HarmonicResidual.realCoefficients
-      ((linearCoefficients c a b n i + meanCross c u.mean (withCarrier a b) n i +
-        nonlinearCoefficients c a b n i - g n i) - (A₁ n i - A₀ n i))) = _
-  rw [nonconstant_real_sub_axisymmetric _ _ (hA n i)]
-  have he : linearCoefficients c a b n i + meanCross c u.mean (withCarrier a b) n i +
-      nonlinearCoefficients c a b n i - g n i =
-      (linearCoefficients c a b n i - g n i) + interactionCoefficients c u a b n i := by
-    simp only [interactionCoefficients, Pi.add_apply]
-    abel
-  rw [he, realCoefficients_add, nonconstant_add]
-  rfl
-
-theorem residualBlock_wave_update_split {U : Set D} (hU : IsOpen U)
-    (c : CorrectionState.Context D) (u₀ u₁ : CorrectionState.State D) (he : u₁.mean = u₀.mean)
-    (a b : CorrectionState.HarmonicBlock D) (G g A₀ A₁ : HarmonicResidual.BlockCoefficients D)
+theorem residualBlock_wave_update_split {U} (hU : IsOpen U)
+    c u₀ u₁ (he : u₁.mean = u₀.mean)
+    a b (G g A₀ A₁ : HarmonicResidual.BlockCoefficients D)
     (hA : ∀ n i, BandLimited (A₁ n i - A₀ n i) 0)
-    (n : ℕ) (hr : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).radial U)
+    n (hr : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).radial U)
     (hz : ContDiffOn ℝ ∞ (HarmonicResidual.contextFrame c n).axial U)
     (hΦ : ContDiffOn ℝ ∞ (a.phase n) U) (hkp : a.angularFrequency n ≠ 0)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => HarmonicResidual.contextBase c n y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => HarmonicResidual.stateMean u₀ n y i) U)
+    (hB : ∀ i, ContDiffOn ℝ ∞ (HarmonicResidual.contextBase c n · i) U)
+    (hM : ∀ i, ContDiffOn ℝ ∞ (HarmonicResidual.stateMean u₀ n · i) U)
     (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a.velocity n i))
     (hb : ∀ i, HarmonicResidual.SmoothCoefficients U (b.velocity n i))
     (hp : HarmonicResidual.SmoothCoefficients U (a.pressure n))
     (hq : HarmonicResidual.SmoothCoefficients U (b.pressure n))
-    {x : D} (hx : x ∈ U) (j : ℤ) (i : Fin 3) :
+    {x} (hx : x ∈ U) j i :
     (HarmonicResidual.residualBlock c u₁ (addBlock a b) (G + g) A₁).velocity n i j x -
       (HarmonicResidual.residualBlock c u₀ a G A₀).velocity n i j x =
       (linearGoodBlock c a b g).velocity n i j x + (interactionBlock c u₀ a b).velocity n i j x := by
   rw [residualBlock_wave_update hU c u₀ u₁ he a b G g A₀ A₁ n hr hz hΦ hkp hB hM ha hb hp hq hx j i,
-    waveChange_projection_split c u₀ a b g A₀ A₁ hA n i]
+    (fun u ↦ show HarmonicResidual.nonconstant
+   (HarmonicResidual.realCoefficients (waveChangeCoefficients c u a b g A₀ A₁ n i)) =
+   (linearGoodBlock c a b g).velocity n i + (interactionBlock c u a b).velocity n i by
+        change HarmonicResidual.nonconstant (HarmonicResidual.realCoefficients
+            ((linearCoefficients c a b n i + meanCross c u.mean (withCarrier a b) n i +
+              nonlinearCoefficients c a b n i - g n i) - (A₁ n i - A₀ n i))) = _
+        rw [(fun (a b : Coefficients D) (hb : BandLimited b 0) ↦ show HarmonicResidual.nonconstant (HarmonicResidual.realCoefficients (a - b)) =
+              HarmonicResidual.nonconstant (HarmonicResidual.realCoefficients a) by
+            ext j x
+            by_cases hj : j = 0
+            · subst j
+              simp
+            simp only [nonconstant_apply_of_ne _ hj, HarmonicResidual.realCoefficients_apply,
+              coeff_sub, band_zero_coefficient hb hj, band_zero_coefficient hb (neg_ne_zero.2 hj),
+              Pi.zero_apply, sub_zero]) _ _ (hA n i)]
+        rw [(show linearCoefficients c a b n i + meanCross c u.mean (withCarrier a b) n i +
+            nonlinearCoefficients c a b n i - g n i =
+            (linearCoefficients c a b n i - g n i) + interactionCoefficients c u a b n i by
+            simp only [interactionCoefficients, Pi.add_apply]
+            abel), realCoefficients_add, (fun (a b : Coefficients D) ↦ show HarmonicResidual.nonconstant (a + b) =
+              HarmonicResidual.nonconstant a + HarmonicResidual.nonconstant b by
+            ext j x
+            by_cases hj : j = 0
+            · subst j
+              simp
+            simp only [nonconstant_apply_of_ne _ hj, coeff_add])]
+        rfl) u₀]
   rfl
 
 /-! ## Extracting the actual divergence condition -/
@@ -667,76 +605,57 @@ noncomputable def divergenceCoefficients (g : HarmonicResidual.Frame D)
     constantCoefficient (fun x => ((g.radius x)⁻¹ : ℝ) : D → ℂ) * angularDifferentiate kp (a 1) +
     differentiate g.axial k Φ (a 2)
 
-theorem field_divergenceCoefficients {U : Set D} (hU : IsOpen U)
-    (g : HarmonicResidual.Frame D) (k : ℝ) {Φ : D → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (kp : ℤ) (a : HarmonicResidual.VectorCoefficients D)
+theorem field_divergenceCoefficients {U} (hU : IsOpen U)
+    g k {Φ} (hΦ : ContDiffOn ℝ ∞ Φ U)
+    kp a
     (ha : ∀ i, HarmonicResidual.SmoothCoefficients U (a i))
     {p : D × ℝ} (hp : p ∈ HarmonicResidual.liftDomain U) :
     field (divergenceCoefficients g k Φ kp a) k Φ kp p =
-      cylindricalDivergence (fun y => g.radius y.1) (HarmonicResidual.liftDirection g.radial)
+      cylindricalDivergence (g.radius ·.1) (HarmonicResidual.liftDirection g.radial)
         HarmonicResidual.angularDirection (HarmonicResidual.liftDirection g.axial)
         (HarmonicResidual.vectorField a k Φ kp) p := by
-  simp only [divergenceCoefficients, HarmonicResidual.field_add, field_mul,
+  simp [divergenceCoefficients, HarmonicResidual.field_add, field_mul,
     HarmonicResidual.field_constant,
     HarmonicResidual.field_differentiate hU (ha 0) hΦ g.radial k kp hp,
     HarmonicResidual.field_differentiate hU (ha 2) hΦ g.axial k kp hp,
     HarmonicResidual.field_angularDifferentiate hU (ha 1) hΦ k kp hp,
-    cylindricalDivergence, HarmonicResidual.vectorField, Complex.real_smul]
+    cylindricalDivergence, HarmonicResidual.vectorField, real_smul]
 
-theorem divergenceCoefficients_single (g : HarmonicResidual.Frame D)
-    (k : ℝ) (Φ : D → ℝ) (kp : ℤ) (a : HarmonicResidual.VectorCoefficients D) (j : ℤ) :
+theorem divergenceCoefficients_single g
+    k Φ kp (a : HarmonicResidual.VectorCoefficients D) j :
     divergenceCoefficients g k Φ kp (fun i => AddMonoidAlgebra.single j (a i j)) =
       AddMonoidAlgebra.single j (divergenceCoefficients g k Φ kp a j) := by
   ext m x
   by_cases hm : m = j
-  · subst m
-    simp [divergenceCoefficients, constantCoefficient, -LaurentPolynomial.single_eq_C_mul_T]
+  · simp_all [divergenceCoefficients, constantCoefficient, -LaurentPolynomial.single_eq_C_mul_T]
   · simp [divergenceCoefficients, constantCoefficient, hm,
       derivativeCoefficient, along, -LaurentPolynomial.single_eq_C_mul_T]
 
-theorem smoothCoefficients_single {U : Set D} {f : D → ℂ}
-    (hf : ContDiffOn ℝ ∞ f U) (j : ℤ) :
+theorem smoothCoefficients_single {U} {f : D → ℂ}
+    (hf : ContDiffOn ℝ ∞ f U) j :
     HarmonicResidual.SmoothCoefficients U (AddMonoidAlgebra.single j f) := by
   intro l
   change ContDiffOn ℝ ∞ ((Finsupp.single j f) l) U
   by_cases hl : l = j
   · subst l
-    simpa only [Finsupp.single_eq_same] using hf
+    simpa [Finsupp.single_eq_same] using hf
   · rw [Finsupp.single_eq_of_ne hl]
     exact contDiffOn_const
 
-theorem modeSolenoidal_of_full {s : StripData D} (c : CorrectionState.Context D)
+theorem modeSolenoidal_of_full {s} c
     (b : CorrectionState.HarmonicBlock D)
     (hΦ : ∀ n, ContDiffOn ℝ ∞ (b.phase n) s.domain)
     (hkp : ∀ n, b.angularFrequency n ≠ 0)
     (hb : ∀ n i, HarmonicResidual.SmoothCoefficients s.domain (b.velocity n i))
     (hdiv : ∀ n p, p.1 ∈ s.domain →
-      cylindricalDivergence (fun q => c.operators.radius q.1)
+      cylindricalDivergence (c.operators.radius ·.1)
         (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).radial)
         HarmonicResidual.angularDirection
         (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).axial)
         (fun q i => (b.oscillation n q i : ℂ)) p = 0) : ModeSolenoidal s c b := by
   intro j _ n p hp
-  have hp' : p ∈ HarmonicResidual.liftDomain s.domain := ⟨hp, trivial⟩
   have hb' i := (hb n i).realCoefficients
-  have hfield : HarmonicResidual.vectorField (blockAmplitude b n)
-      (b.frequency n) (b.phase n) (b.angularFrequency n) = fun q i => (b.oscillation n q i : ℂ) := by
-    ext q i
-    exact HarmonicResidual.field_realCoefficients _ _ _ _ _
-  have hz : divergenceCoefficients (HarmonicResidual.contextFrame c n)
-      (b.frequency n) (b.phase n) (b.angularFrequency n) (blockAmplitude b n) j p.1 = 0 := by
-    have he := coefficient_eq_of_field_eq_at
-      (divergenceCoefficients (HarmonicResidual.contextFrame c n)
-        (b.frequency n) (b.phase n) (b.angularFrequency n) (blockAmplitude b n))
-      0 (b.frequency n) (b.phase n) (hkp n) j p.1
-    apply he
-    intro θ
-    rw [field_divergenceCoefficients s.isOpen_domain (HarmonicResidual.contextFrame c n)
-        (b.frequency n) (hΦ n) (b.angularFrequency n) (blockAmplitude b n) hb'
-        (p := (p.1, θ)) ⟨hp, trivial⟩,
-      hfield, HarmonicResidual.field_zero]
-    exact hdiv n (p.1, θ) hp
-  change cylindricalDivergence (fun q => (HarmonicResidual.contextFrame c n).radius q.1)
+  change cylindricalDivergence ((HarmonicResidual.contextFrame c n).radius ·.1)
     (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).radial)
     HarmonicResidual.angularDirection
     (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).axial)
@@ -746,12 +665,26 @@ theorem modeSolenoidal_of_full {s : StripData D} (c : CorrectionState.Context D)
   rw [← field_divergenceCoefficients s.isOpen_domain (HarmonicResidual.contextFrame c n)
       (b.frequency n) (hΦ n) (b.angularFrequency n)
       (fun i => AddMonoidAlgebra.single j (blockAmplitude b n i j))
-      (fun i => smoothCoefficients_single (hb' i j) j) hp', divergenceCoefficients_single]
-  simp only [field, evaluate_single, hz, zero_mul]
+      (fun i => smoothCoefficients_single (hb' i j) j) (⟨hp, trivial⟩ : p ∈ HarmonicResidual.liftDomain s.domain), divergenceCoefficients_single]
+  simp only [field, evaluate_single, (show divergenceCoefficients (HarmonicResidual.contextFrame c n)
+      (b.frequency n) (b.phase n) (b.angularFrequency n) (blockAmplitude b n) j p.1 = 0 by
+      apply (coefficient_eq_of_field_eq_at
+          (divergenceCoefficients (HarmonicResidual.contextFrame c n)
+            (b.frequency n) (b.phase n) (b.angularFrequency n) (blockAmplitude b n))
+          0 (b.frequency n) (b.phase n) (hkp n) j p.1)
+      intro θ
+      rw [field_divergenceCoefficients s.isOpen_domain (HarmonicResidual.contextFrame c n)
+          (b.frequency n) (hΦ n) (b.angularFrequency n) (blockAmplitude b n) hb'
+          (p := (p.1, θ)) ⟨hp, trivial⟩,
+        (show HarmonicResidual.vectorField (blockAmplitude b n)
+      (b.frequency n) (b.phase n) (b.angularFrequency n) = fun q i => (b.oscillation n q i : ℂ) by
+            ext q i
+            exact HarmonicResidual.field_realCoefficients _ _ _ _ _), HarmonicResidual.field_zero]
+      exact hdiv n (p.1, θ) hp), zero_mul]
 
-theorem waveBounds_smooth {s : StripData D} {P : ℕ → D → ℝ} {α : ℝ}
+theorem waveBounds_smooth {s} {P} {α}
     {b : CorrectionState.HarmonicBlock D} (hb : b.WaveBounds s P α) (h0 : ZeroMode b)
-    (n : ℕ) (i : Fin 3) : HarmonicResidual.SmoothCoefficients s.domain (b.velocity n i) := by
+    n i : HarmonicResidual.SmoothCoefficients s.domain (b.velocity n i) := by
   intro j
   by_cases hj : j = 0
   · subst j

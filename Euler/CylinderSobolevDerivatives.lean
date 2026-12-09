@@ -17,6 +17,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -41,74 +42,71 @@ variable (period : ℝ) [Fact (0 < period)]
 
 /-- Continuous truncation forgets the highest derivative level. -/
 def truncateOperator (q : ℕ) : SobolevSpace period (q + 1) →L[ℝ] SobolevSpace period q :=
-  ((ContinuousLinearMap.pi (fun w : SobolevWord q =>
-    ContinuousLinearMap.proj (truncateIndex w))).comp (arrayOperator period (q + 1))).codRestrict
+  ((pi (fun w =>
+    proj (truncateIndex w))).comp (arrayOperator period (q + 1))).codRestrict
     (sobolevSubspace period q).toSubmodule (by
       intro u
-      apply ClosedSubmodule.mem_iInf.mpr
+      apply ClosedSubmodule.mem_iInf.2
       intro e
       exact word_hasDerivAt period u (Nat.lt_succ_of_lt e.1.isLt) e.2.1 e.2.2)
 
 /-- A coordinate derivative is a bounded map from H^(q+1) to H^q. -/
 def derivativeOperator (q : ℕ) (i : Fin 4) :
     SobolevSpace period (q + 1) →L[ℝ] SobolevSpace period q :=
-  ((ContinuousLinearMap.pi (fun w : SobolevWord q =>
-    ContinuousLinearMap.proj (derivativeIndex i w))).comp (arrayOperator period (q + 1))).codRestrict
+  ((pi (fun w =>
+    proj (derivativeIndex i w))).comp (arrayOperator period (q + 1))).codRestrict
     (sobolevSubspace period q).toSubmodule (by
       intro u
-      apply ClosedSubmodule.mem_iInf.mpr
+      apply ClosedSubmodule.mem_iInf.2
       intro e
-      have hd := word_hasDerivAt period u (Nat.succ_lt_succ e.1.isLt) (Fin.snoc e.2.1 i) e.2.2
       change HasDerivAt (fun t => translation period
         (translationPath period (standardDirection e.2.2) t)
         (u.val (derivativeIndex i (edgeParent e))))
         (u.val (derivativeIndex i (edgeChild e))) 0
-      simpa only [word, derivativeIndex, edgeParent, edgeChild, Fin.cons_snoc_eq_snoc_cons] using hd)
+      simpa [word, derivativeIndex, edgeParent, edgeChild, Fin.cons_snoc_eq_snoc_cons] using (word_hasDerivAt period u (Nat.succ_lt_succ e.1.isLt) (Fin.snoc e.2.1 i) e.2.2))
 
 /-- Truncation acts by the literal inclusion of derivative-word coordinates. -/
 @[simp]
-theorem truncateOperator_apply {q : ℕ} (u : SobolevSpace period (q + 1)) (w : SobolevWord q) :
+theorem truncateOperator_apply {q} u w :
     (truncateOperator period q u).val w = u.val (truncateIndex w) := rfl
 
 /-- A derivative acts by appending its direction to each word. -/
 @[simp]
-theorem derivativeOperator_apply {q : ℕ} (i : Fin 4) (u : SobolevSpace period (q + 1))
-    (w : SobolevWord q) :
+theorem derivativeOperator_apply {q} i u
+    w :
     (derivativeOperator period q i u).val w = u.val (derivativeIndex i w) := rfl
 
 /-- Truncation is contractive in the complete derivative-array norm. -/
-theorem truncateOperator_bound {q : ℕ} (u : SobolevSpace period (q + 1)) :
+theorem truncateOperator_bound {q} u :
     ‖truncateOperator period q u‖ ≤ ‖u‖ := by
   change ‖(truncateOperator period q u).val‖ ≤ _
-  apply (pi_norm_le_iff_of_nonneg (norm_nonneg u)).mpr
+  apply (pi_norm_le_iff_of_nonneg (norm_nonneg u)).2
   intro w
   exact word_norm_le period u (truncateIndex w)
 
 /-- One coordinate derivative has operator bound one between successive Sobolev levels. -/
-theorem derivativeOperator_bound {q : ℕ} (i : Fin 4) (u : SobolevSpace period (q + 1)) :
+theorem derivativeOperator_bound {q} i u :
     ‖derivativeOperator period q i u‖ ≤ ‖u‖ := by
   change ‖(derivativeOperator period q i u).val‖ ≤ _
-  apply (pi_norm_le_iff_of_nonneg (norm_nonneg u)).mpr
+  apply (pi_norm_le_iff_of_nonneg (norm_nonneg u)).2
   intro w
   exact word_norm_le period u (derivativeIndex i w)
 
 /-- Truncation leaves the underlying L² field unchanged. -/
 @[simp]
-theorem value_truncateOperator {q : ℕ} (u : SobolevSpace period (q + 1)) :
+theorem value_truncateOperator {q} u :
     value period (truncateOperator period q u) = value period u := rfl
 
 /-- The derivative operator really differentiates the underlying L² translation orbit. -/
-theorem derivativeOperator_hasDerivAt {q : ℕ} (i : Fin 4) (u : SobolevSpace period (q + 1)) :
+theorem derivativeOperator_hasDerivAt {q} i u :
     HasDerivAt (fun t => translation period (translationPath period (standardDirection i) t)
       (value period u)) (value period (derivativeOperator period q i u)) 0 := by
-  have hd := word_hasDerivAt period u (Nat.zero_lt_succ q) Fin.elim0 i
-  have hw : Fin.cons i (Fin.elim0 : Fin 0 → Fin 4) =
-      Fin.snoc (α := fun _ : Fin 1 => Fin 4) (Fin.elim0 : Fin 0 → Fin 4) i := by
-    funext j
-    fin_cases j
-    rfl
   change HasDerivAt (fun t => translation period (translationPath period (standardDirection i) t)
     (u.val (emptyWord (q + 1)))) (u.val (derivativeIndex i (emptyWord q))) 0
-  simpa only [word, emptyWord, derivativeIndex, hw] using hd
+  simpa only [word, emptyWord, derivativeIndex, (show Fin.cons i (Fin.elim0 : Fin 0 → Fin 4) =
+      Fin.snoc (α := fun _ => Fin 4) (Fin.elim0 : Fin 0 → Fin 4) i by
+      funext j
+      fin_cases j
+      rfl)] using (word_hasDerivAt period u (Nat.zero_lt_succ q) Fin.elim0 i)
 
 end EulerCylinderSobolevSpace

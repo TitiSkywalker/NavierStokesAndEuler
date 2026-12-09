@@ -24,6 +24,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Tactic.Linarith
+open Finset
 
 @[expose] public section
 
@@ -73,39 +74,38 @@ permits arbitrary positive `delta`, agreeing with `delta⁻¹` when `delta ≤ 1
 def StripData.growth (s : StripData D) (n : ℕ) (x : D) : ℝ :=
   s.slow n * max 1 (s.delta x)⁻¹
 
-theorem StripData.one_le_growth (s : StripData D) (n : ℕ) (x : D) :
+theorem StripData.one_le_growth (s : StripData D) n x :
     1 ≤ s.growth n x :=
   one_le_mul_of_one_le_of_one_le (s.one_le_slow n) (le_max_left _ _)
 
-theorem StripData.growth_nonneg (s : StripData D) (n : ℕ) (x : D) :
+theorem StripData.growth_nonneg (s : StripData D) n x :
     0 ≤ s.growth n x := le_trans zero_le_one (s.one_le_growth n x)
 
-theorem StripData.slow_le_growth (s : StripData D) (n : ℕ) (x : D) :
-    s.slow n ≤ s.growth n x := by
-  exact le_mul_of_one_le_right ((zero_le_one.trans (s.one_le_slow n)))
+theorem StripData.slow_le_growth (s : StripData D) n x :
+    s.slow n ≤ s.growth n x := le_mul_of_one_le_right ((zero_le_one.trans (s.one_le_slow n)))
     (le_max_left _ _)
 
 def majorant (s : StripData D) (w : ℕ → D → ℝ) (α C : ℝ) (p n : ℕ) (x : D) : ℝ :=
   C * s.epsilon n ^ α * s.growth n x ^ p * w n x
 
-theorem majorant_nonneg (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ)
-    {C : ℝ} (hC : 0 ≤ C) (p n : ℕ) (x : D) (hw : 0 ≤ w n x) :
+theorem majorant_nonneg s w α
+    {C} (hC : 0 ≤ C) p n (x : D) (hw : 0 ≤ w n x) :
     0 ≤ majorant s w α C p n x := by
   unfold majorant
   exact mul_nonneg (mul_nonneg (mul_nonneg hC
     (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)
     (pow_nonneg (s.growth_nonneg n x) p)) hw
 
-theorem majorant_mono_degree (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ)
-    {C : ℝ} (hC : 0 ≤ C) {p q : ℕ} (hpq : p ≤ q) (n : ℕ) (x : D)
+theorem majorant_mono_degree s w α
+    {C} (hC : 0 ≤ C) {p q} (hpq : p ≤ q) n (x : D)
     (hw : 0 ≤ w n x) :
     majorant s w α C p n x ≤ majorant s w α C q n x := by
   apply mul_le_mul_of_nonneg_right _ hw
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (s.one_le_growth n x) hpq)
     (mul_nonneg hC (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)
 
-theorem majorant_mul (s : StripData D) (w v : ℕ → D → ℝ)
-    (α β A B : ℝ) (p q n : ℕ) (x : D) :
+theorem majorant_mul s w v
+    α β A B p q n (x : D) :
     majorant s w α A p n x * majorant s v β B q n x =
       majorant s (fun n x => w n x * v n x) (α + β) (A * B) (p + q) n x := by
   unfold majorant
@@ -118,8 +118,8 @@ structure MemClass (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ)
     (f : ℕ → D → E) : Prop where
   weight_nonneg : ∀ n x, x ∈ s.domain → 0 ≤ w n x
   smooth : ∀ n, ContDiffOn ℝ ∞ (f n) s.domain
-  bounds : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ,
-    ∀ n x, x ∈ s.domain → ∀ j : ℕ, j ≤ m →
+  bounds : ∀ m, ∃ C, 0 ≤ C ∧ ∃ p,
+    ∀ n x, x ∈ s.domain → ∀ j, j ≤ m →
       ‖iteratedFDeriv ℝ j (f n) x‖ ≤ majorant s w α C p n x
 
 abbrev MeanClass (s : StripData D) (α : ℝ) (f : ℕ → D → E) : Prop :=
@@ -135,7 +135,7 @@ abbrev UnweightedClass (s : StripData D) (α : ℝ) (f : ℕ → D → E) : Prop
 /-- A bound on a band-dependent scalar. There is no spatial derivative of
 the discrete band index. -/
 def BandBound (s : StripData D) (β : ℝ) (a : ℕ → ℝ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ,
+  ∃ C, 0 ≤ C ∧ ∃ p,
     ∀ n, ‖a n‖ ≤ C * s.epsilon n ^ β * s.slow n ^ p
 
 namespace MemClass
@@ -143,7 +143,7 @@ namespace MemClass
 variable {s : StripData D} {w v : ℕ → D → ℝ} {α β : ℝ}
   {f g : ℕ → D → E}
 
-theorem contDiffAt (hf : MemClass s w α f) (n : ℕ) {x : D}
+theorem contDiffAt (hf : MemClass s w α f) n {x}
     (hx : x ∈ s.domain) (m : ℕ) : ContDiffAt ℝ m (f n) x :=
   ((hf.smooth n).contDiffAt (s.isOpen_domain.mem_nhds hx)).of_le
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
@@ -206,7 +206,7 @@ theorem fderiv (hf : MemClass s w α f) :
     MemClass s w α (fun n => _root_.fderiv ℝ (f n)) := by
   refine ⟨hf.weight_nonneg, ?_, ?_⟩
   · intro n
-    exact (contDiffOn_infty_iff_fderiv_of_isOpen s.isOpen_domain).mp (hf.smooth n) |>.2
+    exact (contDiffOn_infty_iff_fderiv_of_isOpen s.isOpen_domain).1 (hf.smooth n) |>.2
   · intro m
     obtain ⟨C, hC, p, h⟩ := hf.bounds (m + 1)
     refine ⟨C, hC, p, ?_⟩
@@ -230,50 +230,12 @@ theorem map (hf : MemClass s w α f) (L : E →L[ℝ] F) :
       mul_le_mul_of_nonneg_left (h n x hx j hj) (norm_nonneg _)
     _ = _ := by unfold majorant; ring
 
-theorem directional (hf : MemClass s w α f) (v : D) :
+theorem directional (hf : MemClass s w α f) v :
     MemClass s w α (fun n x => _root_.fderiv ℝ (f n) x v) :=
   hf.fderiv.map (ContinuousLinearMap.apply ℝ E v)
 
-theorem bilinear_bound_at (L : E →L[ℝ] F →L[ℝ] G)
-    {u : D → E} {v : D → F} {A B : ℝ} {m j : ℕ} {x : D}
-    (hx : x ∈ s.domain) (hu : ContDiffOn ℝ ∞ u s.domain)
-    (hv : ContDiffOn ℝ ∞ v s.domain) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hju : ∀ i ≤ m, ‖iteratedFDeriv ℝ i u x‖ ≤ A)
-    (hjv : ∀ i ≤ m, ‖iteratedFDeriv ℝ i v x‖ ≤ B) (hjm : j ≤ m) :
-    ‖iteratedFDeriv ℝ j (fun y => L (u y) (v y)) x‖ ≤
-      ‖L‖ * (2 : ℝ) ^ m * A * B := by
-  have hsum : (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
-      ‖iteratedFDeriv ℝ i u x‖ * ‖iteratedFDeriv ℝ (j - i) v x‖) ≤
-      (2 : ℝ) ^ m * A * B := by
-    calc
-      _ ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * A * B := by
-        apply Finset.sum_le_sum
-        intro i hi
-        have hij : i ≤ j := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-        apply mul_le_mul
-        · exact mul_le_mul_of_nonneg_left (hju i (hij.trans hjm)) (Nat.cast_nonneg _)
-        · exact hjv (j - i) ((Nat.sub_le _ _).trans hjm)
-        · exact norm_nonneg _
-        · exact mul_nonneg (Nat.cast_nonneg _) hA
-      _ = (2 : ℝ) ^ j * A * B := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul]
-        have hc : (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ)) = (2 : ℝ) ^ j := by
-          exact_mod_cast Nat.sum_range_choose j
-        rw [hc]
-      _ ≤ (2 : ℝ) ^ m * A * B :=
-        mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hjm) hA) hB
-  calc
-    _ ≤ ‖L‖ * ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
-        ‖iteratedFDeriv ℝ i u x‖ * ‖iteratedFDeriv ℝ (j - i) v x‖ :=
-      JetBounds.norm_iteratedFDeriv_bilinear_le_on L s.isOpen_domain hu hv hx
-        (ENat.natCast_le_of_coe_top_le_withTop le_rfl j)
-    _ ≤ ‖L‖ * ((2 : ℝ) ^ m * A * B) :=
-      mul_le_mul_of_nonneg_left hsum (norm_nonneg L)
-    _ = _ := by ring
-
 /-- Actual higher Leibniz estimates add the two decay exponents. -/
-theorem bilinear {u : ℕ → D → F} (hf : MemClass s w α f)
+theorem bilinear {u} (hf : MemClass s w α f)
     (hu : MemClass s v β u) (L : E →L[ℝ] F →L[ℝ] G) :
     MemClass s (fun n x => w n x * v n x) (α + β)
       (fun n x => L (f n x) (u n x)) := by
@@ -286,7 +248,38 @@ theorem bilinear {u : ℕ → D → F} (hf : MemClass s w α f)
   intro n x hx j hj
   calc
     _ ≤ ‖L‖ * (2 : ℝ) ^ m * majorant s w α A p n x * majorant s v β B q n x :=
-      bilinear_bound_at L hx (hf.smooth n) (hu.smooth n)
+      (fun L
+      {u : D → E} {v : D → F} {A B : ℝ} {m j : ℕ} {x : D}
+      (hx : x ∈ s.domain) (hu : ContDiffOn ℝ ∞ u s.domain)
+      (hv : ContDiffOn ℝ ∞ v s.domain) (hA : 0 ≤ A) (hB : 0 ≤ B)
+      (hju : ∀ i ≤ m, ‖iteratedFDeriv ℝ i u x‖ ≤ A)
+      (hjv : ∀ i ≤ m, ‖iteratedFDeriv ℝ i v x‖ ≤ B) (hjm : j ≤ m) ↦ show ‖iteratedFDeriv ℝ j (fun y => L (u y) (v y)) x‖ ≤
+        ‖L‖ * (2 : ℝ) ^ m * A * B by
+          calc
+            _ ≤ ‖L‖ * ∑ i ∈ range (j + 1), (j.choose i : ℝ) *
+                ‖iteratedFDeriv ℝ i u x‖ * ‖iteratedFDeriv ℝ (j - i) v x‖ :=
+              JetBounds.norm_iteratedFDeriv_bilinear_le_on L s.isOpen_domain hu hv hx
+                (ENat.natCast_le_of_coe_top_le_withTop le_rfl j)
+            _ ≤ ‖L‖ * ((2 : ℝ) ^ m * A * B) :=
+              mul_le_mul_of_nonneg_left (show (∑ i ∈ range (j + 1), (j.choose i : ℝ) *
+              ‖iteratedFDeriv ℝ i u x‖ * ‖iteratedFDeriv ℝ (j - i) v x‖) ≤
+              (2 : ℝ) ^ m * A * B by
+                  calc
+                    _ ≤ ∑ i ∈ range (j + 1), (j.choose i : ℝ) * A * B := by
+                      apply sum_le_sum
+                      intro i hi
+                      apply mul_le_mul
+                      · grind [mul_le_mul_of_nonneg_left, Nat.le_of_lt_succ, mem_range, Nat.cast_nonneg]
+                      · exact hjv (j - i) ((Nat.sub_le _ _).trans hjm)
+                      · exact norm_nonneg _
+                      · exact mul_nonneg (Nat.cast_nonneg _) hA
+                    _ = (2 : ℝ) ^ j * A * B := by
+                      rw [← sum_mul, ← sum_mul]
+                      rw [(show (∑ i ∈ range (j + 1), (j.choose i : ℝ)) = (2 : ℝ) ^ j by exact_mod_cast Nat.sum_range_choose j)]
+                    _ ≤ (2 : ℝ) ^ m * A * B :=
+                      mul_le_mul_of_nonneg_right
+                        (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hjm) hA) hB) (norm_nonneg L)
+            _ = _ := by ring) L hx (hf.smooth n) (hu.smooth n)
         (majorant_nonneg s w α hA p n x (hf.weight_nonneg n x hx))
         (majorant_nonneg s v β hB q n x (hu.weight_nonneg n x hx))
         (fun i hi => ha n x hx i hi) (fun i hi => hb n x hx i hi) hj
@@ -307,9 +300,9 @@ theorem mul {a b : ℕ → D → ℝ} (ha : MemClass s w α a)
     (hb : MemClass s v β b) :
     MemClass s (fun n x => w n x * v n x) (α + β)
       (fun n x => a n x * b n x) := by
-  simpa only [smul_eq_mul] using ha.smul hb
+  simpa [smul_eq_mul] using ha.smul hb
 
-theorem band_smul {a : ℕ → ℝ} (hf : MemClass s w α f) (ha : BandBound s β a) :
+theorem band_smul {a} (hf : MemClass s w α f) (ha : BandBound s β a) :
     MemClass s w (α + β) (fun n x => a n • f n x) := by
   obtain ⟨A, hA, p, ha⟩ := ha
   refine ⟨hf.weight_nonneg, fun n => (hf.smooth n).const_smul (a n), ?_⟩
@@ -317,23 +310,21 @@ theorem band_smul {a : ℕ → ℝ} (hf : MemClass s w α f) (ha : BandBound s �
   obtain ⟨B, hB, q, hb⟩ := hf.bounds m
   refine ⟨A * B, mul_nonneg hA hB, p + q, ?_⟩
   intro n x hx j hj
-  have han : ‖a n‖ ≤ majorant s (fun _ _ => 1) β A p n x := by
-    apply (ha n).trans
-    simp only [majorant, mul_one]
-    apply mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n x) p)
-    exact mul_nonneg hA (Real.rpow_pos_of_pos (s.epsilon_pos n) β).le
-  rw [iteratedFDeriv_const_smul_apply' (hf.contDiffAt n hx j)]
-  rw [norm_smul (a n) (iteratedFDeriv ℝ j (f n) x)]
+  rw [iteratedFDeriv_const_smul_apply' (hf.contDiffAt n hx j), norm_smul (a n) (iteratedFDeriv ℝ j (f n) x)]
   calc
     _ ≤ majorant s (fun _ _ => 1) β A p n x * majorant s w α B q n x :=
-      mul_le_mul han (hb n x hx j hj) (norm_nonneg _)
+      mul_le_mul (show ‖a n‖ ≤ majorant s (fun _ _ => 1) β A p n x by
+          apply (ha n).trans
+          simp [majorant, mul_one]
+          apply mul_le_mul_of_nonneg_left
+            (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n x) p)
+          exact mul_nonneg hA (Real.rpow_pos_of_pos (s.epsilon_pos n) β).le) (hb n x hx j hj) (norm_nonneg _)
         (majorant_nonneg s (fun _ _ => 1) β hA p n x (by norm_num))
     _ = majorant s (fun n x => 1 * w n x) (β + α) (A * B) (p + q) n x :=
       majorant_mul s (fun _ _ => 1) w β α A B p q n x
-    _ = _ := by simp only [majorant, one_mul, add_comm β α]
+    _ = _ := by simp [majorant, one_mul, add_comm β α]
 
-theorem sum {ι : Type*} (t : Finset ι) (u : ι → ℕ → D → E)
+theorem sum {ι} t (u : ι → ℕ → D → E)
     (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
     (hu : ∀ i ∈ t, MemClass s w α (u i)) :
     MemClass s w α (fun n x => ∑ i ∈ t, u i n x) := by
@@ -345,9 +336,7 @@ theorem sum {ι : Type*} (t : Finset ι) (u : ι → ℕ → D → E)
       simpa using (zero (s := s) (α := α) (E := E) hw)
   | @insert i t hit ih =>
       intro hu
-      have hi := hu i (Finset.mem_insert_self i t)
-      have ht := ih (fun j hj => hu j (Finset.mem_insert_of_mem hj))
-      simpa only [Finset.sum_insert hit] using hi.add ht
+      simpa [sum_insert hit] using (hu i (mem_insert_self i t)).add (ih (fun j hj => hu j (mem_insert_of_mem hj)))
 
 end MemClass
 
@@ -366,33 +355,33 @@ theorem unweighted_const (s : StripData D) (c : E) :
 
 /-- A fixed coefficient with uniform finite jet bounds is an order-zero
 unweighted coefficient. This connects the class directly to `JetBounds`. -/
-theorem unweighted_of_finiteJetBounds (s : StripData D) (a : D → E)
+theorem unweighted_of_finiteJetBounds s (a : D → E)
     (ha : ContDiffOn ℝ ∞ a s.domain)
-    (hb : ∀ m : ℕ, ∃ C : ℝ, JetBounds.FiniteJetBound m a s.domain C) :
+    (hb : ∀ m, ∃ C, JetBounds.FiniteJetBound m a s.domain C) :
     UnweightedClass s 0 (fun _ => a) := by
   refine ⟨fun _ _ _ => zero_le_one, fun _ => ha, ?_⟩
   intro m
   obtain ⟨C, hC⟩ := hb m
   refine ⟨max C 0, le_max_right _ _, 0, ?_⟩
   intro n x hx j hj
-  simpa only [majorant, Real.rpow_zero, pow_zero, mul_one] using
+  simpa [majorant, Real.rpow_zero, pow_zero, mul_one] using
     (hC j hj x hx).trans (le_max_left C 0)
 
-theorem bandBound_rpow (s : StripData D) (β : ℝ) :
-    BandBound s β (fun n => s.epsilon n ^ β) := by
+theorem bandBound_rpow (s : StripData D) β :
+    BandBound s β (s.epsilon · ^ β) := by
   refine ⟨1, zero_le_one, 0, ?_⟩
   intro n
   simp [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos (s.epsilon_pos n) β)]
 
 /-- A normalized bounded radial weight makes the mean class an algebra. -/
-theorem MeanClass.bilinear {s : StripData D} {α β : ℝ}
-    {f : ℕ → D → E} {g : ℕ → D → F}
+theorem MeanClass.bilinear {s} {α β}
+    {f} {g : ℕ → D → F}
     (hf : MeanClass s α f) (hg : MeanClass s β g)
     (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1) (L : E →L[ℝ] F →L[ℝ] G) :
     MeanClass s (α + β) (fun n x => L (f n x) (g n x)) := by
   apply (MemClass.bilinear hf hg L).mono_weight (fun _ x hx => s.zeta_nonneg x hx)
   intro n x hx
-  simpa only [mul_one] using
+  simpa [mul_one] using
     mul_le_mul_of_nonneg_left (hζ x hx) (s.zeta_nonneg x hx)
 
 /-- An explicit radial graph operator with a band coefficient `M` and a
@@ -404,19 +393,13 @@ noncomputable def graphDerivative (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
 /-- One explicit graph derivative loses at most `κ` in the band exponent.
 The coefficient hypothesis is an actual all-jet bound on `a`, not a claim
 about the desired output. -/
-theorem MemClass.graphDerivative {s : StripData D} {w : ℕ → D → ℝ}
-    {α κ : ℝ} {f : ℕ → D → E} {M : ℕ → ℝ} {a : D → ℝ}
+theorem MemClass.graphDerivative {s} {w}
+    {α κ} {f : ℕ → D → E} {M} {a}
     (hf : MemClass s w α f) (ha : UnweightedClass s 0 (fun _ => a))
-    (hM : BandBound s (-κ) M) (hκ : 0 ≤ κ) (e v : D) :
+    (hM : BandBound s (-κ) M) (hκ : 0 ≤ κ) e v :
     MemClass s w (α - κ) (graphDerivative M a e v f) := by
-  have he : MemClass s w (α - κ) (fun n x => _root_.fderiv ℝ (f n) x e) :=
-    (hf.directional e).mono_exponent (sub_le_self α hκ)
-  have hv : MemClass s w α (fun n x => a x • _root_.fderiv ℝ (f n) x v) := by
-    simpa only [zero_add, one_mul] using MemClass.smul ha (hf.directional v)
-  have hmv : MemClass s w (α - κ)
-      (fun n x => M n • (a x • _root_.fderiv ℝ (f n) x v)) := by
-    simpa only [sub_eq_add_neg] using hv.band_smul hM
-  exact he.add hmv
+  exact ((hf.directional e).mono_exponent (sub_le_self α hκ) : MemClass s w (α - κ) (fun n x => _root_.fderiv ℝ (f n) x e)).add (show MemClass s w (α - κ)
+      (fun n x => M n • (a x • _root_.fderiv ℝ (f n) x v)) by simpa [sub_eq_add_neg] using (show MemClass s w α (fun n x => a x • _root_.fderiv ℝ (f n) x v) by simpa [zero_add, one_mul] using smul ha (hf.directional v)).band_smul hM)
 
 end
 

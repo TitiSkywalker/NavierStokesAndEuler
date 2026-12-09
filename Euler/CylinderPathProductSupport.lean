@@ -36,14 +36,14 @@ def supportedPath (p : C(K,LiftL2 P)) (h : ∀ t, p t ∈ Supported P Space S hS
 
 omit [CompactSpace K] in
 @[simp] theorem include_supportedPath (p : C(K,LiftL2 P))
-    (h : ∀ t, p t ∈ Supported P Space S hS) :
+    h :
     includePath P S hS (supportedPath P S hS p h) = p := by
   apply ContinuousMap.ext
   intro t
   rfl
 
 variable (p q : C(K,LiftL2 P))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-  (hq : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a q))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+  (hq : ContDiff ℝ ∞ (fun a => pathTranslate P a q))
 
 end EulerCylinderPathProduct

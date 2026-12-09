@@ -13,6 +13,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Nat
 
 @[expose] public section
 
@@ -33,9 +34,8 @@ variable {J V : Type} [TopologicalSpace J] [CompactSpace J]
 local instance instNormedAddCommGroupBoundedContinuousFunctionSpace_ParentPacketHistoryPolynomial : NormedAddCommGroup (Space →ᵇ V) := inferInstance
 local instance instNormedSpaceRealBoundedContinuousFunctionSpace_ParentPacketHistoryPolynomial : NormedSpace ℝ (Space →ᵇ V) := inferInstance
 
-theorem field_norm_le_of_bound (A : SmoothCoefficientPath J V) (C : ℝ) (hC : 0 ≤ C)
-    (hb : ∀ t x, ‖A.field t x‖ ≤ C) : ‖A.field‖ ≤ C :=
-  (ContinuousMap.norm_le _ hC).2 fun t => (BoundedContinuousFunction.norm_le hC).2 (hb t)
+theorem field_norm_le_of_bound (A : SmoothCoefficientPath J V) C (hC : 0 ≤ C)
+    (hb : ∀ t x, ‖A.field t x‖ ≤ C) : ‖A.field‖ ≤ C := by grind [ContinuousMap.norm_le, BoundedContinuousFunction.norm_le]
 
 end EulerMeanCoefficients.SmoothCoefficientPath
 
@@ -46,21 +46,19 @@ open scoped BoundedContinuousFunction
 
 variable {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U] (D : Data U)
 
-theorem frame_norm_le (C : ℝ) (hC : 0 ≤ C) (hF : ∀ t x, ‖D.F.field t x‖ ≤ C) :
+theorem frame_norm_le C (hC : 0 ≤ C) (hF : ∀ t x, ‖D.F.field t x‖ ≤ C) :
     ‖D.frame.field‖ ≤ C := by
   apply SmoothCoefficientPath.field_norm_le_of_bound _ C hC
   intro t x
-  have h := coefficient_derivative_bound D.m₀ D.R D.F 0 C
-    (fun t x => by simpa only [norm_iteratedFDeriv_zero] using hF t x) t x
-  simpa only [norm_iteratedFDeriv_zero] using h
+  simpa [norm_iteratedFDeriv_zero] using (coefficient_derivative_bound D.m₀ D.R D.F 0 C
+      (fun t x => by simpa [norm_iteratedFDeriv_zero] using hF t x) t x)
 
-theorem frameDerivative_norm_le (C1 : ℝ) (hC1 : 0 ≤ C1) (hF1 : ∀ t x, ‖D.F₁.field t x‖ ≤ C1) :
+theorem frameDerivative_norm_le C1 (hC1 : 0 ≤ C1) (hF1 : ∀ t x, ‖D.F₁.field t x‖ ≤ C1) :
     ‖D.frameDerivative.field‖ ≤ C1 := by
   apply SmoothCoefficientPath.field_norm_le_of_bound _ C1 hC1
   intro t x
-  have h := coefficient_derivative_bound D.m₀ D.R D.F₁ 0 C1
-    (fun t x => by simpa only [norm_iteratedFDeriv_zero] using hF1 t x) t x
-  simpa only [norm_iteratedFDeriv_zero] using h
+  simpa [norm_iteratedFDeriv_zero] using (coefficient_derivative_bound D.m₀ D.R D.F₁ 0 C1
+      (fun t x => by simpa [norm_iteratedFDeriv_zero] using hF1 t x) t x)
 
 end EulerTransversePacketProvider.Data
 
@@ -77,6 +75,10 @@ variable {G : Parent} (L : LabelData G)
   (S : Set Space) (hS : IsCompact S) (H : LowBounds G)
   (τ : ℝ) (hτ : 0 < τ) (hτT : τ < G.T) (Ti : ℝ) (hτ1 : τ ≤ 1) (hTi : τ⁻¹ ≤ Ti)
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 omit [CompleteSpace U] in
 include hτ1 hTi in
 theorem initialHistoryDifferenceScaleCost_bound :
@@ -94,30 +96,24 @@ theorem initialHistoryDifferenceScaleCost_bound :
     have he : D.F.field t x=G.frame.field (initialInclusion G.T τ hτT.le t) x := rfl
     rw [he]
     have h := L.frame_scaled_bound 0 (initialInclusion G.T τ hτT.le t) x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
-      Nat.cast_one,pow_zero,mul_one,one_pow] using h
-  have hF1 : ∀ t x, ‖D.F₁.field t x‖ ≤ C1 := by
-    intro t x
-    have he : D.F₁.field t x=G.first.field (initialInclusion G.T τ hτT.le t) x := rfl
-    rw [he]
-    have h := L.first_scaled_bound 0 (initialInclusion G.T τ hτT.le t) x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
-      Nat.cast_one,pow_zero,mul_one,one_pow] using h
-  have hBH : ‖B.H.field‖ ≤ CH := by
-    apply SmoothCoefficientPath.field_norm_le_of_bound _ CH hCH
-    intro t x
-    have he : B.H.field t x=G.curvature.field (initialInclusion G.T τ hτT.le t) x := rfl
-    rw [he]
-    have h := L.curvature_scaled_bound 0 (initialInclusion G.T τ hτT.le t) x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
-      Nat.cast_one,pow_zero,mul_one,one_pow] using h
-  have hdet : ∀ t x, (operatorMatrix (D.F.field t x)).det=1 :=
-    fun t x => G.frame_det (initialInclusion G.T τ hτT.le t) x
-  have hci : D.frameLower⁻¹ ≤ gramInverseEnvelope C := by
-    simpa only [gramInverseEnvelope,add_comm] using D.frameLower_inv_le_of_frame C hC hdet hF
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,factorial_zero,
+      cast_one,pow_zero,mul_one,one_pow] using h
   exact historyDifferenceCost_le_parentEnvelope τ D.frameLower ‖D.frame.field‖ ‖D.frameDerivative.field‖
-    ‖B.H.field‖ Ti C C1 CH (coefficientRadius L.K) hτ hτ1 hTi D.frameLower_pos hci
+    ‖B.H.field‖ Ti C C1 CH (coefficientRadius L.K) hτ hτ1 hTi D.frameLower_pos (show D.frameLower⁻¹ ≤ gramInverseEnvelope C by simpa [gramInverseEnvelope,add_comm] using D.frameLower_inv_le_of_frame C hC (fun t x => G.frame_det (initialInclusion G.T τ hτT.le t) x : ∀ t x, (operatorMatrix (D.F.field t x)).det=1) hF)
     (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) hC hC1 hCH (coefficientRadius_nonneg L.K)
-    (D.frame_norm_le C hC hF) (D.frameDerivative_norm_le C1 hC1 hF1) hBH
+    (D.frame_norm_le C hC hF) (D.frameDerivative_norm_le C1 hC1 (show ∀ t x, ‖D.F₁.field t x‖ ≤ C1 by
+        intro t x
+        have he : D.F₁.field t x=G.first.field (initialInclusion G.T τ hτT.le t) x := rfl
+        rw [he]
+        have h := L.first_scaled_bound 0 (initialInclusion G.T τ hτT.le t) x
+        simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,factorial_zero,
+          cast_one,pow_zero,mul_one,one_pow] using h)) (show ‖B.H.field‖ ≤ CH by
+        apply SmoothCoefficientPath.field_norm_le_of_bound _ CH hCH
+        intro t x
+        have he : B.H.field t x=G.curvature.field (initialInclusion G.T τ hτT.le t) x := rfl
+        rw [he]
+        have h := L.curvature_scaled_bound 0 (initialInclusion G.T τ hτT.le t) x
+        simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,factorial_zero,
+          cast_one,pow_zero,mul_one,one_pow] using h)
 
 end EulerParentPacketFrames.LabelData

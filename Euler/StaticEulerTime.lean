@@ -16,6 +16,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.Tactics
+open EulerStaticCylinder
 
 @[expose] public section
 
@@ -37,35 +38,34 @@ variable (P : ℝ) [Fact (0 < P)] (u : SmoothL2Field Space) (C R : ℝ)
 
 def unitVelocityCoefficient : SmoothTimeField (Icc (0 : ℝ) 1) Space Space :=
   ((correctionBudget P u C R hC hR hu hdiv).packetCoefficient P
-    ((EulerStaticCylinder.field P 1 u).smul (amplitude P C R hC hR))).precompLinear
-      (ContinuousLinearMap.inl ℝ Space ℝ)
+    ((field P 1 u).smul (amplitude P C R hC hR))).precompLinear
+      (inl ℝ Space ℝ)
 
 def unitDerivativeCoefficient : SmoothTimeField (Icc (0 : ℝ) 1) Space Space :=
   ((correctionBudget P u C R hC hR hu hdiv).packetDerivativeCoefficient P
     ((Field.zero P 1).smul (amplitude P C R hC hR))).precompLinear
-      (ContinuousLinearMap.inl ℝ Space ℝ)
+      (inl ℝ Space ℝ)
 
 theorem unitCoefficient_time :
     SmoothTimeField.TimeDerivative 1 zero_le_one
       (unitVelocityCoefficient P u C R hC hR hu hdiv)
       (unitDerivativeCoefficient P u C R hC hR hu hdiv) :=
   ((correctionBudget P u C R hC hR hu hdiv).packetCoefficient_timeDerivative P
-    ((EulerStaticCylinder.field P 1 u).smul (amplitude P C R hC hR))
+    ((field P 1 u).smul (amplitude P C R hC hR))
     ((Field.zero P 1).smul (amplitude P C R hC hR))
-    ((EulerStaticCylinder.field_time P 1 u zero_le_one).smul (amplitude P C R hC hR))).precompLinear
-      (ContinuousLinearMap.inl ℝ Space ℝ)
+    ((field_time P 1 u zero_le_one).smul (amplitude P C R hC hR))).precompLinear
+      (inl ℝ Space ℝ)
 
-theorem unitVelocityCoefficient_apply (t : Icc (0 : ℝ) 1) (x : Space) :
+theorem unitVelocityCoefficient_apply t x :
     (unitVelocityCoefficient P u C R hC hR hu hdiv).field t x =
       EulerConstantEuler.velocity (exactPacket P u C R hC hR hu hdiv) (t,x) := by
-  have h := (correctionBudget P u C R hC hR hu hdiv).packetCoefficient_eq_corrected P
-    ((EulerStaticCylinder.field P 1 u).smul (amplitude P C R hC hR)) rfl t (x,0)
   change ((correctionBudget P u C R hC hR hu hdiv).packetCoefficient P
-      ((EulerStaticCylinder.field P 1 u).smul (amplitude P C R hC hR))).field t (x,0) =
+      ((field P 1 u).smul (amplitude P C R hC hR))).field t (x,0) =
     ((correctionBudget P u C R hC hR hu hdiv).correctedFieldTower P).pointField
       (projIcc 0 1 zero_le_one t) (coveringMap P (x,0))
   rw [projIcc_of_mem zero_le_one t.property]
-  exact h
+  exact ((correctionBudget P u C R hC hR hu hdiv).packetCoefficient_eq_corrected P
+      ((field P 1 u).smul (amplitude P C R hC hR)) rfl t (x,0))
 
 def velocityCoefficient : SmoothTimeField (Icc (0 : ℝ) (amplitude P C R hC hR)) Space Space :=
   EulerTimeRescaling.coefficient (amplitude P C R hC hR) (amplitude_pos P C R hC hR)

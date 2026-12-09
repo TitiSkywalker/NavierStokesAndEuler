@@ -30,20 +30,17 @@ namespace EulerParentPacketFrames.Parent
 open Set EulerSmoothLimit EulerLiftedGradientSpace EulerSmoothBanachFlow
   EulerGraphInvariantFlow EulerPacketVolumeDivergence MeasureTheory
 
-variable (A : EulerParentPacketFrames.Parent)
+variable (A : Parent)
 
-theorem displacement_det_one (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem displacement_det_one t x :
     (ContinuousLinearMap.id ℝ Space + fderiv ℝ (A.displacement.field t : Space → Space) x).det=1 := by
-  have h := A.determinant t (A.ell⁻¹ • x)
-  have hx : A.ell • (A.ell⁻¹ • x)=x := by
-    rw [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul]
-  simpa only [hx,operatorMatrix_det] using h
+  simpa [(show A.ell • (A.ell⁻¹ • x)=x by rw [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul]),operatorMatrix_det] using (A.determinant t (A.ell⁻¹ • x))
 
 variable {P : ℝ} [Fact (0 < P)] (G : EulerPhysicalGraphFlowBounds.Data P A.T)
   (k : ℝ) (m : Vector3) (hgraph : ∀ t z, graphConstraint k m (G.A.field t z)=0)
   (nextEll : ℝ) (hnext : 0 < nextEll) (hnext1 : nextEll ≤ 1)
 
-def child : EulerParentPacketFrames.Parent where
+def child : Parent where
   T := A.T
   T_pos := A.T_pos
   ell := nextEll
@@ -67,19 +64,18 @@ def child : EulerParentPacketFrames.Parent where
     exact G.childDisplacementCoefficient_det_one k m A.ell hgraph A.ell_pos
       A.displacement A.displacement_det_one t (nextEll • x)
 
-theorem child_particleMap (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem child_particleMap (t : Icc (0 : ℝ) A.T) x :
     x+(A.child G k m hgraph nextEll hnext hnext1).displacement.field t x =
       let y := (flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).forward t x
       y+A.displacement.field t y := by
   change x+(EulerChildParticleTime.displacement A.displacement
     (G.physicalDisplacementCoefficient k m A.ell)).field t x=_
   rw [EulerChildParticleTime.map_composition]
-  have hi : x+(G.physicalDisplacementCoefficient k m A.ell).field t x =
-      (flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).forward t x := by
-    rw [G.physicalDisplacementCoefficient_eq k m A.ell A.ell_pos,
-      G.displacementField_eq k m hgraph A.ell A.ell_pos,EulerSmoothBanachFlow.displacement_eq]
-    abel
-  rw [hi]
+  rw [(show x+(G.physicalDisplacementCoefficient k m A.ell).field t x =
+      (flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).forward t x by
+      rw [G.physicalDisplacementCoefficient_eq k m A.ell A.ell_pos,
+        G.displacementField_eq k m hgraph A.ell A.ell_pos,displacement_eq]
+      abel)]
 
 theorem child_fields_match
     (E : Icc (0 : ℝ) A.T → EulerChildParticleFieldBounds.Data)
@@ -89,7 +85,7 @@ theorem child_fields_match
     (hd : ∀ t, (E t).displacement=G.displacementField k m A.ell A.ell_pos t)
     (hv : ∀ t, (E t).velocity=G.velocityField k m A.ell A.ell_pos t)
     (hw : ∀ t, (E t).acceleration=G.accelerationFieldL2 k m A.ell A.ell_pos t)
-    (t : Icc (0 : ℝ) A.T) (x : Space) :
+    t x :
     (E t).childDisplacement.field x=(A.child G k m hgraph nextEll hnext hnext1).displacement.field t x ∧
     (E t).childVelocity.field x=(A.child G k m hgraph nextEll hnext hnext1).velocity.field t x ∧
     (E t).childAcceleration.field x=(A.child G k m hgraph nextEll hnext hnext1).acceleration.field t x := by
@@ -118,9 +114,9 @@ def childInverse (Y : Icc (0 : ℝ) A.T → Space → Space)
     (t : Icc (0 : ℝ) A.T) (x : Space) : Space :=
   (flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).backward t (Y t x)
 
-theorem childInverse_left (Y : Icc (0 : ℝ) A.T → Space → Space)
+theorem childInverse_left Y
     (hYX : ∀ t x, Y t (x+A.displacement.field t x)=x)
-    (t : Icc (0 : ℝ) A.T) (x : Space) :
+    t x :
     A.childInverse G k m Y t
       (x+(A.child G k m hgraph nextEll hnext hnext1).displacement.field t x)=x := by
   rw [A.child_particleMap G k m hgraph nextEll hnext hnext1]
@@ -129,9 +125,9 @@ theorem childInverse_left (Y : Icc (0 : ℝ) A.T → Space → Space)
   rw [hYX]
   exact (flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).backward_forward t x
 
-theorem childInverse_right (Y : Icc (0 : ℝ) A.T → Space → Space)
+theorem childInverse_right Y
     (hXY : ∀ t x, Y t x+A.displacement.field t (Y t x)=x)
-    (t : Icc (0 : ℝ) A.T) (x : Space) :
+    t x :
     A.childInverse G k m Y t x+
       (A.child G k m hgraph nextEll hnext hnext1).displacement.field t
         (A.childInverse G k m Y t x)=x := by
@@ -145,7 +141,7 @@ theorem childInverse_right (Y : Icc (0 : ℝ) A.T → Space → Space)
   rw [(flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).forward_backward]
   exact hXY t x
 
-theorem childInverse_joint_continuous (Y : Icc (0 : ℝ) A.T → Space → Space)
+theorem childInverse_joint_continuous Y
     (hY : Continuous (Function.uncurry Y)) :
     Continuous (Function.uncurry (A.childInverse G k m Y)) :=
   (flowData A.T G.time_nonneg (physicalCoefficient k m A.T G.A A.ell)).backward_joint_continuous.comp

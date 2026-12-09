@@ -28,7 +28,7 @@ open EulerGevrey
 /-- The fixed H¹ trace cost for unit velocity and acceleration jet amplitudes. -/
 def coordinateTraceCost (T : ℝ) : ℝ := T⁻¹*Real.sqrt T+2*Real.sqrt T
 
-theorem coordinateTraceCost_nonneg (T : ℝ) (hT : 0 ≤ T) : 0 ≤ coordinateTraceCost T := by
+theorem coordinateTraceCost_nonneg T (hT : 0 ≤ T) : 0 ≤ coordinateTraceCost T := by
   unfold coordinateTraceCost
   positivity
 

@@ -33,13 +33,13 @@ open Set ContinuousLinearMap InnerProductSpace EulerSmoothLimit EulerLiftedGradi
 open scoped ContDiff BoundedContinuousFunction
 
 theorem mapped_derivative_le
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E F} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1) (f : Space → E) (hf : ContDiff ℝ ∞ f)
-    (n : ℕ) (a : Space) : ‖iteratedFDeriv ℝ n (L ∘ f) a‖ ≤ ‖iteratedFDeriv ℝ n f a‖ := by
-  have h := ContinuousLinearMap.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := Space)
+    (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1) f (hf : ContDiff ℝ ∞ f)
+    n (a : Space) : ‖iteratedFDeriv ℝ n (L ∘ f) a‖ ≤ ‖iteratedFDeriv ℝ n f a‖ := by
+  have h := norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := Space)
     L (hf.contDiffAt (x := a)) (n := n) (by simp)
-  exact h.trans (by simpa only [one_mul] using
+  exact h.trans (by simpa [one_mul] using
     mul_le_mul_of_nonneg_right hL (norm_nonneg (iteratedFDeriv ℝ n f a)))
 
 theorem normalComponentMap_norm : ‖normalComponentMap‖ ≤ 1 := by
@@ -52,14 +52,14 @@ theorem normalComponentMap_norm : ‖normalComponentMap‖ ≤ 1 := by
   exact norm_inner_le_norm m v
 
 theorem mapCoefficientPath_norm_le
-    {K E F : Type*} [TopologicalSpace K] [CompactSpace K]
+    {K E F} [TopologicalSpace K] [CompactSpace K]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) : ‖mapCoefficientPath (K := K) L‖ ≤ ‖L‖ := by
   apply opNorm_le_bound _ (norm_nonneg L)
   intro A
-  apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg L) (norm_nonneg A))).mpr
+  apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg L) (norm_nonneg A))).2
   intro t
-  apply (BoundedContinuousFunction.norm_le (mul_nonneg (norm_nonneg L) (norm_nonneg A))).mpr
+  apply (BoundedContinuousFunction.norm_le (mul_nonneg (norm_nonneg L) (norm_nonneg A))).2
   intro x
   exact (L.le_opNorm (A t x)).trans (mul_le_mul_of_nonneg_left
     (((A t).norm_coe_le_norm x).trans (A.norm_coe_le_norm t)) (norm_nonneg L))
@@ -73,19 +73,18 @@ def normalMatrix : MatrixCoefficient T (fun z => normalComponentMap (raw z)) whe
   orbit := normalComponentPath_orbit N.path N.orbit
   raw_eq t x θ := by rw [N.raw_eq]; rfl
 
-theorem normalMatrix_bound (Rc C : ℝ)
+theorem normalMatrix_bound Rc C
     (hN : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath N.path) a‖ ≤ C*majorant Rc 0 n)
-    (n : ℕ) (a : Space) :
+    n a :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath N.normalMatrix.path) a‖ ≤ C*majorant Rc 0 n := by
-  have he : translateCoefficientPath N.normalMatrix.path =
-      (mapCoefficientPath (K := Icc (0 : ℝ) T) normalComponentMap) ∘ translateCoefficientPath N.path := by
-    funext b
-    apply ContinuousMap.ext
-    intro t
-    apply BoundedContinuousFunction.ext
-    intro x
-    rfl
-  rw [he]
+  rw [(show translateCoefficientPath N.normalMatrix.path =
+      (mapCoefficientPath (K := Icc (0 : ℝ) T) normalComponentMap) ∘ translateCoefficientPath N.path by
+      funext b
+      apply ContinuousMap.ext
+      intro t
+      apply BoundedContinuousFunction.ext
+      intro x
+      rfl)]
   exact (mapped_derivative_le (mapCoefficientPath (K := Icc (0 : ℝ) T) normalComponentMap)
     ((mapCoefficientPath_norm_le normalComponentMap).trans normalComponentMap_norm)
     _ N.orbit n a).trans (hN n a)
@@ -96,31 +95,28 @@ namespace MatrixCoefficient
 
 variable {T : ℝ} {raw : Domain → Space →L[ℝ] Space} (K : MatrixCoefficient T raw)
 
-theorem adjoint_bound (Rc C : ℝ)
+theorem adjoint_bound Rc C
     (hK : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath K.path) a‖ ≤ C*majorant Rc 0 n)
-    (n : ℕ) (a : Space) :
+    n a :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath K.adjoint.path) a‖ ≤ C*majorant Rc 0 n := by
   let A : (Space →L[ℝ] Space) →L[ℝ] (Space →L[ℝ] Space) :=
     EulerTransverseGramInverse.realAdjoint
-  have hA : ‖A‖ ≤ 1 := by
-    apply opNorm_le_bound _ zero_le_one
-    intro v
-    change ‖v.adjoint‖ ≤ 1*‖v‖
-    rw [LinearIsometryEquiv.norm_map,one_mul]
-  have he : translateCoefficientPath K.adjoint.path =
-      (mapCoefficientPath (K := Icc (0 : ℝ) T) A) ∘ translateCoefficientPath K.path := by
-    funext b
-    apply ContinuousMap.ext
-    intro t
-    apply BoundedContinuousFunction.ext
-    intro x
-    rfl
-  rw [he]
-  have hm := mapped_derivative_le
-    (mapCoefficientPath (K := Icc (0 : ℝ) T) A)
-    ((mapCoefficientPath_norm_le A).trans hA)
-    (translateCoefficientPath K.path) K.orbit n a
-  exact hm.trans (hK n a)
+  rw [(show translateCoefficientPath K.adjoint.path =
+      (mapCoefficientPath (K := Icc (0 : ℝ) T) A) ∘ translateCoefficientPath K.path by
+      funext b
+      apply ContinuousMap.ext
+      intro t
+      apply BoundedContinuousFunction.ext
+      intro x
+      rfl)]
+  exact (mapped_derivative_le
+      (mapCoefficientPath (K := Icc (0 : ℝ) T) A)
+      ((mapCoefficientPath_norm_le A).trans (show ‖A‖ ≤ 1 by
+          apply opNorm_le_bound _ zero_le_one
+          intro v
+          change ‖v.adjoint‖ ≤ 1*‖v‖
+          rw [LinearIsometryEquiv.norm_map,one_mul]))
+      (translateCoefficientPath K.path) K.orbit n a).trans (hK n a)
 
 end MatrixCoefficient
 end EulerPacketCylinderField

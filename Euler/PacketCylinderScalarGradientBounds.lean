@@ -45,57 +45,47 @@ section Path
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
   (p : C(K,CylinderL2 P ℝ))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
-def scalarGradientPath : C(K,LiftL2 P) := ∑ i : Fin 3,
+def scalarGradientPath : C(K,LiftL2 P) := ∑ i,
   pathMap P (gradientComponent i) (derivativePath P (pathMap P scalarEmbed p) i.succ)
 
 include hp in
-theorem scalarGradientPath_block_bound (q n : ℕ) (a : LiftTangent) :
+theorem scalarGradientPath_block_bound q n a :
     block standardDirection q
-        (fun b : LiftTangent => pathTranslate P b (scalarGradientPath p)) n a ≤
-      3 * block standardDirection q (fun b : LiftTangent => pathTranslate P b p) (n+1) a := by
+        (fun b => pathTranslate P b (scalarGradientPath p)) n a ≤
+      3 * block standardDirection q (fun b => pathTranslate P b p) (n+1) a := by
   let u := pathMap P scalarEmbed p
-  have hu : ContDiff ℝ ∞ (fun b : LiftTangent => pathTranslate P b u) :=
+  have hu : ContDiff ℝ ∞ (fun b => pathTranslate P b u) :=
     pathMap_orbit_contDiff P scalarEmbed p hp
-  let v := fun i : Fin 3 => pathMap P (gradientComponent i) (derivativePath P u i.succ)
-  have hv (i : Fin 3) : ContDiff ℝ ∞ (fun b : LiftTangent => pathTranslate P b (v i)) :=
-    pathMap_orbit_contDiff P (gradientComponent i) _ (derivativePath_orbit P u hu i.succ)
-  have hb (i : Fin 3) :
-      block standardDirection q (fun b : LiftTangent => pathTranslate P b (v i)) n a ≤
-        block standardDirection q (fun b : LiftTangent => pathTranslate P b p) (n+1) a := by
-    have h₁ := pathMap_block_bound P standardDirection q (gradientComponent i)
-      (derivativePath P u i.succ) (derivativePath_orbit P u hu i.succ) n a
-    have h₂ := h₁.trans (mul_le_mul_of_nonneg_right (gradientComponent_norm i)
-      (block_nonneg standardDirection q
-        (fun b : LiftTangent => pathTranslate P b (derivativePath P u i.succ)) n a))
-    simp only [one_mul] at h₂
-    have h₃ := h₂.trans (derivativePath_block_bound P u hu i.succ q n a)
-    have h₄ := pathMap_block_bound P standardDirection q scalarEmbed p hp (n+1) a
-    rw [scalarEmbed_norm,one_mul] at h₄
-    exact h₃.trans h₄
-  have hfun :
-      (fun b : LiftTangent => pathTranslate P b (scalarGradientPath p)) =
-        ∑ i : Fin 3, (fun b : LiftTangent => pathTranslate P b (v i)) := by
-    funext b
-    simp only [scalarGradientPath,map_sum,Finset.sum_apply,v,u]
-  rw [hfun]
-  have h := block_finset_sum_le standardDirection q univ
-    (fun i : Fin 3 => fun b : LiftTangent => pathTranslate P b (v i)) (fun i _ => hv i) n a
-  exact h.trans ((sum_le_sum (fun i _ => hb i)).trans_eq (by
-    simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat]))
+  let v := fun i => pathMap P (gradientComponent i) (derivativePath P u i.succ)
+  rw [(show (fun b => pathTranslate P b (scalarGradientPath p)) =
+        ∑ i, (fun b => pathTranslate P b (v i)) by
+      funext b
+      simp [scalarGradientPath,map_sum,Finset.sum_apply,v,u])]
+  exact (block_finset_sum_le standardDirection q univ
+      (fun i => fun b => pathTranslate P b (v i)) (fun i _ => (fun i ↦ (pathMap_orbit_contDiff P (gradientComponent i) _ (derivativePath_orbit P u hu i.succ) : ContDiff ℝ ∞ (fun b => pathTranslate P b (v i)))) i) n a).trans ((sum_le_sum (fun i _ => (fun i ↦ show block standardDirection q (fun b => pathTranslate P b (v i)) n a ≤
+        block standardDirection q (fun b => pathTranslate P b p) (n+1) a by
+      have h₂ := (pathMap_block_bound P standardDirection q (gradientComponent i)
+          (derivativePath P u i.succ) (derivativePath_orbit P u hu i.succ) n a).trans (mul_le_mul_of_nonneg_right (gradientComponent_norm i)
+        (block_nonneg standardDirection q
+          (fun b => pathTranslate P b (derivativePath P u i.succ)) n a))
+      simp [one_mul] at h₂
+      have h₄ := pathMap_block_bound P standardDirection q scalarEmbed p hp (n+1) a
+      simp only [scalarEmbed_norm, one_mul] at h₄
+      exact (h₂.trans (derivativePath_block_bound P u hu i.succ q n a)).trans h₄) i)).trans_eq (by
+    simp [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat]))
 
 include hp in
-theorem scalarGradientPath_majorant (q : ℕ) (R A : ℝ) (d : ℕ)
-    (hb : ∀ n, block standardDirection q (fun b : LiftTangent => pathTranslate P b p) n 0 ≤
-      A * majorant R d n) (n : ℕ) :
+theorem scalarGradientPath_majorant q R A d
+    (hb : ∀ n, block standardDirection q (fun b => pathTranslate P b p) n 0 ≤
+      A * majorant R d n) n :
     block standardDirection q
-        (fun b : LiftTangent => pathTranslate P b (scalarGradientPath p)) n 0 ≤
+        (fun b => pathTranslate P b (scalarGradientPath p)) n 0 ≤
       (3*A) * majorant R (d+1) n := by
-  have h := (scalarGradientPath_block_bound p hp q n 0).trans
-    (mul_le_mul_of_nonneg_left (hb (n+1)) (by norm_num : (0 : ℝ) ≤ 3))
-  exact h.trans_eq (by
-    simp only [majorant,show n+1+d=n+(d+1) by omega]
+  exact ((scalarGradientPath_block_bound p hp q n 0).trans
+      (mul_le_mul_of_nonneg_left (hb (n+1)) (by norm_num : (0 : ℝ) ≤ 3))).trans_eq (by
+    simp [majorant,show n+1+d=n+(d+1) by omega]
     ring)
 
 end Path
@@ -103,7 +93,7 @@ end Path
 section Field
 
 variable {T : ℝ} (raw : ScalarField) (p : C(Icc (0 : ℝ) T,CylinderL2 P ℝ))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
   (he : ∀ (t : Icc (0 : ℝ) T) x θ,
     raw (t,(x,θ)) = scalarPointField P p hp t (x,(θ : AddCircle P)))
 

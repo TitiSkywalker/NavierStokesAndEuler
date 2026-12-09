@@ -28,9 +28,9 @@ variable (P : ℝ) [Fact (0 < P)]
   [TopologicalSpace L] [CompactSpace L]
 
 theorem pointField_eq_of_slice_eq (p : C(K,LiftL2 P)) (q : C(L,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
-    (hq : ContDiff ℝ ∞ (fun a => pathTranslate P a q))
-    (t : K) (s : L) (he : p t = q s) : pointField P p hp t = pointField P q hq s := by
+    (hp : ContDiff ℝ ∞ (pathTranslate P · p))
+    (hq : ContDiff ℝ ∞ (pathTranslate P · q))
+    t s (he : p t = q s) : pointField P p hp t = pointField P q hq s := by
   have h := pointField_ae P p hp t
   rw [he] at h
   exact Measure.eq_of_ae_eq (h.symm.trans (pointField_ae P q hq s))
@@ -38,9 +38,9 @@ theorem pointField_eq_of_slice_eq (p : C(K,LiftL2 P)) (q : C(L,LiftL2 P))
     (smoothField_continuous P _ (pointField_smooth P q hq s))
 
 theorem scalarPointField_eq_of_slice_eq (p : C(K,CylinderL2 P ℝ)) (q : C(L,CylinderL2 P ℝ))
-    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
-    (hq : ContDiff ℝ ∞ (fun a => pathTranslate P a q))
-    (t : K) (s : L) (he : p t = q s) : scalarPointField P p hp t = scalarPointField P q hq s := by
+    (hp : ContDiff ℝ ∞ (pathTranslate P · p))
+    (hq : ContDiff ℝ ∞ (pathTranslate P · q))
+    t s (he : p t = q s) : scalarPointField P p hp t = scalarPointField P q hq s := by
   have h := scalarPointField_ae P p hp t
   rw [he] at h
   exact Measure.eq_of_ae_eq (h.symm.trans (scalarPointField_ae P q hq s))

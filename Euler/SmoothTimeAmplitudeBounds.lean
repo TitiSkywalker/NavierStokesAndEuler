@@ -44,8 +44,8 @@ theorem coefficient_jet_norm (ε : ℝ) (hε : 0 < ε)
     ‖(coefficient ε hε A).jet n‖ ≤ ε⁻¹*‖A.jet n‖ := by
   apply ((A.compTime (timeMap ε hε)).map_jet_norm_le
     (ε⁻¹ • ContinuousLinearMap.id ℝ V) n).trans
-  exact mul_le_mul (smul_id_norm_le ε⁻¹ (inv_nonneg.mpr hε.le))
-    (A.compTime_jet_norm (timeMap ε hε) n) (norm_nonneg _) (inv_nonneg.mpr hε.le)
+  exact mul_le_mul (smul_id_norm_le ε⁻¹ (inv_nonneg.2 hε.le))
+    (A.compTime_jet_norm (timeMap ε hε) n) (norm_nonneg _) (inv_nonneg.2 hε.le)
 
 theorem mapField_hasJetBound (a : ℝ) (ha : 0 ≤ a) (F : SmoothL2Field V)
     (C R : ℝ) (hF : F.HasJetBound C R) :

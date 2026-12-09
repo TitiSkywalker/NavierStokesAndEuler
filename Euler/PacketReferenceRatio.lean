@@ -24,7 +24,7 @@ namespace EulerPacketMovingFrame
 open Set EulerPacketGrowth
 
 theorem equation30_slope_ratio_dominates
-    {σ lam s t : ℝ} {F F₁ Z Z₁ : ℝ → ℝ}
+    {σ lam s t} {F F₁ Z Z₁ : ℝ → ℝ}
     (hσ : 0 < σ) (hσsmall : σ ≤ 1/4) (hlam : 0 ≤ lam)
     (hF : ∀ x, 0 ≤ x → HasDerivAt F (F₁ x) x)
     (hZ : ∀ x, 0 ≤ x → HasDerivAt Z (Z₁ x) x)
@@ -36,29 +36,24 @@ theorem equation30_slope_ratio_dominates
     (hs : 0 ≤ s) (hst : s ≤ t) :
     F t/F s ≤ Z t/Z s := by
   have hFp := equation30_global_positive hσ hσsmall hF hfluxF hF0 (by rw [hF₁0])
-  have hZp := equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 (by rw [hZ₁0]; exact hlam)
   have ht : 0 ≤ t := hs.trans hst
   let D : ℝ → ℝ := fun x => 1+(σ^2*x^2)^2
-  have hquotient : ∀ x ∈ Icc 0 t,
+  have hA : ∀ x ∈ Icc 0 t,
       HasDerivAt (fun u => Z u/F u) (lam/(D x*(F x)^2)) x := by
-    have hh := quotient_derivative_of_flux
-      (D := D) (c := fun x => 2*(1-σ^2*(σ^2*x^2)))
-      (fun x (hx : x ∈ Icc 0 t) => hF x hx.1)
-      (fun x hx => hZ x hx.1) (fun x hx => hfluxF x hx.1) (fun x hx => hfluxZ x hx.1)
-      (fun _ _ => by dsimp; positivity)
-      (fun x hx => ne_of_gt (hFp x hx.1))
     intro x hx
-    simpa only [hF0, hF₁0, hZ₁0, D, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul,
-      add_zero, one_mul, sub_zero] using hh x hx
-  have hmono : MonotoneOn (fun x => Z x/F x) (Icc 0 t) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc (0:ℝ) t)
-      (fun x hx => (hquotient x hx).continuousAt.continuousWithinAt)
-      (fun x hx => (hquotient x (interior_subset hx)).hasDerivWithinAt)
-    intro x _
-    exact div_nonneg hlam (by dsimp [D]; positivity)
-  have hr := hmono ⟨hs, hst⟩ ⟨ht, le_rfl⟩ hst
-  have hp := (div_le_div_iff₀ (hFp s hs) (hFp t ht)).mp hr
-  apply (div_le_div_iff₀ (hFp s hs) (hZp s hs)).mpr
-  linarith only [hp]
+    simpa [hF0, hF₁0, hZ₁0, D, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul,
+      add_zero, one_mul, sub_zero] using (quotient_derivative_of_flux
+          (D := D) (c := fun x => 2*(1-σ^2*(σ^2*x^2)))
+          (fun x hx => hF x hx.1)
+          (fun x hx => hZ x hx.1) (fun x hx => hfluxF x hx.1) (fun x hx => hfluxZ x hx.1)
+          (fun _ _ => by dsimp; positivity)
+          (fun x hx => ne_of_gt (hFp x hx.1))) x hx
+  apply (div_le_div_iff₀ (hFp s hs) ((equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 (by rw [hZ₁0]; exact hlam)) s hs)).2
+  linarith only [((div_le_div_iff₀ (hFp s hs) (hFp t ht)).1 ((show MonotoneOn (fun x => Z x/F x) (Icc 0 t) by
+      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc (0:ℝ) t)
+        (fun x hx => (hA x hx).continuousAt.continuousWithinAt)
+        (fun x hx => (hA x (interior_subset hx)).hasDerivWithinAt)
+      intro x _
+      exact div_nonneg hlam (by dsimp [D]; positivity)) ⟨hs, hst⟩ ⟨ht, le_rfl⟩ hst))]
 
 end EulerPacketMovingFrame

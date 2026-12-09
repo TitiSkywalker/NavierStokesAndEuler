@@ -69,7 +69,7 @@ theorem exists_global_inviscid_gevrey_PDE {q : ℕ} (hq : 6 ≤ q) (S : ℝ) (hS
           (-Dlow.rawSource period hq ⟨t,ht.1.le,ht.2.le⟩ (e ⟨t,ht.1.le,ht.2.le⟩) -
             coefficientSobolevOperator period (Dlow.metric.jet ⟨t,ht.1.le,ht.2.le⟩)
               (Dlow.pressure period hq ⟨t,ht.1.le,ht.2.le⟩ (e ⟨t,ht.1.le,ht.2.le⟩))) t := by
-  obtain ⟨u,e,hu,hconv,hi,hd,hM,hE⟩ := EulerDriftGevreyInviscidEnergyCompactness.exists_gevrey_inviscid_energy_limit period (q := q+1)
+  obtain ⟨u,e,hu,hA,hi,hd,hM,hE⟩ := exists_gevrey_inviscid_energy_limit period (q := q+1)
     (hq.trans (Nat.le_succ q)) S hS D KG1 KL1 KQ1 hG1 hL1 hQ1 hG
     N hN hNfull R B K C Δ ρ0 hC hΔ hΔ1 hρ0 hdecay hscale hsmall hR hz
   refine ⟨e,hi,hd,hM,hE,?_⟩
@@ -78,6 +78,6 @@ theorem exists_global_inviscid_gevrey_PDE {q : ℕ} (hq : 6 ≤ q) (S : ℝ) (hS
       KG0 KL0 KQ0 hG0 hL0 hQ0) e
   exact correction_limit_equation period hq S hS.le (lowerData period D KG1 KL1 KQ1 hG1 hL1 hQ1)
     KG0 KL0 KQ0 hG0 hL0 hQ0 u e (metricAmplification K.c*(Δ/2)/weight (min (ρ0/2) 1) N)
-    (fun n => (hu n).2.2.2) hconv (fun n => (hu n).2.2.1)
+    (fun n => (hu n).2.2.2) hA (fun n => (hu n).2.2.1)
 
 end EulerDriftGlobalInviscidGevrey

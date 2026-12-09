@@ -31,20 +31,20 @@ open Set Filter EulerSmoothLimit EulerLiftedGradientSpace EulerTransverseFrameCo
   EulerPacketPhysicalTransform EulerLagrangian
 open scoped ContDiff Topology
 
-variable (A : EulerParentPacketFrames.Parent)
+variable (A : Parent)
 
 def packetFrame (q : ℝ × Space) : Space →L[ℝ] Space :=
   A.frame.realField A.T A.T_pos.le q.1 q.2
 
 theorem packetInverseCoordinates_differentiableAt
-    (Y : Icc (0 : ℝ) A.T → Space → Space)
+    Y
     (hXY : ∀ t x, A.position t (Y t x)=x) (hY : Continuous (Function.uncurry Y))
-    (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+    t (ht : t ∈ Ioo 0 A.T) x :
     DifferentiableAt ℝ (inverseCoordinates (A.packetInverse Y)) (t,x) :=
   (A.packetInverseLift_contDiffAt_two Y hXY hY t ht x).differentiableAt (by norm_num)
 
 theorem packetInverse_time_continuous
-    (Y : Icc (0 : ℝ) A.T → Space → Space) (hY : Continuous (Function.uncurry Y)) :
+    Y (hY : Continuous (Function.uncurry Y)) :
     Continuous (fun q : Icc (0 : ℝ) A.T × Space => A.packetInverse Y (q.1,q.2)) :=
   (A.packetInverse_joint_continuous Y hY).comp
     ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
@@ -54,7 +54,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (support : Set Space) (hSupport : IsCompact support)
 
 
-theorem packetFrame_match (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem packetFrame_match (t : Icc (0 : ℝ) A.T) x :
     A.packetFrame (t,x)=((A.transverseData m hm J support hSupport)).F.field t x :=
   A.frame.realField_apply A.T A.T_pos.le t x
 
@@ -92,35 +92,31 @@ variable (k : ℝ) (hk : k*κ=1) (Y : Icc (0 : ℝ) A.T → Space → Space)
   (heuler : ∀ t ∈ Ioo 0 A.T, ∀ x, momentumResidual u p (t,x)=0)
 
 include hYX hXY hY hu in
-theorem normalizedExactVelocity_differentiableAt (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+theorem normalizedExactVelocity_differentiableAt t (ht : t ∈ Ioo 0 A.T) x :
     DifferentiableAt ℝ (A.normalizedExactVelocity m hm J support hSupport B residual k Y u) (t,x) := by
   let y := A.packetInverse Y (t,x)
-  have hy : A.packetPosition (t,y)=x := A.packetInverse_right Y hXY (t,x)
   have hd := exact_source_velocity_differentiableAt (A.transverseData m hm J support hSupport) (exactPacketOfResidual P B residual) k A.packetFrame A.packetPosition
     (A.packetInverse Y) t ht y (A.packetInverse_left Y hYX (t,y))
     (A.packetInverseCoordinates_differentiableAt Y hXY hY t ht (A.packetPosition (t,y)))
     (A.packetPosition_contDiffAt_two t ht y) (A.packetPosition_frame_eventually t ht y)
-  rw [hy] at hd
+  rw [(A.packetInverse_right Y hXY (t,x) : A.packetPosition (t,y)=x)] at hd
   exact (A.normalizedVelocity_differentiableAt u t x (hu t ht (A.ell • x))).add hd
 
 include hXY hY hp hk in
-theorem normalizedExactPressure_differentiableAt (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem normalizedExactPressure_differentiableAt (t : Icc (0 : ℝ) A.T) x :
     DifferentiableAt ℝ
-      (fun y => A.normalizedExactPressure m hm J support hSupport B residual k Y p (t,y)) x := by
-  have hs := exact_physicalPressure_smooth (A.transverseData m hm J support hSupport) (exactPacketOfResidual P B residual)
-    (fun s y => A.packetPosition (s,y)) (fun s y => A.packetInverse Y (s,y))
-    (fun s y => A.packetPosition_spatial s y)
-    (fun s y => A.packetInverse_right Y hXY (s,y))
-    (A.packetInverse_time_continuous Y hY) k hk (A.packetInverse Y) (fun _ _ => rfl) t
-  exact (A.normalizedPressure_differentiableAt p t x (hp t (A.ell • x))).add
-    (hs.differentiable (by simp) x)
+      (fun y => A.normalizedExactPressure m hm J support hSupport B residual k Y p (t,y)) x := (A.normalizedPressure_differentiableAt p t x (hp t (A.ell • x))).add
+    ((exact_physicalPressure_smooth (A.transverseData m hm J support hSupport) (exactPacketOfResidual P B residual)
+        (fun s y => A.packetPosition (s,y)) (fun s y => A.packetInverse Y (s,y))
+        (fun s y => A.packetPosition_spatial s y)
+        (fun s y => A.packetInverse_right Y hXY (s,y))
+        (A.packetInverse_time_continuous Y hY) k hk (A.packetInverse Y) (fun _ _ => rfl) t).differentiable (by simp) x)
 
 include hYX hXY hY hvelocity hu hp heuler hk in
-theorem normalizedExact_momentum (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+theorem normalizedExact_momentum t (ht : t ∈ Ioo 0 A.T) x :
     momentumResidual (A.normalizedExactVelocity m hm J support hSupport B residual k Y u)
       (A.normalizedExactPressure m hm J support hSupport B residual k Y p) (t,x)=0 := by
   let y := A.packetInverse Y (t,x)
-  have hy : A.packetPosition (t,y)=x := A.packetInverse_right Y hXY (t,x)
   have hh := exact_source_momentum (A.transverseData m hm J support hSupport) (exactPacketOfResidual P B residual) k hk A.packetFrame (A.normalizedVelocity u)
     (A.normalizedPressure p) A.packetPosition (A.packetInverse Y)
     (A.packetFrame_match m hm J support hSupport) t ht y
@@ -137,11 +133,11 @@ theorem normalizedExact_momentum (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
       (hu t ht (A.ell • A.packetPosition (t,y)))
       (hp ⟨t,ht.1.le,ht.2.le⟩ (A.ell • A.packetPosition (t,y)))
       (heuler t ht (A.ell • A.packetPosition (t,y))))
-  rw [hy] at hh
+  rw [(A.packetInverse_right Y hXY (t,x) : A.packetPosition (t,y)=x)] at hh
   exact hh
 
 include hYX hXY hY hu in
-theorem exactPacketVelocity_differentiableAt (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+theorem exactPacketVelocity_differentiableAt t (ht : t ∈ Ioo 0 A.T) x :
     DifferentiableAt ℝ (A.exactPacketVelocity m hm J support hSupport B residual k Y u) (t,x) :=
   (EulerSpatialRescaling.velocity_hasFDerivAt A.ell
     (A.normalizedExactVelocity m hm J support hSupport B residual k Y u) (t,x)
@@ -149,7 +145,7 @@ theorem exactPacketVelocity_differentiableAt (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x
       hYX hXY hY u hu t ht (A.ell⁻¹ • x))).differentiableAt
 
 include hYX hXY hY hvelocity hu hp heuler hk in
-theorem exactPacket_momentum (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+theorem exactPacket_momentum t (ht : t ∈ Ioo 0 A.T) x :
     momentumResidual (A.exactPacketVelocity m hm J support hSupport B residual k Y u)
       (A.exactPacketPressure m hm J support hSupport B residual k Y p) (t,x)=0 := by
   apply EulerSpatialRescaling.momentumResidual_zero A.ell A.ell_pos.ne'
@@ -159,10 +155,9 @@ theorem exactPacket_momentum (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
       hYX hXY hY u hu t ht (A.ell⁻¹ • x)
   · exact A.normalizedExactPressure_differentiableAt m hm J support hSupport B residual k hk Y
       hXY hY p hp ⟨t,ht.1.le,ht.2.le⟩ (A.ell⁻¹ • x)
-  · exact A.normalizedExact_momentum m hm J support hSupport B residual k hk Y
-      hYX hXY hY u p hvelocity hu hp heuler t ht (A.ell⁻¹ • x)
+  · simp_all [A.normalizedExact_momentum]
 
-theorem exactPacketVelocity_eq_corrected (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem exactPacketVelocity_eq_corrected (t : Icc (0 : ℝ) A.T) x :
     A.exactPacketVelocity m hm J support hSupport B residual k Y u (t,x) =
       A.correctedPacketVelocity B k Y (fun s y => u (s,y)) t x := by
   change EulerSpatialRescaling.velocity A.ell

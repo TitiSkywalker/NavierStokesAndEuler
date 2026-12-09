@@ -28,12 +28,6 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerMeanCoeffic
   EulerTransverseEndpointCoordinates
 open scoped BoundedContinuousFunction
 
-theorem transport_polynomial_mono {ci T q Q p P : ℝ}
-    (hci : 0 ≤ ci) (hT : 0 ≤ T) (hq0 : 0 ≤ q) (hp0 : 0 ≤ p)
-    (hq : q ≤ Q) (hp : p ≤ P) :
-    1+((2*ci^2*q^2*p+ci*p)*T+ci*q) ≤ 1+((2*ci^2*Q^2*P+ci*P)*T+ci*Q) := by
-  gcongr
-
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} (B : HistoryData D)
 
@@ -79,28 +73,29 @@ theorem historyTransportCost_nonneg : 0 ≤ historyTransportCost (D := D) := by
   positivity
 
 omit [CompleteSpace U] in
-theorem label_transportCost_le (x : Space) :
+theorem label_transportCost_le x :
     transportCost D.T (B.coefficients.labelFrame x) (B.coefficients.labelFrameDerivative x)
       D.frameLower ≤ historyTransportCost (D := D) := by
   have hq := coefficient_label_norm D.frame x
-  have hq₁ := coefficient_label_norm D.frameDerivative x
   unfold transportCost historyTransportCost
   change 1+((2*(D.frameLower⁻¹)^2*‖pathEvaluation x D.frame.field‖^2*
       ‖pathEvaluation x D.frameDerivative.field‖+
       D.frameLower⁻¹*‖pathEvaluation x D.frameDerivative.field‖)*D.T+
       D.frameLower⁻¹*‖pathEvaluation x D.frame.field‖) ≤ _
-  exact transport_polynomial_mono (inv_nonneg.mpr D.frameLower_pos.le) D.T_pos.le
-    (norm_nonneg _) (norm_nonneg _) hq hq₁
+  exact (fun {ci T q Q p P : ℝ}
+      (hci : 0 ≤ ci) (hT : 0 ≤ T) (hq0 : 0 ≤ q) (hp0 : 0 ≤ p)
+      (hq : q ≤ Q) (hp : p ≤ P) ↦ show 1+((2*ci^2*q^2*p+ci*p)*T+ci*q) ≤ 1+((2*ci^2*Q^2*P+ci*P)*T+ci*Q) by gcongr) (inv_nonneg.2 D.frameLower_pos.le) D.T_pos.le
+    (norm_nonneg _) (norm_nonneg _) hq (coefficient_label_norm D.frameDerivative x)
 
 omit [CompleteSpace U] in
-theorem label_derivative_size (x : Space) :
+theorem label_derivative_size x :
     D.T*‖B.coefficients.labelFrameDerivative x‖+‖B.coefficients.labelFrame x‖ ≤
       D.T*‖D.frameDerivative.field‖+‖D.frame.field‖ :=
   add_le_add (mul_le_mul_of_nonneg_left (coefficient_label_norm D.frameDerivative x) D.T_pos.le)
     (coefficient_label_norm D.frame x)
 
 omit [CompleteSpace U] in
-theorem label_energy_size (x : Space) :
+theorem label_energy_size x :
     1+D.T^2*‖B.coefficients.labelHessian x‖ ≤ 1+D.T^2*‖B.H.field‖ :=
   add_le_add le_rfl (mul_le_mul_of_nonneg_left (coefficient_label_norm B.H x) (sq_nonneg D.T))
 
@@ -118,9 +113,8 @@ theorem historyLabelDifferenceCost_nonneg : 0 ≤ historyLabelDifferenceCost B :
   · positivity
   · positivity
 
-theorem labelVelocity_norm (x : Space) :
-    ‖B.coefficients.labelVelocity x‖ ≤ historyLabelSizeCost B := by
-  exact historyVelocity_norm_le D.T D.T_pos.le
+theorem labelVelocity_norm x :
+    ‖B.coefficients.labelVelocity x‖ ≤ historyLabelSizeCost B := historyVelocity_norm_le D.T D.T_pos.le
     (B.coefficients.labelFrame x) (B.coefficients.labelFrameDerivative x)
     (B.coefficients.labelHessian x) D.frameLower D.frameLower_pos
     (B.coefficients.labelFrame_lower x) (B.coefficients.labelFrame_derivative x)
@@ -131,10 +125,9 @@ theorem labelVelocity_norm (x : Space) :
     (coefficient_label_norm D.frameDerivative x) (label_derivative_size B x)
     (label_energy_size B x) (label_transportCost_le B x)
 
-theorem labelVelocity_difference (x y : Space) :
+theorem labelVelocity_difference x y :
     ‖B.coefficients.labelVelocity x-B.coefficients.labelVelocity y‖ ≤
-      historyLabelDifferenceCost B*‖x-y‖ := by
-  exact historyVelocity_sub_norm_le_of_coefficient_bounds D.T D.T_pos.le
+      historyLabelDifferenceCost B*‖x-y‖ := historyVelocity_sub_norm_le_of_coefficient_bounds D.T D.T_pos.le
     (B.coefficients.labelFrame x) (B.coefficients.labelFrameDerivative x)
     (B.coefficients.labelHessian x) D.frameLower D.frameLower_pos
     (B.coefficients.labelFrame_lower x) (B.coefficients.labelFrame_derivative x)
@@ -152,10 +145,9 @@ theorem labelVelocity_difference (x y : Space) :
     ‖B.H.derivative.field‖ ‖x-y‖ (coefficient_label_difference D.frame x y)
     (coefficient_label_difference D.frameDerivative x y) (coefficient_label_difference B.H x y)
 
-theorem labelVelocity_point_difference (x y : Space) (ξ : U) (t : Icc (0 : ℝ) D.T) :
+theorem labelVelocity_point_difference x y ξ t :
     ‖B.coefficients.labelVelocity x ξ t-B.coefficients.labelVelocity y ξ t‖ ≤
-      historyLabelDifferenceCost B*‖x-y‖*‖ξ‖ := by
-  exact (((B.coefficients.labelVelocity x-B.coefficients.labelVelocity y) ξ).norm_coe_le_norm t).trans
+      historyLabelDifferenceCost B*‖x-y‖*‖ξ‖ := (((B.coefficients.labelVelocity x-B.coefficients.labelVelocity y) ξ).norm_coe_le_norm t).trans
     (((B.coefficients.labelVelocity x-B.coefficients.labelVelocity y).le_opNorm ξ).trans
       (mul_le_mul_of_nonneg_right (labelVelocity_difference B x y) (norm_nonneg ξ)))
 

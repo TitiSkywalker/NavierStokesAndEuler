@@ -65,9 +65,8 @@ theorem WordBound.toSmoothTimeField_jet_bound {G : Field P T raw} {q : ℕ} {R A
   have hS := sobolevEmbeddingConstant_nonneg P 3
   apply ofPath_jet_norm_le P G.path G.orbit n _ (by positivity)
   intro t x
-  have he : (fun y => pointField P G.path G.orbit t (coveringMap P y)) =
-      fun y => raw (t,y) := funext (fun y => (G.raw_eq t y.1 y.2).symm)
-  rw [he]
+  rw [(funext (fun y => (G.raw_eq t y.1 y.2).symm) : (fun y => pointField P G.path G.orbit t (coveringMap P y)) =
+      fun y => raw (t,y))]
   apply (hG.raw_tensor_le hq t n x).trans_eq
   simp only [majorant, Nat.add_zero]
   ring

@@ -43,7 +43,7 @@ variable (T : ℝ) (Q Q₁ : C(Icc (0 : ℝ) T, U →L[ℝ] E))
 
 /-- The genuine inverse coefficient has the uniform coercive inverse bound. -/
 theorem gramInversePath_norm : ‖gramInversePath T Q c hc hQ‖ ≤ c⁻¹ := by
-  apply (ContinuousMap.norm_le _ (inv_nonneg.mpr hc.le)).2
+  apply (ContinuousMap.norm_le _ (inv_nonneg.2 hc.le)).2
   intro t
   exact gramInverse_norm (Q t) c hc (hQ t)
 
@@ -92,14 +92,15 @@ theorem gramInverseDerivativePath_norm :
 theorem frameLeftInversePath_norm :
     ‖frameLeftInversePath T Q c hc hQ‖ ≤ c⁻¹ * ‖Q‖ := by
   apply (ContinuousMap.norm_le (frameLeftInversePath T Q c hc hQ)
-    (mul_nonneg (inv_nonneg.mpr hc.le) (norm_nonneg Q))).2
+    (mul_nonneg (inv_nonneg.2 hc.le) (norm_nonneg Q))).2
   intro t
   change ‖(gramInversePath T Q c hc hQ t).comp (Q t).adjoint‖ ≤ _
   calc
     _ ≤ ‖gramInversePath T Q c hc hQ t‖ * ‖(Q t).adjoint‖ := opNorm_comp_le _ _
-    _ = ‖gramInversePath T Q c hc hQ t‖ * ‖Q t‖ := by rw [LinearIsometryEquiv.norm_map]
+    _ = ‖gramInversePath T Q c hc hQ t‖ * ‖Q t‖ := by
+      simp only [LinearIsometryEquiv.norm_map]
     _ ≤ c⁻¹ * ‖Q‖ := mul_le_mul (gramInverse_norm (Q t) c hc (hQ t))
-      (Q.norm_coe_le_norm t) (norm_nonneg _) (inv_nonneg.mpr hc.le)
+      (Q.norm_coe_le_norm t) (norm_nonneg _) (inv_nonneg.2 hc.le)
 
 /-- Differentiating coordinate recovery has polynomial coefficient cost. -/
 theorem frameLeftInverseDerivativePath_norm :
@@ -131,15 +132,14 @@ theorem frameLeftInverseDerivativePath_norm :
 theorem coordinateDerivative_norm (hT : 0 ≤ T) (u : TimeLp T E) :
     ‖coordinateDerivative T hT Q Q₁ c hc hQ u‖ ≤
       ((2 * (c⁻¹)^2 * ‖Q‖^2 * ‖Q₁‖ + c⁻¹ * ‖Q₁‖) * T + c⁻¹ * ‖Q‖) * ‖u‖ := by
-  have hs : Real.sqrt (T^2/2) ≤ T := by
-    calc
-      _ ≤ Real.sqrt (T^2) := Real.sqrt_le_sqrt (by linarith only [sq_nonneg T])
-      _ = T := Real.sqrt_sq hT
   apply (productDerivative_norm_le T hT (frameLeftInversePath T Q c hc hQ)
     (frameLeftInverseDerivativePath T Q Q₁ c hc hQ) u).trans
   apply mul_le_mul_of_nonneg_right _ (norm_nonneg u)
   apply add_le_add _ (frameLeftInversePath_norm T Q c hc hQ)
-  exact mul_le_mul (frameLeftInverseDerivativePath_norm T Q Q₁ c hc hQ) hs
+  exact mul_le_mul (frameLeftInverseDerivativePath_norm T Q Q₁ c hc hQ) (show Real.sqrt (T^2/2) ≤ T by
+      calc
+        _ ≤ Real.sqrt (T^2) := Real.sqrt_le_sqrt (by linarith only [sq_nonneg T])
+        _ = T := Real.sqrt_sq hT)
     (Real.sqrt_nonneg _) (by positivity)
 
 /-- Inverting the projected strong equation is an exact equality of actual L² fields. -/

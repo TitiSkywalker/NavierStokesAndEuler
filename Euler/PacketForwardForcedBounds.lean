@@ -61,15 +61,12 @@ theorem forced_grade_bounds :
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 (highShift p) ∧
     ((G.scalarGradientField (InitialData.zero P D)).normalized D.T_pos.le (c • L.g)
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 (highShift p) := by
-  have hf : (G.forcingField.normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R (c*1) (highForceShift p) :=
-    (hforce.unscale_profile D.T_pos.le L.g L.positive c hc).transfer _
-  have hi (n : ℕ) : block standardDirection 6
-      (fun a => translate P a ((InitialData.zero P D).value : CylinderL2 P U)) n 0 ≤
-        (c*1)*majorant L.R (highForceShift p) n := by
-    simpa only [InitialData.zero,Submodule.coe_zero,map_zero,block_zero_function,mul_one] using
-      mul_nonneg hc.le (majorant_nonneg L.R (zero_le_one.trans L.radius_one) (highForceShift p) n)
   exact L.grade_fields N 1 W G (InitialData.zero P D) c hc (highForceShift p) (highShift p)
-    (by simp only [highForceShift,highShift]; omega) hf hi
+    (by simp [highForceShift,highShift]; omega) ((hforce.unscale_profile D.T_pos.le L.g L.positive c hc).transfer _ : (G.forcingField.normalized D.T_pos.le L.g L.positive).WordBound
+      6 L.R (c*1) (highForceShift p)) (fun n ↦ show block standardDirection 6
+      (translate P · ((InitialData.zero P D).value : CylinderL2 P U)) n 0 ≤
+        (c*1)*majorant L.R (highForceShift p) n by
+        simpa [InitialData.zero,Submodule.coe_zero,map_zero,block_zero_function,mul_one] using
+          mul_nonneg hc.le (majorant_nonneg L.R (zero_le_one.trans L.radius_one) (highForceShift p) n))
 
 end EulerTransversePacketForward.Budget

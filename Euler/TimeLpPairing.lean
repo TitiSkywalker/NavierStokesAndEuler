@@ -24,7 +24,7 @@ open MeasureTheory Set InnerProductSpace EulerTimeLp EulerVolterraConvolution
 open scoped Topology
 
 /-- The actual scalar Bochner inner product is the integral of the literal product. -/
-theorem inner_eq_integral (T : ℝ) (a b : TimeLp T ℝ) :
+theorem inner_eq_integral T (a b : TimeLp T ℝ) :
     ⟪a, b⟫_ℝ = ∫ t, a t*b t ∂timeMeasure T := by
   rw [L2.inner_def]
   apply integral_congr_ae

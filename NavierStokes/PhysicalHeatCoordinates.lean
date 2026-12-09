@@ -35,20 +35,17 @@ namespace NavierStokes.PhysicalHeatCoordinates
 open SimilarityProfile
 open scoped ContDiff
 
-theorem diffusion_eq_ratio {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {p : PhysicalPoint} (ht : p.1 < 1) :
+theorem diffusion_eq_ratio {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {p} (ht : p.1 < 1) :
     ParametricHeatTail.diffusion (eta h p) = (1 - p.1) / q h p := by
-  have hq := q_pos hh hh1 ht
-  have he : 1 - p.1 = q h p * (1 - eta h p ^ 2) :=
-    SimilarityCoordinates.tau_coordinate_identity (by linarith) (by linarith)
-      (p := (1 - p.1, p.2.2)) (sub_pos.mpr ht)
-  apply (eq_div_iff hq.ne').2
+  apply (eq_div_iff (q_pos hh hh1 ht).ne').2
   change (1 - eta h p ^ 2) * q h p = 1 - p.1
   rw [mul_comm]
-  exact he.symm
+  exact (SimilarityCoordinates.tau_coordinate_identity (by linarith) (by linarith)
+      (p := (1 - p.1, p.2.2)) (sub_pos.2 ht) : 1 - p.1 = q h p * (1 - eta h p ^ 2)).symm
 
-theorem heat_argument {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {p : PhysicalPoint} (ht : p.1 < 1) (hs : 0 < p.2.1) :
+theorem heat_argument {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {p} (ht : p.1 < 1) (hs : 0 < p.2.1) :
     2 * ParametricHeatTail.diffusion (eta h p) / X h p =
       2 * (1 - p.1) / p.2.1 := by
   rw [diffusion_eq_ratio hh hh1 ht]
@@ -62,13 +59,12 @@ noncomputable def editedAngular (d : OutgoingTail.TailData) (K : ℝ)
   q d.h p ^ (-HeatTailEdit.exponent d.h) *
     ParametricHeatTail.physicalEdit d K (eta d.h p) (X d.h p)
 
-theorem editedAngular_eq_pure_heat (d : OutgoingTail.TailData) {K : ℝ}
-    (hK : 0 < K) (hh1 : d.h < 1 / 2) {p : PhysicalPoint}
+theorem editedAngular_eq_pure_heat d {K}
+    (hK : 0 < K) (hh1 : d.h < 1 / 2) {p}
     (ht : p.1 < 1) (hs : 0 < p.2.1)
     (hlate : 3 ≤ Real.log (X d.h p / K) + 1 / 5) :
     editedAngular d K p =
-      TerminalStress.physicalHeat (normalization d K) (1 + d.h) p := by
-  exact ParametricHeatTail.physicalEdit_eventual_heat_carrier d hK
+      TerminalStress.physicalHeat (normalization d K) (1 + d.h) p := ParametricHeatTail.physicalEdit_eventual_heat_carrier d hK
     (q_pos d.h_pos hh1 ht) hs (diffusion_eq_ratio d.h_pos hh1 ht) hlate
 
 /-- The normalized section is used only inside the physical time domain.
@@ -76,20 +72,20 @@ It supplies a direct profile-parameter comparison without `log(1-eta^2)`.
 Endpoint extensions of profile factors are proved separately. -/
 noncomputable def normalizedSection (x e : ℝ) : PhysicalPoint := (e ^ 2, (x, e))
 
-theorem q_normalizedSection {h e : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (he : e ^ 2 < 1) (x : ℝ) : q h (normalizedSection x e) = 1 := by
+theorem q_normalizedSection {h e} (hh : 0 < h) (hh1 : h < 1 / 2)
+    (he : e ^ 2 < 1) x : q h (normalizedSection x e) = 1 := by
   apply (SimilarityCoordinates.eq_coordinateQ (by linarith) (by linarith)
-    (p := (1 - e ^ 2, e)) (sub_pos.mpr he) (q := 1) (by norm_num) ?_).symm
+    (p := (1 - e ^ 2, e)) (sub_pos.2 he) (q := 1) (by norm_num) ?_).symm
   simp [SimilarityCoordinates.forwardScalar]
 
-theorem eta_normalizedSection {h e : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (he : e ^ 2 < 1) (x : ℝ) : eta h (normalizedSection x e) = e := by
+theorem eta_normalizedSection {h e} (hh : 0 < h) (hh1 : h < 1 / 2)
+    (he : e ^ 2 < 1) x : eta h (normalizedSection x e) = e := by
   change e / q h (normalizedSection x e) ^ ((1 - 2 * h) / 2) = e
   rw [q_normalizedSection hh hh1 he x]
   simp
 
-theorem X_normalizedSection {h e : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (he : e ^ 2 < 1) (x : ℝ) : X h (normalizedSection x e) = x := by
+theorem X_normalizedSection {h e} (hh : 0 < h) (hh1 : h < 1 / 2)
+    (he : e ^ 2 < 1) x : X h (normalizedSection x e) = x := by
   change x / q h (normalizedSection x e) = x
   rw [q_normalizedSection hh hh1 he x, div_one]
 

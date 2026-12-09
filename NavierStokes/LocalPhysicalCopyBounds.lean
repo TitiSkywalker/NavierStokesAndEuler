@@ -29,6 +29,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.TacticsExtra
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+open Real
 
 @[expose] public section
 
@@ -56,66 +57,59 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Smoothness on one genuine open neighborhood.  Unlike a bare
 `ContDiffAt ℝ ∞`, the same neighborhood works for all derivative orders. -/
 def SmoothNear (f : E → F) (x : E) : Prop :=
-  ∃ U : Set E, IsOpen U ∧ x ∈ U ∧ ContDiffOn ℝ ∞ f U
+  ∃ U, IsOpen U ∧ x ∈ U ∧ ContDiffOn ℝ ∞ f U
 
-theorem SmoothNear.of_open {f : E → F} {U : Set E} (hU : IsOpen U)
-    (hf : ContDiffOn ℝ ∞ f U) {x : E} (hx : x ∈ U) : SmoothNear f x :=
+theorem SmoothNear.of_open {f : E → F} {U} (hU : IsOpen U)
+    (hf : ContDiffOn ℝ ∞ f U) {x} (hx : x ∈ U) : SmoothNear f x :=
   ⟨U, hU, hx, hf⟩
 
-theorem SmoothNear.contDiffAt {f : E → F} {x : E} (hf : SmoothNear f x) :
+theorem SmoothNear.contDiffAt {f : E → F} {x} (hf : SmoothNear f x) :
     ContDiffAt ℝ ∞ f x := by
   obtain ⟨U, hU, hx, h⟩ := hf
   exact h.contDiffAt (hU.mem_nhds hx)
-
-/-- Local smoothness on an open patch and an actual zero germ off it suffice
-for global smoothness.  No raw totalization is assumed smooth. -/
-theorem contDiff_of_patch_zero {f : E → F} {U : Set E} (hU : IsOpen U)
-    (hf : ContDiffOn ℝ ∞ f U)
-    (hz : ∀ x, x ∉ U → f =ᶠ[𝓝 x] fun _ => 0) : ContDiff ℝ ∞ f := by
-  apply contDiff_iff_contDiffAt.mpr
-  intro x
-  by_cases hx : x ∈ U
-  · exact hf.contDiffAt (hU.mem_nhds hx)
-  · exact contDiffAt_const.congr_of_eventuallyEq (hz x hx)
 
 /-- Construct the replacement using a smooth bump inside the actual open
 patch.  Its values and all its derivatives agree with the raw input near `x`.
 No bound on the extension away from `x` is imposed or used. -/
 theorem SmoothNear.exists_global_germ [FiniteDimensional ℝ E]
-    {f : E → F} {x : E} (hf : SmoothNear f x) :
+    {f} {x} (hf : SmoothNear f x) :
     ∃ g : E → F, ContDiff ℝ ∞ g ∧ f =ᶠ[𝓝 x] g := by
-  obtain ⟨U, hU, hx, hlocal⟩ := hf
-  obtain ⟨r, hr, hball⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (hU.mem_nhds hx)
+  obtain ⟨U, hU, hx, hA⟩ := hf
+  obtain ⟨r, hr, hB⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hx)
   let b : ContDiffBump x := ⟨r / 2, r, half_pos hr, half_lt_self hr⟩
   have hbs : tsupport (b : E → ℝ) ⊆ U := by
     rw [b.tsupport_eq]
-    exact hball
+    exact hB
   refine ⟨fun y => b y • f y, ?_, ?_⟩
-  · apply contDiff_of_patch_zero hU (b.contDiff.contDiffOn.smul hlocal)
+  · apply (fun {f : E → F} {U : Set E} (hU : IsOpen U)
+      (hf : ContDiffOn ℝ ∞ f U)
+      (hz : ∀ x, x ∉ U → f =ᶠ[𝓝 x] fun _ => 0) ↦ show ContDiff ℝ ∞ f by
+      apply contDiff_iff_contDiffAt.2
+      intro x
+      by_cases hx : x ∈ U
+      · exact hf.contDiffAt (hU.mem_nhds hx)
+      · exact contDiffAt_const.congr_of_eventuallyEq (hz x hx)) hU (b.contDiff.contDiffOn.smul hA)
     intro y hy
     have hz : (b : E → ℝ) =ᶠ[𝓝 y] fun _ => 0 :=
-      notMem_tsupport_iff_eventuallyEq.mp (fun hys => hy (hbs hys))
+      notMem_tsupport_iff_eventuallyEq.1 (fun hys => hy (hbs hys))
     filter_upwards [hz] with z hz
     change b z • f z = 0
     change b z = 0 at hz
     rw [hz, zero_smul]
   · filter_upwards [b.eventuallyEq_one] with y hy
     change b y = 1 at hy
-    simp only [hy, one_smul]
+    simp [hy, one_smul]
 
 /-- An interior native jet bound persists at a boundary point where the
 actual coefficient is locally smooth.  This covers the zero-extended moving
 edges without requiring their points to belong to the open weighted strip. -/
-theorem jet_bound_at_closure {f : E → F} {U : Set E} {x : E} {B : ℝ}
-    (hf : ContDiffAt ℝ ∞ f x) (hx : x ∈ closure U) (j : ℕ)
+theorem jet_bound_at_closure {f : E → F} {U} {x} {B}
+    (hf : ContDiffAt ℝ ∞ f x) (hx : x ∈ closure U) j
     (hb : ∀ y ∈ U, ‖iteratedFDeriv ℝ j f y‖ ≤ B) :
     ‖iteratedFDeriv ℝ j f x‖ ≤ B := by
-  have hcont : ContinuousAt (iteratedFDeriv ℝ j f) x :=
-    (hf.iteratedFDeriv_right (m := 0) (by simp)).continuousAt
-  have : NeBot (𝓝[U] x) := mem_closure_iff_nhdsWithin_neBot.mp hx
-  have ht : Tendsto (fun y => ‖iteratedFDeriv ℝ j f y‖) (𝓝[U] x)
-      (𝓝 ‖iteratedFDeriv ℝ j f x‖) := hcont.norm.mono_left inf_le_left
-  apply le_of_tendsto ht
+  have : NeBot (𝓝[U] x) := mem_closure_iff_nhdsWithin_neBot.1 hx
+  apply le_of_tendsto (((hf.iteratedFDeriv_right (m := 0) (by simp)).continuousAt : ContinuousAt (iteratedFDeriv ℝ j f) x).norm.mono_left inf_le_left : Tendsto (‖iteratedFDeriv ℝ j f ·‖) (𝓝[U] x)
+      (𝓝 ‖iteratedFDeriv ℝ j f x‖))
   filter_upwards [self_mem_nhdsWithin] with y hy
   exact hb y hy
 
@@ -129,20 +123,18 @@ noncomputable def slotSlow (c : CarrierData) (a h : ℝ) (n : ℕ) (r0 : ℝ)
   (PhysicalGraphBounds.slotMap (PolarCharts.chart a c.chart)
     (ChartScales.timeCoefficient h n) c.center r0 (PhysicalGraphBounds.physicalLift h n w)).1
 
-theorem slotSlow_continuousAt {a : ℝ} (ha : 0 < a) (c : CarrierData)
-    (h : ℝ) (n : ℕ) (r0 : ℝ) {w : SpaceTime}
+theorem slotSlow_continuousAt {a} (ha : 0 < a) c
+    h n r0 {w}
     (hw : PhysicalGraphBounds.radialProjection w ≠ 0) :
-    ContinuousAt (slotSlow c a h n r0) w := by
-  have hLift := (PhysicalGraphBounds.physicalChart_smooth h n).contDiffAt.prodMk
-    (PhysicalGraphBounds.contDiffAt_nativeGraph h n hw)
-  exact (((PhysicalGraphBounds.slotMap_smooth (PolarCharts.chart_contDiff ha c.chart)
-    (ChartScales.timeCoefficient h n) c.center r0).contDiffAt.comp w hLift).fst).continuousAt
+    ContinuousAt (slotSlow c a h n r0) w := (((PhysicalGraphBounds.slotMap_smooth (PolarCharts.chart_contDiff ha c.chart)
+    (ChartScales.timeCoefficient h n) c.center r0).contDiffAt.comp w ((PhysicalGraphBounds.physicalChart_smooth h n).contDiffAt.prodMk
+        (PhysicalGraphBounds.contDiffAt_nativeGraph h n hw))).fst).continuousAt
 
 /-- Replacing native inputs by functions with the same germs preserves the
 actual physical carrier germ, including the full phase. -/
-theorem commonWave_germ {a : ℝ} (ha : 0 < a) (h : ℝ) (n d : ℕ) (r0 : ℝ)
-    (c : CarrierData) (j : ℤ) {amp amp' : LiftPoint → ℂ}
-    {F G : PhysicalGraphBounds.Slow → ℝ} {w : SpaceTime}
+theorem commonWave_germ {a} (ha : 0 < a) h n d r0
+    c j {amp amp'}
+    {F G} {w}
     (hw : PhysicalGraphBounds.radialProjection w ≠ 0)
     (hamp : amp =ᶠ[𝓝 (commonLift h n d w)] amp')
     (hF : c.F =ᶠ[𝓝 (slotSlow c a h n r0 w)] F)
@@ -153,34 +145,21 @@ theorem commonWave_germ {a : ℝ} (ha : 0 < a) (h : ℝ) (n d : ℕ) (r0 : ℝ)
   have hF' := hF.comp_tendsto (slotSlow_continuousAt ha c h n r0 hw)
   have hG' := hG.comp_tendsto (slotSlow_continuousAt ha c h n r0 hw)
   filter_upwards [ha', hF', hG'] with y hya hyF hyG
-  dsimp only [Function.comp_apply] at hya hyF hyG
-  simp only [slotSlow] at hyF hyG
-  simp only [commonWave, replaceProfiles, CarrierData.phase, PhysicalGraphBounds.liftedPhase,
-    Function.comp_apply, PhaseCalculus.phase, hya, hyF, hyG]
-
-theorem commonWave_smoothAt_local {a : ℝ} (ha : 0 < a) (h : ℝ) (n d : ℕ) (r0 : ℝ)
-    (c : CarrierData) {amp : LiftPoint → ℂ} (j : ℤ) {w : SpaceTime}
-    (hw : PhysicalGraphBounds.radialProjection w ≠ 0)
-    (hamp : SmoothNear amp (commonLift h n d w))
-    (hF : SmoothNear c.F (slotSlow c a h n r0 w))
-    (hG : SmoothNear c.G (slotSlow c a h n r0 w)) :
-    ContDiffAt ℝ ∞ (commonWave a h n d r0 c amp j) w := by
-  obtain ⟨amp', ha', hea⟩ := hamp.exists_global_germ
-  obtain ⟨F, hF', heF⟩ := hF.exists_global_germ
-  obtain ⟨G, hG', heG⟩ := hG.exists_global_germ
-  have hs := commonWave_smoothAt ha h n d r0 (replaceProfiles c F G) ha' hF' hG' j hw
-  exact hs.congr_of_eventuallyEq (commonWave_germ ha h n d r0 c j hw hea heF heG)
+  dsimp [comp_apply] at hya hyF hyG
+  simp [slotSlow] at hyF hyG
+  simp [commonWave, replaceProfiles, CarrierData.phase, PhysicalGraphBounds.liftedPhase,
+    comp_apply, PhaseCalculus.phase, hya, hyF, hyG]
 
 /-- The pointwise global-carrier estimate applies to the constructed
 same-germ replacements.  Its constants therefore remain unchanged. -/
 theorem common_carrier_physical_bound_local {h a b Z r0 P B eBase : ℝ}
     (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
     (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (heBase : 0 ≤ eBase)
-    (Δ m : ℕ) (g eAmp A H : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ d : ℕ, d ≤ Δ →
-      ∀ w : SpaceTime, PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b →
+    Δ m (g eAmp A H : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H) :
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ d, d ≤ Δ →
+      ∀ w, PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b →
       |w.1| ≤ 1 → ‖PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w)‖ ≤ Z →
-      ∀ q : ℝ, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
+      ∀ q, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
       ∀ (c : CarrierData) (amp : LiftPoint → ℂ) (j : ℤ),
       |c.angular| ≤ P → |c.axial| ≤ P → |c.radial| ≤ P →
       |PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n w - c.center)| ≤ r0 →
@@ -197,14 +176,14 @@ theorem common_carrier_physical_bound_local {h a b Z r0 P B eBase : ℝ}
   obtain ⟨C, hC, hb⟩ := common_carrier_physical_bound (b := b)
     hh hh1 ha hZ hr0 hP hB heBase Δ m g eAmp A H hA hH
   refine ⟨C, hC, ?_⟩
-  intro n hn d hd w hann ht hz q hq hlo hhi c amp j hp hpz hpx hslot haNear hFNear hGNear hj hab hFb hGb
-  obtain ⟨amp', ha', hea⟩ := haNear.exists_global_germ
-  obtain ⟨F, hF', heF⟩ := hFNear.exists_global_germ
-  obtain ⟨G, hG', heG⟩ := hGNear.exists_global_germ
-  have haxis := PhysicalGraphBounds.scaledRadial_ne_zero (PhysicalGraphBounds.annulus_axisFree ha hann)
-  rw [iteratedFDeriv_eq_of_eventuallyEq (commonWave_germ ha h n d r0 c j haxis hea heF heG) m]
-  apply hb n hn d hd w hann ht hz q hq hlo hhi (replaceProfiles c F G) amp' j
-    hp hpz hpx hslot ha' hF' hG' hj
+  intro n hn d hd w hG ht hz q hq hlo hhi c amp j hp hpz hpx hJ hF hD hE hj hab hFb hGb
+  obtain ⟨amp', ha', hea⟩ := hF.exists_global_germ
+  obtain ⟨F, hF', heF⟩ := hD.exists_global_germ
+  obtain ⟨G, hG', heG⟩ := hE.exists_global_germ
+  have hI := PhysicalGraphBounds.scaledRadial_ne_zero (PhysicalGraphBounds.annulus_axisFree ha hG)
+  rw [iteratedFDeriv_eq_of_eventuallyEq (commonWave_germ ha h n d r0 c j hI hea heF heG) m]
+  apply hb n hn d hd w hG ht hz q hq hlo hhi (replaceProfiles c F G) amp' j
+    hp hpz hpx hJ ha' hF' hG' hj
   · intro i hi
     rw [← iteratedFDeriv_eq_of_eventuallyEq hea i]
     exact hab i hi
@@ -244,7 +223,7 @@ structure SmoothData {H : ℕ} {K : Type*} (f : CopyFamily H K) (a h r0 : ℝ) :
   amplitude : ∀ k I w, w ∈ preterminal → w ∈ tsupport (f.term a h r0 I k) →
     SmoothNear (f.amplitude k I) (commonLift h I.1.val.1 (f.gap I.1) w)
   profiles : ∀ k I w, w ∈ preterminal → w ∈ tsupport (f.term a h r0 I k) →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
     SmoothNear (f.carrier k I.1).F
       (slotSlow ((f.carrier k I.1).withChart chart) a h I.1.val.1 r0 w) ∧
@@ -264,7 +243,7 @@ structure JetData {H : ℕ} {K : Type*} (f : CopyFamily H K) (hc : SupportCells 
     w ∈ tsupport (f.term a h r0 I k) →
     (∀ i ≤ m, ‖iteratedFDeriv ℝ i (f.amplitude k I) (commonLift h I.1.val.1 (f.gap I.1) w)‖ ≤
       A * ChartScales.Q I.1.val.1 ^ g * ChartScales.S I.1.val.1 ^ eAmp) ∧
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
     (∀ i ≤ m, ‖iteratedFDeriv ℝ i (f.carrier k I.1).F
       (slotSlow ((f.carrier k I.1).withChart chart) a h I.1.val.1 r0 w)‖ ≤
@@ -276,7 +255,7 @@ structure JetData {H : ℕ} {K : Type*} (f : CopyFamily H K) (hc : SupportCells 
 variable {H Δ : ℕ} {K : Type*} {f : CopyFamily H K} {a b h r0 Z : ℝ}
 
 theorem SupportData.tsupport_geometry (hr : SupportData f a b h r0 Z Δ)
-    (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∈ tsupport (f.term a h r0 I k)) :
+    I k {w} (hw : w ∈ tsupport (f.term a h r0 I k)) :
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b ∧
       ‖PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h I.1.val.1 w)‖ ≤ Z ∧
       |PhysicalGraphBounds.etaCoordinate
@@ -285,70 +264,74 @@ theorem SupportData.tsupport_geometry (hr : SupportData f a b h r0 Z Δ)
     (hr.geometry_support k I) hw
 
 theorem SupportData.periodized_zero_off_annulus (hr : SupportData f a b h r0 Z Δ)
-    (I : WaveIndex H) {w : SpaceTime}
+    I {w}
     (hw : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∉ PhysicalGraphBounds.annulus a b) :
     f.periodized a h r0 I =ᶠ[𝓝 w] fun _ => 0 := by
   filter_upwards [(PhysicalGraphBounds.scaledRadial I.1.val.1).continuous.continuousAt
     ((PhysicalGraphBounds.isCompact_annulus a b).isClosed.isOpen_compl.mem_nhds hw)] with y hy
   suffices hz : ∀ k, f.term a h r0 I k y = 0 by
-    simp only [CopyFamily.periodized, hz, tsum_zero]
+    simp [CopyFamily.periodized, hz, tsum_zero]
   intro k
   apply globalWave_eq_zero
   by_contra hn
   exact hy (hr.geometry_support k I y hn).1
 
 theorem SupportData.periodized_germ_cover (hr : SupportData f a b h r0 Z Δ)
-    (hc : SupportCells f) (ha : 0 < a) (I : WaveIndex H) (w : SpaceTime) :
+    (hc : SupportCells f) (ha : 0 < a) I w :
     (∃ k, commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k ∧
       f.periodized a h r0 I =ᶠ[𝓝 w] f.term a h r0 I k) ∨
       f.periodized a h r0 I =ᶠ[𝓝 w] fun _ => 0 := by
-  classical
-  by_cases hann : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b
+  by_cases hA : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b
   · exact copySum_pullback_germ_cover (hc.cells I.1) I.1.val.1
       (commonLift h I.1.val.1 (f.gap I.1)) (f.term a h r0 I)
-      (hc.term_mem I) (commonLift_continuousAt_of_annulus ha _ _ hann)
-  · exact Or.inr (hr.periodized_zero_off_annulus I hann)
+      (hc.term_mem I) (commonLift_continuousAt_of_annulus ha _ _ hA)
+  · exact Or.inr (hr.periodized_zero_off_annulus I hA)
 
 theorem SupportData.periodized_support (hr : SupportData f a b h r0 Z Δ)
-    (I : WaveIndex H) (w : SpaceTime) (hw : w ∈ preterminal)
+    I w (hw : w ∈ preterminal)
     (hn : f.periodized a h r0 I w ≠ 0) :
     physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val := by
-  classical
-  by_contra hout
+  by_contra hA
   apply hn
   suffices hz : ∀ k, f.term a h r0 I k w = 0 by
-    simp only [CopyFamily.periodized, hz, tsum_zero]
+    simp [CopyFamily.periodized, hz, tsum_zero]
   intro k
   by_contra hne
-  exact hout (physicalMask_support_subset _ _
-    (hr.mask_support k I w hw (globalWave_ne_zero_amp hne)))
+  exact hA (physicalMask_support_subset _ _
+    (hr.mask_support k I w hw (left_ne_zero_of_mul hne)))
 
 /-- Local native smoothness and the actual support geometry prove physical
 smoothness at every preterminal point.  Outside support this uses the genuine
 zero germ, not regularity of an unused raw phase. -/
 theorem SupportData.term_smoothAt (hr : SupportData f a b h r0 Z Δ)
-    (hs : SmoothData f a h r0) (ha : 0 < a) (I : WaveIndex H) (k : K)
-    (w : SpaceTime) (hw : w ∈ preterminal) : ContDiffAt ℝ ∞ (f.term a h r0 I k) w := by
-  classical
+    (hs : SmoothData f a h r0) (ha : 0 < a) I k
+    w (hw : w ∈ preterminal) : ContDiffAt ℝ ∞ (f.term a h r0 I k) w := by
   by_cases ht : w ∈ tsupport (f.term a h r0 I k)
-  · have hgeo := hr.tsupport_geometry I k ht
+  · have hB := hr.tsupport_geometry I k ht
     let chart := chooseChart a (PhysicalGraphBounds.scaledRadial I.1.val.1 w)
-    have hchart : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart :=
-      chooseChart_valid ha hgeo.1
-    obtain ⟨mode, hmode⟩ := hr.angular_integer k I.1
-    have he := globalWave_eventually_common (r0 := r0) ha I.1.val.1 (f.gap I.1)
-      (f.carrier k I.1) (f.amplitude k I) I.2.val mode hmode
-      (fun y hy => (hr.geometry_support k I y hy).1) chart hchart
-    have haxis := PhysicalGraphBounds.scaledRadial_ne_zero (PhysicalGraphBounds.annulus_axisFree ha hgeo.1)
-    have hp := hs.profiles k I w hw ht chart hchart
-    have hlocal := commonWave_smoothAt_local ha h I.1.val.1 (f.gap I.1) r0
-      ((f.carrier k I.1).withChart chart) I.2.val haxis (hs.amplitude k I w hw ht) hp.1 hp.2
-    exact hlocal.congr_of_eventuallyEq he
-  · exact contDiffAt_const.congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.mp ht)
+    have hA : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart :=
+      chooseChart_valid ha hB.1
+    obtain ⟨mode, hC⟩ := hr.angular_integer k I.1
+    have hp := hs.profiles k I w hw ht chart hA
+    exact ((fun {a : ℝ} ha h (n d : ℕ) r0
+        c {amp : LiftPoint → ℂ} j {w : SpaceTime}
+        (hw : PhysicalGraphBounds.radialProjection w ≠ 0)
+        (hD : SmoothNear amp (commonLift h n d w))
+        (hF : SmoothNear c.F (slotSlow c a h n r0 w))
+        (hG : SmoothNear c.G (slotSlow c a h n r0 w)) ↦ show ContDiffAt ℝ ∞ (commonWave a h n d r0 c amp j) w by
+          obtain ⟨amp', ha', hea⟩ := hD.exists_global_germ
+          obtain ⟨F, hF', heF⟩ := hF.exists_global_germ
+          obtain ⟨G, hG', heG⟩ := hG.exists_global_germ
+          have hs := commonWave_smoothAt ha h n d r0 (replaceProfiles c F G) ha' hF' hG' j hw
+          exact hs.congr_of_eventuallyEq (commonWave_germ ha h n d r0 c j hw hea heF heG)) ha h I.1.val.1 (f.gap I.1) r0
+        ((f.carrier k I.1).withChart chart) I.2.val (PhysicalGraphBounds.scaledRadial_ne_zero (PhysicalGraphBounds.annulus_axisFree ha hB.1)) (hs.amplitude k I w hw ht) hp.1 hp.2).congr_of_eventuallyEq (globalWave_eventually_common (r0 := r0) ha I.1.val.1 (f.gap I.1)
+        (f.carrier k I.1) (f.amplitude k I) I.2.val mode hC
+        (fun y hy => (hr.geometry_support k I y hy).1) chart hA)
+  · exact contDiffAt_const.congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 ht)
 
 theorem SupportData.periodized_smoothAt (hr : SupportData f a b h r0 Z Δ)
     (hs : SmoothData f a h r0) (hc : SupportCells f) (ha : 0 < a)
-    (I : WaveIndex H) (w : SpaceTime) (hw : w ∈ preterminal) :
+    I w (hw : w ∈ preterminal) :
     ContDiffAt ℝ ∞ (f.periodized a h r0 I) w := by
   rcases hr.periodized_germ_cover hc ha I w with ⟨k, _, hg⟩ | hg
   · exact (hr.term_smoothAt hs ha I k w hw).congr_of_eventuallyEq hg
@@ -363,60 +346,55 @@ theorem SupportData.sum_smooth (hr : SupportData f a b h r0 Z Δ)
 
 /-- The same physical derivative loss as before, with only local raw input
 smoothness.  The pointwise smooth replacements never enter the output field. -/
-theorem physical_sum_jet_bound {h a b Z r0 P B eBase : ℝ}
+theorem physical_sum_jet_bound {h a b Z r0 P B eBase}
     (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a)
     (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (heBase : 0 ≤ eBase)
-    (H Δ m : ℕ) (g eAmp A : ℝ) (hA : 0 ≤ A) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : CopyFamily H K,
-      SupportData f a b h r0 Z Δ → SmoothData f a h r0 → ∀ hc : SupportCells f,
+    H Δ m g eAmp A (hA : 0 ≤ A) :
+    ∃ C, 0 ≤ C ∧ ∀ f : CopyFamily H K,
+      SupportData f a b h r0 Z Δ → SmoothData f a h r0 → ∀ hc,
       JetData f hc a b h r0 P A B g eAmp eBase m →
-      ∀ w : SpaceTime, w ∈ preterminal → |w.1| ≤ 1 →
+      ∀ w, w ∈ preterminal → |w.1| ≤ 1 →
       ‖iteratedFDeriv ℝ m (f.sum a h r0) w‖ ≤
         C * physicalQ h w ^ (g - PhysicalGraphBounds.waveLoss h m) := by
-  obtain ⟨C, hC, hpoint⟩ := common_carrier_physical_bound_local (b := b) hh.le hh1.le ha
+  obtain ⟨C, hC, hI⟩ := common_carrier_physical_bound_local (b := b) hh.le hh1.le ha
     hZ hr0 hP hB heBase Δ m g eAmp A (H : ℝ) hA (Nat.cast_nonneg H)
   refine ⟨((2250 * (2 * H + 1) : ℕ) : ℝ) * C, mul_nonneg (Nat.cast_nonneg _) hC, ?_⟩
   intro f hr hs hc hb w hw ht
   have hq := physicalQ_pos hh hh1 hw
-  have hcopy : ∀ (I : WaveIndex H),
-      physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val → ∀ k,
-      ‖iteratedFDeriv ℝ m (f.term a h r0 I k) w‖ ≤
-        C * physicalQ h w ^ (g - PhysicalGraphBounds.waveLoss h m) := by
-    intro I hregion k
-    by_cases hts : w ∈ tsupport (f.term a h r0 I k)
-    · have hgeo := hr.tsupport_geometry I k hts
-      have hcell := hc.term_tsupport_mem ha I k hgeo.1 hts
-      obtain ⟨mode, hmode⟩ := hr.angular_integer k I.1
-      let chart := chooseChart a (PhysicalGraphBounds.scaledRadial I.1.val.1 w)
-      have hchart : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart :=
-        chooseChart_valid ha hgeo.1
-      have he := globalWave_eventually_common (r0 := r0) ha I.1.val.1 (f.gap I.1)
-        (f.carrier k I.1) (f.amplitude k I) I.2.val mode hmode
-        (fun y hy => (hr.geometry_support k I y hy).1) chart hchart
-      change ‖iteratedFDeriv ℝ m (globalWave a h I.1.val.1 (f.gap I.1) r0
-        (f.carrier k I.1) (f.amplitude k I) I.2.val) w‖ ≤ _
-      rw [iteratedFDeriv_eq_of_eventuallyEq he m]
-      have hband := labelRegion_active_relation hregion
-      have hp := hs.profiles k I w hw hts chart hchart
-      have hjets := hb.jets k I w hw hregion hgeo.1 hcell hts
-      exact hpoint I.1.val.1 I.1.property (f.gap I.1) (hr.gap_le I.1)
-        w hgeo.1 ht hgeo.2.1 (physicalQ h w) hq hband.1 hband.2
-        ((f.carrier k I.1).withChart chart) (f.amplitude k I) I.2.val
-        (hb.parameters k I.1).1 (hb.parameters k I.1).2.1 (hb.parameters k I.1).2.2 hgeo.2.2
-        (hs.amplitude k I w hw hts) hp.1 hp.2 (harmonic_bound I.2)
-        hjets.1 (hjets.2 chart hchart).1 (hjets.2 chart hchart).2
-    · rw [jet_zero_off_tsupport _ _ hts, norm_zero]
-      positivity
-  have hsum := masked_finsum_jet_bound hh hh1 (f.periodized a h r0)
-    (hr.periodized_smoothAt hs hc ha) hr.periodized_support hw m
-    (B := C * physicalQ h w ^ (g - PhysicalGraphBounds.waveLoss h m)) (by positivity)
-  refine (hsum ?_).trans_eq (by ring)
-  intro I hregion
-  rcases hr.periodized_germ_cover hc ha I w with ⟨k, _, hg⟩ | hg
-  · rw [iteratedFDeriv_eq_of_eventuallyEq hg m]
-    exact hcopy I hregion k
-  · rw [iteratedFDeriv_eq_of_eventuallyEq hg m]
-    simp only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
+  refine ((masked_finsum_jet_bound hh hh1 (f.periodized a h r0)
+      (hr.periodized_smoothAt hs hc ha) hr.periodized_support hw m
+      (B := C * physicalQ h w ^ (g - PhysicalGraphBounds.waveLoss h m)) (by positivity)) ?_).trans_eq (by ring)
+  intro I hD
+  rcases hr.periodized_germ_cover hc ha I w with ⟨k, _, hg⟩ | hg <;> rw [iteratedFDeriv_eq_of_eventuallyEq hg m]
+  · exact (show ∀ (I : WaveIndex H),
+          physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val → ∀ k,
+          ‖iteratedFDeriv ℝ m (f.term a h r0 I k) w‖ ≤
+            C * physicalQ h w ^ (g - PhysicalGraphBounds.waveLoss h m) by
+            intro I hD k
+            by_cases hts : w ∈ tsupport (f.term a h r0 I k)
+            · have hF := hr.tsupport_geometry I k hts
+              have hJ := hc.term_tsupport_mem ha I k hF.1 hts
+              obtain ⟨mode, hK⟩ := hr.angular_integer k I.1
+              let chart := chooseChart a (PhysicalGraphBounds.scaledRadial I.1.val.1 w)
+              have hE : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart :=
+                chooseChart_valid ha hF.1
+              change ‖iteratedFDeriv ℝ m (globalWave a h I.1.val.1 (f.gap I.1) r0
+                (f.carrier k I.1) (f.amplitude k I) I.2.val) w‖ ≤ _
+              rw [iteratedFDeriv_eq_of_eventuallyEq (globalWave_eventually_common (r0 := r0) ha I.1.val.1 (f.gap I.1)
+                  (f.carrier k I.1) (f.amplitude k I) I.2.val mode hK
+                  (fun y hy => (hr.geometry_support k I y hy).1) chart hE) m]
+              have hH := labelRegion_active_relation hD
+              have hp := hs.profiles k I w hw hts chart hE
+              have hG := hb.jets k I w hw hD hF.1 hJ hts
+              exact hI I.1.val.1 I.1.property (f.gap I.1) (hr.gap_le I.1)
+                w hF.1 ht hF.2.1 (physicalQ h w) hq hH.1 hH.2
+                ((f.carrier k I.1).withChart chart) (f.amplitude k I) I.2.val
+                (hb.parameters k I.1).1 (hb.parameters k I.1).2.1 (hb.parameters k I.1).2.2 hF.2.2
+                (hs.amplitude k I w hw hts) hp.1 hp.2 (harmonic_bound I.2)
+                hG.1 (hG.2 chart hE).1 (hG.2 chart hE).2
+            · rw [jet_zero_off_tsupport _ _ hts, norm_zero]
+              positivity) I hD k
+  · simp [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
     positivity
 
 /-! ## Deriving local smoothness from padded native patches -/
@@ -441,17 +419,17 @@ structure PatchData (f : CopyFamily H K) (a h r0 : ℝ) where
   GSmooth : ∀ k L, ContDiffOn ℝ ∞ (f.carrier k L).G (slowDomain k L)
   slowSupport : ∀ k I y, y ∈ preterminal →
     f.amplitude k I (commonLift h I.1.val.1 (f.gap I.1) y) ≠ 0 →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 y ∈ PolarCharts.chartDomain a chart →
     slotSlow ((f.carrier k I.1).withChart chart) a h I.1.val.1 r0 y ∈ slowCore k I.1
 
 theorem SupportData.sum_locally_finite (hr : SupportData f a b h r0 Z Δ)
-    (hh : 0 < h) (hh1 : h < 1 / 2) {w : SpaceTime} (hw : w ∈ preterminal) :
-    ∃ s : Finset (WaveIndex H), s.card ≤ 2250 * (2 * H + 1) ∧
+    (hh : 0 < h) (hh1 : h < 1 / 2) {w} (hw : w ∈ preterminal) :
+    ∃ s, s.card ≤ 2250 * (2 * H + 1) ∧
       f.sum a h r0 =ᶠ[𝓝 w] fun y => ∑ I ∈ s, f.periodized a h r0 I y := by
   obtain ⟨s, hs, he⟩ := masked_finsum_eventually hh hh1 (f.periodized a h r0)
     hr.periodized_support hw
-  exact ⟨s, waveRegion_card_le (physicalQ_pos hh hh1 hw) s (fun I hI => (hs I).mp hI), he⟩
+  exact ⟨s, waveRegion_card_le (physicalQ_pos hh hh1 hw) s (fun I hI => (hs I).1 hI), he⟩
 
 /-! ## Weighted bounds confined to the genuine native strip -/
 
@@ -463,7 +441,7 @@ variable {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E] {ι : Type*}
 
 theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl m
+  le_of_inf_eq rfl
 
 /-- The lower weighted input is only smooth on its actual open native
 strip.  No global smoothness or global support condition on its raw
@@ -471,43 +449,41 @@ totalization is included. -/
 structure LocalSourceBounds (s : StripData D) (h α : ℝ)
     (w : ι → ℕ → D → ℝ) (source : ι → ℕ → D → E) : Prop where
   uniform : UniformClass s w α source
-  flat_geometry : ∃ cL cR L : ℝ, ∃ ρ : D → ℝ, PhysicalClassBounds.FlatGeometry s cL cR L ρ
+  flat_geometry : ∃ cL cR L, ∃ ρ, PhysicalClassBounds.FlatGeometry s cL cR L ρ
   weight_le : ∃ c : ℝ, 0 < c ∧ ∀ l n x, x ∈ s.domain → w l n x ≤ s.zeta x ^ c
   epsilon_eq : ∀ n, s.epsilon n = ChartScales.epsilon h n
-  slow_le : ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ,
+  slow_le : ∃ C, 1 ≤ C ∧ ∃ p,
     ∀ n, 4 ≤ n → s.slow n ≤ C * ChartScales.S n ^ p
 
 /-- Absorb the actual two flat edges and keep the estimate on the valid
 strip.  Extending the raw source outside that strip is unnecessary. -/
-theorem LocalSourceBounds.chart_bound {s : StripData D} {α : ℝ}
-    {w : ι → ℕ → D → ℝ} {source : ι → ℕ → D → E}
-    (hs : LocalSourceBounds s h α w source) (m : ℕ) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ p : ℕ, ∀ l n, 4 ≤ n → ∀ x ∈ s.domain, ∀ j ≤ m,
+theorem LocalSourceBounds.chart_bound {s} {α}
+    {w} {source : ι → ℕ → D → E}
+    (hs : LocalSourceBounds s h α w source) m :
+    ∃ A, 0 ≤ A ∧ ∃ p, ∀ l n, 4 ≤ n → ∀ x ∈ s.domain, ∀ j ≤ m,
       ‖iteratedFDeriv ℝ j (source l n) x‖ ≤
         A * ChartScales.Q n ^ (h * α) * ChartScales.S n ^ p := by
-  obtain ⟨cL, cR, L, ρ, hflat⟩ := hs.flat_geometry
+  obtain ⟨cL, cR, L, ρ, hB⟩ := hs.flat_geometry
   obtain ⟨c, hc, hw⟩ := hs.weight_le
-  obtain ⟨C, hC, q, hslow⟩ := hs.slow_le
+  obtain ⟨C, hC, q, hD⟩ := hs.slow_le
   obtain ⟨A, hA, p, hb⟩ := PhysicalClassBounds.UniformClass.edge_absorbed
-    hflat hc hs.uniform hw m
+    hB hc hs.uniform hw m
   refine ⟨A * C ^ p, mul_nonneg hA (pow_nonneg (zero_le_one.trans hC) _), q * p, ?_⟩
   intro l n hn x hx j hj
-  have he : s.epsilon n ^ α = ChartScales.Q n ^ (h * α) := by
-    rw [hs.epsilon_eq, ChartScales.epsilon, ← Real.rpow_mul (ChartScales.Q_pos n).le]
   calc
     _ ≤ A * s.epsilon n ^ α * s.slow n ^ p := hb l n x hx j hj
     _ ≤ A * s.epsilon n ^ α * (C * ChartScales.S n ^ q) ^ p :=
       mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (hslow n hn) p)
-        (mul_nonneg hA (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)
-    _ = _ := by rw [he, mul_pow, ← pow_mul]; ring
+        (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (hD n hn) p)
+        (mul_nonneg hA (rpow_pos_of_pos (s.epsilon_pos n) α).le)
+    _ = _ := by rw [(show s.epsilon n ^ α = ChartScales.Q n ^ (h * α) by rw [hs.epsilon_eq, ChartScales.epsilon, ← rpow_mul (ChartScales.Q_pos n).le]), mul_pow, ← pow_mul]; ring
 
 /-- Higher chain-rule estimate using only open source and target patches. -/
-theorem composition_jet_bound_on {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {g : D → E} {φ : X → D} {U : Set X} {V : Set D}
+theorem composition_jet_bound_on {X} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {g : D → E} {φ} {U} {V}
     (hU : IsOpen U) (hV : IsOpen V) (hg : ContDiffOn ℝ ∞ g V)
     (hφ : ContDiffOn ℝ ∞ φ U) (hmap : MapsTo φ U V)
-    {x : X} (hx : x ∈ U) (m : ℕ) {A B : ℝ} (hA : 0 ≤ A) (hB : 1 ≤ B)
+    {x : X} (hx : x ∈ U) m {A B} (hA : 0 ≤ A) (hB : 1 ≤ B)
     (hgb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i g (φ x)‖ ≤ A)
     (hφb : ∀ i, 1 ≤ i → i ≤ m → ‖iteratedFDeriv ℝ i φ x‖ ≤ B) :
     ∀ j ≤ m, ‖iteratedFDeriv ℝ j (g ∘ φ) x‖ ≤ (m.factorial : ℝ) * A * B ^ m := by
@@ -534,7 +510,7 @@ structure CommonChart (f : CopyFamily H K) (hc : SupportCells f)
   domain : K → WaveIndex H → Set LiftPoint
   open_domain : ∀ k I, IsOpen (domain k I)
   smooth : ∀ k I, ContDiffOn ℝ ∞ (map k I) (domain k I)
-  positive_jets : ∀ m : ℕ, ∃ B : ℝ, 1 ≤ B ∧ ∃ q : ℕ,
+  positive_jets : ∀ m, ∃ B, 1 ≤ B ∧ ∃ q,
     ∀ k I x, x ∈ domain k I → ∀ j, 1 ≤ j → j ≤ m →
       ‖iteratedFDeriv ℝ j (map k I) x‖ ≤ B * ChartScales.S I.1.val.1 ^ q
   amplitude_eq : ∀ k I, EqOn (f.amplitude k I)
@@ -547,12 +523,12 @@ structure CommonChart (f : CopyFamily H K) (hc : SupportCells f)
     z ∈ tsupport (f.term a h r0 I k) →
     commonLift h I.1.val.1 (f.gap I.1) z ∈ closure (domain k I)
 
-theorem commonChart_amplitude_bound {s : StripData D} {α σ : ℝ}
-    {w : ι → ℕ → D → ℝ} {source : ι → ℕ → D → ℂ}
-    (hs : LocalSourceBounds s h α w source) {hc : SupportCells f}
+theorem commonChart_amplitude_bound {s} {α σ}
+    {w} {source : ι → ℕ → D → ℂ}
+    (hs : LocalSourceBounds s h α w source) {hc}
     (hchart : CommonChart f hc a b h r0 σ source)
-    (hmap : ∀ k I, MapsTo (hchart.map k I) (hchart.domain k I) s.domain) (m : ℕ) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ p : ℕ, ∀ k I x, x ∈ hchart.domain k I → ∀ j ≤ m,
+    (hmap : ∀ k I, MapsTo (hchart.map k I) (hchart.domain k I) s.domain) m :
+    ∃ A, 0 ≤ A ∧ ∃ p, ∀ k I x, x ∈ hchart.domain k I → ∀ j ≤ m,
       ‖iteratedFDeriv ℝ j (f.amplitude k I) x‖ ≤
         A * ChartScales.Q I.1.val.1 ^ (h * α + σ) * ChartScales.S I.1.val.1 ^ p := by
   obtain ⟨A, hA, p, hb⟩ := hs.chart_bound m
@@ -562,89 +538,74 @@ theorem commonChart_amplitude_bound {s : StripData D} {α σ : ℝ}
   have hS : 1 ≤ ChartScales.S I.1.val.1 := PhysicalGraphBounds.S_ge_one (by have := I.1.property; omega)
   have hQ := ChartScales.Q_pos I.1.val.1
   have hS0 : 0 ≤ ChartScales.S I.1.val.1 := zero_le_one.trans hS
-  have hA0 : 0 ≤ A * ChartScales.Q I.1.val.1 ^ (h * α) * ChartScales.S I.1.val.1 ^ p := by positivity
-  have hB0 : 1 ≤ B * ChartScales.S I.1.val.1 ^ q :=
-    one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ hS)
-  have hjb := composition_jet_bound_on (hchart.open_domain k I) s.isOpen_domain
-    (hs.uniform.smooth (hchart.sourceIndex k I) I.1.val.1)
-    (hchart.smooth k I) (hmap k I) hx m hA0 hB0
-    (fun j hj => hb (hchart.sourceIndex k I) I.1.val.1 I.1.property
-      (hchart.map k I x) (hmap k I hx) j hj)
-    (fun j hj hjm => hq k I x hx j hj hjm) j hj
-  have hcomp : ContDiffAt ℝ ∞ (source (hchart.sourceIndex k I) I.1.val.1 ∘ hchart.map k I) x :=
-    ((hs.uniform.smooth (hchart.sourceIndex k I) I.1.val.1).contDiffAt
-      (s.isOpen_domain.mem_nhds (hmap k I hx))).comp x
-      ((hchart.smooth k I).contDiffAt ((hchart.open_domain k I).mem_nhds hx))
-  have he : f.amplitude k I =ᶠ[𝓝 x] fun y => (ChartScales.Q I.1.val.1 ^ σ) •
-      source (hchart.sourceIndex k I) I.1.val.1 (hchart.map k I y) :=
-    eventuallyEq_of_mem ((hchart.open_domain k I).mem_nhds hx) (hchart.amplitude_eq k I)
-  rw [iteratedFDeriv_eq_of_eventuallyEq he j]
+  rw [iteratedFDeriv_eq_of_eventuallyEq (eventuallyEq_of_mem ((hchart.open_domain k I).mem_nhds hx) (hchart.amplitude_eq k I) : f.amplitude k I =ᶠ[𝓝 x] fun y => (ChartScales.Q I.1.val.1 ^ σ) •
+      source (hchart.sourceIndex k I) I.1.val.1 (hchart.map k I y)) j]
   change ‖iteratedFDeriv ℝ j (fun x => (ChartScales.Q I.1.val.1 ^ σ) •
     (source (hchart.sourceIndex k I) I.1.val.1 ∘ hchart.map k I) x) x‖ ≤ _
-  rw [iteratedFDeriv_const_smul_apply' (hcomp.of_le (nat_le_infty j)),
-    norm_smul (ChartScales.Q I.1.val.1 ^ σ)
-      (iteratedFDeriv ℝ j (source (hchart.sourceIndex k I) I.1.val.1 ∘ hchart.map k I) x),
-    Real.norm_of_nonneg (Real.rpow_pos_of_pos hQ σ).le]
+  simp only [iteratedFDeriv_const_smul_apply' ((((hs.uniform.smooth (hchart.sourceIndex k I) I.1.val.1).contDiffAt (s.isOpen_domain.mem_nhds (hmap k I hx))).comp x ((hchart.smooth k I).contDiffAt ((hchart.open_domain k I).mem_nhds hx)) : ContDiffAt ℝ ∞ (source (hchart.sourceIndex k I) I.1.val.1 ∘ hchart.map k I) x).of_le (nat_le_infty j)), norm_smul (ChartScales.Q I.1.val.1 ^ σ) (iteratedFDeriv ℝ j (source (hchart.sourceIndex k I) I.1.val.1 ∘ hchart.map k I) x), norm_of_nonneg (rpow_pos_of_pos hQ σ).le]
   calc
     _ ≤ ChartScales.Q I.1.val.1 ^ σ * ((m.factorial : ℝ) *
         (A * ChartScales.Q I.1.val.1 ^ (h * α) * ChartScales.S I.1.val.1 ^ p) *
         (B * ChartScales.S I.1.val.1 ^ q) ^ m) :=
-      mul_le_mul_of_nonneg_left hjb (Real.rpow_pos_of_pos hQ σ).le
-    _ = _ := by rw [Real.rpow_add hQ, pow_add, mul_pow, ← pow_mul]; ring
+      mul_le_mul_of_nonneg_left (composition_jet_bound_on (hchart.open_domain k I) s.isOpen_domain
+          (hs.uniform.smooth (hchart.sourceIndex k I) I.1.val.1)
+          (hchart.smooth k I) (hmap k I) hx m (show 0 ≤ A * ChartScales.Q I.1.val.1 ^ (h * α) * ChartScales.S I.1.val.1 ^ p by positivity) (one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ hS) : 1 ≤ B * ChartScales.S I.1.val.1 ^ q)
+          (fun j hj => hb (hchart.sourceIndex k I) I.1.val.1 I.1.property
+            (hchart.map k I x) (hmap k I hx) j hj)
+          (fun j hj hjm => hq k I x hx j hj hjm) j hj) (rpow_pos_of_pos hQ σ).le
+    _ = _ := by rw [rpow_add hQ, pow_add, mul_pow, ← pow_mul]; ring
 
-theorem localStrippedClass_of_weighted {s : StripData D} {α σ P : ℝ}
-    {w : ι → ℕ → D → ℝ} {source : ι → ℕ → D → ℂ}
-    (hs : LocalSourceBounds s h α w source) {hc : SupportCells f}
+theorem localStrippedClass_of_weighted {s} {α σ P}
+    {w} {source : ι → ℕ → D → ℂ}
+    (hs : LocalSourceBounds s h α w source) {hc}
     (hchart : CommonChart f hc a b h r0 σ source)
     (hmap : ∀ k I, MapsTo (hchart.map k I) (hchart.domain k I) s.domain)
-    (hb : PhysicalCopyBounds.CarrierBounds f hc a b h r0)
+    (hb : CarrierBounds f hc a b h r0)
     (hsmooth : SmoothData f a h r0)
     (hp : ∀ k L, |(f.carrier k L).angular| ≤ P ∧
-      |(f.carrier k L).axial| ≤ P ∧ |(f.carrier k L).radial| ≤ P) (m : ℕ) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ B : ℝ, 1 ≤ B ∧ ∃ p q : ℕ,
+      |(f.carrier k L).axial| ≤ P ∧ |(f.carrier k L).radial| ≤ P) m :
+    ∃ A, 0 ≤ A ∧ ∃ B, 1 ≤ B ∧ ∃ p q : ℕ,
       JetData f hc a b h r0 P A B (h * α + σ) p q m := by
   obtain ⟨A, hA, p, hAp⟩ := commonChart_amplitude_bound hs hchart hmap m
   obtain ⟨B, hB, q, hBq⟩ := hb.profile_bound m
   refine ⟨A, hA, B, hB, p, q, hp, ?_⟩
-  intro k I z hz hregion hann hcell hts
+  intro k I z hz hC hF hD hts
   constructor
   · intro j hj
-    simpa only [Real.rpow_natCast] using jet_bound_at_closure
+    simpa [rpow_natCast] using jet_bound_at_closure
       (hsmooth.amplitude k I z hz hts).contDiffAt
-      (hchart.contains k I z hz hregion hann hcell hts) j
+      (hchart.contains k I z hz hC hF hD hts) j
       (fun y hy => hAp k I y hy j hj)
-  · intro chart hpolar
-    constructor
-    · intro j hj
-      have he := (hBq k I.1 _ (hb.contains k I z hz hregion hann hcell chart hpolar) j hj).1
-      simp only [Real.rpow_natCast]
+  · intro chart hE
+    constructor <;> intro j hj
+    · have he := (hBq k I.1 _ (hb.contains k I z hz hC hF hD chart hE) j hj).1
+      simp [rpow_natCast]
       exact he
-    · intro j hj
-      have he := (hBq k I.1 _ (hb.contains k I z hz hregion hann hcell chart hpolar) j hj).2
-      simp only [Real.rpow_natCast]
+    · have he := (hBq k I.1 _ (hb.contains k I z hz hC hF hD chart hE) j hj).2
+      simp [rpow_natCast]
       exact he
 
-theorem physical_sum_jet_bound_of_weighted {s : StripData D} {α σ P : ℝ}
-    {w : ι → ℕ → D → ℝ} {source : ι → ℕ → D → ℂ}
-    (hsource : LocalSourceBounds s h α w source) {hc : SupportCells f}
+theorem physical_sum_jet_bound_of_weighted {s} {α σ P}
+    {w} {source : ι → ℕ → D → ℂ}
+    (hsource : LocalSourceBounds s h α w source) {hc}
     (hchart : CommonChart f hc a b h r0 σ source)
     (hmap : ∀ k I, MapsTo (hchart.map k I) (hchart.domain k I) s.domain)
-    (hb : PhysicalCopyBounds.CarrierBounds f hc a b h r0)
+    (hb : CarrierBounds f hc a b h r0)
     (hr : SupportData f a b h r0 Z Δ) (hs : SmoothData f a h r0)
     (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0)
     (hP : 1 ≤ P) (hp : ∀ k L, |(f.carrier k L).angular| ≤ P ∧
-      |(f.carrier k L).axial| ≤ P ∧ |(f.carrier k L).radial| ≤ P) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ z : SpaceTime,
+      |(f.carrier k L).axial| ≤ P ∧ |(f.carrier k L).radial| ≤ P) m :
+    ∃ C, 0 ≤ C ∧ ∀ z,
       z ∈ preterminal → |z.1| ≤ 1 →
       ‖iteratedFDeriv ℝ m (f.sum a h r0) z‖ ≤
         C * physicalQ h z ^ (h * α - PhysicalClassBounds.physicalLoss h σ m) := by
-  obtain ⟨A, hA, B, hB, p, q, hclass⟩ := localStrippedClass_of_weighted hsource hchart hmap hb hs hp m
-  obtain ⟨C, hC, hbound⟩ := physical_sum_jet_bound (K := K)
+  obtain ⟨A, hA, B, hB, p, q, hE⟩ := localStrippedClass_of_weighted hsource hchart hmap hb hs hp m
+  obtain ⟨C, hC, hD⟩ := physical_sum_jet_bound (K := K)
     (b := b) hh hh1 ha hZ hr0 hP hB (Nat.cast_nonneg q) H Δ m
       (h * α + σ) p A hA
   refine ⟨C, hC, ?_⟩
   intro z hz ht
-  convert! hbound f hr hs hc hclass z hz ht using 1
+  convert! hD f hr hs hc hE z hz ht using 1
   congr 2
   unfold PhysicalClassBounds.physicalLoss
   ring
@@ -657,33 +618,10 @@ theorem vectorSum_smooth {f : Fin 3 → CopyFamily H K}
     (hr : ∀ i, SupportData (f i) a b h r0 Z Δ)
     (hs : ∀ i, SmoothData (f i) a h r0)
     (hc : ∀ i, SupportCells (f i)) (ha : 0 < a) (hh : 0 < h) (hh1 : h < 1 / 2) :
-    ContDiffOn ℝ ∞ (PhysicalCopyBounds.vectorSum f a h r0) preterminal := by
+    ContDiffOn ℝ ∞ (vectorSum f a h r0) preterminal := by
   apply ContDiffOn.sum
   intro i _
   exact (realCoordinate i).contDiff.comp_contDiffOn ((hr i).sum_smooth (hs i) (hc i) ha hh hh1)
-
-theorem vectorSum_jet_bound {f : Fin 3 → CopyFamily H K}
-    (hr : ∀ i, SupportData (f i) a b h r0 Z Δ)
-    (hs : ∀ i, SmoothData (f i) a h r0)
-    (hc : ∀ i, SupportCells (f i)) (ha : 0 < a) (hh : 0 < h) (hh1 : h < 1 / 2)
-    {w : SpaceTime} (hw : w ∈ preterminal) (m : ℕ) {B : ℝ}
-    (hb : ∀ i, ‖iteratedFDeriv ℝ m ((f i).sum a h r0) w‖ ≤ B) :
-    ‖iteratedFDeriv ℝ m (PhysicalCopyBounds.vectorSum f a h r0) w‖ ≤ 3 * B := by
-  have hlocal i : ContDiffAt ℝ m ((f i).sum a h r0) w :=
-    (((hr i).sum_smooth (hs i) (hc i) ha hh hh1).contDiffAt
-      (preterminal_open.mem_nhds hw)).of_le (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
-  unfold PhysicalCopyBounds.vectorSum
-  rw [iteratedFDeriv_finset_sum_at (f := fun i y => realCoordinate i ((f i).sum a h r0 y)) Finset.univ
-    (fun i _ => (realCoordinate i).contDiff.contDiffAt.comp w (hlocal i))]
-  calc
-    _ ≤ ∑ i : Fin 3, ‖iteratedFDeriv ℝ m (fun y => realCoordinate i ((f i).sum a h r0 y)) w‖ :=
-      norm_sum_le _ _
-    _ ≤ ∑ _i : Fin 3, B := by
-      apply Finset.sum_le_sum
-      intro i _
-      exact (norm_jet_linear_comp_at (hlocal i) (realCoordinate i)).trans
-        ((mul_le_of_le_one_left (norm_nonneg _) (norm_realCoordinate_le i)).trans (hb i))
-    _ = 3 * B := by simp
 
 section WeightedVector
 
@@ -691,37 +629,54 @@ open WeightedClasses
 
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {ι : Type*}
 
-theorem physical_vector_sum_jet_bound_of_weighted {s : StripData D} {α σ P : ℝ}
-    {w : ι → ℕ → D → ℝ} {source : ι → ℕ → D → ℂ}
+theorem physical_vector_sum_jet_bound_of_weighted {s} {α σ P}
+    {w} {source : ι → ℕ → D → ℂ}
     (hsource : LocalSourceBounds s h α w source) {f : Fin 3 → CopyFamily H K}
     (hc : ∀ i, SupportCells (f i))
     (hchart : ∀ i, CommonChart (f i) (hc i) a b h r0 σ source)
     (hmap : ∀ i k I, MapsTo ((hchart i).map k I) ((hchart i).domain k I) s.domain)
-    (hb : ∀ i, PhysicalCopyBounds.CarrierBounds (f i) (hc i) a b h r0)
+    (hb : ∀ i, CarrierBounds (f i) (hc i) a b h r0)
     (hr : ∀ i, SupportData (f i) a b h r0 Z Δ)
     (hs : ∀ i, SmoothData (f i) a h r0)
     (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0)
     (hP : 1 ≤ P) (hp : ∀ i k L, |((f i).carrier k L).angular| ≤ P ∧
-      |((f i).carrier k L).axial| ≤ P ∧ |((f i).carrier k L).radial| ≤ P) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ z : SpaceTime,
+      |((f i).carrier k L).axial| ≤ P ∧ |((f i).carrier k L).radial| ≤ P) m :
+    ∃ C, 0 ≤ C ∧ ∀ z,
       z ∈ preterminal → |z.1| ≤ 1 →
-      ‖iteratedFDeriv ℝ m (PhysicalCopyBounds.vectorSum f a h r0) z‖ ≤
+      ‖iteratedFDeriv ℝ m (vectorSum f a h r0) z‖ ≤
         C * physicalQ h z ^ (h * α - PhysicalClassBounds.physicalLoss h σ m) := by
-  classical
-  have hbnd := fun i => physical_sum_jet_bound_of_weighted hsource (hchart i) (hmap i)
-    (hb i) (hr i) (hs i) hh hh1 ha hZ hr0 hP (hp i) m
-  choose C hC hbound using hbnd
-  refine ⟨3 * ∑ i : Fin 3, C i,
+  choose C hC hB using (fun i => physical_sum_jet_bound_of_weighted hsource (hchart i) (hmap i)
+      (hb i) (hr i) (hs i) hh hh1 ha hZ hr0 hP (hp i) m)
+  refine ⟨3 * ∑ i, C i,
     mul_nonneg (by norm_num) (Finset.sum_nonneg (fun i _ => hC i)), ?_⟩
   intro z hz ht
   have hq := physicalQ_pos hh hh1 hz
-  have hi (i : Fin 3) : C i ≤ ∑ j : Fin 3, C j :=
+  have hi (i : Fin 3) : C i ≤ ∑ j, C j :=
     Finset.single_le_sum (fun j _ => hC j) (Finset.mem_univ i)
-  have he := vectorSum_jet_bound hr hs hc ha hh hh1 hz m
-    (B := (∑ i : Fin 3, C i) * physicalQ h z ^ (h * α - PhysicalClassBounds.physicalLoss h σ m))
-    (fun i => (hbound i z hz ht).trans
-      (mul_le_mul_of_nonneg_right (hi i) (Real.rpow_pos_of_pos hq _).le))
-  exact he.trans_eq (by ring)
+  exact ((fun {f : Fin 3 → CopyFamily H K}
+        (hr : ∀ i, SupportData (f i) a b h r0 Z Δ)
+        (hs : ∀ i, SmoothData (f i) a h r0)
+        (hc : ∀ i, SupportCells (f i)) ha hh hh1
+        {w : SpaceTime} (hw : w ∈ preterminal) m {B : ℝ}
+        (hb : ∀ i, ‖iteratedFDeriv ℝ m ((f i).sum a h r0) w‖ ≤ B) ↦ show ‖iteratedFDeriv ℝ m (vectorSum f a h r0) w‖ ≤ 3 * B by
+        have hA i : ContDiffAt ℝ m ((f i).sum a h r0) w :=
+          (((hr i).sum_smooth (hs i) (hc i) ha hh hh1).contDiffAt
+            (preterminal_open.mem_nhds hw)).of_le (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
+        unfold vectorSum
+        rw [iteratedFDeriv_finset_sum_at (f := fun i y => realCoordinate i ((f i).sum a h r0 y)) Finset.univ
+          (fun i _ => (realCoordinate i).contDiff.contDiffAt.comp w (hA i))]
+        calc
+          _ ≤ ∑ i, ‖iteratedFDeriv ℝ m (fun y => realCoordinate i ((f i).sum a h r0 y)) w‖ :=
+            norm_sum_le _ _
+          _ ≤ ∑ _i, B := by
+            apply Finset.sum_le_sum
+            intro i _
+            exact (norm_jet_linear_comp_at (hA i) (realCoordinate i)).trans
+              ((mul_le_of_le_one_left (norm_nonneg _) (norm_realCoordinate_le i)).trans (hb i))
+          _ = 3 * B := by simp) hr hs hc ha hh hh1 hz m
+      (B := (∑ i, C i) * physicalQ h z ^ (h * α - PhysicalClassBounds.physicalLoss h σ m))
+      (fun i => (hB i z hz ht).trans
+        (mul_le_mul_of_nonneg_right (hi i) (rpow_pos_of_pos hq _).le))).trans_eq (by ring)
 
 end WeightedVector
 

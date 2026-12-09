@@ -86,12 +86,12 @@ include H hσ first hCov hX hTemporal
 signed stage loses one operator exponent, while the temporal change
 retains the exponent of its genuine mean increment. -/
 theorem stage_debt_bounds :
-    (∀ i : Fin 3, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
+    (∀ i, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
       (fun n z => debt (ActualPrimary.commonContext B) (postSigned x) n z i)) ∧
-    (∀ i : Fin 3, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
+    (∀ i, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
       (fun n z => debt (ActualPrimary.commonContext B) (postTemporal x) n z i)) := by
   let G := ActualInitialization.geometry
-  have hSigned := GaugeDebtIncrement.waveStage_debt_mem G.region G.patch.a_pos G.patch.a_lt_b
+  have hA := GaugeDebtIncrement.waveStage_debt_mem G.region G.patch.a_pos G.patch.a_lt_b
     G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos G.epsilon_le_one G.slow_ge_one
     G.gauge (ActualPrimary.commonContext B) (ActualParticularMeanGain.postParticular x)
     (signedVelocity x) (signedPressure x) (signedGaussian x)
@@ -100,35 +100,30 @@ theorem stage_debt_bounds :
     (fun i j => MeanStateRegularity.MovingField.regular (hX i j))
     (ActualInitialization.operators B) hCov
     (show (1+σ-ChartScales.kappa)-ChartScales.kappa ≤ 1+(σ-ChartScales.kappa) by
-      norm_num [ChartScales.kappa]; linarith) first.debt
-  have hS : ∀ i : Fin 3, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
+      norm_num [ChartScales.kappa]
+      linarith) first.debt
+  have hS : ∀ i, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
       (fun n z => debt (ActualPrimary.commonContext B) (postSigned x) n z i) := by
-    simp only [show (1+σ-ChartScales.kappa)-ChartScales.kappa = 1+σ-2*ChartScales.kappa by ring] at hSigned
-    exact hSigned
+    simp [show (1+σ-ChartScales.kappa)-ChartScales.kappa = 1+σ-2*ChartScales.kappa by ring] at hA
+    exact hA
   have HP : MeanStateRegularity.PrimitiveData G.region G.patch.a G.patch.b
       (ActualPrimary.commonContext B) (postSigned x) :=
     first.primitive.waveStage G.gauge (signedVelocity x) (signedPressure x) (signedGaussian x) hX
-  have HPg : MeanStateRegularity.PrimitiveData G.region G.gauge.radial.inner G.gauge.radial.outer
-      (ActualPrimary.commonContext B) (postSigned x) := by
-    simpa only [G.inner_eq, G.outer_eq] using HP
-  have hMoving := MeanStageRegularity.temporalIncrement_moving HPg G.inner_pos G.exponent_pos
-    G.length_eq rfl ActualPrimary.h (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
-  have hRegular : GaugeDebtIncrement.RegularTriple G.region G.patch.a G.patch.b (temporalIncrement x) := by
-    have hr := hMoving.regular
-    simp only [G.inner_eq, G.outer_eq] at hr ⊢
-    exact hr
-  have hm : MeanIncrementBounds.CumulativeBounds G.strip (postSigned x).mean := by
-    rw [(ActualCycleParameters.fixedParameters B N0).afterSigned_mean]
-    exact H.cumulative.velocity
-  have hT := GaugeDebtIncrement.temporalStage_debt_mem G.region G.patch.a_pos G.patch.a_lt_b
-    G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos G.epsilon_le_one G.slow_ge_one
-    G.gauge ActualPrimary.h (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
-    (ActualPrimary.commonContext B) (postSigned x) HP.operators.regular HP.base.smooth HP.mean.regular
-    hRegular (fun i j => MeanStateRegularity.MovingField.regular (HP.covariance i j))
-    (ActualInitialization.operators B) (ActualInitialization.base_bounds B) hm hTemporal
-    (show 9/10 ≤ 1+σ-2*ChartScales.kappa by norm_num [ChartScales.kappa]; linarith)
-    (show 2*ChartScales.kappa ≤ 9/10 by norm_num [ChartScales.kappa]) le_rfl hS
-  exact ⟨hS, hT⟩
+  exact ⟨hS, (GaugeDebtIncrement.temporalStage_debt_mem G.region G.patch.a_pos G.patch.a_lt_b
+      G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos G.epsilon_le_one G.slow_ge_one
+      G.gauge ActualPrimary.h (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
+      (ActualPrimary.commonContext B) (postSigned x) HP.operators.regular HP.base.smooth HP.mean.regular
+      (show GaugeDebtIncrement.RegularTriple G.region G.patch.a G.patch.b (temporalIncrement x) by
+          have hr := (MeanStageRegularity.temporalIncrement_moving (show MeanStateRegularity.PrimitiveData G.region G.gauge.radial.inner G.gauge.radial.outer
+                (ActualPrimary.commonContext B) (postSigned x) by simpa [G.inner_eq, G.outer_eq] using HP) G.inner_pos G.exponent_pos
+              G.length_eq rfl ActualPrimary.h (CommonWindow.index ActualPrimary.h) ActualInitialization.axial).regular
+          simp [G.inner_eq, G.outer_eq] at hr ⊢
+          apply hr) (fun i j => MeanStateRegularity.MovingField.regular (HP.covariance i j))
+      (ActualInitialization.operators B) (ActualInitialization.base_bounds B) (show MeanIncrementBounds.CumulativeBounds G.strip (postSigned x).mean by
+          rw [(ActualCycleParameters.fixedParameters B N0).afterSigned_mean]
+          exact H.cumulative.velocity) hTemporal
+      (show 9/10 ≤ 1+σ-2*ChartScales.kappa by norm_num [ChartScales.kappa]; linarith)
+      (show 2*ChartScales.kappa ≤ 9/10 by norm_num [ChartScales.kappa]) le_rfl hS)⟩
 
 end Core
 
@@ -154,9 +149,9 @@ include D H hσ particular d
 are derived from the checked step data, and the initial intermediate debt
 is derived from the particular inputs. -/
 theorem stage_debt_from_stepData :
-    (∀ i : Fin 3, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
+    (∀ i, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
       (fun n z => debt (ActualPrimary.commonContext B) (postSigned x) n z i)) ∧
-    (∀ i : Fin 3, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
+    (∀ i, UnweightedClass ActualInitialization.slowStrip (1+σ-2*ChartScales.kappa)
       (fun n z => debt (ActualPrimary.commonContext B) (postTemporal x) n z i)) := by
   let p := ActualCycleParameters.fixedParameters B N0
   let c := ActualPrimary.commonContext B
@@ -165,26 +160,21 @@ theorem stage_debt_from_stepData :
     ActualInitialization.envelope hσ d.primaryBand d.primary_band H.bands H.carrier W.carrier
     H.wave H.difference W.particular W.tangent W.curl d.envelope_nonneg d.envelope_le_one H.angular
   let a : SignedMeanGain.Assembly F := d.assembly
-  have hlabels : a.labels = x.coefficients.labels := d.labels
-  have hOld : (ActualParticularMeanGain.postParticular x).oscillation = SignedMeanGain.oldField F a := by
-    simpa only [SignedMeanGain.oldField, F, CycleParameters.signedFamily, hlabels] using
-      p.beforeSignedBlock_represents x.coefficients c x.state H.representation
-  have hWave : SignedMeanGain.tangentField F a + SignedMeanGain.curlField F a = signedVelocity x := by
-    simpa only [SignedMeanGain.tangentField, SignedMeanGain.curlField, F,
-      CycleParameters.signedFamily, hlabels] using (p.signedVelocity_split x.coefficients c x.state).symm
-  have hCov : SignedMeanGain.TensorClass ActualInitialization.strip (1+σ-ChartScales.kappa)
-      (SignedMeanGain.covarianceIncrement (ActualParticularMeanGain.postParticular x).oscillation
-        (signedVelocity x)) := by
-    have hh := (SignedMeanGain.signed_tensor_bounds hσ (by rfl) F a).1
-    rwa [SignedMeanGain.incrementTensor, ← hOld, hWave] at hh
-  have hX := (W.covariance_moving H.oscillationSmooth H.oscillationPeriodic).2
-  have hStep := CorrectionAnalyticStep.step ActualInitialization.geometry ActualPrimary.h
-    (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
-    (fun l => ActualParticularStageControls.canonicalParameters (ActualCycleParameters.swap B N0 l))
-    ActualSignedStageControls.parameters ActualPrimary.rankData (ActualPrimary.commonContext B)
-    x ActualInitialization.tangentBlock ActualInitialization.envelope S D H hσ (by rfl) d
+  have hA : a.labels = x.coefficients.labels := d.labels
   exact stage_debt_bounds H hσ (ActualParticularMeanGain.postParticular_gain H particular hσ)
-    hCov hX hStep.temporal
+    (show SignedMeanGain.TensorClass ActualInitialization.strip (1+σ-ChartScales.kappa)
+      (SignedMeanGain.covarianceIncrement (ActualParticularMeanGain.postParticular x).oscillation
+        (signedVelocity x)) by
+        have hh := (SignedMeanGain.signed_tensor_bounds hσ (by rfl) F a).1
+        rwa [SignedMeanGain.incrementTensor, ← (show (ActualParticularMeanGain.postParticular x).oscillation = SignedMeanGain.oldField F a by
+            simpa [SignedMeanGain.oldField, F, CycleParameters.signedFamily, hA] using
+              p.beforeSignedBlock_represents x.coefficients c x.state H.representation), (show SignedMeanGain.tangentField F a + SignedMeanGain.curlField F a = signedVelocity x by
+            simpa [SignedMeanGain.tangentField, SignedMeanGain.curlField, F,
+              CycleParameters.signedFamily, hA] using (p.signedVelocity_split x.coefficients c x.state).symm)] at hh) ((W.covariance_moving H.oscillationSmooth H.oscillationPeriodic).2) (CorrectionAnalyticStep.step ActualInitialization.geometry ActualPrimary.h
+        (CommonWindow.index ActualPrimary.h) ActualInitialization.axial
+        (fun l => ActualParticularStageControls.canonicalParameters (ActualCycleParameters.swap B N0 l))
+        ActualSignedStageControls.parameters ActualPrimary.rankData (ActualPrimary.commonContext B)
+        x ActualInitialization.tangentBlock ActualInitialization.envelope S D H hσ (by rfl) d).temporal
 
 /-- The full three-component slow source used by the actual rank repair. -/
 theorem afterTemporal_debt_from_stepData :

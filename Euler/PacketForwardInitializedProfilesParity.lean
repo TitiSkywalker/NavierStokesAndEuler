@@ -35,12 +35,12 @@ include hTime in
 theorem forwardInitializedProfiles_parity (eM : EulerMeanPacketProvider.EvenData M)
     (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
     (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
-    (hDM : ∀ t x, D.M.field t (-x) = D.M.field t x) (p : ℕ) :
+    (hDM : ∀ t x, D.M.field t (-x) = D.M.field t x) p :
     ProfileParity M.T (forwardInitializedProfiles M D δ hδ ξ hs α p) := by
   apply sourceProfiles_parity period M D (InitialData.zero period D)
     (initialData D δ hδ (α • ξ) hs) hTime eM hSym hF hDM
   · change reflection period (0 : CylinderL2 period U) = -0
-    simp only [map_zero,neg_zero]
+    simp [map_zero,neg_zero]
   · exact terminal_reflection δ hδ (α • ξ)
 
 end EulerPacketTerminalDatum

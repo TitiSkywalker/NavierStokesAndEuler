@@ -183,11 +183,9 @@ theorem joined_radius_primitives (δ : ℝ) (ξ : U) (X : ℝ)
     change max _ (max _ _) ≤ V
     exact max_le hjoin (max_le (hnr.trans hLV) hmean)
   have hci : ((G.transverseData m hm R S hS).initial τ hτ hτT.le).frameLower⁻¹ ≤ V := by
-    apply (frameLower_inv_le _ L.K hK0 ?_ ?_).trans hLV
-    · intro t x
-      exact G.frame_det (initialInclusion G.T τ hτT.le t) x
-    · intro t x
-      have hf0 := (J).linear.frame_bound 0 (initialInclusion G.T τ hτT.le t) x
+    apply (frameLower_inv_le _ L.K hK0 ?_ ?_).trans hLV <;> intro t x
+    · exact G.frame_det (initialInclusion G.T τ hτT.le t) x
+    · have hf0 := (J).linear.frame_bound 0 (initialInclusion G.T τ hτT.le t) x
       have he : (J).linear.C₀=frameAmplitude L.K := rfl
       change ‖(G.transverseData m hm R S hS).F.field (initialInclusion G.T τ hτT.le t) x‖ ≤ frameAmplitude L.K
       simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,

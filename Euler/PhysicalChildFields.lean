@@ -41,7 +41,7 @@ variable {P T : ℝ} [Fact (0 < P)] (G : EulerPhysicalGraphFlowBounds.Data P T)
   (hvs : ∀ t, HasSupBound (G.velocityField k m ell hell t).field M R)
 
 include hgraph in
-theorem inner_eq_forward (t : Icc (0 : ℝ) T) :
+theorem inner_eq_forward t :
     (fun x => x+(G.displacementField k m ell hell t).field x) =
       (flowData T G.time_nonneg (physicalCoefficient k m T G.A ell)).forward t := by
   funext x

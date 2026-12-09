@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -33,7 +34,7 @@ open Set MeasureTheory
 namespace NavierStokes.LocalHeatPressure
 
 private theorem radiusChange_image {r : ℝ} (hr : 0 < r) :
-    (fun ρ : ℝ => ρ ^ 2 / 2) '' Ioi r = Ioi (r ^ 2 / 2) := by
+    (fun ρ => ρ ^ 2 / 2) '' Ioi r = Ioi (r ^ 2 / 2) := by
   ext s
   constructor
   · rintro ⟨ρ, hρ, rfl⟩
@@ -42,24 +43,20 @@ private theorem radiusChange_image {r : ℝ} (hr : 0 < r) :
     nlinarith
   · intro hs
     change r ^ 2 / 2 < s at hs
-    have hs0 : 0 < s := by
-      have hr2 := sq_nonneg r
-      linarith
-    refine ⟨Real.sqrt (2 * s), ?_, ?_⟩
-    · have hsq := Real.sq_sqrt (show 0 ≤ 2 * s by positivity)
-      have hnonneg := Real.sqrt_nonneg (2 * s)
-      change r < Real.sqrt (2 * s)
+    have hs0 : 0 < s := by grind [sq_nonneg]
+    refine ⟨sqrt (2 * s), ?_, ?_⟩
+    · have hsq := sq_sqrt (show 0 ≤ 2 * s by positivity)
+      have hA := sqrt_nonneg (2 * s)
+      change r < sqrt (2 * s)
       nlinarith
-    · dsimp only
-      rw [Real.sq_sqrt (by positivity)]
-      ring
+    · grind [sq_sqrt]
 
 private theorem radiusChange_deriv (r ρ : ℝ) :
-    HasDerivWithinAt (fun x : ℝ => x ^ 2 / 2) ρ (Ioi r) ρ := by
+    HasDerivWithinAt (fun x => x ^ 2 / 2) ρ (Ioi r) ρ := by
   simpa using (((hasDerivAt_id ρ).pow 2).div_const 2).hasDerivWithinAt (s := Ioi r)
 
 private theorem radiusChange_injOn {r : ℝ} (hr : 0 < r) :
-    InjOn (fun ρ : ℝ => ρ ^ 2 / 2) (Ioi r) := by
+    InjOn (fun ρ => ρ ^ 2 / 2) (Ioi r) := by
   intro x hx y hy hxy
   change r < x at hx
   change r < y at hy

@@ -59,15 +59,14 @@ theorem rho_second_moment_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) :
     IntegratedMeanBalances.moment 2
       (PressureStream.rho (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl)) =
       l ^ 2 * IntegratedMeanBalances.moment 2 (PressureStream.rho a b hab) := by
-  have he : PressureStream.rho (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) =
-      fun r => l⁻¹ * PressureStream.rho a b hab (l⁻¹ * r) := by
-    funext r
-    have hh := MeanChartCompatibility.rho_scale hl hab (r / l)
-    rw [mul_div_cancel₀ _ hl.ne'] at hh
-    simpa only [div_eq_mul_inv, mul_comm] using hh
-  rw [he, IntegratedMeanBalances.moment_const_mul]
+  rw [(show PressureStream.rho (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) =
+      fun r => l⁻¹ * PressureStream.rho a b hab (l⁻¹ * r) by
+      funext r
+      have hh := MeanChartCompatibility.rho_scale hl hab (r / l)
+      rw [mul_div_cancel₀ _ hl.ne'] at hh
+      simpa [div_eq_mul_inv, mul_comm] using hh), IntegratedMeanBalances.moment_const_mul]
   change l⁻¹ * (∫ r, r ^ 2 * PressureStream.rho a b hab (l⁻¹ * r)) = _
-  rw [SignedStressPrimitive.integral_dilate_weighted 2 _ (inv_pos.mpr hl)]
+  rw [SignedStressPrimitive.integral_dilate_weighted 2 _ (inv_pos.2 hl)]
   unfold IntegratedMeanBalances.moment
   field_simp [hl.ne'] ; ring_nf ; field_simp [hl.ne']
 
@@ -77,9 +76,9 @@ variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 
 /-- The actual moving-gauge pressure moment. Freezing is used only to apply
 a radial integral theorem on one fiber; no slow derivative is frozen. -/
-theorem moving_pressure_moment {a b d M : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
-    (ell : S → ℝ) (v : Plane) {U : Set S} (hU : IsOpen U)
-    {f : PressureStream.Lift S → ℝ}
+theorem moving_pressure_moment {a b d M} (ha : 0 < a) hab (hd : 0 < d)
+    ell (v : Plane) {U} (hU : IsOpen U)
+    {f}
     (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U))
     (hs : VariableGaugeMean.SupportedGauge a b ell U f)
     (hp : PhysicalMeanDomain.PeriodicOn U f) {s : S} (hsm : s ∈ U) (hl : 0 < ell s) :
@@ -89,46 +88,39 @@ theorem moving_pressure_moment {a b d M : ℝ} (ha : 0 < a) (hab : a < b) (hd : 
         (fun R => PressureStream.torusAverage f (R, s)) +
       (basePressureCoefficient a b hab * ell s ^ 2) * PressureStream.pressureMass f s := by
   let F := PhysicalMeanDomain.freezeSlow s f
-  have hF : ContDiff ℝ ∞ F := VariableGaugeMean.freezeSlow_contDiff hU hsm hf
-  have hFs : RadialAlias.RadiallySupported (ell s * a) (ell s * b) F := by
-    intro p hn
-    exact hs (p.1, (s, p.2.2)) hsm hn
-  have hFp : PressureStream.TorusPeriodicLift F := by
-    intro R t Y k
-    exact hp R s hsm Y k
-  have he (R : ℝ) (Y : Plane) :
-      VariableGaugeMean.meanPressure d a b M hab ell v f (R, (s, Y)) =
-      PressureStream.meanPressure d (ell s * a) (ell s * b) M (mul_lt_mul_of_pos_left hab hl)
-        v F (R, (s, Y)) := by
-    rw [VariableGaugeMean.meanPressure_eq_fixed hab d M ell v f _ hl]
-    exact PhysicalMeanDomain.meanPressure_fiberLocal d (ell s * a) (ell s * b) M
-      (mul_lt_mul_of_pos_left hab hl) v f F s (fun _ _ => rfl) R Y
-  have hbar : (fun R => PressureStream.torusAverage
-      (VariableGaugeMean.meanPressure d a b M hab ell v f) (R, s)) =
-      (fun R => PressureStream.torusAverage
-        (PressureStream.meanPressure d (ell s * a) (ell s * b) M
-          (mul_lt_mul_of_pos_left hab hl) v F) (R, s)) := by
-    funext R
-    exact PressureStream.torusAverage_congr_slice (R, s) (he R)
-  have hFbar : (fun R => PressureStream.torusAverage F (R, s)) =
+  have hA : (fun R => PressureStream.torusAverage F (R, s)) =
       (fun R => PressureStream.torusAverage f (R, s)) := by
     funext R
     exact PressureStream.torusAverage_congr_slice (R, s) (fun _ => rfl)
-  have hmass : PressureStream.pressureMass F s = PressureStream.pressureMass f s := by
-    change (∫ R, PressureStream.torusAverage F (R, s)) = _
-    rw [hFbar]
-    rfl
-  rw [hbar, IntegratedMeanBalances.constructed_pressure_moment (mul_pos hl ha)
-    (mul_lt_mul_of_pos_left hab hl) hd v hF hFs hFp s, hFbar, hmass, rho_second_moment_scale hl hab]
+  rw [(show (fun R => PressureStream.torusAverage
+      (VariableGaugeMean.meanPressure d a b M hab ell v f) (R, s)) =
+      (fun R => PressureStream.torusAverage
+        (PressureStream.meanPressure d (ell s * a) (ell s * b) M
+          (mul_lt_mul_of_pos_left hab hl) v F) (R, s)) by
+      funext R
+      exact PressureStream.torusAverage_congr_slice (R, s) ((fun R Y ↦ show VariableGaugeMean.meanPressure d a b M hab ell v f (R, (s, Y)) =
+        PressureStream.meanPressure d (ell s * a) (ell s * b) M (mul_lt_mul_of_pos_left hab hl)
+          v F (R, (s, Y)) by
+          rw [VariableGaugeMean.meanPressure_eq_fixed hab d M ell v f _ hl]
+          exact PhysicalMeanDomain.meanPressure_fiberLocal d (ell s * a) (ell s * b) M
+            (mul_lt_mul_of_pos_left hab hl) v f F s (fun _ _ => rfl) R Y) R)), IntegratedMeanBalances.constructed_pressure_moment (mul_pos hl ha)
+    (mul_lt_mul_of_pos_left hab hl) hd v (VariableGaugeMean.freezeSlow_contDiff hU hsm hf : ContDiff ℝ ∞ F) (show RadialAlias.RadiallySupported (ell s * a) (ell s * b) F by
+        intro p hn
+        exact hs (p.1, (s, p.2.2)) hsm hn) (show PressureStream.TorusPeriodicLift F by
+        intro R t Y k
+        exact hp R s hsm Y k) s, hA, (show PressureStream.pressureMass F s = PressureStream.pressureMass f s by
+        change (∫ R, PressureStream.torusAverage F (R, s)) = _
+        rw [hA]
+        rfl), rho_second_moment_scale hl hab]
   unfold basePressureCoefficient
   ring
 
-@[simp] theorem reconstructState_gr (g : VariableGaugeMean.GaugeData S)
-    (c : Context (PressureStream.Lift S)) (u : State (PressureStream.Lift S)) :
+@[simp] theorem reconstructState_gr g
+    c (u : State (PressureStream.Lift S)) :
     (VariableGaugeMean.reconstructState g c u).gr c = u.gr c := rfl
 
-@[simp] theorem reconstructState_idempotent (g : VariableGaugeMean.GaugeData S)
-    (c : Context (PressureStream.Lift S)) (u : State (PressureStream.Lift S)) :
+@[simp] theorem reconstructState_idempotent g
+    c (u : State (PressureStream.Lift S)) :
     VariableGaugeMean.reconstructState g c (VariableGaugeMean.reconstructState g c u) =
       VariableGaugeMean.reconstructState g c u := rfl
 
@@ -153,13 +145,13 @@ structure LocalField (a b : ℝ) (U : Set S) (f : ScalarField (PressureStream.Li
   supported : ∀ n, PhysicalMeanDomain.SupportedOn a b U (f n)
   periodic : ∀ n, PhysicalMeanDomain.PeriodicOn U (f n)
 
-theorem LocalField.add {a b : ℝ} {U : Set S} {f g : ScalarField (PressureStream.Lift S)}
+theorem LocalField.add {a b} {U} {f g : ScalarField (PressureStream.Lift S)}
     (hf : LocalField a b U f) (hg : LocalField a b U g) : LocalField a b U (f + g) := by
   refine ⟨fun n => (hf.smooth n).add (hg.smooth n), ?_, ?_⟩
   · intro n x hx hn
     by_cases h : f n x = 0
     · apply hg.supported n x hx
-      simpa only [Pi.add_apply, h, zero_add] using hn
+      simpa [Pi.add_apply, h, zero_add] using hn
     · exact hf.supported n x hx h
   · intro n R s hs Y k
     exact congrArg₂ (· + ·) (hf.periodic n R s hs Y k) (hg.periodic n R s hs Y k)
@@ -167,125 +159,60 @@ theorem LocalField.add {a b : ℝ} {U : Set S} {f g : ScalarField (PressureStrea
 noncomputable def localizeFamily (χ : S → ℝ) (f : ScalarField (PressureStream.Lift S)) :
     ScalarField (PressureStream.Lift S) := fun n => PhysicalMeanDomain.localize χ (f n)
 
-theorem LocalField.localize {a b : ℝ} {U : Set S} (hU : IsOpen U)
-    {f : ScalarField (PressureStream.Lift S)} (hf : LocalField a b U f)
+theorem LocalField.localize {a b} {U} (hU : IsOpen U)
+    {f} (hf : LocalField a b U f)
     {χ : S → ℝ} (hχ : ContDiff ℝ ∞ χ) (hs : tsupport χ ⊆ U) :
     DefectIncrementBounds.Shell a b (localizeFamily χ f) :=
   ⟨fun n => PhysicalMeanDomain.localize_smooth hU hχ hs (hf.smooth n),
     fun n => PhysicalMeanDomain.localize_supported hs (hf.supported n)⟩
 
-theorem LocalField.localize_periodic {a b : ℝ} {U : Set S}
-    {f : ScalarField (PressureStream.Lift S)} (hf : LocalField a b U f)
-    {χ : S → ℝ} (hs : tsupport χ ⊆ U) (n : ℕ) :
+theorem LocalField.localize_periodic {a b} {U}
+    {f} (hf : LocalField a b U f)
+    {χ : S → ℝ} (hs : tsupport χ ⊆ U) n :
     PressureStream.TorusPeriodicLift (localizeFamily χ f n) :=
   PhysicalMeanDomain.localize_periodic hs (hf.periodic n)
 
 omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem radialMoment_fiber_congr (k : ℕ) {f g : ScalarField (PressureStream.Lift S)}
-    (n : ℕ) (s : S) (he : ∀ R Y, f n (R, (s, Y)) = g n (R, (s, Y))) :
-    CorrectionState.radialMoment k f n s = CorrectionState.radialMoment k g n s := by
+theorem radialMoment_fiber_congr k {f g}
+    n (s : S) (he : ∀ R Y, f n (R, (s, Y)) = g n (R, (s, Y))) :
+    radialMoment k f n s = radialMoment k g n s := by
   rw [state_radialMoment_eq, state_radialMoment_eq]
   apply integral_congr_ae
   filter_upwards [] with R
-  exact congrArg (fun v => R ^ k * v) (PressureStream.torusAverage_congr_slice (R, s) (he R))
+  exact congrArg (R ^ k * ·) (PressureStream.torusAverage_congr_slice (R, s) (he R))
 
 omit [NormedSpace ℝ S] in
-theorem radialMoment_fiber_germ (k : ℕ) {f g : ScalarField (PressureStream.Lift S)}
-    (n : ℕ) {s : S} (he : PhysicalMeanDomain.FiberGerm s (f n) (g n)) :
-    CorrectionState.radialMoment k f n =ᶠ[𝓝 s] CorrectionState.radialMoment k g n := by
+theorem radialMoment_fiber_germ k {f g}
+    n {s : S} (he : PhysicalMeanDomain.FiberGerm s (f n) (g n)) :
+    radialMoment k f n =ᶠ[𝓝 s] radialMoment k g n := by
   filter_upwards [he] with t ht
   exact radialMoment_fiber_congr k n t ht
 
 omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem radialMoment_localize (k : ℕ) (χ : S → ℝ) (f : ScalarField (PressureStream.Lift S))
-    (n : ℕ) (s : S) :
-    CorrectionState.radialMoment k (localizeFamily χ f) n s =
-      χ s * CorrectionState.radialMoment k f n s := by
-  have hb (R : ℝ) : PressureStream.torusAverage (localizeFamily χ f n) (R, s) =
-      χ s * PressureStream.torusAverage (f n) (R, s) := by
-    rw [← AuxiliaryAverage.average_const_mul]
-    exact PressureStream.torusAverage_congr_slice (R, s) (fun _ => rfl)
+theorem radialMoment_localize k χ f
+    n (s : S) :
+    radialMoment k (localizeFamily χ f) n s =
+      χ s * radialMoment k f n s := by
   rw [state_radialMoment_eq, state_radialMoment_eq]
   change IntegratedMeanBalances.moment k (fun R => PressureStream.torusAverage
     (localizeFamily χ f n) (R, s)) = _
-  simp only [hb]
+  simp [(fun R ↦ show PressureStream.torusAverage (localizeFamily χ f n) (R, s) =
+      χ s * PressureStream.torusAverage (f n) (R, s) by
+      rw [← AuxiliaryAverage.average_const_mul]
+      exact PressureStream.torusAverage_congr_slice (R, s) (fun _ => rfl))]
   exact IntegratedMeanBalances.moment_const_mul k (χ s) _
 
 theorem dr_eventuallyEq (o : MeanIncrementBounds.Operators (PressureStream.Lift S))
-    {f g : ScalarField (PressureStream.Lift S)} {n : ℕ} {x : PressureStream.Lift S}
+    {f g : ScalarField (PressureStream.Lift S)} {n} {x}
     (he : f n =ᶠ[𝓝 x] g n) : o.dr f n =ᶠ[𝓝 x] o.dr g n := by
   filter_upwards [he.fderiv (𝕜 := ℝ)] with y hy
-  simp only [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative, hy]
+  simp [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative, hy]
 
 theorem dz_eventuallyEq (o : MeanIncrementBounds.Operators (PressureStream.Lift S))
-    {f g : ScalarField (PressureStream.Lift S)} {n : ℕ} {x : PressureStream.Lift S}
+    {f g : ScalarField (PressureStream.Lift S)} {n} {x}
     (he : f n =ᶠ[𝓝 x] g n) : o.dz f n =ᶠ[𝓝 x] o.dz g n := by
   filter_upwards [he.fderiv (𝕜 := ℝ)] with y hy
-  simp only [MeanIncrementBounds.Operators.dz, hy]
-
-theorem fluxResidual_eventuallyEq (o : MeanIncrementBounds.Operators (PressureStream.Lift S))
-    (d k : ℝ) {u R Z T u' R' Z' T' : ScalarField (PressureStream.Lift S)}
-    {n : ℕ} {x : PressureStream.Lift S}
-    (hu : u n =ᶠ[𝓝 x] u' n) (hR : R n =ᶠ[𝓝 x] R' n)
-    (hZ : Z n =ᶠ[𝓝 x] Z' n) (hT : T n =ᶠ[𝓝 x] T' n) :
-    fluxResidual o d k u R Z T n =ᶠ[𝓝 x] fluxResidual o d k u' R' Z' T' n := by
-  have hdu := dr_eventuallyEq o hu
-  have hddu := dr_eventuallyEq o hdu
-  have hzzu := dz_eventuallyEq o (dz_eventuallyEq o hu)
-  have hdR := dr_eventuallyEq o hR
-  have hdT := dr_eventuallyEq o hT
-  have hdZ := dz_eventuallyEq o hZ
-  filter_upwards [hu, hu.fderiv (𝕜 := ℝ), hR, hT, hdu, hddu, hzzu, hdR, hdT, hdZ]
-    with y hy hdy hRy hTy hduy hdduy hzzy hdRy hdTy hdZy
-  simp only [fluxResidual, MeanIncrementBounds.Operators.time,
-    MeanIncrementBounds.Operators.slowTime, MeanIncrementBounds.Operators.fastTime,
-    MeanIncrementBounds.Operators.radialDiv, MeanIncrementBounds.Operators.viscosity,
-    Pi.add_apply, Pi.sub_apply, Pi.smul_apply, Pi.mul_apply,
-    hy, hdy, hRy, hTy, hduy, hdduy, hzzy, hdRy, hdTy, hdZy]
-
-theorem global_angular_moment {a b : ℝ} (ha : 0 < a)
-    (r : ReconstructionData) (ε fast : ℕ → ℝ) (z t : S) (v : Plane)
-    {u R Z T : ScalarField (PressureStream.Lift S)} (H : FluxInputs a b u R Z T)
-    (hmass : CorrectionState.radialMoment 2 u = 0) (n : ℕ) (s : S) :
-    CorrectionState.radialMoment 2
-      (fluxResidual (nativeOperators r ε fast z t v) 2 1 u R Z T) n s =
-      ε n * fderiv ℝ (CorrectionState.radialMoment 2 Z n) s z := by
-  have hm : IntegratedMeanBalances.radialMoment 2 (averaged u n) = 0 := by
-    funext q
-    rw [← state_radialMoment_eq, hmass]
-    rfl
-  have he : averaged (fluxResidual (nativeOperators r ε fast z t v) 2 1 u R Z T) n =
-      angularBalanceAlong (ε n) z t (averaged u n) (averaged R n) (averaged Z n) (averaged T n) := by
-    funext x
-    rw [averaged_fluxResidual ha r ε fast z t v 2 1 H.velocity H.radial H.axial H.stress
-      H.velocity_periodic H.radial_periodic H.axial_periodic H.stress_periodic, balance_angular]
-  rw [state_radialMoment_eq, he, integrated_angular_along (ε n) z t
-    (averaged_radialShell H.velocity n) (averaged_radialShell H.radial n)
-    (averaged_radialShell H.axial n) (averaged_radialShell H.stress n) hm s]
-  rw [show IntegratedMeanBalances.radialMoment 2 (averaged Z n) =
-    CorrectionState.radialMoment 2 Z n from funext fun q => (state_radialMoment_eq 2 Z n q).symm]
-
-theorem global_axial_moment {a b : ℝ} (ha : 0 < a)
-    (r : ReconstructionData) (ε fast : ℕ → ℝ) (z t : S) (v : Plane)
-    {u R Z T : ScalarField (PressureStream.Lift S)} (H : FluxInputs a b u R Z T)
-    (hmass : CorrectionState.radialMoment 1 u = 0) (n : ℕ) (s : S) :
-    CorrectionState.radialMoment 1
-      (fluxResidual (nativeOperators r ε fast z t v) 1 0 u R Z T) n s =
-      ε n * fderiv ℝ (CorrectionState.radialMoment 1 Z n) s z := by
-  have hm : IntegratedMeanBalances.radialMoment 1 (averaged u n) = 0 := by
-    funext q
-    rw [← state_radialMoment_eq, hmass]
-    rfl
-  have he : averaged (fluxResidual (nativeOperators r ε fast z t v) 1 0 u R Z T) n =
-      axialBalanceAlong (ε n) z t (averaged u n) (averaged R n) (averaged Z n) (averaged T n) := by
-    funext x
-    rw [averaged_fluxResidual ha r ε fast z t v 1 0 H.velocity H.radial H.axial H.stress
-      H.velocity_periodic H.radial_periodic H.axial_periodic H.stress_periodic, balance_axial]
-  rw [state_radialMoment_eq, he, integrated_axial_along (ε n) z t
-    (averaged_radialShell H.velocity n) (averaged_radialShell H.radial n)
-    (averaged_radialShell H.axial n) (averaged_radialShell H.stress n) hm s]
-  rw [show IntegratedMeanBalances.radialMoment 1 (averaged Z n) =
-    CorrectionState.radialMoment 1 Z n from funext fun q => (state_radialMoment_eq 1 Z n q).symm]
+  simp [MeanIncrementBounds.Operators.dz, hy]
 
 structure LocalFluxInputs (a b : ℝ) (U : Set S)
     (u R Z T : ScalarField (PressureStream.Lift S)) : Prop where
@@ -295,18 +222,18 @@ structure LocalFluxInputs (a b : ℝ) (U : Set S)
   stress : LocalField a b U T
 
 omit [NormedSpace ℝ S] in
-theorem localize_fiber_germ {s : S} {χ : S → ℝ} (hχ : χ =ᶠ[𝓝 s] fun _ => 1)
-    (f : ScalarField (PressureStream.Lift S)) (n : ℕ) :
+theorem localize_fiber_germ {s} {χ} (hχ : χ =ᶠ[𝓝 s] fun _ => 1)
+    (f : ScalarField (PressureStream.Lift S)) n :
     PhysicalMeanDomain.FiberGerm s (localizeFamily χ f n) (f n) := by
   filter_upwards [hχ] with t ht
   intro R Y
-  simp only [localizeFamily, PhysicalMeanDomain.localize, ht, one_smul]
+  simp [localizeFamily, PhysicalMeanDomain.localize, ht, one_smul]
 
 omit [NormedSpace ℝ S] in
-theorem localize_zero_moment {U : Set S} {χ : S → ℝ}
-    (hχ : tsupport χ ⊆ U) (e : ℕ) {u : ScalarField (PressureStream.Lift S)}
-    (hmass : ∀ n s, s ∈ U → CorrectionState.radialMoment e u n s = 0) :
-    CorrectionState.radialMoment e (localizeFamily χ u) = 0 := by
+theorem localize_zero_moment {U} {χ}
+    (hχ : tsupport χ ⊆ U) e {u : ScalarField (PressureStream.Lift S)}
+    (hmass : ∀ n s, s ∈ U → radialMoment e u n s = 0) :
+    radialMoment e (localizeFamily χ u) = 0 := by
   funext n s
   rw [radialMoment_localize]
   by_cases hc : χ s = 0
@@ -316,17 +243,17 @@ theorem localize_zero_moment {U : Set S} {χ : S → ℝ}
 
 variable [FiniteDimensional ℝ S]
 
-theorem exists_slow_cutoff {U : Set S} (hU : IsOpen U) {s : S} (hs : s ∈ U) :
+theorem exists_slow_cutoff {U} (hU : IsOpen U) {s} (hs : s ∈ U) :
     ∃ χ : S → ℝ, ContDiff ℝ ∞ χ ∧ tsupport χ ⊆ U ∧ χ =ᶠ[𝓝 s] fun _ => 1 := by
   obtain ⟨χ, hc, hcs, _, he⟩ := PhysicalMeanDomain.exists_fiber_localization hU hs
-    (f := fun _ : PressureStream.Lift S => (1 : ℝ)) contDiffOn_const
+    (f := fun _ => (1 : ℝ)) contDiffOn_const
   refine ⟨χ, hc, hcs, ?_⟩
   filter_upwards [he] with t ht
-  simpa only [PhysicalMeanDomain.localize, smul_eq_mul, mul_one] using ht 0 0
+  simpa [PhysicalMeanDomain.localize, smul_eq_mul, mul_one] using ht 0 0
 
 omit [FiniteDimensional ℝ S] in
-theorem LocalFluxInputs.localize {a b : ℝ} {U : Set S} (hU : IsOpen U)
-    {u R Z T : ScalarField (PressureStream.Lift S)} (H : LocalFluxInputs a b U u R Z T)
+theorem LocalFluxInputs.localize {a b} {U} (hU : IsOpen U)
+    {u R Z T} (H : LocalFluxInputs a b U u R Z T)
     {χ : S → ℝ} (hχ : ContDiff ℝ ∞ χ) (hs : tsupport χ ⊆ U) :
     FluxInputs a b (localizeFamily χ u) (localizeFamily χ R)
       (localizeFamily χ Z) (localizeFamily χ T) :=
@@ -337,14 +264,26 @@ theorem LocalFluxInputs.localize {a b : ℝ} {U : Set S} (hU : IsOpen U)
 
 omit [FiniteDimensional ℝ S] in
 theorem residual_moment_localize (o : MeanIncrementBounds.Operators (PressureStream.Lift S))
-    (e : ℕ) (d k : ℝ) {s : S} {χ : S → ℝ} (hχ : χ =ᶠ[𝓝 s] fun _ => 1)
-    (u R Z T : ScalarField (PressureStream.Lift S)) (n : ℕ) :
-    CorrectionState.radialMoment e (fluxResidual o d k
+    e d k {s} {χ} (hχ : χ =ᶠ[𝓝 s] fun _ => 1)
+    u R Z T n :
+    radialMoment e (fluxResidual o d k
       (localizeFamily χ u) (localizeFamily χ R) (localizeFamily χ Z) (localizeFamily χ T)) n s =
-      CorrectionState.radialMoment e (fluxResidual o d k u R Z T) n s := by
+      radialMoment e (fluxResidual o d k u R Z T) n s := by
   apply radialMoment_fiber_congr
   intro r Y
-  exact (fluxResidual_eventuallyEq o d k
+  exact ((fun o
+      (d k : ℝ) {u R Z T u' R' Z' T' : ScalarField (PressureStream.Lift S)}
+      {n : ℕ} {x : PressureStream.Lift S}
+      (hu : u n =ᶠ[𝓝 x] u' n) (hR : R n =ᶠ[𝓝 x] R' n)
+      (hZ : Z n =ᶠ[𝓝 x] Z' n) (hT : T n =ᶠ[𝓝 x] T' n) ↦ show fluxResidual o d k u R Z T n =ᶠ[𝓝 x] fluxResidual o d k u' R' Z' T' n by
+      have hdu := dr_eventuallyEq o hu
+      filter_upwards [hu, hu.fderiv (𝕜 := ℝ), hR, hT, hdu, (dr_eventuallyEq o hdu), (dz_eventuallyEq o (dz_eventuallyEq o hu)), (dr_eventuallyEq o hR), (dr_eventuallyEq o hT), (dz_eventuallyEq o hZ)]
+        with y hy hdy hRy hTy hE hA hF hB hC hD
+      simp [fluxResidual, MeanIncrementBounds.Operators.time,
+        MeanIncrementBounds.Operators.slowTime, MeanIncrementBounds.Operators.fastTime,
+        MeanIncrementBounds.Operators.radialDiv, MeanIncrementBounds.Operators.viscosity,
+        Pi.add_apply, Pi.sub_apply, Pi.smul_apply, Pi.mul_apply,
+        hy, hdy, hRy, hTy, hE, hA, hF, hB, hC, hD]) o d k
     ((localize_fiber_germ hχ u n).eventuallyEq r Y)
     ((localize_fiber_germ hχ R n).eventuallyEq r Y)
     ((localize_fiber_germ hχ Z n).eventuallyEq r Y)
@@ -353,66 +292,92 @@ theorem residual_moment_localize (o : MeanIncrementBounds.Operators (PressureStr
 /-- All slow and radial derivatives are taken before integration. A compact
 slow cutoff equals one on a whole neighborhood, so no moving-boundary terms
 are omitted. -/
-theorem local_angular_moment {a b : ℝ} (ha : 0 < a) {U : Set S} (hU : IsOpen U)
-    (r : ReconstructionData) (ε fast : ℕ → ℝ) (z t : S) (v : Plane)
-    {u R Z T : ScalarField (PressureStream.Lift S)} (H : LocalFluxInputs a b U u R Z T)
-    (hmass : ∀ n s, s ∈ U → CorrectionState.radialMoment 2 u n s = 0)
-    (n : ℕ) {s : S} (hs : s ∈ U) :
-    CorrectionState.radialMoment 2
+theorem local_angular_moment {a b} (ha : 0 < a) {U} (hU : IsOpen U)
+    r ε fast z t (v : Plane)
+    {u R Z T} (H : LocalFluxInputs a b U u R Z T)
+    (hmass : ∀ n s, s ∈ U → radialMoment 2 u n s = 0)
+    n {s : S} (hs : s ∈ U) :
+    radialMoment 2
       (fluxResidual (nativeOperators r ε fast z t v) 2 1 u R Z T) n s =
-      ε n * fderiv ℝ (CorrectionState.radialMoment 2 Z n) s z := by
+      ε n * fderiv ℝ (radialMoment 2 Z n) s z := by
   obtain ⟨χ, hc, hcs, he⟩ := exists_slow_cutoff hU hs
-  have hh := global_angular_moment ha r ε fast z t v (H.localize hU hc hcs)
+  have hh := (fun {a b : ℝ} (ha : 0 < a)
+      r (ε fast : ℕ → ℝ) (z t : S) v
+      {u R Z T : ScalarField (PressureStream.Lift S)} (H : FluxInputs a b u R Z T)
+      (hmass : radialMoment 2 u = 0) n s ↦ show radialMoment 2
+        (fluxResidual (nativeOperators r ε fast z t v) 2 1 u R Z T) n s =
+        ε n * fderiv ℝ (radialMoment 2 Z n) s z by
+      rw [state_radialMoment_eq, (show averaged (fluxResidual (nativeOperators r ε fast z t v) 2 1 u R Z T) n =
+          angularBalanceAlong (ε n) z t (averaged u n) (averaged R n) (averaged Z n) (averaged T n) by
+          funext x
+          rw [averaged_fluxResidual ha r ε fast z t v 2 1 H.velocity H.radial H.axial H.stress
+            H.velocity_periodic H.radial_periodic H.axial_periodic H.stress_periodic, balance_angular]), integrated_angular_along (ε n) z t
+        (averaged_radialShell H.velocity n) (averaged_radialShell H.radial n)
+        (averaged_radialShell H.axial n) (averaged_radialShell H.stress n) (show IntegratedMeanBalances.radialMoment 2 (averaged u n) = 0 by
+            funext q
+            rw [← state_radialMoment_eq, hmass]
+            rfl) s]
+      rw [show IntegratedMeanBalances.radialMoment 2 (averaged Z n) =
+        radialMoment 2 Z n from funext fun q => (state_radialMoment_eq 2 Z n q).symm]) ha r ε fast z t v (H.localize hU hc hcs)
     (localize_zero_moment hcs 2 hmass) n s
   rw [residual_moment_localize _ 2 2 1 he u R Z T n,
     (radialMoment_fiber_germ 2 n (localize_fiber_germ he Z n)).fderiv_eq] at hh
   exact hh
 
-theorem local_axial_moment {a b : ℝ} (ha : 0 < a) {U : Set S} (hU : IsOpen U)
-    (r : ReconstructionData) (ε fast : ℕ → ℝ) (z t : S) (v : Plane)
-    {u R Z T : ScalarField (PressureStream.Lift S)} (H : LocalFluxInputs a b U u R Z T)
-    (hmass : ∀ n s, s ∈ U → CorrectionState.radialMoment 1 u n s = 0)
-    (n : ℕ) {s : S} (hs : s ∈ U) :
-    CorrectionState.radialMoment 1
+theorem local_axial_moment {a b} (ha : 0 < a) {U} (hU : IsOpen U)
+    r ε fast z t (v : Plane)
+    {u R Z T} (H : LocalFluxInputs a b U u R Z T)
+    (hmass : ∀ n s, s ∈ U → radialMoment 1 u n s = 0)
+    n {s : S} (hs : s ∈ U) :
+    radialMoment 1
       (fluxResidual (nativeOperators r ε fast z t v) 1 0 u R Z T) n s =
-      ε n * fderiv ℝ (CorrectionState.radialMoment 1 Z n) s z := by
+      ε n * fderiv ℝ (radialMoment 1 Z n) s z := by
   obtain ⟨χ, hc, hcs, he⟩ := exists_slow_cutoff hU hs
-  have hh := global_axial_moment ha r ε fast z t v (H.localize hU hc hcs)
+  have hh := (fun {a b : ℝ} (ha : 0 < a)
+      r (ε fast : ℕ → ℝ) (z t : S) v
+      {u R Z T : ScalarField (PressureStream.Lift S)} (H : FluxInputs a b u R Z T)
+      (hmass : radialMoment 1 u = 0) n s ↦ show radialMoment 1
+        (fluxResidual (nativeOperators r ε fast z t v) 1 0 u R Z T) n s =
+        ε n * fderiv ℝ (radialMoment 1 Z n) s z by
+      rw [state_radialMoment_eq, (show averaged (fluxResidual (nativeOperators r ε fast z t v) 1 0 u R Z T) n =
+          axialBalanceAlong (ε n) z t (averaged u n) (averaged R n) (averaged Z n) (averaged T n) by
+          funext x
+          rw [averaged_fluxResidual ha r ε fast z t v 1 0 H.velocity H.radial H.axial H.stress
+            H.velocity_periodic H.radial_periodic H.axial_periodic H.stress_periodic, balance_axial]), integrated_axial_along (ε n) z t
+        (averaged_radialShell H.velocity n) (averaged_radialShell H.radial n)
+        (averaged_radialShell H.axial n) (averaged_radialShell H.stress n) (show IntegratedMeanBalances.radialMoment 1 (averaged u n) = 0 by
+            funext q
+            rw [← state_radialMoment_eq, hmass]
+            rfl) s]
+      rw [show IntegratedMeanBalances.radialMoment 1 (averaged Z n) =
+        radialMoment 1 Z n from funext fun q => (state_radialMoment_eq 1 Z n q).symm]) ha r ε fast z t v (H.localize hU hc hcs)
     (localize_zero_moment hcs 1 hmass) n s
   rw [residual_moment_localize _ 1 1 0 he u R Z T n,
     (radialMoment_fiber_germ 1 n (localize_fiber_germ he Z n)).fderiv_eq] at hh
   exact hh
 
-theorem LocalField.radialMoment_smooth {a b : ℝ} {U : Set S} (hU : IsOpen U)
-    {f : ScalarField (PressureStream.Lift S)} (hf : LocalField a b U f) (e n : ℕ) :
-    ContDiffOn ℝ ∞ (CorrectionState.radialMoment e f n) U := by
-  have hsm : ContDiffOn ℝ ∞ (fun x : PressureStream.Lift S => x.1 ^ e * f n x)
-      (PhysicalMeanDomain.slowDomain U) := (contDiffOn_fst.pow e).mul (hf.smooth n)
-  have hsp : PhysicalMeanDomain.SupportedOn a b U
-      (fun x : PressureStream.Lift S => x.1 ^ e * f n x) := by
-    intro x hx hn
-    exact hf.supported n x hx (right_ne_zero_of_mul hn)
-  have hm := PhysicalMeanDomain.liftedPressureMass_contDiffOn hU hsm hsp
-  have hi : ContDiffOn ℝ ∞ (fun s : S => ((0 : ℝ), (s, (0 : Plane)))) U :=
-    contDiffOn_const.prodMk (contDiffOn_id.prodMk contDiffOn_const)
-  exact hm.comp hi (fun s hs => hs)
+theorem LocalField.radialMoment_smooth {a b} {U} (hU : IsOpen U)
+    {f : ScalarField (PressureStream.Lift S)} (hf : LocalField a b U f) e n :
+    ContDiffOn ℝ ∞ (radialMoment e f n) U := (PhysicalMeanDomain.liftedPressureMass_contDiffOn hU ((contDiffOn_fst.pow e).mul (hf.smooth n) : ContDiffOn ℝ ∞ (fun x : PressureStream.Lift S => x.1 ^ e * f n x)
+      (PhysicalMeanDomain.slowDomain U)) (show PhysicalMeanDomain.SupportedOn a b U
+      (fun x : PressureStream.Lift S => x.1 ^ e * f n x) by
+      intro x hx hn
+      exact hf.supported n x hx (right_ne_zero_of_mul hn))).comp (contDiffOn_const.prodMk (contDiffOn_id.prodMk contDiffOn_const) : ContDiffOn ℝ ∞ (fun s : S => ((0 : ℝ), (s, (0 : Plane)))) U) (fun s hs => hs)
 
-theorem LocalField.radialMoment_add {a b : ℝ} {U : Set S} (hU : IsOpen U)
-    {f g : ScalarField (PressureStream.Lift S)} (hf : LocalField a b U f)
-    (hg : LocalField a b U g) (e n : ℕ) {s : S} (hs : s ∈ U) :
-    CorrectionState.radialMoment e (f + g) n s =
-      CorrectionState.radialMoment e f n s + CorrectionState.radialMoment e g n s := by
+theorem LocalField.radialMoment_add {a b} {U} (hU : IsOpen U)
+    {f g} (hf : LocalField a b U f)
+    (hg : LocalField a b U g) e n {s : S} (hs : s ∈ U) :
+    radialMoment e (f + g) n s =
+      radialMoment e f n s + radialMoment e g n s := by
   obtain ⟨χ, hc, hcs, he⟩ := exists_slow_cutoff hU hs
-  have hχ : χ s = 1 := he.self_of_nhds
   have hh := congrFun (congrFun
     (DefectIncrementBounds.barMoment_add (hf.localize hU hc hcs) (hg.localize hU hc hcs) e) n) s
-  have heq : localizeFamily χ f + localizeFamily χ g = localizeFamily χ (f + g) := by
-    funext n x
-    simp [localizeFamily, PhysicalMeanDomain.localize, mul_add]
-  change CorrectionState.radialMoment e (localizeFamily χ f + localizeFamily χ g) n s =
-    CorrectionState.radialMoment e (localizeFamily χ f) n s +
-    CorrectionState.radialMoment e (localizeFamily χ g) n s at hh
-  simpa only [heq, radialMoment_localize, hχ, one_mul] using hh
+  change radialMoment e (localizeFamily χ f + localizeFamily χ g) n s =
+    radialMoment e (localizeFamily χ f) n s +
+    radialMoment e (localizeFamily χ g) n s at hh
+  simpa [(show localizeFamily χ f + localizeFamily χ g = localizeFamily χ (f + g) by
+      funext n x
+      simp [localizeFamily, PhysicalMeanDomain.localize, mul_add]), radialMoment_localize, (he.self_of_nhds : χ s = 1), one_mul] using hh
 
 end LocalIntegration
 
@@ -430,8 +395,8 @@ structure MovingField {coord : ℝ} (U : SlowRegion coord) (a b : ℝ)
     (VariableGaugeMean.qLength coord) U.carrier (f n)
   periodic : ∀ n, PhysicalMeanDomain.PeriodicOn U.carrier (f n)
 
-theorem MovingField.containing {coord a b c e : ℝ} {U : SlowRegion coord}
-    {f : ScalarField Point} (hf : MovingField U a b f)
+theorem MovingField.containing {coord a b c e} {U : SlowRegion coord}
+    {f} (hf : MovingField U a b f)
     (hl : ∀ s ∈ U.carrier, c ≤ VariableGaugeMean.qLength coord s * a)
     (hr : ∀ s ∈ U.carrier, VariableGaugeMean.qLength coord s * b ≤ e) :
     LocalField c e U.carrier f := by
@@ -440,9 +405,9 @@ theorem MovingField.containing {coord a b c e : ℝ} {U : SlowRegion coord}
   exact ⟨(hl _ hx).trans (hf.supported n x hx hn).1,
     (hf.supported n x hx hn).2.trans (hr _ hx)⟩
 
-theorem MovingField.radialMoment_smooth {coord a b : ℝ} {U : SlowRegion coord}
-    (ha : 0 < a) (hab : a < b) {f : ScalarField Point} (hf : MovingField U a b f)
-    (e n : ℕ) : ContDiffOn ℝ ∞ (CorrectionState.radialMoment e f n) U.carrier := by
+theorem MovingField.radialMoment_smooth {coord a b} {U : SlowRegion coord}
+    (ha : 0 < a) (hab : a < b) {f} (hf : MovingField U a b f)
+    e n : ContDiffOn ℝ ∞ (radialMoment e f n) U.carrier := by
   obtain ⟨c, e', _, _, _, _, _, hl, hr, _⟩ := VariableGaugeMean.qLength_reference_bounds U ha hab
   exact (hf.containing hl hr).radialMoment_smooth U.isOpen e n
 
@@ -467,123 +432,66 @@ noncomputable def pressureRecipe (g : VariableGaugeMean.GaugeData Plane)
 
 noncomputable def axialDebtPotential (g : VariableGaugeMean.GaugeData Plane)
     (c : Context Point) (u : State Point) : ScalarField Plane :=
-  fun n s => CorrectionState.axialDefect c u n s +
-    pressureCoefficient g n s * CorrectionState.pressureDefect c u n s
+  fun n s => axialDefect c u n s +
+    pressureCoefficient g n s * pressureDefect c u n s
 
-theorem pressureRecipe_movingField {coord : ℝ} (U : SlowRegion coord)
+theorem pressureRecipe_movingField {coord} (U : SlowRegion coord)
     (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
     (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (c : Context Point) (u : State Point)
+    c u
     (hf : MovingField U g.radial.inner g.radial.outer (u.gr c)) :
     MovingField U g.radial.inner g.radial.outer (pressureRecipe g c u) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro n
-    change ContDiffOn ℝ ∞ (VariableGaugeMean.meanPressure g.radial.exponent g.radial.inner
-      g.radial.outer (g.radial.frequency n) g.radial.inner_lt_outer (g.length n)
-      g.radial.radialDirection (u.gr c n)) _
+  refine ⟨?_, ?_, ?_⟩ <;> intro n
+  · change ContDiffOn ℝ ∞ (VariableGaugeMean.meanPressure g.radial.exponent g.radial.inner
+          g.radial.outer (g.radial.frequency n) g.radial.inner_lt_outer (g.length n)
+          g.radial.radialDirection (u.gr c n)) _
     rw [hg n]
     exact VariableGaugeMean.meanPressure_q_contDiffOn U ha g.radial.inner_lt_outer hd
       (g.radial.frequency n) g.radial.radialDirection (hf.smooth n) (hf.supported n)
-  · intro n
-    change VariableGaugeMean.SupportedGauge _ _ _ _
-      (VariableGaugeMean.meanPressure g.radial.exponent g.radial.inner g.radial.outer
-        (g.radial.frequency n) g.radial.inner_lt_outer (g.length n) g.radial.radialDirection (u.gr c n))
+  · change VariableGaugeMean.SupportedGauge _ _ _ _
+          (VariableGaugeMean.meanPressure g.radial.exponent g.radial.inner g.radial.outer
+            (g.radial.frequency n) g.radial.inner_lt_outer (g.length n) g.radial.radialDirection (u.gr c n))
     rw [hg n]
     exact VariableGaugeMean.meanPressure_q_supportedGauge U ha g.radial.inner_lt_outer hd
       (g.radial.frequency n) g.radial.radialDirection (hf.smooth n) (hf.supported n)
-  · intro n
-    exact VariableGaugeMean.meanPressure_periodicOn g.radial.inner_lt_outer
-      g.radial.exponent (g.radial.frequency n) (g.length n) g.radial.radialDirection (hf.periodic n)
+  · exact VariableGaugeMean.meanPressure_periodicOn g.radial.inner_lt_outer
+          g.radial.exponent (g.radial.frequency n) (g.length n) g.radial.radialDirection (hf.periodic n)
 
-theorem pressureRecipe_moment {coord : ℝ} (U : SlowRegion coord)
+theorem pressureRecipe_moment {coord} (U : SlowRegion coord)
     (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
     (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (c : Context Point) (u : State Point)
+    c u
     (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
-    (n : ℕ) {s : Plane} (hs : s ∈ U.carrier) :
-    CorrectionState.radialMoment 1 (pressureRecipe g c u) n s =
-      -(1 / 2 : ℝ) * CorrectionState.radialMoment 2 (u.gr c) n s +
-      pressureCoefficient g n s * CorrectionState.pressureDefect c u n s := by
-  have hl : 0 < g.length n s := by
-    rw [hg n]
-    exact VariableGaugeMean.qLength_pos U.coord_pos U.coord_lt_one (U.time_pos s hs)
-  have hsp : VariableGaugeMean.SupportedGauge g.radial.inner g.radial.outer (g.length n)
-      U.carrier (u.gr c n) := by rw [hg n]; exact hf.supported n
-  have hh := moving_pressure_moment (M := g.radial.frequency n) ha g.radial.inner_lt_outer hd (g.length n)
-    g.radial.radialDirection U.isOpen (hf.smooth n) hsp (hf.periodic n) hs hl
+    n {s : Plane} (hs : s ∈ U.carrier) :
+    radialMoment 1 (pressureRecipe g c u) n s =
+      -(1 / 2 : ℝ) * radialMoment 2 (u.gr c) n s +
+      pressureCoefficient g n s * pressureDefect c u n s := by
   rw [state_radialMoment_eq, state_radialMoment_eq]
-  simpa only [pressureRecipe, VariableGaugeMean.reconstructState, averaged,
+  simpa [pressureRecipe, VariableGaugeMean.reconstructState, averaged,
     IntegratedMeanBalances.radialMoment, pressureCoefficient,
-    CorrectionState.pressureDefect, CorrectionState.radialMoment, pow_zero, one_mul] using hh
+    pressureDefect, radialMoment, pow_zero, one_mul] using (moving_pressure_moment (M := g.radial.frequency n) ha g.radial.inner_lt_outer hd (g.length n)
+        g.radial.radialDirection U.isOpen (hf.smooth n) (show VariableGaugeMean.SupportedGauge g.radial.inner g.radial.outer (g.length n)
+      U.carrier (u.gr c n) by rw [hg n]; exact hf.supported n) (hf.periodic n) hs (show 0 < g.length n s by
+            rw [hg n]
+            exact VariableGaugeMean.qLength_pos U.coord_pos U.coord_lt_one (U.time_pos s hs)))
 
-theorem axial_flux_pressure_moment {coord : ℝ} (U : SlowRegion coord)
+theorem axial_flux_pressure_moment {coord} (U : SlowRegion coord)
     (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
     (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
     (c : Context Point) (u : State Point)
     (hZ : MovingField U g.radial.inner g.radial.outer (axialAxialFlux c u))
     (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
-    (n : ℕ) {s : Plane} (hs : s ∈ U.carrier) :
-    CorrectionState.radialMoment 1 (axialAxialFlux c u + pressureRecipe g c u) n s =
+    n {s : Plane} (hs : s ∈ U.carrier) :
+    radialMoment 1 (axialAxialFlux c u + pressureRecipe g c u) n s =
       axialDebtPotential g c u n s := by
   obtain ⟨a, b, _, _, _, _, _, hl, hr, _⟩ :=
     VariableGaugeMean.qLength_reference_bounds U ha g.radial.inner_lt_outer
   rw [(hZ.containing hl hr).radialMoment_add U.isOpen
     ((pressureRecipe_movingField U g ha hd hg c u hf).containing hl hr) 1 n hs,
     pressureRecipe_moment U g ha hd hg c u hf n hs]
-  simp only [axialDebtPotential, CorrectionState.axialDefect, Pi.sub_apply, Pi.smul_apply,
+  simp [axialDebtPotential, axialDefect, Pi.sub_apply, Pi.smul_apply,
     axialAxialFlux]
   ring
-
-theorem state_angular_moment {coord a b : ℝ} (U : SlowRegion coord)
-    (ha : 0 < a) (hab : a < b) (r : ReconstructionData)
-    (ε fast : ℕ → ℝ) (z t v : Plane) (c : Context Point) (u : State Point)
-    (ho : c.operators = nativeOperators r ε fast z t v)
-    (H : MovingAngularInputs U a b c u)
-    (hmass : ∀ n s, s ∈ U.carrier → CorrectionState.radialMoment 2 u.mean.angular n s = 0)
-    (n : ℕ) {s : Plane} (hs : s ∈ U.carrier) :
-    CorrectionState.radialMoment 2 (u.thetaResidual c) n s =
-      ε n * fderiv ℝ (CorrectionState.thetaDefect c u n) s z := by
-  obtain ⟨a', b', _, ha', _, _, _, hl, hr, _⟩ := VariableGaugeMean.qLength_reference_bounds U ha hab
-  have he : u.thetaResidual c = fluxResidual (nativeOperators r ε fast z t v) 2 1
-      u.mean.angular (thetaRadialFlux c u) (thetaAxialFlux c u) c.virtualTheta := by
-    simp only [State.thetaResidual, MeanIncrementBounds.thetaResidual, fluxResidual,
-      thetaRadialFlux, thetaAxialFlux, ho]
-  rw [he]
-  exact local_angular_moment ha' U.isOpen r ε fast z t v
-    ⟨H.velocity.containing hl hr, H.radial.containing hl hr,
-      H.axial.containing hl hr, H.stress.containing hl hr⟩ hmass n hs
-
-/-- The residual is evaluated on the literal moving-gauge reconstruction.
-The differentiated potential contains the full variable measured coefficient. -/
-theorem reconstructed_state_axial_moment {coord : ℝ} (U : SlowRegion coord)
-    (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (ε fast : ℕ → ℝ) (z t v : Plane) (c : Context Point) (u : State Point)
-    (ho : c.operators = nativeOperators g.radial ε fast z t v)
-    (H : MovingAxialInputs U g.radial.inner g.radial.outer c u)
-    (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
-    (hmass : ∀ n s, s ∈ U.carrier → CorrectionState.radialMoment 1 u.mean.axial n s = 0)
-    (n : ℕ) {s : Plane} (hs : s ∈ U.carrier) :
-    CorrectionState.radialMoment 1 ((VariableGaugeMean.reconstructState g c u).axialResidual c) n s =
-      ε n * fderiv ℝ (axialDebtPotential g c u n) s z := by
-  obtain ⟨a', b', _, ha', _, _, _, hl, hr, _⟩ :=
-    VariableGaugeMean.qLength_reference_bounds U ha g.radial.inner_lt_outer
-  have hp := (pressureRecipe_movingField U g ha hd hg c u hf).containing hl hr
-  have he : (VariableGaugeMean.reconstructState g c u).axialResidual c =
-      fluxResidual (nativeOperators g.radial ε fast z t v) 1 0
-        u.mean.axial (axialRadialFlux c u) (axialAxialFlux c u + pressureRecipe g c u) c.virtualAxial := by
-    simp only [VariableGaugeMean.reconstructState, State.axialResidual,
-      fluxResidual, axialRadialFlux, axialAxialFlux,
-      pressureRecipe, ho]
-    rfl
-  have hh := local_axial_moment ha' U.isOpen g.radial ε fast z t v
-    ⟨H.velocity.containing hl hr, H.radial.containing hl hr,
-      (H.axial.containing hl hr).add hp, H.stress.containing hl hr⟩ hmass n hs
-  have heq : CorrectionState.radialMoment 1 (axialAxialFlux c u + pressureRecipe g c u) n =ᶠ[𝓝 s]
-      axialDebtPotential g c u n := by
-    filter_upwards [U.isOpen.mem_nhds hs] with q hq
-    exact axial_flux_pressure_moment U g ha hd hg c u H.axial hf n hq
-  rwa [he, ← heq.fderiv_eq]
 
 end MovingState
 
@@ -593,77 +501,14 @@ section DebtClasses
 
 open WeightedClasses LocalSignedRequest StateMomentBalances
 
-theorem q_pressureCoefficient {coord : ℝ} (U : SlowRegion coord)
+theorem pressureCoefficient_smooth {coord} (U : SlowRegion coord)
     (g : VariableGaugeMean.GaugeData Plane)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (n : ℕ) {s : Plane} (hs : s ∈ U.carrier) :
-    pressureCoefficient g n s =
-      basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer *
-        SimilarityCoordinates.coordinateQ coord s := by
-  unfold pressureCoefficient
-  rw [hg n]
-  unfold VariableGaugeMean.qLength
-  rw [Real.sq_sqrt (SimilarityCoordinates.coordinateQ_spec U.coord_pos U.coord_lt_one
-    (U.time_pos s hs)).1.le]
-
-theorem pressureCoefficient_smooth {coord : ℝ} (U : SlowRegion coord)
-    (g : VariableGaugeMean.GaugeData Plane)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord) (n : ℕ) :
+    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord) n :
     ContDiffOn ℝ ∞ (pressureCoefficient g n) U.carrier := by
-  change ContDiffOn ℝ ∞ (fun s =>
-    basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer * g.length n s ^ 2) _
+  change ContDiffOn ℝ ∞ (basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer * g.length n · ^ 2) _
   rw [hg n]
   exact contDiffOn_const.mul (((VariableGaugeMean.qLength_contDiffOn U.coord_pos U.coord_lt_one).mono
     (fun s hs => U.time_pos s hs)).pow 2)
-
-theorem axialDebtPotential_smooth {coord : ℝ} (U : SlowRegion coord)
-    (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (c : Context Point) (u : State Point)
-    (hZ : MovingField U g.radial.inner g.radial.outer (axialAxialFlux c u))
-    (hf : MovingField U g.radial.inner g.radial.outer (u.gr c)) (n : ℕ) :
-    ContDiffOn ℝ ∞ (axialDebtPotential g c u n) U.carrier := by
-  exact ((hZ.radialMoment_smooth ha g.radial.inner_lt_outer 1 n).sub
-      ((hf.radialMoment_smooth ha g.radial.inner_lt_outer 2 n).const_smul (1 / 2 : ℝ))).add
-    ((pressureCoefficient_smooth U g hg n).mul
-      (hf.radialMoment_smooth ha g.radial.inner_lt_outer 0 n))
-
-theorem pressureCoefficient_unweighted {coord : ℝ} (U : SlowRegion coord)
-    (P : SignedStressPrimitive.Patch) {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (g : VariableGaugeMean.GaugeData Plane)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord) :
-    UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) 0
-      (fun n x => pressureCoefficient g n x.2.1) := by
-  have hq := qPower_unweighted U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL 1
-  simp only [Real.rpow_one] at hq
-  have hc := hq.map ((ContinuousLinearMap.lsmul ℝ ℝ)
-    (basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer))
-  apply MeanIncrementBounds.class_congr hc
-  intro n x hx
-  have hs := ((movingStrip_domain U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL x).mp hx).1
-  change pressureCoefficient g n x.2.1 =
-    basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer *
-      SimilarityCoordinates.coordinateQ coord x.2.1
-  exact q_pressureCoefficient U g hg n hs
-
-/-- The combined potential has the same all-jet order as its actual two
-debt components. The coefficient estimate uses the same moving strip. -/
-theorem axialDebtPotential_unweighted {coord : ℝ} (U : SlowRegion coord)
-    (P : SignedStressPrimitive.Patch) {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (g : VariableGaugeMean.GaugeData Plane)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (c : Context Point) (u : State Point) (α : ℝ)
-    (hP : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.pressureDefect c u n x.2.1))
-    (hZ : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.axialDefect c u n x.2.1)) :
-    UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => axialDebtPotential g c u n x.2.1) := by
-  have hc := (pressureCoefficient_unweighted U P hcL hcR ε L hε hεone hL g hg).mul hP
-  simp only [one_mul, zero_add] at hc
-  exact hZ.add hc
 
 end DebtClasses
 
@@ -675,78 +520,159 @@ open WeightedClasses LocalSignedRequest StateMomentBalances
 
 /-- The literal angular residual, its measured mass, and the removed physical
 bump all refer to the same state and moving chart. -/
-theorem state_angular_bump_improvedClass {coord a b : ℝ} (U : SlowRegion coord)
-    (P : SignedStressPrimitive.Patch) {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (ha : 0 < a) (hab : a < b) (r : ReconstructionData)
-    (ε fast L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (z t v : Plane) (c : Context Point) (u : State Point) (α : ℝ)
+theorem state_angular_bump_improvedClass {coord a b} (U : SlowRegion coord)
+    P {cL cR} hcL hcR
+    (ha : 0 < a) (hab : a < b) r
+    ε fast L hε hεone hL
+    (z t v : Plane) (c : Context Point) u α
     (ho : c.operators = nativeOperators r ε fast z t v)
     (H : MovingAngularInputs U a b c u)
-    (hmass : ∀ n s, s ∈ U.carrier → CorrectionState.radialMoment 2 u.mean.angular n s = 0)
+    (hmass : ∀ n s, s ∈ U.carrier → radialMoment 2 u.mean.angular n s = 0)
     (hD : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.thetaDefect c u n x.2.1)) :
+      (fun n x => thetaDefect c u n x.2.1)) :
     MeanClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) (α + 1)
       (fun n x => SignedStressPrimitive.physicalBump P 2 (SimilarityCoordinates.coordinateQ coord)
         (PressureStream.torusAverage (u.thetaResidual c n)) (x.1, x.2.1)) := by
   apply physicalBump_improvedClass_of_moment U P 2 hcL hcR ε L hε hεone hL
-    (u.thetaResidual c) (CorrectionState.thetaDefect c u) z α
-    (fun n => H.axial.radialMoment_smooth ha hab 2 n) hD
+    (u.thetaResidual c) (thetaDefect c u) z α
+    (H.axial.radialMoment_smooth ha hab 2 ·) hD
   intro n s hs
   change IntegratedMeanBalances.radialMoment 2 (averaged (u.thetaResidual c) n) s = _
   rw [← state_radialMoment_eq]
-  exact state_angular_moment U ha hab r ε fast z t v c u ho H hmass n hs
-
-/-- Direct reconstruction version: the source is the actual axial residual
-after applying the moving pressure recipe, with no moment identity as input. -/
-theorem reconstructed_state_axial_bump_improvedClass {coord : ℝ} (U : SlowRegion coord)
-    (P : SignedStressPrimitive.Patch) {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
-    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (ε fast L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (z t v : Plane) (c : Context Point) (u : State Point) (α : ℝ)
-    (ho : c.operators = nativeOperators g.radial ε fast z t v)
-    (H : MovingAxialInputs U g.radial.inner g.radial.outer c u)
-    (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
-    (hmass : ∀ n s, s ∈ U.carrier → CorrectionState.radialMoment 1 u.mean.axial n s = 0)
-    (hP : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.pressureDefect c u n x.2.1))
-    (hZ : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.axialDefect c u n x.2.1)) :
-    MeanClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) (α + 1)
-      (fun n x => SignedStressPrimitive.physicalBump P 1 (SimilarityCoordinates.coordinateQ coord)
-        (PressureStream.torusAverage ((VariableGaugeMean.reconstructState g c u).axialResidual c n))
-        (x.1, x.2.1)) := by
-  apply physicalBump_improvedClass_of_moment U P 1 hcL hcR ε L hε hεone hL
-    ((VariableGaugeMean.reconstructState g c u).axialResidual c) (axialDebtPotential g c u) z α
-    (axialDebtPotential_smooth U g ha hg c u H.axial hf)
-    (axialDebtPotential_unweighted U P hcL hcR ε L hε hεone hL g hg c u α hP hZ)
-  intro n s hs
-  change IntegratedMeanBalances.radialMoment 1
-    (averaged ((VariableGaugeMean.reconstructState g c u).axialResidual c) n) s = _
-  rw [← state_radialMoment_eq]
-  exact reconstructed_state_axial_moment U g ha hd hg ε fast z t v c u ho H hf hmass n hs
+  exact (fun {coord a b : ℝ} (U : SlowRegion coord)
+      (ha : 0 < a) (hab : a < b) r
+      (ε fast : ℕ → ℝ) (z t v : Plane) c u
+      (ho : c.operators = nativeOperators r ε fast z t v)
+      (H : MovingAngularInputs U a b c u)
+      (hmass : ∀ n s, s ∈ U.carrier → radialMoment 2 u.mean.angular n s = 0)
+      n {s : Plane} (hs : s ∈ U.carrier) ↦ show radialMoment 2 (u.thetaResidual c) n s =
+        ε n * fderiv ℝ (thetaDefect c u n) s z by
+      obtain ⟨a', b', _, ha', _, _, _, hl, hr, _⟩ := VariableGaugeMean.qLength_reference_bounds U ha hab
+      rw [(show u.thetaResidual c = fluxResidual (nativeOperators r ε fast z t v) 2 1
+          u.mean.angular (thetaRadialFlux c u) (thetaAxialFlux c u) c.virtualTheta by
+          simp [State.thetaResidual, MeanIncrementBounds.thetaResidual, fluxResidual,
+            thetaRadialFlux, thetaAxialFlux, ho])]
+      exact local_angular_moment ha' U.isOpen r ε fast z t v
+        ⟨H.velocity.containing hl hr, H.radial.containing hl hr,
+          H.axial.containing hl hr, H.stress.containing hl hr⟩ hmass n hs) U ha hab r ε fast z t v c u ho H hmass n hs
 
 /-- Fixed-point version for the actual output of a temporal or rank stage,
 whose constructor finishes with `reconstructState`. -/
-theorem state_axial_bump_improvedClass {coord : ℝ} (U : SlowRegion coord)
-    (P : SignedStressPrimitive.Patch) {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
+theorem state_axial_bump_improvedClass {coord} (U : SlowRegion coord)
+    P {cL cR} hcL hcR
     (g : VariableGaugeMean.GaugeData Plane) (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
     (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (ε fast L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (z t v : Plane) (c : Context Point) (u : State Point) (α : ℝ)
+    ε fast L hε hεone hL
+    (z t v : Plane) (c : Context Point) u α
     (ho : c.operators = nativeOperators g.radial ε fast z t v)
     (H : MovingAxialInputs U g.radial.inner g.radial.outer c u)
     (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
     (hfixed : VariableGaugeMean.reconstructState g c u = u)
-    (hmass : ∀ n s, s ∈ U.carrier → CorrectionState.radialMoment 1 u.mean.axial n s = 0)
+    (hmass : ∀ n s, s ∈ U.carrier → radialMoment 1 u.mean.axial n s = 0)
     (hP : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.pressureDefect c u n x.2.1))
+      (fun n x => pressureDefect c u n x.2.1))
     (hZ : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
-      (fun n x => CorrectionState.axialDefect c u n x.2.1)) :
+      (fun n x => axialDefect c u n x.2.1)) :
     MeanClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) (α + 1)
       (fun n x => SignedStressPrimitive.physicalBump P 1 (SimilarityCoordinates.coordinateQ coord)
         (PressureStream.torusAverage (u.axialResidual c n)) (x.1, x.2.1)) := by
-  simpa only [hfixed] using reconstructed_state_axial_bump_improvedClass U P hcL hcR g ha hd hg
+  simpa [hfixed] using (fun {coord : ℝ} (U : SlowRegion coord)
+      (P : SignedStressPrimitive.Patch) {cL cR : ℝ} hcL hcR
+      g (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
+      (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
+      (ε fast L : ℕ → ℝ) hε hεone hL
+      (z t v : Plane) c u α
+      (ho : c.operators = nativeOperators g.radial ε fast z t v)
+      (H : MovingAxialInputs U g.radial.inner g.radial.outer c u)
+      (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
+      (hmass : ∀ n s, s ∈ U.carrier → radialMoment 1 u.mean.axial n s = 0)
+      (hP : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
+        (fun n x => pressureDefect c u n x.2.1))
+      (hZ : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
+        (fun n x => axialDefect c u n x.2.1)) ↦ show MeanClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) (α + 1)
+        (fun n x => SignedStressPrimitive.physicalBump P 1 (SimilarityCoordinates.coordinateQ coord)
+          (PressureStream.torusAverage ((VariableGaugeMean.reconstructState g c u).axialResidual c n))
+          (x.1, x.2.1)) by
+      apply physicalBump_improvedClass_of_moment U P 1 hcL hcR ε L hε hεone hL
+        ((VariableGaugeMean.reconstructState g c u).axialResidual c) (axialDebtPotential g c u) z α
+        ((fun {coord : ℝ} (U : SlowRegion coord)
+          g (ha : 0 < g.radial.inner)
+          (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
+          c u
+          (hZ : MovingField U g.radial.inner g.radial.outer (axialAxialFlux c u))
+          (hf : MovingField U g.radial.inner g.radial.outer (u.gr c)) n ↦ show ContDiffOn ℝ ∞ (axialDebtPotential g c u n) U.carrier by
+            exact ((hZ.radialMoment_smooth ha g.radial.inner_lt_outer 1 n).sub
+                ((hf.radialMoment_smooth ha g.radial.inner_lt_outer 2 n).const_smul (1 / 2 : ℝ))).add
+              ((pressureCoefficient_smooth U g hg n).mul
+                (hf.radialMoment_smooth ha g.radial.inner_lt_outer 0 n))) U g ha hg c u H.axial hf)
+        ((fun {coord : ℝ} (U : SlowRegion coord)
+          (P : SignedStressPrimitive.Patch) {cL cR : ℝ} hcL hcR
+          (ε L : ℕ → ℝ) hε hεone hL
+          g
+          (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
+          c u α
+          (hP : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
+            (fun n x => pressureDefect c u n x.2.1))
+          (hZ : UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
+            (fun n x => axialDefect c u n x.2.1)) ↦ show UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) α
+            (fun n x => axialDebtPotential g c u n x.2.1) by
+            have hc := ((fun {coord : ℝ} (U : SlowRegion coord)
+                P {cL cR : ℝ} hcL hcR
+                (ε L : ℕ → ℝ) hε hεone hL
+                g
+                (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord) ↦ show UnweightedClass (movingStripData U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL) 0
+                  (fun n x => pressureCoefficient g n x.2.1) by
+                have hq := qPower_unweighted U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL 1
+                simp [Real.rpow_one] at hq
+                apply MeanIncrementBounds.class_congr (hq.map ((ContinuousLinearMap.lsmul ℝ ℝ)
+                    (basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer)))
+                intro n x hx
+                have hs := ((movingStrip_domain U P.a P.b cL cR P.a_pos hcL hcR ε L hε hεone hL x).1 hx).1
+                change pressureCoefficient g n x.2.1 =
+                  basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer *
+                    SimilarityCoordinates.coordinateQ coord x.2.1
+                exact (fun {coord : ℝ} U
+                    g
+                    (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
+                    n {s : Plane} (hs : s ∈ U.carrier) ↦ show pressureCoefficient g n s =
+                      basePressureCoefficient g.radial.inner g.radial.outer g.radial.inner_lt_outer *
+                        SimilarityCoordinates.coordinateQ coord s by
+                    unfold pressureCoefficient
+                    rw [hg n]
+                    unfold VariableGaugeMean.qLength
+                    rw [Real.sq_sqrt (SimilarityCoordinates.coordinateQ_spec U.coord_pos U.coord_lt_one
+                      (U.time_pos s hs)).1.le]) U g hg n hs) U P hcL hcR ε L hε hεone hL g hg).mul hP
+            simp [one_mul, zero_add] at hc
+            exact hZ.add hc) U P hcL hcR ε L hε hεone hL g hg c u α hP hZ)
+      intro n s hs
+      change IntegratedMeanBalances.radialMoment 1
+        (averaged ((VariableGaugeMean.reconstructState g c u).axialResidual c) n) s = _
+      rw [← state_radialMoment_eq]
+      exact (fun {coord : ℝ} (U : SlowRegion coord)
+          g (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
+          (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
+          (ε fast : ℕ → ℝ) (z t v : Plane) c u
+          (ho : c.operators = nativeOperators g.radial ε fast z t v)
+          (H : MovingAxialInputs U g.radial.inner g.radial.outer c u)
+          (hf : MovingField U g.radial.inner g.radial.outer (u.gr c))
+          (hmass : ∀ n s, s ∈ U.carrier → radialMoment 1 u.mean.axial n s = 0)
+          n {s : Plane} (hs : s ∈ U.carrier) ↦ show radialMoment 1 ((VariableGaugeMean.reconstructState g c u).axialResidual c) n s =
+            ε n * fderiv ℝ (axialDebtPotential g c u n) s z by
+          obtain ⟨a', b', _, ha', _, _, _, hl, hr, _⟩ :=
+            VariableGaugeMean.qLength_reference_bounds U ha g.radial.inner_lt_outer
+          have hh := local_axial_moment ha' U.isOpen g.radial ε fast z t v
+            ⟨H.velocity.containing hl hr, H.radial.containing hl hr,
+              (H.axial.containing hl hr).add ((pressureRecipe_movingField U g ha hd hg c u hf).containing hl hr), H.stress.containing hl hr⟩ hmass n hs
+          rwa [(show (VariableGaugeMean.reconstructState g c u).axialResidual c =
+              fluxResidual (nativeOperators g.radial ε fast z t v) 1 0
+                u.mean.axial (axialRadialFlux c u) (axialAxialFlux c u + pressureRecipe g c u) c.virtualAxial by
+              simp [VariableGaugeMean.reconstructState, State.axialResidual,
+                fluxResidual, axialRadialFlux, axialAxialFlux,
+                pressureRecipe, ho]
+              rfl), ← (show radialMoment 1 (axialAxialFlux c u + pressureRecipe g c u) n =ᶠ[𝓝 s]
+              axialDebtPotential g c u n by
+              filter_upwards [U.isOpen.mem_nhds hs] with q hq
+              exact axial_flux_pressure_moment U g ha hd hg c u H.axial hf n hq).fderiv_eq]) U g ha hd hg ε fast z t v c u ho H hf hmass n hs) U P hcL hcR g ha hd hg
     ε fast L hε hεone hL z t v c u α ho H hf hmass hP hZ
 
 end RemovedBumps

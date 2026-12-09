@@ -150,11 +150,10 @@ theorem a_pos : 0 < P.a := by linarith only [A.coupling_lower]
 
 omit [CompleteSpace U] in
 include A in
-theorem epsilon_pos : 0 < P.epsilon := Real.sqrt_pos.mpr (div_pos A.a_pos A.shear_pos)
+theorem epsilon_pos : 0 < P.epsilon := Real.sqrt_pos.2 (div_pos A.a_pos A.shear_pos)
 
 omit [CompleteSpace U] in
-theorem rayScale_pos : 0 < P.rayScale hτ hτT := by
-  exact activationRayScale_pos _ (activation_cross_ne_zero _ _
+theorem rayScale_pos : 0 < P.rayScale hτ hτT := activationRayScale_pos _ (activation_cross_ne_zero _ _
     (P.ray_nonzero τ ⟨le_rfl,hτT.le⟩) (P.velocity_nonzero τ ⟨le_rfl,hτT.le⟩)
     (P.tangent τ ⟨le_rfl,hτT.le⟩))
 
@@ -176,37 +175,31 @@ omit [CompleteSpace U] in
 theorem totalError_nonneg : 0 ≤ P.totalError hτ hτT H A.CM A.CH A.radius :=
   add_nonneg P.error_nonneg (mul_nonneg A.neighborCost_nonneg A.radius_nonneg)
 
-omit [CompleteSpace U] in
-theorem activation_perturbation :
-    ‖D.M.field ⟨τ,hτ.le,hτT.le⟩ 0-P.shear • rankOne ℝ (unit (P.v τ)) (unit (P.m τ))‖ ≤
-      A.ζ*P.shear := by
-  have ht : τ ∈ Icc τ D.T := ⟨le_rfl,hτT.le⟩
-  have hr := P.remainder_bound τ ht
-  have hclamp : D.clamp τ = ⟨τ,hτ.le,hτT.le⟩ := Data.clamp_coe D ⟨τ,hτ.le,hτT.le⟩
-  rw [hclamp] at hr
-  calc
-    _ = ‖P.B τ+(D.M.field ⟨τ,hτ.le,hτT.le⟩ 0-P.B τ-
-      P.shear • rankOne ℝ (unit (P.v τ)) (unit (P.m τ)))‖ := by congr 1; module
-    _ ≤ ‖P.B τ‖+‖D.M.field ⟨τ,hτ.le,hτT.le⟩ 0-P.B τ-
-      P.shear • rankOne ℝ (unit (P.v τ)) (unit (P.m τ))‖ := norm_add_le _ _
-    _ ≤ P.G+P.error := add_le_add (P.B_bound τ ht) hr
-    _ ≤ A.ζ*P.shear := A.activation_error
-
 theorem selection :
     0 < P.rayScale hτ hτT ∧
       scaledRay P.m P.v (fun s => D.normal.field (D.clamp s) 0)
         (P.rayScale hτ hτT) τ P.a P.epsilon 0 = ![0,0,1] ∧
-      ∃ ξ : U, ∃ lam : ℝ, ξ ≠ 0 ∧ 0 ≤ lam ∧
+      ∃ ξ, ∃ lam, ξ ≠ 0 ∧ 0 ≤ lam ∧
         lam ≤ 8*(activationConstant A.CM A.CH+1)/P.epsilon ∧
         ‖ξ‖ ≤ P.terminalBound A.CM A.CH ∧
-        scaledVelocity P.m P.v (fun s => uncutVelocity τ hτ hτT H ξ s 0) τ P.a P.epsilon 0 0 = -lam ∧
-        scaledVelocity P.m P.v (fun s => uncutVelocity τ hτ hτT H ξ s 0) τ P.a P.epsilon 0 1 = 1 := by
-  exact exists_activated_primary τ hτ hτT H P.m P.v
+        scaledVelocity P.m P.v (uncutVelocity τ hτ hτT H ξ · 0) τ P.a P.epsilon 0 0 = -lam ∧
+        scaledVelocity P.m P.v (uncutVelocity τ hτ hτT H ξ · 0) τ P.a P.epsilon 0 1 = 1 := exists_activated_primary τ hτ hτT H P.m P.v
     (P.ray_nonzero τ ⟨le_rfl,hτT.le⟩) (P.velocity_nonzero τ ⟨le_rfl,hτT.le⟩)
     (P.tangent τ ⟨le_rfl,hτT.le⟩) A.normal_choice A.history_symmetric
     P.shear A.CM A.CH A.ζ P.a P.epsilon A.shear_pos A.history_layer
     A.CM_nonneg A.CH_nonneg A.zeta_nonneg A.epsilon_pos A.history_strain
-    A.history_hessian A.activation_small A.activation_perturbation A.activation_compression
+    A.history_hessian A.activation_small (show ‖D.M.field ⟨τ,hτ.le,hτT.le⟩ 0-P.shear • rankOne ℝ (unit (P.v τ)) (unit (P.m τ))‖ ≤
+        A.ζ*P.shear by
+        have ht : τ ∈ Icc τ D.T := ⟨le_rfl,hτT.le⟩
+        have hr := P.remainder_bound τ ht
+        rw [(Data.clamp_coe D ⟨τ,hτ.le,hτT.le⟩ : D.clamp τ = ⟨τ,hτ.le,hτT.le⟩)] at hr
+        calc
+          _ = ‖P.B τ+(D.M.field ⟨τ,hτ.le,hτT.le⟩ 0-P.B τ-
+            P.shear • rankOne ℝ (unit (P.v τ)) (unit (P.m τ)))‖ := by congr 1; module
+          _ ≤ ‖P.B τ‖+‖D.M.field ⟨τ,hτ.le,hτT.le⟩ 0-P.B τ-
+            P.shear • rankOne ℝ (unit (P.v τ)) (unit (P.m τ))‖ := norm_add_le _ _
+          _ ≤ P.G+P.error := add_le_add (P.B_bound τ ht) hr
+          _ ≤ A.ζ*P.shear := A.activation_error) A.activation_compression
 
 def terminal : U := A.selection.2.2.choose
 def slope : ℝ := A.selection.2.2.choose_spec.choose
@@ -214,9 +207,9 @@ def slope : ℝ := A.selection.2.2.choose_spec.choose
 theorem terminal_properties : A.terminal ≠ 0 ∧ 0 ≤ A.slope ∧
     A.slope ≤ 8*(activationConstant A.CM A.CH+1)/P.epsilon ∧
     ‖A.terminal‖ ≤ P.terminalBound A.CM A.CH ∧
-    scaledVelocity P.m P.v (fun s => uncutVelocity τ hτ hτT H A.terminal s 0)
+    scaledVelocity P.m P.v (uncutVelocity τ hτ hτT H A.terminal · 0)
       τ P.a P.epsilon 0 0 = -A.slope ∧
-    scaledVelocity P.m P.v (fun s => uncutVelocity τ hτ hτT H A.terminal s 0)
+    scaledVelocity P.m P.v (uncutVelocity τ hτ hτT H A.terminal · 0)
       τ P.a P.epsilon 0 1 = 1 := A.selection.2.2.choose_spec.choose_spec
 
 end Guards

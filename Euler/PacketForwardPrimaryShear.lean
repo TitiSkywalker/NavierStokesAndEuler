@@ -45,21 +45,21 @@ theorem angular_fderiv (a : ℝ) (t : Icc (0 : ℝ) D.T) (z : LiftTangent) :
     fderiv ℝ (fun y => vector D (initialData D δ hδ (a • ξ) hs) (t,y)) z (0,1) =
       (a*deriv (profile δ) z.2) • canonicalVelocity D ξ t z.1 := by
   let q : LiftTangent → Space := fun y => vector D (initialData D δ hδ (a • ξ) hs) (t,y)
-  have he : (fun θ => q (z.1,θ)) = fun θ =>
-      (a*profile δ θ) • canonicalVelocity D ξ t z.1 := by
-    funext θ
-    exact vector_factorization D δ hδ ξ hs a t z.1 θ
-  have hd := (((profile_contDiff δ hδ).differentiable (by simp) z.2).hasDerivAt.const_mul a).smul_const
-    (canonicalVelocity D ξ t z.1)
-  have hq : DifferentiableAt ℝ q z :=
-    (((forcing D).vectorField (initialData D δ hδ (a • ξ) hs)).raw_smooth t).differentiable
-      (by simp) z
-  have hv := (hq.hasFDerivAt.comp_hasDerivAt z.2
+  have hv := (((((forcing D).vectorField (initialData D δ hδ (a • ξ) hs)).raw_smooth t).differentiable
+      (by simp) z : DifferentiableAt ℝ q z).hasFDerivAt.comp_hasDerivAt z.2
     ((hasDerivAt_const z.2 z.1).prodMk (hasDerivAt_id z.2))).deriv
   change deriv (fun θ => q (z.1,θ)) z.2 = _ at hv
-  rw [he,hd.deriv] at hv
+  rw [(show (fun θ => q (z.1,θ)) = fun θ =>
+      (a*profile δ θ) • canonicalVelocity D ξ t z.1 by
+      funext θ
+      exact vector_factorization D δ hδ ξ hs a t z.1 θ),((((profile_contDiff δ hδ).differentiable (by simp) z.2).hasDerivAt.const_mul a).smul_const
+      (canonicalVelocity D ξ t z.1)).deriv] at hv
   exact hv.symm
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem global_gradient (a k : ℝ) (hk : k ≠ 0)
     (t : Icc (0 : ℝ) D.T) (Y : Space → Space) (x : Space)
     (hY : HasFDerivAt Y (D.FInv.field t (Y x)) x) :
@@ -69,11 +69,10 @@ theorem global_gradient (a k : ℝ) (hk : k ≠ 0)
         rankOne ℝ (canonicalVelocity D ξ t (Y x)) (D.normal.field t (Y x)) +
       slowGraphDerivative (fun z => vector D (initialData D δ hδ (a • ξ) hs) (t,z))
         k D.m₀ Y (D.FInv.field t (Y x)) x := by
-  have hq := (((forcing D).vectorField (initialData D δ hδ (a • ξ) hs)).raw_smooth t).differentiable
-    (by simp)
   have he := (graph_vector_hasFDerivAt
     (fun z => vector D (initialData D δ hδ (a • ξ) hs) (t,z))
-    k hk D.m₀ Y _ x hY (hq _)).fderiv
+    k hk D.m₀ Y _ x hY (((((forcing D).vectorField (initialData D δ hδ (a • ξ) hs)).raw_smooth t).differentiable
+        (by simp)) _)).fderiv
   rw [angular_fderiv D δ hδ ξ hs] at he
   convert! he using 1
   apply congrArg (fun V : Space →L[ℝ] Space => V + _)
@@ -83,6 +82,10 @@ theorem global_gradient (a k : ℝ) (hk : k ≠ 0)
   rw [mul_comm]
   rfl
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem global_gradient_bound (a k : ℝ) (hk : 0 < k)
     (R A C : ℝ) (hR : 0 ≤ R) (hA : 0 ≤ A) (_hC : 0 ≤ C)
     (hG : ((forcing D).vectorField (initialData D δ hδ (a • ξ) hs)).WordBound 6 R A 0)
@@ -96,18 +99,17 @@ theorem global_gradient_bound (a k : ℝ) (hk : 0 < k)
   rw [global_gradient D δ hδ ξ hs a k hk.ne' t Y x hY,add_sub_cancel_left]
   have hd := hG.raw_fderiv_le (by norm_num) t (graphMap k D.m₀ (Y x))
   simp only [majorant,Nat.add_zero,Nat.factorial_one,Nat.cast_one,pow_one,one_pow,mul_one] at hd
-  have hn := slowGraphDerivative_norm_le
-    (fun z => vector D (initialData D δ hδ (a • ξ) hs) (t,z))
-    k D.m₀ Y (D.FInv.field t (Y x)) x
   have hb := sobolevEmbeddingConstant_nonneg period 3
   calc
     _ ≤ |k⁻¹| * ‖fderiv ℝ (fun z => vector D
           (initialData D δ hδ (a • ξ) hs) (t,z)) (graphMap k D.m₀ (Y x))‖ *
-        ‖D.FInv.field t (Y x)‖ := hn
+        ‖D.FInv.field t (Y x)‖ := (slowGraphDerivative_norm_le
+            (fun z => vector D (initialData D δ hδ (a • ξ) hs) (t,z))
+            k D.m₀ Y (D.FInv.field t (Y x)) x)
     _ ≤ |k⁻¹| * (‖coordinateEquiv.symm.toContinuousLinearMap‖*
         (sobolevEmbeddingConstant period 3*A*R)) * C :=
       mul_le_mul (mul_le_mul_of_nonneg_left hd (abs_nonneg _)) hJ (norm_nonneg _) (by positivity)
-    _ = _ := by rw [abs_of_pos (inv_pos.mpr hk)]; ring
+    _ = _ := by rw [abs_of_pos (inv_pos.2 hk)]; ring
 
 def pressureCoefficient (a : ℝ) (t : Icc (0 : ℝ) D.T) (x : Space) : ℝ :=
   -(2*a*⟪D.normal.field t x,D.M.field t x (canonicalVelocity D ξ t x)⟫_ℝ)/
@@ -130,8 +132,7 @@ theorem scalar_deriv_hasDerivAt (a : ℝ) (t : Icc (0 : ℝ) D.T) (x : Space) (�
     HasDerivAt
       (deriv (fun s => scalar D (initialData D δ hδ (a • ξ) hs) (t,(x,s))))
       (pressureCoefficient D ξ a t x * deriv (profile δ) θ) θ := by
-  have he := funext (scalar_deriv D δ hδ ξ hs a t x)
-  rw [he]
+  rw [(funext (scalar_deriv D δ hδ ξ hs a t x))]
   exact ((profile_contDiff δ hδ).differentiable (by simp) θ).hasDerivAt.const_mul _
 
 theorem scalar_second_deriv (a : ℝ) (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :

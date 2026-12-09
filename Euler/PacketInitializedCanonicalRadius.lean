@@ -8,6 +8,7 @@ public import Init.Data.Zero
 public import Init.Grind.Cases
 public import Init.Grind.Tactics
 public import Init.Prelude
+open EulerTransversePacketPrimary
 
 @[expose] public section
 
@@ -31,12 +32,12 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (NB : EulerTransversePacketJoin.NormalBudget D 6 L.R)
   (BC : CoefficientBudget C) (δ : ℝ) (ξ : U)
 
-abbrev primaryRadiusBudget := EulerTransversePacketPrimary.enlargeForPrimary L (wordRadius (Fin 4) δ)
+abbrev primaryRadiusBudget := enlargeForPrimary L (wordRadius (Fin 4) δ)
 
 abbrev primaryRadiusNormal := NB.enlargeRadius (primaryRadiusBudget L δ).R
-  (EulerTransversePacketPrimary.le_requiredRadius L _)
+  (le_requiredRadius L _)
 
-abbrev primaryRadiusPrimary := EulerTransversePacketPrimary.requiredBudget L (wordRadius (Fin 4) δ)
+abbrev primaryRadiusPrimary := requiredBudget L (wordRadius (Fin 4) δ)
 
 def initializedRadius : ℝ :=
   max (EulerPacketCommonRadius.commonRadius LM (primaryRadiusBudget L δ) (primaryRadiusNormal L NB δ) BC)
@@ -58,7 +59,7 @@ def initializedJoinedBudget : EulerTransversePacketJoin.Budget D τ hτ hτT B (
   (primaryRadiusBudget L δ).enlargeRadius (initializedRadius LM L NB BC δ ξ)
     (primary_le_initializedRadius LM L NB BC δ ξ)
 
-theorem initializedPrimaryBudget : EulerTransversePacketPrimary.Budget
+theorem initializedPrimaryBudget : Budget
     (initializedJoinedBudget LM L NB BC δ ξ) :=
   (primaryRadiusPrimary L δ).enlargeRadius (initializedRadius LM L NB BC δ ξ)
     (primary_le_initializedRadius LM L NB BC δ ξ)
@@ -84,20 +85,18 @@ theorem initializedRadius_guards :
     EulerTransversePacketJoin.Budget.GradeGuards (P := period)
       (initializedJoinedBudget LM L NB BC δ ξ) (initializedNormalBudget LM L NB BC δ ξ) ∧
     EulerMeanPacketProvider.Budget.GradeGuards (initializedMeanBudget LM L NB BC δ ξ) ∧
-    EulerTransversePacketPrimary.Budget.GradeGuards (P := period)
+    Budget.GradeGuards (P := period)
       (initializedPrimaryBudget LM L NB BC δ ξ) (initializedNormalBudget LM L NB BC δ ξ)
       (wordCost (Fin 4) 6 δ*‖ξ‖) ∧
     wordRadius (Fin 4) δ ≤ initializedRadius LM L NB BC δ ξ ∧
     BC.termCost ≤ initializedRadius LM L NB BC δ ξ ∧
     sobolevCoefficientRadius (Fin 4) BC.Rc ≤ initializedRadius LM L NB BC δ ξ := by
-  have hc := EulerPacketCommonRadius.commonRadius_guards LM (primaryRadiusBudget L δ)
-    (primaryRadiusNormal L NB δ) BC (initializedRadius LM L NB BC δ ξ) (le_max_left _ _)
-  have hp := (primaryRadiusPrimary L δ).gradeRadius_guards (primaryRadiusNormal L NB δ)
-    (wordCost (Fin 4) 6 δ*‖ξ‖) (mul_nonneg (wordCost_nonneg 6 δ) (norm_nonneg ξ))
-    (initializedRadius LM L NB BC δ ξ) (le_max_right _ _)
-  obtain ⟨hm,hl,wm,wl,hcost,hrc⟩ := hc
-  obtain ⟨hl',wp⟩ := hp
-  exact ⟨wl,wm,wp,(EulerTransversePacketPrimary.extra_le_requiredRadius L _).trans
-    (primary_le_initializedRadius LM L NB BC δ ξ),hcost,hrc⟩
+  obtain ⟨hm,hl,wm,wl,hA,hrc⟩ := (EulerPacketCommonRadius.commonRadius_guards LM (primaryRadiusBudget L δ)
+      (primaryRadiusNormal L NB δ) BC (initializedRadius LM L NB BC δ ξ) (le_max_left _ _))
+  obtain ⟨hl',wp⟩ := ((primaryRadiusPrimary L δ).gradeRadius_guards (primaryRadiusNormal L NB δ)
+      (wordCost (Fin 4) 6 δ*‖ξ‖) (mul_nonneg (wordCost_nonneg 6 δ) (norm_nonneg ξ))
+      (initializedRadius LM L NB BC δ ξ) (le_max_right _ _))
+  exact ⟨wl,wm,wp,(extra_le_requiredRadius L _).trans
+    (primary_le_initializedRadius LM L NB BC δ ξ),hA,hrc⟩
 
 end EulerPacketTerminalDatum

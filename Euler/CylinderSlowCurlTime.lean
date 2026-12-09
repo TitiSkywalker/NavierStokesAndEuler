@@ -34,16 +34,16 @@ variable (P : ℝ) [Fact (0 < P)] (T : ℝ) (hT : 0 ≤ T)
   (hG : ContDiff ℝ ∞ (translateCoefficientPath G))
   (hG₁ : ContDiff ℝ ∞ (translateCoefficientPath G₁))
   (p f : C(Icc (0 : ℝ) T,LiftL2 P))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-  (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a f))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+  (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f))
 
 def derivative : C(Icc (0 : ℝ) T,LiftL2 P) := path P G₁ p + path P G f
 
 include hG hG₁ hp hf in
 theorem derivative_orbit :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (derivative P T G G₁ p f)) := by
-  simp only [derivative, map_add]
-  exact (path_orbit P G₁ hG₁ p hp).add (path_orbit P G hG f hf)
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (derivative P T G G₁ p f)) := by
+  simp [derivative, map_add]
+  apply (path_orbit P G₁ hG₁ p hp).add (path_orbit P G hG f hf)
 
 local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CylinderSlowCurlTime : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
 local instance instNormedSpaceRealContinuousLinearMapIdSpace_CylinderSlowCurlTime : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
@@ -51,51 +51,49 @@ local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLin
 local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_CylinderSlowCurlTime : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
 variable
-  (hGt : ∀ t ∈ Icc (0 : ℝ) T, ∀ y : Space,
-    HasDerivWithinAt (fun r => extendPath T hT G r y)
+  (hGt : ∀ t ∈ Icc (0 : ℝ) T, ∀ y,
+    HasDerivWithinAt (extendPath T hT G · y)
       (extendPath T hT G₁ t y) (Icc (0 : ℝ) T) t)
-  (hd : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
+  (hd : ∀ t, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
 
 include hp hf hGt hd in
-theorem path_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
+theorem path_hasDerivWithinAt t :
     HasDerivWithinAt (extendPath T hT (path P G p))
       (derivative P T G G₁ p f t) (Icc (0 : ℝ) T) t := by
-  have hcoeff (i : Fin 3) (r : ℝ) (hr : r ∈ Icc (0 : ℝ) T) (y : Space) :
-      HasDerivWithinAt (fun s => extendPath T hT (curlCoefficientPath i G) s y)
-        (extendPath T hT (curlCoefficientPath i G₁) r y) (Icc (0 : ℝ) T) r :=
-    (curlCoefficient i).hasFDerivAt.comp_hasDerivWithinAt r (hGt r hr y)
-  have hterm (i : Fin 3) : HasDerivWithinAt (extendPath T hT (term P G p i))
+  have hA (i : Fin 3) : HasDerivWithinAt (extendPath T hT (term P G p i))
       (term P G₁ p i t + term P G f i t) (Icc (0 : ℝ) T) t :=
     fullProduct_hasDerivWithinAt P T hT (curlCoefficientPath i G) (curlCoefficientPath i G₁)
-      (hcoeff i) (derivativePath P p i.succ) (derivativePath P f i.succ)
-      (wordPath_hasDerivWithinAt P T hT p f hp hf hd (fun _ : Fin 1 => i.succ)) t
-  have h := HasDerivWithinAt.fun_sum (u := Finset.univ) (fun i _ => hterm i)
-  convert h using 1 <;> try rfl
+      ((fun i r hr y ↦ ((curlCoefficient i).hasFDerivAt.comp_hasDerivWithinAt r (hGt r hr y) : HasDerivWithinAt (extendPath T hT (curlCoefficientPath i G) · y)
+        (extendPath T hT (curlCoefficientPath i G₁) r y) (Icc (0 : ℝ) T) r)) i) (derivativePath P p i.succ) (derivativePath P f i.succ)
+      (wordPath_hasDerivWithinAt P T hT p f hp hf hd (fun _ => i.succ)) t
+  convert (HasDerivWithinAt.fun_sum (u := Finset.univ) (fun i _ => hA i)) using 1
+  · rfl
+  · rfl
+  · rfl
   simp [derivative, path, Finset.sum_add_distrib]
 
 include hG hG₁ hp hf in
 /-- The true curl time derivative retains the same radius and one spatial shift. -/
-theorem derivative_block_bound (q : ℕ) (Rc C R D : ℝ)
+theorem derivative_block_bound q Rc C R D
     (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hR : sobolevCoefficientRadius (Fin 4) Rc ≤ R)
     (hbG : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath G) a‖ ≤ C*majorant Rc 0 n)
     (hbG₁ : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath G₁) a‖ ≤ C*majorant Rc 0 n)
-    (d : ℕ)
-    (hbp : ∀ n, block standardDirection q (fun a : LiftTangent => pathTranslate P a p) n 0 ≤
+    d
+    (hbp : ∀ n, block standardDirection q (fun a => pathTranslate P a p) n 0 ≤
       D*majorant R d n)
-    (hbf : ∀ n, block standardDirection q (fun a : LiftTangent => pathTranslate P a f) n 0 ≤
-      D*majorant R d n) (n : ℕ) :
-    block standardDirection q (fun a : LiftTangent => pathTranslate P a (derivative P T G G₁ p f)) n 0 ≤
+    (hbf : ∀ n, block standardDirection q (fun a => pathTranslate P a f) n 0 ≤
+      D*majorant R d n) n :
+    block standardDirection q (fun a => pathTranslate P a (derivative P T G G₁ p f)) n 0 ≤
       (18*sobolevCoefficientAmplitude (Fin 4) q Rc C*D)*majorant R (d+1) n := by
-  have he : (fun a : LiftTangent => pathTranslate P a (derivative P T G G₁ p f)) =
-      (fun a : LiftTangent => pathTranslate P a (path P G₁ p)) +
-        (fun a : LiftTangent => pathTranslate P a (path P G f)) := by
-    funext a
-    exact map_add (pathTranslate P a) _ _
-  rw [he]
+  rw [(show (fun a => pathTranslate P a (derivative P T G G₁ p f)) =
+      (fun a => pathTranslate P a (path P G₁ p)) +
+        (fun a => pathTranslate P a (path P G f)) by
+      funext a
+      apply map_add (pathTranslate P a) _ _)]
   calc
-    _ ≤ block standardDirection q (fun a : LiftTangent => pathTranslate P a (path P G₁ p)) n 0 +
-        block standardDirection q (fun a : LiftTangent => pathTranslate P a (path P G f)) n 0 :=
+    _ ≤ block standardDirection q (fun a => pathTranslate P a (path P G₁ p)) n 0 +
+        block standardDirection q (fun a => pathTranslate P a (path P G f)) n 0 :=
       block_add_le standardDirection q _ _ (path_orbit P G₁ hG₁ p hp) (path_orbit P G hG f hf) n 0
     _ ≤ (9*sobolevCoefficientAmplitude (Fin 4) q Rc C*D)*majorant R (d+1) n +
         (9*sobolevCoefficientAmplitude (Fin 4) q Rc C*D)*majorant R (d+1) n :=

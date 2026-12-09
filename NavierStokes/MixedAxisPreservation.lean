@@ -47,39 +47,32 @@ universe u
 
 /-! ## Actual copy sums vanish near the axis -/
 
-theorem copy_sum_zero_germ {H : ℕ} {K : Type*}
-    {f : PhysicalCopyBounds.CopyFamily H K} {a b h r0 Z : ℝ} {gap : ℕ}
+theorem copy_sum_zero_germ {H} {K}
+    {f : PhysicalCopyBounds.CopyFamily H K} {a b h r0 Z} {gap}
     (hf : LocalPhysicalCopyBounds.SupportData f a b h r0 Z gap)
-    (ha : 0 < a) (hh : 0 < h) (hh1 : h < 1 / 2) {w : SpaceTime}
+    (ha : 0 < a) (hh : 0 < h) (hh1 : h < 1 / 2) {w}
     (hw : w ∈ PhysicalWaveSum.preterminal)
     (haxis : PhysicalGraphBounds.radialProjection w = 0) :
     f.sum a h r0 =ᶠ[𝓝 w] fun _ => 0 := by
-  classical
-  obtain ⟨s, _, hsum⟩ := hf.sum_locally_finite hh hh1 hw
-  have hz (I : PhysicalWaveSum.WaveIndex H) :
-      f.periodized a h r0 I =ᶠ[𝓝 w] fun _ => 0 := by
-    apply hf.periodized_zero_off_annulus I
-    intro hm
-    apply PhysicalGraphBounds.annulus_axisFree ha hm
-    simp only [PhysicalGraphBounds.scaledRadial, _root_.smul_apply,
-      haxis, smul_zero]
-  have hfinite : ∀ᶠ y in 𝓝 w, ∀ I ∈ s, f.periodized a h r0 I y = 0 :=
-    (eventually_all_finset s).2 (fun I _ => hz I)
-  filter_upwards [hsum, hfinite] with y hy hzero
+  obtain ⟨s, _, hB⟩ := hf.sum_locally_finite hh hh1 hw
+  filter_upwards [hB, ((eventually_all_finset s).2 (fun I _ => (fun I ↦ show f.periodized a h r0 I =ᶠ[𝓝 w] fun _ => 0 by
+      apply hf.periodized_zero_off_annulus I
+      intro hm
+      apply PhysicalGraphBounds.annulus_axisFree ha hm
+      simp [PhysicalGraphBounds.scaledRadial, _root_.smul_apply,
+        haxis, smul_zero]) I) : ∀ᶠ y in 𝓝 w, ∀ I ∈ s, f.periodized a h r0 I y = 0)] with y hy hA
   rw [hy]
-  exact Finset.sum_eq_zero hzero
+  exact Finset.sum_eq_zero hA
 
-theorem copy_vector_zero_germ {H : ℕ} {K : Type*}
-    {f : Fin 3 → PhysicalCopyBounds.CopyFamily H K} {a b h r0 Z : ℝ} {gap : ℕ}
+theorem copy_vector_zero_germ {H} {K}
+    {f : Fin 3 → PhysicalCopyBounds.CopyFamily H K} {a b h r0 Z} {gap}
     (hf : ∀ i, LocalPhysicalCopyBounds.SupportData (f i) a b h r0 Z gap)
-    (ha : 0 < a) (hh : 0 < h) (hh1 : h < 1 / 2) {w : SpaceTime}
+    (ha : 0 < a) (hh : 0 < h) (hh1 : h < 1 / 2) {w}
     (hw : w ∈ PhysicalWaveSum.preterminal)
     (haxis : PhysicalGraphBounds.radialProjection w = 0) :
     PhysicalCopyBounds.vectorSum f a h r0 =ᶠ[𝓝 w] fun _ => 0 := by
-  have hz : ∀ᶠ y in 𝓝 w, ∀ i : Fin 3, (f i).sum a h r0 y = 0 :=
-    (Filter.eventually_all).2 (fun i => copy_sum_zero_germ (hf i) ha hh hh1 hw haxis)
-  filter_upwards [hz] with y hy
-  simp only [PhysicalCopyBounds.vectorSum, hy, map_zero, Finset.sum_const_zero]
+  filter_upwards [((eventually_all).2 (fun i => copy_sum_zero_germ (hf i) ha hh hh1 hw haxis) : ∀ᶠ y in 𝓝 w, ∀ i, (f i).sum a h r0 y = 0)] with y hy
+  simp [PhysicalCopyBounds.vectorSum, hy, map_zero, Finset.sum_const_zero]
 
 /-- Primitive data for one actual vector-valued copy sum.  Support cells
 retain the genuine locally finite meaning of the copy periodization. -/
@@ -100,8 +93,8 @@ structure CopyPotential (h : ℝ) where
 noncomputable def CopyPotential.field {h : ℝ} (p : CopyPotential.{u} h) : VelocityField :=
   PhysicalCopyBounds.vectorSum p.family p.inner h p.width
 
-theorem CopyPotential.zero_germ {h : ℝ} (p : CopyPotential.{u} h)
-    (hh : 0 < h) (hh1 : h < 1 / 2) {w : SpaceTime}
+theorem CopyPotential.zero_germ {h} (p : CopyPotential.{u} h)
+    (hh : 0 < h) (hh1 : h < 1 / 2) {w}
     (hw : w ∈ PhysicalWaveSum.preterminal)
     (haxis : PhysicalGraphBounds.radialProjection w = 0) :
     p.field =ᶠ[𝓝 w] fun _ => 0 :=
@@ -135,21 +128,17 @@ noncomputable def AngularSupport.ofAngularData {U : Set DirectAngularDiagonal.Sl
   inner_pos _ hw := D.inner_pos _ (hΩ hw)
   vanishes w hw hr := D.vanishes _ (hΩ hw) (DirectAngularDiagonal.radius_nonneg w) hr
 
-theorem AngularSupport.zero_germ {Ω : Set SpaceTime} (D : AngularSupport Ω)
-    (hΩ : IsOpen Ω) {w : SpaceTime} (hw : w ∈ Ω)
+theorem AngularSupport.zero_germ {Ω} (D : AngularSupport Ω)
+    (hΩ : IsOpen Ω) {w} (hw : w ∈ Ω)
     (haxis : DirectAngularDiagonal.radius w = 0) :
     D.field =ᶠ[𝓝 w] fun _ => 0 := by
-  have hi := D.inner_continuous.continuousAt (hΩ.mem_nhds hw)
-  have hlt : DirectAngularDiagonal.radius w < D.inner (DirectAngularDiagonal.slowPoint w) :=
-    haxis ▸ D.inner_pos w hw
   filter_upwards [hΩ.mem_nhds hw,
-    (DirectAngularDiagonal.radius_continuous.continuousAt.sub hi).eventually
-      (gt_mem_nhds (sub_neg.mpr hlt))] with y hy hsmall
-  have hz := D.vanishes y hy (sub_neg.mp hsmall)
-  simp only [AngularSupport.field, DirectAngularDiagonal.angularField, hz,
+    (DirectAngularDiagonal.radius_continuous.continuousAt.sub (D.inner_continuous.continuousAt (hΩ.mem_nhds hw))).eventually
+      (gt_mem_nhds (sub_neg.2 (haxis ▸ D.inner_pos w hw : DirectAngularDiagonal.radius w < D.inner (DirectAngularDiagonal.slowPoint w))))] with y hy hA
+  simp [field, DirectAngularDiagonal.angularField, (D.vanishes y hy (sub_neg.1 hA)),
     mul_zero, zero_smul, add_zero]
 
-theorem radius_zero_of_axis {w : SpaceTime}
+theorem radius_zero_of_axis {w}
     (haxis : PhysicalGraphBounds.radialProjection w = 0) :
     DirectAngularDiagonal.radius w = 0 := by
   simp [DirectAngularDiagonal.radius, haxis, PolarCharts.radius]
@@ -165,28 +154,22 @@ structure PotentialStage (h : ℝ) (Ω : Set SpaceTime) where
 
 noncomputable def PotentialStage.field {h : ℝ} {Ω : Set SpaceTime}
     (p : PotentialStage.{u} h Ω) : VelocityField :=
-  fun w => (∑ i : Fin p.waveCount, (p.waves i).field w) +
-    ∑ i : Fin p.streamCount, (p.streams i).field w
+  fun w => (∑ i, (p.waves i).field w) +
+    ∑ i, (p.streams i).field w
 
-theorem PotentialStage.zero_germ {h : ℝ} {Ω : Set SpaceTime}
+theorem PotentialStage.zero_germ {h} {Ω}
     (p : PotentialStage.{u} h Ω) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hΩ : IsOpen Ω) {w : SpaceTime} (hw : w ∈ Ω)
+    (hΩ : IsOpen Ω) {w} (hw : w ∈ Ω)
     (ht : w ∈ PhysicalWaveSum.preterminal)
     (haxis : PhysicalGraphBounds.radialProjection w = 0) :
     p.field =ᶠ[𝓝 w] fun _ => 0 := by
-  have hcopy : ∀ᶠ y in 𝓝 w, ∀ i : Fin p.waveCount, (p.waves i).field y = 0 :=
-    (Filter.eventually_all).2 (fun i => (p.waves i).zero_germ hh hh1 ht haxis)
-  have hstream : ∀ᶠ y in 𝓝 w, ∀ i : Fin p.streamCount, (p.streams i).field y = 0 :=
-    (Filter.eventually_all).2 (fun i => (p.streams i).zero_germ hΩ hw (radius_zero_of_axis haxis))
-  filter_upwards [hcopy, hstream] with y hy hs
-  simp only [PotentialStage.field, hy, hs, Finset.sum_const_zero, add_zero]
+  filter_upwards [((eventually_all).2 (fun i => (p.waves i).zero_germ hh hh1 ht haxis) : ∀ᶠ y in 𝓝 w, ∀ i, (p.waves i).field y = 0), ((eventually_all).2 (fun i => (p.streams i).zero_germ hΩ hw (radius_zero_of_axis haxis)) : ∀ᶠ y in 𝓝 w, ∀ i, (p.streams i).field y = 0)] with y hy hs
+  simp [field, hy, hs, Finset.sum_const_zero, add_zero]
 
 /-! ## The actual two diagonal sums -/
 
-theorem radialProjection_origin (t : ℝ) :
-    PhysicalGraphBounds.radialProjection (t, (0 : Space)) = 0 := by
-  simp only [PhysicalGraphBounds.radialProjection_apply]
-  rfl
+theorem radialProjection_origin t :
+    PhysicalGraphBounds.radialProjection (t, (0 : Space)) = 0 := by aesop
 
 /-! ## Finite initialization stays in stage zero -/
 
@@ -195,16 +178,16 @@ theorem radialProjection_origin (t : ℝ) :
 noncomputable def localDomain (h qbig : ℝ) : Set SpaceTime :=
   {w | w.1 < 1 ∧ PhysicalWaveSum.physicalQ h w < qbig}
 
-theorem localDomain_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (qbig : ℝ) :
+theorem localDomain_open {h} (hh : 0 < h) (hh1 : h < 1 / 2) qbig :
     IsOpen (localDomain h qbig) := by
-  apply isOpen_iff_mem_nhds.mpr
+  apply isOpen_iff_mem_nhds.2
   intro w hw
-  exact Filter.inter_mem (PhysicalWaveSum.preterminal_open.mem_nhds hw.1)
+  exact inter_mem (PhysicalWaveSum.preterminal_open.mem_nhds hw.1)
     ((PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw.1).continuousAt (gt_mem_nhds hw.2))
 
-theorem origin_eventually_localDomain {h qbig : ℝ}
+theorem origin_eventually_localDomain {h qbig}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hqbig : 0 < qbig) :
-    ∀ᶠ t : ℝ in 𝓝[<] 1, (t, (0 : Space)) ∈ localDomain h qbig := by
+    ∀ᶠ t in 𝓝[<] 1, (t, (0 : Space)) ∈ localDomain h qbig := by
   filter_upwards [self_mem_nhdsWithin (a := (1 : ℝ)) (s := Iio 1),
     (AxisPreservation.physicalQ_origin_tendsto hh hh1).eventually (gt_mem_nhds hqbig)] with t ht hq
   exact ⟨ht, hq⟩

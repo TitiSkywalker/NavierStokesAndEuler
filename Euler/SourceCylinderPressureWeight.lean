@@ -46,14 +46,14 @@ theorem sourceResidual_weight :
       (g t • f t - (2 : ℝ) • fullOperatorMap P (M.field t) (g t • v t)) =
     g t • fullOperatorMap P (normalFunctional m cm hcm hm t)
       (f t - (2 : ℝ) • fullOperatorMap P (M.field t) (v t))
-  simp only [map_sub, map_smul, smul_sub, smul_smul]
+  simp [map_sub, map_smul, smul_sub, smul_smul]
   rw [mul_comm (2 : ℝ) (g t)]
 
 theorem sourcePressure_weight :
     sourcePressure P M m cm hcm hm (weight g f) (weight g v) =
       weight g (sourcePressure P M m cm hcm hm f v) := by
   unfold sourcePressure
-  rw [sourceResidual_weight]
+  simp only [sourceResidual_weight]
   apply ContinuousMap.ext
   intro t
   exact (primitive P).map_smul (g t) (sourceResidual P M m cm hcm hm f v t)

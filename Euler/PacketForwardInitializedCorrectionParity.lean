@@ -34,8 +34,8 @@ theorem forwardInitializedCorrectionParityData (eM : EulerMeanPacketProvider.Eve
     (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
     (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
     (hDM : ∀ t x, D.M.field t (-x) = D.M.field t x)
-      (Cagree : SourceCoefficientAgreement M D) (N : ℕ) (hN : 1 ≤ N)
-    (k : ℝ) (hk : 4 ≤ k) :
+      Cagree N hN
+    k hk :
     EulerCorrectionAssembly.ParityData period
       (forwardInitializedCorrectionData M D hTime δ hδ ξ hs α Cagree N hN k hk) := by
   refine {

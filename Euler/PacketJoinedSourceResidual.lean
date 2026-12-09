@@ -45,14 +45,14 @@ include hT in
 theorem joinedSource_residual_tail
     (hprimary : ProfileRegularity P M.T M.T_pos.le D.support
       (primaryProfile (joinedSourceOperators P M D τ hτ hτT B) A π))
-    (hπ : ∀ t : Icc (0 : ℝ) M.T, ContDiff ℝ ∞ (fun y : Space × ℝ => π (t,y)))
+    (hπ : ∀ t : Icc (0 : ℝ) M.T, ContDiff ℝ ∞ (fun y => π (t,y)))
     (htan : ∀ (t : Icc (0 : ℝ) M.T) x θ, inner ℝ (D.normalField (t,(x,θ))) (A (t,(x,θ))) = 0)
     (hprimaryEquation : ∀ (t : Icc (0 : ℝ) M.T) x θ,
       linearPart (D.strain (t,(x,θ))) (slicedJet (Icc (0 : ℝ) M.T) A (t,(x,θ))) +
         fastPressure (D.normalField (t,(x,θ))) (pressureJet π (t,(x,θ))) = 0)
     (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (κ : ℝ) (hκ : κ ≠ 0)
-    (t : Icc (0 : ℝ) M.T) (x : Space) (θ : ℝ) :
+    N (hN : 1 ≤ N) κ (hκ : κ ≠ 0)
+    (t : Icc (0 : ℝ) M.T) x θ :
     slicedMomentumResidual (Icc (0 : ℝ) M.T) κ
         ((joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(x,θ)))
         ((joinedSourceOperators P M D τ hτ hτT B).strain (t,(x,θ)))

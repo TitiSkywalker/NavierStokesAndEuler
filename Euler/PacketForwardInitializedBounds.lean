@@ -59,7 +59,7 @@ variable
 
 include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem forwardInitializedPacket_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedPacket_normalized_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     ((forwardInitializedPacketField M D hTime δ hδ ξ hs α N k⁻¹).smul k).WordBound
       6 (4*L.R) (BC.multiplierCost*(fixedVelocityGradeCost L.R S.H0 1+
@@ -69,7 +69,7 @@ theorem forwardInitializedPacket_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k : 
     (forwardInitialized_primary_budget M D hTime δ hδ ξ hs α L NB hδ1 hα hR WP S hgrowth)
     N hN k hk hbase
 
-theorem forwardInitializedPacket_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedPacket_normal_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (((forwardInitializedPacketField M D hTime δ hδ ξ hs α N k⁻¹).smul k).map
       (normalComponentMap D.m₀)).WordBound 6 (4*L.R)
@@ -79,8 +79,8 @@ theorem forwardInitializedPacket_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ)
     (forwardInitialized_primary_budget M D hTime δ hδ ξ hs α L NB hδ1 hα hR WP S hgrowth)
     N hN k hk hbase
 
-theorem forwardInitializedResidual_normalized_bound (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedResidual_normalized_bound Cagree
+    N hN k X (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ)) (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ)) :
     (((sourceCoefficientData period M D (InitialData.zero period D) hTime).inverse.multiply

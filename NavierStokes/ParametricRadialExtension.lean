@@ -24,6 +24,7 @@ public import Init.SizeOf
 public import Init.Tactics
 public import Std.Data.DTreeMap.Internal.Balancing
 public import Mathlib.Topology.MetricSpace.Thickening
+open Real
 
 @[expose] public section
 
@@ -51,8 +52,7 @@ abbrev Plane := ℝ × ℝ
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
+private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by aesop
 
 /-- The same window can be used for every order and every field component. -/
 structure ParameterWindow (S : Set ℝ) where
@@ -62,20 +62,20 @@ structure ParameterWindow (S : Set ℝ) where
   inner_lt_outer : inner < outer
   outer_subset : Ioo (-outer) outer ⊆ S
 
-theorem exists_parameterWindow {S : Set ℝ} (hS : IsOpen S)
+theorem exists_parameterWindow {S} (hS : IsOpen S)
     (hI : Icc (-1 : ℝ) 1 ⊆ S) : Nonempty (ParameterWindow S) := by
-  obtain ⟨δ, hδ, hsub⟩ := isCompact_Icc.exists_thickening_subset_open hS hI
+  obtain ⟨δ, hδ, hA⟩ := isCompact_Icc.exists_thickening_subset_open hS hI
   refine ⟨⟨1 + δ / 4, 1 + δ / 2, by linarith, by linarith, ?_⟩⟩
   intro y hy
-  apply hsub
-  apply Metric.mem_thickening_iff.mpr
+  apply hA
+  apply mem_thickening_iff.2
   by_cases hl : y < -1
   · refine ⟨-1, by norm_num, ?_⟩
-    rw [Real.dist_eq, abs_of_neg (by linarith : y - -1 < 0)]
+    rw [dist_eq, abs_of_neg (by linarith : y - -1 < 0)]
     linarith [hy.1]
   · by_cases hr : 1 < y
     · refine ⟨1, by norm_num, ?_⟩
-      rw [Real.dist_eq, abs_of_pos (by linarith : 0 < y - 1)]
+      rw [dist_eq, abs_of_pos (by linarith : 0 < y - 1)]
       linarith [hy.2]
     · exact ⟨y, ⟨le_of_not_gt hl, le_of_not_gt hr⟩, by simpa using hδ⟩
 
@@ -89,7 +89,6 @@ open scoped Topology ContDiff
 variable {S : Set ℝ} (w : ParameterWindow S)
 
 theorem inner_pos : 0 < w.inner := zero_lt_one.trans w.one_lt_inner
-theorem outer_pos : 0 < w.outer := w.inner_pos.trans w.inner_lt_outer
 
 noncomputable def bump : ContDiffBump (0 : ℝ) where
   rIn := w.inner
@@ -102,38 +101,32 @@ noncomputable def parameterMap (eta : ℝ) : ℝ := w.bump eta * eta
 theorem parameterMap_contDiff : ContDiff ℝ ∞ w.parameterMap :=
   w.bump.contDiff.mul contDiff_id
 
-theorem bump_one {eta : ℝ} (heta : |eta| ≤ w.inner) : w.bump eta = 1 := by
-  apply w.bump.one_of_mem_closedBall
-  simpa only [mem_closedBall, dist_zero_right, Real.norm_eq_abs, bump] using heta
+theorem bump_one {eta} (heta : |eta| ≤ w.inner) : w.bump eta = 1 := by grind [mem_closedBall, dist_zero_right, norm_eq_abs, bump, w.bump.one_of_mem_closedBall]
 
-theorem bump_zero {eta : ℝ} (heta : w.outer ≤ |eta|) : w.bump eta = 0 := by
-  apply w.bump.zero_of_le_dist
-  simpa only [dist_zero_right, Real.norm_eq_abs, bump] using heta
+theorem bump_zero {eta} (heta : w.outer ≤ |eta|) : w.bump eta = 0 := by grind [dist_zero_right, norm_eq_abs, bump, w.bump.zero_of_le_dist]
 
-theorem parameterMap_eq {eta : ℝ} (heta : |eta| ≤ w.inner) :
+theorem parameterMap_eq {eta} (heta : |eta| ≤ w.inner) :
     w.parameterMap eta = eta := by
-  simp only [parameterMap, w.bump_one heta, one_mul]
+  simp [parameterMap, w.bump_one heta, one_mul]
 
-theorem parameterMap_mem (eta : ℝ) : w.parameterMap eta ∈ S := by
+theorem parameterMap_mem eta : w.parameterMap eta ∈ S := by
   apply w.outer_subset
-  apply abs_lt.mp
-  by_cases heta : |eta| < w.outer
+  apply abs_lt.1
+  by_cases hA : |eta| < w.outer
   · calc
       |w.parameterMap eta| = w.bump eta * |eta| := by
         rw [parameterMap, abs_mul, abs_of_nonneg w.bump.nonneg]
       _ ≤ |eta| := mul_le_of_le_one_left (abs_nonneg eta) w.bump.le_one
-      _ < w.outer := heta
-  · simp only [parameterMap, w.bump_zero (le_of_not_gt heta), zero_mul, abs_zero]
-    exact w.outer_pos
+      _ < w.outer := hA
+  · simp [parameterMap, w.bump_zero (le_of_not_gt hA), zero_mul, abs_zero]
+    exact (w.inner_pos.trans w.inner_lt_outer : 0 < w.outer)
 
 theorem target_subset : Ioo (-w.inner) w.inner ⊆ S := by
-  intro eta heta
+  intro eta hA
   apply w.outer_subset
-  constructor <;> linarith [heta.1, heta.2, w.inner_lt_outer]
+  constructor <;> linarith [hA.1, hA.2, w.inner_lt_outer]
 
-theorem unit_subset : Icc (-1 : ℝ) 1 ⊆ Ioo (-w.inner) w.inner := by
-  intro eta heta
-  constructor <;> linarith [heta.1, heta.2, w.one_lt_inner]
+theorem unit_subset : Icc (-1 : ℝ) 1 ⊆ Ioo (-w.inner) w.inner := by grind [w.one_lt_inner]
 
 end ParameterWindow
 
@@ -143,30 +136,24 @@ noncomputable def regularize {S : Set ℝ} (w : ParameterWindow S)
     (F : Plane → E) (p : Plane) : E := F (p.1, w.parameterMap p.2)
 
 omit [CompleteSpace E] in
-theorem regularize_contDiff {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
+theorem regularize_contDiff {S} (w : ParameterWindow S) {F : Plane → E}
     (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S)) : ContDiff ℝ ∞ (regularize w F) :=
   hF.comp_contDiff (contDiff_fst.prodMk (w.parameterMap_contDiff.comp contDiff_snd))
-    (fun p => ⟨mem_univ _, w.parameterMap_mem p.2⟩)
+    (⟨mem_univ _, w.parameterMap_mem ·.2⟩)
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] in
-theorem regularize_even {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta)) (eta r : ℝ) :
+theorem regularize_even {S} (w : ParameterWindow S) {F : Plane → E}
+    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta)) eta r :
     regularize w F (-r, eta) = regularize w F (r, eta) :=
   he _ (w.parameterMap_mem eta) r
 
 noncomputable def descent (F : Plane → E) (p : Plane) : E :=
-  F (Real.sqrt (2 * p.1), p.2)
+  F (sqrt (2 * p.1), p.2)
 
 /-- The factor `2` is the physical convention `X = R^2 / 2`. -/
 theorem descent_contDiffOn {F : Plane → E} (hF : ContDiff ℝ ∞ F)
     (he : ∀ eta r, F (-r, eta) = F (r, eta)) :
-    ContDiffOn ℝ ∞ (descent F) (Ici 0 ×ˢ (univ : Set ℝ)) := by
-  have hs : ContDiff ℝ ∞ (fun p : Plane => F (p.2, p.1)) :=
-    hF.comp (contDiff_snd.prodMk contDiff_fst)
-  have hd := ParametricEvenDescent.contDiffOn_descend hs he
-  have hm : ContDiff ℝ ∞ (fun p : Plane => (p.2, 2 * p.1)) :=
-    contDiff_snd.prodMk (contDiff_const.mul contDiff_fst)
-  exact hd.comp hm.contDiffOn
+    ContDiffOn ℝ ∞ (descent F) (Ici 0 ×ˢ (univ : Set ℝ)) := (ParametricEvenDescent.contDiffOn_descend (hF.comp (contDiff_snd.prodMk contDiff_fst) : ContDiff ℝ ∞ (fun p : Plane => F (p.2, p.1))) he).comp (contDiff_snd.prodMk (contDiff_const.mul contDiff_fst) : ContDiff ℝ ∞ (fun p : Plane => (p.2, 2 * p.1))).contDiffOn
     (fun p hp => ⟨mem_univ _, mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hp.1⟩)
 
 /-- Embed the two-variable half-plane into the already proved joint
@@ -178,11 +165,9 @@ omit [CompleteSpace E] in
 theorem halfPlaneLift_contDiffOn {g : Plane → E}
     (hg : ContDiffOn ℝ ∞ g (Ici 0 ×ˢ (univ : Set ℝ))) :
     ContDiffOn ℝ ∞ (halfPlaneLift g) (SpacetimeGluing.past 0) := by
-  have hm : ContDiff ℝ ∞ (fun z : ProblemStatement.SpaceTime => (-z.1, z.2 0)) :=
-    contDiff_fst.neg.prodMk
+  apply hg.comp (contDiff_fst.neg.prodMk
       ((EuclideanSpace.proj (0 : Fin 3) : ProblemStatement.Space →L[ℝ] ℝ).contDiff.comp
-        contDiff_snd)
-  apply hg.comp hm.contDiffOn
+        contDiff_snd) : ContDiff ℝ ∞ (fun z : ProblemStatement.SpaceTime => (-z.1, z.2 0))).contDiffOn
   intro z hz
   constructor
   · change 0 ≤ -z.1
@@ -196,19 +181,18 @@ noncomputable def halfPlaneExtension (g : Plane → E)
     (-p.1, p.2 • ProblemStatement.coordinateVector 0)
 
 theorem halfPlaneExtension_contDiff {g : Plane → E}
-    (hg : ContDiffOn ℝ ∞ g (Ici 0 ×ˢ (univ : Set ℝ))) :
+    hg :
     ContDiff ℝ ∞ (halfPlaneExtension g hg) :=
   (SpacetimeGluing.smoothExtension_contDiff (halfPlaneLift_contDiffOn hg)).comp
     (contDiff_fst.neg.prodMk (contDiff_snd.smul contDiff_const))
 
 omit [CompleteSpace E] in
 theorem halfPlaneExtension_eq {g : Plane → E}
-    (hg : ContDiffOn ℝ ∞ g (Ici 0 ×ˢ (univ : Set ℝ))) {p : Plane} (hp : 0 ≤ p.1) :
+    hg {p} (hp : 0 ≤ p.1) :
     halfPlaneExtension g hg p = g p := by
-  have hmem : (-p.1, p.2 • ProblemStatement.coordinateVector 0) ∈
-      SpacetimeGluing.past 0 := ⟨neg_nonpos.mpr hp, mem_univ _⟩
   unfold halfPlaneExtension
-  rw [SpacetimeGluing.smoothExtension_eqOn_past (halfPlaneLift_contDiffOn hg) hmem]
+  rw [SpacetimeGluing.smoothExtension_eqOn_past (halfPlaneLift_contDiffOn hg) (⟨neg_nonpos.2 hp, mem_univ _⟩ : (-p.1, p.2 • ProblemStatement.coordinateVector 0) ∈
+      SpacetimeGluing.past 0)]
   simp [halfPlaneLift, ProblemStatement.coordinateVector]
 
 /-- The global smooth extension.  The outer parameter cutoff and the
@@ -219,53 +203,52 @@ noncomputable def extension {S : Set ℝ} (w : ParameterWindow S) (F : Plane →
   w.bump p.2 • halfPlaneExtension (descent (regularize w F))
     (descent_contDiffOn (regularize_contDiff w hF) (regularize_even w he)) p
 
-theorem extension_contDiff {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
+theorem extension_contDiff {S} w {F : Plane → E}
+    hF
     (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta)) :
     ContDiff ℝ ∞ (extension w F hF he) :=
   (w.bump.contDiff.comp contDiff_snd).smul (halfPlaneExtension_contDiff _)
 
-theorem extension_eq {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
+theorem extension_eq {S} w {F : Plane → E}
+    hF
     (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    {p : Plane} (hX : 0 ≤ p.1) (heta : |p.2| ≤ w.inner) :
-    extension w F hF he p = F (Real.sqrt (2 * p.1), p.2) := by
+    {p} (hX : 0 ≤ p.1) (heta : |p.2| ≤ w.inner) :
+    extension w F hF he p = F (sqrt (2 * p.1), p.2) := by
   rw [extension, halfPlaneExtension_eq _ hX, w.bump_one heta, one_smul]
-  simp only [descent, regularize, w.parameterMap_eq heta]
+  simp [descent, regularize, w.parameterMap_eq heta]
 
-theorem extension_zero_parameter {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
+theorem extension_zero_parameter {S} w {F : Plane → E}
+    hF
     (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    {p : Plane} (heta : w.outer ≤ |p.2|) : extension w F hF he p = 0 := by
+    {p} (heta : w.outer ≤ |p.2|) : extension w F hF he p = 0 := by
   rw [extension, w.bump_zero heta, zero_smul]
 
 /-- Exact recovery on the signed radius.  This also covers the axis. -/
-theorem extension_pullback {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
+theorem extension_pullback {S} w {F : Plane → E}
+    hF
     (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    (r : ℝ) {eta : ℝ} (heta : |eta| ≤ w.inner) :
+    r {eta} (heta : |eta| ≤ w.inner) :
     extension w F hF he (r ^ 2 / 2, eta) = F (r, eta) := by
   rw [extension_eq w hF he (by positivity) heta,
-    show 2 * (r ^ 2 / 2) = r ^ 2 by ring, Real.sqrt_sq_eq_abs]
+    show 2 * (r ^ 2 / 2) = r ^ 2 by ring, sqrt_sq_eq_abs]
   by_cases hr : 0 ≤ r
   · rw [abs_of_nonneg hr]
   · rw [abs_of_neg (lt_of_not_ge hr)]
-    exact he eta (w.outer_subset (abs_lt.mp (heta.trans_lt w.inner_lt_outer))) r
+    exact he eta (w.outer_subset (abs_lt.1 (heta.trans_lt w.inner_lt_outer))) r
 
 /-- Exterior support is inherited globally in the parameter, not only on
 the interval where exact agreement with the input is required. -/
-theorem extension_zero_exterior {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
+theorem extension_zero_exterior {S} w {F : Plane → E}
+    hF
     (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    {B : ℝ} (hB : 0 ≤ B)
+    {B} (hB : 0 ≤ B)
     (hzero : ∀ eta ∈ S, ∀ r, B ≤ r → F (r, eta) = 0)
-    {p : Plane} (hX : B ^ 2 / 2 ≤ p.1) : extension w F hF he p = 0 := by
+    {p} (hX : B ^ 2 / 2 ≤ p.1) : extension w F hF he p = 0 := by
   have hX0 : 0 ≤ p.1 := by linarith [sq_nonneg B]
-  have hsqrt : B ≤ Real.sqrt (2 * p.1) := by
-    apply (Real.le_sqrt hB (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hX0)).mpr
-    linarith
   rw [extension, halfPlaneExtension_eq _ hX0]
-  change w.bump p.2 • F (Real.sqrt (2 * p.1), w.parameterMap p.2) = 0
-  rw [hzero _ (w.parameterMap_mem p.2) _ hsqrt, smul_zero]
+  change w.bump p.2 • F (sqrt (2 * p.1), w.parameterMap p.2) = 0
+  rw [hzero _ (w.parameterMap_mem p.2) _ (show B ≤ sqrt (2 * p.1) by
+      apply (le_sqrt hB (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hX0)).2
+      linarith), smul_zero]
 
 end NavierStokes.ParametricRadialExtension

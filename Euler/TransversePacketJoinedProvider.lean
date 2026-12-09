@@ -21,6 +21,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Classical
 
 @[expose] public section
 
@@ -44,9 +45,7 @@ variable {P : ℝ} [Fact (0 < P)]
 
 /-- The genuine cylinder forcing path is determined by its prescribed raw field. -/
 theorem path_unique (G H : Forcing P D raw) : G.path = H.path := by
-  have he := G.forcingField.path_eq_of_same_raw H.forcingField
-  have hp := congrArg (projectPath P D.support D.support_measurable) he
-  simpa only [forcingField,project_include] using hp
+  simpa [forcingField,project_include] using (congrArg (projectPath P D.support D.support_measurable) (G.forcingField.path_eq_of_same_raw H.forcingField))
 
 end EulerTransversePacketProvider.Forcing
 
@@ -64,27 +63,25 @@ variable {P : ℝ} [Fact (0 < P)]
 
 theorem vector_independent_of_witness : vector τ hτ hτT B G = vector τ hτ hτT B H := by
   have hv : velocityPath τ hτ hτT B G = velocityPath τ hτ hτT B H := by
-    simpa only [one_smul] using velocityPath_eq_smul τ hτ hτT B H G 1
-      (by simpa only [one_smul] using G.path_unique H)
+    simpa [one_smul] using velocityPath_eq_smul τ hτ hτT B H G 1
+      (by simpa [one_smul] using G.path_unique H)
   funext z
   exact congrFun (pointField_eq_of_slice_eq P _ _ (velocityPath_orbit τ hτ hτT B G)
     (velocityPath_orbit τ hτ hτT B H) (D.clamp z.1) (D.clamp z.1)
-    (congrArg (fun p => p (D.clamp z.1)) hv)) (z.2.1,(z.2.2 : AddCircle P))
+    (congrArg (· (D.clamp z.1)) hv)) (z.2.1,(z.2.2 : AddCircle P))
 
 theorem scalar_independent_of_witness : scalar τ hτ hτT B G = scalar τ hτ hτT B H := by
-  have hv : velocityPath τ hτ hτT B G = velocityPath τ hτ hτT B H := by
-    simpa only [one_smul] using velocityPath_eq_smul τ hτ hτT B H G 1
-      (by simpa only [one_smul] using G.path_unique H)
-  have hp : pressurePath τ hτ hτT B G = pressurePath τ hτ hτT B H := by
-    rw [pressurePath_eq_source,pressurePath_eq_source,hv]
-    exact congrArg (fun p => sourcePressure P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-      (includePath P D.support D.support_measurable p) (velocityPath τ hτ hτT B H)) (G.path_unique H)
   funext z
   exact congrFun (scalarPointField_eq_of_slice_eq P _ _ (pressurePath_orbit τ hτ hτT B G)
     (pressurePath_orbit τ hτ hτT B H) (D.clamp z.1) (D.clamp z.1)
-    (congrArg (fun p => p (D.clamp z.1)) hp)) (z.2.1,(z.2.2 : AddCircle P))
+    (congrArg (· (D.clamp z.1)) (show pressurePath τ hτ hτT B G = pressurePath τ hτ hτT B H by
+        rw [pressurePath_eq_source,pressurePath_eq_source,(show velocityPath τ hτ hτT B G = velocityPath τ hτ hτT B H by
+            simpa [one_smul] using velocityPath_eq_smul τ hτ hτT B H G 1
+              (by simpa [one_smul] using G.path_unique H))]
+        exact congrArg (fun p => sourcePressure P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
+          (includePath P D.support D.support_measurable p) (velocityPath τ hτ hτT B H)) (G.path_unique H)))) (z.2.1,(z.2.2 : AddCircle P))
 
-theorem vector_tangent (t : Set.Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem vector_tangent (t : Icc (0 : ℝ) D.T) x θ :
     ⟪D.normalField (t,(x,θ)),vector τ hτ hτT B G (t,(x,θ))⟫_ℝ = 0 := by
   by_cases ht : (t : ℝ) ≤ τ
   · let th : Icc (0 : ℝ) τ := ⟨t,t.property.1,ht⟩
@@ -93,31 +90,29 @@ theorem vector_tangent (t : Set.Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
     change ⟪(D.initial τ hτ hτT.le).normal.field th x,
       B.field (G.initial τ hτ hτT.le) th (x,(θ : AddCircle P))⟫_ℝ = 0
     exact B.field_tangent (G.initial τ hτ hτT.le) th (x,(θ : AddCircle P))
-  · let tr : Icc τ D.T := ⟨t,(not_le.mp ht).le,t.property.2⟩
+  · let tr : Icc τ D.T := ⟨t,(not_le.1 ht).le,t.property.2⟩
     let tf : Icc (0 : ℝ) (D.tail τ hτ.le hτT).T :=
-      ⟨(t : ℝ)-τ,sub_nonneg.mpr tr.property.1,sub_le_sub_right t.property.2 τ⟩
-    have he : tailInclusion D.T τ hτ.le tf = t := by
-      apply Subtype.ext
-      change τ+((t : ℝ)-τ) = t
-      ring
-    have hm : (D.tail τ hτ.le hτT).normalField (tf,(x,θ)) = D.normalField (t,(x,θ)) := by
-      simp only [Data.normalField,Data.clamp_coe]
-      change D.normal.field (tailInclusion D.T τ hτ.le tf) x = _
-      rw [he]
-    rw [vector_right τ hτ hτT B G tr x θ,← hm]
+      ⟨(t : ℝ)-τ,sub_nonneg.2 tr.property.1,sub_le_sub_right t.property.2 τ⟩
+    rw [vector_right τ hτ hτT B G tr x θ,← (show (D.tail τ hτ.le hτT).normalField (tf,(x,θ)) = D.normalField (t,(x,θ)) by
+        simp only [Data.normalField,Data.clamp_coe]
+        change D.normal.field (tailInclusion D.T τ hτ.le tf) x = _
+        rw [(show tailInclusion D.T τ hτ.le tf = t by
+            apply Subtype.ext
+            change τ+((t : ℝ)-τ) = t
+            ring)])]
     exact (G.tail τ hτ.le hτT).vector_tangent (forwardInitial τ hτ hτT B G) tf x θ
 
 /-- The total high operator, backed by the unique genuine solution on admissible inputs. -/
 def highSolve (raw : VectorField) : VectorField × ScalarField := by
   classical
   exact if h : Nonempty (Forcing P D raw) then
-    (vector τ hτ hτT B (Classical.choice h),scalar τ hτ hτT B (Classical.choice h))
+    (vector τ hτ hτT B (choice h),scalar τ hτ hτT B (choice h))
   else (0,0)
 
 theorem highSolve_of_admissible (h : Nonempty (Forcing P D raw)) :
     highSolve (P := P) τ hτ hτT B raw =
-      (vector τ hτ hτT B (Classical.choice h),scalar τ hτ hτT B (Classical.choice h)) := by
-  simp only [highSolve,dite_eq_left h]
+      (vector τ hτ hτT B (choice h),scalar τ hτ hτT B (choice h)) := by
+  simp [highSolve,dite_eq_left h]
 
 theorem highSolve_eq : highSolve (P := P) τ hτ hτT B raw =
     (vector τ hτ hτT B G,scalar τ hτ hτT B G) := by
@@ -128,12 +123,12 @@ theorem highSolve_eq : highSolve (P := P) τ hτ hτT B raw =
 variable (h : Nonempty (Forcing P D raw))
 
 include h in
-theorem highSolve_equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem highSolve_equation (t : Icc (0 : ℝ) D.T) x θ :
     linearPart (D.strain (t,(x,θ)))
         (slicedJet (Icc (0 : ℝ) D.T) (highSolve (P := P) τ hτ hτT B raw).1 (t,(x,θ)))+
       fastPressure (D.normalField (t,(x,θ)))
         (pressureJet (highSolve (P := P) τ hτ hτT B raw).2 (t,(x,θ))) = raw (t,(x,θ)) := by
   rw [highSolve_of_admissible τ hτ hτT B h]
-  exact jet_equation τ hτ hτT B (Classical.choice h) t x θ
+  exact jet_equation τ hτ hτT B (choice h) t x θ
 
 end EulerTransversePacketJoin

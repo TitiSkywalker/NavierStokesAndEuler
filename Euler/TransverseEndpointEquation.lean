@@ -48,45 +48,37 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (H : C(Icc (0 : ℝ) T, E →L[ℝ] E))
 
 theorem rawCoordinateAcceleration_projected (hTpos : 0 < T)
-    (hd : ∀ t : Icc (0 : ℝ) T,
+    (hd : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-    (hd₁ : ∀ t : Icc (0 : ℝ) T,
+    (hd₁ : ∀ t,
       HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
     (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
-    (u : TimeLp T E)
-    (hweak : ∀ v : TimeLp T U, initialTrace T hT v = 0 →
+    u
+    (hweak : ∀ v, initialTrace T hT v = 0 →
       ⟪momentum T hT Q u, v⟫_ℝ =
         -⟪initialMomentumForcing T hT Q Q₁ H u, primitiveTimeLp T hT v⟫_ℝ)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T u t)
-    (t : Icc (0 : ℝ) T) :
+    (huRange : ∀ t, ∃ x, Q t x = initialRealPrimitive T u t)
+    t :
     gram (Q t) (rawCoordinateAcceleration T hT Q Q₁ Q₂ c hc hQ H u t) =
       (Q t).adjoint (0 - (2 : ℝ) • Q₁ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t)) := by
-  have hp := momentumPath_hasDerivWithinAt T hT Q Q₁ c hc hQ H hTpos hd u hweak huRange t
-  have hξ := initialCoordinates_hasDerivWithinAt T hT Q Q₁ c hc hQ H hTpos hd u hweak huRange t
-  have hv := coordinateVelocityPath_hasDerivWithinAt_raw T hT Q Q₁ Q₂ c hc hQ H
-    hTpos hd hd₁ u hweak huRange t
-  have hG := gramPath_hasDerivWithinAt T Q Q₁ hT hd t
-  have hC := mixedPath_hasDerivWithinAt T Q Q₁ Q₂ hT hd hd₁ t
-  have hb := (hG.clm_apply hv).add (hC.clm_apply hξ)
+  have hb := ((gramPath_hasDerivWithinAt T Q Q₁ hT hd t).clm_apply (coordinateVelocityPath_hasDerivWithinAt_raw T hT Q Q₁ Q₂ c hc hQ H
+      hTpos hd hd₁ u hweak huRange t)).add ((mixedPath_hasDerivWithinAt T Q Q₁ Q₂ hT hd hd₁ t).clm_apply (initialCoordinates_hasDerivWithinAt T hT Q Q₁ c hc hQ H hTpos hd u hweak huRange t))
   change HasDerivWithinAt
     (fun s => extendPath T hT (gramPath T Q) s (coordinateVelocityPath T hT Q Q₁ c hc hQ H u s) +
       extendPath T hT (mixedPath T Q Q₁) s (initialCoordinates T hT Q c hc hQ u s)) _ _ _ at hb
-  have he : (fun s => extendPath T hT (gramPath T Q) s
+  rw [(funext (coordinateMomentum_identity T hT Q Q₁ c hc hQ H u) : (fun s => extendPath T hT (gramPath T Q) s
         (coordinateVelocityPath T hT Q Q₁ c hc hQ H u s) +
       extendPath T hT (mixedPath T Q Q₁) s (initialCoordinates T hT Q c hc hQ u s)) =
-        momentumPath T hT Q Q₁ H u :=
-    funext (coordinateMomentum_identity T hT Q Q₁ c hc hQ H u)
-  rw [he] at hb
-  have hbal := (hp.derivWithin ((uniqueDiffOn_Icc hTpos) t t.property)).symm.trans
+        momentumPath T hT Q Q₁ H u)] at hb
+  have hA := ((momentumPath_hasDerivWithinAt T hT Q Q₁ c hc hQ H hTpos hd u hweak huRange t).derivWithin ((uniqueDiffOn_Icc hTpos) t t.property)).symm.trans
     (hb.derivWithin ((uniqueDiffOn_Icc hTpos) t t.property))
-  have hη := initialCoordinates_reconstruct T hT Q c hc hQ u huRange t
-  simp only [momentumDerivativePath, extendPath, projIcc_of_mem hT t.property] at hbal
-  rw [← hη] at hbal
+  simp [momentumDerivativePath, extendPath, projIcc_of_mem hT t.property] at hA
+  rw [← (initialCoordinates_reconstruct T hT Q c hc hQ u huRange t)] at hA
   apply projected_equation_of_momentum_balance (Q t) (Q₁ t) (Q₂ t) (H t)
     (initialCoordinates T hT Q c hc hQ u t) (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t)
     (rawCoordinateAcceleration T hT Q Q₁ Q₂ c hc hQ H u t)
     (physicalVelocityPath T hT Q Q₁ c hc hQ H u t) 0
-  · simp only [physicalVelocityPath, extendPath, projIcc_of_mem hT t.property]
+  · simp [physicalVelocityPath, extendPath, projIcc_of_mem hT t.property]
   · exact hframe t
   · change _ =
       ((Q₁ t).adjoint.comp (Q t) + (Q t).adjoint.comp (Q₁ t))
@@ -94,20 +86,20 @@ theorem rawCoordinateAcceleration_projected (hTpos : 0 < T)
       gram (Q t) (rawCoordinateAcceleration T hT Q Q₁ Q₂ c hc hQ H u t) +
       (((Q₁ t).adjoint.comp (Q₁ t) + (Q t).adjoint.comp (Q₂ t))
         (initialCoordinates T hT Q c hc hQ u t) +
-        (Q t).adjoint (Q₁ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t))) at hbal
-    simpa only [map_zero, add_zero, add_assoc] using hbal
+        (Q t).adjoint (Q₁ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t))) at hA
+    simpa [map_zero, add_zero, add_assoc] using hA
 
 theorem rawCoordinateAcceleration_eq_generator (hTpos : 0 < T)
-    (hd : ∀ t : Icc (0 : ℝ) T,
+    (hd : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-    (hd₁ : ∀ t : Icc (0 : ℝ) T,
+    (hd₁ : ∀ t,
       HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
     (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
-    (u : TimeLp T E)
-    (hweak : ∀ v : TimeLp T U, initialTrace T hT v = 0 →
+    u
+    (hweak : ∀ v, initialTrace T hT v = 0 →
       ⟪momentum T hT Q u, v⟫_ℝ =
         -⟪initialMomentumForcing T hT Q Q₁ H u, primitiveTimeLp T hT v⟫_ℝ)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T u t)
+    (huRange : ∀ t, ∃ x, Q t x = initialRealPrimitive T u t)
     (t : Icc (0 : ℝ) T) :
     rawCoordinateAcceleration T hT Q Q₁ Q₂ c hc hQ H u t =
       generator T Q Q₁ c hc hQ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t) := by
@@ -117,22 +109,22 @@ theorem rawCoordinateAcceleration_eq_generator (hTpos : 0 < T)
   rw [inverse_gram_apply] at he
   change _ = (-2 : ℝ) • gramInverse (Q t) c hc (hQ t)
     ((Q t).adjoint (Q₁ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t)))
-  simpa only [map_sub, map_smul, zero_sub, neg_smul, map_neg] using he
+  simpa [map_sub, map_smul, zero_sub, neg_smul, map_neg] using he
 
 /-- Equation (10) for the actual coordinate displacement, written as the
 first-order equation for its genuine derivative. -/
 theorem coordinateVelocityPath_hasDerivWithinAt_generator (hTpos : 0 < T)
-    (hd : ∀ t : Icc (0 : ℝ) T,
+    (hd : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-    (hd₁ : ∀ t : Icc (0 : ℝ) T,
+    (hd₁ : ∀ t,
       HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
     (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
-    (u : TimeLp T E)
-    (hweak : ∀ v : TimeLp T U, initialTrace T hT v = 0 →
+    u
+    (hweak : ∀ v, initialTrace T hT v = 0 →
       ⟪momentum T hT Q u, v⟫_ℝ =
         -⟪initialMomentumForcing T hT Q Q₁ H u, primitiveTimeLp T hT v⟫_ℝ)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T u t)
-    (t : Icc (0 : ℝ) T) :
+    (huRange : ∀ t, ∃ x, Q t x = initialRealPrimitive T u t)
+    t :
     HasDerivWithinAt (coordinateVelocityPath T hT Q Q₁ c hc hQ H u)
       (generator T Q Q₁ c hc hQ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t))
       (Icc (0 : ℝ) T) t := by
@@ -144,17 +136,17 @@ theorem coordinateVelocityPath_hasDerivWithinAt_generator (hTpos : 0 < T)
 /-- The nonzero-terminal inverse used in activation has genuine first and
 second coordinate derivatives satisfying the source's homogeneous equation. -/
 theorem endpoint_coordinate_equation (hTpos : 0 < T)
-    (hd : ∀ t : Icc (0 : ℝ) T,
+    (hd : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-    (hd₁ : ∀ t : Icc (0 : ℝ) T,
+    (hd₁ : ∀ t,
       HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
     (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
-    (m : Icc (0 : ℝ) T → E) (hm : ∀ t x, ⟪m t, Q t x⟫_ℝ = 0)
-    (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x : U, Q t x = η)
-    (K : ℝ) (hK : 0 ≤ K) (hH : ∀ t x, ⟪H t x, x⟫_ℝ ≤ K * ‖x‖ ^ 2)
-    (hsmall : K * (T ^ 2 / 2) ≤ 1 / 2)
-    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (L : V →L[ℝ] TimeLp T E)
+    m (hm : ∀ t x, ⟪m t, Q t x⟫_ℝ = 0)
+    (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x, Q t x = η)
+    K hK hH
+    hsmall
+    {V} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    L
     (hL : ∀ Y t, ⟪m t, initialPrimitive T hT (L Y) t⟫_ℝ = 0)
     (Y : V) (t : Icc (0 : ℝ) T) :
     let u := endpointDerivative T hT m H K hK hH hsmall L Y
@@ -164,13 +156,13 @@ theorem endpoint_coordinate_equation (hTpos : 0 < T)
         (generator T Q Q₁ c hc hQ t (coordinateVelocityPath T hT Q Q₁ c hc hQ H u t))
         (Icc (0 : ℝ) T) t := by
   let u := endpointDerivative T hT m H K hK hH hsmall L Y
-  have huRange : ∀ s : Icc (0 : ℝ) T, ∃ x : U, Q s x = initialRealPrimitive T u s := by
+  have hA : ∀ s, ∃ x, Q s x = initialRealPrimitive T u s := by
     intro s
     exact hRange s _ (endpointDisplacement_tangent T hT m H K hK hH hsmall L hL Y s)
   have hw := initialMomentum_weak T hT Q Q₁ H hd m hm u
     (endpointDerivative_weak T hT m H K hK hH hsmall L Y)
-  exact ⟨initialCoordinates_hasDerivWithinAt T hT Q Q₁ c hc hQ H hTpos hd u hw huRange t,
+  exact ⟨initialCoordinates_hasDerivWithinAt T hT Q Q₁ c hc hQ H hTpos hd u hw hA t,
     coordinateVelocityPath_hasDerivWithinAt_generator T hT Q Q₁ Q₂ c hc hQ H
-      hTpos hd hd₁ hframe u hw huRange t⟩
+      hTpos hd hd₁ hframe u hw hA t⟩
 
 end EulerTransverseEndpointEquation

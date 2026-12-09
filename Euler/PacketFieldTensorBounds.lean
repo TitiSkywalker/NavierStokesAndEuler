@@ -35,17 +35,6 @@ open scoped ContDiff
 
 variable {P T : ℝ} [Fact (0 < P)] {raw : VectorField} (G : Field P T raw)
 
-theorem raw_eq_euclidean (t : Icc (0 : ℝ) T) :
-    (fun z : LiftTangent => raw (t,z)) =
-      euclideanLift P (G.toFieldTower.pointField t) 0 ∘
-        coordinateEquiv.symm.toContinuousLinearMap := by
-  funext z
-  have hz : coordinateEquiv (coordinateEquiv.symm.toContinuousLinearMap z) = z :=
-    coordinateEquiv.apply_symm_apply z
-  simp only [Function.comp_apply,euclideanLift,localFieldLift,
-    Prod.fst_zero,Prod.snd_zero,zero_add,hz]
-  exact (G.toFieldTower_pointField_raw t z.1 z.2).symm
-
 variable {G} {q d : ℕ} {R A : ℝ}
 
 theorem WordBound.raw_tensor_le (hG : G.WordBound q R A d) (hq : 3 ≤ q)
@@ -63,7 +52,15 @@ theorem WordBound.raw_tensor_le (hG : G.WordBound q R A d) (hq : 3 ≤ q)
     simp only [euclideanLift,Function.comp_apply,localFieldLift,ContinuousLinearEquiv.apply_symm_apply,
       Prod.fst_zero,Prod.snd_zero,zero_add]
   simp_rw [he] at ht
-  rw [G.raw_eq_euclidean t,
+  rw [(show (fun z : LiftTangent => raw (t,z)) =
+   euclideanLift P (G.toFieldTower.pointField t) 0 ∘
+   coordinateEquiv.symm.toContinuousLinearMap by
+      funext z
+      have hz : coordinateEquiv (coordinateEquiv.symm.toContinuousLinearMap z) = z :=
+        coordinateEquiv.apply_symm_apply z
+      simp only [Function.comp_apply,euclideanLift,localFieldLift,
+        Prod.fst_zero,Prod.snd_zero,zero_add,hz]
+      exact (G.toFieldTower_pointField_raw t z.1 z.2).symm),
     coordinateEquiv.symm.toContinuousLinearMap.iteratedFDeriv_comp_right
       (euclideanLift_smooth P _ hf 0) z (by simp)]
   have hc := (iteratedFDeriv ℝ n (euclideanLift P (G.toFieldTower.pointField t) 0)

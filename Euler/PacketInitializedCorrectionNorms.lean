@@ -57,8 +57,8 @@ variable (M : EulerMeanPacketProvider.Data)
 
 include H NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth hbase
 
-theorem initializedCorrection_background (s Q : ℕ) (hQ : Q+6 ≤ s)
-    (ρ : ℝ) (hρ : 0 < ρ) (hsmall : ρ*(4*L.R) ≤ 1/2) (t : Icc (0 : ℝ) D.T) :
+theorem initializedCorrection_background s Q (hQ : Q+6 ≤ s)
+    ρ (hρ : 0 < ρ) (hsmall : ρ*(4*L.R) ≤ 1/2) t :
     weightedNorm period 6 Q ρ
       ((initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk).approximation.realization s t)
         ≤ 2*velocity L.R S.H0 BC.multiplierCost := by
@@ -68,9 +68,9 @@ theorem initializedCorrection_background (s Q : ℕ) (hQ : Q+6 ≤ s)
     (velocity_nonneg L.R S.H0 BC.multiplierCost (zero_le_one.trans L.radius_bounds.1)
       BC.multiplierCost_nonneg) s Q hQ ρ hρ hsmall t
 
-theorem initializedCorrection_background_derivative (s Q : ℕ) (hQ : Q+6 ≤ s)
-    (ρ : ℝ) (hρ : 0 < ρ) (hsmall : ρ*(4*L.R) ≤ 1/2) (t : Icc (0 : ℝ) D.T) :
-    (∑ i : Fin 4, weightedNorm period 6 Q ρ (derivativeOperator period s i
+theorem initializedCorrection_background_derivative s Q (hQ : Q+6 ≤ s)
+    ρ (hρ : 0 < ρ) (hsmall : ρ*(4*L.R) ≤ 1/2) t :
+    (∑ i, weightedNorm period 6 Q ρ (derivativeOperator period s i
       ((initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk).approximation.realization (s+1) t)))
         ≤ 12*velocity L.R S.H0 BC.multiplierCost*(4*L.R) := by
   have hz := initializedNormalizedField_bound M D hTime τ hτ hτT B δ hδ ξ hs α
@@ -79,33 +79,28 @@ theorem initializedCorrection_background_derivative (s Q : ℕ) (hQ : Q+6 ≤ s)
     (velocity_nonneg L.R S.H0 BC.multiplierCost (zero_le_one.trans L.radius_bounds.1)
       BC.multiplierCost_nonneg) s Q hQ ρ hρ hsmall t
 
-theorem initializedCorrection_drift (s Q : ℕ) (hQ : Q+6 ≤ s)
-    (ρ : ℝ) (hρ : 0 < ρ) (hsmall : ρ*(4*L.R) ≤ 1/2) (t : Icc (0 : ℝ) D.T) :
+theorem initializedCorrection_drift s Q (hQ : Q+6 ≤ s)
+    ρ (hρ : 0 < ρ) (hsmall : ρ*(4*L.R) ≤ 1/2) t :
     weightedDriftNorm period 6 Q ρ (velocityMap (velocityComponents k⁻¹ D.m₀))
       ((initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk).approximation.realization s t)
         ≤ drift L.R S.H0 BC.multiplierCost/k := by
-  have hz := initializedNormalizedField_bound M D hTime τ hτ hτT B δ hδ ξ hs α
-    L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase
-  have hn := initializedNormalizedField_normal_bound M D hTime τ hτ hτT B δ hδ ξ hs α
-    L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase
   have hR0 := zero_le_one.trans L.radius_bounds.1
   have hk0 : 0 < k := by linarith
-  have hd := hz.toFieldTower_weightedDrift_le_two k⁻¹ D.m₀ hn (by linarith)
-    (velocity_nonneg L.R S.H0 BC.multiplierCost hR0 BC.multiplierCost_nonneg)
-    (div_nonneg (normal_nonneg L.R S.H0 BC.multiplierCost hR0 BC.multiplierCost_nonneg) hk0.le)
-    s Q hQ ρ hρ hsmall t
-  exact hd.trans_eq (drift_div_frequency L.R S.H0 BC.multiplierCost k hk0)
+  exact ((initializedNormalizedField_bound M D hTime τ hτ hτT B δ hδ ξ hs α
+      L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase).toFieldTower_weightedDrift_le_two k⁻¹ D.m₀ (initializedNormalizedField_normal_bound M D hTime τ hτ hτT B δ hδ ξ hs α
+      L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase) (by linarith)
+      (velocity_nonneg L.R S.H0 BC.multiplierCost hR0 BC.multiplierCost_nonneg)
+      (div_nonneg (normal_nonneg L.R S.H0 BC.multiplierCost hR0 BC.multiplierCost_nonneg) hk0.le)
+      s Q hQ ρ hρ hsmall t).trans_eq (drift_div_frequency L.R S.H0 BC.multiplierCost k hk0)
 
-theorem initializedCorrection_residual (X : ℝ)
+theorem initializedCorrection_residual X
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ)) (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ))
-    (s Q : ℕ) (hQ : Q+6 ≤ s) (ρ : ℝ) (hρ : 0 < ρ)
-    (hsmall : ρ*(4*L.R) ≤ 1/2) (t : Icc (0 : ℝ) D.T) :
+    s Q (hQ : Q+6 ≤ s) ρ (hρ : 0 < ρ)
+    (hsmall : ρ*(4*L.R) ≤ 1/2) t :
     weightedNorm period 6 Q ρ
       ((initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk).residual.realization s t)
-        ≤ 2*Real.exp (-(7/10)*X*Real.log k) := by
-  have hr := initializedNormalizedResidualField_bound M D hTime τ hτ hτT B δ hδ ξ hs α
-    L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth Cagree N hN k X hk hbase hcoef hX hNX
-  exact hr.toFieldTower_weightedNorm_le_two (by have := L.radius_bounds.1; linarith)
+        ≤ 2*Real.exp (-(7/10)*X*Real.log k) := (initializedNormalizedResidualField_bound M D hTime τ hτ hτT B δ hδ ξ hs α
+      L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth Cagree N hN k X hk hbase hcoef hX hNX).toFieldTower_weightedNorm_le_two (by have := L.radius_bounds.1; linarith)
     (Real.exp_pos _).le s Q hQ ρ hρ hsmall t
 
 end EulerPacketTerminalDatum

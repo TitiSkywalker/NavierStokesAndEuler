@@ -39,50 +39,45 @@ variable (M : EulerMeanPacketProvider.Data)
 
 include hTime eM hSym hF hDM
 
-theorem forwardInitializedVelocity_odd (N : ℕ) (κ : ℝ) :
+theorem forwardInitializedVelocity_odd N κ :
     JointOdd M.T (fieldSum (N+1) κ
       (assembledVelocity N (forwardInitializedProfiles M D δ hδ ξ hs α))) :=
   ProfileParity.velocity_odd
     (fun i _ => forwardInitializedProfiles_parity M D hTime δ hδ ξ hs α
       eM hSym hF hDM i) κ
 
-theorem forwardInitializedPacketField_odd (N : ℕ) (κ : ℝ) :
+theorem forwardInitializedPacketField_odd N κ :
     (forwardInitializedPacketField M D hTime δ hδ ξ hs α N κ).ReflectionOdd := by
   apply Field.reflectionOdd_of_raw
   exact (forwardInitializedVelocity_odd M D hTime δ hδ ξ hs α
     eM hSym hF hDM N κ).matrix_apply _
     (sourceCoefficientEven period M D (InitialData.zero period D) hF hDM).inverse
 
-theorem forwardInitializedNormalizedField_odd (N : ℕ) (k : ℝ) :
+theorem forwardInitializedNormalizedField_odd N k :
     (forwardInitializedNormalizedField M D hTime δ hδ ξ hs α N k).ReflectionOdd :=
   ((forwardInitializedPacketField_odd M D hTime δ hδ ξ hs α
     eM hSym hF hDM N k⁻¹).smul k).changeTime hTime
 
-theorem forwardInitializedResidualField_odd (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (κ : ℝ) (hκ : κ ≠ 0) :
+theorem forwardInitializedResidualField_odd Cagree
+    N hN κ hκ :
     (forwardInitializedResidualField M D hTime δ hδ ξ hs α Cagree N hN κ hκ).ReflectionOdd := by
   let a := forwardInitializedProfiles M D δ hδ ξ hs α
-  let G := fun (i : ℕ) (_ : i ≤ N) =>
+  let G := fun i (_ : i ≤ N) =>
     forwardInitializedProfileWitness M D hTime δ hδ ξ hs α i
-  have H : ∀ i, i ≤ N → ProfileParity M.T (a i) :=
-    fun i _ => forwardInitializedProfiles_parity M D hTime δ hδ ξ hs α
-      eM hSym hF hDM i
   have ha : a 0 = 0 := profiles_zero _ _
-  have htail := ProfileRegularity.residualTail_odd M.T_pos G H
-    (sourceCoefficientData period M D (InitialData.zero period D) hTime)
-    (sourceCoefficientEven period M D (InitialData.zero period D) hF hDM) ha κ
   intro t
   exact (ProfileRegularity.tailSumField M.T_pos G
     (sourceCoefficientData period M D (InitialData.zero period D) hTime) ha κ).reflection_neg_of_raw_odd
-    t (htail t)
+    t ((ProfileRegularity.residualTail_odd M.T_pos G (fun i _ => forwardInitializedProfiles_parity M D hTime δ hδ ξ hs α
+        eM hSym hF hDM i : ∀ i, i ≤ N → ProfileParity M.T (a i))
+        (sourceCoefficientData period M D (InitialData.zero period D) hTime)
+        (sourceCoefficientEven period M D (InitialData.zero period D) hF hDM) ha κ) t)
 
-theorem forwardInitializedNormalizedResidualField_odd (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k) :
+theorem forwardInitializedNormalizedResidualField_odd Cagree
+    N hN k hk :
     (forwardInitializedNormalizedResidualField M D hTime δ hδ ξ hs α
-      Cagree N hN k hk).ReflectionOdd := by
-  have h := forwardInitializedResidualField_odd M D hTime δ hδ ξ hs α
-    eM hSym hF hDM Cagree N hN k⁻¹ (inv_ne_zero (by linarith))
-  exact ((h.multiply (sourceCoefficientData period M D (InitialData.zero period D) hTime).inverse
+      Cagree N hN k hk).ReflectionOdd := (((forwardInitializedResidualField_odd M D hTime δ hδ ξ hs α
+      eM hSym hF hDM Cagree N hN k⁻¹ (inv_ne_zero (by linarith))).multiply (sourceCoefficientData period M D (InitialData.zero period D) hTime).inverse
     (sourceCoefficientEven period M D (InitialData.zero period D) hF hDM).inverse).smul k).changeTime hTime
 
 end EulerPacketTerminalDatum

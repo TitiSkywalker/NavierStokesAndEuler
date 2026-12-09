@@ -29,7 +29,7 @@ open Set Function Filter ProblemStatement PhysicalWaveSum SharpGluedStageBounds
 open CorrectionInitialization.ActualPrimary ActualCandidateAssembly
 open scoped Topology ContDiff BigOperators
 
-private theorem common_loss (j m k : ℕ) {degree : ℝ} (hd : degree ≤ 2*CoordinateAlgebra.A h)
+private theorem common_loss (j m k : ℕ) {degree} (hd : degree ≤ 2*CoordinateAlgebra.A h)
     (hk : k ≤ m+1) :
     ActualIterationLedger.gain h (j+1)-SharpPhysicalCarrier.physicalLoss h m ≤
       h*(ActualIterationLedger.sigma j+1)-degree-(k:ℝ)*SharpPhysicalCarrier.derivativeCost h := by

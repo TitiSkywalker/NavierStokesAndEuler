@@ -39,10 +39,9 @@ local instance sourceTowerGroup (q : ℕ) : NormedAddCommGroup (SobolevSpace per
 local instance sourceTowerSpace (q : ℕ) : NormedSpace ℝ (SobolevSpace period q) := inferInstance
 
 theorem FiniteFamily.rawSourcePath_value_base (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    (C : ComparisonData period hT A) q hq t :
     value period (F.rawSourcePath period q hq t) =
-      value period (F.rawSourcePath period 6 le_rfl t) := by
-  exact Nat.le_induction (P := fun n hn => value period (F.rawSourcePath period n hn t) =
+      value period (F.rawSourcePath period 6 le_rfl t) := Nat.le_induction (P := fun n hn => value period (F.rawSourcePath period n hn t) =
       value period (F.rawSourcePath period 6 le_rfl t)) rfl
     (fun n hn ih => (F.rawSourcePath_value_succ period C n hn t).trans ih) q hq
 
@@ -56,7 +55,7 @@ def FiniteFamily.rawSourceTower (F : FiniteFamily period hT A)
   value_eq q t := F.rawSourcePath_value_base period C (q+6) (by omega) t
 
 theorem FiniteFamily.rawSourcePath_eq_realization (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    C q hq t :
     F.rawSourcePath period q hq t = (F.rawSourceTower period C).realization q t := by
   apply value_injective period
   exact (F.rawSourcePath_value_base period C q hq t).trans
@@ -84,14 +83,13 @@ def FiniteFamily.timeDerivativeTower (F : FiniteFamily period hT A)
 /-- The source returned by the constructed finite solver is exactly the
 corresponding realization of the common derivative field. -/
 theorem FiniteFamily.source_eq_timeDerivativeTower (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    C q hq t :
     ((A.atOrder period q).coefficients period hq).apply t (F.solution q hq t) =
       (F.timeDerivativeTower period C).realization q t := by
   rw [CorrectionData.source_sobolev]
   change -F.rawSourcePath period q hq t -
     coefficientSobolevOperator period (A.metric.jet q t) (F.signedPressurePath period q hq t) = _
-  rw [F.rawSourcePath_eq_realization period C q hq t,
-    F.signedPressurePath_eq_realization period C q hq]
+  simp only [F.rawSourcePath_eq_realization period C q hq t, F.signedPressurePath_eq_realization period C q hq]
   rfl
 
 end EulerCorrectionAssembly
@@ -108,20 +106,20 @@ def Budget.timeDerivativeTower (B : Budget period hT A) : FieldTower period T :=
   (B.family period).timeDerivativeTower period (B.comparisonData period)
 
 theorem Budget.source_eq_timeDerivativeTower (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    q hq t :
     ((A.atOrder period q).coefficients period hq).apply t
         ((B.fieldTower period).realization (q+1) t) =
       (B.timeDerivativeTower period).realization q t := by
-  rw [← B.solution_eq_realization period q hq]
+  simp only [← B.solution_eq_realization period q hq]
   exact (B.family period).source_eq_timeDerivativeTower period (B.comparisonData period) q hq t
 
 /-- At every interior time, this continuous all-order field is the actual
 time derivative of the constructed common correction. -/
 theorem Budget.fieldTower_hasDerivAt_timeDerivativeTower (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    q (hq : 6 ≤ q) t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (extendPath T hT.le ((B.fieldTower period).realization q))
       ((B.timeDerivativeTower period).realization q ⟨t, ht.1.le, ht.2.le⟩) t := by
-  simpa only [B.source_eq_timeDerivativeTower period q hq] using
+  simpa [B.source_eq_timeDerivativeTower period q hq] using
     B.fieldTower_hasDerivAt period q hq t ht
 
 end EulerAllOrderDriftCorrection

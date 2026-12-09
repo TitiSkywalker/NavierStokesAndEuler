@@ -80,17 +80,17 @@ theorem exists_firstPacketChoice (hδ1 : δ ≤ 1) (hh : 0 < hchild)
   let H := packetBaseLowBounds β hβ ell hell hell1 T hT hTB
   let J := firstPacketInputs β hβ ell hell hell1 T hT hTB
   have hp := firstPacket_uniform_primitives β hβ ell hell hell1 T hT hTB δ hδ hδ1 hchild hh.le
-  obtain ⟨hn,Q,G,hgraph,hG,herror,hdisplacement,LC,hLC⟩ := S.labels.forward_uniform_child S.evolution.inverse H
+  obtain ⟨hn,Q,G,hC,hG,hB,hA,LC,hLC⟩ := S.labels.forward_uniform_child S.evolution.inverse H
     firstNormal firstNormal_unit firstFrame support compact J δ hδ hδ1 firstCoordinate (subset_refl _)
     (δ*hchild) (mul_pos hδ hh) (profileEnvelope (firstParameterSize T δ hchild)) hp.1 hp.2.1
     k hk hfrequency hKk hinv nextEll hnext hnext1
-  refine ⟨⟨hn,Q,G,hgraph,hG,LC,hLC,hdisplacement,?_⟩⟩
+  refine ⟨⟨hn,Q,G,hC,hG,LC,hLC,hA,?_⟩⟩
   intro t x
   constructor
   · erw [A.normalizedPacketVelocity_forwardInitialized H firstNormal firstNormal_unit
       firstFrame support compact δ hδ firstCoordinate (subset_refl _) (δ*hchild)
       (truncation k) hn k hk.four Q S.evolution.inverse t]
-    exact (herror t x).1
+    exact (hB t x).1
   · erw [A.normalizedPacketPressure_forwardInitialized H firstNormal firstNormal_unit
       firstFrame support compact δ hδ firstCoordinate (subset_refl _) (δ*hchild)
       (truncation k) hn k hk.four Q S.evolution.inverse t]
@@ -99,7 +99,7 @@ theorem exists_firstPacketChoice (hδ1 : δ ≤ 1) (hh : 0 < hchild)
       erw [forwardPressureTerm_eq_coefficient
         (D := A.transverseData firstNormal firstNormal_unit firstFrame support compact)
         firstCoordinate]
-    exact (herror t x).2
+    exact (hB t x).2
 
 namespace FirstPacketChoice
 

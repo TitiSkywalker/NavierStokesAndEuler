@@ -30,8 +30,8 @@ def inverseUnit (F G : Space →L[ℝ] Space)
   val_inv := hFG
   inv_val := hGF
 
-theorem inverse_hasDerivWithinAt (s : Set ℝ) (t : ℝ) (ht : t ∈ s)
-    (F G : ℝ → Space →L[ℝ] Space) (F₁ : Space →L[ℝ] Space)
+theorem inverse_hasDerivWithinAt s t (ht : t ∈ s)
+    (F G : ℝ → Space →L[ℝ] Space) F₁
     (hFG : ∀ r ∈ s, (F r).comp (G r) = ContinuousLinearMap.id ℝ Space)
     (hGF : ∀ r ∈ s, (G r).comp (F r) = ContinuousLinearMap.id ℝ Space)
     (hF : HasDerivWithinAt F F₁ s t) :
@@ -44,13 +44,13 @@ theorem inverse_hasDerivWithinAt (s : Set ℝ) (t : ℝ) (ht : t ∈ s)
   exact (Ring.inverse_unit (inverseUnit (F r) (G r) (hFG r hr) (hGF r hr))).symm
 
 /-- F_t=MF implies (F⁻¹)_t=−F⁻¹M on the same closed time set. -/
-theorem inverse_strain_hasDerivWithinAt (s : Set ℝ) (t : ℝ) (ht : t ∈ s)
-    (F G : ℝ → Space →L[ℝ] Space) (M : Space →L[ℝ] Space)
+theorem inverse_strain_hasDerivWithinAt s t (ht : t ∈ s)
+    (F G : ℝ → Space →L[ℝ] Space) M
     (hFG : ∀ r ∈ s, (F r).comp (G r) = ContinuousLinearMap.id ℝ Space)
     (hGF : ∀ r ∈ s, (G r).comp (F r) = ContinuousLinearMap.id ℝ Space)
     (hF : HasDerivWithinAt F (M.comp (F t)) s t) :
     HasDerivWithinAt G (-((G t).comp M)) s t := by
   have h := inverse_hasDerivWithinAt s t ht F G (M.comp (F t)) hFG hGF hF
-  rwa [ContinuousLinearMap.comp_assoc M (F t) (G t), hFG t ht, ContinuousLinearMap.comp_id] at h
+  rwa [comp_assoc M (F t) (G t), hFG t ht, comp_id] at h
 
 end EulerDeformationTime

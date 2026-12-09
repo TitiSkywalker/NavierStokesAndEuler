@@ -34,35 +34,31 @@ open ContinuousLinearMap EulerSmoothLimit EulerMeanSolenoidal EulerMeanCoefficie
   EulerMeanBoundary
 
 /-- Conjugation of the genuine multiplier is multiplication by the translated field. -/
-theorem translateOperator_multiplier (a : Space) (A : Field) :
+theorem translateOperator_multiplier a A :
     translateOperator a (multiplier A) = multiplier (translated A a) := by
-  apply ContinuousLinearMap.ext
+  apply ext
   intro u
   have h := multiplier_translation A a (translation (-a) u)
   change translateOperator a (multiplier A) u = _ at h
-  simpa only [translation_add, add_neg_cancel, translation_zero] using h
+  simpa [translation_add, add_neg_cancel, translation_zero] using h
 
 /-- The actual uniformly continuous coefficient path translates by spatial conjugation. -/
-theorem translatePath_operatorPath (T : ℝ)
-    (A : C(Set.Icc (0 : ℝ) T, Field)) (a : Space) :
+theorem translatePath_operatorPath T
+    A a :
     translatePath T a (operatorPath T A) = operatorPath T (translatedPath T A a) := by
   apply ContinuousMap.ext
   intro t
   exact translateOperator_multiplier a (A t)
 
-/-- Conjugation translates both actual cutoffs in the Newtonian boundary operator. -/
-theorem translateOperator_mixedBoundary (a : Space) (χ ψ : Cutoff) :
-    translateOperator a (mixedBoundaryOperator χ ψ) =
-      mixedBoundaryOperator (χ.translate a) (ψ.translate a) := by
-  apply ContinuousLinearMap.ext
-  intro u
-  have h := mixedBoundaryOperator_translation a χ ψ (translation (-a) u)
-  change translateOperator a (mixedBoundaryOperator χ ψ) u = _ at h
-  simpa only [translation_add, add_neg_cancel, translation_zero] using h
-
 /-- The source's diagonal boundary operator is exactly translated in the fixed inverse. -/
-theorem translateOperator_boundary (a : Space) (χ : Cutoff) :
-    translateOperator a (boundaryOperator χ) = boundaryOperator (χ.translate a) :=
-  translateOperator_mixedBoundary a χ χ
+theorem translateOperator_boundary a χ :
+    translateOperator a (boundaryOperator χ) = boundaryOperator (χ.translate a) := by
+  exact (fun (χ ψ : Cutoff) ↦ show translateOperator a (mixedBoundaryOperator χ ψ) =
+   mixedBoundaryOperator (χ.translate a) (ψ.translate a) by
+      apply ext
+      intro u
+      have h := mixedBoundaryOperator_translation a χ ψ (translation (-a) u)
+      change translateOperator a (mixedBoundaryOperator χ ψ) u = _ at h
+      simpa [translation_add, add_neg_cancel, translation_zero] using h) χ χ
 
 end EulerMeanOperatorTranslation

@@ -67,10 +67,9 @@ namespace EndpointBudget
 
 variable {D : Coefficients T U E} {ι : Type*} [Fintype ι] {q : ℕ} (L : EndpointBudget D ι q)
 
-theorem forcingCost_nonneg : 0 ≤ endpointForcingCost ι q T L.Rc L.C₁ :=
-  mul_nonneg (mul_nonneg (by norm_num)
+theorem forcingCost_nonneg : 0 ≤ endpointForcingCost ι q T L.Rc L.C₁ := mul_nonneg (mul_nonneg (by norm_num)
     (sobolevCoefficientAmplitude_nonneg q L.Rc L.C₁ L.Rc_nonneg L.C₁_nonneg))
-      (inv_nonneg.mpr D.time_pos.le)
+      (inv_nonneg.2 D.time_pos.le)
 
 theorem radius_bounds : 1 ≤ L.R ∧ sobolevCoefficientRadius ι L.Rc ≤ L.R :=
   weak_radius_bounds ι q T L.Rc L.C₀ L.C₁ L.CH D.lower
@@ -82,8 +81,7 @@ def velocityCost : ℝ := 3*sobolevCoefficientAmplitude ι q L.Rc L.C₀*L.coord
 def derivativeCost : ℝ := 3*sobolevCoefficientAmplitude ι q L.Rc L.C₁*L.coordinateCost+
   3*sobolevCoefficientAmplitude ι q L.Rc L.C₀
 
-theorem coordinateCost_nonneg : 0 ≤ L.coordinateCost :=
-  add_nonneg (inv_nonneg.mpr D.time_pos.le) (traceCost_nonneg T D.time_pos.le)
+theorem coordinateCost_nonneg : 0 ≤ L.coordinateCost := add_nonneg (inv_nonneg.2 D.time_pos.le) (traceCost_nonneg T D.time_pos.le)
 
 end EndpointBudget
 end EulerCylinderDirichlet.Coefficients

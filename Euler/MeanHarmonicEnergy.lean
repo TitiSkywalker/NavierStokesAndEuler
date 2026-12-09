@@ -38,7 +38,7 @@ namespace EulerMeanHarmonic
 open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanSolenoidal
 open scoped ContDiff
 
-theorem gradient_mul {f g : Space → ℝ} {x : Space}
+theorem gradient_mul {f g : Space → ℝ} {x}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     gradient (f * g) x =
       g x • gradient f x + f x • gradient g x := by
@@ -47,10 +47,10 @@ theorem gradient_mul {f g : Space → ℝ} {x : Space}
   rw [inner_gradient_left, (hf.hasFDerivAt.mul hg.hasFDerivAt).fderiv,
     inner_add_left, real_inner_smul_left, real_inner_smul_left,
     inner_gradient_left, inner_gradient_left]
-  simp only [add_apply, smul_apply]
+  simp [add_apply, smul_apply]
   ring
 
-theorem localized_gradient_identity (η h : Space → ℝ)
+theorem localized_gradient_identity η h
     (hη : ContDiff ℝ ∞ η) (hh : ContDiff ℝ ∞ h) (x : Space) :
     ‖gradient (η * h) x‖ ^ 2 =
       ⟪gradient (η * (η * h)) x, gradient h x⟫_ℝ +
@@ -66,42 +66,28 @@ theorem localized_gradient_identity (η h : Space → ℝ)
   ring
 
 /-- Exact localized Dirichlet-energy identity for a classical harmonic scalar. -/
-theorem caccioppoli_identity (η h : Space → ℝ)
+theorem caccioppoli_identity η h
     (hcη : HasCompactSupport η) (hη : ContDiff ℝ ∞ η) (hh : ContDiff ℝ ∞ h)
     (hharmonic : ∀ x ∈ tsupport η, divergence (gradient h) x = 0) :
     (∫ x, ‖gradient (η * h) x‖ ^ 2) =
       ∫ x, h x ^ 2 * ‖gradient η x‖ ^ 2 := by
-  have hcProduct : HasCompactSupport (η * h) := hcη.mul_right (f' := h)
-  have hcGradient : HasCompactSupport (gradient (η * h)) := compactSupport_gradient hcProduct
-  have hcGradientη : HasCompactSupport (gradient η) := compactSupport_gradient hcη
-  have hcSquaredη : HasCompactSupport (fun x => ‖gradient η x‖ ^ 2) :=
-    hcGradientη.comp_left (g := fun v : Space => ‖v‖ ^ 2) (by simp)
-  have hcompactA : HasCompactSupport (fun x => ‖gradient (η * h) x‖ ^ 2) :=
-    hcGradient.comp_left (g := fun v : Space => ‖v‖ ^ 2) (by simp)
-  have hcompactC : HasCompactSupport (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2) :=
-    hcSquaredη.mul_left (f := fun x => h x ^ 2)
-  have hA : Integrable (fun x => ‖gradient (η * h) x‖ ^ 2) :=
-    ((contDiff_gradient (hη.mul hh)).continuous.norm.pow 2).integrable_of_hasCompactSupport hcompactA
-  have hC : Integrable (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2) :=
-    ((hh.continuous.pow 2).mul ((contDiff_gradient hη).continuous.norm.pow 2)).integrable_of_hasCompactSupport
-      hcompactC
-  have hcTest : HasCompactSupport (η * (η * h)) := hcη.mul_right (f' := η * h)
+  have hA : Integrable (‖gradient (η * h) ·‖ ^ 2) :=
+    ((contDiff_gradient (hη.mul hh)).continuous.norm.pow 2).integrable_of_hasCompactSupport ((compactSupport_gradient (hcη.mul_right (f' := h) : HasCompactSupport (η * h)) : HasCompactSupport (gradient (η * h))).comp_left (g := fun v => ‖v‖ ^ 2) (by simp) : HasCompactSupport (‖gradient (η * h) ·‖ ^ 2))
   have hip := gradient_test_integration_by_parts (gradient h) (contDiff_gradient hh)
-    (η * (η * h)) hcTest (hη.mul (hη.mul hh))
-  have hzero (x : Space) : η x * (η x * h x) * divergence (gradient h) x = 0 := by
-    by_cases hx : x ∈ tsupport η
-    · rw [hharmonic x hx, mul_zero]
-    · rw [image_eq_zero_of_notMem_tsupport hx]
-      ring
+    (η * (η * h)) (hcη.mul_right (f' := η * h) : HasCompactSupport (η * (η * h))) (hη.mul (hη.mul hh))
   simp only [Pi.mul_apply] at hip
-  simp_rw [hzero] at hip
+  simp_rw [(fun x ↦ show η x * (η x * h x) * divergence (gradient h) x = 0 by
+      by_cases hx : x ∈ tsupport η
+      · rw [hharmonic x hx, mul_zero]
+      · simp only [image_eq_zero_of_notMem_tsupport hx]
+        ring)] at hip
   simp only [integral_zero, neg_zero] at hip
-  have hrewrite : (fun x =>
+  rw [(show (fun x =>
       ⟪gradient (η * (η * h)) x, gradient h x⟫_ℝ) =
-      (fun x => ‖gradient (η * h) x‖ ^ 2 - h x ^ 2 * ‖gradient η x‖ ^ 2) := by
-    funext x
-    linarith [localized_gradient_identity η h hη hh x]
-  rw [hrewrite, integral_sub hA hC] at hip
-  exact sub_eq_zero.mp hip
+      (fun x => ‖gradient (η * h) x‖ ^ 2 - h x ^ 2 * ‖gradient η x‖ ^ 2) by
+      funext x
+      linarith [localized_gradient_identity η h hη hh x]), integral_sub hA (((hh.continuous.pow 2).mul ((contDiff_gradient hη).continuous.norm.pow 2)).integrable_of_hasCompactSupport
+          (((compactSupport_gradient hcη : HasCompactSupport (gradient η)).comp_left (g := fun v => ‖v‖ ^ 2) (by simp) : HasCompactSupport (‖gradient η ·‖ ^ 2)).mul_left (f := fun x => h x ^ 2) : HasCompactSupport (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2)) : Integrable (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2))] at hip
+  exact sub_eq_zero.1 hip
 
 end EulerMeanHarmonic

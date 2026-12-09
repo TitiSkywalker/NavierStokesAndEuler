@@ -23,16 +23,14 @@ variable {P E : Type*}
 
 theorem norm_sub_le_of_hasFDerivAt (τ : P → E →ₗᵢ[ℝ] E)
     (hadd : ∀ a b u, τ a (τ b u) = τ (a+b) u) (hzero : ∀ u, τ 0 u = u)
-    (u : E) (D : P →L[ℝ] E) (h : HasFDerivAt (fun a => τ a u) D 0) (a : P) :
+    u (D : P →L[ℝ] E) (h : HasFDerivAt (τ · u) D 0) a :
     ‖τ a u-u‖ ≤ ‖D‖*‖a‖ := by
-  have hb (b : P) : ‖(τ b).toContinuousLinearMap.comp D‖ ≤ ‖D‖ := by
-    apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
-    intro v
-    simpa only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
-      LinearIsometry.norm_map] using D.le_opNorm v
-  have hh := (convex_univ : Convex ℝ (Set.univ : Set P)).norm_image_sub_le_of_norm_hasFDerivWithin_le
-    (fun b _ => (hasFDerivAt_all τ hadd u D h b).hasFDerivWithinAt)
-    (fun b _ => hb b) (Set.mem_univ (0 : P)) (Set.mem_univ a)
-  simpa only [hzero, sub_zero] using hh
+  simpa [hzero, sub_zero] using ((convex_univ : Convex ℝ (Set.univ : Set P)).norm_image_sub_le_of_norm_hasFDerivWithin_le
+      (fun b _ => (hasFDerivAt_all τ hadd u D h b).hasFDerivWithinAt)
+      (fun b _ => (fun b ↦ show ‖(τ b).toContinuousLinearMap.comp D‖ ≤ ‖D‖ by
+          apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
+          intro v
+          simpa [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
+            LinearIsometry.norm_map] using D.le_opNorm v) b) (Set.mem_univ (0 : P)) (Set.mem_univ a))
 
 end EulerIsometricAction

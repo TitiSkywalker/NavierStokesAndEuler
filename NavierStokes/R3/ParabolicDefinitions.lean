@@ -35,11 +35,11 @@ def pressure (l : ℝ) (p : PressureField) : PressureField :=
 def force (l : ℝ) (f : VelocityField) : VelocityField :=
   pull (l ^ 3) l f
 
-theorem clock_lt_one {l t : ℝ} (hl : 0 < l) (ht : t < 1) : clock l t < 1 := by
+theorem clock_lt_one {l t} (hl : 0 < l) (ht : t < 1) : clock l t < 1 := by
   dsimp [clock]
   nlinarith [sq_pos_of_pos hl]
 
-theorem clock_zero_nonpos {l : ℝ} (hl : 1 ≤ l) : clock l 0 ≤ 0 := by
+theorem clock_zero_nonpos {l} (hl : 1 ≤ l) : clock l 0 ≤ 0 := by
   dsimp [clock]
   nlinarith
 

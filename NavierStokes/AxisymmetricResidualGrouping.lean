@@ -53,37 +53,27 @@ noncomputable def eraseAxisymmetricAlias (s : State D) (a : MeanVector D) : Stat
   { s with errors := { s.errors with aliasError := s.errors.aliasError - axisymmetricLift a } }
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem add_eraseAxisymmetricAlias (s : State D) (a : MeanVector D) :
+@[simp] theorem add_eraseAxisymmetricAlias s (a : MeanVector D) :
     addAxisymmetricAlias (eraseAxisymmetricAlias s a) a = s := by
   simp [addAxisymmetricAlias, eraseAxisymmetricAlias]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem erase_addAxisymmetricAlias (s : State D) (a : MeanVector D) :
+@[simp] theorem erase_addAxisymmetricAlias s (a : MeanVector D) :
     eraseAxisymmetricAlias (addAxisymmetricAlias s a) a = s := by
   simp [addAxisymmetricAlias, eraseAxisymmetricAlias]
 
-@[simp] theorem stateFullResidual_addAxisymmetricAlias (c : Context D) (s : State D)
+@[simp] theorem stateFullResidual_addAxisymmetricAlias c s
     (a : MeanVector D) :
     HarmonicResidual.stateFullResidual c (addAxisymmetricAlias s a) =
       HarmonicResidual.stateFullResidual c s := rfl
 
-@[simp] theorem stateFullResidual_eraseAxisymmetricAlias (c : Context D) (s : State D)
+@[simp] theorem stateFullResidual_eraseAxisymmetricAlias c s
     (a : MeanVector D) :
     HarmonicResidual.stateFullResidual c (eraseAxisymmetricAlias s a) =
       HarmonicResidual.stateFullResidual c s := rfl
 
-theorem stateGoodResidual_addAxisymmetricAlias (c : Context D) (s : State D)
-    (a : MeanVector D) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
-    HarmonicResidual.stateGoodResidual c (addAxisymmetricAlias s a) n x i =
-      HarmonicResidual.stateGoodResidual c s n x i - a n x.1 i := by
-  simp only [HarmonicResidual.stateGoodResidual, Pi.sub_apply]
-  rw [stateFullResidual_addAxisymmetricAlias]
-  simp only [ExcludedErrors.total,
-    addAxisymmetricAlias, axisymmetricLift, Pi.add_apply]
-  ring
-
-theorem stateGoodResidual_eraseAxisymmetricAlias (c : Context D) (s : State D)
-    (a : MeanVector D) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem stateGoodResidual_eraseAxisymmetricAlias c s
+    a n (x : D × ℝ) i :
     HarmonicResidual.stateGoodResidual c (eraseAxisymmetricAlias s a) n x i =
       HarmonicResidual.stateGoodResidual c s n x i + a n x.1 i := by
   simp only [HarmonicResidual.stateGoodResidual, Pi.sub_apply]
@@ -94,28 +84,35 @@ theorem stateGoodResidual_eraseAxisymmetricAlias (c : Context D) (s : State D)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 /-- Angular integration needs integrability only on this one fiber. -/
-theorem angularAverage_sub_axisymmetric (f : OscillatoryScalar D) (a : ScalarField D)
-    (n : ℕ) (x : D)
+theorem angularAverage_sub_axisymmetric f (a : ScalarField D)
+    n x
     (hf : IntervalIntegrable (fun θ => f n (x, θ)) volume 0 (2 * Real.pi)) :
     angularAverage (fun m y => f m y - a m y.1) n x =
       angularAverage f n x - a n x := by
-  simp only [angularAverage]
+  simp [angularAverage]
   rw [intervalIntegral.integral_sub hf intervalIntegrable_const,
     intervalIntegral.integral_const]
-  simp only [sub_zero, smul_eq_mul]
+  simp [sub_zero, smul_eq_mul]
   field_simp [Real.pi_ne_zero]
 
 /-- Adding an arbitrary axisymmetric alias leaves the nonconstant residual
 unchanged on every angular fiber on which the original residual is integrable. -/
-theorem stateGoodWaveResidual_addAxisymmetricAlias (c : Context D) (s : State D)
-    (a : MeanVector D) (n : ℕ) (x : D × ℝ) (i : Fin 3)
+theorem stateGoodWaveResidual_addAxisymmetricAlias c s
+    a n (x : D × ℝ) i
     (hf : IntervalIntegrable
       (fun θ => HarmonicResidual.stateGoodResidual c s n (x.1, θ) i)
       volume 0 (2 * Real.pi)) :
     HarmonicResidual.stateGoodWaveResidual c (addAxisymmetricAlias s a) n x i =
       HarmonicResidual.stateGoodWaveResidual c s n x i := by
   simp only [HarmonicResidual.stateGoodWaveResidual]
-  simp_rw [stateGoodResidual_addAxisymmetricAlias]
+  simp_rw [(fun c s
+      a n (x : D × ℝ) i ↦ show HarmonicResidual.stateGoodResidual c (addAxisymmetricAlias s a) n x i =
+        HarmonicResidual.stateGoodResidual c s n x i - a n x.1 i by
+      simp only [HarmonicResidual.stateGoodResidual, Pi.sub_apply]
+      rw [stateFullResidual_addAxisymmetricAlias]
+      simp only [ExcludedErrors.total,
+        addAxisymmetricAlias, axisymmetricLift, Pi.add_apply]
+      ring)]
   rw [angularAverage_sub_axisymmetric
     (fun m y => HarmonicResidual.stateGoodResidual c s m y i)
     (fun m y => a m y i) n x.1 hf]
@@ -138,10 +135,10 @@ structure Representation {ι : Type*} (labels : ℕ → Finset ι)
       axis n x.1 i
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem Representation.erase {ι : Type*} {labels : ℕ → Finset ι}
-    {blocks : ι → HarmonicBlock D}
+theorem Representation.erase {ι} {labels}
+    {blocks}
     {gaussian aliasCoeffs : ι → HarmonicResidual.BlockCoefficients D}
-    {s : State D} {axis : MeanVector D}
+    {s} {axis}
     (h : Representation labels blocks gaussian aliasCoeffs s axis) :
     HarmonicResidual.BlockRepresentation labels blocks gaussian aliasCoeffs
       (eraseAxisymmetricAlias s axis) where
@@ -154,15 +151,15 @@ theorem Representation.erase {ι : Type*} {labels : ℕ → Finset ι}
     rw [h.aliasError]
     exact add_sub_cancel_right _ _
 
-@[simp] theorem residualBlock_erase (c : Context D) (s : State D) (axis : MeanVector D)
-    (b : HarmonicBlock D) (gaussian aliasCoeffs : HarmonicResidual.BlockCoefficients D) :
+@[simp] theorem residualBlock_erase c s axis
+    b (gaussian aliasCoeffs : HarmonicResidual.BlockCoefficients D) :
     HarmonicResidual.residualBlock c (eraseAxisymmetricAlias s axis) b gaussian aliasCoeffs =
       HarmonicResidual.residualBlock c s b gaussian aliasCoeffs := rfl
 
-@[simp] theorem stateMeanCoefficientValue_erase {ι : Type*} (labels : ℕ → Finset ι)
-    (blocks : ι → HarmonicBlock D)
+@[simp] theorem stateMeanCoefficientValue_erase {ι} labels
+    blocks
     (gaussian aliasCoeffs : ι → HarmonicResidual.BlockCoefficients D)
-    (c : Context D) (s : State D) (axis : MeanVector D) :
+    c s axis :
     HarmonicResidual.stateMeanCoefficientValue labels blocks gaussian aliasCoeffs c
       (eraseAxisymmetricAlias s axis) =
       HarmonicResidual.stateMeanCoefficientValue labels blocks gaussian aliasCoeffs c s := rfl

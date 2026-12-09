@@ -61,12 +61,12 @@ def liftedOperator (A : Space →ᵇ V →L[ℝ] V) : Supported period V S hS �
 
 omit [CompleteSpace V] in
 /-- Mixed translation intertwines the actual spatial multiplication operators. -/
-theorem operator_intertwines (Ω : Set Space) (hΩ : MeasurableSet Ω)
-    (a : LiftTangent) (ha : EulerLpSupportedTranslation.shiftedSet a.1 S ⊆ Ω)
+theorem operator_intertwines Ω hΩ
+    a ha
     (A : Space →ᵇ V →L[ℝ] V) (u : Supported period V S hS) :
     liftedOperator period Ω hΩ (translated A a.1)
-        (EulerLpCylinderTranslation.intoLarger period a S Ω hS hΩ ha u) =
-      EulerLpCylinderTranslation.intoLarger period a S Ω hS hΩ ha (liftedOperator period S hS A u) := by
+        (intoLarger period a S Ω hS hΩ ha u) =
+      intoLarger period a S Ω hS hΩ ha (liftedOperator period S hS A u) := by
   apply Subtype.ext
   apply Lp.ext
   filter_upwards [full_ae (liftMeasure period) (fieldLift period (translated A a.1))
@@ -79,7 +79,7 @@ theorem operator_intertwines (Ω : Set Space) (hΩ : MeasurableSet Ω)
   change (full (liftMeasure period) (fieldLift period (translated A a.1))
     (translate period a (u : CylinderL2 period V))) x =
       (translate period a (full (liftMeasure period) (fieldLift period A) (u : CylinderL2 period V))) x
-  rw [hl,hu,hr,hA]
+  simp only [hl, hu, hr, hA]
   rfl
 
 variable (T : ℝ)
@@ -123,7 +123,7 @@ def liftedOperatorPathMap : C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V) →L[�
     exact (liftedOperatorPath_norm period S hS T A).trans_eq (one_mul ‖A‖).symm)
 
 omit [CompleteSpace V] in
-@[simp] theorem liftedOperatorPathMap_apply (A : C(Icc (0 : ℝ) T,Space →ᵇ V →L[ℝ] V)) :
+@[simp] theorem liftedOperatorPathMap_apply A :
     liftedOperatorPathMap (V := V) period S hS T A = liftedOperatorPath period S hS T A := rfl
 
 omit [CompleteSpace V] in
@@ -142,18 +142,18 @@ def constructedEvolution : Evolution T hT (liftedOperatorPath (V := V) period S 
     (fieldPathLift period B)
     (fieldPathLift period (fundamentalPath T hT B).forward)
     (fieldPathLift period (fundamentalPath T hT B).backward)
-    (fun t x _ => congrArg (fun A : Space →ᵇ V →L[ℝ] V => A x.1)
+    (fun t x _ => congrArg (fun A => A x.1)
       ((fundamentalPath T hT B).forward_backward t))
-    (fun t x _ => congrArg (fun A : Space →ᵇ V →L[ℝ] V => A x.1)
+    (fun t x _ => congrArg (fun A => A x.1)
       ((fundamentalPath T hT B).backward_forward t))
     (fun t ht x => fundamental_pointwise_derivative T hT B t ht x.1)
 
 /-- The cylinder propagator retains the exact relative H3 profile on spatial support. -/
 theorem constructedEvolution_propagator_norm
-    (g : Icc (0 : ℝ) T → ℝ) (hg : ∀ t, 0 < g t) (C : ℝ) (hC : 0 ≤ C)
-    (hprop : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ∀ x ∈ S,
+    (g : Icc (0 : ℝ) T → ℝ) (hg : ∀ t, 0 < g t) C (hC : 0 ≤ C)
+    (hprop : ∀ t s, s ≤ t → ∀ x ∈ S,
       ‖((fundamentalPath T hT B).forward t x).comp ((fundamentalPath T hT B).backward s x)‖ ≤ C*g t/g s)
-    (t s : Icc (0 : ℝ) T) (hst : s ≤ t) :
+    t s (hst : s ≤ t) :
     ‖(constructedEvolution period S hS T hT B).propagator t s‖ ≤ C*g t/g s := by
   change ‖(operator (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS)
       (fieldLift period ((fundamentalPath T hT B).forward t))).comp

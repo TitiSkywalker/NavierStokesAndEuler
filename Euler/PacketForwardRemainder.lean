@@ -54,12 +54,12 @@ theorem forwardInitializedProfiles_zero : forwardInitializedProfiles M D δ hδ 
 theorem forwardInitializedProfiles_one_high :
     (forwardInitializedProfiles M D δ hδ ξ hs α 1).high =
       vector D (initialData D δ hδ (α • ξ) hs) := by
-  simp only [forwardInitializedProfiles,sourceProfiles,profiles_one]
+  simp [forwardInitializedProfiles,sourceProfiles,profiles_one]
   rfl
 
 theorem forwardInitializedProfiles_one_mean :
     (forwardInitializedProfiles M D δ hδ ξ hs α 1).mean = 0 := by
-  simp only [forwardInitializedProfiles,sourceProfiles,profiles_one]
+  simp [forwardInitializedProfiles,sourceProfiles,profiles_one]
   rfl
 
 def forwardInitializedPrimaryRemainder (N : ℕ) (κ : ℝ) : VectorField :=
@@ -89,22 +89,19 @@ variable
 
 include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem forwardInitializedPrimaryRemainder_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedPrimaryRemainder_bound N hN k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (forwardInitializedPrimaryRemainderField M D hTime δ hδ ξ hs α N hN k⁻¹).WordBound
       6 (4*L.R) ((fixedVelocityGradeCost L.R S.H0 2+2)/k^2) 0 := by
   let G := fun i (_ : i ≤ N) => forwardInitializedProfileWitness M D hTime δ hδ ξ hs α i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => forwardInitialized_profile_budgets M D hTime δ hδ ξ hs α
-      L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth i hi
-  have h := ProfileRegularity.primaryRemainder_bound M.T_pos G hG L.radius_one
-    (forwardInitializedProfiles_zero M D δ hδ ξ hs α)
-    (forwardInitializedProfiles_one_mean M D δ hδ ξ hs α) hN BC k hk hbase
-  exact (h.changeTime hTime).of_raw_eq _ (fun _ _ _ => by rw [forwardInitializedProfiles_one_high]; rfl)
+  exact ((ProfileRegularity.primaryRemainder_bound M.T_pos G (fun i _ hi => forwardInitialized_profile_budgets M D hTime δ hδ ξ hs α
+        L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) L.radius_one
+      (forwardInitializedProfiles_zero M D δ hδ ξ hs α)
+      (forwardInitializedProfiles_one_mean M D δ hδ ξ hs α) hN BC k hk hbase).changeTime hTime).of_raw_eq _ (fun _ _ _ => by rw [forwardInitializedProfiles_one_high]; rfl)
 
-theorem forwardInitializedPrimaryRemainder_physical_fderiv (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedPrimaryRemainder_physical_fderiv N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
-    (t : Icc (0 : ℝ) D.T) (Y : Space → Space) (x : Space)
+    (t : Icc (0 : ℝ) D.T) Y (x : Space)
     (hY : DifferentiableAt ℝ Y x) :
     ‖fderiv ℝ (fun y => forwardInitializedPrimaryRemainder M D δ hδ ξ hs α N k⁻¹
       (t,(Y y,k*inner ℝ D.m₀ (Y y)))) x‖ ≤
@@ -120,9 +117,9 @@ def forwardInitializedRemainderDerivativeCost (R H0 : ℝ) : ℝ :=
   8*‖coordinateEquiv.symm.toContinuousLinearMap‖*sobolevEmbeddingConstant period 3*
     R*(fixedVelocityGradeCost R H0 2+2)
 
-theorem forwardInitializedPrimaryRemainder_physical_fderiv_inv (N : ℕ) (hN : 1 ≤ N)
-    (k : ℝ) (hk : 4 ≤ k) (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
-    (t : Icc (0 : ℝ) D.T) (Y : Space → Space) (x : Space)
+theorem forwardInitializedPrimaryRemainder_physical_fderiv_inv N (hN : 1 ≤ N)
+    k (hk : 4 ≤ k) (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
+    (t : Icc (0 : ℝ) D.T) Y (x : Space)
     (hY : DifferentiableAt ℝ Y x) :
     ‖fderiv ℝ (fun y => forwardInitializedPrimaryRemainder M D δ hδ ξ hs α N k⁻¹
       (t,(Y y,k*inner ℝ D.m₀ (Y y)))) x‖ ≤
@@ -131,19 +128,17 @@ theorem forwardInitializedPrimaryRemainder_physical_fderiv_inv (N : ℕ) (hN : 1
   have hc := fixedVelocityGradeCost_nonneg L.R S.H0 (zero_le_one.trans L.radius_one) 2
   have he := sobolevEmbeddingConstant_nonneg period 3
   have hr : 0 ≤ L.R := zero_le_one.trans L.radius_one
-  have hb : 0 ≤ sobolevEmbeddingConstant period 3*
-      ((fixedVelocityGradeCost L.R S.H0 2+2)/k^2)*(4*L.R) := by positivity
   have hf := frequencyFactor_le_linear k (by linarith) D.m₀
   rw [D.m₀_unit] at hf
   norm_num only at hf
-  have h := forwardInitializedPrimaryRemainder_physical_fderiv M D hTime δ hδ ξ hs α
-    L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase t Y x hY
   calc
     _ ≤ (frequencyFactor k D.m₀*(sobolevEmbeddingConstant period 3*
-        ((fixedVelocityGradeCost L.R S.H0 2+2)/k^2)*(4*L.R)))*‖fderiv ℝ Y x‖ := h
+        ((fixedVelocityGradeCost L.R S.H0 2+2)/k^2)*(4*L.R)))*‖fderiv ℝ Y x‖ := (forwardInitializedPrimaryRemainder_physical_fderiv M D hTime δ hδ ξ hs α
+            L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase t Y x hY)
     _ ≤ ((‖coordinateEquiv.symm.toContinuousLinearMap‖*2*k)*(sobolevEmbeddingConstant period 3*
         ((fixedVelocityGradeCost L.R S.H0 2+2)/k^2)*(4*L.R)))*‖fderiv ℝ Y x‖ :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hf hb) (norm_nonneg _)
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hf (show 0 ≤ sobolevEmbeddingConstant period 3*
+      ((fixedVelocityGradeCost L.R S.H0 2+2)/k^2)*(4*L.R) by positivity)) (norm_nonneg _)
     _ = _ := by unfold forwardInitializedRemainderDerivativeCost; field_simp; ring
 
 end EulerPacketTerminalDatum

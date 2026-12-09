@@ -46,11 +46,7 @@ abbrev scalar : ScalarField := (forcing D).scalar Y
 abbrev derivative : VectorField := (forcing D).vectorDerivative Y
 
 omit [CompleteSpace U] in
-theorem forcing_path_zero : (forcing (P := P) D).path = 0 := by
-  apply ContinuousMap.ext
-  intro t
-  apply Subtype.ext
-  rfl
+theorem forcing_path_zero : (forcing (P := P) D).path = 0 := by aesop
 
 def profile (O : Operators) : Profile := homogeneousPrimary D Y O
 
@@ -58,7 +54,7 @@ def regularity (O : Operators) (hcorrector : O.curlCorrector = D.curlCorrector P
     ProfileRegularity P D.T D.T_pos.le D.support (profile D Y O) :=
   homogeneousPrimaryRegularity D Y O hcorrector
 
-theorem pressure_smooth (t : ℝ) : ContDiff ℝ ∞ (fun y : Space × ℝ => scalar D Y (t,y)) :=
+theorem pressure_smooth t : ContDiff ℝ ∞ (fun y => scalar D Y (t,y)) :=
   (forcing D).scalar_spatial_smooth Y t
 
 end EulerPacketForwardPrimary

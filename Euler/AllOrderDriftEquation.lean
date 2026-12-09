@@ -91,7 +91,7 @@ def Budget.correctedPressureTower (B : Budget period hT A)
     rw [R.pressure.value_eq, (B.pressureTower period).value_eq]
 
 /-- The corrected field has exactly the prescribed initial field at every order. -/
-theorem Budget.correctedFieldTower_initial (B : Budget period hT A) (q : ℕ) :
+theorem Budget.correctedFieldTower_initial (B : Budget period hT A) q :
     (B.correctedFieldTower period).realization q ⟨0, le_rfl, hT.le⟩ =
       A.approximation.realization q ⟨0, le_rfl, hT.le⟩ := by
   change A.approximation.realization q ⟨0, le_rfl, hT.le⟩ +
@@ -100,14 +100,14 @@ theorem Budget.correctedFieldTower_initial (B : Budget period hT A) (q : ℕ) :
 
 /-- Addition preserves the actual closed lifted divergence constraint. -/
 theorem Budget.correctedFieldTower_divergence (B : Budget period hT A)
-    (t : Icc (0 : ℝ) T) :
+    t :
     (B.correctedFieldTower period).field t ∈ divergenceFreeSpace period A.κ A.direction :=
   (divergenceFreeSpace period A.κ A.direction).add_mem
     (B.divergence t) (B.commonPath_divergence period t)
 
 /-- The total pressure remains an actual lifted gradient. -/
 theorem Budget.correctedPressureTower_gradient (B : Budget period hT A)
-    (R : ApproximationResidual period hT A) (t : Icc (0 : ℝ) T) :
+    R t :
     (B.correctedPressureTower period R).field t ∈ gradientSpace period A.κ A.direction :=
   (gradientSpace period A.κ A.direction).add_mem (R.gradient t)
     ((B.family period).commonPressure_gradient period t)
@@ -115,7 +115,7 @@ theorem Budget.correctedPressureTower_gradient (B : Budget period hT A)
 /-- The exact solution differs from the approximation by precisely the small
 correction, retaining both proved energy bounds at every external cutoff. -/
 theorem Budget.correctedFieldTower_error_energy (B : Budget period hT A)
-    (P : ℕ) (t : Icc (0 : ℝ) T) :
+    P t :
     energyNorm period P (by omega : P+6 ≤ (P+6)+1)
         (B.radius t) (B.metric.operatorPath period t)
         ((B.correctedFieldTower period).realization ((P+6)+1) t -
@@ -126,37 +126,33 @@ theorem Budget.correctedFieldTower_error_energy (B : Budget period hT A)
         (B.radius t) (B.metric.operatorPath period t)
         ((B.correctedFieldTower period).realization ((P+6)+1) t -
           A.approximation.realization ((P+6)+1) t) ≤ B.delta/2 := by
-  have heq : (B.correctedFieldTower period).realization ((P+6)+1) t -
+  rw [(show (B.correctedFieldTower period).realization ((P+6)+1) t -
       A.approximation.realization ((P+6)+1) t =
-      (B.fieldTower period).realization ((P+6)+1) t := by
-    change (A.approximation.realization ((P+6)+1) t +
-      (B.fieldTower period).realization ((P+6)+1) t) -
-      A.approximation.realization ((P+6)+1) t = _
-    abel
-  rw [heq]
+      (B.fieldTower period).realization ((P+6)+1) t by
+      change (A.approximation.realization ((P+6)+1) t +
+        (B.fieldTower period).realization ((P+6)+1) t) -
+        A.approximation.realization ((P+6)+1) t = _
+      abel)]
   exact B.fieldTower_energy period P t
 
 /-- The input residual identity and the proved correction equation give the
 actual zero-residual nonlinear equation, with the actual total pressure.
 There is no assumption of existence or an energy bound for the correction. -/
 theorem Budget.correctedFieldTower_hasDerivAt (B : Budget period hT A)
-    (R : ApproximationResidual period hT A) (q : ℕ) (hq : 6 ≤ q)
-    (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    R q hq
+    t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (extendPath T hT.le ((B.correctedFieldTower period).realization q))
       (-nonlinearity period (A.atOrder period q) hq ⟨t, ht.1.le, ht.2.le⟩
         ((B.correctedFieldTower period).realization (q+1) ⟨t, ht.1.le, ht.2.le⟩) -
         coefficientSobolevOperator period (A.metric.jet q ⟨t, ht.1.le, ht.2.le⟩)
           ((B.correctedPressureTower period R).realization q ⟨t, ht.1.le, ht.2.le⟩)) t := by
-  have he := B.fieldTower_hasDerivAt_pressure period q hq t ht
-  have hz := R.equation q hq t ht
-  have hcancel := residual_cancellation period (A.atOrder period q) hq
-    ⟨t, ht.1.le, ht.2.le⟩
-    ((B.fieldTower period).realization (q+1) ⟨t, ht.1.le, ht.2.le⟩)
-    (R.pressure.realization q ⟨t, ht.1.le, ht.2.le⟩)
-  have hsum := (hz.add he).congr_deriv hcancel
+  have hA := ((R.equation q hq t ht).add (B.fieldTower_hasDerivAt_pressure period q hq t ht)).congr_deriv (residual_cancellation period (A.atOrder period q) hq
+      ⟨t, ht.1.le, ht.2.le⟩
+      ((B.fieldTower period).realization (q+1) ⟨t, ht.1.le, ht.2.le⟩)
+      (R.pressure.realization q ⟨t, ht.1.le, ht.2.le⟩))
   have hp := B.pressure_eq_realization period q hq ⟨t, ht.1.le, ht.2.le⟩
   rw [B.solution_eq_realization period q hq] at hp
-  rw [hp] at hsum
-  exact hsum
+  rw [hp] at hA
+  exact hA
 
 end EulerAllOrderDriftCorrection

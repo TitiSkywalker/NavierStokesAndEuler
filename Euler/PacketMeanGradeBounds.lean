@@ -55,10 +55,9 @@ variable {G} {q d : ℕ} {R A : ℝ}
 theorem WordBound.normalize_const (hG : G.WordBound q R (A*c) d) :
     (G.normalized hT (ContinuousMap.const (Icc (0 : ℝ) T) c) (fun _ => hc)).WordBound q R A d := by
   have hh := hG.smul c⁻¹
-  have he : |c⁻¹| * (A*c) = A := by
-    rw [abs_of_pos (inv_pos.mpr hc)]
-    field_simp
-  rw [he] at hh
+  rw [(show |c⁻¹| * (A*c) = A by
+      rw [abs_of_pos (inv_pos.2 hc)]
+      field_simp)] at hh
   exact hh.of_path_eq _ (G.normalized_const_path hT c hc)
 
 theorem WordBound.of_normalized_const
@@ -105,21 +104,19 @@ theorem grade_bounds :
     ((G.pressureGradientCylinderField P).normalized D.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
       6 R 1 (meanShift p) := by
   have hc : 0 < S.H0^(2*p-2) := pow_pos S.H0_pos _
-  have hf : F.WordBound 6 R (1*S.H0^(2*p-2)) (meanForceShift p) := by
-    have hh := hforce.of_normalized_const D.T_pos.le (S.H0^(2*p-2)) hc
-    simpa only [mul_one,one_mul] using hh
   obtain ⟨hv,ht,hπ⟩ := L.grade_profile_bounds P G F p (meanForceShift p) 1 S.H0
-    zero_le_one S.H0_pos.le hf
-  simp only [one_mul] at hv ht hπ
-  have hroom : meanForceShift p+3+1 ≤ meanShift p := by
-    dsimp only [meanForceShift,meanShift]
+    zero_le_one S.H0_pos.le (show F.WordBound 6 R (1*S.H0^(2*p-2)) (meanForceShift p) by
+        simpa [mul_one,one_mul] using (hforce.of_normalized_const D.T_pos.le (S.H0^(2*p-2)) hc))
+  simp [one_mul] at hv ht hπ
+  have hA : meanForceShift p+3+1 ≤ meanShift p := by
+    dsimp [meanForceShift,meanShift]
     omega
   refine ⟨?_,?_,?_⟩
   · exact (hv.normalize_const D.T_pos.le (S.H0^(2*p-2)) hc).absorb_amplitude_to
-      L.radius_bounds.1 L.costs_nonneg.1 W.velocity hroom
+      L.radius_bounds.1 L.costs_nonneg.1 W.velocity hA
   · exact (ht.normalize_const D.T_pos.le (S.H0^(2*p-2)) hc).absorb_amplitude_to
-      L.radius_bounds.1 L.costs_nonneg.2.1 W.derivative hroom
+      L.radius_bounds.1 L.costs_nonneg.2.1 W.derivative hA
   · exact (hπ.normalize_const D.T_pos.le (S.H0^(2*p-2)) hc).absorb_amplitude_to
-      L.radius_bounds.1 L.costs_nonneg.2.2.2 W.pressureGradient hroom
+      L.radius_bounds.1 L.costs_nonneg.2.2.2 W.pressureGradient hA
 
 end EulerMeanPacketProvider.Budget

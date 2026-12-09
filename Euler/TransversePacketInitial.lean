@@ -28,12 +28,12 @@ variable (P : ℝ) [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
 theorem pointField_zero_of_value_zero (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-    (t : K) (ht : p t = 0) (x : LiftDomain P) : pointField P p hp t x = 0 := by
-  have hrep := pointField_ae P p hp t
-  rw [ht] at hrep
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+    t (ht : p t = 0) x : pointField P p hp t x = 0 := by
+  have hA := pointField_ae P p hp t
+  rw [ht] at hA
   exact congrFun (Measure.eq_of_ae_eq
-    (hrep.symm.trans (Lp.coeFn_zero Space 2 (liftMeasure P)))
+    (hA.symm.trans (Lp.coeFn_zero Space 2 (liftMeasure P)))
     (smoothField_continuous P _ (pointField_smooth P p hp t)) continuous_const) x
 
 end EulerCylinderSmoothOrbit
@@ -51,9 +51,7 @@ namespace Forcing
 
 variable {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
 
-theorem coordinatePath_initial : G.coordinatePath I ⟨0,le_rfl,D.T_pos.le⟩ = I.value :=
-  coordinates_initial P D.support D.support_measurable D.T D.T_pos.le
-    D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
+theorem coordinatePath_initial : G.coordinatePath I ⟨0,le_rfl,D.T_pos.le⟩ = I.value := by aesop
 
 theorem velocityPath_initial :
     G.velocityPath I ⟨0,le_rfl,D.T_pos.le⟩ =
@@ -61,7 +59,7 @@ theorem velocityPath_initial :
         (D.frame.field ⟨0,le_rfl,D.T_pos.le⟩) I.value := by
   change supportedOperatorMap P D.support D.support_measurable
     (D.frame.field ⟨0,le_rfl,D.T_pos.le⟩) (G.coordinatePath I ⟨0,le_rfl,D.T_pos.le⟩) = _
-  rw [G.coordinatePath_initial I]
+  simp only [G.coordinatePath_initial I]
 
 end Forcing
 

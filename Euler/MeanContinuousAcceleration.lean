@@ -59,8 +59,8 @@ def meanAccelerationPath : C(Icc (0 : ℝ) T,solenoidalSpace) :=
 
 /-- The genuine spatial orbit equals the actual solve with translated data. -/
 theorem meanAccelerationPath_orbit_eq :
-    (fun a : Space => coordinatePathTranslation T a (meanAccelerationPath T F F₁ c hc hLower v f)) =
-      fun a : Space => accelerationPath T (solenoidalFrame T (translatePath T a F))
+    (fun a => coordinatePathTranslation T a (meanAccelerationPath T F F₁ c hc hLower v f)) =
+      fun a => accelerationPath T (solenoidalFrame T (translatePath T a F))
         (solenoidalFrame T (translatePath T a F₁)) c hc (translatedFrame_lower T F c hLower a)
         (coordinatePathTranslation T a v) (pathTranslation T a f) := by
   funext a
@@ -70,21 +70,19 @@ theorem meanAccelerationPath_orbit_eq :
     c hc (hLower t) (v t) (f t)).symm
 
 /-- Smooth coefficient and data orbits give the actual continuous acceleration orbit. -/
-theorem meanAccelerationPath_translation_contDiff {n : ℕ∞ω}
-    (hF : ContDiff ℝ n (fun a : Space => translatePath T a F))
-    (hF₁ : ContDiff ℝ n (fun a : Space => translatePath T a F₁))
-    (hv : ContDiff ℝ n (fun a : Space => coordinatePathTranslation T a v))
-    (hf : ContDiff ℝ n (fun a : Space => pathTranslation T a f)) :
-    ContDiff ℝ n (fun a : Space =>
-      coordinatePathTranslation T a (meanAccelerationPath T F F₁ c hc hLower v f)) := by
-  have hs := acceleration_contDiff T
-    (fun a : Space => solenoidalFrame T (translatePath T a F))
-    (fun a : Space => solenoidalFrame T (translatePath T a F₁))
-    c hc (translatedFrame_lower T F c hLower)
-    (fun a : Space => coordinatePathTranslation T a v) (fun a : Space => pathTranslation T a f)
-    (contDiff_solenoidalFrame T (fun a => translatePath T a F) hF)
-    (contDiff_solenoidalFrame T (fun a => translatePath T a F₁) hF₁) hv hf
-  exact Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T,solenoidalSpace) => ContDiff ℝ n g)
-    (meanAccelerationPath_orbit_eq T F F₁ c hc hLower v f)) hs
+theorem meanAccelerationPath_translation_contDiff {n}
+    (hF : ContDiff ℝ n (fun a => translatePath T a F))
+    (hF₁ : ContDiff ℝ n (fun a => translatePath T a F₁))
+    (hv : ContDiff ℝ n (fun a => coordinatePathTranslation T a v))
+    (hf : ContDiff ℝ n (fun a => pathTranslation T a f)) :
+    ContDiff ℝ n (fun a =>
+      coordinatePathTranslation T a (meanAccelerationPath T F F₁ c hc hLower v f)) := Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T,solenoidalSpace) => ContDiff ℝ n g)
+    (meanAccelerationPath_orbit_eq T F F₁ c hc hLower v f)) (acceleration_contDiff T
+        (fun a : Space => solenoidalFrame T (translatePath T a F))
+        (fun a : Space => solenoidalFrame T (translatePath T a F₁))
+        c hc (translatedFrame_lower T F c hLower)
+        (fun a : Space => coordinatePathTranslation T a v) (fun a : Space => pathTranslation T a f)
+        (contDiff_solenoidalFrame T (fun a => translatePath T a F) hF)
+        (contDiff_solenoidalFrame T (fun a => translatePath T a F₁) hF₁) hv hf)
 
 end EulerMeanContinuousAcceleration

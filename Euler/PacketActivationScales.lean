@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open Real
 
 @[expose] public section
 
@@ -29,43 +30,43 @@ namespace EulerPacketMovingFrame
 open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerPacketNormalizedPrimary EulerPacketCrossProduct
 
-theorem activation_coupling_match (B : ℝ → Space →L[ℝ] Space)
-    (m v : ℝ → Space) (t₀ ε : ℝ) :
+theorem activation_coupling_match B
+    m v t₀ ε :
     let a := normalizedCoupling (B t₀) (m t₀) (v t₀)
     rescaledFrame B m v t₀ a ε 0 0 1 = a := by
   simp [rescaledFrame,physicalTime,frameMatrix,frame,normalizedCoupling]
 
-theorem activation_tilt_match (B : ℝ → Space →L[ℝ] Space)
-    (m v : ℝ → Space) (t₀ ε : ℝ)
+theorem activation_tilt_match B
+    m v t₀ ε
     (ha : normalizedCoupling (B t₀) (m t₀) (v t₀) ≠ 0)
     (hβ : 0 ≤ normalizedTilt (B t₀) (m t₀) (v t₀)) :
     let a := normalizedCoupling (B t₀) (m t₀) (v t₀)
-    let σ := Real.sqrt (normalizedTilt (B t₀) (m t₀) (v t₀))
+    let σ := sqrt (normalizedTilt (B t₀) (m t₀) (v t₀))
     rescaledFrame B m v t₀ a ε 0 2 1 = a*σ^2 := by
-  dsimp only
-  rw [Real.sq_sqrt hβ]
-  simp only [rescaledFrame,physicalTime,mul_zero,add_zero,frameMatrix,frame,
+  dsimp
+  rw [sq_sqrt hβ]
+  simp [rescaledFrame,physicalTime,mul_zero,add_zero,frameMatrix,frame,
     Matrix.cons_val_one,Matrix.cons_val_zero,normalizedTilt]
   exact (mul_div_cancel₀ _ ha).symm
 
-theorem activation_shear_match (c : ℝ) (m v : ℝ → Space) (t₀ a : ℝ)
+theorem activation_shear_match c m v t₀ a
     (ha : 0 < a) (hh : 0 < primaryShear c m v t₀) :
-    let ε := Real.sqrt (a/primaryShear c m v t₀)
+    let ε := sqrt (a/primaryShear c m v t₀)
     0 < ε ∧ rescaledShear c m v t₀ a ε 0 = a/ε^2 := by
-  dsimp only
-  have hratio := div_pos ha hh
-  refine ⟨Real.sqrt_pos.mpr hratio,?_⟩
-  rw [Real.sq_sqrt hratio.le]
-  simp only [rescaledShear,physicalTime,mul_zero,add_zero]
+  dsimp
+  have hA := div_pos ha hh
+  refine ⟨sqrt_pos.2 hA,?_⟩
+  rw [sq_sqrt hA.le]
+  simp [rescaledShear,physicalTime,mul_zero,add_zero]
   field_simp
 
-theorem activation_horizon_exact (t₀ T a ε : ℝ) (ha : a ≠ 0) (hε : ε ≠ 0) :
+theorem activation_horizon_exact t₀ T a ε (ha : a ≠ 0) (hε : ε ≠ 0) :
     physicalTime t₀ a ε (a*(T-t₀)/ε) = T := by
   unfold physicalTime
   field_simp
   ring
 
-theorem activation_horizon_maps (t₀ T a ε : ℝ) (ha : 0 < a) (hε : 0 < ε) :
+theorem activation_horizon_maps t₀ T a ε (ha : 0 < a) (hε : 0 < ε) :
     MapsTo (physicalTime t₀ a ε) (Icc 0 (a*(T-t₀)/ε)) (Icc t₀ T) := by
   intro s hs
   constructor

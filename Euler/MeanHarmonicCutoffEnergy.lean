@@ -31,43 +31,30 @@ open MeasureTheory InnerProductSpace Laplacian EulerSmoothLimit EulerVectorCalcu
 open scoped ContDiff
 
 theorem integrable_weighted_square (η h : Space → ℝ) (hcη : HasCompactSupport η)
-    (hη : Continuous η) (hh : Continuous h) : Integrable (fun x => η x ^ 2 * h x ^ 2) := by
-  have hc : HasCompactSupport (fun x => η x ^ 2 * h x ^ 2) :=
-    (hcη.comp_left (g := fun s : ℝ => s ^ 2) (by simp)).mul_right
-      (f' := fun x => h x ^ 2)
-  exact ((hη.pow 2).mul (hh.pow 2)).integrable_of_hasCompactSupport hc
+    (hη : Continuous η) (hh : Continuous h) : Integrable (fun x => η x ^ 2 * h x ^ 2) := ((hη.pow 2).mul (hh.pow 2)).integrable_of_hasCompactSupport ((hcη.comp_left (g := fun s : ℝ => s ^ 2) (by simp)).mul_right
+      (f' := fun x => h x ^ 2) : HasCompactSupport (fun x => η x ^ 2 * h x ^ 2))
 
 theorem integrable_weighted_gradient_square (η h : Space → ℝ)
     (hcη : HasCompactSupport η) (hη : Continuous η) (hh : ContDiff ℝ ∞ h) :
-    Integrable (fun x => η x ^ 2 * ‖gradient h x‖ ^ 2) := by
-  have hc : HasCompactSupport (fun x => η x ^ 2 * ‖gradient h x‖ ^ 2) :=
-    (hcη.comp_left (g := fun s : ℝ => s ^ 2) (by simp)).mul_right
-      (f' := fun x => ‖gradient h x‖ ^ 2)
-  exact ((hη.pow 2).mul ((contDiff_gradient hh).continuous.norm.pow 2)).integrable_of_hasCompactSupport hc
+    Integrable (fun x => η x ^ 2 * ‖gradient h x‖ ^ 2) := ((hη.pow 2).mul ((contDiff_gradient hh).continuous.norm.pow 2)).integrable_of_hasCompactSupport ((hcη.comp_left (g := fun s : ℝ => s ^ 2) (by simp)).mul_right
+      (f' := fun x => ‖gradient h x‖ ^ 2) : HasCompactSupport (fun x => η x ^ 2 * ‖gradient h x‖ ^ 2))
 
 theorem integrable_square_gradient_cutoff (η h : Space → ℝ)
     (hcη : HasCompactSupport η) (hη : ContDiff ℝ ∞ η) (hh : Continuous h) :
-    Integrable (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2) := by
-  have hc : HasCompactSupport (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2) :=
-    ((compactSupport_gradient hcη).comp_left (g := fun v : Space => ‖v‖ ^ 2) (by simp)).mul_left
-      (f := fun x => h x ^ 2)
-  exact ((hh.pow 2).mul ((contDiff_gradient hη).continuous.norm.pow 2)).integrable_of_hasCompactSupport hc
+    Integrable (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2) := ((hh.pow 2).mul ((contDiff_gradient hη).continuous.norm.pow 2)).integrable_of_hasCompactSupport (((compactSupport_gradient hcη).comp_left (g := fun v : Space => ‖v‖ ^ 2) (by simp)).mul_left
+      (f := fun x => h x ^ 2) : HasCompactSupport (fun x => h x ^ 2 * ‖gradient η x‖ ^ 2))
 
-theorem gradient_eq_zero_off_support (η : Space → ℝ) {x : Space}
-    (hx : x ∉ tsupport η) : gradient η x = 0 := by
-  simp only [gradient, fderiv_of_notMem_tsupport ℝ hx, map_zero]
-
-theorem cutoff_gradient_majorant (η ρ : Space → ℝ) (C : ℝ)
-    (hC : ∀ x, ‖gradient η x‖ ≤ C) (hρ : ∀ x ∈ tsupport η, ρ x = 1) (x : Space) :
+theorem cutoff_gradient_majorant (η ρ : Space → ℝ) C
+    (hC : ∀ x, ‖gradient η x‖ ≤ C) (hρ : ∀ x ∈ tsupport η, ρ x = 1) x :
     ‖gradient η x‖ ^ 2 ≤ C ^ 2 * ρ x ^ 2 := by
   by_cases hx : x ∈ tsupport η
-  · rw [hρ x hx, one_pow, mul_one]
-    exact pow_le_pow_left₀ (norm_nonneg _) (hC x) 2
-  · rw [gradient_eq_zero_off_support η hx, norm_zero, zero_pow (by norm_num)]
+  · simp_all [hρ x hx, one_pow, mul_one, pow_le_pow_left₀, norm_nonneg]
+  · rw [(fun η {x : Space}
+      (hx : x ∉ tsupport η) ↦ show gradient η x = 0 by simp [gradient, fderiv_of_notMem_tsupport ℝ hx, map_zero]) η hx, norm_zero, zero_pow (by norm_num)]
     positivity
 
 theorem cutoff_square_majorant (η ρ : Space → ℝ)
-    (hη : ∀ x, |η x| ≤ 1) (hρ : ∀ x ∈ tsupport η, ρ x = 1) (x : Space) :
+    (hη : ∀ x, |η x| ≤ 1) (hρ : ∀ x ∈ tsupport η, ρ x = 1) x :
     η x ^ 2 ≤ ρ x ^ 2 := by
   by_cases hx : x ∈ tsupport η
   · rw [hρ x hx]
@@ -75,22 +62,20 @@ theorem cutoff_square_majorant (η ρ : Space → ℝ)
   · rw [image_eq_zero_of_notMem_tsupport hx, zero_pow (by norm_num)]
     positivity
 
-theorem partialDerivative_sq_le_gradient_sq (h : Space → ℝ) (i : Fin 3) (x : Space) :
+theorem partialDerivative_sq_le_gradient_sq h i x :
     partialDerivative h i x ^ 2 ≤ ‖gradient h x‖ ^ 2 := by
   rw [← gradient_coordinate]
-  have hb := PiLp.norm_apply_le (gradient h x) i
-  have hs := pow_le_pow_left₀ (norm_nonneg _) hb 2
-  simpa only [Real.norm_eq_abs, sq_abs] using hs
+  simpa [Real.norm_eq_abs, sq_abs] using (pow_le_pow_left₀ (norm_nonneg _) (PiLp.norm_apply_le (gradient h x) i) 2)
 
 /-- A cutoff derivative estimate transports Caccioppoli to a larger weight. -/
-theorem caccioppoli_weighted_bound (η ρ h : Space → ℝ) (C : ℝ)
+theorem caccioppoli_weighted_bound (η ρ h : Space → ℝ) C
     (hcη : HasCompactSupport η) (hη : ContDiff ℝ ∞ η) (hh : ContDiff ℝ ∞ h)
     (hharmonic : ∀ x ∈ tsupport η, Δ h x = 0)
     (hi : Integrable (fun x => ρ x ^ 2 * h x ^ 2))
     (hbound : ∀ x, ‖gradient η x‖ ^ 2 ≤ C ^ 2 * ρ x ^ 2) :
     (∫ x, η x ^ 2 * ‖gradient h x‖ ^ 2) ≤
       4 * C ^ 2 * ∫ x, ρ x ^ 2 * h x ^ 2 := by
-  have hmono : (∫ x, h x ^ 2 * ‖gradient η x‖ ^ 2) ≤
+  have hA : (∫ x, h x ^ 2 * ‖gradient η x‖ ^ 2) ≤
       C ^ 2 * ∫ x, ρ x ^ 2 * h x ^ 2 := by
     rw [← integral_const_mul]
     apply integral_mono (integrable_square_gradient_cutoff η h hcη hη hh.continuous)

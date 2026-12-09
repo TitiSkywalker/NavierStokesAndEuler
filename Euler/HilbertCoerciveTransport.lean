@@ -29,7 +29,7 @@ def transportedOperator (D : V →L[ℝ] W) (A : W →L[ℝ] W) : V →L[ℝ] V 
   D.adjoint.comp (A.comp D)
 
 /-- The transported bilinear form is exactly the original form on the image. -/
-theorem transportedOperator_inner (D : V →L[ℝ] W) (A : W →L[ℝ] W) (u v : V) :
+theorem transportedOperator_inner D (A : W →L[ℝ] W) (u v : V) :
     ⟪transportedOperator D A u, v⟫_ℝ = ⟪A (D u), D v⟫_ℝ := adjoint_inner_left D v (A (D u))
 
 end EulerHilbertCoerciveTransport

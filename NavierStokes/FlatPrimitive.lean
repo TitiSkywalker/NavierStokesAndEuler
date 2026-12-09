@@ -58,32 +58,31 @@ natural subtraction and defined smoothly at zero. -/
 def scale (c : ℝ) (j : ℕ) (x : ℝ) : ℝ :=
   (edge c x / x ^ j) * x ^ 3
 
-theorem integrand_continuous {c : ℝ} (hc : 0 < c) (j : ℕ)
-    {b : ℝ → ℝ} (hb : Continuous b) : Continuous (integrand c j b) :=
+theorem integrand_continuous {c} (hc : 0 < c) j
+    {b} (hb : Continuous b) : Continuous (integrand c j b) :=
   ((edge_div_pow_contDiff hc j : ContDiff ℝ ∞ _).continuous).mul hb
 
-theorem primitive_hasDerivAt {c : ℝ} (hc : 0 < c) (j : ℕ)
-    {b : ℝ → ℝ} (hb : Continuous b) (x : ℝ) :
+theorem primitive_hasDerivAt {c} (hc : 0 < c) j
+    {b} (hb : Continuous b) x :
     HasDerivAt (primitive c j b) (integrand c j b x) x := by
   have hf := integrand_continuous hc j hb
   exact intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable 0 x)
     hf.aestronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
 
-@[simp] theorem primitive_zero (c : ℝ) (j : ℕ) (b : ℝ → ℝ) :
+@[simp] theorem primitive_zero c j b :
     primitive c j b 0 = 0 := by simp [primitive]
 
-theorem primitive_of_nonpos (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
-    {x : ℝ} (hx : x ≤ 0) : primitive c j b x = 0 := by
+theorem primitive_of_nonpos c j b
+    {x} (hx : x ≤ 0) : primitive c j b x = 0 := by
   unfold primitive
   calc
     (∫ u in (0 : ℝ)..x, integrand c j b u) = ∫ _u in (0 : ℝ)..x, (0 : ℝ) := by
       apply intervalIntegral.integral_congr
       intro u hu
-      have hu0 : u ≤ 0 := (uIcc_of_ge hx ▸ hu).2
-      simp [integrand, edge_of_nonpos c hu0]
+      simp [integrand, edge_of_nonpos c ((uIcc_of_ge hx ▸ hu).2 : u ≤ 0)]
     _ = 0 := intervalIntegral.integral_zero
 
-theorem edge_hasDerivAt {c : ℝ} (hc : 0 < c) (x : ℝ) :
+theorem edge_hasDerivAt {c} (hc : 0 < c) x :
     HasDerivAt (edge c) (2 * c * edge c x / x ^ 3) x := by
   have h := polynomialEdge_hasDerivAt hc (1 : ℝ[X]) x
   rw [polynomialEdge_one] at h
@@ -91,6 +90,6 @@ theorem edge_hasDerivAt {c : ℝ} (hc : 0 < c) (x : ℝ) :
   simp [polynomialEdge, derivativePolynomial, inv_pow]
   ring
 
-@[simp] theorem scale_zero (c : ℝ) (j : ℕ) : scale c j 0 = 0 := by simp [scale]
+@[simp] theorem scale_zero c j : scale c j 0 = 0 := by simp [scale]
 
 end NavierStokes.FlatPrimitive

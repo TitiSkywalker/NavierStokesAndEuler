@@ -37,7 +37,7 @@ open scoped BoundedContinuousFunction ContDiff
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
 local instance tensorFiniteDimensional (n : ℕ) : FiniteDimensional ℝ (Space [×n]→L[ℝ] V) := by
-  let J : (Space [×n]→L[ℝ] V) →ₗ[ℝ] MultilinearMap ℝ (fun _ : Fin n => Space) V :=
+  let J : (Space [×n]→L[ℝ] V) →ₗ[ℝ] MultilinearMap ℝ (fun _ => Space) V :=
     ContinuousMultilinearMap.toMultilinearMapLinear
   exact FiniteDimensional.of_injective J ContinuousMultilinearMap.toMultilinearMap_injective
 
@@ -48,17 +48,17 @@ def coefficientPath (A : K → SmoothL2Field V)
     (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) : SmoothCoefficientPath K V where
   field := ⟨fun t => finiteField (A t), continuous_finiteField A hA⟩
   smooth t := by
-    change ContDiff ℝ ∞ (fun x => finiteField (A t) x)
-    simpa only [finiteField_apply] using (A t).smooth
+    change ContDiff ℝ ∞ (finiteField (A t) ·)
+    simpa [finiteField_apply] using (A t).smooth
   jet n := ⟨fun t => finiteField (jetField n (A t)),
     continuous_finiteField (fun t => jetField n (A t)) (continuous_jetField_jet A hA n)⟩
   jet_eq n t x := by
     change finiteField (jetField n (A t)) x =
-      iteratedFDeriv ℝ n (fun y => finiteField (A t) y) x
-    simp only [finiteField_apply, jetField_field]
+      iteratedFDeriv ℝ n (finiteField (A t) ·) x
+    simp [finiteField_apply, jetField_field]
 
 @[simp] theorem coefficientPath_apply (A : K → SmoothL2Field V)
-    (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) (t : K) (x : Space) :
+    hA t x :
     (coefficientPath A hA).field t x = (A t).field x := finiteField_apply _ _
 
 end EulerMeanSobolevBoundedField

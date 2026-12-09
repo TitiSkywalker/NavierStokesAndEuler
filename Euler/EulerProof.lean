@@ -695,94 +695,6 @@ namespace EulerGevrey
 
 open Finset
 
-/-- Every interior entry of the `n`th binomial row is at least `n`. -/
-theorem le_choose_of_interior (n k : ℕ) (hk : 0 < k) (hkn : k < n) :
-    n ≤ n.choose k := by
-  induction n generalizing k with
-  | zero => omega
-  | succ n ih =>
-      by_cases hk1 : k = 1
-      · simp [hk1]
-      by_cases hkn' : k = n
-      · subst k
-        simp
-      have hklt : k < n := by omega
-      have hkp : 0 < k - 1 := by omega
-      have hp := ih (k - 1) hkp (by omega)
-      have hq := ih k hk hklt
-      rw [Nat.choose_succ_left n k hk]
-      omega
-
-/-- The reciprocal binomial row has uniformly bounded sum, including order zero. -/
-theorem sum_inv_choose_le_three (n : ℕ) :
-    ∑ k ∈ range (n + 1), (1 : ℝ) / (n.choose k : ℝ) ≤ 3 := by
-  cases n with
-  | zero => norm_num
-  | succ n =>
-      have hn : (0 : ℝ) < n + 1 := by positivity
-      have hsum : ∑ k ∈ range n, (1 : ℝ) / ((n + 1).choose (k + 1) : ℝ)
-          ≤ n * (1 / (n + 1) : ℝ) := by
-        calc
-          _ ≤ ∑ _k ∈ range n, (1 / (n + 1) : ℝ) := by
-            apply sum_le_sum
-            intro k hk
-            apply one_div_le_one_div_of_le hn
-            exact_mod_cast le_choose_of_interior (n + 1) (k + 1)
-              (by omega) (by have := mem_range.mp hk; omega)
-          _ = _ := by simp
-      have hquot : (n : ℝ) * (1 / (n + 1)) ≤ 1 := by
-        rw [mul_one_div, div_le_one hn]
-        linarith
-      rw [sum_range_succ', sum_range_succ]
-      norm_num only [Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, div_one]
-      linarith
-
-/-- Adding nonnegative shifts to both lower factorial indices enlarges the binomial coefficient. -/
-theorem choose_le_shifted (n k d₁ d₂ : ℕ) (hkn : k ≤ n) :
-    n.choose k ≤ (n + d₁ + d₂).choose (k + d₁) := by
-  calc
-    n.choose k = n.choose (n - k) := (Nat.choose_symm hkn).symm
-    _ ≤ (n + d₁).choose (n - k) := Nat.choose_le_add n d₁ (n - k)
-    _ = (n + d₁).choose (k + d₁) := by
-      apply Nat.choose_symm_of_eq_add
-      omega
-    _ ≤ (n + d₁ + d₂).choose (k + d₁) :=
-      Nat.choose_le_add (n + d₁) d₂ (k + d₁)
-
-/-- The exact reciprocal-binomial comparison used in the shifted product estimate. -/
-theorem choose_ratio_le_inv (n k d₁ d₂ : ℕ) (hkn : k ≤ n) :
-    (n.choose k : ℝ) / ((n + d₁ + d₂).choose (k + d₁) : ℝ) ^ 2
-      ≤ 1 / (n.choose k : ℝ) := by
-  have hc : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hkn
-  have hle : (n.choose k : ℝ) ≤ (n + d₁ + d₂).choose (k + d₁) := by
-    exact_mod_cast choose_le_shifted n k d₁ d₂ hkn
-  apply (div_le_div_iff₀ (sq_pos_of_pos (lt_of_lt_of_le hc hle)) hc).2
-  nlinarith
-
-/-- A term of the shifted factorial convolution gains the reciprocal binomial coefficient. -/
-theorem shifted_factorial_kernel_le (n k d₁ d₂ : ℕ) (hkn : k ≤ n) :
-    (n.choose k : ℝ) * ((k + d₁).factorial : ℝ) ^ 2 *
-        ((n - k + d₂).factorial : ℝ) ^ 2
-      ≤ ((n + d₁ + d₂).factorial : ℝ) ^ 2 / (n.choose k : ℝ) := by
-  have hlarge : k + d₁ ≤ n + d₁ + d₂ := by omega
-  have hsub : n + d₁ + d₂ - (k + d₁) = n - k + d₂ := by omega
-  have hfac : ((n + d₁ + d₂).choose (k + d₁) : ℝ) *
-      ((k + d₁).factorial : ℝ) * ((n - k + d₂).factorial : ℝ) =
-      ((n + d₁ + d₂).factorial : ℝ) := by
-    have h := Nat.choose_mul_factorial_mul_factorial hlarge
-    rw [hsub] at h
-    exact_mod_cast h
-  have hC : ((n + d₁ + d₂).choose (k + d₁) : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.choose_ne_zero hlarge
-  calc
-    _ = ((n + d₁ + d₂).factorial : ℝ) ^ 2 *
-        ((n.choose k : ℝ) / ((n + d₁ + d₂).choose (k + d₁) : ℝ) ^ 2) := by
-      rw [← hfac]
-      field_simp
-    _ ≤ ((n + d₁ + d₂).factorial : ℝ) ^ 2 * (1 / (n.choose k : ℝ)) :=
-      mul_le_mul_of_nonneg_left (choose_ratio_le_inv n k d₁ d₂ hkn) (sq_nonneg _)
-    _ = _ := by ring
-
 /-- The Gevrey-two factorial majorant with a nonnegative integer shift. -/
 def majorant (R : ℝ) (d n : ℕ) : ℝ :=
   R ^ (n + d) * ((n + d).factorial : ℝ) ^ 2
@@ -800,8 +712,6 @@ theorem majorant_product_term (R : ℝ) (hR : 0 ≤ R)
   have hexp : k + d₁ + (n - k + d₂) = n + d₁ + d₂ := by omega
   have hpow : R ^ (k + d₁) * R ^ (n - k + d₂) = R ^ (n + d₁ + d₂) := by
     rw [← pow_add, hexp]
-  have h := mul_le_mul_of_nonneg_left (shifted_factorial_kernel_le n k d₁ d₂ hkn)
-    (pow_nonneg hR (n + d₁ + d₂))
   unfold majorant
   simp only [← Nat.add_assoc]
   calc
@@ -811,7 +721,43 @@ theorem majorant_product_term (R : ℝ) (hR : 0 ≤ R)
     _ = R ^ (n + d₁ + d₂) *
         ((n.choose k : ℝ) * ((k + d₁).factorial : ℝ) ^ 2 *
           ((n - k + d₂).factorial : ℝ) ^ 2) := by rw [hpow]
-    _ ≤ _ := by simpa only [div_eq_mul_inv, mul_one, one_mul, mul_assoc] using h
+    _ ≤ _ := by
+      simpa only [div_eq_mul_inv, mul_one, one_mul, mul_assoc] using (mul_le_mul_of_nonneg_left ((show (n.choose k : ℝ) * ((k + d₁).factorial : ℝ) ^ 2 *
+          ((n - k + d₂).factorial : ℝ) ^ 2
+          ≤ ((n + d₁ + d₂).factorial : ℝ) ^ 2 / (n.choose k : ℝ) by
+             have hlarge : k + d₁ ≤ n + d₁ + d₂ := by omega
+             have hsub : n + d₁ + d₂ - (k + d₁) = n - k + d₂ := by omega
+             have hfac : ((n + d₁ + d₂).choose (k + d₁) : ℝ) *
+                 ((k + d₁).factorial : ℝ) * ((n - k + d₂).factorial : ℝ) =
+                 ((n + d₁ + d₂).factorial : ℝ) := by
+               have h := Nat.choose_mul_factorial_mul_factorial hlarge
+               rw [hsub] at h
+               exact_mod_cast h
+             have hC : ((n + d₁ + d₂).choose (k + d₁) : ℝ) ≠ 0 := by
+               exact_mod_cast Nat.choose_ne_zero hlarge
+             calc
+               _ = ((n + d₁ + d₂).factorial : ℝ) ^ 2 *
+                   ((n.choose k : ℝ) / ((n + d₁ + d₂).choose (k + d₁) : ℝ) ^ 2) := by
+                 rw [← hfac]
+                 field_simp
+               _ ≤ ((n + d₁ + d₂).factorial : ℝ) ^ 2 * (1 / (n.choose k : ℝ)) :=
+                 mul_le_mul_of_nonneg_left ((show (n.choose k : ℝ) / ((n + d₁ + d₂).choose (k + d₁) : ℝ) ^ 2
+              ≤ 1 / (n.choose k : ℝ) by
+                     have hc : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hkn
+                     have hle : (n.choose k : ℝ) ≤ (n + d₁ + d₂).choose (k + d₁) := by
+                       exact_mod_cast (show n.choose k ≤ (n + d₁ + d₂).choose (k + d₁) by
+                           calc
+                             n.choose k = n.choose (n - k) := (Nat.choose_symm hkn).symm
+                             _ ≤ (n + d₁).choose (n - k) := Nat.choose_le_add n d₁ (n - k)
+                             _ = (n + d₁).choose (k + d₁) := by
+                               apply Nat.choose_symm_of_eq_add
+                               omega
+                             _ ≤ (n + d₁ + d₂).choose (k + d₁) :=
+                               Nat.choose_le_add (n + d₁) d₂ (k + d₁))
+                     apply (div_le_div_iff₀ (sq_pos_of_pos (lt_of_lt_of_le hc hle)) hc).2
+                     nlinarith only [hkn, hexp, hpow, hlarge, hsub, hfac, hC, hc, hle])) (sq_nonneg _)
+               _ = _ := by ring))
+           (pow_nonneg hR (n + d₁ + d₂)))
 
 /-- The product constant is exactly `3`, independently of order and both shifts. -/
 theorem majorant_convolution (R : ℝ) (hR : 0 ≤ R) (n d₁ d₂ : ℕ) :
@@ -827,20 +773,42 @@ theorem majorant_convolution (R : ℝ) (hR : 0 ≤ R) (n d₁ d₂ : ℕ) :
     _ = majorant R (d₁ + d₂) n *
         ∑ k ∈ range (n + 1), (1 / (n.choose k : ℝ)) := by rw [mul_sum]
     _ ≤ majorant R (d₁ + d₂) n * 3 :=
-      mul_le_mul_of_nonneg_left (sum_inv_choose_le_three n) (majorant_nonneg R hR _ _)
+      mul_le_mul_of_nonneg_left ((show ∑ k ∈ range (n + 1), (1 : ℝ) / (n.choose k : ℝ) ≤ 3 by
+          cases n with
+          | zero => norm_num
+          | succ n =>
+              have hn : (0 : ℝ) < n + 1 := by positivity
+              have hsum : ∑ k ∈ range n, (1 : ℝ) / ((n + 1).choose (k + 1) : ℝ)
+                  ≤ n * (1 / (n + 1) : ℝ) := by
+                calc
+                  _ ≤ ∑ _k ∈ range n, (1 / (n + 1) : ℝ) := by
+                    apply sum_le_sum
+                    intro k hk
+                    apply one_div_le_one_div_of_le hn
+                    exact_mod_cast (fun (n k : ℕ) (hk : 0 < k) (hkn : k < n) ↦ show n ≤ n.choose k by
+                        induction n generalizing k with
+                        | zero => omega
+                        | succ n ih =>
+                            by_cases hk1 : k = 1
+                            · simp [hk1]
+                            by_cases hkn' : k = n
+                            · subst k
+                              simp
+                            have hklt : k < n := by omega
+                            have hkp : 0 < k - 1 := by omega
+                            have hp := ih (k - 1) hkp (by omega)
+                            have hq := ih k hk hklt
+                            rw [Nat.choose_succ_left n k hk]
+                            omega) (n + 1) (k + 1)
+                      (by omega) (by have := mem_range.mp hk; omega)
+                  _ = _ := by simp
+              have hquot : (n : ℝ) * (1 / (n + 1)) ≤ 1 := by
+                rw [mul_one_div, div_le_one hn]
+                linarith
+              rw [sum_range_succ', sum_range_succ]
+              norm_num only [Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, div_one]
+              linarith)) (majorant_nonneg R hR _ _)
     _ = _ := by ring
-
-/-- Discarding the reciprocal binomial gain is valid for each admissible split. -/
-theorem majorant_product_term_le (R : ℝ) (hR : 0 ≤ R)
-    (n k d₁ d₂ : ℕ) (hkn : k ≤ n) :
-    (n.choose k : ℝ) * majorant R d₁ k * majorant R d₂ (n - k)
-      ≤ majorant R (d₁ + d₂) n := by
-  have hc : (1 : ℝ) ≤ n.choose k := by
-    exact_mod_cast Nat.choose_pos hkn
-  have hi : (1 : ℝ) / (n.choose k : ℝ) ≤ 1 := by
-    simpa using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hc
-  exact (majorant_product_term R hR n k d₁ d₂ hkn).trans
-    (mul_le_of_le_one_right (majorant_nonneg R hR _ _) hi)
 
 /-- One spare factorial shift supplies a factor of at least `R`. -/
 theorem majorant_shift_le (R : ℝ) (hR : 0 ≤ R) (d n : ℕ) :
@@ -872,26 +840,6 @@ theorem geometric_tail_le_two_mul (q : ℝ) (hq : 0 ≤ q) (hhalf : q ≤ 1 / 2)
         linarith
   simpa only [pow_succ, ← sum_mul] using mul_le_mul_of_nonneg_right (hgeom n) hq
 
-/-- A coefficient of radius `Rc ≤ q R` has the geometric gain `q^k`. -/
-theorem majorant_coefficient_term (R Rc q : ℝ)
-    (hR : 0 ≤ R) (hRc : 0 ≤ Rc) (hq : 0 ≤ q) (hscale : Rc ≤ q * R)
-    (n k d : ℕ) (hkn : k ≤ n) :
-    (n.choose k : ℝ) * Rc ^ k * (k.factorial : ℝ) ^ 2 * majorant R d (n - k)
-      ≤ q ^ k * majorant R d n := by
-  have hp : Rc ^ k ≤ (q * R) ^ k := pow_le_pow_left₀ hRc hscale k
-  have hterm := majorant_product_term_le R hR n k 0 d hkn
-  simp only [zero_add] at hterm
-  have hscaled := mul_le_mul_of_nonneg_left hterm (pow_nonneg hq k)
-  calc
-    _ ≤ (n.choose k : ℝ) * (q * R) ^ k * (k.factorial : ℝ) ^ 2 *
-        majorant R d (n - k) := by
-      gcongr
-      exact majorant_nonneg R hR d (n - k)
-    _ = q ^ k * ((n.choose k : ℝ) * majorant R 0 k * majorant R d (n - k)) := by
-      simp only [majorant, Nat.add_zero, mul_pow]
-      ring
-    _ ≤ _ := hscaled
-
 /--
 The triangular inverse rule with an explicit sufficient radius, uniform in the
 derivative order and in the input shift. The recurrence sums the indices `1,…,n`
@@ -907,7 +855,8 @@ theorem triangular_inverse_majorant (A Rc R : ℝ)
     ∀ n, Z n ≤ majorant R (d + 1) n := by
   have hA0 : 0 ≤ A := by linarith
   have hARc : 0 ≤ A * Rc := mul_nonneg hA0 hRc
-  have hR : 0 < R := by nlinarith
+  have hR : 0 < R := by
+    linarith
   have hq0 : 0 ≤ Rc / R := div_nonneg hRc hR.le
   have hqhalf : Rc / R ≤ 1 / 2 := by
     apply (div_le_iff₀ hR).2
@@ -924,32 +873,55 @@ theorem triangular_inverse_majorant (A Rc R : ℝ)
       have hshift : majorant R d n ≤ majorant R (d + 1) n / R := by
         apply (le_div_iff₀ hR).2
         simpa only [mul_comm] using majorant_shift_le R hR.le d n
-      have hs : (∑ k ∈ range n,
-          (n.choose (k + 1) : ℝ) * Rc ^ (k + 1) * ((k + 1).factorial : ℝ) ^ 2 *
-            Z (n - (k + 1)))
-          ≤ (2 * (Rc / R)) * majorant R (d + 1) n := by
-        calc
-          _ ≤ ∑ k ∈ range n, (Rc / R) ^ (k + 1) * majorant R (d + 1) n := by
-            apply sum_le_sum
-            intro k hk
-            have hklt : k < n := mem_range.mp hk
-            have hlow : n - (k + 1) < n := by omega
-            have hc : 0 ≤ (n.choose (k + 1) : ℝ) * Rc ^ (k + 1) *
-                ((k + 1).factorial : ℝ) ^ 2 := by positivity
-            exact (mul_le_mul_of_nonneg_left (ih _ hlow) hc).trans
-              (majorant_coefficient_term R Rc (Rc / R) hR.le hRc hq0 hscale
-                n (k + 1) (d + 1) (by omega))
-          _ = (∑ k ∈ range n, (Rc / R) ^ (k + 1)) * majorant R (d + 1) n :=
-            (sum_mul _ _ _).symm
-          _ ≤ _ := mul_le_mul_of_nonneg_right
-            (geometric_tail_le_two_mul (Rc / R) hq0 hqhalf n) hw
       calc
         Z n ≤ A * (F n + ∑ k ∈ range n,
             (n.choose (k + 1) : ℝ) * Rc ^ (k + 1) * ((k + 1).factorial : ℝ) ^ 2 *
               Z (n - (k + 1))) := hZ n
         _ ≤ A * (majorant R (d + 1) n / R +
             (2 * (Rc / R)) * majorant R (d + 1) n) :=
-          mul_le_mul_of_nonneg_left (add_le_add ((hF n).trans hshift) hs) hA0
+          mul_le_mul_of_nonneg_left (add_le_add ((hF n).trans hshift) (show (∑ k ∈ range n,
+          (n.choose (k + 1) : ℝ) * Rc ^ (k + 1) * ((k + 1).factorial : ℝ) ^ 2 *
+            Z (n - (k + 1)))
+          ≤ (2 * (Rc / R)) * majorant R (d + 1) n by
+              calc
+                _ ≤ ∑ k ∈ range n, (Rc / R) ^ (k + 1) * majorant R (d + 1) n := by
+                  apply sum_le_sum
+                  intro k hk
+                  have hklt : k < n := mem_range.mp hk
+                  have hlow : n - (k + 1) < n := by omega
+                  have hc : 0 ≤ (n.choose (k + 1) : ℝ) * Rc ^ (k + 1) *
+                      ((k + 1).factorial : ℝ) ^ 2 := by positivity
+                  exact (mul_le_mul_of_nonneg_left (ih _ hlow) hc).trans
+                    ((fun (R Rc q : ℝ)
+                  (hR : 0 ≤ R) (hRc : 0 ≤ Rc) (hq : 0 ≤ q) (hscale : Rc ≤ q * R)
+                  (n k d : ℕ) (hkn : k ≤ n) ↦ show (n.choose k : ℝ) * Rc ^ k * (k.factorial : ℝ) ^ 2 * majorant R d (n - k)
+                  ≤ q ^ k * majorant R d n by
+                        have hp : Rc ^ k ≤ (q * R) ^ k := pow_le_pow_left₀ hRc hscale k
+                        have hterm := (fun (R : ℝ) (hR : 0 ≤ R)
+                            (n k d₁ d₂ : ℕ) (hkn : k ≤ n) ↦ show (n.choose k : ℝ) * majorant R d₁ k * majorant R d₂ (n - k)
+                              ≤ majorant R (d₁ + d₂) n by
+                            have hc : (1 : ℝ) ≤ n.choose k := by
+                              exact_mod_cast Nat.choose_pos hkn
+                            have hi : (1 : ℝ) / (n.choose k : ℝ) ≤ 1 := by
+                              simpa using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hc
+                            exact (majorant_product_term R hR n k d₁ d₂ hkn).trans
+                              (mul_le_of_le_one_right (majorant_nonneg R hR _ _) hi)) R hR n k 0 d hkn
+                        simp only [zero_add] at hterm
+                        have hscaled := mul_le_mul_of_nonneg_left hterm (pow_nonneg hq k)
+                        calc
+                          _ ≤ (n.choose k : ℝ) * (q * R) ^ k * (k.factorial : ℝ) ^ 2 *
+                              majorant R d (n - k) := by
+                            gcongr
+                            exact majorant_nonneg R hR d (n - k)
+                          _ = q ^ k * ((n.choose k : ℝ) * majorant R 0 k * majorant R d (n - k)) := by
+                            simp only [majorant, Nat.add_zero, mul_pow]
+                            ring
+                          _ ≤ _ := hscaled) R Rc (Rc / R) hR.le hRc hq0 hscale
+                      n (k + 1) (d + 1) (by omega))
+                _ = (∑ k ∈ range n, (Rc / R) ^ (k + 1)) * majorant R (d + 1) n :=
+                  (sum_mul _ _ _).symm
+                _ ≤ _ := mul_le_mul_of_nonneg_right
+                  (geometric_tail_le_two_mul (Rc / R) hq0 hqhalf n) hw)) hA0
         _ = (A / R + 2 * A * (Rc / R)) * majorant R (d + 1) n := by ring
         _ ≤ majorant R (d + 1) n := mul_le_of_le_one_left hw hbudget
 
@@ -994,42 +966,6 @@ open scoped ContDiff Topology
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : ℕ → Type*} [∀ n, NormedAddCommGroup (F n)] [∀ n, NormedSpace ℝ (F n)]
 
-/-- An infinite compatible derivative tower is smooth at every level. -/
-theorem contDiff_of_derivative_tower (J : ∀ n, E → F n)
-    (L : ∀ n, F (n + 1) →L[ℝ] (E →L[ℝ] F n))
-    (hJ : ∀ n x, HasFDerivAt (J n) (L n (J (n + 1) x)) x) :
-    ∀ n, ContDiff ℝ ∞ (J n) := by
-  have hfinite : ∀ k : ℕ, ∀ n, ContDiff ℝ k (J n) := by
-    intro k
-    induction k with
-    | zero =>
-      intro n
-      exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
-        (fun x => (hJ n x).continuousAt))
-    | succ k ih =>
-      intro n
-      rw [Nat.cast_add, Nat.cast_one, contDiff_succ_iff_fderiv]
-      refine ⟨fun x => (hJ n x).differentiableAt, by simp, ?_⟩
-      have he : fderiv ℝ (J n) = fun x => L n (J (n + 1) x) :=
-        funext (fun x => (hJ n x).fderiv)
-      rw [he]
-      exact (L n).contDiff.comp (ih (n + 1))
-  intro n
-  exact contDiff_infty.mpr (fun k => hfinite k n)
-
-/-- Uniform limits of a compatible smooth derivative tower are again smooth.
-This is the completion step for Sobolev mollifications. -/
-theorem contDiff_of_uniform_derivative_limits
-    (f : ∀ n, ℕ → E → F n) (J : ∀ n, E → F n)
-    (L : ∀ n, F (n + 1) →L[ℝ] (E →L[ℝ] F n))
-    (hf : ∀ n k x, HasFDerivAt (f n k) (L n (f (n + 1) k x)) x)
-    (hlim : ∀ n, TendstoUniformly (f n) (J n) atTop) :
-    ∀ n, ContDiff ℝ ∞ (J n) := by
-  apply contDiff_of_derivative_tower J L
-  intro n x
-  have hd := (L n).uniformContinuous.comp_tendstoUniformly (hlim (n + 1))
-  exact hasFDerivAt_of_tendstoUniformly hd (hf n) (fun y => (hlim n).tendsto_at y) x
-
 /-- Completeness constructs every limit in a uniformly Cauchy derivative tower;
 the limit and all of its compatible derivatives are smooth. -/
 theorem exists_smooth_limit_of_uniform_cauchy_tower [∀ n, CompleteSpace (F n)]
@@ -1047,7 +983,32 @@ theorem exists_smooth_limit_of_uniform_cauchy_tower [∀ n, CompleteSpace (F n)]
     intro n
     rw [← tendstoUniformlyOn_univ]
     exact (hC n).tendstoUniformlyOn_of_tendsto (fun x _ => hJ n x)
-  exact ⟨J, hlim, contDiff_of_uniform_derivative_limits f J L hf hlim⟩
+  exact ⟨J, hlim, (fun (f : ∀ n, ℕ → E → F n) (J : ∀ n, E → F n)
+      (L : ∀ n, F (n + 1) →L[ℝ] (E →L[ℝ] F n))
+      (hf : ∀ n k x, HasFDerivAt (f n k) (L n (f (n + 1) k x)) x)
+      (hlim : ∀ n, TendstoUniformly (f n) (J n) atTop) ↦ show ∀ n, ContDiff ℝ ∞ (J n) by
+      apply (fun (J : ∀ n, E → F n)
+          (L : ∀ n, F (n + 1) →L[ℝ] (E →L[ℝ] F n))
+          (hJ : ∀ n x, HasFDerivAt (J n) (L n (J (n + 1) x)) x) ↦ show ∀ n, ContDiff ℝ ∞ (J n) by
+          have hfinite : ∀ k : ℕ, ∀ n, ContDiff ℝ k (J n) := by
+            intro k
+            induction k with
+            | zero =>
+              intro n
+              exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
+                (fun x => (hJ n x).continuousAt))
+            | succ k ih =>
+              intro n
+              rw [Nat.cast_add, Nat.cast_one, contDiff_succ_iff_fderiv]
+              refine ⟨fun x => (hJ n x).differentiableAt, by simp, ?_⟩
+              have he : fderiv ℝ (J n) = fun x => L n (J (n + 1) x) := by apply (funext (fun x => (hJ n x).fderiv))
+              rw [he]
+              exact (L n).contDiff.comp (ih (n + 1))
+          intro n
+          exact contDiff_infty.mpr (fun k => hfinite k n)) J L
+      intro n x
+      have hd := (L n).uniformContinuous.comp_tendstoUniformly (hlim (n + 1))
+      exact hasFDerivAt_of_tendstoUniformly hd (hf n) (fun y => (hlim n).tendsto_at y) x) f J L hf hlim⟩
 
 end EulerSmoothUniformLimit
 
@@ -1072,63 +1033,6 @@ theorem weight_pos {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) : 0 < weight ρ n := by
 
 theorem factorial_cast_ne_zero (n : ℕ) : (n.factorial : ℝ) ≠ 0 := by
   exact_mod_cast n.factorial_ne_zero
-
-/-- The binomial gain that compensates a Gevrey-2 derivative in a non-top commutator. -/
-theorem choose_add_lower (j l : ℕ) (hl : 1 ≤ l) :
-    j + 1 ≤ (j + l).choose l := by
-  rw [← Nat.choose_symm_add]
-  have h := Nat.choose_le_choose j (Nat.add_le_add_left hl j)
-  simpa only [Nat.choose_succ_self_right] using h
-
-/-- Equation (18)'s source weight ratio, written without truncated natural subtraction. -/
-theorem shifted_source_ratio (ρ : ℝ) (hρ : ρ ≠ 0) (j l : ℕ) :
-    ((j + l + 1 : ℕ) : ℝ) * weight ρ (j + l + 1) * ((j + l).choose l : ℝ) /
-        (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) =
-      1 / ((j + l + 1).choose l : ℝ) := by
-  have hl₀ : l ≤ j + l := Nat.le_add_left l j
-  have hl₁ : l ≤ j + l + 1 := hl₀.trans (Nat.le_add_right _ _)
-  have hsub : j + l + 1 - l = j + 1 := by omega
-  rw [Nat.cast_choose ℝ hl₀, Nat.cast_choose ℝ hl₁]
-  simp only [Nat.add_sub_cancel_right, hsub]
-  unfold weight
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-    pow_add, pow_one]
-  field_simp [factorial_cast_ne_zero, hρ]
-
-/-- Equation (19)'s external-commutator ratio. -/
-theorem external_commutator_ratio (ρ : ℝ) (hρ : ρ ≠ 0) (j l : ℕ) :
-    weight ρ (j + l) * ((j + l).choose l : ℝ) /
-        (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) =
-      ρ⁻¹ * ((j + 1 : ℕ) : ℝ) / ((j + l).choose l : ℝ) := by
-  rw [Nat.cast_choose ℝ (Nat.le_add_left l j)]
-  simp only [Nat.add_sub_cancel_right]
-  unfold weight
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-    pow_add, pow_one]
-  field_simp [factorial_cast_ne_zero, hρ]
-
-/-- The source ratio in (18) is at most one, uniformly in the derivative indices. -/
-theorem shifted_source_ratio_le_one (ρ : ℝ) (hρ : ρ ≠ 0) (j l : ℕ) :
-    ((j + l + 1 : ℕ) : ℝ) * weight ρ (j + l + 1) * ((j + l).choose l : ℝ) /
-        (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) ≤ 1 := by
-  rw [shifted_source_ratio ρ hρ j l]
-  have hn : 0 < (j + l + 1).choose l :=
-    Nat.choose_pos ((Nat.le_add_left l j).trans (Nat.le_add_right _ _))
-  have hp : (0 : ℝ) < ((j + l + 1).choose l : ℝ) := by exact_mod_cast hn
-  apply (div_le_one hp).2
-  exact_mod_cast hn
-
-/-- The non-top ratio in (19) is at most the inverse radius, with no order loss. -/
-theorem external_commutator_ratio_le (ρ : ℝ) (hρ : 0 < ρ) (j l : ℕ)
-    (hl : 1 ≤ l) :
-    weight ρ (j + l) * ((j + l).choose l : ℝ) /
-        (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) ≤ ρ⁻¹ := by
-  rw [external_commutator_ratio ρ hρ.ne' j l]
-  have hp : (0 : ℝ) < ((j + l).choose l : ℝ) := by
-    exact_mod_cast Nat.choose_pos (Nat.le_add_left l j)
-  have hb : ((j + 1 : ℕ) : ℝ) ≤ ((j + l).choose l : ℝ) := by
-    exact_mod_cast choose_add_lower j l hl
-  exact (div_le_iff₀ hp).2 (mul_le_mul_of_nonneg_left hb (inv_nonneg.2 hρ.le))
 
 end EulerPacketWeights
 
@@ -1352,28 +1256,6 @@ theorem coerciveInverse_eq_ringInverse (T : E →L[ℝ] E) (c : ℝ) (hc : 0 < c
   rw [ContinuousLinearMap.ringInverse_eq_inverse]
   exact coerciveInverse_eq_mapInverse T c hc hT
 
-/-- The time derivative of the constructed inverse is `-I T' I`. -/
-theorem hasDerivAt_coerciveInverse (T : ℝ → E →L[ℝ] E) (c : ℝ) (hc : 0 < c)
-    (hT : ∀ t x, c * ‖x‖ ^ 2 ≤ ⟪T t x, x⟫_ℝ)
-    (t : ℝ) (T₁ : E →L[ℝ] E) (hder : HasDerivAt T T₁ t) :
-    HasDerivAt (fun s => coerciveInverse (T s) c hc (hT s))
-      (-(coerciveInverse (T t) c hc (hT t)).comp
-        (T₁.comp (coerciveInverse (T t) c hc (hT t)))) t := by
-  let u : (E →L[ℝ] E)ˣ := (coerciveEquiv (T t) c hc (hT t)).toUnit
-  have hu : (u : E →L[ℝ] E) = T t := by
-    ext x
-    exact coerciveEquiv_apply (T t) c hc (hT t) x
-  have hui : (↑u⁻¹ : E →L[ℝ] E) = coerciveInverse (T t) c hc (hT t) := rfl
-  have hi := hasFDerivAt_ringInverse (𝕜 := ℝ) u
-  rw [hu] at hi
-  have hcomp := hi.comp_hasDerivAt t hder
-  have hfun : (fun s => coerciveInverse (T s) c hc (hT s)) = Ring.inverse ∘ T := by
-    funext s
-    exact coerciveInverse_eq_ringInverse (T s) c hc (hT s)
-  rw [hfun]
-  simpa only [neg_apply, ContinuousLinearMap.mulLeftRight_apply, hui,
-    ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc] using hcomp
-
 theorem hasDerivAt_coerciveSolution (T : ℝ → E →L[ℝ] E) (c : ℝ) (hc : 0 < c)
     (hT : ∀ t x, c * ‖x‖ ^ 2 ≤ ⟪T t x, x⟫_ℝ)
     (f : ℝ → E) (t : ℝ) (T₁ : E →L[ℝ] E) (f₁ : E)
@@ -1381,7 +1263,23 @@ theorem hasDerivAt_coerciveSolution (T : ℝ → E →L[ℝ] E) (c : ℝ) (hc : 
     HasDerivAt (fun s => coerciveInverse (T s) c hc (hT s) (f s))
       (coerciveInverse (T t) c hc (hT t)
         (f₁ - T₁ (coerciveInverse (T t) c hc (hT t) (f t)))) t := by
-  convert (hasDerivAt_coerciveInverse T c hc hT t T₁ hder).clm_apply hf using 1
+  convert ((show HasDerivAt (fun s => coerciveInverse (T s) c hc (hT s))
+   (-(coerciveInverse (T t) c hc (hT t)).comp
+   (T₁.comp (coerciveInverse (T t) c hc (hT t)))) t by
+      let u : (E →L[ℝ] E)ˣ := (coerciveEquiv (T t) c hc (hT t)).toUnit
+      have hu : (u : E →L[ℝ] E) = T t := by
+        ext x
+        exact coerciveEquiv_apply (T t) c hc (hT t) x
+      have hui : (↑u⁻¹ : E →L[ℝ] E) = coerciveInverse (T t) c hc (hT t) := rfl
+      have hi := hasFDerivAt_ringInverse (𝕜 := ℝ) u
+      rw [hu] at hi
+      have hcomp := hi.comp_hasDerivAt t hder
+      have hfun : (fun s => coerciveInverse (T s) c hc (hT s)) = Ring.inverse ∘ T := by
+        funext s
+        exact coerciveInverse_eq_ringInverse (T s) c hc (hT s)
+      rw [hfun]
+      simpa only [neg_apply, ContinuousLinearMap.mulLeftRight_apply, hui,
+        ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc] using hcomp)).clm_apply hf using 1
   simp only [neg_apply, ContinuousLinearMap.comp_apply, map_sub]
   abel
 
@@ -1451,18 +1349,6 @@ omit [Fact (0 < period)] in
 theorem coveringMap_isOpenQuotient : IsOpenQuotientMap (coveringMap period) :=
   IsOpenQuotientMap.id.prodMap QuotientAddGroup.isOpenQuotientMap_mk
 
-omit [Fact (0 < period)] in
-theorem localLift_cover (φ : LiftDomain period → ℝ) (z : LiftTangent) :
-    localLift period φ (coveringMap period z) = fun h => localLift period φ 0 (z + h) := by
-  funext h
-  simp [localLift, coveringMap]
-
-omit [Fact (0 < period)] in
-theorem fderiv_localLift_cover (φ : LiftDomain period → ℝ) (z : LiftTangent) :
-    fderiv ℝ (localLift period φ (coveringMap period z)) 0 =
-      fderiv ℝ (localLift period φ 0) z := by
-  rw [localLift_cover, fderiv_comp_add_left, add_zero]
-
 /-- The actual differential expression `κ ∇_y φ + m ∂_θ φ`. -/
 def liftedGradient (κ : ℝ) (m : Vector3) (φ : LiftDomain period → ℝ)
     (x : LiftDomain period) : Vector3 :=
@@ -1482,7 +1368,11 @@ theorem liftedGradient_continuous (κ : ℝ) (m : Vector3) (φ : LiftDomain peri
         κ * fderiv ℝ (localLift period φ 0) z (EuclideanSpace.single i 1, 0) +
           m i * fderiv ℝ (localLift period φ 0) z (0, 1) := by
     funext z
-    simp only [Function.comp_def, liftedGradient, fderiv_localLift_cover]
+    simp only [Function.comp_def, liftedGradient, (fun (φ : LiftDomain period → ℝ) (z : LiftTangent) ↦ show fderiv ℝ (localLift period φ (coveringMap period z)) 0 =
+        fderiv ℝ (localLift period φ 0) z by
+        rw [(fun (φ : LiftDomain period → ℝ) (z : LiftTangent) ↦ show localLift period φ (coveringMap period z) = fun h => localLift period φ 0 (z + h) by
+            funext h
+            simp [localLift, coveringMap]), fderiv_comp_add_left, add_zero])]
   rw [hcomp]
   apply (PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
   apply continuous_pi
@@ -1507,7 +1397,7 @@ theorem liftedGradient_zero_of_notMem_tsupport (κ : ℝ) (m : Vector3)
     rw [hz.fderiv_eq]
     simp
   simp [liftedGradient, hd]
-  all_goals rfl
+  rfl
 
 omit [Fact (0 < period)] in
 theorem liftedGradient_hasCompactSupport (κ : ℝ) (m : Vector3)
@@ -1642,7 +1532,7 @@ theorem gradientSpace_translation_mem (κ : ℝ) (m : Vector3) (a : LiftDomain p
     exact testGradient_mem period κ m (gradientGenerators_translated period κ m a hf)
   have hclosed : IsClosed ((gradientSpace period κ m).comap τ.toLinearMap : Set (LiftL2 period)) :=
     (gradientSpace_closed period κ m).preimage τ.continuous
-  exact (Submodule.topologicalClosure_minimal _ hspan hclosed) hg
+  apply (Submodule.topologicalClosure_minimal _ hspan hclosed) hg
 
 theorem gradientSpace_map_translation (κ : ℝ) (m : Vector3) (a : LiftDomain period) :
     (gradientSpace period κ m).map (translation period a).toLinearMap =
@@ -2236,7 +2126,6 @@ theorem coefficientOperator_hasDerivAt
         by_cases ht : t = 0
         · simp [ht]
         · rw [Real.norm_eq_abs]
-          have ha : |t| ≠ 0 := abs_ne_zero.mpr ht
           field_simp
           exact le_rfl
   · simpa only [Pi.mul_def, abs_zero, mul_zero] using
@@ -2364,7 +2253,7 @@ theorem coefficientOperator_translation (a : LiftDomain period)
     coefficientOperator_ae (translatedCoefficient period a A)
       (translatedCoefficient_measurable period a A hA) C (fun x => hAb (x + a))
       (translation period a f), translation_ae period a f] with x hx₁ hx₂ hx₃ hx₄
-  rw [hx₁, hx₂, hx₃, hx₄]
+  simp only [hx₁, hx₂, hx₃, hx₄]
   rfl
 
 /-- The concrete coercive pressure solution, viewed in ambient L². -/
@@ -2415,7 +2304,7 @@ theorem liftedPressure_unique (κ : ℝ) (m : Vector3)
     simp only [coerciveEquiv_apply]
     change S.orthogonalProjectionOnto (G p) =
       S.orthogonalProjectionOnto (G (pressureSolver S G c hc hG f : LiftL2 period))
-    rw [pressureSolver_equation]
+    simp only [pressureSolver_equation]
     exact Subtype.ext heq
   exact congrArg Subtype.val hsub
 
@@ -2432,10 +2321,10 @@ theorem liftedPressure_translation (κ : ℝ) (m : Vector3) (a : LiftDomain peri
     (translatedCoefficient_measurable period a A hA) C (fun x => hAb (x + a)) c hc
     (fun x v => hpos (x + a) v)
   · exact gradientSpace_translation_mem period κ m a
-      (liftedPressure_mem period κ m A hA C hAb c hc hpos f)
+          (liftedPressure_mem period κ m A hA C hAb c hc hpos f)
   · rw [← coefficientOperator_translation period a A hA C hAb,
-      ← gradientProjection_translation,
-      liftedPressure_equation, gradientProjection_translation]
+          ← gradientProjection_translation,
+          liftedPressure_equation, gradientProjection_translation]
 
 theorem liftedPressure_hasDerivAt (κ : ℝ) (m : Vector3)
     (A A' : ℝ → LiftDomain period → Vector3 →L[ℝ] Vector3)
@@ -2587,9 +2476,9 @@ omit [Fact (0 < period)] in
 theorem fieldFDeriv_zero_outside (f : LiftDomain period → W) (x : LiftDomain period)
     (hx : x ∉ tsupport f) : fieldFDeriv period f x = 0 := by
   have hc : Continuous (fun h : LiftTangent =>
-      (x.1 + h.1, x.2 + (h.2 : AddCircle period))) :=
-    (continuous_const.add continuous_fst).prodMk
-      (continuous_const.add ((AddCircle.continuous_mk' period).comp continuous_snd))
+    (x.1 + h.1, x.2 + (h.2 : AddCircle period))) := by
+      apply ((continuous_const.add continuous_fst).prodMk
+        (continuous_const.add ((AddCircle.continuous_mk' period).comp continuous_snd)))
   have ht : Filter.Tendsto (fun h : LiftTangent =>
       (x.1 + h.1, x.2 + (h.2 : AddCircle period))) (𝓝 0) (𝓝 x) := by
     simpa using hc.tendsto (0 : LiftTangent)
@@ -2712,8 +2601,12 @@ theorem field_translation_remainder (a : LiftTangent)
       (fderiv ℝ (localFieldLift period f x) (s • a) a) s := by
     intro s
     have hF := (((hf x).differentiable (by simp)) (s • a)).hasFDerivAt
-    convert hF.comp_hasDerivAt s ((hasDerivAt_id s).smul_const a) using 1 <;>
-      first | rfl | simp
+    convert hF.comp_hasDerivAt s ((hasDerivAt_id s).smul_const a) using 1
+    · rfl
+    · rfl
+    · rfl
+    · rfl
+    · simp
   have hr := uniform_derivative_remainder
     (fun s => localFieldLift period f x (s • a))
     (fun s => fderiv ℝ (localFieldLift period f x) (s • a) a) hd (M * ‖a‖₊ ^ 2)
@@ -2785,7 +2678,6 @@ theorem smoothFieldLp_translation_hasDerivAt (a : LiftTangent)
         by_cases ht0 : t = 0
         · simp [ht0]
         · rw [Real.norm_eq_abs]
-          have hta : |t| ≠ 0 := abs_ne_zero.mpr ht0
           field_simp
           ring_nf
           exact le_rfl
@@ -2801,8 +2693,11 @@ theorem translation_derivative_pairing (a : LiftTangent) (f f' g g' : LiftL2 per
     simpa only [translationPath_zero, translation_zero, inner_zero_right, zero_add] using
       hf.inner ℝ (hasDerivAt_const (0 : ℝ) g)
   have hneg : HasDerivAt (fun t => translation period (translationPath period a (-t)) g) (-g') 0 := by
-    convert hg.scomp_of_eq (0 : ℝ) ((hasDerivAt_id (0 : ℝ)).neg) (by simp) using 1 <;>
-      first | rfl | simp
+    convert hg.scomp_of_eq (0 : ℝ) ((hasDerivAt_id (0 : ℝ)).neg) (by simp) using 1
+    · rfl
+    · rfl
+    · rfl
+    · simp
   have hright : HasDerivAt (fun t =>
       ⟪f, translation period (translationPath period a (-t)) g⟫_ℝ) (-⟪f, g'⟫_ℝ) 0 := by
     simpa only [inner_neg_right, inner_zero_left, add_zero] using
@@ -3000,7 +2895,10 @@ theorem product_hasDerivAt (A B : SmoothCoefficient period) (a : LiftTangent)
     simp [translatedCoefficient]
   rw [hop0] at hprod
   simp only [translationPath_zero, translation_zero] at hprod
-  convert hprod using 1 <;> first | rfl | exact add_comm _ _
+  convert hprod using 1
+  · rfl
+  · rfl
+  · exact add_comm _ _
 
 theorem pressure_hasDerivAt (A B : SmoothCoefficient period) (a : LiftTangent)
     (hB : ∀ x, B.coefficient x = fieldDerivative period a A.coefficient x)
@@ -3536,7 +3434,7 @@ theorem fieldDerivatives_commute {W : Type*} [NormedAddCommGroup W] [NormedSpace
     fderiv ℝ (directionalDerivative a (localFieldLift period f x)) 0 b +
       fderiv ℝ (localFieldLift period f x) 0 (fderiv ℝ (fun _ : LiftTangent => b) 0 a) at h
   have hc : fderiv ℝ (fun _ : LiftTangent => b) 0 = 0 := by simp
-  rw [hc, zero_apply, map_zero, add_zero] at h
+  simp only [hc, zero_apply, map_zero, add_zero] at h
   exact h
 
 /-- A compact antisymmetric derivative test field for one lifted curl component. -/
@@ -3631,8 +3529,7 @@ theorem generator_curl_pairing (κ : ℝ) (m : Vector3) (i j : Fin 3)
     {g : LiftL2 period} (hg : g ∈ ({g : EulerLiftedGradientSpace.LiftL2 period | ∃ φ : EulerLiftedGradientSpace.LiftDomain period → ℝ, (HasCompactSupport φ ∧ ∀ x, ContDiff ℝ ∞ (EulerLiftedGradientSpace.localLift period φ x)) ∧ g =ᵐ[EulerLiftedGradientSpace.liftMeasure period] EulerLiftedGradientSpace.liftedGradient period κ m φ})) :
     ⟪g, curlTestLp period κ m i j ψ hψc hψ⟫_ℝ = 0 := by
   obtain ⟨φ, hφ, hgφ⟩ := hg
-  rw [L2.inner_def]
-  rw [← test_gradient_curl_integral period κ m i j φ ψ hφ.1 hψc hφ.2 hψ]
+  rw [L2.inner_def, ← test_gradient_curl_integral period κ m i j φ ψ hφ.1 hψc hφ.2 hψ]
   apply integral_congr_ae
   filter_upwards [hgφ, curlTestLp_ae period κ m i j ψ hψc hψ] with x hx hy
   rw [hx, hy]
@@ -3650,8 +3547,7 @@ theorem gradient_curl_pairing (κ : ℝ) (m : Vector3) (i j : Fin 3)
     rw [real_inner_comm]
     exact generator_curl_pairing period κ m i j ψ hψc hψ hg
   have hclosed : IsClosed (L.ker : Set (LiftL2 period)) := L.isClosed_ker
-  have hclosure : gradientSpace period κ m ≤ L.ker :=
-    Submodule.topologicalClosure_minimal _ hspan hclosed
+  have hclosure : gradientSpace period κ m ≤ L.ker := by apply (Submodule.topologicalClosure_minimal _ hspan hclosed)
   have h := hclosure hp
   change ⟪curlTestLp period κ m i j ψ hψc hψ, p⟫_ℝ = 0 at h
   rwa [real_inner_comm] at h
@@ -3722,7 +3618,7 @@ theorem spatialCutoff_bounds (n : ℕ) (x : LiftDomain period) :
 omit [Fact (0 < period)] in
 theorem spatialCutoff_smooth (n : ℕ) (x : LiftDomain period) :
     ContDiff ℝ ∞ (localLift period (spatialCutoff period n) x) := by
-  exact spatialBump.contDiff.comp ((contDiff_const.add contDiff_fst).const_smul _)
+  apply spatialBump.contDiff.comp ((contDiff_const.add contDiff_fst).const_smul _)
 
 omit [Fact (0 < period)] in
 theorem spatialCutoff_tendsto (x : LiftDomain period) :
@@ -3754,7 +3650,14 @@ theorem spatialCutoff_fderiv (n : ℕ) (x : LiftDomain period) (v : LiftTangent)
   have hi : HasFDerivAt (fun h : LiftTangent => cutoffScale n • (x.1 + h.1))
       (cutoffScale n • ContinuousLinearMap.fst ℝ Vector3 ℝ) 0 := by
     convert ((ContinuousLinearMap.fst ℝ Vector3 ℝ).hasFDerivAt.const_add x.1).const_smul
-      (cutoffScale n) using 1 <;> rfl
+      (cutoffScale n) using 1
+    · rfl
+    · rfl
+    · rfl
+    · rfl
+    · rfl
+    · rfl
+    · rfl
   have ho := ((spatialBump.contDiff : ContDiff ℝ ∞ spatialBump).differentiable
     (by simp)).differentiableAt.hasFDerivAt (x := cutoffScale n • (x.1 + (0 : LiftTangent).1))
   have h := ho.comp 0 hi
@@ -3969,15 +3872,16 @@ theorem metricCorrection_pointwise_bound
     (hD : ‖fderiv ℝ (localFieldLift period K x) 0‖ ≤ D) (hv : ‖v‖ ≤ B) :
     ‖(1 / 2 : ℝ) * ⟪(fderiv ℝ (localFieldLift period K x) 0 v) (e x), e x⟫_ℝ‖ ≤
       (1 / 2 : ℝ) * D * B * ‖e x‖ ^ 2 := by
-  have hL : ‖fderiv ℝ (localFieldLift period K x) 0 v‖ ≤ (D : ℝ) * B :=
-    ((fderiv ℝ (localFieldLift period K x) 0).le_opNorm _).trans
-      (mul_le_mul hD hv (norm_nonneg _) D.coe_nonneg)
+  have hL : ‖fderiv ℝ (localFieldLift period K x) 0 v‖ ≤ (D : ℝ) * B := by
+    apply (((fderiv ℝ (localFieldLift period K x) 0).le_opNorm _).trans
+      (mul_le_mul hD hv (norm_nonneg _) D.coe_nonneg))
   have hLe : ‖(fderiv ℝ (localFieldLift period K x) 0 v) (e x)‖ ≤ (D : ℝ) * B * ‖e x‖ :=
     ((fderiv ℝ (localFieldLift period K x) 0 v).le_opNorm _).trans
       (mul_le_mul_of_nonneg_right hL (norm_nonneg _))
   calc
     _ = (1 / 2 : ℝ) * ‖⟪(fderiv ℝ (localFieldLift period K x) 0 v) (e x), e x⟫_ℝ‖ := by
-      rw [norm_mul]; norm_num
+      rw [norm_mul]
+      norm_num
     _ ≤ (1 / 2 : ℝ) * (‖(fderiv ℝ (localFieldLift period K x) 0 v) (e x)‖ * ‖e x‖) :=
       mul_le_mul_of_nonneg_left (norm_inner_le_norm _ _) (by norm_num)
     _ ≤ (1 / 2 : ℝ) * (((D : ℝ) * B * ‖e x‖) * ‖e x‖) := by gcongr
@@ -4092,7 +3996,7 @@ theorem energy_derivative_bound (K K' : H →L[ℝ] H) (e transport forcing : H)
     exact (real_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_right (K.le_opNorm e) (norm_nonneg _))
   have ht' := (abs_le.mp ht).1
-  nlinarith
+  linarith
 
 end EulerMetricEnergyEvolution
 
@@ -4295,8 +4199,9 @@ theorem map_word {s n : ℕ} {f : LiftL2 period}
   | succ df lower hd ih =>
     cases n with
     | zero => simp
-    | succ n => simpa only [map, EulerSpatialSobolevInverse.SpatialJet.word_succ] using
-        (ih (w (Fin.last n)) (Fin.init w))
+    | succ n =>
+                  simpa only [map, EulerSpatialSobolevInverse.SpatialJet.word_succ] using
+                      (ih (w (Fin.last n)) (Fin.init w))
 
 /-- At every derivative word, the actual projected equation differentiates exactly. -/
 theorem pressure_word_projected_equation {s n : ℕ} {A : SmoothCoefficient period}
@@ -4334,7 +4239,7 @@ theorem pressure_word_inverse {s n : ℕ} {A : SmoothCoefficient period}
   let M := EulerSpatialSobolevInverse.SpatialJet.multiply K P
   apply liftedPressure_unique period κ m A.coefficient A.measurable A.bound A.norm_bound c hc hpos
   · exact word_mem_gradientSpace P κ m
-      (liftedPressure_mem period κ m A.coefficient A.measurable A.bound A.norm_bound c hc hpos f) hn w
+          (liftedPressure_mem period κ m A.coefficient A.measurable A.bound A.norm_bound c hc hpos f) hn w
   · have hp := pressure_word_projected_equation K J κ m c hc hpos hn w
     change gradientProjection period κ m (A.operator (P.word w)) =
       gradientProjection period κ m (J.word w - (M.word w - A.operator (P.word w)))
@@ -4454,7 +4359,10 @@ theorem levelNorm_add_le {s n : ℕ} {f g : LiftL2 period}
     (J : SpatialJet period directions s f) (K : SpatialJet period directions s g) :
     levelNorm period (J.add K) n ≤ levelNorm period J n + levelNorm period K n := by
   induction s generalizing f g n with
-  | zero => cases J; cases K; cases n <;> simp [SpatialJet.add, levelNorm, norm_add_le]
+  | zero =>
+              cases J
+              cases K
+              cases n <;> simp [SpatialJet.add, levelNorm, norm_add_le]
   | succ s ih =>
     cases J with
     | succ df lower hd =>
@@ -4544,7 +4452,7 @@ theorem multiply_levelNorm_le {s n : ℕ} {A : SmoothCoefficient period} {f : Li
             rw [heqL] at hleft
             rw [heqR] at hright
             exact (levelNorm_add_le _ _).trans (add_le_add hleft hright)
-          rw [SpatialJet.multiply, levelNorm]
+          simp only [SpatialJet.multiply, levelNorm]
           calc
             _ ≤ ∑ i, (leibnizConvolution (boundLevel period K) (levelNorm period (lowerF i)) n +
                 leibnizConvolution (boundLevel period (lowerA i)) (levelNorm period J) n) :=
@@ -4562,7 +4470,10 @@ theorem word_add {s n : ℕ} {f g : LiftL2 period}
     (J : SpatialJet period directions s f) (K : SpatialJet period directions s g)
     (w : Fin n → Fin 4) : (J.add K).word w = J.word w + K.word w := by
   induction s generalizing f g n with
-  | zero => cases J; cases K; cases n <;> simp [SpatialJet.add, SpatialJet.word]
+  | zero =>
+              cases J
+              cases K
+              cases n <;> simp [SpatialJet.add, SpatialJet.word]
   | succ s ih =>
     cases J with
     | succ df lower hd =>
@@ -4727,8 +4638,7 @@ theorem besselWeight_neg_mul (d : ℕ) (s : ℝ) (ξ : Domain d) :
     besselWeight d (-s) ξ * besselWeight d s ξ = 1 := by
   unfold besselWeight
   rw [← Real.rpow_add (by positivity)]
-  have he : -s / 2 + s / 2 = 0 := by ring
-  rw [he, Real.rpow_zero]
+  rw [(show -s / 2 + s / 2 = 0 by ring), Real.rpow_zero]
 
 /-- The reciprocal Bessel weight is in L² exactly in the range needed here. -/
 theorem reciprocal_weight_memLp (d : ℕ) (s : ℝ) (hs : (d : ℝ) < 2 * s) :
@@ -4855,9 +4765,7 @@ theorem fourier_directional_norm (d n : ℕ) (v : Domain d)
     rw [hd, SchwartzMap.fourier_lineDerivOp_eq]
     simp only [smul_apply,
       SchwartzMap.smulLeftCLM_apply_apply ht, norm_smul]
-    have hc : ‖(2 * Real.pi * Complex.I : ℂ)‖ = 2 * Real.pi := by
-      simp [Real.pi_pos.le]
-    rw [hc, ih, pow_succ, pow_succ]
+    rw [(show ‖(2 * Real.pi * Complex.I : ℂ)‖ = 2 * Real.pi by simp [Real.pi_pos.le]), ih, pow_succ, pow_succ]
     ring
 
 /-- The pointwise norm of a Schwartz function, represented in the real `L²` space. -/
@@ -5022,7 +4930,7 @@ theorem sobolevNorm_three_le_pure_derivatives (d : ℕ) (f : 𝓢(Domain d, ℂ)
       simp_rw [← mul_assoc, hp, one_mul]
       rw [add_mul, one_mul, Finset.sum_mul]
     rw [hg]
-    nlinarith [mul_le_mul_of_nonneg_right (besselWeight_three_le_pure_three d ξ) (norm_nonneg (𝓕 f ξ))]
+    linarith [mul_le_mul_of_nonneg_right (besselWeight_three_le_pure_three d ξ) (norm_nonneg (𝓕 f ξ))]
   have h := normLp_le_sum d (weightedFourier d 3 f) g (((d : ℝ) + 1) ^ 2)
     (sq_nonneg _) hpoint
   have hnorm : ∑ i, ‖(g i).toLp 2‖ = ‖f.toLp 2‖ +
@@ -5257,18 +5165,20 @@ open scoped SchwartzMap ENNReal NNReal ContDiff Topology LineDeriv
 noncomputable def standardDirection (i : Fin 4) : LiftTangent :=
   coordinateEquiv (EuclideanSpace.single i 1)
 
+attribute [local simp] standardDirection
+
 @[simp] theorem standardDirection_zero : standardDirection 0 = (0,1) := by
   apply Prod.ext
   · ext i
-    simp [standardDirection]
-  · simp [standardDirection]
+    simp
+  · simp
 
 @[simp] theorem standardDirection_succ (i : Fin 3) :
     standardDirection i.succ = (EuclideanSpace.single i 1, 0) := by
   apply Prod.ext
   · ext j
-    simp [standardDirection]
-  · simp [standardDirection]
+    simp
+  · simp
 
 variable (period : ℝ)
 
@@ -5329,9 +5239,7 @@ theorem euclideanLift_fieldDerivative (f : LiftDomain period → F)
     coordinateEquiv.hasFDerivAt
   rw [euclideanLift, localFieldLift_fieldDerivative]
   change fderiv ℝ (localFieldLift period f x) (coordinateEquiv z) (coordinateEquiv v) = _
-  rw [show fderiv ℝ (euclideanLift period f x) z =
-      (fderiv ℝ (localFieldLift period f x) (coordinateEquiv z)).comp
-        coordinateEquiv.toContinuousLinearMap from hchain.fderiv]
+  simp only [show fderiv ℝ (euclideanLift period f x) z = (fderiv ℝ (localFieldLift period f x) (coordinateEquiv z)).comp coordinateEquiv.toContinuousLinearMap from hchain.fderiv]
   rfl
 
 /-- The word derivative is exactly the corresponding coordinate entry of the Fréchet tensor. -/
@@ -5996,7 +5904,7 @@ theorem fieldDerivative_postcomp (L : F →L[ℝ] G) (a : LiftTangent)
     fieldDerivative period a (L ∘ f) = L ∘ fieldDerivative period a f := by
   funext x
   have h := L.hasFDerivAt.comp 0 (((hf x).differentiable (by simp)) 0).hasFDerivAt
-  exact congrArg (fun A : LiftTangent →L[ℝ] G => A a) h.fderiv
+  apply congrArg (fun A : LiftTangent →L[ℝ] G => A a) h.fderiv
 
 theorem iteratedFieldDerivative_postcomp {n : ℕ} (L : F →L[ℝ] G) (w : Fin n → Fin 4)
     (f : LiftDomain period → F) (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) :
@@ -6364,9 +6272,7 @@ theorem fourier_pureDerivative_norm (d n : ℕ) (v : Domain d)
     rw [hd, SchwartzMap.fourier_lineDerivOp_eq]
     simp only [smul_apply,
       SchwartzMap.smulLeftCLM_apply_apply ht, norm_smul]
-    have hc : ‖(2 * Real.pi * Complex.I : ℂ)‖ = 2 * Real.pi := by
-      simp [Real.pi_pos.le]
-    rw [hc, ih, pow_succ, pow_succ]
+    rw [(show ‖(2 * Real.pi * Complex.I : ℂ)‖ = 2 * Real.pi by simp [Real.pi_pos.le]), ih, pow_succ, pow_succ]
     ring
 
 /-- The pointwise norm of a Schwartz function, represented in the real `L²` space. -/
@@ -6581,7 +6487,7 @@ theorem localize_pureDerivative_L2_le (n : ℕ) (i : Fin 3) (f : Domain 3 → F)
     simpa only [Function.comp_def] using eLpNorm_comp_measurePreserving (p := (2 : ℝ≥0∞)) hq.1 htrans
   rw [he] at hB
   simp only [ENNReal.toReal_mul, ENNReal.coe_toReal] at hB
-  rw [SchwartzMap.norm_toLp]
+  simp only [SchwartzMap.norm_toLp]
   have hC := mul_le_mul_of_nonneg_left (derivativeMagnitude_L2_le n f hfL2) (unitBumpCoefficient n).coe_nonneg
   rw [Lp.norm_toLp] at hC
   exact hB.trans hC
@@ -6644,7 +6550,7 @@ theorem coordinateDerivative_tensor_bound (j : ℕ) (i : Fin 3) (f : Domain 3 �
     (by simp : (j : ℕ∞ω) ≤ (∞ : ℕ∞ω))
   change ‖iteratedFDeriv ℝ j (coordinateDerivative i f) x‖ ≤ _ at hA
   have hB := mul_le_mul_of_nonneg_right hL (norm_nonneg (iteratedFDeriv ℝ j (fderiv ℝ f) x))
-  rw [one_mul, norm_iteratedFDeriv_fderiv] at hB
+  simp only [one_mul, norm_iteratedFDeriv_fderiv] at hB
   rw [norm_iteratedFDeriv_fderiv] at hA
   exact hA.trans hB
 
@@ -6732,7 +6638,7 @@ theorem complexification_sobolevNorm (q s : ℕ) (f : Domain 3 → Domain q)
   apply Finset.sum_congr rfl
   intro j _
   congr 1
-  exact eLpNorm_congr_norm_ae (Filter.Eventually.of_forall (complexification_tensor_norm q j f hf))
+  apply eLpNorm_congr_norm_ae (Filter.Eventually.of_forall (complexification_tensor_norm q j f hf))
 
 /-- Real vector-valued H³ to C¹ on R³, for general smooth functions with actual L² derivatives. -/
 theorem real_smooth_fderiv_le_H3 (q : ℕ) (f : Domain 3 → Domain q) (hf : ContDiff ℝ ∞ f)
@@ -6946,7 +6852,7 @@ theorem fieldFDeriv_memLp_of_coordinates (f : LiftDomain period → F)
     MemLp (fieldFDeriv period f) 2 (liftMeasure period) := by
   have hsum : MemLp (fun x => ∑ i : Fin 4, ‖fieldDerivative period (standardDirection i) f x‖) 2 (liftMeasure period) :=
     memLp_finsetSum _ (fun i _ => (hD i).norm)
-  have hc : Continuous (fieldFDeriv period f) := smoothField_continuous period _ (fieldFDeriv_smooth period f hf)
+  have hc : Continuous (fieldFDeriv period f) := by apply (smoothField_continuous period _ (fieldFDeriv_smooth period f hf))
   apply hsum.of_le hc.aestronglyMeasurable
   filter_upwards [] with x
   rw [Real.norm_of_nonneg (Finset.sum_nonneg (fun _ _ => norm_nonneg _))]
@@ -7145,7 +7051,10 @@ theorem sub_word {directions : Fin 4 → LiftTangent} {s k : ℕ} {f g : LiftL2 
     (J : SpatialJet period directions s f) (K : SpatialJet period directions s g)
     (w : Fin k → Fin 4) : (J.sub K).word w = J.word w - K.word w := by
   induction s generalizing f g k with
-  | zero => cases J; cases K; cases k <;> simp [SpatialJet.sub, SpatialJet.word]
+  | zero =>
+              cases J
+              cases K
+              cases k <;> simp [SpatialJet.sub, SpatialJet.word]
   | succ s ih =>
     cases J with
     | succ df lower hd =>
@@ -7188,7 +7097,7 @@ theorem smoothOrbit_eq_orbit_mollify (n : ℕ) (f : LiftL2 period) (x : Domain 4
   change mollifierKernel n y • translation period (euclideanCover period (x - y)) f =
     mollifierKernel n y • translation period (euclideanCover period x)
       (translation period (euclideanCover period (-y)) f)
-  rw [translation_add, ← euclideanCover_add, sub_eq_add_neg]
+  simp only [translation_add, ← euclideanCover_add, sub_eq_add_neg]
 
 /-- Mollification produces C∞ vectors for the genuine L² translation representation. -/
 theorem mollify_orbit_contDiff (n : ℕ) (f : LiftL2 period) :
@@ -7229,9 +7138,7 @@ theorem setIntegralL2_apply (s : Set X) (hs : MeasurableSet s) (hμs : μ s ≠ 
       apply integral_congr_ae
       filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs) (c := (1 : ℝ))] with x hx
       rw [hx]
-      by_cases hxs : x ∈ s
-      · simp [hxs]
-      · simp [hxs]
+      by_cases hxs : x ∈ s <;> simp [hxs]
     _ = _ := integral_indicator hs
 
 /-- Bochner averaging of L² elements commutes with integration on every finite-measure set. -/
@@ -7423,9 +7330,9 @@ theorem kernel_integrable_prod (φ : ContDiffBump (0 : Domain 4)) (U : LiftL2 pe
   have hmap : Measurable (fun p : Domain 4 × LiftDomain period => p.2 - euclideanCover period p.1) :=
     (continuous_snd.sub ((euclideanCover_continuous period).comp continuous_fst)).measurable
   have hsm : StronglyMeasurable (fun p : Domain 4 × LiftDomain period =>
-      φ.normed volume p.1 • U (p.2 - euclideanCover period p.1)) :=
-    ((φ.contDiff_normed (n := (⊤ : ℕ∞))).continuous.comp continuous_fst).stronglyMeasurable.smul
-      ((Lp.stronglyMeasurable U).comp_measurable hmap)
+    φ.normed volume p.1 • U (p.2 - euclideanCover period p.1)) := by
+      apply (((φ.contDiff_normed (n := (⊤ : ℕ∞))).continuous.comp continuous_fst).stronglyMeasurable.smul
+        ((Lp.stronglyMeasurable U).comp_measurable hmap))
   have hshift (y : Domain 4) : MemLp (fun x => U (x - euclideanCover period y)) 2 (liftMeasure period) := by
     convert! (Lp.memLp U).comp_measurePreserving
       (measurePreserving_translation period (-euclideanCover period y)) using 1
@@ -7436,16 +7343,16 @@ theorem kernel_integrable_prod (φ : ContDiffBump (0 : Domain 4)) (U : LiftL2 pe
       ((hshift y).restrict K).integrable (by norm_num)
     exact hint.smul (φ.normed volume y)
   · have hbound (y : Domain 4) : (∫ x in K, ‖φ.normed volume y • U (x - euclideanCover period y)‖ ∂liftMeasure period) ≤
-        ‖φ.normed volume y‖ * (‖U‖ * (liftMeasure period K).toReal ^ (1/2 : ℝ)) := by
-      simp only [norm_smul, integral_const_mul]
-      have he : eLpNorm (fun x => U (x - euclideanCover period y)) 2 (liftMeasure period) =
-          eLpNorm U 2 (liftMeasure period) := by
-        simpa only [Function.comp_def, sub_eq_add_neg] using
-          eLpNorm_comp_measurePreserving (p := (2 : ℝ≥0∞)) (Lp.aestronglyMeasurable U)
-            (measurePreserving_translation period (-euclideanCover period y))
-      have h := finite_set_integral_norm_le period _ (hshift y) K hK
-      rw [he, ← Lp.norm_def] at h
-      exact mul_le_mul_of_nonneg_left h (norm_nonneg _)
+            ‖φ.normed volume y‖ * (‖U‖ * (liftMeasure period K).toReal ^ (1/2 : ℝ)) := by
+          simp only [norm_smul, integral_const_mul]
+          have he : eLpNorm (fun x => U (x - euclideanCover period y)) 2 (liftMeasure period) =
+              eLpNorm U 2 (liftMeasure period) := by
+            simpa only [Function.comp_def, sub_eq_add_neg] using
+              eLpNorm_comp_measurePreserving (p := (2 : ℝ≥0∞)) (Lp.aestronglyMeasurable U)
+                (measurePreserving_translation period (-euclideanCover period y))
+          have h := finite_set_integral_norm_le period _ (hshift y) K hK
+          rw [he, ← Lp.norm_def] at h
+          exact mul_le_mul_of_nonneg_left h (norm_nonneg _)
     exact (φ.integrable_normed.norm.mul_const (‖U‖ * (liftMeasure period K).toReal ^ (1/2 : ℝ))).mono'
       hsm.norm.integral_prod_right'.aestronglyMeasurable
       (Filter.Eventually.of_forall (fun y => by
@@ -7456,7 +7363,7 @@ theorem kernel_integrable_prod (φ : ContDiffBump (0 : Domain 4)) (U : LiftL2 pe
 theorem cylinderConvolution_integrableOn (φ : ContDiffBump (0 : Domain 4)) (U : LiftL2 period)
     (K : Set (LiftDomain period)) (hK : liftMeasure period K < ⊤) :
     IntegrableOn (cylinderConvolution period φ U) K (liftMeasure period) := by
-  exact (kernel_integrable_prod period φ U K hK).integral_prod_right
+  apply (kernel_integrable_prod period φ U K hK).integral_prod_right
 
 /-- Exact Fubini identity for every finite cylinder set. -/
 theorem setIntegral_cylinderConvolution (φ : ContDiffBump (0 : Domain 4)) (U : LiftL2 period)
@@ -7937,7 +7844,7 @@ theorem integral_sq_le_length_mul (g : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b)
   have hlen : 0 < b - a := sub_pos.mpr hab
   have hc : c * (b - a) = ∫ t in a..b, g t := div_mul_cancel₀ _ hlen.ne'
   have := mul_nonneg hlen.le hn
-  nlinarith [sq_nonneg ((b - a) * c - ∫ t in a..b, g t)]
+  nlinarith only [sq_nonneg ((b - a) * c - ∫ t in a..b, g t), hg, hab, hgi, hgs, hn, hex, hlen, hc, this]
 
 theorem norm_integral_sq_le_length_mul {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (g : ℝ → E) {a b : ℝ} (hab : a ≤ b)
@@ -8010,12 +7917,7 @@ theorem pointwise_H1_trace (f v : ℝ → E) (a b : ℝ) (hab : a < b)
   have hlen : 0 < b - a := sub_pos.mpr hab
   apply (mul_le_mul_iff_right₀ hlen).mp
   dsimp [V] at hi ⊢
-  have he : (b - a) * (2 / (b - a) * (∫ s in a..b, ‖f s‖ ^ 2) +
-      2 * (b - a) * (∫ s in a..b, ‖v s‖ ^ 2)) =
-      2 * (∫ s in a..b, ‖f s‖ ^ 2) + (b - a) *
-        (2 * (b - a) * (∫ s in a..b, ‖v s‖ ^ 2)) := by
-    field_simp [hlen.ne']
-  rw [he]
+  rw [(show (b - a) * (2 / (b - a) * (∫ s in a..b, ‖f s‖ ^ 2) + 2 * (b - a) * (∫ s in a..b, ‖v s‖ ^ 2)) = 2 * (∫ s in a..b, ‖f s‖ ^ 2) + (b - a) * (2 * (b - a) * (∫ s in a..b, ‖v s‖ ^ 2)) by field_simp [hlen.ne'])]
   exact hi
 
 end EulerIntervalTrace
@@ -8041,7 +7943,7 @@ theorem positive_cross_sq_le {E : Type*} [NormedAddCommGroup E]
     have ht := hΛ.inner_nonneg_left (t • p + q)
     simp only [map_add, map_smul, inner_add_left, inner_add_right,
       real_inner_smul_left, real_inner_smul_right, hsym] at ht
-    nlinarith
+    linarith
   have hd := discrim_le_zero hquad
   unfold discrim at hd
   nlinarith
@@ -8086,8 +7988,7 @@ theorem select_endpoint
     · have heq : (a - cpp) * (-1 / D) + (b - cpq) * 0 = -(a - cpp) / D := by ring
       rw [heq, neg_div]
       linarith
-    · have heq : (a - cpp) * (-1 / D) + (b - cpq) * 0 = -((a - cpp) / D) := by ring
-      rw [heq]
+    · rw [show (a - cpp) * (-1 / D) + (b - cpq) * 0 = -((a - cpp) / D) by ring]
       exact neg_nonpos.mpr (div_nonneg hu.le hDpos.le)
     · simp only [abs_zero, add_zero, abs_div, abs_neg, abs_one, abs_of_pos hDpos]
       linarith
@@ -8115,7 +8016,8 @@ theorem select_endpoint
         _ = ε ^ 2 := by ring
     have hΔ : 1 / 4 ≤ Δ := by
       have hpq_upper := (abs_le.mp hpq).2
-      have hεsq : ε ^ 2 ≤ ε := by nlinarith
+      have hεsq : ε ^ 2 ≤ ε := by
+        nlinarith only [hε, hsmall, hppε, hpq, hqp, hqq, hεsmall, huC, hucqq, hbpq, hbqp, hprod, hpq_upper]
       dsimp [Δ]
       linarith
     have hΔpos : 0 < Δ := by linarith
@@ -8133,12 +8035,10 @@ theorem select_endpoint
       dsimp [Δ]
       ring
     · have heq : (a - cpp) * (-(b - cpq) / Δ) +
-          (b - cpq) * ((a - cpp) / Δ) = 0 := by ring
+                (b - cpq) * ((a - cpp) / Δ) = 0 := by ring
       rw [heq]
       linarith
-    · have heq : (a - cpp) * (-(b - cpq) / Δ) +
-          (b - cpq) * ((a - cpp) / Δ) = 0 := by ring
-      rw [heq]
+    · rw [show (a - cpp) * (-(b - cpq) / Δ) + (b - cpq) * ((a - cpp) / Δ) = 0 by ring]
 
 /-- The endpoint choice at an arbitrary positive shear scale `h`. -/
 theorem select_endpoint_scaled
@@ -8302,8 +8202,7 @@ theorem gradient_pullback (f : E → ℝ) (X : E → E) (F : E →L[ℝ] E) (x :
     gradient (f ∘ X) x = F.adjoint (gradient f (X x)) := by
   apply ext_inner_right ℝ
   intro v
-  rw [inner_gradient_left, ContinuousLinearMap.adjoint_inner_left, inner_gradient_left,
-    (hf.hasFDerivAt.comp x hX).fderiv]
+  simp only [inner_gradient_left, ContinuousLinearMap.adjoint_inner_left, (hf.hasFDerivAt.comp x hX).fderiv]
   rfl
 
 theorem gradient_pullback_inverse (f : E → ℝ) (X : E → E) (F : E ≃L[ℝ] E) (x : E)
@@ -8355,8 +8254,7 @@ theorem partialDerivative_comm (f : Space → ℝ) (hf : ContDiff ℝ 2 f)
     (i j : Fin 3) (x : Space) :
     partialDerivative (partialDerivative f i) j x =
       partialDerivative (partialDerivative f j) i x := by
-  have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    ((hf.fderiv_right (m := 1) le_rfl).differentiable one_ne_zero).differentiableAt
+  have hd : DifferentiableAt ℝ (fderiv ℝ f) x := by apply (((hf.fderiv_right (m := 1) le_rfl).differentiable one_ne_zero).differentiableAt)
   have he (a b : Fin 3) : partialDerivative (partialDerivative f a) b x =
       fderiv ℝ (fderiv ℝ f) x (EuclideanSpace.single b 1) (EuclideanSpace.single a 1) := by
     unfold partialDerivative
@@ -8656,16 +8554,18 @@ theorem rawBump_even (x : ℝ) : rawBump (-x) = rawBump x := by
 theorem rawBump_pos_zero : 0 < rawBump 0 := by
   apply mul_pos <;> apply expNegInvGlue.pos_of_pos <;> norm_num
 
+attribute [local simp] rawBump
+
 theorem rawBump_support : tsupport rawBump ⊆ Icc (-1 : ℝ) 1 := by
   apply closure_minimal _ isClosed_Icc
   intro x hx
-  constructor
-  · by_contra h
-    have hz := expNegInvGlue.zero_of_nonpos (show x + 1 ≤ 0 by linarith)
-    exact hx (by simp [rawBump, hz])
-  · by_contra h
-    have hz := expNegInvGlue.zero_of_nonpos (show 1 - x ≤ 0 by linarith)
-    exact hx (by simp [rawBump, hz])
+  constructor <;> by_contra h
+  · have hz := expNegInvGlue.zero_of_nonpos (show x + 1 ≤ 0 by linarith)
+    exact hx (by simp [hz])
+  · have hz := expNegInvGlue.zero_of_nonpos (show 1 - x ≤ 0 by linarith)
+    exact hx (by simp [hz])
+
+attribute [local simp] EulerGevrey.majorant
 
 theorem rawBump_gevrey_bound (n : ℕ) (x : ℝ) :
     |iteratedDeriv n rawBump x| ≤ 3 * (16 : ℝ) ^ n * (n.factorial : ℝ) ^ 2 := by
@@ -8674,16 +8574,16 @@ theorem rawBump_gevrey_bound (n : ℕ) (x : ℝ) :
   have hf : ContDiff ℝ ∞ f := expNegInvGlue.contDiff.comp (contDiff_id.add contDiff_const)
   have hg : ContDiff ℝ ∞ g := expNegInvGlue.contDiff.comp (contDiff_const.sub contDiff_id)
   have hb₁ (k : ℕ) : |iteratedDeriv k f x| ≤ 1 * EulerGevrey.majorant 16 0 k := by
-    simpa [f, EulerGevrey.majorant, iteratedDeriv_comp_add_const] using
+    simpa [f, iteratedDeriv_comp_add_const] using
       expNegInvGlue_gevrey_bound k (x + 1)
   have hb₂ (k : ℕ) : |iteratedDeriv k g x| ≤ 1 * EulerGevrey.majorant 16 0 k := by
-    simpa [g, EulerGevrey.majorant, iteratedDeriv_comp_const_sub, abs_mul, abs_pow] using
+    simpa [g, iteratedDeriv_comp_const_sub, abs_mul, abs_pow] using
       expNegInvGlue_gevrey_bound k (1 - x)
   have hp := EulerGevrey.sequence_product_majorant 16 1 1 (by norm_num) (by norm_num)
     (by norm_num) 0 0 (fun k => iteratedDeriv k f x) (fun k => iteratedDeriv k g x) hb₁ hb₂ n
   have hmul : rawBump = f * g := rfl
   rw [hmul, iteratedDeriv_mul (hf.contDiffAt.of_le (by simp)) (hg.contDiffAt.of_le (by simp))]
-  simpa [EulerGevrey.majorant, mul_assoc] using hp
+  simpa [mul_assoc] using hp
 
 /-- Positive integral used to normalize the smooth transition. -/
 def bumpMass : ℝ := ∫ t in (-1 : ℝ)..1, rawBump t
@@ -8713,10 +8613,10 @@ theorem transition_contDiff : ContDiff ℝ ∞ transition := by
     transition_deriv ▸ rawBump_contDiff.div_const bumpMass⟩
 
 theorem rawBump_eq_zero_of_le (x : ℝ) (hx : x ≤ -1) : rawBump x = 0 := by
-  simp [rawBump, expNegInvGlue.zero_of_nonpos (show x + 1 ≤ 0 by linarith)]
+  simp [expNegInvGlue.zero_of_nonpos (show x + 1 ≤ 0 by linarith)]
 
 theorem rawBump_eq_zero_of_ge (x : ℝ) (hx : 1 ≤ x) : rawBump x = 0 := by
-  simp [rawBump, expNegInvGlue.zero_of_nonpos (show 1 - x ≤ 0 by linarith)]
+  simp [expNegInvGlue.zero_of_nonpos (show 1 - x ≤ 0 by linarith)]
 
 theorem transition_zero_of_le (x : ℝ) (hx : x ≤ -1) : transition x = 0 := by
   have hi : (∫ t in x..(-1 : ℝ), rawBump t) = 0 := by
@@ -8895,7 +8795,7 @@ theorem reciprocal_derivative_recurrence (f : ℝ → ℝ) (hf : ContDiff ℝ �
     ↓reduceIte] at hp
   have h := congrArg (fun z : ℝ => (f x)⁻¹ * z) hp
   field_simp [hnz x] at h ⊢
-  nlinarith
+  linarith
 
 theorem reciprocal_gevrey_shift (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (hnz : ∀ x, f x ≠ 0) (A Rc R : ℝ) (hA : 1 ≤ A) (hRc : 0 ≤ Rc)
@@ -8952,7 +8852,7 @@ theorem shift_one_bound (R : ℝ) (hR : 0 ≤ R) (n : ℕ) :
     Nat.cast_one, mul_pow, pow_succ]
   have hp := mul_le_mul_of_nonneg_right hs
     (mul_nonneg (pow_nonneg hR n) (mul_nonneg hR (sq_nonneg (n.factorial : ℝ))))
-  nlinarith
+  linarith
 
 theorem reciprocal_gevrey (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (hnz : ∀ x, f x ≠ 0) (A Rc R : ℝ) (hA : 1 ≤ A) (hRc : 0 ≤ Rc)
@@ -9009,18 +8909,20 @@ theorem outerWindow_contDiff : ContDiff ℝ ∞ outerWindow :=
   (transition_contDiff.comp (contDiff_const.add (contDiff_const.mul contDiff_id))).mul
     (transition_contDiff.comp (contDiff_const.sub (contDiff_const.mul contDiff_id)))
 
+attribute [local simp] outerWindow
+
 theorem outerWindow_even (t : ℝ) : outerWindow (-t) = outerWindow t := by
-  simp [outerWindow, sub_eq_add_neg, mul_comm]
+  simp [sub_eq_add_neg, mul_comm]
 
 theorem outerWindow_one (t : ℝ) (ht : |t| ≤ 1) : outerWindow t = 1 := by
   have ht' := abs_le.mp ht
-  simp [outerWindow, transition_one_of_ge _ (show 1 ≤ 17 + 16 * t by linarith),
+  simp [transition_one_of_ge _ (show 1 ≤ 17 + 16 * t by linarith),
     transition_one_of_ge _ (show 1 ≤ 17 - 16 * t by linarith)]
 
 theorem outerWindow_zero (t : ℝ) (ht : 9 / 8 ≤ |t|) : outerWindow t = 0 := by
   rcases le_abs.mp ht with h | h
-  · simp [outerWindow, transition_zero_of_le _ (show 17 - 16 * t ≤ -1 by linarith)]
-  · simp [outerWindow, transition_zero_of_le _ (show 17 + 16 * t ≤ -1 by linarith)]
+  · simp [transition_zero_of_le _ (show 17 - 16 * t ≤ -1 by linarith)]
+  · simp [transition_zero_of_le _ (show 17 + 16 * t ≤ -1 by linarith)]
 
 theorem outerWindow_gevrey (n : ℕ) (t : ℝ) :
     |iteratedDeriv n outerWindow t| ≤
@@ -9047,7 +8949,7 @@ theorem outerWindow_gevrey (n : ℕ) (t : ℝ) :
     (by norm_num at hm; exact hm) n t
   have he : outerWindow = (fun y => transition (L y + 17) * transition ((-L) y + 17)) := by
     funext y
-    simp [outerWindow, L, sub_eq_add_neg, add_comm]
+    simp [L, sub_eq_add_neg, add_comm]
   rw [he]
   simpa [L, norm_iteratedFDeriv_eq_norm_iteratedDeriv,
     Real.norm_eq_abs, sub_eq_add_neg, add_comm, pow_two, mul_assoc] using h
@@ -9254,10 +9156,8 @@ theorem profile_hasDerivAt (δ : ℝ) (hδ : 0 < δ) (t : ℝ) :
       ((1 + δ) * cos t - 1) / denominator δ t := by
     have hds : (1 + δ - cos t) ^ 2 + sin t ^ 2 = denominator δ t := by
       dsimp [denominator]
-      nlinarith
-    have hnum : cos t * (1 + δ - cos t) - sin t * sin t = (1 + δ) * cos t - 1 := by
-      nlinarith
-    rw [hnum]
+      linarith
+    rw [show cos t * (1 + δ - cos t) - sin t * sin t = (1 + δ) * cos t - 1 by nlinarith]
     field_simp [hd.ne', he.ne']
     rw [hds]
     ring
@@ -9312,7 +9212,7 @@ theorem denominator_derivative_bound (δ : ℝ) (hδ : 0 ≤ δ) (hδ1 : δ ≤ 
   have hp : (4 : ℝ) ≤ 4 ^ (n + 1) := by
     have h : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
     rw [pow_succ]
-    nlinarith
+    linarith
   have hf : (1 : ℝ) ≤ ((n + 1).factorial : ℝ) ^ 2 := by
     have hh : (1 : ℝ) ≤ (n + 1).factorial := by exact_mod_cast Nat.factorial_pos (n + 1)
     nlinarith
@@ -9379,7 +9279,7 @@ theorem profile_gevrey (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (n : ℕ) (t 
     have hm := neg_pi_div_two_lt_arctan (sin t / (1 + δ - cos t))
     rw [abs_le]
     dsimp [profile]
-    constructor <;> nlinarith [pi_le_four]
+    constructor <;> linarith [pi_le_four]
   | succ n =>
     have hn (k : ℕ) (x : ℝ) : ‖iteratedFDeriv ℝ k (numerator δ) x‖ ≤
         3 * majorant (40 * (δ ^ 2)⁻¹) 0 k := by
@@ -9407,7 +9307,8 @@ theorem profile_gevrey (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (n : ℕ) (t 
       unfold majorant
       apply mul_le_mul
       · exact pow_le_pow_right₀ hB (by omega)
-      · gcongr; omega
+      · gcongr
+        omega
       · positivity
       · positivity
     have hp' : |iteratedDeriv n (fun t => numerator δ t * (denominator δ t)⁻¹) t| ≤
@@ -9451,7 +9352,7 @@ theorem radius_bounds (C B Δ ρ₀ S R₀ : ℝ) (hC : 0 ≤ C) (hB : 0 ≤ B)
   · linarith
   constructor
   · linarith
-  · nlinarith
+  · nlinarith only [hC, hB, hΔ, hρ, hR, hdecay, hscale, ht, hl, hn]
 
 theorem shrinking_radius_cancels_loss (C B Δ ρ R₀ X : ℝ)
     (hC : 0 ≤ C) (hB : 0 ≤ B) (hΔ : 0 ≤ Δ) (hρ : 0 < ρ)
@@ -9534,7 +9435,26 @@ theorem external_commutator_term (ρ : ℝ) (hρ : 0 < ρ) (j l : ℕ) (hl : 1 �
     have h1 := weight_pos hρ l
     have h2 := weight_pos hρ (j + 1)
     positivity
-  have h := (div_le_iff₀ hden).mp (external_commutator_ratio_le ρ hρ j l hl)
+  have h := (div_le_iff₀ hden).mp ((fun (ρ : ℝ) (hρ : 0 < ρ) (j l : ℕ)
+      (hl : 1 ≤ l) ↦ show weight ρ (j + l) * ((j + l).choose l : ℝ) /
+          (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) ≤ ρ⁻¹ by
+      rw [(fun (ρ : ℝ) (hρ : ρ ≠ 0) (j l : ℕ) ↦ show weight ρ (j + l) * ((j + l).choose l : ℝ) /
+              (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) =
+            ρ⁻¹ * ((j + 1 : ℕ) : ℝ) / ((j + l).choose l : ℝ) by
+          rw [Nat.cast_choose ℝ (Nat.le_add_left l j)]
+          simp only [Nat.add_sub_cancel_right]
+          unfold weight
+          simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+            pow_add, pow_one]
+          field_simp [factorial_cast_ne_zero, hρ]) ρ hρ.ne' j l]
+      have hp : (0 : ℝ) < ((j + l).choose l : ℝ) := by
+        exact_mod_cast Nat.choose_pos (Nat.le_add_left l j)
+      have hb : ((j + 1 : ℕ) : ℝ) ≤ ((j + l).choose l : ℝ) := by
+        exact_mod_cast (show j + 1 ≤ (j + l).choose l by
+            rw [← Nat.choose_symm_add]
+            have h := Nat.choose_le_choose j (Nat.add_le_add_left hl j)
+            simpa only [Nat.choose_succ_self_right] using h)
+      exact (div_le_iff₀ hp).2 (mul_le_mul_of_nonneg_left hb (inv_nonneg.2 hρ.le))) ρ hρ j l hl)
   have hp := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h ha) hb
   simpa only [mul_assoc, mul_left_comm, mul_comm] using hp
 
@@ -9612,7 +9532,25 @@ theorem shifted_source_term (ρ : ℝ) (hρ : 0 < ρ) (j l : ℕ)
     have h1 := weight_pos hρ l
     have h2 := weight_pos hρ (j + 1)
     positivity
-  have h := (div_le_iff₀ hden).mp (shifted_source_ratio_le_one ρ hρ.ne' j l)
+  have h := (div_le_iff₀ hden).mp ((fun (ρ : ℝ) (hρ : ρ ≠ 0) (j l : ℕ) ↦ show ((j + l + 1 : ℕ) : ℝ) * weight ρ (j + l + 1) * ((j + l).choose l : ℝ) /
+          (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) ≤ 1 by
+      rw [(fun (ρ : ℝ) (hρ : ρ ≠ 0) (j l : ℕ) ↦ show ((j + l + 1 : ℕ) : ℝ) * weight ρ (j + l + 1) * ((j + l).choose l : ℝ) /
+              (weight ρ l * ((j + 1 : ℕ) : ℝ) * weight ρ (j + 1)) =
+            1 / ((j + l + 1).choose l : ℝ) by
+          have hl₀ : l ≤ j + l := Nat.le_add_left l j
+          have hl₁ : l ≤ j + l + 1 := hl₀.trans (Nat.le_add_right _ _)
+          have hsub : j + l + 1 - l = j + 1 := by omega
+          rw [Nat.cast_choose ℝ hl₀, Nat.cast_choose ℝ hl₁]
+          simp only [Nat.add_sub_cancel_right, hsub]
+          unfold weight
+          simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+            pow_add, pow_one]
+          field_simp [factorial_cast_ne_zero, hρ]) ρ hρ j l]
+      have hn : 0 < (j + l + 1).choose l :=
+        Nat.choose_pos ((Nat.le_add_left l j).trans (Nat.le_add_right _ _))
+      have hp : (0 : ℝ) < ((j + l + 1).choose l : ℝ) := by exact_mod_cast hn
+      apply (div_le_one hp).2
+      exact_mod_cast hn) ρ hρ.ne' j l)
   have hp := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h ha) hb
   simpa only [one_mul, mul_one, mul_assoc, mul_left_comm, mul_comm] using hp
 
@@ -9702,7 +9640,7 @@ theorem graph_fderiv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   have h : HasFDerivAt (fun y => f (graphMap k m y))
       ((fderiv ℝ f (graphMap k m x)).comp (graphMap k m)) x :=
     hf.hasFDerivAt.comp x (graphMap k m).hasFDerivAt
-  rw [h.fderiv, ContinuousLinearMap.comp_apply, graph_direction_identity k κ hκ m v, map_smul]
+  simp only [h.fderiv, ContinuousLinearMap.comp_apply, graph_direction_identity k κ hκ m v, map_smul]
 
 /-- A smooth vector field with symmetric derivative has a genuine smooth scalar potential. -/
 theorem smooth_gradient_potential (v : E → E) (hv : ContDiff ℝ ∞ v)
@@ -9716,7 +9654,7 @@ theorem smooth_gradient_potential (v : E → E) (hv : ContDiff ℝ ∞ v)
       ((hv.differentiable (by simp)) x).hasFDerivAt
   obtain ⟨p, hp⟩ := (convex_univ : Convex ℝ (univ : Set E)).exists_forall_hasFDerivAt_of_fderiv_symmetric
     isOpen_univ (hω.differentiable (by simp)).differentiableOn (fun x _ a b => by
-      rw [(hωd x).fderiv]
+      simp only [(hωd x).fderiv]
       change ⟪fderiv ℝ v x a, b⟫_ℝ = ⟪fderiv ℝ v x b, a⟫_ℝ
       exact hsymm x a b)
   have hp' (x : E) : HasFDerivAt p (form x) x := hp x (mem_univ _)
@@ -9742,9 +9680,7 @@ theorem lifted_closed_field_has_graph_potential (p : E × ℝ → E)
   apply smooth_gradient_potential v hv
   intro x a b
   have hg := (hp.differentiable (by simp)) (graphMap k m x)
-  have hd : fderiv ℝ v x = κ • fderiv ℝ (fun y => p (graphMap k m y)) x := by
-    exact ((hg.comp x (graphMap k m).differentiableAt).hasFDerivAt.const_smul κ).fderiv
-  rw [hd]
+  rw [(show fderiv ℝ v x = κ • fderiv ℝ (fun y => p (graphMap k m y)) x by exact ((hg.comp x (graphMap k m).differentiableAt).hasFDerivAt.const_smul κ).fderiv)]
   simp only [smul_apply, real_inner_smul_left, graph_fderiv p k κ hκ m x a hg,
     graph_fderiv p k κ hκ m x b hg]
   rw [hclosed]
@@ -9818,7 +9754,11 @@ theorem determinant_hasDerivAt (F M : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (t : �
   have hd := h'.congr_deriv (g' := (M t).trace * (F t).det) (by
     simp only [Pi.mul_apply, mul_apply, Fin.sum_univ_three, trace, diag, det_fin_three]
     ring)
-  convert hd using 1 <;> first | rfl | (funext s; exact det_fin_three (F s))
+  convert hd using 1
+  · rfl
+  · rfl
+  · funext s
+    exact det_fin_three (F s)
 
 section ChangeOfVariables
 
@@ -9933,8 +9873,8 @@ theorem graph_memLp_and_energy_bound (f : LiftDomain period → F)
   have hbound := integral_mono hgraph hi (fun x => cylinder_pointwise_trace period f hf x (θ x))
   simp only [Pi.add_apply] at hbound
   rw [integral_add (hfint.integral_prod_left.const_mul (2 / period))
-    (hdint.integral_prod_left.const_mul (2 * period)), integral_const_mul, integral_const_mul,
-    integral_integral hfint, integral_integral hdint] at hbound
+      (hdint.integral_prod_left.const_mul (2 * period)), integral_const_mul, integral_const_mul,
+      integral_integral hfint, integral_integral hdint] at hbound
   exact hbound
 
 end EulerCylinderGraphTrace
@@ -9959,49 +9899,47 @@ namespace EulerWeightedPressure
 
 open Finset EulerPacketWeights EulerWeightedConvolution EulerGevrey
 
-theorem lower_triangle_sum_le_product (N : ℕ) (a b : ℕ → ℝ)
-    (ha : ∀ n, 0 ≤ a n) (hb : ∀ n, 0 ≤ b n) :
-    (∑ n ∈ range (N + 1), ∑ l ∈ range n, a (l + 1) * b (n - (l + 1))) ≤
-      (∑ l ∈ range (N + 1), a l) * (∑ j ∈ range (N + 1), b j) := by
-  let e : (Σ _n : ℕ, ℕ) → ℕ × ℕ := fun p => (p.2 + 1, p.1 - (p.2 + 1))
-  have hinj : Set.InjOn e ((range (N + 1)).sigma range) := by
-    rintro ⟨n, l⟩ hx ⟨n', l'⟩ hy h
-    have hx' := mem_sigma.mp hx
-    have hy' := mem_sigma.mp hy
-    have hl : l < n := mem_range.mp hx'.2
-    have hl' : l' < n' := mem_range.mp hy'.2
-    have heq : l + 1 = l' + 1 ∧ n - (l + 1) = n' - (l' + 1) := Prod.mk.inj h
-    have hll : l = l' := by omega
-    have hnn : n = n' := by omega
-    subst l'
-    subst n'
-    rfl
-  have himg : Finset.image e ((range (N + 1)).sigma range) ⊆
-      (range (N + 1)) ×ˢ (range (N + 1)) := by
-    intro p hp
-    obtain ⟨⟨n, l⟩, hx, rfl⟩ := mem_image.mp hp
-    have hx' := mem_sigma.mp hx
-    have hn := mem_range.mp hx'.1
-    have hl := mem_range.mp hx'.2
-    change n < N + 1 at hn
-    change l < n at hl
-    simp only [e, mem_product, Finset.mem_range]
-    omega
-  calc
-    _ = ∑ p ∈ (range (N + 1)).sigma range, a (p.2 + 1) * b (p.1 - (p.2 + 1)) :=
-      sum_sigma' _ _ _
-    _ ≤ ∑ p ∈ (range (N + 1)) ×ˢ (range (N + 1)), a p.1 * b p.2 :=
-      sum_le_sum_of_injOn e hinj himg (fun _ _ => le_rfl)
-        (fun p _ _ => mul_nonneg (ha p.1) (hb p.2))
-    _ = _ := by rw [sum_product, ← sum_mul_sum]
-
 theorem geometric_lower_triangle (q : ℝ) (hq : 0 ≤ q) (hhalf : q ≤ 1 / 2)
     (N : ℕ) (b : ℕ → ℝ) (hb : ∀ n, 0 ≤ b n) :
     (∑ n ∈ range (N + 1), ∑ l ∈ range n, q ^ (l + 1) * b (n - (l + 1))) ≤
       (2 * q) * ∑ j ∈ range (N + 1), b j := by
   let a : ℕ → ℝ := fun n => if n = 0 then 0 else q ^ n
-  have ha : ∀ n, 0 ≤ a n := fun n => by dsimp [a]; split <;> positivity
-  have h := lower_triangle_sum_le_product N a b ha hb
+  have ha : ∀ n, 0 ≤ a n := fun n => by
+    dsimp [a]
+    split <;> positivity
+  have h : (∑ n ∈ range (N + 1), ∑ l ∈ range n, a (l + 1) * b (n - (l + 1))) ≤
+      (∑ l ∈ range (N + 1), a l) * (∑ j ∈ range (N + 1), b j) := by
+    let e : (Σ _n : ℕ, ℕ) → ℕ × ℕ := fun p => (p.2 + 1, p.1 - (p.2 + 1))
+    have hinj : Set.InjOn e ((range (N + 1)).sigma range) := by
+      rintro ⟨n, l⟩ hx ⟨n', l'⟩ hy h
+      have hx' := mem_sigma.mp hx
+      have hy' := mem_sigma.mp hy
+      have hl : l < n := mem_range.mp hx'.2
+      have hl' : l' < n' := mem_range.mp hy'.2
+      have heq : l + 1 = l' + 1 ∧ n - (l + 1) = n' - (l' + 1) := Prod.mk.inj h
+      have hll : l = l' := by omega
+      have hnn : n = n' := by omega
+      subst l'
+      subst n'
+      rfl
+    have himg : Finset.image e ((range (N + 1)).sigma range) ⊆
+        (range (N + 1)) ×ˢ (range (N + 1)) := by
+      intro p hp
+      obtain ⟨⟨n, l⟩, hx, rfl⟩ := mem_image.mp hp
+      have hx' := mem_sigma.mp hx
+      have hn := mem_range.mp hx'.1
+      have hl := mem_range.mp hx'.2
+      change n < N + 1 at hn
+      change l < n at hl
+      simp only [e, mem_product, Finset.mem_range]
+      omega
+    calc
+      _ = ∑ p ∈ (range (N + 1)).sigma range, a (p.2 + 1) * b (p.1 - (p.2 + 1)) :=
+        sum_sigma' _ _ _
+      _ ≤ ∑ p ∈ (range (N + 1)) ×ˢ (range (N + 1)), a p.1 * b p.2 :=
+        sum_le_sum_of_injOn e hinj himg (fun _ _ => le_rfl)
+          (fun p _ _ => mul_nonneg (ha p.1) (hb p.2))
+      _ = _ := by rw [sum_product, ← sum_mul_sum]
   have hsum : (∑ l ∈ range (N + 1), a l) ≤ 2 * q := by
     rw [sum_range_succ']
     simpa [a] using geometric_tail_le_two_mul q hq hhalf N
@@ -10034,7 +9972,8 @@ theorem shifted_weighted_inverse (ρ Rc M : ℝ) (hρ : 0 < ρ) (hRc : 0 ≤ Rc)
   let v : ℕ → ℝ := fun n => ((n + 1 : ℕ) : ℝ) * weight ρ (n + 1)
   have hv : ∀ n, 0 ≤ v n := fun n => mul_nonneg (Nat.cast_nonneg _) (weight_pos hρ _).le
   have hq : 0 ≤ ρ * Rc := mul_nonneg hρ.le hRc
-  have hhalf : ρ * Rc ≤ 1 / 2 := by nlinarith
+  have hhalf : ρ * Rc ≤ 1 / 2 := by
+    nlinarith
   have hcomm : (∑ n ∈ range (N + 1), v n * ∑ l ∈ range n,
       (n.choose (l + 1) : ℝ) * A (l + 1) * Z (n - (l + 1))) ≤
       (2 * (ρ * Rc)) * ∑ j ∈ range (N + 1), v j * Z j := by
@@ -10190,43 +10129,24 @@ theorem cooperative_nonneg_of_bounded
       have hat := ha t hti
       have hbt := hb t hti
       have hεE : 0 < ε * exp ((K + 1) * t) := mul_pos hε (exp_pos _)
-      constructor
-      · intro _
-        have hmul : a t * (-(ε * exp ((K + 1) * t))) ≤ a t * g t :=
-          mul_le_mul_of_nonneg_left (by linarith) hat.1
+      constructor <;> intro _
+      · have hmul : a t * (-(ε * exp ((K + 1) * t))) ≤ a t * g t :=
+              mul_le_mul_of_nonneg_left (by linarith) hat.1
         have hpos : 0 < (K + 1 - a t) * (ε * exp ((K + 1) * t)) :=
           mul_pos (by linarith [hat.2]) hεE
         linarith [hdf t hti]
-      · intro _
-        have hmul : b t * (-(ε * exp ((K + 1) * t))) ≤ b t * f t :=
-          mul_le_mul_of_nonneg_left (by linarith) hbt.1
+      · have hmul : b t * (-(ε * exp ((K + 1) * t))) ≤ b t * f t :=
+              mul_le_mul_of_nonneg_left (by linarith) hbt.1
         have hpos : 0 < (K + 1 - b t) * (ε * exp ((K + 1) * t)) :=
           mul_pos (by linarith [hbt.2]) hεE
         linarith [hdg t hti]
   intro t ht
   have hE : exp ((K + 1) * t) ≠ 0 := ne_of_gt (exp_pos _)
-  constructor
-  · apply le_of_forall_pos_le_add
-    intro ε hε
-    simpa only [div_mul_cancel₀ _ hE] using
-      (hpert (ε / exp ((K + 1) * t)) (div_pos hε (exp_pos _)) t ht).1
-  · apply le_of_forall_pos_le_add
-    intro ε hε
-    simpa only [div_mul_cancel₀ _ hE] using
-      (hpert (ε / exp ((K + 1) * t)) (div_pos hε (exp_pos _)) t ht).2
-
-/-- A specialization of cooperative positivity with coefficient bound `2`. -/
-theorem cooperative_nonneg
-    {f g df dg a b : ℝ → ℝ} {T : ℝ}
-    (hf : ∀ t ∈ Icc 0 T, HasDerivAt f (df t) t)
-    (hg : ∀ t ∈ Icc 0 T, HasDerivAt g (dg t) t)
-    (hf0 : 0 ≤ f 0) (hg0 : 0 ≤ g 0)
-    (ha : ∀ t ∈ Icc 0 T, 0 ≤ a t ∧ a t ≤ 2)
-    (hb : ∀ t ∈ Icc 0 T, 0 ≤ b t ∧ b t ≤ 2)
-    (hdf : ∀ t ∈ Icc 0 T, a t * g t ≤ df t)
-    (hdg : ∀ t ∈ Icc 0 T, b t * f t ≤ dg t) :
-    ∀ t ∈ Icc 0 T, 0 ≤ f t ∧ 0 ≤ g t :=
-  cooperative_nonneg_of_bounded hf hg hf0 hg0 ha hb hdf hdg
+  constructor <;> apply le_of_forall_pos_le_add <;> intro ε hε
+  · simpa only [div_mul_cancel₀ _ hE] using
+        (hpert (ε / exp ((K + 1) * t)) (div_pos hε (exp_pos _)) t ht).1
+  · simpa only [div_mul_cancel₀ _ hE] using
+        (hpert (ε / exp ((K + 1) * t)) (div_pos hε (exp_pos _)) t ht).2
 
 /-- The flux system `V' = F/D`, `F' = c V` dominates the constant-coefficient
 system with `D = 2` and `c = 1`.  In particular, its solution is positive and
@@ -10253,7 +10173,7 @@ theorem cosh_lower_of_flux_system
     apply ((((hasDerivAt_id t).div_const (√2 : ℝ)).sinh).const_mul (√2 : ℝ)).congr_deriv
     dsimp
     field_simp
-  have hcompare := cooperative_nonneg
+  have hcompare := cooperative_nonneg_of_bounded
     (f := fun t => V t - cosh (t / √2))
     (g := fun t => F t - √2 * sinh (t / √2))
     (df := fun t => F t / D t - sinh (t / √2) / √2)
@@ -10277,7 +10197,7 @@ theorem cosh_lower_of_flux_system
         sinh_nonneg_iff.mpr (div_nonneg ht.1 hspos.le)
       have hinv : 1 / (√2 : ℝ) ≤ √2 / D t := by
         apply (div_le_div_iff₀ hspos hdpos).mpr
-        nlinarith [hdt.2]
+        linarith [hdt.2]
       have hmul := mul_nonneg hsinh (sub_nonneg.mpr hinv)
       simp only [div_eq_mul_inv] at hmul ⊢
       linarith)
@@ -10314,18 +10234,20 @@ theorem equation30_cosh_lower
     (F := fun t => (1 + (β * t ^ 2) ^ 2) * V₁ t)
   · intro t ht
     apply (hV t ht).congr_deriv
-    have hD : 1 + (β * t ^ 2) ^ 2 ≠ 0 := ne_of_gt (by positivity)
     field_simp
   · exact hflux
   · exact hV0
   · simpa using hV₁0
   · intro t ht
     obtain ⟨hl, hu⟩ := hcoeff t ht
-    constructor <;> nlinarith [sq_nonneg (β * t ^ 2)]
+    constructor
+    · linarith [sq_nonneg (β * t ^ 2)]
+    · nlinarith only [sq_nonneg (β * t ^ 2), hβ, hβsmall, hscale, hV, hflux, hcoeff, ht, hl, hu]
   · intro t ht
     obtain ⟨hl, hu⟩ := hcoeff t ht
     have hp : 0 ≤ β * (β * t ^ 2) := mul_nonneg hβ hl
-    have hq : β * (β * t ^ 2) ≤ β := by nlinarith
+    have hq : β * (β * t ^ 2) ≤ β := by
+      nlinarith only [hβ, hβsmall, hscale, hV, hflux, hcoeff, ht, hl, hu, hp]
     constructor <;> nlinarith
 
 /-- Equation (30) gives positivity and a nonnegative derivative from the
@@ -10367,7 +10289,7 @@ theorem exp_quarter_le_cosh {t : ℝ} (ht : 4 ≤ t) :
     rw [← exp_add]
     exact exp_le_exp.mpr harg
   rw [cosh_eq]
-  nlinarith [exp_pos (-(t / √2))]
+  nlinarith only [exp_pos (-(t / √2)), ht, ht0, hexp, harg, hprod]
 
 /-- At `T = 1 / sqrt β`, equation (30) amplifies by at least
 `exp (1 / (4 sqrt β))`, uniformly over every nonnegative initial derivative. -/
@@ -10391,7 +10313,7 @@ theorem equation30_endpoint_exponential
     exact this.le
   have hT4 : 4 ≤ 1 / √β := by
     apply (le_div_iff₀ hspos).mpr
-    nlinarith
+    nlinarith only [hβ, hβsmall, hV, hflux, hspos, hsne, hsq, hT, hscale]
   have hg := (equation30_cosh_lower hβ.le (by linarith) hT hscale hV hflux hV0 hV₁0
     (1 / √β) ⟨hT, le_rfl⟩).1
   have he := exp_quarter_le_cosh hT4
@@ -10466,7 +10388,7 @@ theorem inversion_positive
       obtain ⟨hyl, hyu⟩ := hmirror t ht
       have hy0 : 0 ≤ 1 - t := le_trans ha hyl
       have hy2 : (1 - t) ^ 2 ≤ 1 := by nlinarith
-      constructor <;> nlinarith [sq_nonneg (1 - t)])
+      constructor <;> linarith [sq_nonneg (1 - t)])
   intro y hy
   have htime : 1 - y ∈ Icc 0 (1 - a) := by constructor <;> linarith [hy.1, hy.2]
   have hp' := hp (1 - y) htime
@@ -10554,7 +10476,6 @@ theorem equation30_log_derivative_upper
   have hd : ∀ t ∈ Icc 0 T, HasDerivAt (fun t => V₁ t / V t) (dl t) t := by
     intro t ht
     have hVne : V t ≠ 0 := ne_of_gt (hp t ht).1
-    have hDne : 1 + (β * t ^ 2) ^ 2 ≠ 0 := ne_of_gt (by positivity)
     apply ((equation30_second_derivative (hflux t ht)).div (hV t ht) hVne).congr_deriv
     dsimp [dl]
     field_simp
@@ -10562,9 +10483,10 @@ theorem equation30_log_derivative_upper
   intro t ht
   have hti : t ∈ Icc 0 T := Ico_subset_Icc_self ht
   have hDpos : 0 < 1 + (β * t ^ 2) ^ 2 := by positivity
-  have hDge : 1 ≤ 1 + (β * t ^ 2) ^ 2 := by nlinarith [sq_nonneg (β * t ^ 2)]
+  have hDge : 1 ≤ 1 + (β * t ^ 2) ^ 2 := by
+    linarith [sq_nonneg (β * t ^ 2)]
   have hcub : 2 * (1 - β * (β * t ^ 2)) ≤ 2 := by
-    nlinarith [mul_nonneg hβ (mul_nonneg hβ (sq_nonneg t))]
+    linarith [mul_nonneg hβ (mul_nonneg hβ (sq_nonneg t))]
   have hquot : 2 * (1 - β * (β * t ^ 2)) / (1 + (β * t ^ 2) ^ 2) ≤ 2 := by
     apply (div_le_iff₀ hDpos).mpr
     linarith
@@ -10667,8 +10589,7 @@ theorem riccati_tracking_after_layer
     have := (div_le_iff₀ (show 0 < 2 * ε by positivity)).mp hlayer
     nlinarith
   have hexp : exp (-t) ≤ 2 * ε := by
-    rw [exp_neg]
-    rw [← one_div]
+    rw [exp_neg, ← one_div]
     apply (div_le_iff₀ (exp_pos _)).mpr
     have hm := mul_le_mul_of_nonneg_left (add_one_le_exp t) (show 0 ≤ 2 * ε by positivity)
     nlinarith
@@ -10730,7 +10651,8 @@ theorem riccatiRootDeriv_bounds {ε t : ℝ} (hε : 0 ≤ ε)
   have hdge : 1 ≤ 1 + (1 - ε * t) ^ 4 := by
     have : 0 ≤ (1 - ε * t) ^ 4 := by positivity
     linarith
-  have hDsq : 1 ≤ (1 + (1 - ε * t) ^ 4) ^ 2 := by nlinarith
+  have hDsq : 1 ≤ (1 + (1 - ε * t) ^ 4) ^ 2 := by
+    nlinarith
   have hden : 1 ≤ (1 + (1 - ε * t) ^ 4) ^ 2 * riccatiRoot ε t :=
     hDsq.trans (le_mul_of_one_le_right (sq_nonneg _) hμ.1)
   have hdenpos : 0 < (1 + (1 - ε * t) ^ 4) ^ 2 * riccatiRoot ε t := by linarith
@@ -10780,11 +10702,9 @@ theorem inverted_riccati_squared_error
     · apply (div_le_iff₀ hdpos).mpr
       exact mul_le_mul_of_nonneg_left (hy3.trans hdge) (by positivity)
   have hzfour : ∀ t ∈ Icc 0 T, z t ≤ 4 := by
-    apply riccati_le_four hz hz0
-    · intro t ht
-      exact (hcoeff t (Ico_subset_Icc_self ht)).1
-    · intro t ht
-      linarith [(hcoeff t (Ico_subset_Icc_self ht)).2.2]
+    apply riccati_le_four hz hz0 <;> intro t ht
+    · exact (hcoeff t (Ico_subset_Icc_self ht)).1
+    · linarith [(hcoeff t (Ico_subset_Icc_self ht)).2.2]
   have hzrange : ∀ t ∈ Icc 0 T, 0 ≤ z t ∧ z t ≤ 4 :=
     fun t ht => ⟨hzn t ht, hzfour t ht⟩
   have hres : ∀ t ∈ Ico 0 T,
@@ -10793,7 +10713,8 @@ theorem inverted_riccati_squared_error
     have hti := Ico_subset_Icc_self ht
     have hyt := hy t hti
     have hy0 := hyt.1
-    have hy2 : (1 - ε * t) ^ 2 ≤ 1 := by nlinarith [hyt.1, hyt.2]
+    have hy2 : (1 - ε * t) ^ 2 ≤ 1 := by
+      nlinarith only [hyt.1, hyt.2, hε, hεsmall, hscale, hz, hzn, hy, hcoeff, hzfour, hzrange, ht, hti, hyt, hy0]
     have hdge : 1 ≤ 1 + (1 - ε * t) ^ 4 := by
       have : 0 ≤ (1 - ε * t) ^ 4 := by positivity
       linarith
@@ -10820,7 +10741,9 @@ theorem inverted_riccati_squared_error
       ring
     rw [heq]
     apply abs_le.mpr
-    constructor <;> nlinarith
+    constructor
+    · nlinarith
+    · linarith
   have hμderiv : ∀ t ∈ Ico 0 T, |riccatiRootDeriv ε t| ≤ 4 * ε := by
     intro t ht
     have hp := riccatiRootDeriv_bounds hε.le (hy t (Ico_subset_Icc_self ht))
@@ -10927,7 +10850,7 @@ theorem inversion_riccati_error
     · exact div_le_div_of_nonneg_right (by linarith [hy.1]) hε.le
   have hlayer : 1 / (2 * ε) ≤ (1 - y) / ε := by
     apply (div_le_div_iff₀ (show 0 < 2 * ε by positivity) hε).mpr
-    nlinarith [hy.2]
+    nlinarith only [hy.2, hε, hεsmall, hf, hflux, hinit, hεne, hp, hmirror, hscale, hz, hznonneg, herr, hy, hy1, ht]
   have heq : 1 - ε * ((1 - y) / ε) = y := by field_simp; ring
   simpa only [heq] using herr ((1 - y) / ε) ht hlayer
 
@@ -10957,7 +10880,6 @@ theorem invertedScalar_equations
   have h2 := (hasDerivAt_id y).fun_pow 2
   have h3 := ((hasDerivAt_id y).fun_pow 3).const_mul ε
   have h4 := ((hasDerivAt_id y).fun_pow 4).const_add 1
-  have hDne : 1 + (ε ^ 2 * (y⁻¹ / ε) ^ 2) ^ 2 ≠ 0 := ne_of_gt (by positivity)
   constructor
   · apply (h0.div (hasDerivAt_id y) hy).congr_deriv
     dsimp [invertedScalarDeriv]
@@ -10984,7 +10906,8 @@ theorem invertedScalar_initial_bound
   have hεne : ε ≠ 0 := ne_of_gt hε
   have hT : 0 ≤ 1 / ε := by positivity
   have hscale : ε ^ 2 * (1 / ε) ^ 2 ≤ 1 := by field_simp; norm_num
-  have hβsmall : ε ^ 2 ≤ 1 / 2 := by nlinarith
+  have hβsmall : ε ^ 2 ≤ 1 / 2 := by
+    nlinarith only [hε, hεsmall, hV, hflux, hεne, hT, hscale]
   have hp := equation30_positive (sq_nonneg ε) hβsmall hT hscale hV hflux hV0 hV₁0
     (1 / ε) ⟨hT, le_rfl⟩
   have hl := equation30_log_derivative_upper (sq_nonneg ε) hβsmall hT hscale
@@ -10996,7 +10919,7 @@ theorem invertedScalar_initial_bound
   · have hquot : 0 ≤ V₁ (1 / ε) / ε := div_nonneg hp.2 hε.le
     linarith
   · have heq : -(ε * (-(V (1 / ε)) - V₁ (1 / ε) / ε)) / V (1 / ε) =
-        ε + V₁ (1 / ε) / V (1 / ε) := by field_simp; ring
+            ε + V₁ (1 / ε) / V (1 / ε) := by field_simp; ring
     rw [heq]
     rw [one_div_one_div] at hl
     linarith
@@ -11103,10 +11026,7 @@ theorem reduction_of_order
       (by simp only [div_eq_mul_inv]; ring)) hdi
   rw [intervalIntegral.integral_const_mul] at hint
   have hune : u t ≠ 0 := hupos t ht
-  have hratio : v t / u t = v a / u a +
-      (u a * (D a * v₁ a) - (D a * u₁ a) * v a) *
-        ∫ s in a..t, 1 / (D s * (u s) ^ 2) := by linarith
-  rw [← hratio]
+  rw [← show v t / u t = v a / u a + (u a * (D a * v₁ a) - (D a * u₁ a) * v a) * ∫ s in a..t, 1 / (D s * (u s) ^ 2) by linarith]
   field_simp
 
 /-- Positivity and decrease of the inverted scalar solution for every
@@ -11182,8 +11102,8 @@ theorem equation30_global_positive
     exact (equation30_positive (sq_nonneg ε) (by nlinarith) hT hscale
       (fun s hs => hV s hs.1) (fun s hs => hflux s hs.1) hV0 hV₁0 t ⟨ht, hpre⟩).1
   · have hx : 1 ≤ ε * t := by
-      have := (div_le_iff₀ hε).mp (le_of_not_ge hpre)
-      nlinarith
+        have := (div_le_iff₀ hε).mp (le_of_not_ge hpre)
+        nlinarith
     have hp := (equation30_post_inversion_lower hε hεsmall hV hflux hV0 hV₁0 (ε * t) hx).2
     simpa only [mul_div_cancel_left₀ t hεne] using hp
 
@@ -11245,7 +11165,8 @@ theorem equation30_zero_slope_prefix_upper
     intro t ht hboundary
     have hti := Ico_subset_Icc_self ht
     have hpt := hp t hti
-    have hD : 1 ≤ 1 + (ε ^ 2 * t ^ 2) ^ 2 := by nlinarith [sq_nonneg (ε ^ 2 * t ^ 2)]
+    have hD : 1 ≤ 1 + (ε ^ 2 * t ^ 2) ^ 2 := by
+      linarith [sq_nonneg (ε ^ 2 * t ^ 2)]
     have hfirst := mul_le_mul_of_nonneg_right hD hpt.2
     have hc : 2 * (1 - ε ^ 2 * (ε ^ 2 * t ^ 2)) ≤ 2 := by
       linarith [mul_nonneg (sq_nonneg ε) (mul_nonneg (sq_nonneg ε) (sq_nonneg t))]
@@ -11279,7 +11200,7 @@ theorem equation30_reduction_integral_one_lower
       (Icc 0 1) := by
     apply continuousOn_const.div
     · exact (by fun_prop : ContinuousOn (fun s : ℝ => 1 + (ε ^ 2 * s ^ 2) ^ 2) (Icc 0 1)).mul
-        (huc.pow 2)
+            (huc.pow 2)
     · intro t ht
       exact ne_of_gt (mul_pos (by positivity) (sq_pos_of_pos (hp t ht).1))
   have hint : IntervalIntegrable (fun s => 1 / ((1 + (ε ^ 2 * s ^ 2) ^ 2) * (U s) ^ 2))
@@ -11290,13 +11211,15 @@ theorem equation30_reduction_integral_one_lower
       1 / (2 * exp 6) ≤ 1 / ((1 + (ε ^ 2 * t ^ 2) ^ 2) * (U t) ^ 2) := by
     intro t ht
     have hpt := hp t ht
-    have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
+    have ht2 : t ^ 2 ≤ 1 := by
+      nlinarith only [ht.1, ht.2, hU, hfluxU, hp, hu, ht, hpt]
     have heps : ε ^ 2 ≤ 1 := by nlinarith
     have hinside : 0 ≤ ε ^ 2 * t ^ 2 ∧ ε ^ 2 * t ^ 2 ≤ 1 := by
       constructor
       · positivity
-      · nlinarith [mul_nonneg (sub_nonneg.mpr heps) (sq_nonneg t)]
-    have hD : 1 + (ε ^ 2 * t ^ 2) ^ 2 ≤ 2 := by nlinarith [hinside.1, hinside.2]
+      · linarith [mul_nonneg (sub_nonneg.mpr heps) (sq_nonneg t)]
+    have hD : 1 + (ε ^ 2 * t ^ 2) ^ 2 ≤ 2 := by
+      nlinarith only [hinside.1, hinside.2, hε, hεsmall, hU, hfluxU, hp, hu, hic, hint, ht, hpt, ht2, heps, hinside]
     have hUsq : (U t) ^ 2 ≤ (exp 3) ^ 2 := (sq_le_sq₀ hpt.1.le (exp_pos 3).le).mpr (hu t ht)
     have hprod := mul_le_mul hD hUsq (sq_nonneg (U t)) (by norm_num : (0 : ℝ) ≤ 2)
     have he : (exp (3 : ℝ)) ^ 2 = exp 6 := by
@@ -11439,7 +11362,9 @@ theorem equation30_weighted_monotone
   have hthreshold : 0 < 1 / ε := by positivity
   have hspos : 0 < s := hthreshold.trans_le hs
   have htpos : 0 < t := hthreshold.trans_le ht
-  have hεs : 1 ≤ ε * s := by have := (div_le_iff₀ hε).mp hs; nlinarith
+  have hεs : 1 ≤ ε * s := by
+    have := (div_le_iff₀ hε).mp hs
+    linarith
   have hεt : 1 ≤ ε * t := by have := (div_le_iff₀ hε).mp ht; nlinarith
   have hys : 1 / (ε * s) ∈ Ioc 0 1 :=
     ⟨by positivity, (div_le_one (by positivity)).mpr hεs⟩
@@ -11473,7 +11398,7 @@ theorem equation30_relative_ratio
   have htpos := hpos t ht0
   by_cases htp : t ≤ 1 / ε
   · have hm := hpre ⟨hs, hst.trans htp⟩ ⟨ht0, htp⟩ hst
-    nlinarith
+    nlinarith only [hΘ, hV, hflux, hV0, hpos, hpre, hpost, hs, hst, ht, ht0, htpos, htp, hm]
   · have htpost : 1 / ε ≤ t := le_of_not_ge htp
     by_cases hsp : s ≤ 1 / ε
     · have hbefore := hpre ⟨hs, hsp⟩ ⟨hthreshold0, le_rfl⟩ hsp
@@ -11497,7 +11422,6 @@ theorem equation30_hasDerivAt_logderivative
       (2 * (1 - ε ^ 2 * (ε ^ 2 * t ^ 2)) / (1 + (ε ^ 2 * t ^ 2) ^ 2) -
         (4 * (ε ^ 2) ^ 2 * t ^ 3 / (1 + (ε ^ 2 * t ^ 2) ^ 2)) * (V₁ t / V t) -
         (V₁ t / V t) ^ 2) t := by
-  have hDne : 1 + (ε ^ 2 * t ^ 2) ^ 2 ≠ 0 := ne_of_gt (by positivity)
   apply ((equation30_second_derivative hflux).div hV hVne).congr_deriv
   field_simp
 
@@ -11515,7 +11439,9 @@ theorem equation30_post_inversion_positive_derivative
   have hεne : ε ≠ 0 := ne_of_gt hε
   have htpos : 0 < t := lt_of_lt_of_le (by positivity : 0 < 1 / ε) ht
   have htne : t ≠ 0 := ne_of_gt htpos
-  have hεt : 1 ≤ ε * t := by have := (div_le_iff₀ hε).mp ht; nlinarith
+  have hεt : 1 ≤ ε * t := by
+    have := (div_le_iff₀ hε).mp ht
+    linarith
   have hypos : 0 < 1 / (ε * t) := by positivity
   have hy1 : 1 / (ε * t) ≤ 1 := (div_le_one (by positivity)).mpr hεt
   have hp := (invertedScalar_positive hε hεsmall hV hflux hV0 hV₁0
@@ -11560,11 +11486,11 @@ theorem equation30_zero_slope_logderivative_bound
         have ht0 := ht.1
         have hDpos : 0 < 1 + (ε ^ 2 * t ^ 2) ^ 2 := by positivity
         have hDge : 1 ≤ 1 + (ε ^ 2 * t ^ 2) ^ 2 := by
-          nlinarith [sq_nonneg (ε ^ 2 * t ^ 2)]
+          linarith [sq_nonneg (ε ^ 2 * t ^ 2)]
         have hquo : 2 * (1 - ε ^ 2 * (ε ^ 2 * t ^ 2)) /
             (1 + (ε ^ 2 * t ^ 2) ^ 2) ≤ 2 := by
           apply (div_le_iff₀ hDpos).mpr
-          nlinarith [mul_nonneg (sq_nonneg ε) (mul_nonneg (sq_nonneg ε) (sq_nonneg t))]
+          linarith [mul_nonneg (sq_nonneg ε) (mul_nonneg (sq_nonneg ε) (sq_nonneg t))]
         have hcoef : 0 ≤ 4 * (ε ^ 2) ^ 2 * t ^ 3 / (1 + (ε ^ 2 * t ^ 2) ^ 2) := by positivity
         rw [hboundary]
         linarith)
@@ -11586,7 +11512,8 @@ theorem equation30_zero_slope_logderivative_bound
       exact hbase.trans htpost
     have hcomb := equation30_post_inversion_positive_derivative hε hεsmall hU hfluxU hU0
       (by rw [hU₁0]) t htpost
-    have hprod : 0 < t * (U₁ t + U t) := by nlinarith [hpos t ht]
+    have hprod : 0 < t * (U₁ t + U t) := by
+      nlinarith only [hpos t ht, hU, hfluxU, hU0, hU₁0, hpos, hupper, ht, hpre, htpost, ht1, hcomb]
     have hsum := pos_of_mul_pos_right hprod ht
     apply (le_div_iff₀ (hpos t ht)).mpr
     linarith [hpos t ht]
@@ -11631,7 +11558,7 @@ theorem reduction_of_order_derivative_relative
   have hane : u a ≠ 0 := hupos a ⟨le_rfl, ht.1.trans ht.2⟩
   have hw := flux_wronskian_constant hu hv hfu hfv t ht
   field_simp [hupos t ht, hD t ht]
-  nlinarith [hw]
+  linarith [hw]
 
 /-- A polynomial bound for the normalized reduction integral. -/
 theorem relative_reduction_integral_bound
@@ -11658,13 +11585,13 @@ theorem relative_reduction_integral_bound
     have hq2 : (u a / u s) ^ 2 ≤ Θ ^ 2 := (sq_le_sq₀ hq0 hΘ0).mpr hq
     apply (div_le_iff₀ (lt_of_lt_of_le zero_lt_one (hD s hs))).mpr
     have hm := mul_le_mul_of_nonneg_left (hD s hs) (sq_nonneg Θ)
-    nlinarith
+    linarith
   constructor
   · apply intervalIntegral.integral_nonneg hab
     intro s hs
     exact div_nonneg (sq_nonneg _) (le_trans zero_le_one (hD s hs))
   · have hi := intervalIntegral.integral_mono_on hab hint
-      (intervalIntegrable_const : IntervalIntegrable (fun _ : ℝ => Θ ^ 2) MeasureTheory.volume a b) hbound
+          (intervalIntegrable_const : IntervalIntegrable (fun _ : ℝ => Θ ^ 2) MeasureTheory.volume a b) hbound
     simp only [intervalIntegral.integral_const, smul_eq_mul] at hi
     have hm := mul_le_mul_of_nonneg_right (show b - a ≤ Θ by linarith) (sq_nonneg Θ)
     nlinarith
@@ -11812,15 +11739,13 @@ theorem inverted_riccati_le_four
     (hz : ∀ t ∈ Icc 0 T, HasDerivAt z (invertedRiccati ε t (z t)) t)
     (hz0 : z 0 ≤ 4) :
     ∀ t ∈ Icc 0 T, z t ≤ 4 := by
-  apply riccati_le_four hz hz0
-  · intro t ht
-    have ht0 := ht.1
+  apply riccati_le_four hz hz0 <;> intro t ht
+  · have ht0 := ht.1
     have hDpos : 0 < 1 + (1 - ε * t) ^ 4 := by positivity
     apply (div_le_iff₀ hDpos).mpr
     nlinarith [mul_nonneg (sq_nonneg ε) (sq_nonneg (1 - ε * t)),
       show 0 ≤ (1 - ε * t) ^ 4 by positivity]
-  · intro t ht
-    have hprod := mul_le_mul_of_nonneg_left ht.2.le hε.le
+  · have hprod := mul_le_mul_of_nonneg_left ht.2.le hε.le
     have hprod0 := mul_nonneg hε.le ht.1
     have hy0 : 0 ≤ 1 - ε * t := by linarith
     have hy1 : 1 - ε * t ≤ 1 := by linarith
@@ -11868,7 +11793,7 @@ theorem inversion_riccati_range
   have heq : 1 - ε * ((1 - y) / ε) = y := by field_simp; ring
   constructor
   · exact div_nonneg
-      (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hε.le) (hp y hy).2.2.le) (hp y hy).2.1.le
+            (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hε.le) (hp y hy).2.2.le) (hp y hy).2.1.le
   · simpa only [heq] using hbound ((1 - y) / ε) ht
 
 /-- The absolute Riccati range for the original scalar initial value problem. -/
@@ -11927,7 +11852,8 @@ theorem ideal_frame_bounds
         y ^ 4 + ε ^ 2 * y ^ 2 + 8 * ε * y ^ 3 ∧
       |idealFrameNumerator ε y z / idealFrameDenominator ε y z - 1| ≤ 1500 * ε := by
   have hy1 : y ≤ 1 := by linarith
-  have hy2 : y ^ 2 ≤ 1 := by nlinarith
+  have hy2 : y ^ 2 ≤ 1 := by
+    nlinarith only [hy, hysmall, herr, hy1]
   have hy3 : y ^ 3 ≤ 1 := by simpa using pow_le_pow_left₀ hy hy1 3
   have hy4 : y ^ 4 ≤ 1 := by simpa using pow_le_pow_left₀ hy hy1 4
   have hy3n : 0 ≤ y ^ 3 := by positivity
@@ -11950,7 +11876,7 @@ theorem ideal_frame_bounds
     linarith
   have hB : 1 / 2 ≤ idealFrameDenominator ε y z := by
     unfold idealFrameDenominator
-    nlinarith only [hTsmall, hUn]
+    linarith only [hTsmall, hUn]
   have hroot : 1 ≤ sqrt (1 + y ^ 4) := one_le_sqrt.mpr (by linarith)
   have hrootpos : 0 < sqrt (1 + y ^ 4) := by linarith
   have hrootupper : sqrt (1 + y ^ 4) ≤ 1 + y ^ 4 :=
@@ -11983,7 +11909,7 @@ theorem ideal_frame_bounds
       unfold idealFrameDenominator
       apply abs_le.mpr
       have h8 : 0 ≤ 8 * ε * y ^ 3 := by positivity
-      constructor <;> nlinarith only [hroot, hrootupper, hUlocal, hTn, hUn, hy4n, h8]
+      constructor <;> linarith only [hroot, hrootupper, hUlocal, hTn, hUn, hy4n, h8]
     have hm := mul_le_mul_of_nonneg_left hroot
       (show 0 ≤ y ^ 4 + ε ^ 2 * y ^ 2 + 8 * ε * y ^ 3 by positivity)
     nlinarith only [hsmall, hm]
@@ -11998,7 +11924,7 @@ theorem ideal_frame_bounds
     obtain ⟨hl, hu⟩ := abs_le.mp hN
     unfold idealFrameDenominator
     apply abs_le.mpr
-    constructor <;> nlinarith only [hl, hu, hTn, hTε, hUn, hUε]
+    constructor <;> linarith only [hl, hu, hTn, hTε, hUn, hUε]
   have hm := mul_le_mul_of_nonneg_left hB (show 0 ≤ 1500 * ε by positivity)
   nlinarith only [hdiff, hm, hε]
 
@@ -12062,10 +11988,11 @@ theorem integral_absorb
   have hKi := mul_le_mul_of_nonneg_left hi hK
   have hKc : K * (c - a) ≤ 1 / 2 := by
     have hm := mul_le_mul_of_nonneg_left hc.2 hK
-    nlinarith
+    linarith
   have hmaxn : 0 ≤ g c := hgn c hc
   have hscaled := mul_le_mul_of_nonneg_right hKc hmaxn
-  have hgc : g c ≤ 2 * A := by nlinarith [hineq c hc]
+  have hgc : g c ≤ 2 * A := by
+    linarith [hineq c hc]
   intro t ht
   exact (hmax ht).trans hgc
 
@@ -12312,7 +12239,7 @@ theorem two_column_bound {a b c d x y C : ℝ}
   simp only [abs_mul] at hfirst hsecond
   have hx := mul_le_mul_of_nonneg_right h1 (abs_nonneg x)
   have hy := mul_le_mul_of_nonneg_right h2 (abs_nonneg y)
-  nlinarith
+  linarith
 
 /-- Passing from Duhamel's formula and relative kernel bounds to a scalar
 relative integral inequality, with the forcing in both components. -/
@@ -12695,7 +12622,8 @@ theorem triangular_ray_kernel_bound
     simpa only [Real.norm_eq_abs] using norm_sub_le q (2 * β * d * n)
   simp only [abs_mul, abs_of_nonneg hβ, abs_of_nonneg hd, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
     abs_of_nonneg (sq_nonneg d)] at h1 h2 h3
-  have hcol1 : 1 ≤ 4 * Θ ^ 2 := by nlinarith
+  have hcol1 : 1 ≤ 4 * Θ ^ 2 := by
+    nlinarith only [hΘ, hdΘ, hΘ0, hd2]
   have hcol2 : d + 1 ≤ 4 * Θ ^ 2 := by nlinarith
   have hβd2 : β * d ^ 2 ≤ Θ ^ 2 :=
     (mul_le_mul_of_nonneg_right hβupper (sq_nonneg d)).trans (by simpa using hd2)
@@ -12816,7 +12744,7 @@ theorem triangular_ray_perturbed_bound
     hT0 hstate (fun _ _ => by unfold norm3; positivity) (by positivity)
     (by simpa using hsmall) hineq
   intro t ht
-  nlinarith [hresult t ht]
+  linarith [hresult t ht]
 
 /-- Ray closeness is derived from the ODE and the forcing bound, with a
 polynomial loss and arbitrary small initial ray error. -/
@@ -12897,6 +12825,8 @@ theorem three_term_bound {a b c p q n e : ℝ}
   unfold norm3
   linarith
 
+attribute [local simp] idealRayEntry
+
 /-- The ray closeness estimate follows from entrywise coefficient error.
 No closeness of the ray itself is assumed.  The third component stays away
 from zero, as required to eliminate the third velocity coordinate. -/
@@ -12940,19 +12870,19 @@ theorem ray_closeness_of_coefficient_error
     intro t ht
     have hf : |f t| ≤ e * norm3 (P t) (Q t) (N t) := by
       apply three_term_bound
-      · simpa [idealRayEntry] using hclose t ht 0 0
-      · simpa [idealRayEntry] using hclose t ht 0 1
-      · simpa [idealRayEntry] using hclose t ht 0 2
+      · simpa using hclose t ht 0 0
+      · simpa using hclose t ht 0 1
+      · simpa using hclose t ht 0 2
     have hg : |g t| ≤ e * norm3 (P t) (Q t) (N t) := by
       apply three_term_bound
-      · simpa [idealRayEntry] using hclose t ht 1 0
-      · simpa [idealRayEntry] using hclose t ht 1 1
-      · simpa [idealRayEntry] using hclose t ht 1 2
+      · simpa using hclose t ht 1 0
+      · simpa using hclose t ht 1 1
+      · simpa using hclose t ht 1 2
     have hh : |h t| ≤ e * norm3 (P t) (Q t) (N t) := by
       apply three_term_bound
-      · simpa [idealRayEntry] using hclose t ht 2 0
-      · simpa [idealRayEntry] using hclose t ht 2 1
-      · simpa [idealRayEntry] using hclose t ht 2 2
+      · simpa using hclose t ht 2 0
+      · simpa using hclose t ht 2 1
+      · simpa using hclose t ht 2 2
     unfold norm3
     unfold norm3 at hf hg hh
     linarith
@@ -12962,7 +12892,7 @@ theorem ray_closeness_of_coefficient_error
   have hpow5 : 1 ≤ Θ ^ 5 := one_le_pow₀ hΘ
   have he1 : e ≤ 1 := by
     have hm := mul_le_mul_of_nonneg_left hpow5 he
-    nlinarith
+    linarith
   have hsm : 4 * Θ ^ 2 * (3 * e) * T ≤ 1 / 2 := by
     have ht := mul_le_mul_of_nonneg_left hT (show 0 ≤ 12 * e * Θ ^ 2 by positivity)
     have hp := mul_le_mul_of_nonneg_left hpow35 (show 0 ≤ 12 * e by positivity)
@@ -13072,11 +13002,43 @@ theorem normalized_ray_entry_error
   have hHb := abs_le.mp hH
   have hκb := abs_le.mp hκ
   intro i j
-  fin_cases i <;> fin_cases j <;>
-    apply abs_le.mpr <;> constructor <;>
-    norm_num [normalizedRayEntry, idealRayEntry, Fin.ext_iff] <;>
-    linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
-      e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  fin_cases i <;> fin_cases j <;> apply abs_le.mpr <;> constructor <;> norm_num [normalizedRayEntry, idealRayEntry, Fin.ext_iff]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε01, bε12, bε21,
+          e01, e21, eε00, eε11, eε20, eε02, eε22, eε210, eε212, hHb, hκb]
 
 /-- The original moving-frame entries imply the coefficient hypothesis of
 `ray_closeness_of_coefficient_error`. -/
@@ -13153,12 +13115,13 @@ theorem ray_geometric_bounds
         _ ≤ (2 * Θ ^ 2) * |U| + (3 * Θ ^ 2) * |V| :=
           add_le_add (mul_le_mul_of_nonneg_right hp (abs_nonneg _))
             (mul_le_mul_of_nonneg_right hq (abs_nonneg _))
-        _ ≤ 3 * Θ ^ 2 * (|U| + |V|) := by nlinarith [sq_nonneg Θ, abs_nonneg U]
+        _ ≤ 3 * Θ ^ 2 * (|U| + |V|) := by
+          nlinarith only [sq_nonneg Θ, abs_nonneg U, hΘ, hP₀, hQ₀, hΘ2, hp, hq, hL]
     have hmul := mul_le_mul_of_nonneg_left hn (by positivity : 0 ≤ 6 * Θ ^ 2 * (|U| + |V|))
-    nlinarith only [hb, hmul]
+    linarith only [hb, hmul]
   have hD : 1 / 4 ≤ rayDenominator ε P Q N := by
     unfold rayDenominator
-    nlinarith [sq_nonneg P, mul_nonneg (sq_nonneg ε) (sq_nonneg Q)]
+    nlinarith only [sq_nonneg P, mul_nonneg (sq_nonneg ε) (sq_nonneg Q), hP, hQ, hN, hn, hnpos, hp, hq, hnabs, hw]
   have hPsum : |P + P₀| ≤ 3 * Θ ^ 2 := by linarith [abs_add_le P P₀]
   have hNsum : |N + 1| ≤ 3 := by have hh := abs_add_le N 1; norm_num at hh; linarith
   have hPsq : |P ^ 2 - P₀ ^ 2| ≤ 3 * ρ * Θ ^ 2 := by
@@ -13180,7 +13143,9 @@ theorem ray_geometric_bounds
   calc
     |rayDenominator ε P Q N - (1 + P₀ ^ 2)| =
         |(P ^ 2 - P₀ ^ 2) + (N ^ 2 - 1) + ε ^ 2 * Q ^ 2| := by
-      unfold rayDenominator; congr 1; ring
+      unfold rayDenominator
+      congr 1
+      ring
     _ ≤ |P ^ 2 - P₀ ^ 2| + |N ^ 2 - 1| + ε ^ 2 * Q ^ 2 := by
       have h₁ := abs_add_le (P ^ 2 - P₀ ^ 2) (N ^ 2 - 1)
       have h₂ := abs_add_le ((P ^ 2 - P₀ ^ 2) + (N ^ 2 - 1)) (ε ^ 2 * Q ^ 2)
@@ -13189,7 +13154,7 @@ theorem ray_geometric_bounds
     _ ≤ 6 * ρ * Θ ^ 2 + 9 * ε ^ 2 * Θ ^ 4 := by
       have hqq := mul_le_mul_of_nonneg_left hQsq (sq_nonneg ε)
       have hrr := mul_le_mul_of_nonneg_left hΘ2 (by positivity : 0 ≤ 3 * ρ)
-      nlinarith only [hPsq, hNsq, hqq, hrr]
+      linarith only [hPsq, hNsq, hqq, hrr]
 
 /-- The three rows entering `J_v`, with the middle row multiplied by ε. -/
 def normalizedVelocityEntry (ε H α κ : ℝ) (B E : Fin 3 → Fin 3 → ℝ)
@@ -13264,10 +13229,43 @@ theorem normalized_velocity_entry_error
   have hαb := abs_le.mp hα
   have hκb := abs_le.mp hκ
   intro i j
-  fin_cases i <;> fin_cases j <;> apply abs_le.mpr <;> constructor <;>
-    norm_num [normalizedVelocityEntry, idealVelocityEntry, Fin.ext_iff] <;>
-    linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
-      e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  fin_cases i <;> fin_cases j <;> apply abs_le.mpr <;> constructor <;> norm_num [normalizedVelocityEntry, idealVelocityEntry, Fin.ext_iff]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
+  · linarith only [he, b00, b02, b11, b20, b22, bε10, bε12,
+          e01, e21, eε00, eε02, eε11, eε20, eε22, eε210, eε212, hHb, hαb, hκb]
 
 /-- The scalar pressure numerator in the scaled coordinates. -/
 def velocityNumerator (A : Fin 3 → Fin 3 → ℝ) (P Q N U V W : ℝ) : ℝ :=
@@ -13333,9 +13331,7 @@ theorem velocity_numerator_error
     have hu : |Q - Q₀| ≤ 2 * ρ := by linarith
     have hh := three_term_bound (p := V) (q := U) (n := (0 : ℝ)) hv hu
       (show |(0 : ℝ)| ≤ 2 * ρ by simpa using (show 0 ≤ 2 * ρ by positivity))
-    have hid : P * V + Q * U + N * β * V - ((P₀ + β) * V + Q₀ * U) =
-        (P - P₀ + (N - 1) * β) * V + (Q - Q₀) * U + 0 * 0 := by ring
-    rw [hid]
+    rw [show P * V + Q * U + N * β * V - ((P₀ + β) * V + Q₀ * U) = (P - P₀ + (N - 1) * β) * V + (Q - Q₀) * U + 0 * 0 by ring]
     simpa only [norm3, abs_zero, add_zero, add_comm] using hh
   have ht := abs_add_le
     (velocityNumerator A P Q N U V W - (P * V + Q * U + N * β * V))
@@ -13384,7 +13380,8 @@ theorem normalized_unprojected_entry_error
     (hH : |H - 1| ≤ e) (hα : |α - 1| ≤ e) :
     ∀ i j, |normalizedUnprojectedEntry ε H α B E i j - idealUnprojectedEntry i j| ≤ 5 * e := by
   have hεupper : ε ≤ 1 := hεe.trans heupper
-  have hε2 : ε ^ 2 ≤ 1 := by nlinarith
+  have hε2 : ε ^ 2 ≤ 1 := by
+    nlinarith only [hε, hεe, hεupper]
   have hε2e : ε ^ 2 ≤ e := by nlinarith
   have hεBn : ∀ i j, |ε * B i j| ≤ e := by
     intro i j
@@ -13422,10 +13419,43 @@ theorem normalized_unprojected_entry_error
   have hαb := abs_le.mp hα
   have hαεb := abs_le.mp hαε
   intro i j
-  fin_cases i <;> fin_cases j <;> apply abs_le.mpr <;> constructor <;>
-    norm_num [normalizedUnprojectedEntry, idealUnprojectedEntry, Fin.ext_iff] <;>
-    linarith only [he, b00, b02, b11, bε10, bε12, bε21,
-      e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  fin_cases i <;> fin_cases j <;> apply abs_le.mpr <;> constructor <;> norm_num [normalizedUnprojectedEntry, idealUnprojectedEntry, Fin.ext_iff]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
+  · linarith only [he, b00, b02, b11, bε10, bε12, bε21,
+          e01, eε00, eε02, eε11, eε210, eε212, hHb, hαb, hαεb]
 
 /-- A quotient difference bound requiring only the quantitative lower
 bounds actually available for the ray denominator. -/
@@ -13500,7 +13530,7 @@ theorem velocity_projection_error
         2 * ((P / D) * J - (P₀ / D₀) * J₀) := by ring
     rw [hid, abs_mul]
     norm_num only [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-    nlinarith only [hbetter]
+    linarith only [hbetter]
   have hV : |2 * ε ^ 2 * Q * J / D| ≤ 72 * ε ^ 2 * Θ ^ 4 * (|U| + |V|) := by
     rw [abs_div, abs_mul, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
       abs_of_nonneg (sq_nonneg ε), abs_of_pos hDp, div_le_iff₀ hDp]
@@ -13508,7 +13538,7 @@ theorem velocity_projection_error
     have hm₁ := mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ 2 * ε ^ 2)
     have hm₂ := mul_le_mul_of_nonneg_left hD
       (by positivity : 0 ≤ 72 * ε ^ 2 * Θ ^ 4 * (|U| + |V|))
-    nlinarith only [hm₁, hm₂]
+    linarith only [hm₁, hm₂]
   linarith only [hU, hV]
 
 /-- The first normalized velocity equation with pressure projection. -/
@@ -13665,7 +13695,6 @@ theorem velocity_scalar_flux
     simp only [Pi.pow_apply, id_eq]
     ring
   apply (hD.mul hU.neg).congr_deriv
-  have hden : 1 + (β * t ^ 2) ^ 2 ≠ 0 := by positivity
   dsimp [idealVelocityFirst]
   field_simp
   ring
@@ -13676,7 +13705,6 @@ theorem continuousOn_idealVelocityFirst
     ContinuousOn (fun t => idealVelocityFirst β t (U t) (V t)) I := by
   unfold idealVelocityFirst
   have hden : ∀ t ∈ I, 1 + (β * t ^ 2) ^ 2 ≠ 0 := by intro t _; positivity
-  have hId : ContinuousOn (fun t : ℝ => t) I := continuousOn_id
   fun_prop
 
 theorem continuousOn_velocity_rhs
@@ -13760,11 +13788,13 @@ theorem equation30_primary_logderivative_bound
     have hinv : 1 / t ≤ 1 := (div_le_one htpos).mpr ht
     linarith
   · have hεt : 1 ≤ ε * t := by
-      have hh := (div_le_iff₀ hε).mp (le_of_not_ge hpre)
-      nlinarith only [hh]
+            have hh := (div_le_iff₀ hε).mp (le_of_not_ge hpre)
+            nlinarith only [hh]
     let y := 1 / (ε * t)
     have hy : 0 < y := by dsimp [y]; positivity
-    have hy1 : y ≤ 1 := by dsimp [y]; exact (div_le_one (by positivity)).mpr hεt
+    have hy1 : y ≤ 1 := by
+      dsimp [y]
+      exact (div_le_one (by positivity)).mpr hεt
     have harg : y⁻¹ / ε = t := by dsimp [y]; rw [one_div, inv_inv]; field_simp
     have hz := equation30_inverted_riccati_range hε hεsmall hV hflux hV0 hV₁0 y hy hy1
     have hid := inverted_logarithmic_identity (V₁ := V₁) hεne (ne_of_gt hy)
@@ -13780,7 +13810,7 @@ theorem equation30_primary_logderivative_bound
     have hzmul : 0 ≤ y ^ 2 * z := mul_nonneg (sq_nonneg y) hz0
     apply abs_le.mpr
     dsimp [z] at hmul hzmul
-    constructor <;> nlinarith only [hid, hmul, hepsy, hepsyUpper, hzmul, hy2]
+    constructor <;> linarith only [hid, hmul, hepsy, hepsyUpper, hzmul, hy2]
 
 /-- The ideal pressure numerator has the sign required for the next-frame
 construction, throughout the forward evolution. -/
@@ -13835,17 +13865,16 @@ theorem relative_state_error_consequences
     rw [abs_div, abs_of_pos hZ, div_le_iff₀ hZ] at hslope
     exact hslope
   refine ⟨hVp, ?_, ?_⟩
-  · have hid : V / Z - 1 = (V - Z) / Z := by field_simp
-    rw [hid, abs_div, abs_of_pos hZ, div_le_iff₀ hZ]
+  · rw [(show V / Z - 1 = (V - Z) / Z by field_simp), abs_div, abs_of_pos hZ, div_le_iff₀ hZ]
     exact hVerror
   · have hnum : |U * Z + Z₁ * V| ≤ 5 * η * Z ^ 2 := by
-      have h₁ := mul_le_mul_of_nonneg_right hUerror hZ.le
-      have h₂ := mul_le_mul hZ₁abs hVerror (abs_nonneg _) (by positivity : 0 ≤ 4 * Z)
-      have ht := abs_add_le ((U + Z₁) * Z) (Z₁ * (V - Z))
-      rw [abs_mul, abs_mul, abs_of_pos hZ] at ht
-      have hid : (U + Z₁) * Z + Z₁ * (V - Z) = U * Z + Z₁ * V := by ring
-      rw [hid] at ht
-      nlinarith only [ht, h₁, h₂]
+        have h₁ := mul_le_mul_of_nonneg_right hUerror hZ.le
+        have h₂ := mul_le_mul hZ₁abs hVerror (abs_nonneg _) (by positivity : 0 ≤ 4 * Z)
+        have ht := abs_add_le ((U + Z₁) * Z) (Z₁ * (V - Z))
+        rw [abs_mul, abs_mul, abs_of_pos hZ] at ht
+        have hid : (U + Z₁) * Z + Z₁ * (V - Z) = U * Z + Z₁ * V := by ring
+        rw [hid] at ht
+        nlinarith only [ht, h₁, h₂]
     have hid : U / V + Z₁ / Z = (U * Z + Z₁ * V) / (V * Z) := by field_simp
     rw [hid, abs_div, abs_of_pos (mul_pos hVp hZ), div_le_iff₀ (mul_pos hVp hZ)]
     have hm := mul_le_mul_of_nonneg_right hVlower (by positivity : 0 ≤ 10 * η * Z)
@@ -13899,7 +13928,7 @@ theorem pressure_ratio_error
     have hh := abs_add_le (U / V - r₀) r₀
     have hid : U / V - r₀ + r₀ = U / V := by ring
     rw [hid] at hh
-    nlinarith only [hh, hr, hr₀, hηsmall]
+    linarith only [hh, hr, hr₀, hηsmall]
   have hUabs : |U| ≤ 9 * V := by
     rw [abs_div, abs_of_pos hV, div_le_iff₀ hV] at hrabs
     exact hrabs
@@ -13960,7 +13989,7 @@ theorem third_ratio_error
     have h₁ := abs_add_le (P * r - P₀ * r₀) (Q - Q₀)
     have h₂ := abs_add_le ((P * r - P₀ * r₀) + (Q - Q₀)) ((N - 1) * w₀)
     have hm := mul_le_mul_of_nonneg_left hΘ2 (by positivity : 0 ≤ 10 * ρ)
-    nlinarith only [h₁, h₂, hPr, hQ, hNw, hm]
+    linarith only [h₁, h₂, hPr, hQ, hNw, hm]
   refine ⟨hrabs, hw₀, hwabs, ?_⟩
   have hid : velocityThird P Q N r 1 - w₀ =
       -((P * r - P₀ * r₀) + (Q - Q₀) + (N - 1) * w₀) / N := by
@@ -13971,7 +14000,7 @@ theorem third_ratio_error
   rw [hid, abs_div, abs_neg, abs_of_pos hNpos, div_le_iff₀ hNpos]
   have hm := mul_le_mul_of_nonneg_left hn
     (by positivity : 0 ≤ (32 * ρ + 20 * η) * Θ ^ 2)
-  nlinarith only [hsum, hm]
+  linarith only [hsum, hm]
 
 /-- A normalized parent-gradient row applied to the velocity ratios. -/
 def rowAction (A : Fin 3 → Fin 3 → ℝ) (i : Fin 3) (r w : ℝ) : ℝ :=
@@ -14079,7 +14108,7 @@ theorem frame_cross_numerator_error
     have hm₂ := mul_le_mul_of_nonneg_left h24 (by positivity : 0 ≤ 60 * ρ)
     have hm₃ := mul_le_mul_of_nonneg_left hΘ4 (by positivity : 0 ≤ 10 * η)
     norm_num only [one_mul] at hNr
-    nlinarith only [hh, hNr, hPw, hm₁, hm₂, hm₃]
+    linarith only [hh, hNr, hPw, hm₁, hm₂, hm₃]
   have hc₁₀ : |c₁₀| ≤ 10 * Θ ^ 4 := by
     have hh := abs_add_le r₀ (-(P₀ * w₀))
     rw [abs_neg, abs_mul] at hh
@@ -14219,7 +14248,9 @@ theorem sqrt_ray_error
     rw [← abs_of_nonneg (by linarith : 0 ≤ sqrt D + sqrt D₀), ← abs_mul, hid]
     exact herror
   have hm := mul_le_mul_of_nonneg_left hsum (abs_nonneg (sqrt D - sqrt D₀))
-  constructor <;> nlinarith only [hD, hsq, hs0, hh, hm]
+  constructor
+  · nlinarith only [hD, hsq, hs0, hh, hm]
+  · linarith only [hD, hsq, hs0, hh, hm]
 
 /-- Stability of the next-frame expansion coefficient under perturbation
 of the pressure numerator and both normalization factors. -/
@@ -14248,7 +14279,7 @@ theorem expansion_quotient_error
   have hid : J / (sqrt D * sqrt E) - J₀ / sqrt D₀ + (J₀ / sqrt D₀ - 1) =
       J / (sqrt D * sqrt E) - 1 := by ring
   rw [hid] at ht
-  nlinarith only [ht, hdiff, hideal]
+  linarith only [ht, hdiff, hideal]
 
 /-- Quotient stability when the reference denominator is at least one half. -/
 theorem quotient_error_half_denominator
@@ -14298,7 +14329,9 @@ theorem coupling_quotient_error
     have hh := mul_le_mul hJlower hrootE (by norm_num : (0 : ℝ) ≤ 1)
       (by linarith : 0 ≤ J / P₀)
     nlinarith only [hh]
-  have hJ₀abs : |J₀ / P₀| ≤ 2 := by rw [abs_of_nonneg (by linarith : 0 ≤ J₀ / P₀)]; exact hJ₀upper
+  have hJ₀abs : |J₀ / P₀| ≤ 2 := by
+    rw [abs_of_nonneg (by linarith : 0 ≤ J₀ / P₀)]
+    exact hJ₀upper
   have hdenDiff : |(J / P₀) * sqrt E - J₀ / P₀| ≤ 2 * (dJ / P₀) + 2 * dE := by
     have hh := abs_product_difference hJscaled hrootEE hJ₀abs
       (show |sqrt E| ≤ 2 by rw [abs_of_nonneg (sqrt_nonneg E)]; exact hrootE2)
@@ -14313,7 +14346,7 @@ theorem coupling_quotient_error
   have hsum : S / ((J / P₀) * sqrt E) - S₀ / (J₀ / P₀) + (S₀ / (J₀ / P₀) - 1) =
       S / ((J / P₀) * sqrt E) - 1 := by ring
   rw [hsum] at ht
-  nlinarith only [ht, hdiff, hideal]
+  linarith only [ht, hdiff, hideal]
 
 /-- Absolute bounds for the ideal inversion-coordinate frame quantities. -/
 theorem ideal_frame_absolute_bounds
@@ -14333,7 +14366,7 @@ theorem ideal_frame_absolute_bounds
   have hε2 : ε ^ 2 ≤ 1 / 16 := by nlinarith only [hε, hεsmall]
   have hT : ε ^ 2 * y ^ 2 ≤ 1 / 64 := by
     have hh := mul_le_mul hε2 hy2 (sq_nonneg y) (by norm_num : (0 : ℝ) ≤ 1 / 16)
-    nlinarith only [hh]
+    linarith only [hh]
   have hZ : (1 + y ^ 4) * z ^ 2 ≤ 17 := by
     have hh := mul_le_mul (show 1 + y ^ 4 ≤ 17 / 16 by linarith only [hy4]) hz2
       (sq_nonneg z) (by norm_num : (0 : ℝ) ≤ 17 / 16)
@@ -14352,7 +14385,7 @@ theorem ideal_frame_absolute_bounds
     nlinarith only [hT0, hU]
   · unfold idealFrameNumerator
     apply abs_le.mpr
-    constructor <;> nlinarith only [hT0, hZ0, hU0, hT, hZ, hU]
+    constructor <;> linarith only [hT0, hZ0, hU0, hT, hZ, hU]
 
 theorem target_sqrt_identity {y : ℝ} (hy : y ≠ 0) :
     sqrt (1 + (y⁻¹) ^ 4) = sqrt (1 + y ^ 4) / y ^ 2 := by
@@ -14395,7 +14428,7 @@ theorem equation30_target_ideal_quantities
     have hh := inverted_logarithmic_identity (V₁ := V₁) hεne hyne (ne_of_gt hVp)
     dsimp [r₀, t, z]
     rw [neg_div]
-    nlinarith only [hh]
+    linarith only [hh]
   have hJr : J₀ = idealFrameDenominator ε y z / y ^ 2 := by
     dsimp [J₀]
     rw [hPr, hQr, hr]
@@ -14411,8 +14444,7 @@ theorem equation30_target_ideal_quantities
   have hJP : J₀ / P₀ = idealFrameDenominator ε y z := by rw [hJr, hPr]; field_simp
   have hJroot : J₀ / sqrt (1 + P₀ ^ 2) = idealFrameDenominator ε y z / sqrt (1 + y ^ 4) := by
     rw [hJr, hPr]
-    have hid : ((y⁻¹) ^ 2) ^ 2 = (y⁻¹) ^ 4 := by ring
-    rw [hid, target_sqrt_identity hyne]
+    rw [(show ((y⁻¹) ^ 2) ^ 2 = (y⁻¹) ^ 4 by ring), target_sqrt_identity hyne]
     field_simp
   have hyinv : 1 ≤ y⁻¹ := by
     rw [← one_div]
@@ -14436,18 +14468,19 @@ theorem perturbed_target_compression
   have hPb := abs_le.mp hP
   have hQb := abs_le.mp hQ
   have hNb := abs_le.mp hN
-  have hPlower : β * t ^ 2 / 2 ≤ P := by nlinarith only [hPb, hρsmall, hscale]
+  have hPlower : β * t ^ 2 / 2 ≤ P := by
+    linarith only [hPb, hρsmall, hscale]
   have hPupper : P ≤ 3 / 2 * (β * t ^ 2) := by nlinarith only [hPb, hρsmall, hscale]
   have hPpos : 0 < P := by nlinarith only [hPlower, hscale]
   have hQupper : Q ≤ -β * t := by nlinarith only [hQb, hρQ]
   have hNabs : |N| ≤ 3 / 2 := by
     apply abs_le.mpr
-    constructor <;> nlinarith only [hNb, hρsmall]
+    constructor <;> linarith only [hNb, hρsmall]
   have hPabs : |P| ≤ 3 / 2 * (β * t ^ 2) := by rwa [abs_of_pos hPpos]
   have hPsq : P ^ 2 ≤ 9 / 4 * (β * t ^ 2) ^ 2 := by
     have hh := (sq_le_sq₀ (abs_nonneg P) (by positivity : 0 ≤ 3 / 2 * (β * t ^ 2))).mpr hPabs
     rw [sq_abs] at hh
-    nlinarith only [hh]
+    linarith only [hh]
   have hNsq : N ^ 2 ≤ 9 / 4 := by
     have hh := (sq_le_sq₀ (abs_nonneg N) (by norm_num : (0 : ℝ) ≤ 3 / 2)).mpr hNabs
     rw [sq_abs] at hh
@@ -14473,7 +14506,7 @@ theorem perturbed_target_compression
   have hnumtime := mul_le_mul_of_nonneg_right hnum (by positivity : 0 ≤ 10 * t)
   have hden := mul_le_mul_of_nonneg_left hDupper hHε
   apply (div_le_div_iff₀ hDpos (by positivity : 0 < 10 * t)).mpr
-  nlinarith only [hnumtime, hden]
+  linarith only [hnumtime, hden]
 
 /-- The coordinate quadratic form of a real three-by-three matrix. -/
 def quadraticForm3 (B : Fin 3 → Fin 3 → ℝ) (p q n : ℝ) : ℝ :=
@@ -14528,7 +14561,7 @@ theorem parent_ray_compression
       3 * G * rayDenominator ε P Q N := by
     have hh := le_abs_self (quadraticForm3 (fun i j => B i j + E i j) P (ε * Q) N)
     unfold rayDenominator
-    nlinarith only [hh, hb]
+    linarith only [hh, hb]
   rw [hid, add_div]
   gcongr
   exact (div_le_iff₀ hD).mpr hquad
@@ -14593,7 +14626,7 @@ theorem equation30_target_frame_renewal
   have hb := coupling_quotient_error hP₀pos hE hEE hdE hJE hJEsmall hJ₀lower hJ₀upper hSE hS₀ hBideal
   constructor
   · dsimp [P₀] at ha
-    nlinarith only [ha]
+    linarith only [ha]
   · exact hb
 
 end EulerPacketFrameRenewal
@@ -14649,16 +14682,27 @@ theorem frame_error_polynomial_bounds
   have he1 : e ≤ 1 := by
     have hh := hp 0 (by decide)
     norm_num at hh
-    nlinarith only [hh, hMb]
+    linarith only [hh, hMb]
   have hε1 : ε ≤ 1 := hεe.trans he1
   have hε2 : ε ^ 2 ≤ e := by nlinarith only [hε, hε1, hεe]
   have hεp (n : ℕ) (hn : n ≤ 40) : ε ^ 2 * Θ ^ n ≤ M := by
     have hh := mul_le_mul_of_nonneg_right hε2 (by positivity : 0 ≤ Θ ^ n)
     exact hh.trans (hp n hn)
-  have hρb : ρ ≤ 1 / 2 := by have hh := hp 5 (by decide); dsimp [ρ]; nlinarith only [hh, hMb]
-  have hηb : η ≤ 1 / 2 := by have hh := hKp 29 (by decide); dsimp [η]; nlinarith only [hh, hMb]
-  have hAb : 210 * e * Θ ^ 2 ≤ 1 := by have hh := hp 2 (by decide); nlinarith only [hh, hMb]
-  have hEb : dE ≤ 1 := by have hh := hεp 4 (by decide); dsimp [dE]; nlinarith only [hh, hMb]
+  have hρb : ρ ≤ 1 / 2 := by
+    have hh := hp 5 (by decide)
+    dsimp [ρ]
+    nlinarith only [hh, hMb]
+  have hηb : η ≤ 1 / 2 := by
+    have hh := hKp 29 (by decide)
+    dsimp [η]
+    nlinarith only [hh, hMb]
+  have hAb : 210 * e * Θ ^ 2 ≤ 1 := by
+    have hh := hp 2 (by decide)
+    nlinarith only [hh, hMb]
+  have hEb : dE ≤ 1 := by
+    have hh := hεp 4 (by decide)
+    dsimp [dE]
+    nlinarith only [hh, hMb]
   have hJbound : dJ ≤ 17490 * M := by
     have h4 := hp 4 (by decide)
     have h5 := hp 5 (by decide)
@@ -14704,7 +14748,7 @@ theorem frame_error_polynomial_bounds
   dsimp [M] at hJbound hPD hPE hSbound hEbound hM
   refine ⟨hρb, hηb, hAb, hEb, hJb, ?_, ?_⟩
   · nlinarith only [hJbound, hPD, hPE, hM]
-  · nlinarith only [hSbound, hJbound, hJdiv, hEbound, hM]
+  · linarith only [hSbound, hJbound, hJdiv, hEbound, hM]
 
 /-- The source's `Θ^40` frame-renewal estimate, derived from coefficient,
 ray, and relative state errors and the actual scalar initial value problem. -/
@@ -14762,7 +14806,9 @@ theorem frame_renewal_order40
     nlinarith only [hyinv, hσsmall]
   have hP₀ : 1 ≤ P₀ := by dsimp [P₀]; nlinarith only [hyinv]
   have hP₀upper : P₀ ≤ Θ ^ 2 := (sq_le_sq₀ hyinv0 hΘ0).mpr hyinvΘ
-  have hP₀abs : |P₀| ≤ Θ ^ 2 := by rw [abs_of_nonneg (by dsimp [P₀]; positivity)]; exact hP₀upper
+  have hP₀abs : |P₀| ≤ Θ ^ 2 := by
+    rw [abs_of_nonneg (by dsimp [P₀]; positivity)]
+    exact hP₀upper
   have hQ₀abs : |Q₀| ≤ 2 * Θ ^ 2 := by
     dsimp [Q₀]
     rw [abs_mul, abs_mul, abs_of_pos hσ, abs_of_nonneg hyinv0]
@@ -14808,7 +14854,7 @@ theorem frame_renewal_order40
   have hJraw : |J - ((P₀ + σ ^ 2) * 1 + Q₀ * r)| ≤ j * (|r| + |(1 : ℝ)|) := by
     have hh := velocity_numerator_error hΘ hρ (by positivity : 0 ≤ 3 * e) hσabs hA hp hq hn hP hQ' hN hw
     dsimp [J, j, w, P₀]
-    nlinarith only [hh]
+    linarith only [hh]
   have hpressure := pressure_ratio_error hΘ hη hηsmall hj (by norm_num : (0 : ℝ) < 1)
     hQ₀abs hr₀ (by simpa only [div_one] using hr') hJraw
   have hJE' : |J - (P₀ + σ ^ 2 + Q₀ * r₀)| ≤ dJ := by
@@ -15043,7 +15089,7 @@ theorem scalar_coefficient_bounds
   · unfold scalarCoefficientA
     rw [abs_div, abs_of_pos hD, div_le_iff₀ hD]
     apply abs_le.mpr
-    constructor <;> nlinarith only [hβx, hβx0, sq_nonneg (β * t ^ 2 - 1), sq_nonneg (β * t ^ 2)]
+    constructor <;> linarith only [hβx, hβx0, sq_nonneg (β * t ^ 2 - 1), sq_nonneg (β * t ^ 2)]
   · have hβ2 : β ^ 2 ≤ 1 := by nlinarith only [hβ, hβupper]
     have ht3 : β ^ 2 * |t| ^ 3 ≤ 1 + (β * t ^ 2) ^ 2 := by
       by_cases ht : |t| ≤ 1
@@ -15080,11 +15126,9 @@ theorem lipschitz_scalarVectorField
   change max (dist x.2 y.2)
     (dist (scalarCoefficientA β t * x.1 + scalarCoefficientB β t * x.2)
       (scalarCoefficientA β t * y.1 + scalarCoefficientB β t * y.2)) ≤ (7 : ℝ) * dist x y
-  apply max_le
-  · rw [Real.dist_eq]
-    nlinarith only [hsnd, dist_nonneg (x := x) (y := y)]
-  · rw [Real.dist_eq]
-    have h₁ := mul_le_mul ha hfst (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 3)
+  apply max_le <;> rw [Real.dist_eq]
+  · nlinarith only [hsnd, dist_nonneg (x := x) (y := y)]
+  · have h₁ := mul_le_mul ha hfst (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 3)
     have h₂ := mul_le_mul hb hsnd (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 4)
     have hh := abs_add_le (scalarCoefficientA β t * (x.1 - y.1))
       (scalarCoefficientB β t * (x.2 - y.2))
@@ -15117,7 +15161,6 @@ theorem equation30_exists_global
       convert! ((((hasDerivAt_id t).pow 2).const_mul β).pow 2).const_add 1 using 1
       simp only [Pi.pow_apply, id_eq]
       ring
-    have hden : 1 + (β * t ^ 2) ^ 2 ≠ 0 := by positivity
     apply (hD.mul hV₁).congr_deriv
     dsimp [scalarVectorField, scalarCoefficientA, scalarCoefficientB, V, V₁]
     field_simp
@@ -15216,7 +15259,7 @@ theorem early_forward_exponential_suppression
     have h₁ := mul_le_mul_of_nonneg_left hFtarget (by positivity : 0 ≤ 1 + lam)
     have h₂ := mul_le_mul_of_nonneg_left hZscaled hxpos.le
     have h₃ := mul_le_mul_of_nonneg_left hVlower (by positivity : 0 ≤ 4 * exp 6 * (σ * T))
-    nlinarith only [h₁, h₂, h₃]
+    linarith only [h₁, h₂, h₃]
   refine ⟨hVpos, ?_⟩
   intro s hs
   have hsT : s ∈ Icc 0 T := ⟨hs.1, hs.2.trans hT1⟩
@@ -15243,7 +15286,7 @@ theorem early_forward_exponential_suppression
     have herr := herror s hsT
     have hmδ := mul_le_mul_of_nonneg_right hδ1 (by positivity : 0 ≤ (1 + lam) * F s)
     have hmF := mul_le_mul_of_nonneg_right hFsmall (by positivity : 0 ≤ 21 * (1 + lam))
-    nlinarith only [hUtri, hVtri, herr, hZstate, hmδ, hmF]
+    linarith only [hUtri, hVtri, herr, hZstate, hmδ, hmF]
   have hscaled := mul_le_mul_of_nonneg_left htarget
     (by positivity : 0 ≤ 21 * exp 3 * exp (-(1 / (4 * σ))))
   have hexpCancel : exp (-(1 / (4 * σ))) * exp (1 / (4 * σ)) = 1 := by
@@ -15257,14 +15300,14 @@ theorem early_forward_exponential_suppression
         _ = _ := by rw [hexpCancel, mul_one]
     rw [hid] at hscaled
     rw [hexp9]
-    nlinarith only [hscaled]
+    linarith only [hscaled]
   have hxΘ : σ * T ≤ Θ := by
     have hm := mul_le_mul_of_nonneg_right (show σ ≤ 1 by linarith) hTpos.le
     nlinarith only [hm, hT]
   have hmΘ := mul_le_mul_of_nonneg_right hxΘ
     (by positivity : 0 ≤ 84 * exp 9 * exp (-(1 / (4 * σ))) * V T)
   apply (div_le_iff₀ hVpos).mpr
-  nlinarith only [hnorm, hscaled', hmΘ]
+  linarith only [hnorm, hscaled', hmΘ]
 
 end EulerPacketStage
 
@@ -15392,18 +15435,18 @@ theorem normalized_motion_errors
     have hm := mul_le_mul_of_nonneg_left (hB t ht i j) hε.le
     have heA := mul_le_mul_of_nonneg_left ha he
     dsimp [e] at heA ⊢
-    nlinarith only [hm, heA, hεG, hd, hbase0]
+    linarith only [hm, heA, hεG, hd, hbase0]
   · intro i j
     rw [abs_div, abs_of_pos haPos, div_le_iff₀ haPos]
     have heA := mul_le_mul_of_nonneg_left ha he
     have hbb := hE t ht i j
     have hpos : 0 ≤ ε * Θ * G ^ 2 := by positivity
     dsimp [e] at heA ⊢
-    nlinarith only [hbb, heA, hpos, hd]
+    linarith only [hbb, heA, hpos, hd]
   · have hh := (hHclose t ht).2
     have hm := mul_le_mul_of_nonneg_left hG2 (by positivity : 0 ≤ ε * Θ)
     dsimp [H, e] at hh ⊢
-    nlinarith only [hh, hm, hd, hbase0]
+    linarith only [hh, hm, hd, hbase0]
   · have hh := hBclose t ht
     rw [hb0] at hh
     have hid : B t 0 1 / a - 1 = (B t 0 1 - a) / a := by field_simp
@@ -15411,7 +15454,7 @@ theorem normalized_motion_errors
     have heA := mul_le_mul_of_nonneg_left ha he
     have hpos : 0 ≤ ε * Θ * G ^ 2 := by positivity
     dsimp [e] at heA ⊢
-    nlinarith only [hh, heA, hd, hpos]
+    linarith only [hh, heA, hd, hpos]
   · have hh := hKclose t ht
     rw [hk0] at hh
     have hid : B t 2 1 / a - β = (B t 2 1 - a * β) / a := by field_simp
@@ -15585,10 +15628,7 @@ theorem polynomial_over_growth_summable (J : ℕ) (hJ : 1 ≤ J) (x : ℕ → �
       Real.norm_of_nonneg (div_nonneg (pow_nonneg (hjp n).le _) (hxp n).le), hx]
     have hj : (((J + (n + 1) : ℕ) : ℝ)) = ((J + n : ℕ) : ℝ) + 1 := by push_cast; ring
     rw [hj]
-    have hi : 1 + (((J + n : ℕ) : ℝ))⁻¹ =
-        (((J + n : ℕ) : ℝ) + 1) / ((J + n : ℕ) : ℝ) := by
-      field_simp [ne_of_gt (hjp n)]
-    rw [hi, div_pow]
+    rw [(show 1 + (((J + n : ℕ) : ℝ))⁻¹ = (((J + n : ℕ) : ℝ) + 1) / ((J + n : ℕ) : ℝ) by field_simp [ne_of_gt (hjp n)]), div_pow]
     field_simp [ne_of_gt (hjp n), ne_of_gt (hxp n)]
 
 /-- A simple exponential majorization requiring no numerical approximations. -/
@@ -15688,11 +15728,9 @@ theorem polynomial_stage_log_over_growth_summable (J : ℕ) (hJ : 1 ≤ J) (x : 
   have hj1 : ∀ n, (1 : ℝ) ≤ (J + n : ℕ) := by
     intro n
     exact_mod_cast (show 1 ≤ J + n by omega)
-  apply (polynomial_over_growth_summable J hJ x hx0 hx (A + 1)).of_nonneg_of_le
-  · intro n
-    exact div_nonneg (mul_nonneg (by positivity) (Real.log_nonneg (hj1 n))) (hxp n).le
-  · intro n
-    have hjp : (0 : ℝ) < (J + n : ℕ) := lt_of_lt_of_le zero_lt_one (hj1 n)
+  apply (polynomial_over_growth_summable J hJ x hx0 hx (A + 1)).of_nonneg_of_le <;> intro n
+  · exact div_nonneg (mul_nonneg (by positivity) (Real.log_nonneg (hj1 n))) (hxp n).le
+  · have hjp : (0 : ℝ) < (J + n : ℕ) := lt_of_lt_of_le zero_lt_one (hj1 n)
     have hl : Real.log ((J + n : ℕ) : ℝ) ≤ (J + n : ℕ) :=
       (Real.log_le_sub_one_of_pos hjp).trans (by linarith)
     simpa only [pow_succ] using div_le_div_of_nonneg_right
@@ -15724,23 +15762,6 @@ private noncomputable def sourceParameterExponent (J : ℕ) (Cbase Cstar : ℝ) 
     x n / ((J - 1 + n : ℕ) : ℝ) ^ 7,
     Real.log (((J + n : ℕ) : ℝ) ^ 2 * x n),
     Real.log (x n)] i
-
-/-- Exponential scale decay remains summable after a quantitatively vanishing relative error. -/
-theorem perturbed_exponential_decay_summable (J : ℕ) (hJ : 1 ≤ J) (x : ℕ → ℝ)
-    (hx0 : 0 < x 0) (hx : ∀ n, x (n + 1) = ((J + n : ℕ) : ℝ) ^ 2 * x n)
-    (A b : ℝ) (hb : 0 < b) (e : ℕ → ℝ)
-    (he : Tendsto (fun n => e n / (x n / ((J + n : ℕ) : ℝ) ^ A)) atTop (𝓝 0)) :
-    Summable (fun n => Real.exp (-b * (x n / ((J + n : ℕ) : ℝ) ^ A) + e n)) := by
-  have hxp := quadratic_growth_pos J hJ x hx0 hx
-  have hb2 : 0 < b / 2 := by linarith
-  apply (exponential_decay_real_power_summable J hJ x hx0 hx A (b / 2) hb2).of_norm_bounded_eventually_nat
-  filter_upwards [he.eventually_le_const hb2] with n hn
-  have hj : (0 : ℝ) < (J + n : ℕ) := by exact_mod_cast (show 0 < J + n by omega)
-  have hy : 0 < x n / ((J + n : ℕ) : ℝ) ^ A := div_pos (hxp n) (Real.rpow_pos_of_pos hj A)
-  have herror := (div_le_iff₀ hy).mp hn
-  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
-  apply Real.exp_le_exp.mpr
-  linarith
 
 end EulerScale
 
@@ -15774,7 +15795,7 @@ theorem activation_time_bounds
   have hprodLow : 1 / 4 ≤ β * x ^ 2 * a := by
     have hh := mul_le_mul hβx ha (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by positivity : 0 ≤ β * x ^ 2)
-    nlinarith only [hh]
+    linarith only [hh]
   have hprodUp : β * x ^ 2 * a ≤ 4 := by
     have hh := mul_le_mul hβx₂ ha₂ ha₀.le (by norm_num : (0 : ℝ) ≤ 2)
     nlinarith only [hh]
@@ -15873,12 +15894,10 @@ theorem polynomial_log_relative_tendsto_zero
   have hlogj : Tendsto (fun n => ((J + n : ℕ) : ℝ) ^ A * log ((J + n : ℕ) : ℝ) / x n)
       atTop (𝓝 0) := by
     have hb := (polynomial_stage_log_over_growth_summable J hJ x hx0 hx N).tendsto_atTop_zero
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hb
-    · intro n
-      have hj1 : (1 : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show 1 ≤ J + n by omega)
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hb <;> intro n
+    · have hj1 : (1 : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show 1 ≤ J + n by omega)
       exact div_nonneg (mul_nonneg (rpow_nonneg (hjp n).le A) (log_nonneg hj1)) (hxp n).le
-    · intro n
-      apply div_le_div_of_nonneg_right _ (hxp n).le
+    · apply div_le_div_of_nonneg_right _ (hxp n).le
       have hj1 : (1 : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show 1 ≤ J + n by omega)
       apply mul_le_mul_of_nonneg_right _ (log_nonneg hj1)
       simpa only [rpow_natCast] using rpow_le_rpow_of_exponent_le hj1 hN.le
@@ -15915,7 +15934,17 @@ theorem source_scale_exponential_summable
     dsimp only [e]
     field_simp [(hxp n).ne', (rpow_pos_of_pos hj A).ne', hp.ne']
     ring
-  have hh := perturbed_exponential_decay_summable J hJ1 x hx0 hx A b hb e he
+  have hh : Summable (fun n => Real.exp (-b * (x n / ((J + n : ℕ) : ℝ) ^ A) + e n)) := by
+    have hxp := quadratic_growth_pos J hJ1 x hx0 hx
+    have hb2 : 0 < b / 2 := by linarith
+    apply (exponential_decay_real_power_summable J hJ1 x hx0 hx A (b / 2) hb2).of_norm_bounded_eventually_nat
+    filter_upwards [he.eventually_le_const hb2] with n hn
+    have hj : (0 : ℝ) < (J + n : ℕ) := by exact_mod_cast (show 0 < J + n by omega)
+    have hy : 0 < x n / ((J + n : ℕ) : ℝ) ^ A := div_pos (hxp n) (Real.rpow_pos_of_pos hj A)
+    have herror := (div_le_iff₀ hy).mp hn
+    rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+    apply Real.exp_le_exp.mpr
+    linarith
   simpa only [e, add_assoc] using hh
 
 end EulerPacketScaleGeometry
@@ -16057,8 +16086,7 @@ theorem epsilon_of_shear_bound {a L : ℝ} (ha : 0 ≤ a) (ha₂ : a ≤ 2) :
     sqrt (a / exp L) ≤ 2 * exp (-L / 2) := by
   have hs : sqrt a ≤ 2 := (sqrt_le_iff).2 ⟨by norm_num, by linarith⟩
   rw [sqrt_div ha, ← exp_half]
-  have hid : -L / 2 = -(L / 2) := by ring
-  rw [hid, exp_neg]
+  rw [(show -L / 2 = -(L / 2) by ring), exp_neg]
   change sqrt a / exp (L / 2) ≤ 2 / exp (L / 2)
   exact div_le_div_of_nonneg_right hs (exp_pos (L / 2)).le
 
@@ -16215,36 +16243,6 @@ open scoped Topology
 
 open Real EulerScale
 
-/-- Once the initial stage dominates the fixed polynomial exponent,
-the rescaled quadratic sequence grows by at least a factor two at every step. -/
-theorem polynomial_scale_doubles
-    (J A : ℕ) (hJ : 1 ≤ J) (hJA : (2 : ℝ) ^ (A + 1) ≤ (J : ℝ) ^ 2)
-    (x : ℕ → ℝ) (hx0 : 0 < x 0)
-    (hx : ∀ n, x (n + 1) = ((J + n : ℕ) : ℝ) ^ 2 * x n) (n : ℕ) :
-    2 * (x n / ((J + n : ℕ) : ℝ) ^ A) ≤ x (n + 1) / ((J + (n + 1) : ℕ) : ℝ) ^ A := by
-  have hxp := quadratic_growth_pos J hJ x hx0 hx
-  have hj1 : (1 : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show 1 ≤ J + n by omega)
-  have hj : (0 : ℝ) < (J + n : ℕ) := by linarith
-  have hJj : (J : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show J ≤ J + n by omega)
-  have hJ₀ : (0 : ℝ) ≤ J := by positivity
-  have hpower : (2 : ℝ) ^ (A + 1) ≤ ((J + n : ℕ) : ℝ) ^ 2 :=
-    hJA.trans (pow_le_pow_left₀ hJ₀ hJj 2)
-  have hn : ((J + (n + 1) : ℕ) : ℝ) = ((J + n : ℕ) : ℝ) + 1 := by push_cast; ring
-  have hden : (((J + n : ℕ) : ℝ) + 1) ^ A ≤ (2 : ℝ) ^ A * ((J + n : ℕ) : ℝ) ^ A := by
-    have hh := pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ (J + n : ℕ) + 1)
-      (by linarith : ((J + n : ℕ) : ℝ) + 1 ≤ 2 * ((J + n : ℕ) : ℝ)) A
-    simpa only [mul_pow] using hh
-  rw [hx, hn]
-  calc
-    2 * (x n / ((J + n : ℕ) : ℝ) ^ A) ≤
-        (((J + n : ℕ) : ℝ) ^ 2 / (2 : ℝ) ^ A) * (x n / ((J + n : ℕ) : ℝ) ^ A) := by
-      apply mul_le_mul_of_nonneg_right _ (div_nonneg (hxp n).le (pow_nonneg hj.le A))
-      apply (le_div_iff₀ (by positivity : (0 : ℝ) < 2 ^ A)).2
-      simpa only [pow_succ, mul_comm] using hpower
-    _ = (((J + n : ℕ) : ℝ) ^ 2 * x n) / ((2 : ℝ) ^ A * ((J + n : ℕ) : ℝ) ^ A) := by ring
-    _ ≤ _ := div_le_div_of_nonneg_left (mul_nonneg (sq_nonneg _) (hxp n).le)
-      (by positivity : 0 < (((J + n : ℕ) : ℝ) + 1) ^ A) hden
-
 /-- The entire positive exponent sequence is bounded below by its first
 term times `2^n`, uniformly in the initial scale. -/
 theorem polynomial_scale_geometric_lower
@@ -16257,7 +16255,29 @@ theorem polynomial_scale_geometric_lower
   | zero => simp
   | succ n ih =>
       have hh := mul_le_mul_of_nonneg_left ih (by norm_num : (0 : ℝ) ≤ 2)
-      have hd := polynomial_scale_doubles J A hJ hJA x hx0 hx n
+      have hd : 2 * (x n / ((J + n : ℕ) : ℝ) ^ A) ≤ x (n + 1) / ((J + (n + 1) : ℕ) : ℝ) ^ A := by
+        have hxp := quadratic_growth_pos J hJ x hx0 hx
+        have hj1 : (1 : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show 1 ≤ J + n by omega)
+        have hj : (0 : ℝ) < (J + n : ℕ) := by linarith
+        have hJj : (J : ℝ) ≤ (J + n : ℕ) := by exact_mod_cast (show J ≤ J + n by omega)
+        have hJ₀ : (0 : ℝ) ≤ J := by positivity
+        have hpower : (2 : ℝ) ^ (A + 1) ≤ ((J + n : ℕ) : ℝ) ^ 2 :=
+          hJA.trans (pow_le_pow_left₀ hJ₀ hJj 2)
+        have hn : ((J + (n + 1) : ℕ) : ℝ) = ((J + n : ℕ) : ℝ) + 1 := by push_cast; ring
+        have hden : (((J + n : ℕ) : ℝ) + 1) ^ A ≤ (2 : ℝ) ^ A * ((J + n : ℕ) : ℝ) ^ A := by
+          have hh := pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ (J + n : ℕ) + 1)
+            (by linarith : ((J + n : ℕ) : ℝ) + 1 ≤ 2 * ((J + n : ℕ) : ℝ)) A
+          simpa only [mul_pow] using hh
+        rw [hx, hn]
+        calc
+          2 * (x n / ((J + n : ℕ) : ℝ) ^ A) ≤
+              (((J + n : ℕ) : ℝ) ^ 2 / (2 : ℝ) ^ A) * (x n / ((J + n : ℕ) : ℝ) ^ A) := by
+            apply mul_le_mul_of_nonneg_right _ (div_nonneg (hxp n).le (pow_nonneg hj.le A))
+            apply (le_div_iff₀ (by positivity : (0 : ℝ) < 2 ^ A)).2
+            simpa only [pow_succ, mul_comm] using hpower
+          _ = (((J + n : ℕ) : ℝ) ^ 2 * x n) / ((2 : ℝ) ^ A * ((J + n : ℕ) : ℝ) ^ A) := by ring
+          _ ≤ _ := div_le_div_of_nonneg_left (mul_nonneg (sq_nonneg _) (hxp n).le)
+            (by positivity : 0 < (((J + n : ℕ) : ℝ) + 1) ^ A) hden
       rw [pow_succ]
       nlinarith only [hh, hd]
 
@@ -16376,7 +16396,7 @@ theorem polynomial_log_bound {j X C p q : ℝ} (hj : 1 ≤ j) (hX : 1 ≤ X) :
   have hq₁ := mul_le_mul_of_nonneg_right (le_abs_self q) hlX
   have hq₂ := mul_le_mul_of_nonneg_left hlXb (abs_nonneg q)
   have hq₃ := mul_le_mul_of_nonneg_right hj (mul_nonneg (by positivity : 0 ≤ 2 * |q|) (sqrt_nonneg X))
-  nlinarith only [hCb, hp₁, hp₂, hp₃, hq₁, hq₂, hq₃]
+  linarith only [hCb, hp₁, hp₂, hp₃, hq₁, hq₂, hq₃]
 
 /-- A single explicit lower bound on the initial scale absorbs the
 polynomial logarithms at every subsequent quadratic stage. -/
@@ -16407,7 +16427,7 @@ theorem polynomial_logs_uniformly_absorbed
   have hbase := mul_le_mul_of_nonneg_right hone
     (div_nonneg (le_trans zero_le_one hx0) (pow_nonneg hJp.le (2 * A + 2)))
   have hscale : L ^ 2 ≤ x n / ((J + n : ℕ) : ℝ) ^ (2 * A + 2) := by
-    nlinarith only [hstart, hbase, hgeom n]
+    linarith only [hstart, hbase, hgeom n]
   have hsquare := (le_div_iff₀ (pow_pos hj (2 * A + 2))).mp hscale
   have hroot : L * ((J + n : ℕ) : ℝ) ^ (A + 1) ≤ sqrt (x n) := by
     have hp : (((J + n : ℕ) : ℝ) ^ (A + 1)) ^ 2 = ((J + n : ℕ) : ℝ) ^ (2 * A + 2) := by
@@ -16434,7 +16454,7 @@ theorem polynomial_logs_uniformly_absorbed
       _ = _ := by rw [sq_sqrt (le_trans zero_le_one (hx1 n))]
   rw [pow_succ] at hmul
   dsimp only [S] at hmul
-  nlinarith only [hlogmul, hmul]
+  linarith only [hlogmul, hmul]
 
 end EulerPacketUniformLogBounds
 
@@ -16514,7 +16534,7 @@ theorem uniform_source_exponent_bound
     field_simp [(rpow_pos_of_pos hj a).ne', hp.ne']
   have hscaleB := mul_le_mul_of_nonneg_left hscales hb.le
   have hl := hlog n
-  nlinarith only [hct, hscaleB, hl]
+  linarith only [hct, hscaleB, hl]
 
 /-- The complete logarithmic source cost has a uniform geometric-series
 bound after choosing the stage and then the initial scale. -/

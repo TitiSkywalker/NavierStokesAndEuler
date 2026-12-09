@@ -102,26 +102,9 @@ theorem full_ae (A : α →ᵇ (E →L[ℝ] F)) (u : Lp E 2 μ) :
 theorem full_norm (A : α →ᵇ (E →L[ℝ] F)) : ‖full μ A‖ ≤ ‖A‖ :=
   opNorm_le_bound _ (norm_nonneg A) (applyField_norm μ A)
 
-theorem full_add (A B : α →ᵇ (E →L[ℝ] F)) : full μ (A+B) = full μ A+full μ B := by
-  apply ContinuousLinearMap.ext
-  intro u
-  change full μ (A+B) u = full μ A u+full μ B u
-  apply Lp.ext
-  filter_upwards [full_ae μ (A+B) u, full_ae μ A u, full_ae μ B u,
-    Lp.coeFn_add (full μ A u) (full μ B u)] with x hab ha hb hout
-  simp only [Pi.add_apply] at hout
-  rw [hab,hout,ha,hb]
-  rfl
+theorem full_add (A B : α →ᵇ (E →L[ℝ] F)) : full μ (A+B) = full μ A+full μ B := by aesop
 
-theorem full_smul (r : ℝ) (A : α →ᵇ (E →L[ℝ] F)) : full μ (r • A) = r • full μ A := by
-  apply ContinuousLinearMap.ext
-  intro u
-  change full μ (r • A) u = r • full μ A u
-  apply Lp.ext
-  filter_upwards [full_ae μ (r • A) u, full_ae μ A u, Lp.coeFn_smul r (full μ A u)] with x hr ha hout
-  simp only [Pi.smul_apply] at hout
-  rw [hr,hout,ha]
-  rfl
+theorem full_smul (r : ℝ) (A : α →ᵇ (E →L[ℝ] F)) : full μ (r • A) = r • full μ A := by aesop
 
 /-- Rectangular multiplier formation is itself a linear contraction. -/
 def fullMap : (α →ᵇ (E →L[ℝ] F)) →L[ℝ] (Lp E 2 μ →L[ℝ] Lp F 2 μ) where

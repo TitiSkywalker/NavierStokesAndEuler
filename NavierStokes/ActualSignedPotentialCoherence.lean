@@ -19,6 +19,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Complex
 
 @[expose] public section
 
@@ -63,11 +64,11 @@ noncomputable def pressureMode (l : SignedLabel B N0) (u : CorrectionState.State
   mode ((copies l u).common.frequency n) ((copies l u).common.phase n)
     ((copies l u).common.pressure n)
 
-theorem potential_eq_mode (l : SignedLabel B N0) (u : CorrectionState.State Point) (n : ℕ) :
+theorem potential_eq_mode (l : SignedLabel B N0) u n :
     potential l u n = vectorMode ((copies l u).common.frequency n) ((copies l u).common.phase n)
       (potentialCoefficient l u n) := rfl
 
-theorem potential_weight (n m : ℕ) :
+theorem potential_weight n m :
     bandVelocityScale h n m / bandScale n m =
       PhysicalParticularWave.ratioPower (ChartScales.Q n) (ChartScales.Q m) h := by
   rw [← velocityWeight_eq, ← radiusWeight_eq, PhysicalParticularWave.velocityWeight,
@@ -76,7 +77,7 @@ theorem potential_weight (n m : ℕ) :
   unfold CoordinateAlgebra.A
   ring
 
-theorem pressure_weight (n m : ℕ) :
+theorem pressure_weight n m :
     bandVelocityScale h n m * bandVelocityScale h n m =
       PhysicalParticularWave.pressureWeight h (ChartScales.Q n) (ChartScales.Q m) := by
   rw [← velocityWeight_eq, PhysicalParticularWave.velocityWeight,
@@ -85,69 +86,53 @@ theorem pressure_weight (n m : ℕ) :
   congr 1
   ring
 
-theorem inverseCarrier_scale (K L b s c : ℝ)
-    (hK : K ≠ 0) (hb : b ≠ 0) (hs : s ≠ 0) (hKL : K*b = L) :
-    CurlClassBounds.inverseCarrier K * ((c / (b*s) : ℝ) : ℂ) =
-      ((c/s : ℝ) : ℂ) * CurlClassBounds.inverseCarrier L := by
-  rw [← hKL]
-  unfold CurlClassBounds.inverseCarrier
-  push_cast
-  field_simp [Complex.ofReal_ne_zero.mpr hK, Complex.ofReal_ne_zero.mpr hb,
-    Complex.ofReal_ne_zero.mpr hs]
-
-/-- The inverse carrier cancels the phase scale, leaving velocity divided
-by radial scale. No smoothness or nonzero-normal assumption is introduced. -/
-theorem potentialCoefficient_of_request (l : SignedLabel B N0) (u : CorrectionState.State Point)
-    (n m k : ℕ) (hi : CommonWindow.index h n + k = CommonWindow.index h m)
-    (x : FullPoint)
-    (hR : request B u n x = coefficientWeight n m ^ 2 • request B u m (chart n m k x)) :
-    potentialCoefficient l u n x = (bandVelocityScale h n m / bandScale n m) •
-      potentialCoefficient l u m (chart n m k x) := by
-  change CurlClassBounds.inverseCarrier (ChartScales.carrier h n) •
-      CurlClassBounds.normalCoefficient
-        ((chartCoefficients l.2 l.1).normal fullStrip (ActualSignedStageControls.directions B) n x)
-        ((copies l u).common.amplitude n x) =
-    (bandVelocityScale h n m / bandScale n m) •
-      (CurlClassBounds.inverseCarrier (ChartScales.carrier h m) •
-        CurlClassBounds.normalCoefficient
-          ((chartCoefficients l.2 l.1).normal fullStrip (ActualSignedStageControls.directions B) m
-            (chart n m k x)) ((copies l u).common.amplitude m (chart n m k x)))
-  rw [normal_transport l n m k hi, common_amplitude_of_request l u n m k hi x hR,
-    PhysicalCurlCovariance.normalCoefficient_scale _ _
-      (mul_ne_zero (phaseWeight_ne n m) (bandScale_pos n m).ne')]
-  have hs := inverseCarrier_scale (ChartScales.carrier h n) (ChartScales.carrier h m)
-    (phaseWeight n m) (bandScale n m) (bandVelocityScale h n m)
-    (carrier_pos n).ne' (phaseWeight_ne n m) (bandScale_pos n m).ne' (carrier_phaseWeight n m)
-  ext i
-  simp only [Pi.smul_apply, Complex.real_smul, smul_eq_mul]
-  rw [← mul_assoc (CurlClassBounds.inverseCarrier (ChartScales.carrier h n)), hs]
-  ring
-
 theorem potential_of_request (l : SignedLabel B N0) (u : CorrectionState.State Point)
-    (n m k : ℕ) (hi : CommonWindow.index h n + k = CommonWindow.index h m)
+    n m k (hi : CommonWindow.index h n + k = CommonWindow.index h m)
     (x : FullPoint)
     (hR : request B u n x = coefficientWeight n m ^ 2 • request B u m (chart n m k x)) :
     potential l u n x = (bandVelocityScale h n m / bandScale n m) •
       potential l u m (chart n m k x) := by
-  have ha := potentialCoefficient_of_request l u n m k hi x hR
   have hc : carrier ((copies l u).common.frequency n) ((copies l u).common.phase n) x =
       carrier ((copies l u).common.frequency m) ((copies l u).common.phase m) (chart n m k x) :=
     PhysicalCurlCovariance.carrier_eq_of_products (carrier_transport l n m k hi x)
   ext i
-  simp only [potential_eq_mode, vectorMode, mode, ha, hc, Pi.smul_apply, Complex.real_smul]
+  simp only [potential_eq_mode, vectorMode, mode, ((show potentialCoefficient l u n x = (bandVelocityScale h n m / bandScale n m) •
+      potentialCoefficient l u m (chart n m k x) by
+         change CurlClassBounds.inverseCarrier (ChartScales.carrier h n) •
+             CurlClassBounds.normalCoefficient
+               ((chartCoefficients l.2 l.1).normal fullStrip (ActualSignedStageControls.directions B) n x)
+               ((copies l u).common.amplitude n x) =
+           (bandVelocityScale h n m / bandScale n m) •
+             (CurlClassBounds.inverseCarrier (ChartScales.carrier h m) •
+               CurlClassBounds.normalCoefficient
+                 ((chartCoefficients l.2 l.1).normal fullStrip (ActualSignedStageControls.directions B) m
+                   (chart n m k x)) ((copies l u).common.amplitude m (chart n m k x)))
+         rw [normal_transport l n m k hi, common_amplitude_of_request l u n m k hi x hR,
+           PhysicalCurlCovariance.normalCoefficient_scale _ _
+             (mul_ne_zero (phaseWeight_ne n m) (bandScale_pos n m).ne')]
+         ext i
+         simp only [Pi.smul_apply, real_smul, smul_eq_mul]
+         rw [← mul_assoc (CurlClassBounds.inverseCarrier (ChartScales.carrier h n)), ((fun (K L b s c : ℝ)
+               hK hb hs (hKL : K*b = L) ↦ show CurlClassBounds.inverseCarrier K * ((c / (b*s) : ℝ) : ℂ) =
+                 ((c/s : ℝ) : ℂ) * CurlClassBounds.inverseCarrier L by
+               rw [← hKL]
+               unfold CurlClassBounds.inverseCarrier
+               push_cast
+               field_simp [ofReal_ne_zero.2 hK, ofReal_ne_zero.2 hb,
+                 ofReal_ne_zero.2 hs]) (ChartScales.carrier h n) (ChartScales.carrier h m)
+             (phaseWeight n m) (bandScale n m) (bandVelocityScale h n m)
+             (carrier_pos n).ne' (phaseWeight_ne n m) (bandScale_pos n m).ne' (carrier_phaseWeight n m))]
+         ring)), hc, Pi.smul_apply, real_smul]
   ring
 
 theorem pressureMode_of_request (l : SignedLabel B N0) (u : CorrectionState.State Point)
-    (n m k : ℕ) (hi : CommonWindow.index h n + k = CommonWindow.index h m)
+    n m k (hi : CommonWindow.index h n + k = CommonWindow.index h m)
     (x : FullPoint)
     (hR : request B u n x = coefficientWeight n m ^ 2 • request B u m (chart n m k x)) :
     pressureMode l u n x = (bandVelocityScale h n m * bandVelocityScale h n m) •
       pressureMode l u m (chart n m k x) := by
-  have ha := common_pressure_of_request l u n m k hi x hR
-  have hc : carrier ((copies l u).common.frequency n) ((copies l u).common.phase n) x =
-      carrier ((copies l u).common.frequency m) ((copies l u).common.phase m) (chart n m k x) :=
-    PhysicalCurlCovariance.carrier_eq_of_products (carrier_transport l n m k hi x)
-  simp only [pressureMode, mode, ha, hc, Complex.real_smul, mul_assoc]
+  simp [pressureMode, mode, (common_pressure_of_request l u n m k hi x hR), (PhysicalCurlCovariance.carrier_eq_of_products (carrier_transport l n m k hi x) : carrier ((copies l u).common.frequency n) ((copies l u).common.phase n) x =
+      carrier ((copies l u).common.frequency m) ((copies l u).common.phase m) (chart n m k x)), real_smul, mul_assoc]
 
 /-- The physical power of the potential, before choosing any physical graph. -/
 noncomputable def rescaledPotential (l : SignedLabel B N0) (u : CorrectionState.State Point)
@@ -189,9 +174,7 @@ theorem potential_transport_weight (x : FullPoint) (hx : x.1.2.1 ∈ ActualIniti
 
 theorem pressureMode_transport_weight (x : FullPoint) (hx : x.1.2.1 ∈ ActualInitialCoherence.overlap n m) :
     pressureMode l u n x = PhysicalParticularWave.pressureWeight h (ChartScales.Q n) (ChartScales.Q m) •
-      pressureMode l u m (chart n m k x) := by
-  rw [← pressure_weight]
-  exact pressureMode_transport l u H hfixed n m k hi HS x hx
+      pressureMode l u m (chart n m k x) := by grind [← pressure_weight, pressureMode_transport]
 
 theorem rescaledPotential_transport (x : FullPoint) (hx : x.1.2.1 ∈ ActualInitialCoherence.overlap n m) :
     rescaledPotential l u n x = rescaledPotential l u m (chart n m k x) := by
@@ -210,36 +193,31 @@ end IncomingState
 
 /-! ## Comparing any two valid current-band representatives -/
 
-theorem chart_eq_of_absolute (n m k : ℕ)
-    (hi : CommonWindow.index h n + k = CommonWindow.index h m) (x y : FullPoint)
-    (hxy : ActualPrimaryCoherence.absoluteChart n x = ActualPrimaryCoherence.absoluteChart m y) :
-    chart n m k x = y := by
-  apply (ActualPrimaryCoherence.absoluteChart m).injective
-  exact (chart_absolute n m k hi x).trans hxy
-
 theorem rescaled_eq_of_absolute_of_index (l : SignedLabel B N0) (u : CorrectionState.State Point)
     (H : MeanStateRegularity.PrimitiveData ActualInitialization.geometry.region
       ActualInitialization.geometry.patch.a ActualInitialization.geometry.patch.b (commonContext B) u)
     (hfixed : (VariableGaugeMean.reconstructState ActualInitialization.geometry.gauge
       (commonContext B) u).pressure = u.pressure)
-    (n m k : ℕ) (hi : CommonWindow.index h n + k = CommonWindow.index h m)
+    n m k (hi : CommonWindow.index h n + k = CommonWindow.index h m)
     (HS : PhysicalResidualNaturality.StateOn (PhysicalMeanDomain.slowDomain (ActualInitialCoherence.overlap n m))
       (bandChartEquiv h n m k) (bandVelocityScale h n m) (bandScale n m) u u n m)
     (x y : FullPoint) (hx : x.1.2.1 ∈ standardRegion.carrier) (hy : y.1.2.1 ∈ standardRegion.carrier)
     (hxy : ActualPrimaryCoherence.absoluteChart n x = ActualPrimaryCoherence.absoluteChart m y) :
     rescaledPotential l u n x = rescaledPotential l u m y ∧
       rescaledPressureMode l u n x = rescaledPressureMode l u m y := by
-  have he := chart_eq_of_absolute n m k hi x y hxy
-  have hslow : bandSlowEquiv h n m x.1.2.1 = y.1.2.1 :=
-    congrArg (fun z : FullPoint => z.1.2.1) he
+  have he := (show chart n m k x = y by
+      apply (ActualPrimaryCoherence.absoluteChart m).injective
+      exact (chart_absolute n m k hi x).trans hxy)
+  have hA : bandSlowEquiv h n m x.1.2.1 = y.1.2.1 :=
+    congrArg (fun z => z.1.2.1) he
   have ho : x.1.2.1 ∈ ActualInitialCoherence.overlap n m := by
     refine ⟨hx, ?_⟩
     change bandSlowEquiv h n m x.1.2.1 ∈ standardRegion.carrier
-    rw [hslow]
+    rw [hA]
     exact hy
   constructor
-  · simpa only [he] using rescaledPotential_transport l u H hfixed n m k hi HS x ho
-  · simpa only [he] using rescaledPressureMode_transport l u H hfixed n m k hi HS x ho
+  · grind [rescaledPotential_transport]
+  · grind [rescaledPressureMode_transport]
 
 /-- Either order of the two common indices is allowed. The only coherence
 input concerns the incoming state, on its actual full-fiber overlaps. -/
@@ -251,7 +229,7 @@ theorem rescaled_eq_of_absolute (l : SignedLabel B N0) (u : CorrectionState.Stat
     (HS : ∀ n m k, CommonWindow.index h n + k = CommonWindow.index h m →
       PhysicalResidualNaturality.StateOn (PhysicalMeanDomain.slowDomain (ActualInitialCoherence.overlap n m))
         (bandChartEquiv h n m k) (bandVelocityScale h n m) (bandScale n m) u u n m)
-    (n m : ℕ) (x y : FullPoint)
+    n m (x y : FullPoint)
     (hx : x.1.2.1 ∈ standardRegion.carrier) (hy : y.1.2.1 ∈ standardRegion.carrier)
     (hxy : ActualPrimaryCoherence.absoluteChart n x = ActualPrimaryCoherence.absoluteChart m y) :
     rescaledPotential l u n x = rescaledPotential l u m y ∧
@@ -272,11 +250,11 @@ noncomputable def nativePoint (n : ℕ) (z : ProblemStatement.SpaceTime) : FullP
   PhysicalResidualTZ.swapCylinder
     ((PhysicalResidualBridge.commonGraph (ChartScales.Q n) h (CommonWindow.index h n)).map z)
 
-theorem nativePoint_absolute (n : ℕ) (z : ProblemStatement.SpaceTime) (hr : 0 < z.2 0) :
+theorem nativePoint_absolute n z (hr : 0 < z.2 0) :
     ActualPrimaryCoherence.absoluteChart n (nativePoint n z) = ActualPrimaryCoherence.physicalLift z :=
   ActualPrimaryCoherence.absoluteChart_physical n hr
 
-theorem nativePoint_smoothAt (n : ℕ) (z : ProblemStatement.SpaceTime) (hr : 0 < z.2 0) :
+theorem nativePoint_smoothAt n z (hr : 0 < z.2 0) :
     ContDiffAt ℝ ∞ (nativePoint n) z :=
   PhysicalResidualTZ.swapCylinder.contDiff.contDiffAt.comp z
     ((PhysicalResidualBridge.commonGraph (ChartScales.Q n) h (CommonWindow.index h n)).map_smoothAt
@@ -302,7 +280,7 @@ theorem cylindrical_values_eq (l : SignedLabel B N0) (u : CorrectionState.State 
     (HS : ∀ n m k, CommonWindow.index h n + k = CommonWindow.index h m →
       PhysicalResidualNaturality.StateOn (PhysicalMeanDomain.slowDomain (ActualInitialCoherence.overlap n m))
         (bandChartEquiv h n m k) (bandVelocityScale h n m) (bandScale n m) u u n m)
-    (n m : ℕ) (z : ProblemStatement.SpaceTime) (hn : z ∈ physicalDomain n) (hm : z ∈ physicalDomain m) :
+    n m z (hn : z ∈ physicalDomain n) (hm : z ∈ physicalDomain m) :
     cylindricalPotential l u n z = cylindricalPotential l u m z ∧
       cylindricalPressureMode l u n z = cylindricalPressureMode l u m z :=
   rescaled_eq_of_absolute l u H hfixed HS n m _ _ hn.2 hm.2

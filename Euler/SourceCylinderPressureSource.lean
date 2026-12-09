@@ -13,6 +13,7 @@ public import Init.Grind.Tactics
 public import Init.MetaTypes
 public import Init.Prelude
 public import Init.Tactics
+open EulerLpOperatorField
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ def pressureSource : C(Icc (0 : ℝ) T,Supported period ℝ S hS) :=
       (velocity period S hS T hT Q Q₁ c hc hQ f a₀))
 
 /-- The pressure source is precisely the manuscript's scalar quotient. -/
-theorem pressureSource_ae (t : Icc (0 : ℝ) T) :
+theorem pressureSource_ae t :
     (pressureSource period S hS T hT Q Q₁ c hc hQ f a₀ M m cm hcm hm t : CylinderL2 period ℝ) =ᵐ[liftMeasure period]
       fun x => (⟪m.field t x.1,(f t : CylinderL2 period Space) x⟫_ℝ -
         2*⟪m.field t x.1,M.field t x.1
@@ -59,38 +60,34 @@ theorem pressureSource_ae (t : Icc (0 : ℝ) T) :
   let w := supportedOperatorMap period S hS (M.field t) v
   let r : Supported period Space S hS := f t - (2 : ℝ) • w
   let N := normalFunctional m cm hcm hm t
-  filter_upwards [EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period N) (r : CylinderL2 period Space),
-    EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period (M.field t)) (v : CylinderL2 period Space),
+  filter_upwards [full_ae (liftMeasure period) (fieldLift period N) (r : CylinderL2 period Space),
+    full_ae (liftMeasure period) (fieldLift period (M.field t)) (v : CylinderL2 period Space),
     Lp.coeFn_sub (f t : CylinderL2 period Space) ((2 : ℝ) • (w : CylinderL2 period Space)),
     Lp.coeFn_smul (2 : ℝ) (w : CylinderL2 period Space)] with x hn hM hr hs
-  change (EulerLpOperatorField.full (liftMeasure period) (fieldLift period N) (r : CylinderL2 period Space)) x = _
+  change (full (liftMeasure period) (fieldLift period N) (r : CylinderL2 period Space)) x = _
   rw [hn]
   change normalFunctional m cm hcm hm t x.1 ((r : CylinderL2 period Space) x) = _
   rw [normalFunctional_apply]
   change (⟪m.field t x.1,((f t : CylinderL2 period Space) - (2 : ℝ) • (w : CylinderL2 period Space)) x⟫_ℝ) / _ = _
   rw [hr]
-  simp only [Pi.sub_apply]
+  simp [Pi.sub_apply]
   rw [hs]
-  simp only [Pi.smul_apply]
+  simp [Pi.smul_apply]
   change (⟪m.field t x.1,(f t : CylinderL2 period Space) x - (2 : ℝ) •
-    (EulerLpOperatorField.full (liftMeasure period) (fieldLift period (M.field t)) (v : CylinderL2 period Space)) x⟫_ℝ) / _ = _
-  rw [hM,inner_sub_right,inner_smul_right]
+    (full (liftMeasure period) (fieldLift period (M.field t)) (v : CylinderL2 period Space)) x⟫_ℝ) / _ = _
+  simp only [hM, inner_sub_right, inner_smul_right]
   rfl
 
 /-- The actual scalar pressure source inherits genuine mixed regularity from the solve. -/
 theorem pressureSource_contDiff (hSc : IsCompact S)
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS f)))
-    (ha₀ : ContDiff ℝ ∞ (fun a : LiftTangent => translate period a (a₀ : CylinderL2 period U))) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS f)))
+    (ha₀ : ContDiff ℝ ∞ (fun a => translate period a (a₀ : CylinderL2 period U))) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS
       (pressureSource period S hS T hT Q Q₁ c hc hQ f a₀ M m cm hcm hm))) := by
   let v := velocity period S hS T hT Q Q₁ c hc hQ f a₀
   let w := supportedMultiplierMap period S hS M.field v
-  have hv := velocity_contDiff period S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀
-  have hw := supported_product_orbit_contDiff period M.field M.translation_contDiff S hS v hv
-  have hr : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a
-      (includePath period S hS (f - (2 : ℝ) • w))) := by
-    simpa only [map_sub,map_smul] using hf.sub (hw.const_smul (2 : ℝ))
   exact supported_product_orbit_contDiff period (normalFunctional m cm hcm hm)
-    (normalFunctional_translation_contDiff m cm hcm hm) S hS (f - (2 : ℝ) • w) hr
+    (normalFunctional_translation_contDiff m cm hcm hm) S hS (f - (2 : ℝ) • w) (show ContDiff ℝ ∞ (fun a => pathTranslate period a
+      (includePath period S hS (f - (2 : ℝ) • w))) by simpa [map_sub,map_smul] using hf.sub ((supported_product_orbit_contDiff period M.field M.translation_contDiff S hS v (velocity_contDiff period S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀)).const_smul (2 : ℝ)))
 
 end EulerSourceCylinderEquation

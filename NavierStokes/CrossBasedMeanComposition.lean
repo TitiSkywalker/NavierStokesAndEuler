@@ -137,9 +137,8 @@ theorem averaged_residual_decomposition_with_defect
   have hlocal (i j) :
       LocalRankDefect.LocalShell a b G.region.carrier (S i j) :=
     ⟨(hS i j).smooth, ((hS i j).containing hl hr).supported⟩
-  constructor
-  · intro n x hx
-    have hbar := G.average_congr (H.theta_split hSs hEs hX) n hx
+  constructor <;> intro n x hx
+  · have hbar := G.average_congr (H.theta_split hSs hEs hX) n hx
     have hrad :=
       ((hlocal 0 1).radialDiv ha G.region.isOpen G.local_operators 2).smooth
     have hbump := cross_cancels_with_defect G 2 (Or.inl rfl) H.theta H.theta_support
@@ -149,8 +148,7 @@ theorem averaged_residual_decomposition_with_defect
     norm_num only [Nat.cast_ofNat] at hbump
     simp only [Pi.add_apply] at hbar hbump ⊢
     linarith
-  · intro n x hx
-    have hbar := G.average_congr (H.axial_split hSs hEs hX) n hx
+  · have hbar := G.average_congr (H.axial_split hSs hEs hX) n hx
     have hrad :=
       ((hlocal 0 2).radialDiv ha G.region.isOpen G.local_operators 1).smooth
     have hbump := cross_cancels_with_defect G 1 (Or.inr rfl) H.axial H.axial_support

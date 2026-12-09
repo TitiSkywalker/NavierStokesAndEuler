@@ -28,31 +28,29 @@ open scoped ContDiff
 
 variable (P : ℝ) [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
-  (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
 include hp
 
 /-- The ordinary L² time path represents the actual angular integral at every time. -/
-theorem pathMean_pointField_ae (t : K) :
+theorem pathMean_pointField_ae t :
     (pathMean P p t : Space → Space) =ᵐ[volume] rawMean P (pointField P p hp t) := by
-  have h := mean_ae_rawMean P (sobolevPath P 3 p hp t) (pointField P p hp t)
-    (smoothField_continuous P _ (pointField_smooth P p hp t))
-    (by simpa only [sobolevPath_value] using pointField_ae P p hp t)
-  simpa only [pathMean_apply, sobolevPath_value] using h
+  simpa [pathMean_apply, sobolevPath_value] using (mean_ae_rawMean P (sobolevPath P 3 p hp t) (pointField P p hp t)
+      (smoothField_continuous P _ (pointField_smooth P p hp t))
+      (by simpa [sobolevPath_value] using pointField_ae P p hp t))
 
-theorem mean_slice_orbit (t : K) :
+theorem mean_slice_orbit t :
     EulerMeanSmoothRepresentative.SmoothOrbit (pathMean P p t) := by
-  have h := (ContinuousMap.evalCLM ℝ t).contDiff.comp (pathMean_orbit_contDiff P p hp)
-  exact h
+  exact ((ContinuousMap.evalCLM ℝ t).contDiff.comp (pathMean_orbit_contDiff P p hp))
 
 /-- Uniqueness identifies the mean solver's ordinary representative with the literal integral. -/
-theorem mean_pointField_eq (t : K) :
+theorem mean_pointField_eq t :
     EulerMeanSmoothRepresentative.representative (pathMean P p t) (mean_slice_orbit P p hp t) =
       rawMean P (pointField P p hp t) := by
   apply EulerMeanSmoothRepresentative.representative_unique
   · exact rawMean_continuous P (sobolevPath P 3 p hp t) (pointField P p hp t)
       (smoothField_continuous P _ (pointField_smooth P p hp t))
-      (by simpa only [sobolevPath_value] using pointField_ae P p hp t)
+      (by simpa [sobolevPath_value] using pointField_ae P p hp t)
   · exact pathMean_pointField_ae P p hp t
 
 end EulerCylinderSpatialMean

@@ -38,21 +38,18 @@ local instance instNormedAddCommGroupSubtypeAEEqFunLiftDomainLiftMeasureMemAddSu
 local instance instNormedSpaceRealSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_LpCylinderFullTime : NormedSpace ℝ (CylinderL2 P F) := inferInstance
 
 variable
-  (hA : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath T hT A s x)
+  (hA : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath T hT A · x)
       (extendPath T hT A₁ t x) (Icc (0 : ℝ) T) t)
 
 include hA
 
-theorem fullPath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
+theorem fullPath_hasDerivWithinAt t :
     HasDerivWithinAt (extendPath T hT (fullPathMap P A))
       (fullPathMap P A₁ t) (Icc (0 : ℝ) T) t := by
-  have hfield := EulerBoundedFieldTimeDerivative.hasDerivWithinAt T hT A A₁ hA t t.property
-  have hlinear : HasFDerivAt
-      (fun B : Space →ᵇ E →L[ℝ] F => fullOperatorMap P B)
-      (fullOperatorMap P) (extendPath T hT A t) :=
-    (fullOperatorMap P).hasFDerivAt
-  have hd := hlinear.comp_hasDerivWithinAt (t : ℝ) hfield
+  have hd := ((fullOperatorMap P).hasFDerivAt : HasFDerivAt
+      (fun B => fullOperatorMap P B)
+      (fullOperatorMap P) (extendPath T hT A t)).comp_hasDerivWithinAt (t : ℝ) (EulerBoundedFieldTimeDerivative.hasDerivWithinAt T hT A A₁ hA t t.property)
   change HasDerivWithinAt (fun s => fullOperatorMap P (A (projIcc 0 T hT s)))
     (fullOperatorMap P (A₁ t)) (Icc (0 : ℝ) T) t
   change HasDerivWithinAt (fun s => fullOperatorMap P (A (projIcc 0 T hT s)))
@@ -61,9 +58,9 @@ theorem fullPath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
 
 theorem fullProduct_hasDerivWithinAt
     (u u₁ : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hu : ∀ t : Icc (0 : ℝ) T,
+    (hu : ∀ t,
       HasDerivWithinAt (extendPath T hT u) (u₁ t) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     HasDerivWithinAt (extendPath T hT (fullMultiplierMap P A u))
       (fullMultiplierMap P A₁ u t + fullMultiplierMap P A u₁ t)
       (Icc (0 : ℝ) T) t := by

@@ -48,23 +48,22 @@ section Reindex
 variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-theorem curl_pull (e : E ≃ₗᵢ[ℝ] F) (R : F → ℝ) (Vr Vθ Vz : F → F)
+theorem curl_pull (e : E ≃ₗᵢ[ℝ] F) R Vr Vθ Vz
     (a : F → ComplexVector) :
     cylindricalCurl (fun x => R (e x)) (StateReindex.vector e Vr) (StateReindex.vector e Vθ)
       (StateReindex.vector e Vz) (fun x => a (e x)) = fun x => cylindricalCurl R Vr Vθ Vz a (e x) := by
   funext x
-  simp only [cylindricalCurl, StateReindex.along_pull_component]
+  simp [cylindricalCurl, StateReindex.along_pull_component]
 
 /-- Phase agreement on a neighborhood suffices for the complete curl
 correction; no global continuation of the phase identity is required. -/
-theorem realizedCoefficient_phase_germ {Φ Ψ : E → ℝ} {x : E} (hΦ : Φ =ᶠ[𝓝 x] Ψ)
-    (K : ℝ) (R : E → ℝ) (Vr Vθ Vz : E → E) (a : E → ComplexVector) :
+theorem realizedCoefficient_phase_germ {Φ Ψ} {x} (hΦ : Φ =ᶠ[𝓝 x] Ψ)
+    K R Vr Vθ Vz (a : E → ComplexVector) :
     realizedCoefficient K R Vr Vθ Vz Φ a =ᶠ[𝓝 x] realizedCoefficient K R Vr Vθ Vz Ψ a := by
-  have hc : coefficient R Vr Vθ Vz Φ a =ᶠ[𝓝 x] coefficient R Vr Vθ Vz Ψ a := by
-    filter_upwards [hΦ.fderiv (𝕜 := ℝ)] with y hy
-    simp only [coefficient, phaseNormal, along, hy]
-  filter_upwards [ParticularWaveAssembly.curl_germ hc R Vr Vθ Vz] with y hy
-  simp only [realizedCoefficient, curlRemainder_eq, hy]
+  filter_upwards [curl_germ (show coefficient R Vr Vθ Vz Φ a =ᶠ[𝓝 x] coefficient R Vr Vθ Vz Ψ a by
+      filter_upwards [hΦ.fderiv (𝕜 := ℝ)] with y hy
+      simp [coefficient, phaseNormal, along, hy]) R Vr Vθ Vz] with y hy
+  simp [realizedCoefficient, curlRemainder_eq, hy]
 
 end Reindex
 
@@ -199,7 +198,7 @@ variable {Γ : E → F} {r : E → ℝ} {R : F → ℝ}
   (hK : K ≠ 0) (hb : b ≠ 0) (hKL : K * b = L)
   (hΦ : ∀ y ∈ U, DifferentiableAt ℝ Φ (Γ y))
   {x : E} (hx : x ∈ U)
-  (hB : ∀ k, DifferentiableAt ℝ (fun y => coefficient R Vr Vθ Vz Φ a y k) (Γ x))
+  (hB : ∀ k, DifferentiableAt ℝ (coefficient R Vr Vθ Vz Φ a · k) (Γ x))
 
 include G hK hb hKL hΦ hx hB
 

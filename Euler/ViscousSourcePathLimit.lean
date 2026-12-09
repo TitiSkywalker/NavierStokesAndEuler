@@ -21,6 +21,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open Filter
 
 
 local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_ViscousSourcePathLimit (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
@@ -55,32 +56,27 @@ def viscousSourcePath {q : ℕ} (hq : 2 ≤ (q+1)+1) (ν T : ℝ)
     (sourcePath C ((truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) u))
 
 /-- Uniformly bounded strongly convergent states have convergent actual nonlinear-viscous right-hand sides. -/
-theorem viscousSourcePath_tendsto {q : ℕ} (hq : 2 ≤ (q+1)+1) (T : ℝ)
-    (C : Coefficients (Icc (0 : ℝ) T) (SobolevSpace period (q+1)) (SobolevSpace period q))
+theorem viscousSourcePath_tendsto {q} hq T
+    C
     (u : ℕ → C(Icc (0 : ℝ) T,SobolevSpace period ((q+1)+1)))
-    (e : C(Icc (0 : ℝ) T,SobolevSpace period (q+1))) (M : ℝ) (huM : ∀ n, ‖u n‖ ≤ M)
-    (hconv : Filter.Tendsto (fun n => (truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n))
-      Filter.atTop (𝓝 e)) :
-    Filter.Tendsto (fun n => viscousSourcePath period hq (viscositySequence n) T C (u n))
-      Filter.atTop (𝓝 (valuePath period T (sourcePath C e))) := by
+    e M (huM : ∀ n, ‖u n‖ ≤ M)
+    (hconv : Tendsto (fun n => (truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n))
+      atTop (𝓝 e)) :
+    Tendsto (fun n => viscousSourcePath period hq (viscositySequence n) T C (u n))
+      atTop (𝓝 (valuePath period T (sourcePath C e))) := by
   let v := fun n => (truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n)
-  have hM : 0 ≤ M := (norm_nonneg (u 0)).trans (huM 0)
   have hvM : ∀ n, ‖v n‖ ≤ M := fun n =>
     (restrict_path_norm period (by omega : q+1 ≤ (q+1)+1) T (u n)).trans (huM n)
-  have heM : ‖e‖ ≤ M := limit_norm_bound period T M v e hconv hvM
-  have hg := sourcePath_tendsto C M hM v e hvM heM hconv
-  have hgval := ((valueOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T)).continuous.tendsto
-    (sourcePath C e) |>.comp hg
-  have hv := viscousDefect_tendsto_zero period hq T M u huM
-  simpa only [viscousSourcePath,valuePath,Function.comp_def,zero_add] using hv.add hgval
+  simpa only [viscousSourcePath,valuePath,Function.comp_def,zero_add] using (viscousDefect_tendsto_zero period hq T M u huM).add (((valueOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T)).continuous.tendsto
+      (sourcePath C e) |>.comp (sourcePath_tendsto C M ((norm_nonneg (u 0)).trans (huM 0) : 0 ≤ M) v e hvM (limit_norm_bound period T M v e hconv hvM : ‖e‖ ≤ M) hconv))
 
 /-- Strong convergence after restriction preserves the underlying continuous L² path. -/
-theorem valuePath_tendsto_of_truncate {q : ℕ} (T : ℝ)
+theorem valuePath_tendsto_of_truncate {q} T
     (u : ℕ → C(Icc (0 : ℝ) T,SobolevSpace period (q+1)))
-    (e : C(Icc (0 : ℝ) T,SobolevSpace period q))
-    (hconv : Filter.Tendsto (fun n => (truncateOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n))
-      Filter.atTop (𝓝 e)) :
-    Filter.Tendsto (fun n => valuePath period T (u n)) Filter.atTop (𝓝 (valuePath period T e)) :=
+    e
+    (hconv : Tendsto (fun n => (truncateOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n))
+      atTop (𝓝 e)) :
+    Tendsto (fun n => valuePath period T (u n)) atTop (𝓝 (valuePath period T e)) :=
   ((valueOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T)).continuous.tendsto e |>.comp hconv
 
 end EulerViscousSourcePathLimit

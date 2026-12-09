@@ -23,6 +23,7 @@ public import Init.Prelude
 public import Init.SizeOf
 public import Euler.SmoothFlowDeformation
 public import Euler.SmoothTimeFieldRestriction
+open SmoothTimeField
 
 @[expose] public section
 
@@ -48,8 +49,8 @@ structure Input where
   T_pos : 0 < T
   field : SmoothTimeField (Icc (0 : ℝ) T) Space Space
   derivative : SmoothTimeField (Icc (0 : ℝ) T) Space Space
-  time_derivative : SmoothTimeField.TimeDerivative T T_pos.le field derivative
-  divergence : ∀ t x, EulerSmoothLimit.divergence (field.field t) x=0
+  time_derivative : TimeDerivative T T_pos.le field derivative
+  divergence : ∀ t x, divergence (field.field t) x=0
   B : ℝ
   R : ℝ
   B_nonneg : 0 ≤ B
@@ -70,45 +71,39 @@ def velocity : SmoothTimeField (Icc (0 : ℝ) I.T) Space Space :=
 def acceleration : SmoothTimeField (Icc (0 : ℝ) I.T) Space Space :=
   accelerationCoefficient I.T I.T_pos.le I.field I.B I.R I.B_nonneg I.R_pos I.small I.bound I.derivative
 
-@[simp] theorem displacement_apply (t : Icc (0 : ℝ) I.T) (x : Space) :
+@[simp] theorem displacement_apply t x :
     I.displacement.field t x=(flowData I.T I.T_pos.le I.field).forward t x-x := rfl
 
-@[simp] theorem velocity_apply (t : Icc (0 : ℝ) I.T) (x : Space) :
+@[simp] theorem velocity_apply t x :
     I.velocity.field t x=velocityFamily I.T I.T_pos.le I.field x t := by
   change I.field.field t (x+I.displacement.field t x)=_
   rw [I.displacement_apply]
-  have he : x+((flowData I.T I.T_pos.le I.field).forward t x-x)=
-      (flowData I.T I.T_pos.le I.field).forward t x := by abel
-  rw [he]
+  rw [(by abel : x+((flowData I.T I.T_pos.le I.field).forward t x-x)= (flowData I.T I.T_pos.le I.field).forward t x)]
   rfl
 
-@[simp] theorem acceleration_apply (t : Icc (0 : ℝ) I.T) (x : Space) :
+@[simp] theorem acceleration_apply t x :
     I.acceleration.field t x=accelerationFamily I.T I.T_pos.le I.field I.derivative x t :=
   accelerationCoefficient_apply I.T I.T_pos.le I.field I.B I.R I.B_nonneg I.R_pos
     I.small I.bound I.derivative t x
 
-theorem displacement_time : SmoothTimeField.TimeDerivative I.T I.T_pos.le
+theorem displacement_time : TimeDerivative I.T I.T_pos.le
     I.displacement I.velocity := by
   intro t x
-  have he : (fun s => I.displacement.realField I.T I.T_pos.le s x)=
-      extendPath I.T I.T_pos.le (displacementFamily I.T I.T_pos.le I.field x) := rfl
-  rw [he,I.velocity_apply]
+  rw [(rfl : (I.displacement.realField I.T I.T_pos.le · x)= extendPath I.T I.T_pos.le (displacementFamily I.T I.T_pos.le I.field x)),I.velocity_apply]
   exact displacementFamily_time_derivative I.T I.T_pos.le I.field x t
 
-theorem velocity_time : SmoothTimeField.TimeDerivative I.T I.T_pos.le
+theorem velocity_time : TimeDerivative I.T I.T_pos.le
     I.velocity I.acceleration := by
   intro t x
-  have he : (fun s => I.velocity.realField I.T I.T_pos.le s x)=
-      extendPath I.T I.T_pos.le (velocityFamily I.T I.T_pos.le I.field x) := by
-    funext s
-    exact I.velocity_apply (projIcc 0 I.T I.T_pos.le s) x
-  rw [he,I.acceleration_apply]
+  rw [(show (I.velocity.realField I.T I.T_pos.le · x)=
+      extendPath I.T I.T_pos.le (velocityFamily I.T I.T_pos.le I.field x) by
+      funext s
+      exact I.velocity_apply (projIcc 0 I.T I.T_pos.le s) x),I.acceleration_apply]
   exact velocityFamily_time_derivative I.T I.T_pos.le I.field I.derivative I.time_derivative x t
 
-theorem displacement_initial (x : Space) : I.displacement.field ⟨0,le_rfl,I.T_pos.le⟩ x=0 := by
-  rw [I.displacement_apply,(flowData I.T I.T_pos.le I.field).forward_zero,sub_self]
+theorem displacement_initial x : I.displacement.field ⟨0,le_rfl,I.T_pos.le⟩ x=0 := by aesop
 
-theorem displacement_det (t : Icc (0 : ℝ) I.T) (x : Space) :
+theorem displacement_det t x :
     (ContinuousLinearMap.id ℝ Space+fderiv ℝ (I.displacement.field t : Space → Space) x).det=1 := by
   rw [← I.displacement.derivativeField_eq t x]
   change ((deformationCoefficient I.T I.T_pos.le I.field I.B I.R I.B_nonneg I.R_pos
@@ -132,8 +127,8 @@ def parent (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1) : Parent where
     rw [EulerPacketVolumeDivergence.operatorMatrix_det]
     exact I.displacement_det t (ell • x)
 
-theorem parent_position (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1)
-    (t : Icc (0 : ℝ) I.T) (x : Space) :
+theorem parent_position ell hell hell1
+    (t : Icc (0 : ℝ) I.T) x :
     (I.parent ell hell hell1).position t x=(flowData I.T I.T_pos.le I.field).forward t x := by
   change x+I.displacement.field t x=_
   rw [I.displacement_apply]
@@ -153,37 +148,34 @@ def particleInverse (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1) :
       (continuous_subtype_val.comp continuous_fst).prodMk continuous_snd
     exact (flowData I.T I.T_pos.le I.field).backward_joint_continuous.comp hc
 
-theorem parent_velocity (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1)
-    (t : Icc (0 : ℝ) I.T) (x : Space) :
+theorem parent_velocity ell hell hell1
+    (t : Icc (0 : ℝ) I.T) x :
     (I.parent ell hell hell1).velocity.field t x=
-      I.field.field t ((I.parent ell hell hell1).position t x) := by
-  rw [I.parent_position]
-  exact I.velocity_apply t x
+      I.field.field t ((I.parent ell hell hell1).position t x) := by aesop
 
 end Input
 
 def horizon (T B R : ℝ) : ℝ := min T (1/(8*(1+B*R)))
 
-theorem horizon_pos (T B R : ℝ) (hT : 0 < T) (hB : 0 ≤ B) (hR : 0 ≤ R) :
+theorem horizon_pos T B R (hT : 0 < T) (hB : 0 ≤ B) (hR : 0 ≤ R) :
     0 < horizon T B R := by
   unfold horizon
   apply lt_min hT
   positivity
 
-theorem horizon_le (T B R : ℝ) : horizon T B R ≤ T := min_le_left _ _
+theorem horizon_le T B R : horizon T B R ≤ T := min_le_left _ _
 
-theorem horizon_small (T B R : ℝ) (hT : 0 < T) (hB : 0 ≤ B) (hR : 0 ≤ R) :
+theorem horizon_small T B R (hT : 0 < T) (hB : 0 ≤ B) (hR : 0 ≤ R) :
     B*R*horizon T B R ≤ 1/8 := by
   have hp := horizon_pos T B R hT hB hR
-  have hd : 0 < 8*(1+B*R) := by positivity
-  have he := (le_div_iff₀ hd).1 (min_le_right T (1/(8*(1+B*R))))
+  have he := (le_div_iff₀ (by positivity : 0 < 8*(1+B*R))).1 (min_le_right T (1/(8*(1+B*R))))
   change horizon T B R*(8*(1+B*R)) ≤ 1 at he
   linarith
 
 def ofInterval (T : ℝ) (hT : 0 < T)
     (A A₁ : SmoothTimeField (Icc (0 : ℝ) T) Space Space)
-    (htime : SmoothTimeField.TimeDerivative T hT.le A A₁)
-    (hdiv : ∀ t x, EulerSmoothLimit.divergence (A.field t) x=0)
+    (htime : TimeDerivative T hT.le A A₁)
+    (hdiv : ∀ t x, divergence (A.field t) x=0)
     (B R : ℝ) (hB : 0 ≤ B) (hR : 0 < R)
     (hb : ∀ n, ‖A.jet n‖ ≤ B*R^n*(n.factorial : ℝ)^2) : Input where
   T := horizon T B R

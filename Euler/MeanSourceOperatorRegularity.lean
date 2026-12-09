@@ -50,40 +50,32 @@ variable (T : ℝ) (hT : 0 ≤ T)
 
 /-- The entire translated source mean operator is genuinely smooth in the spatial shift. -/
 theorem translatedSourceOperator_contDiff :
-    ContDiff ℝ ∞ (fun a : Space => translatedMeanOperator T hT a
+    ContDiff ℝ ∞ (fun a => translatedMeanOperator T hT a
       (operatorPath T F.field) (operatorPath T F₁.field) (operatorPath T H.field)
       (multiplier M0.field) (boundaryOperator χ) L) := by
-  have hA : ContDiff ℝ ∞ (fun a : Space => boundaryOperator (χ.translate a)) :=
-    mixedBoundaryOperator_contDiff χ χ
-  have h := contDiff_fixedMeanOperator T hT
-    (fun a => operatorPath T (translatedPath T F.field a))
-    (fun a => operatorPath T (translatedPath T F₁.field a))
-    (fun a => operatorPath T (translatedPath T H.field a))
-    (fun a => multiplier (translated M0.field a))
-    (fun a => boundaryOperator (χ.translate a)) L
-    (operatorPathTranslation_contDiff T F) (operatorPathTranslation_contDiff T F₁)
-    (operatorPathTranslation_contDiff T H) (multiplierTranslation_contDiff M0) hA
-  simpa only [translatedMeanOperator, translatePath_operatorPath,
-    translateOperator_multiplier, translateOperator_boundary] using h
+  simpa [translatedMeanOperator, translatePath_operatorPath,
+    translateOperator_multiplier, translateOperator_boundary] using (contDiff_fixedMeanOperator T hT
+        (fun a => operatorPath T (translatedPath T F.field a))
+        (fun a => operatorPath T (translatedPath T F₁.field a))
+        (fun a => operatorPath T (translatedPath T H.field a))
+        (fun a => multiplier (translated M0.field a))
+        (fun a => boundaryOperator (χ.translate a)) L
+        (operatorPathTranslation_contDiff T F) (operatorPathTranslation_contDiff T F₁)
+        (operatorPathTranslation_contDiff T H) (multiplierTranslation_contDiff M0) (mixedBoundaryOperator_contDiff χ χ : ContDiff ℝ ∞ (fun a => boundaryOperator (χ.translate a))))
 
 /-- The translated primitive in the forcing term is a genuinely smooth operator family. -/
 theorem translatedSourcePrimitive_contDiff :
-    ContDiff ℝ ∞ (fun a : Space => translatedMeanPrimitive T hT a
-      (operatorPath T F.field) (operatorPath T F₁.field)) := by
-  have h := contDiff_fixedMeanPrimitive T hT
-    (fun a => operatorPath T (translatedPath T F.field a))
-    (fun a => operatorPath T (translatedPath T F₁.field a))
-    (operatorPathTranslation_contDiff T F) (operatorPathTranslation_contDiff T F₁)
-  simpa only [translatedMeanPrimitive, translatePath_operatorPath] using h
+    ContDiff ℝ ∞ (fun a => translatedMeanPrimitive T hT a
+      (operatorPath T F.field) (operatorPath T F₁.field)) := by simp [translatedMeanPrimitive, translatePath_operatorPath, contDiff_fixedMeanPrimitive, operatorPathTranslation_contDiff]
 
 /-- The actual source inverse has a smooth spatial orbit when the given forcing does.
 The coercivity certificate is supplied by the already proved source boundary estimate. -/
-theorem sourceSolution_translation_contDiff (c : ℝ) (hc : 0 < c)
+theorem sourceSolution_translation_contDiff c hc
     (hcoercive : ∀ v, c*‖v‖^2 ≤
       ⟪fixedMeanOperator T hT (operatorPath T F.field) (operatorPath T F₁.field)
         (operatorPath T H.field) (multiplier M0.field) (boundaryOperator χ) L v,v⟫_ℝ)
-    (f : TimeLp T L2) (hf : ContDiff ℝ ∞ (fun a : Space => timeTranslation T a f)) :
-    ContDiff ℝ ∞ (fun a : Space => timeSolenoidalTranslation T a
+    f (hf : ContDiff ℝ ∞ (fun a => timeTranslation T a f)) :
+    ContDiff ℝ ∞ (fun a => timeSolenoidalTranslation T a
       (coerciveInverse (fixedMeanOperator T hT (operatorPath T F.field) (operatorPath T F₁.field)
         (operatorPath T H.field) (multiplier M0.field) (boundaryOperator χ) L) c hc hcoercive
           (-(fixedMeanPrimitive T hT (operatorPath T F.field) (operatorPath T F₁.field)).adjoint f))) :=

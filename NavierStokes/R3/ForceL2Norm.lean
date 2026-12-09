@@ -33,7 +33,7 @@ def l2Norm (f : VelocityField) (t : ℝ) : ℝ := Real.sqrt (l2Sq f t)
 def cumulativeForceNorm (f : VelocityField) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, l2Norm f t
 
-@[simp] theorem cumulativeForceNorm_zero (f : VelocityField) :
+@[simp] theorem cumulativeForceNorm_zero f :
     cumulativeForceNorm f 0 = 0 := by
   simp [cumulativeForceNorm]
 

@@ -68,8 +68,8 @@ def CorrectionData.coefficients {q : ℕ} {T : Type*} [TopologicalSpace T]
     D.linear.operatorPath (fun i => (D.quadratic i).operatorPath) D.approximation D.residual
 
 /-- The actual error source is exactly divergence-free; this property is derived from pressure coercivity. -/
-theorem CorrectionData.source_gradient_zero {q : ℕ} {T : Type*} [TopologicalSpace T]
-    (D : CorrectionData period q T) (hq : 6 ≤ q) (t : T) (u : SobolevSpace period (q+1)) :
+theorem CorrectionData.source_gradient_zero {q} {T} [TopologicalSpace T]
+    (D : CorrectionData period q T) hq t u :
     gradientProjection period D.κ D.direction (value period ((D.coefficients period hq).apply t u)) = 0 :=
   correction_source_gradient_zero period hq D.metric.coefficient D.metric.jet D.κ D.direction D.coercivity
     D.coercivity_pos D.metric_pos D.metric.continuous (velocityComponents D.κ D.direction)

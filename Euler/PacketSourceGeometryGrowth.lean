@@ -50,7 +50,7 @@ theorem source_horizon :
     (epsilon_pos hτ hτT P H A).ne']
   ring
 
-theorem source_strain (x : {x : Space // x ∈ Ω}) (t : Icc (0 : ℝ) (D.tail τ hτ.le hτT).T) :
+theorem source_strain x (t : Icc (0 : ℝ) (D.tail τ hτ.le hτT).T) :
     (A.geometryData Ω h0 hΩ).M x ((A.geometryData Ω h0 hΩ).t₀+t) =
       (D.tail τ hτ.le hτT).M.field t x.1 := by
   change D.M.field (D.clamp (τ+(t:ℝ))) x.1 =
@@ -59,7 +59,7 @@ theorem source_strain (x : {x : Space // x ∈ Ω}) (t : Icc (0 : ℝ) (D.tail �
     Data.clamp_coe D (tailInclusion D.T τ hτ.le t)
   rw [hc]
 
-theorem source_normal (x : {x : Space // x ∈ Ω}) (t : Icc (0 : ℝ) (D.tail τ hτ.le hτT).T) :
+theorem source_normal x (t : Icc (0 : ℝ) (D.tail τ hτ.le hτT).T) :
     (A.geometryData Ω h0 hΩ).r x ((A.geometryData Ω h0 hΩ).t₀+t) =
       (D.tail τ hτ.le hτT).normal.field t x.1 := by
   change D.normal.field (D.clamp (τ+(t:ℝ))) x.1 =
@@ -69,17 +69,17 @@ theorem source_normal (x : {x : Space // x ∈ Ω}) (t : Icc (0 : ℝ) (D.tail �
   rw [hc]
 
 theorem exists_geometry_and_growth :
-    ∃ F F₁ Z Z₁ : ℝ → ℝ,
+    ∃ F F₁ Z Z₁,
       ∃ J : PhysicalGeometryConclusion (A.geometryData Ω h0 hΩ) F F₁ Z Z₁,
         (∀ t, 0 < growthProfile (D.tail τ hτ.le hτT) (A.geometryData Ω h0 hΩ) J t) ∧
         growthProfile (D.tail τ hτ.le hτT) (A.geometryData Ω h0 hΩ) J
-          ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ = 1 ∧
+          ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ = 1 ∧
         PhysicalGrowth (D.tail τ hτ.le hτT) Ω
           (growthProfile (D.tail τ hτ.le hτT) (A.geometryData Ω h0 hΩ) J)
           (growthConstant (A.geometryData Ω h0 hΩ)) := by
   obtain ⟨F,F₁,Z,Z₁,J⟩ := (A.geometryData Ω h0 hΩ).exists_geometry
   refine ⟨F,F₁,Z,Z₁,J,?_,?_,?_⟩
-  · exact growthProfile_pos (D.tail τ hτ.le hτT) _ J (A.source_horizon Ω h0 hΩ)
+  · simp [growthProfile_pos, A.source_horizon]
   · exact growthProfile_initial (D.tail τ hτ.le hτT) _ J
   · exact physicalGrowth_of_geometry (D.tail τ hτ.le hτT) _ J
       (A.source_interval Ω h0 hΩ) (A.source_horizon Ω h0 hΩ)
@@ -87,8 +87,6 @@ theorem exists_geometry_and_growth :
 
 omit [CompleteSpace U] in
 include A in
-theorem growth_constant_pos : 0 < 560*P.horizon^10/P.epsilon := by
-  have hpos : 0 < P.horizon := zero_lt_one.trans_le A.horizon_lower
-  exact div_pos (mul_pos (by norm_num) (pow_pos hpos 10)) (epsilon_pos hτ hτT P H A)
+theorem growth_constant_pos : 0 < 560*P.horizon^10/P.epsilon := div_pos (mul_pos (by norm_num) (pow_pos (zero_lt_one.trans_le A.horizon_lower : 0 < P.horizon) 10)) (epsilon_pos hτ hτT P H A)
 
 end EulerPacketSourceGeometry.Guards

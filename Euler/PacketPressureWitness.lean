@@ -44,36 +44,33 @@ open Set MeasureTheory ContinuousLinearMap InnerProductSpace Finset EulerSmoothL
   EulerFiniteGrades
 open scoped ContDiff
 
-theorem rawGradient_component (κ : ℝ) (m : Space) (p : ScalarField) (z : Domain)
-    (i : Fin 3) :
+theorem rawGradient_component κ m p z
+    i :
     rawGradient κ m p z i =
       κ * fderiv ℝ (fun y => p (z.1,y)) z.2 (EuclideanSpace.single i 1,0) +
         fderiv ℝ (fun y => p (z.1,y)) z.2 (0,1) * m i := by
   rw [rawGradient,pressureGradient_eq_spatialDual,pressureJet_angle]
-  have h := toDual_symm_apply (𝕜 := ℝ) (x := EuclideanSpace.single i 1)
-    (y := (fderiv ℝ (fun y => p (z.1,y)) z.2).comp (inl ℝ Space ℝ))
-  have hi : ((toDual ℝ Space).symm
+  convert! congrArg (fun a => κ*a +
+    fderiv ℝ (fun y => p (z.1,y)) z.2 (0,1)*m i) (show ((toDual ℝ Space).symm
       ((fderiv ℝ (fun y => p (z.1,y)) z.2).comp (inl ℝ Space ℝ))) i =
-      fderiv ℝ (fun y => p (z.1,y)) z.2 (EuclideanSpace.single i 1,0) := by
-    simpa only [EuclideanSpace.inner_single_right,conj_trivial,one_mul,comp_apply,inl_apply] using h
-  convert! congrArg (fun a : ℝ => κ*a +
-    fderiv ℝ (fun y => p (z.1,y)) z.2 (0,1)*m i) hi using 1
+      fderiv ℝ (fun y => p (z.1,y)) z.2 (EuclideanSpace.single i 1,0) by simpa only [EuclideanSpace.inner_single_right,conj_trivial,one_mul,comp_apply,inl_apply] using (toDual_symm_apply (𝕜 := ℝ) (x := EuclideanSpace.single i 1)
+          (y := (fderiv ℝ (fun y => p (z.1,y)) z.2).comp (inl ℝ Space ℝ)))) using 1
 
-theorem rawGradient_zero (κ : ℝ) (m : Space) : rawGradient κ m 0 = 0 := by
+theorem rawGradient_zero κ m : rawGradient κ m 0 = 0 := by
   funext z
   simp [rawGradient,pressureGradient,pressureJet_zero]
 
-theorem rawGradient_add (κ : ℝ) (m : Space) (p q : ScalarField) (z : Domain)
+theorem rawGradient_add κ m p q z
     (hp : DifferentiableAt ℝ (fun y => p (z.1,y)) z.2)
     (hq : DifferentiableAt ℝ (fun y => q (z.1,y)) z.2) :
     rawGradient κ m (p+q) z = rawGradient κ m p z + rawGradient κ m q z := by
   ext i
   change rawGradient κ m (p+q) z i = rawGradient κ m p z i + rawGradient κ m q z i
-  simp only [rawGradient_component,Pi.add_apply,fderiv_fun_add hp hq,add_apply]
+  simp [rawGradient_component,Pi.add_apply,fderiv_fun_add hp hq,add_apply]
   change κ * (_+_) + (_+_) * m i = (κ*_+_*m i)+(κ*_+_*m i)
   ring
 
-theorem rawGradient_smul (κ : ℝ) (m : Space) (c : ℝ) (p : ScalarField) (z : Domain)
+theorem rawGradient_smul κ m (c : ℝ) p z
     (hp : DifferentiableAt ℝ (fun y => p (z.1,y)) z.2) :
     rawGradient κ m (c • p) z = c • rawGradient κ m p z := by
   ext i
@@ -82,22 +79,21 @@ theorem rawGradient_smul (κ : ℝ) (m : Space) (c : ℝ) (p : ScalarField) (z :
   change κ*(c*_) + (c*_)*m i = c*(κ*_+_*m i)
   ring
 
-theorem rawGradient_sum {ι : Type*} (κ : ℝ) (m : Space) (s : Finset ι)
-    (p : ι → ScalarField) (z : Domain)
+theorem rawGradient_sum {ι} κ m s
+    (p : ι → ScalarField) z
     (hp : ∀ i ∈ s, DifferentiableAt ℝ (fun y => p i (z.1,y)) z.2) :
     rawGradient κ m (∑ i ∈ s, p i) z = ∑ i ∈ s, rawGradient κ m (p i) z := by
-  classical
   ext j
-  simp only [WithLp.ofLp_sum,Finset.sum_apply,rawGradient_component,
+  simp [WithLp.ofLp_sum,Finset.sum_apply,rawGradient_component,
     fderiv_fun_sum hp,_root_.sum_apply]
   change κ*(∑ i ∈ s, _) + (∑ i ∈ s, _)*m j =
     ∑ i ∈ s, (κ*_+_*m j)
-  rw [Finset.mul_sum,Finset.sum_mul,← Finset.sum_add_distrib]
+  rw [mul_sum,sum_mul,← sum_add_distrib]
 
 structure GradientWitness (P T κ : ℝ) [Fact (0 < P)] (m : Space) (p : ScalarField) where
   smooth : ∀ t : Icc (0 : ℝ) T, ContDiff ℝ ∞ (fun y => p (t,y))
   field : Field P T (rawGradient κ m p)
-  gradient_mem : ∀ t : Icc (0 : ℝ) T, field.path t ∈ gradientSpace P κ m
+  gradient_mem : ∀ t, field.path t ∈ gradientSpace P κ m
 
 namespace GradientWitness
 
@@ -131,7 +127,7 @@ def finsetSum {ι : Type*} (s : Finset ι) (p : ι → ScalarField)
     (G : ∀ i, GradientWitness P T κ m (p i)) :
     GradientWitness P T κ m (∑ i ∈ s, p i) where
   smooth t := by
-    simpa only [Finset.sum_apply] using ContDiff.sum (fun i (_ : i ∈ s) => (G i).smooth t)
+    simpa [Finset.sum_apply] using ContDiff.sum (fun i (_ : i ∈ s) => (G i).smooth t)
   field := (Field.finsetSum s (fun i => rawGradient κ m (p i)) (fun i => (G i).field)).congr
     (fun t x θ => by
       rw [rawGradient_sum κ m s p (t,(x,θ))
@@ -154,7 +150,7 @@ def assembleFamily (N : ℕ) (p q : ℕ → ScalarField)
     (G : ∀ i, i ≤ N → GradientWitness P T κ m (p i))
     (H : ∀ i, i ≤ N → GradientWitness P T κ m (q i)) :
     (n : ℕ) → GradientWitness P T κ m (assemble N p q n)
-  | 0 => (truncateFamily N p G 0).congr (by simp only [assemble,shiftUp,add_zero])
+  | 0 => (truncateFamily N p G 0).congr (by simp [assemble,shiftUp,add_zero])
   | n+1 => (truncateFamily N p G (n+1)).add (truncateFamily N q H n)
 
 def evaluateFamily (N : ℕ) (r : ℝ) (p : ℕ → ScalarField)
@@ -162,10 +158,10 @@ def evaluateFamily (N : ℕ) (r : ℝ) (p : ℕ → ScalarField)
     GradientWitness P T κ m (fieldSum N r p) :=
   (finsetSum (range (N+1)) (fun i => r^i • p i) (fun i => (G i).smul (r^i))).congr (by
     funext z
-    simp only [fieldSum,evaluate,Finset.sum_apply,Pi.smul_apply])
+    simp [fieldSum,evaluate,Finset.sum_apply,Pi.smul_apply])
 
 def compact (p : ScalarField) (q : C(Icc (0 : ℝ) T,CylinderL2 P ℝ))
-    (hq : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a q))
+    (hq : ContDiff ℝ ∞ (fun a => pathTranslate P a q))
     (he : ∀ (t : Icc (0 : ℝ) T) x θ,
       p (t,(x,θ)) = scalarPointField P q hq t (x,(θ : AddCircle P)))
     (S : Set Space) (hS : IsCompact S)
@@ -195,11 +191,11 @@ def pressureField (G : GradientWitness P D.T k⁻¹ D.m₀ p) :
       k^2 • ((pressureJet p (t,(x,θ))).2 angleDirection • D.m₀) =
       k^2 • (k⁻¹ • pressureGradient p (t,(x,θ)) +
         (pressureJet p (t,(x,θ))).2 angleDirection • D.m₀)
-    simp only [smul_add,smul_smul]
+    simp [smul_add,smul_smul]
     rw [show k^2*k⁻¹ = k by field_simp [hk]])
 
 theorem pressureField_mem (G : GradientWitness P D.T k⁻¹ D.m₀ p)
-    (t : Icc (0 : ℝ) D.T) :
+    t :
     (pressureField D k hk G).path t ∈ gradientSpace P k⁻¹ D.m₀ :=
   (gradientSpace P k⁻¹ D.m₀).smul_mem (k^2) (G.gradient_mem t)
 

@@ -60,22 +60,15 @@ theorem pathLp_ae (T : ℝ) (hT : 0 ≤ T) (f : C(Icc (0 : ℝ) T, E)) :
 /-- The continuous-path inclusion obeys the actual finite-time L² norm bound. -/
 theorem pathLp_bound (T : ℝ) (hT : 0 ≤ T) (f : C(Icc (0 : ℝ) T, E)) :
     ‖pathLp T hT f‖ ≤ (measureUnivNNReal (timeMeasure T) : ℝ) ^ (1/2 : ℝ) * ‖f‖ := by
-  have hh : ‖pathLp T hT f‖ ≤ (measureUnivNNReal (timeMeasure T) : ℝ) ^ (ENNReal.toReal 2)⁻¹ * ‖f‖ := by
-    apply Lp.norm_le_of_ae_bound (norm_nonneg f)
-    filter_upwards [pathLp_ae T hT f] with t ht
-    rw [ht]
-    exact extendPath_norm_le T hT f t
-  simpa using hh
+  simpa using (show ‖pathLp T hT f‖ ≤ (measureUnivNNReal (timeMeasure T) : ℝ) ^ (ENNReal.toReal 2)⁻¹ * ‖f‖ by
+      apply Lp.norm_le_of_ae_bound (norm_nonneg f)
+      filter_upwards [pathLp_ae T hT f] with t ht
+      rw [ht]
+      exact extendPath_norm_le T hT f t)
 
 /-- The actual path embedding preserves subtraction. -/
 theorem pathLp_sub (T : ℝ) (hT : 0 ≤ T) (f g : C(Icc (0 : ℝ) T, E)) :
-    pathLp T hT (f-g) = pathLp T hT f - pathLp T hT g := by
-  apply Lp.ext
-  filter_upwards [pathLp_ae T hT (f-g), pathLp_ae T hT f, pathLp_ae T hT g,
-    Lp.coeFn_sub (pathLp T hT f) (pathLp T hT g)] with t h1 h2 h3 h4
-  simp only [Pi.sub_apply] at h4
-  rw [h1, h4, h2, h3]
-  rfl
+    pathLp T hT (f-g) = pathLp T hT f - pathLp T hT g := by aesop
 
 /-- Uniform convergence of actual continuous paths implies convergence in actual L² time. -/
 theorem pathLp_tendsto (T : ℝ) (hT : 0 ≤ T) (f : ℕ → C(Icc (0 : ℝ) T, E))
@@ -84,12 +77,11 @@ theorem pathLp_tendsto (T : ℝ) (hT : 0 ≤ T) (f : ℕ → C(Icc (0 : ℝ) T, 
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have hn := (h.sub_const g).norm
   simp only [sub_self, norm_zero] at hn
-  have hb : ∀ n, ‖pathLp T hT (f n) - pathLp T hT g‖ ≤
-      (measureUnivNNReal (timeMeasure T) : ℝ) ^ (1/2 : ℝ) * ‖f n-g‖ := by
-    intro n
-    rw [← pathLp_sub]
-    exact pathLp_bound T hT _
-  apply squeeze_zero (fun _ => norm_nonneg _) hb
+  apply squeeze_zero (fun _ => norm_nonneg _) (show ∀ n, ‖pathLp T hT (f n) - pathLp T hT g‖ ≤
+      (measureUnivNNReal (timeMeasure T) : ℝ) ^ (1/2 : ℝ) * ‖f n-g‖ by
+      intro n
+      rw [← pathLp_sub]
+      exact pathLp_bound T hT _)
   simpa only [mul_zero] using hn.const_mul ((measureUnivNNReal (timeMeasure T) : ℝ) ^ (1/2 : ℝ))
 
 /-- The actual Bochner L² norm squared is the integral of the squared pointwise norm, also for Banach targets. -/
@@ -105,11 +97,10 @@ theorem norm_sq_eq_integral (T : ℝ) (f : TimeLp T E) :
 theorem pathLp_norm_sq (T : ℝ) (hT : 0 ≤ T) (f : C(Icc (0 : ℝ) T, E)) :
     ‖pathLp T hT f‖^2 = ∫ t in (0 : ℝ)..T, ‖extendPath T hT f t‖^2 := by
   rw [norm_sq_eq_integral]
-  have he : (∫ t, ‖pathLp T hT f t‖^2 ∂timeMeasure T) =
-      ∫ t in Icc 0 T, ‖extendPath T hT f t‖^2 := by
-    apply integral_congr_ae
-    filter_upwards [pathLp_ae T hT f] with t ht
-    rw [ht]
-  rw [he, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT]
+  rw [(show (∫ t, ‖pathLp T hT f t‖^2 ∂timeMeasure T) =
+      ∫ t in Icc 0 T, ‖extendPath T hT f t‖^2 by
+      apply integral_congr_ae
+      filter_upwards [pathLp_ae T hT f] with t ht
+      rw [ht]), integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT]
 
 end EulerTimeLp

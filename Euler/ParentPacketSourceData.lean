@@ -46,9 +46,9 @@ structure LowBounds (G : Parent) where
   r_nonneg : 0 ≤ r
   r_le_quarter : r ≤ 1/4
   K_nonneg : 0 ≤ K
-  exterior_lower : ∀ x, r ≤ ‖G.ell • x‖ → ∀ v : Space,
+  exterior_lower : ∀ x, r ≤ ‖G.ell • x‖ → ∀ v,
     -Be*‖v‖^2 ≤ ⟪G.initialStrain.field x v,v⟫_ℝ
-  core_lower : ∀ x, ‖G.ell • x‖ < r → ∀ v : Space,
+  core_lower : ∀ x, ‖G.ell • x‖ < r → ∀ v,
     -Bc*‖v‖^2 ≤ ⟪G.initialStrain.field x v,v⟫_ℝ
   curvature_upper : ∀ t x v, ⟪G.curvature.field t x v,v⟫_ℝ ≤ K*‖v‖^2
   small : K*(G.T^2/2)+Be*G.T+boundaryLocalizationC2*Bc*r^3*G.T ≤ 1/2
@@ -57,16 +57,16 @@ namespace Parent
 
 variable (G : Parent)
 
-theorem frame_within (t : ℝ) (ht : t ∈ Icc (0 : ℝ) G.T) (x : Space) :
-    HasDerivWithinAt (fun s => extendPath G.T G.T_pos.le G.frame.field s x)
+theorem frame_within t (ht : t ∈ Icc (0 : ℝ) G.T) x :
+    HasDerivWithinAt (extendPath G.T G.T_pos.le G.frame.field · x)
       (extendPath G.T G.T_pos.le G.first.field t x) (Icc (0 : ℝ) G.T) t := by
-  simpa only [extendPath,SmoothTimeField.realField,projIcc_of_mem G.T_pos.le ht]
+  simpa [extendPath,SmoothTimeField.realField,projIcc_of_mem G.T_pos.le ht]
     using G.frame_time ⟨t,ht⟩ x
 
-theorem first_within (t : ℝ) (ht : t ∈ Icc (0 : ℝ) G.T) (x : Space) :
-    HasDerivWithinAt (fun s => extendPath G.T G.T_pos.le G.first.field s x)
+theorem first_within t (ht : t ∈ Icc (0 : ℝ) G.T) x :
+    HasDerivWithinAt (extendPath G.T G.T_pos.le G.first.field · x)
       (extendPath G.T G.T_pos.le G.second.field t x) (Icc (0 : ℝ) G.T) t := by
-  simpa only [extendPath,SmoothTimeField.realField,projIcc_of_mem G.T_pos.le ht]
+  simpa [extendPath,SmoothTimeField.realField,projIcc_of_mem G.T_pos.le ht]
     using G.first_time ⟨t,ht⟩ x
 
 def meanData (H : LowBounds G) : EulerMeanPacketProvider.Data where
@@ -127,15 +127,15 @@ def transverseData : EulerTransversePacketProvider.Data U where
   frame_time := G.frame_within
   strain_equation := G.strain_equation
 
-theorem sourceAgreement (H : LowBounds G) :
+theorem sourceAgreement H :
     EulerPacketCylinderField.SourceCoefficientAgreement (G.meanData H) (G.transverseData m hm R S hS) where
   inverse t x := by
     change G.inverse.field t x = G.inverse.field ((G.transverseData m hm R S hS).clamp t) x
-    exact congrArg (fun s => G.inverse.field s x)
+    exact congrArg (G.inverse.field · x)
       ((G.transverseData m hm R S hS).clamp_coe t).symm
   strain t x := by
     change G.strain.field t x = G.strain.field ((G.transverseData m hm R S hS).clamp t) x
-    exact congrArg (fun s => G.strain.field s x)
+    exact congrArg (G.strain.field · x)
       ((G.transverseData m hm R S hS).clamp_coe t).symm
 
 theorem history_small (H : LowBounds G) : H.K*(G.T^2/2) ≤ 1/2 := by

@@ -37,23 +37,23 @@ open MeasureTheory Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit Eu
 open scoped NNReal ContDiff
 
 /-- True spatial coefficient bounds become bounds for the conjugated operator path. -/
-theorem translatedPath_bound (T : ℝ)
+theorem translatedPath_bound T
     (F : SmoothCoefficientPath (Icc (0 : ℝ) T) (Space →L[ℝ] Space))
-    (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C)
+    R C (hR : 0 ≤ R) (hC : 0 ≤ C)
     (hbound : ∀ n t x, ‖iteratedFDeriv ℝ n (F.field t : Space → Space →L[ℝ] Space) x‖ ≤ C*majorant R 0 n)
-    (n : ℕ) (a : Space) :
-    ‖iteratedFDeriv ℝ n (fun b : Space => translatePath T b (operatorPath T F.field)) a‖ ≤ C*majorant R 0 n := by
-  simpa only [translatePath_operatorPath] using
+    n a :
+    ‖iteratedFDeriv ℝ n (fun b => translatePath T b (operatorPath T F.field)) a‖ ≤ C*majorant R 0 n := by
+  simpa [translatePath_operatorPath] using
     norm_iteratedFDeriv_operatorPathTranslation_le T F n (C*majorant R 0 n)
       (mul_nonneg hC (majorant_nonneg R hR 0 n)) (hbound n) a
 
 /-- The initial matrix multiplier has the same literal spatial derivative bounds. -/
 theorem translatedMultiplier_bound
-    (M0 : BoundedSmoothField (Space →L[ℝ] Space)) (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C)
+    (M0 : BoundedSmoothField (Space →L[ℝ] Space)) R C (hR : 0 ≤ R) (hC : 0 ≤ C)
     (hbound : ∀ n x, ‖iteratedFDeriv ℝ n (M0.field : Space → Space →L[ℝ] Space) x‖ ≤ C*majorant R 0 n)
-    (n : ℕ) (a : Space) :
-    ‖iteratedFDeriv ℝ n (fun b : Space => translateOperator b (multiplier M0.field)) a‖ ≤ C*majorant R 0 n := by
-  simpa only [translateOperator_multiplier] using
+    n a :
+    ‖iteratedFDeriv ℝ n (fun b => translateOperator b (multiplier M0.field)) a‖ ≤ C*majorant R 0 n := by
+  simpa [translateOperator_multiplier] using
     norm_iteratedFDeriv_multiplierTranslation_le M0 n (C*majorant R 0 n)
       (mul_nonneg hC (majorant_nonneg R hR 0 n)) (hbound n) a
 
@@ -62,10 +62,10 @@ variable (T : ℝ) (hT : 0 ≤ T) (ℓ : ℝ) (hℓ : 0 < ℓ) (hℓ1 : ℓ ≤ 
   (M0 : BoundedSmoothField (Space →L[ℝ] Space)) (FInv : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
   (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
   (hL : boundaryLocalizationC1*Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
-  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
+  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
+  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
   (hInv : ∀ (t : Icc (0 : ℝ) T) (x : L2), FInv t (operatorPath T F.field t x) = x)
-  (hF : ∀ t : Icc (0 : ℝ) T,
+  (hF : ∀ t,
     HasDerivWithinAt (EulerVolterraConvolution.extendPath T hT (operatorPath T F.field))
       (operatorPath T F₁.field t) (Icc (0 : ℝ) T) t)
   (K : ℝ) (hK : 0 ≤ K)

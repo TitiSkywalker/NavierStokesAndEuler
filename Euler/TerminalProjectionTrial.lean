@@ -91,12 +91,11 @@ theorem trialFrame_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
     HasDerivWithinAt (extendPath T hT (trialFrame T L P))
       (trialFrameDerivative T L P P₁ t) (Icc (0 : ℝ) T) t := by
   have hs := (ramp_hasDerivAt T L t).hasDerivWithinAt.smul (hd t)
-  have hs' : HasDerivWithinAt (fun s => ramp T L s • extendPath T hT P s)
-      (trialFrameDerivative T L P P₁ t) (Icc (0 : ℝ) T) t := by
-    convert! hs using 1
-    simp only [trialFrameDerivative, ContinuousMap.coe_mk,
-      extendPath, projIcc_of_mem hT t.property, add_comm]
-  apply hs'.congr_of_mem _ t.property
+  apply (show HasDerivWithinAt (fun s => ramp T L s • extendPath T hT P s)
+      (trialFrameDerivative T L P P₁ t) (Icc (0 : ℝ) T) t by
+      convert! hs using 1
+      simp only [trialFrameDerivative, ContinuousMap.coe_mk,
+        extendPath, projIcc_of_mem hT t.property, add_comm]).congr_of_mem _ t.property
   intro s hs
   simp only [extendPath, projIcc_of_mem hT hs, trialFrame, ContinuousMap.coe_mk]
 
@@ -107,20 +106,18 @@ theorem trialDerivative_realizes (Y : U) :
     ∀ᵐ t ∂timeMeasure T,
       HasDerivAt (fun s => extendPath T hT (trialFrame T L P) s Y)
         (trialDerivative T hT L P P₁ Y t) t := by
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T := by
-    change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
-    rw [← restrict_Ioo_eq_restrict_Icc]
-    exact ae_restrict_mem measurableSet_Ioo
-  filter_upwards [hmem, pathLp_ae T hT
+  filter_upwards [(show ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T by
+      change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
+      rw [← restrict_Ioo_eq_restrict_Icc]
+      exact ae_restrict_mem measurableSet_Ioo), pathLp_ae T hT
     (operatorEvaluation T (trialFrameDerivative T L P P₁) Y)] with t ht hu
   change trialDerivative T hT L P P₁ Y t =
     extendPath T hT (operatorEvaluation T (trialFrameDerivative T L P P₁) Y) t at hu
   rw [hu]
-  have hg := (trialFrame_hasDerivWithinAt T hT L P P₁ hd
-    ⟨t, ht.1.le, ht.2.le⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
   simpa only [extendPath, projIcc_of_mem hT ⟨ht.1.le, ht.2.le⟩,
     operatorEvaluation_apply, map_zero, add_zero] using
-      hg.clm_apply (hasDerivAt_const t Y)
+      ((trialFrame_hasDerivWithinAt T hT L P P₁ hd
+          ⟨t, ht.1.le, ht.2.le⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2)).clm_apply (hasDerivAt_const t Y)
 
 include hd in
 /-- Integrating the constructed L² derivative gives the prescribed trial at every time. -/
@@ -133,14 +130,11 @@ theorem initialPrimitive_trialDerivative (Y : U) (t : Icc (0 : ℝ) T) :
         (trialFrameDerivative T L P P₁) (trialFrame_hasDerivWithinAt T hT L P P₁ hd))
       ((LipschitzWith.const Y).lipschitzOnWith.absolutelyContinuousOnInterval)
   have hηd := trialDerivative_realizes T hT L P P₁ hd Y
-  have he := eq_primitive_add_terminal T hT (trialDerivative T hT L P P₁ Y) η hη hηd t t.property
-  have he0 := eq_primitive_add_terminal T hT (trialDerivative T hT L P P₁ Y) η hη hηd 0 ⟨le_rfl, hT⟩
-  have hz : η 0 = 0 := by
-    simp only [η, extendPath, projIcc_of_mem hT ⟨le_rfl, hT⟩,
-      trialFrame, ContinuousMap.coe_mk, ramp_initial, zero_smul, zero_apply]
   change realPrimitive T (trialDerivative T hT L P P₁ Y) t -
     realPrimitive T (trialDerivative T hT L P P₁ Y) 0 = _
-  rw [(eq_sub_iff_add_eq.mpr he.symm), (eq_sub_iff_add_eq.mpr he0.symm), hz]
+  rw [(eq_sub_iff_add_eq.2 (eq_primitive_add_terminal T hT (trialDerivative T hT L P P₁ Y) η hη hηd t t.property).symm), (eq_sub_iff_add_eq.2 (eq_primitive_add_terminal T hT (trialDerivative T hT L P P₁ Y) η hη hηd 0 ⟨le_rfl, hT⟩).symm), (show η 0 = 0 by
+      simp only [η, extendPath, projIcc_of_mem hT ⟨le_rfl, hT⟩,
+        trialFrame, ContinuousMap.coe_mk, ramp_initial, zero_smul, zero_apply])]
   simp only [zero_sub, sub_neg_eq_add, sub_add_cancel]
   simp only [η, extendPath, projIcc_of_mem hT t.property, trialFrame,
     ContinuousMap.coe_mk, smul_apply]
@@ -156,8 +150,7 @@ theorem initialPrimitiveTimeLp_trialDerivative (Y : U) :
 
 omit [CompleteSpace E] [InnerProductSpace ℝ E] in
 theorem norm_add_sq_le (a b : E) : ‖a + b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
-  have hs := pow_le_pow_left₀ (norm_nonneg (a + b)) (norm_add_le a b) 2
-  linarith only [hs, sq_nonneg (‖a‖ - ‖b‖)]
+  linarith only [(pow_le_pow_left₀ (norm_nonneg (a + b)) (norm_add_le a b) 2), sq_nonneg (‖a‖ - ‖b‖)]
 
 omit [CompleteSpace E] in
 theorem trialFrameDerivative_apply_sq_le (M : ℝ) (_hM : 0 ≤ M)
@@ -227,20 +220,18 @@ theorem trialDisplacement_norm_sq_le (hL : 0 < L) (hLT : 1 ≤ L * T)
     ‖initialPrimitiveTimeLp T hT (trialDerivative T hT L P P₁ Y)‖ ^ 2 ≤
       (2 / L) * ‖Y‖ ^ 2 := by
   rw [initialPrimitiveTimeLp_trialDerivative T hT L P P₁ hd, pathLp_norm_sq]
-  have hv := ((ramp_continuous T L).pow 2).intervalIntegrable (μ := volume) 0 T
   have hi := intervalIntegral.integral_mono_on (μ := volume) hT
     (((extendPath_continuous T hT (operatorEvaluation T (trialFrame T L P) Y)).norm.pow 2).intervalIntegrable 0 T)
-    (hv.mul_const (‖Y‖ ^ 2)) (fun s hs => by
+    ((((ramp_continuous T L).pow 2).intervalIntegrable (μ := volume) 0 T).mul_const (‖Y‖ ^ 2)) (fun s hs => by
       change ‖extendPath T hT (operatorEvaluation T (trialFrame T L P) Y) s‖ ^ 2 ≤
         ramp T L s ^ 2 * ‖Y‖ ^ 2
       simp only [extendPath, projIcc_of_mem hT hs, operatorEvaluation_apply,
         trialFrame, ContinuousMap.coe_mk, smul_apply, norm_smul, Real.norm_eq_abs,
         mul_pow, sq_abs]
-      have hp : ‖P ⟨s, hs⟩ Y‖ ≤ ‖Y‖ := by
-        simpa only [one_mul] using (P ⟨s, hs⟩).le_opNorm Y |>.trans
-          (mul_le_mul_of_nonneg_right (hP ⟨s, hs⟩) (norm_nonneg Y))
       exact mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (norm_nonneg _) hp 2) (sq_nonneg _))
+        (pow_le_pow_left₀ (norm_nonneg _) (show ‖P ⟨s, hs⟩ Y‖ ≤ ‖Y‖ by
+            simpa only [one_mul] using (P ⟨s, hs⟩).le_opNorm Y |>.trans
+              (mul_le_mul_of_nonneg_right (hP ⟨s, hs⟩) (norm_nonneg Y))) 2) (sq_nonneg _))
   change (∫ s in 0..T, ‖extendPath T hT
     (operatorEvaluation T (trialFrame T L P) Y) s‖ ^ 2) ≤
       ∫ s in 0..T, ramp T L s ^ 2 * ‖Y‖ ^ 2 at hi

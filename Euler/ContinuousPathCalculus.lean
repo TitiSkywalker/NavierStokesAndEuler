@@ -48,13 +48,13 @@ local instance : NormedSpace ℝ (C(K,E) →L[ℝ] C(K,F)) := inferInstance
 def coefficientLinear : C(K,E →L[ℝ] F) →ₗ[ℝ] (C(K,E) →L[ℝ] C(K,F)) where
   toFun := multiplier
   map_add' A B := by
-    apply ContinuousLinearMap.ext
+    apply ext
     intro p
     apply ContinuousMap.ext
     intro t
     rfl
   map_smul' r A := by
-    apply ContinuousLinearMap.ext
+    apply ext
     intro p
     apply ContinuousMap.ext
     intro t
@@ -66,7 +66,7 @@ def coefficientMap : C(K,E →L[ℝ] F) →L[ℝ] (C(K,E) →L[ℝ] C(K,F)) wher
   cont := AddMonoidHomClass.continuous_of_bound (coefficientLinear (K := K) (E := E) (F := F))
     1 (fun A => by
       change ‖multiplier A‖ ≤ (1 : ℝ)*‖A‖
-      simpa only [one_mul] using multiplier_norm A)
+      simpa [one_mul] using multiplier_norm A)
 
 @[simp] theorem coefficientMap_apply (A : C(K,E →L[ℝ] F)) : coefficientMap A = multiplier A := rfl
 
@@ -74,39 +74,39 @@ def coefficientMap : C(K,E →L[ℝ] F) →L[ℝ] (C(K,E) →L[ℝ] C(K,F)) wher
 theorem coefficientMap_norm : ‖coefficientMap (K := K) (E := E) (F := F)‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro A
-  simpa only [coefficientMap_apply, one_mul] using multiplier_norm A
+  simpa [coefficientMap_apply, one_mul] using multiplier_norm A
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- Genuine parameter regularity of the continuous multiplier. -/
-theorem contDiff_multiplier (A : P → C(K,E →L[ℝ] F)) {n : ℕ∞ω} (hA : ContDiff ℝ n A) :
+theorem contDiff_multiplier (A : P → C(K,E →L[ℝ] F)) {n} (hA : ContDiff ℝ n A) :
     ContDiff ℝ n (fun x => multiplier (A x)) := by
   change ContDiff ℝ n ((coefficientMap (K := K) (E := E) (F := F)) ∘ A)
   exact ContDiff.comp (g := coefficientMap (K := K) (E := E) (F := F)) (f := A)
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
+    (contDiff (𝕜 := ℝ) (n := n)
       (E := C(K,E →L[ℝ] F)) (F := C(K,E) →L[ℝ] C(K,F)) coefficientMap) hA
 
 /-- Actual derivative estimates of the continuous multiplier have no amplitude loss. -/
 theorem multiplier_bound (A : P → C(K,E →L[ℝ] F)) (hA : ContDiff ℝ ∞ A)
-    (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (d : ℕ)
-    (hb : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C*majorant R d n) (n : ℕ) (x : P) :
+    R C (hR : 0 ≤ R) (hC : 0 ≤ C) d
+    (hb : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C*majorant R d n) n x :
     ‖iteratedFDeriv ℝ n (fun y => multiplier (A y)) x‖ ≤ C*majorant R d n :=
   contraction_bound (coefficientMap (K := K) (E := E) (F := F)) coefficientMap_norm
     A hA R C hR hC d hb n x
 
 /-- Pointwise application to a continuous path is genuinely smooth. -/
-theorem contDiff_apply (A : P → C(K,E →L[ℝ] F)) (f : P → C(K,E))
-    {n : ℕ∞ω} (hA : ContDiff ℝ n A) (hf : ContDiff ℝ n f) :
+theorem contDiff_apply (A : P → C(K,E →L[ℝ] F)) f
+    {n} (hA : ContDiff ℝ n A) (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => multiplier (A x) (f x)) :=
   (contDiff_multiplier A hA).clm_apply hf
 
 /-- The actual pointwise product obeys the fixed factorial product estimate. -/
-theorem apply_bound (A : P → C(K,E →L[ℝ] F)) (f : P → C(K,E))
+theorem apply_bound (A : P → C(K,E →L[ℝ] F)) f
     (hA : ContDiff ℝ ∞ A) (hf : ContDiff ℝ ∞ f)
-    (R C D : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) (c d : ℕ)
+    R C D (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) c d
     (hA_bound : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C*majorant R c n)
     (hf_bound : ∀ n x, ‖iteratedFDeriv ℝ n f x‖ ≤ D*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     ‖iteratedFDeriv ℝ n (fun y => multiplier (A y) (f y)) x‖ ≤
       (3*C*D)*majorant R (c+d) n :=
   clm_apply_bound (fun y => multiplier (A y)) f (contDiff_multiplier A hA) hf

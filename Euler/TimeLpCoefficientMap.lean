@@ -41,35 +41,16 @@ variable (T : ℝ) (hT : 0 ≤ T)
 
 /-- The genuine multiplier is additive in the coefficient. -/
 theorem timeMultiplier_add (A B : C(Icc (0 : ℝ) T, E →L[ℝ] F)) :
-    timeMultiplier T hT (A+B) = timeMultiplier T hT A + timeMultiplier T hT B := by
-  apply ContinuousLinearMap.ext
-  intro u
-  apply Lp.ext
-  filter_upwards [timeMultiplier_ae T hT (A+B) u,
-    timeMultiplier_ae T hT A u, timeMultiplier_ae T hT B u,
-    Lp.coeFn_add (timeMultiplier T hT A u) (timeMultiplier T hT B u)] with t hAB hA hB hs
-  change (timeMultiplier T hT (A+B) u) t = (timeMultiplier T hT A u + timeMultiplier T hT B u) t
-  rw [hAB, hs]
-  simp only [Pi.add_apply, hA, hB]
-  rfl
+    timeMultiplier T hT (A+B) = timeMultiplier T hT A + timeMultiplier T hT B := by aesop
 
 /-- The genuine multiplier is homogeneous in the coefficient. -/
 theorem timeMultiplier_smul (r : ℝ) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F)) :
-    timeMultiplier T hT (r • A) = r • timeMultiplier T hT A := by
-  apply ContinuousLinearMap.ext
-  intro u
-  apply Lp.ext
-  filter_upwards [timeMultiplier_ae T hT (r • A) u,
-    timeMultiplier_ae T hT A u, Lp.coeFn_smul r (timeMultiplier T hT A u)] with t hr hA hs
-  change (timeMultiplier T hT (r • A) u) t = (r • timeMultiplier T hT A u) t
-  rw [hr, hs]
-  simp only [Pi.smul_apply, hA]
-  rfl
+    timeMultiplier T hT (r • A) = r • timeMultiplier T hT A := by aesop
 
 /-- The operator norm is bounded by the actual uniform coefficient norm. -/
 theorem timeMultiplier_norm (A : C(Icc (0 : ℝ) T, E →L[ℝ] F)) :
     ‖timeMultiplier T hT A‖ ≤ ‖A‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) (timeApply_bound T hT A)
+  opNorm_le_bound _ (norm_nonneg A) (timeApply_bound T hT A)
 
 /-- The actual bounded linear coefficient-to-Bochner-multiplier map. -/
 def coefficientLinear : C(Icc (0 : ℝ) T, E →L[ℝ] F) →ₗ[ℝ] (TimeLp T E →L[ℝ] TimeLp T F) where
@@ -82,25 +63,24 @@ def coefficientMap : C(Icc (0 : ℝ) T, E →L[ℝ] F) →L[ℝ] (TimeLp T E →
   toLinearMap := coefficientLinear T hT
   cont := AddMonoidHomClass.continuous_of_bound (coefficientLinear T hT) 1 (fun A => by
     change ‖timeMultiplier T hT A‖ ≤ (1 : ℝ) * ‖A‖
-    simpa only [one_mul] using timeMultiplier_norm (E := E) (F := F) T hT A)
+    simpa [one_mul] using timeMultiplier_norm (E := E) (F := F) T hT A)
 
 /-- Every order of actual coefficient regularity passes to operator norm regularity. -/
-theorem contDiff_timeMultiplier {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    (A : P → C(Icc (0 : ℝ) T, E →L[ℝ] F)) {n : ℕ∞ω} (hA : ContDiff ℝ n A) :
+theorem contDiff_timeMultiplier {P} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    (A : P → C(Icc (0 : ℝ) T, E →L[ℝ] F)) {n} (hA : ContDiff ℝ n A) :
     ContDiff ℝ n (fun x => timeMultiplier T hT (A x)) := by
   change ContDiff ℝ n ((coefficientMap T hT) ∘ A)
   exact ContDiff.comp
     (g := coefficientMap (E := E) (F := F) T hT) (f := A)
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
+    (contDiff (𝕜 := ℝ) (n := n)
       (E := C(Icc (0 : ℝ) T, E →L[ℝ] F)) (F := TimeLp T E →L[ℝ] TimeLp T F)
       (coefficientMap (E := E) (F := F) T hT)) hA
 
 /-- Arbitrary-order parameter regularity of the genuine H¹ frame transport. -/
-theorem contDiff_productDerivative {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    (A B : P → C(Icc (0 : ℝ) T, E →L[ℝ] F)) {n : ℕ∞ω}
+theorem contDiff_productDerivative {P} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    (A B : P → C(Icc (0 : ℝ) T, E →L[ℝ] F)) {n}
     (hA : ContDiff ℝ n A) (hB : ContDiff ℝ n B) :
-    ContDiff ℝ n (fun x => productDerivative T hT (A x) (B x)) := by
-  exact ((contDiff_timeMultiplier T hT B hB).clm_comp contDiff_const).add
+    ContDiff ℝ n (fun x => productDerivative T hT (A x) (B x)) := ((contDiff_timeMultiplier T hT B hB).clm_comp contDiff_const).add
     (contDiff_timeMultiplier T hT A hA)
 
 end EulerTimeLpCoefficientMap

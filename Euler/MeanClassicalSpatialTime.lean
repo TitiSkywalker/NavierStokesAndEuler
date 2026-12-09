@@ -51,9 +51,9 @@ variable {T : ℝ} {hT : 0 ≤ T}
 at every time, including within-interval endpoint derivatives. -/
 theorem continuousVelocity_hasDerivWithinAt (hTpos : 0 < T)
     (hf : (f : ℝ → L2) =ᵐ[timeMeasure T] extendPath T hT fC)
-    (hFTime : ∀ t : Icc (0 : ℝ) T,
+    (hFTime : ∀ t,
       HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     HasDerivWithinAt (extendPath T hT s.continuousVelocity)
       (s.classicalPhysicalDerivative c hc hLower fC t) (Icc (0 : ℝ) T) t := by
   apply (s.physical_hasDerivWithinAt c hc hLower fC hf hFTime t).congr_of_mem _ t.property

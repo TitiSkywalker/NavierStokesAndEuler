@@ -19,6 +19,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+open Real
 
 @[expose] public section
 
@@ -31,22 +32,13 @@ namespace EulerWholeSpaceGaussian
 open MeasureTheory InnerProductSpace EulerSmoothLimit Filter Set
 open scoped ContDiff ENNReal RealInnerProductSpace Topology
 
-theorem normalization_sq {c : ℝ} (hc : 0 < c) :
+theorem normalization_sq {c} (hc : 0 < c) :
     normalization (c^2) = (c^3)⁻¹*normalization 1 := by
   unfold normalization
-  rw [mul_one, Real.mul_rpow Real.pi_pos.le (sq_nonneg c)]
-  have h : (c^2)^(-(3:ℝ)/2) = (c^3)⁻¹ := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]
-    norm_num [Real.rpow_neg, Real.rpow_natCast]
-  rw [h, mul_comm]
-
-theorem kernel_sq_smul {c : ℝ} (hc : 0 < c) (y : Space) :
-    kernel (c^2) (c • y) = (c^3)⁻¹*kernel 1 y := by
-  unfold kernel
-  rw [normalization_sq hc, norm_smul, Real.norm_of_nonneg hc.le, mul_pow]
-  have he : -(c^2)⁻¹*(c^2*‖y‖^2) = -(1:ℝ)⁻¹*‖y‖^2 := by field_simp
-  rw [he]
-  ring
+  rw [mul_one, mul_rpow pi_pos.le (sq_nonneg c)]
+  rw [(show (c^2)^(-(3:ℝ)/2) = (c^3)⁻¹ by
+      rw [← rpow_natCast, ← rpow_mul hc.le]
+      norm_num [rpow_neg, rpow_natCast]), mul_comm]
 
 section Averaging
 
@@ -54,41 +46,41 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- This formula continues the actual heat average to t=0 by dilation. -/
 def scaledAverage (t : ℝ) (f : Space → V) (x : Space) : V :=
-  ∫ y : Space, kernel 1 y • f (x+Real.sqrt t • y)
+  ∫ y, kernel 1 y • f (x+sqrt t • y)
 
-theorem scaledAverage_eq {t : ℝ} (ht : 0 < t) (f : Space → V) (x : Space) :
+theorem scaledAverage_eq {t} (ht : 0 < t) (f : Space → V) x :
     scaledAverage t f x = average t f x := by
-  have hc : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht
-  have he (y : Space) : kernel t (Real.sqrt t • y) =
-      (Real.sqrt t ^ 3)⁻¹*kernel 1 y := by
-    simpa only [Real.sq_sqrt ht.le] using kernel_sq_smul hc y
+  have hc : 0 < sqrt t := sqrt_pos.2 ht
   have h := Measure.integral_comp_smul_of_nonneg (volume : Measure Space)
-    (fun y : Space => kernel t y • f (x+y)) (Real.sqrt t) (hR := hc.le)
-  have hdim : Module.finrank ℝ Space = 3 := by simp
-  simp only [he, mul_smul, integral_smul, hdim] at h
-  change (Real.sqrt t ^ 3)⁻¹ • scaledAverage t f x =
-    (Real.sqrt t ^ 3)⁻¹ • average t f x at h
-  exact (smul_right_injective V (inv_ne_zero (pow_ne_zero 3 hc.ne'))).eq_iff.mp h
+    (fun y => kernel t y • f (x+y)) (sqrt t) (hR := hc.le)
+  simp [(fun y ↦ show kernel t (sqrt t • y) =
+      (sqrt t ^ 3)⁻¹*kernel 1 y by
+      simpa [sq_sqrt ht.le] using (fun {c : ℝ} hc y ↦ show kernel (c^2) (c • y) = (c^3)⁻¹*kernel 1 y by
+          unfold kernel
+          rw [normalization_sq hc, norm_smul, norm_of_nonneg hc.le, mul_pow]
+          rw [(show -(c^2)⁻¹*(c^2*‖y‖^2) = -(1:ℝ)⁻¹*‖y‖^2 by field_simp)]
+          ring) hc y), mul_smul, integral_smul, (show Module.finrank ℝ Space = 3 by simp)] at h
+  change (sqrt t ^ 3)⁻¹ • scaledAverage t f x =
+    (sqrt t ^ 3)⁻¹ • average t f x at h
+  exact (smul_right_injective V (inv_ne_zero (pow_ne_zero 3 hc.ne'))).eq_iff.1 h
 
-theorem scaledAverage_zero [CompleteSpace V] (f : Space → V) (x : Space) : scaledAverage 0 f x = f x := by
-  simp only [scaledAverage, Real.sqrt_zero, zero_smul, add_zero, integral_smul_const,
-    integral_kernel (by norm_num : (0:ℝ) < 1), one_smul]
+theorem scaledAverage_zero [CompleteSpace V] (f : Space → V) x : scaledAverage 0 f x = f x := by simp [scaledAverage, sqrt_zero, zero_smul, add_zero, integral_smul_const, one_smul, integral_kernel]
 
 theorem scaledAverage_continuous (f : Space → V) (hf : Continuous f)
-    (C : ℝ) (hb : ∀ x, ‖f x‖ ≤ C) (x : Space) :
-    Continuous (fun t : ℝ => scaledAverage t f x) := by
-  apply continuous_of_dominated (bound := fun y : Space => kernel 1 y*C)
+    C (hb : ∀ x, ‖f x‖ ≤ C) x :
+    Continuous (fun t => scaledAverage t f x) := by
+  apply continuous_of_dominated (bound := fun y => kernel 1 y*C)
   · intro t
     exact ((kernel_smooth 1).continuous.smul
-      (hf.comp (show Continuous (fun y : Space => x+Real.sqrt t • y) by fun_prop))).aestronglyMeasurable
+      (hf.comp (show Continuous (fun y => x+sqrt t • y) by fun_prop))).aestronglyMeasurable
   · intro t
     exact Eventually.of_forall (fun y => by
-      rw [norm_smul, Real.norm_of_nonneg (kernel_nonneg (by norm_num) y)]
+      rw [norm_smul, norm_of_nonneg (kernel_nonneg (by norm_num) y)]
       exact mul_le_mul_of_nonneg_left (hb _) (kernel_nonneg (by norm_num) y))
   · exact (kernel_integrable (by norm_num : (0:ℝ)<1)).mul_const C
   · exact Eventually.of_forall (fun y =>
       continuous_const.smul (hf.comp
-        (show Continuous (fun t : ℝ => x+Real.sqrt t • y) by fun_prop)))
+        (show Continuous (fun t => x+sqrt t • y) by fun_prop)))
 
 end Averaging
 end EulerWholeSpaceGaussian

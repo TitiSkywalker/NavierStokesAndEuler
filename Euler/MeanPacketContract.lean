@@ -14,6 +14,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Classical
 
 @[expose] public section
 
@@ -29,21 +30,21 @@ variable (D : Data) (raw : VectorField) (h : Nonempty (Forcing D raw))
 
 include h
 
-theorem meanSolve_angle_independent (t : ℝ) (x : Space) (θ η : ℝ) :
+theorem meanSolve_angle_independent t x θ η :
     (meanSolve D raw).1 (t,(x,θ)) = (meanSolve D raw).1 (t,(x,η)) ∧
       (meanSolve D raw).2 (t,(x,θ)) = (meanSolve D raw).2 (t,(x,η)) := by
   rw [meanSolve_of_admissible D raw h]
-  exact ⟨(Classical.choice h).vector_angle_independent t x θ η,
-    (Classical.choice h).scalar_angle_independent t x θ η⟩
+  exact ⟨(choice h).vector_angle_independent t x θ η,
+    (choice h).scalar_angle_independent t x θ η⟩
 
-theorem meanSolve_divergence (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem meanSolve_divergence (t : Icc (0 : ℝ) D.T) x θ :
     divergence (fun y => D.inverseFrame (t,(y,θ)) ((meanSolve D raw).1 (t,(y,θ)))) x = 0 := by
   rw [meanSolve_of_admissible D raw h]
-  exact (Classical.choice h).inverse_vector_divergence t x θ
+  exact (choice h).inverse_vector_divergence t x θ
 
-theorem meanSolve_initial_support (θ : ℝ) :
-    tsupport (fun x => (meanSolve D raw).1 (0,(x,θ))) ⊆ {x : Space | ‖D.ℓ • x‖ ≤ 2} := by
+theorem meanSolve_initial_support θ :
+    tsupport (fun x => (meanSolve D raw).1 (0,(x,θ))) ⊆ {x | ‖D.ℓ • x‖ ≤ 2} := by
   rw [meanSolve_of_admissible D raw h]
-  exact (Classical.choice h).initial_vector_support θ
+  exact (choice h).initial_vector_support θ
 
 end EulerMeanPacketProvider

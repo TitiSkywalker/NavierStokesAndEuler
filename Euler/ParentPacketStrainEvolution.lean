@@ -40,6 +40,10 @@ def inverseDerivative : SmoothTimeField (Icc (0 : ℝ) G.T) Space EndSpace :=
     G.inverseDerivative.field t x =
       -((G.inverse.field t x).comp ((G.first.field t x).comp (G.inverse.field t x))) := rfl
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem inverse_time : SmoothTimeField.TimeDerivative G.T G.T_pos.le G.inverse G.inverseDerivative := by
   let J := (SmoothTimeField.bilinear cofactorBilinear G.first G.frame).add
     (SmoothTimeField.bilinear cofactorBilinear G.frame G.first)
@@ -48,24 +52,21 @@ theorem inverse_time : SmoothTimeField.TimeDerivative G.T G.T_pos.le G.inverse G
   apply hJ.congr_fields (fun _ _ => rfl)
   intro t x
   have hd := (hJ t x).clm_comp (G.frame_time t x)
-  have he : (fun s => (G.inverse.realField G.T G.T_pos.le s x).comp
-      (G.frame.realField G.T G.T_pos.le s x)) = fun _ => ContinuousLinearMap.id ℝ Space := by
-    funext s
-    apply ContinuousLinearMap.ext
-    intro v
-    exact G.inverse_left (projIcc 0 G.T G.T_pos.le s) x v
-  rw [he] at hd
+  rw [(show (fun s => (G.inverse.realField G.T G.T_pos.le s x).comp
+      (G.frame.realField G.T G.T_pos.le s x)) = fun _ => ContinuousLinearMap.id ℝ Space by
+      funext s
+      apply ContinuousLinearMap.ext
+      intro v
+      exact G.inverse_left (projIcc 0 G.T G.T_pos.le s) x v)] at hd
   simp only [SmoothTimeField.realField_apply] at hd
-  have hz : (J.field t x).comp (G.frame.field t x)+
-      (G.inverse.field t x).comp (G.first.field t x)=0 :=
-    (hd.derivWithin (uniqueDiffOn_Icc G.T_pos t t.property)).symm.trans
-      ((hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) G.T)
-        (ContinuousLinearMap.id ℝ Space)).derivWithin
-          (uniqueDiffOn_Icc G.T_pos t t.property))
   rw [G.inverseDerivative_apply]
   apply ContinuousLinearMap.ext
   intro v
-  have hv := congrArg (fun A : EndSpace => A (G.inverse.field t x v)) hz
+  have hv := congrArg (fun A : EndSpace => A (G.inverse.field t x v)) ((hd.derivWithin (uniqueDiffOn_Icc G.T_pos t t.property)).symm.trans
+      ((hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) G.T)
+        (ContinuousLinearMap.id ℝ Space)).derivWithin
+          (uniqueDiffOn_Icc G.T_pos t t.property)) : (J.field t x).comp (G.frame.field t x)+
+      (G.inverse.field t x).comp (G.first.field t x)=0)
   simp only [add_apply,comp_apply,G.inverse_right] at hv
   simpa only [neg_apply,comp_apply] using eq_neg_of_add_eq_zero_left hv
 
@@ -79,9 +80,12 @@ def strainDerivative : SmoothTimeField (Icc (0 : ℝ) G.T) Space EndSpace :=
   change -((G.strain.field t x).comp (G.strain.field t x)+G.curvature.field t x)=_
   abel
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem strain_time : SmoothTimeField.TimeDerivative G.T G.T_pos.le G.strain G.strainDerivative := by
-  have h := G.first_time.bilinear (compL ℝ Space Space Space) G.inverse_time
-  apply h.congr_fields (fun _ _ => rfl)
+  apply (G.first_time.bilinear (compL ℝ Space Space Space) G.inverse_time).congr_fields (fun _ _ => rfl)
   intro t x
   change (G.second.field t x).comp (G.inverse.field t x)+
     (G.first.field t x).comp (G.inverseDerivative.field t x)=G.strainDerivative.field t x
@@ -98,23 +102,6 @@ theorem strain_within (t : Icc (0 : ℝ) G.T) (x : Space) :
       (Icc (0 : ℝ) G.T) t := by
   simpa only [SmoothTimeField.realField,G.strainDerivative_apply] using G.strain_time t x
 
-theorem strainDerivative_norm_le (t : Icc (0 : ℝ) G.T) (x : Space) :
-    ‖G.strainDerivative.field t x‖ ≤ ‖G.strain.field t x‖^2+‖G.curvature.field t x‖ := by
-  rw [G.strainDerivative_apply]
-  calc
-    _ ≤ ‖-(G.strain.field t x).comp (G.strain.field t x)‖+‖G.curvature.field t x‖ :=
-      norm_sub_le _ _
-    _ ≤ _ := by
-      rw [norm_neg,pow_two]
-      exact add_le_add (opNorm_comp_le _ _) le_rfl
-
-theorem strainDerivative_norm_bound (CM CH : ℝ) (hCM : 0 ≤ CM)
-    (t : Icc (0 : ℝ) G.T) (x : Space)
-    (hM : ‖G.strain.field t x‖ ≤ CM) (hH : ‖G.curvature.field t x‖ ≤ CH) :
-    ‖G.strainDerivative.field t x‖ ≤ CM^2+CH := by
-  apply (G.strainDerivative_norm_le t x).trans
-  simpa only [pow_two] using add_le_add (mul_le_mul hM hM (norm_nonneg _) hCM) hH
-
 def centerStrain (t : ℝ) : EndSpace :=
   extendPath G.T G.T_pos.le G.strain.field t 0
 
@@ -128,11 +115,9 @@ theorem centerStrain_derivative (τ : ℝ) (hτ : 0 ≤ τ)
     (t : ℝ) (ht : t ∈ Icc τ G.T) :
     HasDerivWithinAt G.centerStrain (G.centerStrainDerivative t) (Icc τ G.T) t := by
   have ht0 : t ∈ Icc (0 : ℝ) G.T := ⟨hτ.trans ht.1,ht.2⟩
-  have hd := G.strain_time ⟨t,ht0⟩ 0
-  have hd' := hd.mono (show Icc τ G.T ⊆ Icc (0 : ℝ) G.T from fun _ hs => ⟨hτ.trans hs.1,hs.2⟩)
   unfold centerStrain centerStrainDerivative
   simpa only [SmoothTimeField.realField,extendPath,
-    projIcc_of_mem G.T_pos.le ht0] using hd'
+    projIcc_of_mem G.T_pos.le ht0] using ((G.strain_time ⟨t,ht0⟩ 0).mono (show Icc τ G.T ⊆ Icc (0 : ℝ) G.T from fun _ hs => ⟨hτ.trans hs.1,hs.2⟩))
 
 /-- The fixed-center derivative bound needed by the next geometric stage
 follows from the actual strain/curvature bounds and one scalar guard. -/
@@ -145,8 +130,18 @@ theorem centerStrainDerivative_bound (τ CM CH K : ℝ) (hτ : 0 ≤ τ) (hCM : 
   have hm := hM t ht
   have hh := hH t ht
   simp only [centerStrain,centerCurvature,extendPath,projIcc_of_mem G.T_pos.le ht0] at hm hh
-  have hb := (G.strainDerivative_norm_bound CM CH hCM ⟨t,ht0⟩ 0 hm hh).trans hK
-  simpa only [centerStrainDerivative,extendPath,projIcc_of_mem G.T_pos.le ht0] using hb
+  simpa only [centerStrainDerivative,extendPath,projIcc_of_mem G.T_pos.le ht0] using (((fun (CM CH : ℝ) (hCM : 0 ≤ CM)
+      (t : Icc (0 : ℝ) G.T) (x : Space)
+      (hM : ‖G.strain.field t x‖ ≤ CM) (hH : ‖G.curvature.field t x‖ ≤ CH) ↦ show ‖G.strainDerivative.field t x‖ ≤ CM^2+CH by
+      apply ((show ‖G.strainDerivative.field t x‖ ≤ ‖G.strain.field t x‖^2+‖G.curvature.field t x‖ by
+          rw [G.strainDerivative_apply]
+          calc
+            _ ≤ ‖-(G.strain.field t x).comp (G.strain.field t x)‖+‖G.curvature.field t x‖ :=
+              norm_sub_le _ _
+            _ ≤ _ := by
+              rw [norm_neg,pow_two]
+              exact add_le_add (opNorm_comp_le _ _) le_rfl)).trans
+      simpa only [pow_two] using add_le_add (mul_le_mul hM hM (norm_nonneg _) hCM) hH) CM CH hCM ⟨t,ht0⟩ 0 hm hh).trans hK)
 
 section Transverse
 

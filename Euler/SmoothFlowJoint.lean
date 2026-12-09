@@ -12,6 +12,7 @@ public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -42,13 +43,13 @@ theorem accelerationFamily_contDiff : ContDiff ℝ ∞ (accelerationFamily T hT 
 omit [FiniteDimensional ℝ E] in
 def timeLiftEquiv (J : E ≃L[ℝ] E) (v : E) : (ℝ × E) ≃L[ℝ] (ℝ × E) :=
   ContinuousLinearEquiv.equivOfInverse
-    ((ContinuousLinearMap.fst ℝ ℝ E).prod
-      (((ContinuousLinearMap.toSpanSingleton ℝ v).comp (ContinuousLinearMap.fst ℝ ℝ E)) +
-        J.toContinuousLinearMap.comp (ContinuousLinearMap.snd ℝ ℝ E)))
-    ((ContinuousLinearMap.fst ℝ ℝ E).prod
+    ((fst ℝ ℝ E).prod
+      (((toSpanSingleton ℝ v).comp (fst ℝ ℝ E)) +
+        J.toContinuousLinearMap.comp (snd ℝ ℝ E)))
+    ((fst ℝ ℝ E).prod
       (J.symm.toContinuousLinearMap.comp
-        ((ContinuousLinearMap.snd ℝ ℝ E) -
-          (ContinuousLinearMap.toSpanSingleton ℝ v).comp (ContinuousLinearMap.fst ℝ ℝ E))))
+        ((snd ℝ ℝ E) -
+          (toSpanSingleton ℝ v).comp (fst ℝ ℝ E))))
     (by intro p; ext <;> simp)
     (by intro p; ext <;> simp)
 

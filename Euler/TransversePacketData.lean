@@ -48,8 +48,8 @@ structure Data (U : Type*) [NormedAddCommGroup U] [InnerProductSpace ℝ U] wher
   M : SmoothCoefficientPath (Icc (0 : ℝ) T) (Space →L[ℝ] Space)
   inverse_left : ∀ t x v, FInv.field t x (F.field t x v) = v
   inverse_right : ∀ t x v, F.field t x (FInv.field t x v) = v
-  frame_time : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath T T_pos.le F.field s x)
+  frame_time : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath T T_pos.le F.field · x)
       (extendPath T T_pos.le F₁.field t x) (Icc (0 : ℝ) T) t
   strain_equation : ∀ t x v, F₁.field t x v = M.field t x (F.field t x v)
 
@@ -78,47 +78,45 @@ theorem frameBound_pos : 0 < D.frameBound := by
   positivity
 
 theorem frameLower_pos : 0 < D.frameLower :=
-  pow_pos (inv_pos.mpr D.inverseBound_pos) 2
+  pow_pos (inv_pos.2 D.inverseBound_pos) 2
 
 theorem normalLower_pos : 0 < D.normalLower :=
-  pow_pos (inv_pos.mpr D.frameBound_pos) 2
+  pow_pos (inv_pos.2 D.frameBound_pos) 2
 
-theorem inverse_norm (t : Icc (0 : ℝ) D.T) (x : Space) :
-    ‖D.FInv.field t x‖ ≤ D.inverseBound := by
-  exact ((D.FInv.field t).norm_coe_le_norm x).trans
+theorem inverse_norm t x :
+    ‖D.FInv.field t x‖ ≤ D.inverseBound := ((D.FInv.field t).norm_coe_le_norm x).trans
     ((D.FInv.field.norm_coe_le_norm t).trans (by unfold inverseBound; linarith))
 
-theorem frame_norm (t : Icc (0 : ℝ) D.T) (x : Space) :
-    ‖D.F.field t x‖ ≤ D.frameBound := by
-  exact ((D.F.field t).norm_coe_le_norm x).trans
+theorem frame_norm t x :
+    ‖D.F.field t x‖ ≤ D.frameBound := ((D.F.field t).norm_coe_le_norm x).trans
     ((D.F.field.norm_coe_le_norm t).trans (by unfold frameBound; linarith))
 
 /-- Uniform coercivity follows from the actual inverse deformation. -/
-theorem frame_lower (t : Icc (0 : ℝ) D.T) (x : Space) (v : U) :
+theorem frame_lower t x v :
     D.frameLower*‖v‖^2 ≤ ‖D.frame.field t x v‖^2 :=
   coefficient_lower D.m₀ D.R D.F (fun t x => D.FInv.field t x)
     D.inverseBound D.inverseBound_pos D.inverse_left D.inverse_norm t x v
 
 /-- The scalar pressure inverse is nondegenerate by the same source identity. -/
-theorem normal_lower (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem normal_lower t x :
     D.normalLower ≤ ‖D.normal.field t x‖^2 :=
   normalCoefficient_lower D.m₀ D.F D.FInv D.m₀_unit D.inverse_left
     D.frameBound D.frameBound_pos D.frame_norm t x
 
-theorem frame_tangent (t : Icc (0 : ℝ) D.T) (x : Space) (v : U) :
+theorem frame_tangent t x v :
     ⟪D.normal.field t x,D.frame.field t x v⟫_ℝ = 0 :=
   coefficient_tangent D.m₀ D.R D.F D.FInv D.inverse_left t x v
 
-theorem frame_range (t : Icc (0 : ℝ) D.T) (x η : Space)
+theorem frame_range t x η
     (hη : ⟪D.normal.field t x,η⟫_ℝ = 0) : ∃ v, D.frame.field t x v = η :=
   coefficient_range D.m₀ D.R D.F D.FInv D.inverse_right t x η hη
 
-theorem frame_strain (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem frame_strain t x :
     D.frameDerivative.field t x = (D.M.field t x).comp (D.frame.field t x) :=
   coefficient_strain D.m₀ D.R D.F D.F₁ D.M D.strain_equation t x
 
-theorem frame_derivative (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) (x : Space) :
-    HasDerivWithinAt (fun s => extendPath D.T D.T_pos.le D.frame.field s x)
+theorem frame_derivative t (ht : t ∈ Icc (0 : ℝ) D.T) x :
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.frame.field · x)
       (extendPath D.T D.T_pos.le D.frameDerivative.field t x) (Icc (0 : ℝ) D.T) t :=
   coefficient_hasDerivWithinAt D.m₀ D.R D.T D.T_pos.le D.F D.F₁ D.frame_time t ht x
 

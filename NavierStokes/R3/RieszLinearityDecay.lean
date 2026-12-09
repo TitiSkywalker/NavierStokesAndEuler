@@ -16,6 +16,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+open FourierTransform
 
 @[expose] public section
 
@@ -37,36 +38,31 @@ open scoped Topology BigOperators RealInnerProductSpace
 
 open ProblemStatement Comparison
 
-theorem rieszTest_add (i j : Fin 3) (ψ φ : ComplexTest) :
+theorem rieszTest_add i j ψ φ :
     rieszTest i j (ψ + φ) = rieszTest i j ψ + rieszTest i j φ := by
-  have hmul :
-      (fun ξ : Space => (rieszSymbol i j ξ : ℂ) *
-        (FourierTransform.fourierCLE ℂ ComplexTest (ψ + φ)) ξ) =
-      (fun ξ : Space => (rieszSymbol i j ξ : ℂ) *
-        (FourierTransform.fourierCLE ℂ ComplexTest ψ) ξ) +
-      (fun ξ : Space => (rieszSymbol i j ξ : ℂ) *
-        (FourierTransform.fourierCLE ℂ ComplexTest φ) ξ) := by
-    funext ξ
-    simp [mul_add]
-  have hcont : Continuous (fun p : Space × Space => (-innerₗ Space) p.1 p.2) := by
-    change Continuous (fun p : Space × Space => -⟪p.1, p.2⟫)
-    exact (continuous_fst.inner continuous_snd).neg
   unfold rieszTest
-  rw [hmul]
-  exact VectorFourier.fourierIntegral_add Real.continuous_fourierChar hcont
+  rw [(show (fun ξ => (rieszSymbol i j ξ : ℂ) *
+        (fourierCLE ℂ ComplexTest (ψ + φ)) ξ) =
+      (fun ξ => (rieszSymbol i j ξ : ℂ) *
+        (fourierCLE ℂ ComplexTest ψ) ξ) +
+      (fun ξ => (rieszSymbol i j ξ : ℂ) *
+        (fourierCLE ℂ ComplexTest φ) ξ) by
+      funext ξ
+      simp [mul_add])]
+  exact VectorFourier.fourierIntegral_add Real.continuous_fourierChar (show Continuous (fun p : Space × Space => (-innerₗ Space) p.1 p.2) by
+      change Continuous (fun p : Space × Space => -⟪p.1, p.2⟫)
+      exact (continuous_fst.inner continuous_snd).neg)
     (integrable_rieszMultiplier i j ψ) (integrable_rieszMultiplier i j φ)
 
-theorem rieszTest_smul (i j : Fin 3) (c : ℂ) (ψ : ComplexTest) :
+theorem rieszTest_smul i j (c : ℂ) ψ :
     rieszTest i j (c • ψ) = c • rieszTest i j ψ := by
-  have hmul :
-      (fun ξ : Space => (rieszSymbol i j ξ : ℂ) *
-        (FourierTransform.fourierCLE ℂ ComplexTest (c • ψ)) ξ) =
-      c • (fun ξ : Space => (rieszSymbol i j ξ : ℂ) *
-        (FourierTransform.fourierCLE ℂ ComplexTest ψ) ξ) := by
-    funext ξ
-    simp [mul_left_comm]
   unfold rieszTest
-  rw [hmul]
+  rw [(show (fun ξ => (rieszSymbol i j ξ : ℂ) *
+        (fourierCLE ℂ ComplexTest (c • ψ)) ξ) =
+      c • (fun ξ => (rieszSymbol i j ξ : ℂ) *
+        (fourierCLE ℂ ComplexTest ψ) ξ) by
+      funext ξ
+      simp [mul_left_comm])]
   exact VectorFourier.fourierIntegral_const_smul _ _ _ _ c
 
 /-- The Riesz test operator as a complex linear map into ordinary functions. -/
@@ -75,13 +71,13 @@ def rieszTestLinear (i j : Fin 3) : ComplexTest →ₗ[ℂ] (Space → ℂ) wher
   map_add' := rieszTest_add i j
   map_smul' := rieszTest_smul i j
 
-@[simp] theorem rieszTestLinear_apply (i j : Fin 3) (ψ : ComplexTest) :
+@[simp] theorem rieszTestLinear_apply i j ψ :
     rieszTestLinear i j ψ = rieszTest i j ψ := rfl
 
-@[simp] theorem rieszTest_zero (i j : Fin 3) : rieszTest i j 0 = 0 :=
+@[simp] theorem rieszTest_zero i j : rieszTest i j 0 = 0 :=
   map_zero (rieszTestLinear i j)
 
-theorem rieszTest_tendsto_zero (i j : Fin 3) (ψ : ComplexTest) :
+theorem rieszTest_tendsto_zero i j ψ :
     Tendsto (rieszTest i j ψ) (cocompact Space) (𝓝 0) := by
   unfold rieszTest
   rw [Real.fourierInv_eq_fourier_comp_neg]

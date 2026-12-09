@@ -27,10 +27,10 @@ open Set EulerSmoothLimit EulerSpatialCutoffs EulerTransversePacketProvider
 
 variable {ι : Type*} [Fintype ι]
 
-theorem wordRadius_nonneg (δ : ℝ) : 0 ≤ wordRadius ι δ :=
+theorem wordRadius_nonneg δ : 0 ≤ wordRadius ι δ :=
   sobolevCoefficientRadius_nonneg (jetRadius δ) (jetRadius_nonneg δ)
 
-theorem wordCost_nonneg (q : ℕ) (δ : ℝ) : 0 ≤ wordCost ι q δ :=
+theorem wordCost_nonneg q δ : 0 ≤ wordCost ι q δ :=
   sobolevCoefficientAmplitude_nonneg q (jetRadius δ) (scalarJetCost δ * terminalMass)
     (jetRadius_nonneg δ) (mul_nonneg (scalarJetCost_nonneg δ) terminalMass_nonneg)
 
@@ -41,7 +41,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
 
 include hd hδ1
 
-theorem initialData_word_bound (n : ℕ) :
+theorem initialData_word_bound n :
     block directions q (fun a => translate period a
       ((initialData D δ hδ ξ hs).value : CylinderL2 period U)) n 0 ≤
       (wordCost ι q δ*‖ξ‖)*majorant (wordRadius ι δ) 0 n := by
@@ -49,7 +49,7 @@ theorem initialData_word_bound (n : ℕ) :
   unfold wordCost sobolevCoefficientAmplitude
   ring
 
-theorem initialData_common_radius (R : ℝ) (hR : wordRadius ι δ ≤ R) (n : ℕ) :
+theorem initialData_common_radius R (hR : wordRadius ι δ ≤ R) n :
     block directions q (fun a => translate period a
       ((initialData D δ hδ ξ hs).value : CylinderL2 period U)) n 0 ≤
       (wordCost ι q δ*‖ξ‖)*majorant R 0 n :=

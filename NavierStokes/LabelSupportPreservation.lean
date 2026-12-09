@@ -47,25 +47,9 @@ section CopyGerms
 
 variable {D I : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
-/-- A zero raw amplitude gives a zero corrected amplitude as a germ,
-including every derivative in the literal curl correction. -/
-theorem corrected_zero_of_raw (a : CopyData D I) (s : StripData D)
-    (d : GraphDirections D) {n : ℕ} {i : I} {x : D}
-    (ha : a.amplitude n i =ᶠ[𝓝 x] fun _ => 0) :
-    (a.corrected s d i).amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
-  have hl : (a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [ha] with y hy
-    change a.cutoff n i y • a.amplitude n i y = 0
-    rw [hy, smul_zero]
-  have h := ParticularWaveAssembly.realizedCoefficient_germ hl
-    (a.background.frequency n) (a.background.radius n) (d.radialField n)
-    (fun _ => d.angular) (d.axialField s n) (a.background.phase n)
-  simp only [realizedCoefficient_zero] at h
-  exact h
-
 omit [NormedSpace ℝ D] in
 theorem localized_pressure_zero_of_raw (a : CopyData D I)
-    {n : ℕ} {i : I} {x : D} (hp : a.pressure n i =ᶠ[𝓝 x] fun _ => 0) :
+    {n} {i} {x} (hp : a.pressure n i =ᶠ[𝓝 x] fun _ => 0) :
     (a.localized i).pressure n =ᶠ[𝓝 x] fun _ => 0 := by
   filter_upwards [hp] with y hy
   change (a.cutoff n i y : ℂ) * a.pressure n i y = 0
@@ -75,7 +59,7 @@ theorem localized_pressure_zero_of_raw (a : CopyData D I)
 raw fields in every covering copy suffices for the three assembled fields. -/
 theorem common_zero_germs_of_native (a : CopyData D I) (K : Cells D I)
     (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) {n : ℕ} {x : D}
+    s d {n} {x}
     (hf : a.source n =ᶠ[𝓝 x] fun _ => 0)
     (hnative : ∀ i, x ∈ K.carrier n i →
       (a.cutoff n i =ᶠ[𝓝 x] fun _ => 0) ∨
@@ -84,7 +68,6 @@ theorem common_zero_germs_of_native (a : CopyData D I) (K : Cells D I)
     ((a.commonCorrected s d).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
     (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) ∧
     (a.globalGaussian d n =ᶠ[𝓝 x] fun _ => 0) := by
-  classical
   by_cases hc : ∃ i, x ∈ K.carrier n i
   · obtain ⟨i, hi⟩ := hc
     have hu := a.commonCorrected_amplitude_germ K hs s d n hi
@@ -93,10 +76,18 @@ theorem common_zero_germs_of_native (a : CopyData D I) (K : Cells D I)
     rcases hnative i hi with hz | ⟨hz, hpz⟩
     · refine ⟨hu.trans (a.corrected_zero_germ s d hz),
         hp.trans (a.localized_zero_germs hz).2, hG.trans ?_⟩
-      have ht := a.localTail_zero_germ d hz
-      filter_upwards [ht, hf] with y hty hfy
+      filter_upwards [(a.localTail_zero_germ d hz), hf] with y hty hfy
       rw [a.localGaussian_eq, hty, hfy, smul_zero, add_zero]
-    · exact ⟨hu.trans (corrected_zero_of_raw a s d hz),
+    · exact ⟨hu.trans ((fun {n : ℕ} {i : I} {x : D}
+   (ha : a.amplitude n i =ᶠ[𝓝 x] fun _ => 0) ↦ show (a.corrected s d i).amplitude n =ᶠ[𝓝 x] fun _ => 0 by
+        have h := ParticularWaveAssembly.realizedCoefficient_germ (show (a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0 by
+            filter_upwards [ha] with y hy
+            change a.cutoff n i y • a.amplitude n i y = 0
+            rw [hy, smul_zero])
+          (a.background.frequency n) (a.background.radius n) (d.radialField n)
+          (fun _ => d.angular) (d.axialField s n) (a.background.phase n)
+        simp [realizedCoefficient_zero] at h
+        exact h) hz),
         hp.trans (localized_pressure_zero_of_raw a hpz),
         hG.trans (a.localGaussian_zero_of_fields d hz hf)⟩
   · have hn : ∀ i, x ∉ K.carrier n i := fun i hi => hc ⟨i, hi⟩
@@ -110,44 +101,34 @@ section NativeGeometry
 
 /-- Outside the closed Gaussian source window, the actual cutoff is
 identically zero on a neighborhood, even inside the padded clock cell. -/
-theorem nativeCutoff_source_time_zero_germ {r L c : ℝ}
-    (hr : 0 < r) (hL : 0 < L) (hc : 0 < c) {z : Plane}
+theorem nativeCutoff_source_time_zero_germ {r L c}
+    hr hL (hc : 0 < c) {z}
     (hz : z.2 ∉ Icc ((L / c) / 6) (5 * (L / c) / 6)) :
     ActualGaussianCoverage.nativeCutoff r L hr hL c =ᶠ[𝓝 z] fun _ => 0 := by
-  have hlen : 0 < L / c := div_pos hL hc
-  have hd : 1 / 3 < |z.2 / (L / c) - 1 / 2| := by
-    by_contra! h
-    obtain ⟨hlo, hhi⟩ := abs_le.mp h
-    have hlow : (1 / 6 : ℝ) ≤ z.2 / (L / c) := by linarith
-    have hhigh : z.2 / (L / c) ≤ (5 / 6 : ℝ) := by linarith
-    have hl := (le_div_iff₀ hlen).mp hlow
-    have hh := (div_le_iff₀ hlen).mp hhigh
-    exact hz ⟨by linarith, by linarith⟩
-  have hd' : 1 / 3 < |c * z.2 / L - 1 / 2| := by
-    simpa only [ActualGaussianCoverage.normalized_clock hL.ne' hc.ne'] using hd
+  have hA : 0 < L / c := div_pos hL hc
   have ht : Continuous (fun y : Plane => c * y.2 / L) :=
     (continuous_const.mul continuous_snd).div_const L
-  have hg := (GaussianTailFlat.profile_eventually_zero hd').comp_tendsto ht.continuousAt
-  filter_upwards [hg] with y hy
-  simp only [comp_def] at hy
-  simp only [ActualGaussianCoverage.nativeCutoff, GaussianTailFlat.slotCutoff, hy, mul_zero]
+  filter_upwards [((GaussianTailFlat.profile_eventually_zero (show 1 / 3 < |c * z.2 / L - 1 / 2| by
+      simpa [ActualGaussianCoverage.normalized_clock hL.ne' hc.ne'] using (show 1 / 3 < |z.2 / (L / c) - 1 / 2| by
+          by_contra! h
+          obtain ⟨hlo, hhi⟩ := abs_le.1 h
+          have hl := (le_div_iff₀ hA).1 (show (1 / 6 : ℝ) ≤ z.2 / (L / c) by linarith)
+          have hh := (div_le_iff₀ hA).1 (show z.2 / (L / c) ≤ (5 / 6 : ℝ) by linarith)
+          exact hz ⟨by linarith, by linarith⟩))).comp_tendsto ht.continuousAt)] with y hy
+  simp [comp_def] at hy
+  simp [ActualGaussianCoverage.nativeCutoff, GaussianTailFlat.slotCutoff, hy, mul_zero]
 
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- The actual projected particular pressure also vanishes near a path
 of zero source.  The time coordinate is in the open integration interval. -/
-theorem complexCopyPressure_zero_germ (t : TangentData P ProblemStatement.Space)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (k : Frequency) (frequency : ℝ)
-    {f : P × Plane → ComplexVector} {x : P × Plane}
+theorem complexCopyPressure_zero_germ t
+    g {a b} (hab : a ≤ b) k frequency
+    {f} {x : P × Plane}
     (heta : (g.coordinates k x.2).2 ∈ Ioo a b)
     (hf : ∀ v ∈ Icc a b, f =ᶠ[𝓝 (x.1, g.path k x.2 v)] fun _ => 0) :
     complexCopyPressure t f g hab k frequency =ᶠ[𝓝 x] fun _ => 0 := by
-  have hall := ActualGaussianCoverage.whole_path_zero_germ g k hf
-  have ht : Continuous (fun y : P × Plane => (g.coordinates k y.2).2) :=
-    (g.coordinates_contDiff k).continuous.snd.comp continuous_snd
-  have htime : ∀ᶠ y in 𝓝 x, (g.coordinates k y.2).2 ∈ Ioo a b :=
-    ht.continuousAt (isOpen_Ioo.mem_nhds heta)
-  filter_upwards [hall, htime] with y hy hty
+  filter_upwards [(ActualGaussianCoverage.whole_path_zero_germ g k hf), (((g.coordinates_contDiff k).continuous.snd.comp continuous_snd : Continuous (fun y : P × Plane => (g.coordinates k y.2).2)).continuousAt (isOpen_Ioo.mem_nhds heta) : ∀ᶠ y in 𝓝 x, (g.coordinates k y.2).2 ∈ Ioo a b)] with y hy hty
   exact complexCopyPressure_zero_of_path t f g hab k frequency y.1 y.2 hy ⟨hty.1.le, hty.2.le⟩
 
 end NativeGeometry
@@ -202,7 +183,7 @@ open HarmonicFields ErrorHarmonics
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem pair_input_support {U K : Set D} (j : ℤ) {f : D → ℂ}
+theorem pair_input_support {U K} j {f : D → ℂ}
     (hf : ∀ x, x ∈ U → x ∉ K → f x = 0) :
     NonzeroSupportedOn U K (realCoefficients (conjugatePair j f)) := by
   apply NonzeroSupportedOn.realProjection
@@ -212,9 +193,9 @@ theorem pair_input_support {U K : Set D} (j : ℤ) {f : D → ℂ}
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 /-- A coefficient assembly needs only the literal amplitude values at
 the zero-angle section. It needs no global angular independence premise. -/
-theorem modeBlock_inputSupport {U : Set D} {K : ℕ → Set D}
-    (j : ℤ) (frequency : ℕ → ℝ) (phase : ℕ → D → ℝ) (angularFrequency : ℕ → ℤ)
-    {v g : ℕ → D → ComplexVector} {p : ℕ → D → ℂ}
+theorem modeBlock_inputSupport {U} {K}
+    j frequency phase angularFrequency
+    {v g} {p : ℕ → D → ℂ}
     (hv : ∀ n x, x ∈ U → x ∉ K n → v n x = 0)
     (hp : ∀ n x, x ∈ U → x ∉ K n → p n x = 0)
     (hg : ∀ n x, x ∈ U → x ∉ K n → g n x = 0) :
@@ -225,21 +206,21 @@ theorem modeBlock_inputSupport {U : Set D} {K : ℕ → Set D}
   · intro n i
     apply pair_input_support
     intro x hx hn
-    simp only [hv n x hx hn, Pi.zero_apply]
+    simp [hv n x hx hn, Pi.zero_apply]
   · intro n
     exact pair_input_support j (hp n)
   · intro n i
     apply pair_input_support
     intro x hx hn
-    simp only [hg n x hx hn, Pi.zero_apply]
+    simp [hg n x hx hn, Pi.zero_apply]
   · intro n i m hm x hx hn
     simp
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 /-- The actual carrier-retaining update preserves the very same support
 set; in particular, axisymmetric aliases are not added to a label. -/
-theorem inputSupport_addBlock {U : Set D} {K : ℕ → Set D}
-    {a b : CorrectionState.HarmonicBlock D} {G H A : BlockCoefficients D}
+theorem inputSupport_addBlock {U} {K}
+    {a b} {G H A : BlockCoefficients D}
     (ha : InputSupportOn U K a G A) (hb : InputSupportOn U K b H 0) :
     InputSupportOn U K (HarmonicWaveInteraction.addBlock a b) (G + H) A := by
   refine ⟨?_, ?_, ?_, ha.aliasError⟩
@@ -257,16 +238,15 @@ theorem inputSupport_addBlock {U : Set D} {K : ℕ → Set D}
     exact (ha.gaussian n i).add (hb.gaussian n i)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem inputSupport_two_updates {U : Set D} {K : ℕ → Set D}
-    {a b c : CorrectionState.HarmonicBlock D} {G H J A : BlockCoefficients D}
+theorem inputSupport_two_updates {U} {K}
+    {a b c} {G H J A : BlockCoefficients D}
     (ha : InputSupportOn U K a G A) (hb : InputSupportOn U K b H 0)
     (hc : InputSupportOn U K c J 0) :
     InputSupportOn U K (HarmonicWaveInteraction.addBlock (HarmonicWaveInteraction.addBlock a b) c)
-      (G + H + J) A :=
-  inputSupport_addBlock (inputSupport_addBlock ha hb) hc
+      (G + H + J) A := by grind [inputSupport_addBlock]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem real_supported_sum {ι : Type} {U K : Set D} (L : Finset ι)
+theorem real_supported_sum {ι : Type} {U K} L
     (f : ι → HarmonicFields.Coefficients D)
     (hf : ∀ l ∈ L, NonzeroSupportedOn U K (realCoefficients (f l))) :
     NonzeroSupportedOn U K (realCoefficients (∑ l ∈ L, f l)) := by
@@ -281,38 +261,33 @@ theorem real_supported_sum {ι : Type} {U K : Set D} (L : Finset ι)
         (ih (fun m hm => hf m (Finset.mem_insert_of_mem hm)))
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem inputSupport_sumBlock {ι : Type} {U : Set D} {K : ℕ → Set D}
-    (L : Finset ι) (frequency : ℕ → ℝ) (phase : ℕ → D → ℝ) (angularFrequency : ℕ → ℤ)
-    (blocks : ι → CorrectionState.HarmonicBlock D) (gaussians : ι → BlockCoefficients D)
-    (hs : ∀ l ∈ L, InputSupportOn U K (blocks l) (gaussians l) 0) :
-    InputSupportOn U K (sumBlock L frequency phase angularFrequency blocks)
-      (fun n i => ∑ l ∈ L, gaussians l n i) 0 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro n i
-    exact real_supported_sum L (fun l => (blocks l).velocity n i) (fun l hl => (hs l hl).velocity n i)
-  · intro n
-    exact real_supported_sum L (fun l => (blocks l).pressure n) (fun l hl => (hs l hl).pressure n)
-  · intro n i
-    exact real_supported_sum L (fun l => gaussians l n i) (fun l hl => (hs l hl).gaussian n i)
-  · intro n i m hm x hx hn
-    simp
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem assembledBlock_inputSupport {U : Set D} {K : ℕ → Set D}
-    (N : ℕ) (frequency : ℕ → ℝ) (phase : ℕ → D → ℝ) (angularFrequency : ℕ → ℤ)
-    {v g : ℤ → ℕ → D → ComplexVector} {p : ℤ → ℕ → D → ℂ}
+theorem assembledBlock_inputSupport {U} {K}
+    N frequency phase angularFrequency
+    {v g} {p : ℤ → ℕ → D → ℂ}
     (hv : ∀ j ∈ ParticularWaveAssembly.modes N, ∀ n x, x ∈ U → x ∉ K n → v j n x = 0)
     (hp : ∀ j ∈ ParticularWaveAssembly.modes N, ∀ n x, x ∈ U → x ∉ K n → p j n x = 0)
     (hg : ∀ j ∈ ParticularWaveAssembly.modes N, ∀ n x, x ∈ U → x ∉ K n → g j n x = 0) :
     InputSupportOn U K (ParticularWaveAssembly.assembledBlock N frequency phase angularFrequency v p)
       (ParticularWaveAssembly.assembledBlock N frequency phase angularFrequency g (fun _ _ _ => 0)).velocity
-      0 :=
-  inputSupport_sumBlock _ _ _ _ _ _ (fun j hj =>
+      0 := (fun {ι : Type} {U : Set D} {K : ℕ → Set D}
+      (L : Finset ι) (frequency : ℕ → ℝ) (phase : ℕ → D → ℝ) (angularFrequency : ℕ → ℤ)
+      (blocks : ι → CorrectionState.HarmonicBlock D) (gaussians : ι → BlockCoefficients D)
+      (hs : ∀ l ∈ L, InputSupportOn U K (blocks l) (gaussians l) 0) ↦ show InputSupportOn U K (sumBlock L frequency phase angularFrequency blocks)
+        (fun n i => ∑ l ∈ L, gaussians l n i) 0 by
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · intro n i
+        exact real_supported_sum L (fun l => (blocks l).velocity n i) (fun l hl => (hs l hl).velocity n i)
+      · intro n
+        exact real_supported_sum L (fun l => (blocks l).pressure n) (fun l hl => (hs l hl).pressure n)
+      · intro n i
+        exact real_supported_sum L (fun l => gaussians l n i) (fun l hl => (hs l hl).gaussian n i)
+      · intro n i m hm x hx hn
+        simp) _ _ _ _ _ _ (fun j hj =>
     modeBlock_inputSupport j frequency phase angularFrequency (hv j hj) (hp j hj) (hg j hj))
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem blockOfCoefficients_inputSupport {U : Set D} {K : ℕ → Set D}
-    (a : WaveCoefficients (D × ℝ)) (angularFrequency : ℕ → ℤ)
+theorem blockOfCoefficients_inputSupport {U} {K}
+    a angularFrequency
     {g : ℕ → D × ℝ → ComplexVector}
     (hv : ∀ n x, x ∈ U → x ∉ K n → a.amplitude n (x, 0) = 0)
     (hp : ∀ n x, x ∈ U → x ∉ K n → a.pressure n (x, 0) = 0)
@@ -342,7 +317,7 @@ variable {Label P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   (hsupport : ∀ l, HarmonicSourceSupport.InputSupportOn (s.domain ×ˢ univ)
     (sourceRegions F clock reference gap r S l) (b l) (G l) (A l))
   (hinj : ∀ l n, InjOn TorusAverages.quotientPoint
-    ((fun z => (reference l n).center + (reference l n).basis z) ''
+    (((reference l n).center + (reference l n).basis ·) ''
       (referenceWindow (r l n) (F.L (l,n)) (hr l n) (F.L_pos (l,n))).outer))
   (outStrip : StripData ((P × ℝ) × Plane)) (d : GraphDirections ((P × ℝ) × Plane))
 

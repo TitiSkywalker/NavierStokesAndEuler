@@ -25,6 +25,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -59,7 +60,7 @@ noncomputable def stockTwo (h X η f U M Mη S Sη P Pη : ℝ) : ℝ :=
   (-massFlux h X η M Mη * U + NaturalAxisData.D h * (M - η * Mη) +
     4 * h * η * S - NaturalAxisData.d η * Sη +
     X * (4 * NaturalAxisData.A h * η * P - NaturalAxisData.d η * Pη)) /
-      (NaturalAxisData.L h η * Real.sqrt (2 * X) * f)
+      (NaturalAxisData.L h η * sqrt (2 * X) * f)
 
 noncomputable def profileStockOne {D : RadialDomain} (P : Profiles D) (h : ℝ)
     (p : Point) : ℝ := p.1 * P.angularLag h p / NaturalAxisData.L h p.2
@@ -67,8 +68,8 @@ noncomputable def profileStockOne {D : RadialDomain} (P : Profiles D) (h : ℝ)
 noncomputable def profileStockTwo {D : RadialDomain} (P : Profiles D) (h : ℝ)
     (p : Point) : ℝ := p.1 * P.axialLag h p / (NaturalAxisData.L h p.2 * P.E p)
 
-theorem profile_massFlux {D : RadialDomain} (P : Profiles D) (h : ℝ)
-    {p : Point} (hp : p ∈ D.carrier) :
+theorem profile_massFlux {D} (P : Profiles D) h
+    {p} (hp : p ∈ D.carrier) :
     p.1 * P.W h p = massFlux h p.1 p.2 (P.M p) (parameterPartial P.M p) := by
   rw [P.XW_eq_histories]
   have hm : parameterPartial P.M p = primitive (parameterPartial P.U) p :=
@@ -76,8 +77,8 @@ theorem profile_massFlux {D : RadialDomain} (P : Profiles D) (h : ℝ)
   rw [hm]
   rfl
 
-theorem profileStockOne_eq {D : RadialDomain} (P : Profiles D) (h : ℝ)
-    {p : Point} (hp : p ∈ D.carrier) (hX : p.1 ≠ 0) (hf : P.f p ≠ 0) :
+theorem profileStockOne_eq {D} (P : Profiles D) h
+    {p} (hp : p ∈ D.carrier) (hX : p.1 ≠ 0) (hf : P.f p ≠ 0) :
     profileStockOne P h p = stockOne h p.1 p.2 (P.f p)
       (P.M p) (parameterPartial P.M p) (P.I p) (parameterPartial P.I p)
       (P.J p) (parameterPartial P.J p) := by
@@ -96,18 +97,18 @@ theorem profileStockOne_eq {D : RadialDomain} (P : Profiles D) (h : ℝ)
       rw [show -p.1 * P.W h p = -(p.1 * P.W h p) by ring, profile_massFlux P h hp]
       rfl
 
-theorem profileStockTwo_eq {D : RadialDomain} (P : Profiles D) (h : ℝ)
-    {p : Point} (hp : p ∈ D.carrier) (hX : 0 < p.1) :
+theorem profileStockTwo_eq {D} (P : Profiles D) h
+    {p} (hp : p ∈ D.carrier) (hX : 0 < p.1) :
     profileStockTwo P h p = stockTwo h p.1 p.2 (P.f p) (P.U p)
       (P.M p) (parameterPartial P.M p) (P.S p) (parameterPartial P.S p)
       (P.pressure p) (parameterPartial P.pressure p) := by
   rw [profileStockTwo, P.axialLag_integrated h hp hX]
   unfold stockTwo
-  rw [show NaturalAxisData.L h p.2 * Real.sqrt (2 * p.1) * P.f p =
-    NaturalAxisData.L h p.2 * P.E p by dsimp only [Profiles.E]; ring]
+  rw [show NaturalAxisData.L h p.2 * sqrt (2 * p.1) * P.f p =
+    NaturalAxisData.L h p.2 * P.E p by dsimp [Profiles.E]; ring]
   congr 1
   rw [← profile_massFlux P h hp]
-  dsimp only [StressAlgebra.axialExponent, StressAlgebra.velocityExponent,
+  dsimp [StressAlgebra.axialExponent, StressAlgebra.velocityExponent,
     StressAlgebra.coordinateFactor, NaturalAxisData.D, NaturalAxisData.A, NaturalAxisData.d]
   field_simp ; ring
 
@@ -209,39 +210,38 @@ noncomputable def logViewTwo (h X0 : ℝ) (f U : Field) (H : HistoryRow → Fiel
   stockTwo h (radius X0 p.1) p.2 (f p) (U p) (H .mass p) (etaD (H .mass) p)
     (H .energy p) (etaD (H .energy) p) (H .pressure p) (etaD (H .pressure) p)
 
-theorem etaD_history_identity {D : RadialDomain} (P : Profiles D) (r : HistoryRow)
-    {J : Set ℝ} (hJ : IsOpen J) {X y η : ℝ} (hη : η ∈ J) {H : Field}
+theorem etaD_history_identity {D} (P : Profiles D) r
+    {J} (hJ : IsOpen J) {X y η} (hη : η ∈ J) {H}
     (hmem : (X, η) ∈ D.carrier)
     (heq : ∀ ξ ∈ J, H (y, ξ) = profileHistory P r (X, ξ)) :
     etaD H (y, η) = parameterPartial (profileHistory P r) (X, η) := by
-  have hevent : (fun ξ => H (y, ξ)) =ᶠ[𝓝 η] fun ξ => profileHistory P r (X, ξ) := by
+  have hA : (fun ξ => H (y, ξ)) =ᶠ[𝓝 η] fun ξ => profileHistory P r (X, ξ) := by
     filter_upwards [hJ.mem_nhds hη] with ξ hξ
     exact heq ξ hξ
-  exact hevent.deriv_eq.trans (parameterPartial_hasDerivAt D (profileHistory_smooth P r) hmem).deriv
+  exact hA.deriv_eq.trans (parameterPartial_hasDerivAt D (profileHistory_smooth P r) hmem).deriv
 
-theorem profileStockOne_logView {D : RadialDomain} (P : Profiles D) (h X0 : ℝ)
-    {J : Set ℝ} (hJ : IsOpen J) {p : Point} (hη : p.2 ∈ J)
+theorem profileStockOne_logView {D} (P : Profiles D) h X0
+    {J} (hJ : IsOpen J) {p} (hη : p.2 ∈ J)
     (hmem : (radius X0 p.1, p.2) ∈ D.carrier) (hX : radius X0 p.1 ≠ 0)
-    {f : Field} {H : HistoryRow → Field}
+    {f} {H}
     (hfield : f p = P.f (radius X0 p.1, p.2)) (hf : f p ≠ 0)
     (hH : ∀ r ξ, ξ ∈ J → H r (p.1, ξ) = profileHistory P r (radius X0 p.1, ξ)) :
     profileStockOne P h (radius X0 p.1, p.2) = logViewOne h X0 f H p := by
-  have hpf : P.f (radius X0 p.1, p.2) ≠ 0 := hfield ▸ hf
-  rw [profileStockOne_eq P h hmem hX hpf]
+  rw [profileStockOne_eq P h hmem hX (hfield ▸ hf : P.f (radius X0 p.1, p.2) ≠ 0)]
   have hd (r : HistoryRow) : etaD (H r) p =
       parameterPartial (profileHistory P r) (radius X0 p.1, p.2) :=
     etaD_history_identity P r hJ hη hmem (hH r)
-  dsimp only [logViewOne]
+  dsimp [logViewOne]
   rw [hfield, show H .mass p = profileHistory P .mass (radius X0 p.1, p.2) from hH .mass p.2 hη,
     show H .angular p = profileHistory P .angular (radius X0 p.1, p.2) from hH .angular p.2 hη,
     show H .transport p = profileHistory P .transport (radius X0 p.1, p.2) from hH .transport p.2 hη,
     hd .mass, hd .angular, hd .transport]
   rfl
 
-theorem profileStockTwo_logView {D : RadialDomain} (P : Profiles D) (h X0 : ℝ)
-    {J : Set ℝ} (hJ : IsOpen J) {p : Point} (hη : p.2 ∈ J)
+theorem profileStockTwo_logView {D} (P : Profiles D) h X0
+    {J} (hJ : IsOpen J) {p} (hη : p.2 ∈ J)
     (hmem : (radius X0 p.1, p.2) ∈ D.carrier) (hX : 0 < radius X0 p.1)
-    {f U : Field} {H : HistoryRow → Field}
+    {f U} {H}
     (hfield : f p = P.f (radius X0 p.1, p.2))
     (hU : U p = P.U (radius X0 p.1, p.2))
     (hH : ∀ r ξ, ξ ∈ J → H r (p.1, ξ) = profileHistory P r (radius X0 p.1, ξ)) :
@@ -250,7 +250,7 @@ theorem profileStockTwo_logView {D : RadialDomain} (P : Profiles D) (h X0 : ℝ)
   have hd (r : HistoryRow) : etaD (H r) p =
       parameterPartial (profileHistory P r) (radius X0 p.1, p.2) :=
     etaD_history_identity P r hJ hη hmem (hH r)
-  dsimp only [logViewTwo]
+  dsimp [logViewTwo]
   rw [hfield, hU,
     show H .mass p = profileHistory P .mass (radius X0 p.1, p.2) from hH .mass p.2 hη,
     show H .energy p = profileHistory P .energy (radius X0 p.1, p.2) from hH .energy p.2 hη,
@@ -262,92 +262,92 @@ namespace FromReference
 
 open ReferencePath
 
-variable (N : ReferencePath.Input)
+variable (N : Input)
 
 noncomputable def initial {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
     (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0) : HistoryRow → ℝ → ℝ :=
   fun r η => profileHistory (N.histories hδ hδT P0 hP0) r (N.endpoint, η)
 
-theorem initial_smooth {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
-    (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0) (r : HistoryRow) :
+theorem initial_smooth {δ} hδ (hδT : 2 * δ < rampLimit)
+    P0 hP0 r :
     ContDiffOn ℝ ∞ (initial N hδ hδT P0 hP0 r) parameterInterval := by
   apply (profileHistory_smooth (N.histories hδ hδT P0 hP0) r).comp
     (contDiff_const.prodMk contDiff_id).contDiffOn
   intro η hη
-  simpa only [radius, Real.exp_zero, mul_one, id_eq] using
-    StressActivation.FromReference.log_radius_mem N 0 hη
+  simpa [radius, exp_zero, mul_one, id_eq] using
+    FromReference.log_radius_mem N 0 hη
 
-theorem actual_stockOne_logView {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
-    (hδT : 2 * δ < rampLimit) (κ h : ℝ) (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0)
-    (y : ℝ) {η : ℝ} (hη : η ∈ parameterInterval) :
-    profileStockOne (StressActivation.FromReference.histories N hT hδ hδT κ P0 hP0) h
+theorem actual_stockOne_logView {T δ} (hT : 0 < T) hδ
+    (hδT : 2 * δ < rampLimit) κ h P0 hP0
+    y {η} (hη : η ∈ parameterInterval) :
+    profileStockOne (FromReference.histories N hT hδ hδT κ P0 hP0) h
       (radius N.endpoint y, η) =
-      logViewOne h N.endpoint (activatedAngular T κ (StressActivation.FromReference.refLog N δ))
+      logViewOne h N.endpoint (activatedAngular T κ (FromReference.refLog N δ))
         (logHistory N.endpoint (initial N hδ hδT P0 hP0)
-          (activatedAngular T κ (StressActivation.FromReference.refLog N δ))
-          (controlled T κ (StressActivation.FromReference.refAxial N δ))) (y, η) := by
-  apply profileStockOne_logView (StressActivation.FromReference.histories N hT hδ hδT κ P0 hP0)
+          (activatedAngular T κ (FromReference.refLog N δ))
+          (controlled T κ (FromReference.refAxial N δ))) (y, η) := by
+  apply profileStockOne_logView (FromReference.histories N hT hδ hδT κ P0 hP0)
     h N.endpoint parameterInterval_open (p := (y, η)) hη
-    (StressActivation.FromReference.log_radius_mem N y hη)
-    (mul_pos N.endpoint_pos (Real.exp_pos y)).ne'
-  · exact (StressActivation.FromReference.f_logPullback N hT hδ hδT κ y hη).symm
-  · exact (Real.exp_pos _).ne'
+    (FromReference.log_radius_mem N y hη)
+    (mul_pos N.endpoint_pos (exp_pos y)).ne'
+  · exact (FromReference.f_logPullback N hT hδ hδT κ y hη).symm
+  · exact (exp_pos _).ne'
   · intro r ξ hξ
-    exact (StressActivation.FromReference.histories_log_formula N hT hδ hδT κ P0 hP0 r y hξ).symm
+    exact (FromReference.histories_log_formula N hT hδ hδT κ P0 hP0 r y hξ).symm
 
-theorem actual_stockTwo_logView {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
-    (hδT : 2 * δ < rampLimit) (κ h : ℝ) (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0)
-    (y : ℝ) {η : ℝ} (hη : η ∈ parameterInterval) :
-    profileStockTwo (StressActivation.FromReference.histories N hT hδ hδT κ P0 hP0) h
+theorem actual_stockTwo_logView {T δ} (hT : 0 < T) hδ
+    (hδT : 2 * δ < rampLimit) κ h P0 hP0
+    y {η} (hη : η ∈ parameterInterval) :
+    profileStockTwo (FromReference.histories N hT hδ hδT κ P0 hP0) h
       (radius N.endpoint y, η) =
-      logViewTwo h N.endpoint (activatedAngular T κ (StressActivation.FromReference.refLog N δ))
-        (controlled T κ (StressActivation.FromReference.refAxial N δ))
+      logViewTwo h N.endpoint (activatedAngular T κ (FromReference.refLog N δ))
+        (controlled T κ (FromReference.refAxial N δ))
         (logHistory N.endpoint (initial N hδ hδT P0 hP0)
-          (activatedAngular T κ (StressActivation.FromReference.refLog N δ))
-          (controlled T κ (StressActivation.FromReference.refAxial N δ))) (y, η) := by
-  apply profileStockTwo_logView (StressActivation.FromReference.histories N hT hδ hδT κ P0 hP0)
+          (activatedAngular T κ (FromReference.refLog N δ))
+          (controlled T κ (FromReference.refAxial N δ))) (y, η) := by
+  apply profileStockTwo_logView (FromReference.histories N hT hδ hδT κ P0 hP0)
     h N.endpoint parameterInterval_open (p := (y, η)) hη
-    (StressActivation.FromReference.log_radius_mem N y hη)
-    (mul_pos N.endpoint_pos (Real.exp_pos y))
-  · exact (StressActivation.FromReference.f_logPullback N hT hδ hδT κ y hη).symm
-  · exact (StressActivation.FromReference.U_logPullback N hT hδ hδT κ y hη).symm
+    (FromReference.log_radius_mem N y hη)
+    (mul_pos N.endpoint_pos (exp_pos y))
+  · exact (FromReference.f_logPullback N hT hδ hδT κ y hη).symm
+  · exact (FromReference.U_logPullback N hT hδ hδT κ y hη).symm
   · intro r ξ hξ
-    exact (StressActivation.FromReference.histories_log_formula N hT hδ hδT κ P0 hP0 r y hξ).symm
+    exact (FromReference.histories_log_formula N hT hδ hδT κ P0 hP0 r y hξ).symm
 
-theorem reference_stockOne_logView {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
-    (h : ℝ) (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0)
-    (y : ℝ) {η : ℝ} (hη : η ∈ parameterInterval) :
+theorem reference_stockOne_logView {δ} hδ (hδT : 2 * δ < rampLimit)
+    h P0 hP0
+    y {η} (hη : η ∈ parameterInterval) :
     profileStockOne (N.histories hδ hδT P0 hP0) h (radius N.endpoint y, η) =
-      logViewOne h N.endpoint (referenceAngular (StressActivation.FromReference.refLog N δ))
+      logViewOne h N.endpoint (referenceAngular (FromReference.refLog N δ))
         (logHistory N.endpoint (initial N hδ hδT P0 hP0)
-          (referenceAngular (StressActivation.FromReference.refLog N δ))
-          (StressActivation.FromReference.refAxial N δ)) (y, η) := by
+          (referenceAngular (FromReference.refLog N δ))
+          (FromReference.refAxial N δ)) (y, η) := by
   apply profileStockOne_logView (N.histories hδ hδT P0 hP0)
     h N.endpoint parameterInterval_open (p := (y, η)) hη
-    (StressActivation.FromReference.log_radius_mem N y hη)
-    (mul_pos N.endpoint_pos (Real.exp_pos y)).ne'
-  · exact (StressActivation.FromReference.refF_logPullback N hδ hδT y hη).symm
-  · exact (Real.exp_pos _).ne'
+    (FromReference.log_radius_mem N y hη)
+    (mul_pos N.endpoint_pos (exp_pos y)).ne'
+  · exact (FromReference.refF_logPullback N hδ hδT y hη).symm
+  · exact (exp_pos _).ne'
   · intro r ξ hξ
-    exact (StressActivation.FromReference.reference_histories_log_formula N hδ hδT P0 hP0 r y hξ).symm
+    exact (FromReference.reference_histories_log_formula N hδ hδT P0 hP0 r y hξ).symm
 
-theorem reference_stockTwo_logView {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
-    (h : ℝ) (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0)
-    (y : ℝ) {η : ℝ} (hη : η ∈ parameterInterval) :
+theorem reference_stockTwo_logView {δ} hδ (hδT : 2 * δ < rampLimit)
+    h P0 hP0
+    y {η} (hη : η ∈ parameterInterval) :
     profileStockTwo (N.histories hδ hδT P0 hP0) h (radius N.endpoint y, η) =
-      logViewTwo h N.endpoint (referenceAngular (StressActivation.FromReference.refLog N δ))
-        (StressActivation.FromReference.refAxial N δ)
+      logViewTwo h N.endpoint (referenceAngular (FromReference.refLog N δ))
+        (FromReference.refAxial N δ)
         (logHistory N.endpoint (initial N hδ hδT P0 hP0)
-          (referenceAngular (StressActivation.FromReference.refLog N δ))
-          (StressActivation.FromReference.refAxial N δ)) (y, η) := by
+          (referenceAngular (FromReference.refLog N δ))
+          (FromReference.refAxial N δ)) (y, η) := by
   apply profileStockTwo_logView (N.histories hδ hδT P0 hP0)
     h N.endpoint parameterInterval_open (p := (y, η)) hη
-    (StressActivation.FromReference.log_radius_mem N y hη)
-    (mul_pos N.endpoint_pos (Real.exp_pos y))
-  · exact (StressActivation.FromReference.refF_logPullback N hδ hδT y hη).symm
-  · exact (StressActivation.FromReference.refU_logPullback N hδ hδT y hη).symm
+    (FromReference.log_radius_mem N y hη)
+    (mul_pos N.endpoint_pos (exp_pos y))
+  · exact (FromReference.refF_logPullback N hδ hδT y hη).symm
+  · exact (FromReference.refU_logPullback N hδ hδT y hη).symm
   · intro r ξ hξ
-    exact (StressActivation.FromReference.reference_histories_log_formula N hδ hδT P0 hP0 r y hξ).symm
+    exact (FromReference.reference_histories_log_formula N hδ hδT P0 hP0 r y hξ).symm
 
 end FromReference
 
@@ -373,14 +373,6 @@ noncomputable def etaPair {J : Set ℝ} (hJ : IsOpen J) (A : StockPair J) : Stoc
     rw [hs, ActivationBounds.etaD_scaledDistance_mul] at he
     exact he
 
-theorem etaPair_actual_eq {J : Set ℝ} (hJ : IsOpen J) (A : StockPair J)
-    (F : Field) (κ T u : ℝ) {η : ℝ} (hη : η ∈ J)
-    (heq : ∀ ξ ∈ J, A.actual ((κ, T), (u, ξ)) = F (T * u, ξ)) :
-    (etaPair hJ A).actual ((κ, T), (u, η)) = etaD F (T * u, η) := by
-  apply Filter.EventuallyEq.deriv_eq
-  filter_upwards [hJ.mem_nhds hη] with ξ hξ
-  exact heq ξ hξ
-
 noncomputable def controlledPair {J : Set ℝ} (hJ : IsOpen J) {U : Field}
     (hU : ContDiffOn ℝ ∞ U (logDomain J hJ).carrier) : StockPair J where
   actual := ActivationBounds.controlledValue U
@@ -389,27 +381,27 @@ noncomputable def controlledPair {J : Set ℝ} (hJ : IsOpen J) {U : Field}
   actual_smooth := ActivationBounds.controlledValue_smooth hJ hU
   reference_smooth := ActivationBounds.rescale_smooth hJ hU
   factor_smooth := ActivationBounds.controlledErrorFactor_smooth hJ hU
-  difference := by intro q hq; dsimp only [ActivationBounds.controlledValue]; ring
+  difference := by intro q hq; dsimp [ActivationBounds.controlledValue]; ring
 
 noncomputable def angularPair {J : Set ℝ} (hJ : IsOpen J) {L : Field}
     (hL : ContDiffOn ℝ ∞ L (logDomain J hJ).carrier) : StockPair J where
   actual := ActivationBounds.angularValue L
-  reference := fun q => Real.exp (ActivationBounds.rescale L q)
+  reference := fun q => exp (ActivationBounds.rescale L q)
   factor := ActivationBounds.angularErrorFactor L
   actual_smooth := (ActivationBounds.controlledValue_smooth hJ hL).exp
   reference_smooth := (ActivationBounds.rescale_smooth hJ hL).exp
   factor_smooth := ActivationBounds.angularErrorFactor_smooth hJ hL
   difference := by
     intro q hq
-    dsimp only [ActivationBounds.angularValue, ActivationBounds.controlledValue,
+    dsimp [ActivationBounds.angularValue, ActivationBounds.controlledValue,
       ActivationBounds.angularErrorFactor, ActivationBounds.relativeErrorFactor]
-    rw [Real.exp_add]
-    rw [show Real.exp (ActivationBounds.rescale L q) *
-        Real.exp (scaledDistance q * ActivationBounds.controlledErrorFactor L q) -
-          Real.exp (ActivationBounds.rescale L q) =
-        Real.exp (ActivationBounds.rescale L q) *
-          (Real.exp (scaledDistance q * ActivationBounds.controlledErrorFactor L q) - 1) by ring]
-    rw [StressActivation.exp_sub_one]
+    rw [exp_add]
+    rw [show exp (ActivationBounds.rescale L q) *
+        exp (scaledDistance q * ActivationBounds.controlledErrorFactor L q) -
+          exp (ActivationBounds.rescale L q) =
+        exp (ActivationBounds.rescale L q) *
+          (exp (scaledDistance q * ActivationBounds.controlledErrorFactor L q) - 1) by ring]
+    rw [exp_sub_one]
     ring
 
 noncomputable def historyPair (X0 : ℝ) (initial : HistoryRow → ℝ → ℝ)
@@ -430,44 +422,44 @@ noncomputable def historyPair (X0 : ℝ) (initial : HistoryRow → ℝ → ℝ)
   factor_smooth := ActivationBounds.historyErrorFactor_smooth X0 hJ hL hU r
   difference := by intro q hq; ring
 
-theorem historyPair_actual_eq (X0 : ℝ) (initial : HistoryRow → ℝ → ℝ)
-    {J : Set ℝ} (hJ : IsOpen J) {L U : Field}
+theorem historyPair_actual_eq X0 initial
+    {J} hJ {L U : Field}
     (hL : ContDiffOn ℝ ∞ L (logDomain J hJ).carrier)
     (hU : ContDiffOn ℝ ∞ U (logDomain J hJ).carrier)
-    (hi : ∀ r, ContDiffOn ℝ ∞ (initial r) J)
-    {T : ℝ} (hT : T ≠ 0) (κ : ℝ) (r : HistoryRow) (u : ℝ) {η : ℝ} (hη : η ∈ J) :
+    hi
+    {T} (hT : T ≠ 0) κ r u {η} (hη : η ∈ J) :
     (historyPair X0 initial hJ hL hU hi r).actual ((κ, T), (u, η)) =
       logHistory X0 initial (activatedAngular T κ L) (controlled T κ U) r (T * u, η) := by
   have he := ActivationBounds.history_scaled_factor hT κ X0 initial hJ hL hU r u hη
-  dsimp only [historyPair, ActivationBounds.rescale]
+  dsimp [historyPair, ActivationBounds.rescale]
   linarith
 
-theorem angularPair_actual_eq {J : Set ℝ} (hJ : IsOpen J) {L : Field}
+theorem angularPair_actual_eq {J} hJ {L : Field}
     (hL : ContDiffOn ℝ ∞ L (logDomain J hJ).carrier)
-    {T : ℝ} (hT : T ≠ 0) (κ u : ℝ) {η : ℝ} (hη : η ∈ J) :
+    {T} (hT : T ≠ 0) κ u {η} (hη : η ∈ J) :
     (angularPair hJ hL).actual ((κ, T), (u, η)) = activatedAngular T κ L (T * u, η) := by
-  dsimp only [angularPair, ActivationBounds.angularValue, activatedAngular]
+  dsimp [angularPair, ActivationBounds.angularValue, activatedAngular]
   rw [ActivationBounds.controlledValue_eq hT κ hJ hL u hη]
 
 noncomputable def scaledRadius (X0 : ℝ) (q : ScaledPoint) : ℝ := radius X0 (q.1.2 * q.2.1)
 
-theorem scaledRadius_smooth (X0 : ℝ) : ContDiff ℝ ∞ (scaledRadius X0) :=
+theorem scaledRadius_smooth X0 : ContDiff ℝ ∞ (scaledRadius X0) :=
   (radius_smooth X0).comp (contDiff_fst.snd.mul contDiff_snd.fst)
 
-theorem scaledRadius_pos {X0 : ℝ} (hX0 : 0 < X0) (q : ScaledPoint) : 0 < scaledRadius X0 q :=
-  mul_pos hX0 (Real.exp_pos _)
+theorem scaledRadius_pos {X0} (hX0 : 0 < X0) q : 0 < scaledRadius X0 q :=
+  mul_pos hX0 (exp_pos _)
 
 noncomputable def constantPair (J : Set ℝ) (c : ℝ) : StockPair J :=
   SmoothPair.common (fun _ => c) contDiffOn_const
 
 noncomputable def parameterPair (J : Set ℝ) (g : ℝ → ℝ) (hg : ContDiff ℝ ∞ g) : StockPair J :=
-  SmoothPair.common (fun q => g q.2.2) (hg.comp contDiff_snd.snd).contDiffOn
+  SmoothPair.common (g ·.2.2) (hg.comp contDiff_snd.snd).contDiffOn
 
 noncomputable def radiusPair (J : Set ℝ) (X0 : ℝ) : StockPair J :=
   SmoothPair.common (scaledRadius X0) (scaledRadius_smooth X0).contDiffOn
 
 noncomputable def sqrtRadiusPair (J : Set ℝ) {X0 : ℝ} (hX0 : 0 < X0) : StockPair J :=
-  SmoothPair.common (fun q => Real.sqrt (2 * scaledRadius X0 q))
+  SmoothPair.common (fun q => sqrt (2 * scaledRadius X0 q))
     ((contDiff_const.mul (scaledRadius_smooth X0)).sqrt
       (fun q => (mul_pos (by norm_num) (scaledRadius_pos hX0 q)).ne')).contDiffOn
 
@@ -483,15 +475,15 @@ noncomputable def etaPairCommon (J : Set ℝ) : StockPair J := parameterPair J i
 noncomputable def massFluxPair {J : Set ℝ} (h X0 : ℝ)
     (H Hη : HistoryRow → StockPair J) : StockPair J :=
   ((radiusPair J X0).sub
-    ((parameterPair J (fun η => 2 * NaturalAxisData.D h * η) (contDiff_const.mul contDiff_id)).mul
+    ((parameterPair J (2 * NaturalAxisData.D h * ·) (contDiff_const.mul contDiff_id)).mul
       (H .mass))).sub ((dPair J).mul (Hη .mass))
 
 noncomputable def angularRemainderPair {J : Set ℝ} (h : ℝ)
     (H Hη : HistoryRow → StockPair J) : StockPair J :=
   ((((constantPair J (1 - h)).mul (H .angular)).sub
-    ((parameterPair J (fun η => NaturalAxisData.D h * η) (contDiff_const.mul contDiff_id)).mul
+    ((parameterPair J (NaturalAxisData.D h * ·) (contDiff_const.mul contDiff_id)).mul
       (Hη .angular))).sub ((dPair J).mul (Hη .transport))).add
-        ((parameterPair J (fun η => 2 * (h - NaturalAxisData.D h) * η)
+        ((parameterPair J (2 * (h - NaturalAxisData.D h) * ·)
           (contDiff_const.mul contDiff_id)).mul (H .transport))
 
 noncomputable def stockOnePair {J : Set ℝ} (h : ℝ) {X0 : ℝ} (hX0 : 0 < X0)
@@ -518,84 +510,20 @@ noncomputable def stockTwoPair {J : Set ℝ} (h : ℝ) {X0 : ℝ} (hX0 : 0 < X0)
     (hfr : ∀ q ∈ scaledDomain J, F.reference q ≠ 0) : StockPair J := by
   let num := (((((massFluxPair h X0 H Hη).neg.mul U).add
     ((constantPair J (NaturalAxisData.D h)).mul ((H .mass).sub ((etaPairCommon J).mul (Hη .mass))))).add
-    ((parameterPair J (fun η => 4 * h * η) (contDiff_const.mul contDiff_id)).mul (H .energy))).sub
+    ((parameterPair J (4 * h * ·) (contDiff_const.mul contDiff_id)).mul (H .energy))).sub
     ((dPair J).mul (Hη .energy))).add
-      ((radiusPair J X0).mul (((parameterPair J (fun η => 4 * NaturalAxisData.A h * η)
+      ((radiusPair J X0).mul (((parameterPair J (4 * NaturalAxisData.A h * ·)
         (contDiff_const.mul contDiff_id)).mul (H .pressure)).sub ((dPair J).mul (Hη .pressure))))
   let den := ((lPair J h).mul (sqrtRadiusPair J hX0)).mul F
   have hda : ∀ q ∈ scaledDomain J, den.actual q ≠ 0 := by
     intro q hq
     exact mul_ne_zero (mul_ne_zero (hcoef q.2.2 hq.2.2)
-      (Real.sqrt_pos.mpr (mul_pos (by norm_num) (scaledRadius_pos hX0 q))).ne') (hfa q hq)
+      (sqrt_pos.2 (mul_pos (by norm_num) (scaledRadius_pos hX0 q))).ne') (hfa q hq)
   have hdr : ∀ q ∈ scaledDomain J, den.reference q ≠ 0 := by
     intro q hq
     exact mul_ne_zero (mul_ne_zero (hcoef q.2.2 hq.2.2)
-      (Real.sqrt_pos.mpr (mul_pos (by norm_num) (scaledRadius_pos hX0 q))).ne') (hfr q hq)
+      (sqrt_pos.2 (mul_pos (by norm_num) (scaledRadius_pos hX0 q))).ne') (hfr q hq)
   exact num.div den hda hdr
-
-theorem stockOnePair_actual {J : Set ℝ} (h : ℝ) {X0 : ℝ} (hX0 : 0 < X0)
-    (hcoef : ∀ η ∈ J, NaturalAxisData.L h η ≠ 0)
-    (F : StockPair J) (H Hη : HistoryRow → StockPair J)
-    (hfa : ∀ q ∈ scaledDomain J, F.actual q ≠ 0)
-    (hfr : ∀ q ∈ scaledDomain J, F.reference q ≠ 0) (q : ScaledPoint) :
-    (stockOnePair h hX0 hcoef F H Hη hfa hfr).actual q =
-      stockOne h (scaledRadius X0 q) q.2.2 (F.actual q)
-        ((H .mass).actual q) ((Hη .mass).actual q)
-        ((H .angular).actual q) ((Hη .angular).actual q)
-        ((H .transport).actual q) ((Hη .transport).actual q) := by
-  dsimp only [stockOnePair, massFluxPair, angularRemainderPair, constantPair, parameterPair,
-    radiusPair, dPair, lPair, SmoothPair.common, SmoothPair.add, SmoothPair.sub,
-    SmoothPair.neg, SmoothPair.mul, SmoothPair.div, SmoothPair.inv,
-    stockOne, massFlux, angularRemainder]
-  ring
-
-theorem stockOnePair_reference {J : Set ℝ} (h : ℝ) {X0 : ℝ} (hX0 : 0 < X0)
-    (hcoef : ∀ η ∈ J, NaturalAxisData.L h η ≠ 0)
-    (F : StockPair J) (H Hη : HistoryRow → StockPair J)
-    (hfa : ∀ q ∈ scaledDomain J, F.actual q ≠ 0)
-    (hfr : ∀ q ∈ scaledDomain J, F.reference q ≠ 0) (q : ScaledPoint) :
-    (stockOnePair h hX0 hcoef F H Hη hfa hfr).reference q =
-      stockOne h (scaledRadius X0 q) q.2.2 (F.reference q)
-        ((H .mass).reference q) ((Hη .mass).reference q)
-        ((H .angular).reference q) ((Hη .angular).reference q)
-        ((H .transport).reference q) ((Hη .transport).reference q) := by
-  dsimp only [stockOnePair, massFluxPair, angularRemainderPair, constantPair, parameterPair,
-    radiusPair, dPair, lPair, SmoothPair.common, SmoothPair.add, SmoothPair.sub,
-    SmoothPair.neg, SmoothPair.mul, SmoothPair.div, SmoothPair.inv,
-    stockOne, massFlux, angularRemainder]
-  ring
-
-theorem stockTwoPair_actual {J : Set ℝ} (h : ℝ) {X0 : ℝ} (hX0 : 0 < X0)
-    (hcoef : ∀ η ∈ J, NaturalAxisData.L h η ≠ 0)
-    (F U : StockPair J) (H Hη : HistoryRow → StockPair J)
-    (hfa : ∀ q ∈ scaledDomain J, F.actual q ≠ 0)
-    (hfr : ∀ q ∈ scaledDomain J, F.reference q ≠ 0) (q : ScaledPoint) :
-    (stockTwoPair h hX0 hcoef F U H Hη hfa hfr).actual q =
-      stockTwo h (scaledRadius X0 q) q.2.2 (F.actual q) (U.actual q)
-        ((H .mass).actual q) ((Hη .mass).actual q)
-        ((H .energy).actual q) ((Hη .energy).actual q)
-        ((H .pressure).actual q) ((Hη .pressure).actual q) := by
-  dsimp only [stockTwoPair, massFluxPair, constantPair, parameterPair,
-    radiusPair, sqrtRadiusPair, etaPairCommon, dPair, lPair, SmoothPair.common,
-    SmoothPair.add, SmoothPair.sub, SmoothPair.neg, SmoothPair.mul, SmoothPair.div,
-    SmoothPair.inv, stockTwo, massFlux, id_eq]
-  ring
-
-theorem stockTwoPair_reference {J : Set ℝ} (h : ℝ) {X0 : ℝ} (hX0 : 0 < X0)
-    (hcoef : ∀ η ∈ J, NaturalAxisData.L h η ≠ 0)
-    (F U : StockPair J) (H Hη : HistoryRow → StockPair J)
-    (hfa : ∀ q ∈ scaledDomain J, F.actual q ≠ 0)
-    (hfr : ∀ q ∈ scaledDomain J, F.reference q ≠ 0) (q : ScaledPoint) :
-    (stockTwoPair h hX0 hcoef F U H Hη hfa hfr).reference q =
-      stockTwo h (scaledRadius X0 q) q.2.2 (F.reference q) (U.reference q)
-        ((H .mass).reference q) ((Hη .mass).reference q)
-        ((H .energy).reference q) ((Hη .energy).reference q)
-        ((H .pressure).reference q) ((Hη .pressure).reference q) := by
-  dsimp only [stockTwoPair, massFluxPair, constantPair, parameterPair,
-    radiusPair, sqrtRadiusPair, etaPairCommon, dPair, lPair, SmoothPair.common,
-    SmoothPair.add, SmoothPair.sub, SmoothPair.neg, SmoothPair.mul, SmoothPair.div,
-    SmoothPair.inv, stockTwo, massFlux, id_eq]
-  ring
 
 section ConstructedFactors
 
@@ -610,51 +538,58 @@ noncomputable def activationOnePair : StockPair J :=
   stockOnePair h hX0 hcoef (angularPair hJ hL)
     (historyPair X0 initial hJ hL hU hi)
     (fun r => etaPair hJ (historyPair X0 initial hJ hL hU hi r))
-    (fun _q _ => (Real.exp_pos _).ne') (fun _q _ => (Real.exp_pos _).ne')
+    (fun _q _ => (exp_pos _).ne') (fun _q _ => (exp_pos _).ne')
 
 noncomputable def activationTwoPair : StockPair J :=
   stockTwoPair h hX0 hcoef (angularPair hJ hL) (controlledPair hJ hU)
     (historyPair X0 initial hJ hL hU hi)
     (fun r => etaPair hJ (historyPair X0 initial hJ hL hU hi r))
-    (fun _q _ => (Real.exp_pos _).ne') (fun _q _ => (Real.exp_pos _).ne')
+    (fun _q _ => (exp_pos _).ne') (fun _q _ => (exp_pos _).ne')
 
-theorem historyEtaPair_actual {T : ℝ} (hT : T ≠ 0) (κ u : ℝ)
-    {η : ℝ} (hη : η ∈ J) (r : HistoryRow) :
+theorem historyEtaPair_actual {T} (hT : T ≠ 0) κ u
+    {η} (hη : η ∈ J) r :
     (etaPair hJ (historyPair X0 initial hJ hL hU hi r)).actual ((κ, T), (u, η)) =
       etaD (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U) r) (T * u, η) := by
-  refine etaPair_actual_eq hJ (historyPair X0 initial hJ hL hU hi r) _ κ T u hη ?_
+  refine (fun {J : Set ℝ} hJ (A : StockPair J)
+      F (κ T u : ℝ) {η : ℝ} (hη : η ∈ J)
+      (heq : ∀ ξ ∈ J, A.actual ((κ, T), (u, ξ)) = F (T * u, ξ)) ↦ show (etaPair hJ A).actual ((κ, T), (u, η)) = etaD F (T * u, η) by
+      apply EventuallyEq.deriv_eq
+      filter_upwards [hJ.mem_nhds hη] with ξ hξ
+      exact heq ξ hξ) hJ (historyPair X0 initial hJ hL hU hi r) _ κ T u hη ?_
   intro ξ hξ
   exact historyPair_actual_eq X0 initial hJ hL hU hi hT κ r u hξ
 
-theorem activationOnePair_actual {T : ℝ} (hT : T ≠ 0) (κ u : ℝ)
-    {η : ℝ} (hη : η ∈ J) :
+theorem activationOnePair_actual {T} (hT : T ≠ 0) κ u
+    {η} (hη : η ∈ J) :
     (activationOnePair h hX0 initial hJ hL hU hi hcoef).actual ((κ, T), (u, η)) =
       logViewOne h X0 (activatedAngular T κ L)
-        (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (T * u, η) := by
-  erw [activationOnePair, stockOnePair_actual]
-  dsimp only [logViewOne, scaledRadius]
-  rw [angularPair_actual_eq hJ hL hT κ u hη,
-    historyPair_actual_eq X0 initial hJ hL hU hi hT κ .mass u hη,
-    historyPair_actual_eq X0 initial hJ hL hU hi hT κ .angular u hη,
-    historyPair_actual_eq X0 initial hJ hL hU hi hT κ .transport u hη,
-    historyEtaPair_actual initial hJ hL hU hi hT κ u hη .mass,
-    historyEtaPair_actual initial hJ hL hU hi hT κ u hη .angular,
-    historyEtaPair_actual initial hJ hL hU hi hT κ u hη .transport]
+        (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (T * u, η) := by simp [activationOnePair, stockOnePair, massFluxPair, angularRemainderPair, constantPair, parameterPair, radiusPair, dPair, lPair, SmoothPair.common, SmoothPair.add, SmoothPair.sub, SmoothPair.neg, SmoothPair.mul, SmoothPair.div, SmoothPair.inv, stockOne, massFlux, angularRemainder, logViewOne, scaledRadius, angularPair_actual_eq hJ hL hT κ u hη, historyPair_actual_eq X0 initial hJ hL hU hi hT κ .mass u hη, historyPair_actual_eq X0 initial hJ hL hU hi hT κ .angular u hη, historyPair_actual_eq X0 initial hJ hL hU hi hT κ .transport u hη, historyEtaPair_actual initial hJ hL hU hi hT κ u hη .mass, historyEtaPair_actual initial hJ hL hU hi hT κ u hη .angular, historyEtaPair_actual initial hJ hL hU hi hT κ u hη .transport, angularPair_actual_eq, historyPair_actual_eq, historyEtaPair_actual]; grind [activationOnePair, stockOnePair, massFluxPair, angularRemainderPair, constantPair, parameterPair, radiusPair, dPair, lPair, SmoothPair.common, SmoothPair.add, SmoothPair.sub, SmoothPair.neg, SmoothPair.mul, SmoothPair.div, SmoothPair.inv, stockOne, massFlux, angularRemainder, logViewOne, scaledRadius, angularPair_actual_eq hJ hL hT κ u hη, angularPair_actual_eq]
 
-theorem activationOnePair_reference (q : ScaledPoint) :
+theorem activationOnePair_reference q :
     (activationOnePair h hX0 initial hJ hL hU hi hcoef).reference q =
       logViewOne h X0 (referenceAngular L)
-        (logHistory X0 initial (referenceAngular L) U) (q.1.2 * q.2.1, q.2.2) := by
-  erw [activationOnePair, stockOnePair_reference]
-  rfl
+        (logHistory X0 initial (referenceAngular L) U) (q.1.2 * q.2.1, q.2.2) := by aesop
 
-theorem activationTwoPair_actual {T : ℝ} (hT : T ≠ 0) (κ u : ℝ)
-    {η : ℝ} (hη : η ∈ J) :
+theorem activationTwoPair_actual {T} (hT : T ≠ 0) κ u
+    {η} (hη : η ∈ J) :
     (activationTwoPair h hX0 initial hJ hL hU hi hcoef).actual ((κ, T), (u, η)) =
       logViewTwo h X0 (activatedAngular T κ L) (controlled T κ U)
         (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (T * u, η) := by
-  erw [activationTwoPair, stockTwoPair_actual]
-  dsimp only [logViewTwo, scaledRadius]
+  erw [activationTwoPair, (fun {J : Set ℝ} h {X0 : ℝ} (hX0 : 0 < X0)
+      hcoef
+      (F U : StockPair J) (H Hη : HistoryRow → StockPair J)
+      hfa
+      hfr q ↦ show (stockTwoPair h hX0 hcoef F U H Hη hfa hfr).actual q =
+        stockTwo h (scaledRadius X0 q) q.2.2 (F.actual q) (U.actual q)
+          ((H .mass).actual q) ((Hη .mass).actual q)
+          ((H .energy).actual q) ((Hη .energy).actual q)
+          ((H .pressure).actual q) ((Hη .pressure).actual q) by
+      dsimp [stockTwoPair, massFluxPair, constantPair, parameterPair,
+        radiusPair, sqrtRadiusPair, etaPairCommon, dPair, lPair, SmoothPair.common,
+        SmoothPair.add, SmoothPair.sub, SmoothPair.neg, SmoothPair.mul, SmoothPair.div,
+        SmoothPair.inv, stockTwo, massFlux, id_eq]
+      ring)]
+  dsimp [logViewTwo, scaledRadius]
   rw [angularPair_actual_eq hJ hL hT κ u hη,
     historyPair_actual_eq X0 initial hJ hL hU hi hT κ .mass u hη,
     historyPair_actual_eq X0 initial hJ hL hU hi hT κ .energy u hη,
@@ -665,21 +600,19 @@ theorem activationTwoPair_actual {T : ℝ} (hT : T ≠ 0) (κ u : ℝ)
   change stockTwo _ _ _ _ (ActivationBounds.controlledValue U ((κ, T), (u, η))) _ _ _ _ _ _ = _
   rw [ActivationBounds.controlledValue_eq hT κ hJ hU u hη]
 
-theorem activationTwoPair_reference (q : ScaledPoint) :
+theorem activationTwoPair_reference q :
     (activationTwoPair h hX0 initial hJ hL hU hi hcoef).reference q =
       logViewTwo h X0 (referenceAngular L) U
-        (logHistory X0 initial (referenceAngular L) U) (q.1.2 * q.2.1, q.2.2) := by
-  erw [activationTwoPair, stockTwoPair_reference]
-  rfl
+        (logHistory X0 initial (referenceAngular L) U) (q.1.2 * q.2.1, q.2.2) := by aesop
 
 include hX0 hJ hL hU hi hcoef in
 /-- Both stock errors have actual smooth factors on a domain containing
 the zero-width face. The input hypotheses concern only fields, initial
 history values, and the nonzero coordinate coefficient. -/
 theorem exists_log_stock_factors :
-    ∃ P Q : ScaledPoint → ℝ,
+    ∃ P Q,
       ContDiffOn ℝ ∞ P (scaledDomain J) ∧ ContDiffOn ℝ ∞ Q (scaledDomain J) ∧
-      ∀ T : ℝ, T ≠ 0 → ∀ κ u η : ℝ, η ∈ J →
+      ∀ T, T ≠ 0 → ∀ κ u η, η ∈ J →
         logViewOne h X0 (activatedAngular T κ L)
             (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (T * u, η) -
           logViewOne h X0 (referenceAngular L)
@@ -704,9 +637,9 @@ theorem exists_log_stock_factors :
       activationTwoPair_reference h hX0 initial hJ hL hU hi hcoef] at he
 
 include hX0 hJ hL hU hi hcoef in
-theorem log_stocks_uniform_jets {K : Set ℝ} (hK : IsCompact K) (hKJ : K ⊆ J)
-    (T0 : ℝ) (n : ℕ) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ T ∈ Ioc (0 : ℝ) T0, ∀ κ ∈ Icc (0 : ℝ) 1,
+theorem log_stocks_uniform_jets {K} (hK : IsCompact K) (hKJ : K ⊆ J)
+    T0 n :
+    ∃ M, 0 ≤ M ∧ ∀ T ∈ Ioc (0 : ℝ) T0, ∀ κ ∈ Icc (0 : ℝ) 1,
       ∀ y ∈ Icc (0 : ℝ) T, ∀ η ∈ K,
         |iteratedDeriv n (fun ξ =>
           logViewOne h X0 (activatedAngular T κ L)
@@ -718,24 +651,24 @@ theorem log_stocks_uniform_jets {K : Set ℝ} (hK : IsCompact K) (hKJ : K ⊆ J)
               (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (y, ξ) -
             logViewTwo h X0 (referenceAngular L) U
               (logHistory X0 initial (referenceAngular L) U) (y, ξ)) η| ≤ M * y * activation T κ y := by
-  obtain ⟨P, Q, hP, hQ, hfactor⟩ := exists_log_stock_factors h hX0 initial hJ hL hU hi hcoef
+  obtain ⟨P, Q, hP, hQ, hA⟩ := exists_log_stock_factors h hX0 initial hJ hL hU hi hcoef
   obtain ⟨M₁, hM₁, hb₁⟩ := ActivationBounds.width_uniform_jet_bound hJ hK hKJ hP
     (E := fun κ T y η => logViewOne h X0 (activatedAngular T κ L)
       (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (y, η) -
         logViewOne h X0 (referenceAngular L) (logHistory X0 initial (referenceAngular L) U) (y, η))
-    (fun κ T hT u η hη => (hfactor T hT.ne' κ u η hη).1) T0 n
+    (fun κ T hT u η hη => (hA T hT.ne' κ u η hη).1) T0 n
   obtain ⟨M₂, hM₂, hb₂⟩ := ActivationBounds.width_uniform_jet_bound hJ hK hKJ hQ
     (E := fun κ T y η => logViewTwo h X0 (activatedAngular T κ L) (controlled T κ U)
       (logHistory X0 initial (activatedAngular T κ L) (controlled T κ U)) (y, η) -
         logViewTwo h X0 (referenceAngular L) U (logHistory X0 initial (referenceAngular L) U) (y, η))
-    (fun κ T hT u η hη => (hfactor T hT.ne' κ u η hη).2) T0 n
+    (fun κ T hT u η hη => (hA T hT.ne' κ u η hη).2) T0 n
   refine ⟨max M₁ M₂, hM₁.trans (le_max_left _ _), ?_⟩
   intro T hT κ hκ y hy η hη
   have hb1 := hb₁ T hT κ hκ y hy η hη
   have hb2 := hb₂ T hT κ hκ y hy η hη
   have ha : 0 ≤ y * activation T κ y := mul_nonneg hy.1 (activation_nonneg T κ y hκ.2)
-  have hinc1 := mul_nonneg (sub_nonneg.mpr (le_max_left M₁ M₂)) ha
-  have hinc2 := mul_nonneg (sub_nonneg.mpr (le_max_right M₁ M₂)) ha
+  have hB := mul_nonneg (sub_nonneg.2 (le_max_left M₁ M₂)) ha
+  have hC := mul_nonneg (sub_nonneg.2 (le_max_right M₁ M₂)) ha
   constructor <;> linarith
 
 end ConstructedFactors
@@ -744,30 +677,30 @@ namespace FromReference
 
 open ReferencePath
 
-variable (N : ReferencePath.Input)
+variable (N : Input)
 
 end FromReference
 
 /-! ## Agreement of the reference stocks with the natural stress-free stocks -/
 
-theorem profileHistory_congr_across {D E : RadialDomain} (P : Profiles D) (Q : Profiles E)
-    (r : HistoryRow) {X η : ℝ} (hX : 0 ≤ X)
+theorem profileHistory_congr_across {D E} (P : Profiles D) (Q : Profiles E)
+    r {X η} (hX : 0 ≤ X)
     (h0 : profileInitial P r η = profileInitial Q r η)
     (hf : ∀ x ∈ Icc (0 : ℝ) X, P.f (x, η) = Q.f (x, η))
     (hu : ∀ x ∈ Icc (0 : ℝ) X, P.U (x, η) = Q.U (x, η)) :
     profileHistory P r (X, η) = profileHistory Q r (X, η) := by
   rw [profileHistory_eq_initial_add_primitive, profileHistory_eq_initial_add_primitive]
-  dsimp only
+  dsimp
   rw [h0]
   congr 1
   apply intervalIntegral.integral_congr
   intro x hx
   rw [uIcc_of_le hX] at hx
-  dsimp only [profileDensity]
+  dsimp [profileDensity]
   rw [hf x hx, hu x hx]
 
-theorem profiles_stocks_congr {D E : RadialDomain} (P : Profiles D) (Q : Profiles E)
-    (h : ℝ) {J : Set ℝ} (hJ : IsOpen J) {X η : ℝ} (hη : η ∈ J)
+theorem profiles_stocks_congr {D E} (P : Profiles D) (Q : Profiles E)
+    h {J} (hJ : IsOpen J) {X η} (hη : η ∈ J)
     (hp : (X, η) ∈ D.carrier) (hq : (X, η) ∈ E.carrier) (hX : 0 < X)
     (hf : P.f (X, η) = Q.f (X, η)) (hfne : Q.f (X, η) ≠ 0)
     (hu : P.U (X, η) = Q.U (X, η))
@@ -850,9 +783,9 @@ theorem naturalHistories_average {p : Point} (hp : p ∈ domain Λ) :
     rw [he, average_at_axis, hu0, hv0]
   · rw [average_eq_quotient F.U hx]
     change (∫ x in (0 : ℝ)..p.1, F.U (x, p.2)) / p.1 = F.Ubar p
-    have hint : p.1 * F.Ubar p = ∫ x in (0 : ℝ)..p.1, F.U (x, p.2) :=
+    have hA : p.1 * F.Ubar p = ∫ x in (0 : ℝ)..p.1, F.U (x, p.2) :=
       F.natural.average_integral p hp
-    rw [← hint, mul_div_cancel_left₀ _ hx]
+    rw [← hA, mul_div_cancel_left₀ _ hx]
 
 theorem naturalHistories_pressure {p : Point} (hp : p ∈ domain Λ) :
     (naturalHistories F hΛ hP0).pressure p = F.Pi p := by
@@ -889,19 +822,18 @@ theorem naturalHistories_angularSource {p : Point} (hp : p ∈ domain Λ) (hf : 
     (naturalHistories F hΛ hP0).angularSource h p =
       (2 * p.1 * F.f p) * NaturalEntrance.Sq h F.f F.U F.Ubar p := by
   let P := naturalHistories F hΛ hP0
-  have hrad : radialPartial P.H p = 2 * F.f p + 2 * p.1 * partialY F.f p := by
-    have hd := ((hasDerivAt_id p.1).const_mul 2).mul
-      (radialPartial_hasDerivAt (naturalDomain hΛ) (F := F.f) F.natural.f_smooth hp)
-    have he := (radialPartial_hasDerivAt (naturalDomain hΛ) P.H_smooth hp).unique hd
-    simpa only [mul_one, id_eq, Prod.eta,
-      radialPartial_natural_field hΛ (G := F.f) F.natural.f_smooth hp] using he
-  have heta : parameterPartial P.H p = 2 * p.1 * partialEta F.f p := by
+  have hA : parameterPartial P.H p = 2 * p.1 * partialEta F.f p := by
     rw [P.parameterPartial_H hp]
-    exact congrArg (fun t => 2 * p.1 * t)
+    exact congrArg (2 * p.1 * ·)
       (parameterPartial_natural_field hΛ (G := F.f) F.natural.f_smooth hp)
   change P.angularSource h p = _
-  rw [Profiles.angularSource, hrad, heta, naturalHistories_W F hΛ hP0 hp]
-  dsimp only [StressAlgebra.angularSource, P, naturalHistories, Profiles.H,
+  rw [Profiles.angularSource, (show radialPartial P.H p = 2 * F.f p + 2 * p.1 * partialY F.f p by
+      have hd := ((hasDerivAt_id p.1).const_mul 2).mul
+        (radialPartial_hasDerivAt (naturalDomain hΛ) (F := F.f) F.natural.f_smooth hp)
+      have he := (radialPartial_hasDerivAt (naturalDomain hΛ) P.H_smooth hp).unique hd
+      simpa [mul_one, id_eq, Prod.eta,
+        radialPartial_natural_field hΛ (G := F.f) F.natural.f_smooth hp] using he), hA, naturalHistories_W F hΛ hP0 hp]
+  dsimp [StressAlgebra.angularSource, P, naturalHistories, Profiles.H,
     NaturalEntrance.Sq, transportH, NaturalAxisData.D, NaturalAxisData.d,
     StressAlgebra.axialExponent, StressAlgebra.coordinateFactor]
   field_simp
@@ -915,10 +847,10 @@ theorem naturalHistories_axialSource {p : Point} (hp : p ∈ domain Λ) :
     (radialPartial F.U p) (parameterPartial F.U p) (F.Pi p) (F.f p ^ 2) (partialEta F.Pi p) = _
   rw [radialPartial_natural_field hΛ (G := F.U) F.natural.U_smooth hp,
     parameterPartial_natural_field hΛ (G := F.U) F.natural.U_smooth hp]
-  dsimp only [NaturalEntrance.Sn]
-  have hpressure : partialY F.Pi p = F.f p ^ 2 := F.natural.pressure_equation p hp
-  rw [hpressure]
-  dsimp only [StressAlgebra.axialSource, StressAlgebra.axialExponent,
+  dsimp [NaturalEntrance.Sn]
+  have hA : partialY F.Pi p = F.f p ^ 2 := F.natural.pressure_equation p hp
+  rw [hA]
+  dsimp [StressAlgebra.axialSource, StressAlgebra.axialExponent,
     StressAlgebra.velocityExponent, StressAlgebra.coordinateFactor,
     NaturalAxisData.A, NaturalAxisData.D, NaturalAxisData.d, transportH]
   ring
@@ -949,21 +881,21 @@ theorem naturalHistories_stocks {p : Point} (hp : p ∈ domain Λ) (hX : 0 < p.1
     rw [hi]
     exact hq.symm
   · change p.1 * (primitive (P.axialSource h) p / p.1) /
-      (NaturalAxisData.L h p.2 * (Real.sqrt (2 * p.1) * F.f p)) = _
+      (NaturalAxisData.L h p.2 * (sqrt (2 * p.1) * F.f p)) = _
     rw [hn]
-    dsimp only [NaturalEntrance.p2, NaturalEntrance.angularVelocity]
+    dsimp [NaturalEntrance.p2, NaturalEntrance.angularVelocity]
     rw [hns]
-    dsimp only [NaturalEntrance.regularAxialLag]
+    dsimp [NaturalEntrance.regularAxialLag]
     ring
 
 /-- On the full natural part of REF, including its endpoint, the actual
 integral-defined stocks equal the stress-free derivative coordinates.
 The proof transfers all five history rows and their genuine parameter
 derivatives from the natural solution. -/
-theorem reference_stocks_natural {δ : ℝ} (hδ : 0 < δ)
+theorem reference_stocks_natural {δ} hδ
     (hδT : 2 * δ < ReferencePath.rampLimit)
-    (hsmall : NaturalAxisData.SmallParameters h j) (y : ℝ) (hy : y ≤ δ)
-    {η : ℝ} (hη : η ∈ Icc (-1 : ℝ) 1) :
+    (hsmall : NaturalAxisData.SmallParameters h j) y (hy : y ≤ δ)
+    {η} (hη : η ∈ Icc (-1 : ℝ) 1) :
     let N := ReferencePath.Input.ofNatural hΛ F
     let p := N.fromLog (y, η)
     profileStockOne (N.histories hδ hδT P0 hP0) h p = NaturalEntrance.p1 F.f p ∧
@@ -977,39 +909,31 @@ theorem reference_stocks_natural {δ : ℝ} (hδ : 0 < δ)
   have hηJ : η ∈ ReferencePath.parameterInterval := NaturalAxisCoefficients.original_interval_interior hη
   have hyT : y < ReferencePath.rampLimit := by linarith
   have hp : p ∈ domain Λ := N.fromLog_mem ⟨hyT, hηJ⟩
-  have hpN : p ∈ N.radialDomain.carrier :=
-    StressActivation.FromReference.log_radius_mem N y hηJ
-  have hX : 0 < p.1 := mul_pos N.endpoint_pos (Real.exp_pos _)
-  have hupper : p.1 ≤ N.endpoint * Real.exp δ :=
-    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hy) N.endpoint_pos.le
-  have hfp : 0 < Q.f p := N.fromLog_f_pos ⟨hyT, hηJ⟩
-  have hfields : P.f p = Q.f p := N.refF_eq_natural hδ hδT hηJ hupper
-  have hUfields : P.U p = Q.U p := N.refU_eq_natural hδ hδT hηJ hupper
-  have hrows : ∀ r ξ, ξ ∈ ReferencePath.parameterInterval →
-      profileHistory P r (p.1, ξ) = profileHistory Q r (p.1, ξ) := by
-    intro r ξ hξ
-    apply profileHistory_congr_across P Q r hX.le
-    · cases r <;> rfl
-    · intro x hx
-      exact N.refF_eq_natural hδ hδT hξ (hx.2.trans hupper)
-    · intro x hx
-      exact N.refU_eq_natural hδ hδT hξ (hx.2.trans hupper)
-  have hagree := profiles_stocks_congr P Q h ReferencePath.parameterInterval_open hηJ
-    hpN hp hX hfields hfp.ne' hUfields hrows
-  have hY : Λ * p.1 ≤ 41 / 10 := by
-    have hs : Λ * p.1 = 4 * Real.exp y := N.fromLog_scaled (y, η)
-    have he : Real.exp y < 41 / 40 := by
-      simpa only [ReferencePath.rampLimit, Real.exp_log (by norm_num : (0 : ℝ) < 41 / 40)] using
-        Real.exp_lt_exp.mpr hyT
-    rw [hs]
-    linarith
-  have hf : ∀ x ∈ uIcc (0 : ℝ) p.1, F.f (x, p.2) ≠ 0 := by
-    intro x hx
-    have hx' : x ∈ Icc (0 : ℝ) p.1 := by simpa only [uIcc_of_le hX.le] using hx
-    exact (F.positive (x, p.2) (domain_segment hΛ hp hx) (mul_nonneg hΛ.le hx'.1)
-      ((mul_le_mul_of_nonneg_left hx'.2 hΛ.le).trans hY)).ne'
-  have hnat := naturalHistories_stocks F hΛ hP0 hp hX (NaturalAxisData.L_pos hsmall hη).ne' hf
-  exact ⟨hagree.1.trans hnat.1, hagree.2.trans hnat.2⟩
+  have hX : 0 < p.1 := mul_pos N.endpoint_pos (exp_pos _)
+  have hA : p.1 ≤ N.endpoint * exp δ :=
+    mul_le_mul_of_nonneg_left (exp_le_exp.2 hy) N.endpoint_pos.le
+  have hB := profiles_stocks_congr P Q h ReferencePath.parameterInterval_open hηJ
+    (FromReference.log_radius_mem N y hηJ : p ∈ N.radialDomain.carrier) hp hX (N.refF_eq_natural hδ hδT hηJ hA : P.f p = Q.f p) (N.fromLog_f_pos ⟨hyT, hηJ⟩ : 0 < Q.f p).ne' (N.refU_eq_natural hδ hδT hηJ hA : P.U p = Q.U p) (show ∀ r ξ, ξ ∈ ReferencePath.parameterInterval →
+      profileHistory P r (p.1, ξ) = profileHistory Q r (p.1, ξ) by
+        intro r ξ hξ
+        apply profileHistory_congr_across P Q r hX.le
+        · cases r <;> rfl
+        · intro x hx
+          exact N.refF_eq_natural hδ hδT hξ (hx.2.trans hA)
+        · intro x hx
+          exact N.refU_eq_natural hδ hδT hξ (hx.2.trans hA))
+  have hC := naturalHistories_stocks F hΛ hP0 hp hX (NaturalAxisData.L_pos hsmall hη).ne' (show ∀ x ∈ uIcc (0 : ℝ) p.1, F.f (x, p.2) ≠ 0 by
+      intro x hx
+      have hx' : x ∈ Icc (0 : ℝ) p.1 := by simpa [uIcc_of_le hX.le] using hx
+      exact (F.positive (x, p.2) (domain_segment hΛ hp hx) (mul_nonneg hΛ.le hx'.1)
+        ((mul_le_mul_of_nonneg_left hx'.2 hΛ.le).trans (show Λ * p.1 ≤ 41 / 10 by
+            have hs : Λ * p.1 = 4 * exp y := N.fromLog_scaled (y, η)
+            have he : exp y < 41 / 40 := by
+              simpa [ReferencePath.rampLimit, exp_log (by norm_num : (0 : ℝ) < 41 / 40)] using
+                exp_lt_exp.2 hyT
+            rw [hs]
+            linarith))).ne')
+  exact ⟨hB.1.trans hC.1, hB.2.trans hC.2⟩
 
 end NaturalHistories
 

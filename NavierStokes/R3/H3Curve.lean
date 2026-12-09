@@ -61,13 +61,11 @@ open scoped Topology ContDiff BigOperators
 
 variable {u : VelocityField} {s : Set ℝ}
 
-private theorem continuous_squareEnergy {ι : Type*} [TopologicalSpace ι]
+private theorem continuous_squareEnergy {ι} [TopologicalSpace ι]
     {f : ι → Space → Space} (hf : ∀ t, MemLp (f t) 2 volume)
     (hc : Continuous (fun t => (hf t).toLp (f t))) :
     Continuous (fun t => squareEnergy (f t)) := by
-  have he : (fun t => squareEnergy (f t)) = fun t => ‖(hf t).toLp (f t)‖ ^ 2 :=
-    funext (fun t => squareEnergy_eq_norm_toLp (hf t))
-  rw [he]
+  rw [(funext (fun t => squareEnergy_eq_norm_toLp (hf t)) : (fun t => squareEnergy (f t)) = fun t => ‖(hf t).toLp (f t)‖ ^ 2)]
   exact hc.norm.pow 2
 
 /-- The L² velocity curve, extended by zero off its time set. The extension

@@ -29,11 +29,11 @@ variable {A : SmoothL2Field Space} (L : FiniteLifespan A)
 
 def maximalVorticityNorm (t : L.Time) : ℝ := vorticityNorm (L.maximalField t)
 
-theorem maximalVorticityNorm_nonneg (t : L.Time) : 0 ≤ L.maximalVorticityNorm t :=
+theorem maximalVorticityNorm_nonneg t : 0 ≤ L.maximalVorticityNorm t :=
   vorticityNorm_nonneg _
 
-theorem maximalVorticityNorm_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
-    (t : Icc (0 : ℝ) S) :
+theorem maximalVorticityNorm_eq_evolution S hS hSL
+    t :
     L.maximalVorticityNorm (L.shorterTime S hSL t)=(L.evolution S hS hSL).vorticityNormPath t := by
   change vorticityNorm (L.maximalField (L.shorterTime S hSL t))=_
   rw [L.maximalField_eq_evolution S hS hSL t]

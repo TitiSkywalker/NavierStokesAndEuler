@@ -29,7 +29,7 @@ open scoped ContDiff BoundedContinuousFunction
 variable (P : ℝ) [Fact (0 < P)] (u : SmoothL2Field Space) (C R : ℝ)
   (hC : 0 ≤ C) (hR : 0 ≤ R) (hu : u.HasJetBound C R) (hdiv : ∀ x, divergence u.field x=0)
 
-theorem velocityCoefficient_apply (t : Icc (0 : ℝ) (amplitude P C R hC hR)) (x : Space) :
+theorem velocityCoefficient_apply t x :
     (velocityCoefficient P u C R hC hR hu hdiv).field t x =
       localVelocity P u C R hC hR hu hdiv (t,x) := by
   change (amplitude P C R hC hR)⁻¹ •

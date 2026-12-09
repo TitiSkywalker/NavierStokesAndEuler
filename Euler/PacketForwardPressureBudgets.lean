@@ -31,6 +31,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Euler.PacketForwardStepBudget
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -46,20 +47,20 @@ open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion
   EulerPacketTimeProfile EulerPacketShiftArithmetic EulerParameterWordGevrey
 
 theorem forwardAngularPressure_step_exists
-    {P : ℝ} [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
-    {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-    (D : EulerTransversePacketProvider.Data U) (hTime : M.T = D.T)
-    (L : EulerTransversePacketForward.Budget D (Fin 4) 6)
+    {P} [Fact (0 < P)] M
+    {U} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    (D : Data U) hTime
+    L
     (N : EulerTransversePacketJoin.NormalBudget D 6 L.R)
     (W : EulerTransversePacketForward.Budget.GradeGuards (P := P) L N 1)
     (LM : EulerMeanPacketProvider.Budget M 6 L.R)
     (WM : EulerMeanPacketProvider.Budget.GradeGuards LM)
-    {O : Operators} (C : CoefficientData P M.T O) (BC : CoefficientBudget C)
+    {O} (C : CoefficientData P M.T O) (BC : CoefficientBudget C)
     (hmean : O.meanSolve = EulerMeanPacketProvider.meanSolve M)
-    (hhigh : O.highSolve = EulerTransversePacketProvider.highSolve P D (EulerTransversePacketProvider.InitialData.zero P D))
+    (hhigh : O.highSolve = highSolve P D (InitialData.zero P D))
     (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ L.R) (hcost : BC.termCost ≤ L.R)
-    (S : Scales (Icc (0 : ℝ) M.T))
-    {p : ℕ} {a : ℕ → Profile} (hp : 2 ≤ p)
+    S
+    {p} {a} (hp : 2 ≤ p)
     (G : ∀ i, i < p → ProfileRegularity P M.T M.T_pos.le D.support (a i))
     (hG : ∀ i (hi : i < p), 1 ≤ i → ProfileBudget (G i hi) S L.R i)
     (hc₀ : (a 0).corrector = 0) (hB₁ : (a 1).mean = 0)
@@ -80,48 +81,34 @@ theorem forwardAngularPressure_step_exists
   have hB : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
       (a i).mean (t,(x,θ)) = (a i).mean (t,(x,0)) := fun i hi => (G i hi).mean_angle
   let MF := F.meanForce C (by omega) M.T_pos V.correctorDerivative V.corrector_time V.pressure
-  have hMF : (MF.normalized M.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
-      6 L.R 1 (meanForceShift p) :=
-    BF.meanForce_bound hp M.T_pos V.correctorDerivative V.corrector_time V.pressure BC
-      hV.correctorDerivative hV.pressure L.radius_one hRc hcost hc₀ hB₁ hA hB
   let hm : Nonempty (EulerMeanPacketProvider.Forcing M (meanForce O p a)) :=
     ⟨F.meanForcing M C (by omega) V.correctorDerivative V.corrector_time V.pressure⟩
   let GM := Classical.choice hm
-  have hMeanSolve : O.meanSolve (meanForce O p a) = (GM.vector,GM.scalar) := by
-    rw [hmean,EulerMeanPacketProvider.meanSolve_of_admissible M _ hm]
   let newMean : Field P M.T (meanResult O p a).1 := (GM.vectorCylinderField P).congr
-    (fun t x θ => by change (O.meanSolve (meanForce O p a)).1 _ = _; rw [hMeanSolve])
-  have hNew : (newMean.normalized M.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
-      6 L.R 1 (meanShift p) := (LM.grade_bounds WM S GM MF p hp hMF).1.of_path_eq _ rfl
+    (fun t x θ => by change (O.meanSolve (meanForce O p a)).1 _ = _; rw [(show O.meanSolve (meanForce O p a) = (GM.vector,GM.scalar) by rw [hmean,EulerMeanPacketProvider.meanSolve_of_admissible M _ hm])])
   let HF := F.highForce C hp M.T_pos V.correctorDerivative V.corrector_time V.pressure newMean
-  have hHF : (HF.normalized M.T_pos.le (S.high p) (S.high_pos p)).WordBound
-      6 L.R 1 (highForceShift p) :=
-    BF.highForce_bound hp M.T_pos V.correctorDerivative V.corrector_time V.pressure BC
-      hV.correctorDerivative hV.pressure L.radius_one hRc hcost hc₀ hB₁ hA hB newMean hNew
-  let hh : Nonempty (EulerTransversePacketProvider.Forcing P D (highForce O p a)) :=
+  let hh : Nonempty (Forcing P D (highForce O p a)) :=
     ⟨F.highForcing M D hTime C hp V.correctorDerivative V.corrector_time V.pressure hmean
       (ProfileRegularity.prefixLocality G) V.pressure_zero⟩
   let GH := Classical.choice hh
   let hg := smul_profile_pos L.g L.positive c hc
-  have hHFD : ((HF.changeTime hTime).normalized D.T_pos.le (c • L.g) hg).WordBound
-      6 L.R 1 (highForceShift p) :=
-    hHF.normalized_changeTime M.T_pos.le (S.high p) (S.high_pos p) hTime D.T_pos.le
-      (c • L.g) hg hprofile
-  have hj := (L.forced_scalar_and_angular_grade_bound N W GH (HF.changeTime hTime) c hc p hp hHFD).2
-  have hback : timeProfileChange (c • L.g) hTime.symm = S.high p := by
-    rw [← hprofile,timeProfileChange_roundtrip]
-  have hbound := hj.normalized_changeTime D.T_pos.le (c • L.g) hg
-    hTime.symm M.T_pos.le (S.high p) (S.high_pos p) hback
-  have hHighSolve : O.highSolve (highForce O p a) =
-      (GH.vector (EulerTransversePacketProvider.InitialData.zero P D),GH.scalar (EulerTransversePacketProvider.InitialData.zero P D)) := by
-    rw [hhigh]
-    exact EulerTransversePacketProvider.highSolve_of_admissible D (EulerTransversePacketProvider.InitialData.zero P D) _ hh
-  have hscalar : (step O p a).highPressure = GH.scalar (EulerTransversePacketProvider.InitialData.zero P D) :=
-    congrArg Prod.snd hHighSolve
+  have hC : (step O p a).highPressure = GH.scalar (InitialData.zero P D) :=
+    congrArg Prod.snd (show O.highSolve (highForce O p a) =
+      (GH.vector (InitialData.zero P D),GH.scalar (InitialData.zero P D)) by
+        rw [hhigh]
+        exact highSolve_of_admissible D (InitialData.zero P D) _ hh)
   let Q : Field P M.T (fun z => (pressureJet (step O p a).highPressure z).2 angleDirection • D.m₀) :=
-    ((EulerTransversePacketForward.angularField GH (EulerTransversePacketProvider.InitialData.zero P D)).changeTime hTime.symm).congr
-      (fun _ _ _ => by rw [hscalar])
-  exact ⟨Q,hbound.of_path_eq _ rfl⟩
+    ((EulerTransversePacketForward.angularField GH (InitialData.zero P D)).changeTime hTime.symm).congr
+      (fun _ _ _ => by rw [hC])
+  exact ⟨Q,(((L.forced_scalar_and_angular_grade_bound N W GH (HF.changeTime hTime) c hc p hp ((BF.highForce_bound hp M.T_pos V.correctorDerivative V.corrector_time V.pressure BC
+        hV.correctorDerivative hV.pressure L.radius_one hRc hcost hc₀ hB₁ hA hB newMean ((LM.grade_bounds WM S GM MF p hp (BF.meanForce_bound hp M.T_pos V.correctorDerivative V.corrector_time V.pressure BC
+                hV.correctorDerivative hV.pressure L.radius_one hRc hcost hc₀ hB₁ hA hB : (MF.normalized M.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
+            6 L.R 1 (meanForceShift p))).1.of_path_eq _ rfl : (newMean.normalized M.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
+      6 L.R 1 (meanShift p)) : (HF.normalized M.T_pos.le (S.high p) (S.high_pos p)).WordBound
+      6 L.R 1 (highForceShift p)).normalized_changeTime M.T_pos.le (S.high p) (S.high_pos p) hTime D.T_pos.le
+      (c • L.g) hg hprofile : ((HF.changeTime hTime).normalized D.T_pos.le (c • L.g) hg).WordBound
+      6 L.R 1 (highForceShift p))).2).normalized_changeTime D.T_pos.le (c • L.g) hg
+      hTime.symm M.T_pos.le (S.high p) (S.high_pos p) (show timeProfileChange (c • L.g) hTime.symm = S.high p by rw [← hprofile,timeProfileChange_roundtrip])).of_path_eq _ rfl⟩
 
 end EulerPacketCylinderField.ProfileBudget
 
@@ -151,7 +138,9 @@ variable (M : EulerMeanPacketProvider.Data)
 
 include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem forwardInitializedPressureBudget_exists (p : ℕ) :
+attribute [local simp] pressureJet_zero
+
+theorem forwardInitializedPressureBudget_exists p :
     Nonempty (PressureBudget period M.T M.T_pos.le D.m₀
       (forwardInitializedProfiles M D δ hδ ξ hs α p) S L.R p) := by
   let a := forwardInitializedProfiles M D δ hδ ξ hs α
@@ -161,55 +150,46 @@ theorem forwardInitializedPressureBudget_exists (p : ℕ) :
   have hb0 : pressureGradient (a 0).meanPressure=0 := by
     rw [ha0]
     funext z
-    simp [pressureGradient,pressureJet_zero]
+    simp [pressureGradient]
   have hb1 : pressureGradient (a 1).meanPressure=0 := by
-    have he : (a 1).meanPressure=0 := by
-      simp only [a,forwardInitializedProfiles,sourceProfiles,profiles_one]
-      rfl
-    rw [he]
+    rw [(show (a 1).meanPressure=0 by
+        simp [a,forwardInitializedProfiles,sourceProfiles,profiles_one]
+        rfl)]
     funext z
-    simp [pressureGradient,pressureJet_zero]
+    simp [pressureGradient]
   by_cases hp0 : p=0
   · subst p
     have han : (fun z => (pressureJet (a 0).highPressure z).2 angleDirection • D.m₀)=0 := by
       rw [ha0]
       funext z
-      simp [pressureJet_zero]
+      simp
     let Q := (Field.zero period M.T).congr (fun _ _ _ => congrFun hb0 _)
     let A : Field period M.T (fun z => (pressureJet (a 0).highPressure z).2 angleDirection • D.m₀) :=
       (Field.zero period M.T).congr (fun _ _ _ => congrFun han _)
     refine ⟨⟨Q,A,?_,?_⟩⟩
     · exact (Field.wordBound_normalized_of_zero Q (fun _ _ _ => congrFun hb0 _)
-        M.T_pos.le (S.mean 0) (S.mean_pos 0) 6 L.R (meanShift 0)).mono_amplitude
-          (zero_le_one.trans L.radius_one) zero_le_one
+              M.T_pos.le (S.mean 0) (S.mean_pos 0) 6 L.R (meanShift 0)).mono_amplitude
+                (zero_le_one.trans L.radius_one) zero_le_one
     · exact (Field.wordBound_normalized_of_zero A (fun _ _ _ => congrFun han _)
-        M.T_pos.le (S.high 0) (S.high_pos 0) 6 L.R (highShift 0)).mono_amplitude
-          (zero_le_one.trans L.radius_one) zero_le_one
+              M.T_pos.le (S.high 0) (S.high_pos 0) 6 L.R (highShift 0)).mono_amplitude
+                (zero_le_one.trans L.radius_one) zero_le_one
   by_cases hp1 : p=1
   · subst p
     let Q := (Field.zero period M.T).congr (fun _ _ _ => congrFun hb1 _)
-    have hs1 : S.high 1=S.growth := ContinuousMap.ext (fun t => S.high_one t)
-    have ht : timeProfileChange (α • L.g) hTime.symm=S.high 1 := by
-      rw [← hgrowth,timeProfileChange_roundtrip,hs1]
-    have hYb : ∀ n, block standardDirection 6
-        (fun a => translate period a ((initialData D δ hδ (α • ξ) hs).value : CylinderL2 period U)) n 0 ≤
-          (α*(wordCost (Fin 4) 6 δ*‖ξ‖))*majorant L.R 0 n := by
-      intro n
-      have hh := initialData_common_radius D δ hδ (α • ξ) hs standardDirection
-        (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) 6 hδ1 L.R hR n
-      simpa only [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_comm] using hh
-    have hb := (L.primary_scalar_and_angular_grade_bound NB _ WP
-      (initialData D δ hδ (α • ξ) hs) α hα hYb).2
-    have hb' := hb.normalized_changeTime D.T_pos.le (α • L.g)
-      (smul_profile_pos L.g L.positive α hα) hTime.symm M.T_pos.le
-      (S.high 1) (S.high_pos 1) ht
-    have he : (a 1).highPressure=scalar D (initialData D δ hδ (α • ξ) hs) := by
-      simp only [a,forwardInitializedProfiles,sourceProfiles,profiles_one]
-      rfl
     let A : Field period M.T (fun z => (pressureJet (a 1).highPressure z).2 angleDirection • D.m₀) :=
       ((EulerTransversePacketForward.angularField (forcing D) (initialData D δ hδ (α • ξ) hs)).changeTime hTime.symm).congr
-        (fun _ _ _ => by rw [he])
-    refine ⟨⟨Q,A,?_,hb'.of_path_eq _ rfl⟩⟩
+        (fun _ _ _ => by rw [(show (a 1).highPressure=scalar D (initialData D δ hδ (α • ξ) hs) by
+            simp [a,forwardInitializedProfiles,sourceProfiles,profiles_one]
+            rfl)])
+    refine ⟨⟨Q,A,?_,(((L.primary_scalar_and_angular_grade_bound NB _ WP
+        (initialData D δ hδ (α • ξ) hs) α hα (show ∀ n, block standardDirection 6
+          (translate period · ((initialData D δ hδ (α • ξ) hs).value : CylinderL2 period U)) n 0 ≤
+            (α*(wordCost (Fin 4) 6 δ*‖ξ‖))*majorant L.R 0 n by
+            intro n
+            simpa [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_comm] using (initialData_common_radius D δ hδ (α • ξ) hs standardDirection
+                (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) 6 hδ1 L.R hR n))).2).normalized_changeTime D.T_pos.le (α • L.g)
+        (smul_profile_pos L.g L.positive α hα) hTime.symm M.T_pos.le
+        (S.high 1) (S.high_pos 1) (show timeProfileChange (α • L.g) hTime.symm=S.high 1 by rw [← hgrowth,timeProfileChange_roundtrip,(ContinuousMap.ext (S.high_one ·) : S.high 1=S.growth)])).of_path_eq _ rfl⟩⟩
     exact (Field.wordBound_normalized_of_zero Q (fun _ _ _ => congrFun hb1 _)
       M.T_pos.le (S.mean 1) (S.mean_pos 1) 6 L.R (meanShift 1)).mono_amplitude
         (zero_le_one.trans L.radius_one) zero_le_one
@@ -224,7 +204,7 @@ theorem forwardInitializedPressureBudget_exists (p : ℕ) :
   have he : a p=step O p a := profiles_step O primary p hp
   have hc₀ : (a 0).corrector=0 := by rw [ha0]; rfl
   have hB₁ : (a 1).mean=0 := by
-    simp only [a,forwardInitializedProfiles,sourceProfiles,profiles_one]
+    simp [a,forwardInitializedProfiles,sourceProfiles,profiles_one]
     rfl
   have hA : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
       inner ℝ (O.normal (t,(x,θ))) ((a i).high (t,(x,θ)))=0 :=

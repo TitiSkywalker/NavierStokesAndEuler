@@ -91,12 +91,11 @@ theorem physical_family_amplification_and_size {α : Type*} (center : α)
         ‖r ξ (physicalTime t₀ a ε τ)‖*‖w ξ (physicalTime t₀ a ε τ)‖ ≤
           64*(‖r center (physicalTime t₀ a ε T)‖*‖w center (physicalTime t₀ a ε T)‖)) := by
   let e := 16*(ε*Θ*(4*G)^2+d)
-  have hTpos : 0 < T := by linarith only [hT0]
-  have hall (ξ : α) := physical_neighbor_stage_references hσ hσsmall hTpos hT ha hε hΘ hG hd
+  have hP (ξ : α) := physical_neighbor_stage_references hσ hσsmall (show 0 < T by linarith only [hT0]) hT ha hε hΘ hG hd
     (ne_of_gt hs₀) hlam hsmall hmap (hMc ξ) hBd hmd hvd (hrd ξ) (hwd ξ) hm0 hv0 hmv (hrw0 ξ)
     hB hB₁ (hE ξ) (hparent ξ) hb0 hk0 hh0 (hrInitial ξ) (hvelocityInitial ξ)
-  obtain ⟨_, F, F₁, Z, Z₁, hF0, hF₁0, hZ0, hZ₁0, hF, hZ, hfluxF, hfluxZ, _, _⟩ := hall center
-  have hcommon (ξ : α) :
+  obtain ⟨_, F, F₁, Z, Z₁, hF0, hO, hZ0, hK, hF, hZ, hJ, hC, _, _⟩ := hP center
+  have hA (ξ : α) :
       (∀ τ ∈ Icc 0 T,
         norm3 (scaledRay m v (r ξ) s₀ t₀ a ε τ 0-σ^2*τ^2)
           (scaledRay m v (r ξ) s₀ t₀ a ε τ 1+2*σ^2*τ)
@@ -111,56 +110,46 @@ theorem physical_family_amplification_and_size {α : Type*} (center : α)
         |scaledVelocity m v (w ξ) t₀ a ε τ 1/Z τ-1| ≤ neighborStabilityConstant*e*Θ^29 ∧
         |scaledVelocity m v (w ξ) t₀ a ε τ 0/scaledVelocity m v (w ξ) t₀ a ε τ 1+Z₁ τ/Z τ|
           ≤ 10*(neighborStabilityConstant*e*Θ^29)) := by
-    obtain ⟨hray, F', F₁', Z', Z₁', hF0', hF₁0', hZ0', hZ₁0', hF', hZ', hfluxF', hfluxZ', herr, hrel⟩ := hall ξ
-    have hFeq := equation30_state_eq_of_initial hσ hσsmall (fun t _ => hF' t) (fun t _ => hF t)
-      (fun t _ => hfluxF' t) (fun t _ => hfluxF t) (hF0'.trans hF0.symm) (hF₁0'.trans hF₁0.symm)
-    have hZeq := equation30_state_eq_of_initial hσ hσsmall (fun t _ => hZ' t) (fun t _ => hZ t)
-      (fun t _ => hfluxZ' t) (fun t _ => hfluxZ t) (hZ0'.trans hZ0.symm) (hZ₁0'.trans hZ₁0.symm)
-    refine ⟨hray, ?_, ?_⟩
-    · intro τ hτ
-      simpa only [(hFeq τ hτ.1).1, (hZeq τ hτ.1).1, (hZeq τ hτ.1).2] using herr τ hτ
-    · intro τ hτ
-      have ht0 : 0 ≤ τ := by linarith only [hτ.1]
-      simpa only [(hZeq τ ht0).1, (hZeq τ ht0).2] using hrel τ hτ
-  refine ⟨F, F₁, Z, Z₁, hF0, hF₁0, hZ0, hZ₁0, hF, hZ, hfluxF, hfluxZ,
-    (fun ξ => (hcommon ξ).1), (fun ξ => (hcommon ξ).2.1), (fun ξ => (hcommon ξ).2.2), ?_⟩
-  have he : 0 ≤ e := by dsimp [e]; positivity
-  have hεe : ε ≤ e := by
-    have hg : 1 ≤ (4*G)^2 := by linarith only [hG, sq_nonneg (G-1)]
-    have hc : 1 ≤ Θ*(4*G)^2 := by
-      simpa only [one_mul] using mul_le_mul hΘ hg
-        (by norm_num : (0:ℝ) ≤ 1) (by linarith only [hΘ] : 0 ≤ Θ)
-    have hh := mul_le_mul_of_nonneg_left hc hε.le
-    dsimp [e]
-    linarith only [hh, hd, hε]
-  have hK : 1 ≤ neighborStabilityConstant := (by norm_num : (1:ℝ) ≤ 1000000000).trans neighborStabilityConstant_ge
-  have hsub : Icc (1:ℝ) T ⊆ Icc 0 T := fun _ ht => ⟨by linarith only [ht.1], ht.2⟩
-  have htime {τ : ℝ} (hτ : τ ∈ Icc 1 T) : physicalTime t₀ a ε τ ∈ S :=
-    hmap ⟨(hsub hτ).1, hτ.2.trans hT⟩
-  have hrays (ξ : α) (τ : ℝ) (hτ : τ ∈ Icc 1 T) :
+    obtain ⟨hW, F', F₁', Z', Z₁', hS, hQ, hU, hR, hF', hZ', hM, hN, hV, hX⟩ := hP ξ
+    have hD := equation30_state_eq_of_initial hσ hσsmall (fun t _ => hZ' t) (fun t _ => hZ t)
+      (fun t _ => hN t) (fun t _ => hC t) (hU.trans hZ0.symm) (hR.trans hK.symm)
+    refine ⟨hW, ?_, ?_⟩ <;> intro τ hτ
+    · simpa [((equation30_state_eq_of_initial hσ hσsmall (fun t _ => hF' t) (fun t _ => hF t)
+          (fun t _ => hM t) (fun t _ => hJ t) (hS.trans hF0.symm) (hQ.trans hO.symm)) τ hτ.1).1, (hD τ hτ.1).1, (hD τ hτ.1).2] using hV τ hτ
+    · have ht0 : 0 ≤ τ := by linarith only [hτ.1]
+      simpa [(hD τ ht0).1, (hD τ ht0).2] using hX τ hτ
+  refine ⟨F, F₁, Z, Z₁, hF0, hO, hZ0, hK, hF, hZ, hJ, hC,
+    (fun ξ => (hA ξ).1), (fun ξ => (hA ξ).2.1), (fun ξ => (hA ξ).2.2), ?_⟩
+  have hL : Icc (1:ℝ) T ⊆ Icc 0 T := fun _ ht => ⟨by linarith only [ht.1], ht.2⟩
+  have hI {τ : ℝ} (hτ : τ ∈ Icc 1 T) : physicalTime t₀ a ε τ ∈ S :=
+    hmap ⟨(hL hτ).1, hτ.2.trans hT⟩
+  have hH (ξ : α) (τ : ℝ) (hτ : τ ∈ Icc 1 T) :
       |scaledRay m v (r ξ) s₀ t₀ a ε τ 0-σ^2*τ^2| ≤ 800*e*Θ^5 ∧
       |scaledRay m v (r ξ) s₀ t₀ a ε τ 1-(-2*σ^2*τ)| ≤ 800*e*Θ^5 ∧
       |scaledRay m v (r ξ) s₀ t₀ a ε τ 2-1| ≤ 800*e*Θ^5 := by
-    have hh := ((hcommon ξ).1 τ (hsub hτ)).1
+    have hh := ((hA ξ).1 τ (hL hτ)).1
     unfold norm3 at hh
-    have hqeq : scaledRay m v (r ξ) s₀ t₀ a ε τ 1-(-2*σ^2*τ) =
-        scaledRay m v (r ξ) s₀ t₀ a ε τ 1+2*σ^2*τ := by ring
-    rw [hqeq]
+    rw [(show scaledRay m v (r ξ) s₀ t₀ a ε τ 1-(-2*σ^2*τ) =
+        scaledRay m v (r ξ) s₀ t₀ a ε τ 1+2*σ^2*τ by ring)]
     constructor
     · linarith only [hh, abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 1+2*σ^2*τ),
-        abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 2-1)]
+          abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 2-1)]
     constructor
     · linarith only [hh, abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 0-σ^2*τ^2),
-        abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 2-1)]
+          abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 2-1)]
     · linarith only [hh, abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 0-σ^2*τ^2),
-        abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 1+2*σ^2*τ)]
+          abs_nonneg (scaledRay m v (r ξ) s₀ t₀ a ε τ 1+2*σ^2*τ)]
   exact physical_before_target_size_bound center (fun _ => m) (fun _ => v) r w
-    hs₀ hε hσ hσsmall hT0 hT hΘ hK he hεe hsmall
-    (fun _ _ hτ => hm0 _ (htime hτ)) (fun _ _ hτ => hv0 _ (htime hτ))
-    (fun _ _ hτ => hmv _ (htime hτ)) (fun ξ τ hτ => ((hcommon ξ).1 τ (hsub hτ)).2.2)
-    (fun t _ => hZ t) (fun t _ => hfluxZ t) hZ0 (by rw [hZ₁0]; exact hlam)
-    (fun ξ τ hτ => (hrays ξ τ hτ).1) (fun ξ τ hτ => (hrays ξ τ hτ).2.1)
-    (fun ξ τ hτ => (hrays ξ τ hτ).2.2) (fun ξ τ hτ => ((hcommon ξ).2.2 τ hτ).2.1)
-    (fun ξ τ hτ => ((hcommon ξ).2.2 τ hτ).2.2)
+    hs₀ hε hσ hσsmall hT0 hT hΘ ((by norm_num : (1:ℝ) ≤ 1000000000).trans neighborStabilityConstant_ge : 1 ≤ neighborStabilityConstant) (show 0 ≤ e by dsimp [e]; positivity) (show ε ≤ e by
+        dsimp [e]
+        linarith only [(mul_le_mul_of_nonneg_left (show 1 ≤ Θ*(4*G)^2 by
+            simpa [one_mul] using mul_le_mul hΘ (show 1 ≤ (4*G)^2 by linarith only [hG, sq_nonneg (G-1)])
+              (by norm_num : (0:ℝ) ≤ 1) (by linarith only [hΘ] : 0 ≤ Θ)) hε.le), hd, hε]) hsmall
+    (fun _ _ hτ => hm0 _ (hI hτ)) (fun _ _ hτ => hv0 _ (hI hτ))
+    (fun _ _ hτ => hmv _ (hI hτ)) (fun ξ τ hτ => ((hA ξ).1 τ (hL hτ)).2.2)
+    (fun t _ => hZ t) (fun t _ => hC t) hZ0 (by rw [hK]; exact hlam)
+    (fun ξ τ hτ => (hH ξ τ hτ).1) (fun ξ τ hτ => (hH ξ τ hτ).2.1)
+    (fun ξ τ hτ => (hH ξ τ hτ).2.2) (fun ξ τ hτ => ((hA ξ).2.2 τ hτ).2.1)
+    (fun ξ τ hτ => ((hA ξ).2.2 τ hτ).2.2)
 
 end EulerPacketMovingFrame

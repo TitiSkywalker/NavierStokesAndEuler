@@ -60,39 +60,25 @@ local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
 def factorialMajorant (K : ℝ) (k : ℕ) : ℝ :=
   K ^ k / ((k.factorial : ℝ) * ((k + 1).factorial : ℝ))
 
-theorem factorialMajorant_nonneg {K : ℝ} (hK : 0 ≤ K) (k : ℕ) :
+theorem factorialMajorant_nonneg {K} (hK : 0 ≤ K) k :
     0 ≤ factorialMajorant K k := by
   unfold factorialMajorant
   positivity
 
-theorem factorialMajorant_le_exp_term {K : ℝ} (hK : 0 ≤ K) (k : ℕ) :
-    factorialMajorant K k ≤ K ^ k / (k.factorial : ℝ) := by
-  have hk : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
-  have hk1 : (1 : ℝ) ≤ ((k + 1).factorial : ℝ) := by
-    exact_mod_cast Nat.factorial_pos (k + 1)
-  apply div_le_div_of_nonneg_left (pow_nonneg hK k) hk
-  nlinarith
-
-theorem summable_factorialMajorant {K : ℝ} (hK : 0 ≤ K) :
+theorem summable_factorialMajorant {K} (hK : 0 ≤ K) :
     Summable (factorialMajorant K) := by
   apply Summable.of_norm_bounded
     (Real.summable_pow_div_factorial K)
   intro k
   rw [Real.norm_eq_abs, abs_of_nonneg (factorialMajorant_nonneg hK k)]
-  exact factorialMajorant_le_exp_term hK k
+  exact (fun {K : ℝ} hK k ↦ show factorialMajorant K k ≤ K ^ k / (k.factorial : ℝ) by
+      have hk1 : (1 : ℝ) ≤ ((k + 1).factorial : ℝ) := by
+        exact_mod_cast Nat.factorial_pos (k + 1)
+      apply div_le_div_of_nonneg_left (pow_nonneg hK k) (show (0 : ℝ) < (k.factorial : ℝ) by exact_mod_cast Nat.factorial_pos k)
+      nlinarith) hK k
 
-@[simp] theorem factorialMajorant_zero (K : ℝ) : factorialMajorant K 0 = 1 := by
+@[simp] theorem factorialMajorant_zero K : factorialMajorant K 0 = 1 := by
   norm_num [factorialMajorant]
-
-theorem factorialMajorant_succ (K : ℝ) (k : ℕ) :
-    factorialMajorant K (k + 1) =
-      (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) * factorialMajorant K k := by
-  have hf : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have h₁ : (k : ℝ) + 1 ≠ 0 := by positivity
-  have h₂ : (k : ℝ) + 2 ≠ 0 := by positivity
-  simp only [factorialMajorant, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
-    Nat.cast_one]
-  field_simp ; ring
 
 section RadialJets
 
@@ -102,7 +88,7 @@ open AxisWeightEstimates
 def JetVanishesBelow (f : ℕ → ℕ → ℝ) (k : ℕ) : Prop :=
   ∀ n, n < k → ∀ m, f n m = 0
 
-theorem jetProduct_vanishesBelow_right (f g : ℕ → ℕ → ℝ) (k : ℕ)
+theorem jetProduct_vanishesBelow_right f g k
     (hg : JetVanishesBelow g k) : JetVanishesBelow (jetProduct f g) k := by
   intro n hn m
   unfold jetProduct
@@ -110,31 +96,21 @@ theorem jetProduct_vanishesBelow_right (f g : ℕ → ℕ → ℝ) (k : ℕ)
   intro ij hij
   apply Finset.sum_eq_zero
   intro kl _
-  have hij' := Finset.mem_antidiagonal.mp hij
+  have hA := Finset.mem_antidiagonal.1 hij
   rw [hg ij.2 (by omega) kl.2, mul_zero]
 
-theorem regularInverseJet_vanishesBelow (f : ℕ → ℕ → ℝ) (k : ℕ)
-    (hf : JetVanishesBelow f k) :
-    JetVanishesBelow (regularInverseJet 2 f) (k + 1) := by
-  intro n hn m
-  cases n with
-  | zero => rfl
-  | succ n =>
-      change f n m / radialDivisor 2 n = 0
-      rw [hf n (by omega) m, zero_div]
-
-theorem radialDivisor_two_mono {k n : ℕ} (hkn : k ≤ n) :
+theorem radialDivisor_two_mono {k n} (hkn : k ≤ n) :
     radialDivisor 2 k ≤ radialDivisor 2 n := by
-  have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
+  have hA : (k : ℝ) ≤ n := by exact_mod_cast hkn
   unfold radialDivisor
   norm_num
   gcongr
 
 /-- A radial inverse has a better norm bound on profiles whose first `k`
 radial coefficients vanish. This is the source of the two factorials. -/
-theorem regularInverseJet_bound_on_order {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
-    (f : ℕ → ℕ → ℝ) (k : ℕ) (hz : JetVanishesBelow f k)
-    (hf : ∀ n m, |f n m| ≤ F * weight ε n m) (n m : ℕ) :
+theorem regularInverseJet_bound_on_order {ε F} (hε : 0 < ε) (hF : 0 ≤ F)
+    f k (hz : JetVanishesBelow f k)
+    (hf : ∀ n m, |f n m| ≤ F * weight ε n m) n m :
     |regularInverseJet 2 f n m| ≤
       (80 / radialDivisor 2 k) * F * weight ε n m := by
   have hd : 0 < radialDivisor 2 k := radialDivisor_pos (by norm_num) k
@@ -167,45 +143,29 @@ section BanachRing
 
 variable {R : Type*} [NormedRing R]
 
-theorem norm_neg_pow_eq (Q : R) (k : ℕ) : ‖(-Q) ^ k‖ = ‖Q ^ k‖ := by
-  rcases Nat.even_or_odd k with hk | hk
-  · rw [hk.neg_pow]
-  · rw [hk.neg_pow, norm_neg]
-
 /-- The alternating series itself, as an element of the ambient Banach ring. -/
-def alternatingResolvent (Q : R) : R := ∑' k : ℕ, (-Q) ^ k
+def alternatingResolvent (Q : R) : R := ∑' k, (-Q) ^ k
 
-/-- A summable geometric family gives an exact left inverse, even when the
-norm of its ratio is not less than one. -/
-theorem one_sub_mul_tsum_pow {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
-    (1 - Q) * (∑' k : ℕ, Q ^ k) = 1 := by
-  have h := hs.hasSum.mul_left (1 - Q)
-  refine tendsto_nhds_unique h.tendsto_sum_nat ?_
-  have hz : Tendsto (fun k : ℕ => 1 - Q ^ k) atTop (𝓝 (1 : R)) := by
-    simpa using tendsto_const_nhds.sub hs.tendsto_atTop_zero
-  convert! ← hz using 1
-  funext k
-  rw [← mul_neg_geom_sum, Finset.mul_sum]
-
-theorem summable_norm_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
-    Summable (fun k : ℕ => ‖(-Q) ^ k‖) := by
+theorem summable_norm_neg_pow_of_factorial_bound (Q : R) {K} (hK : 0 ≤ K)
+    (hQ : ∀ k, ‖Q ^ k‖ ≤ factorialMajorant K k) :
+    Summable (fun k => ‖(-Q) ^ k‖) := by
   apply Summable.of_norm_bounded (summable_factorialMajorant hK)
   intro k
-  simpa only [norm_norm, norm_neg_pow_eq] using hQ k
+  simpa only [norm_norm, (fun (Q : R) k ↦ show ‖(-Q) ^ k‖ = ‖Q ^ k‖ by
+      rcases Nat.even_or_odd k with hk | hk
+      · rw [hk.neg_pow]
+      · rw [hk.neg_pow, norm_neg])] using hQ k
 
 variable [CompleteSpace R]
 
-theorem summable_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
-    Summable (fun k : ℕ => (-Q) ^ k) :=
+theorem summable_neg_pow_of_factorial_bound (Q : R) {K} (hK : 0 ≤ K)
+    (hQ : ∀ k, ‖Q ^ k‖ ≤ factorialMajorant K k) :
+    Summable (fun k => (-Q) ^ k) :=
   (summable_norm_neg_pow_of_factorial_bound Q hK hQ).of_norm
 
-theorem one_add_mul_alternatingResolvent (Q : R) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
-    (1 + Q) * alternatingResolvent Q = 1 := by
-  simpa only [alternatingResolvent, sub_neg_eq_add] using
-    one_sub_mul_tsum_pow (summable_neg_pow_of_factorial_bound Q hK hQ)
+theorem one_add_mul_alternatingResolvent (Q : R) {K} (hK : 0 ≤ K)
+    (hQ : ∀ k, ‖Q ^ k‖ ≤ factorialMajorant K k) :
+    (1 + Q) * alternatingResolvent Q = 1 := by grind [alternatingResolvent, sub_neg_eq_add, Summable.one_sub_mul_tsum_pow, summable_neg_pow_of_factorial_bound]
 
 end BanachRing
 
@@ -217,46 +177,51 @@ omit [CompleteSpace E] in
 /-- Iteration through the radial-degree filtration gives a factorial bound
 for the actual operator powers. No bound less than one is assumed. -/
 theorem pow_bound_of_filtration (Q : E →L[ℝ] E) (P : ℕ → E → Prop)
-    {K : ℝ} (hK : 0 ≤ K) (hzero : ∀ x, P 0 x)
+    {K} (hK : 0 ≤ K) (hzero : ∀ x, P 0 x)
     (hstep : ∀ k x, P k x → P (k + 1) (Q x))
     (hbound : ∀ k x, P k x →
       ‖Q x‖ ≤ (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) * ‖x‖) :
-    ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k := by
-  have hp : ∀ k x, P k ((Q ^ k) x) ∧
-      ‖(Q ^ k) x‖ ≤ factorialMajorant K k * ‖x‖ := by
-    intro k
-    induction k with
-    | zero =>
-        intro x
-        simpa using And.intro (hzero x) (le_refl ‖x‖)
-    | succ k ih =>
-        intro x
-        rw [pow_succ', _root_.mul_apply_eq_comp]
-        refine ⟨hstep k _ (ih x).1, ?_⟩
-        calc
-          ‖Q ((Q ^ k) x)‖ ≤
-              (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) * ‖(Q ^ k) x‖ :=
-            hbound k _ (ih x).1
-          _ ≤ (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) *
-              (factorialMajorant K k * ‖x‖) :=
-            mul_le_mul_of_nonneg_left (ih x).2 (by positivity)
-          _ = factorialMajorant K (k + 1) * ‖x‖ := by
-            rw [factorialMajorant_succ]
-            ring
+    ∀ k, ‖Q ^ k‖ ≤ factorialMajorant K k := by
   intro k
   exact ContinuousLinearMap.opNorm_le_bound _ (factorialMajorant_nonneg hK k)
-    (fun x => (hp k x).2)
+    (fun x => ((show ∀ k x, P k ((Q ^ k) x) ∧
+      ‖(Q ^ k) x‖ ≤ factorialMajorant K k * ‖x‖ by
+        intro k
+        induction k with
+        | zero =>
+            intro x
+            simpa using And.intro (hzero x) (le_refl ‖x‖)
+        | succ k ih =>
+            intro x
+            rw [pow_succ', _root_.mul_apply_eq_comp]
+            refine ⟨hstep k _ (ih x).1, ?_⟩
+            calc
+              ‖Q ((Q ^ k) x)‖ ≤
+                  (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) * ‖(Q ^ k) x‖ :=
+                hbound k _ (ih x).1
+              _ ≤ (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) *
+                  (factorialMajorant K k * ‖x‖) :=
+                mul_le_mul_of_nonneg_left (ih x).2 (by positivity)
+              _ = factorialMajorant K (k + 1) * ‖x‖ := by
+                rw [(fun K k ↦ show factorialMajorant K (k + 1) =
+            (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) * factorialMajorant K k by
+                    have hf : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
+                    have h₁ : (k : ℝ) + 1 ≠ 0 := by positivity
+                    have h₂ : (k : ℝ) + 2 ≠ 0 := by positivity
+                    simp only [factorialMajorant, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
+                      Nat.cast_one]
+                    field_simp ; ring)]
+                ring) k x).2)
 
 /-- Pointwise form of the inverse equation used in the nonlinear fixed-point map. -/
-theorem one_add_apply_alternatingResolvent (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
+theorem one_add_apply_alternatingResolvent (Q : E →L[ℝ] E) {K} (hK : 0 ≤ K)
+    (hQ : ∀ k, ‖Q ^ k‖ ≤ factorialMajorant K k) x :
     (1 + Q) (alternatingResolvent Q x) = x := by
-  have h := congrArg (fun T : E →L[ℝ] E => T x)
-    (one_add_mul_alternatingResolvent Q hK hQ)
-  simpa only [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self] using h
+  simpa only [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self] using (congrArg (fun T => T x)
+      (one_add_mul_alternatingResolvent Q hK hQ))
 
-theorem alternatingResolvent_equation (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
-    (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
+theorem alternatingResolvent_equation (Q : E →L[ℝ] E) {K} (hK : 0 ≤ K)
+    (hQ : ∀ k, ‖Q ^ k‖ ≤ factorialMajorant K k) x :
     alternatingResolvent Q x + Q (alternatingResolvent Q x) = x := by
   simpa only [_root_.add_apply, _root_.one_apply_eq_self] using
     one_add_apply_alternatingResolvent Q hK hQ x
@@ -271,20 +236,11 @@ open AxisCoefficientSpace AxisWeightEstimates
 def AxisVanishesBelow (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k : ℕ) : Prop :=
   ∀ x : I.interval, JetVanishesBelow (fun n m => jet I (weight ε) A.1 n m x) k
 
-theorem axis_abs_jet_le (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A : AxisSpace I ε) (n m : ℕ) (x : ℝ) :
+theorem axis_abs_jet_le I {ε} (hε : 0 < ε)
+    (A : AxisSpace I ε) n m x :
     |jet I (weight ε) A.1 n m x| ≤ ‖A‖ * weight ε n m := by
   simpa only [abs_of_pos (weight_pos hε n m), mul_comm] using
     abs_jet_le I (weight ε) A n m x
-
-theorem axis_norm_le_of_jet_bound (I : Window) {ε C : ℝ} (hε : 0 < ε)
-    (A : AxisSpace I ε) (hC : 0 ≤ C)
-    (hA : ∀ n m (x : I.interval), |jet I (weight ε) A.1 n m x| ≤ C * weight ε n m) :
-    ‖A‖ ≤ C := by
-  apply (axisSpace_norm_le_iff I hε A C hC).2
-  intro n m x
-  rw [iteratedDerivWithin_coefficient I (weight ε) A n m x.property]
-  exact (div_le_iff₀ (weight_pos hε n m)).2 (hA n m x)
 
 /-- The concrete jet identity for `(1/2) J₂ Mχ`. This records the operation,
 not any inverse or spectral property. It allows the estimate to be applied to
@@ -297,64 +253,66 @@ def IsAxisLinearOperator (I : Window) (ε : ℝ) (χ : AxisSpace I ε)
         (jetProduct (fun i j => jet I (weight ε) χ.1 i j x)
           (fun i j => jet I (weight ε) A.1 i j x)) n m
 
-theorem axisLinearOperator_increases_order (I : Window) {ε : ℝ}
-    (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
-    (hQ : IsAxisLinearOperator I ε χ Q) (k : ℕ) (A : AxisSpace I ε)
-    (hA : AxisVanishesBelow I ε A k) : AxisVanishesBelow I ε (Q A) (k + 1) := by
-  intro x n hn m
-  change jet I (weight ε) (Q A).1 n m x = 0
-  rw [hQ A n m x]
-  have hz := regularInverseJet_vanishesBelow
-    (jetProduct (fun i j => jet I (weight ε) χ.1 i j x)
-      (fun i j => jet I (weight ε) A.1 i j x)) k
-    (jetProduct_vanishesBelow_right
-      (fun i j => jet I (weight ε) χ.1 i j x)
-      (fun i j => jet I (weight ε) A.1 i j x) k (hA x))
-  rw [hz n hn m, mul_zero]
-
-theorem axisLinearOperator_bound_on_order (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
-    (hQ : IsAxisLinearOperator I ε χ Q) (k : ℕ) (A : AxisSpace I ε)
-    (hA : AxisVanishesBelow I ε A k) :
-    ‖Q A‖ ≤ (2560 * ‖χ‖ / radialDivisor 2 k) * ‖A‖ := by
-  have hd : 0 < radialDivisor 2 k := radialDivisor_pos (by norm_num) k
-  apply axis_norm_le_of_jet_bound I hε (Q A) (by positivity)
-  intro n m x
-  let f : ℕ → ℕ → ℝ := fun i j => jet I (weight ε) χ.1 i j x
-  let g : ℕ → ℕ → ℝ := fun i j => jet I (weight ε) A.1 i j x
-  have hp : ∀ i j, |jetProduct f g i j| ≤
-      (64 * ‖χ‖ * ‖A‖) * weight ε i j :=
-    jetProduct_bound hε (norm_nonneg χ) (norm_nonneg A) f g
-      (fun i j => axis_abs_jet_le I hε χ i j x)
-      (fun i j => axis_abs_jet_le I hε A i j x)
-  have hz : JetVanishesBelow (jetProduct f g) k :=
-    jetProduct_vanishesBelow_right f g k (hA x)
-  have hj := regularInverseJet_bound_on_order hε
-    (show 0 ≤ 64 * ‖χ‖ * ‖A‖ by positivity) (jetProduct f g) k hz hp n m
-  rw [hQ A n m x, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-  change (1 / 2 : ℝ) * |regularInverseJet 2 (jetProduct f g) n m| ≤ _
-  calc
-    (1 / 2 : ℝ) * |regularInverseJet 2 (jetProduct f g) n m| ≤
-        (1 / 2 : ℝ) * ((80 / radialDivisor 2 k) *
-          (64 * ‖χ‖ * ‖A‖) * weight ε n m) :=
-      mul_le_mul_of_nonneg_left hj (by norm_num)
-    _ = _ := by ring
-
 /-- The actual weighted radial estimate: any operator with the stated
 `(1/2) J₂ Mχ` coefficients has factorial-decaying powers. The multiplier may
 even depend on the radial variable; the natural-axis multiplier is a special case. -/
-theorem axisLinearOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
+theorem axisLinearOperator_pow_bound I {ε} (hε : 0 < ε)
+    χ Q
     (hQ : IsAxisLinearOperator I ε χ Q) :
-    ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant (2560 * ‖χ‖) k := by
+    ∀ k, ‖Q ^ k‖ ≤ factorialMajorant (2560 * ‖χ‖) k := by
   apply pow_bound_of_filtration Q (fun k A => AxisVanishesBelow I ε A k)
     (by positivity)
   · intro A x n hn
     omega
-  · exact axisLinearOperator_increases_order I χ Q hQ
+  · exact (fun I {ε : ℝ}
+      χ Q
+      (hQ : IsAxisLinearOperator I ε χ Q) k A
+      (hA : AxisVanishesBelow I ε A k) ↦ show AxisVanishesBelow I ε (Q A) (k + 1) by
+      intro x n hn m
+      change jet I (weight ε) (Q A).1 n m x = 0
+      rw [hQ A n m x]
+      rw [((fun f k
+            hf ↦ show JetVanishesBelow (regularInverseJet 2 f) (k + 1) by
+            intro n hn m
+            cases n with
+            | zero => rfl
+            | succ n =>
+                change f n m / radialDivisor 2 n = 0
+                rw [hf n (by omega) m, zero_div])
+          (jetProduct (fun i j => jet I (weight ε) χ.1 i j x)
+            (fun i j => jet I (weight ε) A.1 i j x)) k
+          (jetProduct_vanishesBelow_right
+            (fun i j => jet I (weight ε) χ.1 i j x)
+            (fun i j => jet I (weight ε) A.1 i j x) k (hA x))) n hn m, mul_zero]) I χ Q hQ
   · intro k A hA
     simpa only [radialDivisor, Nat.cast_ofNat] using
-      axisLinearOperator_bound_on_order I hε χ Q hQ k A hA
+      (fun I {ε : ℝ} (hε : 0 < ε)
+      χ Q
+      (hQ : IsAxisLinearOperator I ε χ Q) k A
+      (hA : AxisVanishesBelow I ε A k) ↦ show ‖Q A‖ ≤ (2560 * ‖χ‖ / radialDivisor 2 k) * ‖A‖ by
+          have hd : 0 < radialDivisor 2 k := radialDivisor_pos (by norm_num) k
+          apply (fun I {ε C : ℝ} (hε : 0 < ε)
+              (A : AxisSpace I ε) hC
+              (hA : ∀ n m (x : I.interval), |jet I (weight ε) A.1 n m x| ≤ C * weight ε n m) ↦ show ‖A‖ ≤ C by
+              apply (axisSpace_norm_le_iff I hε A C hC).2
+              intro n m x
+              rw [iteratedDerivWithin_coefficient I (weight ε) A n m x.property]
+              exact (div_le_iff₀ (weight_pos hε n m)).2 (hA n m x)) I hε (Q A) (by positivity)
+          intro n m x
+          let f : ℕ → ℕ → ℝ := fun i j => jet I (weight ε) χ.1 i j x
+          let g : ℕ → ℕ → ℝ := fun i j => jet I (weight ε) A.1 i j x
+          rw [hQ A n m x, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+          change (1 / 2 : ℝ) * |regularInverseJet 2 (jetProduct f g) n m| ≤ _
+          calc
+            (1 / 2 : ℝ) * |regularInverseJet 2 (jetProduct f g) n m| ≤
+                (1 / 2 : ℝ) * ((80 / radialDivisor 2 k) *
+                  (64 * ‖χ‖ * ‖A‖) * weight ε n m) :=
+              mul_le_mul_of_nonneg_left (regularInverseJet_bound_on_order hε
+                  (show 0 ≤ 64 * ‖χ‖ * ‖A‖ by positivity) (jetProduct f g) k (jetProduct_vanishesBelow_right f g k (hA x) : JetVanishesBelow (jetProduct f g) k) (jetProduct_bound hε (norm_nonneg χ) (norm_nonneg A) f g
+                      (fun i j => axis_abs_jet_le I hε χ i j x)
+                      (fun i j => axis_abs_jet_le I hε A i j x) : ∀ i j, |jetProduct f g i j| ≤
+                    (64 * ‖χ‖ * ‖A‖) * weight ε i j) n m) (by norm_num)
+            _ = _ := by ring) I hε χ Q hQ k A hA
 
 /-- The exact bounded operator in the natural angular equation. -/
 def naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε) :
@@ -362,8 +320,8 @@ def naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε)
   (1 / 2 : ℝ) • ((AxisOperators.regularInverse I hε 2 (by norm_num)).comp
     (AxisOperators.product I hε χ))
 
-theorem naturalOperator_isAxisLinearOperator (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) : IsAxisLinearOperator I ε χ (naturalOperator I hε χ) := by
+theorem naturalOperator_isAxisLinearOperator I {ε} hε
+    χ : IsAxisLinearOperator I ε χ (naturalOperator I hε χ) := by
   intro A n m x
   simp only [naturalOperator, _root_.smul_apply, ContinuousLinearMap.comp_apply,
     Submodule.coe_smul, jet_smul]
@@ -383,16 +341,15 @@ theorem naturalOperator_isAxisLinearOperator (I : Window) {ε : ℝ} (hε : 0 < 
       rfl
 
 /-- The operator norm has factorial decay with an explicit constant. -/
-theorem naturalOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (k : ℕ) :
-    ‖naturalOperator I hε χ ^ k‖ ≤ factorialMajorant (2560 * ‖χ‖) k :=
-  axisLinearOperator_pow_bound I hε χ _ (naturalOperator_isAxisLinearOperator I hε χ) k
+theorem naturalOperator_pow_bound I {ε} hε
+    (χ : AxisSpace I ε) k :
+    ‖naturalOperator I hε χ ^ k‖ ≤ factorialMajorant (2560 * ‖χ‖) k := by grind [axisLinearOperator_pow_bound, naturalOperator_isAxisLinearOperator]
 
 /-- The linear resolvent used in the nonlinear natural-axis contraction. -/
 def naturalResolvent (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε) :
     AxisSpace I ε →L[ℝ] AxisSpace I ε := alternatingResolvent (naturalOperator I hε χ)
 
-theorem naturalResolvent_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
+theorem naturalResolvent_equation I {ε} hε
     (χ A : AxisSpace I ε) :
     naturalResolvent I hε χ A + naturalOperator I hε χ (naturalResolvent I hε χ A) = A :=
   alternatingResolvent_equation _ (by positivity) (naturalOperator_pow_bound I hε χ) A

@@ -38,13 +38,7 @@ open scoped ContDiff BoundedContinuousFunction
 def finiteOrderConstant (C R : ℝ) (n : ℕ) : ℝ :=
   1+9*C^2*(sourceInverseRadius C R)^n*(n.factorial : ℝ)^2
 
-theorem sourceInverseRadius_one_le (C R : ℝ) (hR : 0 ≤ R) :
-    1 ≤ sourceInverseRadius C R := by
-  unfold sourceInverseRadius
-  have h : 0 ≤ 18*C^2*R := by positivity
-  linarith
-
-theorem finiteOrderConstant_one_le (C R : ℝ) (hR : 0 ≤ R) (n : ℕ) :
+theorem finiteOrderConstant_one_le C R (hR : 0 ≤ R) n :
     1 ≤ finiteOrderConstant C R n := by
   have hL := (sourceInverseRadius_pos C R hR).le
   unfold finiteOrderConstant
@@ -63,23 +57,25 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     ‖iteratedFDeriv ℝ n (D.F.field t : Space → (Space →L[ℝ] Space)) x‖ ≤ C*majorant R 0 n)
 
 include hX hY hXY hR hC hdet hF in
-theorem inverseFlow_finiteOrderBound (n i : ℕ) (hi : 1 ≤ i) (hin : i ≤ n)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem inverseFlow_finiteOrderBound n i (hi : 1 ≤ i) (hin : i ≤ n)
+    t x :
     ‖iteratedFDeriv ℝ i (Y t) x‖ ≤ (finiteOrderConstant C R n)^i := by
   obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
   have hjn : j ≤ n := by omega
-  have hL := sourceInverseRadius_one_le C R hR
-  have hD := finiteOrderConstant_one_le C R hR n
-  have hfac : (j.factorial : ℝ) ≤ (n.factorial : ℝ) := by
+  have hL := (fun (C R : ℝ) (hR : 0 ≤ R) ↦ show 1 ≤ sourceInverseRadius C R by
+      unfold sourceInverseRadius
+      have h : 0 ≤ 18*C^2*R := by positivity
+      linarith) C R hR
+  have hB : (j.factorial : ℝ) ≤ (n.factorial : ℝ) := by
     exact_mod_cast Nat.factorial_le hjn
-  have hbound : 9*C^2*(sourceInverseRadius C R)^j*(j.factorial : ℝ)^2 ≤
+  have hA : 9*C^2*(sourceInverseRadius C R)^j*(j.factorial : ℝ)^2 ≤
       9*C^2*(sourceInverseRadius C R)^n*(n.factorial : ℝ)^2 := by
     gcongr
   calc
     _ ≤ 9*C^2*(sourceInverseRadius C R)^j*(j.factorial : ℝ)^2 :=
       inverseFlow_gevrey D X Y hX hY hXY R C hR hC hdet hF j t x
-    _ ≤ finiteOrderConstant C R n := hbound.trans (by unfold finiteOrderConstant; linarith)
+    _ ≤ finiteOrderConstant C R n := hA.trans (by unfold finiteOrderConstant; linarith)
     _ = (finiteOrderConstant C R n)^1 := (pow_one _).symm
-    _ ≤ _ := pow_le_pow_right₀ hD hi
+    _ ≤ _ := pow_le_pow_right₀ (finiteOrderConstant_one_le C R hR n) hi
 
 end EulerPacketInverseFlowGevrey

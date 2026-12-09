@@ -62,7 +62,7 @@ def child : SobolevData
   force_match t x := by
     erw [Evolution.child_force]
     erw [Parent.exactPacketForce,addField_field,F.force_match,L.packetForceField_apply]
-    simp only [ExactLiftedPacket.graphPressure,map_smul]
+    simp [ExactLiftedPacket.graphPressure,map_smul]
     rfl
   velocity_continuous := continuous_jetLp_addField _ _ F.velocity_continuous
     (L.packetVelocityField_continuous E.inverse m hm J support hSupport P κ

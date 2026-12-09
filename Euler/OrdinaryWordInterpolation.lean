@@ -65,7 +65,7 @@ theorem wordMaximum_logconvex (A : SmoothL2Field Space) (n : ℕ) :
   let v := axis (w 0)
   change ‖(B.directionalField v).toLp‖^2 ≤ _
   have he := field_directional_inner B (B.directionalField v) v
-  rw [real_inner_self_eq_norm_sq] at he
+  simp only [real_inner_self_eq_norm_sq] at he
   calc
     _ = -⟪B.toLp,((B.directionalField v).directionalField v).toLp⟫_ℝ := he
     _ ≤ |⟪B.toLp,((B.directionalField v).directionalField v).toLp⟫_ℝ| := neg_le_abs _
@@ -82,51 +82,40 @@ theorem wordMaximum_product_le (A : SmoothL2Field Space) (m : ℕ) (M N : ℝ)
     wordMaximum a A*wordMaximum b A ≤ M*N := by
   have hm := wordBound_nonneg hM
   by_cases has : a ≤ 3
-  · exact mul_le_mul (wordMaximum_le hM has) (wordMaximum_le hN hb)
-      (wordMaximum_nonneg A b) hm
+  · grind [mul_le_mul, wordMaximum_le, wordMaximum_nonneg]
   by_cases hbs : b ≤ 3
   · rw [mul_comm (wordMaximum a A)]
     exact mul_le_mul (wordMaximum_le hM hbs) (wordMaximum_le hN ha)
       (wordMaximum_nonneg A a) hm
   have he (c d : ℕ) (hcs : 3 ≤ c) (hcd : c ≤ d) (hcm : c+d ≤ m+3) :
-      wordMaximum c A*wordMaximum d A ≤ M*N := by
-    have h := EulerNonnegativeLogConvex.between (fun j => wordMaximum j A)
-      (wordMaximum_nonneg A) (wordMaximum_logconvex A) 3 c d hcs hcd
-    exact h.trans (mul_le_mul (wordMaximum_le hM (le_refl 3))
+      wordMaximum c A*wordMaximum d A ≤ M*N := (EulerNonnegativeLogConvex.between (fun j => wordMaximum j A)
+        (wordMaximum_nonneg A) (wordMaximum_logconvex A) 3 c d hcs hcd).trans (mul_le_mul (wordMaximum_le hM (le_refl 3))
       (wordMaximum_le hN (by omega)) (wordMaximum_nonneg A _) hm)
   rcases le_total a b with h | h
   · exact he a b (by omega) h hab
   · rw [mul_comm (wordMaximum a A)]
     exact he b a (by omega) h (by omega)
 
-theorem wordMaximum_directional (A : SmoothL2Field Space) (n : ℕ) (i : Fin 3) :
-    wordMaximum n (A.directionalField (axis i)) ≤ wordMaximum (n+1) A := by
-  apply sup'_le
-  intro w _
-  rw [← wordField_snoc]
-  exact word_norm_le_maximum A (Fin.snoc w i)
-
 theorem wordMaximum_wordField (A : SmoothL2Field Space) {k : ℕ} (w : Fin k → Fin 3) (n : ℕ) :
     wordMaximum n (wordField A w) ≤ wordMaximum (n+k) A := by
   induction k generalizing A with
   | zero => simp only [wordField_zero,Nat.add_zero,le_refl]
   | succ k ih =>
-    have he : wordField A w=wordField (A.directionalField (axis (w (Fin.last k)))) (Fin.init w) := by
-      simpa only [Fin.snoc_init_self] using wordField_snoc A (Fin.init w) (w (Fin.last k))
-    rw [he]
-    exact (ih _ _).trans (wordMaximum_directional A (n+k) (w (Fin.last k)))
-
-theorem jet_norm_le_wordMaximum (A : SmoothL2Field Space) (n : ℕ) :
-    ‖A.jetLp n‖ ≤ (3 : ℝ)^n*wordMaximum n A := by
-  apply (jet_norm_le_word_sum A n).trans
-  calc
-    _ ≤ ∑ _w : Fin n → Fin 3, wordMaximum n A :=
-      sum_le_sum (fun w _ => word_norm_le_maximum A w)
-    _ = _ := by simp
+    rw [(show wordField A w=wordField (A.directionalField (axis (w (Fin.last k)))) (Fin.init w) by simpa only [Fin.snoc_init_self] using wordField_snoc A (Fin.init w) (w (Fin.last k)))]
+    exact (ih _ _).trans ((fun (n : ℕ) (i : Fin 3) ↦ show wordMaximum n (A.directionalField (axis i)) ≤ wordMaximum (n+1) A by
+        apply sup'_le
+        intro w _
+        rw [← wordField_snoc]
+        exact word_norm_le_maximum A (Fin.snoc w i)) (n+k) (w (Fin.last k)))
 
 theorem wordField_jet_maximum (A : SmoothL2Field Space) {k : ℕ} (w : Fin k → Fin 3) (n : ℕ) :
     ‖(wordField A w).jetLp n‖ ≤ (3 : ℝ)^n*wordMaximum (k+n) A := by
-  apply (jet_norm_le_wordMaximum (wordField A w) n).trans
+  apply ((fun (A : SmoothL2Field Space) ↦ show ‖A.jetLp n‖ ≤ (3 : ℝ)^n*wordMaximum n A by
+      apply (jet_norm_le_word_sum A n).trans
+      calc
+        _ ≤ ∑ _w : Fin n → Fin 3, wordMaximum n A :=
+          sum_le_sum (fun w _ => word_norm_le_maximum A w)
+        _ = _ := by simp) (wordField A w)).trans
   simpa only [Nat.add_comm n k] using mul_le_mul_of_nonneg_left
     (wordMaximum_wordField A w n) (by positivity : 0 ≤ (3 : ℝ)^n)
 

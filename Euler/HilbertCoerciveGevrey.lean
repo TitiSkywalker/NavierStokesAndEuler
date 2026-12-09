@@ -56,33 +56,28 @@ theorem derivative_recurrence
   let B : P → E →L[ℝ] E := fun y => A y - A x
   have hB : ContDiff ℝ ∞ B := hA.sub contDiff_const
   have hBu : ContDiff ℝ ∞ (fun y => B y (u y)) := hB.clm_apply hu
-  have hfreeze : u = I ∘ (fun y => f y - B y (u y)) := by
-    funext y
-    dsimp
-    rw [sub_apply, ← heq y, sub_sub_cancel]
-    exact (hI (u y)).symm
-  have hzero : ‖iteratedFDeriv ℝ 0 B x‖ = 0 := by
-    rw [norm_iteratedFDeriv_zero]
-    simp [B]
-  have hpositive (j : ℕ) :
-      iteratedFDeriv ℝ (j+1) B x = iteratedFDeriv ℝ (j+1) A x := by
-    change iteratedFDeriv ℝ (j+1) (A - fun _ => A x) x = _
-    rw [iteratedFDeriv_sub_apply (hA.contDiffAt.of_le (by simp)) contDiffAt_const]
-    simp only [iteratedFDeriv_succ_const, Pi.zero_apply, sub_zero]
   have hprod := norm_iteratedFDeriv_clm_apply hB hu x (n := n) (by simp)
   rw [sum_range_succ'] at hprod
-  simp only [hzero, mul_zero, zero_mul, add_zero, hpositive] at hprod
-  have hsub : ‖iteratedFDeriv ℝ n (fun y => f y - B y (u y)) x‖ ≤
-      ‖iteratedFDeriv ℝ n f x‖ + ‖iteratedFDeriv ℝ n (fun y => B y (u y)) x‖ := by
-    change ‖iteratedFDeriv ℝ n (f - fun y => B y (u y)) x‖ ≤ _
-    rw [iteratedFDeriv_sub_apply (hf.contDiffAt.of_le (by simp))
-      (hBu.contDiffAt.of_le (by simp))]
-    exact norm_sub_le _ _
+  simp only [(show ‖iteratedFDeriv ℝ 0 B x‖ = 0 by
+      rw [norm_iteratedFDeriv_zero]
+      simp [B]), mul_zero, zero_mul, add_zero, (fun (j : ℕ) ↦ show iteratedFDeriv ℝ (j+1) B x = iteratedFDeriv ℝ (j+1) A x by
+      change iteratedFDeriv ℝ (j+1) (A - fun _ => A x) x = _
+      rw [iteratedFDeriv_sub_apply (hA.contDiffAt.of_le (by simp)) contDiffAt_const]
+      simp only [iteratedFDeriv_succ_const, Pi.zero_apply, sub_zero])] at hprod
   have hbound := I.norm_iteratedFDeriv_comp_left (x := x)
     ((hf.sub hBu).contDiffAt) (n := n) (by simp)
-  rw [← hfreeze] at hbound
+  rw [← (show u = I ∘ (fun y => f y - B y (u y)) by
+      funext y
+      dsimp
+      rw [sub_apply, ← heq y, sub_sub_cancel]
+      exact (hI (u y)).symm)] at hbound
   exact hbound.trans (mul_le_mul_of_nonneg_left
-    (hsub.trans (add_le_add (le_refl ‖iteratedFDeriv ℝ n f x‖) hprod)) (norm_nonneg I))
+    ((show ‖iteratedFDeriv ℝ n (fun y => f y - B y (u y)) x‖ ≤
+      ‖iteratedFDeriv ℝ n f x‖ + ‖iteratedFDeriv ℝ n (fun y => B y (u y)) x‖ by
+        change ‖iteratedFDeriv ℝ n (f - fun y => B y (u y)) x‖ ≤ _
+        rw [iteratedFDeriv_sub_apply (hf.contDiffAt.of_le (by simp))
+          (hBu.contDiffAt.of_le (by simp))]
+        exact norm_sub_le _ _).trans (add_le_add (le_refl ‖iteratedFDeriv ℝ n f x‖) hprod)) (norm_nonneg I))
 
 end Normed
 

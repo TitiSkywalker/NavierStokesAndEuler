@@ -39,30 +39,24 @@ theorem rawMean_pointField
   exact (G.raw_eq t x θ).symm
 
 theorem rawCorrector_eq_lifted
-    (hm : ∀ x, (∫ θ in (0 : ℝ)..P, raw (t,(x,θ))) = 0) (x : Space) (θ : ℝ) :
+    (hm : ∀ x, (∫ θ in (0 : ℝ)..P, raw (t,(x,θ))) = 0) x θ :
     D.curlCorrector P raw (t,(x,θ)) =
       EulerPacketConstructedPiola.corrector P (D.deformationEquiv t) D.m₀
         (pointField P G.path G.orbit t) (x,(θ : AddCircle P)) := by
   let A := pointField P G.path G.orbit t
-  let Q := EulerPacketPeriodicPotential.field P (D.normal.field t) A
-  have hAc : Continuous A := smoothField_continuous P A (pointField_smooth P G.path G.orbit t)
-  have hAm : ∀ y, (∫ s in (0 : ℝ)..P, A (y,(s : AddCircle P))) = 0 :=
-    rawMean_pointField D G t hm
-  have hQ : (fun y : LiftTangent => D.rawPotential P raw (t,y)) =
-      fun y : LiftTangent => Q (y.1,(y.2 : AddCircle P)) := by
-    funext y
-    have hraw : (fun s : ℝ => raw (t,(y.1,s))) =
-        fun s : ℝ => A (y.1,(s : AddCircle P)) := funext (fun s => G.raw_eq t y.1 s)
-    change potential P (D.normal.field (D.clamp t) y.1)
-      (fun s : ℝ => raw (t,(y.1,s))) y.2 = _
-    rw [EulerTransversePacketProvider.Data.clamp_coe,hraw]
-    have hc := field_cover P (D.normal.field t) A hAc hAm y
-    simpa only [coveringMap,coveringPotential,localFieldLift,Prod.fst_zero,
-      Prod.snd_zero,zero_add] using hc.symm
+  let Q := field P (D.normal.field t) A
   change EulerMeanBoundary.curlMatrix
-    ((fderiv ℝ (fun y : LiftTangent => D.rawPotential P raw (t,y)) (x,θ)).comp
-      ((ContinuousLinearMap.inl ℝ Space ℝ).comp (D.FInv.field (D.clamp t) x))) = _
-  rw [EulerTransversePacketProvider.Data.clamp_coe,hQ,coverField_fderiv]
+    ((fderiv ℝ (fun y => D.rawPotential P raw (t,y)) (x,θ)).comp
+      ((inl ℝ Space ℝ).comp (D.FInv.field (D.clamp t) x))) = _
+  rw [EulerTransversePacketProvider.Data.clamp_coe,(show (fun y => D.rawPotential P raw (t,y)) =
+      fun y => Q (y.1,(y.2 : AddCircle P)) by
+      funext y
+      change potential P (D.normal.field (D.clamp t) y.1)
+        (fun s => raw (t,(y.1,s))) y.2 = _
+      rw [EulerTransversePacketProvider.Data.clamp_coe,(funext (G.raw_eq t y.1 ·) : (fun s => raw (t,(y.1,s))) =
+          fun s : ℝ => A (y.1,(s : AddCircle P)))]
+      simpa [coveringMap,coveringPotential,localFieldLift,Prod.fst_zero,
+        Prod.snd_zero,zero_add] using (field_cover P (D.normal.field t) A (smoothField_continuous P A (pointField_smooth P G.path G.orbit t) : Continuous A) (rawMean_pointField D G t hm : ∀ y, (∫ s in (0 : ℝ)..P, A (y,(s : AddCircle P))) = 0) y).symm),coverField_fderiv]
   rfl
 
 end EulerPacketCylinderField

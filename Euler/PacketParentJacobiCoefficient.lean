@@ -26,27 +26,25 @@ open scoped ContDiff BoundedContinuousFunction
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   {D : Data U} (B : HistoryData D)
   (F₂ : SmoothCoefficientPath (Icc (0 : ℝ) D.T) EndSpace)
-  (h₂ : ∀ t ∈ Icc (0 : ℝ) D.T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath D.T D.T_pos.le D.F₁.field s x)
+  (h₂ : ∀ t ∈ Icc (0 : ℝ) D.T, ∀ x,
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.F₁.field · x)
       (extendPath D.T D.T_pos.le F₂.field t x) (Icc (0 : ℝ) D.T) t)
 
 include h₂
 
-theorem second_eq_jacobi (t : Icc (0 : ℝ) D.T) (x v : Space) :
+theorem second_eq_jacobi t x v :
     F₂.field t x v = -(B.H.field t x (D.F.field t x v)) := by
   have hu := uniqueDiffOn_Icc D.T_pos (t : ℝ) t.property
-  have he := ((h₂ t t.property x).derivWithin hu).symm.trans
-    ((B.jacobi t t.property x).derivWithin hu)
-  have hval := congrArg (fun A : EndSpace => A v) he
-  simpa only [extendPath,projIcc_of_mem D.T_pos.le t.property,
-    neg_apply,ContinuousLinearMap.comp_apply] using hval
+  simpa [extendPath,projIcc_of_mem D.T_pos.le t.property,
+    neg_apply,comp_apply] using (congrArg (fun A => A v) (((h₂ t t.property x).derivWithin hu).symm.trans
+        ((B.jacobi t t.property x).derivWithin hu)))
 
-theorem curvature_bound_of_second (R C C₂ : ℝ)
+theorem curvature_bound_of_second R C C₂
     (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₂ : 0 ≤ C₂)
     (hdet : ∀ t x, (operatorMatrix (D.F.field t x)).det = 1)
     (hF : ∀ n t x, ‖iteratedFDeriv ℝ n (D.F.field t : Space → EndSpace) x‖ ≤ C*majorant R 0 n)
     (hF₂ : ∀ n t x, ‖iteratedFDeriv ℝ n (F₂.field t : Space → EndSpace) x‖ ≤ C₂*majorant R 0 n)
-    (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space) :
+    n t x :
     ‖iteratedFDeriv ℝ n (B.H.field t : Space → EndSpace) x‖ ≤
       (27*C^2*C₂)*majorant R 0 n :=
   coefficientCurvature_bound D.F F₂ B.H hdet (B.second_eq_jacobi F₂ h₂)

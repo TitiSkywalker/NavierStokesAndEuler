@@ -43,10 +43,10 @@ variable {ι : Type*} [Fintype ι]
   (M0 : BoundedSmoothField (Space →L[ℝ] Space)) (FInv : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
   (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
   (hL : boundaryLocalizationC1*Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
-  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
+  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
+  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
   (hInv : ∀ (t : Icc (0 : ℝ) T) (x : L2), FInv t (operatorPath T F.field t x) = x)
-  (hF : ∀ t : Icc (0 : ℝ) T,
+  (hF : ∀ t,
     HasDerivWithinAt (extendPath T hT (operatorPath T F.field))
       (operatorPath T F₁.field t) (Icc (0 : ℝ) T) t)
   (hRight : ∀ (t : Icc (0 : ℝ) T) (x : L2), operatorPath T F.field t (FInv t x) = x)
@@ -60,7 +60,7 @@ variable {ι : Type*} [Fintype ι]
     (sourceMeanSolver T hT ℓ hℓ M0.field M0.field.continuous.aestronglyMeasurable
       ‖M0.field‖₊ M0.field.norm_coe_le_norm Be Bc L r hBe hBc hL hr hrquarter hext hcore
       FInv (operatorPath T H.field) K hK hF0 (operatorPath_quadratic_upper T H.field K hH) hsmall f) f)
-  (hf : ContDiff ℝ ∞ (fun a : Space => timeTranslation T a f))
+  (hf : ContDiff ℝ ∞ (fun a => timeTranslation T a f))
   (Rc R M CF CF₁ CH CM Cf : ℝ) (hRc : 1024 ≤ Rc)
   (hCF : 0 ≤ CF) (hCF₁ : 0 ≤ CF₁) (hCH : 0 ≤ CH) (hCM : 0 ≤ CM) (hCf : 0 ≤ Cf)
   (hM : 1 ≤ M)
@@ -76,19 +76,16 @@ variable {ι : Type*} [Fintype ι]
   (hHb : ∀ n t x, ‖iteratedFDeriv ℝ n (H.field t : Space → Space →L[ℝ] Space) x‖ ≤ CH*majorant Rc 0 n)
   (hMb : ∀ n x, ‖iteratedFDeriv ℝ n (M0.field : Space → Space →L[ℝ] Space) x‖ ≤ CM*majorant Rc 0 n)
   (d : ℕ)
-  (hfb : ∀ n a, block directions q (fun b : Space => timeTranslation T b f) n a ≤ Cf*majorant R d n)
+  (hfb : ∀ n a, block directions q (fun b => timeTranslation T b f) n a ≤ Cf*majorant R d n)
 
 include hd hℓ1 hInv hF hRight hf hRc hCF hCF₁ hCH hCM hCf hM hMC hMD hR hFb hF₁b hHb hMb hfb
 
 /-- The actual strong coordinate velocity inherits the bound of the actual source solver. -/
-theorem velocity_translation_block_gevrey (n : ℕ) (a : Space) :
-    block directions q (fun b : Space => timeSolenoidalTranslation T b s.velocityLp) n a ≤
-      majorant R (d+1) n := by
-  have heq := velocity_eq_sourceCoordinates T hT ℓ hℓ F F₁ H M0 FInv Be Bc L r
-    hBe hBc hL hr hrquarter hext hcore hInv hF hRight K hK hF0 hH hsmall f s
-  have horbit := congrArg (fun v : TimeLp T solenoidalSpace =>
-    fun b : Space => timeSolenoidalTranslation T b v) heq
-  exact (congrArg (fun g : Space → TimeLp T solenoidalSpace => block directions q g n a) horbit).trans_le
+theorem velocity_translation_block_gevrey n a :
+    block directions q (fun b => timeSolenoidalTranslation T b s.velocityLp) n a ≤
+      majorant R (d+1) n := (congrArg (fun g : Space → TimeLp T solenoidalSpace => block directions q g n a) (congrArg (fun v : TimeLp T solenoidalSpace =>
+      fun b : Space => timeSolenoidalTranslation T b v) (velocity_eq_sourceCoordinates T hT ℓ hℓ F F₁ H M0 FInv Be Bc L r
+          hBe hBc hL hr hrquarter hext hcore hInv hF hRight K hK hF0 hH hsmall f s))).trans_le
     (sourceCoordinateSolver_translation_block_gevrey directions hd q T hT ℓ hℓ hℓ1 F F₁ H M0 FInv Be Bc L r
       hBe hBc hL hr hrquarter hext hcore hInv hF K hK hF0 hH hsmall f hf
       Rc R M CF CF₁ CH CM Cf hRc hCF hCF₁ hCH hCM hCf hM hMC hMD hR

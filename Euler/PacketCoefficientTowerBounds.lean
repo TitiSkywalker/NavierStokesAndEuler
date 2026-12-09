@@ -28,23 +28,23 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {raw : EulerPacketPointJets.Domain �
 
 include hRc hC hb
 
-theorem toCoefficientTower_base_bound (s q r : ℕ) (hr : r ≤ q) (t : Icc (0 : ℝ) T) :
+theorem toCoefficientTower_base_bound s q r (hr : r ≤ q) t :
     boundLevel P ((A.toCoefficientTower P).jet s t) r ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C :=
   coefficientJet_base_bound P A.path A.orbit Rc C hRc hC hb s q r hr t
 
-theorem toCoefficientTower_normalized_block (s q : ℕ) (R : ℝ)
-    (hR : normalizedCoefficientRadius q Rc C ≤ R) (n : ℕ) (hn : 1 ≤ n) (t : Icc (0 : ℝ) T) :
+theorem toCoefficientTower_normalized_block s q R
+    (hR : normalizedCoefficientRadius q Rc C ≤ R) n (hn : 1 ≤ n) t :
     EulerH6Pressure.coefficientBlock P ((A.toCoefficientTower P).jet s t) q n ≤ R^n*(n.factorial : ℝ)^2 :=
   coefficientJet_block_normalized P A.path A.orbit s q Rc C hRc hC hb R hR n hn t
 
-theorem toCoefficientTower_weighted_bound (s q N : ℕ) (ρ : ℝ) (hρ : 0 < ρ)
-    (hsmall : ρ*sobolevCoefficientRadius (Fin 4) Rc ≤ 1/2) (t : Icc (0 : ℝ) T) :
+theorem toCoefficientTower_weighted_bound s q N ρ (hρ : 0 < ρ)
+    (hsmall : ρ*sobolevCoefficientRadius (Fin 4) Rc ≤ 1/2) t :
     weightedCoefficient P ((A.toCoefficientTower P).jet s t) q N ρ ≤
       2*sobolevCoefficientAmplitude (Fin 4) q Rc C :=
   coefficientJet_weighted_bound P A.path A.orbit s q N Rc C hRc hC hb ρ hρ hsmall t
 
-theorem toCoefficientTower_pressure_bound (s q b : ℕ) (hq : q ≤ s) (hqb : q ≤ b)
-    (c : ℝ) (hc : 0 < c) (t : Icc (0 : ℝ) T) :
+theorem toCoefficientTower_pressure_bound s q b hq (hqb : q ≤ b)
+    c (hc : 0 < c) t :
     (EulerH6Pressure.CoefficientJet.restrict ((A.toCoefficientTower P).jet s t) q hq).pressureConstant c ≤
       pressureCost c (sobolevCoefficientAmplitude (Fin 4) b Rc C) q :=
   coefficientJet_restrictedPressure_bound P A.path A.orbit Rc C hRc hC hb s q b hq hqb c hc t

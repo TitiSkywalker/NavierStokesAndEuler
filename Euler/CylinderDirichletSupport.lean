@@ -61,51 +61,51 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
   (D : Coefficients T U E) (S : Set Space) (hS : MeasurableSet S)
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem frame_cutoff (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem frame_cutoff t u :
     D.frame P t (spatialCutoff P S hS u) = spatialCutoff P S hS (D.frame P t u) :=
   EulerLpOperatorField.full_cutoff (liftMeasure P) (spatialSet P S)
     (spatialSet_measurable P S hS) (fieldLift P (D.Q t)) u
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem frameDerivative_cutoff (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem frameDerivative_cutoff t u :
     D.frameDerivative P t (spatialCutoff P S hS u) = spatialCutoff P S hS (D.frameDerivative P t u) :=
   EulerLpOperatorField.full_cutoff (liftMeasure P) (spatialSet P S)
     (spatialSet_measurable P S hS) (fieldLift P (D.Q₁ t)) u
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem hessian_cutoff (t : Icc (0 : ℝ) T) (u : CylinderL2 P E) :
+theorem hessian_cutoff t u :
     D.hessian P t (spatialCutoff P S hS u) = spatialCutoff P S hS (D.hessian P t u) :=
   EulerLpOperatorField.full_cutoff (liftMeasure P) (spatialSet P S)
     (spatialSet_measurable P S hS) (fieldLift P (D.H t)) u
 
-theorem frame_cutoff_back (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem frame_cutoff_back t u :
     D.frame P t ((spatialCutoff P S hS).adjoint u) =
       (spatialCutoff P S hS).adjoint (D.frame P t u) := by
-  rw [spatialCutoff_adjoint,spatialCutoff_adjoint]
+  simp only [spatialCutoff_adjoint]
   exact D.frame_cutoff P S hS t u
 
-theorem frameDerivative_cutoff_back (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem frameDerivative_cutoff_back t u :
     D.frameDerivative P t ((spatialCutoff P S hS).adjoint u) =
       (spatialCutoff P S hS).adjoint (D.frameDerivative P t u) := by
-  rw [spatialCutoff_adjoint,spatialCutoff_adjoint]
+  simp only [spatialCutoff_adjoint]
   exact D.frameDerivative_cutoff P S hS t u
 
 variable (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
   (hf : ∀ t, f t ∈ Supported P E S hS)
 
 include hf in
-theorem velocityPath_supported (t : Icc (0 : ℝ) T) :
+theorem velocityPath_supported t :
     D.velocityPath P (pathLp T D.time_pos.le f) t ∈ Supported P U S hS := by
   apply (spatialCutoff_fix P S hS _).2
   have h := D.continuousVelocity_intertwines P D (spatialCutoff P S hS) (spatialCutoff P S hS)
     (D.frame_cutoff P S hS) (D.frameDerivative_cutoff P S hS)
     (D.frame_cutoff_back P S hS) (D.frameDerivative_cutoff_back P S hS)
     (D.hessian_cutoff P S hS) f t
-  rw [spatialCutoff_path_fix P S hS f hf] at h
+  simp only [spatialCutoff_path_fix P S hS f hf] at h
   exact h.symm
 
 include hf in
-theorem physicalVelocity_supported (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_supported t :
     D.physicalVelocity P f t ∈ Supported P E S hS := by
   apply (spatialCutoff_fix P S hS _).2
   have h := D.physicalVelocity_intertwines P D (spatialCutoff P S hS) (spatialCutoff P S hS)

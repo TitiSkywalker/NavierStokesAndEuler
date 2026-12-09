@@ -31,10 +31,10 @@ variable {P T : ℝ} [Fact (0 < P)] {raw : EulerPacketProfileRecursion.VectorFie
   (G : Field P T raw) (S : Set Space) (hS : MeasurableSet S)
 
 theorem supported_of_raw_zero
-    (h : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, raw (t,(x,θ)) = 0)
-    (t : Icc (0 : ℝ) T) : G.path t ∈ Supported P Space S hS := by
+    (h : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, raw (t,(x,θ)) = 0)
+    t : G.path t ∈ Supported P Space S hS := by
   apply (mem_supportedSpace_ae (liftMeasure P) (spatialSet P S)
-    (spatialSet_measurable P S hS) (G.path t)).mpr
+    (spatialSet_measurable P S hS) (G.path t)).2
   filter_upwards [pointField_ae P G.path G.orbit t] with z hz hzs
   obtain ⟨θ,hθ⟩ := QuotientAddGroup.mk_surjective z.2
   have he := G.raw_eq t z.1 θ

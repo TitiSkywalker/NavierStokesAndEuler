@@ -40,93 +40,40 @@ open scoped Topology ContDiff
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem amplitude_addBlock (a b : CorrectionState.HarmonicBlock D) (j : ℤ) (n : ℕ) :
-    amplitude (addBlock a b) j n = amplitude a j n + amplitude b j n := by
-  funext x i
-  simp only [amplitude, blockAmplitude_addBlock, Pi.add_apply, HarmonicMeanInteraction.coeff_add]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem amplitude_withCarrier (a b : CorrectionState.HarmonicBlock D) (j : ℤ) (n : ℕ) :
-    amplitude (withCarrier a b) j n = amplitude b j n := rfl
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-/-- The complex single Fourier fields add before any real projection or
-differentiation. This identity also holds at harmonic zero. -/
-theorem singleMode_addBlock (a b : CorrectionState.HarmonicBlock D) (j : ℤ) (n : ℕ) :
-    singleMode (addBlock a b) j n = singleMode a j n + singleMode (withCarrier a b) j n := by
-  funext p i
-  simp only [singleMode, HarmonicResidual.vectorField, field, evaluate_single, Pi.add_apply]
-  rw [amplitude_addBlock, amplitude_withCarrier]
-  simp only [addBlock, withCarrier, Pi.add_apply, add_mul]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem withCarrier_eq {a b : CorrectionState.HarmonicBlock D}
     (hfrequency : b.frequency = a.frequency) (hphase : b.phase = a.phase)
     (hangular : b.angularFrequency = a.angularFrequency) : withCarrier a b = b := by
   cases a
   cases b
-  simp only at *
+  simp at *
   cases hfrequency
   cases hphase
   cases hangular
   rfl
 
-theorem amplitude_contDiffOn {U : Set D} {b : CorrectionState.HarmonicBlock D}
+theorem amplitude_contDiffOn {U} {b : CorrectionState.HarmonicBlock D}
     (hb : ∀ n i, HarmonicResidual.SmoothCoefficients U (b.velocity n i))
-    (j : ℤ) (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun x => amplitude b j n x i) U :=
+    j n i :
+    ContDiffOn ℝ ∞ (amplitude b j n · i) U :=
   (hb n i).realCoefficients j
 
-theorem singleMode_contDiffOn {U : Set D} {b : CorrectionState.HarmonicBlock D}
+theorem singleMode_contDiffOn {U} {b : CorrectionState.HarmonicBlock D}
     (hb : ∀ n i, HarmonicResidual.SmoothCoefficients U (b.velocity n i))
     (hphase : ∀ n, ContDiffOn ℝ ∞ (b.phase n) U)
-    (j : ℤ) (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun p => singleMode b j n p i) (HarmonicResidual.liftDomain U) := by
+    j n i :
+    ContDiffOn ℝ ∞ (singleMode b j n · i) (HarmonicResidual.liftDomain U) := by
   apply HarmonicResidual.field_smoothOn (Φ := b.phase n) _ (hphase n)
   intro l
-  change ContDiffOn ℝ ∞ ((Finsupp.single j (fun x => amplitude b j n x i)) l) U
+  change ContDiffOn ℝ ∞ ((Finsupp.single j (amplitude b j n · i)) l) U
   by_cases hlj : j = l
-  · subst l
-    simpa only [Finsupp.single_eq_same] using amplitude_contDiffOn hb j n i
+  · simp_all [Finsupp.single_eq_same, amplitude_contDiffOn]
   · rw [Finsupp.single_eq_of_ne (Ne.symm hlj)]
     exact contDiffOn_const
 
-/-- Additivity uses actual differentiability of all components at the
-evaluation point. The geometric direction fields need no derivatives. -/
-theorem cylindricalDivergence_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (R : E → ℝ) (Vr Vθ Vz : E → E) {a b : E → ComplexVector} {x : E}
-    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x)
-    (hb : ∀ i, DifferentiableAt ℝ (fun y => b y i) x) :
-    cylindricalDivergence R Vr Vθ Vz (a + b) x =
-      cylindricalDivergence R Vr Vθ Vz a x + cylindricalDivergence R Vr Vθ Vz b x := by
-  simp only [cylindricalDivergence, Pi.add_apply,
-    along_add _ (ha 0) (hb 0), along_add _ (ha 1) (hb 1), along_add _ (ha 2) (hb 2),
-    smul_add]
-  abel
-
-/-- The carrier-retaining sum preserves modewise solenoidality when the
-second input is interpreted on the retained carrier. -/
-theorem modeSolenoidal_addBlock_withCarrier {s : StripData D}
-    {c : CorrectionState.Context D} {a b : CorrectionState.HarmonicBlock D}
-    (ha : ∀ n i, HarmonicResidual.SmoothCoefficients s.domain (a.velocity n i))
-    (hb : ∀ n i, HarmonicResidual.SmoothCoefficients s.domain (b.velocity n i))
-    (hphase : ∀ n, ContDiffOn ℝ ∞ (a.phase n) s.domain)
-    (hda : ModeSolenoidal s c a) (hdb : ModeSolenoidal s c (withCarrier a b)) :
-    ModeSolenoidal s c (addBlock a b) := by
-  intro j hj n p hp
-  have hmem : p ∈ HarmonicResidual.liftDomain s.domain := ⟨hp, mem_univ _⟩
-  have hnb := (HarmonicResidual.liftDomain_open s.isOpen_domain).mem_nhds hmem
-  have hsa (i : Fin 3) : DifferentiableAt ℝ (fun q => singleMode a j n q i) p :=
-    ((singleMode_contDiffOn ha hphase j n i).contDiffAt hnb).differentiableAt (by simp)
-  have hsb (i : Fin 3) : DifferentiableAt ℝ (fun q => singleMode (withCarrier a b) j n q i) p :=
-    ((singleMode_contDiffOn (b := withCarrier a b) hb hphase j n i).contDiffAt hnb).differentiableAt (by simp)
-  rw [singleMode_addBlock, cylindricalDivergence_add _ _ _ _ hsa hsb,
-    hda j hj n p hp, hdb j hj n p hp, add_zero]
-
 /-- Actual addition of two smooth solenoidal blocks on a common carrier
 preserves the same primitive solenoidality condition on the same strip. -/
-theorem modeSolenoidal_addBlock {s : StripData D}
-    {c : CorrectionState.Context D} {a b : CorrectionState.HarmonicBlock D}
+theorem modeSolenoidal_addBlock {s}
+    {c} {a b : CorrectionState.HarmonicBlock D}
     (hfrequency : b.frequency = a.frequency) (hphase_eq : b.phase = a.phase)
     (hangular : b.angularFrequency = a.angularFrequency)
     (ha : ∀ n i, HarmonicResidual.SmoothCoefficients s.domain (a.velocity n i))
@@ -134,7 +81,34 @@ theorem modeSolenoidal_addBlock {s : StripData D}
     (hphase : ∀ n, ContDiffOn ℝ ∞ (a.phase n) s.domain)
     (hda : ModeSolenoidal s c a) (hdb : ModeSolenoidal s c b) :
     ModeSolenoidal s c (addBlock a b) := by
-  apply modeSolenoidal_addBlock_withCarrier ha hb hphase hda
+  apply (fun {s : StripData D}
+      {c : CorrectionState.Context D} {a b : CorrectionState.HarmonicBlock D}
+      (ha : ∀ n i, HarmonicResidual.SmoothCoefficients s.domain (a.velocity n i))
+      (hb : ∀ n i, HarmonicResidual.SmoothCoefficients s.domain (b.velocity n i))
+      (hphase : ∀ n, ContDiffOn ℝ ∞ (a.phase n) s.domain)
+      (hda : ModeSolenoidal s c a) (hdb : ModeSolenoidal s c (withCarrier a b)) ↦ show ModeSolenoidal s c (addBlock a b) by
+      intro j hj n p hp
+      have hnb := (HarmonicResidual.liftDomain_open s.isOpen_domain).mem_nhds (⟨hp, mem_univ _⟩ : p ∈ HarmonicResidual.liftDomain s.domain)
+      have hsb (i : Fin 3) : DifferentiableAt ℝ (singleMode (withCarrier a b) j n · i) p :=
+        ((singleMode_contDiffOn (b := withCarrier a b) hb hphase j n i).contDiffAt hnb).differentiableAt (by simp)
+      rw [(fun (a b : CorrectionState.HarmonicBlock D) j n ↦ show singleMode (addBlock a b) j n = singleMode a j n + singleMode (withCarrier a b) j n by
+          funext p i
+          simp only [singleMode, HarmonicResidual.vectorField, field, evaluate_single, Pi.add_apply]
+          have amplitude_withCarrier (a b : CorrectionState.HarmonicBlock D) (j : ℤ) (n : ℕ) :
+              amplitude (withCarrier a b) j n = amplitude b j n := rfl
+          rw [(fun (a b : CorrectionState.HarmonicBlock D) j n ↦ show amplitude (addBlock a b) j n = amplitude a j n + amplitude b j n by
+              funext x i
+              simp only [amplitude, blockAmplitude_addBlock, Pi.add_apply, HarmonicMeanInteraction.coeff_add]), amplitude_withCarrier]
+          simp only [addBlock, withCarrier, Pi.add_apply, add_mul]), (fun {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+          R (Vr Vθ Vz : E → E) {a b : E → ComplexVector} {x : E}
+          (ha : ∀ i, DifferentiableAt ℝ (a · i) x)
+          (hb : ∀ i, DifferentiableAt ℝ (b · i) x) ↦ show cylindricalDivergence R Vr Vθ Vz (a + b) x =
+            cylindricalDivergence R Vr Vθ Vz a x + cylindricalDivergence R Vr Vθ Vz b x by
+          simp only [cylindricalDivergence, Pi.add_apply,
+            along_add _ (ha 0) (hb 0), along_add _ (ha 1) (hb 1), along_add _ (ha 2) (hb 2),
+            smul_add]
+          abel) _ _ _ _ (fun i ↦ ((((singleMode_contDiffOn ha hphase j n i).contDiffAt hnb).differentiableAt (by simp)) : DifferentiableAt ℝ (singleMode a j n · i) p)) hsb,
+        hda j hj n p hp, hdb j hj n p hp, add_zero]) ha hb hphase hda
   rw [withCarrier_eq hfrequency hphase_eq hangular]
   exact hdb
 

@@ -34,8 +34,8 @@ open EulerSmoothLimit EulerPacketPointJets EulerFiniteGrades InnerProductSpace F
 
 /-- The generated profiles satisfy the actual closed-interval residual identity
 when their two concrete linear solves satisfy their defining equations. -/
-theorem recursive_residual_tail (O : Operators) (A : VectorField) (π : ScalarField)
-    (N : ℕ) (hN : 1 ≤ N) (κ : ℝ) (hκ : κ ≠ 0) (z : Domain)
+theorem recursive_residual_tail O A π
+    N (hN : 1 ≤ N) κ (hκ : κ ≠ 0) z
     (hs : UniqueDiffWithinAt ℝ O.interval z.1)
     (hA : ∀ i, SliceDifferentiable O.interval (profiles O (primaryProfile O A π) i).high z)
     (hB : ∀ i, SliceDifferentiable O.interval (profiles O (primaryProfile O A π) i).mean z)
@@ -67,32 +67,26 @@ theorem recursive_residual_tail (O : Operators) (A : VectorField) (π : ScalarFi
   have hv : ∀ i, SliceDifferentiable O.interval (assembledVelocity N a i) z :=
     fun i => sliceDifferentiable_assemble O.interval N i _ _ z
       (fun j _ => (hA j).add (hB j)) (fun j _ => hC j)
-  have hp : ∀ i, DifferentiableAt ℝ (fun y => assembledPressure N a i (z.1,y)) z.2 :=
-    fun i => spatialDifferentiable_assemble N i _ _ z (fun j _ => hq j) (fun j _ => hπ j)
-  have hu0 : slicedJet O.interval (assembledVelocity N a 0) z=0 := by
-    rw [slicedJet_assembledVelocity O N a z hA hB hC]
-    exact assembledJets_zero O N a (profiles_zero O _) z
-  have hp0 : fastPressure (O.normal z) (pressureJet (assembledPressure N a 0) z)=0 := by
-    rw [pressureJet_assembledPressure N a z hq hπ, pressureJets_zero N a (profiles_zero O _) z,
-      map_zero]
-  have hc : ∀ n ≤ N,
-      slicedMomentumGrade O.interval (N+1) (O.inverseFrame z) (O.strain z) (O.normal z)
-        (assembledVelocity N a) (assembledPressure N a) z n=0 := by
-    intro n hn
-    rw [recursiveGrade_eq_actual O N a z hA hB hC hq hπ]
-    by_cases hn0 : n=0
-    · subst n
-      exact recursiveGrade_zero O _ N z hqθ
-    by_cases hn1 : n=1
-    · subst n
-      exact recursiveGrade_one O A π N hN z hqθ htan hprimary
-    · have hn2 : 2 ≤ n := by omega
-      exact recursiveGrade_eq_zero O _ rfl N n hn2 hn z htan (hhigh n hn2 hn) hqθ
-        (hmeanEquation n hn2 hn) (hhighEquation n hn2 hn)
-  have h := slicedMomentum_fieldSum_tail O.interval N κ hκ (O.inverseFrame z) (O.strain z)
-    (O.normal z) (assembledVelocity N a) (assembledPressure N a) z hs
-    (fun i _ => (hv i).1) (fun i _ => (hv i).2) (fun i _ => hp i) hu0 hp0 hc
-  rw [h]
+  rw [(slicedMomentum_fieldSum_tail O.interval N κ hκ (O.inverseFrame z) (O.strain z)
+      (O.normal z) (assembledVelocity N a) (assembledPressure N a) z hs
+      (fun i _ => (hv i).1) (fun i _ => (hv i).2) (fun i _ => (fun i => spatialDifferentiable_assemble N i _ _ z (fun j _ => hq j) (fun j _ => hπ j) : ∀ i, DifferentiableAt ℝ (fun y => assembledPressure N a i (z.1,y)) z.2) i) (show slicedJet O.interval (assembledVelocity N a 0) z=0 by
+          rw [slicedJet_assembledVelocity O N a z hA hB hC]
+          exact assembledJets_zero O N a (profiles_zero O _) z) (show fastPressure (O.normal z) (pressureJet (assembledPressure N a 0) z)=0 by
+          rw [pressureJet_assembledPressure N a z hq hπ, pressureJets_zero N a (profiles_zero O _) z,
+            map_zero]) (show ∀ n ≤ N,
+        slicedMomentumGrade O.interval (N+1) (O.inverseFrame z) (O.strain z) (O.normal z)
+          (assembledVelocity N a) (assembledPressure N a) z n=0 by
+          intro n hn
+          rw [recursiveGrade_eq_actual O N a z hA hB hC hq hπ]
+          by_cases hn0 : n=0
+          · subst n
+            exact recursiveGrade_zero O _ N z hqθ
+          by_cases hn1 : n=1
+          · subst n
+            exact recursiveGrade_one O A π N hN z hqθ htan hprimary
+          · have hn2 : 2 ≤ n := by omega
+            exact recursiveGrade_eq_zero O _ rfl N n hn2 hn z htan (hhigh n hn2 hn) hqθ
+              (hmeanEquation n hn2 hn) (hhighEquation n hn2 hn)))]
   apply sum_congr rfl
   intro n _
   rw [recursiveGrade_eq_actual O N a z hA hB hC hq hπ]

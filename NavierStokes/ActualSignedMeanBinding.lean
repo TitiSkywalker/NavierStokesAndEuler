@@ -24,6 +24,7 @@ public import NavierStokes.ActualInitialization
 public import NavierStokes.ActualPrimaryCovariance
 public import NavierStokes.ActualSignedStageControls
 public import NavierStokes.BandReindexedSignedMeanGain
+open Complex
 
 @[expose] public section
 
@@ -74,31 +75,30 @@ noncomputable def signedRatio (request : ℕ → FullPoint → Vec2) (L : Label 
   SignedCovariance.increment (commonMatrix L n x) (commonTarget L n x) (request n (x, 0)) j /
     SmoothCovariance.amplitudes (commonMatrix L n x) (commonTarget L n x) j
 
-theorem velocityScale_pos (L : Label B N0) (n : ℕ) : 0 < velocityScale L n :=
+theorem velocityScale_pos (L : Label B N0) n : 0 < velocityScale L n :=
   PhysicalParticularWave.ratioPower_pos (ChartScales.Q_pos n) (ChartScales.Q_pos _) _
 
-theorem velocityScale_eq (L : Label B N0) (n : ℕ) :
+theorem velocityScale_eq (L : Label B N0) n :
     velocityScale L n = ChartScales.Q n ^ CoordinateAlgebra.A h *
       ChartScales.Q (BaseChartJets.cellBand L) ^ (-CoordinateAlgebra.A h) := by
-  simp only [velocityScale, PhysicalParticularWave.velocityWeight, PhysicalParticularWave.ratioPower,
+  simp [velocityScale, PhysicalParticularWave.velocityWeight, PhysicalParticularWave.ratioPower,
     Real.rpow_neg (ChartScales.Q_pos _).le, div_eq_mul_inv]
 
-theorem commonTarget_cone (L : Label B N0) (n : ℕ) {x : Point}
+theorem commonTarget_cone (L : Label B N0) n {x : Point}
     (hx : x ∈ ActualInitialization.geometry.strip.domain)
     (hm : spatialMask L (nativePoint n x L) ≠ 0) :
     SmoothCovariance.StrictCone (commonMatrix L n x) (commonTarget L n x) := by
   have hT := BaseContextAssembly.nativeStrip_time nominal standardRegion hx
-  have hp := spatialMask_carrier L (nativePoint_time n hT L) hm
-  have hbase := sourcePair_strictCone L (nativePoint n x L) hp
+  have hA := sourcePair_strictCone L (nativePoint n x L) (spatialMask_carrier L (nativePoint_time n hT L) hm)
     (nativePoint_reference n hx L hm) (nativePoint_weight_pos n hx L)
-  rw [← PrimaryFieldAssembly.SourcePair.sourceMatrix_eq, sourcePair_matrix] at hbase
-  apply (SmoothCovariance.weights_pos_iff _ _).mp
+  rw [← PrimaryFieldAssembly.SourcePair.sourceMatrix_eq, sourcePair_matrix] at hA
+  apply (SmoothCovariance.weights_pos_iff _ _).1
   intro i
   rw [commonTarget, PhysicalSignedWave.weights_smul_target]
   exact mul_pos (sq_pos_of_pos (ActualSignedStageControls.coefficientScale_pos (L, 0) n))
-    (hbase.weights_pos i)
+    (hA.weights_pos i)
 
-theorem primary_scalar_common (L : Label B N0) (n : ℕ) (x : Point) (m : ℝ) (j : Fin 2) :
+theorem primary_scalar_common (L : Label B N0) n x m j :
     PartitionedCovariance.amplitude (ChartScales.epsilon h n) m
       (commonMatrix L n x) (commonTarget L n x) j =
       velocityScale L n * PartitionedCovariance.amplitude
@@ -107,116 +107,78 @@ theorem primary_scalar_common (L : Label B N0) (n : ℕ) (x : Point) (m : ℝ) (
   PhysicalSignedWave.primary_scalar_scale _ _ m (ChartScales.epsilon_pos h n)
     (ChartScales.epsilon_pos h _) (velocityScale_pos L n) j
 
-theorem signed_scalar_ratio (request : ℕ → FullPoint → Vec2) (L : Label B N0) (n : ℕ)
-    {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain) (j : Fin 2) :
-    Real.sqrt (ChartScales.epsilon h n) *
+/-! ## The actual once-cutoff coefficients -/
+
+theorem signed_common_amplitude_ratio (request : ℕ → FullPoint → Vec2) (L : Label B N0)
+    n {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain) j :
+    ((ActualSignedStageControls.parameters (L, j)).copyData ActualInitialization.geometry.strip request).common.amplitude
+      n (x, 0) = signedRatio request L n x j • cutAmplitude j L n (x, 0) := by
+  rw [cutAmplitude_eq_common j L n hx 0, ← velocityScale_eq]
+  change (∑' k,
+    (((ActualSignedStageControls.parameters (L, j)).copyData ActualInitialization.geometry.strip request).localized k).amplitude
+      n (x, 0)) = _
+  unfold commonAmplitude
+  rw [← tsum_const_smul'', ← tsum_const_smul'']
+  exact tsum_congr (fun k => (fun request L
+      n {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain)
+      j k ↦ show (((ActualSignedStageControls.parameters (L, j)).copyData ActualInitialization.geometry.strip request).localized k).amplitude
+        n (x, 0) =
+        signedRatio request L n x j • (velocityScale L n •
+          CurlClassBounds.complexify (cutVelocity j L
+            (nativePoint n x L, (geometry j L).coordinates k (toAbsolute n x).2))) by
+      have hr : Real.sqrt (ChartScales.epsilon h n) *
       SignedCovariance.increment (commonMatrix L n x) (commonTarget L n x) (request n (x, 0)) j *
         spatialMask L (nativePoint n x L) =
       signedRatio request L n x j * velocityScale L n *
         PartitionedCovariance.amplitude (ChartScales.epsilon h (BaseChartJets.cellBand L))
           (spatialMask L (nativePoint n x L)) (commonMatrix L n x) (referenceTarget L n x) j := by
-  by_cases hm : spatialMask L (nativePoint n x L) = 0
-  · simp [hm, PartitionedCovariance.amplitude]
-  have ha := (commonTarget_cone L n hx hm).amplitudes_pos j
-  rw [mul_assoc (signedRatio request L n x j), ← primary_scalar_common]
-  unfold signedRatio PartitionedCovariance.amplitude
-  field_simp
-
-/-! ## The actual once-cutoff coefficients -/
-
-theorem localized_amplitude_ratio (request : ℕ → FullPoint → Vec2) (L : Label B N0)
-    (n : ℕ) {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (j : Fin 2) (k : Frequency) :
-    (((ActualSignedStageControls.parameters (L, j)).copyData ActualInitialization.geometry.strip request).localized k).amplitude
-      n (x, 0) =
-      signedRatio request L n x j • (velocityScale L n •
-        CurlClassBounds.complexify (cutVelocity j L
-          (nativePoint n x L, (geometry j L).coordinates k (toAbsolute n x).2))) := by
-  have hr := signed_scalar_ratio request L n hx j
-  change (ActualSignedStageControls.cutoff (L, j) k n (x, 0)) •
-    CurlClassBounds.complexify
-      ((Real.sqrt (ChartScales.epsilon h n) *
-        SignedCovariance.increment (commonMatrix L n x) (commonTarget L n x) (request n (x, 0)) j *
-        spatialMask L (nativePoint n x L)) •
-      ActualSignedStageControls.fundamental (L, j) k n (x, 0)) = _
-  rw [hr]
-  simp only [ActualSignedStageControls.cutoff, ActualSignedStageControls.nativePoint, cutVelocity, rawVelocity, PartitionedCovariance.amplitude,
-    map_smul, smul_smul]
-  congr 1
-  simp only [commonMatrix, nativePoint]
-  rw [show referenceTarget L n x = (fun i => PrimaryTargetBounds.actualTarget modulation
-    (nativeSlow L (toAbsolute n x)) i) from rfl]
-  ring
-
-theorem signed_common_amplitude_ratio (request : ℕ → FullPoint → Vec2) (L : Label B N0)
-    (n : ℕ) {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain) (j : Fin 2) :
-    ((ActualSignedStageControls.parameters (L, j)).copyData ActualInitialization.geometry.strip request).common.amplitude
-      n (x, 0) = signedRatio request L n x j • cutAmplitude j L n (x, 0) := by
-  rw [cutAmplitude_eq_common j L n hx 0, ← velocityScale_eq]
-  change (∑' k : Frequency,
-    (((ActualSignedStageControls.parameters (L, j)).copyData ActualInitialization.geometry.strip request).localized k).amplitude
-      n (x, 0)) = _
-  unfold commonAmplitude
-  rw [← tsum_const_smul'', ← tsum_const_smul'']
-  exact tsum_congr (fun k => localized_amplitude_ratio request L n hx j k)
-
-theorem primaryBlock_eq_model (L : Label B N0) (j : Fin 2) :
-    ActualInitialization.tangentBlock (L, j) = SignedWaveUpdate.blockOfCoefficients
-      ((chartCoefficients j L).withCutoff (chartCutoff j L))
-      (fun _ => PrimaryGeometryAssembly.angularMode certificate modulation (choice B N0).prepared j L) := rfl
-
-theorem signed_tangent_ratio (request : ℕ → FullPoint → Vec2) (L : Label B N0)
-    (n : ℕ) {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (j : Fin 2) (theta : ℝ) (i : Fin 3) :
-    ((ActualSignedStageControls.parameters (L, j)).tangentBlock ActualInitialization.geometry.strip request).oscillation
-      n (x, theta) i = signedRatio request L n x j *
-      (ActualInitialization.tangentBlock (L, j)).oscillation n (x, theta) i := by
-  rw [primaryBlock_eq_model]
-  unfold CorrectionStep.PeriodizedSignedParameters.tangentBlock SignedWaveUpdate.blockOfCoefficients
-  rw [SignedWaveUpdate.coefficientBlock_velocity, SignedWaveUpdate.coefficientBlock_velocity,
-    signed_common_amplitude_ratio request L n hx j]
-  simp only [PeriodizedWaveBounds.CopyData.common, CorrectionStep.PeriodizedSignedParameters.copyData,
-    ActualSignedStageControls.parameters, LinearWaveBounds.WaveCoefficients.withCutoff,
-    cutAmplitude, Pi.smul_apply, Complex.real_smul,
-    ← mul_assoc, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    zero_mul, mul_zero, add_zero, sub_zero]
-  ring
+        by_cases hm : spatialMask L (nativePoint n x L) = 0
+        · simp [hm, PartitionedCovariance.amplitude]
+        have ha := (commonTarget_cone L n hx hm).amplitudes_pos j
+        rw [mul_assoc (signedRatio request L n x j), ← primary_scalar_common]
+        unfold signedRatio PartitionedCovariance.amplitude
+        field_simp
+      change (ActualSignedStageControls.cutoff (L, j) k n (x, 0)) •
+        CurlClassBounds.complexify
+          ((Real.sqrt (ChartScales.epsilon h n) *
+            SignedCovariance.increment (commonMatrix L n x) (commonTarget L n x) (request n (x, 0)) j *
+            spatialMask L (nativePoint n x L)) •
+          ActualSignedStageControls.fundamental (L, j) k n (x, 0)) = _
+      rw [hr]
+      simp [ActualSignedStageControls.cutoff, ActualSignedStageControls.nativePoint, cutVelocity, rawVelocity, PartitionedCovariance.amplitude,
+        map_smul, smul_smul]
+      congr 1
+      simp [commonMatrix, nativePoint]
+      rw [show referenceTarget L n x = (fun i => PrimaryTargetBounds.actualTarget modulation
+        (nativeSlow L (toAbsolute n x)) i) from rfl]
+      ring) request L n hx j k)
 
 /-! ## Individual primary modes at the actual common cover -/
 
-theorem primary_mode_view (n : ℕ) {x : Point}
+theorem primary_mode_view n {x : Point}
     (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (l : Label B N0 × Fin 2) (Y : TorusInverse.Plane) (theta : ℝ) (i : Fin 3) :
+    (l : Label B N0 × Fin 2) (Y : TorusInverse.Plane) theta i :
     (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i =
       ChartScales.Q n ^ CoordinateAlgebra.A h * viewTangent n x l Y theta i := by
   rw [ActualInitialization.tangentBlock_represents]
-  have hr := ((BaseContextAssembly.nativeStrip_mem nominal standardRegion x).mp hx).2
+  have hr := ((BaseContextAssembly.nativeStrip_mem nominal standardRegion x).1 hx).2
   have hT := BaseContextAssembly.nativeStrip_time nominal standardRegion hx
-  have hR := BaseContextAssembly.nativeStrip_radius nominal standardRegion hx
-  have hrad : PrimaryTargetBounds.profileRadius h (nativePoint n x l.1) ∈
-      Ioo (PrimaryTargetBounds.leftRadius nominal) (PrimaryTargetBounds.rightRadius nominal) := by
-    rwa [nativePoint_profileRadius n hT hR]
   unfold ActualInitialization.primaryPiece
   rw [piece_tangent_representation,
-    absoluteTangent_eq l.2 l.1 (toAbsolute n (x.1, (x.2.1, Y)), theta) hrad]
+    absoluteTangent_eq l.2 l.1 (toAbsolute n (x.1, (x.2.1, Y)), theta) (show PrimaryTargetBounds.profileRadius h (nativePoint n x l.1) ∈
+      Ioo (PrimaryTargetBounds.leftRadius nominal) (PrimaryTargetBounds.rightRadius nominal) by rwa [nativePoint_profileRadius n hT (BaseContextAssembly.nativeStrip_radius nominal standardRegion hx)])]
   rfl
 
-theorem primary_cross_zero (n : ℕ) {x : Point}
+theorem primary_cross_zero n {x : Point}
     (hx : x ∈ ActualInitialization.geometry.strip.domain)
     {l m : Label B N0 × Fin 2} (hlm : l ≠ m)
-    (Y : TorusInverse.Plane) (theta : ℝ) (i : Fin 2) :
+    (Y : TorusInverse.Plane) theta (i : Fin 2) :
     (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
-      (ActualInitialization.tangentBlock m).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ = 0 := by
-  rw [primary_mode_view n hx, primary_mode_view n hx]
-  have hz := viewTangent_cross_zero n hx hlm Y theta i
-  calc
-    _ = (ChartScales.Q n ^ CoordinateAlgebra.A h) ^ 2 *
-      (viewTangent n x l Y theta 0 * viewTangent n x m Y theta i.succ) := by ring
-    _ = 0 := by rw [hz, mul_zero]
+      (ActualInitialization.tangentBlock m).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ = 0 := by grind [primary_mode_view n hx, (viewTangent_cross_zero n hx hlm Y theta i), mul_zero, primary_mode_view, viewTangent_cross_zero]
 
-theorem primary_diagonal_continuous (n : ℕ) {x : Point}
+theorem primary_diagonal_continuous n {x : Point}
     (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (l : Label B N0 × Fin 2) (hl : l ∈ activeLabels standardRegion B N0 n) (i : Fin 2) :
+    l (hl : l ∈ activeLabels standardRegion B N0 n) (i : Fin 2) :
     (∀ Y, Continuous (fun theta =>
       (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
       (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ)) ∧
@@ -224,57 +186,17 @@ theorem primary_diagonal_continuous (n : ℕ) {x : Point}
       (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
       (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ)) := by
   have hc := viewTangent_diagonal_continuous n hx l hl i
-  have he (Y : TorusInverse.Plane) (theta : ℝ) :
-      (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
+  simp_rw [(fun Y theta ↦ show (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
       (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ =
       (ChartScales.Q n ^ CoordinateAlgebra.A h) ^ 2 *
-        (viewTangent n x l Y theta 0 * viewTangent n x l Y theta i.succ) := by
-    rw [primary_mode_view n hx, primary_mode_view n hx]
-    ring
-  simp_rw [he]
+        (viewTangent n x l Y theta 0 * viewTangent n x l Y theta i.succ) by
+      rw [primary_mode_view n hx, primary_mode_view n hx]
+      ring)]
   constructor
   · intro Y
     exact continuous_const.mul (hc.1 Y)
   · simp_rw [SmoothLoop.angularMean_const_mul]
     exact continuous_const.mul hc.2
-
-theorem primary_diagonal_average (n : ℕ) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (L : Label B N0) (hL : L ∈ unsignedLabels B N0 n) (j i : Fin 2) :
-    PartitionedCovariance.doubleAverage (fun Y theta =>
-      (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
-      (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ) =
-      (PartitionedCovariance.amplitude (ChartScales.epsilon h n)
-        (spatialMask L (nativePoint n x L)) (commonMatrix L n x) (commonTarget L n x) j) ^ 2 *
-        commonMatrix L n x i j := by
-  by_cases hm : spatialMask L (nativePoint n x L) = 0
-  · simp only [primary_mode_view n hx, viewTangent, physicalTangentMode_zero_of_mask j L _ hm,
-      Pi.zero_apply, mul_zero, PartitionedCovariance.doubleAverage, SmoothLoop.angularMean,
-      TorusAverages.squareAverage, intervalIntegral.integral_zero, zero_div,
-      PartitionedCovariance.amplitude, hm, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul]
-  have hT := BaseContextAssembly.nativeStrip_time nominal standardRegion hx
-  have hp := spatialMask_carrier L (nativePoint_time n hT L) hm
-  let P := (sourcePair L (nativePoint n x L) hp).pairData
-  have hmat : P.matrix = commonMatrix L n x := by
-    rw [← PrimaryFieldAssembly.SourcePair.sourceMatrix_eq, sourcePair_matrix]
-    rfl
-  have he (Y : TorusInverse.Plane) (theta : ℝ) :
-      (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
-      (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ =
-      (ChartScales.Q n ^ CoordinateAlgebra.A h) ^ 2 *
-        (viewTangent n x (L, j) Y theta 0 * viewTangent n x (L, j) Y theta i.succ) := by
-    rw [primary_mode_view n hx, primary_mode_view n hx]
-    ring
-  simp_rw [he]
-  rw [PartitionedCovariance.doubleAverage_const_mul]
-  simp only [viewTangent, physicalTangentMode_eq_slot j L _ hp]
-  rw [pair_diagonal_common P vectors_det (active_cover_le n hL), hmat]
-  rw [primary_scalar_common, velocityScale_eq]
-  change _ = (_ * PartitionedCovariance.amplitude _ _ _ _ j) ^ 2 * _
-  simp only [commonMatrix, spatialMask]
-  rw [show referenceTarget L n x = (fun i => PrimaryTargetBounds.actualTarget modulation
-    (nativePoint n x L) i) from rfl]
-  ring
 
 /-! ## The literal requested field and its finite covariance sum -/
 
@@ -301,45 +223,9 @@ noncomputable def actualCross (B N0 : ℕ) (c : CorrectionState.Context Point)
     (u : CorrectionState.State Point) : LabelSumBounds.Tensor Point :=
   LabelSumBounds.symmetricCovariance (actualPrimaryField B N0) (actualSignedField B N0 c u)
 
-theorem actualSignedBlock_fiber (c : CorrectionState.Context Point)
-    (u : CorrectionState.State Point) (l : Label B N0 × Fin 2)
-    (n : ℕ) {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (Y : TorusInverse.Plane) (theta : ℝ) (i : Fin 3) :
-    (actualSignedBlock c u l).oscillation n ((x.1, (x.2.1, Y)), theta) i =
-      signedRatio (actualRequest c u) l.1 n x l.2 *
-        (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i := by
-  rw [actualSignedBlock, signed_tangent_ratio (actualRequest c u) l.1 n
-    (SignedMeanGain.Geometry.strip_fiber ActualInitialization.geometry hx Y)]
-  rfl
-
-theorem actual_cross_diagonal (c : CorrectionState.Context Point)
-    (u : CorrectionState.State Point) (n : ℕ) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain)
-    (Y : TorusInverse.Plane) (theta : ℝ) (i : Fin 2) :
-    actualPrimaryField B N0 n ((x.1, (x.2.1, Y)), theta) 0 *
-        actualSignedField B N0 c u n ((x.1, (x.2.1, Y)), theta) i.succ +
-      actualSignedField B N0 c u n ((x.1, (x.2.1, Y)), theta) 0 *
-        actualPrimaryField B N0 n ((x.1, (x.2.1, Y)), theta) i.succ =
-    ∑ l ∈ activeLabels standardRegion B N0 n,
-      (2 * signedRatio (actualRequest c u) l.1 n x l.2) *
-        ((ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
-         (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ) := by
-  classical
-  simp only [actualPrimaryField, actualSignedField, LabelSumBounds.fieldSum,
-    actualSignedBlock_fiber c u _ n hx]
-  rw [PartitionedCovariance.sum_product_diagonal,
-    PartitionedCovariance.sum_product_diagonal, ← Finset.sum_add_distrib]
-  · apply Finset.sum_congr rfl
-    intro l hl
-    ring
-  · intro l hl m hm hlm
-    rw [mul_assoc, primary_cross_zero n hx hlm, mul_zero]
-  · intro l hl m hm hlm
-    rw [mul_left_comm, primary_cross_zero n hx hlm, mul_zero]
-
-theorem actual_cross_average_sum (c : CorrectionState.Context Point)
-    (u : CorrectionState.State Point) (n : ℕ) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain) (i : Fin 2) :
+theorem actual_cross_average_sum c
+    u n {x : Point}
+    (hx : x ∈ ActualInitialization.geometry.strip.domain) i :
     StateMomentBalances.meanBar (actualCross B N0 c u 0 i.succ) n x =
       ∑ l ∈ activeLabels standardRegion B N0 n,
         (2 * signedRatio (actualRequest c u) l.1 n x l.2) *
@@ -353,23 +239,99 @@ theorem actual_cross_average_sum (c : CorrectionState.Context Point)
       (fun _ => LabelSumBounds.block_angularContinuous _))
     (LabelSumBounds.fieldSum_angularContinuous _ _
       (fun _ => LabelSumBounds.block_angularContinuous _))]
-  simp_rw [actual_cross_diagonal c u n hx]
+  simp_rw [(fun c
+      u n {x : Point}
+      (hx : x ∈ ActualInitialization.geometry.strip.domain)
+      Y theta (i : Fin 2) ↦ show actualPrimaryField B N0 n ((x.1, (x.2.1, Y)), theta) 0 *
+          actualSignedField B N0 c u n ((x.1, (x.2.1, Y)), theta) i.succ +
+        actualSignedField B N0 c u n ((x.1, (x.2.1, Y)), theta) 0 *
+          actualPrimaryField B N0 n ((x.1, (x.2.1, Y)), theta) i.succ =
+      ∑ l ∈ activeLabels standardRegion B N0 n,
+        (2 * signedRatio (actualRequest c u) l.1 n x l.2) *
+          ((ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
+           (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ) by
+      simp only [actualPrimaryField, actualSignedField, LabelSumBounds.fieldSum,
+        (fun c
+          u l
+          n {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain)
+          Y theta i ↦ show (actualSignedBlock c u l).oscillation n ((x.1, (x.2.1, Y)), theta) i =
+            signedRatio (actualRequest c u) l.1 n x l.2 *
+              (ActualInitialization.tangentBlock l).oscillation n ((x.1, (x.2.1, Y)), theta) i by
+            rw [actualSignedBlock, (fun request L
+                n {x : Point} (hx : x ∈ ActualInitialization.geometry.strip.domain)
+                j theta i ↦ show ((ActualSignedStageControls.parameters (L, j)).tangentBlock ActualInitialization.geometry.strip request).oscillation
+                  n (x, theta) i = signedRatio request L n x j *
+                  (ActualInitialization.tangentBlock (L, j)).oscillation n (x, theta) i by
+                have primaryBlock_eq_model (L : Label B N0) (j : Fin 2) :
+                    ActualInitialization.tangentBlock (L, j) = SignedWaveUpdate.blockOfCoefficients
+                      ((chartCoefficients j L).withCutoff (chartCutoff j L))
+                      (fun _ => PrimaryGeometryAssembly.angularMode certificate modulation (choice B N0).prepared j L) := rfl
+                rw [primaryBlock_eq_model]
+                unfold CorrectionStep.PeriodizedSignedParameters.tangentBlock SignedWaveUpdate.blockOfCoefficients
+                rw [SignedWaveUpdate.coefficientBlock_velocity, SignedWaveUpdate.coefficientBlock_velocity,
+                  signed_common_amplitude_ratio request L n hx j]
+                simp only [PeriodizedWaveBounds.CopyData.common, CorrectionStep.PeriodizedSignedParameters.copyData,
+                  ActualSignedStageControls.parameters, LinearWaveBounds.WaveCoefficients.withCutoff,
+                  cutAmplitude, Pi.smul_apply, real_smul,
+                  ← mul_assoc, mul_re, mul_im, ofReal_re, ofReal_im,
+                  zero_mul, mul_zero, add_zero, sub_zero]
+                ring) (actualRequest c u) l.1 n
+              (SignedMeanGain.Geometry.strip_fiber ActualInitialization.geometry hx Y)]
+            rfl) c u _ n hx]
+      rw [PartitionedCovariance.sum_product_diagonal,
+        PartitionedCovariance.sum_product_diagonal, ← Finset.sum_add_distrib]
+      · grind [Finset.sum_congr]
+      · intro l hl m hm hlm
+        rw [mul_assoc, primary_cross_zero n hx hlm, mul_zero]
+      · intro l hl m hm hlm
+        rw [mul_left_comm, primary_cross_zero n hx hlm, mul_zero]) c u n hx]
   rw [PartitionedCovariance.doubleAverage_sum]
   · apply Finset.sum_congr rfl
     intro l hl
-    rw [PartitionedCovariance.doubleAverage_const_mul, primary_diagonal_average n hx]
+    rw [PartitionedCovariance.doubleAverage_const_mul, (fun n {x : Point}
+      (hx : x ∈ ActualInitialization.geometry.strip.domain)
+      L hL (j i : Fin 2) ↦ show PartitionedCovariance.doubleAverage (fun Y theta =>
+        (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
+        (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ) =
+        (PartitionedCovariance.amplitude (ChartScales.epsilon h n)
+          (spatialMask L (nativePoint n x L)) (commonMatrix L n x) (commonTarget L n x) j) ^ 2 *
+          commonMatrix L n x i j by
+        by_cases hm : spatialMask L (nativePoint n x L) = 0
+        · simp only [primary_mode_view n hx, viewTangent, physicalTangentMode_zero_of_mask j L _ hm,
+            Pi.zero_apply, mul_zero, PartitionedCovariance.doubleAverage, SmoothLoop.angularMean,
+            TorusAverages.squareAverage, intervalIntegral.integral_zero, zero_div,
+            PartitionedCovariance.amplitude, hm, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul]
+        have hp := spatialMask_carrier L (nativePoint_time n (BaseContextAssembly.nativeStrip_time nominal standardRegion hx) L) hm
+        let P := (sourcePair L (nativePoint n x L) hp).pairData
+        simp_rw [(fun Y theta ↦ show (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) 0 *
+            (ActualInitialization.tangentBlock (L, j)).oscillation n ((x.1, (x.2.1, Y)), theta) i.succ =
+            (ChartScales.Q n ^ CoordinateAlgebra.A h) ^ 2 *
+              (viewTangent n x (L, j) Y theta 0 * viewTangent n x (L, j) Y theta i.succ) by
+            rw [primary_mode_view n hx, primary_mode_view n hx]
+            ring)]
+        rw [PartitionedCovariance.doubleAverage_const_mul]
+        simp only [viewTangent, physicalTangentMode_eq_slot j L _ hp]
+        rw [pair_diagonal_common P vectors_det (active_cover_le n hL), (show P.matrix = commonMatrix L n x by
+            rw [← PrimaryFieldAssembly.SourcePair.sourceMatrix_eq, sourcePair_matrix]
+            rfl)]
+        rw [primary_scalar_common, velocityScale_eq]
+        change _ = (_ * PartitionedCovariance.amplitude _ _ _ _ j) ^ 2 * _
+        simp only [commonMatrix, spatialMask]
+        rw [show referenceTarget L n x = (fun i => PrimaryTargetBounds.actualTarget modulation
+          (nativePoint n x L) i) from rfl]
+        ring) n hx]
     rw [activeLabels_product] at hl
-    exact (Finset.mem_product.mp hl).1
+    exact (Finset.mem_product.1 hl).1
   · intro l hl Y
     exact continuous_const.mul ((primary_diagonal_continuous n hx l hl i).1 Y)
   · intro l hl
     simp_rw [SmoothLoop.angularMean_const_mul]
     exact continuous_const.mul (primary_diagonal_continuous n hx l hl i).2
 
-theorem pair_signed_reconstruction (request : ℕ → FullPoint → Vec2)
-    (L : Label B N0) (n : ℕ) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain) (i : Fin 2) :
-    ∑ j : Fin 2,
+theorem pair_signed_reconstruction request
+    (L : Label B N0) n {x : Point}
+    (hx : x ∈ ActualInitialization.geometry.strip.domain) i :
+    ∑ j,
       (2 * signedRatio request L n x j) *
         ((PartitionedCovariance.amplitude (ChartScales.epsilon h n)
           (spatialMask L (nativePoint n x L)) (commonMatrix L n x) (commonTarget L n x) j) ^ 2 *
@@ -377,10 +339,7 @@ theorem pair_signed_reconstruction (request : ℕ → FullPoint → Vec2)
       ChartScales.epsilon h n * spatialMask L (nativePoint n x L) ^ 2 * request n (x, 0) i := by
   by_cases hm : spatialMask L (nativePoint n x L) = 0
   · simp [PartitionedCovariance.amplitude, hm]
-  have hcone := commonTarget_cone L n hx hm
-  have hrec := SignedCovariance.cross_reconstruct_component
-    (commonMatrix L n x) (commonTarget L n x) (request n (x, 0)) hcone i
-  have heps := Real.sq_sqrt (ChartScales.epsilon_pos h n).le
+  have hA := commonTarget_cone L n hx hm
   calc
     _ = ChartScales.epsilon h n * spatialMask L (nativePoint n x L) ^ 2 *
         (2 * ((commonMatrix L n x).mulVec (fun j =>
@@ -390,44 +349,32 @@ theorem pair_signed_reconstruction (request : ℕ → FullPoint → Vec2)
       simp only [Matrix.mulVec, dotProduct, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro j hj
-      have ha := ne_of_gt (hcone.amplitudes_pos j)
+      have ha := ne_of_gt (hA.amplitudes_pos j)
       unfold signedRatio PartitionedCovariance.amplitude
-      simp only [mul_pow, heps]
+      simp only [mul_pow, (Real.sq_sqrt (ChartScales.epsilon_pos h n).le)]
       field_simp
-    _ = _ := by rw [hrec]
+    _ = _ := by rw [(SignedCovariance.cross_reconstruct_component
+        (commonMatrix L n x) (commonTarget L n x) (request n (x, 0)) hA i)]
 
 /-! ## Exact physical partition factor, and exact cancellation on its tail -/
 
-theorem requested_cross_factor (B N0 : ℕ) (c : CorrectionState.Context Point)
-    (u : CorrectionState.State Point) (n : ℕ) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain) (i : Fin 2) :
+theorem requested_cross_factor B N0 c
+    u n {x : Point}
+    (hx : x ∈ ActualInitialization.geometry.strip.domain) i :
     StateMomentBalances.meanBar (actualCross B N0 c u 0 i.succ) n x =
       partitionFactor B N0 n x * LocalSignedRequest.requestedStress
         ActualInitialization.geometry.patch ActualInitialization.geometry.coord c u n x i := by
   rw [actual_cross_average_sum c u n hx i, activeLabels_product,
     Finset.product_eq_sprod, Finset.sum_product]
   simp_rw [pair_signed_reconstruction (actualRequest c u) _ n hx i]
-  have he : ChartScales.epsilon h n * actualRequest c u n (x, 0) i =
-      LocalSignedRequest.requestedStress ActualInitialization.geometry.patch
-        ActualInitialization.geometry.coord c u n x i := by
-    change ChartScales.epsilon h n * ((ChartScales.epsilon h n)⁻¹ * _) = _
-    rw [← mul_assoc, mul_inv_cancel₀ (ChartScales.epsilon_pos h n).ne', one_mul]
   rw [partitionFactor, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro L hL
-  rw [mul_right_comm, he, mul_comm]
-
-/-- The physical scale, and therefore this threshold, is shared by every
-signed request made from the fixed primary choice. -/
-theorem requested_cross_tail (B N0 : ℕ) (c : CorrectionState.Context Point)
-    (u : CorrectionState.State Point) {n : ℕ}
-    (hn : (choice B N0).prepared.N + 1 ≤ n) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain) (i : Fin 2) :
-    StateMomentBalances.meanBar (actualCross B N0 c u 0 i.succ) n x =
+  rw [mul_right_comm, (show ChartScales.epsilon h n * actualRequest c u n (x, 0) i =
       LocalSignedRequest.requestedStress ActualInitialization.geometry.patch
-        ActualInitialization.geometry.coord c u n x i := by
-  rw [requested_cross_factor B N0 c u n hx i,
-    partitionFactor_eq_one B N0 n hx (physicalScale_tail B N0 hn hx), one_mul]
+        ActualInitialization.geometry.coord c u n x i by
+      change ChartScales.epsilon h n * ((ChartScales.epsilon h n)⁻¹ * _) = _
+      rw [← mul_assoc, mul_inv_cancel₀ (ChartScales.epsilon_pos h n).ne', one_mul]), mul_comm]
 
 /-! ## Binding to the signed family of the literal correction cycle -/
 
@@ -441,32 +388,29 @@ section Family
 
 variable {P : (Label B N0 × Fin 2) → ℕ → Point → ℝ} {α δ β η : ℝ}
 
-/-- Only stored coefficient projections identify the quantitative family.
-For the literal `CycleParameters.signedFamily`, these equalities are `rfl`. -/
-theorem family_cross_eq (c : Context Point) (u : State Point)
+theorem family_requested_cross_tail c u
     (f : LabelSumBounds.SignedFamily ActualInitialization.geometry.strip P α δ β η)
     (a : SignedMeanGain.Assembly f)
     (hprimary : f.primary = ActualInitialization.tangentBlock)
     (htangent : f.tangent = actualSignedBlock c u)
-    (hlabels : a.labels = activeLabels standardRegion B N0) :
-    SignedMeanGain.crossTensor f a = actualCross B N0 c u := by
-  simp only [SignedMeanGain.crossTensor, SignedMeanGain.primaryField,
-    SignedMeanGain.tangentField, hprimary, htangent, hlabels]
-  rfl
-
-theorem family_requested_cross_tail (c : Context Point) (u : State Point)
-    (f : LabelSumBounds.SignedFamily ActualInitialization.geometry.strip P α δ β η)
-    (a : SignedMeanGain.Assembly f)
-    (hprimary : f.primary = ActualInitialization.tangentBlock)
-    (htangent : f.tangent = actualSignedBlock c u)
-    (hlabels : a.labels = activeLabels standardRegion B N0) {n : ℕ}
+    (hlabels : a.labels = activeLabels standardRegion B N0) {n}
     (hn : (choice B N0).prepared.N + 1 ≤ n) {x : Point}
-    (hx : x ∈ ActualInitialization.geometry.strip.domain) (i : Fin 2) :
+    (hx : x ∈ ActualInitialization.geometry.strip.domain) i :
     StateMomentBalances.meanBar (SignedMeanGain.crossTensor f a 0 i.succ) n x =
       LocalSignedRequest.requestedStress ActualInitialization.geometry.patch
         ActualInitialization.geometry.coord c u n x i := by
-  rw [family_cross_eq c u f a hprimary htangent hlabels]
-  exact requested_cross_tail B N0 c u hn hx i
+  rw [(show SignedMeanGain.crossTensor f a = actualCross B N0 c u by
+      simp [SignedMeanGain.crossTensor, SignedMeanGain.primaryField,
+        SignedMeanGain.tangentField, hprimary, htangent, hlabels]
+      rfl)]
+  exact (fun (B N0 : ℕ) c
+      u {n : ℕ}
+      (hn : (choice B N0).prepared.N + 1 ≤ n) {x : Point}
+      (hx : x ∈ ActualInitialization.geometry.strip.domain) i ↦ show StateMomentBalances.meanBar (actualCross B N0 c u 0 i.succ) n x =
+        LocalSignedRequest.requestedStress ActualInitialization.geometry.patch
+          ActualInitialization.geometry.coord c u n x i by
+      rw [requested_cross_factor B N0 c u n hx i,
+        partitionFactor_eq_one B N0 n hx (physicalScale_tail B N0 hn hx), one_mul]) B N0 c u hn hx i
 
 end Family
 

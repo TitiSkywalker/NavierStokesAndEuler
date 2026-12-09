@@ -30,7 +30,7 @@ theorem uniformAmplitude_pos : 0 < uniformAmplitude := by
   unfold uniformAmplitude
   positivity
 
-theorem velocityAmplitude_le_uniform (β : ℝ) (hβ : |β| ≤ 1) :
+theorem velocityAmplitude_le_uniform β (hβ : |β| ≤ 1) :
     velocityAmplitude (linear β) ≤ uniformAmplitude := by
   have hL : ‖linear β‖ ≤ 2 := (linear_norm β).trans (by linarith)
   have hc := cutoffAmplitude_nonneg
@@ -45,7 +45,7 @@ def uniformL2Amplitude : ℝ := uniformAmplitude*volumeFactor
 theorem uniformL2Amplitude_nonneg : 0 ≤ uniformL2Amplitude :=
   mul_nonneg uniformAmplitude_pos.le volumeFactor_nonneg
 
-theorem field_uniform_jet (β : ℝ) (hβ : |β| ≤ 1) :
+theorem field_uniform_jet β (hβ : |β| ≤ 1) :
     (field (linear β)).HasJetBound uniformL2Amplitude 1024 :=
   (field_jet_bound (linear β)).mono
     (mul_nonneg (velocityAmplitude_nonneg _) volumeFactor_nonneg) (by norm_num)

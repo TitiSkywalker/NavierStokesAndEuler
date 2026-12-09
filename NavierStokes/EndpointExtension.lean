@@ -88,48 +88,24 @@ open scoped ContDiff
 def glue {V : Type*} (a : ℝ) (left right : ℝ → V) (x : ℝ) : V :=
   if x ≤ a then left x else right x
 
-theorem glue_eq_left {V : Type*} {a x : ℝ} {left right : ℝ → V} (hx : x ≤ a) :
+theorem glue_eq_left {V} {a x} {left right : ℝ → V} (hx : x ≤ a) :
     glue a left right x = left x := by
-  simp only [glue, ite_eq_left hx]
+  simp [glue, ite_eq_left hx]
 
 /-- Matching endpoint values let the glued function agree with the right
 branch on its entire closed half-line, including the joining point. -/
-theorem glue_eqOn_right {V : Type*} {a : ℝ} {left right : ℝ → V}
+theorem glue_eqOn_right {V} {a} {left right : ℝ → V}
     (hvalue : left a = right a) : EqOn (glue a left right) right (Ici a) := by
   intro x hx
   by_cases hxa : x ≤ a
   · have hEq : x = a := le_antisymm hxa hx
     subst x
-    simpa only [glue, ite_eq_left le_rfl] using hvalue
-  · simp only [glue, ite_eq_right hxa]
+    simpa [glue, ite_eq_left le_rfl] using hvalue
+  · simp [glue, ite_eq_right hxa]
 
 section Normed
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-/-- First-order gluing: compatible one-sided derivatives combine into an
-ordinary derivative at the join, as well as away from it. -/
-theorem hasDerivAt_glue {a : ℝ} {left right leftDeriv rightDeriv : ℝ → V}
-    (hleft : ∀ x ≤ a, HasDerivWithinAt left (leftDeriv x) (Iic a) x)
-    (hright : ∀ x, a ≤ x → HasDerivWithinAt right (rightDeriv x) (Ici a) x)
-    (hvalue : left a = right a) (hderiv : leftDeriv a = rightDeriv a) (x : ℝ) :
-    HasDerivAt (glue a left right) (glue a leftDeriv rightDeriv x) x := by
-  have hL (y : ℝ) (hy : y ≤ a) :
-      HasDerivWithinAt (glue a left right) (leftDeriv y) (Iic a) y :=
-    (hleft y hy).congr_of_mem (fun z hz => glue_eq_left hz) hy
-  have hR (y : ℝ) (hy : a ≤ y) :
-      HasDerivWithinAt (glue a left right) (rightDeriv y) (Ici a) y :=
-    (hright y hy).congr_of_mem (glue_eqOn_right hvalue) hy
-  rcases lt_trichotomy x a with hlt | heq | hgt
-  · simpa only [glue, ite_eq_left hlt.le] using (hL x hlt.le).hasDerivAt (Iic_mem_nhds hlt)
-  · subst x
-    have hright' : HasDerivWithinAt (glue a left right) (leftDeriv a) (Ici a) a := by
-      rw [hderiv]
-      exact hR a le_rfl
-    have h := (hL a le_rfl).union hright'
-    simpa only [Iic_union_Ici, hasDerivWithinAt_univ, glue, ite_eq_left le_rfl] using h
-  · simpa only [glue, ite_eq_right (not_le_of_gt hgt)] using
-      (hR x hgt.le).hasDerivAt (Ici_mem_nhds hgt)
 
 /-- Glue the genuine `n`-th derivatives on the two closed half-lines. -/
 def gluedJet (a : ℝ) (left right : ℝ → V) (n : ℕ) : ℝ → V :=
@@ -137,38 +113,53 @@ def gluedJet (a : ℝ) (left right : ℝ → V) (n : ℕ) : ℝ → V :=
 
 /-- Smoothness on each side supplies the next derivative; matching endpoint
 jets makes every glued jet ordinarily differentiable across the endpoint. -/
-theorem hasDerivAt_gluedJet {a : ℝ} {left right : ℝ → V}
+theorem hasDerivAt_gluedJet {a} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
-    (hmatch : ∀ n : ℕ,
+    (hmatch : ∀ n,
       iteratedDerivWithin n left (Iic a) a = iteratedDerivWithin n right (Ici a) a)
-    (n : ℕ) (x : ℝ) :
+    n x :
     HasDerivAt (gluedJet a left right n) (gluedJet a left right (n + 1) x) x := by
-  apply hasDerivAt_glue
+  apply (fun {a : ℝ} {left right leftDeriv rightDeriv : ℝ → V}
+      (hleft : ∀ x ≤ a, HasDerivWithinAt left (leftDeriv x) (Iic a) x)
+      (hright : ∀ x, a ≤ x → HasDerivWithinAt right (rightDeriv x) (Ici a) x)
+      (hB : left a = right a) (hA : leftDeriv a = rightDeriv a) x ↦ show HasDerivAt (glue a left right) (glue a leftDeriv rightDeriv x) x by
+      have hL (y : ℝ) (hy : y ≤ a) :
+          HasDerivWithinAt (glue a left right) (leftDeriv y) (Iic a) y :=
+        (hleft y hy).congr_of_mem (fun z hz => glue_eq_left hz) hy
+      have hR (y : ℝ) (hy : a ≤ y) :
+          HasDerivWithinAt (glue a left right) (rightDeriv y) (Ici a) y :=
+        (hright y hy).congr_of_mem (glue_eqOn_right hB) hy
+      rcases lt_trichotomy x a with hlt | heq | hgt
+      · simpa [glue, ite_eq_left hlt.le] using (hL x hlt.le).hasDerivAt (Iic_mem_nhds hlt)
+      · subst x
+        simpa [Iic_union_Ici, hasDerivWithinAt_univ, glue, ite_eq_left le_rfl] using ((hL a le_rfl).union (show HasDerivWithinAt (glue a left right) (leftDeriv a) (Ici a) a by
+            rw [hA]
+            exact hR a le_rfl))
+      · simpa [glue, ite_eq_right (not_le_of_gt hgt)] using
+          (hR x hgt.le).hasDerivAt (Ici_mem_nhds hgt))
   · intro y hy
-    have hd := (hleft.differentiableOn_iteratedDerivWithin (m := n)
-      (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n)
-      (uniqueDiffOn_Iic a) y hy).hasDerivWithinAt
-    simpa only [iteratedDerivWithin_succ] using hd
+    simpa [iteratedDerivWithin_succ] using ((hleft.differentiableOn_iteratedDerivWithin (m := n)
+        (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n)
+        (uniqueDiffOn_Iic a) y hy).hasDerivWithinAt)
   · intro y hy
-    have hd := (hright.differentiableOn_iteratedDerivWithin (m := n)
-      (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n)
-      (uniqueDiffOn_Ici a) y hy).hasDerivWithinAt
-    simpa only [iteratedDerivWithin_succ] using hd
+    simpa [iteratedDerivWithin_succ] using ((hright.differentiableOn_iteratedDerivWithin (m := n)
+        (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n)
+        (uniqueDiffOn_Ici a) y hy).hasDerivWithinAt)
   · exact hmatch n
   · exact hmatch (n + 1)
 
 /-- Every ordinary derivative of the glued function is exactly the appropriate
 piecewise one-sided derivative, including at the joining point. -/
-theorem iteratedDeriv_glue {a : ℝ} {left right : ℝ → V}
+theorem iteratedDeriv_glue {a} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
-    (hmatch : ∀ n : ℕ,
+    (hmatch : ∀ n,
       iteratedDerivWithin n left (Iic a) a = iteratedDerivWithin n right (Ici a) a)
-    (n : ℕ) :
+    n :
     iteratedDeriv n (glue a left right) = gluedJet a left right n := by
   induction n with
-  | zero => simp only [iteratedDeriv_zero, gluedJet, iteratedDerivWithin_zero]
+  | zero => simp [iteratedDeriv_zero, gluedJet, iteratedDerivWithin_zero]
   | succ n ih =>
     rw [iteratedDeriv_succ, ih]
     funext x
@@ -176,10 +167,10 @@ theorem iteratedDeriv_glue {a : ℝ} {left right : ℝ → V}
 
 /-- Main smooth gluing theorem. The inputs require smoothness only on each
 closed half-line and matching actual one-sided jets. -/
-theorem contDiff_glue {a : ℝ} {left right : ℝ → V}
+theorem contDiff_glue {a} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
-    (hmatch : ∀ n : ℕ,
+    (hmatch : ∀ n,
       iteratedDerivWithin n left (Iic a) a = iteratedDerivWithin n right (Ici a) a) :
     ContDiff ℝ ∞ (glue a left right) := by
   apply contDiff_of_differentiable_iteratedDeriv

@@ -121,12 +121,12 @@ theorem sub (hf : SmoothOn U f) (hg : SmoothOn U g) : SmoothOn U (f - g) :=
 theorem smul (hf : SmoothOn U f) (c : ℝ) : SmoothOn U (c • f) :=
   fun n => (hf n).const_smul c
 
-theorem directional (hf : SmoothOn U f) (hU : IsOpen U) (v : D) :
+theorem directional (hf : SmoothOn U f) (hU : IsOpen U) v :
     SmoothOn U (fun n x => fderiv ℝ (f n) x v) := by
   intro n
-  exact ((contDiffOn_infty_iff_fderiv_of_isOpen hU).mp (hf n)).2.clm_apply contDiffOn_const
+  exact ((contDiffOn_infty_iff_fderiv_of_isOpen hU).1 (hf n)).2.clm_apply contDiffOn_const
 
-theorem at_point (hf : SmoothOn U f) (hU : IsOpen U) (n : ℕ) {x : D} (hx : x ∈ U) :
+theorem at_point (hf : SmoothOn U f) (hU : IsOpen U) n {x} (hx : x ∈ U) :
     ContDiffAt ℝ ∞ (f n) x := (hf n).contDiffAt (hU.mem_nhds hx)
 
 theorem dr (hf : SmoothOn U f) (hU : IsOpen U) (o : Operators D)
@@ -140,87 +140,86 @@ theorem dz (hf : SmoothOn U f) (hU : IsOpen U) (o : Operators D) :
 
 end SmoothOn
 
-theorem agree_fderiv {U : Set D} (hU : IsOpen U) {f g : Field D} (h : Agree U f g)
-    (n : ℕ) {x : D} (hx : x ∈ U) : fderiv ℝ (f n) x = fderiv ℝ (g n) x := by
-  apply Filter.EventuallyEq.fderiv_eq
+theorem agree_fderiv {U} (hU : IsOpen U) {f g} (h : Agree U f g)
+    n {x : D} (hx : x ∈ U) : fderiv ℝ (f n) x = fderiv ℝ (g n) x := by
+  apply EventuallyEq.fderiv_eq
   filter_upwards [hU.mem_nhds hx] with y hy
   exact h n hy
 
-theorem class_congr {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {f g : Field D}
+theorem class_congr {s} {w} {α} {f g : Field D}
     (hf : MemClass s w α f) (h : Agree s.domain g f) : MemClass s w α g := by
   refine ⟨hf.weight_nonneg, fun n => (hf.smooth n).congr (h n), ?_⟩
   intro m
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   refine ⟨C, hC, p, ?_⟩
   intro n x hx j hj
-  have he : iteratedFDeriv ℝ j (g n) x = iteratedFDeriv ℝ j (f n) x := by
-    rw [← iteratedFDerivWithin_of_isOpen j s.isOpen_domain hx,
-      ← iteratedFDerivWithin_of_isOpen j s.isOpen_domain hx]
-    exact iteratedFDerivWithin_congr (h n) hx j
-  rw [he]
+  rw [(show iteratedFDeriv ℝ j (g n) x = iteratedFDeriv ℝ j (f n) x by
+      rw [← iteratedFDerivWithin_of_isOpen j s.isOpen_domain hx,
+        ← iteratedFDerivWithin_of_isOpen j s.isOpen_domain hx]
+      exact iteratedFDerivWithin_congr (h n) hx j)]
   exact hb n x hx j hj
 
 namespace Operators
 
-theorem dr_congr {U : Set D} (hU : IsOpen U) (o : Operators D)
-    {f g : Field D} (h : Agree U f g) : Agree U (o.dr f) (o.dr g) := by
+theorem dr_congr {U} (hU : IsOpen U) (o : Operators D)
+    {f g} (h : Agree U f g) : Agree U (o.dr f) (o.dr g) := by
   intro n x hx
-  simp only [dr, graphDerivative, agree_fderiv hU h n hx]
+  simp [dr, graphDerivative, agree_fderiv hU h n hx]
 
-theorem dr_add {U : Set D} (hU : IsOpen U) (o : Operators D)
-    {f g : Field D} (hf : SmoothOn U f) (hg : SmoothOn U g) :
+theorem dr_add {U} (hU : IsOpen U) (o : Operators D)
+    {f g} (hf : SmoothOn U f) (hg : SmoothOn U g) :
     Agree U (o.dr (f + g)) (o.dr f + o.dr g) := by
   intro n x hx
   have hd := fderiv_fun_add ((hf.at_point hU n hx).differentiableAt (by simp))
     ((hg.at_point hU n hx).differentiableAt (by simp))
   change fderiv ℝ (f n + g n) x = _ at hd
-  simp only [dr, graphDerivative, Pi.add_apply, hd, _root_.add_apply,
+  simp [dr, graphDerivative, Pi.add_apply, hd, _root_.add_apply,
     smul_eq_mul]
   ring
 
-theorem dz_add {U : Set D} (hU : IsOpen U) (o : Operators D)
-    {f g : Field D} (hf : SmoothOn U f) (hg : SmoothOn U g) :
+theorem dz_add {U} (hU : IsOpen U) (o : Operators D)
+    {f g} (hf : SmoothOn U f) (hg : SmoothOn U g) :
     Agree U (o.dz (f + g)) (o.dz f + o.dz g) := by
   intro n x hx
   have hd := fderiv_fun_add ((hf.at_point hU n hx).differentiableAt (by simp))
     ((hg.at_point hU n hx).differentiableAt (by simp))
   change fderiv ℝ (f n + g n) x = _ at hd
-  simp only [dz, Pi.add_apply, hd, _root_.add_apply]
+  simp [dz, Pi.add_apply, hd, _root_.add_apply]
   ring
 
-theorem dz_congr {U : Set D} (hU : IsOpen U) (o : Operators D)
-    {f g : Field D} (h : Agree U f g) : Agree U (o.dz f) (o.dz g) := by
+theorem dz_congr {U} (hU : IsOpen U) (o : Operators D)
+    {f g} (h : Agree U f g) : Agree U (o.dz f) (o.dz g) := by
   intro n x hx
-  simp only [dz, agree_fderiv hU h n hx]
+  simp [dz, agree_fderiv hU h n hx]
 
-theorem time_add {U : Set D} (hU : IsOpen U) (o : Operators D)
-    {f g : Field D} (hf : SmoothOn U f) (hg : SmoothOn U g) :
+theorem time_add {U} (hU : IsOpen U) (o : Operators D)
+    {f g} (hf : SmoothOn U f) (hg : SmoothOn U g) :
     Agree U (o.time (f + g)) (o.time f + o.time g) := by
   intro n x hx
   have hd := fderiv_fun_add ((hf.at_point hU n hx).differentiableAt (by simp))
     ((hg.at_point hU n hx).differentiableAt (by simp))
   change fderiv ℝ (f n + g n) x = _ at hd
-  simp only [time, slowTime, fastTime, Pi.add_apply, hd, _root_.add_apply]
+  simp [time, slowTime, fastTime, Pi.add_apply, hd, _root_.add_apply]
   ring
 
-theorem radialDiv_add {U : Set D} (hU : IsOpen U) (o : Operators D) (c : ℝ)
-    {f g : Field D} (hf : SmoothOn U f) (hg : SmoothOn U g) :
+theorem radialDiv_add {U} (hU : IsOpen U) (o : Operators D) c
+    {f g} (hf : SmoothOn U f) (hg : SmoothOn U g) :
     Agree U (o.radialDiv c (f + g)) (o.radialDiv c f + o.radialDiv c g) := by
   intro n x hx
-  simp only [radialDiv, Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul,
+  simp [radialDiv, Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul,
     o.dr_add hU hf hg n hx]
   ring
 
-theorem viscosity_add {U : Set D} (hU : IsOpen U) (o : Operators D)
-    (ha : ContDiffOn ℝ ∞ o.radialProfile U) (c : ℝ)
-    {f g : Field D} (hf : SmoothOn U f) (hg : SmoothOn U g) :
+theorem viscosity_add {U} (hU : IsOpen U) (o : Operators D)
+    (ha : ContDiffOn ℝ ∞ o.radialProfile U) c
+    {f g} (hf : SmoothOn U f) (hg : SmoothOn U g) :
     Agree U (o.viscosity c (f + g)) (o.viscosity c f + o.viscosity c g) := by
   intro n x hx
   have hrr := o.dr_congr hU (o.dr_add hU hf hg) n hx
   rw [o.dr_add hU (hf.dr hU o ha) (hg.dr hU o ha) n hx] at hrr
   have hzz := o.dz_congr hU (o.dz_add hU hf hg) n hx
   rw [o.dz_add hU (hf.dz hU o) (hg.dz hU o) n hx] at hzz
-  simp only [viscosity, Pi.add_apply, hrr, hzz, o.dr_add hU hf hg n hx]
+  simp [viscosity, Pi.add_apply, hrr, hzz, o.dr_add hU hf hg n hx]
   ring
 
 end Operators
@@ -236,40 +235,40 @@ structure OperatorBounds (s : StripData D) (o : Operators D) (κ : ℝ) : Prop w
 
 namespace Class
 
-theorem neg {s : StripData D} {α : ℝ} {f : Field D} (hf : MeanClass s α f) :
+theorem neg {s} {α} {f : Field D} (hf : MeanClass s α f) :
     MeanClass s α (-f) := by
   have h := hf.map (-ContinuousLinearMap.id ℝ ℝ)
-  simp only [_root_.neg_apply] at h
+  simp [_root_.neg_apply] at h
   exact h
 
-theorem sub {s : StripData D} {α : ℝ} {f g : Field D}
+theorem sub {s} {α} {f g : Field D}
     (hf : MeanClass s α f) (hg : MeanClass s α g) : MeanClass s α (f - g) := by
   have h := hf.add (neg hg)
-  simp only [sub_eq_add_neg] at h ⊢
+  simp [sub_eq_add_neg] at h ⊢
   exact h
 
-theorem smul {s : StripData D} {α : ℝ} {f : Field D} (hf : MeanClass s α f) (c : ℝ) :
+theorem smul {s} {α} {f : Field D} (hf : MeanClass s α f) (c : ℝ) :
     MeanClass s α (c • f) := by
   have h := hf.map (c • ContinuousLinearMap.id ℝ ℝ)
-  simp only [_root_.smul_apply, ContinuousLinearMap.id_apply] at h
+  simp [_root_.smul_apply, ContinuousLinearMap.id_apply] at h
   exact h
 
-theorem product {s : StripData D} {α β : ℝ} {f g : Field D}
+theorem product {s} {α β} {f g : Field D}
     (hf : MeanClass s α f) (hg : MeanClass s β g)
     (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1) : MeanClass s (α + β) (f * g) := hf.bilinear hg hζ (ContinuousLinearMap.lsmul ℝ ℝ)
 
-theorem coefficient_mul {s : StripData D} {α β : ℝ} {f g : Field D}
+theorem coefficient_mul {s} {α β} {f g : Field D}
     (hf : UnweightedClass s α f) (hg : MeanClass s β g) :
     MeanClass s (α + β) (f * g) := by
   have h := hf.mul hg
-  simp only [one_mul] at h
+  simp [one_mul] at h
   exact h
 
-theorem mul_coefficient {s : StripData D} {α β : ℝ} {f g : Field D}
+theorem mul_coefficient {s} {α β} {f g : Field D}
     (hf : MeanClass s α f) (hg : UnweightedClass s β g) :
     MeanClass s (α + β) (f * g) := by
   have h := hf.mul hg
-  simp only [mul_one] at h
+  simp [mul_one] at h
   exact h
 
 end Class
@@ -279,7 +278,7 @@ variable {s : StripData D} {o : Operators D} {κ α : ℝ}
 
 theorem epsilon (ho : OperatorBounds s o κ) : BandBound s 1 o.epsilon := by
   rw [ho.epsilon_eq]
-  simpa only [Real.rpow_one] using bandBound_rpow s 1
+  simpa [Real.rpow_one] using bandBound_rpow s 1
 
 theorem dr (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
     MeanClass s (α - κ) (o.dr f) :=
@@ -288,19 +287,19 @@ theorem dr (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
 theorem dz (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
     MeanClass s (α + 1) (o.dz f) := by
   have h := (hf.directional o.eZ).band_smul ho.epsilon
-  simp only [smul_eq_mul] at h
+  simp [smul_eq_mul] at h
   exact h
 
 theorem slowTime (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
     MeanClass s (α + 1) (o.slowTime f) := by
   have h := Class.neg ((hf.directional o.eT).band_smul ho.epsilon)
-  simp only [smul_eq_mul] at h
+  simp [smul_eq_mul] at h
   exact h
 
 theorem fastTime (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
     MeanClass s α (o.fastTime f) := by
   have h := (hf.directional o.vT).band_smul ho.fastCoefficient
-  simp only [add_zero] at h
+  simp [add_zero] at h
   exact h
 
 theorem time (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
@@ -309,27 +308,19 @@ theorem time (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) 
 
 theorem inv_mul (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) :
     MeanClass s α (o.invRadius * f) := by
-  simpa only [zero_add] using Class.coefficient_mul ho.invRadius hf
+  simpa [zero_add] using Class.coefficient_mul ho.invRadius hf
 
-theorem radialDiv (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) (c : ℝ) :
+theorem radialDiv (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) c :
     MeanClass s (α - κ) (o.radialDiv c f) :=
   (ho.dr hf).add ((Class.smul (ho.inv_mul hf) c).mono_exponent
     (sub_le_self α ho.kappa_nonneg))
 
-theorem viscosity (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) (c : ℝ) :
+theorem viscosity (ho : OperatorBounds s o κ) {f : Field D} (hf : MeanClass s α f) c :
     MeanClass s (α + 1 - 2 * κ) (o.viscosity c f) := by
-  have hrr : MeanClass s (α - 2 * κ) (o.dr (o.dr f)) := by
-    convert! ho.dr (ho.dr hf) using 1
-    ring
-  have hr : MeanClass s (α - 2 * κ) (o.invRadius * o.dr f) :=
-    (ho.inv_mul (ho.dr hf)).mono_exponent (by linarith [ho.kappa_nonneg])
-  have hzz : MeanClass s (α - 2 * κ) (o.dz (o.dz f)) :=
-    (ho.dz (ho.dz hf)).mono_exponent (by linarith [ho.kappa_nonneg])
-  have hc : MeanClass s (α - 2 * κ) (c • (o.invRadius * (o.invRadius * f))) :=
-    (Class.smul (ho.inv_mul (ho.inv_mul hf)) c).mono_exponent
-      (by linarith [ho.kappa_nonneg])
-  have hb := (Class.sub ((hrr.add hr).add hzz) hc).band_smul ho.epsilon
-  convert! hb using 1
+  convert! ((Class.sub (((show MeanClass s (α - 2 * κ) (o.dr (o.dr f)) by
+      convert! ho.dr (ho.dr hf) using 1
+      ring).add ((ho.inv_mul (ho.dr hf)).mono_exponent (by linarith [ho.kappa_nonneg]) : MeanClass s (α - 2 * κ) (o.invRadius * o.dr f))).add ((ho.dz (ho.dz hf)).mono_exponent (by linarith [ho.kappa_nonneg]) : MeanClass s (α - 2 * κ) (o.dz (o.dz f)))) ((Class.smul (ho.inv_mul (ho.inv_mul hf)) c).mono_exponent
+      (by linarith [ho.kappa_nonneg]) : MeanClass s (α - 2 * κ) (c • (o.invRadius * (o.invRadius * f))))).band_smul ho.epsilon) using 1
   ring
 
 end OperatorBounds
@@ -427,68 +418,39 @@ variable {s : StripData D} {o : Operators D} {κ H : ℝ} {b m h : Triple D}
   (hh : IncrementBounds s H h) (hH : 9 / 10 ≤ H)
 
 include ho hb hm hh hH in
-theorem deltaThetaRadial_mem : MeanClass s (H + 1) (deltaThetaRadial b m h) := by
-  have h1 := (Class.coefficient_mul hb.radial hh.angular).mono_exponent (show H + 1 ≤ 1 + H by linarith)
-  have h2 := (Class.mul_coefficient hh.radial hb.angular).mono_exponent (show H + 1 ≤ (H + 1) + 0 by simp)
-  have h3 := (Class.product hm.radial hh.angular ho.weight_le_one).mono_exponent
-    (show H + 1 ≤ 19 / 10 + H by linarith)
-  have h4 := (Class.product hh.radial hm.angular ho.weight_le_one).mono_exponent
-    (show H + 1 ≤ (H + 1) + 9 / 10 by linarith)
-  have h5 := (Class.product hh.radial hh.angular ho.weight_le_one).mono_exponent
-    (show H + 1 ≤ (H + 1) + H by linarith)
-  exact (((h1.add h2).add h3).add h4).add h5
+theorem deltaThetaRadial_mem : MeanClass s (H + 1) (deltaThetaRadial b m h) := (((((Class.coefficient_mul hb.radial hh.angular).mono_exponent (show H + 1 ≤ 1 + H by linarith)).add ((Class.mul_coefficient hh.radial hb.angular).mono_exponent (show H + 1 ≤ (H + 1) + 0 by simp))).add ((Class.product hm.radial hh.angular ho.weight_le_one).mono_exponent
+      (show H + 1 ≤ 19 / 10 + H by linarith))).add ((Class.product hh.radial hm.angular ho.weight_le_one).mono_exponent
+      (show H + 1 ≤ (H + 1) + 9 / 10 by linarith))).add ((Class.product hh.radial hh.angular ho.weight_le_one).mono_exponent
+      (show H + 1 ≤ (H + 1) + H by linarith))
 
 include ho hb hm hh hH in
-theorem deltaThetaAxial_mem : MeanClass s H (deltaThetaAxial b m h) := by
-  have h1 := (Class.coefficient_mul hb.axial hh.angular).mono_exponent (show H ≤ 0 + H by simp)
-  have h2 := (Class.coefficient_mul hb.angular hh.axial).mono_exponent (show H ≤ 0 + H by simp)
-  have h3 := (Class.product hm.axial hh.angular ho.weight_le_one).mono_exponent
-    (show H ≤ 9 / 10 + H by linarith)
-  have h4 := (Class.product hh.axial hm.angular ho.weight_le_one).mono_exponent
-    (show H ≤ H + 9 / 10 by linarith)
-  have h5 := (Class.product hh.axial hh.angular ho.weight_le_one).mono_exponent
-    (show H ≤ H + H by linarith)
-  exact (((h1.add h2).add h3).add h4).add h5
+theorem deltaThetaAxial_mem : MeanClass s H (deltaThetaAxial b m h) := (((((Class.coefficient_mul hb.axial hh.angular).mono_exponent (show H ≤ 0 + H by simp)).add ((Class.coefficient_mul hb.angular hh.axial).mono_exponent (show H ≤ 0 + H by simp))).add ((Class.product hm.axial hh.angular ho.weight_le_one).mono_exponent
+      (show H ≤ 9 / 10 + H by linarith))).add ((Class.product hh.axial hm.angular ho.weight_le_one).mono_exponent
+      (show H ≤ H + 9 / 10 by linarith))).add ((Class.product hh.axial hh.angular ho.weight_le_one).mono_exponent
+      (show H ≤ H + H by linarith))
 
 include ho hb hm hh hH in
-theorem deltaAxialRadial_mem : MeanClass s (H + 1) (deltaAxialRadial b m h) := by
-  have h1 := (Class.coefficient_mul hb.radial hh.axial).mono_exponent (show H + 1 ≤ 1 + H by linarith)
-  have h2 := (Class.mul_coefficient hh.radial hb.axial).mono_exponent (show H + 1 ≤ (H + 1) + 0 by simp)
-  have h3 := (Class.product hm.radial hh.axial ho.weight_le_one).mono_exponent
-    (show H + 1 ≤ 19 / 10 + H by linarith)
-  have h4 := (Class.product hh.radial hm.axial ho.weight_le_one).mono_exponent
-    (show H + 1 ≤ (H + 1) + 9 / 10 by linarith)
-  have h5 := (Class.product hh.radial hh.axial ho.weight_le_one).mono_exponent
-    (show H + 1 ≤ (H + 1) + H by linarith)
-  exact (((h1.add h2).add h3).add h4).add h5
+theorem deltaAxialRadial_mem : MeanClass s (H + 1) (deltaAxialRadial b m h) := (((((Class.coefficient_mul hb.radial hh.axial).mono_exponent (show H + 1 ≤ 1 + H by linarith)).add ((Class.mul_coefficient hh.radial hb.axial).mono_exponent (show H + 1 ≤ (H + 1) + 0 by simp))).add ((Class.product hm.radial hh.axial ho.weight_le_one).mono_exponent
+      (show H + 1 ≤ 19 / 10 + H by linarith))).add ((Class.product hh.radial hm.axial ho.weight_le_one).mono_exponent
+      (show H + 1 ≤ (H + 1) + 9 / 10 by linarith))).add ((Class.product hh.radial hh.axial ho.weight_le_one).mono_exponent
+      (show H + 1 ≤ (H + 1) + H by linarith))
 
 include ho hb hm hh hH in
-theorem deltaAxialAxial_mem : MeanClass s H (deltaAxialAxial b m h) := by
-  have h1 := Class.smul ((Class.coefficient_mul hb.axial hh.axial).mono_exponent
-    (show H ≤ 0 + H by simp)) 2
-  have h2 := Class.smul ((Class.product hm.axial hh.axial ho.weight_le_one).mono_exponent
-    (show H ≤ 9 / 10 + H by linarith)) 2
-  have h3 := (Class.product hh.axial hh.axial ho.weight_le_one).mono_exponent
-    (show H ≤ H + H by linarith)
-  exact (h1.add h2).add h3
+theorem deltaAxialAxial_mem : MeanClass s H (deltaAxialAxial b m h) := ((Class.smul ((Class.coefficient_mul hb.axial hh.axial).mono_exponent
+      (show H ≤ 0 + H by simp)) 2).add (Class.smul ((Class.product hm.axial hh.axial ho.weight_le_one).mono_exponent
+      (show H ≤ 9 / 10 + H by linarith)) 2)).add ((Class.product hh.axial hh.axial ho.weight_le_one).mono_exponent
+      (show H ≤ H + H by linarith))
 
 include ho hb hm hh hH in
-theorem deltaRadialRadial_mem : MeanClass s (H + 2) (deltaRadialRadial b m h) := by
-  have h1 := Class.smul ((Class.coefficient_mul hb.radial hh.radial).mono_exponent
-    (show H + 2 ≤ 1 + (H + 1) by linarith)) 2
-  have h2 := Class.smul ((Class.product hm.radial hh.radial ho.weight_le_one).mono_exponent
-    (show H + 2 ≤ 19 / 10 + (H + 1) by linarith)) 2
-  have h3 := (Class.product hh.radial hh.radial ho.weight_le_one).mono_exponent
-    (show H + 2 ≤ (H + 1) + (H + 1) by linarith)
-  exact (h1.add h2).add h3
+theorem deltaRadialRadial_mem : MeanClass s (H + 2) (deltaRadialRadial b m h) := ((Class.smul ((Class.coefficient_mul hb.radial hh.radial).mono_exponent
+      (show H + 2 ≤ 1 + (H + 1) by linarith)) 2).add (Class.smul ((Class.product hm.radial hh.radial ho.weight_le_one).mono_exponent
+      (show H + 2 ≤ 19 / 10 + (H + 1) by linarith)) 2)).add ((Class.product hh.radial hh.radial ho.weight_le_one).mono_exponent
+      (show H + 2 ≤ (H + 1) + (H + 1) by linarith))
 
 include ho hm hh hH in
-theorem radialAngularRemainder_mem : MeanClass s (H + 9 / 10) (radialAngularRemainder m h) := by
-  have h1 := Class.smul ((Class.product hm.angular hh.angular ho.weight_le_one).mono_exponent
-    (show H + 9 / 10 ≤ 9 / 10 + H by linarith)) 2
-  have h2 := (Class.product hh.angular hh.angular ho.weight_le_one).mono_exponent
-    (show H + 9 / 10 ≤ H + H by linarith)
-  exact h1.add h2
+theorem radialAngularRemainder_mem : MeanClass s (H + 9 / 10) (radialAngularRemainder m h) := (Class.smul ((Class.product hm.angular hh.angular ho.weight_le_one).mono_exponent
+      (show H + 9 / 10 ≤ 9 / 10 + H by linarith)) 2).add ((Class.product hh.angular hh.angular ho.weight_le_one).mono_exponent
+      (show H + 9 / 10 ≤ H + H by linarith))
 
 include ho hb hh in
 theorem leadingRadial_mem : MeanClass s H (leadingRadial o b h) := by
@@ -500,39 +462,25 @@ include ho hb hm hh hH in
 /-- Every non-leading term of the actual radial pressure-source change has
 the stronger defect exponent. This includes fast time on the radial stream. -/
 theorem radialRemainder_mem :
-    MeanClass s (H + 9 / 10 - 2 * κ) (radialRemainder o b m h) := by
-  have h1 := (ho.time hh.radial).mono_exponent
-    (show H + 9 / 10 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])
-  have h2 := (ho.radialDiv (deltaRadialRadial_mem ho hb hm hh hH) 1).mono_exponent
-    (show H + 9 / 10 - 2 * κ ≤ (H + 2) - κ by linarith [ho.kappa_nonneg])
-  have h3 := (ho.dz (deltaAxialRadial_mem ho hb hm hh hH)).mono_exponent
-    (show H + 9 / 10 - 2 * κ ≤ (H + 1) + 1 by linarith [ho.kappa_nonneg])
-  have h4 := (ho.inv_mul (radialAngularRemainder_mem ho hm hh hH)).mono_exponent
-    (show H + 9 / 10 - 2 * κ ≤ H + 9 / 10 by linarith [ho.kappa_nonneg])
-  have h5 := (ho.viscosity hh.radial 1).mono_exponent
-    (show H + 9 / 10 - 2 * κ ≤ (H + 1) + 1 - 2 * κ by linarith)
-  exact ((Class.sub (Class.sub (Class.neg h1) h2) h3).add h4).add h5
+    MeanClass s (H + 9 / 10 - 2 * κ) (radialRemainder o b m h) := ((Class.sub (Class.sub (Class.neg ((ho.time hh.radial).mono_exponent
+      (show H + 9 / 10 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg]))) ((ho.radialDiv (deltaRadialRadial_mem ho hb hm hh hH) 1).mono_exponent
+      (show H + 9 / 10 - 2 * κ ≤ (H + 2) - κ by linarith [ho.kappa_nonneg]))) ((ho.dz (deltaAxialRadial_mem ho hb hm hh hH)).mono_exponent
+      (show H + 9 / 10 - 2 * κ ≤ (H + 1) + 1 by linarith [ho.kappa_nonneg]))).add ((ho.inv_mul (radialAngularRemainder_mem ho hm hh hH)).mono_exponent
+      (show H + 9 / 10 - 2 * κ ≤ H + 9 / 10 by linarith [ho.kappa_nonneg]))).add ((ho.viscosity hh.radial 1).mono_exponent
+      (show H + 9 / 10 - 2 * κ ≤ (H + 1) + 1 - 2 * κ by linarith))
 
 include ho hb hm hh hH in
-theorem thetaRemainder_mem : MeanClass s (H + 1 - 2 * κ) (thetaRemainder o b m h) := by
-  have h1 := (ho.slowTime hh.angular).mono_exponent
-    (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])
-  have h2 := (ho.radialDiv (deltaThetaRadial_mem ho hb hm hh hH) 2).mono_exponent
-    (show H + 1 - 2 * κ ≤ (H + 1) - κ by linarith [ho.kappa_nonneg])
-  have h3 := (ho.dz (deltaThetaAxial_mem ho hb hm hh hH)).mono_exponent
-    (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])
-  exact Class.sub ((h1.add h2).add h3) (ho.viscosity hh.angular 1)
+theorem thetaRemainder_mem : MeanClass s (H + 1 - 2 * κ) (thetaRemainder o b m h) := Class.sub ((((ho.slowTime hh.angular).mono_exponent
+      (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])).add ((ho.radialDiv (deltaThetaRadial_mem ho hb hm hh hH) 2).mono_exponent
+      (show H + 1 - 2 * κ ≤ (H + 1) - κ by linarith [ho.kappa_nonneg]))).add ((ho.dz (deltaThetaAxial_mem ho hb hm hh hH)).mono_exponent
+      (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg]))) (ho.viscosity hh.angular 1)
 
 include ho hb hm hh hH in
 theorem axialRemainder_mem {δp : Field D} (hp : MeanClass s H δp) :
-    MeanClass s (H + 1 - 2 * κ) (axialRemainder o b m h δp) := by
-  have h1 := (ho.slowTime hh.axial).mono_exponent
-    (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])
-  have h2 := (ho.radialDiv (deltaAxialRadial_mem ho hb hm hh hH) 1).mono_exponent
-    (show H + 1 - 2 * κ ≤ (H + 1) - κ by linarith [ho.kappa_nonneg])
-  have h3 := (ho.dz ((deltaAxialAxial_mem ho hb hm hh hH).add hp)).mono_exponent
-    (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])
-  exact Class.sub ((h1.add h2).add h3) (ho.viscosity hh.axial 0)
+    MeanClass s (H + 1 - 2 * κ) (axialRemainder o b m h δp) := Class.sub ((((ho.slowTime hh.axial).mono_exponent
+      (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg])).add ((ho.radialDiv (deltaAxialRadial_mem ho hb hm hh hH) 1).mono_exponent
+      (show H + 1 - 2 * κ ≤ (H + 1) - κ by linarith [ho.kappa_nonneg]))).add ((ho.dz ((deltaAxialAxial_mem ho hb hm hh hH).add hp)).mono_exponent
+      (show H + 1 - 2 * κ ≤ H + 1 by linarith [ho.kappa_nonneg]))) (ho.viscosity hh.axial 0)
 
 end Bounds
 
@@ -541,14 +489,14 @@ structure SmoothTriple (U : Set D) (b : Triple D) : Prop where
   angular : SmoothOn U b.angular
   axial : SmoothOn U b.axial
 
-theorem BaseBounds.smooth {s : StripData D} {b : Triple D} (h : BaseBounds s b) :
+theorem BaseBounds.smooth {s} {b : Triple D} (h : BaseBounds s b) :
     SmoothTriple s.domain b := ⟨h.radial.smooth, h.angular.smooth, h.axial.smooth⟩
 
-theorem CumulativeBounds.smooth {s : StripData D} {b : Triple D}
+theorem CumulativeBounds.smooth {s} {b : Triple D}
     (h : CumulativeBounds s b) : SmoothTriple s.domain b :=
   ⟨h.radial.smooth, h.angular.smooth, h.axial.smooth⟩
 
-theorem IncrementBounds.smooth {s : StripData D} {H : ℝ} {b : Triple D}
+theorem IncrementBounds.smooth {s} {H} {b : Triple D}
     (h : IncrementBounds s H b) : SmoothTriple s.domain b :=
   ⟨h.radial.smooth, h.angular.smooth, h.axial.smooth⟩
 
@@ -609,31 +557,24 @@ theorem deltaRadialRadial (hb : SmoothTriple U b) (hm : SmoothTriple U m)
 end SmoothTriple
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem thetaRadial_updated (b m h : Triple D) :
-    thetaRadial b (updated m h) = thetaRadial b m + deltaThetaRadial b m h := by
-  ext n x
-  simp only [thetaRadial, updated, deltaThetaRadial, Pi.add_apply, Pi.mul_apply]
-  ring
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem thetaAxial_updated (b m h : Triple D) :
     thetaAxial b (updated m h) = thetaAxial b m + deltaThetaAxial b m h := by
   ext n x
-  simp only [thetaAxial, updated, deltaThetaAxial, Pi.add_apply, Pi.mul_apply]
+  simp [thetaAxial, updated, deltaThetaAxial, Pi.add_apply, Pi.mul_apply]
   ring
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem axialRadial_updated (b m h : Triple D) :
     axialRadial b (updated m h) = axialRadial b m + deltaAxialRadial b m h := by
   ext n x
-  simp only [axialRadial, updated, deltaAxialRadial, Pi.add_apply, Pi.mul_apply]
+  simp [axialRadial, updated, deltaAxialRadial, Pi.add_apply, Pi.mul_apply]
   ring
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem axialAxial_updated (b m h : Triple D) :
     axialAxial b (updated m h) = axialAxial b m + deltaAxialAxial b m h := by
   ext n x
-  simp only [axialAxial, updated, deltaAxialAxial, Pi.add_apply, Pi.mul_apply,
+  simp [axialAxial, updated, deltaAxialAxial, Pi.add_apply, Pi.mul_apply,
     Pi.smul_apply]
   ring
 
@@ -641,7 +582,7 @@ omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem radialRadial_updated (b m h : Triple D) :
     radialRadial b (updated m h) = radialRadial b m + deltaRadialRadial b m h := by
   ext n x
-  simp only [radialRadial, updated, deltaRadialRadial, Pi.add_apply, Pi.mul_apply,
+  simp [radialRadial, updated, deltaRadialRadial, Pi.add_apply, Pi.mul_apply,
     Pi.smul_apply]
   ring
 
@@ -650,7 +591,7 @@ theorem radialAngular_updated (b m h : Triple D) :
     radialAngular b (updated m h) = radialAngular b m +
       (2 : ℝ) • (b.angular * h.angular) + radialAngularRemainder m h := by
   ext n x
-  simp only [radialAngular, updated, radialAngularRemainder, Pi.add_apply, Pi.mul_apply,
+  simp [radialAngular, updated, radialAngularRemainder, Pi.add_apply, Pi.mul_apply,
     Pi.smul_apply]
   ring
 
@@ -661,77 +602,69 @@ variable {U : Set D} (hU : IsOpen U) (o : Operators D)
   (W : Fin 3 → Fin 3 → Field D) (hW : ∀ i j, SmoothOn U (W i j))
 
 include hU ha hb hm hh hW in
-theorem thetaResidual_change (T : Field D) :
+theorem thetaResidual_change T :
     Agree U (thetaResidual o b (updated m h) W T - thetaResidual o b m W T)
       (o.fastTime h.angular + thetaRemainder o b m h) := by
-  have hr : thetaRadial b (updated m h) + W 0 1 =
-      (thetaRadial b m + W 0 1) + deltaThetaRadial b m h := by
-    rw [thetaRadial_updated]; abel
-  have hz : thetaAxial b (updated m h) + W 2 1 =
-      (thetaAxial b m + W 2 1) + deltaThetaAxial b m h := by
-    rw [thetaAxial_updated]; abel
   intro n x hx
-  simp only [thetaResidual, Pi.sub_apply, Pi.add_apply]
-  rw [hr, hz]
-  simp only [updated]
+  simp [thetaResidual, Pi.sub_apply, Pi.add_apply]
+  rw [(show thetaRadial b (updated m h) + W 0 1 =
+      (thetaRadial b m + W 0 1) + deltaThetaRadial b m h by
+      rw [(fun (b m h : Triple D) ↦ show thetaRadial b (updated m h) = thetaRadial b m + deltaThetaRadial b m h by
+          ext n x
+          simp [thetaRadial, updated, deltaThetaRadial, Pi.add_apply, Pi.mul_apply]
+          ring)]; abel), (show thetaAxial b (updated m h) + W 2 1 =
+      (thetaAxial b m + W 2 1) + deltaThetaAxial b m h by rw [thetaAxial_updated]; abel)]
+  simp [updated]
   rw [o.time_add hU hm.angular hh.angular n hx,
     o.radialDiv_add hU 2 ((hb.thetaRadial hm).add (hW 0 1))
       (hb.deltaThetaRadial hm hh) n hx,
     o.dz_add hU ((hb.thetaAxial hm).add (hW 2 1)) (hb.deltaThetaAxial hm hh) n hx,
     o.viscosity_add hU ha 1 hm.angular hh.angular n hx]
-  simp only [thetaRemainder, Operators.time, Pi.add_apply, Pi.sub_apply]
+  simp [thetaRemainder, Operators.time, Pi.add_apply, Pi.sub_apply]
   ring
 
 include hU ha hb hm hh hW in
-theorem axialResidual_change (p δp T : Field D) (hp : SmoothOn U p)
+theorem axialResidual_change p δp T (hp : SmoothOn U p)
     (hδp : SmoothOn U δp) :
     Agree U (axialResidual o b (updated m h) W (p + δp) T - axialResidual o b m W p T)
       (o.fastTime h.axial + axialRemainder o b m h δp) := by
-  have hr : axialRadial b (updated m h) + W 0 2 =
-      (axialRadial b m + W 0 2) + deltaAxialRadial b m h := by
-    rw [axialRadial_updated]; abel
-  have hz : axialAxial b (updated m h) + W 2 2 + (p + δp) =
-      (axialAxial b m + W 2 2 + p) + (deltaAxialAxial b m h + δp) := by
-    rw [axialAxial_updated]; abel
   intro n x hx
-  simp only [axialResidual, Pi.sub_apply, Pi.add_apply]
-  rw [hr, hz]
-  simp only [updated]
+  simp [axialResidual, Pi.sub_apply, Pi.add_apply]
+  rw [(show axialRadial b (updated m h) + W 0 2 =
+      (axialRadial b m + W 0 2) + deltaAxialRadial b m h by rw [axialRadial_updated]; abel), (show axialAxial b (updated m h) + W 2 2 + (p + δp) =
+      (axialAxial b m + W 2 2 + p) + (deltaAxialAxial b m h + δp) by rw [axialAxial_updated]; abel)]
+  simp [updated]
   rw [o.time_add hU hm.axial hh.axial n hx,
     o.radialDiv_add hU 1 ((hb.axialRadial hm).add (hW 0 2))
       (hb.deltaAxialRadial hm hh) n hx,
     o.dz_add hU (((hb.axialAxial hm).add (hW 2 2)).add hp)
       ((hb.deltaAxialAxial hm hh).add hδp) n hx,
     o.viscosity_add hU ha 0 hm.axial hh.axial n hx]
-  simp only [axialRemainder, Operators.time, Pi.add_apply, Pi.sub_apply]
+  simp [axialRemainder, Operators.time, Pi.add_apply, Pi.sub_apply]
   ring
 
 include hU ha hb hm hh hW in
 theorem gr_change :
     Agree U (gr o b (updated m h) W - gr o b m W)
       (leadingRadial o b h + radialRemainder o b m h) := by
-  have hr : radialRadial b (updated m h) + W 0 0 =
-      (radialRadial b m + W 0 0) + deltaRadialRadial b m h := by
-    rw [radialRadial_updated]; abel
-  have hz : axialRadial b (updated m h) + W 2 0 =
-      (axialRadial b m + W 2 0) + deltaAxialRadial b m h := by
-    rw [axialRadial_updated]; abel
   intro n x hx
-  simp only [gr, Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
-  rw [hr, hz, radialAngular_updated]
-  simp only [updated]
+  simp [gr, Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
+  rw [(show radialRadial b (updated m h) + W 0 0 =
+      (radialRadial b m + W 0 0) + deltaRadialRadial b m h by rw [radialRadial_updated]; abel), (show axialRadial b (updated m h) + W 2 0 =
+      (axialRadial b m + W 2 0) + deltaAxialRadial b m h by rw [axialRadial_updated]; abel), radialAngular_updated]
+  simp [updated]
   rw [o.time_add hU hm.radial hh.radial n hx,
     o.radialDiv_add hU 1 ((hb.radialRadial hm).add (hW 0 0))
       (hb.deltaRadialRadial hm hh) n hx,
     o.dz_add hU ((hb.axialRadial hm).add (hW 2 0)) (hb.deltaAxialRadial hm hh) n hx,
     o.viscosity_add hU ha 1 hm.radial hh.radial n hx]
-  simp only [leadingRadial, radialRemainder, Pi.add_apply, Pi.sub_apply,
+  simp [leadingRadial, radialRemainder, Pi.add_apply, Pi.sub_apply,
     Pi.neg_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
 end ExactChanges
 
-theorem cumulative_updated {s : StripData D} {H : ℝ} {m h : Triple D}
+theorem cumulative_updated {s} {H} {m h : Triple D}
     (hm : CumulativeBounds s m) (hh : IncrementBounds s H h) (hH : 9 / 10 ≤ H) :
     CumulativeBounds s (updated m h) :=
   ⟨hm.radial.add (hh.radial.mono_exponent (by linarith)),
@@ -745,7 +678,7 @@ variable {s : StripData D} {o : Operators D} {κ H : ℝ} {b m h : Triple D}
   (W : Fin 3 → Fin 3 → Field D) (hW : ∀ i j, SmoothOn s.domain (W i j))
 
 include ho hb hm hh hH hW in
-theorem thetaResidual_change_sub_fast_mem (T : Field D) :
+theorem thetaResidual_change_sub_fast_mem T :
     MeanClass s (H + 1 - 2 * κ)
       (thetaResidual o b (updated m h) W T - thetaResidual o b m W T -
         o.fastTime h.angular) := by
@@ -753,7 +686,7 @@ theorem thetaResidual_change_sub_fast_mem (T : Field D) :
   intro n x hx
   have he := thetaResidual_change s.isOpen_domain o (ho.radialProfile.smooth 0)
     hb.smooth hm.smooth hh.smooth W hW T n hx
-  simp only [Pi.sub_apply, Pi.add_apply] at he ⊢
+  simp [Pi.sub_apply, Pi.add_apply] at he ⊢
   linarith
 
 include ho hb hm hh hH hW in
@@ -766,7 +699,7 @@ theorem axialResidual_change_sub_fast_mem (p δp T : Field D)
   intro n x hx
   have he := axialResidual_change s.isOpen_domain o (ho.radialProfile.smooth 0)
     hb.smooth hm.smooth hh.smooth W hW p δp T hp hδp.smooth n hx
-  simp only [Pi.sub_apply, Pi.add_apply] at he ⊢
+  simp [Pi.sub_apply, Pi.add_apply] at he ⊢
   linarith
 
 include ho hb hm hh hH hW in
@@ -778,7 +711,7 @@ theorem gr_change_sub_leading_mem :
   intro n x hx
   have he := gr_change s.isOpen_domain o (ho.radialProfile.smooth 0)
     hb.smooth hm.smooth hh.smooth W hW n hx
-  simp only [Pi.sub_apply, Pi.add_apply] at he ⊢
+  simp [Pi.sub_apply, Pi.add_apply] at he ⊢
   linarith
 
 include ho hb hm hh hH hW in
@@ -790,13 +723,13 @@ theorem gr_change_mem (hκ : 2 * κ ≤ 9 / 10) :
     hb.smooth hm.smooth hh.smooth W hW
 
 include ho hb hm hh hH hW in
-theorem thetaResidual_change_slow_mem (T : Field D)
+theorem thetaResidual_change_slow_mem T
     (hslow : ∀ n x, x ∈ s.domain → fderiv ℝ (h.angular n) x o.vT = 0) :
     MeanClass s (H + 1 - 2 * κ)
       (thetaResidual o b (updated m h) W T - thetaResidual o b m W T) := by
   apply class_congr (thetaResidual_change_sub_fast_mem ho hb hm hh hH W hW T)
   intro n x hx
-  simp only [Pi.sub_apply, Operators.fastTime, hslow n x hx, mul_zero, sub_zero]
+  simp [Pi.sub_apply, Operators.fastTime, hslow n x hx, mul_zero, sub_zero]
 
 include ho hb hm hh hH hW in
 theorem axialResidual_change_slow_mem (p δp T : Field D)
@@ -806,20 +739,19 @@ theorem axialResidual_change_slow_mem (p δp T : Field D)
       (axialResidual o b (updated m h) W (p + δp) T - axialResidual o b m W p T) := by
   apply class_congr (axialResidual_change_sub_fast_mem ho hb hm hh hH W hW p δp T hp hδp)
   intro n x hx
-  simp only [Pi.sub_apply, Operators.fastTime, hslow n x hx, mul_zero, sub_zero]
+  simp [Pi.sub_apply, Operators.fastTime, hslow n x hx, mul_zero, sub_zero]
 
 end ActualBounds
 
 /-- Independence along an actual affine line removes its Fréchet derivative. -/
-theorem directional_zero_of_line_const {f : D → ℝ} {x v : D}
+theorem directional_zero_of_line_const {f : D → ℝ} {x v}
     (hf : DifferentiableAt ℝ f x) (hline : ∀ t : ℝ, f (x + t • v) = f x) :
     fderiv ℝ f x v = 0 := by
   have hd : HasDerivAt (fun t : ℝ => f (x + t • v)) (fderiv ℝ f x v) 0 := by
     apply hf.hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℝ)
-    · simpa only [one_smul, id_eq] using (((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x)
+    · simpa [one_smul, id_eq] using (((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x)
     · simp
-  have he : (fun t : ℝ => f (x + t • v)) = fun _ => f x := funext hline
-  rw [he] at hd
+  rw [(funext hline : (fun t => f (x + t • v)) = fun _ => f x)] at hd
   exact hd.unique (hasDerivAt_const 0 (f x))
 
 section PressureReconstruction
@@ -829,53 +761,43 @@ open scoped Interval
 
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
-/-- An interior radial cutoff belongs to the same flat mean class. The
-constant comes from its actual jets and the positive weight on its support. -/
-theorem interior_cutoff_meanClass
-    {a b cL cR l r : ℝ} (ha : 0 < a) (hal : a < l) (hrb : r < b)
-    (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) (χ : ℝ → ℝ) (hχ : ContDiff ℝ ∞ χ)
-    (hs : support χ ⊆ Icc l r) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) 0
-      (fun _ (x : ℝ × P) => χ x.1) := by
-  have hlog : ContinuousOn (fun x : ℝ => logPosition a x) (Icc l r) :=
-    (continuousOn_id.div_const a).log (fun x hx =>
-      (div_pos (ha.trans (hal.trans_le hx.1)) ha).ne')
-  obtain ⟨d, hd, hmargin⟩ := UniformCone.positive_uniform_margin isCompact_Icc
-    ((zeta_continuous hcL hcR (logLength a b)).comp_continuousOn hlog)
-    (fun x (hx : x ∈ Icc l r) => zeta_pos cL cR
-      (logPosition_mem ha ⟨hal.trans_le hx.1, hx.2.trans_lt hrb⟩))
-  have hsupport : RadialAlias.RadiallySupported l r (fun x : ℝ × P => χ x.1) :=
-    fun _ hx => hs hx
-  refine ⟨fun _ x hx => (zeta_pos cL cR (logPosition_mem ha hx)).le,
-    fun _ => (hχ.comp contDiff_fst).contDiffOn, ?_⟩
-  intro m
-  obtain ⟨B, hB, hbound⟩ := cutoff_finiteJet_bound (E := P) a b χ hχ m
-  refine ⟨B / d, div_nonneg hB hd.le, 0, ?_⟩
-  intro n x hx j hj
-  rw [logStrip_majorant_eq ha hcL hcR ε S hε hεone hS 0 (B / d) 0 n x hx]
-  simp only [Real.rpow_zero, pow_zero, mul_one, logWeight, weight, div_one]
-  by_cases hm : x.1 ∈ Icc l r
-  · calc
-      _ ≤ B := hbound j hj x ⟨hx.1.le, hx.2.le⟩
-      _ = (B / d) * d := by field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_left (hmargin x.1 hm) (div_nonneg hB hd.le)
-  · have hz : iteratedFDeriv ℝ j (fun x : ℝ × P => χ x.1) x = 0 := by
-      by_contra hn
-      exact hm ((TransportPrimitive.iteratedFDeriv_supported hsupport j) hn)
-    rw [hz, norm_zero]
-    exact mul_nonneg (div_nonneg hB hd.le) (zeta_pos cL cR (logPosition_mem ha hx)).le
-
 /-- The density in (33) is the actual normalized bump, not an assumed
 flat multiplier. -/
 theorem rho_meanClass
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) :
+    {a b cL cR} ha hab hcL hcR
+    ε S hε hεone
+    hS :
     MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) 0
       (fun _ (x : ℝ × P) => PressureStream.rho a b hab x.1) := by
-  apply interior_cutoff_meanClass ha (show a < (3 * a + b) / 4 by linarith)
+  apply (fun {a b cL cR l r : ℝ} ha (hal : a < l) (hrb : r < b)
+      hcL hcR
+      (ε S : ℕ → ℝ) hε hεone
+      hS χ (hχ : ContDiff ℝ ∞ χ)
+      (hs : support χ ⊆ Icc l r) ↦ show MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) 0
+        (fun _ x => χ x.1) by
+      obtain ⟨d, hd, hA⟩ := IsCompact.exists_forall_le' isCompact_Icc
+        ((zeta_continuous hcL hcR (logLength a b)).comp_continuousOn ((continuousOn_id.div_const a).log (fun x hx =>
+            (div_pos (ha.trans (hal.trans_le hx.1)) ha).ne') : ContinuousOn (fun x => logPosition a x) (Icc l r)))
+        (fun x hx => zeta_pos cL cR
+          (logPosition_mem ha ⟨hal.trans_le hx.1, hx.2.trans_lt hrb⟩))
+      refine ⟨fun _ x hx => (zeta_pos cL cR (logPosition_mem ha hx)).le,
+        fun _ => (hχ.comp contDiff_fst).contDiffOn, ?_⟩
+      intro m
+      obtain ⟨B, hB, hC⟩ := cutoff_finiteJet_bound (E := P) a b χ hχ m
+      refine ⟨B / d, div_nonneg hB hd.le, 0, ?_⟩
+      intro n x hx j hj
+      rw [logStrip_majorant_eq ha hcL hcR ε S hε hεone hS 0 (B / d) 0 n x hx]
+      simp [Real.rpow_zero, pow_zero, mul_one, logWeight, weight, div_one]
+      by_cases hm : x.1 ∈ Icc l r
+      · calc
+            _ ≤ B := hC j hj x ⟨hx.1.le, hx.2.le⟩
+            _ = (B / d) * d := by field_simp
+            _ ≤ _ := mul_le_mul_of_nonneg_left (hA x.1 hm) (div_nonneg hB hd.le)
+      · have hz : iteratedFDeriv ℝ j (fun x => χ x.1) x = 0 := by
+            by_contra hn
+            exact hm ((TransportPrimitive.iteratedFDeriv_supported (fun _ hx => hs hx : RadialAlias.RadiallySupported l r (fun x => χ x.1)) j) hn)
+        rw [hz, norm_zero]
+        exact mul_nonneg (div_nonneg hB hd.le) (zeta_pos cL cR (logPosition_mem ha hx)).le) ha (show a < (3 * a + b) / 4 by linarith)
     (show (a + 3 * b) / 4 < b by linarith) hcL hcR ε S hε hεone hS
     _ (PressureStream.rho_contDiff a b hab)
   intro x hx
@@ -884,18 +806,18 @@ theorem rho_meanClass
   rw [Real.dist_eq, abs_lt] at hx
   constructor <;> linarith [hx.1, hx.2]
 
-theorem pressureMass_sub {a b : ℝ} {f g : PressureStream.Lift P → ℝ}
+theorem pressureMass_sub {a b} {f g : PressureStream.Lift P → ℝ}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (hsf : RadialAlias.RadiallySupported a b f)
     (hsg : RadialAlias.RadiallySupported a b g) :
     PressureStream.pressureMass (fun x => f x - g x) =
       fun p => PressureStream.pressureMass f p - PressureStream.pressureMass g p := by
   funext p
-  simp only [PressureStream.pressureMass, PressureStream.torusAverage_sub hf.continuous hg.continuous]
+  simp [PressureStream.pressureMass, PressureStream.torusAverage_sub hf.continuous hg.continuous]
   exact integral_sub (PressureStream.torusAverage_slice_integrable hf hsf p)
     (PressureStream.torusAverage_slice_integrable hg hsg p)
 
-theorem pressureSource_sub {a b : ℝ} (hab : a < b) {f g : PressureStream.Lift P → ℝ}
+theorem pressureSource_sub {a b} hab {f g : PressureStream.Lift P → ℝ}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (hsf : RadialAlias.RadiallySupported a b f)
     (hsg : RadialAlias.RadiallySupported a b g) :
@@ -903,60 +825,50 @@ theorem pressureSource_sub {a b : ℝ} (hab : a < b) {f g : PressureStream.Lift 
       fun x => PressureStream.pressureSource a b hab f x -
         PressureStream.pressureSource a b hab g x := by
   funext x
-  simp only [PressureStream.pressureSource, pressureMass_sub hf hg hsf hsg]
+  simp [PressureStream.pressureSource, pressureMass_sub hf hg hsf hsg]
   ring
 
-theorem compactIntegral_sub {a b M : ℝ} {v : P} {f g : ℝ × P → ℝ}
-    (hf : Continuous f) (hg : Continuous g)
-    (hsf : RadialAlias.RadiallySupported a b f)
-    (hsg : RadialAlias.RadiallySupported a b g) (χ : ℝ → ℝ) (z : ℝ × P) :
-    TransportPrimitive.compactIntegral χ M v (fun x => f x - g x) z =
-      TransportPrimitive.compactIntegral χ M v f z -
-        TransportPrimitive.compactIntegral χ M v g z := by
-  have hp : TransportPrimitive.pastIntegral M v (fun x => f x - g x) z =
-      TransportPrimitive.pastIntegral M v f z - TransportPrimitive.pastIntegral M v g z :=
-    integral_sub (TransportPrimitive.shifted_integrable hf hsf z).integrableOn
-      (TransportPrimitive.shifted_integrable hg hsg z).integrableOn
-  have ht : TransportPrimitive.totalIntegral M v (fun x => f x - g x) z =
-      TransportPrimitive.totalIntegral M v f z - TransportPrimitive.totalIntegral M v g z :=
-    integral_sub (TransportPrimitive.shifted_integrable hf hsf z)
-      (TransportPrimitive.shifted_integrable hg hsg z)
-  simp only [TransportPrimitive.compactIntegral, hp, ht, smul_sub]
-  abel
-
-theorem physicalCompact_sub {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
+theorem physicalCompact_sub {a b d} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     {f g : ℝ × P → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (hsf : RadialAlias.RadiallySupported a b f)
-    (hsg : RadialAlias.RadiallySupported a b g) (M : ℝ) (v : P) :
+    (hsg : RadialAlias.RadiallySupported a b g) M v :
     RadialPullback.physicalCompact d a b M v (fun x => f x - g x) =
       fun x => RadialPullback.physicalCompact d a b M v f x -
         RadialPullback.physicalCompact d a b M v g x := by
-  have hn : RadialPullback.normalizeSource d a (fun x => f x - g x) =
-      fun x => RadialPullback.normalizeSource d a f x - RadialPullback.normalizeSource d a g x := by
-    funext x
-    simp only [RadialPullback.normalizeSource, smul_sub]
   funext x
-  simp only [RadialPullback.physicalCompact, RadialPullback.pullback, Function.comp_apply, hn]
-  exact compactIntegral_sub (RadialPullback.normalizeSource_contDiff ha hd hf).continuous
+  simp only [RadialPullback.physicalCompact, RadialPullback.pullback, comp_apply, (show RadialPullback.normalizeSource d a (fun x => f x - g x) =
+      fun x => RadialPullback.normalizeSource d a f x - RadialPullback.normalizeSource d a g x by
+      funext x
+      simp only [RadialPullback.normalizeSource, smul_sub])]
+  exact (fun {a b M : ℝ} {v : P} {f g : ℝ × P → ℝ}
+      (hf : Continuous f) (hg : Continuous g)
+      (hsf : RadialAlias.RadiallySupported a b f)
+      (hsg : RadialAlias.RadiallySupported a b g) χ z ↦ show TransportPrimitive.compactIntegral χ M v (fun x => f x - g x) z =
+        TransportPrimitive.compactIntegral χ M v f z -
+          TransportPrimitive.compactIntegral χ M v g z by
+      have hp : TransportPrimitive.pastIntegral M v (fun x => f x - g x) z =
+          TransportPrimitive.pastIntegral M v f z - TransportPrimitive.pastIntegral M v g z :=
+        integral_sub (TransportPrimitive.shifted_integrable hf hsf z).integrableOn
+          (TransportPrimitive.shifted_integrable hg hsg z).integrableOn
+      have ht : TransportPrimitive.totalIntegral M v (fun x => f x - g x) z =
+          TransportPrimitive.totalIntegral M v f z - TransportPrimitive.totalIntegral M v g z :=
+        integral_sub (TransportPrimitive.shifted_integrable hf hsf z)
+          (TransportPrimitive.shifted_integrable hg hsg z)
+      simp only [TransportPrimitive.compactIntegral, hp, ht, smul_sub]
+      abel) (RadialPullback.normalizeSource_contDiff ha hd hf).continuous
     (RadialPullback.normalizeSource_contDiff ha hd hg).continuous
     (RadialPullback.normalizeSource_supported ha hab hd hsf)
     (RadialPullback.normalizeSource_supported ha hab hd hsg) _ _
 
 /-- Recomputing (33) after an update is exactly applying its linear integral
 operator to the actual radial source difference. -/
-theorem meanPressure_sub {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
+theorem meanPressure_sub {a b d} (ha : 0 < a) hab (hd : 0 < d)
     {f g : PressureStream.Lift P → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (hsf : RadialAlias.RadiallySupported a b f)
-    (hsg : RadialAlias.RadiallySupported a b g) (M : ℝ) (v : PressureStream.Plane) :
+    (hsg : RadialAlias.RadiallySupported a b g) M v :
     PressureStream.meanPressure d a b M hab v (fun x => f x - g x) =
       fun x => PressureStream.meanPressure d a b M hab v f x -
-        PressureStream.meanPressure d a b M hab v g x := by
-  rw [PressureStream.meanPressure, pressureSource_sub hab hf hg hsf hsg]
-  exact physicalCompact_sub ha hab hd
-    (PressureStream.pressureSource_contDiff hab hf hsf)
-    (PressureStream.pressureSource_contDiff hab hg hsg)
-    (PressureStream.pressureSource_supported hab hsf)
-    (PressureStream.pressureSource_supported hab hsg) M (0, v)
+        PressureStream.meanPressure d a b M hab v g x := by simp_all [PressureStream.meanPressure, pressureSource_sub hab hf hg hsf hsg, pressureSource_sub, physicalCompact_sub, PressureStream.pressureSource_contDiff, PressureStream.pressureSource_supported]
 
 section ReconstructedTangential
 
@@ -993,57 +905,51 @@ private noncomputable def physicalTriple (b : MeanResidual.Components) : Triple 
 private noncomputable def physicalCovariance (w : MeanResidual.Components) :
     Fin 3 → Fin 3 → Field SpaceTime := fun i j => physicalField (MeanResidual.covariance w i j)
 
-private theorem physical_thetaRadial (b m w : MeanResidual.Components) :
+private theorem physical_thetaRadial b m w :
     thetaRadial (physicalTriple b) (physicalTriple m) + physicalCovariance w 0 1 =
-      physicalField (MeanResidual.fluxDifference b m w 0 1) := by
-  ext n q
-  simp only [thetaRadial, physicalTriple, physicalField, physicalCovariance,
-    MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply]
+      physicalField (MeanResidual.fluxDifference b m w 0 1) := by aesop
 
-private theorem physical_thetaAxial (b m w : MeanResidual.Components) :
+private theorem physical_thetaAxial b m w :
     thetaAxial (physicalTriple b) (physicalTriple m) + physicalCovariance w 2 1 =
       physicalField (MeanResidual.fluxDifference b m w 2 1) := by
   ext n q
-  simp only [thetaAxial, physicalTriple, physicalField, physicalCovariance,
+  simp [thetaAxial, physicalTriple, physicalField, physicalCovariance,
     MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply]
   ring
 
-private theorem physical_axialRadial (b m w : MeanResidual.Components) :
+private theorem physical_axialRadial b m w :
     axialRadial (physicalTriple b) (physicalTriple m) + physicalCovariance w 0 2 =
-      physicalField (MeanResidual.fluxDifference b m w 0 2) := by
-  ext n q
-  simp only [axialRadial, physicalTriple, physicalField, physicalCovariance,
-    MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply]
+      physicalField (MeanResidual.fluxDifference b m w 0 2) := by aesop
 
-private theorem physical_axialAxial (b m w : MeanResidual.Components) :
+private theorem physical_axialAxial b m w :
     axialAxial (physicalTriple b) (physicalTriple m) + physicalCovariance w 2 2 =
       physicalField (MeanResidual.fluxDifference b m w 2 2) := by
   ext n q
-  simp only [axialAxial, physicalTriple, physicalField, physicalCovariance,
+  simp [axialAxial, physicalTriple, physicalField, physicalCovariance,
     MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem physical_radialRadial (b m w : MeanResidual.Components) :
+private theorem physical_radialRadial b m w :
     radialRadial (physicalTriple b) (physicalTriple m) + physicalCovariance w 0 0 =
       physicalField (MeanResidual.fluxDifference b m w 0 0) := by
   ext n q
-  simp only [radialRadial, physicalTriple, physicalField, physicalCovariance,
+  simp [radialRadial, physicalTriple, physicalField, physicalCovariance,
     MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem physical_radialAxial (b m w : MeanResidual.Components) :
+private theorem physical_radialAxial b m w :
     axialRadial (physicalTriple b) (physicalTriple m) + physicalCovariance w 2 0 =
       physicalField (MeanResidual.fluxDifference b m w 2 0) := by
   ext n q
-  simp only [axialRadial, physicalTriple, physicalField, physicalCovariance,
+  simp [axialRadial, physicalTriple, physicalField, physicalCovariance,
     MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply]
   ring
 
-private theorem physical_radialAngular (b m w : MeanResidual.Components) :
+private theorem physical_radialAngular b m w :
     radialAngular (physicalTriple b) (physicalTriple m) + physicalCovariance w 1 1 =
       physicalField (MeanResidual.fluxDifference b m w 1 1) := by
   ext n q
-  simp only [radialAngular, physicalTriple, physicalField, physicalCovariance,
+  simp [radialAngular, physicalTriple, physicalField, physicalCovariance,
     MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
   ring
 

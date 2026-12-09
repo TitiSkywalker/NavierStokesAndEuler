@@ -46,8 +46,8 @@ def rescaledShear (c : ℝ) (m v : ℝ → Space) (t₀ a ε τ : ℝ) : ℝ :=
 derivative bounds.  In particular, no frame-motion or scaled matrix bound
 appears as a hypothesis. -/
 theorem physical_matrix_errors
-    {B B₁ M E : ℝ → Space →L[ℝ] Space} {m v : ℝ → Space}
-    {c t₀ a ε Θ G d β : ℝ} {S : Set ℝ}
+    {B B₁ M E : ℝ → Space →L[ℝ] Space} {m v}
+    {c t₀ a ε Θ G d β} {S}
     (ha : 1/2 ≤ a) (hε : 0 < ε) (hΘ : 1 ≤ Θ) (hG : 1 ≤ G) (hd : 0 ≤ d)
     (hsmall : 16*(ε*Θ*(4*G)^2+d) ≤ 1)
     (hmap : MapsTo (physicalTime t₀ a ε) (Icc 0 Θ) S)
@@ -74,7 +74,6 @@ theorem physical_matrix_errors
           frameSkew (rescaledFrame B m v t₀ a ε τ) i j) 0 j-idealUnprojectedEntry 0 j| ≤ 5*e ∧
         |scaledVelocityEntry a ε (fun i j => rescaledFrame M m v t₀ a ε τ i j+
           frameSkew (rescaledFrame B m v t₀ a ε τ) i j) 1 j-idealUnprojectedEntry 1 j| ≤ 5*e) := by
-  let e := 16*(ε*Θ*(4*G)^2+d)
   let Bf := rescaledFrame B m v t₀ a ε
   let Ef := rescaledFrame E m v t₀ a ε
   let Hf := rescaledShear c m v t₀ a ε
@@ -83,79 +82,66 @@ theorem physical_matrix_errors
       (unit (m (physicalTime t₀ a ε τ))) (unit (v (physicalTime t₀ a ε τ))) i j*(ε/a)
   let H₁f : ℝ → ℝ := fun τ => -(Bf τ 0 0+Bf τ 1 1)*Hf τ*(ε/a)
   have ha0 : 0 < a := by linarith
-  have hG0 : 0 ≤ G := by linarith
-  have hscale : |ε/a| ≤ 2*ε := by
+  have hD : |ε/a| ≤ 2*ε := by
     rw [abs_div, abs_of_pos hε, abs_of_pos ha0, div_le_iff₀ ha0]
-    linarith only [mul_nonneg hε.le (sub_nonneg.mpr ha)]
-  have hBF : ∀ τ ∈ Icc 0 Θ, ∀ i j, |Bf τ i j| ≤ 4*G := by
-    intro τ hτ i j
-    have ht := hmap hτ
-    exact (frameMatrix_abs_le _ _ _ (unit_inner_self (hm0 _ ht))
-      (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)) i j).trans
-      ((hB _ ht).trans (by linarith))
-  have hEF : ∀ τ ∈ Icc 0 Θ, ∀ i j, |Ef τ i j| ≤ d := by
-    intro τ hτ i j
-    have ht := hmap hτ
-    exact (frameMatrix_abs_le _ _ _ (unit_inner_self (hm0 _ ht))
-      (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)) i j).trans (hE _ ht)
+    linarith only [mul_nonneg hε.le (sub_nonneg.2 ha)]
   have hDF : ∀ τ ∈ Icc 0 Θ, ∀ i j,
-      HasDerivWithinAt (fun s => Bf s i j) (Df τ i j) (Icc 0 Θ) τ := by
+      HasDerivWithinAt (Bf · i j) (Df τ i j) (Icc 0 Θ) τ := by
     intro τ hτ i j
     have ht := hmap hτ
     exact (frameMatrix_hasDerivWithinAt (hBd _ ht) (hmd _ ht) (hvd _ ht)
       (hm0 _ ht) (hv0 _ ht) (hmv _ ht) i j).comp τ
         (physicalTime_hasDerivAt t₀ a ε τ).hasDerivWithinAt hmap
-  have hDFbound : ∀ τ ∈ Icc 0 Θ, ∀ i j, |Df τ i j| ≤ 2*ε*(4*G)^2 := by
+  have hC : ∀ τ ∈ Icc 0 Θ, ∀ i j, |Df τ i j| ≤ 2*ε*(4*G)^2 := by
     intro τ hτ i j
     have ht := hmap hτ
-    have hrate := frameMatrixRate_abs_le (B (physicalTime t₀ a ε τ))
-      (B₁ (physicalTime t₀ a ε τ)) _ _ (unit_inner_self (hm0 _ ht))
-      (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)) i j
-    have hnormsq : ‖B (physicalTime t₀ a ε τ)‖^2 ≤ G^2 :=
-      pow_le_pow_left₀ (norm_nonneg _) (hB _ ht) 2
-    have hrate' : |frameMatrixRate (B (physicalTime t₀ a ε τ)) (B₁ (physicalTime t₀ a ε τ))
-        (unit (m (physicalTime t₀ a ε τ))) (unit (v (physicalTime t₀ a ε τ))) i j| ≤ 13*G^2 := by
-      linarith only [hrate, hnormsq, hB₁ _ ht]
     dsimp [Df]
     rw [abs_mul]
     calc
-      _ ≤ (13*G^2)*(2*ε) := mul_le_mul hrate' hscale (abs_nonneg _) (by positivity)
+      _ ≤ (13*G^2)*(2*ε) := mul_le_mul (show |frameMatrixRate (B (physicalTime t₀ a ε τ)) (B₁ (physicalTime t₀ a ε τ))
+        (unit (m (physicalTime t₀ a ε τ))) (unit (v (physicalTime t₀ a ε τ))) i j| ≤ 13*G^2 by linarith only [(frameMatrixRate_abs_le (B (physicalTime t₀ a ε τ))
+            (B₁ (physicalTime t₀ a ε τ)) _ _ (unit_inner_self (hm0 _ ht))
+            (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)) i j), (pow_le_pow_left₀ (norm_nonneg _) (hB _ ht) 2 : ‖B (physicalTime t₀ a ε τ)‖^2 ≤ G^2), hB₁ _ ht]) hD (abs_nonneg _) (by positivity)
       _ ≤ 2*ε*(4*G)^2 := by linarith only [mul_nonneg hε.le (sq_nonneg G)]
-  have hHF : ∀ τ ∈ Icc 0 Θ, HasDerivWithinAt Hf (H₁f τ) (Icc 0 Θ) τ := by
-    intro τ hτ
-    have ht := hmap hτ
-    exact (primaryShear_hasDerivWithinAt (B (physicalTime t₀ a ε τ)) c (hmd _ ht)
-      (hvd _ ht) (hm0 _ ht) (hv0 _ ht) (hmv _ ht)).comp τ
-        (physicalTime_hasDerivAt t₀ a ε τ).hasDerivWithinAt hmap
-  have hHFbound : ∀ τ ∈ Icc 0 Θ, |H₁f τ| ≤ (4*ε*(4*G))*|Hf τ| := by
-    intro τ hτ
-    have ht := hmap hτ
-    have hrate := primaryShear_rate_bound (B (physicalTime t₀ a ε τ)) c m v _
-      (hm0 _ ht) (hv0 _ ht) (hmv _ ht)
-    have hrate' : |-(Bf τ 0 0+Bf τ 1 1)*Hf τ| ≤ 2*G*|Hf τ| := by
-      exact hrate.trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (hB _ ht) (by norm_num)) (abs_nonneg _))
-    dsimp [H₁f]
-    rw [abs_mul]
-    calc
-      _ ≤ (2*G*|Hf τ|)*(2*ε) := mul_le_mul hrate' hscale (abs_nonneg _) (by positivity)
-      _ ≤ (4*ε*(4*G))*|Hf τ| := by
-        linarith only [mul_nonneg (mul_nonneg hε.le hG0) (abs_nonneg (Hf τ))]
-  have herr := normalized_motion_errors_within ha hε hΘ (show 1 ≤ 4*G by linarith)
-    hd hsmall hBF hEF (fun τ hτ => hDF τ hτ 0 1) (fun τ hτ => hDF τ hτ 2 1)
-    (fun τ hτ => hDFbound τ hτ 0 1) (fun τ hτ => hDFbound τ hτ 2 1)
-    hHF hHFbound hb0 hk0 hh0
-  refine ⟨herr.1, ?_⟩
+  have hA := normalized_motion_errors_within ha hε hΘ (show 1 ≤ 4*G by linarith)
+    hd hsmall (show ∀ τ ∈ Icc 0 Θ, ∀ i j, |Bf τ i j| ≤ 4*G by
+        intro τ hτ i j
+        have ht := hmap hτ
+        exact (frameMatrix_abs_le _ _ _ (unit_inner_self (hm0 _ ht))
+          (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)) i j).trans
+          ((hB _ ht).trans (by linarith))) (show ∀ τ ∈ Icc 0 Θ, ∀ i j, |Ef τ i j| ≤ d by
+        intro τ hτ i j
+        have ht := hmap hτ
+        exact (frameMatrix_abs_le _ _ _ (unit_inner_self (hm0 _ ht))
+          (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)) i j).trans (hE _ ht)) (fun τ hτ => hDF τ hτ 0 1) (fun τ hτ => hDF τ hτ 2 1)
+    (fun τ hτ => hC τ hτ 0 1) (fun τ hτ => hC τ hτ 2 1)
+    (show ∀ τ ∈ Icc 0 Θ, HasDerivWithinAt Hf (H₁f τ) (Icc 0 Θ) τ by
+        intro τ hτ
+        have ht := hmap hτ
+        exact (primaryShear_hasDerivWithinAt (B (physicalTime t₀ a ε τ)) c (hmd _ ht)
+          (hvd _ ht) (hm0 _ ht) (hv0 _ ht) (hmv _ ht)).comp τ
+            (physicalTime_hasDerivAt t₀ a ε τ).hasDerivWithinAt hmap) (show ∀ τ ∈ Icc 0 Θ, |H₁f τ| ≤ (4*ε*(4*G))*|Hf τ| by
+        intro τ hτ
+        have ht := hmap hτ
+        dsimp [H₁f]
+        rw [abs_mul]
+        calc
+          _ ≤ (2*G*|Hf τ|)*(2*ε) := mul_le_mul (show |-(Bf τ 0 0+Bf τ 1 1)*Hf τ| ≤ 2*G*|Hf τ| by
+              exact (primaryShear_rate_bound (B (physicalTime t₀ a ε τ)) c m v _
+                  (hm0 _ ht) (hv0 _ ht) (hmv _ ht)).trans (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left (hB _ ht) (by norm_num)) (abs_nonneg _))) hD (abs_nonneg _) (by positivity)
+          _ ≤ (4*ε*(4*G))*|Hf τ| := by
+            linarith only [mul_nonneg (mul_nonneg hε.le (show 0 ≤ G by linarith)) (abs_nonneg (Hf τ))]) hb0 hk0 hh0
+  refine ⟨hA.1, ?_⟩
   intro τ hτ
   have ht := hmap hτ
-  have hparent' : rescaledFrame M m v t₀ a ε τ = parentEntry (Bf τ) (Ef τ) (Hf τ) := by
-    dsimp [rescaledFrame, Ef, Hf, rescaledShear]
-    rw [hparent _ ht]
-    exact frameMatrix_parent _ _ _ _ _ (unit_inner_self (hm0 _ ht))
-      (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht))
-  rw [hparent']
-  exact raw_frame_matrix_errors (ne_of_gt ha0) hε herr.1 (by positivity)
-    hsmall (herr.2 τ hτ).1 (herr.2 τ hτ).2.1 (herr.2 τ hτ).2.2.1
-      (herr.2 τ hτ).2.2.2.1 (herr.2 τ hτ).2.2.2.2
+  rw [(show rescaledFrame M m v t₀ a ε τ = parentEntry (Bf τ) (Ef τ) (Hf τ) by
+      dsimp [rescaledFrame, Ef, Hf, rescaledShear]
+      rw [hparent _ ht]
+      exact frameMatrix_parent _ _ _ _ _ (unit_inner_self (hm0 _ ht))
+        (unit_inner_self (hv0 _ ht)) (unit_inner_zero (hmv _ ht)))]
+  exact raw_frame_matrix_errors (ne_of_gt ha0) hε hA.1 (by positivity)
+    hsmall (hA.2 τ hτ).1 (hA.2 τ hτ).2.1 (hA.2 τ hτ).2.2.1
+      (hA.2 τ hτ).2.2.2.1 (hA.2 τ hτ).2.2.2.2
 
 end EulerPacketMovingFrame

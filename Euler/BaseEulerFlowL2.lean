@@ -95,13 +95,6 @@ theorem velocityField_apply (t : Icc (0 : ℝ) I.T) (x : Space) :
   rw [L.velocity_match,I.velocity_apply]
   rfl
 
-theorem velocityField_jet (n : ℕ) (t : Icc (0 : ℝ) I.T) :
-    iteratedFDeriv ℝ n (L.velocityField t).field =
-      fun x => I.velocity.jet n t x := by
-  rw [show (L.velocityField t).field = (I.velocity.field t : Space → Space) from
-    funext (L.velocityField_apply t)]
-  exact funext (fun x => (I.velocity.jet_eq n t x).symm)
-
 theorem displacement_jet_integral (n : ℕ) (t : Icc (0 : ℝ) I.T) (x : Space) :
     I.displacement.jet n t x =
       ∫ s in (0 : ℝ)..(t : ℝ), extendPath I.T I.T_pos.le (I.velocity.jet n) s x := by
@@ -112,14 +105,10 @@ theorem displacement_jet_integral (n : ℕ) (t : Icc (0 : ℝ) I.T) (x : Space) 
     (fun s => extendPath I.T I.T_pos.le (I.displacement.jet n) s x)
     (fun s => SmoothTimeField.TimeDerivative.jet_pointwise I.T I.T_pos.le
       I.displacement I.velocity I.displacement_time n x s) t
-  have hz : I.displacement.jet n ⟨0,le_rfl,I.T_pos.le⟩ x=0 := by
-    rw [I.displacement.jet_eq]
-    have he : (I.displacement.field ⟨0,le_rfl,I.T_pos.le⟩ : Space → Space)=0 :=
-      funext I.displacement_initial
-    rw [he,iteratedFDeriv_zero]
-    rfl
   simp only [extendPath,projIcc_of_mem I.T_pos.le t.property,
-    projIcc_of_mem I.T_pos.le (show (0 : ℝ) ∈ Icc 0 I.T from ⟨le_rfl,I.T_pos.le⟩),hz,
+    projIcc_of_mem I.T_pos.le (show (0 : ℝ) ∈ Icc 0 I.T from ⟨le_rfl,I.T_pos.le⟩),(show I.displacement.jet n ⟨0,le_rfl,I.T_pos.le⟩ x=0 by
+        rw [I.displacement.jet_eq, (funext I.displacement_initial : (I.displacement.field ⟨0,le_rfl,I.T_pos.le⟩ : Space → Space)=0),iteratedFDeriv_zero]
+        rfl),
     zero_add,EulerContinuousTimeIntegral.integral_apply] at h
   exact h
 
@@ -129,35 +118,35 @@ theorem displacement_memLp_and_bound (n : ℕ) (t : Icc (0 : ℝ) I.T) :
         I.T*L.C*L.velocityRadius^n*(n.factorial : ℝ)^2 := by
   let f : ℝ × Space → Space [×n]→L[ℝ] Space :=
     fun p => extendPath I.T I.T_pos.le (I.velocity.jet n) p.1 p.2
-  have hc : Continuous f := by
-    have ht := extendPath_continuous I.T I.T_pos.le (I.velocity.jet n)
-    dsimp [f]
-    fun_prop
-  have hb : ∀ s : ℝ, MemLp (fun x => f (s,x)) 2 volume ∧
-      (eLpNorm (fun x => f (s,x)) 2 volume).toReal ≤
-        L.C*L.velocityRadius^n*(n.factorial : ℝ)^2 := by
-    intro s
-    have he : (fun x => f (s,x)) =
-        iteratedFDeriv ℝ n (L.velocityField (projIcc 0 I.T I.T_pos.le s)).field :=
-      (L.velocityField_jet n (projIcc 0 I.T I.T_pos.le s)).symm
-    rw [he]
-    exact ⟨(L.velocityField _).integrable n,by
-      rw [← SmoothL2Field.norm_jetLp]
-      exact L.velocityField_bound _ n⟩
   have hp := EulerLpParameterIntegral.intervalIntegral_memLp_and_bound (t : ℝ) t.property.1
-    volume f hc.aestronglyMeasurable (L.C*L.velocityRadius^n*(n.factorial : ℝ)^2)
+    volume f (show Continuous f by
+        have ht := extendPath_continuous I.T I.T_pos.le (I.velocity.jet n)
+        dsimp [f]
+        fun_prop).aestronglyMeasurable (L.C*L.velocityRadius^n*(n.factorial : ℝ)^2)
     (mul_nonneg (mul_nonneg L.C_nonneg (pow_nonneg L.velocityRadius_nonneg n)) (sq_nonneg _))
-    (Eventually.of_forall hb)
-  have he : (fun x => ∫ s in (0 : ℝ)..(t : ℝ), f (s,x)) =
-      iteratedFDeriv ℝ n (I.displacement.field t : Space → Space) := by
-    funext x
-    exact (displacement_jet_integral (I := I) n t x).symm.trans (I.displacement.jet_eq n t x)
-  rw [he] at hp
+    (Eventually.of_forall (show ∀ s : ℝ, MemLp (fun x => f (s,x)) 2 volume ∧
+      (eLpNorm (fun x => f (s,x)) 2 volume).toReal ≤
+        L.C*L.velocityRadius^n*(n.factorial : ℝ)^2 by
+         intro s
+         have he : (fun x => f (s,x)) =
+             iteratedFDeriv ℝ n (L.velocityField (projIcc 0 I.T I.T_pos.le s)).field :=
+           ((fun (t : Icc (0 : ℝ) I.T) ↦ show iteratedFDeriv ℝ n (L.velocityField t).field =
+        fun x => I.velocity.jet n t x by
+               rw [show (L.velocityField t).field = (I.velocity.field t : Space → Space) from
+                 funext (L.velocityField_apply t)]
+               exact funext (fun x => (I.velocity.jet_eq n t x).symm)) (projIcc 0 I.T I.T_pos.le s)).symm
+         rw [he]
+         exact ⟨(L.velocityField _).integrable n,by
+           rw [← SmoothL2Field.norm_jetLp]
+           exact L.velocityField_bound _ n⟩))
+  rw [(show (fun x => ∫ s in (0 : ℝ)..(t : ℝ), f (s,x)) =
+      iteratedFDeriv ℝ n (I.displacement.field t : Space → Space) by
+      funext x
+      exact (displacement_jet_integral (I := I) n t x).symm.trans (I.displacement.jet_eq n t x))] at hp
   refine ⟨hp.1,hp.2.trans ?_⟩
-  have ht := mul_le_mul_of_nonneg_right t.property.2
-    (mul_nonneg (mul_nonneg L.C_nonneg (pow_nonneg L.velocityRadius_nonneg n))
-      (sq_nonneg (n.factorial : ℝ)))
-  exact ht.trans_eq (by ring)
+  exact (mul_le_mul_of_nonneg_right t.property.2
+      (mul_nonneg (mul_nonneg L.C_nonneg (pow_nonneg L.velocityRadius_nonneg n))
+        (sq_nonneg (n.factorial : ℝ)))).trans_eq (by ring)
 
 def displacementField (t : Icc (0 : ℝ) I.T) : SmoothL2Field Space where
   field := I.displacement.field t
@@ -172,12 +161,7 @@ theorem displacementField_bound (t : Icc (0 : ℝ) I.T) :
 
 def accelerationSourceRadius : ℝ := 4*I.R+L.S+L.S₁
 
-theorem accelerationSourceRadius_nonneg : 0 ≤ L.accelerationSourceRadius := by
-  have hr := I.R_pos
-  have hs := L.S_nonneg
-  have hs₁ := L.S₁_nonneg
-  dsimp [accelerationSourceRadius]
-  positivity
+theorem accelerationSourceRadius_nonneg : 0 ≤ L.accelerationSourceRadius := by grind [accelerationSourceRadius, I.R_pos, L.S_nonneg, L.S₁_nonneg]
 
 theorem field_derivative_bound (t : Icc (0 : ℝ) I.T) :
     HasSupBound (fderiv ℝ (I.field.field t : Space → Space)) (I.B*I.R) L.accelerationSourceRadius := by

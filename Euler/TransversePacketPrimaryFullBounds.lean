@@ -97,11 +97,10 @@ theorem correctorPath_normalized_bound (n : ℕ) :
       (27*(sobolevCoefficientAmplitude (Fin 4) q Rc C)^2*(P*A))*majorant R (d+1) n := by
   have hp : 0 ≤ P := (Fact.out : 0 < P).le
   have ha := sobolevCoefficientAmplitude_nonneg (ι := Fin 4) q Rc C hRc hC
-  have h := EulerCylinderSlowCurl.normalized_path_block_bound P g D.FInv.field
-    (potentialPath τ hτ hτT B Y) (potentialPath_orbit τ hτ hτT B Y) hg D.FInv.translation_contDiff
-    q Rc C R (3*sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A)) hRc hC (by positivity) hR hbI d
-    (potentialPath_normalized_bound τ hτ hτT B Y g hg q Rc C R A hRc hC hA hR d hbA hbK) n
-  exact h.trans_eq (by ring)
+  exact (EulerCylinderSlowCurl.normalized_path_block_bound P g D.FInv.field
+      (potentialPath τ hτ hτT B Y) (potentialPath_orbit τ hτ hτT B Y) hg D.FInv.translation_contDiff
+      q Rc C R (3*sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A)) hRc hC (by positivity) hR hbI d
+      (potentialPath_normalized_bound τ hτ hτT B Y g hg q Rc C R A hRc hC hA hR d hbA hbK) n).trans_eq (by ring)
 
 include hRc hC hA hR hbA hbAt hbK hbKt hbI hbIt in
 theorem correctorTimePath_normalized_bound (n : ℕ) :
@@ -110,21 +109,18 @@ theorem correctorTimePath_normalized_bound (n : ℕ) :
       (108*(sobolevCoefficientAmplitude (Fin 4) q Rc C)^2*(P*A))*majorant R (d+1) n := by
   have hp : 0 ≤ P := (Fact.out : 0 < P).le
   have ha := sobolevCoefficientAmplitude_nonneg (ι := Fin 4) q Rc C hRc hC
-  have hRn : 0 ≤ R := (sobolevCoefficientRadius_nonneg (ι := Fin 4) Rc hRc).trans hR
-  have hQ (j : ℕ) : block standardDirection q
+  exact (EulerCylinderSlowCurl.normalized_derivative_block_bound P D.T g hg
+      D.FInv.field D.inverseDerivative (potentialPath τ hτ hτT B Y) (potentialTimePath τ hτ hτT B Y)
+      (potentialPath_orbit τ hτ hτT B Y) (potentialTimePath_orbit τ hτ hτT B Y) D.FInv.translation_contDiff D.inverseDerivative_orbit
+      q Rc C R (6*sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A)) hRc hC (by positivity) hR
+      hbI hbIt d (fun (j : ℕ) ↦ show block standardDirection q
       (fun a : LiftTangent => pathTranslate P a (normalize g hg (potentialPath τ hτ hτT B Y))) j 0 ≤
-        (6*sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A))*majorant R d j := by
-    apply (potentialPath_normalized_bound τ hτ hτT B Y g hg q Rc C R A hRc hC hA hR d hbA hbK j).trans
-    have hn := mul_nonneg
-      (show 0 ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A) by positivity)
-      (majorant_nonneg R hRn d j)
-    linarith
-  have h := EulerCylinderSlowCurl.normalized_derivative_block_bound P D.T g hg
-    D.FInv.field D.inverseDerivative (potentialPath τ hτ hτT B Y) (potentialTimePath τ hτ hτT B Y)
-    (potentialPath_orbit τ hτ hτT B Y) (potentialTimePath_orbit τ hτ hτT B Y) D.FInv.translation_contDiff D.inverseDerivative_orbit
-    q Rc C R (6*sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A)) hRc hC (by positivity) hR
-    hbI hbIt d hQ (potentialTimePath_normalized_bound τ hτ hτT B Y g hg q Rc C R A hRc hC hA hR d hbA hbAt hbK hbKt) n
-  exact h.trans_eq (by ring)
+        (6*sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A))*majorant R d j by
+          apply (potentialPath_normalized_bound τ hτ hτT B Y g hg q Rc C R A hRc hC hA hR d hbA hbK j).trans
+          have hn := mul_nonneg
+            (show 0 ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A) by positivity)
+            (majorant_nonneg R ((sobolevCoefficientRadius_nonneg (ι := Fin 4) Rc hRc).trans hR : 0 ≤ R) d j)
+          linarith) (potentialTimePath_normalized_bound τ hτ hτT B Y g hg q Rc C R A hRc hC hA hR d hbA hbAt hbK hbKt) n).trans_eq (by ring)
 
 end EulerTransversePacketPrimary
 
@@ -228,26 +224,23 @@ theorem pressure_bound (n : ℕ) :
     block standardDirection q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (pressurePath τ hτ hτT B Y))) n 0 ≤
         (H.pressureAmplitude (P := P) N*A)*majorant L.R (d+3) n := by
-  have he : normalize L.fullProfile L.fullProfile_pos (pressurePath τ hτ hτT B Y) =
+  rw [(show normalize L.fullProfile L.fullProfile_pos (pressurePath τ hτ hτT B Y) =
       sourcePressure P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower 0
-        (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B Y)) := by
-    simpa only [EulerTransversePacketPrimary.pressurePath,EulerContinuousTimeWeight.normalize,map_zero] using
-      (sourcePressure_weight P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-        (reciprocal L.fullProfile L.fullProfile_pos) 0 (velocityPath τ hτ hτT B Y)).symm
-  rw [he]
-  have hzero : ContDiff ℝ ∞ (fun a : LiftTangent =>
-      pathTranslate P a (0 : C(Icc (0 : ℝ) D.T,LiftL2 P))) := by
-    simpa only [map_zero] using (contDiff_const : ContDiff ℝ ∞
-      (fun _ : LiftTangent => (0 : C(Icc (0 : ℝ) D.T,LiftL2 P))))
-  have h := sourcePressure_block_bound P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-    0 (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B Y))
-    standardDirection standard_norm q hzero
-    (normalize_orbit_contDiff P L.fullProfile L.fullProfile_pos _ (velocityPath_orbit τ hτ hτT B Y))
-    N.Rc N.C N.C N.Ri L.R 0 (H.commonCost*A) N.Rc_nonneg N.C_nonneg N.C_nonneg le_rfl
-    (mul_nonneg H.commonCost_nonneg hA) N.inverse_radius N.pressure_radius N.normal_bound N.strain_bound
-    (d+3) (fun j => by simp only [map_zero,block_zero_function,zero_mul,le_refl])
-    (H.velocity_common_bound Y A hA d hYb) n
-  exact h.trans_eq (by unfold pressureAmplitude pressureCost; ring)
+        (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B Y)) by
+      simpa only [EulerTransversePacketPrimary.pressurePath,EulerContinuousTimeWeight.normalize,map_zero] using
+        (sourcePressure_weight P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
+          (reciprocal L.fullProfile L.fullProfile_pos) 0 (velocityPath τ hτ hτT B Y)).symm)]
+  exact (sourcePressure_block_bound P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
+      0 (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B Y))
+      standardDirection standard_norm q (show ContDiff ℝ ∞ (fun a : LiftTangent =>
+      pathTranslate P a (0 : C(Icc (0 : ℝ) D.T,LiftL2 P))) by
+          simpa only [map_zero] using (contDiff_const : ContDiff ℝ ∞
+            (fun _ : LiftTangent => (0 : C(Icc (0 : ℝ) D.T,LiftL2 P)))))
+      (normalize_orbit_contDiff P L.fullProfile L.fullProfile_pos _ (velocityPath_orbit τ hτ hτT B Y))
+      N.Rc N.C N.C N.Ri L.R 0 (H.commonCost*A) N.Rc_nonneg N.C_nonneg N.C_nonneg le_rfl
+      (mul_nonneg H.commonCost_nonneg hA) N.inverse_radius N.pressure_radius N.normal_bound N.strain_bound
+      (d+3) (fun j => by simp only [map_zero,block_zero_function,zero_mul,le_refl])
+      (H.velocity_common_bound Y A hA d hYb) n).trans_eq (by unfold pressureAmplitude pressureCost; ring)
 
 theorem pressure_gradient_bound (n : ℕ) :
     block standardDirection q (fun a => pathTranslate P a
@@ -256,11 +249,10 @@ theorem pressure_gradient_bound (n : ℕ) :
   change block standardDirection q (fun a => pathTranslate P a
     (normalize L.fullProfile L.fullProfile_pos
       (EulerPacketCylinderField.scalarGradientPath (pressurePath τ hτ hτT B Y)))) n 0 ≤ _
-  have h := EulerPacketCylinderField.scalarGradientPath_normalized_majorant
-    (pressurePath τ hτ hτT B Y) (pressurePath_orbit τ hτ hτT B Y)
-    L.fullProfile L.fullProfile_pos q L.R (H.pressureAmplitude (P := P) N*A) (d+3)
-    (H.pressure_bound N Y A hA d hYb) n
-  simpa only [mul_assoc] using h
+  simpa only [mul_assoc] using (EulerPacketCylinderField.scalarGradientPath_normalized_majorant
+      (pressurePath τ hτ hτT B Y) (pressurePath_orbit τ hτ hτT B Y)
+      L.fullProfile L.fullProfile_pos q L.R (H.pressureAmplitude (P := P) N*A) (d+3)
+      (H.pressure_bound N Y A hA d hYb) n)
 
 theorem corrector_bound (n : ℕ) :
     block standardDirection q (fun a => pathTranslate P a

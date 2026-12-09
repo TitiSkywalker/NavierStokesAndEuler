@@ -76,28 +76,25 @@ theorem superposition_taylor_bound (A : SmoothCoefficientPath K V)
   intro t
   change ‖A.field t (v t) - A.field t (u t) - A.superpositionDerivative u (v-u) t‖ ≤ _
   rw [A.superpositionDerivative_apply]
-  have h₂ (x : Space) : ‖fderiv ℝ (fderiv ℝ (A.field t : Space → V)) x‖ ≤ ‖A.jet 2‖ := by
-    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, ← A.jet_eq]
-    exact ((A.jet 2 t).norm_coe_le_norm x).trans ((A.jet 2).norm_coe_le_norm t)
   have h := EulerMeanBoundary.norm_linearization_remainder_le
-    (A.field t : Space → V) (A.smooth t) ‖A.jet 2‖ (norm_nonneg _) h₂ (u t) (v t-u t)
-  have he : u t + (v t-u t) = v t := by abel
-  rw [he] at h
-  have hv : ‖v t-u t‖ ≤ ‖v-u‖ := (v-u).norm_coe_le_norm t
+    (A.field t : Space → V) (A.smooth t) ‖A.jet 2‖ (norm_nonneg _) (fun (x : Space) ↦ show ‖fderiv ℝ (fderiv ℝ (A.field t : Space → V)) x‖ ≤ ‖A.jet 2‖ by
+        rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, ← A.jet_eq]
+        apply ((A.jet 2 t).norm_coe_le_norm x).trans ((A.jet 2).norm_coe_le_norm t)) (u t) (v t-u t)
+  rw [(show u t + (v t-u t) = v t by abel)] at h
   exact h.trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (norm_nonneg _) hv 2) (norm_nonneg _))
+    (pow_le_pow_left₀ (norm_nonneg _) ((v-u).norm_coe_le_norm t : ‖v t-u t‖ ≤ ‖v-u‖) 2) (norm_nonneg _))
 
 theorem superposition_hasFDerivAt (A : SmoothCoefficientPath K V) (u : C(K,Space)) :
     HasFDerivAt A.superposition (A.superpositionDerivative u) u := by
-  apply hasFDerivAt_iff_tendsto.mpr
+  apply hasFDerivAt_iff_tendsto.2
   apply squeeze_zero
-    (fun v => mul_nonneg (inv_nonneg.mpr (norm_nonneg (v-u))) (norm_nonneg _))
+    (fun v => mul_nonneg (inv_nonneg.2 (norm_nonneg (v-u))) (norm_nonneg _))
     (g := fun v : C(K,Space) => ‖A.jet 2‖ * ‖v-u‖)
   · intro v
     calc
       _ ≤ ‖v-u‖⁻¹ * (‖A.jet 2‖ * ‖v-u‖^2) :=
         mul_le_mul_of_nonneg_left (A.superposition_taylor_bound u v)
-          (inv_nonneg.mpr (norm_nonneg _))
+          (inv_nonneg.2 (norm_nonneg _))
       _ = _ := by
         by_cases h : ‖v-u‖ = 0
         · simp only [h, inv_zero, zero_mul, mul_zero]
@@ -115,7 +112,7 @@ private theorem superposition_contDiff_nat (n : ℕ) :
   induction n with
   | zero =>
     intro V _ _ A
-    exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
+    exact contDiff_zero.2 (continuous_iff_continuousAt.2
       (fun u => (A.superposition_hasFDerivAt u).continuousAt))
   | succ n ih =>
     intro V _ _ A

@@ -11,6 +11,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
+open EulerStaticCylinder
 
 @[expose] public section
 
@@ -31,11 +32,11 @@ variable (P : ℝ) [Fact (0 < P)]
 def mixedRadius (R : ℝ) : ℝ := sobolevCoefficientRadius (Fin 4) R
 def mixedAmplitude (C R : ℝ) : ℝ := Real.sqrt P*sobolevCoefficientAmplitude (Fin 4) 6 R C
 
-theorem mixedRadius_nonneg (R : ℝ) (hR : 0 ≤ R) : 0 ≤ mixedRadius R :=
+theorem mixedRadius_nonneg R (hR : 0 ≤ R) : 0 ≤ mixedRadius R :=
   sobolevCoefficientRadius_nonneg (ι := Fin 4) R hR
 
 omit [Fact (0 < P)] in
-theorem mixedAmplitude_nonneg (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) : 0 ≤ mixedAmplitude P C R :=
+theorem mixedAmplitude_nonneg C R (hC : 0 ≤ C) (hR : 0 ≤ R) : 0 ≤ mixedAmplitude P C R :=
   mul_nonneg (Real.sqrt_nonneg P) (sobolevCoefficientAmplitude_nonneg (ι := Fin 4) 6 R C hR hC)
 
 def scales (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
@@ -46,30 +47,29 @@ def scales (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
 
 def amplitude (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) : ℝ := (scales P C R hC hR).value
 
-theorem amplitude_pos (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) : 0 < amplitude P C R hC hR :=
+theorem amplitude_pos C R hC hR : 0 < amplitude P C R hC hR :=
   (scales P C R hC hR).positive
 
 variable (u : SmoothL2Field Space) (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R)
   (hu : u.HasJetBound C R) (hdiv : ∀ x, divergence u.field x=0)
 
-def inputData := input (EulerStaticCylinder.field P 1 u) (amplitude P C R hC hR)
+def inputData := input (field P 1 u) (amplitude P C R hC hR)
 
 def correctionBudget :
     Budget P (by norm_num : (0 : ℝ) < 1) (inputData P u C R hC hR) :=
-  budget (EulerStaticCylinder.field P 1 u) (EulerStaticCylinder.field_wordBound P 1 u 6 C R hC hR hu)
+  budget (field P 1 u) (field_wordBound P 1 u 6 C R hC hR hu)
     (mixedAmplitude_nonneg P C R hC hR) (mixedRadius_nonneg R hR) (scales P C R hC hR)
-    (EulerStaticCylinder.field_divergence P 1 u 1 0 hdiv)
+    (field_divergence P 1 u 1 0 hdiv)
 
 def exactPacket : ExactLiftedPacket P (by norm_num : (0 : ℝ) < 1)
     (inputData P u C R hC hR) (correctionBudget P u C R hC hR hu hdiv) :=
   exactPacketOfResidual P (correctionBudget P u C R hC hR hu hdiv)
-    (approximationResidual (EulerStaticCylinder.field P 1 u) (by norm_num)
-      (amplitude P C R hC hR) (EulerStaticCylinder.field_time P 1 u (by norm_num)))
+    (approximationResidual (field P 1 u) (by norm_num)
+      (amplitude P C R hC hR) (field_time P 1 u (by norm_num)))
 
-theorem exactPacket_initial (q : ℕ) :
+theorem exactPacket_initial q :
     (exactPacket P u C R hC hR hu hdiv).velocity.realization q ⟨0,le_rfl,by norm_num⟩ =
-      ((EulerStaticCylinder.field P 1 u).smul (amplitude P C R hC hR)).toFieldTower.realization q
-        ⟨0,le_rfl,by norm_num⟩ :=
-  sub_eq_zero.mp ((exactPacket P u C R hC hR hu hdiv).zero_initial_correction q)
+      ((field P 1 u).smul (amplitude P C R hC hR)).toFieldTower.realization q
+        ⟨0,le_rfl,by norm_num⟩ := sub_eq_zero.1 ((exactPacket P u C R hC hR hu hdiv).zero_initial_correction q)
 
 end EulerStaticEuler

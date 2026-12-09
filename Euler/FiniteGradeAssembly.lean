@@ -57,19 +57,16 @@ def shiftUp (M : ℕ) (u : ℕ → V) : ℕ → V
 def assemble (M : ℕ) (u c : ℕ → V) (n : ℕ) : V :=
   truncate M u n + shiftUp M c n
 
-theorem evaluate_shiftUp (M : ℕ) (κ : ℝ) (u : ℕ → V) :
-    evaluate (M+1) κ (shiftUp M u) = κ • evaluate M κ u := by
-  unfold evaluate
-  rw [sum_range_succ']
-  simp only [shiftUp, smul_zero, add_zero, smul_sum, smul_smul]
-  apply sum_congr rfl
-  intro i hi
-  rw [truncate_of_le M i u (by have h := mem_range.mp hi; omega), pow_succ']
-
 theorem evaluate_assemble (M : ℕ) (κ : ℝ) (u c : ℕ → V) :
     evaluate (M+1) κ (assemble M u c) = evaluate M κ u + κ • evaluate M κ c := by
   change evaluate (M+1) κ (fun n => truncate M u n+shiftUp M c n) = _
-  rw [evaluate_add, evaluate_shiftUp, evaluate_truncate_extend M (M+1) (by omega)]
+  rw [evaluate_add, (fun (M : ℕ) (κ : ℝ) (u : ℕ → V) ↦ show evaluate (M+1) κ (shiftUp M u) = κ • evaluate M κ u by
+      unfold evaluate
+      rw [sum_range_succ']
+      simp only [shiftUp, smul_zero, add_zero, smul_sum, smul_smul]
+      apply sum_congr rfl
+      intro i hi
+      rw [truncate_of_le M i u (by have h := mem_range.1 hi; omega), pow_succ']), evaluate_truncate_extend M (M+1) (by omega)]
 
 theorem evaluate_from_one (M : ℕ) (κ : ℝ) (u : ℕ → V) (hu : u 0=0) :
     evaluate M κ u = ∑ i ∈ range M, κ^(i+1) • u (i+1) := by

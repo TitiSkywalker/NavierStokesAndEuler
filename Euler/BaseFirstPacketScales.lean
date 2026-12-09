@@ -46,35 +46,9 @@ def literalInitialError (D : ℕ) (X : ℝ) : ℝ := (X^D)^(-(1/4 : ℝ))
 def literalInitialPressureCost (D : ℕ) (X : ℝ) : ℝ :=
   2*initialCoefficientCost*X^(-1010 : ℝ)*(X^1000*firstRatio)+literalInitialError D X
 
-theorem literalInitialError_nonneg (D : ℕ) (X : ℝ) (hX : 0 ≤ X) :
-    0 ≤ literalInitialError D X := rpow_nonneg (pow_nonneg hX D) _
-
-theorem literalInitialError_tendsto_zero (D : ℕ) (hD : 0 < D) :
-    Tendsto (literalInitialError D) atTop (𝓝 0) := by
-  exact (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1/4)).comp
+theorem literalInitialError_tendsto_zero D (hD : 0 < D) :
+    Tendsto (literalInitialError D) atTop (𝓝 0) := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1/4)).comp
     (tendsto_pow_atTop (Nat.ne_of_gt hD))
-
-theorem literalInitialPressureCost_tendsto_zero (D : ℕ) (hD : 0 < D) :
-    Tendsto (literalInitialPressureCost D) atTop (𝓝 0) := by
-  have hp : Tendsto (fun X : ℝ => X^(-1010 : ℝ)*X^1000) atTop (𝓝 0) := by
-    simpa only [pow_zero,mul_one] using base_power_decay 1 (-1010) 0 1000 (by norm_num)
-  have h := (hp.const_mul (2*initialCoefficientCost*firstRatio)).add
-    (literalInitialError_tendsto_zero D hD)
-  simp only [mul_zero,zero_add] at h
-  convert! h using 1
-  funext X
-  unfold literalInitialPressureCost
-  ring
-
-theorem literal_radius_frequency_bound (D : ℕ) (hD : 2000 ≤ D) (X : ℝ) (hX : 1 ≤ X) :
-    (baseRadius X)⁻¹ ≤ (X^D)^(3/4 : ℝ) := by
-  have hX0 := zero_le_one.trans hX
-  have hDr : (2000 : ℝ) ≤ D := by exact_mod_cast hD
-  unfold baseRadius
-  rw [rpow_neg hX0,inv_inv]
-  calc
-    _ ≤ X^((D : ℝ)*(3/4 : ℝ)) := rpow_le_rpow_of_exponent_le hX (by linarith)
-    _ = _ := by rw [rpow_mul hX0,rpow_natCast]
 
 structure FirstScaleGuards (J D : ℕ) (X : ℝ) : Prop where
   x_one : 1 ≤ X
@@ -93,39 +67,49 @@ structure FirstScaleGuards (J D : ℕ) (X : ℝ) : Prop where
     boundaryLocalizationC2*(initialCoefficientCost+X^1000*firstRatio+literalInitialError D X)*
       (baseRadius X)^3*baseHorizon J X ≤ 1/2
 
-theorem eventually_firstScaleGuards (J : ℕ) (hJ : 1 ≤ J) (D : ℕ) (hD : 2000 ≤ D)
+theorem eventually_firstScaleGuards J (hJ : 1 ≤ J) (D : ℕ) (hD : 2000 ≤ D)
     (hDfreq : (firstFrequencyPower : ℝ) < (D : ℝ)*(theta/100)) :
-    ∀ᶠ X : ℝ in atTop, FirstScaleGuards J D X := by
-  have hDpos : 0 < D := by omega
-  have hp : Tendsto (fun X : ℝ => X^D) atTop atTop := tendsto_pow_atTop (Nat.ne_of_gt hDpos)
+    ∀ᶠ X in atTop, FirstScaleGuards J D X := by
+  have hB : 0 < D := by omega
+  have hp : Tendsto (fun X : ℝ => X^D) atTop atTop := tendsto_pow_atTop (Nat.ne_of_gt hB)
   filter_upwards [eventually_base_guards J hJ (initialCoefficientCost+1) (initialCoefficientCost+1)
       gradientConstant boundaryLocalizationC2 initialTime initialTime_pos,
     hp.eventually universal_frequency_eventually,
     hp.eventually (eventually_ge_atTop solutionLabelConstant),
     first_frequency_guard_eventually J hJ D hDfreq,
-    (literalInitialError_tendsto_zero D hDpos).eventually_le_const zero_lt_one,
-    (literalInitialPressureCost_tendsto_zero D hDpos).eventually_le_const (by norm_num : (0 : ℝ) < 1/4)]
-    with X hb hfreq hlabel hsource herr hpressure
+    (literalInitialError_tendsto_zero D hB).eventually_le_const zero_lt_one,
+    ((fun hD ↦ show Tendsto (literalInitialPressureCost D) atTop (𝓝 0) by
+        have h := ((show Tendsto (fun X : ℝ => X^(-1010 : ℝ)*X^1000) atTop (𝓝 0) by simpa only [pow_zero,mul_one] using base_power_decay 1 (-1010) 0 1000 (by norm_num)).const_mul (2*initialCoefficientCost*firstRatio)).add
+          (literalInitialError_tendsto_zero D hD)
+        simp only [mul_zero,zero_add] at h
+        convert! h using 1
+        funext X
+        unfold literalInitialPressureCost
+        ring) hB).eventually_le_const (by norm_num : (0 : ℝ) < 1/4)]
+    with X hb hG hF hC hE hA
   have hX : 1 ≤ X := hb.1.le
   have hX0 := zero_le_one.trans hX
   have hC0 := initialCoefficientCost_nonneg
-  have he0 := literalInitialError_nonneg D X hX0
-  have hc0 : 0 ≤ initialCoefficientCost+X^1000*firstRatio+literalInitialError D X := by
-    positivity [firstRatio_pos]
-  have hp0 : 0 ≤ literalInitialPressureCost D X := by
-    unfold literalInitialPressureCost
-    positivity [firstRatio_pos]
-  have hcore := (initial_bounds (X^1000) (literalInitialError D X) (one_le_pow₀ hX) herr).1
-  refine ⟨hX,hb.2.2.2.2.1,hb.2.2.1,hfreq,hlabel,literal_radius_frequency_bound D hD X hX,
-    hsource,herr,hpressure,?_⟩
+  have he0 := (fun D X hX ↦ (rpow_nonneg (pow_nonneg hX D) _ : 0 ≤ literalInitialError D X)) D X hX0
+  refine ⟨hX,hb.2.2.2.2.1,hb.2.2.1,hG,hF,(fun D hD X (hX : 1 ≤ X) ↦ show (baseRadius X)⁻¹ ≤ (X^D)^(3/4 : ℝ) by
+      have hX0 := zero_le_one.trans hX
+      have hDr : (2000 : ℝ) ≤ D := by exact_mod_cast hD
+      unfold baseRadius
+      rw [rpow_neg hX0,inv_inv]
+      calc
+        _ ≤ X^((D : ℝ)*(3/4 : ℝ)) := rpow_le_rpow_of_exponent_le hX (by linarith)
+        _ = _ := by rw [rpow_mul hX0,rpow_natCast]) D hD X hX,
+    hC,hE,hA,?_⟩
   apply localized_guard J X (initialCoefficientCost+literalInitialPressureCost D X)
     initialCoefficientCost (initialCoefficientCost+X^1000*firstRatio+literalInitialError D X)
     (initialCoefficientCost+1) (initialCoefficientCost+1) gradientConstant boundaryLocalizationC2
-    (baseHorizon J X) (add_nonneg hC0 hp0) hC0 hc0 hb.2.1.le
+    (baseHorizon J X) (add_nonneg hC0 (show 0 ≤ literalInitialPressureCost D X by
+        unfold literalInitialPressureCost
+        positivity [firstRatio_pos])) hC0 (show 0 ≤ initialCoefficientCost+X^1000*firstRatio+literalInitialError D X by positivity [firstRatio_pos]) hb.2.1.le
     boundaryLocalizationC2_nonneg hb.2.2.2.1.le
-  · linarith only [hpressure]
+  · linarith only [hA]
   · linarith
-  · linarith only [hcore]
+  · linarith only [((initial_bounds (X^1000) (literalInitialError D X) (one_le_pow₀ hX) hE).1)]
   · exact le_rfl
   · exact hb.2.2.2.2.2
 

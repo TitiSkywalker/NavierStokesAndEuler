@@ -13,6 +13,7 @@ public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.Normed.Module.HahnBanach
+open LinearMap
 
 @[expose] public section
 
@@ -35,27 +36,24 @@ variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- Transfer a functional to the range of an injective linear map, extend it by
 Hahn–Banach, and represent the extension by the Hilbert-space inner product. -/
 theorem exists_inner_representation (B : E →ₗ[ℂ] H)
-    (hB : Function.Injective B) (F : E →ₗ[ℂ] ℂ) {C : ℝ}
-    (hbound : ∀ x : E, ‖F x‖ ≤ C * ‖B x‖) :
-    ∃ q : H, ∀ x : E, F x = @inner ℂ H _ q (B x) := by
-  classical
-  let e : E ≃ₗ[ℂ] LinearMap.range B := LinearEquiv.ofInjective B hB
-  let f : LinearMap.range B →ₗ[ℂ] ℂ := F.comp e.symm.toLinearMap
-  have he (z : LinearMap.range B) : B (e.symm z) = (z : H) := by
-    change ((e (e.symm z) : LinearMap.range B) : H) = (z : H)
-    rw [e.apply_symm_apply]
-  have hf : ∀ z : LinearMap.range B, ‖f z‖ ≤ C * ‖z‖ := by
-    intro z
-    change ‖F (e.symm z)‖ ≤ C * ‖(z : H)‖
-    simpa only [he] using hbound (e.symm z)
-  let fc : LinearMap.range B →L[ℂ] ℂ := f.mkContinuous C hf
-  obtain ⟨G, hG, _⟩ := exists_extension_norm_eq (LinearMap.range B) fc
+    (hB : Function.Injective B) (F : E →ₗ[ℂ] ℂ) {C}
+    (hbound : ∀ x, ‖F x‖ ≤ C * ‖B x‖) :
+    ∃ q, ∀ x, F x = @inner ℂ H _ q (B x) := by
+  let e : E ≃ₗ[ℂ] range B := LinearEquiv.ofInjective B hB
+  let f : range B →ₗ[ℂ] ℂ := F.comp e.symm.toLinearMap
+  let fc : range B →L[ℂ] ℂ := f.mkContinuous C (show ∀ z, ‖f z‖ ≤ C * ‖z‖ by
+      intro z
+      change ‖F (e.symm z)‖ ≤ C * ‖(z : H)‖
+      simpa [(fun z ↦ show B (e.symm z) = (z : H) by
+          change ((e (e.symm z) : range B) : H) = (z : H)
+          rw [e.apply_symm_apply])] using hbound (e.symm z))
+  obtain ⟨G, hG, _⟩ := exists_extension_norm_eq (range B) fc
   refine ⟨(InnerProductSpace.toDual ℂ H).symm G, ?_⟩
   intro x
   rw [InnerProductSpace.toDual_symm_apply]
   calc
     F x = fc (e x) := by simp [fc, f]
-    _ = G ((e x : LinearMap.range B) : H) := (hG (e x)).symm
+    _ = G ((e x : range B) : H) := (hG (e x)).symm
     _ = G (B x) := rfl
 
 end NavierStokesR3.HilbertFunctionalExtension

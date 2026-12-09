@@ -66,42 +66,34 @@ def futurePressure : C(Icc (0 : ℝ) (D.T-τ),CylinderL2 P ℝ) :=
   (G.tail τ hτ.le hτT).pressurePath (forwardInitial τ hτ hτT B G)
 
 theorem pastVelocity_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (pastVelocity τ hτ hτT B G)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (pastVelocity τ hτ hτT B G)) :=
   B.velocityPath_orbit (G.initial τ hτ hτT.le)
 
 theorem futureVelocity_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (futureVelocity τ hτ hτT B G)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (futureVelocity τ hτ hτT B G)) :=
   (G.tail τ hτ.le hτT).velocityPath_orbit (forwardInitial τ hτ hτT B G)
 
 theorem pastDerivative_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (pastDerivative τ hτ hτT B G)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (pastDerivative τ hτ hτT B G)) :=
   B.derivativePath_orbit (G.initial τ hτ hτT.le)
 
 theorem futureDerivative_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (futureDerivative τ hτ hτT B G)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (futureDerivative τ hτ hτT B G)) :=
   (G.tail τ hτ.le hτT).derivativePath_orbit (forwardInitial τ hτ hτT B G)
 
 theorem pastPressure_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (pastPressure τ hτ hτT B G)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (pastPressure τ hτ hτT B G)) :=
   B.pressurePath_orbit (G.initial τ hτ hτT.le)
 
 theorem futurePressure_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (futurePressure τ hτ hτT B G)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (futurePressure τ hτ hτT B G)) :=
   (G.tail τ hτ.le hτT).pressurePath_orbit (forwardInitial τ hτ hτT B G)
 
 /-- The actual forward velocity starts from the actual history velocity. -/
 theorem velocity_match : pastVelocity τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩ =
-    futureVelocity τ hτ hτT B G ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ := by
+    futureVelocity τ hτ hτT B G ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ := by
   let th : Icc (0 : ℝ) (D.initial τ hτ hτT.le).T := ⟨τ,hτ.le,le_rfl⟩
   let tf : Icc (0 : ℝ) (D.tail τ hτ.le hτT).T := ⟨0,le_rfl,(D.tail τ hτ.le hτT).T_pos.le⟩
-  have hQ : (D.initial τ hτ hτT.le).frame.field th = (D.tail τ hτ.le hτT).frame.field tf := by
-    apply BoundedContinuousFunction.ext
-    intro x
-    apply ContinuousLinearMap.ext
-    intro v
-    change D.F.field ⟨τ,hτ.le,hτT.le⟩ x (D.R v : Space) =
-      D.F.field ⟨τ+0,by linarith,by linarith⟩ x (D.R v : Space)
-    simp only [add_zero]
   change fullOperatorMap P ((D.initial τ hτ hτT.le).frame.field th)
     (B.coordinatePath (G.initial τ hτ hτT.le) th) =
       fullOperatorMap P ((D.tail τ hτ.le hτT).frame.field tf)
@@ -111,8 +103,15 @@ theorem velocity_match : pastVelocity τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩ =
           (D.tail τ hτ.le hτT).frameLower_pos (D.tail τ hτ.le hτT).frame_lower
           (G.tail τ hτ.le hτT).path (forwardInitial τ hτ hτT B G).value tf :
             Supported P U D.support D.support_measurable) : CylinderL2 P U)
-  dsimp only [tf]
-  erw [EulerSourceCylinderEquation.coordinates_initial,hQ]
+  dsimp [tf]
+  erw [EulerSourceCylinderEquation.coordinates_initial,(show (D.initial τ hτ hτT.le).frame.field th = (D.tail τ hτ.le hτT).frame.field tf by
+      apply BoundedContinuousFunction.ext
+      intro x
+      apply ContinuousLinearMap.ext
+      intro v
+      change D.F.field ⟨τ,hτ.le,hτT.le⟩ x (D.R v : Space) =
+        D.F.field ⟨τ+0,by linarith,by linarith⟩ x (D.R v : Space)
+      simp [add_zero])]
   rfl
 
 end EulerTransversePacketJoin

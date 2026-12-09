@@ -44,27 +44,26 @@ local instance instNormedSpaceRealContinuousMapElemIccOfNatSubtypeAEEqFunLiftDom
 def spatialEmbeddingPath : C(Icc (0 : ℝ) T,L2) →L[ℝ] C(Icc (0 : ℝ) T,LiftL2 P) :=
   (embedding (V := Space) P).compLeftContinuous ℝ (Icc (0 : ℝ) T)
 
-@[simp] theorem spatialEmbeddingPath_apply (p : C(Icc (0 : ℝ) T,L2))
-    (t : Icc (0 : ℝ) T) : spatialEmbeddingPath P T p t = embedding P (p t) := rfl
+@[simp] theorem spatialEmbeddingPath_apply p
+    t : spatialEmbeddingPath P T p t = embedding P (p t) := rfl
 
-theorem spatialEmbeddingPath_translation (p : C(Icc (0 : ℝ) T,L2)) (a : LiftTangent) :
+theorem spatialEmbeddingPath_translation p a :
     pathTranslate P a (spatialEmbeddingPath P T p) =
       spatialEmbeddingPath P T (pathTranslation T a.1 p) := by
   apply ContinuousMap.ext
   intro t
   exact EulerCylinderSpatialMean.embedding_translate P a (p t)
 
-theorem spatialEmbeddingPath_orbit (p : C(Icc (0 : ℝ) T,L2))
-    (hp : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a p)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (spatialEmbeddingPath P T p)) := by
-  have h := (spatialEmbeddingPath P T).contDiff.comp
-    (hp.comp (contDiff_fst : ContDiff ℝ ∞ (Prod.fst : LiftTangent → Space)))
-  simpa only [Function.comp_def,spatialEmbeddingPath_translation] using h
+theorem spatialEmbeddingPath_orbit p
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslation T a p)) :
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (spatialEmbeddingPath P T p)) := by
+  simpa [Function.comp_def,spatialEmbeddingPath_translation] using ((spatialEmbeddingPath P T).contDiff.comp
+      (hp.comp (contDiff_fst : ContDiff ℝ ∞ (Prod.fst : LiftTangent → Space))))
 
-theorem spatialEmbeddingPath_time (hT : 0 ≤ T) (p q : C(Icc (0 : ℝ) T,L2))
-    (h : ∀ t : Icc (0 : ℝ) T,
+theorem spatialEmbeddingPath_time hT (p q : C(Icc (0 : ℝ) T,L2))
+    (h : ∀ t,
       HasDerivWithinAt (extendPath T hT p) (q t) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     HasDerivWithinAt (extendPath T hT (spatialEmbeddingPath P T p))
       (spatialEmbeddingPath P T q t) (Icc (0 : ℝ) T) t :=
   (embedding (V := Space) P).hasFDerivAt.comp_hasDerivWithinAt (t : ℝ) (h t)
@@ -80,12 +79,11 @@ def toCylinderField : Field P D.T raw :=
     (fun t z => (G.slices t).field z.1)
     (fun t => (G.slices t).smooth.continuous.comp continuous_fst)
     (fun t => by
-      have hg : (G.path t : Space → Space) =ᵐ[volume] (G.slices t).field := by
-        rw [G.path_eq]
-        exact (G.slices t).toLp_ae
       filter_upwards [lift_ae P (G.path t),
         (Measure.quasiMeasurePreserving_fst (μ := (volume : Measure Space))
-          (ν := (volume : Measure (AddCircle P)))).ae hg] with z hl hz
+          (ν := (volume : Measure (AddCircle P)))).ae (show (G.path t : Space → Space) =ᵐ[volume] (G.slices t).field by
+              rw [G.path_eq]
+              exact (G.slices t).toLp_ae)] with z hl hz
       exact hl.trans hz)
     G.raw_eq
 

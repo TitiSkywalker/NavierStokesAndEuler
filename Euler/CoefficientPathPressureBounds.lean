@@ -36,21 +36,6 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable (P : ℝ) [Fact (0 < P)]
 
-omit [Fact (0 < P)] in
-theorem boundLevel_le_block_zero {s : ℕ} {A : SmoothCoefficient P}
-    (J : CoefficientJet P standardDirection s A) (q r : ℕ) (hr : r ≤ q) :
-    boundLevel P J r ≤ EulerH6Pressure.coefficientBlock P J q 0 := by
-  let S := ∑ k ∈ range (q+1),boundLevel P J k
-  have hsum : boundLevel P J r ≤ S := by
-    exact single_le_sum (f := fun k => boundLevel P J k)
-      (fun k _ => boundLevel_nonneg (n := k) J)
-      (show r ∈ range (q+1) from mem_range.mpr (by omega))
-  have hnon : 0 ≤ S := sum_nonneg (fun k _ => boundLevel_nonneg J)
-  have hpow : (1 : ℝ) ≤ (2 : ℝ)^q := one_le_pow₀ (by norm_num)
-  have hh : S ≤ (2 : ℝ)^q*S := by
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right hpow hnon
-  simpa only [EulerH6Pressure.coefficientBlock,Nat.zero_add,S] using hsum.trans hh
-
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
   (A : C(K,Space →ᵇ Space →L[ℝ] Space))
   (hA : ContDiff ℝ ∞ (translateCoefficientPath A))
@@ -59,14 +44,19 @@ variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
 include hRc hC hb
 
-theorem coefficientJet_base_bound (s q r : ℕ) (hr : r ≤ q) (t : K) :
+theorem coefficientJet_base_bound s q r (hr : r ≤ q) t :
     boundLevel P (coefficientJet P A hA s t) r ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C := by
-  have hh := (boundLevel_le_block_zero P (coefficientJet P A hA s t) q r hr).trans
-    (coefficientJet_block_bound P A hA s q Rc C hRc hC hb 0 t)
-  simpa only [majorant,Nat.zero_add,pow_zero,Nat.factorial_zero,Nat.cast_one,one_pow,mul_one] using hh
+  simpa [majorant,Nat.zero_add,pow_zero,Nat.factorial_zero,Nat.cast_one,one_pow,mul_one] using (((fun {s : ℕ} {A : SmoothCoefficient P}
+      (J : CoefficientJet P standardDirection s A) ↦ show boundLevel P J r ≤ EulerH6Pressure.coefficientBlock P J q 0 by
+         let S := ∑ k ∈ range (q+1),boundLevel P J k
+         simpa [EulerH6Pressure.coefficientBlock,Nat.zero_add,S] using (show boundLevel P J r ≤ S by
+             exact single_le_sum (f := fun k => boundLevel P J k)
+               (fun k _ => boundLevel_nonneg (n := k) J)
+               (show r ∈ range (q+1) from mem_range.2 (by omega))).trans (show S ≤ (2 : ℝ)^q*S by simpa [one_mul] using mul_le_mul_of_nonneg_right (one_le_pow₀ (by norm_num) : (1 : ℝ) ≤ (2 : ℝ)^q) (sum_nonneg (fun k _ => boundLevel_nonneg J) : 0 ≤ S))) (coefficientJet P A hA s t)).trans
+       (coefficientJet_block_bound P A hA s q Rc C hRc hC hb 0 t))
 
-theorem coefficientJet_restrictedPressure_bound (s q b : ℕ) (hq : q ≤ s) (hqb : q ≤ b)
-    (c : ℝ) (hc : 0 < c) (t : K) :
+theorem coefficientJet_restrictedPressure_bound s q b hq (hqb : q ≤ b)
+    c (hc : 0 < c) t :
     (EulerH6Pressure.CoefficientJet.restrict (coefficientJet P A hA s t) q hq).pressureConstant c ≤
       pressureCost c (sobolevCoefficientAmplitude (Fin 4) b Rc C) q := by
   apply TreeBound.pressureConstant_le _ c hc (sobolevCoefficientAmplitude_nonneg b Rc C hRc hC)

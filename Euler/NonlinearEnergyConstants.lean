@@ -42,7 +42,7 @@ def energyConstant (g0 g1 k B M B0 B1 A0 A2 c : ℝ) : ℝ :=
     k*quadraticCoefficient period B M A2 c+k*lossCoefficient period M c
 
 /-- The three actual nonlinear forcing coefficients are nonnegative under their genuine norm budgets. -/
-theorem coefficients_nonneg (B M B0 B1 A0 A2 c : ℝ)
+theorem coefficients_nonneg B M B0 B1 A0 A2 c
     (hB : 0 ≤ B) (hM : 0 ≤ M) (hB0 : 0 ≤ B0) (hB1 : 0 ≤ B1) (hA0 : 0 ≤ A0) (hA2 : 0 ≤ A2) (hc : 0 < c) :
     0 ≤ linearCoefficient period B M B0 B1 A0 A2 c ∧
       0 ≤ quadraticCoefficient period B M A2 c ∧ 0 ≤ lossCoefficient period M c := by
@@ -54,10 +54,10 @@ theorem coefficients_nonneg (B M B0 B1 A0 A2 c : ℝ)
   unfold linearCoefficient quadraticCoefficient lossCoefficient
   constructor
   · positivity
-  constructor <;> positivity
+  · constructor <;> positivity
 
 /-- The actual combined energy constant is strictly positive. -/
-theorem energyConstant_pos (g0 g1 k B M B0 B1 A0 A2 c : ℝ)
+theorem energyConstant_pos g0 g1 k B M B0 B1 A0 A2 c
     (hg0 : 0 ≤ g0) (hg1 : 0 ≤ g1) (hk : 0 ≤ k) (hB : 0 ≤ B) (hM : 0 ≤ M)
     (hB0 : 0 ≤ B0) (hB1 : 0 ≤ B1) (hA0 : 0 ≤ A0) (hA2 : 0 ≤ A2) (hc : 0 < c) :
     0 < energyConstant period g0 g1 k B M B0 B1 A0 A2 c := by

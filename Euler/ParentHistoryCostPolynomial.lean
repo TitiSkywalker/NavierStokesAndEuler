@@ -50,26 +50,17 @@ def labelHistoryPolynomial : Polynomial ℝ :=
   let g := (4*ci^2*f^2*v+2*ci*v)*x+2*ci*f*y
   x*(2*(X+4*ci*f*v))*s+f*(4*g*s+(2*(X+4*ci*f*v))*sd)
 
-theorem labelHistoryPolynomial_eval (P : ℝ) :
-    labelHistoryPolynomial.eval P =
-      parentDifferenceEnvelope P (frameAmplitude P) (gradientAmplitude P)
-        (27*(frameAmplitude P)^2*gradientAmplitude P) (1024+4*P) := by
-  simp [labelHistoryPolynomial,parentDifferenceEnvelope,differenceEnvelope,
-    slopeDifferenceEnvelope,slopeEnvelope,generatorDifferenceEnvelope,endpointDifferenceCost,
-    gramInverseEnvelope,transportEnvelope,frameAmplitude,gradientAmplitude]
-
 def labelHistoryConstant : ℝ := coefficientCost labelHistoryPolynomial
 def labelHistoryPower : ℕ := labelHistoryPolynomial.natDegree
 
 theorem labelHistoryConstant_pos : 0 < labelHistoryConstant := coefficientCost_pos _
 
-theorem labelHistoryEnvelope_power (K Ti : ℝ) (hK : 0 ≤ K) (hTi : 0 ≤ Ti) :
+theorem labelHistoryEnvelope_power K Ti (hK : 0 ≤ K) (hTi : 0 ≤ Ti) :
     labelHistoryEnvelope K Ti ≤ labelHistoryConstant*(1+K+Ti)^labelHistoryPower := by
   let P := 1+K+Ti
   have hP : 1 ≤ P := by dsimp [P]; linarith
   have hP0 : 0 ≤ P := zero_le_one.trans hP
   have hKP : K ≤ P := by dsimp [P]; linarith
-  have hTiP : Ti ≤ P := by dsimp [P]; linarith
   have hE := embeddingCost_nonneg
   have hF0 := frameAmplitude_nonneg K
   have hV0 := gradientAmplitude_nonneg K
@@ -77,17 +68,17 @@ theorem labelHistoryEnvelope_power (K Ti : ℝ) (hK : 0 ≤ K) (hTi : 0 ≤ Ti) 
     unfold gradientAmplitude
     gcongr
   have hF : frameAmplitude K ≤ frameAmplitude P := add_le_add (le_refl (1 : ℝ)) hV
-  have hH : 27*(frameAmplitude K)^2*gradientAmplitude K ≤
-      27*(frameAmplitude P)^2*gradientAmplitude P := by gcongr
-  have hR : coefficientRadius K ≤ 1024+4*P := by
-    unfold coefficientRadius
-    apply max_le
-    · linarith
-    · linarith
-  have he : labelHistoryEnvelope K Ti ≤ labelHistoryPolynomial.eval P := by
-    rw [labelHistoryPolynomial_eval]
-    exact parentDifferenceEnvelope_mono hTi hF0 hV0 (by positivity)
-      (coefficientRadius_nonneg K) hTiP hF hV hH hR
-  exact he.trans ((le_abs_self _).trans (eval_bound labelHistoryPolynomial P hP))
+  exact (show labelHistoryEnvelope K Ti ≤ labelHistoryPolynomial.eval P by
+      rw [(fun P ↦ show labelHistoryPolynomial.eval P =
+          parentDifferenceEnvelope P (frameAmplitude P) (gradientAmplitude P)
+            (27*(frameAmplitude P)^2*gradientAmplitude P) (1024+4*P) by
+          simp [labelHistoryPolynomial,parentDifferenceEnvelope,differenceEnvelope,
+            slopeDifferenceEnvelope,slopeEnvelope,generatorDifferenceEnvelope,endpointDifferenceCost,
+            gramInverseEnvelope,transportEnvelope,frameAmplitude,gradientAmplitude])]
+      exact parentDifferenceEnvelope_mono hTi hF0 hV0 (by positivity)
+        (coefficientRadius_nonneg K) (show Ti ≤ P by dsimp [P]; linarith) hF hV (by gcongr : 27*(frameAmplitude K)^2*gradientAmplitude K ≤
+      27*(frameAmplitude P)^2*gradientAmplitude P) (show coefficientRadius K ≤ 1024+4*P by
+            unfold coefficientRadius
+            apply max_le <;> linarith)).trans ((le_abs_self _).trans (eval_bound labelHistoryPolynomial P hP))
 
 end EulerParentHistoryCost

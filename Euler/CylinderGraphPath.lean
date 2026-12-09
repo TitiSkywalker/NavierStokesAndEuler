@@ -39,12 +39,12 @@ variable (P : ℝ) [Fact (0 < P)]
 def graphPathValue (t : K) : Lp Vector3 2 (volume : Measure Vector3) :=
   graphRealization P (f t) (hf t) (u t) (v t) (hu t) (hv t) θ hθ
 
-theorem graphPathValue_ae (t : K) :
+theorem graphPathValue_ae t :
     (graphPathValue P u v f hf hu hv θ hθ t : Vector3 → Vector3) =ᵐ[volume]
       fun x => f t (x,θ x) :=
   graphRealization_ae P (f t) (hf t) (u t) (v t) (hu t) (hv t) θ hθ
 
-theorem graphPathValue_sub_norm_sq_le (t s : K) :
+theorem graphPathValue_sub_norm_sq_le t s :
     ‖graphPathValue P u v f hf hu hv θ hθ t-
       graphPathValue P u v f hf hu hv θ hθ s‖^2 ≤
       (2/P)*‖u t-u s‖^2+(2*P)*‖v t-v s‖^2 := by
@@ -64,21 +64,18 @@ theorem graphPathValue_sub_norm_sq_le (t s : K) :
 
 theorem graphPathValue_continuous :
     Continuous (graphPathValue P u v f hf hu hv θ hθ) := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro t
   rw [ContinuousAt,tendsto_iff_norm_sub_tendsto_zero]
-  have hlim : Tendsto (fun s => (2/P)*‖u s-u t‖^2+(2*P)*‖v s-v t‖^2)
-      (𝓝 t) (𝓝 (0 : ℝ)) := by
-    simpa only [sub_self,norm_zero,zero_pow (by norm_num : (2 : ℕ) ≠ 0),
-      mul_zero,add_zero] using
-      ((((u.continuous.tendsto t).sub_const (u t)).norm.pow 2).const_mul (2/P)).add
-        ((((v.continuous.tendsto t).sub_const (v t)).norm.pow 2).const_mul (2*P))
-  have hsq := squeeze_zero
-    (fun s => sq_nonneg ‖graphPathValue P u v f hf hu hv θ hθ s-
-      graphPathValue P u v f hf hu hv θ hθ t‖)
-    (fun s => graphPathValue_sub_norm_sq_le P u v f hf hu hv θ hθ s t) hlim
-  have hr := Real.continuous_sqrt.continuousAt.tendsto.comp hsq
-  simpa only [Function.comp_def,Real.sqrt_sq_eq_abs,abs_norm,Real.sqrt_zero] using hr
+  simpa [Function.comp_def,Real.sqrt_sq_eq_abs,abs_norm,Real.sqrt_zero] using (Real.continuous_sqrt.continuousAt.tendsto.comp (squeeze_zero
+      (fun s => sq_nonneg ‖graphPathValue P u v f hf hu hv θ hθ s-
+        graphPathValue P u v f hf hu hv θ hθ t‖)
+      (graphPathValue_sub_norm_sq_le P u v f hf hu hv θ hθ · t) (show Tendsto (fun s => (2/P)*‖u s-u t‖^2+(2*P)*‖v s-v t‖^2)
+        (𝓝 t) (𝓝 (0 : ℝ)) by
+          simpa [sub_self,norm_zero,zero_pow (by norm_num : (2 : ℕ) ≠ 0),
+            mul_zero,add_zero] using
+            ((((u.continuous.tendsto t).sub_const (u t)).norm.pow 2).const_mul (2/P)).add
+              ((((v.continuous.tendsto t).sub_const (v t)).norm.pow 2).const_mul (2*P)))))
 
 /-- The continuous spatial L² path is constructed from the actual cylinder
 path and its actual angular derivative. -/

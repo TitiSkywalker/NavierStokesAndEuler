@@ -47,7 +47,7 @@ variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
 
 include NB W LM WM BC hRc hcost hα hgrowth hprimaryBudget hprimaryMean hprimaryTangent
 
-theorem joinedPacket_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem joinedPacket_normalized_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     ((joinedPacketPullbackField P M D hTime τ hτ hτT B primary hprimary N k⁻¹).smul k).WordBound
       6 (4*L.R) (BC.multiplierCost*(fixedVelocityGradeCost L.R S.H0 1+
@@ -55,14 +55,10 @@ theorem joinedPacket_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4
   let a := joinedSourceProfiles P M D τ hτ hτT B primary
   let G : ∀ i, i ≤ N → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
     fun i _ => joinedSourceProfileWitness P M D hTime τ hτ hτT B primary hprimary i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => joinedSource_profile_budgets P M D hTime τ hτ hτT B L NB W LM WM BC
-      hRc hcost S α hα hgrowth primary hprimary hprimaryBudget hprimaryMean hprimaryTangent i hi
-  have h := ProfileRegularity.normalizedVelocity_bound M.T_pos G hG L.radius_bounds.1
-    (profiles_zero _ _) hN BC hRc k hk hbase
-  exact h.of_raw_eq _ (fun _ _ _ => rfl)
+  exact (ProfileRegularity.normalizedVelocity_bound M.T_pos G (fun i _ hi => joinedSource_profile_budgets P M D hTime τ hτ hτT B L NB W LM WM BC hRc hcost S α hα hgrowth primary hprimary hprimaryBudget hprimaryMean hprimaryTangent i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) L.radius_bounds.1
+      (profiles_zero _ _) hN BC hRc k hk hbase).of_raw_eq _ (fun _ _ _ => rfl)
 
-theorem joinedPacket_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem joinedPacket_normal_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (((joinedPacketPullbackField P M D hTime τ hτ hτT B primary hprimary N k⁻¹).smul k).map
       (normalComponentMap D.m₀)).WordBound 6 (4*L.R)
@@ -70,22 +66,16 @@ theorem joinedPacket_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤
   let a := joinedSourceProfiles P M D τ hτ hτT B primary
   let G : ∀ i, i ≤ N → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
     fun i _ => joinedSourceProfileWitness P M D hTime τ hτ hτT B primary hprimary i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => joinedSource_profile_budgets P M D hTime τ hτ hτT B L NB W LM WM BC
-      hRc hcost S α hα hgrowth primary hprimary hprimaryBudget hprimaryMean hprimaryTangent i hi
-  have hb : (a 1).mean=0 := by
-    simpa only [a,joinedSourceProfiles,profiles_one] using hprimaryMean
-  have ht : ∀ (t : Icc (0 : ℝ) M.T) x θ,
-      inner ℝ D.m₀ ((joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(x,θ))
-        ((a 1).high (t,(x,θ))))=0 := by
-    intro t x θ
-    have h := hprimaryTangent t x θ
-    change inner ℝ ((D.FInv.field (D.clamp t) x).adjoint D.m₀) (primary.high (t,(x,θ)))=0 at h
-    rw [ContinuousLinearMap.adjoint_inner_left] at h
-    change inner ℝ D.m₀ (D.FInv.field (D.clamp t) x ((a 1).high (t,(x,θ))))=0
-    simpa only [a,joinedSourceProfiles,profiles_one] using h
-  have h := ProfileRegularity.normalizedNormal_bound M.T_pos G hG L.radius_bounds.1
-    (profiles_zero _ _) hb hN BC hRc D.m₀ D.m₀_unit.le ht k hk hbase
-  exact h.of_raw_eq _ (fun _ _ _ => rfl)
+  exact (ProfileRegularity.normalizedNormal_bound M.T_pos G (fun i _ hi => joinedSource_profile_budgets P M D hTime τ hτ hτT B L NB W LM WM BC
+        hRc hcost S α hα hgrowth primary hprimary hprimaryBudget hprimaryMean hprimaryTangent i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) L.radius_bounds.1
+      (profiles_zero _ _) (show (a 1).mean=0 by simpa [a,joinedSourceProfiles,profiles_one] using hprimaryMean) hN BC hRc D.m₀ D.m₀_unit.le (show ∀ (t : Icc (0 : ℝ) M.T) x θ,
+        inner ℝ D.m₀ ((joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(x,θ))
+          ((a 1).high (t,(x,θ))))=0 by
+          intro t x θ
+          have h := hprimaryTangent t x θ
+          change inner ℝ ((D.FInv.field (D.clamp t) x).adjoint D.m₀) (primary.high (t,(x,θ)))=0 at h
+          rw [ContinuousLinearMap.adjoint_inner_left] at h
+          change inner ℝ D.m₀ (D.FInv.field (D.clamp t) x ((a 1).high (t,(x,θ))))=0
+          simpa [a,joinedSourceProfiles,profiles_one] using h) k hk hbase).of_raw_eq _ (fun _ _ _ => rfl)
 
 end EulerPacketCylinderField

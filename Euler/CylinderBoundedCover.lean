@@ -10,6 +10,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Euler.SobolevJointEvaluation
+open EulerSobolevPointEvaluation
 
 @[expose] public section
 
@@ -35,32 +36,32 @@ local instance : NormedSpace ℝ (LiftTangent →ᵇ Space) := inferInstance
 
 def cover (u : SobolevSpace P 3) : LiftTangent →ᵇ Space :=
   BoundedContinuousFunction.ofNormedAddCommGroup
-    (fun x => EulerSobolevPointEvaluation.pointEvaluation P (coveringMap P x) u)
-    ((EulerSobolevPointEvaluation.representative_continuous P u).comp
+    (fun x => pointEvaluation P (coveringMap P x) u)
+    ((representative_continuous P u).comp
       (coveringMap_isOpenQuotient P).continuous)
     (sobolevEmbeddingConstant P 3 * ‖u‖)
-    (fun x => EulerSobolevPointEvaluation.representative_bound P u (coveringMap P x))
+    (fun x => representative_bound P u (coveringMap P x))
 
-@[simp] theorem cover_apply (u : SobolevSpace P 3) (x : LiftTangent) :
-    cover P u x = EulerSobolevPointEvaluation.pointEvaluation P (coveringMap P x) u := rfl
+@[simp] theorem cover_apply u x :
+    cover P u x = pointEvaluation P (coveringMap P x) u := rfl
 
-theorem cover_norm_le (u : SobolevSpace P 3) :
+theorem cover_norm_le u :
     ‖cover P u‖ ≤ sobolevEmbeddingConstant P 3 * ‖u‖ := by
   apply (BoundedContinuousFunction.norm_le
     (mul_nonneg (sobolevEmbeddingConstant_nonneg P 3) (norm_nonneg u))).2
   intro x
-  exact EulerSobolevPointEvaluation.representative_bound P u (coveringMap P x)
+  exact representative_bound P u (coveringMap P x)
 
 def coverLinear : SobolevSpace P 3 →ₗ[ℝ] (LiftTangent →ᵇ Space) where
   toFun := cover P
   map_add' u v := by
     apply BoundedContinuousFunction.ext
     intro x
-    exact (EulerSobolevPointEvaluation.pointEvaluation P (coveringMap P x)).map_add u v
+    exact (pointEvaluation P (coveringMap P x)).map_add u v
   map_smul' c u := by
     apply BoundedContinuousFunction.ext
     intro x
-    exact (EulerSobolevPointEvaluation.pointEvaluation P (coveringMap P x)).map_smul c u
+    exact (pointEvaluation P (coveringMap P x)).map_smul c u
 
 def coverMap : SobolevSpace P 3 →L[ℝ] (LiftTangent →ᵇ Space) where
   toLinearMap := coverLinear P
@@ -78,53 +79,50 @@ def coverPathMap : C(K, SobolevSpace P 3) →L[ℝ] C(K, LiftTangent →ᵇ Spac
   (coverMap P).compLeftContinuous ℝ K
 
 def coverPath (p : C(K, LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
     C(K, LiftTangent →ᵇ Space) := coverPathMap P (sobolevPath P 3 p hp)
 
 @[simp] theorem coverPath_apply (p : C(K, LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-    (t : K) (x : LiftTangent) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+    t x :
     coverPath P p hp t x = pointField P p hp t (coveringMap P x) := rfl
 
 def coverOrbit (p : C(K, LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
     (a : LiftTangent) : C(K, LiftTangent →ᵇ Space) :=
   coverPathMap P (sobolevOrbit P 3 p hp a)
 
 theorem coverOrbit_contDiff (p : C(K, LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
     ContDiff ℝ ∞ (coverOrbit P p hp) :=
-  (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+  (contDiff (𝕜 := ℝ) (n := ∞)
     (E := C(K, SobolevSpace P 3)) (F := C(K, LiftTangent →ᵇ Space))
     (coverPathMap (K := K) P)).comp (sobolevOrbit_contDiff P 3 p hp)
 
 theorem coverOrbit_apply (p : C(K, LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-    (a : LiftTangent) (t : K) (x : LiftTangent) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+    a t x :
     coverOrbit P p hp a t x = coverPath P p hp t (x+a) := by
-  have hc : Continuous (pointField P p hp t) :=
-    EulerSobolevPointEvaluation.representative_continuous P (sobolevPath P 3 p hp t)
-  have he := EulerSobolevPointEvaluation.pointEvaluation_eq P (coveringMap P x)
-    (sobolevOrbit P 3 p hp a t)
-    (fun y => pointField P p hp t (y + coveringMap P a))
-    (hc.comp (continuous_id.add continuous_const))
-    (by
-      rw [sobolevOrbit_value]
-      exact (translate_ae P a (p t)).trans
-        ((measurePreserving_translation P (coveringMap P a)).quasiMeasurePreserving.ae
-          (pointField_ae P p hp t)))
-  change EulerSobolevPointEvaluation.pointEvaluation P (coveringMap P x)
+  change pointEvaluation P (coveringMap P x)
     (sobolevOrbit P 3 p hp a t) = pointField P p hp t (coveringMap P (x+a))
-  rw [coveringMap_add]
-  exact he
+  simp only [coveringMap_add]
+  exact (pointEvaluation_eq P (coveringMap P x)
+      (sobolevOrbit P 3 p hp a t)
+      (fun y => pointField P p hp t (y + coveringMap P a))
+      ((representative_continuous P (sobolevPath P 3 p hp t) : Continuous (pointField P p hp t)).comp (continuous_id.add continuous_const))
+      (by
+        rw [sobolevOrbit_value]
+        exact (translate_ae P a (p t)).trans
+          ((measurePreserving_translation P (coveringMap P a)).quasiMeasurePreserving.ae
+            (pointField_ae P p hp t))))
 
 @[simp] theorem coverOrbit_zero (p : C(K, LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
     coverOrbit P p hp 0 = coverPath P p hp := by
   apply ContinuousMap.ext
   intro t
   apply BoundedContinuousFunction.ext
   intro x
-  simpa only [add_zero] using coverOrbit_apply P p hp 0 t x
+  simpa [add_zero] using coverOrbit_apply P p hp 0 t x
 
 end EulerCylinderBoundedCover

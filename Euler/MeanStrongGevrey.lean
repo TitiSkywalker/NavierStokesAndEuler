@@ -31,12 +31,10 @@ namespace EulerMeanStrongGevrey
 open EulerGevrey
 
 /-- Enlarging the integer shift preserves a factorial bound when the radius is at least one. -/
-theorem majorant_shift_mono (R : ℝ) (hR : 1 ≤ R) (d n : ℕ) :
+theorem majorant_shift_mono R (hR : 1 ≤ R) d n :
     majorant R d n ≤ majorant R (d+1) n := by
   have hR0 : 0 ≤ R := zero_le_one.trans hR
-  have h : majorant R d n ≤ R*majorant R d n := by
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right hR (majorant_nonneg R hR0 d n)
-  exact h.trans (majorant_shift_le R hR0 d n)
+  exact (show majorant R d n ≤ R*majorant R d n by simpa [one_mul] using mul_le_mul_of_nonneg_right hR (majorant_nonneg R hR0 d n)).trans (majorant_shift_le R hR0 d n)
 
 end EulerMeanStrongGevrey
 
@@ -56,31 +54,29 @@ variable {T : ℝ} {hT : 0 ≤ T}
 /-- The genuine acceleration is spatially smooth once the solved coordinate
 velocity and prescribed coefficients and forcing are. -/
 theorem acceleration_orbit_contDiff
-    (c : ℝ) (hc : 0 < c)
+    c (hc : 0 < c)
     (hLower : ∀ t v, c*‖v‖^2 ≤ ‖solenoidalFrame T F t v‖^2)
-    (hF : ContDiff ℝ ∞ (fun a : Space => translatePath T a F))
-    (hF₁ : ContDiff ℝ ∞ (fun a : Space => translatePath T a F₁))
-    (hv : ContDiff ℝ ∞ (fun a : Space => timeSolenoidalTranslation T a s.velocityLp))
-    (hf : ContDiff ℝ ∞ (fun a : Space => timeTranslation T a f)) :
-    ContDiff ℝ ∞ (fun a : Space => timeSolenoidalTranslation T a s.acceleration) := by
-  have heq := congrArg (fun v : TimeLp T solenoidalSpace =>
-    fun a : Space => timeSolenoidalTranslation T a v) (s.acceleration_eq_meanAcceleration c hc hLower)
-  exact Eq.mpr (congrArg (fun g : Space → TimeLp T solenoidalSpace => ContDiff ℝ ∞ g) heq)
+    (hF : ContDiff ℝ ∞ (fun a => translatePath T a F))
+    (hF₁ : ContDiff ℝ ∞ (fun a => translatePath T a F₁))
+    (hv : ContDiff ℝ ∞ (fun a => timeSolenoidalTranslation T a s.velocityLp))
+    (hf : ContDiff ℝ ∞ (fun a => timeTranslation T a f)) :
+    ContDiff ℝ ∞ (fun a => timeSolenoidalTranslation T a s.acceleration) := Eq.mpr (congrArg (fun g : Space → TimeLp T solenoidalSpace => ContDiff ℝ ∞ g) (congrArg (fun v : TimeLp T solenoidalSpace =>
+      fun a : Space => timeSolenoidalTranslation T a v) (s.acceleration_eq_meanAcceleration c hc hLower)))
     (meanAcceleration_translation_contDiff T hT F F₁ c hc hLower s.velocityLp f hF hF₁ hv hf)
 
 variable (c : ℝ) (hc : 0 < c)
   (hLower : ∀ t v, c*‖v‖^2 ≤ ‖solenoidalFrame T F t v‖^2)
-  (hF : ContDiff ℝ ∞ (fun a : Space => translatePath T a F))
-  (hF₁ : ContDiff ℝ ∞ (fun a : Space => translatePath T a F₁))
-  (hv : ContDiff ℝ ∞ (fun a : Space => timeSolenoidalTranslation T a s.velocityLp))
-  (hf : ContDiff ℝ ∞ (fun a : Space => timeTranslation T a f))
+  (hF : ContDiff ℝ ∞ (fun a => translatePath T a F))
+  (hF₁ : ContDiff ℝ ∞ (fun a => translatePath T a F₁))
+  (hv : ContDiff ℝ ∞ (fun a => timeSolenoidalTranslation T a s.velocityLp))
+  (hf : ContDiff ℝ ∞ (fun a => timeTranslation T a f))
   (Rc R CF CF₁ Cf : ℝ) (hRc : 0 ≤ Rc) (hR : 1 ≤ R) (hRcR : Rc ≤ R)
   (hCF : 0 ≤ CF) (hCF₁ : 0 ≤ CF₁) (hCf : 0 ≤ Cf)
   (hstrong : 2*gramCost c CF (3*CF*(Cf+6*CF₁))*(Rc+1) ≤ R)
-  (hFb : ∀ n a, ‖iteratedFDeriv ℝ n (fun b : Space => translatePath T b F) a‖ ≤ CF*majorant Rc 0 n)
-  (hF₁b : ∀ n a, ‖iteratedFDeriv ℝ n (fun b : Space => translatePath T b F₁) a‖ ≤ CF₁*majorant Rc 0 n)
+  (hFb : ∀ n a, ‖iteratedFDeriv ℝ n (fun b => translatePath T b F) a‖ ≤ CF*majorant Rc 0 n)
+  (hF₁b : ∀ n a, ‖iteratedFDeriv ℝ n (fun b => translatePath T b F₁) a‖ ≤ CF₁*majorant Rc 0 n)
   (d : ℕ)
-  (hfb : ∀ n a, ‖iteratedFDeriv ℝ n (fun b : Space => timeTranslation T b f) a‖ ≤ Cf*majorant R d n)
-  (hvb : ∀ n a, ‖iteratedFDeriv ℝ n (fun b : Space => timeSolenoidalTranslation T b s.velocityLp) a‖ ≤ majorant R (d+1) n)
+  (hfb : ∀ n a, ‖iteratedFDeriv ℝ n (fun b => timeTranslation T b f) a‖ ≤ Cf*majorant R d n)
+  (hvb : ∀ n a, ‖iteratedFDeriv ℝ n (fun b => timeSolenoidalTranslation T b s.velocityLp) a‖ ≤ majorant R (d+1) n)
 
 end EulerMeanVariationalInverse.StrongMeanEvolution

@@ -39,22 +39,12 @@ def initialTime : L.Time := ⟨0,le_rfl,L.duration_pos⟩
 
 def intermediateHorizon (t : L.Time) : ℝ := ((t : ℝ)+L.duration)/2
 
-theorem intermediateHorizon_pos (t : L.Time) : 0 < L.intermediateHorizon t := by
-  have ht := t.property.1
-  have hL := L.duration_pos
-  dsimp [intermediateHorizon]
-  linarith
+theorem intermediateHorizon_pos t : 0 < L.intermediateHorizon t := by grind [intermediateHorizon, L.duration_pos]
 
 theorem time_lt_intermediateHorizon (t : L.Time) :
-    (t : ℝ) < L.intermediateHorizon t := by
-  have ht := t.property.2
-  dsimp [intermediateHorizon]
-  linarith
+    (t : ℝ) < L.intermediateHorizon t := by grind [intermediateHorizon]
 
-theorem intermediateHorizon_lt (t : L.Time) : L.intermediateHorizon t < L.duration := by
-  have ht := t.property.2
-  dsimp [intermediateHorizon]
-  linarith
+theorem intermediateHorizon_lt t : L.intermediateHorizon t < L.duration := by grind [intermediateHorizon]
 
 def intermediateTime (t : L.Time) : Icc (0 : ℝ) (L.intermediateHorizon t) :=
   ⟨t,t.property.1,(L.time_lt_intermediateHorizon t).le⟩
@@ -70,8 +60,8 @@ def maximalPressureField (t : L.Time) : SmoothL2Field Space :=
   (L.evolution (L.intermediateHorizon t) (L.intermediateHorizon_pos t)
     (L.intermediateHorizon_lt t)).pressureForce (L.intermediateTime t)
 
-theorem maximalFields_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
-    (t : Icc (0 : ℝ) S) :
+theorem maximalFields_eq_evolution S hS hSL
+    t :
     L.maximalField (L.shorterTime S hSL t)=(L.evolution S hS hSL).velocity t ∧
       L.maximalPressureField (L.shorterTime S hSL t)=
         (L.evolution S hS hSL).pressureForce t := by
@@ -85,24 +75,24 @@ theorem maximalFields_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
       (L.intermediateHorizon_lt u) hSL hMS (L.intermediateTime u)
     exact ⟨h.1.symm,h.2.symm⟩
 
-theorem maximalField_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
-    (t : Icc (0 : ℝ) S) :
+theorem maximalField_eq_evolution S hS hSL
+    t :
     L.maximalField (L.shorterTime S hSL t)=(L.evolution S hS hSL).velocity t :=
   (L.maximalFields_eq_evolution S hS hSL t).1
 
-theorem maximalPressureField_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
-    (t : Icc (0 : ℝ) S) :
+theorem maximalPressureField_eq_evolution S hS hSL
+    t :
     L.maximalPressureField (L.shorterTime S hSL t)=(L.evolution S hS hSL).pressureForce t :=
   (L.maximalFields_eq_evolution S hS hSL t).2
 
 /-- Continuous restrictions on all shorter initial intervals determine a
 continuous curve on the actual half-open lifespan. -/
-theorem continuous_of_shorter_restrictions {E : Type*} [TopologicalSpace E]
+theorem continuous_of_shorter_restrictions {E} [TopologicalSpace E]
     (f : L.Time → E)
     (hf : ∀ S (_hS : 0 < S) (hSL : S < L.duration),
-      Continuous (fun t : Icc (0 : ℝ) S => f (L.shorterTime S hSL t))) :
+      Continuous (fun t => f (L.shorterTime S hSL t))) :
     Continuous f := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro t
   let M := L.intermediateHorizon t
   have hM : 0 < M := L.intermediateHorizon_pos t
@@ -111,29 +101,26 @@ theorem continuous_of_shorter_restrictions {E : Type*} [TopologicalSpace E]
       f (L.shorterTime M hML (projIcc 0 M hM.le (s : ℝ)))) :=
     (hf M hM hML).comp (continuous_projIcc.comp continuous_subtype_val)
   apply hg.continuousAt.congr_of_eventuallyEq
-  have hn : ∀ᶠ s : L.Time in 𝓝 t, (s : ℝ) < M :=
-    continuous_subtype_val.continuousAt (Iio_mem_nhds (L.time_lt_intermediateHorizon t))
-  filter_upwards [hn] with s hs
+  filter_upwards [(continuous_subtype_val.continuousAt (Iio_mem_nhds (L.time_lt_intermediateHorizon t)) : ∀ᶠ s : L.Time in 𝓝 t, (s : ℝ) < M)] with s hs
   rw [projIcc_of_mem hM.le ⟨s.property.1,hs.le⟩]
   rfl
 
-theorem maximalField_jet_continuous (n : ℕ) :
-    Continuous (fun t : L.Time => (L.maximalField t).jetLp n) := by
+theorem maximalField_jet_continuous n :
+    Continuous (fun t => (L.maximalField t).jetLp n) := by
   apply L.continuous_of_shorter_restrictions
   intro S hS hSL
-  have he : (fun t : Icc (0 : ℝ) S =>
+  rw [(show (fun t =>
       (L.maximalField (L.shorterTime S hSL t)).jetLp n)=
-      (fun t => ((L.evolution S hS hSL).velocity t).jetLp n) := by
-    funext t
-    rw [L.maximalField_eq_evolution S hS hSL t]
-  rw [he]
+      (fun t => ((L.evolution S hS hSL).velocity t).jetLp n) by
+      funext t
+      rw [L.maximalField_eq_evolution S hS hSL t])]
   exact (L.evolution S hS hSL).velocity_continuous n
 
 theorem maximalField_initial : L.maximalField L.initialTime=A :=
   L.evolution_initial (L.intermediateHorizon L.initialTime)
     (L.intermediateHorizon_pos L.initialTime) (L.intermediateHorizon_lt L.initialTime)
 
-theorem maximalField_solenoidal (t : L.Time) : (L.maximalField t).toLp ∈ solenoidalSpace :=
+theorem maximalField_solenoidal t : (L.maximalField t).toLp ∈ solenoidalSpace :=
   (L.evolution (L.intermediateHorizon t) (L.intermediateHorizon_pos t)
     (L.intermediateHorizon_lt t)).solenoidal (L.intermediateTime t)
 
@@ -142,20 +129,19 @@ def maximalVelocity (t : L.Time) : Space → Space := (L.maximalField t).field
 def maximalPressure (t : L.Time) : Space → ℝ :=
   EulerCanonicalGraphPotential.radialPotential (L.maximalPressureField t).field
 
-theorem maximalVelocity_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
-    (t : Icc (0 : ℝ) S) :
-    L.maximalVelocity (L.shorterTime S hSL t)=((L.evolution S hS hSL).velocity t).field := by
-  exact congrArg SmoothL2Field.field (L.maximalField_eq_evolution S hS hSL t)
+theorem maximalVelocity_eq_evolution S hS hSL
+    t :
+    L.maximalVelocity (L.shorterTime S hSL t)=((L.evolution S hS hSL).velocity t).field := congrArg field (L.maximalField_eq_evolution S hS hSL t)
 
 theorem maximalVelocity_initial : L.maximalVelocity L.initialTime=A.field :=
-  congrArg SmoothL2Field.field L.maximalField_initial
+  congrArg field L.maximalField_initial
 
-theorem maximalVelocity_divergence (t : L.Time) (x : Space) :
+theorem maximalVelocity_divergence t x :
     divergence (L.maximalVelocity t) x=0 :=
   solenoidal_representative_divergence _ (L.maximalField_solenoidal t) _
     (L.maximalField t).smooth (L.maximalField t).toLp_ae x
 
-theorem maximalPressure_spec (t : L.Time) :
+theorem maximalPressure_spec t :
     ContDiff ℝ ∞ (L.maximalPressure t) ∧ L.maximalPressure t 0=0 ∧
       ∀ x, _root_.gradient (L.maximalPressure t) x=(L.maximalPressureField t).field x :=
   (L.evolution (L.intermediateHorizon t) (L.intermediateHorizon_pos t)

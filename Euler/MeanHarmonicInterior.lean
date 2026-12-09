@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -37,56 +38,56 @@ open scoped ContDiff
 
 theorem localized_second_norm_le (h : Space → ℝ) (hh : ContDiff ℝ ∞ h)
     (hLp : MemLp h 2 volume) (hharmonic : ∀ x ∈ Metric.ball 0 (1 : ℝ), Δ h x = 0)
-    (i : Fin 3) :
+    i :
     lpNorm (partialDerivative (partialDerivative (innerCutoff * h) i) i) 2 volume ≤
-      Real.sqrt interiorSecondEnergyConstant * lpNorm h 2 volume := by
-  apply (sq_le_sq₀ lpNorm_nonneg (mul_nonneg (Real.sqrt_nonneg _) lpNorm_nonneg)).1
-  rw [mul_pow, Real.sq_sqrt interiorSecondEnergyConstant_nonneg]
+      sqrt interiorSecondEnergyConstant * lpNorm h 2 volume := by
+  apply (sq_le_sq₀ lpNorm_nonneg (mul_nonneg (sqrt_nonneg _) lpNorm_nonneg)).1
+  rw [mul_pow, sq_sqrt interiorSecondEnergyConstant_nonneg]
   exact localized_second_energy_le h hh hLp hharmonic i
 
-theorem localized_norm_le (h : Space → ℝ) (hLp : MemLp h 2 volume) :
+theorem localized_norm_le h (hLp : MemLp h 2 volume) :
     lpNorm (innerCutoff * h) 2 volume ≤ lpNorm h 2 volume := by
-  have H : lpNorm (innerCutoff * h) 2 volume ≤ lpNorm (fun x => ‖h x‖) 2 volume := by
+  have H : lpNorm (innerCutoff * h) 2 volume ≤ lpNorm (‖h ·‖) 2 volume := by
     apply lpNorm_mono_real hLp.norm
     intro x
     calc
       ‖(innerCutoff * h) x‖ = |innerCutoff x| * ‖h x‖ := by
-        simp only [Pi.mul_apply, norm_mul, Real.norm_eq_abs]
+        simp only [Pi.mul_apply, norm_mul, norm_eq_abs]
       _ ≤ 1 * ‖h x‖ := mul_le_mul_of_nonneg_right (abs_inner_le_one x) (norm_nonneg _)
       _ = ‖h x‖ := one_mul _
   simpa only [lpNorm_norm hLp.aestronglyMeasurable] using H
 
 def harmonicInteriorConstant : ℝ :=
   embeddingConstant 3 2 (by norm_num) *
-    (1 + (2 * Real.pi) ^ (-2 : ℤ) * (3 * Real.sqrt interiorSecondEnergyConstant))
+    (1 + (2 * Real.pi) ^ (-2 : ℤ) * (3 * sqrt interiorSecondEnergyConstant))
 
 /-- A genuine L²-to-pointwise interior estimate on the unit ball in R³. -/
 theorem harmonic_pointwise_halfBall (h : Space → ℝ) (hh : ContDiff ℝ ∞ h)
     (hLp : MemLp h 2 volume) (hharmonic : ∀ x ∈ Metric.ball 0 (1 : ℝ), Δ h x = 0)
-    (x : Space) (hx : x ∈ Metric.closedBall 0 (1/2 : ℝ)) :
+    x (hx : x ∈ Metric.closedBall 0 (1/2 : ℝ)) :
     |h x| ≤ harmonicInteriorConstant * lpNorm h 2 volume := by
   have hc : HasCompactSupport (innerCutoff * h) := inner_compact.mul_right (f' := h)
   have H := scalar_pointwise_le_H2 (innerCutoff * h) (inner_smooth.mul hh) hc x
-  have hval : (innerCutoff * h) x = h x := by
+  have hB : (innerCutoff * h) x = h x := by
     rw [Pi.mul_apply, inner_one_on_halfBall hx, one_mul]
-  rw [hval] at H
-  have hsum : (∑ i : Fin 3,
+  rw [hB] at H
+  have hA : (∑ i,
       lpNorm (partialDerivative (partialDerivative (innerCutoff * h) i) i) 2 volume) ≤
-      3 * (Real.sqrt interiorSecondEnergyConstant * lpNorm h 2 volume) := by
-    have hsum := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin 3))) =>
+      3 * (sqrt interiorSecondEnergyConstant * lpNorm h 2 volume) := by
+    have hA := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin 3))) =>
       localized_second_norm_le h hh hLp hharmonic i)
-    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      Nat.cast_ofNat] using hsum
+    simpa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Nat.cast_ofNat] using hA
   calc
     _ ≤ embeddingConstant 3 2 (by norm_num) *
         (lpNorm (innerCutoff * h) 2 volume + (2 * Real.pi) ^ (-2 : ℤ) *
-          ∑ i : Fin 3, lpNorm (partialDerivative (partialDerivative (innerCutoff * h) i) i) 2 volume) := H
+          ∑ i, lpNorm (partialDerivative (partialDerivative (innerCutoff * h) i) i) 2 volume) := H
     _ ≤ embeddingConstant 3 2 (by norm_num) *
         (lpNorm h 2 volume + (2 * Real.pi) ^ (-2 : ℤ) *
-          (3 * (Real.sqrt interiorSecondEnergyConstant * lpNorm h 2 volume))) := by
+          (3 * (sqrt interiorSecondEnergyConstant * lpNorm h 2 volume))) := by
       apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
       exact add_le_add (localized_norm_le h hLp)
-        (mul_le_mul_of_nonneg_left hsum (by positivity))
+        (mul_le_mul_of_nonneg_left hA (by positivity))
     _ = _ := by unfold harmonicInteriorConstant; ring
 
 end EulerMeanHarmonic

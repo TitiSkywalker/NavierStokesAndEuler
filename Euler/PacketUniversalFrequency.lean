@@ -40,7 +40,7 @@ structure UniversalFrequency (k : ℝ) : Prop where
   embedding_bound : 2+45*embeddingCost ≤ k
   derivative_bound : fixedCost 6 ≤ k
 
-theorem universal_frequency_eventually : ∀ᶠ k : ℝ in atTop, UniversalFrequency k := by
+theorem universal_frequency_eventually : ∀ᶠ k in atTop, UniversalFrequency k := by
   filter_upwards [universal_margin_eventually (Real.sqrt (2/period+2*period)),
     eventually_ge_atTop (69 : ℝ),eventually_ge_atTop (2+45*embeddingCost),
     eventually_ge_atTop (fixedCost 6)] with k h hk he hd

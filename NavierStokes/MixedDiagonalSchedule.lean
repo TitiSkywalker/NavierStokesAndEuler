@@ -21,6 +21,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Init.TacticsExtra
+open Fin
 
 @[expose] public section
 
@@ -54,37 +55,28 @@ end Component
   if c = 2 then ℝ else Space
 
 noncomputable instance (c : Component) : NormedAddCommGroup (ComponentSpace c) :=
-  Fin.cases (inferInstance : NormedAddCommGroup Space)
-    (Fin.cases (inferInstance : NormedAddCommGroup Space)
-      (Fin.cases (inferInstance : NormedAddCommGroup ℝ) (fun i => Fin.elim0 i))) c
+  cases (inferInstance : NormedAddCommGroup Space)
+    (cases (inferInstance : NormedAddCommGroup Space)
+      (cases (inferInstance : NormedAddCommGroup ℝ) (Fin.elim0 ·))) c
 
 noncomputable instance (c : Component) : NormedSpace ℝ (ComponentSpace c) :=
-  Fin.cases (inferInstance : NormedSpace ℝ Space)
-    (Fin.cases (inferInstance : NormedSpace ℝ Space)
-      (Fin.cases (inferInstance : NormedSpace ℝ ℝ) (fun i => Fin.elim0 i))) c
+  cases (inferInstance : NormedSpace ℝ Space)
+    (cases (inferInstance : NormedSpace ℝ Space)
+      (cases (inferInstance : NormedSpace ℝ ℝ) (Fin.elim0 ·))) c
 
 /-- Literal component selection; no new physical fields are chosen. -/
 noncomputable def family (A B : ℕ → VelocityField) (P : ℕ → PressureField) :
     (c : Component) → ℕ → SpaceTime → ComponentSpace c :=
-  Fin.cases A (Fin.cases B (Fin.cases P (fun i => Fin.elim0 i)))
+  cases A (cases B (cases P (Fin.elim0 ·)))
 
 noncomputable def scalarFamily (A B P : ℕ → ℕ → ℝ) : Component → ℕ → ℕ → ℝ :=
-  Fin.cases A (Fin.cases B (Fin.cases P (fun i => Fin.elim0 i)))
+  cases A (cases B (cases P (Fin.elim0 ·)))
 
 noncomputable def commonRawLoss (LA LB LP : ℕ → ℝ) (m : ℕ) : ℝ :=
   max (LA m) (max (LB m) (LP m))
 
 noncomputable def commonLoss (LA LB LP : ℕ → ℝ) : ℕ → ℝ :=
   CutStageEstimates.cutLoss (commonRawLoss LA LB LP)
-
-theorem potential_loss_le (LA LB LP : ℕ → ℝ) (m : ℕ) :
-    LA m ≤ commonRawLoss LA LB LP m := le_max_left _ _
-
-theorem direct_loss_le (LA LB LP : ℕ → ℝ) (m : ℕ) :
-    LB m ≤ commonRawLoss LA LB LP m := (le_max_left _ _).trans (le_max_right _ _)
-
-theorem pressure_loss_le (LA LB LP : ℕ → ℝ) (m : ℕ) :
-    LP m ≤ commonRawLoss LA LB LP m := (le_max_right _ _).trans (le_max_right _ _)
 
 /-- The simultaneous estimates required by the mixed residual consumer.
 All three refer to the supplied full sequences, including their initial terms. -/
@@ -110,8 +102,8 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Enlarge only the fixed derivative loss. Absolute values remove any
 unnecessary sign assumption on the originally supplied raw constants. -/
-theorem raw_bounds_mono_loss {q : E → ℝ} {A : ℕ → E → V}
-    {g L L' : ℕ → ℝ} {C p : ℕ → ℕ → ℝ} {S : Set E}
+theorem raw_bounds_mono_loss {q} {A : ℕ → E → V}
+    {g L L'} {C p} {S}
     (hpos : ∀ x ∈ S, 0 < q x) (hL : ∀ m, L m ≤ L' m)
     (hb : CutStageEstimates.RawStageBounds q A g L C p S) :
     CutStageEstimates.RawStageBounds q A g L' (fun j m => |C j m|) p S := by
@@ -128,35 +120,17 @@ theorem raw_bounds_mono_loss {q : E → ℝ} {A : ℕ → E → V}
       (mul_nonneg (abs_nonneg _) hl)
 
 /-- Suppressing stage zero does not change any positive-stage estimate. -/
-theorem cut_bounds_of_positiveStages {a : ℕ → ℝ} {q : E → ℝ}
-    {A : ℕ → E → V} {g L : ℕ → ℝ} {S : Set E}
+theorem cut_bounds_of_positiveStages {a} {q}
+    {A : ℕ → E → V} {g L} {S}
     (hb : DiagonalJetBounds.CutStageBounds a q (CutStageEstimates.positiveStages A) g L S) :
     DiagonalJetBounds.CutStageBounds a q A g L S := by
   intro j hj m hm x hx
-  have he : SolenoidalDiagonal.cutStage a q (CutStageEstimates.positiveStages A) j = SolenoidalDiagonal.cutStage a q A j := by
-    funext y
-    simp only [SolenoidalDiagonal.cutStage, CutStageEstimates.positiveStages_of_pos hj]
   have hjb := hb j hj m hm x hx
-  rwa [he] at hjb
+  rwa [(show SolenoidalDiagonal.cutStage a q (CutStageEstimates.positiveStages A) j = SolenoidalDiagonal.cutStage a q A j by
+      funext y
+      simp [SolenoidalDiagonal.cutStage, CutStageEstimates.positiveStages_of_pos hj])] at hjb
 
 end RawLoss
-
-theorem family_raw_bounds {h : ℝ} {S : Set SpaceTime}
-    (hpos : ∀ x ∈ S, 0 < PhysicalWaveSum.physicalQ h x)
-    {A B : ℕ → VelocityField} {P : ℕ → PressureField}
-    {g LA LB LP : ℕ → ℝ} {CA CB CP pA pB pP : ℕ → ℕ → ℝ}
-    (hA : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) A g LA CA pA S)
-    (hB : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) B g LB CB pB S)
-    (hP : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) P g LP CP pP S) :
-    ∀ c, CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) (family A B P c) g
-      (commonRawLoss LA LB LP)
-      (scalarFamily (fun j m => |CA j m|) (fun j m => |CB j m|) (fun j m => |CP j m|) c)
-      (scalarFamily pA pB pP c) S := by
-  intro c
-  fin_cases c
-  · exact raw_bounds_mono_loss hpos (potential_loss_le LA LB LP) hA
-  · exact raw_bounds_mono_loss hpos (direct_loss_le LA LB LP) hB
-  · exact raw_bounds_mono_loss hpos (pressure_loss_le LA LB LP) hP
 
 section InitialStage
 
@@ -166,25 +140,22 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 omit [NormedSpace ℝ E] in
 /-- Exact initial-stage bookkeeping for the actual sum. The full sequence
 is never replaced by its positive part without retaining this first term. -/
-theorem full_sum_eq_initial_add_positive {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
-    {q : E → ℝ} {x : E} (hq : ContinuousAt q x) (hpos : 0 < q x) (A : ℕ → E → V) :
+theorem full_sum_eq_initial_add_positive {a} (ha : Tendsto a atTop atTop)
+    {q} {x} (hq : ContinuousAt q x) (hpos : 0 < q x) (A : ℕ → E → V) :
     SolenoidalDiagonal.potentialSum a q A x = SolenoidalDiagonal.cutStage a q A 0 x +
       SolenoidalDiagonal.potentialSum a q (CutStageEstimates.positiveStages A) x := by
-  have hs := SolenoidalDiagonal.summable_cutStage ha hq hpos A
-  have hp := SolenoidalDiagonal.summable_cutStage ha hq hpos (CutStageEstimates.positiveStages A)
   have ht : ∀ n, SolenoidalDiagonal.cutStage a q (CutStageEstimates.positiveStages A) (n + 1) x =
       SolenoidalDiagonal.cutStage a q A (n + 1) x := by
     intro n
-    simp only [SolenoidalDiagonal.cutStage, CutStageEstimates.positiveStages_of_pos (Nat.succ_pos n)]
-  rw [SolenoidalDiagonal.potentialSum, hs.tsum_eq_zero_add]
-  rw [SolenoidalDiagonal.potentialSum, hp.tsum_eq_zero_add]
-  simp only [SolenoidalDiagonal.cutStage, CutStageEstimates.positiveStages_zero, Pi.zero_apply, smul_zero, zero_add] at *
-  simp only [← ht]
+    simp [SolenoidalDiagonal.cutStage, CutStageEstimates.positiveStages_of_pos (Nat.succ_pos n)]
+  rw [SolenoidalDiagonal.potentialSum, (SolenoidalDiagonal.summable_cutStage ha hq hpos A).tsum_eq_zero_add, SolenoidalDiagonal.potentialSum, (SolenoidalDiagonal.summable_cutStage ha hq hpos (CutStageEstimates.positiveStages A)).tsum_eq_zero_add]
+  simp [SolenoidalDiagonal.cutStage, CutStageEstimates.positiveStages_zero, Pi.zero_apply, smul_zero, zero_add] at *
+  simp [← ht]
 
 end InitialStage
 
-theorem physical_initial_split {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {a : ℕ → ℕ} (ha : StrictMono a) {V : Type*}
+theorem physical_initial_split {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {a : ℕ → ℕ} (ha : StrictMono a) {V}
     [NormedAddCommGroup V] [NormedSpace ℝ V] (A : ℕ → SpaceTime → V) :
     EqOn (SolenoidalDiagonal.potentialSum (fun j => (a j : ℝ)) (PhysicalWaveSum.physicalQ h) A)
       (fun w => SolenoidalDiagonal.cutStage (fun j => (a j : ℝ)) (PhysicalWaveSum.physicalQ h) A 0 w +
@@ -200,7 +171,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Reattach the actual initial cutoff term to a smooth positive sum.
 The initial field only needs smoothness on its original valid q-domain. -/
-theorem full_sum_smooth_of_initial {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+theorem full_sum_smooth_of_initial {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2)
     {a : ℕ → ℕ} (ha : StrictMono a) (ha0 : 0 < a 0) (hrecip : 1 / (a 0 : ℝ) < qbig)
     {A : ℕ → SpaceTime → V}
     (hA0 : ContDiffOn ℝ ∞ (A 0) (CutStageEstimates.physicalSublevel h qbig))
@@ -210,61 +181,69 @@ theorem full_sum_smooth_of_initial {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     ContDiffOn ℝ ∞
       (SolenoidalDiagonal.potentialSum (fun j => (a j : ℝ)) (PhysicalWaveSum.physicalQ h) A)
       PhysicalWaveSum.preterminal := by
-  have hq : ContDiffOn ℝ ∞ (PhysicalWaveSum.physicalQ h) PhysicalWaveSum.preterminal :=
-    fun w hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt
-  have ha0' : (0 : ℝ) < a 0 := by exact_mod_cast ha0
-  have hgap : 1 < (a 0 : ℝ) * qbig := by
-    simpa only [mul_comm] using (div_lt_iff₀ ha0').mp hrecip
-  have hzero := CutStageEstimates.cut_product_smooth_of_sublevel
-    PhysicalWaveSum.preterminal_open hq hA0 ha0' hgap
-  exact (hzero.add hp).congr (fun w hw => physical_initial_split hh hh1 ha A hw)
+  have hA : (0 : ℝ) < a 0 := by exact_mod_cast ha0
+  exact ((CutStageEstimates.cut_product_smooth_of_sublevel
+      PhysicalWaveSum.preterminal_open (fun w hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw).contDiffWithinAt : ContDiffOn ℝ ∞ (PhysicalWaveSum.physicalQ h) PhysicalWaveSum.preterminal) hA0 hA (show 1 < (a 0 : ℝ) * qbig by simpa [mul_comm] using (div_lt_iff₀ hA).1 hrecip)).add hp).congr (fun w hw => physical_initial_split hh hh1 ha A hw)
 
 end LocalStages
 
 /-- Local-q version for all three literal families. The initial scale
 places every support inside the validity region; the full sums, with stage
 zero retained, are smooth on all preterminal spacetime. -/
-theorem exists_three_component_local_schedule {h qbig : ℝ}
+theorem exists_three_component_local_schedule {h qbig}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hqbig : 0 < qbig)
-    {S : Set SpaceTime} (hS : S ⊆ PhysicalWaveSum.preterminal)
+    {S} (hS : S ⊆ PhysicalWaveSum.preterminal)
     {A B : ℕ → VelocityField} {P : ℕ → PressureField}
     (hA : ∀ j, ContDiffOn ℝ ∞ (A j) (CutStageEstimates.physicalSublevel h qbig))
     (hB : ∀ j, ContDiffOn ℝ ∞ (B j) (CutStageEstimates.physicalSublevel h qbig))
     (hP : ∀ j, ContDiffOn ℝ ∞ (P j) (CutStageEstimates.physicalSublevel h qbig))
-    (g LA LB LP : ℕ → ℝ) (CA CB CP pA pB pP : ℕ → ℕ → ℝ)
+    g LA LB LP CA CB CP pA pB pP
     (rawA : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) A g LA CA pA
       (S ∩ CutStageEstimates.physicalSublevel h qbig))
     (rawB : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) B g LB CB pB
       (S ∩ CutStageEstimates.physicalSublevel h qbig))
     (rawP : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) P g LP CP pP
       (S ∩ CutStageEstimates.physicalSublevel h qbig))
-    (hg : ∀ j, 1 ≤ j → 0 < g j) (lower : ℕ) :
+    (hg : ∀ j, 1 ≤ j → 0 < g j) lower :
     ∃ a : ℕ → ℕ, lower ≤ a 0 ∧ (∀ j, 0 < a j) ∧
       (∀ j, 2 * a j ≤ a (j + 1)) ∧ StrictMono a ∧
       Tendsto (fun j => (a j : ℝ)) atTop atTop ∧
       (∀ j, 1 / (a j : ℝ) < qbig) ∧
-      ThreeCutBounds a h A B P (fun j => g j / 2) (commonLoss LA LB LP) S ∧
+      ThreeCutBounds a h A B P (g · / 2) (commonLoss LA LB LP) S ∧
       ThreeSmoothSums a h A B P := by
-  have hs : ∀ c j, 1 ≤ j → ContDiffOn ℝ ∞ (family A B P c j)
-      (CutStageEstimates.physicalSublevel h qbig) := by
-    intro c j _
-    fin_cases c
-    · exact hA j
-    · exact hB j
-    · exact hP j
-  obtain ⟨a, hal, hap, had, ham, hat, hrecip, hb⟩ :=
-    CutStageEstimates.exists_physical_local_diagonal_cut_bounds hh hh1 hqbig hS hs
+  obtain ⟨a, hal, hap, had, ham, hat, hC, hb⟩ :=
+    CutStageEstimates.exists_physical_local_diagonal_cut_bounds hh hh1 hqbig hS (show ∀ c j, 1 ≤ j → ContDiffOn ℝ ∞ (family A B P c j)
+      (CutStageEstimates.physicalSublevel h qbig) by
+        intro c j _
+        fin_cases c
+        · exact hA j
+        · exact hB j
+        · exact hP j)
       g (commonRawLoss LA LB LP)
       (scalarFamily (fun j m => |CA j m|) (fun j m => |CB j m|) (fun j m => |CP j m|))
       (scalarFamily pA pB pP)
-      (family_raw_bounds (fun w hw => PhysicalWaveSum.physicalQ_pos hh hh1 hw.2.1)
+      ((fun {h : ℝ} {S : Set SpaceTime}
+      (hD : ∀ x ∈ S, 0 < PhysicalWaveSum.physicalQ h x)
+      {A B : ℕ → VelocityField} {P : ℕ → PressureField}
+      {g LA LB LP : ℕ → ℝ} {CA CB CP pA pB pP : ℕ → ℕ → ℝ}
+      (hA : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) A g LA CA pA S)
+      (hB : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) B g LB CB pB S)
+      (hP : CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) P g LP CP pP S) ↦ show ∀ c, CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) (family A B P c) g
+        (commonRawLoss LA LB LP)
+        (scalarFamily (fun j m => |CA j m|) (fun j m => |CB j m|) (fun j m => |CP j m|) c)
+        (scalarFamily pA pB pP c) S by
+          intro c
+          fin_cases c
+          · exact raw_bounds_mono_loss hD ((fun (LA LB LP : ℕ → ℝ) m ↦ (le_max_left _ _ : LA m ≤ commonRawLoss LA LB LP m)) LA LB LP) hA
+          · exact raw_bounds_mono_loss hD ((fun (LA LB LP : ℕ → ℝ) m ↦ ((le_max_left _ _).trans (le_max_right _ _) : LB m ≤ commonRawLoss LA LB LP m)) LA LB LP) hB
+          · exact raw_bounds_mono_loss hD ((fun (LA LB LP : ℕ → ℝ) m ↦ ((le_max_right _ _).trans (le_max_right _ _) : LP m ≤ commonRawLoss LA LB LP m)) LA LB LP) hP) (fun w hw => PhysicalWaveSum.physicalQ_pos hh hh1 hw.2.1)
         rawA rawB rawP) hg lower
-  refine ⟨a, hal, hap, had, ham, hat, hrecip,
+  refine ⟨a, hal, hap, had, ham, hat, hC,
     ⟨cut_bounds_of_positiveStages (hb Component.potential).1,
       cut_bounds_of_positiveStages (hb Component.direct).1,
       cut_bounds_of_positiveStages (hb Component.pressure).1⟩, ?_⟩
-  exact ⟨full_sum_smooth_of_initial hh hh1 ham (hap 0) (hrecip 0) (hA 0) (hb Component.potential).2,
-    full_sum_smooth_of_initial hh hh1 ham (hap 0) (hrecip 0) (hB 0) (hb Component.direct).2,
-    full_sum_smooth_of_initial hh hh1 ham (hap 0) (hrecip 0) (hP 0) (hb Component.pressure).2⟩
+  exact ⟨full_sum_smooth_of_initial hh hh1 ham (hap 0) (hC 0) (hA 0) (hb Component.potential).2,
+    full_sum_smooth_of_initial hh hh1 ham (hap 0) (hC 0) (hB 0) (hb Component.direct).2,
+    full_sum_smooth_of_initial hh hh1 ham (hap 0) (hC 0) (hP 0) (hb Component.pressure).2⟩
 
 end NavierStokes.MixedDiagonalSchedule

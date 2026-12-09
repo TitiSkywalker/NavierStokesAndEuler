@@ -58,7 +58,7 @@ theorem frameMatrix_parent (B E : Space →L[ℝ] Space) (h : ℝ) (p q : Space)
     (hp : ⟪p,p⟫_ℝ = 1) (hq : ⟪q,q⟫_ℝ = 1) (hpq : ⟪p,q⟫_ℝ = 0) :
     frameMatrix (B + h • rankOne ℝ q p + E) p q =
       parentEntry (frameMatrix B p q) (frameMatrix E p q) h := by
-  have horth := orthonormal_iff_ite.mp (frame_orthonormal p q hp hq hpq)
+  have horth := orthonormal_iff_ite.1 (frame_orthonormal p q hp hq hpq)
   have hi (i : Fin 3) : ⟪frame p q i,q⟫_ℝ = if i = 1 then 1 else 0 := by
     simpa only [frame, Matrix.cons_val_one, Matrix.cons_val_zero] using horth i 1
   have hj (j : Fin 3) : ⟪p,frame p q j⟫_ℝ = if 0 = j then 1 else 0 := by
@@ -69,32 +69,26 @@ theorem frameMatrix_parent (B E : Space →L[ℝ] Space) (h : ℝ) (p q : Space)
   fin_cases i <;> fin_cases j <;> norm_num
   ring
 
-theorem rayRate_norm_le (B : Space →L[ℝ] Space) {p : Space} (hp : ‖p‖ = 1) :
-    ‖rayRate B p‖ ≤ 2*‖B‖ := by
-  have hB : ‖B.adjoint p‖ ≤ ‖B‖ := by
-    simpa only [hp, mul_one, LinearIsometryEquiv.norm_map] using B.adjoint.le_opNorm p
-  have hi := abs_inner_map_le B hp hp
-  have h := norm_add_le (-B.adjoint p) (⟪p,B p⟫_ℝ • p)
-  simp only [norm_neg, norm_smul, Real.norm_eq_abs, hp, mul_one] at h
-  exact h.trans (by linarith only [hB, hi])
-
-theorem velocityRate_norm_le (B : Space →L[ℝ] Space) {p q : Space}
-    (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) : ‖velocityRate B p q‖ ≤ 4*‖B‖ := by
-  have hB : ‖B q‖ ≤ ‖B‖ := by simpa only [hq, mul_one] using B.le_opNorm q
-  have hi := abs_inner_map_le B hp hq
-  have hj := abs_inner_map_le B hq hq
-  have h1 := norm_add_le (-B q) ((2*⟪p,B q⟫_ℝ) • p)
-  have h2 := norm_add_le (-B q+(2*⟪p,B q⟫_ℝ) • p) (⟪q,B q⟫_ℝ • q)
-  simp only [norm_neg, norm_smul, Real.norm_eq_abs, hp, hq, abs_mul,
-    abs_of_pos (by norm_num : (0:ℝ) < 2)] at h1 h2
-  change ‖-B q+(2*⟪p,B q⟫_ℝ) • p+⟪q,B q⟫_ℝ • q‖ ≤ 4*‖B‖
-  linarith only [h1, h2, hB, hi, hj]
-
 theorem frameRate_norm_le (B : Space →L[ℝ] Space) (p q : Space)
     (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) (i : Fin 3) :
     ‖frameRate B p q i‖ ≤ 6*‖B‖ := by
-  have hr := rayRate_norm_le B hp
-  have hv := velocityRate_norm_le B hp hq
+  have hr : ‖rayRate B p‖ ≤ 2*‖B‖ := by
+    have hB : ‖B.adjoint p‖ ≤ ‖B‖ := by
+      simpa only [hp, mul_one, LinearIsometryEquiv.norm_map] using B.adjoint.le_opNorm p
+    have hi := abs_inner_map_le B hp hp
+    have h := norm_add_le (-B.adjoint p) (⟪p,B p⟫_ℝ • p)
+    simp only [norm_neg, norm_smul, Real.norm_eq_abs, hp, mul_one] at h
+    exact h.trans (by linarith only [hB, hi])
+  have hv : ‖velocityRate B p q‖ ≤ 4*‖B‖ := by
+    have hB : ‖B q‖ ≤ ‖B‖ := by simpa only [hq, mul_one] using B.le_opNorm q
+    have hi := abs_inner_map_le B hp hq
+    have hj := abs_inner_map_le B hq hq
+    have h1 := norm_add_le (-B q) ((2*⟪p,B q⟫_ℝ) • p)
+    have h2 := norm_add_le (-B q+(2*⟪p,B q⟫_ℝ) • p) (⟪q,B q⟫_ℝ • q)
+    simp only [norm_neg, norm_smul, Real.norm_eq_abs, hp, hq, abs_mul,
+      abs_of_pos (by norm_num : (0:ℝ) < 2)] at h1 h2
+    change ‖-B q+(2*⟪p,B q⟫_ℝ) • p+⟪q,B q⟫_ℝ • q‖ ≤ 4*‖B‖
+    linarith only [h1, h2, hB, hi, hj]
   fin_cases i
   · change ‖rayRate B p‖ ≤ 6*‖B‖
     linarith only [hr, norm_nonneg B]
@@ -132,11 +126,10 @@ theorem frameMatrixRate_abs_le (B B₁ : Space →L[ℝ] Space) (p q : Space)
     simpa only [frame, Matrix.cons_val_one, Matrix.cons_val_zero] using hn 1
   have hr := frameRate_norm_le B p q hp' hq' i
   have hs := frameRate_norm_le B p q hp' hq' j
-  have hBj : ‖B (frame p q j)‖ ≤ ‖B‖ := by simpa only [hn, mul_one] using B.le_opNorm (frame p q j)
   have hB₁j : ‖B₁ (frame p q j)‖ ≤ ‖B₁‖ := by simpa only [hn, mul_one] using B₁.le_opNorm (frame p q j)
   have hBr := B.le_opNorm (frameRate B p q j)
   have h1 := (abs_real_inner_le_norm (frameRate B p q i) (B (frame p q j))).trans
-    (mul_le_mul hr hBj (norm_nonneg _) (by positivity : 0 ≤ 6*‖B‖))
+    (mul_le_mul hr (by simpa only [hn, mul_one] using B.le_opNorm (frame p q j) : ‖B (frame p q j)‖ ≤ ‖B‖) (norm_nonneg _) (by positivity : 0 ≤ 6*‖B‖))
   have h2 := abs_real_inner_le_norm (frame p q i) (B₁ (frame p q j)+B (frameRate B p q j))
   rw [hn i, one_mul] at h2
   have h3 := norm_add_le (B₁ (frame p q j)) (B (frameRate B p q j))
@@ -158,22 +151,20 @@ theorem primaryShear_hasDerivWithinAt (B : Space →L[ℝ] Space) (c : ℝ)
     HasDerivWithinAt (primaryShear c m v)
       (-(frameMatrix B (unit (m t)) (unit (v t)) 0 0+
         frameMatrix B (unit (m t)) (unit (v t)) 1 1)*primaryShear c m v t) S t := by
-  have hmnorm := norm_ne_zero_iff.mpr hm0
-  have hvnorm := norm_ne_zero_iff.mpr hv0
-  have hmn : HasDerivWithinAt (fun s => ‖m s‖)
-      (-⟪unit (m t),B (unit (m t))⟫_ℝ*‖m t‖) S t := by
-    apply (norm_hasDerivWithinAt hm hm0).congr_deriv
-    simp only [unit, inner_neg_right, adjoint_inner_right,
-      real_inner_comm (B (m t)) (m t), map_smul, real_inner_smul_left, real_inner_smul_right]
-    field_simp
-  have hvn : HasDerivWithinAt (fun s => ‖v s‖)
-      (-⟪unit (v t),B (unit (v t))⟫_ℝ*‖v t‖) S t := by
-    have hvm : ⟪v t,m t⟫_ℝ = 0 := (real_inner_comm _ _).trans hmv
-    apply (norm_hasDerivWithinAt hv hv0).congr_deriv
-    simp only [unit, inner_add_right, inner_neg_right, real_inner_smul_right, hvm,
-      mul_zero, add_zero, map_smul, real_inner_smul_left]
-    field_simp
-  convert! (hmn.mul hvn).const_mul c using 1
+  have hmnorm := norm_ne_zero_iff.2 hm0
+  have hvnorm := norm_ne_zero_iff.2 hv0
+  convert! ((show HasDerivWithinAt (fun s => ‖m s‖)
+      (-⟪unit (m t),B (unit (m t))⟫_ℝ*‖m t‖) S t by
+      apply (norm_hasDerivWithinAt hm hm0).congr_deriv
+      simp only [unit, inner_neg_right, adjoint_inner_right,
+        real_inner_comm (B (m t)) (m t), map_smul, real_inner_smul_left, real_inner_smul_right]
+      field_simp).mul (show HasDerivWithinAt (fun s => ‖v s‖)
+      (-⟪unit (v t),B (unit (v t))⟫_ℝ*‖v t‖) S t by
+      have hvm : ⟪v t,m t⟫_ℝ = 0 := (real_inner_comm _ _).trans hmv
+      apply (norm_hasDerivWithinAt hv hv0).congr_deriv
+      simp only [unit, inner_add_right, inner_neg_right, real_inner_smul_right, hvm,
+        mul_zero, add_zero, map_smul, real_inner_smul_left]
+      field_simp)).const_mul c using 1
   dsimp [primaryShear, frameMatrix, frame]
   ring
 

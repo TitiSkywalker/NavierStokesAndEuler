@@ -59,7 +59,7 @@ theorem coefficientMap_norm : ‖coefficientMap (E := E) (F := F) T hT‖ ≤ 1 
   apply opNorm_le_bound _ zero_le_one
   intro A
   change ‖timeMultiplier T hT A‖ ≤ 1 * ‖A‖
-  simpa only [one_mul] using timeMultiplier_norm T hT A
+  simpa [one_mul] using timeMultiplier_norm T hT A
 
 /-- A convenient polynomial bound for the genuine terminal primitive. -/
 theorem primitive_norm_le_time : ‖primitiveTimeLp (E := E) T hT‖ ≤ T := by
@@ -72,11 +72,10 @@ theorem primitive_norm_le_time : ‖primitiveTimeLp (E := E) T hT‖ ≤ T := by
 /-- Actual multiplier derivatives retain the coefficient factorial bounds. -/
 theorem timeMultiplier_bound
     (A : P → C(Icc (0 : ℝ) T, E →L[ℝ] F)) (hA : ContDiff ℝ ∞ A)
-    (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (d : ℕ)
+    R C (hR : 0 ≤ R) (hC : 0 ≤ C) d
     (hb : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C * majorant R d n)
-    (n : ℕ) (x : P) :
-    ‖iteratedFDeriv ℝ n (fun y => timeMultiplier T hT (A y)) x‖ ≤ C * majorant R d n := by
-  exact contraction_bound (P := P)
+    n x :
+    ‖iteratedFDeriv ℝ n (fun y => timeMultiplier T hT (A y)) x‖ ≤ C * majorant R d n := contraction_bound (P := P)
     (E := C(Icc (0 : ℝ) T, E →L[ℝ] F)) (F := TimeLp T E →L[ℝ] TimeLp T F)
     (coefficientMap (E := E) (F := F) T hT) (coefficientMap_norm T hT)
     A hA R C hR hC d hb n x
@@ -85,23 +84,21 @@ theorem timeMultiplier_bound
 theorem productDerivative_bound
     (A B : P → C(Icc (0 : ℝ) T, E →L[ℝ] F))
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B)
-    (R C D : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) (d : ℕ)
+    R C D (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) d
     (ha : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C * majorant R d n)
     (hb : ∀ n x, ‖iteratedFDeriv ℝ n B x‖ ≤ D * majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     ‖iteratedFDeriv ℝ n (fun y => productDerivative T hT (A y) (B y)) x‖ ≤
       (T*D+C) * majorant R d n := by
   have hMB := contDiff_timeMultiplier T hT B hB
-  have hright := clm_comp_const_right_bound
-    (fun y => timeMultiplier T hT (B y)) (primitiveTimeLp (E := E) T hT)
-    hMB R D hR hD d (timeMultiplier_bound T hT B hB R D hR hD d hb)
-  have hsum := add_bound
-    (fun y => (timeMultiplier T hT (B y)).comp (primitiveTimeLp T hT))
-    (fun y => timeMultiplier T hT (A y))
-    (hMB.clm_comp contDiff_const) (contDiff_timeMultiplier T hT A hA)
-    R (‖primitiveTimeLp (E := E) T hT‖*D) C d hright
-    (timeMultiplier_bound T hT A hA R C hR hC d ha) n x
-  exact hsum.trans (mul_le_mul_of_nonneg_right
+  exact (add_bound
+      (fun y => (timeMultiplier T hT (B y)).comp (primitiveTimeLp T hT))
+      (fun y => timeMultiplier T hT (A y))
+      (hMB.clm_comp contDiff_const) (contDiff_timeMultiplier T hT A hA)
+      R (‖primitiveTimeLp (E := E) T hT‖*D) C d (clm_comp_const_right_bound
+          (fun y => timeMultiplier T hT (B y)) (primitiveTimeLp (E := E) T hT)
+          hMB R D hR hD d (timeMultiplier_bound T hT B hB R D hR hD d hb))
+      (timeMultiplier_bound T hT A hA R C hR hC d ha) n x).trans (mul_le_mul_of_nonneg_right
     (add_le_add (mul_le_mul_of_nonneg_right (primitive_norm_le_time (E := E) T hT) hD) (le_refl C))
     (majorant_nonneg R hR d n))
 

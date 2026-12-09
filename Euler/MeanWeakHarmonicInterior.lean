@@ -22,7 +22,7 @@ namespace EulerMeanHarmonic
 open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanSolenoidal
 
 /-- A scalar distributionally harmonic L² field has a uniform a.e. interior bound. -/
-theorem weakScalarHarmonic_pointwise (f : Space → ℝ) (hf : MemLp f 2 volume)
+theorem weakScalarHarmonic_pointwise f (hf : MemLp f 2 volume)
     (hh : ScalarWeakHarmonicOn (Metric.ball (0 : Space) 1) f) :
     ∀ᵐ x ∂volume, x ∈ Metric.closedBall (0 : Space) (1/4 : ℝ) →
       f x ^ 2 ≤ harmonicQuarterBallConstant * lpNorm f 2 volume ^ 2 := by

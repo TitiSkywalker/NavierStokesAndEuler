@@ -64,7 +64,7 @@ def initial (τ : ℝ) (hτ : 0 < τ) (hτT : τ ≤ D.T) : Data U where
 /-- The prescribed source fields on [τ,T], with elapsed time starting at zero. -/
 def tail (τ : ℝ) (hτ : 0 ≤ τ) (hτT : τ < D.T) : Data U where
   T := D.T-τ
-  T_pos := sub_pos.mpr hτT
+  T_pos := sub_pos.2 hτT
   support := D.support
   support_compact := D.support_compact
   m₀ := D.m₀
@@ -82,17 +82,17 @@ def tail (τ : ℝ) (hτ : 0 ≤ τ) (hτT : τ < D.T) : Data U where
       (fun s hs => D.frame_time s hs x) t ht
   strain_equation t x v := D.strain_equation (tailInclusion D.T τ hτ t) x v
 
-@[simp] theorem initial_frame_apply (τ : ℝ) (hτ : 0 < τ) (hτT : τ ≤ D.T)
-    (t : Icc (0 : ℝ) τ) (x : Space) (v : U) :
+@[simp] theorem initial_frame_apply τ hτ hτT
+    (t : Icc (0 : ℝ) τ) x v :
     (D.initial τ hτ hτT).frame.field t x v =
       D.frame.field (initialInclusion D.T τ hτT t) x v := rfl
 
-@[simp] theorem tail_frame_apply (τ : ℝ) (hτ : 0 ≤ τ) (hτT : τ < D.T)
-    (t : Icc (0 : ℝ) (D.T-τ)) (x : Space) (v : U) :
+@[simp] theorem tail_frame_apply τ hτ hτT
+    (t : Icc (0 : ℝ) (D.T-τ)) x v :
     (D.tail τ hτ hτT).frame.field t x v =
       D.frame.field (tailInclusion D.T τ hτ t) x v := rfl
 
-theorem initial_inverseBound_le (τ : ℝ) (hτ : 0 < τ) (hτT : τ ≤ D.T) :
+theorem initial_inverseBound_le τ hτ hτT :
     (D.initial τ hτ hτT).inverseBound ≤ D.inverseBound := by
   change 1+‖(D.FInv.comp (initialInclusion D.T τ hτT)).field‖ ≤ 1+‖D.FInv.field‖
   linarith [D.FInv.comp_norm_le (initialInclusion D.T τ hτT)]
@@ -115,7 +115,7 @@ def initial (τ : ℝ) (hτ : 0 < τ) (hτT : τ ≤ D.T) : HistoryData (D.initi
   potential_nonneg := B.potential_nonneg
   potential_bound t x v := B.potential_bound (initialInclusion D.T τ hτT t) x v
   small := by
-    have hs : τ^2 ≤ D.T^2 := (sq_le_sq₀ hτ.le D.T_pos.le).mpr hτT
+    have hs : τ^2 ≤ D.T^2 := (sq_le_sq₀ hτ.le D.T_pos.le).2 hτT
     have hm := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hs (by norm_num : (0 : ℝ) ≤ 2))
       B.potential_nonneg
     exact hm.trans B.small

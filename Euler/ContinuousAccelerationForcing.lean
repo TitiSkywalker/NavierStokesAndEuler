@@ -35,8 +35,8 @@ def forcing (Q Q₁ : P → C(K,U →L[ℝ] E)) (f : P → C(K,E)) (v : P → C(
   multiplier (adjointMap (Q x)) (f x - (2 : ℝ) • multiplier (Q₁ x) (v x))
 
 /-- Actual uniform-time regularity of the acceleration forcing. -/
-theorem forcing_contDiff (Q Q₁ : P → C(K,U →L[ℝ] E)) (f : P → C(K,E)) (v : P → C(K,U))
-    {n : ℕ∞ω} (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁)
+theorem forcing_contDiff (Q Q₁ : P → C(K,U →L[ℝ] E)) f v
+    {n} (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁)
     (hf : ContDiff ℝ n f) (hv : ContDiff ℝ n v) : ContDiff ℝ n (forcing Q Q₁ f v) :=
   contDiff_apply (fun x => adjointMap (Q x)) _ (contDiff_adjoint Q hQ)
     (hf.sub ((contDiff_apply Q₁ v hQ₁ hv).const_smul (2 : ℝ)))

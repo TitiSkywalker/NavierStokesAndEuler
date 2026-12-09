@@ -36,7 +36,7 @@ def metricOperatorPath (T : ℝ) (K : Icc (0 : ℝ) T → SmoothCoefficient peri
 
 omit [Fact (0 < period)] in
 /-- The literal scalar metric-growth and radius-loss coefficients are integrable for continuous time paths. -/
-theorem coefficient_path_integrable (T : ℝ) (hT : 0 ≤ T)
+theorem coefficient_path_integrable T hT
     (w a b : C(Icc (0 : ℝ) T, ℝ)) (n : ℕ) :
     IntegrableOn (fun r => extendPath T hT w r * extendPath T hT a r +
       extendPath T hT b r * (n : ℝ) * extendPath T hT w r) (Icc 0 T) :=
@@ -44,7 +44,7 @@ theorem coefficient_path_integrable (T : ℝ) (hT : 0 ≤ T)
     (((extendPath_continuous T hT b).mul_const (n : ℝ)).mul (extendPath_continuous T hT w))).continuousOn.integrableOn_Icc
 
 /-- The literal finite forcing coefficient is integrable for genuine continuous family paths. -/
-theorem forcing_path_integrable {β : Type*} [Fintype β] (T : ℝ) (hT : 0 ≤ T)
+theorem forcing_path_integrable {β} [Fintype β] T hT
     (w d : C(Icc (0 : ℝ) T, ℝ)) (f : C(Icc (0 : ℝ) T, β → LiftL2 period)) :
     IntegrableOn (fun r => extendPath T hT w r * (extendPath T hT d r *
       EulerFiniteMetricEnergy.familyNorm (extendPath T hT f r))) (Icc 0 T) :=
@@ -54,11 +54,11 @@ theorem forcing_path_integrable {β : Type*} [Fintype β] (T : ℝ) (hT : 0 ≤ 
 variable {α β : Type*} [Fintype α] [Fintype β] {q : ℕ}
 
 /-- The computed metric path is exactly the actual factorial-weighted metric sum on the regularized fields. -/
-theorem regularized_metric_path_eq (d : α → β → ℕ) (w : ∀ i j, Fin (d i j) → Fin 4)
-    (hd : ∀ i j, d i j ≤ q+1) (n : ℕ) (T : ℝ) (hT : 0 ≤ T)
-    (order : α → ℕ) (R : C(Icc (0 : ℝ) T, ℝ))
-    (K : Icc (0 : ℝ) T → SmoothCoefficient period) (hK : Continuous (fun t => (K t).operator))
-    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (r : ℝ) :
+theorem regularized_metric_path_eq (d : α → β → ℕ) w
+    hd n T hT
+    order (R : C(Icc (0 : ℝ) T, ℝ))
+    K hK
+    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) r :
     weightedMetricSum (extendPath T hT R r) order (K (projIcc 0 T hT r)).operator
       (fun i j => value period (extendPath T hT
         (EulerRegularizedWordEquation.regularizedWordPath period (hd i j) n (w i j) T u) r)) =
@@ -69,11 +69,11 @@ theorem regularized_metric_path_eq (d : α → β → ℕ) (w : ∀ i j, Fin (d 
   rfl
 
 /-- The computed radius-loss path is exactly the actual order-weighted metric sum. -/
-theorem regularized_loss_path_eq (d : α → β → ℕ) (w : ∀ i j, Fin (d i j) → Fin 4)
-    (hd : ∀ i j, d i j ≤ q+1) (n : ℕ) (T : ℝ) (hT : 0 ≤ T)
-    (order : α → ℕ) (R : C(Icc (0 : ℝ) T, ℝ))
-    (K : Icc (0 : ℝ) T → SmoothCoefficient period) (hK : Continuous (fun t => (K t).operator))
-    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (r : ℝ) :
+theorem regularized_loss_path_eq (d : α → β → ℕ) w
+    hd n T hT
+    order (R : C(Icc (0 : ℝ) T, ℝ))
+    K hK
+    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) r :
     weightedMetricLoss (extendPath T hT R r) order (K (projIcc 0 T hT r)).operator
       (fun i j => value period (extendPath T hT
         (EulerRegularizedWordEquation.regularizedWordPath period (hd i j) n (w i j) T u) r)) =
@@ -84,13 +84,13 @@ theorem regularized_loss_path_eq (d : α → β → ℕ) (w : ∀ i j, Fin (d i 
   rfl
 
 /-- The computed forcing path is exactly the actual weighted family norm of the regularized PDE forcing. -/
-theorem regularized_forcing_path_eq (d : α → β → ℕ) (w : ∀ i j, Fin (d i j) → Fin 4)
-    (hd : ∀ i j, d i j ≤ q+1) (n : ℕ) (T : ℝ) (hT : 0 ≤ T)
-    (order : α → ℕ) (R : C(Icc (0 : ℝ) T, ℝ))
-    (A : C(Icc (0 : ℝ) T, SobolevSpace period 1 →L[ℝ] LiftL2 period))
-    (G : C(Icc (0 : ℝ) T, LiftL2 period →L[ℝ] LiftL2 period))
-    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1)))
-    (f p : C(Icc (0 : ℝ) T, SobolevSpace period q)) (r : ℝ) :
+theorem regularized_forcing_path_eq (d : α → β → ℕ) w
+    hd n T hT
+    order (R : C(Icc (0 : ℝ) T, ℝ))
+    A
+    G
+    u
+    (f p : C(Icc (0 : ℝ) T, SobolevSpace period q)) r :
     weightedForcingSum (extendPath T hT R r) order
       (fun i j => extendPath T hT
         (EulerRegularizedForcingWord.forcingWordPath period (hd i j) n (w i j) T A G u f p) r) =

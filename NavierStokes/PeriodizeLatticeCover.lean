@@ -31,8 +31,8 @@ namespace NavierStokes.PeriodicLocalization
 open ProblemStatement
 
 /-- Rounding each coordinate places a point in the closed fundamental cube. -/
-theorem exists_lattice_near (x : Space) :
-    ∃ n : Lattice, ∀ i : Fin 3, |(x - lattice n) i| ≤ 1 / 2 := by
+theorem exists_lattice_near x :
+    ∃ n, ∀ i, |(x - lattice n) i| ≤ 1 / 2 := by
   refine ⟨fun i => ⌊x i + 1 / 2⌋, ?_⟩
   intro i
   change |x i - (⌊x i + 1 / 2⌋ : ℝ)| ≤ 1 / 2

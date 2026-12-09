@@ -48,16 +48,11 @@ def realAdjoint : (U →L[ℝ] E) →L[ℝ] (E →L[ℝ] U) :=
 /-- The transverse Gram matrix as a genuine bounded operator. -/
 def gram (Q : U →L[ℝ] E) : U →L[ℝ] U := Q.adjoint.comp Q
 
-/-- The Gram quadratic form is precisely the squared physical-frame norm. -/
-theorem gram_inner (Q : U →L[ℝ] E) (x : U) :
-    ⟪gram Q x, x⟫_ℝ = ‖Q x‖ ^ 2 := by
-  simp only [gram, comp_apply, adjoint_inner_left, real_inner_self_eq_norm_sq]
-
 /-- A lower frame bound is a coercivity bound for the actual Gram matrix. -/
 theorem gram_coercive (Q : U →L[ℝ] E) (c : ℝ)
     (hQ : ∀ x, c * ‖x‖ ^ 2 ≤ ‖Q x‖ ^ 2) (x : U) :
     c * ‖x‖ ^ 2 ≤ ⟪gram Q x, x⟫_ℝ := by
-  rw [gram_inner]
+  rw [(fun (Q : U →L[ℝ] E) (x : U) ↦ show ⟪gram Q x, x⟫_ℝ = ‖Q x‖ ^ 2 by simp only [gram, comp_apply, adjoint_inner_left, real_inner_self_eq_norm_sq])]
   exact hQ x
 
 /-- The Gram inverse is constructed by the actual coercive solver. -/

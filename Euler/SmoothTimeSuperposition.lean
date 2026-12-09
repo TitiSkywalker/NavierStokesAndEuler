@@ -55,28 +55,6 @@ local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinear
 local instance (n : ℕ) : NormedAddCommGroup C(K, E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 local instance (n : ℕ) : NormedSpace ℝ C(K, E →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
-omit [TopologicalSpace K] [CompactSpace K] in
-theorem quadratic_taylor_bound
-    (f : E → V) (hf : ContDiff ℝ ∞ f) (M : ℝ) (hM : 0 ≤ M)
-    (hD₂ : ∀ x, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ M) (x v : E) :
-    ‖f (x+v) - f x - fderiv ℝ f x v‖ ≤ M * ‖v‖ ^ 2 := by
-  have hdf : Differentiable ℝ (fderiv ℝ f) :=
-    (hf.fderiv_right (m := ∞) (by simp)).differentiable (by simp)
-  have hdifference (y : E) : ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ M * ‖y-x‖ :=
-    Convex.norm_image_sub_le_of_norm_fderiv_le
-      (𝕜 := ℝ) (s := Set.univ) (fun z _ => hdf z) (fun z _ => hD₂ z)
-      (convex_univ : Convex ℝ (Set.univ : Set E)) (Set.mem_univ x) (Set.mem_univ y)
-  have hbound (y : E) (hy : y ∈ Metric.closedBall x ‖v‖) :
-      ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ M * ‖v‖ := by
-    exact (hdifference y).trans (mul_le_mul_of_nonneg_left (by simpa only [Metric.mem_closedBall,
-      dist_eq_norm] using hy) hM)
-  have H := Convex.norm_image_sub_le_of_norm_fderiv_le'
-    (𝕜 := ℝ) (f := f) (s := Metric.closedBall x ‖v‖) (C := M * ‖v‖)
-    (φ := fderiv ℝ f x) (x := x) (y := x+v)
-    (fun y _ => (hf.differentiable (by simp)) y) hbound (convex_closedBall x ‖v‖)
-    (by simp) (by simp)
-  simpa only [add_sub_cancel_left, pow_two, mul_assoc] using H
-
 def superposition (A : SmoothTimeField K E V) (u : C(K, E)) : C(K,V) where
   toFun t := A.field t (u t)
   continuous_toFun := by fun_prop
@@ -102,28 +80,35 @@ theorem superposition_taylor_bound (A : SmoothTimeField K E V)
   intro t
   change ‖A.field t (v t) - A.field t (u t) - A.superpositionDerivative u (v-u) t‖ ≤ _
   rw [A.superpositionDerivative_apply]
-  have h₂ (x : E) : ‖fderiv ℝ (fderiv ℝ (A.field t : E → V)) x‖ ≤ ‖A.jet 2‖ := by
-    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, ← A.jet_eq]
-    exact ((A.jet 2 t).norm_coe_le_norm x).trans ((A.jet 2).norm_coe_le_norm t)
-  have h := quadratic_taylor_bound
-    (A.field t : E → V) (A.smooth t) ‖A.jet 2‖ (norm_nonneg _) h₂ (u t) (v t-u t)
-  have he : u t + (v t-u t) = v t := by abel
-  rw [he] at h
-  have hv : ‖v t-u t‖ ≤ ‖v-u‖ := (v-u).norm_coe_le_norm t
+  have h := (fun (f : E → V) (hf : ContDiff ℝ ∞ f) (M : ℝ) (hM : 0 ≤ M)
+      (hD₂ : ∀ x, ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ M) (x v : E) ↦ show ‖f (x+v) - f x - fderiv ℝ f x v‖ ≤ M * ‖v‖ ^ 2 by
+      simpa only [add_sub_cancel_left, pow_two, mul_assoc] using (Convex.norm_image_sub_le_of_norm_fderiv_le'
+          (𝕜 := ℝ) (f := f) (s := Metric.closedBall x ‖v‖) (C := M * ‖v‖)
+          (φ := fderiv ℝ f x) (x := x) (y := x+v)
+          (fun y _ => (hf.differentiable (by simp)) y) (fun (y : E) (hy : y ∈ Metric.closedBall x ‖v‖) ↦ show ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ M * ‖v‖ by
+              exact ((fun (y : E) ↦ ((Convex.norm_image_sub_le_of_norm_fderiv_le
+                  (𝕜 := ℝ) (s := Set.univ) (fun z _ => ((hf.fderiv_right (m := ∞) (by simp)).differentiable (by simp) : Differentiable ℝ (fderiv ℝ f)) z) (fun z _ => hD₂ z)
+                  (convex_univ : Convex ℝ (Set.univ : Set E)) (Set.mem_univ x) (Set.mem_univ y)) : ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ M * ‖y-x‖)) y).trans (mul_le_mul_of_nonneg_left (by simpa only [Metric.mem_closedBall,
+                dist_eq_norm] using hy) hM)) (convex_closedBall x ‖v‖)
+          (by simp) (by simp)))
+    (A.field t : E → V) (A.smooth t) ‖A.jet 2‖ (norm_nonneg _) (fun (x : E) ↦ show ‖fderiv ℝ (fderiv ℝ (A.field t : E → V)) x‖ ≤ ‖A.jet 2‖ by
+        simp only [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, ← A.jet_eq]
+        exact ((A.jet 2 t).norm_coe_le_norm x).trans ((A.jet 2).norm_coe_le_norm t)) (u t) (v t-u t)
+  rw [(show u t + (v t-u t) = v t by abel)] at h
   exact h.trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (norm_nonneg _) hv 2) (norm_nonneg _))
+    (pow_le_pow_left₀ (norm_nonneg _) ((v-u).norm_coe_le_norm t : ‖v t-u t‖ ≤ ‖v-u‖) 2) (norm_nonneg _))
 
 theorem superposition_hasFDerivAt (A : SmoothTimeField K E V) (u : C(K,E)) :
     HasFDerivAt A.superposition (A.superpositionDerivative u) u := by
-  apply hasFDerivAt_iff_tendsto.mpr
+  apply hasFDerivAt_iff_tendsto.2
   apply squeeze_zero
-    (fun v => mul_nonneg (inv_nonneg.mpr (norm_nonneg (v-u))) (norm_nonneg _))
+    (fun v => mul_nonneg (inv_nonneg.2 (norm_nonneg (v-u))) (norm_nonneg _))
     (g := fun v : C(K,E) => ‖A.jet 2‖ * ‖v-u‖)
   · intro v
     calc
       _ ≤ ‖v-u‖⁻¹ * (‖A.jet 2‖ * ‖v-u‖^2) :=
         mul_le_mul_of_nonneg_left (A.superposition_taylor_bound u v)
-          (inv_nonneg.mpr (norm_nonneg _))
+          (inv_nonneg.2 (norm_nonneg _))
       _ = _ := by
         by_cases h : ‖v-u‖ = 0
         · simp only [h, inv_zero, zero_mul, mul_zero]
@@ -141,7 +126,7 @@ theorem superposition_contDiff_nat (n : ℕ) :
   induction n with
   | zero =>
     intro V _ _ A
-    exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
+    exact contDiff_zero.2 (continuous_iff_continuousAt.2
       (fun u => (A.superposition_hasFDerivAt u).continuousAt))
   | succ n ih =>
     intro V _ _ A
@@ -152,7 +137,6 @@ theorem superposition_contDiff_nat (n : ℕ) :
       (ih (E →L[ℝ] V) A.derivative)
 
 theorem superposition_contDiff (A : SmoothTimeField K E V) :
-    ContDiff ℝ ∞ A.superposition :=
-  contDiff_infty.mpr (fun n => superposition_contDiff_nat n V A)
+    ContDiff ℝ ∞ A.superposition := by simp [contDiff_infty, superposition_contDiff_nat]
 
 end SmoothTimeField

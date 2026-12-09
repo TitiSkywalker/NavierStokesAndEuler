@@ -78,17 +78,16 @@ theorem backward_derivative (t : Icc (0 : ℝ) T) :
   have hi := hasFDerivAt_ringInverse (𝕜 := ℝ) (U.unit t)
   change HasFDerivAt Ring.inverse
     (-ContinuousLinearMap.mulLeftRight ℝ (E →L[ℝ] E) (U.backward t) (U.backward t)) (U.forward t) at hi
-  have hf := U.derivative t
-  have hv : extendPath T hT U.forward t = U.forward t := by
-    simp only [extendPath, projIcc_of_mem hT t.property]
-  rw [← hv] at hi
-  have hc := hi.comp_hasDerivWithinAt (t : ℝ) hf
-  have hc' : HasDerivWithinAt (fun s => Ring.inverse (extendPath T hT U.forward s))
-      (-((U.backward t).comp (B t))) (Icc (0 : ℝ) T) t := by
-    convert hc using 1 <;> try rfl
-    simp only [neg_apply, mulLeftRight_apply, mul_def, comp_assoc,
-      U.forward_backward t, comp_id]
-  apply hc'.congr_of_mem _ t.property
+  rw [← (show extendPath T hT U.forward t = U.forward t by simp only [extendPath, projIcc_of_mem hT t.property])] at hi
+  apply (show HasDerivWithinAt (fun s => Ring.inverse (extendPath T hT U.forward s))
+      (-((U.backward t).comp (B t))) (Icc (0 : ℝ) T) t by
+      convert (hi.comp_hasDerivWithinAt (t : ℝ) (U.derivative t)) using 1
+      · rfl
+      · rfl
+      · rfl
+      · rfl
+      simp only [neg_apply, mulLeftRight_apply, mul_def, comp_assoc,
+        U.forward_backward t, comp_id]).congr_of_mem _ t.property
   intro s hs
   simp only [extendPath, projIcc_of_mem hT hs]
   exact U.backward_eq_inverse ⟨s,hs⟩
@@ -142,12 +141,9 @@ theorem solution_derivative (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) (t : Icc (0 : 
     HasDerivWithinAt (U.solutionReal f a₀)
       (B t (U.solution f a₀ t) + f t) (Icc (0 : ℝ) T) t := by
   have hcont := U.transformedForcing_continuous f
-  have hi := intervalIntegral.integral_hasDerivAt_right (a := (0 : ℝ))
-    (hcont.intervalIntegrable (0 : ℝ) (t : ℝ))
-    hcont.aestronglyMeasurable.stronglyMeasurableAtFilter hcont.continuousAt
-  have hv := hi.const_add (U.backward ⟨0,le_rfl,hT⟩ a₀)
-  have hd := (U.derivative t).clm_apply hv.hasDerivWithinAt
-  convert hd using 1
+  convert ((U.derivative t).clm_apply ((intervalIntegral.integral_hasDerivAt_right (a := (0 : ℝ))
+      (hcont.intervalIntegrable (0 : ℝ) (t : ℝ))
+      hcont.aestronglyMeasurable.stronglyMeasurableAtFilter hcont.continuousAt).const_add (U.backward ⟨0,le_rfl,hT⟩ a₀)).hasDerivWithinAt) using 1
   · rfl
   change B t (U.solution f a₀ t) + f t =
     B t (U.forward t (U.backward ⟨0,le_rfl,hT⟩ a₀ +
@@ -179,26 +175,22 @@ theorem solution_unique (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) (a : ℝ → E)
     (h₀ : a 0 = a₀) (t : Icc (0 : ℝ) T) : a t = U.solution f a₀ t := by
   let w : ℝ → E := fun s => a s - U.solutionReal f a₀ s
   let q : ℝ → E := fun s => extendPath T hT U.backward s (w s)
-  have hq : ∀ s ∈ Icc (0 : ℝ) T, HasDerivWithinAt q 0 (Icc (0 : ℝ) T) s := by
-    intro s hs
-    have hd := (U.backward_derivative ⟨s,hs⟩).clm_apply
-      ((ha ⟨s,hs⟩).sub (U.solution_derivative f a₀ ⟨s,hs⟩))
-    convert hd using 1
-    · rfl
-    · simp only [neg_apply, comp_apply, extendPath, projIcc_of_mem hT hs,
-        Pi.sub_apply, map_sub, map_add, solution, ContinuousMap.coe_mk]
-      abel
   have hconst : q t = q 0 := by
-    have hbound := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0) hq
-      (fun s hs => by simp) (convex_Icc (0 : ℝ) T)
-      (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩) t.property
-    simpa only [zero_mul, norm_le_zero_iff, sub_eq_zero] using hbound
+    simpa only [zero_mul, norm_le_zero_iff, sub_eq_zero] using (Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0) (show ∀ s ∈ Icc (0 : ℝ) T, HasDerivWithinAt q 0 (Icc (0 : ℝ) T) s by
+          intro s hs
+          have hd := (U.backward_derivative ⟨s,hs⟩).clm_apply
+            ((ha ⟨s,hs⟩).sub (U.solution_derivative f a₀ ⟨s,hs⟩))
+          convert hd using 1
+          · rfl
+          · simp only [neg_apply, comp_apply, extendPath, projIcc_of_mem hT hs,
+              Pi.sub_apply, map_sub, map_add, solution, ContinuousMap.coe_mk]
+            abel)
+        (fun s hs => by simp) (convex_Icc (0 : ℝ) T)
+        (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩) t.property)
   have hq₀ : q 0 = 0 := by
     change extendPath T hT U.backward 0 (a 0 - U.solution f a₀ ⟨0,le_rfl,hT⟩) = 0
     rw [h₀, U.solution_initial, sub_self, map_zero]
-  have hqt : U.backward t (a t - U.solution f a₀ t) = 0 := by
-    simpa only [q, extendPath, projIcc_of_mem hT t.property, solution, ContinuousMap.coe_mk] using hconst.trans hq₀
-  have hr := congrArg (U.forward t) hqt
+  have hr := congrArg (U.forward t) (show U.backward t (a t - U.solution f a₀ t) = 0 by simpa only [q, extendPath, projIcc_of_mem hT t.property, solution, ContinuousMap.coe_mk] using hconst.trans hq₀)
   change ((U.forward t).comp (U.backward t)) (a t - U.solution f a₀ t) = U.forward t 0 at hr
   rw [U.forward_backward, id_apply, map_zero, sub_eq_zero] at hr
   exact hr
@@ -211,28 +203,25 @@ theorem solution_profile_bound (f : C(Icc (0 : ℝ) T,E)) (a₀ : E)
     (hU : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ‖U.propagator t s‖ ≤ C*g t/g s)
     (hf : ∀ s, ‖f s‖ ≤ D*g s) (t : Icc (0 : ℝ) T) :
     ‖U.solution f a₀ t‖ ≤ C*g t*(‖a₀‖ + (t : ℝ)*D) := by
-  have hinit : ‖U.propagator t ⟨0,le_rfl,hT⟩ a₀‖ ≤ C*g t*‖a₀‖ := by
-    exact (le_opNorm _ _).trans (mul_le_mul_of_nonneg_right
-      (by simpa only [hg₀, div_one] using hU t ⟨0,le_rfl,hT⟩ t.property.1) (norm_nonneg a₀))
-  have hint : ‖∫ s in (0 : ℝ)..(t : ℝ), U.forward t (U.transformedForcing f s)‖ ≤
-      C*g t*D*(t : ℝ) := by
-    have hpoint : ∀ s ∈ Ι (0 : ℝ) (t : ℝ),
-        ‖U.forward t (U.transformedForcing f s)‖ ≤ C*g t*D := by
-      intro s hs
-      rw [uIoc_of_le t.property.1] at hs
-      have hsT : s ∈ Icc (0 : ℝ) T := ⟨hs.1.le,hs.2.trans t.property.2⟩
-      simp only [transformedForcing, extendPath, projIcc_of_mem hT hsT]
-      change ‖U.propagator t ⟨s,hsT⟩ (f ⟨s,hsT⟩)‖ ≤ _
-      calc
-        _ ≤ ‖U.propagator t ⟨s,hsT⟩‖ * ‖f ⟨s,hsT⟩‖ := le_opNorm _ _
-        _ ≤ (C*g t/g ⟨s,hsT⟩)*(D*g ⟨s,hsT⟩) :=
-          mul_le_mul (hU t ⟨s,hsT⟩ hs.2) (hf ⟨s,hsT⟩) (norm_nonneg _)
-            (div_nonneg (mul_nonneg hC (hg t).le) (hg ⟨s,hsT⟩).le)
-        _ = C*g t*D := by field_simp [(hg ⟨s,hsT⟩).ne']
-    simpa only [sub_zero, abs_of_nonneg t.property.1] using
-      intervalIntegral.norm_integral_le_of_norm_le_const hpoint
   rw [U.solution_duhamel]
-  exact (norm_add_le _ _).trans ((add_le_add hinit hint).trans_eq (by ring))
+  exact (norm_add_le _ _).trans ((add_le_add (show ‖U.propagator t ⟨0,le_rfl,hT⟩ a₀‖ ≤ C*g t*‖a₀‖ by
+      exact (le_opNorm _ _).trans (mul_le_mul_of_nonneg_right
+        (by simpa only [hg₀, div_one] using hU t ⟨0,le_rfl,hT⟩ t.property.1) (norm_nonneg a₀))) (show ‖∫ s in (0 : ℝ)..(t : ℝ), U.forward t (U.transformedForcing f s)‖ ≤
+      C*g t*D*(t : ℝ) by
+      simpa only [sub_zero, abs_of_nonneg t.property.1] using
+        intervalIntegral.norm_integral_le_of_norm_le_const (show ∀ s ∈ Ι (0 : ℝ) (t : ℝ),
+          ‖U.forward t (U.transformedForcing f s)‖ ≤ C*g t*D by
+            intro s hs
+            rw [uIoc_of_le t.property.1] at hs
+            have hsT : s ∈ Icc (0 : ℝ) T := ⟨hs.1.le,hs.2.trans t.property.2⟩
+            simp only [transformedForcing, extendPath, projIcc_of_mem hT hsT]
+            change ‖U.propagator t ⟨s,hsT⟩ (f ⟨s,hsT⟩)‖ ≤ _
+            calc
+              _ ≤ ‖U.propagator t ⟨s,hsT⟩‖ * ‖f ⟨s,hsT⟩‖ := le_opNorm _ _
+              _ ≤ (C*g t/g ⟨s,hsT⟩)*(D*g ⟨s,hsT⟩) :=
+                mul_le_mul (hU t ⟨s,hsT⟩ hs.2) (hf ⟨s,hsT⟩) (norm_nonneg _)
+                  (div_nonneg (mul_nonneg hC (hg t).le) (hg ⟨s,hsT⟩).le)
+              _ = C*g t*D := by field_simp [(hg ⟨s,hsT⟩).ne']))).trans_eq (by ring))
 
 end Evolution
 

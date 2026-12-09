@@ -75,15 +75,13 @@ structure DirectionMatch (s : StripData E) (d : GraphDirections E)
 
 end CommonPullback
 
-theorem differentiableAt_phase (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
+theorem differentiableAt_phase ε p pz x0 (F G : Slow → ℝ) (q : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     DifferentiableAt ℝ (PhaseCalculus.phase ε p pz x0 F G) q := by
-  have hi : DifferentiableAt ℝ (fun z : Slot => z) q := differentiableAt_id
-  have hFl := hF.comp q hi.fst
-  have hGl := hG.comp q hi.fst
+  have hi : DifferentiableAt ℝ (fun z => z) q := differentiableAt_id
   exact (((hi.snd.fst.const_mul p).add (hi.fst.snd.fst.const_mul (pz / ε))).add
     (hi.fst.fst.const_mul x0)).sub
-      (hi.snd.snd.mul ((hFl.const_mul p).add (hGl.const_mul pz)))
+      (hi.snd.snd.mul (((hF.comp q hi.fst).const_mul p).add ((hG.comp q hi.fst).const_mul pz)))
 
 /-- The algebraic expression after exact material cancellation. -/
 noncomputable def expression (ε p pz x0 v b G FR GR FT GT FZ GZ : ℝ) : ℝ :=

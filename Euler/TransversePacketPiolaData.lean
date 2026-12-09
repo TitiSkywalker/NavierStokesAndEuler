@@ -27,19 +27,15 @@ def deformationEquiv (t : Icc (0 : ℝ) D.T) (x : Space) : Space ≃L[ℝ] Space
   ContinuousLinearEquiv.equivOfInverse (D.F.field t x) (D.FInv.field t x)
     (D.inverse_left t x) (D.inverse_right t x)
 
-@[simp] theorem deformationEquiv_coe (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem deformationEquiv_coe t x :
     (D.deformationEquiv t x).toContinuousLinearMap = D.F.field t x := rfl
 
-@[simp] theorem deformationEquiv_symm_coe (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem deformationEquiv_symm_coe t x :
     (D.deformationEquiv t x).symm.toContinuousLinearMap = D.FInv.field t x := rfl
 
-@[simp] theorem deformationEquiv_normal (t : Icc (0 : ℝ) D.T) :
+@[simp] theorem deformationEquiv_normal t :
     EulerPacketConstructedPiola.normal (D.deformationEquiv t) D.m₀ = D.normal.field t := rfl
 
-theorem initialNormal_ne_zero : D.m₀ ≠ 0 := by
-  intro h
-  have hn := D.m₀_unit
-  rw [h,norm_zero] at hn
-  exact zero_ne_one hn
+theorem initialNormal_ne_zero : D.m₀ ≠ 0 := by grind [norm_zero, D.m₀_unit, zero_ne_one]
 
 end EulerTransversePacketProvider.Data

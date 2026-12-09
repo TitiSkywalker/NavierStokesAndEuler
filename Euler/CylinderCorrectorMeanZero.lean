@@ -33,6 +33,6 @@ local instance : NormedSpace ℝ (LiftL2 P) := inferInstance
 local instance : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
 local instance : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
 
-variable (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+variable (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
 end EulerCylinderCorrectorMeanZero

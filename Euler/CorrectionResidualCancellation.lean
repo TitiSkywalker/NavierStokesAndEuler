@@ -40,8 +40,8 @@ def nonlinearity {q : ℕ} {T : Type*} [TopologicalSpace T]
     (D.coefficients period hq).quadratic t u u
 
 /-- The actual raw correction source is exactly the prescribed residual plus the full nonlinear increment about the prescribed approximation. -/
-theorem rawSource_eq_residual_increment {q : ℕ} {T : Type*} [TopologicalSpace T]
-    (D : CorrectionData period q T) (hq : 6 ≤ q) (t : T) (e : SobolevSpace period (q+1)) :
+theorem rawSource_eq_residual_increment {q} {T} [TopologicalSpace T]
+    D hq (t : T) (e : SobolevSpace period (q+1)) :
     D.rawSource period hq t e = D.residual t +
       nonlinearity period D hq t (D.approximation t+e) -
       nonlinearity period D hq t (D.approximation t) := by
@@ -50,20 +50,20 @@ theorem rawSource_eq_residual_increment {q : ℕ} {T : Type*} [TopologicalSpace 
   change D.residual t + linearize B A (D.approximation t) e + B e e =
     D.residual t + (A (D.approximation t+e) + B (D.approximation t+e) (D.approximation t+e)) -
       (A (D.approximation t) + B (D.approximation t) (D.approximation t))
-  simp only [linearize_apply,map_add,add_apply]
+  simp [linearize_apply,map_add,add_apply]
   abel
 
 /-- The signed approximate and correction equations cancel the residual and add their actual pressures. -/
-theorem residual_cancellation {q : ℕ} {T : Type*} [TopologicalSpace T]
-    (D : CorrectionData period q T) (hq : 6 ≤ q) (t : T)
-    (e : SobolevSpace period (q+1)) (pa : SobolevSpace period q) :
+theorem residual_cancellation {q} {T} [TopologicalSpace T]
+    D hq (t : T)
+    e (pa : SobolevSpace period q) :
     (D.residual t-nonlinearity period D hq t (D.approximation t)-
         coefficientSobolevOperator period (D.metric.jet t) pa) +
       (-D.rawSource period hq t e-
         coefficientSobolevOperator period (D.metric.jet t) (D.pressure period hq t e)) =
       -nonlinearity period D hq t (D.approximation t+e)-
         coefficientSobolevOperator period (D.metric.jet t) (pa+D.pressure period hq t e) := by
-  rw [rawSource_eq_residual_increment period D hq t e,map_add]
+  simp only [rawSource_eq_residual_increment period D hq t e, map_add]
   abel
 
 end EulerCorrectionResidualCancellation

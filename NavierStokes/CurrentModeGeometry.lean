@@ -43,26 +43,22 @@ noncomputable def chartOuter : ℝ := 2 * PrimaryTargetBounds.rightRadius Actual
 theorem chartInner_pos : 0 < chartInner :=
   div_pos (PrimaryTargetBounds.leftRadius_pos ActualPrimary.nominal) (by norm_num)
 
-theorem band_q_comparison (n : ℕ) {w : SpaceTime}
-    (hw : w ∈ ValidDyadicBandCover.band ActualPrimary.h n) :
-    PhysicalWaveSum.physicalQ ActualPrimary.h w / 2 ≤ ChartScales.Q n ∧
-      ChartScales.Q n ≤ 2 * PhysicalWaveSum.physicalQ ActualPrimary.h w := by
-  constructor <;> linarith [hw.2.1, hw.2.2]
-
 /-- The annulus is derived from the actual physical ratio, independently
 of any field support or coherent-family assumption. -/
-theorem scaledRadial_mem_annulus (n : ℕ) {w : SpaceTime}
+theorem scaledRadial_mem_annulus n {w}
     (hw : w ∈ ValidDyadicBandCover.band ActualPrimary.h n)
     (hr : ActualCurrentWaveSupport.profileRadius ActualPrimary.h w ∈
       Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
         (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)) :
     PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus chartInner chartOuter := by
-  have hc := band_q_comparison n hw
-  have hlen := PhysicalMeanJetBounds.graph_length_bounds ActualPrimary.outgoing.data.h_pos
+  have hc : PhysicalWaveSum.physicalQ ActualPrimary.h w / 2 ≤ ChartScales.Q n ∧
+      ChartScales.Q n ≤ 2 * PhysicalWaveSum.physicalQ ActualPrimary.h w := by
+    constructor <;> linarith [hw.2.1, hw.2.2]
+  have hC := PhysicalMeanJetBounds.graph_length_bounds ActualPrimary.outgoing.data.h_pos
     ActualPrimary.outgoing.data.h_lt_half n 0 hw.1 hc.1 hc.2
-  have hell := PhysicalMeanJetBounds.graph_length_pos ActualPrimary.outgoing.data.h_pos
+  have hB := PhysicalMeanJetBounds.graph_length_pos ActualPrimary.outgoing.data.h_pos
     ActualPrimary.outgoing.data.h_lt_half n 0 hw.1
-  have hratio : (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).1 /
+  have hA : (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).1 /
       VariableGaugeMean.qLength (2 * ActualPrimary.h)
         (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).2.1 ∈
       Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
@@ -70,21 +66,22 @@ theorem scaledRadial_mem_annulus (n : ℕ) {w : SpaceTime}
     rw [ActualCurrentWaveSupport.graph_profileRadius_eq ActualPrimary.outgoing.data.h_pos
       ActualPrimary.outgoing.data.h_lt_half n 0 hw.1]
     exact hr
-  have hloR := (le_div_iff₀ hell).mp hratio.1
-  have hhiR := (div_le_iff₀ hell).mp hratio.2
+  have hG := (le_div_iff₀ hB).1 hA.1
+  have hF := (div_le_iff₀ hB).1 hA.2
   have ha := PrimaryTargetBounds.leftRadius_pos ActualPrimary.nominal
   have hb := PrimaryTargetBounds.rightRadius_pos ActualPrimary.nominal
-  have hlow : PrimaryTargetBounds.leftRadius ActualPrimary.nominal / 2 ≤
-      (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).1 := by nlinarith [hlen.1]
-  have hupp : (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).1 ≤
-      2 * PrimaryTargetBounds.rightRadius ActualPrimary.nominal := by nlinarith [hlen.2]
-  rw [PhysicalMeanJetBounds.graph_radius] at hlow hupp
+  have hD : PrimaryTargetBounds.leftRadius ActualPrimary.nominal / 2 ≤
+      (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).1 := by
+        nlinarith [hC.1]
+  have hE : (PhysicalMeanJetBounds.graph ActualPrimary.h n 0 w).1 ≤
+      2 * PrimaryTargetBounds.rightRadius ActualPrimary.nominal := by
+        nlinarith [hC.2]
+  rw [PhysicalMeanJetBounds.graph_radius] at hD hE
   refine ⟨?_, ?_⟩
-  · simpa only [chartOuter, Metric.mem_closedBall, dist_zero_right] using
-      (PolarCharts.norm_le_radius _).trans hupp
+  · grind [chartOuter, Metric.mem_closedBall, dist_zero_right, PolarCharts.norm_le_radius]
   · change PrimaryTargetBounds.leftRadius ActualPrimary.nominal / 4 ≤
-      ‖PhysicalGraphBounds.scaledRadial n w‖
-    linarith only [hlow, PolarCharts.radius_le_two_norm (PhysicalGraphBounds.scaledRadial n w)]
+            ‖PhysicalGraphBounds.scaledRadial n w‖
+    linarith only [hD, PolarCharts.radius_le_two_norm (PhysicalGraphBounds.scaledRadial n w)]
 
 /-- The literal current common-cover evaluation point used in the
 physical mode estimates. -/
@@ -93,46 +90,45 @@ noncomputable def point (a : ℝ) (i : PolarCharts.Index) (n : ℕ) (w : SpaceTi
   CurrentPhysicalChartJets.chartMap a i
     (PhysicalWaveSum.commonLift ActualPrimary.h n (CurrentPhysicalModeGerms.commonGap n) w)
 
-theorem point_eq_nativeMap (n : ℕ) {a : ℝ} (ha : 0 < a) (i : PolarCharts.Index)
-    {w : SpaceTime} (hc : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a i) :
+theorem point_eq_nativeMap n {a} (ha : 0 < a) i
+    {w} (hc : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a i) :
     point a i n w = PhysicalParticularWave.nativeMap ActualPrimary.h (ChartScales.Q n)
       (CommonWindow.index ActualPrimary.h n)
       (PhysicalCurlCovariance.polarCoordinates (Real.sqrt (ChartScales.Q n) * a) i w) :=
   (CurrentPhysicalModeGerms.nativeMap_commonChart n ha i hc).symm
 
-theorem point_mem_nativeDomain (n : ℕ) {a : ℝ} (ha : 0 < a) (i : PolarCharts.Index)
-    {w : SpaceTime} (hw : w ∈ ValidDyadicBandCover.band ActualPrimary.h n)
+theorem point_mem_nativeDomain n {a} (ha : 0 < a) i
+    {w} (hw : w ∈ ValidDyadicBandCover.band ActualPrimary.h n)
     (hc : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a i) :
     point a i n w ∈ ActualCurrentParticularPhysical.nativeDomain := by
   rw [point_eq_nativeMap n ha i hc,
     ActualCurrentParticularPhysical.nativeMap_polar_mem_iff]
   exact ⟨ActualCurrentWaveSupport.nativePoint_parameterDomain n hw, mem_univ _⟩
 
-theorem point_profileRadius (n : ℕ) {a : ℝ} (ha : 0 < a) (i : PolarCharts.Index)
-    {w : SpaceTime} (ht : w.1 < 1)
+theorem point_profileRadius n {a} (ha : 0 < a) i
+    {w} (ht : w.1 < 1)
     (hc : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a i) :
     ActualWaveRegularityData.radius (ActualWaveRegularity.particularChart.symm (point a i n w)) =
       ActualCurrentWaveSupport.profileRadius ActualPrimary.h w := by
   rw [point_eq_nativeMap n ha i hc, CurrentPhysicalModeGerms.physical_polarCoordinates n ha i hc]
-  have he : ActualWaveRegularityData.radius (ActualWaveRegularity.particularChart.symm
+  rw [(show ActualWaveRegularityData.radius (ActualWaveRegularity.particularChart.symm
       (PhysicalParticularWave.nativeMap ActualPrimary.h (ChartScales.Q n)
         (CommonWindow.index ActualPrimary.h n) (ResidualPolarGraph.cylindricalPoint a i n w))) =
       ActualCoreSupport.radialRatio
         (ActualCarrierTransport.associatedPoint
           (ActualCurrentParticularPhysical.nativePoint n w).1.1
-          (ActualCurrentParticularPhysical.nativePoint n w).2) := by
-    change (PhysicalParticularWave.nativeMap ActualPrimary.h (ChartScales.Q n)
-        (CommonWindow.index ActualPrimary.h n) (ResidualPolarGraph.cylindricalPoint a i n w)).1.1.1 /
-        VariableGaugeMean.qLength (2 * ActualPrimary.h)
-          (PhysicalParticularWave.nativeMap ActualPrimary.h (ChartScales.Q n)
-            (CommonWindow.index ActualPrimary.h n) (ResidualPolarGraph.cylindricalPoint a i n w)).1.1.2 =
-      (ActualCurrentParticularPhysical.nativePoint n w).1.1.1 /
-        VariableGaugeMean.qLength (2 * ActualPrimary.h)
-          (ActualCurrentParticularPhysical.nativePoint n w).1.1.2
-    simp only [PhysicalParticularWave.nativeMap, PhysicalParticularWave.waveEquiv_apply,
-      PhysicalResidualBridge.ScaledGraph.map, ResidualPolarGraph.cylindricalPoint,
-      ActualCurrentParticularPhysical.nativePoint, ActualCurrentParticularPhysical.cylinderPoint,
-      AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_two]
-  rw [he, ActualCurrentWaveSupport.nativePoint_profileRadius n ht]
+          (ActualCurrentParticularPhysical.nativePoint n w).2) by
+      change (PhysicalParticularWave.nativeMap ActualPrimary.h (ChartScales.Q n)
+          (CommonWindow.index ActualPrimary.h n) (ResidualPolarGraph.cylindricalPoint a i n w)).1.1.1 /
+          VariableGaugeMean.qLength (2 * ActualPrimary.h)
+            (PhysicalParticularWave.nativeMap ActualPrimary.h (ChartScales.Q n)
+              (CommonWindow.index ActualPrimary.h n) (ResidualPolarGraph.cylindricalPoint a i n w)).1.1.2 =
+        (ActualCurrentParticularPhysical.nativePoint n w).1.1.1 /
+          VariableGaugeMean.qLength (2 * ActualPrimary.h)
+            (ActualCurrentParticularPhysical.nativePoint n w).1.1.2
+      simp [PhysicalParticularWave.nativeMap, PhysicalParticularWave.waveEquiv_apply,
+        PhysicalResidualBridge.ScaledGraph.map, ResidualPolarGraph.cylindricalPoint,
+        ActualCurrentParticularPhysical.nativePoint, ActualCurrentParticularPhysical.cylinderPoint,
+        AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_two]), ActualCurrentWaveSupport.nativePoint_profileRadius n ht]
 
 end NavierStokes.CurrentModeGeometry

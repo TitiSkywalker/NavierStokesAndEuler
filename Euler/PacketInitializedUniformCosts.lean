@@ -14,6 +14,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open EulerPacketRadiusPolynomial
 
 @[expose] public section
 
@@ -28,12 +29,12 @@ open EulerPacketTerminalDatum EulerPacketProfileRecursion EulerPacketCylinderFie
   EulerPacketCorrectionCoefficients EulerPacketCorrectionConstants EulerPacketCorrectionScalar
   EulerPacketCoarseMajorant EulerPolynomialCost
 
-def envelope (W : ℝ) : ℝ := 1+W+EulerPacketRadiusPolynomial.radiusEnvelope W+
+def envelope (W : ℝ) : ℝ := 1+W+radiusEnvelope W+
   EulerPacketCorrectionPrimitive.primitiveEnvelope period W
 
 def polynomial : Polynomial ℝ :=
   Polynomial.C (EulerPacketFiveCost.costConstant period)*
-    (1+Polynomial.X+EulerPacketRadiusPolynomial.radiusPolynomial+
+    (1+Polynomial.X+radiusPolynomial+
       EulerPacketCorrectionPrimitive.primitivePolynomial period)^(EulerPacketFiveCost.costPower period)
 
 def uniformConstant : ℝ := coefficientCost polynomial
@@ -41,15 +42,15 @@ def uniformPower : ℕ := polynomial.natDegree
 
 theorem uniformConstant_pos : 0 < uniformConstant := coefficientCost_pos _
 
-theorem polynomial_eval (W : ℝ) : polynomial.eval W=
+theorem polynomial_eval W : polynomial.eval W=
     EulerPacketFiveCost.costConstant period*(envelope W)^EulerPacketFiveCost.costPower period := by
   unfold polynomial envelope
-  simp only [Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_pow,
+  simp [Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_pow,
     Polynomial.eval_add,Polynomial.eval_one,Polynomial.eval_X,
-    EulerPacketRadiusPolynomial.radiusPolynomial_eval,
+    radiusPolynomial_eval,
     EulerPacketCorrectionPrimitive.primitivePolynomial_eval]
 
-theorem envelope_bound (W : ℝ) (hW : 1 ≤ W) :
+theorem envelope_bound W (hW : 1 ≤ W) :
     EulerPacketFiveCost.costConstant period*(envelope W)^EulerPacketFiveCost.costPower period ≤
       uniformConstant*W^uniformPower := by
   rw [← polynomial_eval]
@@ -65,8 +66,8 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (NB : EulerTransversePacketJoin.NormalBudget D 6 L.R)
   (BC : CoefficientBudget C) (δ : ℝ) (ξ : U)
 
-theorem initialized_five_costs_bound (W H0 : ℝ) (hδ : 0 < δ)
-    (H : EulerPacketRadiusPolynomial.RadiusPrimitives LM L NB BC δ ξ W)
+theorem initialized_five_costs_bound W H0 (hδ : 0 < δ)
+    (H : RadiusPrimitives LM L NB BC δ ξ W)
     (hH0 : 0 ≤ H0) (hHW : H0 ≤ W) :
     let R := initializedRadius LM L NB BC δ ξ
     let Kc := L.correctionCoefficients NB period
@@ -77,31 +78,24 @@ theorem initialized_five_costs_bound (W H0 : ℝ) (hδ : 0 < δ)
       initialRadius R Kc.M Kc.Rc ≤ uniformConstant*W^uniformPower ∧
     8*growth D period Kc R H0 BC.multiplierCost*D.T/
       initialRadius R Kc.M Kc.Rc ≤ uniformConstant*W^uniformPower := by
-  have hW0 := zero_le_one.trans H.one
   have hR1 : 1 ≤ initializedRadius LM L NB BC δ ξ :=
     (initializedJoinedBudget LM L NB BC δ ξ).radius_bounds.1
-  have hR := EulerPacketRadiusPolynomial.initializedRadius_le_envelope LM L NB BC δ ξ W hδ H
-  have hRE : 0 ≤ EulerPacketRadiusPolynomial.radiusEnvelope W :=
+  have hR := initializedRadius_le_envelope LM L NB BC δ ξ W hδ H
+  have hRE : 0 ≤ radiusEnvelope W :=
     (zero_le_one.trans hR1).trans hR
-  have hPE := (EulerPacketCorrectionPrimitive.primitive_components period W hW0).1
+  have hPE := (EulerPacketCorrectionPrimitive.primitive_components period W (zero_le_one.trans H.one)).1
   have hEW : W ≤ envelope W := by unfold envelope; linarith
-  have hER : EulerPacketRadiusPolynomial.radiusEnvelope W ≤ envelope W := by
-    unfold envelope
-    linarith
-  have hEP : EulerPacketCorrectionPrimitive.primitiveEnvelope period W ≤ envelope W := by
-    unfold envelope
-    linarith
-  have hE : 1 ≤ envelope W := H.one.trans hEW
   have hK := (L.correctionCoefficients_primitive_bound NB period W H.one H.joined_radius
-    H.normal_radius H.joined_frame H.joined_first H.normal_amplitude).mono D period hEP
-  have hmult : BC.multiplierCost ≤ W := by
-    have ht := BC.twice_multiplierCost_le
-    have hn := BC.multiplierCost_nonneg
-    linarith only [ht,hn,H.coefficient_cost]
+    H.normal_radius H.joined_frame H.joined_first H.normal_amplitude).mono D period (show EulerPacketCorrectionPrimitive.primitiveEnvelope period W ≤ envelope W by
+        unfold envelope
+        linarith)
   obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := EulerPacketFiveCost.five_costs_bound period D
     (L.correctionCoefficients NB period) (initializedRadius LM L NB BC δ ξ)
-    H0 BC.multiplierCost BC.termCost (envelope W) hE (zero_le_one.trans hR1) hH0
-    BC.multiplierCost_nonneg (hR.trans hER) (hHW.trans hEW) (hmult.trans hEW)
+    H0 BC.multiplierCost BC.termCost (envelope W) (H.one.trans hEW : 1 ≤ envelope W) (zero_le_one.trans hR1) hH0
+    BC.multiplierCost_nonneg (hR.trans (show radiusEnvelope W ≤ envelope W by
+        unfold envelope
+        linarith)) (hHW.trans hEW) ((show BC.multiplierCost ≤ W by
+        linarith only [(BC.twice_multiplierCost_le),(BC.multiplierCost_nonneg),H.coefficient_cost]).trans hEW)
     (H.coefficient_cost.trans hEW) hK.inverse hK.metric hK.first hK.time hK.base hK.pressure
     hK.linear hK.quadratic hK.radius (H.total_time.trans (H.one.trans hEW))
   have he := envelope_bound W H.one

@@ -30,6 +30,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import NavierStokes.SmoothParameterIntegral
+open Function
 
 @[expose] public section
 
@@ -63,17 +64,17 @@ def radialPartial (F : Field) (p : Point) : ℝ := fderiv ℝ F p (1, 0)
 def parameterPartial (F : Field) (p : Point) : ℝ := fderiv ℝ F p (0, 1)
 
 theorem radialPartial_hasDerivAt (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => F (x, p.2)) (radialPartial F p) p.1 := by
   have hf := (hF.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp)
-  simpa only [radialPartial, Function.comp_def, id_eq, Prod.eta] using
+  simpa [radialPartial, comp_def, id_eq, Prod.eta] using
     hf.hasFDerivAt.comp_hasDerivAt p.1 ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
 
 theorem parameterPartial_hasDerivAt (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun η => F (p.1, η)) (parameterPartial F p) p.2 := by
   have hf := (hF.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp)
-  simpa only [parameterPartial, Function.comp_def, id_eq] using
+  simpa [parameterPartial, comp_def, id_eq] using
     hf.hasFDerivAt.comp_hasDerivAt p.2 ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2))
 
 theorem radialPartial_smooth (D : RadialDomain) {F : Field}
@@ -86,77 +87,62 @@ section CompactParameterIntegral
 
 variable {s : Set Point} {G : Point → ℝ → ℝ}
 
-theorem compact_parameter_jet_continuous
-    (hG : ∀ p ∈ s, ∀ t ∈ Icc (0 : ℝ) 1,
-      ContDiffAt ℝ ∞ (fun z : Point × ℝ => G z.1 z.2) (p, t)) (k : ℕ) :
-    ContinuousOn (fun z : Point × ℝ => SmoothParameterIntegral.jet G k z.1 z.2)
-      (s ×ˢ Icc (0 : ℝ) 1) := by
-  rintro ⟨p, t⟩ ⟨hp, ht⟩
-  have hflip : ContDiffAt ℝ ∞ (Function.uncurry (fun t p => G p t)) (t, p) :=
-    (hG p hp t ht).comp (t, p) (contDiffAt_snd.prodMk contDiffAt_fst)
-  have h := ParametricFlatFactor.contDiffAt_partial_iteratedFDeriv (fun t p => G p t) k t p hflip
-  exact ((h.comp (p, t) (contDiffAt_snd.prodMk contDiffAt_fst)).continuousAt).continuousWithinAt
-
 theorem compact_parameter_integral_smooth (hs : IsOpen s)
     (hG : ∀ p ∈ s, ∀ t ∈ Icc (0 : ℝ) 1,
-      ContDiffAt ℝ ∞ (fun z : Point × ℝ => G z.1 z.2) (p, t)) :
-    ContDiffOn ℝ ∞ (fun p => ∫ t in (0 : ℝ)..1, G p t) s := by
+      ContDiffAt ℝ ∞ (fun z => G z.1 z.2) (p, t)) :
+    ContDiffOn ℝ ∞ (∫ t in (0 : ℝ)..1, G · t) s := by
   apply SmoothParameterIntegral.contDiffOn_intervalIntegral_of_continuous_jet hs zero_le_one
   · intro t ht p hp
     exact ((hG p hp t ht).comp p (contDiffAt_id.prodMk contDiffAt_const)).contDiffWithinAt
-  · exact compact_parameter_jet_continuous hG
+  · exact (fun hG k ↦ show ContinuousOn (fun z => SmoothParameterIntegral.jet G k z.1 z.2)
+            (s ×ˢ Icc (0 : ℝ) 1) by
+          rintro ⟨p, t⟩ ⟨hp, ht⟩
+          apply (((ParametricFlatFactor.contDiffAt_partial_iteratedFDeriv (fun t p => G p t) k t p ((hG p hp t ht).comp (t, p) (contDiffAt_snd.prodMk contDiffAt_fst) : ContDiffAt ℝ ∞ (uncurry (fun t p => G p t)) (t, p))).comp (p, t) (contDiffAt_snd.prodMk contDiffAt_fst)).continuousAt).continuousWithinAt) hG
 
 theorem compact_parameter_fderiv_continuous
     (hG : ∀ p ∈ s, ∀ t ∈ Icc (0 : ℝ) 1,
-      ContDiffAt ℝ ∞ (fun z : Point × ℝ => G z.1 z.2) (p, t)) :
-    ContinuousOn (fun z : Point × ℝ => fderiv ℝ (fun p => G p z.2) z.1)
+      ContDiffAt ℝ ∞ (fun z => G z.1 z.2) (p, t)) :
+    ContinuousOn (fun z => fderiv ℝ (G · z.2) z.1)
       (s ×ˢ Icc (0 : ℝ) 1) := by
   rintro ⟨p, t⟩ ⟨hp, ht⟩
-  have hdup : ContDiffAt ℝ ∞
-      (fun z : (Point × ℝ) × Point => G z.2 z.1.2) ((p, t), p) :=
-    (hG p hp t ht).comp ((p, t), p) (contDiffAt_snd.prodMk contDiffAt_fst.snd)
-  have hd : ContDiffAt ℝ ∞
-      (fun z : Point × ℝ => fderiv ℝ (fun q => G q z.2) z.1) (p, t) :=
-    hdup.fderiv contDiffAt_fst (by simp)
-  exact hd.continuousAt.continuousWithinAt
+  exact (((hG p hp t ht).comp ((p, t), p) (contDiffAt_snd.prodMk contDiffAt_fst.snd) : ContDiffAt ℝ ∞
+      (fun z => G z.2 z.1.2) ((p, t), p)).fderiv contDiffAt_fst (by simp) : ContDiffAt ℝ ∞
+      (fun z => fderiv ℝ (G · z.2) z.1) (p, t)).continuousAt.continuousWithinAt
 
 /-- The derivative of the compact parameter integral is the integral of the
 genuine parameter derivative. Joint smoothness supplies the local majorant. -/
 theorem compact_parameter_integral_hasFDerivAt (hs : IsOpen s)
     (hG : ∀ p ∈ s, ∀ t ∈ Icc (0 : ℝ) 1,
-      ContDiffAt ℝ ∞ (fun z : Point × ℝ => G z.1 z.2) (p, t))
-    {p : Point} (hp : p ∈ s) :
-    HasFDerivAt (fun q => ∫ t in (0 : ℝ)..1, G q t)
-      (∫ t in (0 : ℝ)..1, fderiv ℝ (fun q => G q t) p) p := by
-  have hcont : ContinuousOn (fun z : Point × ℝ => G z.1 z.2) (s ×ˢ Icc (0 : ℝ) 1) := by
-    rintro ⟨q, t⟩ ⟨hq, ht⟩
-    exact (hG q hq t ht).continuousAt.continuousWithinAt
+      ContDiffAt ℝ ∞ (fun z => G z.1 z.2) (p, t))
+    {p} (hp : p ∈ s) :
+    HasFDerivAt (∫ t in (0 : ℝ)..1, G · t)
+      (∫ t in (0 : ℝ)..1, fderiv ℝ (G · t) p) p := by
   have hD := compact_parameter_fderiv_continuous hG
-  obtain ⟨ε, hε, hεs⟩ := nhds_basis_closedBall.mem_iff.mp (hs.mem_nhds hp)
-  have hcompact : IsCompact (closedBall p ε ×ˢ Icc (0 : ℝ) 1) :=
-    (isCompact_closedBall p ε).prod isCompact_Icc
-  obtain ⟨C, hC⟩ := hcompact.exists_bound_of_continuousOn
+  obtain ⟨ε, hε, hεs⟩ := nhds_basis_closedBall.mem_iff.1 (hs.mem_nhds hp)
+  obtain ⟨C, hC⟩ := ((isCompact_closedBall p ε).prod isCompact_Icc : IsCompact (closedBall p ε ×ˢ Icc (0 : ℝ) 1)).exists_bound_of_continuousOn
     (hD.mono (Set.prod_mono hεs Subset.rfl))
-  have hslice : ∀ q ∈ s, ContinuousOn (G q) (Icc (0 : ℝ) 1) := by
+  have hA : ∀ q ∈ s, ContinuousOn (G q) (Icc (0 : ℝ) 1) := by
     intro q hq
-    exact hcont.comp (continuous_const.prodMk continuous_id).continuousOn (fun t ht => ⟨hq, ht⟩)
-  have hDslice : ContinuousOn (fun t => fderiv ℝ (fun q => G q t) p) (Icc (0 : ℝ) 1) :=
+    exact (show ContinuousOn (fun z => G z.1 z.2) (s ×ˢ Icc (0 : ℝ) 1) by
+        rintro ⟨q, t⟩ ⟨hq, ht⟩
+        exact (hG q hq t ht).continuousAt.continuousWithinAt).comp (continuous_const.prodMk continuous_id).continuousOn (fun t ht => ⟨hq, ht⟩)
+  have hB : ContinuousOn (fun t => fderiv ℝ (G · t) p) (Icc (0 : ℝ) 1) :=
     hD.comp (continuous_const.prodMk continuous_id).continuousOn (fun t ht => ⟨hp, ht⟩)
   apply intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F := G) (F' := fun q t => fderiv ℝ (fun y => G y t) q)
-    (bound := fun _ => C) (Metric.ball_mem_nhds _ hε)
+    (F := G) (F' := fun q t => fderiv ℝ (G · t) q)
+    (bound := fun _ => C) (ball_mem_nhds _ hε)
   · filter_upwards [hs.mem_nhds hp] with q hq
-    simpa only [uIoc_of_le zero_le_one] using
-      ((hslice q hq).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
-  · exact (hslice p hp).intervalIntegrable_of_Icc zero_le_one
-  · simpa only [uIoc_of_le zero_le_one] using
-      (hDslice.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
-  · apply Filter.Eventually.of_forall
+    simpa [uIoc_of_le zero_le_one] using
+      ((hA q hq).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  · exact (hA p hp).intervalIntegrable_of_Icc zero_le_one
+  · simpa [uIoc_of_le zero_le_one] using
+      (hB.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  · apply Eventually.of_forall
     intro t ht q hq
     rw [uIoc_of_le zero_le_one] at ht
     exact hC (q, t) ⟨ball_subset_closedBall hq, ht.1.le, ht.2⟩
   · exact intervalIntegrable_const
-  · apply Filter.Eventually.of_forall
+  · apply Eventually.of_forall
     intro t ht q hq
     rw [uIoc_of_le zero_le_one] at ht
     exact (((hG q (hεs (ball_subset_closedBall hq)) t ⟨ht.1.le, ht.2⟩).comp q
@@ -170,22 +156,22 @@ def average (F : Field) (p : Point) : ℝ := ∫ t in (0 : ℝ)..1, F (t * p.1, 
 /-- Actual radial history from the axis. -/
 def primitive (F : Field) (p : Point) : ℝ := ∫ x in (0 : ℝ)..p.1, F (x, p.2)
 
-theorem primitive_eq_mul_average (F : Field) (p : Point) :
+theorem primitive_eq_mul_average F p :
     primitive F p = p.1 * average F p := by
-  simpa only [primitive, average, smul_eq_mul, zero_mul, one_mul] using
+  simpa [primitive, average, smul_eq_mul, zero_mul, one_mul] using
     (intervalIntegral.smul_integral_comp_mul_right (fun x => F (x, p.2)) p.1
       (a := (0 : ℝ)) (b := 1)).symm
 
-theorem average_at_axis (F : Field) (η : ℝ) : average F (0, η) = F (0, η) := by
+theorem average_at_axis F η : average F (0, η) = F (0, η) := by
   simp [average]
 
-theorem primitive_at_axis (F : Field) (η : ℝ) : primitive F (0, η) = 0 := by
+theorem primitive_at_axis F η : primitive F (0, η) = 0 := by
   simp [primitive]
 
 theorem average_integrand_smooth (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) (p : Point) (hp : p ∈ D.carrier)
-    (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-    ContDiffAt ℝ ∞ (fun z : Point × ℝ => F (z.2 * z.1.1, z.1.2)) (p, t) := by
+    (hF : ContDiffOn ℝ ∞ F D.carrier) p (hp : p ∈ D.carrier)
+    t (ht : t ∈ Icc (0 : ℝ) 1) :
+    ContDiffAt ℝ ∞ (fun z => F (z.2 * z.1.1, z.1.2)) (p, t) := by
   apply (hF.contDiffAt (D.isOpen.mem_nhds (D.scale_mem p hp t ht))).comp (p, t)
   exact (contDiffAt_snd.mul contDiffAt_fst.fst).prodMk contDiffAt_fst.snd
 
@@ -195,70 +181,61 @@ theorem average_smooth (D : RadialDomain) {F : Field}
 
 theorem primitive_smooth (D : RadialDomain) {F : Field}
     (hF : ContDiffOn ℝ ∞ F D.carrier) : ContDiffOn ℝ ∞ (primitive F) D.carrier := by
-  have heq : primitive F = fun p => p.1 * average F p := funext (primitive_eq_mul_average F)
-  rw [heq]
+  rw [(funext (primitive_eq_mul_average F) : primitive F = fun p => p.1 * average F p)]
   exact contDiffOn_fst.mul (average_smooth D hF)
 
-theorem RadialDomain.segment_mem (D : RadialDomain) {p : Point}
-    (hp : p ∈ D.carrier) {x : ℝ} (hx : x ∈ uIcc 0 p.1) : (x, p.2) ∈ D.carrier := by
+theorem RadialDomain.segment_mem (D : RadialDomain) {p}
+    (hp : p ∈ D.carrier) {x} (hx : x ∈ uIcc 0 p.1) : (x, p.2) ∈ D.carrier := by
   rcases lt_trichotomy p.1 0 with hn | hz | hp'
   · rw [uIcc_of_ge hn.le] at hx
-    have ht : x / p.1 ∈ Icc (0 : ℝ) 1 :=
-      ⟨div_nonneg_of_nonpos hx.2 hn.le, (div_le_one_of_neg hn).2 hx.1⟩
-    simpa only [div_mul_cancel₀ _ hn.ne] using D.scale_mem p hp (x / p.1) ht
-  · have hx0 : x = 0 := by simpa only [hz, uIcc_self, mem_singleton_iff] using hx
-    have hp' : (p.1, p.2) ∈ D.carrier := hp
-    simpa only [hx0, hz] using hp'
+    simpa [div_mul_cancel₀ _ hn.ne] using D.scale_mem p hp (x / p.1) (⟨div_nonneg_of_nonpos hx.2 hn.le, (div_le_one_of_neg hn).2 hx.1⟩ : x / p.1 ∈ Icc (0 : ℝ) 1)
+  · aesop
   · rw [uIcc_of_le hp'.le] at hx
-    have ht : x / p.1 ∈ Icc (0 : ℝ) 1 :=
-      ⟨div_nonneg hx.1 hp'.le, (div_le_one hp').2 hx.2⟩
-    simpa only [div_mul_cancel₀ _ hp'.ne'] using D.scale_mem p hp (x / p.1) ht
+    simpa [div_mul_cancel₀ _ hp'.ne'] using D.scale_mem p hp (x / p.1) (⟨div_nonneg hx.1 hp'.le, (div_le_one hp').2 hx.2⟩ : x / p.1 ∈ Icc (0 : ℝ) 1)
 
 theorem radial_slice_continuous (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) (η : ℝ) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) η :
     ContinuousOn (fun x => F (x, η)) {x | (x, η) ∈ D.carrier} :=
   hF.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
     (fun _ hx => hx)
 
 theorem radial_slice_intervalIntegrable (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     IntervalIntegrable (fun x => F (x, p.2)) volume 0 p.1 :=
   ((radial_slice_continuous D hF p.2).mono (fun _ hx => D.segment_mem hp hx)).intervalIntegrable
 
 /-- The history has its defining integrand as genuine radial derivative. -/
 theorem primitive_hasDerivAt (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => primitive F (x, p.2)) (F p) p.1 := by
   have hs : IsOpen {x | (x, p.2) ∈ D.carrier} :=
     D.isOpen.preimage (continuous_id.prodMk continuous_const)
   have hc := radial_slice_continuous D hF p.2
-  simpa only [primitive, Prod.eta] using intervalIntegral.integral_hasDerivAt_right
+  simpa [primitive, Prod.eta] using intervalIntegral.integral_hasDerivAt_right
     (radial_slice_intervalIntegrable D hF hp)
     (hc.stronglyMeasurableAtFilter hs p.1 hp)
     (hc.continuousAt (hs.mem_nhds hp))
 
 theorem radialPartial_primitive (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     radialPartial (primitive F) p = F p :=
   (radialPartial_hasDerivAt D (primitive_smooth D hF) hp).unique (primitive_hasDerivAt D hF hp)
 
-theorem compact_parameter_integral_parameterPartial {s : Set Point} {G : Point → ℝ → ℝ}
+theorem compact_parameter_integral_parameterPartial {s} {G : Point → ℝ → ℝ}
     (hs : IsOpen s)
     (hG : ∀ p ∈ s, ∀ t ∈ Icc (0 : ℝ) 1,
-      ContDiffAt ℝ ∞ (fun z : Point × ℝ => G z.1 z.2) (p, t))
-    {p : Point} (hp : p ∈ s) :
-    parameterPartial (fun q => ∫ t in (0 : ℝ)..1, G q t) p =
-      ∫ t in (0 : ℝ)..1, parameterPartial (fun q => G q t) p := by
-  have hi : IntervalIntegrable (fun t => fderiv ℝ (fun q => G q t) p) volume 0 1 :=
-    ((compact_parameter_fderiv_continuous hG).comp
-      (continuous_const.prodMk continuous_id).continuousOn (fun _ ht => ⟨hp, ht⟩)).intervalIntegrable_of_Icc zero_le_one
+      ContDiffAt ℝ ∞ (fun z => G z.1 z.2) (p, t))
+    {p} (hp : p ∈ s) :
+    parameterPartial (∫ t in (0 : ℝ)..1, G · t) p =
+      ∫ t in (0 : ℝ)..1, parameterPartial (G · t) p := by
   unfold parameterPartial
   rw [(compact_parameter_integral_hasFDerivAt hs hG hp).fderiv]
-  exact ContinuousLinearMap.intervalIntegral_apply hi (0, 1)
+  exact ContinuousLinearMap.intervalIntegral_apply (((compact_parameter_fderiv_continuous hG).comp
+      (continuous_const.prodMk continuous_id).continuousOn (fun _ ht => ⟨hp, ht⟩)).intervalIntegrable_of_Icc zero_le_one : IntervalIntegrable (fun t => fderiv ℝ (G · t) p) volume 0 1) (0, 1)
 
 /-- Parameter differentiation commutes with the regular average, including at X=0. -/
 theorem parameterPartial_average (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     parameterPartial (average F) p = average (parameterPartial F) p := by
   change parameterPartial (fun q => ∫ t in (0 : ℝ)..1, F (t * q.1, q.2)) p = _
   rw [compact_parameter_integral_parameterPartial D.isOpen
@@ -266,45 +243,38 @@ theorem parameterPartial_average (D : RadialDomain) {F : Field}
   apply intervalIntegral.integral_congr
   intro t ht
   rw [uIcc_of_le zero_le_one] at ht
-  have hg : DifferentiableAt ℝ (fun q : Point => F (t * q.1, q.2)) p :=
-    (((average_integrand_smooth D hF p hp t ht).comp p
-      (contDiffAt_id.prodMk contDiffAt_const)).differentiableAt (by simp))
-  have hd : HasDerivAt (fun η => F (t * p.1, η))
-      (parameterPartial (fun q : Point => F (t * q.1, q.2)) p) p.2 := by
-    simpa only [parameterPartial, Function.comp_def, id_eq, Prod.eta] using
-      hg.hasFDerivAt.comp_hasDerivAt p.2
-        ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2))
-  exact hd.unique (parameterPartial_hasDerivAt D hF (D.scale_mem p hp t ht))
+  exact (show HasDerivAt (fun η => F (t * p.1, η))
+      (parameterPartial (fun q => F (t * q.1, q.2)) p) p.2 by
+      simpa [parameterPartial, comp_def, id_eq, Prod.eta] using
+        ((((average_integrand_smooth D hF p hp t ht).comp p
+            (contDiffAt_id.prodMk contDiffAt_const)).differentiableAt (by simp)) : DifferentiableAt ℝ (fun q => F (t * q.1, q.2)) p).hasFDerivAt.comp_hasDerivAt p.2
+          ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2))).unique (parameterPartial_hasDerivAt D hF (D.scale_mem p hp t ht))
 
 /-- The parameter derivative of a history is the actual history of the
 parameter derivative; no history derivative is assumed. -/
 theorem parameterPartial_primitive (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     parameterPartial (primitive F) p = primitive (parameterPartial F) p := by
   have hd := (parameterPartial_hasDerivAt D (average_smooth D hF) hp).const_mul p.1
   rw [parameterPartial_average D hF hp] at hd
-  have hd' : HasDerivAt (fun η => primitive F (p.1, η))
-      (primitive (parameterPartial F) p) p.2 := by
-    simpa only [primitive_eq_mul_average] using hd
-  exact (parameterPartial_hasDerivAt D (primitive_smooth D hF) hp).unique hd'
+  exact (parameterPartial_hasDerivAt D (primitive_smooth D hF) hp).unique (show HasDerivAt (fun η => primitive F (p.1, η))
+      (primitive (parameterPartial F) p) p.2 by simpa [primitive_eq_mul_average] using hd)
 
 /-- Mixed radial/parameter differentiation of an actual history. -/
 theorem parameterPartial_primitive_hasDerivAt (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => parameterPartial (primitive F) (x, p.2))
       (parameterPartial F p) p.1 := by
   apply (primitive_hasDerivAt D (parameterPartial_smooth D hF) hp).congr_of_eventuallyEq
-  have hn : ∀ᶠ x in 𝓝 p.1, (x, p.2) ∈ D.carrier :=
-    (continuous_id.prodMk continuous_const).continuousAt (D.isOpen.mem_nhds hp)
-  filter_upwards [hn] with x hx
+  filter_upwards [((continuous_id.prodMk continuous_const).continuousAt (D.isOpen.mem_nhds hp) : ∀ᶠ x in 𝓝 p.1, (x, p.2) ∈ D.carrier)] with x hx
   exact parameterPartial_primitive D hF hx
 
 theorem parameterPartial_primitive_at_axis (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) {η : ℝ} (hη : (0, η) ∈ D.carrier) :
+    (hF : ContDiffOn ℝ ∞ F D.carrier) {η} (hη : (0, η) ∈ D.carrier) :
     parameterPartial (primitive F) (0, η) = 0 := by
   rw [parameterPartial_primitive D hF hη, primitive_at_axis]
 
-theorem average_eq_quotient (F : Field) {p : Point} (hX : p.1 ≠ 0) :
+theorem average_eq_quotient F {p} (hX : p.1 ≠ 0) :
     average F p = primitive F p / p.1 := by
   rw [primitive_eq_mul_average, mul_div_cancel_left₀ _ hX]
 
@@ -334,7 +304,7 @@ def I : Field := primitive P.H
 def J : Field := primitive P.transportDensity
 def S : Field := primitive P.energyDensity
 def Ubar : Field := average P.U
-def pressure : Field := fun p => P.pressure0 p.2 + primitive (fun q => P.f q ^ 2) p
+def pressure : Field := fun p => P.pressure0 p.2 + primitive (P.f · ^ 2) p
 def W (h : ℝ) : Field := fun p =>
   1 - 2 * axialExponent h * p.2 * P.Ubar p -
     coordinateFactor p.2 * average (parameterPartial P.U) p
@@ -359,116 +329,101 @@ theorem pressure_smooth : ContDiffOn ℝ ∞ P.pressure D.carrier := by
   intro p hp
   exact ((P.pressure0_smooth p hp).comp p contDiffAt_snd).contDiffWithinAt
 
-theorem W_smooth (h : ℝ) : ContDiffOn ℝ ∞ (P.W h) D.carrier := by
+theorem W_smooth h : ContDiffOn ℝ ∞ (P.W h) D.carrier := by
   apply ContDiffOn.sub
   · exact contDiffOn_const.sub
       (((contDiffOn_const.mul contDiffOn_const).mul contDiffOn_snd).mul P.Ubar_smooth)
   · exact (contDiffOn_const.sub (contDiffOn_snd.pow 2)).mul
       (average_smooth D (parameterPartial_smooth D P.U_smooth))
 
-theorem W_formula (h : ℝ) {p : Point} (hp : p ∈ D.carrier) :
+theorem W_formula h {p} (hp : p ∈ D.carrier) :
     P.W h p = 1 - 2 * axialExponent h * p.2 * P.Ubar p -
       coordinateFactor p.2 * parameterPartial P.Ubar p := by
   rw [show parameterPartial P.Ubar p = average (parameterPartial P.U) p from
     parameterPartial_average D P.U_smooth hp]
   rfl
 
-theorem XW_eq_histories (h : ℝ) (p : Point) :
+theorem XW_eq_histories h p :
     p.1 * P.W h p = p.1 - 2 * axialExponent h * p.2 * P.M p -
       coordinateFactor p.2 * primitive (parameterPartial P.U) p := by
-  simp only [W, M, Ubar, primitive_eq_mul_average]
+  simp [W, M, Ubar, primitive_eq_mul_average]
   ring
 
 /-- The key identity used in both integrations by parts is derived from FTC. -/
-theorem XW_hasDerivAt (h : ℝ) {p : Point} (hp : p ∈ D.carrier) :
+theorem XW_hasDerivAt h {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => x * P.W h (x, p.2))
       (1 - 2 * axialExponent h * p.2 * P.U p -
         coordinateFactor p.2 * parameterPartial P.U p) p.1 := by
-  have hd := ((hasDerivAt_id p.1).sub
-    ((primitive_hasDerivAt D P.U_smooth hp).const_mul (2 * axialExponent h * p.2))).sub
-      ((primitive_hasDerivAt D (parameterPartial_smooth D P.U_smooth) hp).const_mul
-        (coordinateFactor p.2))
-  convert! hd using 1
+  convert! (((hasDerivAt_id p.1).sub
+      ((primitive_hasDerivAt D P.U_smooth hp).const_mul (2 * axialExponent h * p.2))).sub
+        ((primitive_hasDerivAt D (parameterPartial_smooth D P.U_smooth) hp).const_mul
+          (coordinateFactor p.2))) using 1
   funext x
   exact P.XW_eq_histories h (x, p.2)
 
-theorem W_balance (h : ℝ) {p : Point} (hp : p ∈ D.carrier) :
+theorem W_balance h {p} (hp : p ∈ D.carrier) :
     P.W h p + p.1 * radialPartial (P.W h) p =
       1 - 2 * axialExponent h * p.2 * P.U p -
         coordinateFactor p.2 * parameterPartial P.U p := by
   have hd := (hasDerivAt_id p.1).fun_mul (radialPartial_hasDerivAt D (P.W_smooth h) hp)
-  simpa only [id_eq, Prod.eta, one_mul] using hd.unique (P.XW_hasDerivAt h hp)
+  simpa [id_eq, Prod.eta, one_mul] using hd.unique (P.XW_hasDerivAt h hp)
 
-theorem parameterPartial_H {p : Point} (hp : p ∈ D.carrier) :
+theorem parameterPartial_H {p} (hp : p ∈ D.carrier) :
     parameterPartial P.H p = 2 * p.1 * parameterPartial P.f p := by
   have hd := (parameterPartial_hasDerivAt D P.f_smooth hp).const_mul (2 * p.1)
   exact (parameterPartial_hasDerivAt D P.H_smooth hp).unique hd
 
-theorem parameterPartial_transportDensity {p : Point} (hp : p ∈ D.carrier) :
+theorem parameterPartial_transportDensity {p} (hp : p ∈ D.carrier) :
     parameterPartial P.transportDensity p =
       parameterPartial P.U p * P.H p + P.U p * parameterPartial P.H p :=
   (parameterPartial_hasDerivAt D P.transportDensity_smooth hp).unique
     ((parameterPartial_hasDerivAt D P.U_smooth hp).mul
       (parameterPartial_hasDerivAt D P.H_smooth hp))
 
-theorem parameterPartial_energyDensity {p : Point} (hp : p ∈ D.carrier) :
+theorem parameterPartial_energyDensity {p} (hp : p ∈ D.carrier) :
     parameterPartial P.energyDensity p = 2 * P.U p * parameterPartial P.U p -
       2 * p.1 * P.f p * parameterPartial P.f p := by
-  have hd := ((parameterPartial_hasDerivAt D P.U_smooth hp).pow 2).sub
-    (((parameterPartial_hasDerivAt D P.f_smooth hp).fun_pow 2).const_mul p.1)
-  have heq := (parameterPartial_hasDerivAt D P.energyDensity_smooth hp).unique hd
-  simpa only [Nat.cast_ofNat, pow_one, Nat.reduceSub] using heq.trans (by ring)
+  simpa [Nat.cast_ofNat, pow_one, Nat.reduceSub] using ((parameterPartial_hasDerivAt D P.energyDensity_smooth hp).unique (((parameterPartial_hasDerivAt D P.U_smooth hp).pow 2).sub
+      (((parameterPartial_hasDerivAt D P.f_smooth hp).fun_pow 2).const_mul p.1))).trans (by ring)
 
-theorem E_sq {p : Point} (hX : 0 ≤ p.1) : P.E p ^ 2 / 2 = p.1 * P.f p ^ 2 := by
-  have hs : (Real.sqrt (2 * p.1)) ^ 2 = 2 * p.1 := Real.sq_sqrt (by positivity)
-  simp only [E, mul_pow, hs]
-  ring
+theorem E_sq {p} (hX : 0 ≤ p.1) : P.E p ^ 2 / 2 = p.1 * P.f p ^ 2 := by simp [E, mul_pow, Real.sq_sqrt]; grind [E, mul_pow, Real.sq_sqrt]
 
-theorem E_mul_Eη {p : Point} (hX : 0 ≤ p.1) :
-    P.E p * P.Eη p = 2 * p.1 * P.f p * parameterPartial P.f p := by
-  have hs : (Real.sqrt (2 * p.1)) ^ 2 = 2 * p.1 := Real.sq_sqrt (by positivity)
-  dsimp [E, Eη]
-  calc
-    _ = Real.sqrt (2 * p.1) ^ 2 * P.f p * parameterPartial P.f p := by ring
-    _ = _ := by rw [hs]
+theorem E_mul_Eη {p} (hX : 0 ≤ p.1) :
+    P.E p * P.Eη p = 2 * p.1 * P.f p * parameterPartial P.f p := by grind [E, Eη, Real.sq_sqrt]
 
-theorem pressure_hasDerivAt {p : Point} (hp : p ∈ D.carrier) :
+theorem pressure_hasDerivAt {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => P.pressure (x, p.2)) (P.f p ^ 2) p.1 := by
   unfold pressure
-  simpa only [zero_add] using
+  simpa [zero_add] using
     (hasDerivAt_const p.1 (P.pressure0 p.2)).fun_add
       (primitive_hasDerivAt D (P.f_smooth.pow 2) hp)
 
-theorem radialPartial_pressure {p : Point} (hp : p ∈ D.carrier) :
+theorem radialPartial_pressure {p} (hp : p ∈ D.carrier) :
     radialPartial P.pressure p = P.f p ^ 2 :=
   (radialPartial_hasDerivAt D P.pressure_smooth hp).unique (P.pressure_hasDerivAt hp)
 
-theorem parameterPartial_pressure {p : Point} (hp : p ∈ D.carrier) :
+theorem parameterPartial_pressure {p} (hp : p ∈ D.carrier) :
     parameterPartial P.pressure p = deriv P.pressure0 p.2 +
-      parameterPartial (primitive (fun q => P.f q ^ 2)) p := by
-  exact (parameterPartial_hasDerivAt D P.pressure_smooth hp).unique
+      parameterPartial (primitive (P.f · ^ 2)) p := (parameterPartial_hasDerivAt D P.pressure_smooth hp).unique
     (((P.pressure0_smooth p hp).differentiableAt (by simp)).hasDerivAt.add
       (parameterPartial_hasDerivAt D (primitive_smooth D (P.f_smooth.pow 2)) hp))
 
-theorem parameterPartial_pressure_hasDerivAt {p : Point} (hp : p ∈ D.carrier) :
+theorem parameterPartial_pressure_hasDerivAt {p} (hp : p ∈ D.carrier) :
     HasDerivAt (fun x => parameterPartial P.pressure (x, p.2))
       (2 * P.f p * parameterPartial P.f p) p.1 := by
   have hd := (hasDerivAt_const p.1 (deriv P.pressure0 p.2)).add
     (parameterPartial_primitive_hasDerivAt D (P.f_smooth.pow 2) hp)
-  have hder : parameterPartial (fun q => P.f q ^ 2) p =
-      2 * P.f p * parameterPartial P.f p := by
-    exact (parameterPartial_hasDerivAt D (P.f_smooth.pow 2) hp).unique
-      (by simpa only [Nat.cast_ofNat, pow_one, Nat.reduceSub] using
-        (parameterPartial_hasDerivAt D P.f_smooth hp).fun_pow 2)
-  rw [hder, zero_add] at hd
+  rw [(show parameterPartial (P.f · ^ 2) p =
+      2 * P.f p * parameterPartial P.f p by
+      exact (parameterPartial_hasDerivAt D (P.f_smooth.pow 2) hp).unique
+        (by simpa [Nat.cast_ofNat, pow_one, Nat.reduceSub] using
+          (parameterPartial_hasDerivAt D P.f_smooth hp).fun_pow 2)), zero_add] at hd
   apply hd.congr_of_eventuallyEq
-  have hn : ∀ᶠ x in 𝓝 p.1, (x, p.2) ∈ D.carrier :=
-    (continuous_id.prodMk continuous_const).continuousAt (D.isOpen.mem_nhds hp)
-  filter_upwards [hn] with x hx
+  filter_upwards [((continuous_id.prodMk continuous_const).continuousAt (D.isOpen.mem_nhds hp) : ∀ᶠ x in 𝓝 p.1, (x, p.2) ∈ D.carrier)] with x hx
   exact P.parameterPartial_pressure hx
 
-theorem axis_mem {p : Point} (hp : p ∈ D.carrier) : (0, p.2) ∈ D.carrier := by
-  simpa only [zero_mul] using D.scale_mem p hp 0 ⟨le_rfl, zero_le_one⟩
+theorem axis_mem {p} (hp : p ∈ D.carrier) : (0, p.2) ∈ D.carrier := by
+  simpa [zero_mul] using D.scale_mem p hp 0 ⟨le_rfl, zero_le_one⟩
 
 /-- Every field and every derivative in the angular stress data is obtained
 from the actual profiles and the actual integral histories. -/
@@ -525,13 +480,13 @@ noncomputable def axialData (h : ℝ) (p : Point) (hp : p ∈ D.carrier) (hX : 0
   Mη_deriv := fun _ hx => parameterPartial_primitive_hasDerivAt D P.U_smooth (D.segment_mem hp hx)
   S_deriv := by
     intro x hx
-    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa only [uIcc_of_le hX] using hx).1
+    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa [uIcc_of_le hX] using hx).1
     apply (primitive_hasDerivAt D P.energyDensity_smooth (D.segment_mem hp hx)).congr_deriv
     rw [P.E_sq hx0]
     rfl
   Sη_deriv := by
     intro x hx
-    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa only [uIcc_of_le hX] using hx).1
+    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa [uIcc_of_le hX] using hx).1
     apply (parameterPartial_primitive_hasDerivAt D P.energyDensity_smooth
       (D.segment_mem hp hx)).congr_deriv
     rw [P.parameterPartial_energyDensity (D.segment_mem hp hx), P.E_mul_Eη hx0]
@@ -540,11 +495,11 @@ noncomputable def axialData (h : ℝ) (p : Point) (hp : p ∈ D.carrier) (hX : 0
   W_balance := fun _ hx => P.W_balance h (D.segment_mem hp hx)
   pressure_balance := by
     intro x hx
-    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa only [uIcc_of_le hX] using hx).1
+    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa [uIcc_of_le hX] using hx).1
     exact (P.E_sq (p := (x, p.2)) hx0).symm
   pressure_η_balance := by
     intro x hx
-    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa only [uIcc_of_le hX] using hx).1
+    have hx0 : 0 ≤ x := (show x ∈ Icc 0 p.1 by simpa [uIcc_of_le hX] using hx).1
     rw [P.E_mul_Eη hx0]
     ring
   M_zero := primitive_at_axis P.U p.2
@@ -561,16 +516,14 @@ def axialSource (h : ℝ) : Field := fun p =>
     (radialPartial P.U p) (parameterPartial P.U p) (P.pressure p)
       (P.f p ^ 2) (parameterPartial P.pressure p)
 
-theorem angularSource_smooth (h : ℝ) : ContDiffOn ℝ ∞ (P.angularSource h) D.carrier := by
-  exact ((((P.W_smooth h).neg.mul contDiffOn_fst).mul (radialPartial_smooth D P.H_smooth)).sub
+theorem angularSource_smooth h : ContDiffOn ℝ ∞ (P.angularSource h) D.carrier := ((((P.W_smooth h).neg.mul contDiffOn_fst).mul (radialPartial_smooth D P.H_smooth)).sub
     ((contDiffOn_const.mul (contDiffOn_const.sub
       ((contDiffOn_const.mul contDiffOn_snd).mul P.U_smooth))).mul P.H_smooth)).sub
     (((contDiffOn_const.mul contDiffOn_snd).add
       ((contDiffOn_const.sub (contDiffOn_snd.pow 2)).mul P.U_smooth)).mul
         (parameterPartial_smooth D P.H_smooth))
 
-theorem axialSource_smooth (h : ℝ) : ContDiffOn ℝ ∞ (P.axialSource h) D.carrier := by
-  exact (((((((P.W_smooth h).neg.mul contDiffOn_fst).mul
+theorem axialSource_smooth h : ContDiffOn ℝ ∞ (P.axialSource h) D.carrier := (((((((P.W_smooth h).neg.mul contDiffOn_fst).mul
     (radialPartial_smooth D P.U_smooth)).sub
       ((contDiffOn_const.mul (contDiffOn_const.sub
         ((contDiffOn_const.mul contDiffOn_snd).mul P.U_smooth))).mul P.U_smooth)).sub
@@ -589,49 +542,47 @@ def angularLag (h : ℝ) : Field := fun p => primitive (P.angularSource h) p / (
 def axialLag (h : ℝ) : Field := fun p => primitive (P.axialSource h) p / p.1
 
 /-- Equation (9), angular row, for actual smooth profile histories. -/
-theorem angularLag_integrated (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
+theorem angularLag_integrated h {p} (hp : p ∈ D.carrier)
     (hX : p.1 ≠ 0) (hH : P.H p ≠ 0) :
     P.angularLag h p = -P.W h p +
       ((1 - h) * P.I p - axialExponent h * p.2 * parameterPartial P.I p -
         coordinateFactor p.2 * parameterPartial P.J p +
-          2 * (h - axialExponent h) * p.2 * P.J p) / (p.1 * P.H p) := by
-  exact angular_integrated_lag (P.angularData h p hp) hX hH
+          2 * (h - axialExponent h) * p.2 * P.J p) / (p.1 * P.H p) := angular_integrated_lag (P.angularData h p hp) hX hH
     (radial_slice_intervalIntegrable D (P.angularSource_smooth h) hp)
 
 /-- Equation (9), axial row, with constructed pressure and actual histories. -/
-theorem axialLag_integrated (h : ℝ) {p : Point} (hp : p ∈ D.carrier) (hX : 0 < p.1) :
+theorem axialLag_integrated h {p} (hp : p ∈ D.carrier) (hX : 0 < p.1) :
     P.axialLag h p = -P.W h p * P.U p +
       axialExponent h * (P.M p - p.2 * parameterPartial P.M p) / p.1 +
         (4 * h * p.2 * P.S p - coordinateFactor p.2 * parameterPartial P.S p) / p.1 +
-          4 * velocityExponent h * p.2 * P.pressure p - coordinateFactor p.2 * parameterPartial P.pressure p := by
-  exact axial_integrated_lag (P.axialData h p hp hX.le) hX.ne'
+          4 * velocityExponent h * p.2 * P.pressure p - coordinateFactor p.2 * parameterPartial P.pressure p := axial_integrated_lag (P.axialData h p hp hX.le) hX.ne'
     (radial_slice_intervalIntegrable D (P.axialSource_smooth h) hp)
 
-theorem angularLag_smoothAt (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
+theorem angularLag_smoothAt h {p} (hp : p ∈ D.carrier)
     (hX : p.1 ≠ 0) (hH : P.H p ≠ 0) : ContDiffAt ℝ ∞ (P.angularLag h) p :=
   ((primitive_smooth D (P.angularSource_smooth h)).contDiffAt (D.isOpen.mem_nhds hp)).div
     (contDiffAt_fst.mul (P.H_smooth.contDiffAt (D.isOpen.mem_nhds hp))) (mul_ne_zero hX hH)
 
-theorem axialLag_smoothAt (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
+theorem axialLag_smoothAt h {p} (hp : p ∈ D.carrier)
     (hX : p.1 ≠ 0) : ContDiffAt ℝ ∞ (P.axialLag h) p :=
   ((primitive_smooth D (P.axialSource_smooth h)).contDiffAt (D.isOpen.mem_nhds hp)).div
     contDiffAt_fst hX
 
-theorem angularLag_hasDerivAt (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
+theorem angularLag_hasDerivAt h {p} (hp : p ∈ D.carrier)
     (hX : p.1 ≠ 0) (hH : P.H p ≠ 0) :
     HasDerivAt (fun x => P.angularLag h (x, p.2))
       ((P.angularSource h p * (p.1 * P.H p) -
         primitive (P.angularSource h) p * (P.H p + p.1 * radialPartial P.H p)) /
           (p.1 * P.H p) ^ 2) p.1 := by
   unfold angularLag
-  simpa only [id_eq, Prod.eta, one_mul] using
+  simpa [id_eq, Prod.eta, one_mul] using
     (primitive_hasDerivAt D (P.angularSource_smooth h) hp).fun_div
       ((hasDerivAt_id p.1).fun_mul (radialPartial_hasDerivAt D P.H_smooth hp))
         (mul_ne_zero hX hH)
 
 /-- The angular differential equation (6), with logarithmic slopes as ratios
 of genuine derivatives. -/
-theorem angularLag_equation (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
+theorem angularLag_equation h {p} (hp : p ∈ D.carrier)
     (hX : p.1 ≠ 0) (hH : P.H p ≠ 0) :
     p.1 * deriv (fun x => P.angularLag h (x, p.2)) p.1 +
       (1 + p.1 * radialPartial P.H p / P.H p) * P.angularLag h p =
@@ -640,10 +591,10 @@ theorem angularLag_equation (h : ℝ) {p : Point} (hp : p ∈ D.carrier)
   unfold angularLag
   field_simp ; ring
 
-theorem H_ne_zero {p : Point} (hX : p.1 ≠ 0) (hf : P.f p ≠ 0) : P.H p ≠ 0 :=
+theorem H_ne_zero {p} (hX : p.1 ≠ 0) (hf : P.f p ≠ 0) : P.H p ≠ 0 :=
   mul_ne_zero (mul_ne_zero (by norm_num) hX) hf
 
-theorem E_ne_zero {p : Point} (hX : 0 < p.1) (hf : P.f p ≠ 0) : P.E p ≠ 0 :=
+theorem E_ne_zero {p} (hX : 0 < p.1) (hf : P.f p ≠ 0) : P.E p ≠ 0 :=
   mul_ne_zero (ne_of_gt (Real.sqrt_pos.2 (by positivity))) hf
 
 end Profiles

@@ -71,6 +71,7 @@ public import Mathlib.Tactic.Ring.Common
 public import Mathlib.Tactic.Ring.RingNF
 public import Mathlib.Tactic.ToAdditive
 public import Mathlib.Tactic.ToDual
+open Real
 
 @[expose] public section
 
@@ -86,106 +87,94 @@ namespace NavierStokes.ConeAlgebra
 
 /-- The lower root appearing in equation (10). -/
 noncomputable def coneBound (P J : ℝ) : ℝ :=
-  P + J ^ 2 / 4 - |J| * Real.sqrt ((P - 2) / 2 + J ^ 2 / 16)
+  P + J ^ 2 / 4 - |J| * sqrt ((P - 2) / 2 + J ^ 2 / 16)
 
 /-- The discriminant term in the displayed root formula. -/
 noncomputable def rootTerm (P J : ℝ) : ℝ :=
-  |J| * Real.sqrt ((P - 2) / 2 + J ^ 2 / 16)
+  |J| * sqrt ((P - 2) / 2 + J ^ 2 / 16)
 
-theorem rootTerm_nonneg (P J : ℝ) : 0 ≤ rootTerm P J := mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
+theorem rootTerm_nonneg P J : 0 ≤ rootTerm P J := mul_nonneg (abs_nonneg _) (sqrt_nonneg _)
 
-theorem rootTerm_sq {P J : ℝ} (hP : 2 < P) :
+theorem rootTerm_sq {P J} (hP : 2 < P) :
     rootTerm P J ^ 2 = J ^ 2 * ((P - 2) / 2 + J ^ 2 / 16) := by
-  have hrad : 0 ≤ (P - 2) / 2 + J ^ 2 / 16 := by linarith [sq_nonneg J]
   unfold rootTerm
-  rw [mul_pow, sq_abs, Real.sq_sqrt hrad]
+  rw [mul_pow, sq_abs, sq_sqrt (show 0 ≤ (P - 2) / 2 + J ^ 2 / 16 by linarith [sq_nonneg J])]
 
 theorem square_difference (P J v : ℝ) :
     (P + J ^ 2 / 4 - v) ^ 2 - J ^ 2 * ((P - 2) / 2 + J ^ 2 / 16) =
       (P - v) ^ 2 - (v - 2) * J ^ 2 / 2 := by
   ring
 
-theorem rootTerm_ge_quarter {P J : ℝ} (hP : 2 < P) :
-    J ^ 2 / 4 ≤ rootTerm P J := by
-  have hsq := rootTerm_sq (J := J) hP
-  have hr := rootTerm_nonneg P J
-  have hJ := sq_nonneg J
-  have hprod : 0 ≤ J ^ 2 * (P - 2) := mul_nonneg hJ (by linarith)
-  nlinarith [sq_nonneg (rootTerm P J - J ^ 2 / 4)]
-
-theorem coneBound_le_parameter {P J : ℝ} (hP : 2 < P) : coneBound P J ≤ P := by
-  have h := rootTerm_ge_quarter (J := J) hP
-  change P + J ^ 2 / 4 - rootTerm P J ≤ P
-  linarith
-
 /-- The lower root is strictly above two for every finite J and P > 2. -/
-theorem coneBound_gt_two {P J : ℝ} (hP : 2 < P) : 2 < coneBound P J := by
+theorem coneBound_gt_two {P J} (hP : 2 < P) : 2 < coneBound P J := by
   have hsq := rootTerm_sq (J := J) hP
   have hr := rootTerm_nonneg P J
   have hid := square_difference P J 2
   have hJ := sq_nonneg J
-  have hpos : 0 < P + J ^ 2 / 4 - 2 := by linarith
+  have hA : 0 < P + J ^ 2 / 4 - 2 := by linarith
   have hlt : rootTerm P J < P + J ^ 2 / 4 - 2 := by
     nlinarith [sq_pos_of_pos (show 0 < P - 2 by linarith)]
   change 2 < P + J ^ 2 / 4 - rootTerm P J
   linarith
 
 /-- Lemma 3.5: the full square-root criterion is equivalent to the quadratic test. -/
-theorem true_cone_iff {P J v : ℝ} (hv : 2 < v) :
+theorem true_cone_iff {P J v} (hv : 2 < v) :
     (2 < P ∧ v < coneBound P J) ↔
       (v < P ∧ (v - 2) * J ^ 2 < 2 * (P - v) ^ 2) := by
   constructor
-  · rintro ⟨hP, hcone⟩
-    have hvP : v < P := lt_of_lt_of_le hcone (coneBound_le_parameter hP)
-    refine ⟨hvP, ?_⟩
+  · rintro ⟨hP, hA⟩
+    refine ⟨(lt_of_lt_of_le hA ((fun {P J : ℝ} (hP : 2 < P) ↦ show coneBound P J ≤ P by
+        have h := (fun {P J : ℝ} (hP : 2 < P) ↦ show J ^ 2 / 4 ≤ rootTerm P J by
+            have hsq := rootTerm_sq (J := J) hP
+            have hr := rootTerm_nonneg P J
+            have hC : 0 ≤ J ^ 2 * (P - 2) := mul_nonneg (sq_nonneg J) (by linarith)
+            nlinarith only [sq_nonneg (rootTerm P J - J ^ 2 / 4), hA, hP, hsq, hr, hC]) (J := J) hP
+        change P + J ^ 2 / 4 - rootTerm P J ≤ P
+        linarith) hP) : v < P), ?_⟩
     have hsq := rootTerm_sq (J := J) hP
     have hr := rootTerm_nonneg P J
     have hid := square_difference P J v
     have hlt : rootTerm P J < P + J ^ 2 / 4 - v := by
-      change v < P + J ^ 2 / 4 - rootTerm P J at hcone
+      change v < P + J ^ 2 / 4 - rootTerm P J at hA
       linarith
-    have hdiff := mul_pos (sub_pos.mpr hlt)
+    have hB := mul_pos (sub_pos.2 hlt)
       (show 0 < P + J ^ 2 / 4 - v + rootTerm P J by linarith)
     linarith
-  · rintro ⟨hvP, hquad⟩
+  · rintro ⟨hvP, hD⟩
     have hP : 2 < P := lt_trans hv hvP
     refine ⟨hP, ?_⟩
     have hsq := rootTerm_sq (J := J) hP
     have hr := rootTerm_nonneg P J
     have hid := square_difference P J v
-    have hpos : 0 < P + J ^ 2 / 4 - v := by linarith [sq_nonneg J]
-    have hlt : rootTerm P J < P + J ^ 2 / 4 - v := by nlinarith
+    have hE : 0 < P + J ^ 2 / 4 - v := by linarith [sq_nonneg J]
+    have hlt : rootTerm P J < P + J ^ 2 / 4 - v := by
+      nlinarith
     change v < P + J ^ 2 / 4 - rootTerm P J
     linarith
 
 /-- At and below two, P > 2 alone implies the relaxed root inequality. -/
-theorem relaxed_cone_of_le_two {P J v : ℝ} (hP : 2 < P) (hv : v ≤ 2) :
+theorem relaxed_cone_of_le_two {P J v} (hP : 2 < P) (hv : v ≤ 2) :
     v < coneBound P J := lt_of_le_of_lt hv (coneBound_gt_two hP)
-
-/-- The exact factorization behind the limiting sufficient criterion (11). -/
-theorem normalized_factorization (a b w : ℝ) (ha : a ≠ 0) :
-    (a * (1 + (b / a) ^ 2) - 2) * (w + b / a) ^ 2 -
-        2 * (1 - b * w / a) ^ 2 =
-      (1 + (b / a) ^ 2) * ((a - 2) * w ^ 2 + 2 * b * w + b ^ 2 / a - 2) := by
-  field_simp; ring
 
 /-- Strict negativity in equation (11) gives strict negativity of its factored test. -/
 theorem normalized_test_negative {a b w : ℝ} (ha : 0 < a)
     (hcriterion : 2 * b * w + b ^ 2 / a + (a - 2) * w ^ 2 < 2) :
     (a * (1 + (b / a) ^ 2) - 2) * (w + b / a) ^ 2 -
       2 * (1 - b * w / a) ^ 2 < 0 := by
-  rw [normalized_factorization a b w (ne_of_gt ha)]
+  rw [(fun ha ↦ show (a * (1 + (b / a) ^ 2) - 2) * (w + b / a) ^ 2 -
+   2 * (1 - b * w / a) ^ 2 =
+   (1 + (b / a) ^ 2) * ((a - 2) * w ^ 2 + 2 * b * w + b ^ 2 / a - 2) by field_simp; ring) (ne_of_gt ha)]
   exact mul_neg_of_pos_of_neg (by linarith [sq_nonneg (b / a)]) (by linarith)
 
 /-- An explicit finite-amplitude sufficient condition, prior to taking any limit. -/
-theorem finite_amplitude_cone {c j v p : ℝ} (hp : 0 < p)
+theorem finite_amplitude_cone {c j v p} (hp : 0 < p)
     (hP : 2 < p * c) (hvP : v < p * c)
     (hscale : 4 * c * v < p * (2 * c ^ 2 - (v - 2) * j ^ 2)) :
     v < coneBound (p * c) (p * j) := by
   by_cases hv : 2 < v
-  · apply ((true_cone_iff hv).mpr ⟨hvP, ?_⟩).2
-    have hprod : 0 < p * (p * (2 * c ^ 2 - (v - 2) * j ^ 2) - 4 * c * v) :=
-      mul_pos hp (sub_pos.mpr hscale)
+  · apply ((true_cone_iff hv).2 ⟨hvP, ?_⟩).2
+    have hA : 0 < p * (p * (2 * c ^ 2 - (v - 2) * j ^ 2) - 4 * c * v) :=
+      mul_pos hp (sub_pos.2 hscale)
     have hid : 2 * (p * c - v) ^ 2 - (v - 2) * (p * j) ^ 2 =
         p * (p * (2 * c ^ 2 - (v - 2) * j ^ 2) - 4 * c * v) + 2 * v ^ 2 := by
       ring

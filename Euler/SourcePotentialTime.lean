@@ -26,12 +26,12 @@ local instance instNormedSpaceRealContinuousLinearMapIdSpace_SourcePotentialTime
 local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_SourcePotentialTime : NormedAddCommGroup (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_SourcePotentialTime : NormedSpace ℝ (Space →ᵇ Space →L[ℝ] Space) := inferInstance
 
-variable (hmt : ∀ t ∈ Icc (0 : ℝ) T, ∀ y : Space,
-  HasDerivWithinAt (fun r => extendPath T hT m.field r y)
+variable (hmt : ∀ t ∈ Icc (0 : ℝ) T, ∀ y,
+  HasDerivWithinAt (extendPath T hT m.field · y)
     (extendPath T hT m₁.field t y) (Icc (0 : ℝ) T) t)
 
 variable (P : ℝ) [Fact (0 < P)]
   (p f : C(Icc (0 : ℝ) T,LiftL2 P))
-  (hd : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
+  (hd : ∀ t, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
 
 end EulerSourcePotentialCoefficient

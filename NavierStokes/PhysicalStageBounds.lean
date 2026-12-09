@@ -26,6 +26,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -44,27 +45,24 @@ namespace NavierStokes.PhysicalStageBounds
 open Set Function Filter ProblemStatement
 open scoped Topology ContDiff BigOperators
 
-theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl m
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ := by aesop
 
 /-- Small physical q automatically restricts time to the interval on which
 the existing physical-copy estimates are uniform. -/
-theorem abs_time_le_one {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {w : SpaceTime} (hw : w ∈ PhysicalWaveSum.preterminal)
+theorem abs_time_le_one {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {w} (hw : w ∈ PhysicalWaveSum.preterminal)
     (hq : PhysicalWaveSum.physicalQ h w ≤ 1) : |w.1| ≤ 1 := by
-  have ha : 0 < 2 * h := by positivity
-  have ha1 : 2 * h < 1 := by linarith
-  have he := SimilarityCoordinates.coordinateQ_spec ha ha1
-    (p := (1 - w.1, w.2 2)) (sub_pos.mpr hw)
+  have he := SimilarityCoordinates.coordinateQ_spec (show 0 < 2 * h by positivity) (show 2 * h < 1 by linarith)
+    (p := (1 - w.1, w.2 2)) (sub_pos.2 hw)
   have hn : 0 ≤ (w.2 2) ^ 2 *
       SimilarityCoordinates.coordinateQ (2 * h) (1 - w.1, w.2 2) ^ (2 * h) :=
-    mul_nonneg (sq_nonneg _) (Real.rpow_nonneg he.1.le _)
+    mul_nonneg (sq_nonneg _) (rpow_nonneg he.1.le _)
   change SimilarityCoordinates.coordinateQ (2 * h) (1 - w.1, w.2 2) ≤ 1 at hq
   have heq : SimilarityCoordinates.coordinateQ (2 * h) (1 - w.1, w.2 2) -
       (w.2 2) ^ 2 * SimilarityCoordinates.coordinateQ (2 * h) (1 - w.1, w.2 2) ^ (2 * h) =
       1 - w.1 := he.2
   change w.1 < 1 at hw
-  apply abs_le.mpr
+  apply abs_le.2
   constructor <;> linarith
 
 section Waves
@@ -113,15 +111,15 @@ noncomputable def WaveData.scalar (W : WaveData h D I K J) (i : J) : SpaceTime �
   (W.copies i).sum W.lowerRadius h W.nativeWidth
 
 theorem WaveData.scalar_smooth (W : WaveData h D I K J)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (i : J) :
+    (hh : 0 < h) (hh1 : h < 1 / 2) i :
     ContDiffOn ℝ ∞ (W.scalar i) PhysicalWaveSum.preterminal :=
   (W.support i).sum_smooth (W.smooth i) (W.cells i) W.lower_pos hh hh1
 
 /-- The physical exponent and loss are obtained from the native weighted
 source and actual chart map, not from a physical-bound hypothesis. -/
 theorem WaveData.scalar_bound (W : WaveData h D I K J)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (i : J) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
+    (hh : 0 < h) (hh1 : h < 1 / 2) i m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (W.scalar i) w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^
@@ -140,8 +138,8 @@ theorem WaveData.vector_smooth (W : WaveData h D I K (Fin 3))
   LocalPhysicalCopyBounds.vectorSum_smooth W.support W.smooth W.cells W.lower_pos hh hh1
 
 theorem WaveData.vector_bound (W : WaveData h D I K (Fin 3))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
+    (hh : 0 < h) (hh1 : h < 1 / 2) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m W.vector w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^
@@ -160,8 +158,8 @@ theorem WaveData.pressure_smooth (W : WaveData h D I K Unit)
   Complex.reCLM.contDiff.comp_contDiffOn (W.scalar_smooth hh hh1 ())
 
 theorem WaveData.pressure_bound (W : WaveData h D I K Unit)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
+    (hh : 0 < h) (hh1 : h < 1 / 2) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m W.pressure w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^
@@ -169,10 +167,8 @@ theorem WaveData.pressure_bound (W : WaveData h D I K Unit)
   obtain ⟨C, hC, hb⟩ := W.scalar_bound hh hh1 () m
   refine ⟨‖Complex.reCLM‖ * C, mul_nonneg (norm_nonneg _) hC, ?_⟩
   intro w hw hq
-  have hs := ((W.scalar_smooth hh hh1 ()).contDiffAt
-    (PhysicalWaveSum.preterminal_open.mem_nhds hw)).of_le (nat_le_infty m)
-  have hc := PhysicalWaveSum.norm_jet_linear_comp_at hs Complex.reCLM
-  exact hc.trans ((mul_le_mul_of_nonneg_left (hb w hw hq) (norm_nonneg _)).trans_eq (by ring))
+  exact (PhysicalWaveSum.norm_jet_linear_comp_at (((W.scalar_smooth hh hh1 ()).contDiffAt
+      (PhysicalWaveSum.preterminal_open.mem_nhds hw)).of_le (nat_le_infty m)) Complex.reCLM).trans ((mul_le_mul_of_nonneg_left (hb w hw hq) (norm_nonneg _)).trans_eq (by ring))
 
 end Waves
 
@@ -195,44 +191,44 @@ structure MeanData (h degree : ℝ) where
   smooth : ∀ n ≥ firstBand, ContDiffOn ℝ ∞ (family.native n) (PhysicalMeanDomain.slowDomain region)
   support : PhysicalMeanJetBounds.NativeSupport h lowerRadius upperRadius firstBand region family.native
   slow_nonneg : ∀ n ≥ firstBand, 0 ≤ slow n
-  slow_growth : ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, ∀ n ≥ firstBand, slow n ≤ C * ChartScales.S n ^ p
+  slow_growth : ∃ C, 1 ≤ C ∧ ∃ p, ∀ n ≥ firstBand, slow n ≤ C * ChartScales.S n ^ p
   native_class : PhysicalMeanDomain.LocalBandJets region (ChartScales.epsilon h) slow alpha family.native
 
 section GainComparison
 
-private theorem norm_bound_mono_loss {E : Type*} [NormedAddCommGroup E] {v : E}
+private theorem norm_bound_mono_loss {E} [NormedAddCommGroup E] {v : E}
     {C q g l₁ l₂ : ℝ} (hC : 0 ≤ C) (hq : 0 < q) (hq1 : q ≤ 1)
     (hl : l₁ ≤ l₂) (hv : ‖v‖ ≤ C * q ^ (g - l₁)) :
     ‖v‖ ≤ C * q ^ (g - l₂) :=
   hv.trans (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_ge hq hq1 (sub_le_sub_left hl g)) hC)
+    (rpow_le_rpow_of_exponent_ge hq hq1 (sub_le_sub_left hl g)) hC)
 
 variable {h g delta : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
   {I K : Type*}
 
 theorem WaveData.vector_bound_with_gain (W : WaveData h D I K (Fin 3))
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hg : g ≤ h * W.alpha + W.shift + delta) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
+    (hh : 0 < h) (hh1 : h < 1 / 2) (hg : g ≤ h * W.alpha + W.shift + delta) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m W.vector w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^
         (g - (PhysicalGraphBounds.waveLoss h m + delta)) := by
   obtain ⟨C, hC, hb⟩ := W.vector_bound hh hh1 m
   refine ⟨C, hC, fun w hw hq => (hb w hw hq).trans ?_⟩
   apply mul_le_mul_of_nonneg_left _ hC
-  apply Real.rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw) hq
+  apply rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw) hq
   unfold PhysicalClassBounds.physicalLoss
   linarith
 
 theorem WaveData.pressure_bound_with_gain (W : WaveData h D I K Unit)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hg : g ≤ h * W.alpha + W.shift + delta) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
+    (hh : 0 < h) (hh1 : h < 1 / 2) (hg : g ≤ h * W.alpha + W.shift + delta) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ PhysicalWaveSum.preterminal,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m W.pressure w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^
         (g - (PhysicalGraphBounds.waveLoss h m + delta)) := by
   obtain ⟨C, hC, hb⟩ := W.pressure_bound hh hh1 m
   refine ⟨C, hC, fun w hw hq => (hb w hw hq).trans ?_⟩
   apply mul_le_mul_of_nonneg_left _ hC
-  apply Real.rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw) hq
+  apply rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw) hq
   unfold PhysicalClassBounds.physicalLoss
   linarith
 
@@ -259,9 +255,9 @@ noncomputable def pressureLoss (h waveOffset meanOffset : ℝ) (m : ℕ) : ℝ :
   max (PhysicalGraphBounds.waveLoss h m + waveOffset)
     (PhysicalMeanJetBounds.loss (2 * CoordinateAlgebra.A h) m + meanOffset)
 
-private theorem norm_add_jet_le {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup V] [NormedSpace ℝ V] {f g : E → V} {x : E}
-    (hf : ContDiffAt ℝ ∞ f x) (hg : ContDiffAt ℝ ∞ g x) (m : ℕ) :
+private theorem norm_add_jet_le {E V} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] {f g : E → V} {x}
+    (hf : ContDiffAt ℝ ∞ f x) (hg : ContDiffAt ℝ ∞ g x) m :
     ‖iteratedFDeriv ℝ m (fun y => f y + g y) x‖ ≤
       ‖iteratedFDeriv ℝ m f x‖ + ‖iteratedFDeriv ℝ m g x‖ := by
   rw [fun_iteratedFDeriv_add_apply (hf.of_le (nat_le_infty m)) (hg.of_le (nat_le_infty m))]
@@ -278,7 +274,7 @@ indices keep the supplied correction increments exactly. -/
 noncomputable def addBaseAtZero (base : X → V) (increments : ℕ → X → V) (j : ℕ) (x : X) : V :=
   if j = 0 then base x + increments 0 x else increments j x
 
-@[simp] theorem addBaseAtZero_zero (base : X → V) (increments : ℕ → X → V) :
+@[simp] theorem addBaseAtZero_zero base (increments : ℕ → X → V) :
     addBaseAtZero base increments 0 = fun x => base x + increments 0 x := by
   funext x
   simp [addBaseAtZero]
@@ -289,25 +285,24 @@ section Sequences
 
 variable {h qbig : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {I K : Type*}
 
-private theorem exists_raw_constants {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {F : ℕ → SpaceTime → V} {g L : ℕ → ℝ}
-    (hb : ∀ j, 1 ≤ j → ∀ m, ∃ C : ℝ, 0 ≤ C ∧
+private theorem exists_raw_constants {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {F : ℕ → SpaceTime → V} {g L}
+    (hb : ∀ j, 1 ≤ j → ∀ m, ∃ C, 0 ≤ C ∧
       ∀ w ∈ CutStageEstimates.physicalSublevel h qbig, PhysicalWaveSum.physicalQ h w ≤ 1 →
         ‖iteratedFDeriv ℝ m (F j) w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ (g j - L m)) :
-    ∃ C : ℕ → ℕ → ℝ, (∀ j m, 0 ≤ C j m) ∧
+    ∃ C, (∀ j m, 0 ≤ C j m) ∧
       CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) F g L C (fun _ _ => 0)
         (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) := by
-  have he : ∀ j m, ∃ C : ℝ, 0 ≤ C ∧ (1 ≤ j →
+  choose C hC hb using (show ∀ j m, ∃ C, 0 ≤ C ∧ (1 ≤ j →
       ∀ w ∈ CutStageEstimates.physicalSublevel h qbig, PhysicalWaveSum.physicalQ h w ≤ 1 →
-        ‖iteratedFDeriv ℝ m (F j) w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ (g j - L m)) := by
-    intro j m
-    by_cases hj : 1 ≤ j
-    · obtain ⟨C, hC, hc⟩ := hb j hj m
-      exact ⟨C, hC, fun _ => hc⟩
-    · exact ⟨0, le_rfl, fun hj' => False.elim (hj hj')⟩
-  choose C hC hb using he
+        ‖iteratedFDeriv ℝ m (F j) w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ (g j - L m)) by
+      intro j m
+      by_cases hj : 1 ≤ j
+      · obtain ⟨C, hC, hc⟩ := hb j hj m
+        exact ⟨C, hC, fun _ => hc⟩
+      · exact ⟨0, le_rfl, fun hj' => False.elim (hj hj')⟩)
   refine ⟨C, hC, fun j hj m w hw hq => ?_⟩
-  simpa only [Real.rpow_zero, mul_one] using hb j m hj w hw.2 hq
+  simpa [rpow_zero, mul_one] using hb j m hj w hw.2 hq
 
 end Sequences
 

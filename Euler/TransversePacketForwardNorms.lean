@@ -35,12 +35,12 @@ variable {P : ℝ} [Fact (0 < P)]
   (A : ℝ) (hA : 0 ≤ A) (d : ℕ)
   (hforce : ∀ n, block directions q (fun a => pathTranslate P a
     (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ A*majorant L.R d n)
-  (hinitial : ∀ n, block directions q (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤
+  (hinitial : ∀ n, block directions q (translate P · (I.value : CylinderL2 P U)) n 0 ≤
     A*majorant L.R d n)
 
 include hdir hA hforce hinitial
 
-theorem velocity_bound (n : ℕ) :
+theorem velocity_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.fullVelocityPath I))) n 0 ≤
         (L.velocityCost*A)*majorant L.R (d+1) n :=
@@ -49,12 +49,12 @@ theorem velocity_bound (n : ℕ) :
     (fun H J Y Z a he hi => by
       change includePath P D.support D.support_measurable (J.velocityPath Z) =
         a • includePath P D.support D.support_measurable (H.velocityPath Y)
-      rw [H.velocityPath_eq_smul J Y Z a he hi,map_smul])
+      simp only [H.velocityPath_eq_smul J Y Z a he hi, map_smul])
     L.g L.positive directions q L.R L.velocityCost d (d+1)
     (fun H Y hf hi => L.velocity_unit_bound H Y directions hdir d hf hi)
     G I A hA hforce hinitial n
 
-theorem derivative_bound (n : ℕ) :
+theorem derivative_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.fullDerivativePath I))) n 0 ≤
         (L.derivativeCost*A)*majorant L.R (d+1) n :=
@@ -63,12 +63,12 @@ theorem derivative_bound (n : ℕ) :
     (fun H J Y Z a he hi => by
       change includePath P D.support D.support_measurable (J.derivativePath Z) =
         a • includePath P D.support D.support_measurable (H.derivativePath Y)
-      rw [H.derivativePath_eq_smul J Y Z a he hi,map_smul])
+      simp only [H.derivativePath_eq_smul J Y Z a he hi, map_smul])
     L.g L.positive directions q L.R L.derivativeCost d (d+1)
     (fun H Y hf hi => L.derivative_unit_bound H Y directions hdir d hf hi)
     G I A hA hforce hinitial n
 
-theorem velocity_common_bound (n : ℕ) :
+theorem velocity_common_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.fullVelocityPath I))) n 0 ≤
         (L.commonCost*A)*majorant L.R (d+1) n :=
@@ -76,7 +76,7 @@ theorem velocity_common_bound (n : ℕ) :
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right L.velocityCost_le_common hA)
       (majorant_nonneg L.R (zero_le_one.trans L.radius_one) (d+1) n))
 
-theorem derivative_common_bound (n : ℕ) :
+theorem derivative_common_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.fullDerivativePath I))) n 0 ≤
         (L.commonCost*A)*majorant L.R (d+1) n :=

@@ -48,7 +48,7 @@ open Set EulerSmoothLimit EulerTransversePacketProvider EulerLiftedGradientSpace
   EulerSourceNormalResidualBounds
 open scoped ContDiff
 
-theorem standard_norm (i : Fin 4) : ‖standardDirection i‖ ≤ 1 := by
+theorem standard_norm i : ‖standardDirection i‖ ≤ 1 := by
   cases i using Fin.cases <;> simp [Prod.norm_def]
 
 variable {P : ℝ} [Fact (0 < P)]
@@ -65,11 +65,11 @@ variable {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
   (hforce : ∀ n, block standardDirection q (fun a => pathTranslate P a
     (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ A*majorant L.R d n)
   (hinitial : ∀ n, block standardDirection q
-    (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ A*majorant L.R d n)
+    (translate P · (I.value : CylinderL2 P U)) n 0 ≤ A*majorant L.R d n)
 
 include hA hforce hinitial
 
-theorem pressure_bound (n : ℕ) :
+theorem pressure_bound n :
     block standardDirection q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.pressurePath I))) n 0 ≤
         (L.pressureAmplitude (P := P) N*A)*majorant L.R (d+1) n := by
@@ -77,26 +77,24 @@ theorem pressure_bound (n : ℕ) :
       (normalize L.g L.positive (HistoryData.forcingPath G))) j 0 ≤ A*majorant L.R (d+1) j :=
     (hforce j).trans (mul_le_mul_of_nonneg_left
       (majorant_mono_shift L.R L.radius_one d (d+1) j (by omega)) hA)
-  rw [G.pressurePath_normalized_eq_source I L.g L.positive]
-  have h := sourcePressure_block_bound P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-    _ _ standardDirection standard_norm q
-    (EulerCylinderPotential.weighted_orbit P (reciprocal L.g L.positive) _ G.path_orbit)
-    (EulerCylinderPotential.weighted_orbit P (reciprocal L.g L.positive) _ (G.velocityPath_orbit I))
-    N.Rc N.C N.C N.Ri L.R A (L.commonCost*A) N.Rc_nonneg N.C_nonneg N.C_nonneg hA
-    (mul_nonneg L.commonCost_nonneg hA) N.inverse_radius N.pressure_radius
-    N.normal_bound N.strain_bound (d+1) hf
-    (L.velocity_common_bound G I standardDirection standard_norm A hA d hforce hinitial) n
-  exact h.trans_eq (by unfold pressureAmplitude pressureCost; ring)
+  simp only [G.pressurePath_normalized_eq_source I L.g L.positive]
+  exact (sourcePressure_block_bound P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
+      _ _ standardDirection standard_norm q
+      (EulerCylinderPotential.weighted_orbit P (reciprocal L.g L.positive) _ G.path_orbit)
+      (EulerCylinderPotential.weighted_orbit P (reciprocal L.g L.positive) _ (G.velocityPath_orbit I))
+      N.Rc N.C N.C N.Ri L.R A (L.commonCost*A) N.Rc_nonneg N.C_nonneg N.C_nonneg hA
+      (mul_nonneg L.commonCost_nonneg hA) N.inverse_radius N.pressure_radius
+      N.normal_bound N.strain_bound (d+1) hf
+      (L.velocity_common_bound G I standardDirection standard_norm A hA d hforce hinitial) n).trans_eq (by unfold pressureAmplitude pressureCost; ring)
 
-theorem pressure_gradient_bound (n : ℕ) :
+theorem pressure_gradient_bound n :
     block standardDirection q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.scalarGradientField I).path)) n 0 ≤
         (3*L.pressureAmplitude (P := P) N*A)*majorant L.R (d+2) n := by
-  have h := G.scalarGradientField_normalized_bound I L.g L.positive q L.R
-    (L.pressureAmplitude (P := P) N*A) (d+1) (L.pressure_bound N G I A hA d hforce hinitial) n
-  simpa only [mul_assoc] using h
+  simpa [mul_assoc] using (G.scalarGradientField_normalized_bound I L.g L.positive q L.R
+      (L.pressureAmplitude (P := P) N*A) (d+1) (L.pressure_bound N G I A hA d hforce hinitial) n)
 
-theorem corrector_bound (n : ℕ) :
+theorem corrector_bound n :
     block standardDirection q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.correctorPath I))) n 0 ≤
         (L.correctorAmplitude (P := P) N*A)*majorant L.R (d+2) n := by
@@ -109,7 +107,7 @@ theorem corrector_bound (n : ℕ) :
   rw [show d+1+1=d+2 by omega] at h
   exact h.trans_eq (by unfold correctorAmplitude EulerTransversePacketJoin.NormalBudget.blockAmplitude; ring)
 
-theorem corrector_time_bound (n : ℕ) :
+theorem corrector_time_bound n :
     block standardDirection q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.correctorTimePath I))) n 0 ≤
         (L.correctorTimeAmplitude (P := P) N*A)*majorant L.R (d+2) n := by

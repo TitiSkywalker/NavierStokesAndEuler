@@ -69,6 +69,10 @@ theorem toLp_norm_le (A : CompactField P V) (K : Set (LiftDomain P)) (hK : IsCom
   · have hz : A.field x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hx (hs h))
     simp only [Set.indicator_of_notMem hx,hz,norm_zero,mul_zero,le_refl]
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem norm_iteratedFDeriv_translation_aux (n : ℕ) :
     ∀ (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] (A : CompactField P V)
       (K : Set (LiftDomain P)) (hK : IsCompact K) (_hs : tsupport A.field ⊆ K)
@@ -86,25 +90,22 @@ theorem norm_iteratedFDeriv_translation_aux (n : ℕ) :
   | succ n ih =>
     intro V _ _ A K hK hs C hb a
     rw [← norm_iteratedFDeriv_fderiv,A.translation_fderiv]
-    have hl := ContinuousLinearMap.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := LiftTangent)
-      (F := CylinderL2 P (LiftTangent →L[ℝ] V)) (G := LiftTangent →L[ℝ] CylinderL2 P V)
-      (derivativeBundling (liftMeasure P))
-      (A.derivative.translation_contDiff.contDiffAt (x := a)) (n := n) (by simp)
-    have hi := ih (LiftTangent →L[ℝ] V) A.derivative K hK
-      (A.derivative_support.trans hs) C (fun x => by
-        change ‖iteratedFDeriv ℝ n (localFieldLift P (fieldFDeriv P A.field) x) 0‖ ≤ C
-        rw [localFieldLift_fieldFDeriv,norm_iteratedFDeriv_fderiv]
-        exact hb x) a
-    exact hl.trans ((mul_le_mul_of_nonneg_right
+    exact (ContinuousLinearMap.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := LiftTangent)
+        (F := CylinderL2 P (LiftTangent →L[ℝ] V)) (G := LiftTangent →L[ℝ] CylinderL2 P V)
+        (derivativeBundling (liftMeasure P))
+        (A.derivative.translation_contDiff.contDiffAt (x := a)) (n := n) (by simp)).trans ((mul_le_mul_of_nonneg_right
       (derivativeBundling_norm_le_one (P := LiftTangent) (V := V) (liftMeasure P)) (norm_nonneg _)).trans
-        (by simpa only [one_mul] using hi))
+        (by simpa only [one_mul] using (ih (LiftTangent →L[ℝ] V) A.derivative K hK
+            (A.derivative_support.trans hs) C (fun x => by
+              change ‖iteratedFDeriv ℝ n (localFieldLift P (fieldFDeriv P A.field) x) 0‖ ≤ C
+              rw [localFieldLift_fieldFDeriv,norm_iteratedFDeriv_fderiv]
+              exact hb x) a)))
 
 theorem norm_iteratedFDeriv_translation_le (A : CompactField P V)
     (K : Set (LiftDomain P)) (hK : IsCompact K) (hs : tsupport A.field ⊆ K)
     (n : ℕ) (C : ℝ) (hb : ∀ x, ‖iteratedFDeriv ℝ n (localFieldLift P A.field x) 0‖ ≤ C)
     (a : LiftTangent) :
-    ‖iteratedFDeriv ℝ n (fun b : LiftTangent => translate P b A.toLp) a‖ ≤ C*supportMass P K hK :=
-  norm_iteratedFDeriv_translation_aux n V A K hK hs C hb a
+    ‖iteratedFDeriv ℝ n (fun b : LiftTangent => translate P b A.toLp) a‖ ≤ C*supportMass P K hK := by grind [norm_iteratedFDeriv_translation_aux]
 
 theorem translation_gevrey (A : CompactField P V)
     (K : Set (LiftDomain P)) (hK : IsCompact K) (hs : tsupport A.field ⊆ K)
@@ -123,14 +124,10 @@ theorem translation_block_bound {ι : Type*} [Fintype ι]
     block directions q (fun b : LiftTangent => translate P b A.toLp) n a ≤
       sobolevCoefficientAmplitude ι q R (C*supportMass P K hK)*
         majorant (sobolevCoefficientRadius ι R) 0 n := by
-  have hm : 0 ≤ supportMass P K hK := norm_nonneg _
-  have hi := coefficientBlock_of_tensor_bound directions hd q
-    (fun b : LiftTangent => translate P b A.toLp) A.translation_contDiff
-    R (C*supportMass P K hK) hR (mul_nonneg hC hm) (A.translation_gevrey K hK hs R C hb) n a
-  have hpow : (1 : ℝ) ≤ (2 : ℝ)^q := one_le_pow₀ (by norm_num)
-  have hl : block directions q (fun b : LiftTangent => translate P b A.toLp) n a ≤
-      coefficientBlock directions q (fun b : LiftTangent => translate P b A.toLp) n a := (one_mul _).symm.trans_le (mul_le_mul_of_nonneg_right hpow (block_nonneg directions q _ n a))
-  exact hl.trans hi
+  exact ((one_mul _).symm.trans_le (mul_le_mul_of_nonneg_right (one_le_pow₀ (by norm_num) : (1 : ℝ) ≤ (2 : ℝ)^q) (block_nonneg directions q _ n a)) : block directions q (fun b : LiftTangent => translate P b A.toLp) n a ≤
+      coefficientBlock directions q (fun b : LiftTangent => translate P b A.toLp) n a).trans (coefficientBlock_of_tensor_bound directions hd q
+      (fun b : LiftTangent => translate P b A.toLp) A.translation_contDiff
+      R (C*supportMass P K hK) hR (mul_nonneg hC (norm_nonneg _ : 0 ≤ supportMass P K hK)) (A.translation_gevrey K hK hs R C hb) n a)
 
 end CompactField
 end EulerCylinderCompact

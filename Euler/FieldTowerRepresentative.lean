@@ -30,7 +30,7 @@ open Set MeasureTheory EulerLiftedGradientSpace EulerCylinderSobolevSpace
   EulerVolterraConvolution
 open scoped ContDiff
 
-variable {P T : ℝ} [Fact (0 < P)] (A : EulerAllOrderCorrectionData.FieldTower P T)
+variable {P T : ℝ} [Fact (0 < P)] (A : FieldTower P T)
 
 def spatialJet (q : ℕ) (t : Icc (0 : ℝ) T) :
     SpatialJet P standardDirection q (A.field t) :=
@@ -39,7 +39,7 @@ def spatialJet (q : ℕ) (t : Icc (0 : ℝ) T) :
 def pointField (t : Icc (0 : ℝ) T) (x : LiftDomain P) : Vector3 :=
   pointEvaluation P x (A.realization 3 t)
 
-theorem pointField_ae (t : Icc (0 : ℝ) T) :
+theorem pointField_ae t :
     (A.field t : LiftDomain P → Vector3) =ᵐ[liftMeasure P] A.pointField t := by
   have h := representative_ae P (A.realization 3 t)
   rw [A.value_eq] at h
@@ -48,26 +48,26 @@ theorem pointField_ae (t : Icc (0 : ℝ) T) :
 theorem pointField_joint_continuous : Continuous A.pointField.uncurry :=
   path_representative_joint_continuous P (A.realization 3)
 
-theorem pointField_unique (t : Icc (0 : ℝ) T) (g : LiftDomain P → Vector3)
+theorem pointField_unique t g
     (hg : Continuous g)
     (ha : (A.field t : LiftDomain P → Vector3) =ᵐ[liftMeasure P] g) :
     A.pointField t = g :=
   Measure.eq_of_ae_eq ((A.pointField_ae t).symm.trans ha)
     (Continuous.uncurry_left t A.pointField_joint_continuous) hg
 
-theorem pointField_smooth (t : Icc (0 : ℝ) T) (x : LiftDomain P) :
+theorem pointField_smooth t x :
     ContDiff ℝ ∞ (localFieldLift P (A.pointField t) x) := by
-  obtain ⟨g,hg,ha⟩ := exists_smooth_representative P (A.field t) (fun q => A.spatialJet q t)
+  obtain ⟨g,hg,ha⟩ := exists_smooth_representative P (A.field t) (A.spatialJet · t)
   rw [A.pointField_unique t g (smoothField_continuous P g hg) ha]
   exact hg x
 
-theorem restrict_realization {p q : ℕ} (h : q ≤ p) (t : Icc (0 : ℝ) T) :
+theorem restrict_realization {p q} h t :
     restrictOperator P h (A.realization p t) = A.realization q t := by
   apply value_injective P
-  simp only [value_restrictOperator,A.value_eq]
+  simp [value_restrictOperator,A.value_eq]
 
-theorem pointField_eq_high (q : ℕ) (hq : 3 ≤ q) (t : Icc (0 : ℝ) T)
-    (x : LiftDomain P) :
+theorem pointField_eq_high q hq t
+    x :
     A.pointField t x = pointEvaluation P x (restrictOperator P hq (A.realization q t)) :=
   congrArg (pointEvaluation P x) (A.restrict_realization hq t).symm
 

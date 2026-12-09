@@ -24,6 +24,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Tactic.CancelDenoms.Core
 public import Mathlib.Tactic.FunProp.Elab
+open Real
 
 @[expose] public section
 
@@ -45,65 +46,55 @@ namespace NavierStokesR3.Comparison
 open ProblemStatement
 
 /-- A real Gaussian, regarded as a complex-valued function, is integrable. -/
-theorem integrable_complex_gaussian {a : ℝ} (ha : 0 < a) :
-    Integrable (fun x : Space => (Real.exp (-a * ‖x‖ ^ 2) : ℂ)) := by
-  simpa only [zero_mul, add_zero, Complex.ofReal_exp, Complex.ofReal_neg,
+theorem integrable_complex_gaussian {a} (ha : 0 < a) :
+    Integrable (fun x : Space => (exp (-a * ‖x‖ ^ 2) : ℂ)) := by
+  simpa [zero_mul, add_zero, Complex.ofReal_exp, Complex.ofReal_neg,
     Complex.ofReal_mul, Complex.ofReal_pow] using
     GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
-      (b := (a : ℂ)) (by simpa only [Complex.ofReal_re] using ha) 0 (0 : Space)
+      (b := (a : ℂ)) (by simpa [Complex.ofReal_re] using ha) 0 (0 : Space)
 
 /-- The ordinary real Gaussian is integrable on three-dimensional space. -/
-theorem integrable_gaussian {a : ℝ} (ha : 0 < a) :
-    Integrable (fun x : Space => Real.exp (-a * ‖x‖ ^ 2)) := by
+theorem integrable_gaussian {a} (ha : 0 < a) :
+    Integrable (fun x : Space => exp (-a * ‖x‖ ^ 2)) := by
   refine (integrable_complex_gaussian ha).norm.congr ?_
   filter_upwards with x
-  exact Complex.norm_of_nonneg (Real.exp_nonneg _)
-
-theorem sq_mul_gaussian_le (a r : ℝ) (ha : 0 < a) :
-    r ^ 2 * Real.exp (-a * r ^ 2) ≤
-      (2 / a) * Real.exp (-(a / 2) * r ^ 2) := by
-  have hlinear : (a / 2) * r ^ 2 ≤ Real.exp ((a / 2) * r ^ 2) := by
-    linarith [Real.add_one_le_exp ((a / 2) * r ^ 2)]
-  have hmul := mul_le_mul_of_nonneg_right hlinear (Real.exp_nonneg (-a * r ^ 2))
-  have he : Real.exp ((a / 2) * r ^ 2) * Real.exp (-a * r ^ 2) =
-      Real.exp (-(a / 2) * r ^ 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  rw [he] at hmul
-  calc
-    r ^ 2 * Real.exp (-a * r ^ 2) =
-        (2 / a) * (((a / 2) * r ^ 2) * Real.exp (-a * r ^ 2)) := by
-      field_simp [ha.ne']
-
-    _ ≤ (2 / a) * Real.exp (-(a / 2) * r ^ 2) :=
-      mul_le_mul_of_nonneg_left hmul (by positivity)
+  exact Complex.norm_of_nonneg (exp_nonneg _)
 
 /-- The second norm moment of a Gaussian is integrable. -/
-theorem integrable_norm_sq_gaussian {a : ℝ} (ha : 0 < a) :
-    Integrable (fun x : Space => ‖x‖ ^ 2 * Real.exp (-a * ‖x‖ ^ 2)) := by
-  have hc : Continuous (fun x : Space => ‖x‖ ^ 2 * Real.exp (-a * ‖x‖ ^ 2)) := by
-    fun_prop
+theorem integrable_norm_sq_gaussian {a} (ha : 0 < a) :
+    Integrable (fun x : Space => ‖x‖ ^ 2 * exp (-a * ‖x‖ ^ 2)) := by
   refine ((integrable_gaussian (a := a / 2) (by positivity)).const_mul (2 / a)).mono'
-    hc.aestronglyMeasurable ?_
+    (show Continuous (fun x => ‖x‖ ^ 2 * exp (-a * ‖x‖ ^ 2)) by fun_prop).aestronglyMeasurable ?_
   filter_upwards with x
-  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  exact sq_mul_gaussian_le a ‖x‖ ha
+  rw [norm_eq_abs, abs_of_nonneg (by positivity)]
+  exact (fun (a r : ℝ) (ha : 0 < a) ↦ show r ^ 2 * exp (-a * r ^ 2) ≤
+        (2 / a) * exp (-(a / 2) * r ^ 2) by
+      have hA := mul_le_mul_of_nonneg_right (show (a / 2) * r ^ 2 ≤ exp ((a / 2) * r ^ 2) by linarith [add_one_le_exp ((a / 2) * r ^ 2)]) (exp_nonneg (-a * r ^ 2))
+      rw [(show exp ((a / 2) * r ^ 2) * exp (-a * r ^ 2) =
+          exp (-(a / 2) * r ^ 2) by
+          rw [← exp_add]
+          congr 1
+          ring)] at hA
+      calc
+        r ^ 2 * exp (-a * r ^ 2) =
+            (2 / a) * (((a / 2) * r ^ 2) * exp (-a * r ^ 2)) := by
+          field_simp [ha.ne']
+
+        _ ≤ (2 / a) * exp (-(a / 2) * r ^ 2) :=
+          mul_le_mul_of_nonneg_left hA (by positivity)) a ‖x‖ ha
 
 /-- The first norm moment follows from the zeroth and second moments. -/
-theorem integrable_norm_gaussian {a : ℝ} (ha : 0 < a) :
-    Integrable (fun x : Space => ‖x‖ * Real.exp (-a * ‖x‖ ^ 2)) := by
-  have hc : Continuous (fun x : Space => ‖x‖ * Real.exp (-a * ‖x‖ ^ 2)) := by
-    fun_prop
+theorem integrable_norm_gaussian {a} (ha : 0 < a) :
+    Integrable (fun x : Space => ‖x‖ * exp (-a * ‖x‖ ^ 2)) := by
   refine ((integrable_gaussian ha).add (integrable_norm_sq_gaussian ha)).mono'
-    hc.aestronglyMeasurable ?_
+    (show Continuous (fun x => ‖x‖ * exp (-a * ‖x‖ ^ 2)) by fun_prop).aestronglyMeasurable ?_
   filter_upwards with x
-  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  rw [norm_eq_abs, abs_of_nonneg (by positivity)]
   calc
-    ‖x‖ * Real.exp (-a * ‖x‖ ^ 2) ≤
-        (1 + ‖x‖ ^ 2) * Real.exp (-a * ‖x‖ ^ 2) := by
-      apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+    ‖x‖ * exp (-a * ‖x‖ ^ 2) ≤
+        (1 + ‖x‖ ^ 2) * exp (-a * ‖x‖ ^ 2) := by
+      apply mul_le_mul_of_nonneg_right _ (exp_nonneg _)
       linarith [sq_nonneg (‖x‖ - 1 / 2)]
-    _ = Real.exp (-a * ‖x‖ ^ 2) + ‖x‖ ^ 2 * Real.exp (-a * ‖x‖ ^ 2) := by ring
+    _ = exp (-a * ‖x‖ ^ 2) + ‖x‖ ^ 2 * exp (-a * ‖x‖ ^ 2) := by ring
 
 end NavierStokesR3.Comparison

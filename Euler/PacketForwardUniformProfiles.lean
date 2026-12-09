@@ -60,7 +60,7 @@ variable (L : EulerTransversePacketForward.Budget D (Fin 4) 6)
 
 include N W LM WM BC hRc hcost hα hgrowth hprimaryBudget
 
-theorem forwardSource_profile_budgets (p : ℕ) : 1 ≤ p →
+theorem forwardSource_profile_budgets p : 1 ≤ p →
     ProfileBudget (sourceProfileWitness P M D hTime (InitialData.zero P D) Y p) S L.R p := by
   induction p using Nat.strong_induction_on with
   | h p ih =>
@@ -76,21 +76,12 @@ theorem forwardSource_profile_budgets (p : ℕ) : 1 ≤ p →
     let C := sourceCoefficientData P M D I hTime
     let G : ∀ i, i < p → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
       fun i _ => sourceProfileWitness P M D hTime I Y i
-    have hG : ∀ i (hi : i < p), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-      fun i hi hi1 => ih i hi hi1
-    have he : a p = EulerPacketProfileRecursion.step O p a :=
+    have he : a p = step O p a :=
       profiles_step O (homogeneousPrimary D Y O) p hp2
     let H := (sourceProfileWitness P M D hTime I Y p).congr he
-    have hc₀ : (a 0).corrector = 0 := by simp only [a,sourceProfiles,profiles_zero]; rfl
-    have hB₁ : (a 1).mean = 0 := by
-      simp only [a,sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile]
-    have hA : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
-        inner ℝ (O.normal (t,(x,θ))) ((a i).high (t,(x,θ))) = 0 :=
-      fun i _ t x θ => source_high_tangent P M D hTime I Y i t x θ
-    have hStep : ProfileBudget H S L.R p :=
-      ProfileBudget.forwardStep M D hTime L N W LM WM C BC rfl rfl rfl hRc hcost S
-        hp2 G hG hc₀ hB₁ hA (α*meanScale S.H0 p) (S.gradeFactor_pos α hα p)
-        (S.high_timeProfile_eq hTime L.g α hgrowth p) H
-    exact hStep.of_profile_eq M.T_pos _ he.symm
+    exact (ProfileBudget.forwardStep M D hTime L N W LM WM C BC rfl rfl rfl hRc hcost S
+        hp2 G (fun i hi hi1 => ih i hi hi1 : ∀ i (hi : i < p), 1 ≤ i → ProfileBudget (G i hi) S L.R i) (show (a 0).corrector = 0 by simp only [a,sourceProfiles,profiles_zero]; rfl) (show (a 1).mean = 0 by simp only [a,sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile]) (fun i _ t x θ => source_high_tangent P M D hTime I Y i t x θ : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
+        inner ℝ (O.normal (t,(x,θ))) ((a i).high (t,(x,θ))) = 0) (α*meanScale S.H0 p) (S.gradeFactor_pos α hα p)
+        (S.high_timeProfile_eq hTime L.g α hgrowth p) H : ProfileBudget H S L.R p).of_profile_eq M.T_pos _ he.symm
 
 end EulerPacketCylinderField

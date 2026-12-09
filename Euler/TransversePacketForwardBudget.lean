@@ -71,7 +71,7 @@ structure Budget (D : Data U) (ι : Type*) [Fintype ι] (q : ℕ) where
   forward_radius :
     2*forwardSobolevCost ι q D.T C 1 (forcingCost ι q Ri C₀*1)
       (18*Ri*C₀*C₁) (4*Ri)*(sobolevCoefficientRadius ι (4*Ri)+1) ≤ R
-  propagator : ∀ t s : Icc (0 : ℝ) D.T, s ≤ t → ∀ x : Space, ‖x‖ ≤ (1/2 : ℝ) →
+  propagator : ∀ t s, s ≤ t → ∀ x, ‖x‖ ≤ (1/2 : ℝ) →
     ‖((fundamentalPath D.T D.T_pos.le
         (sourceGenerator D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower)).forward t x).comp
       ((fundamentalPath D.T D.T_pos.le
@@ -120,11 +120,11 @@ variable {P : ℝ} [Fact (0 < P)] {raw : VectorField} (G : Forcing P D raw) (I :
   (directions : ι → LiftTangent) (hdir : ∀ i, ‖directions i‖ ≤ 1) (d : ℕ)
   (hforce : ∀ n, block directions q (fun a => pathTranslate P a
     (normalize L.g L.positive (includePath P D.support D.support_measurable G.path))) n 0 ≤ majorant L.R d n)
-  (hinitial : ∀ n, block directions q (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ majorant L.R d n)
+  (hinitial : ∀ n, block directions q (translate P · (I.value : CylinderL2 P U)) n 0 ≤ majorant L.R d n)
 
 include hdir hforce hinitial
 
-theorem velocity_unit_bound (n : ℕ) :
+theorem velocity_unit_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.fullVelocityPath I))) n 0 ≤ L.velocityCost*majorant L.R (d+1) n :=
   G.source_velocity_normalized_bound I L.g L.positive directions hdir q
@@ -132,10 +132,10 @@ theorem velocity_unit_bound (n : ℕ) :
     L.initial_one L.C 1 1 L.Rc L.C₀ L.C₁ L.Ri L.R L.C_nonneg zero_le_one zero_le_one
     L.Rc_nonneg L.C₀_nonneg L.C₁_nonneg L.forward_inverse L.frame_bound L.frameDerivative_bound
     L.forcing_radius L.forward_radius L.propagator d
-    (fun j => by simpa only [one_mul] using hforce j)
-    (fun j => by simpa only [one_mul] using hinitial j) L.frame_radius n
+    (fun j => by simpa [one_mul] using hforce j)
+    (fun j => by simpa [one_mul] using hinitial j) L.frame_radius n
 
-theorem derivative_unit_bound (n : ℕ) :
+theorem derivative_unit_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (G.fullDerivativePath I))) n 0 ≤ L.derivativeCost*majorant L.R (d+1) n :=
   G.source_derivative_normalized_bound I L.g L.positive directions hdir q
@@ -143,8 +143,8 @@ theorem derivative_unit_bound (n : ℕ) :
     L.initial_one L.C 1 1 L.Rc L.C₀ L.C₁ L.Ri L.R L.C_nonneg zero_le_one zero_le_one
     L.Rc_nonneg L.C₀_nonneg L.C₁_nonneg L.forward_inverse L.frame_bound L.frameDerivative_bound
     L.forcing_radius L.forward_radius L.propagator d
-    (fun j => by simpa only [one_mul] using hforce j)
-    (fun j => by simpa only [one_mul] using hinitial j) L.radius_one n
+    (fun j => by simpa [one_mul] using hforce j)
+    (fun j => by simpa [one_mul] using hinitial j) L.radius_one n
 
 end Budget
 end EulerTransversePacketForward

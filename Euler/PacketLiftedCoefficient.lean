@@ -51,7 +51,7 @@ def Budget.liftedPacketDerivativeCoefficient (H : Field P T raw_t) :
   lift (B.packetDerivativeCoefficient P H) A.κ A.direction
 
 theorem Budget.packetCoefficient_eq_corrected (G : Field P T raw)
-    (hG : A.approximation = G.toFieldTower) (t : Icc (0 : ℝ) T) (x : LiftTangent) :
+    (hG : A.approximation = G.toFieldTower) t x :
     (B.packetCoefficient P G).field t x = (B.correctedFieldTower P).pointField t (coveringMap P x) := by
   rw [B.correctedFieldTower_eq P, FieldTower.add_pointField, hG]
   change G.toSmoothTimeField.field t x + (B.fieldTower P).pointField t (coveringMap P x) = _
@@ -62,7 +62,7 @@ theorem Budget.packetCoefficient_eq_corrected (G : Field P T raw)
   rw [G.toFieldTower_pointField_raw]
 
 theorem Budget.liftedPacketCoefficient_eq_corrected (G : Field P T raw)
-    (hG : A.approximation = G.toFieldTower) (t : Icc (0 : ℝ) T) (x : LiftTangent) :
+    (hG : A.approximation = G.toFieldTower) t x :
     (B.liftedPacketCoefficient P G).field t x =
       transportDirection A.κ A.direction ((B.correctedFieldTower P).pointField t (coveringMap P x)) := by
   change transportDirection A.κ A.direction ((B.packetCoefficient P G).field t x) = _
@@ -81,7 +81,7 @@ theorem Budget.liftedPacketCoefficient_timeDerivative (G : Field P T raw) (H : F
   (B.packetCoefficient_timeDerivative P G H h).map (transportLinear A.κ A.direction)
 
 theorem Budget.liftedPacketCoefficient_periodic (G : Field P T raw)
-    (c : AddSubgroup.zmultiples P) (t : Icc (0 : ℝ) T) (x : LiftTangent) :
+    (c : AddSubgroup.zmultiples P) t x :
     (B.liftedPacketCoefficient P G).field t (x.1,(c : ℝ)+x.2) =
       (B.liftedPacketCoefficient P G).field t x := by
   have hc : coveringMap P (x.1,(c : ℝ)+x.2) = coveringMap P x :=
@@ -93,13 +93,11 @@ theorem Budget.liftedPacketCoefficient_periodic (G : Field P T raw)
   rfl
 
 theorem Budget.liftedPacketCoefficient_trace (G : Field P T raw)
-    (hG : A.approximation = G.toFieldTower) (t : Icc (0 : ℝ) T) (x : LiftTangent) :
+    (hG : A.approximation = G.toFieldTower) t x :
     LinearMap.trace ℝ LiftTangent
       (fderiv ℝ ((B.liftedPacketCoefficient P G).field t : LiftTangent → LiftTangent) x).toLinearMap = 0 := by
-  have he : ((B.liftedPacketCoefficient P G).field t : LiftTangent → LiftTangent) =
-      coverVelocity P A.κ A.direction ((B.correctedFieldTower P).pointField t) :=
-    funext (B.liftedPacketCoefficient_eq_corrected P G hG t)
-  rw [he]
+  rw [(funext (B.liftedPacketCoefficient_eq_corrected P G hG t) : ((B.liftedPacketCoefficient P G).field t : LiftTangent → LiftTangent) =
+      coverVelocity P A.κ A.direction ((B.correctedFieldTower P).pointField t))]
   exact coverVelocity_trace_zero P A.κ A.direction ((B.correctedFieldTower P).pointField t)
     ((B.correctedFieldTower P).field t) (B.correctedFieldTower_divergence P t)
     ((B.correctedFieldTower P).pointField_ae t) ((B.correctedFieldTower P).pointField_smooth t) x

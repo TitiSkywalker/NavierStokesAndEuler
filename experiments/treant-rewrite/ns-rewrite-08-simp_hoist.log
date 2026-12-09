@@ -1,0 +1,12 @@
+[2026-12-08T15:28:16Z INFO  treant_optim::base] extract plan: simp_hoist: asks nothing; a cache miss extracts nothing
+[2026-12-08T15:28:16Z INFO  treant_optim::pipeline] == simp_hoist (step 1/1)
+[2026-12-08T15:39:43Z INFO  treant_optim_tree::gate] simp_hoist: running lake build, round 1 (103 remaining)
+lake build: 8763/8908 jobs (98%)
+lake build: 8763/9376 jobs (93%)
+[2026-12-08T15:45:39Z INFO  treant_optim::base] simp_hoist        ok      103 files     1042s  103/2572 files shrunk, code chars 18277258 -> 18268762 (0 restored by the build)
+[2026-12-08T15:45:39Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    simp_hoist        ok      103 files     1042s  103/2572 files shrunk, code chars 18277258 -> 18268762 (0 restored by the build)
+workspace: /data/liguchan/Lean/work/ns-rewrite
+simp_hoist        ok      103 files     1042s  103/2572 files shrunk, code chars 18277258 -> 18268762 (0 restored by the build)
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

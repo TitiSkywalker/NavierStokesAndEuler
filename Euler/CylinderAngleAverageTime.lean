@@ -30,18 +30,17 @@ variable (P : ℝ) [Fact (0 < P)]
 
 /-- The actual L² kernel condition and the literal classical mean agree at every time. -/
 theorem pointField_mean_zero_iff (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) (t : K) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) t :
     average P (p t) = 0 ↔
       ∀ y, (∫ s in (0 : ℝ)..P, pointField P p hp t (y,(s : AddCircle P))) = 0 := by
-  have h := average_eq_zero_iff P (sobolevPath P 3 p hp t) (pointField P p hp t)
-    (smoothField_continuous P _ (pointField_smooth P p hp t))
-    (by simpa only [sobolevPath_value] using pointField_ae P p hp t)
-  simpa only [sobolevPath_value] using h
+  simpa [sobolevPath_value] using (average_eq_zero_iff P (sobolevPath P 3 p hp t) (pointField P p hp t)
+      (smoothField_continuous P _ (pointField_smooth P p hp t))
+      (by simpa [sobolevPath_value] using pointField_ae P p hp t))
 
 theorem pathAverage_orbit_contDiff (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (pathAverage P p)) := by
-  simpa only [Function.comp_def, pathAverage_translation] using
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (pathAverage P p)) := by
+  simpa [Function.comp_def, pathAverage_translation] using
     (pathAverage (K := K) (V := Vector3) P).contDiff.comp hp
 
 end EulerCylinderAngleAverage

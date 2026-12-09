@@ -21,6 +21,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -51,7 +52,7 @@ variable {ι Λ I D X E : Type}
 
 noncomputable def phaseNormal {U : Domain ι PhaseCalculus.Slow}
     (F : PhaseConstruction U) (χ : ι → D → PhaseCalculus.Slow × ℝ) : ι → D → Space :=
-  fun i x => F.phase.normal i (PrimaryCopyBounds.phasePoint F χ i x)
+  fun i x => F.phase.normal i (phasePoint F χ i x)
 
 /-- A proved reference certificate. The prepared-family constructor below
 derives its target and mask estimates and all three scalar margins. -/
@@ -73,7 +74,7 @@ structure ReferenceBounds (V : JetDomain ι D) (U : Domain ι PhaseCalculus.Slow
   entry_one : 1 ≤ entryBound
   lower_pos : 0 < primaryLower
   zero_order : ∀ i x, x ∈ V.carrier i →
-    PrimaryCovarianceBounds.ZeroOrderBounds (Real.sqrt (V.scale i))
+    PrimaryCovarianceBounds.ZeroOrderBounds (sqrt (V.scale i))
       determinantGap entryBound primaryLower (ζ i x)
       (pulseMatrix F pref χ i x) (T i x)
 
@@ -113,8 +114,8 @@ structure CopyChart (s : StripData X) (V : JetDomain ι D) (ζ : ι → D → �
   ratioUpper : ℝ
   ratio_pos : 0 < ratioLower
   ratio_one : 1 ≤ ratioUpper
-  scale_ratio : ∀ l n, ratioLower ≤ Real.sqrt (s.slow n) / Real.sqrt (V.scale (index l n)) ∧
-    Real.sqrt (s.slow n) / Real.sqrt (V.scale (index l n)) ≤ ratioUpper
+  scale_ratio : ∀ l n, ratioLower ≤ sqrt (s.slow n) / sqrt (V.scale (index l n)) ∧
+    sqrt (s.slow n) / sqrt (V.scale (index l n)) ≤ ratioUpper
 
 namespace CopyChart
 
@@ -174,12 +175,10 @@ noncomputable def mask : PrimaryGeometryAssembly.Index W₀ a.N → D → ℝ :=
   fun L x => PrimaryRepresentatives.nativeMask (PrimaryGeometryAssembly.label W₀ L).1
     (PrimaryGeometryAssembly.label W₀ L).2 (c.coordinate L x).1
 
-theorem target_jets (hcone : LeadingStressWeights.FullTrueCone v₀) (k : Fin 2) :
-    NativeJets c.native c.weight (fun L x => c.target L x k) := by
-  have ht := (PrimaryCopyBounds.actualTarget_jets v₀ hcone c.slow
-    c.radius_pos c.q_pos c.geometry c.inverse_edge).comp
-    (c.coordinate_jets.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)) c.slow_maps c.slow_growth
-  exact ht.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) k)
+theorem target_jets (hcone : LeadingStressWeights.FullTrueCone v₀) k :
+    NativeJets c.native c.weight (fun L x => c.target L x k) := ((PrimaryCopyBounds.actualTarget_jets v₀ hcone c.slow
+      c.radius_pos c.q_pos c.geometry c.inverse_edge).comp
+      (c.coordinate_jets.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)) c.slow_maps c.slow_growth).map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) k)
 
 theorem mask_jets : PolynomialJets c.native.toDomain c.mask := by
   apply nativeMask_comp_jets c.native.toDomain
@@ -192,15 +191,15 @@ theorem mask_jets : PolynomialJets c.native.toDomain c.mask := by
   rw [← c.scale L]
   rfl
 
-theorem weight_pos (L : PrimaryGeometryAssembly.Index W₀ a.N) {x : D}
+theorem weight_pos L {x}
     (hx : x ∈ c.native.carrier L) : 0 < c.weight L x := by
   have hs := c.slow_maps L x hx
   rw [weight, PrimaryTargetBounds.movingWeight_eq W₀ (c.geometry.time L _ hs)
     (c.radius_pos.trans_le (c.geometry.radius L _ hs))]
   apply ActiveAnnulusWeight.radialWeight_pos
-  simp only [FinalSlowBase.logLeft, FinalSlowBase.logRight,
-    Real.exp_log (NominalConeAssembly.activeLeft_pos W₀),
-    Real.exp_log (FinalSlowBase.terminal_pos W₀)]
+  simp [FinalSlowBase.logLeft, FinalSlowBase.logRight,
+    exp_log (NominalConeAssembly.activeLeft_pos W₀),
+    exp_log (FinalSlowBase.terminal_pos W₀)]
   exact c.geometry.x_range L _ hs
 
 /-- Every jet field in this reference certificate is derived from the
@@ -211,10 +210,10 @@ noncomputable def referenceBounds (hcone : LeadingStressWeights.FullTrueCone v�
     (hz : ∀ (L : PrimaryGeometryAssembly.Index W₀ a.N) (p : PhaseCalculus.Slow),
       p ∈ PositiveRepresentatives.positivePart (PrimaryGeometryAssembly.referenceSet W₀) →
       p ∈ (PrimaryGeometryAssembly.domain W₀ a.N).carrier L →
-      PrimaryCovarianceBounds.ZeroOrderBounds (Real.sqrt (ChartScales.S (BaseChartJets.cellBand L)))
+      PrimaryCovarianceBounds.ZeroOrderBounds (sqrt (ChartScales.S (BaseChartJets.cellBand L)))
         dg eb il (PrimaryTargetBounds.movingWeight W₀ p)
         (PrimaryTargetBounds.preparedCovariance H₀ v₀ a vr vt L p)
-        (fun k => PrimaryTargetBounds.actualTarget v₀ p k)) :
+        (PrimaryTargetBounds.actualTarget v₀ p ·)) :
     ReferenceBounds c.native (PrimaryGeometryAssembly.domain W₀ a.N)
       (PrimaryGeometryAssembly.construction H₀ v₀ a hr0)
       (preparedPrefactor r0 vr vt) c.coordinate c.target c.mask c.weight where
@@ -235,7 +234,7 @@ noncomputable def referenceBounds (hcone : LeadingStressWeights.FullTrueCone v�
     intro L x hx
     have h := hz L (c.coordinate L x).1 (c.positive L x hx) (c.maps L x hx).1
     have hscale : c.native.scale L = ChartScales.S (BaseChartJets.cellBand L) := (c.scale L).symm
-    simp only [hscale, pulseMatrix, weight] at h ⊢
+    simp [hscale, pulseMatrix, weight] at h ⊢
     exact h
 
 end PreparedChart
@@ -257,7 +256,7 @@ namespace PositiveScale
 
 variable (a b : PositiveScale Λ)
 
-theorem value_pos (l : Λ) (n : ℕ) : 0 < a.value l n := a.lower_pos.trans_le (a.bounds l n).1
+theorem value_pos l n : 0 < a.value l n := a.lower_pos.trans_le (a.bounds l n).1
 
 noncomputable def mul : PositiveScale Λ where
   value l n := a.value l n * b.value l n
@@ -270,8 +269,8 @@ noncomputable def mul : PositiveScale Λ where
 
 end PositiveScale
 
-theorem uniform_local_congr {s : StripData X} {K : Λ → ℕ → I → Set X}
-    {w : Λ → ℕ → X → ℝ} {α : ℝ} {f g : Λ → ℕ → I → X → E}
+theorem uniform_local_congr {s} {K}
+    {w} {α} {f g : Λ → ℕ → I → X → E}
     (hf : UniformLocalJets s w α K f)
     (he : ∀ l n i x, x ∈ s.domain → x ∈ K l n i → f l n i =ᶠ[𝓝 x] g l n i) :
     UniformLocalJets s w α K g := by
@@ -281,7 +280,7 @@ theorem uniform_local_congr {s : StripData X} {K : Λ → ℕ → I → Set X}
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   refine ⟨C, hC, p, ?_⟩
   intro l n i x hx hi j hj
-  rw [← PeriodizedWaveBounds.jets_eq_of_germ (he l n i x hx hi) j]
+  rw [← jets_eq_of_germ (he l n i x hx hi) j]
   exact hb l n i x hx hi j hj
 
 /-- Changing the band's normalization and scaling the actual target
@@ -294,29 +293,24 @@ theorem rescale_margins {r R dg eb il ζ c clo rlo rhi : ℝ} {H : Mat2} {T : Ve
     (∀ i j, |R * H i j| ≤ rhi * eb) ∧
     (∀ j, (clo ^ 2 * il) * ζ ≤ SmoothCovariance.weights H (c ^ 2 • T) j) := by
   have hrp : 0 < r := zero_lt_one.trans_le hr
-  have hratio : 0 < R / r := hrlo.trans_le hlo
-  have he : normalizedMatrix R H = normalizedMatrix (R / r) (normalizedMatrix r H) := by
-    ext i j
-    simp only [normalizedMatrix]
-    field_simp
-  have hdet : |(normalizedMatrix R H).det| = (R / r) ^ 2 * |(normalizedMatrix r H).det| := by
-    rw [he, normalizedMatrix_det, abs_mul, abs_of_nonneg (sq_nonneg _)]
+  have hA : 0 < R / r := hrlo.trans_le hlo
   refine ⟨?_, ?_, ?_⟩
-  · rw [hdet]
+  · rw [(show |(normalizedMatrix R H).det| = (R / r) ^ 2 * |(normalizedMatrix r H).det| by rw [(show normalizedMatrix R H = normalizedMatrix (R / r) (normalizedMatrix r H) by
+          ext i j
+          simp [normalizedMatrix]
+          field_simp), normalizedMatrix_det, abs_mul, abs_of_nonneg (sq_nonneg _)])]
     exact mul_le_mul (pow_le_pow_left₀ hrlo.le hlo 2) h.determinant
       hdg (sq_nonneg _)
   · intro i j
-    have hentry : R * H i j = (R / r) * (r * H i j) := by field_simp
-    rw [hentry, abs_mul, abs_of_pos hratio]
-    exact mul_le_mul hhi (h.entries i j) (abs_nonneg _) (by linarith [hratio, hhi])
+    have hB : R * H i j = (R / r) * (r * H i j) := by field_simp
+    rw [hB, abs_mul, abs_of_pos hA]
+    exact mul_le_mul hhi (h.entries i j) (abs_nonneg _) (by linarith [hA, hhi])
   · intro j
     rw [PhysicalSignedWave.weights_smul_target, Pi.smul_apply, smul_eq_mul]
-    have hbase : il * ζ ≤ SmoothCovariance.weights H T j := by
-      apply le_trans _ (h.weights j)
-      nlinarith [mul_nonneg hil hζ]
-    have hh := mul_le_mul (pow_le_pow_left₀ hclo.le hc 2) hbase
-      (mul_nonneg hil hζ) (sq_nonneg c)
-    simpa only [mul_assoc] using hh
+    simpa [mul_assoc] using (mul_le_mul (pow_le_pow_left₀ hclo.le hc 2) (show il * ζ ≤ SmoothCovariance.weights H T j by
+          apply le_trans _ (h.weights j)
+          nlinarith only [mul_nonneg hil hζ, h, hr, hil, hζ, hlo, hhi, hrp, hA])
+        (mul_nonneg hil hζ) (sq_nonneg c))
 
 namespace ReferenceBounds
 
@@ -348,7 +342,7 @@ end ReferenceBounds
 
 /-! ## The signed request is the measured current-state request -/
 
-theorem uniformLocalJets_of_memClass {s : StripData X} {w : ℕ → X → ℝ} {α : ℝ}
+theorem uniformLocalJets_of_memClass {s} {w} {α}
     {f : ℕ → X → E} (hf : MemClass s w α f) (K : Λ → ℕ → I → Set X) :
     UniformLocalJets s (fun _ => w) α K (fun _ n _ => f n) := by
   refine ⟨fun _ n _ x hx _ => (hf.smooth n).contDiffAt (s.isOpen_domain.mem_nhds hx), ?_⟩
@@ -356,24 +350,13 @@ theorem uniformLocalJets_of_memClass {s : StripData X} {w : ℕ → X → ℝ} {
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   exact ⟨C, hC, p, fun _ n _ x hx _ j hj => hb n x hx j hj⟩
 
-theorem fullRequest_localJets (s : StripData LocalSignedRequest.Point)
-    (P : SignedStressPrimitive.Patch) (coord : ℝ)
-    (ctx : CorrectionState.Context LocalSignedRequest.Point)
-    (u : CorrectionState.State LocalSignedRequest.Point) {β : ℝ}
-    (h : ∀ q, MeanClass s β (fun n x => LocalSignedRequest.normalizedRequest s P coord ctx u n x q))
-    (K : Λ → ℕ → I → Set (LocalSignedRequest.Point × ℝ)) :
-    ∀ q, UniformLocalJets (HarmonicWaveInteraction.productStrip s)
-      (fun _ _ x => s.zeta x.1) β K
-      (fun _ n _ x => LocalSignedRequest.fullRequest s P coord ctx u n x q) :=
-  fun q => uniformLocalJets_of_memClass (LocalSignedRequest.fullRequest_class s P coord ctx u h q) K
-
 /-- The actual residuals, their support, and their incoming mean classes
 give the complete copy-uniform request estimate. No request jet is assumed. -/
-theorem physical_fullRequest_localJets {coord : ℝ} (U : LocalSignedRequest.SlowRegion coord)
-    (P : SignedStressPrimitive.Patch) {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (ctx : CorrectionState.Context LocalSignedRequest.Point)
-    (u : CorrectionState.State LocalSignedRequest.Point) (α : ℝ)
+theorem physical_fullRequest_localJets {coord} (U : LocalSignedRequest.SlowRegion coord)
+    P {cL cR} hcL hcR
+    ε L hε hεone hL
+    ctx
+    (u : CorrectionState.State LocalSignedRequest.Point) α
     (hθ : ∀ n, ContDiffOn ℝ ∞ (u.thetaResidual ctx n) (PhysicalMeanDomain.slowDomain U.carrier))
     (hz : ∀ n, ContDiffOn ℝ ∞ (u.axialResidual ctx n) (PhysicalMeanDomain.slowDomain U.carrier))
     (hsθ : ∀ n, LocalSignedRequest.MovingSupport P.a P.b coord U.carrier (u.thetaResidual ctx n))
@@ -387,8 +370,15 @@ theorem physical_fullRequest_localJets {coord : ℝ} (U : LocalSignedRequest.Slo
     ∀ q, UniformLocalJets (HarmonicWaveInteraction.productStrip s)
       (fun _ _ x => s.zeta x.1) (α - 1) K
       (fun _ n _ x => LocalSignedRequest.fullRequest s P coord ctx u n x q) := by
-  dsimp only
-  exact fullRequest_localJets _ P coord ctx u
+  dsimp
+  exact (fun s
+      P coord
+      ctx
+      u {β : ℝ}
+      h
+      K ↦ ((fun q => uniformLocalJets_of_memClass (LocalSignedRequest.fullRequest_class s P coord ctx u h q) K) : ∀ q, UniformLocalJets (HarmonicWaveInteraction.productStrip s)
+        (fun _ _ x => s.zeta x.1) β K
+        (fun _ n _ x => LocalSignedRequest.fullRequest s P coord ctx u n x q))) _ P coord ctx u
     (LocalSignedRequest.normalizedRequest_class U P hcL hcR ε L hε hεone hL ctx u α
       hθ hz hsθ hsz hcθ hcz) K
 

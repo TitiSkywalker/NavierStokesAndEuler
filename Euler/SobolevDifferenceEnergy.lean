@@ -49,9 +49,9 @@ local instance energySobolevGroup (q : ℕ) : NormedAddCommGroup (SobolevSpace p
 local instance energySobolevSpace (q : ℕ) : NormedSpace ℝ (SobolevSpace period q) := inferInstance
 
 /-- Actual Hq transport has the uniform variable-metric pairing bound used for viscosity differences. -/
-theorem difference_transport_bound {q : ℕ} {T : Type*} [TopologicalSpace T]
-    (D : CorrectionData period q T) (hq : 6 ≤ q) (t : T) (K : SmoothCoefficient period)
-    (u v : SobolevSpace period (q+1)) (Kx Z R : ℝ)
+theorem difference_transport_bound {q} {T} [TopologicalSpace T]
+    (D : CorrectionData period q T) hq t (K : SmoothCoefficient period)
+    u v Kx Z R
     (hKx : (K.firstBound : ℝ) ≤ Kx) (hZ : ‖D.approximation t‖ ≤ Z) (hu : ‖u‖ ≤ R)
     (hsym : ∀ x a b, ⟪K.coefficient x a,b⟫_ℝ=⟪a,K.coefficient x b⟫_ℝ)
     (hz : value period (D.approximation t) ∈ divergenceFreeSpace period D.κ D.direction)
@@ -69,27 +69,27 @@ theorem difference_transport_bound {q : ℕ} {T : Type*} [TopologicalSpace T]
     apply hx.trans
     unfold velocityBound
     apply mul_le_mul_of_nonneg_left _ (sobolevEmbeddingConstant_nonneg period q)
-    exact (truncateOperator_bound period (D.approximation t+u)).trans ((norm_add_le _ _).trans (add_le_add hZ hu))
+    apply (truncateOperator_bound period (D.approximation t+u)).trans ((norm_add_le _ _).trans (add_le_add hZ hu))
   have hzd : value period z ∈ divergenceFreeSpace period D.κ D.direction := by
     change value period (D.approximation t)+value period u ∈ _
     exact (divergenceFreeSpace period D.κ D.direction).add_mem hz hud
   have h := metric_transport_bound period (by omega : 3 ≤ q) D.κ D.direction K z
     (restrictOperator period (by omega : 1 ≤ q+1) (u-v)) hsym hzd (velocityBound period q Z R).toNNReal hzB
-  rw [transportBilinear_eq_transportOperator period hq D.κ D.direction D.scale_bound D.direction_bound]
+  simp only [transportBilinear_eq_transportOperator period hq D.κ D.direction D.scale_bound D.direction_bound]
   apply h.trans
   rw [Real.coe_toNNReal _ hV]
-  have hKx0 := K.firstBound.coe_nonneg.trans hKx
+  have hB := K.firstBound.coe_nonneg.trans hKx
   have hd := add_le_add D.scale_bound D.direction_bound
-  have hprod := mul_le_mul hKx hd (add_nonneg (abs_nonneg _) (norm_nonneg _)) hKx0
+  have hA := mul_le_mul hKx hd (add_nonneg (abs_nonneg _) (norm_nonneg _)) hB
   have hβ : (1/2 : ℝ)*K.firstBound*((|D.κ|+‖D.direction‖)*velocityBound period q Z R) ≤
       Kx*velocityBound period q Z R := by
-    have hh := mul_le_mul_of_nonneg_right hprod hV
+    have hh := mul_le_mul_of_nonneg_right hA hV
     linarith
   exact mul_le_mul_of_nonneg_right hβ (sq_nonneg _)
 
 /-- The actual Sobolev Laplacian has the fixed metric heat bound obtained by integration by parts. -/
-theorem difference_heat_bound {q : ℕ} (hq : 2 ≤ q) (K : SmoothCoefficient period)
-    (u : SobolevSpace period q) (c Kx : ℝ) (hc : 0 < c)
+theorem difference_heat_bound {q} hq (K : SmoothCoefficient period)
+    u c Kx (hc : 0 < c)
     (hKx : (K.firstBound : ℝ) ≤ Kx)
     (hpos : ∀ x a, c^2*‖a‖^2 ≤ ⟪K.coefficient x a,a⟫_ℝ) :
     ⟪K.operator (value period u),laplacianEvaluation period q hq u⟫_ℝ ≤
@@ -97,11 +97,10 @@ theorem difference_heat_bound {q : ℕ} (hq : 2 ≤ q) (K : SmoothCoefficient pe
   rw [laplacianEvaluation_eq_jet]
   have h := metric_heat_bound period K (value period u)
     (EulerH6Pressure.SpatialJet.restrict (toJet period u) 2 hq) c hc hpos
-  have hd : 0 ≤ ∑ i : Fin 4, ‖(EulerH6Pressure.SpatialJet.restrict (toJet period u) 2 hq).word (fun _ : Fin 1 => i)‖^2 :=
+  have hd : 0 ≤ ∑ i, ‖(EulerH6Pressure.SpatialJet.restrict (toJet period u) 2 hq).word (fun _ : Fin 1 => i)‖^2 :=
     Finset.sum_nonneg (fun i _ => sq_nonneg _)
-  have hsq : (K.firstBound : ℝ)^2 ≤ Kx^2 := by nlinarith [K.firstBound.coe_nonneg]
-  have hcoef := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num : (0 : ℝ) ≤ 2)) (sq_nonneg c)
-  have hprod := mul_le_mul_of_nonneg_right hcoef (sq_nonneg ‖value period u‖)
-  nlinarith [sq_nonneg c]
+  have hA := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by nlinarith [K.firstBound.coe_nonneg] : (K.firstBound : ℝ)^2 ≤ Kx^2) (by norm_num : (0 : ℝ) ≤ 2)) (sq_nonneg c)
+  have hB := mul_le_mul_of_nonneg_right hA (sq_nonneg ‖value period u‖)
+  nlinarith only [sq_nonneg c, hc, hKx, hpos, h, hd, hA, hB]
 
 end EulerSobolevDifferenceEnergy

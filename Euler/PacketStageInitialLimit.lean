@@ -141,10 +141,6 @@ theorem initialDataLimit_Hm (s : ℕ) :
     (sourceConstant 4) 320 (sourceConstant_pos 4) (by norm_num) 20 1000 X (S.sequence_one 1)
     (initialTail_parameter P hq hB) (initialTail_scale P hq hB) (initialTail_sigma P hq hB)
     (initialTail_four (S := S)) (initialTail_frequency P hq hB) (initialBase P) s
-  have ht : Tendsto (fun n => derivativeSum s
-      ((fun x => (P (1+n)).state.evolution.velocity (0,x))-(initialDataLimit P hq hB).field))
-      atTop (𝓝 0) := by
-    simpa only [initial_velocity_partial P hq hB hstep,initialDataLimit] using hh
   apply (tendsto_add_atTop_iff_nat 1).mp
   have heq : (fun n => derivativeSum s
       ((fun x => (P (n+1)).state.evolution.velocity (0,x))-(initialDataLimit P hq hB).field)) =
@@ -153,7 +149,7 @@ theorem initialDataLimit_Hm (s : ℕ) :
     funext n
     rw [Nat.add_comm n 1]
   rw [heq]
-  exact ht
+  exact (show Tendsto (fun n => derivativeSum s ((fun x => (P (1+n)).state.evolution.velocity (0,x))-(initialDataLimit P hq hB).field)) atTop (𝓝 0) by simpa only [initial_velocity_partial P hq hB hstep,initialDataLimit] using hh)
 
 theorem initialDataLimit_no_euler :
     ¬ ∃ U : EulerOrdinarySobolev.Evolution (baseHorizon S.J S.X)

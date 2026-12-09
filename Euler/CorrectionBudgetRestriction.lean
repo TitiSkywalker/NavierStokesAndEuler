@@ -29,20 +29,20 @@ open Set EulerCorrectionOperators EulerCorrectionEnergyData EulerQuadraticSource
 open scoped Topology
 
 /-- Clamped restriction agrees with the original continuous path at every time in the shorter interval. -/
-theorem extend_restriction_eq {E : Type*} [NormedAddCommGroup E] {T S : ℝ}
-    (hT : 0 ≤ T) (hS : 0 ≤ S) (hTS : T ≤ S) (f : C(Icc (0 : ℝ) S,E))
-    (t : ℝ) (ht : t ∈ Icc 0 T) :
+theorem extend_restriction_eq {E} [NormedAddCommGroup E] {T S}
+    hT hS hTS (f : C(Icc (0 : ℝ) S,E))
+    t (ht : t ∈ Icc 0 T) :
     extendPath T hT (f.comp (timeInclusion hTS)) t = extendPath S hS f t := by
   unfold extendPath
-  simp only [projIcc_of_mem _ ht, projIcc_of_mem _ (show t ∈ Icc 0 S from ⟨ht.1,ht.2.trans hTS⟩)]
+  simp [projIcc_of_mem _ ht, projIcc_of_mem _ (show t ∈ Icc 0 S from ⟨ht.1,ht.2.trans hTS⟩)]
   rfl
 
 /-- Restriction of a genuine time derivative gives the same genuine derivative in the shorter interval. -/
-theorem hasDerivAt_restriction {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {T S : ℝ} (hT : 0 ≤ T) (hS : 0 ≤ S) (hTS : T ≤ S)
+theorem hasDerivAt_restriction {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {T S} hT hS hTS
     (f f' : C(Icc (0 : ℝ) S,E))
     (hf : ∀ t ∈ Ioo 0 S, HasDerivAt (extendPath S hS f) (extendPath S hS f' t) t)
-    (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (extendPath T hT (f.comp (timeInclusion hTS)))
       (extendPath T hT (f'.comp (timeInclusion hTS)) t) t := by
   rw [extend_restriction_eq hT hS hTS f' t ⟨ht.1.le,ht.2.le⟩]

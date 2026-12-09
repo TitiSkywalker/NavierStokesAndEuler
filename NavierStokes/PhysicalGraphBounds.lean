@@ -44,6 +44,7 @@ public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import NavierStokes.JetBounds
 public import NavierStokes.SlotGeometry
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -63,7 +64,7 @@ open ProblemStatement
 open scoped ContDiff Topology BigOperators
 
 theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  le_of_inf_eq rfl
 
 abbrev Plane := ℝ × ℝ
 
@@ -80,7 +81,7 @@ theorem cover_timeDirection :
   ext <;> simp [SlotGeometry.cover_apply, timeDirection, ChartScales.Tg, SlotColoring.coverGrowth] <;>
     linarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
-theorem cover_pow_radialDirection (i : ℕ) :
+theorem cover_pow_radialDirection i :
     (SlotGeometry.cover ^ i) radialDirection = ChartScales.Lambda ^ i • radialDirection := by
   induction i with
   | zero => simp
@@ -88,7 +89,7 @@ theorem cover_pow_radialDirection (i : ℕ) :
       rw [pow_succ', _root_.mul_apply_eq_comp, hi, map_smul, cover_radialDirection,
         smul_smul, pow_succ]
 
-theorem cover_pow_timeDirection (i : ℕ) :
+theorem cover_pow_timeDirection i :
     (SlotGeometry.cover ^ i) timeDirection = ChartScales.Tg ^ i • timeDirection := by
   induction i with
   | zero => simp
@@ -97,14 +98,14 @@ theorem cover_pow_timeDirection (i : ℕ) :
         smul_smul, pow_succ]
 
 noncomputable def radialProjection : SpaceTime →L[ℝ] Plane :=
-  ((AxisymmetricFields.projection 0).comp (ContinuousLinearMap.snd ℝ ℝ Space)).prod
-    ((AxisymmetricFields.projection 1).comp (ContinuousLinearMap.snd ℝ ℝ Space))
+  ((AxisymmetricFields.projection 0).comp (snd ℝ ℝ Space)).prod
+    ((AxisymmetricFields.projection 1).comp (snd ℝ ℝ Space))
 
-@[simp] theorem radialProjection_apply (p : SpaceTime) :
+@[simp] theorem radialProjection_apply p :
     radialProjection p = (p.2 0, p.2 1) := rfl
 
 theorem norm_radialProjection_le : ‖radialProjection‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
+  refine opNorm_le_bound _ zero_le_one ?_
   intro p
   rw [one_mul]
   change max ‖p.2 0‖ ‖p.2 1‖ ≤ ‖p‖
@@ -117,7 +118,7 @@ noncomputable def radiusPower (d : ℝ) (y : Plane) : ℝ :=
 noncomputable def radialProfile (d : ℝ) (y : Plane) : Plane :=
   radiusPower d y • radialDirection
 
-theorem radiusPower_eq (d : ℝ) (y : Plane) :
+theorem radiusPower_eq d y :
     radiusPower d y = (Real.sqrt (y.1 ^ 2 + y.2 ^ 2)) ^ d := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity : 0 ≤ y.1 ^ 2 + y.2 ^ 2)]
   unfold radiusPower
@@ -126,21 +127,19 @@ theorem radiusPower_eq (d : ℝ) (y : Plane) :
 
 theorem sum_sq_pos {y : Plane} (hy : y ≠ 0) : 0 < y.1 ^ 2 + y.2 ^ 2 := by
   by_contra hn
-  have h1 : y.1 = 0 := by nlinarith [sq_nonneg y.2]
-  have h2 : y.2 = 0 := by nlinarith [sq_nonneg y.1]
-  exact hy (Prod.ext h1 h2)
+  exact hy (Prod.ext (by nlinarith [sq_nonneg y.2] : y.1 = 0) (by nlinarith [sq_nonneg y.1] : y.2 = 0))
 
-theorem contDiffOn_radialProfile (d : ℝ) :
-    ContDiffOn ℝ ∞ (radialProfile d) {y : Plane | y ≠ 0} := by
+theorem contDiffOn_radialProfile d :
+    ContDiffOn ℝ ∞ (radialProfile d) {y | y ≠ 0} := by
   intro y hy
   apply ContDiffAt.contDiffWithinAt
   exact (((contDiffAt_fst.pow 2).add (contDiffAt_snd.pow 2)).rpow_const_of_ne
     (sum_sq_pos hy).ne').smul contDiffAt_const
 
-theorem radiusPower_smul (d : ℝ) {a : ℝ} (ha : 0 < a) (y : Plane) :
+theorem radiusPower_smul d {a} (ha : 0 < a) y :
     radiusPower d (a • y) = a ^ d * radiusPower d y := by
   unfold radiusPower
-  simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+  simp [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
   rw [show (a * y.1) ^ 2 + (a * y.2) ^ 2 = a ^ 2 * (y.1 ^ 2 + y.2 ^ 2) by ring,
     Real.mul_rpow (sq_nonneg a) (by positivity), ← Real.rpow_natCast_mul ha.le]
   rw [show ((2 : ℕ) : ℝ) * (d / 2) = d by norm_num; ring]
@@ -150,23 +149,23 @@ noncomputable def nativeGraph (h : ℝ) (n : ℕ) (p : SpaceTime) : Plane :=
   (SlotGeometry.cover ^ ChartScales.nativeIndex h n)
     (radialProfile (ChartScales.radialExponent h) (radialProjection p) + p.1 • timeDirection)
 
-theorem nativeGraph_eq (h : ℝ) (n : ℕ) (p : SpaceTime) :
+theorem nativeGraph_eq h n p :
     nativeGraph h n p =
       ChartScales.Lambda ^ ChartScales.nativeIndex h n •
         radialProfile (ChartScales.radialExponent h) (radialProjection p) +
       ChartScales.Tg ^ ChartScales.nativeIndex h n • (p.1 • timeDirection) := by
   unfold nativeGraph radialProfile
   rw [map_add, map_smul, map_smul, cover_pow_radialDirection, cover_pow_timeDirection]
-  simp only [smul_smul]
+  simp [smul_smul]
   congr 1 <;> congr 1 <;> ring
 
 noncomputable def scaledRadial (n : ℕ) : SpaceTime →L[ℝ] Plane :=
   ChartScales.Q n ^ (-(1 / 2 : ℝ)) • radialProjection
 
-theorem norm_scaledRadial_le (n : ℕ) :
+theorem norm_scaledRadial_le n :
     ‖scaledRadial n‖ ≤ ChartScales.Q n ^ (-(1 / 2 : ℝ)) := by
   have hp := Real.rpow_nonneg (ChartScales.Q_pos n).le (-(1 / 2 : ℝ))
-  refine ContinuousLinearMap.opNorm_le_bound _ hp ?_
+  refine opNorm_le_bound _ hp ?_
   intro p
   change ‖ChartScales.Q n ^ (-(1 / 2 : ℝ)) • radialProjection p‖ ≤ _
   rw [norm_smul, Real.norm_of_nonneg hp]
@@ -175,13 +174,13 @@ theorem norm_scaledRadial_le (n : ℕ) :
     ‖radialProjection p‖ ≤ ‖radialProjection‖ * ‖p‖ := radialProjection.le_opNorm p
     _ ≤ ‖p‖ := mul_le_of_le_one_left (norm_nonneg p) norm_radialProjection_le
 
-theorem unscale_radial (n : ℕ) (p : SpaceTime) :
+theorem unscale_radial n p :
     ChartScales.Q n ^ (1 / 2 : ℝ) • scaledRadial n p = radialProjection p := by
   simp only [scaledRadial, _root_.smul_apply, smul_smul]
   rw [← Real.rpow_add (ChartScales.Q_pos n)]
   norm_num
 
-theorem nativeGraph_normalized (h : ℝ) (n : ℕ) (p : SpaceTime) :
+theorem nativeGraph_normalized h n p :
     nativeGraph h n p =
       ChartScales.radialCoefficient h n •
         radialProfile (ChartScales.radialExponent h) (scaledRadial n p) +
@@ -198,22 +197,22 @@ theorem nativeGraph_normalized (h : ℝ) (n : ℕ) (p : SpaceTime) :
 noncomputable def annulus (a b : ℝ) : Set Plane :=
   Metric.closedBall 0 b ∩ {y | a ≤ ‖y‖}
 
-theorem isCompact_annulus (a b : ℝ) : IsCompact (annulus a b) :=
+theorem isCompact_annulus a b : IsCompact (annulus a b) :=
   (isCompact_closedBall 0 b).inter_right (isClosed_le continuous_const continuous_norm)
 
-theorem annulus_axisFree {a b : ℝ} (ha : 0 < a) :
-    annulus a b ⊆ {y : Plane | y ≠ 0} := by
+theorem annulus_axisFree {a b} (ha : 0 < a) :
+    annulus a b ⊆ {y | y ≠ 0} := by
   intro y hy hz
   have : a ≤ ‖y‖ := hy.2
   rw [hz, norm_zero] at this
   linarith
 
 /-- Compactness is used only for one fixed smooth profile on one fixed annulus. -/
-theorem compact_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {U K : Set E}
+theorem compact_jet_bound {E F} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {U K}
     (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U) (hK : IsCompact K) (hKU : K ⊆ U)
-    (m : ℕ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ k ≤ m, ∀ y ∈ K, ‖iteratedFDeriv ℝ k f y‖ ≤ C := by
-  have hsingle (k : ℕ) : ∃ C : ℝ, ∀ y ∈ K, ‖iteratedFDeriv ℝ k f y‖ ≤ C := by
+    m : ∃ C, 1 ≤ C ∧ ∀ k ≤ m, ∀ y ∈ K, ‖iteratedFDeriv ℝ k f y‖ ≤ C := by
+  have hA (k : ℕ) : ∃ C, ∀ y ∈ K, ‖iteratedFDeriv ℝ k f y‖ ≤ C := by
     have hc := (hf.continuousOn_iteratedFDerivWithin (m := k) (nat_le_infty k) hU.uniqueDiffOn).mono hKU
     have he : ContinuousOn (iteratedFDeriv ℝ k f) K := by
       apply hc.congr
@@ -222,28 +221,28 @@ theorem compact_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
     exact hK.exists_bound_of_continuousOn he
   induction m with
   | zero =>
-      obtain ⟨C, hC⟩ := hsingle 0
+      obtain ⟨C, hC⟩ := hA 0
       refine ⟨max 1 C, le_max_left _ _, ?_⟩
       intro k hk y hy
       have : k = 0 := by omega
       subst k
       exact (hC y hy).trans (le_max_right _ _)
   | succ m ih =>
-      obtain ⟨C, hC, hbound⟩ := ih
-      obtain ⟨D, hD⟩ := hsingle (m + 1)
+      obtain ⟨C, hC, hB⟩ := ih
+      obtain ⟨D, hD⟩ := hA (m + 1)
       refine ⟨max C D, hC.trans (le_max_left _ _), ?_⟩
       intro k hk y hy
       by_cases hkm : k ≤ m
-      · exact (hbound k hkm y hy).trans (le_max_left _ _)
+      · exact (hB k hkm y hy).trans (le_max_left _ _)
       · have : k = m + 1 := by omega
         subst k
         exact (hD y hy).trans (le_max_right _ _)
 
 /-- Exact linear-rescaling estimate for actual higher derivatives on an open domain. -/
-theorem norm_jet_comp_linear {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem norm_jet_comp_linear {E F G} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {f : F → G} {U : Set F} (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U)
-    (L : E →L[ℝ] F) {x : E} (hx : L x ∈ U) (k : ℕ) :
+    {f : F → G} {U} (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U)
+    (L : E →L[ℝ] F) {x} (hx : L x ∈ U) k :
     ‖iteratedFDeriv ℝ k (f ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ k f (L x)‖ * ‖L‖ ^ k := by
   have hp := hU.preimage L.continuous
   have he := L.iteratedFDerivWithin_comp_right hf hU.uniqueDiffOn hp.uniqueDiffOn hx
@@ -253,16 +252,14 @@ theorem norm_jet_comp_linear {E F G : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [he]
   simpa using (iteratedFDeriv ℝ k f (L x)).norm_compContinuousLinearMap_le (fun _ => L)
 
-theorem axisFree_open : IsOpen {y : Plane | y ≠ 0} := isClosed_singleton.isOpen_compl
-
-theorem S_ge_one {n : ℕ} (hn : 1 ≤ n) : 1 ≤ ChartScales.S n := by
+theorem S_ge_one {n} (hn : 1 ≤ n) : 1 ≤ ChartScales.S n := by
   have h : (1 : ℝ) ≤ n := by exact_mod_cast hn
   unfold ChartScales.S
   nlinarith
 
 /-- The actual floor index has a fixed time-frequency power bound. -/
-theorem native_time_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
-    {n : ℕ} (hn : 4 ≤ n) :
+theorem native_time_power_le {h} (hh : 0 ≤ h) (hh1 : h ≤ 1)
+    {n} (hn : 4 ≤ n) :
     ChartScales.Tg ^ ChartScales.nativeIndex h n ≤ ChartScales.Q n ^ (-2 : ℝ) := by
   calc
     ChartScales.Tg ^ ChartScales.nativeIndex h n ≤
@@ -274,17 +271,15 @@ theorem native_time_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
       (ChartScales.Q_pos n) (ChartScales.Q_le_one n) (by linarith)
 
 /-- A coarse fixed power controls the actual normalized radial graph frequency. -/
-theorem native_radial_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
-    {n : ℕ} (hn : 4 ≤ n) :
+theorem native_radial_power_le {h} (hh : 0 ≤ h) (hh1 : h ≤ 1)
+    {n} (hn : 4 ≤ n) :
     ChartScales.radialCoefficient h n ≤ ChartScales.Q n ^ (-1 : ℝ) := by
-  have hs : ChartScales.S n ^ (-ChartScales.rho) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (S_ge_one (by omega)) (neg_nonpos.mpr ChartScales.rho_pos.le)
   calc
     ChartScales.radialCoefficient h n ≤
         ChartScales.epsilon h n ^ (-ChartScales.kappa) * ChartScales.S n ^ (-ChartScales.rho) :=
       (ChartScales.radialCoefficient_bounds h hh hn).2
     _ ≤ ChartScales.epsilon h n ^ (-ChartScales.kappa) :=
-      mul_le_of_le_one_right (Real.rpow_nonneg (ChartScales.epsilon_pos h n).le _) hs
+      mul_le_of_le_one_right (Real.rpow_nonneg (ChartScales.epsilon_pos h n).le _) (Real.rpow_le_one_of_one_le_of_nonpos (S_ge_one (by omega)) (neg_nonpos.2 ChartScales.rho_pos.le) : ChartScales.S n ^ (-ChartScales.rho) ≤ 1)
     _ = ChartScales.Q n ^ (-h * ChartScales.kappa) := by
       unfold ChartScales.epsilon
       rw [← Real.rpow_mul (ChartScales.Q_pos n).le]
@@ -295,35 +290,35 @@ theorem native_radial_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
         unfold ChartScales.kappa
         linarith)
 
-theorem norm_scaledRadial_coarse_le (n : ℕ) :
+theorem norm_scaledRadial_coarse_le n :
     ‖scaledRadial n‖ ≤ ChartScales.Q n ^ (-1 : ℝ) :=
   (norm_scaledRadial_le n).trans (Real.rpow_le_rpow_of_exponent_ge
     (ChartScales.Q_pos n) (ChartScales.Q_le_one n) (by norm_num))
 
-theorem norm_positive_jet_linear_le {E F : Type*}
+theorem norm_positive_jet_linear_le {E F}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (L : E →L[ℝ] F) (x : E) {k : ℕ} (hk : 1 ≤ k) :
+    (L : E →L[ℝ] F) x {k} (hk : 1 ≤ k) :
     ‖iteratedFDeriv ℝ k L x‖ ≤ ‖L‖ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   rw [← norm_iteratedFDeriv_fderiv]
   have hd : fderiv ℝ L = fun _ => L := by funext y; exact L.fderiv
   rw [hd]
   cases k with
-  | zero => simp only [norm_iteratedFDeriv_zero, le_refl]
-  | succ k => simp only [iteratedFDeriv_succ_const, Pi.zero_apply, norm_zero, norm_nonneg]
+  | zero => simp [norm_iteratedFDeriv_zero, le_refl]
+  | succ k => simp [iteratedFDeriv_succ_const, Pi.zero_apply, norm_zero, norm_nonneg]
 
 noncomputable def timeProfile : SpaceTime →L[ℝ] Plane :=
-  (ContinuousLinearMap.fst ℝ ℝ Space).smulRight timeDirection
+  (fst ℝ ℝ Space).smulRight timeDirection
 
-@[simp] theorem timeProfile_apply (p : SpaceTime) : timeProfile p = p.1 • timeDirection := rfl
+@[simp] theorem timeProfile_apply p : timeProfile p = p.1 • timeDirection := rfl
 
 theorem norm_timeProfile_le : ‖timeProfile‖ ≤ ‖timeDirection‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) ?_
+  refine opNorm_le_bound _ (norm_nonneg _) ?_
   intro p
   rw [timeProfile_apply, norm_smul, mul_comm]
   exact mul_le_mul_of_nonneg_left (le_max_left _ _) (norm_nonneg _)
 
-theorem timeProfile_jet_bound (p : SpaceTime) (ht : |p.1| ≤ 1) (k : ℕ) :
+theorem timeProfile_jet_bound p (ht : |p.1| ≤ 1) k :
     ‖iteratedFDeriv ℝ k timeProfile p‖ ≤ ‖timeDirection‖ := by
   cases k with
   | zero =>
@@ -331,14 +326,14 @@ theorem timeProfile_jet_bound (p : SpaceTime) (ht : |p.1| ≤ 1) (k : ℕ) :
       exact mul_le_of_le_one_left (norm_nonneg _) ht
   | succ k => exact (norm_positive_jet_linear_le timeProfile p (by omega)).trans norm_timeProfile_le
 
-theorem contDiffAt_nativeGraph (h : ℝ) (n : ℕ) {p : SpaceTime}
+theorem contDiffAt_nativeGraph h n {p}
     (hp : radialProjection p ≠ 0) : ContDiffAt ℝ ∞ (nativeGraph h n) p := by
   have hr := ((contDiffOn_radialProfile (ChartScales.radialExponent h)).contDiffAt
-    (axisFree_open.mem_nhds hp)).comp p radialProjection.contDiff.contDiffAt
+    (isOpen_ne.mem_nhds hp)).comp p radialProjection.contDiff.contDiffAt
   exact (SlotGeometry.cover ^ ChartScales.nativeIndex h n).contDiff.contDiffAt.comp p
     (hr.add timeProfile.contDiff.contDiffAt)
 
-theorem scaledRadial_ne_zero {n : ℕ} {p : SpaceTime} (hp : scaledRadial n p ≠ 0) :
+theorem scaledRadial_ne_zero {n} {p} (hp : scaledRadial n p ≠ 0) :
     radialProjection p ≠ 0 := by
   intro hz
   apply hp
@@ -347,12 +342,12 @@ theorem scaledRadial_ne_zero {n : ℕ} {p : SpaceTime} (hp : scaledRadial n p �
 /-- The bound is uniform in the dyadic band and contains no stage index.
 The compact annulus supplies constants; all powers come from the actual
 covering index and the actual physical rescaling. -/
-theorem nativeGraph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1) (ha : 0 < a)
-    (m : ℕ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
+theorem nativeGraph_jet_bound {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1) (ha : 0 < a)
+    m : ∃ C, 1 ≤ C ∧ ∀ n, 4 ≤ n → ∀ p,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 → ∀ k ≤ m,
       ‖iteratedFDeriv ℝ k (nativeGraph h n) p‖ ≤
         C * ChartScales.Q n ^ (-((m : ℝ) + 2)) := by
-  obtain ⟨C, hC, hbound⟩ := compact_jet_bound axisFree_open
+  obtain ⟨C, hC, hD⟩ := compact_jet_bound isOpen_ne
     (contDiffOn_radialProfile (ChartScales.radialExponent h)) (isCompact_annulus a b)
     (annulus_axisFree ha) m
   refine ⟨C + ‖timeDirection‖, by linarith [norm_nonneg timeDirection], ?_⟩
@@ -360,11 +355,11 @@ theorem nativeGraph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1) (ha :
   have hq := ChartScales.Q_pos n
   have hq1 := ChartScales.Q_le_one n
   have hC0 : 0 ≤ C := by linarith
-  have haxis := annulus_axisFree ha hp
+  have hA := annulus_axisFree ha hp
   have hr : ContDiffAt ℝ k
       (radialProfile (ChartScales.radialExponent h) ∘ scaledRadial n) p :=
     (((contDiffOn_radialProfile (ChartScales.radialExponent h)).contDiffAt
-      (axisFree_open.mem_nhds haxis)).comp p (scaledRadial n).contDiff.contDiffAt).of_le
+      (isOpen_ne.mem_nhds hA)).comp p (scaledRadial n).contDiff.contDiffAt).of_le
         (nat_le_infty k)
   have he : nativeGraph h n = fun z =>
       ChartScales.radialCoefficient h n •
@@ -377,161 +372,154 @@ theorem nativeGraph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1) (ha :
     iteratedFDeriv_const_smul_apply' hr,
     iteratedFDeriv_const_smul_apply' timeProfile.contDiff.contDiffAt]
   apply (norm_add_le _ _).trans
-  have hrad : ‖ChartScales.radialCoefficient h n •
-      iteratedFDeriv ℝ k (radialProfile (ChartScales.radialExponent h) ∘ scaledRadial n) p‖ ≤
-      C * ChartScales.Q n ^ (-((m : ℝ) + 2)) := by
-    rw [norm_smul (ChartScales.radialCoefficient h n)
-      (iteratedFDeriv ℝ k (radialProfile (ChartScales.radialExponent h) ∘ scaledRadial n) p)]
-    rw [Real.norm_of_nonneg (ChartScales.radialCoefficient_pos h n).le]
-    have hj := norm_jet_comp_linear axisFree_open
-      (contDiffOn_radialProfile (ChartScales.radialExponent h)) (scaledRadial n) haxis k
-    have hl := pow_le_pow_left₀ (norm_nonneg (scaledRadial n)) (norm_scaledRadial_coarse_le n) k
-    have hfull := mul_le_mul_of_nonneg_left
-      (hj.trans (mul_le_mul (hbound k hk _ hp) hl (by positivity) hC0))
-      (ChartScales.radialCoefficient_pos h n).le
-    have hM := native_radial_power_le hh hh1 hn
-    have hprod := hfull.trans (mul_le_mul_of_nonneg_right hM (by positivity))
-    have hpow : ChartScales.Q n ^ (-1 : ℝ) * (C * (ChartScales.Q n ^ (-1 : ℝ)) ^ k) =
-        C * ChartScales.Q n ^ (-((k : ℝ) + 1)) := by
-      rw [← Real.rpow_mul_natCast hq.le]
-      rw [mul_left_comm, ← Real.rpow_add hq]
-      congr 2
-      ring
-    rw [hpow] at hprod
-    exact hprod.trans (mul_le_mul_of_nonneg_left
-      (Real.rpow_le_rpow_of_exponent_ge hq hq1 (by
-        have hk' : (k : ℝ) ≤ m := by exact_mod_cast hk
-        linarith)) hC0)
-  have htime : ‖ChartScales.Tg ^ ChartScales.nativeIndex h n • iteratedFDeriv ℝ k timeProfile p‖ ≤
-      ‖timeDirection‖ * ChartScales.Q n ^ (-((m : ℝ) + 2)) := by
-    rw [norm_smul (ChartScales.Tg ^ ChartScales.nativeIndex h n)
-      (iteratedFDeriv ℝ k timeProfile p)]
-    rw [Real.norm_of_nonneg (pow_nonneg ChartScales.Tg_pos.le _)]
-    calc
-      _ ≤ ChartScales.Q n ^ (-2 : ℝ) * ‖timeDirection‖ :=
-        mul_le_mul (native_time_power_le hh hh1 hn) (timeProfile_jet_bound p ht k)
-          (norm_nonneg _) (Real.rpow_nonneg hq.le _)
-      _ ≤ ChartScales.Q n ^ (-((m : ℝ) + 2)) * ‖timeDirection‖ :=
-        mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge hq hq1 (by
-          have := Nat.cast_nonneg (α := ℝ) m
-          linarith)) (norm_nonneg _)
-      _ = _ := mul_comm _ _
   calc
     _ ≤ C * ChartScales.Q n ^ (-((m : ℝ) + 2)) +
-        ‖timeDirection‖ * ChartScales.Q n ^ (-((m : ℝ) + 2)) := add_le_add hrad htime
+        ‖timeDirection‖ * ChartScales.Q n ^ (-((m : ℝ) + 2)) := add_le_add (show ‖ChartScales.radialCoefficient h n •
+      iteratedFDeriv ℝ k (radialProfile (ChartScales.radialExponent h) ∘ scaledRadial n) p‖ ≤
+      C * ChartScales.Q n ^ (-((m : ℝ) + 2)) by
+            simp only [norm_smul (ChartScales.radialCoefficient h n) (iteratedFDeriv ℝ k (radialProfile (ChartScales.radialExponent h) ∘ scaledRadial n) p)]
+            rw [Real.norm_of_nonneg (ChartScales.radialCoefficient_pos h n).le]
+            have hj := norm_jet_comp_linear isOpen_ne
+              (contDiffOn_radialProfile (ChartScales.radialExponent h)) (scaledRadial n) hA k
+            have hl := pow_le_pow_left₀ (norm_nonneg (scaledRadial n)) (norm_scaledRadial_coarse_le n) k
+            have hE := mul_le_mul_of_nonneg_left
+              (hj.trans (mul_le_mul (hD k hk _ hp) hl (by positivity) hC0))
+              (ChartScales.radialCoefficient_pos h n).le
+            have hM := native_radial_power_le hh hh1 hn
+            have hB := hE.trans (mul_le_mul_of_nonneg_right hM (by positivity))
+            have hF : ChartScales.Q n ^ (-1 : ℝ) * (C * (ChartScales.Q n ^ (-1 : ℝ)) ^ k) =
+                C * ChartScales.Q n ^ (-((k : ℝ) + 1)) := by
+              rw [← Real.rpow_mul_natCast hq.le, mul_left_comm, ← Real.rpow_add hq]
+              congr 2
+              ring
+            rw [hF] at hB
+            exact hB.trans (mul_le_mul_of_nonneg_left
+              (Real.rpow_le_rpow_of_exponent_ge hq hq1 (by
+                have hk' : (k : ℝ) ≤ m := by exact_mod_cast hk
+                linarith)) hC0)) (show ‖ChartScales.Tg ^ ChartScales.nativeIndex h n • iteratedFDeriv ℝ k timeProfile p‖ ≤
+      ‖timeDirection‖ * ChartScales.Q n ^ (-((m : ℝ) + 2)) by
+            rw [norm_smul (ChartScales.Tg ^ ChartScales.nativeIndex h n)
+              (iteratedFDeriv ℝ k timeProfile p)]
+            rw [Real.norm_of_nonneg (pow_nonneg ChartScales.Tg_pos.le _)]
+            calc
+              _ ≤ ChartScales.Q n ^ (-2 : ℝ) * ‖timeDirection‖ :=
+                mul_le_mul (native_time_power_le hh hh1 hn) (timeProfile_jet_bound p ht k)
+                  (norm_nonneg _) (Real.rpow_nonneg hq.le _)
+              _ ≤ ChartScales.Q n ^ (-((m : ℝ) + 2)) * ‖timeDirection‖ :=
+                mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge hq hq1 (by
+                  have := Nat.cast_nonneg (α := ℝ) m
+                  linarith)) (norm_nonneg _)
+              _ = _ := mul_comm _ _)
     _ = _ := by ring
 
 abbrev ChartPoint := ℝ × (ℝ × (ℝ × ℝ))
 abbrev LiftPoint := ChartPoint × Plane
 
 noncomputable def coordinateProjection (j : Fin 3) : SpaceTime →L[ℝ] ℝ :=
-  (AxisymmetricFields.projection j).comp (ContinuousLinearMap.snd ℝ ℝ Space)
+  (AxisymmetricFields.projection j).comp (snd ℝ ℝ Space)
 
-@[simp] theorem coordinateProjection_apply (j : Fin 3) (p : SpaceTime) :
+@[simp] theorem coordinateProjection_apply j p :
     coordinateProjection j p = p.2 j := rfl
 
 /-- Cartesian form of the exact chart `(T, R cos θ, R sin θ, Z)`. -/
 noncomputable def chartLinear (h : ℝ) (n : ℕ) : SpaceTime →L[ℝ] ChartPoint :=
-  (-ChartScales.Q n ^ (-1 : ℝ) • ContinuousLinearMap.fst ℝ ℝ Space).prod
+  (-ChartScales.Q n ^ (-1 : ℝ) • fst ℝ ℝ Space).prod
     ((ChartScales.Q n ^ (-(1 / 2 : ℝ)) • coordinateProjection 0).prod
       ((ChartScales.Q n ^ (-(1 / 2 : ℝ)) • coordinateProjection 1).prod
         (ChartScales.Q n ^ (-CoordinateAlgebra.D h) • coordinateProjection 2)))
 
-@[simp] theorem chartLinear_apply (h : ℝ) (n : ℕ) (p : SpaceTime) :
+attribute [local simp] smul_eq_mul
+
+@[simp] theorem chartLinear_apply h n p :
     chartLinear h n p = (-ChartScales.Q n ^ (-1 : ℝ) * p.1,
       (ChartScales.Q n ^ (-(1 / 2 : ℝ)) * p.2 0,
         (ChartScales.Q n ^ (-(1 / 2 : ℝ)) * p.2 1,
           ChartScales.Q n ^ (-CoordinateAlgebra.D h) * p.2 2))) := by
-  simp [chartLinear, smul_eq_mul]
+  simp [chartLinear]
 
 noncomputable def physicalChart (h : ℝ) (n : ℕ) (p : SpaceTime) : ChartPoint :=
   chartLinear h n p + (ChartScales.Q n ^ (-1 : ℝ), 0)
 
-theorem physicalChart_time (h : ℝ) (n : ℕ) (p : SpaceTime) :
-    (physicalChart h n p).1 = (1 - p.1) / ChartScales.Q n := by
-  simp only [physicalChart, Prod.fst_add, chartLinear_apply]
-  rw [Real.rpow_neg_one]
-  ring
+theorem physicalChart_time h n p :
+    (physicalChart h n p).1 = (1 - p.1) / ChartScales.Q n := by grind [physicalChart, Prod.fst_add, chartLinear_apply, Real.rpow_neg_one]
 
-theorem norm_chartLinear_le {h : ℝ} (hh : 0 ≤ h) (n : ℕ) :
+theorem norm_chartLinear_le {h} (hh : 0 ≤ h) n :
     ‖chartLinear h n‖ ≤ ChartScales.Q n ^ (-1 : ℝ) := by
   have hq := ChartScales.Q_pos n
-  have hscale := Real.rpow_nonneg hq.le (-1 : ℝ)
-  have hhalf : ChartScales.Q n ^ (-(1 / 2 : ℝ)) ≤ ChartScales.Q n ^ (-1 : ℝ) :=
+  have hA := Real.rpow_nonneg hq.le (-1 : ℝ)
+  have hC : ChartScales.Q n ^ (-(1 / 2 : ℝ)) ≤ ChartScales.Q n ^ (-1 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_ge hq (ChartScales.Q_le_one n) (by norm_num)
   have hax : ChartScales.Q n ^ (-CoordinateAlgebra.D h) ≤ ChartScales.Q n ^ (-1 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_ge hq (ChartScales.Q_le_one n) (by
       unfold CoordinateAlgebra.D
       linarith)
-  refine ContinuousLinearMap.opNorm_le_bound _ hscale ?_
+  refine opNorm_le_bound _ hA ?_
   intro p
-  have hcoord (j : Fin 3) : ‖p.2 j‖ ≤ ‖p‖ :=
+  have hB (j : Fin 3) : ‖p.2 j‖ ≤ ‖p‖ :=
     (PiLp.norm_apply_le p.2 j).trans (le_max_right _ _)
   have hs (c : ℝ) (hc : 0 ≤ c) (hc1 : c ≤ ChartScales.Q n ^ (-1 : ℝ)) (j : Fin 3) :
       ‖c * p.2 j‖ ≤ ChartScales.Q n ^ (-1 : ℝ) * ‖p‖ := by
     rw [norm_mul, Real.norm_of_nonneg hc]
-    exact mul_le_mul hc1 (hcoord j) (norm_nonneg _) hscale
+    exact mul_le_mul hc1 (hB j) (norm_nonneg _) hA
   rw [chartLinear_apply]
   change max ‖-ChartScales.Q n ^ (-1 : ℝ) * p.1‖
     (max ‖ChartScales.Q n ^ (-(1 / 2 : ℝ)) * p.2 0‖
       (max ‖ChartScales.Q n ^ (-(1 / 2 : ℝ)) * p.2 1‖
         ‖ChartScales.Q n ^ (-CoordinateAlgebra.D h) * p.2 2‖)) ≤ _
   apply max_le
-  · rw [norm_mul, norm_neg, Real.norm_of_nonneg hscale]
-    exact mul_le_mul_of_nonneg_left (le_max_left _ _) hscale
-  · exact max_le (hs _ (Real.rpow_nonneg hq.le _) hhalf 0)
-      (max_le (hs _ (Real.rpow_nonneg hq.le _) hhalf 1)
-        (hs _ (Real.rpow_nonneg hq.le _) hax 2))
+  · rw [norm_mul, norm_neg, Real.norm_of_nonneg hA]
+    exact mul_le_mul_of_nonneg_left (le_max_left _ _) hA
+  · grind [max_le, Real.rpow_nonneg]
 
-theorem physicalChart_smooth (h : ℝ) (n : ℕ) : ContDiff ℝ ∞ (physicalChart h n) :=
+theorem physicalChart_smooth h n : ContDiff ℝ ∞ (physicalChart h n) :=
   (chartLinear h n).contDiff.add contDiff_const
 
-theorem physicalChart_jet_bound {h : ℝ} (hh : 0 ≤ h) (n : ℕ) (p : SpaceTime)
-    {k : ℕ} (hk : 1 ≤ k) :
+theorem physicalChart_jet_bound {h} (hh : 0 ≤ h) n p
+    {k} (hk : 1 ≤ k) :
     ‖iteratedFDeriv ℝ k (physicalChart h n) p‖ ≤ ChartScales.Q n ^ (-1 : ℝ) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   unfold physicalChart
   rw [fun_iteratedFDeriv_add_apply (chartLinear h n).contDiff.contDiffAt contDiffAt_const]
-  simp only [iteratedFDeriv_succ_const, Pi.zero_apply, add_zero]
+  simp [iteratedFDeriv_succ_const, Pi.zero_apply, add_zero]
   exact (norm_positive_jet_linear_le _ _ (by omega)).trans (norm_chartLinear_le hh n)
 
-theorem iteratedFDeriv_pair {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem iteratedFDeriv_pair {E F G} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {f : E → F} {g : E → G} {x : E} {k : ℕ}
+    {f : E → F} {g : E → G} {x} {k : ℕ}
     (hf : ContDiffAt ℝ k f x) (hg : ContDiffAt ℝ k g x) :
     iteratedFDeriv ℝ k (fun y => (f y, g y)) x =
       (iteratedFDeriv ℝ k f x).prod (iteratedFDeriv ℝ k g x) := by
-  have h1 := (ContinuousLinearMap.fst ℝ F G).iteratedFDeriv_comp_left (hf.prodMk hg) le_rfl
-  have h2 := (ContinuousLinearMap.snd ℝ F G).iteratedFDeriv_comp_left (hf.prodMk hg) le_rfl
+  have h1 := (fst ℝ F G).iteratedFDeriv_comp_left (hf.prodMk hg) le_rfl
+  have h2 := (snd ℝ F G).iteratedFDeriv_comp_left (hf.prodMk hg) le_rfl
   apply ContinuousMultilinearMap.ext
   intro v
   apply Prod.ext
-  · exact (congrArg (fun M => M v) h1).symm
-  · exact (congrArg (fun M => M v) h2).symm
+  · exact (congrArg (· v) h1).symm
+  · exact (congrArg (· v) h2).symm
 
 /-- Actual graph restriction together with the exact physical chart scaling. -/
 noncomputable def physicalLift (h : ℝ) (n : ℕ) (p : SpaceTime) : LiftPoint :=
   (physicalChart h n p, nativeGraph h n p)
 
-theorem physicalLift_smooth (h : ℝ) (n : ℕ) :
+theorem physicalLift_smooth h n :
     ContDiffOn ℝ ∞ (physicalLift h n) {p | radialProjection p ≠ 0} := by
   intro p hp
   exact ((physicalChart_smooth h n).contDiffAt.prodMk
     (contDiffAt_nativeGraph h n hp)).contDiffWithinAt
 
-theorem physicalLift_positive_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
-    (ha : 0 < a) (m : ℕ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
+theorem physicalLift_positive_jet_bound {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
+    (ha : 0 < a) m : ∃ C, 1 ≤ C ∧ ∀ n, 4 ≤ n → ∀ p,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 → ∀ k, 1 ≤ k → k ≤ m →
       ‖iteratedFDeriv ℝ k (physicalLift h n) p‖ ≤
         C * ChartScales.Q n ^ (-((m : ℝ) + 2)) := by
-  obtain ⟨C, hC, hbound⟩ := nativeGraph_jet_bound hh (by linarith : h ≤ 1) ha m
+  obtain ⟨C, hC, hA⟩ := nativeGraph_jet_bound hh (by linarith : h ≤ 1) ha m
   refine ⟨C, hC, ?_⟩
   intro n hn p hp ht k hk hkm
-  have haxis := scaledRadial_ne_zero (annulus_axisFree ha hp)
+  have hB := scaledRadial_ne_zero (annulus_axisFree ha hp)
   change ‖iteratedFDeriv ℝ k (fun z => (physicalChart h n z, nativeGraph h n z)) p‖ ≤ _
   rw [iteratedFDeriv_pair
     ((physicalChart_smooth h n).contDiffAt.of_le (nat_le_infty k))
-    ((contDiffAt_nativeGraph h n haxis).of_le (nat_le_infty k)),
+    ((contDiffAt_nativeGraph h n hB).of_le (nat_le_infty k)),
     ContinuousMultilinearMap.opNorm_prod]
   apply max_le
   · calc
@@ -542,7 +530,7 @@ theorem physicalLift_positive_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h �
           linarith)
       _ ≤ C * ChartScales.Q n ^ (-((m : ℝ) + 2)) :=
         le_mul_of_one_le_left (Real.rpow_nonneg (ChartScales.Q_pos n).le _) hC
-  · exact hbound n hn p hp ht k hkm
+  · exact hA n hn p hp ht k hkm
 
 /-- The fixed derivative loss for graph composition; it depends on jet order alone. -/
 noncomputable def graphLoss (m : ℕ) : ℝ := (m : ℝ) * ((m : ℝ) + 2)
@@ -550,35 +538,37 @@ noncomputable def graphLoss (m : ℕ) : ℝ := (m : ℝ) * ((m : ℝ) + 2)
 /-- A genuine all-order chain estimate for the concrete native graph. The
 stripped coefficient is an actual smooth function; its stage-dependent jet
 bound enters only multiplicatively. -/
-theorem graphRestriction_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a) (m : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
+theorem graphRestriction_jet_bound {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a) m :
+    ∃ C, 0 < C ∧ ∀ n, 4 ≤ n → ∀ p,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 →
-      ∀ F : LiftPoint → E, ContDiff ℝ ∞ F → ∀ B : ℝ, 0 ≤ B →
+      ∀ F : LiftPoint → E, ContDiff ℝ ∞ F → ∀ B, 0 ≤ B →
       (∀ k ≤ m, ‖iteratedFDeriv ℝ k F (physicalLift h n p)‖ ≤ B) →
       ‖iteratedFDeriv ℝ m (F ∘ physicalLift h n) p‖ ≤
         C * B * ChartScales.Q n ^ (-graphLoss m) := by
-  obtain ⟨C, hC, hbound⟩ := physicalLift_positive_jet_bound hh hh1 ha m
+  obtain ⟨C, hC, hA⟩ := physicalLift_positive_jet_bound hh hh1 ha m
   refine ⟨(m.factorial : ℝ) * C ^ m, mul_pos (by positivity) (pow_pos (by linarith) _), ?_⟩
   intro n hn p hp ht F hF B hB hFB
   let U : Set SpaceTime := {p | radialProjection p ≠ 0}
-  have hU : IsOpen U := axisFree_open.preimage radialProjection.continuous
+  have hU : IsOpen U := isOpen_ne.preimage radialProjection.continuous
   have hx : p ∈ U := scaledRadial_ne_zero (annulus_axisFree ha hp)
   let D := C * ChartScales.Q n ^ (-((m : ℝ) + 2))
-  have hpower : 1 ≤ ChartScales.Q n ^ (-((m : ℝ) + 2)) := by
+  have hE : 1 ≤ ChartScales.Q n ^ (-((m : ℝ) + 2)) := by
     have he := Real.rpow_le_rpow_of_exponent_ge (ChartScales.Q_pos n)
       (ChartScales.Q_le_one n) (show -((m : ℝ) + 2) ≤ 0 by
         have := Nat.cast_nonneg (α := ℝ) m
         linarith)
     simpa only [Real.rpow_zero] using he
-  have hD : 1 ≤ D := by dsimp [D]; nlinarith
+  have hD : 1 ≤ D := by
+    dsimp [D]
+    nlinarith only [hC, hA, hn, hp, hFB, hE]
   have hj := norm_iteratedFDerivWithin_comp_le hF.contDiffOn (physicalLift_smooth h n)
     (nat_le_infty m) uniqueDiffOn_univ hU.uniqueDiffOn (mapsTo_univ _ _) hx
     (C := B) (D := D)
     (fun k hk => by simpa only [iteratedFDerivWithin_univ] using hFB k hk)
     (fun k hk hkm => by
       rw [iteratedFDerivWithin_of_isOpen k hU hx]
-      exact (hbound n hn p hp ht k hk hkm).trans (by
+      exact (hA n hn p hp ht k hk hkm).trans (by
         simpa only [pow_one] using (pow_le_pow_right₀ hD hk)))
   rw [iteratedFDerivWithin_of_isOpen m hU hx] at hj
   apply hj.trans_eq
@@ -591,10 +581,10 @@ theorem graphRestriction_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpa
 /-- The dual coordinate along `v_t` in the manuscript's slot rectangle. -/
 noncomputable def etaCoordinate : Plane →L[ℝ] ℝ :=
   (1 + (Real.sqrt 2 - 1) ^ 2)⁻¹ •
-    ((Real.sqrt 2 - 1) • ContinuousLinearMap.fst ℝ ℝ ℝ + ContinuousLinearMap.snd ℝ ℝ ℝ)
+    ((Real.sqrt 2 - 1) • fst ℝ ℝ ℝ + snd ℝ ℝ ℝ)
 
 theorem etaCoordinate_radial : etaCoordinate radialDirection = 0 := by
-  simp [etaCoordinate, radialDirection, smul_eq_mul]
+  simp [etaCoordinate, radialDirection]
   ring
 
 theorem etaCoordinate_time : etaCoordinate timeDirection = 1 := by
@@ -602,10 +592,8 @@ theorem etaCoordinate_time : etaCoordinate timeDirection = 1 := by
   change (1 + (Real.sqrt 2 - 1) ^ 2)⁻¹ * ((Real.sqrt 2 - 1) * (Real.sqrt 2 - 1) + 1) = 1
   field_simp ; ring
 
-theorem etaCoordinate_nativeGraph (h : ℝ) (n : ℕ) (p : SpaceTime) :
-    etaCoordinate (nativeGraph h n p) = ChartScales.Tg ^ ChartScales.nativeIndex h n * p.1 := by
-  rw [nativeGraph_eq, map_add, map_smul, map_smul]
-  simp only [radialProfile, map_smul, etaCoordinate_radial, etaCoordinate_time, smul_eq_mul, mul_one, mul_zero, zero_add]
+theorem etaCoordinate_nativeGraph h n p :
+    etaCoordinate (nativeGraph h n p) = ChartScales.Tg ^ ChartScales.nativeIndex h n * p.1 := by simp [nativeGraph_eq, map_add, map_smul, radialProfile, etaCoordinate_radial, etaCoordinate_time, mul_one, mul_zero, zero_add]
 
 /-- `center` includes the periodically reindexed lattice-copy translation. -/
 noncomputable def slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
@@ -613,17 +601,16 @@ noncomputable def slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
   (etaCoordinate (nativeGraph h n p - center) + r0) / ChartScales.timeCoefficient h n
 
 /-- Exact integer rounding gives a uniform upper carrier power. -/
-theorem carrier_upper {h : ℝ} (hh : 0 ≤ h) (n : ℕ) :
+theorem carrier_upper {h} (hh : 0 ≤ h) n :
     (ChartScales.carrier h n : ℝ) ≤ 2 * ChartScales.Q n ^ (-h / 2) := by
   have he := ChartScales.epsilon_pos h n
   have hs : Real.sqrt (ChartScales.epsilon h n) ≤ 1 :=
-    Real.sqrt_le_one.mpr (ChartScales.epsilon_le_one h hh n)
+    Real.sqrt_le_one.2 (ChartScales.epsilon_le_one h hh n)
   have hk := (Scaling.carrier_frequency_sqrt_bounds he).2
-  have hk2 : (ChartScales.carrier h n : ℝ) * Real.sqrt (ChartScales.epsilon h n) ≤ 2 := by
-    exact hk.trans (by linarith)
+  have hk2 : (ChartScales.carrier h n : ℝ) * Real.sqrt (ChartScales.epsilon h n) ≤ 2 := hk.trans (by linarith)
   calc
     _ ≤ 2 / Real.sqrt (ChartScales.epsilon h n) :=
-      (le_div_iff₀ (Real.sqrt_pos.mpr he)).mpr hk2
+      (le_div_iff₀ (Real.sqrt_pos.2 he)).2 hk2
     _ = _ := by
       rw [Real.sqrt_eq_rpow, div_eq_mul_inv, ← Real.rpow_neg he.le]
       unfold ChartScales.epsilon
@@ -636,42 +623,35 @@ noncomputable def phaseFactor (c : ℝ) : ℂ := (c : ℂ) * Complex.I
 noncomputable def character (c : ℝ) (t : ℝ) : ℂ :=
   Complex.exp (phaseFactor c * (t : ℂ))
 
-@[simp] theorem norm_character (c t : ℝ) : ‖character c t‖ = 1 := by
-  have he : phaseFactor c * (t : ℂ) = ((c * t : ℝ) : ℂ) * Complex.I := by
-    simp only [phaseFactor, Complex.ofReal_mul]
-    ring
-  rw [character, he, Complex.norm_exp_ofReal_mul_I]
+@[simp] theorem norm_character c t : ‖character c t‖ = 1 := by
+  rw [character, (show phaseFactor c * (t : ℂ) = ((c * t : ℝ) : ℂ) * Complex.I by grind [phaseFactor, Complex.ofReal_mul]), Complex.norm_exp_ofReal_mul_I]
 
-theorem character_smooth (c : ℝ) : ContDiff ℝ ∞ (character c) := by
-  exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+theorem character_smooth c : ContDiff ℝ ∞ (character c) := (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
 
-theorem hasDerivAt_character (c t : ℝ) :
+theorem hasDerivAt_character c t :
     HasDerivAt (character c) (phaseFactor c * character c t) t := by
   have hd := (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul (phaseFactor c)
   convert! hd.cexp using 1
   simp [character, phaseFactor]
   ring
 
-theorem iteratedDeriv_character (c : ℝ) (m : ℕ) :
+theorem iteratedDeriv_character c m :
     iteratedDeriv m (character c) = fun t => phaseFactor c ^ m * character c t := by
   induction m with
   | zero => simp
   | succ m hm =>
       rw [iteratedDeriv_succ, hm]
       funext t
-      rw [deriv_const_mul_field]
-      rw [(hasDerivAt_character c t).deriv, pow_succ]
+      rw [deriv_const_mul_field, (hasDerivAt_character c t).deriv, pow_succ]
       ring
 
 /-- Every carrier derivative is computed exactly, including derivative order zero. -/
-theorem norm_character_jet (c : ℝ) (m : ℕ) (t : ℝ) :
-    ‖iteratedFDeriv ℝ m (character c) t‖ = |c| ^ m := by
-  rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_character]
-  simp [norm_character, phaseFactor, norm_pow, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
+theorem norm_character_jet c m t :
+    ‖iteratedFDeriv ℝ m (character c) t‖ = |c| ^ m := by simp [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_character, norm_character, phaseFactor, norm_pow, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
 
-theorem pointwise_product_jet_bound {E A : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem pointwise_product_jet_bound {E A} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedRing A] [NormedAlgebra ℝ A] {f g : E → A} (hf : ContDiff ℝ ∞ f)
-    (hg : ContDiff ℝ ∞ g) (x : E) {m k : ℕ} (hk : k ≤ m) {P Q : ℝ}
+    (hg : ContDiff ℝ ∞ g) x {m k} (hk : k ≤ m) {P Q}
     (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hfb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i f x‖ ≤ P)
     (hgb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i g x‖ ≤ Q) :
@@ -681,7 +661,7 @@ theorem pointwise_product_jet_bound {E A : Type*} [NormedAddCommGroup E] [Normed
     _ ≤ ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * P * Q := by
       apply Finset.sum_le_sum
       intro i hi
-      have him : i ≤ m := (Nat.le_of_lt_succ (Finset.mem_range.mp hi)).trans hk
+      have him : i ≤ m := (Nat.le_of_lt_succ (Finset.mem_range.1 hi)).trans hk
       exact mul_le_mul (mul_le_mul_of_nonneg_left (hfb i him) (Nat.cast_nonneg _))
         (hgb (k - i) ((Nat.sub_le _ _).trans hk)) (norm_nonneg _)
         (mul_nonneg (Nat.cast_nonneg _) hP)
@@ -695,32 +675,30 @@ theorem pointwise_product_jet_bound {E A : Type*} [NormedAddCommGroup E] [Normed
 
 /-- The actual oscillatory exponential obeys a finite-jet bound in any
 smooth real phase. No formal carrier derivative is substituted for a real derivative. -/
-theorem character_comp_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {Φ : E → ℝ} (hΦ : ContDiff ℝ ∞ Φ) (x : E) (m : ℕ) {c B M : ℝ}
+theorem character_comp_jet_bound {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Φ} (hΦ : ContDiff ℝ ∞ Φ) (x : E) m {c B M}
     (hB : 1 ≤ B) (hM : 1 ≤ M) (hc : |c| ≤ M)
     (hΦb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i Φ x‖ ≤ B) :
     ∀ k ≤ m, ‖iteratedFDeriv ℝ k (character c ∘ Φ) x‖ ≤
       (m.factorial : ℝ) * M ^ m * B ^ m := by
   intro k hk
-  have hbound := norm_iteratedFDeriv_comp_le (character_smooth c) hΦ (nat_le_infty k) x
+  have hA := norm_iteratedFDeriv_comp_le (character_smooth c) hΦ (nat_le_infty k) x
     (C := M ^ m) (D := B)
     (fun i hi => by
       rw [norm_character_jet]
       exact (pow_le_pow_left₀ (abs_nonneg _) hc i).trans
         (pow_le_pow_right₀ hM (hi.trans hk)))
     (fun i hi him => (hΦb i (him.trans hk)).trans (by
-      simpa only [pow_one] using pow_le_pow_right₀ hB hi))
-  apply hbound.trans
-  have hfac : (k.factorial : ℝ) ≤ m.factorial := by
-    exact_mod_cast Nat.factorial_le hk
-  exact mul_le_mul (mul_le_mul_of_nonneg_right hfac (by positivity))
+      simpa [pow_one] using pow_le_pow_right₀ hB hi))
+  apply hA.trans
+  exact mul_le_mul (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.factorial_le hk : (k.factorial : ℝ) ≤ m.factorial) (by positivity))
     (pow_le_pow_right₀ hB hk) (by positivity) (by positivity)
 
 /-- Combining amplitude, the actual rounded carrier, and the actual native
 graph gives a physical loss independent of the harmonic cutoff `H`. -/
-theorem carrier_graph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
-    (ha : 0 < a) (m : ℕ) : ∃ C : ℝ, 0 < C ∧
-    ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
+theorem carrier_graph_jet_bound {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
+    (ha : 0 < a) m : ∃ C, 0 < C ∧
+    ∀ n, 4 ≤ n → ∀ p,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 →
       ∀ (A : LiftPoint → ℂ) (Φ : LiftPoint → ℝ),
       ContDiff ℝ ∞ A → ContDiff ℝ ∞ Φ → ∀ (P B H : ℝ) (j : ℤ),
@@ -732,30 +710,31 @@ theorem carrier_graph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
           physicalLift h n) p‖ ≤
         C * P * B ^ m * (1 + 2 * H) ^ m *
           ChartScales.Q n ^ (-(graphLoss m + h * (m : ℝ) / 2)) := by
-  obtain ⟨C, hC, hbound⟩ := graphRestriction_jet_bound (E := ℂ) (b := b) hh hh1 ha m
+  obtain ⟨C, hC, hE⟩ := graphRestriction_jet_bound (E := ℂ) (b := b) hh hh1 ha m
   refine ⟨C * (2 : ℝ) ^ m * m.factorial, by positivity, ?_⟩
   intro n hn p hp ht A Φ hA hΦ P B H j hP hB hH hAb hΦb
   have hH0 : 0 ≤ H := (abs_nonneg _).trans hH
   have hq := ChartScales.Q_pos n
   let M := (1 + 2 * H) * ChartScales.Q n ^ (-h / 2)
-  have hQpow : 1 ≤ ChartScales.Q n ^ (-h / 2) := by
+  have hG : 1 ≤ ChartScales.Q n ^ (-h / 2) := by
     have he := Real.rpow_le_rpow_of_exponent_ge hq (ChartScales.Q_le_one n)
       (show -h / 2 ≤ 0 by linarith)
-    simpa only [Real.rpow_zero] using he
-  have hM : 1 ≤ M := by dsimp [M]; nlinarith
+    simpa [Real.rpow_zero] using he
+  have hM : 1 ≤ M := by
+    dsimp [M]
+    nlinarith only [hh, hh1, hE, hn, hp, hH, hAb, hΦb, hH0, hq, hG]
   have hc : |(ChartScales.carrier h n : ℝ) * (j : ℝ)| ≤ M := by
     rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
     have he := mul_le_mul (carrier_upper hh n) hH (abs_nonneg _)
       (mul_nonneg (by norm_num) (Real.rpow_nonneg hq.le _))
     exact he.trans (by dsimp [M]; linarith)
   have hw := character_comp_jet_bound hΦ (physicalLift h n p) m hB hM hc hΦb
-  have hwsm := (character_smooth ((ChartScales.carrier h n : ℝ) * (j : ℝ))).comp hΦ
-  have hb : 0 ≤ (2 : ℝ) ^ m * P * ((m.factorial : ℝ) * M ^ m * B ^ m) := by positivity
-  have hphysical := hbound n hn p hp ht (fun y => A y * character
-    ((ChartScales.carrier h n : ℝ) * (j : ℝ)) (Φ y)) (hA.mul hwsm)
-    _ hb (fun i hi => pointwise_product_jet_bound hA hwsm (physicalLift h n p)
+  have hF := (character_smooth ((ChartScales.carrier h n : ℝ) * (j : ℝ))).comp hΦ
+  have hD := hE n hn p hp ht (fun y => A y * character
+    ((ChartScales.carrier h n : ℝ) * (j : ℝ)) (Φ y)) (hA.mul hF)
+    _ (by positivity : 0 ≤ (2 : ℝ) ^ m * P * ((m.factorial : ℝ) * M ^ m * B ^ m)) (fun i hi => pointwise_product_jet_bound hA hF (physicalLift h n p)
       hi hP (by positivity) hAb hw)
-  apply hphysical.trans_eq
+  apply hD.trans_eq
   dsimp [M]
   rw [mul_pow, ← Real.rpow_mul_natCast hq.le]
   rw [show -h / 2 * (m : ℝ) = -(h * (m : ℝ) / 2) by ring]
@@ -788,48 +767,43 @@ theorem comparable_rpow {Q q : ℝ} (hQ : 0 < Q) (hq : 0 < q)
 
 /-- Arbitrary fixed powers of the slow scale can be absorbed with one
 fixed power loss; the constant may depend on the slow power. -/
-theorem slow_power_absorption (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
+theorem slow_power_absorption (a : ℝ) : ∃ C, 0 < C ∧ ∀ n,
     ChartScales.S n ^ a ≤ C * ChartScales.Q n ^ (-1 : ℝ) := by
   have ht := ChartScales.slow_power_epsilon_tendsto_zero (h := 1) (by norm_num) a 1 (by norm_num)
-  have ht' : Filter.Tendsto (fun n => ChartScales.S n ^ a * ChartScales.Q n)
-      Filter.atTop (nhds 0) := by simpa [ChartScales.epsilon] using ht
-  obtain ⟨C, hC, hCb⟩ := (Metric.isBounded_range_of_tendsto _ ht').exists_pos_norm_le
+  obtain ⟨C, hC, hCb⟩ := (Metric.isBounded_range_of_tendsto _ (by simpa [ChartScales.epsilon] using ht : Filter.Tendsto (fun n => ChartScales.S n ^ a * ChartScales.Q n) Filter.atTop (nhds 0))).exists_pos_norm_le
   refine ⟨C, hC, ?_⟩
   intro n
   have hb := hCb (ChartScales.S n ^ a * ChartScales.Q n) (mem_range_self n)
-  have hS : 0 ≤ ChartScales.S n := sq_nonneg (n : ℝ)
-  have hn0 : 0 ≤ ChartScales.S n ^ a * ChartScales.Q n :=
-    mul_nonneg (Real.rpow_nonneg hS a) (ChartScales.Q_pos n).le
-  rw [Real.norm_of_nonneg hn0] at hb
+  rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (sq_nonneg (n : ℝ) : 0 ≤ ChartScales.S n) a) (ChartScales.Q_pos n).le : 0 ≤ ChartScales.S n ^ a * ChartScales.Q n)] at hb
   rw [Real.rpow_neg_one, ← div_eq_mul_inv]
-  exact (le_div_iff₀ (ChartScales.Q_pos n)).mpr hb
+  exact (le_div_iff₀ (ChartScales.Q_pos n)).2 hb
 
 /-- A stripped coefficient class with arbitrary stage-dependent slow powers
 has a fixed physical loss `graphLoss m + 1` on dyadic active supports. -/
-theorem stripped_class_physical_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
-    (m : ℕ) (g d A : ℝ) (hA : 0 ≤ A) : ∃ C : ℝ, 0 ≤ C ∧
-    ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
+theorem stripped_class_physical_bound {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
+    m (g d A : ℝ) (hA : 0 ≤ A) : ∃ C, 0 ≤ C ∧
+    ∀ n, 4 ≤ n → ∀ p,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 →
-      ∀ q : ℝ, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
+      ∀ q, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
       ∀ F : LiftPoint → E, ContDiff ℝ ∞ F →
       (∀ i ≤ m, ‖iteratedFDeriv ℝ i F (physicalLift h n p)‖ ≤
         A * ChartScales.Q n ^ g * ChartScales.S n ^ d) →
       ‖iteratedFDeriv ℝ m (F ∘ physicalLift h n) p‖ ≤
         C * q ^ (g - (graphLoss m + 1)) := by
-  obtain ⟨C, hC, hbound⟩ := graphRestriction_jet_bound (E := E) (b := b) hh hh1 ha m
-  obtain ⟨D, hD, hslow⟩ := slow_power_absorption d
+  obtain ⟨C, hC, hB⟩ := graphRestriction_jet_bound (E := E) (b := b) hh hh1 ha m
+  obtain ⟨D, hD, hE⟩ := slow_power_absorption d
   refine ⟨C * A * D * 2 ^ |g - (graphLoss m + 1)|, by positivity, ?_⟩
   intro n hn p hp ht q hq hlo hhi F hF hFb
   have hQ := ChartScales.Q_pos n
   have hS : 0 ≤ ChartScales.S n := sq_nonneg (n : ℝ)
-  have hb := hbound n hn p hp ht F hF _ (by positivity) hFb
+  have hb := hB n hn p hp ht F hF _ (by positivity) hFb
   calc
     _ ≤ C * (A * ChartScales.Q n ^ g * (D * ChartScales.Q n ^ (-1 : ℝ))) *
         ChartScales.Q n ^ (-graphLoss m) := by
       apply hb.trans
       gcongr
-      exact hslow n
+      exact hE n
     _ = (C * A * D) * ChartScales.Q n ^ (g - (graphLoss m + 1)) := by
       have he : ChartScales.Q n ^ g * ChartScales.Q n ^ (-1 : ℝ) *
           ChartScales.Q n ^ (-graphLoss m) =
@@ -845,16 +819,15 @@ theorem stripped_class_physical_bound {E : Type*} [NormedAddCommGroup E] [Normed
       mul_le_mul_of_nonneg_left (comparable_rpow hQ hq hlo hhi _) (by positivity)
     _ = _ := by ring
 
-theorem norm_jet_const_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (x : E) (c : ℝ) (k : ℕ) :
-    ‖iteratedFDeriv ℝ k (fun y => c * f y) x‖ = |c| * ‖iteratedFDeriv ℝ k f x‖ := by
-  change ‖iteratedFDeriv ℝ k (fun y => c • f y) x‖ = _
-  rw [iteratedFDeriv_const_smul_apply' (hf.contDiffAt.of_le (nat_le_infty k)),
-    norm_smul c (iteratedFDeriv ℝ k f x), Real.norm_eq_abs]
+theorem norm_jet_const_mul {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f} (hf : ContDiff ℝ ∞ f) (x : E) c k :
+    ‖iteratedFDeriv ℝ k (c * f ·) x‖ = |c| * ‖iteratedFDeriv ℝ k f x‖ := by
+  change ‖iteratedFDeriv ℝ k (c • f ·) x‖ = _
+  simp only [iteratedFDeriv_const_smul_apply' (hf.contDiffAt.of_le (nat_le_infty k)), norm_smul c (iteratedFDeriv ℝ k f x), Real.norm_eq_abs]
 
-theorem linear_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) (x : E)
-    {M N : ℝ} (hM : 1 ≤ M) (hx : ‖x‖ ≤ M) (hN : 0 ≤ N) (hL : ‖L‖ ≤ N) (k : ℕ) :
+theorem linear_jet_bound {E F} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) x
+    {M N} (hM : 1 ≤ M) (hx : ‖x‖ ≤ M) (hN : 0 ≤ N) (hL : ‖L‖ ≤ N) k :
     ‖iteratedFDeriv ℝ k L x‖ ≤ N * M := by
   cases k with
   | zero =>
@@ -864,18 +837,15 @@ theorem linear_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
       exact ((norm_positive_jet_linear_le L x (by omega)).trans hL).trans
         (le_mul_of_one_le_right hN hM)
 
-theorem norm_fstCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem norm_fstCLM_le E F [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] :
-    ‖ContinuousLinearMap.fst ℝ E F‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
-  intro x
-  change ‖x.1‖ ≤ 1 * max ‖x.1‖ ‖x.2‖
-  simpa only [one_mul] using le_max_left ‖x.1‖ ‖x.2‖
+    ‖fst ℝ E F‖ ≤ 1 :=
+  ContinuousLinearMap.norm_fst_le ℝ E F
 
-theorem jet_comp_linear_bound {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem jet_comp_linear_bound {E F G} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : F → G} (hf : ContDiff ℝ ∞ f) (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1)
-    (x : E) {B : ℝ} (hB : 0 ≤ B) (m : ℕ)
+    x {B} (hB : 0 ≤ B) m
     (hb : ∀ k ≤ m, ‖iteratedFDeriv ℝ k f (L x)‖ ≤ B) :
     ∀ k ≤ m, ‖iteratedFDeriv ℝ k (f ∘ L) x‖ ≤ B := by
   intro k hk
@@ -887,17 +857,17 @@ abbrev Slot := PhaseCalculus.Slot
 abbrev Slow := PhaseCalculus.Slow
 
 noncomputable def slotR : Slot →L[ℝ] ℝ :=
-  (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.fst ℝ Slow (ℝ × ℝ))
+  (fst ℝ ℝ (ℝ × ℝ)).comp (fst ℝ Slow (ℝ × ℝ))
 noncomputable def slotZ : Slot →L[ℝ] ℝ :=
-  (ContinuousLinearMap.fst ℝ ℝ ℝ).comp
-    ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.fst ℝ Slow (ℝ × ℝ)))
+  (fst ℝ ℝ ℝ).comp
+    ((snd ℝ ℝ (ℝ × ℝ)).comp (fst ℝ Slow (ℝ × ℝ)))
 noncomputable def slotTheta : Slot →L[ℝ] ℝ :=
-  (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ Slow (ℝ × ℝ))
+  (fst ℝ ℝ ℝ).comp (snd ℝ Slow (ℝ × ℝ))
 noncomputable def slotV : Slot →L[ℝ] ℝ :=
-  (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ Slow (ℝ × ℝ))
+  (snd ℝ ℝ ℝ).comp (snd ℝ Slow (ℝ × ℝ))
 
 theorem norm_slotV_le : ‖slotV‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
+  refine opNorm_le_bound _ zero_le_one ?_
   intro x
   rw [one_mul]
   exact (le_max_right ‖x.2.1‖ ‖x.2.2‖).trans (le_max_right ‖x.1‖ ‖x.2‖)
@@ -905,9 +875,9 @@ theorem norm_slotV_le : ‖slotV‖ ≤ 1 := by
 noncomputable def phaseLinear (ε p pz x0 : ℝ) : Slot →L[ℝ] ℝ :=
   p • slotTheta + (pz / ε) • slotZ + x0 • slotR
 
-theorem norm_phaseLinear_le (ε p pz x0 : ℝ) :
+theorem norm_phaseLinear_le ε p pz x0 :
     ‖phaseLinear ε p pz x0‖ ≤ |p| + |pz / ε| + |x0| := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) ?_
+  refine opNorm_le_bound _ (by positivity) ?_
   intro q
   have hr : |q.1.1| ≤ ‖q‖ := (le_max_left ‖q.1.1‖ ‖q.1.2‖).trans (le_max_left _ _)
   have hz : |q.1.2.1| ≤ ‖q‖ :=
@@ -916,62 +886,61 @@ theorem norm_phaseLinear_le (ε p pz x0 : ℝ) :
   change |p * q.2.1 + (pz / ε) * q.1.2.1 + x0 * q.1.1| ≤ _
   calc
     _ ≤ |p| * |q.2.1| + |pz / ε| * |q.1.2.1| + |x0| * |q.1.1| := by
-      simpa only [abs_mul] using (abs_add_le (p * q.2.1 + (pz / ε) * q.1.2.1) (x0 * q.1.1)).trans
+      simpa [abs_mul] using (abs_add_le (p * q.2.1 + (pz / ε) * q.1.2.1) (x0 * q.1.1)).trans
         (add_le_add_left (abs_add_le _ _) _)
     _ ≤ |p| * ‖q‖ + |pz / ε| * ‖q‖ + |x0| * ‖q‖ := by gcongr
     _ = _ := by ring
 
 /-- All jets of the exact phase (26) are bounded directly from genuine base
 profile jets. The only inverse fast scale is the displayed `pz/ε` term. -/
-theorem phase_slot_jet_bound (ε p pz x0 : ℝ) {F G : Slow → ℝ}
-    (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (q : Slot) (m : ℕ)
-    {M B : ℝ} (hM : 1 ≤ M) (hq : ‖q‖ ≤ M) (hB : 0 ≤ B)
+theorem phase_slot_jet_bound ε p pz x0 {F G : Slow → ℝ}
+    (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (q : Slot) m
+    {M B} (hM : 1 ≤ M) (hq : ‖q‖ ≤ M) (hB : 0 ≤ B)
     (hFb : ∀ k ≤ m, ‖iteratedFDeriv ℝ k F q.1‖ ≤ B)
     (hGb : ∀ k ≤ m, ‖iteratedFDeriv ℝ k G q.1‖ ≤ B) :
     ∀ k ≤ m, ‖iteratedFDeriv ℝ k (PhaseCalculus.phase ε p pz x0 F G) q‖ ≤
       (|p| + |pz / ε| + |x0|) * M + (2 : ℝ) ^ m * M * ((|p| + |pz|) * B) := by
-  let L : Slot →L[ℝ] Slow := ContinuousLinearMap.fst ℝ Slow (ℝ × ℝ)
+  let L : Slot →L[ℝ] Slow := fst ℝ Slow (ℝ × ℝ)
   let A : Slot → ℝ := fun y => p * F y.1 + pz * G y.1
   have hFl : ContDiff ℝ ∞ (F ∘ L) := hF.comp L.contDiff
   have hGl : ContDiff ℝ ∞ (G ∘ L) := hG.comp L.contDiff
   have hA : ContDiff ℝ ∞ A := (contDiff_const.mul hFl).add (contDiff_const.mul hGl)
-  have hFbl := jet_comp_linear_bound hF L (norm_fstCLM_le _ _) q hB m hFb
-  have hGbl := jet_comp_linear_bound hG L (norm_fstCLM_le _ _) q hB m hGb
-  have hAb : ∀ k ≤ m, ‖iteratedFDeriv ℝ k A q‖ ≤ (|p| + |pz|) * B := by
-    intro k hk
-    change ‖iteratedFDeriv ℝ k (fun y => p * (F ∘ L) y + pz * (G ∘ L) y) q‖ ≤ _
-    rw [fun_iteratedFDeriv_add_apply ((contDiff_const.mul hFl).contDiffAt.of_le (nat_le_infty k))
-      ((contDiff_const.mul hGl).contDiffAt.of_le (nat_le_infty k))]
-    apply (norm_add_le _ _).trans
-    rw [norm_jet_const_mul hFl q p k, norm_jet_const_mul hGl q pz k]
-    calc
-      _ ≤ |p| * B + |pz| * B := add_le_add
-        (mul_le_mul_of_nonneg_left (hFbl k hk) (abs_nonneg _))
-        (mul_le_mul_of_nonneg_left (hGbl k hk) (abs_nonneg _))
-      _ = _ := by ring
+  have hC := jet_comp_linear_bound hF L (norm_fstCLM_le _ _) q hB m hFb
+  have hD := jet_comp_linear_bound hG L (norm_fstCLM_le _ _) q hB m hGb
   have hVb : ∀ k ≤ m, ‖iteratedFDeriv ℝ k slotV q‖ ≤ M := by
     intro k hk
-    simpa only [one_mul] using linear_jet_bound slotV q hM hq zero_le_one norm_slotV_le k
+    simpa [one_mul] using linear_jet_bound slotV q hM hq zero_le_one norm_slotV_le k
   have he : PhaseCalculus.phase ε p pz x0 F G = fun y => phaseLinear ε p pz x0 y - slotV y * A y := rfl
   intro k hk
   rw [he]
-  simp only [sub_eq_add_neg]
+  simp [sub_eq_add_neg]
   rw [fun_iteratedFDeriv_add_apply ((phaseLinear ε p pz x0).contDiff.contDiffAt.of_le (nat_le_infty k))
     ((slotV.contDiff.mul hA).neg.contDiffAt.of_le (nat_le_infty k))]
-  have hneg : iteratedFDeriv ℝ k (fun y : Slot => -(slotV y * A y)) q =
-      -iteratedFDeriv ℝ k (fun y : Slot => slotV y * A y) q :=
+  have hE : iteratedFDeriv ℝ k (fun y => -(slotV y * A y)) q =
+      -iteratedFDeriv ℝ k (fun y => slotV y * A y) q :=
     iteratedFDeriv_neg_apply
-  rw [hneg]
+  rw [hE]
   apply (norm_add_le _ _).trans
   rw [norm_neg]
   exact add_le_add
     (linear_jet_bound (phaseLinear ε p pz x0) q hM hq (by positivity) (norm_phaseLinear_le _ _ _ _) k)
-    (pointwise_product_jet_bound slotV.contDiff hA q hk (by linarith) (by positivity) hVb hAb)
+    (pointwise_product_jet_bound slotV.contDiff hA q hk (by linarith) (by positivity) hVb (show ∀ k ≤ m, ‖iteratedFDeriv ℝ k A q‖ ≤ (|p| + |pz|) * B by
+        intro k hk
+        change ‖iteratedFDeriv ℝ k (fun y => p * (F ∘ L) y + pz * (G ∘ L) y) q‖ ≤ _
+        rw [fun_iteratedFDeriv_add_apply ((contDiff_const.mul hFl).contDiffAt.of_le (nat_le_infty k))
+          ((contDiff_const.mul hGl).contDiffAt.of_le (nat_le_infty k))]
+        apply (norm_add_le _ _).trans
+        rw [norm_jet_const_mul hFl q p k, norm_jet_const_mul hGl q pz k]
+        calc
+          _ ≤ |p| * B + |pz| * B := add_le_add
+            (mul_le_mul_of_nonneg_left (hC k hk) (abs_nonneg _))
+            (mul_le_mul_of_nonneg_left (hD k hk) (abs_nonneg _))
+          _ = _ := by ring))
 
-theorem pointwise_composition_jet_bound {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem pointwise_composition_jet_bound {E F G} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {f : E → F} {g : F → G} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (x : E)
-    (m : ℕ) {B D : ℝ} (hB : 0 ≤ B) (hD : 1 ≤ D)
+    {f} {g : F → G} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (x : E)
+    m {B D} (hB : 0 ≤ B) (hD : 1 ≤ D)
     (hgb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i g (f x)‖ ≤ B)
     (hfb : ∀ i, 1 ≤ i → i ≤ m → ‖iteratedFDeriv ℝ i f x‖ ≤ D) :
     ∀ k ≤ m, ‖iteratedFDeriv ℝ k (g ∘ f) x‖ ≤ (m.factorial : ℝ) * B * D ^ m := by
@@ -979,38 +948,37 @@ theorem pointwise_composition_jet_bound {E F G : Type*} [NormedAddCommGroup E] [
   have he := norm_iteratedFDeriv_comp_le hg hf (nat_le_infty k) x
     (fun i hi => hgb i (hi.trans hk))
     (fun i hi him => (hfb i hi (him.trans hk)).trans (by
-      simpa only [pow_one] using pow_le_pow_right₀ hD hi))
-  have hfac : (k.factorial : ℝ) ≤ m.factorial := by exact_mod_cast Nat.factorial_le hk
-  exact he.trans (mul_le_mul (mul_le_mul_of_nonneg_right hfac hB)
+      simpa [pow_one] using pow_le_pow_right₀ hD hi))
+  exact he.trans (mul_le_mul (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.factorial_le hk : (k.factorial : ℝ) ≤ m.factorial) hB)
     (pow_le_pow_right₀ hD hk) (by positivity) (by positivity))
 
-theorem norm_jet_linear_comp {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem norm_jet_linear_comp {E F G} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {f : E → F} (hf : ContDiff ℝ ∞ f) (L : F →L[ℝ] G) (x : E) (k : ℕ) :
+    {f} (hf : ContDiff ℝ ∞ f) (L : F →L[ℝ] G) (x : E) k :
     ‖iteratedFDeriv ℝ k (L ∘ f) x‖ ≤ ‖L‖ * ‖iteratedFDeriv ℝ k f x‖ := by
   rw [L.iteratedFDeriv_comp_left (hf.contDiffAt.of_le (nat_le_infty k)) le_rfl]
   exact L.norm_compContinuousMultilinearMap_le _
 
 noncomputable def liftXY : LiftPoint →L[ℝ] Plane :=
-  (((ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).comp
-      (ContinuousLinearMap.snd ℝ ℝ (ℝ × (ℝ × ℝ)))).prod
-    ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
-      ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp
-        (ContinuousLinearMap.snd ℝ ℝ (ℝ × (ℝ × ℝ)))))).comp
-    (ContinuousLinearMap.fst ℝ ChartPoint Plane)
+  (((fst ℝ ℝ (ℝ × ℝ)).comp
+      (snd ℝ ℝ (ℝ × (ℝ × ℝ)))).prod
+    ((fst ℝ ℝ ℝ).comp
+      ((snd ℝ ℝ (ℝ × ℝ)).comp
+        (snd ℝ ℝ (ℝ × (ℝ × ℝ)))))).comp
+    (fst ℝ ChartPoint Plane)
 
 noncomputable def liftZT : LiftPoint →L[ℝ] Plane :=
-  (((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
-      ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp
-        (ContinuousLinearMap.snd ℝ ℝ (ℝ × (ℝ × ℝ))))).prod
-    (ContinuousLinearMap.fst ℝ ℝ (ℝ × (ℝ × ℝ)))).comp
-    (ContinuousLinearMap.fst ℝ ChartPoint Plane)
+  (((snd ℝ ℝ ℝ).comp
+      ((snd ℝ ℝ (ℝ × ℝ)).comp
+        (snd ℝ ℝ (ℝ × (ℝ × ℝ))))).prod
+    (fst ℝ ℝ (ℝ × (ℝ × ℝ)))).comp
+    (fst ℝ ChartPoint Plane)
 
-@[simp] theorem liftXY_apply (y : LiftPoint) : liftXY y = (y.1.2.1, y.1.2.2.1) := rfl
-@[simp] theorem liftZT_apply (y : LiftPoint) : liftZT y = (y.1.2.2.2, y.1.1) := rfl
+@[simp] theorem liftXY_apply y : liftXY y = (y.1.2.1, y.1.2.2.1) := rfl
+@[simp] theorem liftZT_apply y : liftZT y = (y.1.2.2.2, y.1.1) := rfl
 
 theorem norm_liftXY_le : ‖liftXY‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
+  refine opNorm_le_bound _ zero_le_one ?_
   intro y
   rw [one_mul]
   exact max_le
@@ -1019,7 +987,7 @@ theorem norm_liftXY_le : ‖liftXY‖ ≤ 1 := by
       ((le_max_right ‖y.1.2.1‖ ‖y.1.2.2‖).trans ((le_max_right ‖y.1.1‖ ‖y.1.2‖).trans (le_max_left _ _))))
 
 theorem norm_liftZT_le : ‖liftZT‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
+  refine opNorm_le_bound _ zero_le_one ?_
   intro y
   rw [one_mul]
   exact max_le
@@ -1028,18 +996,18 @@ theorem norm_liftZT_le : ‖liftZT‖ ≤ 1 := by
     ((le_max_left ‖y.1.1‖ ‖y.1.2‖).trans (le_max_left _ _))
 
 noncomputable def embedPolar : Plane →L[ℝ] Slot :=
-  ((ContinuousLinearMap.fst ℝ ℝ ℝ).prod (0 : Plane →L[ℝ] Plane)).prod
-    ((ContinuousLinearMap.snd ℝ ℝ ℝ).prod (0 : Plane →L[ℝ] ℝ))
+  ((fst ℝ ℝ ℝ).prod (0 : Plane →L[ℝ] Plane)).prod
+    ((snd ℝ ℝ ℝ).prod (0 : Plane →L[ℝ] ℝ))
 
 theorem norm_embedPolar_le : ‖embedPolar‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
+  refine opNorm_le_bound _ zero_le_one ?_
   intro y
   simp [embedPolar, Prod.norm_def, Real.norm_eq_abs, abs_nonneg]
 
 noncomputable def slotLinear (ci : ℝ) : LiftPoint →L[ℝ] Slot :=
   ((0 : LiftPoint →L[ℝ] ℝ).prod liftZT).prod
     ((0 : LiftPoint →L[ℝ] ℝ).prod
-      ((ci⁻¹ • etaCoordinate).comp (ContinuousLinearMap.snd ℝ ChartPoint Plane)))
+      ((ci⁻¹ • etaCoordinate).comp (snd ℝ ChartPoint Plane)))
 
 noncomputable def slotConstant (ci : ℝ) (center : Plane) (r0 : ℝ) : Slot :=
   ((0, (0, 0)), (0, (r0 - etaCoordinate center) / ci))
@@ -1048,7 +1016,7 @@ noncomputable def slotConstant (ci : ℝ) (center : Plane) (r0 : ℝ) : Slot :=
 noncomputable def slotMap (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 : ℝ)
     (y : LiftPoint) : Slot := embedPolar (κ (liftXY y)) + slotLinear ci y + slotConstant ci center r0
 
-theorem slotMap_formula (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 : ℝ) (y : LiftPoint) :
+theorem slotMap_formula κ ci center r0 y :
     slotMap κ ci center r0 y =
       (((κ (liftXY y)).1, (y.1.2.2.2, y.1.1)),
         ((κ (liftXY y)).2, (etaCoordinate (y.2 - center) + r0) / ci)) := by
@@ -1056,16 +1024,14 @@ theorem slotMap_formula (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 :
   ext <;> simp [map_sub, div_eq_mul_inv]
   ring
 
-theorem slotMap_smooth {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
-    (ci : ℝ) (center : Plane) (r0 : ℝ) : ContDiff ℝ ∞ (slotMap κ ci center r0) :=
+theorem slotMap_smooth {κ} (hκ : ContDiff ℝ ∞ κ)
+    ci center r0 : ContDiff ℝ ∞ (slotMap κ ci center r0) :=
   ((embedPolar.contDiff.comp (hκ.comp liftXY.contDiff)).add (slotLinear ci).contDiff).add contDiff_const
 
-theorem norm_slotLinear_le (ci : ℝ) : ‖slotLinear ci‖ ≤ 1 + |ci⁻¹| * ‖etaCoordinate‖ := by
-  have hcoef : 0 ≤ |ci⁻¹| * ‖etaCoordinate‖ := mul_nonneg (abs_nonneg _) (norm_nonneg _)
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) ?_
+theorem norm_slotLinear_le ci : ‖slotLinear ci‖ ≤ 1 + |ci⁻¹| * ‖etaCoordinate‖ := by
+  have hA : 0 ≤ |ci⁻¹| * ‖etaCoordinate‖ := mul_nonneg (abs_nonneg _) (norm_nonneg _)
+  refine opNorm_le_bound _ (by positivity) ?_
   intro y
-  have hzt : ‖liftZT y‖ ≤ ‖y‖ :=
-    ((liftZT.le_opNorm y).trans (mul_le_of_le_one_left (norm_nonneg y) norm_liftZT_le))
   have he : |ci⁻¹ * etaCoordinate y.2| ≤ (|ci⁻¹| * ‖etaCoordinate‖) * ‖y‖ := by
     rw [abs_mul]
     calc
@@ -1077,42 +1043,42 @@ theorem norm_slotLinear_le (ci : ℝ) : ‖slotLinear ci‖ ≤ 1 + |ci⁻¹| * 
   simp only [norm_zero]
   rw [max_eq_right (norm_nonneg (liftZT y)), max_eq_right (abs_nonneg (ci⁻¹ * etaCoordinate y.2))]
   apply max_le
-  · exact hzt.trans (by nlinarith [norm_nonneg y])
+  · exact (((liftZT.le_opNorm y).trans (mul_le_of_le_one_left (norm_nonneg y) norm_liftZT_le)) : ‖liftZT y‖ ≤ ‖y‖).trans (by nlinarith [norm_nonneg y])
   · exact he.trans (by linarith [norm_nonneg y])
 
-theorem positive_jet_affine_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) (c : F)
-    (x : E) {k : ℕ} (hk : 1 ≤ k) :
-    ‖iteratedFDeriv ℝ k (fun y => L y + c) x‖ ≤ ‖L‖ := by
+theorem positive_jet_affine_bound {E F} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) c
+    x {k} (hk : 1 ≤ k) :
+    ‖iteratedFDeriv ℝ k (L · + c) x‖ ≤ ‖L‖ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   rw [fun_iteratedFDeriv_add_apply L.contDiff.contDiffAt contDiffAt_const]
-  simp only [iteratedFDeriv_succ_const, Pi.zero_apply, add_zero]
+  simp [iteratedFDeriv_succ_const, Pi.zero_apply, add_zero]
   exact norm_positive_jet_linear_le L x (by omega)
 
-theorem slotMap_positive_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
-    (ci : ℝ) (center : Plane) (r0 : ℝ) (y : LiftPoint) (m : ℕ) {K : ℝ} (hK : 0 ≤ K)
+theorem slotMap_positive_jet_bound {κ} (hκ : ContDiff ℝ ∞ κ)
+    ci center r0 y m {K} (hK : 0 ≤ K)
     (hκb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i κ (liftXY y)‖ ≤ K) :
     ∀ i, 1 ≤ i → i ≤ m → ‖iteratedFDeriv ℝ i (slotMap κ ci center r0) y‖ ≤
       K + 1 + |ci⁻¹| * ‖etaCoordinate‖ := by
-  have hbase : ContDiff ℝ ∞ (κ ∘ liftXY) := hκ.comp liftXY.contDiff
-  have hbaseb := jet_comp_linear_bound hκ liftXY norm_liftXY_le y hK m hκb
+  have hC : ContDiff ℝ ∞ (κ ∘ liftXY) := hκ.comp liftXY.contDiff
+  have hD := jet_comp_linear_bound hκ liftXY norm_liftXY_le y hK m hκb
   intro i hi him
   have he : slotMap κ ci center r0 = fun y => embedPolar (κ (liftXY y)) +
-      (slotLinear ci y + slotConstant ci center r0) := by funext z; simp only [slotMap, add_assoc]
-  have hleftsmooth : ContDiff ℝ ∞ (fun z : LiftPoint => embedPolar (κ (liftXY z))) :=
-    embedPolar.contDiff.comp hbase
-  have hrightsmooth : ContDiff ℝ ∞ (fun z : LiftPoint => slotLinear ci z + slotConstant ci center r0) :=
+      (slotLinear ci y + slotConstant ci center r0) := by funext z; simp [slotMap, add_assoc]
+  have hB : ContDiff ℝ ∞ (fun z => embedPolar (κ (liftXY z))) :=
+    embedPolar.contDiff.comp hC
+  have hA : ContDiff ℝ ∞ (fun z => slotLinear ci z + slotConstant ci center r0) :=
     (slotLinear ci).contDiff.add contDiff_const
   rw [he, fun_iteratedFDeriv_add_apply
-    (hleftsmooth.contDiffAt.of_le (nat_le_infty i))
-    (hrightsmooth.contDiffAt.of_le (nat_le_infty i))]
+    (hB.contDiffAt.of_le (nat_le_infty i))
+    (hA.contDiffAt.of_le (nat_le_infty i))]
   apply (norm_add_le _ _).trans
-  have hleft := norm_jet_linear_comp hbase embedPolar y i
-  have hright := (positive_jet_affine_bound (slotLinear ci) (slotConstant ci center r0) y hi).trans
+  have hG := norm_jet_linear_comp hC embedPolar y i
+  have hF := (positive_jet_affine_bound (slotLinear ci) (slotConstant ci center r0) y hi).trans
     (norm_slotLinear_le ci)
-  have hleft' : ‖iteratedFDeriv ℝ i (embedPolar ∘ κ ∘ liftXY) y‖ ≤ K :=
-    hleft.trans ((mul_le_mul norm_embedPolar_le (hbaseb i him) (norm_nonneg _) zero_le_one).trans_eq (one_mul K))
-  simpa only [add_assoc, Function.comp_def] using add_le_add hleft' hright
+  have hE : ‖iteratedFDeriv ℝ i (embedPolar ∘ κ ∘ liftXY) y‖ ≤ K :=
+    hG.trans ((mul_le_mul norm_embedPolar_le (hD i him) (norm_nonneg _) zero_le_one).trans_eq (one_mul K))
+  simpa [add_assoc, comp_def] using add_le_add hE hF
 
 /-- Composition of (26) with the actual native slot map. This is the phase
 whose exponential is used in the physical carrier estimate. -/
@@ -1121,10 +1087,10 @@ noncomputable def liftedPhase (κ : Plane → Plane) (h : ℝ) (n : ℕ)
   PhaseCalculus.phase (ChartScales.epsilon h n) p pz x0 F G ∘
     slotMap κ (ChartScales.timeCoefficient h n) center r0
 
-theorem liftedPhase_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
-    (h : ℝ) (n : ℕ) (center : Plane) (r0 p pz x0 : ℝ) {F G : Slow → ℝ}
-    (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (y : LiftPoint) (m : ℕ)
-    {K M B : ℝ} (hK : 0 ≤ K) (hM : 1 ≤ M) (hB : 0 ≤ B)
+theorem liftedPhase_jet_bound {κ} (hκ : ContDiff ℝ ∞ κ)
+    h n center r0 p pz x0 {F G : Slow → ℝ}
+    (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) y m
+    {K M B} (hK : 0 ≤ K) (hM : 1 ≤ M) (hB : 0 ≤ B)
     (hκb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i κ (liftXY y)‖ ≤ K)
     (hpoint : ‖slotMap κ (ChartScales.timeCoefficient h n) center r0 y‖ ≤ M)
     (hFb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i F
@@ -1142,8 +1108,8 @@ theorem liftedPhase_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
   · exact phase_slot_jet_bound _ _ _ _ hF hG _ m hM hpoint hB hFb hGb
   · exact slotMap_positive_jet_bound hκ _ _ _ y m hK hκb
 
-theorem slotMap_norm_bound (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 : ℝ)
-    (y : LiftPoint) {K Z V : ℝ} (hK : 0 ≤ K) (hZ : 0 ≤ Z) (hV : 0 ≤ V)
+theorem slotMap_norm_bound κ ci center r0
+    y {K Z V} (hK : 0 ≤ K) (hZ : 0 ≤ Z) (hV : 0 ≤ V)
     (hk : ‖κ (liftXY y)‖ ≤ K) (hz : ‖liftZT y‖ ≤ Z)
     (hv : |(etaCoordinate (y.2 - center) + r0) / ci| ≤ V) :
     ‖slotMap κ ci center r0 y‖ ≤ K + Z + V := by
@@ -1154,28 +1120,26 @@ theorem slotMap_norm_bound (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r
     (max ‖(κ (liftXY y)).2‖ |(etaCoordinate (y.2 - center) + r0) / ci|) ≤ _
   exact max_le (max_le (by linarith) (by linarith)) (max_le (by linarith) (by linarith))
 
-theorem Q_inv_ge_one (n : ℕ) : 1 ≤ ChartScales.Q n ^ (-1 : ℝ) := by
+theorem Q_inv_ge_one n : 1 ≤ ChartScales.Q n ^ (-1 : ℝ) := by
   have h := Real.rpow_le_rpow_of_exponent_ge (ChartScales.Q_pos n)
     (ChartScales.Q_le_one n) (show (-1 : ℝ) ≤ 0 by norm_num)
-  simpa only [Real.rpow_zero] using h
+  simpa [Real.rpow_zero] using h
 
-theorem epsilon_inv_le {h : ℝ} (hh : h ≤ 1) (n : ℕ) :
+theorem epsilon_inv_le {h} (hh : h ≤ 1) n :
     (ChartScales.epsilon h n)⁻¹ ≤ ChartScales.Q n ^ (-1 : ℝ) := by
-  have he : (ChartScales.epsilon h n)⁻¹ = ChartScales.Q n ^ (-h) := by
-    simp [ChartScales.epsilon, Real.rpow_neg (ChartScales.Q_pos n).le]
-  rw [he]
+  rw [(by simp [ChartScales.epsilon, Real.rpow_neg (ChartScales.Q_pos n).le] : (ChartScales.epsilon h n)⁻¹ = ChartScales.Q n ^ (-h))]
   exact Real.rpow_le_rpow_of_exponent_ge (ChartScales.Q_pos n) (ChartScales.Q_le_one n) (by linarith)
 
 /-- The exact phase (26) has one fixed inverse-`Q` loss. The integer degree
 of the slow factor may grow with the base profile class; it affects no power
 of `Q`. Slot translations and the choice of polar chart are uniform. -/
-theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
+theorem liftedPhase_power_bound {h K Z r0 P B d}
     (hh : 0 ≤ h) (hh1 : h ≤ 1) (hK : 1 ≤ K)
-    (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (hd : 0 ≤ d) (m : ℕ) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ κ : Plane → Plane, ContDiff ℝ ∞ κ →
-      ∀ n : ℕ, 4 ≤ n → ∀ (center : Plane) (p pz x0 : ℝ),
+    (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (hd : 0 ≤ d) m :
+    ∃ C, 1 ≤ C ∧ ∀ κ, ContDiff ℝ ∞ κ →
+      ∀ n, 4 ≤ n → ∀ (center : Plane) (p pz x0 : ℝ),
       |p| ≤ P → |pz| ≤ P → |x0| ≤ P → ∀ (F G : Slow → ℝ),
-      ContDiff ℝ ∞ F → ContDiff ℝ ∞ G → ∀ y : LiftPoint,
+      ContDiff ℝ ∞ F → ContDiff ℝ ∞ G → ∀ y,
       (∀ i ≤ m, ‖iteratedFDeriv ℝ i κ (liftXY y)‖ ≤ K) →
       ‖liftZT y‖ ≤ Z → |etaCoordinate (y.2 - center)| ≤ r0 →
       (∀ i ≤ m, ‖iteratedFDeriv ℝ i F
@@ -1187,20 +1151,25 @@ theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
   let M0 := K + Z + 2 * r0 * ChartScales.Tg + 1
   let D0 := K + 1 + ChartScales.Tg * ‖etaCoordinate‖
   let C0 := (m.factorial : ℝ) * (3 + (2 : ℝ) ^ (m + 1)) * P * M0 * B * D0 ^ m
-  have hM0 : 1 ≤ M0 := by dsimp [M0]; nlinarith [ChartScales.Tg_pos]
-  have hD0 : 1 ≤ D0 := by dsimp [D0]; nlinarith [ChartScales.Tg_pos, norm_nonneg etaCoordinate]
+  have hM0 : 1 ≤ M0 := by
+    dsimp [M0]
+    nlinarith only [ChartScales.Tg_pos, hK, hZ, hr0]
+  have hD0 : 1 ≤ D0 := by
+    dsimp [D0]
+    nlinarith only [ChartScales.Tg_pos, norm_nonneg etaCoordinate, hK]
   refine ⟨max 1 C0, le_max_left _ _, ?_⟩
-  intro κ hκ n hn center p pz x0 hp hpz hx0 F G hF hG y hκb hz hslot hFb hGb i hi
+  intro κ hκ n hn center p pz x0 hp hpz hx0 F G hF hG y hκb hz hJ hFb hGb i hi
   have hS := S_ge_one (show 1 ≤ n by omega)
   have hS0 := ChartScales.S_pos (show 1 ≤ n by omega)
   have hQ := ChartScales.Q_pos n
   have hTg := ChartScales.Tg_pos
   have hQ1 := Q_inv_ge_one n
   have hSd : 1 ≤ ChartScales.S n ^ d := Real.one_le_rpow hS hd
-  have hbase : 1 ≤ B * ChartScales.S n ^ d := by nlinarith
+  have hH : 1 ≤ B * ChartScales.S n ^ d := by
+    nlinarith only [hB, hd, hn, hFb, hGb, hS, hS0, hQ, hTg, hQ1, hSd]
   have hM : 1 ≤ M0 * ChartScales.S n := by nlinarith
   have hci : |(ChartScales.timeCoefficient h n)⁻¹| ≤ ChartScales.Tg * ChartScales.S n := by
-    rw [abs_of_pos (inv_pos.mpr (ChartScales.timeCoefficient_pos h n))]
+    rw [abs_of_pos (inv_pos.2 (ChartScales.timeCoefficient_pos h n))]
     exact ChartScales.timeCoefficient_inv_upper h hh hn
   have hv : |(etaCoordinate (y.2 - center) + r0) / ChartScales.timeCoefficient h n| ≤
       2 * r0 * ChartScales.Tg * ChartScales.S n := by
@@ -1212,14 +1181,14 @@ theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
     calc
       _ ≤ (2 * r0) * (ChartScales.Tg * ChartScales.S n) :=
         mul_le_mul he (ChartScales.timeCoefficient_inv_upper h hh hn)
-          (inv_nonneg.mpr (ChartScales.timeCoefficient_pos h n).le) (by positivity)
+          (inv_nonneg.2 (ChartScales.timeCoefficient_pos h n).le) (by positivity)
       _ = _ := by ring
-  have hpoint : ‖slotMap κ (ChartScales.timeCoefficient h n) center r0 y‖ ≤ M0 * ChartScales.S n := by
-    have hκ0 : ‖κ (liftXY y)‖ ≤ K := by simpa only [norm_iteratedFDeriv_zero] using hκb 0 (Nat.zero_le _)
+  have hE : ‖slotMap κ (ChartScales.timeCoefficient h n) center r0 y‖ ≤ M0 * ChartScales.S n := by
+    have hκ0 : ‖κ (liftXY y)‖ ≤ K := by simpa [norm_iteratedFDeriv_zero] using hκb 0 (Nat.zero_le _)
     apply (slotMap_norm_bound κ _ center r0 y (by linarith) hZ (by positivity) hκ0 hz hv).trans
     dsimp [M0]
     nlinarith
-  have hlin : |p| + |pz / ChartScales.epsilon h n| + |x0| ≤
+  have hL : |p| + |pz / ChartScales.epsilon h n| + |x0| ≤
       3 * P * ChartScales.Q n ^ (-1 : ℝ) := by
     have hP0 : 0 ≤ P := by linarith
     have hp' := hp.trans (le_mul_of_one_le_right hP0 hQ1)
@@ -1227,17 +1196,17 @@ theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
     have hz' : |pz / ChartScales.epsilon h n| ≤ P * ChartScales.Q n ^ (-1 : ℝ) := by
       rw [abs_div, abs_of_pos (ChartScales.epsilon_pos h n), div_eq_mul_inv]
       exact mul_le_mul hpz (epsilon_inv_le hh1 n)
-        (inv_nonneg.mpr (ChartScales.epsilon_pos h n).le) hP0
+        (inv_nonneg.2 (ChartScales.epsilon_pos h n).le) hP0
     linarith
-  have hsum : |p| + |pz| ≤ 2 * P := by linarith
+  have hN : |p| + |pz| ≤ 2 * P := by linarith
   have hD : K + 1 + |(ChartScales.timeCoefficient h n)⁻¹| * ‖etaCoordinate‖ ≤
       D0 * ChartScales.S n := by
     have he := mul_le_mul_of_nonneg_right hci (norm_nonneg etaCoordinate)
     dsimp [D0]
     nlinarith
   have he := liftedPhase_jet_bound hκ h n center r0 p pz x0 hF hG y m
-    (by linarith) hM (by linarith) hκb hpoint hFb hGb i hi
-  have hinside :
+    (by linarith) hM (by linarith) hκb hE hFb hGb i hi
+  have hI :
       (|p| + |pz / ChartScales.epsilon h n| + |x0|) * (M0 * ChartScales.S n) +
         (2 : ℝ) ^ m * (M0 * ChartScales.S n) * ((|p| + |pz|) * (B * ChartScales.S n ^ d)) ≤
       (3 + (2 : ℝ) ^ (m + 1)) * P * (M0 * ChartScales.S n) *
@@ -1250,16 +1219,16 @@ theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
           ((2 : ℝ) ^ m * (M0 * ChartScales.S n) * ((2 * P) * (B * ChartScales.S n ^ d))) *
             ChartScales.Q n ^ (-1 : ℝ) := by
         apply add_le_add
-        · exact le_mul_of_one_le_right (by positivity) hbase
+        · exact le_mul_of_one_le_right (by positivity) hH
         · exact le_mul_of_one_le_right (by positivity) hQ1
       _ = _ := by rw [pow_succ]; ring
-  have hmajor : ‖iteratedFDeriv ℝ i (liftedPhase κ h n center r0 p pz x0 F G) y‖ ≤
+  have hC : ‖iteratedFDeriv ℝ i (liftedPhase κ h n center r0 p pz x0 F G) y‖ ≤
       (m.factorial : ℝ) *
         ((3 + (2 : ℝ) ^ (m + 1)) * P * (M0 * ChartScales.S n) * (B * ChartScales.S n ^ d) *
           ChartScales.Q n ^ (-1 : ℝ)) * (D0 * ChartScales.S n) ^ m := by
     apply he.trans
     gcongr
-  have hpowers : ChartScales.S n * ChartScales.S n ^ d * ChartScales.S n ^ m =
+  have hA : ChartScales.S n * ChartScales.S n ^ d * ChartScales.S n ^ m =
       ChartScales.S n ^ (d + (m : ℝ) + 1) := by
     calc
       _ = ChartScales.S n ^ (1 : ℝ) * ChartScales.S n ^ d * ChartScales.S n ^ (m : ℝ) := by
@@ -1271,25 +1240,23 @@ theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
   calc
     _ ≤ (m.factorial : ℝ) *
         ((3 + (2 : ℝ) ^ (m + 1)) * P * (M0 * ChartScales.S n) * (B * ChartScales.S n ^ d) *
-          ChartScales.Q n ^ (-1 : ℝ)) * (D0 * ChartScales.S n) ^ m := hmajor
+          ChartScales.Q n ^ (-1 : ℝ)) * (D0 * ChartScales.S n) ^ m := hC
     _ = C0 * ChartScales.S n ^ (d + (m : ℝ) + 1) * ChartScales.Q n ^ (-1 : ℝ) := by
       rw [mul_pow]
       dsimp [C0]
       calc
         _ = ((m.factorial : ℝ) * (3 + (2 : ℝ) ^ (m + 1)) * P * M0 * B * D0 ^ m) *
             (ChartScales.S n * ChartScales.S n ^ d * ChartScales.S n ^ m) * ChartScales.Q n ^ (-1 : ℝ) := by ring
-        _ = _ := by rw [hpowers]
+        _ = _ := by rw [hA]
     _ ≤ _ := by gcongr; exact le_max_right 1 C0
 
 noncomputable def waveLoss (h : ℝ) (m : ℕ) : ℝ :=
   graphLoss m + (m : ℝ) + h * (m : ℝ) / 2 + 1
 
-theorem carrier_weight_identity {q S : ℝ} (hq : 0 < q) (hS : 0 < S)
+theorem carrier_weight_identity {q S} (hq : 0 < q) (hS : 0 < S)
     (C A B H g d e E : ℝ) (m : ℕ) :
     C * (A * q ^ g * S ^ d) * (B * S ^ e * q ^ (-1 : ℝ)) ^ m * (1 + 2 * H) ^ m * q ^ (-E) =
       (C * A * B ^ m * (1 + 2 * H) ^ m) * S ^ (d + e * (m : ℝ)) * q ^ (g - E - (m : ℝ)) := by
-  have hs : S ^ d * (S ^ e) ^ m = S ^ (d + e * (m : ℝ)) := by
-    rw [← Real.rpow_mul_natCast hS.le, ← Real.rpow_add hS]
   have hq' : q ^ g * (q ^ (-1 : ℝ)) ^ m * q ^ (-E) = q ^ (g - E - (m : ℝ)) := by
     rw [← Real.rpow_mul_natCast hq.le, ← Real.rpow_add hq, ← Real.rpow_add hq]
     congr 1
@@ -1299,17 +1266,17 @@ theorem carrier_weight_identity {q S : ℝ} (hq : 0 < q) (hS : 0 < S)
         (S ^ d * (S ^ e) ^ m) * (q ^ g * (q ^ (-1 : ℝ)) ^ m * q ^ (-E)) := by
       rw [mul_pow, mul_pow]
       ring
-    _ = _ := by rw [hs, hq']
+    _ = _ := by rw [(by rw [← Real.rpow_mul_natCast hS.le, ← Real.rpow_add hS] : S ^ d * (S ^ e) ^ m = S ^ (d + e * (m : ℝ))), hq']
 
 /-- The complete fixed loss for waves with the exact carrier frequency.
 Amplitude gain `g`, harmonic cutoff `H`, and slow degrees `d,e` affect only
 the final constant. The phase class is supplied by `liftedPhase_power_bound`. -/
-theorem carrier_class_physical_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
-    (ha : 0 < a) (m : ℕ) (g d e A B H : ℝ) (hA : 0 ≤ A) (hB : 1 ≤ B)
+theorem carrier_class_physical_bound {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
+    (ha : 0 < a) m (g d e A B H : ℝ) (hA : 0 ≤ A) (hB : 1 ≤ B)
     (he : 0 ≤ e) (hH : 0 ≤ H) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ p,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 →
-      ∀ q : ℝ, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
+      ∀ q, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
       ∀ (amp : LiftPoint → ℂ) (Φ : LiftPoint → ℝ) (j : ℤ),
       ContDiff ℝ ∞ amp → ContDiff ℝ ∞ Φ → |(j : ℝ)| ≤ H →
       (∀ i ≤ m, ‖iteratedFDeriv ℝ i amp (physicalLift h n p)‖ ≤
@@ -1319,25 +1286,25 @@ theorem carrier_class_physical_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1
       ‖iteratedFDeriv ℝ m
         ((fun y => amp y * character ((ChartScales.carrier h n : ℝ) * (j : ℝ)) (Φ y)) ∘
           physicalLift h n) p‖ ≤ C * q ^ (g - waveLoss h m) := by
-  obtain ⟨C, hC, hbound⟩ := carrier_graph_jet_bound (b := b) hh hh1 ha m
-  obtain ⟨D, hD, hslow⟩ := slow_power_absorption (d + e * (m : ℝ))
+  obtain ⟨C, hC, hF⟩ := carrier_graph_jet_bound (b := b) hh hh1 ha m
+  obtain ⟨D, hD, hG⟩ := slow_power_absorption (d + e * (m : ℝ))
   let W := C * A * B ^ m * (1 + 2 * H) ^ m
   have hW : 0 ≤ W := by dsimp [W]; positivity
   refine ⟨W * D * 2 ^ |g - waveLoss h m|, by positivity, ?_⟩
-  intro n hn p hp ht q hq hlo hhi amp Φ j hamp hΦ hj hab hph
+  intro n hn p hp ht q hq hlo hhi amp Φ j hI hΦ hj hab hph
   have hQ := ChartScales.Q_pos n
   have hS := ChartScales.S_pos (show 1 ≤ n by omega)
   have hSb : 1 ≤ ChartScales.S n ^ e := Real.one_le_rpow (S_ge_one (by omega)) he
   have hQ1 := Q_inv_ge_one n
-  have hphaseB : 1 ≤ B * ChartScales.S n ^ e * ChartScales.Q n ^ (-1 : ℝ) := by
-    have : 1 ≤ B * ChartScales.S n ^ e := by nlinarith
+  have hE : 1 ≤ B * ChartScales.S n ^ e * ChartScales.Q n ^ (-1 : ℝ) := by
+    have : 1 ≤ B * ChartScales.S n ^ e := by
+      nlinarith only [hB, he, hF, hG, hn, hp, hlo, hhi, hab, hph, hQ, hS, hSb, hQ1]
     nlinarith
-  have hAmp0 : 0 ≤ A * ChartScales.Q n ^ g * ChartScales.S n ^ d := by positivity
-  have hb := hbound n hn p hp ht amp Φ hamp hΦ _ _ H j hAmp0 hphaseB hj hab hph
+  have hb := hF n hn p hp ht amp Φ hI hΦ _ _ H j (by positivity : 0 ≤ A * ChartScales.Q n ^ g * ChartScales.S n ^ d) hE hj hab hph
   rw [carrier_weight_identity hQ hS] at hb
   change _ ≤ W * ChartScales.S n ^ (d + e * (m : ℝ)) *
     ChartScales.Q n ^ (g - (graphLoss m + h * (m : ℝ) / 2) - (m : ℝ)) at hb
-  have hpow : -1 + (g - (graphLoss m + h * (m : ℝ) / 2) - (m : ℝ)) = g - waveLoss h m := by
+  have hJ : -1 + (g - (graphLoss m + h * (m : ℝ) / 2) - (m : ℝ)) = g - waveLoss h m := by
     unfold waveLoss
     ring
   calc
@@ -1345,28 +1312,28 @@ theorem carrier_class_physical_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1
         ChartScales.Q n ^ (g - (graphLoss m + h * (m : ℝ) / 2) - (m : ℝ)) := by
       apply hb.trans
       gcongr
-      exact hslow n
+      exact hG n
     _ = (W * D) * ChartScales.Q n ^ (g - waveLoss h m) := by
       calc
         _ = (W * D) * (ChartScales.Q n ^ (-1 : ℝ) *
             ChartScales.Q n ^ (g - (graphLoss m + h * (m : ℝ) / 2) - (m : ℝ))) := by ring
-        _ = _ := by rw [← Real.rpow_add hQ, hpow]
+        _ = _ := by rw [← Real.rpow_add hQ, hJ]
     _ ≤ (W * D) * (2 ^ |g - waveLoss h m| * q ^ (g - waveLoss h m)) :=
       mul_le_mul_of_nonneg_left (comparable_rpow hQ hq hlo hhi _) (mul_nonneg hW hD.le)
     _ = _ := by ring
 
-@[simp] theorem liftXY_physicalLift (h : ℝ) (n : ℕ) (p : SpaceTime) :
+@[simp] theorem liftXY_physicalLift h n p :
     liftXY (physicalLift h n p) = scaledRadial n p := by
   simp [liftXY_apply, physicalLift, physicalChart, chartLinear_apply, scaledRadial,
-    radialProjection_apply, smul_eq_mul]
+    radialProjection_apply]
 
-theorem liftedPhase_smooth {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
-    (h : ℝ) (n : ℕ) (center : Plane) (r0 p pz x0 : ℝ) {F G : Slow → ℝ}
+theorem liftedPhase_smooth {κ} (hκ : ContDiff ℝ ∞ κ)
+    h n center r0 p pz x0 {F G}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) :
     ContDiff ℝ ∞ (liftedPhase κ h n center r0 p pz x0 F G) :=
   (PhaseCalculus.contDiff_phase _ _ _ _ _ _ hF hG).comp (slotMap_smooth hκ _ _ _)
 
-theorem character_phase_eq_harmonic (k : ℝ) (j : ℤ) (ε p pz x0 : ℝ)
+theorem character_phase_eq_harmonic k (j : ℤ) ε p pz x0
     (F G : Slow → ℝ) (s : Slot) :
     character (k * (j : ℝ)) (PhaseCalculus.phase ε p pz x0 F G s) =
       PhaseCalculus.harmonic k j ε p pz x0 F G s := by
@@ -1381,11 +1348,11 @@ only the stripped amplitude and base profiles have class hypotheses. -/
 theorem native_carrier_physical_bound {h a b Z r0 P B dBase : ℝ}
     (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
     (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (hdBase : 0 ≤ dBase)
-    (m : ℕ) (g dAmp A H : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ w : SpaceTime,
+    m (g dAmp A H : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H) :
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ w,
       scaledRadial n w ∈ annulus a b → |w.1| ≤ 1 →
       ‖liftZT (physicalLift h n w)‖ ≤ Z →
-      ∀ q : ℝ, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
+      ∀ q, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
       ∀ (chart : PolarCharts.Index) (center : Plane) (p pz x0 : ℝ),
       |p| ≤ P → |pz| ≤ P → |x0| ≤ P →
       |etaCoordinate (nativeGraph h n w - center)| ≤ r0 →
@@ -1403,24 +1370,24 @@ theorem native_carrier_physical_bound {h a b Z r0 P B dBase : ℝ}
         ((fun y => amp y * character ((ChartScales.carrier h n : ℝ) * (j : ℝ))
           (liftedPhase (PolarCharts.chart a chart) h n center r0 p pz x0 F G y)) ∘
           physicalLift h n) w‖ ≤ C * q ^ (g - waveLoss h m) := by
-  obtain ⟨K, hK, hpolar⟩ := PolarCharts.chart_finiteJets_uniform ha b m
-  obtain ⟨BPhase, hBPhase, hphase⟩ :=
+  obtain ⟨K, hK, hJ⟩ := PolarCharts.chart_finiteJets_uniform ha b m
+  obtain ⟨BPhase, hD, hI⟩ :=
     liftedPhase_power_bound hh (show h ≤ 1 by linarith) hK hZ hr0 hP hB hdBase m
-  obtain ⟨C, hC, hbound⟩ := carrier_class_physical_bound (b := b) hh hh1 ha m
-    g dAmp (dBase + (m : ℝ) + 1) A BPhase H hA hBPhase (by positivity) hH
+  obtain ⟨C, hC, hE⟩ := carrier_class_physical_bound (b := b) hh hh1 ha m
+    g dAmp (dBase + (m : ℝ) + 1) A BPhase H hA hD (by positivity) hH
   refine ⟨C, hC, ?_⟩
-  intro n hn w hw ht hz q hq hlo hhi chart center p pz x0 hp hpz hx0 hslot
-    amp F G j hamp hF hG hj hab hFb hGb
+  intro n hn w hw ht hz q hq hlo hhi chart center p pz x0 hp hpz hx0 hL
+    amp F G j hM hF hG hj hab hFb hGb
   have hκ := PolarCharts.chart_contDiff ha chart
   have hκb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i (PolarCharts.chart a chart)
       (liftXY (physicalLift h n w))‖ ≤ K := by
     intro i hi
     rw [liftXY_physicalLift]
-    exact hpolar chart i hi _ hw.1
-  apply hbound n hn w hw ht q hq hlo hhi amp
+    exact hJ chart i hi _ hw.1
+  apply hE n hn w hw ht q hq hlo hhi amp
     (liftedPhase (PolarCharts.chart a chart) h n center r0 p pz x0 F G) j
-    hamp (liftedPhase_smooth hκ _ _ _ _ _ _ _ hF hG) hj hab
-  exact hphase (PolarCharts.chart a chart) hκ n hn center p pz x0 hp hpz hx0 F G hF hG
-    (physicalLift h n w) hκb hz hslot hFb hGb
+    hM (liftedPhase_smooth hκ _ _ _ _ _ _ _ hF hG) hj hab
+  exact hI (PolarCharts.chart a chart) hκ n hn center p pz x0 hp hpz hx0 F G hF hG
+    (physicalLift h n w) hκb hz hL hFb hGb
 
 end NavierStokes.PhysicalGraphBounds

@@ -20,6 +20,7 @@ public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open Real
 
 @[expose] public section
 
@@ -42,26 +43,25 @@ namespace NavierStokes.CorrectedPulseAmplitude
 open scoped ContDiff Topology
 
 def energyIntegrand (d : TailData) (c : ℝ → Coeff) (A eta y : ℝ) : ℝ :=
-  Real.exp y * (axial d.core (fun _ => A) (y, eta) ^ 2 - correctedAngular d c (y, eta) ^ 2 / 2)
+  exp y * (axial d.core (fun _ => A) (y, eta) ^ 2 - correctedAngular d c (y, eta) ^ 2 / 2)
 
 def totalEnergy (d : TailData) (c : ℝ → Coeff) (A eta : ℝ) : ℝ :=
   ∫ y, energyIntegrand d c A eta y
 
-theorem energyIntegrand_eq (d : TailData) (c : ℝ → Coeff) (A eta y : ℝ) :
+theorem energyIntegrand_eq d c A eta y :
     energyIntegrand d c A eta y = PulseAmplitude.energyIntegrand d A eta y -
       ResetEnergyBounds.resetDensity d c eta y / 2 := by
   unfold energyIntegrand PulseAmplitude.energyIntegrand ResetEnergyBounds.resetDensity
   ring
 
-theorem energyIntegrand_integrable (d : TailData) (c : ℝ → Coeff) (A eta : ℝ) :
+theorem energyIntegrand_integrable d c A eta :
     Integrable (energyIntegrand d c A eta) := by
-  have he : energyIntegrand d c A eta = (fun y => PulseAmplitude.energyIntegrand d A eta y -
-      ResetEnergyBounds.resetDensity d c eta y / 2) := funext (energyIntegrand_eq d c A eta)
-  rw [he]
+  rw [(funext (energyIntegrand_eq d c A eta) : energyIntegrand d c A eta = (fun y => PulseAmplitude.energyIntegrand d A eta y -
+      ResetEnergyBounds.resetDensity d c eta y / 2))]
   exact (PulseAmplitude.energyIntegrand_integrable d A eta).sub
     ((ResetEnergyBounds.resetDensity_integrable d c eta).div_const 2)
 
-theorem totalEnergy_eq (d : TailData) (c : ℝ → Coeff) (A eta : ℝ) :
+theorem totalEnergy_eq d c A eta :
     totalEnergy d c A eta = PulseAmplitude.totalEnergy d A eta - ResetEnergyBounds.resetEnergy d c eta / 2 := by
   unfold totalEnergy
   simp_rw [energyIntegrand_eq]
@@ -79,7 +79,7 @@ def energyPolynomial (d : TailData) (c : ℝ → Coeff) (A eta : ℝ) : ℝ :=
   PulseAmplitude.quadraticCoefficient d.core * A ^ 2 +
     PulseAmplitude.linearTerm d.core eta * A + constantTerm d c eta
 
-theorem totalEnergy_normalized (d : TailData) (c : ℝ → Coeff) (A eta : ℝ) :
+theorem totalEnergy_normalized d c A eta :
     d.core.lam * totalEnergy d c A eta / (PulseAmplitude.normalization d.core * shape eta ^ 2) =
       energyPolynomial d c A eta := by
   rw [totalEnergy_eq, mul_sub, sub_div, PulseAmplitude.totalEnergy_normalized]
@@ -87,11 +87,11 @@ theorem totalEnergy_normalized (d : TailData) (c : ℝ → Coeff) (A eta : ℝ) 
     ResetEnergyBounds.normalizedResetEnergy ResetEnergyBounds.pulseNormalization PulseAmplitude.normalization
   ring
 
-theorem energyShift_contDiff (d : TailData) {c : ℝ → Coeff} (hc : ContDiff ℝ ∞ c) :
+theorem energyShift_contDiff d {c} (hc : ContDiff ℝ ∞ c) :
     ContDiff ℝ ∞ (energyShift d c) :=
   (ResetEnergyBounds.normalizedResetEnergy_contDiff d hc).div_const 2
 
-theorem constantTerm_contDiff (d : TailData) {c : ℝ → Coeff} (hc : ContDiff ℝ ∞ c) :
+theorem constantTerm_contDiff d {c} (hc : ContDiff ℝ ∞ c) :
     ContDiff ℝ ∞ (constantTerm d c) :=
   (PulseAmplitude.constantTerm_contDiff d).sub (energyShift_contDiff d hc)
 
@@ -99,60 +99,54 @@ def discriminant (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : ℝ :=
   PulseAmplitude.linearTerm d.core eta ^ 2 - 4 * PulseAmplitude.quadraticCoefficient d.core *
     PulseAmplitude.negativeClamp (constantTerm d c eta)
 
-theorem discriminant_pos (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : 0 < discriminant d c eta := by
+theorem discriminant_pos d c eta : 0 < discriminant d c eta := by
   unfold discriminant
   have ha := PulseAmplitude.quadraticCoefficient_pos d.core
   have hc := PulseAmplitude.negativeClamp_neg (constantTerm d c eta)
   linarith [sq_nonneg (PulseAmplitude.linearTerm d.core eta), mul_neg_of_pos_of_neg ha hc]
 
 def amplitude (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : ℝ :=
-  (-PulseAmplitude.linearTerm d.core eta + Real.sqrt (discriminant d c eta)) /
+  (-PulseAmplitude.linearTerm d.core eta + sqrt (discriminant d c eta)) /
     (2 * PulseAmplitude.quadraticCoefficient d.core)
 
-theorem amplitude_contDiff (d : TailData) {c : ℝ → Coeff} (hc : ContDiff ℝ ∞ c) :
-    ContDiff ℝ ∞ (amplitude d c) := by
-  have hd : ContDiff ℝ ∞ (discriminant d c) :=
-    ((PulseAmplitude.linearTerm_contDiff d.core).pow 2).sub (contDiff_const.mul
-      (PulseAmplitude.negativeClamp_contDiff.comp (constantTerm_contDiff d hc)))
-  exact ((PulseAmplitude.linearTerm_contDiff d.core).neg.add
-    (hd.sqrt (fun eta => (discriminant_pos d c eta).ne'))).div_const _
+theorem amplitude_contDiff d {c} (hc : ContDiff ℝ ∞ c) :
+    ContDiff ℝ ∞ (amplitude d c) := ((PulseAmplitude.linearTerm_contDiff d.core).neg.add
+    ((((PulseAmplitude.linearTerm_contDiff d.core).pow 2).sub (contDiff_const.mul
+        (PulseAmplitude.negativeClamp_contDiff.comp (constantTerm_contDiff d hc))) : ContDiff ℝ ∞ (discriminant d c)).sqrt (fun eta => (discriminant_pos d c eta).ne'))).div_const _
 
-theorem amplitude_pos (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : 0 < amplitude d c eta := by
+theorem amplitude_pos d c eta : 0 < amplitude d c eta := by
   have ha := PulseAmplitude.quadraticCoefficient_pos d.core
   have hc := PulseAmplitude.negativeClamp_neg (constantTerm d c eta)
-  have hd := Real.sq_sqrt (discriminant_pos d c eta).le
-  have hs := Real.sqrt_nonneg (discriminant d c eta)
-  have hb : PulseAmplitude.linearTerm d.core eta < Real.sqrt (discriminant d c eta) := by
-    dsimp only [discriminant] at hd hs ⊢
+  have hd := sq_sqrt (discriminant_pos d c eta).le
+  have hs := sqrt_nonneg (discriminant d c eta)
+  have hb : PulseAmplitude.linearTerm d.core eta < sqrt (discriminant d c eta) := by
+    dsimp [discriminant] at hd hs ⊢
     nlinarith [mul_neg_of_pos_of_neg ha hc]
   exact div_pos (by linarith) (mul_pos (by norm_num) ha)
 
-theorem amplitude_clamped_equation (d : TailData) (c : ℝ → Coeff) (eta : ℝ) :
-    PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta ^ 2 +
-      PulseAmplitude.linearTerm d.core eta * amplitude d c eta +
-      PulseAmplitude.negativeClamp (constantTerm d c eta) = 0 := by
-  have hs := Real.sq_sqrt (discriminant_pos d c eta).le
-  have hp : Real.sqrt (discriminant d c eta) ^ 2 - PulseAmplitude.linearTerm d.core eta ^ 2 +
-      4 * PulseAmplitude.quadraticCoefficient d.core *
-        PulseAmplitude.negativeClamp (constantTerm d c eta) = 0 := by
-    rw [hs]
-    unfold discriminant
-    ring
-  unfold amplitude
-  field_simp [(PulseAmplitude.quadraticCoefficient_pos d.core).ne']
-  linear_combination hp
-
-theorem amplitude_energy_equation (d : TailData) (c : ℝ → Coeff) (eta : ℝ)
+theorem amplitude_energy_equation d c eta
     (hc : constantTerm d c eta ≤ -(1 / 5)) : energyPolynomial d c (amplitude d c eta) eta = 0 := by
-  have h := amplitude_clamped_equation d c eta
+  have h := (show PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta ^ 2 +
+   PulseAmplitude.linearTerm d.core eta * amplitude d c eta +
+   PulseAmplitude.negativeClamp (constantTerm d c eta) = 0 by
+      have hs := sq_sqrt (discriminant_pos d c eta).le
+      have hp : sqrt (discriminant d c eta) ^ 2 - PulseAmplitude.linearTerm d.core eta ^ 2 +
+          4 * PulseAmplitude.quadraticCoefficient d.core *
+            PulseAmplitude.negativeClamp (constantTerm d c eta) = 0 := by
+        rw [hs]
+        unfold discriminant
+        ring
+      unfold amplitude
+      field_simp [(PulseAmplitude.quadraticCoefficient_pos d.core).ne']
+      linear_combination hp)
   rwa [PulseAmplitude.negativeClamp_eq hc] at h
 
-theorem amplitude_totalEnergy_zero (d : TailData) (c : ℝ → Coeff) (eta : ℝ)
+theorem amplitude_totalEnergy_zero d c eta
     (hc : constantTerm d c eta ≤ -(1 / 5)) : totalEnergy d c (amplitude d c eta) eta = 0 := by
   have h := totalEnergy_normalized d c (amplitude d c eta) eta
   rw [amplitude_energy_equation d c eta hc] at h
-  rcases div_eq_zero_iff.mp h with hmul | hz
-  · exact (mul_eq_zero.mp hmul).resolve_left d.core.lam_pos.ne'
+  rcases div_eq_zero_iff.1 h with hA | hz
+  · exact (mul_eq_zero.1 hA).resolve_left d.core.lam_pos.ne'
   · exact False.elim ((mul_pos (PulseAmplitude.normalization_pos d.core)
       (sq_pos_of_pos (shape_pos eta))).ne' hz)
 
@@ -160,34 +154,32 @@ def combinedConstant (P m K : ℝ) : ℝ := PulseAmplitude.errorConstant P m + 3
 def combinedScale (d : TailData) (K : ℝ) : ℝ :=
   combinedConstant d.core.P d.core.m K * PulseAmplitude.logarithmicRate d.core.lam
 
-theorem combinedConstant_pos {P : ℝ} (hP : 0 < P) (m K : ℝ) (hK : 0 < K) :
+theorem combinedConstant_pos {P} (hP : 0 < P) m K (hK : 0 < K) :
     0 < combinedConstant P m K := by
   unfold combinedConstant
   linarith [PulseAmplitude.errorConstant_pos hP m]
 
-theorem oldScale_le (d : TailData) (K : ℝ) (hK : 0 < K) :
+theorem oldScale_le d K (hK : 0 < K) :
     PulseAmplitude.errorScale d.core ≤ combinedScale d K := by
   apply mul_le_mul_of_nonneg_right _ (PulseAmplitude.logarithmicRate_pos d.core).le
   unfold combinedConstant
   linarith
 
 theorem power29_le_lambda (d : TailData) : d.core.lam ^ (29 : ℕ) ≤ d.core.lam := by
-  have hpow : d.core.lam ^ (28 : ℕ) ≤ 1 :=
-    pow_le_one₀ d.core.lam_pos.le (by linarith [d.core.lam_lt])
   calc
     _ = d.core.lam * d.core.lam ^ (28 : ℕ) := by ring
-    _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left hpow d.core.lam_pos.le]
+    _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left (pow_le_one₀ d.core.lam_pos.le (by linarith [d.core.lam_lt]) : d.core.lam ^ (28 : ℕ) ≤ 1) d.core.lam_pos.le]
 
-theorem energyShift_bounds {d : TailData} {K : ℝ} (w : ResetWitness d K) (hK : 0 < K) (eta : ℝ)
+theorem energyShift_bounds {d} {K} (w : ResetWitness d K) (hK : 0 < K) eta
     (heta : eta ^ 2 ≤ 1) :
     |energyShift d w.coefficients eta| ≤ combinedScale d K ∧
       |deriv (energyShift d w.coefficients) eta| ≤ combinedScale d K := by
   have h0 := ResetEnergyBounds.normalizedResetEnergy_abs_le w eta heta
   have h1 := ResetEnergyBounds.normalizedResetEnergy_deriv_abs_le w eta heta
-  have hpow := power29_le_lambda d
-  have hcap : 36 * K * d.core.lam ^ (29 : ℕ) ≤ combinedScale d K := by
+  have hA := power29_le_lambda d
+  have hB : 36 * K * d.core.lam ^ (29 : ℕ) ≤ combinedScale d K := by
     calc
-      _ ≤ 36 * K * d.core.lam := mul_le_mul_of_nonneg_left hpow (by positivity)
+      _ ≤ 36 * K * d.core.lam := mul_le_mul_of_nonneg_left hA (by positivity)
       _ ≤ 36 * K * PulseAmplitude.logarithmicRate d.core.lam :=
         mul_le_mul_of_nonneg_left (PulseAmplitude.lambda_le_logarithmicRate d.core) (by positivity)
       _ ≤ combinedScale d K := by
@@ -200,13 +192,13 @@ theorem energyShift_bounds {d : TailData} {K : ℝ} (w : ResetWitness d K) (hK :
   · unfold energyShift
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     linarith [mul_nonneg hK.le (pow_nonneg d.core.lam_pos.le (29 : ℕ))]
-  · change |deriv (fun t => ResetEnergyBounds.normalizedResetEnergy d w.coefficients t / 2) eta| ≤ _
+  · change |deriv (ResetEnergyBounds.normalizedResetEnergy d w.coefficients · / 2) eta| ≤ _
     rw [hd, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     linarith
 
-theorem old_error_bounds (d : TailData) (K : ℝ) (hK : 0 < K)
-    (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * Real.log (1 / d.core.lam))
-    (eta : ℝ) (heta : eta ^ 2 ≤ 1) : PulseAmplitude.EnergyErrorBounds d eta (combinedScale d K) := by
+theorem old_error_bounds d K (hK : 0 < K)
+    (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * log (1 / d.core.lam))
+    eta (heta : eta ^ 2 ≤ 1) : PulseAmplitude.EnergyErrorBounds d eta (combinedScale d K) := by
   have h := PulseAmplitude.actual_energy_error_bounds d hsmall hwait eta heta
   have hm := oldScale_le d K hK
   exact ⟨h.scale_nonneg.trans hm, h.quadratic_error.trans hm, h.linear_error.trans hm,
@@ -214,7 +206,7 @@ theorem old_error_bounds (d : TailData) (K : ℝ) (hK : 0 < K)
     h.prefix_axial_error.trans hm, h.prefix_angular_nonneg, h.prefix_angular_error.trans hm,
     h.tail_nonneg, h.tail_error.trans hm⟩
 
-theorem numerical_coefficient_bounds (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
+theorem numerical_coefficient_bounds d c eta e
     (heta : eta ^ 2 ≤ 1) (h : PulseAmplitude.EnergyErrorBounds d eta e)
     (hshift : |energyShift d c eta| ≤ e) (he : e ≤ 1 / 1000) :
     1 / 5 ≤ PulseAmplitude.quadraticCoefficient d.core ∧
@@ -224,46 +216,43 @@ theorem numerical_coefficient_bounds (d : TailData) (c : ℝ → Coeff) (eta e :
   obtain ⟨ha, ha', hb, _, _⟩ := PulseAmplitude.numerical_coefficient_bounds d eta e heta h he
   have hq := (PulseAmplitude.etaPolynomial_bounds heta).1
   have hq2 : PulseAmplitude.etaPolynomial eta ^ 2 ≤ 4 := by
-    have hbq := abs_le.mp hq
-    nlinarith
-  have hprod0 : 0 ≤ (PulseAmplitude.constantCorrection d.core +
+    have hbq := abs_le.1 hq
+    nlinarith only [heta, h, hshift, ha, ha', hb, hq, hbq]
+  have hA : 0 ≤ (PulseAmplitude.constantCorrection d.core +
       PulseAmplitude.normalizedPrefixAxial d.core) * PulseAmplitude.etaPolynomial eta ^ 2 :=
     mul_nonneg (add_nonneg h.correction_nonneg h.prefix_axial_nonneg) (sq_nonneg _)
-  have hprod : (PulseAmplitude.constantCorrection d.core + PulseAmplitude.normalizedPrefixAxial d.core) *
+  have hB : (PulseAmplitude.constantCorrection d.core + PulseAmplitude.normalizedPrefixAxial d.core) *
       PulseAmplitude.etaPolynomial eta ^ 2 ≤ 8 * e := by
     have hm := mul_le_mul (add_le_add h.correction_error h.prefix_axial_error) hq2
       (sq_nonneg (PulseAmplitude.etaPolynomial eta)) (by linarith [h.scale_nonneg])
     linarith
   have hD := RadialSchedule.pulse_energy_debt_bounds
-  obtain ⟨hsl, hsu⟩ := abs_le.mp hshift
-  refine ⟨ha, ha', hb, ?_, ?_⟩
-  · unfold constantTerm PulseAmplitude.constantTerm
-    linarith [h.prefix_angular_error, h.tail_error]
-  · unfold constantTerm PulseAmplitude.constantTerm
-    linarith [h.prefix_angular_nonneg, h.tail_nonneg]
+  obtain ⟨hsl, hsu⟩ := abs_le.1 hshift
+  refine ⟨ha, ha', hb, ?_, ?_⟩ <;> unfold constantTerm PulseAmplitude.constantTerm
+  · linarith [h.prefix_angular_error, h.tail_error]
+  · linarith [h.prefix_angular_nonneg, h.tail_nonneg]
 
-theorem amplitude_spec_of_bounds (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
+theorem amplitude_spec_of_bounds d c eta e
     (heta : eta ^ 2 ≤ 1) (h : PulseAmplitude.EnergyErrorBounds d eta e)
     (hshift : |energyShift d c eta| ≤ e) (he : e ≤ 1 / 1000) :
     9 / 10 < amplitude d c eta ∧ amplitude d c eta < 6 / 5 ∧ totalEnergy d c (amplitude d c eta) eta = 0 := by
   obtain ⟨ha, ha', hb, hc, hc'⟩ := numerical_coefficient_bounds d c eta e heta h hshift he
-  have hneg : constantTerm d c eta ≤ -(1 / 5) := by linarith
+  have hA : constantTerm d c eta ≤ -(1 / 5) := by linarith
   have hr := PulseAmplitude.quadratic_root_bracket ha ha' hb hc hc' (amplitude_pos d c eta)
-    (amplitude_energy_equation d c eta hneg)
-  exact ⟨hr.1, hr.2, amplitude_totalEnergy_zero d c eta hneg⟩
+    (amplitude_energy_equation d c eta hA)
+  exact ⟨hr.1, hr.2, amplitude_totalEnergy_zero d c eta hA⟩
 
-theorem amplitude_derivative_identity (d : TailData) {c : ℝ → Coeff}
-    (hc : ContDiff ℝ ∞ c) (eta : ℝ) (hneg : constantTerm d c eta < -(1 / 5)) :
+theorem amplitude_derivative_identity d {c}
+    (hc : ContDiff ℝ ∞ c) eta (hneg : constantTerm d c eta < -(1 / 5)) :
     (2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
         PulseAmplitude.linearTerm d.core eta) * deriv (amplitude d c) eta +
       deriv (PulseAmplitude.linearTerm d.core) eta * amplitude d c eta +
         deriv (constantTerm d c) eta = 0 := by
   let F : ℝ → ℝ := fun t => energyPolynomial d c (amplitude d c t) t
-  have he : F =ᶠ[𝓝 eta] (fun _ => 0) := by
-    filter_upwards [(isOpen_lt (constantTerm_contDiff d hc).continuous continuous_const).mem_nhds hneg]
-      with t ht
-    exact amplitude_energy_equation d c t ht.le
-  have hz : deriv F eta = 0 := by rw [he.deriv_eq]; exact deriv_const _ _
+  have hz : deriv F eta = 0 := by rw [(show F =ᶠ[𝓝 eta] (fun _ => 0) by
+      filter_upwards [(isOpen_lt (constantTerm_contDiff d hc).continuous continuous_const).mem_nhds hneg]
+        with t ht
+      exact amplitude_energy_equation d c t ht.le).deriv_eq]; exact deriv_const _ _
   have hA := ((amplitude_contDiff d hc).differentiable (by simp) eta).hasDerivAt
   have hb := ((PulseAmplitude.linearTerm_contDiff d.core).differentiable (by simp) eta).hasDerivAt
   have hcc := ((constantTerm_contDiff d hc).differentiable (by simp) eta).hasDerivAt
@@ -273,8 +262,8 @@ theorem amplitude_derivative_identity (d : TailData) {c : ℝ → Coeff}
   convert! hz using 1
   ring
 
-theorem coefficient_derivative_bounds (d : TailData) {c : ℝ → Coeff}
-    (hc : ContDiff ℝ ∞ c) (eta e : ℝ) (heta : eta ^ 2 ≤ 1)
+theorem coefficient_derivative_bounds d {c}
+    (hc : ContDiff ℝ ∞ c) eta e (heta : eta ^ 2 ≤ 1)
     (h : PulseAmplitude.EnergyErrorBounds d eta e)
     (hT : |deriv (PulseAmplitude.normalizedTail d) eta| ≤ e)
     (hs : |deriv (energyShift d c) eta| ≤ e) :
@@ -289,25 +278,21 @@ theorem coefficient_derivative_bounds (d : TailData) {c : ℝ → Coeff}
   have ha := abs_sub (deriv (PulseAmplitude.constantTerm d) eta) (deriv (energyShift d c) eta)
   linarith
 
-theorem amplitude_derivative_bound (d : TailData) {c : ℝ → Coeff}
-    (hc : ContDiff ℝ ∞ c) (eta e : ℝ) (heta : eta ^ 2 ≤ 1)
+theorem amplitude_derivative_bound d {c}
+    (hc : ContDiff ℝ ∞ c) eta e (heta : eta ^ 2 ≤ 1)
     (h : PulseAmplitude.EnergyErrorBounds d eta e) (hshift : |energyShift d c eta| ≤ e)
     (he : e ≤ 1 / 1000) (hT : |deriv (PulseAmplitude.normalizedTail d) eta| ≤ e)
     (hs : |deriv (energyShift d c) eta| ≤ e) : |deriv (amplitude d c) eta| ≤ 128 * e := by
-  obtain ⟨ha, _, hb, _, hconst⟩ := numerical_coefficient_bounds d c eta e heta h hshift he
+  obtain ⟨ha, _, hb, _, hC⟩ := numerical_coefficient_bounds d c eta e heta h hshift he
   obtain ⟨hr, hr', _⟩ := amplitude_spec_of_bounds d c eta e heta h hshift he
   obtain ⟨hdb, hdc⟩ := coefficient_derivative_bounds d hc eta e heta h hT hs
-  have hden : 1 / 3 ≤ 2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
+  have hA : 1 / 3 ≤ 2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
       PulseAmplitude.linearTerm d.core eta := by
     have hm := mul_le_mul_of_nonneg_right ha (amplitude_pos d c eta).le
-    have hbl := (abs_le.mp hb).1
+    have hbl := (abs_le.1 hb).1
     linarith
   have hid := amplitude_derivative_identity d hc eta (by linarith)
-  have heq : (2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
-      PulseAmplitude.linearTerm d.core eta) * deriv (amplitude d c) eta =
-        -(deriv (PulseAmplitude.linearTerm d.core) eta * amplitude d c eta +
-          deriv (constantTerm d c) eta) := by linarith
-  have hbound : (2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
+  have hB : (2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
       PulseAmplitude.linearTerm d.core eta) * |deriv (amplitude d c) eta| ≤
         |deriv (PulseAmplitude.linearTerm d.core) eta| * amplitude d c eta +
           |deriv (constantTerm d c) eta| := by
@@ -317,98 +302,90 @@ theorem amplitude_derivative_bound (d : TailData) {c : ℝ → Coeff}
         rw [abs_mul, abs_of_nonneg (show 0 ≤ 2 * PulseAmplitude.quadraticCoefficient d.core *
           amplitude d c eta + PulseAmplitude.linearTerm d.core eta by linarith)]
       _ = |deriv (PulseAmplitude.linearTerm d.core) eta * amplitude d c eta +
-          deriv (constantTerm d c) eta| := by rw [heq, abs_neg]
+          deriv (constantTerm d c) eta| := by rw [(show (2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
+      PulseAmplitude.linearTerm d.core eta) * deriv (amplitude d c) eta =
+        -(deriv (PulseAmplitude.linearTerm d.core) eta * amplitude d c eta +
+          deriv (constantTerm d c) eta) by linarith), abs_neg]
       _ ≤ |deriv (PulseAmplitude.linearTerm d.core) eta * amplitude d c eta| +
           |deriv (constantTerm d c) eta| := abs_add_le _ _
       _ = _ := by rw [abs_mul, abs_of_pos (amplitude_pos d c eta)]
-  have hupper := mul_le_mul hdb hr'.le (amplitude_pos d c eta).le
+  have hE := mul_le_mul hdb hr'.le (amplitude_pos d c eta).le
     (by linarith [h.scale_nonneg] : 0 ≤ 4 * e)
-  have hlower := mul_le_mul_of_nonneg_right hden (abs_nonneg (deriv (amplitude d c) eta))
+  have hD := mul_le_mul_of_nonneg_right hA (abs_nonneg (deriv (amplitude d c) eta))
   linarith [h.scale_nonneg]
 
-theorem energyPolynomial_strictMonoOn (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
-    (heta : eta ^ 2 ≤ 1) (h : PulseAmplitude.EnergyErrorBounds d eta e)
-    (hshift : |energyShift d c eta| ≤ e) (he : e ≤ 1 / 1000) :
-    StrictMonoOn (fun A => energyPolynomial d c A eta) (Ici (9 / 10 : ℝ)) := by
-  obtain ⟨ha, _, hb, _, _⟩ := numerical_coefficient_bounds d c eta e heta h hshift he
-  intro A hA B hB hAB
-  have hsum : 0 ≤ A + B := by simp only [mem_Ici] at hA hB; linarith
-  have hm := mul_le_mul_of_nonneg_right ha hsum
-  have hcoef : 0 < PulseAmplitude.quadraticCoefficient d.core * (A + B) +
-      PulseAmplitude.linearTerm d.core eta := by
-    have hbl := (abs_le.mp hb).1
-    simp only [mem_Ici] at hA hB
-    linarith
-  have hp := mul_pos (sub_pos.mpr hAB) hcoef
-  change PulseAmplitude.quadraticCoefficient d.core * A ^ 2 +
-      PulseAmplitude.linearTerm d.core eta * A + constantTerm d c eta <
-    PulseAmplitude.quadraticCoefficient d.core * B ^ 2 +
-      PulseAmplitude.linearTerm d.core eta * B + constantTerm d c eta
-  linarith only [hp]
-
-theorem amplitude_unique (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
+theorem amplitude_unique d c eta e
     (heta : eta ^ 2 ≤ 1) (h : PulseAmplitude.EnergyErrorBounds d eta e)
     (hshift : |energyShift d c eta| ≤ e) (he : e ≤ 1 / 1000)
-    (A : ℝ) (hA : A ∈ Icc (9 / 10 : ℝ) (6 / 5)) (hz : totalEnergy d c A eta = 0) :
+    A (hA : A ∈ Icc (9 / 10 : ℝ) (6 / 5)) (hz : totalEnergy d c A eta = 0) :
     A = amplitude d c eta := by
   have hr := amplitude_spec_of_bounds d c eta e heta h hshift he
   have hn := totalEnergy_normalized d c A eta
   rw [hz, mul_zero, zero_div] at hn
   have hn' := totalEnergy_normalized d c (amplitude d c eta) eta
   rw [hr.2.2, mul_zero, zero_div] at hn'
-  exact (energyPolynomial_strictMonoOn d c eta e heta h hshift he).injOn hA.1 hr.1.le
+  exact ((show StrictMonoOn (energyPolynomial d c · eta) (Ici (9 / 10 : ℝ)) by
+      obtain ⟨ha, _, hb, _, _⟩ := numerical_coefficient_bounds d c eta e heta h hshift he
+      intro A hA B hB hAB
+      have hC : 0 ≤ A + B := by simp [mem_Ici] at hA hB; linarith
+      have hm := mul_le_mul_of_nonneg_right ha hC
+      change PulseAmplitude.quadraticCoefficient d.core * A ^ 2 +
+          PulseAmplitude.linearTerm d.core eta * A + constantTerm d c eta <
+        PulseAmplitude.quadraticCoefficient d.core * B ^ 2 +
+          PulseAmplitude.linearTerm d.core eta * B + constantTerm d c eta
+      linarith only [(mul_pos (sub_pos.2 hAB) (show 0 < PulseAmplitude.quadraticCoefficient d.core * (A + B) +
+          PulseAmplitude.linearTerm d.core eta by
+          have hbl := (abs_le.1 hb).1
+          simp [mem_Ici] at hA hB
+          linarith))])).injOn hA.1 hr.1.le
     (hn.symm.trans hn')
 
 def radialEnergyIntegrand (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
-  axial d.core amp (Real.log (X / XR), eta) ^ 2 - correctedAngular d c (Real.log (X / XR), eta) ^ 2 / 2
+  axial d.core amp (log (X / XR), eta) ^ 2 - correctedAngular d c (log (X / XR), eta) ^ 2 / 2
 
-theorem radialCoordinate_image (XR : ℝ) (hXR : 0 < XR) :
-    (fun y : ℝ => XR * Real.exp y) '' univ = Ioi 0 := by
+theorem radialCoordinate_image XR (hXR : 0 < XR) :
+    (fun y => XR * exp y) '' univ = Ioi 0 := by
   ext X
   constructor
   · rintro ⟨y, _, rfl⟩
-    exact mul_pos hXR (Real.exp_pos _)
+    exact mul_pos hXR (exp_pos _)
   · intro hX
-    refine ⟨Real.log (X / XR), mem_univ _, ?_⟩
-    dsimp only
-    rw [Real.exp_log (div_pos hX hXR)]
+    refine ⟨log (X / XR), mem_univ _, ?_⟩
+    dsimp
+    rw [exp_log (div_pos hX hXR)]
     field_simp [hXR.ne']
 
-theorem radialCoordinate_transform (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ)
-    (eta XR : ℝ) (hXR : 0 < XR) :
-    (fun y => |XR * Real.exp y| • radialEnergyIntegrand d c amp eta XR (XR * Real.exp y)) =
-      (fun y => XR * energyIntegrand d c (amp eta) eta y) := by
+theorem radialCoordinate_transform d c amp
+    eta XR (hXR : 0 < XR) :
+    (fun y => |XR * exp y| • radialEnergyIntegrand d c amp eta XR (XR * exp y)) =
+      (XR * energyIntegrand d c (amp eta) eta ·) := by
   funext y
-  have hlog : Real.log (XR * Real.exp y / XR) = y := by
-    rw [mul_comm XR, mul_div_cancel_right₀ _ hXR.ne', Real.log_exp]
-  simp only [radialEnergyIntegrand, hlog, abs_of_pos (mul_pos hXR (Real.exp_pos _)), smul_eq_mul,
+  have hA : log (XR * exp y / XR) = y := by
+    rw [mul_comm XR, mul_div_cancel_right₀ _ hXR.ne', log_exp]
+  simp [radialEnergyIntegrand, hA, abs_of_pos (mul_pos hXR (exp_pos _)), smul_eq_mul,
     energyIntegrand]
   rw [PulseAmplitude.axial_eq_of_amplitude_eq d.core amp (fun _ => amp eta) eta y rfl]
   ring
 
-theorem radialEnergy_integrable (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ)
-    (eta XR : ℝ) (hXR : 0 < XR) :
+theorem radialEnergy_integrable d c amp
+    eta XR (hXR : 0 < XR) :
     IntegrableOn (radialEnergyIntegrand d c amp eta XR) (Ioi 0) := by
-  have hd : ∀ y ∈ (univ : Set ℝ), HasDerivWithinAt (fun y => XR * Real.exp y)
-      (XR * Real.exp y) univ y := fun y _ => ((Real.hasDerivAt_exp y).const_mul XR).hasDerivWithinAt
-  have hinj : InjOn (fun y : ℝ => XR * Real.exp y) univ := by
+  have hA : InjOn (fun y => XR * exp y) univ := by
     intro x _ y _ h
-    exact Real.exp_injective (mul_left_cancel₀ hXR.ne' h)
-  have h := integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ hd hinj
+    exact exp_injective (mul_left_cancel₀ hXR.ne' h)
+  have h := integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ (fun y _ => ((Real.hasDerivAt_exp y).const_mul XR).hasDerivWithinAt : ∀ y ∈ (univ : Set ℝ), HasDerivWithinAt (XR * Real.exp ·) (XR * exp y) univ y) hA
     (radialEnergyIntegrand d c amp eta XR)
   rw [radialCoordinate_image XR hXR, radialCoordinate_transform d c amp eta XR hXR,
     integrableOn_univ] at h
-  exact h.mpr ((energyIntegrand_integrable d c (amp eta) eta).const_mul XR)
+  exact h.2 ((energyIntegrand_integrable d c (amp eta) eta).const_mul XR)
 
-theorem radialEnergy_integral (d : TailData) (c : ℝ → Coeff) (amp : ℝ → ℝ)
-    (eta XR : ℝ) (hXR : 0 < XR) :
+theorem radialEnergy_integral d c amp
+    eta XR (hXR : 0 < XR) :
     (∫ X in Ioi 0, radialEnergyIntegrand d c amp eta XR X) = XR * totalEnergy d c (amp eta) eta := by
-  have hd : ∀ y ∈ (univ : Set ℝ), HasDerivWithinAt (fun y => XR * Real.exp y)
-      (XR * Real.exp y) univ y := fun y _ => ((Real.hasDerivAt_exp y).const_mul XR).hasDerivWithinAt
-  have hinj : InjOn (fun y : ℝ => XR * Real.exp y) univ := by
-    intro x _ y _ h
-    exact Real.exp_injective (mul_left_cancel₀ hXR.ne' h)
-  have h := integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ hd hinj
+  have h := integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ (fun y _ => ((Real.hasDerivAt_exp y).const_mul XR).hasDerivWithinAt : ∀ y ∈ (univ : Set ℝ), HasDerivWithinAt (XR * Real.exp ·)
+      (XR * exp y) univ y) (show InjOn (fun y => XR * exp y) univ by
+      intro x _ y _ h
+      exact exp_injective (mul_left_cancel₀ hXR.ne' h))
     (radialEnergyIntegrand d c amp eta XR)
   rw [radialCoordinate_image XR hXR, radialCoordinate_transform d c amp eta XR hXR,
     setIntegral_univ, integral_const_mul] at h
@@ -416,22 +393,22 @@ theorem radialEnergy_integral (d : TailData) (c : ℝ → Coeff) (amp : ℝ → 
 
 /-- The actual reset coefficients and the actual energy estimates suffice;
 the scalar amplitude has no assumed root or sign-change hypothesis. -/
-theorem amplitude_spec {d : TailData} {K : ℝ} (w : ResetWitness d K) (hK : 0 < K)
-    (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * Real.log (1 / d.core.lam))
+theorem amplitude_spec {d} {K} (w : ResetWitness d K) (hK : 0 < K)
+    (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * log (1 / d.core.lam))
     (hscale : combinedScale d K ≤ 1 / 1000) :
-    ContDiff ℝ ∞ (amplitude d w.coefficients) ∧ ∀ eta : ℝ, eta ^ 2 ≤ 1 →
+    ContDiff ℝ ∞ (amplitude d w.coefficients) ∧ ∀ eta, eta ^ 2 ≤ 1 →
       9 / 10 < amplitude d w.coefficients eta ∧ amplitude d w.coefficients eta < 6 / 5 ∧
       totalEnergy d w.coefficients (amplitude d w.coefficients eta) eta = 0 ∧
       |deriv (amplitude d w.coefficients) eta| ≤ 128 * combinedScale d K ∧
       (∀ A ∈ Icc (9 / 10 : ℝ) (6 / 5), totalEnergy d w.coefficients A eta = 0 →
         A = amplitude d w.coefficients eta) := by
-  refine ⟨amplitude_contDiff d w.smooth, fun eta heta => ?_⟩
-  have h := old_error_bounds d K hK hsmall hwait eta heta
-  have hs := energyShift_bounds w hK eta heta
-  have hr := amplitude_spec_of_bounds d w.coefficients eta (combinedScale d K) heta h hs.1 hscale
-  have hT := (PulseAmplitude.normalizedTail_derivative_bound d eta heta).trans (oldScale_le d K hK)
+  refine ⟨amplitude_contDiff d w.smooth, fun eta hB => ?_⟩
+  have h := old_error_bounds d K hK hsmall hwait eta hB
+  have hs := energyShift_bounds w hK eta hB
+  have hr := amplitude_spec_of_bounds d w.coefficients eta (combinedScale d K) hB h hs.1 hscale
+  have hT := (PulseAmplitude.normalizedTail_derivative_bound d eta hB).trans (oldScale_le d K hK)
   exact ⟨hr.1, hr.2.1, hr.2.2,
-    amplitude_derivative_bound d w.smooth eta (combinedScale d K) heta h hs.1 hscale hT hs.2,
-    fun A hA hz => amplitude_unique d w.coefficients eta (combinedScale d K) heta h hs.1 hscale A hA hz⟩
+    amplitude_derivative_bound d w.smooth eta (combinedScale d K) hB h hs.1 hscale hT hs.2,
+    fun A hA hz => amplitude_unique d w.coefficients eta (combinedScale d K) hB h hs.1 hscale A hA hz⟩
 
 end NavierStokes.CorrectedPulseAmplitude

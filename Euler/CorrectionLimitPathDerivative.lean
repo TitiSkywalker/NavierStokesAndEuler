@@ -64,8 +64,7 @@ theorem lower_mild_path_derivative {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 �
     HasDerivAt (extendPath T hT (valuePath period T u))
       (extendPath T hT (viscousDefect period (by omega : 2 ≤ (q+1)+1) ν T u +
         valuePath period T (sourcePath ((lowerData period D KG KL KQ hG hL hQ).coefficients period hq)
-          ((truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) u))) r) r := by
-  exact EulerViscousPathDerivative.hasDerivAt_path period (by omega : 2 ≤ (q+1)+1) ν T hT u
+          ((truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) u))) r) r := EulerViscousPathDerivative.hasDerivAt_path period (by omega : 2 ≤ (q+1)+1) ν T hT u
     (sourcePath ((lowerData period D KG KL KQ hG hL hQ).coefficients period hq)
       ((truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) u)) r hr
     (EulerCorrectionLimitDerivative.lower_mild_value_derivative period hq T hT D KG KL KQ hG hL hQ ν hν u hsol r hr)

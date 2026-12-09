@@ -87,9 +87,8 @@ theorem sigma_nonneg : 0 ≤ P.frame.sigma := sqrt_nonneg _
 
 theorem sigma_pos : 0 < P.frame.sigma := by
   by_contra h
-  have hz := le_antisymm (le_of_not_gt h) P.sigma_nonneg
   have ht := P.tilt_lower
-  rw [hz,zero_pow (by decide : 2 ≠ 0),zero_mul] at ht
+  rw [(le_antisymm (le_of_not_gt h) P.sigma_nonneg),zero_pow (by decide : 2 ≠ 0),zero_mul] at ht
   norm_num at ht
 
 theorem time_lt : P.time < P.parent.T := by
@@ -101,43 +100,32 @@ theorem time_one : P.time ≤ 1 := P.time_lt.le.trans (P.horizon_le.trans S.time
 theorem horizon_lower : baseHorizon S.J S.X/12 < P.parent.T := by
   by_cases hn : n=0
   · have ht := P.time_zero hn
-    have heq : P.parent.T=baseHorizon S.J S.X := by
-      rw [P.horizon_eq,ht,zero_add,hn,← baseHorizon_eq_timeWidth S.J S.x_pos]
-    rw [heq]
-    have hp := baseHorizon_pos S.J S.j_one S.x_pos
-    linarith only [hp]
+    rw [(show P.parent.T=baseHorizon S.J S.X by rw [P.horizon_eq,ht,zero_add,hn,← baseHorizon_eq_timeWidth S.J S.x_pos])]
+    linarith only [(baseHorizon_pos S.J S.j_one S.x_pos)]
   · exact (P.time_lower hn).trans_lt P.time_lt
 
 theorem time_pos (hn : n ≠ 0) : 0 < P.time :=
   (div_pos (baseHorizon_pos S.J S.j_one S.x_pos) (by norm_num)).trans_le (P.time_lower hn)
 
 theorem time_reciprocal (hn : n ≠ 0) : P.time⁻¹ ≤ 12/baseHorizon S.J S.X := by
-  have hp := div_pos (baseHorizon_pos S.J S.j_one S.x_pos) (by norm_num : (0 : ℝ) < 12)
-  have h := one_div_le_one_div_of_le hp (P.time_lower hn)
-  simpa only [one_div,inv_div] using h
+  simpa [one_div,inv_div] using (one_div_le_one_div_of_le (div_pos (baseHorizon_pos S.J S.j_one S.x_pos) (by norm_num : (0 : ℝ) < 12)) (P.time_lower hn))
 
 theorem core_cap : P.low.Bc ≤ gradientConstant*S.X^1000+2 := by
-  have h := P.core_bound
-  have hs := S.initial_partial_sum n
-  have hd := S.delta_small
-  linarith only [h,hs,hd]
+  linarith only [(P.core_bound),(S.initial_partial_sum n),(S.delta_small)]
 
 theorem source_stage : EulerPacketSourceScaleGuards.StageGuards S.J S.D 4 c S.X
     geometryConstant (fun _ => P.frame.a) (fun _ => P.frame.sigma^2) n :=
   S.stage _ _ n P.coupling_bounds.1 P.coupling_bounds.2 P.tilt_lower P.tilt_upper
 
 theorem normalized_sigma : P.frame.sigma*scaleSequence S.J S.X n ≤ 2 := by
-  have h := P.tilt_upper
-  have hx := S.sequence_one n
-  have hp := mul_nonneg P.sigma_nonneg (zero_le_one.trans hx)
-  linarith only [h,hp,sq_nonneg (P.frame.sigma*scaleSequence S.J S.X n-1)]
+  linarith only [(P.tilt_upper),(mul_nonneg P.sigma_nonneg (zero_le_one.trans (S.sequence_one n))),sq_nonneg (P.frame.sigma*scaleSequence S.J S.X n-1)]
 
-theorem strain_bound (t : Icc (0 : ℝ) P.parent.T) (x : Space) :
+theorem strain_bound t x :
     ‖P.parent.strain.field t x‖ ≤ gradientConstant*previousShear S.J S.X n := by
   rw [P.state.evolution.strain_eq]
   exact P.gradient_bound _ _
 
-theorem curvature_bound (t : Icc (0 : ℝ) P.parent.T) (x : Space) :
+theorem curvature_bound t x :
     ‖P.parent.curvature.field t x‖ ≤
       hessianConstant*previousShear S.J S.X n*olderShear S.J S.X n := by
   rw [P.state.evolution.curvature_eq]

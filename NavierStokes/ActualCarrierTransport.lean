@@ -39,13 +39,13 @@ variable {B N0 : ℕ}
 @[simp] theorem domain_eq :
     ActualCarrierTransportBase.domain = ActualInitialization.geometry.domain := rfl
 
-@[simp] theorem labelCarrier_eq (l : Index B N0) (n : ℕ) :
+@[simp] theorem labelCarrier_eq (l : Index B N0) n :
     ActualCarrierTransportBase.labelCarrier l n = ActualInitialization.labelCarrier l n := rfl
 
-theorem canonical_cutoff (l : Index B N0) (n : ℕ) :
+theorem canonical_cutoff (l : Index B N0) n :
     (ActualParticularStageControls.canonicalParameters (l.2,l.1)).cutoff n =
       ActualGaussianCoverage.nativeCutoff slots.radius (referenceLength l)
         slots.radius_pos (referenceLength_pos l) (clock l n) :=
-  ActualCarrierTransportBase.cutoff_eq_native l n
+  cutoff_eq_native l n
 
 end NavierStokes.ActualCarrierTransport

@@ -60,7 +60,7 @@ def derivativeBundling : (Space →ᵇ (Space →L[ℝ] V)) →L[ℝ]
   toLinearMap := derivativeBundlingLinear
   cont := AddMonoidHomClass.continuous_of_bound derivativeBundlingLinear 1 (fun A => by
     change ‖fieldDerivativeMap A‖ ≤ 1 * ‖A‖
-    simpa only [one_mul] using fieldDerivativeMap_norm_le A)
+    simpa [one_mul] using fieldDerivativeMap_norm_le A)
 
 @[simp] theorem derivativeBundling_apply (A : Space →ᵇ (Space →L[ℝ] V)) :
     derivativeBundling A = fieldDerivativeMap A := rfl
@@ -69,7 +69,7 @@ def derivativeBundling : (Space →ᵇ (Space →L[ℝ] V)) →L[ℝ]
 structure BoundedSmoothField (V : Type u) [NormedAddCommGroup V] [NormedSpace ℝ V] where
   field : Space →ᵇ V
   smooth : ContDiff ℝ ∞ (field : Space → V)
-  bounded : ∀ n : ℕ, ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n (field : Space → V) x‖ ≤ C
+  bounded : ∀ n, ∃ C, ∀ x, ‖iteratedFDeriv ℝ n (field : Space → V) x‖ ≤ C
 
 namespace BoundedSmoothField
 
@@ -79,19 +79,18 @@ def derivative (A : BoundedSmoothField V) : BoundedSmoothField (Space →L[ℝ] 
     exact Classical.choose_spec (A.bounded 1) x)
   smooth := A.smooth.fderiv_right (m := ∞) (by simp)
   bounded n := by
-    change ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n (fderiv ℝ (A.field : Space → V)) x‖ ≤ C
-    simpa only [norm_iteratedFDeriv_fderiv] using A.bounded (n+1)
+    change ∃ C, ∀ x, ‖iteratedFDeriv ℝ n (fderiv ℝ (A.field : Space → V)) x‖ ≤ C
+    simpa [norm_iteratedFDeriv_fderiv] using A.bounded (n+1)
 
-@[simp] theorem derivative_field_apply (A : BoundedSmoothField V) (x : Space) :
+@[simp] theorem derivative_field_apply (A : BoundedSmoothField V) x :
     A.derivative.field x = fderiv ℝ (A.field : Space → V) x := rfl
 
-theorem translation_hasFDerivAt (A : BoundedSmoothField V) (a : Space) :
+theorem translation_hasFDerivAt (A : BoundedSmoothField V) a :
     HasFDerivAt (translated A.field) (fieldDerivativeMap (translated A.derivative.field a)) a := by
   obtain ⟨M, hM⟩ := A.bounded 2
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  apply translated_hasFDerivAt A.field A.derivative.field A.smooth (fun _ => rfl) M hM0
+  apply translated_hasFDerivAt A.field A.derivative.field A.smooth (fun _ => rfl) M ((norm_nonneg _).trans (hM 0) : 0 ≤ M)
   intro x
-  rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+  simp only [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
   exact hM x
 
 theorem translation_fderiv (A : BoundedSmoothField V) :
@@ -104,18 +103,17 @@ theorem translation_contDiff_nat_aux (n : ℕ) :
   induction n with
   | zero =>
     intro V _ _ A
-    apply contDiff_zero.mpr
-    exact continuous_iff_continuousAt.mpr (fun a => (A.translation_hasFDerivAt a).continuousAt)
+    apply contDiff_zero.2
+    apply continuous_iff_continuousAt.2 (fun a => (A.translation_hasFDerivAt a).continuousAt)
   | succ n ih =>
     intro V _ _ A
     rw [Nat.cast_add, Nat.cast_one, contDiff_succ_iff_fderiv]
     refine ⟨fun a => (A.translation_hasFDerivAt a).differentiableAt, by simp, ?_⟩
     rw [A.translation_fderiv]
-    exact (derivativeBundling (V := V)).contDiff.comp (ih (Space →L[ℝ] V) A.derivative)
+    apply (derivativeBundling (V := V)).contDiff.comp (ih (Space →L[ℝ] V) A.derivative)
 
 /-- Every spatial translation of an actual globally bounded smooth coefficient depends smoothly on its parameter. -/
-theorem translation_contDiff (A : BoundedSmoothField V) : ContDiff ℝ ∞ (translated A.field) :=
-  contDiff_infty.mpr (fun n => translation_contDiff_nat_aux n V A)
+theorem translation_contDiff (A : BoundedSmoothField V) : ContDiff ℝ ∞ (translated A.field) := by simp [contDiff_infty, translation_contDiff_nat_aux]
 
 end BoundedSmoothField
 

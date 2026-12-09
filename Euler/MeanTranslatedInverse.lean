@@ -58,62 +58,50 @@ def translatedMeanSolver (a : Space) : TimeLp T L2 →L[ℝ] TimeLp T solenoidal
     (-(translatedMeanPrimitive T hT a F F₁).adjoint)
 
 /-- The coercive inverse commutes with simultaneous translation of all coefficients. -/
-theorem translatedMeanInverse_covariance (a : Space) (g : TimeLp T solenoidalSpace) :
+theorem translatedMeanInverse_covariance a (g : TimeLp T solenoidalSpace) :
     translatedMeanInverse T hT F F₁ H M0 A L c hc hcoercive a (timeSolenoidalTranslation T a g) =
       timeSolenoidalTranslation T a (coerciveInverse (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive g) := by
   apply (coerciveEquiv (translatedMeanOperator T hT a F F₁ H M0 A L) c hc
     (translatedMeanOperator_coercive T hT a F F₁ H M0 A L c hcoercive)).injective
-  simp only [coerciveEquiv_apply]
-  have hl := operator_inverse_apply (translatedMeanOperator T hT a F F₁ H M0 A L) c hc
-    (translatedMeanOperator_coercive T hT a F F₁ H M0 A L c hcoercive) (timeSolenoidalTranslation T a g)
-  have hr := (fixedMeanOperator_translate T hT a F F₁ H M0 A L
-    (coerciveInverse (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive g)).trans
-    (congrArg (timeSolenoidalTranslation T a)
-      (operator_inverse_apply (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive g))
-  exact hl.trans hr.symm
+  simp [coerciveEquiv_apply]
+  exact (operator_inverse_apply (translatedMeanOperator T hT a F F₁ H M0 A L) c hc
+      (translatedMeanOperator_coercive T hT a F F₁ H M0 A L c hcoercive) (timeSolenoidalTranslation T a g)).trans ((fixedMeanOperator_translate T hT a F F₁ H M0 A L
+      (coerciveInverse (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive g)).trans
+      (congrArg (timeSolenoidalTranslation T a)
+        (operator_inverse_apply (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive g))).symm
 
 /-- The translated actual solve is the spatial orbit of the original solve. -/
-theorem translatedMeanSolver_covariance (a : Space) (f : TimeLp T L2) :
+theorem translatedMeanSolver_covariance a f :
     translatedMeanSolver T hT F F₁ H M0 A L c hc hcoercive a (timeTranslation T a f) =
       timeSolenoidalTranslation T a
         (coerciveInverse (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive
-          (-(fixedMeanPrimitive T hT F F₁).adjoint f)) := by
-  have hforce := (congrArg (fun z : TimeLp T solenoidalSpace => -z)
-    (fixedMeanPrimitive_adjoint_translate T hT a F F₁ f)).trans
-      ((timeSolenoidalTranslation T a).map_neg ((fixedMeanPrimitive T hT F F₁).adjoint f)).symm
-  exact (congrArg (translatedMeanInverse T hT F F₁ H M0 A L c hc hcoercive a) hforce).trans
+          (-(fixedMeanPrimitive T hT F F₁).adjoint f)) := (congrArg (translatedMeanInverse T hT F F₁ H M0 A L c hc hcoercive a) ((congrArg (fun z : TimeLp T solenoidalSpace => -z)
+      (fixedMeanPrimitive_adjoint_translate T hT a F F₁ f)).trans
+        ((timeSolenoidalTranslation T a).map_neg ((fixedMeanPrimitive T hT F F₁).adjoint f)).symm)).trans
     (translatedMeanInverse_covariance T hT F F₁ H M0 A L c hc hcoercive a
       (-(fixedMeanPrimitive T hT F F₁).adjoint f))
 
 /-- Uniform coercivity gives a uniform inverse norm for the actual translated family. -/
-theorem translatedMeanInverse_norm (a : Space) :
+theorem translatedMeanInverse_norm a :
     ‖translatedMeanInverse T hT F F₁ H M0 A L c hc hcoercive a‖ ≤ c⁻¹ :=
   coerciveInverse_norm_le (translatedMeanOperator T hT a F F₁ H M0 A L) c hc
     (translatedMeanOperator_coercive T hT a F F₁ H M0 A L c hcoercive)
 
 /-- Known coefficient and forcing smoothness gives actual spatial translation
 smoothness of the field solved by the genuine mean inverse. -/
-theorem solution_translation_contDiff (f : TimeLp T L2) {n : ℕ∞ω}
-    (hO : ContDiff ℝ n (fun a : Space => translatedMeanOperator T hT a F F₁ H M0 A L))
-    (hJ : ContDiff ℝ n (fun a : Space => translatedMeanPrimitive T hT a F F₁))
-    (hf : ContDiff ℝ n (fun a : Space => timeTranslation T a f)) :
-    ContDiff ℝ n (fun a : Space => timeSolenoidalTranslation T a
+theorem solution_translation_contDiff f {n}
+    (hO : ContDiff ℝ n (fun a => translatedMeanOperator T hT a F F₁ H M0 A L))
+    (hJ : ContDiff ℝ n (fun a => translatedMeanPrimitive T hT a F F₁))
+    (hf : ContDiff ℝ n (fun a => timeTranslation T a f)) :
+    ContDiff ℝ n (fun a => timeSolenoidalTranslation T a
       (coerciveInverse (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive
-        (-(fixedMeanPrimitive T hT F F₁).adjoint f))) := by
-  have hAdj : ContDiff ℝ n (fun a : Space => (translatedMeanPrimitive T hT a F F₁).adjoint) :=
-    (realAdjoint (U := TimeLp T solenoidalSpace) (E := TimeLp T L2)).contDiff.comp hJ
-  have hforce : ContDiff ℝ n (fun a : Space =>
-      -(translatedMeanPrimitive T hT a F F₁).adjoint (timeTranslation T a f)) :=
-    (hAdj.clm_apply hf).neg
-  have hsol := contDiff_coerciveSolution_variable
-    (fun a : Space => translatedMeanOperator T hT a F F₁ H M0 A L) (fun _ => c) (fun _ => hc)
-    (fun a => translatedMeanOperator_coercive T hT a F F₁ H M0 A L c hcoercive)
-    (fun a : Space => -(translatedMeanPrimitive T hT a F F₁).adjoint (timeTranslation T a f)) hO hforce
-  have heq : (fun a : Space => translatedMeanSolver T hT F F₁ H M0 A L c hc hcoercive a (timeTranslation T a f)) =
+        (-(fixedMeanPrimitive T hT F F₁).adjoint f))) := Eq.mp (congrArg (fun g : Space → TimeLp T solenoidalSpace => ContDiff ℝ n g) (funext (fun a => translatedMeanSolver_covariance T hT F F₁ H M0 A L c hc hcoercive a f) : (fun a : Space => translatedMeanSolver T hT F F₁ H M0 A L c hc hcoercive a (timeTranslation T a f)) =
       (fun a : Space => timeSolenoidalTranslation T a
         (coerciveInverse (fixedMeanOperator T hT F F₁ H M0 A L) c hc hcoercive
-          (-(fixedMeanPrimitive T hT F F₁).adjoint f))) :=
-    funext (fun a => translatedMeanSolver_covariance T hT F F₁ H M0 A L c hc hcoercive a f)
-  exact Eq.mp (congrArg (fun g : Space → TimeLp T solenoidalSpace => ContDiff ℝ n g) heq) hsol
+          (-(fixedMeanPrimitive T hT F F₁).adjoint f))))) (contDiff_coerciveSolution_variable
+      (fun a : Space => translatedMeanOperator T hT a F F₁ H M0 A L) (fun _ => c) (fun _ => hc)
+      (fun a => translatedMeanOperator_coercive T hT a F F₁ H M0 A L c hcoercive)
+      (fun a : Space => -(translatedMeanPrimitive T hT a F F₁).adjoint (timeTranslation T a f)) hO ((((realAdjoint (U := TimeLp T solenoidalSpace) (E := TimeLp T L2)).contDiff.comp hJ : ContDiff ℝ n (fun a : Space => (translatedMeanPrimitive T hT a F F₁).adjoint)).clm_apply hf).neg : ContDiff ℝ n (fun a : Space =>
+      -(translatedMeanPrimitive T hT a F F₁).adjoint (timeTranslation T a f))))
 
 end EulerMeanTranslatedInverse

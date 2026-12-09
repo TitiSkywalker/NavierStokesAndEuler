@@ -42,11 +42,11 @@ def ofTimeInterval (T : ℝ) (hT : 0 ≤ T)
     (u.norm_coe_le_norm (projIcc 0 T hT t))
 
 omit [NormedSpace ℝ E] in
-@[simp] theorem ofTimeInterval_velocity (T : ℝ) (hT : 0 ≤ T)
-    (u : C(Icc (0 : ℝ) T, E →ᵇ E)) (K : ℝ≥0)
-    (hLip : ∀ t, LipschitzWith K (u t)) (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem ofTimeInterval_velocity T hT
+    u K
+    hLip (t : Icc (0 : ℝ) T) (x : E) :
     (ofTimeInterval T hT u K hLip).velocity t x = u t x := by
-  simp only [ofTimeInterval, projIcc_of_mem _ t.property]
+  simp [ofTimeInterval, projIcc_of_mem _ t.property]
 
 variable [CompleteSpace E]
 

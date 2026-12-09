@@ -18,6 +18,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Euler.OperatorGevreyCalculus
+open Finset
 
 @[expose] public section
 
@@ -38,29 +39,25 @@ variable {X E V W : Type*} [MeasurableSpace X]
   [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 omit [NormedSpace ℝ V] in
-theorem finite_domination {ι : Type*} (μ : Measure X) (I : Finset ι)
+theorem finite_domination {ι} (μ : Measure X) I
     (f : X → V) (hf : AEStronglyMeasurable f μ) (H : ι → X → ℝ)
     (hH : ∀ i ∈ I, MemLp (H i) 2 μ)
     (hdom : ∀ x, ‖f x‖ ≤ ∑ i ∈ I, H i x) :
     MemLp f 2 μ ∧ (eLpNorm f 2 μ).toReal ≤ ∑ i ∈ I, (eLpNorm (H i) 2 μ).toReal := by
-  have hsum : MemLp (fun x => ∑ i ∈ I, H i x) 2 μ := memLp_finsetSum I hH
-  have hLp := hsum.mono' hf (Eventually.of_forall hdom)
-  refine ⟨hLp,?_⟩
-  have he : (fun x => ∑ i ∈ I, H i x) = ∑ i ∈ I, H i := by
-    funext x
-    simp only [Finset.sum_apply]
-  have hn : eLpNorm f 2 μ ≤ ∑ i ∈ I, eLpNorm (H i) 2 μ := by
-    apply (eLpNorm_mono_ae_real (Eventually.of_forall hdom)).trans
-    rw [he]
-    exact eLpNorm_sum_le (fun i hi => (hH i hi).aestronglyMeasurable) (by norm_num)
-  have hr := ENNReal.toReal_mono (ENNReal.sum_ne_top.mpr (fun i hi => (hH i hi).eLpNorm_ne_top)) hn
+  refine ⟨((memLp_finsetSum I hH : MemLp (∑ i ∈ I, H i ·) 2 μ).mono' hf (Eventually.of_forall hdom)),?_⟩
+  have hr := ENNReal.toReal_mono (ENNReal.sum_ne_top.2 (fun i hi => (hH i hi).eLpNorm_ne_top)) (show eLpNorm f 2 μ ≤ ∑ i ∈ I, eLpNorm (H i) 2 μ by
+      apply (eLpNorm_mono_ae_real (Eventually.of_forall hdom)).trans
+      rw [(show (∑ i ∈ I, H i ·) = ∑ i ∈ I, H i by
+          funext x
+          simp [Finset.sum_apply])]
+      exact eLpNorm_sum_le (fun i hi => (hH i hi).aestronglyMeasurable) (by norm_num))
   rwa [ENNReal.toReal_sum (fun i hi => (hH i hi).eLpNorm_ne_top)] at hr
 
 theorem clm_apply_memLp_and_bound
-    (μ : Measure X) (σ : X → E) (f : E → V →L[ℝ] W) (g : E → V)
-    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (n : ℕ)
+    (μ : Measure X) (σ : X → E) (f : E → V →L[ℝ] W) g
+    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) n
     (hm : AEStronglyMeasurable (fun x => iteratedFDeriv ℝ n (fun y => f y (g y)) (σ x)) μ)
-    (R B C : ℝ) (hR : 0 ≤ R) (hB : 0 ≤ B) (hC : 0 ≤ C) (d e : ℕ)
+    R B C (hR : 0 ≤ R) (hB : 0 ≤ B) (hC : 0 ≤ C) d e
     (hb : ∀ j ≤ n, ∀ x, ‖iteratedFDeriv ℝ j f (σ x)‖ ≤ B*majorant R d j)
     (hLp : ∀ j ≤ n, MemLp (fun x => iteratedFDeriv ℝ j g (σ x)) 2 μ)
     (hNorm : ∀ j ≤ n,
@@ -72,30 +69,25 @@ theorem clm_apply_memLp_and_bound
   let H : ℕ → X → ℝ := fun j x => a j*‖iteratedFDeriv ℝ (n-j) g (σ x)‖
   have ha (j : ℕ) : 0 ≤ a j :=
     mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hB (majorant_nonneg R hR d j))
-  have hH (j : ℕ) (_hj : j ∈ Finset.range (n+1)) : MemLp (H j) 2 μ :=
-    ((hLp (n-j) (Nat.sub_le n j)).norm).const_mul _
-  have hdom (x : X) :
-      ‖iteratedFDeriv ℝ n (fun y => f y (g y)) (σ x)‖ ≤ ∑ j ∈ Finset.range (n+1), H j x := by
-    apply (norm_iteratedFDeriv_clm_apply hf hg (σ x) (by simp)).trans
-    apply Finset.sum_le_sum
-    intro j hj
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (hb j ((Nat.le_of_lt_succ (Finset.mem_range.mp hj))) x)
-        (Nat.cast_nonneg _)) (norm_nonneg _)
-  obtain ⟨hprod,hn⟩ := finite_domination μ (Finset.range (n+1)) _ hm H hH hdom
-  refine ⟨hprod,hn.trans ?_⟩
-  have hHnorm (j : ℕ) : (eLpNorm (H j) 2 μ).toReal =
-      a j*(eLpNorm (fun x => iteratedFDeriv ℝ (n-j) g (σ x)) 2 μ).toReal := by
-    have he : H j = a j • (fun x => ‖iteratedFDeriv ℝ (n-j) g (σ x)‖) := rfl
-    rw [he,eLpNorm_const_smul,eLpNorm_norm,ENNReal.toReal_mul,toReal_enorm,Real.norm_of_nonneg (ha j)]
-  simp_rw [hHnorm]
+  obtain ⟨hA,hn⟩ := finite_domination μ (range (n+1)) _ hm H (fun j _hj ↦ (((hLp (n-j) (Nat.sub_le n j)).norm).const_mul _ : MemLp (H j) 2 μ)) (fun x ↦ show ‖iteratedFDeriv ℝ n (fun y => f y (g y)) (σ x)‖ ≤ ∑ j ∈ range (n+1), H j x by
+      apply (norm_iteratedFDeriv_clm_apply hf hg (σ x) (by simp)).trans
+      apply sum_le_sum
+      intro j hj
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (hb j ((Nat.le_of_lt_succ (mem_range.1 hj))) x)
+          (Nat.cast_nonneg _)) (norm_nonneg _))
+  refine ⟨hA,hn.trans ?_⟩
+  simp_rw [(fun j ↦ show (eLpNorm (H j) 2 μ).toReal =
+      a j*(eLpNorm (fun x => iteratedFDeriv ℝ (n-j) g (σ x)) 2 μ).toReal by
+      have he : H j = a j • (fun x => ‖iteratedFDeriv ℝ (n-j) g (σ x)‖) := rfl
+      rw [he,eLpNorm_const_smul,eLpNorm_norm,ENNReal.toReal_mul,toReal_enorm,Real.norm_of_nonneg (ha j)])]
   calc
-    _ ≤ ∑ j ∈ Finset.range (n+1), a j*(C*majorant R e (n-j)) :=
-      Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hNorm (n-j) (Nat.sub_le n j)) (ha j))
-    _ = B*C*(∑ j ∈ Finset.range (n+1),
+    _ ≤ ∑ j ∈ range (n+1), a j*(C*majorant R e (n-j)) :=
+      sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hNorm (n-j) (Nat.sub_le n j)) (ha j))
+    _ = B*C*(∑ j ∈ range (n+1),
         (n.choose j : ℝ)*majorant R d j*majorant R e (n-j)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
+      rw [mul_sum]
+      apply sum_congr rfl
       intro j _
       dsimp [a]
       ring

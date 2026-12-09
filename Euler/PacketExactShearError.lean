@@ -54,14 +54,17 @@ def initializedExactPhysicalVelocity (t : Icc (0 : ℝ) D.T) (Y : Space → Spac
     ((initializedExactPacket M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk Q).velocity.pointField
       t (cylinderGraph period k D.m₀ (Y x)))
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- The approximation is exactly the finite physical velocity after
 undoing its true normalized coordinate transformation. -/
-theorem initializedExactPhysicalVelocity_eq (t : Icc (0 : ℝ) D.T) (Y : Space → Space) (x : Space) :
+theorem initializedExactPhysicalVelocity_eq t Y x :
     initializedExactPhysicalVelocity M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk Q t Y x =
       initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
         (t,(Y x,k*inner ℝ D.m₀ (Y x))) +
       k⁻¹ • D.F.field t (Y x) (Q.pointField period t (cylinderGraph period k D.m₀ (Y x))) := by
-  have hk0 : k ≠ 0 := by linarith
   have ha : (initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk).approximation =
       (coordinateField D (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹) k).toFieldTower :=
     initializedNormalizedField_tower_eq M D hTime τ hτ hτT B δ hδ ξ hs α N k
@@ -71,35 +74,31 @@ theorem initializedExactPhysicalVelocity_eq (t : Icc (0 : ℝ) D.T) (Y : Space �
         t (cylinderGraph period k D.m₀ (Y x))) = _
   rw [exactPacketOfResidual_velocity_pointField,ha,map_add,smul_add]
   congr 1
-  have he := (coordinateField D (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹) k).toFieldTower_pointField_raw
-    t (Y x) (k*inner ℝ D.m₀ (Y x))
   rw [show cylinderGraph period k D.m₀ (Y x) =
-      (Y x,((k*inner ℝ D.m₀ (Y x) : ℝ) : AddCircle period)) from rfl,he]
-  simp only [coordinate,rawInverse,Data.clamp_coe,map_smul,D.inverse_right,
-    smul_smul,inv_mul_cancel₀ hk0,one_smul]
+      (Y x,((k*inner ℝ D.m₀ (Y x) : ℝ) : AddCircle period)) from rfl,((coordinateField D (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹) k).toFieldTower_pointField_raw
+          t (Y x) (k*inner ℝ D.m₀ (Y x)))]
+  simp [coordinate,rawInverse,Data.clamp_coe,map_smul,D.inverse_right,
+    smul_smul,inv_mul_cancel₀ (show k ≠ 0 by linarith),one_smul]
 
-theorem initializedExactPhysicalVelocity_fderiv (t : Icc (0 : ℝ) D.T)
-    (Y : Space → Space) (x : Space) (hY : DifferentiableAt ℝ Y x) :
+theorem initializedExactPhysicalVelocity_fderiv t
+    Y x (hY : DifferentiableAt ℝ Y x) :
     fderiv ℝ (initializedExactPhysicalVelocity M D hTime τ hτ hτT B δ hδ ξ hs α
       Cagree N hN k hk Q t Y) x =
       fderiv ℝ (fun y => initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
         (t,(Y y,k*inner ℝ D.m₀ (Y y)))) x +
       fderiv ℝ (fun y => k⁻¹ • D.F.field t (Y y)
         (Q.pointField period t (cylinderGraph period k D.m₀ (Y y)))) x := by
-  have hw : DifferentiableAt ℝ (fun y => initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
-      (t,(Y y,k*inner ℝ D.m₀ (Y y)))) x := by
-    simpa only [Function.comp_def] using
-      (((initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).raw_graph_contDiff
-        t k D.m₀).differentiable (by simp) (Y x)).comp x hY
-  have he : DifferentiableAt ℝ (fun y => k⁻¹ • D.F.field t (Y y)
-      (Q.pointField period t (cylinderGraph period k D.m₀ (Y y)))) x := by
-    simpa only [Function.comp_def,graphReconstruction,physicalField] using
-      ((graphReconstruction_contDiff D period k⁻¹ k (Q.pointField period)
-        (Q.pointField_smooth period) t).differentiable (by simp) (Y x)).comp x hY
-  have hfun := funext (initializedExactPhysicalVelocity_eq M D hTime τ hτ hτT B δ hδ ξ hs α
-    Cagree N hN k hk Q t Y)
-  rw [hfun]
-  exact fderiv_fun_add hw he
+  rw [(funext (initializedExactPhysicalVelocity_eq M D hTime τ hτ hτT B δ hδ ξ hs α
+      Cagree N hN k hk Q t Y))]
+  exact fderiv_fun_add (show DifferentiableAt ℝ (fun y => initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
+      (t,(Y y,k*inner ℝ D.m₀ (Y y)))) x by
+      simpa [Function.comp_def] using
+        (((initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).raw_graph_contDiff
+          t k D.m₀).differentiable (by simp) (Y x)).comp x hY) (show DifferentiableAt ℝ (fun y => k⁻¹ • D.F.field t (Y y)
+      (Q.pointField period t (cylinderGraph period k D.m₀ (Y y)))) x by
+      simpa [Function.comp_def,graphReconstruction,physicalField] using
+        ((graphReconstruction_contDiff D period k⁻¹ k (Q.pointField period)
+          (Q.pointField_smooth period) t).differentiable (by simp) (Y x)).comp x hY)
 
 variable
   (L : EulerTransversePacketJoin.Budget D τ hτ hτT B (Fin 4) 6)
@@ -111,7 +110,7 @@ variable
   (BC : CoefficientBudget (joinedSourceCoefficientData period M D τ hτ hτT B hTime))
   (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ L.R) (hcost : BC.termCost ≤ L.R)
   (hδ1 : δ ≤ 1) (hα : 0 < α) (hR : wordRadius (Fin 4) δ ≤ L.R)
-  (WP : EulerTransversePacketPrimary.Budget.GradeGuards (P := period) H NB (wordCost (Fin 4) 6 δ*‖ξ‖))
+  (WP : Budget.GradeGuards (P := period) H NB (wordCost (Fin 4) 6 δ*‖ξ‖))
   (S : Scales (Icc (0 : ℝ) M.T))
   (hgrowth : timeProfileChange S.growth hTime=α • L.fullProfile)
 

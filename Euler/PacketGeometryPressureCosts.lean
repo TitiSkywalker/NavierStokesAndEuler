@@ -56,36 +56,28 @@ include hτ1 hTi hJ hX hCθ hCM hCMn hCHn hc hbaseH hbaseK hK hTib hCMb hCHb hTh
 
 theorem joined_bad_pressure_cost_bound :
     2*M*A.hchild*A.badRatio ≤ badCost J Cθ CM CMn CHn c (scaleSequence J X) n := by
-  have hx := quadratic_growth_one_le J (by omega) (scaleSequence J X) hX (scaleSequence_succ J X)
-  have hs : 1 ≤ P.shear := by
-    have hh := mul_le_mul_of_nonneg_left hτ1 A.shear_pos.le
-    linarith only [hh,A.history_layer]
-  have hi : P.shear⁻¹ ≤ 1 := (inv_le_one₀ A.shear_pos).2 hs
-  have hQ := parameters_le_source_exponential J D hJ X c hX hc hbaseH hbaseK n
-    L.K Ti P.shear⁻¹ A.CM A.CH CMn CHn hK hTib hi hCMb hCHb hCMn hCHn
-  have ht0 := (inv_pos.mpr hτ).le.trans hTi
-  have hQ0 : 0 ≤ 1+L.K+Ti+P.shear⁻¹+A.CM+A.CH := by
-    positivity [L.K_one,A.shear_pos,A.CM_nonneg,A.CH_nonneg]
+  have ht0 := (inv_pos.2 hτ).le.trans hTi
   have hM' := hMb.trans (mul_le_mul_of_nonneg_left
     (previousShear_le_normal J (by omega) X hbaseH n) hCM)
-  exact badCost_bound J hJ Cθ CM CMn CHn c hCθ hCM hCMn hCHn (scaleSequence J X) hx n
+  exact badCost_bound J hJ Cθ CM CMn CHn c hCθ hCM hCMn hCHn (scaleSequence J X) (quadratic_growth_one_le J (by omega) (scaleSequence J X) hX (scaleSequence_succ J X)) n
     M A.hchild A.badRatio (1+L.K+Ti+P.shear⁻¹+A.CM+A.CH) P.horizon P.sigma
-    A.child_nonneg A.badRatio_nonneg hQ0 (zero_le_one.trans A.horizon_lower) A.sigma_pos
-    hM' hchild hQ hTheta hSigma
+    A.child_nonneg A.badRatio_nonneg (show 0 ≤ 1+L.K+Ti+P.shear⁻¹+A.CM+A.CH by positivity [L.K_one,A.shear_pos,A.CM_nonneg,A.CH_nonneg]) (zero_le_one.trans A.horizon_lower) A.sigma_pos
+    hM' hchild (parameters_le_source_exponential J D hJ X c hX hc hbaseH hbaseK n
+        L.K Ti P.shear⁻¹ A.CM A.CH CMn CHn hK hTib ((inv_le_one₀ A.shear_pos).2 (show 1 ≤ P.shear by
+            linarith only [(mul_le_mul_of_nonneg_left hτ1 A.shear_pos.le),A.history_layer]) : P.shear⁻¹ ≤ 1) hCMb hCHb hCMn hCHn) hTheta hSigma
     (L.badRatio_polynomial m hm R S hS H τ hτ hτT P A Ti hτ1 hTi)
 
 theorem joined_upper_pressure_cost_bound (hdelta : A.δ ≤ spike J X n) :
     2*M*A.hchild*(A.δ*goodRatio+A.badRatio) ≤
       2*CM*goodRatio*goodCost J (scaleSequence J X) n+
         badCost J Cθ CM CMn CHn c (scaleSequence J X) n := by
-  have hb := L.joined_bad_pressure_cost_bound m hm R S hS H τ hτ hτT P A Ti hτ1 hTi
-    J D hJ X Cθ CM CMn CHn c hX hCθ hCM hCMn hCHn hc hbaseH hbaseK n M
-    hK hTib hCMb hCHb hTheta hSigma hchild hMb
   have hg := goodCost_bound J (by omega) X CM M A.δ A.hchild hCM A.delta_nonneg A.child_nonneg
     hbaseH n hMb hdelta hchild
   calc
     _ = 2*M*A.hchild*(A.δ*goodRatio)+2*M*A.hchild*A.badRatio := by ring
-    _ ≤ _ := add_le_add hg hb
+    _ ≤ _ := add_le_add hg (L.joined_bad_pressure_cost_bound m hm R S hS H τ hτ hτT P A Ti hτ1 hTi
+        J D hJ X Cθ CM CMn CHn c hX hCθ hCM hCMn hCHn hc hbaseH hbaseK n M
+        hK hTib hCMb hCHb hTheta hSigma hchild hMb)
 
 end EulerParentPacketFrames.LabelData
 
@@ -101,14 +93,13 @@ variable {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSp
 omit [CompleteSpace U] in
 theorem earlyRatio_bound :
     A.earlyRatio ≤ badConstant*1^degree*P.horizon^5*exp (-(1/(4*P.sigma))) := by
-  have hh : cutoffBound*(8232*exp 9*P.horizon^5) ≤
-      cutoffBound*(8232*exp 9*P.horizon^5+4*P.horizon*(constant*1^degree)) := by
-    apply mul_le_mul_of_nonneg_left _ cutoffBound_pos.le
-    exact le_add_of_nonneg_right (by positivity [A.horizon_lower,constant_pos])
   rw [show A.earlyRatio=cutoffBound*(8232*exp 9*P.horizon^5)*exp (-(1/(4*P.sigma))) by
     unfold earlyRatio
     ring]
-  apply (mul_le_mul_of_nonneg_right hh (exp_pos _).le).trans
+  apply (mul_le_mul_of_nonneg_right (show cutoffBound*(8232*exp 9*P.horizon^5) ≤
+      cutoffBound*(8232*exp 9*P.horizon^5+4*P.horizon*(constant*1^degree)) by
+      apply mul_le_mul_of_nonneg_left _ cutoffBound_pos.le
+      exact le_add_of_nonneg_right (by positivity [A.horizon_lower,constant_pos])) (exp_pos _).le).trans
   exact mul_le_mul_of_nonneg_right (prefactor_bound 1 P.horizon le_rfl A.horizon_lower) (exp_pos _).le
 
 variable (J : ℕ) (hJ : 3 ≤ J) (X Cθ CM CMn CHn c : ℝ)
@@ -125,27 +116,21 @@ omit [CompleteSpace U] in
 theorem bad_pressure_cost_bound :
     2*M*A.hchild*A.earlyRatio ≤ badCost J Cθ CM CMn CHn c (scaleSequence J X) n := by
   have hx := quadratic_growth_one_le J (by omega) (scaleSequence J X) hX (scaleSequence_succ J X)
-  have hz : 0 ≤ c*(scaleSequence J X n/((J-1+n : ℕ) : ℝ)^4) := by positivity [hx n]
-  have he := one_le_exp hz
-  have hQ : 1 ≤ (4+CMn+CHn)*exp (c*(scaleSequence J X n/((J-1+n : ℕ) : ℝ)^4)) := by
-    linarith only [he,mul_nonneg hCMn (zero_le_one.trans he),mul_nonneg hCHn (zero_le_one.trans he)]
-  have hM' := hMb.trans (mul_le_mul_of_nonneg_left
-    (previousShear_le_normal J (by omega) X hbaseH n) hCM)
+  have he := one_le_exp (show 0 ≤ c*(scaleSequence J X n/((J-1+n : ℕ) : ℝ)^4) by positivity [hx n])
   exact badCost_bound J hJ Cθ CM CMn CHn c hCθ hCM hCMn hCHn (scaleSequence J X) hx n
     M A.hchild A.earlyRatio 1 P.horizon P.sigma A.child_nonneg A.earlyRatio_nonneg zero_le_one
-    (zero_le_one.trans A.horizon_lower) A.sigma_pos hM' hchild hQ hTheta hSigma A.earlyRatio_bound
+    (zero_le_one.trans A.horizon_lower) A.sigma_pos (hMb.trans (mul_le_mul_of_nonneg_left
+        (previousShear_le_normal J (by omega) X hbaseH n) hCM)) hchild (show 1 ≤ (4+CMn+CHn)*exp (c*(scaleSequence J X n/((J-1+n : ℕ) : ℝ)^4)) by linarith only [he,mul_nonneg hCMn (zero_le_one.trans he),mul_nonneg hCHn (zero_le_one.trans he)]) hTheta hSigma A.earlyRatio_bound
 
 omit [CompleteSpace U] in
 theorem upper_pressure_cost_bound (hdelta : A.δ ≤ spike J X n) :
     2*M*A.hchild*(A.δ*goodRatio+A.earlyRatio) ≤
       2*CM*goodRatio*goodCost J (scaleSequence J X) n+
         badCost J Cθ CM CMn CHn c (scaleSequence J X) n := by
-  have hb := A.bad_pressure_cost_bound J hJ X Cθ CM CMn CHn c hX hCθ hCM hCMn hCHn hc
-    hbaseH n M hTheta hSigma hchild hMb
-  have hg := goodCost_bound J (by omega) X CM M A.δ A.hchild hCM A.delta_nonneg A.child_nonneg
-    hbaseH n hMb hdelta hchild
   calc
     _ = 2*M*A.hchild*(A.δ*goodRatio)+2*M*A.hchild*A.earlyRatio := by ring
-    _ ≤ _ := add_le_add hg hb
+    _ ≤ _ := add_le_add (goodCost_bound J (by omega) X CM M A.δ A.hchild hCM A.delta_nonneg A.child_nonneg
+        hbaseH n hMb hdelta hchild) (A.bad_pressure_cost_bound J hJ X Cθ CM CMn CHn c hX hCθ hCM hCMn hCHn hc
+        hbaseH n M hTheta hSigma hchild hMb)
 
 end EulerPacketSourceGeometry.ForwardGuards

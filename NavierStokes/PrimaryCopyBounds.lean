@@ -36,6 +36,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.TacticsExtra
 public import Lean.Meta.Tactic.NormCast
+open Real
 
 @[expose] public section
 
@@ -55,7 +56,7 @@ open Set Function Filter PhaseJetBounds PrimaryPulseBounds WeightedClasses
 open scoped Topology ContDiff BigOperators InnerProductSpace
 
 theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl m
+  le_of_inf_eq rfl
 
 variable {ι : Type*} {D : Type} {E F G : Type*}
   [NormedAddCommGroup D] [NormedSpace ℝ D]
@@ -69,7 +70,7 @@ structure JetDomain (ι D : Type*) [NormedAddCommGroup D] extends Domain ι D wh
   scale_le_growth : ∀ i x, x ∈ carrier i → scale i ≤ growth i x
 
 omit [NormedSpace ℝ D] in
-theorem JetDomain.one_le_growth (V : JetDomain ι D) (i : ι) {x : D}
+theorem JetDomain.one_le_growth (V : JetDomain ι D) i {x}
     (hx : x ∈ V.carrier i) : 1 ≤ V.growth i x :=
   (V.one_le_scale i).trans (V.scale_le_growth i x hx)
 
@@ -77,7 +78,7 @@ theorem JetDomain.one_le_growth (V : JetDomain ι D) (i : ι) {x : D}
 structure NativeJets (V : JetDomain ι D) (w : ι → D → ℝ) (f : ι → D → E) : Prop where
   nonneg : ∀ i x, x ∈ V.carrier i → 0 ≤ w i x
   smooth : ∀ i, ContDiffOn ℝ ∞ (f i) (V.carrier i)
-  bound : ∀ m : ℕ, ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, ∀ i x, x ∈ V.carrier i → ∀ j ≤ m,
+  bound : ∀ m, ∃ C, 1 ≤ C ∧ ∃ p, ∀ i x, x ∈ V.carrier i → ∀ j ≤ m,
     ‖iteratedFDeriv ℝ j (f i) x‖ ≤ C * V.growth i x ^ p * w i x
 
 namespace NativeJets
@@ -105,10 +106,10 @@ theorem congr (hf : NativeJets V w f) (he : ∀ i, EqOn (f i) (g i) (V.carrier i
   obtain ⟨C, hC, p, hb⟩ := hf.bound m
   refine ⟨C, hC, p, ?_⟩
   intro i x hx j hj
-  have hjet := iteratedFDerivWithin_congr (𝕜 := ℝ) (he i) hx j
+  have hA := iteratedFDerivWithin_congr (𝕜 := ℝ) (he i) hx j
   rw [iteratedFDerivWithin_of_isOpen j (V.isOpen i) hx,
-    iteratedFDerivWithin_of_isOpen j (V.isOpen i) hx] at hjet
-  rw [← hjet]
+    iteratedFDerivWithin_of_isOpen j (V.isOpen i) hx] at hA
+  rw [← hA]
   exact hb i x hx j hj
 
 theorem map (hf : NativeJets V w f) (L : E →L[ℝ] F) :
@@ -118,10 +119,9 @@ theorem map (hf : NativeJets V w f) (L : E →L[ℝ] F) :
   obtain ⟨C, hC, p, hb⟩ := hf.bound m
   refine ⟨(‖L‖ + 1) * C, one_le_mul_of_one_le_of_one_le (by linarith [norm_nonneg L]) hC, p, ?_⟩
   intro i x hx j hj
-  have hc := L.iteratedFDeriv_comp_left
-    ((hf.smooth i).contDiffAt ((V.isOpen i).mem_nhds hx)) (nat_le_infty j)
   change ‖iteratedFDeriv ℝ j (L ∘ f i) x‖ ≤ _
-  rw [hc]
+  rw [(L.iteratedFDeriv_comp_left
+      ((hf.smooth i).contDiffAt ((V.isOpen i).mem_nhds hx)) (nat_le_infty j))]
   calc
     _ ≤ ‖L‖ * ‖iteratedFDeriv ℝ j (f i) x‖ := L.norm_compContinuousMultilinearMap_le _
     _ ≤ (‖L‖ + 1) * (C * V.growth i x ^ p * w i x) :=
@@ -146,8 +146,7 @@ theorem add (hf : NativeJets V w f) (hg : NativeJets V w g) :
     _ ≤ ‖iteratedFDeriv ℝ j (f i) x‖ + ‖iteratedFDeriv ℝ j (g i) x‖ := norm_add_le _ _
     _ ≤ A * V.growth i x ^ p * w i x + B * V.growth i x ^ q * w i x :=
       add_le_add (ha i x hx j hj) (hb i x hx j hj)
-    _ ≤ A * V.growth i x ^ (p + q) * w i x + B * V.growth i x ^ (p + q) * w i x := by
-      exact add_le_add
+    _ ≤ A * V.growth i x ^ (p + q) * w i x + B * V.growth i x ^ (p + q) * w i x := add_le_add
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
           (pow_le_pow_right₀ hG (Nat.le_add_right p q)) (zero_le_one.trans hA)) hw)
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
@@ -161,7 +160,7 @@ theorem sub (hf : NativeJets V w f) (hg : NativeJets V w g) :
     NativeJets V w (fun i x => f i x - g i x) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
 
-theorem bilinear {f : ι → D → E} {g : ι → D → F}
+theorem bilinear {f} {g}
     (hf : NativeJets V w f) (hg : NativeJets V v g) (L : E →L[ℝ] F →L[ℝ] G) :
     NativeJets V (fun i x => w i x * v i x) (fun i x => L (f i x) (g i x)) := by
   refine ⟨fun i x hx => mul_nonneg (hf.nonneg i x hx) (hg.nonneg i x hx),
@@ -170,20 +169,17 @@ theorem bilinear {f : ι → D → E} {g : ι → D → F}
   obtain ⟨A, hA, p, ha⟩ := hf.bound m
   obtain ⟨B, hB, q, hb⟩ := hg.bound m
   refine ⟨(‖L‖ + 1) * 2 ^ m * A * B, ?_, p + q, ?_⟩
-  · exact one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le
-        (one_le_mul_of_one_le_of_one_le (by linarith [norm_nonneg L]) (one_le_pow₀ (by norm_num))) hA) hB
+  · grind [one_le_mul_of_one_le_of_one_le, norm_nonneg, one_le_pow₀]
   intro i x hx j hj
   have hG : 0 ≤ V.growth i x := zero_le_one.trans (V.one_le_growth i hx)
   have hw := hf.nonneg i x hx
   have hv := hg.nonneg i x hx
-  have h := LabelSumBounds.bilinear_jet_bound L (V.isOpen i) (hf.smooth i) (hg.smooth i) hx hj
-    (by positivity : 0 ≤ A * V.growth i x ^ p * w i x)
-    (by positivity : 0 ≤ B * V.growth i x ^ q * v i x)
-    (ha i x hx) (hb i x hx)
   calc
     _ ≤ ‖L‖ * 2 ^ m * (A * V.growth i x ^ p * w i x) *
-        (B * V.growth i x ^ q * v i x) := h
+        (B * V.growth i x ^ q * v i x) := (LabelSumBounds.bilinear_jet_bound L (V.isOpen i) (hf.smooth i) (hg.smooth i) hx hj
+            (by positivity : 0 ≤ A * V.growth i x ^ p * w i x)
+            (by positivity : 0 ≤ B * V.growth i x ^ q * v i x)
+            (ha i x hx) (hb i x hx))
     _ ≤ (‖L‖ + 1) * 2 ^ m * (A * V.growth i x ^ p * w i x) *
         (B * V.growth i x ^ q * v i x) := by gcongr; linarith
     _ = _ := by rw [pow_add]; ring
@@ -200,8 +196,7 @@ theorem polynomial_smul {a : ι → D → ℝ} (hf : NativeJets V w f)
 
 theorem polynomial_mul {f a : ι → D → ℝ} (hf : NativeJets V w f)
     (ha : PolynomialJets V.toDomain a) :
-    NativeJets V w (fun i x => a i x * f i x) := by
-  simpa only [smul_eq_mul] using hf.polynomial_smul ha
+    NativeJets V w (fun i x => a i x * f i x) := by grind [smul_eq_mul, hf.polynomial_smul]
 
 theorem band_smul (hf : NativeJets V w f) (a : ι → ℝ) (ha : ∀ i, 0 ≤ a i) :
     NativeJets V (fun i x => a i * w i x) (fun i x => a i • f i x) := by
@@ -213,26 +208,24 @@ theorem band_smul (hf : NativeJets V w f) (a : ι → ℝ) (ha : ∀ i, 0 ≤ a 
   intro i x hx j hj
   rw [iteratedFDeriv_const_smul_apply'
     (((hf.smooth i).contDiffAt ((V.isOpen i).mem_nhds hx)).of_le (nat_le_infty j)),
-    norm_smul (a i) (iteratedFDeriv ℝ j (f i) x), Real.norm_of_nonneg (ha i)]
+    norm_smul (a i) (iteratedFDeriv ℝ j (f i) x), norm_of_nonneg (ha i)]
   exact (mul_le_mul_of_nonneg_left (hb i x hx j hj) (ha i)).trans_eq (by ring)
 
 /-- The exact square root of a vanishing weight is retained.  The lower
 bound is proportional to that weight; no positive minimum is introduced. -/
-theorem sqrt {g : ι → D → ℝ} (hg : NativeJets V w g)
+theorem sqrt {g} (hg : NativeJets V w g)
     (hw : ∀ i x, x ∈ V.carrier i → 0 < w i x)
-    {c : ℝ} (hc : 0 < c)
+    {c} (hc : 0 < c)
     (hlower : ∀ i x, x ∈ V.carrier i → c * w i x ≤ g i x) :
     NativeJets V (fun i x => Real.sqrt (w i x)) (fun i x => Real.sqrt (g i x)) := by
-  have hpos : ∀ i x, x ∈ V.carrier i → 0 < g i x :=
+  have hE : ∀ i x, x ∈ V.carrier i → 0 < g i x :=
     fun i x hx => (mul_pos hc (hw i x hx)).trans_le (hlower i x hx)
-  refine ⟨fun _ _ _ => Real.sqrt_nonneg _,
-    fun i => (hg.smooth i).sqrt (fun x hx => (hpos i x hx).ne'), ?_⟩
+  refine ⟨fun _ _ _ => sqrt_nonneg _,
+    fun i => (hg.smooth i).sqrt (fun x hx => (hE i x hx).ne'), ?_⟩
   intro m
   obtain ⟨C, hC, p, hb⟩ := hg.bound m
   let K := C + c⁻¹ + 1
-  have hK : 1 ≤ K := by dsimp [K]; have := inv_pos.mpr hc; linarith
-  have hCK : C ≤ K := by dsimp [K]; have := inv_pos.mpr hc; linarith
-  have hiK : c⁻¹ ≤ K := by dsimp [K]; linarith
+  have hK : 1 ≤ K := by dsimp [K]; have := inv_pos.2 hc; linarith
   let A := WeightedQuotients.orderBound (1 / 2) m + 1
   have hA : 1 ≤ A := by dsimp [A]; linarith [WeightedQuotients.orderBound_nonneg (1 / 2) m]
   refine ⟨A * K ^ (2 * m + 1), one_le_mul_of_one_le_of_one_le hA (one_le_pow₀ hK),
@@ -242,31 +235,24 @@ theorem sqrt {g : ι → D → ℝ} (hg : NativeJets V w g)
   let B := K * V.growth i x ^ p
   have hKB : K ≤ B := le_mul_of_one_le_right (zero_le_one.trans hK) (one_le_pow₀ hG)
   have hB : 1 ≤ B := hK.trans hKB
-  have hBpos : 0 < B := zero_lt_one.trans_le hB
-  have hcb : 1 ≤ c * B := by
-    have h : 1 / c ≤ B := by simpa only [one_div] using hiK.trans hKB
-    simpa only [mul_comm] using (div_le_iff₀ hc).mp h
-  have hlo : w i x / B ≤ g i x := by
-    apply (div_le_iff₀ hBpos).mpr
-    calc
-      w i x = w i x * 1 := (mul_one _).symm
-      _ ≤ w i x * (c * B) := mul_le_mul_of_nonneg_left hcb (hw i x hx).le
-      _ = (c * w i x) * B := by ring
-      _ ≤ g i x * B := mul_le_mul_of_nonneg_right (hlower i x hx) hBpos.le
-  have hjets : ∀ k ≤ j, ‖iteratedFDeriv ℝ k (g i) x‖ ≤ w i x * B := by
-    intro k hk
-    exact (hb i x hx k (hk.trans hj)).trans
-      ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCK
-        (pow_nonneg (zero_le_one.trans hG) _)) (hw i x hx).le).trans_eq (by dsimp [B]; ring))
-  have h := WeightedQuotients.sqrt_jet_bound (V.isOpen i) (hg.smooth i)
-    (hpos i) hx (hw i x hx) hB j hlo hjets
-  have hjA : (j.factorial : ℝ) * WeightedQuotients.coeffBound (1 / 2) j ≤ A :=
-    (WeightedQuotients.orderBound_le (1 / 2) hj).trans (by dsimp [A]; linarith)
+  have hD : 0 < B := zero_lt_one.trans_le hB
   calc
-    _ ≤ Real.sqrt (w i x) * ((j.factorial : ℝ) * WeightedQuotients.coeffBound (1 / 2) j) * B ^ (2 * j + 1) := h
+    _ ≤ Real.sqrt (w i x) * ((j.factorial : ℝ) * WeightedQuotients.coeffBound (1 / 2) j) * B ^ (2 * j + 1) := (WeightedQuotients.sqrt_jet_bound (V.isOpen i) (hg.smooth i)
+        (hE i) hx (hw i x hx) hB j (show w i x / B ≤ g i x by
+            apply (div_le_iff₀ hD).2
+            calc
+              w i x = w i x * 1 := (mul_one _).symm
+              _ ≤ w i x * (c * B) := mul_le_mul_of_nonneg_left (show 1 ≤ c * B by
+                  simpa only [mul_comm] using (div_le_iff₀ hc).1 (show 1 / c ≤ B by simpa only [one_div] using (show c⁻¹ ≤ K by dsimp [K]; linarith).trans hKB)) (hw i x hx).le
+              _ = (c * w i x) * B := by ring
+              _ ≤ g i x * B := mul_le_mul_of_nonneg_right (hlower i x hx) hD.le) (show ∀ k ≤ j, ‖iteratedFDeriv ℝ k (g i) x‖ ≤ w i x * B by
+            intro k hk
+            exact (hb i x hx k (hk.trans hj)).trans
+              ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (show C ≤ K by dsimp [K]; have := inv_pos.2 hc; linarith)
+                (pow_nonneg (zero_le_one.trans hG) _)) (hw i x hx).le).trans_eq (by dsimp [B]; ring))))
     _ ≤ Real.sqrt (w i x) * A * B ^ (2 * m + 1) := by
       apply mul_le_mul
-      · exact mul_le_mul_of_nonneg_left hjA (Real.sqrt_nonneg _)
+      · exact mul_le_mul_of_nonneg_left ((WeightedQuotients.orderBound_le (1 / 2) hj).trans (by dsimp [A]; linarith) : (j.factorial : ℝ) * WeightedQuotients.coeffBound (1 / 2) j ≤ A) (sqrt_nonneg _)
       · exact pow_le_pow_right₀ hB (by omega)
       · positivity
       · positivity
@@ -286,37 +272,32 @@ theorem covariance_weights_jets
     (hr : PolynomialJets V.toDomain (fun i _ => r i)) (hrne : ∀ i, r i ≠ 0)
     (hH : ∀ k l, PolynomialJets V.toDomain (fun i x => H i x k l))
     (hT : ∀ k, NativeJets V w (fun i x => T i x k))
-    {b M : ℝ} (hb : 0 < b) (hM : 1 ≤ M)
+    {b M} (hb : 0 < b) (hM : 1 ≤ M)
     (hdet : ∀ i x, x ∈ V.carrier i → b ≤ |(normalizedMatrix (r i) (H i x)).det|)
     (hentry : ∀ i x, x ∈ V.carrier i → ∀ k l, |r i * H i x k l| ≤ M)
-    (j : Fin 2) : NativeJets V w (fun i x => SmoothCovariance.weights (H i x) (T i x) j) := by
+    j : NativeJets V w (fun i x => SmoothCovariance.weights (H i x) (T i x) j) := by
   have hN (k l : Fin 2) := hr.mul (hH k l)
-  have hD : PolynomialJets V.toDomain (fun i x => (normalizedMatrix (r i) (H i x)).det) := by
-    simpa only [Matrix.det_fin_two, normalizedMatrix] using
-      ((hN 0 0).mul (hN 1 1)).sub ((hN 0 1).mul (hN 1 0))
-  have hDupper : ∀ i x, x ∈ V.carrier i → |(normalizedMatrix (r i) (H i x)).det| ≤ 2 * M ^ 2 := by
-    intro i x hx
-    simp only [Matrix.det_fin_two, normalizedMatrix]
-    apply (abs_sub _ _).trans
-    have h1 := mul_le_mul (hentry i x hx 0 0) (hentry i x hx 1 1)
-      (abs_nonneg _) (zero_le_one.trans hM)
-    have h2 := mul_le_mul (hentry i x hx 0 1) (hentry i x hx 1 0)
-      (abs_nonneg _) (zero_le_one.trans hM)
-    simp only [abs_mul] at h1 h2 ⊢
-    linarith
-  have hi := hD.inv hb hdet hDupper
-  have hscale := (hr.pow 2).mul hi
   have hP (k l j : Fin 2) : NativeJets V w (fun i x => T i x j * H i x k l) := by
     simpa only [mul_comm] using (hT j).polynomial_mul (hH k l)
-  have hnum : NativeJets V w (fun i x => SmoothCovariance.cramerNumerator (H i x) (T i x) j) := by
-    fin_cases j
-    · have he := (hP 1 1 0).sub (hP 0 1 1)
-      simp only [mul_comm] at he ⊢
-      exact he
-    · have he := (hP 0 0 1).sub (hP 1 0 0)
-      simp only [mul_comm] at he ⊢
-      exact he
-  apply (hnum.polynomial_mul hscale).congr
+  apply ((show NativeJets V w (fun i x => SmoothCovariance.cramerNumerator (H i x) (T i x) j) by
+      fin_cases j
+      · have he := (hP 1 1 0).sub (hP 0 1 1)
+        simp only [mul_comm] at he ⊢
+        exact he
+      · have he := (hP 0 0 1).sub (hP 1 0 0)
+        simp only [mul_comm] at he ⊢
+        exact he).polynomial_mul ((hr.pow 2).mul ((show PolynomialJets V.toDomain (fun i x => (normalizedMatrix (r i) (H i x)).det) by
+            simpa only [Matrix.det_fin_two, normalizedMatrix] using
+              ((hN 0 0).mul (hN 1 1)).sub ((hN 0 1).mul (hN 1 0))).inv hb hdet (show ∀ i x, x ∈ V.carrier i → |(normalizedMatrix (r i) (H i x)).det| ≤ 2 * M ^ 2 by
+            intro i x hx
+            simp only [Matrix.det_fin_two, normalizedMatrix]
+            apply (abs_sub _ _).trans
+            have h1 := mul_le_mul (hentry i x hx 0 0) (hentry i x hx 1 1)
+              (abs_nonneg _) (zero_le_one.trans hM)
+            have h2 := mul_le_mul (hentry i x hx 0 1) (hentry i x hx 1 0)
+              (abs_nonneg _) (zero_le_one.trans hM)
+            simp only [abs_mul] at h1 h2 ⊢
+            linarith)))).congr
   intro i x hx
   apply (weights_eq_normalized (r i) (H i x) (T i x) (hrne i) _ j).symm
   intro he
@@ -328,13 +309,13 @@ theorem covariance_amplitudes_jets
     (hr : PolynomialJets V.toDomain (fun i _ => r i)) (hrne : ∀ i, r i ≠ 0)
     (hH : ∀ k l, PolynomialJets V.toDomain (fun i x => H i x k l))
     (hT : ∀ k, NativeJets V w (fun i x => T i x k))
-    {b M c : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (hc : 0 < c)
+    {b M c} (hb : 0 < b) (hM : 1 ≤ M) (hc : 0 < c)
     (hdet : ∀ i x, x ∈ V.carrier i → b ≤ |(normalizedMatrix (r i) (H i x)).det|)
     (hentry : ∀ i x, x ∈ V.carrier i → ∀ k l, |r i * H i x k l| ≤ M)
     (hw : ∀ i x, x ∈ V.carrier i → 0 < w i x)
     (hlower : ∀ i x, x ∈ V.carrier i → ∀ k, c * w i x ≤ SmoothCovariance.weights (H i x) (T i x) k)
-    (j : Fin 2) :
-    NativeJets V (fun i x => Real.sqrt (w i x)) (fun i x => SmoothCovariance.amplitudes (H i x) (T i x) j) :=
+    j :
+    NativeJets V (fun i x => sqrt (w i x)) (fun i x => SmoothCovariance.amplitudes (H i x) (T i x) j) :=
   (covariance_weights_jets hr hrne hH hT hb hM hdet hentry j).sqrt hw hc
     (fun i x hx => hlower i x hx j)
 
@@ -343,40 +324,6 @@ end Covariance
 section Pressure
 
 variable {V : JetDomain ι D} {w : ι → D → ℝ}
-
-theorem pressureCoefficient_jets
-    {N Ndot u : ι → D → ProblemStatement.Space}
-    {A : ι → D → ProblemStatement.Space →L[ℝ] ProblemStatement.Space}
-    (hN : PolynomialJets V.toDomain N) (hNdot : PolynomialJets V.toDomain Ndot)
-    (hA : PolynomialJets V.toDomain A) (hu : NativeJets V w u)
-    {b M : ℝ} (hb : 0 < b)
-    (hlo : ∀ i x, x ∈ V.carrier i → b ≤ ‖N i x‖)
-    (hhi : ∀ i x, x ∈ V.carrier i → ‖N i x‖ ≤ M) :
-    NativeJets V w (fun i x => TangentProjection.pressureCoefficient
-      (N i x) (Ndot i x) (u i x) (A i x (u i x)) 0) := by
-  have hNsq := hN.inner hN
-  have hInv := hNsq.inv (b := b ^ 2) (M := M ^ 2) (sq_pos_of_pos hb)
-    (by
-      intro i x hx
-      rw [real_inner_self_eq_norm_sq, abs_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ hb.le (hlo i x hx) 2)
-    (by
-      intro i x hx
-      rw [real_inner_self_eq_norm_sq, abs_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hhi i x hx) 2)
-  have hAu : NativeJets V w (fun i x => A i x (u i x)) := by
-    have he := (NativeJets.of_polynomial hA).bilinear hu
-      (ContinuousLinearMap.apply ℝ ProblemStatement.Space).flip
-    simp only [one_mul] at he
-    exact he
-  have hnum : NativeJets V w (fun i x => ⟪N i x, A i x (u i x)⟫_ℝ - ⟪Ndot i x, u i x⟫_ℝ) := by
-    have h1 := (NativeJets.of_polynomial hN).bilinear hAu (innerSL ℝ)
-    have h2 := (NativeJets.of_polynomial hNdot).bilinear hu (innerSL ℝ)
-    have he := h1.sub h2
-    simp only [one_mul] at he
-    exact he
-  simpa only [TangentProjection.pressureCoefficient, inner_zero_right, add_zero,
-    div_eq_mul_inv, mul_comm] using hnum.polynomial_mul hInv
 
 end Pressure
 
@@ -405,43 +352,11 @@ noncomputable def primaryVelocity (F : Fin 2 → PhaseConstruction U)
   PartitionedCovariance.amplitude (ε i) (mask i x) (pulseMatrix F pref χ i x) (T i x) j •
     pulseVector F χ j i x
 
-theorem pulseMatrix_jets (F : Fin 2 → PhaseConstruction U)
-    (pref : Fin 2 → ι → ℝ) (χ : ι → D → PhaseCalculus.Slow × ℝ)
-    (hscale : ∀ i, U.scale i = V.scale i)
-    (hχ : PolynomialJets V.toDomain χ)
-    (hmap : ∀ i x, x ∈ V.carrier i → (χ i x).1 ∈ U.carrier i)
-    (hpref : ∀ j, PolynomialJets U (fun i _ => pref j i)) (j k : Fin 2) :
-    PolynomialJets V.toDomain (fun i x => pulseMatrix F pref χ i x j k) := by
-  exact ((EnvelopeJets.of_polynomial (primaryCovariance_entry_polynomial U pref
-    (fun j => (F j).frame) (fun j => (F j).lam) (fun j => (F j).u) (fun j => (F j).L)
-    hpref (fun j => (F j).pulse_jets) (fun j => (F j).lam_pos)
-    (fun j => (F j).u_pos) (fun j => (F j).L_pos) j k)).comp
-      (hχ.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)) hscale hmap).to_polynomial
-        (fun _ _ _ => le_rfl)
-
-theorem pulseVector_jets (F : Fin 2 → PhaseConstruction U)
-    (χ : ι → D → PhaseCalculus.Slow × ℝ)
-    (hscale : ∀ i, U.scale i = V.scale i)
-    (hχ : PolynomialJets V.toDomain χ)
-    (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1)
-    (j : Fin 2) : NativeJets V (pulseEnvelope F χ j) (pulseVector F χ j) :=
-  NativeJets.of_envelope ((F j).pulse_jets.comp hχ hscale hmap)
-
-theorem sqrt_scale_jets (V : JetDomain ι D) :
-    PolynomialJets V.toDomain (fun i _ => Real.sqrt (V.scale i)) := by
-  apply PolynomialJets.const (C := 1) (m := 1) _ le_rfl
-  intro i
-  rw [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), one_mul, pow_one]
-  have h := V.one_le_scale i
-  have hn := Real.sqrt_nonneg (V.scale i)
-  have hs := Real.sq_sqrt (zero_le_one.trans h)
-  nlinarith
-
 /-- The native primary is the actual homogeneous Volterra pulse, scaled
 by the actual Cramer square root and physical square-root epsilon factor. -/
 theorem primaryVelocity_jets (F : Fin 2 → PhaseConstruction U)
-    (pref : Fin 2 → ι → ℝ) (χ : ι → D → PhaseCalculus.Slow × ℝ) (ε : ι → ℝ)
-    (T : ι → D → SmoothCovariance.Vec2) (mask : ι → D → ℝ) (ζ : ι → D → ℝ)
+    pref χ ε
+    T mask ζ
     (hscale : ∀ i, U.scale i = V.scale i)
     (hχ : PolynomialJets V.toDomain χ)
     (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1)
@@ -449,23 +364,40 @@ theorem primaryVelocity_jets (F : Fin 2 → PhaseConstruction U)
     (hT : ∀ k, NativeJets V ζ (fun i x => T i x k))
     (hm : PolynomialJets V.toDomain mask)
     (hζ : ∀ i x, x ∈ V.carrier i → 0 < ζ i x)
-    {b M c : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (hc : 0 < c)
+    {b M c} (hb : 0 < b) (hM : 1 ≤ M) (hc : 0 < c)
     (hzero : ∀ i x, x ∈ V.carrier i →
-      PrimaryCovarianceBounds.ZeroOrderBounds (Real.sqrt (V.scale i)) b M c (ζ i x)
-        (pulseMatrix F pref χ i x) (T i x)) (j : Fin 2) :
-    NativeJets V (fun i x => Real.sqrt (ε i) * (Real.sqrt (ζ i x) * pulseEnvelope F χ j i x))
+      PrimaryCovarianceBounds.ZeroOrderBounds (sqrt (V.scale i)) b M c (ζ i x)
+        (pulseMatrix F pref χ i x) (T i x)) j :
+    NativeJets V (fun i x => sqrt (ε i) * (sqrt (ζ i x) * pulseEnvelope F χ j i x))
       (primaryVelocity F pref χ ε T mask j) := by
-  have hr := sqrt_scale_jets V
-  have hrne (i : ι) : Real.sqrt (V.scale i) ≠ 0 :=
-    (Real.sqrt_pos.mpr (zero_lt_one.trans_le (V.one_le_scale i))).ne'
-  have hH := pulseMatrix_jets F pref χ hscale hχ (fun i x hx => (hmap i x hx).1) hpref
-  have hw := covariance_amplitudes_jets hr hrne hH hT hb hM hc
-    (fun i x hx => (hzero i x hx).determinant)
-    (fun i x hx => (hzero i x hx).entries) hζ
-    (fun i x hx k => (hzero i x hx).weight_lower
-      (Real.one_le_sqrt.mpr (V.one_le_scale i)) hc.le (hζ i x hx).le k) j
-  have hu := (hw.smul (pulseVector_jets F χ hscale hχ hmap j)).polynomial_smul hm
-  apply (hu.band_smul (fun i => Real.sqrt (ε i)) (fun i => Real.sqrt_nonneg _)).congr
+  apply ((((covariance_amplitudes_jets ((fun V ↦ show PolynomialJets V.toDomain (fun i _ => sqrt (V.scale i)) by
+        apply PolynomialJets.const (C := 1) (m := 1) _ le_rfl
+        intro i
+        rw [norm_eq_abs, abs_of_nonneg (sqrt_nonneg _), one_mul, pow_one]
+        have h := V.one_le_scale i
+        have hn := sqrt_nonneg (V.scale i)
+        have hs := sq_sqrt (zero_le_one.trans h)
+        nlinarith) V) (fun i ↦ ((sqrt_pos.2 (zero_lt_one.trans_le (V.one_le_scale i))).ne' : sqrt (V.scale i) ≠ 0)) ((fun F
+        pref χ
+        hscale
+        (hχ : PolynomialJets V.toDomain χ)
+        (hmap : ∀ i x, x ∈ V.carrier i → (χ i x).1 ∈ U.carrier i)
+        (hpref : ∀ j, PolynomialJets U (fun i _ => pref j i)) (j k : Fin 2) ↦ show PolynomialJets V.toDomain (fun i x => pulseMatrix F pref χ i x j k) by
+        exact ((EnvelopeJets.of_polynomial (primaryCovariance_entry_polynomial U pref
+          (fun j => (F j).frame) (fun j => (F j).lam) (fun j => (F j).u) (fun j => (F j).L)
+          hpref (fun j => (F j).pulse_jets) (fun j => (F j).lam_pos)
+          (fun j => (F j).u_pos) (fun j => (F j).L_pos) j k)).comp
+            (hχ.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)) hscale hmap).to_polynomial
+              (fun _ _ _ => le_rfl)) F pref χ hscale hχ (fun i x hx => (hmap i x hx).1) hpref) hT hb hM hc
+      (fun i x hx => (hzero i x hx).determinant)
+      (fun i x hx => (hzero i x hx).entries) hζ
+      (fun i x hx k => (hzero i x hx).weight_lower
+        (one_le_sqrt.2 (V.one_le_scale i)) hc.le (hζ i x hx).le k) j).smul ((fun F
+      χ
+      hscale
+      hχ
+      hmap
+      j ↦ (NativeJets.of_envelope ((F j).pulse_jets.comp hχ hscale hmap) : NativeJets V (pulseEnvelope F χ j) (pulseVector F χ j))) F χ hscale hχ hmap j)).polynomial_smul hm).band_smul (fun i => sqrt (ε i)) (fun i => sqrt_nonneg _)).congr
   intro i x hx
   simp only [primaryVelocity, PartitionedCovariance.amplitude, smul_smul]
   congr 1
@@ -478,7 +410,7 @@ namespace NativeJets
 variable {V : JetDomain ι D} {w : ι → D → ℝ} {f : ι → D → E}
 
 theorem constant_weight (a : ι → E) (v : ι → ℝ) (hv : ∀ i, 0 ≤ v i)
-    {C : ℝ} (hC : 1 ≤ C) (p : ℕ)
+    {C} (hC : 1 ≤ C) p
     (ha : ∀ i, ‖a i‖ ≤ C * V.scale i ^ p * v i) :
     NativeJets V (fun i _ => v i) (fun i _ => a i) := by
   refine ⟨fun i _ _ => hv i, fun _ => contDiffOn_const, fun _ => ⟨C, hC, p, ?_⟩⟩
@@ -502,32 +434,6 @@ section PressureGain
 
 variable {V : JetDomain ι D} {w : ι → D → ℝ}
 
-/-- The literal projected pressure gains the inverse-carrier half power.
-The source is homogeneous, so its pressure source term is exactly zero. -/
-theorem projectedPressure_jets
-    {N Ndot u : ι → D → ProblemStatement.Space}
-    {A : ι → D → ProblemStatement.Space →L[ℝ] ProblemStatement.Space}
-    (hN : PolynomialJets V.toDomain N) (hNdot : PolynomialJets V.toDomain Ndot)
-    (hA : PolynomialJets V.toDomain A) (hu : NativeJets V w u)
-    {b M : ℝ} (hb : 0 < b)
-    (hlo : ∀ i x, x ∈ V.carrier i → b ≤ ‖N i x‖)
-    (hhi : ∀ i x, x ∈ V.carrier i → ‖N i x‖ ≤ M)
-    (ε frequency : ι → ℝ) (hε : ∀ i, 0 < ε i)
-    {C : ℝ} (hC : 1 ≤ C) (p : ℕ)
-    (hfrequency : ∀ i, |1 / frequency i| ≤ C * V.scale i ^ p * Real.sqrt (ε i)) :
-    NativeJets V (fun i x => Real.sqrt (ε i) * w i x)
-      (fun i => ParticularWaveBounds.projectedPressure (frequency i) (N i) (Ndot i)
-        (u i) (fun x => A i x (u i x)) (fun _ => 0)) := by
-  have hpc := pressureCoefficient_jets hN hNdot hA hu hb hlo hhi
-  let L : ℝ →L[ℝ] ℂ := (ContinuousLinearMap.mul ℝ ℂ Complex.I).comp Complex.ofRealCLM
-  have hcomplex := hpc.map L
-  have hfreq : NativeJets V (fun i _ => Real.sqrt (ε i)) (fun i _ => 1 / frequency i) :=
-    NativeJets.constant_weight _ _ (fun i => (Real.sqrt_pos.mpr (hε i)).le) hC p
-      (fun i => by simpa only [Real.norm_eq_abs] using hfrequency i)
-  apply (hfreq.smul hcomplex).congr
-  intro i x hx
-  simp [ParticularWaveBounds.projectedPressure, L, Complex.real_smul, div_eq_mul_inv, mul_comm]
-
 end PressureGain
 
 section NativePressure
@@ -550,70 +456,89 @@ noncomputable def phasePressure (p : PhaseConstruction U)
       (p.phase.shear i (phasePoint p χ i x)) (u i x))
     (fun _ => 0)
 
-theorem phasePoint_jets (p : PhaseConstruction U)
-    (χ : ι → D → PhaseCalculus.Slow × ℝ)
-    (hscale : ∀ i, U.scale i = V.scale i) (hχ : PolynomialJets V.toDomain χ) :
-    PolynomialJets V.toDomain (phasePoint p χ) := by
-  have hL : PolynomialJets V.toDomain (fun i _ => p.L i) := by
-    apply PolynomialJets.const (C := p.M) (m := 1) _ p.one_le_M
-    intro i
-    simpa only [Real.norm_eq_abs, pow_one, ← hscale] using
-      p.slot i (p.L i) (p.interval i ⟨p.L_pos i |>.le, le_rfl⟩)
-  exact (hχ.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)).pair
-    (hL.mul (hχ.clm (ContinuousLinearMap.snd ℝ PhaseCalculus.Slow ℝ)))
-
-omit [NormedSpace ℝ D] in
-theorem phasePoint_maps (p : PhaseConstruction U)
-    (χ : ι → D → PhaseCalculus.Slow × ℝ)
-    (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1) :
-    ∀ i x, x ∈ V.carrier i → phasePoint p χ i x ∈ (U.slot p.V p.openV).carrier i := by
-  intro i x hx
-  refine ⟨(hmap i x hx).1, p.interval i ?_⟩
-  have ht := (hmap i x hx).2
-  exact ⟨mul_nonneg (p.L_pos i).le ht.1.le,
-    (mul_le_mul_of_nonneg_left ht.2.le (p.L_pos i).le).trans_eq (mul_one _)⟩
-
-/-- Phase-normal, normal-motion and shear estimates all come from the
-same base and phase construction as the true homogeneous pulse. -/
-theorem phasePressure_jets (p : PhaseConstruction U)
-    (χ : ι → D → PhaseCalculus.Slow × ℝ)
-    (hscale : ∀ i, U.scale i = V.scale i) (hχ : PolynomialJets V.toDomain χ)
-    (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1)
-    {w : ι → D → ℝ} {u : ι → D → ProblemStatement.Space}
-    (hu : NativeJets V w u)
-    (ε frequency : ι → ℝ) (hε : ∀ i, 0 < ε i)
-    {C : ℝ} (hC : 1 ≤ C) (q : ℕ)
-    (hfrequency : ∀ i, |1 / frequency i| ≤ C * V.scale i ^ q * Real.sqrt (ε i)) :
-    NativeJets V (fun i x => Real.sqrt (ε i) * w i x) (phasePressure p χ frequency u) := by
-  have hp := phasePoint_jets p χ hscale hχ
-  have hm := phasePoint_maps p χ hmap
-  have hbase := p.phase.polynomial_jets U p.V p.openV p.baseF p.baseG
-    p.r_pos p.one_le_M p.constants p.epsilon_ne p.radius p.slot
-  have hN := ((EnvelopeJets.of_polynomial hbase.1).comp hp hscale hm).to_polynomial
-    (fun _ _ _ => le_rfl)
-  have hNd := ((EnvelopeJets.of_polynomial hbase.2.1).comp hp hscale hm).to_polynomial
-    (fun _ _ _ => le_rfl)
-  have hs := ((EnvelopeJets.of_polynomial hbase.2.2).comp hp hscale hm).to_polynomial
-    (fun _ _ _ => le_rfl)
-  have hF := ((EnvelopeJets.of_polynomial p.baseF).comp
-    (hχ.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)) hscale
-    (fun i x hx => (hmap i x hx).1)).to_polynomial (fun _ _ _ => le_rfl)
-  have hA := (hF.pair hs).clm PrimaryCopyBridge.baseOperatorFamily
-  exact projectedPressure_jets hN hNd hA hu p.b_pos
-    (fun i x hx => p.normal_range.1 i _ (hm i x hx))
-    (fun i x hx => p.normal_range.2 i _ (hm i x hx)) ε frequency hε hC q hfrequency
-
 /-- The rounded carrier gives the claimed half-power without a frequency
 bound supplied by the caller. -/
 theorem phasePressure_carrier_jets (p : PhaseConstruction U)
-    (χ : ι → D → PhaseCalculus.Slow × ℝ)
+    χ
     (hscale : ∀ i, U.scale i = V.scale i) (hχ : PolynomialJets V.toDomain χ)
     (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1)
-    {w : ι → D → ℝ} {u : ι → D → ProblemStatement.Space}
-    (hu : NativeJets V w u) (h : ℝ) (hh : 0 ≤ h) (band : ι → ℕ) :
-    NativeJets V (fun i x => Real.sqrt (ChartScales.epsilon h (band i)) * w i x)
+    {w} {u}
+    (hu : NativeJets V w u) h (hh : 0 ≤ h) (band : ι → ℕ) :
+    NativeJets V (fun i x => sqrt (ChartScales.epsilon h (band i)) * w i x)
       (phasePressure p χ (fun i => (ChartScales.carrier h (band i) : ℝ)) u) := by
-  apply phasePressure_jets p χ hscale hχ hmap hu
+  apply (fun p
+      χ
+      hscale (hχ : PolynomialJets V.toDomain χ)
+      (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1)
+      {w : ι → D → ℝ} {u : ι → D → ProblemStatement.Space}
+      (hu : NativeJets V w u)
+      (ε frequency : ι → ℝ) (hε : ∀ i, 0 < ε i)
+      {C : ℝ} (hC : 1 ≤ C) q
+      hfrequency ↦ show NativeJets V (fun i x => sqrt (ε i) * w i x) (phasePressure p χ frequency u) by
+      have hp := (fun p
+          χ
+          hscale (hχ : PolynomialJets V.toDomain χ) ↦ show PolynomialJets V.toDomain (phasePoint p χ) by
+          exact (hχ.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)).pair
+            ((show PolynomialJets V.toDomain (fun i _ => p.L i) by
+                apply PolynomialJets.const (C := p.M) (m := 1) _ p.one_le_M
+                intro i
+                simpa only [norm_eq_abs, pow_one, ← hscale] using
+                  p.slot i (p.L i) (p.interval i ⟨p.L_pos i |>.le, le_rfl⟩)).mul (hχ.clm (ContinuousLinearMap.snd ℝ PhaseCalculus.Slow ℝ)))) p χ hscale hχ
+      have hm := (fun p
+          χ
+          (hmap : ∀ i x, x ∈ V.carrier i → χ i x ∈ U.carrier i ×ˢ Ioo (0 : ℝ) 1) ↦ show ∀ i x, x ∈ V.carrier i → phasePoint p χ i x ∈ (U.slot p.V p.openV).carrier i by
+          intro i x hx
+          refine ⟨(hmap i x hx).1, p.interval i ?_⟩
+          have ht := (hmap i x hx).2
+          exact ⟨mul_nonneg (p.L_pos i).le ht.1.le,
+            (mul_le_mul_of_nonneg_left ht.2.le (p.L_pos i).le).trans_eq (mul_one _)⟩) p χ hmap
+      have hbase := p.phase.polynomial_jets U p.V p.openV p.baseF p.baseG
+        p.r_pos p.one_le_M p.constants p.epsilon_ne p.radius p.slot
+      have hN := ((EnvelopeJets.of_polynomial hbase.1).comp hp hscale hm).to_polynomial
+        (fun _ _ _ => le_rfl)
+      have hA := ((((EnvelopeJets.of_polynomial p.baseF).comp
+          (hχ.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)) hscale
+          (fun i x hx => (hmap i x hx).1)).to_polynomial (fun _ _ _ => le_rfl)).pair (((EnvelopeJets.of_polynomial hbase.2.2).comp hp hscale hm).to_polynomial
+          (fun _ _ _ => le_rfl))).clm PrimaryCopyBridge.baseOperatorFamily
+      exact (fun {N Ndot u : ι → D → ProblemStatement.Space}
+          {A : ι → D → ProblemStatement.Space →L[ℝ] ProblemStatement.Space}
+          (hN : PolynomialJets V.toDomain N) (hNdot : PolynomialJets V.toDomain Ndot)
+          (hA : PolynomialJets V.toDomain A) (hu : NativeJets V w u)
+          {b M : ℝ} (hb : 0 < b)
+          (hlo : ∀ i x, x ∈ V.carrier i → b ≤ ‖N i x‖)
+          (hhi : ∀ i x, x ∈ V.carrier i → ‖N i x‖ ≤ M)
+          (ε frequency : ι → ℝ) (hε : ∀ i, 0 < ε i)
+          {C : ℝ} (hC : 1 ≤ C) p
+          (hfrequency : ∀ i, |1 / frequency i| ≤ C * V.scale i ^ p * sqrt (ε i)) ↦ show NativeJets V (fun i x => sqrt (ε i) * w i x)
+            (fun i => ParticularWaveBounds.projectedPressure (frequency i) (N i) (Ndot i)
+              (u i) (fun x => A i x (u i x)) (fun _ => 0)) by
+          have hpc : NativeJets V w (fun i x => TangentProjection.pressureCoefficient
+          (N i x) (Ndot i x) (u i x) (A i x (u i x)) 0) := by
+            simpa only [TangentProjection.pressureCoefficient, inner_zero_right, add_zero,
+              div_eq_mul_inv, mul_comm] using (show NativeJets V w (fun i x => ⟪N i x, A i x (u i x)⟫_ℝ - ⟪Ndot i x, u i x⟫_ℝ) by
+                  have he := ((NativeJets.of_polynomial hN).bilinear (show NativeJets V w (fun i x => A i x (u i x)) by
+                      have he := (NativeJets.of_polynomial hA).bilinear hu
+                        (ContinuousLinearMap.apply ℝ ProblemStatement.Space).flip
+                      simp only [one_mul] at he
+                      exact he) (innerSL ℝ)).sub ((NativeJets.of_polynomial hNdot).bilinear hu (innerSL ℝ))
+                  simp only [one_mul] at he
+                  exact he).polynomial_mul ((hN.inner hN).inv (b := b ^ 2) (M := M ^ 2) (sq_pos_of_pos hb)
+                  (by
+                    intro i x hx
+                    rw [real_inner_self_eq_norm_sq, abs_of_nonneg (sq_nonneg _)]
+                    exact pow_le_pow_left₀ hb.le (hlo i x hx) 2)
+                  (by
+                    intro i x hx
+                    rw [real_inner_self_eq_norm_sq, abs_of_nonneg (sq_nonneg _)]
+                    exact pow_le_pow_left₀ (norm_nonneg _) (hhi i x hx) 2))
+          let L : ℝ →L[ℝ] ℂ := (ContinuousLinearMap.mul ℝ ℂ Complex.I).comp Complex.ofRealCLM
+          apply ((NativeJets.constant_weight _ _ (fun i => (sqrt_pos.2 (hε i)).le) hC p
+              (fun i => by simpa only [norm_eq_abs] using hfrequency i) : NativeJets V (fun i _ => sqrt (ε i)) (fun i _ => 1 / frequency i)).smul (hpc.map L)).congr
+          intro i x hx
+          simp [ParticularWaveBounds.projectedPressure, L, Complex.real_smul, div_eq_mul_inv, mul_comm]) hN (((EnvelopeJets.of_polynomial hbase.2.1).comp hp hscale hm).to_polynomial
+              (fun _ _ _ => le_rfl)) hA hu p.b_pos
+        (fun i x hx => p.normal_range.1 i _ (hm i x hx))
+        (fun i x hx => p.normal_range.2 i _ (hm i x hx)) ε frequency hε hC q hfrequency) p χ hscale hχ hmap hu
     (fun i => ChartScales.epsilon h (band i)) _ (fun i => ChartScales.epsilon_pos h (band i))
     (C := 1) le_rfl 0
   intro i
@@ -622,8 +547,8 @@ theorem phasePressure_carrier_jets (p : PhaseConstruction U)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem phasePressure_smul (p : PhaseConstruction U)
-    (χ : ι → D → PhaseCalculus.Slow × ℝ) (frequency : ι → ℝ)
-    (a : ι → D → ℝ) (u : ι → D → ProblemStatement.Space) (i : ι) (x : D) :
+    χ frequency
+    (a : ι → D → ℝ) u i x :
     phasePressure p χ frequency (fun i x => a i x • u i x) i x =
       a i x • phasePressure p χ frequency u i x := by
   simp only [phasePressure, ParticularWaveBounds.projectedPressure,
@@ -649,25 +574,25 @@ theorem outerCutoff_smooth : ContDiff ℝ ∞ outerCutoff := outerBump.contDiff
 theorem outerCutoff_support : tsupport outerCutoff ⊆ Icc (1 / 12 : ℝ) (11 / 12) := by
   rw [show tsupport outerCutoff = Metric.closedBall (1 / 2 : ℝ) (5 / 12) from outerBump.tsupport_eq]
   intro t ht
-  have h : |t - 1 / 2| ≤ 5 / 12 := by simpa only [Metric.mem_closedBall, Real.dist_eq] using ht
+  have h : |t - 1 / 2| ≤ 5 / 12 := by simpa only [Metric.mem_closedBall, dist_eq] using ht
   rw [abs_le] at h
   constructor <;> linarith [h.1, h.2]
 
-theorem outerCutoff_one {t : ℝ} (ht : |t - 1 / 2| ≤ 1 / 3) : outerCutoff t = 1 := by
+theorem outerCutoff_one {t} (ht : |t - 1 / 2| ≤ 1 / 3) : outerCutoff t = 1 := by
   apply outerBump.one_of_mem_closedBall
   change dist t (1 / 2) ≤ 3 / 8
-  rw [Real.dist_eq]
+  rw [dist_eq]
   linarith
 
-theorem profile_mul_outerCutoff (t : ℝ) :
+theorem profile_mul_outerCutoff t :
     GaussianTailFlat.profile t * outerCutoff t = GaussianTailFlat.profile t := by
   by_cases h : |t - 1 / 2| ≤ 1 / 3
   · rw [outerCutoff_one h, mul_one]
   · rw [GaussianTailFlat.profile_zero (le_of_not_ge h), zero_mul]
 
-theorem affine_profile_jets (U : Domain ι D) (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
-    (hjets : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, ‖iteratedFDeriv ℝ m f t‖ ≤ C)
-    (L : ι → D →L[ℝ] ℝ) (c : ι → ℝ) {K : ℝ} (hK : 1 ≤ K) (q : ℕ)
+theorem affine_profile_jets U (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
+    (hjets : ∀ m, ∃ C, 0 ≤ C ∧ ∀ t, ‖iteratedFDeriv ℝ m f t‖ ≤ C)
+    (L : ι → D →L[ℝ] ℝ) (c : ι → ℝ) {K} (hK : 1 ≤ K) q
     (hL : ∀ i, ‖L i‖ ≤ K * U.scale i ^ q) :
     PolynomialJets U (fun i x => f (L i x + c i)) := by
   refine ⟨fun i => (hf.comp ((L i).contDiff.add contDiff_const)).contDiffOn, ?_⟩
@@ -675,19 +600,17 @@ theorem affine_profile_jets (U : Domain ι D) (f : ℝ → ℝ) (hf : ContDiff �
   obtain ⟨C, hC, hb⟩ := GaussianTailFlat.finite_jet_bounds hjets m
   refine ⟨(C + 1) * K ^ m, one_le_mul_of_one_le_of_one_le (by linarith) (one_le_pow₀ hK), q * m, ?_⟩
   intro i j hj x hx
-  have hSK : 1 ≤ K * U.scale i ^ q :=
-    one_le_mul_of_one_le_of_one_le hK (one_le_pow₀ (U.one_le_scale i))
   calc
     _ ≤ ‖iteratedFDeriv ℝ j f (L i x + c i)‖ * ‖L i‖ ^ j :=
       norm_jet_comp_affine isOpen_univ hf.contDiffOn (L i) (c i) (mem_univ _) j
     _ ≤ (C + 1) * (K * U.scale i ^ q) ^ m :=
       mul_le_mul ((hb j hj _).trans (by linarith))
-        ((pow_le_pow_left₀ (norm_nonneg _) (hL i) j).trans (pow_le_pow_right₀ hSK hj))
+        ((pow_le_pow_left₀ (norm_nonneg _) (hL i) j).trans (pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le hK (one_le_pow₀ (U.one_le_scale i)) : 1 ≤ K * U.scale i ^ q) hj))
         (by positivity) (by linarith)
     _ = _ := by rw [mul_pow, ← pow_mul]; ring
 
-theorem gaussianCutoff_affine_jets (U : Domain ι D) (L : ι → D →L[ℝ] ℝ)
-    (c : ι → ℝ) {K : ℝ} (hK : 1 ≤ K) (q : ℕ)
+theorem gaussianCutoff_affine_jets U (L : ι → D →L[ℝ] ℝ)
+    (c : ι → ℝ) {K} (hK : 1 ≤ K) q
     (hL : ∀ i, ‖L i‖ ≤ K * U.scale i ^ q) :
     PolynomialJets U (fun i x => GaussianTailFlat.profile (L i x + c i)) :=
   affine_profile_jets U GaussianTailFlat.profile GaussianTailFlat.profile_contDiff
@@ -707,13 +630,13 @@ noncomputable def affineCopy (f : ι → D → E) (index : Λ → ℕ → ι)
 /-- The copy translation is arbitrary.  Only the linear part's uniform
 polynomial size matters, so the constants precede the lattice index. -/
 theorem NativeJets.copy_localJets (hf : NativeJets V w f)
-    (s : StripData X) (W : Λ → ℕ → X → ℝ) (α : ℝ)
-    (index : Λ → ℕ → ι) (L : Λ → ℕ → I → X →L[ℝ] D) (c : Λ → ℕ → I → D)
+    s W α
+    index L c
     (K : Λ → ℕ → I → Set X)
     (hW : ∀ l n x, x ∈ s.domain → 0 ≤ W l n x)
     (hmap : ∀ l n i x, x ∈ s.domain → x ∈ K l n i →
       L l n i x + c l n i ∈ V.carrier (index l n))
-    {A B : ℝ} (hA : 1 ≤ A) (hB : 1 ≤ B) (a b : ℕ)
+    {A B} (hA : 1 ≤ A) (hB : 1 ≤ B) a b
     (hgrowth : ∀ l n i x, x ∈ s.domain → x ∈ K l n i →
       V.growth (index l n) (L l n i x + c l n i) ≤ A * s.growth n x ^ a)
     (hlinear : ∀ l n i, ‖L l n i‖ ≤ B * s.slow n ^ b)
@@ -731,29 +654,27 @@ theorem NativeJets.copy_localJets (hf : NativeJets V w f)
     intro l n i x hx hk j hj
     have hG := s.one_le_growth n x
     have hW0 := hW l n x hx
-    have heps := (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le
+    have hD := (rpow_pos_of_pos (s.epsilon_pos n) α).le
     have ht := hmap l n i x hx hk
     have hGN := V.one_le_growth (index l n) ht
     have hBs : 1 ≤ B * s.slow n ^ b :=
       one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ (s.one_le_slow n))
-    have hL : ‖L l n i‖ ^ j ≤ B ^ m * s.growth n x ^ (b * m) := by
-      calc
-        _ ≤ (B * s.slow n ^ b) ^ m :=
-          (pow_le_pow_left₀ (norm_nonneg _) (hlinear l n i) j).trans (pow_le_pow_right₀ hBs hj)
-        _ ≤ (B * s.growth n x ^ b) ^ m := by
-          apply pow_le_pow_left₀ (zero_le_one.trans hBs)
-          exact mul_le_mul_of_nonneg_left
-            (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n x) b)
-            (zero_le_one.trans hB)
-        _ = _ := by rw [mul_pow, ← pow_mul]
-    have hu := norm_jet_comp_affine (V.isOpen (index l n)) (hf.smooth (index l n))
-      (L l n i) (c l n i) ht j
     change ‖iteratedFDeriv ℝ j (fun x => f (index l n) (L l n i x + c l n i)) x‖ ≤ _
     calc
-      _ ≤ ‖iteratedFDeriv ℝ j (f (index l n)) (L l n i x + c l n i)‖ * ‖L l n i‖ ^ j := hu
+      _ ≤ ‖iteratedFDeriv ℝ j (f (index l n)) (L l n i x + c l n i)‖ * ‖L l n i‖ ^ j := (norm_jet_comp_affine (V.isOpen (index l n)) (hf.smooth (index l n))
+          (L l n i) (c l n i) ht j)
       _ ≤ (C * V.growth (index l n) (L l n i x + c l n i) ^ p *
           w (index l n) (L l n i x + c l n i)) * (B ^ m * s.growth n x ^ (b * m)) :=
-        mul_le_mul (hb _ _ ht j hj) hL (by positivity)
+        mul_le_mul (hb _ _ ht j hj) (show ‖L l n i‖ ^ j ≤ B ^ m * s.growth n x ^ (b * m) by
+            calc
+              _ ≤ (B * s.slow n ^ b) ^ m :=
+                (pow_le_pow_left₀ (norm_nonneg _) (hlinear l n i) j).trans (pow_le_pow_right₀ hBs hj)
+              _ ≤ (B * s.growth n x ^ b) ^ m := by
+                apply pow_le_pow_left₀ (zero_le_one.trans hBs)
+                exact mul_le_mul_of_nonneg_left
+                  (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n x) b)
+                  (zero_le_one.trans hB)
+              _ = _ := by rw [mul_pow, ← pow_mul]) (by positivity)
           (mul_nonneg (mul_nonneg (zero_le_one.trans hC) (pow_nonneg (zero_le_one.trans hGN) _))
             (hf.nonneg _ _ ht))
       _ ≤ (C * (A * s.growth n x ^ a) ^ p * (s.epsilon n ^ α * W l n x)) *
@@ -776,7 +697,7 @@ variable {V : JetDomain ι D} {w : ι → D → ℝ} {f : ι → D → E}
 constant still preceding the native label. -/
 theorem of_order (hw : ∀ i x, x ∈ V.carrier i → 0 ≤ w i x)
     (hs : ∀ i, ContDiffOn ℝ ∞ (f i) (V.carrier i))
-    (hb : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ, ∀ i x, x ∈ V.carrier i →
+    (hb : ∀ m, ∃ C, 0 ≤ C ∧ ∃ p, ∀ i x, x ∈ V.carrier i →
       ‖iteratedFDeriv ℝ m (f i) x‖ ≤ C * V.growth i x ^ p * w i x) :
     NativeJets V w f := by
   refine ⟨hw, hs, ?_⟩
@@ -809,9 +730,9 @@ theorem of_order (hw : ∀ i x, x ∈ V.carrier i → 0 ≤ w i x)
           (pow_nonneg (zero_le_one.trans hG) q) (by linarith))
 
 /-- Genuine chain-rule estimates with point-dependent edge growth. -/
-theorem comp {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {U : JetDomain ι X} {v : ι → X → ℝ} {g : ι → X → E}
-    (hg : NativeJets U v g) {χ : ι → D → X}
+theorem comp {X} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {U} {v} {g : ι → X → E}
+    (hg : NativeJets U v g) {χ}
     (hχ : PolynomialJets V.toDomain χ)
     (hmap : ∀ i, MapsTo (χ i) (V.carrier i) (U.carrier i))
     (hG : ∀ i x, x ∈ V.carrier i → U.growth i (χ i x) ≤ V.growth i x) :
@@ -822,13 +743,13 @@ theorem comp {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
   obtain ⟨A, hA, p, ha⟩ := hg.bound m
   obtain ⟨B, hB, q, hb⟩ := hχ.bound m
   refine ⟨(m.factorial : ℝ) * A * B ^ m, ?_, p + q * m, ?_⟩
-  · have hfac : (1 : ℝ) ≤ m.factorial := by exact_mod_cast Nat.factorial_pos m
-    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hfac hA)
+  · have hD : (1 : ℝ) ≤ m.factorial := by exact_mod_cast Nat.factorial_pos m
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hD hA)
       (one_le_pow₀ hB)
   intro i x hx j hj
-  have hgrowth := V.one_le_growth i hx
+  have hC := V.one_le_growth i hx
   have hCG : 1 ≤ B * V.growth i x ^ q :=
-    one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ hgrowth)
+    one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ hC)
   have hw := hg.nonneg i (χ i x) (hmap i hx)
   have h := norm_iteratedFDerivWithin_comp_le (hg.smooth i) (hχ.smooth i)
     (nat_le_infty j) (U.isOpen i).uniqueDiffOn (V.isOpen i).uniqueDiffOn (hmap i) hx
@@ -836,14 +757,13 @@ theorem comp {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (fun a haj => ?_) (fun a ha1 haj => ?_)
   · rw [iteratedFDerivWithin_of_isOpen j (V.isOpen i) hx] at h
     change ‖iteratedFDeriv ℝ j (g i ∘ χ i) x‖ ≤ _
-    have hA0 : 0 ≤ A * V.growth i x ^ p * v i (χ i x) := by positivity
     calc
       _ ≤ (j.factorial : ℝ) * (A * V.growth i x ^ p * v i (χ i x)) *
           (B * V.growth i x ^ q) ^ j := h
       _ ≤ (m.factorial : ℝ) * (A * V.growth i x ^ p * v i (χ i x)) *
           (B * V.growth i x ^ q) ^ m := by
         apply mul_le_mul
-        · exact mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.factorial_le hj) hA0
+        · exact mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.factorial_le hj) (by positivity)
         · exact pow_le_pow_right₀ hCG hj
         · positivity
         · positivity
@@ -881,7 +801,7 @@ noncomputable def leadingDomain (W : NominalProfile.Witness F₀) (ι : Type*) :
   growth := fun _ x => max 1 (FinalSlowBase.edgeDistance W x)⁻¹
   scale_le_growth := fun _ _ _ => le_max_left _ _
 
-theorem leadingDomain_mem_annulus (i : ι) {x : SlowBorelBase.Inner}
+theorem leadingDomain_mem_annulus i {x}
     (hx : x ∈ (leadingDomain W₀ ι).carrier i) : x ∈ FinalSlowBase.annulus W₀ :=
   ⟨hx.1, hx.2.1.le, hx.2.2.le⟩
 
@@ -890,13 +810,13 @@ profile.  The flat weight can approach zero at either edge. -/
 theorem leadingStress_nativeJets (hcone : LeadingStressWeights.FullTrueCone v₀) :
     NativeJets (leadingDomain W₀ ι) (fun _ => FinalSlowBase.weight W₀)
       (fun _ => FinalSlowBase.leadingStress v₀) := by
-  have hweight (i : ι) (x : SlowBorelBase.Inner)
+  have hA (i : ι) (x : SlowBorelBase.Inner)
       (hx : x ∈ (leadingDomain W₀ ι).carrier i) : 0 ≤ FinalSlowBase.weight W₀ x := by
     apply (ActiveAnnulusWeight.radialWeight_pos ?_).le
     have hm := leadingDomain_mem_annulus i hx
     rw [FinalSlowBase.annulus_eq] at hm
     exact hm.1
-  apply NativeJets.of_order hweight
+  apply NativeJets.of_order hA
   · intro i x hx
     exact (FinalSlowBase.leadingStress_smoothAt v₀
       ((NominalConeAssembly.activeLeft_pos W₀).trans hx.1.1)
@@ -905,24 +825,23 @@ theorem leadingStress_nativeJets (hcone : LeadingStressWeights.FullTrueCone v₀
     obtain ⟨C, hC, p, hb⟩ := FinalSlowBase.leading_radial_jets v₀ hcone m
     refine ⟨C, hC.le, p, ?_⟩
     intro i x hx
-    have he := BaseResidual.activeDelta_bounds
-      (show x ∈ BaseResidual.activeWindow (FinalSlowBase.logLeft W₀)
-        (FinalSlowBase.logRight W₀) from by
-        rw [← FinalSlowBase.annulus_eq]
-        exact leadingDomain_mem_annulus i hx)
     calc
       _ ≤ C * FinalSlowBase.weight W₀ x * (FinalSlowBase.edgeDistance W₀ x)⁻¹ ^ p :=
         hb x (leadingDomain_mem_annulus i hx)
       _ = C * (FinalSlowBase.edgeDistance W₀ x)⁻¹ ^ p * FinalSlowBase.weight W₀ x := by ring
       _ ≤ C * (leadingDomain W₀ ι).growth i x ^ p * FinalSlowBase.weight W₀ x := by
-        apply mul_le_mul_of_nonneg_right _ (hweight i x hx)
+        apply mul_le_mul_of_nonneg_right _ (hA i x hx)
         apply mul_le_mul_of_nonneg_left _ hC.le
-        exact pow_le_pow_left₀ (inv_nonneg.mpr he.1.le) (le_max_right _ _) p
+        exact pow_le_pow_left₀ (inv_nonneg.2 (BaseResidual.activeDelta_bounds
+            (show x ∈ BaseResidual.activeWindow (FinalSlowBase.logLeft W₀)
+              (FinalSlowBase.logRight W₀) from by
+              rw [← FinalSlowBase.annulus_eq]
+              exact leadingDomain_mem_annulus i hx)).1.le) (le_max_right _ _) p
 
 /-- Actual normalized leading stress on a native slow domain, from only
 pointwise chart geometry and the inverse-edge growth comparison. -/
 theorem actualTarget_jets (hcone : LeadingStressWeights.FullTrueCone v₀)
-    (V : JetDomain ι PhaseCalculus.Slow) {r M qlo qhi : ℝ}
+    (V : JetDomain ι PhaseCalculus.Slow) {r M qlo qhi}
     (hr : 0 < r) (hqlo : 0 < qlo)
     (hgeom : BaseChartJets.GeometryBounds V.toDomain F₀.data.h r M qlo qhi
       (NominalConeAssembly.activeLeft W₀) (NominalConeAssembly.activeRight W₀))
@@ -931,35 +850,29 @@ theorem actualTarget_jets (hcone : LeadingStressWeights.FullTrueCone v₀)
         V.growth i p) :
     NativeJets V (fun _ => PrimaryTargetBounds.movingWeight W₀)
       (fun _ => PrimaryTargetBounds.actualTarget v₀) := by
-  have hcoord := BaseChartJets.polynomial_of_unit
+  have hB := BaseChartJets.polynomial_of_unit
     (BaseChartJets.normalizedCoordinates_polynomial F₀.data.h_pos F₀.data.h_lt_half hqlo hgeom)
-  have hinner := hcoord.clm (ContinuousLinearMap.snd ℝ ℝ SlowBorelBase.Inner)
-  have hmap (i : ι) : MapsTo (fun p => (BaseChartJets.normalizedCoordinates F₀.data.h p).2)
-      (V.carrier i) ((leadingDomain W₀ ι).carrier i) := by
-    intro p hp
-    exact ⟨hgeom.x_range i p hp, abs_lt.mp (BaseChartJets.normalizedCoordinates_eta
-      F₀.data.h_pos F₀.data.h_lt_half (hgeom.time i p hp))⟩
-  have hlead := (leadingStress_nativeJets (ι := ι) v₀ hcone).comp hinner hmap
-    (fun i p hp => max_le (V.one_le_growth i hp) (hedge i p hp))
-  have hplane := hlead.map MovingFrameODE.pairCLM
-  have hq := hcoord.clm (ContinuousLinearMap.fst ℝ ℝ SlowBorelBase.Inner)
-  have hpower : PolynomialJets V.toDomain (fun _ p =>
-      (BaseChartJets.normalizedCoordinates F₀.data.h p).1 ^ (-CoordinateAlgebra.A F₀.data.h - 1/2)) := by
-    apply hq.compact_comp isOpen_Ioi
-      (show ContDiffOn ℝ ∞ (fun x : ℝ => x ^ (-CoordinateAlgebra.A F₀.data.h - 1/2))
-        (Ioi 0) from fun x hx => (contDiffAt_id.rpow_const_of_ne hx.ne').contDiffWithinAt)
-      isCompact_Icc (fun x hx => hqlo.trans_le hx.1)
-    intro i p hp
-    exact ⟨(hgeom.q_range i p hp).1.le, (hgeom.q_range i p hp).2.le⟩
-  have hactual : NativeJets V
+  have hA : NativeJets V
       (fun _ p => FinalSlowBase.weight W₀ (BaseChartJets.normalizedCoordinates F₀.data.h p).2)
       (fun _ => PrimaryTargetBounds.actualTarget v₀) := by
-    apply (hplane.polynomial_smul hpower).congr
+    apply ((((leadingStress_nativeJets (ι := ι) v₀ hcone).comp (hB.clm (ContinuousLinearMap.snd ℝ ℝ SlowBorelBase.Inner)) (fun i ↦ show MapsTo (fun p => (BaseChartJets.normalizedCoordinates F₀.data.h p).2)
+          (V.carrier i) ((leadingDomain W₀ ι).carrier i) by
+          intro p hp
+          exact ⟨hgeom.x_range i p hp, abs_lt.1 (BaseChartJets.normalizedCoordinates_eta
+            F₀.data.h_pos F₀.data.h_lt_half (hgeom.time i p hp))⟩)
+        (fun i p hp => max_le (V.one_le_growth i hp) (hedge i p hp))).map MovingFrameODE.pairCLM).polynomial_smul (show PolynomialJets V.toDomain (fun _ p =>
+      (BaseChartJets.normalizedCoordinates F₀.data.h p).1 ^ (-CoordinateAlgebra.A F₀.data.h - 1/2)) by
+        apply (hB.clm (ContinuousLinearMap.fst ℝ ℝ SlowBorelBase.Inner)).compact_comp isOpen_Ioi
+          (show ContDiffOn ℝ ∞ (fun x => x ^ (-CoordinateAlgebra.A F₀.data.h - 1/2))
+            (Ioi 0) from fun x hx => (contDiffAt_id.rpow_const_of_ne hx.ne').contDiffWithinAt)
+          isCompact_Icc (fun x hx => hqlo.trans_le hx.1)
+        intro i p hp
+        exact ⟨(hgeom.q_range i p hp).1.le, (hgeom.q_range i p hp).2.le⟩)).congr
     intro i p hp
     rfl
-  refine ⟨fun i p hp => PrimaryTargetBounds.movingWeight_nonneg W₀ p, hactual.smooth, ?_⟩
+  refine ⟨fun i p hp => PrimaryTargetBounds.movingWeight_nonneg W₀ p, hA.smooth, ?_⟩
   intro m
-  obtain ⟨C, hC, q, hb⟩ := hactual.bound m
+  obtain ⟨C, hC, q, hb⟩ := hA.bound m
   refine ⟨C, hC, q, ?_⟩
   intro i p hp j hj
   rw [PrimaryTargetBounds.movingWeight_eq W₀ (hgeom.time i p hp) (hr.trans_le (hgeom.radius i p hp))]
@@ -971,18 +884,15 @@ noncomputable def preparedPrefactor (r0 : ℝ) (vr vt : TorusInverse.Plane) {N :
     ChartScales.timeCoefficient F₀.data.h (BaseChartJets.cellBand L) *
       ChartScales.slotLength r0 F₀.data.h (BaseChartJets.cellBand L)
 
-theorem preparedPrefactor_eq (r0 : ℝ) (vr vt : TorusInverse.Plane) {N : ℕ}
-    (j : Fin 2) (L : PrimaryGeometryAssembly.Index W₀ N) :
+theorem preparedPrefactor_eq r0 vr vt {N}
+    j (L : PrimaryGeometryAssembly.Index W₀ N) :
     preparedPrefactor r0 vr vt j L = PartitionedCovariance.nativePrefactor vr vt r0 * (2 * r0) := by
   unfold preparedPrefactor ChartScales.slotLength
   field_simp [(ChartScales.timeCoefficient_pos F₀.data.h (BaseChartJets.cellBand L)).ne']
 
-theorem preparedPrefactor_jets (r0 : ℝ) (vr vt : TorusInverse.Plane) (N : ℕ) (j : Fin 2) :
+theorem preparedPrefactor_jets r0 vr vt N j :
     PolynomialJets (PrimaryGeometryAssembly.domain W₀ N)
-      (fun L _ => preparedPrefactor r0 vr vt j L) := by
-  simpa only [preparedPrefactor_eq] using
-    (PolynomialJets.const_fixed (D := PrimaryGeometryAssembly.domain W₀ N)
-      (PartitionedCovariance.nativePrefactor vr vt r0 * (2 * r0)))
+      (fun L _ => preparedPrefactor r0 vr vt j L) := by simp [preparedPrefactor_eq, PolynomialJets.const_fixed]
 
 end Prepared
 
@@ -993,17 +903,6 @@ noncomputable def positionCLM : PhaseCalculus.Slow →L[ℝ] SlotColoring.Positi
     toFun := PrimaryRepresentatives.position
     map_add' := by intro x y; ext j; fin_cases j <;> rfl
     map_smul' := by intro c x; ext j; fin_cases j <;> rfl }
-
-theorem norm_positionCLM_le : ‖positionCLM‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro x
-  rw [one_mul]
-  apply (pi_norm_le_iff_of_nonneg (norm_nonneg x)).mpr
-  intro j
-  fin_cases j
-  · exact norm_fst_le x
-  · exact (norm_fst_le x.2).trans (norm_snd_le x)
-  · exact (norm_snd_le x.2).trans (norm_snd_le x)
 
 /-- All derivatives of the actual squared-partition mask have uniform
 polynomial bounds, including every grid node. -/
@@ -1020,7 +919,7 @@ theorem nativeMask_jets (U : Domain ι PhaseCalculus.Slow)
     apply NativeJets.of_order (fun _ _ _ => zero_le_one)
       (fun i => (PrimaryRepresentatives.nativeMask_smooth (band i) (grid i)).contDiffOn)
     intro m
-    obtain ⟨C, hC, hjet⟩ := SquaredPartition.slowMask_all_jet_bounds m
+    obtain ⟨C, hC, hA⟩ := SquaredPartition.slowMask_all_jet_bounds m
     refine ⟨C, hC.le, 3 * m, ?_⟩
     intro i x hx
     calc
@@ -1029,8 +928,17 @@ theorem nativeMask_jets (U : Domain ι PhaseCalculus.Slow)
         norm_jet_comp_linear isOpen_univ (SquaredPartition.slowMask_smooth _ _).contDiffOn
           positionCLM (mem_univ _) m
       _ ≤ (C * ChartScales.S (band i) ^ (3 * m)) * 1 :=
-        mul_le_mul (hjet (band i) (hband i) (grid i) (positionCLM x))
-          (pow_le_one₀ (norm_nonneg _) norm_positionCLM_le) (by positivity)
+        mul_le_mul (hA (band i) (hband i) (grid i) (positionCLM x))
+          (pow_le_one₀ (norm_nonneg _) (show ‖positionCLM‖ ≤ 1 by
+              apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+              intro x
+              rw [one_mul]
+              apply (pi_norm_le_iff_of_nonneg (norm_nonneg x)).2
+              intro j
+              fin_cases j
+              · exact norm_fst_le x
+              · exact (norm_fst_le x.2).trans (norm_snd_le x)
+              · exact (norm_snd_le x.2).trans (norm_snd_le x))) (by positivity)
           (mul_nonneg hC.le (pow_nonneg (ChartScales.S_pos (hband i)).le _))
       _ = C * V.growth i x ^ (3 * m) * 1 := by simp only [V, hscale]
   refine ⟨hb.smooth, ?_⟩
@@ -1038,7 +946,7 @@ theorem nativeMask_jets (U : Domain ι PhaseCalculus.Slow)
   obtain ⟨C, hC, p, hp⟩ := hb.bound m
   exact ⟨C, hC, p, fun i j hj x hx => by simpa only [V, mul_one] using hp i x hx j hj⟩
 
-theorem nativeMask_comp_jets (U : Domain ι D)
+theorem nativeMask_comp_jets U
     (χ : ι → D → PhaseCalculus.Slow) (hχ : PolynomialJets U χ)
     (band : ι → ℕ) (grid : ι → SlotColoring.Grid)
     (hband : ∀ i, 1 ≤ band i) (hscale : ∀ i, U.scale i = ChartScales.S (band i)) :
@@ -1053,12 +961,12 @@ theorem nativeMask_comp_jets (U : Domain ι D)
 
 /-- Off the actual label's enlarged slow cell, its mask has a zero germ.
 This is the extension fact needed before applying whole-torus copy bounds. -/
-theorem preparedMask_zero_germ {F₀ : OutgoingProfile.Profile} {W₀ : NominalProfile.Witness F₀}
-    {N : ℕ} (L : PrimaryGeometryAssembly.Index W₀ N) {p : PhaseCalculus.Slow}
+theorem preparedMask_zero_germ {F₀} {W₀ : NominalProfile.Witness F₀}
+    {N} L {p : PhaseCalculus.Slow}
     (hT : 0 < p.2.2) (hout : p ∉ (PrimaryGeometryAssembly.domain W₀ N).carrier L) :
     PrimaryRepresentatives.nativeMask (PrimaryGeometryAssembly.label W₀ L).1
       (PrimaryGeometryAssembly.label W₀ L).2 =ᶠ[𝓝 p] fun _ => 0 := by
-  apply notMem_tsupport_iff_eventuallyEq.mp
+  apply notMem_tsupport_iff_eventuallyEq.1
   intro hs
   apply hout
   exact PrimaryGeometryAssembly.cellDomain_support L ⟨hs, hT⟩
@@ -1073,7 +981,7 @@ noncomputable def signDomain (V : JetDomain ι D) : JetDomain (Fin 2 × ι) D wh
   growth i := V.growth i.2
   scale_le_growth i := V.scale_le_growth i.2
 
-theorem NativeJets.both_signs {V : JetDomain ι D}
+theorem NativeJets.both_signs {V}
     {w : Fin 2 → ι → D → ℝ} {f : Fin 2 → ι → D → E}
     (hf : ∀ j, NativeJets V (w j) (f j)) :
     NativeJets (signDomain V) (fun i => w i.1 i.2) (fun i => f i.1 i.2) := by

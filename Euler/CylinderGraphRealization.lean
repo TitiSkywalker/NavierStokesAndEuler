@@ -28,13 +28,13 @@ open scoped ContDiff Topology
 
 variable (P : ℝ) [Fact (0 < P)]
 
-theorem norm_sq_of_ae {X : Type*} [MeasurableSpace X]
-    (μ : Measure X) (u : Lp Vector3 2 μ) (f : X → Vector3)
+theorem norm_sq_of_ae {X} [MeasurableSpace X]
+    μ (u : Lp Vector3 2 μ) f
     (hu : (u : X → Vector3) =ᵐ[μ] f) :
     ‖u‖^2 = ∫ x, ‖f x‖^2 ∂μ := by
   rw [norm_sq_eq_integral]
   exact integral_congr_ae (hu.mono (fun _ hx =>
-    congrArg (fun z : Vector3 => ‖z‖^2) hx))
+    congrArg (fun z => ‖z‖^2) hx))
 
 variable (f : LiftDomain P → Vector3)
   (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift P f x))

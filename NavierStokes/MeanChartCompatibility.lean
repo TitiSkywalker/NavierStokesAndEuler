@@ -28,6 +28,7 @@ public import Init.Prelude
 public import Init.PropLemmas
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -49,13 +50,13 @@ open scoped Topology ContDiff BigOperators Interval
 
 section RadialScale
 
-theorem cutoff_scale {l : ℝ} (hl : l ≠ 0) (a b x : ℝ) :
+theorem cutoff_scale {l} (hl : l ≠ 0) a b x :
     TransportPrimitive.cutoff (l * a) (l * b) (l * x) = TransportPrimitive.cutoff a b x := by
   unfold TransportPrimitive.cutoff
   congr 1
   rw [← mul_sub, ← mul_sub, mul_div_mul_left _ _ hl]
 
-theorem interiorCutoff_scale {l : ℝ} (hl : l ≠ 0) (a b x : ℝ) :
+theorem interiorCutoff_scale {l} (hl : l ≠ 0) a b x :
     TransportPrimitive.interiorCutoff (l * a) (l * b) (l * x) =
       TransportPrimitive.interiorCutoff a b x := by
   unfold TransportPrimitive.interiorCutoff
@@ -63,45 +64,32 @@ theorem interiorCutoff_scale {l : ℝ} (hl : l ≠ 0) (a b x : ℝ) :
     show (l * a + 2 * (l * b)) / 3 = l * ((a + 2 * b) / 3) by ring]
   exact cutoff_scale hl _ _ _
 
-theorem interiorCutoff_power_scale {l a b x : ℝ} (hl : 0 < l)
+theorem interiorCutoff_power_scale {l a b x} (hl : 0 < l)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hx : 0 ≤ x) (d : ℝ) :
     TransportPrimitive.interiorCutoff ((l * a) ^ d) ((l * b) ^ d) ((l * x) ^ d) =
       TransportPrimitive.interiorCutoff (a ^ d) (b ^ d) (x ^ d) := by
-  rw [Real.mul_rpow hl.le ha, Real.mul_rpow hl.le hb, Real.mul_rpow hl.le hx]
-  exact interiorCutoff_scale (Real.rpow_pos_of_pos hl d).ne' _ _ _
+  rw [mul_rpow hl.le ha, mul_rpow hl.le hb, mul_rpow hl.le hx]
+  exact interiorCutoff_scale (rpow_pos_of_pos hl d).ne' _ _ _
 
-theorem meanBump_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) (x : ℝ) :
+theorem meanBump_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) x :
     PressureStream.meanBump (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) (l * x) =
-      PressureStream.meanBump a b hab x := by
-  rw [ContDiffBump.apply, ContDiffBump.apply]
-  dsimp only [PressureStream.meanBump]
-  rw [show l * b - l * a = l * (b - a) by ring,
-    show (l * a + l * b) / 2 = l * ((a + b) / 2) by ring]
-  have hba : b - a ≠ 0 := (sub_pos.mpr hab).ne'
-  congr 1
-  · field_simp [hl.ne', hba]
-  · simp only [smul_eq_mul]
-    rw [← mul_sub]
-    field_simp [hl.ne', hba]
+      PressureStream.meanBump a b hab x := by grind [ContDiffBump.apply, PressureStream.meanBump, hl.ne', smul_eq_mul, ← mul_sub, sub_pos]
 
 theorem meanBump_integral_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) :
     (∫ x, PressureStream.meanBump (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) x) =
       l * ∫ x, PressureStream.meanBump a b hab x := by
-  have he (x : ℝ) :
-      PressureStream.meanBump (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) x =
-        PressureStream.meanBump a b hab (x / l) := by
-    simpa only [mul_div_cancel₀ _ hl.ne'] using meanBump_scale hl hab (x / l)
-  simp_rw [he]
+  simp_rw [(fun x ↦ show PressureStream.meanBump (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) x =
+        PressureStream.meanBump a b hab (x / l) by simpa [mul_div_cancel₀ _ hl.ne'] using meanBump_scale hl hab (x / l))]
   simpa using MeanRankUpdate.integral_scaled hl 1 (PressureStream.meanBump a b hab)
 
 /-- The density transforms with the inverse radial length. -/
-theorem rho_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) (x : ℝ) :
+theorem rho_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) x :
     PressureStream.rho (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) (l * x) =
       l⁻¹ * PressureStream.rho a b hab x := by
   unfold PressureStream.rho
   rw [ContDiffBump.normed_def, ContDiffBump.normed_def, meanBump_scale hl hab,
     meanBump_integral_scale hl hab]
-  simp only [div_eq_mul_inv]
+  simp [div_eq_mul_inv]
   ring
 
 end RadialScale
@@ -114,69 +102,66 @@ variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def chartLinear (l : ℝ) (C : E →L[ℝ] F) : ℝ × E →L[ℝ] ℝ × F :=
   (l • ContinuousLinearMap.id ℝ ℝ).prodMap C
 
-@[simp] theorem chartLinear_apply (l : ℝ) (C : E →L[ℝ] F) (z : ℝ × E) :
+@[simp] theorem chartLinear_apply l (C : E →L[ℝ] F) z :
     chartLinear l C z = (l * z.1, C z.2) := rfl
 
 noncomputable def pull (l : ℝ) (C : E →L[ℝ] F) (u : ℝ) (f : ℝ × F → ℝ) (z : ℝ × E) : ℝ :=
   u * f (chartLinear l C z)
 
-theorem pull_smooth (l : ℝ) (C : E →L[ℝ] F) (u : ℝ) {f : ℝ × F → ℝ}
+theorem pull_smooth l (C : E →L[ℝ] F) u {f}
     (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (pull l C u f) :=
   contDiff_const.mul (hf.comp (chartLinear l C).contDiff)
 
-theorem pull_supported {l a b : ℝ} (hl : 0 < l) (C : E →L[ℝ] F) (u : ℝ)
-    {f : ℝ × F → ℝ} (hs : RadialAlias.RadiallySupported (l * a) (l * b) f) :
+theorem pull_supported {l a b} (hl : 0 < l) (C : E →L[ℝ] F) u
+    {f} (hs : RadialAlias.RadiallySupported (l * a) (l * b) f) :
     RadialAlias.RadiallySupported a b (pull l C u f) := by
   intro z hz
-  have hne : f (chartLinear l C z) ≠ 0 := by
-    intro he
-    apply hz
-    change u * f (chartLinear l C z) = 0
-    rw [he, mul_zero]
-  have hp := hs hne
+  have hp := hs (show f (chartLinear l C z) ≠ 0 by
+      intro he
+      apply hz
+      change u * f (chartLinear l C z) = 0
+      rw [he, mul_zero])
   change l * a ≤ l * z.1 ∧ l * z.1 ≤ l * b at hp
-  exact ⟨(mul_le_mul_iff_right₀ hl).mp hp.1, (mul_le_mul_iff_right₀ hl).mp hp.2⟩
+  exact ⟨(mul_le_mul_iff_right₀ hl).1 hp.1, (mul_le_mul_iff_right₀ hl).1 hp.2⟩
 
-theorem shifted_chart {l : ℝ} (hl : 0 < l) (C : E →L[ℝ] F)
-    (d M N : ℝ) (v : E) (w : F)
+theorem shifted_chart {l} (hl : 0 < l) (C : E →L[ℝ] F)
+    (d M N : ℝ) v w
     (hshift : M • C v = (N * l ^ d) • w)
-    {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) (Y : E) :
+    {r s} (hr : 0 ≤ r) (hs : 0 ≤ s) Y :
     C (Y + (M * (s ^ d - r ^ d)) • v) =
       C Y + (N * ((l * s) ^ d - (l * r) ^ d)) • w := by
-  rw [map_add, map_smul]
+  simp only [map_add, map_smul]
   calc
     _ = C Y + (s ^ d - r ^ d) • (M • C v) := by
       rw [smul_smul]
       congr 2
       ring
     _ = _ := by
-      rw [hshift, smul_smul, Real.mul_rpow hl.le hs, Real.mul_rpow hl.le hr]
+      rw [hshift, smul_smul, mul_rpow hl.le hs, mul_rpow hl.le hr]
       congr 2
       ring
 
-theorem shifted_integral_scale {l a t r : ℝ} (hl : 0 < l) (ha : 0 ≤ a)
-    (hat : a ≤ t) (hr : 0 ≤ r) (C : E →L[ℝ] F)
-    (d M N u : ℝ) (v : E) (w : F) (f : ℝ × F → ℝ) (Y : E)
+theorem shifted_integral_scale {l a t r} (hl : 0 < l) (ha : 0 ≤ a)
+    (hat : a ≤ t) (hr : 0 ≤ r) C
+    (d M N u : ℝ) v w (f : ℝ × F → ℝ) (Y : E)
     (hshift : M • C v = (N * l ^ d) • w) :
     (∫ s in a..t, pull l C u f (s, Y + (M * (s ^ d - r ^ d)) • v)) =
       (u / l) * ∫ x in (l * a)..(l * t),
         f (x, C Y + (N * (x ^ d - (l * r) ^ d)) • w) := by
-  have he : (∫ s in a..t, pull l C u f (s, Y + (M * (s ^ d - r ^ d)) • v)) =
-      ∫ s in a..t, u * f (l * s, C Y + (N * ((l * s) ^ d - (l * r) ^ d)) • w) := by
-    apply intervalIntegral.integral_congr
-    intro s hs
-    have hsa : a ≤ s := (show s ∈ Icc a t by simpa only [uIcc_of_le hat] using hs).1
-    simp only [pull, chartLinear_apply]
-    rw [shifted_chart hl C d M N v w hshift hr (ha.trans hsa) Y]
-  rw [he, intervalIntegral.integral_const_mul,
+  rw [(show (∫ s in a..t, pull l C u f (s, Y + (M * (s ^ d - r ^ d)) • v)) =
+      ∫ s in a..t, u * f (l * s, C Y + (N * ((l * s) ^ d - (l * r) ^ d)) • w) by
+      apply intervalIntegral.integral_congr
+      intro s hs
+      simp only [pull, chartLinear_apply]
+      rw [shifted_chart hl C d M N v w hshift hr (ha.trans ((show s ∈ Icc a t by simpa only [uIcc_of_le hat] using hs).1 : a ≤ s)) Y]), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_mul_left
       (fun x => f (x, C Y + (N * (x ^ d - (l * r) ^ d)) • w)) hl.ne']
   simp only [smul_eq_mul, div_eq_mul_inv, mul_assoc]
 
 /-- Scaling of the actual compact radial integral, with transformed
 endpoints and the exact transformed transport direction. -/
-theorem physicalCompact_pull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
-    (hab : a < b) (hd : 0 < d) (C : E →L[ℝ] F) (M N u : ℝ) (v : E) (w : F)
+theorem physicalCompact_pull {l a b d} (hl : 0 < l) (ha : 0 < a)
+    (hab : a < b) (hd : 0 < d) C M N u v w
     (hshift : M • C v = (N * l ^ d) • w) {f : ℝ × F → ℝ}
     (hf : ContDiff ℝ ∞ f) (hs : RadialAlias.RadiallySupported (l * a) (l * b) f)
     (z : ℝ × E) :
@@ -185,10 +170,10 @@ theorem physicalCompact_pull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
   have hp := pull_smooth l C u hf
   have hsp := pull_supported hl C u hs
   have hla : 0 < l * a := mul_pos hl ha
-  have hlab : l * a < l * b := mul_lt_mul_of_pos_left hab hl
+  have hA : l * a < l * b := mul_lt_mul_of_pos_left hab hl
   by_cases hz : a ≤ z.1
   · rw [RadialPullback.physicalCompact_eq_radialIntegral ha hab hd hp hsp M v z hz,
-      RadialPullback.physicalCompact_eq_radialIntegral hla hlab hd hf hs N w
+      RadialPullback.physicalCompact_eq_radialIntegral hla hA hd hf hs N w
         (chartLinear l C z) (mul_le_mul_of_nonneg_left hz hl.le)]
     simp only [chartLinear_apply]
     rw [shifted_integral_scale hl ha.le hz (ha.le.trans hz) C d M N u v w f z.2 hshift,
@@ -197,27 +182,15 @@ theorem physicalCompact_pull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
     simp only [smul_eq_mul]
     ring
   · have hz' : z.1 < a := lt_of_not_ge hz
-    have hleft : RadialPullback.physicalCompact d a b M v (pull l C u f) z = 0 := by
-      by_contra hn
-      exact hz (RadialPullback.physicalCompact_supported ha hab hd hp hsp M v hn).1
-    have hright : RadialPullback.physicalCompact d (l * a) (l * b) N w f (chartLinear l C z) = 0 := by
-      by_contra hn
-      have ht := (RadialPullback.physicalCompact_supported hla hlab hd hf hs N w hn).1
-      exact (not_le_of_gt (mul_lt_mul_of_pos_left hz' hl)) ht
-    rw [hleft, hright, mul_zero]
-
-theorem weightedSource_pull {l : ℝ} (hl : l ≠ 0) (C : E →L[ℝ] F)
-    (u : ℝ) (f : ℝ × F → ℝ) :
-    PressureStream.weightedSource (pull l C u f) =
-      pull l C (u / l) (PressureStream.weightedSource f) := by
-  funext z
-  change z.1 * (u * f (chartLinear l C z)) =
-    (u / l) * ((l * z.1) * f (chartLinear l C z))
-  field_simp
+    rw [(show RadialPullback.physicalCompact d a b M v (pull l C u f) z = 0 by
+        by_contra hn
+        exact hz (RadialPullback.physicalCompact_supported ha hab hd hp hsp M v hn).1), (show RadialPullback.physicalCompact d (l * a) (l * b) N w f (chartLinear l C z) = 0 by
+        by_contra hn
+        exact (not_le_of_gt (mul_lt_mul_of_pos_left hz' hl)) ((RadialPullback.physicalCompact_supported hla hA hd hf hs N w hn).1)), mul_zero]
 
 /-- The stream potential has one less velocity length factor. -/
-theorem streamPotential_pull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
-    (hab : a < b) (hd : 0 < d) (C : E →L[ℝ] F) (M N u : ℝ) (v : E) (w : F)
+theorem streamPotential_pull {l a b d} (hl : 0 < l) (ha : 0 < a)
+    (hab : a < b) (hd : 0 < d) C M N u (v : E) w
     (hshift : M • C v = (N * l ^ d) • w) {f : ℝ × F → ℝ}
     (hf : ContDiff ℝ ∞ f) (hs : RadialAlias.RadiallySupported (l * a) (l * b) f) :
     PressureStream.streamPotential d a b M v (pull l C u f) =
@@ -225,59 +198,60 @@ theorem streamPotential_pull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
   funext z
   change RadialPullback.physicalCompact d a b M v
       (PressureStream.weightedSource (pull l C u f)) z / z.1 = _
-  rw [weightedSource_pull hl.ne', physicalCompact_pull hl ha hab hd C M N (u / l) v w hshift
+  rw [(fun {l : ℝ} (hl : l ≠ 0) C
+      u f ↦ show PressureStream.weightedSource (pull l C u f) =
+        pull l C (u / l) (PressureStream.weightedSource f) by
+      funext z
+      change z.1 * (u * f (chartLinear l C z)) =
+        (u / l) * ((l * z.1) * f (chartLinear l C z))
+      field_simp) hl.ne', physicalCompact_pull hl ha hab hd C M N (u / l) v w hshift
     (PressureStream.weightedSource_contDiff hf) (PressureStream.weightedSource_supported hs)]
   change (u / l / l * RadialPullback.physicalCompact d (l * a) (l * b) N w
     (PressureStream.weightedSource f) (chartLinear l C z)) / z.1 =
       (u / l) * (RadialPullback.physicalCompact d (l * a) (l * b) N w
         (PressureStream.weightedSource f) (chartLinear l C z) / (l * z.1))
-  simp only [div_eq_mul_inv]
+  simp [div_eq_mul_inv]
   ring
 
-theorem fderiv_pull_apply (l : ℝ) (C : E →L[ℝ] F) (u : ℝ) {f : ℝ × F → ℝ}
-    {z : ℝ × E} (hf : DifferentiableAt ℝ f (chartLinear l C z)) (v : ℝ × E) :
-    fderiv ℝ (pull l C u f) z v = u * fderiv ℝ f (chartLinear l C z) (chartLinear l C v) := by
-  have hd := (hf.hasFDerivAt.comp z (chartLinear l C).hasFDerivAt).const_mul u
-  simp only [Function.comp_def] at hd
-  rw [show pull l C u f = fun x => u * f (chartLinear l C x) from rfl, hd.fderiv]
-  rfl
-
-theorem graphDr_pull (l : ℝ) (C : E →L[ℝ] F) (u : ℝ)
-    (knew kold : ℝ → ℝ) (v : E) (w : F) {f : ℝ × F → ℝ} {z : ℝ × E}
+theorem graphDr_pull l C u
+    knew kold v w {f : ℝ × F → ℝ} {z : ℝ × E}
     (hf : DifferentiableAt ℝ f (chartLinear l C z))
     (hvector : C (knew z.1 • v) = l • (kold (l * z.1) • w)) :
     PressureStream.graphDr knew v (pull l C u f) z =
       (u * l) * PressureStream.graphDr kold w f (chartLinear l C z) := by
-  rw [PressureStream.graphDr, fderiv_pull_apply l C u hf]
-  have he : chartLinear l C (PressureStream.radialVector knew v z) =
-      l • PressureStream.radialVector kold w (chartLinear l C z) := by
-    apply Prod.ext
-    · simp [chartLinear_apply, PressureStream.radialVector]
-    · exact hvector
-  rw [he, map_smul]
+  rw [PressureStream.graphDr, (fun l C u {f : ℝ × F → ℝ}
+      {z : ℝ × E} (hf : DifferentiableAt ℝ f (chartLinear l C z)) v ↦ show fderiv ℝ (pull l C u f) z v = u * fderiv ℝ f (chartLinear l C z) (chartLinear l C v) by
+      have hd := (hf.hasFDerivAt.comp z (chartLinear l C).hasFDerivAt).const_mul u
+      simp only [comp_def] at hd
+      rw [show pull l C u f = fun x => u * f (chartLinear l C x) from rfl, hd.fderiv]
+      rfl) l C u hf]
+  rw [(show chartLinear l C (PressureStream.radialVector knew v z) =
+      l • PressureStream.radialVector kold w (chartLinear l C z) by
+      apply Prod.ext
+      · simp [chartLinear_apply, PressureStream.radialVector]
+      · exact hvector), map_smul]
   simp only [smul_eq_mul, PressureStream.graphDr]
   ring
 
-theorem physicalSpeed_vector {l R : ℝ} (hl : 0 < l) (hR : 0 ≤ R)
-    (C : E →L[ℝ] F) (d M N : ℝ) (v : E) (w : F)
+theorem physicalSpeed_vector {l R} (hl : 0 < l) (hR : 0 ≤ R)
+    (C : E →L[ℝ] F) d M N v w
     (hshift : M • C v = (N * l ^ d) • w) :
     C (PressureStream.physicalSpeed d M R • v) =
       l • (PressureStream.physicalSpeed d N (l * R) • w) := by
-  have hpow : l * l ^ (d - 1) = l ^ d := by
-    conv_lhs => lhs; rw [← Real.rpow_one l]
-    rw [← Real.rpow_add hl]
-    congr 1
-    ring
   calc
     _ = (d * R ^ (d - 1)) • (M • C v) := by
-      simp only [PressureStream.physicalSpeed, RadialPullback.radialJacobian, map_smul, smul_smul]
+      simp [PressureStream.physicalSpeed, RadialPullback.radialJacobian, map_smul, smul_smul]
     _ = (d * R ^ (d - 1)) • ((N * l ^ d) • w) := by rw [hshift]
     _ = _ := by
-      simp only [PressureStream.physicalSpeed, RadialPullback.radialJacobian, smul_smul,
-        Real.mul_rpow hl.le hR]
+      simp [PressureStream.physicalSpeed, RadialPullback.radialJacobian, smul_smul,
+        mul_rpow hl.le hR]
       congr 1
       rw [show l * (d * (l ^ (d - 1) * R ^ (d - 1)) * N) =
-        d * R ^ (d - 1) * N * (l * l ^ (d - 1)) by ring, hpow]
+        d * R ^ (d - 1) * N * (l * l ^ (d - 1)) by ring, (show l * l ^ (d - 1) = l ^ d by
+            conv_lhs => lhs; rw [← rpow_one l]
+            rw [← rpow_add hl]
+            congr 1
+            ring)]
       ring
 
 end Pullback
@@ -297,42 +271,40 @@ noncomputable def coverPull (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
     (f : PressureStream.Lift T → ℝ) : PressureStream.Lift S → ℝ :=
   pull l (P.prodMap (TemporalMeanUpdate.coverMap k)) u f
 
-theorem coverPull_eq (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
-    (f : PressureStream.Lift T → ℝ) :
+theorem coverPull_eq l (P : S →L[ℝ] T) k u
+    f :
     coverPull l P k u f = TemporalMeanUpdate.pullbackCover k (parameterPull l P u f) := rfl
 
-theorem parameterPull_smooth (l : ℝ) (P : S →L[ℝ] T) (u : ℝ)
-    {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f) :
+theorem parameterPull_smooth l (P : S →L[ℝ] T) u
+    {f} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (parameterPull l P u f) := pull_smooth _ _ _ hf
 
-theorem parameterPull_periodic (l : ℝ) (P : S →L[ℝ] T) (u : ℝ)
-    {f : PressureStream.Lift T → ℝ} (hp : PressureStream.TorusPeriodicLift f) :
+theorem parameterPull_periodic l (P : S →L[ℝ] T) u
+    {f} (hp : PressureStream.TorusPeriodicLift f) :
     PressureStream.TorusPeriodicLift (parameterPull l P u f) := by
   intro r s Y k
   change u * f (l * r, (P s, Y + ((k.1 : ℝ), (k.2 : ℝ)))) = u * f (l * r, (P s, Y))
-  exact congrArg (fun q : ℝ => u * q) (hp (l * r) (P s) Y k)
+  exact congrArg (fun q => u * q) (hp (l * r) (P s) Y k)
 
-theorem coverPull_smooth (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
-    {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f) :
+theorem coverPull_smooth l (P : S →L[ℝ] T) k u
+    {f} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (coverPull l P k u f) := pull_smooth _ _ _ hf
 
-theorem torusAverage_parameterPull (l : ℝ) (P : S →L[ℝ] T) (u : ℝ)
+theorem torusAverage_parameterPull l P u
     (f : PressureStream.Lift T → ℝ) (p : ℝ × S) :
     PressureStream.torusAverage (parameterPull l P u f) p =
       u * PressureStream.torusAverage f (l * p.1, P p.2) := by
   change (∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, u * f (l * p.1, (P p.2, (x, y)))) =
     u * (∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, f (l * p.1, (P p.2, (x, y))))
-  simp only [intervalIntegral.integral_const_mul]
+  simp [intervalIntegral.integral_const_mul]
 
-theorem torusAverage_coverPull (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
+theorem torusAverage_coverPull l P k u
     {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
     (hp : PressureStream.TorusPeriodicLift f) (p : ℝ × S) :
     PressureStream.torusAverage (coverPull l P k u f) p =
-      u * PressureStream.torusAverage f (l * p.1, P p.2) := by
-  rw [coverPull_eq, TemporalMeanUpdate.torusAverage_pullbackCover k
-    (parameterPull_smooth l P u hf) (parameterPull_periodic l P u hp), torusAverage_parameterPull]
+      u * PressureStream.torusAverage f (l * p.1, P p.2) := by grind [coverPull_eq, torusAverage_parameterPull, TemporalMeanUpdate.torusAverage_pullbackCover, parameterPull_smooth, parameterPull_periodic]
 
-theorem pressureMass_coverPull {l : ℝ} (hl : 0 < l) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
+theorem pressureMass_coverPull {l} (hl : 0 < l) P k u
     {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
     (hp : PressureStream.TorusPeriodicLift f) (s : S) :
     PressureStream.pressureMass (coverPull l P k u f) s =
@@ -341,11 +313,11 @@ theorem pressureMass_coverPull {l : ℝ} (hl : 0 < l) (P : S →L[ℝ] T) (k : �
   simp_rw [torusAverage_coverPull l P k u hf hp]
   rw [integral_const_mul, Measure.integral_comp_mul_left
     (fun r => PressureStream.torusAverage f (r, P s)) l,
-    abs_of_pos (inv_pos.mpr hl)]
-  simp only [smul_eq_mul, div_eq_mul_inv, mul_assoc]
+    abs_of_pos (inv_pos.2 hl)]
+  simp [smul_eq_mul, div_eq_mul_inv, mul_assoc]
 
-theorem pressureSource_coverPull {l a b : ℝ} (hl : 0 < l) (hab : a < b)
-    (P : S →L[ℝ] T) (k : ℕ) (u : ℝ) {f : PressureStream.Lift T → ℝ}
+theorem pressureSource_coverPull {l a b : ℝ} (hl : 0 < l) hab
+    (P : S →L[ℝ] T) k u {f}
     (hf : ContDiff ℝ ∞ f) (hp : PressureStream.TorusPeriodicLift f) :
     PressureStream.pressureSource a b hab (coverPull l P k u f) =
       coverPull l P k u (PressureStream.pressureSource (l * a) (l * b)
@@ -357,11 +329,11 @@ theorem pressureSource_coverPull {l a b : ℝ} (hl : 0 < l) (hab : a < b)
       PressureStream.rho (l * a) (l * b) (mul_lt_mul_of_pos_left hab hl) (l * z.1) *
         PressureStream.pressureMass f (P z.2.1))
   rw [pressureMass_coverPull hl P k u hf hp, rho_scale hl hab]
-  simp only [div_eq_mul_inv]
+  simp [div_eq_mul_inv]
   ring
 
-theorem centered_coverPull (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
-    {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem centered_coverPull l (P : S →L[ℝ] T) k u
+    {f} (hf : ContDiff ℝ ∞ f)
     (hp : PressureStream.TorusPeriodicLift f) :
     TemporalMeanUpdate.centered (coverPull l P k u f) =
       coverPull l P k u (TemporalMeanUpdate.centered f) := by
@@ -375,70 +347,59 @@ theorem centered_coverPull (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
 
 /-- Naturality of the actual pressure formula, including its normalized
 mass correction and compactification, on a common covering. -/
-theorem meanPressure_coverPull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
-    (hab : a < b) (hd : 0 < d) (P : S →L[ℝ] T) (k : ℕ) (M N u : ℝ)
-    (v w : Plane) (hshift : M • TemporalMeanUpdate.coverMap k v = (N * l ^ d) • w)
+theorem meanPressure_coverPull {l a b d} (hl : 0 < l) (ha : 0 < a)
+    hab (hd : 0 < d) P k M N u
+    v w (hshift : M • TemporalMeanUpdate.coverMap k v = (N * l ^ d) • w)
     {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
     (hp : PressureStream.TorusPeriodicLift f)
     (hs : RadialAlias.RadiallySupported (l * a) (l * b) f) (z : PressureStream.Lift S) :
     PressureStream.meanPressure d a b M hab v (coverPull l P k u f) z =
       coverPull l P k (u / l)
         (PressureStream.meanPressure d (l * a) (l * b) N (mul_lt_mul_of_pos_left hab hl) w f) z := by
-  have hvector : M • (P.prodMap (TemporalMeanUpdate.coverMap k)) ((0 : S), v) =
-      (N * l ^ d) • ((0 : T), w) := by
-    apply Prod.ext
-    · simp
-    · exact hshift
   unfold PressureStream.meanPressure
   rw [pressureSource_coverPull hl hab P k u hf hp]
-  exact physicalCompact_pull hl ha hab hd _ M N u _ _ hvector
+  exact physicalCompact_pull hl ha hab hd _ M N u _ _ (show M • (P.prodMap (TemporalMeanUpdate.coverMap k)) ((0 : S), v) =
+      (N * l ^ d) • ((0 : T), w) by
+      apply Prod.ext
+      · simp
+      · exact hshift)
     (PressureStream.pressureSource_contDiff (mul_lt_mul_of_pos_left hab hl) hf hs)
     (PressureStream.pressureSource_supported (mul_lt_mul_of_pos_left hab hl) hs) z
 
-theorem absoluteInverse_const_mul (c : ℂ) (f : Plane → ℂ) (Y : Plane) :
-    TemporalMeanUpdate.absoluteInverse (fun z => c * f z) Y =
-      c * TemporalMeanUpdate.absoluteInverse f Y := by
-  unfold TemporalMeanUpdate.absoluteInverse TorusInverse.directionalInverse TorusInverse.series
-  simp only [TorusInverse.inverseCoeff, TemporalMeanUpdate.coefficient_const_mul]
-  rw [← tsum_mul_left]
-  apply tsum_congr
-  intro k
-  ring
-
-theorem temporalInverse_parameterPull (l : ℝ) (P : S →L[ℝ] T) (u : ℝ)
-    (f : PressureStream.Lift T → ℝ) (z : PressureStream.Lift S) :
-    TemporalMeanUpdate.temporalInverse (parameterPull l P u f) z =
-      parameterPull l P u (TemporalMeanUpdate.temporalInverse f) z := by
-  change (TemporalMeanUpdate.absoluteInverse
-    (fun Y => Complex.ofReal (u * f (l * z.1, (P z.2.1, Y)))) z.2.2).re =
-      u * (TemporalMeanUpdate.absoluteInverse
-        (fun Y => (f (l * z.1, (P z.2.1, Y)) : ℂ)) z.2.2).re
-  simp_rw [Complex.ofReal_mul]
-  rw [absoluteInverse_const_mul]
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-
-theorem temporalInverse_coverPull (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
-    {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hp : PressureStream.TorusPeriodicLift f)
-    (hm : ∀ p, PressureStream.torusAverage f p = 0) (z : PressureStream.Lift S) :
-    TemporalMeanUpdate.temporalInverse (coverPull l P k u f) z =
-      (ChartScales.Tg ^ k)⁻¹ * coverPull l P k u (TemporalMeanUpdate.temporalInverse f) z := by
-  have hmean : ∀ p, PressureStream.torusAverage (parameterPull l P u f) p = 0 := by
-    intro p
-    rw [torusAverage_parameterPull, hm, mul_zero]
-  have he := TemporalMeanUpdate.temporalInverse_coverMap
-    (parameterPull_smooth l P u hf) (parameterPull_periodic l P u hp) hmean k z
-  rw [temporalInverse_parameterPull] at he
-  exact he
-
-theorem temporalInverse_centered_coverPull (l : ℝ) (P : S →L[ℝ] T) (k : ℕ) (u : ℝ)
+theorem temporalInverse_centered_coverPull l P k u
     {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
     (hp : PressureStream.TorusPeriodicLift f) (z : PressureStream.Lift S) :
     TemporalMeanUpdate.temporalInverse (TemporalMeanUpdate.centered (coverPull l P k u f)) z =
       (ChartScales.Tg ^ k)⁻¹ * coverPull l P k u
         (TemporalMeanUpdate.temporalInverse (TemporalMeanUpdate.centered f)) z := by
   rw [centered_coverPull l P k u hf hp]
-  exact temporalInverse_coverPull l P k u (TemporalMeanUpdate.centered_smooth hf)
+  exact (fun l P k u
+      {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
+      (hp : PressureStream.TorusPeriodicLift f)
+      (hm : ∀ p, PressureStream.torusAverage f p = 0) z ↦ show TemporalMeanUpdate.temporalInverse (coverPull l P k u f) z =
+        (ChartScales.Tg ^ k)⁻¹ * coverPull l P k u (TemporalMeanUpdate.temporalInverse f) z by
+      have he := TemporalMeanUpdate.temporalInverse_coverMap
+        (parameterPull_smooth l P u hf) (parameterPull_periodic l P u hp) (show ∀ p, PressureStream.torusAverage (parameterPull l P u f) p = 0 by
+            intro p
+            rw [torusAverage_parameterPull, hm, mul_zero]) k z
+      rw [(fun l P u
+          f z ↦ show TemporalMeanUpdate.temporalInverse (parameterPull l P u f) z =
+            parameterPull l P u (TemporalMeanUpdate.temporalInverse f) z by
+          change (TemporalMeanUpdate.absoluteInverse
+            (fun Y => Complex.ofReal (u * f (l * z.1, (P z.2.1, Y)))) z.2.2).re =
+              u * (TemporalMeanUpdate.absoluteInverse
+                (fun Y => (f (l * z.1, (P z.2.1, Y)) : ℂ)) z.2.2).re
+          simp_rw [Complex.ofReal_mul]
+          rw [(fun c f Y ↦ show TemporalMeanUpdate.absoluteInverse (c * f ·) Y =
+                c * TemporalMeanUpdate.absoluteInverse f Y by
+              unfold TemporalMeanUpdate.absoluteInverse directionalInverse series
+              simp [inverseCoeff, TemporalMeanUpdate.coefficient_const_mul]
+              rw [← tsum_mul_left]
+              apply tsum_congr
+              intro k
+              ring)]
+          simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero])] at he
+      exact he) l P k u (TemporalMeanUpdate.centered_smooth hf)
     (TemporalMeanUpdate.centered_periodic hp) (TemporalMeanUpdate.centered_zeroMean hf) z
 
 /-- The common-index form of the actual temporal update. A common index
@@ -452,33 +413,32 @@ end TorusPullback
 
 section RankScaling
 
-theorem normalizeDebt_scale {l u ell U : ℝ} (hl : l ≠ 0) (hu : u ≠ 0)
-    (hell : ell ≠ 0) (hU : U ≠ 0) (d : MeanRankUpdate.Debt) :
+theorem normalizeDebt_scale {l u ell U} (hl : l ≠ 0) (hu : u ≠ 0)
+    (hell : ell ≠ 0) (hU : U ≠ 0) d :
     MeanRankUpdate.normalizeDebt (l * ell) (u * U) (MeanRankUpdate.scaleDebt l u d) =
       MeanRankUpdate.normalizeDebt ell U d := by
   ext i
-  fin_cases i <;> simp [MeanRankUpdate.normalizeDebt, MeanRankUpdate.scaleDebt] <;>
-    field_simp [hl, hu, hell, hU]
+  fin_cases i <;> simp [MeanRankUpdate.normalizeDebt, MeanRankUpdate.scaleDebt] <;> field_simp [hl, hu, hell, hU]
 
 /-- Naturality of the constructed five-row inverse, not just of its rows. -/
-theorem rankAngular_scale {l u ell U : ℝ} (hl : l ≠ 0) (hu : u ≠ 0)
-    (hell : ell ≠ 0) (hU : U ≠ 0) (lam C a b : ℝ) (d : MeanRankUpdate.Debt) (r : ℝ) :
+theorem rankAngular_scale {l u ell U} (hl : l ≠ 0) (hu : u ≠ 0)
+    (hell : ell ≠ 0) (hU : U ≠ 0) lam C a b d r :
     MeanRankUpdate.angularIncrement lam C a b (l * ell) (u * U)
       (MeanRankUpdate.scaleDebt l u d) (l * r) =
         u * MeanRankUpdate.angularIncrement lam C a b ell U d r := by
   unfold MeanRankUpdate.angularIncrement
   rw [normalizeDebt_scale hl hu hell hU]
-  simp only [MeanRankUpdate.scaleField, mul_div_mul_left _ _ hl]
+  simp [MeanRankUpdate.scaleField, mul_div_mul_left _ _ hl]
   ring
 
-theorem rankDesiredAxial_scale {l u ell U : ℝ} (hl : l ≠ 0) (hu : u ≠ 0)
-    (hell : ell ≠ 0) (hU : U ≠ 0) (lam C a b : ℝ) (d : MeanRankUpdate.Debt) (r : ℝ) :
+theorem rankDesiredAxial_scale {l u ell U} (hl : l ≠ 0) (hu : u ≠ 0)
+    (hell : ell ≠ 0) (hU : U ≠ 0) lam C a b d r :
     MeanRankUpdate.desiredAxialIncrement lam C a b (l * ell) (u * U)
       (MeanRankUpdate.scaleDebt l u d) (l * r) =
         u * MeanRankUpdate.desiredAxialIncrement lam C a b ell U d r := by
   unfold MeanRankUpdate.desiredAxialIncrement
   rw [normalizeDebt_scale hl hu hell hU]
-  simp only [MeanRankUpdate.scaleField, mul_div_mul_left _ _ hl]
+  simp [MeanRankUpdate.scaleField, mul_div_mul_left _ _ hl]
   ring
 
 end RankScaling
@@ -490,54 +450,49 @@ open TorusInverse
 noncomputable def commonRatio (h : ℝ) (n i : ℕ) : ℝ :=
   ChartScales.Tg ^ ChartScales.nativeIndex h n / ChartScales.Tg ^ i
 
-theorem commonRatio_pos (h : ℝ) (n i : ℕ) : 0 < commonRatio h n i :=
-  div_pos (pow_pos ChartScales.Tg_pos _) (pow_pos ChartScales.Tg_pos _)
-
-theorem commonRatio_le {h : ℝ} {n i D : ℕ}
-    (hgap : ChartScales.nativeIndex h n ≤ i + D) : commonRatio h n i ≤ ChartScales.Tg ^ D := by
-  apply (div_le_iff₀ (pow_pos ChartScales.Tg_pos i)).mpr
-  simpa only [pow_add, mul_comm] using pow_le_pow_right₀ ChartScales.Tg_one_lt.le hgap
-
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 
 omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem temporalAtIndex_eq_native (h : ℝ) (n i : ℕ) (f : PressureStream.Lift S → ℝ) :
+theorem temporalAtIndex_eq_native h n i (f : PressureStream.Lift S → ℝ) :
     temporalAtIndex h n i f = fun z => commonRatio h n i * TemporalMeanUpdate.desiredIncrement h n f z := by
   funext z
   unfold temporalAtIndex commonRatio TemporalMeanUpdate.desiredIncrement
     TemporalMeanUpdate.chartPrefactor ChartScales.timeCoefficient
   field_simp [pow_ne_zero _ ChartScales.Tg_pos.ne',
-    (Real.rpow_pos_of_pos (ChartScales.Q_pos n) (1 + h)).ne']
+    (rpow_pos_of_pos (ChartScales.Q_pos n) (1 + h)).ne']
 
 omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem temporalAtIndex_periodic (h : ℝ) (n i : ℕ) (f : PressureStream.Lift S → ℝ) :
+theorem temporalAtIndex_periodic h n i (f : PressureStream.Lift S → ℝ) :
     PressureStream.TorusPeriodicLift (temporalAtIndex h n i f) := by
   intro r s Y k
   exact congrArg (-((ChartScales.Tg ^ i * ChartScales.Q n ^ (1 + h))⁻¹) * ·)
     (TemporalMeanUpdate.temporalInverse_periodic (TemporalMeanUpdate.centered f) r s Y k)
 
 omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem temporalAtIndex_supported (h : ℝ) (n i : ℕ) {a b : ℝ}
+theorem temporalAtIndex_supported h n i {a b}
     {f : PressureStream.Lift S → ℝ} (hs : RadialAlias.RadiallySupported a b f) :
     RadialAlias.RadiallySupported a b (temporalAtIndex h n i f) := by
   intro z hz
   apply TemporalMeanUpdate.temporalInverse_supported (TemporalMeanUpdate.centered_supported hs)
   intro hi
-  exact hz (by simp only [temporalAtIndex, hi, mul_zero])
+  exact hz (by simp [temporalAtIndex, hi, mul_zero])
 
-theorem meanClass_temporalAtIndex_of_native (s : WeightedClasses.StripData (PressureStream.Lift S))
-    {h α : ℝ} {f : ℕ → PressureStream.Lift S → ℝ} (index : ℕ → ℕ) (D : ℕ)
+theorem meanClass_temporalAtIndex_of_native s
+    {h α} {f : ℕ → PressureStream.Lift S → ℝ} (index : ℕ → ℕ) D
     (hgap : ∀ n, ChartScales.nativeIndex h n ≤ index n + D)
     (hf : WeightedClasses.MeanClass s α (fun n => TemporalMeanUpdate.desiredIncrement h n (f n))) :
     WeightedClasses.MeanClass s α (fun n => temporalAtIndex h n (index n) (f n)) := by
-  have hb : WeightedClasses.BandBound s 0 (fun n => commonRatio h n (index n)) := by
-    refine ⟨ChartScales.Tg ^ D, (pow_pos ChartScales.Tg_pos D).le, 0, ?_⟩
-    intro n
-    simp only [Real.norm_eq_abs, abs_of_pos (commonRatio_pos h n (index n)), Real.rpow_zero,
-      pow_zero, mul_one]
-    exact commonRatio_le (hgap n)
-  have hout := hf.band_smul hb
-  simpa only [add_zero, temporalAtIndex_eq_native, smul_eq_mul] using hout
+  have commonRatio_pos (h : ℝ) (n i : ℕ) : 0 < commonRatio h n i := div_pos (pow_pos ChartScales.Tg_pos _) (pow_pos ChartScales.Tg_pos _)
+  have commonRatio_le {h : ℝ} {n i D : ℕ}
+      (hgap : ChartScales.nativeIndex h n ≤ i + D) : commonRatio h n i ≤ ChartScales.Tg ^ D := by
+    apply (div_le_iff₀ (pow_pos ChartScales.Tg_pos i)).2
+    simpa [pow_add, mul_comm] using pow_le_pow_right₀ ChartScales.Tg_one_lt.le hgap
+  simpa [add_zero, temporalAtIndex_eq_native, smul_eq_mul] using (hf.band_smul (show WeightedClasses.BandBound s 0 (fun n => commonRatio h n (index n)) by
+      refine ⟨ChartScales.Tg ^ D, (pow_pos ChartScales.Tg_pos D).le, 0, ?_⟩
+      intro n
+      simp [norm_eq_abs, abs_of_pos (commonRatio_pos h n (index n)), rpow_zero,
+        pow_zero, mul_one]
+      exact commonRatio_le (hgap n)))
 
 noncomputable def fastAtIndex (h : ℝ) (n i : ℕ) (f : PressureStream.Lift S → ℝ)
     (z : PressureStream.Lift S) : ℝ :=
@@ -546,23 +501,22 @@ noncomputable def fastAtIndex (h : ℝ) (n i : ℕ) (f : PressureStream.Lift S �
 
 variable [FiniteDimensional ℝ S]
 
-theorem temporalAtIndex_smooth (h : ℝ) (n i : ℕ) {f : PressureStream.Lift S → ℝ}
+theorem temporalAtIndex_smooth h n i {f : PressureStream.Lift S → ℝ}
     (hf : ContDiff ℝ ∞ f) (hp : PressureStream.TorusPeriodicLift f) :
     ContDiff ℝ ∞ (temporalAtIndex h n i f) :=
   contDiff_const.mul (TemporalMeanUpdate.temporalInverse_smooth
     (TemporalMeanUpdate.centered_smooth hf) (TemporalMeanUpdate.centered_periodic hp))
 
-theorem temporalAtIndex_fast_cancellation (h : ℝ) (n i : ℕ) {f : PressureStream.Lift S → ℝ}
+theorem temporalAtIndex_fast_cancellation h n i {f}
     (hf : ContDiff ℝ ∞ f) (hp : PressureStream.TorusPeriodicLift f) (z : PressureStream.Lift S) :
     fastAtIndex h n i (temporalAtIndex h n i f) z = -TemporalMeanUpdate.centered f z := by
   let c := ChartScales.Tg ^ i * ChartScales.Q n ^ (1 + h)
   have hc : c ≠ 0 := (mul_pos (pow_pos ChartScales.Tg_pos _)
-    (Real.rpow_pos_of_pos (ChartScales.Q_pos n) _)).ne'
-  have hi := TemporalMeanUpdate.temporalInverse_smooth
-    (TemporalMeanUpdate.centered_smooth hf) (TemporalMeanUpdate.centered_periodic hp)
-  have hd := (((hi.differentiable (by simp)) z).hasFDerivAt).const_smul (-c⁻¹)
+    (rpow_pos_of_pos (ChartScales.Q_pos n) _)).ne'
+  have hd := ((((TemporalMeanUpdate.temporalInverse_smooth
+      (TemporalMeanUpdate.centered_smooth hf) (TemporalMeanUpdate.centered_periodic hp)).differentiable (by simp)) z).hasFDerivAt).const_smul (-c⁻¹)
   change HasFDerivAt (temporalAtIndex h n i f) _ z at hd
-  rw [fastAtIndex, PressureStream.graphDz, hd.fderiv]
+  simp only [fastAtIndex, PressureStream.graphDz, hd.fderiv]
   change c * (-c⁻¹ * PressureStream.graphDz ((0 : S), vector .temporal)
     (TemporalMeanUpdate.temporalInverse (TemporalMeanUpdate.centered f)) z) = _
   rw [TemporalMeanUpdate.temporalInverse_solves (TemporalMeanUpdate.centered_smooth hf)
@@ -575,7 +529,7 @@ section PhysicalFamilies
 
 open TorusInverse
 
-theorem coverMap_eq_coverPower (i : ℕ) (Y : Plane) :
+theorem coverMap_eq_coverPower i Y :
     TemporalMeanUpdate.coverMap i Y = CommonCoverSolve.coverPower i Y := by
   induction i with
   | zero => rfl
@@ -586,7 +540,7 @@ theorem coverMap_eq_coverPower (i : ℕ) (Y : Plane) :
         SlotGeometry.cover_apply]
       rfl
 
-theorem coverMap_radial (i : ℕ) :
+theorem coverMap_radial i :
     TemporalMeanUpdate.coverMap i (vector .radial) = ChartScales.Lambda ^ i • vector .radial := by
   rw [coverMap_eq_coverPower, CommonCoverSolve.coverPower_apply]
   exact PhysicalGraphBounds.cover_pow_radialDirection i
@@ -605,7 +559,7 @@ noncomputable def physicalToChart (h : ℝ) (n i : ℕ) :
     PressureStream.Lift Plane →L[ℝ] PressureStream.Lift Plane :=
   chartLinear (chartScale n) ((slowToChart h n).prodMap (TemporalMeanUpdate.coverMap i))
 
-@[simp] theorem physicalToChart_apply (h : ℝ) (n i : ℕ) (z : PressureStream.Lift Plane) :
+@[simp] theorem physicalToChart_apply h n i z :
     physicalToChart h n i z = (chartScale n * z.1,
       ((ChartScales.Q n ^ (-CoordinateAlgebra.D h) * z.2.1.1,
         ChartScales.Q n ^ (-1 : ℝ) * z.2.1.2), TemporalMeanUpdate.coverMap i z.2.2)) := rfl
@@ -626,10 +580,10 @@ open TorusInverse
 variable {S T : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
   [NormedAddCommGroup T] [NormedSpace ℝ T]
 
-theorem pressureAlias_eq_source_sub_derivative {d a b M : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (v : Plane)
+theorem pressureAlias_eq_source_sub_derivative {d a b M}
+    (ha : 0 < a) hab (hd : 0 < d) (v : Plane)
     {f : PressureStream.Lift S → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hs : RadialAlias.RadiallySupported a b f) (z : PressureStream.Lift S) :
+    (hs : RadialAlias.RadiallySupported a b f) z :
     PressureStream.pressureAlias d a b M hab v f z =
       PressureStream.pressureSource a b hab f z -
         PressureStream.graphDr (PressureStream.physicalSpeed d M) ((0 : S), v)
@@ -638,9 +592,9 @@ theorem pressureAlias_eq_source_sub_derivative {d a b M : ℝ}
   unfold PressureStream.pressureSource
   linarith
 
-theorem pressureAlias_coverPull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
-    (hab : a < b) (hd : 0 < d) (P : S →L[ℝ] T) (k : ℕ) (M N u : ℝ)
-    (v w : Plane) (hshift : M • TemporalMeanUpdate.coverMap k v = (N * l ^ d) • w)
+theorem pressureAlias_coverPull {l a b d} (hl : 0 < l) (ha : 0 < a)
+    hab (hd : 0 < d) P k M N u
+    v w (hshift : M • TemporalMeanUpdate.coverMap k v = (N * l ^ d) • w)
     {f : PressureStream.Lift T → ℝ} (hf : ContDiff ℝ ∞ f)
     (hp : PressureStream.TorusPeriodicLift f)
     (hs : RadialAlias.RadiallySupported (l * a) (l * b) f)
@@ -649,22 +603,19 @@ theorem pressureAlias_coverPull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
       coverPull l P k u
         (PressureStream.pressureAlias d (l * a) (l * b) N (mul_lt_mul_of_pos_left hab hl) w f) z := by
   let C := P.prodMap (TemporalMeanUpdate.coverMap k)
-  have hvector : M • C ((0 : S), v) = (N * l ^ d) • ((0 : T), w) := by
-    apply Prod.ext
-    · simp [C]
-    · exact hshift
-  have hpressure : PressureStream.meanPressure d a b M hab v (coverPull l P k u f) =
-      pull l C (u / l) (PressureStream.meanPressure d (l * a) (l * b) N
-        (mul_lt_mul_of_pos_left hab hl) w f) := by
-    funext x
-    exact meanPressure_coverPull hl ha hab hd P k M N u v w hshift hf hp hs x
-  have hps := PressureStream.meanPressure_contDiff (M := N) (mul_pos hl ha)
-    (mul_lt_mul_of_pos_left hab hl) hd w hf hs
   rw [pressureAlias_eq_source_sub_derivative ha hab hd v (coverPull_smooth l P k u hf)
-    (pull_supported hl C u hs), pressureSource_coverPull hl hab P k u hf hp, hpressure,
+    (pull_supported hl C u hs), pressureSource_coverPull hl hab P k u hf hp, (show PressureStream.meanPressure d a b M hab v (coverPull l P k u f) =
+      pull l C (u / l) (PressureStream.meanPressure d (l * a) (l * b) N
+        (mul_lt_mul_of_pos_left hab hl) w f) by
+        funext x
+        exact meanPressure_coverPull hl ha hab hd P k M N u v w hshift hf hp hs x),
     graphDr_pull l C (u / l) _ _ ((0 : S), v) ((0 : T), w)
-      ((hps.differentiable (by simp)) _)
-      (physicalSpeed_vector hl hz C d M N ((0 : S), v) ((0 : T), w) hvector),
+      (((PressureStream.meanPressure_contDiff (M := N) (mul_pos hl ha)
+          (mul_lt_mul_of_pos_left hab hl) hd w hf hs).differentiable (by simp)) _)
+      (physicalSpeed_vector hl hz C d M N ((0 : S), v) ((0 : T), w) (show M • C ((0 : S), v) = (N * l ^ d) • ((0 : T), w) by
+          apply Prod.ext
+          · simp [C]
+          · exact hshift)),
     div_mul_cancel₀ _ hl.ne']
   change u * PressureStream.pressureSource (l * a) (l * b) _ f (chartLinear l C z) -
       u * PressureStream.graphDr _ _ _ (chartLinear l C z) =
@@ -703,29 +654,27 @@ noncomputable def sourceMoment (m : ℕ) (f : PressureStream.Lift S → ℝ) (s 
 noncomputable def sourceDebt (g qθ qz : PressureStream.Lift S → ℝ) (s : S) : MeanRankUpdate.Debt :=
   ![sourceMoment 0 g s, sourceMoment 2 qθ s, sourceMoment 1 qz s - (1 / 2 : ℝ) * sourceMoment 2 g s]
 
-theorem sourceMoment_coverPull {l : ℝ} (hl : 0 < l) (P : S →L[ℝ] T)
-    (k m : ℕ) (u : ℝ) {f : PressureStream.Lift T → ℝ}
+theorem sourceMoment_coverPull {l} (hl : 0 < l) P
+    k m u {f : PressureStream.Lift T → ℝ}
     (hf : ContDiff ℝ ∞ f) (hp : PressureStream.TorusPeriodicLift f) (s : S) :
     sourceMoment m (coverPull l P k u f) s =
       (u / l ^ (m + 1)) * sourceMoment m f (P s) := by
-  have he : (fun z : PressureStream.Lift S => z.1 ^ m * coverPull l P k u f z) =
-      coverPull l P k (u / l ^ m) (fun z => z.1 ^ m * f z) := by
-    funext z
-    change z.1 ^ m * (u * f (chartLinear l (P.prodMap (TemporalMeanUpdate.coverMap k)) z)) =
-      (u / l ^ m) * ((l * z.1) ^ m * f (chartLinear l (P.prodMap (TemporalMeanUpdate.coverMap k)) z))
-    rw [mul_pow]
-    field_simp
-  have hfp : PressureStream.TorusPeriodicLift (fun z : PressureStream.Lift T => z.1 ^ m * f z) := by
-    intro r t Y j
-    exact congrArg (r ^ m * ·) (hp r t Y j)
   unfold sourceMoment
-  rw [he, pressureMass_coverPull hl P k (u / l ^ m) ((contDiff_fst.pow m).mul hf) hfp]
+  rw [(show (fun z => z.1 ^ m * coverPull l P k u f z) =
+      coverPull l P k (u / l ^ m) (fun z => z.1 ^ m * f z) by
+      funext z
+      change z.1 ^ m * (u * f (chartLinear l (P.prodMap (TemporalMeanUpdate.coverMap k)) z)) =
+        (u / l ^ m) * ((l * z.1) ^ m * f (chartLinear l (P.prodMap (TemporalMeanUpdate.coverMap k)) z))
+      rw [mul_pow]
+      field_simp), pressureMass_coverPull hl P k (u / l ^ m) ((contDiff_fst.pow m).mul hf) (show PressureStream.TorusPeriodicLift (fun z => z.1 ^ m * f z) by
+      intro r t Y j
+      exact congrArg (r ^ m * ·) (hp r t Y j))]
   rw [pow_succ]
   field_simp
 
 omit [NormedAddCommGroup T] [NormedSpace ℝ T] in
-theorem stateDebt_eq_sourceDebt (c : CorrectionState.Context (PressureStream.Lift S))
-    (u : CorrectionState.State (PressureStream.Lift S)) (n : ℕ) (s : S) :
+theorem stateDebt_eq_sourceDebt c
+    u n (s : S) :
     CorrectionState.debt c u n s =
       sourceDebt (u.gr c n)
         ((MeanIncrementBounds.thetaAxial c.base u.mean + u.covariance 2 1) n)

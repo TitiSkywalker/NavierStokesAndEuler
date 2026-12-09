@@ -33,17 +33,6 @@ open scoped ContDiff
 
 def cutoffUnitBallFactor : ℝ := (Real.pi * 4 / 3) ^ (1/3 : ℝ)
 
-theorem cutoffUnitBallFactor_nonneg : 0 ≤ cutoffUnitBallFactor := by
-  unfold cutoffUnitBallFactor
-  positivity
-
-theorem closedBall_volume_oneThird (R : ℝ) (hR : 0 ≤ R) :
-    (volume (Metric.closedBall (0 : Space) R)).toReal ^ (1/3 : ℝ) = R * cutoffUnitBallFactor := by
-  rw [EuclideanSpace.volume_closedBall_fin_three, ENNReal.toReal_mul, ENNReal.toReal_pow,
-    ENNReal.toReal_ofReal hR, ENNReal.toReal_ofReal (by positivity),
-    Real.mul_rpow (pow_nonneg hR 3) (by positivity), ← Real.rpow_natCast_mul hR]
-  norm_num [cutoffUnitBallFactor]
-
 def scaledCutoffGevreySize : ℝ := (9 * (1 + 3 / EulerGevreyCutoff.bumpMass)^2)^3
 
 theorem scaledCutoffGevreySize_nonneg : 0 ≤ scaledCutoffGevreySize := by
@@ -58,9 +47,8 @@ theorem scaledCutoff_scaledRadiusGevrey (ℓ : ℝ) (hℓ : 0 < ℓ) (n : ℕ) (
   rw [iteratedFDeriv_comp_const_smul ℓ
     (EulerSpatialCutoffs.outerCutoff_contDiff.of_le (by simp)), norm_smul,
     Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hℓ.le n)]
-  have H := mul_le_mul_of_nonneg_left (EulerSpatialCutoffs.outerCutoff_gevrey n (ℓ • x))
-    (pow_nonneg hℓ.le n)
-  apply H.trans_eq
+  apply (mul_le_mul_of_nonneg_left (EulerSpatialCutoffs.outerCutoff_gevrey n (ℓ • x))
+      (pow_nonneg hℓ.le n)).trans_eq
   unfold scaledCutoffGevreySize majorant
   simp only [Nat.add_zero]
   ring
@@ -71,7 +59,7 @@ theorem scaledCutoff_support_ball (ℓ : ℝ) (hℓ : 0 < ℓ) :
   have H := scaledCutoff_support ℓ hℓ hx
   change ‖ℓ • x‖ ≤ 2 at H
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos hℓ] at H
-  have H' := mul_le_mul_of_nonneg_left H (inv_nonneg.mpr hℓ.le)
+  have H' := mul_le_mul_of_nonneg_left H (inv_nonneg.2 hℓ.le)
   simp only [← mul_assoc, inv_mul_cancel₀ hℓ.ne', one_mul] at H'
   simpa only [Metric.mem_closedBall, dist_zero_right, mul_comm] using H'
 
@@ -83,23 +71,10 @@ theorem scaledCutoffOperatorAmplitude_nonneg : 0 ≤ scaledCutoffOperatorAmplitu
   unfold scaledCutoffOperatorAmplitude
   have h₁ := cutoffCurlConstant_pos.le
   have h₂ := scaledCutoffGevreySize_nonneg
-  have h₃ := cutoffUnitBallFactor_nonneg
+  have h₃ := (show 0 ≤ cutoffUnitBallFactor by
+      unfold cutoffUnitBallFactor
+      positivity)
   positivity
-
-theorem scaledCutoff_amplitude (ℓ : ℝ) (hℓ : 0 < ℓ) :
-    cutoffGevreyAmplitude (2*ℓ⁻¹) (256*ℓ) scaledCutoffGevreySize =
-      scaledCutoffOperatorAmplitude := by
-  unfold cutoffGevreyAmplitude scaledCutoffOperatorAmplitude
-  rw [closedBall_volume_oneThird (2*ℓ⁻¹) (by positivity)]
-  rw [show (256*ℓ) * (2*ℓ⁻¹ * cutoffUnitBallFactor) =
-    512 * (ℓ*ℓ⁻¹) * cutoffUnitBallFactor by ring, mul_inv_cancel₀ hℓ.ne', mul_one]
-
-theorem scaled_majorant_le (ℓ : ℝ) (hℓ : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1) (n : ℕ) :
-    majorant (4*(256*ℓ)) 0 n ≤ majorant 1024 0 n := by
-  unfold majorant
-  simp only [Nat.add_zero]
-  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
-  exact pow_le_pow_left₀ (by positivity) (by linarith) n
 
 def scaledBoundaryOperatorAmplitude : ℝ := 3 * scaledCutoffOperatorAmplitude^2
 
@@ -122,10 +97,22 @@ theorem scaledBoundaryOperator_gevrey (ℓ : ℝ) (hℓ : 0 < ℓ) (hℓ1 : ℓ 
     (by positivity) scaledCutoffGevreySize_nonneg scaledCutoffGevreySize_nonneg
     (scaledCutoff_support_ball ℓ hℓ) (scaledCutoff_support_ball ℓ hℓ)
     (scaledCutoff_scaledRadiusGevrey ℓ hℓ) (scaledCutoff_scaledRadiusGevrey ℓ hℓ) n a
-  rw [scaledCutoff_amplitude ℓ hℓ] at H
-  have Hb := H.trans (mul_le_mul_of_nonneg_left (scaled_majorant_le ℓ hℓ.le hℓ1 n)
-    (mul_nonneg (mul_nonneg (by norm_num) scaledCutoffOperatorAmplitude_nonneg)
-      scaledCutoffOperatorAmplitude_nonneg))
-  simpa only [mixedBoundaryOperator_diagonal, scaledBoundaryOperatorAmplitude, pow_two, mul_assoc] using Hb
+  rw [(fun (ℓ : ℝ) (hℓ : 0 < ℓ) ↦ show cutoffGevreyAmplitude (2*ℓ⁻¹) (256*ℓ) scaledCutoffGevreySize =
+        scaledCutoffOperatorAmplitude by
+      unfold cutoffGevreyAmplitude scaledCutoffOperatorAmplitude
+      rw [(fun (R : ℝ) (hR : 0 ≤ R) ↦ show (volume (Metric.closedBall (0 : Space) R)).toReal ^ (1/3 : ℝ) = R * cutoffUnitBallFactor by
+          rw [EuclideanSpace.volume_closedBall_fin_three, ENNReal.toReal_mul, ENNReal.toReal_pow,
+            ENNReal.toReal_ofReal hR, ENNReal.toReal_ofReal (by positivity),
+            Real.mul_rpow (pow_nonneg hR 3) (by positivity), ← Real.rpow_natCast_mul hR]
+          norm_num [cutoffUnitBallFactor]) (2*ℓ⁻¹) (by positivity)]
+      rw [show (256*ℓ) * (2*ℓ⁻¹ * cutoffUnitBallFactor) =
+        512 * (ℓ*ℓ⁻¹) * cutoffUnitBallFactor by ring, mul_inv_cancel₀ hℓ.ne', mul_one]) ℓ hℓ] at H
+  simpa only [mixedBoundaryOperator_diagonal, scaledBoundaryOperatorAmplitude, pow_two, mul_assoc] using (H.trans (mul_le_mul_of_nonneg_left ((fun (ℓ : ℝ) (hℓ : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1) (n : ℕ) ↦ show majorant (4*(256*ℓ)) 0 n ≤ majorant 1024 0 n by
+        unfold majorant
+        simp only [Nat.add_zero]
+        apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+        exact pow_le_pow_left₀ (by positivity) (by linarith) n) ℓ hℓ.le hℓ1 n)
+      (mul_nonneg (mul_nonneg (by norm_num) scaledCutoffOperatorAmplitude_nonneg)
+        scaledCutoffOperatorAmplitude_nonneg)))
 
 end EulerMeanBoundary

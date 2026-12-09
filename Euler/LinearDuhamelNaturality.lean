@@ -39,7 +39,7 @@ variable {E F : Type*}
 include hL
 
 /-- Bounded linear intertwiners commute with the actual forced solution. -/
-theorem solution_map (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) :
+theorem solution_map f a₀ :
     V.solution (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) (L a₀) =
       L.compLeftContinuous ℝ (Icc (0 : ℝ) T) (U.solution f a₀) := by
   ext t
@@ -50,7 +50,7 @@ theorem solution_map (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) :
       (s : ℝ) (U.solution_derivative f a₀ s)
     change HasDerivWithinAt (fun r => L (U.solutionReal f a₀ r))
       (D s (L (U.solutionReal f a₀ s)) + L (f s)) (Icc (0 : ℝ) T) s
-    simp only [map_add, solution, ContinuousMap.coe_mk] at hd
+    simp [map_add, solution, ContinuousMap.coe_mk] at hd
     rw [hL]
     convert hd using 1
     rfl

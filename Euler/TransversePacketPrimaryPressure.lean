@@ -74,40 +74,32 @@ theorem normalResidual_continuous (t : Icc (0 : ℝ) D.T) :
     Continuous (normalResidual τ hτ hτT B Y t) := by
   have hA := smoothField_continuous P _
     (pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t)
-  have hM : Continuous (fun x : LiftDomain P => D.M.field t x.1) :=
-    (D.M.field t).continuous.comp continuous_fst
   have hm : Continuous (fun x : LiftDomain P => D.normal.field t x.1) :=
     (D.normal.field t).continuous.comp continuous_fst
-  exact (continuous_const.mul (hm.inner (hM.clm_apply hA))).neg.div (hm.norm.pow 2)
+  exact (continuous_const.mul (hm.inner (((D.M.field t).continuous.comp continuous_fst : Continuous (fun x : LiftDomain P => D.M.field t x.1)).clm_apply hA))).neg.div (hm.norm.pow 2)
     (fun x => ne_of_gt (D.normalLower_pos.trans_le (D.normal_lower t x.1)))
 
 theorem normalResidual_smooth (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
     ContDiff ℝ ∞ (localFieldLift P (normalResidual τ hτ hτT B Y t) x) := by
   have hp : ContDiff ℝ ∞ (fun h : LiftTangent => x.1+h.1) := contDiff_const.add contDiff_fst
   have hm := (D.normal.smooth t).comp hp
-  have hM := (D.M.smooth t).comp hp
-  have hA := pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t x
-  have hd : ∀ h : LiftTangent, ⟪D.normal.field t (x.1+h.1),D.normal.field t (x.1+h.1)⟫_ℝ ≠ 0 := by
-    intro h
-    rw [real_inner_self_eq_norm_sq]
-    exact ne_of_gt (D.normalLower_pos.trans_le (D.normal_lower t (x.1+h.1)))
-  have h := ((contDiff_const (c := (2 : ℝ))).mul (hm.inner ℝ (hM.clm_apply hA))).neg.div
-    (hm.inner ℝ hm) hd
-  convert! h using 1
-  first
-    | rfl
-    | (funext z; simp only [localFieldLift,normalResidual,Function.comp_apply,
-        real_inner_self_eq_norm_sq,Pi.div_apply])
+  convert! (((contDiff_const (c := (2 : ℝ))).mul (hm.inner ℝ (((D.M.smooth t).comp hp).clm_apply (pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t x)))).neg.div
+      (hm.inner ℝ hm) (show ∀ h : LiftTangent, ⟪D.normal.field t (x.1+h.1),D.normal.field t (x.1+h.1)⟫_ℝ ≠ 0 by
+          intro h
+          rw [real_inner_self_eq_norm_sq]
+          exact ne_of_gt (D.normalLower_pos.trans_le (D.normal_lower t (x.1+h.1))))) using 1
+  funext z
+  simp only [localFieldLift,normalResidual,Function.comp_apply,
+      real_inner_self_eq_norm_sq,Pi.div_apply]
 
 theorem residualPath_ae (t : Icc (0 : ℝ) D.T) :
     residualPath τ hτ hτT B Y t =ᵐ[liftMeasure P] normalResidual τ hτ hτT B Y t := by
   let v := velocityPath τ hτ hτT B Y t
   let w := fullOperatorMap P (D.M.field t) v
   let N := normalFunctional D.normal D.normalLower D.normalLower_pos D.normal_lower t
-  have he : residualPath τ hτ hτT B Y t = (-2 : ℝ) • fullOperatorMap P N w := by
-    change fullOperatorMap P N (0-(2 : ℝ) • w) = _
-    simp only [zero_sub,map_neg,map_smul,neg_smul]
-  rw [he]
+  rw [(show residualPath τ hτ hτT B Y t = (-2 : ℝ) • fullOperatorMap P N w by
+      change fullOperatorMap P N (0-(2 : ℝ) • w) = _
+      simp only [zero_sub,map_neg,map_smul,neg_smul])]
   filter_upwards [Lp.coeFn_smul (-2 : ℝ) (fullOperatorMap P N w),
     EulerLpOperatorField.full_ae (liftMeasure P) (fieldLift P N) w,
     EulerLpOperatorField.full_ae (liftMeasure P) (fieldLift P (D.M.field t)) v,
@@ -165,10 +157,9 @@ theorem pressureField_angle (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
 
 theorem normalResidual_zero_outside (t : Icc (0 : ℝ) D.T) (y : Space) (hy : y ∉ D.support)
     (θ : AddCircle P) : normalResidual τ hτ hτT B Y t (y,θ) = 0 := by
-  have hv := pointField_zero_outside P D.support D.support_measurable
-    (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) D.support_compact.isClosed
-    (velocityPath_supported τ hτ hτT B Y) t (y,θ) hy
-  simp only [normalResidual,hv,map_zero,inner_zero_right,mul_zero,neg_zero,zero_div]
+  simp only [normalResidual,(pointField_zero_outside P D.support D.support_measurable
+      (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) D.support_compact.isClosed
+      (velocityPath_supported τ hτ hτT B Y) t (y,θ) hy),map_zero,inner_zero_right,mul_zero,neg_zero,zero_div]
 
 theorem scalar_zero_outside (t : ℝ) (x : Space) (hx : x ∉ D.support) (θ : ℝ) :
     scalar τ hτ hτT B Y (t,(x,θ)) = 0 := by
@@ -186,37 +177,24 @@ theorem field_balance (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
     pointField P (derivativePath τ hτ hτT B Y) (derivativePath_orbit τ hτ hτT B Y) t x+
       D.M.field t x.1 (pointField P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t x)+
       normalResidual τ hτ hτT B Y t x • D.normal.field t x.1 = 0 := by
-  have hae : (fun y : LiftDomain P =>
+  exact congrFun (Measure.eq_of_ae_eq (show (fun y : LiftDomain P =>
       pointField P (derivativePath τ hτ hτT B Y) (derivativePath_orbit τ hτ hτT B Y) t y+
       D.M.field t y.1 (pointField P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t y)+
-      normalResidual τ hτ hτT B Y t y • D.normal.field t y.1) =ᵐ[liftMeasure P] (fun _ => 0) := by
-    filter_upwards [balance_ae τ hτ hτT B Y t,
-      pointField_ae P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t,
-      pointField_ae P (derivativePath τ hτ hτT B Y) (derivativePath_orbit τ hτ hτT B Y) t]
-      with y he hv hd
-    rw [hv,hd] at he
-    exact he
-  have hA := smoothField_continuous P _
-    (pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t)
-  have hD := smoothField_continuous P _
-    (pointField_smooth P (derivativePath τ hτ hτT B Y) (derivativePath_orbit τ hτ hτT B Y) t)
-  have hM : Continuous (fun y : LiftDomain P => D.M.field t y.1) :=
-    (D.M.field t).continuous.comp continuous_fst
-  have hm : Continuous (fun y : LiftDomain P => D.normal.field t y.1) :=
-    (D.normal.field t).continuous.comp continuous_fst
-  exact congrFun (Measure.eq_of_ae_eq hae ((hD.add (hM.clm_apply hA)).add
-    ((normalResidual_continuous τ hτ hτT B Y t).smul hm)) continuous_const) x
+      normalResidual τ hτ hτT B Y t y • D.normal.field t y.1) =ᵐ[liftMeasure P] (fun _ => 0) by
+      filter_upwards [balance_ae τ hτ hτT B Y t,
+        pointField_ae P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t,
+        pointField_ae P (derivativePath τ hτ hτT B Y) (derivativePath_orbit τ hτ hτT B Y) t]
+        with y he hv hd
+      simp only [hv, hd] at he
+      exact he) (((smoothField_continuous P _
+      (pointField_smooth P (derivativePath τ hτ hτT B Y) (derivativePath_orbit τ hτ hτT B Y) t)).add (((D.M.field t).continuous.comp continuous_fst : Continuous (fun y : LiftDomain P => D.M.field t y.1)).clm_apply (smoothField_continuous P _
+      (pointField_smooth P (velocityPath τ hτ hτT B Y) (velocityPath_orbit τ hτ hτT B Y) t)))).add
+    ((normalResidual_continuous τ hτ hτT B Y t).smul ((D.normal.field t).continuous.comp continuous_fst : Continuous (fun y : LiftDomain P => D.normal.field t y.1)))) continuous_const) x
 
 theorem equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
     vectorDerivative τ hτ hτT B Y (t,(x,θ))+
       D.strain (t,(x,θ)) (vector τ hτ hτT B Y (t,(x,θ)))+
-      deriv (fun s => scalar τ hτ hτT B Y (t,(x,s))) θ • D.normalField (t,(x,θ)) = 0 := by
-  have hp : (fun s => scalar τ hτ hτT B Y (t,(x,s))) =
-      fun s : ℝ => pressureField τ hτ hτT B Y t (x,(s : AddCircle P)) :=
-    funext (scalar_eq_pressureField τ hτ hτT B Y t x)
-  rw [hp,(pressureField_angle τ hτ hτT B Y t x θ).deriv]
-  simpa only [vectorDerivative,vector,Data.strain,Data.normalField,Data.clamp_coe] using
-    field_balance τ hτ hτT B Y t (x,(θ : AddCircle P))
+      deriv (fun s => scalar τ hτ hτT B Y (t,(x,s))) θ • D.normalField (t,(x,θ)) = 0 := by grind [(pressureField_angle τ hτ hτT B Y t x θ).deriv, vectorDerivative, vector, Data.strain, Data.normalField, Data.clamp_coe, scalar_eq_pressureField, pressureField_angle, field_balance]
 
 theorem jet_equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
     linearPart (D.strain (t,(x,θ)))

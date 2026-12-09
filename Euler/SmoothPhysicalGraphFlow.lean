@@ -27,7 +27,7 @@ variable (k : ℝ) (m : Vector3) (T : ℝ) (hT : 0 ≤ T)
   (hgraph : ∀ t z, graphConstraint k m (A.field t z)=0)
 
 include hgraph in
-theorem graph_materialVelocity_eq (t : Icc (0 : ℝ) T) (x : Vector3) :
+theorem graph_materialVelocity_eq t x :
     materialVelocity T hT (graphCoefficient k m T A) t x =
       (materialVelocity T hT A t (graphLinear k m x)).1 := by
   change (A.field t (graphLinear k m
@@ -38,10 +38,10 @@ theorem graph_materialVelocity_eq (t : Icc (0 : ℝ) T) (x : Vector3) :
 def physicalCoefficient (ell : ℝ) : SmoothTimeField (Icc (0 : ℝ) T) Vector3 Vector3 :=
   scaledCoefficient T (graphCoefficient k m T A) ell
 
-@[simp] theorem physicalCoefficient_apply (ell : ℝ) (t : Icc (0 : ℝ) T) (x : Vector3) :
+@[simp] theorem physicalCoefficient_apply ell t x :
     (physicalCoefficient k m T A ell).field t x = ell • (A.field t (graphLinear k m (ell⁻¹ • x))).1 := rfl
 
-theorem physicalCoefficient_timeDerivative (ell : ℝ)
+theorem physicalCoefficient_timeDerivative ell
     (htime : SmoothTimeField.TimeDerivative T hT A A₁) :
     SmoothTimeField.TimeDerivative T hT (physicalCoefficient k m T A ell)
       (physicalCoefficient k m T A₁ ell) :=
@@ -49,16 +49,16 @@ theorem physicalCoefficient_timeDerivative (ell : ℝ)
     (graphCoefficient k m T A₁) (graphCoefficient_timeDerivative k m T hT A A₁ htime)
 
 include hgraph in
-theorem physical_displacement_eq (ell : ℝ) (hell : ell ≠ 0)
-    (t : Icc (0 : ℝ) T) (x : Vector3) :
+theorem physical_displacement_eq ell (hell : ell ≠ 0)
+    (t : Icc (0 : ℝ) T) x :
     displacement T hT (physicalCoefficient k m T A ell) t x =
       ell • (displacement T hT A t (graphLinear k m (ell⁻¹ • x))).1 := by
   rw [physicalCoefficient,scaled_displacement_eq T hT (graphCoefficient k m T A) ell hell,
     ← graph_displacement_eq k m T hT A hgraph]
 
 include hgraph in
-theorem physical_materialVelocity_eq (ell : ℝ) (hell : ell ≠ 0)
-    (t : Icc (0 : ℝ) T) (x : Vector3) :
+theorem physical_materialVelocity_eq ell (hell : ell ≠ 0)
+    t x :
     materialVelocity T hT (physicalCoefficient k m T A ell) t x =
       ell • (materialVelocity T hT A t (graphLinear k m (ell⁻¹ • x))).1 := by
   rw [physicalCoefficient,scaled_materialVelocity_eq T hT (graphCoefficient k m T A) ell hell,
@@ -68,17 +68,16 @@ variable (hdiv : ∀ t z,
   LinearMap.trace ℝ LiftTangent (fderiv ℝ (A.field t : LiftTangent → LiftTangent) z).toLinearMap=0)
 
 include hgraph hdiv in
-theorem physicalCoefficient_trace_zero (ell : ℝ) (hell : ell ≠ 0)
-    (t : Icc (0 : ℝ) T) (x : Vector3) :
+theorem physicalCoefficient_trace_zero ell (hell : ell ≠ 0)
+    t x :
     LinearMap.trace ℝ Vector3
       (fderiv ℝ ((physicalCoefficient k m T A ell).field t : Vector3 → Vector3) x).toLinearMap=0 :=
   scaledCoefficient_trace_zero T (graphCoefficient k m T A) ell hell
     (graphCoefficient_trace_zero k m T A hgraph hdiv) t x
 
 include hgraph hdiv in
-theorem physical_forward_measurePreserving (ell : ℝ) (hell : ell ≠ 0) (t : Icc (0 : ℝ) T) :
-    MeasurePreserving ((flowData T hT (physicalCoefficient k m T A ell)).forward t) volume volume := by
-  exact forward_measurePreserving T hT (physicalCoefficient k m T A ell)
+theorem physical_forward_measurePreserving ell (hell : ell ≠ 0) (t : Icc (0 : ℝ) T) :
+    MeasurePreserving ((flowData T hT (physicalCoefficient k m T A ell)).forward t) volume volume := forward_measurePreserving T hT (physicalCoefficient k m T A ell)
     (physicalCoefficient_trace_zero k m T A hgraph hdiv ell hell) volume t
 
 end EulerGraphInvariantFlow

@@ -75,6 +75,10 @@ theorem normalized_initial :
 variable (hSym : ∀ x, -x ∈ I.support ↔ x ∈ I.support)
 local notation "T" => state I S k hk nextEll hnext hnext1 F hSym
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem initial_increment : S.velocityIncrement T 0 = I.exactInitial k hk.four F.hn F.Q := by
   funext x
   have he : (T).evolution.velocity (0,x) =
@@ -151,6 +155,10 @@ theorem normalized_initial :
 variable (hSym : ∀ x, -x ∈ I.support ↔ x ∈ I.support)
 local notation "T" => state I S k hk nextEll hnext hnext1 F hSym
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem initial_increment : S.velocityIncrement T 0 = I.exactInitial k hk.four F.hn F.Q := by
   funext x
   have he : (T).evolution.velocity (0,x) =

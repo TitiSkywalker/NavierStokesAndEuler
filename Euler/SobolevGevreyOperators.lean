@@ -71,18 +71,18 @@ theorem blockNorm_unique {s t q n : ℕ} {f g : LiftL2 period}
   apply Finset.sum_congr rfl
   intro w _
   rw [EulerPressureJetIdentities.SpatialJet.word_unique J K hfg
-    (by have := Finset.mem_range.mp hr; omega) (by have := Finset.mem_range.mp hr; omega) w]
+    (by have := Finset.mem_range.1 hr; omega) (by have := Finset.mem_range.1 hr; omega) w]
 
 /-- The actual complete Sobolev weighted norm satisfies the triangle inequality at every valid cutoff. -/
 theorem weightedNorm_add_le {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ) (hρ : 0 < ρ)
     (u v : SobolevSpace period s) :
     weightedNorm period q N ρ (u+v) ≤ weightedNorm period q N ρ u + weightedNorm period q N ρ v := by
   unfold weightedNorm
-  rw [← Finset.sum_add_distrib]
+  simp only [← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro n hn
   rw [blockNorm_unique period (toJet period (u+v)) ((toJet period u).add (toJet period v)) rfl
-    (by have := Finset.mem_range.mp hn; omega) (by have := Finset.mem_range.mp hn; omega), ← mul_add]
+    (by have := Finset.mem_range.1 hn; omega) (by have := Finset.mem_range.1 hn; omega), ← mul_add]
   exact mul_le_mul_of_nonneg_left (blockNorm_add_le _ _) (weight_pos hρ n).le
 
 /-- The zero Sobolev field has zero weighted energy. -/
@@ -90,16 +90,15 @@ theorem weightedNorm_zero {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ) :
     weightedNorm period q N ρ (0 : SobolevSpace period s) = 0 := by
   apply Finset.sum_eq_zero
   intro n hn
-  have hz : blockNorm period (toJet period (0 : SobolevSpace period s)) q n = 0 := by
-    apply Finset.sum_eq_zero
-    intro r hr
-    rw [levelNorm_eq_words]
-    apply Finset.sum_eq_zero
-    intro w _
-    rw [toJet_word period (0 : SobolevSpace period s) (by have := Finset.mem_range.mp hn; have := Finset.mem_range.mp hr; omega)]
-    change ‖(0 : LiftL2 period)‖ = 0
-    exact norm_zero
-  rw [hz, mul_zero]
+  rw [(show blockNorm period (toJet period (0 : SobolevSpace period s)) q n = 0 by
+      apply Finset.sum_eq_zero
+      intro r hr
+      rw [levelNorm_eq_words]
+      apply Finset.sum_eq_zero
+      intro w _
+      rw [toJet_word period (0 : SobolevSpace period s) (by have := Finset.mem_range.1 hn; have := Finset.mem_range.1 hr; omega)]
+      change ‖(0 : LiftL2 period)‖ = 0
+      exact norm_zero), mul_zero]
 
 /-- The actual finite weighted Sobolev norm is subadditive on finite sums. -/
 theorem weightedNorm_sum_le {s : ℕ} {ι : Type*} (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ) (hρ : 0 < ρ)
@@ -110,7 +109,7 @@ theorem weightedNorm_sum_le {s : ℕ} {ι : Type*} (q N : ℕ) (hN : N+q ≤ s) 
   | empty => simp only [Finset.sum_empty, weightedNorm_zero period q N hN ρ, le_refl]
   | @insert i S hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (weightedNorm_add_le period q N hN ρ hρ (u i) (∑ j ∈ S, u j)).trans (add_le_add le_rfl ih)
+    apply (weightedNorm_add_le period q N hN ρ hρ (u i) (∑ j ∈ S, u j)).trans (add_le_add le_rfl ih)
 
 /-- Actual coefficient multiplication has a cutoff-independent weighted Sobolev bound. -/
 theorem weightedNorm_coefficient {s : ℕ} {A : SmoothCoefficient period}
@@ -118,16 +117,15 @@ theorem weightedNorm_coefficient {s : ℕ} {A : SmoothCoefficient period}
     (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ) (hρ : 0 < ρ) (u : SobolevSpace period s) :
     weightedNorm period q N ρ (coefficientSobolevOperator period K u) ≤
       weightedCoefficient period K q N ρ * weightedNorm period q N ρ u := by
-  have heq : weightedNorm period q N ρ (coefficientSobolevOperator period K u) =
+  rw [(show weightedNorm period q N ρ (coefficientSobolevOperator period K u) =
       ∑ n ∈ Finset.range (N+1), weight ρ n * blockNorm period
-        (EulerSpatialSobolevInverse.SpatialJet.multiply K (toJet period u)) q n := by
-    apply Finset.sum_congr rfl
-    intro n hn
-    rw [blockNorm_unique period (toJet period (coefficientSobolevOperator period K u))
-      (EulerSpatialSobolevInverse.SpatialJet.multiply K (toJet period u))
-      (coefficientSobolevOperator_value period K u)
-      (by have := Finset.mem_range.mp hn; omega) (by have := Finset.mem_range.mp hn; omega)]
-  rw [heq]
+        (EulerSpatialSobolevInverse.SpatialJet.multiply K (toJet period u)) q n by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [blockNorm_unique period (toJet period (coefficientSobolevOperator period K u))
+        (EulerSpatialSobolevInverse.SpatialJet.multiply K (toJet period u))
+        (coefficientSobolevOperator_value period K u)
+        (by have := Finset.mem_range.1 hn; omega) (by have := Finset.mem_range.1 hn; omega)])]
   exact multiply_block_weighted_bound period K (toJet period u) N hN ρ hρ
 
 /-- The actual coercive pressure operator obeys the unshifted finite Gevrey estimate on complete Sobolev inputs. -/
@@ -142,16 +140,15 @@ theorem weightedNorm_pressure {s q : ℕ} {A : SmoothCoefficient period}
     (u : SobolevSpace period s) :
     weightedNorm period q N ρ (pressureSobolevOperator period K κ m c hc hpos u) ≤
       2*M*weightedNorm period q N ρ u := by
-  have heq : weightedNorm period q N ρ (pressureSobolevOperator period K κ m c hc hpos u) =
+  rw [(show weightedNorm period q N ρ (pressureSobolevOperator period K κ m c hc hpos u) =
       ∑ n ∈ Finset.range (N+1), weight ρ n * blockNorm period
-        ((toJet period u).solvePressure K κ m c hc hpos) q n := by
-    apply Finset.sum_congr rfl
-    intro n hn
-    rw [blockNorm_unique period (toJet period (pressureSobolevOperator period K κ m c hc hpos u))
-      ((toJet period u).solvePressure K κ m c hc hpos)
-      (pressureSobolevOperator_value period K κ m c hc hpos u)
-      (by have := Finset.mem_range.mp hn; omega) (by have := Finset.mem_range.mp hn; omega)]
-  rw [heq]
+        ((toJet period u).solvePressure K κ m c hc hpos) q n by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [blockNorm_unique period (toJet period (pressureSobolevOperator period K κ m c hc hpos u))
+        ((toJet period u).solvePressure K κ m c hc hpos)
+        (pressureSobolevOperator_value period K κ m c hc hpos u)
+        (by have := Finset.mem_range.1 hn; omega) (by have := Finset.mem_range.1 hn; omega)])]
   exact pressure_unshifted_Hq_bound period K (toJet period u) κ m c hc hpos N hN (by omega)
     ρ Rc M hρ hRc hM hbase hsmall hcoeff
 

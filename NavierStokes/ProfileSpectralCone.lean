@@ -25,6 +25,7 @@ public import Init.Tactics
 public import NavierStokes.LeadingStress
 public import NavierStokes.ModulatedProfileAssembly
 public import NavierStokes.PrimaryRepresentatives
+open Real
 
 @[expose] public section
 
@@ -52,14 +53,6 @@ theorem shear_size_mul {a c : ℝ} (ha : a ≠ 0) :
     a * (a * (1 + (c / a) ^ 2)) = a ^ 2 + c ^ 2 := by
   field_simp
 
-theorem referenceCone_of_trueCone {F p₁ p₂ a c : ℝ} (hF : 0 < F)
-    (h : TrueConeLoop.InTrueCone p₁ p₂ a c) :
-    PrimaryRepresentatives.ReferenceCone F (F • !₂[-a, -c]) := by
-  apply PrimaryRepresentatives.referenceCone_of_shear_coordinates hF h.1
-  have he := shear_size_mul (c := c) h.1.ne'
-  have hm := mul_lt_mul_of_pos_left h.2.1 h.1
-  linarith
-
 /-- The square of the actual unstable eigenvector slope. -/
 theorem c0_sq_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     (hv : 2 < a * (1 + (c / a) ^ 2)) :
@@ -69,58 +62,34 @@ theorem c0_sq_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     have hm := mul_lt_mul_of_pos_left hv ha
     linarith
   have hr := PrimaryRepresentatives.referenceCone_of_shear_coordinates hF ha ho
-  have hn0 : ‖F • !₂[-a, -c]‖ ≠ 0 := norm_ne_zero_iff.mpr hr.shear_ne_zero
-  have hn : ‖F • !₂[-a, -c]‖ ^ 2 = F ^ 2 * (a ^ 2 + c ^ 2) := by
-    have hh := ViscousPropagator.plane_norm_sq (F • !₂[-a, -c])
-    change ‖F • !₂[-a, -c]‖ ^ 2 = (F * -a) ^ 2 + (F * -c) ^ 2 at hh
-    rw [hh]
-    ring
-  have he : PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) ^ 2 =
+  rw [(show PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) ^ 2 =
       -(PrimaryRepresentatives.coupling F (F • !₂[-a, -c]) + ‖F • !₂[-a, -c]‖) /
-        PrimaryRepresentatives.coupling F (F • !₂[-a, -c]) := by
-    rw [PrimaryRepresentatives.c0, div_pow, hr.lambda0_sq]
-    field_simp [hr.coupling_neg.ne]
-  rw [he, PrimaryRepresentatives.coupling_eq]
+        PrimaryRepresentatives.coupling F (F • !₂[-a, -c]) by
+      rw [PrimaryRepresentatives.c0, div_pow, hr.lambda0_sq]
+      field_simp [hr.coupling_neg.ne]), PrimaryRepresentatives.coupling_eq]
   change -((2 * F * (F * -a)) / ‖F • !₂[-a, -c]‖ + ‖F • !₂[-a, -c]‖) /
       ((2 * F * (F * -a)) / ‖F • !₂[-a, -c]‖) = _
-  field_simp [hF.ne', ha.ne', hn0]
-  linarith [hn]
+  field_simp [hF.ne', ha.ne', (norm_ne_zero_iff.2 hr.shear_ne_zero : ‖F • !₂[-a, -c]‖ ≠ 0)]
+  linarith [(show ‖F • !₂[-a, -c]‖ ^ 2 = F ^ 2 * (a ^ 2 + c ^ 2) by
+      have hh := ViscousPropagator.plane_norm_sq (F • !₂[-a, -c])
+      change ‖F • !₂[-a, -c]‖ ^ 2 = (F * -a) ^ 2 + (F * -c) ^ 2 at hh
+      rw [hh]
+      ring)]
+
+attribute [local simp] PrimaryRepresentatives.normalDirection
+
+attribute [local simp] Fin.sum_univ_two
+
+attribute [local simp] PiLp.inner_apply
 
 /-- Projection of the actual stress coordinates onto the normal. -/
 theorem stress_inner_normal (F τ p₁ p₂ a c : ℝ) (ha : a ≠ 0) :
     ⟪τ • !₂[p₁ - a, p₂ - c], PrimaryRepresentatives.normalDirection (F • !₂[-a, -c])⟫_ℝ =
       -(τ * F * a / ‖F • !₂[-a, -c]‖) *
-        (p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2)) := by
-  have he : a * (p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2)) =
-      a * p₁ + c * p₂ - a ^ 2 - c ^ 2 := by
-    field_simp ; ring
-  calc
-    _ = -(τ * F / ‖F • !₂[-a, -c]‖) *
-        (a * p₁ + c * p₂ - a ^ 2 - c ^ 2) := by
-      simp [PrimaryRepresentatives.normalDirection, PiLp.inner_apply, Fin.sum_univ_two]
-      ring
-    _ = _ := by rw [← he]; ring
-
-/-- Projection onto the fixed transverse orientation `-quarterTurn N`. -/
-theorem stress_inner_transverse (F τ p₁ p₂ a c : ℝ) (ha : a ≠ 0) :
-    ⟪τ • !₂[p₁ - a, p₂ - c], PrimaryRepresentatives.transverseDirection (F • !₂[-a, -c])⟫_ℝ =
-      (τ * F * a / ‖F • !₂[-a, -c]‖) * (p₂ - p₁ * (c / a)) := by
-  have he : a * (p₂ - p₁ * (c / a)) = a * p₂ - c * p₁ := by
-    field_simp
-  calc
-    _ = (τ * F / ‖F • !₂[-a, -c]‖) * (a * p₂ - c * p₁) := by
-      simp [PrimaryRepresentatives.transverseDirection, PrimaryRepresentatives.normalDirection,
-        MovingFrameODE.quarterTurn, PiLp.inner_apply, Fin.sum_univ_two]
-      ring
-    _ = _ := by rw [← he]; ring
+        (p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2)) := by simp; grind [PrimaryRepresentatives.normalDirection, PiLp.inner_apply, Fin.sum_univ_two]
 
 theorem cancel_signed_scale (q k j d : ℝ) (hk : k ≠ 0) :
-    q * (k * j) / (-k * d) = -(q * j / d) := by
-  rw [neg_mul, div_neg]
-  congr 1
-  calc
-    q * (k * j) / (k * d) = k * (q * j) / (k * d) := by ring
-    _ = _ := mul_div_mul_left _ _ hk
+    q * (k * j) / (-k * d) = -(q * j / d) := by grind [neg_mul, div_neg, mul_div_mul_left]
 
 /-- The true profile cone implies both primary cones, without assuming
 an eigenvector or target-cone inequality. -/
@@ -128,28 +97,36 @@ theorem spectral_cones_of_trueCone {F τ p₁ p₂ a c : ℝ} (hF : 0 < F) (hτ 
     (h : TrueConeLoop.InTrueCone p₁ p₂ a c) :
     PrimaryRepresentatives.ReferenceCone F (F • !₂[-a, -c]) ∧
       PrimaryRepresentatives.TargetCone F (F • !₂[-a, -c]) (τ • !₂[p₁ - a, p₂ - c]) := by
-  have hr := referenceCone_of_trueCone hF h
-  have hq := (ConeAlgebra.true_cone_iff h.2.1).mp h.2.2
-  have hn := norm_pos_iff.mpr hr.shear_ne_zero
+  have hr : PrimaryRepresentatives.ReferenceCone F (F • !₂[-a, -c]) := by
+    apply PrimaryRepresentatives.referenceCone_of_shear_coordinates hF h.1
+    have he := shear_size_mul (c := c) h.1.ne'
+    have hm := mul_lt_mul_of_pos_left h.2.1 h.1
+    linarith
+  have hq := (ConeAlgebra.true_cone_iff h.2.1).1 h.2.2
   have hk : 0 < τ * F * a / ‖F • !₂[-a, -c]‖ :=
-    div_pos (mul_pos (mul_pos hτ hF) h.1) hn
-  have hd : 0 < p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2) := sub_pos.mpr hq.1
-  have hc := c0_sq_signedShear hF h.1 h.2.1
+    div_pos (mul_pos (mul_pos hτ hF) h.1) (norm_pos_iff.2 hr.shear_ne_zero)
+  have hd : 0 < p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2) := sub_pos.2 hq.1
   have hsq : (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))) ^ 2 <
       (p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2)) ^ 2 := by
-    rw [mul_pow, hc]
+    rw [mul_pow, (c0_sq_signedShear hF h.1 h.2.1)]
     linarith [hq.2]
-  have habs : |PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))| <
-      p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2) := by
-    nlinarith [sq_abs (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))),
-      abs_nonneg (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a)))]
   refine ⟨hr, ⟨?_, ?_⟩⟩
   · rw [stress_inner_normal F τ p₁ p₂ a c h.1.ne']
     exact mul_neg_of_neg_of_pos (neg_neg_of_pos hk) hd
   · rw [PrimaryRepresentatives.targetRatio, stress_inner_normal F τ p₁ p₂ a c h.1.ne',
-      stress_inner_transverse F τ p₁ p₂ a c h.1.ne']
+      (fun (F τ p₁ p₂ a c : ℝ) (ha : a ≠ 0) ↦ show ⟪τ • !₂[p₁ - a, p₂ - c], PrimaryRepresentatives.transverseDirection (F • !₂[-a, -c])⟫_ℝ =
+        (τ * F * a / ‖F • !₂[-a, -c]‖) * (p₂ - p₁ * (c / a)) by
+          calc
+            _ = (τ * F / ‖F • !₂[-a, -c]‖) * (a * p₂ - c * p₁) := by
+              simp [PrimaryRepresentatives.transverseDirection,
+                MovingFrameODE.quarterTurn]
+              ring
+            _ = _ := by rw [← (show a * (p₂ - p₁ * (c / a)) = a * p₂ - c * p₁ by field_simp)]; ring) F τ p₁ p₂ a c h.1.ne']
     rw [cancel_signed_scale _ _ _ _ hk.ne', abs_neg, abs_div, abs_of_pos hd]
-    exact (div_lt_one hd).mpr habs
+    exact (div_lt_one hd).2 (show |PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))| <
+      p₁ + p₂ * (c / a) - a * (1 + (c / a) ^ 2) by
+        nlinarith [sq_abs (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a))),
+          abs_nonneg (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (p₂ - p₁ * (c / a)))])
 
 /-- A scalar criterion for any direction, including a nonzero smooth
 edge factor when the actual stress itself vanishes. -/
@@ -159,36 +136,32 @@ theorem targetCone_of_signedShear {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     (hquad : (a * (1 + (c / a) ^ 2) - 2) * (a * T 1 - c * T 0) ^ 2 <
       2 * (a * T 0 + c * T 1) ^ 2) :
     PrimaryRepresentatives.TargetCone F (F • !₂[-a, -c]) T := by
-  have ho : 2 * a < a ^ 2 + (-c) ^ 2 := by
-    have he := shear_size_mul (c := c) ha.ne'
-    have hm := mul_lt_mul_of_pos_left hv ha
-    linarith
-  have hr := PrimaryRepresentatives.referenceCone_of_shear_coordinates hF ha ho
   have hk : 0 < F / ‖F • !₂[-a, -c]‖ :=
-    div_pos hF (norm_pos_iff.mpr hr.shear_ne_zero)
+    div_pos hF (norm_pos_iff.2 (PrimaryRepresentatives.referenceCone_of_shear_coordinates hF ha (show 2 * a < a ^ 2 + (-c) ^ 2 by
+        have he := shear_size_mul (c := c) ha.ne'
+        have hm := mul_lt_mul_of_pos_left hv ha
+        linarith)).shear_ne_zero)
   have hN : ⟪T, PrimaryRepresentatives.normalDirection (F • !₂[-a, -c])⟫_ℝ =
       -(F / ‖F • !₂[-a, -c]‖) * (a * T 0 + c * T 1) := by
-    simp [PrimaryRepresentatives.normalDirection, PiLp.inner_apply, Fin.sum_univ_two]
-    ring
-  have hK : ⟪T, PrimaryRepresentatives.transverseDirection (F • !₂[-a, -c])⟫_ℝ =
-      (F / ‖F • !₂[-a, -c]‖) * (a * T 1 - c * T 0) := by
-    simp [PrimaryRepresentatives.transverseDirection, PrimaryRepresentatives.normalDirection,
-      MovingFrameODE.quarterTurn, PiLp.inner_apply, Fin.sum_univ_two]
+    simp
     ring
   have hsq : (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)) ^ 2 <
       (a * T 0 + c * T 1) ^ 2 := by
     rw [mul_pow, c0_sq_signedShear hF ha hv]
     linarith only [hquad]
-  have habs : |PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)| <
-      a * T 0 + c * T 1 := by
-    nlinarith [sq_abs (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)),
-      abs_nonneg (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0))]
   constructor
   · rw [hN]
     exact mul_neg_of_neg_of_pos (neg_neg_of_pos hk) hin
-  · rw [PrimaryRepresentatives.targetRatio, hN, hK,
+  · rw [PrimaryRepresentatives.targetRatio, hN, (show ⟪T, PrimaryRepresentatives.transverseDirection (F • !₂[-a, -c])⟫_ℝ =
+      (F / ‖F • !₂[-a, -c]‖) * (a * T 1 - c * T 0) by
+      simp [PrimaryRepresentatives.transverseDirection,
+        MovingFrameODE.quarterTurn]
+      ring),
       cancel_signed_scale _ _ _ _ hk.ne', abs_neg, abs_div, abs_of_pos hin]
-    exact (div_lt_one hin).mpr habs
+    exact (div_lt_one hin).2 (show |PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)| <
+      a * T 0 + c * T 1 by
+        nlinarith [sq_abs (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0)),
+          abs_nonneg (PrimaryRepresentatives.c0 F (F • !₂[-a, -c]) * (a * T 1 - c * T 0))])
 
 /-- The edge-collar convention uses the target tilt `T₁ / T₀` and the
 signed shear tilt `c / a`. Its two strict scalar margins imply the
@@ -201,14 +174,11 @@ theorem targetCone_of_tilt {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     PrimaryRepresentatives.TargetCone F (F • !₂[-a, -c]) T := by
   have hi : a * T 0 + c * T 1 = a * T 0 * (1 + (c / a) * (T 1 / T 0)) := by
     field_simp [ha.ne', hT.ne']
-  have ht : a * T 1 - c * T 0 = a * T 0 * (T 1 / T 0 - c / a) := by
-    field_simp [ha.ne', hT.ne']
   apply targetCone_of_signedShear hF ha hv T
   · rw [hi]
     exact mul_pos (mul_pos ha hT) hin
-  · rw [hi, ht]
-    have hm := mul_pos (sq_pos_of_pos (mul_pos ha hT)) hgap
-    linarith only [hm]
+  · rw [hi, (show a * T 1 - c * T 0 = a * T 0 * (T 1 / T 0 - c / a) by field_simp [ha.ne', hT.ne'])]
+    linarith only [(mul_pos (sq_pos_of_pos (mul_pos ha hT)) hgap)]
 
 /-! ## The actual profile histories and stresses -/
 
@@ -221,7 +191,7 @@ noncomputable def stressVector {D : RadialDomain} (P : Profiles D) (h : ℝ)
 
 /-- Both entries use the actual integral-history stocks; the axial sign
 agrees with the modulation convention. -/
-theorem stressVector_eq_stocks {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Point}
+theorem stressVector_eq_stocks {D} (P : Profiles D) h {p}
     (hp : p ∈ D.carrier) (hX : 0 < p.1) (hf : P.f p ≠ 0) :
     stressVector P h p = P.f p •
       !₂[ActivationStocks.profileStockOne P h p - ModulatedCone.angularShear P.E p,
@@ -243,8 +213,8 @@ theorem stressVector_eq_stocks {D : RadialDomain} (P : Profiles D) (h : ℝ) {p 
 
 /-- The actual leading stress belongs to the primary target cone whenever
 the actual five-history profile has the true cone. -/
-theorem profile_spectral_cones {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Point}
-    (hp : p ∈ D.carrier) (hX : 0 < p.1) (hf : 0 < P.f p) {F : ℝ} (hF : 0 < F)
+theorem profile_spectral_cones {D} (P : Profiles D) h {p}
+    (hp : p ∈ D.carrier) (hX : 0 < p.1) (hf : 0 < P.f p) {F} (hF : 0 < F)
     (hc : TrueConeLoop.InTrueCone (ActivationStocks.profileStockOne P h p)
       (ActivationStocks.profileStockTwo P h p) (ModulatedCone.angularShear P.E p)
       (ModulatedCone.signedAxialShear P.E P.U p)) :
@@ -258,32 +228,28 @@ theorem profile_spectral_cones {D : RadialDomain} (P : Profiles D) (h : ℝ) {p 
 
 /-! ## Genuine radial derivatives of the normalized leading fields -/
 
-theorem normalizedCoordinates_radial (h : ℝ) (p : Slow) (R : ℝ) :
+theorem normalizedCoordinates_radial h (p : Slow) R :
     BaseChartJets.normalizedCoordinates h (R, p.2) =
       ((BaseChartJets.normalizedCoordinates h p).1,
         ((R ^ 2 / 2) / (BaseChartJets.normalizedCoordinates h p).1,
-          (BaseChartJets.normalizedCoordinates h p).2.2)) := by
-  simp only [BaseChartJets.normalizedCoordinates_eq, SimilarityHomogeneity.chartQ,
-    SimilarityHomogeneity.chartX, SimilarityHomogeneity.chartEta,
-    SimilarityCoordinates.coordinateX]
+          (BaseChartJets.normalizedCoordinates h p).2.2)) := by aesop
 
-theorem slowR_hasDerivAt {f : Slow → ℝ} {p : Slow}
+theorem slowR_hasDerivAt {f} {p : Slow}
     (hf : DifferentiableAt ℝ f p) :
     HasDerivAt (fun R => f (R, p.2)) (PhaseCalculus.slowR f p) p.1 :=
   hf.hasFDerivAt.comp_hasDerivAt p.1
     ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
 
-theorem radial_composition_hasDerivAt {f : Point → ℝ} {rho eta R : ℝ}
+theorem radial_composition_hasDerivAt {f : Point → ℝ} {rho eta R}
     (hf : DifferentiableAt ℝ f ((R ^ 2 / 2) / rho, eta)) :
     HasDerivAt (fun r => f ((r ^ 2 / 2) / rho, eta))
       (R / rho * SimilarityProfile.partialX f ((R ^ 2 / 2) / rho, eta)) R := by
-  have hx : HasDerivAt (fun r : ℝ => (r ^ 2 / 2) / rho) (R / rho) R := by
-    convert! (((hasDerivAt_id R).pow 2).div_const 2).div_const rho using 1
-    simp
-  convert! (LeadingStress.partialX_hasDerivAt hf).comp R hx using 1
+  convert! (LeadingStress.partialX_hasDerivAt hf).comp R (show HasDerivAt (fun r => (r ^ 2 / 2) / rho) (R / rho) R by
+      convert! (((hasDerivAt_id R).pow 2).div_const 2).div_const rho using 1
+      simp) using 1
   ring
 
-theorem leadingFrequency_germ {h C : ℝ} {d : SlowBorelBase.Coefficients}
+theorem leadingFrequency_germ {h C} {d}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
     BaseChartJets.leadingFrequency h C d =ᶠ[𝓝 p]
       (fun q => (BaseChartJets.normalizedCoordinates h q).1 ^ (-CoordinateAlgebra.A h - 1 / 2) / C *
@@ -292,7 +258,7 @@ theorem leadingFrequency_germ {h C : ℝ} {d : SlowBorelBase.Coefficients}
     continuous_snd.snd.continuousAt.eventually (Ioi_mem_nhds hT)] with q hqR hqT
   exact BaseChartJets.leadingFrequency_eq hh hh1 hqT hqR
 
-theorem leadingFrequency_smoothAt {h C : ℝ} {d : SlowBorelBase.Coefficients}
+theorem leadingFrequency_smoothAt {h C} {d}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hd : SlowBorelBase.SmoothCoefficients d)
     {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
     ContDiffAt ℝ ∞ (BaseChartJets.leadingFrequency h C d) p := by
@@ -302,17 +268,16 @@ theorem leadingFrequency_smoothAt {h C : ℝ} {d : SlowBorelBase.Coefficients}
     ((hd.phi 0).contDiffAt.comp p hs.snd)).congr_of_eventuallyEq
       (leadingFrequency_germ hh hh1 hT hR)
 
-theorem leadingAxial_smoothAt {h : ℝ} {d : SlowBorelBase.Coefficients}
+theorem leadingAxial_smoothAt {h} {d}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hd : SlowBorelBase.SmoothCoefficients d)
     {p : Slow} (hT : 0 < p.2.2) :
     ContDiffAt ℝ ∞ (BaseChartJets.leadingAxial h d) p := by
   have hs := BaseChartJets.normalizedCoordinates_smoothAt hh hh1 hT
-  have hn := BaseChartJets.normalizedCoordinates_q_pos hh hh1 hT
-  exact (hs.fst.rpow_const_of_ne hn.ne').mul ((hd.axial 0).contDiffAt.comp p hs.snd)
+  exact (hs.fst.rpow_const_of_ne (BaseChartJets.normalizedCoordinates_q_pos hh hh1 hT).ne').mul ((hd.axial 0).contDiffAt.comp p hs.snd)
 
 /-- This is the Fréchet radial derivative of the actual leading angular
 frequency, with all chart scale factors retained. -/
-theorem leadingFrequency_slowR {h C : ℝ} {d : SlowBorelBase.Coefficients}
+theorem leadingFrequency_slowR {h C} {d}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hd : SlowBorelBase.SmoothCoefficients d)
     {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
     PhaseCalculus.slowR (BaseChartJets.leadingFrequency h C d) p =
@@ -327,18 +292,17 @@ theorem leadingFrequency_slowR {h C : ℝ} {d : SlowBorelBase.Coefficients}
   rw [hp] at hf
   have hr := (radial_composition_hasDerivAt hf).const_mul
     ((BaseChartJets.normalizedCoordinates h p).1 ^ (-CoordinateAlgebra.A h - 1 / 2) / C)
-  have he : (fun R => BaseChartJets.leadingFrequency h C d (R, p.2)) =ᶠ[𝓝 p.1]
-      (fun R => (BaseChartJets.normalizedCoordinates h p).1 ^ (-CoordinateAlgebra.A h - 1 / 2) / C *
-        d.phi 0 ((R ^ 2 / 2) / (BaseChartJets.normalizedCoordinates h p).1,
-          (BaseChartJets.normalizedCoordinates h p).2.2)) := by
-    filter_upwards [Ioi_mem_nhds hR] with R hRp
-    rw [BaseChartJets.leadingFrequency_eq (p := (R, p.2)) hh hh1 hT hRp,
-      normalizedCoordinates_radial]
   rw [← hp] at hr
   exact (slowR_hasDerivAt ((leadingFrequency_smoothAt hh hh1 hd hT hR).differentiableAt
-    (by simp))).unique (hr.congr_of_eventuallyEq he)
+    (by simp))).unique (hr.congr_of_eventuallyEq (show (fun R => BaseChartJets.leadingFrequency h C d (R, p.2)) =ᶠ[𝓝 p.1]
+      (fun R => (BaseChartJets.normalizedCoordinates h p).1 ^ (-CoordinateAlgebra.A h - 1 / 2) / C *
+        d.phi 0 ((R ^ 2 / 2) / (BaseChartJets.normalizedCoordinates h p).1,
+          (BaseChartJets.normalizedCoordinates h p).2.2)) by
+        filter_upwards [Ioi_mem_nhds hR] with R hRp
+        rw [BaseChartJets.leadingFrequency_eq (p := (R, p.2)) hh hh1 hT hRp,
+          normalizedCoordinates_radial]))
 
-theorem leadingAxial_slowR {h : ℝ} {d : SlowBorelBase.Coefficients}
+theorem leadingAxial_slowR {h} {d}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hd : SlowBorelBase.SmoothCoefficients d)
     {p : Slow} (hT : 0 < p.2.2) :
     PhaseCalculus.slowR (BaseChartJets.leadingAxial h d) p =
@@ -353,18 +317,17 @@ theorem leadingAxial_slowR {h : ℝ} {d : SlowBorelBase.Coefficients}
   rw [hp] at hf
   have hr := (radial_composition_hasDerivAt hf).const_mul
     ((BaseChartJets.normalizedCoordinates h p).1 ^ (-CoordinateAlgebra.A h))
-  have he : (fun R => BaseChartJets.leadingAxial h d (R, p.2)) =
+  rw [← hp] at hr
+  rw [← (show (fun R => BaseChartJets.leadingAxial h d (R, p.2)) =
       (fun R => (BaseChartJets.normalizedCoordinates h p).1 ^ (-CoordinateAlgebra.A h) *
         d.axial 0 ((R ^ 2 / 2) / (BaseChartJets.normalizedCoordinates h p).1,
-          (BaseChartJets.normalizedCoordinates h p).2.2)) := by
-    funext R
-    simp only [BaseChartJets.leadingAxial, BaseChartJets.axialFactor, normalizedCoordinates_radial]
-  rw [← hp] at hr
-  rw [← he] at hr
+          (BaseChartJets.normalizedCoordinates h p).2.2)) by
+      funext R
+      simp [BaseChartJets.leadingAxial, BaseChartJets.axialFactor, normalizedCoordinates_radial])] at hr
   exact (slowR_hasDerivAt ((leadingAxial_smoothAt hh hh1 hd hT).differentiableAt
     (by simp))).unique hr
 
-theorem normalized_X_eq (h : ℝ) (p : Slow) :
+theorem normalized_X_eq h (p : Slow) :
     (BaseChartJets.normalizedCoordinates h p).2.1 =
       p.1 ^ 2 / (2 * (BaseChartJets.normalizedCoordinates h p).1) := by
   rw [BaseChartJets.normalizedCoordinates_eq]
@@ -372,17 +335,14 @@ theorem normalized_X_eq (h : ℝ) (p : Slow) :
     SimilarityHomogeneity.chartQ
   ring
 
-theorem normalized_X_pos {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+theorem normalized_X_pos {h} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
-    0 < (BaseChartJets.normalizedCoordinates h p).2.1 := by
-  rw [normalized_X_eq]
-  exact div_pos (sq_pos_of_pos hR)
-    (mul_pos (by norm_num) (BaseChartJets.normalizedCoordinates_q_pos hh hh1 hT))
+    0 < (BaseChartJets.normalizedCoordinates h p).2.1 := by simp_all [normalized_X_eq, div_pos, sq_pos_of_pos, mul_pos, BaseChartJets.normalizedCoordinates_q_pos]
 
 /-- Value and radial-germ agreement with a profile suffice to identify the
 genuine shear vector of the coefficient-defined leading fields. -/
-theorem leading_shear_eq_profile {D : RadialDomain} (P : Profiles D)
-    {h C : ℝ} {d : SlowBorelBase.Coefficients}
+theorem leading_shear_eq_profile {D} (P : Profiles D)
+    {h C} {d}
     (hh : 0 < h) (hh1 : h < 1 / 2) (hC : C ≠ 0) (hd : SlowBorelBase.SmoothCoefficients d)
     {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1)
     (hp : (BaseChartJets.normalizedCoordinates h p).2 ∈ D.carrier)
@@ -399,70 +359,57 @@ theorem leading_shear_eq_profile {D : RadialDomain} (P : Profiles D)
           -ModulatedCone.signedAxialShear P.E P.U (BaseChartJets.normalizedCoordinates h p).2] := by
   let w := (BaseChartJets.normalizedCoordinates h p).2
   let rho := (BaseChartJets.normalizedCoordinates h p).1
-  have hrho : 0 < rho := BaseChartJets.normalizedCoordinates_q_pos hh hh1 hT
-  have hX : 0 < w.1 := normalized_X_pos hh hh1 hT hR
-  have hphi0 : d.phi 0 w = C * P.f w := hphi.eq_of_nhds
-  have hfx := LeadingStress.partialX_hasDerivAt
-    ((P.f_smooth.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp))
-  have hux := LeadingStress.partialX_hasDerivAt
-    ((P.U_smooth.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp))
-  have hphiX : SimilarityProfile.partialX (d.phi 0) w = C * SimilarityProfile.partialX P.f w :=
-    (LeadingStress.partialX_hasDerivAt ((hd.phi 0).differentiable (by simp) w)).unique
-      ((hfx.const_mul C).congr_of_eventuallyEq hphi)
-  have hUX : SimilarityProfile.partialX (d.axial 0) w = SimilarityProfile.partialX P.U w :=
-    (LeadingStress.partialX_hasDerivAt ((hd.axial 0).differentiable (by simp) w)).unique
-      (hux.congr_of_eventuallyEq hU)
+  have hA : 0 < rho := BaseChartJets.normalizedCoordinates_q_pos hh hh1 hT
+  have hB : d.phi 0 w = C * P.f w := hphi.eq_of_nhds
   have hF : BaseChartJets.leadingFrequency h C d p =
       rho ^ (-CoordinateAlgebra.A h - 1 / 2) * P.f w := by
-    rw [BaseChartJets.leadingFrequency_eq hh hh1 hT hR, hphi0]
-    dsimp only [rho]
+    rw [BaseChartJets.leadingFrequency_eq hh hh1 hT hR, hB]
+    dsimp [rho]
     field_simp
-  have hFX : PhaseCalculus.slowR (BaseChartJets.leadingFrequency h C d) p =
-      rho ^ (-CoordinateAlgebra.A h - 1 / 2) * (p.1 / rho * SimilarityProfile.partialX P.f w) := by
-    rw [leadingFrequency_slowR hh hh1 hd hT hR, hphiX]
-    dsimp only [rho]
-    field_simp
-  have hGX : PhaseCalculus.slowR (BaseChartJets.leadingAxial h d) p =
-      rho ^ (-CoordinateAlgebra.A h) * (p.1 / rho * SimilarityProfile.partialX P.U w) := by
-    rw [leadingAxial_slowR hh hh1 hd hT, hUX]
   have hw : w.1 = p.1 ^ 2 / (2 * rho) := normalized_X_eq h p
-  have hsqrt : Real.sqrt (2 * w.1) = p.1 / Real.sqrt rho := by
-    have he : 2 * w.1 = p.1 ^ 2 / rho := by rw [hw]; ring
-    rw [he, Real.sqrt_div (sq_nonneg _), Real.sqrt_sq hR.le]
-  have hpow : rho ^ (-CoordinateAlgebra.A h - 1 / 2) =
-      rho ^ (-CoordinateAlgebra.A h) / Real.sqrt rho := by
-    rw [Real.rpow_sub hrho, Real.sqrt_eq_rpow]
-  have hs := NominalConeAssembly.modulated_shears_eq P hp hX hf
+  have hs := NominalConeAssembly.modulated_shears_eq P hp (normalized_X_pos hh hh1 hT hR : 0 < w.1) hf
   rw [hs.1, hs.2]
   ext i
   fin_cases i
   · change p.1 * PhaseCalculus.slowR (BaseChartJets.leadingFrequency h C d) p =
       BaseChartJets.leadingFrequency h C d p * (-ActivationContinuation.shearA P w)
-    rw [hFX, hF]
+    rw [(show PhaseCalculus.slowR (BaseChartJets.leadingFrequency h C d) p =
+      rho ^ (-CoordinateAlgebra.A h - 1 / 2) * (p.1 / rho * SimilarityProfile.partialX P.f w) by
+        rw [leadingFrequency_slowR hh hh1 hd hT hR, ((LeadingStress.partialX_hasDerivAt ((hd.phi 0).differentiable (by simp) w)).unique
+            (((LeadingStress.partialX_hasDerivAt
+                ((P.f_smooth.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp))).const_mul C).congr_of_eventuallyEq hphi) : SimilarityProfile.partialX (d.phi 0) w = C * SimilarityProfile.partialX P.f w)]
+        dsimp [rho]
+        field_simp), hF]
     unfold ActivationContinuation.shearA
     change p.1 * (rho ^ (-CoordinateAlgebra.A h - 1 / 2) * (p.1 / rho * radialPartial P.f w)) =
       rho ^ (-CoordinateAlgebra.A h - 1 / 2) * P.f w * (-(-2 * w.1 * radialPartial P.f w / P.f w))
     rw [hw]
-    field_simp [show P.f w ≠ 0 from hf, hrho.ne']
+    field_simp [show P.f w ≠ 0 from hf, hA.ne']
   · change PhaseCalculus.slowR (BaseChartJets.leadingAxial h d) p =
       BaseChartJets.leadingFrequency h C d p * (-ActivationContinuation.shearB P w)
-    rw [hGX, hF]
+    rw [(show PhaseCalculus.slowR (BaseChartJets.leadingAxial h d) p =
+      rho ^ (-CoordinateAlgebra.A h) * (p.1 / rho * SimilarityProfile.partialX P.U w) by
+        rw [leadingAxial_slowR hh hh1 hd hT, ((LeadingStress.partialX_hasDerivAt ((hd.axial 0).differentiable (by simp) w)).unique
+            ((LeadingStress.partialX_hasDerivAt
+                ((P.U_smooth.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp))).congr_of_eventuallyEq hU) : SimilarityProfile.partialX (d.axial 0) w = SimilarityProfile.partialX P.U w)]), hF]
     unfold ActivationContinuation.shearB Profiles.E
     change rho ^ (-CoordinateAlgebra.A h) * (p.1 / rho * radialPartial P.U w) =
       rho ^ (-CoordinateAlgebra.A h - 1 / 2) * P.f w *
-        (-(-2 * w.1 * radialPartial P.U w / (Real.sqrt (2 * w.1) * P.f w)))
-    rw [hpow, hsqrt, hw]
-    field_simp [show P.f w ≠ 0 from hf, hrho.ne', hR.ne', (Real.sqrt_pos.mpr hrho).ne']
+        (-(-2 * w.1 * radialPartial P.U w / (sqrt (2 * w.1) * P.f w)))
+    rw [(show rho ^ (-CoordinateAlgebra.A h - 1 / 2) =
+      rho ^ (-CoordinateAlgebra.A h) / sqrt rho by rw [rpow_sub hA, sqrt_eq_rpow]), (show sqrt (2 * w.1) = p.1 / sqrt rho by
+        rw [(show 2 * w.1 = p.1 ^ 2 / rho by rw [hw]; ring), sqrt_div (sq_nonneg _), sqrt_sq hR.le]), hw]
+    field_simp [show P.f w ≠ 0 from hf, hA.ne', hR.ne', (sqrt_pos.2 hA).ne']
 
 /-! ## Uniform choices on a compact reference set -/
 
-theorem signedShear_continuousOn {K : Set Slow} {F a c : Slow → ℝ}
+theorem signedShear_continuousOn {K} {F a c : Slow → ℝ}
     (hF : ContinuousOn F K) (ha : ContinuousOn a K) (hc : ContinuousOn c K) :
     ContinuousOn (fun p => F p • !₂[-a p, -c p]) K := by
   apply hF.smul
   apply (PiLp.continuous_toLp 2 _).comp_continuousOn
   change ContinuousOn (fun p => (![-a p, -c p] : Fin 2 → ℝ)) K
-  apply continuousOn_pi.mpr
+  apply continuousOn_pi.2
   intro i
   fin_cases i
   · exact ha.neg

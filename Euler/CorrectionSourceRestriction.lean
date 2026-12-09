@@ -39,9 +39,9 @@ open scoped Topology
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- The actual quadratic transport field restricts to the same lower-order transport. -/
-theorem truncate_transport {q : ℕ} (hq : 6 ≤ q)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period ((q+1)+1)) :
+theorem truncate_transport {q} hq
+    L hL
+    u v :
     truncateOperator period q (transportBilinear period (by omega : 6 ≤ q+1) L hL u v) =
       transportBilinear period hq L hL (truncateOperator period (q+1) u) (truncateOperator period (q+1) v) := by
   have h := restrict_asymmetricTransport period (by omega : 6 ≤ q+1) hq (by omega : q ≤ q+1)
@@ -64,14 +64,12 @@ theorem truncate_rawSource {q : ℕ} (hq : 6 ≤ q) {T : ℝ}
       (lowerData period D KG KL KQ hG hL hQ).rawSource period hq t (truncateOperator period (q+1) u) := by
   let L := velocityComponents D.κ D.direction
   have hL1 := velocityComponents_norm D.κ D.direction D.scale_bound D.direction_bound
-  have ht := truncate_transport period hq L hL1 (D.approximation t+u) u
-  have hf := restrict_orderZeroSource period (by omega : 6 ≤ q+1) hq (by omega : q ≤ q+1)
-    L hL1 (D.linear.coefficient t) (D.linear.jet t) (KL t) (fun i => (D.quadratic i).coefficient t)
-    (fun i => (D.quadratic i).jet t) (fun i => KQ i t) (D.approximation t) (D.residual t)
-    (truncateOperator period (q+1) u)
   rw [correctionData_rawSource_split period D (by omega : 6 ≤ q+1),map_add]
-  rw [correctionData_rawSource_split period (lowerData period D KG KL KQ hG hL hQ) hq]
-  exact congrArg₂ (fun x y : SobolevSpace period q => x+y) ht hf
+  simp only [correctionData_rawSource_split period (lowerData period D KG KL KQ hG hL hQ) hq]
+  exact congrArg₂ (fun x y => x+y) (truncate_transport period hq L hL1 (D.approximation t+u) u) (restrict_orderZeroSource period (by omega : 6 ≤ q+1) hq (by omega : q ≤ q+1)
+      L hL1 (D.linear.coefficient t) (D.linear.jet t) (KL t) (fun i => (D.quadratic i).coefficient t)
+      (fun i => (D.quadratic i).jet t) (KQ · t) (D.approximation t) (D.residual t)
+      (truncateOperator period (q+1) u))
 
 /-- The actual projected nonlinear mild source commutes exactly with Sobolev restriction. -/
 theorem truncate_source {q : ℕ} (hq : 6 ≤ q) {T : ℝ}
@@ -89,11 +87,10 @@ theorem truncate_source {q : ℕ} (hq : 6 ≤ q) {T : ℝ}
     D.coercivity D.coercivity_pos (D.metric_pos t) (D.rawSource period (by omega : 6 ≤ q+1) t u)) =
     -projectedSourceOperator period (KG t) D.κ D.direction D.coercivity D.coercivity_pos (D.metric_pos t)
       ((lowerData period D KG KL KQ hG hL hQ).rawSource period hq t (truncateOperator period (q+1) u))
-  rw [map_neg]
-  have hp := restrict_projectedSource period (by omega : q ≤ q+1) (D.metric.jet t) (KG t)
-    D.κ D.direction D.coercivity D.coercivity_pos (D.metric_pos t) (D.rawSource period (by omega : 6 ≤ q+1) t u)
-  exact (congrArg Neg.neg hp).trans
-    (congrArg (fun v => -projectedSourceOperator period (KG t) D.κ D.direction D.coercivity D.coercivity_pos (D.metric_pos t) v)
+  simp only [map_neg]
+  exact (congrArg Neg.neg (restrict_projectedSource period (by omega : q ≤ q+1) (D.metric.jet t) (KG t)
+      D.κ D.direction D.coercivity D.coercivity_pos (D.metric_pos t) (D.rawSource period (by omega : 6 ≤ q+1) t u))).trans
+    (congrArg (-projectedSourceOperator period (KG t) D.κ D.direction D.coercivity D.coercivity_pos (D.metric_pos t) ·)
       (truncate_rawSource period hq D KG KL KQ hG hL hQ t u))
 
 end EulerCorrectionSourceRestriction

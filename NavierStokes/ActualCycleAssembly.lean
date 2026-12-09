@@ -28,6 +28,7 @@ public import Init.Tactics
 public import NavierStokes.ActualCarrierGeometry
 public import NavierStokes.ActualCycleParameters
 public import NavierStokes.ScalarParticularSupport
+open Or
 
 @[expose] public section
 
@@ -55,62 +56,50 @@ abbrev Index (B N0 : ℕ) := ActualInitialization.Index B N0
 noncomputable def label {B N0 : ℕ} (_n : ℕ) (l : Index B N0) : SlotColoring.Label :=
   ActualPrimaryCovariance.signedLabelOf l
 
-theorem label_injective {B N0 : ℕ} (n : ℕ) :
+theorem label_injective {B N0} n :
     Injective (label (B := B) (N0 := N0) n) := ActualPrimaryCovariance.signedLabelOf_injective
 
-theorem label_level {B N0 : ℕ} (n : ℕ) (l : Index B N0) :
+theorem label_level {B N0} n (l : Index B N0) :
     1 ≤ (label n l).1 := l.1.val.property.1
 
-/-- Canonical carrier support gives both pieces of the actual slot/window
-support predicate.  This applies to any real oscillatory field. -/
-theorem supported_of_zero_outside {B N0 : ℕ}
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (u : Index B N0 → Oscillation Point)
-    (hz : ∀ l n x, x ∈ ActualInitialization.geometry.strip.domain → x ∉ ActualInitialization.labelCarrier l n →
-      ∀ θ i, u l n (x, θ) i = 0) :
-    LabelSumBounds.SupportedOscillations ActualPrimary.slots label ActualPrimaryCovariance.physicalWindow ActualPrimaryCovariance.absoluteAuxiliary
-      ActualInitialization.geometry.strip.domain u := by
-  intro l n x hx θ i hn
-  have hc : x ∈ ActualInitialization.labelCarrier l n := by
-    by_contra hc
-    exact hn (hz l n x hx hc θ i)
-  exact ⟨ActualCarrierGeometry.labelCarrier_window hN (l.2,l.1) n hx hc,
-    ActualCarrierGeometry.labelCarrier_liftedSupport (l.2,l.1) n hc⟩
+attribute [local simp] HarmonicResidual.realCoefficients_apply
 
-/-- Zero nonconstant real coefficients and an actual zero mode imply
-zero real field; no angular cancellation is postulated. -/
-theorem oscillation_zero_of_inputSupport
-    (b : HarmonicBlock Point) (G A : HarmonicResidual.BlockCoefficients Point)
-    {U : Set Point} {K : ℕ → Set Point}
-    (hs : HarmonicSourceSupport.InputSupportOn U K b G A) (hzero : HarmonicWaveInteraction.ZeroMode b)
-    (n : ℕ) {x : Point} (hx : x ∈ U) (hn : x ∉ K n) (θ : ℝ) (i : Fin 3) :
-    b.oscillation n (x, θ) i = 0 := by
-  have hcoeff (j : ℤ) : HarmonicResidual.realCoefficients (b.velocity n i) j x = 0 := by
-    by_cases hj : j = 0
-    · subst j
-      simp [HarmonicResidual.realCoefficients_apply, hzero n i]
-    · exact hs.velocity n i j hj x hx hn
-  have hfield : HarmonicFields.field (HarmonicResidual.realCoefficients (b.velocity n i))
-      (b.frequency n) (b.phase n) (b.angularFrequency n) (x, θ) = 0 := by
-    rw [HarmonicFields.field_expansion]
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [hcoeff j, zero_mul, zero_mul]
-  rw [HarmonicResidual.field_realCoefficients] at hfield
-  exact Complex.ofReal_eq_zero.mp hfield
-
-theorem supported_of_inputSupport {B N0 : ℕ}
+theorem supported_of_inputSupport {B N0}
     (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (b : Index B N0 → HarmonicBlock Point)
     (G A : Index B N0 → HarmonicResidual.BlockCoefficients Point)
     (hs : ∀ l, HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain (ActualInitialization.labelCarrier l) (b l) (G l) (A l))
     (hzero : ∀ l, HarmonicWaveInteraction.ZeroMode (b l)) :
     LabelSumBounds.SupportedOscillations ActualPrimary.slots label ActualPrimaryCovariance.physicalWindow ActualPrimaryCovariance.absoluteAuxiliary
       ActualInitialization.geometry.strip.domain (fun l => (b l).oscillation) := by
-  apply supported_of_zero_outside hN
+  apply (fun {B N0 : ℕ}
+      (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (u : Index B N0 → Oscillation Point)
+      (hz : ∀ l n x, x ∈ ActualInitialization.geometry.strip.domain → x ∉ ActualInitialization.labelCarrier l n →
+        ∀ θ i, u l n (x, θ) i = 0) ↦ show LabelSumBounds.SupportedOscillations ActualPrimary.slots label ActualPrimaryCovariance.physicalWindow ActualPrimaryCovariance.absoluteAuxiliary
+        ActualInitialization.geometry.strip.domain u by
+      intro l n x hx θ i hn
+      have hc : x ∈ ActualInitialization.labelCarrier l n := by grind
+      exact ⟨ActualCarrierGeometry.labelCarrier_window hN (l.2,l.1) n hx hc,
+        ActualCarrierGeometry.labelCarrier_liftedSupport (l.2,l.1) n hc⟩) hN
   intro l n x hx hn θ i
-  exact oscillation_zero_of_inputSupport (b l) (G l) (A l) (hs l) (hzero l)
+  exact (fun b (G A : HarmonicResidual.BlockCoefficients Point)
+      {U : Set Point} {K : ℕ → Set Point}
+      (hs : HarmonicSourceSupport.InputSupportOn U K b G A) (hzero : HarmonicWaveInteraction.ZeroMode b)
+      n {x : Point} (hx : x ∈ U) (hn : x ∉ K n) θ i ↦ show b.oscillation n (x, θ) i = 0 by
+      have hA : HarmonicFields.field (HarmonicResidual.realCoefficients (b.velocity n i))
+          (b.frequency n) (b.phase n) (b.angularFrequency n) (x, θ) = 0 := by
+        rw [HarmonicFields.field_expansion]
+        apply Finset.sum_eq_zero
+        intro j _
+        rw [(fun j ↦ show HarmonicResidual.realCoefficients (b.velocity n i) j x = 0 by
+            by_cases hj : j = 0
+            · subst j
+              simp [hzero n i]
+            · exact hs.velocity n i j hj x hx hn) j, zero_mul, zero_mul]
+      rw [HarmonicResidual.field_realCoefficients] at hA
+      exact Complex.ofReal_eq_zero.1 hA) (b l) (G l) (A l) (hs l) (hzero l)
     n (ActualInitialization.geometry.strip_subset hx) hn θ i
 
-theorem primary_supported {B N0 : ℕ} :
+theorem primary_supported {B N0} :
     LabelSumBounds.SupportedOscillations ActualPrimary.slots label ActualPrimaryCovariance.physicalWindow ActualPrimaryCovariance.absoluteAuxiliary
       ActualInitialization.geometry.strip.domain (fun l : Index B N0 => (ActualInitialization.tangentBlock l).oscillation) := by
   intro l n x hx θ i hn
@@ -123,65 +112,54 @@ theorem primary_supported {B N0 : ℕ} :
   change (ActualInitialization.tangentBlock l).oscillation n (x, θ) i = 0
   rw [ActualInitialization.tangentBlock_represents]
   change ((HarmonicCalculus.vectorMode _ _ _ _ i).re) = 0
-  simp only [HarmonicCalculus.vectorMode, HarmonicCalculus.mode, hz, Pi.zero_apply,
+  simp [HarmonicCalculus.vectorMode, HarmonicCalculus.mode, hz, Pi.zero_apply,
     zero_mul, Complex.zero_re]
 
 section SignedSupport
 
 variable {B N0 : ℕ}
 
-/-- Nonzero values of the actual spatial mask and native cutoff locate
-the point in the fixed closed source carrier. -/
-theorem signed_mask_cutoff_source (l : Index B N0) (n : ℕ)
-    (k : TorusInverse.Frequency) (x : Point × ℝ)
-    (hm : ActualSignedStageControls.mask l k n x ≠ 0)
-    (hc : ActualSignedStageControls.cutoff l k n x ≠ 0) :
-    x.1 ∈ ActualInitialization.labelCarrier l n := by
-  let z := ActualSignedStageControls.nativePoint l n k x
-  have hs := ActualPrimary.spatialMask_native_support l.1 z.1 hm
-  have ht : PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 ≠ 0 := by
-    intro hz
-    apply hc
-    change PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 *
-      ActualPrimary.gaussian l.1 z = 0
-    rw [hz, zero_mul]
-  have hg : ActualPrimary.gaussian l.1 z ≠ 0 := by
-    intro hz
-    apply hc
-    change PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 *
-      ActualPrimary.gaussian l.1 z = 0
-    rw [hz, mul_zero]
-  have htrans : z.2.1 ∈ Ioo (-ActualPrimary.slots.radius) ActualPrimary.slots.radius := by
-    rw [← PartitionedCovariance.cutoff_support ActualPrimary.slots.radius_pos]
-    exact ht
-  have hga : |z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) - 1 / 2| < 1 / 3 :=
-    lt_of_not_ge (fun h => hg (GaussianTailFlat.profile_zero h))
-  have hL := (ActualPrimary.phases B N0 0).L_pos l.1
-  have hlo : (1 / 6 : ℝ) ≤ z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) := by
-    linarith [(abs_lt.mp hga).1]
-  have hhi : z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) ≤ 5 / 6 := by
-    linarith [(abs_lt.mp hga).2]
-  refine ⟨k, hs, ⟨htrans.1.le, htrans.2.le⟩, ?_, ?_⟩
-  · change ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6 ≤ z.2.2
-    simpa only [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm] using
-      (le_div_iff₀ hL).mp hlo
-  · change z.2.2 ≤ 5 * ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6
-    simpa only [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm, mul_assoc, mul_left_comm] using
-      (div_le_iff₀ hL).mp hhi
-
-theorem signed_mask_or_cutoff_zero (l : Index B N0) (n : ℕ)
+theorem signed_mask_or_cutoff_zero (l : Index B N0) n
     (k : TorusInverse.Frequency) {x : Point × ℝ}
     (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
     ActualSignedStageControls.mask l k n x = 0 ∨ ActualSignedStageControls.cutoff l k n x = 0 := by
   by_cases hm : ActualSignedStageControls.mask l k n x = 0
-  · exact Or.inl hm
+  · exact inl hm
   · right
     by_contra hc
-    exact hx (signed_mask_cutoff_source l n k x hm hc)
+    exact hx ((fun l n
+      k x
+      (hm : ActualSignedStageControls.mask l k n x ≠ 0)
+      (hc : ActualSignedStageControls.cutoff l k n x ≠ 0) ↦ show x.1 ∈ ActualInitialization.labelCarrier l n by
+        let z := ActualSignedStageControls.nativePoint l n k x
+        have hs := ActualPrimary.spatialMask_native_support l.1 z.1 hm
+        have hA : z.2.1 ∈ Ioo (-ActualPrimary.slots.radius) ActualPrimary.slots.radius := by
+          rw [← PartitionedCovariance.cutoff_support ActualPrimary.slots.radius_pos]
+          exact (show PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 ≠ 0 by
+              intro hz
+              apply hc
+              change PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 *
+                ActualPrimary.gaussian l.1 z = 0
+              rw [hz, zero_mul])
+        have hga : |z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) - 1 / 2| < 1 / 3 :=
+          lt_of_not_ge (fun h => (show ActualPrimary.gaussian l.1 z ≠ 0 by
+              intro hz
+              apply hc
+              change PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 *
+                ActualPrimary.gaussian l.1 z = 0
+              rw [hz, mul_zero]) (GaussianTailFlat.profile_zero h))
+        have hL := (ActualPrimary.phases B N0 0).L_pos l.1
+        refine ⟨k, hs, ⟨hA.1.le, hA.2.le⟩, ?_, ?_⟩
+        · change ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6 ≤ z.2.2
+          simpa [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm] using
+            (le_div_iff₀ hL).1 (show (1 / 6 : ℝ) ≤ z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) by linarith [(abs_lt.1 hga).1])
+        · change z.2.2 ≤ 5 * ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6
+          simpa [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm, mul_assoc, mul_left_comm] using
+            (div_le_iff₀ hL).1 (show z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) ≤ 5 / 6 by linarith [(abs_lt.1 hga).2])) l n k x hm hc)
 
 theorem signed_localized_zero (l : Index B N0) (s : StripData Point)
     (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2)
-    (n : ℕ) (k : TorusInverse.Frequency) {x : Point × ℝ}
+    n (k : TorusInverse.Frequency) {x : Point × ℝ}
     (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
     ((((ActualSignedStageControls.parameters l).copyData s request).localized k).amplitude n x = 0) ∧
     ((((ActualSignedStageControls.parameters l).copyData s request).localized k).pressure n x = 0) := by
@@ -203,109 +181,90 @@ theorem signed_localized_zero (l : Index B N0) (s : StripData Point)
 
 theorem signed_common_zero (l : Index B N0) (s : StripData Point)
     (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2)
-    (n : ℕ) {x : Point × ℝ} (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
+    n {x : Point × ℝ} (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
     ((ActualSignedStageControls.parameters l).copyData s request).common.amplitude n x = 0 ∧
     ((ActualSignedStageControls.parameters l).copyData s request).common.pressure n x = 0 := by
-  constructor
-  · change (∑' k, _) = 0
-    calc
-      _ = ∑' _k : TorusInverse.Frequency, (0 : Fin 3 → ℂ) :=
-        tsum_congr (fun k => (signed_localized_zero l s request n k hx).1)
-      _ = 0 := tsum_zero
-  · change (∑' k, _) = 0
-    calc
-      _ = ∑' _k : TorusInverse.Frequency, (0 : ℂ) :=
-        tsum_congr (fun k => (signed_localized_zero l s request n k hx).2)
-      _ = 0 := tsum_zero
-
-/-- The common tangent and the exact curl-corrected amplitude both vanish
-as genuine ambient germs outside the same closed carrier. -/
-theorem signed_common_zero_germs (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2)
-    (n : ℕ) {x : Point × ℝ} (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
-    let a := (ActualSignedStageControls.parameters l).copyData s request
-    (a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
-    ((a.commonCorrected (HarmonicWaveInteraction.productStrip s)
-      (ActualSignedStageControls.parameters l).directions).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
-    (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) := by
-  let a := (ActualSignedStageControls.parameters l).copyData s request
-  have hn : ∀ᶠ y : Point × ℝ in 𝓝 x, y.1 ∉ ActualInitialization.labelCarrier l n :=
-    ((ActualInitialization.labelCarrier_closed l n).preimage continuous_fst).isOpen_compl.mem_nhds hx
-  have ha : a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [hn] with y hy
-    exact (signed_common_zero l s request n hy).1
-  have hp : a.common.pressure n =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [hn] with y hy
-    exact (signed_common_zero l s request n hy).2
-  refine ⟨ha, ?_, hp⟩
-  have he := ParticularWaveAssembly.realizedCoefficient_germ ha
-    (a.background.frequency n) (a.background.radius n)
-    ((ActualSignedStageControls.parameters l).directions.radialField n)
-    (fun _ => (ActualSignedStageControls.parameters l).directions.angular)
-    ((ActualSignedStageControls.parameters l).directions.axialField (HarmonicWaveInteraction.productStrip s) n)
-    (a.background.phase n)
-  simp only [PeriodizedWaveBounds.realizedCoefficient_zero] at he
-  exact he
+  constructor <;> change (∑' k, _) = 0
+  · calc
+          _ = ∑' _k, (0 : Fin 3 → ℂ) :=
+            tsum_congr (fun k => (signed_localized_zero l s request n k hx).1)
+          _ = 0 := tsum_zero
+  · calc
+          _ = ∑' _k, (0 : ℂ) :=
+            tsum_congr (fun k => (signed_localized_zero l s request n k hx).2)
+          _ = 0 := tsum_zero
 
 theorem block_inputSupport_of_zero
-    (a : LinearWaveBounds.WaveCoefficients (Point × ℝ)) (kp : ℕ → ℤ)
-    {U : Set Point} {K : ℕ → Set Point}
+    a kp
+    {U} {K : ℕ → Set Point}
     (hv : ∀ n x, x ∈ U → x ∉ K n → a.amplitude n (x, 0) = 0)
     (hp : ∀ n x, x ∈ U → x ∉ K n → a.pressure n (x, 0) = 0) :
     HarmonicSourceSupport.InputSupportOn U K (SignedWaveUpdate.blockOfCoefficients a kp) 0 0 := by
   have hh := LabelSupportPreservation.blockOfCoefficients_inputSupport a kp
     (g := fun _ _ => 0) hv hp (fun _ _ _ _ => rfl)
-  refine ⟨hh.velocity, hh.pressure, ?_, ?_⟩
-  · intro n i j hj x hx hn
-    simp [HarmonicResidual.realCoefficients_apply]
-  · intro n i j hj x hx hn
-    simp [HarmonicResidual.realCoefficients_apply]
+  refine ⟨hh.velocity, hh.pressure, ?_, ?_⟩ <;> intro n i j hj x hx hn <;> simp
 
 theorem tangent_inputSupport (l : Index B N0) (s : StripData Point)
     (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) :
     HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
       (ActualInitialization.labelCarrier l)
       ((ActualSignedStageControls.parameters l).tangentBlock s request) 0 0 := by
-  apply block_inputSupport_of_zero
-  · intro n x _ hn
-    exact (signed_common_zero l s request n (x := (x, 0)) hn).1
-  · intro n x _ hn
-    exact (signed_common_zero l s request n (x := (x, 0)) hn).2
-
-theorem exact_inputSupport (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) :
-    HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
-      (ActualInitialization.labelCarrier l)
-      ((ActualSignedStageControls.parameters l).exactBlock s request) 0 0 := by
-  apply block_inputSupport_of_zero
-  · intro n x _ hn
-    exact (signed_common_zero_germs l s request n (x := (x, 0)) hn).2.1.self_of_nhds
-  · intro n x _ hn
-    exact (signed_common_zero l s request n (x := (x, 0)) hn).2
-
-theorem inputSupport_subBlock {U : Set Point} {K : ℕ → Set Point}
-    {a b : HarmonicBlock Point}
-    (ha : HarmonicSourceSupport.InputSupportOn U K a 0 0)
-    (hb : HarmonicSourceSupport.InputSupportOn U K b 0 0) :
-    HarmonicSourceSupport.InputSupportOn U K (LabelSumBounds.subBlock a b) 0 0 := by
-  refine ⟨?_, ?_, ha.gaussian, ha.aliasError⟩
-  · intro n i
-    change HarmonicSourceSupport.NonzeroSupportedOn U (K n)
-      (HarmonicResidual.realCoefficients (a.velocity n i - b.velocity n i))
-    rw [HarmonicMeanInteraction.realCoefficients_sub]
-    exact (ha.velocity n i).sub (hb.velocity n i)
-  · intro n
-    change HarmonicSourceSupport.NonzeroSupportedOn U (K n)
-      (HarmonicResidual.realCoefficients (a.pressure n - b.pressure n))
-    rw [HarmonicMeanInteraction.realCoefficients_sub]
-    exact (ha.pressure n).sub (hb.pressure n)
+  apply block_inputSupport_of_zero <;> intro n x _ hn
+  · exact (signed_common_zero l s request n (x := (x, 0)) hn).1
+  · exact (signed_common_zero l s request n (x := (x, 0)) hn).2
 
 theorem curl_inputSupport (l : Index B N0) (s : StripData Point)
     (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) :
     HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
       (ActualInitialization.labelCarrier l)
-      ((ActualSignedStageControls.parameters l).curlBlock s request) 0 0 :=
-  inputSupport_subBlock (exact_inputSupport l s request) (tangent_inputSupport l s request)
+      ((ActualSignedStageControls.parameters l).curlBlock s request) 0 0 := by
+  exact (fun {U : Set Point} {K : ℕ → Set Point}
+      {a b : HarmonicBlock Point}
+      (ha : HarmonicSourceSupport.InputSupportOn U K a 0 0)
+      (hb : HarmonicSourceSupport.InputSupportOn U K b 0 0) ↦ show HarmonicSourceSupport.InputSupportOn U K (LabelSumBounds.subBlock a b) 0 0 by
+      refine ⟨?_, ?_, ha.gaussian, ha.aliasError⟩
+      · intro n i
+        change HarmonicSourceSupport.NonzeroSupportedOn U (K n)
+          (HarmonicResidual.realCoefficients (a.velocity n i - b.velocity n i))
+        rw [HarmonicMeanInteraction.realCoefficients_sub]
+        exact (ha.velocity n i).sub (hb.velocity n i)
+      · intro n
+        change HarmonicSourceSupport.NonzeroSupportedOn U (K n)
+          (HarmonicResidual.realCoefficients (a.pressure n - b.pressure n))
+        rw [HarmonicMeanInteraction.realCoefficients_sub]
+        exact (ha.pressure n).sub (hb.pressure n)) ((show HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
+   (ActualInitialization.labelCarrier l)
+   ((ActualSignedStageControls.parameters l).exactBlock s request) 0 0 by
+      apply block_inputSupport_of_zero
+      have signed_common_zero_germs (l : Index B N0) (s : StripData Point)
+          (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2)
+          (n : ℕ) {x : Point × ℝ} (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
+          let a := (ActualSignedStageControls.parameters l).copyData s request
+          (a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
+          ((a.commonCorrected (HarmonicWaveInteraction.productStrip s)
+            (ActualSignedStageControls.parameters l).directions).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
+          (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) := by
+        let a := (ActualSignedStageControls.parameters l).copyData s request
+        have hn : ∀ᶠ y in 𝓝 x, y.1 ∉ ActualInitialization.labelCarrier l n :=
+          ((ActualInitialization.labelCarrier_closed l n).preimage continuous_fst).isOpen_compl.mem_nhds hx
+        have ha : a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
+          filter_upwards [hn] with y hy
+          exact (signed_common_zero l s request n hy).1
+        refine ⟨ha, ?_, (show a.common.pressure n =ᶠ[𝓝 x] fun _ => 0 by
+            filter_upwards [hn] with y hy
+            exact (signed_common_zero l s request n hy).2)⟩
+        have he := ParticularWaveAssembly.realizedCoefficient_germ ha
+          (a.background.frequency n) (a.background.radius n)
+          ((ActualSignedStageControls.parameters l).directions.radialField n)
+          (fun _ => (ActualSignedStageControls.parameters l).directions.angular)
+          ((ActualSignedStageControls.parameters l).directions.axialField (HarmonicWaveInteraction.productStrip s) n)
+          (a.background.phase n)
+        simp [PeriodizedWaveBounds.realizedCoefficient_zero] at he
+        exact he
+      · intro n x _ hn
+        exact (signed_common_zero_germs l s request n (x := (x, 0)) hn).2.1.self_of_nhds
+      · intro n x _ hn
+        exact (signed_common_zero l s request n (x := (x, 0)) hn).2)) (tangent_inputSupport l s request)
 
 theorem tangent_zeroMode (l : Index B N0) (s : StripData Point)
     (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) :
@@ -327,7 +286,7 @@ theorem tangent_supported (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
       ActualInitialization.geometry.strip.domain
       (fun l : Index B N0 => ((ActualSignedStageControls.parameters l).tangentBlock s request).oscillation) :=
   supported_of_inputSupport hN _ (fun _ => 0) (fun _ => 0)
-    (fun l => tangent_inputSupport l s request) (fun l => tangent_zeroMode l s request)
+    (tangent_inputSupport · s request) (tangent_zeroMode · s request)
 
 theorem curl_supported (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
     (s : StripData Point) (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) :
@@ -336,7 +295,7 @@ theorem curl_supported (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
       ActualInitialization.geometry.strip.domain
       (fun l : Index B N0 => ((ActualSignedStageControls.parameters l).curlBlock s request).oscillation) :=
   supported_of_inputSupport hN _ (fun _ => 0) (fun _ => 0)
-    (fun l => curl_inputSupport l s request) (fun l => curl_zeroMode l s request)
+    (curl_inputSupport · s request) (curl_zeroMode · s request)
 
 end SignedSupport
 
@@ -344,105 +303,26 @@ section RefinedSignedSupport
 
 variable {B N0 : ℕ}
 
-theorem signed_cutoff_sourceCell (l : Index B N0) (n : ℕ)
-    (k : TorusInverse.Frequency) {x : Point × ℝ}
-    (hc : ActualSignedStageControls.cutoff l k n x ≠ 0) :
-    (ActualSignedStageControls.nativePoint l n k x).2 ∈
-      ActualGaussianCoverage.sourceCell ActualPrimary.slots.radius
-        ((ActualPrimary.phases B N0 0).L l.1) 1 := by
-  let z := ActualSignedStageControls.nativePoint l n k x
-  have ht : PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 ≠ 0 := by
-    intro hz
-    exact hc (by change PartitionedCovariance.cutoff _ _ * _ = 0; rw [hz, zero_mul])
-  have hg : ActualPrimary.gaussian l.1 z ≠ 0 := by
-    intro hz
-    exact hc (by change _ * ActualPrimary.gaussian l.1 z = 0; rw [hz, mul_zero])
-  have htrans : z.2.1 ∈ Ioo (-ActualPrimary.slots.radius) ActualPrimary.slots.radius := by
-    rw [← PartitionedCovariance.cutoff_support ActualPrimary.slots.radius_pos]
-    exact ht
-  have hga : |z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) - 1 / 2| < 1 / 3 :=
-    lt_of_not_ge (fun h => hg (GaussianTailFlat.profile_zero h))
-  have hL := (ActualPrimary.phases B N0 0).L_pos l.1
-  have hlo : (1 / 6 : ℝ) ≤ z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) := by
-    linarith [(abs_lt.mp hga).1]
-  have hhi : z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) ≤ 5 / 6 := by
-    linarith [(abs_lt.mp hga).2]
-  refine ⟨⟨htrans.1.le, htrans.2.le⟩, ?_, ?_⟩
-  · change ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6 ≤ z.2.2
-    simpa only [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm] using
-      (le_div_iff₀ hL).mp hlo
-  · change z.2.2 ≤ 5 * ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6
-    simpa only [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm, mul_assoc, mul_left_comm] using
-      (div_le_iff₀ hL).mp hhi
-
-/-- Outside the broad carrier the actual cutoff or the actual slow mask
-vanishes on a neighborhood. This also controls cutoff derivatives. -/
-theorem signed_cutoff_or_mask_germ (l : Index B N0) (n : ℕ)
-    (k : TorusInverse.Frequency) {x : Point × ℝ}
-    (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
-    (ActualSignedStageControls.cutoff l k n =ᶠ[𝓝 x] fun _ => 0) ∨
-    (ActualSignedStageControls.mask l k n =ᶠ[𝓝 x] fun _ => 0) := by
-  by_cases hs : (ActualSignedStageControls.nativePoint l n k x).1 ∈
-      ActualGaussianCoverage.actualSlowCore ActualPrimary.certificate ActualPrimary.modulation
-        (ActualPrimary.choice B N0).prepared l.1
-  · left
-    apply PeriodizedWaveBounds.zero_germ_of_support
-      ((ActualGaussianCoverage.sourceCell_compact ActualPrimary.slots.radius
-        ((ActualPrimary.phases B N0 0).L l.1) 1).isClosed.preimage
-          (ActualSignedStageControls.nativePoint_smooth l n k).continuous.snd)
-      (fun _ hy => signed_cutoff_sourceCell l n k hy)
-    intro hz
-    exact hx ⟨k, hs, hz⟩
-  · right
-    exact PeriodizedWaveBounds.zero_germ_of_support
-      ((ActualGaussianCoverage.actualSlowCore_closed ActualPrimary.certificate ActualPrimary.modulation
-        (ActualPrimary.choice B N0).prepared l.1).preimage
-          (ActualSignedStageControls.nativePoint_smooth l n k).continuous.fst)
-      (fun y hy => ActualPrimary.spatialMask_native_support l.1
-        (ActualSignedStageControls.nativePoint l n k y).1 hy) hs
-
-theorem signed_exact_gaussian_zero_germs (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) (n : ℕ) {x : Point × ℝ}
-    (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
-    let a := (ActualSignedStageControls.parameters l).copyData s request
-    ((a.commonCorrected (HarmonicWaveInteraction.productStrip s)
-      (ActualSignedStageControls.parameters l).directions).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
-    (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) ∧
-    (a.globalGaussian (ActualSignedStageControls.parameters l).directions n =ᶠ[𝓝 x] fun _ => 0) := by
-  dsimp only
-  apply LabelSupportPreservation.common_zero_germs_of_native _ (ActualSignedStageControls.cells l)
-    (ActualSignedStageControls.cutoff_support l) _ _
-  · exact Filter.Eventually.of_forall (fun _ => rfl)
-  · intro k _
-    rcases signed_cutoff_or_mask_germ l n k hx with hc | hm
-    · exact Or.inl hc
-    · right
-      constructor
-      · filter_upwards [hm] with y hy
-        exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).1
-      · filter_upwards [hm] with y hy
-        exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).2
-
 /-- The refined radial and dyadic constraints are literal factors of the
 signed target and mask, for any request. -/
 theorem refined_signed_localized_zero (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) (n : ℕ) (k : TorusInverse.Frequency)
+    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) n (k : TorusInverse.Frequency)
     {x : Point × ℝ} (hx : x.1 ∈ ActualInitialization.geometry.domain)
     (hn : x.1 ∉ ActualCoreSupport.refinedCarrier l n) :
     (((ActualSignedStageControls.parameters l).copyData s request).localized k).amplitude n x = 0 ∧
     (((ActualSignedStageControls.parameters l).copyData s request).localized k).pressure n x = 0 := by
   by_cases hb : x.1 ∈ ActualInitialization.labelCarrier l n
-  · have hfull : x ∈ ActualWaveRegularity.fullDomain ActualPrimary.standardRegion := ⟨hx, mem_univ _⟩
+  · have hA : x ∈ ActualWaveRegularity.fullDomain ActualPrimary.standardRegion := ⟨hx, mem_univ _⟩
     by_cases hr : ActualCoreSupport.radialRatio x.1 ∈
         Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
           (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)
     · have hq : ActualCoreSupport.nativeQ l n x.1 ∉ Icc (1 / 2 : ℝ) 2 := by
         intro hq
         exact hn (ActualCoreSupport.mem_refinedCarrier_of_mem l n hx.1 hb hr hq)
-      have hm := ActualWaveRegularityData.mask_zero_germ_outside_band l n k hfull hq
+      have hm := ActualWaveRegularityData.mask_zero_germ_outside_band l n k hA hq
       have hz := (ActualSignedStageControls.parameters l).localized_zero_of_mask (s := s) request hm
       exact ⟨hz.1.self_of_nhds, hz.2.self_of_nhds⟩
-    · have hz := ActualWaveRegularityData.signed_raw_zero_outside l s request n k hfull
+    · have hz := ActualWaveRegularityData.signed_raw_zero_outside l s request n k hA
         (fun ho => hr ⟨ho.1.le, ho.2.le⟩)
       constructor
       · change ActualSignedStageControls.cutoff l k n x •
@@ -454,94 +334,20 @@ theorem refined_signed_localized_zero (l : Index B N0) (s : StripData Point)
   · exact signed_localized_zero l s request n k hb
 
 theorem refined_signed_common_zero (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) (n : ℕ) {x : Point × ℝ}
+    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) n {x : Point × ℝ}
     (hx : x.1 ∈ ActualInitialization.geometry.domain)
     (hn : x.1 ∉ ActualCoreSupport.refinedCarrier l n) :
     ((ActualSignedStageControls.parameters l).copyData s request).common.amplitude n x = 0 ∧
     ((ActualSignedStageControls.parameters l).copyData s request).common.pressure n x = 0 := by
-  constructor
-  · change (∑' k, _) = 0
-    calc
-      _ = ∑' _k : TorusInverse.Frequency, (0 : Fin 3 → ℂ) :=
-        tsum_congr (fun k => (refined_signed_localized_zero l s request n k hx hn).1)
-      _ = 0 := tsum_zero
-  · change (∑' k, _) = 0
-    calc
-      _ = ∑' _k : TorusInverse.Frequency, (0 : ℂ) :=
-        tsum_congr (fun k => (refined_signed_localized_zero l s request n k hx hn).2)
-      _ = 0 := tsum_zero
-
-theorem refined_signed_common_zero_germs (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) (n : ℕ) {x : Point × ℝ}
-    (hx : x.1 ∈ ActualInitialization.geometry.domain)
-    (hn : x.1 ∉ ActualCoreSupport.refinedCarrier l n) :
-    let a := (ActualSignedStageControls.parameters l).copyData s request
-    (a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
-    ((a.commonCorrected (HarmonicWaveInteraction.productStrip s)
-      (ActualSignedStageControls.parameters l).directions).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
-    (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) := by
-  let a := (ActualSignedStageControls.parameters l).copyData s request
-  have hd : ∀ᶠ y : Point × ℝ in 𝓝 x, y.1 ∈ ActualInitialization.geometry.domain :=
-    (ActualInitialization.geometry.domain_open.preimage continuous_fst).mem_nhds hx
-  have hk : ∀ᶠ y : Point × ℝ in 𝓝 x, y.1 ∉ ActualCoreSupport.refinedCarrier l n :=
-    ((ActualCoreSupport.refinedCarrier_closed l n).preimage continuous_fst).isOpen_compl.mem_nhds hn
-  have ha : a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [hd, hk] with y hy hny
-    exact (refined_signed_common_zero l s request n hy hny).1
-  have hp : a.common.pressure n =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [hd, hk] with y hy hny
-    exact (refined_signed_common_zero l s request n hy hny).2
-  refine ⟨ha, ?_, hp⟩
-  have he := ParticularWaveAssembly.realizedCoefficient_germ ha
-    (a.background.frequency n) (a.background.radius n)
-    ((ActualSignedStageControls.parameters l).directions.radialField n)
-    (fun _ => (ActualSignedStageControls.parameters l).directions.angular)
-    ((ActualSignedStageControls.parameters l).directions.axialField (HarmonicWaveInteraction.productStrip s) n)
-    (a.background.phase n)
-  simp only [PeriodizedWaveBounds.realizedCoefficient_zero] at he
-  exact he
-
-theorem refined_signed_gaussian_zero (l : Index B N0) (s : StripData Point)
-    (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) (n : ℕ) {x : Point × ℝ}
-    (hx : x.1 ∈ ActualInitialization.geometry.domain)
-    (hn : x.1 ∉ ActualCoreSupport.refinedCarrier l n) :
-    ((ActualSignedStageControls.parameters l).copyData s request).globalGaussian
-      (ActualSignedStageControls.parameters l).directions n x = 0 := by
-  by_cases hb : x.1 ∈ ActualInitialization.labelCarrier l n
-  · have hfull : x ∈ ActualWaveRegularity.fullDomain ActualPrimary.standardRegion := ⟨hx, mem_univ _⟩
-    by_cases hr : ActualCoreSupport.radialRatio x.1 ∈
-        Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
-          (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)
-    · have hq : ActualCoreSupport.nativeQ l n x.1 ∉ Icc (1 / 2 : ℝ) 2 := by
-        intro hq
-        exact hn (ActualCoreSupport.mem_refinedCarrier_of_mem l n hx.1 hb hr hq)
-      have hm := fun k => ActualWaveRegularityData.mask_zero_germ_outside_band l n k hfull hq
-      have hh :
-          ((((ActualSignedStageControls.parameters l).copyData s request).commonCorrected
-            (HarmonicWaveInteraction.productStrip s) (ActualSignedStageControls.parameters l).directions).amplitude n
-              =ᶠ[𝓝 x] fun _ => 0) ∧
-          (((ActualSignedStageControls.parameters l).copyData s request).common.pressure n
-              =ᶠ[𝓝 x] fun _ => 0) ∧
-          (((ActualSignedStageControls.parameters l).copyData s request).globalGaussian
-            (ActualSignedStageControls.parameters l).directions n =ᶠ[𝓝 x] fun _ => 0) := by
-        apply LabelSupportPreservation.common_zero_germs_of_native _ (ActualSignedStageControls.cells l)
-          (ActualSignedStageControls.cutoff_support l) _ _
-        · exact Filter.Eventually.of_forall (fun _ => rfl)
-        · intro k _
-          right
-          constructor
-          · filter_upwards [hm k] with y hy
-            exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).1
-          · filter_upwards [hm k] with y hy
-            exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).2
-      exact hh.2.2.self_of_nhds
-    · have hz := fun k => (ActualWaveRegularityData.signed_raw_zero_outside l s request n k hfull
-        (fun ho => hr ⟨ho.1.le, ho.2.le⟩)).1
-      simp only [PeriodizedWaveBounds.CopyData.globalGaussian, PeriodizedWaveBounds.CopyData.globalTail,
-        PeriodizedWaveBounds.copySum, PeriodizedWaveBounds.CopyData.localTail,
-        PeriodizedSignedParameters.copyData] at *
-      simp only [hz, smul_zero, tsum_zero, add_zero]
-  · exact (signed_exact_gaussian_zero_germs l s request n hb).2.2.self_of_nhds
+  constructor <;> change (∑' k, _) = 0
+  · calc
+          _ = ∑' _k, (0 : Fin 3 → ℂ) :=
+            tsum_congr (fun k => (refined_signed_localized_zero l s request n k hx hn).1)
+          _ = 0 := tsum_zero
+  · calc
+          _ = ∑' _k, (0 : ℂ) :=
+            tsum_congr (fun k => (refined_signed_localized_zero l s request n k hx hn).2)
+          _ = 0 := tsum_zero
 
 /-- The exact signed block and its actual Gaussian error preserve the
 refined source carrier. Neither the request nor its support is assumed. -/
@@ -552,12 +358,145 @@ theorem refined_signed_inputSupport (l : Index B N0) (s : StripData Point)
       ((ActualSignedStageControls.parameters l).exactBlock s request)
       ((ActualSignedStageControls.parameters l).gaussianBlock s request).velocity 0 := by
   apply LabelSupportPreservation.blockOfCoefficients_inputSupport
-  · intro n x hx hn
+  · have refined_signed_common_zero_germs (l : Index B N0) (s : StripData Point)
+            (request : ℕ → Point × ℝ → SignedWaveUpdate.Vec2) (n : ℕ) {x : Point × ℝ}
+            (hx : x.1 ∈ ActualInitialization.geometry.domain)
+            (hn : x.1 ∉ ActualCoreSupport.refinedCarrier l n) :
+            let a := (ActualSignedStageControls.parameters l).copyData s request
+            (a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
+            ((a.commonCorrected (HarmonicWaveInteraction.productStrip s)
+              (ActualSignedStageControls.parameters l).directions).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
+            (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) := by
+          let a := (ActualSignedStageControls.parameters l).copyData s request
+          have hd : ∀ᶠ y in 𝓝 x, y.1 ∈ ActualInitialization.geometry.domain :=
+            (ActualInitialization.geometry.domain_open.preimage continuous_fst).mem_nhds hx
+          have hk : ∀ᶠ y in 𝓝 x, y.1 ∉ ActualCoreSupport.refinedCarrier l n :=
+            ((ActualCoreSupport.refinedCarrier_closed l n).preimage continuous_fst).isOpen_compl.mem_nhds hn
+          have ha : a.common.amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
+            filter_upwards [hd, hk] with y hy hny
+            exact (refined_signed_common_zero l s request n hy hny).1
+          refine ⟨ha, ?_, (show a.common.pressure n =ᶠ[𝓝 x] fun _ => 0 by
+              filter_upwards [hd, hk] with y hy hny
+              exact (refined_signed_common_zero l s request n hy hny).2)⟩
+          have he := ParticularWaveAssembly.realizedCoefficient_germ ha
+            (a.background.frequency n) (a.background.radius n)
+            ((ActualSignedStageControls.parameters l).directions.radialField n)
+            (fun _ => (ActualSignedStageControls.parameters l).directions.angular)
+            ((ActualSignedStageControls.parameters l).directions.axialField (HarmonicWaveInteraction.productStrip s) n)
+            (a.background.phase n)
+          simp [PeriodizedWaveBounds.realizedCoefficient_zero] at he
+          exact he
+    intro n x hx hn
     exact (refined_signed_common_zero_germs l s request n (x := (x,0)) hx hn).2.1.self_of_nhds
   · intro n x hx hn
     exact (refined_signed_common_zero l s request n (x := (x,0)) hx hn).2
   · intro n x hx hn
-    exact refined_signed_gaussian_zero l s request n hx hn
+    exact (fun l s
+      request n {x : Point × ℝ}
+      (hx : x.1 ∈ ActualInitialization.geometry.domain)
+      (hn : x.1 ∉ ActualCoreSupport.refinedCarrier l n) ↦ show ((ActualSignedStageControls.parameters l).copyData s request).globalGaussian
+        (ActualSignedStageControls.parameters l).directions n x = 0 by
+        by_cases hb : x.1 ∈ ActualInitialization.labelCarrier l n
+        · have hB : x ∈ ActualWaveRegularity.fullDomain ActualPrimary.standardRegion := ⟨hx, mem_univ _⟩
+          by_cases hr : ActualCoreSupport.radialRatio x.1 ∈
+              Icc (PrimaryTargetBounds.leftRadius ActualPrimary.nominal)
+                (PrimaryTargetBounds.rightRadius ActualPrimary.nominal)
+          · have hq : ActualCoreSupport.nativeQ l n x.1 ∉ Icc (1 / 2 : ℝ) 2 := by
+                    intro hq
+                    exact hn (ActualCoreSupport.mem_refinedCarrier_of_mem l n hx.1 hb hr hq)
+            have hm := fun k => ActualWaveRegularityData.mask_zero_germ_outside_band l n k hB hq
+            exact (show ((((ActualSignedStageControls.parameters l).copyData s request).commonCorrected
+                  (HarmonicWaveInteraction.productStrip s) (ActualSignedStageControls.parameters l).directions).amplitude n
+                    =ᶠ[𝓝 x] fun _ => 0) ∧
+                (((ActualSignedStageControls.parameters l).copyData s request).common.pressure n
+                    =ᶠ[𝓝 x] fun _ => 0) ∧
+                (((ActualSignedStageControls.parameters l).copyData s request).globalGaussian
+                  (ActualSignedStageControls.parameters l).directions n =ᶠ[𝓝 x] fun _ => 0) by
+                apply LabelSupportPreservation.common_zero_germs_of_native _ (ActualSignedStageControls.cells l)
+                  (ActualSignedStageControls.cutoff_support l) _ _
+                · exact Eventually.of_forall (fun _ => rfl)
+                · intro k _
+                  right
+                  constructor <;> filter_upwards [hm k] with y hy
+                  · exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).1
+                  · exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).2).2.2.self_of_nhds
+          · have hz := fun k => (ActualWaveRegularityData.signed_raw_zero_outside l s request n k hB
+                    (fun ho => hr ⟨ho.1.le, ho.2.le⟩)).1
+            simp [PeriodizedWaveBounds.CopyData.globalGaussian, PeriodizedWaveBounds.CopyData.globalTail,
+              PeriodizedWaveBounds.copySum, PeriodizedWaveBounds.CopyData.localTail,
+              PeriodizedSignedParameters.copyData] at *
+            simp [hz, smul_zero, tsum_zero, add_zero]
+        have signed_exact_gaussian_zero_germs 
+         {x : Point × ℝ}
+         (hx : x.1 ∉ ActualInitialization.labelCarrier l n) :
+         let a := (ActualSignedStageControls.parameters l).copyData s request
+         ((a.commonCorrected (HarmonicWaveInteraction.productStrip s)
+         (ActualSignedStageControls.parameters l).directions).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
+         (a.common.pressure n =ᶠ[𝓝 x] fun _ => 0) ∧
+         (a.globalGaussian (ActualSignedStageControls.parameters l).directions n =ᶠ[𝓝 x] fun _ => 0) := by
+          dsimp
+          apply LabelSupportPreservation.common_zero_germs_of_native _ (ActualSignedStageControls.cells l)
+            (ActualSignedStageControls.cutoff_support l) _ _
+          · exact Eventually.of_forall (fun _ => rfl)
+          · intro k _
+            rcases (fun l n
+              k {x : Point × ℝ}
+              (hx : x.1 ∉ ActualInitialization.labelCarrier l n) ↦ show (ActualSignedStageControls.cutoff l k n =ᶠ[𝓝 x] fun _ => 0) ∨
+              (ActualSignedStageControls.mask l k n =ᶠ[𝓝 x] fun _ => 0) by
+                by_cases hs : (ActualSignedStageControls.nativePoint l n k x).1 ∈
+                    ActualGaussianCoverage.actualSlowCore ActualPrimary.certificate ActualPrimary.modulation
+                      (ActualPrimary.choice B N0).prepared l.1
+                · have signed_cutoff_sourceCell 
+                       {x : Point × ℝ}
+                       (hc : ActualSignedStageControls.cutoff l k n x ≠ 0) :
+                       (ActualSignedStageControls.nativePoint l n k x).2 ∈
+                       ActualGaussianCoverage.sourceCell ActualPrimary.slots.radius
+                       ((ActualPrimary.phases B N0 0).L l.1) 1 := by
+                        let z := ActualSignedStageControls.nativePoint l n k x
+                        have ht : PartitionedCovariance.cutoff ActualPrimary.slots.radius z.2.1 ≠ 0 := by
+                          intro hz
+                          exact hc (by change PartitionedCovariance.cutoff _ _ * _ = 0; rw [hz, zero_mul])
+                        have hg : ActualPrimary.gaussian l.1 z ≠ 0 := by
+                          intro hz
+                          exact hc (by change _ * ActualPrimary.gaussian l.1 z = 0; rw [hz, mul_zero])
+                        have hA : z.2.1 ∈ Ioo (-ActualPrimary.slots.radius) ActualPrimary.slots.radius := by
+                          rw [← PartitionedCovariance.cutoff_support ActualPrimary.slots.radius_pos]
+                          exact ht
+                        have hga : |z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) - 1 / 2| < 1 / 3 :=
+                          lt_of_not_ge (fun h => hg (GaussianTailFlat.profile_zero h))
+                        have hL := (ActualPrimary.phases B N0 0).L_pos l.1
+                        have hlo : (1 / 6 : ℝ) ≤ z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) := by
+                          linarith [(abs_lt.1 hga).1]
+                        have hhi : z.2.2 / ((ActualPrimary.phases B N0 0).L l.1) ≤ 5 / 6 := by
+                          linarith [(abs_lt.1 hga).2]
+                        refine ⟨⟨hA.1.le, hA.2.le⟩, ?_, ?_⟩
+                        · change ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6 ≤ z.2.2
+                          simpa [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm] using
+                            (le_div_iff₀ hL).1 hlo
+                        · change z.2.2 ≤ 5 * ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6
+                          simpa [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm, mul_assoc, mul_left_comm] using
+                            (div_le_iff₀ hL).1 hhi
+                  left
+                  apply PeriodizedWaveBounds.zero_germ_of_support
+                    ((ActualGaussianCoverage.sourceCell_compact ActualPrimary.slots.radius
+                      ((ActualPrimary.phases B N0 0).L l.1) 1).isClosed.preimage
+                        (ActualSignedStageControls.nativePoint_smooth l n k).continuous.snd)
+                    (fun _ hy => signed_cutoff_sourceCell hy)
+                  intro hz
+                  exact hx ⟨k, hs, hz⟩
+                · right
+                  exact PeriodizedWaveBounds.zero_germ_of_support
+                    ((ActualGaussianCoverage.actualSlowCore_closed ActualPrimary.certificate ActualPrimary.modulation
+                      (ActualPrimary.choice B N0).prepared l.1).preimage
+                        (ActualSignedStageControls.nativePoint_smooth l n k).continuous.fst)
+                    (fun y hy => ActualPrimary.spatialMask_native_support l.1
+                      (ActualSignedStageControls.nativePoint l n k y).1 hy) hs) l n k hx with hc | hm
+            · exact inl hc
+            · right
+              constructor <;> filter_upwards [hm] with y hy
+              · exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).1
+              · exact ((ActualSignedStageControls.parameters l).raw_zero_of_mask request n k y hy).2
+        exact (signed_exact_gaussian_zero_germs hb).2.2.self_of_nhds) l s request n hx hn
 
 end RefinedSignedSupport
 
@@ -568,9 +507,9 @@ section SupportReindex
 variable {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem inputSupport_reindex_on (e : D ≃ₗᵢ[ℝ] E)
-    {U : Set E} {K : ℕ → Set E} {V : Set D} {T : ℕ → Set D}
-    {b : HarmonicBlock E} {G A : HarmonicResidual.BlockCoefficients E}
+theorem inputSupport_reindex_on e
+    {U} {K} {V} {T : ℕ → Set D}
+    {b} {G A : HarmonicResidual.BlockCoefficients E}
     (hs : HarmonicSourceSupport.InputSupportOn U K b G A)
     (hU : ∀ z ∈ V, e z ∈ U)
     (hK : ∀ n z, z ∈ V → e z ∈ K n → z ∈ T n) :
@@ -616,7 +555,7 @@ theorem parameterDomain_open : IsOpen ActualCarrierTransport.parameterDomain :=
 theorem canonical_copyData_eq_scalar
     (c : Context (CycleSlow × TorusInverse.Plane)) (u : State (CycleSlow × TorusInverse.Plane))
     (b : HarmonicBlock (CycleSlow × TorusInverse.Plane))
-    (G A : HarmonicResidual.BlockCoefficients (CycleSlow × TorusInverse.Plane)) (j : ℤ) :
+    (G A : HarmonicResidual.BlockCoefficients (CycleSlow × TorusInverse.Plane)) j :
     let p := ActualParticularStageControls.canonicalParameters (l.2,l.1)
     p.copyData c u b G A j =
       ScalarParticularSupport.scalarData (ParticularWaveAssembly.actualCarrier p.background b j)
@@ -626,7 +565,7 @@ theorem canonical_copyData_eq_scalar
         (fun _ => ActualCarrierTransport.referenceLength l) (ActualCarrierTransport.clock l)
         (fun _ => ActualPrimary.slots.radius_pos) (fun _ => ActualCarrierTransport.referenceLength_pos l)
         (ActualCarrierTransport.clock_pos l) := by
-  dsimp only
+  dsimp
   unfold ParticularParameters.copyData ScalarParticularSupport.scalarData
     PeriodizedWaveBounds.complexCopyData ParticularWaveBounds.complexCopyCoefficients
   congr 1
@@ -643,8 +582,8 @@ noncomputable def particularCells :
 theorem canonical_cutoff_support
     (c : Context (CycleSlow × TorusInverse.Plane)) (u : State (CycleSlow × TorusInverse.Plane))
     (b : HarmonicBlock (CycleSlow × TorusInverse.Plane))
-    (G A : HarmonicResidual.BlockCoefficients (CycleSlow × TorusInverse.Plane)) (j : ℤ)
-    (n : ℕ) (k : TorusInverse.Frequency) :
+    (G A : HarmonicResidual.BlockCoefficients (CycleSlow × TorusInverse.Plane)) j
+    n k :
     support (((ActualParticularStageControls.canonicalParameters (l.2,l.1)).copyData c u b G A j).cutoff n k) ⊆
       (particularCells l).carrier n k := by
   rw [canonical_copyData_eq_scalar]
@@ -678,7 +617,7 @@ include hK hfactor hs
 
 /-- A closed incoming carrier with slow-coordinate factors supplies the
 whole-path source germs, including additional refined slow constraints. -/
-theorem source_zero_germ_of_factorization (j : ℤ) (n : ℕ)
+theorem source_zero_germ_of_factorization j n
     {z : (CycleSlow × ℝ) × TorusInverse.Plane}
     (hz : z.1.1 ∈ ActualCarrierTransport.parameterDomain)
     (hn : (z.1.1,z.2) ∉ ActualGaussianCoverage.sourceRegion (slowCarrier n)
@@ -688,22 +627,20 @@ theorem source_zero_germ_of_factorization (j : ℤ) (n : ℕ)
       (StateReindex.state cycleAssoc.symm u) (StateReindex.block cycleAssoc.symm b)
       (StateReindex.blockCoefficients cycleAssoc.symm G) (StateReindex.blockCoefficients cycleAssoc.symm A)
       j n =ᶠ[𝓝 z] fun _ => 0 := by
-  have hass : HarmonicSourceSupport.InputSupportOn
-      (ActualCarrierTransport.parameterDomain ×ˢ Set.univ)
-      (fun n => cycleAssoc.symm ⁻¹' K n)
-      (StateReindex.block cycleAssoc.symm b) (StateReindex.blockCoefficients cycleAssoc.symm G)
-      (StateReindex.blockCoefficients cycleAssoc.symm A) :=
-    inputSupport_reindex_on cycleAssoc.symm hs (fun _ hx => hx.1) (fun _ _ _ hx => hx)
   apply ActualGaussianCoverage.sourceFamily_zero_germ _ _ _ _ _
     (parameterDomain_open.prod isOpen_univ)
-    (fun n => (hK n).preimage cycleAssoc.symm.continuous) hass j n ⟨hz, mem_univ _⟩
+    (fun n => (hK n).preimage cycleAssoc.symm.continuous) (inputSupport_reindex_on cycleAssoc.symm hs (fun _ hx => hx.1) (fun _ _ _ hx => hx) : HarmonicSourceSupport.InputSupportOn
+      (ActualCarrierTransport.parameterDomain ×ˢ univ)
+      (cycleAssoc.symm ⁻¹' K ·)
+      (StateReindex.block cycleAssoc.symm b) (StateReindex.blockCoefficients cycleAssoc.symm G)
+      (StateReindex.blockCoefficients cycleAssoc.symm A)) j n ⟨hz, mem_univ _⟩
   intro hk
-  exact hn ((hfactor n z.1.1 hz z.2).mp hk)
+  exact hn ((hfactor n z.1.1 hz z.2).1 hk)
 
 /-- The source germ is retained in the raw-zero branch, as required by
 the actual linear cancellation identity. -/
-theorem native_zero_alternative_of_factorization (j : ℤ) (n : ℕ)
-    (k : TorusInverse.Frequency) {z : (CycleSlow × ℝ) × TorusInverse.Plane}
+theorem native_zero_alternative_of_factorization j n
+    k {z : (CycleSlow × ℝ) × TorusInverse.Plane}
     (hz : z.1.1 ∈ ActualCarrierTransport.parameterDomain)
     (hk : z ∈ (particularCells l).carrier n k)
     (hn : (z.1.1,z.2) ∉ ActualGaussianCoverage.sourceRegion (slowCarrier n)
@@ -717,7 +654,7 @@ theorem native_zero_alternative_of_factorization (j : ℤ) (n : ℕ)
       ((a.amplitude n k =ᶠ[𝓝 z] fun _ => 0) ∧
        (a.pressure n k =ᶠ[𝓝 z] fun _ => 0) ∧
        (a.source n =ᶠ[𝓝 z] fun _ => 0)) := by
-  dsimp only
+  dsimp
   rw [canonical_copyData_eq_scalar]
   have ha := ScalarParticularSupport.scalarData_native_zero_alternative
     (ParticularWaveAssembly.actualCarrier
@@ -737,11 +674,11 @@ theorem native_zero_alternative_of_factorization (j : ℤ) (n : ℕ)
     slowCarrier (fun n z hz hn => source_zero_germ_of_factorization l K slowCarrier hK hfactor
       c u b G A hs j n hz hn) n k hz hk hn
   rcases ha with ha | ⟨ha, hp⟩
-  · exact Or.inl ha
-  · exact Or.inr ⟨ha, hp, source_zero_germ_of_factorization l K slowCarrier hK hfactor
+  · exact inl ha
+  · exact inr ⟨ha, hp, source_zero_germ_of_factorization l K slowCarrier hK hfactor
       c u b G A hs j n hz hn⟩
 
-theorem common_raw_zero_germ_of_factorization (j : ℤ) (n : ℕ)
+theorem common_raw_zero_germ_of_factorization j n
     {z : (CycleSlow × ℝ) × TorusInverse.Plane}
     (hz : z.1.1 ∈ ActualCarrierTransport.parameterDomain)
     (hn : (z.1.1,z.2) ∉ ActualGaussianCoverage.sourceRegion (slowCarrier n)
@@ -752,29 +689,28 @@ theorem common_raw_zero_germ_of_factorization (j : ℤ) (n : ℕ)
       (StateReindex.block cycleAssoc.symm b) (StateReindex.blockCoefficients cycleAssoc.symm G)
       (StateReindex.blockCoefficients cycleAssoc.symm A) j
     a.common.amplitude n =ᶠ[𝓝 z] fun _ => 0 := by
-  classical
   let a := (ActualParticularStageControls.canonicalParameters (l.2,l.1)).copyData
     (StateReindex.context cycleAssoc.symm c) (StateReindex.state cycleAssoc.symm u)
     (StateReindex.block cycleAssoc.symm b) (StateReindex.blockCoefficients cycleAssoc.symm G)
     (StateReindex.blockCoefficients cycleAssoc.symm A) j
-  have hsupp : ∀ n k, support (a.cutoff n k) ⊆ (particularCells l).carrier n k :=
+  have hB : ∀ n k, support (a.cutoff n k) ⊆ (particularCells l).carrier n k :=
     canonical_cutoff_support l _ _ _ _ _ j
-  by_cases hcell : ∃ k, z ∈ (particularCells l).carrier n k
-  · obtain ⟨k, hk⟩ := hcell
-    have hg := a.common_amplitude_germ (particularCells l) hsupp n hk
+  by_cases hA : ∃ k, z ∈ (particularCells l).carrier n k
+  · obtain ⟨k, hk⟩ := hA
+    have hg := a.common_amplitude_germ (particularCells l) hB n hk
     rcases native_zero_alternative_of_factorization l K slowCarrier hK hfactor c u b G A hs
-      j n k hz hk hn with hcut | ⟨ha, _, _⟩
-    · exact hg.trans (a.localized_zero_germs hcut).1
+      j n k hz hk hn with hC | ⟨ha, _, _⟩
+    · exact hg.trans (a.localized_zero_germs hC).1
     · apply hg.trans
       filter_upwards [ha] with y hy
       change a.cutoff n k y • a.amplitude n k y = 0
       rw [hy, smul_zero]
-  · exact (a.common_zero_germs (particularCells l) hsupp (not_exists.mp hcell)).1
+  · exact (a.common_zero_germs (particularCells l) hB (not_exists.1 hA)).1
 
-theorem copy_zero_germs_of_factorization (j : ℤ)
+theorem copy_zero_germs_of_factorization j
     (s : StripData ((CycleSlow × ℝ) × TorusInverse.Plane))
     (d : LinearWaveBounds.GraphDirections ((CycleSlow × ℝ) × TorusInverse.Plane))
-    (n : ℕ) {z : (CycleSlow × ℝ) × TorusInverse.Plane}
+    n {z : (CycleSlow × ℝ) × TorusInverse.Plane}
     (hz : z.1.1 ∈ ActualCarrierTransport.parameterDomain)
     (hn : (z.1.1,z.2) ∉ ActualGaussianCoverage.sourceRegion (slowCarrier n)
       (ActualCarrierTransport.geometry l n) ActualPrimary.slots.radius
@@ -786,16 +722,16 @@ theorem copy_zero_germs_of_factorization (j : ℤ)
     ((a.commonCorrected s d).amplitude n =ᶠ[𝓝 z] fun _ => 0) ∧
     (a.common.pressure n =ᶠ[𝓝 z] fun _ => 0) ∧
     (a.globalGaussian d n =ᶠ[𝓝 z] fun _ => 0) := by
-  dsimp only
+  dsimp
   rw [canonical_copyData_eq_scalar]
   exact ScalarParticularSupport.scalarData_zero_germs _ _ _ _ _ _ _ _ _ _
     (ActualCarrierTransport.geometry_outer_injective l) ActualCarrierTransport.parameterDomain
     slowCarrier (fun n z hz hn => source_zero_germ_of_factorization l K slowCarrier hK hfactor
       c u b G A hs j n hz hn) s d n hz hn
 
-theorem associated_update_inputSupport (s : StripData (CycleSlow × TorusInverse.Plane)) (N : ℕ) :
+theorem associated_update_inputSupport (s : StripData (CycleSlow × TorusInverse.Plane)) N :
     let p := ActualParticularStageControls.canonicalParameters (l.2,l.1)
-    HarmonicSourceSupport.InputSupportOn (ActualCarrierTransport.parameterDomain ×ˢ Set.univ)
+    HarmonicSourceSupport.InputSupportOn (ActualCarrierTransport.parameterDomain ×ˢ univ)
       (fun n => ActualGaussianCoverage.sourceRegion (slowCarrier n)
         (ActualCarrierTransport.geometry l n) ActualPrimary.slots.radius
         (ActualCarrierTransport.referenceLength l) (ActualCarrierTransport.clock l n))
@@ -805,24 +741,21 @@ theorem associated_update_inputSupport (s : StripData (CycleSlow × TorusInverse
       (p.gaussianBlock (StateReindex.context cycleAssoc.symm c) (StateReindex.state cycleAssoc.symm u)
         (StateReindex.block cycleAssoc.symm b) (StateReindex.blockCoefficients cycleAssoc.symm G)
         (StateReindex.blockCoefficients cycleAssoc.symm A) N).velocity 0 := by
-  dsimp only
-  apply LabelSupportPreservation.assembledBlock_inputSupport
-  · intro j hj n x hx hn
-    exact (copy_zero_germs_of_factorization l K slowCarrier hK hfactor c u b G A hs j
-      (ParticularParameters.nativeStrip s) (ActualParticularStageControls.canonicalParameters (l.2,l.1)).directions
-      n (z := ((x.1,0),x.2)) hx.1 hn).1.self_of_nhds
-  · intro j hj n x hx hn
-    exact (copy_zero_germs_of_factorization l K slowCarrier hK hfactor c u b G A hs j
-      (ParticularParameters.nativeStrip s) (ActualParticularStageControls.canonicalParameters (l.2,l.1)).directions
-      n (z := ((x.1,0),x.2)) hx.1 hn).2.1.self_of_nhds
-  · intro j hj n x hx hn
-    exact (copy_zero_germs_of_factorization l K slowCarrier hK hfactor c u b G A hs j
-      (ParticularParameters.nativeStrip s) (ActualParticularStageControls.canonicalParameters (l.2,l.1)).directions
-      n (z := ((x.1,0),x.2)) hx.1 hn).2.2.self_of_nhds
+  dsimp
+  apply LabelSupportPreservation.assembledBlock_inputSupport <;> intro j hj n x hx hn
+  · exact (copy_zero_germs_of_factorization l K slowCarrier hK hfactor c u b G A hs j
+          (ParticularParameters.nativeStrip s) (ActualParticularStageControls.canonicalParameters (l.2,l.1)).directions
+          n (z := ((x.1,0),x.2)) hx.1 hn).1.self_of_nhds
+  · exact (copy_zero_germs_of_factorization l K slowCarrier hK hfactor c u b G A hs j
+          (ParticularParameters.nativeStrip s) (ActualParticularStageControls.canonicalParameters (l.2,l.1)).directions
+          n (z := ((x.1,0),x.2)) hx.1 hn).2.1.self_of_nhds
+  · exact (copy_zero_germs_of_factorization l K slowCarrier hK hfactor c u b G A hs j
+          (ParticularParameters.nativeStrip s) (ActualParticularStageControls.canonicalParameters (l.2,l.1)).directions
+          n (z := ((x.1,0),x.2)) hx.1 hn).2.2.self_of_nhds
 
 /-- The literal finite particular update and its Gaussian error preserve
 the closed incoming carrier. Only its slow-factor geometry is required. -/
-theorem particular_inputSupport_of_factorization (s : StripData Point) (N : ℕ) :
+theorem particular_inputSupport_of_factorization (s : StripData Point) N :
     let p := ActualParticularStageControls.canonicalParameters (l.2,l.1)
     HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain K
       (StateReindex.block cycleAssoc
@@ -834,15 +767,14 @@ theorem particular_inputSupport_of_factorization (s : StripData Point) (N : ℕ)
         (p.gaussianBlock (StateReindex.context cycleAssoc.symm c) (StateReindex.state cycleAssoc.symm u)
           (StateReindex.block cycleAssoc.symm b) (StateReindex.blockCoefficients cycleAssoc.symm G)
           (StateReindex.blockCoefficients cycleAssoc.symm A) N)).velocity 0 := by
-  have hass := associated_update_inputSupport l K slowCarrier hK hfactor c u b G A hs
-    (ParticularWaveBounds.reindexStrip cycleAssoc.symm s) N
-  have hout := inputSupport_reindex_on cycleAssoc hass
+  have hA := inputSupport_reindex_on cycleAssoc (associated_update_inputSupport l K slowCarrier hK hfactor c u b G A hs
+      (ParticularWaveBounds.reindexStrip cycleAssoc.symm s) N)
     (V := ActualInitialization.geometry.domain) (T := K)
     (fun z hz => ⟨hz, mem_univ _⟩)
-    (fun n z hz hk => (hfactor n (cycleAssoc z).1 hz (cycleAssoc z).2).mpr hk)
-  refine ⟨hout.velocity, hout.pressure, hout.gaussian, ?_⟩
+    (fun n z hz hk => (hfactor n (cycleAssoc z).1 hz (cycleAssoc z).2).2 hk)
+  refine ⟨hA.velocity, hA.pressure, hA.gaussian, ?_⟩
   intro n i j hj z hz hn
-  simp [HarmonicResidual.realCoefficients_apply]
+  simp
 
 end FactorizedCarrier
 
@@ -858,7 +790,7 @@ noncomputable def refinedSlowCore (l : Index B N0) (n : ℕ) : Set CycleSlow :=
     ActualCoreSupport.nativeQ l n (ActualCarrierTransport.associatedPoint p 0) ∈ Icc (1/2 : ℝ) 2}
 
 theorem refined_carrier_factorization (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (l : Index B N0) (n : ℕ) (p : CycleSlow)
+    (l : Index B N0) n (p : CycleSlow)
     (hp : p ∈ ActualCarrierTransport.parameterDomain) (Y : TorusInverse.Plane) :
     ActualCarrierTransport.associatedPoint p Y ∈ ActualCoreSupport.refinedCarrier l n ↔
       (p,Y) ∈ ActualGaussianCoverage.sourceRegion (refinedSlowCore l n)
@@ -868,13 +800,12 @@ theorem refined_carrier_factorization (hN : ActualCarrierGeometry.geometricThres
       (p,Y) ∈ ActualCarrierTransport.canonicalSourceRegion l n :=
     ActualCarrierTransport.labelCarrier_iff_canonicalSourceRegion hN l n hp Y
   rw [ActualCoreSupport.mem_refinedCarrier_iff l n (show 0 < p.2.1 from hp.1), hb]
-  have hr : ActualCoreSupport.radialRatio (ActualCarrierTransport.associatedPoint p Y) =
-      ActualCoreSupport.radialRatio (ActualCarrierTransport.associatedPoint p 0) := rfl
   have hq : ActualCoreSupport.nativeQ l n (ActualCarrierTransport.associatedPoint p Y) =
       ActualCoreSupport.nativeQ l n (ActualCarrierTransport.associatedPoint p 0) := rfl
-  rw [hr, hq]
-  simp only [ActualCarrierTransport.canonicalSourceRegion, ActualGaussianCoverage.sourceRegion,
-    refinedSlowCore, mem_inter_iff, mem_preimage, Set.mem_ofPred_eq]
+  rw [(rfl : ActualCoreSupport.radialRatio (ActualCarrierTransport.associatedPoint p Y) =
+      ActualCoreSupport.radialRatio (ActualCarrierTransport.associatedPoint p 0)), hq]
+  simp [ActualCarrierTransport.canonicalSourceRegion, ActualGaussianCoverage.sourceRegion,
+    refinedSlowCore, mem_inter_iff, mem_preimage, mem_ofPred_eq]
   tauto
 
 theorem cycle_particular_inputSupport (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
@@ -914,8 +845,8 @@ theorem refined_particular_zero_germs (hN : ActualCarrierGeometry.geometricThres
     (G A : HarmonicResidual.BlockCoefficients Point)
     (hs : HarmonicSourceSupport.InputSupportOn ActualInitialization.geometry.domain
       (ActualCoreSupport.refinedCarrier l) b G A)
-    (j : ℤ) (s : StripData ((CycleSlow × ℝ) × TorusInverse.Plane))
-    (n : ℕ) {z : (CycleSlow × ℝ) × TorusInverse.Plane}
+    j (s : StripData ((CycleSlow × ℝ) × TorusInverse.Plane))
+    n {z : (CycleSlow × ℝ) × TorusInverse.Plane}
     (hz : z.1.1 ∈ ActualCarrierTransport.parameterDomain)
     (hn : ActualCarrierTransport.associatedPoint z.1.1 z.2 ∉ ActualCoreSupport.refinedCarrier l n) :
     let p := ActualParticularStageControls.canonicalParameters (l.2,l.1)
@@ -930,7 +861,7 @@ theorem refined_particular_zero_germs (hN : ActualCarrierGeometry.geometricThres
       (ActualCarrierTransport.geometry l n) ActualPrimary.slots.radius
       (ActualCarrierTransport.referenceLength l) (ActualCarrierTransport.clock l n) := by
     intro hh
-    exact hn ((refined_carrier_factorization hN l n z.1.1 hz z.2).mpr hh)
+    exact hn ((refined_carrier_factorization hN l n z.1.1 hz z.2).2 hh)
   exact ⟨common_raw_zero_germ_of_factorization l (ActualCoreSupport.refinedCarrier l)
       (refinedSlowCore l) (ActualCoreSupport.refinedCarrier_closed l)
       (refined_carrier_factorization hN l) c u b G A hs j n hz hns,
@@ -975,8 +906,8 @@ noncomputable def family :
     primary_tangent_band H.bands H.carrier (ActualCycleParameters.invariant_fixedParameters_signed_carrier H)
     H.wave H.difference hpart htangent hcurl hP0 hP1 H.angular
 
-theorem inputSupport_mono {U : Set Point} {K T : ℕ → Set Point}
-    {b : HarmonicBlock Point} {G A : HarmonicResidual.BlockCoefficients Point}
+theorem inputSupport_mono {U} {K T}
+    {b} {G A : HarmonicResidual.BlockCoefficients Point}
     (hs : HarmonicSourceSupport.InputSupportOn U K b G A) (hKT : ∀ n, K n ⊆ T n) :
     HarmonicSourceSupport.InputSupportOn U T b G A := by
   have hm {c : HarmonicFields.Coefficients Point} {n : ℕ}
@@ -1070,8 +1001,7 @@ theorem assembly_supports :
     LabelSumBounds.SupportedOscillations a.slots a.label a.window a.auxiliary
       ActualInitialization.geometry.strip.domain
       (fun l => ((ActualCycleParameters.fixedParameters B N0).particularBlock x.coefficients
-        (ActualPrimary.commonContext B) x.state l).oscillation) := by
-  exact ⟨rfl, old_supported x H hN hcarrier,
+        (ActualPrimary.commonContext B) x.state l).oscillation) := ⟨rfl, old_supported x H hN hcarrier,
     particular_supported_of_inputSupport x hN
       (cycle_particular_inputSupport hN x (ActualPrimary.commonContext B)
         (fun l => inputSupport_mono (H.inputSupport l) (hcarrier l)))⟩

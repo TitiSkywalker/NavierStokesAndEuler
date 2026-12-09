@@ -32,7 +32,7 @@ def FieldFactor.expression : FieldFactor D ι → Expression D ι Empty
   | .directional v f => .directional v f.expression
 
 def FieldFactor.eval (f : FieldFactor D ι) (u : ι → D → ℝ) : D → ℝ :=
-  f.expression.eval (fun k => Empty.elim k) u
+  f.expression.eval (Empty.elim ·) u
 
 /-- Each leaf records the support of one differentiated field factor in the
 base and every increment. Multiplication constructs arbitrary positive-degree

@@ -11,6 +11,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Filter
 
 @[expose] public section
 
@@ -24,49 +25,29 @@ open scoped Topology
 
 variable {R : Type*} [NormedRing R]
 
-/-- An exact resolvent identity gives a local inverse bound without assuming a uniform inverse estimate. -/
-theorem local_norm_bound (P Q M N : R) (hres : Q - P = Q * ((M - N) * P))
-    (hsmall : ‖M - N‖ * ‖P‖ ≤ 1 / 2) : ‖Q‖ ≤ 2 * ‖P‖ := by
-  have hresnorm : ‖Q - P‖ ≤ ‖Q‖ * (‖M - N‖ * ‖P‖) := by
-    rw [hres]
-    exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg Q))
-  have hhalf : ‖Q - P‖ ≤ ‖Q‖ / 2 :=
-    hresnorm.trans ((mul_le_mul_of_nonneg_left hsmall (norm_nonneg Q)).trans_eq (by ring))
-  have htri : ‖Q‖ ≤ ‖Q - P‖ + ‖P‖ := by
-    calc
-      ‖Q‖ = ‖Q - P + P‖ := by rw [sub_add_cancel]
-      _ ≤ _ := norm_add_le _ _
-  linarith
-
-/-- The exact resolvent identity yields a local Lipschitz estimate using only the reference inverse norm. -/
-theorem local_difference_bound (P Q M N : R) (hres : Q - P = Q * ((M - N) * P))
-    (hsmall : ‖M - N‖ * ‖P‖ ≤ 1 / 2) :
-    ‖Q - P‖ ≤ (2 * ‖P‖ ^ 2) * ‖M - N‖ := by
-  have hQ := local_norm_bound P Q M N hres hsmall
-  rw [hres]
-  calc
-    ‖Q * ((M - N) * P)‖ ≤ ‖Q‖ * (‖M - N‖ * ‖P‖) :=
-      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg Q))
-    _ ≤ (2 * ‖P‖) * (‖M - N‖ * ‖P‖) :=
-      mul_le_mul_of_nonneg_right hQ (mul_nonneg (norm_nonneg _) (norm_nonneg P))
-    _ = _ := by ring
-
 /-- Continuity of the coefficient operator implies continuity of actual resolvents, with no separate inverse-continuity assumption. -/
-theorem continuousAt_of_resolvent {α : Type*} [TopologicalSpace α] (P M : α → R)
-    (hres : ∀ s t, P s - P t = P s * ((M t - M s) * P t)) (t : α)
+theorem continuousAt_of_resolvent {α} [TopologicalSpace α] (P M : α → R)
+    (hres : ∀ s t, P s - P t = P s * ((M t - M s) * P t)) t
     (hM : ContinuousAt M t) : ContinuousAt P t := by
-  have hdelta : Filter.Tendsto (fun s => ‖M t - M s‖) (𝓝 t) (𝓝 0) := by
-    simpa only [sub_self, norm_zero] using (hM.const_sub (M t)).norm
-  have hsmall : ∀ᶠ s in 𝓝 t, ‖M t - M s‖ * ‖P t‖ ≤ 1 / 2 := by
-    have hlim : Filter.Tendsto (fun s => ‖M t - M s‖ * ‖P t‖) (𝓝 t) (𝓝 0) := by
-      simpa only [zero_mul] using hdelta.mul_const ‖P t‖
-    exact (hlim.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).mono fun _ h => h.le
-  have hbound : ∀ᶠ s in 𝓝 t, ‖P s - P t‖ ≤ (2 * ‖P t‖ ^ 2) * ‖M t - M s‖ :=
-    hsmall.mono fun s hs => local_difference_bound (P t) (P s) (M t) (M s) (hres s t) hs
-  have hlim : Filter.Tendsto (fun s => (2 * ‖P t‖ ^ 2) * ‖M t - M s‖) (𝓝 t) (𝓝 0) := by
-    simpa only [mul_zero] using hdelta.const_mul (2 * ‖P t‖ ^ 2)
+  have hB : Tendsto (‖M t - M ·‖) (𝓝 t) (𝓝 0) := by
+    simpa [sub_self, norm_zero] using (hM.const_sub (M t)).norm
+  have hA : ∀ᶠ s in 𝓝 t, ‖M t - M s‖ * ‖P t‖ ≤ 1 / 2 := ((show Tendsto (‖M t - M ·‖ * ‖P t‖) (𝓝 t) (𝓝 0) by simpa [zero_mul] using hB.mul_const ‖P t‖).eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).mono fun _ h => h.le
   rw [ContinuousAt, tendsto_iff_norm_sub_tendsto_zero]
-  exact squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) hbound hlim
+  exact squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) (hA.mono fun s hs => (fun (P Q M N : R) (hres : Q - P = Q * ((M - N) * P))
+      (hA : ‖M - N‖ * ‖P‖ ≤ 1 / 2) ↦ show ‖Q - P‖ ≤ (2 * ‖P‖ ^ 2) * ‖M - N‖ by
+        rw [hres]
+        calc
+          ‖Q * ((M - N) * P)‖ ≤ ‖Q‖ * (‖M - N‖ * ‖P‖) :=
+            (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg Q))
+          _ ≤ (2 * ‖P‖) * (‖M - N‖ * ‖P‖) :=
+            mul_le_mul_of_nonneg_right ((show ‖Q‖ ≤ 2 * ‖P‖ by
+                have hC : ‖Q - P‖ ≤ ‖Q‖ / 2 :=
+                  (show ‖Q - P‖ ≤ ‖Q‖ * (‖M - N‖ * ‖P‖) by
+                      rw [hres]
+                      exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg Q))).trans ((mul_le_mul_of_nonneg_left hA (norm_nonneg Q)).trans_eq (by ring))
+                have hD : ‖Q‖ ≤ ‖Q - P‖ + ‖P‖ := by grind [sub_add_cancel, norm_add_le]
+                linarith)) (mul_nonneg (norm_nonneg _) (norm_nonneg P))
+          _ = _ := by ring) (P t) (P s) (M t) (M s) (hres s t) hs : ∀ᶠ s in 𝓝 t, ‖P s - P t‖ ≤ (2 * ‖P t‖ ^ 2) * ‖M t - M s‖) (show Tendsto ((2 * ‖P t‖ ^ 2) * ‖M t - M ·‖) (𝓝 t) (𝓝 0) by simpa [mul_zero] using hB.const_mul (2 * ‖P t‖ ^ 2))
 
 variable [NormedAlgebra ℝ R]
 

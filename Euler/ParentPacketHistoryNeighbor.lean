@@ -42,7 +42,7 @@ theorem initial_frame_derivative_norm :
       L.frameDifferenceCost*G.ell := by
   have h0 := frameAmplitude_nonneg L.K
   have h1 := coefficientRadius_nonneg L.K
-  have hell := G.ell_pos
+  have hA := G.ell_pos
   apply SmoothCoefficientPath.derivative_norm_le_of_bound _ _ (by unfold frameDifferenceCost; positivity)
   intro t x
   have h := coefficient_derivative_bound m R G.frame.toSmoothCoefficientPath 1
@@ -57,7 +57,7 @@ theorem initial_first_derivative_norm :
       L.firstDifferenceCost*G.ell := by
   have h0 := gradientAmplitude_nonneg L.K
   have h1 := coefficientRadius_nonneg L.K
-  have hell := G.ell_pos
+  have hA := G.ell_pos
   apply SmoothCoefficientPath.derivative_norm_le_of_bound _ _ (by unfold firstDifferenceCost; positivity)
   intro t x
   have h := coefficient_derivative_bound m R G.first.toSmoothCoefficientPath 1
@@ -72,12 +72,12 @@ theorem initial_curvature_derivative_norm :
       L.strainDifferenceCost*G.ell := by
   have h0 := gradientAmplitude_nonneg L.K
   have h1 := coefficientRadius_nonneg L.K
-  have hell := G.ell_pos
+  have hA := G.ell_pos
   apply SmoothCoefficientPath.derivative_norm_le_of_bound _ _ (by unfold strainDifferenceCost; positivity)
   intro t x
   have h := L.curvature_scaled_bound 1 (initialInclusion G.T τ hτT.le t) x
   rw [L.scaled_first_majorant] at h
-  exact h
+  apply h
 
 /-- The coefficient of the label scale in the actual history difference
 bound.  All zeroth norms belong to the restricted source coefficients. -/
@@ -115,12 +115,12 @@ def neighborScaleCost
 
 omit [CompleteSpace U] in
 theorem source_neighbor_scale
-    (P : ParentFrame (G.transverseData m hm R S hS) τ) (CM CH : ℝ)
+    P CM CH
     (_hCM : 0 ≤ CM) (hCH : 0 ≤ CH) (hshear : 0 < P.shear) (heps : 0 < P.epsilon) :
     P.neighborCost hτ hτT (G.historyOn H m hm R S hS τ hτ hτT) CM CH ≤
       L.neighborScaleCost m hm R S hS H τ hτ hτT P CM CH*G.ell := by
-  have hray := Guards.rayScale_pos hτ hτT P
-  have hterminal : 0 ≤ P.terminalBound CM CH := by
+  have hB := Guards.rayScale_pos hτ hτT P
+  have hA : 0 ≤ P.terminalBound CM CH := by
     unfold ParentFrame.terminalBound EulerTransverseActivationSelection.activationConstant
     positivity [(G.transverseData m hm R S hS).inverseBound_pos]
   have hn := L.source_normal_derivative_norm m hm R S hS
@@ -136,12 +136,11 @@ theorem source_neighbor_scale
 
 omit [CompleteSpace U] in
 theorem source_totalError_bound
-    (P : ParentFrame (G.transverseData m hm R S hS) τ) (CM CH ρ e n : ℝ)
+    P CM CH ρ e n
     (hCM : 0 ≤ CM) (hCH : 0 ≤ CH) (hshear : 0 < P.shear) (heps : 0 < P.epsilon)
     (hρ : 0 ≤ ρ) (herr : P.error ≤ e)
     (hn : L.neighborScaleCost m hm R S hS H τ hτ hτT P CM CH*G.ell*ρ ≤ n) :
-    P.totalError hτ hτT (G.historyOn H m hm R S hS τ hτ hτT) CM CH ρ ≤ e+n := by
-  exact add_le_add herr ((mul_le_mul_of_nonneg_right
+    P.totalError hτ hτT (G.historyOn H m hm R S hS τ hτ hτT) CM CH ρ ≤ e+n := add_le_add herr ((mul_le_mul_of_nonneg_right
     (L.source_neighbor_scale m hm R S hS H τ hτ hτT P CM CH hCM hCH hshear heps) hρ).trans hn)
 
 end EulerParentPacketFrames.LabelData

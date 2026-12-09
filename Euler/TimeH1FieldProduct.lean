@@ -39,24 +39,24 @@ def fieldProductDerivative (p q : TimeLp T E) : TimeLp T F :=
   timeMultiplier T hT A' p + timeMultiplier T hT A q
 
 /-- The constructed derivative is the pointwise Leibniz expression a.e. -/
-theorem fieldProductDerivative_ae (p q : TimeLp T E) :
+theorem fieldProductDerivative_ae p q :
     (fieldProductDerivative T hT A A' p q : ℝ → F) =ᵐ[timeMeasure T]
       fun t => extendPath T hT A' t (p t) + extendPath T hT A t (q t) := by
   filter_upwards [Lp.coeFn_add (timeMultiplier T hT A' p) (timeMultiplier T hT A q),
-    timeMultiplier_ae T hT A' p, timeMultiplier_ae T hT A q] with t hadd hp hq
-  simp only [Pi.add_apply] at hadd
+    timeMultiplier_ae T hT A' p, timeMultiplier_ae T hT A q] with t hA hp hq
+  simp only [Pi.add_apply] at hA
   change (timeMultiplier T hT A' p + timeMultiplier T hT A q) t = _
-  rw [hadd, hp, hq]
+  rw [hA, hp, hq]
 
 /-- The actual Bochner product has the given continuous product representative. -/
-theorem fieldProduct_ae (p : TimeLp T E) (η : ℝ → E)
+theorem fieldProduct_ae (p : TimeLp T E) η
     (hp : (p : ℝ → E) =ᵐ[timeMeasure T] η) :
     (timeMultiplier T hT A p : ℝ → F) =ᵐ[timeMeasure T]
       fun t => extendPath T hT A t (η t) := by
-  filter_upwards [timeMultiplier_ae T hT A p, hp] with t hmul hp'
-  exact hmul.trans (congrArg (fun z : E => extendPath T hT A t z) hp')
+  filter_upwards [timeMultiplier_ae T hT A p, hp] with t hA hp'
+  exact hA.trans (congrArg (fun z => extendPath T hT A t z) hp')
 
-variable (hA : ∀ t : Icc (0 : ℝ) T,
+variable (hA : ∀ t,
   HasDerivWithinAt (extendPath T hT A) (A' t) (Icc (0 : ℝ) T) t)
 
 include hA in
@@ -65,17 +65,15 @@ everywhere; endpoints have zero time measure. -/
 theorem operatorPath_hasDerivAt_ae :
     ∀ᵐ t ∂timeMeasure T,
       HasDerivAt (extendPath T hT A) (extendPath T hT A' t) t := by
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T := by
-    change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
-    rw [← restrict_Ioo_eq_restrict_Icc]
-    exact ae_restrict_mem measurableSet_Ioo
-  filter_upwards [hmem] with t ht
-  have hAt := (hA ⟨t, ht.1.le, ht.2.le⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
-  simpa only [extendPath, projIcc_of_mem hT ⟨ht.1.le, ht.2.le⟩] using hAt
+  filter_upwards [(show ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T by
+      change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
+      rw [← restrict_Ioo_eq_restrict_Icc]
+      exact ae_restrict_mem measurableSet_Ioo)] with t ht
+  simpa [extendPath, projIcc_of_mem hT ⟨ht.1.le, ht.2.le⟩] using ((hA ⟨t, ht.1.le, ht.2.le⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2))
 
 include hA in
 /-- C¹ operator application preserves actual absolute continuity. -/
-theorem fieldProduct_absolutelyContinuous (η : ℝ → E)
+theorem fieldProduct_absolutelyContinuous η
     (hη : AbsolutelyContinuousOnInterval η 0 T) :
     AbsolutelyContinuousOnInterval (fun t => extendPath T hT A t (η t)) 0 T :=
   clm_apply_absolutelyContinuous (operatorPath_absolutelyContinuous T hT A A' hA) hη
@@ -83,20 +81,20 @@ theorem fieldProduct_absolutelyContinuous (η : ℝ → E)
 include hA in
 /-- The L² product derivative is the derivative of the actual product representative.
 No vanishing terminal trace is assumed. -/
-theorem fieldProduct_hasDerivAt_ae (p q : TimeLp T E) (η : ℝ → E)
+theorem fieldProduct_hasDerivAt_ae (p q : TimeLp T E) η
     (hp : (p : ℝ → E) =ᵐ[timeMeasure T] η)
     (hηder : ∀ᵐ t ∂timeMeasure T, HasDerivAt η (q t) t) :
     ∀ᵐ t ∂timeMeasure T,
       HasDerivAt (fun r => extendPath T hT A r (η r))
         (fieldProductDerivative T hT A A' p q t) t := by
   filter_upwards [operatorPath_hasDerivAt_ae T hT A A' hA, hp, hηder,
-    fieldProductDerivative_ae T hT A A' p q] with t hAt hp' hη' hprod
-  rw [hprod, hp']
+    fieldProductDerivative_ae T hT A A' p q] with t hAt hp' hη' hB
+  rw [hB, hp']
   exact hAt.clm_apply hη'
 
 include hA in
 /-- A complete H¹ product conclusion, with actual value and derivative classes. -/
-theorem fieldProduct_h1 (p q : TimeLp T E) (η : ℝ → E)
+theorem fieldProduct_h1 (p q : TimeLp T E) η
     (hη : AbsolutelyContinuousOnInterval η 0 T)
     (hp : (p : ℝ → E) =ᵐ[timeMeasure T] η)
     (hηder : ∀ᵐ t ∂timeMeasure T, HasDerivAt η (q t) t) :

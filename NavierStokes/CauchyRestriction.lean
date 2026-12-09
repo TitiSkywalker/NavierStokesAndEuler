@@ -154,6 +154,7 @@ public import Mathlib.Topology.UniformSpace.Cauchy
 public import Mathlib.Topology.UniformSpace.CompactConvergence
 public import Mathlib.Topology.UniformSpace.Defs
 public import Mathlib.Util.Notation3
+open ContinuousMap
 
 @[expose] public section
 
@@ -176,7 +177,7 @@ open scoped Topology Interval ContDiff
 abbrev Disk (c : ℂ) (r : ℝ) := ↥(closedBall c r)
 
 instance diskCompactSpace (c : ℂ) (r : ℝ) : CompactSpace (Disk c r) :=
-  isCompact_iff_compactSpace.mp (isCompact_closedBall c r)
+  instCompactSpaceElemClosedBallOfProperSpace c r
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
@@ -190,9 +191,9 @@ def restrictionLinear (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ) :
   map_add' f g := by ext z; rfl
   map_smul' a f := by ext z; rfl
 
-theorem norm_restrictionLinear_le (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ)
+theorem norm_restrictionLinear_le c {ρ σ} (h : ρ ≤ σ)
     (f : C(Disk c σ, E)) : ‖restrictionLinear c h f‖ ≤ ‖f‖ := by
-  apply (ContinuousMap.norm_le _ (norm_nonneg f)).2
+  apply (norm_le _ (norm_nonneg f)).2
   intro z
   exact f.norm_coe_le_norm _
 
@@ -200,27 +201,23 @@ def restrictionCLM (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ) :
     C(Disk c σ, E) →L[ℂ] C(Disk c ρ, E) :=
   (restrictionLinear c h).mkContinuous 1 (by
     intro f
-    simpa only [one_mul] using norm_restrictionLinear_le c h f)
+    simpa [one_mul] using norm_restrictionLinear_le c h f)
 
-@[simp] theorem restrictionCLM_apply (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ)
+@[simp] theorem restrictionCLM_apply c {ρ σ} h
     (f : C(Disk c σ, E)) (z : Disk c ρ) :
     restrictionCLM c h f z = f ⟨z.1, closedBall_subset_closedBall h z.2⟩ := rfl
 
-theorem offset_ne_zero {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : circleMap 0 δ θ ≠ 0 := by
-  intro h
-  have hn := congrArg norm h
-  simp only [norm_circleMap_zero, abs_of_pos hδ, norm_zero] at hn
-  exact hδ.ne' hn
+theorem offset_ne_zero {δ} (hδ : 0 < δ) θ : circleMap 0 δ θ ≠ 0 := by aesop
 
-theorem translated_mem (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
-    (z : Disk c ρ) (θ : ℝ) : z.1 + circleMap 0 (σ - ρ) θ ∈ closedBall c σ := by
+theorem translated_mem c {ρ σ} (hgap : ρ < σ)
+    (z : Disk c ρ) θ : z.1 + circleMap 0 (σ - ρ) θ ∈ closedBall c σ := by
   change dist (z.1 + circleMap 0 (σ - ρ) θ) c ≤ σ
   calc
     dist (z.1 + circleMap 0 (σ - ρ) θ) c ≤
       dist (z.1 + circleMap 0 (σ - ρ) θ) z.1 + dist z.1 c := dist_triangle _ _ _
     _ = ‖circleMap 0 (σ - ρ) θ‖ + dist z.1 c := by simp
     _ ≤ ‖circleMap 0 (σ - ρ) θ‖ + ρ := add_le_add_right z.2 _
-    _ = σ := by rw [norm_circleMap_zero, abs_of_pos (sub_pos.mpr hgap)]; ring
+    _ = σ := by rw [norm_circleMap_zero, abs_of_pos (sub_pos.2 hgap)]; ring
 
 def sample (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ) (θ : ℝ) :
     C(Disk c ρ, Disk c σ) where
@@ -229,72 +226,61 @@ def sample (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ) (θ : ℝ) :
 
 def weight (δ θ : ℝ) : ℂ := I / circleMap 0 δ θ
 
-theorem continuous_weight {δ : ℝ} (hδ : 0 < δ) : Continuous (weight δ) :=
-  continuous_const.div (continuous_circleMap 0 δ) (offset_ne_zero hδ)
-
-theorem norm_weight {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : ‖weight δ θ‖ = δ⁻¹ := by
-  simp [weight, norm_circleMap_zero, abs_of_pos hδ]
-
 def integrand (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) (θ : ℝ) : C(Disk c ρ, E) :=
   weight (σ - ρ) θ • f.comp (sample c hgap θ)
 
-theorem continuous_integrand (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
+theorem continuous_integrand c {ρ σ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) : Continuous (integrand c hgap f) := by
-  apply ContinuousMap.continuous_of_continuous_uncurry
+  apply continuous_of_continuous_uncurry
   change Continuous (fun p : ℝ × Disk c ρ =>
     weight (σ - ρ) p.1 • f ⟨p.2.1 + circleMap 0 (σ - ρ) p.1,
       translated_mem c hgap p.2 p.1⟩)
-  apply ((continuous_weight (sub_pos.mpr hgap)).comp continuous_fst).smul
+  apply (((fun {δ : ℝ} hδ ↦ (continuous_const.div (continuous_circleMap 0 δ) (offset_ne_zero hδ) : Continuous (weight δ))) (sub_pos.2 hgap)).comp continuous_fst).smul
   exact f.continuous.comp ((continuous_snd.subtype_val.add
     ((continuous_circleMap 0 (σ - ρ)).comp continuous_fst)).subtype_mk _)
 
-theorem norm_integrand_le (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
-    (f : C(Disk c σ, E)) (θ : ℝ) :
+theorem norm_integrand_le c {ρ σ} (hgap : ρ < σ)
+    (f : C(Disk c σ, E)) θ :
     ‖integrand c hgap f θ‖ ≤ (σ - ρ)⁻¹ * ‖f‖ := by
-  have hδ : 0 < σ - ρ := sub_pos.mpr hgap
-  apply (ContinuousMap.norm_le _ (by positivity)).2
+  have hδ : 0 < σ - ρ := sub_pos.2 hgap
+  apply (norm_le _ (by positivity)).2
   intro z
   change ‖weight (σ - ρ) θ • f (sample c hgap θ z)‖ ≤ _
-  rw [norm_smul, norm_weight (sub_pos.mpr hgap)]
+  rw [norm_smul, (fun {δ : ℝ} hδ θ ↦ show ‖weight δ θ‖ = δ⁻¹ by simp [weight, norm_circleMap_zero, abs_of_pos hδ]) (sub_pos.2 hgap)]
   exact mul_le_mul_of_nonneg_left (f.norm_coe_le_norm _) (by positivity)
 
 def cauchyMap (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) : C(Disk c ρ, E) :=
-  (2 * Real.pi * I : ℂ)⁻¹ • ∫ θ : ℝ in (0)..(2 * Real.pi), integrand c hgap f θ
+  (2 * Real.pi * I : ℂ)⁻¹ • ∫ θ in (0)..(2 * Real.pi), integrand c hgap f θ
 
-theorem cauchyMap_add (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
+theorem cauchyMap_add c {ρ σ} (hgap : ρ < σ)
     (f g : C(Disk c σ, E)) : cauchyMap c hgap (f + g) = cauchyMap c hgap f + cauchyMap c hgap g := by
-  have heq : integrand c hgap (f + g) = fun θ => integrand c hgap f θ + integrand c hgap g θ := by
-    funext θ
-    ext z
-    exact smul_add _ _ _
-  rw [cauchyMap, heq, intervalIntegral.integral_add
+  rw [cauchyMap, (show integrand c hgap (f + g) = fun θ => integrand c hgap f θ + integrand c hgap g θ by
+      funext θ
+      ext z
+      exact smul_add _ _ _), intervalIntegral.integral_add
     ((continuous_integrand c hgap f).intervalIntegrable _ _)
     ((continuous_integrand c hgap g).intervalIntegrable _ _), smul_add]
   rfl
 
-theorem cauchyMap_smul (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
+theorem cauchyMap_smul c {ρ σ} (hgap : ρ < σ)
     (a : ℂ) (f : C(Disk c σ, E)) : cauchyMap c hgap (a • f) = a • cauchyMap c hgap f := by
-  have heq : integrand c hgap (a • f) = fun θ => a • integrand c hgap f θ := by
-    funext θ
-    ext z
-    exact smul_comm _ _ _
-  rw [cauchyMap, heq, intervalIntegral.integral_smul, smul_comm]
+  rw [cauchyMap, (show integrand c hgap (a • f) = fun θ => a • integrand c hgap f θ by
+      funext θ
+      ext z
+      exact smul_comm _ _ _), intervalIntegral.integral_smul, smul_comm]
   rfl
 
-theorem norm_cauchyMap_le (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
+theorem norm_cauchyMap_le c {ρ σ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) : ‖cauchyMap c hgap f‖ ≤ (σ - ρ)⁻¹ * ‖f‖ := by
-  have hi := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := 0) (b := 2 * Real.pi)
-    (fun θ _ => norm_integrand_le c hgap f θ)
-  have hnorm : ‖(2 * Real.pi * I : ℂ)⁻¹‖ = (2 * Real.pi)⁻¹ := by
-    simp [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
-  rw [cauchyMap, norm_smul, hnorm]
+  rw [cauchyMap, norm_smul, (show ‖(2 * Real.pi * I : ℂ)⁻¹‖ = (2 * Real.pi)⁻¹ by simp [norm_inv, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos])]
   calc
-    (2 * Real.pi)⁻¹ * ‖∫ θ : ℝ in (0)..(2 * Real.pi), integrand c hgap f θ‖ ≤
+    (2 * Real.pi)⁻¹ * ‖∫ θ in (0)..(2 * Real.pi), integrand c hgap f θ‖ ≤
       (2 * Real.pi)⁻¹ * (((σ - ρ)⁻¹ * ‖f‖) * |2 * Real.pi - 0|) :=
-        mul_le_mul_of_nonneg_left hi (by positivity)
+        mul_le_mul_of_nonneg_left (intervalIntegral.norm_integral_le_of_norm_le_const
+            (a := 0) (b := 2 * Real.pi)
+            (fun θ _ => norm_integrand_le c hgap f θ)) (by positivity)
     _ = (σ - ρ)⁻¹ * ‖f‖ := by
       rw [sub_zero, abs_of_pos Real.two_pi_pos]
       field_simp
@@ -309,20 +295,7 @@ def derivativeCLM (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ) :
 
 variable [CompleteSpace E]
 
-theorem derivativeCLM_apply_integral (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
-    (f : C(Disk c σ, E)) (z : Disk c ρ) :
-    derivativeCLM c hgap f z = (2 * Real.pi * I : ℂ)⁻¹ •
-      ∫ θ : ℝ in (0)..(2 * Real.pi),
-        weight (σ - ρ) θ • f (sample c hgap θ z) := by
-  change cauchyMap c hgap f z = _
-  rw [cauchyMap, ContinuousMap.smul_apply]
-  congr 1
-  have hi : IntervalIntegrable (integrand c hgap f) volume 0 (2 * Real.pi) :=
-    (continuous_integrand c hgap f).intervalIntegrable _ _
-  exact ((ContinuousMap.evalCLM ℂ z).intervalIntegral_comp_comm
-    hi).symm
-
-theorem ball_subset_outer (c : ℂ) {ρ σ : ℝ} (z : Disk c ρ) :
+theorem ball_subset_outer c {ρ σ} (z : Disk c ρ) :
     ball (z : ℂ) (σ - ρ) ⊆ ball c σ := by
   intro w hw
   change dist w c < σ
@@ -331,50 +304,47 @@ theorem ball_subset_outer (c : ℂ) {ρ σ : ℝ} (z : Disk c ρ) :
     _ < (σ - ρ) + ρ := add_lt_add_of_lt_of_le hw z.2
     _ = σ := by ring
 
-omit [CompleteSpace E] in
-theorem circle_kernel_identity {δ : ℝ} (hδ : 0 < δ) (z : ℂ) (θ : ℝ) (v : E) :
-    weight δ θ • v = deriv (circleMap z δ) θ •
-      ((circleMap z δ θ - z) ^ (-2 : ℤ) • v) := by
-  rw [deriv_circleMap, smul_smul]
-  have hsub : circleMap z δ θ - z = circleMap 0 δ θ := by simp
-  rw [hsub]
-  congr 1
-  rw [weight, zpow_neg, zpow_two]
-  field_simp [offset_ne_zero hδ θ]
-
 /-- Use any holomorphic extension agreeing with the continuous outer-disk input. -/
-theorem derivativeCLM_apply_of_eq (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
-    (f : C(Disk c σ, E)) (F : ℂ → E)
+theorem derivativeCLM_apply_of_eq c {ρ σ} hgap
+    (f : C(Disk c σ, E)) F
     (hF : DiffContOnCl ℂ F (ball c σ))
-    (hvalues : ∀ w : Disk c σ, f w = F w) (z : Disk c ρ) :
+    (hvalues : ∀ w, f w = F w) (z : Disk c ρ) :
     derivativeCLM c hgap f z = deriv F z := by
-  have hci := DiffContOnCl.deriv_eq_smul_circleIntegral
-    (sub_pos.mpr hgap) (hF.mono (ball_subset_outer c z))
-  have hfactor : (2 * (Real.pi : ℂ) * I) ≠ 0 := by simp
-  have hder : deriv F z = (2 * (Real.pi : ℂ) * I)⁻¹ •
-      ∮ w in C(z, σ - ρ), (1 / (w - z) ^ 2) • F w := by
-    rw [hci, inv_smul_smul₀ hfactor]
-  rw [derivativeCLM_apply_integral, hder]
+  rw [(fun c {ρ σ : ℝ} hgap
+      (f : C(Disk c σ, E)) (z : Disk c ρ) ↦ show derivativeCLM c hgap f z = (2 * Real.pi * I : ℂ)⁻¹ •
+        ∫ θ in (0)..(2 * Real.pi),
+          weight (σ - ρ) θ • f (sample c hgap θ z) by
+      change cauchyMap c hgap f z = _
+      rw [cauchyMap, ContinuousMap.smul_apply]
+      congr 1
+      exact ((evalCLM ℂ z).intervalIntegral_comp_comm
+        ((continuous_integrand c hgap f).intervalIntegrable _ _ : IntervalIntegrable (integrand c hgap f) volume 0 (2 * Real.pi))).symm), (show deriv F z = (2 * (Real.pi : ℂ) * I)⁻¹ •
+      ∮ w in C(z, σ - ρ), (1 / (w - z) ^ 2) • F w by rw [(DiffContOnCl.deriv_eq_smul_circleIntegral
+          (sub_pos.2 hgap) (hF.mono (ball_subset_outer c z))), inv_smul_smul₀ (show (2 * (Real.pi : ℂ) * I) ≠ 0 by simp)])]
   congr 1
   rw [circleIntegral]
   apply intervalIntegral.integral_congr
   intro θ hθ
-  dsimp only
+  dsimp
   rw [hvalues]
   change weight (σ - ρ) θ • F ((z : ℂ) + circleMap 0 (σ - ρ) θ) = _
-  have hpoint : (z : ℂ) + circleMap 0 (σ - ρ) θ = circleMap z (σ - ρ) θ := by
-    simp [circleMap]
-  rw [hpoint]
-  simpa only [zpow_neg, zpow_two, pow_two, one_div] using
-    circle_kernel_identity (sub_pos.mpr hgap) z θ (F (circleMap z (σ - ρ) θ))
+  rw [(show (z : ℂ) + circleMap 0 (σ - ρ) θ = circleMap z (σ - ρ) θ by simp [circleMap])]
+  simpa [zpow_neg, zpow_two, pow_two, one_div] using
+    (fun {δ : ℝ} hδ z θ v ↦ show weight δ θ • v = deriv (circleMap z δ) θ •
+        ((circleMap z δ θ - z) ^ (-2 : ℤ) • v) by
+        rw [deriv_circleMap, smul_smul]
+        rw [(show circleMap z δ θ - z = circleMap 0 δ θ by simp)]
+        congr 1
+        rw [weight, zpow_neg, zpow_two]
+        field_simp [offset_ne_zero hδ θ]) (sub_pos.2 hgap) z θ (F (circleMap z (σ - ρ) θ))
 
 noncomputable def ofContinuousOn (c : ℂ) (r : ℝ) (F : ℂ → E)
     (hF : ContinuousOn F (closedBall c r)) : C(Disk c r, E) :=
   ⟨fun z => F z, hF.domRestrict⟩
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
-@[simp] theorem ofContinuousOn_apply (c : ℂ) (r : ℝ) (F : ℂ → E)
-    (hF : ContinuousOn F (closedBall c r)) (z : Disk c r) :
+@[simp] theorem ofContinuousOn_apply c r (F : ℂ → E)
+    hF z :
     ofContinuousOn c r F hF z = F z := rfl
 
 end NavierStokes.CauchyRestriction

@@ -32,10 +32,10 @@ def activationTime (J : ℕ) (X : ℝ) (a β : ℕ → ℝ) (n : ℕ) : ℝ :=
 def horizonTime (J : ℕ) (X : ℝ) (a β : ℕ → ℝ) (n : ℕ) : ℝ :=
   activationTime J X a β n+2*timeWidth J X n
 
-@[simp] theorem activationTime_zero (J : ℕ) (X : ℝ) (a β : ℕ → ℝ) :
+@[simp] theorem activationTime_zero J X a β :
     activationTime J X a β 0=0 := by simp [activationTime]
 
-@[simp] theorem horizonTime_zero (J : ℕ) {X : ℝ} (hX : 0 < X) (a β : ℕ → ℝ) :
+@[simp] theorem horizonTime_zero J {X} (hX : 0 < X) a β :
     horizonTime J X a β 0=baseHorizon J X := by
   rw [horizonTime,activationTime_zero,zero_add,baseHorizon_eq_timeWidth J hX]
 

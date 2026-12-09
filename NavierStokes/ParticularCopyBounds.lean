@@ -22,6 +22,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
 public import NavierStokes.ParticularWaveBounds
+open Real
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 /-- Primitive modal bounds on neighborhoods of the native support cells.
 Every quantitative constant precedes the band and lattice copy. -/
 structure ModalControl (s : StripData (P × Plane)) (α : ℝ)
-    (d : ℕ → PrimaryODE.FrameData (P × ℝ)) (t : ℕ → TangentData P ProblemStatement.Space)
+    (d : ℕ → FrameData (P × ℝ)) (t : ℕ → TangentData P ProblemStatement.Space)
     (harmonic : ℤ) (g : ℕ → Geometry) (L : ℕ → ℝ) (envelope : ℕ → ℝ → ℝ)
     (cells : ℕ → Frequency → Set (P × Plane)) where
   neighborhood : ℕ → Frequency → Set (P × Plane)
@@ -78,32 +79,32 @@ structure ModalControl (s : StripData (P × Plane)) (α : ℝ)
   constant_ge_one : 1 ≤ constant
   coordinate_power : ℕ
   length_bound : ∀ n, L n ≤ constant * s.slow n
-  exponential_bound : ∀ n, Real.exp (errorRate n * L n) ≤ constant
+  exponential_bound : ∀ n, exp (errorRate n * L n) ≤ constant
   coordinate_bound : ∀ n, CommonCoverClass.argumentCost (g n) ≤ constant * s.slow n ^ coordinate_power
-  energy : ∀ n k x, x ∈ s.domain → x ∈ cells n k → ∀ v ∈ Icc 0 (L n), ∀ z : PrimaryODE.State,
+  energy : ∀ n k x, x ∈ s.domain → x ∈ cells n k → ∀ v ∈ Icc 0 (L n), ∀ z,
     ⟪z, (PrimaryCopyBridge.copyFrame (d n) (g n) k).coefficient harmonic (x,v) z⟫_ℝ ≤
       (rate n v + errorRate n) * ‖z‖^2
-  input_jets : ∀ N : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ m : ℕ,
+  input_jets : ∀ N, ∃ C, 0 ≤ C ∧ ∃ m,
     ∀ n k x, x ∈ s.domain → x ∈ cells n k → ∀ j ≤ N, ∀ v ∈ Icc 0 (L n),
       ‖iteratedFDeriv ℝ j ((PrimaryCopyBridge.copyFrame (d n) (g n) k).coefficient harmonic) (x,v)‖ ≤
         C * s.growth n x ^ m ∧
       ‖iteratedFDeriv ℝ j ((PrimaryCopyBridge.copyFrame (d n) (g n) k).forcing
         (PrimaryCopyBridge.copySource (t n).source (g n) k)) (x,v)‖ ≤
-        (s.epsilon n ^ α * Real.sqrt (s.zeta x)) * C * s.growth n x ^ m * envelope n v ∧
-      ∀ i : Fin 2, ‖iteratedFDeriv ℝ j
+        (s.epsilon n ^ α * sqrt (s.zeta x)) * C * s.growth n x ^ m * envelope n v ∧
+      ∀ i, ‖iteratedFDeriv ℝ j
         (synthesisColumn (PrimaryCopyBridge.copyFrame (d n) (g n) k) i) (x,v)‖ ≤ C * s.growth n x ^ m
 
 namespace ModalControl
 
 variable {s : StripData (P × Plane)} {α : ℝ}
-  {d : ℕ → PrimaryODE.FrameData (P × ℝ)} {t : ℕ → TangentData P ProblemStatement.Space}
+  {d : ℕ → FrameData (P × ℝ)} {t : ℕ → TangentData P ProblemStatement.Space}
   {harmonic : ℤ} {g : ℕ → Geometry} {L : ℕ → ℝ} {envelope : ℕ → ℝ → ℝ}
   {cells : ℕ → Frequency → Set (P × Plane)}
   (h : ModalControl s α d t harmonic g L envelope cells)
 
 include h
 
-theorem smooth_at (hL : ∀ n, 0 < L n) {n : ℕ} {k : Frequency} {x : P × Plane}
+theorem smooth_at (hL : ∀ n, 0 < L n) {n} {k} {x}
     (hx : x ∈ s.domain) (hk : x ∈ cells n k) :
     ContDiffAt ℝ ∞ ((t n).linearData.copySolve (g n) (hL n).le k) x :=
   (copySolve_contDiffOn_from_modal (d n) (t n) harmonic (g n) k (hL n)
@@ -115,7 +116,7 @@ theorem smooth_at (hL : ∀ n, 0 < L n) {n : ℕ} {k : Frequency} {x : P × Plan
 The comparison keeps the native Gaussian envelope in the output weight. -/
 theorem localJets (hL : ∀ n, 0 < L n) (W : ℕ → P × Plane → ℝ)
     (hW : ∀ n k x, x ∈ s.domain → x ∈ cells n k → envelope n ((g n).coordinates k x.2).2 ≤ W n x) :
-    LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α cells
+    LocalJets s (fun n x => sqrt (s.zeta x) * W n x) α cells
       (fun n k => (t n).linearData.copySolve (g n) (hL n).le k) := by
   refine ⟨fun _ _ _ hx hk => h.smooth_at hL hx hk, ?_⟩
   intro N
@@ -123,76 +124,69 @@ theorem localJets (hL : ∀ n, 0 < L n) (W : ℕ → P × Plane → ℝ)
   let K := C + h.constant + 1
   have hK : 1 ≤ K := by dsimp [K]; linarith [h.constant_ge_one]
   have hCK : C ≤ K := by dsimp [K]; linarith [h.constant_ge_one]
-  have hK₀K : h.constant ≤ K := by dsimp [K]; linarith
+  have hD : h.constant ≤ K := by dsimp [K]; linarith
   let B := (2 : ℝ) ^ (N + 1) * rescaleConstant N K ^ 3
   have hB : 1 ≤ B := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num))
     (one_le_pow₀ (hK.trans (le_rescaleConstant N K)))
-  have hconst : 0 ≤ ambientJetConstant N := by unfold ambientJetConstant; positivity
+  have hE : 0 ≤ ambientJetConstant N := by unfold ambientJetConstant; positivity
   have hK₀ : 0 ≤ h.constant := zero_le_one.trans h.constant_ge_one
   refine ⟨ambientJetConstant N * B ^ (N + 1) * K * h.constant ^ N,
     by positivity, (m + 2) * (N + 1) + m + h.coordinate_power * N, ?_⟩
-  intro n k p hp hcell j hj
+  intro n k p hp hA j hj
   have hG := s.one_le_growth n p
   have hG0 := s.growth_nonneg n p
-  have hw : 0 ≤ s.epsilon n ^ α * Real.sqrt (s.zeta p) :=
-    mul_nonneg (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le (Real.sqrt_nonneg _)
-  have hAj : ∀ i ≤ N, ∀ v ∈ Icc 0 (L n),
+  have hw : 0 ≤ s.epsilon n ^ α * sqrt (s.zeta p) :=
+    mul_nonneg (rpow_pos_of_pos (s.epsilon_pos n) α).le (sqrt_nonneg _)
+  apply (copySolve_jet_bound_from_modal (d n) (t n) harmonic (g n) k (hL n) hG hK
+      (h.errorRate_nonneg n) hw
+      ((h.length_bound n).trans (mul_le_mul hD (s.slow_le_growth n p)
+        (zero_le_one.trans (s.one_le_slow n)) (zero_le_one.trans hK)))
+      ((h.exponential_bound n).trans hD) (h.neighborhood n k) (h.interval n)
+      (h.open_neighborhood n k) (h.open_interval n) (h.contains_interval n) (h.bridge n k)
+      (h.coefficient_smooth n k) (h.forcing_smooth n k) (h.columns_smooth n k)
+      (envelope n) (h.rate n) (h.envelope_pos n) (h.envelope_deriv n) (h.contains n k p hp hA)
+      (h.current_slot n k p (h.contains n k p hp hA)) (h.energy n k p hp hA)
+      m N (show ∀ i ≤ N, ∀ v ∈ Icc 0 (L n),
       ‖iteratedFDeriv ℝ i ((PrimaryCopyBridge.copyFrame (d n) (g n) k).coefficient harmonic)
-        (p,v)‖ ≤ K * s.growth n p ^ m := by
-    intro i hi v hv
-    exact (hm n k p hp hcell i hi v hv).1.trans (mul_le_mul_of_nonneg_right hCK (pow_nonneg hG0 _))
-  have hfj : ∀ i ≤ N, ∀ v ∈ Icc 0 (L n),
+        (p,v)‖ ≤ K * s.growth n p ^ m by
+          intro i hi v hv
+          exact (hm n k p hp hA i hi v hv).1.trans (mul_le_mul_of_nonneg_right hCK (pow_nonneg hG0 _))) (show ∀ i ≤ N, ∀ v ∈ Icc 0 (L n),
       ‖iteratedFDeriv ℝ i ((PrimaryCopyBridge.copyFrame (d n) (g n) k).forcing
         (PrimaryCopyBridge.copySource (t n).source (g n) k)) (p,v)‖ ≤
-        (s.epsilon n ^ α * Real.sqrt (s.zeta p)) * K * s.growth n p ^ m * envelope n v := by
-    intro i hi v hv
-    exact (hm n k p hp hcell i hi v hv).2.1.trans
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hCK hw) (pow_nonneg hG0 _)) (h.envelope_pos n v).le)
-  have hcj : ∀ i : Fin 2, ∀ q ≤ N, ∀ v ∈ Icc 0 (L n),
+        (s.epsilon n ^ α * sqrt (s.zeta p)) * K * s.growth n p ^ m * envelope n v by
+          intro i hi v hv
+          exact (hm n k p hp hA i hi v hv).2.1.trans
+            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hCK hw) (pow_nonneg hG0 _)) (h.envelope_pos n v).le)) (show ∀ i, ∀ q ≤ N, ∀ v ∈ Icc 0 (L n),
       ‖iteratedFDeriv ℝ q (synthesisColumn (PrimaryCopyBridge.copyFrame (d n) (g n) k) i)
-        (p,v)‖ ≤ K * s.growth n p ^ m := by
-    intro i q hq v hv
-    exact (hm n k p hp hcell q hq v hv).2.2 i |>.trans
-      (mul_le_mul_of_nonneg_right hCK (pow_nonneg hG0 _))
-  have hh := copySolve_jet_bound_from_modal (d n) (t n) harmonic (g n) k (hL n) hG hK
-    (h.errorRate_nonneg n) hw
-    ((h.length_bound n).trans (mul_le_mul hK₀K (s.slow_le_growth n p)
-      (zero_le_one.trans (s.one_le_slow n)) (zero_le_one.trans hK)))
-    ((h.exponential_bound n).trans hK₀K) (h.neighborhood n k) (h.interval n)
-    (h.open_neighborhood n k) (h.open_interval n) (h.contains_interval n) (h.bridge n k)
-    (h.coefficient_smooth n k) (h.forcing_smooth n k) (h.columns_smooth n k)
-    (envelope n) (h.rate n) (h.envelope_pos n) (h.envelope_deriv n) (h.contains n k p hp hcell)
-    (h.current_slot n k p (h.contains n k p hp hcell)) (h.energy n k p hp hcell)
-    m N hAj hfj hcj j hj
-  have hcg : CommonCoverClass.argumentCost (g n) ≤ h.constant * s.growth n p ^ h.coordinate_power :=
-    (h.coordinate_bound n).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n p) _)
-      (zero_le_one.trans h.constant_ge_one))
-  have hcp : CommonCoverClass.argumentCost (g n) ^ j ≤
-      h.constant ^ N * s.growth n p ^ (h.coordinate_power * N) := by
-    calc
-      _ ≤ (h.constant * s.growth n p ^ h.coordinate_power) ^ j := pow_le_pow_left₀
-        (zero_le_one.trans (CommonCoverClass.one_le_argumentCost (g n))) hcg j
-      _ ≤ (h.constant * s.growth n p ^ h.coordinate_power) ^ N := pow_le_pow_right₀
-        (one_le_mul_of_one_le_of_one_le h.constant_ge_one (one_le_pow₀ hG)) hj
-      _ = _ := by rw [mul_pow, pow_mul]
-  apply hh.trans
+        (p,v)‖ ≤ K * s.growth n p ^ m by
+                  intro i q hq v hv
+                  exact (hm n k p hp hA q hq v hv).2.2 i |>.trans
+                    (mul_le_mul_of_nonneg_right hCK (pow_nonneg hG0 _))) j hj).trans
   have hen := (h.envelope_pos n ((g n).coordinates k p.2).2).le
   calc
     _ ≤ ambientJetConstant N *
-        ((s.epsilon n ^ α * Real.sqrt (s.zeta p)) * B ^ (N + 1) *
+        ((s.epsilon n ^ α * sqrt (s.zeta p)) * B ^ (N + 1) *
           s.growth n p ^ ((m + 2) * (N + 1)) * envelope n ((g n).coordinates k p.2).2) *
         (K * s.growth n p ^ m) * (h.constant ^ N * s.growth n p ^ (h.coordinate_power * N)) := by
-      apply mul_le_mul_of_nonneg_left hcp
-      exact mul_nonneg (mul_nonneg hconst (by positivity)) (by positivity)
+      apply mul_le_mul_of_nonneg_left (show CommonCoverClass.argumentCost (g n) ^ j ≤
+      h.constant ^ N * s.growth n p ^ (h.coordinate_power * N) by
+          calc
+            _ ≤ (h.constant * s.growth n p ^ h.coordinate_power) ^ j := pow_le_pow_left₀
+              (zero_le_one.trans (CommonCoverClass.one_le_argumentCost (g n))) ((h.coordinate_bound n).trans (mul_le_mul_of_nonneg_left
+                  (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n p) _)
+                  (zero_le_one.trans h.constant_ge_one)) : CommonCoverClass.argumentCost (g n) ≤ h.constant * s.growth n p ^ h.coordinate_power) j
+            _ ≤ (h.constant * s.growth n p ^ h.coordinate_power) ^ N := pow_le_pow_right₀
+              (one_le_mul_of_one_le_of_one_le h.constant_ge_one (one_le_pow₀ hG)) hj
+            _ = _ := by rw [mul_pow, pow_mul])
+      exact mul_nonneg (mul_nonneg hE (by positivity)) (by positivity)
     _ ≤ ambientJetConstant N *
-        ((s.epsilon n ^ α * Real.sqrt (s.zeta p)) * B ^ (N + 1) *
+        ((s.epsilon n ^ α * sqrt (s.zeta p)) * B ^ (N + 1) *
           s.growth n p ^ ((m + 2) * (N + 1)) * W n p) *
         (K * s.growth n p ^ m) * (h.constant ^ N * s.growth n p ^ (h.coordinate_power * N)) := by
       gcongr
-      exact hW n k p hp hcell
-    _ = _ := by unfold majorant; simp only; ring
+      exact hW n k p hp hA
+    _ = _ := by unfold majorant; simp; ring
 
 end ModalControl
 
@@ -212,22 +206,19 @@ theorem forced_pressureCoefficient
     (hA : LocalJets s (fun _ _ => 1) 0 cells action)
     (hu : LocalJets s w α cells velocity) (hf : LocalJets s w α cells forcing)
     (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    {b M : ℝ} (hb : 0 < b)
+    {b M} (hb : 0 < b)
     (hl : ∀ n k x, x ∈ s.domain → x ∈ cells n k → b ≤ ‖normal n k x‖)
     (hh : ∀ n k x, x ∈ s.domain → x ∈ cells n k → ‖normal n k x‖ ≤ M) :
     LocalJets s w α cells (fun n k x => TangentProjection.pressureCoefficient
       (normal n k x) (normalDot n k x) (velocity n k x)
       (action n k x (velocity n k x)) (forcing n k x)) := by
-  have hAu : LocalJets s w α cells (fun n k x => action n k x (velocity n k x)) := by
-    have he := hA.bilinear hu (ContinuousLinearMap.apply ℝ ProblemStatement.Space).flip
-        (fun _ _ _ => zero_le_one) hw
-    simp only [one_mul, zero_add] at he
-    exact he
-  have hnum := (local_sub (local_inner hN hAu hw) (local_inner hNd hu hw) hw).add
-    (local_inner hN hf hw) hw
-  have hp := local_coeff_mul (local_normalInverse hN hb hl hh) hnum hw
-  simpa only [TangentProjection.pressureCoefficient, real_inner_self_eq_norm_sq,
-    div_eq_mul_inv, mul_comm] using hp
+  simpa [TangentProjection.pressureCoefficient, real_inner_self_eq_norm_sq,
+    div_eq_mul_inv, mul_comm] using (local_coeff_mul (local_normalInverse hN hb hl hh) ((local_sub (local_inner hN (show LocalJets s w α cells (fun n k x => action n k x (velocity n k x)) by
+          have he := hA.bilinear hu (ContinuousLinearMap.apply ℝ ProblemStatement.Space).flip
+              (fun _ _ _ => zero_le_one) hw
+          simp [one_mul, zero_add] at he
+          exact he) hw) (local_inner hNd hu hw) hw).add
+        (local_inner hN hf hw) hw) hw)
 
 theorem forced_projectedPressure
     (hN : LocalJets s (fun _ _ => 1) 0 cells normal)
@@ -235,19 +226,17 @@ theorem forced_projectedPressure
     (hA : LocalJets s (fun _ _ => 1) 0 cells action)
     (hu : LocalJets s w α cells velocity) (hf : LocalJets s w α cells forcing)
     (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    {b M : ℝ} (hb : 0 < b)
+    {b M} (hb : 0 < b)
     (hl : ∀ n k x, x ∈ s.domain → x ∈ cells n k → b ≤ ‖normal n k x‖)
     (hh : ∀ n k x, x ∈ s.domain → x ∈ cells n k → ‖normal n k x‖ ≤ M)
-    {frequency : ℕ → ℝ} (hfrequency : BandBound s (1/2) (fun n => 1 / frequency n)) :
+    {frequency : ℕ → ℝ} (hfrequency : BandBound s (1/2) (1 / frequency ·)) :
     LocalJets s w (α+1/2) cells (fun n k => projectedPressure (frequency n)
       (normal n k) (normalDot n k) (velocity n k) (fun x => action n k x (velocity n k x))
       (forcing n k)) := by
-  have hp := (forced_pressureCoefficient hN hNd hA hu hf hw hb hl hh).map
-    (Complex.I • Complex.ofRealCLM)
-  have hp' := local_band_smul hp hfrequency hw
-  apply local_of_eq hp'
+  apply local_of_eq (local_band_smul ((forced_pressureCoefficient hN hNd hA hu hf hw hb hl hh).map
+      (Complex.I • Complex.ofRealCLM)) hfrequency hw)
   intro n k x
-  simp only [projectedPressure, _root_.smul_apply, Complex.ofRealCLM_apply,
+  simp [projectedPressure, _root_.smul_apply, Complex.ofRealCLM_apply,
     smul_eq_mul, Complex.real_smul,
     div_eq_mul_inv, mul_comm, mul_one, Complex.ofReal_inv]
 
@@ -262,7 +251,7 @@ variable {s : StripData (P × Plane)} {α : ℝ}
   (t : ℕ → TangentData P ProblemStatement.Space) (source : ℕ → P × Plane → ComplexVector)
   (g : ℕ → Geometry) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n)
   (envelope : ℕ → ℝ → ℝ) (W : ℕ → P × Plane → ℝ)
-  (d : ℕ → PrimaryODE.FrameData (P × ℝ)) (harmonic : ℤ)
+  (d : ℕ → FrameData (P × ℝ)) (harmonic : ℤ)
   (cells : ℕ → Frequency → Set (P × Plane))
 
 /-- Native bounds for the literal complex particular velocity and its
@@ -279,24 +268,21 @@ theorem coefficients_jets
       (fun n k x => (t n).normalDot (nativePoint (g n) k x)))
     (hA : LocalJets s (fun _ _ => 1) 0 cells
       (fun n k x => (t n).action (nativePoint (g n) k x)))
-    (hf : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α cells (fun n _ => source n))
-    {b M : ℝ} (hb : 0 < b)
+    (hf : LocalJets s (fun n x => sqrt (s.zeta x) * W n x) α cells (fun n _ => source n))
+    {b M} (hb : 0 < b)
     (hl : ∀ n k x, x ∈ s.domain → x ∈ cells n k → b ≤ ‖(t n).normal (nativePoint (g n) k x)‖)
     (hh : ∀ n k x, x ∈ s.domain → x ∈ cells n k → ‖(t n).normal (nativePoint (g n) k x)‖ ≤ M)
-    (hfrequency : BandBound s (1/2) (fun n => 1 / base.frequency n)) :
-    LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α cells
+    (hfrequency : BandBound s (1/2) (1 / base.frequency ·)) :
+    LocalJets s (fun n x => sqrt (s.zeta x) * W n x) α cells
       (fun n k => (complexCopyCoefficients base t source g (fun _ => k) L hL).amplitude n) ∧
-    LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) (α+1/2) cells
+    LocalJets s (fun n x => sqrt (s.zeta x) * W n x) (α+1/2) cells
       (fun n k => (complexCopyCoefficients base t source g (fun _ => k) L hL).pressure n) := by
-  have hweight n x hx := mul_nonneg (Real.sqrt_nonneg (s.zeta x)) (hW n x hx)
+  have hB n x hx := mul_nonneg (sqrt_nonneg (s.zeta x)) (hW n x hx)
   have hur := hr.localJets hL W hcompare
   have hui := hi.localJets hL W hcompare
-  have hva := (hur.map CurlClassBounds.complexify).add
-    ((hui.map CurlClassBounds.complexify).map (complexScale Complex.I)) hweight
-  refine ⟨hva, ?_⟩
-  have hpr := forced_projectedPressure hN hNd hA hur (hf.map realPart) hweight hb hl hh hfrequency
-  have hpi := forced_projectedPressure hN hNd hA hui (hf.map imagPart) hweight hb hl hh hfrequency
-  exact hpr.add (hpi.map ((ContinuousLinearMap.mul ℝ ℂ) Complex.I)) hweight
+  refine ⟨((hur.map CurlClassBounds.complexify).add
+      ((hui.map CurlClassBounds.complexify).map (complexScale Complex.I)) hB), ?_⟩
+  apply (forced_projectedPressure hN hNd hA hur (hf.map realPart) hB hb hl hh hfrequency).add ((forced_projectedPressure hN hNd hA hui (hf.map imagPart) hB hb hl hh hfrequency).map ((ContinuousLinearMap.mul ℝ ℂ) Complex.I)) hB
 
 end ActualComplex
 
@@ -311,7 +297,7 @@ variable {Label : Type}
 /-- All primitive constants are chosen before the external spatial label
 as well as the band and native lattice copy. -/
 structure UniformModalControl (s : StripData (P × Plane)) (α : ℝ)
-    (d : Label → ℕ → PrimaryODE.FrameData (P × ℝ))
+    (d : Label → ℕ → FrameData (P × ℝ))
     (t : Label → ℕ → TangentData P ProblemStatement.Space)
     (harmonic : ℤ) (g : Label → ℕ → Geometry) (L : Label → ℕ → ℝ)
     (envelope : Label → ℕ → ℝ → ℝ) (cells : Label → ℕ → Frequency → Set (P × Plane)) where
@@ -343,25 +329,25 @@ structure UniformModalControl (s : StripData (P × Plane)) (α : ℝ)
   constant_ge_one : 1 ≤ constant
   coordinate_power : ℕ
   length_bound : ∀ l n, L l n ≤ constant * s.slow n
-  exponential_bound : ∀ l n, Real.exp (errorRate l n * L l n) ≤ constant
+  exponential_bound : ∀ l n, exp (errorRate l n * L l n) ≤ constant
   coordinate_bound : ∀ l n, CommonCoverClass.argumentCost (g l n) ≤ constant * s.slow n ^ coordinate_power
-  energy : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → ∀ v ∈ Icc 0 (L l n), ∀ z : PrimaryODE.State,
+  energy : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → ∀ v ∈ Icc 0 (L l n), ∀ z,
     ⟪z, (PrimaryCopyBridge.copyFrame (d l n) (g l n) k).coefficient harmonic (x,v) z⟫_ℝ ≤
       (rate l n v + errorRate l n) * ‖z‖^2
-  input_jets : ∀ N : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ m : ℕ,
+  input_jets : ∀ N, ∃ C, 0 ≤ C ∧ ∃ m,
     ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → ∀ j ≤ N, ∀ v ∈ Icc 0 (L l n),
       ‖iteratedFDeriv ℝ j ((PrimaryCopyBridge.copyFrame (d l n) (g l n) k).coefficient harmonic) (x,v)‖ ≤
         C * s.growth n x ^ m ∧
       ‖iteratedFDeriv ℝ j ((PrimaryCopyBridge.copyFrame (d l n) (g l n) k).forcing
         (PrimaryCopyBridge.copySource (t l n).source (g l n) k)) (x,v)‖ ≤
-        (s.epsilon n ^ α * Real.sqrt (s.zeta x)) * C * s.growth n x ^ m * envelope l n v ∧
-      ∀ i : Fin 2, ‖iteratedFDeriv ℝ j
+        (s.epsilon n ^ α * sqrt (s.zeta x)) * C * s.growth n x ^ m * envelope l n v ∧
+      ∀ i, ‖iteratedFDeriv ℝ j
         (synthesisColumn (PrimaryCopyBridge.copyFrame (d l n) (g l n) k) i) (x,v)‖ ≤ C * s.growth n x ^ m
 
 namespace UniformModalControl
 
 variable {s : StripData (P × Plane)} {α : ℝ}
-  {d : Label → ℕ → PrimaryODE.FrameData (P × ℝ)}
+  {d : Label → ℕ → FrameData (P × ℝ)}
   {t : Label → ℕ → TangentData P ProblemStatement.Space}
   {harmonic : ℤ} {g : Label → ℕ → Geometry} {L : Label → ℕ → ℝ}
   {envelope : Label → ℕ → ℝ → ℝ} {cells : Label → ℕ → Frequency → Set (P × Plane)}
@@ -422,7 +408,7 @@ variable [Countable Label] [Nonempty Label]
   (source : Label → ℕ → P × Plane → ComplexVector)
   (g : Label → ℕ → Geometry) (L : Label → ℕ → ℝ) (hL : ∀ l n, 0 < L l n)
   (envelope : Label → ℕ → ℝ → ℝ) (W : Label → ℕ → P × Plane → ℝ)
-  (d : Label → ℕ → PrimaryODE.FrameData (P × ℝ)) (harmonic : ℤ)
+  (d : Label → ℕ → FrameData (P × ℝ)) (harmonic : ℤ)
   (cells : Label → ℕ → Frequency → Set (P × Plane))
 
 /-- Uniformity includes external countable spatial labels without
@@ -439,18 +425,18 @@ theorem uniform_coefficients_jets
       (fun l n k x => (t l n).normalDot (nativePoint (g l n) k x)))
     (hA : UniformLocalJets s (fun _ _ _ => 1) 0 cells
       (fun l n k x => (t l n).action (nativePoint (g l n) k x)))
-    (hf : UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) α cells (fun l n _ => source l n))
-    {b M : ℝ} (hb : 0 < b)
+    (hf : UniformLocalJets s (fun l n x => sqrt (s.zeta x) * W l n x) α cells (fun l n _ => source l n))
+    {b M} (hb : 0 < b)
     (hl : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → b ≤ ‖(t l n).normal (nativePoint (g l n) k x)‖)
     (hh : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → ‖(t l n).normal (nativePoint (g l n) k x)‖ ≤ M)
     (hfrequency : UniformPrimaryWeights.UniformBandBound s (1/2) (fun l n => 1 / (base l).frequency n)) :
-    UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) α cells
+    UniformLocalJets s (fun l n x => sqrt (s.zeta x) * W l n x) α cells
       (fun l n k => (complexCopyCoefficients (base l) (t l) (source l) (g l) (fun _ => k) (L l) (hL l)).amplitude n) ∧
-    UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α+1/2) cells
+    UniformLocalJets s (fun l n x => sqrt (s.zeta x) * W l n x) (α+1/2) cells
       (fun l n k => (complexCopyCoefficients (base l) (t l) (source l) (g l) (fun _ => k) (L l) (hL l)).pressure n) := by
   let e := UniformPrimaryWeights.enumeration Label
   have he : Surjective e := UniformPrimaryWeights.enumeration_surjective Label
-  have hboth := coefficients_jets (reindexedBase base e)
+  have hB := coefficients_jets (reindexedBase base e)
     (fun n => t (e n).2 (e n).1) (fun n => source (e n).2 (e n).1)
     (fun n => g (e n).2 (e n).1) (fun n => L (e n).2 (e n).1) (fun n => hL (e n).2 (e n).1)
     (fun n => envelope (e n).2 (e n).1) (fun n => W (e n).2 (e n).1)
@@ -459,7 +445,7 @@ theorem uniform_coefficients_jets
     (fun n => hcompare (e n).2 (e n).1) (local_pull hN e) (local_pull hNd e) (local_pull hA e)
     (local_pull hf e) hb (fun n => hl (e n).2 (e n).1) (fun n => hh (e n).2 (e n).1)
     (UniformPrimaryWeights.pull_bandBound hfrequency e)
-  exact ⟨uniform_local_of_pull he hboth.1, uniform_local_of_pull he hboth.2⟩
+  exact ⟨uniform_local_of_pull he hB.1, uniform_local_of_pull he hB.2⟩
 
 end UniformLabels
 

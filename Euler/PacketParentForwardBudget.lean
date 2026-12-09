@@ -39,7 +39,7 @@ def radius (q : ℕ) (T R C C₁ Cp : ℝ) : ℝ :=
     sobolevCoefficientRadius (Fin 4) (4*inverseRadius R C)+
     2*forwardCost q T 0 R C C₁ Cp*(sobolevCoefficientRadius (Fin 4) (4*inverseRadius R C)+1)
 
-theorem radius_guards (q : ℕ) (T R C C₁ Cp : ℝ)
+theorem radius_guards q T R C C₁ Cp
     (hT : 0 ≤ T) (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) (hCp : 0 ≤ Cp) :
     1 ≤ radius q T R C C₁ Cp ∧
     sobolevCoefficientRadius (Fin 4) R ≤ radius q T R C C₁ Cp ∧
@@ -56,7 +56,7 @@ theorem radius_guards (q : ℕ) (T R C C₁ Cp : ℝ)
   · linarith
   constructor
   · linarith
-  constructor <;> linarith
+  · constructor <;> linarith
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
@@ -72,7 +72,7 @@ def sourceForwardBudget (D : Data U) (q : ℕ) (R C C₁ Cp : ℝ)
     (hg0 : g ⟨0,le_rfl,D.T_pos.le⟩ = 1)
     (Ω : Set Space) (hΩ : MeasurableSet Ω) (hΩo : IsOpen Ω)
     (hsub : D.support ⊆ Ω) (hΩball : ∀ x ∈ Ω, ‖x‖ ≤ (1/2 : ℝ))
-    (hprop : ∀ t s : Icc (0 : ℝ) D.T, s ≤ t → ∀ x : Space, ‖x‖ ≤ (1/2 : ℝ) →
+    (hprop : ∀ t s, s ≤ t → ∀ x, ‖x‖ ≤ (1/2 : ℝ) →
       ‖((fundamentalPath D.T D.T_pos.le
           (sourceGenerator D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower)).forward t x).comp
         ((fundamentalPath D.T D.T_pos.le
@@ -80,10 +80,10 @@ def sourceForwardBudget (D : Data U) (q : ℕ) (R C C₁ Cp : ℝ)
     EulerTransversePacketForward.Budget D (Fin 4) q := by
   have hzero : ∀ t x, ‖D.F.field t x‖ ≤ C := by
     intro t x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
       Nat.cast_one,pow_zero,mul_one,one_pow] using hF 0 t x
   have hi : D.frameLower⁻¹ ≤ gramInverseEnvelope C := by
-    simpa only [gramInverseEnvelope,add_comm] using D.frameLower_inv_le_of_frame C hC hdet hzero
+    simpa [gramInverseEnvelope,add_comm] using D.frameLower_inv_le_of_frame C hC hdet hzero
   have hr := radius_guards q D.T R C C₁ Cp D.T_pos.le hR hC hC₁ hCp
   have hf := forwardCost_bound q D.T 0 R C C₁ Cp 1 D.T_pos.le hR hC hC₁ hCp (by norm_num)
   have hri : 0 ≤ sobolevCoefficientRadius (Fin 4) (4*inverseRadius R C)+1 :=
@@ -116,7 +116,7 @@ def sourceForwardBudget (D : Data U) (q : ℕ) (R C C₁ Cp : ℝ)
     forcing_radius := hr.2.2.1
     forward_radius := ?_
     propagator := hprop }
-  simpa only [mul_one] using
+  simpa [mul_one] using
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hf (by norm_num)) hri).trans hr.2.2.2
 
 end EulerPacketParentForwardBudget

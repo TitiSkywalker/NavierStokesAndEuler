@@ -66,11 +66,11 @@ def transverseDerivatives (T : ℝ) (hT : 0 ≤ T) (m : Icc (0 : ℝ) T → E) :
         mul_zero]
 
 /-- The two endpoint and moving tangency conditions are closed constraints. -/
-theorem transverseDerivatives_closed (T : ℝ) (hT : 0 ≤ T) (m : Icc (0 : ℝ) T → E) :
+theorem transverseDerivatives_closed T hT (m : Icc (0 : ℝ) T → E) :
     IsClosed (transverseDerivatives T hT m : Set (TimeLp T E)) := by
-  change IsClosed {u : TimeLp T E | initialTrace T hT u = 0 ∧
+  change IsClosed {u | initialTrace T hT u = 0 ∧
     ∀ t, ⟪m t, terminalPrimitive T hT u t⟫_ℝ = 0}
-  rw [Set.ofPred_and, Set.ofPred_forall]
+  rw [ofPred_and, ofPred_forall]
   apply (isClosed_eq (initialTrace T hT).continuous continuous_const).inter
   apply isClosed_iInter
   intro t
@@ -86,21 +86,18 @@ instance transverseDerivatives_complete [CompleteSpace E] (T : ℝ) (hT : 0 ≤ 
 /-- Every genuine absolutely continuous zero-endpoint transverse path with an
 L² derivative belongs to this Hilbert model.  Thus the test space is not an
 assumed family of already solved displacements. -/
-theorem derivative_mem_of_ac [CompleteSpace E] (T : ℝ) (hT : 0 ≤ T)
-    (m : Icc (0 : ℝ) T → E) (u : TimeLp T E) (η : ℝ → E)
+theorem derivative_mem_of_ac [CompleteSpace E] T hT
+    (m : Icc (0 : ℝ) T → E) u η
     (hη : AbsolutelyContinuousOnInterval η 0 T)
     (hder : ∀ᵐ t ∂timeMeasure T, HasDerivAt η (u t) t)
     (hzero : η 0 = 0) (hterminal : η T = 0)
-    (htangent : ∀ t : Icc (0 : ℝ) T, ⟪m t, η t⟫_ℝ = 0) :
+    (htangent : ∀ t, ⟪m t, η t⟫_ℝ = 0) :
     u ∈ transverseDerivatives T hT m := by
   have heq := eq_realPrimitive_of_ac_hasDerivAt_ae T hT u η hη hder hterminal
   constructor
   · change realPrimitive T u 0 = 0
     rw [← heq 0 ⟨le_rfl, hT⟩, hzero]
-  · intro t
-    change ⟪m t, realPrimitive T u t⟫_ℝ = 0
-    rw [← heq t t.property]
-    exact htangent t
+  · aesop
 
 /-- The actual terminal primitive restricted to the transverse derivative space. -/
 def transversePrimitive (T : ℝ) (hT : 0 ≤ T) (m : Icc (0 : ℝ) T → E) :
@@ -108,8 +105,8 @@ def transversePrimitive (T : ℝ) (hT : 0 ≤ T) (m : Icc (0 : ℝ) T → E) :
   (primitiveTimeLp T hT).comp (transverseDerivatives T hT m).subtypeL
 
 /-- The sharp time Poincaré bound holds on the actual transverse space. -/
-theorem transversePrimitive_norm_sq (T : ℝ) (hT : 0 ≤ T)
-    (m : Icc (0 : ℝ) T → E) (u : transverseDerivatives T hT m) :
+theorem transversePrimitive_norm_sq T hT
+    (m : Icc (0 : ℝ) T → E) u :
     ‖transversePrimitive T hT m u‖ ^ 2 ≤ T ^ 2 / 2 * ‖u‖ ^ 2 :=
   primitiveTimeLp_norm_sq_le T hT (u : TimeLp T E)
 

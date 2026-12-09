@@ -52,20 +52,20 @@ def pressurePath : C(Icc (0 : ℝ) D.T,CylinderL2 P ℝ) :=
     0 (velocityPath τ hτ hτT B Y)
 
 theorem velocityPath_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (velocityPath τ hτ hτT B Y)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (velocityPath τ hτ hτT B Y)) :=
   join_orbit_contDiff P D.T τ hτ.le hτT.le _ _ (velocity_match τ hτ hτT B Y)
     (pastVelocity_orbit τ hτ hτT B Y) (futureVelocity_orbit τ hτ hτT B Y)
 
 theorem derivativePath_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (derivativePath τ hτ hτT B Y)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (derivativePath τ hτ hτT B Y)) :=
   join_orbit_contDiff P D.T τ hτ.le hτT.le _ _ (derivative_match τ hτ hτT B Y)
     (pastDerivative_orbit τ hτ hτT B Y) (futureDerivative_orbit τ hτ hτT B Y)
 
 theorem pressurePath_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (pressurePath τ hτ hτT B Y)) :=
+    ContDiff ℝ ∞ (pathTranslate P · (pressurePath τ hτ hτT B Y)) :=
   sourcePressure_contDiff P D.M D.normal D.normalLower D.normalLower_pos D.normal_lower
-    0 (velocityPath τ hτ hτT B Y) (by simpa only [map_zero] using (contDiff_const :
-      ContDiff ℝ ∞ (fun _ : LiftTangent => (0 : C(Icc (0 : ℝ) D.T,LiftL2 P)))))
+    0 (velocityPath τ hτ hτT B Y) (by simpa [map_zero] using (contDiff_const :
+      ContDiff ℝ ∞ (fun _ => (0 : C(Icc (0 : ℝ) D.T,LiftL2 P)))))
     (velocityPath_orbit τ hτ hτT B Y)
 
 theorem velocityPath_left (t : Icc (0 : ℝ) τ) :
@@ -81,16 +81,16 @@ theorem derivativePath_left (t : Icc (0 : ℝ) τ) :
 theorem velocityPath_right (t : Icc τ D.T) :
     velocityPath τ hτ hτT B Y ⟨t,hτ.le.trans t.property.1,t.property.2⟩ =
       futureVelocity τ hτ hτT B Y
-        ⟨(t : ℝ)-τ,sub_nonneg.mpr t.property.1,sub_le_sub_right t.property.2 τ⟩ :=
+        ⟨(t : ℝ)-τ,sub_nonneg.2 t.property.1,sub_le_sub_right t.property.2 τ⟩ :=
   join_right D.T τ hτ.le hτT.le _ _ (velocity_match τ hτ hτT B Y) t
 
 theorem derivativePath_right (t : Icc τ D.T) :
     derivativePath τ hτ hτT B Y ⟨t,hτ.le.trans t.property.1,t.property.2⟩ =
       futureDerivative τ hτ hτT B Y
-        ⟨(t : ℝ)-τ,sub_nonneg.mpr t.property.1,sub_le_sub_right t.property.2 τ⟩ :=
+        ⟨(t : ℝ)-τ,sub_nonneg.2 t.property.1,sub_le_sub_right t.property.2 τ⟩ :=
   join_right D.T τ hτ.le hτT.le _ _ (derivative_match τ hτ hτT B Y) t
 
-theorem velocityPath_time (t : Icc (0 : ℝ) D.T) :
+theorem velocityPath_time t :
     HasDerivWithinAt (extendPath D.T D.T_pos.le (velocityPath τ hτ hτT B Y))
       (derivativePath τ hτ hτT B Y t) (Icc (0 : ℝ) D.T) t :=
   join_hasDerivWithinAt D.T τ hτ.le hτT.le
@@ -98,20 +98,20 @@ theorem velocityPath_time (t : Icc (0 : ℝ) D.T) :
     (pastDerivative τ hτ hτT B Y) (futureDerivative τ hτ hτT B Y) (derivative_match τ hτ hτT B Y)
     (pastVelocity_time τ hτ hτT B Y) (futureVelocity_time τ hτ hτT B Y) t
 
-theorem velocityPath_supported (t : Icc (0 : ℝ) D.T) :
+theorem velocityPath_supported t :
     velocityPath τ hτ hτT B Y t ∈ Supported P Space D.support D.support_measurable :=
   join_mem D.T τ hτ.le hτT.le _ _ (velocity_match τ hτ hτT B Y) _
     (EulerTransversePacketEndpoint.velocityPath_supported B (endpointData τ hτ hτT Y))
     (fun s => ((zeroForcing (D.tail τ hτ.le hτT)).velocityPath (forwardInitial τ hτ hτT B Y) s).property) t
 
-theorem velocityPath_mean_zero (t : Icc (0 : ℝ) D.T) :
+theorem velocityPath_mean_zero t :
     average P (velocityPath τ hτ hτT B Y t) = 0 := by
   apply join_mem D.T τ hτ.le hτT.le _ _ (velocity_match τ hτ hτT B Y)
     {u | average P u = 0} _ _ t
-  · exact EulerTransversePacketEndpoint.velocityPath_mean_zero B (endpointData τ hτ hτT Y)
+  · apply EulerTransversePacketEndpoint.velocityPath_mean_zero B (endpointData τ hτ hτT Y)
   · intro s
     exact EulerSourceCylinderEquation.velocity_average_zero P D.support D.support_measurable
-      (D.T-τ) (sub_pos.mpr hτT).le (D.tail τ hτ.le hτT).frame (D.tail τ hτ.le hτT).frameDerivative
+      (D.T-τ) (sub_pos.2 hτT).le (D.tail τ hτ.le hτT).frame (D.tail τ hτ.le hτT).frameDerivative
       (D.tail τ hτ.le hτT).frameLower (D.tail τ hτ.le hτT).frameLower_pos (D.tail τ hτ.le hτT).frame_lower
       (zeroForcing (D.tail τ hτ.le hτT)).path (forwardInitial τ hτ hτT B Y).value
       (zeroForcing (D.tail τ hτ.le hτT)).mean_zero (forwardInitial τ hτ hτT B Y).mean_zero s

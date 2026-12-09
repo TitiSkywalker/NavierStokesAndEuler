@@ -28,18 +28,14 @@ variable {P T : ℝ} [Fact (0 < P)] {raw raw_t : VectorField}
 
 theorem timeDerivative_parity (hT : 0 < T) (hd : TimeDerivative hT.le G H) (c : ℝ)
     (hpar : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(-x,-θ)) = c • raw (t,(x,θ)))
-    (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) : raw_t (t,(-x,-θ)) = c • raw_t (t,(x,θ)) := by
-  have h₁ := G.raw_hasDerivWithinAt hT.le H hd t (-x) (-θ)
-  have h₂ := (G.raw_hasDerivWithinAt hT.le H hd t x θ).const_smul c
-  have h₂' : HasDerivWithinAt (fun r => raw (r,(-x,-θ))) (c • raw_t (t,(x,θ)))
-      (Icc (0 : ℝ) T) t := h₂.congr_of_mem (fun r hr => hpar ⟨r,hr⟩ x θ) t.property
-  exact (h₁.derivWithin ((uniqueDiffOn_Icc hT) _ t.property)).symm.trans
-    (h₂'.derivWithin ((uniqueDiffOn_Icc hT) _ t.property))
+    (t : Icc (0 : ℝ) T) x θ : raw_t (t,(-x,-θ)) = c • raw_t (t,(x,θ)) := ((G.raw_hasDerivWithinAt hT.le H hd t (-x) (-θ)).derivWithin ((uniqueDiffOn_Icc hT) _ t.property)).symm.trans
+    ((((G.raw_hasDerivWithinAt hT.le H hd t x θ).const_smul c).congr_of_mem (fun r hr => hpar ⟨r,hr⟩ x θ) t.property : HasDerivWithinAt (fun r => raw (r,(-x,-θ))) (c • raw_t (t,(x,θ)))
+      (Icc (0 : ℝ) T) t).derivWithin ((uniqueDiffOn_Icc hT) _ t.property))
 
 theorem timeDerivative_odd (hT : 0 < T) (hd : TimeDerivative hT.le G H)
     (hpar : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(-x,-θ)) = -raw (t,(x,θ)))
-    (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) : raw_t (t,(-x,-θ)) = -raw_t (t,(x,θ)) := by
-  simpa only [neg_one_smul] using G.timeDerivative_parity H hT hd (-1)
-    (by simpa only [neg_one_smul] using hpar) t x θ
+    (t : Icc (0 : ℝ) T) x θ : raw_t (t,(-x,-θ)) = -raw_t (t,(x,θ)) := by
+  simpa [neg_one_smul] using G.timeDerivative_parity H hT hd (-1)
+    (by simpa [neg_one_smul] using hpar) t x θ
 
 end EulerPacketCylinderField.Field

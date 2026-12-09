@@ -16,6 +16,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open Polynomial
 
 @[expose] public section
 
@@ -45,64 +46,44 @@ def primitiveEnvelope (P : ℝ) [Fact (0 < P)] (X : ℝ) : ℝ :=
     multiplierEnvelope X+termEnvelope P X
 
 def metricPolynomial : Polynomial ℝ :=
-  coefficientPolynomial 6 (4*Polynomial.X) (3*Polynomial.X*Polynomial.X)
+  coefficientPolynomial 6 (4*X) (3*X*X)
 def linearPolynomial : Polynomial ℝ :=
-  2*coefficientPolynomial 6 (4*Polynomial.X) (6*Polynomial.X*Polynomial.X)
+  2*coefficientPolynomial 6 (4*X) (6*X*X)
 def quadraticPolynomial : Polynomial ℝ :=
-  6*coefficientPolynomial 6 (4*Polynomial.X) (3*Polynomial.X*(Polynomial.X*Polynomial.X))
+  6*coefficientPolynomial 6 (4*X) (3*X*(X*X))
 def radiusPolynomial : Polynomial ℝ :=
-  1+(1+metricPolynomial)*(64*Polynomial.X)+64*Polynomial.X
+  1+(1+metricPolynomial)*(64*X)+64*X
 def pressurePolynomialEnvelope : Polynomial ℝ :=
-  1+pressurePolynomial ((1+Polynomial.X)^2) metricPolynomial 5+
-    pressurePolynomial ((1+Polynomial.X)^2) metricPolynomial 6
+  1+pressurePolynomial ((1+X)^2) metricPolynomial 5+
+    pressurePolynomial ((1+X)^2) metricPolynomial 6
 def multiplierPolynomial : Polynomial ℝ :=
-  3*coefficientPolynomial 6 Polynomial.X Polynomial.X
+  3*coefficientPolynomial 6 X X
 def termPolynomial (P : ℝ) [Fact (0 < P)] : Polynomial ℝ :=
-  2*(1+multiplierPolynomial+9*Polynomial.C (productBlockConstant P)*multiplierPolynomial)
+  2*(1+multiplierPolynomial+9*C (productBlockConstant P)*multiplierPolynomial)
 def primitivePolynomial (P : ℝ) [Fact (0 < P)] : Polynomial ℝ :=
-  let X : Polynomial ℝ := Polynomial.X
+  let X : Polynomial ℝ := X
   1+(1+X)+X^2+3*X*X*X+2*X*X+metricPolynomial+linearPolynomial+
     quadraticPolynomial+radiusPolynomial+pressurePolynomialEnvelope+
     multiplierPolynomial+termPolynomial P
 
-theorem metricPolynomial_eval (X : ℝ) : metricPolynomial.eval X=metricEnvelope X := by
-  simp only [metricPolynomial,coefficientPolynomial_eval,metricEnvelope,correctionMetricEnvelope,
-    Polynomial.eval_mul,Polynomial.eval_ofNat,Polynomial.eval_X]
+attribute [local simp] eval_ofNat
 
-theorem linearPolynomial_eval (X : ℝ) : linearPolynomial.eval X=linearEnvelope X := by
-  simp only [linearPolynomial,coefficientPolynomial_eval,linearEnvelope,correctionLinearEnvelope,
-    Polynomial.eval_mul,Polynomial.eval_ofNat,Polynomial.eval_X]
+attribute [local simp] eval_mul
 
-theorem quadraticPolynomial_eval (X : ℝ) : quadraticPolynomial.eval X=quadraticEnvelope X := by
-  simp only [quadraticPolynomial,coefficientPolynomial_eval,quadraticEnvelope,correctionQuadraticEnvelope,
-    Polynomial.eval_mul,Polynomial.eval_ofNat,Polynomial.eval_X]
+attribute [local simp] eval_X
 
-theorem radiusPolynomial_eval (X : ℝ) : radiusPolynomial.eval X=radiusEnvelope X := by
-  simp only [radiusPolynomial,radiusEnvelope,Polynomial.eval_add,Polynomial.eval_mul,
-    Polynomial.eval_one,Polynomial.eval_ofNat,Polynomial.eval_X,metricPolynomial_eval]
+attribute [local simp] coefficientPolynomial_eval
 
-theorem pressurePolynomialEnvelope_eval (X : ℝ) :
-    pressurePolynomialEnvelope.eval X=pressureEnvelope X := by
-  simp only [pressurePolynomialEnvelope,pressureEnvelope,pressurePolynomial_eval,
-    Polynomial.eval_add,Polynomial.eval_one,Polynomial.eval_pow,Polynomial.eval_X,
-    metricPolynomial_eval]
+theorem metricPolynomial_eval X : metricPolynomial.eval X=metricEnvelope X := by simp [metricPolynomial, metricEnvelope, correctionMetricEnvelope]
 
-theorem multiplierPolynomial_eval (X : ℝ) : multiplierPolynomial.eval X=multiplierEnvelope X := by
-  simp only [multiplierPolynomial,multiplierEnvelope,Polynomial.eval_mul,Polynomial.eval_ofNat,
-    coefficientPolynomial_eval,Polynomial.eval_X]
+theorem radiusPolynomial_eval X : radiusPolynomial.eval X=radiusEnvelope X := by simp [radiusPolynomial, radiusEnvelope, eval_add, eval_one, metricPolynomial_eval]
 
-theorem termPolynomial_eval (P : ℝ) [Fact (0 < P)] (X : ℝ) : (termPolynomial P).eval X=termEnvelope P X := by
-  simp only [termPolynomial,termEnvelope,Polynomial.eval_mul,Polynomial.eval_add,
-    Polynomial.eval_ofNat,Polynomial.eval_one,Polynomial.eval_C,multiplierPolynomial_eval]
+theorem multiplierPolynomial_eval X : multiplierPolynomial.eval X=multiplierEnvelope X := by simp [multiplierPolynomial, multiplierEnvelope]
 
-theorem primitivePolynomial_eval (P : ℝ) [Fact (0 < P)] (X : ℝ) :
-    (primitivePolynomial P).eval X=primitiveEnvelope P X := by
-  simp only [primitivePolynomial,primitiveEnvelope,Polynomial.eval_add,Polynomial.eval_one,
-    Polynomial.eval_mul,Polynomial.eval_ofNat,Polynomial.eval_pow,Polynomial.eval_X,
-    metricPolynomial_eval,linearPolynomial_eval,quadraticPolynomial_eval,radiusPolynomial_eval,
-    pressurePolynomialEnvelope_eval,multiplierPolynomial_eval,termPolynomial_eval]
+theorem primitivePolynomial_eval P [Fact (0 < P)] X :
+    (primitivePolynomial P).eval X=primitiveEnvelope P X := by simp [primitivePolynomial, primitiveEnvelope, eval_add, eval_one, eval_pow, metricPolynomial_eval, radiusPolynomial_eval, multiplierPolynomial_eval, linearPolynomial, linearEnvelope, correctionLinearEnvelope, quadraticPolynomial, quadraticEnvelope, correctionQuadraticEnvelope, pressurePolynomialEnvelope, pressureEnvelope, pressurePolynomial_eval, termPolynomial, termEnvelope, eval_C]
 
-theorem primitive_components (P X : ℝ) [Fact (0 < P)] (hX : 0 ≤ X) :
+theorem primitive_components P X [Fact (0 < P)] (hX : 0 ≤ X) :
     1 ≤ primitiveEnvelope P X ∧ 1+X ≤ primitiveEnvelope P X ∧
     X^2 ≤ primitiveEnvelope P X ∧ 3*X*X*X ≤ primitiveEnvelope P X ∧
     2*X*X ≤ primitiveEnvelope P X ∧ metricEnvelope X ≤ primitiveEnvelope P X ∧

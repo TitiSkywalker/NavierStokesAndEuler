@@ -1,0 +1,52 @@
+[2026-12-08T12:39:08Z INFO  treant_optim::base] extract plan: collapse: asks nothing; a cache miss extracts nothing
+[2026-12-08T12:39:08Z INFO  treant_optim::pipeline] == collapse (step 1/1)
+
+thread '<unnamed>' (2889456) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (2889456) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889436) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889402) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889395) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889399) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889455) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889453) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889417) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889414) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 5 but the index is 5
+
+thread '<unnamed>' (2889415) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (2889415) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+[2026-12-08T13:29:13Z INFO  treant_optim_tree::gate] collapse: running lake build, round 1 (954 remaining)
+lake build: 8801/10989 jobs (80%)
+lake build: 10205/11337 jobs (90%)
+[2026-12-08T13:32:58Z INFO  treant_optim_tree::gate] collapse: running lake build, round 2 (953 remaining)
+lake build: 9185/9375 jobs (97%)
+lake build: 9185/9278 jobs (98%)
+[2026-12-08T13:36:25Z INFO  treant_optim::base] collapse          ok      953 files     3437s  953/2572 files shrunk, code chars 18686214 -> 18471232 (1 restored by the build)
+[2026-12-08T13:36:26Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    collapse          ok      953 files     3437s  953/2572 files shrunk, code chars 18686214 -> 18471232 (1 restored by the build)
+workspace: /data/liguchan/Lean/work/ns-rewrite
+collapse          ok      953 files     3437s  953/2572 files shrunk, code chars 18686214 -> 18471232 (1 restored by the build)
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

@@ -32,6 +32,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.TacticsExtra
 public import Mathlib.Tactic.FinCases
+open Real
 
 @[expose] public section
 
@@ -65,65 +66,56 @@ def cellLower {n : ℕ} (a b : ℝ) (j : Fin n) : ℝ :=
 def cellUpper {n : ℕ} (a b : ℝ) (j : Fin n) : ℝ :=
   a + (2 * (j.val : ℝ) + 2) * cellStep a b n
 
-theorem cellStep_pos (a b : ℝ) (hab : a < b) (n : ℕ) : 0 < cellStep a b n := by
-  apply div_pos (sub_pos.mpr hab)
+theorem cellStep_pos a b (hab : a < b) n : 0 < cellStep a b n := by
+  apply div_pos (sub_pos.2 hab)
   positivity
 
-theorem cellStep_mul (a b : ℝ) (n : ℕ) :
-    (2 * (n : ℝ) + 1) * cellStep a b n = b - a := by
-  unfold cellStep
-  have hn : 2 * (n : ℝ) + 1 ≠ 0 := by positivity
-  field_simp
-
-theorem cellLower_gt {n : ℕ} (a b : ℝ) (hab : a < b) (j : Fin n) :
+theorem cellLower_gt {n} a b (hab : a < b) (j : Fin n) :
     a < cellLower a b j := by
   have hj : (0 : ℝ) ≤ j.val := Nat.cast_nonneg _
   have hd := cellStep_pos a b hab n
   unfold cellLower
   nlinarith
 
-theorem cell_lower_lt_upper {n : ℕ} (a b : ℝ) (hab : a < b) (j : Fin n) :
+theorem cell_lower_lt_upper {n} a b (hab : a < b) (j : Fin n) :
     cellLower a b j < cellUpper a b j := by
   have hd := cellStep_pos a b hab n
   unfold cellLower cellUpper
   linarith
 
-theorem cellUpper_lt {n : ℕ} (a b : ℝ) (hab : a < b) (j : Fin n) :
+theorem cellUpper_lt {n} a b (hab : a < b) (j : Fin n) :
     cellUpper a b j < b := by
   have hj : (j.val : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
   have hd := cellStep_pos a b hab n
-  have hm := cellStep_mul a b n
+  have hm := (show (2 * (n : ℝ) + 1) * cellStep a b n = b - a by
+      unfold cellStep
+      have hn : 2 * (n : ℝ) + 1 ≠ 0 := by positivity
+      field_simp)
   unfold cellUpper
   nlinarith
 
-theorem cell_separated {n : ℕ} (a b : ℝ) (hab : a < b)
+theorem cell_separated {n} a b (hab : a < b)
     (i j : Fin n) (hij : i < j) : cellUpper a b i ≤ cellLower a b j := by
-  have hij' : (i.val : ℝ) + 1 ≤ j.val := by exact_mod_cast hij
+  have hA : (i.val : ℝ) + 1 ≤ j.val := by exact_mod_cast hij
   have hd := cellStep_pos a b hab n
   unfold cellUpper cellLower
   nlinarith
 
-theorem cell_positive {n : ℕ} (a b : ℝ) (ha : 0 < a) (hab : a < b)
+theorem cell_positive {n} a b (ha : 0 < a) (hab : a < b)
     (j : Fin n) : 0 < cellLower a b j :=
   ha.trans (cellLower_gt a b hab j)
 
-theorem cell_union_subset {n : ℕ} (a b : ℝ) (hab : a < b) :
-    (⋃ j : Fin n, Ioo (cellLower a b j) (cellUpper a b j)) ⊆ Ioo a b := by
-  intro R hR
-  obtain ⟨j, hj⟩ := mem_iUnion.mp hR
-  exact ⟨(cellLower_gt a b hab j).trans hj.1, hj.2.trans (cellUpper_lt a b hab j)⟩
+theorem cell_union_subset {n} a b (hab : a < b) :
+    (⋃ j : Fin n, Ioo (cellLower a b j) (cellUpper a b j)) ⊆ Ioo a b := by grind [mem_iUnion, cellLower_gt, cellUpper_lt]
 
 def angularPowers (lam : ℝ) : Fin 3 → ℝ := ![2, -2 - 2 * lam, -2 * lam]
 def axialPowers (lam : ℝ) : Fin 2 → ℝ := ![1, 1 - 2 * lam]
 
-theorem angularPowers_injective (lam : ℝ) (hlam : 0 < lam) : Injective (angularPowers lam) := by
+theorem angularPowers_injective lam (hlam : 0 < lam) : Injective (angularPowers lam) := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [angularPowers] <;> linarith
 
-theorem axialPowers_injective (lam : ℝ) (hlam : 0 < lam) : Injective (axialPowers lam) := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [axialPowers]
-  linarith
+theorem axialPowers_injective lam (hlam : 0 < lam) : Injective (axialPowers lam) := by simp [axialPowers]; grind [axialPowers]
 
 /-- Normalized angular moments, including the signs of the pressure and axial rows. -/
 def angularDebt (C : ℝ) (d : Debt) : Fin 3 → ℝ := ![0, -(d 0) / (2 * C), d 2 / C]
@@ -144,122 +136,57 @@ def gamma (lam C a b : ℝ) (d : Debt) : ℝ → ℝ :=
 /-- The unaltered power-law angular mean on the repair patch. -/
 def background (lam C R : ℝ) : ℝ := C * R ^ (-1 - 2 * lam)
 
-theorem gamma_contDiff (lam C a b : ℝ) (d : Debt) : ContDiff ℝ ∞ (gamma lam C a b d) :=
+theorem gamma_contDiff lam C a b d : ContDiff ℝ ∞ (gamma lam C a b d) :=
   LocalizedMomentRepair.repair_contDiff _ _ _ _
 
-theorem deltaV_tsupport_subset (lam C a b : ℝ) (d : Debt) (hab : a < b) :
+theorem deltaV_tsupport_subset lam C a b d (hab : a < b) :
     tsupport (deltaV lam C a b d) ⊆ Ioo a b :=
   (LocalizedMomentRepair.repair_tsupport_subset_open _ _ _ _
     (cell_lower_lt_upper a b hab)).trans (cell_union_subset a b hab)
 
-theorem gamma_tsupport_subset (lam C a b : ℝ) (d : Debt) (hab : a < b) :
+theorem gamma_tsupport_subset lam C a b d (hab : a < b) :
     tsupport (gamma lam C a b d) ⊆ Ioo a b :=
   (LocalizedMomentRepair.repair_tsupport_subset_open _ _ _ _
     (cell_lower_lt_upper a b hab)).trans (cell_union_subset a b hab)
 
-theorem deltaV_eq_zero_of_not_mem (lam C a b : ℝ) (d : Debt) (hab : a < b)
-    {R : ℝ} (hR : R ∉ Ioo a b) : deltaV lam C a b d R = 0 := by
+theorem deltaV_eq_zero_of_not_mem lam C a b d (hab : a < b)
+    {R} (hR : R ∉ Ioo a b) : deltaV lam C a b d R = 0 := by
   by_contra hn
   exact hR (deltaV_tsupport_subset lam C a b d hab (subset_closure hn))
 
-theorem gamma_eq_zero_of_not_mem (lam C a b : ℝ) (d : Debt) (hab : a < b)
-    {R : ℝ} (hR : R ∉ Ioo a b) : gamma lam C a b d R = 0 := by
+theorem gamma_eq_zero_of_not_mem lam C a b d (hab : a < b)
+    {R} (hR : R ∉ Ioo a b) : gamma lam C a b d R = 0 := by
   by_contra hn
   exact hR (gamma_tsupport_subset lam C a b d hab (subset_closure hn))
 
-theorem angular_moments (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam)
-    (ha : 0 < a) (hab : a < b) (i : Fin 3) :
+theorem angular_moments lam C a b d (hlam : 0 < lam)
+    (ha : 0 < a) (hab : a < b) i :
     (∫ R, R ^ angularPowers lam i * deltaV lam C a b d R) = angularDebt C d i :=
   LocalizedMomentRepair.repair_exact _ _ _ _ (angularPowers_injective lam hlam)
     (cell_positive a b ha hab) (cell_lower_lt_upper a b hab) (cell_separated a b hab) i
 
-theorem axial_moments (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam)
-    (ha : 0 < a) (hab : a < b) (i : Fin 2) :
+theorem axial_moments lam C a b d (hlam : 0 < lam)
+    (ha : 0 < a) (hab : a < b) i :
     (∫ R, R ^ axialPowers lam i * gamma lam C a b d R) = axialDebt C d i :=
   LocalizedMomentRepair.repair_exact _ _ _ _ (axialPowers_injective lam hlam)
     (cell_positive a b ha hab) (cell_lower_lt_upper a b hab) (cell_separated a b hab) i
 
-theorem angular_mass_zero (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam)
-    (ha : 0 < a) (hab : a < b) : (∫ R, R ^ (2 : ℕ) * deltaV lam C a b d R) = 0 := by
-  simpa [angularPowers, angularDebt, Real.rpow_natCast] using
-    angular_moments lam C a b d hlam ha hab 0
-
-theorem axial_mass_zero (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam)
-    (ha : 0 < a) (hab : a < b) : (∫ R, R * gamma lam C a b d R) = 0 := by
-  simpa [axialPowers, axialDebt] using axial_moments lam C a b d hlam ha hab 0
-
-theorem pressure_weight (lam C R : ℝ) (hR : 0 < R) :
+theorem pressure_weight lam C R (hR : 0 < R) :
     2 * background lam C R / R = (2 * C) * R ^ (-2 - 2 * lam) := by
-  have hp : R ^ (-2 - 2 * lam) = R ^ (-1 - 2 * lam) / R := by
-    rw [show -2 - 2 * lam = (-1 - 2 * lam) - 1 by ring, Real.rpow_sub hR, Real.rpow_one]
-  rw [hp, background]
+  rw [(show R ^ (-2 - 2 * lam) = R ^ (-1 - 2 * lam) / R by rw [show -2 - 2 * lam = (-1 - 2 * lam) - 1 by ring, rpow_sub hR, rpow_one]), background]
   ring
 
-theorem angular_weight (lam C R : ℝ) (hR : 0 < R) :
+theorem angular_weight lam C R (hR : 0 < R) :
     R ^ (2 : ℕ) * background lam C R = C * R ^ (1 - 2 * lam) := by
-  have hp : R ^ (1 - 2 * lam) = R ^ (2 : ℕ) * R ^ (-1 - 2 * lam) := by
-    rw [show 1 - 2 * lam = (2 : ℝ) + (-1 - 2 * lam) by ring, Real.rpow_add hR]
-    norm_num
-  rw [hp, background]
+  rw [(show R ^ (1 - 2 * lam) = R ^ (2 : ℕ) * R ^ (-1 - 2 * lam) by
+      rw [show 1 - 2 * lam = (2 : ℝ) + (-1 - 2 * lam) by ring, rpow_add hR]
+      norm_num), background]
   ring
 
-theorem axial_weight (lam C R : ℝ) (hR : 0 < R) :
+theorem axial_weight lam C R (hR : 0 < R) :
     -(R * background lam C R) = (-C) * R ^ (-2 * lam) := by
-  have hp : R ^ (-2 * lam) = R * R ^ (-1 - 2 * lam) := by
-    rw [show -2 * lam = (1 : ℝ) + (-1 - 2 * lam) by ring, Real.rpow_add hR, Real.rpow_one]
-  rw [hp, background]
+  rw [(show R ^ (-2 * lam) = R * R ^ (-1 - 2 * lam) by rw [show -2 * lam = (1 : ℝ) + (-1 - 2 * lam) by ring, rpow_add hR, rpow_one]), background]
   ring
-
-theorem pressure_row (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam) (hC : C ≠ 0)
-    (ha : 0 < a) (hab : a < b) :
-    (∫ R, (2 * background lam C R / R) * deltaV lam C a b d R) = -(d 0) := by
-  have hi : (fun R => (2 * background lam C R / R) * deltaV lam C a b d R) =
-      (fun R => (2 * C) * (R ^ (-2 - 2 * lam) * deltaV lam C a b d R)) := by
-    funext R
-    by_cases hR : 0 < R
-    · rw [pressure_weight lam C R hR, mul_assoc]
-    · have hz := deltaV_eq_zero_of_not_mem lam C a b d hab
-        (show R ∉ Ioo a b from fun h => hR (ha.trans h.1))
-      simp only [hz, mul_zero]
-  rw [hi, integral_const_mul]
-  have hm := angular_moments lam C a b d hlam ha hab 1
-  simp [angularPowers, angularDebt] at hm
-  rw [hm]
-  field_simp
-
-theorem angular_row (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam) (hC : C ≠ 0)
-    (ha : 0 < a) (hab : a < b) :
-    (∫ R, (R ^ (2 : ℕ) * background lam C R) * gamma lam C a b d R) = -(d 1) := by
-  have hi : (fun R => (R ^ (2 : ℕ) * background lam C R) * gamma lam C a b d R) =
-      (fun R => C * (R ^ (1 - 2 * lam) * gamma lam C a b d R)) := by
-    funext R
-    by_cases hR : 0 < R
-    · rw [angular_weight lam C R hR, mul_assoc]
-    · have hz := gamma_eq_zero_of_not_mem lam C a b d hab
-        (show R ∉ Ioo a b from fun h => hR (ha.trans h.1))
-      simp only [hz, mul_zero]
-  rw [hi, integral_const_mul]
-  have hm := axial_moments lam C a b d hlam ha hab 1
-  simp [axialPowers, axialDebt] at hm
-  rw [hm]
-  field_simp
-
-theorem axial_row (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam) (hC : C ≠ 0)
-    (ha : 0 < a) (hab : a < b) :
-    (∫ R, -(R * background lam C R) * deltaV lam C a b d R) = -(d 2) := by
-  have hi : (fun R => -(R * background lam C R) * deltaV lam C a b d R) =
-      (fun R => (-C) * (R ^ (-2 * lam) * deltaV lam C a b d R)) := by
-    funext R
-    by_cases hR : 0 < R
-    · rw [axial_weight lam C R hR, mul_assoc]
-    · have hz := deltaV_eq_zero_of_not_mem lam C a b d hab
-        (show R ∉ Ioo a b from fun h => hR (ha.trans h.1))
-      simp only [hz, mul_zero]
-  rw [hi, integral_const_mul]
-  have hm : (∫ R, R ^ (-2 * lam) * deltaV lam C a b d R) = d 2 / C :=
-    angular_moments lam C a b d hlam ha hab 2
-  rw [hm]
-  field_simp
 
 /-- The five linear equations (35), retaining the general background fields. -/
 def FiveRows (V G : ℝ → ℝ) (d : Debt) (dv ga : ℝ → ℝ) : Prop :=
@@ -269,52 +196,83 @@ def FiveRows (V G : ℝ → ℝ) (d : Debt) (dv ga : ℝ → ℝ) : Prop :=
   (∫ R, R ^ (2 : ℕ) * (G R * dv R + V R * ga R)) = -(d 1) ∧
   (∫ R, 2 * R * G R * ga R - R * V R * dv R) = -(d 2)
 
-/-- Only the values of the background fields on the patch are used. -/
-theorem five_rows_on_patch (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam) (hC : C ≠ 0)
-    (ha : 0 < a) (hab : a < b) (V G : ℝ → ℝ)
-    (hV : ∀ R ∈ Ioo a b, V R = background lam C R)
-    (hG : ∀ R ∈ Ioo a b, G R = 0) :
-    FiveRows V G d (deltaV lam C a b d) (gamma lam C a b d) := by
-  refine ⟨angular_mass_zero lam C a b d hlam ha hab,
-    axial_mass_zero lam C a b d hlam ha hab, ?_, ?_, ?_⟩
-  · rw [← pressure_row lam C a b d hlam hC ha hab]
-    apply integral_congr_ae
-    filter_upwards [] with R
-    by_cases hR : R ∈ Ioo a b
-    · rw [hV R hR]
-    · simp only [deltaV_eq_zero_of_not_mem lam C a b d hab hR, mul_zero]
-  · rw [← angular_row lam C a b d hlam hC ha hab]
-    apply integral_congr_ae
-    filter_upwards [] with R
-    by_cases hR : R ∈ Ioo a b
-    · rw [hV R hR, hG R hR]
-      ring
-    · simp only [deltaV_eq_zero_of_not_mem lam C a b d hab hR,
-        gamma_eq_zero_of_not_mem lam C a b d hab hR, mul_zero, add_zero]
-  · rw [← axial_row lam C a b d hlam hC ha hab]
-    apply integral_congr_ae
-    filter_upwards [] with R
-    by_cases hR : R ∈ Ioo a b
-    · rw [hV R hR, hG R hR]
-      ring
-    · simp only [deltaV_eq_zero_of_not_mem lam C a b d hab hR,
-        gamma_eq_zero_of_not_mem lam C a b d hab hR, mul_zero, sub_zero]
-
 /-- In particular the concrete unaltered background supports all five rows. -/
-theorem five_rows (lam C a b : ℝ) (d : Debt) (hlam : 0 < lam) (hC : C ≠ 0)
+theorem five_rows lam C a b d (hlam : 0 < lam) (hC : C ≠ 0)
     (ha : 0 < a) (hab : a < b) :
     FiveRows (background lam C) (fun _ => 0) d
-      (deltaV lam C a b d) (gamma lam C a b d) :=
-  five_rows_on_patch lam C a b d hlam hC ha hab _ _ (fun _ _ => rfl) (fun _ _ => rfl)
+      (deltaV lam C a b d) (gamma lam C a b d) := by
+  exact (fun (V G : ℝ → ℝ)
+   (hV : ∀ R ∈ Ioo a b, V R = background lam C R)
+   (hG : ∀ R ∈ Ioo a b, G R = 0) ↦ show FiveRows V G d (deltaV lam C a b d) (gamma lam C a b d) by
+      refine ⟨(show (∫ R, R ^ (2 : ℕ) * deltaV lam C a b d R) = 0 by
+          simpa [angularPowers, angularDebt, rpow_natCast] using
+            angular_moments lam C a b d hlam ha hab 0),
+        (show (∫ R, R * gamma lam C a b d R) = 0 by simpa [axialPowers, axialDebt] using axial_moments lam C a b d hlam ha hab 0), ?_, ?_, ?_⟩
+      · rw [← (show (∫ R, (2 * background lam C R / R) * deltaV lam C a b d R) = -(d 0) by
+          rw [(show (fun R => (2 * background lam C R / R) * deltaV lam C a b d R) =
+              (fun R => (2 * C) * (R ^ (-2 - 2 * lam) * deltaV lam C a b d R)) by
+              funext R
+              by_cases hR : 0 < R
+              · rw [pressure_weight lam C R hR, mul_assoc]
+              · have hz := deltaV_eq_zero_of_not_mem lam C a b d hab
+                  (show R ∉ Ioo a b from fun h => hR (ha.trans h.1))
+                simp [hz, mul_zero]), integral_const_mul]
+          have hm := angular_moments lam C a b d hlam ha hab 1
+          simp [angularPowers, angularDebt] at hm
+          rw [hm]
+          field_simp)]
+        apply integral_congr_ae
+        filter_upwards [] with R
+        by_cases hR : R ∈ Ioo a b
+        · rw [hV R hR]
+        · simp [deltaV_eq_zero_of_not_mem lam C a b d hab hR, mul_zero]
+      · rw [← (show (∫ R, (R ^ (2 : ℕ) * background lam C R) * gamma lam C a b d R) = -(d 1) by
+          rw [(show (fun R => (R ^ (2 : ℕ) * background lam C R) * gamma lam C a b d R) =
+              (fun R => C * (R ^ (1 - 2 * lam) * gamma lam C a b d R)) by
+              funext R
+              by_cases hR : 0 < R
+              · rw [angular_weight lam C R hR, mul_assoc]
+              · have hz := gamma_eq_zero_of_not_mem lam C a b d hab
+                  (show R ∉ Ioo a b from fun h => hR (ha.trans h.1))
+                simp [hz, mul_zero]), integral_const_mul]
+          have hm := axial_moments lam C a b d hlam ha hab 1
+          simp [axialPowers, axialDebt] at hm
+          rw [hm]
+          field_simp)]
+        apply integral_congr_ae
+        filter_upwards [] with R
+        by_cases hR : R ∈ Ioo a b
+        · rw [hV R hR, hG R hR]
+          ring
+        · simp [deltaV_eq_zero_of_not_mem lam C a b d hab hR,
+            gamma_eq_zero_of_not_mem lam C a b d hab hR, mul_zero, add_zero]
+      · rw [← (show (∫ R, -(R * background lam C R) * deltaV lam C a b d R) = -(d 2) by
+          rw [(show (fun R => -(R * background lam C R) * deltaV lam C a b d R) =
+              (fun R => (-C) * (R ^ (-2 * lam) * deltaV lam C a b d R)) by
+              funext R
+              by_cases hR : 0 < R
+              · rw [axial_weight lam C R hR, mul_assoc]
+              · have hz := deltaV_eq_zero_of_not_mem lam C a b d hab
+                  (show R ∉ Ioo a b from fun h => hR (ha.trans h.1))
+                simp [hz, mul_zero]), integral_const_mul]
+          have hm : (∫ R, R ^ (-2 * lam) * deltaV lam C a b d R) = d 2 / C :=
+            angular_moments lam C a b d hlam ha hab 2
+          rw [hm]
+          field_simp)]
+        apply integral_congr_ae
+        filter_upwards [] with R
+        by_cases hR : R ∈ Ioo a b
+        · rw [hV R hR, hG R hR]
+          ring
+        · simp [deltaV_eq_zero_of_not_mem lam C a b d hab hR,
+            gamma_eq_zero_of_not_mem lam C a b d hab hR, mul_zero, sub_zero]) _ _ (fun _ _ => rfl) (fun _ _ => rfl)
 
-theorem integrable_power_mul_of_patch (p a b : ℝ) (f : ℝ → ℝ) (ha : 0 < a)
+theorem integrable_power_mul_of_patch (p a b : ℝ) f (ha : 0 < a)
     (hf : Continuous f) (hs : support f ⊆ Ioo a b) :
     Integrable (fun R => R ^ p * f R) := by
-  have hprod : support (fun R => R ^ p * f R) ⊆ Icc a b := by
-    intro R hR
-    have hne : f R ≠ 0 := by intro hz; exact hR (by simp [hz])
-    exact Ioo_subset_Icc_self (hs hne)
-  apply (integrableOn_iff_integrable_of_support_subset hprod).mp
+  apply (integrableOn_iff_integrable_of_support_subset (show support (fun R => R ^ p * f R) ⊆ Icc a b by
+      intro R hR
+      exact Ioo_subset_Icc_self (hs (show f R ≠ 0 by intro hz; exact hR (by simp [hz]))))).1
   apply ContinuousOn.integrableOn_Icc
   apply ContinuousOn.mul _ hf.continuousOn
   apply continuousOn_id.rpow_const
@@ -353,16 +311,16 @@ def gammaLinearMap (lam C a b : ℝ) : Debt →ₗ[ℝ] (ℝ → ℝ) :=
   (LocalizedMomentRepair.repairLinearMap (axialPowers lam) (cellLower a b) (cellUpper a b)).comp
     (axialDebtLinearMap C)
 
-@[simp] theorem deltaVLinearMap_apply (lam C a b : ℝ) (d : Debt) :
+@[simp] theorem deltaVLinearMap_apply lam C a b d :
     deltaVLinearMap lam C a b d = deltaV lam C a b d := rfl
 
-@[simp] theorem gammaLinearMap_apply (lam C a b : ℝ) (d : Debt) :
+@[simp] theorem gammaLinearMap_apply lam C a b d :
     gammaLinearMap lam C a b d = gamma lam C a b d := rfl
 
-@[simp] theorem deltaV_zero (lam C a b : ℝ) : deltaV lam C a b 0 = 0 :=
+@[simp] theorem deltaV_zero lam C a b : deltaV lam C a b 0 = 0 :=
   (deltaVLinearMap lam C a b).map_zero
 
-@[simp] theorem gamma_zero (lam C a b : ℝ) : gamma lam C a b 0 = 0 :=
+@[simp] theorem gamma_zero lam C a b : gamma lam C a b 0 = 0 :=
   (gammaLinearMap lam C a b).map_zero
 
 end Linearity
@@ -377,62 +335,61 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Smooth debts give joint smoothness of a fixed localized repair in the
 parameter and spatial variables. This uses the actual finite coordinate family. -/
-theorem repair_joint_contDiffOn {n : ℕ} (a l u : Fin n → ℝ) {S : Set E}
+theorem repair_joint_contDiffOn {n} a l u {S}
     {d : E → Fin n → ℝ} (hd : ContDiffOn ℝ ∞ d S) :
-    ContDiffOn ℝ ∞ (fun z : E × ℝ => LocalizedMomentRepair.repair a l u (d z.1) z.2)
+    ContDiffOn ℝ ∞ (fun z => LocalizedMomentRepair.repair a l u (d z.1) z.2)
       (S ×ˢ univ) := by
-  have hfun : (fun z : E × ℝ => LocalizedMomentRepair.repair a l u (d z.1) z.2) =
+  rw [(show (fun z => LocalizedMomentRepair.repair a l u (d z.1) z.2) =
       (fun z : E × ℝ => ∑ j, d z.1 j *
-        LocalizedMomentRepair.repair a l u (Pi.single j 1) z.2) := by
-    funext z
-    exact congrFun (LocalizedMomentRepair.repair_eq_sum_coordinate a l u (d z.1)) z.2
-  rw [hfun]
+        LocalizedMomentRepair.repair a l u (Pi.single j 1) z.2) by
+      funext z
+      exact congrFun (LocalizedMomentRepair.repair_eq_sum_coordinate a l u (d z.1)) z.2)]
   apply ContDiffOn.sum
   intro j _
-  exact ((contDiffOn_pi.mp hd j).comp contDiffOn_fst (fun _ hz => hz.1)).mul
+  exact ((contDiffOn_pi.1 hd j).comp contDiffOn_fst (fun _ hz => hz.1)).mul
     ((LocalizedMomentRepair.repair_contDiff a l u (Pi.single j 1)).comp contDiff_snd).contDiffOn
 
-theorem angularDebt_contDiffOn {S : Set E} {C : E → ℝ} {d : E → Debt}
+theorem angularDebt_contDiffOn {S} {C} {d : E → Debt}
     (hC : ContDiffOn ℝ ∞ C S) (hd : ContDiffOn ℝ ∞ d S)
     (hCn : ∀ p ∈ S, C p ≠ 0) :
     ContDiffOn ℝ ∞ (fun p => angularDebt (C p) (d p)) S := by
-  apply contDiffOn_pi.mpr
+  apply contDiffOn_pi.2
   intro i
   fin_cases i
   · exact contDiffOn_const
   · change ContDiffOn ℝ ∞ (fun p => -(d p 0) / (2 * C p)) S
-    exact (contDiffOn_pi.mp hd 0).neg.div (contDiffOn_const.mul hC)
+    exact (contDiffOn_pi.1 hd 0).neg.div (contDiffOn_const.mul hC)
       (fun p hp => mul_ne_zero (by norm_num) (hCn p hp))
   · change ContDiffOn ℝ ∞ (fun p => d p 2 / C p) S
-    exact (contDiffOn_pi.mp hd 2).div hC hCn
+    exact (contDiffOn_pi.1 hd 2).div hC hCn
 
-theorem axialDebt_contDiffOn {S : Set E} {C : E → ℝ} {d : E → Debt}
+theorem axialDebt_contDiffOn {S} {C} {d : E → Debt}
     (hC : ContDiffOn ℝ ∞ C S) (hd : ContDiffOn ℝ ∞ d S)
     (hCn : ∀ p ∈ S, C p ≠ 0) :
     ContDiffOn ℝ ∞ (fun p => axialDebt (C p) (d p)) S := by
-  apply contDiffOn_pi.mpr
+  apply contDiffOn_pi.2
   intro i
   fin_cases i
   · exact contDiffOn_const
   · change ContDiffOn ℝ ∞ (fun p => -(d p 1) / C p) S
-    exact (contDiffOn_pi.mp hd 1).neg.div hC hCn
+    exact (contDiffOn_pi.1 hd 1).neg.div hC hCn
 
 /-- Joint smoothness in every auxiliary parameter and the radial coordinate,
 for any smooth nonvanishing amplitude and smooth debt vector. -/
-theorem deltaV_joint_contDiffOn (lam a b : ℝ) {S : Set E} {C : E → ℝ} {d : E → Debt}
+theorem deltaV_joint_contDiffOn lam a b {S} {C} {d : E → Debt}
     (hC : ContDiffOn ℝ ∞ C S) (hd : ContDiffOn ℝ ∞ d S)
     (hCn : ∀ p ∈ S, C p ≠ 0) :
-    ContDiffOn ℝ ∞ (fun z : E × ℝ => deltaV lam (C z.1) a b (d z.1) z.2)
+    ContDiffOn ℝ ∞ (fun z => deltaV lam (C z.1) a b (d z.1) z.2)
       (S ×ˢ univ) :=
   repair_joint_contDiffOn (E := E) (n := 3)
     (angularPowers lam) (cellLower a b) (cellUpper a b)
     (S := S) (d := fun p => angularDebt (C p) (d p))
     (angularDebt_contDiffOn (E := E) (S := S) (C := C) (d := d) hC hd hCn)
 
-theorem gamma_joint_contDiffOn (lam a b : ℝ) {S : Set E} {C : E → ℝ} {d : E → Debt}
+theorem gamma_joint_contDiffOn lam a b {S} {C} {d : E → Debt}
     (hC : ContDiffOn ℝ ∞ C S) (hd : ContDiffOn ℝ ∞ d S)
     (hCn : ∀ p ∈ S, C p ≠ 0) :
-    ContDiffOn ℝ ∞ (fun z : E × ℝ => gamma lam (C z.1) a b (d z.1) z.2)
+    ContDiffOn ℝ ∞ (fun z => gamma lam (C z.1) a b (d z.1) z.2)
       (S ×ˢ univ) :=
   repair_joint_contDiffOn (E := E) (n := 2)
     (axialPowers lam) (cellLower a b) (cellUpper a b)

@@ -38,12 +38,12 @@ structure FundamentalPath where
   backward_initial : backward ⟨0,le_rfl,hT⟩ = 1
   forward_backward : ∀ t, forward t * backward t = 1
   backward_forward : ∀ t, backward t * forward t = 1
-  derivative : ∀ t : Icc (0 : ℝ) T,
+  derivative : ∀ t,
     HasDerivWithinAt (extendPath T hT forward) (B t * forward t) (Icc (0 : ℝ) T) t
 
 /-- Every continuous coefficient has such actual paths, with no smallness hypothesis. -/
 theorem nonempty_fundamentalPath : Nonempty (FundamentalPath T hT B) := by
-  obtain ⟨Φ,Ψ,hΦ0,hΨ0,hΦ,hΨ,hInv⟩ := exists_fundamental T hT B
+  obtain ⟨Φ,Ψ,hΦ0,hΨ0,hΦ,hΨ,hA⟩ := exists_fundamental T hT B
   let Φc : C(Icc (0 : ℝ) T,A) := ⟨fun t => Φ t,
     (show ContinuousOn Φ (Icc (0 : ℝ) T) from
       fun t ht => (hΦ t ht).continuousAt.continuousWithinAt).domRestrict⟩
@@ -55,16 +55,15 @@ theorem nonempty_fundamentalPath : Nonempty (FundamentalPath T hT B) := by
     backward := Ψc
     forward_initial := hΦ0
     backward_initial := hΨ0
-    forward_backward := fun t => (hInv t t.property).1
-    backward_forward := fun t => (hInv t t.property).2
+    forward_backward := fun t => (hA t t.property).1
+    backward_forward := fun t => (hA t t.property).2
     derivative := ?_ }⟩
   intro t
-  have hd : HasDerivWithinAt Φ (B t * Φ t) (Icc (0 : ℝ) T) t := by
-    simpa only [extendPath, projIcc_of_mem hT t.property] using
-      (hΦ t t.property).hasDerivWithinAt (s := Icc (0 : ℝ) T)
-  apply hd.congr_of_mem _ t.property
+  apply (show HasDerivWithinAt Φ (B t * Φ t) (Icc (0 : ℝ) T) t by
+      simpa [extendPath, projIcc_of_mem hT t.property] using
+        (hΦ t t.property).hasDerivWithinAt (s := Icc (0 : ℝ) T)).congr_of_mem _ t.property
   intro s hs
-  simp only [extendPath, projIcc_of_mem hT hs]
+  simp [extendPath, projIcc_of_mem hT hs]
   rfl
 
 /-- A fixed choice of the genuinely constructed fundamental paths. -/

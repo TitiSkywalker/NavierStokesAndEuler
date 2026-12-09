@@ -34,9 +34,9 @@ def initialData : InitialData period D where
   orbit := terminal_orbit_contDiff δ hδ ξ
   mean_zero := terminal_average_zero δ hδ ξ
 
-theorem initialData_bound {ι : Type*} [Fintype ι]
-    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (hδ1 : δ ≤ 1) (n : ℕ) :
+theorem initialData_bound {ι} [Fintype ι]
+    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    (hδ1 : δ ≤ 1) n :
     block directions q (fun b => translate period b
       ((initialData D δ hδ ξ hs).value : CylinderL2 period U)) n 0 ≤
       sobolevCoefficientAmplitude ι q (jetRadius δ) (scalarJetCost δ * ‖ξ‖ * terminalMass) *

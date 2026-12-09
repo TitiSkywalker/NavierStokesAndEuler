@@ -42,27 +42,27 @@ local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL
 local instance : NormedAddCommGroup (solenoidalSpace →L[ℝ] L2) := inferInstance
 
 /-- Restricting F to the actual solenoidal subspace does not increase its norm. -/
-theorem solenoidalFrame_norm_le (T : ℝ) (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) :
+theorem solenoidalFrame_norm_le T F :
     ‖solenoidalFrame T F‖ ≤ ‖F‖ := by
   apply (ContinuousMap.norm_le _ (norm_nonneg F)).2
   intro t
-  apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg F)
+  apply opNorm_le_bound _ (norm_nonneg F)
   intro z
   exact ((F t).le_opNorm (z : L2)).trans
     (mul_le_mul_of_nonneg_right (F.norm_coe_le_norm t) (norm_nonneg z))
 
 /-- The ordinary projection equation is exactly the Gram equation on L²σ. -/
-theorem gram_equation_of_ordinary (F F₁ : L2 →L[ℝ] L2) (f : L2) (a v : solenoidalSpace)
+theorem gram_equation_of_ordinary (F F₁ : L2 →L[ℝ] L2) f (a v : solenoidalSpace)
     (h : solenoidalProjection (F.adjoint (F (a : L2))) =
       solenoidalProjection (F.adjoint (f-(2 : ℝ) • F₁ (v : L2)))) :
     gram (F.comp solenoidalSpace.subtypeL) a =
       (F.comp solenoidalSpace.subtypeL).adjoint (f-(2 : ℝ) • F₁ (v : L2)) := by
   apply Subtype.ext
-  simpa only [gram, adjoint_comp, Submodule.adjoint_subtypeL, comp_apply,
+  simpa [gram, adjoint_comp, Submodule.adjoint_subtypeL, comp_apply,
     Submodule.subtypeL_apply, Submodule.coe_orthogonalProjectionOnto_apply,
     solenoidalProjection] using h
 
-private theorem norm_sub_sub_two_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private theorem norm_sub_sub_two_smul {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f a b : E) : ‖f-a-(2 : ℝ) • b‖ ≤ ‖f‖+‖a‖+2*‖b‖ := by
   calc
     _ ≤ ‖f-a‖+‖(2 : ℝ) • b‖ := norm_sub_le _ _

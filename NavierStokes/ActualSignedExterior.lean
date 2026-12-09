@@ -51,30 +51,15 @@ noncomputable def active : Set SpaceTime := ActualPolarCoverage.active
 
 /-! ## The normalized radial coordinate does not depend on the band -/
 
-theorem normalizedX_graph (n d : ℕ) {w : SpaceTime} (hw : w ∈ preterminal) :
-    (BaseChartJets.normalizedCoordinates h
-      (ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h n d w))).2.1 =
-        (SlowBorelBase.cartesianChart h w).2.1 := by
-  have ht := PhysicalMeanJetBounds.graph_time_pos h n d hw
-  rw [← PrimaryTargetBounds.profileRadius_sq (F := outgoing)
-    (p := ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h n d w)) ht]
-  simpa only [PrimaryTargetBounds.profileRadius, BaseChartJets.normalizedCoordinates_eq,
-    SimilarityHomogeneity.chartQ, ActualSignedPhysicalData.nativeSlow,
-    VariableGaugeMean.qLength] using
-      ActualPolarCoverage.graph_profileRadius_sq outgoing.data.h_pos
-        outgoing.data.h_lt_half n d hw
-
-theorem physicalLift_slow (n : ℕ) (w : SpaceTime) :
+theorem physicalLift_slow n w :
     ((ActualSignedPhysicalData.cylinderZero (PhysicalGraphBounds.physicalLift h n w)).1.1,
       (ActualSignedPhysicalData.cylinderZero (PhysicalGraphBounds.physicalLift h n w)).1.2.1) =
-        ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h n 0 w) := by
-  rw [PhysicalMeanJetBounds.graph, Function.comp_apply, ActualSignedPhysicalData.commonLift_zero]
-  rfl
+        ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h n 0 w) := by aesop
 
 /-- This is a statement about the literal primary mask and target. No
 property of the signed output or of the current request is assumed. -/
-theorem primary_mask_or_target_zero (l : Label B N0) (n m : ℕ)
-    {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem primary_mask_or_target_zero (l : Label B N0) n m
+    {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     (ActualSignedPhysicalBinding.primary l).mask n
         (ActualSignedPhysicalData.cylinderZero (PhysicalGraphBounds.physicalLift h m w)) = 0 ∨
       (ActualSignedPhysicalBinding.primary l).target n
@@ -82,32 +67,33 @@ theorem primary_mask_or_target_zero (l : Label B N0) (n m : ℕ)
   let p := ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h m 0 w)
   have ht : 0 < p.2.2 := PhysicalMeanJetBounds.graph_time_pos h m 0 hw
   by_cases hm : spatialMask l.1 p = 0
-  · left
-    change spatialMask l.1 _ = 0
-    rwa [physicalLift_slow]
+  · aesop
   · right
-    have hc := spatialMask_carrier l.1 ht hm
-    have hr := (choice B N0).prepared.radius_pos l.1 p hc
-    have hn : (BaseChartJets.normalizedCoordinates h p).2.1 ∉
-        Ioo (NominalConeAssembly.activeLeft nominal) (NominalConeAssembly.activeRight nominal) := by
-      intro hi
-      apply hout
-      change (SlowBorelBase.cartesianChart h w).2.1 ∈
-        Icc (NominalConeAssembly.activeLeft nominal) (NominalConeAssembly.activeRight nominal)
-      have he := normalizedX_graph m 0 hw
-      change (BaseChartJets.normalizedCoordinates h p).2.1 = _ at he
-      rw [← he]
-      exact ⟨hi.1.le, hi.2.le⟩
-    have hz := PrimaryTargetBounds.stress_zero_of_not_active modulation
-      (ProfileSpectralCone.normalized_X_pos outgoing.data.h_pos outgoing.data.h_lt_half ht hr)
-      (abs_le.mp (BaseChartJets.normalizedCoordinates_eta outgoing.data.h_pos
-        outgoing.data.h_lt_half ht).le) hn
-    have htarget : PrimaryTargetBounds.actualTarget modulation p = 0 := by
-      simp only [PrimaryTargetBounds.actualTarget, hz, smul_zero]
-    change (fun j => PrimaryTargetBounds.actualTarget modulation _ j) = 0
+    change (PrimaryTargetBounds.actualTarget modulation _ ·) = 0
     rw [physicalLift_slow]
-    change (fun j => PrimaryTargetBounds.actualTarget modulation p j) = 0
-    simp only [htarget, WithLp.ofLp_zero, Pi.zero_apply]
+    change (PrimaryTargetBounds.actualTarget modulation p ·) = 0
+    simp [(show PrimaryTargetBounds.actualTarget modulation p = 0 by simp [PrimaryTargetBounds.actualTarget, (PrimaryTargetBounds.stress_zero_of_not_active modulation
+        (ProfileSpectralCone.normalized_X_pos outgoing.data.h_pos outgoing.data.h_lt_half ht ((choice B N0).prepared.radius_pos l.1 p (spatialMask_carrier l.1 ht hm)))
+        (abs_le.1 (BaseChartJets.normalizedCoordinates_eta outgoing.data.h_pos
+          outgoing.data.h_lt_half ht).le) (show (BaseChartJets.normalizedCoordinates h p).2.1 ∉
+          Ioo (NominalConeAssembly.activeLeft nominal) (NominalConeAssembly.activeRight nominal) by
+              intro hi
+              apply hout
+              change (SlowBorelBase.cartesianChart h w).2.1 ∈
+                Icc (NominalConeAssembly.activeLeft nominal) (NominalConeAssembly.activeRight nominal)
+              have he := (fun (n d : ℕ) {w : SpaceTime} (hw : w ∈ preterminal) ↦ show (BaseChartJets.normalizedCoordinates h
+                (ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h n d w))).2.1 =
+                  (SlowBorelBase.cartesianChart h w).2.1 by
+                  rw [← PrimaryTargetBounds.profileRadius_sq (F := outgoing)
+                    (p := ActualSignedPhysicalData.nativeSlow (PhysicalMeanJetBounds.graph h n d w)) (PhysicalMeanJetBounds.graph_time_pos h n d hw)]
+                  simpa [PrimaryTargetBounds.profileRadius, BaseChartJets.normalizedCoordinates_eq,
+                    SimilarityHomogeneity.chartQ, ActualSignedPhysicalData.nativeSlow,
+                    VariableGaugeMean.qLength] using
+                      ActualPolarCoverage.graph_profileRadius_sq outgoing.data.h_pos
+                        outgoing.data.h_lt_half n d hw) m 0 hw
+              change (BaseChartJets.normalizedCoordinates h p).2.1 = _ at he
+              rw [← he]
+              exact ⟨hi.1.le, hi.2.le⟩)), smul_zero]), WithLp.ofLp_zero, Pi.zero_apply]
     rfl
 
 /-! ## All actual labels, with their original dependent data -/
@@ -119,22 +105,21 @@ theorem bandLabel_injective : Injective (bandLabel (B := B) (N0 := N0)) := by
   intro l k hlk
   have he : ActualSignedPhysicalBinding.spatialLabel l =
       ActualSignedPhysicalBinding.spatialLabel k := congrArg Subtype.val hlk
-  have hu : PrimaryGeometryAssembly.label nominal l.1 =
-      PrimaryGeometryAssembly.label nominal k.1 := by
-    apply Prod.ext
-    · exact congrArg (fun L : SlotColoring.Label => L.1) he
-    · exact congrArg (fun L : SlotColoring.Label => L.2.1) he
-  have hfirst := PrimaryGeometryAssembly.label_injective nominal hu
-  apply Prod.ext hfirst
+  have hA := PrimaryGeometryAssembly.label_injective nominal (show PrimaryGeometryAssembly.label nominal l.1 =
+      PrimaryGeometryAssembly.label nominal k.1 by
+      apply Prod.ext
+      · exact congrArg (fun L => L.1) he
+      · exact congrArg (fun L => L.2.1) he)
+  apply Prod.ext hA
   apply PartitionedCovariance.signedLabel_injective (PrimaryGeometryAssembly.label nominal k.1)
-  simpa only [ActualSignedPhysicalBinding.spatialLabel, hfirst] using he
+  simpa [ActualSignedPhysicalBinding.spatialLabel, hA] using he
 
 noncomputable def labels (B N0 : ℕ) : Set BandLabel := range (bandLabel (B := B) (N0 := N0))
 
 noncomputable def nativeLabel (l : Label B N0) :
     ActualSignedPhysicalData.NativeLabel (labels B N0) :=
   ⟨ActualSignedPhysicalBinding.spatialLabel l, ActualPrimaryBounds.label_large (l.2, l.1),
-    Set.mem_range_self l⟩
+    mem_range_self l⟩
 
 noncomputable def actualLabel (L : ActualSignedPhysicalData.NativeLabel (labels B N0)) :
     Label B N0 := Classical.choose L.mem
@@ -146,7 +131,7 @@ theorem bandLabel_actualLabel (L : ActualSignedPhysicalData.NativeLabel (labels 
     actualLabel (nativeLabel l) = l :=
   bandLabel_injective (bandLabel_actualLabel (nativeLabel l))
 
-theorem nativeLabel_ext {S : Set BandLabel}
+theorem nativeLabel_ext {S}
     {L M : ActualSignedPhysicalData.NativeLabel S} (he : L.val = M.val) : L = M := by
   cases L
   cases M
@@ -160,16 +145,16 @@ theorem nativeLabel_ext {S : Set BandLabel}
 
 theorem actualLabel_reference (L : ActualSignedPhysicalData.NativeLabel (labels B N0)) :
     ActualSignedPhysicalBinding.reference (actualLabel L) = L.val.1 :=
-  congrArg (fun L : BandLabel => L.val.1) (bandLabel_actualLabel L)
+  congrArg (fun L => L.val.1) (bandLabel_actualLabel L)
 
 noncomputable def rebandPayload {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
     {P : PhysicalSignedWave.PrimaryData U} {n m : ℕ} (he : n = m)
     (V : P.Views n) (s : V.StateData) : Σ W : P.Views m, W.StateData :=
   he ▸ ⟨V, s⟩
 
-theorem rebandPayload_referenceRequest {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    {P : PhysicalSignedWave.PrimaryData U} {n m : ℕ} (he : n = m)
-    (V : P.Views n) (s : V.StateData) :
+theorem rebandPayload_referenceRequest {U}
+    {P : PhysicalSignedWave.PrimaryData U} {n m} (he : n = m)
+    (V : P.Views n) s :
     (rebandPayload he V s).2.referenceRequest = s.referenceRequest := by
   cases he
   rfl
@@ -192,13 +177,13 @@ noncomputable def family (s : ∀ l : Label B N0, (ActualSignedPhysicalBinding.n
   column L := (actualLabel L).2
 
 @[simp] theorem family_referenceRequest
-    (s : ∀ l : Label B N0, (ActualSignedPhysicalBinding.nativeViews l).StateData)
+    s
     (L : ActualSignedPhysicalData.NativeLabel (labels B N0)) :
     ((family s).state L).referenceRequest = (s (actualLabel L)).referenceRequest :=
   rebandPayload_referenceRequest _ _ _
 
 @[simp] theorem family_referenceRequest_nativeLabel
-    (s : ∀ l : Label B N0, (ActualSignedPhysicalBinding.nativeViews l).StateData)
+    s
     (l : Label B N0) :
     ((family s).state (nativeLabel l)).referenceRequest = (s l).referenceRequest := by
   rw [family_referenceRequest, actualLabel_nativeLabel]
@@ -209,33 +194,30 @@ section Fields
 
 variable (s : ∀ l : Label B N0, (ActualSignedPhysicalBinding.nativeViews l).StateData)
 
-theorem potential_gap (i : Fin 3) (L : BandLabel) :
+theorem potential_gap i L :
     ((family s).potentialCopies slots outgoing.data.h_pos.le i).gap L = 0 := by
-  classical
   change ((family s).copyAt (fun L => ActualSignedPhysicalData.potentialFamily
     slots outgoing.data.h_pos.le ((family s).singleton L) i) L).gap L = 0
   by_cases hL : L ∈ (family s).active
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
     rfl
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
     rfl
 
-theorem pressure_gap (L : BandLabel) :
+theorem pressure_gap L :
     ((family s).pressureCopies slots outgoing.data.h_pos.le).gap L = 0 := by
-  classical
   change ((family s).copyAt (fun L => ActualSignedPhysicalData.pressureFamily
     slots outgoing.data.h_pos.le ((family s).singleton L)) L).gap L = 0
   by_cases hL : L ∈ (family s).active
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
     rfl
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
     rfl
 
-theorem potential_amplitude_zero (i : Fin 3) (I : WaveIndex 1) (k : TorusInverse.Frequency)
-    {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem potential_amplitude_zero i I k
+    {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     ((family s).potentialCopies slots outgoing.data.h_pos.le i).amplitude k I
       (PhysicalGraphBounds.physicalLift h I.1.val.1 w) = 0 := by
-  classical
   change ((family s).copyAt (fun L => ActualSignedPhysicalData.potentialFamily
     slots outgoing.data.h_pos.le ((family s).singleton L) i) I.1).amplitude k I _ = 0
   by_cases hL : I.1 ∈ (family s).active
@@ -249,14 +231,13 @@ theorem potential_amplitude_zero (i : Fin 3) (I : WaveIndex 1) (k : TorusInverse
     rcases primary_mask_or_target_zero (actualLabel L) I.1.val.1 I.1.val.1 hw hout with hz | hz
     · exact hm hz
     · exact ht hz
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
     rfl
 
-theorem pressure_amplitude_zero (I : WaveIndex 1) (k : TorusInverse.Frequency)
-    {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem pressure_amplitude_zero I k
+    {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     ((family s).pressureCopies slots outgoing.data.h_pos.le).amplitude k I
       (PhysicalGraphBounds.physicalLift h I.1.val.1 w) = 0 := by
-  classical
   change ((family s).copyAt (fun L => ActualSignedPhysicalData.pressureFamily
     slots outgoing.data.h_pos.le ((family s).singleton L)) I.1).amplitude k I _ = 0
   by_cases hL : I.1 ∈ (family s).active
@@ -270,11 +251,11 @@ theorem pressure_amplitude_zero (I : WaveIndex 1) (k : TorusInverse.Frequency)
     rcases primary_mask_or_target_zero (actualLabel L) I.1.val.1 I.1.val.1 hw hout with hz | hz
     · exact hm hz
     · exact ht hz
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
     rfl
 
-theorem potential_term_zero (i : Fin 3) (I : WaveIndex 1) (k : TorusInverse.Frequency)
-    (a r0 : ℝ) {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem potential_term_zero i I k
+    a r0 {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     ((family s).potentialCopies slots outgoing.data.h_pos.le i).term a h r0 I k w = 0 := by
   apply globalWave_eq_zero
   change ((family s).potentialCopies slots outgoing.data.h_pos.le i).amplitude k I
@@ -283,8 +264,8 @@ theorem potential_term_zero (i : Fin 3) (I : WaveIndex 1) (k : TorusInverse.Freq
   rw [potential_gap, ActualSignedPhysicalData.commonLift_zero]
   exact potential_amplitude_zero s i I k hw hout
 
-theorem pressure_term_zero (I : WaveIndex 1) (k : TorusInverse.Frequency)
-    (a r0 : ℝ) {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem pressure_term_zero I k
+    a r0 {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     ((family s).pressureCopies slots outgoing.data.h_pos.le).term a h r0 I k w = 0 := by
   apply globalWave_eq_zero
   change ((family s).pressureCopies slots outgoing.data.h_pos.le).amplitude k I
@@ -293,49 +274,43 @@ theorem pressure_term_zero (I : WaveIndex 1) (k : TorusInverse.Frequency)
   rw [pressure_gap, ActualSignedPhysicalData.commonLift_zero]
   exact pressure_amplitude_zero s I k hw hout
 
-theorem potential_sum_zero (i : Fin 3) (a r0 : ℝ) {w : SpaceTime}
+theorem potential_sum_zero i a r0 {w}
     (hw : w ∈ preterminal) (hout : w ∉ active) :
-    ((family s).potentialCopies slots outgoing.data.h_pos.le i).sum a h r0 w = 0 := by
-  have hz := fun I k => potential_term_zero s i I k a r0 hw hout
-  simp only [CopyFamily.sum, CopyFamily.periodized, hz, tsum_zero, finsum_zero]
+    ((family s).potentialCopies slots outgoing.data.h_pos.le i).sum a h r0 w = 0 := by grind [CopyFamily.sum, CopyFamily.periodized, tsum_zero, finsum_zero, potential_term_zero]
 
-theorem pressure_sum_zero (a r0 : ℝ) {w : SpaceTime}
+theorem pressure_sum_zero a r0 {w}
     (hw : w ∈ preterminal) (hout : w ∉ active) :
-    ((family s).pressureCopies slots outgoing.data.h_pos.le).sum a h r0 w = 0 := by
-  have hz := fun I k => pressure_term_zero s I k a r0 hw hout
-  simp only [CopyFamily.sum, CopyFamily.periodized, hz, tsum_zero, finsum_zero]
+    ((family s).pressureCopies slots outgoing.data.h_pos.le).sum a h r0 w = 0 := by grind [CopyFamily.sum, CopyFamily.periodized, tsum_zero, finsum_zero, pressure_term_zero]
 
 /-- The literal dependent-family potential, at the fixed physical chart radius. -/
 noncomputable def potential : VelocityField :=
-  PhysicalCopyBounds.vectorSum ((family s).potentialCopies slots outgoing.data.h_pos.le)
+  vectorSum ((family s).potentialCopies slots outgoing.data.h_pos.le)
     ActualPolarCoverage.inner h slots.radius
 
 noncomputable def pressure : PressureField :=
   fun w => (((family s).pressureCopies slots outgoing.data.h_pos.le).sum
     ActualPolarCoverage.inner h slots.radius w).re
 
-theorem potential_zero {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
-    potential s w = 0 := by
-  have hz := fun i => potential_sum_zero s i ActualPolarCoverage.inner slots.radius hw hout
-  simp only [potential, PhysicalCopyBounds.vectorSum, hz, map_zero, Finset.sum_const_zero]
+theorem potential_zero {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
+    potential s w = 0 := by simp_all [potential, vectorSum, map_zero, Finset.sum_const_zero, potential_sum_zero]
 
-theorem pressure_zero {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem pressure_zero {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     pressure s w = 0 := by
   rw [pressure, pressure_sum_zero s _ _ hw hout]
   rfl
 
-theorem exterior_open : IsOpen {w : SpaceTime | w ∈ preterminal ∧ w ∉ active} :=
+theorem exterior_open : IsOpen {w | w ∈ preterminal ∧ w ∉ active} :=
   BaseResidual.chartedDomain_isOpen outgoing.data.h_pos outgoing.data.h_lt_half
-    (show IsOpen {p : ℝ × ℝ | p.1 ∉ Icc (NominalConeAssembly.activeLeft nominal)
+    (show IsOpen {p | p.1 ∉ Icc (NominalConeAssembly.activeLeft nominal)
       (NominalConeAssembly.activeRight nominal)} from
       (isClosed_Icc.preimage continuous_fst).isOpen_compl)
 
-theorem potential_zero_germ {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem potential_zero_germ {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     potential s =ᶠ[𝓝 w] fun _ => 0 := by
   filter_upwards [exterior_open.mem_nhds ⟨hw, hout⟩] with y hy
   exact potential_zero s hy.1 hy.2
 
-theorem pressure_zero_germ {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem pressure_zero_germ {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     pressure s =ᶠ[𝓝 w] fun _ => 0 := by
   filter_upwards [exterior_open.mem_nhds ⟨hw, hout⟩] with y hy
   exact pressure_zero s hy.1 hy.2
@@ -366,7 +341,7 @@ noncomputable def cyclePotential : VelocityField := potential (cycleNativeStates
 
 noncomputable def cyclePressure : PressureField := pressure (cycleNativeStates x H hp)
 
-theorem cycle_zero_germs {w : SpaceTime} (hw : w ∈ preterminal) (hout : w ∉ active) :
+theorem cycle_zero_germs {w} (hw : w ∈ preterminal) (hout : w ∉ active) :
     (cyclePotential x H hp =ᶠ[𝓝 w] fun _ => 0) ∧
       (cyclePressure x H hp =ᶠ[𝓝 w] fun _ => 0) :=
   ⟨potential_zero_germ (cycleNativeStates x H hp) hw hout,

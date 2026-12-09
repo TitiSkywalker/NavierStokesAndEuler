@@ -63,8 +63,7 @@ def convolution (M : ℕ) (B : V →ₗ[ℝ] W →ₗ[ℝ] Q) (u : ℕ → V) (v
   ∑ i ∈ range (M+1), ∑ j ∈ range (M+1), if i+j=n then B (u i) (v j) else 0
 
 theorem evaluate_add (M : ℕ) (κ : ℝ) (u v : ℕ → V) :
-    evaluate M κ (fun n => u n+v n) = evaluate M κ u+evaluate M κ v := by
-  simp only [evaluate, smul_add, sum_add_distrib]
+    evaluate M κ (fun n => u n+v n) = evaluate M κ u+evaluate M κ v := by simp [evaluate, smul_add, sum_add_distrib]
 
 theorem map_evaluate (M : ℕ) (κ : ℝ) (L : V →ₗ[ℝ] W) (u : ℕ → V) :
     L (evaluate M κ u) = evaluate M κ (fun n => L (u n)) := by
@@ -86,10 +85,9 @@ theorem bilinear_evaluate (M : ℕ) (κ : ℝ) (B : V →ₗ[ℝ] W →ₗ[ℝ] 
       intro i hi
       apply sum_congr rfl
       intro j hj
-      have hmem : i+j ∈ range (2*M+1) := by
-        simp only [mem_range] at hi hj ⊢
-        omega
-      simp only [smul_ite, smul_zero, sum_ite_eq, hmem, ite_true]
+      simp only [smul_ite, smul_zero, sum_ite_eq, (show i+j ∈ range (2*M+1) by
+          simp only [mem_range] at hi hj ⊢
+          omega), ite_true]
     _ = evaluate (2*M) κ (convolution M B u v) := by
       symm
       unfold evaluate convolution
@@ -107,10 +105,9 @@ theorem convolution_above (M n : ℕ) (hn : 2*M < n)
   intro i hi
   apply sum_eq_zero
   intro j hj
-  have hne : i+j ≠ n := by
-    simp only [mem_range] at hi hj
-    omega
-  exact ite_eq_right hne
+  exact ite_eq_right (show i+j ≠ n by
+      simp only [mem_range] at hi hj
+      omega)
 
 theorem convolution_zero (M : ℕ) (B : V →ₗ[ℝ] W →ₗ[ℝ] Q)
     (u : ℕ → V) (v : ℕ → W) (hu : u 0 = 0) : convolution M B u v 0 = 0 := by
@@ -120,8 +117,7 @@ theorem convolution_zero (M : ℕ) (B : V →ₗ[ℝ] W →ₗ[ℝ] Q)
   apply sum_eq_zero
   intro j _
   by_cases h : i+j=0
-  · have hi : i=0 := by omega
-    rw [ite_eq_left h, hi, hu, map_zero, LinearMap.zero_apply]
+  · aesop
   · exact ite_eq_right h
 
 /-- A vanishing constant term justifies the fast derivative's inverse power of κ. -/
@@ -139,12 +135,11 @@ theorem inverse_evaluate (M : ℕ) (κ : ℝ) (hκ : κ ≠ 0) (u : ℕ → V) (
 theorem evaluate_eq_tail (M K : ℕ) (hK : K ≤ M+1) (κ : ℝ) (u : ℕ → V)
     (hzero : ∀ n < K, u n = 0) :
     evaluate M κ u = ∑ n ∈ Ico K (M+1), κ^n • u n := by
-  have hz : ∑ n ∈ range K, κ^n • u n = 0 := by
-    apply sum_eq_zero
-    intro n hn
-    rw [hzero n (mem_range.mp hn), smul_zero]
   have h := sum_range_add_sum_Ico (fun n => κ^n • u n) hK
-  rw [hz, zero_add] at h
+  rw [(show ∑ n ∈ range K, κ^n • u n = 0 by
+      apply sum_eq_zero
+      intro n hn
+      rw [hzero n (mem_range.1 hn), smul_zero]), zero_add] at h
   exact h.symm
 
 end EulerFiniteGrades

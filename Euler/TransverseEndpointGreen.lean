@@ -60,39 +60,6 @@ theorem initial_coordinate_green (hTpos : 0 < T)
   let φ : ℝ → ℝ := fun t =>
     ⟪momentumPath T hT Q Q₁ H u t, initialCoordinates T hT Q c hc hQ v t⟫_ℝ
   have hξ := initialCoordinates_h1 T hT Q Q₁ c hc hQ hd v
-  have hφ : AbsolutelyContinuousOnInterval φ 0 T :=
-    absolutelyContinuous_inner (momentumPath_absolutelyContinuous T hT Q Q₁ H u) hξ.1
-  have hftc : (∫ t, deriv φ t ∂timeMeasure T) = φ T - φ 0 := by
-    change (∫ t in Icc (0 : ℝ) T, deriv φ t) = _
-    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT]
-    exact hφ.integral_deriv_eq_sub
-  have hder : ∀ᵐ t ∂timeMeasure T,
-      ⟪u t, v t⟫_ℝ -
-        ⟪timeMultiplier T hT H (initialPrimitiveTimeLp T hT u) t,
-          initialPrimitiveTimeLp T hT v t⟫_ℝ = deriv φ t := by
-    filter_upwards [ae_restrict_mem measurableSet_Icc,
-      momentumPath_ae_of_weak T hT Q Q₁ H hTpos u hweak,
-      momentum_ae T hT Q u,
-      momentumPath_hasDerivAt_ae T hT Q Q₁ H u, hξ.2.2,
-      initialCoordinateDerivative_reconstruct_ae T hT Q Q₁ c hc hQ hd v hvRange,
-      initialMomentumForcing_ae T hT Q Q₁ H u,
-      initialPrimitiveTimeLp_ae T hT u, initialPrimitiveTimeLp_ae T hT v,
-      timeMultiplier_ae T hT H (initialPrimitiveTimeLp T hT u)]
-      with t ht hp hpu hpd hξd hv hf hηu hηv hHu
-    have hp' : momentumPath T hT Q Q₁ H u t = (extendPath T hT Q t).adjoint (u t) :=
-      hp.symm.trans hpu
-    have hη : extendPath T hT Q t (initialCoordinates T hT Q c hc hQ v t) =
-        initialRealPrimitive T v t := by
-      simpa only [extendPath, projIcc_of_mem hT ht] using
-        initialCoordinates_reconstruct T hT Q c hc hQ v hvRange ⟨t, ht⟩
-    have hφd : deriv φ t =
-        ⟪initialMomentumForcing T hT Q Q₁ H u t, initialCoordinates T hT Q c hc hQ v t⟫_ℝ +
-        ⟪momentumPath T hT Q Q₁ H u t,
-          initialCoordinateDerivative T hT Q Q₁ c hc hQ v t⟫_ℝ :=
-      by simpa only [add_comm] using (hpd.inner ℝ hξd).deriv
-    rw [hφd, hf, hp', hHu, hηu, hηv, hv, ← hη]
-    simp only [inner_add_right, inner_sub_left, adjoint_inner_left]
-    ring
   calc
     ⟪energyOperator T hT H u, v⟫_ℝ =
         ∫ t, ⟪u t, v t⟫_ℝ -
@@ -102,8 +69,32 @@ theorem initial_coordinate_green (hTpos : 0 < T)
       exact (integral_sub (L2.integrable_inner u v)
         (L2.integrable_inner (timeMultiplier T hT H (initialPrimitiveTimeLp T hT u))
           (initialPrimitiveTimeLp T hT v))).symm
-    _ = ∫ t, deriv φ t ∂timeMeasure T := integral_congr_ae hder
-    _ = φ T - φ 0 := hftc
+    _ = ∫ t, deriv φ t ∂timeMeasure T := integral_congr_ae (show ∀ᵐ t ∂timeMeasure T,
+      ⟪u t, v t⟫_ℝ -
+        ⟪timeMultiplier T hT H (initialPrimitiveTimeLp T hT u) t,
+          initialPrimitiveTimeLp T hT v t⟫_ℝ = deriv φ t by
+        filter_upwards [ae_restrict_mem measurableSet_Icc,
+          momentumPath_ae_of_weak T hT Q Q₁ H hTpos u hweak,
+          momentum_ae T hT Q u,
+          momentumPath_hasDerivAt_ae T hT Q Q₁ H u, hξ.2.2,
+          initialCoordinateDerivative_reconstruct_ae T hT Q Q₁ c hc hQ hd v hvRange,
+          initialMomentumForcing_ae T hT Q Q₁ H u,
+          initialPrimitiveTimeLp_ae T hT u, initialPrimitiveTimeLp_ae T hT v,
+          timeMultiplier_ae T hT H (initialPrimitiveTimeLp T hT u)]
+          with t ht hp hpu hpd hξd hv hf hηu hηv hHu
+        rw [(by simpa only [add_comm] using (hpd.inner ℝ hξd).deriv : deriv φ t =
+            ⟪initialMomentumForcing T hT Q Q₁ H u t, initialCoordinates T hT Q c hc hQ v t⟫_ℝ +
+            ⟪momentumPath T hT Q Q₁ H u t,
+              initialCoordinateDerivative T hT Q Q₁ c hc hQ v t⟫_ℝ), hf, (hp.symm.trans hpu : momentumPath T hT Q Q₁ H u t = (extendPath T hT Q t).adjoint (u t)), hHu, hηu, hηv, hv, ← (show extendPath T hT Q t (initialCoordinates T hT Q c hc hQ v t) =
+            initialRealPrimitive T v t by
+            simpa only [extendPath, projIcc_of_mem hT ht] using
+              initialCoordinates_reconstruct T hT Q c hc hQ v hvRange ⟨t, ht⟩)]
+        simp only [inner_add_right, inner_sub_left, adjoint_inner_left]
+        ring)
+    _ = φ T - φ 0 := (show (∫ t, deriv φ t ∂timeMeasure T) = φ T - φ 0 by
+        change (∫ t in Icc (0 : ℝ) T, deriv φ t) = _
+        rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT]
+        exact (absolutelyContinuous_inner (momentumPath_absolutelyContinuous T hT Q Q₁ H u) hξ.1 : AbsolutelyContinuousOnInterval φ 0 T).integral_deriv_eq_sub)
     _ = _ := by
       simp only [φ, momentumPath_terminal, initialCoordinates_initial, inner_zero_right, sub_zero]
 
@@ -131,19 +122,16 @@ theorem dirichletToNeumann_eq_terminalMomentum (hTpos : 0 < T)
   intro Z
   let u := endpointDerivative T hT m H K hK hH hsmall L Y
   let v := endpointDerivative T hT m H K hK hH hsmall L Z
-  have hvRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T v t := by
-    intro t
-    exact hRange t _ (endpointDisplacement_tangent T hT m H K hK hH hsmall L hL Z t)
-  have hw := initialMomentum_weak T hT Q Q₁ H hd m hm u
-    (endpointDerivative_weak T hT m H K hK hH hsmall L Y)
-  have hg := initial_coordinate_green T hT Q Q₁ c hc hQ H hTpos hd u v hw hvRange
+  have hg := initial_coordinate_green T hT Q Q₁ c hc hQ H hTpos hd u v (initialMomentum_weak T hT Q Q₁ H hd m hm u
+      (endpointDerivative_weak T hT m H K hK hH hsmall L Y)) (show ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T v t by
+      intro t
+      exact hRange t _ (endpointDisplacement_tangent T hT m H K hK hH hsmall L hL Z t))
   have hterm : initialRealPrimitive T v T = R Z :=
     (endpointDisplacement_terminal T hT m H K hK hH hsmall L Z).trans (hLT Z)
-  have hcoords : initialCoordinates T hT Q c hc hQ v T =
-      terminalCoordinates T hT Q c hc hQ R Z := by
-    simp only [initialCoordinates, extendPath, projIcc_of_mem hT (show T ∈ Icc (0 : ℝ) T from
-      ⟨hT, le_rfl⟩), hterm, terminalCoordinates, comp_apply]
-  rw [energyOperator_inner, hcoords] at hg
+  rw [energyOperator_inner, (show initialCoordinates T hT Q c hc hQ v T =
+      terminalCoordinates T hT Q c hc hQ R Z by
+      simp only [initialCoordinates, extendPath, projIcc_of_mem hT (show T ∈ Icc (0 : ℝ) T from
+        ⟨hT, le_rfl⟩), hterm, terminalCoordinates, comp_apply])] at hg
   rw [dirichletToNeumann_inner, adjoint_inner_left]
   exact hg
 

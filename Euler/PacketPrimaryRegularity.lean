@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Euler.TransversePacketCorrectorOperator
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -35,10 +36,10 @@ def ProfileRegularity.changeTime {T' : ℝ} {hT : 0 ≤ T} {S : Set Space} {a : 
   exact G
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-  {D : EulerTransversePacketProvider.Data U} {raw : VectorField}
+  {D : Data U} {raw : VectorField}
 
-def ProfileRegularity.primary (G : EulerTransversePacketProvider.Forcing P D raw)
-    (I : EulerTransversePacketProvider.InitialData P D) (O : Operators)
+def ProfileRegularity.primary (G : Forcing P D raw)
+    (I : InitialData P D) (O : Operators)
     (hcorrector : O.curlCorrector = D.curlCorrector P) :
     ProfileRegularity P D.T D.T_pos.le D.support (primaryProfile O (G.vector I) (G.scalar I)) where
   high := G.vectorField I
@@ -65,16 +66,16 @@ def ProfileRegularity.primary (G : EulerTransversePacketProvider.Forcing P D raw
   mean_angle _ _ _ := rfl
 
 /-- Zero forcing is an actual supported smooth cylinder path with zero angular integral. -/
-def homogeneousForcing (D : EulerTransversePacketProvider.Data U) :
-    EulerTransversePacketProvider.Forcing P D (0 : VectorField) :=
+def homogeneousForcing (D : Data U) :
+    Forcing P D (0 : VectorField) :=
   (Field.zero P D.T).transverseForcingOfRaw D (fun _ _ _ _ => rfl) (fun _ _ => by simp)
 
-def homogeneousPrimary (D : EulerTransversePacketProvider.Data U)
-    (I : EulerTransversePacketProvider.InitialData P D) (O : Operators) : Profile :=
+def homogeneousPrimary (D : Data U)
+    (I : InitialData P D) (O : Operators) : Profile :=
   primaryProfile O ((homogeneousForcing (P := P) D).vector I) ((homogeneousForcing (P := P) D).scalar I)
 
-def homogeneousPrimaryRegularity (D : EulerTransversePacketProvider.Data U)
-    (I : EulerTransversePacketProvider.InitialData P D) (O : Operators)
+def homogeneousPrimaryRegularity (D : Data U)
+    (I : InitialData P D) (O : Operators)
     (hcorrector : O.curlCorrector = D.curlCorrector P) :
     ProfileRegularity P D.T D.T_pos.le D.support (homogeneousPrimary D I O) :=
   ProfileRegularity.primary (homogeneousForcing D) I O hcorrector

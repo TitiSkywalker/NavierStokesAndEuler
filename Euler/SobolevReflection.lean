@@ -39,17 +39,13 @@ def reflectionArrayOperator (q : ℕ) :
 /-- The signed derivative array satisfies the actual strong-derivative compatibility. -/
 theorem reflectionArray_mem (q : ℕ) (u : SobolevSpace period q) :
     reflectionArrayOperator period q u ∈ (sobolevSubspace period q).toSubmodule := by
-  apply ClosedSubmodule.mem_iInf.mpr
+  apply ClosedSubmodule.mem_iInf.2
   intro e
-  have hd := word_hasDerivAt period u e.1.isLt e.2.1 e.2.2
-  have hr := (reflection_hasDerivAt period (standardDirection e.2.2) hd).const_smul ((-1 : ℝ) ^ e.1.val)
   change HasDerivAt (fun t => translation period (translationPath period (standardDirection e.2.2) t)
     (((-1 : ℝ) ^ e.1.val) • reflection period (u.val (edgeParent e))))
     (((-1 : ℝ) ^ (e.1.val + 1)) • reflection period (u.val (edgeChild e))) 0
-  convert! hr using 1
-  · funext t
-    rw [map_smul]
-    rfl
+  convert! ((reflection_hasDerivAt period (standardDirection e.2.2) (word_hasDerivAt period u e.1.isLt e.2.1 e.2.2)).const_smul ((-1 : ℝ) ^ e.1.val)) using 1
+  · aesop
   · simp only [pow_succ, mul_smul, neg_one_smul]
     rfl
 
@@ -77,9 +73,7 @@ def sobolevReflection (q : ℕ) : SobolevSpace period q →L[ℝ] SobolevSpace p
 /-- Truncating the Sobolev order commutes with actual reflection. -/
 theorem truncate_reflection {q : ℕ} (u : SobolevSpace period (q + 1)) :
     truncateOperator period q (sobolevReflection period (q + 1) u) =
-      sobolevReflection period q (truncateOperator period q u) := by
-  apply value_injective period
-  simp only [value_truncateOperator, value_sobolevReflection]
+      sobolevReflection period q (truncateOperator period q u) := by aesop
 
 /-- Every actual coordinate derivative reverses sign under joint reflection. -/
 theorem derivative_reflection {q : ℕ} (i : Fin 4) (u : SobolevSpace period (q + 1)) :

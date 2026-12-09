@@ -72,26 +72,25 @@ theorem mul (hf : Periodic U f) (hg : Periodic U g) : Periodic U (f * g) :=
   fun n R s hs Y k => congrArg₂ (· * ·) (hf n R s hs Y k) (hg n R s hs Y k)
 
 theorem smul (hf : Periodic U f) (c : ℝ) : Periodic U (c • f) :=
-  fun n R s hs Y k => congrArg (fun t : ℝ => c * t) (hf n R s hs Y k)
+  fun n R s hs Y k => congrArg (fun t => c * t) (hf n R s hs Y k)
 
 theorem band_mul (hf : Periodic U f) (c : ℕ → ℝ) :
     Periodic U (fun n x => c n * f n x) :=
-  fun n R s hs Y k => congrArg (fun t : ℝ => c n * t) (hf n R s hs Y k)
+  fun n R s hs Y k => congrArg (fun t => c n * t) (hf n R s hs Y k)
 
 /-- Translation invariance of the actual Fréchet derivative is local in
 the slow parameter.  No global extension of the field is required. -/
-theorem directional (hf : Periodic U f) (hU : IsOpen U) (v : Point) :
+theorem directional (hf : Periodic U f) (hU : IsOpen U) v :
     Periodic U (fun n x => fderiv ℝ (f n) x v) := by
   intro n R s hs Y k
   let a : Point := (0, (0, ((k.1 : ℝ), (k.2 : ℝ))))
-  have he : (fun x : Point => f n (x + a)) =ᶠ[𝓝 (R, (s, Y))] f n := by
-    filter_upwards [(PhysicalMeanDomain.slowDomain_open hU).mem_nhds hs] with x hx
-    simpa only [a, Prod.add_def, add_zero] using hf n x.1 x.2.1 hx x.2.2 k
-  have hd : fderiv ℝ (fun x : Point => f n (x + a)) (R, (s, Y)) =
-      fderiv ℝ (f n) (R, (s, Y)) := he.fderiv_eq
+  have hd : fderiv ℝ (fun x => f n (x + a)) (R, (s, Y)) =
+      fderiv ℝ (f n) (R, (s, Y)) := (show (fun x => f n (x + a)) =ᶠ[𝓝 (R, (s, Y))] f n by
+          filter_upwards [(PhysicalMeanDomain.slowDomain_open hU).mem_nhds hs] with x hx
+          simpa [a, Prod.add_def, add_zero] using hf n x.1 x.2.1 hx x.2.2 k).fderiv_eq
   rw [fderiv_comp_add_right] at hd
-  simpa only [a, Prod.add_def, add_zero] using
-    congrArg (fun L : Point →L[ℝ] ℝ => L v) hd
+  simpa [a, Prod.add_def, add_zero] using
+    congrArg (fun L => L v) hd
 
 end Periodic
 
@@ -107,7 +106,7 @@ variable {U : Set Plane} {o : Operators Point}
 
 theorem inv_periodic (ho : OperatorData U o) : PositivePeriodic U o.invRadius := by
   intro n R hR s hs Y k
-  simp only [Operators.invRadius, ho.regular.radius_eq]
+  simp [Operators.invRadius, ho.regular.radius_eq]
 
 end OperatorData
 
@@ -151,7 +150,7 @@ theorem band_mul (hf : GaugeMomentBalances.MovingField U a b f) (c : ℕ → ℝ
     GaugeMomentBalances.MovingField U a b (fun n x => c n * f n x) :=
   of_regular ((regular hf).band_mul c) (Periodic.band_mul hf.periodic c)
 
-theorem directional (hf : GaugeMomentBalances.MovingField U a b f) (v : Point) :
+theorem directional (hf : GaugeMomentBalances.MovingField U a b f) v :
     GaugeMomentBalances.MovingField U a b (fun n x => fderiv ℝ (f n) x v) :=
   of_regular ((regular hf).directional v) (Periodic.directional hf.periodic U.isOpen v)
 
@@ -167,16 +166,15 @@ theorem coefficient_mul (hf : GaugeMomentBalances.MovingField U a b f)
   · exact congrArg₂ (· * ·) (hp n R hR s hs Y k) (hf.periodic n R s hs Y k)
   · have hz (Y : Plane) : f n (R, (s, Y)) = 0 :=
       (regular hf).zero_of_nonpositive ha n hs (le_of_not_gt hR)
-    simp only [Pi.mul_apply, hz, mul_zero]
+    simp [Pi.mul_apply, hz, mul_zero]
 
 theorem mul_coefficient (hf : GaugeMomentBalances.MovingField U a b f)
     (ha : 0 < a) (hab : a < b)
     (hg : SmoothOn (LocalRankDefect.positiveDomain U.carrier) g)
-    (hp : PositivePeriodic U.carrier g) : GaugeMomentBalances.MovingField U a b (f * g) := by
-  simpa only [mul_comm] using coefficient_mul hf ha hab hg hp
+    (hp : PositivePeriodic U.carrier g) : GaugeMomentBalances.MovingField U a b (f * g) := by grind [mul_comm, coefficient_mul]
 
 theorem dr (hf : GaugeMomentBalances.MovingField U a b f) (ha : 0 < a) (hab : a < b)
-    {o : Operators Point} (ho : OperatorData U.carrier o) :
+    {o} (ho : OperatorData U.carrier o) :
     GaugeMomentBalances.MovingField U a b (o.dr f) :=
   add (directional hf o.eR)
     (band_mul (coefficient_mul (directional hf o.vR) ha hab
@@ -192,17 +190,17 @@ theorem time (hf : GaugeMomentBalances.MovingField U a b f) (o : Operators Point
     (band_mul (directional hf o.vT) o.fastCoefficient)
 
 theorem inv_mul (hf : GaugeMomentBalances.MovingField U a b f) (ha : 0 < a) (hab : a < b)
-    {o : Operators Point} (ho : OperatorData U.carrier o) :
+    {o} (ho : OperatorData U.carrier o) :
     GaugeMomentBalances.MovingField U a b (o.invRadius * f) :=
   coefficient_mul hf ha hab ho.regular.invRadius_smooth ho.inv_periodic
 
 theorem radialDiv (hf : GaugeMomentBalances.MovingField U a b f)
-    (ha : 0 < a) (hab : a < b) {o : Operators Point} (ho : OperatorData U.carrier o) (c : ℝ) :
+    (ha : 0 < a) (hab : a < b) {o} (ho : OperatorData U.carrier o) c :
     GaugeMomentBalances.MovingField U a b (o.radialDiv c f) :=
   add (dr hf ha hab ho) (smul (inv_mul hf ha hab ho) c)
 
 theorem viscosity (hf : GaugeMomentBalances.MovingField U a b f)
-    (ha : 0 < a) (hab : a < b) {o : Operators Point} (ho : OperatorData U.carrier o) (c : ℝ) :
+    (ha : 0 < a) (hab : a < b) {o} (ho : OperatorData U.carrier o) c :
     GaugeMomentBalances.MovingField U a b (o.viscosity c f) :=
   band_mul (sub (add (add (dr (dr hf ha hab ho) ha hab ho)
     (inv_mul (dr hf ha hab ho) ha hab ho)) (dz (dz hf o) o))
@@ -210,14 +208,14 @@ theorem viscosity (hf : GaugeMomentBalances.MovingField U a b f)
 
 /-- The moving physical interval is exactly the normalized support used
 by the signed-stress request. -/
-theorem movingSupport (hf : GaugeMomentBalances.MovingField U a b f) (n : ℕ) :
-    LocalSignedRequest.MovingSupport a b coord U.carrier (f n) := by
+theorem movingSupport (hf : GaugeMomentBalances.MovingField U a b f) n :
+    MovingSupport a b coord U.carrier (f n) := by
   intro x hx hn
   have hs := hf.supported n x hx hn
   have hl := VariableGaugeMean.qLength_pos U.coord_pos U.coord_lt_one (U.time_pos _ hx)
   change x.1 / VariableGaugeMean.qLength coord x.2.1 ∈ Icc a b
-  exact ⟨(le_div_iff₀ hl).mpr (by simpa only [mul_comm] using hs.1),
-    (div_le_iff₀ hl).mpr (by simpa only [mul_comm] using hs.2)⟩
+  exact ⟨(le_div_iff₀ hl).2 (by simpa [mul_comm] using hs.1),
+    (div_le_iff₀ hl).2 (by simpa [mul_comm] using hs.2)⟩
 
 end MovingField
 
@@ -296,41 +294,31 @@ theorem radialAngular (hm : MovingTriple U a b m) (ha : 0 < a) (hab : a < b)
     (MovingField.mul hm.angular hm.angular)
 
 theorem thetaResidual (hm : MovingTriple U a b m) (ha : 0 < a) (hab : a < b)
-    (hb : BaseData U.carrier base) {o : Operators Point} (ho : OperatorData U.carrier o)
+    (hb : BaseData U.carrier base) {o} (ho : OperatorData U.carrier o)
     {W : Tensor} (hW : ∀ i j, GaugeMomentBalances.MovingField U a b (W i j))
     {T : Scalar} (hT : GaugeMomentBalances.MovingField U a b T) :
-    GaugeMomentBalances.MovingField U a b (MeanIncrementBounds.thetaResidual o base m W T) := by
-  have hR := MovingField.add (hm.thetaRadial ha hab hb) (hW 0 1)
-  have hZ := MovingField.add (hm.thetaAxial ha hab hb) (hW 2 1)
-  exact MovingField.sub (MovingField.sub
+    GaugeMomentBalances.MovingField U a b (MeanIncrementBounds.thetaResidual o base m W T) := MovingField.sub (MovingField.sub
     (MovingField.add (MovingField.add (MovingField.time hm.angular o)
-      (MovingField.radialDiv hR ha hab ho 2)) (MovingField.dz hZ o))
+      (MovingField.radialDiv (MovingField.add (hm.thetaRadial ha hab hb) (hW 0 1)) ha hab ho 2)) (MovingField.dz (MovingField.add (hm.thetaAxial ha hab hb) (hW 2 1)) o))
     (MovingField.viscosity hm.angular ha hab ho 1)) (MovingField.radialDiv hT ha hab ho 2)
 
 theorem axialResidual (hm : MovingTriple U a b m) (ha : 0 < a) (hab : a < b)
-    (hb : BaseData U.carrier base) {o : Operators Point} (ho : OperatorData U.carrier o)
+    (hb : BaseData U.carrier base) {o} (ho : OperatorData U.carrier o)
     {W : Tensor} (hW : ∀ i j, GaugeMomentBalances.MovingField U a b (W i j))
     {p T : Scalar} (hp : GaugeMomentBalances.MovingField U a b p)
     (hT : GaugeMomentBalances.MovingField U a b T) :
-    GaugeMomentBalances.MovingField U a b (MeanIncrementBounds.axialResidual o base m W p T) := by
-  have hR := MovingField.add (hm.axialRadial ha hab hb) (hW 0 2)
-  have hZ := MovingField.add (MovingField.add (hm.axialAxial ha hab hb) (hW 2 2)) hp
-  exact MovingField.sub (MovingField.sub
+    GaugeMomentBalances.MovingField U a b (MeanIncrementBounds.axialResidual o base m W p T) := MovingField.sub (MovingField.sub
     (MovingField.add (MovingField.add (MovingField.time hm.axial o)
-      (MovingField.radialDiv hR ha hab ho 1)) (MovingField.dz hZ o))
+      (MovingField.radialDiv (MovingField.add (hm.axialRadial ha hab hb) (hW 0 2)) ha hab ho 1)) (MovingField.dz (MovingField.add (MovingField.add (hm.axialAxial ha hab hb) (hW 2 2)) hp) o))
     (MovingField.viscosity hm.axial ha hab ho 0)) (MovingField.radialDiv hT ha hab ho 1)
 
 theorem gr (hm : MovingTriple U a b m) (ha : 0 < a) (hab : a < b)
-    (hb : BaseData U.carrier base) {o : Operators Point} (ho : OperatorData U.carrier o)
+    (hb : BaseData U.carrier base) {o} (ho : OperatorData U.carrier o)
     {W : Tensor} (hW : ∀ i j, GaugeMomentBalances.MovingField U a b (W i j)) :
-    GaugeMomentBalances.MovingField U a b (MeanIncrementBounds.gr o base m W) := by
-  have hR := MovingField.add (hm.radialRadial ha hab hb) (hW 0 0)
-  have hZ := MovingField.add (hm.axialRadial ha hab hb) (hW 2 0)
-  have hA := MovingField.add (hm.radialAngular ha hab hb) (hW 1 1)
-  exact MovingField.neg (MovingField.sub (MovingField.sub
+    GaugeMomentBalances.MovingField U a b (MeanIncrementBounds.gr o base m W) := MovingField.neg (MovingField.sub (MovingField.sub
     (MovingField.add (MovingField.add (MovingField.time hm.radial o)
-      (MovingField.radialDiv hR ha hab ho 1)) (MovingField.dz hZ o))
-    (MovingField.inv_mul hA ha hab ho)) (MovingField.viscosity hm.radial ha hab ho 1))
+      (MovingField.radialDiv (MovingField.add (hm.radialRadial ha hab hb) (hW 0 0)) ha hab ho 1)) (MovingField.dz (MovingField.add (hm.axialRadial ha hab hb) (hW 2 0)) o))
+    (MovingField.inv_mul (MovingField.add (hm.radialAngular ha hab hb) (hW 1 1)) ha hab ho)) (MovingField.viscosity hm.radial ha hab ho 1))
 
 end MovingTriple
 
@@ -382,9 +370,8 @@ theorem pressure {g : VariableGaugeMean.GaugeData Plane}
     (hg : ∀ n, g.length n = VariableGaugeMean.qLength coord)
     (hfixed : (VariableGaugeMean.reconstructState g c u).pressure = u.pressure) :
     GaugeMomentBalances.MovingField U g.radial.inner g.radial.outer u.pressure := by
-  have hp := GaugeMomentBalances.pressureRecipe_movingField U g ha hd hg c u
-    (H.source ha g.radial.inner_lt_outer)
-  simpa only [GaugeMomentBalances.pressureRecipe, hfixed] using hp
+  simpa [GaugeMomentBalances.pressureRecipe, hfixed] using (GaugeMomentBalances.pressureRecipe_movingField U g ha hd hg c u
+      (H.source ha g.radial.inner_lt_outer))
 
 theorem axial_reconstructed {g : VariableGaugeMean.GaugeData Plane}
     (H : PrimitiveData U g.radial.inner g.radial.outer c u)
@@ -396,7 +383,7 @@ theorem axial_reconstructed {g : VariableGaugeMean.GaugeData Plane}
 
 /-- The same primitive fields after adding the actual wave covariance
 increment.  The pressure is still obtained by the genuine reconstruction. -/
-theorem waveStage (H : PrimitiveData U a b c u) (g : VariableGaugeMean.GaugeData Plane)
+theorem waveStage (H : PrimitiveData U a b c u) g
     (w : Oscillation Point) (q : OscillatoryScalar Point) (gaussian : Oscillation Point)
     (hX : ∀ i j, GaugeMomentBalances.MovingField U a b
       (SignedMeanGain.covarianceIncrement u.oscillation w i j)) :
@@ -415,7 +402,7 @@ end PrimitiveData
 /-- All residual, flux, and source regularity fields of `LocalData` follow
 from primitive data.  Reconstruction and the two mass identities are the
 actual state invariants, not regularity premises. -/
-theorem localData (G : SignedMeanGain.Geometry) (c : Context Point) (u : State Point)
+theorem localData (G : SignedMeanGain.Geometry) c u
     (w : Oscillation Point) (q : OscillatoryScalar Point) (gaussian : Oscillation Point)
     (H : PrimitiveData G.region G.patch.a G.patch.b c u)
     (ho : c.operators = G.operators)
@@ -425,14 +412,11 @@ theorem localData (G : SignedMeanGain.Geometry) (c : Context Point) (u : State P
     (hmθ : ∀ n s, s ∈ G.region.carrier → radialMoment 2 u.mean.angular n s = 0)
     (hmz : ∀ n s, s ∈ G.region.carrier → radialMoment 1 u.mean.axial n s = 0) :
     SignedMeanGain.LocalData G c u w q gaussian := by
-  have Hg : PrimitiveData G.region G.gauge.radial.inner G.gauge.radial.outer c u := by
-    simpa only [G.inner_eq, G.outer_eq] using H
-  have hp : GaugeMomentBalances.MovingField G.region G.patch.a G.patch.b u.pressure := by
-    simpa only [G.inner_eq, G.outer_eq] using
-      Hg.pressure G.inner_pos G.exponent_pos G.length_eq
-        (congrArg (fun s : State Point => s.pressure) hfixed)
   have hθ := H.theta G.patch.a_pos G.patch.a_lt_b
-  have hz := H.axial G.patch.a_pos G.patch.a_lt_b hp
+  have hz := H.axial G.patch.a_pos G.patch.a_lt_b (show GaugeMomentBalances.MovingField G.region G.patch.a G.patch.b u.pressure by
+      simpa [G.inner_eq, G.outer_eq] using
+        (show PrimitiveData G.region G.gauge.radial.inner G.gauge.radial.outer c u by simpa [G.inner_eq, G.outer_eq] using H).pressure G.inner_pos G.exponent_pos G.length_eq
+          (congrArg (fun s => s.pressure) hfixed))
   exact
     { operators_eq := ho
       base := GaugeDebtIncrement.smoothTriple_mono H.base.smooth

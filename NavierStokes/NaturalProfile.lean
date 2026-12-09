@@ -23,6 +23,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Std.Data.DTreeMap.Internal.Balancing
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+open intervalIntegral
 
 @[expose] public section
 
@@ -55,135 +56,85 @@ def affineProfile (b : ℝ → ℝ) (c Λ : ℝ) (F : ℝ × ℝ → ℝ) (p : �
 def angularProfile (a : ℝ → ℝ) (Λ : ℝ) (Φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   a p.2 * pullback Λ Φ p
 
-theorem contDiff_rescalePoint (Λ : ℝ) : ContDiff ℝ ∞ (rescalePoint Λ) := (contDiff_const.mul contDiff_fst).prodMk contDiff_snd
+theorem contDiff_rescalePoint Λ : ContDiff ℝ ∞ (rescalePoint Λ) := (contDiff_const.mul contDiff_fst).prodMk contDiff_snd
 
-theorem domain_isOpen (Λ : ℝ) : IsOpen (domain Λ) :=
+theorem domain_isOpen Λ : IsOpen (domain Λ) :=
   (AxisEvaluation.strip_isOpen window 20).preimage (contDiff_rescalePoint Λ).continuous
 
-theorem pullback_smooth {F : ℝ × ℝ → ℝ}
-    (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20)) (Λ : ℝ) :
+theorem pullback_smooth {F}
+    (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20)) Λ :
     ContDiffOn ℝ ∞ (pullback Λ F) (domain Λ) :=
   hF.comp (contDiff_rescalePoint Λ).contDiffOn (fun _ hp => hp)
 
-theorem affineProfile_smooth {b : ℝ → ℝ}
+theorem affineProfile_smooth {b}
     (hb : ContDiffOn ℝ ∞ b (Ioo window.left window.right))
-    {F : ℝ × ℝ → ℝ} (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (c Λ : ℝ) : ContDiffOn ℝ ∞ (affineProfile b c Λ F) (domain Λ) := by
-  exact (hb.comp contDiff_snd.contDiffOn (fun _ hp => hp.2)).add
+    {F} (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
+    c Λ : ContDiffOn ℝ ∞ (affineProfile b c Λ F) (domain Λ) := (hb.comp contDiff_snd.contDiffOn (fun _ hp => hp.2)).add
     (contDiffOn_const.mul (pullback_smooth hF Λ))
-
-theorem angularProfile_smooth {a : ℝ → ℝ}
-    (ha : ContDiffOn ℝ ∞ a (Ioo window.left window.right))
-    {Φ : ℝ × ℝ → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
-    (Λ : ℝ) : ContDiffOn ℝ ∞ (angularProfile a Λ Φ) (domain Λ) := (ha.comp contDiff_snd.contDiffOn (fun _ hp => hp.2)).mul (pullback_smooth hΦ Λ)
 
 theorem sliceY_smooth {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip window 20) :
-    ContDiffAt ℝ ∞ (fun Y : ℝ => F (Y, p.2)) p.1 := by
-  exact (hF.contDiffAt ((AxisEvaluation.strip_isOpen window 20).mem_nhds hp)).comp p.1
+    {p} (hp : p ∈ AxisEvaluation.strip window 20) :
+    ContDiffAt ℝ ∞ (fun Y => F (Y, p.2)) p.1 := (hF.contDiffAt ((AxisEvaluation.strip_isOpen window 20).mem_nhds hp)).comp p.1
     (contDiffAt_id.prodMk contDiffAt_const)
 
 theorem sliceEta_smooth {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip window 20) :
-    ContDiffAt ℝ ∞ (fun η : ℝ => F (p.1, η)) p.2 := by
-  exact (hF.contDiffAt ((AxisEvaluation.strip_isOpen window 20).mem_nhds hp)).comp p.2
+    {p} (hp : p ∈ AxisEvaluation.strip window 20) :
+    ContDiffAt ℝ ∞ (fun η => F (p.1, η)) p.2 := (hF.contDiffAt ((AxisEvaluation.strip_isOpen window 20).mem_nhds hp)).comp p.2
     (contDiffAt_const.prodMk contDiffAt_id)
 
-theorem pullback_hasDerivAt_Y {F : ℝ × ℝ → ℝ}
+theorem pullback_hasDerivAt_Y {F}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    HasDerivAt (fun X : ℝ => pullback Λ F (X, p.2))
+    Λ {p} (hp : p ∈ domain Λ) :
+    HasDerivAt (fun X => pullback Λ F (X, p.2))
       (Λ * partialY F (rescalePoint Λ p)) p.1 := by
-  have hf := (sliceY_smooth hF hp).differentiableAt (by norm_num)
-  have hd := hf.hasDerivAt.comp p.1 ((hasDerivAt_id p.1).const_mul Λ)
-  simp only [mul_one] at hd
-  convert! hd using 1 ; simp only [partialY, mul_comm]
+  have hd := ((sliceY_smooth hF hp).differentiableAt (by norm_num)).hasDerivAt.comp p.1 ((hasDerivAt_id p.1).const_mul Λ)
+  simp [mul_one] at hd
+  convert! hd using 1 ; simp [partialY, mul_comm]
 
-theorem pullback_second_Y {F : ℝ × ℝ → ℝ}
+theorem pullback_second_Y {F}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    iteratedDeriv 2 (fun X : ℝ => pullback Λ F (X, p.2)) p.1 =
-      Λ ^ 2 * iteratedDeriv 2 (fun Y : ℝ => F (Y, p.2)) (Λ * p.1) := by
-  have hs := sliceY_smooth hF hp
-  have hs' : ContDiffAt ℝ 1 (deriv (fun Y : ℝ => F (Y, p.2))) (Λ * p.1) := by
-    exact (hs.fderiv_right (m := 1)
-        (by simp)).clm_apply
-        contDiffAt_const
-  have hd := ((hs'.differentiableAt (by norm_num)).hasDerivAt.comp p.1
-    ((hasDerivAt_id p.1).const_mul Λ)).const_mul Λ
-  have heq : deriv (fun X : ℝ => pullback Λ F (X, p.2)) =ᶠ[𝓝 p.1]
-      (fun X : ℝ => Λ * deriv (fun Y : ℝ => F (Y, p.2)) (Λ * X)) := by
-    have hc : Continuous (fun X : ℝ => (Λ * X, p.2)) :=
-      (continuous_const.mul continuous_id).prodMk continuous_const
-    filter_upwards [hc.continuousAt.eventually
-      ((AxisEvaluation.strip_isOpen window 20).mem_nhds hp)] with X hX
-    exact (pullback_hasDerivAt_Y hF Λ (p := (X, p.2)) hX).deriv
-  rw [iteratedDeriv_succ, iteratedDeriv_one, heq.deriv_eq]
-  convert! hd.deriv using 1
-  simp only [iteratedDeriv_succ, iteratedDeriv_zero]
+    Λ {p} (hp : p ∈ domain Λ) :
+    iteratedDeriv 2 (fun X => pullback Λ F (X, p.2)) p.1 =
+      Λ ^ 2 * iteratedDeriv 2 (fun Y => F (Y, p.2)) (Λ * p.1) := by
+  rw [iteratedDeriv_succ, iteratedDeriv_one, (show deriv (fun X => pullback Λ F (X, p.2)) =ᶠ[𝓝 p.1]
+      (fun X => Λ * deriv (fun Y => F (Y, p.2)) (Λ * X)) by
+      filter_upwards [((continuous_const.mul continuous_id).prodMk continuous_const : Continuous (fun X => (Λ * X, p.2))).continuousAt.eventually
+        ((AxisEvaluation.strip_isOpen window 20).mem_nhds hp)] with X hX
+      exact (pullback_hasDerivAt_Y hF Λ (p := (X, p.2)) hX).deriv).deriv_eq]
+  convert! ((((show ContDiffAt ℝ 1 (deriv (fun Y => F (Y, p.2))) (Λ * p.1) by
+        exact ((sliceY_smooth hF hp).fderiv_right (m := 1)
+            (by simp)).clm_apply
+            contDiffAt_const).differentiableAt (by norm_num)).hasDerivAt.comp p.1
+      ((hasDerivAt_id p.1).const_mul Λ)).const_mul Λ).deriv using 1
+  simp [iteratedDeriv_succ, iteratedDeriv_zero]
   ring
 
-theorem affineProfile_partialY {F : ℝ × ℝ → ℝ}
+theorem affineProfile_partialY {F}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (b : ℝ → ℝ) (c Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
+    b c Λ {p} (hp : p ∈ domain Λ) :
     partialY (affineProfile b c Λ F) p = c * Λ * partialY F (rescalePoint Λ p) := by
-  simpa only [affineProfile, partialY, mul_assoc] using
+  simpa [affineProfile, partialY, mul_assoc] using
     ((pullback_hasDerivAt_Y hF Λ hp).const_mul c).const_add (b p.2) |>.deriv
 
-theorem affineProfile_partialEta {b : ℝ → ℝ} {b' : ℝ}
-    {F : ℝ × ℝ → ℝ} (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (c Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) (hb : HasDerivAt b b' p.2) :
-    partialEta (affineProfile b c Λ F) p = b' + c * partialEta F (rescalePoint Λ p) := by
-  have hf := (sliceEta_smooth hF hp).differentiableAt (by norm_num)
-  exact (hb.add (hf.hasDerivAt.const_mul c)).deriv
+theorem affineProfile_partialEta {b} {b'}
+    {F} (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
+    c Λ {p} (hp : p ∈ domain Λ) (hb : HasDerivAt b b' p.2) :
+    partialEta (affineProfile b c Λ F) p = b' + c * partialEta F (rescalePoint Λ p) := (hb.add (((sliceEta_smooth hF hp).differentiableAt (by norm_num)).hasDerivAt.const_mul c)).deriv
 
-theorem affineProfile_radialDifferential {F : ℝ × ℝ → ℝ}
-    (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (b : ℝ → ℝ) (c Λ : ℝ) (r : ℕ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    radialDifferential r (affineProfile b c Λ F) p =
-      c * Λ * radialDifferential r F (rescalePoint Λ p) := by
-  have hs : ContDiffAt ℝ 2 (fun X : ℝ => pullback Λ F (X, p.2)) p.1 := by
-    exact ((sliceY_smooth hF hp).comp p.1 (contDiffAt_const.mul contDiffAt_id)).of_le
-      (WithTop.coe_le_coe.mpr (le_top : (2 : ℕ∞) ≤ ⊤))
-  unfold radialDifferential
-  rw [affineProfile_partialY hF b c Λ hp]
-  change p.1 * iteratedDeriv 2 (fun X => b p.2 + c * pullback Λ F (X, p.2)) p.1 + _ = _
-  rw [iteratedDeriv_const_add (by norm_num : 0 < (2 : ℕ)),
-    iteratedDeriv_const_mul c hs, pullback_second_Y hF Λ hp]
-  dsimp [rescalePoint]
-  ring
-
-theorem angularProfile_partialY {Φ : ℝ × ℝ → ℝ}
+theorem angularProfile_partialY {Φ}
     (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
-    (a : ℝ → ℝ) (Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
+    a Λ {p} (hp : p ∈ domain Λ) :
     partialY (angularProfile a Λ Φ) p = a p.2 * Λ * partialY Φ (rescalePoint Λ p) := by
-  simpa only [angularProfile, partialY, mul_assoc] using
+  simpa [angularProfile, partialY, mul_assoc] using
     ((pullback_hasDerivAt_Y hΦ Λ hp).const_mul (a p.2)).deriv
 
-theorem angularProfile_partialEta {a : ℝ → ℝ} {a' : ℝ}
-    {Φ : ℝ × ℝ → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
-    (Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) (ha : HasDerivAt a a' p.2) :
+theorem angularProfile_partialEta {a} {a'}
+    {Φ} (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
+    Λ {p} (hp : p ∈ domain Λ) (ha : HasDerivAt a a' p.2) :
     partialEta (angularProfile a Λ Φ) p =
-      a' * Φ (rescalePoint Λ p) + a p.2 * partialEta Φ (rescalePoint Λ p) := by
-  have hf := (sliceEta_smooth hΦ hp).differentiableAt (by norm_num)
-  exact (ha.mul hf.hasDerivAt).deriv
-
-theorem angularProfile_radialDifferential {Φ : ℝ × ℝ → ℝ}
-    (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
-    (a : ℝ → ℝ) (Λ : ℝ) (r : ℕ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    radialDifferential r (angularProfile a Λ Φ) p =
-      a p.2 * Λ * radialDifferential r Φ (rescalePoint Λ p) := by
-  have hs : ContDiffAt ℝ 2 (fun X : ℝ => pullback Λ Φ (X, p.2)) p.1 := by
-    exact ((sliceY_smooth hΦ hp).comp p.1 (contDiffAt_const.mul contDiffAt_id)).of_le
-      (WithTop.coe_le_coe.mpr (le_top : (2 : ℕ∞) ≤ ⊤))
-  unfold radialDifferential
-  rw [angularProfile_partialY hΦ a Λ hp]
-  change p.1 * iteratedDeriv 2 (fun X => a p.2 * pullback Λ Φ (X, p.2)) p.1 + _ = _
-  rw [iteratedDeriv_const_mul (a p.2) hs, pullback_second_Y hΦ Λ hp]
-  dsimp [rescalePoint]
-  ring
+      a' * Φ (rescalePoint Λ p) + a p.2 * partialEta Φ (rescalePoint Λ p) := (ha.mul ((sliceEta_smooth hΦ hp).differentiableAt (by norm_num)).hasDerivAt).deriv
 
 /-- The fixed polynomial and pressure fields, interpreted as real functions. -/
 def actualData (h j σ : ℝ) (P0 : ℝ → ℝ) : ParameterData where
@@ -201,10 +152,10 @@ def actualData (h j σ : ℝ) (P0 : ℝ → ℝ) : ParameterData where
   zStar := NaturalAxisData.Z h j P0
 
 /-- Replace all coefficient evaluations by their proved concrete values. -/
-theorem materialize_scaled {h j σ t : ℝ} {P0 a₀ : ℝ → ℝ}
-    (v : CoefficientFamily h j σ P0) (a : AxisCoefficientSpace.AxisSpace window v.epsilon)
+theorem materialize_scaled {h j σ t} {P0 a₀}
+    (v : CoefficientFamily h j σ P0) a
     (ha : ∀ η ∈ window.interval, inputValue window v.epsilon a η = a₀ η)
-    {Φ u B P : ℝ × ℝ → ℝ}
+    {Φ u B P}
     (hs : IsScaledSolution window
       (parameters window v.epsilon (v.elements .chi) v.axisData) t
       (inputValue window v.epsilon a) Φ u B P) :
@@ -232,30 +183,25 @@ theorem materialize_scaled {h j σ t : ℝ} {P0 a₀ : ℝ → ℝ}
   · intro p hp
     have hv : ∀ k, inputValue window v.epsilon (v.elements k) p.2 =
         realField h j σ P0 k p.2 := fun k => v.value k ⟨hp.2.1.le, hp.2.2.le⟩
-    simpa only [angularRemainder, reconstructedW, reconstructedU, reconstructedH,
+    simpa [angularRemainder, reconstructedW, reconstructedU, reconstructedH,
       actualData, parameters, CoefficientFamily.axisData, hv, realField] using
       hs.angular_equation p hp
   · intro p hp
-    have hv : ∀ k, inputValue window v.epsilon (v.elements k) p.2 =
-        realField h j σ P0 k p.2 := fun k => v.value k ⟨hp.2.1.le, hp.2.2.le⟩
-    simpa only [axialRemainder, reconstructedW, actualData, parameters,
-      CoefficientFamily.axisData, hv, realField] using hs.axial_equation p hp
+    simpa [axialRemainder, reconstructedW, actualData, parameters,
+      CoefficientFamily.axisData, (fun k => v.value k ⟨hp.2.1.le, hp.2.2.le⟩ : ∀ k, inputValue window v.epsilon (v.elements k) p.2 =
+        realField h j σ P0 k p.2), realField] using hs.axial_equation p hp
 
-theorem amplitude_smooth {h j σ : ℝ} {P0 : ℝ → ℝ}
-    (d : AnalyticInputs h j σ P0) (Λ C : ℝ) :
+theorem amplitude_smooth {h j σ} {P0}
+    (d : AnalyticInputs h j σ P0) Λ C :
     ContDiffOn ℝ ∞ (realAmplitude h j σ Λ C) (Ioo window.left window.right) := by
   intro η hη
-  have hc : ContDiffAt ℂ ∞ (axisPhase h j σ) (η : ℂ) :=
-    (d.phase_analytic (η : ℂ) (d.real_mem_compact ⟨hη.1.le, hη.2.le⟩)).contDiffAt
-  have hr : ContDiffAt ℝ ∞ (realPhase h j σ) η := by
-    simpa only [axisPhase_ofReal, Complex.ofReal_re] using hc.real_of_complex
-  exact (((contDiffAt_const.mul hr).exp).mul contDiffAt_const).contDiffWithinAt
+  exact (((contDiffAt_const.mul (show ContDiffAt ℝ ∞ (realPhase h j σ) η by simpa [axisPhase_ofReal, Complex.ofReal_re] using ((d.phase_analytic (η : ℂ) (d.real_mem_compact ⟨hη.1.le, hη.2.le⟩)).contDiffAt : ContDiffAt ℂ ∞ (axisPhase h j σ) (η : ℂ)).real_of_complex)).exp).mul contDiffAt_const).contDiffWithinAt
 
-theorem uStar_hasDerivAt (j η : ℝ) : HasDerivAt (NaturalAxisData.U j) 4 η := by
-  change HasDerivAt (fun x : ℝ => 4 * x + j) 4 η
-  simpa only [mul_one, id_eq] using ((hasDerivAt_id η).const_mul 4).add_const j
+theorem uStar_hasDerivAt j η : HasDerivAt (NaturalAxisData.U j) 4 η := by
+  change HasDerivAt (fun x => 4 * x + j) 4 η
+  simpa [mul_one, id_eq] using ((hasDerivAt_id η).const_mul 4).add_const j
 
-theorem uStar_smooth (j : ℝ) : ContDiff ℝ ∞ (NaturalAxisData.U j) := (contDiff_const.mul contDiff_id).add contDiff_const
+theorem uStar_smooth j : ContDiff ℝ ∞ (NaturalAxisData.U j) := (contDiff_const.mul contDiff_id).add contDiff_const
 
 /-- The natural transport coefficient recovered from the true radial average. -/
 def transportW (h : ℝ) (V : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
@@ -264,26 +210,26 @@ def transportW (h : ℝ) (V : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
 def transportH (h : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   NaturalAxisData.D h * p.2 + NaturalAxisData.d p.2 * U p
 
-theorem transportW_reconstruct {h j σ Λ : ℝ} (P0 : ℝ → ℝ) {B : ℝ × ℝ → ℝ}
+theorem transportW_reconstruct {h j σ Λ} P0 {B}
     (hB : ContDiffOn ℝ ∞ B (AxisEvaluation.strip window 20))
-    {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
+    {p} (hp : p ∈ domain Λ) :
     transportW h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ B) p =
       reconstructedW (actualData h j σ P0) (1 / Λ) B (rescalePoint Λ p) := by
   unfold transportW
   rw [affineProfile_partialEta hB (1 / Λ) Λ hp (uStar_hasDerivAt j p.2)]
-  simp only [affineProfile, pullback, reconstructedW, actualData, rescalePoint,
+  simp [affineProfile, pullback, reconstructedW, actualData, rescalePoint,
     NaturalAxisData.W]
   ring
 
-theorem transportH_reconstruct (h j σ Λ : ℝ) (P0 : ℝ → ℝ) (u : ℝ × ℝ → ℝ)
-    (p : ℝ × ℝ) :
+theorem transportH_reconstruct h j σ Λ P0 u
+    p :
     transportH h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p =
       reconstructedH (actualData h j σ P0) (1 / Λ) u (rescalePoint Λ p) := by
-  simp only [transportH, affineProfile, pullback, reconstructedH, actualData,
+  simp [transportH, affineProfile, pullback, reconstructedH, actualData,
     rescalePoint, NaturalAxisData.H]
   ring
 
-theorem gradient_identity (h j σ η : ℝ) :
+theorem gradient_identity h j σ η :
     NaturalAxisData.H h j η * realGradient h j σ η =
       -NaturalAxisData.L h η * NaturalAxisData.chi h j σ η := by
   unfold realGradient NaturalAxisData.chi
@@ -317,175 +263,41 @@ structure IsNaturalSolution (h j Λ : ℝ) (P0 a₀ : ℝ → ℝ)
       transportH h U p * partialEta U p + NaturalAxisData.d p.2 * partialEta Pr p -
       4 * NaturalAxisData.A h * p.2 * Pr p - 2 * p.2 * p.1 * partialY Pr p
 
-theorem angular_rescale_identity
-    {Λ L X η h d u U W H Hs κ χ a φ φY φEta R : ℝ}
-    (hΛ : Λ ≠ 0) (hL : L ≠ 0) (hχ : Hs * κ = -L * χ)
-    (hH : H = Hs + (1 / Λ) * d * u)
-    (heq : 2 * R = -χ * φ + (1 / Λ) * L⁻¹ *
-      ((W + h * (1 - 2 * η * U) + d * u * κ) * φ +
-        W * (Λ * X * φY) + H * φEta)) :
-    2 * L * (a * Λ * R) = W * (X * (a * Λ * φY) + a * φ) +
-      h * (1 - 2 * η * U) * (a * φ) + H * ((Λ * κ) * a * φ + a * φEta) := by
-  calc
-    _ = a * Λ * L * (2 * R) := by ring
-    _ = a * Λ * L * (-χ * φ + (1 / Λ) * L⁻¹ *
-        ((W + h * (1 - 2 * η * U) + d * u * κ) * φ +
-          W * (Λ * X * φY) + H * φEta)) := by rw [heq]
-    _ = a * (Λ * (Hs * κ) * φ +
-        ((W + h * (1 - 2 * η * U) + d * u * κ) * φ +
-          W * (Λ * X * φY) + H * φEta)) := by
-      rw [hχ]
-      field_simp
-    _ = _ := by
-      rw [hH]
-      field_simp ; ring
-
-theorem axial_rescale_identity
-    {Λ L X η A d Us UsEta Hs W u uY uEta P0 P0Eta P PY PEta R : ℝ}
-    (hΛ : Λ ≠ 0) (hL : L ≠ 0)
-    (heq : 2 * R = -L⁻¹ *
-      (-A * (1 - 2 * η * Us) * Us - Hs * UsEta - d * P0Eta + 4 * A * η * P0) +
-      (1 / Λ) * L⁻¹ *
-        (A * (1 - 4 * η * Us) * u - 2 * A * η * (1 / Λ) * u ^ 2 +
-          W * (Λ * X * uY) + Hs * uEta + d * UsEta * u +
-          (1 / Λ) * d * u * uEta - 4 * A * η * P + d * PEta - 2 * η * (Λ * X * PY))) :
-    2 * L * R = W * (X * uY) +
-      A * (1 - 2 * η * (Us + (1 / Λ) * u)) * (Us + (1 / Λ) * u) +
-      (Hs + (1 / Λ) * d * u) * (UsEta + (1 / Λ) * uEta) +
-      d * (P0Eta + (1 / Λ) * PEta) - 4 * A * η * (P0 + (1 / Λ) * P) -
-      2 * η * X * PY := by
-  calc
-    _ = L * (2 * R) := by ring
-    _ = L * (-L⁻¹ *
-        (-A * (1 - 2 * η * Us) * Us - Hs * UsEta - d * P0Eta + 4 * A * η * P0) +
-        (1 / Λ) * L⁻¹ *
-          (A * (1 - 4 * η * Us) * u - 2 * A * η * (1 / Λ) * u ^ 2 +
-            W * (Λ * X * uY) + Hs * uEta + d * UsEta * u +
-            (1 / Λ) * d * u * uEta - 4 * A * η * P + d * PEta -
-            2 * η * (Λ * X * PY))) := by rw [heq]
-    _ = _ := by
-      field_simp ; ring
-
-theorem angular_equation_reconstruct {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j) (hΛ : Λ ≠ 0)
-    {Φ u B P : ℝ × ℝ → ℝ}
-    (hs : IsScaledSolution window (actualData h j σ P0) (1 / Λ) a₀ Φ u B P)
-    {p : ℝ × ℝ} (hp : p ∈ domain Λ)
-    (ha : HasDerivAt a₀ ((Λ * realGradient h j σ p.2) * a₀ p.2) p.2) :
-    2 * NaturalAxisData.L h p.2 * radialDifferential 2 (angularProfile a₀ Λ Φ) p =
-      transportW h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ B) p *
-        (p.1 * partialY (angularProfile a₀ Λ Φ) p + angularProfile a₀ Λ Φ p) +
-      h * (1 - 2 * p.2 * affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u p) *
-        angularProfile a₀ Λ Φ p +
-      transportH h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p *
-        partialEta (angularProfile a₀ Λ Φ) p := by
-  rw [angularProfile_radialDifferential hs.phi_smooth a₀ Λ 2 hp,
-    angularProfile_partialY hs.phi_smooth a₀ Λ hp,
-    angularProfile_partialEta hs.phi_smooth Λ hp ha,
-    transportW_reconstruct P0 hs.average_smooth hp,
-    transportH_reconstruct h j σ Λ P0 u p]
-  have hL : NaturalAxisData.L h p.2 ≠ 0 :=
-    (L_pos_on_window hsmall ⟨hp.2.1.le, hp.2.2.le⟩).ne'
-  apply angular_rescale_identity hΛ hL (gradient_identity h j σ p.2)
-    (H := reconstructedH (actualData h j σ P0) (1 / Λ) u (rescalePoint Λ p))
-    (Hs := NaturalAxisData.H h j p.2)
-  · rfl
-  · simpa only [angularRemainder, actualData, reconstructedU, rescalePoint,
-      affineProfile, pullback, mul_assoc] using hs.angular_equation (rescalePoint Λ p) hp
-
-theorem axial_equation_reconstruct {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j) (hΛ : Λ ≠ 0)
-    (hP0 : ContDiff ℝ ∞ P0) {Φ u B P : ℝ × ℝ → ℝ}
-    (hs : IsScaledSolution window (actualData h j σ P0) (1 / Λ) a₀ Φ u B P)
-    {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    2 * NaturalAxisData.L h p.2 *
-        radialDifferential 1 (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p =
-      transportW h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ B) p *
-        (p.1 * partialY (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p) +
-      NaturalAxisData.A h *
-        (1 - 2 * p.2 * affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u p) *
-        affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u p +
-      transportH h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p *
-        partialEta (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p +
-      NaturalAxisData.d p.2 * partialEta (affineProfile P0 (1 / Λ) Λ P) p -
-      4 * NaturalAxisData.A h * p.2 * affineProfile P0 (1 / Λ) Λ P p -
-      2 * p.2 * p.1 * partialY (affineProfile P0 (1 / Λ) Λ P) p := by
-  rw [affineProfile_radialDifferential hs.u_smooth (NaturalAxisData.U j) (1 / Λ) Λ 1 hp,
-    affineProfile_partialY hs.u_smooth (NaturalAxisData.U j) (1 / Λ) Λ hp,
-    affineProfile_partialY hs.pressure_smooth P0 (1 / Λ) Λ hp,
-    affineProfile_partialEta hs.u_smooth (1 / Λ) Λ hp (uStar_hasDerivAt j p.2),
-    affineProfile_partialEta hs.pressure_smooth (1 / Λ) Λ hp
-      ((hP0.differentiable (by norm_num)).differentiableAt.hasDerivAt),
-    transportW_reconstruct P0 hs.average_smooth hp,
-    transportH_reconstruct h j σ Λ P0 u p]
-  simp only [one_div_mul_cancel hΛ, one_mul]
-  have hL : NaturalAxisData.L h p.2 ≠ 0 :=
-    (L_pos_on_window hsmall ⟨hp.2.1.le, hp.2.2.le⟩).ne'
-  apply axial_rescale_identity hΛ hL
-  simpa only [axialRemainder, actualData, NaturalAxisData.Z, rescalePoint, affineProfile, pullback, mul_assoc] using
-      hs.axial_equation (rescalePoint Λ p) hp
-
-theorem domain_segment {Λ : ℝ} (hΛ : 0 < Λ) {p : ℝ × ℝ} (hp : p ∈ domain Λ)
-    {X : ℝ} (hX : X ∈ uIcc (0 : ℝ) p.1) : (X, p.2) ∈ domain Λ := by
+theorem domain_segment {Λ} (hΛ : 0 < Λ) {p} (hp : p ∈ domain Λ)
+    {X} (hX : X ∈ uIcc (0 : ℝ) p.1) : (X, p.2) ∈ domain Λ := by
   change (-20 < Λ * X ∧ Λ * X < 20) ∧ p.2 ∈ Ioo window.left window.right
   change (-20 < Λ * p.1 ∧ Λ * p.1 < 20) ∧ _ at hp
   refine ⟨?_, hp.2⟩
-  rcases le_total 0 p.1 with hpos | hneg
-  · rw [uIcc_of_le hpos] at hX
+  rcases le_total 0 p.1 with hB | hA
+  · rw [uIcc_of_le hB] at hX
     constructor
     · have := mul_nonneg hΛ.le hX.1
       linarith
     · exact (mul_le_mul_of_nonneg_left hX.2 hΛ.le).trans_lt hp.1.2
-  · rw [uIcc_of_ge hneg] at hX
+  · rw [uIcc_of_ge hA] at hX
     constructor
     · exact hp.1.1.trans_le (mul_le_mul_of_nonneg_left hX.1 hΛ.le)
     · have := mul_nonpos_of_nonneg_of_nonpos hΛ.le hX.2
       linarith
 
-theorem average_integral_reconstruct {Λ : ℝ} (hΛ : 0 < Λ)
-    (b : ℝ → ℝ) (c : ℝ) {u B : ℝ × ℝ → ℝ}
-    (hu : ContDiffOn ℝ ∞ u (AxisEvaluation.strip window 20))
-    (havg : ∀ q ∈ AxisEvaluation.strip window 20,
-      q.1 * B q = ∫ Y in (0 : ℝ)..q.1, u (Y, q.2))
-    {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    p.1 * affineProfile b c Λ B p =
-      ∫ X in (0 : ℝ)..p.1, affineProfile b c Λ u (X, p.2) := by
-  have hi : IntervalIntegrable (fun X : ℝ => pullback Λ u (X, p.2))
-      MeasureTheory.volume 0 p.1 := by
-    apply ContinuousOn.intervalIntegrable
-    exact (pullback_smooth hu Λ).continuousOn.comp
-      (continuous_id.prodMk continuous_const).continuousOn
-      (fun _ hx => domain_segment hΛ hp hx)
-  have hchange := intervalIntegral.integral_comp_mul_left
-    (fun Y : ℝ => u (Y, p.2)) hΛ.ne' (a := 0) (b := p.1)
-  change p.1 * (b p.2 + c * B (rescalePoint Λ p)) =
-    ∫ X in (0 : ℝ)..p.1, b p.2 + c * pullback Λ u (X, p.2)
-  rw [intervalIntegral.integral_add intervalIntegrable_const (hi.const_mul c),
-    intervalIntegral.integral_const, intervalIntegral.integral_const_mul]
-  change _ = (p.1 - 0) * b p.2 + c * ∫ X in (0 : ℝ)..p.1, u (Λ * X, p.2)
-  rw [hchange]
-  simp only [mul_zero, smul_eq_mul, sub_zero]
-  have hav := havg (rescalePoint Λ p) hp
-  dsimp only [rescalePoint] at hav
-  rw [← hav]
-  dsimp [rescalePoint]
-  field_simp
-
 /-- Reconstruction preserves the full differential and integral system. -/
-theorem reconstruct_solution {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
+theorem reconstruct_solution {h j σ Λ} {P0 a₀}
     (hsmall : NaturalAxisRange.Parameters h j) (hΛ : 0 < Λ)
     (hP0 : ContDiff ℝ ∞ P0)
     (haSmooth : ContDiffOn ℝ ∞ a₀ (Ioo window.left window.right))
     (ha : ∀ η ∈ Ioo window.left window.right,
       HasDerivAt a₀ ((Λ * realGradient h j σ η) * a₀ η) η)
-    {Φ u B P : ℝ × ℝ → ℝ}
+    {Φ u B P}
     (hs : IsScaledSolution window (actualData h j σ P0) (1 / Λ) a₀ Φ u B P) :
     IsNaturalSolution h j Λ P0 a₀ (angularProfile a₀ Λ Φ)
       (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u)
       (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ B)
       (affineProfile P0 (1 / Λ) Λ P) := by
   refine {
-    f_smooth := angularProfile_smooth haSmooth hs.phi_smooth Λ
+    f_smooth := (fun {a : ℝ → ℝ}
+      (ha : ContDiffOn ℝ ∞ a (Ioo window.left window.right))
+      {Φ : ℝ × ℝ → ℝ} hΦ
+      Λ ↦ (((ha.comp contDiff_snd.contDiffOn (fun _ hp => hp.2)).mul (pullback_smooth hΦ Λ)) : ContDiffOn ℝ ∞ (angularProfile a Λ Φ) (domain Λ))) haSmooth hs.phi_smooth Λ
     U_smooth := affineProfile_smooth (uStar_smooth j).contDiffOn hs.u_smooth (1 / Λ) Λ
     average_smooth := affineProfile_smooth (uStar_smooth j).contDiffOn hs.average_smooth (1 / Λ) Λ
     pressure_smooth := affineProfile_smooth hP0.contDiffOn hs.pressure_smooth (1 / Λ) Λ
@@ -495,11 +307,152 @@ theorem reconstruct_solution {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
     pressure_axis := ?_
     average_equation := ?_
     pressure_equation := ?_
-    average_integral := fun p hp => average_integral_reconstruct hΛ (NaturalAxisData.U j)
+    average_integral := fun p hp => (fun {Λ : ℝ} hΛ
+      b c {u B : ℝ × ℝ → ℝ}
+      (hu : ContDiffOn ℝ ∞ u (AxisEvaluation.strip window 20))
+      (hA : ∀ q ∈ AxisEvaluation.strip window 20,
+        q.1 * B q = ∫ Y in (0 : ℝ)..q.1, u (Y, q.2))
+      {p : ℝ × ℝ} (hp : p ∈ domain Λ) ↦ show p.1 * affineProfile b c Λ B p =
+        ∫ X in (0 : ℝ)..p.1, affineProfile b c Λ u (X, p.2) by
+        change p.1 * (b p.2 + c * B (rescalePoint Λ p)) =
+          ∫ X in (0 : ℝ)..p.1, b p.2 + c * pullback Λ u (X, p.2)
+        rw [integral_add intervalIntegrable_const ((show IntervalIntegrable (fun X => pullback Λ u (X, p.2))
+            MeasureTheory.volume 0 p.1 by
+            apply ContinuousOn.intervalIntegrable
+            exact (pullback_smooth hu Λ).continuousOn.comp
+              (continuous_id.prodMk continuous_const).continuousOn
+              (fun _ hx => domain_segment hΛ hp hx)).const_mul c),
+          integral_const, integral_const_mul]
+        change _ = (p.1 - 0) * b p.2 + c * ∫ X in (0 : ℝ)..p.1, u (Λ * X, p.2)
+        rw [(integral_comp_mul_left
+            (fun Y => u (Y, p.2)) hΛ.ne' (a := 0) (b := p.1))]
+        simp only [mul_zero, smul_eq_mul, sub_zero]
+        have hav := hA (rescalePoint Λ p) hp
+        dsimp only [rescalePoint] at hav
+        rw [← hav]
+        dsimp [rescalePoint]
+        field_simp) hΛ (NaturalAxisData.U j)
       (1 / Λ) hs.u_smooth hs.average_integral hp
     pressure_integral := ?_
-    angular_equation := fun p hp => angular_equation_reconstruct hsmall hΛ.ne' hs hp (ha p.2 hp.2)
-    axial_equation := fun p hp => axial_equation_reconstruct hsmall hΛ.ne' hP0 hs hp
+    angular_equation := fun p hp => (fun {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
+      (hsmall : NaturalAxisRange.Parameters h j) (hΛ : Λ ≠ 0)
+      {Φ u B P : ℝ × ℝ → ℝ}
+      (hs : IsScaledSolution window (actualData h j σ P0) (1 / Λ) a₀ Φ u B P)
+      {p : ℝ × ℝ} (hp : p ∈ domain Λ)
+      (ha : HasDerivAt a₀ ((Λ * realGradient h j σ p.2) * a₀ p.2) p.2) ↦ show 2 * NaturalAxisData.L h p.2 * radialDifferential 2 (angularProfile a₀ Λ Φ) p =
+        transportW h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ B) p *
+          (p.1 * partialY (angularProfile a₀ Λ Φ) p + angularProfile a₀ Λ Φ p) +
+        h * (1 - 2 * p.2 * affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u p) *
+          angularProfile a₀ Λ Φ p +
+        transportH h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p *
+          partialEta (angularProfile a₀ Λ Φ) p by
+        rw [(fun {Φ : ℝ × ℝ → ℝ}
+            (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
+            a Λ r {p : ℝ × ℝ} (hp : p ∈ domain Λ) ↦ show radialDifferential r (angularProfile a Λ Φ) p =
+              a p.2 * Λ * radialDifferential r Φ (rescalePoint Λ p) by
+            have hs : ContDiffAt ℝ 2 (fun X => pullback Λ Φ (X, p.2)) p.1 := ((sliceY_smooth hΦ hp).comp p.1 (contDiffAt_const.mul contDiffAt_id)).of_le
+                (WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤))
+            unfold radialDifferential
+            rw [angularProfile_partialY hΦ a Λ hp]
+            change p.1 * iteratedDeriv 2 (fun X => a p.2 * pullback Λ Φ (X, p.2)) p.1 + _ = _
+            rw [iteratedDeriv_const_mul (a p.2) hs, pullback_second_Y hΦ Λ hp]
+            dsimp [rescalePoint]
+            ring) hs.phi_smooth a₀ Λ 2 hp,
+          angularProfile_partialY hs.phi_smooth a₀ Λ hp,
+          angularProfile_partialEta hs.phi_smooth Λ hp ha,
+          transportW_reconstruct P0 hs.average_smooth hp,
+          transportH_reconstruct h j σ Λ P0 u p]
+        have hL : NaturalAxisData.L h p.2 ≠ 0 :=
+          (L_pos_on_window hsmall ⟨hp.2.1.le, hp.2.2.le⟩).ne'
+        apply (fun {Λ L X η h d u U W H Hs κ χ a φ φY φEta R : ℝ}
+            (hΛ : Λ ≠ 0) (hL : L ≠ 0) (hχ : Hs * κ = -L * χ)
+            (hH : H = Hs + (1 / Λ) * d * u)
+            (heq : 2 * R = -χ * φ + (1 / Λ) * L⁻¹ *
+              ((W + h * (1 - 2 * η * U) + d * u * κ) * φ +
+                W * (Λ * X * φY) + H * φEta)) ↦ show 2 * L * (a * Λ * R) = W * (X * (a * Λ * φY) + a * φ) +
+              h * (1 - 2 * η * U) * (a * φ) + H * ((Λ * κ) * a * φ + a * φEta) by
+            calc
+              _ = a * Λ * L * (2 * R) := by ring
+              _ = a * Λ * L * (-χ * φ + (1 / Λ) * L⁻¹ *
+                  ((W + h * (1 - 2 * η * U) + d * u * κ) * φ +
+                    W * (Λ * X * φY) + H * φEta)) := by rw [heq]
+              _ = a * (Λ * (Hs * κ) * φ +
+                  ((W + h * (1 - 2 * η * U) + d * u * κ) * φ +
+                    W * (Λ * X * φY) + H * φEta)) := by
+                rw [hχ]
+                field_simp
+              _ = _ := by
+                rw [hH]
+                field_simp ; ring) hΛ hL (gradient_identity h j σ p.2)
+          (H := reconstructedH (actualData h j σ P0) (1 / Λ) u (rescalePoint Λ p))
+          (Hs := NaturalAxisData.H h j p.2)
+        · rfl
+        · simpa only [angularRemainder, actualData, reconstructedU, rescalePoint,
+            affineProfile, pullback, mul_assoc] using hs.angular_equation (rescalePoint Λ p) hp) hsmall hΛ.ne' hs hp (ha p.2 hp.2)
+    axial_equation := fun p hp => (fun {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
+      (hsmall : NaturalAxisRange.Parameters h j) (hΛ : Λ ≠ 0)
+      (hP0 : ContDiff ℝ ∞ P0) {Φ u B P : ℝ × ℝ → ℝ}
+      (hs : IsScaledSolution window (actualData h j σ P0) (1 / Λ) a₀ Φ u B P)
+      {p : ℝ × ℝ} (hp : p ∈ domain Λ) ↦ show 2 * NaturalAxisData.L h p.2 *
+          radialDifferential 1 (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p =
+        transportW h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ B) p *
+          (p.1 * partialY (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p) +
+        NaturalAxisData.A h *
+          (1 - 2 * p.2 * affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u p) *
+          affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u p +
+        transportH h (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p *
+          partialEta (affineProfile (NaturalAxisData.U j) (1 / Λ) Λ u) p +
+        NaturalAxisData.d p.2 * partialEta (affineProfile P0 (1 / Λ) Λ P) p -
+        4 * NaturalAxisData.A h * p.2 * affineProfile P0 (1 / Λ) Λ P p -
+        2 * p.2 * p.1 * partialY (affineProfile P0 (1 / Λ) Λ P) p by
+        rw [(fun {F : ℝ × ℝ → ℝ}
+            (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
+            b (c Λ : ℝ) r {p : ℝ × ℝ} (hp : p ∈ domain Λ) ↦ show radialDifferential r (affineProfile b c Λ F) p =
+              c * Λ * radialDifferential r F (rescalePoint Λ p) by
+            have hs : ContDiffAt ℝ 2 (fun X => pullback Λ F (X, p.2)) p.1 := ((sliceY_smooth hF hp).comp p.1 (contDiffAt_const.mul contDiffAt_id)).of_le
+                (WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤))
+            unfold radialDifferential
+            rw [affineProfile_partialY hF b c Λ hp]
+            change p.1 * iteratedDeriv 2 (fun X => b p.2 + c * pullback Λ F (X, p.2)) p.1 + _ = _
+            rw [iteratedDeriv_const_add (by norm_num : 0 < (2 : ℕ)),
+              iteratedDeriv_const_mul c hs, pullback_second_Y hF Λ hp]
+            dsimp [rescalePoint]
+            ring) hs.u_smooth (NaturalAxisData.U j) (1 / Λ) Λ 1 hp,
+          affineProfile_partialY hs.u_smooth (NaturalAxisData.U j) (1 / Λ) Λ hp,
+          affineProfile_partialY hs.pressure_smooth P0 (1 / Λ) Λ hp,
+          affineProfile_partialEta hs.u_smooth (1 / Λ) Λ hp (uStar_hasDerivAt j p.2),
+          affineProfile_partialEta hs.pressure_smooth (1 / Λ) Λ hp
+            ((hP0.differentiable (by norm_num)).differentiableAt.hasDerivAt),
+          transportW_reconstruct P0 hs.average_smooth hp,
+          transportH_reconstruct h j σ Λ P0 u p]
+        simp only [one_div_mul_cancel hΛ, one_mul]
+        have hL : NaturalAxisData.L h p.2 ≠ 0 :=
+          (L_pos_on_window hsmall ⟨hp.2.1.le, hp.2.2.le⟩).ne'
+        apply (fun {Λ L X η A d Us UsEta Hs W u uY uEta P0 P0Eta P PY PEta R : ℝ}
+            (hΛ : Λ ≠ 0) (hL : L ≠ 0)
+            (heq : 2 * R = -L⁻¹ *
+              (-A * (1 - 2 * η * Us) * Us - Hs * UsEta - d * P0Eta + 4 * A * η * P0) +
+              (1 / Λ) * L⁻¹ *
+                (A * (1 - 4 * η * Us) * u - 2 * A * η * (1 / Λ) * u ^ 2 +
+                  W * (Λ * X * uY) + Hs * uEta + d * UsEta * u +
+                  (1 / Λ) * d * u * uEta - 4 * A * η * P + d * PEta - 2 * η * (Λ * X * PY))) ↦ show 2 * L * R = W * (X * uY) +
+              A * (1 - 2 * η * (Us + (1 / Λ) * u)) * (Us + (1 / Λ) * u) +
+              (Hs + (1 / Λ) * d * u) * (UsEta + (1 / Λ) * uEta) +
+              d * (P0Eta + (1 / Λ) * PEta) - 4 * A * η * (P0 + (1 / Λ) * P) -
+              2 * η * X * PY by
+            calc
+              _ = L * (2 * R) := by ring
+              _ = L * (-L⁻¹ *
+                  (-A * (1 - 2 * η * Us) * Us - Hs * UsEta - d * P0Eta + 4 * A * η * P0) +
+                  (1 / Λ) * L⁻¹ *
+                    (A * (1 - 4 * η * Us) * u - 2 * A * η * (1 / Λ) * u ^ 2 +
+                      W * (Λ * X * uY) + Hs * uEta + d * UsEta * u +
+                      (1 / Λ) * d * u * uEta - 4 * A * η * P + d * PEta -
+                      2 * η * (Λ * X * PY))) := by rw [heq]
+              _ = _ := by
+                field_simp ; ring) hΛ hL
+        simpa only [axialRemainder, actualData, NaturalAxisData.Z, rescalePoint, affineProfile, pullback, mul_assoc] using
+            hs.axial_equation (rescalePoint Λ p) hp) hsmall hΛ.ne' hP0 hs hp
   }
   · intro η hη
     simp only [angularProfile, pullback, rescalePoint, mul_zero, hs.phi_axis η hη, mul_one]
@@ -528,26 +481,24 @@ theorem reconstruct_solution {h j σ Λ : ℝ} {P0 a₀ : ℝ → ℝ}
   · intro p hp
     change P0 p.2 + (1 / Λ) * P (rescalePoint Λ p) - P0 p.2 = _
     rw [add_sub_cancel_left, hs.pressure_integral (rescalePoint Λ p) hp]
-    have he := intervalIntegral.integral_comp_mul_left
-      (fun Y : ℝ => (a₀ p.2) ^ 2 * (Φ (Y, p.2)) ^ 2) hΛ.ne' (a := 0) (b := p.1)
     simpa only [angularProfile, pullback, rescalePoint, mul_zero, smul_eq_mul, mul_pow,
-      one_div] using he.symm
+      one_div] using (integral_comp_mul_left
+          (fun Y => (a₀ p.2) ^ 2 * (Φ (Y, p.2)) ^ 2) hΛ.ne' (a := 0) (b := p.1)).symm
 
-theorem angularProfile_log_slope_at_four {Λ : ℝ} (hΛ : 0 < Λ)
-    {a : ℝ → ℝ} {Φ : ℝ × ℝ → ℝ}
+theorem angularProfile_log_slope_at_four {Λ} (hΛ : 0 < Λ)
+    {a} {Φ}
     (hΦ : ContDiffOn ℝ ∞ Φ (AxisEvaluation.strip window 20))
-    {η : ℝ} (hη : η ∈ Ioo window.left window.right)
+    {η} (hη : η ∈ Ioo window.left window.right)
     (ha : 0 < a η) (hval : 0 < Φ (4, η)) :
     -2 * (4 / Λ) * partialY (angularProfile a Λ Φ) (4 / Λ, η) /
         angularProfile a Λ Φ (4 / Λ, η) =
       -8 * partialY Φ (4, η) / Φ (4, η) := by
-  have hrad : Λ * (4 / Λ) = 4 := by field_simp
-  have hp : (4 / Λ, η) ∈ domain Λ := by
-    change (Λ * (4 / Λ), η) ∈ AxisEvaluation.strip window 20
-    rw [hrad]
-    exact ⟨by norm_num, hη⟩
-  rw [angularProfile_partialY hΦ a Λ hp]
-  simp only [angularProfile, pullback, rescalePoint, hrad]
+  have hA : Λ * (4 / Λ) = 4 := by field_simp
+  rw [angularProfile_partialY hΦ a Λ (show (4 / Λ, η) ∈ domain Λ by
+      change (Λ * (4 / Λ), η) ∈ AxisEvaluation.strip window 20
+      rw [hA]
+      exact ⟨by norm_num, hη⟩)]
+  simp [angularProfile, pullback, rescalePoint, hA]
   field_simp ; ring
 
 def profileErrorConstant {h j σ : ℝ} {P0 : ℝ → ℝ}

@@ -26,14 +26,14 @@ open Set EulerSmoothLimit EulerLiftedGradientSpace EulerPacketPointJets EulerPac
 
 variable {P T : ℝ} [Fact (0 < P)]
 
-theorem Field.zero_time (hT : 0 ≤ T) :
-    TimeDerivative hT (Field.zero P T) (Field.zero P T) := by
+theorem Field.zero_time hT :
+    TimeDerivative hT (zero P T) (zero P T) := by
   intro t
   exact hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (0 : LiftL2 P)
 
-theorem raw_zero_changeTime {raw : VectorField} {T' : ℝ} (h : T = T') (S : Set Space)
-    (hs : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, raw (t,(x,θ)) = 0) :
-    ∀ (t : Icc (0 : ℝ) T') x, x ∉ S → ∀ θ : ℝ, raw (t,(x,θ)) = 0 := by
+theorem raw_zero_changeTime {raw : VectorField} {T'} (h : T = T') (S : Set Space)
+    (hs : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, raw (t,(x,θ)) = 0) :
+    ∀ (t : Icc (0 : ℝ) T') x, x ∉ S → ∀ θ, raw (t,(x,θ)) = 0 := by
   subst T'
   exact hs
 
@@ -52,9 +52,9 @@ structure ProfileRegularity (P T : ℝ) [Fact (0 < P)] (hT : 0 ≤ T)
   high_time : TimeDerivative hT high highDerivative
   mean_time : TimeDerivative hT mean meanDerivative
   corrector_time : TimeDerivative hT corrector correctorDerivative
-  high_zero : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, a.high (t,(x,θ)) = 0
-  corrector_zero : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, a.corrector (t,(x,θ)) = 0
-  pressure_zero : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ,
+  high_zero : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, a.high (t,(x,θ)) = 0
+  corrector_zero : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, a.corrector (t,(x,θ)) = 0
+  pressure_zero : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ,
     pressureGradient a.highPressure (t,(x,θ)) = 0
   mean_angle : ∀ (t : Icc (0 : ℝ) T) x θ, a.mean (t,(x,θ)) = a.mean (t,(x,0))
 
@@ -94,7 +94,7 @@ def prefixFields {p : ℕ} {a : ℕ → Profile}
   mean i hi := (G i hi).mean
   corrector i hi := (G i hi).corrector
 
-theorem prefixLocality {p : ℕ} {a : ℕ → Profile}
+theorem prefixLocality {p} {a}
     (G : ∀ i, i < p → ProfileRegularity P T hT S (a i)) : PrefixLocality T p a S where
   high_zero i hi := (G i hi).high_zero
   corrector_zero i hi := (G i hi).corrector_zero

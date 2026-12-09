@@ -49,7 +49,7 @@ variable
 
 include H NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem initialized_profile_budgets (p : ℕ) (hp : 1 ≤ p) :
+theorem initialized_profile_budgets p (hp : 1 ≤ p) :
     ProfileBudget (initializedProfileWitness M D hTime τ hτ hτT B δ hδ ξ hs α p) S L.R p :=
   joinedSource_profile_budgets period M D hTime τ hτ hτT B L NB W LM WM BC hRc hcost S α hα hgrowth
     (joinedTerminalPrimary period M D τ hτ hτT B (initialData D δ hδ (α • ξ) hs))

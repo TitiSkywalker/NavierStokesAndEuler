@@ -57,7 +57,7 @@ structure Layout where
   cutoff_smooth : ∀ n, ContDiff ℝ ∞ (cutoff n)
   cutoff_support : ∀ n, support (cutoff n) ⊆ (window n).core
   injective : ∀ n, InjOn TorusAverages.quotientPoint
-    ((fun z => (geometry n).center + (geometry n).basis z) '' (window n).outer)
+    (((geometry n).center + (geometry n).basis ·) '' (window n).outer)
 
 namespace Layout
 
@@ -79,38 +79,32 @@ noncomputable def gaussian (n : ℕ) (Y : Plane) : ℝ := GaussianTailFlat.profi
 noncomputable def nativeGaussian (n : ℕ) (k : Frequency) (Y : Plane) : ℝ :=
   GaussianTailFlat.profile (l.nativeClock n k Y)
 
-theorem cutoff_compact (n : ℕ) : HasCompactSupport (l.cutoff n) :=
+theorem cutoff_compact n : HasCompactSupport (l.cutoff n) :=
   HasCompactSupport.of_support_subset_isCompact (l.window n).core_compact (l.cutoff_support n)
 
-theorem mask_summable (n : ℕ) (Y : Plane) : Summable (fun k => l.nativeMask n k Y) := by
-  obtain ⟨J, hJ⟩ := (l.geometry n).finite_copy_cutoffs (l.cutoff_compact n) ‖Y‖
-  exact summable_of_ne_finset_zero (s := J) (hJ Y le_rfl)
-
-theorem clock_eq_native (n : ℕ) (k : Frequency) (Y : Plane) (hk : l.nativeMask n k Y ≠ 0) :
-    l.clock n Y = l.nativeClock n k Y := by
-  have h := PeriodicPhaseAssembly.periodicClock_germ (P := Unit)
-    (l.geometry n) (l.window n) (l.injective n) k (z := ((), Y)) (l.cutoff_support n hk)
-  exact congrArg (fun t => t / l.length n) h.self_of_nhds
-
-theorem gaussian_eq_native (n : ℕ) (k : Frequency) (Y : Plane) (hk : l.nativeMask n k Y ≠ 0) :
-    l.gaussian n Y = l.nativeGaussian n k Y :=
-  congrArg GaussianTailFlat.profile (l.clock_eq_native n k Y hk)
+theorem clock_eq_native n k Y (hk : l.nativeMask n k Y ≠ 0) :
+    l.clock n Y = l.nativeClock n k Y := congrArg (fun t => t / l.length n) (PeriodicPhaseAssembly.periodicClock_germ (P := Unit)
+      (l.geometry n) (l.window n) (l.injective n) k (z := ((), Y)) (l.cutoff_support n hk)).self_of_nhds
 
 /-- Actual finite native support justifies the scalar/vector infinite sum.
 The Gaussian is inserted once, on each native copy. -/
-theorem gaussian_mask_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (n : ℕ) (Y : Plane) (a : E) :
+theorem gaussian_mask_sum {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    n Y (a : E) :
     (∑' k, l.nativeGaussian n k Y • (l.nativeMask n k Y • a)) =
       l.gaussian n Y • (l.mask n Y • a) := by
+  have gaussian_eq_native (n : ℕ) (k : Frequency) (Y : Plane) (hk : l.nativeMask n k Y ≠ 0) :
+      l.gaussian n Y = l.nativeGaussian n k Y := congrArg GaussianTailFlat.profile (l.clock_eq_native n k Y hk)
   calc
     _ = ∑' k, l.nativeMask n k Y • (l.gaussian n Y • a) := by
       apply tsum_congr
       intro k
       by_cases hk : l.nativeMask n k Y = 0
-      · simp only [hk, zero_smul, smul_zero]
-      · rw [l.gaussian_eq_native n k Y hk]
+      · simp [hk, zero_smul, smul_zero]
+      · rw [gaussian_eq_native n k Y hk]
         exact smul_comm _ _ _
-    _ = l.mask n Y • (l.gaussian n Y • a) := (l.mask_summable n Y).tsum_smul_const _
+    _ = l.mask n Y • (l.gaussian n Y • a) := ((show Summable (l.nativeMask n · Y) by
+        obtain ⟨J, hJ⟩ := (l.geometry n).finite_copy_cutoffs (l.cutoff_compact n) ‖Y‖
+        exact summable_of_ne_finset_zero (s := J) (hJ Y le_rfl))).tsum_smul_const _
     _ = _ := smul_comm _ _ _
 
 end Layout
@@ -121,36 +115,34 @@ noncomputable def homogeneousPressure (K : ℝ) (N Ndot : Space) (A : Space →L
     (u : Space) : ℂ :=
   Complex.I * (TangentProjection.pressureCoefficient N Ndot u (A u) 0 : ℂ) / (K : ℂ)
 
-theorem homogeneousPressure_smul (K c : ℝ) (N Ndot : Space) (A : Space →L[ℝ] Space) (u : Space) :
+theorem homogeneousPressure_smul (K c : ℝ) N Ndot A u :
     homogeneousPressure K N Ndot A (c • u) = c • homogeneousPressure K N Ndot A u := by
-  simp only [homogeneousPressure, TangentProjection.pressureCoefficient, map_smul,
+  simp [homogeneousPressure, TangentProjection.pressureCoefficient, map_smul,
     inner_smul_right, inner_zero_right, add_zero, Complex.real_smul]
   push_cast
   ring
 
-theorem coefficients_amplitude_at {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (a : WaveCoefficients D) (s : StripData D) (d : GraphDirections D)
-    (H : ℕ → D → Mat2) (T R : ℕ → D → Vec2) (mask : ℕ → D → ℝ)
+theorem coefficients_amplitude_at {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    a s d
+    (H : ℕ → D → Mat2) (T R : ℕ → D → Vec2) mask
     (unit Ndot : ℕ → D → Space) (A : ℕ → D → Space →L[ℝ] Space)
-    (j : Fin 2) (n : ℕ) (x : D) :
+    j n x :
     (SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).amplitude n x =
-      SignedWaveUpdate.signedScalar (D := D) s H T R mask j n x • CurlClassBounds.complexify (unit n x) := by
-  simp only [SignedWaveUpdate.coefficients, SignedWaveUpdate.homogeneousCoefficients,
-    SignedWaveUpdate.signedVector, map_smul]
+      SignedWaveUpdate.signedScalar (D := D) s H T R mask j n x • CurlClassBounds.complexify (unit n x) := by simp [SignedWaveUpdate.coefficients, SignedWaveUpdate.homogeneousCoefficients, SignedWaveUpdate.signedVector, map_smul]
 
-theorem coefficients_pressure_at {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (a : WaveCoefficients D) (s : StripData D) (d : GraphDirections D)
-    (H : ℕ → D → Mat2) (T R : ℕ → D → Vec2) (mask : ℕ → D → ℝ)
+theorem coefficients_pressure_at {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    a s d
+    (H : ℕ → D → Mat2) (T R : ℕ → D → Vec2) mask
     (unit Ndot : ℕ → D → Space) (A : ℕ → D → Space →L[ℝ] Space)
-    (j : Fin 2) (n : ℕ) (x : D) :
+    j n x :
     (SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).pressure n x =
       SignedWaveUpdate.signedScalar (D := D) s H T R mask j n x •
         homogeneousPressure (a.frequency n) (a.normal s d n x) (Ndot n x) (A n x) (unit n x) :=
   homogeneousPressure_smul _ _ _ _ _ _
 
-theorem signedScalar_mul_mask {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (s : StripData D) (H : ℕ → D → Mat2) (T R : ℕ → D → Vec2)
-    (mask factor : ℕ → D → ℝ) (j : Fin 2) (n : ℕ) (x : D) :
+theorem signedScalar_mul_mask {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    s (H : ℕ → D → Mat2) (T R : ℕ → D → Vec2)
+    (mask factor : ℕ → D → ℝ) j n x :
     SignedWaveUpdate.signedScalar (D := D) s H T R (fun n x => mask n x * factor n x) j n x =
       factor n x * SignedWaveUpdate.signedScalar (D := D) s H T R mask j n x := by
   unfold SignedWaveUpdate.signedScalar
@@ -189,7 +181,7 @@ noncomputable def views {reference : ℕ} (V : B.Views reference) :
   directions := V.directions
   background := V.background
 
-@[simp] theorem views_map {reference : ℕ} (V : B.Views reference) :
+@[simp] theorem views_map {reference} (V : B.Views reference) :
     (views B l V).map = V.map := rfl
 
 /-- Reuse the actual current state, reference state, and their full-fiber
@@ -217,10 +209,10 @@ noncomputable def stateData {reference : ℕ} {V : B.Views reference} (D : V.Sta
   reference_theta_periodic := D.reference_theta_periodic
   reference_axial_periodic := D.reference_axial_periodic
 
-@[simp] theorem stateData_request {reference : ℕ} {V : B.Views reference} (D : V.StateData) :
+@[simp] theorem stateData_request {reference} {V : B.Views reference} (D : V.StateData) :
     (stateData B l D).request = D.request := rfl
 
-@[simp] theorem stateData_referenceRequest {reference : ℕ} {V : B.Views reference} (D : V.StateData) :
+@[simp] theorem stateData_referenceRequest {reference} {V : B.Views reference} (D : V.StateData) :
     (stateData B l D).referenceRequest = D.referenceRequest := rfl
 
 variable {reference : ℕ} (V : B.Views reference)
@@ -235,9 +227,9 @@ noncomputable def nativeUnit (j : Fin 2) (k : Frequency) (n : ℕ) (x : Cylinder
 /-- One call to the original homogeneous signed quotient constructor. -/
 noncomputable def coefficientsWith (request : ℕ → Cylinder → Vec2) (j : Fin 2)
     (mask : ℕ → Cylinder → ℝ) (unit : ℕ → Cylinder → Space) : WaveCoefficients Cylinder :=
-  SignedWaveUpdate.coefficients ((periodizedPrimary B l).viewBase V.background V.frequency (fun n => V.map n) reference)
+  SignedWaveUpdate.coefficients ((periodizedPrimary B l).viewBase V.background V.frequency (V.map ·) reference)
     V.strip V.directions (fun n x => (periodizedPrimary B l).matrix reference (V.map n x))
-    ((periodizedPrimary B l).viewTarget V.strip V.velocity (fun n => V.map n) reference) request mask unit
+    ((periodizedPrimary B l).viewTarget V.strip V.velocity (V.map ·) reference) request mask unit
     (fun n x => (V.normal n * V.clock n) • B.normalMotion reference (V.map n x))
     (fun n x => V.clock n • B.action reference (V.map n x)) j
 
@@ -257,7 +249,7 @@ noncomputable def referenceNativeUnit (j : Fin 2) (n : ℕ) (k : Frequency) (x :
     ((B.pulse j).lam n) ((B.pulse j).u n) ((B.pulse j).L n)
     ((B.coordinate n x).1, l.nativeClock n k x.1.2.2)
 
-theorem referenceUnit_eq_native (j : Fin 2) (n : ℕ) (k : Frequency) (x : Cylinder)
+theorem referenceUnit_eq_native j n k (x : Cylinder)
     (hk : l.nativeMask n k x.1.2.2 ≠ 0) :
     (periodizedPrimary B l).fundamental j n x = referenceNativeUnit B l j n k x := by
   change PrimaryPulseBounds.normalizedPulse _ _ _ _ (_, l.clock n x.1.2.2) = _
@@ -268,22 +260,21 @@ noncomputable def referenceScalar (request : ℕ → Cylinder → Vec2) (j : Fin
     (n : ℕ) (x : Cylinder) : ℝ :=
   SignedWaveUpdate.signedScalar B.strip B.matrix B.target request B.mask j n x
 
-theorem reference_raw_formula (request : ℕ → Cylinder → Vec2) (j : Fin 2) (n : ℕ) (x : Cylinder) :
+theorem reference_raw_formula (request : ℕ → Cylinder → Vec2) j n (x : Cylinder) :
     (periodizedPrimary B l).raw request j n x =
       l.gaussian n x.1.2.2 • (l.mask n x.1.2.2 •
         (referenceScalar B request j n x •
           CurlClassBounds.complexify ((periodizedPrimary B l).fundamental j n x))) := by
   change l.gaussian n x.1.2.2 • ((periodizedPrimary B l).coefficients request j).amplitude n x = _
   rw [PhysicalSignedWave.PrimaryData.coefficients, coefficients_amplitude_at]
-  have hs : SignedWaveUpdate.signedScalar (periodizedPrimary B l).strip
+  rw [(show SignedWaveUpdate.signedScalar (periodizedPrimary B l).strip
       (periodizedPrimary B l).matrix (periodizedPrimary B l).target request
-      (periodizedPrimary B l).mask j n x = l.mask n x.1.2.2 * referenceScalar B request j n x := by
-    change SignedWaveUpdate.signedScalar B.strip B.matrix B.target request
-      (fun n x => B.mask n x * l.mask n x.1.2.2) j n x = _
-    exact signedScalar_mul_mask _ _ _ _ _ _ _ _ _
-  rw [hs, mul_smul]
+      (periodizedPrimary B l).mask j n x = l.mask n x.1.2.2 * referenceScalar B request j n x by
+      change SignedWaveUpdate.signedScalar B.strip B.matrix B.target request
+        (fun n x => B.mask n x * l.mask n x.1.2.2) j n x = _
+      exact signedScalar_mul_mask _ _ _ _ _ _ _ _ _), mul_smul]
 
-theorem reference_raw_eq_sum (request : ℕ → Cylinder → Vec2) (j : Fin 2) (n : ℕ) :
+theorem reference_raw_eq_sum (request : ℕ → Cylinder → Vec2) j n :
     (periodizedPrimary B l).raw request j n = fun x =>
       ∑' k, l.nativeMask n k x.1.2.2 • (l.nativeGaussian n k x.1.2.2 •
         (referenceScalar B request j n x • CurlClassBounds.complexify (referenceNativeUnit B l j n k x))) := by
@@ -292,7 +283,7 @@ theorem reference_raw_eq_sum (request : ℕ → Cylinder → Vec2) (j : Fin 2) (
   apply tsum_congr
   intro k
   by_cases hk : l.nativeMask n k x.1.2.2 = 0
-  · simp only [hk, zero_smul, smul_zero]
+  · simp [hk, zero_smul, smul_zero]
   · rw [referenceUnit_eq_native B l j n k x hk]
     exact smul_comm _ _ _
 
@@ -305,8 +296,8 @@ structure SupportedRegular (request : ℕ → Cylinder → Vec2) (reference : �
     (l.geometry reference).coordinates k x.1.2.2 ∈ tsupport (l.cutoff reference) →
       l.nativeClock reference k x.1.2.2 ∈ Ioo (0 : ℝ) 1
   prefactor : ∀ j, PhaseJetBounds.PolynomialJets U (fun n _ => B.prefactor j n)
-  target : ∀ j, ContDiffOn ℝ ∞ (fun x => B.target reference x j) B.strip.domain
-  request : ∀ j, ContDiffOn ℝ ∞ (fun x => request reference x j) B.strip.domain
+  target : ∀ j, ContDiffOn ℝ ∞ (B.target reference · j) B.strip.domain
+  request : ∀ j, ContDiffOn ℝ ∞ (request reference · j) B.strip.domain
   mask : ContDiffOn ℝ ∞ (B.mask reference) B.strip.domain
   cone : ∀ x ∈ B.strip.domain, SmoothCovariance.StrictCone (B.matrix reference x) (B.target reference x)
   phase : ContDiffOn ℝ ∞ (B.base.phase reference) B.strip.domain

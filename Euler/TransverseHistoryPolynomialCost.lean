@@ -39,49 +39,52 @@ def differenceEnvelope (Ti ci q q1 d a r x y z : ℝ) : ℝ :=
     q*(4*generatorDifferenceEnvelope ci q q1 x y*slopeEnvelope Ti d a r+
       (2*(Ti+4*ci*q*q1))*slopeDifferenceEnvelope Ti d a r (y+x) z)
 
-theorem historyDifferenceCost_le_envelope (T c Ti ci q q1 d a r x y z : ℝ)
+theorem historyDifferenceCost_le_envelope T c Ti ci q q1 d a r x y z
     (hT : 0 < T) (hT1 : T ≤ 1) (hTi : T⁻¹ ≤ Ti) (hc : 0 < c) (hci : c⁻¹ ≤ ci)
     (hq : 0 ≤ q) (hq1 : 0 ≤ q1) (hd : 0 ≤ d) (ha : 0 ≤ a) (hr : 0 ≤ r)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
     historyDifferenceCost T c q q1 d a r x y z ≤
       differenceEnvelope Ti ci q q1 d a r x y z := by
-  have hTi0 := (inv_pos.mpr hT).le.trans hTi
-  have hci0 := (inv_pos.mpr hc).le.trans hci
-  have hSlope0 : 0 ≤ slopeCost T d a r := by unfold slopeCost affineCost; positivity
-  have hGen0 : 0 ≤ generatorDifferenceCost c q q1 x y := by
-    unfold generatorDifferenceCost; positivity
-  have hGenE0 : 0 ≤ generatorDifferenceEnvelope ci q q1 x y := by
-    unfold generatorDifferenceEnvelope; positivity
-  have hSd0 : 0 ≤ slopeDifferenceCost T d a r (T*y+x) (T^2*z) := by
+  have hK := (inv_pos.2 hT).le.trans hTi
+  have hL := (inv_pos.2 hc).le.trans hci
+  have hC : 0 ≤ slopeCost T d a r := by unfold slopeCost affineCost; positivity
+  have hG : 0 ≤ generatorDifferenceCost c q q1 x y := by
+    unfold generatorDifferenceCost
+    positivity
+  have hD : 0 ≤ generatorDifferenceEnvelope ci q q1 x y := by
+    unfold generatorDifferenceEnvelope
+    positivity
+  have hJ : 0 ≤ slopeDifferenceCost T d a r (T*y+x) (T^2*z) := by
     unfold slopeDifferenceCost slopeCost affineCost endpointDifferenceCost
     positivity
-  have hAff : affineCost T ≤ 2*Ti := by
+  have hH : affineCost T ≤ 2*Ti := by
     unfold affineCost
-    rw [abs_of_pos (inv_pos.mpr hT)]
+    rw [abs_of_pos (inv_pos.2 hT)]
     calc
       (1+T)*T⁻¹ ≤ (1+1)*Ti := by gcongr
       _ = 2*Ti := by ring
-  have hTrace : traceCost T (2*c⁻¹*q*q1) ≤ 2*(Ti+4*ci*q*q1) := by
+  have hF : traceCost T (2*c⁻¹*q*q1) ≤ 2*(Ti+4*ci*q*q1) := by
     unfold traceCost
     calc
       (1+T)*(T⁻¹+2*(2*c⁻¹*q*q1)) ≤ (1+1)*(Ti+2*(2*ci*q*q1)) := by gcongr
       _ = 2*(Ti+4*ci*q*q1) := by ring
-  have hSlope : slopeCost T d a r ≤ slopeEnvelope Ti d a r := by
+  have hE : slopeCost T d a r ≤ slopeEnvelope Ti d a r := by
     unfold slopeCost slopeEnvelope
     gcongr
-  have hGen : generatorDifferenceCost c q q1 x y ≤ generatorDifferenceEnvelope ci q q1 x y := by
+  have hI : generatorDifferenceCost c q q1 x y ≤ generatorDifferenceEnvelope ci q q1 x y := by
     unfold generatorDifferenceCost generatorDifferenceEnvelope
     gcongr
   have hSd : slopeDifferenceCost T d a r (T*y+x) (T^2*z) ≤
       slopeDifferenceEnvelope Ti d a r (y+x) z := by
     unfold slopeDifferenceCost slopeDifferenceEnvelope
-    have hxy : T*y+x ≤ y+x := by nlinarith
+    have hxy : T*y+x ≤ y+x := by
+      nlinarith only [hT, hT1, hTi, hx, hy, hC, hG, hD, hJ, hH, hF, hE, hI]
     have hzT : T^2*z ≤ z := by
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right (pow_le_one₀ hT.le hT1 : T^2 ≤ 1) hz
-    have hEndpoint0 : 0 ≤ endpointDifferenceCost d (2*r^2) a (T*y+x) (T^2*z) := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right (pow_le_one₀ hT.le hT1 : T^2 ≤ 1) hz
+    have hA : 0 ≤ endpointDifferenceCost d (2*r^2) a (T*y+x) (T^2*z) := by
       unfold endpointDifferenceCost
       positivity
-    have hEndpoint : endpointDifferenceCost d (2*r^2) a (T*y+x) (T^2*z) ≤
+    have hB : endpointDifferenceCost d (2*r^2) a (T*y+x) (T^2*z) ≤
         endpointDifferenceCost d (2*r^2) a (y+x) z := by
       unfold endpointDifferenceCost
       gcongr
@@ -95,7 +98,7 @@ theorem historyDifferenceCost_le_envelope (T c Ti ci q q1 d a r x y z : ℝ)
     _ = _ := by ring
 
 theorem differenceEnvelope_mono
-    {Ti ci q q1 d a r x y z Ti' ci' q' q1' d' a' r' x' y' z' : ℝ}
+    {Ti ci q q1 d a r x y z Ti' ci' q' q1' d' a' r' x' y' z'}
     (hTi : 0 ≤ Ti) (hci : 0 ≤ ci) (hq : 0 ≤ q) (hq1 : 0 ≤ q1)
     (hd : 0 ≤ d) (ha : 0 ≤ a) (hr : 0 ≤ r)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
@@ -104,10 +107,10 @@ theorem differenceEnvelope_mono
     (hx' : x ≤ x') (hy' : y ≤ y') (hz' : z ≤ z') :
     differenceEnvelope Ti ci q q1 d a r x y z ≤
       differenceEnvelope Ti' ci' q' q1' d' a' r' x' y' z' := by
-  have hTi0 := hTi.trans hTi'
-  have hci0 := hci.trans hci'
+  have hA := hTi.trans hTi'
+  have hB := hci.trans hci'
   have hq0 := hq.trans hq'
-  have hq10 := hq1.trans hq1'
+  have hC := hq1.trans hq1'
   have hd0 := hd.trans hd'
   have ha0 := ha.trans ha'
   have hr0 := hr.trans hr'

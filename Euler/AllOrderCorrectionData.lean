@@ -48,14 +48,14 @@ structure FieldTower (T : ℝ) where
   value_eq : ∀ q t, value period (realization q t)=field t
 
 /-- Coherence of prescribed Sobolev realizations follows from genuine derivative uniqueness. -/
-theorem FieldTower.truncate {T : ℝ} (f : FieldTower period T) (q : ℕ) :
+theorem FieldTower.truncate {T} (f : FieldTower period T) q :
     (truncateOperator period q).compLeftContinuous ℝ (Icc (0 : ℝ) T) (f.realization (q+1)) =
       f.realization q := by
   apply ContinuousMap.ext
   intro t
   apply value_injective period
   change value period (truncateOperator period q (f.realization (q+1) t))=value period (f.realization q t)
-  rw [value_truncateOperator,f.value_eq,f.value_eq]
+  simp only [value_truncateOperator, f.value_eq]
 
 /-- Actual all-order prescribed coefficient, approximation and residual data; no correction solution or energy estimate is contained here. -/
 structure Data (T : ℝ) where
@@ -102,11 +102,11 @@ def Data.atOrder {T : ℝ} (A : Data period T) (q : ℕ) : CorrectionData period
   residual := A.residual.realization q
 
 /-- Lowering the actual prescribed data gives exactly the next member of the same tower. -/
-theorem Data.lower_atOrder {T : ℝ} (A : Data period T) (q : ℕ) :
+theorem Data.lower_atOrder {T} (A : Data period T) q :
     lowerData period (A.atOrder period (q+1)) (A.metric.jet q) (A.linear.jet q)
       (fun i => (A.quadratic i).jet q) (A.metric.continuous q) (A.linear.continuous q)
       (fun i => (A.quadratic i).continuous q) = A.atOrder period q := by
-  unfold lowerData Data.atOrder
+  unfold lowerData atOrder
   congr 1
   · exact A.approximation.truncate period (q+1)
   · exact A.residual.truncate period q

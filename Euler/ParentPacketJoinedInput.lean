@@ -51,9 +51,9 @@ def secondInitial : SmoothCoefficientPath (Icc (0 : ℝ) τ) (Space →L[ℝ] Sp
   G.second.toSmoothCoefficientPath.comp (initialInclusion G.T τ hτT.le)
 
 omit [CompleteSpace U] in
-theorem secondInitial_derivative (t : ℝ) (ht : t ∈ Icc (0 : ℝ) τ) (x : Space) :
+theorem secondInitial_derivative t (ht : t ∈ Icc (0 : ℝ) τ) x :
     HasDerivWithinAt
-      (fun s => extendPath τ hτ.le ((G.transverseData m hm R S hS).initial τ hτ hτT.le).F₁.field s x)
+      (extendPath τ hτ.le ((G.transverseData m hm R S hS).initial τ hτ hτT.le).F₁.field · x)
       (extendPath τ hτ.le (G.secondInitial τ hτT).field t x) (Icc (0 : ℝ) τ) t :=
   initialPath_hasDerivWithinAt G.T τ G.T_pos.le hτ.le hτT.le
     (pathEvaluation x G.first.field) (pathEvaluation x G.second.field)
@@ -68,7 +68,7 @@ variable {G : Parent} (L : LabelData G) (H : LowBounds G)
   (S : Set Space) (hS : IsCompact S) (τ : ℝ) (hτ : 0 < τ) (hτT : τ < G.T)
   (Ti Cp : ℝ) (hτ1 : τ ≤ 1) (hTi : τ⁻¹ ≤ Ti) (hCp : 0 ≤ Cp)
   (g : C(Icc (0 : ℝ) (G.T-τ),ℝ)) (hg : ∀ t, 0 < g t)
-  (hg0 : g ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩=1)
+  (hg0 : g ⟨0,le_rfl,(sub_pos.2 hτT).le⟩=1)
   (Ω : Set Space) (hΩ : MeasurableSet Ω) (hΩo : IsOpen Ω)
   (hsub : S ⊆ Ω) (hΩball : ∀ x ∈ Ω, ‖x‖ ≤ (1/2 : ℝ))
   (hphysical : PhysicalGrowth ((G.transverseData m hm R S hS).tail τ hτ.le hτT)

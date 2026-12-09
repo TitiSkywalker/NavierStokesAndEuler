@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SizeOf
+open EulerTransverseFixedEvolution
 
 @[expose] public section
 
@@ -54,11 +55,11 @@ structure Coefficients (T : ℝ) (U E : Type*)
   lower : ℝ
   lower_pos : 0 < lower
   lower_bound : ∀ t x v, lower*‖v‖^2 ≤ ‖Q t x v‖^2
-  derivative : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath (Y := Space →ᵇ U →L[ℝ] E) T time_pos.le Q s x)
+  derivative : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath (Y := Space →ᵇ U →L[ℝ] E) T time_pos.le Q · x)
       (extendPath (Y := Space →ᵇ U →L[ℝ] E) T time_pos.le Q₁ t x) (Icc (0 : ℝ) T) t
-  second_derivative : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-    HasDerivWithinAt (fun s => extendPath (Y := Space →ᵇ U →L[ℝ] E) T time_pos.le Q₁ s x)
+  second_derivative : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath (Y := Space →ᵇ U →L[ℝ] E) T time_pos.le Q₁ · x)
       (extendPath (Y := Space →ᵇ U →L[ℝ] E) T time_pos.le Q₂ t x) (Icc (0 : ℝ) T) t
   jacobi : ∀ t x v, Q₂ t x v = -(H t x (Q t x v))
   potential : ℝ
@@ -76,31 +77,31 @@ def frameSecond : C(Icc (0 : ℝ) T,CylinderL2 P U →L[ℝ] CylinderL2 P E) := 
 def hessian : C(Icc (0 : ℝ) T,CylinderL2 P E →L[ℝ] CylinderL2 P E) := fullPathMap P D.H
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem frame_lower (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem frame_lower t u :
     D.lower*‖u‖^2 ≤ ‖D.frame P t u‖^2 :=
   EulerLpOperatorField.full_norm_sq_lower (liftMeasure P) (fieldLift P (D.Q t))
     D.lower D.lower_pos.le (fun x v => D.lower_bound t x.1 v) u
 
 omit [CompleteSpace U] in
-theorem frame_derivative (t : Icc (0 : ℝ) T) :
+theorem frame_derivative t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.frame P))
       (D.frameDerivative P t) (Icc (0 : ℝ) T) t :=
   fullPath_hasDerivWithinAt P T D.time_pos.le D.Q D.Q₁ D.derivative t
 
 omit [CompleteSpace U] in
-theorem frame_second_derivative (t : Icc (0 : ℝ) T) :
+theorem frame_second_derivative t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.frameDerivative P))
       (D.frameSecond P t) (Icc (0 : ℝ) T) t :=
   fullPath_hasDerivWithinAt P T D.time_pos.le D.Q₁ D.Q₂ D.second_derivative t
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem frame_equation (t : Icc (0 : ℝ) T) :
+theorem frame_equation t :
     D.frameSecond P t = -((D.hessian P t).comp (D.frame P t)) :=
   EulerLpOperatorField.full_eq_neg_comp (liftMeasure P) (fieldLift P (D.Q₂ t))
     (fieldLift P (D.H t)) (fieldLift P (D.Q t)) (fun x v => D.jacobi t x.1 v)
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem hessian_upper (t : Icc (0 : ℝ) T) (u : CylinderL2 P E) :
+theorem hessian_upper t u :
     ⟪D.hessian P t u,u⟫_ℝ ≤ D.potential*‖u‖^2 :=
   EulerLpOperatorField.full_quadratic_upper (liftMeasure P) (fieldLift P (D.H t))
     D.potential (fun x v => D.potential_bound t x.1 v) u
@@ -126,7 +127,7 @@ def velocityPath : TimeLp T (CylinderL2 P E) →L[ℝ] C(Icc (0 : ℝ) T,Cylinde
     D.potential D.potential_nonneg (D.hessian_upper P) D.small
 
 def accelerationPath (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) : C(Icc (0 : ℝ) T,CylinderL2 P U) :=
-  EulerTransverseFixedEvolution.classicalAcceleration T D.time_pos.le
+  classicalAcceleration T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small f
@@ -138,39 +139,39 @@ def displacementPath (f : TimeLp T (CylinderL2 P E)) : C(Icc (0 : ℝ) T,Cylinde
     D.potential D.potential_nonneg (D.hessian_upper P) D.small f
 
 def physicalVelocity (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) : C(Icc (0 : ℝ) T,CylinderL2 P E) :=
-  EulerTransverseFixedEvolution.physicalVelocityPath T D.time_pos.le
+  physicalVelocityPath T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small f
 
 def physicalDerivative (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) : C(Icc (0 : ℝ) T,CylinderL2 P E) :=
-  EulerTransverseFixedEvolution.physicalDerivativePath T D.time_pos.le
+  physicalDerivativePath T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small f
 
-theorem velocity_hasDerivWithinAt (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem velocity_hasDerivWithinAt f t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.velocityPath P (pathLp T D.time_pos.le f)))
       (D.accelerationPath P f t) (Icc (0 : ℝ) T) t :=
-  EulerTransverseFixedEvolution.velocityPath_hasDerivWithinAt T D.time_pos.le
+  velocityPath_hasDerivWithinAt T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small
     (D.frameSecond P) (D.frame_second_derivative P) (D.frame_equation P) D.time_pos f t
 
-theorem displacement_hasDerivWithinAt (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem displacement_hasDerivWithinAt f t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.displacementPath P (pathLp T D.time_pos.le f)))
       (D.velocityPath P (pathLp T D.time_pos.le f) t) (Icc (0 : ℝ) T) t :=
-  EulerTransverseFixedEvolution.displacementPath_hasDerivWithinAt T D.time_pos.le
+  displacementPath_hasDerivWithinAt T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small
     (D.frameSecond P) (D.frame_second_derivative P) (D.frame_equation P) D.time_pos f t
 
-theorem physicalVelocity_hasDerivWithinAt (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_hasDerivWithinAt f t :
     HasDerivWithinAt (extendPath T D.time_pos.le (D.physicalVelocity P f))
       (D.physicalDerivative P f t) (Icc (0 : ℝ) T) t :=
-  EulerTransverseFixedEvolution.physicalVelocityPath_hasDerivWithinAt T D.time_pos.le
+  physicalVelocityPath_hasDerivWithinAt T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small
@@ -178,11 +179,11 @@ theorem physicalVelocity_hasDerivWithinAt (f : C(Icc (0 : ℝ) T,CylinderL2 P E)
 
 /-- The exact projected equation (10), now as an equality of actual spatial-
 angular L² fields at every time. -/
-theorem projected_equation (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem projected_equation f t :
     gram (D.frame P t) (D.accelerationPath P f t) =
       (D.frame P t).adjoint (f t-(2 : ℝ) • D.frameDerivative P t
         (D.velocityPath P (pathLp T D.time_pos.le f) t)) :=
-  EulerTransverseFixedEvolution.classicalAcceleration_equation T D.time_pos.le
+  classicalAcceleration_equation T D.time_pos.le
     (D.frame P) (D.frameDerivative P) (D.hessian P)
     D.lower D.lower_pos (D.frame_lower P) (D.frame_derivative P)
     D.potential D.potential_nonneg (D.hessian_upper P) D.small f t

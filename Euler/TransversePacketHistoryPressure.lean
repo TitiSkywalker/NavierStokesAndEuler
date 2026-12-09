@@ -67,36 +67,30 @@ theorem residualPath_average_zero (t : Icc (0 : ℝ) D.T) : average P (B.residua
   change average P (fullOperatorMap P
     (normalFunctional D.normal D.normalLower D.normalLower_pos D.normal_lower t)
     (forcingPath G t-(2 : ℝ) • fullOperatorMap P (D.M.field t) (B.velocityPath G t))) = 0
-  rw [average_fullOperator,map_sub,map_smul,average_fullOperator,
-    B.velocityPath_mean_zero G t,hf,map_zero,smul_zero,sub_self,map_zero]
+  simp only [average_fullOperator, map_sub, map_smul, B.velocityPath_mean_zero G t, hf, map_zero, smul_zero, sub_self]
 
 theorem normalResidual_continuous (t : Icc (0 : ℝ) D.T) : Continuous (B.normalResidual G t) := by
   have hA := smoothField_continuous P _ (B.field_smooth G t)
   have hF := smoothField_continuous P _ (pointField_smooth P (forcingPath G) G.path_orbit t)
-  have hM : Continuous (fun x : LiftDomain P => D.M.field t x.1) :=
-    (D.M.field t).continuous.comp continuous_fst
   have hm : Continuous (fun x : LiftDomain P => D.normal.field t x.1) :=
     (D.normal.field t).continuous.comp continuous_fst
-  exact ((hm.inner hF).sub (continuous_const.mul (hm.inner (hM.clm_apply hA)))).div
-    (hm.norm.pow 2) (fun x => pow_ne_zero 2 (norm_ne_zero_iff.mpr (normal_ne_zero t x.1)))
+  exact ((hm.inner hF).sub (continuous_const.mul (hm.inner (((D.M.field t).continuous.comp continuous_fst : Continuous (fun x : LiftDomain P => D.M.field t x.1)).clm_apply hA)))).div
+    (hm.norm.pow 2) (fun x => pow_ne_zero 2 (norm_ne_zero_iff.2 (normal_ne_zero t x.1)))
 
 theorem normalResidual_smooth (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
     ContDiff ℝ ∞ (localFieldLift P (B.normalResidual G t) x) := by
   have hp : ContDiff ℝ ∞ (fun h : LiftTangent => x.1+h.1) := contDiff_const.add contDiff_fst
   have hm := (D.normal.smooth t).comp hp
-  have hM := (D.M.smooth t).comp hp
-  have hA := B.field_smooth G t x
-  have hF := pointField_smooth P (forcingPath G) G.path_orbit t x
-  have hd : ∀ h : LiftTangent, ⟪D.normal.field t (x.1+h.1),D.normal.field t (x.1+h.1)⟫_ℝ ≠ 0 := by
-    intro h
-    rw [real_inner_self_eq_norm_sq]
-    exact pow_ne_zero 2 (norm_ne_zero_iff.mpr (normal_ne_zero t (x.1+h.1)))
-  have h := ((hm.inner ℝ hF).sub ((contDiff_const (c := (2 : ℝ))).mul
-    (hm.inner ℝ (hM.clm_apply hA)))).div (hm.inner ℝ hm) hd
-  convert h using 1 <;> first
-    | rfl
-    | (funext z; simp only [localFieldLift,normalResidual,forceField,Function.comp_apply,
-        real_inner_self_eq_norm_sq,Pi.div_apply])
+  convert (((hm.inner ℝ (pointField_smooth P (forcingPath G) G.path_orbit t x)).sub ((contDiff_const (c := (2 : ℝ))).mul
+      (hm.inner ℝ (((D.M.smooth t).comp hp).clm_apply (B.field_smooth G t x))))).div (hm.inner ℝ hm) (show ∀ h : LiftTangent, ⟪D.normal.field t (x.1+h.1),D.normal.field t (x.1+h.1)⟫_ℝ ≠ 0 by
+          intro h
+          rw [real_inner_self_eq_norm_sq]
+          exact pow_ne_zero 2 (norm_ne_zero_iff.2 (normal_ne_zero t (x.1+h.1))))) using 1
+  · rfl
+  · rfl
+  · funext z
+    simp only [localFieldLift,normalResidual,forceField,Function.comp_apply,
+        real_inner_self_eq_norm_sq,Pi.div_apply]
 
 /-- The actual scalar L² source equals the literal normal quotient. -/
 theorem residualPath_ae (t : Icc (0 : ℝ) D.T) :
@@ -160,12 +154,11 @@ theorem pressureField_eq_scalarPointField (t : Icc (0 : ℝ) D.T) :
 
 theorem normalResidual_zero_outside (t : Icc (0 : ℝ) D.T) (y : Space) (hy : y ∉ D.support)
     (θ : AddCircle P) : B.normalResidual G t (y,θ) = 0 := by
-  have hf : forceField G t (y,θ) = 0 := by
-    change pointField P (forcingPath G) G.path_orbit t (y,θ) = 0
-    rw [pointField_eq_representative]
-    exact representative_zero_outside P D.support D.support_measurable D.support_compact.isClosed
-      _ _ (G.path t).property (y,θ) hy
-  simp only [normalResidual,hf,B.field_zero_outside G t (y,θ) hy,
+  simp only [normalResidual,(show forceField G t (y,θ) = 0 by
+      change pointField P (forcingPath G) G.path_orbit t (y,θ) = 0
+      rw [pointField_eq_representative]
+      exact representative_zero_outside P D.support D.support_measurable D.support_compact.isClosed
+        _ _ (G.path t).property (y,θ) hy),B.field_zero_outside G t (y,θ) hy,
     map_zero,inner_zero_right,mul_zero,sub_self,zero_div]
 
 theorem pressureField_zero_outside (t : Icc (0 : ℝ) D.T) (y : Space) (hy : y ∉ D.support)
@@ -176,21 +169,13 @@ theorem pressureField_zero_outside (t : Icc (0 : ℝ) D.T) (y : Space) (hy : y �
 theorem field_balance (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
     B.derivativeField G t x+D.M.field t x.1 (B.field G t x)+
       B.normalResidual G t x • D.normal.field t x.1 = forceField G t x := by
-  have hae : (fun y : LiftDomain P => B.derivativeField G t y+D.M.field t y.1 (B.field G t y)+
-      B.normalResidual G t y • D.normal.field t y.1) =ᵐ[liftMeasure P] forceField G t := by
-    filter_upwards [B.balance_ae G t,B.field_ae G t,B.derivativeField_ae G t,
-      pointField_ae P (forcingPath G) G.path_orbit t] with y he ha hd hf
-    rw [ha,hd,hf] at he
-    exact he
-  have hA := smoothField_continuous P _ (B.field_smooth G t)
-  have hD := smoothField_continuous P _ (B.derivativeField_smooth G t)
-  have hF := smoothField_continuous P _ (pointField_smooth P (forcingPath G) G.path_orbit t)
-  have hM : Continuous (fun y : LiftDomain P => D.M.field t y.1) :=
-    (D.M.field t).continuous.comp continuous_fst
-  have hm : Continuous (fun y : LiftDomain P => D.normal.field t y.1) :=
-    (D.normal.field t).continuous.comp continuous_fst
-  exact congrFun (Measure.eq_of_ae_eq hae ((hD.add (hM.clm_apply hA)).add
-    ((B.normalResidual_continuous G t).smul hm)) hF) x
+  exact congrFun (Measure.eq_of_ae_eq (show (fun y : LiftDomain P => B.derivativeField G t y+D.M.field t y.1 (B.field G t y)+
+      B.normalResidual G t y • D.normal.field t y.1) =ᵐ[liftMeasure P] forceField G t by
+      filter_upwards [B.balance_ae G t,B.field_ae G t,B.derivativeField_ae G t,
+        pointField_ae P (forcingPath G) G.path_orbit t] with y he ha hd hf
+      simp only [ha, hd, hf] at he
+      exact he) (((smoothField_continuous P _ (B.derivativeField_smooth G t)).add (((D.M.field t).continuous.comp continuous_fst : Continuous (fun y : LiftDomain P => D.M.field t y.1)).clm_apply (smoothField_continuous P _ (B.field_smooth G t)))).add
+    ((B.normalResidual_continuous G t).smul ((D.normal.field t).continuous.comp continuous_fst : Continuous (fun y : LiftDomain P => D.normal.field t y.1)))) (smoothField_continuous P _ (pointField_smooth P (forcingPath G) G.path_orbit t))) x
 
 /-- The constructed history and its literal normalized pressure solve (11). -/
 theorem field_pressure_equation (t : Icc (0 : ℝ) D.T) (y : Space) (θ : ℝ) :

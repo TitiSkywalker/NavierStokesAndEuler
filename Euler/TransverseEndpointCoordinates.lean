@@ -48,7 +48,7 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (Q Q₁ : C(Icc (0 : ℝ) T, U →L[ℝ] E))
   (H : C(Icc (0 : ℝ) T, E →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t v, c * ‖v‖ ^ 2 ≤ ‖Q t v‖ ^ 2)
-  (hd : ∀ t : Icc (0 : ℝ) T,
+  (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
   (K : ℝ) (hK : 0 ≤ K) (hH : ∀ t v, ⟪H t v, v⟫_ℝ ≤ K * ‖v‖ ^ 2)
   (hsmall : K * (T ^ 2 / 2) ≤ 1 / 2)
@@ -59,19 +59,18 @@ def coordinateSlope : U →L[ℝ] TimeLp T U :=
     (zeroTraceDerivatives (U := U) T hT).subtypeL.comp
       (fixedEndpointCorrection T hT Q Q₁ H c hc hQ hd K hK hH hsmall (affineTrial T hT Q Q₁))
 
-theorem coordinateSlope_product (ξ : U) :
+theorem coordinateSlope_product ξ :
     initialProductDerivative T hT Q Q₁
       (coordinateSlope T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ) =
         fixedEndpointDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall
           (affineTrial T hT Q Q₁) ξ := by
   let r := fixedEndpointCorrection T hT Q Q₁ H c hc hQ hd K hK hH hsmall (affineTrial T hT Q Q₁) ξ
-  have hr : initialTrace T hT (r : TimeLp T U) = 0 := r.property
   change initialProductDerivative T hT Q Q₁
     (constantFieldOperator T hT (T⁻¹ • ξ) - (r : TimeLp T U)) = _
-  rw [map_sub, initialProductDerivative_eq_product_of_trace_zero T hT Q Q₁ _ hr]
+  simp only [map_sub, initialProductDerivative_eq_product_of_trace_zero T hT Q Q₁ _ (r.property : initialTrace T hT (r : TimeLp T U) = 0)]
   rfl
 
-theorem coordinateSlope_derivative (ξ : U) :
+theorem coordinateSlope_derivative ξ :
     initialCoordinateDerivative T hT Q Q₁ c hc hQ
       (fixedEndpointDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall
         (affineTrial T hT Q Q₁) ξ) =
@@ -80,10 +79,10 @@ theorem coordinateSlope_derivative (ξ : U) :
   exact initialCoordinateOperator_product T hT Q Q₁ c hc hQ hd _
 
 variable (m : Icc (0 : ℝ) T → E) (hm : ∀ t v, ⟪m t, Q t v⟫_ℝ = 0)
-  (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ v : U, Q t v = η)
+  (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ v, Q t v = η)
 
 include hm hRange in
-theorem coordinateSlope_physical_derivative (ξ : U) :
+theorem coordinateSlope_physical_derivative ξ :
     initialCoordinateDerivative T hT Q Q₁ c hc hQ
       (endpointDerivative T hT m H K hK hH hsmall (affineTrial T hT Q Q₁) ξ) =
       coordinateSlope T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ := by
@@ -91,7 +90,7 @@ theorem coordinateSlope_physical_derivative (ξ : U) :
   exact coordinateSlope_derivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ
 
 include hm hRange in
-theorem coordinateSlope_ae (hTpos : 0 < T) (ξ : U) :
+theorem coordinateSlope_ae (hTpos : 0 < T) ξ :
     (coordinateSlope T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ : ℝ → U) =ᵐ[timeMeasure T]
       coordinateVelocityPath T hT Q Q₁ c hc hQ H
         (endpointDerivative T hT m H K hK hH hsmall (affineTrial T hT Q Q₁) ξ) := by
@@ -120,44 +119,40 @@ def historyVelocity : U →L[ℝ] C(Icc (0 : ℝ) T, E) :=
 section Regularity
 
 variable (Q₂ : C(Icc (0 : ℝ) T, U →L[ℝ] E)) (hTpos : 0 < T)
-  (hd₁ : ∀ t : Icc (0 : ℝ) T,
+  (hd₁ : ∀ t,
     HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
   (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
 
 include hm hRange hd₁ hframe hTpos in
-theorem coordinateSlope_h1 (ξ : U) :
+theorem coordinateSlope_h1 ξ :
     let v := coordinateVelocityPath T hT Q Q₁ c hc hQ H
       (endpointDerivative T hT m H K hK hH hsmall (affineTrial T hT Q Q₁) ξ)
     AbsolutelyContinuousOnInterval v 0 T ∧
       (coordinateSlope T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ : ℝ → U) =ᵐ[timeMeasure T] v ∧
       ∀ᵐ t ∂timeMeasure T,
         HasDerivAt v (coordinateAcceleration T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ t) t := by
-  dsimp only
+  dsimp
   let u := endpointDerivative T hT m H K hK hH hsmall (affineTrial T hT Q Q₁) ξ
   let v := coordinateVelocityPath T hT Q Q₁ c hc hQ H u
-  have hv := coordinateVelocityPath_continuous T hT Q Q₁ c hc hQ H u
   let g : C(Icc (0 : ℝ) T, U) := ⟨fun t => generator T Q Q₁ c hc hQ t (v t),
-    (generator T Q Q₁ c hc hQ).continuous.clm_apply (hv.comp continuous_subtype_val)⟩
+    (generator T Q Q₁ c hc hQ).continuous.clm_apply ((coordinateVelocityPath_continuous T hT Q Q₁ c hc hQ H u).comp continuous_subtype_val)⟩
   have hdv (t : Icc (0 : ℝ) T) : HasDerivWithinAt v (g t) (Icc (0 : ℝ) T) t :=
     (endpoint_coordinate_equation T hT Q Q₁ Q₂ c hc hQ H hTpos hd hd₁ hframe
       m hm hRange K hK hH hsmall _ (affineTrial_tangent T hT Q Q₁ hd m hm) ξ t).2
-  have hcont : AbsolutelyContinuousOnInterval v 0 T := by
-    have hl : LipschitzOnWith ‖g‖₊ v (Icc (0 : ℝ) T) := by
-      apply (convex_Icc (0 : ℝ) T).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
-        (f' := extendPath T hT g)
-      · intro t ht
-        simpa only [extendPath, projIcc_of_mem hT ht] using hdv ⟨t, ht⟩
-      · intro t ht
-        exact g.norm_coe_le_norm (projIcc 0 T hT t)
-    exact (show LipschitzOnWith ‖g‖₊ v (uIcc (0 : ℝ) T) by
-      simpa only [uIcc_of_le hT] using hl).absolutelyContinuousOnInterval
   have hae := coordinateSlope_ae T hT Q Q₁ H c hc hQ hd K hK hH hsmall m hm hRange hTpos ξ
-  refine ⟨hcont, hae, ?_⟩
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T := by
-    change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
-    rw [← restrict_Ioo_eq_restrict_Icc]
-    exact ae_restrict_mem measurableSet_Ioo
-  filter_upwards [hmem, hae, timeMultiplier_ae T hT (generator T Q Q₁ c hc hQ)
+  refine ⟨(show AbsolutelyContinuousOnInterval v 0 T by
+      exact (show LipschitzOnWith ‖g‖₊ v (uIcc (0 : ℝ) T) by
+        simpa [uIcc_of_le hT] using (show LipschitzOnWith ‖g‖₊ v (Icc (0 : ℝ) T) by
+            apply (convex_Icc (0 : ℝ) T).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+              (f' := extendPath T hT g)
+            · intro t ht
+              simpa [extendPath, projIcc_of_mem hT ht] using hdv ⟨t, ht⟩
+            · intro t ht
+              exact g.norm_coe_le_norm (projIcc 0 T hT t))).absolutelyContinuousOnInterval), hae, ?_⟩
+  filter_upwards [(show ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T by
+      change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
+      rw [← restrict_Ioo_eq_restrict_Icc]
+      exact ae_restrict_mem measurableSet_Ioo), hae, timeMultiplier_ae T hT (generator T Q Q₁ c hc hQ)
     (coordinateSlope T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ)] with t ht hs ha
   have hti : t ∈ Icc (0 : ℝ) T := ⟨ht.1.le, ht.2.le⟩
   change HasDerivAt v (timeMultiplier T hT (generator T Q Q₁ c hc hQ)
@@ -165,21 +160,21 @@ theorem coordinateSlope_h1 (ξ : U) :
   rw [ha, hs]
   have hdt := (hdv ⟨t, hti⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
   change HasDerivAt v (generator T Q Q₁ c hc hQ ⟨t, hti⟩ (v t)) t at hdt
-  simpa only [extendPath, projIcc_of_mem hT hti] using hdt
+  simpa [extendPath, projIcc_of_mem hT hti] using hdt
 
 include hm hRange hd₁ hframe hTpos in
 /-- The bounded reconstruction is the actual classical coordinate velocity at
 every time, so the history estimates concern the primary solution itself. -/
-theorem continuousCoordinateVelocity_eq (ξ : U) (t : Icc (0 : ℝ) T) :
+theorem continuousCoordinateVelocity_eq ξ t :
     continuousCoordinateVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ t =
       coordinateVelocityPath T hT Q Q₁ c hc hQ H
         (endpointDerivative T hT m H K hK hH hsmall (affineTrial T hT Q Q₁) ξ) t := by
-  have hreg := coordinateSlope_h1 T hT Q Q₁ H c hc hQ hd K hK hH hsmall
+  have hA := coordinateSlope_h1 T hT Q Q₁ H c hc hQ hd K hK hH hsmall
     m hm hRange Q₂ hTpos hd₁ hframe ξ
-  exact reconstruction_eq_path T hTpos _ _ _ hreg.1 hreg.2.1 hreg.2.2 t
+  exact reconstruction_eq_path T hTpos _ _ _ hA.1 hA.2.1 hA.2.2 t
 
 include hm hRange hd₁ hframe hTpos in
-theorem historyVelocity_eq (ξ : U) (t : Icc (0 : ℝ) T) :
+theorem historyVelocity_eq ξ t :
     historyVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ t =
       Q t (coordinateVelocityPath T hT Q Q₁ c hc hQ H
         (endpointDerivative T hT m H K hK hH hsmall (affineTrial T hT Q Q₁) ξ) t) := by

@@ -104,12 +104,6 @@ theorem future_derivative_bound (n : ℕ) :
     block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (futureDerivative τ hτ hτT B Y))) n 0 ≤
         EulerSourceCylinderTimeBounds.physicalCost ι q L.Ri L.C₀ L.C₁ 0 1*majorant L.R (d+3) n := by
-  have hf (j : ℕ) : block directions q (fun a => pathTranslate P a
-      (normalize L.g L.positive (HistoryData.forcingPath (zeroForcing (P := P) (D.tail τ hτ.le hτT)))))
-        j 0 ≤ 0*majorant L.R (d+2) j := by
-    simp only [HistoryData.forcingPath,zeroForcing,zero_mul]
-    erw [map_zero]
-    simp only [map_zero,block_zero_function,le_refl]
   dsimp only [futureDerivative]
   rw [show d+3=d+2+1 by omega]
   exact
@@ -121,34 +115,34 @@ theorem future_derivative_bound (n : ℕ) :
       L.forward_inverse
       (fun j t x => L.frame_bound j (tailInclusion D.T τ hτ.le t) x)
       (fun j t x => L.frameDerivative_bound j (tailInclusion D.T τ hτ.le t) x)
-      L.forcing_radius H.forward_radius L.propagator (d+2) hf
+      L.forcing_radius H.forward_radius L.propagator (d+2) (fun (j : ℕ) ↦ show block directions q (fun a => pathTranslate P a
+      (normalize L.g L.positive (HistoryData.forcingPath (zeroForcing (P := P) (D.tail τ hτ.le hτT)))))
+        j 0 ≤ 0*majorant L.R (d+2) j by
+          simp only [HistoryData.forcingPath,zeroForcing,zero_mul]
+          erw [map_zero]
+          simp only [map_zero,block_zero_function,le_refl])
       (H.terminal_bound Y directions hdir d hYb) L.radius_bounds.1 n
 
 theorem velocity_unit_bound (n : ℕ) :
     block directions q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B Y))) n 0 ≤
         H.velocityCost*majorant L.R (d+3) n := by
-  have hb := normalized_join_block P D.T τ hτ.le hτT.le L.g L.positive L.initial_one
-    (pastVelocity τ hτ hτT B Y) (futureVelocity τ hτ hτT B Y) (velocity_match τ hτ hτT B Y)
-    (pastVelocity_orbit τ hτ hτT B Y) (futureVelocity_orbit τ hτ hτT B Y) directions q n 0
-  have hC : 0 ≤ H.endpointBudget.velocityCost :=
-    mul_nonneg (mul_nonneg (by norm_num)
-      (sobolevCoefficientAmplitude_nonneg q L.Rc L.C₀ L.Rc_nonneg L.C₀_nonneg))
-      H.endpointBudget.coordinateCost_nonneg
-  have hp := (H.past_velocity_bound Y directions hdir d hYb n).trans
-    (mul_le_mul_of_nonneg_left (majorant_mono_shift L.R L.radius_bounds.1 (d+2) (d+3) n (by omega)) hC)
-  exact hb.trans (by
+  exact (normalized_join_block P D.T τ hτ.le hτT.le L.g L.positive L.initial_one
+      (pastVelocity τ hτ hτT B Y) (futureVelocity τ hτ hτT B Y) (velocity_match τ hτ hτT B Y)
+      (pastVelocity_orbit τ hτ hτT B Y) (futureVelocity_orbit τ hτ hτT B Y) directions q n 0).trans (by
     simpa only [velocityCost,add_mul] using
-      add_le_add hp (H.future_velocity_bound Y directions hdir d hYb n))
+      add_le_add ((H.past_velocity_bound Y directions hdir d hYb n).trans
+          (mul_le_mul_of_nonneg_left (majorant_mono_shift L.R L.radius_bounds.1 (d+2) (d+3) n (by omega)) (mul_nonneg (mul_nonneg (by norm_num)
+              (sobolevCoefficientAmplitude_nonneg q L.Rc L.C₀ L.Rc_nonneg L.C₀_nonneg))
+              H.endpointBudget.coordinateCost_nonneg : 0 ≤ H.endpointBudget.velocityCost))) (H.future_velocity_bound Y directions hdir d hYb n))
 
 theorem derivative_unit_bound (n : ℕ) :
     block directions q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (derivativePath τ hτ hτT B Y))) n 0 ≤
         H.derivativeCost*majorant L.R (d+3) n := by
-  have hb := normalized_join_block P D.T τ hτ.le hτT.le L.g L.positive L.initial_one
-    (pastDerivative τ hτ hτT B Y) (futureDerivative τ hτ hτT B Y) (derivative_match τ hτ hτT B Y)
-    (pastDerivative_orbit τ hτ hτT B Y) (futureDerivative_orbit τ hτ hτT B Y) directions q n 0
-  exact hb.trans (by
+  exact (normalized_join_block P D.T τ hτ.le hτT.le L.g L.positive L.initial_one
+      (pastDerivative τ hτ hτT B Y) (futureDerivative τ hτ hτT B Y) (derivative_match τ hτ hτT B Y)
+      (pastDerivative_orbit τ hτ hτT B Y) (futureDerivative_orbit τ hτ hτT B Y) directions q n 0).trans (by
     simpa only [derivativeCost,add_mul] using
       add_le_add (H.past_derivative_bound Y directions hdir d hYb n)
         (H.future_derivative_bound Y directions hdir d hYb n))

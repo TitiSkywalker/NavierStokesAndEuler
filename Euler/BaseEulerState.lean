@@ -67,32 +67,30 @@ theorem initialOddData : OddData (initialParent β hβ ell hell hell1) :=
 def initialLowBounds : LowBounds (initialParent β hβ ell hell hell1) :=
   lowBounds (solutionLabelData β hβ ell hell hell1)
 
-theorem initial_velocity (x : Space) :
+theorem initial_velocity x :
     (initialParent β hβ ell hell hell1).velocity.field ⟨0,le_rfl,initialTime_pos.le⟩ x=
       velocity (linear β) x :=
   solution_initial_velocity β hβ ell hell hell1 x
 
-theorem solution_initialStrain (x : Space) (hx : ‖ell • x‖ < 1) :
+theorem solution_initialStrain x (hx : ‖ell • x‖ < 1) :
     (solutionParent β hβ ell hell hell1).initialStrain.field x=linear β := by
   rw [Parent.initialStrain_apply,Parent.first_apply]
-  have he : ((solutionParent β hβ ell hell hell1).velocity.field
-      (solutionParent β hβ ell hell hell1).zeroTime : Space → Space)=velocity (linear β) :=
-    funext (solution_initial_velocity β hβ ell hell hell1)
-  rw [he]
+  rw [(funext (solution_initial_velocity β hβ ell hell hell1) : ((solutionParent β hβ ell hell hell1).velocity.field
+      (solutionParent β hβ ell hell hell1).zeroTime : Space → Space)=velocity (linear β))]
   exact velocity_fderiv_plateau _ (linear_trace β) (ell • x) hx
 
-theorem initialStrain_plateau (x : Space) (hx : ‖ell • x‖ < 1) :
+theorem initialStrain_plateau x (hx : ‖ell • x‖ < 1) :
     (initialParent β hβ ell hell hell1).initialStrain.field x=linear β := by
   change ((solutionParent β hβ ell hell hell1).restrictTime initialTime initialTime_pos
     initialTime_le).initialStrain.field x=linear β
   erw [Parent.restrictTime_initialStrain]
   exact solution_initialStrain β hβ ell hell hell1 x hx
 
-theorem initial_strain_bound (t : Icc (0 : ℝ) initialTime) (x : Space) :
+theorem initial_strain_bound (t : Icc (0 : ℝ) initialTime) x :
     ‖(initialParent β hβ ell hell hell1).strain.field t x‖ ≤ initialCoefficientCost :=
   strain_norm (initialLabelData β hβ ell hell hell1) t x
 
-theorem initial_curvature_bound (t : Icc (0 : ℝ) initialTime) (x : Space) :
+theorem initial_curvature_bound (t : Icc (0 : ℝ) initialTime) x :
     ‖(initialParent β hβ ell hell hell1).curvature.field t x‖ ≤ initialCoefficientCost :=
   curvature_norm (initialLabelData β hβ ell hell hell1) t x
 

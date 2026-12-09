@@ -46,7 +46,7 @@ def FiniteFamily.pointPressure (F : FiniteFamily period hT A)
     (F.signedPressurePath period 6 le_rfl t))
 
 /-- The canonical pressure represents the actual common signed L² pressure. -/
-theorem FiniteFamily.pointPressure_ae (F : FiniteFamily period hT A) (t : Icc (0 : ℝ) T) :
+theorem FiniteFamily.pointPressure_ae (F : FiniteFamily period hT A) t :
     (F.commonPressure period t : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       F.pointPressure period t :=
   representative_ae period (restrictOperator period (by omega : 3 ≤ 6)
@@ -61,10 +61,10 @@ theorem FiniteFamily.pointPressure_joint_continuous (F : FiniteFamily period hT 
 
 /-- Proved pressure coherence supplies spatial smoothness of the canonical pressure representative. -/
 theorem FiniteFamily.pointPressure_smooth (F : FiniteFamily period hT A) (C : ComparisonData period hT A)
-    (t : Icc (0 : ℝ) T) (x : LiftDomain period) :
+    t x :
     ContDiff ℝ ∞ (localFieldLift period (F.pointPressure period t) x) := by
   obtain ⟨g, hg, ha⟩ := exists_smooth_representative period (F.commonPressure period t)
-    (fun n => F.pressureJet period C n t)
+    (F.pressureJet period C · t)
   have he : F.pointPressure period t = g :=
     representative_eq period _ g (smoothField_continuous period g hg) ha
   rw [he]
@@ -76,7 +76,7 @@ def FiniteFamily.graphPressure (F : FiniteFamily period hT A) (k : ℝ)
   A.κ • F.pointPressure period t (cylinderGraph period k A.direction x)
 
 /-- The actual graph pressure-gradient field is jointly continuous. -/
-theorem FiniteFamily.graphPressure_joint_continuous (F : FiniteFamily period hT A) (k : ℝ) :
+theorem FiniteFamily.graphPressure_joint_continuous (F : FiniteFamily period hT A) k :
     Continuous (F.graphPressure period k).uncurry :=
   ((F.pointPressure_joint_continuous period).comp
     (continuous_fst.prodMk
@@ -84,7 +84,7 @@ theorem FiniteFamily.graphPressure_joint_continuous (F : FiniteFamily period hT 
 
 /-- The actual common pressure has a genuine smooth scalar potential on each reciprocal-frequency graph. -/
 theorem FiniteFamily.graphPressure_has_potential (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (k : ℝ) (hk : k * A.κ = 1) (t : Icc (0 : ℝ) T) :
+    (C : ComparisonData period hT A) k (hk : k * A.κ = 1) t :
     ∃ q : Vector3 → ℝ, ContDiff ℝ ∞ q ∧
       ∀ x, gradient q x = F.graphPressure period k t x :=
   gradientSpace_has_graph_potential period A.κ k hk A.direction
@@ -98,7 +98,7 @@ def FiniteFamily.normalizedGraphPotential (F : FiniteFamily period hT A) (k : �
 
 /-- The normalized scalar pressure is spatially smooth at every time. -/
 theorem FiniteFamily.normalizedGraphPotential_smooth (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (k : ℝ) (hk : k * A.κ = 1) (t : Icc (0 : ℝ) T) :
+    (C : ComparisonData period hT A) k (hk : k * A.κ = 1) t :
     ContDiff ℝ ∞ (F.normalizedGraphPotential period k t) := by
   obtain ⟨q, hq, hg⟩ := F.graphPressure_has_potential period C k hk t
   exact radialPotential_smooth _
@@ -106,8 +106,8 @@ theorem FiniteFamily.normalizedGraphPotential_smooth (F : FiniteFamily period hT
 
 /-- The canonical scalar pressure has the actual signed graph pressure as its gradient. -/
 theorem FiniteFamily.normalizedGraphPotential_gradient (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (k : ℝ) (hk : k * A.κ = 1)
-    (t : Icc (0 : ℝ) T) (x : Vector3) :
+    (C : ComparisonData period hT A) k (hk : k * A.κ = 1)
+    t x :
     gradient (F.normalizedGraphPotential period k t) x =
       A.κ • F.pointPressure period t (cylinderGraph period k A.direction x) := by
   obtain ⟨q, hq, hg⟩ := F.graphPressure_has_potential period C k hk t

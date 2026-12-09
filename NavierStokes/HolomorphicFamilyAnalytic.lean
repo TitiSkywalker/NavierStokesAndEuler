@@ -38,7 +38,7 @@ private def constantPath : ℂ →L[ℝ] C(Angles, ℂ) :=
     map_smul' := by intros; rfl
   } 1 (by
     intro z
-    simpa only [one_mul] using (ContinuousMap.norm_le _ (norm_nonneg z)).mpr (fun _ => le_rfl))
+    simpa [one_mul] using (ContinuousMap.norm_le _ (norm_nonneg z)).2 (fun _ => le_rfl))
 
 private def circlePath (c : ℂ) (σ : ℝ) : C(Angles, ℂ) :=
   ⟨fun θ => circleMap c σ θ, (continuous_circleMap c σ).comp continuous_subtype_val⟩
@@ -47,11 +47,11 @@ private def tangentPath (σ : ℝ) : C(Angles, ℂ) :=
   ⟨fun θ => circleMap 0 σ θ * I,
     ((continuous_circleMap 0 σ).comp continuous_subtype_val).mul continuous_const⟩
 
-private theorem inversePath_apply {f : C(Angles, ℂ)} (hf : IsUnit f) (θ : Angles) :
+private theorem inversePath_apply {f : C(Angles, ℂ)} (hf : IsUnit f) θ :
     Ring.inverse f θ = (f θ)⁻¹ := by
-  have h := congrArg (fun g : C(Angles, ℂ) => g θ) (Ring.mul_inverse_cancel f hf)
+  have h := congrArg (fun g => g θ) (Ring.mul_inverse_cancel f hf)
   change f θ * Ring.inverse f θ = 1 at h
-  exact eq_inv_of_mul_eq_one_left (by simpa only [mul_comm] using h)
+  exact eq_inv_of_mul_eq_one_left (by simpa [mul_comm] using h)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 

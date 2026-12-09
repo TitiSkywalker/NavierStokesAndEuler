@@ -43,20 +43,17 @@ def fastHessianRemainder (a : LiftTangent → ℝ) (k : ℝ) (m : Space) (Y : Sp
     (((fderiv ℝ a (graphMap k m (Y x))).comp (inl ℝ Space ℝ)).comp (J x)).smulRight
       (transportedNormal m J x))
 
-theorem fastForce_hasFDerivAt (a : LiftTangent → ℝ) (k : ℝ) (hk : k ≠ 0)
-    (m : Space) (Y : Space → Space) (J : Space → Space →L[ℝ] Space)
-    (x : Space) (hY : HasFDerivAt Y (J x) x) (hJ : DifferentiableAt ℝ J x)
+theorem fastForce_hasFDerivAt (a : LiftTangent → ℝ) k (hk : k ≠ 0)
+    (m : Space) Y (J : Space → Space →L[ℝ] Space)
+    x (hY : HasFDerivAt Y (J x) x) (hJ : DifferentiableAt ℝ J x)
     (ha : DifferentiableAt ℝ a (graphMap k m (Y x))) :
     HasFDerivAt (fastForce a k m Y J)
       (angularDerivative a (graphMap k m (Y x)) •
         rankOne ℝ (transportedNormal m J x) (transportedNormal m J x)+
           fastHessianRemainder a k m Y J x) x := by
-  have hgraph : HasFDerivAt (fun y => graphMap k m (Y y)) ((graphMap k m).comp (J x)) x :=
-    (graphMap k m).hasFDerivAt.comp x hY
-  have hcomp := ha.hasFDerivAt.comp x hgraph
   have hn : DifferentiableAt ℝ (transportedNormal m J) x :=
     (adjoint.differentiableAt.comp x hJ).clm_apply (differentiableAt_const m)
-  convert! (hcomp.smul hn.hasFDerivAt).const_smul k⁻¹ using 1
+  convert! ((ha.hasFDerivAt.comp x ((graphMap k m).hasFDerivAt.comp x hY : HasFDerivAt (fun y => graphMap k m (Y y)) ((graphMap k m).comp (J x)) x)).smul hn.hasFDerivAt).const_smul k⁻¹ using 1
   apply ContinuousLinearMap.ext
   intro v
   simp only [fastHessianRemainder,angularDerivative,add_apply,smul_apply,comp_apply,
@@ -65,10 +62,10 @@ theorem fastForce_hasFDerivAt (a : LiftTangent → ℝ) (k : ℝ) (hk : k ≠ 0)
   rw [← (J x).adjoint_inner_left v m]
   dsimp only [transportedNormal]
   match_scalars <;> field_simp
-  all_goals ring
+  ring
 
-theorem fastHessianRemainder_norm_le (a : LiftTangent → ℝ) (k : ℝ) (m : Space)
-    (Y : Space → Space) (J : Space → Space →L[ℝ] Space) (x : Space) :
+theorem fastHessianRemainder_norm_le a k m
+    Y J x :
     ‖fastHessianRemainder a k m Y J x‖ ≤
       |k⁻¹| * (|a (graphMap k m (Y x))| * ‖fderiv ℝ (transportedNormal m J) x‖ +
         ‖fderiv ℝ a (graphMap k m (Y x))‖ * ‖J x‖ * ‖transportedNormal m J x‖) := by
@@ -81,12 +78,12 @@ theorem fastHessianRemainder_norm_le (a : LiftTangent → ℝ) (k : ℝ) (m : Sp
   apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
   apply (opNorm_comp_le _ _).trans
   apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-  simpa only [norm_inl, mul_one] using
+  simpa [norm_inl, mul_one] using
     opNorm_comp_le (fderiv ℝ a (graphMap k m (Y x))) (inl ℝ Space ℝ)
 
 theorem norm_fderiv_smul_unit (a : LiftTangent → ℝ) (m : Space) (hm : ‖m‖=1)
-    (z : LiftTangent) (ha : DifferentiableAt ℝ a z) :
-    ‖fderiv ℝ (fun y => a y • m) z‖ = ‖fderiv ℝ a z‖ := by
-  rw [(ha.hasFDerivAt.smul_const m).fderiv,norm_smulRight_apply,hm,mul_one]
+    z (ha : DifferentiableAt ℝ a z) :
+    ‖fderiv ℝ (a · • m) z‖ = ‖fderiv ℝ a z‖ := by
+  simp only [(ha.hasFDerivAt.smul_const m).fderiv, norm_smulRight_apply, hm, mul_one]
 
 end EulerPacketGraphHessian

@@ -76,6 +76,7 @@ public import Mathlib.Tactic.ToAdditive
 public import Mathlib.Tactic.ToDual
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Util.Notation3
+open Real
 
 @[expose] public section
 
@@ -100,25 +101,23 @@ private def idealAxialVelocity (η : ℝ) : ℝ := 4 * η
 
 /-- The exact negative part of the scaled pulse energy in equation (13). -/
 theorem pulse_negative_energy_integral :
-    (∫ z in (0 : ℝ)..13, (1 / 2 : ℝ) * Real.exp (-2 * z)) =
-      (1 - Real.exp (-26)) / 4 := by
+    (∫ z in (0 : ℝ)..13, (1 / 2 : ℝ) * exp (-2 * z)) =
+      (1 - exp (-26)) / 4 := by
   rw [intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left Real.exp (by norm_num : (-2 : ℝ) ≠ 0),
+    intervalIntegral.integral_comp_mul_left exp (by norm_num : (-2 : ℝ) ≠ 0),
     integral_exp]
   norm_num
   ring
 
-def pulseEnergyDebt : ℝ := (1 - Real.exp (-26)) / 4
+def pulseEnergyDebt : ℝ := (1 - exp (-26)) / 4
 
 theorem pulse_energy_debt_bounds :
     (6 / 25 : ℝ) ≤ pulseEnergyDebt ∧ pulseEnergyDebt ≤ 1 / 4 := by
-  have hexp : (27 : ℝ) ≤ Real.exp 26 := by
-    linarith [Real.add_one_le_exp (26 : ℝ)]
-  have hinv : Real.exp (-26) ≤ 1 / 27 := by
-    rw [Real.exp_neg]
-    simpa only [one_div] using
-      one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 27) hexp
-  have hpos := (Real.exp_pos (-26 : ℝ)).le
+  have hA : exp (-26) ≤ 1 / 27 := by
+    rw [exp_neg]
+    simpa [one_div] using
+      one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 27) (show (27 : ℝ) ≤ exp 26 by linarith [add_one_le_exp (26 : ℝ)])
+  have hB := (exp_pos (-26 : ℝ)).le
   unfold pulseEnergyDebt
   constructor <;> linarith
 

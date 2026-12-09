@@ -30,13 +30,11 @@ variable (P : ℝ) [Fact (0 < P)]
 
 omit [Fact (0 < P)] [NormedAddCommGroup V] [NormedSpace ℝ V] in
 theorem coverField_eq_local (f : LiftDomain P → V) :
-    (fun z : LiftTangent => f (z.1,(z.2 : AddCircle P))) = localFieldLift P f 0 := by
-  funext z
-  simp only [localFieldLift, Prod.fst_zero, Prod.snd_zero, zero_add]
+    (fun z => f (z.1,(z.2 : AddCircle P))) = localFieldLift P f 0 := by grind [localFieldLift, Prod.fst_zero, Prod.snd_zero, zero_add]
 
 omit [Fact (0 < P)] in
 theorem coverField_fderiv (f : LiftDomain P → V) (z : LiftTangent) :
-    fderiv ℝ (fun y : LiftTangent => f (y.1,(y.2 : AddCircle P))) z =
+    fderiv ℝ (fun y => f (y.1,(y.2 : AddCircle P))) z =
       fieldFDeriv P f (z.1,(z.2 : AddCircle P)) := by
   rw [coverField_eq_local]
   exact (fderiv_localFieldLift_cover P f z).symm

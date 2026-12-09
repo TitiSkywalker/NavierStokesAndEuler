@@ -42,7 +42,7 @@ local instance (a b : ℕ) : SecondCountableTopologyEither Vector3 (Tensor a →
 
 variable {K : Type*} [TopologicalSpace K]
   (Y : C(K,C(Vector3,Vector3))) (hmp : ∀ t, MeasurePreserving (Y t) volume volume)
-  (u : ∀ i : ℕ, C(K,Lp (Tensor i) 2 (volume : Measure Vector3)))
+  (u : ∀ i, C(K,Lp (Tensor i) 2 (volume : Measure Vector3)))
 
 def pulledJetPath (i : ℕ) : C(K,Lp (Tensor i) 2 (volume : Measure Vector3)) where
   toFun t := Lp.compMeasurePreserving (Y t) (hmp t) (u i t)
@@ -50,7 +50,7 @@ def pulledJetPath (i : ℕ) : C(K,Lp (Tensor i) 2 (volume : Measure Vector3)) wh
 
 theorem pulledJetPath_ae (g : K → Vector3 → Vector3)
     (hu : ∀ i t, (u i t : Vector3 → Tensor i) =ᵐ[volume] iteratedFDeriv ℝ i (g t))
-    (i : ℕ) (t : K) :
+    i t :
     (pulledJetPath Y hmp u i t : Vector3 → Tensor i) =ᵐ[volume]
       fun x => iteratedFDeriv ℝ i (g t) (Y t x) :=
   (Lp.coeFn_compMeasurePreserving (u i t) (hmp t)).trans
@@ -63,13 +63,13 @@ def partitionCoefficient (c : OrderedFinpartition n) (t : K) (x : Vector3) :
   (c.compAlongOrderedFinpartitionL ℝ Vector3 Vector3 Vector3).flipMultilinear
     (fun i => iteratedFDeriv ℝ (c.partSize i) (Y t) x)
 
-theorem partitionCoefficient_apply (c : OrderedFinpartition n) (t : K) (x : Vector3)
-    (v : Tensor c.length) :
+theorem partitionCoefficient_apply (c : OrderedFinpartition n) t x
+    v :
     partitionCoefficient Y c t x v = c.compAlongOrderedFinpartition v
       (fun i => iteratedFDeriv ℝ (c.partSize i) (Y t) x) := rfl
 
 def partitionBound (D : ℝ) (c : OrderedFinpartition n) : ℝ :=
-  ∏ i : Fin c.length, D^(c.partSize i)
+  ∏ i, D^(c.partSize i)
 
 variable (D : ℝ) (hD : 0 ≤ D)
   (hJ : ∀ i, 1 ≤ i → i ≤ n →
@@ -78,12 +78,11 @@ variable (D : ℝ) (hD : 0 ≤ D)
 
 include hJ in
 theorem partitionCoefficient_continuous (c : OrderedFinpartition n) :
-    Continuous (Function.uncurry (partitionCoefficient Y c)) := by
-  exact (c.compAlongOrderedFinpartitionL ℝ Vector3 Vector3 Vector3).flipMultilinear.cont.comp
+    Continuous (Function.uncurry (partitionCoefficient Y c)) := (c.compAlongOrderedFinpartitionL ℝ Vector3 Vector3 Vector3).flipMultilinear.cont.comp
     (continuous_pi (fun i => hJ (c.partSize i) (c.partSize_pos i) (c.partSize_le i)))
 
 include hD hB in
-theorem partitionCoefficient_bound (c : OrderedFinpartition n) (t : K) (x : Vector3) :
+theorem partitionCoefficient_bound (c : OrderedFinpartition n) t x :
     ‖partitionCoefficient Y c t x‖ ≤ partitionBound D c := by
   apply ContinuousLinearMap.opNorm_le_bound _ (Finset.prod_nonneg (fun i _ => pow_nonneg hD _))
   intro v
@@ -110,32 +109,28 @@ def partitionPath (c : OrderedFinpartition n) :
 
 theorem partitionPath_ae (g : K → Vector3 → Vector3)
     (hu : ∀ i t, (u i t : Vector3 → Tensor i) =ᵐ[volume] iteratedFDeriv ℝ i (g t))
-    (c : OrderedFinpartition n) (t : K) :
+    c t :
     (partitionPath Y hmp u D hD hJ hB c t : Vector3 → Tensor n) =ᵐ[volume]
       fun x => c.compAlongOrderedFinpartition (iteratedFDeriv ℝ c.length (g t) (Y t x))
         (fun i => iteratedFDeriv ℝ (c.partSize i) (Y t) x) := by
-  have h := operator_ae volume (partitionCoefficient Y c t)
-    ((partitionCoefficient_continuous Y hJ c).uncurry_left t).aestronglyMeasurable
-    (partitionBound D c) (partitionCoefficient_bound Y D hD hB c t) (pulledJetPath Y hmp u c.length t)
-  filter_upwards [h,pulledJetPath_ae Y hmp u g hu c.length t] with x hx hy
+  filter_upwards [(operator_ae volume (partitionCoefficient Y c t)
+      ((partitionCoefficient_continuous Y hJ c).uncurry_left t).aestronglyMeasurable
+      (partitionBound D c) (partitionCoefficient_bound Y D hD hB c t) (pulledJetPath Y hmp u c.length t)),pulledJetPath_ae Y hmp u g hu c.length t] with x hx hy
   exact hx.trans (by rw [hy,partitionCoefficient_apply])
 
 def tensorPath : C(K,Lp (Tensor n) 2 (volume : Measure Vector3)) :=
-  ∑ c : OrderedFinpartition n, partitionPath Y hmp u D hD hJ hB c
+  ∑ c, partitionPath Y hmp u D hD hJ hB c
 
 theorem tensorPath_ae (g : K → Vector3 → Vector3)
     (hg : ∀ t, ContDiff ℝ ∞ (g t)) (hY : ∀ t, ContDiff ℝ ∞ (Y t))
-    (hu : ∀ i t, (u i t : Vector3 → Tensor i) =ᵐ[volume] iteratedFDeriv ℝ i (g t)) (t : K) :
+    (hu : ∀ i t, (u i t : Vector3 → Tensor i) =ᵐ[volume] iteratedFDeriv ℝ i (g t)) t :
     (tensorPath Y hmp u D hD hJ hB t : Vector3 → Tensor n) =ᵐ[volume]
       iteratedFDeriv ℝ n (g t ∘ Y t) := by
-  have hterms : ∀ᵐ x ∂volume, ∀ c : OrderedFinpartition n,
+  filter_upwards [(ae_all_iff.2 (partitionPath_ae Y hmp u D hD hJ hB g hu · t) : ∀ᵐ x ∂volume, ∀ c,
       (partitionPath Y hmp u D hD hJ hB c t) x =
       c.compAlongOrderedFinpartition (iteratedFDeriv ℝ c.length (g t) (Y t x))
-        (fun i => iteratedFDeriv ℝ (c.partSize i) (Y t) x) :=
-    ae_all_iff.mpr (fun c => partitionPath_ae Y hmp u D hD hJ hB g hu c t)
-  have hsum := Lp.coeFn_finsetSum Finset.univ (fun c : OrderedFinpartition n =>
-    partitionPath Y hmp u D hD hJ hB c t)
-  filter_upwards [hterms,hsum] with x hx hs
+        (fun i => iteratedFDeriv ℝ (c.partSize i) (Y t) x)),(Lp.coeFn_finsetSum Finset.univ (fun c =>
+      partitionPath Y hmp u D hD hJ hB c t))] with x hx hs
   simp only [tensorPath,ContinuousMap.sum_apply]
   rw [hs]
   simp only [Finset.sum_apply]

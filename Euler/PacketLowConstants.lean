@@ -38,20 +38,17 @@ theorem gradient_properties : 4 ≤ gradientConstant ∧
   unfold gradientConstant
   exact ⟨by linarith,by linarith,by linarith⟩
 
-theorem gradient_nonneg : 0 ≤ gradientConstant := (by norm_num : (0 : ℝ) ≤ 4).trans gradient_properties.1
+theorem gradient_nonneg : 0 ≤ gradientConstant := by grind [gradient_properties]
 
 theorem hessian_properties : 4 ≤ hessianConstant ∧
     initialCoefficientCost+2*initialCoefficientCost*firstRatio+1 ≤ hessianConstant ∧
     8*gradientConstant*goodRatio ≤ hessianConstant := by
   have h0 := initialCoefficientCost_nonneg
   have h1 := firstRatio_pos
-  have h2 := goodRatio_pos
-  have hM := gradient_properties.2.1
-  have hMc : initialCoefficientCost ≤ gradientConstant := by linarith only [hM,h1]
   have h0M := gradient_nonneg
-  have hf := mul_le_mul_of_nonneg_right hMc h1.le
+  have hf := mul_le_mul_of_nonneg_right (show initialCoefficientCost ≤ gradientConstant by linarith only [(gradient_properties.2.1),h1]) h1.le
   have hff := mul_nonneg h0M h1.le
-  have hfg := mul_nonneg h0M h2.le
+  have hfg := mul_nonneg h0M (goodRatio_pos).le
   unfold hessianConstant
   exact ⟨by linarith,by linarith,by linarith⟩
 
@@ -64,13 +61,9 @@ theorem frame_properties : 1 ≤ frameConstant ∧ gradientConstant ≤ frameCon
   unfold frameConstant
   exact ⟨by linarith,by linarith,by nlinarith [sq_nonneg hessianConstant]⟩
 
-theorem initial_bounds (h e : ℝ) (hh : 1 ≤ h) (he : e ≤ 1) :
+theorem initial_bounds h e (hh : 1 ≤ h) (he : e ≤ 1) :
     initialCoefficientCost+h*firstRatio+e ≤ gradientConstant*h ∧
     initialCoefficientCost+2*initialCoefficientCost*(h*firstRatio)+e ≤ hessianConstant*h := by
-  have h0 := initialCoefficientCost_nonneg
-  have hc := mul_le_mul_of_nonneg_left hh h0
-  have hm := mul_le_mul_of_nonneg_right gradient_properties.2.1 (zero_le_one.trans hh)
-  have hH := mul_le_mul_of_nonneg_right hessian_properties.2.1 (zero_le_one.trans hh)
-  constructor <;> linarith only [hc,hm,hH,hh,he]
+  constructor <;> linarith only [(mul_le_mul_of_nonneg_left hh (initialCoefficientCost_nonneg)),(mul_le_mul_of_nonneg_right gradient_properties.2.1 (zero_le_one.trans hh)),(mul_le_mul_of_nonneg_right hessian_properties.2.1 (zero_le_one.trans hh)),hh,he]
 
 end EulerPacketLowConstants

@@ -61,43 +61,34 @@ variable {S : Scales (Icc (0 : ℝ) T)} {R : ℝ}
 
 include hG hR
 
-theorem primaryRemainder_bound (k : ℝ) (hk : 4 ≤ k)
+theorem primaryRemainder_bound k (hk : 4 ≤ k)
     (hbase : tailBase R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (primaryRemainderField hT G hN ha hb k⁻¹).WordBound 6 (4*R)
       ((fixedVelocityGradeCost R S.H0 2+2)/k^2) 0 := by
   have hk0 : 0 < k := by linarith
   let B := tailBase R S.H0 BC.termCost N
   have hB : 0 ≤ B := tailBase_nonneg R S.H0 BC.termCost BC.termCost_nonneg N
-  have hsmall : k⁻¹*B ≤ 1/2 := by
-    simpa only [div_eq_mul_inv,mul_comm] using EulerPacketTailBound.grade_ratio_le_half k B hk hbase
-  have hf : (a 0).high+(a 0).mean=0 := by
-    rw [ha]
-    change (0 : VectorField)+0=0
-    exact zero_add 0
-  have hz : assembledVelocity N a 0=0 := assemble_zero N _ _ hf
-  have h := Field.wordBound_evaluateRemainder N hN k⁻¹ B (fixedVelocityGradeCost R S.H0 2)
-    (inv_nonneg.mpr hk0.le) hB hsmall (assembledVelocity N a) (velocityGradeField hT G) 6 (4*R)
-    (by linarith) (fun _ _ _ => by rw [hz]; rfl)
-    ((velocityGrade_bound hT G hG hR ha 2).fixed_velocity_grade (zero_le_one.trans hR) S.H0_pos.le)
-    (fun n _ hn => (velocityGrade_bound hT G hG hR ha n).coarse_velocity_grade
-      hR S.H0_one_le BC.termCost BC.one_le_termCost N hN (by omega))
-  exact (h.mono_amplitude (by linarith)
+  have hz : assembledVelocity N a 0=0 := assemble_zero N _ _ (show (a 0).high+(a 0).mean=0 by
+      rw [ha]
+      change (0 : VectorField)+0=0
+      exact zero_add 0)
+  exact ((Field.wordBound_evaluateRemainder N hN k⁻¹ B (fixedVelocityGradeCost R S.H0 2)
+      (inv_nonneg.2 hk0.le) hB (show k⁻¹*B ≤ 1/2 by simpa [div_eq_mul_inv,mul_comm] using EulerPacketTailBound.grade_ratio_le_half k B hk hbase) (assembledVelocity N a) (velocityGradeField hT G) 6 (4*R)
+      (by linarith) (fun _ _ _ => by rw [hz]; rfl)
+      ((velocityGrade_bound hT G hG hR ha 2).fixed_velocity_grade (zero_le_one.trans hR) S.H0_pos.le)
+      (fun n _ hn => (velocityGrade_bound hT G hG hR ha n).coarse_velocity_grade
+        hR S.H0_one_le BC.termCost BC.one_le_termCost N hN (by omega))).mono_amplitude (by linarith)
     (remainder_low_high_le k B (fixedVelocityGradeCost R S.H0 2) hk0
       (fourth_power_le_frequency k B (by linarith) hB hbase))).of_path_eq _ rfl
 
 theorem normalizedRemainder_bound (hRc : EulerParameterWordGevrey.sobolevCoefficientRadius (Fin 4) BC.Rc ≤ R)
-    (k : ℝ) (hk : 4 ≤ k) (hbase : tailBase R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
+    k (hk : 4 ≤ k) (hbase : tailBase R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     ((C.inverse.multiply (primaryRemainderField hT G hN ha hb k⁻¹)).smul k).WordBound 6 (4*R)
       (BC.multiplierCost*(fixedVelocityGradeCost R S.H0 2+2)/k) 0 := by
-  have hk0 : 0 < k := by linarith
-  have hA : 0 ≤ (fixedVelocityGradeCost R S.H0 2+2)/k^2 :=
-    div_nonneg (by have := fixedVelocityGradeCost_nonneg R S.H0 (zero_le_one.trans hR) 2; linarith)
-      (sq_nonneg k)
-  have h := BC.normalized_inverse_bound (primaryRemainderField hT G hN ha hb k⁻¹)
-    (primaryRemainder_bound hT G hG hR ha hb hN BC k hk hbase) hA
-    (hRc.trans (by linarith)) k hk0.le
-  have he : k*BC.multiplierCost*((fixedVelocityGradeCost R S.H0 2+2)/k^2) =
-      BC.multiplierCost*(fixedVelocityGradeCost R S.H0 2+2)/k := by field_simp
-  simpa only [he] using h
+  simpa [(show k*BC.multiplierCost*((fixedVelocityGradeCost R S.H0 2+2)/k^2) =
+      BC.multiplierCost*(fixedVelocityGradeCost R S.H0 2+2)/k by field_simp)] using (BC.normalized_inverse_bound (primaryRemainderField hT G hN ha hb k⁻¹)
+      (primaryRemainder_bound hT G hG hR ha hb hN BC k hk hbase) (div_nonneg (by have := fixedVelocityGradeCost_nonneg R S.H0 (zero_le_one.trans hR) 2; linarith)
+          (sq_nonneg k) : 0 ≤ (fixedVelocityGradeCost R S.H0 2+2)/k^2)
+      (hRc.trans (by linarith)) k (show 0 < k by linarith).le)
 
 end EulerPacketCylinderField.ProfileRegularity

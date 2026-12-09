@@ -55,22 +55,10 @@ local instance : NormedSpace ℝ
 
 /-- Linearity in the actual rectangular coefficient field. -/
 theorem supported_add (A B : α →ᵇ E →L[ℝ] F) :
-    supported μ S hS (A+B) = supported μ S hS A + supported μ S hS B := by
-  apply ContinuousLinearMap.ext
-  intro u
-  apply Subtype.ext
-  change full μ (A+B) (u : Lp E 2 μ) = full μ A (u : Lp E 2 μ) + full μ B (u : Lp E 2 μ)
-  rw [full_add]
-  rfl
+    supported μ S hS (A+B) = supported μ S hS A + supported μ S hS B := by aesop
 
 theorem supported_smul (r : ℝ) (A : α →ᵇ E →L[ℝ] F) :
-    supported μ S hS (r • A) = r • supported μ S hS A := by
-  apply ContinuousLinearMap.ext
-  intro u
-  apply Subtype.ext
-  change full μ (r • A) (u : Lp E 2 μ) = r • full μ A (u : Lp E 2 μ)
-  rw [full_smul]
-  rfl
+    supported μ S hS (r • A) = r • supported μ S hS A := by aesop
 
 /-- The literal linear dependence of the supported multiplier on its coefficient. -/
 def supportedLinear : (α →ᵇ E →L[ℝ] F) →ₗ[ℝ]
@@ -98,7 +86,7 @@ def supportedPathMap : C(K,α →ᵇ E →L[ℝ] F) →L[ℝ]
   (supportedMap (E := E) (F := F) μ S hS).compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem supportedPathMap_apply (A : C(K,α →ᵇ E →L[ℝ] F)) (t : K) :
+@[simp] theorem supportedPathMap_apply (A : C(K,α →ᵇ E →L[ℝ] F)) t :
     supportedPathMap μ S hS A t = supported μ S hS (A t) := rfl
 
 section Derivative

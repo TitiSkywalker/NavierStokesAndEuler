@@ -38,6 +38,10 @@ open scoped ContDiff ENNReal NNReal Topology
 
 variable (period : ℝ) [Fact (0 < period)]
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Continuous scalar majorants give the finite Gevrey integral inequality directly from the actual viscous PDE.
 The signed radius term is retained exactly, and no differentiability of the unregularized norm is assumed. -/
 theorem weighted_sobolev_energy_majorized {α β : Type*} [Fintype α] [Fintype β] {q : ℕ} (hq : 3 ≤ q)
@@ -70,7 +74,7 @@ theorem weighted_sobolev_energy_majorized {α β : Type*} [Fintype α] [Fintype 
         growth u +
       (ρ' u / ρ u) * (order i : ℝ) * weight (ρ u) (order i)) (Icc s t))
     (hFint : ∀ i, IntegrableOn (fun u => weight (ρ u) (order i) *
-      (multiplier u * familyNorm (fun j => forcing i j u))) (Icc s t)) :
+      (multiplier u * familyNorm (forcing i · u))) (Icc s t)) :
     weightedMetricSum (ρ t) order (K t).operator (fun i j => value period (e i j t)) -
       weightedMetricSum (ρ s) order (K s).operator (fun i j => value period (e i j s)) ≤
       ∫ u in s..t,
@@ -80,63 +84,47 @@ theorem weighted_sobolev_energy_majorized {α β : Type*} [Fintype α] [Fintype 
         multiplier u * weightedForcingSum (ρ u) order (fun i j => forcing i j u) := by
   let Q := fun i u => familyEnergy (K u).operator (fun j => value period (e i j u))
   let a := fun u => growth u
-  let F := fun i u => multiplier u * familyNorm (fun j => forcing i j u)
+  let F := fun i u => multiplier u * familyNorm (forcing i · u)
   let w := fun i u => weight (ρ u) (order i)
   let w' := fun i u => (ρ' u / ρ u) * (order i : ℝ) * weight (ρ u) (order i)
   let A := fun i u => w i u * a u + w' i u
   let Ψ := fun i u => A i u * √(Q i u) + w i u * F i u
   have hQ (i : α) : ContinuousOn (Q i) (Icc s t) :=
     continuousOn_finsetSum Finset.univ (fun j _ => (hKc.clm_apply (hec i j)).inner (hec i j))
-  have hQ0 (i : α) (u : ℝ) (hu : u ∈ Icc s t) : 0 ≤ Q i u := by
-    have hcoer : ∀ v, c ^ 2 * ‖v‖ ^ 2 ≤ ⟪(K u).operator v, v⟫_ℝ :=
-      coefficientOperator_coercive (K u).coefficient (K u).measurable (K u).bound
-        (K u).norm_bound (c ^ 2) (hpos u hu)
-    exact (mul_nonneg (sq_nonneg c) (familySquaredNorm_nonneg _)).trans
-      (familyEnergy_coercive (K u).operator (fun j => value period (e i j u)) c hcoer)
-  have hregd (i : α) (δ : ℝ) (hδ : 0 < δ) (u : ℝ) (hu : u ∈ Ioo s t) :
-      DifferentiableAt ℝ (fun v => √(Q i v + δ ^ 2)) u := by
-    have hsymL : ∀ v w, ⟪(K u).operator v, w⟫_ℝ = ⟪v, (K u).operator w⟫_ℝ :=
-      coefficientOperator_inner_swap (K u).coefficient (K u).measurable
-        (K u).bound (K u).norm_bound (hsym u hu)
-    have hd : HasDerivAt (Q i) (∑ j, (⟪K' u (value period (e i j u)), value period (e i j u)⟫_ℝ +
-        2 * ⟪(K u).operator (value period (e i j u)), e' i j u⟫_ℝ)) u :=
-      HasDerivAt.fun_sum (u := Finset.univ) (fun j _ =>
-        metric_energy_hasDerivAt (fun v => (K v).operator) (fun v => value period (e i j v)) u (K' u) (e' i j u)
-          (hKt u hu) (het i j u hu) hsymL)
-    have hq := hQ0 i u ⟨hu.1.le, hu.2.le⟩
-    exact (HasDerivAt.sqrt (hd.add_const (δ ^ 2)) (by nlinarith : Q i u + δ ^ 2 ≠ 0)).differentiableAt
-  have hreg (i : α) (δ : ℝ) (hδ : 0 < δ) (u : ℝ) (hu : u ∈ Ioo s t) :
-      deriv (fun v => √(Q i v + δ ^ 2)) u ≤ a u * √(Q i u + δ ^ 2) + F i u := by
-    have h := finite_sobolev_viscous_energy period hq κ m K (G u) (e i) u δ c ν (K' u)
-      (fun j => e' i j u) (fun j => p i j u) (fun j => forcing i j u) (z u)
-      hδ hc hν (hKt u hu) (fun j => het i j u hu)
-      (hsym u hu) (hpos u ⟨hu.1.le, hu.2.le⟩) (hKG u hu) (fun j => hediv i j u hu)
-      (fun j => hp i j u hu) (hz u hu) (B u) (hzB u hu) (fun j => heq i j u hu)
-    exact h.trans (add_le_add
-      (mul_le_mul_of_nonneg_right (hgrowth u hu) (sqrt_nonneg _))
-      (mul_le_mul_of_nonneg_right (hmultiplier u hu) (familyNorm_nonneg _)))
-
-  have hi (i : α) : w i t * √(Q i t) - w i s * √(Q i s) ≤ ∫ u in s..t, Ψ i u := by
-    apply weighted_root_integral_of_deriv_bound (Q i) a (F i) (w i) (w' i) s t
-      hst (hQ i) (hQ0 i) ?_ ?_ ?_ (hregd i) (hreg i) (hAint i) (hFint i)
-    · exact (hρc.pow (order i)).div_const (((order i).factorial : ℝ) ^ 2)
-    · intro u hu
-      exact (weight_pos (hρpos u ⟨hu.1.le, hu.2.le⟩) (order i)).le
-    · intro u hu
-      exact weight_hasDerivAt ρ (ρ' u) u (hρd u hu) (hρpos u ⟨hu.1.le, hu.2.le⟩) (order i)
-  have hΨ (i : α) : IntervalIntegrable (Ψ i) volume s t := by
-    apply (intervalIntegrable_iff_integrableOn_Icc_of_le hst).mpr
-    exact ((hAint i).mul_continuousOn (hQ i).sqrt isCompact_Icc).add (hFint i)
-  have hsum := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset α)) => hi i)
-  rw [Finset.sum_sub_distrib] at hsum
-  rw [← intervalIntegral.integral_finsetSum (fun i _ => hΨ i)] at hsum
-  have halg (u : ℝ) : (∑ i, Ψ i u) =
+  have hQ0 (i : α) (u : ℝ) (hu : u ∈ Icc s t) : 0 ≤ Q i u := (mul_nonneg (sq_nonneg c) (familySquaredNorm_nonneg _)).trans
+      (familyEnergy_coercive (K u).operator (fun j => value period (e i j u)) c (coefficientOperator_coercive (K u).coefficient (K u).measurable (K u).bound
+          (K u).norm_bound (c ^ 2) (hpos u hu) : ∀ v, c ^ 2 * ‖v‖ ^ 2 ≤ ⟪(K u).operator v, v⟫_ℝ))
+  have hA := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset α)) => (fun (i : α) ↦ show w i t * √(Q i t) - w i s * √(Q i s) ≤ ∫ u in s..t, Ψ i u by
+      apply weighted_root_integral_of_deriv_bound (Q i) a (F i) (w i) (w' i) s t
+        hst (hQ i) (hQ0 i) ?_ ?_ ?_ ((fun (i : α) (δ : ℝ) (hδ : 0 < δ) (u : ℝ) (hu : u ∈ Ioo s t) ↦ show DifferentiableAt ℝ (fun v => √(Q i v + δ ^ 2)) u by
+            have hq := hQ0 i u ⟨hu.1.le, hu.2.le⟩
+            exact (HasDerivAt.sqrt ((HasDerivAt.fun_sum (u := Finset.univ) (fun j _ =>
+                metric_energy_hasDerivAt (fun v => (K v).operator) (fun v => value period (e i j v)) u (K' u) (e' i j u)
+                  (hKt u hu) (het i j u hu) (coefficientOperator_inner_swap (K u).coefficient (K u).measurable
+                      (K u).bound (K u).norm_bound (hsym u hu))) : HasDerivAt (Q i) (∑ j, (⟪K' u (value period (e i j u)), value period (e i j u)⟫_ℝ +
+                2 * ⟪(K u).operator (value period (e i j u)), e' i j u⟫_ℝ)) u).add_const (δ ^ 2)) (by nlinarith : Q i u + δ ^ 2 ≠ 0)).differentiableAt) i) ((fun (i : α) (δ : ℝ) (hδ : 0 < δ) (u : ℝ) (hu : u ∈ Ioo s t) ↦ show deriv (fun v => √(Q i v + δ ^ 2)) u ≤ a u * √(Q i u + δ ^ 2) + F i u by
+            exact (finite_sobolev_viscous_energy period hq κ m K (G u) (e i) u δ c ν (K' u)
+                (e' i · u) (p i · u) (forcing i · u) (z u)
+                hδ hc hν (hKt u hu) (het i · u hu)
+                (hsym u hu) (hpos u ⟨hu.1.le, hu.2.le⟩) (hKG u hu) (hediv i · u hu)
+                (hp i · u hu) (hz u hu) (B u) (hzB u hu) (heq i · u hu)).trans (add_le_add
+              (mul_le_mul_of_nonneg_right (hgrowth u hu) (sqrt_nonneg _))
+              (mul_le_mul_of_nonneg_right (hmultiplier u hu) (familyNorm_nonneg _)))) i) (hAint i) (hFint i)
+      · exact (hρc.pow (order i)).div_const (((order i).factorial : ℝ) ^ 2)
+      · intro u hu
+        exact (weight_pos (hρpos u ⟨hu.1.le, hu.2.le⟩) (order i)).le
+      · intro u hu
+        exact weight_hasDerivAt ρ (ρ' u) u (hρd u hu) (hρpos u ⟨hu.1.le, hu.2.le⟩) (order i)) i)
+  rw [Finset.sum_sub_distrib] at hA
+  rw [← intervalIntegral.integral_finsetSum (fun i _ => (fun (i : α) ↦ show IntervalIntegrable (Ψ i) volume s t by
+      apply (intervalIntegrable_iff_integrableOn_Icc_of_le hst).2
+      exact ((hAint i).mul_continuousOn (hQ i).sqrt isCompact_Icc).add (hFint i)) i)] at hA
+  simpa [(fun (u : ℝ) ↦ show (∑ i, Ψ i u) =
       a u * weightedMetricSum (ρ u) order (K u).operator (fun i j => value period (e i j u)) +
       (ρ' u / ρ u) * weightedMetricLoss (ρ u) order (K u).operator (fun i j => value period (e i j u)) +
-      multiplier u * weightedForcingSum (ρ u) order (fun i j => forcing i j u) := by
-    simp only [Ψ, A, w, w', F, Q, weightedMetricSum, weightedMetricLoss, weightedForcingSum,
-      familyMetricNorm, add_mul, Finset.sum_add_distrib, Finset.mul_sum]
-    simp only [mul_left_comm, mul_assoc]
-  simpa only [halg, w, a, weightedMetricSum, familyMetricNorm] using hsum
+      multiplier u * weightedForcingSum (ρ u) order (fun i j => forcing i j u) by
+      simp [Ψ, A, w, w', F, Q, weightedMetricSum, weightedMetricLoss, weightedForcingSum,
+        familyMetricNorm, add_mul, Finset.sum_add_distrib, Finset.mul_sum]
+      simp [mul_left_comm, mul_assoc]), w, a, weightedMetricSum, familyMetricNorm] using hA
 
 end EulerWeightedSobolevMajorant

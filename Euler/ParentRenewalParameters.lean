@@ -63,47 +63,32 @@ theorem nextTilt_error : |(G.y⁻¹)^2*G.nextTilt-1| ≤ G.tiltError := by
   exact J.next_frame.2
 
 theorem nextTilt_pos (herror : G.tiltError ≤ 1/2) : 0 < G.nextTilt := by
-  have h := (abs_le.mp G.nextTilt_error).1
-  have hn : 0 < (G.y⁻¹)^2 := sq_pos_of_pos (inv_pos.mpr G.y_pos)
-  by_contra hneg
-  have hzero := mul_nonpos_of_nonneg_of_nonpos hn.le (le_of_not_gt hneg)
-  linarith only [h,herror,hzero]
+  by_contra hA
+  linarith only [((abs_le.1 G.nextTilt_error).1),herror,(mul_nonpos_of_nonneg_of_nonpos (sq_pos_of_pos (inv_pos.2 G.y_pos) : 0 < (G.y⁻¹)^2).le (le_of_not_gt hA))]
 
 /-- The existing geometric smallness guard leaves enough compression
 margin for any subsequent center remainder of size at most one. -/
-theorem compression_margin {e : ℝ} (he : e ≤ 1) :
+theorem compression_margin {e} (he : e ≤ 1) :
     3*(G.G+G.d)+e < G.compressionScale := by
-  have hbound := G.error_le_one
-  have hn : 0 ≤ G.ε*G.Θ*G.G^2 := by positivity [G.epsilon_pos,G.Theta_pos]
-  have hd : G.d ≤ 1/16 := by
-    unfold error at hbound
-    linarith only [hbound,hn]
-  have hsmall : G.ε*G.Θ*G.G^2 ≤ 1/256 := by
-    unfold error at hbound
-    linarith only [hbound,G.d_nonneg]
-  have hg : 3*(G.G+G.d)+1 ≤ 5*G.G^2 := by
-    linarith only [hd,G.G_lower,sq_nonneg (G.G-1)]
-  have hprod := mul_le_mul_of_nonneg_right hg
-    (mul_nonneg G.epsilon_pos.le G.Theta_pos.le)
-  have htime := mul_le_mul_of_nonneg_left G.target_le_Theta G.epsilon_pos.le
-  have hnorm : 0 ≤ 3*(G.G+G.d)+1 := by positivity [G.G_lower,G.d_nonneg]
-  have htarget := mul_le_mul_of_nonneg_left htime hnorm
-  have hstrong : 3*(G.G+G.d)+1 < G.compressionScale := by
-    unfold compressionScale
-    apply (lt_div_iff₀ (show 0 < 20*G.ε*G.target by positivity [G.epsilon_pos,G.target_pos])).mpr
-    linarith only [hprod,htarget,hsmall,G.a_lower]
-  linarith only [he,hstrong]
+  have hA := G.error_le_one
+  linarith only [he,(show 3*(G.G+G.d)+1 < G.compressionScale by
+      unfold compressionScale
+      apply (lt_div_iff₀ (show 0 < 20*G.ε*G.target by positivity [G.epsilon_pos,G.target_pos])).2
+      linarith only [(mul_le_mul_of_nonneg_right (show 3*(G.G+G.d)+1 ≤ 5*G.G^2 by linarith only [(show G.d ≤ 1/16 by
+          unfold error at hA
+          linarith only [hA,(show 0 ≤ G.ε*G.Θ*G.G^2 by positivity [G.epsilon_pos,G.Theta_pos])]),G.G_lower,sq_nonneg (G.G-1)])
+          (mul_nonneg G.epsilon_pos.le G.Theta_pos.le)),(mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left G.target_le_Theta G.epsilon_pos.le) (show 0 ≤ 3*(G.G+G.d)+1 by positivity [G.G_lower,G.d_nonneg])),(show G.ε*G.Θ*G.G^2 ≤ 1/256 by
+          unfold error at hA
+          linarith only [hA,G.d_nonneg]),G.a_lower])]
 
 theorem nextCompression_le : G.nextCompression ≤ -G.compressionScale+3*(G.G+G.d) := by
   obtain ⟨F,F1,Z,Z1,J⟩ := G.exists_geometry
-  have hm := mul_le_mul_of_nonneg_right G.target_shear_lower G.epsilon_pos.le
-  have hd := div_le_div_of_nonneg_right hm
+  have hd := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right G.target_shear_lower G.epsilon_pos.le)
     (show 0 ≤ 10*G.target by positivity [G.target_pos])
-  have he : (G.a/(2*G.ε^2)*G.ε)/(10*G.target)=G.compressionScale := by
-    unfold compressionScale
-    field_simp [G.epsilon_pos.ne',G.target_pos.ne']
-    ring
-  rw [he] at hd
+  rw [(show (G.a/(2*G.ε^2)*G.ε)/(10*G.target)=G.compressionScale by
+      unfold compressionScale
+      field_simp [G.epsilon_pos.ne',G.target_pos.ne']
+      ring)] at hd
   have hb := J.compression_bound
   rw [neg_div] at hb
   linarith only [hb,hd]
@@ -141,13 +126,9 @@ variable {G P} (J : RenewalAtTarget G P)
 
 include J
 
-theorem a_eq : P.a=G.nextCoupling := by
-  simp only [ParentFrame.a,PhysicalGeometryData.nextCoupling,
-    J.matrix_eq,J.ray_eq,J.velocity_eq]
+theorem a_eq : P.a=G.nextCoupling := by simp [ParentFrame.a, PhysicalGeometryData.nextCoupling, J.matrix_eq, J.ray_eq, J.velocity_eq]
 
-theorem sigma_eq : P.sigma=Real.sqrt G.nextTilt := by
-  simp only [ParentFrame.sigma,PhysicalGeometryData.nextTilt,
-    J.matrix_eq,J.ray_eq,J.velocity_eq]
+theorem sigma_eq : P.sigma=Real.sqrt G.nextTilt := by simp [ParentFrame.sigma, PhysicalGeometryData.nextTilt, J.matrix_eq, J.ray_eq, J.velocity_eq]
 
 theorem shear_eq (hδ : 0 < G.δ) : P.shear=G.hchild := by
   change P.c*(‖P.m G.targetTime‖*‖P.v G.targetTime‖)=G.hchild
@@ -168,7 +149,7 @@ theorem tilt_error (herror : G.tiltError ≤ 1/2) :
 
 theorem tilt_interval (herror : G.tiltError ≤ 1/2) :
     1/2 ≤ (G.y⁻¹)^2*P.sigma^2 ∧ (G.y⁻¹)^2*P.sigma^2 ≤ 3/2 := by
-  have h := abs_le.mp (J.tilt_error herror)
+  have h := abs_le.1 (J.tilt_error herror)
   constructor <;> linarith only [h.1,h.2,herror]
 
 theorem background_compression_eq :

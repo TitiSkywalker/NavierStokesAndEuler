@@ -33,18 +33,14 @@ open scoped ContDiff
 namespace EulerCompactProjectedPairing
 open scoped ContDiff
 
-/-- The Helmholtz projection can be removed in a solenoidal pairing. -/
-theorem inner_solenoidalProjection (φ b : L2) (hφ : φ ∈ solenoidalSpace) :
-    ⟪φ, solenoidalProjection b⟫_ℝ = ⟪φ, b⟫_ℝ := by
-  have hz := pressure_pairing_zero (sub_solenoidalProjection_mem_gradient b) hφ
-  rw [real_inner_comm, inner_sub_right] at hz
-  exact (sub_eq_zero.mp hz).symm
-
 /-- A solenoidal test sees precisely negative advection in the projected
 Euler right-hand side. -/
-theorem inner_projectedRhs (φ : L2) (hφ : φ ∈ solenoidalSpace)
-    (A : SmoothL2Field Space) :
+theorem inner_projectedRhs φ (hφ : φ ∈ solenoidalSpace)
+    A :
     ⟪φ, (projectedRhs A).toLp⟫_ℝ = -⟪φ, (advectionField A A).toLp⟫_ℝ := by
-  rw [projectedRhs_toLp, inner_neg_right, inner_solenoidalProjection _ _ hφ]
+  rw [projectedRhs_toLp, inner_neg_right, (fun (φ b : L2) (hφ : φ ∈ solenoidalSpace) ↦ show ⟪φ, solenoidalProjection b⟫_ℝ = ⟪φ, b⟫_ℝ by
+      have hz := pressure_pairing_zero (sub_solenoidalProjection_mem_gradient b) hφ
+      rw [real_inner_comm, inner_sub_right] at hz
+      exact (sub_eq_zero.1 hz).symm) _ _ hφ]
 
 end EulerCompactProjectedPairing

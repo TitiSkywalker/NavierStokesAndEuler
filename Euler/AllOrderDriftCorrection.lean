@@ -63,8 +63,8 @@ def Budget.commonPath (B : Budget period hT A) : C(Icc (0 : ℝ) T, LiftL2 perio
   (B.family period).commonPath period
 
 /-- Every actual drift-aware finite solution represents this same common field. -/
-theorem Budget.solution_value_common (B : Budget period hT A) (q : ℕ) (hq : 6 ≤ q)
-    (t : Icc (0 : ℝ) T) :
+theorem Budget.solution_value_common (B : Budget period hT A) q hq
+    t :
     value period (B.solution period q hq t) = B.commonPath period t :=
   (B.family period).value_common period (B.comparisonData period) q hq t
 
@@ -74,7 +74,7 @@ theorem Budget.commonPath_initial (B : Budget period hT A) :
   (B.family period).commonPath_initial period
 
 /-- The common correction satisfies the genuine closed lifted divergence constraint. -/
-theorem Budget.commonPath_divergence (B : Budget period hT A) (t : Icc (0 : ℝ) T) :
+theorem Budget.commonPath_divergence (B : Budget period hT A) t :
     B.commonPath period t ∈ divergenceFreeSpace period A.κ A.direction :=
   (B.family period).commonPath_divergence period t
 
@@ -83,7 +83,7 @@ def Budget.fieldTower (B : Budget period hT A) : FieldTower period T :=
   (B.family period).fieldTower period (B.comparisonData period)
 
 /-- Every Sobolev realization of the common correction has zero initial data. -/
-theorem Budget.fieldTower_initial (B : Budget period hT A) (q : ℕ) :
+theorem Budget.fieldTower_initial (B : Budget period hT A) q :
     (B.fieldTower period).realization q ⟨0, le_rfl, hT.le⟩ = 0 := by
   apply value_injective period
   calc
@@ -94,13 +94,13 @@ theorem Budget.fieldTower_initial (B : Budget period hT A) (q : ℕ) :
     _ = value period (0 : SobolevSpace period q) := rfl
 
 /-- A finite drift-aware solution equals the common tower's realization at its order. -/
-theorem Budget.solution_eq_realization (B : Budget period hT A) (q : ℕ) (hq : 6 ≤ q) :
+theorem Budget.solution_eq_realization (B : Budget period hT A) q hq :
     B.solution period q hq = (B.fieldTower period).realization (q+1) :=
   (B.family period).solution_eq_realization period (B.comparisonData period) q hq
 
 /-- Both quantitative finite-solver bounds hold for the actual common realization.
 The radius and residual envelope are the drift-aware input budgets. -/
-theorem Budget.fieldTower_energy (B : Budget period hT A) (P : ℕ) (t : Icc (0 : ℝ) T) :
+theorem Budget.fieldTower_energy (B : Budget period hT A) P t :
     energyNorm period P (by omega : P+6 ≤ (P+6)+1)
         (B.radius t) (B.metric.operatorPath period t)
         ((B.fieldTower period).realization ((P+6)+1) t) ≤
@@ -114,7 +114,7 @@ theorem Budget.fieldTower_energy (B : Budget period hT A) (P : ℕ) (t : Icc (0 
 
 /-- The constructed finite solution has its genuine time derivative in Hq. -/
 theorem Budget.solution_sobolev_hasDerivAt (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    q hq t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (fun r => truncateOperator period q
       (extendPath T hT.le (B.solution period q hq) r))
       (((A.atOrder period q).coefficients period hq).apply
@@ -125,32 +125,30 @@ theorem Budget.solution_sobolev_hasDerivAt (B : Budget period hT A)
 /-- Every finite Sobolev realization of the common correction satisfies the actual
 projected nonlinear evolution, not merely an equation for an unrelated finite solve. -/
 theorem Budget.fieldTower_hasDerivAt (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    q hq t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (extendPath T hT.le ((B.fieldTower period).realization q))
       (((A.atOrder period q).coefficients period hq).apply
         ⟨t, ht.1.le, ht.2.le⟩
         ((B.fieldTower period).realization (q+1) ⟨t, ht.1.le, ht.2.le⟩)) t := by
   have hs := B.solution_sobolev_hasDerivAt period q hq t ht
-  rw [B.solution_eq_realization period q hq] at hs
-  have hpath := (B.fieldTower period).truncate period q
-  have heq : (fun r => truncateOperator period q
+  simp only [B.solution_eq_realization period q hq] at hs
+  rw [(show (fun r => truncateOperator period q
       (extendPath T hT.le ((B.fieldTower period).realization (q+1)) r)) =
-      extendPath T hT.le ((B.fieldTower period).realization q) := by
-    funext r
-    exact congrArg (fun f => f (projIcc 0 T hT.le r)) hpath
-  rw [heq] at hs
+      extendPath T hT.le ((B.fieldTower period).realization q) by
+      funext r
+      exact congrArg (· (projIcc 0 T hT.le r)) ((B.fieldTower period).truncate period q))] at hs
   exact hs
 
 /-- The common realization's actual derivative is the literal raw source plus signed pressure. -/
 theorem Budget.fieldTower_hasDerivAt_pressure (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    q hq t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (extendPath T hT.le ((B.fieldTower period).realization q))
       (-(A.atOrder period q).rawSource period hq ⟨t, ht.1.le, ht.2.le⟩
           ((B.fieldTower period).realization (q+1) ⟨t, ht.1.le, ht.2.le⟩) -
         coefficientSobolevOperator period (A.metric.jet q ⟨t, ht.1.le, ht.2.le⟩)
           ((A.atOrder period q).pressure period hq ⟨t, ht.1.le, ht.2.le⟩
             ((B.fieldTower period).realization (q+1) ⟨t, ht.1.le, ht.2.le⟩))) t := by
-  simpa only [CorrectionData.source_sobolev, Data.atOrder] using
+  simpa [CorrectionData.source_sobolev, Data.atOrder] using
     B.fieldTower_hasDerivAt period q hq t ht
 
 /-- Canonical bounded evaluation fixes a pointwise representative of the correction. -/
@@ -159,18 +157,18 @@ def Budget.pointField (B : Budget period hT A)
   (B.family period).pointField period t x
 
 /-- The pointwise correction is an actual representative of the constructed L² field. -/
-theorem Budget.pointField_ae (B : Budget period hT A) (t : Icc (0 : ℝ) T) :
+theorem Budget.pointField_ae (B : Budget period hT A) t :
     (B.commonPath period t : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       B.pointField period t :=
   (B.family period).pointField_ae period t
 
 /-- The canonical correction vanishes pointwise at the initial time. -/
-theorem Budget.pointField_initial (B : Budget period hT A) (x : LiftDomain period) :
+theorem Budget.pointField_initial (B : Budget period hT A) x :
     B.pointField period ⟨0, le_rfl, hT.le⟩ x = 0 := by
   change pointEvaluation period x
     (restrictOperator period (by omega : 3 ≤ 7)
       ((B.family period).solution 6 le_rfl ⟨0, le_rfl, hT.le⟩)) = 0
-  simp only [(B.family period).initial, map_zero]
+  simp [(B.family period).initial, map_zero]
 
 /-- The canonical correction is jointly continuous in time and the cylinder point. -/
 theorem Budget.pointField_joint_continuous (B : Budget period hT A) :
@@ -179,13 +177,13 @@ theorem Budget.pointField_joint_continuous (B : Budget period hT A) :
 
 /-- The one common correction has a spatially smooth representative at every time. -/
 theorem Budget.pointField_smooth (B : Budget period hT A)
-    (t : Icc (0 : ℝ) T) (x : LiftDomain period) :
+    t x :
     ContDiff ℝ ∞ (localFieldLift period (B.pointField period t) x) :=
   (B.family period).pointField_smooth period (B.comparisonData period) t x
 
 /-- Odd input data give an odd common correction by the proved PDE uniqueness. -/
 theorem Budget.commonPath_odd (B : Budget period hT A) (P : ParityData period A)
-    (t : Icc (0 : ℝ) T) :
+    t :
     -reflection period (B.commonPath period t) = B.commonPath period t :=
   (B.family period).commonPath_odd period (B.comparisonData period) P t
 

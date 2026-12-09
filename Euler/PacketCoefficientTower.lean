@@ -32,23 +32,20 @@ def toCoefficientTower (A : MatrixCoefficient T raw) :
   continuous q := sobolevOperator_continuous P A.path A.orbit q
 
 @[simp] theorem toCoefficientTower_coefficient (A : MatrixCoefficient T raw)
-    (t : Icc (0 : ℝ) T) (x : LiftDomain P) :
+    t x :
     ((A.toCoefficientTower P).coefficient t).coefficient x = A.path t x.1 := rfl
 
 theorem toCoefficientTower_operator (A : MatrixCoefficient T raw)
-    (t : Icc (0 : ℝ) T) :
-    ((A.toCoefficientTower P).coefficient t).operator = fullOperatorMap P (A.path t) :=
-  smoothCoefficient_operator P A.path A.orbit t
+    t :
+    ((A.toCoefficientTower P).coefficient t).operator = fullOperatorMap P (A.path t) := by aesop
 
 theorem toCoefficientTower_operator_continuous (A : MatrixCoefficient T raw) :
     Continuous (fun t => ((A.toCoefficientTower P).coefficient t).operator) :=
   smoothCoefficient_operator_continuous P A.path A.orbit
 
 theorem toCoefficientTower_sobolev_value (A : MatrixCoefficient T raw)
-    (q : ℕ) (t : Icc (0 : ℝ) T) (u : SobolevSpace P q) :
+    q t u :
     value P (coefficientSobolevOperator P ((A.toCoefficientTower P).jet q t) u) =
-      fullOperatorMap P (A.path t) (value P u) := by
-  rw [coefficientSobolevOperator_value]
-  exact congrArg (fun L => L (value P u)) (toCoefficientTower_operator P A t)
+      fullOperatorMap P (A.path t) (value P u) := by aesop
 
 end EulerPacketCylinderField.MatrixCoefficient

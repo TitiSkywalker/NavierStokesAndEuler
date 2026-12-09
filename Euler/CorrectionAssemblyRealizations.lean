@@ -49,8 +49,8 @@ def FiniteFamily.pressureTower (F : FiniteFamily period hT A) (C : ComparisonDat
   value_eq q t := F.signedPressurePath_value_common period C (q+6) (by omega) t
 
 /-- Each finite solution is exactly the common tower's realization at that same Sobolev order. -/
-theorem FiniteFamily.solution_eq_realization (F : FiniteFamily period hT A) (C : ComparisonData period hT A)
-    (q : ℕ) (hq : 6 ≤ q) :
+theorem FiniteFamily.solution_eq_realization (F : FiniteFamily period hT A) C
+    q hq :
     F.solution q hq = (F.fieldTower period C).realization (q+1) := by
   apply ContinuousMap.ext
   intro t
@@ -60,7 +60,7 @@ theorem FiniteFamily.solution_eq_realization (F : FiniteFamily period hT A) (C :
 
 /-- Every finite signed pressure is exactly the common pressure tower's realization at that order. -/
 theorem FiniteFamily.signedPressurePath_eq_realization (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (q : ℕ) (hq : 6 ≤ q) :
+    C q hq :
     F.signedPressurePath period q hq = (F.pressureTower period C).realization q := by
   apply ContinuousMap.ext
   intro t

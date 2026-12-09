@@ -31,7 +31,7 @@ local instance : NormedAddCommGroup C(K,LiftL2 P) := inferInstance
 local instance : NormedSpace ℝ C(K,LiftL2 P) := inferInstance
 
 variable (B : Space →L[ℝ] Space →L[ℝ] Space) (p q : C(K,LiftL2 P))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-  (hq : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a q))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+  (hq : ContDiff ℝ ∞ (fun a => pathTranslate P a q))
 
 end EulerCylinderPathProduct

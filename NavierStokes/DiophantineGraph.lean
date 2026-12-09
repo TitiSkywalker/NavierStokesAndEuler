@@ -526,8 +526,7 @@ theorem fderiv_series {a : Frequency → ℂ} (ha : Rapid a) (x : Plane) :
   have hy := liftY.summable (summable_terms ha.derivY x)
   rw [show (fun k => termDeriv a k x) =
     (fun k => liftX (derivX a k * mode k x) + liftY (derivY a k * mode k x)) from rfl]
-  rw [Summable.tsum_add hx hy, ← liftX.map_tsum (summable_terms ha.derivX x),
-    ← liftY.map_tsum (summable_terms ha.derivY x)]
+  simp only [Summable.tsum_add hx hy, ← liftX.map_tsum (summable_terms ha.derivX x), ← liftY.map_tsum (summable_terms ha.derivY x)]
   rfl
 
 /-- Smoothness is proved from summability and termwise differentiation. -/
@@ -541,10 +540,10 @@ theorem contDiff_series_nat (p : ℕ) {a : Frequency → ℂ} (ha : Rapid a) :
     refine ⟨(fun x => (hasFDerivAt_series ha x).differentiableAt), ?_, ?_⟩
     · simp
     · have heq : fderiv ℝ (series a) =
-          (fun x => liftX (series (derivX a) x) + liftY (series (derivY a) x)) :=
-        funext (fderiv_series ha)
+              (fun x => liftX (series (derivX a) x) + liftY (series (derivY a) x)) :=
+            funext (fderiv_series ha)
       rw [heq]
-      exact (liftX.contDiff.comp (ih ha.derivX)).add (liftY.contDiff.comp (ih ha.derivY))
+      apply (liftX.contDiff.comp (ih ha.derivX)).add (liftY.contDiff.comp (ih ha.derivY))
 
 theorem contDiff_series {a : Frequency → ℂ} (ha : Rapid a) :
     ContDiff ℝ ∞ (series a) :=
@@ -745,8 +744,7 @@ theorem integral_torusMode (k : Frequency) :
   change (∫ z : Torus, fourier k.1 z.1 * fourier k.2 z.2
     ∂(AddCircle.haarAddCircle : Measure UnitAddCircle).prod AddCircle.haarAddCircle) = _
   rw [integral_prod_mul, integral_fourier, integral_fourier]
-  by_cases h₁ : k.1 = 0 <;> by_cases h₂ : k.2 = 0 <;>
-    simp [h₁, h₂, Prod.ext_iff]
+  by_cases h₁ : k.1 = 0 <;> by_cases h₂ : k.2 = 0 <;> simp [h₁, h₂, Prod.ext_iff]
 
 theorem integrable_torusTerm (a : Frequency → ℂ) (k : Frequency) :
     Integrable (fun z => a k * torusMode k z) torusMeasure := by

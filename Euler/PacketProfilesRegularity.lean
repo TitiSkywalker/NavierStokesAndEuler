@@ -20,6 +20,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -38,16 +39,16 @@ open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion
 
 variable {P : ℝ} [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-  (D : EulerTransversePacketProvider.Data U) (hT : M.T = D.T)
-  (I : EulerTransversePacketProvider.InitialData P D)
+  (D : Data U) (hT : M.T = D.T)
+  (I : InitialData P D)
   {O : Operators} (C : CoefficientData P M.T O)
   (hmean : O.meanSolve = EulerMeanPacketProvider.meanSolve M)
-  (hhigh : O.highSolve = EulerTransversePacketProvider.highSolve P D I)
+  (hhigh : O.highSolve = highSolve P D I)
   (hcorrector : O.curlCorrector = D.curlCorrector P)
   (primary : Profile) (hprimary : ProfileRegularity P M.T M.T_pos.le D.support primary)
 
 include hT I C hmean hhigh hcorrector hprimary in
-theorem profiles_regular (p : ℕ) :
+theorem profiles_regular p :
     Nonempty (ProfileRegularity P M.T M.T_pos.le D.support (profiles O primary p)) := by
   induction p using Nat.strong_induction_on with
   | h p ih =>
@@ -79,7 +80,7 @@ def profiles_meanForcing (p : ℕ) (hp : 2 ≤ p) :
 
 /-- The actual supported zero-mean transverse input is built from the already generated profiles. -/
 def profiles_highForcing (p : ℕ) (hp : 2 ≤ p) :
-    EulerTransversePacketProvider.Forcing P D (highForce O p (profiles O primary)) := by
+    Forcing P D (highForce O p (profiles O primary)) := by
   let G : ∀ i, i < p → ProfileRegularity P M.T M.T_pos.le D.support (profiles O primary i) :=
     fun i _ => profileWitness M D hT I C hmean hhigh hcorrector primary hprimary i
   let F := ProfileRegularity.prefixFields G

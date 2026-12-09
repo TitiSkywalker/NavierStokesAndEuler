@@ -47,61 +47,54 @@ open SimilarityProfile (InnerPoint InnerProfile partialX partialEta T Z)
 open SlowExpansionResidual
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  le_of_inf_eq rfl
 
-theorem partialX_eq_slice {f : InnerProfile} {w : InnerPoint}
+theorem partialX_eq_slice {f : InnerProfile} {w}
     (hf : DifferentiableAt ℝ f w) :
     partialX f w = deriv (fun x => f (x, w.2)) w.1 := by
   symm
   exact (hf.hasFDerivAt.comp_hasDerivAt w.1
     ((hasDerivAt_id w.1).prodMk (hasDerivAt_const w.1 w.2))).deriv
 
-theorem partialEta_eq_slice {f : InnerProfile} {w : InnerPoint}
+theorem partialEta_eq_slice {f : InnerProfile} {w}
     (hf : DifferentiableAt ℝ f w) :
     partialEta f w = deriv (fun η => f (w.1, η)) w.2 := by
   symm
   exact (hf.hasFDerivAt.comp_hasDerivAt w.2
     ((hasDerivAt_const w.2 w.1).prodMk (hasDerivAt_id w.2))).deriv
 
-theorem secondX_eq_slice {f : InnerProfile} {w : InnerPoint}
+theorem secondX_eq_slice {f : InnerProfile} {w}
     (hf : ContDiffAt ℝ ∞ f w) :
     partialX (partialX f) w = iteratedDeriv 2 (fun x => f (x, w.2)) w.1 := by
-  have hfx : DifferentiableAt ℝ (partialX f) w :=
-    (SimilarityProfile.partialX_smoothAt hf (m := 1)
-      (by norm_num)).differentiableAt (by norm_num)
-  rw [partialX_eq_slice hfx, iteratedDeriv_succ, iteratedDeriv_one]
-  have he : (fun x => partialX f (x, w.2)) =ᶠ[𝓝 w.1]
-      deriv (fun x => f (x, w.2)) := by
-    have hn := (continuous_id.prodMk continuous_const).continuousAt
-      ((hf.of_le (nat_le_infty 1)).eventually (by norm_num))
-    filter_upwards [hn] with x hx
-    exact partialX_eq_slice
-      ((show ContDiffAt ℝ 1 f (x, w.2) from hx).differentiableAt (by norm_num))
-  exact he.deriv_eq
+  rw [partialX_eq_slice ((SimilarityProfile.partialX_smoothAt hf (m := 1)
+      (by norm_num)).differentiableAt (by norm_num) : DifferentiableAt ℝ (partialX f) w), iteratedDeriv_succ, iteratedDeriv_one]
+  exact (show (fun x => partialX f (x, w.2)) =ᶠ[𝓝 w.1]
+      deriv (fun x => f (x, w.2)) by
+      filter_upwards [((continuous_id.prodMk continuous_const).continuousAt
+          ((hf.of_le (nat_le_infty 1)).eventually (by norm_num)))] with x hx
+      exact partialX_eq_slice
+        ((show ContDiffAt ℝ 1 f (x, w.2) from hx).differentiableAt (by norm_num))).deriv_eq
 
-theorem radialDifferential_eq {f : InnerProfile} {w : InnerPoint}
-    (hf : ContDiffAt ℝ ∞ f w) (m : ℕ) :
+theorem radialDifferential_eq {f : InnerProfile} {w}
+    (hf : ContDiffAt ℝ ∞ f w) m :
     NaturalAxisBridge.radialDifferential m f w =
       w.1 * partialX (partialX f) w + m * partialX f w := by
   rw [secondX_eq_slice hf, partialX_eq_slice (hf.differentiableAt (by simp))]
   rfl
 
-theorem partialX_const_mul (C : ℝ) {f : InnerProfile} {w : InnerPoint}
+theorem partialX_const_mul C {f : InnerProfile} {w}
     (hf : DifferentiableAt ℝ f w) :
-    partialX (fun p => C * f p) w = C * partialX f w := by
-  simp only [partialX, fderiv_const_mul hf, _root_.smul_apply, smul_eq_mul]
+    partialX (C * f ·) w = C * partialX f w := by
+  simp [partialX, fderiv_const_mul hf, _root_.smul_apply, smul_eq_mul]
 
-theorem partialEta_const_mul (C : ℝ) {f : InnerProfile} {w : InnerPoint}
+theorem partialEta_const_mul C {f : InnerProfile} {w}
     (hf : DifferentiableAt ℝ f w) :
-    partialEta (fun p => C * f p) w = C * partialEta f w := by
-  simp only [partialEta, fderiv_const_mul hf, _root_.smul_apply, smul_eq_mul]
+    partialEta (C * f ·) w = C * partialEta f w := by
+  simp [partialEta, fderiv_const_mul hf, _root_.smul_apply, smul_eq_mul]
 
-theorem secondX_const_mul (C : ℝ) {f : InnerProfile} {w : InnerPoint}
+theorem secondX_const_mul C {f : InnerProfile} {w}
     (hf : ContDiffAt ℝ ∞ f w) :
-    partialX (partialX (fun p => C * f p)) w = C * partialX (partialX f) w := by
-  rw [secondX_eq_slice (contDiffAt_const.mul hf), secondX_eq_slice hf]
-  exact iteratedDeriv_const_mul
-    C ((hf.comp w.1 (contDiffAt_id.prodMk contDiffAt_const)).of_le (nat_le_infty 2))
+    partialX (partialX (C * f ·)) w = C * partialX (partialX f) w := by simp [secondX_eq_slice (contDiffAt_const.mul hf), secondX_eq_slice hf, secondX_eq_slice, iteratedDeriv_const_mul, contDiffAt_const, nat_le_infty]
 
 /-- Flux reconstructed from the actual natural radial average. -/
 noncomputable def naturalFlux (h : ℝ) (U V : InnerProfile) (w : InnerPoint) : ℝ :=
@@ -113,12 +106,12 @@ noncomputable def zeroSequence (f : InnerProfile) (n : ℕ) : InnerProfile :=
   if n = 0 then f else fun _ => 0
 
 noncomputable def naturalProfiles (h C : ℝ) (f U V P : InnerProfile) : SlowProfiles where
-  phi := zeroSequence (fun w => C * f w)
+  phi := zeroSequence (C * f ·)
   axial := zeroSequence U
   flux := zeroSequence (naturalFlux h U V)
   pressure := zeroSequence P
 
-theorem angular_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
+theorem angular_zero_formula h f w :
     angularCoefficient h f 0 w =
       T h (angularExponent h) (f.phi 0) w -
         2 * (w.1 * partialX (partialX (f.phi 0)) w + 2 * partialX (f.phi 0) w) +
@@ -127,7 +120,7 @@ theorem angular_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
   simp [angularCoefficient, transportCoefficient, recurrence, transportLinear, transportPair,
     convolution, previous]
 
-theorem axial_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
+theorem axial_zero_formula h f w :
     axialCoefficient h f 0 w =
       T h (axialExponent h) (f.axial 0) w -
         2 * (w.1 * partialX (partialX (f.axial 0)) w + partialX (f.axial 0) w) +
@@ -137,68 +130,14 @@ theorem axial_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
   simp [axialCoefficient, transportCoefficient, recurrence, transportLinear, transportPair,
     convolution, previous, axialPressureSource]
 
-theorem natural_angular_zero {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
-    (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
-    (C : ℝ) {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
-    (hX : w.1 ≠ 0) (hL : CoordinateAlgebra.L h w.2 ≠ 0) :
-    angularCoefficient h (naturalProfiles h C f U V P) 0 w = 0 := by
-  have hf := hs.f_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
-  have hn := hs.angular_equation w hw
-  rw [radialDifferential_eq hf 2] at hn
-  rw [angular_zero_formula]
-  simp only [naturalProfiles, zeroSequence, ↓reduceIte]
-  unfold T Z CoordinateAlgebra.timeCoeff CoordinateAlgebra.axialCoeff
-  rw [partialX_const_mul C (hf.differentiableAt (by simp)), secondX_const_mul C hf,
-    partialEta_const_mul C (hf.differentiableAt (by simp))]
-  have hx : NaturalAxisBridge.partialY f w = partialX f w :=
-    (partialX_eq_slice (hf.differentiableAt (by simp))).symm
-  have he : NaturalAxisBridge.partialEta f w = partialEta f w :=
-    (partialEta_eq_slice (hf.differentiableAt (by simp))).symm
-  rw [hx, he] at hn
-  dsimp only [naturalFlux, angularExponent, CoordinateAlgebra.A, CoordinateAlgebra.D, CoordinateAlgebra.d,
-    NaturalProfile.transportW, NaturalProfile.transportH, NaturalAxisData.A, NaturalAxisData.D,
-    NaturalAxisData.d] at hn ⊢
-  change _ ≠ 0 at hL
-  change 2 * CoordinateAlgebra.L h w.2 * _ = _ at hn
-  field_simp [hL, hX]
-  linear_combination -2 * C * hn
-
-theorem natural_axial_zero {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
-    (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
-    (C : ℝ) {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
-    (hL : CoordinateAlgebra.L h w.2 ≠ 0) :
-    axialCoefficient h (naturalProfiles h C f U V P) 0 w = 0 := by
-  have hu := hs.U_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
-  have hp := hs.pressure_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
-  have hn := hs.axial_equation w hw
-  rw [radialDifferential_eq hu 1] at hn
-  rw [axial_zero_formula]
-  simp only [naturalProfiles, zeroSequence, ↓reduceIte]
-  unfold T Z CoordinateAlgebra.timeCoeff CoordinateAlgebra.axialCoeff
-  have hx : NaturalAxisBridge.partialY U w = partialX U w :=
-    (partialX_eq_slice (hu.differentiableAt (by simp))).symm
-  have he : NaturalAxisBridge.partialEta U w = partialEta U w :=
-    (partialEta_eq_slice (hu.differentiableAt (by simp))).symm
-  have hpx : NaturalAxisBridge.partialY P w = partialX P w :=
-    (partialX_eq_slice (hp.differentiableAt (by simp))).symm
-  have hpe : NaturalAxisBridge.partialEta P w = partialEta P w :=
-    (partialEta_eq_slice (hp.differentiableAt (by simp))).symm
-  rw [hx, he, hpx, hpe] at hn
-  dsimp only [naturalFlux, axialExponent, pressureExponent, CoordinateAlgebra.A, CoordinateAlgebra.D,
-    CoordinateAlgebra.d, NaturalProfile.transportW, NaturalProfile.transportH, NaturalAxisData.A,
-    NaturalAxisData.D, NaturalAxisData.d] at hn ⊢
-  change 2 * CoordinateAlgebra.L h w.2 * _ = _ at hn
-  field_simp [hL]
-  linear_combination -2 * hn
-
 /-- The natural average is the genuine radial average, including the axis. -/
-theorem natural_average_eq {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
+theorem natural_average_eq {h j Λ} {P0 a0} {f U V P : InnerProfile}
     (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
     {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ) :
     V w = ProfileHistories.average U w := by
   by_cases hX : w.1 = 0
   · rcases w with ⟨X, η⟩
-    dsimp only at hX
+    dsimp at hX
     subst X
     rw [ProfileHistories.average_at_axis, hs.average_axis η hw.2, hs.U_axis η hw.2]
   · apply mul_left_cancel₀ hX
@@ -206,27 +145,25 @@ theorem natural_average_eq {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : Inner
 
 /-- The flux in the natural equations is precisely the canonical divergence
 primitive used by the slow recursion. -/
-theorem naturalFlux_eq_radialFlux {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
+theorem naturalFlux_eq_radialFlux {h j Λ} {P0 a0} {f U V P : InnerProfile}
     (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
     {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ) :
     naturalFlux h U V w = SlowDivergence.radialFlux h 0 U w := by
   have he : V =ᶠ[𝓝 w] ProfileHistories.average U := by
     filter_upwards [(NaturalProfile.domain_isOpen Λ).mem_nhds hw] with p hp
     exact natural_average_eq hs hp
-  have hv := hs.average_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
-  have hd : NaturalAxisBridge.partialEta V w =
-      partialEta (ProfileHistories.average U) w := by
-    change deriv (fun η => V (w.1, η)) w.2 = _
-    rw [← partialEta_eq_slice (hv.differentiableAt (by simp))]
-    exact congrArg (fun L : InnerPoint →L[ℝ] ℝ => L (0, 1)) he.fderiv_eq
-  simp only [naturalFlux, SlowDivergence.radialFlux, he.eq_of_nhds, hd, add_zero]
+  simp only [naturalFlux, SlowDivergence.radialFlux, he.eq_of_nhds, (show NaturalAxisBridge.partialEta V w =
+      partialEta (ProfileHistories.average U) w by
+      change deriv (fun η => V (w.1, η)) w.2 = _
+      rw [← partialEta_eq_slice ((hs.average_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)).differentiableAt (by simp))]
+      exact congrArg (fun L : InnerPoint →L[ℝ] ℝ => L (0, 1)) he.fderiv_eq), add_zero]
   ring
 
 /-- Germ transfer to any actual slow sequence. Higher coefficients are
 irrelevant at order zero. No order-zero residual equation is a hypothesis. -/
-theorem zero_of_natural_germs {h j Λ C : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
+theorem zero_of_natural_germs {h j Λ C} {P0 a0} {f U V P : InnerProfile}
     (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
-    {g : SlowProfiles} {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
+    {g} {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
     (hX : w.1 ≠ 0) (hL : CoordinateAlgebra.L h w.2 ≠ 0)
     (hphi : g.phi 0 =ᶠ[𝓝 w] fun p => C * f p)
     (hu : g.axial 0 =ᶠ[𝓝 w] U)
@@ -235,26 +172,71 @@ theorem zero_of_natural_germs {h j Λ C : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : 
     angularCoefficient h g 0 w = 0 ∧ axialCoefficient h g 0 w = 0 := by
   have hvg : ∀ n ≤ 0, g.flux n =ᶠ[𝓝 w] (naturalProfiles h C f U V P).flux n := by
     intro n hn
-    obtain rfl := Nat.le_zero.mp hn
-    simpa only [naturalProfiles, zeroSequence, ↓reduceIte] using hv
+    obtain rfl := Nat.le_zero.1 hn
+    simpa [naturalProfiles, zeroSequence, ↓reduceIte] using hv
   have hug : ∀ n ≤ 0, g.axial n =ᶠ[𝓝 w] (naturalProfiles h C f U V P).axial n := by
     intro n hn
-    obtain rfl := Nat.le_zero.mp hn
-    simpa only [naturalProfiles, zeroSequence, ↓reduceIte] using hu
-  have hfg : ∀ n ≤ 0, g.phi n =ᶠ[𝓝 w] (naturalProfiles h C f U V P).phi n := by
-    intro n hn
-    obtain rfl := Nat.le_zero.mp hn
-    simpa only [naturalProfiles, zeroSequence, ↓reduceIte] using hphi
-  have hpg : g.pressure 0 =ᶠ[𝓝 w] (naturalProfiles h C f U V P).pressure 0 := by
-    simpa only [naturalProfiles, zeroSequence, ↓reduceIte] using hp
-  exact ⟨(SlowResidualMatching.angularCoefficient_congr_germ h 0 hvg hug hfg).trans
-    (natural_angular_zero hs C hw hX hL),
-    (SlowResidualMatching.axialCoefficient_congr_germ h 0 hvg hug hpg).trans
-      (natural_axial_zero hs C hw hL)⟩
+    obtain rfl := Nat.le_zero.1 hn
+    simpa [naturalProfiles, zeroSequence, ↓reduceIte] using hu
+  exact ⟨(SlowResidualMatching.angularCoefficient_congr_germ h 0 hvg hug (show ∀ n ≤ 0, g.phi n =ᶠ[𝓝 w] (naturalProfiles h C f U V P).phi n by
+      intro n hn
+      obtain rfl := Nat.le_zero.1 hn
+      simpa [naturalProfiles, zeroSequence, ↓reduceIte] using hphi)).trans
+    ((fun {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
+      hs
+      C {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
+      (hX : w.1 ≠ 0) (hL : CoordinateAlgebra.L h w.2 ≠ 0) ↦ show angularCoefficient h (naturalProfiles h C f U V P) 0 w = 0 by
+        have hf := hs.f_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
+        have hn := hs.angular_equation w hw
+        rw [radialDifferential_eq hf 2] at hn
+        rw [angular_zero_formula]
+        simp [naturalProfiles, zeroSequence, ↓reduceIte]
+        unfold T Z CoordinateAlgebra.timeCoeff CoordinateAlgebra.axialCoeff
+        rw [partialX_const_mul C (hf.differentiableAt (by simp)), secondX_const_mul C hf,
+          partialEta_const_mul C (hf.differentiableAt (by simp))]
+        have hx : NaturalAxisBridge.partialY f w = partialX f w :=
+          (partialX_eq_slice (hf.differentiableAt (by simp))).symm
+        have he : NaturalAxisBridge.partialEta f w = partialEta f w :=
+          (partialEta_eq_slice (hf.differentiableAt (by simp))).symm
+        rw [hx, he] at hn
+        dsimp [naturalFlux, angularExponent, CoordinateAlgebra.A, CoordinateAlgebra.D, CoordinateAlgebra.d,
+          NaturalProfile.transportW, NaturalProfile.transportH, NaturalAxisData.A, NaturalAxisData.D,
+          NaturalAxisData.d] at hn ⊢
+        change _ ≠ 0 at hL
+        change 2 * CoordinateAlgebra.L h w.2 * _ = _ at hn
+        field_simp [hL, hX]
+        linear_combination -2 * C * hn) hs C hw hX hL),
+    (SlowResidualMatching.axialCoefficient_congr_germ h 0 hvg hug (show g.pressure 0 =ᶠ[𝓝 w] (naturalProfiles h C f U V P).pressure 0 by simpa [naturalProfiles, zeroSequence, ↓reduceIte] using hp)).trans
+      ((fun {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
+      hs
+      C {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
+      (hL : CoordinateAlgebra.L h w.2 ≠ 0) ↦ show axialCoefficient h (naturalProfiles h C f U V P) 0 w = 0 by
+          have hu := hs.U_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
+          have hp := hs.pressure_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
+          have hn := hs.axial_equation w hw
+          rw [radialDifferential_eq hu 1] at hn
+          rw [axial_zero_formula]
+          simp [naturalProfiles, zeroSequence, ↓reduceIte]
+          unfold T Z CoordinateAlgebra.timeCoeff CoordinateAlgebra.axialCoeff
+          have hx : NaturalAxisBridge.partialY U w = partialX U w :=
+            (partialX_eq_slice (hu.differentiableAt (by simp))).symm
+          have he : NaturalAxisBridge.partialEta U w = partialEta U w :=
+            (partialEta_eq_slice (hu.differentiableAt (by simp))).symm
+          have hpx : NaturalAxisBridge.partialY P w = partialX P w :=
+            (partialX_eq_slice (hp.differentiableAt (by simp))).symm
+          have hpe : NaturalAxisBridge.partialEta P w = partialEta P w :=
+            (partialEta_eq_slice (hp.differentiableAt (by simp))).symm
+          rw [hx, he, hpx, hpe] at hn
+          dsimp [naturalFlux, axialExponent, pressureExponent, CoordinateAlgebra.A, CoordinateAlgebra.D,
+            CoordinateAlgebra.d, NaturalProfile.transportW, NaturalProfile.transportH, NaturalAxisData.A,
+            NaturalAxisData.D, NaturalAxisData.d] at hn ⊢
+          change 2 * CoordinateAlgebra.L h w.2 * _ = _ at hn
+          field_simp [hL]
+          linear_combination -2 * hn) hs C hw hL)⟩
 
-theorem zero_of_radialFlux_germs {h j Λ C : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
+theorem zero_of_radialFlux_germs {h j Λ C} {P0 a0} {f U V P : InnerProfile}
     (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
-    {g : SlowProfiles} {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
+    {g} {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ)
     (hX : w.1 ≠ 0) (hL : CoordinateAlgebra.L h w.2 ≠ 0)
     (hphi : g.phi 0 =ᶠ[𝓝 w] fun p => C * f p)
     (hu : g.axial 0 =ᶠ[𝓝 w] U)
@@ -274,27 +256,27 @@ noncomputable def initialBand (Λ : ℝ) : Set InnerPoint :=
 noncomputable def initialCore (Λ : ℝ) : Set InnerPoint :=
   Ioo (0 : ℝ) (4 / Λ) ×ˢ ReferencePath.parameterInterval
 
-theorem initialCore_open (Λ : ℝ) : IsOpen (initialCore Λ) :=
+theorem initialCore_open Λ : IsOpen (initialCore Λ) :=
   isOpen_Ioo.prod ReferencePath.parameterInterval_open
 
-theorem initialCore_subset_band (Λ : ℝ) : initialCore Λ ⊆ initialBand Λ :=
+theorem initialCore_subset_band Λ : initialCore Λ ⊆ initialBand Λ :=
   Set.prod_mono Ioo_subset_Icc_self Subset.rfl
 
-theorem initialBand_mem_domain {Λ : ℝ} (hΛ : 0 < Λ) {w : InnerPoint}
+theorem initialBand_mem_domain {Λ} (hΛ : 0 < Λ) {w}
     (hw : w ∈ initialBand Λ) : w ∈ NaturalProfile.domain Λ := by
   change (-20 < Λ * w.1 ∧ Λ * w.1 < 20) ∧ w.2 ∈ ReferencePath.parameterInterval
   have hlo := mul_nonneg hΛ.le hw.1.1
   have hhi : Λ * w.1 ≤ 4 := by
-    have ht := (le_div_iff₀ hΛ).mp hw.1.2
+    have ht := (le_div_iff₀ hΛ).1 hw.1.2
     linarith
   exact ⟨⟨by linarith, by linarith⟩, hw.2⟩
 
-theorem radialFlux_congr_germ (h lam : ℝ) {U V : InnerProfile} {w : InnerPoint}
+theorem radialFlux_congr_germ h lam {U V : InnerProfile} {w}
     (hu : U =ᶠ[𝓝 w] V)
     (ha : ProfileHistories.average U =ᶠ[𝓝 w] ProfileHistories.average V) :
     SlowDivergence.radialFlux h lam U =ᶠ[𝓝 w] SlowDivergence.radialFlux h lam V := by
   filter_upwards [hu, ha, ha.fderiv (𝕜 := ℝ)] with p hp hpa hpd
-  simp only [SlowDivergence.radialFlux, hp, hpa, partialEta, hpd]
+  simp [SlowDivergence.radialFlux, hp, hpa, partialEta, hpd]
 
 section ConstructedFamily
 
@@ -307,10 +289,10 @@ include hΛ hP0
 
 /-- Initial field agreement determines the actual integral histories; no
 pressure or average matching is postulated separately. -/
-theorem initial_histories {D : ProfileHistories.RadialDomain}
+theorem initial_histories {D}
     (Q : ProfileHistories.Profiles D) (hq0 : Q.pressure0 = P0)
     (hf : EqOn Q.f F.f (initialBand Λ)) (hu : EqOn Q.U F.U (initialBand Λ))
-    {w : InnerPoint} (hw : w ∈ initialBand Λ) :
+    {w} (hw : w ∈ initialBand Λ) :
     Q.Ubar w = F.Ubar w ∧ Q.pressure w = F.Pi w := by
   have hh := ActualSlowAxis.histories_congr_below Q
     (ActivationStocks.naturalHistories F hΛ hP0) hw.1.1
@@ -324,39 +306,36 @@ theorem initial_histories {D : ProfileHistories.RadialDomain}
     hh.2.trans (ActivationStocks.naturalHistories_pressure F hΛ hP0
       (initialBand_mem_domain hΛ hw))⟩
 
-theorem initial_germs {D : ProfileHistories.RadialDomain}
+theorem initial_germs {D}
     (Q : ProfileHistories.Profiles D) (hq0 : Q.pressure0 = P0)
     (hf : EqOn Q.f F.f (initialBand Λ)) (hu : EqOn Q.U F.U (initialBand Λ))
-    {w : InnerPoint} (hw : w ∈ initialCore Λ) :
+    {w} (hw : w ∈ initialCore Λ) :
     (Q.f =ᶠ[𝓝 w] F.f) ∧ (Q.U =ᶠ[𝓝 w] F.U) ∧
       (Q.Ubar =ᶠ[𝓝 w] F.Ubar) ∧ (Q.pressure =ᶠ[𝓝 w] F.Pi) ∧
       (SlowDivergence.radialFlux h 0 Q.U =ᶠ[𝓝 w] SlowDivergence.radialFlux h 0 F.U) := by
   have hn := (initialCore_open Λ).mem_nhds hw
-  have hfg : Q.f =ᶠ[𝓝 w] F.f := by
-    filter_upwards [hn] with p hp
-    exact hf (initialCore_subset_band Λ hp)
   have hug : Q.U =ᶠ[𝓝 w] F.U := by
     filter_upwards [hn] with p hp
     exact hu (initialCore_subset_band Λ hp)
-  have havg : Q.Ubar =ᶠ[𝓝 w] F.Ubar := by
+  have hA : Q.Ubar =ᶠ[𝓝 w] F.Ubar := by
     filter_upwards [hn] with p hp
     exact (initial_histories F hΛ hP0 Q hq0 hf hu (initialCore_subset_band Λ hp)).1
-  have hpg : Q.pressure =ᶠ[𝓝 w] F.Pi := by
-    filter_upwards [hn] with p hp
-    exact (initial_histories F hΛ hP0 Q hq0 hf hu (initialCore_subset_band Λ hp)).2
-  have havg' : ProfileHistories.average Q.U =ᶠ[𝓝 w] ProfileHistories.average F.U := by
-    apply havg.trans
-    filter_upwards [hn] with p hp
-    exact natural_average_eq F.natural (initialBand_mem_domain hΛ (initialCore_subset_band Λ hp))
-  exact ⟨hfg, hug, havg, hpg, radialFlux_congr_germ h 0 hug havg'⟩
+  exact ⟨(show Q.f =ᶠ[𝓝 w] F.f by
+      filter_upwards [hn] with p hp
+      exact hf (initialCore_subset_band Λ hp)), hug, hA, (show Q.pressure =ᶠ[𝓝 w] F.Pi by
+      filter_upwards [hn] with p hp
+      exact (initial_histories F hΛ hP0 Q hq0 hf hu (initialCore_subset_band Λ hp)).2), radialFlux_congr_germ h 0 hug (show ProfileHistories.average Q.U =ᶠ[𝓝 w] ProfileHistories.average F.U by
+      apply hA.trans
+      filter_upwards [hn] with p hp
+      exact natural_average_eq F.natural (initialBand_mem_domain hΛ (initialCore_subset_band Λ hp)))⟩
 
 /-- The generic assembly interface: the natural equations are derived for
 any slow sequence whose order-zero fields are the same initial construction. -/
 theorem zero_of_initial_profiles (hsmall : NaturalAxisData.SmallParameters h j)
-    {D : ProfileHistories.RadialDomain} (Q : ProfileHistories.Profiles D)
+    {D} (Q : ProfileHistories.Profiles D)
     (hq0 : Q.pressure0 = P0)
     (hf : EqOn Q.f F.f (initialBand Λ)) (hu : EqOn Q.U F.U (initialBand Λ))
-    {g : SlowProfiles} {w : InnerPoint} (hw : w ∈ initialCore Λ)
+    {g} {w} (hw : w ∈ initialCore Λ)
     (hphi : g.phi 0 =ᶠ[𝓝 w] fun p => C * Q.f p)
     (haxial : g.axial 0 =ᶠ[𝓝 w] Q.U)
     (hflux : g.flux 0 =ᶠ[𝓝 w] SlowDivergence.radialFlux h 0 Q.U)
@@ -366,7 +345,7 @@ theorem zero_of_initial_profiles (hsmall : NaturalAxisData.SmallParameters h j)
   apply zero_of_radialFlux_germs F.natural
     (initialBand_mem_domain hΛ (initialCore_subset_band Λ hw)) hw.1.1.ne'
     (TransitionRamp.L_pos_parameterInterval hsmall hw.2).ne'
-  · exact hphi.trans (hfg.fun_comp (fun x => C * x))
+  · exact hphi.trans (hfg.fun_comp (C * ·))
   · exact haxial.trans hug
   · exact hflux.trans hvg
   · exact hpressure.trans hpg
@@ -394,6 +373,10 @@ variable {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
 variable (hδT : 2 * δ < ReferencePath.rampLimit) (κ : ℝ)
 variable (hP0 : ContDiff ℝ ∞ P0) (C : ℝ)
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- At zero slow order the actual recursion's stored beta reconstructs the
 canonical flux of its own axial field, with no missing `X` factor. -/
 theorem hierarchy_flux_zero {X η : ℝ}
@@ -407,11 +390,9 @@ theorem hierarchy_flux_zero {X η : ℝ}
   have hr := ActualSlowAxis.axisRadius_pos N δ
   have hs := SlowRecursion.core_lt_radius (core := ActualSlowAxis.axisRadius N δ)
     (buffer := 1) zero_lt_one 0
-  have hsq : X < SlowRecursion.radius (ActualSlowAxis.axisRadius N δ) 1 0 ^ 2 := by
-    nlinarith [hX.2]
   change X * SlowRecursion.profile (A.coefficients 0 4) (X, η) = _
   rw [A.starts]
-  rw [ActualSlowAxis.base_beta_value E hT hδ hδT κ hP0 C _ ⟨hX.1, hsq⟩ hη]
+  rw [ActualSlowAxis.base_beta_value E hT hδ hδT κ hP0 C _ ⟨hX.1, (show X < SlowRecursion.radius (ActualSlowAxis.axisRadius N δ) 1 0 ^ 2 by nlinarith [hX.2])⟩ hη]
   rw [mul_comm, div_mul_cancel₀ _ hX.1.ne']
 
 end ActualHierarchy
@@ -429,22 +410,20 @@ end RadialPrimitives
 
 section ActualNatural
 
-theorem activation_initial_fields {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
+theorem activation_initial_fields {h j σ Λ C} {P0}
     {d : NaturalAxisCoefficients.AnalyticInputs h j σ P0}
-    (F : NaturalProfile.ProfileFamily d Λ C) (hΛ : 0 < Λ)
-    (hP0 : ContDiff ℝ ∞ P0) {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
-    (hδT : 2 * δ < ReferencePath.rampLimit) (κ : ℝ) :
+    (F : NaturalProfile.ProfileFamily d Λ C) hΛ
+    hP0 {T δ} (hT : 0 < T) hδ
+    (hδT : 2 * δ < ReferencePath.rampLimit) κ :
     let Q := StressActivation.FromReference.histories (ReferencePath.Input.ofNatural hΛ F)
       hT hδ hδT κ P0 hP0
     EqOn Q.f F.f (initialBand Λ) ∧ EqOn Q.U F.U (initialBand Λ) := by
-  constructor
-  · intro p hp
-    change StressActivation.FromReference.f _ T κ δ p = _
+  constructor <;> intro p hp
+  · change StressActivation.FromReference.f _ T κ δ p = _
     rw [StressActivation.FromReference.f_eq_reference _ T κ δ hp.1.2,
       ReferencePath.Input.refF_eq_natural_initial _ δ hp.1.2]
     rfl
-  · intro p hp
-    change StressActivation.FromReference.U _ T κ δ p = _
+  · change StressActivation.FromReference.U _ T κ δ p = _
     rw [StressActivation.FromReference.U_eq_reference _ T κ δ hp.1.2,
       ReferencePath.Input.refU_eq_natural_initial _ δ hp.1.2]
     rfl
@@ -460,7 +439,7 @@ variable (hδT : 2 * δ < ReferencePath.rampLimit) (κ : ℝ)
 /-- The actual `ActualSlowAxis.fromNatural` hierarchy solves both order-zero
 equations on its natural core. This uses its constructed beta and recomputed
 pressure, not additional equations supplied to the hierarchy. -/
-theorem fromNatural_coefficients_zero {p : InnerPoint} (hp0 : p ∈ initialCore Λ)
+theorem fromNatural_coefficients_zero {p} (hp0 : p ∈ initialCore Λ)
     (hpη : (p.2 : ℂ) ∈ ActualSlowAxis.parameterDomain
       (AxisHolomorphic.parameterTube ActivationHolomorphic.parameterWindow
         (ActualSlowAxis.tubeWidth hp hP0 F hΛ hsmall hσ))) :
@@ -471,20 +450,9 @@ theorem fromNatural_coefficients_zero {p : InnerPoint} (hp0 : p ∈ initialCore 
   let Q := StressActivation.FromReference.histories N hT hδ hδT κ P0
     (ActualSlowAxis.actualPressure_smooth hp hP0)
   let E := ActualSlowAxis.constructedTube hp hP0 F hΛ hsmall hσ
-  let A := ActualSlowAxis.fromNatural hp hP0 F hΛ hsmall hσ hT hδ hδT κ
   obtain ⟨hf, hu⟩ := activation_initial_fields F.family hΛ
     (ActualSlowAxis.actualPressure_smooth hp hP0) hT hδ hδT κ
   have hn := (initialCore_open Λ).mem_nhds hp0
-  have hdomain : ∀ᶠ q : InnerPoint in 𝓝 p, (q.2 : ℂ) ∈
-      ActualSlowAxis.parameterDomain
-        (AxisHolomorphic.parameterTube ActivationHolomorphic.parameterWindow
-          (ActualSlowAxis.tubeWidth hp hP0 F hΛ hsmall hσ)) :=
-    (Complex.continuous_ofReal.comp continuous_snd).continuousAt
-      ((ActualSlowAxis.parameterDomain_open E.isOpen).mem_nhds hpη)
-  have he : N.endpoint ≤ N.endpoint * Real.exp δ :=
-    le_mul_of_one_le_right N.endpoint_pos.le (Real.one_le_exp hδ.le)
-  have hr : 4 / Λ < ActualSlowAxis.axisRadius N δ ^ 2 :=
-    he.trans_lt (ActualSlowAxis.collar_lt_square N δ)
   apply zero_of_initial_profiles F.family hΛ (ActualSlowAxis.actualPressure_smooth hp hP0)
     hsmall Q rfl hf hu hp0
   · filter_upwards [hn] with q hq
@@ -493,9 +461,13 @@ theorem fromNatural_coefficients_zero {p : InnerPoint} (hp0 : p ∈ initialCore 
   · filter_upwards [hn] with q hq
     exact (ActualSlowAxis.fromNatural_base_values hp hP0 F hΛ hsmall hσ
       hT hδ hδT κ hq.1.1.le hq.2).2.1
-  · filter_upwards [hn, hdomain] with q hq hqη
+  · filter_upwards [hn, ((Complex.continuous_ofReal.comp continuous_snd).continuousAt
+      ((ActualSlowAxis.parameterDomain_open E.isOpen).mem_nhds hpη) : ∀ᶠ q in 𝓝 p, (q.2 : ℂ) ∈
+      ActualSlowAxis.parameterDomain
+        (AxisHolomorphic.parameterTube ActivationHolomorphic.parameterWindow
+          (ActualSlowAxis.tubeWidth hp hP0 F hΛ hsmall hσ)))] with q hq hqη
     exact hierarchy_flux_zero E hT hδ hδT κ (ActualSlowAxis.actualPressure_smooth hp hP0)
-      C ⟨hq.1.1, hq.1.2.trans hr⟩ hqη
+      C ⟨hq.1.1, hq.1.2.trans ((le_mul_of_one_le_right N.endpoint_pos.le (Real.one_le_exp hδ.le) : N.endpoint ≤ N.endpoint * Real.exp δ).trans_lt (ActualSlowAxis.collar_lt_square N δ) : 4 / Λ < ActualSlowAxis.axisRadius N δ ^ 2)⟩ hqη
   · filter_upwards [hn] with q hq
     exact (ActualSlowAxis.fromNatural_base_values hp hP0 F hΛ hsmall hσ
       hT hδ hδT κ hq.1.1.le hq.2).2.2.2

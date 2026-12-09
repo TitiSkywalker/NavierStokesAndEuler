@@ -22,6 +22,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -35,11 +36,11 @@ open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion
 
 variable {P : ℝ} [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-  (D : EulerTransversePacketProvider.Data U) (hT : M.T = D.T)
-  (I : EulerTransversePacketProvider.InitialData P D)
+  (D : Data U) (hT : M.T = D.T)
+  (I : InitialData P D)
   {O : Operators} (C : CoefficientData P M.T O)
   (hmean : O.meanSolve = EulerMeanPacketProvider.meanSolve M)
-  (hhigh : O.highSolve = EulerTransversePacketProvider.highSolve P D I)
+  (hhigh : O.highSolve = highSolve P D I)
   (hcorrector : O.curlCorrector = D.curlCorrector P)
   {p : ℕ} {a : ℕ → Profile}
 
@@ -49,29 +50,29 @@ def step (hp : 2 ≤ p)
     ProfileRegularity P M.T M.T_pos.le D.support (EulerPacketProfileRecursion.step O p a) := by
   let F := prefixFields G
   let W := G (p-1) (by omega)
-  let hm : Nonempty (EulerMeanPacketProvider.Forcing M (EulerPacketProfileRecursion.meanForce O p a)) :=
+  let hm : Nonempty (EulerMeanPacketProvider.Forcing M (meanForce O p a)) :=
     ⟨F.meanForcing M C (by omega) W.correctorDerivative W.corrector_time W.pressure⟩
-  let hh : Nonempty (EulerTransversePacketProvider.Forcing P D (EulerPacketProfileRecursion.highForce O p a)) :=
+  let hh : Nonempty (Forcing P D (highForce O p a)) :=
     ⟨F.highForcing M D hT C hp W.correctorDerivative W.corrector_time W.pressure hmean
       (prefixLocality G) W.pressure_zero⟩
   let GM := Classical.choice hm
   let GH := Classical.choice hh
   let high : Field P M.T (EulerPacketProfileRecursion.step O p a).high :=
     ((GH.vectorField I).changeTime hT.symm).congr (fun _ _ _ => by
-      change (O.highSolve (EulerPacketProfileRecursion.highForce O p a)).1 _ = _
-      rw [hhigh,EulerTransversePacketProvider.highSolve_of_admissible D I _ hh])
+      change (O.highSolve (highForce O p a)).1 _ = _
+      rw [hhigh,highSolve_of_admissible D I _ hh])
   let mean : Field P M.T (EulerPacketProfileRecursion.step O p a).mean :=
     (GM.vectorCylinderField P).congr (fun _ _ _ => by
-      change (O.meanSolve (EulerPacketProfileRecursion.meanForce O p a)).1 _ = _
+      change (O.meanSolve (meanForce O p a)).1 _ = _
       rw [hmean,EulerMeanPacketProvider.meanSolve_of_admissible M _ hm])
   let corrector : Field P M.T (EulerPacketProfileRecursion.step O p a).corrector :=
     ((GH.curlCorrectorField I).changeTime hT.symm).congr (fun _ _ _ => by
-      change O.curlCorrector (O.highSolve (EulerPacketProfileRecursion.highForce O p a)).1 _ = _
-      rw [hcorrector,hhigh,EulerTransversePacketProvider.highSolve_of_admissible D I _ hh])
+      change O.curlCorrector (O.highSolve (highForce O p a)).1 _ = _
+      rw [hcorrector,hhigh,highSolve_of_admissible D I _ hh])
   let pressure : Field P M.T (pressureGradient (EulerPacketProfileRecursion.step O p a).highPressure) :=
     ((GH.scalarGradientField I).changeTime hT.symm).congr (fun _ _ _ => by
-      change pressureGradient (O.highSolve (EulerPacketProfileRecursion.highForce O p a)).2 _ = _
-      rw [hhigh,EulerTransversePacketProvider.highSolve_of_admissible D I _ hh])
+      change pressureGradient (O.highSolve (highForce O p a)).2 _ = _
+      rw [hhigh,highSolve_of_admissible D I _ hh])
   refine {
     high := high
     mean := mean
@@ -97,21 +98,21 @@ def step (hp : 2 ≤ p)
   · exact (GH.curlCorrectorField I).changeTime_derivative (GH.correctorDerivativeField I) hT.symm
       D.T_pos.le M.T_pos.le (GH.curlCorrectorField_time I)
   · intro t x hx θ
-    change (O.highSolve (EulerPacketProfileRecursion.highForce O p a)).1 (t,(x,θ)) = 0
-    rw [hhigh,EulerTransversePacketProvider.highSolve_of_admissible D I _ hh]
+    change (O.highSolve (highForce O p a)).1 (t,(x,θ)) = 0
+    rw [hhigh,highSolve_of_admissible D I _ hh]
     exact GH.vector_zero_outside I t x hx θ
   · intro t x hx θ
-    change O.curlCorrector (O.highSolve (EulerPacketProfileRecursion.highForce O p a)).1 (t,(x,θ)) = 0
-    rw [hcorrector,hhigh,EulerTransversePacketProvider.highSolve_of_admissible D I _ hh]
+    change O.curlCorrector (O.highSolve (highForce O p a)).1 (t,(x,θ)) = 0
+    rw [hcorrector,hhigh,highSolve_of_admissible D I _ hh]
     let td : Icc (0 : ℝ) D.T := ⟨t,by rw [← hT]; exact t.property⟩
     exact (GH.curlCorrector_eq I td x θ).trans (GH.corrector_zero_outside I t x hx θ)
   · intro t x hx θ
-    change pressureGradient (O.highSolve (EulerPacketProfileRecursion.highForce O p a)).2 (t,(x,θ)) = 0
-    rw [hhigh,EulerTransversePacketProvider.highSolve_of_admissible D I _ hh]
+    change pressureGradient (O.highSolve (highForce O p a)).2 (t,(x,θ)) = 0
+    rw [hhigh,highSolve_of_admissible D I _ hh]
     exact GH.scalarGradient_zero_outside I t x hx θ
   · intro t x θ
-    change (O.meanSolve (EulerPacketProfileRecursion.meanForce O p a)).1 (t,(x,θ)) =
-      (O.meanSolve (EulerPacketProfileRecursion.meanForce O p a)).1 (t,(x,0))
+    change (O.meanSolve (meanForce O p a)).1 (t,(x,θ)) =
+      (O.meanSolve (meanForce O p a)).1 (t,(x,0))
     rw [hmean,EulerMeanPacketProvider.meanSolve_of_admissible M _ hm]
     exact GM.vector_angle_independent t x θ 0
 

@@ -36,22 +36,24 @@ open Set EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay
 def firstTwoRows (C : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
   if i = 0 then C 0 j else C 1 j
 
-theorem velocityFirstRhs_firstTwoRows (A C : Fin 3 → Fin 3 → ℝ)
-    (ε P Q N U V : ℝ) :
+attribute [local simp] firstTwoRows
+
+theorem velocityFirstRhs_firstTwoRows A C
+    ε P Q N U V :
     velocityFirstRhs A (firstTwoRows C) ε P Q N U V =
       velocityFirstRhs A C ε P Q N U V := by
-  simp [velocityFirstRhs, firstTwoRows]
+  simp [velocityFirstRhs]
 
-theorem velocitySecondRhs_firstTwoRows (A C : Fin 3 → Fin 3 → ℝ)
-    (ε P Q N U V : ℝ) :
+theorem velocitySecondRhs_firstTwoRows A C
+    ε P Q N U V :
     velocitySecondRhs A (firstTwoRows C) ε P Q N U V =
       velocitySecondRhs A C ε P Q N U V := by
-  simp [velocitySecondRhs, firstTwoRows]
+  simp [velocitySecondRhs]
 
 /-- The scalar error estimate needs no assumption on the physical third
 transport row. -/
 theorem velocity_rhs_error_firstTwo
-    {A C : Fin 3 → Fin 3 → ℝ} {Θ e ε β P Q N P₀ Q₀ U V : ℝ}
+    {A C} {Θ e ε β P Q N P₀ Q₀ U V}
     (hΘ : 1 ≤ Θ) (he : 0 ≤ e) (hε : 0 ≤ ε) (hεe : ε ≤ e)
     (hsmall : 10000 * e * Θ ^ 5 ≤ 1) (hβ : |β| ≤ 1)
     (hA : ∀ i j, |A i j - idealVelocityEntry β i j| ≤ 3 * e)
@@ -68,15 +70,15 @@ theorem velocity_rhs_error_firstTwo
   have hC' : ∀ i j, |firstTwoRows C i j - idealUnprojectedEntry i j| ≤ 5 * e := by
     intro i j
     fin_cases i
-    · simpa [firstTwoRows] using (hC j).1
-    · simpa [firstTwoRows] using (hC j).2
-    · simpa [firstTwoRows, idealUnprojectedEntry] using (hC j).2
-  simpa only [velocityFirstRhs_firstTwoRows, velocitySecondRhs_firstTwoRows] using
+    · simpa using (hC j).1
+    · simpa using (hC j).2
+    · simpa [idealUnprojectedEntry] using (hC j).2
+  simpa [velocityFirstRhs_firstTwoRows, velocitySecondRhs_firstTwoRows] using
     velocity_rhs_error hΘ he hε hεe hsmall hβ hA hC' hP₀ hQ₀ hP hQ hN
 
 /-- The actual tangency constraint removes the third scaled coordinate. -/
-theorem scaledVelocity_firstTwo_hasDerivWithinAt (B M : Space →L[ℝ] Space)
-    {m v r w : ℝ → Space} {s₀ t₀ a ε τ : ℝ} {S U : Set ℝ}
+theorem scaledVelocity_firstTwo_hasDerivWithinAt B M
+    {m v r w} {s₀ t₀ a ε τ} {S U}
     (ha : a ≠ 0) (hε : ε ≠ 0) (hs₀ : s₀ ≠ 0)
     (hmap : MapsTo (physicalTime t₀ a ε) U S)
     (hm : HasDerivWithinAt m (-B.adjoint (m (physicalTime t₀ a ε τ))) S (physicalTime t₀ a ε τ))
@@ -95,18 +97,18 @@ theorem scaledVelocity_firstTwo_hasDerivWithinAt (B M : Space →L[ℝ] Space)
     let V := scaledVelocity m v w t₀ a ε τ
     let A := scaledAction M m v a ε (physicalTime t₀ a ε τ)
     let C := scaledTransport B M m v a ε (physicalTime t₀ a ε τ)
-    HasDerivWithinAt (fun σ => scaledVelocity m v w t₀ a ε σ 0)
+    HasDerivWithinAt (scaledVelocity m v w t₀ a ε · 0)
       (velocityFirstRhs A C ε (R 0) (R 1) (R 2) (V 0) (V 1)) U τ ∧
-    HasDerivWithinAt (fun σ => scaledVelocity m v w t₀ a ε σ 1)
+    HasDerivWithinAt (scaledVelocity m v w t₀ a ε · 1)
       (velocitySecondRhs A C ε (R 0) (R 1) (R 2) (V 0) (V 1)) U τ := by
-  have hthird := thirdVelocity_of_pairing _ _ hN
+  have hA := thirdVelocity_of_pairing _ _ hN
     (scaled_pairing_zero m v r w hs₀ hε hm0 hv0 hmv hrw)
   constructor
   · have h := scaledVelocity_hasDerivWithinAt B M ha hε hs₀ hmap hm hv hw hm0 hv0 hmv hr0 0
-    rw [scaledVelocityRhs_first _ _ _ _ _ hthird] at h
+    rw [scaledVelocityRhs_first _ _ _ _ _ hA] at h
     exact h
   · have h := scaledVelocity_hasDerivWithinAt B M ha hε hs₀ hmap hm hv hw hm0 hv0 hmv hr0 1
-    rw [scaledVelocityRhs_second _ _ _ _ _ hthird] at h
+    rw [scaledVelocityRhs_second _ _ _ _ _ hA] at h
     exact h
 
 end EulerPacketMovingFrame

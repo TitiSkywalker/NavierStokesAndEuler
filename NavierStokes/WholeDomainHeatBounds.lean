@@ -26,8 +26,7 @@ open scoped Topology ContDiff BigOperators
 
 open ProblemStatement PhysicalWaveSum
 
-private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl m
+private theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ := by aesop
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
 

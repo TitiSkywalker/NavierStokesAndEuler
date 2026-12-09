@@ -14,6 +14,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.Tactics
+open Filter
 
 @[expose] public section
 
@@ -60,7 +61,7 @@ theorem weighted_pde_majorized_subinterval_limit {α β : Type*} [Fintype α] [F
     (hAint : ∀ i, IntegrableOn (fun r => weight (ρ r) (order i) * extendPath T hT a r +
       (ρ' r / ρ r) * (order i : ℝ) * weight (ρ r) (order i)) (Icc 0 T))
     (hFint : ∀ n i, IntegrableOn (fun r => weight (ρ r) (order i) *
-      (extendPath T hT d r * familyNorm (fun j => forcing n i j r))) (Icc 0 T))
+      (extendPath T hT d r * familyNorm (forcing n i · r))) (Icc 0 T))
     (ha : ∀ r ∈ Icc 0 T, viscousGrowthCoefficient period (K r) (K' r) κ m c ν (B r) ≤ extendPath T hT a r)
     (hb : ∀ r ∈ Icc 0 T, ρ' r / ρ r = extendPath T hT b r)
     (hd : ∀ r ∈ Icc 0 T, ((K r).bound : ℝ) / c ≤ extendPath T hT d r)
@@ -72,41 +73,40 @@ theorem weighted_pde_majorized_subinterval_limit {α β : Type*} [Fintype α] [F
     (hZdef : ∀ n r, r ∈ Icc 0 T → weightedForcingSum (ρ r) order
       (fun i j => forcing n i j r) = extendPath T hT (Z n) r)
     (x y : C(Icc (0 : ℝ) T, ℝ)) (f : TimeLp T ℝ)
-    (hX : Filter.Tendsto X Filter.atTop (𝓝 x)) (hY : Filter.Tendsto Y Filter.atTop (𝓝 y))
-    (hZ : Filter.Tendsto (fun n => pathLp T hT (Z n)) Filter.atTop (𝓝 f)) :
+    (hX : Tendsto X atTop (𝓝 x)) (hY : Tendsto Y atTop (𝓝 y))
+    (hZ : Tendsto (fun n => pathLp T hT (Z n)) atTop (𝓝 f)) :
     x ⟨t, h0s.trans hst, htT⟩ - x ⟨s, h0s, hst.trans htT⟩ ≤
       (∫ r in s..t, extendPath T hT a r * extendPath T hT x r) +
       (∫ r in s..t, extendPath T hT b r * extendPath T hT y r) +
       ∫ r in Icc s t, pathLp T hT d r * f r ∂timeMeasure T := by
-  have hsub : Icc s t ⊆ Icc (0 : ℝ) T := fun _ hr => ⟨h0s.trans hr.1, hr.2.trans htT⟩
-  have hsubo : Ioo s t ⊆ Ioo (0 : ℝ) T := fun _ hr => ⟨lt_of_le_of_lt h0s hr.1, lt_of_lt_of_le hr.2 htT⟩
+  have hA : Icc s t ⊆ Icc (0 : ℝ) T := fun _ hr => ⟨h0s.trans hr.1, hr.2.trans htT⟩
+  have hB : Ioo s t ⊆ Ioo (0 : ℝ) T := fun _ hr => ⟨lt_of_le_of_lt h0s hr.1, lt_of_lt_of_le hr.2 htT⟩
   apply integral_energy_subinterval_limit T hT s t h0s hst htT a b (pathLp T hT d)
     X Y (fun n => pathLp T hT (Z n)) x y f hX hY hZ
   intro n
   have h := weighted_sobolev_energy_majorized period hq order ρ ρ' κ m K G
     (e n) (e' n) (p n) (forcing n) z s t c ν K' B (extendPath T hT a) (extendPath T hT d) hst hc hν
-    (fun r hr => ha r (hsub ⟨hr.1.le,hr.2.le⟩)) (fun r hr => hd r (hsub ⟨hr.1.le,hr.2.le⟩))
-    (hρc.mono hsub) (fun r hr => hρpos r (hsub hr)) (fun r hr => hρd r (hsubo hr))
-    (hKc.mono hsub) (fun i j => (hec n i j).mono hsub) (fun r hr => hKt r (hsubo hr))
-    (fun i j r hr => het n i j r (hsubo hr)) (fun r hr => hsym r (hsubo hr))
-    (fun r hr => hpos r (hsub hr)) (fun r hr => hKG r (hsubo hr))
-    (fun i j r hr => hediv n i j r (hsubo hr)) (fun i j r hr => hp n i j r (hsubo hr))
-    (fun r hr => hz r (hsubo hr)) (fun r hr => hzB r (hsubo hr))
-    (fun i j r hr => heq n i j r (hsubo hr))
-    (fun i => (hAint i).mono_set hsub) (fun i => (hFint n i).mono_set hsub)
+    (fun r hr => ha r (hA ⟨hr.1.le,hr.2.le⟩)) (fun r hr => hd r (hA ⟨hr.1.le,hr.2.le⟩))
+    (hρc.mono hA) (fun r hr => hρpos r (hA hr)) (fun r hr => hρd r (hB hr))
+    (hKc.mono hA) (fun i j => (hec n i j).mono hA) (fun r hr => hKt r (hB hr))
+    (fun i j r hr => het n i j r (hB hr)) (fun r hr => hsym r (hB hr))
+    (fun r hr => hpos r (hA hr)) (fun r hr => hKG r (hB hr))
+    (fun i j r hr => hediv n i j r (hB hr)) (fun i j r hr => hp n i j r (hB hr))
+    (fun r hr => hz r (hB hr)) (fun r hr => hzB r (hB hr))
+    (fun i j r hr => heq n i j r (hB hr))
+    (fun i => (hAint i).mono_set hA) (fun i => (hFint n i).mono_set hA)
   rw [hXdef n t ⟨h0s.trans hst, htT⟩, hXdef n s ⟨h0s, hst.trans htT⟩] at h
-  have hevalt : extendPath T hT (X n) t = X n ⟨t, h0s.trans hst, htT⟩ :=
+  have hD : extendPath T hT (X n) t = X n ⟨t, h0s.trans hst, htT⟩ :=
     congrArg (X n) (projIcc_of_mem hT ⟨h0s.trans hst, htT⟩)
-  have hevals : extendPath T hT (X n) s = X n ⟨s, h0s, hst.trans htT⟩ :=
+  have hC : extendPath T hT (X n) s = X n ⟨s, h0s, hst.trans htT⟩ :=
     congrArg (X n) (projIcc_of_mem hT ⟨h0s, hst.trans htT⟩)
-  rw [hevalt, hevals] at h
-  have hi := integral_eq_three_subinterval_paths T hT s t hst a b d (X n) (Y n) (Z n)
-    (fun r => extendPath T hT a r *
-      weightedMetricSum (ρ r) order (K r).operator (fun i j => value period (e n i j r)) +
-      (ρ' r / ρ r) * weightedMetricLoss (ρ r) order (K r).operator (fun i j => value period (e n i j r)) +
-      extendPath T hT d r * weightedForcingSum (ρ r) order (fun i j => forcing n i j r))
-    (fun r hr => by rw [hb r (hsub hr), hXdef n r (hsub hr), hYdef n r (hsub hr), hZdef n r (hsub hr)])
-  rw [hi] at h
+  rw [hD, hC] at h
+  rw [(integral_eq_three_subinterval_paths T hT s t hst a b d (X n) (Y n) (Z n)
+      (fun r => extendPath T hT a r *
+        weightedMetricSum (ρ r) order (K r).operator (fun i j => value period (e n i j r)) +
+        (ρ' r / ρ r) * weightedMetricLoss (ρ r) order (K r).operator (fun i j => value period (e n i j r)) +
+        extendPath T hT d r * weightedForcingSum (ρ r) order (fun i j => forcing n i j r))
+      (fun r hr => by rw [hb r (hA hr), hXdef n r (hA hr), hYdef n r (hA hr), hZdef n r (hA hr)]))] at h
   rw [← subinterval_inner_eq, subinterval_path_inner T hT s t h0s hst htT]
   exact h
 

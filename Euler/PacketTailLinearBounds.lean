@@ -40,11 +40,11 @@ namespace EulerPacketCylinderField
 open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion
   EulerPacketTimeProfile EulerPacketShiftArithmetic EulerParameterWordGevrey
 
-theorem CoefficientBudget.linear_and_pressure_le {P T : ℝ} [Fact (0 < P)]
-    {O : Operators} {C : CoefficientData P T O} (B : CoefficientBudget C) :
+theorem CoefficientBudget.linear_and_pressure_le {P T} [Fact (0 < P)]
+    {O} {C : CoefficientData P T O} (B : CoefficientBudget C) :
     B.linearCost+B.multiplierCost ≤ B.termCost := by
   have hs := B.slowCost_nonneg
-  unfold CoefficientBudget.linearCost CoefficientBudget.termCost
+  unfold linearCost termCost
   linarith
 
 namespace PrefixBound
@@ -56,42 +56,35 @@ variable {P T : ℝ} [Fact (0 < P)] {N : ℕ} {a : ℕ → Profile}
 
 include B
 
-theorem tail_linear_bound (hTime : 0 < T) (hN : 1 ≤ N) (hR : 1 ≤ R)
+theorem tail_linear_bound hTime (hN : 1 ≤ N) (hR : 1 ≤ R)
     (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ R)
-    {corrector_t : VectorField} (Ct : Field P T corrector_t)
+    {corrector_t} (Ct : Field P T corrector_t)
     (hCt : TimeDerivative hTime.le (F.corrector N (by omega)) Ct)
-    (pressure : Field P T (pressureGradient (a N).highPressure))
+    pressure
     (hCtB : (Ct.normalized hT (S.high N) (S.high_pos N)).WordBound 6 R 1 (highShift N))
     (hpB : (pressure.normalized hT (S.high N) (S.high_pos N)).WordBound 6 R 1 (highShift N))
-    (n : ℕ) :
+    n :
     (F.tailLinearField C hTime Ct hCt pressure n).WordBound 6 R
       (BC.termCost*S.H0^(2*n+2)) (110*(n+1)) := by
   by_cases hn : n=N+1
   · have hC := B.corrector N (by omega) hN
-    have hL := BC.previousLinear_bound hTime S (N+1) (S.high N) (S.high_pos N)
-      (F.corrector N (by omega)) Ct hCt
-      (by simpa only [Field.WordBound,Field.normalized_path,Nat.add_sub_cancel] using hC)
-      (by simpa only [Field.WordBound,Field.normalized_path,Nat.add_sub_cancel] using hCtB) hRc (by simp)
-    have hQ := BC.previousPressure_bound hTime S (N+1) (S.high N) (S.high_pos N)
-      (a N).highPressure pressure
-      (by simpa only [Field.WordBound,Field.normalized_path,Nat.add_sub_cancel] using hpB) hRc (by simp)
-    have hL' := hL.remove_profile hTime.le (S.high N) (S.high_pos N)
-      (S.H0^(2*N)) (pow_nonneg S.H0_pos.le _) (S.high_le_coarse N hN)
-    have hQ' := hQ.remove_profile hTime.le (S.high N) (S.high_pos N)
-      (S.H0^(2*N)) (pow_nonneg S.H0_pos.le _) (S.high_le_coarse N hN)
-    have hs := hL'.add hQ'
-    have ha : S.H0^(2*N)*BC.linearCost+S.H0^(2*N)*BC.multiplierCost ≤
-        BC.termCost*S.H0^(2*n+2) := by
-      calc
-        _ = (BC.linearCost+BC.multiplierCost)*S.H0^(2*N) := by ring
-        _ ≤ BC.termCost*S.H0^(2*N) :=
-          mul_le_mul_of_nonneg_right BC.linear_and_pressure_le (pow_nonneg S.H0_pos.le _)
-        _ ≤ _ := mul_le_mul_of_nonneg_left
-          (pow_le_pow_right₀ S.H0_one_le (by omega)) BC.termCost_nonneg
-    have hs' := (hs.mono_amplitude (zero_le_one.trans hR) ha).mono_shift hR
-      (mul_nonneg BC.termCost_nonneg (pow_nonneg S.H0_pos.le _))
-      (show highShift (N+1-1) ≤ 110*(n+1) by unfold highShift; omega)
-    apply hs'.of_raw_eq (F.tailLinearField C hTime Ct hCt pressure n)
+    apply (((((BC.previousLinear_bound hTime S (N+1) (S.high N) (S.high_pos N)
+          (F.corrector N (by omega)) Ct hCt
+          (by simpa only [Field.WordBound,Field.normalized_path,Nat.add_sub_cancel] using hC)
+          (by simpa only [Field.WordBound,Field.normalized_path,Nat.add_sub_cancel] using hCtB) hRc (by simp)).remove_profile hTime.le (S.high N) (S.high_pos N)
+        (S.H0^(2*N)) (pow_nonneg S.H0_pos.le _) (S.high_le_coarse N hN)).add ((BC.previousPressure_bound hTime S (N+1) (S.high N) (S.high_pos N)
+          (a N).highPressure pressure
+          (by simpa only [Field.WordBound,Field.normalized_path,Nat.add_sub_cancel] using hpB) hRc (by simp)).remove_profile hTime.le (S.high N) (S.high_pos N)
+        (S.H0^(2*N)) (pow_nonneg S.H0_pos.le _) (S.high_le_coarse N hN))).mono_amplitude (zero_le_one.trans hR) (show S.H0^(2*N)*BC.linearCost+S.H0^(2*N)*BC.multiplierCost ≤
+          BC.termCost*S.H0^(2*n+2) by
+          calc
+            _ = (BC.linearCost+BC.multiplierCost)*S.H0^(2*N) := by ring
+            _ ≤ BC.termCost*S.H0^(2*N) :=
+              mul_le_mul_of_nonneg_right BC.linear_and_pressure_le (pow_nonneg S.H0_pos.le _)
+            _ ≤ _ := mul_le_mul_of_nonneg_left
+              (pow_le_pow_right₀ S.H0_one_le (by omega)) BC.termCost_nonneg)).mono_shift hR
+        (mul_nonneg BC.termCost_nonneg (pow_nonneg S.H0_pos.le _))
+        (show highShift (N+1-1) ≤ 110*(n+1) by unfold highShift; omega)).of_raw_eq (F.tailLinearField C hTime Ct hCt pressure n)
     intro t x θ
     simp only [ite_eq_left hn]
     rfl

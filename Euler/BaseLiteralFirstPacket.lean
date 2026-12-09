@@ -45,7 +45,7 @@ theorem time_pos (hJ : 1 ≤ J) : 0 < baseHorizon J X := baseHorizon_pos J hJ H.
 
 theorem spike_pos : 0 < X^(-1010 : ℝ) := rpow_pos_of_pos H.x_pos _
 
-theorem spike_one : X^(-1010 : ℝ) ≤ 1 := rpow_le_one_of_one_le_of_nonpos H.x_one (by norm_num)
+theorem spike_one : X^(-1010 : ℝ) ≤ 1 := by grind [rpow_le_one_of_one_le_of_nonpos, H.x_one]
 
 theorem shear_pos : 0 < X^1000 := pow_pos H.x_pos _
 
@@ -54,8 +54,8 @@ theorem nextRadius_pos : 0 < supportScale J X 0 := exp_pos _
 
 theorem nextRadius_one : supportScale J X 0 ≤ 1 := by
   unfold supportScale
-  apply exp_le_one_iff.mpr
-  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr H.x_pos.le)
+  apply exp_le_one_iff.2
+  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 H.x_pos.le)
     (rpow_nonneg (Nat.cast_nonneg _) _)
 
 def packet (hJ : 1 ≤ J) :
@@ -73,7 +73,7 @@ def parent (hJ : 1 ≤ J) : Parent := (H.packet hJ).parent
 
 def state (hJ : 1 ≤ J) : SmoothState (H.parent hJ) := (H.packet hJ).state
 
-theorem state_label (hJ : 1 ≤ J) : (H.state hJ).labels.K=(X^D)^80 :=
+theorem state_label hJ : (H.state hJ).labels.K=(X^D)^80 :=
   (H.packet hJ).state_label_constant
 
 def lowBounds (hJ : 1 ≤ J) : LowBounds (H.parent hJ) :=
@@ -82,9 +82,9 @@ def lowBounds (hJ : 1 ≤ J) : LowBounds (H.parent hJ) :=
     (X^(-1010 : ℝ)) H.spike_pos (X^1000) (X^D) H.frequency
     (supportScale J X 0) nextRadius_pos H.nextRadius_one (H.packet hJ)
     H.radius_small H.spike_one H.shear_pos.le (by
-    simpa only [literalInitialPressureCost,literalInitialError,← add_assoc] using H.localized)
+    simpa [literalInitialPressureCost,literalInitialError,← add_assoc] using H.localized)
 
-theorem lowBounds_values (hJ : 1 ≤ J) :
+theorem lowBounds_values hJ :
     (H.lowBounds hJ).Be=initialCoefficientCost ∧
     (H.lowBounds hJ).Bc=initialCoefficientCost+X^1000*firstRatio+literalInitialError D X ∧
     (H.lowBounds hJ).r=baseRadius X ∧

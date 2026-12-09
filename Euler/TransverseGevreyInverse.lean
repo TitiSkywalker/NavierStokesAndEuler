@@ -52,19 +52,15 @@ variable {P U E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 omit [CompleteSpace U] [CompleteSpace E] in
 /-- The explicit fixed-space coercivity gives the promised polynomial inverse bound. -/
-theorem fixedCoercivity_inv_le (T : ℝ) (hT : 0 ≤ T)
+theorem fixedCoercivity_inv_le T (hT : 0 ≤ T)
     (Q Q₁ : C(Icc (0 : ℝ) T, U →L[ℝ] E))
-    (c : ℝ) (hc : 0 < c) (C₀ C₁ : ℝ)
+    c (hc : 0 < c) C₀ C₁
     (hQ : ‖Q‖ ≤ C₀) (hQ₁ : ‖Q₁‖ ≤ C₁) :
     (fixedCoercivity T Q Q₁ c)⁻¹ ≤ inverseCost T C₀ C₁ c := by
-  have ht : transportCost T Q Q₁ c ≤ transportCeiling T C₀ C₁ c := by
-    unfold transportCost transportCeiling
-    gcongr
-  have ht0 := (transportCost_pos T hT Q Q₁ c hc).le
-  have he : (fixedCoercivity T Q Q₁ c)⁻¹ = 2*(transportCost T Q Q₁ c)^2 := by
-    simp only [fixedCoercivity, div_eq_mul_inv, mul_inv_rev, inv_pow, inv_inv]
-  rw [he]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht0 ht 2) (by norm_num)
+  rw [(show (fixedCoercivity T Q Q₁ c)⁻¹ = 2*(transportCost T Q Q₁ c)^2 by simp [fixedCoercivity, div_eq_mul_inv, mul_inv_rev, inv_pow, inv_inv])]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ((transportCost_pos T hT Q Q₁ c hc).le) (show transportCost T Q Q₁ c ≤ transportCeiling T C₀ C₁ c by
+      unfold transportCost transportCeiling
+      gcongr) 2) (by norm_num)
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (Q Q₁ : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
@@ -72,7 +68,7 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (c : ℝ) (hc : 0 < c)
   (hLower : ∀ x t v, c * ‖v‖^2 ≤ ‖Q x t v‖^2)
   (hd : ∀ x (t : Icc (0 : ℝ) T),
-    HasDerivWithinAt (EulerVolterraConvolution.extendPath T hT (Q x)) (Q₁ x t) (Icc (0 : ℝ) T) t)
+    HasDerivWithinAt (extendPath T hT (Q x)) (Q₁ x t) (Icc (0 : ℝ) T) t)
   (K : ℝ) (hK : 0 ≤ K)
   (hPotential : ∀ x t v, ⟪H x t v, v⟫_ℝ ≤ K*‖v‖^2)
   (hsmall : K*(T^2/2) ≤ 1/2)

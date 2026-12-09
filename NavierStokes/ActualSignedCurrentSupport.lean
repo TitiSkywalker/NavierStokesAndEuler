@@ -39,15 +39,14 @@ abbrev Index := ActualInitialization.Index
 
 variable {B N0 : ℕ}
 
-theorem outside_core (l : Index B N0) (n : ℕ) {x : Point}
+theorem outside_core (l : Index B N0) n {x : Point}
     (hx : x ∈ ActualInitialization.geometry.domain)
     (hn : l ∉ activeLabels standardRegion B N0 n) :
-    x ∉ ActualCoreSupport.refinedCarrier l n :=
-  fun hc => hn (ActualCyclePreservation.core_active l n hx hc)
+    x ∉ ActualCoreSupport.refinedCarrier l n := by grind [ActualCyclePreservation.core_active]
 
 /-- Zero values of the literal common coefficient, with arbitrary current
 state and no smoothness or residual bound hypothesis. -/
-theorem common_zero (l : Index B N0) (u : State Point) (n : ℕ) {x : FullPoint}
+theorem common_zero (l : Index B N0) (u : State Point) n {x : FullPoint}
     (hx : x.1 ∈ ActualInitialization.geometry.domain)
     (hn : l ∉ activeLabels standardRegion B N0 n) :
     (ActualSignedCoherence.copies l u).common.amplitude n x = 0 ∧
@@ -55,41 +54,37 @@ theorem common_zero (l : Index B N0) (u : State Point) (n : ℕ) {x : FullPoint}
   ActualCycleAssembly.refined_signed_common_zero l ActualInitialization.geometry.strip
     (ActualSignedCoherence.request B u) n hx (outside_core l n hx hn)
 
-theorem potentialCoefficient_zero (l : Index B N0) (u : State Point) (n : ℕ)
+theorem potentialCoefficient_zero (l : Index B N0) (u : State Point) n
     {x : FullPoint} (hx : x.1 ∈ ActualInitialization.geometry.domain)
     (hn : l ∉ activeLabels standardRegion B N0 n) :
     ActualSignedPotentialCoherence.potentialCoefficient l u n x = 0 := by
-  simp only [ActualSignedPotentialCoherence.potentialCoefficient, (common_zero l u n hx hn).1,
+  simp [ActualSignedPotentialCoherence.potentialCoefficient, (common_zero l u n hx hn).1,
     CurlClassBounds.normalCoefficient, CurlClassBounds.normalCross, map_zero, smul_zero]
 
-theorem potential_zero (l : Index B N0) (u : State Point) (n : ℕ) {x : FullPoint}
+theorem potential_zero (l : Index B N0) (u : State Point) n {x : FullPoint}
     (hx : x.1 ∈ ActualInitialization.geometry.domain)
     (hn : l ∉ activeLabels standardRegion B N0 n) :
     ActualSignedPotentialCoherence.potential l u n x = 0 := by
   rw [ActualSignedPotentialCoherence.potential_eq_mode]
   funext i
-  simp only [vectorMode, mode, potentialCoefficient_zero l u n hx hn, Pi.zero_apply, zero_mul]
+  simp [vectorMode, mode, potentialCoefficient_zero l u n hx hn, Pi.zero_apply, zero_mul]
 
-theorem pressureMode_zero (l : Index B N0) (u : State Point) (n : ℕ) {x : FullPoint}
-    (hx : x.1 ∈ ActualInitialization.geometry.domain)
-    (hn : l ∉ activeLabels standardRegion B N0 n) :
-    ActualSignedPotentialCoherence.pressureMode l u n x = 0 := by
-  simp only [ActualSignedPotentialCoherence.pressureMode, mode,
-    (common_zero l u n hx hn).2, zero_mul]
-
-theorem cylindrical_zero (l : Index B N0) (u : State Point) (n : ℕ)
-    {z : ProblemStatement.SpaceTime}
+theorem cylindrical_zero (l : Index B N0) (u : State Point) n
+    {z}
     (hz : z ∈ ActualSignedPotentialCoherence.physicalDomain n)
     (hn : l ∉ activeLabels standardRegion B N0 n) :
     ActualSignedPotentialCoherence.cylindricalPotential l u n z = 0 ∧
       ActualSignedPotentialCoherence.cylindricalPressureMode l u n z = 0 := by
   constructor
-  · simp only [ActualSignedPotentialCoherence.cylindricalPotential,
+  · simp [ActualSignedPotentialCoherence.cylindricalPotential,
       ActualSignedPotentialCoherence.rescaledPotential, potential_zero l u n hz.2 hn, smul_zero]
-  · simp only [ActualSignedPotentialCoherence.cylindricalPressureMode,
-      ActualSignedPotentialCoherence.rescaledPressureMode, pressureMode_zero l u n hz.2 hn, smul_zero]
+  · simp [ActualSignedPotentialCoherence.cylindricalPressureMode,
+      ActualSignedPotentialCoherence.rescaledPressureMode, (fun {x : FullPoint}
+   (hx : x.1 ∈ ActualInitialization.geometry.domain) ↦ show ActualSignedPotentialCoherence.pressureMode l u n x = 0 by
+          simp [ActualSignedPotentialCoherence.pressureMode, mode,
+            (common_zero l u n hx hn).2, zero_mul]) hz.2, smul_zero]
 
-theorem physicalDomain_of_source (n : ℕ) {z : ProblemStatement.SpaceTime}
+theorem physicalDomain_of_source n {z}
     (hz : z ∈ ActualPhysicalPrefixFields.source n) :
     z ∈ ActualSignedPotentialCoherence.physicalDomain n :=
   ⟨hz.1, (CurrentSignedCurl.nativePoint_mem n hz).1.1⟩

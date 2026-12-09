@@ -1,0 +1,25 @@
+# NS rewrite-line run on the stage-09 tree, 2026-12-08.
+# project: a detached worktree of origin/treant/09-instances (b8ace355), built once.
+# The performance line (stages 01-09) is already applied there; this runs every
+# rewrite-line method on top of it, one step per invocation.
+project = "/data/liguchan/Lean/work/ns-stage09"
+work_dir = "/data/liguchan/Lean/work/ns-rewrite"
+roots = [
+    "NavierStokes/ComparatorSolution.lean",
+    "Euler/Solution.lean",
+    "ComparatorChallenges/NavierStokes.lean",
+    "ComparatorChallenges/Euler.lean",
+]
+keep = [
+    "NavierStokes.Comparator.navier_stokes_breakdown_R3",
+    "NavierStokes.Comparator.navier_stokes_breakdown_periodic",
+    "Euler.euler_breakdown_R3",
+    "Euler.exists_compact_smooth_euler_singularity",
+]
+extract_cache = "/data/liguchan/.cache/treant-ns-e2e3"
+workers = 256
+copy_build = true
+line = "rewrite"
+steps = ["all"]
+stop_on_failure = false
+report = "/data/liguchan/Lean/work/ns-rewrite-report.json"

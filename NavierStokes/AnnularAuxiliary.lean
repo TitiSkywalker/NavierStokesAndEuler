@@ -37,23 +37,20 @@ open scoped ContDiff Topology
 noncomputable def positiveMap (a X : ℝ) : ℝ :=
   a + TransportPrimitive.cutoff (a / 2) a X * (X - a)
 
-theorem positiveMap_contDiff (a : ℝ) : ContDiff ℝ ∞ (positiveMap a) :=
+theorem positiveMap_contDiff a : ContDiff ℝ ∞ (positiveMap a) :=
   contDiff_const.add ((TransportPrimitive.cutoff_contDiff _ _).mul
     (contDiff_id.sub contDiff_const))
 
-theorem positiveMap_eq {a X : ℝ} (ha : 0 < a) (hX : a ≤ X) : positiveMap a X = X := by
-  rw [positiveMap, TransportPrimitive.cutoff_one (by linarith) hX]
-  ring
+theorem positiveMap_eq {a X} (ha : 0 < a) (hX : a ≤ X) : positiveMap a X = X := by grind [positiveMap, TransportPrimitive.cutoff_one]
 
-theorem positiveMap_pos {a : ℝ} (ha : 0 < a) (X : ℝ) : 0 < positiveMap a X := by
+theorem positiveMap_pos {a} (ha : 0 < a) X : 0 < positiveMap a X := by
   by_cases hX : X ≤ a / 2
-  · rw [positiveMap, TransportPrimitive.cutoff_zero (by linarith) hX, zero_mul, add_zero]
-    exact ha
+  · grind [positiveMap, zero_mul, add_zero, TransportPrimitive.cutoff_zero]
   · by_cases hXa : a ≤ X
     · rw [positiveMap_eq ha hXa]
       exact ha.trans_le hXa
     · have hc := (TransportPrimitive.cutoff_mem_Icc (a / 2) a X).2
-      have hm := mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr (le_of_not_ge hXa))
+      have hm := mul_le_mul_of_nonneg_right hc (sub_nonneg.2 (le_of_not_ge hXa))
       dsimp [positiveMap]
       linarith
 
@@ -66,11 +63,10 @@ history between the axis and the edit window. -/
 noncomputable def transplant (base aux replacement : α → E) (x : α) : E :=
   base x + (replacement x - aux x)
 
-theorem transplant_outside {base aux replacement : α → E} {x : α}
-    (hx : replacement x = aux x) : transplant base aux replacement x = base x := by
-  simp only [transplant, hx, sub_self, add_zero]
+theorem transplant_outside {base aux replacement : α → E} {x}
+    (hx : replacement x = aux x) : transplant base aux replacement x = base x := by grind [transplant, sub_self, add_zero]
 
-theorem transplant_inside {base aux replacement : α → E} {x : α}
+theorem transplant_inside {base aux replacement : α → E} {x}
     (hx : base x = aux x) : transplant base aux replacement x = replacement x := by
   rw [transplant, hx]
   abel

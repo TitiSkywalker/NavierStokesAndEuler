@@ -41,10 +41,6 @@ variable {T : ℝ} {hT : 0 ≤ T}
 def scalarEulerForce (A B : SmoothL2Field Space) : SmoothL2Field Space :=
   fieldNeg (addField B (advectionField A A))
 
-theorem scalarEulerForce_field (A B : SmoothL2Field Space) (x : Space) :
-    (scalarEulerForce A B).field x = -((B.field x)+fderiv ℝ A.field x (A.field x)) := by
-  simp only [scalarEulerForce,fieldNeg_field,addField_field,advectionField_field]
-
 /-- An ordinary scalar Euler equation implies the actual projected L² equation.
 Spatial differentiability of pressure is used only at interior times. -/
 theorem isSmoothProjectedEuler_of_scalarEuler
@@ -68,25 +64,20 @@ theorem isSmoothProjectedEuler_of_scalarEuler
   let s : Icc (0 : ℝ) T := ⟨t,ht.1.le,ht.2.le⟩
   let G := scalarEulerForce (A s) (B s)
   have hg (x : Space) : G.field x=gradient (p t) x := by
-    rw [scalarEulerForce_field]
+    rw [(fun (A B : SmoothL2Field Space) x ↦ show (scalarEulerForce A B).field x = -((B.field x)+fderiv ℝ A.field x (A.field x)) by simp [scalarEulerForce,fieldNeg_field,addField_field,advectionField_field])]
     exact (eq_neg_of_add_eq_zero_right (he t ht x)).symm
-  have hG : G.toLp ∈ EulerMeanSolenoidal.gradientSpace :=
-    gradient_mem G (p t) (potential_smooth G (p t) (hp t ht) hg) hg
-  have hproj := solenoidalProjection.hasFDerivAt.comp_hasDerivAt t (hd t ht)
-  have hfix : (fun r => solenoidalProjection (A (projIcc 0 T hT r)).toLp)=
-      (fun r => (A (projIcc 0 T hT r)).toLp) := by
-    funext r
-    exact solenoidalSpace.starProjection_eq_self_iff.mpr (hs _)
-  simp only [Function.comp_def] at hproj
-  rw [hfix] at hproj
-  have hB : solenoidalProjection (B s).toLp=(B s).toLp := hproj.unique (hd t ht)
-  have hzero := (solenoidalProjection_eq_zero_iff G.toLp).mpr hG
-  change solenoidalProjection (fieldNeg (addField (B s) (advectionField (A s) (A s)))).toLp=0 at hzero
-  rw [toLp_fieldNeg,toLp_addField,map_neg,map_add,hB] at hzero
-  have hR : (B s).toLp=(projectedRhs (A s)).toLp := by
-    rw [projectedRhs_toLp]
-    exact eq_neg_of_add_eq_zero_left (neg_eq_zero.mp hzero)
-  exact hR ▸ hd t ht
+  have hB := solenoidalProjection.hasFDerivAt.comp_hasDerivAt t (hd t ht)
+  simp [Function.comp_def] at hB
+  rw [(show (fun r => solenoidalProjection (A (projIcc 0 T hT r)).toLp)=
+      (fun r => (A (projIcc 0 T hT r)).toLp) by
+      funext r
+      exact solenoidalSpace.starProjection_eq_self_iff.2 (hs _))] at hB
+  have hC := (solenoidalProjection_eq_zero_iff G.toLp).2 (gradient_mem G (p t) (potential_smooth G (p t) (hp t ht) hg) hg : G.toLp ∈ EulerMeanSolenoidal.gradientSpace)
+  change solenoidalProjection (fieldNeg (addField (B s) (advectionField (A s) (A s)))).toLp=0 at hC
+  rw [toLp_fieldNeg,toLp_addField,map_neg,map_add,(hB.unique (hd t ht) : solenoidalProjection (B s).toLp=(B s).toLp)] at hC
+  exact (show (B s).toLp=(projectedRhs (A s)).toLp by
+      rw [projectedRhs_toLp]
+      exact eq_neg_of_add_eq_zero_left (neg_eq_zero.1 hC)) ▸ hd t ht
 
 private def evolutionOfScalarEuler
     (A B : Icc (0 : ℝ) T → SmoothL2Field Space)
@@ -140,25 +131,25 @@ def IsSmoothScalarEuler (A : Icc (0 : ℝ) T → SmoothL2Field Space) : Prop :=
           fderiv ℝ (A ⟨t,ht.1.le,ht.2.le⟩).field x
             ((A ⟨t,ht.1.le,ht.2.le⟩).field x)+gradient (p t) x=0)
 
-theorem scalarEuler_iff_projected (A : Icc (0 : ℝ) T → SmoothL2Field Space) :
+theorem scalarEuler_iff_projected A :
     IsSmoothScalarEuler (hT := hT) A ↔ IsSmoothProjectedEuler (hT := hT) A := by
   constructor
-  · rintro ⟨hA,B,p,_hB,hd,hdiv,hp,he⟩
-    exact isSmoothProjectedEuler_of_scalarEuler A B hA hd p hdiv hp he
+  · rintro ⟨hA,B,p,_hB,hd,hB,hp,he⟩
+    exact isSmoothProjectedEuler_of_scalarEuler A B hA hd p hB hp he
   · intro hA
     let U := evolutionOfProjectedEquation A hA
     refine ⟨hA.1,U.derivative,(fun r => U.scalarPressure (projIcc 0 T hT r)),
       U.derivative_continuous,?_,?_,?_,?_⟩
     · intro t ht
       have h := U.velocityPath_hasDerivWithinAt ⟨t,ht.1.le,ht.2.le⟩
-      rw [U.velocityPath_extend] at h
+      simp only [U.velocityPath_extend] at h
       exact h.hasDerivAt (Icc_mem_nhds ht.1 ht.2)
     · intro t x
       exact solenoidal_representative_divergence _ (hA.2.1 t) _ (A t).smooth (A t).toLp_ae x
     · intro t ht
       exact (U.scalarPressure_spec (projIcc 0 T hT t)).1.differentiable (by simp)
     · intro t ht x
-      dsimp only
+      dsimp
       rw [projIcc_of_mem hT ⟨ht.1.le,ht.2.le⟩,
         (U.scalarPressure_spec ⟨t,ht.1.le,ht.2.le⟩).2.2 x,U.derivative_field]
       change (-fderiv ℝ (A ⟨t,ht.1.le,ht.2.le⟩).field x
@@ -168,7 +159,6 @@ theorem scalarEuler_iff_projected (A : Icc (0 : ℝ) T → SmoothL2Field Space) 
 
 theorem exists_evolution_iff_scalar (hpos : 0 < T)
     (A : Icc (0 : ℝ) T → SmoothL2Field Space) :
-    (∃ U : Evolution T hT, U.velocity=A) ↔ IsSmoothScalarEuler (hT := hT) A :=
-  (exists_evolution_iff_projected hpos A).trans (scalarEuler_iff_projected A).symm
+    (∃ U : Evolution T hT, U.velocity=A) ↔ IsSmoothScalarEuler (hT := hT) A := by grind [exists_evolution_iff_projected, scalarEuler_iff_projected]
 
 end EulerOrdinarySobolev

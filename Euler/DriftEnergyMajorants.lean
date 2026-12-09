@@ -62,13 +62,13 @@ def correctionRhs {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
     (forcingMajorant period S hN K e)
 
 /-- The source's radius-loss factor uses the drift envelope, with the unchanged full-data growth constant. -/
-theorem correctionRhs_bound {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
-    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)}
-    {N : ℕ} {R : C(Icc (0 : ℝ) T, ℝ)}
-    (S : Budget period hq D N R) (hN : N+6 ≤ q+1)
-    {hT : 0 ≤ T} (K : MetricBudget period T hT D)
-    (Rdot : C(Icc (0 : ℝ) T, ℝ))
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (t : Icc (0 : ℝ) T) :
+theorem correctionRhs_bound {q} {T} {hq}
+    {D}
+    {N} {R}
+    (S : Budget period hq D N R) hN
+    {hT} (K : MetricBudget period T hT D)
+    Rdot
+    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) t :
     let X := energyPath period N hN T R (K.operatorPath period) e t
     let Y := lossPath period N hN T R (K.operatorPath period) e t
     let C := combinedConstant period S.full K

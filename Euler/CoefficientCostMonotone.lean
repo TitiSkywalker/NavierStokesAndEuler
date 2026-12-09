@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Polynomial
 
 @[expose] public section
 
@@ -28,32 +29,31 @@ namespace EulerParameterWordGevrey
 
 open Finset
 
-theorem sobolevCoefficientAmplitude_mono_all {ι : Type*} [Fintype ι]
-    (q : ℕ) {R C S D : ℝ} (hR : 0 ≤ R) (hC : 0 ≤ C) (hRS : R ≤ S) (hCD : C ≤ D) :
+theorem sobolevCoefficientAmplitude_mono_all {ι} [Fintype ι]
+    q {R C S D} (hR : 0 ≤ R) (hC : 0 ≤ C) (hRS : R ≤ S) (hCD : C ≤ D) :
     sobolevCoefficientAmplitude ι q R C ≤ sobolevCoefficientAmplitude ι q S D := by
   have hS : 0 ≤ S := hR.trans hRS
   have hD : 0 ≤ D := hC.trans hCD
   have hr := sobolevCoefficientRadius_nonneg (ι := ι) R hR
-  have hrs : sobolevCoefficientRadius ι R ≤ sobolevCoefficientRadius ι S := by
-    unfold sobolevCoefficientRadius
-    gcongr
   unfold sobolevCoefficientAmplitude
   apply mul_le_mul
   · gcongr
   · apply sum_le_sum
     intro k hk
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hr hrs k) (sq_nonneg _)
-  · exact sum_nonneg (fun k _ => mul_nonneg (pow_nonneg hr k) (sq_nonneg _))
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hr (show sobolevCoefficientRadius ι R ≤ sobolevCoefficientRadius ι S by
+        unfold sobolevCoefficientRadius
+        gcongr) k) (sq_nonneg _)
+  · grind [sum_nonneg, mul_nonneg, pow_nonneg, sq_nonneg]
   · positivity
 
 def coefficientPolynomial (q : ℕ) (R C : Polynomial ℝ) : Polynomial ℝ :=
   (2 : Polynomial ℝ)^q*C*∑ k ∈ range (q+1), (16*R)^k*Polynomial.C ((k.factorial : ℝ)^2)
 
-theorem coefficientPolynomial_eval (q : ℕ) (R C : Polynomial ℝ) (x : ℝ) :
+theorem coefficientPolynomial_eval q R C x :
     (coefficientPolynomial q R C).eval x =
       sobolevCoefficientAmplitude (Fin 4) q (R.eval x) (C.eval x) := by
-  simp only [coefficientPolynomial,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
-    Polynomial.eval_finsetSum,Polynomial.eval_C,sobolevCoefficientAmplitude,sobolevCoefficientRadius,
+  simp only [coefficientPolynomial,eval_mul,eval_pow,eval_ofNat,
+    eval_finsetSum,eval_C,sobolevCoefficientAmplitude,sobolevCoefficientRadius,
     Fintype.card_fin,Nat.cast_ofNat,max_eq_right (by norm_num : (1 : ℝ) ≤ 4)]
   congr 2
   funext k
@@ -63,15 +63,15 @@ end EulerParameterWordGevrey
 
 namespace EulerCoefficientJetPressureBounds
 
-theorem productCost_mono {B C : ℝ} (hBC : B ≤ C) (q : ℕ) : productCost B q ≤ productCost C q := by
+theorem productCost_mono {B C} (hBC : B ≤ C) q : productCost B q ≤ productCost C q := by
   induction q with
   | zero => exact hBC
   | succ q ih =>
-      simp only [productCost]
+      simp [productCost]
       gcongr
 
-theorem pressureCost_mono {c d B C : ℝ} (hc : 0 < c) (hd : 0 < d) (hB : 0 ≤ B)
-    (hci : c⁻¹ ≤ d⁻¹) (hBC : B ≤ C) (q : ℕ) : pressureCost c B q ≤ pressureCost d C q := by
+theorem pressureCost_mono {c d B C} (hc : 0 < c) (hd : 0 < d) (hB : 0 ≤ B)
+    (hci : c⁻¹ ≤ d⁻¹) (hBC : B ≤ C) q : pressureCost c B q ≤ pressureCost d C q := by
   have hC : 0 ≤ C := hB.trans hBC
   induction q with
   | zero => exact hci
@@ -81,7 +81,7 @@ theorem pressureCost_mono {c d B C : ℝ} (hc : 0 < c) (hd : 0 < d) (hB : 0 ≤ 
       have hv := pressureCost_nonneg c B hc hB q
       have hV := pressureCost_nonneg d C hd hC q
       have hb := productCost_mono hBC q
-      simp only [pressureCost]
+      simp [pressureCost]
       gcongr
 
 def productPolynomial (B : Polynomial ℝ) : ℕ → Polynomial ℝ
@@ -92,18 +92,18 @@ def pressurePolynomial (i B : Polynomial ℝ) : ℕ → Polynomial ℝ
   | 0 => i
   | q+1 => i+4*(pressurePolynomial i B q*(1+productPolynomial B q*pressurePolynomial i B q))
 
-theorem productPolynomial_eval (B : Polynomial ℝ) (q : ℕ) (x : ℝ) :
+theorem productPolynomial_eval B q x :
     (productPolynomial B q).eval x=productCost (B.eval x) q := by
   induction q with
   | zero => rfl
-  | succ q ih => simp only [productPolynomial,productCost,Polynomial.eval_add,
-      Polynomial.eval_mul,Polynomial.eval_ofNat,ih]
+  | succ q ih => simp [productPolynomial,productCost,eval_add,
+      eval_mul,eval_ofNat,ih]
 
-theorem pressurePolynomial_eval (i B : Polynomial ℝ) (q : ℕ) (x : ℝ) :
+theorem pressurePolynomial_eval i B q x :
     (pressurePolynomial i B q).eval x=pressureCost (i.eval x)⁻¹ (B.eval x) q := by
   induction q with
-  | zero => simp only [pressurePolynomial,pressureCost,inv_inv]
-  | succ q ih => simp only [pressurePolynomial,pressureCost,Polynomial.eval_add,
-      Polynomial.eval_mul,Polynomial.eval_ofNat,Polynomial.eval_one,ih,productPolynomial_eval,inv_inv]
+  | zero => simp [pressurePolynomial,pressureCost,inv_inv]
+  | succ q ih => simp [pressurePolynomial,pressureCost,eval_add,
+      eval_mul,eval_ofNat,eval_one,ih,productPolynomial_eval,inv_inv]
 
 end EulerCoefficientJetPressureBounds

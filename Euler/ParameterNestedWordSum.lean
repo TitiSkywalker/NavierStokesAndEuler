@@ -43,17 +43,12 @@ theorem sum_wordSum_wordDerivative (directions : ι → P) (f : P → E)
       wordSum directions f (k+n) x := by
   induction k generalizing f with
   | zero =>
-    have he (w : Fin 0 → ι) : wordDerivative directions f w = f :=
-      funext (wordDerivative_zero directions f w)
-    simp only [he, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, pow_zero,
+    simp only [(fun (w : Fin 0 → ι) ↦ (funext (wordDerivative_zero directions f w) : wordDerivative directions f w = f)), sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, pow_zero,
       one_smul, Nat.zero_add]
   | succ k ih =>
     rw [sum_words_snoc]
-    have he (i : ι) (w : Fin k → ι) :
-        wordDerivative directions f (Fin.snoc w i) =
-          wordDerivative directions (directional directions f i) w :=
-      funext (wordDerivative_snoc directions f hf w i)
-    simp_rw [he, ih _ (directional_contDiff directions f hf _)]
+    simp_rw [(fun (i : ι) (w : Fin k → ι) ↦ (funext (wordDerivative_snoc directions f hf w i) : wordDerivative directions f (Fin.snoc w i) =
+          wordDerivative directions (directional directions f i) w)), ih _ (directional_contDiff directions f hf _)]
     simpa only [show k+1+n=k+n+1 by omega] using (wordSum_succ directions f hf (k+n) x).symm
 
 end EulerParameterWordGevrey

@@ -60,26 +60,21 @@ theorem graphPressureForce_gevrey (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space) 
     ‖iteratedFDeriv ℝ n (graphPressureForce D P κ k e t) x‖ ≤
       (|κ| *27*C^2*A)*majorant (R+frequencyFactor k D.m₀*S) 0 n := by
   let Rg := R+frequencyFactor k D.m₀*S
-  have hRg : 0 ≤ Rg := add_nonneg hR (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS)
-  have hFR : ∀ n x, ‖iteratedFDeriv ℝ n (fun y => (D.FInv.field t y).adjoint) x‖ ≤
-      (9*C^2)*majorant Rg 0 n := fun n x => (inverseTranspose_gevrey D R C hR hC hdet hF n t x).trans
-    (mul_le_mul_of_nonneg_left (majorant_radius_mono R Rg hR
-      (le_add_of_nonneg_right (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS)) 0 n) (by positivity))
-  have heR : ∀ n x, ‖iteratedFDeriv ℝ n (physicalField P k D.m₀ (e t)) x‖ ≤
-      A*majorant Rg 0 n := fun n x =>
-    (physicalField_gevrey P k D.m₀ (e t) (he t) A S (fun n x => hb n t x) n x).trans
-      (mul_le_mul_of_nonneg_left (majorant_radius_mono (frequencyFactor k D.m₀*S) Rg
-        (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS) (le_add_of_nonneg_left hR) 0 n) hA)
-  have hI : ContDiff ℝ ∞ (fun y => (D.FInv.field t y).adjoint) :=
-    (realAdjoint (U := Space) (E := Space)).contDiff.comp (D.FInv.smooth t)
-  have hprod := clm_apply_bound (fun y => (D.FInv.field t y).adjoint) (physicalField P k D.m₀ (e t))
-    hI (physicalField_contDiff P k D.m₀ (e t) (he t)) Rg (9*C^2) A hRg (by positivity) hA 0 0 hFR heR n x
+  have hI : ContDiff ℝ ∞ (fun y => (D.FInv.field t y).adjoint) := by apply ((realAdjoint (U := Space) (E := Space)).contDiff.comp (D.FInv.smooth t))
   change ‖iteratedFDeriv ℝ n (fun y => κ • ((D.FInv.field t y).adjoint
     (physicalField P k D.m₀ (e t) y))) x‖ ≤ _
   rw [iteratedFDeriv_const_smul_apply'
     ((hI.clm_apply (physicalField_contDiff P k D.m₀ (e t) (he t))).contDiffAt.of_le
       (by simp : (n : ℕ∞ω) ≤ ∞)),norm_smul,Real.norm_eq_abs]
-  exact (mul_le_mul_of_nonneg_left hprod (abs_nonneg κ)).trans_eq (by simp only [Nat.zero_add]; ring)
+  exact (mul_le_mul_of_nonneg_left (clm_apply_bound (fun y => (D.FInv.field t y).adjoint) (physicalField P k D.m₀ (e t))
+      hI (physicalField_contDiff P k D.m₀ (e t) (he t)) Rg (9*C^2) A (add_nonneg hR (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS) : 0 ≤ Rg) (by positivity) hA 0 0 (fun n x => (inverseTranspose_gevrey D R C hR hC hdet hF n t x).trans
+          (mul_le_mul_of_nonneg_left (majorant_radius_mono R Rg hR
+            (le_add_of_nonneg_right (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS)) 0 n) (by positivity)) : ∀ n x, ‖iteratedFDeriv ℝ n (fun y => (D.FInv.field t y).adjoint) x‖ ≤
+        (9*C^2)*majorant Rg 0 n) (fun n x =>
+          (physicalField_gevrey P k D.m₀ (e t) (he t) A S (fun n x => hb n t x) n x).trans
+            (mul_le_mul_of_nonneg_left (majorant_radius_mono (frequencyFactor k D.m₀*S) Rg
+              (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS) (le_add_of_nonneg_left hR) 0 n) hA) : ∀ n x, ‖iteratedFDeriv ℝ n (physicalField P k D.m₀ (e t)) x‖ ≤
+        A*majorant Rg 0 n) n x) (abs_nonneg κ)).trans_eq (by simp only [Nat.zero_add]; ring)
 
 variable (X Y : Icc (0 : ℝ) D.T → Space → Space)
   (hX : ∀ t x, HasFDerivAt (X t) (D.F.field t x) x)
@@ -106,20 +101,17 @@ theorem physicalPressureForce_power_bound (hk : 1 ≤ k) (hκ : |κ| ≤ 1)
     (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space) :
     ‖iteratedFDeriv ℝ n (physicalPressureForce D P κ k e Y t) x‖ ≤
       (9*C*physicalFixedCost D R C S n)*A*k^n := by
-  have h := physicalPressureForce_gevrey D P κ k e he R C A S hR hC hA hS hdet hF hb
-    X Y hX hY hXY n t x
   have hL := (sourceInverseRadius_pos C R hR).le
   have hr : 0 ≤ physicalRadius D k R C S := by
     unfold physicalRadius
     have hf := frequencyFactor_nonneg k D.m₀
     positivity
-  have ha : |κ| *27*C^2*A ≤ 27*C^2*A := by
-    simpa only [one_mul,mul_assoc] using
-      mul_le_mul_of_nonneg_right hκ (by positivity : 0 ≤ 27*C^2*A)
-  have hbnd := mul_le_mul ha
-    (pow_le_pow_left₀ hr (physicalRadius_le_linear D k R C S hk hR hS) n)
-    (pow_nonneg hr n) (by positivity)
-  exact h.trans ((mul_le_mul_of_nonneg_right hbnd (sq_nonneg (n.factorial : ℝ))).trans_eq
+  exact (physicalPressureForce_gevrey D P κ k e he R C A S hR hC hA hS hdet hF hb
+      X Y hX hY hXY n t x).trans ((mul_le_mul_of_nonneg_right (mul_le_mul (show |κ| *27*C^2*A ≤ 27*C^2*A by
+            simpa only [one_mul,mul_assoc] using
+              mul_le_mul_of_nonneg_right hκ (by positivity : 0 ≤ 27*C^2*A))
+          (pow_le_pow_left₀ hr (physicalRadius_le_linear D k R C S hk hR hS) n)
+          (pow_nonneg hr n) (by positivity)) (sq_nonneg (n.factorial : ℝ))).trans_eq
     (by unfold physicalFixedCost; rw [mul_pow]; ring))
 
 end EulerPacketPhysicalGevrey

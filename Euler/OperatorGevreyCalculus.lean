@@ -34,8 +34,7 @@ open ContinuousLinearMap EulerGevrey EulerTransverseGramInverse
 
 /-- Enlarging the radius enlarges the factorial majorant. -/
 theorem majorant_radius_mono (R S : ℝ) (hR : 0 ≤ R) (hRS : R ≤ S) (d n : ℕ) :
-    majorant R d n ≤ majorant S d n := by
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hR hRS (n+d)) (sq_nonneg _)
+    majorant R d n ≤ majorant S d n := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hR hRS (n+d)) (sq_nonneg _)
 
 section Normed
 
@@ -85,12 +84,11 @@ theorem bilinear_bound (B : E →L[ℝ] F →L[ℝ] G) (hB : ‖B‖ ≤ 1)
     (n : ℕ) (x : P) :
     ‖iteratedFDeriv ℝ n (fun y => B (f y) (g y)) x‖ ≤
       (3*A*C) * majorant R (d+e) n := by
-  have hp := sequence_product_majorant R A C hR hA hC d e
-    (fun k => ‖iteratedFDeriv ℝ k f x‖) (fun k => ‖iteratedFDeriv ℝ k g x‖)
-    (fun k => by simpa only [abs_norm] using hb k x)
-    (fun k => by simpa only [abs_norm] using hc k x) n
   exact (B.norm_iteratedFDeriv_le_of_bilinear_of_le_one hf hg x (by simp) hB).trans
-    ((le_abs_self _).trans (hp))
+    ((le_abs_self _).trans ((sequence_product_majorant R A C hR hA hC d e
+        (fun k => ‖iteratedFDeriv ℝ k f x‖) (fun k => ‖iteratedFDeriv ℝ k g x‖)
+        (fun k => by simpa only [abs_norm] using hb k x)
+        (fun k => by simpa only [abs_norm] using hc k x) n)))
 
 /-- Actual operator application has the shifted factorial product bound. -/
 theorem clm_apply_bound (A : P → E →L[ℝ] F) (u : P → E)
@@ -144,12 +142,11 @@ theorem clm_comp_const_right_bound (A : P → F →L[ℝ] G) (B : E →L[ℝ] F)
     (n : ℕ) (x : P) :
     ‖iteratedFDeriv ℝ n (fun y => (A y).comp B) x‖ ≤ (‖B‖*C) * majorant R d n := by
   let L : (F →L[ℝ] G) →L[ℝ] (E →L[ℝ] G) := (compL ℝ E F G).flip B
-  have hL : ‖L‖ ≤ ‖B‖ := by
-    apply opNorm_le_bound _ (norm_nonneg B)
-    intro a
-    exact (opNorm_comp_le a B).trans_eq (mul_comm _ _)
   exact (linear_bound L A hA R C d hb n x).trans
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hL hC) (majorant_nonneg R hR d n))
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (show ‖L‖ ≤ ‖B‖ by
+        apply opNorm_le_bound _ (norm_nonneg B)
+        intro a
+        exact (opNorm_comp_le a B).trans_eq (mul_comm _ _)) hC) (majorant_nonneg R hR d n))
 
 /-- Composition with a fixed operator on the left costs its operator norm. -/
 theorem clm_comp_const_left_bound (A : F →L[ℝ] G) (B : P → E →L[ℝ] F)
@@ -158,12 +155,11 @@ theorem clm_comp_const_left_bound (A : F →L[ℝ] G) (B : P → E →L[ℝ] F)
     (n : ℕ) (x : P) :
     ‖iteratedFDeriv ℝ n (fun y => A.comp (B y)) x‖ ≤ (‖A‖*C) * majorant R d n := by
   let L : (E →L[ℝ] F) →L[ℝ] (E →L[ℝ] G) := compL ℝ E F G A
-  have hL : ‖L‖ ≤ ‖A‖ := by
-    apply opNorm_le_bound _ (norm_nonneg A)
-    intro b
-    exact opNorm_comp_le A b
   exact (linear_bound L B hB R C d hb n x).trans
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hL hC) (majorant_nonneg R hR d n))
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (show ‖L‖ ≤ ‖A‖ by
+        apply opNorm_le_bound _ (norm_nonneg A)
+        intro b
+        exact opNorm_comp_le A b) hC) (majorant_nonneg R hR d n))
 
 /-- Negating a field leaves all factorial bounds unchanged. -/
 theorem neg_bound (f : P → E) (R C : ℝ) (d : ℕ)
@@ -187,13 +183,12 @@ theorem adjoint_bound (A : P → U →L[ℝ] E) (hA : ContDiff ℝ ∞ A)
     (hb : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C * majorant R d n)
     (n : ℕ) (x : P) :
     ‖iteratedFDeriv ℝ n (fun y => (A y).adjoint) x‖ ≤ C * majorant R d n := by
-  have hL : ‖realAdjoint (U := U) (E := E)‖ ≤ 1 := by
-    apply opNorm_le_bound _ zero_le_one
-    intro a
-    change ‖a.adjoint‖ ≤ 1 * ‖a‖
-    simp only [LinearIsometryEquiv.norm_map, one_mul, le_refl]
   exact contraction_bound (P := P) (E := U →L[ℝ] E) (F := E →L[ℝ] U)
-    (realAdjoint (U := U) (E := E)) hL A hA R C hR hC d hb n x
+    (realAdjoint (U := U) (E := E)) (show ‖realAdjoint (U := U) (E := E)‖ ≤ 1 by
+        apply opNorm_le_bound _ zero_le_one
+        intro a
+        change ‖a.adjoint‖ ≤ 1 * ‖a‖
+        simp only [LinearIsometryEquiv.norm_map, one_mul, le_refl]) A hA R C hR hC d hb n x
 
 end Hilbert
 

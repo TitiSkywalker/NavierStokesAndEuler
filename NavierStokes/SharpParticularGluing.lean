@@ -26,15 +26,13 @@ open CorrectionInitialization.ActualPrimary CorrectionStep
 open scoped Topology ContDiff BigOperators
 
 private theorem choose_mode_constants {P : ℤ → ℝ → ℕ → Prop}
-    (hP : ∀ k, k ≠ 0 → ∃ C : ℝ, 0 ≤ C ∧ ∃ N : ℕ, P k C N) :
+    (hP : ∀ k, k ≠ 0 → ∃ C, 0 ≤ C ∧ ∃ N, P k C N) :
     ∃ C : ℤ → ℝ, (∀ k, 0 ≤ C k) ∧ ∃ N : ℤ → ℕ, ∀ k, k ≠ 0 → P k (C k) (N k) := by
-  classical
-  have hs (k : ℤ) : ∃ C : ℝ, 0 ≤ C ∧ ∃ N : ℕ, k ≠ 0 → P k C N := by
-    by_cases hk : k = 0
-    · exact ⟨0,le_rfl,0,fun hn => (hn hk).elim⟩
-    · obtain ⟨C,hC,N,hb⟩ := hP k hk
-      exact ⟨C,hC,N,fun _ => hb⟩
-  choose C hC N hb using hs
+  choose C hC N hb using (fun k ↦ show ∃ C, 0 ≤ C ∧ ∃ N, k ≠ 0 → P k C N by
+      by_cases hk : k = 0
+      · exact ⟨0,le_rfl,0,fun hn => (hn hk).elim⟩
+      · obtain ⟨C,hC,N,hb⟩ := hP k hk
+        exact ⟨C,hC,N,fun _ => hb⟩)
   exact ⟨C,hC,N,hb⟩
 
 section HarmonicSums

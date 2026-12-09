@@ -30,53 +30,50 @@ variable (P : ℝ) [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
 omit [CompactSpace K] in
-theorem pathPrimitive_translation (p : C(K,LiftL2 P)) (a : LiftTangent) :
+theorem pathPrimitive_translation (p : C(K,LiftL2 P)) a :
     pathPrimitive P (pathTranslate P a p) = pathTranslate P a (pathPrimitive P p) := by
   apply ContinuousMap.ext
   intro t
   exact primitive_mixed_translation P a (p t)
 
 theorem pathPrimitive_orbit_contDiff (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (pathPrimitive P p)) := by
-  simpa only [Function.comp_def, pathPrimitive_translation] using
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (pathPrimitive P p)) := by
+  simpa [Function.comp_def, pathPrimitive_translation] using
     (pathPrimitive (K := K) P).contDiff.comp hp
-
-theorem primitive_sobolevPath (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) (q : ℕ) (t : K) :
-    sobolevPath P q (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp) t =
-      sobolevPrimitive P q (sobolevPath P q p hp t) := by
-  apply value_injective P
-  change value P (sobolevPath P q (pathPrimitive P p) _ t) =
-    primitive P (value P (sobolevPath P q p hp t))
-  rw [sobolevPath_value, sobolevPath_value]
-  rfl
 
 /-- The representative of the time-dependent L² primitive is the same explicit angular integral. -/
 theorem pointField_primitive_formula (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
     (hmean : ∀ t y, (∫ s in (0 : ℝ)..P, pointField P p hp t (y,(s : AddCircle P)))=0)
-    (t : K) (y : Vector3) (θ : ℝ) :
+    t y (θ : ℝ) :
     pointField P (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp) t (y,(θ : AddCircle P)) =
       EulerAngleMeanZeroPrimitive.primitive P
         (fun s => pointField P p hp t (y,(s : AddCircle P))) θ := by
   unfold pointField
-  rw [primitive_sobolevPath P p hp 3 t]
+  rw [(fun p
+      hp q t ↦ show sobolevPath P q (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp) t =
+        sobolevPrimitive P q (sobolevPath P q p hp t) by
+      apply value_injective P
+      change value P (sobolevPath P q (pathPrimitive P p) _ t) =
+        primitive P (value P (sobolevPath P q p hp t))
+      simp only [sobolevPath_value]
+      rfl) p hp 3 t]
   apply pointEvaluation_primitive_classical P (sobolevPath P 3 p hp t)
     (pointField P p hp t)
     (smoothField_continuous P _ (pointField_smooth P p hp t))
-  · simpa only [sobolevPath_value] using pointField_ae P p hp t
+  · simpa [sobolevPath_value] using pointField_ae P p hp t
   · exact hmean t
 
 section Time
 
 variable (T : ℝ) (hT : 0 ≤ T) (p f : C(Icc (0 : ℝ) T,LiftL2 P))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-  (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a f))
-  (hd : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+  (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f))
+  (hd : ∀ t, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
 
 include hd in
-theorem pathPrimitive_time_derivative (t : Icc (0 : ℝ) T) :
+theorem pathPrimitive_time_derivative t :
     HasDerivWithinAt (extendPath T hT (pathPrimitive P p)) (pathPrimitive P f t)
       (Icc (0 : ℝ) T) t :=
   primitive_hasDerivWithinAt P _ t (extendPath T hT p) (f t) (hd t)

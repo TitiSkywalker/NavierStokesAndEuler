@@ -45,15 +45,12 @@ variable {P T : ℝ} [Fact (0 < P)] {N : ℕ} {a : ℕ → Profile} {support : S
 
 include hG hR ha hN hC
 
-theorem velocity_bound (κ : ℝ) (hκ : 0 ≤ κ)
+theorem velocity_bound κ (hκ : 0 ≤ κ)
     (hsmall : κ*tailBase R S.H0 C N ≤ 1/2) :
     (velocityField hT G κ).WordBound 6 (4*R)
       (κ*fixedVelocityGradeCost R S.H0 1+κ^2*fixedVelocityGradeCost R S.H0 2+
         2*tailBase R S.H0 C N*(κ*tailBase R S.H0 C N)^3) 0 := by
-  have hf : (a 0).high+(a 0).mean=0 := by
-    rw [ha]
-    change (0 : VectorField)+0=0
-    exact zero_add 0
+  have hf : (a 0).high+(a 0).mean=0 := by aesop
   have hz : assembledVelocity N a 0=0 := assemble_zero N _ _ hf
   exact Field.wordBound_evaluate_low_high N hN κ (tailBase R S.H0 C N)
     (fixedVelocityGradeCost R S.H0 1) (fixedVelocityGradeCost R S.H0 2) hκ
@@ -65,18 +62,16 @@ theorem velocity_bound (κ : ℝ) (hκ : 0 ≤ κ)
     (fun n _ hn => (velocityGrade_bound hT G hG hR ha n).coarse_velocity_grade
       hR S.H0_one_le C hC N hN (by omega))
 
-theorem velocityDerivative_bound (κ : ℝ) (hκ : 0 ≤ κ)
+theorem velocityDerivative_bound κ (hκ : 0 ≤ κ)
     (hsmall : κ*tailBase R S.H0 C N ≤ 1/2) :
     (velocityDerivativeField hT G κ).WordBound 6 (4*R)
       (κ*fixedVelocityGradeCost R S.H0 1+κ^2*fixedVelocityGradeCost R S.H0 2+
         2*tailBase R S.H0 C N*(κ*tailBase R S.H0 C N)^3) 0 := by
-  have hf : (a 0).high+(a 0).mean=0 := by
-    rw [ha]
-    change (0 : VectorField)+0=0
-    exact zero_add 0
-  have hf' : rawTimeDerivative T ((a 0).high+(a 0).mean)=0 := by
-    rw [hf,rawTimeDerivative_zero]
-  have hz : velocityTimeCoefficients (T := T) (N := N) (a := a) 0=0 := assemble_zero N _ _ hf'
+  have hz : velocityTimeCoefficients (T := T) (N := N) (a := a) 0=0 := assemble_zero N _ _ (show rawTimeDerivative T ((a 0).high+(a 0).mean)=0 by
+      rw [(show (a 0).high+(a 0).mean=0 by
+          rw [ha]
+          change (0 : VectorField)+0=0
+          exact zero_add 0),rawTimeDerivative_zero])
   exact Field.wordBound_evaluate_low_high N hN κ (tailBase R S.H0 C N)
     (fixedVelocityGradeCost R S.H0 1) (fixedVelocityGradeCost R S.H0 2) hκ
     (tailBase_nonneg R S.H0 C (zero_le_one.trans hC) N) hsmall

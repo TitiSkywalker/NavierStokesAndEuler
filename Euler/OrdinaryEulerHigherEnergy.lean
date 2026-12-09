@@ -23,6 +23,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -41,17 +42,17 @@ open scoped ContDiff Topology
 
 def wordCount (m : ℕ) : ℝ := ∑ n ∈ range (m+1), (3 : ℝ)^n
 
-theorem wordCount_nonneg (m : ℕ) : 0 ≤ wordCount m := sum_nonneg (fun _ _ => by positivity)
+theorem wordCount_nonneg m : 0 ≤ wordCount m := sum_nonneg (fun _ _ => by positivity)
 
-theorem tensorNorm_le_wordCount (A : SmoothL2Field Space) (m : ℕ) (N : ℝ)
+theorem tensorNorm_le_wordCount A m N
     (hN : WordBound m N A) : tensorNorm m A ≤ wordCount m*N := by
   calc
     _ ≤ ∑ n ∈ range (m+1), (3 : ℝ)^n*N := sum_le_sum
-      (fun n hn => wordBound_jet_norm hN (by have := mem_range.mp hn; omega))
+      (fun n hn => wordBound_jet_norm hN (by have := mem_range.1 hn; omega))
     _ = _ := by rw [← sum_mul]; rfl
 
-theorem tensorNorm_le_energy (A : SmoothL2Field Space) (m : ℕ) :
-    tensorNorm m A ≤ wordCount m*Real.sqrt (wordEnergy m A) :=
+theorem tensorNorm_le_energy A m :
+    tensorNorm m A ≤ wordCount m*sqrt (wordEnergy m A) :=
   tensorNorm_le_wordCount A m _ (wordBound_sqrt_energy m A)
 
 namespace Evolution
@@ -64,62 +65,55 @@ def integerEnergyPath (U : Evolution T hT) (m : ℕ) : C(Icc (0 : ℝ) T,ℝ) :=
 def integerEnergyDerivative (U : Evolution T hT) (m : ℕ) (t : Icc (0 : ℝ) T) : ℝ :=
   integerEnergyProduction m (U.velocity t) (U.derivative t)
 
-theorem derivative_eq_eulerRhs (U : Evolution T hT) (t : Icc (0 : ℝ) T) :
+theorem derivative_eq_eulerRhs (U : Evolution T hT) t :
     U.derivative t=eulerRhs (U.velocity t) (U.pressureForce t) := by
   apply field_ext
   funext x
   rw [derivative_field,eulerRhs_field]
 
-theorem integerEnergy_hasDerivWithinAt (U : Evolution T hT) (m : ℕ) (t : Icc (0 : ℝ) T) :
+theorem integerEnergy_hasDerivWithinAt (U : Evolution T hT) m t :
     HasDerivWithinAt (extendPath T hT (U.integerEnergyPath m)) (U.integerEnergyDerivative m t)
       (Icc (0 : ℝ) T) t := by
   apply wordEnergy_hasDerivWithinAt T hT U.velocity U.derivative
     U.velocity_continuous U.derivative_continuous
   intro r hr x
-  simpa only [derivative_field] using U.time_law r hr x
+  simpa [derivative_field] using U.time_law r hr x
 
-theorem integerEnergyDerivative_bound (U : Evolution T hT) (m : ℕ) (hm : 3 ≤ m)
-    (M : ℝ) (hM : ∀ t, WordBound 3 M (U.velocity t)) (t : Icc (0 : ℝ) T) :
+theorem integerEnergyDerivative_bound (U : Evolution T hT) m (hm : 3 ≤ m)
+    M (hM : ∀ t, WordBound 3 M (U.velocity t)) t :
     U.integerEnergyDerivative m t ≤ tameEnergyConstant m*M*U.integerEnergyPath m t := by
   rw [integerEnergyDerivative,derivative_eq_eulerRhs]
   apply integer_energy_tame _ _ m hm M (hM t) _ (U.solenoidal t) (U.gradient t)
   exact solenoidal_representative_divergence _ (U.solenoidal t) _ (U.velocity t).smooth
     (U.velocity t).toLp_ae
 
-theorem integer_energy_bound (U : Evolution T hT) (m : ℕ) (hm : 3 ≤ m)
-    (M : ℝ) (hM : ∀ t, WordBound 3 M (U.velocity t)) (t : Icc (0 : ℝ) T) :
+theorem integer_energy_bound (U : Evolution T hT) m (hm : 3 ≤ m)
+    M (hM : ∀ t, WordBound 3 M (U.velocity t)) t :
     wordEnergy m (U.velocity t) ≤ wordEnergy m (U.velocity ⟨0,le_rfl,hT⟩)*
-      Real.exp (tameEnergyConstant m*M*t) := by
-  have hd (r : ℝ) (hr : r ∈ Ico 0 T) :
-      HasDerivWithinAt (extendPath T hT (U.integerEnergyPath m))
-        (U.integerEnergyDerivative m (projIcc 0 T hT r)) (Icc 0 T) r := by
-    have h := U.integerEnergy_hasDerivWithinAt m ⟨r,hr.1,hr.2.le⟩
-    simpa only [projIcc_of_mem hT (show r ∈ Icc 0 T from ⟨hr.1,hr.2.le⟩)] using h
-  have hb (r : ℝ) (hr : r ∈ Ico 0 T) :
-      U.integerEnergyDerivative m (projIcc 0 T hT r) ≤
-        (tameEnergyConstant m*M)*extendPath T hT (U.integerEnergyPath m) r :=
-    U.integerEnergyDerivative_bound m hm M hM (projIcc 0 T hT r)
-  have h := linear_stability_within (extendPath T hT (U.integerEnergyPath m))
-    (fun r => U.integerEnergyDerivative m (projIcc 0 T hT r)) (tameEnergyConstant m*M) T
-    ((U.integerEnergyPath m).continuous.comp continuous_projIcc).continuousOn hd hb t t.property
-  simpa only [extendPath,projIcc_of_mem hT t.property,
+      exp (tameEnergyConstant m*M*t) := by
+  simpa [extendPath,projIcc_of_mem hT t.property,
     projIcc_of_mem hT (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩),
-    integerEnergyPath,ContinuousMap.coe_mk] using h
+    integerEnergyPath,ContinuousMap.coe_mk] using (linear_stability_within (extendPath T hT (U.integerEnergyPath m))
+        (fun r => U.integerEnergyDerivative m (projIcc 0 T hT r)) (tameEnergyConstant m*M) T
+        ((U.integerEnergyPath m).continuous.comp continuous_projIcc).continuousOn (fun r hr ↦ show HasDerivWithinAt (extendPath T hT (U.integerEnergyPath m))
+            (U.integerEnergyDerivative m (projIcc 0 T hT r)) (Icc 0 T) r by
+            simpa [projIcc_of_mem hT (show r ∈ Icc 0 T from ⟨hr.1,hr.2.le⟩)] using (U.integerEnergy_hasDerivWithinAt m ⟨r,hr.1,hr.2.le⟩)) (fun r hr ↦ (U.integerEnergyDerivative_bound m hm M hM (projIcc 0 T hT r) : U.integerEnergyDerivative m (projIcc 0 T hT r) ≤
+            (tameEnergyConstant m*M)*extendPath T hT (U.integerEnergyPath m) r)) t t.property)
 
-theorem integer_energy_uniform (U : Evolution T hT) (m : ℕ) (hm : 3 ≤ m)
-    (M : ℝ) (hM : ∀ t, WordBound 3 M (U.velocity t)) (t : Icc (0 : ℝ) T) :
+theorem integer_energy_uniform (U : Evolution T hT) m (hm : 3 ≤ m)
+    M (hM : ∀ t, WordBound 3 M (U.velocity t)) t :
     wordEnergy m (U.velocity t) ≤ wordEnergy m (U.velocity ⟨0,le_rfl,hT⟩)*
-      Real.exp (tameEnergyConstant m*M*T) := by
+      exp (tameEnergyConstant m*M*T) := by
   apply (U.integer_energy_bound m hm M hM t).trans
   apply mul_le_mul_of_nonneg_left _ (wordEnergy_nonneg m _)
-  apply Real.exp_le_exp.mpr
+  apply exp_le_exp.2
   exact mul_le_mul_of_nonneg_left t.property.2
     (mul_nonneg (tameEnergyConstant_nonneg m) (wordBound_nonneg (hM t)))
 
-theorem higher_energy_of_h3 (U : Evolution T hT) (m : ℕ) (hm : 3 ≤ m)
-    (M : ℝ) (hM : ∀ t, tensorNorm 3 (U.velocity t) ≤ M) (t : Icc (0 : ℝ) T) :
+theorem higher_energy_of_h3 (U : Evolution T hT) m (hm : 3 ≤ m)
+    M (hM : ∀ t, tensorNorm 3 (U.velocity t) ≤ M) t :
     wordEnergy m (U.velocity t) ≤ wordEnergy m (U.velocity ⟨0,le_rfl,hT⟩)*
-      Real.exp (tameEnergyConstant m*M*T) := by
+      exp (tameEnergyConstant m*M*T) := by
   apply U.integer_energy_uniform m hm M _ t
   intro s n hn w
   exact (wordBound_tensorNorm 3 (U.velocity s) n hn w).trans (hM s)

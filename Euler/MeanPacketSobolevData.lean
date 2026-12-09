@@ -94,16 +94,16 @@ def pressureAmplitude : ℝ :=
 
 /-- The concrete source estimates at the fixed budgets above. -/
 theorem normalized_bounds (directions : ι → Space) (hd : ∀ i, ‖directions i‖ ≤ 1)
-    {raw : EulerPacketProfileRecursion.VectorField} (G : Forcing D raw) (d : ℕ)
-    (hfb : ∀ n a, block directions q (fun b : Space => timeTranslation D.T b G.lp) n a ≤
+    {raw} (G : Forcing D raw) d
+    (hfb : ∀ n a, block directions q (fun b => timeTranslation D.T b G.lp) n a ≤
       E.Cf*majorant R d n)
-    (hfCb : ∀ n a, block directions q (fun b : Space => pathTranslation D.T b G.path) n a ≤
+    (hfCb : ∀ n a, block directions q (fun b => pathTranslation D.T b G.path) n a ≤
       E.Cf*majorant R d n) :
-    (∀ n a, block directions q (fun b : Space => pathTranslation D.T b G.velocityPath) n a ≤
+    (∀ n a, block directions q (fun b => pathTranslation D.T b G.velocityPath) n a ≤
       E.velocityAmplitude*majorant R (d+2) n) ∧
-    (∀ n a, block directions q (fun b : Space => pathTranslation D.T b G.derivativePath) n a ≤
+    (∀ n a, block directions q (fun b => pathTranslation D.T b G.derivativePath) n a ≤
       E.derivativeAmplitude*majorant R (d+3) n) ∧
-    (∀ n a, block directions q (fun b : Space => pathTranslation D.T b G.pressureForcePath) n a ≤
+    (∀ n a, block directions q (fun b => pathTranslation D.T b G.pressureForcePath) n a ≤
       E.pressureAmplitude*majorant R (d+3) n) := by
   have ht := EulerMeanSourceTimeSobolev.source_strong_time_block_bounds directions hd q
     D.T D.T_pos.le D.ℓ D.ℓ_pos D.ℓ_le_one D.F D.F₁ D.H D.M0 D.opInv
@@ -115,17 +115,16 @@ theorem normalized_bounds (directions : ι → Space) (hd : ∀ i, ‖directions
     E.radius_budget E.frame_bound E.frame_derivative_bound E.curvature_bound E.initial_strain_bound
     d hfb E.acceleration_budget E.continuous_acceleration_budget D.T_pos
     G.path G.lp_rep G.path_orbit hfCb
-  have hp := EulerMeanSourcePressureSobolev.source_pressure_block_bounds directions hd q
-    D.T D.T_pos.le D.ℓ D.ℓ_pos D.ℓ_le_one D.F D.F₁ D.H D.M0 D.opInv
-    D.Be D.Bc D.L D.r D.Be_nonneg D.Bc_nonneg D.L_lower D.r_nonneg D.r_le_quarter
-    D.exterior_lower D.core_lower D.opInv_left D.opF_time D.opInv_right
-    D.K D.K_nonneg D.opInv_initial D.curvature_upper D.small G.lp G.solution G.lp_orbit
-    E.Rc R E.M E.CF E.CF₁ E.CH E.CM E.Cf E.radius_lower E.CF_nonneg E.CF₁_nonneg
-    E.CH_nonneg E.CM_nonneg E.Cf_nonneg E.inverse_cost_lower E.operator_budget E.forcing_budget
-    E.radius_budget E.frame_bound E.frame_derivative_bound E.curvature_bound E.initial_strain_bound
-    d hfb E.acceleration_budget E.continuous_acceleration_budget D.T_pos
-    G.path G.path_orbit hfCb
-  exact ⟨ht.1, ht.2.1, hp.2⟩
+  exact ⟨ht.1, ht.2.1, (EulerMeanSourcePressureSobolev.source_pressure_block_bounds directions hd q
+      D.T D.T_pos.le D.ℓ D.ℓ_pos D.ℓ_le_one D.F D.F₁ D.H D.M0 D.opInv
+      D.Be D.Bc D.L D.r D.Be_nonneg D.Bc_nonneg D.L_lower D.r_nonneg D.r_le_quarter
+      D.exterior_lower D.core_lower D.opInv_left D.opF_time D.opInv_right
+      D.K D.K_nonneg D.opInv_initial D.curvature_upper D.small G.lp G.solution G.lp_orbit
+      E.Rc R E.M E.CF E.CF₁ E.CH E.CM E.Cf E.radius_lower E.CF_nonneg E.CF₁_nonneg
+      E.CH_nonneg E.CM_nonneg E.Cf_nonneg E.inverse_cost_lower E.operator_budget E.forcing_budget
+      E.radius_budget E.frame_bound E.frame_derivative_bound E.curvature_bound E.initial_strain_bound
+      d hfb E.acceleration_budget E.continuous_acceleration_budget D.T_pos
+      G.path G.path_orbit hfCb).2⟩
 
 end SobolevData
 end EulerMeanPacketProvider

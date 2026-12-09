@@ -43,8 +43,7 @@ private theorem time_derivative_continuous {a b : ℝ} {u : VelocityField}
 private theorem time_derivative_zero {a b t : ℝ} {u : VelocityField} {K : Set Space}
     (hu : ContDiffOn ℝ ∞ u (slab a b))
     (hsupp : ∀ r ∈ Icc a b, tsupport (fun x => u (r, x)) ⊆ K)
-    (ht : t ∈ Ioo a b) {x : Space} (hx : x ∉ K) : temporalDerivative u t x = 0 := by
-  exact CompactTimeIntegral.derivative_eq_zero_outside
+    (ht : t ∈ Ioo a b) {x : Space} (hx : x ∉ K) : temporalDerivative u t x = 0 := CompactTimeIntegral.derivative_eq_zero_outside
     (G := fun z => temporalDerivative u z.1 z.2)
     (fun r hr y hy => CompactEnergy.zero_outside (hsupp r (Ioo_subset_Icc_self hr)) hy)
     (fun r hr y => time_derivative hu hr y) ht hx

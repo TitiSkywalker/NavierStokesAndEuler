@@ -67,20 +67,20 @@ def generatorPath (c : ℝ) (hc : 0 < c) (Q Q₁ : C(K,α →ᵇ U →L[ℝ] E))
     (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q t x v‖^2) : C(K,α →ᵇ U →L[ℝ] U) :=
   (-2 : ℝ) • pathCompositionMap (leftInversePath c hc Q hQ) Q₁
 
-@[simp] theorem leftInversePath_apply (c : ℝ) (hc : 0 < c) (Q : C(K,α →ᵇ U →L[ℝ] E))
-    (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q t x v‖^2) (t : K) (x : α) :
+@[simp] theorem leftInversePath_apply c hc (Q : C(K,α →ᵇ U →L[ℝ] E))
+    hQ t x :
     leftInversePath c hc Q hQ t x = (gramInverse (Q t x) c hc (hQ t x)).comp (Q t x).adjoint := rfl
 
-@[simp] theorem generatorPath_apply (c : ℝ) (hc : 0 < c) (Q Q₁ : C(K,α →ᵇ U →L[ℝ] E))
-    (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q t x v‖^2) (t : K) (x : α) :
+@[simp] theorem generatorPath_apply c hc (Q Q₁ : C(K,α →ᵇ U →L[ℝ] E))
+    hQ t x :
     generatorPath c hc Q Q₁ hQ t x =
       (-2 : ℝ) • (gramInverse (Q t x) c hc (hQ t x)).comp ((Q t x).adjoint.comp (Q₁ t x)) := rfl
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- Genuine parameter regularity of the actual projected-forcing coefficient. -/
-theorem leftInversePath_contDiff (c : ℝ) (hc : 0 < c) (Q : P → C(K,α →ᵇ U →L[ℝ] E))
-    (hQ : ∀ y t x v, c*‖v‖^2 ≤ ‖Q y t x v‖^2) {n : ℕ∞ω} (hQr : ContDiff ℝ n Q) :
+theorem leftInversePath_contDiff c hc (Q : P → C(K,α →ᵇ U →L[ℝ] E))
+    (hQ : ∀ y t x v, c*‖v‖^2 ≤ ‖Q y t x v‖^2) {n} (hQr : ContDiff ℝ n Q) :
     ContDiff ℝ n (fun y => leftInversePath c hc (Q y) (hQ y)) :=
   pathComposition_contDiff _ _ (inversePath_contDiff c hc Q hQ hQr) ((pathAdjointMap (α := α) (K := K) (U := U) (E := E)).contDiff.comp hQr)
 
@@ -89,8 +89,8 @@ universe u_1 u_2 u_3 in
 local instance _root_.instShortcutDistribSMulContinuousMapCloseda280d6_Euler_BoundedFieldForwardGenerator (α : Type u_1) (K : Type u_2) (U : Type u_3) [TopologicalSpace α] [TopologicalSpace K] [CompactSpace K] [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] : DistribSMul ℝ C(K, BoundedContinuousFunction.{u_1, u_3} α (U →L[ℝ] U)) := inferInstance
 
 /-- Genuine parameter regularity of the actual source generator. -/
-theorem generatorPath_contDiff (c : ℝ) (hc : 0 < c) (Q Q₁ : P → C(K,α →ᵇ U →L[ℝ] E))
-    (hQ : ∀ y t x v, c*‖v‖^2 ≤ ‖Q y t x v‖^2) {n : ℕ∞ω}
+theorem generatorPath_contDiff c hc (Q Q₁ : P → C(K,α →ᵇ U →L[ℝ] E))
+    (hQ : ∀ y t x v, c*‖v‖^2 ≤ ‖Q y t x v‖^2) {n}
     (hQr : ContDiff ℝ n Q) (hQ₁r : ContDiff ℝ n Q₁) :
     ContDiff ℝ n (fun y => generatorPath c hc (Q y) (Q₁ y) (hQ y)) :=
   (pathComposition_contDiff _ Q₁ (leftInversePath_contDiff c hc Q hQ hQr) hQ₁r).const_smul (-2 : ℝ)
@@ -105,40 +105,31 @@ variable (Q Q₁ : P → C(K,α →ᵇ U →L[ℝ] E))
 
 include hQr hRc hC₀ hRi hbQ in
 /-- The projected-forcing coefficient has a polynomial shift-zero amplitude. -/
-theorem leftInversePath_bound (n : ℕ) (x : P) :
+theorem leftInversePath_bound n x :
     ‖iteratedFDeriv ℝ n (fun y => leftInversePath c hc (Q y) (hQ y)) x‖ ≤
       (3*Ri*C₀)*majorant (4*Ri) 0 n := by
-  obtain ⟨hi,hbase⟩ := inverseRadius_bounds c C₀ Rc Ri hc hRc hRi
-  have hrad : 0 ≤ 4*Ri := by positivity
-  have hbQ' (j : ℕ) (y : P) : ‖iteratedFDeriv ℝ j Q y‖ ≤ C₀*majorant (4*Ri) 0 j :=
-    (hbQ j y).trans (mul_le_mul_of_nonneg_left (majorant_radius_mono Rc (4*Ri) hRc hbase 0 j) hC₀)
-  have hbAdj := contraction_bound (pathAdjointMap (α := α) (K := K) (U := U) (E := E))
-    pathAdjointMap_norm Q hQr (4*Ri) C₀ hrad hC₀ 0 hbQ'
+  obtain ⟨hi,hB⟩ := inverseRadius_bounds c C₀ Rc Ri hc hRc hRi
+  have hA : 0 ≤ 4*Ri := by positivity
   exact pathComposition_bound (fun y => inversePath c hc (Q y) (hQ y))
     (fun y => pathAdjointMap (Q y)) (inversePath_contDiff c hc Q hQ hQr)
-    ((pathAdjointMap (α := α) (K := K) (U := U) (E := E)).contDiff.comp hQr) (4*Ri) Ri C₀ hrad hi hC₀ 0 0
-    (EulerBoundedFieldGramInverse.inversePath_coefficient_bound Q c hc hQ hQr Rc C₀ hRc hC₀ hbQ Ri hi hRi)
-    hbAdj n x
+    ((pathAdjointMap (α := α) (K := K) (U := U) (E := E)).contDiff.comp hQr) (4*Ri) Ri C₀ hA hi hC₀ 0 0
+    (inversePath_coefficient_bound Q c hc hQ hQr Rc C₀ hRc hC₀ hbQ Ri hi hRi)
+    (contraction_bound (pathAdjointMap (α := α) (K := K) (U := U) (E := E))
+        pathAdjointMap_norm Q hQr (4*Ri) C₀ hA hC₀ 0 (fun j y ↦ ((hbQ j y).trans (mul_le_mul_of_nonneg_left (majorant_radius_mono Rc (4*Ri) hRc hB 0 j) hC₀) : ‖iteratedFDeriv ℝ j Q y‖ ≤ C₀*majorant (4*Ri) 0 j))) n x
 
 include hQr hQ₁r hRc hC₀ hC₁ hRi hbQ hbQ₁ in
 /-- The literal generator in (12) satisfies the source's polynomial coefficient bound. -/
-theorem generatorPath_bound (n : ℕ) (x : P) :
+theorem generatorPath_bound n x :
     ‖iteratedFDeriv ℝ n (fun y => generatorPath c hc (Q y) (Q₁ y) (hQ y)) x‖ ≤
       (18*Ri*C₀*C₁)*majorant (4*Ri) 0 n := by
-  obtain ⟨hi,hbase⟩ := inverseRadius_bounds c C₀ Rc Ri hc hRc hRi
-  have hrad : 0 ≤ 4*Ri := by positivity
-  have hbQ₁' (j : ℕ) (y : P) : ‖iteratedFDeriv ℝ j Q₁ y‖ ≤ C₁*majorant (4*Ri) 0 j :=
-    (hbQ₁ j y).trans (mul_le_mul_of_nonneg_left (majorant_radius_mono Rc (4*Ri) hRc hbase 0 j) hC₁)
+  obtain ⟨hi,hA⟩ := inverseRadius_bounds c C₀ Rc Ri hc hRc hRi
   let A := fun y => pathCompositionMap (leftInversePath c hc (Q y) (hQ y)) (Q₁ y)
-  have hAr : ContDiff ℝ ∞ A := pathComposition_contDiff _ Q₁
-    (leftInversePath_contDiff c hc Q hQ hQr) hQ₁r
-  have hAb : ‖iteratedFDeriv ℝ n A x‖ ≤ (3*(3*Ri*C₀)*C₁)*majorant (4*Ri) 0 n :=
-    pathComposition_bound _ Q₁ (leftInversePath_contDiff c hc Q hQ hQr) hQ₁r
-      (4*Ri) (3*Ri*C₀) C₁ hrad (by positivity) hC₁ 0 0
-      (leftInversePath_bound Q c hc hQ hQr Rc C₀ Ri hRc hC₀ hRi hbQ) hbQ₁' n x
-  change ‖iteratedFDeriv ℝ n (fun y => (-2 : ℝ) • A y) x‖ ≤ _
-  rw [iteratedFDeriv_const_smul_apply' (hAr.contDiffAt.of_le (by simp)),norm_smul]
+  change ‖iteratedFDeriv ℝ n ((-2 : ℝ) • A ·) x‖ ≤ _
+  rw [iteratedFDeriv_const_smul_apply' ((pathComposition_contDiff _ Q₁
+      (leftInversePath_contDiff c hc Q hQ hQr) hQ₁r : ContDiff ℝ ∞ A).contDiffAt.of_le (by simp)),norm_smul]
   norm_num only [norm_neg,Real.norm_ofNat]
-  exact (mul_le_mul_of_nonneg_left hAb (by norm_num : (0 : ℝ) ≤ 2)).trans_eq (by ring)
+  exact (mul_le_mul_of_nonneg_left (pathComposition_bound _ Q₁ (leftInversePath_contDiff c hc Q hQ hQr) hQ₁r
+      (4*Ri) (3*Ri*C₀) C₁ (show 0 ≤ 4*Ri by positivity) (by positivity) hC₁ 0 0
+      (leftInversePath_bound Q c hc hQ hQr Rc C₀ Ri hRc hC₀ hRi hbQ) (fun j y ↦ ((hbQ₁ j y).trans (mul_le_mul_of_nonneg_left (majorant_radius_mono Rc (4*Ri) hRc hA 0 j) hC₁) : ‖iteratedFDeriv ℝ j Q₁ y‖ ≤ C₁*majorant (4*Ri) 0 j)) n x : ‖iteratedFDeriv ℝ n A x‖ ≤ (3*(3*Ri*C₀)*C₁)*majorant (4*Ri) 0 n) (by norm_num : (0 : ℝ) ≤ 2)).trans_eq (by ring)
 
 end EulerBoundedFieldForwardGenerator

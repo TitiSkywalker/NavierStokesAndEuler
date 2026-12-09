@@ -14,6 +14,7 @@ public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -37,27 +38,27 @@ open ProblemStatement ViscosityScaling
 
 /-- The full paper conclusion, together with the initial time interval on
 which the constructed velocity is at rest. No construction hypotheses remain. -/
-theorem theorem_1_1_with_initial_rest (ν : ℝ) (hν : 0 < ν) :
-    ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField, ∃ K : Set Space,
+theorem theorem_1_1_with_initial_rest ν (hν : 0 < ν) :
+    ∃ u, ∃ p, ∃ f, ∃ K,
       CandidateProperties ν u p f K ∧
       ¬ Nonempty (GlobalFiniteEnergySolution ν f) ∧
-      ∀ t : ℝ, |t| ≤ 3 / 8 → ∀ x : Space,
+      ∀ t, |t| ≤ 3 / 8 → ∀ x : Space,
         u (t, x) = 0 ∧ p (t, x) = 0 := by
-  obtain ⟨u, p, f, K, hc, hzero⟩ := ActualCandidate.selected_candidate_one_with_initial_rest
+  obtain ⟨u, p, f, K, hc, hA⟩ := ActualCandidate.selected_candidate_one_with_initial_rest
   refine ⟨scaledVelocity ν u, scaledPressure ν p, scaledVelocity ν f,
-    (fun x : Space => Real.sqrt ν • x) '' K, candidate_at_viscosity hc hν, ?_, ?_⟩
+    (fun x => sqrt ν • x) '' K, candidate_at_viscosity hc hν, ?_, ?_⟩
   · rintro ⟨v⟩
     exact hc.no_global_solution_one ⟨normalized_global_solution hν v⟩
   · intro t ht x
     constructor
-    · change Real.sqrt ν • u (t, (Real.sqrt ν)⁻¹ • x) = 0
-      rw [(hzero t ht _).1, smul_zero]
-    · change ν • p (t, (Real.sqrt ν)⁻¹ • x) = 0
-      rw [(hzero t ht _).2, smul_zero]
+    · change sqrt ν • u (t, (sqrt ν)⁻¹ • x) = 0
+      rw [(hA t ht _).1, smul_zero]
+    · change ν • p (t, (sqrt ν)⁻¹ • x) = 0
+      rw [(hA t ht _).2, smul_zero]
 
 /-- Theorem 1.1, with all properties of the same velocity, pressure, force,
 and compact support witnessed simultaneously, for every positive viscosity. -/
-theorem theorem_1_1 : ProblemStatement.breakdownStatement := by
+theorem theorem_1_1 : breakdownStatement := by
   intro ν hν
   obtain ⟨u, p, f, K, hc, hg, _⟩ := theorem_1_1_with_initial_rest ν hν
   exact ⟨u, p, f, K, hc, hg⟩

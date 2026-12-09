@@ -66,28 +66,24 @@ theorem join_extend (t : ℝ) (ht : t ∈ Icc (0 : ℝ) S) :
   by_cases h : t ≤ τ
   · simp only [glue,h,ite_true]
     rfl
-  · have hr : t ∈ Icc τ S := ⟨(not_le.mp h).le,ht.2⟩
-    have he : t-τ ∈ Icc (0 : ℝ) (S-τ) :=
-      ⟨sub_nonneg.mpr hr.1,sub_le_sub_right hr.2 τ⟩
+  · have hr : t ∈ Icc τ S := ⟨(not_le.1 h).le,ht.2⟩
     simp only [glue,h,ite_false,projIcc_of_mem hτS hr,shiftPath_apply,
-      extendPath,projIcc_of_mem (sub_nonneg.mpr hτS) he]
+      extendPath,projIcc_of_mem (sub_nonneg.2 hτS) (⟨sub_nonneg.2 hr.1,sub_le_sub_right hr.2 τ⟩ : t-τ ∈ Icc (0 : ℝ) (S-τ))]
 
 theorem join_left (t : Icc (0 : ℝ) τ) :
     join S τ hτ0 hτS u v hmatch ⟨t,t.property.1,t.property.2.trans hτS⟩ = u t := by
-  have he := join_extend S τ hτ0 hτS u v hmatch t ⟨t.property.1,t.property.2.trans hτS⟩
   simpa only [extendPath,projIcc_of_mem (hτ0.trans hτS) ⟨t.property.1,t.property.2.trans hτS⟩,
-    glue,t.property.2,ite_true,projIcc_of_mem hτ0 t.property] using he
+    glue,t.property.2,ite_true,projIcc_of_mem hτ0 t.property] using (join_extend S τ hτ0 hτS u v hmatch t ⟨t.property.1,t.property.2.trans hτS⟩)
 
 theorem join_right (t : Icc τ S) :
     join S τ hτ0 hτS u v hmatch ⟨t,hτ0.trans t.property.1,t.property.2⟩ =
       v ⟨(t : ℝ)-τ,sub_nonneg.mpr t.property.1,sub_le_sub_right t.property.2 τ⟩ := by
-  have hreal : extendPath τ hτ0 u τ = extendPath (S-τ) (sub_nonneg.mpr hτS) v (τ-τ) := by
-    simpa only [extendPath,sub_self,projIcc_of_mem hτ0 ⟨hτ0,le_rfl⟩,
-      projIcc_of_mem (sub_nonneg.mpr hτS) ⟨le_rfl,sub_nonneg.mpr hτS⟩] using hmatch
   have he := join_extend S τ hτ0 hτS u v hmatch t ⟨hτ0.trans t.property.1,t.property.2⟩
-  rw [glue_right τ _ _ hreal t t.property.1] at he
+  rw [glue_right τ _ _ (show extendPath τ hτ0 u τ = extendPath (S-τ) (sub_nonneg.2 hτS) v (τ-τ) by
+      simpa only [extendPath,sub_self,projIcc_of_mem hτ0 ⟨hτ0,le_rfl⟩,
+        projIcc_of_mem (sub_nonneg.2 hτS) ⟨le_rfl,sub_nonneg.2 hτS⟩] using hmatch) t t.property.1] at he
   simpa only [extendPath,projIcc_of_mem (hτ0.trans hτS) ⟨hτ0.trans t.property.1,t.property.2⟩,
-    projIcc_of_mem (sub_nonneg.mpr hτS) ⟨sub_nonneg.mpr t.property.1,sub_le_sub_right t.property.2 τ⟩] using he
+    projIcc_of_mem (sub_nonneg.2 hτS) ⟨sub_nonneg.2 t.property.1,sub_le_sub_right t.property.2 τ⟩] using he
 
 /-- Genuine within-time differentiation holds even at the joining time. -/
 theorem join_hasDerivWithinAt
@@ -101,26 +97,18 @@ theorem join_hasDerivWithinAt
     HasDerivWithinAt (extendPath S (hτ0.trans hτS) (join S τ hτ0 hτS u v hmatch))
       (join S τ hτ0 hτS u' v' hmatch' t) (Icc (0 : ℝ) S) t := by
   have hr : MapsTo (fun s : ℝ => s-τ) (Icc τ S) (Icc (0 : ℝ) (S-τ)) :=
-    fun s hs => ⟨sub_nonneg.mpr hs.1,sub_le_sub_right hs.2 τ⟩
-  have hm : extendPath τ hτ0 u τ = extendPath (S-τ) (sub_nonneg.mpr hτS) v (τ-τ) := by
-    simpa only [extendPath,sub_self,projIcc_of_mem hτ0 ⟨hτ0,le_rfl⟩,
-      projIcc_of_mem (sub_nonneg.mpr hτS) ⟨le_rfl,sub_nonneg.mpr hτS⟩] using hmatch
-  have hm' : extendPath τ hτ0 u' τ = extendPath (S-τ) (sub_nonneg.mpr hτS) v' (τ-τ) := by
-    simpa only [extendPath,sub_self,projIcc_of_mem hτ0 ⟨hτ0,le_rfl⟩,
-      projIcc_of_mem (sub_nonneg.mpr hτS) ⟨le_rfl,sub_nonneg.mpr hτS⟩] using hmatch'
-  have hu' (s : ℝ) (hs : s ∈ Icc (0 : ℝ) τ) :
-      HasDerivWithinAt (extendPath τ hτ0 u) (extendPath τ hτ0 u' s) (Icc (0 : ℝ) τ) s := by
-    simpa only [extendPath,projIcc_of_mem hτ0 hs] using hu ⟨s,hs⟩
-  have hv' (s : ℝ) (hs : s ∈ Icc τ S) :
-      HasDerivWithinAt (fun r => extendPath (S-τ) (sub_nonneg.mpr hτS) v (r-τ))
-        (extendPath (S-τ) (sub_nonneg.mpr hτS) v' (s-τ)) (Icc τ S) s := by
-    have hd := (hv ⟨s-τ,hr hs⟩).scomp s ((hasDerivAt_id s).sub_const τ).hasDerivWithinAt hr
-    simpa only [one_smul,Function.comp_def,id_eq,extendPath,
-      projIcc_of_mem (sub_nonneg.mpr hτS) (hr hs)] using hd
+    fun s hs => ⟨sub_nonneg.2 hs.1,sub_le_sub_right hs.2 τ⟩
   have hd := glue_hasDerivWithinAt S τ hτ0 hτS (extendPath τ hτ0 u)
-    (fun r => extendPath (S-τ) (sub_nonneg.mpr hτS) v (r-τ))
-    (extendPath τ hτ0 u') (fun r => extendPath (S-τ) (sub_nonneg.mpr hτS) v' (r-τ))
-    hm hm' hu' hv' t t.property
+    (fun r => extendPath (S-τ) (sub_nonneg.2 hτS) v (r-τ))
+    (extendPath τ hτ0 u') (fun r => extendPath (S-τ) (sub_nonneg.2 hτS) v' (r-τ))
+    (show extendPath τ hτ0 u τ = extendPath (S-τ) (sub_nonneg.2 hτS) v (τ-τ) by
+        simpa only [extendPath,sub_self,projIcc_of_mem hτ0 ⟨hτ0,le_rfl⟩,
+          projIcc_of_mem (sub_nonneg.2 hτS) ⟨le_rfl,sub_nonneg.2 hτS⟩] using hmatch) (show extendPath τ hτ0 u' τ = extendPath (S-τ) (sub_nonneg.2 hτS) v' (τ-τ) by
+        simpa only [extendPath,sub_self,projIcc_of_mem hτ0 ⟨hτ0,le_rfl⟩,
+          projIcc_of_mem (sub_nonneg.2 hτS) ⟨le_rfl,sub_nonneg.2 hτS⟩] using hmatch') (fun (s : ℝ) (hs : s ∈ Icc (0 : ℝ) τ) ↦ show HasDerivWithinAt (extendPath τ hτ0 u) (extendPath τ hτ0 u' s) (Icc (0 : ℝ) τ) s by simpa only [extendPath,projIcc_of_mem hτ0 hs] using hu ⟨s,hs⟩) (fun (s : ℝ) (hs : s ∈ Icc τ S) ↦ show HasDerivWithinAt (fun r => extendPath (S-τ) (sub_nonneg.2 hτS) v (r-τ))
+        (extendPath (S-τ) (sub_nonneg.2 hτS) v' (s-τ)) (Icc τ S) s by
+        simpa only [one_smul,Function.comp_def,id_eq,extendPath,
+          projIcc_of_mem (sub_nonneg.2 hτS) (hr hs)] using ((hv ⟨s-τ,hr hs⟩).scomp s ((hasDerivAt_id s).sub_const τ).hasDerivWithinAt hr)) t t.property
   rw [← join_extend S τ hτ0 hτS u' v' hmatch' t t.property] at hd
   simpa only [extendPath,projIcc_of_mem (hτ0.trans hτS) t.property] using
     hd.congr_of_mem (fun s hs => join_extend S τ hτ0 hτS u v hmatch s hs) t.property
@@ -146,12 +134,10 @@ theorem join_block_bound (directions : ι → X) (k n : ℕ) (x : X) :
     block directions k (fun y => join S τ hτ0 hτS (p y) (q y) (hm y)) n x ≤
       block directions k p n x+block directions k q n x := by
   simp_rw [join_eq_projection]
-  have hm' (y) : p y ⟨τ,hτ0,le_rfl⟩ = shiftPath S τ (q y) ⟨τ,le_rfl,hτS⟩ := by
-    rw [shiftPath_initial S τ hτS]
-    exact hm y
-  have hb := matchingFamily_glue_block S τ hτ0 hτS directions k p (fun y => shiftPath S τ (q y))
-    hp ((shiftPath (E := E) S τ).contDiff.comp hq) hm' n x
-  exact hb.trans (by
+  exact (matchingFamily_glue_block S τ hτ0 hτS directions k p (fun y => shiftPath S τ (q y))
+      hp ((shiftPath (E := E) S τ).contDiff.comp hq) (fun (y) ↦ show p y ⟨τ,hτ0,le_rfl⟩ = shiftPath S τ (q y) ⟨τ,le_rfl,hτS⟩ by
+          rw [shiftPath_initial S τ hτS]
+          exact hm y) n x).trans (by
     gcongr
     exact shiftPath_block_bound S τ directions k q hq n x)
 

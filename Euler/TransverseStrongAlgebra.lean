@@ -62,8 +62,7 @@ include hd in
 theorem gramPath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
     HasDerivWithinAt (extendPath T hT (gramPath T Q))
       (gramDerivativePath T Q Q₁ t) (Icc (0 : ℝ) T) t := by
-  have h := hasDerivWithinAt_gram (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t (hd t)
-  convert h using 1
+  convert (hasDerivWithinAt_gram (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t (hd t)) using 1
   · rfl
   · simp only [extendPath, projIcc_of_mem hT t.property]
     rfl
@@ -73,9 +72,8 @@ include hd hd₁ in
 theorem mixedPath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
     HasDerivWithinAt (extendPath T hT (mixedPath T Q Q₁))
       (mixedDerivativePath T Q Q₁ Q₂ t) (Icc (0 : ℝ) T) t := by
-  have h := (hasDerivWithinAt_adjoint (extendPath T hT Q) (Q₁ t)
-    (Icc (0 : ℝ) T) t (hd t)).clm_comp (hd₁ t)
-  convert h using 1
+  convert ((hasDerivWithinAt_adjoint (extendPath T hT Q) (Q₁ t)
+      (Icc (0 : ℝ) T) t (hd t)).clm_comp (hd₁ t)) using 1
   · rfl
   · simp only [extendPath, projIcc_of_mem hT t.property]
     rfl
@@ -85,7 +83,7 @@ theorem inverse_momentum_identity (Q Q₁ : U →L[ℝ] E)
     (c : ℝ) (hc : 0 < c) (hQ : ∀ x, c * ‖x‖ ^ 2 ≤ ‖Q x‖ ^ 2)
     (ξ v : U) (u : E) (hu : u = Q₁ ξ + Q v) :
     gramInverse Q c hc hQ (Q.adjoint u - Q.adjoint (Q₁ ξ)) = v := by
-  rw [hu, map_add, add_sub_cancel_left]
+  simp only [hu, map_add, add_sub_cancel_left]
   exact inverse_gram_apply Q c hc hQ v
 
 /-- The frame equation cancels the potential term and gives exactly the

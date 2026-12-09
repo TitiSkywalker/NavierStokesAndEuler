@@ -36,18 +36,18 @@ open scoped ContDiff
 def graphCoordinates (k : ℝ) (m : Vector3) : Vector3 →L[ℝ] Domain 4 :=
   coordinateEquiv.symm.toContinuousLinearMap.comp (graphMap k m)
 
-@[simp] theorem coordinateEquiv_graphCoordinates (k : ℝ) (m x : Vector3) :
+@[simp] theorem coordinateEquiv_graphCoordinates k m x :
     coordinateEquiv (graphCoordinates k m x) = graphMap k m x :=
   coordinateEquiv.apply_symm_apply _
 
 def frequencyFactor (k : ℝ) (m : Vector3) : ℝ :=
   ‖coordinateEquiv.symm.toContinuousLinearMap‖*(1+|k| * ‖m‖)
 
-theorem frequencyFactor_nonneg (k : ℝ) (m : Vector3) : 0 ≤ frequencyFactor k m := by
+theorem frequencyFactor_nonneg k m : 0 ≤ frequencyFactor k m := by
   unfold frequencyFactor
   positivity
 
-theorem graphMap_norm_le (k : ℝ) (m : Vector3) : ‖graphMap k m‖ ≤ 1+|k| * ‖m‖ := by
+theorem graphMap_norm_le k (m : Vector3) : ‖graphMap k m‖ ≤ 1+|k| * ‖m‖ := by
   apply (graphMap k m).opNorm_le_bound (by positivity)
   intro x
   rw [graphMap_apply,Prod.norm_def]
@@ -59,33 +59,28 @@ theorem graphMap_norm_le (k : ℝ) (m : Vector3) : ‖graphMap k m‖ ≤ 1+|k| 
       |k| * ‖inner ℝ m x‖ ≤ |k| * (‖m‖*‖x‖) := mul_le_mul_of_nonneg_left hi (abs_nonneg k)
       _ ≤ (1+|k| * ‖m‖)*‖x‖ := by linarith [norm_nonneg x]
 
-theorem graphCoordinates_norm_le (k : ℝ) (m : Vector3) :
-    ‖graphCoordinates k m‖ ≤ frequencyFactor k m :=
-  (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    (mul_le_mul_of_nonneg_left (graphMap_norm_le k m) (norm_nonneg _))
-
 variable (P : ℝ) [Fact (0 < P)]
 
 def physicalField (k : ℝ) (m : Vector3) (f : LiftDomain P → Vector3) : Vector3 → Vector3 :=
   fun x => f (cylinderGraph P k m x)
 
 omit [Fact (0 < P)] in
-theorem physicalField_eq_euclidean (k : ℝ) (m : Vector3) (f : LiftDomain P → Vector3) :
+theorem physicalField_eq_euclidean k m f :
     physicalField P k m f = euclideanLift P f 0 ∘ graphCoordinates k m := by
   funext x
   simp only [Function.comp_apply,euclideanLift,coordinateEquiv_graphCoordinates,
     localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add,graphMap_apply,physicalField,cylinderGraph]
 
 omit [Fact (0 < P)] in
-theorem physicalField_contDiff (k : ℝ) (m : Vector3) (f : LiftDomain P → Vector3)
+theorem physicalField_contDiff k m f
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift P f x)) :
     ContDiff ℝ ∞ (physicalField P k m f) := by
   rw [physicalField_eq_euclidean]
   exact (euclideanLift_smooth P f hf 0).comp (graphCoordinates k m).contDiff
 
 omit [Fact (0 < P)] in
-theorem physicalTensor_norm_le (k : ℝ) (m : Vector3) (f : LiftDomain P → Vector3)
-    (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift P f x)) (n : ℕ) (x : Vector3) :
+theorem physicalTensor_norm_le k m f
+    (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift P f x)) n x :
     ‖iteratedFDeriv ℝ n (physicalField P k m f) x‖ ≤
       frequencyFactor k m ^ n *
         ∑ w : Fin n → Fin 4, ‖iteratedFieldDerivative P w f (cylinderGraph P k m x)‖ := by
@@ -98,14 +93,15 @@ theorem physicalTensor_norm_le (k : ℝ) (m : Vector3) (f : LiftDomain P → Vec
   rw [physicalField_eq_euclidean,
     (graphCoordinates k m).iteratedFDeriv_comp_right (euclideanLift_smooth P f hf 0) x (by simp)]
   have hc := (iteratedFDeriv ℝ n (euclideanLift P f 0) (graphCoordinates k m x)).norm_compContinuousLinearMap_le
-    (fun _ : Fin n => graphCoordinates k m)
-  simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hc
+    (fun _ => graphCoordinates k m)
+  simp [Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hc
   calc
     _ ≤ ‖iteratedFDeriv ℝ n (euclideanLift P f 0) (graphCoordinates k m x)‖*
         ‖graphCoordinates k m‖^n := hc
-    _ ≤ (∑ w : Fin n → Fin 4, ‖iteratedFieldDerivative P w f (cylinderGraph P k m x)‖)*
+    _ ≤ (∑ w, ‖iteratedFieldDerivative P w f (cylinderGraph P k m x)‖)*
         frequencyFactor k m^n :=
-      mul_le_mul ht (pow_le_pow_left₀ (norm_nonneg _) (graphCoordinates_norm_le k m) n)
+      mul_le_mul ht (pow_le_pow_left₀ (norm_nonneg _) (((ContinuousLinearMap.opNorm_comp_le _ _).trans
+          (mul_le_mul_of_nonneg_left (graphMap_norm_le k m) (norm_nonneg _)) : ‖graphCoordinates k m‖ ≤ frequencyFactor k m)) n)
         (by positivity) (Finset.sum_nonneg (fun _ _ => norm_nonneg _))
     _ = _ := mul_comm _ _
 

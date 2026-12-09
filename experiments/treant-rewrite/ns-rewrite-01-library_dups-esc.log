@@ -1,0 +1,28 @@
+[2026-12-08T11:51:33Z INFO  treant_optim::optimizer] copying /data/liguchan/Lean/work/ns-stage09 -> /data/liguchan/Lean/work/ns-rewrite
+[2026-12-08T11:51:33Z INFO  treant_optim::optimizer] copying /data/liguchan/Lean/work/ns-stage09/.lake/build -> /data/liguchan/Lean/work/ns-rewrite/.lake/build (reflink where supported)
+[2026-12-08T11:52:03Z INFO  treant_optim::base] extract plan: library_dups: asks forest (core,occurrences,needs); a cache miss extracts forest (core,occurrences,needs)
+[2026-12-08T11:52:03Z INFO  treant_optim::pipeline] == library_dups (step 1/1)
+[2026-12-08T11:52:06Z INFO  treant_project::builder] import graph: 2572 files
+[2026-12-08T11:52:07Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs)): 2572 files unchanged, 0 to extract
+[2026-12-08T11:52:07Z INFO  treant_lean::extractor] Extracted 2572 files in 0.1s (sum of per-file times 0.0s, speedup 0.00x on 256 workers)
+[2026-12-08T11:52:07Z INFO  treant_project::builder] forest: 39034 declarations, 395861 edges
+[2026-12-08T11:52:08Z INFO  treant_optim::methods::library_dups] library_dups: 2 import groups (modules declaring the same names): [2311, 38]
+[2026-12-08T11:52:10Z INFO  treant_optim_project::library_dups] library_dups: probe servers at 20000,100000 heartbeats: 28533 declarations, 65 processes × 3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/1 workers
+[2026-12-08T12:19:12Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/work/ns-rewrite (forest (core,occurrences,needs))
+[2026-12-08T12:19:12Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-08T12:19:21Z INFO  treant_project::builder] import graph: 2572 files
+[2026-12-08T12:19:21Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs)): 2572 files unchanged, 0 to extract
+[2026-12-08T12:19:21Z INFO  treant_lean::extractor] Extracted 2572 files in 0.1s (sum of per-file times 0.0s, speedup 0.00x on 256 workers)
+[2026-12-08T12:19:21Z INFO  treant_project::builder] forest: 39034 declarations, 395861 edges
+[2026-12-08T12:19:22Z INFO  treant_optim_project::library_dups_apply] library_dups: measuring 245 edits in 216 files
+[2026-12-08T12:21:40Z INFO  treant_optim_project::library_dups_apply] library_dups: lake build with 115 edits
+lake build: 9812/11337 jobs (86%)
+lake build: 10245/11337 jobs (90%)
+lake build: 11295/11337 jobs (99%)
+[2026-12-08T12:25:53Z INFO  treant_optim::base] library_dups      ok      123 files     2030s  28590 candidates: hit 3110, miss 19032, trivial 1154, timeout 5237, skipped 57; hits: specialized 176, iff_direction 22, permuted 3, exact 4, side_goal 1703, instance 1202; quality 50, more general 1902, glue 548, hom wrappers 3, needing an import 0; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/hits.jsonl; 3110 hits: deleted 15, re-proved 100, rejected 130, restored 0, skipped 2865; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/replaced.jsonl
+[2026-12-08T12:25:57Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    library_dups      ok      123 files     2030s  28590 candidates: hit 3110, miss 19032, trivial 1154, timeout 5237, skipped 57; hits: specialized 176, iff_direction 22, permuted 3, exact 4, side_goal 1703, instance 1202; quality 50, more general 1902, glue 548, hom wrappers 3, needing an import 0; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/hits.jsonl; 3110 hits: deleted 15, re-proved 100, rejected 130, restored 0, skipped 2865; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/replaced.jsonl
+workspace: /data/liguchan/Lean/work/ns-rewrite
+library_dups      ok      123 files     2030s  28590 candidates: hit 3110, miss 19032, trivial 1154, timeout 5237, skipped 57; hits: specialized 176, iff_direction 22, permuted 3, exact 4, side_goal 1703, instance 1202; quality 50, more general 1902, glue 548, hom wrappers 3, needing an import 0; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/hits.jsonl; 3110 hits: deleted 15, re-proved 100, rejected 130, restored 0, skipped 2865; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/replaced.jsonl
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

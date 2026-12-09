@@ -18,6 +18,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Euler.PacketLowBoundPropagation
+open EulerNormalPacketParameters
 
 @[expose] public section
 
@@ -40,82 +41,77 @@ theorem x_one : 1 ≤ S.X := (by norm_num : (1 : ℝ) ≤ 8).trans S.x_large
 theorem x_pos : 0 < S.X := zero_lt_one.trans_le S.x_one
 theorem j_one : 1 ≤ S.J := by have h := S.stage_large; omega
 
-theorem sequence_one (n : ℕ) : 1 ≤ scaleSequence S.J S.X n :=
+theorem sequence_one n : 1 ≤ scaleSequence S.J S.X n :=
   quadratic_growth_one_le S.J S.j_one (scaleSequence S.J S.X) S.x_one
     (scaleSequence_succ S.J S.X) n
 
-theorem previousShear_one (n : ℕ) : 1 ≤ previousShear S.J S.X n :=
+theorem previousShear_one n : 1 ≤ previousShear S.J S.X n :=
   EulerNormalPacketParameters.previousShear_one S.J S.j_one S.X S.x_one n
 
-theorem shear_one (n : ℕ) : 1 ≤ shear S.J S.X n := S.previousShear_one (n+1)
+theorem shear_one n : 1 ≤ shear S.J S.X n := S.previousShear_one (n+1)
 
-theorem spike_pos (n : ℕ) : 0 < spike S.J S.X n := exp_pos _
+theorem spike_pos n : 0 < spike S.J S.X n := exp_pos _
 
-theorem spike_one (n : ℕ) : spike S.J S.X n ≤ 1 := by
+theorem spike_one n : spike S.J S.X n ≤ 1 := by
   unfold spike
-  apply exp_le_one_iff.mpr
-  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (zero_le_one.trans (S.sequence_one n)))
+  apply exp_le_one_iff.2
+  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (zero_le_one.trans (S.sequence_one n)))
     (pow_nonneg (Nat.cast_nonneg _) _)
 
-theorem support_pos (n : ℕ) : 0 < supportScale S.J S.X n := exp_pos _
+theorem support_pos n : 0 < supportScale S.J S.X n := exp_pos _
 
-theorem support_one (n : ℕ) : supportScale S.J S.X n ≤ 1 := by
+theorem support_one n : supportScale S.J S.X n ≤ 1 := by
   unfold supportScale
-  apply exp_le_one_iff.mpr
-  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (zero_le_one.trans (S.sequence_one n)))
+  apply exp_le_one_iff.2
+  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (zero_le_one.trans (S.sequence_one n)))
     (rpow_nonneg (Nat.cast_nonneg _) _)
 
-theorem previousFrequency_one (n : ℕ) : 1 ≤ previousFrequency S.J S.D S.X n := by
+theorem previousFrequency_one n : 1 ≤ previousFrequency S.J S.D S.X n := by
   cases n with
   | zero => exact S.first.frequency.one_le
   | succ n => exact (S.normal_frequency n).one_le
 
-theorem priorError_one (n : ℕ) : priorError S.J S.D S.X n ≤ 1 := by
+theorem priorError_one n : priorError S.J S.D S.X n ≤ 1 := by
   cases n with
   | zero => exact S.first.error_small
   | succ n => exact (S.correction_series.term_le n).trans (S.delta_small.trans (by norm_num))
 
-theorem shear_separation (n : ℕ) :
+theorem shear_separation n :
     previousShear S.J S.X n^2 ≤ shear S.J S.X n/4 := by
-  have hp := (actualParentRatio_le S.J S.j_one S.X S.x_pos S.actual.initial_shear n).trans
-    ((S.actual.normal.parent.term_le n).trans (S.delta_small.trans (by norm_num : (1 : ℝ)/16 ≤ 1/4)))
   have hh : 0 < shear S.J S.X n := exp_pos _
-  have h := (div_le_iff₀ hh).mp hp
-  linarith only [h]
+  linarith only [((div_le_iff₀ hh).1 ((actualParentRatio_le S.J S.j_one S.X S.x_pos S.actual.initial_shear n).trans
+      ((S.actual.normal.parent.term_le n).trans (S.delta_small.trans (by norm_num : (1 : ℝ)/16 ≤ 1/4)))))]
 
-theorem olderShear_le (n : ℕ) : olderShear S.J S.X n ≤ previousShear S.J S.X n := by
+theorem olderShear_le n : olderShear S.J S.X n ≤ previousShear S.J S.X n := by
   cases n with
   | zero => exact S.previousShear_one 0
   | succ n =>
-    have hp := S.previousShear_one n
-    have hs := S.shear_separation n
     change previousShear S.J S.X n ≤ shear S.J S.X n
-    linarith only [hp,hs,sq_nonneg (previousShear S.J S.X n-1)]
+    linarith only [(S.previousShear_one n),(S.shear_separation n),sq_nonneg (previousShear S.J S.X n-1)]
 
-theorem frequency_cost (n : ℕ) :
-    (EulerNormalPacketParameters.frequencySpec 4).cost S.J (scaleSequence S.J S.X) n ≤ 1 :=
+theorem frequency_cost n :
+    (frequencySpec 4).cost S.J (scaleSequence S.J S.X) n ≤ 1 :=
   (S.frequency_series.term_le n).trans (S.delta_small.trans (by norm_num))
 
-theorem source_frequency (n : ℕ) (P : ℝ) (hP : 1 ≤ P)
-    (hPE : P ≤ EulerNormalPacketParameters.envelope S.J 4 S.X n) :
-    frequencyConstant*P^frequencyPower ≤ smallPower (frequency S.J S.X n) :=
-  EulerNormalPacketParameters.frequency_guard S.J 4 S.X P n hP hPE (S.frequency_cost n)
+theorem source_frequency n P (hP : 1 ≤ P)
+    (hPE : P ≤ envelope S.J 4 S.X n) :
+    frequencyConstant*P^frequencyPower ≤ smallPower (frequency S.J S.X n) := by grind [frequency_guard, S.frequency_cost]
 
-theorem secondary_frequency (n : ℕ) (K : ℝ)
+theorem secondary_frequency n K
     (hK : K ≤ previousFrequency S.J S.D S.X n^80) :
     K ≤ frequency S.J S.X n ∧
       (supportScale S.J S.X n)⁻¹ ≤ (frequency S.J S.X n)^(3/4 : ℝ) :=
-  EulerNormalPacketParameters.secondary_frequency_guards S.J S.D (by have h := S.stage_large; omega)
+  secondary_frequency_guards S.J S.D (by have h := S.stage_large; omega)
     4 S.X K S.x_one n S.actual.initial_frequency hK (S.frequency_cost n)
     (S.normal_frequency n).one_le
 
-theorem initial_partial_sum (n : ℕ) :
+theorem initial_partial_sum n :
     ∑ i ∈ range n, initialIncrement S.J S.X i ≤ 2*S.δ := finite_sum_le S.initial_series n
 
-theorem pressure_partial_sum (n : ℕ) :
+theorem pressure_partial_sum n :
     ∑ i ∈ range n, pressureIncrement S.J S.X i ≤ 3*S.δ := finite_sum_le S.pressure_series n
 
-theorem activation_small {n : ℕ} (hn : n ≠ 0) :
+theorem activation_small {n} (hn : n ≠ 0) :
     frameConstant*(1+olderShear S.J S.X n)+priorError S.J S.D S.X n ≤
       activationMargin*previousShear S.J S.X n := by
   cases n with
@@ -125,7 +121,7 @@ theorem activation_small {n : ℕ} (hn : n ≠ 0) :
       (S.activation_series.weaken S.delta_activation) (priorError S.J S.D S.X (n+1))
       (S.priorError_one (n+1)) n
 
-theorem localized_guard (T K Be Bc : ℝ) (hT : 0 ≤ T) (hK : 0 ≤ K)
+theorem localized_guard T K Be Bc (hT : 0 ≤ T) (hK : 0 ≤ K)
     (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
     (hKcap : K ≤ initialCoefficientCost+1) (hBecap : Be ≤ initialCoefficientCost+1)
     (hBccap : Bc ≤ gradientConstant*S.X^1000+2) (hTcap : T ≤ baseHorizon S.J S.X) :

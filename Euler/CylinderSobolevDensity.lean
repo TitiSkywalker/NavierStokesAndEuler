@@ -32,31 +32,30 @@ def sobolevMollifier (q n : ℕ) : SobolevSpace period q →L[ℝ] SobolevSpace 
 
 /-- Every derivative coordinate is mollified by the same actual convolution. -/
 @[simp]
-theorem sobolevMollifier_apply {q : ℕ} (n : ℕ) (u : SobolevSpace period q) (w : SobolevWord q) :
+theorem sobolevMollifier_apply {q} n u w :
     (sobolevMollifier period q n u).val w = mollify period n (u.val w) := rfl
 
 /-- The smooth convolution is contractive in every complete Sobolev norm. -/
-theorem sobolevMollifier_bound {q : ℕ} (n : ℕ) (u : SobolevSpace period q) :
-    ‖sobolevMollifier period q n u‖ ≤ ‖u‖ := by
-  exact (liftOperator_bound period (mollifierOperator period n) _ u).trans
+theorem sobolevMollifier_bound {q} n u :
+    ‖sobolevMollifier period q n u‖ ≤ ‖u‖ := (liftOperator_bound period (mollifierOperator period n) _ u).trans
     ((mul_le_mul_of_nonneg_right (mollifierOperator_norm_le period n) (norm_nonneg u)).trans_eq (one_mul _))
 
 /-- The same genuine smooth convolutions converge in the complete Sobolev topology. -/
-theorem sobolevMollifier_tendsto {q : ℕ} (u : SobolevSpace period q) :
-    Filter.Tendsto (fun n => sobolevMollifier period q n u) Filter.atTop (𝓝 u) := by
+theorem sobolevMollifier_tendsto {q} u :
+    Filter.Tendsto (sobolevMollifier period q · u) Filter.atTop (𝓝 u) := by
   rw [tendsto_subtype_rng]
-  apply tendsto_pi_nhds.mpr
+  apply tendsto_pi_nhds.2
   intro w
   exact mollify_tendsto period (u.val w)
 
 /-- Every Sobolev mollification has the concrete smooth convolution as an almost-everywhere representative. -/
-theorem sobolevMollifier_representative {q : ℕ} (n : ℕ) (u : SobolevSpace period q) :
+theorem sobolevMollifier_representative {q} n u :
     (value period (sobolevMollifier period q n u) : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       smoothMollifier period n (value period u) :=
   mollify_ae_smoothMollifier period n (value period u)
 
 /-- The smooth representative of a Sobolev mollifier has exactly the expected classical derivative coordinates. -/
-theorem sobolevMollifier_word_ae {q k : ℕ} (hk : k ≤ q) (n : ℕ) (u : SobolevSpace period q)
+theorem sobolevMollifier_word_ae {q k} hk n u
     (w : Fin k → Fin 4) :
     (word period (sobolevMollifier period q n u) hk w : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       iteratedFieldDerivative period w (smoothMollifier period n (value period u)) := by

@@ -44,8 +44,7 @@ theorem step_bounds : timeWidth S.J S.X n/6 ≤ P.step ∧
     (previousShear_pos S.J S.x_pos n) (zero_lt_one.trans_le (S.sequence_one n))
     (zero_le_one.trans (S.sequence_one (n+1))) P.tilt_lower P.tilt_upper
 
-theorem step_pos : 0 < P.step :=
-  (div_pos (timeWidth_pos S.J S.j_one S.x_pos n) (by norm_num)).trans_le P.step_bounds.1
+theorem step_pos : 0 < P.step := by grind [div_pos, timeWidth_pos, S.j_one, S.x_pos, P.step_bounds]
 
 theorem time_lt_nextTime : P.time < P.nextTime := lt_add_of_pos_right _ P.step_pos
 
@@ -60,13 +59,7 @@ theorem time_lt_nextHorizon : P.time < P.nextHorizon :=
 theorem nextHorizon_pos : 0 < P.nextHorizon :=
   P.nextTime_pos.trans P.nextTime_lt_nextHorizon
 
-theorem nextHorizon_lt : P.nextHorizon < P.parent.T := by
-  have hstep := P.step_bounds.2
-  have hwidth := P.source_stage.next_width
-  have hpos := timeWidth_pos S.J S.j_one S.x_pos n
-  rw [P.horizon_eq]
-  dsimp only [nextHorizon,nextTime]
-  linarith only [hstep,hwidth,hpos]
+theorem nextHorizon_lt : P.nextHorizon < P.parent.T := by grind [P.horizon_eq, nextHorizon, nextTime, P.step_bounds, P.source_stage.next_width, timeWidth_pos, S.j_one, S.x_pos]
 
 theorem nextHorizon_le : P.nextHorizon ≤ P.parent.T := P.nextHorizon_lt.le
 
@@ -77,12 +70,7 @@ theorem nextHorizon_one : P.nextHorizon ≤ 1 := P.nextHorizon_le_base.trans S.t
 
 theorem nextTime_lower : baseHorizon S.J S.X/12 ≤ P.nextTime := by
   by_cases hn : n=0
-  · subst n
-    have ht := P.time_zero rfl
-    have hs := P.step_bounds.1
-    rw [baseHorizon_eq_timeWidth S.J S.x_pos]
-    dsimp only [nextTime]
-    linarith only [ht,hs]
+  · grind [baseHorizon_eq_timeWidth S.J S.x_pos, nextTime, baseHorizon_eq_timeWidth, S.x_pos, P.time_zero, P.step_bounds]
   · exact (P.time_lower hn).trans P.time_lt_nextTime.le
 
 theorem nextHorizon_common : baseHorizon S.J S.X/12 < P.nextHorizon :=
@@ -90,8 +78,7 @@ theorem nextHorizon_common : baseHorizon S.J S.X/12 < P.nextHorizon :=
 
 theorem physical_target_eq_nextTime :
     physicalTime P.time P.frame.a P.frame.epsilon
-      (scaleSequence S.J S.X (n+1)/P.frame.sigma)=P.nextTime := by
-  exact P.frame.target_on_scales S.J S.X (fun _ => P.frame.a) (fun _ => P.frame.sigma^2) n
+      (scaleSequence S.J S.X (n+1)/P.frame.sigma)=P.nextTime := P.frame.target_on_scales S.J S.X (fun _ => P.frame.a) (fun _ => P.frame.sigma^2) n
     P.coupling_pos.le (sq_nonneg _) rfl P.frame_shear
     (sqrt_sq P.sigma_nonneg).symm
 
@@ -132,20 +119,16 @@ theorem restrictedFrame_horizon :
     (sq_pos_of_pos P.sigma_pos) rfl P.frame_shear
     P.nextHorizon P.nextHorizon_pos P.nextHorizon_le P.time_nonneg rfl
 
-theorem restricted_strain_bound (t : Icc (0 : ℝ) P.restrictedParent.T) (x : Space) :
+theorem restricted_strain_bound t x :
     ‖P.restrictedParent.strain.field t x‖ ≤
       EulerPacketLowConstants.gradientConstant*previousShear S.J S.X n := by
-  rw [show P.restrictedParent.strain.field t x=P.parent.strain.field
-    (initialInclusion P.parent.T P.nextHorizon P.nextHorizon_le t) x from
-      P.parent.restrictTime_strain P.nextHorizon P.nextHorizon_pos P.nextHorizon_le t x]
+  simp only [show P.restrictedParent.strain.field t x=P.parent.strain.field (initialInclusion P.parent.T P.nextHorizon P.nextHorizon_le t) x from P.parent.restrictTime_strain P.nextHorizon P.nextHorizon_pos P.nextHorizon_le t x]
   exact P.strain_bound _ _
 
-theorem restricted_curvature_bound (t : Icc (0 : ℝ) P.restrictedParent.T) (x : Space) :
+theorem restricted_curvature_bound t x :
     ‖P.restrictedParent.curvature.field t x‖ ≤
       EulerPacketLowConstants.hessianConstant*previousShear S.J S.X n*olderShear S.J S.X n := by
-  rw [show P.restrictedParent.curvature.field t x=P.parent.curvature.field
-    (initialInclusion P.parent.T P.nextHorizon P.nextHorizon_le t) x from
-      P.parent.restrictTime_curvature P.nextHorizon P.nextHorizon_pos P.nextHorizon_le t x]
+  simp only [show P.restrictedParent.curvature.field t x=P.parent.curvature.field (initialInclusion P.parent.T P.nextHorizon P.nextHorizon_le t) x from P.parent.restrictTime_curvature P.nextHorizon P.nextHorizon_pos P.nextHorizon_le t x]
   exact P.curvature_bound _ _
 
 end EulerPacketInduction.Stage

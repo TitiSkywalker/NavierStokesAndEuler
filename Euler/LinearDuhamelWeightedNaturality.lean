@@ -30,22 +30,19 @@ variable {E F : Type*}
 include hL
 
 /-- Exact naturality of the actual normalized Duhamel solution. -/
-theorem weightedSolution_map (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
-    (f : C(Icc (0 : ℝ) T,E)) (a₀ : E) :
+theorem weightedSolution_map g hg
+    f a₀ :
     V.weightedSolution g hg (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) (L a₀) =
       L.compLeftContinuous ℝ (Icc (0 : ℝ) T) (U.weightedSolution g hg f a₀) := by
-  have hw : weight g (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) =
-      L.compLeftContinuous ℝ (Icc (0 : ℝ) T) (weight g f) := by
-    apply ContinuousMap.ext
-    intro t
-    exact (map_smul L (g t) (f t)).symm
-  have hn (p : C(Icc (0 : ℝ) T,E)) :
-      normalize g hg (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) p) =
-        L.compLeftContinuous ℝ (Icc (0 : ℝ) T) (normalize g hg p) := by
-    apply ContinuousMap.ext
-    intro t
-    exact (map_smul L ((g t)⁻¹) (p t)).symm
   unfold weightedSolution
-  rw [hw, U.solution_map V L hL, hn]
+  rw [(show weight g (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) =
+      L.compLeftContinuous ℝ (Icc (0 : ℝ) T) (weight g f) by
+      apply ContinuousMap.ext
+      intro t
+      exact (map_smul L (g t) (f t)).symm), U.solution_map V L hL, (fun p ↦ show normalize g hg (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) p) =
+        L.compLeftContinuous ℝ (Icc (0 : ℝ) T) (normalize g hg p) by
+      apply ContinuousMap.ext
+      intro t
+      exact (map_smul L ((g t)⁻¹) (p t)).symm)]
 
 end EulerLinearDuhamel.Evolution

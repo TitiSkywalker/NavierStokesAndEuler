@@ -20,6 +20,7 @@ public import Init.MetaTypes
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open EulerBaseEulerParent
 
 @[expose] public section
 
@@ -39,17 +40,17 @@ open scoped ContDiff BoundedContinuousFunction
 variable (P : ℝ) [Fact (0 < P)]
 
 def baseTime (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) : ℝ :=
-  EulerBaseEulerParent.horizon (amplitude P C R hC hR)
+  horizon (amplitude P C R hC hR)
     (outputVelocitySize P C R) (outputRadius R)
 
-theorem baseTime_pos (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
+theorem baseTime_pos C R hC hR :
     0 < baseTime P C R hC hR :=
-  EulerBaseEulerParent.horizon_pos _ _ _ (amplitude_pos P C R hC hR)
+  horizon_pos _ _ _ (amplitude_pos P C R hC hR)
     (outputVelocitySize_nonneg P C R hC hR) (outputRadius_pos R hR).le
 
-theorem baseTime_le (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
+theorem baseTime_le C R hC hR :
     baseTime P C R hC hR ≤ amplitude P C R hC hR :=
-  EulerBaseEulerParent.horizon_le _ _ _
+  horizon_le _ _ _
 
 def baseInclusion (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
     C(Icc (0 : ℝ) (baseTime P C R hC hR), Icc (0 : ℝ) (amplitude P C R hC hR)) :=
@@ -71,27 +72,25 @@ def baseLabelConstant (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) : ℝ :=
 variable (u : SmoothL2Field Space) (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R)
   (hu : u.HasJetBound C R) (hdiv : ∀ x, divergence u.field x=0)
 
-def baseInput : EulerBaseEulerParent.Input :=
-  EulerBaseEulerParent.ofInterval (amplitude P C R hC hR) (amplitude_pos P C R hC hR)
+def baseInput : Input :=
+  ofInterval (amplitude P C R hC hR) (amplitude_pos P C R hC hR)
     (velocityCoefficient P u C R hC hR hu hdiv)
     (derivativeCoefficient P u C R hC hR hu hdiv)
     (coefficient_time P u C R hC hR hu hdiv)
     (fun t x => by
-      have he : ((velocityCoefficient P u C R hC hR hu hdiv).field t : Space → Space)=
-          fun y => localVelocity P u C R hC hR hu hdiv (t,y) :=
-        funext (velocityCoefficient_apply P u C R hC hR hu hdiv t)
-      rw [he]
+      rw [(funext (velocityCoefficient_apply P u C R hC hR hu hdiv t) : ((velocityCoefficient P u C R hC hR hu hdiv).field t : Space → Space)=
+          fun y => localVelocity P u C R hC hR hu hdiv (t,y))]
       exact localVelocity_divergence P u C R hC hR hu hdiv t x)
     (outputVelocitySize P C R) (outputRadius R)
     (outputVelocitySize_nonneg P C R hC hR) (outputRadius_pos R hR)
     (velocityCoefficient_bound P u C R hC hR hu hdiv)
 
-theorem baseInput_field (t : Icc (0 : ℝ) (baseTime P C R hC hR)) (x : Space) :
+theorem baseInput_field (t : Icc (0 : ℝ) (baseTime P C R hC hR)) x :
     (baseInput P u C R hC hR hu hdiv).field.field t x=
       localVelocity P u C R hC hR hu hdiv (t,x) :=
   velocityCoefficient_apply P u C R hC hR hu hdiv (baseInclusion P C R hC hR t) x
 
-def baseL2Data : EulerBaseEulerParent.L2Data (baseInput P u C R hC hR hu hdiv) where
+def baseL2Data : L2Data (baseInput P u C R hC hR hu hdiv) where
   velocity t := localField P u C R hC hR hu hdiv (baseInclusion P C R hC hR t)
   derivative t := localDerivativeField P u C R hC hR hu hdiv (baseInclusion P C R hC hR t)
   velocity_match t x :=
@@ -121,7 +120,7 @@ def baseLabelData : LabelData (baseParent P u C R hC hR hu hdiv ell hell hell1) 
 def baseInverse : ParticleInverse (baseParent P u C R hC hR hu hdiv ell hell hell1) :=
   (baseInput P u C R hC hR hu hdiv).particleInverse ell hell hell1
 
-theorem baseParent_velocity_match (t : Icc (0 : ℝ) (baseTime P C R hC hR)) (x : Space) :
+theorem baseParent_velocity_match (t : Icc (0 : ℝ) (baseTime P C R hC hR)) x :
     (baseParent P u C R hC hR hu hdiv ell hell hell1).velocity.field t x=
       localVelocity P u C R hC hR hu hdiv
         (t,(baseParent P u C R hC hR hu hdiv ell hell hell1).position t x) := by
@@ -148,16 +147,15 @@ def baseEvolution : Evolution (baseParent P u C R hC hR hu hdiv ell hell hell1) 
     ⟨ht.1,ht.2.trans_le (baseTime_le P C R hC hR)⟩ x
   divergence_zero t _ x := localVelocity_divergence P u C R hC hR hu hdiv t x
 
-theorem baseParent_initial_velocity (x : Space) :
+theorem baseParent_initial_velocity x :
     (baseParent P u C R hC hR hu hdiv ell hell hell1).velocity.field
       ⟨0,le_rfl,(baseTime_pos P C R hC hR).le⟩ x=u.field x := by
   have h := baseParent_velocity_match P u C R hC hR hu hdiv ell hell hell1
     ⟨0,le_rfl,(baseTime_pos P C R hC hR).le⟩ x
-  have hz : (baseParent P u C R hC hR hu hdiv ell hell hell1).position
-      ⟨0,le_rfl,(baseTime_pos P C R hC hR).le⟩ x=x := by
-    change x+(baseParent P u C R hC hR hu hdiv ell hell hell1).displacement.field _ x=x
-    rw [(baseParent P u C R hC hR hu hdiv ell hell hell1).initial,add_zero]
-  erw [hz,localVelocity_initial] at h
+  erw [(show (baseParent P u C R hC hR hu hdiv ell hell hell1).position
+      ⟨0,le_rfl,(baseTime_pos P C R hC hR).le⟩ x=x by
+      change x+(baseParent P u C R hC hR hu hdiv ell hell hell1).displacement.field _ x=x
+      rw [(baseParent P u C R hC hR hu hdiv ell hell hell1).initial,add_zero]),localVelocity_initial] at h
   exact h
 
 theorem baseOddData (hodd : ∀ x, u.field (-x)= -u.field x) :

@@ -40,12 +40,10 @@ def meanOperator (J : V →L[ℝ] W) (R : V →L[ℝ] X)
   dirichletOperator J H + R.adjoint.comp (C.comp R)
 
 /-- The constructed operator has exactly the intended bilinear form. -/
-theorem meanOperator_inner (J : V →L[ℝ] W) (R : V →L[ℝ] X)
+theorem meanOperator_inner J R
     (H : W →L[ℝ] W) (C : X →L[ℝ] X) (u v : V) :
     ⟪meanOperator J R H C u, v⟫_ℝ =
-      ⟪u, v⟫_ℝ-⟪H (J u), J v⟫_ℝ+⟪C (R u), R v⟫_ℝ := by
-  simp only [meanOperator, add_apply, inner_add_left, comp_apply,
-    adjoint_inner_left, dirichletOperator_inner]
+      ⟪u, v⟫_ℝ-⟪H (J u), J v⟫_ℝ+⟪C (R u), R v⟫_ℝ := by simp [meanOperator, add_apply, inner_add_left, comp_apply, adjoint_inner_left, dirichletOperator_inner]
 
 variable (J : V →L[ℝ] W) (R : V →L[ℝ] X)
   (H : W →L[ℝ] W) (C : X →L[ℝ] X)
@@ -58,13 +56,10 @@ variable (J : V →L[ℝ] W) (R : V →L[ℝ] X)
 
 include hK hB hJ hR hH hC hsmall in
 /-- The source's two time estimates and coefficient bounds prove coercivity. -/
-theorem meanOperator_coercive (u : V) :
+theorem meanOperator_coercive u :
     (1/2 : ℝ)*‖u‖^2 ≤ ⟪meanOperator J R H C u, u⟫_ℝ := by
   rw [meanOperator_inner, real_inner_self_eq_norm_sq]
-  have hj := mul_le_mul_of_nonneg_left (hJ u) hK
-  have hr := mul_le_mul_of_nonneg_left (hR u) hB
-  have hs := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖u‖)
-  linarith only [hH (J u), hC u, hj, hr, hs]
+  linarith only [hH (J u), hC u, (mul_le_mul_of_nonneg_left (hJ u) hK), (mul_le_mul_of_nonneg_left (hR u) hB), (mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖u‖))]
 
 /-- The forcing-to-derivative map constructed from the coercive mean form. -/
 def meanSolver : W →L[ℝ] V :=
@@ -72,10 +67,10 @@ def meanSolver : W →L[ℝ] V :=
     (meanOperator_coercive J R H C P Q K B hK hB hJ hR hH hC hsmall)).comp (-J.adjoint)
 
 /-- The actual weak equation follows from the constructed inverse. -/
-theorem meanSolver_weak (f : W) (v : V) :
+theorem meanSolver_weak f v :
     let u := meanSolver J R H C P Q K B hK hB hJ hR hH hC hsmall f
     ⟪u, v⟫_ℝ-⟪H (J u), J v⟫_ℝ+⟪C (R u), R v⟫_ℝ = -⟪f, J v⟫_ℝ := by
-  dsimp only
+  dsimp
   rw [← meanOperator_inner]
   change ⟪meanOperator J R H C
     (coerciveInverse (meanOperator J R H C) (1/2) (by norm_num)

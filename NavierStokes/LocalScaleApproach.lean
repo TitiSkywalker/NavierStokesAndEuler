@@ -36,9 +36,7 @@ open scoped Topology
 def approachMajorant (h X q : ℝ) : ℝ :=
   q + Real.sqrt (2 * X * q + q ^ (1 - 2 * h))
 
-@[simp] theorem approachMajorant_zero {h : ℝ} (hh1 : h < 1 / 2) (X : ℝ) :
-    approachMajorant h X 0 = 0 := by
-  have hexp : 1 - 2 * h ≠ 0 := by linarith
-  simp [approachMajorant, Real.zero_rpow hexp]
+@[simp] theorem approachMajorant_zero {h} (hh1 : h < 1 / 2) X :
+    approachMajorant h X 0 = 0 := by grind [approachMajorant, Real.zero_rpow]
 
 end NavierStokes.LocalScaleApproach

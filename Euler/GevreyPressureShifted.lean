@@ -45,10 +45,10 @@ def shiftedPressureNorm {s : ℕ} (N : ℕ) (ρ : ℝ) (p : SobolevSpace period 
   ∑ n ∈ Finset.range (N+1), ((n+1 : ℕ) : ℝ)*weight ρ (n+1)*blockNorm period (toJet period p) 6 n
 
 /-- Continuity on the genuine Sobolev domain of the shifted pressure norm. -/
-theorem continuous_shiftedPressureNorm {s : ℕ} (N : ℕ) (hN : N+6 ≤ s) (ρ : ℝ) :
+theorem continuous_shiftedPressureNorm {s} N (hN : N+6 ≤ s) ρ :
     Continuous (shiftedPressureNorm period (s := s) N ρ) := by
   apply continuous_finsetSum
   intro n hn
-  exact (continuous_blockNorm period (by have := Finset.mem_range.mp hn; omega : n+6 ≤ s)).const_mul _
+  exact (continuous_blockNorm period (by have := Finset.mem_range.1 hn; omega : n+6 ≤ s)).const_mul _
 
 end EulerGevreyPressureTransport

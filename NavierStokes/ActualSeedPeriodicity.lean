@@ -42,22 +42,20 @@ unchanged. This is definitionally the shift used by the seed continuation. -/
 noncomputable def pointDeck (k : TorusInverse.Frequency) : Point :=
   (ActualPrimaryCoherence.chartDeck k).1
 
-theorem zeroSlice_add_deck (k : TorusInverse.Frequency) (x : Point) :
-    (x + pointDeck k, (0 : ℝ)) = (x, 0) + ActualPrimaryCoherence.chartDeck k := by
-  simp [pointDeck, ActualPrimaryCoherence.chartDeck]
+theorem zeroSlice_add_deck k x :
+    (x + pointDeck k, (0 : ℝ)) = (x, 0) + ActualPrimaryCoherence.chartDeck k := by aesop
 
-theorem conjugatePair_periodic {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → ℂ) (w : E)
-    (hf : ∀ x, f (x + w) = f x) (j : ℤ) (x : E) :
+theorem conjugatePair_periodic {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    f w
+    (hf : ∀ x, f (x + w) = f x) j (x : E) :
     ErrorHarmonics.conjugatePair 1 f j (x + w) =
-      ErrorHarmonics.conjugatePair 1 f j x := by
-  simp only [SignedWaveUpdate.conjugatePair_apply, hf]
+      ErrorHarmonics.conjugatePair 1 f j x := by grind [SignedWaveUpdate.conjugatePair_apply]
 
 /-- Every harmonic coefficient of the actual exact-curl seed velocity is
 periodic, including the conjugate mode. -/
-theorem primary_velocity_periodic (l : ActualInitialization.Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (i : Fin 3) (j : ℤ)
-    (k : TorusInverse.Frequency) (x : Point) :
+theorem primary_velocity_periodic (l : ActualInitialization.Index B N0) n
+    (hn : ActualWaveRegularityData.Ordered l n) i j
+    k (x : Point) :
     (ActualInitialization.primaryBlock l).velocity n i j (x + pointDeck k) =
       (ActualInitialization.primaryBlock l).velocity n i j x := by
   change ErrorHarmonics.conjugatePair 1
@@ -65,15 +63,15 @@ theorem primary_velocity_periodic (l : ActualInitialization.Index B N0) (n : ℕ
       j (x + pointDeck k) = _
   apply conjugatePair_periodic
   intro y
-  simpa only [ActualInitialization.primaryPiece, ← zeroSlice_add_deck] using
+  simpa [ActualInitialization.primaryPiece, ← zeroSlice_add_deck] using
     congrFun (ActualPrimaryCoherence.piece_exactAmplitude_periodic
       ActualPrimary.standardRegion l.2 l.1 n hn k (y, 0)) i
 
 /-- The pressure coefficient contains the actual cutoff and the same
 conjugate-pair normalization as the seed. -/
-theorem primary_pressure_periodic (l : ActualInitialization.Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (j : ℤ)
-    (k : TorusInverse.Frequency) (x : Point) :
+theorem primary_pressure_periodic (l : ActualInitialization.Index B N0) n
+    (hn : ActualWaveRegularityData.Ordered l n) j
+    k (x : Point) :
     (ActualInitialization.primaryBlock l).pressure n j (x + pointDeck k) =
       (ActualInitialization.primaryBlock l).pressure n j x := by
   change ErrorHarmonics.conjugatePair 1
@@ -83,17 +81,15 @@ theorem primary_pressure_periodic (l : ActualInitialization.Index B N0) (n : ℕ
   intro y
   change (ActualPrimary.chartCutoff l.2 l.1 n (y + pointDeck k, 0) : ℂ) *
       (ActualPrimary.chartCoefficients l.2 l.1).pressure n (y + pointDeck k, 0) = _
-  have hcut := ActualPrimaryCoherence.chart_cutoff_periodic l.2 l.1 n hn k (y, 0)
-  have hp := ActualPrimaryCoherence.chart_pressure_periodic l.2 l.1 n hn k (y, 0)
-  have he := congrArg₂ (fun (a : ℝ) (b : ℂ) => (a : ℂ) * b) hcut hp
-  simp only [← zeroSlice_add_deck] at he
+  have he := congrArg₂ (fun (a : ℝ) b => (a : ℂ) * b) (ActualPrimaryCoherence.chart_cutoff_periodic l.2 l.1 n hn k (y, 0)) (ActualPrimaryCoherence.chart_pressure_periodic l.2 l.1 n hn k (y, 0))
+  simp [← zeroSlice_add_deck] at he
   exact he
 
 /-- The Gaussian error is kept as its differentiated cutoff coefficient.
 Its invariance follows by translating that derivative, not by deleting it. -/
-theorem gaussian_velocity_periodic (l : ActualInitialization.Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (i : Fin 3) (j : ℤ)
-    (k : TorusInverse.Frequency) (x : Point) :
+theorem gaussian_velocity_periodic (l : ActualInitialization.Index B N0) n
+    (hn : ActualWaveRegularityData.Ordered l n) i j
+    k (x : Point) :
     (ActualInitialization.gaussianBlock l).velocity n i j (x + pointDeck k) =
       (ActualInitialization.gaussianBlock l).velocity n i j x := by
   change ErrorHarmonics.conjugatePair 1
@@ -110,14 +106,14 @@ theorem gaussian_velocity_periodic (l : ActualInitialization.Index B N0) (n : �
         (z + ActualPrimaryCoherence.chartDeck k) =
       (ActualInitialization.primaryPiece l).directions.fastField n z from fun _ => rfl) (y, 0)
   have ha := ActualPrimaryCoherence.chart_amplitude_periodic l.2 l.1 n hn k (y, 0)
-  simp only [← zeroSlice_add_deck] at hd ha
+  simp [← zeroSlice_add_deck] at hd ha
   change ((along ((ActualInitialization.primaryPiece l).directions.fastField n)
       (ActualPrimary.chartCutoff l.2 l.1 n) (y + pointDeck k, 0) •
       (ActualPrimary.chartCoefficients l.2 l.1).amplitude n (y + pointDeck k, 0) +
         (1 - ActualPrimary.chartCutoff l.2 l.1 n (y + pointDeck k, 0)) •
           (0 : ComplexVector)) i) = _
   rw [hd, ha]
-  simp only [LinearWaveBounds.excludedSlotError, Pi.zero_apply, smul_zero]
+  simp [LinearWaveBounds.excludedSlotError, Pi.zero_apply, smul_zero]
   rfl
 
 end NavierStokes.ActualSeedPeriodicity

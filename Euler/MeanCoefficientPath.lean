@@ -100,18 +100,6 @@ def pathDerivativeBundling : C(K, Space →ᵇ (Space →L[ℝ] V)) →L[ℝ]
     change ‖pathDerivativeMap A‖ ≤ 1 * ‖A‖
     simpa only [one_mul] using pathDerivativeMap_norm_le A)
 
-theorem translateCoefficientPath_taylor (A : C(K, Space →ᵇ V))
-    (DA : C(K, Space →ᵇ (Space →L[ℝ] V)))
-    (hA : ∀ t, ContDiff ℝ ∞ (A t : Space → V))
-    (hDA : ∀ t x, DA t x = fderiv ℝ (A t : Space → V) x)
-    (M : ℝ) (hM : 0 ≤ M)
-    (h₂ : ∀ t x, ‖fderiv ℝ (fderiv ℝ (A t : Space → V)) x‖ ≤ M) (a b : Space) :
-    ‖translateCoefficientPath A b - translateCoefficientPath A a -
-      pathDerivativeMap (translateCoefficientPath DA a) (b-a)‖ ≤ M * ‖b-a‖^2 := by
-  apply (ContinuousMap.norm_le _ (mul_nonneg hM (sq_nonneg _))).2
-  intro t
-  exact translated_taylor_bound (A t) (DA t) (hA t) (hDA t) M hM (h₂ t) a b
-
 /-- Actual spatial differentiation holds in the uniform time-path norm. -/
 theorem translateCoefficientPath_hasFDerivAt (A : C(K, Space →ᵇ V))
     (DA : C(K, Space →ᵇ (Space →L[ℝ] V)))
@@ -121,14 +109,23 @@ theorem translateCoefficientPath_hasFDerivAt (A : C(K, Space →ᵇ V))
     (h₂ : ∀ t x, ‖fderiv ℝ (fderiv ℝ (A t : Space → V)) x‖ ≤ M) (a : Space) :
     HasFDerivAt (translateCoefficientPath A)
       (pathDerivativeMap (translateCoefficientPath DA a)) a := by
-  apply hasFDerivAt_iff_tendsto.mpr
-  apply squeeze_zero (fun b => mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (norm_nonneg _))
+  apply hasFDerivAt_iff_tendsto.2
+  apply squeeze_zero (fun b => mul_nonneg (inv_nonneg.2 (norm_nonneg _)) (norm_nonneg _))
     (g := fun b : Space => M * ‖b-a‖)
   · intro b
     calc
       _ ≤ ‖b-a‖⁻¹ * (M * ‖b-a‖^2) := mul_le_mul_of_nonneg_left
-        (translateCoefficientPath_taylor A DA hA hDA M hM h₂ a b)
-          (inv_nonneg.mpr (norm_nonneg _))
+        ((fun (A : C(K, Space →ᵇ V))
+      (DA : C(K, Space →ᵇ (Space →L[ℝ] V)))
+      (hA : ∀ t, ContDiff ℝ ∞ (A t : Space → V))
+      (hDA : ∀ t x, DA t x = fderiv ℝ (A t : Space → V) x)
+      (M : ℝ) (hM : 0 ≤ M)
+      (h₂ : ∀ t x, ‖fderiv ℝ (fderiv ℝ (A t : Space → V)) x‖ ≤ M) (a b : Space) ↦ show ‖translateCoefficientPath A b - translateCoefficientPath A a -
+        pathDerivativeMap (translateCoefficientPath DA a) (b-a)‖ ≤ M * ‖b-a‖^2 by
+            apply (ContinuousMap.norm_le _ (mul_nonneg hM (sq_nonneg _))).2
+            intro t
+            exact translated_taylor_bound (A t) (DA t) (hA t) (hDA t) M hM (h₂ t) a b) A DA hA hDA M hM h₂ a b)
+          (inv_nonneg.2 (norm_nonneg _))
       _ = M * ‖b-a‖ := by
         by_cases h : ‖b-a‖ = 0
         · simp only [h, inv_zero, zero_mul, mul_zero]

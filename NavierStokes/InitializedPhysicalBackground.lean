@@ -51,28 +51,25 @@ noncomputable def initialLoss (h waveAlpha waveShift potentialAlpha directAlpha 
     (max (seedPotentialLoss h waveAlpha waveShift potentialAlpha (m + 1))
       (seedDirectLoss h directAlpha m))
 
-theorem endpoint_sublevel {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+theorem endpoint_sublevel {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2)
     (hqbig : 0 < qbig) :
     ∀ᶠ w in ActualBaseVelocityBounds.endpoint,
       w ∈ CutStageEstimates.physicalSublevel h qbig := by
-  have ht := AnnularEndpoint.physicalQ_tendsto_zero hh hh1 (x := (0 : Space)) rfl
   filter_upwards [ActualBaseVelocityBounds.endpoint_past,
-    ht.eventually (gt_mem_nhds hqbig)] with w hw hqw
+    (AnnularEndpoint.physicalQ_tendsto_zero hh hh1 (x := (0 : Space)) rfl).eventually (gt_mem_nhds hqbig)] with w hw hqw
   exact ⟨hw, hqw⟩
 
-theorem spatialCurl_add_on {U : Set SpaceTime} (hU : IsOpen U)
+theorem spatialCurl_add_on {U} (hU : IsOpen U)
     {A B : VelocityField} (hA : ContDiffOn ℝ ∞ A U) (hB : ContDiffOn ℝ ∞ B U) :
     EqOn (SpatialCurl.spatialCurl (fun w => A w + B w))
       (fun w => SpatialCurl.spatialCurl A w + SpatialCurl.spatialCurl B w) U := by
   intro w hw
-  have ha := ResidualStability.spatialSlice_differentiable hU hA hw
-  have hb := ResidualStability.spatialSlice_differentiable hU hB hw
   change SpatialCurl.curlLinear
     (fderiv ℝ (fun y => A (w.1, y) + B (w.1, y)) w.2) = _
-  rw [fderiv_fun_add ha hb, map_add]
+  simp only [fderiv_fun_add (ResidualStability.spatialSlice_differentiable hU hA hw) (ResidualStability.spatialSlice_differentiable hU hB hw), map_add]
   rfl
 
-theorem spatialCurl_smoothOn {U : Set SpaceTime} (hU : IsOpen U)
+theorem spatialCurl_smoothOn {U} (hU : IsOpen U)
     {A : VelocityField} (hA : ContDiffOn ℝ ∞ A U) :
     ContDiffOn ℝ ∞ (SpatialCurl.spatialCurl A) U := by
   intro w hw

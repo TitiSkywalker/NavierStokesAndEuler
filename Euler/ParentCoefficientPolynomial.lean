@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open EulerPacketParentNormalBudget
 
 @[expose] public section
 
@@ -31,11 +32,11 @@ open EulerPacketParentLabelBounds EulerPacketParentMeanCoercivity
 def radiusCeiling (K : ℝ) : ℝ := 1024+4*K
 def curvatureCeiling (K : ℝ) : ℝ := 27*(frameAmplitude K)^2*gradientAmplitude K
 def normalAmplitude (K : ℝ) : ℝ :=
-  EulerPacketParentNormalBudget.amplitude (frameAmplitude K) (gradientAmplitude K)
+  amplitude (frameAmplitude K) (gradientAmplitude K)
 def normalInverse (K : ℝ) : ℝ :=
-  EulerPacketParentNormalBudget.inverseRadius (radiusCeiling K) (frameAmplitude K) (gradientAmplitude K)
+  inverseRadius (radiusCeiling K) (frameAmplitude K) (gradientAmplitude K)
 def normalRadius (K : ℝ) : ℝ :=
-  EulerPacketParentNormalBudget.radius (radiusCeiling K) (frameAmplitude K) (gradientAmplitude K)
+  radius (radiusCeiling K) (frameAmplitude K) (gradientAmplitude K)
 def transverseInverse (K : ℝ) : ℝ :=
   EulerPacketParentTransverseCosts.inverseRadius (radiusCeiling K) (frameAmplitude K)
 def leafEnvelope (K : ℝ) : ℝ :=
@@ -58,26 +59,15 @@ def leafPolynomial : Polynomial ℝ :=
   let V := 1+(2*C^2*F^2*G+C*G)+C*F
   1+R+G+F+H+A+I+N+C+J+2*V^2
 
-theorem leafPolynomial_eval (K : ℝ) : leafPolynomial.eval K=leafEnvelope K := by
-  simp only [leafPolynomial,leafEnvelope,radiusCeiling,gradientAmplitude,frameAmplitude,
-    curvatureCeiling,normalAmplitude,normalInverse,normalRadius,transverseInverse,
-    EulerPacketParentNormalBudget.amplitude,EulerPacketParentNormalBudget.inverseRadius,
-    EulerPacketParentNormalBudget.radius,EulerPacketParentTransverseCosts.inverseRadius,
-    gramInverseEnvelope,inverseEnvelope,transportEnvelope,
-    Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
-    Polynomial.eval_one,Polynomial.eval_X,Polynomial.eval_C]
+theorem leafPolynomial_eval K : leafPolynomial.eval K=leafEnvelope K := by simp [leafPolynomial, leafEnvelope, radiusCeiling, gradientAmplitude, frameAmplitude, curvatureCeiling, normalAmplitude, normalInverse, normalRadius, transverseInverse, amplitude, inverseRadius, radius, EulerPacketParentTransverseCosts.inverseRadius, gramInverseEnvelope, inverseEnvelope, transportEnvelope, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_ofNat, Polynomial.eval_one, Polynomial.eval_X, Polynomial.eval_C]
 
-theorem radiusCeiling_le (K : ℝ) (hK : 0 ≤ K) : coefficientRadius K ≤ radiusCeiling K := by
-  unfold coefficientRadius radiusCeiling
-  exact max_le (by linarith) (by linarith)
-
-theorem leaf_bounds (K : ℝ) (hK : 0 ≤ K) :
+theorem leaf_bounds K (hK : 0 ≤ K) :
     1 ≤ leafEnvelope K ∧ coefficientRadius K ≤ leafEnvelope K ∧
     gradientAmplitude K ≤ leafEnvelope K ∧ frameAmplitude K ≤ leafEnvelope K ∧
     curvatureCeiling K ≤ leafEnvelope K ∧ normalAmplitude K ≤ leafEnvelope K ∧
-    EulerPacketParentNormalBudget.inverseRadius (coefficientRadius K) (frameAmplitude K)
+    inverseRadius (coefficientRadius K) (frameAmplitude K)
       (gradientAmplitude K) ≤ leafEnvelope K ∧
-    EulerPacketParentNormalBudget.radius (coefficientRadius K) (frameAmplitude K)
+    radius (coefficientRadius K) (frameAmplitude K)
       (gradientAmplitude K) ≤ leafEnvelope K ∧
     gramInverseEnvelope (frameAmplitude K) ≤ leafEnvelope K ∧
     EulerPacketParentTransverseCosts.inverseRadius (coefficientRadius K) (frameAmplitude K) ≤ leafEnvelope K ∧
@@ -86,21 +76,23 @@ theorem leaf_bounds (K : ℝ) (hK : 0 ≤ K) :
   have hF := frameAmplitude_nonneg K
   have hR : 0 ≤ radiusCeiling K := by unfold radiusCeiling; positivity
   have hH : 0 ≤ curvatureCeiling K := by unfold curvatureCeiling; positivity
-  have hA : 0 ≤ normalAmplitude K := EulerPacketParentNormalBudget.amplitude_nonneg _ _ hG
-  have hI : 0 ≤ normalInverse K := EulerPacketParentNormalBudget.inverseRadius_nonneg _ _ _ hR
-  have hN : 0 ≤ normalRadius K := EulerPacketParentNormalBudget.radius_nonneg _ _ _ hR
+  have hA : 0 ≤ normalAmplitude K := amplitude_nonneg _ _ hG
+  have hI : 0 ≤ normalInverse K := inverseRadius_nonneg _ _ _ hR
+  have hN : 0 ≤ normalRadius K := radius_nonneg _ _ _ hR
   have hC : 0 ≤ gramInverseEnvelope (frameAmplitude K) := by unfold gramInverseEnvelope; positivity
   have hJ : 0 ≤ transverseInverse K := EulerPacketParentTransverseCosts.inverseRadius_nonneg _ _ hR
   have hV := inverseEnvelope_nonneg (frameAmplitude K) (gradientAmplitude K)
-  have hr := radiusCeiling_le K hK
-  have hi : EulerPacketParentNormalBudget.inverseRadius (coefficientRadius K)
+  have hr := (show coefficientRadius K ≤ radiusCeiling K by
+      unfold coefficientRadius radiusCeiling
+      exact max_le (by linarith) (by linarith))
+  have hi : inverseRadius (coefficientRadius K)
       (frameAmplitude K) (gradientAmplitude K) ≤ normalInverse K := by
-    unfold normalInverse EulerPacketParentNormalBudget.inverseRadius
+    unfold normalInverse inverseRadius
     gcongr
-  have hn : EulerPacketParentNormalBudget.radius (coefficientRadius K)
+  have hn : radius (coefficientRadius K)
       (frameAmplitude K) (gradientAmplitude K) ≤ normalRadius K := by
-    unfold normalRadius EulerPacketParentNormalBudget.radius
-    change 16*(coefficientRadius K+4*EulerPacketParentNormalBudget.inverseRadius
+    unfold normalRadius radius
+    change 16*(coefficientRadius K+4*inverseRadius
       (coefficientRadius K) (frameAmplitude K) (gradientAmplitude K)+1) ≤
       16*(radiusCeiling K+4*normalInverse K+1)
     linarith
@@ -113,14 +105,13 @@ theorem leaf_bounds (K : ℝ) (hK : 0 ≤ K) :
 
 open EulerSmoothLimit EulerPacketPiola
 
-theorem frameLower_inv_le {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
-    (D : EulerTransversePacketProvider.Data U) (K : ℝ) (hK : 0 ≤ K)
+theorem frameLower_inv_le {U} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
+    (D : EulerTransversePacketProvider.Data U) K (hK : 0 ≤ K)
     (hdet : ∀ t x, (operatorMatrix (D.F.field t x)).det=1)
     (hF : ∀ t x, ‖D.F.field t x‖ ≤ frameAmplitude K) :
     D.frameLower⁻¹ ≤ leafEnvelope K := by
-  have hi : D.frameLower⁻¹ ≤ gramInverseEnvelope (frameAmplitude K) := by
-    simpa only [gramInverseEnvelope,add_comm] using
-      D.frameLower_inv_le_of_frame (frameAmplitude K) (frameAmplitude_nonneg K) hdet hF
-  exact hi.trans (leaf_bounds K hK).2.2.2.2.2.2.2.2.1
+  exact (show D.frameLower⁻¹ ≤ gramInverseEnvelope (frameAmplitude K) by
+      simpa [gramInverseEnvelope,add_comm] using
+        D.frameLower_inv_le_of_frame (frameAmplitude K) (frameAmplitude_nonneg K) hdet hF).trans (leaf_bounds K hK).2.2.2.2.2.2.2.2.1
 
 end EulerParentCoefficientPolynomial

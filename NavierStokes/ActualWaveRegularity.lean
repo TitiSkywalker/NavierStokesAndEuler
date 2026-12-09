@@ -24,6 +24,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
+open Complex
 
 @[expose] public section
 
@@ -99,7 +100,7 @@ namespace TranslationOn
 variable {E F G : Type} {Ω : Set D} {z : D} {f : D → E} {g : D → F}
 
 omit [NormedSpace ℝ D] in
-theorem const (c : E) : TranslationOn Ω z (fun _ : D => c) := fun _ _ => rfl
+theorem const (c : E) : TranslationOn Ω z (fun _ => c) := fun _ _ => rfl
 
 omit [NormedSpace ℝ D] in
 theorem map (hf : TranslationOn Ω z f) (T : E → F) :
@@ -113,52 +114,39 @@ theorem map₂ (hf : TranslationOn Ω z f) (hg : TranslationOn Ω z g) (T : E �
 
 omit [NormedSpace ℝ D] in
 theorem component {ι : Type} {F : ι → Type} {f : D → ∀ i, F i}
-    (hf : TranslationOn Ω z f) (i : ι) : TranslationOn Ω z (fun x => f x i) :=
-  hf.map (fun v => v i)
+    (hf : TranslationOn Ω z f) i : TranslationOn Ω z (f · i) :=
+  hf.map (· i)
 
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 theorem fderiv (hf : TranslationOn Ω z f) (hΩ : IsOpen Ω) :
     TranslationOn Ω z (fderiv ℝ f) := by
   intro x hx
-  have he : (fun y => f (y + z)) =ᶠ[𝓝 x] f := by
-    filter_upwards [hΩ.mem_nhds hx] with y hy
-    exact hf y hy
-  simpa only [fderiv_comp_add_right] using he.fderiv_eq (𝕜 := ℝ)
+  simpa [fderiv_comp_add_right] using (show (fun y => f (y + z)) =ᶠ[𝓝 x] f by
+      filter_upwards [hΩ.mem_nhds hx] with y hy
+      exact hf y hy).fderiv_eq (𝕜 := ℝ)
 
-theorem along {V : D → D} (hf : TranslationOn Ω z f)
+theorem along {V} (hf : TranslationOn Ω z f)
     (hV : TranslationOn Ω z V) (hΩ : IsOpen Ω) :
     TranslationOn Ω z (HarmonicCalculus.along V f) := by
   intro x hx
-  simp only [HarmonicCalculus.along, hf.fderiv hΩ x hx, hV x hx]
+  simp [HarmonicCalculus.along, hf.fderiv hΩ x hx, hV x hx]
 
 end TranslationOn
 
-theorem phaseNormal_translation {Ω : Set D} {z : D} (hΩ : IsOpen Ω)
-    {R Φ : D → ℝ} {Vr Vθ Vz : D → D}
+theorem phaseNormal_translation {Ω} {z} (hΩ : IsOpen Ω)
+    {R Φ} {Vr Vθ Vz : D → D}
     (hR : TranslationOn Ω z R) (hr : TranslationOn Ω z Vr)
     (hθ : TranslationOn Ω z Vθ) (hz : TranslationOn Ω z Vz)
     (hΦ : TranslationOn Ω z Φ) :
     TranslationOn Ω z (phaseNormal R Vr Vθ Vz Φ) := by
   intro x hx
-  simp only [phaseNormal, hΦ.along hr hΩ x hx, hΦ.along hθ hΩ x hx,
+  simp [phaseNormal, hΦ.along hr hΩ x hx, hΦ.along hθ hΩ x hx,
     hΦ.along hz hΩ x hx, hR x hx]
 
-theorem cylindricalCurl_translation {Ω : Set D} {z : D} (hΩ : IsOpen Ω)
-    {R : D → ℝ} {Vr Vθ Vz : D → D} {a : D → ComplexVector}
-    (hR : TranslationOn Ω z R) (hr : TranslationOn Ω z Vr)
-    (hθ : TranslationOn Ω z Vθ) (hz : TranslationOn Ω z Vz)
-    (ha : TranslationOn Ω z a) :
-    TranslationOn Ω z (cylindricalCurl R Vr Vθ Vz a) := by
-  intro x hx
-  simp only [cylindricalCurl, hR x hx,
-    (ha.component 2).along hθ hΩ x hx, (ha.component 1).along hz hΩ x hx,
-    (ha.component 0).along hz hΩ x hx, (ha.component 2).along hr hΩ x hx,
-    (ha.component 1).along hr hΩ x hx, (ha.component 0).along hθ hΩ x hx, ha x hx]
-
 omit [NormedSpace ℝ D] in
-theorem common_amplitude_translation (a : CopyData D I) {Ω : Set D} {z : D}
-    (n : ℕ) (e : I ≃ I)
+theorem common_amplitude_translation (a : CopyData D I) {Ω} {z}
+    n (e : I ≃ I)
     (hψ : ∀ i x, x ∈ Ω → a.cutoff n (e i) (x + z) = a.cutoff n i x)
     (ha : ∀ i x, x ∈ Ω → a.amplitude n (e i) (x + z) = a.amplitude n i x) :
     TranslationOn Ω z (a.common.amplitude n) := by
@@ -170,23 +158,29 @@ theorem common_amplitude_translation (a : CopyData D I) {Ω : Set D} {z : D}
   intro i
   rw [hψ i x hx, ha i x hx]
 
-theorem commonCorrected_translation (a : CopyData D I) (s : StripData D)
-    (d : GraphDirections D) {Ω : Set D} {z : D} (hΩ : IsOpen Ω) (n : ℕ)
+theorem commonCorrected_translation (a : CopyData D I) s
+    d {Ω} {z} (hΩ : IsOpen Ω) n
     (hR : TranslationOn Ω z (a.background.radius n))
     (hr : TranslationOn Ω z (d.radialField n))
     (hΦ : TranslationOn Ω z (a.background.phase n))
     (ha : TranslationOn Ω z (a.common.amplitude n)) :
     TranslationOn Ω z ((a.commonCorrected s d).amplitude n) := by
-  have hn := phaseNormal_translation hΩ hR hr (TranslationOn.const d.angular)
-    (TranslationOn.const (s.epsilon n • d.axial)) hΦ
-  have hB := hn.map₂ ha normalCoefficient
-  have hc := cylindricalCurl_translation hΩ hR hr (TranslationOn.const d.angular)
-    (TranslationOn.const (s.epsilon n • d.axial)) hB
-  exact ha.map₂ (hc.map (fun v => (1 / a.background.frequency n) • (Complex.I • v)))
+  exact ha.map₂ (((fun {Ω : Set D} {z : D} (hΩ : IsOpen Ω)
+        {R : D → ℝ} {Vr Vθ Vz : D → D} {a : D → ComplexVector}
+        (hR : TranslationOn Ω z R) (hr : TranslationOn Ω z Vr)
+        (hθ : TranslationOn Ω z Vθ) (hz : TranslationOn Ω z Vz)
+        (ha : TranslationOn Ω z a) ↦ show TranslationOn Ω z (cylindricalCurl R Vr Vθ Vz a) by
+        intro x hx
+        simp [cylindricalCurl, hR x hx,
+          (ha.component 2).along hθ hΩ x hx, (ha.component 1).along hz hΩ x hx,
+          (ha.component 0).along hz hΩ x hx, (ha.component 2).along hr hΩ x hx,
+          (ha.component 1).along hr hΩ x hx, (ha.component 0).along hθ hΩ x hx, ha x hx]) hΩ hR hr (TranslationOn.const d.angular)
+      (TranslationOn.const (s.epsilon n • d.axial)) ((phaseNormal_translation hΩ hR hr (TranslationOn.const d.angular)
+          (TranslationOn.const (s.epsilon n • d.axial)) hΦ).map₂ ha normalCoefficient)).map (fun v => (1 / a.background.frequency n) • (Complex.I • v)))
     (fun u v => u + v)
 
-theorem common_velocity_translation (a : CopyData D I) (s : StripData D)
-    (d : GraphDirections D) {Ω : Set D} {z : D} (hΩ : IsOpen Ω) (n : ℕ)
+theorem common_velocity_translation (a : CopyData D I) s
+    d {Ω} {z} (hΩ : IsOpen Ω) n
     (hR : TranslationOn Ω z (a.background.radius n))
     (hr : TranslationOn Ω z (d.radialField n))
     (hΦ : TranslationOn Ω z (a.background.phase n))
@@ -194,9 +188,8 @@ theorem common_velocity_translation (a : CopyData D I) (s : StripData D)
     TranslationOn Ω z (vectorMode (a.background.frequency n) (a.background.phase n)
       ((a.commonCorrected s d).amplitude n)) := by
   intro x hx
-  have hv := commonCorrected_translation a s d hΩ n hR hr hΦ ha x hx
   ext i
-  simp only [vectorMode, mode, carrier, hΦ x hx, hv]
+  simp [vectorMode, mode, carrier, hΦ x hx, (commonCorrected_translation a s d hΩ n hR hr hΦ ha x hx)]
 
 /-! ## Qualitative regularity of the literal native solves -/
 
@@ -240,14 +233,14 @@ abbrev Cylinder := Point × ℝ
 noncomputable def fullDomain {coord : ℝ} (U : LocalSignedRequest.SlowRegion coord) : Set Cylinder :=
   HarmonicResidual.liftDomain (PhysicalMeanDomain.slowDomain U.carrier)
 
-theorem fullDomain_open {coord : ℝ} (U : LocalSignedRequest.SlowRegion coord) :
+theorem fullDomain_open {coord} (U : LocalSignedRequest.SlowRegion coord) :
     IsOpen (fullDomain U) :=
   (PhysicalMeanDomain.slowDomain_open U.isOpen).prod isOpen_univ
 
 noncomputable def nativeDomain {coord : ℝ} (e : Cylinder ≃ₗᵢ[ℝ] D)
     (U : LocalSignedRequest.SlowRegion coord) : Set D := e.symm ⁻¹' fullDomain U
 
-theorem nativeDomain_open {coord : ℝ} (e : Cylinder ≃ₗᵢ[ℝ] D)
+theorem nativeDomain_open {coord} (e : Cylinder ≃ₗᵢ[ℝ] D)
     (U : LocalSignedRequest.SlowRegion coord) : IsOpen (nativeDomain e U) :=
   (fullDomain_open U).preimage e.symm.continuous
 
@@ -292,13 +285,13 @@ end ModeData
 
 /-! ## Finite sums retain the whole-domain conclusions -/
 
-theorem finite_smooth {ι : Type} {Ω : Set Point} (labels : ℕ → Finset ι)
+theorem finite_smooth {ι : Type} {Ω} labels
     (u : ι → Oscillation Point) (hs : ∀ l, WaveStateRegularity.AngularSmooth Ω (u l)) :
     WaveStateRegularity.AngularSmooth Ω (LabelSumBounds.fieldSum labels u) := by
   intro n i
   exact ContDiffOn.sum (fun l _ => hs l n i)
 
-theorem finite_periodic {ι : Type} {U : Set TorusInverse.Plane} (labels : ℕ → Finset ι)
+theorem finite_periodic {ι : Type} {U : Set TorusInverse.Plane} labels
     (u : ι → Oscillation Point) (hp : ∀ l, CorrectionStep.OscillationPeriodic U (u l)) :
     CorrectionStep.OscillationPeriodic U (LabelSumBounds.fieldSum labels u) := by
   intro n R t ht θ Y k
@@ -307,14 +300,14 @@ theorem finite_periodic {ι : Type} {U : Set TorusInverse.Plane} (labels : ℕ �
   intro l _
   exact congrFun (hp l n R t ht θ Y k) i
 
-theorem finite_support {ι : Type} {coord r₀ r₁ : ℝ}
-    {U : LocalSignedRequest.SlowRegion coord} (labels : ℕ → Finset ι)
+theorem finite_support {ι : Type} {coord r₀ r₁}
+    {U : LocalSignedRequest.SlowRegion coord} labels
     (u : ι → Oscillation Point) (hs : ∀ l, WaveStateRegularity.WaveSupport U r₀ r₁ (u l)) :
     WaveStateRegularity.WaveSupport U r₀ r₁ (LabelSumBounds.fieldSum labels u) :=
   WaveStateRegularity.fieldSum_support (fun n l _ θ i => hs l n θ i)
 
-theorem finset_regular {ι : Type} {coord r₀ r₁ : ℝ}
-    {U : LocalSignedRequest.SlowRegion coord} (t : Finset ι) (u : ι → Oscillation Point)
+theorem finset_regular {ι : Type} {coord r₀ r₁}
+    {U : LocalSignedRequest.SlowRegion coord} t (u : ι → Oscillation Point)
     (h : ∀ l ∈ t,
       WaveStateRegularity.AngularSmooth (PhysicalMeanDomain.slowDomain U.carrier) (u l) ∧
       CorrectionStep.OscillationPeriodic U.carrier (u l) ∧
@@ -356,8 +349,8 @@ noncomputable def particularCopyData {ι : Type} (p : CycleParameters ι)
 /-- This representation is derived from the actual angle-lifted Volterra
 solve and the original carrier. No equality of completed output fields is
 an assumption. -/
-theorem particularBlock_eq_modes {ι : Type} (p : CycleParameters ι)
-    (v : CycleCoefficients ι) (c : Context Point) (u : State Point) (l : ι)
+theorem particularBlock_eq_modes {ι} p
+    v (c : Context Point) (u : State Point) (l : ι)
     (hR : ∀ n, Invariant (((0 : CycleSlow), 1), (0 : TorusInverse.Plane))
       ((p.particular l).background.radius n))
     (hr : ∀ n, Invariant (((0 : CycleSlow), 1), (0 : TorusInverse.Plane))
@@ -367,22 +360,6 @@ theorem particularBlock_eq_modes {ι : Type} (p : CycleParameters ι)
       LabelSumBounds.fieldSum (fun _ => modes v.residualBand)
         (fun j => modeOscillation (particularCopyData p v c u l j)
           (particularStrip p) (p.particular l).directions particularChart) := by
-  have ha (j : ℤ) (n : ℕ) :
-      Invariant (((0 : CycleSlow), 1), (0 : TorusInverse.Plane))
-        (((particularCopyData p v c u l j).commonCorrected (particularStrip p)
-          (p.particular l).directions).amplitude n) := by
-    apply CopyData.commonCorrected_invariant
-    · intro m k
-      exact nativeCutoff_invariant ((0 : CycleSlow), (1 : ℝ)) _ _ k
-    · intro m k
-      exact complexCopyVelocity_invariant (angleTangent_invariant _) (angleLift_invariant _)
-        _ ((p.particular l).length_pos m).le k
-    · exact hR
-    · exact hr
-    · intro m
-      exact Invariant.const _
-    · intro m
-      exact ⟨_, actualCarrier_affine _ _ j m⟩
   funext n x i
   unfold CycleParameters.particularBlock
   rw [StateReindex.block_oscillation]
@@ -391,10 +368,7 @@ theorem particularBlock_eq_modes {ι : Type} (p : CycleParameters ι)
   rw [ParticularParameters.updateBlock, assembledBlock_value]
   apply Finset.sum_congr rfl
   intro j _hj
-  have hi := invariant_angleShuffle (ha j n) (cycleAssoc x.1) x.2
-  have hc := actualCarrier_character (p.particular l).background
-    (StateReindex.block cycleAssoc.symm (v.blocks l)) j hf n (cycleAssoc x.1, x.2)
-  change Complex.re (_ * _) = Complex.re
+  change re (_ * _) = re
     ((((particularCopyData p v c u l j).commonCorrected (particularStrip p)
       (p.particular l).directions).amplitude n (angleShuffle (cycleAssoc x.1, x.2)) i) *
       carrier ((actualCarrier (p.particular l).background
@@ -402,7 +376,22 @@ theorem particularBlock_eq_modes {ι : Type} (p : CycleParameters ι)
         ((actualCarrier (p.particular l).background
           (StateReindex.block cycleAssoc.symm (v.blocks l)) j).phase n)
           (angleShuffle (cycleAssoc x.1, x.2)))
-  rw [hc, hi]
+  rw [(actualCarrier_character (p.particular l).background
+      (StateReindex.block cycleAssoc.symm (v.blocks l)) j hf n (cycleAssoc x.1, x.2)), (invariant_angleShuffle ((fun j n ↦ show Invariant (((0 : CycleSlow), 1), (0 : TorusInverse.Plane))
+            (((particularCopyData p v c u l j).commonCorrected (particularStrip p)
+              (p.particular l).directions).amplitude n) by
+          apply CopyData.commonCorrected_invariant
+          · intro m k
+            exact nativeCutoff_invariant ((0 : CycleSlow), (1 : ℝ)) _ _ k
+          · intro m k
+            exact complexCopyVelocity_invariant (angleTangent_invariant _) (angleLift_invariant _)
+              _ ((p.particular l).length_pos m).le k
+          · exact hR
+          · exact hr
+          · intro m
+            exact Invariant.const _
+          · intro m
+            exact ⟨_, actualCarrier_affine _ _ j m⟩) j n) (cycleAssoc x.1) x.2)]
   rfl
 
 /-- Full-domain native inputs for the same particular copies and the same
@@ -429,8 +418,8 @@ open CorrectionStep CopyAngularInvariance
 
 /-- The native signed coefficient inherits a deck identity from the
 literal matrix, targets, mask, and homogeneous fundamental. -/
-theorem signed_amplitude_deck (p : PeriodizedSignedParameters Point I) (s : StripData Point)
-    (request : ℕ → Cylinder → SignedWaveUpdate.Vec2) (n : ℕ) (i j : I) (x z : Cylinder)
+theorem signed_amplitude_deck (p : PeriodizedSignedParameters Point I) s
+    (request : ℕ → Cylinder → SignedWaveUpdate.Vec2) n i j (x z : Cylinder)
     (hH : p.matrix j n (x + z) = p.matrix i n x)
     (hT : p.target j n (x + z) = p.target i n x)
     (hR : request n (x + z) = request n x)
@@ -441,7 +430,7 @@ theorem signed_amplitude_deck (p : PeriodizedSignedParameters Point I) (s : Stri
     (p.matrix j) (p.target j) request (p.mask j) (p.fundamental j) p.column n (x + z)) =
     complexify (SignedWaveUpdate.signedVector (HarmonicWaveInteraction.productStrip s)
       (p.matrix i) (p.target i) request (p.mask i) (p.fundamental i) p.column n x)
-  simp only [SignedWaveUpdate.signedVector, SignedWaveUpdate.signedScalar, hH, hT, hR, hm, hv]
+  simp [SignedWaveUpdate.signedVector, SignedWaveUpdate.signedScalar, hH, hT, hR, hm, hv]
 
 /-- Angular identities of the primitive signed inputs. No identity of the
 corrected field, and no regularity away from the native support, is assumed. -/
@@ -466,7 +455,7 @@ variable {p : PeriodizedSignedParameters Point I} {s : StripData Point}
 
 include h
 
-theorem raw_invariant (n : ℕ) (i : I) :
+theorem raw_invariant n i :
     Invariant ((0 : Point), 1) ((p.copyData s request).amplitude n i) := by
   intro x t
   change complexify (SignedWaveUpdate.signedVector (HarmonicWaveInteraction.productStrip s)
@@ -478,7 +467,7 @@ theorem raw_invariant (n : ℕ) (i : I) :
     h.matrix i n x t, h.target i n x t, h.request n x t, h.mask i n x t,
     h.fundamental i n x t]
 
-theorem corrected_invariant (n : ℕ) :
+theorem corrected_invariant n :
     Invariant ((0 : Point), 1)
       (((p.copyData s request).commonCorrected (HarmonicWaveInteraction.productStrip s)
         p.directions).amplitude n) :=
@@ -493,18 +482,15 @@ theorem block_eq_mode :
   funext n x i
   rw [PeriodizedSignedParameters.exactBlock, SignedWaveUpdate.blockOfCoefficients,
     SignedWaveUpdate.coefficientBlock_velocity]
-  have hphase : p.base.frequency n * p.base.phase n x =
-      p.base.frequency n * p.base.phase n (x.1, 0) + (p.angularFrequency n : ℝ) * x.2 := by
-    rw [affinePhase_eq_zeroSlice (h.phase n) x.1 x.2, mul_add, ← mul_assoc, h.frequency_slope]
   have hc := HarmonicFields.character_eq_carrier 1 (p.base.frequency n) (p.base.phase n) x
   simp only [Int.cast_one, mul_one] at hc
-  change Complex.re (_ * HarmonicFields.character 1
+  change re (_ * HarmonicFields.character 1
     (p.base.frequency n * p.base.phase n (x.1, 0) + (p.angularFrequency n : ℝ) * x.2)) =
-    Complex.re (_ * carrier (p.base.frequency n) (p.base.phase n) x)
-  rw [← hphase, hc]
-  have hi := invariant_eq_zeroSlice (h.corrected_invariant n) x.1 x.2
-  have he := congrArg (fun v : ComplexVector =>
-    (v i * carrier (p.base.frequency n) (p.base.phase n) x).re) hi.symm
+    re (_ * carrier (p.base.frequency n) (p.base.phase n) x)
+  rw [← (show p.base.frequency n * p.base.phase n x =
+      p.base.frequency n * p.base.phase n (x.1, 0) + (p.angularFrequency n : ℝ) * x.2 by rw [affinePhase_eq_zeroSlice (h.phase n) x.1 x.2, mul_add, ← mul_assoc, h.frequency_slope]), hc]
+  have he := congrArg (fun v =>
+    (v i * carrier (p.base.frequency n) (p.base.phase n) x).re) (invariant_eq_zeroSlice (h.corrected_invariant n) x.1 x.2).symm
   simp only [Prod.mk.eta] at he
   exact he
 
@@ -537,7 +523,7 @@ open WaveEdgeExtension
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] [NormedSpace ℝ E] in
-theorem literal_extension_eqOn {Ω : Set D} {ρ : D → ℝ} {a b : ℝ} {f : D → E}
+theorem literal_extension_eqOn {Ω} {ρ} {a b} {f : D → E}
     (hz : ∀ x ∈ Ω, x ∉ window ρ a b → f x = 0) :
     EqOn (extension ρ a b f) f Ω := by
   intro x hx
@@ -547,8 +533,8 @@ theorem literal_extension_eqOn {Ω : Set D} {ρ : D → ℝ} {a b : ℝ} {f : D 
 
 /-- The original, totalized coefficient has all zero edge tensors, from
 its actual interior derivatives and its actual exterior values. -/
-theorem literal_moving_regular {Ω : Set D} (hΩ : IsOpen Ω) {ρ : D → ℝ}
-    (hρ : ContDiffOn ℝ ∞ ρ Ω) {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
+theorem literal_moving_regular {Ω} (hΩ : IsOpen Ω) {ρ}
+    (hρ : ContDiffOn ℝ ∞ ρ Ω) {a b cL cR} (ha : 0 < a) (hab : a < b)
     (hcL : 0 < cL) (hcR : 0 < cR) {f : D → E}
     (hf : ContDiffOn ℝ ∞ f (windowDomain Ω ρ a b))
     (hB : BoundaryControls Ω ρ a b cL cR f)
@@ -557,12 +543,11 @@ theorem literal_moving_regular {Ω : Set D} (hΩ : IsOpen Ω) {ρ : D → ℝ}
       ∀ n x, x ∈ Ω → (ρ x = a ∨ ρ x = b) → iteratedFDeriv ℝ n f x = 0 := by
   have he := literal_extension_eqOn hz
   refine ⟨(extension_contDiffOn hΩ hρ ha hab hcL hcR hf hB).congr (fun x hx => (he hx).symm), ?_⟩
-  intro n x hx hedge
-  have hg : extension ρ a b f =ᶠ[𝓝 x] f := by
-    filter_upwards [hΩ.mem_nhds hx] with y hy
-    exact he hy
-  rw [← jets_eq_of_germ hg n]
-  exact iteratedFDeriv_extension_edge hΩ hρ ha hab hcL hcR hf hB n hx hedge
+  intro n x hx hA
+  rw [← jets_eq_of_germ (show extension ρ a b f =ᶠ[𝓝 x] f by
+      filter_upwards [hΩ.mem_nhds hx] with y hy
+      exact he hy) n]
+  exact iteratedFDeriv_extension_edge hΩ hρ ha hab hcL hcR hf hB n hx hA
 
 end RadialEdges
 

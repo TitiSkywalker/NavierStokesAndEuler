@@ -24,6 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Algebra.Group.EvenFunction
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+open intervalIntegral
 
 @[expose] public section
 
@@ -46,133 +47,92 @@ open scoped Topology ContDiff
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  le_of_inf_eq rfl
 
-private theorem nat_lt_infty (n : ℕ) : (n : WithTop ℕ∞) < ∞ :=
-  WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top n)
-
-omit [CompleteSpace E] in
-theorem contDiff_iteratedDeriv {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (n : ℕ) :
-    ContDiff ℝ ∞ (iteratedDeriv n f) := by
-  simpa only [iteratedDeriv_eq_iterate] using hf.iterate_deriv n
+private theorem nat_lt_infty (n : ℕ) : (n : WithTop ℕ∞) < ∞ := WithTop.coe_lt_coe.2 (ENat.natCast_lt_top n)
 
 noncomputable def average (f : ℝ → E) (x : ℝ) : E :=
   ∫ t in (0 : ℝ)..1, f (t * x)
 
 omit [CompleteSpace E] in
-theorem iteratedDeriv_scale {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
-    (n : ℕ) (x t : ℝ) :
-    iteratedDeriv n (fun y => f (t * y)) x = t ^ n • iteratedDeriv n f (t * x) :=
-  congrFun (iteratedDeriv_comp_const_smul (hf.of_le (nat_le_infty n)) t) x
-
-omit [CompleteSpace E] in
-theorem continuous_scaled_jet {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (n : ℕ) :
+theorem continuous_scaled_jet {f : ℝ → E} (hf : ContDiff ℝ ∞ f) n :
     Continuous (fun z : ℝ × ℝ => iteratedDeriv n (fun x => f (z.2 * x)) z.1) := by
-  simp_rw [iteratedDeriv_scale hf]
+  simp_rw [(fun {f : ℝ → E} hf
+      n (x t : ℝ) ↦ (congrFun (iteratedDeriv_comp_const_smul (hf.of_le (nat_le_infty n)) t) x : iteratedDeriv n (fun y => f (t * y)) x = t ^ n • iteratedDeriv n f (t * x))) hf]
   exact (continuous_snd.pow n).smul
     ((hf.continuous_iteratedDeriv n (nat_le_infty n)).comp
       (continuous_snd.mul continuous_fst))
-
-omit [CompleteSpace E] in
-theorem measurable_scaled_jet {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (n : ℕ) (x : ℝ) :
-    AEStronglyMeasurable (fun t => iteratedDeriv n (fun y => f (t * y)) x)
-      (volume.restrict (Ioc (0 : ℝ) 1)) :=
-  ((continuous_scaled_jet hf n).comp
-    (continuous_const.prodMk continuous_id)).aestronglyMeasurable
 
 omit [CompleteSpace E] in
 theorem dominated_scaled_jet {f : ℝ → E} (hf : ContDiff ℝ ∞ f) :
     SmoothParameterIntegral.LocallyDominatedDeriv (fun x t => f (t * x))
       (volume.restrict (Ioc (0 : ℝ) 1)) := by
   intro n x
-  have hc : IsCompact (Metric.closedBall x 1 ×ˢ Icc (0 : ℝ) 1) :=
-    (isCompact_closedBall x 1).prod isCompact_Icc
-  obtain ⟨C, hC⟩ := hc.exists_bound_of_continuousOn
+  obtain ⟨C, hC⟩ := ((isCompact_closedBall x 1).prod isCompact_Icc : IsCompact (Metric.closedBall x 1 ×ˢ Icc (0 : ℝ) 1)).exists_bound_of_continuousOn
     (continuous_scaled_jet hf n).continuousOn
   refine ⟨1, zero_lt_one, fun _ => C, integrable_const C, ?_⟩
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
   intro y hy
   exact hC (y, t) ⟨Metric.ball_subset_closedBall hy, ht.1.le, ht.2⟩
 
-omit [CompleteSpace E] in
-theorem contDiff_average {f : ℝ → E} (hf : ContDiff ℝ ∞ f) :
-    ContDiff ℝ ∞ (average f) := by
-  change ContDiff ℝ ∞ (fun x => ∫ t in (0 : ℝ)..1, f (t * x))
-  have hs : ∀ᵐ t ∂volume.restrict (Ioc (0 : ℝ) 1),
-      ContDiff ℝ ∞ (fun x => f (t * x)) :=
-    Filter.Eventually.of_forall fun t => hf.comp (contDiff_const.mul contDiff_id)
-  simpa only [intervalIntegral.integral_of_le zero_le_one] using
-    SmoothParameterIntegral.contDiff_integral_of_iteratedDeriv hs
-      (measurable_scaled_jet hf) (dominated_scaled_jet hf)
-
-theorem average_deriv_identity {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (x : ℝ) :
-    x • average (deriv f) x = f x - f 0 := by
-  rw [average, intervalIntegral.smul_integral_comp_mul_right, zero_mul, one_mul]
-  exact intervalIntegral.integral_deriv_eq_sub
-    (fun _ _ => (contDiff_infty_iff_deriv.mp hf).1 _)
-    ((contDiff_infty_iff_deriv.mp hf).2.continuous.intervalIntegrable 0 x)
-
 noncomputable def radialDerivative (f : ℝ → E) (x : ℝ) : E :=
   (1 / 2 : ℝ) • average (iteratedDeriv 2 f) x
 
 omit [CompleteSpace E] in
 theorem contDiff_radialDerivative {f : ℝ → E} (hf : ContDiff ℝ ∞ f) :
-    ContDiff ℝ ∞ (radialDerivative f) :=
-  (contDiff_average (contDiff_iteratedDeriv hf 2)).const_smul (1 / 2 : ℝ)
+    ContDiff ℝ ∞ (radialDerivative f) := by
+  exact ((fun {f : ℝ → E} hf ↦ show ContDiff ℝ ∞ (average f) by
+      change ContDiff ℝ ∞ (fun x => ∫ t in (0 : ℝ)..1, f (t * x))
+      simpa [integral_of_le zero_le_one] using
+        SmoothParameterIntegral.contDiff_integral_of_iteratedDeriv (Eventually.of_forall fun t => hf.comp (contDiff_const.mul contDiff_id) : ∀ᵐ t ∂volume.restrict (Ioc (0 : ℝ) 1),
+          ContDiff ℝ ∞ (fun x => f (t * x)))
+          ((fun {f : ℝ → E} hf n x ↦ (((continuous_scaled_jet hf n).comp
+              (continuous_const.prodMk continuous_id)).aestronglyMeasurable : AEStronglyMeasurable (fun t => iteratedDeriv n (fun y => f (t * y)) x)
+            (volume.restrict (Ioc (0 : ℝ) 1)))) hf) (dominated_scaled_jet hf)) ((fun {f : ℝ → E} hf n ↦ show ContDiff ℝ ∞ (iteratedDeriv n f) by simpa [iteratedDeriv_eq_iterate] using hf.iterate_deriv n) hf 2)).const_smul (1 / 2 : ℝ)
 
 omit [CompleteSpace E] in
 theorem even_iteratedDeriv_two {f : ℝ → E} (he : Function.Even f) :
     Function.Even (iteratedDeriv 2 f) := by
-  have heq : (fun x => f (-x)) = f := funext he
   intro x
   have h := iteratedDeriv_comp_neg 2 f x
-  rw [heq] at h
+  rw [(funext he : (fun x => f (-x)) = f)] at h
   simpa using h.symm
-
-omit [CompleteSpace E] in
-theorem even_average {f : ℝ → E} (he : Function.Even f) : Function.Even (average f) := by
-  intro x
-  unfold average
-  apply intervalIntegral.integral_congr
-  intro t _
-  change f (t * (-x)) = f (t * x)
-  rw [mul_neg, he]
 
 omit [CompleteSpace E] in
 theorem even_radialDerivative {f : ℝ → E} (he : Function.Even f) :
     Function.Even (radialDerivative f) := by
   intro x
-  exact congrArg ((1 / 2 : ℝ) • ·) (even_average (even_iteratedDeriv_two he) x)
+  exact congrArg ((1 / 2 : ℝ) • ·) ((fun {f : ℝ → E} he ↦ show Function.Even (average f) by
+      intro x
+      unfold average
+      apply integral_congr
+      intro t _
+      change f (t * (-x)) = f (t * x)
+      rw [mul_neg, he]) (even_iteratedDeriv_two he) x)
 
 omit [CompleteSpace E] in
 theorem deriv_zero_of_even {f : ℝ → E} (he : Function.Even f) : deriv f 0 = 0 := by
-  have heq : (fun x => f (-x)) = f := funext he
   have h := iteratedDeriv_comp_neg 1 f 0
-  rw [heq] at h
-  have hn : deriv f 0 = -(deriv f 0) := by simpa using h
-  have hz : (2 : ℝ) • deriv f 0 = 0 := by
-    calc
-      (2 : ℝ) • deriv f 0 = deriv f 0 + deriv f 0 := two_smul ℝ (deriv f 0)
-      _ = deriv f 0 + -(deriv f 0) := congrArg (fun v : E => deriv f 0 + v) hn
-      _ = 0 := add_neg_cancel _
-  exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
+  rw [(funext he : (fun x => f (-x)) = f)] at h
+  exact (smul_eq_zero.1 (show (2 : ℝ) • deriv f 0 = 0 by
+      calc
+        (2 : ℝ) • deriv f 0 = deriv f 0 + deriv f 0 := two_smul ℝ (deriv f 0)
+        _ = deriv f 0 + -(deriv f 0) := congrArg (fun v => deriv f 0 + v) (show deriv f 0 = -(deriv f 0) by simpa using h)
+        _ = 0 := add_neg_cancel _)).resolve_left (by norm_num)
 
 theorem radialDerivative_identity {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
-    (he : Function.Even f) (x : ℝ) :
+    (he : Function.Even f) x :
     (2 * x) • radialDerivative f x = deriv f x := by
-  have h := average_deriv_identity (contDiff_infty_iff_deriv.mp hf).2 x
-  have htwo : iteratedDeriv 2 f = deriv (deriv f) := by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
-  rw [radialDerivative, smul_smul, show 2 * x * (1 / 2 : ℝ) = x by ring, htwo]
-  simpa only [deriv_zero_of_even he, sub_zero] using h
+  rw [radialDerivative, smul_smul, show 2 * x * (1 / 2 : ℝ) = x by ring, (show iteratedDeriv 2 f = deriv (deriv f) by rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one])]
+  simpa [deriv_zero_of_even he, sub_zero] using ((fun {f : ℝ → E} hf x ↦ show x • average (deriv f) x = f x - f 0 by
+      rw [average, smul_integral_comp_mul_right, zero_mul, one_mul]
+      exact integral_deriv_eq_sub
+        (fun _ _ => (contDiff_infty_iff_deriv.1 hf).1 _)
+        ((contDiff_infty_iff_deriv.1 hf).2.continuous.intervalIntegrable 0 x)) (contDiff_infty_iff_deriv.1 hf).2 x)
 
 theorem radialDerivative_eq_div {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
-    (he : Function.Even f) {x : ℝ} (hx : x ≠ 0) :
-    radialDerivative f x = (1 / (2 * x)) • deriv f x := by
-  have h := congrArg (fun v : E => (2 * x)⁻¹ • v) (radialDerivative_identity hf he x)
-  have hne : (2 : ℝ) * x ≠ 0 := mul_ne_zero (by norm_num) hx
-  simpa only [smul_smul, inv_mul_cancel₀ hne, one_smul,
-    one_div] using h
+    (he : Function.Even f) {x} (hx : x ≠ 0) :
+    radialDerivative f x = (1 / (2 * x)) • deriv f x := by grind [smul_smul, one_smul, one_div, inv_mul_cancel₀, mul_ne_zero, radialDerivative_identity]
 
 noncomputable def descent (f : ℝ → E) (X : ℝ) : E := f (Real.sqrt X)
 
@@ -181,39 +141,25 @@ theorem continuous_descent {f : ℝ → E} (hf : Continuous f) : Continuous (des
   hf.comp Real.continuous_sqrt
 
 theorem hasDerivAt_descent_pos {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
-    (he : Function.Even f) {X : ℝ} (hX : 0 < X) :
+    (he : Function.Even f) {X} (hX : 0 < X) :
     HasDerivAt (descent f) (descent (radialDerivative f) X) X := by
-  have hd := ((contDiff_infty_iff_deriv.mp hf).1 (Real.sqrt X)).hasDerivAt.scomp X
-    (Real.hasDerivAt_sqrt hX.ne')
-  have hs : Real.sqrt X ≠ 0 := (Real.sqrt_pos.mpr hX).ne'
   change HasDerivAt (fun Y => f (Real.sqrt Y)) (radialDerivative f (Real.sqrt X)) X
-  rw [radialDerivative_eq_div hf he hs]
-  exact hd
+  rw [radialDerivative_eq_div hf he ((Real.sqrt_pos.2 hX).ne' : Real.sqrt X ≠ 0)]
+  exact (((contDiff_infty_iff_deriv.1 hf).1 (Real.sqrt X)).hasDerivAt.scomp X
+      (Real.hasDerivAt_sqrt hX.ne'))
 
 theorem hasDerivWithinAt_descent_zero {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
     (he : Function.Even f) :
     HasDerivWithinAt (descent f) (radialDerivative f 0) (Ici 0) 0 := by
-  have hd : DifferentiableOn ℝ (descent f) (Ioi 0) :=
-    fun X hX => (hasDerivAt_descent_pos hf he hX).differentiableAt.differentiableWithinAt
-  have heq : deriv (descent f) =ᶠ[𝓝[>] 0] descent (radialDerivative f) := by
-    filter_upwards [self_mem_nhdsWithin] with X hX
-    exact (hasDerivAt_descent_pos hf he hX).deriv
-  have ht : Tendsto (descent (radialDerivative f)) (𝓝[>] 0)
-      (𝓝 (radialDerivative f 0)) := by
-    simpa only [descent, Real.sqrt_zero] using
-      ((continuous_descent (contDiff_radialDerivative hf).continuous).tendsto 0).mono_left
-        (show 𝓝[>] (0 : ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
-  exact hasDerivWithinAt_Ici_of_tendsto_deriv hd
+  exact hasDerivWithinAt_Ici_of_tendsto_deriv (fun X hX => (hasDerivAt_descent_pos hf he hX).differentiableAt.differentiableWithinAt : DifferentiableOn ℝ (descent f) (Ioi 0))
     (continuous_descent hf.continuous).continuousAt.continuousWithinAt
-    self_mem_nhdsWithin (ht.congr' heq.symm)
-
-theorem hasDerivWithinAt_descent {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
-    (he : Function.Even f) {X : ℝ} (hX : X ∈ Ici 0) :
-    HasDerivWithinAt (descent f) (descent (radialDerivative f) X) (Ici 0) X := by
-  rcases eq_or_lt_of_le (show (0 : ℝ) ≤ X from hX) with h | h
-  · subst X
-    simpa only [descent, Real.sqrt_zero] using hasDerivWithinAt_descent_zero hf he
-  · exact (hasDerivAt_descent_pos hf he h).hasDerivWithinAt
+    self_mem_nhdsWithin ((show Tendsto (descent (radialDerivative f)) (𝓝[>] 0)
+      (𝓝 (radialDerivative f 0)) by
+        simpa [descent, Real.sqrt_zero] using
+          ((continuous_descent (contDiff_radialDerivative hf).continuous).tendsto 0).mono_left
+            (show 𝓝[>] (0 : ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)).congr' (show deriv (descent f) =ᶠ[𝓝[>] 0] descent (radialDerivative f) by
+        filter_upwards [self_mem_nhdsWithin] with X hX
+        exact (hasDerivAt_descent_pos hf he hX).deriv).symm)
 
 noncomputable def radialIterate (f : ℝ → E) (n : ℕ) : ℝ → E :=
   (radialDerivative^[n]) f
@@ -222,19 +168,19 @@ omit [CompleteSpace E] in
 theorem radialIterate_zero (f : ℝ → E) : radialIterate f 0 = f := rfl
 
 omit [CompleteSpace E] in
-theorem radialIterate_succ (f : ℝ → E) (n : ℕ) :
+theorem radialIterate_succ (f : ℝ → E) n :
     radialIterate f (n + 1) = radialDerivative (radialIterate f n) :=
-  Function.iterate_succ_apply' radialDerivative n f
+  iterate_succ_apply' radialDerivative n f
 
 omit [CompleteSpace E] in
-theorem contDiff_radialIterate {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (n : ℕ) :
+theorem contDiff_radialIterate {f : ℝ → E} (hf : ContDiff ℝ ∞ f) n :
     ContDiff ℝ ∞ (radialIterate f n) := by
   induction n with
   | zero => exact hf
   | succ n ih => rw [radialIterate_succ]; exact contDiff_radialDerivative ih
 
 omit [CompleteSpace E] in
-theorem even_radialIterate {f : ℝ → E} (he : Function.Even f) (n : ℕ) :
+theorem even_radialIterate {f : ℝ → E} (he : Function.Even f) n :
     Function.Even (radialIterate f n) := by
   induction n with
   | zero => exact he
@@ -243,14 +189,19 @@ theorem even_radialIterate {f : ℝ → E} (he : Function.Even f) (n : ℕ) :
 /-- The iterates of the regularized radial derivative are the actual
 one-sided derivatives, including at the origin. -/
 theorem iteratedDerivWithin_descent {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
-    (he : Function.Even f) (n : ℕ) :
+    (he : Function.Even f) n :
     EqOn (iteratedDerivWithin n (descent f) (Ici 0)) (descent (radialIterate f n)) (Ici 0) := by
   induction n with
-  | zero => intro X _; simp only [iteratedDerivWithin_zero, radialIterate_zero]
+  | zero => intro X _; simp [iteratedDerivWithin_zero, radialIterate_zero]
   | succ n ih =>
     intro X hX
     rw [iteratedDerivWithin_succ, derivWithin_congr ih (ih hX), radialIterate_succ]
-    exact (hasDerivWithinAt_descent (contDiff_radialIterate hf n)
+    exact ((fun {f : ℝ → E} hf
+        (he : Function.Even f) {X : ℝ} (hX : X ∈ Ici 0) ↦ show HasDerivWithinAt (descent f) (descent (radialDerivative f) X) (Ici 0) X by
+        rcases eq_or_lt_of_le (show (0 : ℝ) ≤ X from hX) with h | h
+        · subst X
+          simpa [descent, Real.sqrt_zero] using hasDerivWithinAt_descent_zero hf he
+        · exact (hasDerivAt_descent_pos hf he h).hasDerivWithinAt) (contDiff_radialIterate hf n)
       (even_radialIterate he n) hX).derivWithin (uniqueDiffOn_Ici 0 X hX)
 
 /-! The local theorem uses an explicit cutoff extension. This extension is
@@ -262,21 +213,21 @@ noncomputable def evenCutoff (r x : ℝ) : ℝ :=
 noncomputable def localized (r : ℝ) (f : ℝ → E) (x : ℝ) : E :=
   evenCutoff r x • f x
 
-theorem contDiff_evenCutoff (r : ℝ) : ContDiff ℝ ∞ (evenCutoff r) :=
+theorem contDiff_evenCutoff r : ContDiff ℝ ∞ (evenCutoff r) :=
   (SmoothCutoffs.scaledCutoff_contDiff (2 / r)).mul
     ((SmoothCutoffs.scaledCutoff_contDiff (2 / r)).comp contDiff_id.neg)
 
-theorem even_evenCutoff (r : ℝ) : Function.Even (evenCutoff r) := by
+theorem even_evenCutoff r : Function.Even (evenCutoff r) := by
   intro x
-  simp only [evenCutoff, neg_neg, mul_comm]
+  simp [evenCutoff, neg_neg, mul_comm]
 
-theorem evenCutoff_eventually_one (r : ℝ) : evenCutoff r =ᶠ[𝓝 0] (fun _ => 1) := by
+theorem evenCutoff_eventually_one r : evenCutoff r =ᶠ[𝓝 0] (fun _ => 1) := by
   have hn : (fun x => SmoothCutoffs.scaledCutoff (2 / r) (-x)) =ᶠ[𝓝 0] (fun _ => 1) :=
     (SmoothCutoffs.scaledCutoff_eventually_one_at_zero (2 / r)).comp_tendsto
       (by simpa using (continuous_neg.tendsto (0 : ℝ)))
   filter_upwards [SmoothCutoffs.scaledCutoff_eventually_one_at_zero (2 / r), hn]
     with x hx hn
-  simp only [evenCutoff, hx, hn, mul_one]
+  simp [evenCutoff, hx, hn, mul_one]
 
 theorem one_lt_scaled_abs {r x : ℝ} (hr : 0 < r) (hx : r ≤ |x|) :
     1 < |(2 / r) * x| := by
@@ -287,15 +238,15 @@ theorem one_lt_scaled_abs {r x : ℝ} (hr : 0 < r) (hx : r ≤ |x|) :
     _ ≤ (2 / r) * |x| := mul_le_mul_of_nonneg_left hx (div_pos (by norm_num) hr).le
 
 omit [CompleteSpace E] in
-theorem localized_eventually_zero {r x : ℝ} (hr : 0 < r) (hx : r ≤ |x|) (f : ℝ → E) :
+theorem localized_eventually_zero {r x} (hr : 0 < r) (hx : r ≤ |x|) (f : ℝ → E) :
     localized r f =ᶠ[𝓝 x] (fun _ => 0) := by
   filter_upwards [SmoothCutoffs.scaledCutoff_eventually_zero (one_lt_scaled_abs hr hx)]
     with y hy
-  simp only [localized, evenCutoff, hy, zero_mul, zero_smul]
+  simp [localized, evenCutoff, hy, zero_mul, zero_smul]
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] in
-theorem descent_square_local {r : ℝ} {f : ℝ → E}
-    (he : ∀ x ∈ Ioo (-r) r, f (-x) = f x) {x : ℝ} (hx : x ∈ Ioo (-r) r) :
+theorem descent_square_local {r} {f : ℝ → E}
+    (he : ∀ x ∈ Ioo (-r) r, f (-x) = f x) {x} (hx : x ∈ Ioo (-r) r) :
     descent f (x ^ 2) = f x := by
   rw [descent, Real.sqrt_sq_eq_abs]
   rcases le_or_gt 0 x with h | h

@@ -50,35 +50,29 @@ variable (T : ℝ) (hT : 0 ≤ T)
 
 /-- Adjoint regularity with both operator spaces fixed before composition. -/
 theorem contDiff_adjoint {A : P → U →L[ℝ] E} (hA : ContDiff ℝ n A) :
-    ContDiff ℝ n (fun x => (A x).adjoint) := by
-  have hAdj : ContDiff ℝ n (realAdjoint (U := U) (E := E)) :=
-    ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
-      (E := U →L[ℝ] E) (F := E →L[ℝ] U) _
-  exact hAdj.comp hA
+    ContDiff ℝ n (fun x => (A x).adjoint) := (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
+      (E := U →L[ℝ] E) (F := E →L[ℝ] U) _ : ContDiff ℝ n (realAdjoint (U := U) (E := E))).comp hA
 
 omit [CompleteSpace U] [CompleteSpace E] in
 /-- Parameter regularity of the actual H¹ physical derivative map. -/
 theorem contDiff_fixedFrameDerivative (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁) :
-    ContDiff ℝ n (fun x => fixedFrameDerivative T hT (Q x) (Q₁ x)) := by
-  exact (contDiff_productDerivative T hT Q Q₁ hQ hQ₁).clm_comp contDiff_const
+    ContDiff ℝ n (fun x => fixedFrameDerivative T hT (Q x) (Q₁ x)) := (contDiff_productDerivative T hT Q Q₁ hQ hQ₁).clm_comp contDiff_const
 
 omit [CompleteSpace U] [CompleteSpace E] in
 /-- Parameter regularity of the actual physical displacement map. -/
 theorem contDiff_fixedFramePrimitive (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁) :
-    ContDiff ℝ n (fun x => fixedFramePrimitive T hT (Q x) (Q₁ x)) := by
-  exact contDiff_const.clm_comp (contDiff_fixedFrameDerivative T hT Q Q₁ hQ hQ₁)
+    ContDiff ℝ n (fun x => fixedFramePrimitive T hT (Q x) (Q₁ x)) := contDiff_const.clm_comp (contDiff_fixedFrameDerivative T hT Q Q₁ hQ hQ₁)
 
 /-- Parameter regularity of the genuine transported form on the fixed space. -/
 theorem contDiff_fixedFrameOperator (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁)
     (hH : ContDiff ℝ n H) :
     ContDiff ℝ n (fun x => fixedFrameOperator T hT (Q x) (Q₁ x) (H x)) := by
   have hD := contDiff_fixedFrameDerivative T hT Q Q₁ hQ hQ₁
-  have hA : ContDiff ℝ n (fun x => dirichletOperator (primitiveTimeLp T hT)
-      (timeMultiplier T hT (H x))) := by
-    exact contDiff_const.sub
-      (contDiff_const.clm_comp ((contDiff_timeMultiplier T hT H hH).clm_comp contDiff_const))
   exact ((realAdjoint (U := zeroTraceDerivatives (U := U) T hT)
-    (E := TimeLp T E)).contDiff.comp hD).clm_comp (hA.clm_comp hD)
+    (E := TimeLp T E)).contDiff.comp hD).clm_comp ((show ContDiff ℝ n (fun x => dirichletOperator (primitiveTimeLp T hT)
+      (timeMultiplier T hT (H x))) by
+        exact contDiff_const.sub
+          (contDiff_const.clm_comp ((contDiff_timeMultiplier T hT H hH).clm_comp contDiff_const))).clm_comp hD)
 
 variable (c : ℝ) (hc : 0 < c)
   (hLower : ∀ x t v, c * ‖v‖^2 ≤ ‖Q x t v‖^2)
@@ -94,20 +88,16 @@ theorem contDiff_fixedFrameSolver (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ 
     (hH : ContDiff ℝ n H) :
     ContDiff ℝ n (fun x =>
       fixedFrameSolver T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
-        K hK (hPotential x) hsmall) := by
-  have hA := contDiff_fixedFrameOperator T hT Q Q₁ H hQ hQ₁ hH
-  have hi := contDiff_coerciveInverse_variable
-    (fun x => fixedFrameOperator T hT (Q x) (Q₁ x) (H x))
-    (fun x => fixedCoercivity T (Q x) (Q₁ x) c)
-    (fun x => fixedCoercivity_pos T hT (Q x) (Q₁ x) c hc)
-    (fun x => fixedFrameOperator_coercive T hT (Q x) (Q₁ x) (H x)
-      c hc (hLower x) (hd x) K hK (hPotential x) hsmall) hA
-  have hZ := contDiff_fixedFramePrimitive T hT Q Q₁ hQ hQ₁
-  exact hi.clm_comp (contDiff_adjoint hZ).neg
+        K hK (hPotential x) hsmall) := (contDiff_coerciveInverse_variable
+      (fun x => fixedFrameOperator T hT (Q x) (Q₁ x) (H x))
+      (fun x => fixedCoercivity T (Q x) (Q₁ x) c)
+      (fun x => fixedCoercivity_pos T hT (Q x) (Q₁ x) c hc)
+      (fun x => fixedFrameOperator_coercive T hT (Q x) (Q₁ x) (H x)
+        c hc (hLower x) (hd x) K hK (hPotential x) hsmall) (contDiff_fixedFrameOperator T hT Q Q₁ H hQ hQ₁ hH)).clm_comp (contDiff_adjoint (contDiff_fixedFramePrimitive T hT Q Q₁ hQ hQ₁)).neg
 
 /-- Actual parameter regularity for a parameterized forcing. -/
 theorem contDiff_fixedFrameSolution (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁)
-    (hH : ContDiff ℝ n H) (f : P → TimeLp T E) (hf : ContDiff ℝ n f) :
+    (hH : ContDiff ℝ n H) f (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x =>
       fixedFrameSolver T hT (Q x) (Q₁ x) (H x) c hc (hLower x) (hd x)
         K hK (hPotential x) hsmall (f x)) :=

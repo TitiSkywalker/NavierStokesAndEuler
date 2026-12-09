@@ -41,6 +41,7 @@ public import Init.SizeOf
 public import Init.TacticsExtra
 public import Lean.Meta.Tactic.NormCast
 public import Mathlib.Data.Set.Card
+open Real
 
 @[expose] public section
 
@@ -66,7 +67,7 @@ abbrev Label := SlotColoring.Label
 abbrev Position := SlotColoring.Position
 
 theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  le_of_inf_eq rfl
 
 /-- Change only the auxiliary coordinate from native to common level. -/
 noncomputable def downLift (d : ℕ) : LiftPoint →L[ℝ] LiftPoint :=
@@ -77,22 +78,22 @@ noncomputable def upLift (d : ℕ) : LiftPoint →L[ℝ] LiftPoint :=
   (ContinuousLinearMap.id ℝ PhysicalGraphBounds.ChartPoint).prodMap
     (CommonCoverSolve.coverPower d : Plane →L[ℝ] Plane)
 
-@[simp] theorem downLift_apply (d : ℕ) (y : LiftPoint) :
+@[simp] theorem downLift_apply d y :
     downLift d y = (y.1, (CommonCoverSolve.coverPower d).symm y.2) := rfl
 
-@[simp] theorem upLift_apply (d : ℕ) (y : LiftPoint) :
+@[simp] theorem upLift_apply d y :
     upLift d y = (y.1, CommonCoverSolve.coverPower d y.2) := rfl
 
-@[simp] theorem up_down (d : ℕ) (y : LiftPoint) : upLift d (downLift d y) = y := by simp
-@[simp] theorem down_up (d : ℕ) (y : LiftPoint) : downLift d (upLift d y) = y := by simp
+@[simp] theorem up_down d y : upLift d (downLift d y) = y := by simp
+@[simp] theorem down_up d y : downLift d (upLift d y) = y := by simp
 
 noncomputable def coverBound (Δ : ℕ) : ℝ := 1 + CommonCoverSolve.coveringBound Δ
 
-theorem coverBound_ge_one (Δ : ℕ) : 1 ≤ coverBound Δ := by
+theorem coverBound_ge_one Δ : 1 ≤ coverBound Δ := by
   unfold coverBound
   linarith [CommonCoverSolve.coveringBound_pos Δ]
 
-theorem norm_downLift_le {d Δ : ℕ} (hd : d ≤ Δ) : ‖downLift d‖ ≤ coverBound Δ := by
+theorem norm_downLift_le {d Δ} (hd : d ≤ Δ) : ‖downLift d‖ ≤ coverBound Δ := by
   have hK := coverBound_ge_one Δ
   have hc := CommonCoverSolve.inverseCoveringNorm_le_bound hd
   refine ContinuousLinearMap.opNorm_le_bound _ (by linarith) ?_
@@ -112,8 +113,8 @@ noncomputable def commonLift (h : ℝ) (n d : ℕ) : SpaceTime → LiftPoint :=
 
 /-- The changed coordinate is exactly `J_g^(i(n)-d) Y`, when the gap does
 not exceed the native index. No periodicity of the source is assumed. -/
-theorem commonLift_formula (h : ℝ) (n d : ℕ) (hd : d ≤ ChartScales.nativeIndex h n)
-    (w : SpaceTime) :
+theorem commonLift_formula h n d (hd : d ≤ ChartScales.nativeIndex h n)
+    w :
     commonLift h n d w =
       (PhysicalGraphBounds.physicalChart h n w,
         (SlotGeometry.cover ^ (ChartScales.nativeIndex h n - d))
@@ -127,14 +128,14 @@ theorem commonLift_formula (h : ℝ) (n d : ℕ) (hd : d ≤ ChartScales.nativeI
     rw [← _root_.mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hd]
     rfl
 
-theorem commonLift_smoothAt (h : ℝ) (n d : ℕ) {w : SpaceTime}
+theorem commonLift_smoothAt h n d {w}
     (hw : PhysicalGraphBounds.radialProjection w ≠ 0) : ContDiffAt ℝ ∞ (commonLift h n d) w :=
   (downLift d).contDiff.contDiffAt.comp w
     ((PhysicalGraphBounds.physicalChart_smooth h n).contDiffAt.prodMk (PhysicalGraphBounds.contDiffAt_nativeGraph h n hw))
 
-theorem downLift_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : LiftPoint → E} (hf : ContDiff ℝ ∞ f) {d Δ m : ℕ} (hd : d ≤ Δ)
-    (y : LiftPoint) {B : ℝ} (hB : 0 ≤ B)
+theorem downLift_jet_bound {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : LiftPoint → E} (hf : ContDiff ℝ ∞ f) {d Δ m} (hd : d ≤ Δ)
+    y {B} (hB : 0 ≤ B)
     (hb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i f (downLift d y)‖ ≤ B) :
     ∀ i ≤ m, ‖iteratedFDeriv ℝ i (f ∘ downLift d) y‖ ≤ B * coverBound Δ ^ m := by
   intro i hi
@@ -148,13 +149,13 @@ theorem downLift_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 /-- Common-cover descent changes the constant, preserving the native
 graph loss and arbitrary input gain. The source may live only on the
 coarsest covering torus. -/
-theorem common_stripped_physical_bound {E : Type*}
+theorem common_stripped_physical_bound {E}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
-    (Δ m : ℕ) (g e A : ℝ) (hA : 0 ≤ A) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ d : ℕ, d ≤ Δ →
-      ∀ w : SpaceTime, PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b → |w.1| ≤ 1 →
-      ∀ q : ℝ, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
+    {h a b} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
+    Δ m (g e A : ℝ) (hA : 0 ≤ A) :
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ d, d ≤ Δ →
+      ∀ w, PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b → |w.1| ≤ 1 →
+      ∀ q, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
       ∀ f : LiftPoint → E, ContDiff ℝ ∞ f →
       (∀ i ≤ m, ‖iteratedFDeriv ℝ i f (commonLift h n d w)‖ ≤
         A * ChartScales.Q n ^ g * ChartScales.S n ^ e) →
@@ -194,9 +195,9 @@ noncomputable def commonWave (a h : ℝ) (n d : ℕ) (r0 : ℝ) (c : CarrierData
     PhysicalGraphBounds.character ((ChartScales.carrier h n : ℝ) * (j : ℝ))
       (c.phase a h n r0 (PhysicalGraphBounds.physicalLift h n w))
 
-theorem commonWave_smoothAt {a : ℝ} (ha : 0 < a) (h : ℝ) (n d : ℕ) (r0 : ℝ)
-    (c : CarrierData) {amp : LiftPoint → ℂ} (hamp : ContDiff ℝ ∞ amp)
-    (hF : ContDiff ℝ ∞ c.F) (hG : ContDiff ℝ ∞ c.G) (j : ℤ) {w : SpaceTime}
+theorem commonWave_smoothAt {a} (ha : 0 < a) h n d r0
+    c {amp} (hamp : ContDiff ℝ ∞ amp)
+    (hF : ContDiff ℝ ∞ c.F) (hG : ContDiff ℝ ∞ c.G) j {w}
     (hw : PhysicalGraphBounds.radialProjection w ≠ 0) :
     ContDiffAt ℝ ∞ (commonWave a h n d r0 c amp j) w := by
   have hp := PhysicalGraphBounds.liftedPhase_smooth (PolarCharts.chart_contDiff ha c.chart)
@@ -212,11 +213,11 @@ to the stripped constant. -/
 theorem common_carrier_physical_bound {h a b Z r0 P B eBase : ℝ}
     (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
     (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (heBase : 0 ≤ eBase)
-    (Δ m : ℕ) (g eAmp A H : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ d : ℕ, d ≤ Δ →
-      ∀ w : SpaceTime, PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b →
+    Δ m (g eAmp A H : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H) :
+    ∃ C, 0 ≤ C ∧ ∀ n, 4 ≤ n → ∀ d, d ≤ Δ →
+      ∀ w, PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b →
       |w.1| ≤ 1 → ‖PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w)‖ ≤ Z →
-      ∀ q : ℝ, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
+      ∀ q, 0 < q → q / 2 ≤ ChartScales.Q n → ChartScales.Q n ≤ 2 * q →
       ∀ (c : CarrierData) (amp : LiftPoint → ℂ) (j : ℤ),
       |c.angular| ≤ P → |c.axial| ≤ P → |c.radial| ≤ P →
       |PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n w - c.center)| ≤ r0 →
@@ -237,13 +238,13 @@ theorem common_carrier_physical_bound {h a b Z r0 P B eBase : ℝ}
   obtain ⟨C, hC, hb⟩ := PhysicalGraphBounds.native_carrier_physical_bound (b := b)
     hh hh1 ha hZ hr0 hP hB heBase m g eAmp (A * coverBound Δ ^ m) H (by positivity) hH
   refine ⟨C, hC, ?_⟩
-  intro n hn d hd w hw ht hz q hq hlo hhi c amp j hp hpz hx0 hslot hamp hF hG hj hab hFb hGb
+  intro n hn d hd w hw ht hz q hq hlo hhi c amp j hp hpz hx0 hE hD hF hG hj hab hFb hGb
   have hQ := ChartScales.Q_pos n
   have hS := ChartScales.S_pos (show 1 ≤ n by omega)
-  apply hb n hn w hw ht hz q hq hlo hhi c.chart c.center c.angular c.axial c.radial hp hpz hx0 hslot
-    (amp ∘ downLift d) c.F c.G j (hamp.comp (downLift d).contDiff) hF hG hj
+  apply hb n hn w hw ht hz q hq hlo hhi c.chart c.center c.angular c.axial c.radial hp hpz hx0 hE
+    (amp ∘ downLift d) c.F c.G j (hD.comp (downLift d).contDiff) hF hG hj
   · intro i hi
-    have hh := downLift_jet_bound hamp hd (PhysicalGraphBounds.physicalLift h n w)
+    have hh := downLift_jet_bound hD hd (PhysicalGraphBounds.physicalLift h n w)
       (B := A * ChartScales.Q n ^ g * ChartScales.S n ^ eAmp) (by positivity) hab i hi
     exact hh.trans_eq (by ring)
   · exact hFb
@@ -254,144 +255,96 @@ noncomputable def labelRegion (D : ℝ) (L : Label) : Set (ℝ × Position) :=
   tsupport (SquaredPartition.dyadicMask (L.1 : ℤ)) ×ˢ
     tsupport (SquaredPartition.physicalSlowMask D L.1 L.2.1)
 
-theorem labelRegion_closed (D : ℝ) (L : Label) : IsClosed (labelRegion D L) :=
+theorem labelRegion_closed D L : IsClosed (labelRegion D L) :=
   isClosed_closure.prod isClosed_closure
 
 noncomputable def physicalMask (D : ℝ) (L : Label) (z : ℝ × Position) : ℝ :=
   SquaredPartition.dyadicMask (L.1 : ℤ) z.1 *
     SquaredPartition.physicalSlowMask D L.1 L.2.1 z.2
 
-theorem physicalMask_support_subset (D : ℝ) (L : Label) :
+theorem physicalMask_support_subset D L :
     support (physicalMask D L) ⊆ labelRegion D L := by
   intro z hz
-  obtain ⟨hd, hs⟩ := mul_ne_zero_iff.mp hz
+  obtain ⟨hd, hs⟩ := mul_ne_zero_iff.1 hz
   exact ⟨subset_tsupport _ hd, subset_tsupport _ hs⟩
 
-theorem labelRegion_band {D : ℝ} {L : Label} {z : ℝ × Position}
+theorem labelRegion_band {D} {L} {z}
     (hz : z ∈ labelRegion D L) :
     ChartScales.Q L.1 / 2 ≤ z.1 ∧ z.1 ≤ 2 * ChartScales.Q L.1 := by
-  simpa only [SquaredPartition.dyadicMask_tsupport, SquaredPartition.integerQ_nat, mem_Icc]
+  simpa [SquaredPartition.dyadicMask_tsupport, SquaredPartition.integerQ_nat, mem_Icc]
     using hz.1
 
-theorem labelRegion_active_relation {D : ℝ} {L : Label} {z : ℝ × Position}
+theorem labelRegion_active_relation {D} {L} {z}
     (hz : z ∈ labelRegion D L) : z.1 / 2 ≤ ChartScales.Q L.1 ∧ ChartScales.Q L.1 ≤ 2 * z.1 := by
   have hb := labelRegion_band hz
   constructor <;> linarith [hb.1, hb.2]
 
-theorem logCoordinate_in_band {q : ℝ} (hq : 0 < q) {n : ℕ}
+theorem logCoordinate_in_band {q} (hq : 0 < q) {n}
     (hlo : ChartScales.Q n / 2 ≤ q) (hhi : q ≤ 2 * ChartScales.Q n) :
     SquaredPartition.logCoordinate q ∈ Icc ((n : ℝ) - 1) ((n : ℝ) + 1) := by
   have hQ := ChartScales.Q_pos n
-  have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlogQ : Real.log (ChartScales.Q n) = -(n : ℝ) * Real.log 2 := by
-    rw [← SquaredPartition.integerQ_nat, SquaredPartition.log_integerQ]
-    simp only [Int.cast_natCast]
-  have hl := Real.log_le_log (div_pos hQ (by norm_num : (0 : ℝ) < 2)) hlo
-  have hu := Real.log_le_log hq hhi
-  rw [Real.log_div hQ.ne' (by norm_num : (2 : ℝ) ≠ 0), hlogQ] at hl
-  rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hQ.ne', hlogQ] at hu
-  change (n : ℝ) - 1 ≤ -Real.log q / Real.log 2 ∧ -Real.log q / Real.log 2 ≤ (n : ℝ) + 1
+  have h2 : 0 < log 2 := log_pos (by norm_num)
+  have hA : log (ChartScales.Q n) = -(n : ℝ) * log 2 := by simp [← SquaredPartition.integerQ_nat, SquaredPartition.log_integerQ, Int.cast_natCast]
+  have hl := log_le_log (div_pos hQ (by norm_num : (0 : ℝ) < 2)) hlo
+  have hu := log_le_log hq hhi
+  rw [log_div hQ.ne' (by norm_num : (2 : ℝ) ≠ 0), hA] at hl
+  rw [log_mul (by norm_num : (2 : ℝ) ≠ 0) hQ.ne', hA] at hu
+  change (n : ℝ) - 1 ≤ -log q / log 2 ∧ -log q / log 2 ≤ (n : ℝ) + 1
   constructor
-  · apply (le_div_iff₀ h2).mpr
+  · apply (le_div_iff₀ h2).2
     linarith
-  · apply (div_le_iff₀ h2).mpr
+  · apply (div_le_iff₀ h2).2
     linarith
 
-theorem labelRegion_adjacency {D : ℝ} {L M : Label} {z : ℝ × Position}
-    (hq : 0 < z.1) (hL : 1 ≤ L.1) (hM : 1 ≤ M.1) (hne : L ≠ M)
-    (hzL : z ∈ labelRegion D L) (hzM : z ∈ labelRegion D M) : SlotColoring.Adj D L M := by
-  have hl := logCoordinate_in_band hq (labelRegion_band hzL).1 (labelRegion_band hzL).2
-  have hm := logCoordinate_in_band hq (labelRegion_band hzM).1 (labelRegion_band hzM).2
-  have hLM : L.1 ≤ M.1 + 4 := by
-    have h : (L.1 : ℝ) ≤ (M.1 : ℝ) + 4 := by linarith [hl.1, hm.2]
-    exact_mod_cast h
-  have hML : M.1 ≤ L.1 + 4 := by
-    have h : (M.1 : ℝ) ≤ (L.1 : ℝ) + 4 := by linarith [hm.1, hl.2]
-    exact_mod_cast h
-  exact ⟨hL, hM, hne, hLM, hML, z.2,
-    SquaredPartition.physicalSlowMask_tsupport_subset_physicalBox D hL _ _ hzL.2,
-    SquaredPartition.physicalSlowMask_tsupport_subset_physicalBox D hM _ _ hzM.2⟩
-
-theorem labelRegion_color_injective {D : ℝ} {z : ℝ × Position} (hq : 0 < z.1) :
-    Set.InjOn SlotColoring.colorData {L : Label | 1 ≤ L.1 ∧ z ∈ labelRegion D L} := by
+theorem labelRegion_color_injective {D} {z} (hq : 0 < z.1) :
+    InjOn SlotColoring.colorData {L : Label | 1 ≤ L.1 ∧ z ∈ labelRegion D L} := by
   intro L hL M hM hc
   by_contra hne
   exact SlotColoring.colorData_proper D
-    (labelRegion_adjacency hq hL.1 hM.1 hne hL.2 hM.2) hc
+    ((fun {D : ℝ} {L M : Label} {z : ℝ × Position}
+      (hq : 0 < z.1) (hL : 1 ≤ L.1) (hM : 1 ≤ M.1) (hne : L ≠ M)
+      (hzL : z ∈ labelRegion D L) (hzM : z ∈ labelRegion D M) ↦ show SlotColoring.Adj D L M by
+        have hl := logCoordinate_in_band hq (labelRegion_band hzL).1 (labelRegion_band hzL).2
+        have hm := logCoordinate_in_band hq (labelRegion_band hzM).1 (labelRegion_band hzM).2
+        have hLM : L.1 ≤ M.1 + 4 := by
+          have h : (L.1 : ℝ) ≤ (M.1 : ℝ) + 4 := by linarith [hl.1, hm.2]
+          exact_mod_cast h
+        have hML : M.1 ≤ L.1 + 4 := by
+          have h : (M.1 : ℝ) ≤ (L.1 : ℝ) + 4 := by linarith [hm.1, hl.2]
+          exact_mod_cast h
+        exact ⟨hL, hM, hne, hLM, hML, z.2,
+          SquaredPartition.physicalSlowMask_tsupport_subset_physicalBox D hL _ _ hzL.2,
+          SquaredPartition.physicalSlowMask_tsupport_subset_physicalBox D hM _ _ hzM.2⟩) hq hL.1 hM.1 hne hL.2 hM.2) hc
 
 abbrev PositiveParam := Ioi (0 : ℝ) × Position
-
-theorem dyadic_closed_locallyFinite :
-    LocallyFinite fun n : ℕ => {q : Ioi (0 : ℝ) |
-      (q : ℝ) ∈ tsupport (SquaredPartition.dyadicMask (n : ℤ))} := by
-  have hc : Continuous (fun q : Ioi (0 : ℝ) => SquaredPartition.logCoordinate q) :=
-    ((continuous_subtype_val.log (fun q => q.property.ne')).neg).div_const (Real.log 2)
-  have hl := (SquaredPartition.lineMask_locallyFinite.comp_injective Int.ofNat_injective).preimage_continuous hc
-  apply hl.subset
-  intro n q hq
-  change SquaredPartition.logCoordinate q ∈ tsupport (SquaredPartition.lineMask (n : ℤ))
-  rw [SquaredPartition.lineMask_tsupport]
-  have hb : ChartScales.Q n / 2 ≤ (q : ℝ) ∧ (q : ℝ) ≤ 2 * ChartScales.Q n := by
-    simp only [SquaredPartition.dyadicMask_tsupport, SquaredPartition.integerQ_nat, mem_Icc] at hq
-    exact hq
-  simpa only [Int.cast_natCast] using logCoordinate_in_band q.property hb.1 hb.2
-
-theorem labelRegion_locallyFinite (D : ℝ) :
-    LocallyFinite fun L : Label => {z : PositiveParam | ((z.1 : ℝ), z.2) ∈ labelRegion D L} := by
-  have hb := dyadic_closed_locallyFinite.preimage_continuous
-    (continuous_fst : Continuous (Prod.fst : PositiveParam → Ioi (0 : ℝ)))
-  have hg (n : ℕ) : LocallyFinite fun k : SlotColoring.Grid =>
-      {z : PositiveParam | z.2 ∈ tsupport (SquaredPartition.physicalSlowMask D n k)} :=
-    (SquaredPartition.physicalSlowMask_locallyFinite D n).closure.preimage_continuous continuous_snd
-  have hs (n : ℕ) : LocallyFinite fun k : SlotColoring.Grid × Bool =>
-      {z : PositiveParam | z.2 ∈ tsupport (SquaredPartition.physicalSlowMask D n k.1)} := by
-    simpa only [inter_univ] using SquaredPartition.locallyFinite_pair_inter (hg n)
-      (fun _ => locallyFinite_of_finite (fun _ : Bool => (univ : Set PositiveParam)))
-  exact SquaredPartition.locallyFinite_pair_inter hb hs
 
 abbrev BandLabel := {L : Label // 4 ≤ L.1}
 abbrev Harmonic (H : ℕ) := ↥(Finset.Icc (-(H : ℤ)) (H : ℤ))
 abbrev WaveIndex (H : ℕ) := BandLabel × Harmonic H
 
-theorem harmonic_bound {H : ℕ} (j : Harmonic H) : |((j : ℤ) : ℝ)| ≤ (H : ℝ) := by
-  have hj : |(j : ℤ)| ≤ (H : ℤ) := abs_le.mpr (Finset.mem_Icc.mp j.property)
-  exact_mod_cast hj
-
-theorem harmonic_card (H : ℕ) : Fintype.card (Harmonic H) = 2 * H + 1 := by
-  simp only [Harmonic, Fintype.card_coe, Int.card_Icc]
-  omega
+theorem harmonic_bound {H} (j : Harmonic H) : |((j : ℤ) : ℝ)| ≤ (H : ℝ) := by
+  exact_mod_cast (abs_le.2 (Finset.mem_Icc.1 j.property) : |(j : ℤ)| ≤ (H : ℤ))
 
 noncomputable def waveColor {H : ℕ} (I : WaveIndex H) : SlotColoring.Palette × Harmonic H :=
   (SlotColoring.colorData I.1.val, I.2)
 
-theorem waveRegion_card_le {D : ℝ} {H : ℕ} {z : ℝ × Position} (hq : 0 < z.1)
+theorem waveRegion_card_le {D} {H} {z} (hq : 0 < z.1)
     (s : Finset (WaveIndex H)) (hs : ∀ I ∈ s, z ∈ labelRegion D I.1.val) :
     s.card ≤ 2250 * (2 * H + 1) := by
-  classical
-  have hi : Set.InjOn waveColor (s : Set (WaveIndex H)) := by
-    intro I hI J hJ hcol
-    change (SlotColoring.colorData I.1.val, I.2) = (SlotColoring.colorData J.1.val, J.2) at hcol
-    have hlabel : I.1.val = J.1.val := labelRegion_color_injective hq
-      ⟨by have := I.1.property; omega, hs I hI⟩
-      ⟨by have := J.1.property; omega, hs J hJ⟩ (congrArg Prod.fst hcol)
-    exact Prod.ext (Subtype.ext hlabel)
-      (congrArg (fun z : SlotColoring.Palette × Harmonic H => z.2) hcol)
-  have hf : Function.Injective (fun I : s => waveColor (H := H) I.val) := by
-    intro I J he
-    exact Subtype.ext (hi I.property J.property he)
-  have hc := Fintype.card_le_of_injective (fun I : s => waveColor (H := H) I.val) hf
   calc
     s.card ≤ Fintype.card (SlotColoring.Palette × Harmonic H) := by
-      simpa only [Fintype.card_coe] using hc
-    _ = _ := by rw [Fintype.card_prod, SlotColoring.palette_card, harmonic_card]
-
-theorem waveRegion_locallyFinite (D : ℝ) (H : ℕ) :
-    LocallyFinite fun I : WaveIndex H =>
-      {z : PositiveParam | ((z.1 : ℝ), z.2) ∈ labelRegion D I.1.val} := by
-  have hb := (labelRegion_locallyFinite D).comp_injective
-    (Subtype.val_injective : Function.Injective (fun L : BandLabel => L.val))
-  simpa only [inter_univ, Function.comp_def] using SquaredPartition.locallyFinite_pair_inter hb
-    (fun _ => locallyFinite_of_finite (fun _ : Harmonic H => (univ : Set PositiveParam)))
+      simpa [Fintype.card_coe] using (Fintype.card_le_of_injective (fun I : s => waveColor (H := H) I.val) (show Injective (fun I : s => waveColor (H := H) I.val) by
+          intro I J he
+          exact Subtype.ext ((show InjOn waveColor (s : Set (WaveIndex H)) by
+              intro I hI J hJ hA
+              change (SlotColoring.colorData I.1.val, I.2) = (SlotColoring.colorData J.1.val, J.2) at hA
+              exact Prod.ext (Subtype.ext (labelRegion_color_injective hq
+                  ⟨by have := I.1.property; omega, hs I hI⟩
+                  ⟨by have := J.1.property; omega, hs J hJ⟩ (congrArg Prod.fst hA) : I.1.val = J.1.val))
+                (congrArg (fun z => z.2) hA)) I.property J.property he)))
+    _ = _ := by rw [Fintype.card_prod, SlotColoring.palette_card, (fun H ↦ show Fintype.card (Harmonic H) = 2 * H + 1 by
+        simp [Harmonic, Fintype.card_coe, Int.card_Icc]
+        omega)]
 
 noncomputable def preterminal : Set SpaceTime := {w | w.1 < 1}
 
@@ -401,12 +354,12 @@ theorem preterminal_open : IsOpen preterminal := isOpen_lt continuous_fst contin
 noncomputable def physicalQ (h : ℝ) (w : SpaceTime) : ℝ :=
   SimilarityProfile.q h (AxisymmetricFields.profilePoint w.1 w.2)
 
-theorem physicalQ_pos {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {w : SpaceTime} (hw : w ∈ preterminal) : 0 < physicalQ h w :=
+theorem physicalQ_pos {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {w} (hw : w ∈ preterminal) : 0 < physicalQ h w :=
   SimilarityProfile.q_pos hh hh1 hw
 
-theorem physicalQ_smoothAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {w : SpaceTime} (hw : w ∈ preterminal) : ContDiffAt ℝ ∞ (physicalQ h) w :=
+theorem physicalQ_smoothAt {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {w} (hw : w ∈ preterminal) : ContDiffAt ℝ ∞ (physicalQ h) w :=
   (SimilarityProfile.q_smoothAt (p := AxisymmetricFields.profilePoint w.1 w.2) hh hh1 hw).comp w
     AxisymmetricFields.contDiff_profilePoint.contDiffAt
 
@@ -425,140 +378,137 @@ theorem physicalPosition_continuous : Continuous physicalPosition := by
 noncomputable def physicalParams (h : ℝ) (w : SpaceTime) : ℝ × Position :=
   (physicalQ h w, physicalPosition w)
 
-theorem physicalParams_continuousAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {w : SpaceTime} (hw : w ∈ preterminal) : ContinuousAt (physicalParams h) w :=
+theorem physicalParams_continuousAt {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {w} (hw : w ∈ preterminal) : ContinuousAt (physicalParams h) w :=
   (physicalQ_smoothAt hh hh1 hw).continuousAt.prodMk physicalPosition_continuous.continuousAt
 
 noncomputable def positiveParams {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     (w : preterminal) : PositiveParam :=
   (⟨physicalQ h w, physicalQ_pos hh hh1 w.property⟩, physicalPosition w)
 
-theorem positiveParams_continuous {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) :
-    Continuous (positiveParams hh hh1) := by
-  have hq : Continuous (fun w : preterminal => physicalQ h w) := by
-    apply continuous_iff_continuousAt.mpr
-    intro w
-    exact (physicalQ_smoothAt hh hh1 w.property).continuousAt.comp continuousAt_subtype_val
-  exact (hq.subtype_mk _).prodMk (physicalPosition_continuous.comp continuous_subtype_val)
+theorem positiveParams_continuous {h} hh (hh1 : h < 1 / 2) :
+    Continuous (positiveParams hh hh1) := ((show Continuous (fun w : preterminal => physicalQ h w) by
+      apply continuous_iff_continuousAt.2
+      intro w
+      exact (physicalQ_smoothAt hh hh1 w.property).continuousAt.comp continuousAt_subtype_val).subtype_mk _).prodMk (physicalPosition_continuous.comp continuous_subtype_val)
 
-theorem waveRegion_closed (D : ℝ) {H : ℕ} (I : WaveIndex H) :
-    IsClosed {z : PositiveParam | ((z.1 : ℝ), z.2) ∈ labelRegion D I.1.val} :=
-  (labelRegion_closed D I.1.val).preimage ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
-
-/-- A locally finite closed family has a neighborhood with no new
-indices beyond the finite family active at the point. -/
-theorem active_neighborhood {ι X : Type*} [TopologicalSpace X]
-    {V : ι → Set X} (hV : LocallyFinite V) (hc : ∀ i, IsClosed (V i)) (x : X) :
-    ∃ s : Finset ι, (∀ i, i ∈ s ↔ x ∈ V i) ∧
-      ∀ᶠ y in 𝓝 x, ∀ i, y ∈ V i → i ∈ s := by
-  classical
-  let s := (hV.point_finite x).toFinset
-  refine ⟨s, fun i => (hV.point_finite x).mem_toFinset, ?_⟩
-  filter_upwards [hV.iInter_compl_mem_nhds hc x] with y hy
-  intro i hi
-  by_contra hn
-  have hx : x ∉ V i := by simpa [s] using hn
-  exact (mem_iInter₂.mp hy i hx) hi
-
-/-- Local finiteness is used only on the actual positive-`q` domain. -/
-theorem physical_active_neighborhood {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (H : ℕ) {w : SpaceTime} (hw : w ∈ preterminal) :
-    ∃ s : Finset (WaveIndex H),
-      (∀ I, I ∈ s ↔ physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val) ∧
-      ∀ᶠ y in 𝓝 w, y ∈ preterminal ∧
-        ∀ I, physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val → I ∈ s := by
-  obtain ⟨s, hs, hnear⟩ := active_neighborhood (waveRegion_locallyFinite (CoordinateAlgebra.D h) H)
-    (waveRegion_closed (CoordinateAlgebra.D h)) (positiveParams hh hh1 ⟨w, hw⟩)
-  have hsub : ∀ᶠ y : preterminal in 𝓝 (⟨w, hw⟩ : preterminal),
-      ∀ I, physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val → I ∈ s :=
-    (positiveParams_continuous hh hh1).continuousAt hnear
-  obtain ⟨U, hU, hUs⟩ := (mem_nhds_subtype preterminal ⟨w, hw⟩ _).mp hsub
-  refine ⟨s, hs, ?_⟩
-  filter_upwards [hU, preterminal_open.mem_nhds hw] with y hy hyt
-  exact ⟨hyt, hUs (show (⟨y, hyt⟩ : preterminal) ∈ Subtype.val ⁻¹' U from hy)⟩
-
-theorem iteratedFDeriv_eq_of_eventuallyEq {E F : Type*}
+theorem iteratedFDeriv_eq_of_eventuallyEq {E F}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {f g : E → F} {x : E} (he : f =ᶠ[𝓝 x] g) (m : ℕ) :
+    {f g : E → F} {x} (he : f =ᶠ[𝓝 x] g) m :
     iteratedFDeriv ℝ m f x = iteratedFDeriv ℝ m g x := by
-  have he' : f =ᶠ[𝓝[univ] x] g := by simpa only [nhdsWithin_univ] using he
-  simpa only [iteratedFDerivWithin_univ] using he'.iteratedFDerivWithin_eq he.self_of_nhds m
+  simpa [iteratedFDerivWithin_univ] using (by simpa [nhdsWithin_univ] using he : f =ᶠ[𝓝[univ] x] g).iteratedFDerivWithin_eq he.self_of_nhds m
 
-theorem iteratedFDeriv_finset_sum_at {ι E F : Type*}
+theorem iteratedFDeriv_finset_sum_at {ι E F}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (s : Finset ι) {f : ι → E → F} {x : E} {m : ℕ}
+    s {f : ι → E → F} {x} {m : ℕ}
     (hf : ∀ i ∈ s, ContDiffAt ℝ m (f i) x) :
-    iteratedFDeriv ℝ m (fun y => ∑ i ∈ s, f i y) x =
-      ∑ i ∈ s, iteratedFDeriv ℝ m (f i) x := by
-  simpa only [iteratedFDerivWithin_univ] using
-    iteratedFDerivWithin_fun_sum_apply uniqueDiffOn_univ (mem_univ x)
-      (fun i hi => (hf i hi).contDiffWithinAt)
+    iteratedFDeriv ℝ m (∑ i ∈ s, f i ·) x =
+      ∑ i ∈ s, iteratedFDeriv ℝ m (f i) x :=
+  iteratedFDeriv_fun_sum_apply hf
 
 /-- A mask support hypothesis produces an actual local finite-sum identity.
 The summands need not have any native-torus periodicity. -/
-theorem masked_finsum_eventually {E : Type*} [AddCommMonoid E] {h : ℝ}
-    (hh : 0 < h) (hh1 : h < 1 / 2) {H : ℕ} (f : WaveIndex H → SpaceTime → E)
+theorem masked_finsum_eventually {E} [AddCommMonoid E] {h}
+    (hh : 0 < h) (hh1 : h < 1 / 2) {H} (f : WaveIndex H → SpaceTime → E)
     (hsupp : ∀ I y, y ∈ preterminal → f I y ≠ 0 →
       physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val)
-    {w : SpaceTime} (hw : w ∈ preterminal) :
-    ∃ s : Finset (WaveIndex H),
+    {w} (hw : w ∈ preterminal) :
+    ∃ s,
       (∀ I, I ∈ s ↔ physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val) ∧
-      (fun y => ∑ᶠ I, f I y) =ᶠ[𝓝 w] fun y => ∑ I ∈ s, f I y := by
-  obtain ⟨s, hs, hn⟩ := physical_active_neighborhood hh hh1 H hw
+      (∑ᶠ I, f I ·) =ᶠ[𝓝 w] fun y => ∑ I ∈ s, f I y := by
+  obtain ⟨s, hs, hn⟩ : ∃ s : Finset (WaveIndex H),
+      (∀ I, I ∈ s ↔ physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val) ∧
+      ∀ᶠ y in 𝓝 w, y ∈ preterminal ∧
+        ∀ I, physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val → I ∈ s := by
+    obtain ⟨s, hs, hA⟩ := (fun {ι X : Type} [TopologicalSpace X]
+        {V : ι → Set X} hV (hc : ∀ i, IsClosed (V i)) x ↦ show ∃ s, (∀ i, i ∈ s ↔ x ∈ V i) ∧
+          ∀ᶠ y in 𝓝 x, ∀ i, y ∈ V i → i ∈ s by
+        let s := (hV.point_finite x).toFinset
+        refine ⟨s, fun i => (hV.point_finite x).mem_toFinset, ?_⟩
+        filter_upwards [hV.iInter_compl_mem_nhds hc x] with y hy
+        intro i hi
+        by_contra hn
+        have hx : x ∉ V i := by simpa [s] using hn
+        exact (mem_iInter₂.1 hy i hx) hi) ((fun D ↦ show LocallyFinite fun I : WaveIndex H =>
+     {z : PositiveParam | ((z.1 : ℝ), z.2) ∈ labelRegion D I.1.val} by
+        simpa [inter_univ, comp_def] using SquaredPartition.locallyFinite_pair_inter (((show LocallyFinite fun L => {z | ((z.1 : ℝ), z.2) ∈ labelRegion D L} by
+              have hg (n : ℕ) : LocallyFinite fun k =>
+                  {z : PositiveParam | z.2 ∈ tsupport (SquaredPartition.physicalSlowMask D n k)} :=
+                (SquaredPartition.physicalSlowMask_locallyFinite D n).closure.preimage_continuous continuous_snd
+              exact SquaredPartition.locallyFinite_pair_inter ((show LocallyFinite fun n : ℕ => {q : Ioi (0 : ℝ) |
+                      (q : ℝ) ∈ tsupport (SquaredPartition.dyadicMask (n : ℤ))} by
+                    apply ((SquaredPartition.lineMask_locallyFinite.comp_injective Int.ofNat_injective).preimage_continuous (((continuous_subtype_val.log (fun q => q.property.ne')).neg).div_const (log 2) : Continuous (fun q : Ioi (0 : ℝ) => SquaredPartition.logCoordinate q))).subset
+                    intro n q hq
+                    change SquaredPartition.logCoordinate q ∈ tsupport (SquaredPartition.lineMask (n : ℤ))
+                    rw [SquaredPartition.lineMask_tsupport]
+                    have hb : ChartScales.Q n / 2 ≤ (q : ℝ) ∧ (q : ℝ) ≤ 2 * ChartScales.Q n := by
+                      simp [SquaredPartition.dyadicMask_tsupport, SquaredPartition.integerQ_nat, mem_Icc] at hq
+                      exact hq
+                    simpa [Int.cast_natCast] using logCoordinate_in_band q.property hb.1 hb.2).preimage_continuous
+                  (continuous_fst : Continuous (Prod.fst : PositiveParam → Ioi (0 : ℝ)))) (fun n ↦ show LocallyFinite fun k : SlotColoring.Grid × Bool =>
+                  {z | z.2 ∈ tsupport (SquaredPartition.physicalSlowMask D n k.1)} by
+                  simpa [inter_univ] using SquaredPartition.locallyFinite_pair_inter (hg n)
+                    (fun _ => locallyFinite_of_finite (fun _ => (univ : Set PositiveParam)))))).comp_injective
+            (Subtype.val_injective : Injective (fun L : BandLabel => L.val)))
+          (fun _ => locallyFinite_of_finite (fun _ => (univ : Set PositiveParam)))) (CoordinateAlgebra.D h))
+      ((fun D {H : ℕ} (I : WaveIndex H) ↦ ((labelRegion_closed D I.1.val).preimage ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd) : IsClosed {z : PositiveParam | ((z.1 : ℝ), z.2) ∈ labelRegion D I.1.val})) (CoordinateAlgebra.D h)) (positiveParams hh hh1 ⟨w, hw⟩)
+    obtain ⟨U, hU, hUs⟩ := (mem_nhds_subtype preterminal ⟨w, hw⟩ _).1 ((positiveParams_continuous hh hh1).continuousAt hA : ∀ᶠ y : preterminal in 𝓝 (⟨w, hw⟩ : preterminal),
+        ∀ I, physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val → I ∈ s)
+    refine ⟨s, hs, ?_⟩
+    filter_upwards [hU, preterminal_open.mem_nhds hw] with y hy hyt
+    exact ⟨hyt, hUs (show (⟨y, hyt⟩ : preterminal) ∈ Subtype.val ⁻¹' U from hy)⟩
   refine ⟨s, hs, ?_⟩
   filter_upwards [hn] with y hy
   apply finsum_eq_sum_of_support_subset
   intro I hI
   exact hy.2 I (hsupp I y hy.1 hI)
 
-theorem masked_finsum_smooth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) {H : ℕ}
+theorem masked_finsum_smooth {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {h} (hh : 0 < h) (hh1 : h < 1 / 2) {H}
     (f : WaveIndex H → SpaceTime → E)
     (hf : ∀ I w, w ∈ preterminal → ContDiffAt ℝ ∞ (f I) w)
     (hsupp : ∀ I y, y ∈ preterminal → f I y ≠ 0 →
       physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val) :
-    ContDiffOn ℝ ∞ (fun y => ∑ᶠ I, f I y) preterminal := by
+    ContDiffOn ℝ ∞ (∑ᶠ I, f I ·) preterminal := by
   intro w hw
   obtain ⟨s, _, he⟩ := masked_finsum_eventually hh hh1 f hsupp hw
   exact ((ContDiffAt.sum (fun I _ => hf I w hw)).congr_of_eventuallyEq he).contDiffWithinAt
 
-theorem masked_finsum_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) {H : ℕ}
+theorem masked_finsum_jet_bound {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {h} (hh : 0 < h) (hh1 : h < 1 / 2) {H}
     (f : WaveIndex H → SpaceTime → E)
     (hf : ∀ I w, w ∈ preterminal → ContDiffAt ℝ ∞ (f I) w)
     (hsupp : ∀ I y, y ∈ preterminal → f I y ≠ 0 →
       physicalParams h y ∈ labelRegion (CoordinateAlgebra.D h) I.1.val)
-    {w : SpaceTime} (hw : w ∈ preterminal) (m : ℕ) {B : ℝ} (hB : 0 ≤ B)
+    {w} (hw : w ∈ preterminal) m {B} (hB : 0 ≤ B)
     (hb : ∀ I, physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val →
       ‖iteratedFDeriv ℝ m (f I) w‖ ≤ B) :
-    ‖iteratedFDeriv ℝ m (fun y => ∑ᶠ I, f I y) w‖ ≤ (2250 * (2 * H + 1) : ℕ) * B := by
-  classical
+    ‖iteratedFDeriv ℝ m (∑ᶠ I, f I ·) w‖ ≤ (2250 * (2 * H + 1) : ℕ) * B := by
   obtain ⟨s, hs, he⟩ := masked_finsum_eventually hh hh1 f hsupp hw
   rw [iteratedFDeriv_eq_of_eventuallyEq he m,
     iteratedFDeriv_finset_sum_at s (fun I _ => (hf I w hw).of_le (nat_le_infty m))]
   calc
     _ ≤ ∑ I ∈ s, ‖iteratedFDeriv ℝ m (f I) w‖ := norm_sum_le _ _
-    _ ≤ ∑ _I ∈ s, B := Finset.sum_le_sum (fun I hI => hb I ((hs I).mp hI))
+    _ ≤ ∑ _I ∈ s, B := Finset.sum_le_sum (fun I hI => hb I ((hs I).1 hI))
     _ = (s.card : ℝ) * B := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_right (by
-      exact_mod_cast waveRegion_card_le (physicalQ_pos hh hh1 hw) s (fun I hI => (hs I).mp hI)) hB
+      exact_mod_cast waveRegion_card_le (physicalQ_pos hh hh1 hw) s (fun I hI => (hs I).1 hI)) hB
 
 /-- A closed input support condition remains true on the topological
 support of a physical field. Only continuity at the point is needed. -/
-theorem closed_property_on_tsupport {E X Y : Type*} [Zero E]
-    [TopologicalSpace X] [TopologicalSpace Y] {f : X → E} {g : X → Y}
-    {U : Set X} (hU : IsOpen U) {x : X} (hx : x ∈ U)
+theorem closed_property_on_tsupport {E X Y} [Zero E]
+    [TopologicalSpace X] [TopologicalSpace Y] {f : X → E} {g}
+    {U} (hU : IsOpen U) {x} (hx : x ∈ U)
     (hg : ContinuousAt g x) {S : Set Y} (hS : IsClosed S)
     (hs : ∀ y ∈ U, f y ≠ 0 → g y ∈ S) (ht : x ∈ tsupport f) : g x ∈ S := by
   by_contra ho
-  have he : f =ᶠ[𝓝 x] fun _ => 0 := by
-    filter_upwards [hU.mem_nhds hx, hg (hS.isOpen_compl.mem_nhds ho)] with y hy hys
-    by_contra hfy
-    exact hys (hs y hy hfy)
-  exact (notMem_tsupport_iff_eventuallyEq.mpr he) ht
+  exact (notMem_tsupport_iff_eventuallyEq.2 (show f =ᶠ[𝓝 x] fun _ => 0 by
+      filter_upwards [hU.mem_nhds hx, hg (hS.isOpen_compl.mem_nhds ho)] with y hy hys
+      by_contra hfy
+      exact hys (hs y hy hfy))) ht
 
-theorem jet_zero_off_tsupport {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F) (m : ℕ) {x : E}
+theorem jet_zero_off_tsupport {E F} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (f : E → F) m {x}
     (hx : x ∉ tsupport f) : iteratedFDeriv ℝ m f x = 0 := by
   by_contra hn
   exact hx ((tsupport_iteratedFDeriv_subset m) (subset_tsupport _ hn))
@@ -568,67 +518,62 @@ noncomputable def CarrierData.withChart (c : CarrierData) (i : PolarCharts.Index
 
 noncomputable def chooseChart (a : ℝ) (x : Plane) : PolarCharts.Index := by
   classical
-  exact if hi : ∃ i : PolarCharts.Index, x ∈ PolarCharts.chartDomain a i then Classical.choose hi else 0
+  exact if hi : ∃ i, x ∈ PolarCharts.chartDomain a i then Classical.choose hi else 0
 
-theorem chooseChart_valid {a b : ℝ} (ha : 0 < a) {x : Plane}
+theorem chooseChart_valid {a b} (ha : 0 < a) {x : Plane}
     (hx : x ∈ PhysicalGraphBounds.annulus a b) : x ∈ PolarCharts.chartDomain a (chooseChart a x) := by
   obtain ⟨i, hi⟩ := PolarCharts.annulus_covered ha hx
-  have he : ∃ j : PolarCharts.Index, x ∈ PolarCharts.chartDomain a j :=
+  have he : ∃ j, x ∈ PolarCharts.chartDomain a j :=
     ⟨i, PolarCharts.sector_subset_chartDomain ha i hi⟩
-  simp only [chooseChart, dite_eq_left he]
+  simp [chooseChart, dite_eq_left he]
   exact Classical.choose_spec he
 
 noncomputable def polarCarrier (c : CarrierData) (k : ℝ) (j : ℤ) (ε : ℝ)
     (zt : ℝ × ℝ) (v : ℝ) (rθ : Plane) : ℂ :=
   PhaseCalculus.harmonic k j ε c.angular c.axial c.radial c.F c.G ((rθ.1, zt), (rθ.2, v))
 
-@[simp] theorem withChart_chart (c : CarrierData) (i : PolarCharts.Index) :
+@[simp] theorem withChart_chart (c : CarrierData) i :
     (c.withChart i).chart = i := rfl
 
-@[simp] theorem withChart_center (c : CarrierData) (i : PolarCharts.Index) :
+@[simp] theorem withChart_center (c : CarrierData) i :
     (c.withChart i).center = c.center := rfl
 
-@[simp] theorem polarCarrier_withChart (c : CarrierData) (i : PolarCharts.Index)
-    (k : ℝ) (j : ℤ) (ε : ℝ) (zt : ℝ × ℝ) (v : ℝ) :
+@[simp] theorem polarCarrier_withChart c i
+    k j ε zt v :
     polarCarrier (c.withChart i) k j ε zt v = polarCarrier c k j ε zt v := rfl
 
-theorem polarCarrier_periodic (c : CarrierData) (k : ℝ) (j : ℤ) (ε : ℝ)
-    (zt : ℝ × ℝ) (v : ℝ) (m : ℤ) (hkp : k * c.angular = (m : ℝ)) :
-    ∀ r : ℝ, Periodic (fun θ => polarCarrier c k j ε zt v (r, θ)) (2 * Real.pi) := by
-  intro r
-  exact PhaseCalculus.harmonic_theta_periodic k j m ε c.angular c.axial c.radial c.F c.G
-    (r, zt) v hkp
-
-theorem commonWave_polar (a h : ℝ) (n d : ℕ) (r0 : ℝ) (c : CarrierData)
-    (amp : LiftPoint → ℂ) (j : ℤ) (w : SpaceTime) :
+theorem commonWave_polar a h n d r0 c
+    amp j w :
     commonWave a h n d r0 c amp j w = amp (commonLift h n d w) *
       polarCarrier c (ChartScales.carrier h n) j (ChartScales.epsilon h n)
         (PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w))
         (PhysicalGraphBounds.slotTime h n c.center r0 w)
         (PolarCharts.chart a c.chart (PhysicalGraphBounds.scaledRadial n w)) := by
   unfold commonWave CarrierData.phase PhysicalGraphBounds.liftedPhase
-  rw [Function.comp_apply, PhysicalGraphBounds.character_phase_eq_harmonic,
+  rw [comp_apply, PhysicalGraphBounds.character_phase_eq_harmonic,
     PhysicalGraphBounds.slotMap_formula, PhysicalGraphBounds.liftXY_physicalLift]
   rfl
 
-theorem commonWave_charts_agree {a : ℝ} (ha : 0 < a) (h : ℝ) (n d : ℕ) (r0 : ℝ)
-    (c : CarrierData) (amp : LiftPoint → ℂ) (j : ℤ) (w : SpaceTime)
+theorem commonWave_charts_agree {a} (ha : 0 < a) h n d r0
+    (c : CarrierData) amp j w
     (m : ℤ) (hkp : (ChartScales.carrier h n : ℝ) * c.angular = (m : ℝ))
-    (i k : PolarCharts.Index)
+    i k
     (hi : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a i)
     (hk : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a k) :
     commonWave a h n d r0 (c.withChart i) amp j w =
       commonWave a h n d r0 (c.withChart k) amp j w := by
   rw [commonWave_polar, commonWave_polar]
   simp only [withChart_center, withChart_chart, polarCarrier_withChart]
-  have hp := polarCarrier_periodic c (ChartScales.carrier h n : ℝ) j (ChartScales.epsilon h n)
-    (PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w))
-    (PhysicalGraphBounds.slotTime h n c.center r0 w) m hkp
-  have he := PolarCharts.chart_periodic_agree ha
-    (polarCarrier c (ChartScales.carrier h n) j (ChartScales.epsilon h n)
-      (PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w))
-      (PhysicalGraphBounds.slotTime h n c.center r0 w)) hp i k hi hk
-  exact congrArg (fun z : ℂ => amp (commonLift h n d w) * z) he
+  exact congrArg (fun z => amp (commonLift h n d w) * z) (PolarCharts.chart_periodic_agree ha
+      (polarCarrier c (ChartScales.carrier h n) j (ChartScales.epsilon h n)
+        (PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w))
+        (PhysicalGraphBounds.slotTime h n c.center r0 w)) ((fun c k j ε
+              zt v (m : ℤ) (hkp : k * c.angular = (m : ℝ)) ↦ show ∀ r, Periodic (fun θ => polarCarrier c k j ε zt v (r, θ)) (2 * Real.pi) by
+              intro r
+              exact PhaseCalculus.harmonic_theta_periodic k j m ε c.angular c.axial c.radial c.F c.G
+                (r, zt) v hkp) c (ChartScales.carrier h n : ℝ) j (ChartScales.epsilon h n)
+            (PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w))
+            (PhysicalGraphBounds.slotTime h n c.center r0 w) m hkp) i k hi hk)
 
 /-- A genuine angular carrier: valid polar charts are selected pointwise;
 the integer angular mode will prove that the selection is smooth. -/
@@ -636,61 +581,48 @@ noncomputable def globalWave (a h : ℝ) (n d : ℕ) (r0 : ℝ) (c : CarrierData
     (amp : LiftPoint → ℂ) (j : ℤ) (w : SpaceTime) : ℂ :=
   commonWave a h n d r0 (c.withChart (chooseChart a (PhysicalGraphBounds.scaledRadial n w))) amp j w
 
-theorem globalWave_eq_zero {a h r0 : ℝ} {n d : ℕ} {c : CarrierData}
-    {amp : LiftPoint → ℂ} {j : ℤ} {w : SpaceTime} (hz : amp (commonLift h n d w) = 0) :
-    globalWave a h n d r0 c amp j w = 0 := by simp only [globalWave, commonWave, hz, zero_mul]
+theorem globalWave_eq_zero {a h r0} {n d} {c}
+    {amp} {j} {w} (hz : amp (commonLift h n d w) = 0) :
+    globalWave a h n d r0 c amp j w = 0 := by grind [globalWave, commonWave, zero_mul]
 
-theorem globalWave_eventually_common {a b h r0 : ℝ} (ha : 0 < a) (n d : ℕ)
-    (c : CarrierData) (amp : LiftPoint → ℂ) (j : ℤ) (m : ℤ)
+theorem globalWave_eventually_common {a b h r0} (ha : 0 < a) n d
+    c amp j (m : ℤ)
     (hkp : (ChartScales.carrier h n : ℝ) * c.angular = (m : ℝ))
     (hs : ∀ y, amp (commonLift h n d y) ≠ 0 →
       PhysicalGraphBounds.scaledRadial n y ∈ PhysicalGraphBounds.annulus a b)
-    {w : SpaceTime} (i : PolarCharts.Index)
+    {w} i
     (hi : PhysicalGraphBounds.scaledRadial n w ∈ PolarCharts.chartDomain a i) :
     globalWave a h n d r0 c amp j =ᶠ[𝓝 w] commonWave a h n d r0 (c.withChart i) amp j := by
   filter_upwards [(PhysicalGraphBounds.scaledRadial n).continuous.continuousAt
     ((PolarCharts.chartDomain_open a i).mem_nhds hi)] with y hy
   by_cases hz : amp (commonLift h n d y) = 0
-  · simp only [globalWave, commonWave, hz, zero_mul]
+  · simp [globalWave, commonWave, hz, zero_mul]
   · exact commonWave_charts_agree ha h n d r0 c amp j y m hkp _ i (chooseChart_valid ha (hs y hz)) hy
 
-theorem globalWave_ne_zero_amp {a h r0 : ℝ} {n d : ℕ} {c : CarrierData}
-    {amp : LiftPoint → ℂ} {j : ℤ} {w : SpaceTime}
-    (hw : globalWave a h n d r0 c amp j w ≠ 0) : amp (commonLift h n d w) ≠ 0 := by
-  intro hz
-  exact hw (globalWave_eq_zero hz)
-
-theorem physicalSlowPair_eq (h : ℝ) (n : ℕ) (w : SpaceTime) :
-    PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w) =
-      (ChartScales.Q n ^ (-CoordinateAlgebra.D h) * w.2 2, (1 - w.1) / ChartScales.Q n) := by
-  simp only [PhysicalGraphBounds.liftZT_apply, PhysicalGraphBounds.physicalLift,
-    PhysicalGraphBounds.physicalChart, PhysicalGraphBounds.chartLinear_apply]
-  ext <;> simp [Real.rpow_neg_one]
-  ring
-
-theorem physicalSlowPair_continuous (h : ℝ) (n : ℕ) :
+theorem physicalSlowPair_continuous h n :
     Continuous (fun w => PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w)) := by
-  simp_rw [physicalSlowPair_eq]
+  simp_rw [(fun h n w ↦ show PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w) =
+        (ChartScales.Q n ^ (-CoordinateAlgebra.D h) * w.2 2, (1 - w.1) / ChartScales.Q n) by
+      simp only [PhysicalGraphBounds.liftZT_apply, PhysicalGraphBounds.physicalLift,
+        PhysicalGraphBounds.physicalChart, PhysicalGraphBounds.chartLinear_apply]
+      ext <;> simp [rpow_neg_one]
+      ring)]
   exact (continuous_const.mul ((AxisymmetricFields.projection 2).continuous.comp continuous_snd)).prodMk
     ((continuous_const.sub continuous_fst).div_const _)
 
-theorem nativeSlotCoordinate_eq (h : ℝ) (n : ℕ) (center : Plane) (w : SpaceTime) :
-    PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n w - center) =
-      ChartScales.Tg ^ ChartScales.nativeIndex h n * w.1 - PhysicalGraphBounds.etaCoordinate center := by
-  rw [map_sub, PhysicalGraphBounds.etaCoordinate_nativeGraph]
-
-theorem nativeSlotCoordinate_continuous (h : ℝ) (n : ℕ) (center : Plane) :
+theorem nativeSlotCoordinate_continuous h n (center : Plane) :
     Continuous (fun w => PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n w - center)) := by
-  simp_rw [nativeSlotCoordinate_eq]
+  simp_rw [(fun h n center w ↦ show PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n w - center) =
+        ChartScales.Tg ^ ChartScales.nativeIndex h n * w.1 - PhysicalGraphBounds.etaCoordinate center by rw [map_sub, PhysicalGraphBounds.etaCoordinate_nativeGraph])]
   exact (continuous_const.mul continuous_fst).sub continuous_const
 
-theorem globalWave_tsupport_geometry {a b h r0 Z : ℝ} {n d : ℕ} (c : CarrierData)
-    (amp : LiftPoint → ℂ) (j : ℤ)
+theorem globalWave_tsupport_geometry {a b h r0 Z} {n d} (c : CarrierData)
+    amp j
     (hs : ∀ y, amp (commonLift h n d y) ≠ 0 →
       PhysicalGraphBounds.scaledRadial n y ∈ PhysicalGraphBounds.annulus a b ∧
       ‖PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n y)‖ ≤ Z ∧
       |PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n y - c.center)| ≤ r0)
-    {w : SpaceTime} (hw : w ∈ tsupport (globalWave a h n d r0 c amp j)) :
+    {w} (hw : w ∈ tsupport (globalWave a h n d r0 c amp j)) :
     PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b ∧
       ‖PhysicalGraphBounds.liftZT (PhysicalGraphBounds.physicalLift h n w)‖ ≤ Z ∧
       |PhysicalGraphBounds.etaCoordinate (PhysicalGraphBounds.nativeGraph h n w - c.center)| ≤ r0 := by
@@ -698,13 +630,13 @@ theorem globalWave_tsupport_geometry {a b h r0 Z : ℝ} {n d : ℕ} (c : Carrier
   · exact closed_property_on_tsupport isOpen_univ (mem_univ w)
       (PhysicalGraphBounds.scaledRadial n).continuous.continuousAt
       (PhysicalGraphBounds.isCompact_annulus a b).isClosed
-      (fun y _ hy => (hs y (globalWave_ne_zero_amp hy)).1) hw
+      (fun y _ hy => (hs y (left_ne_zero_of_mul hy)).1) hw
   · exact closed_property_on_tsupport isOpen_univ (mem_univ w)
       (physicalSlowPair_continuous h n).norm.continuousAt isClosed_Iic
-      (fun y _ hy => (hs y (globalWave_ne_zero_amp hy)).2.1) hw
+      (fun y _ hy => (hs y (left_ne_zero_of_mul hy)).2.1) hw
   · exact closed_property_on_tsupport isOpen_univ (mem_univ w)
       (nativeSlotCoordinate_continuous h n c.center).abs.continuousAt isClosed_Iic
-      (fun y _ hy => (hs y (globalWave_ne_zero_amp hy)).2.2) hw
+      (fun y _ hy => (hs y (left_ne_zero_of_mul hy)).2.2) hw
 
 structure WaveFamily (H : ℕ) where
   gap : BandLabel → ℕ
@@ -749,7 +681,7 @@ structure StrippedClass {H : ℕ} (f : WaveFamily H)
   base_F : ∀ (I : WaveIndex H) (w : SpaceTime), w ∈ preterminal →
     physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val →
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
     ∀ i ≤ m, ‖iteratedFDeriv ℝ i (f.carrier I.1).F
       (PhysicalGraphBounds.slotMap (PolarCharts.chart a chart)
@@ -758,7 +690,7 @@ structure StrippedClass {H : ℕ} (f : WaveFamily H)
   base_G : ∀ (I : WaveIndex H) (w : SpaceTime), w ∈ preterminal →
     physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val →
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
     ∀ i ≤ m, ‖iteratedFDeriv ℝ i (f.carrier I.1).G
       (PhysicalGraphBounds.slotMap (PolarCharts.chart a chart)
@@ -768,20 +700,20 @@ structure StrippedClass {H : ℕ} (f : WaveFamily H)
 noncomputable def realCoordinate (i : Fin 3) : ℂ →L[ℝ] Space :=
   Complex.reCLM.smulRight (coordinateVector i)
 
-@[simp] theorem realCoordinate_apply (i : Fin 3) (z : ℂ) :
+@[simp] theorem realCoordinate_apply i z :
     realCoordinate i z = z.re • coordinateVector i := rfl
 
-theorem norm_realCoordinate_le (i : Fin 3) : ‖realCoordinate i‖ ≤ 1 := by
+theorem norm_realCoordinate_le i : ‖realCoordinate i‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro z
   rw [realCoordinate_apply, norm_smul, coordinateVector, PiLp.norm_single, norm_one,
     mul_one, one_mul]
   exact Complex.abs_re_le_norm z
 
-theorem norm_jet_linear_comp_at {E F G : Type*}
+theorem norm_jet_linear_comp_at {E F G}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {f : E → F} {w : E} {m : ℕ} (hf : ContDiffAt ℝ m f w) (L : F →L[ℝ] G) :
+    {f} {w : E} {m : ℕ} (hf : ContDiffAt ℝ m f w) (L : F →L[ℝ] G) :
     ‖iteratedFDeriv ℝ m (L ∘ f) w‖ ≤ ‖L‖ * ‖iteratedFDeriv ℝ m f w‖ := by
   rw [L.iteratedFDeriv_comp_left hf le_rfl]
   exact L.norm_compContinuousMultilinearMap_le _

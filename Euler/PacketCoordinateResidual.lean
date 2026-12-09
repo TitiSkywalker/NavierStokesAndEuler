@@ -45,39 +45,37 @@ def transport (κ : ℝ) (Z : VectorField) (z : Domain) : Space :=
   fderiv ℝ (fun y => Z (z.1,y)) z.2 (κ • Z z,⟪D.m₀,Z z⟫_ℝ)
 
 def algebraic (κ : ℝ) (Z : VectorField) (z : Domain) : Space :=
-  ∑ i : Fin 3, (Z z) i • rawQuadratic D κ i z (Z z)
+  ∑ i, (Z z) i • rawQuadratic D κ i z (Z z)
 
 def coordinatePressure (k : ℝ) (p : ScalarField) (z : Domain) : Space :=
   k • pressureGradient p z + k^2 • ((pressureJet p z).2 angleDirection • D.m₀)
 
-theorem transport_formula (κ : ℝ) (Z : VectorField) (z : Domain) :
+theorem transport_formula κ Z z :
     transport D κ Z z =
       κ • fderiv ℝ (fun y => Z (z.1,y)) z.2 (Z z,0) +
       ⟪D.m₀,Z z⟫_ℝ • fderiv ℝ (fun y => Z (z.1,y)) z.2 (0,1) := by
-  have he : (κ • Z z,⟪D.m₀,Z z⟫_ℝ) =
-      κ • (Z z,(0 : ℝ)) + ⟪D.m₀,Z z⟫_ℝ • ((0 : Space),(1 : ℝ)) := by
-    simp only [Prod.smul_mk,Prod.mk_add_mk,smul_zero,add_zero,smul_eq_mul,mul_one,mul_zero,zero_add]
-  rw [transport,he,map_add,map_smul,map_smul]
+  rw [transport,(show (κ • Z z,⟪D.m₀,Z z⟫_ℝ) =
+      κ • (Z z,(0 : ℝ)) + ⟪D.m₀,Z z⟫_ℝ • ((0 : Space),(1 : ℝ)) by simp only [Prod.smul_mk,Prod.mk_add_mk,smul_zero,add_zero,smul_eq_mul,mul_one,mul_zero,zero_add]),map_add,map_smul,map_smul]
 
-theorem algebraic_formula (κ : ℝ) (Z : VectorField) (z : Domain) :
+theorem algebraic_formula κ Z z :
     algebraic D κ Z z =
       κ • rawInverse D z
         (fderiv ℝ (fun x => rawFrame D (z.1,(x,z.2.2))) z.2.1 (Z z) (Z z)) := by
   let A := fderiv ℝ (fun x => rawFrame D (z.1,(x,z.2.2))) z.2.1
-  have hv : (∑ i : Fin 3, (Z z) i • EuclideanSpace.single i 1) = Z z :=
+  have hv : (∑ i, (Z z) i • EuclideanSpace.single i 1) = Z z :=
     sum_components (Z z)
   calc
-    _ = ∑ i : Fin 3, κ • rawInverse D z (A ((Z z) i • EuclideanSpace.single i 1) (Z z)) := by
+    _ = ∑ i, κ • rawInverse D z (A ((Z z) i • EuclideanSpace.single i 1) (Z z)) := by
       apply Finset.sum_congr rfl
       intro i _
       change (Z z) i • (κ • rawInverse D z (A (EuclideanSpace.single i 1) (Z z))) = _
       simp only [map_smul,smul_apply]
       exact smul_comm _ _ _
-    _ = κ • rawInverse D z (A (∑ i : Fin 3, (Z z) i • EuclideanSpace.single i 1) (Z z)) := by
+    _ = κ • rawInverse D z (A (∑ i, (Z z) i • EuclideanSpace.single i 1) (Z z)) := by
       simp only [map_sum,sum_apply,Finset.smul_sum]
     _ = _ := by rw [hv]
 
-theorem normalized_pressure (k : ℝ) (p : ScalarField) (z : Domain) :
+theorem normalized_pressure k (p : ScalarField) z :
     k • rawInverse D z
       (slowPressure (rawInverse D z) (pressureJet p z) +
         k • fastPressure (D.normalField z) (pressureJet p z)) =
@@ -95,26 +93,24 @@ section Fields
 variable {P : ℝ} [Fact (0 < P)] {W Wt : VectorField}
   (G : Field P D.T W) (Gt : Field P D.T Wt)
 
-theorem normalized_linear (k : ℝ) (hW : TimeDerivative D.T_pos.le G Gt)
-    (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem normalized_linear k (hW : TimeDerivative D.T_pos.le G Gt)
+    (t : Icc (0 : ℝ) D.T) x θ :
     k • rawInverse D (t,(x,θ))
       (linearPart (D.strain (t,(x,θ))) (slicedJet (Icc (0 : ℝ) D.T) W (t,(x,θ)))) =
       coordinateTime D k W Wt (t,(x,θ)) +
         rawLinear D (t,(x,θ)) (coordinate D k W (t,(x,θ))) := by
-  have hf : D.F₁.field t x (D.FInv.field t x (W (t,(x,θ)))) =
-      D.M.field t x (W (t,(x,θ))) := by
-    rw [D.strain_equation,D.inverse_right]
   change k • rawInverse D (t,(x,θ))
       ((slicedJet (Icc (0 : ℝ) D.T) W (t,(x,θ))).2 timeDirection +
         D.strain (t,(x,θ)) (W (t,(x,θ)))) = _
   rw [G.slicedJet_temporal D.T_pos Gt hW,coordinateTime_formula]
   simp only [rawInverse,rawLinear,rawFrameTime,coordinate,Data.strain,Data.clamp_coe,
-    smul_apply,comp_apply,map_smul,hf,map_add,smul_smul,smul_sub]
+    smul_apply,comp_apply,map_smul,(show D.F₁.field t x (D.FInv.field t x (W (t,(x,θ)))) =
+      D.M.field t x (W (t,(x,θ))) by rw [D.strain_equation,D.inverse_right]),map_add,smul_smul,smul_sub]
   module
 
 include G in
-theorem normalized_nonlinear (k : ℝ) (hk : k ≠ 0)
-    (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem normalized_nonlinear k (hk : k ≠ 0)
+    (t : Icc (0 : ℝ) D.T) x θ :
     k • rawInverse D (t,(x,θ))
       (slowAdvection (rawInverse D (t,(x,θ)))
           (slicedJet (Icc (0 : ℝ) D.T) W (t,(x,θ)))
@@ -126,9 +122,6 @@ theorem normalized_nonlinear (k : ℝ) (hk : k ≠ 0)
         algebraic D k⁻¹ (coordinate D k W) (t,(x,θ)) := by
   let z : Domain := (t,(x,θ))
   let Z := coordinate D k W
-  have hi : rawInverse D z (W z) = k⁻¹ • Z z := by
-    dsimp [Z,coordinate]
-    rw [smul_smul,inv_mul_cancel₀ hk,one_smul]
   have hs := normalized_spatial_derivative D G k hk t x θ (rawInverse D z (W z),0)
   have ha := normalized_spatial_derivative D G k hk t x θ (0,1)
   change k • rawInverse D z (fderiv ℝ (fun y => W (t,y)) (x,θ)
@@ -136,34 +129,32 @@ theorem normalized_nonlinear (k : ℝ) (hk : k ≠ 0)
     rawInverse D z (fderiv ℝ (D.F.field t : Space → Space →L[ℝ] Space) x
       (rawInverse D z (W z)) (Z z)) + fderiv ℝ (fun y => Z (t,y)) (x,θ)
       (rawInverse D z (W z),0) at hs
-  have he : (k⁻¹ • Z z,(0 : ℝ)) = k⁻¹ • (Z z,(0 : ℝ)) := by simp
-  have hslow : k • rawInverse D z (fderiv ℝ (fun y => W (t,y)) (x,θ)
-      (rawInverse D z (W z),0)) =
-      k⁻¹ • rawInverse D z (fderiv ℝ (D.F.field t : Space → Space →L[ℝ] Space) x
-        (Z z) (Z z)) + k⁻¹ • fderiv ℝ (fun y => Z (t,y)) (x,θ) (Z z,0) :=
-    hs.trans (by simp only [hi,he,map_smul,smul_apply])
   simp only [map_zero,zero_apply,map_zero,zero_add] at ha
-  have hfast : k • rawInverse D z
-      (k • (⟪D.normalField z,W z⟫_ℝ • fderiv ℝ (fun y => W (t,y)) (x,θ) (0,1))) =
-      ⟪D.m₀,Z z⟫_ℝ • fderiv ℝ (fun y => Z (t,y)) (x,θ) (0,1) := by
-    calc
-      _ = (k*⟪D.normalField z,W z⟫_ℝ) •
-          (k • rawInverse D z (fderiv ℝ (fun y => W (t,y)) (x,θ) (0,1))) := by
-        simp only [map_smul,smul_smul]
-        congr 1
-        ring
-      _ = _ := by rw [← normal_coordinate D k W z,ha]
   change k • rawInverse D z
       ((slicedJet (Icc (0 : ℝ) D.T) W z).2 (spatialInjection (rawInverse D z (W z))) +
         k • (⟪D.normalField z,W z⟫_ℝ •
           (slicedJet (Icc (0 : ℝ) D.T) W z).2 angleDirection)) = _
-  rw [slicedJet_space,slicedJet_angle,map_add,smul_add,hslow,hfast,
+  rw [slicedJet_space,slicedJet_angle,map_add,smul_add,(hs.trans (by simp only [(show rawInverse D z (W z) = k⁻¹ • Z z by
+      dsimp [Z,coordinate]
+      rw [smul_smul,inv_mul_cancel₀ hk,one_smul]),(show (k⁻¹ • Z z,(0 : ℝ)) = k⁻¹ • (Z z,(0 : ℝ)) by simp),map_smul,smul_apply]) : k • rawInverse D z (fderiv ℝ (fun y => W (t,y)) (x,θ)
+      (rawInverse D z (W z),0)) =
+      k⁻¹ • rawInverse D z (fderiv ℝ (D.F.field t : Space → Space →L[ℝ] Space) x
+        (Z z) (Z z)) + k⁻¹ • fderiv ℝ (fun y => Z (t,y)) (x,θ) (Z z,0)),(show k • rawInverse D z
+      (k • (⟪D.normalField z,W z⟫_ℝ • fderiv ℝ (fun y => W (t,y)) (x,θ) (0,1))) =
+      ⟪D.m₀,Z z⟫_ℝ • fderiv ℝ (fun y => Z (t,y)) (x,θ) (0,1) by
+      calc
+        _ = (k*⟪D.normalField z,W z⟫_ℝ) •
+            (k • rawInverse D z (fderiv ℝ (fun y => W (t,y)) (x,θ) (0,1))) := by
+          simp only [map_smul,smul_smul]
+          congr 1
+          ring
+        _ = _ := by rw [← normal_coordinate D k W z,ha]),
     transport_formula,algebraic_formula]
   simp only [rawFrame,Data.clamp_coe]
   abel
 
-theorem normalized_residual (k : ℝ) (hk : k ≠ 0) (hW : TimeDerivative D.T_pos.le G Gt)
-    (p : ScalarField) (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem normalized_residual k (hk : k ≠ 0) (hW : TimeDerivative D.T_pos.le G Gt)
+    (p : ScalarField) (t : Icc (0 : ℝ) D.T) x θ :
     k • rawInverse D (t,(x,θ))
       (slicedMomentumResidual (Icc (0 : ℝ) D.T) k⁻¹
         (rawInverse D (t,(x,θ))) (D.strain (t,(x,θ))) (D.normalField (t,(x,θ)))

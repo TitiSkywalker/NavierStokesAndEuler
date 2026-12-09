@@ -10,6 +10,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open Filter
 
 @[expose] public section
 
@@ -20,27 +21,22 @@ namespace EulerQuadraticCauchy
 open scoped Topology
 
 /-- Replacing three vectors by equal vectors preserves a quadratic norm estimate. -/
-theorem transport_quadratic_bound {X Y Z : Type*}
+theorem transport_quadratic_bound {X Y Z}
     [NormedAddCommGroup X] [NormedAddCommGroup Y] [NormedAddCommGroup Z]
-    (a b : ℝ) (x x' : X) (y y' : Y) (z z' : Z)
+    a b (x x' : X) (y y' : Y) (z z' : Z)
     (hx : x=x') (hy : y=y') (hz : z=z')
     (h : ‖x‖^2 ≤ a*‖y‖^2+b*‖z‖^2) : ‖x'‖^2 ≤ a*‖y'‖^2+b*‖z'‖^2 := by
   subst x'; subst y'; subst z'; exact h
 
 /-- A sequence whose squared differences are bounded by two Cauchy-sequence differences is Cauchy. -/
-theorem cauchy_of_quadratic_bound {X Y Z : Type*}
+theorem cauchy_of_quadratic_bound {X Y Z}
     [NormedAddCommGroup X] [NormedAddCommGroup Y] [NormedAddCommGroup Z]
-    (U : ℕ → X) (F : ℕ → Y) (V : ℕ → Z) (a b : ℝ)
+    (U : ℕ → X) (F : ℕ → Y) (V : ℕ → Z) a b
     (hu : CauchySeq U) (hf : CauchySeq F)
     (hb : ∀ n m, ‖V n-V m‖^2 ≤ a*‖U n-U m‖^2 + b*‖F n-F m‖^2) : CauchySeq V := by
-  have hU : Filter.Tendsto (fun p : ℕ×ℕ => ‖U p.1-U p.2‖) Filter.atTop (𝓝 0) := by
-    simpa only [dist_eq_norm] using cauchySeq_iff_tendsto_dist_atTop_0.mp hu
-  have hF : Filter.Tendsto (fun p : ℕ×ℕ => ‖F p.1-F p.2‖) Filter.atTop (𝓝 0) := by
-    simpa only [dist_eq_norm] using cauchySeq_iff_tendsto_dist_atTop_0.mp hf
-  apply cauchySeq_iff_tendsto_dist_atTop_0.mpr
-  simp only [dist_eq_norm]
-  apply squeeze_zero (fun p : ℕ×ℕ => norm_nonneg (V p.1-V p.2)) (fun p : ℕ×ℕ => Real.le_sqrt_of_sq_le (hb p.1 p.2))
-  have hlim := ((hU.pow 2).const_mul a).add ((hF.pow 2).const_mul b)
-  simpa only [zero_pow (by norm_num : (2 : ℕ) ≠ 0), mul_zero, add_zero, Real.sqrt_zero] using hlim.sqrt
+  apply cauchySeq_iff_tendsto_dist_atTop_0.2
+  simp [dist_eq_norm]
+  apply squeeze_zero (fun p => norm_nonneg (V p.1-V p.2)) (fun p : ℕ×ℕ => Real.le_sqrt_of_sq_le (hb p.1 p.2))
+  simpa [zero_pow (by norm_num : (2 : ℕ) ≠ 0), mul_zero, add_zero, Real.sqrt_zero] using ((((show Tendsto (fun p => ‖U p.1-U p.2‖) atTop (𝓝 0) by simpa [dist_eq_norm] using cauchySeq_iff_tendsto_dist_atTop_0.1 hu).pow 2).const_mul a).add (((show Tendsto (fun p : ℕ×ℕ => ‖F p.1-F p.2‖) atTop (𝓝 0) by simpa [dist_eq_norm] using cauchySeq_iff_tendsto_dist_atTop_0.1 hf).pow 2).const_mul b)).sqrt
 
 end EulerQuadraticCauchy

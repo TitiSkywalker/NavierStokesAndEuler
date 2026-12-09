@@ -70,10 +70,6 @@ theorem postcomposition_norm (A : E →L[ℝ] F) :
 def compositionLift : C(K,E →L[ℝ] F) →L[ℝ] C(K,(U →L[ℝ] E) →L[ℝ] U →L[ℝ] F) :=
   (compL ℝ U E F).compLeftContinuous ℝ K
 
-include U E F in
-theorem compositionLift_norm : ‖compositionLift (K := K) (U := U) (E := E) (F := F)‖ ≤ 1 :=
-  (postcomposition_norm (K := K) (compL ℝ U E F)).trans (norm_compL_le ℝ U E F)
-
 /-- Literal pointwise composition of two continuous coefficient paths. -/
 def compose (A : C(K,E →L[ℝ] F)) (B : C(K,U →L[ℝ] E)) : C(K,U →L[ℝ] F) :=
   multiplier (compositionLift A) B
@@ -87,12 +83,10 @@ variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 theorem contDiff_compose (A : P → C(K,E →L[ℝ] F)) (B : P → C(K,U →L[ℝ] E))
     {n : ℕ∞ω} (hA : ContDiff ℝ n A) (hB : ContDiff ℝ n B) :
     ContDiff ℝ n (fun x => compose (A x) (B x)) := by
-  have hLift : ContDiff ℝ n (fun x => compositionLift (U := U) (A x)) :=
-    ContDiff.comp (g := compositionLift (K := K) (U := U) (E := E) (F := F)) (f := A)
+  exact contDiff_apply (fun x => compositionLift (U := U) (A x)) B (ContDiff.comp (g := compositionLift (K := K) (U := U) (E := E) (F := F)) (f := A)
       (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
         (E := C(K,E →L[ℝ] F)) (F := C(K,(U →L[ℝ] E) →L[ℝ] U →L[ℝ] F))
-        (compositionLift (K := K) (U := U) (E := E) (F := F))) hA
-  exact contDiff_apply (fun x => compositionLift (U := U) (A x)) B hLift hB
+        (compositionLift (K := K) (U := U) (E := E) (F := F))) hA : ContDiff ℝ n (fun x => compositionLift (U := U) (A x))) hB
 
 /-- Pointwise composition has the same fixed factorial product constant. -/
 theorem compose_bound (A : P → C(K,E →L[ℝ] F)) (B : P → C(K,U →L[ℝ] E))
@@ -103,15 +97,12 @@ theorem compose_bound (A : P → C(K,E →L[ℝ] F)) (B : P → C(K,U →L[ℝ] 
     (n : ℕ) (x : P) :
     ‖iteratedFDeriv ℝ n (fun y => compose (A y) (B y)) x‖ ≤
       (3*C*D)*majorant R (c+d) n := by
-  have hLift : ContDiff ℝ ∞ (fun x => compositionLift (U := U) (A x)) :=
-    ContDiff.comp (g := compositionLift (K := K) (U := U) (E := E) (F := F)) (f := A)
+  exact apply_bound (fun y => compositionLift (U := U) (A y)) B (ContDiff.comp (g := compositionLift (K := K) (U := U) (E := E) (F := F)) (f := A)
       (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
         (E := C(K,E →L[ℝ] F)) (F := C(K,(U →L[ℝ] E) →L[ℝ] U →L[ℝ] F))
-        (compositionLift (K := K) (U := U) (E := E) (F := F))) hA
-  have hbLift := contraction_bound (compositionLift (K := K) (U := U) (E := E) (F := F))
-    compositionLift_norm A hA R C hR hC c hbA
-  exact apply_bound (fun y => compositionLift (U := U) (A y)) B hLift hB
-    R C D hR hC hD c d hbLift hbB n x
+        (compositionLift (K := K) (U := U) (E := E) (F := F))) hA : ContDiff ℝ ∞ (fun x => compositionLift (U := U) (A x))) hB
+    R C D hR hC hD c d (contraction_bound (compositionLift (K := K) (U := U) (E := E) (F := F))
+        ((postcomposition_norm (K := K) (compL ℝ U E F)).trans (norm_compL_le ℝ U E F) : ‖compositionLift (K := K) (U := U) (E := E) (F := F)‖ ≤ 1) A hA R C hR hC c hbA) hbB n x
 
 end Normed
 
@@ -157,8 +148,7 @@ theorem contDiff_adjoint (A : P → C(K,U →L[ℝ] E)) {n : ℕ∞ω} (hA : Con
 theorem adjoint_bound (A : P → C(K,U →L[ℝ] E)) (hA : ContDiff ℝ ∞ A)
     (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (d : ℕ)
     (hb : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C*majorant R d n) (n : ℕ) (x : P) :
-    ‖iteratedFDeriv ℝ n (fun y => adjointMap (A y)) x‖ ≤ C*majorant R d n :=
-  contraction_bound (adjointMap (K := K) (U := U) (E := E)) adjointMap_norm A hA R C hR hC d hb n x
+    ‖iteratedFDeriv ℝ n (fun y => adjointMap (A y)) x‖ ≤ C*majorant R d n := by simp_all [contraction_bound, adjointMap_norm]
 
 end Hilbert
 

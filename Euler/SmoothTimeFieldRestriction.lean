@@ -36,10 +36,10 @@ def compTime (A : SmoothTimeField K E V) (f : C(J,K)) : SmoothTimeField J E V wh
   jet n := (A.jet n).comp f
   jet_eq n t x := A.jet_eq n (f t) x
 
-@[simp] theorem compTime_apply (A : SmoothTimeField K E V) (f : C(J,K)) (t : J) (x : E) :
+@[simp] theorem compTime_apply (A : SmoothTimeField K E V) f (t : J) x :
     (A.compTime f).field t x=A.field (f t) x := rfl
 
-theorem compTime_jet_norm (A : SmoothTimeField K E V) (f : C(J,K)) (n : ℕ) :
+theorem compTime_jet_norm (A : SmoothTimeField K E V) (f : C(J,K)) n :
     ‖(A.compTime f).jet n‖ ≤ ‖A.jet n‖ := by
   apply (ContinuousMap.norm_le _ (norm_nonneg _)).2
   intro t
@@ -52,9 +52,6 @@ theorem TimeDerivative.restrictInitial (h : TimeDerivative T hT A B) :
     TimeDerivative S hS (A.compTime (initialInclusion T S hST))
       (B.compTime (initialInclusion T S hST)) := by
   intro t x
-  have he (s : ℝ) (hs : s ∈ Icc (0 : ℝ) S) :
-      (A.compTime (initialInclusion T S hST)).realField S hS s x=A.realField T hT s x := by
-    exact congrArg (fun f : E →ᵇ V => f x) (initial_extend T S hT hS hST A.field s hs)
-  exact ((h (initialInclusion T S hST t) x).mono (Icc_subset_Icc le_rfl hST)).congr_of_mem he t.property
+  exact ((h (initialInclusion T S hST t) x).mono (Icc_subset_Icc le_rfl hST)).congr_of_mem (fun s hs ↦ show (A.compTime (initialInclusion T S hST)).realField S hS s x=A.realField T hT s x by exact congrArg (fun f => f x) (initial_extend T S hT hS hST A.field s hs)) t.property
 
 end SmoothTimeField

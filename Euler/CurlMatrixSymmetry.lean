@@ -28,9 +28,8 @@ open scoped RealInnerProductSpace
 /-- The curl vanishes precisely when the real derivative matrix is symmetric. -/
 theorem curlMatrix_eq_zero_iff_isSymmetric (A : Space →L[ℝ] Space) :
     curlMatrix A = 0 ↔ A.IsSymmetric := by
-  constructor
-  · intro h
-    have hc (i : Fin 3) :
+  constructor <;> intro h
+  · have hc (i : Fin 3) :
         (A (EuclideanSpace.single (i+1) 1)) (i+2) -
           (A (EuclideanSpace.single (i+2) 1)) (i+1) = 0 := congrArg (fun v : Space => v i) h
     have h0 := hc 0
@@ -39,16 +38,8 @@ theorem curlMatrix_eq_zero_iff_isSymmetric (A : Space →L[ℝ] Space) :
     change (A (EuclideanSpace.single 1 1)) 2 - (A (EuclideanSpace.single 2 1)) 1 = 0 at h0
     change (A (EuclideanSpace.single 2 1)) 0 - (A (EuclideanSpace.single 0 1)) 2 = 0 at h1
     change (A (EuclideanSpace.single 0 1)) 1 - (A (EuclideanSpace.single 1 1)) 0 = 0 at h2
-    have heq (i j : Fin 3) :
-        (A (EuclideanSpace.single i 1)) j = (A (EuclideanSpace.single j 1)) i := by
-      fin_cases i <;> fin_cases j <;>
-        first | rfl | exact sub_eq_zero.mp h0 | exact sub_eq_zero.mp h1 |
-          exact sub_eq_zero.mp h2 | exact (sub_eq_zero.mp h0).symm |
-          exact (sub_eq_zero.mp h1).symm | exact (sub_eq_zero.mp h2).symm
     intro x y
-    have hx := (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr x
-    have hy := (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr y
-    rw [← hx, ← hy]
+    rw [← ((EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr x), ← ((EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr y)]
     simp only [map_sum, map_smul, sum_inner, inner_sum, real_inner_smul_left,
       inner_smul_right, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left,
       EuclideanSpace.inner_single_right, one_mul, PiLp.smul_apply, smul_eq_mul, starRingEnd_apply, star_trivial]
@@ -58,11 +49,19 @@ theorem curlMatrix_eq_zero_iff_isSymmetric (A : Space →L[ℝ] Space) :
     apply Finset.sum_congr rfl
     intro j _
     congr 1
-    exact heq j i
-  · intro h
-    ext i
-    have hi := h (EuclideanSpace.single (i+1) 1) (EuclideanSpace.single (i+2) 1)
+    exact (fun (i j : Fin 3) ↦ show (A (EuclideanSpace.single i 1)) j = (A (EuclideanSpace.single j 1)) i by
+        fin_cases i <;> fin_cases j
+        · rfl
+        · exact sub_eq_zero.1 h2
+        · exact (sub_eq_zero.1 h1).symm
+        · exact (sub_eq_zero.1 h2).symm
+        · rfl
+        · exact sub_eq_zero.1 h0
+        · exact sub_eq_zero.1 h1
+        · exact (sub_eq_zero.1 h0).symm
+        · rfl) j i
+  · ext i
     simpa [curlMatrix, EuclideanSpace.inner_single_left,
-      EuclideanSpace.inner_single_right, sub_eq_zero] using hi
+      EuclideanSpace.inner_single_right, sub_eq_zero] using (h (EuclideanSpace.single (i+1) 1) (EuclideanSpace.single (i+2) 1))
 
 end EulerMeanBoundary

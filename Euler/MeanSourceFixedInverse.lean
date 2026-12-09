@@ -45,10 +45,10 @@ variable (T : ℝ) (hT : 0 ≤ T) (ℓ : ℝ) (hℓ : 0 < ℓ)
   (M0 : BoundedSmoothField (Space →L[ℝ] Space)) (FInv : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
   (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
   (hL : boundaryLocalizationC1*Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
-  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
+  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
+  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc*‖v‖^2 ≤ ⟪M0.field x v,v⟫_ℝ)
   (hInv : ∀ (t : Icc (0 : ℝ) T) (x : L2), FInv t (operatorPath T F.field t x) = x)
-  (hF : ∀ t : Icc (0 : ℝ) T,
+  (hF : ∀ t,
     HasDerivWithinAt (EulerVolterraConvolution.extendPath T hT (operatorPath T F.field))
       (operatorPath T F₁.field t) (Icc (0 : ℝ) T) t)
   (K : ℝ) (hK : 0 ≤ K)
@@ -71,7 +71,7 @@ theorem sourceFixedCoercivity_pos : 0 < sourceFixedCoercivity T F F₁ FInv :=
 
 include hBe hBc hL hr hrquarter hext hcore hInv hF K hK hF0 hH hsmall in
 /-- The source's spatial and time assumptions imply fixed-space coercivity. -/
-theorem sourceFixedForm_coercive (v : TimeLp T solenoidalSpace) :
+theorem sourceFixedForm_coercive v :
     sourceFixedCoercivity T F F₁ FInv*‖v‖^2 ≤ ⟪sourceFixedForm T hT ℓ hℓ F F₁ H M0 L v,v⟫_ℝ :=
   fixedMeanOperator_coercive T hT (operatorPath T F.field) (operatorPath T F₁.field)
     (operatorPath T H.field) (multiplier M0.field) (boundaryOperator (scaledCutoff ℓ hℓ)) L
@@ -93,7 +93,7 @@ def sourceCoordinateSolver : TimeLp T L2 →L[ℝ] TimeLp T solenoidalSpace :=
 /-- The new fixed representation is exactly the original actual source solver in coordinates. -/
 theorem sourceCoordinateSolver_eq_mean
     (hRight : ∀ (t : Icc (0 : ℝ) T) (x : L2), operatorPath T F.field t (FInv t x) = x)
-    (f : TimeLp T L2) :
+    f :
     sourceCoordinateSolver T hT ℓ hℓ F F₁ H M0 FInv Be Bc L r hBe hBc hL hr hrquarter
       hext hcore hInv hF K hK hF0 hH hsmall f =
     meanBackward T hT FInv (operatorPath T F.field) (operatorPath T F₁.field) hInv
@@ -111,9 +111,9 @@ theorem sourceCoordinateSolver_eq_mean
 
 /-- Actual smooth coefficients and a smooth forcing orbit imply a smooth source-solution orbit;
 no inverse regularity or coercivity premise remains to be supplied. -/
-theorem sourceCoordinateSolver_translation_contDiff (f : TimeLp T L2)
-    (hf : ContDiff ℝ ∞ (fun a : Space => timeTranslation T a f)) :
-    ContDiff ℝ ∞ (fun a : Space => timeSolenoidalTranslation T a
+theorem sourceCoordinateSolver_translation_contDiff f
+    (hf : ContDiff ℝ ∞ (fun a => timeTranslation T a f)) :
+    ContDiff ℝ ∞ (fun a => timeSolenoidalTranslation T a
       (sourceCoordinateSolver T hT ℓ hℓ F F₁ H M0 FInv Be Bc L r hBe hBc hL hr hrquarter
         hext hcore hInv hF K hK hF0 hH hsmall f)) :=
   sourceSolution_translation_contDiff T hT F F₁ H M0 (scaledCutoff ℓ hℓ) L

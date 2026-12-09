@@ -26,6 +26,7 @@ public import Euler.QuadraticSourceLimit
 public import Euler.SobolevPathLimits
 public import Euler.ViscosityDefect
 public import Euler.ViscousPathDerivative
+open Filter
 
 @[expose] public section
 
@@ -53,8 +54,8 @@ local instance limitEquationSpace (s : ℕ) : NormedSpace ℝ (SobolevSpace peri
 
 /-- A genuine bounded viscous family converging one Sobolev order lower solves the actual inviscid correction equation at the limit.
 The nonlinear source restriction and convergence, the vanishing viscosity term, and the integral passage are proved internally. -/
-theorem correction_limit_equation {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 ≤ T)
-    (D : CorrectionData period (q+1) (Icc (0 : ℝ) T))
+theorem correction_limit_equation {q} hq T hT
+    D
     (KG : ∀ t, CoefficientJet period standardDirection q (D.metric.coefficient t))
     (KL : ∀ t, CoefficientJet period standardDirection q (D.linear.coefficient t))
     (KQ : ∀ i t, CoefficientJet period standardDirection q ((D.quadratic i).coefficient t))
@@ -62,12 +63,12 @@ theorem correction_limit_equation {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 ≤
     (hL : Continuous (fun t => coefficientSobolevOperator period (KL t)))
     (hQ : ∀ i, Continuous (fun t => coefficientSobolevOperator period (KQ i t)))
     (u : ℕ → C(Icc (0 : ℝ) T,SobolevSpace period ((q+1)+1)))
-    (e : C(Icc (0 : ℝ) T,SobolevSpace period (q+1))) (M : ℝ) (huM : ∀ n, ‖u n‖ ≤ M)
-    (hconv : Filter.Tendsto (fun n => (truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n))
-      Filter.atTop (𝓝 e))
+    e M (huM : ∀ n, ‖u n‖ ≤ M)
+    (hconv : Tendsto (fun n => (truncateOperator period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) (u n))
+      atTop (𝓝 e))
     (hsol : ∀ n t, u n t = quadraticDuhamel period (viscositySequence n) (viscositySequence_pos n) hT le_rfl
       (D.coefficients period (by omega : 6 ≤ q+1)) 0 (u n) t)
-    (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (fun r => value period (extendPath T hT e r))
       (value period (((lowerData period D KG KL KQ hG hL hQ).coefficients period hq).apply
         ⟨t,ht.1.le,ht.2.le⟩ (e ⟨t,ht.1.le,ht.2.le⟩))) t := by
@@ -75,23 +76,17 @@ theorem correction_limit_equation {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 ≤
   let g := valuePath period T (sourcePath (Dlow.coefficients period hq) e)
   let f := fun n => viscousSourcePath period (by omega : 2 ≤ (q+1)+1)
     (viscositySequence n) T (Dlow.coefficients period hq) (u n)
-  have hf : Filter.Tendsto f Filter.atTop (𝓝 g) :=
-    viscousSourcePath_tendsto period (by omega : 2 ≤ (q+1)+1) T
-      (Dlow.coefficients period hq) u e M huM hconv
-  have huval := valuePath_tendsto_of_truncate period T u e hconv
-  have hd : ∀ n r, r ∈ Ioo 0 T → HasDerivAt (extendPath T hT (valuePath period T (u n)))
-      (extendPath T hT (f n) r) r := by
-    intro n r hr
-    exact lower_mild_path_derivative period hq T hT D KG KL KQ hG hL hQ
-      (viscositySequence n) (viscositySequence_pos n) (u n) (hsol n) r hr
-  have heq : ∀ τ, valuePath period T e τ = valuePath period T e ⟨0,le_rfl,hT⟩ +
-      pathIntegralOperator T hT 0 τ.val g :=
-    integral_equation_limit T hT (fun n => valuePath period T (u n)) f (valuePath period T e) g huval hf
-      (fun n => integral_equation_of_hasDerivAt T hT (valuePath period T (u n)) (f n) (hd n))
-  have hder := hasDerivAt_of_integral_equation T hT (valuePath period T e) g heq t ht
+  have hA := hasDerivAt_of_integral_equation T hT (valuePath period T e) g (integral_equation_limit T hT (fun n => valuePath period T (u n)) f (valuePath period T e) g (valuePath_tendsto_of_truncate period T u e hconv) (viscousSourcePath_tendsto period (by omega : 2 ≤ (q+1)+1) T
+      (Dlow.coefficients period hq) u e M huM hconv : Tendsto f atTop (𝓝 g))
+      (fun n => integral_equation_of_hasDerivAt T hT (valuePath period T (u n)) (f n) ((show ∀ n r, r ∈ Ioo 0 T → HasDerivAt (extendPath T hT (valuePath period T (u n)))
+      (extendPath T hT (f n) r) r by
+          intro n r hr
+          exact lower_mild_path_derivative period hq T hT D KG KL KQ hG hL hQ
+            (viscositySequence n) (viscositySequence_pos n) (u n) (hsol n) r hr) n)) : ∀ τ, valuePath period T e τ = valuePath period T e ⟨0,le_rfl,hT⟩ +
+      pathIntegralOperator T hT 0 τ.val g) t ht
   change HasDerivAt (fun r => value period (extendPath T hT e r))
-    (value period ((Dlow.coefficients period hq).apply (projIcc 0 T hT t) (e (projIcc 0 T hT t)))) t at hder
-  rw [projIcc_of_mem hT ⟨ht.1.le,ht.2.le⟩] at hder
-  exact hder
+    (value period ((Dlow.coefficients period hq).apply (projIcc 0 T hT t) (e (projIcc 0 T hT t)))) t at hA
+  simp only [projIcc_of_mem hT ⟨ht.1.le,ht.2.le⟩] at hA
+  exact hA
 
 end EulerCorrectionLimitEquation

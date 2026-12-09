@@ -12,6 +12,7 @@ public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Filter
 
 @[expose] public section
 
@@ -37,36 +38,24 @@ def interiorMollifier (n : ℕ) : ContDiffBump (0 : Space) where
     have hc := cutoffScale_pos n
     nlinarith
 
-theorem interiorMollifier_rOut_le (n : ℕ) : (interiorMollifier n).rOut ≤ 1/4 := by
+theorem interiorMollifier_rOut_le n : (interiorMollifier n).rOut ≤ 1/4 := by
   change (1/8 : ℝ) * cutoffScale n ≤ 1/4
   have hc := cutoffScale_le_one n
   linarith
 
-theorem interiorMollifier_rOut_tendsto :
-    Filter.Tendsto (fun n => (interiorMollifier n).rOut) Filter.atTop (𝓝 (0 : ℝ)) := by
-  simpa only [interiorMollifier, mul_zero] using cutoffScale_tendsto.const_mul (1/8 : ℝ)
-
-theorem interiorMollifier_shape (n : ℕ) :
-    (interiorMollifier n).rOut ≤ 2 * (interiorMollifier n).rIn := by
-  change (1/8 : ℝ) * cutoffScale n ≤ 2 * ((1/16 : ℝ) * cutoffScale n)
-  ring_nf
-  exact le_rfl
-
-/-- The classical smooth convolutions recover every scalar L² function almost everywhere. -/
-theorem scalarMollification_ae_tendsto (f : Space → ℝ) (hf : MemLp f 2 volume) :
-    ∀ᵐ x ∂volume, Filter.Tendsto (fun n => scalarMollification (interiorMollifier n) f x)
-      Filter.atTop (𝓝 (f x)) :=
-  ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable
-    interiorMollifier_rOut_tendsto (Filter.Eventually.of_forall interiorMollifier_shape)
-    (hf.locallyIntegrable (by norm_num))
-
 /-- A uniform squared pointwise bound passes from these genuine mollifiers to f. -/
-theorem ae_bound_of_scalarMollification_bound (f : Space → ℝ) (hf : MemLp f 2 volume)
-    (U : Set Space) (C : ℝ)
+theorem ae_bound_of_scalarMollification_bound f (hf : MemLp f 2 volume)
+    (U : Set Space) C
     (hbound : ∀ n x, x ∈ U → scalarMollification (interiorMollifier n) f x ^ 2 ≤ C) :
     ∀ᵐ x ∂volume, x ∈ U → f x ^ 2 ≤ C := by
-  filter_upwards [scalarMollification_ae_tendsto f hf] with x hx
+  filter_upwards [(ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable
+      (show Tendsto (fun n => (interiorMollifier n).rOut) atTop (𝓝 (0 : ℝ)) by simpa [interiorMollifier, mul_zero] using cutoffScale_tendsto.const_mul (1/8 : ℝ)) (Eventually.of_forall (fun n ↦ show (interiorMollifier n).rOut ≤ 2 * (interiorMollifier n).rIn by
+          change (1/8 : ℝ) * cutoffScale n ≤ 2 * ((1/16 : ℝ) * cutoffScale n)
+          ring_nf
+          exact le_rfl))
+      (hf.locallyIntegrable (by norm_num)) : ∀ᵐ x ∂volume, Tendsto (fun n => scalarMollification (interiorMollifier n) f x)
+   atTop (𝓝 (f x)))] with x hx
   intro hxU
-  exact le_of_tendsto (hx.pow 2) (Filter.Eventually.of_forall fun n => hbound n x hxU)
+  exact le_of_tendsto (hx.pow 2) (Eventually.of_forall fun n => hbound n x hxU)
 
 end EulerMeanHarmonic

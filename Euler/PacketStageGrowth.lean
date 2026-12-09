@@ -44,23 +44,21 @@ theorem activationMargin_le_half : activationMargin ≤ 1/2 := by
     unfold activationConstant
     positivity
   unfold activationMargin
-  apply (div_le_iff₀ (show 0 < 32*(activationConstant gradientConstant hessianConstant+1) by positivity)).mpr
+  apply (div_le_iff₀ (show 0 < 32*(activationConstant gradientConstant hessianConstant+1) by positivity)).2
   linarith only [hA]
 
 namespace Scales
 
 open EulerPacketSourceScaleSequence
 
-theorem previousShear_ge_index {c B : ℝ} (S : Scales c B) (n : ℕ) :
+theorem previousShear_ge_index {c B} (S : Scales c B) (n : ℕ) :
     (n : ℝ)+1 ≤ previousShear S.J S.X n := by
   induction n with
-  | zero => simpa only [Nat.cast_zero,zero_add] using S.previousShear_one 0
+  | zero => simpa [Nat.cast_zero,zero_add] using S.previousShear_one 0
   | succ n ih =>
-    have h := S.shear_separation n
-    have hp := S.previousShear_one n
     change ((n+1 : ℕ) : ℝ)+1 ≤ shear S.J S.X n
     push_cast
-    linarith only [ih,h,hp,sq_nonneg (previousShear S.J S.X n-1)]
+    linarith only [ih,(S.shear_separation n),(S.previousShear_one n),sq_nonneg (previousShear S.J S.X n-1)]
 
 end Scales
 end EulerPacketInductionScales
@@ -83,30 +81,23 @@ theorem gradient_lower (hn : n ≠ 0) : previousShear S.J S.X n/2 ≤ P.activati
   let M := P.parent.strain.field t 0
   let Q := P.frame.shear • rankOne ℝ (unit (P.frame.v P.time)) (unit (P.frame.m P.time))
   have hs := (S.previousShear_one n)
-  have hnorm : ‖Q‖=previousShear S.J S.X n := by
-    simp only [Q,norm_smul,Real.norm_eq_abs,P.frame_shear,
-      abs_of_nonneg (zero_le_one.trans hs),norm_rankOne,
-      unit_norm (P.frame.velocity_nonzero P.time ⟨le_rfl,P.time_lt.le⟩),
-      unit_norm (P.frame.ray_nonzero P.time ⟨le_rfl,P.time_lt.le⟩),mul_one]
-  have hr : ‖M-P.frame.B P.time-Q‖ ≤ P.frame.error := by
-    have h := P.frame.remainder_bound P.time ⟨le_rfl,P.time_lt.le⟩
-    rw [Data.clamp_coe (frameData P.parent) t] at h
-    exact h
-  have hB := P.frame.B_bound P.time ⟨le_rfl,P.time_lt.le⟩
   have hM : previousShear S.J S.X n ≤ ‖M‖+P.frame.G+P.frame.error := by
     calc
-      _ = ‖Q‖ := hnorm.symm
+      _ = ‖Q‖ := (show ‖Q‖=previousShear S.J S.X n by
+          simp [Q,norm_smul,norm_eq_abs,P.frame_shear,
+            abs_of_nonneg (zero_le_one.trans hs),norm_rankOne,
+            unit_norm (P.frame.velocity_nonzero P.time ⟨le_rfl,P.time_lt.le⟩),
+            unit_norm (P.frame.ray_nonzero P.time ⟨le_rfl,P.time_lt.le⟩),mul_one]).symm
       _ = ‖(M-P.frame.B P.time)-(M-P.frame.B P.time-Q)‖ := by congr 1; module
       _ ≤ ‖M-P.frame.B P.time‖+‖M-P.frame.B P.time-Q‖ := norm_sub_le _ _
-      _ ≤ (‖M‖+‖P.frame.B P.time‖)+P.frame.error := add_le_add (norm_sub_le _ _) hr
-      _ ≤ _ := add_le_add (add_le_add le_rfl hB) le_rfl
-  have he : P.frame.G+P.frame.error ≤ previousShear S.J S.X n/2 := by
-    have hc := (add_le_add P.frame_bound P.frame_error).trans (S.activation_small hn)
-    have hh := mul_le_mul_of_nonneg_right activationMargin_le_half (zero_le_one.trans hs)
-    linarith only [hc,hh]
+      _ ≤ (‖M‖+‖P.frame.B P.time‖)+P.frame.error := add_le_add (norm_sub_le _ _) (show ‖M-P.frame.B P.time-Q‖ ≤ P.frame.error by
+          have h := P.frame.remainder_bound P.time ⟨le_rfl,P.time_lt.le⟩
+          rw [Data.clamp_coe (frameData P.parent) t] at h
+          exact h)
+      _ ≤ _ := add_le_add (add_le_add le_rfl (P.frame.B_bound P.time ⟨le_rfl,P.time_lt.le⟩)) le_rfl
   have heq : ‖M‖=P.activationGradient := congrArg norm (P.state.evolution.strain_origin P.state.odd t)
   rw [heq] at hM
-  linarith only [hM,he]
+  linarith only [hM,(show P.frame.G+P.frame.error ≤ previousShear S.J S.X n/2 by linarith only [((add_le_add P.frame_bound P.frame_error).trans (S.activation_small hn)),(mul_le_mul_of_nonneg_right activationMargin_le_half (zero_le_one.trans hs))])]
 
 theorem gradient_atTop (P : ∀ n, Stage S n) :
     Tendsto (fun n => (P n).activationGradient) atTop atTop := by
@@ -114,10 +105,6 @@ theorem gradient_atTop (P : ∀ n, Stage S n) :
   intro b
   obtain ⟨N,hN⟩ := exists_nat_gt (2*b)
   filter_upwards [eventually_ge_atTop (N+1)] with n hn
-  have hn0 : n ≠ 0 := by omega
-  have hi : (N : ℝ)+1 ≤ (n : ℝ) := by exact_mod_cast hn
-  have hs := S.previousShear_ge_index n
-  have hg := (P n).gradient_lower hn0
-  linarith only [hN,hi,hs,hg]
+  linarith only [hN,(show (N : ℝ)+1 ≤ (n : ℝ) by exact_mod_cast hn),(S.previousShear_ge_index n),((P n).gradient_lower (show n ≠ 0 by omega))]
 
 end EulerPacketInduction.Stage

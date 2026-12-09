@@ -495,7 +495,7 @@ theorem signed_block_bounds (first : ActualParticularMeanGain.Result x σ) :
   simp only [show (1+σ-κ)-1/2 = 1/2+σ-κ by ring,
     show (1+σ-κ)-κ = 1+σ-2*κ by ring,
     show (1+σ-κ)-3*κ = 1+σ-4*κ by ring] at h
-  exact h
+  apply h
 
 theorem signed_gaussian_bounds (first : ActualParticularMeanGain.Result x σ)
     (β : ℝ) (i : Fin 3) (j : ℤ) :

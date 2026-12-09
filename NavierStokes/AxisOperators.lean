@@ -58,33 +58,10 @@ local instance (I : Window) (ε : ℝ) : NormedSpace ℝ (AxisSpace I ε) := inf
 def leibnizSum (f g : ℕ → ℝ) (m : ℕ) : ℝ :=
   ∑ kl ∈ antidiagonal m, (m.choose kl.1 : ℝ) * f kl.1 * g kl.2
 
-theorem leibniz_boundary (f g : ℕ → ℝ) (m : ℕ) :
-    (∑ kl ∈ antidiagonal m, (m.choose kl.1 : ℝ) * f kl.1 * g (kl.2 + 1)) =
-      f 0 * g (m + 1) +
-        ∑ kl ∈ antidiagonal m, (m.choose (kl.1 + 1) : ℝ) * f (kl.1 + 1) * g kl.2 := by
-  cases m with
-  | zero => simp
-  | succ m =>
-      conv_lhs => rw [sum_antidiagonal_succ]
-      conv_rhs => rhs; rw [sum_antidiagonal_succ']
-      simp
-
-/-- Pascal's identity is exactly the derivative recurrence for the Leibniz sum. -/
-theorem leibnizSum_succ (f g : ℕ → ℝ) (m : ℕ) :
-    leibnizSum f g (m + 1) =
-      leibnizSum (fun k => f (k + 1)) g m +
-        leibnizSum f (fun l => g (l + 1)) m := by
-  unfold leibnizSum
-  rw [sum_antidiagonal_succ]
-  simp only [Nat.choose_zero_right, Nat.cast_one, one_mul,
-    Nat.choose_succ_succ', Nat.cast_add, add_mul, Finset.sum_add_distrib]
-  rw [leibniz_boundary]
-  ring
-
 theorem continuousOn_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
     (hf : ∀ k, ContinuousOn (f k) I.interval)
-    (hg : ∀ k, ContinuousOn (g k) I.interval) (m : ℕ) :
-    ContinuousOn (fun x => leibnizSum (fun k => f k x) (fun k => g k x) m) I.interval := by
+    (hg : ∀ k, ContinuousOn (g k) I.interval) m :
+    ContinuousOn (fun x => leibnizSum (f · x) (g · x) m) I.interval := by
   apply continuousOn_finsetSum
   intro kl hkl
   exact (continuousOn_const.mul (hf kl.1)).mul (hg kl.2)
@@ -93,23 +70,39 @@ theorem continuousOn_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
 theorem hasDerivWithinAt_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
     (hf : ∀ k x, x ∈ I.interval → HasDerivWithinAt (f k) (f (k + 1) x) I.interval x)
     (hg : ∀ k x, x ∈ I.interval → HasDerivWithinAt (g k) (g (k + 1) x) I.interval x)
-    (m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+    m {x} (hx : x ∈ I.interval) :
     HasDerivWithinAt
-      (fun y => leibnizSum (fun k => f k y) (fun k => g k y) m)
-      (leibnizSum (fun k => f k x) (fun k => g k x) (m + 1)) I.interval x := by
+      (fun y => leibnizSum (f · y) (g · y) m)
+      (leibnizSum (f · x) (g · x) (m + 1)) I.interval x := by
   have h := HasDerivWithinAt.fun_sum (u := antidiagonal m) (fun kl _ =>
     (((hf kl.1 x hx).const_mul (m.choose kl.1 : ℝ)).fun_mul (hg kl.2 x hx)))
   convert! h using 1
-  rw [leibnizSum_succ]
+  rw [(fun (f g : ℕ → ℝ) m ↦ show leibnizSum f g (m + 1) =
+        leibnizSum (fun k => f (k + 1)) g m +
+          leibnizSum f (fun l => g (l + 1)) m by
+      unfold leibnizSum
+      rw [sum_antidiagonal_succ]
+      simp only [Nat.choose_zero_right, Nat.cast_one, one_mul,
+        Nat.choose_succ_succ', Nat.cast_add, add_mul, sum_add_distrib]
+      rw [(fun (f g : ℕ → ℝ) m ↦ show (∑ kl ∈ antidiagonal m, (m.choose kl.1 : ℝ) * f kl.1 * g (kl.2 + 1)) =
+            f 0 * g (m + 1) +
+              ∑ kl ∈ antidiagonal m, (m.choose (kl.1 + 1) : ℝ) * f (kl.1 + 1) * g kl.2 by
+          cases m with
+          | zero => simp
+          | succ m =>
+              conv_lhs => rw [sum_antidiagonal_succ]
+              conv_rhs => rhs; rw [sum_antidiagonal_succ']
+              simp)]
+      ring)]
   unfold leibnizSum
-  simp only [← Finset.sum_add_distrib]
+  simp only [← sum_add_distrib]
 
 /-- Actual compatible input jets, with the indices in coefficient-first order. -/
 abbrev inputJet (I : Window) (ε : ℝ) (A : AxisSpace I ε) (n m : ℕ) : ℝ → ℝ :=
   jet I (weight ε) A.1 n m
 
-theorem inputJet_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (A : AxisSpace I ε)
-    (n m : ℕ) (x : ℝ) :
+theorem inputJet_bound I {ε} (hε : 0 < ε) A
+    n m x :
     |inputJet I ε A n m x| ≤ ‖A‖ * weight ε n m := by
   simpa only [abs_of_pos (weight_pos hε n m), mul_comm] using
     abs_jet_le I (weight ε) A n m x
@@ -118,27 +111,26 @@ theorem inputJet_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (A : AxisSpace I �
 def productFamily (I : Window) (ε : ℝ) (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) : ℝ :=
   jetProduct (fun i k => inputJet I ε A i k x) (fun j l => inputJet I ε B j l x) n m
 
-theorem productFamily_continuous (I : Window) (ε : ℝ) (A B : AxisSpace I ε) (n m : ℕ) :
+theorem productFamily_continuous I ε A B n m :
     ContinuousOn (productFamily I ε A B n m) I.interval := by
   change ContinuousOn (fun x => ∑ ij ∈ antidiagonal n,
-    leibnizSum (fun k => inputJet I ε A ij.1 k x) (fun l => inputJet I ε B ij.2 l x) m) I.interval
+    leibnizSum (inputJet I ε A ij.1 · x) (inputJet I ε B ij.2 · x) m) I.interval
   apply continuousOn_finsetSum
   intro ij hij
   exact continuousOn_leibnizSum I _ _
     (fun k => (continuous_jet I (weight ε) A.1 ij.1 k).continuousOn)
     (fun l => (continuous_jet I (weight ε) B.1 ij.2 l).continuousOn) m
 
-theorem productFamily_deriv (I : Window) (ε : ℝ) (A B : AxisSpace I ε)
-    (n m : ℕ) (x : ℝ) (hx : x ∈ I.interval) :
+theorem productFamily_deriv I ε A B
+    n m x (hx : x ∈ I.interval) :
     HasDerivWithinAt (productFamily I ε A B n m)
-      (productFamily I ε A B n (m + 1) x) I.interval x := by
-  exact HasDerivWithinAt.fun_sum (u := antidiagonal n) (fun ij _ =>
+      (productFamily I ε A B n (m + 1) x) I.interval x := HasDerivWithinAt.fun_sum (u := antidiagonal n) (fun ij _ =>
     hasDerivWithinAt_leibnizSum I _ _
       (fun k y hy => hasDerivWithinAt_jet I (weight ε) A ij.1 k hy)
       (fun l y hy => hasDerivWithinAt_jet I (weight ε) B ij.2 l hy) m hx)
 
-theorem productFamily_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (A B : AxisSpace I ε)
-    (n m : ℕ) (x : ℝ) :
+theorem productFamily_bound I {ε} (hε : 0 < ε) A B
+    n m x :
     |productFamily I ε A B n m x| ≤ (64 * ‖A‖ * ‖B‖) * weight ε n m :=
   jetProduct_bound hε (norm_nonneg A) (norm_nonneg B) _ _
     (fun i k => inputJet_bound I hε A i k x)
@@ -162,16 +154,16 @@ def linearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
   ofJetFamily I (weight ε) (weight_pos hε) (F.value A) (F.cont A) (F.deriv A)
     (F.boundConstant * ‖A‖) (mul_nonneg F.bound_nonneg (norm_nonneg A)) (F.bound A)
 
-theorem jet_linearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (F : BoundedLinearJetFamily I ε) (A : AxisSpace I ε) (n m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_linearValue I {ε} hε
+    F A n m
+    {x} (hx : x ∈ I.interval) :
     inputJet I ε (linearValue I hε F A) n m x = F.value A n m x := by
   unfold linearValue inputJet
   apply jet_ofJetFamily
   exact hx
 
-theorem norm_linearValue_le (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (F : BoundedLinearJetFamily I ε) (A : AxisSpace I ε) :
+theorem norm_linearValue_le I {ε} hε
+    F (A : AxisSpace I ε) :
     ‖linearValue I hε F A‖ ≤ F.boundConstant * ‖A‖ := by
   unfold linearValue
   apply norm_ofJetFamily_le
@@ -207,13 +199,13 @@ def linearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedLinearJetFamily I ε) : AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   (linearValueMap I hε F).mkContinuous F.boundConstant (norm_linearValue_le I hε F)
 
-theorem jet_linearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (F : BoundedLinearJetFamily I ε) (A : AxisSpace I ε) (n m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_linearLift I {ε} hε
+    F A n m
+    {x} (hx : x ∈ I.interval) :
     inputJet I ε (linearLift I hε F A) n m x = F.value A n m x :=
   jet_linearValue I hε F A n m hx
 
-theorem norm_linearLift_le (I : Window) {ε : ℝ} (hε : 0 < ε)
+theorem norm_linearLift_le I {ε} hε
     (F : BoundedLinearJetFamily I ε) : ‖linearLift I hε F‖ ≤ F.boundConstant :=
   LinearMap.mkContinuous_norm_le _ F.bound_nonneg _
 
@@ -238,16 +230,16 @@ def bilinearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F.boundConstant * ‖A‖ * ‖B‖)
     (mul_nonneg (mul_nonneg F.bound_nonneg (norm_nonneg A)) (norm_nonneg B)) (F.bound A B)
 
-theorem jet_bilinearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (F : BoundedBilinearJetFamily I ε) (A B : AxisSpace I ε) (n m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_bilinearValue I {ε} hε
+    F A B n m
+    {x} (hx : x ∈ I.interval) :
     inputJet I ε (bilinearValue I hε F A B) n m x = F.value A B n m x := by
   unfold bilinearValue inputJet
   apply jet_ofJetFamily
   exact hx
 
-theorem norm_bilinearValue_le (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (F : BoundedBilinearJetFamily I ε) (A B : AxisSpace I ε) :
+theorem norm_bilinearValue_le I {ε} hε
+    F (A B : AxisSpace I ε) :
     ‖bilinearValue I hε F A B‖ ≤ F.boundConstant * ‖A‖ * ‖B‖ := by
   unfold bilinearValue
   apply norm_ofJetFamily_le
@@ -301,12 +293,6 @@ def bilinearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
     AxisSpace I ε →L[ℝ] AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   (bilinearValueMap I hε F).mkContinuous₂ F.boundConstant (norm_bilinearValue_le I hε F)
 
-theorem jet_bilinearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (F : BoundedBilinearJetFamily I ε) (A B : AxisSpace I ε) (n m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
-    inputJet I ε (bilinearLift I hε F A B) n m x = F.value A B n m x :=
-  jet_bilinearValue I hε F A B n m hx
-
 def productData (I : Window) {ε : ℝ} (hε : 0 < ε) : BoundedBilinearJetFamily I ε where
   value := productFamily I ε
   boundConstant := 64
@@ -316,26 +302,26 @@ def productData (I : Window) {ε : ℝ} (hε : 0 < ε) : BoundedBilinearJetFamil
   add_left := by
     intro A B C n m x
     simp only [productFamily, jetProduct, inputJet, Submodule.coe_add, jet_add,
-      add_mul, mul_add, Finset.sum_add_distrib]
+      add_mul, mul_add, sum_add_distrib]
   smul_left := by
     intro c A B n m x
     simp only [productFamily, jetProduct, inputJet, Submodule.coe_smul, jet_smul,
-      Finset.mul_sum]
-    apply Finset.sum_congr rfl
+      mul_sum]
+    apply sum_congr rfl
     intro ij hij
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro kl hkl
     ring
   add_right := by
     intro A B C n m x
-    simp only [productFamily, jetProduct, inputJet, Submodule.coe_add, jet_add, mul_add, Finset.sum_add_distrib]
+    simp only [productFamily, jetProduct, inputJet, Submodule.coe_add, jet_add, mul_add, sum_add_distrib]
   smul_right := by
     intro c A B n m x
     simp only [productFamily, jetProduct, inputJet, Submodule.coe_smul, jet_smul,
-      Finset.mul_sum]
-    apply Finset.sum_congr rfl
+      mul_sum]
+    apply sum_congr rfl
     intro ij hij
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro kl hkl
     ring
   bound := by
@@ -347,19 +333,17 @@ def product (I : Window) {ε : ℝ} (hε : 0 < ε) :
     AxisSpace I ε →L[ℝ] AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   bilinearLift I hε (productData I hε)
 
-theorem jet_product (I : Window) {ε : ℝ} (hε : 0 < ε) (A B : AxisSpace I ε)
-    (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_product I {ε} hε A B
+    n m {x} (hx : x ∈ I.interval) :
     inputJet I ε (product I hε A B) n m x =
       jetProduct (fun i k => inputJet I ε A i k x) (fun j l => inputJet I ε B j l x) n m :=
-  jet_bilinearLift I hε (productData I hε) A B n m hx
+  jet_bilinearValue I hε (productData I hε) A B n m hx
 
-theorem coefficient_product (I : Window) {ε : ℝ} (hε : 0 < ε) (A B : AxisSpace I ε)
-    (n : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem coefficient_product I {ε} hε A B
+    n {x} (hx : x ∈ I.interval) :
     coefficient I (weight ε) (product I hε A B) n x =
       ∑ ij ∈ antidiagonal n,
-        coefficient I (weight ε) A ij.1 x * coefficient I (weight ε) B ij.2 x := by
-  simpa only [jetProduct, antidiagonal_zero, Finset.sum_singleton, Prod.fst, Prod.snd,
-    Nat.choose_zero_right, Nat.cast_one, one_mul, coefficient] using jet_product I hε A B n 0 hx
+        coefficient I (weight ε) A ij.1 x * coefficient I (weight ε) B ij.2 x := by simp_all [jetProduct, antidiagonal_zero, sum_singleton, Prod.fst, Prod.snd, Nat.choose_zero_right, Nat.cast_one, one_mul, coefficient, jet_product]
 
 /-- A scalar multiple of a shifted coefficient/derivative row. This generic
 construction is instantiated below with explicit verified weight bounds. -/
@@ -406,15 +390,15 @@ def multiplyYScale : ℕ → ℝ
   | 0 => 0
   | _ + 1 => 1
 
-theorem average_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
+theorem average_row_bound {ε} (hε : 0 < ε) (n m : ℕ) :
     |1 / ((n : ℝ) + 1)| * weight ε n (0 + m) ≤ 1 * weight ε n m := by
   rw [Nat.zero_add, one_mul, abs_of_pos (by positivity : 0 < 1 / ((n : ℝ) + 1))]
-  have hden : (1 : ℝ) ≤ n + 1 := by
+  have hA : (1 : ℝ) ≤ n + 1 := by
     have hn : (0 : ℝ) ≤ n := by positivity
     linarith
-  simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using div_le_self (weight_pos hε n m).le hden
+  simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using div_le_self (weight_pos hε n m).le hA
 
-theorem primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
+theorem primitive_row_bound {ε} (hε : 0 < ε) n m :
     |primitiveScale n| * weight ε n.pred (0 + m) ≤ 80 * weight ε n m := by
   cases n with
   | zero =>
@@ -425,7 +409,7 @@ theorem primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
       simpa only [Nat.zero_add, one_mul] using
         (average_row_bound hε n m).trans (by simpa only [one_mul] using weight_radial_shift hε n m)
 
-theorem inverse_row_bound {ε : ℝ} (hε : 0 < ε) {r : ℕ} (hr : 1 ≤ r) (n m : ℕ) :
+theorem inverse_row_bound {ε} (hε : 0 < ε) {r} (hr : 1 ≤ r) n m :
     |inverseScale r n| * weight ε n.pred (0 + m) ≤ 80 * weight ε n m := by
   cases n with
   | zero =>
@@ -433,13 +417,13 @@ theorem inverse_row_bound {ε : ℝ} (hε : 0 < ε) {r : ℕ} (hr : 1 ≤ r) (n 
       exact mul_nonneg (by norm_num) (weight_pos hε 0 m).le
   | succ n =>
       rw [inverseScale, Nat.pred_succ, Nat.zero_add,
-        abs_of_pos (one_div_pos.mpr (radialDivisor_pos hr n))]
-      have hdiv := div_le_self (weight_pos hε n m).le (radialDivisor_ge_one hr n)
-      have hsmall : (1 / radialDivisor r n) * weight ε n m ≤ weight ε n m := by
-        simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using hdiv
-      exact hsmall.trans (weight_radial_shift hε n m)
+        abs_of_pos (one_div_pos.2 (radialDivisor_pos hr n))]
+      have hB := div_le_self (weight_pos hε n m).le (radialDivisor_ge_one hr n)
+      have hA : (1 / radialDivisor r n) * weight ε n m ≤ weight ε n m := by
+        simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using hB
+      exact hA.trans (weight_radial_shift hε n m)
 
-theorem parameter_primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
+theorem parameter_primitive_row_bound {ε} (hε : 0 < ε) n m :
     |primitiveScale n| * weight ε n.pred (1 + m) ≤ (80 / ε) * weight ε n m := by
   cases n with
   | zero =>
@@ -447,12 +431,12 @@ theorem parameter_primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
       exact mul_nonneg (by positivity) (weight_pos hε 0 m).le
   | succ n =>
       rw [primitiveScale, Nat.pred_succ, abs_of_pos (by positivity : 0 < 1 / ((n : ℝ) + 1))]
-      have hdiv : weight ε n (m + 1) / ((n : ℝ) + 1) ≤ (80 / ε) * weight ε (n + 1) m := by
+      have hA : weight ε n (m + 1) / ((n : ℝ) + 1) ≤ (80 / ε) * weight ε (n + 1) m := by
         apply (div_le_iff₀ (by positivity : 0 < (n : ℝ) + 1)).2
         convert! weight_parameter_radial_shift hε n m using 1 ; ring
-      simpa only [Nat.add_comm 1 m, one_div, div_eq_mul_inv, one_mul, mul_comm] using hdiv
+      simpa only [Nat.add_comm 1 m, one_div, div_eq_mul_inv, one_mul, mul_comm] using hA
 
-theorem multiplyY_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
+theorem multiplyY_row_bound {ε} (hε : 0 < ε) n m :
     |multiplyYScale n| * weight ε n.pred (0 + m) ≤ 80 * weight ε n m := by
   cases n with
   | zero =>
@@ -493,18 +477,18 @@ def parameterPrimitive (I : Window) {ε : ℝ} (hε : 0 < ε) : AxisSpace I ε �
 def mulY (I : Window) {ε : ℝ} (hε : 0 < ε) : AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   linearLift I hε (multiplyYData I hε)
 
-theorem norm_average_le (I : Window) {ε : ℝ} (hε : 0 < ε) : ‖average I hε‖ ≤ 1 :=
+theorem norm_average_le I {ε} (hε : 0 < ε) : ‖average I hε‖ ≤ 1 :=
   norm_linearLift_le I hε (averageData I hε)
 
-theorem jet_regularInverse_zero (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
-    (A : AxisSpace I ε) (m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_regularInverse_zero I {ε} hε r hr
+    A m {x} (hx : x ∈ I.interval) :
     inputJet I ε (regularInverse I hε r hr A) 0 m x = 0 := by
   change inputJet I ε (linearLift I hε (inverseData I hε r hr) A) 0 m x = 0
   rw [jet_linearLift I hε (inverseData I hε r hr) A 0 m hx]
   exact zero_mul _
 
-theorem jet_regularInverse_succ (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
-    (A : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_regularInverse_succ I {ε} hε r hr
+    A n m {x} (hx : x ∈ I.interval) :
     inputJet I ε (regularInverse I hε r hr A) (n + 1) m x =
       inputJet I ε A n m x / radialDivisor r n := by
   change inputJet I ε (linearLift I hε (inverseData I hε r hr) A) (n + 1) m x = _
@@ -522,16 +506,15 @@ def differentialFamily (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
         ((d ij.2 / radialDivisor r n) * (m.choose kl.1 : ℝ)) *
           inputJet I ε A ij.1 (p + kl.1) x * inputJet I ε B ij.2 kl.2 x
 
-theorem differentialFamily_succ_eq (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
-    (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) :
+theorem differentialFamily_succ_eq I ε r p d
+    A B n m x :
     differentialFamily I ε r p d A B (n + 1) m x =
       ∑ ij ∈ antidiagonal n, (d ij.2 / radialDivisor r n) *
         leibnizSum (fun k => inputJet I ε A ij.1 (p + k) x)
-          (fun l => inputJet I ε B ij.2 l x) m := by
-  simp only [differentialFamily, leibnizSum, Finset.mul_sum, mul_assoc]
+          (inputJet I ε B ij.2 · x) m := by simp [differentialFamily, leibnizSum, mul_sum, mul_assoc]
 
-theorem differentialFamily_continuous (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
-    (A B : AxisSpace I ε) (n m : ℕ) :
+theorem differentialFamily_continuous I ε r p d
+    A B n m :
     ContinuousOn (differentialFamily I ε r p d A B n m) I.interval := by
   cases n with
   | zero => exact continuousOn_const
@@ -545,8 +528,8 @@ theorem differentialFamily_continuous (I : Window) (ε : ℝ) (r p : ℕ) (d : �
         (fun k => (continuous_jet I (weight ε) A.1 ij.1 (p + k)).continuousOn)
         (fun l => (continuous_jet I (weight ε) B.1 ij.2 l).continuousOn) m
 
-theorem differentialFamily_deriv (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
-    (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) (hx : x ∈ I.interval) :
+theorem differentialFamily_deriv I ε r p d
+    A B n m x (hx : x ∈ I.interval) :
     HasDerivWithinAt (differentialFamily I ε r p d A B n m)
       (differentialFamily I ε r p d A B n (m + 1) x) I.interval x := by
   cases n with
@@ -568,24 +551,22 @@ theorem shifted_kernel_weight_le (D d a b C w w' v : ℝ)
     (hD : 0 < D) (hd : 0 ≤ d) (ha : 0 ≤ a) (_hb : 0 ≤ b) (hC : 0 ≤ C)
     (hw' : 0 ≤ w') (hv : 0 ≤ v) (hshift : w ≤ C * b * w') (hfactor : b * d ≤ D) :
     ((d / D) * a) * w * v ≤ C * (a * w' * v) := by
-  have hratio : b * d / D ≤ 1 := (div_le_iff₀ hD).2 (by simpa using hfactor)
-  have hcoef : 0 ≤ (d / D) * a := mul_nonneg (div_nonneg hd hD.le) ha
   calc
     _ ≤ ((d / D) * a) * (C * b * w') * v :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hshift hcoef) hv
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hshift (mul_nonneg (div_nonneg hd hD.le) ha : 0 ≤ (d / D) * a)) hv
     _ = (C * (a * w' * v)) * (b * d / D) := by ring
     _ ≤ (C * (a * w' * v)) * 1 :=
-      mul_le_mul_of_nonneg_left hratio (mul_nonneg hC (mul_nonneg (mul_nonneg ha hw') hv))
+      mul_le_mul_of_nonneg_left ((div_le_iff₀ hD).2 (by simpa using hfactor) : b * d / D ≤ 1) (mul_nonneg hC (mul_nonneg (mul_nonneg ha hw') hv))
     _ = _ := mul_one _
 
 /-- The mixed estimate is proved with the derivative shift and the radial
 inverse together; the separate derivative need not be bounded. -/
-theorem differentialFamily_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r p : ℕ) (hr : 1 ≤ r) (d b : ℕ → ℝ) (C : ℝ)
+theorem differentialFamily_bound I {ε} (hε : 0 < ε)
+    r p (hr : 1 ≤ r) (d b : ℕ → ℝ) C
     (hd : ∀ j, 0 ≤ d j) (hb : ∀ i, 0 ≤ b i) (hC : 0 ≤ C)
     (hshift : ∀ i k, weight ε i (p + k) ≤ C * b i * weight ε (i + 1) k)
     (hfactor : ∀ n i j, i + j = n → b i * d j ≤ radialDivisor r n)
-    (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) :
+    A B n m x :
     |differentialFamily I ε r p d A B n m x| ≤
       ((64 * C) * ‖A‖ * ‖B‖) * weight ε n m := by
   cases n with
@@ -595,32 +576,32 @@ theorem differentialFamily_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
         (norm_nonneg A)) (norm_nonneg B)) (weight_pos hε 0 m).le
   | succ n =>
       have hD := radialDivisor_pos hr n
-      have hsum : |differentialFamily I ε r p d A B (n + 1) m x| ≤
+      have hA : |differentialFamily I ε r p d A B (n + 1) m x| ≤
           ∑ ij ∈ antidiagonal n, ∑ kl ∈ antidiagonal m,
             (‖A‖ * ‖B‖) * (C * ((m.choose kl.1 : ℝ) *
               weight ε (ij.1 + 1) kl.1 * weight ε ij.2 kl.2)) := by
         apply abs_double_sum_le
         intro ij hij kl hkl
-        have hcoef : 0 ≤ (d ij.2 / radialDivisor r n) * (m.choose kl.1 : ℝ) :=
+        have hB : 0 ≤ (d ij.2 / radialDivisor r n) * (m.choose kl.1 : ℝ) :=
           mul_nonneg (div_nonneg (hd _) hD.le) (Nat.cast_nonneg _)
-        have habs := abs_bilinear_term_le _ _ _ _ _ ‖A‖ ‖B‖ hcoef (norm_nonneg A) (norm_nonneg B)
+        have hE := abs_bilinear_term_le _ _ _ _ _ ‖A‖ ‖B‖ hB (norm_nonneg A) (norm_nonneg B)
           (weight_pos hε _ _).le (weight_pos hε _ _).le
           (inputJet_bound I hε A ij.1 (p + kl.1) x) (inputJet_bound I hε B ij.2 kl.2 x)
         have hw := shifted_kernel_weight_le (radialDivisor r n) (d ij.2)
           (m.choose kl.1 : ℝ) (b ij.1) C (weight ε ij.1 (p + kl.1))
           (weight ε (ij.1 + 1) kl.1) (weight ε ij.2 kl.2) hD (hd ij.2) (Nat.cast_nonneg _)
           (hb ij.1) hC (weight_pos hε (ij.1 + 1) kl.1).le (weight_pos hε ij.2 kl.2).le
-          (hshift ij.1 kl.1) (hfactor n ij.1 ij.2 (mem_antidiagonal.mp hij))
-        exact habs.trans (mul_le_mul_of_nonneg_left hw (mul_nonneg (norm_nonneg A) (norm_nonneg B)))
+          (hshift ij.1 kl.1) (hfactor n ij.1 ij.2 (mem_antidiagonal.1 hij))
+        exact hE.trans (mul_le_mul_of_nonneg_left hw (mul_nonneg (norm_nonneg A) (norm_nonneg B)))
       have heq :
           (∑ ij ∈ antidiagonal n, ∑ kl ∈ antidiagonal m,
             (‖A‖ * ‖B‖) * (C * ((m.choose kl.1 : ℝ) *
               weight ε (ij.1 + 1) kl.1 * weight ε ij.2 kl.2))) =
           ((‖A‖ * ‖B‖) * C) * shiftedProductWeightSum ε n m := by
-        simp only [shiftedProductWeightSum, Finset.mul_sum, mul_assoc]
-      rw [heq] at hsum
+        simp only [shiftedProductWeightSum, mul_sum, mul_assoc]
+      rw [heq] at hA
       calc
-        _ ≤ ((‖A‖ * ‖B‖) * C) * shiftedProductWeightSum ε n m := hsum
+        _ ≤ ((‖A‖ * ‖B‖) * C) * shiftedProductWeightSum ε n m := hA
         _ ≤ ((‖A‖ * ‖B‖) * C) * (64 * weight ε (n + 1) m) :=
           mul_le_mul_of_nonneg_left (shiftedProductWeightSum_le hε n m)
             (mul_nonneg (mul_nonneg (norm_nonneg A) (norm_nonneg B)) hC)
@@ -640,46 +621,45 @@ def differentialData (I : Window) {ε : ℝ} (hε : 0 < ε)
   add_left := by
     intro A B E n m x
     cases n <;> simp only [differentialFamily, inputJet, Submodule.coe_add, jet_add,
-      add_mul, mul_add, Finset.sum_add_distrib, zero_add]
+      add_mul, mul_add, sum_add_distrib, zero_add]
   smul_left := by
     intro c A B n m x
     cases n with
     | zero => simp [differentialFamily]
     | succ n =>
-        simp only [differentialFamily, inputJet, Submodule.coe_smul, jet_smul, Finset.mul_sum]
-        apply Finset.sum_congr rfl
+        simp only [differentialFamily, inputJet, Submodule.coe_smul, jet_smul, mul_sum]
+        apply sum_congr rfl
         intro ij hij
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro kl hkl
         ring
   add_right := by
     intro A B E n m x
-    cases n <;> simp only [differentialFamily, inputJet, Submodule.coe_add, jet_add, mul_add, Finset.sum_add_distrib, zero_add]
+    cases n <;> simp only [differentialFamily, inputJet, Submodule.coe_add, jet_add, mul_add, sum_add_distrib, zero_add]
   smul_right := by
     intro c A B n m x
     cases n with
     | zero => simp [differentialFamily]
     | succ n =>
-        simp only [differentialFamily, inputJet, Submodule.coe_smul, jet_smul, Finset.mul_sum]
-        apply Finset.sum_congr rfl
+        simp only [differentialFamily, inputJet, Submodule.coe_smul, jet_smul, mul_sum]
+        apply sum_congr rfl
         intro ij hij
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro kl hkl
         ring
   bound := fun A B n m x _ => differentialFamily_bound I hε r p hr d b C hd hb hC hshift hfactor A B n m x
 
-theorem radial_index_le_divisor {r : ℕ} (hr : 1 ≤ r) (n : ℕ) :
+theorem radial_index_le_divisor {r} (hr : 1 ≤ r) (n : ℕ) :
     (n : ℝ) + 1 ≤ radialDivisor r n := by
   have hn : (0 : ℝ) ≤ n := by positivity
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have h : (1 : ℝ) ≤ n + r := by linarith
   simpa only [mul_one, radialDivisor] using
-    mul_le_mul_of_nonneg_left h (show 0 ≤ (n : ℝ) + 1 by positivity)
+    mul_le_mul_of_nonneg_left (by linarith : (1 : ℝ) ≤ n + r) (show 0 ≤ (n : ℝ) + 1 by positivity)
 
 def inverseMixedData (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r) :
     BoundedBilinearJetFamily I ε :=
   differentialData I hε r 1 hr (fun j => (j : ℝ)) (fun i => (i : ℝ) + 1) (80 / ε)
-    (fun j => Nat.cast_nonneg j) (fun i => by positivity) (by positivity)
+    (Nat.cast_nonneg ·) (fun i => by positivity) (by positivity)
     (fun i k => by simpa only [Nat.add_comm 1 k] using weight_parameter_radial_shift hε i k)
     (fun n i j hij => mixed_factors_le_divisor hr hij)
 
@@ -697,7 +677,7 @@ def inverseParamProductData (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr
 def inverseDotProductData (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r) :
     BoundedBilinearJetFamily I ε :=
   differentialData I hε r 0 hr (fun j => (j : ℝ)) (fun _ => 1) 80
-    (fun j => Nat.cast_nonneg j) (fun _ => by norm_num) (by norm_num)
+    (Nat.cast_nonneg ·) (fun _ => by norm_num) (by norm_num)
     (fun i k => by simpa only [Nat.zero_add, mul_one] using weight_radial_shift hε i k)
     (by
       intro n i j hij
@@ -721,23 +701,23 @@ def inverseDotProduct (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 �
     AxisSpace I ε →L[ℝ] AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   bilinearLift I hε (inverseDotProductData I hε r hr)
 
-theorem jet_inverseMixed (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
-    (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_inverseMixed I {ε} hε r hr
+    A B n m {x} (hx : x ∈ I.interval) :
     inputJet I ε (inverseMixed I hε r hr A B) n m x =
       differentialFamily I ε r 1 (fun j => (j : ℝ)) A B n m x :=
-  jet_bilinearLift I hε (inverseMixedData I hε r hr) A B n m hx
+  jet_bilinearValue I hε (inverseMixedData I hε r hr) A B n m hx
 
-theorem jet_inverseParamProduct (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
-    (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_inverseParamProduct I {ε} hε r hr
+    A B n m {x} (hx : x ∈ I.interval) :
     inputJet I ε (inverseParamProduct I hε r hr A B) n m x =
       differentialFamily I ε r 1 (fun _ => 1) A B n m x :=
-  jet_bilinearLift I hε (inverseParamProductData I hε r hr) A B n m hx
+  jet_bilinearValue I hε (inverseParamProductData I hε r hr) A B n m hx
 
-theorem jet_inverseDotProduct (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
-    (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem jet_inverseDotProduct I {ε} hε r hr
+    A B n m {x} (hx : x ∈ I.interval) :
     inputJet I ε (inverseDotProduct I hε r hr A B) n m x =
       differentialFamily I ε r 0 (fun j => (j : ℝ)) A B n m x :=
-  jet_bilinearLift I hε (inverseDotProductData I hε r hr) A B n m hx
+  jet_bilinearValue I hε (inverseDotProductData I hε r hr) A B n m hx
 
 end NavierStokes.AxisOperators
 

@@ -32,24 +32,6 @@ def wordDerivative (directions : ι → P) (f : P → E) {n : ℕ} (w : Fin n �
 def wordSum (directions : ι → P) (f : P → E) (n : ℕ) (x : P) : ℝ :=
   ∑ w : Fin n → ι, ‖wordDerivative directions f w x‖
 
-omit [Fintype ι] in
-/-- Unit directions do not enlarge the norm of the actual differential. -/
-theorem wordDerivative_norm (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1)
-    (f : P → E) {n : ℕ} (w : Fin n → ι) (x : P) :
-    ‖wordDerivative directions f w x‖ ≤ ‖iteratedFDeriv ℝ n f x‖ := by
-  have hp : (∏ j : Fin n, ‖directions (w j)‖) ≤ 1 :=
-    prod_le_one (fun _ _ => norm_nonneg _) (fun j _ => hd (w j))
-  exact ((iteratedFDeriv ℝ n f x).le_opNorm (fun j => directions (w j))).trans
-    (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hp (norm_nonneg _))
-
-/-- Summing the actual word norms costs precisely the number of words. -/
-theorem wordSum_le (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1)
-    (f : P → E) (n : ℕ) (x : P) :
-    wordSum directions f n x ≤ (Fintype.card ι : ℝ)^n * ‖iteratedFDeriv ℝ n f x‖ := by
-  have h := sum_le_sum (fun (w : Fin n → ι) (_ : w ∈ univ) => wordDerivative_norm directions hd f w x)
-  simpa only [wordSum, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin,
-    nsmul_eq_mul, Nat.cast_pow] using h
-
 /-- The actual word sum has a factorial bound with one dimension-dependent radius enlargement. -/
 theorem wordSum_gevrey (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1)
     (f : P → E) (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (d : ℕ)
@@ -58,19 +40,19 @@ theorem wordSum_gevrey (directions : ι → P) (hd : ∀ i, ‖directions i‖ �
     wordSum directions f n x ≤
       C * majorant (max 1 (Fintype.card ι : ℝ) * R) d n := by
   let m : ℝ := max 1 (Fintype.card ι : ℝ)
-  have hm : 1 ≤ m := le_max_left _ _
-  have hcard : (Fintype.card ι : ℝ) ≤ m := le_max_right _ _
-  have hpow : (Fintype.card ι : ℝ)^n ≤ m^(n+d) :=
-    (pow_le_pow_left₀ (by positivity) hcard n).trans
-      (pow_le_pow_right₀ hm (Nat.le_add_right n d))
-  have hM : 0 ≤ majorant R d n := majorant_nonneg R hR d n
   calc
     wordSum directions f n x ≤ (Fintype.card ι : ℝ)^n * ‖iteratedFDeriv ℝ n f x‖ :=
-      wordSum_le directions hd f n x
+      (show wordSum directions f n x ≤ (Fintype.card ι : ℝ)^n * ‖iteratedFDeriv ℝ n f x‖ by
+          simpa only [wordSum, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin,
+            nsmul_eq_mul, Nat.cast_pow] using (sum_le_sum (fun (w : Fin n → ι) (_ : w ∈ univ) => (fun (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1)
+                (f : P → E) {n : ℕ} (w : Fin n → ι) (x : P) ↦ show ‖wordDerivative directions f w x‖ ≤ ‖iteratedFDeriv ℝ n f x‖ by
+                exact ((iteratedFDeriv ℝ n f x).le_opNorm (fun j => directions (w j))).trans
+                  (by simpa only [mul_one] using mul_le_mul_of_nonneg_left (prod_le_one (fun _ _ => norm_nonneg _) (fun j _ => hd (w j)) : (∏ j : Fin n, ‖directions (w j)‖) ≤ 1) (norm_nonneg _))) directions hd f w x)))
     _ ≤ (Fintype.card ι : ℝ)^n * (C*majorant R d n) :=
       mul_le_mul_of_nonneg_left (hb n x) (by positivity)
     _ ≤ m^(n+d) * (C*majorant R d n) :=
-      mul_le_mul_of_nonneg_right hpow (mul_nonneg hC hM)
+      mul_le_mul_of_nonneg_right ((pow_le_pow_left₀ (by positivity) (le_max_right _ _ : (Fintype.card ι : ℝ) ≤ m) n).trans
+          (pow_le_pow_right₀ (le_max_left _ _ : 1 ≤ m) (Nat.le_add_right n d)) : (Fintype.card ι : ℝ)^n ≤ m^(n+d)) (mul_nonneg hC (majorant_nonneg R hR d n : 0 ≤ majorant R d n))
     _ = C*majorant (m*R) d n := by simp only [majorant]; ring
 
 end EulerParameterWordGevrey
@@ -167,8 +149,7 @@ theorem wordSum_succ (directions : ι → P) (f : P → E) (hf : ContDiff ℝ �
         (fun w => by
           change ‖wordDerivative directions f w x‖ =
             ‖wordDerivative directions (directional directions f (w (Fin.last n))) (Fin.init w) x‖
-          have h := wordDerivative_snoc directions f hf (Fin.init w) (w (Fin.last n)) x
-          simpa only [Fin.snoc_init_self] using congrArg norm h)
+          simpa only [Fin.snoc_init_self] using congrArg norm (wordDerivative_snoc directions f hf (Fin.init w) (w (Fin.last n)) x))
     _ = _ := Fintype.sum_prod_type _
 
 /-- A fixed bounded map preserves the radius and factorial shift in the actual word sum. -/

@@ -44,17 +44,17 @@ def rawInverse (z : Domain) : Space →L[ℝ] Space :=
 def frameCoefficient : MatrixCoefficient D.T (rawFrame D) where
   path := D.F.field
   orbit := D.F.translation_contDiff
-  raw_eq t x θ := by simp only [rawFrame,EulerTransversePacketProvider.Data.clamp_coe]
+  raw_eq t x θ := by simp [rawFrame,EulerTransversePacketProvider.Data.clamp_coe]
 
 def frameTimeCoefficient : MatrixCoefficient D.T (rawFrameTime D) where
   path := D.F₁.field
   orbit := D.F₁.translation_contDiff
-  raw_eq t x θ := by simp only [rawFrameTime,EulerTransversePacketProvider.Data.clamp_coe]
+  raw_eq t x θ := by simp [rawFrameTime,EulerTransversePacketProvider.Data.clamp_coe]
 
 def inverseCoefficient : MatrixCoefficient D.T (rawInverse D) where
   path := D.FInv.field
   orbit := D.FInv.translation_contDiff
-  raw_eq t x θ := by simp only [rawInverse,EulerTransversePacketProvider.Data.clamp_coe]
+  raw_eq t x θ := by simp [rawInverse,EulerTransversePacketProvider.Data.clamp_coe]
 
 def rawMetric (z : Domain) : Space →L[ℝ] Space :=
   (rawInverse D z).comp (rawInverse D z).adjoint
@@ -83,20 +83,20 @@ def quadraticCoefficient (κ : ℝ) (i : Fin 3) : MatrixCoefficient D.T (rawQuad
   ((inverseCoefficient D).comp
     ((frameCoefficient D).spatialDerivative (EuclideanSpace.single i 1))).smul κ
 
-@[simp] theorem metricCoefficient_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem metricCoefficient_apply t x :
     (metricCoefficient D).path t x =
       (D.FInv.field t x).comp (D.FInv.field t x).adjoint := rfl
 
-@[simp] theorem inverseMetricCoefficient_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem inverseMetricCoefficient_apply t x :
     (inverseMetricCoefficient D).path t x =
       (D.F.field t x).adjoint.comp (D.F.field t x) := rfl
 
-@[simp] theorem linearCoefficient_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem linearCoefficient_apply t x :
     (linearCoefficient D).path t x =
       (2 : ℝ) • (D.FInv.field t x).comp (D.F₁.field t x) := rfl
 
-theorem quadraticCoefficient_apply (κ : ℝ) (i : Fin 3)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem quadraticCoefficient_apply κ i
+    t x :
     (quadraticCoefficient D κ i).path t x =
       κ • (D.FInv.field t x).comp
         (fderiv ℝ (D.F.field t : Space → Space →L[ℝ] Space) x
@@ -120,20 +120,20 @@ def linearTower : CoefficientTower P D.T :=
 def quadraticTower (κ : ℝ) (i : Fin 3) : CoefficientTower P D.T :=
   (quadraticCoefficient D κ i).toCoefficientTower P
 
-@[simp] theorem metricTower_apply (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+@[simp] theorem metricTower_apply t x :
     ((metricTower D P).coefficient t).coefficient x =
       (D.FInv.field t x.1).comp (D.FInv.field t x.1).adjoint := rfl
 
-@[simp] theorem inverseMetricTower_apply (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+@[simp] theorem inverseMetricTower_apply t x :
     ((inverseMetricTower D P).coefficient t).coefficient x =
       (D.F.field t x.1).adjoint.comp (D.F.field t x.1) := rfl
 
-@[simp] theorem linearTower_apply (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+@[simp] theorem linearTower_apply t x :
     ((linearTower D P).coefficient t).coefficient x =
       (2 : ℝ) • (D.FInv.field t x.1).comp (D.F₁.field t x.1) := rfl
 
-theorem quadraticTower_apply (κ : ℝ) (i : Fin 3)
-    (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+theorem quadraticTower_apply κ i
+    t x :
     ((quadraticTower D P κ i).coefficient t).coefficient x =
       κ • (D.FInv.field t x.1).comp
         (fderiv ℝ (D.F.field t : Space → Space →L[ℝ] Space) x.1

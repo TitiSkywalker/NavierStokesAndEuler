@@ -42,23 +42,23 @@ def comparisonLpNorm {E : Type*} [NormedAddCommGroup E] (p : ℝ≥0∞) (f : Sp
   (eLpNorm f p (volume : Measure Space)).toReal
 
 def l2Sq {E : Type*} [NormedAddCommGroup E] (f : Space → E) : ℝ :=
-  ∫ x : Space, ‖f x‖ ^ 2
+  ∫ x, ‖f x‖ ^ 2
 
 def gradientSq (f : Space → Space) (x : Space) : ℝ :=
-  ∑ i : Fin 3, ‖partialD i f x‖ ^ 2
+  ∑ i, ‖partialD i f x‖ ^ 2
 
 def weightedEnergy (χ : Space → ℝ) (w : VelocityField) (t : ℝ) : ℝ :=
-  ∫ x : Space, χ x * ‖w (t, x)‖ ^ 2
+  ∫ x, χ x * ‖w (t, x)‖ ^ 2
 
 def weightedEnergyRate (χ : Space → ℝ) (w : VelocityField) (t : ℝ) : ℝ :=
-  ∫ x : Space, χ x * (2 * ⟪w (t, x),
+  ∫ x, χ x * (2 * ⟪w (t, x),
     NavierStokes.ProblemStatement.temporalDerivative w t x⟫_ℝ)
 
 def weightedDissipation (χ : Space → ℝ) (w : VelocityField) (t : ℝ) : ℝ :=
-  ∫ x : Space, χ x * gradientSq (fun y => w (t, y)) x
+  ∫ x, χ x * gradientSq (fun y => w (t, y)) x
 
 def dissipationRoot (φ : Space → ℝ) (w : VelocityField) (t : ℝ) : ℝ :=
-  Real.sqrt (weightedDissipation (fun x => φ x ^ 8) w t)
+  Real.sqrt (weightedDissipation (φ · ^ 8) w t)
 
 def cutoffL6 (φ : Space → ℝ) (w : VelocityField) (t : ℝ) : ℝ :=
   comparisonLpNorm 6 (fun x => (φ x ^ 4) • w (t, x))

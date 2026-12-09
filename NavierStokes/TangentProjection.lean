@@ -94,50 +94,38 @@ def projectedRhs (n n' t Kt f : E) (δ : ℝ) : E :=
 def pressureCoefficient (n n' t Kt f : E) : ℝ :=
   (⟪n, Kt⟫_ℝ - ⟪n', t⟫_ℝ + ⟪n, f⟫_ℝ) / ⟪n, n⟫_ℝ
 
-theorem tangentProj_normal {n : E} (hn : n ≠ 0) (f : E) :
-    ⟪n, tangentProj n f⟫_ℝ = 0 := by
-  have hn2 : ⟪n, n⟫_ℝ ≠ 0 := inner_self_ne_zero.mpr hn
-  simp only [tangentProj, inner_sub_right, inner_smul_right]
-  rw [div_mul_cancel₀ _ hn2, sub_self]
-
-/-- The full normal identity includes the damping of an existing tangency defect. -/
-theorem normal_projectedRhs {n : E} (hn : n ≠ 0) (n' t Kt f : E) (δ : ℝ) :
-    ⟪n, projectedRhs n n' t Kt f δ⟫_ℝ = -⟪n', t⟫_ℝ - δ * ⟪n, t⟫_ℝ := by
-  have hn2 : ⟪n, n⟫_ℝ ≠ 0 := inner_self_ne_zero.mpr hn
-  simp only [projectedRhs, inner_sub_right, inner_add_right, inner_neg_right,
-    inner_smul_right, tangentProj_normal hn, div_mul_cancel₀ _ hn2]
-  ring
-
 /-- In particular the projected vector field has the normal derivative required by tangency. -/
-theorem normal_projectedRhs_of_tangent {n : E} (hn : n ≠ 0)
-    (n' t Kt f : E) (δ : ℝ) (ht : ⟪n, t⟫_ℝ = 0) :
+theorem normal_projectedRhs_of_tangent {n} (hn : n ≠ 0)
+    (n' t Kt f : E) δ (ht : ⟪n, t⟫_ℝ = 0) :
     ⟪n, projectedRhs n n' t Kt f δ⟫_ℝ = -⟪n', t⟫_ℝ := by
-  rw [normal_projectedRhs hn, ht]
+  rw [(fun {n : E} (hn : n ≠ 0) (n' t Kt f : E) δ ↦ show ⟪n, projectedRhs n n' t Kt f δ⟫_ℝ = -⟪n', t⟫_ℝ - δ * ⟪n, t⟫_ℝ by
+      have hn2 : ⟪n, n⟫_ℝ ≠ 0 := inner_self_ne_zero.2 hn
+      simp only [projectedRhs, inner_sub_right, inner_add_right, inner_neg_right,
+        inner_smul_right, (fun {n : E} (hn : n ≠ 0) f ↦ show ⟪n, tangentProj n f⟫_ℝ = 0 by
+            have hn2 : ⟪n, n⟫_ℝ ≠ 0 := inner_self_ne_zero.2 hn
+            simp only [tangentProj, inner_sub_right, inner_smul_right]
+            rw [div_mul_cancel₀ _ hn2, sub_self]) hn, div_mul_cancel₀ _ hn2]
+      ring) hn, ht]
   ring
 
 /-- Rearranging the projected equation leaves exactly this normal vector. -/
-theorem projected_balance (n n' t Kt f : E) (δ : ℝ) :
+theorem projected_balance (n n' t Kt f : E) δ :
     projectedRhs n n' t Kt f δ + Kt + δ • t + f =
       pressureCoefficient n n' t Kt f • n := by
   unfold projectedRhs tangentProj pressureCoefficient
   module
 
 /-- A pressure force with the opposite normal coefficient cancels the residual exactly. -/
-theorem pressure_cancellation (n n' t Kt f : E) (δ : ℝ) :
+theorem pressure_cancellation (n n' t Kt f : E) δ :
     projectedRhs n n' t Kt f δ + Kt + δ • t -
       pressureCoefficient n n' t Kt f • n = -f := by
-  have h := projected_balance n n' t Kt f δ
-  rw [← h]
+  rw [← (projected_balance n n' t Kt f δ)]
   abel
 
 /-- With `c = k j' ≠ 0`, the manuscript's pressure is `i A / c`.
 Multiplication by the Fourier gradient `i c` yields `-A`, fixing the sign. -/
-theorem complex_pressure_sign (A c : ℂ) (hc : c ≠ 0) :
-    (Complex.I * c) * (Complex.I * A / c) = -A := by
-  calc
-    (Complex.I * c) * (Complex.I * A / c) =
-        (Complex.I * Complex.I) * A * (c / c) := by ring
-    _ = -A := by rw [Complex.I_mul_I, div_self hc]; ring
+theorem complex_pressure_sign A c (hc : c ≠ 0) :
+    (Complex.I * c) * (Complex.I * A / c) = -A := by grind [Complex.I_mul_I, div_self hc, div_self]
 
 end
 

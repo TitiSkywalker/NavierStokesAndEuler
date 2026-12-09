@@ -10,6 +10,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -38,20 +39,16 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
 theorem inverseMetric_operatorPath_eq :
     metricOperatorPath P D.T (inverseMetricTower D P).coefficient
-      (inverseMetricTower_continuous D P) = fullPathMap P (inverseMetricCoefficient D).path := by
-  apply ContinuousMap.ext
-  intro t
-  exact MatrixCoefficient.toCoefficientTower_operator P (inverseMetricCoefficient D) t
+      (inverseMetricTower_continuous D P) = fullPathMap P (inverseMetricCoefficient D).path := by aesop
 
-theorem inverseMetric_operator_hasDerivAt (t : ℝ) (ht : t ∈ Ioo 0 D.T) :
+theorem inverseMetric_operator_hasDerivAt t (ht : t ∈ Ioo 0 D.T) :
     HasDerivAt (extendPath D.T D.T_pos.le
       (metricOperatorPath P D.T (inverseMetricTower D P).coefficient
         (inverseMetricTower_continuous D P)))
       (extendPath D.T D.T_pos.le (inverseMetricDerivativePath D P) t) t := by
   rw [inverseMetric_operatorPath_eq]
-  have h := (inverseMetric_operator_hasDerivWithinAt D P
-    ⟨t,⟨ht.1.le,ht.2.le⟩⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
-  simpa only [extendPath,projIcc_of_mem D.T_pos.le ⟨ht.1.le,ht.2.le⟩] using h
+  simpa [extendPath,projIcc_of_mem D.T_pos.le ⟨ht.1.le,ht.2.le⟩] using ((inverseMetric_operator_hasDerivWithinAt D P
+      ⟨t,⟨ht.1.le,ht.2.le⟩⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2))
 
 def inverseMetricBound : ℝ := ‖(inverseMetricCoefficient D).path‖
 
@@ -70,9 +67,9 @@ theorem inverseMetricBound_le : inverseMetricBound D ≤ ‖D.F.field‖^2 := by
     ((D.F.field t).norm_coe_le_norm x).trans (D.F.field.norm_coe_le_norm t)
   calc
     _ ≤ ‖(D.F.field t x).adjoint‖*‖D.F.field t x‖ :=
-      ContinuousLinearMap.opNorm_comp_le _ _
+      opNorm_comp_le _ _
     _ = ‖D.F.field t x‖*‖D.F.field t x‖ := by
-      rw [ContinuousLinearMap.adjoint.norm_map]
+      simp only [adjoint.norm_map]
     _ ≤ ‖D.F.field‖*‖D.F.field‖ := mul_le_mul hF hF (norm_nonneg _) (norm_nonneg _)
     _ = _ := (pow_two _).symm
 
@@ -92,9 +89,9 @@ theorem inverseMetricTimeBound_le :
         ‖(D.F.field t x).adjoint.comp (D.F₁.field t x)‖ := norm_add_le _ _
     _ ≤ ‖(D.F₁.field t x).adjoint‖*‖D.F.field t x‖ +
         ‖(D.F.field t x).adjoint‖*‖D.F₁.field t x‖ :=
-      add_le_add (ContinuousLinearMap.opNorm_comp_le _ _) (ContinuousLinearMap.opNorm_comp_le _ _)
+      add_le_add (opNorm_comp_le _ _) (opNorm_comp_le _ _)
     _ = ‖D.F₁.field t x‖*‖D.F.field t x‖ + ‖D.F.field t x‖*‖D.F₁.field t x‖ := by
-      rw [ContinuousLinearMap.adjoint.norm_map,ContinuousLinearMap.adjoint.norm_map]
+      simp only [adjoint.norm_map]
     _ ≤ ‖D.F₁.field‖*‖D.F.field‖ + ‖D.F.field‖*‖D.F₁.field‖ :=
       add_le_add (mul_le_mul hF₁ hF (norm_nonneg _) (norm_nonneg _))
         (mul_le_mul hF hF₁ (norm_nonneg _) (norm_nonneg _))
@@ -110,7 +107,7 @@ def sourceMetricBudget (κ : ℝ) (hκ : |κ| ≤ 1)
   derivative := inverseMetricDerivativePath D P
   hasDeriv := inverseMetric_operator_hasDerivAt D P
   c := D.inverseBound⁻¹
-  c_pos := inv_pos.mpr D.inverseBound_pos
+  c_pos := inv_pos.2 D.inverseBound_pos
   symmetric t x v w := inverseMetric_symmetric D t x.1 v w
   coercive t x v := inverseMetric_coercive D t x.1 v
   inverse t x v := inverseMetricTower_inverse D P t x v
@@ -130,16 +127,16 @@ def sourceMetricBudgetOfFields (κ : ℝ) (hκ : |κ| ≤ 1)
       ((correctionDataOfFields D P κ hκ Z G).atOrder P (q+1)) :=
   sourceMetricBudget D P κ hκ Z.toFieldTower G.toFieldTower q
 
-@[simp] theorem sourceMetricBudget_metric (κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (q : ℕ) :
+@[simp] theorem sourceMetricBudget_metric κ hκ
+    Z G q :
     (sourceMetricBudget D P κ hκ Z G q).metric = (inverseMetricTower D P).coefficient := rfl
 
-@[simp] theorem sourceMetricBudget_derivative (κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (q : ℕ) :
+@[simp] theorem sourceMetricBudget_derivative κ hκ
+    Z G q :
     (sourceMetricBudget D P κ hκ Z G q).derivative = inverseMetricDerivativePath D P := rfl
 
-@[simp] theorem sourceMetricBudget_c (κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (q : ℕ) :
+@[simp] theorem sourceMetricBudget_c κ hκ
+    Z G q :
     (sourceMetricBudget D P κ hκ Z G q).c = D.inverseBound⁻¹ := rfl
 
 end EulerPacketCorrectionCoefficients

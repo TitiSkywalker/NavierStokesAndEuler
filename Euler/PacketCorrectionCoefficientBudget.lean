@@ -67,7 +67,7 @@ structure CorrectionCoefficientBudget (D : EulerTransversePacketProvider.Data U)
   linear : ∀ s N ρ, 0 < ρ → 4*M*(ρ*Rc) ≤ 1 → ∀ t,
     weightedCoefficient P ((linearTower D P).jet s t) 6 N ρ ≤ A0
   quadratic : ∀ κ, |κ| ≤ 1 → ∀ s N ρ, 0 < ρ → 4*M*(ρ*Rc) ≤ 1 → ∀ t,
-    (∑ i : Fin 3, weightedCoefficient P ((quadraticTower D P κ i).jet s t) 6 N ρ) ≤ A2
+    (∑ i, weightedCoefficient P ((quadraticTower D P κ i).jet s t) 6 N ρ) ≤ A2
 
 def correctionMetricEnvelope (R CI : ℝ) : ℝ :=
   sobolevCoefficientAmplitude (Fin 4) 6 (4*R) (3*CI*CI)
@@ -88,9 +88,7 @@ def correctionPressureEnvelope (c R CI : ℝ) : ℝ :=
 
 theorem series_radius_small (ρ Rc M B : ℝ) (hρ : 0 ≤ ρ) (hB : 0 ≤ B)
     (hBR : B ≤ Rc) (hM : 1 ≤ M) (hg : 4*M*(ρ*Rc) ≤ 1) : ρ*B ≤ 1/2 := by
-  have hR : 0 ≤ Rc := hB.trans hBR
-  have hp : 0 ≤ ρ*Rc := mul_nonneg hρ hR
-  have hm := mul_le_mul_of_nonneg_right hM hp
+  have hm := mul_le_mul_of_nonneg_right hM (mul_nonneg hρ (hB.trans hBR : 0 ≤ Rc) : 0 ≤ ρ*Rc)
   have hb := mul_le_mul_of_nonneg_left hBR hρ
   linarith
 
@@ -152,7 +150,7 @@ def correctionCoefficientBudget : CorrectionCoefficientBudget D P where
       (correctionPressureEnvelope D.normalLower R CI) (sobolevCoefficientRadius (Fin 4) (4*R))
       hρ.le (sobolevCoefficientRadius_nonneg (4*R) (by positivity))
       ((le_max_right _ _).trans (le_max_right _ _)) (le_max_left _ _) hg
-    have h : ∀ i : Fin 3,
+    have h : ∀ i,
         weightedCoefficient P ((quadraticTower D P κ i).jet s t) 6 N ρ ≤
           2*sobolevCoefficientAmplitude (Fin 4) 6 (4*R) (3*CI*(C0*R)) := by
       intro i
@@ -160,8 +158,8 @@ def correctionCoefficientBudget : CorrectionCoefficientBudget D P where
         (4*R) (3*CI*(C0*R)) (by positivity) (by positivity)
         (quadraticCoefficient_bound D R C0 CI hR hC0 hCI hF hFI κ hκ i) s 6 N ρ hρ hsmall t
     calc
-      _ ≤ ∑ i : Fin 3, 2*sobolevCoefficientAmplitude (Fin 4) 6 (4*R) (3*CI*(C0*R)) :=
+      _ ≤ ∑ i, 2*sobolevCoefficientAmplitude (Fin 4) 6 (4*R) (3*CI*(C0*R)) :=
         sum_le_sum (fun i _ => h i)
-      _ = _ := by simp only [sum_const,Fintype.card_fin,card_univ,nsmul_eq_mul,correctionQuadraticEnvelope]; ring
+      _ = _ := by simp [sum_const,Fintype.card_fin,card_univ,nsmul_eq_mul,correctionQuadraticEnvelope]; ring
 
 end EulerPacketCorrectionCoefficients

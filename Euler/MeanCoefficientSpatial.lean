@@ -97,8 +97,7 @@ theorem translated_taylor_bound (A : Space →ᵇ V) (DA : Space →ᵇ (Space �
   rw [hDA]
   have h := EulerMeanBoundary.norm_linearization_remainder_le
     (A : Space → V) hA M hM h₂ (x+a) (b-a)
-  have he : x+a+(b-a) = x+b := by abel
-  rwa [he] at h
+  rwa [(show x+a+(b-a) = x+b by abel)] at h
 
 /-- Bounded actual second derivatives yield the true Fréchet derivative of translation in sup norm. -/
 theorem translated_hasFDerivAt (A : Space →ᵇ V) (DA : Space →ᵇ (Space →L[ℝ] V))
@@ -107,13 +106,13 @@ theorem translated_hasFDerivAt (A : Space →ᵇ V) (DA : Space →ᵇ (Space �
     (M : ℝ) (hM : 0 ≤ M)
     (h₂ : ∀ x, ‖fderiv ℝ (fderiv ℝ (A : Space → V)) x‖ ≤ M) (a : Space) :
     HasFDerivAt (translated A) (fieldDerivativeMap (translated DA a)) a := by
-  apply hasFDerivAt_iff_tendsto.mpr
-  apply squeeze_zero (fun b => mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (norm_nonneg _))
+  apply hasFDerivAt_iff_tendsto.2
+  apply squeeze_zero (fun b => mul_nonneg (inv_nonneg.2 (norm_nonneg _)) (norm_nonneg _))
     (g := fun b : Space => M * ‖b-a‖)
   · intro b
     calc
       _ ≤ ‖b-a‖⁻¹ * (M * ‖b-a‖^2) := mul_le_mul_of_nonneg_left
-        (translated_taylor_bound A DA hA hDA M hM h₂ a b) (inv_nonneg.mpr (norm_nonneg _))
+        (translated_taylor_bound A DA hA hDA M hM h₂ a b) (inv_nonneg.2 (norm_nonneg _))
       _ = M * ‖b-a‖ := by
         by_cases h : ‖b-a‖ = 0
         · simp only [h, inv_zero, zero_mul, mul_zero]
@@ -131,6 +130,6 @@ theorem multiplier_translation (A : Field) (a : Space) (u : L2) :
     (measurePreserving_add_right (volume : Measure Space) a).quasiMeasurePreserving.ae
       (multiplier_ae A u), multiplier_ae (translated A a) (translation a u),
     translation_ae a u] with x hl hm hr hu
-  rw [hl, hm, hr, hu, translated_apply]
+  simp only [hl, hm, hr, hu, translated_apply]
 
 end EulerMeanCoefficients

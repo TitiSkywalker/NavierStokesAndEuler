@@ -29,7 +29,7 @@ variable {E V W H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup H] [NormedSpace ℝ H]
 
 /-- A genuine sum of fixed spatial and time-dependent operator actions has its literal pointwise representative. -/
-theorem timeLinearForcing_ae (T : ℝ) (hT : 0 ≤ T) (D : E →L[ℝ] H) (B : V →L[ℝ] W)
+theorem timeLinearForcing_ae T hT (D : E →L[ℝ] H) (B : V →L[ℝ] W)
     (A : C(Icc (0 : ℝ) T, W →L[ℝ] H)) (G : C(Icc (0 : ℝ) T, H →L[ℝ] H))
     (U : TimeLp T V) (F P : TimeLp T E) :
     (((D.compLpL 2 (timeMeasure T) F + timeMultiplier T hT A (B.compLpL 2 (timeMeasure T) U) +

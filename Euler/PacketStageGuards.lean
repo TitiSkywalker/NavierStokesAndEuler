@@ -48,12 +48,7 @@ theorem joined_neighbor :
       (LinearIsometryEquiv.refl ℝ (referencePlane (P.joinedNormal hn))) support compact
       P.restrictedLow P.time (P.time_pos hn) P.time_lt_nextHorizon (P.joinedFrame hn)
       gradientConstant hessianConstant*P.restrictedParent.ell*1 ≤
-      neighborError S.J S.D S.X (q : ℝ) n := by
-  have htime := base_inverse_le_previous_frequency_pow80 S.J S.D S.stage_large S.base_power
-    S.X (by linarith only [S.x_large]) S.actual.initial_frequency n
-  have hcost : joinedThreshold gradientConstant hessianConstant ≤ previousFrequency S.J S.D S.X n :=
-    (joinedThreshold_le_common _ _).trans (hB.trans (S.previous_floor n))
-  exact P.restrictedState.labels.neighbor_error_of_source_scales
+      neighborError S.J S.D S.X (q : ℝ) n := P.restrictedState.labels.neighbor_error_of_source_scales
     (P.joinedNormal hn) (P.joinedNormal_unit hn)
     (LinearIsometryEquiv.refl ℝ (referencePlane (P.joinedNormal hn))) support compact
     P.restrictedLow P.time (P.time_pos hn) P.time_lt_nextHorizon (P.joinedFrame hn)
@@ -63,7 +58,8 @@ theorem joined_neighbor :
     (by erw [P.joinedFrame_shear,P.frame_shear]; exact S.previousShear_one n)
     S.J S.D S.X 1 n 80 q zero_le_one le_rfl ((P.joinedFrame_shear hn).trans P.frame_shear)
     (S.previousFrequency_one n)
-    P.label_eq.le htime hcost hq (degree_le_requiredExponent.trans hq) P.scale_eq.le
+    P.label_eq.le (base_inverse_le_previous_frequency_pow80 S.J S.D S.stage_large S.base_power
+        S.X (by linarith only [S.x_large]) S.actual.initial_frequency n) ((joinedThreshold_le_common _ _).trans (hB.trans (S.previous_floor n)) : joinedThreshold gradientConstant hessianConstant ≤ previousFrequency S.J S.D S.X n) hq (degree_le_requiredExponent.trans hq) P.scale_eq.le
 
 def joinedGuards : Guards (P.time_pos hn) P.time_lt_nextHorizon (P.joinedFrame hn) (P.joinedHistory hn) :=
   P.restrictedState.labels.geometryGuardsOfStage
@@ -98,14 +94,12 @@ def joinedGuards : Guards (P.time_pos hn) P.time_lt_nextHorizon (P.joinedFrame h
 theorem joined_source_neighbor :
     (P.joinedFrame hn).neighborCost (P.time_pos hn) P.time_lt_nextHorizon
       (P.joinedHistory hn) (P.joinedGuards hn hq hB).CM (P.joinedGuards hn hq hB).CH*
-        (P.joinedGuards hn hq hB).radius ≤ neighborError S.J S.D S.X (q : ℝ) n := by
-  have hs := P.restrictedState.labels.source_neighbor_scale
-    (P.joinedNormal hn) (P.joinedNormal_unit hn)
-    (LinearIsometryEquiv.refl ℝ (referencePlane (P.joinedNormal hn))) support compact
-    P.restrictedLow P.time (P.time_pos hn) P.time_lt_nextHorizon (P.joinedFrame hn)
-    gradientConstant hessianConstant gradient_nonneg hessian_nonneg
-    (P.joinedGuards hn hq hB).shear_pos (P.joinedGuards hn hq hB).epsilon_pos
-  exact (mul_le_mul_of_nonneg_right hs zero_le_one).trans (P.joined_neighbor hn hq hB)
+        (P.joinedGuards hn hq hB).radius ≤ neighborError S.J S.D S.X (q : ℝ) n := (mul_le_mul_of_nonneg_right (P.restrictedState.labels.source_neighbor_scale
+      (P.joinedNormal hn) (P.joinedNormal_unit hn)
+      (LinearIsometryEquiv.refl ℝ (referencePlane (P.joinedNormal hn))) support compact
+      P.restrictedLow P.time (P.time_pos hn) P.time_lt_nextHorizon (P.joinedFrame hn)
+      gradientConstant hessianConstant gradient_nonneg hessian_nonneg
+      (P.joinedGuards hn hq hB).shear_pos (P.joinedGuards hn hq hB).epsilon_pos) zero_le_one).trans (P.joined_neighbor hn hq hB)
 
 def joinedGeometry : PhysicalGeometryData {x : Space // ‖x‖ ≤ (1/2 : ℝ)} :=
   (P.joinedGuards hn hq hB).lowGeometry (by rw [P.joinedGuards_radius]; norm_num)
@@ -113,9 +107,7 @@ def joinedGeometry : PhysicalGeometryData {x : Space // ‖x‖ ≤ (1/2 : ℝ)}
 theorem joinedGeometry_targetTime : (P.joinedGeometry hn hq hB).targetTime=P.nextTime := by
   change physicalTime P.time (P.joinedFrame hn).a (P.joinedFrame hn).epsilon
     (((P.joinedGuards hn hq hB).y)⁻¹/(P.joinedFrame hn).sigma)=P.nextTime
-  have he : (P.joinedFrame hn).epsilon=P.frame.epsilon := by
-    simp only [ParentFrame.epsilon,P.joinedFrame_a,P.joinedFrame_shear]
-  rw [P.joinedGuards_y,inv_inv,P.joinedFrame_a,P.joinedFrame_sigma,he]
+  rw [P.joinedGuards_y,inv_inv,P.joinedFrame_a,P.joinedFrame_sigma,(show (P.joinedFrame hn).epsilon=P.frame.epsilon by simp [ParentFrame.epsilon,P.joinedFrame_a,P.joinedFrame_shear])]
   exact P.physical_target_eq_nextTime
 
 end Joined
@@ -151,11 +143,9 @@ def forwardGuards : ForwardGuards P.forwardFrame :=
 
 theorem forward_source_neighbor :
     ‖P.forwardData.M.derivative.field‖*(P.forwardGuards hq hB).radius ≤
-      neighborError S.J S.D S.X (q : ℝ) 0 := by
-  have hs := P.restrictedState.labels.source_strain_derivative_norm
-    P.forwardNormal P.forwardNormal_unit
-    (LinearIsometryEquiv.refl ℝ (referencePlane P.forwardNormal)) support compact
-  exact (mul_le_mul_of_nonneg_right hs zero_le_one).trans (P.forward_neighbor hq hB)
+      neighborError S.J S.D S.X (q : ℝ) 0 := (mul_le_mul_of_nonneg_right (P.restrictedState.labels.source_strain_derivative_norm
+      P.forwardNormal P.forwardNormal_unit
+      (LinearIsometryEquiv.refl ℝ (referencePlane P.forwardNormal)) support compact) zero_le_one).trans (P.forward_neighbor hq hB)
 
 def forwardGeometry : PhysicalGeometryData {x : Space // ‖x‖ ≤ (1/2 : ℝ)} :=
   (P.forwardGuards hq hB).lowGeometry (by rw [P.forwardGuards_radius]; norm_num)
@@ -164,10 +154,8 @@ theorem forwardGeometry_targetTime : (P.forwardGeometry hq hB).targetTime=P.next
   change physicalTime 0 P.forwardFrame.a P.forwardFrame.epsilon
     (((P.forwardGuards hq hB).y)⁻¹/P.forwardFrame.sigma)=P.nextTime
   rw [P.forwardGuards_y,inv_inv,P.forwardFrame_a,P.forwardFrame_sigma]
-  have he : P.forwardFrame.epsilon=P.frame.epsilon := by
-    simp only [ParentFrame.epsilon,P.forwardFrame_a,P.forwardFrame_shear]
-  rw [he]
-  simpa only [P.time_zero rfl] using P.physical_target_eq_nextTime
+  rw [(show P.forwardFrame.epsilon=P.frame.epsilon by simp [ParentFrame.epsilon,P.forwardFrame_a,P.forwardFrame_shear])]
+  simpa [P.time_zero rfl] using P.physical_target_eq_nextTime
 
 end Forward
 

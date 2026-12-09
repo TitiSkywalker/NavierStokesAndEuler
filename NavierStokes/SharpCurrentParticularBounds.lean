@@ -36,7 +36,7 @@ open scoped Topology ContDiff BigOperators
 
 variable {B N0 : ℕ} {σ : ℝ} {x : CycleState (ActualInitialization.Index B N0)}
 
-private theorem commonGap_bound (n : ℕ) :
+private theorem commonGap_bound n :
     CurrentPhysicalModeGerms.commonGap n ≤ CommonWindow.gap h := by
   have hn := CommonWindow.native_le_index_add h outgoing.data.h_pos.le n
   unfold CurrentPhysicalModeGerms.commonGap

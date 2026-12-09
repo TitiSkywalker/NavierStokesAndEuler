@@ -18,6 +18,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
+open Real
 
 @[expose] public section
 
@@ -36,12 +37,12 @@ open scoped ContDiff Topology
 
 /-- Square-root reparametrization of the unit time interval. -/
 def unitSqrtTime : C(Icc (0 : ℝ) 1, Icc (0 : ℝ) 1) where
-  toFun t := ⟨Real.sqrt t, Real.sqrt_nonneg _, by
-    simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt t.property.2⟩
-  continuous_toFun := (Real.continuous_sqrt.comp continuous_subtype_val).subtype_mk _
+  toFun t := ⟨sqrt t, sqrt_nonneg _, by
+    simpa [sqrt_one] using sqrt_le_sqrt t.property.2⟩
+  continuous_toFun := (continuous_sqrt.comp continuous_subtype_val).subtype_mk _
 
-@[simp] theorem unitSqrtTime_apply (t : Icc (0 : ℝ) 1) :
-    (unitSqrtTime t : ℝ) = Real.sqrt t := rfl
+@[simp] theorem unitSqrtTime_apply t :
+    (unitSqrtTime t : ℝ) = sqrt t := rfl
 
 end Euler.ComparatorBridge
 
@@ -56,12 +57,12 @@ so all its spatial jets form continuous bounded time paths. -/
 def finiteEnergyTruncationSquareTimeField (R : ℝ) (hR : 0 < R) :
     SmoothTimeField (Icc (0 : ℝ) 1) Space Space :=
   SmoothTimeField.ofContDiffOnCompactSupport (Icc (0 : ℝ) 1)
-    (fun tx : ℝ × Space => finiteEnergyTruncation (fun y => v y (tx.1 ^ 2)) R tx.2)
+    (fun tx => finiteEnergyTruncation (v · (tx.1 ^ 2)) R tx.2)
     ((potentialTruncation_square_family_smooth (Function.uncurry v) h.velocity_smooth
       (truncationCutoff R) (truncationCutoff_smooth R)).comp
         (contDiff_snd.prodMk contDiff_fst)).contDiffOn
     (Metric.closedBall 0 (2 * R)) (isCompact_closedBall _ _)
-    (fun t _ht => finiteEnergyTruncation_support (fun y => v y (t ^ 2)) R hR)
+    (fun t _ht => finiteEnergyTruncation_support (v · (t ^ 2)) R hR)
 
 /-- Reparametrizing by square root recovers the exact physical-time
 truncation, while retaining continuity of every bounded spatial jet. -/
@@ -69,19 +70,17 @@ def finiteEnergyTruncationTimeField (R : ℝ) (hR : 0 < R) :
     SmoothTimeField (Icc (0 : ℝ) 1) Space Space :=
   (h.finiteEnergyTruncationSquareTimeField R hR).reparametrize unitSqrtTime
 
-@[simp] theorem finiteEnergyTruncationTimeField_apply (R : ℝ) (hR : 0 < R)
-    (t : Icc (0 : ℝ) 1) (x : Space) :
+@[simp] theorem finiteEnergyTruncationTimeField_apply R hR
+    t x :
     (h.finiteEnergyTruncationTimeField R hR).field t x =
       finiteEnergyTruncation (v · (t : ℝ)) R x := by
-  change finiteEnergyTruncation (fun y => v y ((Real.sqrt (t : ℝ)) ^ 2)) R x = _
-  rw [Real.sq_sqrt t.property.1]
+  change finiteEnergyTruncation (v · ((Real.sqrt (t : ℝ)) ^ 2)) R x = _
+  rw [sq_sqrt t.property.1]
 
-theorem finiteEnergyTruncationTimeField_field (R : ℝ) (hR : 0 < R)
-    (t : Icc (0 : ℝ) 1) :
+theorem finiteEnergyTruncationTimeField_field R hR
+    t :
     ((h.finiteEnergyTruncationTimeField R hR).field t : Space → Space) =
-      finiteEnergyTruncation (v · (t : ℝ)) R := by
-  funext x
-  exact h.finiteEnergyTruncationTimeField_apply R hR t x
+      finiteEnergyTruncation (v · (t : ℝ)) R := by aesop
 
 /-- Every actual Comparator solution supplies the truncation family used by
 the finite-energy flow argument. The uniform energy is a fixed multiple of
@@ -94,7 +93,7 @@ def finiteEnergyTruncationFamily : FiniteEnergyTruncationFamily v := by
   have hc (R : ℝ) (hR : 0 < R) (t : Icc (0 : ℝ) 1) :
       ((coefficient R).field t : Space → Space) =
         finiteEnergyTruncation (v · (t : ℝ)) R := by
-    simp only [coefficient, dite_eq_left hR]
+    simp [coefficient, dite_eq_left hR]
     exact h.finiteEnergyTruncationTimeField_field R hR t
   refine
     { coefficient := coefficient
@@ -109,17 +108,17 @@ def finiteEnergyTruncationFamily : FiniteEnergyTruncationFamily v := by
   · intro R hR t
     rw [hc R hR t]
     exact (finiteEnergyTruncation_energy_bound _ (h.velocity_contDiff t t.property.1)
-      (fun x => h.div_free x t t.property.1) (h.velocity_memLp t t.property.1) R hR).1
+      (h.div_free · t t.property.1) (h.velocity_memLp t t.property.1) R hR).1
   · intro R hR t
     rw [hc R hR t]
     exact (finiteEnergyTruncation_energy_bound _ (h.velocity_contDiff t t.property.1)
-      (fun x => h.div_free x t t.property.1) (h.velocity_memLp t t.property.1) R hR).2.trans
+      (h.div_free · t t.property.1) (h.velocity_memLp t t.property.1) R hR).2.trans
       (mul_le_mul_of_nonneg_left
         (h.globally_bounded_energy.choose_spec t t.property.1).le
         truncationEnergyConstant_nonneg)
   · intro R hR t x hx
     rw [hc R hR t]
     exact finiteEnergyTruncation_eq _ (h.velocity_contDiff t t.property.1)
-      (fun x => h.div_free x t t.property.1) R hR x hx
+      (h.div_free · t t.property.1) R hR x hx
 
 end Euler.EulerExistenceAndSmoothnessR3

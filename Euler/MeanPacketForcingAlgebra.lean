@@ -50,7 +50,7 @@ def ofSlices (A : ℝ → SmoothL2Field Space)
 def map (G : Forcing D raw) (L : Space →L[ℝ] Space) : Forcing D (fun z => L (raw z)) :=
   ofSlices (fun t => mapField L (G.slices t))
     (continuous_jetLp_mapField L (fun t : Icc (0 : ℝ) D.T => G.slices t) G.jets_continuous)
-    (fun t x θ => by simp only [G.raw_eq t x θ, mapField_field])
+    (fun t x θ => by simp [G.raw_eq t x θ, mapField_field])
 
 def smul (G : Forcing D raw) (c : ℝ) : Forcing D (c • raw) :=
   G.map (c • ContinuousLinearMap.id ℝ Space)

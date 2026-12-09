@@ -44,21 +44,21 @@ end Families
 slices, zero axis data, and actual radial derivatives. No integral equation,
 path-space holomorphy, or norm smallness is assumed. -/
 structure IsDifferentialSolution (R : ℝ) (U : Set ℂ) (A₀ A₁ : Coeff) (f W : Field) : Prop where
-  jointly_continuous : ContinuousOn (fun p : ℝ × ℂ => W p.1 p.2) (Icc (0 : ℝ) R ×ˢ U)
+  jointly_continuous : ContinuousOn (fun p => W p.1 p.2) (Icc (0 : ℝ) R ×ˢ U)
   parameter_holomorphic : ∀ r ∈ Icc (0 : ℝ) R, ∀ i,
-    DifferentiableOn ℂ (fun z => W r z i) U
+    DifferentiableOn ℂ (W r · i) U
   axis_zero : ∀ z ∈ U, W 0 z = 0
   equation : ∀ r ∈ Ioo (0 : ℝ) R, ∀ z ∈ U, ∀ i,
-    HasDerivAt (fun s => W s z i)
+    HasDerivAt (W · z i)
       (equationRHS A₀ A₁ f W r z i - ((exponent i : ℝ) / r) • W r z i) r
 
 section Conversion
 
 variable {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
   {A₀ A₁ : Coeff} {f W : Field}
-  (hA₀ : ContinuousOn (fun p : ℝ × ℂ => A₀ p.1 p.2) (Icc (0 : ℝ) R ×ˢ U))
-  (hA₁ : ContinuousOn (fun p : ℝ × ℂ => A₁ p.1 p.2) (Icc (0 : ℝ) R ×ˢ U))
-  (hf : ContinuousOn (fun p : ℝ × ℂ => f p.1 p.2) (Icc (0 : ℝ) R ×ˢ U))
+  (hA₀ : ContinuousOn (fun p => A₀ p.1 p.2) (Icc (0 : ℝ) R ×ˢ U))
+  (hA₁ : ContinuousOn (fun p => A₁ p.1 p.2) (Icc (0 : ℝ) R ×ˢ U))
+  (hf : ContinuousOn (fun p => f p.1 p.2) (Icc (0 : ℝ) R ×ˢ U))
   (hW : IsDifferentialSolution R U A₀ A₁ f W)
 
 include hR hU hA₀ hA₁ hf hW

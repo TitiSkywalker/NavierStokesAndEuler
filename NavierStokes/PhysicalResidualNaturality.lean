@@ -25,6 +25,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.SizeOf
+open Complex
 
 @[expose] public section
 
@@ -57,20 +58,20 @@ noncomputable def scalarEquiv (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ
     continuous_toFun := continuous_const.smul continuous_id
     continuous_invFun := continuous_const.smul continuous_id }
 
-@[simp] theorem scalarEquiv_apply (a : ℝ) (ha : a ≠ 0) (x : F) :
+@[simp] theorem scalarEquiv_apply a ha x :
     scalarEquiv F a ha x = a • x := rfl
 
 /-- This version also handles non-differentiable functions and the zero scalar. -/
-theorem fderiv_scalar (a : ℝ) (f : D → F) (x : D) :
-    fderiv ℝ (fun y => a • f y) x = a • fderiv ℝ f x := by
+theorem fderiv_scalar (a : ℝ) (f : D → F) x :
+    fderiv ℝ (a • f ·) x = a • fderiv ℝ f x := by
   by_cases ha : a = 0
   · subst a
     simp
   · have he := (scalarEquiv F a ha).comp_fderiv (f := f) (x := x)
     exact he
 
-theorem along_pull (e : D ≃L[ℝ] E) (a b : ℝ) (V : D → D) (W : E → E)
-    (f : E → F) (x : D) (hV : e (V x) = b • W (e x)) :
+theorem along_pull (e : D ≃L[ℝ] E) (a b : ℝ) V W
+    (f : E → F) x (hV : e (V x) = b • W (e x)) :
     along V (fun y => a • f (e y)) x = (a * b) • along W f (e x) := by
   unfold along
   rw [fderiv_scalar]
@@ -86,16 +87,16 @@ def CoefficientsOn (U : Set D) (e : D ≃L[ℝ] E) (a : ℝ)
 
 namespace CoefficientsOn
 
-theorem reweight {U : Set D} {e : D ≃L[ℝ] E} {a b : ℝ}
+theorem reweight {U} {e} {a b}
     {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d)
     (hab : a = b) : CoefficientsOn U e b c d := hab ▸ hc
 
-theorem zero (U : Set D) (e : D ≃L[ℝ] E) (a : ℝ) :
+theorem zero U (e : D ≃L[ℝ] E) a :
     CoefficientsOn U e a 0 0 := by
   intro j x hx
   simp
 
-theorem add {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem add {U} {e} {a}
     {c₁ c₂ : Coefficients D} {d₁ d₂ : Coefficients E}
     (h₁ : CoefficientsOn U e a c₁ d₁) (h₂ : CoefficientsOn U e a c₂ d₂) :
     CoefficientsOn U e a (c₁ + c₂) (d₁ + d₂) := by
@@ -103,7 +104,7 @@ theorem add {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
   change c₁ j x + c₂ j x = a • (d₁ j (e x) + d₂ j (e x))
   rw [h₁ j x hx, h₂ j x hx, smul_add]
 
-theorem sub {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem sub {U} {e} {a}
     {c₁ c₂ : Coefficients D} {d₁ d₂ : Coefficients E}
     (h₁ : CoefficientsOn U e a c₁ d₁) (h₂ : CoefficientsOn U e a c₂ d₂) :
     CoefficientsOn U e a (c₁ - c₂) (d₁ - d₂) := by
@@ -111,31 +112,30 @@ theorem sub {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
   change c₁ j x - c₂ j x = a • (d₁ j (e x) - d₂ j (e x))
   rw [h₁ j x hx, h₂ j x hx, smul_sub]
 
-theorem neg {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem neg {U} {e} {a}
     {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d) :
     CoefficientsOn U e a (-c) (-d) := by
   intro j x hx
   change -c j x = a • (-d j (e x))
   rw [hc j x hx, smul_neg]
 
-theorem constant {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem constant {U} {e} {a}
     {f : D → ℂ} {g : E → ℂ} (h : ∀ x ∈ U, f x = a • g (e x)) :
     CoefficientsOn U e a (constantCoefficient f) (constantCoefficient g) := by
   intro j x hx
   by_cases hj : j = 0
-  · subst j
-    simpa only [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same] using h x hx
+  · simp_all [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same]
   · simp [constantCoefficient, hj]
 
-theorem convolution_sum {A : Type} (c d : Coefficients A) (S : Finset ℤ)
-    (hS : c.support ⊆ S) (j : ℤ) (x : A) :
+theorem convolution_sum {A : Type} (c d : Coefficients A) S
+    (hS : c.support ⊆ S) j x :
     (c * d) j x = ∑ k ∈ S, c k x * d (j-k) x := by
   rw [convolution_apply]
   exact Finset.sum_subset hS (by
     intro k hk hkc
-    simp [Finsupp.notMem_support_iff.mp hkc])
+    simp [Finsupp.notMem_support_iff.1 hkc])
 
-theorem mul {U : Set D} {e : D ≃L[ℝ] E} {a b : ℝ}
+theorem mul {U} {e} {a b}
     {c₁ c₂ : Coefficients D} {d₁ d₂ : Coefficients E}
     (h₁ : CoefficientsOn U e a c₁ d₁) (h₂ : CoefficientsOn U e b c₂ d₂) :
     CoefficientsOn U e (a*b) (c₁*c₂) (d₁*d₂) := by
@@ -146,69 +146,65 @@ theorem mul {U : Set D} {e : D ≃L[ℝ] E} {a b : ℝ}
   apply Finset.sum_congr rfl
   intro k hk
   rw [h₁ k x hx, h₂ (j-k) x hx]
-  simp only [Complex.real_smul, Complex.ofReal_mul]
+  simp [real_smul, ofReal_mul]
   ring
 
-theorem angular {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem angular {U} {e} {a}
     {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d)
-    (k : ℤ) : CoefficientsOn U e a (angularDifferentiate k c) (angularDifferentiate k d) := by
+    k : CoefficientsOn U e a (angularDifferentiate k c) (angularDifferentiate k d) := by
   intro j x hx
   change _ * c j x = a • (_ * d j (e x))
   rw [hc j x hx]
-  simp only [Complex.real_smul]
+  simp [real_smul]
   ring
 
-theorem realCoefficients {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem realCoefficients {U} {e} {a}
     {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d) :
     CoefficientsOn U e a (HarmonicResidual.realCoefficients c) (HarmonicResidual.realCoefficients d) := by
   intro j x hx
-  simp only [HarmonicResidual.realCoefficients_apply, hc j x hx, hc (-j) x hx,
-    Complex.real_smul, map_mul, Complex.conj_ofReal]
+  simp [HarmonicResidual.realCoefficients_apply, hc j x hx, hc (-j) x hx,
+    real_smul, map_mul, conj_ofReal]
   ring
 
-theorem nonconstant {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
+theorem nonconstant {U} {e} {a}
     {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d) :
     CoefficientsOn U e a (HarmonicResidual.nonconstant c) (HarmonicResidual.nonconstant d) := by
   intro j x hx
   by_cases hj : j = 0
   · subst j
     simp [HarmonicResidual.nonconstant]
-  · simpa only [HarmonicResidual.nonconstant, AddMonoidAlgebra.coeff_erase, Finsupp.erase_ne hj] using hc j x hx
+  · simpa [HarmonicResidual.nonconstant, AddMonoidAlgebra.coeff_erase, Finsupp.erase_ne hj] using hc j x hx
 
 /-- Carrier compatibility is an equality before restriction to the graph. -/
-theorem differentiate {U : Set D} (hU : IsOpen U) {e : D ≃L[ℝ] E}
-    {a b k kr : ℝ} {c : Coefficients D} {d : Coefficients E}
-    {V : D → D} {W : E → E} {Phi : D → ℝ} {Psi : E → ℝ}
+theorem differentiate {U} (hU : IsOpen U) {e}
+    {a b k kr} {c} {d}
+    {V} {W} {Phi : D → ℝ} {Psi : E → ℝ}
     (hc : CoefficientsOn U e a c d)
     (hV : ∀ x ∈ U, e (V x) = b • W (e x))
-    (hphase : EqOn (fun x => k * Phi x) (fun x => kr * Psi (e x)) U) :
+    (hphase : EqOn (k * Phi ·) (fun x => kr * Psi (e x)) U) :
     CoefficientsOn U e (a*b) (differentiate V k Phi c) (differentiate W kr Psi d) := by
   intro j x hx
   have hv := hV x hx
-  have he : c j =ᶠ[𝓝 x] (fun y => a • d j (e y)) := by
-    filter_upwards [hU.mem_nhds hx] with y hy
-    exact hc j y hy
-  have hp : (fun y => k * Phi y) =ᶠ[𝓝 x] (fun y => kr * Psi (e y)) := by
-    filter_upwards [hU.mem_nhds hx] with y hy
-    exact hphase hy
-  have hd : along V (c j) x = (a*b) • along W (d j) (e x) := by
-    unfold along
-    rw [he.fderiv_eq]
-    exact along_pull e a b V W (d j) x hv
-  have hdp : k * along V Phi x = (kr*b) * along W Psi (e x) := by
-    have heq := congrArg (fun L : D →L[ℝ] ℝ => L (V x)) hp.fderiv_eq
-    change along V (fun y => k • Phi y) x = along V (fun y => kr • Psi (e y)) x at heq
-    rw [along_pull e kr b V W Psi x hv] at heq
-    change (fderiv ℝ (fun y => k • Phi y) x) (V x) = _ at heq
-    rw [fderiv_scalar] at heq
-    exact heq
-  simp only [differentiate_apply, derivativeCoefficient, hd, hc j x hx,
-    Complex.real_smul, phaseFactor, Complex.ofReal_mul]
-  have hz := congrArg Complex.ofReal hdp
-  simp only [Complex.ofReal_mul] at hz
+  simp only [differentiate_apply, derivativeCoefficient, (show along V (c j) x = (a*b) • along W (d j) (e x) by
+      unfold along
+      rw [(show c j =ᶠ[𝓝 x] (fun y => a • d j (e y)) by
+          filter_upwards [hU.mem_nhds hx] with y hy
+          exact hc j y hy).fderiv_eq]
+      exact along_pull e a b V W (d j) x hv), hc j x hx,
+    real_smul, phaseFactor, ofReal_mul]
+  have hz := congrArg ofReal (show k * along V Phi x = (kr*b) * along W Psi (e x) by
+      have heq := congrArg (fun L : D →L[ℝ] ℝ => L (V x)) (show (k * Phi ·) =ᶠ[𝓝 x] (fun y => kr * Psi (e y)) by
+          filter_upwards [hU.mem_nhds hx] with y hy
+          exact hphase hy).fderiv_eq
+      change along V (k • Phi ·) x = along V (fun y => kr • Psi (e y)) x at heq
+      rw [along_pull e kr b V W Psi x hv] at heq
+      change (fderiv ℝ (k • Phi ·) x) (V x) = _ at heq
+      rw [fderiv_scalar] at heq
+      exact heq)
+  simp only [ofReal_mul] at hz
   calc
     _ = (a : ℂ) * (b : ℂ) * along W (d j) (e x) +
-        (a : ℂ) * ((j : ℝ) : ℂ) * Complex.I *
+        (a : ℂ) * ((j : ℝ) : ℂ) * I *
           ((k : ℂ) * ((along V Phi x : ℝ) : ℂ)) * d j (e x) := by ring
     _ = _ := by rw [hz]; ring
 
@@ -237,12 +233,11 @@ theorem inverseRadius (H : FrameOn U e c l g r) (hl : l ≠ 0) :
       (constantCoefficient (fun x => ((r.radius x)⁻¹ : ℝ) : E → ℂ)) := by
   apply CoefficientsOn.constant
   intro x hx
-  have hrad : (g.radius x)⁻¹ = l * (r.radius (e x))⁻¹ := by
-    rw [H.radius x hx, mul_inv_rev]
-    calc
-      _ = (l * l⁻¹) * (g.radius x)⁻¹ := by rw [mul_inv_cancel₀ hl, one_mul]
-      _ = _ := by ring
-  simpa only [Complex.real_smul, ← Complex.ofReal_mul] using congrArg Complex.ofReal hrad
+  simpa only [real_smul, ← ofReal_mul] using congrArg ofReal (show (g.radius x)⁻¹ = l * (r.radius (e x))⁻¹ by
+      rw [H.radius x hx, mul_inv_rev]
+      calc
+        _ = (l * l⁻¹) * (g.radius x)⁻¹ := by rw [mul_inv_cancel₀ hl, one_mul]
+        _ = _ := by ring)
 
 theorem inverseRadiusSq (H : FrameOn U e c l g r) (hl : l ≠ 0) :
     CoefficientsOn U e (l*l)
@@ -250,33 +245,23 @@ theorem inverseRadiusSq (H : FrameOn U e c l g r) (hl : l ≠ 0) :
       (constantCoefficient (fun x => (((r.radius x)^2)⁻¹ : ℝ) : E → ℂ)) := by
   apply CoefficientsOn.constant
   intro x hx
-  have hrad : ((g.radius x)^2)⁻¹ = (l*l) * ((r.radius (e x))^2)⁻¹ := by
-    rw [H.radius x hx, mul_pow, mul_inv_rev]
-    calc
-      _ = (l^2 * (l^2)⁻¹) * (g.radius x ^ 2)⁻¹ := by
-        rw [mul_inv_cancel₀ (pow_ne_zero 2 hl), one_mul]
-      _ = _ := by ring
-  simpa only [Complex.real_smul, ← Complex.ofReal_mul] using congrArg Complex.ofReal hrad
+  simpa only [real_smul, ← ofReal_mul] using congrArg ofReal (show ((g.radius x)^2)⁻¹ = (l*l) * ((r.radius (e x))^2)⁻¹ by
+      rw [H.radius x hx, mul_pow, mul_inv_rev]
+      calc
+        _ = (l^2 * (l^2)⁻¹) * (g.radius x ^ 2)⁻¹ := by
+          rw [mul_inv_cancel₀ (pow_ne_zero 2 hl), one_mul]
+        _ = _ := by ring)
 
 theorem scalarLaplacian (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
-    {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} (kp : ℤ)
-    {f : Coefficients D} {q : Coefficients E} (hf : CoefficientsOn U e a f q)
-    (hp : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U) :
+    {a k kr} {Phi} {Psi} kp
+    {f} {q} (hf : CoefficientsOn U e a f q)
+    (hp : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U) :
     CoefficientsOn U e (a*(l*l))
       (HarmonicResidual.scalarLaplacian g k Phi kp f)
-      (HarmonicResidual.scalarLaplacian r kr Psi kp q) := by
-  have hrr := (hf.differentiate hU H.radial hp).differentiate hU H.radial hp
-  have hr := (H.inverseRadius hl).mul (hf.differentiate hU H.radial hp)
-  have ht := (H.inverseRadiusSq hl).mul ((hf.angular kp).angular kp)
-  have hzz := (hf.differentiate hU H.axial hp).differentiate hU H.axial hp
-  have hrr' := hrr.reweight (b := a*(l*l)) (by ring)
-  have hr' := hr.reweight (b := a*(l*l)) (by ring)
-  have ht' := ht.reweight (b := a*(l*l)) (by ring)
-  have hzz' := hzz.reweight (b := a*(l*l)) (by ring)
-  exact ((hrr'.add hr').add ht').add hzz'
+      (HarmonicResidual.scalarLaplacian r kr Psi kp q) := (((((hf.differentiate hU H.radial hp).differentiate hU H.radial hp).reweight (b := a*(l*l)) (by ring)).add (((H.inverseRadius hl).mul (hf.differentiate hU H.radial hp)).reweight (b := a*(l*l)) (by ring))).add (((H.inverseRadiusSq hl).mul ((hf.angular kp).angular kp)).reweight (b := a*(l*l)) (by ring))).add (((hf.differentiate hU H.axial hp).differentiate hU H.axial hp).reweight (b := a*(l*l)) (by ring))
 
-theorem rotate {a : ℝ} {f : HarmonicResidual.VectorCoefficients D}
-    {q : HarmonicResidual.VectorCoefficients E}
+theorem rotate {a} {f}
+    {q}
     (hf : ∀ i, CoefficientsOn U e a (f i) (q i)) :
     ∀ i, CoefficientsOn U e a (HarmonicResidual.rotate f i) (HarmonicResidual.rotate q i) := by
   intro i
@@ -286,46 +271,34 @@ theorem rotate {a : ℝ} {f : HarmonicResidual.VectorCoefficients D}
   · exact CoefficientsOn.zero U e a
 
 theorem vectorLaplacian (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
-    {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} (kp : ℤ)
-    {f : HarmonicResidual.VectorCoefficients D} {q : HarmonicResidual.VectorCoefficients E}
+    {a k kr} {Phi} {Psi} kp
+    {f} {q}
     (hf : ∀ i, CoefficientsOn U e a (f i) (q i))
-    (hp : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U) :
+    (hp : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U) :
     ∀ i, CoefficientsOn U e (a*(l*l))
       (HarmonicResidual.vectorLaplacian g k Phi kp f i)
       (HarmonicResidual.vectorLaplacian r kr Psi kp q i) := by
   intro i
-  have htwo : CoefficientsOn U e 1
-      (constantCoefficient (fun _ : D => (2 : ℂ)))
-      (constantCoefficient (fun _ : E => (2 : ℂ))) :=
-    CoefficientsOn.constant (by intro x hx; simp)
-  have ht := htwo.mul (rotate (fun i => (hf i).angular kp) i)
-  have ht' := ht.reweight (b := a) (one_mul a)
-  have hframe := (H.inverseRadiusSq hl).mul (ht'.add (rotate (rotate hf) i))
-  have hframe' := hframe.reweight (b := a*(l*l)) (by ring)
-  exact (H.scalarLaplacian hU hl kp (hf i) hp).add hframe'
+  exact (H.scalarLaplacian hU hl kp (hf i) hp).add (((H.inverseRadiusSq hl).mul ((((CoefficientsOn.constant (by intro x hx; simp) : CoefficientsOn U e 1
+      (constantCoefficient (fun _ => (2 : ℂ)))
+      (constantCoefficient (fun _ => (2 : ℂ)))).mul (rotate (fun i => (hf i).angular kp) i)).reweight (b := a) (one_mul a)).add (rotate (rotate hf) i))).reweight (b := a*(l*l)) (by ring))
 
 theorem transport (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
-    {a b k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} (kp : ℤ)
-    {f v : HarmonicResidual.VectorCoefficients D} {q w : HarmonicResidual.VectorCoefficients E}
+    {a b k kr} {Phi} {Psi} kp
+    {f v} {q w}
     (hf : ∀ i, CoefficientsOn U e a (f i) (q i))
     (hv : ∀ i, CoefficientsOn U e b (v i) (w i))
-    (hp : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U) :
+    (hp : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U) :
     ∀ i, CoefficientsOn U e (a*b*l)
       (HarmonicResidual.transport g k Phi kp f v i)
       (HarmonicResidual.transport r kr Psi kp q w i) := by
   intro i
-  have hr := (hf 0).mul ((hv i).differentiate hU H.radial hp)
-  have ht := ((hf 1).mul (H.inverseRadius hl)).mul ((hv i).angular kp |>.add (rotate hv i))
-  have hz := (hf 2).mul ((hv i).differentiate hU H.axial hp)
-  have hr' := hr.reweight (b := a*b*l) (by ring)
-  have ht' := ht.reweight (b := a*b*l) (by ring)
-  have hz' := hz.reweight (b := a*b*l) (by ring)
-  simpa only [HarmonicResidual.transport, Complex.ofReal_inv] using (hr'.add ht').add hz'
+  simpa [HarmonicResidual.transport, ofReal_inv] using ((((hf 0).mul ((hv i).differentiate hU H.radial hp)).reweight (b := a*b*l) (by ring)).add ((((hf 1).mul (H.inverseRadius hl)).mul ((hv i).angular kp |>.add (rotate hv i))).reweight (b := a*b*l) (by ring))).add (((hf 2).mul ((hv i).differentiate hU H.axial hp)).reweight (b := a*b*l) (by ring))
 
 theorem gradient (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
-    {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} (kp : ℤ)
-    {f : Coefficients D} {q : Coefficients E} (hf : CoefficientsOn U e a f q)
-    (hp : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U) :
+    {a k kr} {Phi} {Psi} kp
+    {f} {q} (hf : CoefficientsOn U e a f q)
+    (hp : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U) :
     ∀ i, CoefficientsOn U e (a*l)
       (HarmonicResidual.gradient g k Phi kp f i)
       (HarmonicResidual.gradient r kr Psi kp q i) := by
@@ -337,46 +310,41 @@ theorem gradient (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
   · exact hf.differentiate hU H.axial hp
 
 theorem linearResidual (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
-    {k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} (kp : ℤ)
-    {B f : HarmonicResidual.VectorCoefficients D} {Br q : HarmonicResidual.VectorCoefficients E}
-    {p : Coefficients D} {pr : Coefficients E}
+    {k kr} {Phi} {Psi} kp
+    {B f} {Br q}
+    {p} {pr}
     (hB : ∀ i, CoefficientsOn U e c (B i) (Br i))
     (hf : ∀ i, CoefficientsOn U e c (f i) (q i))
     (hp : CoefficientsOn U e (c*c) p pr)
-    (hphase : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U) :
+    (hphase : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U) :
     ∀ i, CoefficientsOn U e (c*c*l)
       (HarmonicResidual.linearResidual g k Phi kp B f p i)
       (HarmonicResidual.linearResidual r kr Psi kp Br q pr i) := by
   intro i
-  have htime := (hf i).differentiate hU H.time hphase
-  have htime' := htime.reweight (b := c*c*l) (by ring)
-  have hfirst := ((htime'.add (H.transport hU hl kp hB hf hphase i)).add
-    (H.transport hU hl kp hf hB hphase i)).add (H.gradient hU hl kp hp hphase i)
-  have hv : CoefficientsOn U e (c*c*l)
+  exact ((((((hf i).differentiate hU H.time hphase).reweight (b := c*c*l) (by ring)).add (H.transport hU hl kp hB hf hphase i)).add
+      (H.transport hU hl kp hf hB hphase i)).add (H.gradient hU hl kp hp hphase i)).sub (show CoefficientsOn U e (c*c*l)
       (constantCoefficient (fun _ => (g.viscosity : ℂ)) *
         HarmonicResidual.vectorLaplacian g k Phi kp f i)
       (constantCoefficient (fun _ => (r.viscosity : ℂ)) *
-        HarmonicResidual.vectorLaplacian r kr Psi kp q i) := by
-    intro j x hx
-    have he := H.vectorLaplacian hU hl kp hf hphase i j x hx
-    simp only [constantCoefficient, AddMonoidAlgebra.coeff_single_zero_mul, Pi.mul_apply,
-      he, Complex.real_smul, Complex.ofReal_mul]
-    have hvis := congrArg Complex.ofReal H.viscosity
-    simp only [Complex.ofReal_mul] at hvis
-    calc
-      _ = (c : ℂ) * (l : ℂ) * ((g.viscosity : ℂ) * (l : ℂ)) *
-          HarmonicResidual.vectorLaplacian r kr Psi kp q i j (e x) := by ring
-      _ = _ := by rw [hvis]; ring
-  exact hfirst.sub hv
+        HarmonicResidual.vectorLaplacian r kr Psi kp q i) by
+      intro j x hx
+      simp only [constantCoefficient, AddMonoidAlgebra.coeff_single_zero_mul, Pi.mul_apply,
+        (H.vectorLaplacian hU hl kp hf hphase i j x hx), real_smul, ofReal_mul]
+      have hA := congrArg ofReal H.viscosity
+      simp only [ofReal_mul] at hA
+      calc
+        _ = (c : ℂ) * (l : ℂ) * ((g.viscosity : ℂ) * (l : ℂ)) *
+            HarmonicResidual.vectorLaplacian r kr Psi kp q i j (e x) := by ring
+        _ = _ := by rw [hA]; ring)
 
 theorem nonlinearResidual (H : FrameOn U e c l g r) (hU : IsOpen U) (hl : l ≠ 0)
-    {k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} (kp : ℤ)
-    {B f : HarmonicResidual.VectorCoefficients D} {Br q : HarmonicResidual.VectorCoefficients E}
-    {p : Coefficients D} {pr : Coefficients E}
+    {k kr} {Phi} {Psi} kp
+    {B f} {Br q}
+    {p} {pr}
     (hB : ∀ i, CoefficientsOn U e c (B i) (Br i))
     (hf : ∀ i, CoefficientsOn U e c (f i) (q i))
     (hp : CoefficientsOn U e (c*c) p pr)
-    (hphase : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U) :
+    (hphase : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U) :
     ∀ i, CoefficientsOn U e (c*c*l)
       (HarmonicResidual.nonlinearResidual g k Phi kp B f p i)
       (HarmonicResidual.nonlinearResidual r kr Psi kp Br q pr i) := by
@@ -388,48 +356,40 @@ end FrameOn
 
 /-! ## Recovering the source from actual field compatibility -/
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- Uniqueness at one full angular fiber.  Frequencies may differ, but the
-integer angular carrier and the complete slow carrier agree. -/
-theorem coefficient_of_field {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ}
-    {kp : ℤ} (hkp : kp ≠ 0) (f : Coefficients D) (q : Coefficients E)
-    (x : D) (y : E) (hphase : k*Phi x = kr*Psi y)
-    (hfield : ∀ theta, field f k Phi kp (x,theta) =
-      a • field q kr Psi kp (y,theta)) (j : ℤ) : f j x = a • q j y := by
-  rw [← HarmonicResidual.extract_field f k Phi hkp j x,
-    ← HarmonicResidual.extract_field q kr Psi hkp j y]
-  unfold HarmonicResidual.extract
-  have htest (theta : ℝ) :
-      field (AddMonoidAlgebra.single (-j) (fun _ : D => (1 : ℂ))) k Phi kp (x,theta) =
-      field (AddMonoidAlgebra.single (-j) (fun _ : E => (1 : ℂ))) kr Psi kp (y,theta) := by
-    simp only [field, evaluate_single, hphase]
-  simp_rw [hfield, htest, Complex.real_smul]
-  simp only [angularMean]
-  simp_rw [mul_assoc]
-  rw [intervalIntegral.integral_const_mul]
-  ring
-
-theorem CoefficientsOn.of_fields {U : Set D} {e : D ≃L[ℝ] E}
-    {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} {kp : ℤ} (hkp : kp ≠ 0)
+theorem CoefficientsOn.of_fields {U} {e}
+    {a k kr} {Phi} {Psi} {kp} (hkp : kp ≠ 0)
     {f : Coefficients D} {q : Coefficients E}
-    (hp : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U)
+    (hp : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U)
     (hf : ∀ x ∈ U, ∀ theta, field f k Phi kp (x,theta) =
       a • field q kr Psi kp (e x,theta)) : CoefficientsOn U e a f q := by
   intro j x hx
-  exact coefficient_of_field hkp f q x (e x) (hp hx) (hf x hx) j
+  exact (fun {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ}
+      {kp : ℤ} (hkp : kp ≠ 0) f q
+      x y (hB : k*Phi x = kr*Psi y)
+      (hA : ∀ theta, field f k Phi kp (x,theta) =
+        a • field q kr Psi kp (y,theta)) j ↦ show f j x = a • q j y by
+      rw [← HarmonicResidual.extract_field f k Phi hkp j x,
+        ← HarmonicResidual.extract_field q kr Psi hkp j y]
+      unfold HarmonicResidual.extract
+      simp_rw [hA, (fun theta ↦ show field (AddMonoidAlgebra.single (-j) (fun _ => (1 : ℂ))) k Phi kp (x,theta) =
+          field (AddMonoidAlgebra.single (-j) (fun _ => (1 : ℂ))) kr Psi kp (y,theta) by simp only [field, evaluate_single, hB]), real_smul]
+      simp only [angularMean]
+      simp_rw [mul_assoc]
+      rw [intervalIntegral.integral_const_mul]
+      ring) hkp f q x (e x) (hp hx) (hf x hx) j
 
-theorem CoefficientsOn.of_real_fields {U : Set D} {e : D ≃L[ℝ] E}
-    {a k kr : ℝ} {Phi : D → ℝ} {Psi : E → ℝ} {kp : ℤ} (hkp : kp ≠ 0)
+theorem CoefficientsOn.of_real_fields {U} {e}
+    {a k kr} {Phi} {Psi} {kp} (hkp : kp ≠ 0)
     {f : Coefficients D} {q : Coefficients E}
-    (hp : EqOn (fun x => k*Phi x) (fun x => kr*Psi (e x)) U)
+    (hp : EqOn (k*Phi ·) (fun x => kr*Psi (e x)) U)
     (hf : ∀ x ∈ U, ∀ theta, (field f k Phi kp (x,theta)).re =
       a * (field q kr Psi kp (e x,theta)).re) :
     CoefficientsOn U e a (HarmonicResidual.realCoefficients f)
       (HarmonicResidual.realCoefficients q) := by
-  apply CoefficientsOn.of_fields hkp hp
+  apply of_fields hkp hp
   intro x hx theta
-  simp only [HarmonicResidual.field_realCoefficients, hf x hx theta,
-    Complex.real_smul, Complex.ofReal_mul]
+  simp [HarmonicResidual.field_realCoefficients, hf x hx theta,
+    real_smul, ofReal_mul]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem realCoefficients_sub (a b : Coefficients D) :
@@ -447,7 +407,7 @@ theorem realCoefficients_sub (a b : Coefficients D) :
 are compared as real fields, exactly as in the physical residual. -/
 structure LabelOn (U : Set D) (e : D ≃L[ℝ] E) (c l : ℝ)
     (d : HarmonicResidual.LabelData D) (r : HarmonicResidual.LabelData E) : Prop where
-  phase : EqOn (fun x => d.frequency*d.phase x)
+  phase : EqOn (d.frequency*d.phase ·)
     (fun x => r.frequency*r.phase (e x)) U
   angular : d.angularFrequency = r.angularFrequency
   velocity : ∀ i, CoefficientsOn U e c (d.velocity i) (r.velocity i)
@@ -459,35 +419,33 @@ structure LabelOn (U : Set D) (e : D ≃L[ℝ] E) (c l : ℝ)
     (HarmonicResidual.realCoefficients (d.aliasError i))
     (HarmonicResidual.realCoefficients (r.aliasError i))
 
-theorem LabelOn.residualCoefficients {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {d : HarmonicResidual.LabelData D} {r : HarmonicResidual.LabelData E}
+theorem LabelOn.residualCoefficients {U} {e} {c l}
+    {d} {r}
     (H : LabelOn U e c l d r) (hU : IsOpen U) (hl : l ≠ 0)
-    {g : HarmonicResidual.Frame D} {gr : HarmonicResidual.Frame E}
+    {g} {gr}
     (hg : FrameOn U e c l g gr)
     {B M : D → ComplexVector} {Br Mr : E → ComplexVector}
     (hB : ∀ x ∈ U, B x = c • Br (e x))
     (hM : ∀ x ∈ U, M x = c • Mr (e x)) :
     ∀ i, CoefficientsOn U e (c*c*l)
       (d.residualCoefficients g B M i) (r.residualCoefficients gr Br Mr i) := by
-  have hbase : ∀ i, CoefficientsOn U e c
+  have hn := hg.nonlinearResidual hU hl d.angularFrequency (show ∀ i, CoefficientsOn U e c
       (HarmonicResidual.constantVector (B+M) i)
-      (HarmonicResidual.constantVector (Br+Mr) i) := by
-    intro i
-    apply CoefficientsOn.constant
-    intro x hx
-    have he := congrArg (fun z : ComplexVector => z i) (congrArg₂ (·+·) (hB x hx) (hM x hx))
-    simpa only [Pi.add_apply, Pi.smul_apply, smul_add] using he
-  have hn := hg.nonlinearResidual hU hl d.angularFrequency hbase H.velocity H.pressure H.phase
+      (HarmonicResidual.constantVector (Br+Mr) i) by
+      intro i
+      apply CoefficientsOn.constant
+      intro x hx
+      simpa [Pi.add_apply, Pi.smul_apply, smul_add] using (congrArg (fun z => z i) (congrArg₂ (·+·) (hB x hx) (hM x hx)))) H.velocity H.pressure H.phase
   rw [H.angular] at hn
   intro i
-  simp only [HarmonicResidual.LabelData.residualCoefficients, realCoefficients_sub]
+  simp [HarmonicResidual.LabelData.residualCoefficients, realCoefficients_sub]
   rw [H.angular]
   exact ((hn i).realCoefficients.sub (H.gaussian i)).sub (H.aliasError i)
 
-theorem LabelOn.waveResidualCoefficients {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {d : HarmonicResidual.LabelData D} {r : HarmonicResidual.LabelData E}
+theorem LabelOn.waveResidualCoefficients {U} {e} {c l}
+    {d} {r}
     (H : LabelOn U e c l d r) (hU : IsOpen U) (hl : l ≠ 0)
-    {g : HarmonicResidual.Frame D} {gr : HarmonicResidual.Frame E}
+    {g} {gr}
     (hg : FrameOn U e c l g gr)
     {B M : D → ComplexVector} {Br Mr : E → ComplexVector}
     (hB : ∀ x ∈ U, B x = c • Br (e x))
@@ -502,7 +460,7 @@ structure BlockFieldsOn (U : Set D) (e : D ≃L[ℝ] E) (c l : ℝ)
     (b : CorrectionState.HarmonicBlock D) (br : CorrectionState.HarmonicBlock E)
     (G A : HarmonicResidual.BlockCoefficients D) (Gr Ar : HarmonicResidual.BlockCoefficients E)
     (n nr : ℕ) : Prop where
-  phase : EqOn (fun x => b.frequency n*b.phase n x)
+  phase : EqOn (b.frequency n*b.phase n ·)
     (fun x => br.frequency nr*br.phase nr (e x)) U
   angular : b.angularFrequency n = br.angularFrequency nr
   angular_ne : b.angularFrequency n ≠ 0
@@ -519,48 +477,46 @@ structure BlockFieldsOn (U : Set D) (e : D ≃L[ℝ] E) (c l : ℝ)
       (c*c*l) * (field (Ar nr i) (br.frequency nr) (br.phase nr)
         (br.angularFrequency nr) (e x,theta)).re
 
-theorem BlockFieldsOn.labelOn {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {b : CorrectionState.HarmonicBlock D} {br : CorrectionState.HarmonicBlock E}
+theorem BlockFieldsOn.labelOn {U} {e} {c l}
+    {b} {br}
     {G A : HarmonicResidual.BlockCoefficients D} {Gr Ar : HarmonicResidual.BlockCoefficients E}
-    {n nr : ℕ} (H : BlockFieldsOn U e c l b br G A Gr Ar n nr) :
+    {n nr} (H : BlockFieldsOn U e c l b br G A Gr Ar n nr) :
     LabelOn U e c l (HarmonicResidual.ofBlock b G A n) (HarmonicResidual.ofBlock br Gr Ar nr) := by
   have hkp : br.angularFrequency nr ≠ 0 := H.angular ▸ H.angular_ne
   refine ⟨H.phase, H.angular, ?_, ?_, ?_, ?_⟩
   · intro i
     apply CoefficientsOn.of_real_fields hkp H.phase
     intro x hx theta
-    have he := H.velocity x hx theta i
-    simpa only [CorrectionState.HarmonicBlock.oscillation, H.angular] using he
+    simpa [CorrectionState.HarmonicBlock.oscillation, H.angular] using (H.velocity x hx theta i)
   · apply CoefficientsOn.of_real_fields hkp H.phase
     intro x hx theta
-    have he := H.pressure x hx theta
-    simpa only [CorrectionState.HarmonicBlock.oscillatoryPressure, H.angular] using he
+    simpa [CorrectionState.HarmonicBlock.oscillatoryPressure, H.angular] using (H.pressure x hx theta)
   · intro i
     apply CoefficientsOn.of_real_fields hkp H.phase
     intro x hx theta
     have he := H.gaussian x hx theta i
-    simp only [H.angular] at he
+    simp [H.angular] at he
     exact he
   · intro i
     apply CoefficientsOn.of_real_fields hkp H.phase
     intro x hx theta
     have he := H.aliasError x hx theta i
-    simp only [H.angular] at he
+    simp [H.angular] at he
     exact he
 
 /-- Exact naturality of the literal source supplied to the Volterra solve. -/
-theorem residualSource_naturality {U : Set D} (hU : IsOpen U) {e : D ≃L[ℝ] E}
-    {c l : ℝ} (hl : l ≠ 0)
-    {C : CorrectionState.Context D} {Cr : CorrectionState.Context E}
-    {s : CorrectionState.State D} {sr : CorrectionState.State E}
-    {b : CorrectionState.HarmonicBlock D} {br : CorrectionState.HarmonicBlock E}
-    {G A : HarmonicResidual.BlockCoefficients D} {Gr Ar : HarmonicResidual.BlockCoefficients E}
-    {n nr : ℕ}
+theorem residualSource_naturality {U} (hU : IsOpen U) {e}
+    {c l} (hl : l ≠ 0)
+    {C} {Cr}
+    {s} {sr}
+    {b} {br}
+    {G A} {Gr Ar : HarmonicResidual.BlockCoefficients E}
+    {n nr}
     (hg : FrameOn U e c l (HarmonicResidual.contextFrame C n) (HarmonicResidual.contextFrame Cr nr))
     (hB : ∀ x ∈ U, HarmonicResidual.contextBase C n x = c • HarmonicResidual.contextBase Cr nr (e x))
     (hM : ∀ x ∈ U, HarmonicResidual.stateMean s n x = c • HarmonicResidual.stateMean sr nr (e x))
     (H : BlockFieldsOn U e c l b br G A Gr Ar n nr)
-    (j : ℤ) {x : D} (hx : x ∈ U) :
+    j {x : D} (hx : x ∈ U) :
     ParticularWaveAssembly.residualSource C s b G A j n x =
       (c*c*l) • ParticularWaveAssembly.residualSource Cr sr br Gr Ar j nr (e x) := by
   ext i
@@ -571,7 +527,7 @@ theorem residualSource_naturality {U : Set D} (hU : IsOpen U) {e : D ≃L[ℝ] E
 open PhysicalParticularWave CommonCoverSolve
 
 abbrev Lift := PhysicalResidualBridge.Lift
-abbrev Associated := PhysicalParticularWave.Parameter × TorusInverse.Plane
+abbrev Associated := Parameter × TorusInverse.Plane
 
 /-- The invertible real-lift map underlying the integer torus cover. -/
 noncomputable def chartEquiv (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
@@ -580,8 +536,8 @@ noncomputable def chartEquiv (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
     (((scalarEquiv ℝ (ratioPower Q Qr (CoordinateAlgebra.D h)) (ratioPower_pos hQ hQr _).ne').prodCongr
       (scalarEquiv ℝ (ratioPower Q Qr 1) (ratioPower_pos hQ hQr _).ne')).prodCongr (coverPower gap))
 
-@[simp] theorem chartEquiv_apply (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
-    (gap : ℕ) (x : Lift) : chartEquiv h hQ hQr gap x = chartChange h Q Qr gap x := rfl
+@[simp] theorem chartEquiv_apply h {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr)
+    gap x : chartEquiv h hQ hQr gap x = chartChange h Q Qr gap x := rfl
 
 /-- Actual graph directions on the free lift, before adjoining the angle. -/
 noncomputable def commonFrame (h Q : ℝ) (i : ℕ) : HarmonicResidual.Frame Lift where
@@ -591,16 +547,14 @@ noncomputable def commonFrame (h Q : ℝ) (i : ℕ) : HarmonicResidual.Frame Lif
   time x := ((PhysicalResidualBridge.commonGraph Q h i).temporal (x,0)).1
   viscosity := Q ^ h
 
-theorem weight_time {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
-    velocityWeight h Q Qr * ratioPower Q Qr (1/2) = clockWeight h Q Qr :=
-  ratioPower_mul hQ hQr _ _
-
-theorem weight_source {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
+theorem weight_source {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr) h :
     velocityWeight h Q Qr * velocityWeight h Q Qr * ratioPower Q Qr (1/2) =
       sourceWeight h Q Qr := by
+  have weight_time {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
+      velocityWeight h Q Qr * ratioPower Q Qr (1/2) = clockWeight h Q Qr := ratioPower_mul hQ hQr _ _
   rw [mul_assoc, weight_time hQ hQr, mul_comm, clock_mul_velocity hQ hQr]
 
-theorem weight_viscosity {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
+theorem weight_viscosity {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr) h :
     Q ^ h * ratioPower Q Qr (1/2) = velocityWeight h Q Qr * Qr ^ h := by
   change Q ^ h * (Q ^ (1/2 : ℝ) / Qr ^ (1/2 : ℝ)) =
     (Q ^ CoordinateAlgebra.A h / Qr ^ CoordinateAlgebra.A h) * Qr ^ h
@@ -619,7 +573,7 @@ theorem weight_viscosity {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
 noncomputable def associatedToLift : Associated ≃ₗᵢ[ℝ] Lift :=
   (ParticularWaveBounds.liftAssoc TorusInverse.Plane).symm.trans PhysicalResidualTZ.swapSlow
 
-@[simp] theorem associatedToLift_apply (x : Associated) :
+@[simp] theorem associatedToLift_apply x :
     associatedToLift x = (x.1.1, ((x.1.2.2,x.1.2.1),x.2)) := rfl
 
 noncomputable def associatedChart (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
@@ -627,8 +581,8 @@ noncomputable def associatedChart (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 <
   (associatedToLift.toContinuousLinearEquiv.trans (chartEquiv h hQ hQr gap)).trans
     associatedToLift.symm.toContinuousLinearEquiv
 
-@[simp] theorem associatedChart_apply (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
-    (gap : ℕ) (x : Associated) :
+@[simp] theorem associatedChart_apply h {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr)
+    gap x :
     associatedChart h hQ hQr gap x = (parameterChange h Q Qr x.1, coverPower gap x.2) := rfl
 
 noncomputable def associatedFrame (h Q : ℝ) (i : ℕ) : HarmonicResidual.Frame Associated :=
@@ -640,7 +594,7 @@ def positiveLift : Set Associated := {x | 0 < x.1.1}
 /-- Concrete primitive coherence needed by a band solve.  These are field,
 phase, and explicit operator identities, never an identity of residuals or
 of solved waves. -/
-structure BandCoherence (D : ParticularWaveAssembly.AssemblyData PhysicalParticularWave.Parameter)
+structure BandCoherence (D : ParticularWaveAssembly.AssemblyData Parameter)
     (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (i gap n : ℕ) : Prop where
   targetFrame : HarmonicResidual.contextFrame D.context n = associatedFrame h Q i
   referenceFrame : HarmonicResidual.contextFrame D.context D.reference.band =
@@ -678,45 +632,44 @@ def ScalarOn (U : Set D) (e : D ≃L[ℝ] E) (a : ℝ) (f : D → ℝ) (g : E �
 
 namespace ScalarOn
 
-theorem reweight {U : Set D} {e : D ≃L[ℝ] E} {a b : ℝ} {f : D → ℝ} {g : E → ℝ}
+theorem reweight {U} {e} {a b} {f : D → ℝ} {g : E → ℝ}
     (hf : ScalarOn U e a f g) (hab : a = b) : ScalarOn U e b f g := hab ▸ hf
 
-theorem add {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ} {f v : D → ℝ} {g w : E → ℝ}
+theorem add {U} {e} {a} {f v : D → ℝ} {g w : E → ℝ}
     (hf : ScalarOn U e a f g) (hv : ScalarOn U e a v w) : ScalarOn U e a (f+v) (g+w) := by
   intro x hx
   change f x + v x = a * (g (e x) + w (e x))
   rw [hf x hx, hv x hx, mul_add]
 
-theorem sub {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ} {f v : D → ℝ} {g w : E → ℝ}
+theorem sub {U} {e} {a} {f v : D → ℝ} {g w : E → ℝ}
     (hf : ScalarOn U e a f g) (hv : ScalarOn U e a v w) : ScalarOn U e a (f-v) (g-w) := by
   intro x hx
   change f x - v x = a * (g (e x) - w (e x))
   rw [hf x hx, hv x hx, mul_sub]
 
-theorem mul {U : Set D} {e : D ≃L[ℝ] E} {a b : ℝ} {f v : D → ℝ} {g w : E → ℝ}
+theorem mul {U} {e} {a b} {f v : D → ℝ} {g w : E → ℝ}
     (hf : ScalarOn U e a f g) (hv : ScalarOn U e b v w) : ScalarOn U e (a*b) (f*v) (g*w) := by
   intro x hx
   change f x * v x = (a*b) * (g (e x) * w (e x))
   rw [hf x hx, hv x hx]
   ring
 
-theorem smul {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ} {f : D → ℝ} {g : E → ℝ}
+theorem smul {U} {e} {a} {f : D → ℝ} {g : E → ℝ}
     (hf : ScalarOn U e a f g) (b : ℝ) : ScalarOn U e a (b • f) (b • g) := by
   intro x hx
   change b * f x = a * (b * g (e x))
   rw [hf x hx]
   ring
 
-theorem along {U : Set D} (hU : IsOpen U) {e : D ≃L[ℝ] E} {a b : ℝ}
-    {f : D → ℝ} {g : E → ℝ} {V : D → D} {W : E → E}
+theorem along {U} (hU : IsOpen U) {e} {a b}
+    {f} {g} {V : D → D} {W : E → E}
     (hf : ScalarOn U e a f g) (hV : ∀ x ∈ U, e (V x) = b • W (e x)) :
     ScalarOn U e (a*b) (HarmonicCalculus.along V f) (HarmonicCalculus.along W g) := by
   intro x hx
-  have he : f =ᶠ[𝓝 x] (fun y => a • g (e y)) := by
-    filter_upwards [hU.mem_nhds hx] with y hy
-    exact hf y hy
   change (fderiv ℝ f x) (V x) = _
-  rw [he.fderiv_eq]
+  rw [(show f =ᶠ[𝓝 x] (fun y => a • g (e y)) by
+      filter_upwards [hU.mem_nhds hx] with y hy
+      exact hf y hy).fderiv_eq]
   exact along_pull e a b V W g x (hV x hx)
 
 end ScalarOn
@@ -727,8 +680,8 @@ structure TripleOn (U : Set D) (e : D ≃L[ℝ] E) (a : ℝ)
   angular : ScalarOn U e a (f.angular n) (g.angular nr)
   axial : ScalarOn U e a (f.axial n) (g.axial nr)
 
-theorem TripleOn.updated {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
-    {f v : MeanIncrementBounds.Triple D} {g w : MeanIncrementBounds.Triple E} {n nr : ℕ}
+theorem TripleOn.updated {U} {e} {a}
+    {f v : MeanIncrementBounds.Triple D} {g w : MeanIncrementBounds.Triple E} {n nr}
     (hf : TripleOn U e a f g n nr) (hv : TripleOn U e a v w n nr) :
     TripleOn U e a (MeanIncrementBounds.updated f v) (MeanIncrementBounds.updated g w) n nr :=
   ⟨hf.radial.add hv.radial, hf.angular.add hv.angular, hf.axial.add hv.axial⟩
@@ -750,40 +703,37 @@ structure StateOn (U : Set D) (e : D ≃L[ℝ] E) (c l : ℝ)
   aliasError : ∀ x ∈ U, ∀ theta i, s.errors.aliasError n (x,theta) i =
     (c*c*l) * r.errors.aliasError nr (e x,theta) i
 
-theorem StateOn.covariance {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr : ℕ}
-    (H : StateOn U e c l s r n nr) (i j : Fin 3) :
+theorem StateOn.covariance {U} {e} {c l}
+    {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr}
+    (H : StateOn U e c l s r n nr) i j :
     ScalarOn U e (c*c) (s.covariance i j n) (r.covariance i j nr) := by
   intro x hx
-  simp only [CorrectionState.State.covariance, CorrectionState.bilinearCovariance,
+  simp [CorrectionState.State.covariance, CorrectionState.bilinearCovariance,
     CorrectionState.angularAverage]
-  have he : (fun theta => s.oscillation n (x,theta) i * s.oscillation n (x,theta) j) =
-      fun theta => (c*c) * (r.oscillation nr (e x,theta) i * r.oscillation nr (e x,theta) j) := by
-    funext theta
-    rw [H.oscillation x hx theta i, H.oscillation x hx theta j]
-    ring
-  rw [he, intervalIntegral.integral_const_mul]
+  rw [(show (fun theta => s.oscillation n (x,theta) i * s.oscillation n (x,theta) j) =
+      fun theta => (c*c) * (r.oscillation nr (e x,theta) i * r.oscillation nr (e x,theta) j) by
+      funext theta
+      rw [H.oscillation x hx theta i, H.oscillation x hx theta j]
+      ring), intervalIntegral.integral_const_mul]
   ring
 
-theorem dr_eq_along (C : CorrectionState.Context D) (f : MeanIncrementBounds.Field D)
-    (n : ℕ) (x : D) : C.operators.dr f n x =
-      HarmonicCalculus.along (HarmonicResidual.contextFrame C n).radial (f n) x := by
-  simp only [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
-    HarmonicResidual.contextFrame, HarmonicCalculus.along, map_add, map_smul]
+theorem dr_eq_along C f
+    n (x : D) : C.operators.dr f n x =
+      along (HarmonicResidual.contextFrame C n).radial (f n) x := by
+  simp [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
+    HarmonicResidual.contextFrame, along, map_add, map_smul]
   ring
 
-theorem dz_eq_along (C : CorrectionState.Context D) (f : MeanIncrementBounds.Field D)
-    (n : ℕ) (x : D) : C.operators.dz f n x =
-      HarmonicCalculus.along (HarmonicResidual.contextFrame C n).axial (f n) x := by
-  simp only [MeanIncrementBounds.Operators.dz, HarmonicResidual.contextFrame,
-    HarmonicCalculus.along, map_smul, smul_eq_mul]
+theorem dz_eq_along C f
+    n (x : D) : C.operators.dz f n x =
+      along (HarmonicResidual.contextFrame C n).axial (f n) x := by simp [MeanIncrementBounds.Operators.dz, HarmonicResidual.contextFrame, along, map_smul, smul_eq_mul]
 
-theorem time_eq_along (C : CorrectionState.Context D) (f : MeanIncrementBounds.Field D)
-    (n : ℕ) (x : D) : C.operators.time f n x =
-      HarmonicCalculus.along (HarmonicResidual.contextFrame C n).time (f n) x := by
-  simp only [MeanIncrementBounds.Operators.time, MeanIncrementBounds.Operators.slowTime,
+theorem time_eq_along C f
+    n (x : D) : C.operators.time f n x =
+      along (HarmonicResidual.contextFrame C n).time (f n) x := by
+  simp [MeanIncrementBounds.Operators.time, MeanIncrementBounds.Operators.slowTime,
     MeanIncrementBounds.Operators.fastTime, Pi.add_apply, HarmonicResidual.contextFrame,
-    HarmonicCalculus.along, map_sub, map_smul, smul_eq_mul]
+    along, map_sub, map_smul, smul_eq_mul]
   ring
 
 namespace FrameOn
@@ -794,62 +744,55 @@ variable {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
 
 include H
 
-theorem scalarDr (hU : IsOpen U) {a : ℝ} {f : MeanIncrementBounds.Field D}
-    {g : MeanIncrementBounds.Field E} (hf : ScalarOn U e a (f n) (g nr)) :
+theorem scalarDr (hU : IsOpen U) {a} {f}
+    {g} (hf : ScalarOn U e a (f n) (g nr)) :
     ScalarOn U e (a*l) (C.operators.dr f n) (Cr.operators.dr g nr) := by
   intro x hx
-  simpa only [dr_eq_along] using hf.along hU H.radial x hx
+  simpa [dr_eq_along] using hf.along hU H.radial x hx
 
-theorem scalarDz (hU : IsOpen U) {a : ℝ} {f : MeanIncrementBounds.Field D}
-    {g : MeanIncrementBounds.Field E} (hf : ScalarOn U e a (f n) (g nr)) :
+theorem scalarDz (hU : IsOpen U) {a} {f}
+    {g} (hf : ScalarOn U e a (f n) (g nr)) :
     ScalarOn U e (a*l) (C.operators.dz f n) (Cr.operators.dz g nr) := by
   intro x hx
-  simpa only [dz_eq_along] using hf.along hU H.axial x hx
+  simpa [dz_eq_along] using hf.along hU H.axial x hx
 
-theorem scalarTime (hU : IsOpen U) {a : ℝ} {f : MeanIncrementBounds.Field D}
-    {g : MeanIncrementBounds.Field E} (hf : ScalarOn U e a (f n) (g nr)) :
+theorem scalarTime (hU : IsOpen U) {a} {f}
+    {g} (hf : ScalarOn U e a (f n) (g nr)) :
     ScalarOn U e (a*(c*l)) (C.operators.time f n) (Cr.operators.time g nr) := by
   intro x hx
-  simpa only [time_eq_along] using hf.along hU H.time x hx
+  simpa [time_eq_along] using hf.along hU H.time x hx
 
 theorem scalarInvRadius (hl : l ≠ 0) :
     ScalarOn U e l (C.operators.invRadius n) (Cr.operators.invRadius nr) := by
   intro x hx
   have he := H.inverseRadius hl 0 x hx
-  simp only [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same, Complex.real_smul,
-    ← Complex.ofReal_mul, Complex.ofReal_inj] at he
+  simp only [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same, real_smul,
+    ← ofReal_mul, ofReal_inj] at he
   exact he
 
-theorem scalarRadialDiv (hU : IsOpen U) (hl : l ≠ 0) {a : ℝ}
-    {f : MeanIncrementBounds.Field D} {g : MeanIncrementBounds.Field E}
-    (hf : ScalarOn U e a (f n) (g nr)) (b : ℝ) :
-    ScalarOn U e (a*l) (C.operators.radialDiv b f n) (Cr.operators.radialDiv b g nr) := by
-  have hprod := ((H.scalarInvRadius hl).mul hf).reweight (mul_comm l a)
-  exact (H.scalarDr hU hf).add (hprod.smul b)
+theorem scalarRadialDiv (hU : IsOpen U) (hl : l ≠ 0) {a}
+    {f} {g}
+    (hf : ScalarOn U e a (f n) (g nr)) b :
+    ScalarOn U e (a*l) (C.operators.radialDiv b f n) (Cr.operators.radialDiv b g nr) := (H.scalarDr hU hf).add ((((H.scalarInvRadius hl).mul hf).reweight (mul_comm l a)).smul b)
 
-theorem scalarViscosity (hU : IsOpen U) (hl : l ≠ 0) {a : ℝ}
-    {f : MeanIncrementBounds.Field D} {g : MeanIncrementBounds.Field E}
-    (hf : ScalarOn U e a (f n) (g nr)) (b : ℝ) :
+theorem scalarViscosity (hU : IsOpen U) (hl : l ≠ 0) {a}
+    {f} {g}
+    (hf : ScalarOn U e a (f n) (g nr)) b :
     ScalarOn U e (a*c*l) (C.operators.viscosity b f n) (Cr.operators.viscosity b g nr) := by
-  have hrr := (H.scalarDr hU (H.scalarDr hU hf)).reweight (b := a*(l*l)) (by ring)
-  have hr := ((H.scalarInvRadius hl).mul (H.scalarDr hU hf)).reweight (b := a*(l*l)) (by ring)
-  have hzz := (H.scalarDz hU (H.scalarDz hU hf)).reweight (b := a*(l*l)) (by ring)
-  have hi := ((H.scalarInvRadius hl).mul ((H.scalarInvRadius hl).mul hf)).reweight
-    (b := a*(l*l)) (by ring)
-  have hsum := ((hrr.add hr).add hzz).sub (hi.smul b)
   intro x hx
-  simp only [MeanIncrementBounds.Operators.viscosity]
-  have he := hsum x hx
-  simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul] at he
+  simp [MeanIncrementBounds.Operators.viscosity]
+  have he := (((((H.scalarDr hU (H.scalarDr hU hf)).reweight (b := a*(l*l)) (by ring)).add (((H.scalarInvRadius hl).mul (H.scalarDr hU hf)).reweight (b := a*(l*l)) (by ring))).add ((H.scalarDz hU (H.scalarDz hU hf)).reweight (b := a*(l*l)) (by ring))).sub ((((H.scalarInvRadius hl).mul ((H.scalarInvRadius hl).mul hf)).reweight
+      (b := a*(l*l)) (by ring)).smul b)) x hx
+  simp [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul] at he
   rw [he]
-  have hvis : C.operators.epsilon n * l = c * Cr.operators.epsilon nr := H.viscosity
+  have hA : C.operators.epsilon n * l = c * Cr.operators.epsilon nr := H.viscosity
   calc
     _ = a*l*(C.operators.epsilon n*l) *
       (Cr.operators.dr (Cr.operators.dr g) nr (e x) +
         Cr.operators.invRadius nr (e x) * Cr.operators.dr g nr (e x) +
         Cr.operators.dz (Cr.operators.dz g) nr (e x) -
         b*(Cr.operators.invRadius nr (e x)*(Cr.operators.invRadius nr (e x)*g nr (e x)))) := by ring
-    _ = _ := by rw [hvis]; ring
+    _ = _ := by rw [hA]; ring
 
 end FrameOn
 
@@ -882,11 +825,9 @@ theorem radialAngular (hb : TripleOn U e c b br n nr) (hm : TripleOn U e c m mr 
     ScalarOn U e (c*c) (MeanIncrementBounds.radialAngular b m n) (MeanIncrementBounds.radialAngular br mr nr) :=
   ((hb.angular.mul hm.angular).smul 2).add (hm.angular.mul hm.angular)
 
-theorem complexValue (H : TripleOn U e c b br n nr) (x : D) (hx : x ∈ U) :
+theorem complexValue (H : TripleOn U e c b br n nr) x (hx : x ∈ U) :
     (![(b.radial n x : ℂ), (b.angular n x : ℂ), (b.axial n x : ℂ)] : ComplexVector) =
-      c • ![(br.radial nr (e x) : ℂ), (br.angular nr (e x) : ℂ), (br.axial nr (e x) : ℂ)] := by
-  ext i
-  fin_cases i <;> simp [H.radial x hx, H.angular x hx, H.axial x hx, Complex.real_smul]
+      c • ![(br.radial nr (e x) : ℂ), (br.angular nr (e x) : ℂ), (br.axial nr (e x) : ℂ)] := by simp [H.radial x hx, H.angular x hx, H.axial x hx, real_smul]
 
 end TripleOn
 
@@ -911,58 +852,41 @@ include H G
 /-- Naturality of the genuine angular mean residual, including the
 recomputed covariance and virtual stress divergence. -/
 theorem thetaResidual (hU : IsOpen U) (hl : l ≠ 0) :
-    ScalarOn U e (c*c*l) (s.thetaResidual C n) (r.thetaResidual Cr nr) := by
-  have ht := (G.frame.scalarTime hU H.mean.angular).reweight (b := c*c*l) (by ring)
-  have hr := G.frame.scalarRadialDiv hU hl
-    (f := MeanIncrementBounds.thetaRadial C.base s.mean + s.covariance 0 1)
-    (g := MeanIncrementBounds.thetaRadial Cr.base r.mean + r.covariance 0 1)
-    ((G.base.thetaRadial H.mean).add (H.covariance 0 1)) 2
-  have hz := G.frame.scalarDz hU
-    (f := MeanIncrementBounds.thetaAxial C.base s.mean + s.covariance 2 1)
-    (g := MeanIncrementBounds.thetaAxial Cr.base r.mean + r.covariance 2 1)
-    ((G.base.thetaAxial H.mean).add (H.covariance 2 1))
-  have hv := G.frame.scalarViscosity hU hl H.mean.angular 1
-  have hs := G.frame.scalarRadialDiv hU hl G.virtualTheta 2
-  exact (((ht.add hr).add hz).sub hv).sub hs
+    ScalarOn U e (c*c*l) (s.thetaResidual C n) (r.thetaResidual Cr nr) := (((((G.frame.scalarTime hU H.mean.angular).reweight (b := c*c*l) (by ring)).add (G.frame.scalarRadialDiv hU hl
+      (f := MeanIncrementBounds.thetaRadial C.base s.mean + s.covariance 0 1)
+      (g := MeanIncrementBounds.thetaRadial Cr.base r.mean + r.covariance 0 1)
+      ((G.base.thetaRadial H.mean).add (H.covariance 0 1)) 2)).add (G.frame.scalarDz hU
+      (f := MeanIncrementBounds.thetaAxial C.base s.mean + s.covariance 2 1)
+      (g := MeanIncrementBounds.thetaAxial Cr.base r.mean + r.covariance 2 1)
+      ((G.base.thetaAxial H.mean).add (H.covariance 2 1)))).sub (G.frame.scalarViscosity hU hl H.mean.angular 1)).sub (G.frame.scalarRadialDiv hU hl G.virtualTheta 2)
 
 /-- Naturality of the genuine axial mean residual, with pressure retained. -/
 theorem axialResidual (hU : IsOpen U) (hl : l ≠ 0) :
-    ScalarOn U e (c*c*l) (s.axialResidual C n) (r.axialResidual Cr nr) := by
-  have ht := (G.frame.scalarTime hU H.mean.axial).reweight (b := c*c*l) (by ring)
-  have hr := G.frame.scalarRadialDiv hU hl
-    (f := MeanIncrementBounds.axialRadial C.base s.mean + s.covariance 0 2)
-    (g := MeanIncrementBounds.axialRadial Cr.base r.mean + r.covariance 0 2)
-    ((G.base.axialRadial H.mean).add (H.covariance 0 2)) 1
-  have hz := G.frame.scalarDz hU
-    (f := MeanIncrementBounds.axialAxial C.base s.mean + s.covariance 2 2 + s.pressure)
-    (g := MeanIncrementBounds.axialAxial Cr.base r.mean + r.covariance 2 2 + r.pressure)
-    (((G.base.axialAxial H.mean).add (H.covariance 2 2)).add H.pressure)
-  have hv := G.frame.scalarViscosity hU hl H.mean.axial 0
-  have hs := G.frame.scalarRadialDiv hU hl G.virtualAxial 1
-  exact (((ht.add hr).add hz).sub hv).sub hs
+    ScalarOn U e (c*c*l) (s.axialResidual C n) (r.axialResidual Cr nr) := (((((G.frame.scalarTime hU H.mean.axial).reweight (b := c*c*l) (by ring)).add (G.frame.scalarRadialDiv hU hl
+      (f := MeanIncrementBounds.axialRadial C.base s.mean + s.covariance 0 2)
+      (g := MeanIncrementBounds.axialRadial Cr.base r.mean + r.covariance 0 2)
+      ((G.base.axialRadial H.mean).add (H.covariance 0 2)) 1)).add (G.frame.scalarDz hU
+      (f := MeanIncrementBounds.axialAxial C.base s.mean + s.covariance 2 2 + s.pressure)
+      (g := MeanIncrementBounds.axialAxial Cr.base r.mean + r.covariance 2 2 + r.pressure)
+      (((G.base.axialAxial H.mean).add (H.covariance 2 2)).add H.pressure))).sub (G.frame.scalarViscosity hU hl H.mean.axial 0)).sub (G.frame.scalarRadialDiv hU hl G.virtualAxial 1)
 
 theorem gr (hU : IsOpen U) (hl : l ≠ 0) :
     ScalarOn U e (c*c*l) (s.gr C n) (r.gr Cr nr) := by
-  have ht := (G.frame.scalarTime hU H.mean.radial).reweight (b := c*c*l) (by ring)
-  have hr := G.frame.scalarRadialDiv hU hl
-    (f := MeanIncrementBounds.radialRadial C.base s.mean + s.covariance 0 0)
-    (g := MeanIncrementBounds.radialRadial Cr.base r.mean + r.covariance 0 0)
-    ((G.base.radialRadial H.mean).add (H.covariance 0 0)) 1
-  have hz := G.frame.scalarDz hU
-    (f := MeanIncrementBounds.axialRadial C.base s.mean + s.covariance 2 0)
-    (g := MeanIncrementBounds.axialRadial Cr.base r.mean + r.covariance 2 0)
-    ((G.base.axialRadial H.mean).add (H.covariance 2 0))
-  have ha := ((G.frame.scalarInvRadius hl).mul
-    ((G.base.radialAngular H.mean).add (H.covariance 1 1))).reweight (b := c*c*l) (by ring)
-  have hv := G.frame.scalarViscosity hU hl H.mean.radial 1
-  have he := ((((ht.add hr).add hz).sub ha).sub hv).smul (-1)
+  have he := ((((((G.frame.scalarTime hU H.mean.radial).reweight (b := c*c*l) (by ring)).add (G.frame.scalarRadialDiv hU hl
+      (f := MeanIncrementBounds.radialRadial C.base s.mean + s.covariance 0 0)
+      (g := MeanIncrementBounds.radialRadial Cr.base r.mean + r.covariance 0 0)
+      ((G.base.radialRadial H.mean).add (H.covariance 0 0)) 1)).add (G.frame.scalarDz hU
+      (f := MeanIncrementBounds.axialRadial C.base s.mean + s.covariance 2 0)
+      (g := MeanIncrementBounds.axialRadial Cr.base r.mean + r.covariance 2 0)
+      ((G.base.axialRadial H.mean).add (H.covariance 2 0)))).sub (((G.frame.scalarInvRadius hl).mul
+      ((G.base.radialAngular H.mean).add (H.covariance 1 1))).reweight (b := c*c*l) (by ring))).sub (G.frame.scalarViscosity hU hl H.mean.radial 1)).smul (-1)
   simp only [neg_one_smul] at he
   exact he
 
 theorem source (hU : IsOpen U) (hl : l ≠ 0)
-    {b : CorrectionState.HarmonicBlock D} {br : CorrectionState.HarmonicBlock E}
-    {ga al : HarmonicResidual.BlockCoefficients D} {gar alr : HarmonicResidual.BlockCoefficients E}
-    (hb : BlockFieldsOn U e c l b br ga al gar alr n nr) (j : ℤ) {x : D} (hx : x ∈ U) :
+    {b} {br}
+    {ga al} {gar alr}
+    (hb : BlockFieldsOn U e c l b br ga al gar alr n nr) j {x} (hx : x ∈ U) :
     ParticularWaveAssembly.residualSource C s b ga al j n x =
       (c*c*l) • ParticularWaveAssembly.residualSource Cr r br gar alr j nr (e x) :=
   residualSource_naturality hU hl G.frame G.base.complexValue H.mean.complexValue hb j hx

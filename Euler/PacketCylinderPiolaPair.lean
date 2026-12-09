@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.MetaTypes
 public import Init.Prelude
 public import Init.Tactics
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -31,13 +32,13 @@ open scoped ContDiff
 
 variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
-  (D : EulerTransversePacketProvider.Data U)
+  (D : Data U)
 
 def packetInverseCoefficient : MatrixCoefficient D.T
     (fun z => D.FInv.field (D.clamp z.1) z.2.1) where
   path := D.FInv.field
   orbit := D.FInv.translation_contDiff
-  raw_eq t _ _ := by rw [EulerTransversePacketProvider.Data.clamp_coe]
+  raw_eq t _ _ := by rw [Data.clamp_coe]
 
 def piolaPairRaw (κ : ℝ) (raw : VectorField) (p : ℕ) : VectorField := fun z =>
   D.FInv.field (D.clamp z.1) z.2.1 (κ^p • raw z+κ^(p+1) • D.curlCorrector P raw z)
@@ -47,8 +48,8 @@ def piolaPairField {raw : VectorField} (G : Field P D.T raw)
     Field P D.T (piolaPairRaw (P := P) D κ raw p) :=
   (packetInverseCoefficient D).multiply ((G.smul (κ^p)).add (C.smul (κ^(p+1))))
 
-theorem piolaPairField_mem {raw : VectorField} (G : Field P D.T raw)
-    (C : Field P D.T (D.curlCorrector P raw)) (κ : ℝ) (p : ℕ) (t : Icc (0 : ℝ) D.T)
+theorem piolaPairField_mem {raw} (G : Field P D.T raw)
+    C κ p t
     (Ξ : Space → Space) (hΞ : ContDiff ℝ ∞ Ξ)
     (hF : ∀ x, fderiv ℝ Ξ x = D.F.field t x)
     (hdet : ∀ x, (EulerPacketPiola.operatorMatrix (D.F.field t x)).det = 1)
@@ -65,41 +66,35 @@ theorem piolaPairField_mem {raw : VectorField} (G : Field P D.T raw)
       (G.path t) (path_evaluation_smooth P G.path G.orbit t) hs
   have hAm : ∀ x, (∫ θ in (0 : ℝ)..P, A (x,(θ : AddCircle P))) = 0 :=
     rawMean_pointField D G t hm
-  have hN : ContDiff ℝ ∞ (EulerPacketConstructedPiola.normal (D.deformationEquiv t) D.m₀) :=
+  have hN : ContDiff ℝ ∞ (normal (D.deformationEquiv t) D.m₀) :=
     D.normal.smooth t
-  have hAt : ∀ z, inner ℝ (EulerPacketConstructedPiola.normal (D.deformationEquiv t) D.m₀ z.1)
-      (A z) = 0 := by
-    intro z
-    obtain ⟨θ,hθ⟩ := QuotientAddGroup.mk_surjective z.2
-    have ht := htan z.1 θ
-    rw [EulerTransversePacketProvider.Data.normalField,
-      EulerTransversePacketProvider.Data.clamp_coe,G.raw_eq,hθ] at ht
-    exact ht
   let L := pairLp P κ D.m₀ Ξ A hΞ hAc (D.deformationEquiv t) hN D.initialNormal_ne_zero hA hAm p
-  have hL : L ∈ divergenceFreeSpace P κ D.m₀ :=
-    pairLp_mem P κ D.m₀ Ξ A hΞ hAc (D.deformationEquiv t) hN D.initialNormal_ne_zero hA hAm p
-  have hLrep := pairLp_ae P κ D.m₀ Ξ A hΞ hAc (D.deformationEquiv t) hN
-    D.initialNormal_ne_zero hA hAm hF hdet hAt p
   let H := piolaPairField D G C κ p
-  have he : H.path t = L := by
-    apply Lp.ext
-    filter_upwards [pointField_ae P H.path H.orbit t,hLrep] with z hp' hl
-    obtain ⟨θ,hθ⟩ := QuotientAddGroup.mk_surjective z.2
-    have hh := H.raw_eq t z.1 θ
-    rw [hθ] at hh
-    calc
-      H.path t z = pointField P H.path H.orbit t z := hp'
-      _ = piolaPairRaw (P := P) D κ raw p (t,(z.1,θ)) := hh.symm
-      _ = (D.deformationEquiv t z.1).symm
-          (κ^p • A z+κ^(p+1) • EulerPacketConstructedPiola.corrector P
-            (D.deformationEquiv t) D.m₀ A z) := by
-        change D.FInv.field (D.clamp t) z.1
-          (κ^p • raw (t,(z.1,θ))+κ^(p+1) • D.curlCorrector P raw (t,(z.1,θ))) = _
-        rw [EulerTransversePacketProvider.Data.clamp_coe,G.raw_eq,
-          rawCorrector_eq_lifted D G t hm,hθ]
-        rfl
-      _ = L z := hl.symm
-  rw [show (piolaPairField D G C κ p).path t = L from he]
-  exact hL
+  rw [show (piolaPairField D G C κ p).path t = L from (show H.path t = L by
+      apply Lp.ext
+      filter_upwards [pointField_ae P H.path H.orbit t,(pairLp_ae P κ D.m₀ Ξ A hΞ hAc (D.deformationEquiv t) hN
+          D.initialNormal_ne_zero hA hAm hF hdet (show ∀ z, inner ℝ (normal (D.deformationEquiv t) D.m₀ z.1)
+            (A z) = 0 by
+              intro z
+              obtain ⟨θ,hθ⟩ := QuotientAddGroup.mk_surjective z.2
+              have ht := htan z.1 θ
+              rw [Data.normalField,
+                Data.clamp_coe,G.raw_eq,hθ] at ht
+              exact ht) p)] with z hp' hl
+      obtain ⟨θ,hθ⟩ := QuotientAddGroup.mk_surjective z.2
+      have hh := H.raw_eq t z.1 θ
+      rw [hθ] at hh
+      calc
+        H.path t z = pointField P H.path H.orbit t z := hp'
+        _ = piolaPairRaw (P := P) D κ raw p (t,(z.1,θ)) := hh.symm
+        _ = (D.deformationEquiv t z.1).symm
+            (κ^p • A z+κ^(p+1) • corrector P
+              (D.deformationEquiv t) D.m₀ A z) := by
+          change D.FInv.field (D.clamp t) z.1
+            (κ^p • raw (t,(z.1,θ))+κ^(p+1) • D.curlCorrector P raw (t,(z.1,θ))) = _
+          simp only [Data.clamp_coe, G.raw_eq, rawCorrector_eq_lifted D G t hm, hθ]
+          rfl
+        _ = L z := hl.symm)]
+  exact (pairLp_mem P κ D.m₀ Ξ A hΞ hAc (D.deformationEquiv t) hN D.initialNormal_ne_zero hA hAm p : L ∈ divergenceFreeSpace P κ D.m₀)
 
 end EulerPacketCylinderField

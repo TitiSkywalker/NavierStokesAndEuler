@@ -34,58 +34,56 @@ variable {P U E ι : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [Fintype ι]
 
-theorem forcing_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (T : ℝ) (Q Q₁ : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
-    (f : P → C(Icc (0 : ℝ) T,E)) (v : P → C(Icc (0 : ℝ) T,U))
+theorem forcing_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    T (Q Q₁ : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
+    f v
     (hQ : ContDiff ℝ ∞ Q) (hQ₁ : ContDiff ℝ ∞ Q₁)
     (hf : ContDiff ℝ ∞ f) (hv : ContDiff ℝ ∞ v)
-    (Rc R C₀ C₁ Cf Cv : ℝ) (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
+    Rc R C₀ C₁ Cf Cv (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
     (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hCf : 0 ≤ Cf) (hCv : 0 ≤ Cv)
     (hbQ : ∀ n x, ‖iteratedFDeriv ℝ n Q x‖ ≤ C₀*majorant Rc 0 n)
     (hbQ₁ : ∀ n x, ‖iteratedFDeriv ℝ n Q₁ x‖ ≤ C₁*majorant Rc 0 n)
-    (d : ℕ)
+    d
     (hbf : ∀ n x, block directions q f n x ≤ Cf*majorant R d n)
     (hbv : ∀ n x, block directions q v n x ≤ Cv*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     block directions q (forcing Q Q₁ f v) n x ≤
       accelerationBlockAmplitude ι q Rc C₀ C₁ Cf Cv*majorant R d n := by
-  have hAdj := contDiff_adjoint Q hQ
+  have hA := contDiff_adjoint Q hQ
   exact block_acceleration_forcing_of_tensor directions hd q
     (fun y => multiplier (adjointMap (Q y))) (fun y => multiplier (Q₁ y)) f v
-    (contDiff_multiplier (fun y => adjointMap (Q y)) hAdj)
+    (contDiff_multiplier (fun y => adjointMap (Q y)) hA)
     (contDiff_multiplier Q₁ hQ₁) hf hv Rc R C₀ C₁ Cf Cv hRc hRcR hC₀ hC₁ hCf hCv
-    (multiplier_bound (fun y => adjointMap (Q y)) hAdj Rc C₀ hRc hC₀ 0
-      (EulerContinuousPathComposition.adjoint_bound Q hQ Rc C₀ hRc hC₀ 0 hbQ))
+    (multiplier_bound (fun y => adjointMap (Q y)) hA Rc C₀ hRc hC₀ 0
+      (adjoint_bound Q hQ Rc C₀ hRc hC₀ 0 hbQ))
     (multiplier_bound Q₁ hQ₁ Rc C₁ hRc hC₁ 0 hbQ₁) d hbf hbv n x
 
 /-- The actual acceleration path has one more grade in the same fixed
 Sobolev order; there is no additional conversion of external words. -/
-theorem acceleration_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (T : ℝ) (Q Q₁ : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
-    (c : ℝ) (hc : 0 < c) (hLower : ∀ x t w, c*‖w‖^2 ≤ ‖Q x t w‖^2)
-    (v : P → C(Icc (0 : ℝ) T,U)) (f : P → C(Icc (0 : ℝ) T,E))
+theorem acceleration_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    T (Q Q₁ : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
+    c hc (hLower : ∀ x t w, c*‖w‖^2 ≤ ‖Q x t w‖^2)
+    v f
     (hQ : ContDiff ℝ ∞ Q) (hQ₁ : ContDiff ℝ ∞ Q₁)
     (hv : ContDiff ℝ ∞ v) (hf : ContDiff ℝ ∞ f)
-    (Rc R C₀ C₁ Cf Cv : ℝ) (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
+    Rc R C₀ C₁ Cf Cv (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
     (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hCf : 0 ≤ Cf) (hCv : 0 ≤ Cv)
     (hR : 2*gramBlockCost ι q c Rc C₀ (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf Cv)*
       (sobolevCoefficientRadius ι Rc+1) ≤ R)
     (hbQ : ∀ n x, ‖iteratedFDeriv ℝ n Q x‖ ≤ C₀*majorant Rc 0 n)
     (hbQ₁ : ∀ n x, ‖iteratedFDeriv ℝ n Q₁ x‖ ≤ C₁*majorant Rc 0 n)
-    (d : ℕ)
+    d
     (hbf : ∀ n x, block directions q f n x ≤ Cf*majorant R d n)
     (hbv : ∀ n x, block directions q v n x ≤ Cv*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     block directions q
       (fun y => accelerationPath T (Q y) (Q₁ y) c hc (hLower y) (v y) (f y)) n x ≤
-      majorant R (d+1) n := by
-  have hs := EulerContinuousGramSobolev.solution_block_gevrey directions hd q T Q c hc hLower
-    hQ Rc C₀ hRc hC₀ hbQ (forcing Q Q₁ f v) (forcing_contDiff Q Q₁ f v hQ hQ₁ hf hv)
-    (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf Cv) R
-    (accelerationBlockAmplitude_nonneg q Rc C₀ C₁ Cf Cv hRc hC₀ hC₁ hCf hCv) hR d
-    (forcing_block_bound directions hd q T Q Q₁ f v hQ hQ₁ hf hv
-      Rc R C₀ C₁ Cf Cv hRc hRcR hC₀ hC₁ hCf hCv hbQ hbQ₁ d hbf hbv) n x
-  exact (congrArg (fun g : P → C(Icc (0 : ℝ) T,U) => block directions q g n x)
-    (acceleration_eq_solve T Q Q₁ c hc hLower v f)).trans_le hs
+      majorant R (d+1) n := (congrArg (fun g : P → C(Icc (0 : ℝ) T,U) => block directions q g n x)
+    (acceleration_eq_solve T Q Q₁ c hc hLower v f)).trans_le (EulerContinuousGramSobolev.solution_block_gevrey directions hd q T Q c hc hLower
+        hQ Rc C₀ hRc hC₀ hbQ (forcing Q Q₁ f v) (forcing_contDiff Q Q₁ f v hQ hQ₁ hf hv)
+        (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf Cv) R
+        (accelerationBlockAmplitude_nonneg q Rc C₀ C₁ Cf Cv hRc hC₀ hC₁ hCf hCv) hR d
+        (forcing_block_bound directions hd q T Q Q₁ f v hQ hQ₁ hf hv
+          Rc R C₀ C₁ Cf Cv hRc hRcR hC₀ hC₁ hCf hCv hbQ hbQ₁ d hbf hbv) n x)
 
 end EulerContinuousAccelerationSobolev

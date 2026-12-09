@@ -46,7 +46,7 @@ The zero neighborhood may depend on the point and on the stage. -/
 def AxisZeroOn (Ω : Set SpaceTime) (f : VelocityField) : Prop :=
   ∀ w ∈ Ω, PhysicalGraphBounds.radialProjection w = 0 → f =ᶠ[𝓝 w] fun _ => 0
 
-theorem AxisZeroOn.add {Ω : Set SpaceTime} {f g : VelocityField}
+theorem AxisZeroOn.add {Ω} {f g}
     (hf : AxisZeroOn Ω f) (hg : AxisZeroOn Ω g) :
     AxisZeroOn Ω (fun w => f w + g w) := by
   intro w hw ha
@@ -55,7 +55,7 @@ theorem AxisZeroOn.add {Ω : Set SpaceTime} {f g : VelocityField}
 
 /-- The original concrete potential-stage data supplies the new hypothesis
 directly.  No regularity assertion about its copy representation is added. -/
-theorem potentialStage_axisZeroOn {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+theorem potentialStage_axisZeroOn {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2)
     (p : MixedAxisPreservation.PotentialStage h (MixedAxisPreservation.localDomain h qbig)) :
     AxisZeroOn (MixedAxisPreservation.localDomain h qbig) p.field := by
   intro w hw ha
@@ -63,7 +63,7 @@ theorem potentialStage_axisZeroOn {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     hw hw.1 ha
 
 /-- Literal supported mean-stream potentials satisfy the same local property. -/
-theorem angularSupport_axisZeroOn {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+theorem angularSupport_axisZeroOn {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2)
     (p : MixedAxisPreservation.AngularSupport (MixedAxisPreservation.localDomain h qbig)) :
     AxisZeroOn (MixedAxisPreservation.localDomain h qbig) p.field := by
   intro w hw ha
@@ -75,31 +75,6 @@ noncomputable def initializedSeries (base initial : VelocityField)
     (stages : ℕ → VelocityField) : ℕ → VelocityField
   | 0 => fun w => base w + initial w
   | j + 1 => stages j
-
-/-- Local finiteness intersects only finitely many stage-dependent zero
-neighborhoods.  On the zeroth cutoff plateau the actual potential sum has
-the base germ, including the finite initialization. -/
-theorem potentialSum_eq_base_germ {scales : ℕ → ℝ} (hs : Tendsto scales atTop atTop)
-    {q : SpaceTime → ℝ} {base initial : VelocityField} {stages : ℕ → VelocityField}
-    {w : SpaceTime} (hq : ContinuousAt q w) (hpos : 0 < q w)
-    (hInitial : initial =ᶠ[𝓝 w] fun _ => 0)
-    (hStages : ∀ j, stages j =ᶠ[𝓝 w] fun _ => 0)
-    (hsmall : |scales 0 * q w| < 1 / 2) :
-    SolenoidalDiagonal.potentialSum scales q (initializedSeries base initial stages)
-      =ᶠ[𝓝 w] base := by
-  have hz : ∀ j : ℕ, j ≠ 0 →
-      initializedSeries base initial stages j =ᶠ[𝓝 w] fun _ => 0 := by
-    intro j hj
-    cases j with
-    | zero => exact (hj rfl).elim
-    | succ j => exact hStages j
-  have hsum := AxisPreservation.potentialSum_eq_first_near hs hq hpos hz
-  have hc := (SmoothCutoffs.scaledCutoff_eventually_one hsmall).comp_tendsto hq
-  apply hsum.trans
-  filter_upwards [hc, hInitial] with y hy hi
-  change SmoothCutoffs.scaledCutoff (scales 0) (q y) = 1 at hy
-  change SmoothCutoffs.scaledCutoff (scales 0) (q y) • (base y + initial y) = base y
-  rw [hy, one_smul, hi, add_zero]
 
 section ActualBase
 
@@ -113,13 +88,13 @@ noncomputable def potentialStages (upper : ℝ) (bandFloor : ℕ)
 
 /-- The actual mixed diagonal agrees at the origin with the constructed slow
 base for all sufficiently late times.  Its blow-up is not an input. -/
-theorem origin_eventually_base (upper : ℝ) (bandFloor : ℕ) {qbig : ℝ}
-    (hqbig : 0 < qbig) (initial : VelocityField) (stages : ℕ → VelocityField)
+theorem origin_eventually_base upper bandFloor {qbig}
+    (hqbig : 0 < qbig) initial stages
     (D : ℕ → DirectAngularDiagonal.AngularData (LocalAngularDiagonal.localSlowDomain F.data.h qbig))
     (hInitial : AxisZeroOn (MixedAxisPreservation.localDomain F.data.h qbig) initial)
     (hStages : ∀ j, AxisZeroOn (MixedAxisPreservation.localDomain F.data.h qbig) (stages j))
-    {scales : ℕ → ℝ} (hs : Tendsto scales atTop atTop) :
-    (fun t : ℝ => MixedPeriodicAssembly.velocity
+    {scales} (hs : Tendsto scales atTop atTop) :
+    (fun t => MixedPeriodicAssembly.velocity
       (SolenoidalDiagonal.potentialSum scales (PhysicalWaveSum.physicalQ F.data.h)
         (potentialStages H v upper bandFloor initial stages))
       (SolenoidalDiagonal.potentialSum scales (PhysicalWaveSum.physicalQ F.data.h)
@@ -127,19 +102,13 @@ theorem origin_eventually_base (upper : ℝ) (bandFloor : ℕ) {qbig : ℝ}
       (fun t => FinalSlowBase.velocity H v upper bandFloor (t, 0)) := by
   have hl := ((tendsto_const_nhds.mul
     (AxisPreservation.physicalQ_origin_tendsto F.data.h_pos F.data.h_lt_half)).abs :
-    Tendsto (fun t : ℝ => |scales 0 * PhysicalWaveSum.physicalQ F.data.h (t, 0)|)
+    Tendsto (fun t => |scales 0 * PhysicalWaveSum.physicalQ F.data.h (t, 0)|)
       (𝓝[<] 1) (𝓝 |scales 0 * 0|))
   simp only [mul_zero, abs_zero] at hl
-  have hsmall := hl.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 2 by norm_num))
+  have hA := hl.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 2 by norm_num))
   filter_upwards [MixedAxisPreservation.origin_eventually_localDomain
-    F.data.h_pos F.data.h_lt_half hqbig, hsmall] with t ht hst
+    F.data.h_pos F.data.h_lt_half hqbig, hA] with t ht hst
   have ha := MixedAxisPreservation.radialProjection_origin t
-  have hsum := potentialSum_eq_base_germ
-    (base := TailGaugePotential.finalPotential H v upper bandFloor) hs
-    (PhysicalWaveSum.physicalQ_smoothAt F.data.h_pos F.data.h_lt_half ht.1).continuousAt
-    (PhysicalWaveSum.physicalQ_pos F.data.h_pos F.data.h_lt_half ht.1)
-    (hInitial (t, 0) ht ha) (fun j => hStages j (t, 0) ht ha) hst
-  have hc := (SolenoidalDiagonal.spatialCurl_eventuallyEq hsum).self_of_nhds
   have hd : SolenoidalDiagonal.potentialSum scales (PhysicalWaveSum.physicalQ F.data.h)
       (LocalAngularDiagonal.rawSeries D) (t, 0) = 0 :=
     DirectAngularDiagonal.angularSum_axis scales (PhysicalWaveSum.physicalQ F.data.h)
@@ -148,15 +117,35 @@ theorem origin_eventually_base (upper : ℝ) (bandFloor : ℕ) {qbig : ℝ}
     (PhysicalWaveSum.physicalQ F.data.h)
     (initializedSeries (TailGaugePotential.finalPotential H v upper bandFloor) initial stages))
       (t, 0) + _ = _
-  rw [hc, hd, add_zero, TailGaugePotential.finalPotential_sameCurl H v upper bandFloor ht.1]
+  rw [((SolenoidalDiagonal.spatialCurl_eventuallyEq ((fun {scales : ℕ → ℝ} (hs : Tendsto scales atTop atTop)
+        {q : SpaceTime → ℝ} {base initial : VelocityField} {stages : ℕ → VelocityField}
+        {w : SpaceTime} (hq : ContinuousAt q w) (hB : 0 < q w)
+        (hInitial : initial =ᶠ[𝓝 w] fun _ => 0)
+        (hStages : ∀ j, stages j =ᶠ[𝓝 w] fun _ => 0)
+        (hA : |scales 0 * q w| < 1 / 2) ↦ show SolenoidalDiagonal.potentialSum scales q (initializedSeries base initial stages)
+          =ᶠ[𝓝 w] base by
+        apply (AxisPreservation.potentialSum_eq_first_near hs hq hB (show ∀ j, j ≠ 0 →
+            initializedSeries base initial stages j =ᶠ[𝓝 w] fun _ => 0 by
+            intro j hj
+            cases j with
+            | zero => exact (hj rfl).elim
+            | succ j => exact hStages j)).trans
+        filter_upwards [((SmoothCutoffs.scaledCutoff_eventually_one hA).comp_tendsto hq), hInitial] with y hy hi
+        change SmoothCutoffs.scaledCutoff (scales 0) (q y) = 1 at hy
+        change SmoothCutoffs.scaledCutoff (scales 0) (q y) • (base y + initial y) = base y
+        rw [hy, one_smul, hi, add_zero])
+      (base := TailGaugePotential.finalPotential H v upper bandFloor) hs
+      (PhysicalWaveSum.physicalQ_smoothAt F.data.h_pos F.data.h_lt_half ht.1).continuousAt
+      (PhysicalWaveSum.physicalQ_pos F.data.h_pos F.data.h_lt_half ht.1)
+      (hInitial (t, 0) ht ha) (hStages · (t, 0) ht ha) hst)).self_of_nhds), hd, add_zero, TailGaugePotential.finalPotential_sameCurl H v upper bandFloor ht.1]
 
-theorem origin_blowup (upper : ℝ) (bandFloor : ℕ) {qbig : ℝ}
-    (hqbig : 0 < qbig) (initial : VelocityField) (stages : ℕ → VelocityField)
+theorem origin_blowup upper bandFloor {qbig}
+    (hqbig : 0 < qbig) initial stages
     (D : ℕ → DirectAngularDiagonal.AngularData (LocalAngularDiagonal.localSlowDomain F.data.h qbig))
     (hInitial : AxisZeroOn (MixedAxisPreservation.localDomain F.data.h qbig) initial)
     (hStages : ∀ j, AxisZeroOn (MixedAxisPreservation.localDomain F.data.h qbig) (stages j))
-    {scales : ℕ → ℝ} (hs : Tendsto scales atTop atTop) :
-    Tendsto (fun t : ℝ => ‖MixedPeriodicAssembly.velocity
+    {scales} (hs : Tendsto scales atTop atTop) :
+    Tendsto (fun t => ‖MixedPeriodicAssembly.velocity
       (SolenoidalDiagonal.potentialSum scales (PhysicalWaveSum.physicalQ F.data.h)
         (potentialStages H v upper bandFloor initial stages))
       (SolenoidalDiagonal.potentialSum scales (PhysicalWaveSum.physicalQ F.data.h)
@@ -168,11 +157,11 @@ theorem origin_blowup (upper : ℝ) (bandFloor : ℕ) {qbig : ℝ}
 /-- This has the original finite-stage obligations, with arbitrary physical
 potential increments and their primitive local axis zero germs.  It returns
 the same selected schedule, exact mixed fields and full force consequences. -/
-theorem exists_candidate_witness_of_finite_stages (upper : ℝ) (bandFloor : ℕ)
-    {qbig C : ℝ} (hqbig : 0 < qbig)
-    (initial : VelocityField) (stages : ℕ → VelocityField)
+theorem exists_candidate_witness_of_finite_stages upper bandFloor
+    {qbig C} (hqbig : 0 < qbig)
+    initial stages
     (D : ℕ → DirectAngularDiagonal.AngularData (LocalAngularDiagonal.localSlowDomain F.data.h qbig))
-    (pInitial : PressureField) (pStages : ℕ → PressureField)
+    pInitial pStages
     (E : StageEstimates F.data.h qbig
       (potentialStages H v upper bandFloor initial stages) (LocalAngularDiagonal.rawSeries D)
       (pressureStages H v upper bandFloor pInitial pStages))
@@ -196,7 +185,7 @@ theorem exists_candidate_witness_of_finite_stages (upper : ℝ) (bandFloor : ℕ
     let A := potentialStages H v upper bandFloor initial stages
     let B := LocalAngularDiagonal.rawSeries D
     let P := pressureStages H v upper bandFloor pInitial pStages
-    ∃ a : ℕ → ℕ, MixedCandidateWitness.SelectedSchedule F.data.h qbig A B P a ∧
+    ∃ a, MixedCandidateWitness.SelectedSchedule F.data.h qbig A B P a ∧
       let ASum := SolenoidalDiagonal.potentialSum (fun j => (a j : ℝ))
         (PhysicalWaveSum.physicalQ F.data.h) A
       let BSum := SolenoidalDiagonal.potentialSum (fun j => (a j : ℝ))
@@ -206,7 +195,7 @@ theorem exists_candidate_witness_of_finite_stages (upper : ℝ) (bandFloor : ℕ
       ∃ (ea : JointResidualLimits.AwayExtensions ASum)
         (eb : JointResidualLimits.AwayExtensions BSum)
         (ep : JointResidualLimits.AwayExtensions PSum),
-      ∃ forcing : VelocityField,
+      ∃ forcing,
         CandidateProperties
           (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
           (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
@@ -217,65 +206,53 @@ theorem exists_candidate_witness_of_finite_stages (upper : ℝ) (bandFloor : ℕ
         Tendsto (fun t => PeriodicSobolev.derivativeH3Norm (fun x =>
           TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum) (t, x)))
           (𝓝[<] (1 : ℝ)) atTop ∧
-        (∀ m : ℕ, ∀ K : ℝ, 0 ≤ K → ∃ C : ℝ, 0 < C ∧
-          ∀ t : ℝ, 0 ≤ t → ∀ x : Space, ∀ directions : Fin m → Fin 4, ∀ j : Fin 3,
+        (∀ m, ∀ K : ℝ, 0 ≤ K → ∃ C : ℝ, 0 < C ∧
+          ∀ t : ℝ, 0 ≤ t → ∀ x, ∀ directions : Fin m → Fin 4, ∀ j,
             |(iteratedFDeriv ℝ m forcing (t, x)
               (fun i => CompactForceDecay.spacetimeCoordinate (directions i))) j| ≤
                 C * (1 + t) ^ (-K)) ∧
-        (∀ n : ℕ, ∀ x : Space, iteratedFDeriv ℝ n forcing (1, x) =
+        (∀ n, ∀ x, iteratedFDeriv ℝ n forcing (1, x) =
           MixedPeriodicAssembly.boundaryLimits ASum BSum PSum ea eb ep x n) := by
   let A := potentialStages H v upper bandFloor initial stages
   let B := LocalAngularDiagonal.rawSeries D
   let P := pressureStages H v upper bandFloor pInitial pStages
-  obtain ⟨a, hal, hap, had, ham, hat, hgap, hs, hz⟩ :=
+  obtain ⟨a, hal, hap, had, ham, hat, hB, hs, hz⟩ :=
     E.exists_schedule F.data.h_pos F.data.h_lt_half hqbig 1
   let ar : ℕ → ℝ := fun j => (a j : ℝ)
-  have ha0 : 0 < ar 0 := by
-    dsimp [ar]
-    exact_mod_cast hap 0
-  have hamin (j : ℕ) : ar 0 ≤ ar j := by
+  have ha0 : 0 < ar 0 := by aesop
+  have hA (j : ℕ) : ar 0 ≤ ar j := by
     dsimp [ar]
     exact_mod_cast ham.monotone (Nat.zero_le j)
-  have hA0 : ∀ x : Space, x ≠ 0 → x 2 = 0 → Nonempty (OneSidedExtension (A 0) x) := by
-    intro x hx hxz
-    exact MixedDiagonalExtensions.initial_add_extension F.data.h_pos F.data.h_lt_half hqbig
-      hInitial hx hxz (Classical.choice (TailGaugePotential.finalPotential_awayExtensions H v upper bandFloor x hx))
-  have hP0 : ∀ x : Space, x ≠ 0 → x 2 = 0 → Nonempty (OneSidedExtension (P 0) x) := by
-    intro x hx hxz
-    have h := MixedDiagonalExtensions.initial_add_extension F.data.h_pos F.data.h_lt_half hqbig
-      hpInitial hx hxz (Classical.choice ((SlowBaseEndpoint.final_fields_awayExtensions H v upper bandFloor).2 x hx))
-    simp only [P]
-    exact h
-  have hB0 : ∀ x : Space, x ≠ 0 → x 2 = 0 → Nonempty (OneSidedExtension (B 0) x) := by
-    intro x hx hxz
-    exact MixedDiagonalExtensions.extension_of_eventually_zero
-      ((hDirect 0).eventually_zero F.data.h_pos F.data.h_lt_half hqbig hx hxz)
-  have hAsupport (j : ℕ) (hj : j ≠ 0) :
-      MixedDiagonalExtensions.SublevelShrinkingSupport F.data.h C qbig (A j) := by
-    cases j with
-    | zero => exact (hj rfl).elim
-    | succ j => exact hStages j
-  have hPsupport (j : ℕ) (hj : j ≠ 0) :
-      MixedDiagonalExtensions.SublevelShrinkingSupport F.data.h C qbig (P j) := by
-    cases j with
-    | zero => exact (hj rfl).elim
-    | succ j => simpa only [P, pressureStages_succ] using hpStages j
   have ea := MixedDiagonalExtensions.diagonal_awayExtensions_local
-    F.data.h_pos F.data.h_lt_half hqbig hat ha0 hamin (hgap 0) hAsupport hA0 eA
+    F.data.h_pos F.data.h_lt_half hqbig hat ha0 hA (hB 0) (fun j hj ↦ show MixedDiagonalExtensions.SublevelShrinkingSupport F.data.h C qbig (A j) by
+        cases j with
+        | zero => exact (hj rfl).elim
+        | succ j => exact hStages j) (show ∀ x, x ≠ 0 → x 2 = 0 → Nonempty (OneSidedExtension (A 0) x) by
+        intro x hx hxz
+        exact MixedDiagonalExtensions.initial_add_extension F.data.h_pos F.data.h_lt_half hqbig
+          hInitial hx hxz (Classical.choice (TailGaugePotential.finalPotential_awayExtensions H v upper bandFloor x hx))) eA
   have eb := MixedDiagonalExtensions.diagonal_awayExtensions_local
-    F.data.h_pos F.data.h_lt_half hqbig hat ha0 hamin (hgap 0) (fun j _ => hDirect j) hB0 eB
+    F.data.h_pos F.data.h_lt_half hqbig hat ha0 hA (hB 0) (fun j _ => hDirect j) (show ∀ x, x ≠ 0 → x 2 = 0 → Nonempty (OneSidedExtension (B 0) x) by
+        intro x hx hxz
+        exact MixedDiagonalExtensions.extension_of_eventually_zero
+          ((hDirect 0).eventually_zero F.data.h_pos F.data.h_lt_half hqbig hx hxz)) eB
   have ep := MixedDiagonalExtensions.diagonal_awayExtensions_local
-    F.data.h_pos F.data.h_lt_half hqbig hat ha0 hamin (hgap 0) hPsupport hP0 eP
-  have hcut := LocalAngularDiagonal.spatialCut_angularSum_divergence
-    F.data.h_pos F.data.h_lt_half D hat ha0 hamin (hgap 0)
-  have haxis := origin_blowup H v upper bandFloor hqbig initial stages D hInitialAxis hStagesAxis hat
-  refine ⟨a, ⟨hal, hap, had, ham, hat, hgap, hs, hz⟩, ea, eb, ep, ?_⟩
+    F.data.h_pos F.data.h_lt_half hqbig hat ha0 hA (hB 0) (fun j hj ↦ show MixedDiagonalExtensions.SublevelShrinkingSupport F.data.h C qbig (P j) by
+        cases j with
+        | zero => exact (hj rfl).elim
+        | succ j => simpa [P, pressureStages_succ] using hpStages j) (show ∀ x, x ≠ 0 → x 2 = 0 → Nonempty (OneSidedExtension (P 0) x) by
+        intro x hx hxz
+        simp [P]
+        exact (MixedDiagonalExtensions.initial_add_extension F.data.h_pos F.data.h_lt_half hqbig
+            hpInitial hx hxz (Classical.choice ((SlowBaseEndpoint.final_fields_awayExtensions H v upper bandFloor).2 x hx)))) eP
+  refine ⟨a, ⟨hal, hap, had, ham, hat, hB, hs, hz⟩, ea, eb, ep, ?_⟩
   exact CandidateConsequences.mixed_exists_force_with_consequences
     (A := SolenoidalDiagonal.potentialSum ar (PhysicalWaveSum.physicalQ F.data.h) A)
     (v := SolenoidalDiagonal.potentialSum ar (PhysicalWaveSum.physicalQ F.data.h) B)
     (p := SolenoidalDiagonal.potentialSum ar (PhysicalWaveSum.physicalQ F.data.h) P)
     (hs.potential.mono (fun _ hx => hx.1)) (hs.direct.mono (fun _ hx => hx.1))
-    (hs.pressure.mono (fun _ hx => hx.1)) hcut hz ea eb ep haxis
+    (hs.pressure.mono (fun _ hx => hx.1)) (LocalAngularDiagonal.spatialCut_angularSum_divergence
+        F.data.h_pos F.data.h_lt_half D hat ha0 hA (hB 0)) hz ea eb ep (origin_blowup H v upper bandFloor hqbig initial stages D hInitialAxis hStagesAxis hat)
 
 end ActualBase
 

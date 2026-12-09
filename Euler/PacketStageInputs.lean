@@ -23,6 +23,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open Metric
 
 @[expose] public section
 
@@ -35,15 +36,11 @@ namespace EulerParentPacketFrames.GeometryForwardInput
 
 open Real EulerParentInitializedRadius EulerMeanHarmonic
 
-theorem parameterSize_one {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
-    [CompleteSpace U] (I : GeometryForwardInput U) : 1 ≤ I.parameterSize := by
-  have hL : 0 ≤ I.low.L :=
-    (mul_nonneg boundaryLocalizationC1_nonneg I.low.Bc_nonneg).trans I.low.L_lower
-  have hb := parameterSize_bounds I.label.K 0 I.parent.T⁻¹
-    (560*I.frame.horizon^10/I.frame.epsilon) I.low.L I.geometry.δ ‖I.geometry.initialCoordinate‖
-    (zero_le_one.trans I.label.K_one) le_rfl (inv_nonneg.mpr I.parent.T_pos.le)
-    I.geometry.growth_constant_pos.le hL I.delta_pos (norm_nonneg _)
-  exact hb.1.trans (le_add_of_nonneg_right I.geometry.child_nonneg)
+theorem parameterSize_one {U} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
+    [CompleteSpace U] (I : GeometryForwardInput U) : 1 ≤ I.parameterSize := (parameterSize_bounds I.label.K 0 I.parent.T⁻¹
+      (560*I.frame.horizon^10/I.frame.epsilon) I.low.L I.geometry.δ ‖I.geometry.initialCoordinate‖
+      (zero_le_one.trans I.label.K_one) le_rfl (inv_nonneg.2 I.parent.T_pos.le)
+      I.geometry.growth_constant_pos.le ((mul_nonneg boundaryLocalizationC1_nonneg I.low.Bc_nonneg).trans I.low.L_lower : 0 ≤ I.low.L) I.delta_pos (norm_nonneg _)).1.trans (le_add_of_nonneg_right I.geometry.child_nonneg)
 
 end EulerParentPacketFrames.GeometryForwardInput
 
@@ -76,11 +73,11 @@ def joinedInput : EulerPacketInitial.Input (referencePlane (P.joinedNormal hn)) 
   frame := P.joinedFrame hn
   geometry := P.joinedGuards hn hq hB
   halfBall := by rw [P.joinedGuards_radius]; norm_num
-  neighborhood := Metric.ball 0 (1/2 : ℝ)
-  neighborhood_measurable := Metric.isOpen_ball.measurableSet
-  neighborhood_open := Metric.isOpen_ball
+  neighborhood := ball 0 (1/2 : ℝ)
+  neighborhood_measurable := isOpen_ball.measurableSet
+  neighborhood_open := isOpen_ball
   support_subset := subset_halfBall
-  neighborhood_bound := fun x hx => le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hx)
+  neighborhood_bound := fun x hx => le_of_lt (by simpa [mem_ball,dist_zero_right] using hx)
   terminal := (P.joinedGuards hn hq hB).terminal
   cutoff_support := subset_rfl
   delta_pos := by rw [P.joinedGuards_delta]; exact S.spike_pos n
@@ -140,11 +137,11 @@ def forwardInput : GeometryForwardInput (referencePlane P.forwardNormal) where
   frame := P.forwardFrame
   geometry := P.forwardGuards hq hB
   halfBall := by rw [P.forwardGuards_radius]; norm_num
-  neighborhood := Metric.ball 0 (1/2 : ℝ)
-  neighborhood_measurable := Metric.isOpen_ball.measurableSet
-  neighborhood_open := Metric.isOpen_ball
+  neighborhood := ball 0 (1/2 : ℝ)
+  neighborhood_measurable := isOpen_ball.measurableSet
+  neighborhood_open := isOpen_ball
   support_subset := subset_halfBall
-  neighborhood_bound := fun x hx => le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hx)
+  neighborhood_bound := fun x hx => le_of_lt (by simpa [mem_ball,dist_zero_right] using hx)
   cutoff_support := subset_rfl
   delta_pos := by rw [P.forwardGuards_delta]; exact S.spike_pos 0
   delta_le_one := by rw [P.forwardGuards_delta]; exact S.spike_one 0

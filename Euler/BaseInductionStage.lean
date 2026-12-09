@@ -78,13 +78,11 @@ def firstStage : Stage S 0 := by
   · change baseHorizon S.J S.X=0+2*timeWidth S.J S.X 0
     rw [zero_add,baseHorizon_eq_timeWidth S.J S.x_pos]
   · intro t x
-    have h := (F.physical_bounds S.first.spike_one S.first.shear_pos.le t x).1
     dsimp only [FirstScaleGuards.state, previousShear]
-    exact h.trans hbounds.1
+    exact ((F.physical_bounds S.first.spike_one S.first.shear_pos.le t x).1).trans hbounds.1
   · intro t x
-    have h := (F.physical_bounds S.first.spike_one S.first.shear_pos.le t x).2
     dsimp only [FirstScaleGuards.state, previousShear, olderShear]
-    simpa only [mul_one] using h.trans hbounds.2
+    simpa only [mul_one] using ((F.physical_bounds S.first.spike_one S.first.shear_pos.le t x).2).trans hbounds.2
   · rw [hlow.1]
     simp only [sum_range_zero,add_zero,le_refl]
   · rw [hlow.2.1]
@@ -93,11 +91,7 @@ def firstStage : Stage S 0 := by
     simp only [sum_range_zero,add_zero,le_refl]
   · change P.G ≤ frameConstant*(1+1)
     rw [show P.G=1+initialCoefficientCost from hcost.1]
-    have hf := EulerPacketFirstLowBounds.firstRatio_pos
-    have hm := gradient_properties.2.1
-    have hc := frame_properties.2.1
-    have h0 := frame_properties.1
-    linarith only [hf,hm,hc,h0]
+    linarith only [(EulerPacketFirstLowBounds.firstRatio_pos),(gradient_properties.2.1),(frame_properties.2.1),(frame_properties.1)]
   · exact le_of_eq hcost.2
   · change |P.a-1| ≤ 2*∑ i ∈ range 0, renewalCost S.J S.D 4 c frameConstant S.X i
     rw [show P.a=1 from hparam.1]

@@ -44,9 +44,9 @@ def mixedEnergy (f : Space → Space) : ℝ :=
 /-- Every ordered coordinate derivative of order at most three is included. -/
 def derivativeH3Energy (f : Space → Space) : ℝ :=
   mixedEnergy f +
-    (∑ i : Fin 3, ∑ j : Fin 3,
+    (∑ i, ∑ j,
       squareEnergy (spatialPartial i (spatialPartial j f))) +
-    (∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
+    (∑ i, ∑ j, ∑ k,
       squareEnergy (spatialPartial i (spatialPartial j (spatialPartial k f))))
 
 def derivativeH3Norm (f : Space → Space) : ℝ := Real.sqrt (derivativeH3Energy f)

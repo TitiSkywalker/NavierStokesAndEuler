@@ -51,16 +51,16 @@ noncomputable def band (h : ℝ) (n : ℕ) : Set SpaceTime :=
   {w | w ∈ preterminal ∧ ChartScales.Q n / 2 < physicalQ h w ∧
     physicalQ h w < 2 * ChartScales.Q n}
 
-theorem mem_band_iff {h : ℝ} {n : ℕ} {w : SpaceTime} :
+theorem mem_band_iff {h} {n} {w} :
     w ∈ band h n ↔ w ∈ preterminal ∧
       physicalQ h w / ChartScales.Q n ∈ Ioo (1 / 2 : ℝ) 2 := by
   have hQ := ChartScales.Q_pos n
   simp only [band, mem_Ioo, lt_div_iff₀ hQ, div_lt_iff₀ hQ]
   constructor <;> rintro ⟨ht, hl, hr⟩ <;> refine ⟨ht, ?_, hr⟩ <;> linarith
 
-theorem band_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (n : ℕ) :
+theorem band_open {h} (hh : 0 < h) (hh1 : h < 1 / 2) n :
     IsOpen (band h n) := by
-  apply isOpen_iff_mem_nhds.mpr
+  apply isOpen_iff_mem_nhds.2
   intro w hw
   have hc := (physicalQ_smoothAt hh hh1 hw.1).continuousAt
   exact inter_mem (preterminal_open.mem_nhds hw.1)
@@ -68,9 +68,9 @@ theorem band_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (n : ℕ) :
       (hc (isOpen_Iio.mem_nhds hw.2.2)))
 
 /-- The selected band has the stronger comparison `q ≤ Q_n < 2q`. -/
-theorem exists_band {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (N : ℕ)
-    {w : SpaceTime} (ht : w ∈ preterminal) (hq : physicalQ h w ≤ ChartScales.Q N) :
-    ∃ n : ℕ, N ≤ n ∧ w ∈ band h n ∧ physicalQ h w ≤ ChartScales.Q n := by
+theorem exists_band {h} (hh : 0 < h) (hh1 : h < 1 / 2) N
+    {w} (ht : w ∈ preterminal) (hq : physicalQ h w ≤ ChartScales.Q N) :
+    ∃ n, N ≤ n ∧ w ∈ band h n ∧ physicalQ h w ≤ ChartScales.Q n := by
   obtain ⟨n, hn, hlo, hhi⟩ := PhysicalMeanJetBounds.exists_comparable_band N
     (physicalQ_pos hh hh1 ht) hq
   refine ⟨n, hn, ⟨ht, ?_, ?_⟩, hlo⟩
@@ -82,12 +82,12 @@ abbrev Index (N : ℕ) := {n : ℕ // N ≤ n}
 
 noncomputable def charts (h : ℝ) (N : ℕ) (n : Index N) : Set SpaceTime := band h n.val
 
-theorem sublevel_covered {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (N : ℕ)
+theorem sublevel_covered {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2) N
     (hqbig : qbig ≤ ChartScales.Q N) :
     CutStageEstimates.physicalSublevel h qbig ⊆ ValidBandGluing.domain (charts h N) := by
   intro w hw
   obtain ⟨n, hn, hb, _⟩ := exists_band hh hh1 N hw.1 (hw.2.le.trans hqbig)
-  exact ValidBandGluing.mem_domain_iff.mpr ⟨⟨n, hn⟩, hb⟩
+  exact ValidBandGluing.mem_domain_iff.2 ⟨⟨n, hn⟩, hb⟩
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -98,57 +98,55 @@ noncomputable def field (h : ℝ) (N : ℕ) (f : ℕ → SpaceTime → E) : Spac
   ValidBandGluing.representative (charts h N) (fun n => f n.val)
 
 omit [NormedSpace ℝ E] in
-theorem field_eq {h : ℝ} {N n : ℕ} {f : ℕ → SpaceTime → E}
-    (hf : Compatible h N f) (hn : N ≤ n) {w : SpaceTime} (hw : w ∈ band h n) :
+theorem field_eq {h} {N n} {f : ℕ → SpaceTime → E}
+    (hf : Compatible h N f) (hn : N ≤ n) {w} (hw : w ∈ band h n) :
     field h N f w = f n w :=
   ValidBandGluing.representative_eq_of_mem hf (i := ⟨n, hn⟩) hw
 
 omit [NormedSpace ℝ E] in
-theorem field_germ {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {N n : ℕ} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
-    (hn : N ≤ n) {w : SpaceTime} (hw : w ∈ band h n) :
+theorem field_germ {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {N n} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
+    (hn : N ≤ n) {w} (hw : w ∈ band h n) :
     field h N f =ᶠ[𝓝 w] f n :=
   ValidBandGluing.representative_germ (fun n : Index N => band_open hh hh1 n.val)
     hf (i := ⟨n, hn⟩) hw
 
-theorem field_smooth {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {N : ℕ} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
+theorem field_smooth {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {N} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
     (hqbig : qbig ≤ ChartScales.Q N)
     (hs : ∀ n, N ≤ n → ContDiffOn ℝ ∞ (f n) (band h n)) :
     ContDiffOn ℝ ∞ (field h N f) (CutStageEstimates.physicalSublevel h qbig) :=
   (ValidBandGluing.representative_contDiffOn (fun n : Index N => band_open hh hh1 n.val)
-    hf (fun n : Index N => hs n.val n.property)).mono (sublevel_covered hh hh1 N hqbig)
-
-theorem field_jet_eq {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {N n : ℕ} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
-    (hn : N ≤ n) {w : SpaceTime} (hw : w ∈ band h n) (m : ℕ) :
-    iteratedFDeriv ℝ m (field h N f) w = iteratedFDeriv ℝ m (f n) w :=
-  ValidBandGluing.representative_iteratedFDeriv_eq
-    (fun n : Index N => band_open hh hh1 n.val) hf (i := ⟨n, hn⟩) hw m
+    hf (fun n => hs n.val n.property)).mono (sublevel_covered hh hh1 N hqbig)
 
 /-- Pointwise transfer keeps any additional hypotheses on the physical
 point available to the caller, such as a fixed time bound. -/
-theorem field_jet_bound_at {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {N : ℕ} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
-    {w : SpaceTime} (ht : w ∈ preterminal) (hq : physicalQ h w ≤ ChartScales.Q N)
-    (m : ℕ) {B : ℝ}
+theorem field_jet_bound_at {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {N} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
+    {w} (ht : w ∈ preterminal) (hq : physicalQ h w ≤ ChartScales.Q N)
+    m {B}
     (hb : ∀ n, N ≤ n → w ∈ band h n → physicalQ h w ≤ ChartScales.Q n →
       ‖iteratedFDeriv ℝ m (f n) w‖ ≤ B) :
     ‖iteratedFDeriv ℝ m (field h N f) w‖ ≤ B := by
-  obtain ⟨n, hn, hband, hcomp⟩ := exists_band hh hh1 N ht hq
-  rw [field_jet_eq hh hh1 hf hn hband m]
-  exact hb n hn hband hcomp
+  obtain ⟨n, hn, hA, hB⟩ := exists_band hh hh1 N ht hq
+  have field_jet_eq {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+      {N n : ℕ} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
+      (hn : N ≤ n) {w : SpaceTime} (hw : w ∈ band h n) (m : ℕ) :
+      iteratedFDeriv ℝ m (field h N f) w = iteratedFDeriv ℝ m (f n) w := ValidBandGluing.representative_iteratedFDeriv_eq
+      (fun n : Index N => band_open hh hh1 n.val) hf (i := ⟨n, hn⟩) hw m
+  rw [field_jet_eq hh hh1 hf hn hA m]
+  exact hb n hn hA hB
 
 omit [NormedSpace ℝ E] in
 /-- A local support proof in any valid chart supplies the actual zero
 germ of the representative, including at the physical axis. -/
-theorem field_zero_germ {h qbig : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {N : ℕ} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
-    (hqbig : qbig ≤ ChartScales.Q N) {w : SpaceTime}
+theorem field_zero_germ {h qbig} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {N} {f : ℕ → SpaceTime → E} (hf : Compatible h N f)
+    (hqbig : qbig ≤ ChartScales.Q N) {w}
     (hw : w ∈ CutStageEstimates.physicalSublevel h qbig)
     (hz : ∀ n, N ≤ n → w ∈ band h n → f n =ᶠ[𝓝 w] fun _ => 0) :
     field h N f =ᶠ[𝓝 w] fun _ => 0 := by
-  obtain ⟨n, hn, hband, _⟩ := exists_band hh hh1 N hw.1 (hw.2.le.trans hqbig)
-  exact (field_germ hh hh1 hf hn hband).trans (hz n hn hband)
+  obtain ⟨n, hn, hA, _⟩ := exists_band hh hh1 N hw.1 (hw.2.le.trans hqbig)
+  exact (field_germ hh hh1 hf hn hA).trans (hz n hn hA)
 
 end NavierStokes.ValidDyadicBandCover

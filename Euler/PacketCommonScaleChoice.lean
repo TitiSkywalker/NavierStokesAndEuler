@@ -37,18 +37,18 @@ open Real Filter EulerScale EulerPacketSourceScales EulerPacketSourceScaleChoice
   EulerPacketPressureScale EulerPacketGeometryLowBounds
 open scoped Topology
 
-theorem exists_common_guards {ι : Type*} [Fintype ι] (s : ι → CostSpec)
-    (D : ℕ) (hD : 1000 ≤ D) (C c K CM CMn CHn cP : ℝ)
+theorem exists_common_guards {ι} [Fintype ι] (s : ι → CostSpec)
+    D (hD : 1000 ≤ D) C c K CM CMn CHn cP
     (hC : 4 ≤ C) (hc : 0 ≤ c) (hK : 1 ≤ K)
     (hCM : 0 ≤ CM) (hCMn : 0 ≤ CMn) (hCHn : 0 ≤ CHn) :
-    ∃ J : ℕ, 3 ≤ J ∧ ∀ η : ℝ, 0 < η → ∃ X₀ δ : ℝ,
+    ∃ J, 3 ≤ J ∧ ∀ η, 0 < η → ∃ X₀ δ,
       8 ≤ X₀ ∧ 0 < δ ∧ δ ≤ η ∧ δ ≤ 1/2 ∧
-      ∀ X : ℝ, X₀ ≤ X →
+      ∀ X, X₀ ≤ X →
         ActualBounds J D C c X δ ∧
         (∀ i, SmallSeries ((s i).cost J (scaleSequence J X)) δ) ∧
         SmallSeries (badCost J C CM CMn CHn cP (scaleSequence J X)) δ ∧
-        SmallSeries (fun n => 2*CM*goodRatio*goodCost J (scaleSequence J X) n) δ ∧
-        ∀ a β : ℕ → ℝ, (∀ n, 1/2 ≤ a n) → (∀ n, a n ≤ 2) →
+        SmallSeries (2*CM*goodRatio*goodCost J (scaleSequence J X) ·) δ ∧
+        ∀ a β, (∀ n, 1/2 ≤ a n) → (∀ n, a n ≤ 2) →
           (∀ n, 1/2 ≤ β n*scaleSequence J X n^2) →
           (∀ n, β n*scaleSequence J X n^2 ≤ 2) →
           ∀ n, StageGuards J D C c X K a β n := by
@@ -56,45 +56,37 @@ theorem exists_common_guards {ι : Type*} [Fintype ι] (s : ι → CostSpec)
   let specs : Sum SourceCost ι → CostSpec
     | .inl i => sourceCostSpec C c hC1 60 i
     | .inr i => s i
-  obtain ⟨J,hJ,hchoice⟩ := literal_uniform_choice specs D C CM CMn CHn cP
+  obtain ⟨J,hJ,hE⟩ := literal_uniform_choice specs D C CM CMn CHn cP
     (zero_le_one.trans hC1) hCM hCMn hCHn
   refine ⟨J,hJ,?_⟩
   intro η hη
   let δ : ℝ := min η (min (1/2) (1/(1000000*K)))
   have hδ : 0 < δ := by dsimp [δ]; positivity
-  have hδη : δ ≤ η := min_le_left _ _
   have hδhalf : δ ≤ 1/2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hδK : 1000000*K*δ ≤ 1 := by
-    have hh : δ ≤ 1/(1000000*K) := (min_le_right _ _).trans (min_le_right _ _)
-    have hm := (le_div_iff₀ (show 0 < 1000000*K by positivity)).mp hh
-    linarith only [hm]
-  obtain ⟨Y,hY,hbounds⟩ := hchoice (δ/96) (by positivity)
-  obtain ⟨Z,hZ⟩ := eventually_atTop.mp
+  obtain ⟨Y,hY,hB⟩ := hE (δ/96) (by positivity)
+  obtain ⟨Z,hZ⟩ := eventually_atTop.1
     ((baseErrorCost_tendsto_zero J D (by omega) hD C hC1).eventually_le_const
       (by positivity : 0 < δ/2))
-  refine ⟨max Y Z,δ,hY.trans (le_max_left _ _),hδ,hδη,hδhalf,?_⟩
+  refine ⟨max Y Z,δ,hY.trans (le_max_left _ _),hδ,(min_le_left _ _ : δ ≤ η),hδhalf,?_⟩
   intro X hX
   have hXY : Y ≤ X := (le_max_left _ _).trans hX
-  have hXZ : Z ≤ X := (le_max_right _ _).trans hX
   have hX8 : 8 ≤ X := hY.trans hXY
   have hX1 : 1 ≤ X := by linarith only [hX8]
-  have hb := hbounds X hXY
-  have hx1 : ∀ n, 1 ≤ scaleSequence J X n := quadratic_growth_one_le J (by omega)
-    (scaleSequence J X) hX1 (scaleSequence_succ J X)
-  have hn : UniformBounds J C c 60 (scaleSequence J X) (δ/32) := by
-    apply uniformBounds_of_costs J hJ C c (δ/32) hC1 hc (by positivity) 60
-      (scaleSequence J X) hx1
-    intro i
-    have hi := hb.2.2.1 (Sum.inl i)
-    convert hi using 1
-    ring
+  have hb := hB X hXY
   have ha := actualBounds_of_uniform J D hJ C c X δ hC1 hc hX1 hδ.le
-    hb.1 hb.2.1 (hZ X hXZ) hn
-  have hweaken : δ/96 ≤ δ := by linarith only [hδ]
-  refine ⟨ha,fun i => (hb.2.2.1 (Sum.inr i)).weaken hweaken,
-    hb.2.2.2.1.weaken hweaken,hb.2.2.2.2.weaken hweaken,?_⟩
+    hb.1 hb.2.1 (hZ X ((le_max_right _ _).trans hX : Z ≤ X)) (show UniformBounds J C c 60 (scaleSequence J X) (δ/32) by
+        apply uniformBounds_of_costs J hJ C c (δ/32) hC1 hc (by positivity) 60
+          (scaleSequence J X) (quadratic_growth_one_le J (by omega)
+              (scaleSequence J X) hX1 (scaleSequence_succ J X) : ∀ n, 1 ≤ scaleSequence J X n)
+        intro i
+        convert (hb.2.2.1 (Sum.inl i)) using 1
+        ring)
+  have hA : δ/96 ≤ δ := by linarith only [hδ]
+  refine ⟨ha,fun i => (hb.2.2.1 (Sum.inr i)).weaken hA,
+    hb.2.2.2.1.weaken hA,hb.2.2.2.2.weaken hA,?_⟩
   intro a β ha₁ ha₂ hβ₁ hβ₂ n
-  exact stage_guards J D hJ C c X K δ hC hX8 hK hδhalf hδK ha
+  exact stage_guards J D hJ C c X K δ hC hX8 hK hδhalf (show 1000000*K*δ ≤ 1 by
+      linarith only [((le_div_iff₀ (show 0 < 1000000*K by positivity)).1 ((min_le_right _ _).trans (min_le_right _ _) : δ ≤ 1/(1000000*K)))]) ha
     a β ha₁ ha₂ hβ₁ hβ₂ n
 
 end EulerPacketCommonScaleChoice

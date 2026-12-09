@@ -49,15 +49,15 @@ def bilinearMap (k : ℕ) : CK (E := E) k →L[ℝ] CK (E := E) k →L[ℝ] CK (
 
 def debt (k : ℕ) : CK (E := E) k := ofContDiffOn D.d (D.hd.of_le (by simp))
 
-@[simp] theorem matrix_value (k : ℕ) (f : CK (E := E) k) (x : I) :
+@[simp] theorem matrix_value k f x :
     value k (D.matrix k f) x = D.B x (value k f x) :=
   coefficientOperator_value k D.B _ f x
 
-@[simp] theorem bilinearMap_value (k : ℕ) (f g : CK (E := E) k) (x : I) :
+@[simp] theorem bilinearMap_value k f g x :
     value k (D.bilinearMap k f g) x = D.A x (value k f x) (value k g x) :=
   quadraticOperator_value k D.A _ f g x
 
-@[simp] theorem debt_value (k : ℕ) (x : I) : value k (D.debt k) x = D.d x := rfl
+@[simp] theorem debt_value k x : value k (D.debt k) x = D.d x := rfl
 
 end Data
 end NavierStokes.ClosedIntervalMomentRepair

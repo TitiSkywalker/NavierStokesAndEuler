@@ -44,22 +44,18 @@ def dirichletOperator (J : V →L[ℝ] W) (H : W →L[ℝ] W) : V →L[ℝ] V :=
   ContinuousLinearMap.id ℝ V - J.adjoint.comp (H.comp J)
 
 /-- This is precisely the displacement variational form. -/
-theorem dirichletOperator_inner (J : V →L[ℝ] W) (H : W →L[ℝ] W) (u v : V) :
-    ⟪dirichletOperator J H u, v⟫_ℝ = ⟪u, v⟫_ℝ - ⟪H (J u), J v⟫_ℝ := by
-  simp only [dirichletOperator, sub_apply, id_apply, comp_apply,
-    inner_sub_left, adjoint_inner_left]
+theorem dirichletOperator_inner J (H : W →L[ℝ] W) (u v : V) :
+    ⟪dirichletOperator J H u, v⟫_ℝ = ⟪u, v⟫_ℝ - ⟪H (J u), J v⟫_ℝ := by simp [dirichletOperator, sub_apply, id_apply, comp_apply, inner_sub_left, adjoint_inner_left]
 
 /-- The primitive estimate and the one-sided potential bound prove coercivity. -/
-theorem dirichletOperator_coercive (J : V →L[ℝ] W) (H : W →L[ℝ] W)
-    (L K : ℝ) (hK : 0 ≤ K)
+theorem dirichletOperator_coercive J (H : W →L[ℝ] W)
+    L K (hK : 0 ≤ K)
     (hJ : ∀ u, ‖J u‖ ^ 2 ≤ L * ‖u‖ ^ 2)
     (hH : ∀ w, ⟪H w, w⟫_ℝ ≤ K * ‖w‖ ^ 2)
     (hsmall : K * L ≤ 1 / 2) (u : V) :
     (1 / 2 : ℝ) * ‖u‖ ^ 2 ≤ ⟪dirichletOperator J H u, u⟫_ℝ := by
   rw [dirichletOperator_inner, real_inner_self_eq_norm_sq]
-  have hj := mul_le_mul_of_nonneg_left (hJ u) hK
-  have hs := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖u‖)
-  linarith only [hH (J u), hj, hs]
+  linarith only [hH (J u), (mul_le_mul_of_nonneg_left (hJ u) hK), (mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖u‖))]
 
 /-- The actual forcing-to-derivative solution map constructed by Lax--Milgram. -/
 def dirichletSolver (J : V →L[ℝ] W) (H : W →L[ℝ] W)
@@ -75,8 +71,8 @@ open MeasureTheory Set EulerTimeLp EulerVolterraConvolution
 omit [CompleteSpace W] in
 /-- A pointwise upper bound on the given time-dependent Hessian gives the actual
 Bochner-space quadratic-form upper bound. -/
-theorem timeMultiplier_quadratic_upper (T : ℝ) (hT : 0 ≤ T)
-    (H : C(Icc (0 : ℝ) T, W →L[ℝ] W)) (K : ℝ)
+theorem timeMultiplier_quadratic_upper T hT
+    H K
     (hH : ∀ t w, ⟪H t w, w⟫_ℝ ≤ K * ‖w‖ ^ 2) (u : TimeLp T W) :
     ⟪timeMultiplier T hT H u, u⟫_ℝ ≤ K * ‖u‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def, L2.inner_def, ← integral_const_mul]

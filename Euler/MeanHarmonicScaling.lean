@@ -16,6 +16,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+open Metric
 
 @[expose] public section
 
@@ -29,43 +30,22 @@ open MeasureTheory InnerProductSpace Laplacian EulerSmoothLimit
 open scoped ContDiff
 
 theorem laplacian_comp_const_smul (f : Space → ℝ) (hf : ContDiff ℝ ∞ f)
-    (a : ℝ) (x : Space) : Δ (fun y => f (a • y)) x = a^2 * Δ f (a • x) := by
+    a x : Δ (fun y => f (a • y)) x = a^2 * Δ f (a • x) := by
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis _ (EuclideanSpace.basisFun (Fin 3) ℝ),
     laplacian_eq_iteratedFDeriv_orthonormalBasis _ (EuclideanSpace.basisFun (Fin 3) ℝ)]
   rw [iteratedFDeriv_comp_const_smul a (hf.of_le (by simp))]
-  simp only [smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp [smul_apply, smul_eq_mul, Finset.mul_sum]
 
 def halfScale (f : Space → ℝ) : Space → ℝ := fun x => f ((1/2 : ℝ) • x)
 
-theorem halfScale_smooth (f : Space → ℝ) (hf : ContDiff ℝ ∞ f) :
+theorem halfScale_smooth f (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (halfScale f) := hf.comp (contDiff_id.const_smul (1/2 : ℝ))
 
-theorem halfScale_memLp (f : Space → ℝ) (hf : ContDiff ℝ ∞ f)
+theorem halfScale_memLp f (hf : ContDiff ℝ ∞ f)
     (hLp : MemLp f 2 volume) : MemLp (halfScale f) 2 volume := by
   apply (memLp_two_iff_integrable_sq (halfScale_smooth f hf).continuous.aestronglyMeasurable).2
   exact ((memLp_two_iff_integrable_sq hLp.aestronglyMeasurable).1 hLp).comp_smul
     (R := (1/2 : ℝ)) (by norm_num)
-
-theorem halfScale_energy (f : Space → ℝ) (hf : ContDiff ℝ ∞ f)
-    (hLp : MemLp f 2 volume) :
-    lpNorm (halfScale f) 2 volume ^ 2 = 8 * lpNorm f 2 volume ^ 2 := by
-  rw [lpNorm_sq_eq_integral_sq _ (halfScale_memLp f hf hLp),
-    lpNorm_sq_eq_integral_sq _ hLp]
-  change (∫ x, f ((1/2 : ℝ) • x) ^ 2) = _
-  rw [Measure.integral_comp_smul volume (fun x => f x ^ 2) (1/2 : ℝ)]
-  norm_num [Space, smul_eq_mul]
-
-theorem halfScale_harmonic (f : Space → ℝ) (hf : ContDiff ℝ ∞ f)
-    (hharmonic : ∀ x ∈ Metric.ball 0 (1/2 : ℝ), Δ f x = 0) :
-    ∀ x ∈ Metric.ball 0 (1 : ℝ), Δ (halfScale f) x = 0 := by
-  intro x hx
-  change Δ (fun y => f ((1/2 : ℝ) • y)) x = 0
-  rw [laplacian_comp_const_smul f hf]
-  have hx' : (1/2 : ℝ) • x ∈ Metric.ball (0 : Space) (1/2 : ℝ) := by
-    simp only [Metric.mem_ball, dist_zero_right] at hx ⊢
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : 0 < (1/2 : ℝ))]
-    linarith
-  rw [hharmonic _ hx', mul_zero]
 
 def harmonicQuarterBallConstant : ℝ := 8 * harmonicInteriorConstant ^ 2
 
@@ -75,20 +55,31 @@ theorem harmonicQuarterBallConstant_nonneg : 0 ≤ harmonicQuarterBallConstant :
 
 /-- A squared pointwise bound with room for a compact mollifier near the boundary. -/
 theorem harmonic_pointwise_quarterBall_sq (f : Space → ℝ) (hf : ContDiff ℝ ∞ f)
-    (hLp : MemLp f 2 volume) (hharmonic : ∀ x ∈ Metric.ball 0 (1/2 : ℝ), Δ f x = 0)
-    (x : Space) (hx : x ∈ Metric.closedBall 0 (1/4 : ℝ)) :
+    (hLp : MemLp f 2 volume) (hharmonic : ∀ x ∈ ball 0 (1/2 : ℝ), Δ f x = 0)
+    x (hx : x ∈ closedBall 0 (1/4 : ℝ)) :
     f x ^ 2 ≤ harmonicQuarterBallConstant * lpNorm f 2 volume ^ 2 := by
-  have hx' : (2 : ℝ) • x ∈ Metric.closedBall (0 : Space) (1/2 : ℝ) := by
-    simp only [Metric.mem_closedBall, dist_zero_right] at hx ⊢
+  have hx' : (2 : ℝ) • x ∈ closedBall (0 : Space) (1/2 : ℝ) := by
+    simp only [mem_closedBall, dist_zero_right] at hx ⊢
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : 0 < (2 : ℝ))]
     linarith
   have H := harmonic_pointwise_halfBall (halfScale f) (halfScale_smooth f hf)
-    (halfScale_memLp f hf hLp) (halfScale_harmonic f hf hharmonic) ((2 : ℝ) • x) hx'
-  have heval : halfScale f ((2 : ℝ) • x) = f x := by
-    simp [halfScale, smul_smul]
-  rw [heval] at H
+    (halfScale_memLp f hf hLp) ((show ∀ x ∈ ball 0 (1 : ℝ), Δ (halfScale f) x = 0 by
+        intro x hx
+        change Δ (fun y => f ((1/2 : ℝ) • y)) x = 0
+        rw [laplacian_comp_const_smul f hf]
+        have hx' : (1/2 : ℝ) • x ∈ ball (0 : Space) (1/2 : ℝ) := by
+          simp only [mem_ball, dist_zero_right] at hx ⊢
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : 0 < (1/2 : ℝ))]
+          linarith
+        rw [hharmonic _ hx', mul_zero])) ((2 : ℝ) • x) hx'
+  rw [(show halfScale f ((2 : ℝ) • x) = f x by simp [halfScale, smul_smul])] at H
   have H2 := pow_le_pow_left₀ (abs_nonneg (f x)) H 2
-  rw [sq_abs, mul_pow, halfScale_energy f hf hLp] at H2
+  rw [sq_abs, mul_pow, (show lpNorm (halfScale f) 2 volume ^ 2 = 8 * lpNorm f 2 volume ^ 2 by
+      rw [lpNorm_sq_eq_integral_sq _ (halfScale_memLp f hf hLp),
+        lpNorm_sq_eq_integral_sq _ hLp]
+      change (∫ x, f ((1/2 : ℝ) • x) ^ 2) = _
+      rw [Measure.integral_comp_smul volume (f · ^ 2) (1/2 : ℝ)]
+      norm_num [Space, smul_eq_mul])] at H2
   unfold harmonicQuarterBallConstant
   linarith
 

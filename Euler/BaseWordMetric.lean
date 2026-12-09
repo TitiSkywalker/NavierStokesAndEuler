@@ -59,12 +59,8 @@ theorem sobolevNorm_le_baseWordMetric {s : ℕ} {f : LiftL2 period}
     (hK : ∀ u, c ^ 2 * ‖u‖ ^ 2 ≤ ⟪K u, u⟫_ℝ) :
     J.sobolevNorm ≤ (Real.sqrt (Fintype.card (BaseWord s) : ℝ) / c) * baseWordMetricNorm period K J := by
   rw [← sum_baseWordValues_norm period J]
-  have hsum := sum_norm_le_card_sqrt_familyNorm (baseWordValues period J)
-  have hmet := familyMetricNorm_lower K (baseWordValues period J) c hc.le hK
-  have hn : familyNorm (baseWordValues period J) ≤ baseWordMetricNorm period K J / c := by
-    apply (le_div_iff₀ hc).mpr
-    simpa only [baseWordMetricNorm, mul_comm] using hmet
-  have hh := mul_le_mul_of_nonneg_left hn (Real.sqrt_nonneg (Fintype.card (BaseWord s) : ℝ))
-  exact hsum.trans (hh.trans_eq (by ring))
+  exact (sum_norm_le_card_sqrt_familyNorm (baseWordValues period J)).trans ((mul_le_mul_of_nonneg_left (show familyNorm (baseWordValues period J) ≤ baseWordMetricNorm period K J / c by
+      apply (le_div_iff₀ hc).mpr
+      simpa only [baseWordMetricNorm, mul_comm] using (familyMetricNorm_lower K (baseWordValues period J) c hc.le hK)) (Real.sqrt_nonneg (Fintype.card (BaseWord s) : ℝ))).trans_eq (by ring))
 
 end EulerBaseWordMetric

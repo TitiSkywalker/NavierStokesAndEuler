@@ -60,35 +60,28 @@ theorem coveringCurl_pullback (κ : ℝ) (m : Space) (Ξ : Space → Space)
     coveringCurl κ m (coveringPullbackCovector Ξ q) z =
       curlMatrix ((fderiv ℝ Ξ z.1).adjoint.comp
         ((fderiv ℝ q z).comp (EulerGraphPullback.liftedDirection κ m))) := by
-  have hD : DifferentiableAt ℝ (fderiv ℝ Ξ) z.1 :=
-    ((hΞ.fderiv_right (m := 1) le_rfl).differentiable one_ne_zero).differentiableAt
-  have hX : HasFDerivAt (fun w : LiftTangent => fderiv ℝ Ξ w.1)
-      ((fderiv ℝ (fderiv ℝ Ξ) z.1).comp (ContinuousLinearMap.fst ℝ Space ℝ)) z :=
-    hD.hasFDerivAt.comp z hasFDerivAt_fst
   have hA : HasFDerivAt (fun w : LiftTangent => (fderiv ℝ Ξ w.1).adjoint)
       ((realAdjoint (U := Space) (E := Space)).comp
         ((fderiv ℝ (fderiv ℝ Ξ) z.1).comp (ContinuousLinearMap.fst ℝ Space ℝ))) z :=
-    (realAdjoint (U := Space) (E := Space)).hasFDerivAt.comp z hX
-  have hp := hA.clm_apply hq.hasFDerivAt
-  have hzero : curlMatrix
-      ((((realAdjoint (U := Space) (E := Space)).comp
-        ((fderiv ℝ (fderiv ℝ Ξ) z.1).comp (ContinuousLinearMap.fst ℝ Space ℝ))).flip (q z)).comp
-          (EulerGraphPullback.liftedDirection κ m)) = 0 := by
-    ext i
-    simp only [curlMatrix, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.flip_apply, EulerGraphPullback.liftedDirection_apply,
-      ContinuousLinearMap.coe_fst', realAdjoint_apply, PiLp.zero_apply]
-    change
-      ((fderiv ℝ (fderiv ℝ Ξ) z.1 (κ • EuclideanSpace.single (i + 1) 1)).adjoint (q z)) (i + 2) -
-      ((fderiv ℝ (fderiv ℝ Ξ) z.1 (κ • EuclideanSpace.single (i + 2) 1)).adjoint (q z)) (i + 1) = 0
-    rw [adjoint_apply_coordinate, adjoint_apply_coordinate]
-    simp only [map_smul, smul_apply]
-    have hs := ((hΞ.contDiffAt (x := z.1)).isSymmSndFDerivAt (n := 2) (by simp)).eq
-      (EuclideanSpace.single (i + 1) 1) (EuclideanSpace.single (i + 2) 1)
-    rw [hs, sub_self]
+    (realAdjoint (U := Space) (E := Space)).hasFDerivAt.comp z ((((hΞ.fderiv_right (m := 1) le_rfl).differentiable one_ne_zero).differentiableAt : DifferentiableAt ℝ (fderiv ℝ Ξ) z.1).hasFDerivAt.comp z hasFDerivAt_fst : HasFDerivAt (fun w : LiftTangent => fderiv ℝ Ξ w.1)
+      ((fderiv ℝ (fderiv ℝ Ξ) z.1).comp (ContinuousLinearMap.fst ℝ Space ℝ)) z)
   change curlMatrix ((fderiv ℝ (fun w : LiftTangent => (fderiv ℝ Ξ w.1).adjoint (q w)) z).comp
       (EulerGraphPullback.liftedDirection κ m)) = _
-  rw [hp.fderiv, ContinuousLinearMap.add_comp, curlMatrix_add, hzero, add_zero]
+  rw [(hA.clm_apply hq.hasFDerivAt).fderiv, ContinuousLinearMap.add_comp, curlMatrix_add, (show curlMatrix
+      ((((realAdjoint (U := Space) (E := Space)).comp
+        ((fderiv ℝ (fderiv ℝ Ξ) z.1).comp (ContinuousLinearMap.fst ℝ Space ℝ))).flip (q z)).comp
+          (EulerGraphPullback.liftedDirection κ m)) = 0 by
+      ext i
+      simp only [curlMatrix, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.flip_apply, EulerGraphPullback.liftedDirection_apply,
+        ContinuousLinearMap.coe_fst', realAdjoint_apply, PiLp.zero_apply]
+      change
+        ((fderiv ℝ (fderiv ℝ Ξ) z.1 (κ • EuclideanSpace.single (i + 1) 1)).adjoint (q z)) (i + 2) -
+        ((fderiv ℝ (fderiv ℝ Ξ) z.1 (κ • EuclideanSpace.single (i + 2) 1)).adjoint (q z)) (i + 1) = 0
+      rw [adjoint_apply_coordinate, adjoint_apply_coordinate]
+      simp only [map_smul, smul_apply]
+      rw [(((hΞ.contDiffAt (x := z.1)).isSymmSndFDerivAt (n := 2) (by simp)).eq
+          (EuclideanSpace.single (i + 1) 1) (EuclideanSpace.single (i + 2) 1)), sub_self]), add_zero]
   rfl
 
 /-- Unit determinant transforms the full slow-plus-angular curl by the inverse Jacobian. -/
@@ -120,10 +113,7 @@ def transformedLiftedCurl (κ : ℝ) (m : Space)
 theorem localFieldLift_pullbackCovector (Ξ : Space → Space)
     (Q : LiftDomain period → Space) (x : LiftDomain period) :
     localFieldLift period (liftedPullbackCovector period Ξ Q) x =
-      coveringPullbackCovector (fun y => Ξ (x.1 + y)) (localFieldLift period Q x) := by
-  funext z
-  simp only [localFieldLift, liftedPullbackCovector, coveringPullbackCovector,
-    fderiv_comp_add_left]
+      coveringPullbackCovector (fun y => Ξ (x.1 + y)) (localFieldLift period Q x) := by grind [localFieldLift, liftedPullbackCovector, coveringPullbackCovector, fderiv_comp_add_left]
 
 /-- The Piola curl identity for the periodic packet, with the actual scaled lifted directions. -/
 theorem lifted_piola_curl (κ : ℝ) (m : Space) (Ξ : Space → Space)
@@ -134,16 +124,11 @@ theorem lifted_piola_curl (κ : ℝ) (m : Space) (Ξ : Space → Space)
     (hQ : ∀ x, ContDiff ℝ ∞ (localFieldLift period Q x)) (x : LiftDomain period) :
     (F x.1).symm (transformedLiftedCurl period κ m F Q x) =
       liftedCurl period κ m (liftedPullbackCovector period Ξ Q) x := by
-  have hshift : ContDiff ℝ 2 (fun y => Ξ (x.1 + y)) :=
-    hΞ.comp (contDiff_const.add contDiff_id)
-  have hF0 : fderiv ℝ (fun y => Ξ (x.1 + y)) (0 : LiftTangent).1 =
-      (F x.1).toContinuousLinearMap := by
-    simpa only [fderiv_comp_add_left, Prod.fst_zero, add_zero] using hF x.1
-  have he := covering_piola_curl κ m (fun y => Ξ (x.1 + y))
-    (localFieldLift period Q x) hshift 0 (F x.1) hF0 (hdet x.1)
-    (((hQ x).differentiable (by simp)).differentiableAt)
   simpa only [transformedLiftedCurl, liftedCurl, fieldFDeriv, coveringCurl,
-    ← localFieldLift_pullbackCovector period Ξ Q x] using he
+    ← localFieldLift_pullbackCovector period Ξ Q x] using (covering_piola_curl κ m (fun y => Ξ (x.1 + y))
+        (localFieldLift period Q x) (hΞ.comp (contDiff_const.add contDiff_id) : ContDiff ℝ 2 (fun y => Ξ (x.1 + y))) 0 (F x.1) (show fderiv ℝ (fun y => Ξ (x.1 + y)) (0 : LiftTangent).1 =
+          (F x.1).toContinuousLinearMap by simpa only [fderiv_comp_add_left, Prod.fst_zero, add_zero] using hF x.1) (hdet x.1)
+        (((hQ x).differentiable (by simp)).differentiableAt))
 
 theorem liftedPullbackCovector_smooth (Ξ : Space → Space)
     (Q : LiftDomain period → Space) (hΞ : ContDiff ℝ ∞ Ξ)

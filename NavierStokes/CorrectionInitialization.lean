@@ -1351,19 +1351,17 @@ theorem covariance_bounds_of_blocks {s : StripData D} {P : ι → ℕ → D → 
     (∀ i j, MeanClass s 1 (bilinearCovariance u u i j)) ∧
     (∀ i j, MeanClass s (3 / 2 - ChartScales.kappa) (fun n x =>
       bilinearCovariance u u i j n x - bilinearCovariance v v i j n x)) := by
-  constructor
-  · intro i j
-    have hb := harmonic_covariance_sum_mem labels label hinj hlevel χ hχ Y A A 1
-      hAband (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
-      hA hA hP0 hP1 hkpA hsA hsA i j
+  constructor <;> intro i j
+  · have hb := harmonic_covariance_sum_mem labels label hinj hlevel χ hχ Y A A 1
+          hAband (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+          hA hA hP0 hP1 hkpA hsA hsA i j
     rw [hAsum] at hb
     rw [show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num] at hb
     exact hb
-  · intro i j
-    have hb := harmonic_covariance_increment_sum_mem
-      (by norm_num [ChartScales.kappa] : (1 / 2 : ℝ) ≤ 1 - ChartScales.kappa)
-      labels label hinj hlevel χ hχ Y T C 1 hTband hCband hcarrier
-      hT hC hP0 hP1 hkpT hsT hsC i j
+  · have hb := harmonic_covariance_increment_sum_mem
+          (by norm_num [ChartScales.kappa] : (1 / 2 : ℝ) ≤ 1 - ChartScales.kappa)
+          labels label hinj hlevel χ hχ Y T C 1 hTband hCband hcarrier
+          hT hC hP0 hP1 hkpT hsT hsC i j
     rw [show (1 / 2 : ℝ) + (1 - ChartScales.kappa) =
       3 / 2 - ChartScales.kappa by ring] at hb
     rw [hsum, hTsum] at hb
@@ -1518,9 +1516,9 @@ theorem zeroMean_pressure_regular :
     c u hm hWs
   constructor <;> intro n
   · simpa only [reconstructState, hell] using meanPressure_q_contDiffOn U ha
-      g.radial.inner_lt_outer hd (g.radial.frequency n) g.radial.radialDirection (hgc n) (hgs n)
+            g.radial.inner_lt_outer hd (g.radial.frequency n) g.radial.radialDirection (hgc n) (hgs n)
   · simpa only [reconstructState, hell] using meanPressure_q_supportedGauge U ha
-      g.radial.inner_lt_outer hd (g.radial.frequency n) g.radial.radialDirection (hgc n) (hgs n)
+            g.radial.inner_lt_outer hd (g.radial.frequency n) g.radial.radialDirection (hgc n) (hgs n)
 
 include hell hop hprofile hm hWp in
 theorem zeroMean_pressure_periodic :
@@ -1588,20 +1586,14 @@ theorem zeroMean_raw_supported
       (h : x.1 ∉ Icc (qLength coord x.2.1 * g.radial.inner) (qLength coord x.2.1 * g.radial.outer)) :
       c.operators.dz f n x = 0 := by
     simp [Operators.dz, InitialRegularity.deriv_zero_off_gauge U.isOpen hL (hs n) hx h]
-  constructor
-  · intro n x hx hn
-    by_contra h
-    apply hn
-    rw [zeroMean_theta c (reconstructState g c u) hm']
+  constructor <;> intro n x hx hn <;> by_contra h <;> apply hn
+  · rw [zeroMean_theta c (reconstructState g c u) hm']
     simp only [Pi.sub_apply, Pi.add_apply]
     change c.operators.radialDiv 2 (u.covariance 0 1) n x +
       c.operators.dz (u.covariance 2 1) n x - c.operators.radialDiv 2 c.virtualTheta n x = 0
     rw [hr _ (hWs 0 1) 2 n x hx h, hz _ (hWs 2 1) n x hx h, hr _ hθs 2 n x hx h]
     ring
-  · intro n x hx hn
-    by_contra h
-    apply hn
-    rw [zeroMean_axial c (reconstructState g c u) hm']
+  · rw [zeroMean_axial c (reconstructState g c u) hm']
     have hsum : ∀ n, SupportedGauge g.radial.inner g.radial.outer (qLength coord) U.carrier
         (u.covariance 2 2 n + (reconstructState g c u).pressure n) := by
       intro n y hy hne
@@ -2511,8 +2503,7 @@ theorem coordinates_eq (j : Fin 2) (L : Label B N0) (k : TorusInverse.Frequency)
   change _ = (TorusAverages.slotChart radialVector temporalVector vectors_det)
     ((TorusAverages.transverseChart (ChartScales.timeCoefficient h (BaseChartJets.cellBand L))
       (ChartScales.timeCoefficient_pos h _).ne') (z.1, (z.2 + slots.radius) / _))
-  rw [TorusAverages.transverseChart_apply]
-  rw [mul_div_cancel₀ _ (ChartScales.timeCoefficient_pos h _).ne']
+  rw [TorusAverages.transverseChart_apply, mul_div_cancel₀ _ (ChartScales.timeCoefficient_pos h _).ne']
   have he : (z.1, z.2 + slots.radius) = z + (0, slots.radius) := by ext <;> simp
   rw [he, map_add, hz, TorusAverages.slotChart_apply]
   simp only [zero_smul, zero_add]
@@ -3061,11 +3052,8 @@ theorem chartGeometry_coordinates (n : ℕ) (j : Fin 2) (L : Label B N0)
     (k : TorusInverse.Frequency) (Y : TorusInverse.Plane) :
     (geometry j L).coordinates k ((CommonCoverSolve.coverPower (CommonWindow.index h n)).symm Y) =
       (chartGeometry n j L).coordinates k Y := by
-  have he : ChartScales.nativeIndex h (BaseChartJets.cellBand L) =
-      (ChartScales.nativeIndex h (BaseChartJets.cellBand L) - CommonWindow.index h n) +
-        CommonWindow.index h n := by omega
   simp only [CommonCoverSolve.Geometry.coordinates, chartGeometry, geometry]
-  rw [he, CopySolveCompatibility.coverPower_add, ContinuousLinearEquiv.apply_symm_apply]
+  rw [(show ChartScales.nativeIndex h (BaseChartJets.cellBand L) = (ChartScales.nativeIndex h (BaseChartJets.cellBand L) - CommonWindow.index h n) + CommonWindow.index h n by omega), CopySolveCompatibility.coverPower_add, ContinuousLinearEquiv.apply_symm_apply]
   simp only [Nat.add_sub_cancel]
 
 theorem chartGeometry_coordinates_active (n : ℕ) (j : Fin 2) (L : Label B N0)
@@ -3442,12 +3430,13 @@ theorem activeLabels_cover (n : ℕ) {x : LocalSignedRequest.Point}
   have hl : ChartScales.Q n / 2 ≤ physicalScale n x := by
     dsimp only [physicalScale]
     have hh := mul_le_mul_of_nonneg_left hq.1 (ChartScales.Q_pos n).le
-    convert! hh using 1; ring
+    convert! hh using 1
+    ring
   have hu : physicalScale n x ≤ 2 * ChartScales.Q n := by
     have hh := mul_le_mul_of_nonneg_left hq.2 (ChartScales.Q_pos n).le
     simpa only [physicalScale, standardRegion, ActualSignedGeometry.standardSlowRegion, mul_comm] using hh
   have hp : 0 < physicalScale n x := lt_of_lt_of_le (div_pos (ChartScales.Q_pos n) (by norm_num)) hl
-  exact CommonWindow.active_label_mem hp hl hu L.val.property.1 (physicalPosition_bound standardRegion n hx) hm
+  apply CommonWindow.active_label_mem hp hl hu L.val.property.1 (physicalPosition_bound standardRegion n hx) hm
 
 end ActualFiniteFamily
 
@@ -3635,10 +3624,7 @@ theorem periodicClock_toAbsolute (j : Fin 2) (L : Label B N0) (n : ℕ)
     rfl
   rw [hg, PeriodicPhaseAssembly.periodicClock_refine]
   congr 1
-  have he : ChartScales.nativeIndex h (BaseChartJets.cellBand L) =
-      (ChartScales.nativeIndex h (BaseChartJets.cellBand L) - CommonWindow.index h n) +
-        CommonWindow.index h n := by omega
-  rw [he, CopySolveCompatibility.coverPower_add, ContinuousLinearEquiv.apply_symm_apply]
+  rw [(show ChartScales.nativeIndex h (BaseChartJets.cellBand L) = (ChartScales.nativeIndex h (BaseChartJets.cellBand L) - CommonWindow.index h n) + CommonWindow.index h n by omega), CopySolveCompatibility.coverPower_add, ContinuousLinearEquiv.apply_symm_apply]
   simp only [Nat.add_sub_cancel]
 
 theorem chartCoefficients_phase_view (j : Fin 2) (L : Label B N0) (n : ℕ)
@@ -3658,8 +3644,7 @@ theorem chartCoefficients_phase_view (j : Fin 2) (L : Label B N0) (n : ℕ)
     (_ + _ - PeriodicPhaseAssembly.periodicClock (geometry j L) (clockWindow L).cutoff
       ((CommonCoverSolve.coverPower (CommonWindow.index h n)).symm x.1.2.2) * _)) /
       (ChartScales.carrier h n : ℝ) = _
-  rw [periodicClock_toAbsolute j L n hi]
-  rw [← hp]
+  rw [periodicClock_toAbsolute j L n hi, ← hp]
   simp only [ActualSignedGeometry.preparedViewPhase, ActualSignedGeometry.preparedPhase,
     ActualSignedGeometry.periodicPhase, PhaseCalculus.phase,
     PhysicalParticularWave.cylinderChange_apply, PhysicalParticularWave.chartChange_apply,
@@ -3687,7 +3672,7 @@ theorem chart_nativePoint (j : Fin 2) (L : Label B N0) (n : ℕ)
         n (CommonWindow.index h n) k (ActualSignedGeometry.meanEquiv.symm x) := by
   apply Prod.ext
   · exact nativeSlow_toAbsolute_eq_slowChange L n x
-  · exact chartGeometry_coordinates n j L hi k x.2.2
+  · apply chartGeometry_coordinates n j L hi k x.2.2
 
 theorem chartCoefficients_amplitude_copies (j : Fin 2) (L : Label B N0) (n : ℕ)
     (hi : CommonWindow.index h n ≤ ChartScales.nativeIndex h (BaseChartJets.cellBand L))

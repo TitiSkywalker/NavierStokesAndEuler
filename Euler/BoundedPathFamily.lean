@@ -31,7 +31,7 @@ variable {X V : Type*} [TopologicalSpace X]
     HasDerivWithinAt (extendPath T hT (f x)) (q x t) (Icc (0 : ℝ) T) t)
 
 def boundedSlice (t : Icc (0 : ℝ) T) : X →ᵇ V :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => f x t)
+  BoundedContinuousFunction.ofNormedAddCommGroup (f · t)
     ((ContinuousMap.evalCLM ℝ t).continuous.comp hf) C (hC t)
 
 include hq hd in
@@ -43,20 +43,19 @@ theorem boundedSlice_lipschitz :
   apply (BoundedContinuousFunction.norm_le (mul_nonneg hD dist_nonneg)).2
   intro x
   change ‖f x s - f x t‖ ≤ D * dist s t
-  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-    (f := extendPath T hT (f x)) (f' := extendPath T hT (q x)) (C := D)
-    (fun r hr => by simpa only [extendPath, projIcc_of_mem hT hr] using hd x ⟨r,hr⟩)
-    (fun r hr => by simpa only [extendPath, projIcc_of_mem hT hr] using hq ⟨r,hr⟩ x)
-    (convex_Icc (0 : ℝ) T) t.property s.property
-  simpa only [extendPath,
+  simpa [extendPath,
     projIcc_of_mem hT t.property, projIcc_of_mem hT s.property,
-    dist_eq_norm, Subtype.dist_eq] using h
+    dist_eq_norm, Subtype.dist_eq] using (Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+        (f := extendPath T hT (f x)) (f' := extendPath T hT (q x)) (C := D)
+        (fun r hr => by simpa [extendPath, projIcc_of_mem hT hr] using hd x ⟨r,hr⟩)
+        (fun r hr => by simpa [extendPath, projIcc_of_mem hT hr] using hq ⟨r,hr⟩ x)
+        (convex_Icc (0 : ℝ) T) t.property s.property)
 
 def boundedPath : C(Icc (0 : ℝ) T,X →ᵇ V) where
   toFun := boundedSlice T f hf C hC
   continuous_toFun := (boundedSlice_lipschitz T hT f q hf C D hC hD hq hd).continuous
 
-@[simp] theorem boundedPath_apply (t : Icc (0 : ℝ) T) (x : X) :
+@[simp] theorem boundedPath_apply t x :
     boundedPath T hT f q hf C D hC hD hq hd t x = f x t := rfl
 
 end EulerBoundedPathFamily

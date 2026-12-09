@@ -48,10 +48,10 @@ noncomputable def angularVector : SpaceTime := (0, coordinateVector 1)
 noncomputable def angularShift (q : SpaceTime) (a : ℝ) : SpaceTime := q + a • angularVector
 noncomputable def radius (q : SpaceTime) : ℝ := q.2 0
 
-@[simp] theorem angularShift_zero (q : SpaceTime) : angularShift q 0 = q := by
+@[simp] theorem angularShift_zero q : angularShift q 0 = q := by
   simp [angularShift]
 
-@[simp] theorem radius_angularShift (q : SpaceTime) (a : ℝ) :
+@[simp] theorem radius_angularShift q a :
     radius (angularShift q a) = radius q := by
   simp [radius, angularShift, angularVector, coordinateVector]
 
@@ -68,20 +68,20 @@ noncomputable def dz (f : SpaceTime → E) := direction (0, coordinateVector 2) 
 noncomputable def average (f : SpaceTime → E) (q : SpaceTime) : E :=
   period⁻¹ • ∫ a in (0 : ℝ)..period, f (angularShift q a)
 
-theorem direction_smooth (v : SpaceTime) {f : SpaceTime → E} (hf : ContDiff ℝ ∞ f) :
+theorem direction_smooth v {f : SpaceTime → E} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (direction v f) :=
   (hf.fderiv_right (by simp)).clm_apply contDiff_const
 
-@[fun_prop] theorem direction_continuous (v : SpaceTime) {f : SpaceTime → E}
+@[fun_prop] theorem direction_continuous v {f : SpaceTime → E}
     (hf : ContDiff ℝ ∞ f) : Continuous (direction v f) := (direction_smooth v hf).continuous
 
-@[fun_prop] theorem continuous_angularShift (q : SpaceTime) : Continuous (angularShift q) :=
+@[fun_prop] theorem continuous_angularShift q : Continuous (angularShift q) :=
   continuous_const.add (continuous_id.smul continuous_const)
 
 noncomputable def velocity (w : Components) : VelocityField :=
   fun q => pack (w 0 q) (w 1 q) (w 2 q)
 
-@[simp] theorem velocity_apply (w : Components) (q : SpaceTime) (i : Fin 3) :
+@[simp] theorem velocity_apply w q i :
     velocity w q i = w i q := by
   fin_cases i <;> simp [velocity]
 

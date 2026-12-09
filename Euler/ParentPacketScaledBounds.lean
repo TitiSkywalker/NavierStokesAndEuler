@@ -64,41 +64,34 @@ theorem scaled_gradient_bound (A : SmoothL2Field Space) (hA : HasLabelBound L.K 
   apply scalar_precomp_bound (fderiv ℝ A.field) (A.smooth.fderiv_right (m := ∞) (by simp))
     (gradientAmplitude L.K) (coefficientRadius L.K) G.ell G.ell_pos.le
   intro j y
-  have h := source_gradient_bound A.toLp A.translation_contDiff A.field A.smooth A.toLp_ae
-    L.K (zero_le_one.trans L.K_one) hA (ContinuousLinearMap.id ℝ Space) norm_id_le j y
-  simpa only [ContinuousLinearMap.id_apply] using h
+  simpa only [ContinuousLinearMap.id_apply] using (source_gradient_bound A.toLp A.translation_contDiff A.field A.smooth A.toLp_ae
+      L.K (zero_le_one.trans L.K_one) hA (ContinuousLinearMap.id ℝ Space) norm_id_le j y)
 
 theorem frame_scaled_bound (n : ℕ) (t : Icc (0 : ℝ) G.T) (x : Space) :
     ‖iteratedFDeriv ℝ n (G.frame.field t : Space → EndSpace) x‖ ≤
       frameAmplitude L.K*majorant L.scaledRadius 0 n := by
-  have he : (G.frame.field t : Space → EndSpace)=
-      fun y => ContinuousLinearMap.id ℝ Space+fderiv ℝ (L.displacement t).field (G.ell • y) :=
-    funext (L.frame_match t)
-  rw [he]
+  rw [(funext (L.frame_match t) : (G.frame.field t : Space → EndSpace)=
+      fun y => ContinuousLinearMap.id ℝ Space+fderiv ℝ (L.displacement t).field (G.ell • y))]
   apply scalar_precomp_bound (fun y => ContinuousLinearMap.id ℝ Space+fderiv ℝ (L.displacement t).field y)
     (contDiff_const.add ((L.displacement t).smooth.fderiv_right (m := ∞) (by simp)))
     (frameAmplitude L.K) (coefficientRadius L.K) G.ell G.ell_pos.le
   intro j y
-  have h := source_deformation_bound (L.displacement t).toLp (L.displacement t).translation_contDiff
-    (L.displacement t).field (L.displacement t).smooth (L.displacement t).toLp_ae
-    L.K (zero_le_one.trans L.K_one) (L.displacement_bound t)
-    (ContinuousLinearMap.id ℝ Space) norm_id_le j y
-  simpa only [ContinuousLinearMap.id_apply] using h
+  simpa only [ContinuousLinearMap.id_apply] using (source_deformation_bound (L.displacement t).toLp (L.displacement t).translation_contDiff
+      (L.displacement t).field (L.displacement t).smooth (L.displacement t).toLp_ae
+      L.K (zero_le_one.trans L.K_one) (L.displacement_bound t)
+      (ContinuousLinearMap.id ℝ Space) norm_id_le j y)
 
 theorem first_scaled_bound (n : ℕ) (t : Icc (0 : ℝ) G.T) (x : Space) :
     ‖iteratedFDeriv ℝ n (G.first.field t : Space → EndSpace) x‖ ≤
       gradientAmplitude L.K*majorant L.scaledRadius 0 n := by
-  have he : (G.first.field t : Space → EndSpace)=
-      fun y => fderiv ℝ (L.velocity t).field (G.ell • y) := funext (L.first_match t)
-  rw [he]
+  rw [(funext (L.first_match t) : (G.first.field t : Space → EndSpace)=
+      fun y => fderiv ℝ (L.velocity t).field (G.ell • y))]
   exact L.scaled_gradient_bound (L.velocity t) (L.velocity_bound t) n x
 
 theorem second_scaled_bound (n : ℕ) (t : Icc (0 : ℝ) G.T) (x : Space) :
     ‖iteratedFDeriv ℝ n (G.second.field t : Space → EndSpace) x‖ ≤
       gradientAmplitude L.K*majorant L.scaledRadius 0 n := by
-  have he : (G.second.field t : Space → EndSpace)=
-      fun y => fderiv ℝ (L.acceleration t).field (G.ell • y) := funext (L.second_match t)
-  rw [he]
+  simp only [(funext (L.second_match t) : (G.second.field t : Space → EndSpace)= fun y => fderiv ℝ (L.acceleration t).field (G.ell • y))]
   exact L.scaled_gradient_bound (L.acceleration t) (L.acceleration_bound t) n x
 
 theorem inverse_scaled_bound (n : ℕ) (t : Icc (0 : ℝ) G.T) (x : Space) :

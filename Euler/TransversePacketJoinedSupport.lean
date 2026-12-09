@@ -36,10 +36,9 @@ theorem join_mem (S τ : ℝ) (hτ0 : 0 ≤ τ) (hτS : τ ≤ S)
     join S τ hτ0 hτS u v hm t ∈ J := by
   by_cases ht : (t : ℝ) ≤ τ
   · let th : Icc (0 : ℝ) τ := ⟨t,t.property.1,ht⟩
-    have he : join S τ hτ0 hτS u v hm t = u th := join_left S τ hτ0 hτS u v hm th
-    rw [he]
+    rw [(join_left S τ hτ0 hτS u v hm th : join S τ hτ0 hτS u v hm t = u th)]
     exact hu th
-  · let tr : Icc τ S := ⟨t,(not_le.mp ht).le,t.property.2⟩
+  · let tr : Icc τ S := ⟨t,(not_le.1 ht).le,t.property.2⟩
     have he := join_right S τ hτ0 hτS u v hm tr
     change join S τ hτ0 hτS u v hm t = _ at he
     rw [he]
@@ -69,10 +68,10 @@ theorem velocityPath_supported (t : Icc (0 : ℝ) D.T) :
 theorem velocityPath_mean_zero (t : Icc (0 : ℝ) D.T) : average P (velocityPath τ hτ hτT B G t) = 0 := by
   apply join_mem D.T τ hτ.le hτT.le _ _ (velocity_match τ hτ hτT B G)
     {u | average P u = 0} _ _ t
-  · exact B.velocityPath_mean_zero (G.initial τ hτ hτT.le)
+  · apply B.velocityPath_mean_zero (G.initial τ hτ hτT.le)
   · intro s
     exact EulerSourceCylinderEquation.velocity_average_zero P D.support D.support_measurable
-      (D.T-τ) (sub_pos.mpr hτT).le (D.tail τ hτ.le hτT).frame (D.tail τ hτ.le hτT).frameDerivative
+      (D.T-τ) (sub_pos.2 hτT).le (D.tail τ hτ.le hτT).frame (D.tail τ hτ.le hτT).frameDerivative
       (D.tail τ hτ.le hτT).frameLower (D.tail τ hτ.le hτT).frameLower_pos (D.tail τ hτ.le hτT).frame_lower
       (G.tail τ hτ.le hτT).path (forwardInitial τ hτ hτT B G).value
       (G.tail τ hτ.le hτT).mean_zero (forwardInitial τ hτ hτT B G).mean_zero s
@@ -86,9 +85,8 @@ theorem vector_zero_outside (t : ℝ) (x : Space) (hx : x ∉ D.support) (θ : �
     _ _ (velocityPath_supported τ hτ hτT B G (D.clamp t)) (x,(θ : AddCircle P)) hx
 
 theorem vector_mean_zero (t : ℝ) (x : Space) :
-    (∫ θ in (0 : ℝ)..P, vector τ hτ hτT B G (t,(x,θ))) = 0 :=
-  (pointField_mean_zero_iff P (velocityPath τ hτ hτT B G)
-    (velocityPath_orbit τ hτ hτT B G) (D.clamp t)).mp
+    (∫ θ in (0 : ℝ)..P, vector τ hτ hτT B G (t,(x,θ))) = 0 := (pointField_mean_zero_iff P (velocityPath τ hτ hτT B G)
+    (velocityPath_orbit τ hτ hτT B G) (D.clamp t)).1
       (velocityPath_mean_zero τ hτ hτT B G (D.clamp t)) x
 
 theorem scalar_zero_outside (t : Icc (0 : ℝ) D.T) (x : Space) (hx : x ∉ D.support) (θ : ℝ) :
@@ -97,7 +95,7 @@ theorem scalar_zero_outside (t : Icc (0 : ℝ) D.T) (x : Space) (hx : x ∉ D.su
   · let th : Icc (0 : ℝ) τ := ⟨t,t.property.1,ht⟩
     rw [scalar_left τ hτ hτT B G th x θ]
     exact B.pressureField_zero_outside (G.initial τ hτ hτT.le) th x hx _
-  · let tr : Icc τ D.T := ⟨t,(not_le.mp ht).le,t.property.2⟩
+  · let tr : Icc τ D.T := ⟨t,(not_le.1 ht).le,t.property.2⟩
     rw [scalar_right τ hτ hτT B G tr x θ]
     exact (G.tail τ hτ.le hτT).scalar_zero_outside (forwardInitial τ hτ hτT B G) _ x hx θ
 

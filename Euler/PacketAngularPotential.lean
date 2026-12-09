@@ -38,8 +38,7 @@ theorem potential_periodic (P : ℝ) (m : Space) (A : ℝ → Space)
   · intro θ
     exact congrArg (potentialMultiplier m) (hper θ)
   · simp only [Function.comp_def]
-    rw [(potentialMultiplier m).intervalIntegral_comp_comm (hA.intervalIntegrable 0 P),
-      hmean, map_zero]
+    simp only [(potentialMultiplier m).intervalIntegral_comp_comm (hA.intervalIntegrable 0 P), hmean, map_zero]
 
 theorem potential_zero (P : ℝ) (m : Space) :
     potential P m (fun _ => 0)=fun _ => 0 := by

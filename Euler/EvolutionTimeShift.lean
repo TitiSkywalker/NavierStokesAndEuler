@@ -33,8 +33,8 @@ def shiftTimeMap (S T a : ℝ) (ha : 0 ≤ a) (haT : a + T ≤ S) :
     (add_le_add le_rfl t.property.2).trans haT⟩
   continuous_toFun := (continuous_subtype_val.const_add a).subtype_mk _
 
-@[simp] theorem shiftTimeMap_val (S T a : ℝ) (ha : 0 ≤ a) (haT : a + T ≤ S)
-    (t : Icc (0 : ℝ) T) : ((shiftTimeMap S T a ha haT t) : ℝ) = a + t := rfl
+@[simp] theorem shiftTimeMap_val S T a ha haT
+    t : ((shiftTimeMap S T a ha haT t) : ℝ) = a + t := rfl
 
 namespace Evolution
 
@@ -64,18 +64,18 @@ def shiftTime (U : Evolution S hS) (a : ℝ) (ha : 0 ≤ a)
     rw [projIcc_of_mem hT hrT, projIcc_of_mem hS har]
     rfl
 
-@[simp] theorem shiftTime_velocity (U : Evolution S hS) (a : ℝ) (ha : 0 ≤ a)
-    (T : ℝ) (hT : 0 ≤ T) (haT : a + T ≤ S) (t : Icc (0 : ℝ) T) :
+@[simp] theorem shiftTime_velocity (U : Evolution S hS) a ha
+    T hT haT t :
     (U.shiftTime a ha T hT haT).velocity t =
       U.velocity (shiftTimeMap S T a ha haT t) := rfl
 
-@[simp] theorem shiftTime_pressureForce (U : Evolution S hS) (a : ℝ) (ha : 0 ≤ a)
-    (T : ℝ) (hT : 0 ≤ T) (haT : a + T ≤ S) (t : Icc (0 : ℝ) T) :
+@[simp] theorem shiftTime_pressureForce (U : Evolution S hS) a ha
+    T hT haT t :
     (U.shiftTime a ha T hT haT).pressureForce t =
       U.pressureForce (shiftTimeMap S T a ha haT t) := rfl
 
-@[simp] theorem shiftTime_initial (U : Evolution S hS) (a : ℝ) (ha : 0 ≤ a)
-    (T : ℝ) (hT : 0 ≤ T) (haT : a + T ≤ S) :
+@[simp] theorem shiftTime_initial (U : Evolution S hS) a ha
+    T hT haT :
     (U.shiftTime a ha T hT haT).velocity ⟨0, le_rfl, hT⟩ =
       U.velocity ⟨a, ha, (le_add_of_nonneg_right hT).trans haT⟩ := by
   rw [shiftTime_velocity]

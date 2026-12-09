@@ -21,6 +21,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.SimpLemmas
+open EulerMeanPacketProvider
 
 @[expose] public section
 
@@ -33,7 +34,7 @@ namespace EulerPacketCylinderField
 open Set MeasureTheory EulerSmoothLimit EulerLiftedGradientSpace EulerPacketPointJets
   EulerPacketProfileRecursion EulerVectorCalculus
 
-variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
+variable (P : ℝ) [Fact (0 < P)] (M : Data)
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   (D : EulerTransversePacketProvider.Data U) (hT : M.T = D.T)
   (τ : ℝ) (hτ : 0 < τ) (hτT : τ < D.T)
@@ -42,29 +43,29 @@ variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
 
 theorem joinedSource_corrector_eq
     (hc : primary.corrector = D.curlCorrector P primary.high)
-    (p : ℕ) (hp : 1 ≤ p) :
+    p (hp : 1 ≤ p) :
     (joinedSourceProfiles P M D τ hτ hτT B primary p).corrector =
       D.curlCorrector P (joinedSourceProfiles P M D τ hτ hτT B primary p).high := by
   by_cases hp1 : p = 1
   · subst p
-    simpa only [joinedSourceProfiles,profiles_one] using hc
+    simpa [joinedSourceProfiles,profiles_one] using hc
   exact profiles_corrector (joinedSourceOperators P M D τ hτ hτT B) primary p (by omega)
 
 include hT hprimary in
 theorem joinedSource_high_mean_zero
     (hm : ∀ (t : Icc (0 : ℝ) M.T) x, (∫ θ in (0 : ℝ)..P, primary.high (t,(x,θ))) = 0)
-    (p : ℕ) (hp : 1 ≤ p) (t : Icc (0 : ℝ) M.T) (x : Space) :
+    p (hp : 1 ≤ p) (t : Icc (0 : ℝ) M.T) x :
     (∫ θ in (0 : ℝ)..P, (joinedSourceProfiles P M D τ hτ hτT B primary p).high (t,(x,θ))) = 0 := by
   by_cases hp1 : p = 1
   · subst p
-    simpa only [joinedSourceProfiles,profiles_one] using hm t x
+    simpa [joinedSourceProfiles,profiles_one] using hm t x
   have hp2 : 2 ≤ p := by omega
   let h : Nonempty (EulerTransversePacketProvider.Forcing P D
       (highForce (joinedSourceOperators P M D τ hτ hτT B) p
         (joinedSourceProfiles P M D τ hτ hτT B primary))) :=
     ⟨joinedSource_highForcing P M D hT τ hτ hτT B primary hprimary p hp2⟩
   have he : joinedSourceProfiles P M D τ hτ hτT B primary p =
-      EulerPacketProfileRecursion.step (joinedSourceOperators P M D τ hτ hτT B) p
+      step (joinedSourceOperators P M D τ hτ hτT B) p
         (joinedSourceProfiles P M D τ hτ hτT B primary) := profiles_step _ _ p hp2
   rw [he]
   change (∫ θ in (0 : ℝ)..P,
@@ -76,12 +77,12 @@ include hT hprimary in
 theorem joinedSource_high_tangent_all
     (ht : ∀ (t : Icc (0 : ℝ) M.T) x θ,
       inner ℝ (D.normalField (t,(x,θ))) (primary.high (t,(x,θ))) = 0)
-    (p : ℕ) (hp : 1 ≤ p) (t : Icc (0 : ℝ) M.T) (x : Space) (θ : ℝ) :
+    p (hp : 1 ≤ p) (t : Icc (0 : ℝ) M.T) x θ :
     inner ℝ (D.normalField (t,(x,θ)))
       ((joinedSourceProfiles P M D τ hτ hτT B primary p).high (t,(x,θ))) = 0 := by
   by_cases hp1 : p = 1
   · subst p
-    simpa only [joinedSourceProfiles,profiles_one] using ht t x θ
+    simpa [joinedSourceProfiles,profiles_one] using ht t x θ
   exact joinedSource_high_tangent P M D hT τ hτ hτT B primary hprimary p (by omega) t x θ
 
 def joinedMeanPullbackField (p : ℕ) :
@@ -92,40 +93,39 @@ def joinedMeanPullbackField (p : ℕ) :
 
 include hT hprimary in
 theorem joinedMeanPullback_divergence (hmean : primary.mean = 0)
-    (A : SourceCoefficientAgreement M D) (p : ℕ) (t : Icc (0 : ℝ) M.T) (x : Space) :
-    divergence (fun y : Space => (joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(y,0))
+    (A : SourceCoefficientAgreement M D) p (t : Icc (0 : ℝ) M.T) x :
+    divergence (fun y => (joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(y,0))
       ((joinedSourceProfiles P M D τ hτ hτT B primary p).mean (t,(y,0)))) x = 0 := by
   by_cases hp0 : p = 0
   · subst p
     simp only [joinedSourceProfiles,profiles_zero]
-    change divergence (fun y : Space => (joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(y,0)) 0) x = 0
+    change divergence (fun y => (joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(y,0)) 0) x = 0
     simp [divergence]
   by_cases hp1 : p = 1
   · subst p
     simp only [joinedSourceProfiles,profiles_one,hmean,Pi.zero_apply]
     simp [divergence]
   have hp : 2 ≤ p := by omega
-  let h : Nonempty (EulerMeanPacketProvider.Forcing M
+  let h : Nonempty (Forcing M
       (meanForce (joinedSourceOperators P M D τ hτ hτT B) p
         (joinedSourceProfiles P M D τ hτ hτT B primary))) :=
     ⟨joinedSource_meanForcing P M D hT τ hτ hτT B primary hprimary p hp⟩
   have he : joinedSourceProfiles P M D τ hτ hτT B primary p =
-      EulerPacketProfileRecursion.step (joinedSourceOperators P M D τ hτ hτT B) p
+      step (joinedSourceOperators P M D τ hτ hτT B) p
         (joinedSourceProfiles P M D τ hτ hτT B primary) := profiles_step _ _ p hp
-  have hf : (fun y : Space => (joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(y,0))
+  rw [(show (fun y => (joinedSourceOperators P M D τ hτ hτT B).inverseFrame (t,(y,0))
       ((joinedSourceProfiles P M D τ hτ hτT B primary p).mean (t,(y,0)))) =
       fun y => M.inverseFrame (t,(y,0))
-        ((EulerMeanPacketProvider.meanSolve M (meanForce (joinedSourceOperators P M D τ hτ hτT B) p
-          (joinedSourceProfiles P M D τ hτ hτT B primary))).1 (t,(y,0))) := by
-    funext y
-    rw [joinedInverse_eq_mean P M D τ hτ hτT B A t y 0,he]
-    rfl
-  rw [hf]
-  exact EulerMeanPacketProvider.meanSolve_divergence M _ h t x 0
+        ((meanSolve M (meanForce (joinedSourceOperators P M D τ hτ hτT B) p
+          (joinedSourceProfiles P M D τ hτ hτT B primary))).1 (t,(y,0))) by
+      funext y
+      rw [joinedInverse_eq_mean P M D τ hτ hτT B A t y 0,he]
+      rfl)]
+  exact meanSolve_divergence M _ h t x 0
 
 theorem joinedMeanPullbackField_mem (hmean : primary.mean = 0)
-    (A : SourceCoefficientAgreement M D) (κ : ℝ) (m : Space)
-    (p : ℕ) (t : Icc (0 : ℝ) M.T) :
+    (A : SourceCoefficientAgreement M D) κ (m : Space)
+    p t :
     (joinedMeanPullbackField P M D hT τ hτ hτT B primary hprimary p).path t ∈
       divergenceFreeSpace P κ m := by
   apply Field.mem_divergenceFree_of_angleIndependent _ κ m t

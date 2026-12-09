@@ -34,15 +34,10 @@ variable (T : ℝ) (hT : 0 ≤ T) (g : TimeLp T E) (η : ℝ → E)
 
 include hT hη hder in
 /-- The terminal primitive plus the actual terminal value reconstructs any H¹ representative. -/
-theorem eq_primitive_add_terminal (t : ℝ) (ht : t ∈ Icc (0 : ℝ) T) :
-    η t = realPrimitive T g t + η T := by
-  have hsub : AbsolutelyContinuousOnInterval (fun r => η r-η T) 0 T :=
-    hη.sub ((LipschitzWith.const (η T)).lipschitzOnWith.absolutelyContinuousOnInterval)
-  have hdsub : ∀ᵐ r ∂timeMeasure T, HasDerivAt (fun s => η s-η T) (g r) r := by
-    filter_upwards [hder] with r hr
-    exact hr.sub_const (η T)
-  have h := eq_realPrimitive_of_ac_hasDerivAt_ae T hT g (fun r => η r-η T)
-    hsub hdsub (sub_self _) t ht
-  exact sub_eq_iff_eq_add.mp h
+theorem eq_primitive_add_terminal t (ht : t ∈ Icc (0 : ℝ) T) :
+    η t = realPrimitive T g t + η T := sub_eq_iff_eq_add.1 (eq_realPrimitive_of_ac_hasDerivAt_ae T hT g (fun r => η r-η T)
+      (hη.sub ((LipschitzWith.const (η T)).lipschitzOnWith.absolutelyContinuousOnInterval) : AbsolutelyContinuousOnInterval (fun r => η r-η T) 0 T) (show ∀ᵐ r ∂timeMeasure T, HasDerivAt (fun s => η s-η T) (g r) r by
+          filter_upwards [hder] with r hr
+          exact hr.sub_const (η T)) (sub_self _) t ht)
 
 end EulerTimeH1PointwiseBounds

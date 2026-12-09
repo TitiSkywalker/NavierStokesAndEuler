@@ -17,6 +17,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Nat
 
 @[expose] public section
 
@@ -40,7 +41,7 @@ def halfBall : Set Space := {x | ‖x‖ ≤ (1/2 : ℝ)}
 
 def physicalCost (K Cp : ℝ) : ℝ := 3*(frameAmplitude K)^3*Cp
 
-theorem physicalCost_nonneg (K Cp : ℝ) (hCp : 0 ≤ Cp) : 0 ≤ physicalCost K Cp := by
+theorem physicalCost_nonneg K Cp (hCp : 0 ≤ Cp) : 0 ≤ physicalCost K Cp := by
   have h := frameAmplitude_nonneg K
   unfold physicalCost
   positivity
@@ -65,8 +66,8 @@ def forwardBudget (D : Data U) (q : ℕ)
     (labelScaling_norm_le ℓ hℓ hℓ1) hF₁ K hK hV
   have hz : ∀ t x, ‖D.F.field t x‖ ≤ frameAmplitude K := by
     intro t x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
-      Nat.cast_one,pow_zero,mul_one,one_pow] using hbF 0 t x
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,factorial_zero,
+      cast_one,pow_zero,mul_one,one_pow] using hbF 0 t x
   apply EulerPacketParentForwardBudget.sourceForwardBudget D q (coefficientRadius K)
     (frameAmplitude K) (gradientAmplitude K) (physicalCost K Cp)
     (coefficientRadius_nonneg K) (frameAmplitude_nonneg K) (gradientAmplitude_nonneg K)
@@ -91,12 +92,12 @@ def joinedBudget (D : Data U) (τ : ℝ) (hτ : 0 < τ) (hτT : τ < D.T)
     (hF : ∀ t x, D.F.field t x = ContinuousLinearMap.id ℝ Space+fderiv ℝ (A t).field (ℓ • x))
     (hF₁ : ∀ t x, D.F₁.field t x = fderiv ℝ (V t).field (ℓ • x))
     (hF₂ : ∀ t x, F₂.field t x = fderiv ℝ (W t).field (ℓ • x))
-    (h₂ : ∀ t ∈ Icc (0 : ℝ) τ, ∀ x : Space,
-      HasDerivWithinAt (fun s => extendPath τ hτ.le (D.initial τ hτ hτT.le).F₁.field s x)
+    (h₂ : ∀ t ∈ Icc (0 : ℝ) τ, ∀ x,
+      HasDerivWithinAt (extendPath τ hτ.le (D.initial τ hτ hτT.le).F₁.field · x)
         (extendPath τ hτ.le F₂.field t x) (Icc (0 : ℝ) τ) t)
     (hdet : ∀ t x, (operatorMatrix (D.F.field t x)).det = 1)
     (g : C(Icc (0 : ℝ) (D.T-τ),ℝ)) (hg : ∀ t, 0 < g t)
-    (hg0 : g ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ = 1)
+    (hg0 : g ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ = 1)
     (Ω : Set Space) (hΩ : MeasurableSet Ω) (hΩo : IsOpen Ω)
     (hsub : D.support ⊆ Ω) (hΩball : ∀ x ∈ Ω, ‖x‖ ≤ (1/2 : ℝ))
     (hphysical : PhysicalGrowth (D.tail τ hτ.le hτT) halfBall g Cp) :
@@ -109,8 +110,8 @@ def joinedBudget (D : Data U) (τ : ℝ) (hτ : 0 < τ) (hτT : τ < D.T)
     (labelScaling_norm_le ℓ hℓ hℓ1) hF₂ K hK hW
   have hz : ∀ t x, ‖D.F.field t x‖ ≤ frameAmplitude K := by
     intro t x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
-      Nat.cast_one,pow_zero,mul_one,one_pow] using hbF 0 t x
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,factorial_zero,
+      cast_one,pow_zero,mul_one,one_pow] using hbF 0 t x
   apply EulerPacketParentJoinedBudget.sourceJoinedBudget D τ hτ hτT B q Ti (coefficientRadius K)
     (frameAmplitude K) (gradientAmplitude K) (gradientAmplitude K) (physicalCost K Cp)
     hτ1 hTi (coefficientRadius_nonneg K) (frameAmplitude_nonneg K) (gradientAmplitude_nonneg K)

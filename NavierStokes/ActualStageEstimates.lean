@@ -89,12 +89,12 @@ noncomputable def taggedSource {h : ℝ} {D : Type} [NormedAddCommGroup D] [Norm
   smooth := W.smooth
   frequencies := W.frequencies
 
-@[simp] theorem taggedSource_vector {h : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {I K T : Type*} (tag : T) (W : PhysicalStageBounds.WaveData h D I K (Fin 3)) :
+@[simp] theorem taggedSource_vector {h} {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    {I K T} (tag : T) (W : PhysicalStageBounds.WaveData h D I K (Fin 3)) :
     (taggedSource tag W).vector = W.vector := rfl
 
-@[simp] theorem taggedSource_pressure {h : ℝ} {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {I K T : Type*} (tag : T) (W : PhysicalStageBounds.WaveData h D I K Unit) :
+@[simp] theorem taggedSource_pressure {h} {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    {I K T} (tag : T) (W : PhysicalStageBounds.WaveData h D I K Unit) :
     (taggedSource tag W).pressure = W.pressure := rfl
 
 /-! ## One fixed native iteration -/
@@ -120,7 +120,7 @@ structure RunData (B N0 : ℕ) where
   particular : ∀ j, ActualParticularMeanGain.Inputs (ActualCyclePreservation.state B N0 j)
     (ActualIterationLedger.sigma j)
 
-theorem RunData.result {B N0 : ℕ} (R : RunData B N0) (j : ℕ) :
+theorem RunData.result {B N0} (R : RunData B N0) j :
     CorrectionAnalyticStep.StepResult ActualInitialization.geometry h (CommonWindow.index h)
       ActualInitialization.axial
       (fun l => ActualParticularStageControls.canonicalParameters (ActualCycleParameters.swap B N0 l))
@@ -132,32 +132,26 @@ theorem RunData.result {B N0 : ℕ} (R : RunData B N0) (j : ℕ) :
     (ActualCyclePreservation.staticData B) (R.invariant j) (ActualIterationLedger.sigma_admissible j)
     ActualCyclePreservation.kappa_small (R.step j)
 
-theorem RunData.rank_class {B N0 : ℕ} (R : RunData B N0) (j : ℕ) :
+theorem RunData.rank_class {B N0} (R : RunData B N0) j :
     WeightedClasses.UnweightedClass ActualInitialization.slowStrip
       (1 + ActualIterationLedger.sigma j - 2 * ChartScales.kappa)
-      (CorrectionState.debt (commonContext B)
+      (debt (commonContext B)
         (ActualIntermediateDebtBounds.postTemporal (ActualCyclePreservation.state B N0 j))) :=
   ActualIntermediateDebtBounds.afterTemporal_debt_from_stepData
     (ActualCyclePreservation.staticData B) (R.invariant j) (ActualIterationLedger.sigma_admissible j)
     (R.particular j) (R.step j)
 
-theorem nativeMean_eq_ledger (j : ℕ) :
+theorem nativeMean_eq_ledger j :
     1 + ActualIterationLedger.sigma j - 2 * ChartScales.kappa =
-      ActualIterationLedger.meanNative ChartScales.kappa (j + 1) := by
-  simp only [ActualIterationLedger.meanNative, ActualIterationLedger.inputSigma_succ,
-    ExponentLedger.meanUpdateExponent, ExponentLedger.meanExponent]
+      ActualIterationLedger.meanNative ChartScales.kappa (j + 1) := by aesop
 
-theorem nativePotential_eq_ledger (j : ℕ) :
+theorem nativePotential_eq_ledger j :
     1 / 2 + ActualIterationLedger.sigma j - ChartScales.kappa =
-      ActualIterationLedger.waveNative ChartScales.kappa (j + 1) := by
-  simp only [ActualIterationLedger.waveNative, ActualIterationLedger.inputSigma_succ,
-    ExponentLedger.waveExponent]
+      ActualIterationLedger.waveNative ChartScales.kappa (j + 1) := by simp [ActualIterationLedger.waveNative, ActualIterationLedger.inputSigma_succ, ExponentLedger.waveExponent]
 
-theorem nativePressure_eq_ledger (j : ℕ) :
+theorem nativePressure_eq_ledger j :
     1 + ActualIterationLedger.sigma j - ChartScales.kappa =
-      ActualIterationLedger.wavePressureNative ChartScales.kappa (j + 1) := by
-  simp only [ActualIterationLedger.wavePressureNative, ← nativePotential_eq_ledger]
-  ring
+      ActualIterationLedger.wavePressureNative ChartScales.kappa (j + 1) := by grind [ActualIterationLedger.wavePressureNative, ← nativePotential_eq_ledger]
 
 variable {B N0 N : ℕ}
 

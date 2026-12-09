@@ -25,14 +25,14 @@ open Set EulerPacketProfileRecursion EulerContinuousTimeWeight
 variable {P T : ℝ} [Fact (0 < P)] {raw raw' : VectorField}
   {G : Field P T raw} (H : Field P T raw')
 
-theorem WordBound.of_raw_eq {q d : ℕ} {R A : ℝ} (hG : G.WordBound q R A d)
+theorem WordBound.of_raw_eq {q d} {R A} (hG : G.WordBound q R A d)
     (he : ∀ (t : Icc (0 : ℝ) T) x θ, raw' (t,(x,θ)) = raw (t,(x,θ))) :
     H.WordBound q R A d :=
   hG.of_path_eq H (H.path_eq_of_raw_eq G (fun t x θ => (he t x θ).symm))
 
-theorem WordBound.normalized_of_raw_eq (hT : 0 ≤ T)
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
-    {q d : ℕ} {R A : ℝ} (hG : (G.normalized hT g hg).WordBound q R A d)
+theorem WordBound.normalized_of_raw_eq hT
+    g hg
+    {q d} {R A} (hG : (G.normalized hT g hg).WordBound q R A d)
     (he : ∀ (t : Icc (0 : ℝ) T) x θ, raw' (t,(x,θ)) = raw (t,(x,θ))) :
     (H.normalized hT g hg).WordBound q R A d := by
   apply hG.of_raw_eq

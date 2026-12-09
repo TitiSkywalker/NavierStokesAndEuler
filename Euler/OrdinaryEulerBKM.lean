@@ -29,7 +29,7 @@ open scoped ENNReal
 variable {A : SmoothL2Field Space} (L : FiniteLifespan A)
 
 /-- Genuine partial vorticity integrals exceed every finite bound. -/
-theorem vorticityIntegral_unbounded (G : ℝ) :
+theorem vorticityIntegral_unbounded G :
     ∃ (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
       (t : Icc (0 : ℝ) S), G < (L.evolution S hS hSL).vorticityIntegral t :=
   vorticity_unbounded_of_logarithmic logarithmicGradientConstant

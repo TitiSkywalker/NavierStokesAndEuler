@@ -79,12 +79,12 @@ variable (M : EulerMeanPacketProvider.Data)
 include hδ1 hα L NB LM hW hprofile hX hlog hfrequency hdelta hroot htrace hXs hF hXY hY hdet
   hell1 hK hDp hVp hWp
 
-theorem initialized_uniform_child_label_bounds (q : ℕ)
+theorem initialized_uniform_child_label_bounds q
     (hk69 : 69 ≤ k) (hKk : K ≤ k)
     (hbig : 2+45*embeddingCost ≤ k) (hcost : fixedCost q ≤ k)
     (hinv : ell⁻¹ ≤ k^(3/4 : ℝ)) :
     ∃ (hn : 1 ≤ truncation k)
-        (Q : EulerAllOrderDriftCorrection.Budget period D.T_pos
+        (Q : Budget period D.T_pos
           (initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree
             (truncation k) hn k hk))
         (G : EulerPhysicalGraphFlowBounds.Data period D.T)
@@ -98,7 +98,7 @@ theorem initialized_uniform_child_label_bounds (q : ℕ)
         G.A₁ = Q.liftedPacketDerivativeCoefficient period
           (initializedNormalizedDerivativeField M D hTime τ hτ hτT B δ hδ ξ hs α (truncation k) k) ∧
         (∀ t z, graphConstraint k D.m₀ (G.A.field t z)=0) ∧
-        (∀ (s n : ℕ), n+6 ≤ s → ∀ t : Icc (0 : ℝ) D.T,
+        (∀ (s n : ℕ), n+6 ≤ s → ∀ t,
           weightedNorm period 6 n (Q.initialRadius/4) ((Q.fieldTower period).realization s t) ≤ EulerPacketInitializedCost.weightSize W*delta (expansion k) ∧
           weightedNorm period 6 n (Q.initialRadius/4) ((Q.pressureTower period).realization s t) ≤ EulerPacketInitializedCost.weightSize W*delta (expansion k) ∧
           weightedNorm period 6 n (Q.initialRadius/4) ((Q.timeDerivativeTower period).realization s t) ≤ EulerPacketInitializedCost.weightSize W*delta (expansion k)) ∧
@@ -124,24 +124,22 @@ theorem initialized_uniform_child_label_bounds (q : ℕ)
             (k^(10*(q+2)))^(n+1)*(n.factorial : ℝ)^2) ∧
         (∀ (t : Icc (0 : ℝ) D.T) (x : Space),
           ‖(G.displacementField k D.m₀ ell hell t).field x‖ ≤ k^(-(1/4 : ℝ))) := by
-  obtain ⟨hn,Q,G,hδQ,hρQ,hA,hA1,hgraph,hweighted,herror,hfields⟩ :=
+  obtain ⟨hn,Q,G,hδQ,hρQ,hA,hA1,hC,hD,hE,hB⟩ :=
     initialized_uniform_flow_and_shear M D hTime τ hτ hτT B δ hδ hδ1 ξ hs α hα
       L NB LM Cagree W hW hprofile k hk hX hlog hfrequency hdelta hroot htrace
       X Y hXs hF hXY hY hdet
-  have hcoarse (t : Icc (0 : ℝ) D.T) :=
-    EulerPhysicalChildFields.coarsen_graph_bounds k ell (by linarith) hell hinv
-      (G.displacementField k D.m₀ ell hell t) (G.velocityField k D.m₀ ell hell t)
-      (G.accelerationFieldL2 k D.m₀ ell hell t)
-      (by convert (hfields ell hell hell1 t).1 using 1 <;> norm_num)
-      (by convert (hfields ell hell hell1 t).2.1 using 1 <;> norm_num)
-      (by convert (hfields ell hell hell1 t).2.2.1 using 1; norm_num)
-      (by convert (hfields ell hell hell1 t).2.2.2.1 using 1 <;> norm_num)
-      (by convert (hfields ell hell hell1 t).2.2.2.2 using 1 <;> norm_num)
-  obtain ⟨E,hmatch,hlabel⟩ := EulerPhysicalChildFields.exists_source_child_fields
-    G k D.m₀ hgraph ell hell Dp Vp Wp K hK hDp hVp hWp q hk69 hKk hbig hcost hcoarse
-  refine ⟨hn,Q,G,E,hδQ,hρQ,hA,hA1,hgraph,hweighted,herror,hmatch,hlabel,?_⟩
+  obtain ⟨E,hH,hG⟩ := EulerPhysicalChildFields.exists_source_child_fields
+    G k D.m₀ hC ell hell Dp Vp Wp K hK hDp hVp hWp q hk69 hKk hbig hcost (fun t ↦ (EulerPhysicalChildFields.coarsen_graph_bounds k ell (by linarith) hell hinv
+        (G.displacementField k D.m₀ ell hell t) (G.velocityField k D.m₀ ell hell t)
+        (G.accelerationFieldL2 k D.m₀ ell hell t)
+        (by convert (hB ell hell hell1 t).1 using 1 <;> norm_num)
+        (by convert (hB ell hell hell1 t).2.1 using 1 <;> norm_num)
+        (by convert (hB ell hell hell1 t).2.2.1 using 1; norm_num)
+        (by convert (hB ell hell hell1 t).2.2.2.1 using 1 <;> norm_num)
+        (by convert (hB ell hell hell1 t).2.2.2.2 using 1 <;> norm_num)))
+  refine ⟨hn,Q,G,E,hδQ,hρQ,hA,hA1,hC,hD,hE,hH,hG,?_⟩
   intro t x
-  simpa only [norm_iteratedFDeriv_zero,pow_zero,Nat.factorial_zero,Nat.cast_one,
-    one_pow,mul_one] using (hfields ell hell hell1 t).2.2.2.1 0 x
+  simpa [norm_iteratedFDeriv_zero,pow_zero,Nat.factorial_zero,Nat.cast_one,
+    one_pow,mul_one] using (hB ell hell hell1 t).2.2.2.1 0 x
 
 end EulerPacketTerminalDatum

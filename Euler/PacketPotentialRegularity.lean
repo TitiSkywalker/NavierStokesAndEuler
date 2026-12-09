@@ -34,13 +34,12 @@ def curlLinear : (Space →L[ℝ] Space) →ₗ[ℝ] Space where
 
 def curlOperator : (Space →L[ℝ] Space) →L[ℝ] Space := curlLinear.toContinuousLinearMap
 
-@[simp] theorem curlOperator_apply (A : Space →L[ℝ] Space) : curlOperator A = curlMatrix A := rfl
+@[simp] theorem curlOperator_apply A : curlOperator A = curlMatrix A := rfl
 
-theorem coveringPotential_contDiff (P : ℝ) (hP : 0 ≤ P)
-    (m : Space → Space) (A : LiftTangent → Space)
+theorem coveringPotential_contDiff P (hP : 0 ≤ P)
+    m A
     (hm : ContDiff ℝ ∞ m) (hnz : ∀ y, m y ≠ 0) (hA : ContDiff ℝ ∞ A) :
-    ContDiff ℝ ∞ (coveringPotential P m A) := by
-  exact primitive_joint_contDiff P hP
+    ContDiff ℝ ∞ (coveringPotential P m A) := primitive_joint_contDiff P hP
     (fun z : LiftTangent => potentialMultiplier (m z.1) (A z))
     (((potentialMultiplier_contDiff m hm hnz).comp contDiff_fst).clm_apply hA)
 

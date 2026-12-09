@@ -14,6 +14,7 @@ public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
+open Module
 
 @[expose] public section
 
@@ -40,64 +41,62 @@ local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
 local instance (n : ℕ) : NormedAddCommGroup (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 local instance (n : ℕ) : NormedSpace ℝ (X →ᵇ (E [×n]→L[ℝ] V)) := inferInstance
 
-def coordinates (b : Module.Basis ι ℝ E) (n : ℕ) :
+def coordinates (b : Basis ι ℝ E) (n : ℕ) :
     (E [×n]→L[ℝ] V) →L[ℝ] ((Fin n → ι) → V) :=
   ContinuousLinearMap.pi (fun w =>
     (ContinuousLinearMap.id ℝ (E [×n]→L[ℝ] V)).flipMultilinear (fun i => b (w i)))
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [Fintype ι] in
-theorem coordinates_injective (b : Module.Basis ι ℝ E) (n : ℕ) :
+theorem coordinates_injective (b : Basis ι ℝ E) n :
     Function.Injective (coordinates (V := V) b n) := by
   intro A B h
   apply ContinuousMultilinearMap.toMultilinearMap_injective
-  apply Module.Basis.ext_multilinear (fun _ : Fin n => b)
+  apply Basis.ext_multilinear (fun _ => b)
   intro w
   exact congrFun h w
 
-def reassembly (b : Module.Basis ι ℝ E) (n : ℕ) :
+def reassembly (b : Basis ι ℝ E) (n : ℕ) :
     ((Fin n → ι) → V) →L[ℝ] (E [×n]→L[ℝ] V) :=
   ((coordinates (V := V) b n).toLinearMap.leftInverse).toContinuousLinearMap
 
 omit [FiniteDimensional ℝ E] in
-theorem reassembly_coordinates (b : Module.Basis ι ℝ E) (n : ℕ) (A : E [×n]→L[ℝ] V) :
-    reassembly b n (coordinates b n A) = A :=
-  LinearMap.leftInverse_apply_of_inj
-    (LinearMap.ker_eq_bot.mpr (coordinates_injective b n)) A
+theorem reassembly_coordinates (b : Basis ι ℝ E) n (A : E [×n]→L[ℝ] V) :
+    reassembly b n (coordinates b n A) = A := LinearMap.leftInverse_apply_of_inj
+    (LinearMap.ker_eq_bot.2 (coordinates_injective b n)) A
 
 def tupleBounded {j : Type*} [Fintype j] :
     (j → (X →ᵇ V)) →L[ℝ] (X →ᵇ (j → V)) := by
   classical
-  exact ∑ i : j,
+  exact ∑ i,
     ((ContinuousLinearMap.single ℝ (fun _ : j => V) i).compLeftContinuousBounded X).comp
       (ContinuousLinearMap.proj i)
 
 omit [FiniteDimensional ℝ V] in
-theorem tupleBounded_apply {j : Type*} [Fintype j]
-    (u : j → (X →ᵇ V)) (x : X) (i : j) :
+theorem tupleBounded_apply {j} [Fintype j]
+    (u : j → (X →ᵇ V)) x i :
     tupleBounded u x i = u i x := by
   classical
   simp [tupleBounded]
 
-def coordinatePath (b : Module.Basis ι ℝ E) (n : ℕ)
+def coordinatePath (b : Basis ι ℝ E) (n : ℕ)
     (u : (Fin n → ι) → C(K, X →ᵇ V)) : C(K, X →ᵇ (E [×n]→L[ℝ] V)) where
   toFun t := (reassembly (V := V) b n).compLeftContinuousBounded X
-    (tupleBounded (fun w => u w t))
+    (tupleBounded (u · t))
   continuous_toFun :=
     ((reassembly (V := V) b n).compLeftContinuousBounded X).continuous.comp
       ((tupleBounded (X := X) (V := V)).continuous.comp
         (continuous_pi (fun w => (u w).continuous)))
 
 omit [CompactSpace K] [FiniteDimensional ℝ E] in
-theorem coordinatePath_eq (b : Module.Basis ι ℝ E) (n : ℕ)
-    (u : (Fin n → ι) → C(K, X →ᵇ V)) (t : K) (x : X)
-    (A : E [×n]→L[ℝ] V) (hu : ∀ w, u w t x = A (fun i => b (w i))) :
+theorem coordinatePath_eq (b : Basis ι ℝ E) n
+    (u : (Fin n → ι) → C(K, X →ᵇ V)) t x
+    A (hu : ∀ w, u w t x = A (fun i => b (w i))) :
     coordinatePath b n u t x = A := by
   change reassembly b n (tupleBounded _ x) = A
-  have he : tupleBounded (fun w => u w t) x = coordinates b n A := by
-    funext w
-    rw [tupleBounded_apply]
-    exact hu w
-  rw [he, reassembly_coordinates]
+  rw [(show tupleBounded (u · t) x = coordinates b n A by
+      funext w
+      rw [tupleBounded_apply]
+      exact hu w), reassembly_coordinates]
 
 end EulerBoundedTensorCoordinates
 
@@ -112,7 +111,7 @@ variable {K E V ι : Type u} [TopologicalSpace K] [CompactSpace K] [Fintype ι]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-def ofCoordinateJets (b : Module.Basis ι ℝ E) (f : C(K, E →ᵇ V))
+def ofCoordinateJets (b : Basis ι ℝ E) (f : C(K, E →ᵇ V))
     (hf : ∀ t, ContDiff ℝ ∞ (f t : E → V))
     (u : (n : ℕ) → (Fin n → ι) → C(K, E →ᵇ V))
     (hu : ∀ n w t x, u n w t x = iteratedFDeriv ℝ n (f t : E → V) x (fun i => b (w i))) :
@@ -120,6 +119,6 @@ def ofCoordinateJets (b : Module.Basis ι ℝ E) (f : C(K, E →ᵇ V))
   field := f
   smooth := hf
   jet n := coordinatePath b n (u n)
-  jet_eq n t x := coordinatePath_eq b n (u n) t x _ (fun w => hu n w t x)
+  jet_eq n t x := coordinatePath_eq b n (u n) t x _ (hu n · t x)
 
 end SmoothTimeField

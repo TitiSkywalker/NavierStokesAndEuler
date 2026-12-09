@@ -30,7 +30,7 @@ namespace EulerPacketCylinderField
 open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion EulerPacketTimeProfile
   EulerPacketCoarseMajorant EulerParameterWordGevrey
 
-theorem normalComponentMap_norm_le (m : Space) : ‖normalComponentMap m‖ ≤ ‖m‖ :=
+theorem normalComponentMap_norm_le m : ‖normalComponentMap m‖ ≤ ‖m‖ :=
   (normalComponentMap.le_opNorm m).trans
     ((mul_le_mul_of_nonneg_right normalComponentMap_norm (norm_nonneg m)).trans_eq (one_mul _))
 
@@ -46,29 +46,23 @@ variable {P T : ℝ} [Fact (0 < P)] {N : ℕ} {a : ℕ → Profile} {support : S
 
 include hG hR ha hb hN hRc
 
-theorem normalizedNormal_bound (m : Space) (hm : ‖m‖ ≤ 1)
+theorem normalizedNormal_bound m (hm : ‖m‖ ≤ 1)
     (htan : ∀ (t : Icc (0 : ℝ) T) x θ,
       inner ℝ m (O.inverseFrame (t,(x,θ)) ((a 1).high (t,(x,θ))))=0)
-    (k : ℝ) (hk : 4 ≤ k) (hbase : tailBase R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
+    k (hk : 4 ≤ k) (hbase : tailBase R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (((C.inverse.multiply (velocityField hT G k⁻¹)).smul k).map (normalComponentMap m)).WordBound
       6 (4*R) (BC.multiplierCost*(fixedVelocityGradeCost R S.H0 2+2)/k) 0 := by
-  have hk0 : 0 < k := by linarith
-  have hA : 0 ≤ BC.multiplierCost*(fixedVelocityGradeCost R S.H0 2+2)/k :=
-    div_nonneg (mul_nonneg BC.multiplierCost_nonneg
-      (by have := fixedVelocityGradeCost_nonneg R S.H0 (zero_le_one.trans hR) 2; linarith)) hk0.le
-  have hE := (normalizedRemainder_bound hT G hG hR ha hb hN BC hRc k hk hbase).map (normalComponentMap m)
-  have hE' := hE.mono_amplitude (by linarith : 0 ≤ 4*R)
-    ((mul_le_mul_of_nonneg_right ((normalComponentMap_norm_le m).trans hm) hA).trans_eq (one_mul _))
-  apply hE'.of_raw_eq (((C.inverse.multiply (velocityField hT G k⁻¹)).smul k).map (normalComponentMap m))
+  apply (((normalizedRemainder_bound hT G hG hR ha hb hN BC hRc k hk hbase).map (normalComponentMap m)).mono_amplitude (by linarith : 0 ≤ 4*R)
+      ((mul_le_mul_of_nonneg_right ((normalComponentMap_norm_le m).trans hm) (div_nonneg (mul_nonneg BC.multiplierCost_nonneg
+          (by have := fixedVelocityGradeCost_nonneg R S.H0 (zero_le_one.trans hR) 2; linarith)) (show 0 < k by linarith).le : 0 ≤ BC.multiplierCost*(fixedVelocityGradeCost R S.H0 2+2)/k)).trans_eq (one_mul _))).of_raw_eq (((C.inverse.multiply (velocityField hT G k⁻¹)).smul k).map (normalComponentMap m))
   intro t x θ
-  have hz : normalComponentMap m (O.inverseFrame (t,(x,θ)) ((a 1).high (t,(x,θ))))=0 := by
-    rw [normalComponentMap_apply,htan t x θ]
-    exact map_zero _
   change normalComponentMap m (k • O.inverseFrame (t,(x,θ))
       (fieldSum (N+1) k⁻¹ (assembledVelocity N a) (t,(x,θ)))) =
     normalComponentMap m (k • O.inverseFrame (t,(x,θ))
       (fieldSum (N+1) k⁻¹ (assembledVelocity N a) (t,(x,θ))-k⁻¹ • (a 1).high (t,(x,θ))))
-  simp only [map_smul,map_sub,hz,smul_zero,sub_zero]
+  simp [map_smul,map_sub,(show normalComponentMap m (O.inverseFrame (t,(x,θ)) ((a 1).high (t,(x,θ))))=0 by
+      rw [normalComponentMap_apply,htan t x θ]
+      exact map_zero _),smul_zero,sub_zero]
 
 end ProfileRegularity
 end EulerPacketCylinderField

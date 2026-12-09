@@ -50,16 +50,16 @@ def smoothField (t : Icc (0 : ℝ) D.T) : SmoothL2Field Space where
     (Lp.memLp (tensorPath D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF n t)).ae_eq
       (tensorPath_ae D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF n t)
 
-theorem smoothField_jetLp (n : ℕ) (t : Icc (0 : ℝ) D.T) :
+theorem smoothField_jetLp n t :
     (smoothField D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF t).jetLp n =
       tensorPath D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF n t := by
   apply Lp.ext
   exact (SmoothL2Field.jetLp_ae _ n).trans
     (tensorPath_ae D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF n t).symm
 
-theorem smoothField_jetLp_continuous (n : ℕ) :
+theorem smoothField_jetLp_continuous n :
     Continuous (fun t => (smoothField D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF t).jetLp n) := by
-  simp only [smoothField_jetLp]
+  simp [smoothField_jetLp]
   exact (tensorPath D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF n).continuous
 
 end EulerPacketSourceVolumeSobolev

@@ -49,32 +49,28 @@ theorem active_of_mem_tsupport
     (D : CoherentFamily h degree N Δ standardRegion.carrier ℝ)
     (Hm : GaugeMomentBalances.MovingField standardRegion commonGauge.radial.inner
       commonGauge.radial.outer D.native)
-    {w : SpaceTime} (ht : w ∈ preterminal)
+    {w} (ht : w ∈ preterminal)
     (hq : physicalQ h w ≤ ChartScales.Q N) (hs : w ∈ tsupport D.field) :
     w ∈ ActualPolarCoverage.active := by
-  have hqpos := physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half ht
-  obtain ⟨n, hn, hqn, hnq⟩ := exists_comparable_band N hqpos hq
-  have hu : (graph h n (D.gap n) w).2.1 ∈ standardRegion.carrier :=
-    PhysicalStageSupport.comparable_graph_mem outgoing.data.h_pos
-      outgoing.data.h_lt_half n (D.gap n) ht hqn hnq
+  obtain ⟨n, hn, hqn, hnq⟩ := exists_comparable_band N (physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half ht) hq
   have hr := D.native_ratio_on_tsupport outgoing.data.h_pos outgoing.data.h_lt_half
     standardRegion.isOpen (ActualMeanStageData.nativeSupport_of_moving D Hm)
-    n hn ht hu hs
+    n hn ht (PhysicalStageSupport.comparable_graph_mem outgoing.data.h_pos
+        outgoing.data.h_lt_half n (D.gap n) ht hqn hnq : (graph h n (D.gap n) w).2.1 ∈ standardRegion.carrier) hs
   change (graph h n (D.gap n) w).1 /
       VariableGaugeMean.qLength (2 * h) (graph h n (D.gap n) w).2.1 ∈
     Icc (PrimaryTargetBounds.leftRadius nominal)
       (PrimaryTargetBounds.rightRadius nominal) at hr
   have ha := PrimaryTargetBounds.leftRadius_pos nominal
-  have hb := PrimaryTargetBounds.rightRadius_pos nominal
-  have hnonneg := ha.le.trans hr.1
-  have hlower := (sq_le_sq₀ ha.le hnonneg).mpr hr.1
-  have hupper := (sq_le_sq₀ hnonneg hb.le).mpr hr.2
+  have hA := ha.le.trans hr.1
+  have hB := (sq_le_sq₀ ha.le hA).2 hr.1
+  have hC := (sq_le_sq₀ hA (PrimaryTargetBounds.rightRadius_pos nominal).le).2 hr.2
   have hsq := ActualPolarCoverage.graph_profileRadius_sq outgoing.data.h_pos
     outgoing.data.h_lt_half n (D.gap n) ht
-  have hasq : PrimaryTargetBounds.leftRadius nominal ^ 2 =
+  have hD : PrimaryTargetBounds.leftRadius nominal ^ 2 =
       2 * NominalConeAssembly.activeLeft nominal :=
     Real.sq_sqrt (mul_nonneg (by norm_num) (NominalConeAssembly.activeLeft_pos nominal).le)
-  have hbsq : PrimaryTargetBounds.rightRadius nominal ^ 2 =
+  have hE : PrimaryTargetBounds.rightRadius nominal ^ 2 =
       2 * NominalConeAssembly.activeRight nominal :=
     Real.sq_sqrt (mul_nonneg (by norm_num) (LeadingStressWeights.activeRight_pos nominal).le)
   change (SlowBorelBase.cartesianChart h w).2.1 ∈
@@ -85,31 +81,20 @@ theorem not_mem_tsupport_of_exterior
     (D : CoherentFamily h degree N Δ standardRegion.carrier ℝ)
     (Hm : GaugeMomentBalances.MovingField standardRegion commonGauge.radial.inner
       commonGauge.radial.outer D.native)
-    {w : SpaceTime} (ht : w ∈ preterminal)
+    {w} (ht : w ∈ preterminal)
     (hq : physicalQ h w ≤ ChartScales.Q N) (he : w ∉ ActualPolarCoverage.active) :
-    w ∉ tsupport D.field :=
-  fun hs => he (active_of_mem_tsupport D Hm ht hq hs)
-
-/-- Scalar coefficients and their Cartesian angular realization vanish as
-germs on the exterior of the closed nominal active annulus. -/
-theorem exterior_zero_germs
-    (D : CoherentFamily h degree N Δ standardRegion.carrier ℝ)
-    (Hm : GaugeMomentBalances.MovingField standardRegion commonGauge.radial.inner
-      commonGauge.radial.outer D.native)
-    {w : SpaceTime} (ht : w ∈ preterminal)
-    (hq : physicalQ h w ≤ ChartScales.Q N) (he : w ∉ ActualPolarCoverage.active) :
-    (D.field =ᶠ[𝓝 w] fun _ => 0) ∧ (D.angularField =ᶠ[𝓝 w] fun _ => 0) := by
-  have hs := not_mem_tsupport_of_exterior D Hm ht hq he
-  exact ⟨notMem_tsupport_iff_eventuallyEq.mp hs, D.angularField_zero_germ hs⟩
+    w ∉ tsupport D.field := by grind [active_of_mem_tsupport]
 
 theorem exterior_zero
     (D : CoherentFamily h degree N Δ standardRegion.carrier ℝ)
     (Hm : GaugeMomentBalances.MovingField standardRegion commonGauge.radial.inner
       commonGauge.radial.outer D.native)
-    {w : SpaceTime} (ht : w ∈ preterminal)
+    {w} (ht : w ∈ preterminal)
     (hq : physicalQ h w ≤ ChartScales.Q N) (he : w ∉ ActualPolarCoverage.active) :
     D.field w = 0 ∧ D.angularField w = 0 := by
-  have hg := exterior_zero_germs D Hm ht hq he
+  have hg : (D.field =ᶠ[𝓝 w] fun _ => 0) ∧ (D.angularField =ᶠ[𝓝 w] fun _ => 0) := by
+    have hs := not_mem_tsupport_of_exterior D Hm ht hq he
+    exact ⟨notMem_tsupport_iff_eventuallyEq.1 hs, D.angularField_zero_germ hs⟩
   exact ⟨hg.1.eq_of_nhds, hg.2.eq_of_nhds⟩
 
 end Support

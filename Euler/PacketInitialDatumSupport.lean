@@ -20,6 +20,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open Metric
 
 @[expose] public section
 
@@ -39,28 +40,24 @@ variable {q : ℕ} {B : ℝ} {S : Scales (q : ℝ) B} (P : ∀ n, Stage S n)
   (hq : requiredExponent ≤ q) (hB : commonThreshold gradientConstant hessianConstant ≤ B)
 
 theorem initialDataLimit_support
-    (hbase : tsupport (initialBase P).field ⊆ Metric.closedBall 0 2) :
-    tsupport (initialDataLimit P hq hB).field ⊆ Metric.closedBall 0 2 := by
+    (hbase : tsupport (initialBase P).field ⊆ closedBall 0 2) :
+    tsupport (initialDataLimit P hq hB).field ⊆ closedBall 0 2 := by
   let tail := initialLimit (initialTailInput P hq hB) (S.J+1)
     (by have h := S.stage_large; omega) (sourceConstant 4) 320 (sourceConstant_pos 4)
     (by norm_num) 20 1000 (scaleSequence S.J S.X 1) (S.sequence_one 1)
     (initialTail_parameter P hq hB) (initialTail_scale P hq hB) (initialTail_sigma P hq hB)
     (initialTail_four (S := S)) (initialTail_frequency P hq hB)
-  have htail : tsupport tail.field ⊆ Metric.closedBall 0 2 :=
-    initialLimit_support (initialTailInput P hq hB) (S.J+1)
+  change tsupport ((initialBase P).field+tail.field) ⊆ closedBall 0 2
+  exact (tsupport_add _ _).trans (union_subset hbase (initialLimit_support (initialTailInput P hq hB) (S.J+1)
       (by have h := S.stage_large; omega) (sourceConstant 4) 320 (sourceConstant_pos 4)
       (by norm_num) 20 1000 (scaleSequence S.J S.X 1) (S.sequence_one 1)
       (initialTail_parameter P hq hB) (initialTail_scale P hq hB) (initialTail_sigma P hq hB)
-      (initialTail_four (S := S)) (initialTail_frequency P hq hB)
-  change tsupport ((initialBase P).field+tail.field) ⊆ Metric.closedBall 0 2
-  exact (tsupport_add _ _).trans (union_subset hbase htail)
+      (initialTail_four (S := S)) (initialTail_frequency P hq hB) : tsupport tail.field ⊆ closedBall 0 2))
 
 theorem initialDataLimit_support_of_physical
-    (hbase : tsupport (fun x => (P 1).state.evolution.velocity (0,x)) ⊆ Metric.closedBall 0 2) :
-    tsupport (initialDataLimit P hq hB).field ⊆ Metric.closedBall 0 2 := by
+    (hbase : tsupport (fun x => (P 1).state.evolution.velocity (0,x)) ⊆ closedBall 0 2) :
+    tsupport (initialDataLimit P hq hB).field ⊆ closedBall 0 2 := by
   apply initialDataLimit_support P hq hB
-  have he : (initialBase P).field=(fun x => (P 1).state.evolution.velocity (0,x)) :=
-    funext (fun x => ((P 1).state.regularity.velocity_match (P 1).parent.zeroTime x).symm)
-  rwa [he]
+  rwa [(funext (fun x => ((P 1).state.regularity.velocity_match (P 1).parent.zeroTime x).symm) : (initialBase P).field=(fun x => (P 1).state.evolution.velocity (0,x)))]
 
 end EulerPacketInduction.Stage

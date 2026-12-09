@@ -50,26 +50,25 @@ local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 variable {K : Type*} [TopologicalSpace K]
 
 theorem continuous_sobolev (A : K → SmoothL2Field Space)
-    (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) (q : ℕ) :
+    (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) q :
     Continuous (fun t => ordinarySobolev q (A t).toLp (A t).translation_contDiff) := by
   apply ordinarySobolev_continuous q (fun t => (A t).toLp) (fun t => (A t).translation_contDiff)
   intro n _
-  have he : (fun t => iteratedFDeriv ℝ n
-      (fun a : Space => EulerMeanSolenoidal.translation a (A t).toLp) 0) =
+  rw [(show (fun t => iteratedFDeriv ℝ n
+      (fun a => EulerMeanSolenoidal.translation a (A t).toLp) 0) =
       fun t => EulerLpDerivative.multilinearBundling (P := Space) (V := Space) volume n
-        ((A t).jetLp n) := by
-    funext t
-    have h := (A t).iteratedFDeriv_translation_eq n 0
-    rw [EulerLpTranslation.translation_zero] at h
-    simpa only [EulerLpTranslation.translation,EulerMeanSolenoidal.translation] using h
-  rw [he]
+        ((A t).jetLp n) by
+      funext t
+      have h := (A t).iteratedFDeriv_translation_eq n 0
+      rw [EulerLpTranslation.translation_zero] at h
+      simpa [EulerLpTranslation.translation,EulerMeanSolenoidal.translation] using h)]
   exact (EulerLpDerivative.multilinearBundling (P := Space) (V := Space) volume n).continuous.comp (hA n)
 
 def sobolevPath (A : K → SmoothL2Field Space)
     (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) (q : ℕ) : C(K,SobolevSpace 1 q) :=
   ⟨fun t => ordinarySobolev q (A t).toLp (A t).translation_contDiff,continuous_sobolev A hA q⟩
 
-theorem restrict_sobolev {p q : ℕ} (h : q ≤ p) (A : SmoothL2Field Space) :
+theorem restrict_sobolev {p q} h (A : SmoothL2Field Space) :
     restrictOperator 1 h (ordinarySobolev p A.toLp A.translation_contDiff) =
       ordinarySobolev q A.toLp A.translation_contDiff := by
   apply value_injective 1
@@ -80,27 +79,18 @@ theorem restrict_sobolev {p q : ℕ} (h : q ≤ p) (A : SmoothL2Field Space) :
 def observation (q : ℕ) (hq : 3 ≤ q) (x : LiftDomain 1) : SobolevSpace 1 q →L[ℝ] Space :=
   (pointEvaluation 1 x).comp (restrictOperator 1 hq)
 
-theorem observation_apply (q : ℕ) (hq : 3 ≤ q) (x : LiftDomain 1) (A : SmoothL2Field Space) :
+theorem observation_apply q hq x (A : SmoothL2Field Space) :
     observation q hq x (ordinarySobolev q A.toLp A.translation_contDiff) = A.field x.1 := by
   change pointEvaluation 1 x
     (restrictOperator 1 hq (ordinarySobolev q A.toLp A.translation_contDiff)) = _
-  rw [restrict_sobolev]
-  apply pointEvaluation_eq 1 x _ (fun z : LiftDomain 1 => A.field z.1)
+  simp only [restrict_sobolev]
+  apply pointEvaluation_eq 1 x _ (fun z => A.field z.1)
     (A.smooth.continuous.comp continuous_fst)
   exact Filter.EventuallyEq.trans
     (Filter.Eventually.of_forall (fun z =>
-      congrArg (fun u : LiftL2 1 => u z) (ordinarySobolev_value 3 A.toLp A.translation_contDiff)))
+      congrArg (fun u => u z) (ordinarySobolev_value 3 A.toLp A.translation_contDiff)))
     ((ordinaryLift_ae A.toLp).trans
       (ordinaryProjection_measurePreserving.quasiMeasurePreserving.ae A.toLp_ae))
-
-theorem observation_injective (q : ℕ) (hq : 3 ≤ q) :
-    Function.Injective (fun u : SobolevSpace 1 q => fun x : LiftDomain 1 => observation q hq x u) := by
-  intro u v h
-  apply value_injective 1
-  apply Lp.ext
-  filter_upwards [EulerSobolevPointEvaluation.representative_ae 1 (restrictOperator 1 hq u),
-    EulerSobolevPointEvaluation.representative_ae 1 (restrictOperator 1 hq v)] with x hu hv
-  exact hu.trans ((congrFun h x).trans hv.symm)
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (A B : Icc (0 : ℝ) T → SmoothL2Field Space)
@@ -111,24 +101,28 @@ variable (T : ℝ) (hT : 0 ≤ T)
       ((B ⟨t,ht.1.le,ht.2.le⟩).field x) t)
 
 include hd in
-theorem sobolevPath_hasDerivWithinAt_of_three_le (q : ℕ) (hq : 3 ≤ q)
-    (t : Icc (0 : ℝ) T) :
+theorem sobolevPath_hasDerivWithinAt_of_three_le q (hq : 3 ≤ q)
+    t :
     HasDerivWithinAt (extendPath T hT (sobolevPath A hA q))
       (sobolevPath B hB q t) (Icc (0 : ℝ) T) t := by
   apply EulerSeparatingTimeDerivative.hasDerivWithinAt T hT (sobolevPath A hA q)
-    (sobolevPath B hB q) (observation q hq) (observation_injective q hq)
+    (sobolevPath B hB q) (observation q hq) ((show Function.Injective (fun u => fun x => observation q hq x u) by
+        intro u v h
+        apply value_injective 1
+        apply Lp.ext
+        filter_upwards [EulerSobolevPointEvaluation.representative_ae 1 (restrictOperator 1 hq u),
+          EulerSobolevPointEvaluation.representative_ae 1 (restrictOperator 1 hq v)] with x hu hv
+        exact hu.trans ((congrFun h x).trans hv.symm)))
   intro x r hr
-  simpa only [extendPath,sobolevPath,ContinuousMap.coe_mk,observation_apply] using hd r hr x.1
+  simpa [extendPath,sobolevPath,ContinuousMap.coe_mk,observation_apply] using hd r hr x.1
 
 include hd in
-theorem sobolevPath_hasDerivWithinAt (q : ℕ) (t : Icc (0 : ℝ) T) :
+theorem sobolevPath_hasDerivWithinAt q t :
     HasDerivWithinAt (extendPath T hT (sobolevPath A hA q))
       (sobolevPath B hB q t) (Icc (0 : ℝ) T) t := by
-  have hb := sobolevPath_hasDerivWithinAt_of_three_le T hT A B hA hB hd (q+3) (by omega) t
-  have hs := (restrictOperator 1 (by omega : q ≤ q+3)).hasFDerivAt.comp_hasDerivWithinAt
-    (t : ℝ) hb
-  convert! hs using 1 <;>
-    simp only [extendPath,sobolevPath,ContinuousMap.coe_mk,Function.comp_def,restrict_sobolev]
+  convert! ((restrictOperator 1 (by omega : q ≤ q+3)).hasFDerivAt.comp_hasDerivWithinAt
+      (t : ℝ) (sobolevPath_hasDerivWithinAt_of_three_le T hT A B hA hB hd (q+3) (by omega) t)) using 1 <;>
+    simp [extendPath,sobolevPath,ContinuousMap.coe_mk,Function.comp_def,restrict_sobolev]
   rfl
 
 end EulerSmoothFieldSobolevTime

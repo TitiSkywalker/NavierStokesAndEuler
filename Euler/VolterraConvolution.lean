@@ -61,10 +61,8 @@ include hK in
 /-- The translated path integrand is measurable despite the possible kernel singularity at zero. -/
 theorem causalIntegrand_measurable (f : C(Icc (0 : ℝ) T, Y)) (t : Icc (0 : ℝ) T) :
     AEStronglyMeasurable (causalIntegrand T hT K f t) (volume.restrict (Ioc 0 T)) := by
-  have hc : ContinuousOn (fun r : ℝ => K r (extendPath T hT f (t.val - r))) (Ioc 0 T) :=
-    hK.comp (continuous_id.prodMk ((extendPath_continuous T hT f).comp
-      (continuous_const.sub continuous_id))).continuousOn (fun r hr => ⟨hr.1, mem_univ _⟩)
-  exact (hc.aestronglyMeasurable measurableSet_Ioc).indicator measurableSet_Iic
+  exact ((hK.comp (continuous_id.prodMk ((extendPath_continuous T hT f).comp
+      (continuous_const.sub continuous_id))).continuousOn (fun r hr => ⟨hr.1, mem_univ _⟩) : ContinuousOn (fun r : ℝ => K r (extendPath T hT f (t.val - r))) (Ioc 0 T)).aestronglyMeasurable measurableSet_Ioc).indicator measurableSet_Iic
 
 include hk0 hbound in
 /-- The causal integrand is bounded by an integrable scalar kernel times the path norm. -/
@@ -95,27 +93,22 @@ theorem causalIntegrand_continuousAt (f : C(Icc (0 : ℝ) T, Y)) (t : Icc (0 : �
       (continuous_subtype_val.sub continuous_const))
   rcases lt_or_gt_of_ne hr with hrt | htr
   · apply hc.continuousAt.congr_of_eventuallyEq
-    have he : ∀ᶠ s : Icc (0 : ℝ) T in 𝓝 t, r < s.val :=
-      (continuous_subtype_val.tendsto t).eventually (Ioi_mem_nhds hrt)
-    filter_upwards [he] with s hs
+    filter_upwards [((continuous_subtype_val.tendsto t).eventually (Ioi_mem_nhds hrt) : ∀ᶠ s : Icc (0 : ℝ) T in 𝓝 t, r < s.val)] with s hs
     simp only [causalIntegrand, indicator, mem_Iic, hs.le, ite_true]
   · apply (continuousAt_const (y := (0 : X))).congr_of_eventuallyEq
-    have he : ∀ᶠ s : Icc (0 : ℝ) T in 𝓝 t, s.val < r :=
-      (continuous_subtype_val.tendsto t).eventually (Iio_mem_nhds htr)
-    filter_upwards [he] with s hs
-    simp only [causalIntegrand, indicator, mem_Iic, not_le.mpr hs, ite_false]
+    filter_upwards [((continuous_subtype_val.tendsto t).eventually (Iio_mem_nhds htr) : ∀ᶠ s : Icc (0 : ℝ) T in 𝓝 t, s.val < r)] with s hs
+    simp only [causalIntegrand, indicator, mem_Iic, not_le.2 hs, ite_false]
 
 include hK hk hk0 hbound in
 /-- Dominated convergence proves continuity of the actual singular causal integral. -/
 theorem causalIntegral_continuous (f : C(Icc (0 : ℝ) T, Y)) :
     Continuous (fun t : Icc (0 : ℝ) T => ∫ r in Ioc 0 T, causalIntegrand T hT K f t r) := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro t
   apply continuousAt_of_dominated
     (Filter.Eventually.of_forall (causalIntegrand_measurable T hT K hK f))
     (Filter.Eventually.of_forall fun s => ?_) (hk.mul_const ‖f‖)
-  · have hn : ∀ᵐ r : ℝ ∂volume.restrict (Ioc 0 T), r ≠ t.val := by
-      exact compl_mem_ae_iff.mpr (measure_singleton _)
+  · have hn : ∀ᵐ r : ℝ ∂volume.restrict (Ioc 0 T), r ≠ t.val := compl_mem_ae_iff.2 (measure_singleton _)
     filter_upwards [hn] with r hr
     exact causalIntegrand_continuousAt T hT K f t r hr
   · filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with r hr
@@ -140,7 +133,7 @@ include hK hk hk0 hbound in
 /-- The actual time convolution has the sharp path-norm estimate by the kernel mass. -/
 theorem convolution_bound (f : C(Icc (0 : ℝ) T, Y)) :
     ‖convolution T hT K k hK hk hk0 hbound f‖ ≤ kernelMass T k * ‖f‖ := by
-  apply (ContinuousMap.norm_le _ (mul_nonneg (kernelMass_nonneg T k hk0) (norm_nonneg f))).mpr
+  apply (ContinuousMap.norm_le _ (mul_nonneg (kernelMass_nonneg T k hk0) (norm_nonneg f))).2
   intro t
   change ‖∫ r in Ioc 0 T, causalIntegrand T hT K f t r‖ ≤ _
   calc

@@ -17,6 +17,7 @@ public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open SmoothTimeField
 
 @[expose] public section
 
@@ -53,18 +54,17 @@ variable (B R : ℝ) (hB : 0 ≤ B) (hR : 0 < R) (hsmall : B*R*T ≤ 1/8)
   (A₁ : SmoothTimeField (Icc (0 : ℝ) T) E E)
 
 def accelerationCoefficient : SmoothTimeField (Icc (0 : ℝ) T) E E :=
-  (A₁.add (SmoothTimeField.bilinear (ContinuousLinearMap.id ℝ (E →L[ℝ] E)) A.derivative A)).compDisplacement
+  (A₁.add (bilinear (ContinuousLinearMap.id ℝ (E →L[ℝ] E)) A.derivative A)).compDisplacement
     (displacementCoefficient T hT A B R hB hR hsmall hb)
 
-@[simp] theorem accelerationCoefficient_apply (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem accelerationCoefficient_apply t x :
     (accelerationCoefficient T hT A B R hB hR hsmall hb A₁).field t x =
       accelerationFamily T hT A A₁ x t := by
   change A₁.field t (x+(displacementCoefficient T hT A B R hB hR hsmall hb).field t x) +
     A.derivative.field t (x+(displacementCoefficient T hT A B R hB hR hsmall hb).field t x)
       (A.field t (x+(displacementCoefficient T hT A B R hB hR hsmall hb).field t x)) = _
   rw [displacementCoefficient_apply]
-  have he : x+((flowData T hT A).forward t x-x) = (flowData T hT A).forward t x := by abel
-  rw [he]
+  rw [(show x+((flowData T hT A).forward t x-x) = (flowData T hT A).forward t x by abel)]
   change A₁.field t ((flowData T hT A).forward t x) +
     A.derivativeField t ((flowData T hT A).forward t x)
       (A.field t ((flowData T hT A).forward t x)) = _
@@ -72,28 +72,25 @@ def accelerationCoefficient : SmoothTimeField (Icc (0 : ℝ) T) E E :=
   exact (accelerationFamily_apply T hT A A₁ x t).symm
 
 def deformationCoefficient : SmoothTimeField (Icc (0 : ℝ) T) E (E →L[ℝ] E) :=
-  (SmoothTimeField.constant (ContinuousLinearMap.id ℝ E)).add
+  (constant (ContinuousLinearMap.id ℝ E)).add
     (displacementCoefficient T hT A B R hB hR hsmall hb).derivative
 
-@[simp] theorem deformationCoefficient_apply (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem deformationCoefficient_apply t x :
     (deformationCoefficient T hT A B R hB hR hsmall hb).field t x =
-      fderiv ℝ (fun y => (flowData T hT A).forward t y) x := by
+      fderiv ℝ ((flowData T hT A).forward t ·) x := by
   change ContinuousLinearMap.id ℝ E+
     (displacementCoefficient T hT A B R hB hR hsmall hb).derivativeField t x = _
-  rw [SmoothTimeField.derivativeField_eq]
-  have he : ((displacementCoefficient T hT A B R hB hR hsmall hb).field t : E → E) =
-      fun y => (flowData T hT A).forward t y-y :=
-    funext (fun y => displacementCoefficient_apply T hT A B R hB hR hsmall hb t y)
-  rw [he]
-  have hd : fderiv ℝ (fun y => (flowData T hT A).forward t y-y) x =
-      fderiv ℝ (fun y => (flowData T hT A).forward t y) x - ContinuousLinearMap.id ℝ E := by
-    simpa only [Pi.sub_def, id_eq, fderiv_id] using
-      (fderiv_sub (𝕜 := ℝ) (f := fun y => (flowData T hT A).forward t y) (g := id)
-        ((forward_contDiff T hT A t).differentiable (by simp) x) differentiableAt_id)
-  rw [hd]
+  rw [derivativeField_eq]
+  rw [(funext (displacementCoefficient_apply T hT A B R hB hR hsmall hb t ·) : ((displacementCoefficient T hT A B R hB hR hsmall hb).field t : E → E) =
+      fun y => (flowData T hT A).forward t y-y)]
+  rw [(show fderiv ℝ (fun y => (flowData T hT A).forward t y-y) x =
+      fderiv ℝ ((flowData T hT A).forward t ·) x - ContinuousLinearMap.id ℝ E by
+      simpa [Pi.sub_def, id_eq, fderiv_id] using
+        (fderiv_sub (𝕜 := ℝ) (f := fun y => (flowData T hT A).forward t y) (g := id)
+          ((forward_contDiff T hT A t).differentiable (by simp) x) differentiableAt_id))]
   abel
 
-variable (htime : SmoothTimeField.TimeDerivative T hT A A₁)
+variable (htime : TimeDerivative T hT A A₁)
   (B₁ R₁ : ℝ) (hB₁ : 0 ≤ B₁) (hR₁ : 0 ≤ R₁)
   (hb₁ : ∀ n, ‖A₁.jet n‖ ≤ B₁*R₁^n*(n.factorial : ℝ)^2)
 

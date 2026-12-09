@@ -52,10 +52,7 @@ open scoped Topology
 
 def geometryConstant : ℝ := neighborStabilityConstant*frameConstant^2
 
-theorem geometryConstant_one : 1 ≤ geometryConstant := by
-  have hn : 1 ≤ neighborStabilityConstant := by
-    linarith only [neighborStabilityConstant_ge]
-  exact one_le_mul_of_one_le_of_one_le hn (one_le_pow₀ frame_properties.1)
+theorem geometryConstant_one : 1 ≤ geometryConstant := one_le_mul_of_one_le_of_one_le (show 1 ≤ neighborStabilityConstant by linarith only [neighborStabilityConstant_ge]) (one_le_pow₀ frame_properties.1)
 
 def activationMargin : ℝ :=
   1/(32*(activationConstant gradientConstant hessianConstant+1))
@@ -89,14 +86,6 @@ def correctionCostSpec : CostSpec where
   a_le_N := by norm_num
   b_pos := by norm_num
   C_pos := zero_lt_one
-
-theorem correctionCost_eq (J : ℕ) (X : ℝ) (n : ℕ) :
-    correctionCostSpec.cost J (scaleSequence J X) n =
-      (frequency J X n)^(-(1/4 : ℝ)) := by
-  simp only [correctionCostSpec,CostSpec.cost,EulerPacketSourceScaleBounds.monomialCost,
-    pow_zero,mul_one,one_mul,zero_mul,add_zero,frequency,← exp_mul,rpow_ofNat]
-  congr 1
-  ring
 
 def extraCost : Sum Unit Bool → CostSpec
   | .inl _ => EulerNormalPacketParameters.frequencySpec 4
@@ -142,104 +131,84 @@ structure Scales (c B : ℝ) where
   localized : baseGuardCost J (initialCoefficientCost+1) (initialCoefficientCost+1)
     gradientConstant boundaryLocalizationC2 X ≤ 1/2
 
-theorem exists_base_power : ∃ D : ℕ, 2000 ≤ D ∧
-    (firstFrequencyPower : ℝ) < (D : ℝ)*(theta/100) := by
-  have ht : 0 < theta/100 := by
-    norm_num [theta]
-  obtain ⟨d,hd⟩ := exists_nat_gt ((firstFrequencyPower : ℝ)/(theta/100))
-  refine ⟨max 2000 d,le_max_left _ _,?_⟩
-  apply (div_lt_iff₀ ht).mp
-  exact hd.trans_le (by exact_mod_cast (le_max_right 2000 d))
-
-theorem exists_scales (c B : ℝ) (hc : 0 ≤ c) : Nonempty (Scales c B) := by
-  obtain ⟨D,hD,hDfreq⟩ := exists_base_power
-  obtain ⟨J,hJ,hchoice⟩ := EulerPacketCommonScaleChoice.exists_common_guards extraCost D
+theorem exists_scales c B (hc : 0 ≤ c) : Nonempty (Scales c B) := by
+  obtain ⟨D,hD,hL⟩ := (show ∃ D : ℕ, 2000 ≤ D ∧
+      (firstFrequencyPower : ℝ) < (D : ℝ)*(theta/100) by
+      obtain ⟨d,hd⟩ := exists_nat_gt ((firstFrequencyPower : ℝ)/(theta/100))
+      refine ⟨max 2000 d,le_max_left _ _,?_⟩
+      apply (div_lt_iff₀ (show 0 < theta/100 by norm_num [theta])).1
+      exact hd.trans_le (by exact_mod_cast (le_max_right 2000 d)))
+  obtain ⟨J,hJ,hI⟩ := EulerPacketCommonScaleChoice.exists_common_guards extraCost D
     (by omega) 4 c geometryConstant gradientConstant gradientConstant hessianConstant 80
     (by norm_num) hc geometryConstant_one gradient_nonneg gradient_nonneg hessian_nonneg
   let η : ℝ := min (1/16) (min activationMargin
     (min (1/(1000000*geometryConstant)) (1/(8*(1+errorConstant frameConstant)))))
-  have hη : 0 < η := by
-    dsimp only [η]
-    positivity [activationMargin_pos,geometryConstant_one,errorConstant_nonneg frameConstant]
-  have hηsmall : η ≤ 1/16 := min_le_left _ _
-  have hηactivation : η ≤ activationMargin :=
-    (min_le_right _ _).trans (min_le_left _ _)
-  have hηgeom : η ≤ 1/(1000000*geometryConstant) :=
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hηrenew : η ≤ 1/(8*(1+errorConstant frameConstant)) :=
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  obtain ⟨X₀,δ,hX₀,hδ,hδη,hδhalf,hall⟩ := hchoice η hη
-  have hδgeometry : 1000000*geometryConstant*δ ≤ 1 := by
-    have hg : 0 < 1000000*geometryConstant := by positivity [geometryConstant_one]
-    have hh := (le_div_iff₀ hg).mp (hδη.trans hηgeom)
-    linarith only [hh]
-  have hδrenew : 2*(1+errorConstant frameConstant)*δ ≤ 1/4 := by
-    have hg : 0 < 8*(1+errorConstant frameConstant) := by
-      positivity [errorConstant_nonneg frameConstant]
-    have hh := (le_div_iff₀ hg).mp (hδη.trans hηrenew)
-    linarith only [hh]
-  have hevent : ∀ᶠ X : ℝ in atTop,
+  obtain ⟨X₀,δ,hX₀,hδ,hδη,hδhalf,hN⟩ := hI η (show 0 < η by
+      dsimp only [η]
+      positivity [activationMargin_pos,geometryConstant_one,errorConstant_nonneg frameConstant])
+  obtain ⟨X,hE,hG,hF,hB,hC,hM,hH⟩ := (show ∀ᶠ X in atTop,
       X₀ ≤ X ∧ 48000 ≤ X ∧ FirstScaleGuards J D X ∧
       (∀ n, UniversalFrequency (frequency J X n)) ∧
       (∀ n, B ≤ previousFrequency J D X n) ∧
       baseHorizon J X ≤ 1 ∧
       baseGuardCost J (initialCoefficientCost+1) (initialCoefficientCost+1)
-        gradientConstant boundaryLocalizationC2 X ≤ 1/2 := by
-    have hp : Tendsto (fun X : ℝ => X^D) atTop atTop :=
-      tendsto_pow_atTop (by omega)
-    filter_upwards [eventually_ge_atTop X₀,eventually_ge_atTop (48000 : ℝ),
-      eventually_firstScaleGuards J (by omega) D hD hDfreq,
-      eventually_all_frequency J (by omega) UniversalFrequency universal_frequency_eventually,
-      hp.eventually (eventually_ge_atTop B),
-      eventually_all_frequency J (by omega) (fun k => B ≤ k) (eventually_ge_atTop B),
-      eventually_base_guards J (by omega) (initialCoefficientCost+1) (initialCoefficientCost+1)
-        gradientConstant boundaryLocalizationC2 1 zero_lt_one]
-      with X hfloor hlarge hfirst hfrequency hprevious hnormal hb
-    refine ⟨hfloor,hlarge,hfirst,hfrequency,?_,hb.2.2.1,hb.2.2.2.2.2⟩
-    intro n
-    cases n with
-    | zero => exact hprevious
-    | succ n => exact hnormal n
-  obtain ⟨X,hfloor,hlarge,hfirst,hfrequency,hprevious,htime,hlocalized⟩ := hevent.exists
-  have hdata := hall X hfloor
-  have hX : 8 ≤ X := hX₀.trans hfloor
-  have hcorrection : SmallSeries (fun n => (frequency J X n)^(-(1/4 : ℝ))) δ := by
-    have hh := hdata.2.1 (Sum.inr true)
-    change SmallSeries (correctionCostSpec.cost J (scaleSequence J X)) δ at hh
-    convert hh using 1
-    funext n
-    exact (correctionCost_eq J X n).symm
+        gradientConstant boundaryLocalizationC2 X ≤ 1/2 by
+      filter_upwards [eventually_ge_atTop X₀,eventually_ge_atTop (48000 : ℝ),
+        eventually_firstScaleGuards J (by omega) D hD hL,
+        eventually_all_frequency J (by omega) UniversalFrequency universal_frequency_eventually,
+        (tendsto_pow_atTop (by omega) : Tendsto (fun X => X^D) atTop atTop).eventually (eventually_ge_atTop B),
+        eventually_all_frequency J (by omega) (B ≤ ·) (eventually_ge_atTop B),
+        eventually_base_guards J (by omega) (initialCoefficientCost+1) (initialCoefficientCost+1)
+          gradientConstant boundaryLocalizationC2 1 zero_lt_one]
+        with X hE hG hF hB hC hK hb
+      refine ⟨hE,hG,hF,hB,?_,hb.2.2.1,hb.2.2.2.2.2⟩
+      intro n
+      cases n with
+      | zero => exact hC
+      | succ n => exact hK n).exists
+  have hA := hN X hE
+  have hX : 8 ≤ X := hX₀.trans hE
   refine ⟨{
     J := J, D := D, X := X, δ := δ,
     stage_large := hJ, base_power := hD, x_large := hX, delta_pos := hδ,
-    delta_small := hδη.trans hηsmall, delta_activation := hδη.trans hηactivation,
-    delta_geometry := hδgeometry, actual := hdata.1, first := hfirst,
-    normal_frequency := hfrequency, previous_floor := hprevious,
-    frequency_series := hdata.2.1 (Sum.inl ()),
-    activation_series := hdata.2.1 (Sum.inr false),
-    correction_series := hcorrection, bad_series := hdata.2.2.1,
-    good_series := hdata.2.2.2.1,
+    delta_small := hδη.trans (min_le_left _ _ : η ≤ 1/16), delta_activation := hδη.trans ((min_le_right _ _).trans (min_le_left _ _) : η ≤ activationMargin),
+    delta_geometry := (show 1000000*geometryConstant*δ ≤ 1 by
+        linarith only [((le_div_iff₀ (show 0 < 1000000*geometryConstant by positivity [geometryConstant_one])).1 (hδη.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)) : η ≤ 1/(1000000*geometryConstant))))]), actual := hA.1, first := hF,
+    normal_frequency := hB, previous_floor := hC,
+    frequency_series := hA.2.1 (Sum.inl ()),
+    activation_series := hA.2.1 (Sum.inr false),
+    correction_series := (show SmallSeries (fun n => (frequency J X n)^(-(1/4 : ℝ))) δ by
+        have hh := hA.2.1 (Sum.inr true)
+        change SmallSeries (correctionCostSpec.cost J (scaleSequence J X)) δ at hh
+        convert hh using 1
+        funext n
+        exact ((fun J X n ↦ show correctionCostSpec.cost J (scaleSequence J X) n =
+            (frequency J X n)^(-(1/4 : ℝ)) by
+            simp only [correctionCostSpec,CostSpec.cost,EulerPacketSourceScaleBounds.monomialCost,
+              pow_zero,mul_one,one_mul,zero_mul,add_zero,frequency,← exp_mul,rpow_ofNat]
+            congr 1
+            ring) J X n).symm), bad_series := hA.2.2.1,
+    good_series := hA.2.2.2.1,
     renewal_series := renewal_series_small (by omega) (by linarith only [hX]) hδ.le
-      (by norm_num) hdata.1 (by norm_num; exact hlarge) hδrenew,
-    time_small := htime, localized := hlocalized }⟩
+      (by norm_num) hA.1 (by norm_num; exact hG) (show 2*(1+errorConstant frameConstant)*δ ≤ 1/4 by
+          linarith only [((le_div_iff₀ (show 0 < 8*(1+errorConstant frameConstant) by positivity [errorConstant_nonneg frameConstant])).1 (hδη.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)) : η ≤ 1/(8*(1+errorConstant frameConstant)))))]),
+    time_small := hM, localized := hH }⟩
 
 namespace Scales
 
 variable {c B : ℝ} (S : Scales c B)
 
 theorem initial_series : SmallSeries (initialIncrement S.J S.X) (2*S.δ) := by
-  have h := add_series S.bad_series S.correction_series
-  convert h using 1
+  convert (add_series S.bad_series S.correction_series) using 1
   · rfl
   · ring
 
 theorem pressure_series : SmallSeries (pressureIncrement S.J S.X) (3*S.δ) := by
-  have h := add_series S.good_series S.initial_series
-  convert h using 1
+  convert (add_series S.good_series S.initial_series) using 1
   · rfl
   · ring
 
-theorem stage (a β : ℕ → ℝ) (n : ℕ)
+theorem stage a β n
     (ha : 1/2 ≤ a n) (ha2 : a n ≤ 2)
     (hβ : 1/2 ≤ β n*(scaleSequence S.J S.X n)^2)
     (hβ2 : β n*(scaleSequence S.J S.X n)^2 ≤ 2) :

@@ -25,6 +25,7 @@ public import Init.Tactics
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import NavierStokes.NilpotentVolterra
+open Metric
 
 @[expose] public section
 
@@ -48,11 +49,11 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 open NilpotentVolterra
 
-abbrev radialDomain (R : ℝ) : Set ℝ := Metric.ball 0 R
+abbrev radialDomain (R : ℝ) : Set ℝ := ball 0 R
 
-theorem scaled_mem_radialDomain {R r t : ℝ} (hr : r ∈ radialDomain R)
+theorem scaled_mem_radialDomain {R r t} (hr : r ∈ radialDomain R)
     (ht : t ∈ Icc (0 : ℝ) 1) : t * r ∈ radialDomain R := by
-  simp only [radialDomain, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hr ⊢
+  simp only [radialDomain, mem_ball, dist_zero_right, Real.norm_eq_abs] at hr ⊢
   rw [abs_mul, abs_of_nonneg ht.1]
   exact (mul_le_of_le_one_left (abs_nonneg r) ht.2).trans_lt hr
 
@@ -60,45 +61,16 @@ section IntegralRegularity
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Continuity of the actual weighted integral needs continuity only on the
-radial domain. The integration variable is clamped solely outside `[0,1]`
-to apply the global parameter-integral continuity theorem. -/
-theorem weightedMean_continuousOn (c : ℕ) {R : ℝ} {f : ℝ → E}
-    (hf : ContinuousOn f (radialDomain R)) :
-    ContinuousOn (weightedMean c f) (radialDomain R) := by
-  let q : ℝ → ℝ := fun t => (projIcc 0 1 zero_le_one t : ℝ)
-  have hq : Continuous q := continuous_subtype_val.comp continuous_projIcc
-  have hqmem (t : ℝ) : q t ∈ Icc (0 : ℝ) 1 :=
-    (projIcc 0 1 zero_le_one t).property
-  have harg : Continuous (fun p : radialDomain R × ℝ => q p.2 * (p.1 : ℝ)) :=
-    (hq.comp continuous_snd).mul (continuous_subtype_val.comp continuous_fst)
-  have hjoint : Continuous (fun p : radialDomain R × ℝ =>
-      p.2 ^ c • f (q p.2 * (p.1 : ℝ))) :=
-    (continuous_snd.pow c).smul
-      (hf.comp_continuous harg (fun p => scaled_mem_radialDomain p.1.property (hqmem p.2)))
-  have hcont := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (μ := volume)
-    (f := fun (r : radialDomain R) (t : ℝ) => t ^ c • f (q t * (r : ℝ))) hjoint 0 1
-  rw [continuousOn_iff_continuous_domRestrict]
-  apply hcont.congr
-  intro r
-  apply intervalIntegral.integral_congr
-  intro t ht
-  have ht' : t ∈ Icc (0 : ℝ) 1 := by simpa only [uIcc_of_le zero_le_one] using ht
-  have hqt : q t = t := congrArg Subtype.val (projIcc_of_mem zero_le_one ht')
-  simp only [hqt]
-
-theorem weightedMean_eq_of_eqOn (c : ℕ) {R : ℝ} {f g : ℝ → E}
-    (hfg : EqOn f g (radialDomain R)) {r : ℝ} (hr : r ∈ radialDomain R) :
+theorem weightedMean_eq_of_eqOn c {R} {f g : ℝ → E}
+    (hfg : EqOn f g (radialDomain R)) {r} (hr : r ∈ radialDomain R) :
     weightedMean c f r = weightedMean c g r := by
   apply intervalIntegral.integral_congr
   intro t ht
-  have ht' : t ∈ Icc (0 : ℝ) 1 := by simpa only [uIcc_of_le zero_le_one] using ht
   change t ^ c • f (t * r) = t ^ c • g (t * r)
-  rw [hfg (scaled_mem_radialDomain hr ht')]
+  rw [hfg (scaled_mem_radialDomain hr (by simpa [uIcc_of_le zero_le_one] using ht : t ∈ Icc (0 : ℝ) 1))]
 
-theorem regularPrimitive_eq_of_eqOn (c : ℕ) {R : ℝ} {f g : ℝ → E}
-    (hfg : EqOn f g (radialDomain R)) {r : ℝ} (hr : r ∈ radialDomain R) :
+theorem regularPrimitive_eq_of_eqOn c {R} {f g : ℝ → E}
+    (hfg : EqOn f g (radialDomain R)) {r} (hr : r ∈ radialDomain R) :
     regularPrimitive c f r = regularPrimitive c g r := by
   rw [regularPrimitive, regularPrimitive, weightedMean_eq_of_eqOn c hfg hr]
 
@@ -107,156 +79,137 @@ variable [CompleteSpace E]
 /-- The nonsingular first derivative formula is local on the radial domain.
 Its proof uses a continuous extension only to invoke the already established
 integral identity; the claimed function remains the original integral. -/
-theorem regularPrimitive_hasDerivAt_on (c : ℕ) {R : ℝ} {f : ℝ → E}
-    (hf : ContinuousOn f (radialDomain R)) {r : ℝ} (hr : r ∈ radialDomain R) :
+theorem regularPrimitive_hasDerivAt_on c {R} {f : ℝ → E}
+    (hf : ContinuousOn f (radialDomain R)) {r} (hr : r ∈ radialDomain R) :
     HasDerivAt (regularPrimitive c f)
       (f r - (c : ℝ) • weightedMean c f r) r := by
-  have hrR : |r| < R := by simpa only [radialDomain, Metric.mem_ball,
-    dist_zero_right, Real.norm_eq_abs] using hr
-  obtain ⟨a, hra, haR⟩ := exists_between hrR
+  obtain ⟨a, hra, haR⟩ := exists_between (show |r| < R by
+      simpa [radialDomain, mem_ball,
+      dist_zero_right, Real.norm_eq_abs] using hr)
   have ha : 0 < a := (abs_nonneg r).trans_lt hra
   let clip : ℝ → ℝ := fun x => max (-a) (min a x)
-  have hccont : Continuous clip := continuous_const.max (continuous_const.min continuous_id)
-  have hcmem (x : ℝ) : clip x ∈ radialDomain R := by
-    have hlo : -a ≤ clip x := le_max_left _ _
-    have hhi : clip x ≤ a := max_le (by linarith) (min_le_left _ _)
-    have habs := abs_le.mpr ⟨hlo, hhi⟩
-    simpa only [radialDomain, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] using
-      habs.trans_lt haR
-  have hceq : EqOn clip id (radialDomain a) := by
-    intro x hx
-    have hx' : |x| < a := by simpa only [radialDomain, Metric.mem_ball,
-      dist_zero_right, Real.norm_eq_abs] using hx
-    rcases abs_lt.mp hx' with ⟨hlo, hhi⟩
-    simp only [clip, min_eq_right hhi.le, max_eq_right hlo.le, id_eq]
   let g : ℝ → E := fun x => f (clip x)
-  have hg : Continuous g := hf.comp_continuous hccont hcmem
+  have hg : Continuous g := hf.comp_continuous (continuous_const.max (continuous_const.min continuous_id) : Continuous clip) (fun x ↦ show clip x ∈ radialDomain R by
+      simpa [radialDomain, mem_ball, dist_zero_right, Real.norm_eq_abs] using
+        (abs_le.2 ⟨(le_max_left _ _ : -a ≤ clip x), (max_le (by linarith) (min_le_left _ _) : clip x ≤ a)⟩).trans_lt haR)
   have hfg : EqOn f g (radialDomain a) := by
     intro x hx
-    simp only [g, hceq hx, id_eq]
-  have hra' : r ∈ radialDomain a := by
-    simpa only [radialDomain, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] using hra
-  have heq : regularPrimitive c f =ᶠ[𝓝 r] regularPrimitive c g := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds hra'] with x hx
-    exact regularPrimitive_eq_of_eqOn c hfg hx
-  have hd := (regularPrimitive_hasDerivAt c hg r).congr_of_eventuallyEq heq
-  rw [← hfg hra', ← weightedMean_eq_of_eqOn c hfg hra'] at hd
+    simp [g, (show EqOn clip id (radialDomain a) by
+        intro x hx
+        rcases abs_lt.1 (show |x| < a by
+            simpa [radialDomain, mem_ball,
+            dist_zero_right, Real.norm_eq_abs] using hx) with ⟨hlo, hhi⟩
+        simp [clip, min_eq_right hhi.le, max_eq_right hlo.le, id_eq]) hx, id_eq]
+  have hA : r ∈ radialDomain a := by aesop
+  have hd := (regularPrimitive_hasDerivAt c hg r).congr_of_eventuallyEq (show regularPrimitive c f =ᶠ[𝓝 r] regularPrimitive c g by
+      filter_upwards [isOpen_ball.mem_nhds hA] with x hx
+      exact regularPrimitive_eq_of_eqOn c hfg hx)
+  rw [← hfg hA, ← weightedMean_eq_of_eqOn c hfg hA] at hd
   exact hd
 
 omit [CompleteSpace E] in
-/-- Differentiation under the actual weighted integral. A compact radial
-subinterval supplies the integrable domination, so no global derivative
-bound or radial analyticity is needed. -/
-theorem weightedMean_hasDerivAt_on (c : ℕ) {R : ℝ} {f : ℝ → E}
-    (hf : ContinuousOn f (radialDomain R))
-    (hdf : DifferentiableOn ℝ f (radialDomain R))
-    (hf' : ContinuousOn (deriv f) (radialDomain R))
-    {r : ℝ} (hr : r ∈ radialDomain R) :
-    HasDerivAt (weightedMean c f) (weightedMean (c + 1) (deriv f) r) r := by
-  let δ : ℝ := (R - |r|) / 2
-  let b : ℝ := |r| + δ
-  have hrR : |r| < R := by simpa only [radialDomain, Metric.mem_ball,
-    dist_zero_right, Real.norm_eq_abs] using hr
-  have hδ : 0 < δ := by dsimp [δ]; linarith
-  have hbR : b < R := by dsimp [b, δ]; linarith
-  have hsub : Metric.closedBall (0 : ℝ) b ⊆ radialDomain R := by
-    intro x hx
-    exact lt_of_le_of_lt hx hbR
-  obtain ⟨K, hK⟩ := (isCompact_closedBall (0 : ℝ) b).exists_bound_of_continuousOn
-    (hf'.mono hsub)
-  have htx (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1)
-      (x : ℝ) (hx : x ∈ Metric.ball r δ) : t * x ∈ Metric.closedBall (0 : ℝ) b := by
-    have hx' : |x - r| < δ := by simpa only [Metric.mem_ball, Real.dist_eq] using hx
-    have hxn : |x| ≤ b := by
-      have ht := abs_add_le (x - r) r
-      rw [sub_add_cancel] at ht
-      dsimp [b]
-      linarith
-    change dist (t * x) 0 ≤ b
-    rw [dist_zero_right, Real.norm_eq_abs, abs_mul, abs_of_nonneg ht.1]
-    exact (mul_le_of_le_one_left (abs_nonneg x) ht.2).trans hxn
-  have hc (g : ℝ → E) (hg : ContinuousOn g (radialDomain R)) (p : ℕ)
-      (x : ℝ) (hx : x ∈ radialDomain R) :
-      ContinuousOn (fun t : ℝ => t ^ p • g (t * x)) (Icc (0 : ℝ) 1) :=
-    (continuous_id.pow p).continuousOn.smul
-      (hg.comp (continuous_id.mul continuous_const).continuousOn
-        (fun t ht => scaled_mem_radialDomain hx ht))
-  let u : ℝ → ℝ → E := fun x t => t ^ c • f (t * x)
-  let v : ℝ → ℝ → E := fun x t => t ^ (c + 1) • deriv f (t * x)
-  have hu_meas : ∀ᶠ x in 𝓝 r,
-      AEStronglyMeasurable (u x) (volume.restrict (uIoc (0 : ℝ) 1)) := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds hr] with x hx
-    simpa only [uIoc_of_le zero_le_one] using
-      ((hc f hf c x hx).intervalIntegrable_of_Icc zero_le_one).aestronglyMeasurable
-  have hu_int : IntervalIntegrable (u r) volume 0 1 :=
-    (hc f hf c r hr).intervalIntegrable_of_Icc zero_le_one
-  have hv_meas : AEStronglyMeasurable (v r) (volume.restrict (uIoc (0 : ℝ) 1)) := by
-    simpa only [uIoc_of_le zero_le_one] using
-      ((hc (deriv f) hf' (c + 1) r hr).intervalIntegrable_of_Icc zero_le_one).aestronglyMeasurable
-  have hv_bound : ∀ᵐ t ∂volume, t ∈ uIoc (0 : ℝ) 1 →
-      ∀ x ∈ Metric.ball r δ, ‖v x t‖ ≤ K := by
-    apply Filter.Eventually.of_forall
-    intro t ht x hx
-    have ht' : t ∈ Icc (0 : ℝ) 1 := by
-      have ht'' : t ∈ Ioc (0 : ℝ) 1 := by simpa only [uIoc_of_le zero_le_one] using ht
-      exact ⟨ht''.1.le, ht''.2⟩
-    dsimp [v]
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg ht'.1 _)]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ ht'.1 ht'.2)).trans
-      (hK (t * x) (htx t ht' x hx))
-  have hv_diff : ∀ᵐ t ∂volume, t ∈ uIoc (0 : ℝ) 1 →
-      ∀ x ∈ Metric.ball r δ, HasDerivAt (fun x => u x t) (v x t) x := by
-    apply Filter.Eventually.of_forall
-    intro t ht x hx
-    have ht' : t ∈ Icc (0 : ℝ) 1 := by
-      have ht'' : t ∈ Ioc (0 : ℝ) 1 := by simpa only [uIoc_of_le zero_le_one] using ht
-      exact ⟨ht''.1.le, ht''.2⟩
-    have hm := hsub (htx t ht' x hx)
-    have hd := ((hdf (t * x) hm).differentiableAt (Metric.isOpen_ball.mem_nhds hm)).hasDerivAt
-    convert! (hd.scomp x ((hasDerivAt_id x).const_mul t)).const_smul (t ^ c) using 1
-    simp only [v, mul_one, smul_smul, pow_succ]
-  exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (μ := volume) (a := (0 : ℝ)) (b := 1) (F := u) (F' := v)
-    (bound := fun _ => K) (Metric.ball_mem_nhds r hδ) hu_meas hu_int hv_meas hv_bound
-    (intervalIntegrable_const) hv_diff).2
-
-omit [CompleteSpace E] in
 /-- The weighted mean preserves every finite radial differentiability order. -/
-theorem weightedMean_contDiffOn (n : ℕ) (c : ℕ) {R : ℝ} {f : ℝ → E}
+theorem weightedMean_contDiffOn (n : ℕ) c {R} {f : ℝ → E}
     (hf : ContDiffOn ℝ n f (radialDomain R)) :
     ContDiffOn ℝ n (weightedMean c f) (radialDomain R) := by
   induction n generalizing c f with
   | zero =>
-      exact contDiffOn_zero.mpr (weightedMean_continuousOn c hf.continuousOn)
+      exact contDiffOn_zero.2 ((fun {R : ℝ} {f : ℝ → E}
+       (hf : ContinuousOn f (radialDomain R)) ↦ show ContinuousOn (weightedMean c f) (radialDomain R) by
+          let q : ℝ → ℝ := fun t => (projIcc 0 1 zero_le_one t : ℝ)
+          rw [continuousOn_iff_continuous_domRestrict]
+          apply (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+              (μ := volume)
+              (f := fun (r : radialDomain R) t => t ^ c • f (q t * (r : ℝ))) ((continuous_snd.pow c).smul
+                  (hf.comp_continuous (((continuous_subtype_val.comp continuous_projIcc : Continuous q).comp continuous_snd).mul (continuous_subtype_val.comp continuous_fst) : Continuous (fun p : radialDomain R × ℝ => q p.2 * (p.1 : ℝ))) (fun p => scaled_mem_radialDomain p.1.property ((fun t ↦ ((projIcc 0 1 zero_le_one t).property : q t ∈ Icc (0 : ℝ) 1)) p.2))) : Continuous (fun p : radialDomain R × ℝ =>
+                p.2 ^ c • f (q p.2 * (p.1 : ℝ)))) 0 1).congr
+          intro r
+          apply intervalIntegral.integral_congr
+          intro t ht
+          have hqt : q t = t := congrArg Subtype.val (projIcc_of_mem zero_le_one (show t ∈ Icc (0 : ℝ) 1 by simpa [uIcc_of_le zero_le_one] using ht))
+          simp [hqt]) hf.continuousOn)
   | succ n ih =>
-      have hf_succ : ContDiffOn ℝ ((n : WithTop ℕ∞) + 1) f (radialDomain R) := by
-        simpa only [Nat.cast_add, Nat.cast_one] using hf
-      have hf_split := (contDiffOn_succ_iff_deriv_of_isOpen Metric.isOpen_ball).1 hf_succ
-      have hfirst (r : ℝ) (hr : r ∈ radialDomain R) :=
-        weightedMean_hasDerivAt_on c hf.continuousOn hf_split.1 hf_split.2.2.continuousOn hr
-      have hout : ContDiffOn ℝ ((n : WithTop ℕ∞) + 1)
-          (weightedMean c f) (radialDomain R) := by
-        apply (contDiffOn_succ_iff_deriv_of_isOpen Metric.isOpen_ball).2
-        refine ⟨fun r hr => (hfirst r hr).differentiableAt.differentiableWithinAt, ?_, ?_⟩
-        · simp
-        · exact (ih (c + 1) hf_split.2.2).congr (fun r hr => (hfirst r hr).deriv)
-      simpa only [Nat.cast_add, Nat.cast_one] using hout
+      have hA := (contDiffOn_succ_iff_deriv_of_isOpen isOpen_ball).1 (show ContDiffOn ℝ ((n : WithTop ℕ∞) + 1) f (radialDomain R) by simpa [Nat.cast_add, Nat.cast_one] using hf)
+      have hB (r : ℝ) (hr : r ∈ radialDomain R) :=
+        (fun c {R : ℝ} {f : ℝ → E}
+          (hf : ContinuousOn f (radialDomain R))
+          (hdf : DifferentiableOn ℝ f (radialDomain R))
+          (hf' : ContinuousOn (deriv f) (radialDomain R))
+          {r : ℝ} (hr : r ∈ radialDomain R) ↦ show HasDerivAt (weightedMean c f) (weightedMean (c + 1) (deriv f) r) r by
+            let δ : ℝ := (R - |r|) / 2
+            let b : ℝ := |r| + δ
+            have hrR : |r| < R := by simpa [radialDomain, mem_ball,
+              dist_zero_right, Real.norm_eq_abs] using hr
+            have hC : closedBall (0 : ℝ) b ⊆ radialDomain R := by
+              intro x hx
+              exact lt_of_le_of_lt hx (show b < R by dsimp [b, δ]; linarith)
+            obtain ⟨K, hK⟩ := (isCompact_closedBall (0 : ℝ) b).exists_bound_of_continuousOn
+              (hf'.mono hC)
+            have htx (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1)
+                (x : ℝ) (hx : x ∈ ball r δ) : t * x ∈ closedBall (0 : ℝ) b := by
+              have hx' : |x - r| < δ := by simpa [mem_ball, Real.dist_eq] using hx
+              change dist (t * x) 0 ≤ b
+              rw [dist_zero_right, Real.norm_eq_abs, abs_mul, abs_of_nonneg ht.1]
+              exact (mul_le_of_le_one_left (abs_nonneg x) ht.2).trans (show |x| ≤ b by
+                  have ht := abs_add_le (x - r) r
+                  rw [sub_add_cancel] at ht
+                  dsimp [b]
+                  linarith)
+            have hc (g : ℝ → E) (hg : ContinuousOn g (radialDomain R)) (p : ℕ)
+                (x : ℝ) (hx : x ∈ radialDomain R) :
+                ContinuousOn (fun t => t ^ p • g (t * x)) (Icc (0 : ℝ) 1) :=
+              (continuous_id.pow p).continuousOn.smul
+                (hg.comp (continuous_id.mul continuous_const).continuousOn
+                  (fun t ht => scaled_mem_radialDomain hx ht))
+            let u : ℝ → ℝ → E := fun x t => t ^ c • f (t * x)
+            let v : ℝ → ℝ → E := fun x t => t ^ (c + 1) • deriv f (t * x)
+            exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+              (μ := volume) (a := (0 : ℝ)) (b := 1) (F := u) (F' := v)
+              (bound := fun _ => K) (ball_mem_nhds r (show 0 < δ by dsimp [δ]; linarith)) (show ∀ᶠ x in 𝓝 r,
+                AEStronglyMeasurable (u x) (volume.restrict (uIoc (0 : ℝ) 1)) by
+                  filter_upwards [isOpen_ball.mem_nhds hr] with x hx
+                  simpa [uIoc_of_le zero_le_one] using
+                    ((hc f hf c x hx).intervalIntegrable_of_Icc zero_le_one).aestronglyMeasurable) ((hc f hf c r hr).intervalIntegrable_of_Icc zero_le_one : IntervalIntegrable (u r) volume 0 1) (show AEStronglyMeasurable (v r) (volume.restrict (uIoc (0 : ℝ) 1)) by
+                  simpa [uIoc_of_le zero_le_one] using
+                    ((hc (deriv f) hf' (c + 1) r hr).intervalIntegrable_of_Icc zero_le_one).aestronglyMeasurable) (show ∀ᵐ t ∂volume, t ∈ uIoc (0 : ℝ) 1 →
+                ∀ x ∈ ball r δ, ‖v x t‖ ≤ K by
+                  apply Eventually.of_forall
+                  intro t ht x hx
+                  have ht' : t ∈ Icc (0 : ℝ) 1 := by grind [uIoc_of_le zero_le_one, uIoc_of_le, zero_le_one]
+                  dsimp [v]
+                  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg ht'.1 _)]
+                  exact (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ ht'.1 ht'.2)).trans
+                    (hK (t * x) (htx t ht' x hx)))
+              (intervalIntegrable_const) (show ∀ᵐ t ∂volume, t ∈ uIoc (0 : ℝ) 1 →
+                ∀ x ∈ ball r δ, HasDerivAt (u · t) (v x t) x by
+                  apply Eventually.of_forall
+                  intro t ht x hx
+                  have hm := hC (htx t (show t ∈ Icc (0 : ℝ) 1 by
+                      have hD : t ∈ Ioc (0 : ℝ) 1 := by simpa [uIoc_of_le zero_le_one] using ht
+                      exact ⟨hD.1.le, hD.2⟩) x hx)
+                  convert! ((((hdf (t * x) hm).differentiableAt (isOpen_ball.mem_nhds hm)).hasDerivAt).scomp x ((hasDerivAt_id x).const_mul t)).const_smul (t ^ c) using 1
+                  simp [v, mul_one, smul_smul, pow_succ])).2) c hf.continuousOn hA.1 hA.2.2.continuousOn hr
+      simpa [Nat.cast_add, Nat.cast_one] using (show ContDiffOn ℝ ((n : WithTop ℕ∞) + 1)
+          (weightedMean c f) (radialDomain R) by
+          apply (contDiffOn_succ_iff_deriv_of_isOpen isOpen_ball).2
+          refine ⟨fun r hr => (hB r hr).differentiableAt.differentiableWithinAt, ?_, ?_⟩
+          · simp
+          · exact (ih (c + 1) hA.2.2).congr (fun r hr => (hB r hr).deriv))
 
 /-- The regular Volterra integral gains one full real derivative. The domain
 contains zero, so this includes the formerly singular endpoint. -/
-theorem regularPrimitive_contDiffOn_succ (n : ℕ) (c : ℕ) {R : ℝ} {f : ℝ → E}
+theorem regularPrimitive_contDiffOn_succ (n : ℕ) c {R} {f : ℝ → E}
     (hf : ContDiffOn ℝ n f (radialDomain R)) :
     ContDiffOn ℝ (n + 1 : ℕ) (regularPrimitive c f) (radialDomain R) := by
-  have hfirst (r : ℝ) (hr : r ∈ radialDomain R) :=
+  have hA (r : ℝ) (hr : r ∈ radialDomain R) :=
     regularPrimitive_hasDerivAt_on c hf.continuousOn hr
-  have hout : ContDiffOn ℝ ((n : WithTop ℕ∞) + 1)
-      (regularPrimitive c f) (radialDomain R) := by
-    apply (contDiffOn_succ_iff_deriv_of_isOpen Metric.isOpen_ball).2
-    refine ⟨fun r hr => (hfirst r hr).differentiableAt.differentiableWithinAt, ?_, ?_⟩
-    · simp
-    · exact (hf.sub (contDiffOn_const.smul (weightedMean_contDiffOn n c hf))).congr
-        (fun r hr => (hfirst r hr).deriv)
-  simpa only [Nat.cast_add, Nat.cast_one] using hout
+  simpa [Nat.cast_add, Nat.cast_one] using (show ContDiffOn ℝ ((n : WithTop ℕ∞) + 1)
+      (regularPrimitive c f) (radialDomain R) by
+      apply (contDiffOn_succ_iff_deriv_of_isOpen isOpen_ball).2
+      refine ⟨fun r hr => (hA r hr).differentiableAt.differentiableWithinAt, ?_, ?_⟩
+      · simp
+      · exact (hf.sub (contDiffOn_const.smul (weightedMean_contDiffOn n c hf))).congr
+          (fun r hr => (hA r hr).deriv))
 
 end IntegralRegularity
 
@@ -286,42 +239,39 @@ variable {B : ℕ → Type u} [∀ j, NormedRing (B j)]
 
 /-- Entrywise version of the scale bootstrap, convenient for matrices of
 continuous functions on compact parameter disks. -/
-theorem algebraScale_contDiffOn (c : ι → ℕ) {R : ℝ}
+theorem algebraScale_contDiffOn (c : ι → ℕ) {R}
     (W f : ∀ j, ℝ → ι → B j) (a₀ a₁ : ∀ j, ℝ → ι → ι → B j)
     (D : ∀ j, B (j + 1) →L[ℝ] B j)
-    (hW : ∀ j i, ContinuousOn (fun r => W j r i) (radialDomain R))
-    (hf : ∀ j i, ContDiffOn ℝ ∞ (fun r => f j r i) (radialDomain R))
-    (ha₀ : ∀ j i k, ContDiffOn ℝ ∞ (fun r => a₀ j r i k) (radialDomain R))
-    (ha₁ : ∀ j i k, ContDiffOn ℝ ∞ (fun r => a₁ j r i k) (radialDomain R))
-    (heq : ∀ j i, EqOn (fun r => W j r i)
+    (hW : ∀ j i, ContinuousOn (W j · i) (radialDomain R))
+    (hf : ∀ j i, ContDiffOn ℝ ∞ (f j · i) (radialDomain R))
+    (ha₀ : ∀ j i k, ContDiffOn ℝ ∞ (a₀ j · i k) (radialDomain R))
+    (ha₁ : ∀ j i k, ContDiffOn ℝ ∞ (a₁ j · i k) (radialDomain R))
+    (heq : ∀ j i, EqOn (W j · i)
       (regularPrimitive (c i) (fun r => f j r i +
         ∑ k, a₀ j r i k * W j r k + ∑ k, a₁ j r i k * D j (W (j + 1) r k)))
       (radialDomain R)) :
-    ∀ j i, ContDiffOn ℝ ∞ (fun r => W j r i) (radialDomain R) := by
-  have hfinite : ∀ n : ℕ, ∀ j i,
-      ContDiffOn ℝ n (fun r => W j r i) (radialDomain R) := by
-    intro n
-    induction n with
-    | zero =>
-        intro j i
-        exact contDiffOn_zero.mpr (hW j i)
-    | succ n ih =>
-        intro j i
-        have h₀ : ContDiffOn ℝ n (fun r => ∑ k, a₀ j r i k * W j r k)
-            (radialDomain R) := by
-          apply ContDiffOn.sum
-          intro k _
-          exact (contDiffOn_infty.1 (ha₀ j i k) n).mul (ih j k)
-        have h₁ : ContDiffOn ℝ n (fun r => ∑ k, a₁ j r i k * D j (W (j + 1) r k))
-            (radialDomain R) := by
-          apply ContDiffOn.sum
-          intro k _
-          exact (contDiffOn_infty.1 (ha₁ j i k) n).mul
-            ((D j).contDiff.comp_contDiffOn (ih (j + 1) k))
-        exact (regularPrimitive_contDiffOn_succ n (c i)
-          (((contDiffOn_infty.1 (hf j i) n).add h₀).add h₁)).congr (heq j i)
+    ∀ j i, ContDiffOn ℝ ∞ (W j · i) (radialDomain R) := by
   intro j i
-  exact contDiffOn_infty.2 (fun n => hfinite n j i)
+  exact contDiffOn_infty.2 (fun n => (show ∀ n : ℕ, ∀ j i,
+      ContDiffOn ℝ n (W j · i) (radialDomain R) by
+      intro n
+      induction n with
+      | zero =>
+          intro j i
+          exact contDiffOn_zero.2 (hW j i)
+      | succ n ih =>
+          intro j i
+          exact (regularPrimitive_contDiffOn_succ n (c i)
+            (((contDiffOn_infty.1 (hf j i) n).add (show ContDiffOn ℝ n (fun r => ∑ k, a₀ j r i k * W j r k)
+              (radialDomain R) by
+                apply ContDiffOn.sum
+                intro k _
+                exact (contDiffOn_infty.1 (ha₀ j i k) n).mul (ih j k))).add (show ContDiffOn ℝ n (fun r => ∑ k, a₁ j r i k * D j (W (j + 1) r k))
+              (radialDomain R) by
+                apply ContDiffOn.sum
+                intro k _
+                exact (contDiffOn_infty.1 (ha₁ j i k) n).mul
+                  ((D j).contDiff.comp_contDiffOn (ih (j + 1) k))))).congr (heq j i)) n j i)
 
 end AlgebraScale
 
@@ -332,38 +282,30 @@ variable {K E : Type*} [TopologicalSpace K] [CompactSpace K]
 
 /-- Evaluation commutes with the actual radial integral when its source is
 continuous on the radial domain. -/
-theorem regularPrimitive_evaluate (c : ℕ) {R : ℝ} {f : ℝ → C(K, E)}
-    (hf : ContinuousOn f (radialDomain R)) {r : ℝ} (hr : r ∈ radialDomain R) (z : K) :
-    regularPrimitive c f r z = regularPrimitive c (fun s => f s z) r := by
-  have hc : ContinuousOn (fun t : ℝ => t ^ c • f (t * r)) (Icc (0 : ℝ) 1) :=
-    (continuous_id.pow c).continuousOn.smul
-      (hf.comp (continuous_id.mul continuous_const).continuousOn
-        (fun t ht => scaled_mem_radialDomain hr ht))
-  have hi : IntervalIntegrable (fun t : ℝ => t ^ c • f (t * r)) volume 0 1 :=
-    hc.intervalIntegrable_of_Icc zero_le_one
-  simp only [regularPrimitive, ContinuousMap.smul_apply]
+theorem regularPrimitive_evaluate c {R} {f : ℝ → C(K, E)}
+    (hf : ContinuousOn f (radialDomain R)) {r} (hr : r ∈ radialDomain R) z :
+    regularPrimitive c f r z = regularPrimitive c (f · z) r := by
+  simp [regularPrimitive, ContinuousMap.smul_apply]
   congr 1
-  exact ((ContinuousMap.evalCLM ℝ z).intervalIntegral_comp_comm hi).symm
+  exact ((ContinuousMap.evalCLM ℝ z).intervalIntegral_comp_comm (((continuous_id.pow c).continuousOn.smul
+      (hf.comp (continuous_id.mul continuous_const).continuousOn
+        (fun t ht => scaled_mem_radialDomain hr ht)) : ContinuousOn (fun t => t ^ c • f (t * r)) (Icc (0 : ℝ) 1)).intervalIntegrable_of_Icc zero_le_one : IntervalIntegrable (fun t => t ^ c • f (t * r)) volume 0 1)).symm
 
 end CompactEvaluation
 
-theorem radialDomain_subset_Icc (R : ℝ) : radialDomain R ⊆ Icc (-R) R := by
+theorem radialDomain_subset_Icc R : radialDomain R ⊆ Icc (-R) R := by
   intro r hr
-  have h : |r| < R := by simpa only [radialDomain, Metric.mem_ball,
+  have h : |r| < R := by simpa [radialDomain, mem_ball,
     dist_zero_right, Real.norm_eq_abs] using hr
-  exact ⟨(abs_lt.mp h).1.le, (abs_lt.mp h).2.le⟩
+  exact ⟨(abs_lt.1 h).1.le, (abs_lt.1 h).2.le⟩
 
 /-- Continuous global parameterization of the trace. Only its restriction
 to the open radial domain will be asserted to be smooth. -/
 noncomputable def radiusProjection (R : ℝ) (hR : 0 ≤ R) (r : ℝ) : Icc (-R) R :=
   projIcc (-R) R (by linarith) r
 
-theorem radiusProjection_continuous (R : ℝ) (hR : 0 ≤ R) :
-    Continuous (radiusProjection R hR) := continuous_projIcc (h := by linarith)
-
-theorem radiusProjection_eq (R : ℝ) (hR : 0 ≤ R) {r : ℝ} (hr : r ∈ Icc (-R) R) :
-    (radiusProjection R hR r : ℝ) = r := by
-  exact congrArg Subtype.val (projIcc_of_mem (by linarith : -R ≤ R) hr)
+theorem radiusProjection_eq R hR {r} (hr : r ∈ Icc (-R) R) :
+    (radiusProjection R hR r : ℝ) = r := congrArg Subtype.val (projIcc_of_mem (by linarith : -R ≤ R) hr)
 
 section ActualField
 
@@ -374,8 +316,8 @@ projection only defines values outside the radial interval; it is the
 identity everywhere used in the regularity theorem. -/
 noncomputable def fieldDiskCurve (R : ℝ) (hR : 0 ≤ R) {U : Set ℂ}
     (W : Field)
-    (hW : ContinuousOn (fun p : ℝ × ℂ => W p.1 p.2) (Icc (-R) R ×ˢ U))
-    (center : ℂ) (ρ : ℝ) (hDisk : Metric.closedBall center ρ ⊆ U)
+    (hW : ContinuousOn (fun p => W p.1 p.2) (Icc (-R) R ×ˢ U))
+    (center : ℂ) (ρ : ℝ) (hDisk : closedBall center ρ ⊆ U)
     (r : ℝ) (i : Fin 6) : C(Disk center ρ, ℂ) where
   toFun z := W (radiusProjection R hR r) z i
   continuous_toFun :=
@@ -383,97 +325,14 @@ noncomputable def fieldDiskCurve (R : ℝ) (hR : 0 ≤ R) {U : Set ℂ}
       (hW.comp_continuous (continuous_const.prodMk continuous_subtype_val)
         (fun z => ⟨(radiusProjection R hR r).property, hDisk z.property⟩))
 
-theorem fieldDiskCurve_continuous (R : ℝ) (hR : 0 ≤ R) {U : Set ℂ}
-    (W : Field)
-    (hW : ContinuousOn (fun p : ℝ × ℂ => W p.1 p.2) (Icc (-R) R ×ˢ U))
-    (center : ℂ) (ρ : ℝ) (hDisk : Metric.closedBall center ρ ⊆ U) (i : Fin 6) :
-    Continuous (fun r => fieldDiskCurve R hR W hW center ρ hDisk r i) := by
-  apply ContinuousMap.continuous_of_continuous_uncurry
-  exact (continuous_apply i).comp
-    (hW.comp_continuous
-      (((continuous_subtype_val.comp (radiusProjection_continuous R hR)).comp continuous_fst).prodMk
-        (continuous_subtype_val.comp continuous_snd))
-      (fun p => ⟨(radiusProjection R hR p.1).property, hDisk p.2.property⟩))
-
-theorem fieldDiskCurve_apply (R : ℝ) (hR : 0 ≤ R) {U : Set ℂ}
-    (W : Field)
-    (hW : ContinuousOn (fun p : ℝ × ℂ => W p.1 p.2) (Icc (-R) R ×ˢ U))
-    (center : ℂ) (ρ : ℝ) (hDisk : Metric.closedBall center ρ ⊆ U)
-    {r : ℝ} (hr : r ∈ Icc (-R) R) (i : Fin 6) (z : Disk center ρ) :
+theorem fieldDiskCurve_apply R hR {U}
+    W
+    (hW : ContinuousOn (fun p => W p.1 p.2) (Icc (-R) R ×ˢ U))
+    center ρ hDisk
+    {r} (hr : r ∈ Icc (-R) R) i z :
     fieldDiskCurve R hR W hW center ρ hDisk r i z = W r z i := by
   change W (radiusProjection R hR r) z i = W r z i
   rw [radiusProjection_eq R hR hr]
-
-/-- Actual radial regularity of a symmetric integral solution. The smooth
-inputs are disk-valued representations of the coefficients and forcing;
-their value identities are explicit. Continuity and holomorphy of the
-constructed solution come solely from `IsSymmetricIntegralSolution`.
-
-The radii increase with the level. Each induction step spends one disk gap
-through the concrete bounded Cauchy operator and gains one radial derivative
-through the actual regular Volterra integral. -/
-theorem symmetric_solution_disk_curves_contDiffOn
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} {A₀ A₁ : Coeff} {f W : Field}
-    (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
-    (center : ℂ) (ρ : ℕ → ℝ) (hρ : ∀ j, ρ j < ρ (j + 1))
-    (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U)
-    (b : ∀ j, ℝ → Fin 6 → C(Disk center (ρ j), ℂ))
-    (a₀ a₁ : ∀ j, ℝ → Fin 6 → Fin 6 → C(Disk center (ρ j), ℂ))
-    (hb : ∀ j i, ContDiffOn ℝ ∞ (fun r => b j r i) (radialDomain R))
-    (ha₀ : ∀ j i k, ContDiffOn ℝ ∞ (fun r => a₀ j r i k) (radialDomain R))
-    (ha₁ : ∀ j i k, ContDiffOn ℝ ∞ (fun r => a₁ j r i k) (radialDomain R))
-    (hbval : ∀ j r, r ∈ radialDomain R → ∀ i (z : Disk center (ρ j)), b j r i z = f r z i)
-    (ha₀val : ∀ j r, r ∈ radialDomain R → ∀ i k (z : Disk center (ρ j)),
-      a₀ j r i k z = A₀ r z i k)
-    (ha₁val : ∀ j r, r ∈ radialDomain R → ∀ i k (z : Disk center (ρ j)),
-      a₁ j r i k z = A₁ r z i k) :
-    ∀ j i, ContDiffOn ℝ ∞
-      (fun r => fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) r i)
-      (radialDomain R) := by
-  let V := fun j r i =>
-    fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) r i
-  let D := fun j => (CauchyRestriction.derivativeCLM (E := ℂ) center (hρ j)).restrictScalars ℝ
-  have hV (j : ℕ) (i : Fin 6) : Continuous (fun r => V j r i) :=
-    fieldDiskCurve_continuous R hR W hW.jointly_continuous center (ρ j) (hDisk j) i
-  have hVval (j : ℕ) (r : ℝ) (hr : r ∈ radialDomain R) (i : Fin 6)
-      (z : Disk center (ρ j)) : V j r i z = W r z i :=
-    fieldDiskCurve_apply R hR W hW.jointly_continuous center (ρ j) (hDisk j)
-      (radialDomain_subset_Icc R hr) i z
-  have hDval (j : ℕ) (r : ℝ) (hr : r ∈ radialDomain R) (i : Fin 6)
-      (z : Disk center (ρ j)) :
-      D j (V (j + 1) r i) z = deriv (fun w : ℂ => W r w i) z := by
-    have hd := (hW.parameter_holomorphic r (radialDomain_subset_Icc R hr) i).mono (hDisk (j + 1))
-    exact CauchyRestriction.derivativeCLM_apply_of_eq center (hρ j) (V (j + 1) r i)
-      (fun w : ℂ => W r w i)
-      (DiffContOnCl.mk_ball (hd.mono Metric.ball_subset_closedBall) hd.continuousOn)
-      (hVval (j + 1) r hr i) z
-  let g := fun j r i => b j r i + ∑ k, a₀ j r i k * V j r k +
-    ∑ k, a₁ j r i k * D j (V (j + 1) r k)
-  have hgcont (j : ℕ) (i : Fin 6) : ContinuousOn (fun r => g j r i) (radialDomain R) := by
-    apply ContinuousOn.add
-    · exact (hb j i).continuousOn.add (continuousOn_finsetSum _
-        (fun k _ => (ha₀ j i k).continuousOn.mul (hV j k).continuousOn))
-    · exact continuousOn_finsetSum _ (fun k _ => (ha₁ j i k).continuousOn.mul
-        ((D j).continuous.comp (hV (j + 1) k)).continuousOn)
-  have hgval (j : ℕ) (r : ℝ) (hr : r ∈ radialDomain R) (i : Fin 6)
-      (z : Disk center (ρ j)) : g j r i z = NilpotentVolterra.equationRHS A₀ A₁ f W r z i := by
-    simp only [g, ContinuousMap.add_apply, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-      NilpotentVolterra.equationRHS, matrixAction, parameterDeriv, Pi.add_apply,
-      Matrix.mulVec, dotProduct]
-    simp only [hbval j r hr, ha₀val j r hr, ha₁val j r hr, hVval j r hr, hDval j r hr,
-      add_assoc]
-  apply algebraScale_contDiffOn exponent V b a₀ a₁ D
-    (fun j i => (hV j i).continuousOn) hb ha₀ ha₁
-  intro j i r hr
-  apply ContinuousMap.ext
-  intro z
-  rw [regularPrimitive_evaluate (exponent i) (hgcont j i) hr z]
-  have hraw := congrArg (fun v : VolterraAnalyticBounds.Vec => v i)
-    (hW.integral_equation r (radialDomain_subset_Icc R hr) z (hDisk j z.property))
-  change W r z i = regularPrimitive (exponent i)
-    (fun s => NilpotentVolterra.equationRHS A₀ A₁ f W s z i) r at hraw
-  exact (hVval j r hr i z).trans (hraw.trans
-    (regularPrimitive_eq_of_eqOn (exponent i) (fun s hs => (hgval j s hs i z).symm) hr))
 
 end ActualField
 
@@ -489,72 +348,60 @@ noncomputable def cauchyJetCurve (center : ℂ) (ρ : ℕ → ℝ)
     (V : ∀ j, ℝ → C(Disk center (ρ j), E)) :
     ℕ → ∀ j, ℝ → C(Disk center (ρ j), E)
   | 0, j, r => V j r
-  | k + 1, j, r => CauchyRestriction.derivativeCLM center (hρ j)
+  | k + 1, j, r => derivativeCLM center (hρ j)
       (cauchyJetCurve center ρ hρ V k (j + 1) r)
-
-omit [CompleteSpace E] in
-theorem cauchyJetCurve_contDiffOn (center : ℂ) (ρ : ℕ → ℝ)
-    (hρ : ∀ j, ρ j < ρ (j + 1))
-    (V : ∀ j, ℝ → C(Disk center (ρ j), E)) {S : Set ℝ} {n : WithTop ℕ∞}
-    (hV : ∀ j, ContDiffOn ℝ n (V j) S) :
-    ∀ k j, ContDiffOn ℝ n (cauchyJetCurve center ρ hρ V k j) S := by
-  intro k
-  induction k with
-  | zero => exact hV
-  | succ k ih =>
-      intro j
-      exact ((CauchyRestriction.derivativeCLM (E := E) center (hρ j)).restrictScalars ℝ).contDiff.comp_contDiffOn (ih (j + 1))
-
-theorem holomorphic_iteratedDeriv {U : Set ℂ} (hU : IsOpen U) {F : ℂ → E}
-    (hF : DifferentiableOn ℂ F U) (k : ℕ) :
-    DifferentiableOn ℂ (iteratedDeriv k F) U := by
-  induction k with
-  | zero => simpa only [iteratedDeriv_zero] using hF
-  | succ k ih => simpa only [iteratedDeriv_succ] using ih.deriv hU
-
-/-- On holomorphic data the iterated bounded operators are the actual
-iterated complex derivatives, at every point of the smaller closed disk. -/
-theorem cauchyJetCurve_apply_of_eq (center : ℂ) (ρ : ℕ → ℝ)
-    (hρ : ∀ j, ρ j < ρ (j + 1))
-    (V : ∀ j, ℝ → C(Disk center (ρ j), E)) {S : Set ℝ} {U : Set ℂ}
-    (hU : IsOpen U) (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U)
-    (F : ℝ → ℂ → E) (hF : ∀ r ∈ S, DifferentiableOn ℂ (F r) U)
-    (hV : ∀ j r, r ∈ S → ∀ z : Disk center (ρ j), V j r z = F r z) :
-    ∀ k j r, r ∈ S → ∀ z : Disk center (ρ j),
-      cauchyJetCurve center ρ hρ V k j r z = iteratedDeriv k (F r) z := by
-  intro k
-  induction k with
-  | zero => simpa only [cauchyJetCurve, iteratedDeriv_zero] using hV
-  | succ k ih =>
-      intro j r hr z
-      have hd := (holomorphic_iteratedDeriv hU (hF r hr) k).mono (hDisk (j + 1))
-      simpa only [cauchyJetCurve, iteratedDeriv_succ] using
-        CauchyRestriction.derivativeCLM_apply_of_eq center (hρ j)
-        (cauchyJetCurve center ρ hρ V k (j + 1) r) (iteratedDeriv k (F r))
-        (DiffContOnCl.mk_ball (hd.mono Metric.ball_subset_closedBall) hd.continuousOn)
-        (ih (j + 1) r hr) z
 
 /-- All parameter jets are smooth functions of the real radial variable.
 The assertion follows from bounded operators and does not posit mixed
 regularity of the original field. -/
-theorem parameterJets_radial_contDiffOn (center : ℂ) (ρ : ℕ → ℝ)
+theorem parameterJets_radial_contDiffOn center (ρ : ℕ → ℝ)
     (hρ : ∀ j, ρ j < ρ (j + 1))
-    (V : ∀ j, ℝ → C(Disk center (ρ j), E)) {S : Set ℝ} {U : Set ℂ}
-    (hU : IsOpen U) (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U)
+    (V : ∀ j, ℝ → C(Disk center (ρ j), E)) {S} {U}
+    (hU : IsOpen U) (hDisk : ∀ j, closedBall center (ρ j) ⊆ U)
     (F : ℝ → ℂ → E) (hF : ∀ r ∈ S, DifferentiableOn ℂ (F r) U)
-    (hV : ∀ j r, r ∈ S → ∀ z : Disk center (ρ j), V j r z = F r z)
-    (hs : ∀ j, ContDiffOn ℝ ∞ (V j) S) (k j : ℕ) (z : Disk center (ρ j)) :
+    (hV : ∀ j r, r ∈ S → ∀ z, V j r z = F r z)
+    (hs : ∀ j, ContDiffOn ℝ ∞ (V j) S) k j (z : Disk center (ρ j)) :
     ContDiffOn ℝ ∞ (fun r => iteratedDeriv k (F r) z) S := by
   apply ((ContinuousMap.evalCLM ℝ z).contDiff.comp_contDiffOn
-    (cauchyJetCurve_contDiffOn center ρ hρ V hs k j)).congr
+    ((fun center ρ
+      hρ
+      V {S : Set ℝ} {n : WithTop ℕ∞}
+      (hV : ∀ j, ContDiffOn ℝ n (V j) S) ↦ show ∀ k j, ContDiffOn ℝ n (cauchyJetCurve center ρ hρ V k j) S by
+        intro k
+        induction k with
+        | zero => exact hV
+        | succ k ih =>
+            intro j
+            apply ((derivativeCLM (E := E) center (hρ j)).restrictScalars ℝ).contDiff.comp_contDiffOn (ih (j + 1))) center ρ hρ V hs k j)).congr
   intro r hr
-  exact (cauchyJetCurve_apply_of_eq center ρ hρ V hU hDisk F hF hV k j r hr z).symm
+  exact ((fun center ρ
+      hρ
+      V {S : Set ℝ} {U : Set ℂ}
+      (hU : IsOpen U) (hDisk : ∀ j, closedBall center (ρ j) ⊆ U)
+      (F : ℝ → ℂ → E) (hF : ∀ r ∈ S, DifferentiableOn ℂ (F r) U)
+      (hV : ∀ j r, r ∈ S → ∀ z : Disk center (ρ j), V j r z = F r z) ↦ show ∀ k j r, r ∈ S → ∀ z,
+        cauchyJetCurve center ρ hρ V k j r z = iteratedDeriv k (F r) z by
+      intro k
+      induction k with
+      | zero => simpa [cauchyJetCurve, iteratedDeriv_zero] using hV
+      | succ k ih =>
+          intro j r hr z
+          have hd := ((fun {U : Set ℂ} hU {F : ℂ → E}
+              (hF : DifferentiableOn ℂ F U) k ↦ show DifferentiableOn ℂ (iteratedDeriv k F) U by
+              induction k with
+              | zero => simpa [iteratedDeriv_zero] using hF
+              | succ k ih => simpa [iteratedDeriv_succ] using ih.deriv hU) hU (hF r hr) k).mono (hDisk (j + 1))
+          simpa [cauchyJetCurve, iteratedDeriv_succ] using
+            derivativeCLM_apply_of_eq center (hρ j)
+            (cauchyJetCurve center ρ hρ V k (j + 1) r) (iteratedDeriv k (F r))
+            (DiffContOnCl.mk_ball (hd.mono ball_subset_closedBall) hd.continuousOn)
+            (ih (j + 1) r hr) z) center ρ hρ V hU hDisk F hF hV k j r hr z).symm
 
-theorem real_iteratedDeriv_contDiffOn {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {S : Set ℝ} (hS : IsOpen S) {f : ℝ → G} (hf : ContDiffOn ℝ ∞ f S) (n : ℕ) :
+theorem real_iteratedDeriv_contDiffOn {G} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {S} (hS : IsOpen S) {f : ℝ → G} (hf : ContDiffOn ℝ ∞ f S) n :
     ContDiffOn ℝ ∞ (iteratedDeriv n f) S := by
   induction n with
-  | zero => simpa only [iteratedDeriv_zero] using hf
+  | zero => simpa [iteratedDeriv_zero] using hf
   | succ n ih =>
       rw [iteratedDeriv_succ]
       exact ih.deriv_of_isOpen hS (by simp)
@@ -570,35 +417,98 @@ and all matrix entries are jointly smooth in the real radial variable
 and the two real coordinates of the complex parameter. -/
 structure SmoothCoefficientData (R : ℝ) (U : Set ℂ)
     (A₀ A₁ : Coeff) (f : Field) : Prop where
-  forcing : ∀ i, ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => f p.1 p.2 i) (radialDomain R ×ˢ U)
-  zeroth : ∀ i k, ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => A₀ p.1 p.2 i k) (radialDomain R ×ˢ U)
-  first : ∀ i k, ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => A₁ p.1 p.2 i k) (radialDomain R ×ˢ U)
+  forcing : ∀ i, ContDiffOn ℝ ∞ (fun p => f p.1 p.2 i) (radialDomain R ×ˢ U)
+  zeroth : ∀ i k, ContDiffOn ℝ ∞ (fun p => A₀ p.1 p.2 i k) (radialDomain R ×ˢ U)
+  first : ∀ i k, ContDiffOn ℝ ∞ (fun p => A₁ p.1 p.2 i k) (radialDomain R ×ˢ U)
 
 /-- The smooth disk-valued inputs required by the bootstrap are constructed
 from the actual jointly smooth coefficient entries. -/
 theorem symmetric_solution_disk_curves_of_smooth_coefficients
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
+    {R} hR {U} (hU : IsOpen U)
+    {A₀ A₁} {f W}
     (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
     (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    (center : ℂ) (ρ : ℕ → ℝ) (hρ : ∀ j, ρ j < ρ (j + 1))
-    (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U) :
+    center (ρ : ℕ → ℝ) (hρ : ∀ j, ρ j < ρ (j + 1))
+    (hDisk : ∀ j, closedBall center (ρ j) ⊆ U) :
     ∀ j i, ContDiffOn ℝ ∞
-      (fun r => fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) r i)
+      (fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) · i)
       (radialDomain R) := by
-  let b := fun j r i => CompactSmoothFamily.family (Metric.closedBall center (ρ j))
-    (fun p : ℝ × ℂ => f p.1 p.2 i) r
-  let a₀ := fun j r i k => CompactSmoothFamily.family (Metric.closedBall center (ρ j))
-    (fun p : ℝ × ℂ => A₀ p.1 p.2 i k) r
-  let a₁ := fun j r i k => CompactSmoothFamily.family (Metric.closedBall center (ρ j))
-    (fun p : ℝ × ℂ => A₁ p.1 p.2 i k) r
-  apply symmetric_solution_disk_curves_contDiffOn hR hW center ρ hρ hDisk b a₀ a₁
+  let b := fun j r i => family (closedBall center (ρ j))
+    (fun p => f p.1 p.2 i) r
+  let a₀ := fun j r i k => family (closedBall center (ρ j))
+    (fun p => A₀ p.1 p.2 i k) r
+  let a₁ := fun j r i k => family (closedBall center (ρ j))
+    (fun p => A₁ p.1 p.2 i k) r
+  apply (fun {R : ℝ} hR {U : Set ℂ} {A₀ A₁ : Coeff} {f W : Field}
+      (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
+      center (ρ : ℕ → ℝ) (hρ : ∀ j, ρ j < ρ (j + 1))
+      (hDisk : ∀ j, closedBall center (ρ j) ⊆ U)
+      (b : ∀ j, ℝ → Fin 6 → C(Disk center (ρ j), ℂ))
+      (a₀ a₁ : ∀ j, ℝ → Fin 6 → Fin 6 → C(Disk center (ρ j), ℂ))
+      (hb : ∀ j i, ContDiffOn ℝ ∞ (b j · i) (radialDomain R))
+      (ha₀ : ∀ j i k, ContDiffOn ℝ ∞ (a₀ j · i k) (radialDomain R))
+      (ha₁ : ∀ j i k, ContDiffOn ℝ ∞ (a₁ j · i k) (radialDomain R))
+      (hE : ∀ j r, r ∈ radialDomain R → ∀ i (z : Disk center (ρ j)), b j r i z = f r z i)
+      (hB : ∀ j r, r ∈ radialDomain R → ∀ i k (z : Disk center (ρ j)),
+        a₀ j r i k z = A₀ r z i k)
+      (hC : ∀ j r, r ∈ radialDomain R → ∀ i k (z : Disk center (ρ j)),
+        a₁ j r i k z = A₁ r z i k) ↦ show ∀ j i, ContDiffOn ℝ ∞
+        (fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) · i)
+        (radialDomain R) by
+      let V := fun j r i =>
+        fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) r i
+      let D := fun j => (derivativeCLM (E := ℂ) center (hρ j)).restrictScalars ℝ
+      have hV (j : ℕ) (i : Fin 6) : Continuous (V j · i) :=
+        (fun {U : Set ℂ}
+       hW
+       ρ (hDisk : closedBall center ρ ⊆ U) i ↦ show Continuous (fieldDiskCurve R hR W hW center ρ hDisk · i) by
+            apply ContinuousMap.continuous_of_continuous_uncurry
+            exact (continuous_apply i).comp
+              (hW.comp_continuous
+                (((continuous_subtype_val.comp ((continuous_projIcc (h := by linarith) : Continuous (radiusProjection R hR)))).comp continuous_fst).prodMk
+                  (continuous_subtype_val.comp continuous_snd))
+                (fun p => ⟨(radiusProjection R hR p.1).property, hDisk p.2.property⟩))) hW.jointly_continuous (ρ j) (hDisk j) i
+      have hA (j : ℕ) (r : ℝ) (hr : r ∈ radialDomain R) (i : Fin 6)
+          (z : Disk center (ρ j)) : V j r i z = W r z i :=
+        fieldDiskCurve_apply R hR W hW.jointly_continuous center (ρ j) (hDisk j)
+          (radialDomain_subset_Icc R hr) i z
+      let g := fun j r i => b j r i + ∑ k, a₀ j r i k * V j r k +
+        ∑ k, a₁ j r i k * D j (V (j + 1) r k)
+      apply algebraScale_contDiffOn exponent V b a₀ a₁ D
+        (fun j i => (hV j i).continuousOn) hb ha₀ ha₁
+      intro j i r hr
+      apply ContinuousMap.ext
+      intro z
+      rw [regularPrimitive_evaluate (exponent i) ((fun j i ↦ show ContinuousOn (g j · i) (radialDomain R) by
+          apply ContinuousOn.add
+          · exact (hb j i).continuousOn.add (continuousOn_finsetSum _
+              (fun k _ => (ha₀ j i k).continuousOn.mul (hV j k).continuousOn))
+          · exact continuousOn_finsetSum _ (fun k _ => (ha₁ j i k).continuousOn.mul
+              ((D j).continuous.comp (hV (j + 1) k)).continuousOn)) j i) hr z]
+      have hD := congrArg (fun v => v i)
+        (hW.integral_equation r (radialDomain_subset_Icc R hr) z (hDisk j z.property))
+      change W r z i = regularPrimitive (exponent i)
+        (NilpotentVolterra.equationRHS A₀ A₁ f W · z i) r at hD
+      exact (hA j r hr i z).trans (hD.trans
+        (regularPrimitive_eq_of_eqOn (exponent i) (fun s hs => ((fun j r (hr : r ∈ radialDomain R) i
+          z ↦ show g j r i z = equationRHS A₀ A₁ f W r z i by
+            simp [g, ContinuousMap.add_apply, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
+              equationRHS, matrixAction, parameterDeriv, Pi.add_apply,
+              Matrix.mulVec, dotProduct]
+            simp [hE j r hr, hB j r hr, hC j r hr, hA j r hr, (fun j r (hr : r ∈ radialDomain R) i
+              z ↦ show D j (V (j + 1) r i) z = deriv (fun w => W r w i) z by
+                have hd := (hW.parameter_holomorphic r (radialDomain_subset_Icc R hr) i).mono (hDisk (j + 1))
+                exact derivativeCLM_apply_of_eq center (hρ j) (V (j + 1) r i)
+                  (fun w => W r w i)
+                  (DiffContOnCl.mk_ball (hd.mono ball_subset_closedBall) hd.continuousOn)
+                  (hA (j + 1) r hr i) z) j r hr,
+              add_assoc]) j s hs i z).symm) hr))) hR hW center ρ hρ hDisk b a₀ a₁
   · intro j i
-    exact contDiffOn_family_of_joint _ _ _ Metric.isOpen_ball hU (hDisk j) _ (hdata.forcing i)
+    exact contDiffOn_family_of_joint _ _ _ isOpen_ball hU (hDisk j) _ (hdata.forcing i)
   · intro j i k
-    exact contDiffOn_family_of_joint _ _ _ Metric.isOpen_ball hU (hDisk j) _ (hdata.zeroth i k)
+    exact contDiffOn_family_of_joint _ _ _ isOpen_ball hU (hDisk j) _ (hdata.zeroth i k)
   · intro j i k
-    exact contDiffOn_family_of_joint _ _ _ Metric.isOpen_ball hU (hDisk j) _ (hdata.first i k)
+    exact contDiffOn_family_of_joint _ _ _ isOpen_ball hU (hDisk j) _ (hdata.first i k)
   · intro j r hr i z
     exact family_apply_of_joint _ (hDisk j) _ (hdata.forcing i).continuousOn hr z
   · intro j r hr i k z
@@ -606,71 +516,62 @@ theorem symmetric_solution_disk_curves_of_smooth_coefficients
   · intro j r hr i k z
     exact family_apply_of_joint _ (hDisk j) _ (hdata.first i k).continuousOn hr z
 
-/-- Every fixed complex parameter derivative of the actual symmetric
-solution is real smooth through the radial origin. -/
-theorem symmetric_solution_parameterJets_radial_contDiffOn
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
-    (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
-    (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    (center : ℂ) (ρ : ℕ → ℝ) (hρ : ∀ j, ρ j < ρ (j + 1))
-    (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U)
-    (k j : ℕ) (i : Fin 6) (z : Disk center (ρ j)) :
-    ContDiffOn ℝ ∞ (fun r => iteratedDeriv k (fun w : ℂ => W r w i) z)
-      (radialDomain R) := by
-  let V := fun j r => fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) r i
-  apply parameterJets_radial_contDiffOn center ρ hρ V hU hDisk (fun r w => W r w i)
-  · intro r hr
-    exact hW.parameter_holomorphic r (radialDomain_subset_Icc R hr) i
-  · intro j r hr z
-    exact fieldDiskCurve_apply R hR W hW.jointly_continuous center (ρ j) (hDisk j)
-      (radialDomain_subset_Icc R hr) i z
-  · intro j
-    exact symmetric_solution_disk_curves_of_smooth_coefficients hR hU hW hdata
-      center ρ hρ hDisk j i
-
 /-- An explicit sequence of interior radii, with infinitely many positive
 gaps before the boundary of the available parameter neighborhood. -/
 noncomputable def interiorRadii (δ : ℝ) (j : ℕ) : ℝ := δ - δ / ((j : ℝ) + 2)
 
-theorem interiorRadii_pos {δ : ℝ} (hδ : 0 < δ) (j : ℕ) : 0 < interiorRadii δ j := by
-  apply sub_pos.mpr
-  apply (div_lt_iff₀ (by positivity : 0 < (j : ℝ) + 2)).mpr
+theorem interiorRadii_pos {δ} (hδ : 0 < δ) j : 0 < interiorRadii δ j := by
+  apply sub_pos.2
+  apply (div_lt_iff₀ (by positivity : 0 < (j : ℝ) + 2)).2
   have hp : 0 ≤ δ * (j : ℝ) := mul_nonneg hδ.le (Nat.cast_nonneg j)
   linarith
 
-theorem interiorRadii_lt {δ : ℝ} (hδ : 0 < δ) (j : ℕ) : interiorRadii δ j < δ := by
-  exact sub_lt_self _ (div_pos hδ (by positivity))
+theorem interiorRadii_lt {δ} (hδ : 0 < δ) j : interiorRadii δ j < δ := sub_lt_self _ (div_pos hδ (by positivity))
 
-theorem interiorRadii_increasing {δ : ℝ} (hδ : 0 < δ) (j : ℕ) :
-    interiorRadii δ j < interiorRadii δ (j + 1) := by
-  have hdiv : δ / (((j + 1 : ℕ) : ℝ) + 2) < δ / ((j : ℝ) + 2) := by
-    apply div_lt_div_of_pos_left hδ (by positivity)
-    simp only [Nat.cast_add, Nat.cast_one]
-    linarith
-  exact sub_lt_sub_left hdiv δ
+theorem interiorRadii_increasing {δ} (hδ : 0 < δ) j :
+    interiorRadii δ j < interiorRadii δ (j + 1) := sub_lt_sub_left (show δ / (((j + 1 : ℕ) : ℝ) + 2) < δ / ((j : ℝ) + 2) by
+      apply div_lt_div_of_pos_left hδ (by positivity)
+      simp only [Nat.cast_add, Nat.cast_one]
+      linarith) δ
 
-theorem interiorRadii_subset {δ : ℝ} (hδ : 0 < δ) (center : ℂ) {U : Set ℂ}
-    (hball : Metric.ball center δ ⊆ U) (j : ℕ) :
-    Metric.closedBall center (interiorRadii δ j) ⊆ U :=
-  (Metric.closedBall_subset_ball (interiorRadii_lt hδ j)).trans hball
+theorem interiorRadii_subset {δ} (hδ : 0 < δ) center {U : Set ℂ}
+    (hball : ball center δ ⊆ U) j :
+    closedBall center (interiorRadii δ j) ⊆ U :=
+  (closedBall_subset_ball (interiorRadii_lt hδ j)).trans hball
 
 /-- The nested disks can always be selected inside an open parameter
 domain. Thus every actual parameter jet is radially smooth at every
 parameter point, with no auxiliary disk-family hypothesis. -/
 theorem symmetric_solution_parameterJets_radial_contDiffOn_local
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
+    {R} (hR : 0 ≤ R) {U} (hU : IsOpen U)
+    {A₀ A₁} {f W}
     (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
     (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    {z : ℂ} (hz : z ∈ U) (k : ℕ) (i : Fin 6) :
-    ContDiffOn ℝ ∞ (fun r => iteratedDeriv k (fun w : ℂ => W r w i) z)
+    {z} (hz : z ∈ U) k i :
+    ContDiffOn ℝ ∞ (fun r => iteratedDeriv k (fun w => W r w i) z)
       (radialDomain R) := by
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds hz)
+  obtain ⟨δ, hδ, hB⟩ := Metric.mem_nhds_iff.1 (hU.mem_nhds hz)
   let z₀ : Disk z (interiorRadii δ 0) :=
-    ⟨z, Metric.mem_closedBall_self (interiorRadii_pos hδ 0).le⟩
-  exact symmetric_solution_parameterJets_radial_contDiffOn hR hU hW hdata z
-    (interiorRadii δ) (interiorRadii_increasing hδ) (interiorRadii_subset hδ z hball) k 0 i z₀
+    ⟨z, mem_closedBall_self (interiorRadii_pos hδ 0).le⟩
+  exact (fun {R : ℝ} hR {U : Set ℂ} (hU : IsOpen U)
+      {A₀ A₁ : Coeff} {f W : Field}
+      (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
+      (hdata : SmoothCoefficientData R U A₀ A₁ f)
+      center ρ (hρ : ∀ j, ρ j < ρ (j + 1))
+      (hA : ∀ j, closedBall center (ρ j) ⊆ U)
+      (k j : ℕ) i (z : Disk center (ρ j)) ↦ show ContDiffOn ℝ ∞ (fun r => iteratedDeriv k (fun w => W r w i) z)
+        (radialDomain R) by
+      let V := fun j r => fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hA j) r i
+      apply parameterJets_radial_contDiffOn center ρ hρ V hU hA (fun r w => W r w i)
+      · intro r hr
+        exact hW.parameter_holomorphic r (radialDomain_subset_Icc R hr) i
+      · intro j r hr z
+        exact fieldDiskCurve_apply R hR W hW.jointly_continuous center (ρ j) (hA j)
+          (radialDomain_subset_Icc R hr) i z
+      · intro j
+        exact symmetric_solution_disk_curves_of_smooth_coefficients hR hU hW hdata
+          center ρ hρ hA j i) hR hU hW hdata z
+    (interiorRadii δ) (interiorRadii_increasing hδ) (interiorRadii_subset hδ z hB) k 0 i z₀
 
 end SmoothInputs
 

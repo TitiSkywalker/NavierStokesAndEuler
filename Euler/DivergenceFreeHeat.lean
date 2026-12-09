@@ -47,7 +47,8 @@ theorem gradientProjection_heatList (κ : ℝ) (m : Vector3) (directions : List 
       heatList period directions v (gradientProjection period κ m f) := by
   induction directions with
   | nil => rfl
-  | cons a tail ih => rw [heatList, heatList, gradientProjection_lineHeat, ih]
+  | cons a tail ih =>
+                        simp only [heatList, gradientProjection_lineHeat, ih]
 
 /-- The actual cylinder heat semigroup preserves the lifted gradient projection exactly. -/
 theorem gradientProjection_cylinderHeat (κ : ℝ) (m : Vector3) (v : ℝ≥0) (f : LiftL2 period) :
@@ -67,20 +68,17 @@ theorem gradientEvaluation_apply {q : ℕ} (κ : ℝ) (m : Vector3) (u : Sobolev
 /-- Vanishing of the continuous constraint map is exactly membership in the genuine divergence-free subspace. -/
 theorem gradientEvaluation_zero_iff {q : ℕ} (κ : ℝ) (m : Vector3) (u : SobolevSpace period q) :
     gradientEvaluation period q κ m u = 0 ↔ value period u ∈ divergenceFreeSpace period κ m := by
-  constructor
-  · intro h
-    apply (gradientSpace period κ m).orthogonalProjectionOnto_eq_zero_iff.mp
+  constructor <;> intro h
+  · apply (gradientSpace period κ m).orthogonalProjectionOnto_eq_zero_iff.mp
     apply Subtype.ext
     exact h
-  · intro h
-    have hz := (gradientSpace period κ m).orthogonalProjectionOnto_eq_zero_iff.mpr h
-    exact congrArg Subtype.val hz
+  · exact congrArg Subtype.val ((gradientSpace period κ m).orthogonalProjectionOnto_eq_zero_iff.mpr h)
 
 /-- The Sobolev heat flow evolves the divergence constraint by the same genuine L² heat semigroup. -/
 theorem gradientEvaluation_heat {q : ℕ} (κ : ℝ) (m : Vector3) (v : ℝ≥0) (u : SobolevSpace period q) :
     gradientEvaluation period q κ m (heatOperator period q v u) =
       cylinderHeat period v (gradientEvaluation period q κ m u) := by
-  rw [gradientEvaluation_apply, heatOperator_value, gradientProjection_cylinderHeat, gradientEvaluation_apply]
+  simp only [gradientEvaluation_apply, heatOperator_value, gradientProjection_cylinderHeat]
 
 /-- The derivative-gaining heat operator preserves vanishing lifted divergence. -/
 theorem heatGain_preserves_gradient_zero {q : ℕ} (κ : ℝ) (m : Vector3)
@@ -89,14 +87,14 @@ theorem heatGain_preserves_gradient_zero {q : ℕ} (κ : ℝ) (m : Vector3)
     gradientEvaluation period (q + 1) κ m (heatGain period q v hv u) = 0 := by
   rw [gradientEvaluation_apply, heatGain_value, gradientProjection_cylinderHeat]
   change cylinderHeat period v (gradientEvaluation period q κ m u) = 0
-  rw [hu, map_zero]
+  simp only [hu, map_zero]
 
 /-- The actual viscosity-scaled heat kernel preserves zero lifted divergence at every real time. -/
 theorem heatKernel_preserves_gradient_zero {q : ℕ} (κ : ℝ) (m : Vector3) (ν : ℝ) (hν : 0 < ν)
     (r : ℝ) (u : SobolevSpace period q) (hu : gradientEvaluation period q κ m u = 0) :
     gradientEvaluation period (q + 1) κ m (heatKernel period q ν hν r u) = 0 := by
   by_cases hr : 0 < r
-  · rw [heatKernel, dite_eq_left hr]
+  · simp only [heatKernel, dite_eq_left hr]
     exact heatGain_preserves_gradient_zero period κ m _ _ u hu
   · simp only [heatKernel, hr, dite_false, zero_apply, map_zero]
 
@@ -139,12 +137,11 @@ theorem mild_solution_preserves_gradient_zero {q : ℕ} (κ : ℝ) (m : Vector3)
   intro t
   let f := pathNonlinearity T F hF u
   have hconv := heatConvolution_preserves_gradient_zero period κ m ν hν T hT f (fun s => hFzero s (u s)) t
-  have hci := convolution_eq_interval T hT (heatKernel period q ν hν) (parabolicKernelBound ν)
-    (heatKernel_joint_continuous period q ν hν) (parabolicKernelBound_integrable ν T hT)
-    (fun r hr => parabolicKernelBound_nonneg ν r hr.1)
-    (fun r hr y => heatKernel_bound period q ν hν r hr.1 y) f t
-  rw [hci] at hconv
-  rw [hsol t, map_add, gradientEvaluation_heat, hu₀, map_zero, zero_add]
+  rw [(convolution_eq_interval T hT (heatKernel period q ν hν) (parabolicKernelBound ν)
+      (heatKernel_joint_continuous period q ν hν) (parabolicKernelBound_integrable ν T hT)
+      (fun r hr => parabolicKernelBound_nonneg ν r hr.1)
+      (fun r hr y => heatKernel_bound period q ν hν r hr.1 y) f t)] at hconv
+  simp only [hsol t, map_add, gradientEvaluation_heat, hu₀, map_zero, zero_add]
   exact hconv
 
 end EulerDivergenceFreeHeat

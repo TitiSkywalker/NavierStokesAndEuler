@@ -14,6 +14,7 @@ public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open SmoothTimeField
 
 @[expose] public section
 
@@ -38,7 +39,7 @@ def accelerationFamily (x : E) : C(Icc (0 : ℝ) T,E) :=
   A₁.superposition (pathFamily T hT A x) +
     multiplier (A.derivative.superposition (pathFamily T hT A x)) (velocityFamily T hT A x)
 
-theorem accelerationFamily_apply (x : E) (t : Icc (0 : ℝ) T) :
+theorem accelerationFamily_apply x t :
     accelerationFamily T hT A A₁ x t =
       A₁.field t ((flowData T hT A).forward t x) +
         fderiv ℝ (A.field t : E → E) ((flowData T hT A).forward t x)
@@ -48,39 +49,36 @@ theorem accelerationFamily_apply (x : E) (t : Icc (0 : ℝ) T) :
       (A.field t ((flowData T hT A).forward t x)) = _
   rw [A.derivativeField_eq]
 
-theorem pathFamily_time_derivative (x : E) (t : Icc (0 : ℝ) T) :
+theorem pathFamily_time_derivative x t :
     HasDerivWithinAt (extendPath T hT (pathFamily T hT A x))
       (velocityFamily T hT A x t) (Icc (0 : ℝ) T) t := by
   apply (pathFamily_hasDerivWithinAt T hT A x t).congr_of_mem _ t.property
   intro s hs
-  simp only [extendPath, projIcc_of_mem hT hs, pathFamily_apply]
+  simp [extendPath, projIcc_of_mem hT hs, pathFamily_apply]
 
 theorem velocityFamily_time_derivative_interior
-    (htime : SmoothTimeField.TimeDerivative T hT A A₁)
-    (x : E) (t : ℝ) (ht : t ∈ Ioo 0 T) :
+    (htime : TimeDerivative T hT A A₁)
+    x t (ht : t ∈ Ioo 0 T) :
     HasDerivAt (extendPath T hT (velocityFamily T hT A x))
       (accelerationFamily T hT A A₁ x ⟨t,ht.1.le,ht.2.le⟩) t := by
-  have hf := (pathFamily_time_derivative T hT A x ⟨t,ht.1.le,ht.2.le⟩).hasDerivAt
-    (Icc_mem_nhds ht.1 ht.2)
-  have hd := SmoothTimeField.realField_hasFDerivAt T hT A A₁ htime t ht
-    (extendPath T hT (pathFamily T hT A x) t)
-  have h := hd.comp_hasDerivAt t ((hasDerivAt_id t).prodMk hf)
-  convert h using 1
+  convert ((realField_hasFDerivAt T hT A A₁ htime t ht
+      (extendPath T hT (pathFamily T hT A x) t)).comp_hasDerivAt t ((hasDerivAt_id t).prodMk ((pathFamily_time_derivative T hT A x ⟨t,ht.1.le,ht.2.le⟩).hasDerivAt
+      (Icc_mem_nhds ht.1 ht.2)))) using 1
   · rfl
-  · simp only [SmoothTimeField.jointDerivative, ContinuousLinearMap.coprod_apply,
+  · simp [jointDerivative, ContinuousLinearMap.coprod_apply,
       ContinuousLinearMap.toSpanSingleton_apply, one_smul]
-    simp only [SmoothTimeField.realField, extendPath,
+    simp [realField, extendPath,
       projIcc_of_mem hT ⟨ht.1.le,ht.2.le⟩]
     rfl
 
 theorem velocityFamily_time_derivative
-    (htime : SmoothTimeField.TimeDerivative T hT A A₁)
-    (x : E) (t : Icc (0 : ℝ) T) :
+    (htime : TimeDerivative T hT A A₁)
+    x t :
     HasDerivWithinAt (extendPath T hT (velocityFamily T hT A x))
       (accelerationFamily T hT A A₁ x t) (Icc (0 : ℝ) T) t := by
   apply EulerSeparatingTimeDerivative.hasDerivWithinAt T hT
     (velocityFamily T hT A x) (accelerationFamily T hT A A₁ x)
-    (fun _ : Unit => ContinuousLinearMap.id ℝ E)
+    (fun _ => ContinuousLinearMap.id ℝ E)
   · intro u v h
     exact congrFun h ()
   · intro _ s hs

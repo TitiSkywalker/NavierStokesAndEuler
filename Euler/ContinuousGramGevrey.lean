@@ -36,14 +36,14 @@ open Set ContinuousLinearMap EulerContinuousTimeIntegral EulerContinuousPathCalc
   EulerTimeLpGramGevrey EulerGevrey
 open scoped ContDiff
 
-private theorem cost_bounds (c C D : ℝ) (hc : 0 < c) (hD : 0 ≤ D) :
+private theorem cost_bounds c C D (hc : 0 < c) (hD : 0 ≤ D) :
     1 ≤ gramCost c C D ∧ c⁻¹*(3*C^2) ≤ gramCost c C D ∧ c⁻¹*D ≤ gramCost c C D := by
-  have hi : 0 ≤ c⁻¹ := inv_nonneg.mpr hc.le
+  have hi : 0 ≤ c⁻¹ := inv_nonneg.2 hc.le
   unfold gramCost
   constructor
   · have h : 0 ≤ c⁻¹*(3*C^2+D+1) := by positivity
     linarith
-  constructor <;> nlinarith [sq_nonneg C]
+  · constructor <;> nlinarith [sq_nonneg C]
 
 variable {U E : Type*}
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]

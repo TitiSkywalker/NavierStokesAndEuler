@@ -81,19 +81,19 @@ def spatialDerivative (A : MatrixCoefficient T a) (v : Space) :
   path := orbitDerivativePath A.path v
   orbit := orbitDerivativePath_orbit A.path A.orbit v
   raw_eq t x θ := by
-    have he : (fun y : Space => a (t,(y,θ))) = (A.path t : Space → Space →L[ℝ] Space) :=
-      funext (fun y => A.raw_eq t y θ)
-    change fderiv ℝ (fun y : Space => a (t,(y,θ))) x v = orbitDerivativePath A.path v t x
+    have he : (fun y => a (t,(y,θ))) = (A.path t : Space → Space →L[ℝ] Space) :=
+      funext (A.raw_eq t · θ)
+    change fderiv ℝ (fun y => a (t,(y,θ))) x v = orbitDerivativePath A.path v t x
     rw [he,orbitDerivativePath_apply A.path A.orbit]
 
 @[simp] theorem comp_path_apply (A : MatrixCoefficient T a) (B : MatrixCoefficient T b)
-    (t : Icc (0 : ℝ) T) (x : Space) : (A.comp B).path t x = (A.path t x).comp (B.path t x) := rfl
+    t x : (A.comp B).path t x = (A.path t x).comp (B.path t x) := rfl
 
-@[simp] theorem smul_path_apply (A : MatrixCoefficient T a) (c : ℝ)
-    (t : Icc (0 : ℝ) T) (x : Space) : (A.smul c).path t x = c • A.path t x := rfl
+@[simp] theorem smul_path_apply (A : MatrixCoefficient T a) c
+    t x : (A.smul c).path t x = c • A.path t x := rfl
 
-theorem spatialDerivative_path_apply (A : MatrixCoefficient T a) (v : Space)
-    (t : Icc (0 : ℝ) T) (x : Space) :
+theorem spatialDerivative_path_apply (A : MatrixCoefficient T a) v
+    t x :
     (A.spatialDerivative v).path t x = fderiv ℝ (A.path t : Space → Space →L[ℝ] Space) x v :=
   orbitDerivativePath_apply A.path A.orbit v t x
 

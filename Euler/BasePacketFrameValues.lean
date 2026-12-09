@@ -34,22 +34,10 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit EulerParentPacke
   EulerPacketSupport EulerBaseEulerGuards EulerPacketMovingFrame EulerPacketNormalizedPrimary
   EulerPacketCrossProduct EulerPacketSourceGeometry EulerVolterraConvolution
 
-theorem first_basis_cross : cross firstNormal (EuclideanSpace.single 1 1)=EuclideanSpace.single 2 1 := by
-  ext i
-  fin_cases i <;> simp [cross,firstNormal,cross_apply]
-
-theorem first_normalizedCoupling (β : ℝ) :
+theorem first_normalizedCoupling β :
     normalizedCoupling (linear β) firstNormal (EuclideanSpace.single 1 1)=1 := by
   simp [normalizedCoupling,unit,firstNormal,EuclideanSpace.inner_single_left,
     PiLp.add_apply,PiLp.smul_apply]
-
-theorem first_normalizedTilt (β : ℝ) :
-    normalizedTilt (linear β) firstNormal (EuclideanSpace.single 1 1)=β := by
-  rw [normalizedTilt,first_normalizedCoupling]
-  have hp : unit firstNormal=firstNormal := by rw [unit,firstNormal_unit,inv_one,one_smul]
-  have hq : unit (EuclideanSpace.single 1 1 : Space)=EuclideanSpace.single 1 1 := by simp [unit]
-  rw [hp,hq,first_basis_cross,linear_q]
-  simp [EuclideanSpace.inner_single_left,PiLp.smul_apply]
 
 variable (β : ℝ) (hβ : |β| ≤ 1) (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1)
   (T : ℝ) (hT : 0 < T) (hTB : T ≤ initialTime)
@@ -59,8 +47,6 @@ theorem packetBase_centerStrain_initial :
   let A := packetBaseParent β hβ ell hell hell1 T hT hTB
   let S := packetBaseState β hβ ell hell hell1 T hT hTB
   change A.centerStrain 0=linear β
-  have h0 : (0 : Space) ∈ support := subset_tsupport _ (by
-    simp [Function.mem_support,EulerSpatialCutoffs.innerCutoff_zero])
   calc
     _ = A.strain.field A.zeroTime 0 := by
       change A.strain.field (projIcc 0 A.T A.T_pos.le 0) 0=A.strain.field A.zeroTime 0
@@ -69,7 +55,8 @@ theorem packetBase_centerStrain_initial :
     _ = A.initialStrain.field 0 := by
       rw [S.evolution.strain_origin S.odd,S.evolution.initialStrain_eq,smul_zero]
       rfl
-    _ = linear β := packetBase_initialStrain β hβ ell hell hell1 T hT hTB 0 h0
+    _ = linear β := packetBase_initialStrain β hβ ell hell hell1 T hT hTB 0 (subset_tsupport _ (by
+        simp [Function.mem_support,EulerSpatialCutoffs.innerCutoff_zero]) : (0 : Space) ∈ support)
 
 theorem packetBase_sourceNormal_initial :
     (packetBaseParent β hβ ell hell hell1 T hT hTB).sourceNormal firstNormal 0=firstNormal := by
@@ -89,8 +76,8 @@ theorem packetBase_sourceVelocity_initial :
   exact (source_frame_initial (G := packetBaseParent β hβ ell hell hell1 T hT hTB)
     firstNormal firstNormal_unit firstFrame support compact firstCoordinate 0).trans firstCoordinate_map
 
-theorem first_frame_parameters {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
-    {D : EulerTransversePacketProvider.Data U} (P : ParentFrame D 0) (hchild : ℝ)
+theorem first_frame_parameters {U} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
+    {D : EulerTransversePacketProvider.Data U} (P : ParentFrame D 0) hchild
     (hB : P.B 0=(packetBaseParent β hβ ell hell hell1 T hT hTB).centerStrain 0)
     (hm : P.m 0=(packetBaseParent β hβ ell hell hell1 T hT hTB).sourceNormal firstNormal 0)
     (hv : P.v 0=(packetBaseParent β hβ ell hell hell1 T hT hTB).sourceVelocity
@@ -101,7 +88,12 @@ theorem first_frame_parameters {U : Type*} [NormedAddCommGroup U] [InnerProductS
   have hv' := hv.trans (packetBase_sourceVelocity_initial β hβ ell hell hell1 T hT hTB)
   refine ⟨?_,?_,?_⟩
   · rw [ParentFrame.a,hB',hm',hv',first_normalizedCoupling]
-  · rw [ParentFrame.sigma,hB',hm',hv',first_normalizedTilt]
+  · rw [ParentFrame.sigma,hB',hm',hv',(fun β ↦ show normalizedTilt (linear β) firstNormal (EuclideanSpace.single 1 1)=β by
+            rw [normalizedTilt,first_normalizedCoupling]
+            rw [(show unit firstNormal=firstNormal by rw [unit,firstNormal_unit,inv_one,one_smul]),(show unit (EuclideanSpace.single 1 1 : Space)=EuclideanSpace.single 1 1 by simp [unit]),(show cross firstNormal (EuclideanSpace.single 1 1)=EuclideanSpace.single 2 1 by
+                ext i
+                fin_cases i <;> simp [cross,firstNormal,cross_apply]),linear_q]
+            simp [EuclideanSpace.inner_single_left,PiLp.smul_apply])]
   · rw [ParentFrame.shear,primaryShear,hc,hm',hv',firstNormal_unit]
     simp
 

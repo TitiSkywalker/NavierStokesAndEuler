@@ -25,6 +25,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Mathlib.Topology.Algebra.Support
+open NavierStokes
 
 @[expose] public section
 
@@ -82,10 +83,10 @@ def positiveTimeDomain : Set SpaceTime := Ioi 0 ×ˢ univ
 The viscosity multiplies only the spatial Laplacian. -/
 def navierStokesResidual (ν : ℝ) (u : VelocityField) (p : PressureField)
     (t : ℝ) (x : Space) : Space :=
-  NavierStokes.ProblemStatement.temporalDerivative u t x +
-    NavierStokes.ProblemStatement.advection u t x -
-    ν • NavierStokes.ProblemStatement.spatialLaplacian u t x +
-    NavierStokes.ProblemStatement.pressureGradient p t x
+  ProblemStatement.temporalDerivative u t x +
+    ProblemStatement.advection u t x -
+    ν • ProblemStatement.spatialLaplacian u t x +
+    ProblemStatement.pressureGradient p t x
 
 /-- Compact spacetime support contained in `t > 0`, using the closure of the
 nonzero set. Together with global smoothness this is the required force class. -/
@@ -100,12 +101,12 @@ def SquareIntegrableAtTime (u : VelocityField) (t : ℝ) : Prop :=
 /-- Kinetic energy at a time. It is used below only together with the explicit
 integrability condition `SquareIntegrableAtTime`. -/
 def kineticEnergy (u : VelocityField) (t : ℝ) : ℝ :=
-  (1 / 2 : ℝ) * ∫ x : Space, ‖u (t, x)‖ ^ 2 ∂(volume : Measure Space)
+  (1 / 2 : ℝ) * ∫ x, ‖u (t, x)‖ ^ 2 ∂(volume : Measure Space)
 
 /-- One finite bound for the kinetic energy at every time in `times`, with
 square integrability required at every such time. -/
 def UniformFiniteEnergy (times : Set ℝ) (u : VelocityField) : Prop :=
-  ∃ E : ℝ, 0 ≤ E ∧ ∀ t ∈ times,
+  ∃ E, 0 ≤ E ∧ ∀ t ∈ times,
     SquareIntegrableAtTime u t ∧ kineticEnergy u t ≤ E
 
 /-- Pointwise unbounded speed in every left neighborhood of time one. For the
@@ -128,8 +129,8 @@ structure CandidateProperties (ν : ℝ) (u : VelocityField) (p : PressureField)
   force_support : CompactPositiveTimeSupport f
   zero_initial_velocity : ∀ x : Space, u (0, x) = 0
   divergence_free : ∀ t ∈ Ico (0 : ℝ) 1, ∀ x : Space,
-    NavierStokes.ProblemStatement.spatialDivergence u t x = 0
-  navier_stokes : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x : Space,
+    ProblemStatement.spatialDivergence u t x = 0
+  navier_stokes : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x,
     navierStokesResidual ν u p t x = f (t, x)
   energy_bounded : UniformFiniteEnergy (Ico 0 1) u
   speed_unbounded : SpeedUnboundedAtOne u
@@ -155,8 +156,8 @@ structure GlobalFiniteEnergySolution (ν : ℝ) (f : VelocityField) where
   pressure_smooth : ContDiffOn ℝ ∞ pressure futureDomain
   zero_initial_velocity : ∀ x : Space, velocity (0, x) = 0
   divergence_free : ∀ t ∈ Ici (0 : ℝ), ∀ x : Space,
-    NavierStokes.ProblemStatement.spatialDivergence velocity t x = 0
-  navier_stokes : ∀ t ∈ Ioi (0 : ℝ), ∀ x : Space,
+    ProblemStatement.spatialDivergence velocity t x = 0
+  navier_stokes : ∀ t ∈ Ioi (0 : ℝ), ∀ x,
     navierStokesResidual ν velocity pressure t x = f (t, x)
   energy_bounded : UniformFiniteEnergy (Ici 0) velocity
 
@@ -165,13 +166,13 @@ candidate whose same prescribed force and zero datum have no global smooth
 solution with uniformly bounded kinetic energy. This is a target proposition,
 not an asserted theorem. -/
 def breakdownStatement : Prop :=
-  ∀ ν : ℝ, 0 < ν →
-    ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField, ∃ K : Set Space,
+  ∀ ν, 0 < ν →
+    ∃ u, ∃ p, ∃ f, ∃ K,
       CandidateProperties ν u p f K ∧ ¬ Nonempty (GlobalFiniteEnergySolution ν f)
 
 /-- The unit-viscosity residual is exactly the existing differential expression. -/
-@[simp] theorem residual_at_viscosity_one (u : VelocityField) (p : PressureField)
-    (t : ℝ) (x : Space) :
+@[simp] theorem residual_at_viscosity_one u p
+    t x :
     navierStokesResidual 1 u p t x =
       NavierStokes.ProblemStatement.navierStokesResidual u p t x := by
   simp [navierStokesResidual, NavierStokes.ProblemStatement.navierStokesResidual]
@@ -185,7 +186,7 @@ theorem CompactPositiveTimeSupport.eq_zero_of_nonpos {f : VelocityField}
   exact (not_lt_of_ge ht) (hf.2 h).1
 
 /-- Restricting the set of times preserves the same energy bound. -/
-theorem UniformFiniteEnergy.mono {times shorter : Set ℝ} {u : VelocityField}
+theorem UniformFiniteEnergy.mono {times shorter} {u}
     (hu : UniformFiniteEnergy times u) (hsub : shorter ⊆ times) :
     UniformFiniteEnergy shorter u := by
   obtain ⟨E, hE, hu⟩ := hu

@@ -48,7 +48,7 @@ local instance (T : ℝ) : InnerProductSpace ℝ (TimeLp T solenoidalSpace) := i
 def operatorAmplitude (T CF CF₁ CH CM CA L : ℝ) : ℝ :=
   9*(T*CF₁+CF)^2*(1+(T^2/2)*CH+T*(CM+|L| * CA))
 
-theorem operatorAmplitude_nonneg (T CF CF₁ CH CM CA L : ℝ)
+theorem operatorAmplitude_nonneg T CF CF₁ CH CM CA L
     (hT : 0 ≤ T) (hCH : 0 ≤ CH) (hCM : 0 ≤ CM) (hCA : 0 ≤ CA) :
     0 ≤ operatorAmplitude T CF CF₁ CH CM CA L := by unfold operatorAmplitude; positivity
 

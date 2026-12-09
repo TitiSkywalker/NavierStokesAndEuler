@@ -46,11 +46,11 @@ def meanBackward : meanDerivatives T hT FInv →L[ℝ] TimeLp T solenoidalSpace 
       (meanFrameCoercivity T FInv) (meanFrameCoercivity_pos T FInv)
       (solenoidalFrame_lower T FInv F hInv))).comp (meanDerivatives T hT FInv).subtypeL
 
-variable (hF : ∀ t : Icc (0 : ℝ) T,
+variable (hF : ∀ t,
     HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t)
 
 /-- Forward then backward transport recovers every fixed derivative field. -/
-theorem meanBackward_forward (v : TimeLp T solenoidalSpace) :
+theorem meanBackward_forward v :
     meanBackward T hT FInv F F₁ hInv (meanTestMap T hT FInv F F₁ hF hInv v) = v :=
   coordinateDerivative_productDerivative T hT (solenoidalFrame T F) (solenoidalFrame T F₁)
     (meanFrameCoercivity T FInv) (meanFrameCoercivity_pos T FInv)
@@ -59,7 +59,7 @@ theorem meanBackward_forward (v : TimeLp T solenoidalSpace) :
 /-- Backward then forward transport recovers every admissible mean derivative. -/
 theorem meanForward_backward
     (hRight : ∀ (t : Icc (0 : ℝ) T) (x : L2), F t (FInv t x) = x)
-    (u : meanDerivatives T hT FInv) :
+    u :
     meanTestMap T hT FInv F F₁ hF hInv (meanBackward T hT FInv F F₁ hInv u) = u := by
   apply Subtype.ext
   exact coordinateDerivative_reconstruct_of_range T hT (solenoidalFrame T F) (solenoidalFrame T F₁)
@@ -78,7 +78,7 @@ theorem meanTransportCost_pos : 0 < meanTransportCost T FInv F F₁ :=
     (meanFrameCoercivity T FInv) (meanFrameCoercivity_pos T FInv)
 
 /-- The forward transport retains a quantitative lower kinetic bound. -/
-theorem meanForward_norm_sq_lower (v : TimeLp T solenoidalSpace) :
+theorem meanForward_norm_sq_lower v :
     (meanTransportCost T FInv F F₁)⁻¹^2*‖v‖^2 ≤
       ‖meanTestMap T hT FInv F F₁ hF hInv v‖^2 :=
   productDerivative_norm_sq_lower T hT (solenoidalFrame T F) (solenoidalFrame T F₁)

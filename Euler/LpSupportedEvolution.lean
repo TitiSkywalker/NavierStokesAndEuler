@@ -59,28 +59,25 @@ def operatorPath (T : ℝ) (A : C(Icc (0 : ℝ) T,Field (α := α) (V := V))) :
   ⟨fun t => operator μ S hS (A t), (operatorMap μ S hS).continuous.comp A.continuous⟩
 
 omit [CompleteSpace V] in
-@[simp] theorem operatorPath_apply (T : ℝ) (A : C(Icc (0 : ℝ) T,Field (α := α) (V := V)))
-    (t : Icc (0 : ℝ) T) : operatorPath μ S hS T A t = operator μ S hS (A t) := rfl
+@[simp] theorem operatorPath_apply T (A : C(Icc (0 : ℝ) T,Field (α := α) (V := V)))
+    t : operatorPath μ S hS T A t = operator μ S hS (A t) := rfl
 
 /-- Actual pointwise time derivatives lift to supported-L² operator derivatives. -/
-theorem operatorPath_hasDerivWithinAt (T : ℝ) (hT : 0 ≤ T)
+theorem operatorPath_hasDerivWithinAt T hT
     (A A' : C(Icc (0 : ℝ) T,Field (α := α) (V := V)))
-    (hpoint : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : α,
-      HasDerivWithinAt (fun s => extendPath (Y := Field (α := α) (V := V)) T hT A s x)
+    (hpoint : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+      HasDerivWithinAt (extendPath (Y := Field (α := α) (V := V)) T hT A · x)
         (extendPath (Y := Field (α := α) (V := V)) T hT A' t x) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     HasDerivWithinAt (extendPath T hT (operatorPath μ S hS T A))
       (operatorPath μ S hS T A' t) (Icc (0 : ℝ) T) t := by
-  have hfield := EulerBoundedFieldTimeDerivative.hasDerivWithinAt T hT A A' hpoint t t.property
-  have hlinear : HasFDerivAt (fun A : Field (α := α) (V := V) => operatorMap μ S hS A)
-      (operatorMap μ S hS) (extendPath (Y := Field (α := α) (V := V)) T hT A t) :=
-    ContinuousLinearMap.hasFDerivAt (𝕜 := ℝ) (E := Field (α := α) (V := V))
-      (F := supportedSpace (V := V) μ S hS →L[ℝ] supportedSpace (V := V) μ S hS)
-      (operatorMap μ S hS)
   have hd : HasDerivWithinAt
       (fun s => operatorMap μ S hS (extendPath (Y := Field (α := α) (V := V)) T hT A s))
       (operatorMap μ S hS (extendPath (Y := Field (α := α) (V := V)) T hT A' t))
-      (Icc (0 : ℝ) T) t := hlinear.comp_hasDerivWithinAt (t : ℝ) hfield
+      (Icc (0 : ℝ) T) t := (ContinuousLinearMap.hasFDerivAt (𝕜 := ℝ) (E := Field (α := α) (V := V))
+          (F := supportedSpace (V := V) μ S hS →L[ℝ] supportedSpace (V := V) μ S hS)
+          (operatorMap μ S hS) : HasFDerivAt (fun A => operatorMap μ S hS A)
+      (operatorMap μ S hS) (extendPath (Y := Field (α := α) (V := V)) T hT A t)).comp_hasDerivWithinAt (t : ℝ) (EulerBoundedFieldTimeDerivative.hasDerivWithinAt T hT A A' hpoint t t.property)
   change HasDerivWithinAt (fun s => operatorMap μ S hS (A (projIcc 0 T hT s)))
     (operatorMap μ S hS (A' t)) (Icc (0 : ℝ) T) t
   change HasDerivWithinAt (fun s => operatorMap μ S hS (A (projIcc 0 T hT s)))
@@ -91,8 +88,8 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (B Φ Ψ : C(Icc (0 : ℝ) T,Field (α := α) (V := V)))
   (hRight : ∀ t x, x ∈ S → (Φ t x).comp (Ψ t x) = ContinuousLinearMap.id ℝ V)
   (hLeft : ∀ t x, x ∈ S → (Ψ t x).comp (Φ t x) = ContinuousLinearMap.id ℝ V)
-  (hΦ : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : α,
-    HasDerivWithinAt (fun s => extendPath (Y := Field (α := α) (V := V)) T hT Φ s x)
+  (hΦ : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+    HasDerivWithinAt (extendPath (Y := Field (α := α) (V := V)) T hT Φ · x)
       ((extendPath (Y := Field (α := α) (V := V)) T hT B t x).comp (extendPath (Y := Field (α := α) (V := V)) T hT Φ t x)) (Icc (0 : ℝ) T) t)
 
 /-- The actual pointwise homogeneous fields give a homogeneous evolution on

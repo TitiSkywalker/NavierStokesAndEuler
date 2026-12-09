@@ -49,19 +49,19 @@ def precompLinear (A : SmoothTimeField K E V) (L : F →L[ℝ] E) :
   jet n := ((BoundedContinuousFunction.compContinuousCLM (F [×n]→L[ℝ] V) ℝ ⟨L,L.continuous⟩).compLeftContinuous ℝ K)
     (mapPath (ContinuousMultilinearMap.compContinuousLinearMapL (F := V) (fun _ : Fin n => L)) (A.jet n))
   jet_eq n t x := by
-    change (A.jet n t (L x)).compContinuousLinearMap (fun _ : Fin n => L) =
+    change (A.jet n t (L x)).compContinuousLinearMap (fun _ => L) =
       iteratedFDeriv ℝ n ((A.field t : E → V) ∘ L) x
     rw [A.jet_eq]
     exact (L.iteratedFDeriv_comp_right (A.smooth t) x (by simp)).symm
 
-@[simp] theorem precompLinear_apply (A : SmoothTimeField K E V) (L : F →L[ℝ] E)
-    (t : K) (x : F) : (A.precompLinear L).field t x = A.field t (L x) := rfl
+@[simp] theorem precompLinear_apply (A : SmoothTimeField K E V) L
+    t (x : F) : (A.precompLinear L).field t x = A.field t (L x) := rfl
 
-@[simp] theorem precompLinear_jet_apply (A : SmoothTimeField K E V) (L : F →L[ℝ] E)
-    (n : ℕ) (t : K) (x : F) :
-    (A.precompLinear L).jet n t x = (A.jet n t (L x)).compContinuousLinearMap (fun _ : Fin n => L) := rfl
+@[simp] theorem precompLinear_jet_apply (A : SmoothTimeField K E V) L
+    n t (x : F) :
+    (A.precompLinear L).jet n t x = (A.jet n t (L x)).compContinuousLinearMap (fun _ => L) := rfl
 
-theorem precompLinear_jet_norm_le (A : SmoothTimeField K E V) (L : F →L[ℝ] E) (n : ℕ) :
+theorem precompLinear_jet_norm_le (A : SmoothTimeField K E V) (L : F →L[ℝ] E) n :
     ‖(A.precompLinear L).jet n‖ ≤ ‖A.jet n‖ * ‖L‖^n := by
   apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg _) _))).2
   intro t
@@ -69,8 +69,8 @@ theorem precompLinear_jet_norm_le (A : SmoothTimeField K E V) (L : F →L[ℝ] E
     (mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg _) _))).2
   intro x
   rw [precompLinear_jet_apply]
-  have hh := (A.jet n t (L x)).norm_compContinuousLinearMap_le (fun _ : Fin n => L)
-  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hh
+  have hh := (A.jet n t (L x)).norm_compContinuousLinearMap_le (fun _ => L)
+  simp [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hh
   exact hh.trans (mul_le_mul_of_nonneg_right
     (((A.jet n t).norm_coe_le_norm (L x)).trans ((A.jet n).norm_coe_le_norm t))
     (pow_nonneg (norm_nonneg _) _))

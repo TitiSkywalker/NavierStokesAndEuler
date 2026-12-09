@@ -42,18 +42,12 @@ variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
 def coefficientDirections (i : Fin 4) : Space := (standardDirection i).1
 
-theorem coefficientDirections_norm (i : Fin 4) : ‖coefficientDirections i‖ ≤ 1 := by
+theorem coefficientDirections_norm i : ‖coefficientDirections i‖ ≤ 1 := by
   cases i using Fin.cases <;> simp [coefficientDirections]
 
 omit [CompactSpace K] in
-theorem translateCoefficientPath_zero {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (A : C(K,Space →ᵇ V)) : translateCoefficientPath A 0 = A := by
-  apply ContinuousMap.ext
-  intro t
-  apply BoundedContinuousFunction.ext
-  intro x
-  change A t (x+0) = A t x
-  rw [add_zero]
+theorem translateCoefficientPath_zero {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (A : C(K,Space →ᵇ V)) : translateCoefficientPath A 0 = A := by aesop
 
 local instance instNormedAddCommGroupContinuousLinearMapRealIdSpace_CoefficientPathBounds : NormedAddCommGroup (Space →L[ℝ] Space) := inferInstance
 local instance instNormedSpaceRealContinuousLinearMapIdSpace_CoefficientPathBounds : NormedSpace ℝ (Space →L[ℝ] Space) := inferInstance
@@ -64,7 +58,7 @@ variable (P : ℝ) [Fact (0 < P)]
   (A : C(K,Space →ᵇ Space →L[ℝ] Space))
   (hA : ContDiff ℝ ∞ (translateCoefficientPath A))
 
-theorem coefficientJet_boundLevel_le_words (s n : ℕ) (t : K) :
+theorem coefficientJet_boundLevel_le_words s n t :
     boundLevel P (coefficientJet P A hA s t) n ≤
       wordSum coefficientDirections (translateCoefficientPath A) n 0 := by
   induction s generalizing A n with
@@ -72,42 +66,38 @@ theorem coefficientJet_boundLevel_le_words (s n : ℕ) (t : K) :
     cases n with
     | zero =>
       rw [wordSum_zero,translateCoefficientPath_zero]
-      simp only [coefficientJet,boundLevel,smoothCoefficient]
-      exact A.norm_coe_le_norm t
+      simp [coefficientJet,boundLevel,smoothCoefficient]
+      apply A.norm_coe_le_norm t
     | succ n =>
-      simp only [coefficientJet,boundLevel]
+      simp [coefficientJet,boundLevel]
       exact wordSum_nonneg _ _ _ _
   | succ s ih =>
     cases n with
     | zero =>
       rw [wordSum_zero,translateCoefficientPath_zero]
-      simp only [coefficientJet,boundLevel]
+      simp [coefficientJet,boundLevel]
       exact A.norm_coe_le_norm t
     | succ n =>
-      rw [wordSum_succ coefficientDirections (translateCoefficientPath A) hA n 0]
-      rw [coefficientJet, boundLevel.eq_def]
+      rw [wordSum_succ coefficientDirections (translateCoefficientPath A) hA n 0, coefficientJet, boundLevel.eq_def]
       apply sum_le_sum
       intro i _
       have hh := ih (orbitDerivativePath A (coefficientDirections i))
         (orbitDerivativePath_orbit A hA (coefficientDirections i)) n
-      have he : translateCoefficientPath (orbitDerivativePath A (coefficientDirections i)) =
-          directional coefficientDirections (translateCoefficientPath A) i :=
-        funext (orbitDerivativePath_translation A hA (coefficientDirections i))
-      rw [he] at hh
+      simp only [(funext (orbitDerivativePath_translation A hA (coefficientDirections i)) : translateCoefficientPath (orbitDerivativePath A (coefficientDirections i)) = directional coefficientDirections (translateCoefficientPath A) i)] at hh
       exact hh
 
-theorem coefficientJet_block_le_words (s q n : ℕ) (t : K) :
+theorem coefficientJet_block_le_words s q n t :
     EulerH6Pressure.coefficientBlock P (coefficientJet P A hA s t) q n ≤
-      EulerParameterWordGevrey.coefficientBlock coefficientDirections q (translateCoefficientPath A) n 0 := by
+      coefficientBlock coefficientDirections q (translateCoefficientPath A) n 0 := by
   change (2 : ℝ)^q*(∑ r ∈ range (q+1),boundLevel P (coefficientJet P A hA s t) (n+r)) ≤
     (2 : ℝ)^q*block coefficientDirections q (translateCoefficientPath A) n 0
   rw [block_eq_sum_levels coefficientDirections q (translateCoefficientPath A) hA n 0]
   exact mul_le_mul_of_nonneg_left
     (sum_le_sum (fun r _ => coefficientJet_boundLevel_le_words P A hA s (n+r) t)) (by positivity)
 
-theorem coefficientJet_block_bound (s q : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C)
+theorem coefficientJet_block_bound s q Rc C (hRc : 0 ≤ Rc) (hC : 0 ≤ C)
     (hb : ∀ n x, ‖iteratedFDeriv ℝ n (translateCoefficientPath A) x‖ ≤ C*majorant Rc 0 n)
-    (n : ℕ) (t : K) :
+    n t :
     EulerH6Pressure.coefficientBlock P (coefficientJet P A hA s t) q n ≤
       sobolevCoefficientAmplitude (Fin 4) q Rc C * majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n :=
   (coefficientJet_block_le_words P A hA s q n t).trans

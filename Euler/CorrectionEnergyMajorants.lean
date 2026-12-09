@@ -30,44 +30,39 @@ open scoped Topology
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- Actual metric energy is nonnegative along every positive-radius solution path. -/
-theorem energy_nonneg {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
-    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N : ℕ} {R : C(Icc (0 : ℝ) T, ℝ)}
-    (S : SpatialBudget period hq D N R) (hN : N+6 ≤ q+1) {hT : 0 ≤ T} (K : MetricBudget period T hT D)
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (t : Icc (0 : ℝ) T) :
-    0 ≤ energyPath period N hN T R (K.operatorPath period) e t := by
-  rw [energyPath_apply]
-  exact energyNorm_nonneg period N hN (R t) (S.radius_pos t) _ _
+theorem energy_nonneg {q} {T} {hq}
+    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N} {R}
+    (S : SpatialBudget period hq D N R) hN {hT} (K : MetricBudget period T hT D)
+    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) t :
+    0 ≤ energyPath period N hN T R (K.operatorPath period) e t := by simp [energyPath_apply, energyNorm_nonneg, S.radius_pos]
 
 /-- Actual metric radius loss is nonnegative along the same solution path. -/
-theorem loss_nonneg {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
-    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N : ℕ} {R : C(Icc (0 : ℝ) T, ℝ)}
-    (S : SpatialBudget period hq D N R) (hN : N+6 ≤ q+1) {hT : 0 ≤ T} (K : MetricBudget period T hT D)
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (t : Icc (0 : ℝ) T) :
-    0 ≤ lossPath period N hN T R (K.operatorPath period) e t := by
-  rw [lossPath_apply]
-  exact energyLoss_nonneg period N hN (R t) (S.radius_pos t) _ _
+theorem loss_nonneg {q} {T} {hq}
+    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N} {R}
+    (S : SpatialBudget period hq D N R) hN {hT} (K : MetricBudget period T hT D)
+    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) t :
+    0 ≤ lossPath period N hN T R (K.operatorPath period) e t := by simp [lossPath_apply, energyLoss_nonneg, S.radius_pos]
 
 /-- The actual total velocity has the genuine metric-energy pointwise bound. -/
-theorem velocity_bound {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
-    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N : ℕ} {R : C(Icc (0 : ℝ) T, ℝ)}
-    (S : SpatialBudget period hq D N R) (hN : N+6 ≤ q+1) {hT : 0 ≤ T} (K : MetricBudget period T hT D)
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (t : Icc (0 : ℝ) T) :
+theorem velocity_bound {q} {T} {hq}
+    {D} {N} {R}
+    (S : SpatialBudget period hq D N R) hN {hT} (K : MetricBudget period T hT D)
+    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) t :
     ∀ᵐ x ∂liftMeasure period, ‖value period (velocityPath period D e t) x‖ ≤
       metricVelocityBound period K.c S.B0 (energyPath period N hN T R (K.operatorPath period) e t) := by
-  have hz : EulerSobolevGevreyOperators.weightedNorm period 6 N (R t)
-      (truncateOperator period (q+1) (D.approximation t)) ≤ S.B0 := by
-    rw [weightedNorm_truncate period 6 N hN]
-    exact S.background t
-  rw [energyPath_apply]
+  simp only [energyPath_apply]
   exact velocity_ae_metric period N hN (R t) (S.radius_pos t) (K.operatorPath period t)
-    (truncateOperator period (q+1) (D.approximation t)) (e t) K.c S.B0 K.c_pos (K.operator_coercive period t) hz
+    (truncateOperator period (q+1) (D.approximation t)) (e t) K.c S.B0 K.c_pos (K.operator_coercive period t) (show EulerSobolevGevreyOperators.weightedNorm period 6 N (R t)
+      (truncateOperator period (q+1) (D.approximation t)) ≤ S.B0 by
+        rw [weightedNorm_truncate period 6 N hN]
+        exact S.background t)
 
 /-- Adding the actual divergence-free approximation and error preserves the lifted constraint. -/
-theorem velocity_divergenceFree {q : ℕ} {T : ℝ}
-    (D : CorrectionData period (q+1) (Icc (0 : ℝ) T))
+theorem velocity_divergenceFree {q} {T}
+    D
     (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1)))
     (hz : ∀ t, value period (D.approximation t) ∈ divergenceFreeSpace period D.κ D.direction)
-    (he : ∀ t, value period (e t) ∈ divergenceFreeSpace period D.κ D.direction) (t : Icc (0 : ℝ) T) :
+    (he : ∀ t, value period (e t) ∈ divergenceFreeSpace period D.κ D.direction) t :
     value period (velocityPath period D e t) ∈ divergenceFreeSpace period D.κ D.direction :=
   (divergenceFreeSpace period D.κ D.direction).add_mem (hz t) (he t)
 
@@ -84,10 +79,10 @@ def radiusLossPath {T : ℝ} (R Rdot : C(Icc (0 : ℝ) T, ℝ)) (hR : ∀ t, 0 <
   ⟨fun t => Rdot t/R t, Rdot.continuous.div R.continuous (fun t => (hR t).ne')⟩
 
 /-- The actual metric-growth coefficient is bounded by the continuous affine majorant. -/
-theorem growthPath_bound {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
-    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N : ℕ} {R : C(Icc (0 : ℝ) T, ℝ)}
-    (S : SpatialBudget period hq D N R) (hN : N+6 ≤ q+1) {hT : 0 ≤ T} (K : MetricBudget period T hT D)
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (ν : ℝ) (hν : ν ≤ 1) (t : Icc (0 : ℝ) T) :
+theorem growthPath_bound {q} {T} {hq}
+    {D} {N} {R}
+    (S : SpatialBudget period hq D N R) hN {hT} (K : MetricBudget period T hT D)
+    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) ν (hν : ν ≤ 1) t :
     viscousGrowthCoefficient period (K.metric t) (K.derivative t) D.κ D.direction K.c ν
       (metricVelocityBound period K.c S.B0 (energyPath period N hN T R (K.operatorPath period) e t)) ≤
       growthPath period S hN K e t :=
@@ -103,9 +98,9 @@ def combinedConstant {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
     S.B S.M S.B0 S.B1 S.A0 S.A2 K.c
 
 /-- The actual combined constant is strictly positive. -/
-theorem combinedConstant_pos {q : ℕ} {T : ℝ} {hq : 6 ≤ q+1}
-    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N : ℕ} {R : C(Icc (0 : ℝ) T, ℝ)}
-    (S : SpatialBudget period hq D N R) {hT : 0 ≤ T} (K : MetricBudget period T hT D) :
+theorem combinedConstant_pos {q} {T} {hq}
+    {D : CorrectionData period (q+1) (Icc (0 : ℝ) T)} {N} {R}
+    (S : SpatialBudget period hq D N R) {hT} (K : MetricBudget period T hT D) :
     0 < combinedConstant period S K := by
   obtain ⟨hg0,hg1,hk⟩ := K.constants_nonneg period S.B0 S.B0_nonneg
   exact energyConstant_pos period _ _ _ _ _ _ _ _ _ _ hg0 hg1 hk S.B_nonneg

@@ -49,8 +49,7 @@ def normalComponentMap : Space →L[ℝ] Space →L[ℝ] Space :=
     normalComponentMap m v = scalarEmbed (inner ℝ m v) := rfl
 
 @[simp] theorem normalComponentMap_project (m v : Space) :
-    scalarProject (normalComponentMap m v) = inner ℝ m v := by
-  rw [normalComponentMap_apply,project_embed]
+    scalarProject (normalComponentMap m v) = inner ℝ m v := by aesop
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
@@ -60,15 +59,14 @@ def normalComponentPath (N : C(K,Space →ᵇ Space)) : C(K,Space →ᵇ Space �
 theorem normalComponentPath_orbit (N : C(K,Space →ᵇ Space))
     (hN : ContDiff ℝ ∞ (translateCoefficientPath N)) :
     ContDiff ℝ ∞ (translateCoefficientPath (normalComponentPath N)) := by
-  have he : translateCoefficientPath (normalComponentPath N) =
-      (mapCoefficientPath normalComponentMap) ∘ translateCoefficientPath N := by
-    funext a
-    apply ContinuousMap.ext
-    intro t
-    apply BoundedContinuousFunction.ext
-    intro x
-    rfl
-  rw [he]
+  rw [(show translateCoefficientPath (normalComponentPath N) =
+      (mapCoefficientPath normalComponentMap) ∘ translateCoefficientPath N by
+      funext a
+      apply ContinuousMap.ext
+      intro t
+      apply BoundedContinuousFunction.ext
+      intro x
+      rfl)]
   exact (mapCoefficientPath (K := K) normalComponentMap).contDiff.comp hN
 
 namespace Field

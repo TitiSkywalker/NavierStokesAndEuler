@@ -36,7 +36,7 @@ def coordinateRetraction : Space →L[ℝ] U :=
   D.R.symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
     (referencePlane D.m₀).orthogonalProjectionOnto
 
-theorem coordinateRetraction_embedding (v : U) :
+theorem coordinateRetraction_embedding v :
     D.coordinateRetraction (D.coordinateEmbedding v) = v := by
   change D.R.symm ((referencePlane D.m₀).orthogonalProjectionOnto (D.R v : Space)) = v
   rw [(referencePlane D.m₀).orthogonalProjectionOnto_mem_subspace_eq_self]
@@ -54,9 +54,9 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} (B : HistoryData D) (Y : InitialData P D)
 
-theorem velocityPath_eq_history (f : LiftDomain P → U) (hf : Continuous f)
+theorem velocityPath_eq_history f (hf : Continuous f)
     (hrep : (Y.value : CylinderL2 P U) =ᵐ[liftMeasure P] f)
-    (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+    t x :
     pointField P (velocityPath B Y) (velocityPath_orbit B Y) t x =
       B.coefficients.labelVelocity x.1 (f x) t :=
   B.coefficients.endpointVelocity_pointwise P D.coordinateEmbedding D.coordinateRetraction

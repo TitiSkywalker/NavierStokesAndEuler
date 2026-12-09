@@ -25,7 +25,7 @@ def toSmoothCoefficientPath (A : SmoothTimeField K Space V) : SmoothCoefficientP
 @[simp] theorem toSmoothCoefficientPath_field (A : SmoothTimeField K Space V) :
     A.toSmoothCoefficientPath.field = A.field := rfl
 
-@[simp] theorem toSmoothCoefficientPath_jet (A : SmoothTimeField K Space V) (n : ℕ) :
+@[simp] theorem toSmoothCoefficientPath_jet (A : SmoothTimeField K Space V) n :
     A.toSmoothCoefficientPath.jet n = A.jet n := rfl
 
 end SmoothTimeField

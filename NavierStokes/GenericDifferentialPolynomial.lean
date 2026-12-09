@@ -36,9 +36,8 @@ structure ApproximationRates (l : Filter D) (q : D → ℝ) (gain : ℕ → ℝ)
 private def maxThreshold (M : ℕ → ℕ) (m : ℕ) : ℕ :=
   (Finset.range (m + 1)).sup M
 
-private theorem le_maxThreshold (M : ℕ → ℕ) {k m : ℕ} (hk : k ≤ m) :
-    M k ≤ maxThreshold M m :=
-  Finset.le_sup (f := M) (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))
+private theorem le_maxThreshold M {k m} (hk : k ≤ m) :
+    M k ≤ maxThreshold M m := Finset.le_sup (f := M) (Finset.mem_range.2 (Nat.lt_succ_of_le hk))
 
 variable {l : Filter D} {q : D → ℝ} {gain : ℕ → ℝ} {U : Set D}
 variable {f g : D → ℝ} {fs gs : ℕ → D → ℝ}

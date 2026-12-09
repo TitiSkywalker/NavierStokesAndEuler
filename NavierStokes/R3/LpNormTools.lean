@@ -12,6 +12,7 @@ public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open ENNReal
 
 @[expose] public section
 
@@ -36,39 +37,39 @@ open ProblemStatement Comparison
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
 
-theorem lpNorm_nonneg (p : ℝ≥0∞) (f : Space → E) : 0 ≤ comparisonLpNorm p f :=
-  ENNReal.toReal_nonneg
+theorem lpNorm_nonneg p (f : Space → E) : 0 ≤ comparisonLpNorm p f :=
+  toReal_nonneg
 
-theorem lpNorm_mono_of_norm_le_ae {p : ℝ≥0∞} {f : Space → E} {g : Space → F}
+theorem lpNorm_mono_of_norm_le_ae {p} {f : Space → E} {g : Space → F}
     (hg : MemLp g p volume) (hfg : ∀ᵐ x ∂volume, ‖f x‖ ≤ ‖g x‖) :
     comparisonLpNorm p f ≤ comparisonLpNorm p g :=
-  ENNReal.toReal_mono hg.eLpNorm_lt_top.ne (eLpNorm_mono_ae hfg)
+  toReal_mono hg.eLpNorm_lt_top.ne (eLpNorm_mono_ae hfg)
 
-theorem lpNorm_mono_of_norm_le {p : ℝ≥0∞} {f : Space → E} {g : Space → F}
+theorem lpNorm_mono_of_norm_le {p} {f : Space → E} {g : Space → F}
     (hg : MemLp g p volume) (hfg : ∀ x, ‖f x‖ ≤ ‖g x‖) :
     comparisonLpNorm p f ≤ comparisonLpNorm p g :=
   lpNorm_mono_of_norm_le_ae hg (Filter.Eventually.of_forall hfg)
 
-theorem lpNorm_add_le {p : ℝ≥0∞} (hp1 : 1 ≤ p) {f g : Space → E}
+theorem lpNorm_add_le {p} (hp1 : 1 ≤ p) {f g : Space → E}
     (hf : MemLp f p volume) (hg : MemLp g p volume) :
     comparisonLpNorm p (fun x => f x + g x) ≤ comparisonLpNorm p f + comparisonLpNorm p g := by
   calc
     comparisonLpNorm p (fun x => f x + g x) ≤
         (eLpNorm f p volume + eLpNorm g p volume).toReal :=
-      ENNReal.toReal_mono
-        (ENNReal.add_ne_top.mpr ⟨hf.eLpNorm_lt_top.ne, hg.eLpNorm_lt_top.ne⟩)
+      toReal_mono
+        (add_ne_top.2 ⟨hf.eLpNorm_lt_top.ne, hg.eLpNorm_lt_top.ne⟩)
         (eLpNorm_add_le hf.aestronglyMeasurable hg.aestronglyMeasurable hp1)
     _ = comparisonLpNorm p f + comparisonLpNorm p g :=
-      ENNReal.toReal_add hf.eLpNorm_lt_top.ne hg.eLpNorm_lt_top.ne
+      toReal_add hf.eLpNorm_lt_top.ne hg.eLpNorm_lt_top.ne
 
-theorem lpNorm_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
-    (p : ℝ≥0∞) (c : 𝕜) (f : Space → E) :
-    comparisonLpNorm p (fun x => c • f x) = ‖c‖ * comparisonLpNorm p f := by
+theorem lpNorm_const_smul {𝕜} [NormedField 𝕜] [NormedSpace 𝕜 E]
+    p (c : 𝕜) (f : Space → E) :
+    comparisonLpNorm p (c • f ·) = ‖c‖ * comparisonLpNorm p f := by
   change (eLpNorm (c • f) p volume).toReal = ‖c‖ * (eLpNorm f p volume).toReal
-  rw [eLpNorm_const_smul, ENNReal.toReal_mul, toReal_enorm]
+  rw [eLpNorm_const_smul, toReal_mul, toReal_enorm]
 
 theorem lpNorm_one_eq_integral_norm {f : Space → E} (hf : Integrable f volume) :
-    comparisonLpNorm 1 f = ∫ x : Space, ‖f x‖ := by
+    comparisonLpNorm 1 f = ∫ x, ‖f x‖ := by
   rw [comparisonLpNorm, eLpNorm_one_eq_lintegral_enorm,
     integral_norm_eq_lintegral_enorm hf.aestronglyMeasurable]
 
@@ -77,7 +78,7 @@ theorem lpNorm_two_sq_eq_l2Sq [InnerProductSpace ℝ E] {f : Space → E}
   calc
     comparisonLpNorm 2 f ^ 2 = ‖hf.toLp f‖ ^ 2 := by rw [Lp.norm_toLp]; rfl
     _ = @inner ℝ _ _ (hf.toLp f) (hf.toLp f) := (real_inner_self_eq_norm_sq _).symm
-    _ = ∫ x : Space, @inner ℝ _ _ ((hf.toLp f) x) ((hf.toLp f) x) :=
+    _ = ∫ x, @inner ℝ _ _ ((hf.toLp f) x) ((hf.toLp f) x) :=
       L2.inner_def _ _
     _ = l2Sq f := by
       apply integral_congr_ae

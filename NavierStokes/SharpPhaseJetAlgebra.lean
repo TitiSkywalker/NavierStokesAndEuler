@@ -15,7 +15,7 @@ open scoped ContDiff BigOperators
 open NavierStokes.PhysicalGraphBounds
 
 private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  WithTop.coe_le_coe.2 le_top
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 

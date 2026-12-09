@@ -41,6 +41,7 @@ public import NavierStokes.PartitionedCovariance
 public import NavierStokes.PhaseJetBounds
 public import NavierStokes.WeightedClasses
 public import NavierStokes.WeightedQuotients
+open Real
 
 @[expose] public section
 
@@ -60,7 +61,7 @@ open Set Function
 open scoped ContDiff Topology InnerProductSpace BigOperators
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl n
+  le_of_inf_eq rfl
 
 section TimeRescaling
 
@@ -73,45 +74,7 @@ noncomputable def timeLinear (σ : ℝ) : (Q × ℝ) →L[ℝ] (Q × ℝ) :=
 
 @[simp] theorem timeLinear_apply (σ : ℝ) (z : Q × ℝ) : timeLinear σ z = (z.1, σ * z.2) := rfl
 
-theorem timeLinear_norm_le {σ : ℝ} (hσ : |σ| ≤ 1) : ‖timeLinear (Q := Q) σ‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro z
-  simp only [timeLinear_apply, Prod.norm_def, one_mul, Real.norm_eq_abs, abs_mul]
-  apply max_le
-  · exact le_max_left _ _
-  · exact (mul_le_of_le_one_left (abs_nonneg z.2) hσ).trans (le_max_right _ _)
-
-theorem norm_jet_slot_coordinate (z : Q × ℝ) (j : ℕ) :
-    ‖iteratedFDeriv ℝ j (fun y : Q × ℝ => y.2) z‖ ≤ max 1 |z.2| := by
-  have hfd : fderiv ℝ (fun y : Q × ℝ => y.2) =
-      fun _ => ContinuousLinearMap.snd ℝ Q ℝ := by
-    funext y
-    exact (ContinuousLinearMap.snd ℝ Q ℝ).hasFDerivAt.fderiv
-  cases j with
-  | zero => simpa only [norm_iteratedFDeriv_zero, Real.norm_eq_abs] using le_max_right 1 |z.2|
-  | succ j =>
-      rw [← norm_iteratedFDeriv_fderiv, hfd]
-      cases j with
-      | zero =>
-          rw [norm_iteratedFDeriv_zero]
-          have hs : ‖ContinuousLinearMap.snd ℝ Q ℝ‖ ≤ 1 := by
-            apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-            intro y
-            change ‖y.2‖ ≤ 1 * ‖y‖
-            simpa only [one_mul] using norm_snd_le y
-          exact hs.trans (le_max_left _ _)
-      | succ j =>
-          rw [iteratedFDeriv_succ_const]
-          simp only [Pi.zero_apply, norm_zero]
-          exact zero_le_one.trans (le_max_left _ _)
-
-theorem norm_lsmul_le_one : ‖ContinuousLinearMap.lsmul ℝ ℝ (E := E)‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro r
-  rw [one_mul]
-  apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg r)
-  intro x
-  exact le_of_eq (norm_smul r x)
+theorem timeLinear_norm_le {σ : ℝ} (hσ : |σ| ≤ 1) : ‖timeLinear (Q := Q) σ‖ ≤ 1 := by simp_all [one_mul, norm_eq_abs, abs_mul, ContinuousLinearMap.opNorm_le_bound, zero_le_one, max_le, le_max_left, mul_le_of_le_one_left, abs_nonneg, le_max_right]
 
 /-- Pointwise higher Leibniz bound.  The right-hand bounds may be frozen
 weights at this point, so no derivative of a majorant is introduced. -/
@@ -125,30 +88,27 @@ theorem smul_jet_bound {A : Q → ℝ} {B : Q → E} {U : Set Q}
       (2 : ℝ) ^ N * C * D := by
   have h := JetBounds.norm_iteratedFDeriv_bilinear_le_on
     (ContinuousLinearMap.lsmul ℝ ℝ (E := E)) hU hA hB hx (nat_le_infty j)
-  have hs : (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
-      ‖iteratedFDeriv ℝ i A x‖ * ‖iteratedFDeriv ℝ (j - i) B x‖) ≤ 2 ^ N * C * D := by
-    calc
-      _ ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * C * D := by
-        apply Finset.sum_le_sum
-        intro i hi
-        have hij : i ≤ j := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-        exact mul_le_mul
-          (mul_le_mul_of_nonneg_left (ha i (hij.trans hj)) (Nat.cast_nonneg _))
-          (hb (j - i) ((Nat.sub_le _ _).trans hj)) (norm_nonneg _)
-          (mul_nonneg (Nat.cast_nonneg _) hC)
-      _ = (2 : ℝ) ^ j * C * D := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul]
-        have hc : (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ)) = (2 : ℝ) ^ j := by
-          exact_mod_cast Nat.sum_range_choose j
-        rw [hc]
-      _ ≤ _ := mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hj) hC) hD
   calc
     _ ≤ ‖ContinuousLinearMap.lsmul ℝ ℝ (E := E)‖ * ((2 : ℝ) ^ N * C * D) :=
-      h.trans (mul_le_mul_of_nonneg_left hs
+      h.trans (mul_le_mul_of_nonneg_left (show (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
+      ‖iteratedFDeriv ℝ i A x‖ * ‖iteratedFDeriv ℝ (j - i) B x‖) ≤ 2 ^ N * C * D by
+          calc
+            _ ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * C * D := by
+              apply Finset.sum_le_sum
+              intro i hi
+              have hij : i ≤ j := Nat.le_of_lt_succ (Finset.mem_range.1 hi)
+              exact mul_le_mul
+                (mul_le_mul_of_nonneg_left (ha i (hij.trans hj)) (Nat.cast_nonneg _))
+                (hb (j - i) ((Nat.sub_le _ _).trans hj)) (norm_nonneg _)
+                (mul_nonneg (Nat.cast_nonneg _) hC)
+            _ = (2 : ℝ) ^ j * C * D := by
+              rw [← Finset.sum_mul, ← Finset.sum_mul]
+              rw [show (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ)) = (2 : ℝ) ^ j by exact_mod_cast Nat.sum_range_choose j]
+            _ ≤ _ := mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hj) hC) hD)
         (norm_nonneg (ContinuousLinearMap.lsmul ℝ ℝ (E := E))))
     _ ≤ 1 * ((2 : ℝ) ^ N * C * D) :=
-      mul_le_mul_of_nonneg_right (norm_lsmul_le_one (E := E)) (by positivity)
+      mul_le_mul_of_nonneg_right (ContinuousLinearMap.opNorm_lsmul_le (E := E)) (by positivity)
     _ = _ := one_mul _
 
 /-- All derivatives of the rescaled coefficient, including derivatives of
@@ -158,15 +118,32 @@ theorem rescale_jet_bound {A : Q × ℝ → E} {U : Set (Q × ℝ)}
     {z : Q × ℝ} {σ C T : ℝ} (hσ : |σ| ≤ 1) (hz : timeLinear σ z ∈ U)
     (hC : 0 ≤ C) (hT : 1 ≤ T) (ht : |z.2| ≤ T) {N j : ℕ} (hj : j ≤ N)
     (hjet : ∀ i ≤ N, ‖iteratedFDeriv ℝ i A (timeLinear σ z)‖ ≤ C) :
-    ‖iteratedFDeriv ℝ j (fun y : Q × ℝ => y.2 • A (y.1, σ * y.2)) z‖ ≤
+    ‖iteratedFDeriv ℝ j (fun y => y.2 • A (y.1, σ * y.2)) z‖ ≤
       (2 : ℝ) ^ N * T * C := by
   let V := (timeLinear (Q := Q) σ) ⁻¹' U
   have hV : IsOpen V := hU.preimage (timeLinear σ).continuous
-  have hg : ContDiffOn ℝ ∞ (fun y : Q × ℝ => A (timeLinear σ y)) V :=
+  have hg : ContDiffOn ℝ ∞ (fun y => A (timeLinear σ y)) V :=
     hA.comp_continuousLinearMap _
   apply smul_jet_bound hV contDiffOn_snd hg hz hj (zero_le_one.trans hT) hC
   · intro i _
-    exact (norm_jet_slot_coordinate z i).trans (max_le hT ht)
+    exact ((fun j ↦ show ‖iteratedFDeriv ℝ j (fun y => y.2) z‖ ≤ max 1 |z.2| by
+        have hfd : fderiv ℝ (fun y => y.2) =
+            fun _ => ContinuousLinearMap.snd ℝ Q ℝ := by
+          funext y
+          exact (ContinuousLinearMap.snd ℝ Q ℝ).hasFDerivAt.fderiv
+        cases j with
+        | zero => simpa only [norm_iteratedFDeriv_zero, norm_eq_abs] using le_max_right 1 |z.2|
+        | succ j =>
+            rw [← norm_iteratedFDeriv_fderiv, hfd]
+            cases j with
+            | zero =>
+                rw [norm_iteratedFDeriv_zero]
+                have hs : ‖ContinuousLinearMap.snd ℝ Q ℝ‖ ≤ 1 := by aesop
+                exact hs.trans (le_max_left _ _)
+            | succ j =>
+                rw [iteratedFDeriv_succ_const]
+                simp only [Pi.zero_apply, norm_zero]
+                exact zero_le_one.trans (le_max_left _ _)) i).trans (max_le hT ht)
   · intro i hi
     have hh := PhaseJetBounds.norm_jet_comp_linear hU hA (timeLinear σ) hz i
     apply hh.trans
@@ -188,118 +165,6 @@ section JointEstimate
 variable {Q H : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 variable [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Actual joint derivatives of a homogeneous fundamental solution retain
-the reference envelope.  The solution is the constructed Volterra solution
-in `JointODE`, rather than an assumed smooth solution family. -/
-theorem homogeneous_joint_jet_bound
-    {L S K μ : ℝ} (_hL : 0 < L) (hS : 1 ≤ S) (hK : 1 ≤ K) (hμ : 0 ≤ μ)
-    (hslot : L ≤ K * S) (hExp : Real.exp (μ * L) ≤ K)
-    (U : Set Q) (V : Set ℝ) (hU : IsOpen U) (hV : IsOpen V) (hI : Icc 0 L ⊆ V)
-    (A : Q × ℝ → H →L[ℝ] H) (hA : ContDiffOn ℝ ∞ A (U ×ˢ V))
-    (P rate : ℝ → ℝ) (hP : ∀ t, 0 < P t)
-    (hdP : ∀ t, HasDerivAt P (rate t * P t) t)
-    (e : H) (he : ‖e‖ ≤ 1) {p : Q} (hp : p ∈ U) {t : ℝ} (ht : t ∈ Icc 0 L)
-    (henergy : ∀ v ∈ Icc 0 L, ∀ x : H,
-      ⟪x, A (p, v) x⟫_ℝ ≤ (rate v + μ) * ‖x‖ ^ 2)
-    (m N : ℕ)
-    (hjets : ∀ j ≤ N, ∀ v ∈ Icc 0 L,
-      ‖iteratedFDeriv ℝ j A (p, v)‖ ≤ K * S ^ m)
-    (j : ℕ) (hj : j ≤ N) :
-    ‖iteratedFDeriv ℝ j
-      (JointODE.reparamSolution 0 A (fun _ => P 0 • e) (fun _ => 0)) (p, t)‖ ≤
-      ((2 : ℝ) ^ (N + 1) * rescaleConstant N K ^ 3) ^ (j + 1) *
-        S ^ ((m + 2) * (j + 1)) * P t := by
-  let K' := rescaleConstant N K
-  have hKK' : K ≤ K' := le_rescaleConstant N K
-  have hK' : 1 ≤ K' := hK.trans hKK'
-  have hKS : 1 ≤ K * S := one_le_mul_of_one_le_of_one_le hK hS
-  have hz : (p, t) ∈ U ×ˢ Icc 0 L := ⟨hp, ht⟩
-  let Ω := (JointODE.timeMap (P := Q) 0) ⁻¹' (U ×ˢ V)
-  have hΩ : IsOpen Ω := (hU.prod hV).preimage (JointODE.contDiff_timeMap 0).continuous
-  have hsubset : ({(p, t)} : Set (Q × ℝ)) ×ˢ Icc (0 : ℝ) 1 ⊆ Ω := by
-    rintro ⟨z, σ⟩ ⟨hz', hσ⟩
-    have heq : z = (p, t) := mem_singleton_iff.mp hz'
-    subst z
-    exact ⟨hp, hI (JointODE.affineTime_mem ht hσ)⟩
-  obtain ⟨O, T, hO, hT, hzO, hIT, hOT⟩ :=
-    generalized_tube_lemma isCompact_singleton isCompact_Icc hΩ hsubset
-  have hpoint : (p, t) ∈ O := hzO (mem_singleton _)
-  have hmap : MapsTo (JointODE.timeMap (P := Q) 0) (O ×ˢ T) (U ×ˢ V) := hOT
-  have hAr : ContDiffOn ℝ ∞ (JointODE.rescale 0 A) (O ×ˢ T) :=
-    JointODE.rescale_contDiffOn A hA hmap
-  have hfr : ContDiffOn ℝ ∞ (JointODE.rescale 0 (fun _ : Q × ℝ => (0 : H))) (O ×ˢ T) :=
-    JointODE.rescale_contDiffOn _ contDiffOn_const hmap
-  have hinside (σ : Icc (0 : ℝ) 1) : σ.1 * t ∈ Icc 0 L := by
-    simpa only [JointODE.affineTime, sub_zero, zero_add] using JointODE.affineTime_mem ht σ.2
-  have hweight : ∀ σ, HasDerivAt (fun r => P (r * t))
-      ((t * rate (σ * t)) * P (σ * t)) σ := by
-    intro σ
-    convert! (hdP (σ * t)).comp σ ((hasDerivAt_id σ).mul_const t) using 1
-    ring
-  have henergy' : ∀ σ : Icc (0 : ℝ) 1, ∀ x : H,
-      ⟪x, JointODE.rescale 0 A ((p, t), σ) x⟫_ℝ ≤
-        ((t * rate (σ * t)) + t * μ) * ‖x‖ ^ 2 := by
-    intro σ x
-    have hh := mul_le_mul_of_nonneg_left (henergy _ (hinside σ) x) ht.1
-    convert! hh using 1
-    · simp only [JointODE.rescale, JointODE.timeMap, JointODE.affineTime, sub_zero, zero_add,
-        _root_.smul_apply, real_inner_smul_right]
-    · ring
-  have hAjet : ∀ k ≤ N, ∀ σ : Icc (0 : ℝ) 1,
-      ‖iteratedFDeriv ℝ k (fun q => JointODE.rescale 0 A (q, σ)) (p, t)‖ ≤ K' * S ^ (m + 1) := by
-    intro k hk σ
-    have hσ : |(σ : ℝ)| ≤ 1 := by rw [abs_of_nonneg σ.2.1]; exact σ.2.2
-    have hh := rescale_jet_bound (hU.prod hV) hA hσ
-      (show timeLinear (σ : ℝ) (p, t) ∈ U ×ˢ V from ⟨hp, hI (hinside σ)⟩)
-      (show 0 ≤ K * S ^ m by positivity) hKS
-      (show |t| ≤ K * S by rw [abs_of_nonneg ht.1]; exact ht.2.trans hslot) hk
-      (fun i hi => hjets i hi _ (hinside σ))
-    have hconst : (2 : ℝ) ^ N * K ^ 2 ≤ K' := by
-      dsimp [K', rescaleConstant]
-      linarith
-    calc
-      _ ≤ (2 : ℝ) ^ N * (K * S) * (K * S ^ m) := by
-        simpa only [JointODE.rescale, JointODE.timeMap, JointODE.affineTime, sub_zero, zero_add] using hh
-      _ = ((2 : ℝ) ^ N * K ^ 2) * S ^ (m + 1) := by rw [pow_succ]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hconst (by positivity)
-  have hxjet : ∀ k ≤ N,
-      ‖iteratedFDeriv ℝ k (fun _ : Q × ℝ => P 0 • e) (p, t)‖ ≤
-        1 * K' * S ^ (m + 1) * P ((0 : ℝ) * t) := by
-    intro k _
-    have hcoef : 1 ≤ K' * S ^ (m + 1) :=
-      one_le_mul_of_one_le_of_one_le hK' (one_le_pow₀ hS)
-    cases k with
-    | zero =>
-        rw [norm_iteratedFDeriv_zero, norm_smul, Real.norm_eq_abs, abs_of_pos (hP 0)]
-        simp only [one_mul, zero_mul]
-        nlinarith [hP 0]
-    | succ k =>
-        rw [iteratedFDeriv_succ_const]
-        simp only [Pi.zero_apply, norm_zero, one_mul, zero_mul]
-        have hp0 := hP 0
-        positivity
-  have hfjet : ∀ k ≤ N, ∀ σ : Icc (0 : ℝ) 1,
-      ‖iteratedFDeriv ℝ k (fun q => JointODE.rescale 0 (fun _ : Q × ℝ => (0 : H)) (q, σ)) (p, t)‖ ≤
-        1 * K' * S ^ (m + 1) * P ((σ : ℝ) * t) := by
-    intro k _ σ
-    simp only [JointODE.rescale, smul_zero, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero, one_mul]
-    have hp0 := hP ((σ : ℝ) * t)
-    exact mul_nonneg (mul_nonneg (zero_le_one.trans hK')
-      (pow_nonneg (zero_le_one.trans hS) _)) hp0.le
-  have hExp' : Real.exp ((t * μ) * ((1 : ℝ) - 0)) ≤ K' := by
-    apply (Real.exp_le_exp.mpr (show (t * μ) * (1 - 0) ≤ μ * L by nlinarith [ht.2])).trans
-    exact hExp.trans hKK'
-  have hh := WeightedODEJets.norm_iteratedFDeriv_odeFamily_le_polynomial
-    (a := 0) (b := 1) zero_le_one O T hO hT hIT
-    (JointODE.rescale 0 A) (fun _ : Q × ℝ => P 0 • e)
-    (JointODE.rescale 0 (fun _ : Q × ℝ => (0 : H)))
-    hAr contDiffOn_const hfr hpoint (fun σ => t * rate (σ * t)) (fun σ => P (σ * t))
-    (mul_nonneg ht.1 hμ) (fun σ => hP _) hweight henergy' hExp' hS hK' zero_le_one
-    (show (1 : ℝ) - 0 ≤ K' * S by nlinarith) (m + 1) N hAjet hxjet hfjet j hj
-    ⟨1, zero_le_one, le_rfl⟩
-  unfold JointODE.reparamSolution
-  simpa only [one_mul, Nat.add_assoc] using hh
-
 end JointEstimate
 
 /-- Polynomial jets with a retained pointwise envelope.  This is only an
@@ -309,7 +174,7 @@ structure EnvelopeJets {ι E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
     (D : PhaseJetBounds.Domain ι E) (w : ι → E → ℝ) (f : ι → E → F) : Prop where
   nonneg : ∀ i x, x ∈ D.carrier i → 0 ≤ w i x
   smooth : ∀ i, ContDiffOn ℝ ∞ (f i) (D.carrier i)
-  bound : ∀ N : ℕ, ∃ C : ℝ, 1 ≤ C ∧ ∃ m : ℕ, ∀ i x, x ∈ D.carrier i →
+  bound : ∀ N, ∃ C, 1 ≤ C ∧ ∃ m, ∀ i x, x ∈ D.carrier i →
     ∀ j ≤ N, ‖iteratedFDeriv ℝ j (f i) x‖ ≤ C * D.scale i ^ m * w i x
 
 noncomputable def productDomain {ι E : Type*} [NormedAddCommGroup E]
@@ -337,8 +202,8 @@ theorem EnvelopeJets.comp {f : ι → F → G} {w : ι → F → ℝ}
   obtain ⟨A, hA, m, ha⟩ := hf.bound N
   obtain ⟨B, hB, k, hb⟩ := hg.bound N
   refine ⟨(N.factorial : ℝ) * A * B ^ N, ?_, m + k * N, ?_⟩
-  · have hfac : (1 : ℝ) ≤ N.factorial := by exact_mod_cast Nat.factorial_pos N
-    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hfac hA)
+  · have hD : (1 : ℝ) ≤ N.factorial := by exact_mod_cast Nat.factorial_pos N
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hD hA)
       (one_le_pow₀ hB)
   intro i x hx j hj
   have hC : 1 ≤ B * D.scale i ^ k :=
@@ -359,7 +224,7 @@ theorem EnvelopeJets.comp {f : ι → F → G} {w : ι → F → ℝ}
       _ ≤ (N.factorial : ℝ) * (A * D'.scale i ^ m * w i (g i x)) *
           (B * D.scale i ^ k) ^ N := by
         apply mul_le_mul
-        · exact mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.factorial_le hj) hA0
+        · simp_all [mul_le_mul_of_nonneg_right, Nat.factorial_le]
         · exact pow_le_pow_right₀ hC hj
         · positivity
         · positivity
@@ -383,7 +248,7 @@ theorem EnvelopeJets.of_polynomial {f : ι → E → G} (hf : PhaseJetBounds.Pol
   refine ⟨fun _ _ _ => zero_le_one, hf.smooth, ?_⟩
   intro N
   obtain ⟨C, hC, m, hm⟩ := hf.bound N
-  exact ⟨C, hC, m, fun i x hx j hj => by simpa only [mul_one] using hm i j hj x hx⟩
+  exact ⟨C, hC, m, fun i x hx j hj => by simpa [mul_one] using hm i j hj x hx⟩
 
 theorem EnvelopeJets.to_polynomial {w : ι → E → ℝ} {f : ι → E → G}
     (hf : EnvelopeJets D w f) (hw : ∀ i x, x ∈ D.carrier i → w i x ≤ 1) :
@@ -396,7 +261,7 @@ theorem EnvelopeJets.to_polynomial {w : ι → E → ℝ} {f : ι → E → G}
   exact (hm i x hx j hj).trans (by
     have h0 : 0 ≤ C * D.scale i ^ m :=
       mul_nonneg (zero_le_one.trans hC) (pow_nonneg (zero_le_one.trans (D.one_le_scale i)) _)
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left (hw i x hx) h0)
+    simpa [mul_one] using mul_le_mul_of_nonneg_left (hw i x hx) h0)
 
 theorem EnvelopeJets.precomp_linear {f : ι → F → G} {w : ι → F → ℝ}
     (hf : EnvelopeJets D' w f) (L : ι → E →L[ℝ] F)
@@ -410,19 +275,12 @@ theorem EnvelopeJets.precomp_linear {f : ι → F → G} {w : ι → F → ℝ}
   obtain ⟨A, hA, m, hm⟩ := hf.bound N
   refine ⟨A * C ^ N, one_le_mul_of_one_le_of_one_le hA (one_le_pow₀ hC), m + k * N, ?_⟩
   intro i x hx j hj
-  have hc : 1 ≤ C * D.scale i ^ k :=
-    one_le_mul_of_one_le_of_one_le hC (one_le_pow₀ (D.one_le_scale i))
-  have hpow : ‖L i‖ ^ j ≤ (C * D.scale i ^ k) ^ N :=
-    (pow_le_pow_left₀ (norm_nonneg _) (hL i) j).trans (pow_le_pow_right₀ hc hj)
   have hw := hf.nonneg i (L i x) (hmap i hx)
-  have hb : 0 ≤ A * D'.scale i ^ m * w i (L i x) :=
-    mul_nonneg (mul_nonneg (zero_le_one.trans hA)
-      (pow_nonneg (zero_le_one.trans (D'.one_le_scale i)) _)) hw
   calc
     _ ≤ ‖iteratedFDeriv ℝ j (f i) (L i x)‖ * ‖L i‖ ^ j :=
       PhaseJetBounds.norm_jet_comp_linear (D'.isOpen i) (hf.smooth i) (L i) (hmap i hx) j
     _ ≤ (A * D'.scale i ^ m * w i (L i x)) * (C * D.scale i ^ k) ^ N :=
-      mul_le_mul (hm i _ (hmap i hx) j hj) hpow (pow_nonneg (norm_nonneg _) _) hb
+      mul_le_mul (hm i _ (hmap i hx) j hj) ((pow_le_pow_left₀ (norm_nonneg _) (hL i) j).trans (pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le hC (one_le_pow₀ (D.one_le_scale i)) : 1 ≤ C * D.scale i ^ k) hj) : ‖L i‖ ^ j ≤ (C * D.scale i ^ k) ^ N) (pow_nonneg (norm_nonneg _) _) (mul_nonneg (mul_nonneg (zero_le_one.trans hA) (pow_nonneg (zero_le_one.trans (D'.one_le_scale i)) _)) hw : 0 ≤ A * D'.scale i ^ m * w i (L i x))
     _ = _ := by rw [hscale, mul_pow, pow_add, pow_mul]; ring
 
 end LinearPullback
@@ -458,7 +316,7 @@ theorem homogeneous_family_envelope_jets
     (hdP : ∀ i t, HasDerivAt (P i) (rate i t * P i t) t)
     (e : H) (he : ‖e‖ ≤ 1) {K₀ : ℝ} (hK₀ : 1 ≤ K₀)
     (hμ : ∀ i, 0 ≤ μ i) (hslot : ∀ i, L i ≤ K₀ * D.scale i)
-    (hExp : ∀ i, Real.exp (μ i * L i) ≤ K₀)
+    (hExp : ∀ i, exp (μ i * L i) ≤ K₀)
     (henergy : ∀ i p, p ∈ D.carrier i → ∀ v ∈ Icc 0 (L i), ∀ x : H,
       ⟪x, A i (p, v) x⟫_ℝ ≤ (rate i v + μ i) * ‖x‖ ^ 2) :
     EnvelopeJets (productDomain D (fun i => Ioo 0 (L i)) (fun _ => isOpen_Ioo))
@@ -474,7 +332,7 @@ theorem homogeneous_family_envelope_jets
   let K := C + K₀ + 1
   have hK : 1 ≤ K := by dsimp [K]; linarith
   have hCK : C ≤ K := by dsimp [K]; linarith
-  have hK₀K : K₀ ≤ K := by dsimp [K]; linarith
+  have hH : K₀ ≤ K := by dsimp [K]; linarith
   let B := (2 : ℝ) ^ (N + 1) * rescaleConstant N K ^ 3
   have hB : 1 ≤ B := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num))
     (one_le_pow₀ (hK.trans (le_rescaleConstant N K)))
@@ -485,12 +343,108 @@ theorem homogeneous_family_envelope_jets
     intro k hk v hv
     exact (hm i k hk (z.1, v) ⟨hz.1, hI i hv⟩).trans
       (mul_le_mul_of_nonneg_right hCK (pow_nonneg (zero_le_one.trans (D.one_le_scale i)) _))
-  have hh := homogeneous_joint_jet_bound (hL i) (D.one_le_scale i) hK (hμ i)
-    ((hslot i).trans (mul_le_mul_of_nonneg_right hK₀K (zero_le_one.trans (D.one_le_scale i))))
-    ((hExp i).trans hK₀K) (D.carrier i) (V i) (D.isOpen i) (hV i) (hI i)
-    (A i) (hA.smooth i) (P i) (rate i) (hP i) (hdP i) e he hz.1
-    ⟨hz.2.1.le, hz.2.2.le⟩ (henergy i z.1 hz.1) m N hAj j hj
-  apply hh.trans
+  apply ((fun {L S K μ : ℝ} (_hL : 0 < L) (hS : 1 ≤ S) (hK : 1 ≤ K) (hμ : 0 ≤ μ)
+        (hslot : L ≤ K * S) (hExp : exp (μ * L) ≤ K)
+        (U : Set Q) (V : Set ℝ) (hU : IsOpen U) (hV : IsOpen V) (hI : Icc 0 L ⊆ V)
+        (A : Q × ℝ → H →L[ℝ] H) (hA : ContDiffOn ℝ ∞ A (U ×ˢ V))
+        (P rate : ℝ → ℝ) (hP : ∀ t, 0 < P t)
+        (hdP : ∀ t, HasDerivAt P (rate t * P t) t)
+        (e : H) (he : ‖e‖ ≤ 1) {p : Q} (hp : p ∈ U) {t : ℝ} (ht : t ∈ Icc 0 L)
+        (henergy : ∀ v ∈ Icc 0 L, ∀ x : H,
+          ⟪x, A (p, v) x⟫_ℝ ≤ (rate v + μ) * ‖x‖ ^ 2)
+        (m N : ℕ)
+        (hR : ∀ j ≤ N, ∀ v ∈ Icc 0 L,
+          ‖iteratedFDeriv ℝ j A (p, v)‖ ≤ K * S ^ m)
+        (j : ℕ) (hj : j ≤ N) ↦ show ‖iteratedFDeriv ℝ j
+          (JointODE.reparamSolution 0 A (fun _ => P 0 • e) (fun _ => 0)) (p, t)‖ ≤
+          ((2 : ℝ) ^ (N + 1) * rescaleConstant N K ^ 3) ^ (j + 1) *
+            S ^ ((m + 2) * (j + 1)) * P t by
+        let K' := rescaleConstant N K
+        have hG : K ≤ K' := le_rescaleConstant N K
+        have hK' : 1 ≤ K' := hK.trans hG
+        have hKS : 1 ≤ K * S := one_le_mul_of_one_le_of_one_le hK hS
+        have hz : (p, t) ∈ U ×ˢ Icc 0 L := ⟨hp, ht⟩
+        let Ω := (JointODE.timeMap (P := Q) 0) ⁻¹' (U ×ˢ V)
+        have hΩ : IsOpen Ω := (hU.prod hV).preimage (JointODE.contDiff_timeMap 0).continuous
+        have hE : ({(p, t)} : Set (Q × ℝ)) ×ˢ Icc (0 : ℝ) 1 ⊆ Ω := by
+          rintro ⟨z, σ⟩ ⟨hz', hσ⟩
+          have heq : z = (p, t) := mem_singleton_iff.1 hz'
+          subst z
+          exact ⟨hp, hI (JointODE.affineTime_mem ht hσ)⟩
+        obtain ⟨O, T, hO, hT, hzO, hIT, hOT⟩ :=
+          generalized_tube_lemma isCompact_singleton isCompact_Icc hΩ hE
+        have hN : (p, t) ∈ O := hzO (mem_singleton _)
+        have hM : MapsTo (JointODE.timeMap (P := Q) 0) (O ×ˢ T) (U ×ˢ V) := hOT
+        have hAr : ContDiffOn ℝ ∞ (JointODE.rescale 0 A) (O ×ˢ T) :=
+          JointODE.rescale_contDiffOn A hA hM
+        have hfr : ContDiffOn ℝ ∞ (JointODE.rescale 0 (fun _ : Q × ℝ => (0 : H))) (O ×ˢ T) :=
+          JointODE.rescale_contDiffOn _ contDiffOn_const hM
+        have hD (σ : Icc (0 : ℝ) 1) : σ.1 * t ∈ Icc 0 L := by
+          simpa [JointODE.affineTime, sub_zero, zero_add] using JointODE.affineTime_mem ht σ.2
+        have hF : ∀ σ, HasDerivAt (fun r => P (r * t))
+            ((t * rate (σ * t)) * P (σ * t)) σ := by
+          intro σ
+          convert! (hdP (σ * t)).comp σ ((hasDerivAt_id σ).mul_const t) using 1
+          ring
+        have hQ : exp ((t * μ) * ((1 : ℝ) - 0)) ≤ K' := by
+          apply (exp_le_exp.2 (show (t * μ) * (1 - 0) ≤ μ * L by nlinarith [ht.2])).trans
+          exact hExp.trans hG
+        unfold JointODE.reparamSolution
+        simpa [one_mul, Nat.add_assoc] using (WeightedODEJets.norm_iteratedFDeriv_odeFamily_le_polynomial
+            (a := 0) (b := 1) zero_le_one O T hO hT hIT
+            (JointODE.rescale 0 A) (fun _ : Q × ℝ => P 0 • e)
+            (JointODE.rescale 0 (fun _ : Q × ℝ => (0 : H)))
+            hAr contDiffOn_const hfr hN (fun σ => t * rate (σ * t)) (fun σ => P (σ * t))
+            (mul_nonneg ht.1 hμ) (fun σ => hP _) hF (show ∀ σ : Icc (0 : ℝ) 1, ∀ x : H,
+            ⟪x, JointODE.rescale 0 A ((p, t), σ) x⟫_ℝ ≤
+              ((t * rate (σ * t)) + t * μ) * ‖x‖ ^ 2 by
+                intro σ x
+                have hh := mul_le_mul_of_nonneg_left (henergy _ (hD σ) x) ht.1
+                convert! hh using 1
+                · simp [JointODE.rescale, JointODE.timeMap, JointODE.affineTime, sub_zero, zero_add,
+                        _root_.smul_apply, real_inner_smul_right]
+                · ring) hQ hS hK' zero_le_one
+            (show (1 : ℝ) - 0 ≤ K' * S by nlinarith) (m + 1) N (show ∀ k ≤ N, ∀ σ : Icc (0 : ℝ) 1,
+              ‖iteratedFDeriv ℝ k (fun q => JointODE.rescale 0 A (q, σ)) (p, t)‖ ≤ K' * S ^ (m + 1) by
+                intro k hk σ
+                have hσ : |(σ : ℝ)| ≤ 1 := by rw [abs_of_nonneg σ.2.1]; exact σ.2.2
+                have hJ : (2 : ℝ) ^ N * K ^ 2 ≤ K' := by grind [rescaleConstant]
+                calc
+                  _ ≤ (2 : ℝ) ^ N * (K * S) * (K * S ^ m) := by
+                    simpa [JointODE.rescale, JointODE.timeMap, JointODE.affineTime, sub_zero, zero_add] using (rescale_jet_bound (hU.prod hV) hA hσ
+                        (show timeLinear (σ : ℝ) (p, t) ∈ U ×ˢ V from ⟨hp, hI (hD σ)⟩)
+                        (show 0 ≤ K * S ^ m by positivity) hKS
+                        (show |t| ≤ K * S by rw [abs_of_nonneg ht.1]; exact ht.2.trans hslot) hk
+                        (fun i hi => hR i hi _ (hD σ)))
+                  _ = ((2 : ℝ) ^ N * K ^ 2) * S ^ (m + 1) := by rw [pow_succ]; ring
+                  _ ≤ _ := mul_le_mul_of_nonneg_right hJ (by positivity)) (show ∀ k ≤ N,
+              ‖iteratedFDeriv ℝ k (fun _ : Q × ℝ => P 0 • e) (p, t)‖ ≤
+                1 * K' * S ^ (m + 1) * P ((0 : ℝ) * t) by
+                intro k _
+                have hW : 1 ≤ K' * S ^ (m + 1) :=
+                  one_le_mul_of_one_le_of_one_le hK' (one_le_pow₀ hS)
+                cases k with
+                | zero =>
+                    rw [norm_iteratedFDeriv_zero, norm_smul, norm_eq_abs, abs_of_pos (hP 0)]
+                    simp [one_mul, zero_mul]
+                    nlinarith only [hP 0, hm, hAj, hS, hslot, hP, hdP, he, hR, hG, hK', hKS, hF, hQ, hW]
+                | succ k =>
+                    rw [iteratedFDeriv_succ_const]
+                    simp [Pi.zero_apply, norm_zero, one_mul, zero_mul]
+                    have hp0 := hP 0
+                    positivity) (show ∀ k ≤ N, ∀ σ : Icc (0 : ℝ) 1,
+            ‖iteratedFDeriv ℝ k (fun q => JointODE.rescale 0 (fun _ : Q × ℝ => (0 : H)) (q, σ)) (p, t)‖ ≤
+              1 * K' * S ^ (m + 1) * P ((σ : ℝ) * t) by
+                        intro k _ σ
+                        simp [JointODE.rescale, smul_zero, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero, one_mul]
+                        have hp0 := hP ((σ : ℝ) * t)
+                        exact mul_nonneg (mul_nonneg (zero_le_one.trans hK')
+                          (pow_nonneg (zero_le_one.trans hS) _)) hp0.le) j hj
+            ⟨1, zero_le_one, le_rfl⟩)) (hL i) (D.one_le_scale i) hK (hμ i)
+      ((hslot i).trans (mul_le_mul_of_nonneg_right hH (zero_le_one.trans (D.one_le_scale i))))
+      ((hExp i).trans hH) (D.carrier i) (V i) (D.isOpen i) (hV i) (hI i)
+      (A i) (hA.smooth i) (P i) (rate i) (hP i) (hdP i) e he hz.1
+      ⟨hz.2.1.le, hz.2.2.le⟩ (henergy i z.1 hz.1) m N hAj j hj).trans
   apply mul_le_mul_of_nonneg_right _ (hP i z.2).le
   exact mul_le_mul (pow_le_pow_right₀ hB (Nat.add_le_add_right hj 1))
     (pow_le_pow_right₀ (D.one_le_scale i) (Nat.mul_le_mul_left (m + 2) (Nat.add_le_add_right hj 1)))
@@ -520,14 +474,12 @@ theorem pathFamily_polynomial (D : PhaseJetBounds.Domain ι Q)
     mul_nonneg (zero_le_one.trans hC) (pow_nonneg (zero_le_one.trans (D.one_le_scale i)) _)
   apply WeightedODEJets.multilinear_norm_le_of_unit _ hC0
   intro v hv
-  apply (ContinuousMap.norm_le _ hC0).mpr
+  apply (ContinuousMap.norm_le _ hC0).2
   intro t
   rw [SmoothPathFamily.iteratedFDeriv_pathFamily_apply (D.carrier i) (V i)
     (D.isOpen i) (hV i) (hI i) (F i) (hF.smooth i) hp]
-  have hprod : (∏ j, ‖v j‖) ≤ 1 := Finset.prod_le_one (fun _ _ => norm_nonneg _)
-    (fun j _ => hv j)
   exact ((iteratedFDeriv ℝ k (fun q => F i (q, t)) p).le_opNorm v).trans
-    ((mul_le_mul (hm i p t ⟨hp, hI i t.2⟩ k hk) hprod
+    ((mul_le_mul (hm i p t ⟨hp, hI i t.2⟩ k hk) (Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun j _ => hv j) : (∏ j, ‖v j‖) ≤ 1)
       (Finset.prod_nonneg (fun _ _ => norm_nonneg _)) hC0).trans_eq (mul_one _))
 
 variable [CompleteSpace H]
@@ -549,11 +501,11 @@ theorem intervalIntegral_polynomial (D : PhaseJetBounds.Domain ι Q)
     (SmoothPathFamily.pathFamily (F i) p) t) = ∫ t in a..b, F i (p, t)
   apply intervalIntegral.integral_congr
   intro t ht
-  have ht' : t ∈ Icc a b := by simpa only [uIcc_of_le hab] using ht
+  have ht' : t ∈ Icc a b := by simpa [uIcc_of_le hab] using ht
   exact (ParametricODE.extend_coe hab _ ⟨t, ht'⟩).trans
     (SmoothPathFamily.pathFamily_apply (F i) p
       (SmoothPathFamily.slice_continuous ((hF.smooth i).continuousOn.mono
-        (Set.prod_mono Subset.rfl (hI i))) hp) ⟨t, ht'⟩)
+        (prod_mono Subset.rfl (hI i))) hp) ⟨t, ht'⟩)
 
 end IntegratedJets
 
@@ -561,13 +513,6 @@ abbrev State := MovingFrameODE.Plane
 abbrev Space := MovingFrameODE.Space
 
 noncomputable def positiveSeed : State := !₂[1, 0]
-
-theorem positiveSeed_norm : ‖positiveSeed‖ = 1 := by
-  have h : ‖positiveSeed‖ ^ 2 = 1 := by
-    calc
-      _ = (positiveSeed 0) ^ 2 + (positiveSeed 1) ^ 2 := ViscousPropagator.plane_norm_sq positiveSeed
-      _ = 1 := by norm_num [positiveSeed]
-  nlinarith [norm_nonneg positiveSeed]
 
 noncomputable def referenceP (lam u L t : ℝ) : ℝ :=
   GaussianEnvelope.envelope (GaussianEnvelope.referenceRate lam u L) (L / 2) t
@@ -583,10 +528,10 @@ theorem referenceP_hasDerivAt (lam u L t : ℝ) :
 theorem referenceP_le_one {lam u L t : ℝ} (hlam : 0 < lam) (hu : 0 < u)
     (hL : 0 < L) (ht : t ∈ Icc 0 L) : referenceP lam u L t ≤ 1 := by
   apply (GaussianEnvelope.reference_gaussian_bounds hlam hu hL ht).2.trans
-  apply Real.exp_le_one_iff.mpr
+  apply exp_le_one_iff.2
   have hc := GaussianEnvelope.referenceMinSlope_pos hlam hu
   exact div_nonpos_of_nonpos_of_nonneg
-    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (mul_nonneg hu.le hc.le)) (sq_nonneg _))
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (mul_nonneg hu.le hc.le)) (sq_nonneg _))
     (by positivity)
 
 section ActualFundamental
@@ -620,26 +565,28 @@ theorem fundamental_envelope_jets
       (fun i z => referenceP (lam i) (u i) (L i) z.2)
       (fun i => fundamental (d i) (lam i) (u i) (L i)) := by
   let μ := fun i => (B + 4 * C) / D.scale i
-  let K := M + Real.exp ((B + 4 * C) * M) + 1
-  have hK : 1 ≤ K := by dsimp [K]; linarith [Real.exp_pos ((B + 4 * C) * M)]
+  let K := M + exp ((B + 4 * C) * M) + 1
+  have hK : 1 ≤ K := by dsimp [K]; linarith [exp_pos ((B + 4 * C) * M)]
   have hμ (i) : 0 ≤ μ i := div_nonneg (by positivity) (zero_le_one.trans (D.one_le_scale i))
   apply homogeneous_family_envelope_jets D V hV L μ hL hI (fun i => (d i).coefficient 1)
     (hd.coefficient 1) (fun i => referenceP (lam i) (u i) (L i))
     (fun i => GaussianEnvelope.referenceRate (lam i) (u i) (L i))
     (fun i => referenceP_pos _ _ _) (fun i => referenceP_hasDerivAt _ _ _)
-    positiveSeed positiveSeed_norm.le hK hμ
+    positiveSeed (show ‖positiveSeed‖ = 1 by
+        have h : ‖positiveSeed‖ ^ 2 = 1 := by simp [positiveSeed, ViscousPropagator.plane_norm_sq]
+        nlinarith only [norm_nonneg positiveSeed, h]).le hK hμ
   · intro i
     apply (hslot i).trans
     apply mul_le_mul_of_nonneg_right _ (zero_le_one.trans (D.one_le_scale i))
     dsimp [K]
-    linarith [Real.exp_pos ((B + 4 * C) * M)]
+    linarith [exp_pos ((B + 4 * C) * M)]
   · intro i
     have hS : 0 < D.scale i := zero_lt_one.trans_le (D.one_le_scale i)
     have hμL : μ i * L i ≤ (B + 4 * C) * M := by
       calc
         _ ≤ μ i * (M * D.scale i) := mul_le_mul_of_nonneg_left (hslot i) (hμ i)
         _ = _ := by dsimp [μ]; field_simp
-    apply (Real.exp_le_exp.mpr hμL).trans
+    apply (exp_le_exp.2 hμL).trans
     dsimp [K]
     linarith
   · intro i p hp v hv x
@@ -654,12 +601,12 @@ theorem fundamental_eq_primary {d : PrimaryODE.FrameData Q} {lam u L : ℝ} (hL 
     (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
     {p : Q} (hp : p ∈ U) {t : ℝ} (ht : t ∈ Icc 0 L) :
     fundamental d lam u L (p, t) =
-      PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t := by
+      PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t := by
   have he := JointODE.reparamSolution_eq_actualSolution hL.le
-    (d.coefficient 1) (fun _ : Q => referenceP lam u L 0 • positiveSeed) (fun _ => 0)
+    (d.coefficient 1) (fun _ => referenceP lam u L 0 • positiveSeed) (fun _ => 0)
     hA continuousOn_const (z := (p, t)) ⟨hp, ht⟩
   convert! he using 1
-  simp only [PrimaryODE.primary, PrimaryODE.solution, PrimaryODE.extendedFamily,
+  simp [PrimaryODE.primary, PrimaryODE.solution, PrimaryODE.extendedFamily,
     JointODE.actualSolution, PrimaryODE.FrameData.forcing_zero_function]
   congr 2
   ext k
@@ -671,16 +618,6 @@ section NormalizeSlot
 
 variable {ι : Type*} {Q H : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 variable [NormedAddCommGroup H] [NormedSpace ℝ H]
-
-theorem timeLinear_norm_le_max (t : ℝ) : ‖timeLinear (Q := Q) t‖ ≤ max 1 |t| := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (zero_le_one.trans (le_max_left _ _))
-  intro z
-  rw [timeLinear_apply, Prod.norm_def]
-  apply max_le
-  · exact (norm_fst_le z).trans (le_mul_of_one_le_left (norm_nonneg z) (le_max_left _ _))
-  · rw [Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul (le_max_right _ _) (norm_snd_le z) (abs_nonneg z.2)
-      (zero_le_one.trans (le_max_left _ _))
 
 /-- Changing v to Lθ costs polynomial factors only and preserves the exact
 Gaussian weight at v=Lθ. -/
@@ -701,7 +638,15 @@ theorem EnvelopeJets.normalize_slot
     · change L i * z.2 < L i
       nlinarith [hL i, hz.2.2]
   · intro i
-    apply (timeLinear_norm_le_max (L i)).trans
+    apply ((fun t ↦ show ‖timeLinear (Q := Q) t‖ ≤ max 1 |t| by
+        apply ContinuousLinearMap.opNorm_le_bound _ (zero_le_one.trans (le_max_left _ _))
+        intro z
+        rw [timeLinear_apply, Prod.norm_def]
+        apply max_le
+        · exact (norm_fst_le z).trans (le_mul_of_one_le_left (norm_nonneg z) (le_max_left _ _))
+        · rw [norm_eq_abs, abs_mul]
+          exact mul_le_mul (le_max_right _ _) (norm_snd_le z) (abs_nonneg z.2)
+            (zero_le_one.trans (le_max_left _ _))) (L i)).trans
     rw [abs_of_pos (hL i), pow_one]
     change max 1 (L i) ≤ (M + 1) * D.scale i
     apply max_le
@@ -722,8 +667,7 @@ omit [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
 theorem ambient_eq_synthesis (d : PrimaryODE.FrameData Q) (z : Q × ℝ) (w : State) :
     d.ambient z w = w 0 • synthesisColumn d 0 z + w 1 • synthesisColumn d 1 z := by
   ext i
-  fin_cases i <;>
-    simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent, synthesisColumn] <;> ring
+  fin_cases i <;> simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent, synthesisColumn] <;> ring
 
 theorem synthesisColumn_polynomial {D : PhaseJetBounds.Domain ι (Q × ℝ)}
     {d : ι → PrimaryODE.FrameData Q} (hd : PhaseJetBounds.FrameJets D d) (j : Fin 2) :
@@ -756,7 +700,7 @@ theorem EnvelopeJets.restrict {D D' : PhaseJetBounds.Domain ι E} {w : ι → E 
   obtain ⟨C, hC, m, hm⟩ := hf.bound N
   refine ⟨C, hC, m, ?_⟩
   intro i x hx j hj
-  simpa only [hscale i] using hm i x (hsub i hx) j hj
+  simpa [hscale i] using hm i x (hsub i hx) j hj
 
 end DomainRestriction
 
@@ -781,36 +725,6 @@ noncomputable def covarianceMatrix (a b : ℝ) (pref : Fin 2 → ι → ℝ)
   fun r c => pref c n * ∫ t in a..b, (ψ c n (p, t)) ^ 2 *
     (v c n (p, t) 0 * v c n (p, t) r.succ)
 
-theorem covarianceMatrix_entry_polynomial
-    (D : PhaseJetBounds.Domain ι Q) (V : ι → Set ℝ) (hV : ∀ i, IsOpen (V i))
-    {a b : ℝ} (hab : a ≤ b) (hI : ∀ i, Icc a b ⊆ V i)
-    {pref : Fin 2 → ι → ℝ} {ψ : Fin 2 → ι → Q × ℝ → ℝ}
-    {v : Fin 2 → ι → Q × ℝ → Space}
-    (hpref : ∀ c, PhaseJetBounds.PolynomialJets D (fun n _ => pref c n))
-    (hψ : ∀ c, PhaseJetBounds.PolynomialJets (productDomain D V hV) (ψ c))
-    (hv : ∀ c, PhaseJetBounds.PolynomialJets (productDomain D V hV) (v c)) (r c : Fin 2) :
-    PhaseJetBounds.PolynomialJets D (fun n p => covarianceMatrix a b pref ψ v n p r c) := by
-  have hr := (hv c).clm (PiLp.proj 2 (fun _ : Fin 3 => ℝ) 0)
-  have ht := (hv c).clm (PiLp.proj 2 (fun _ : Fin 3 => ℝ) r.succ)
-  exact (hpref c).mul (intervalIntegral_polynomial D V hV hab hI ((hψ c).pow 2 |>.mul (hr.mul ht)))
-
-/-- A fixed smooth cutoff has the required jets, derived by compactness of
-the fixed profile rather than supplied as a family of derivative bounds. -/
-theorem slot_profile_polynomial (D : PhaseJetBounds.Domain ι Q)
-    (ψ : ℝ → ℝ) (hψ : ContDiff ℝ ∞ ψ) :
-    PhaseJetBounds.PolynomialJets
-      (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)) (fun _ z => ψ z.2) := by
-  have ht : PhaseJetBounds.PolynomialJets
-      (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)) (fun _ z => z.2) := by
-    simpa only [ContinuousLinearMap.coe_snd', add_zero] using
-      (PhaseJetBounds.PolynomialJets.affine
-        (D := productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-        (ContinuousLinearMap.snd ℝ Q ℝ) (fun _ => 0) (C := 1) (m := 0) le_rfl
-        (fun _ z hz => by simpa only [ContinuousLinearMap.coe_snd', add_zero, pow_zero, one_mul,
-          Real.norm_eq_abs, abs_of_pos hz.2.1] using hz.2.2.le))
-  exact ht.compact_comp isOpen_univ hψ.contDiffOn isCompact_Icc (subset_univ _)
-    (fun _ _ hz => ⟨hz.2.1.le, hz.2.2.le⟩)
-
 end CovarianceIntegrals
 
 section CovarianceInverse
@@ -824,27 +738,23 @@ noncomputable def normalizedMatrix (r : ℝ) (H : SmoothCovariance.Mat2) :
     SmoothCovariance.Mat2 := fun i j => r * H i j
 
 theorem normalizedMatrix_det (r : ℝ) (H : SmoothCovariance.Mat2) :
-    (normalizedMatrix r H).det = r ^ 2 * H.det := by
-  simp only [Matrix.det_fin_two, normalizedMatrix]
-  ring
+    (normalizedMatrix r H).det = r ^ 2 * H.det := by grind [Matrix.det_fin_two, normalizedMatrix]
 
 theorem weights_eq_normalized (r : ℝ) (H : SmoothCovariance.Mat2)
     (T : SmoothCovariance.Vec2) (hr : r ≠ 0) (hH : H.det ≠ 0) (j : Fin 2) :
     SmoothCovariance.weights H T j =
-      (r ^ 2 * (normalizedMatrix r H).det⁻¹) * SmoothCovariance.cramerNumerator H T j := by
-  rw [SmoothCovariance.weights, normalizedMatrix_det]
-  field_simp
+      (r ^ 2 * (normalizedMatrix r H).det⁻¹) * SmoothCovariance.cramerNumerator H T j := by grind [SmoothCovariance.weights, normalizedMatrix_det]
 
 /-- The manuscript's normalization r=√S is a frozen polynomial family. -/
 theorem sqrt_slow_polynomial (s : StripData E) :
-    PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n _ => Real.sqrt (s.slow n)) := by
+    PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n _ => sqrt (s.slow n)) := by
   apply PhaseJetBounds.PolynomialJets.const _ (C := 1) (m := 1) le_rfl
   intro n
-  simp only [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), one_mul, pow_one,
+  simp only [norm_eq_abs, abs_of_nonneg (sqrt_nonneg _), one_mul, pow_one,
     phaseDomain]
   have hs := s.one_le_slow n
-  have hsq := Real.sq_sqrt (zero_le_one.trans hs)
-  nlinarith [Real.sqrt_nonneg (s.slow n)]
+  have hsq := sq_sqrt (zero_le_one.trans hs)
+  nlinarith [sqrt_nonneg (s.slow n)]
 
 end CovarianceInverse
 
@@ -931,8 +841,7 @@ theorem EnvelopeJets.smul_polynomial {a : ι → E → ℝ} {f : ι → E → F}
   obtain ⟨A, hA, m, hm⟩ := ha.bound N
   obtain ⟨B, hB, k, hk⟩ := hf.bound N
   refine ⟨(2 : ℝ) ^ N * A * B, ?_, m + k, ?_⟩
-  · exact one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num)) hA) hB
+  · grind [one_le_mul_of_one_le_of_one_le, one_le_pow₀]
   intro i x hx j hj
   have hs : 0 ≤ D.scale i := zero_le_one.trans (D.one_le_scale i)
   have hw := ha.nonneg i x hx
@@ -947,17 +856,6 @@ end EnvelopeAlgebra
 section ActualAmbient
 
 variable {ι : Type*} {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
-
-theorem ambient_envelope_jets {D : PhaseJetBounds.Domain ι (Q × ℝ)}
-    {d : ι → PrimaryODE.FrameData Q} {w : ι → Q × ℝ → ℝ} {z : ι → Q × ℝ → State}
-    (hz : EnvelopeJets D w z)
-    (hc : ∀ j, PhaseJetBounds.PolynomialJets D (fun n => synthesisColumn (d n) j)) :
-    EnvelopeJets D w (fun n x => (d n).ambient x (z n x)) := by
-  have h0 := (hz.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) 0)).smul_polynomial (hc 0)
-  have h1 := (hz.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) 1)).smul_polynomial (hc 1)
-  apply (h0.add h1).congr
-  intro i x hx
-  exact (ambient_eq_synthesis _ _ _).symm
 
 noncomputable def normalizedPulse (d : PrimaryODE.FrameData Q) (lam u L : ℝ)
     (z : Q × ℝ) : Space :=
@@ -983,24 +881,15 @@ theorem normalizedPulse_envelope_jets
       (fun _ => rfl) (fun i z hz => ⟨hz.1, hI i ⟨hz.2.1.le, hz.2.2.le⟩⟩)).to_polynomial
     intro i z hz
     rfl
-  exact (ambient_envelope_jets hf hc).normalize_slot D L hL hM hslot
-
-theorem normalizedPulse_polynomial
-    (D : PhaseJetBounds.Domain ι Q) (lam u L : ι → ℝ)
-    (d : ι → PrimaryODE.FrameData Q)
-    (h : EnvelopeJets (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-      (fun i z => referenceP (lam i) (u i) (L i) (L i * z.2))
-      (fun i => normalizedPulse (d i) (lam i) (u i) (L i)))
-    (hlam : ∀ i, 0 < lam i) (hu : ∀ i, 0 < u i) (hL : ∀ i, 0 < L i) :
-    PhaseJetBounds.PolynomialJets
-      (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-      (fun i => normalizedPulse (d i) (lam i) (u i) (L i)) := by
-  apply h.to_polynomial
-  intro i z hz
-  apply referenceP_le_one (hlam i) (hu i) (hL i)
-  constructor
-  · exact mul_nonneg (hL i).le hz.2.1.le
-  · nlinarith [hL i, hz.2.2]
+  exact ((fun {D : PhaseJetBounds.Domain ι (Q × ℝ)}
+      {d : ι → PrimaryODE.FrameData Q} {w : ι → Q × ℝ → ℝ} {z : ι → Q × ℝ → State}
+      (hz : EnvelopeJets D w z)
+      (hc : ∀ j, PhaseJetBounds.PolynomialJets D (fun n => synthesisColumn (d n) j)) ↦ show EnvelopeJets D w (fun n x => (d n).ambient x (z n x)) by
+      have h0 := (hz.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) 0)).smul_polynomial (hc 0)
+      have h1 := (hz.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) 1)).smul_polynomial (hc 1)
+      apply (h0.add h1).congr
+      intro i x hx
+      exact (ambient_eq_synthesis _ _ _).symm) hf hc).normalize_slot D L hL hM hslot
 
 end ActualAmbient
 
@@ -1031,20 +920,43 @@ theorem primaryCovariance_entry_polynomial
     (hlam : ∀ c i, 0 < lam c i) (hu : ∀ c i, 0 < u c i) (hL : ∀ c i, 0 < L c i)
     (r c : Fin 2) :
     PhaseJetBounds.PolynomialJets D (fun n p => primaryCovariance pref d lam u L n p r c) := by
-  exact covarianceMatrix_entry_polynomial D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)
+  exact (fun (D : PhaseJetBounds.Domain ι Q) (V : ι → Set ℝ) (hV : ∀ i, IsOpen (V i))
+      {a b : ℝ} (hab : a ≤ b) (hI : ∀ i, Icc a b ⊆ V i)
+      {pref : Fin 2 → ι → ℝ} {ψ : Fin 2 → ι → Q × ℝ → ℝ}
+      {v : Fin 2 → ι → Q × ℝ → Space}
+      (hpref : ∀ c, PhaseJetBounds.PolynomialJets D (fun n _ => pref c n))
+      (hψ : ∀ c, PhaseJetBounds.PolynomialJets (productDomain D V hV) (ψ c))
+      (hv : ∀ c, PhaseJetBounds.PolynomialJets (productDomain D V hV) (v c)) (r c : Fin 2) ↦ show PhaseJetBounds.PolynomialJets D (fun n p => covarianceMatrix a b pref ψ v n p r c) by
+      have hr := (hv c).clm (PiLp.proj 2 (fun _ : Fin 3 => ℝ) 0)
+      have ht := (hv c).clm (PiLp.proj 2 (fun _ : Fin 3 => ℝ) r.succ)
+      exact (hpref c).mul (intervalIntegral_polynomial D V hV hab hI ((hψ c).pow 2 |>.mul (hr.mul ht)))) D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)
     (by norm_num) (fun _ t ht => by constructor <;> linarith [ht.1, ht.2])
-    hpref (fun _ => slot_profile_polynomial D _ GaussianTailFlat.profile_contDiff)
-    (fun c => normalizedPulse_polynomial D (lam c) (u c) (L c) (d c) (hpulse c)
+    hpref (fun _ => (fun (ψ : ℝ → ℝ) (hψ : ContDiff ℝ ∞ ψ) ↦ show PhaseJetBounds.PolynomialJets
+   (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)) (fun _ z => ψ z.2) by
+        exact (show PhaseJetBounds.PolynomialJets
+            (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo)) (fun _ z => z.2) by
+            simpa [ContinuousLinearMap.coe_snd', add_zero] using
+              (PhaseJetBounds.PolynomialJets.affine
+                (D := productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
+                (ContinuousLinearMap.snd ℝ Q ℝ) (fun _ => 0) (C := 1) (m := 0) le_rfl
+                (fun _ z hz => by simpa [ContinuousLinearMap.coe_snd', add_zero, pow_zero, one_mul,
+                  norm_eq_abs, abs_of_pos hz.2.1] using hz.2.2.le))).compact_comp isOpen_univ hψ.contDiffOn isCompact_Icc (subset_univ _)
+          (fun _ _ hz => ⟨hz.2.1.le, hz.2.2.le⟩)) _ GaussianTailFlat.profile_contDiff)
+    (fun c => (fun (D : PhaseJetBounds.Domain ι Q) (lam u L : ι → ℝ)
+      (d : ι → PrimaryODE.FrameData Q)
+      (h : EnvelopeJets (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
+        (fun i z => referenceP (lam i) (u i) (L i) (L i * z.2))
+        (fun i => normalizedPulse (d i) (lam i) (u i) (L i)))
+      (hlam : ∀ i, 0 < lam i) (hu : ∀ i, 0 < u i) (hL : ∀ i, 0 < L i) ↦ show PhaseJetBounds.PolynomialJets
+        (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
+        (fun i => normalizedPulse (d i) (lam i) (u i) (L i)) by
+        apply h.to_polynomial
+        intro i z hz
+        apply referenceP_le_one (hlam i) (hu i) (hL i)
+        constructor
+        · exact mul_nonneg (hL i).le hz.2.1.le
+        · nlinarith [hL i, hz.2.2]) D (lam c) (u c) (L c) (d c) (hpulse c)
       (hlam c) (hu c) (hL c)) r c
-
-theorem profile_support_covariance_interval :
-    support GaussianTailFlat.profile ⊆ Ioc (1 / 10 : ℝ) (9 / 10) := by
-  intro t ht
-  have hd : |t - 1 / 2| < 1 / 3 := by
-    by_contra hn
-    exact ht (GaussianTailFlat.profile_zero (le_of_not_gt hn))
-  obtain ⟨hlo, hhi⟩ := abs_lt.mp hd
-  constructor <;> linarith
 
 /-- Exact change of variables from the physical slot to the fixed middle
 interval. The integrand identity can be checked only where the cutoff is
@@ -1058,7 +970,7 @@ theorem actualColumn_normalization
     PulseCovariance.actualColumn ci ψ x t r =
       ci * L * ∫ s in a..b, χ s ^ 2 * (v s 0 * v s r.succ) := by
   let g := fun s => χ s ^ 2 * (v s 0 * v s r.succ)
-  have hsupp : support g ⊆ Ioc a b := by
+  have hA : support g ⊆ Ioc a b := by
     intro s hs
     apply hχ
     intro hz
@@ -1066,13 +978,13 @@ theorem actualColumn_normalization
     simp [g, hz]
   unfold PulseCovariance.actualColumn
   calc
-    _ = ci * ∫ s : ℝ, g (s / L) := by
+    _ = ci * ∫ s, g (s / L) := by
       congr 1
       exact integral_congr_ae (Filter.Eventually.of_forall hmatch)
-    _ = ci * (L * ∫ s : ℝ, g s) := by
+    _ = ci * (L * ∫ s, g s) := by
       rw [Measure.integral_comp_div, abs_of_pos hL, smul_eq_mul]
     _ = _ := by
-      rw [← intervalIntegral.integral_eq_integral_of_support_subset hsupp]
+      rw [← intervalIntegral.integral_eq_integral_of_support_subset hA]
       dsimp [g]
       ring
 
@@ -1096,8 +1008,14 @@ theorem primaryCovariance_eq_pairMatrix
     actualColumn_normalization (hL c) (ci c) (pulses c).ψ (pulses c).x (pulses c).t
       GaussianTailFlat.profile
       (fun s => normalizedPulse (d c n) (lam c n) (u c n) (L c n) (p, s))
-      profile_support_covariance_interval r (hmatch c r)]
-  simp only [primaryCovariance, covarianceMatrix, hpref]
+      (show support GaussianTailFlat.profile ⊆ Ioc (1 / 10 : ℝ) (9 / 10) by
+          intro t ht
+          have hd : |t - 1 / 2| < 1 / 3 := by
+            by_contra hn
+            exact ht (GaussianTailFlat.profile_zero (le_of_not_gt hn))
+          obtain ⟨hlo, hhi⟩ := abs_lt.1 hd
+          constructor <;> linarith) r (hmatch c r)]
+  simp [primaryCovariance, covarianceMatrix, hpref]
   ring
 
 end ActualCovariance
@@ -1118,8 +1036,7 @@ theorem EnvelopeJets.polynomial_smul {D : PhaseJetBounds.Domain ι E}
   obtain ⟨A, hA, m, hm⟩ := ha.bound N
   obtain ⟨B, hB, k, hk⟩ := hf.bound N
   refine ⟨(2 : ℝ) ^ N * A * B, ?_, m + k, ?_⟩
-  · exact one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num)) hA) hB
+  · grind [one_le_mul_of_one_le_of_one_le, one_le_pow₀]
   intro i x hx j hj
   have hs : 0 ≤ D.scale i := zero_le_one.trans (D.one_le_scale i)
   have hw := hf.nonneg i x hx
@@ -1131,8 +1048,7 @@ theorem EnvelopeJets.polynomial_smul {D : PhaseJetBounds.Domain ι E}
 
 private theorem jet_eq_of_eventuallyEq {f g : E → F} {x : E}
     (h : f =ᶠ[𝓝 x] g) (j : ℕ) : iteratedFDeriv ℝ j f x = iteratedFDeriv ℝ j g x := by
-  have h' : f =ᶠ[𝓝[univ] x] g := by simpa using h
-  simpa only [iteratedFDerivWithin_univ] using h'.iteratedFDerivWithin_eq h.eq_of_nhds j
+  simpa [iteratedFDerivWithin_univ] using (by simpa using h : f =ᶠ[𝓝[univ] x] g).iteratedFDerivWithin_eq h.eq_of_nhds j
 
 end Localization
 
@@ -1189,17 +1105,16 @@ theorem phase_normalizedPulse_envelope_jets
       (fun i => normalizedPulse (a.frameData lam c0 u L ν i) (lam i) (u i) (L i)) := by
   have hd := a.frameData_jets_of_phase_comparison D V hV lam c0 u L ν B K s δ hF hG
     hr hb hM hconstant heps hR hslot hlam hc hu hrate hν hB hK hs hδ hclose
-  have hlen (i) : L i ≤ M * D.scale i := by
-    simpa only [abs_of_pos (hL i)] using hslot i (L i) (hI i ⟨(hL i).le, le_rfl⟩)
+  have hA (i) : L i ≤ M * D.scale i := by grind [abs_of_pos (hL i), abs_of_pos, le_rfl]
   have hνactual : ∀ i p, p ∈ D.carrier i → ∀ v ∈ Icc 0 (L i),
       0 ≤ (a.frameData lam c0 u L ν i).viscosity (p, v) := by
     intro i p hp v hv
     change 0 ≤ ν i * ‖a.normal i (p, v)‖ ^ 2
     exact mul_nonneg (hνpos i) (sq_nonneg _)
   have hf := fundamental_envelope_jets D V hV (a.frameData lam c0 u L ν) hd lam u L
-    hlampos hupos hL hI hM hC hE hlen (fun _ _ _ _ _ => rfl) hνactual hvisc herr
+    hlampos hupos hL hI hM hC hE hA (fun _ _ _ _ _ => rfl) hνactual hvisc herr
   exact normalizedPulse_envelope_jets D V hV (a.frameData lam c0 u L ν) hd lam u L hL hI
-    hf hM hlen
+    hf hM hA
 
 end PhaseInstantiation
 
@@ -1317,11 +1232,10 @@ theorem cutoffPulse_eq_ambient_primary
     (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
     {p : Q} (hp : p ∈ U) {t : ℝ} (ht : t ∈ Icc 0 L) :
     cutoffPulse d lam u L (p, t / L) = GaussianTailFlat.slotCutoff L t •
-      d.ambient (p, t) (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t) := by
-  have hLt : L * (t / L) = t := by field_simp
+      d.ambient (p, t) (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t) := by
   unfold cutoffPulse normalizedPulse
-  dsimp only
-  rw [hLt, fundamental_eq_primary hL U hA hp ht]
+  dsimp
+  rw [(by field_simp : L * (t / L) = t), fundamental_eq_primary hL U hA hp ht]
   rfl
 
 noncomputable def localPrimaryProfile (d : PrimaryODE.FrameData Q) (lam u L radius : ℝ)
@@ -1335,10 +1249,10 @@ theorem localPrimaryProfile_radial
     (z : TorusInverse.Plane) (hz : z.2 ∈ Icc 0 L)
     (hψ : P.ψ z.2 = GaussianTailFlat.slotCutoff L z.2)
     (hx : P.x z.2 = (d.ambient (p, z.2)
-      (PrimaryODE.primary hL.le d (fun w => referenceP lam u L w.2) p z.2)) 0) :
+      (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p z.2)) 0) :
     P.radialProfile radius z = localPrimaryProfile d lam u L radius p z 0 := by
   rw [localPrimaryProfile, cutoffPulse_eq_ambient_primary d lam u hL U hA hp hz]
-  simp only [PartitionedCovariance.Pulse.radialProfile, PiLp.smul_apply, smul_eq_mul, hψ, hx]
+  simp [PartitionedCovariance.Pulse.radialProfile, PiLp.smul_apply, smul_eq_mul, hψ, hx]
   ring
 
 theorem localPrimaryProfile_tangent
@@ -1348,10 +1262,10 @@ theorem localPrimaryProfile_tangent
     (z : TorusInverse.Plane) (hz : z.2 ∈ Icc 0 L) (i : Fin 2)
     (hψ : P.ψ z.2 = GaussianTailFlat.slotCutoff L z.2)
     (ht : P.t z.2 i = (d.ambient (p, z.2)
-      (PrimaryODE.primary hL.le d (fun w => referenceP lam u L w.2) p z.2)) i.succ) :
+      (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p z.2)) i.succ) :
     P.tangentProfile radius i z = localPrimaryProfile d lam u L radius p z i.succ := by
   rw [localPrimaryProfile, cutoffPulse_eq_ambient_primary d lam u hL U hA hp hz]
-  simp only [PartitionedCovariance.Pulse.tangentProfile, PiLp.smul_apply, smul_eq_mul, hψ, ht]
+  simp [PartitionedCovariance.Pulse.tangentProfile, PiLp.smul_apply, smul_eq_mul, hψ, ht]
   ring
 
 end LocalProfiles
@@ -1372,12 +1286,11 @@ variable {Q : Type} [NormedAddCommGroup Q]
 theorem slotCutoff_zero_of_not_mem_Icc {L t : ℝ} (hL : 0 < L) (ht : t ∉ Icc 0 L) :
     GaussianTailFlat.slotCutoff L t = 0 := by
   apply GaussianTailFlat.profile_zero
-  have hout : t < 0 ∨ L < t := by simpa only [mem_Icc, not_and_or, not_le] using ht
-  rcases hout with ht | ht
+  rcases (by simpa only [mem_Icc, not_and_or, not_le] using ht : t < 0 ∨ L < t) with ht | ht
   · have hq : t / L < 0 := div_neg_of_neg_of_pos ht hL
     rw [abs_of_nonpos (by linarith : t / L - 1 / 2 ≤ 0)]
     linarith
-  · have hq : 1 < t / L := (lt_div_iff₀ hL).mpr (by linarith)
+  · have hq : 1 < t / L := (lt_div_iff₀ hL).2 (by linarith)
     rw [abs_of_nonneg (by linarith : 0 ≤ t / L - 1 / 2)]
     linarith
 
@@ -1396,16 +1309,16 @@ noncomputable def canonicalPrimaryPath
     (d : PrimaryODE.FrameData Q) (lam u : ℝ) {L : ℝ} (hL : 0 < L)
     (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
     (p : Q) (hp : p ∈ U) (hk : d.Kinematics p (Icc 0 L)) : C(Icc (0 : ℝ) L, Space) where
-  toFun t := d.ambient (p, t) (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t)
+  toFun t := d.ambient (p, t) (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t)
   continuous_toFun := by
     have hf : ContinuousOn (d.forcing (fun _ => 0)) (U ×ˢ Icc 0 L) := by
-      simpa only [PrimaryODE.FrameData.forcing_zero_function] using
-        (continuousOn_const : ContinuousOn (fun _ : Q × ℝ => (0 : State)) (U ×ˢ Icc 0 L))
+      simpa [PrimaryODE.FrameData.forcing_zero_function] using
+        (continuousOn_const : ContinuousOn (fun _ => (0 : State)) (U ×ˢ Icc 0 L))
     have hc : ContinuousOn (fun t => d.ambient (p, t)
-        (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t)) (Icc 0 L) := by
+        (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t)) (Icc 0 L) := by
       intro t ht
       exact (PrimaryODE.ambientSolution_hasDerivAt hL.le d 1
-        (PrimaryODE.primarySeed 0 (fun z => referenceP lam u L z.2)) (fun _ => 0)
+        (PrimaryODE.primarySeed 0 (referenceP lam u L ·.2)) (fun _ => 0)
         hA hf hp hk ht).continuousAt.continuousWithinAt
     exact hc.domRestrict
 
@@ -1420,10 +1333,10 @@ noncomputable def canonicalPrimaryPulse
   x t := ParametricODE.extend hL.le (canonicalPrimaryPath d lam u hL U hA p hp hk) t 0
   t t i := ParametricODE.extend hL.le (canonicalPrimaryPath d lam u hL U hA p hp hk) t i.succ
   ψ_continuous := (GaussianTailFlat.slotCutoff_contDiff L).continuous
-  x_continuous := (PiLp.proj 2 (fun _ : Fin 3 => ℝ) 0 : Space →L[ℝ] ℝ).continuous.comp
+  x_continuous := (PiLp.proj 2 (fun _ => ℝ) 0 : Space →L[ℝ] ℝ).continuous.comp
     (ParametricODE.continuous_extend hL.le (canonicalPrimaryPath d lam u hL U hA p hp hk))
-  t_continuous := continuous_pi (fun i : Fin 2 =>
-    (PiLp.proj 2 (fun _ : Fin 3 => ℝ) i.succ : Space →L[ℝ] ℝ).continuous.comp
+  t_continuous := continuous_pi (fun i =>
+    (PiLp.proj 2 (fun _ => ℝ) i.succ : Space →L[ℝ] ℝ).continuous.comp
       (ParametricODE.continuous_extend hL.le (canonicalPrimaryPath d lam u hL U hA p hp hk)))
   ψ_compact := slotCutoff_hasCompactSupport hL
 
@@ -1432,8 +1345,8 @@ theorem canonicalPrimaryPulse_x
     (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
     (p : Q) (hp : p ∈ U) (hk : d.Kinematics p (Icc 0 L)) {t : ℝ} (ht : t ∈ Icc 0 L) :
     (canonicalPrimaryPulse d lam u hL U hA p hp hk).x t =
-      (d.ambient (p, t) (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t)) 0 :=
-  congrArg (fun v : Space => v 0) (ParametricODE.extend_coe hL.le
+      (d.ambient (p, t) (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t)) 0 :=
+  congrArg (fun v => v 0) (ParametricODE.extend_coe hL.le
     (canonicalPrimaryPath d lam u hL U hA p hp hk) ⟨t, ht⟩)
 
 theorem canonicalPrimaryPulse_t
@@ -1441,8 +1354,8 @@ theorem canonicalPrimaryPulse_t
     (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
     (p : Q) (hp : p ∈ U) (hk : d.Kinematics p (Icc 0 L)) {t : ℝ} (ht : t ∈ Icc 0 L) (i : Fin 2) :
     (canonicalPrimaryPulse d lam u hL U hA p hp hk).t t i =
-      (d.ambient (p, t) (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t)) i.succ :=
-  congrArg (fun v : Space => v i.succ) (ParametricODE.extend_coe hL.le
+      (d.ambient (p, t) (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t)) i.succ :=
+  congrArg (fun v => v i.succ) (ParametricODE.extend_coe hL.le
     (canonicalPrimaryPath d lam u hL U hA p hp hk) ⟨t, ht⟩)
 
 /-- Global equality of the literal radial profiles, including off-slot
@@ -1456,9 +1369,9 @@ theorem canonicalPrimaryPulse_radialProfile
   by_cases hz : z.2 ∈ Icc 0 L
   · exact localPrimaryProfile_radial d lam u radius hL U hA hp _ z hz rfl
       (canonicalPrimaryPulse_x d lam u hL U hA p hp hk hz)
-  · have hzero := slotCutoff_zero_of_not_mem_Icc hL hz
-    have hpz : GaussianTailFlat.profile (z.2 / L) = 0 := hzero
-    simp only [canonicalPrimaryPulse, PartitionedCovariance.Pulse.radialProfile, hzero,
+  · have hB := slotCutoff_zero_of_not_mem_Icc hL hz
+    have hpz : GaussianTailFlat.profile (z.2 / L) = 0 := hB
+    simp [canonicalPrimaryPulse, PartitionedCovariance.Pulse.radialProfile, hB,
       mul_zero, zero_mul, localPrimaryProfile, cutoffPulse, hpz, zero_smul, smul_zero, PiLp.zero_apply]
 
 theorem canonicalPrimaryPulse_tangentProfile
@@ -1470,33 +1383,10 @@ theorem canonicalPrimaryPulse_tangentProfile
   by_cases hz : z.2 ∈ Icc 0 L
   · exact localPrimaryProfile_tangent d lam u radius hL U hA hp _ z hz i rfl
       (canonicalPrimaryPulse_t d lam u hL U hA p hp hk hz i)
-  · have hzero := slotCutoff_zero_of_not_mem_Icc hL hz
-    have hpz : GaussianTailFlat.profile (z.2 / L) = 0 := hzero
-    simp only [canonicalPrimaryPulse, PartitionedCovariance.Pulse.tangentProfile, hzero,
+  · have hB := slotCutoff_zero_of_not_mem_Icc hL hz
+    have hpz : GaussianTailFlat.profile (z.2 / L) = 0 := hB
+    simp [canonicalPrimaryPulse, PartitionedCovariance.Pulse.tangentProfile, hB,
       mul_zero, zero_mul, localPrimaryProfile, cutoffPulse, hpz, zero_smul, smul_zero, PiLp.zero_apply]
-
-theorem canonicalPrimaryPulse_integrand
-    (d : PrimaryODE.FrameData Q) (lam u : ℝ) {L : ℝ} (hL : 0 < L)
-    (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
-    (p : Q) (hp : p ∈ U) (hk : d.Kinematics p (Icc 0 L)) (i : Fin 2) (t : ℝ) :
-    (canonicalPrimaryPulse d lam u hL U hA p hp hk).ψ t ^ 2 *
-      (canonicalPrimaryPulse d lam u hL U hA p hp hk).x t *
-      (canonicalPrimaryPulse d lam u hL U hA p hp hk).t t i =
-    GaussianTailFlat.profile (t / L) ^ 2 *
-      (normalizedPulse d lam u L (p, t / L) 0 * normalizedPulse d lam u L (p, t / L) i.succ) := by
-  by_cases ht : t ∈ Icc 0 L
-  · have hLt : L * (t / L) = t := by field_simp
-    have hv : normalizedPulse d lam u L (p, t / L) =
-        d.ambient (p, t) (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t) := by
-      simp only [normalizedPulse, hLt]
-      rw [fundamental_eq_primary hL U hA hp ht]
-    rw [canonicalPrimaryPulse_x d lam u hL U hA p hp hk ht,
-      canonicalPrimaryPulse_t d lam u hL U hA p hp hk ht i, hv]
-    change GaussianTailFlat.profile (t / L) ^ 2 * _ * _ = _
-    ring
-  · have hz := slotCutoff_zero_of_not_mem_Icc hL ht
-    have hpz : GaussianTailFlat.profile (t / L) = 0 := hz
-    simp only [canonicalPrimaryPulse, hz, hpz, zero_pow (by omega : 2 ≠ 0), zero_mul]
 
 theorem primaryCovariance_eq_canonicalPairMatrix
     {ι : Type*} (pref : Fin 2 → ι → ℝ) (d : Fin 2 → ι → PrimaryODE.FrameData Q)
@@ -1511,7 +1401,26 @@ theorem primaryCovariance_eq_canonicalPairMatrix
       (fun c => canonicalPrimaryPulse (d c n) (lam c n) (u c n) (hL c) U (hA c) p hp (hk c)) := by
   apply primaryCovariance_eq_pairMatrix pref d lam u L n p vr vt radius ci _ hL hpref
   intro c i t
-  exact canonicalPrimaryPulse_integrand (d c n) (lam c n) (u c n) (hL c) U (hA c) p hp (hk c) i t
+  exact (fun (d : PrimaryODE.FrameData Q) (lam u : ℝ) {L : ℝ} (hL : 0 < L)
+      (U : Set Q) (hA : ContinuousOn (d.coefficient 1) (U ×ˢ Icc 0 L))
+      (p : Q) (hp : p ∈ U) (hk : d.Kinematics p (Icc 0 L)) (i : Fin 2) (t : ℝ) ↦ show (canonicalPrimaryPulse d lam u hL U hA p hp hk).ψ t ^ 2 *
+        (canonicalPrimaryPulse d lam u hL U hA p hp hk).x t *
+        (canonicalPrimaryPulse d lam u hL U hA p hp hk).t t i =
+      GaussianTailFlat.profile (t / L) ^ 2 *
+        (normalizedPulse d lam u L (p, t / L) 0 * normalizedPulse d lam u L (p, t / L) i.succ) by
+      by_cases ht : t ∈ Icc 0 L
+      · have hLt : L * (t / L) = t := by field_simp
+        have hv : normalizedPulse d lam u L (p, t / L) =
+            d.ambient (p, t) (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t) := by
+          simp [normalizedPulse, hLt]
+          rw [fundamental_eq_primary hL U hA hp ht]
+        rw [canonicalPrimaryPulse_x d lam u hL U hA p hp hk ht,
+          canonicalPrimaryPulse_t d lam u hL U hA p hp hk ht i, hv]
+        change GaussianTailFlat.profile (t / L) ^ 2 * _ * _ = _
+        ring
+      · have hz := slotCutoff_zero_of_not_mem_Icc hL ht
+        have hpz : GaussianTailFlat.profile (t / L) = 0 := hz
+        simp [canonicalPrimaryPulse, hz, hpz, zero_pow (by omega : 2 ≠ 0), zero_mul]) (d c n) (lam c n) (u c n) (hL c) U (hA c) p hp (hk c) i t
 
 end CanonicalPulse
 
@@ -1532,31 +1441,29 @@ theorem normalizedPulse_hasDerivAt
         (MovingFrameODE.baseAction (d.F (p, L * θ)) (d.shear (p, L * θ))
           (normalizedPulse d lam u L (p, θ))) 0 (d.viscosity (p, L * θ))) θ := by
   let f := fun t => d.ambient (p, t)
-    (PrimaryODE.primary hL.le d (fun z => referenceP lam u L z.2) p t)
-  have hslot {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : L * t ∈ Icc 0 L := by
+    (PrimaryODE.primary hL.le d (referenceP lam u L ·.2) p t)
+  have hB {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : L * t ∈ Icc 0 L := by
     constructor
     · exact mul_nonneg hL.le ht.1.le
     · nlinarith [ht.2]
   have heq (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) : normalizedPulse d lam u L (p, t) = f (L * t) := by
     unfold normalizedPulse f
-    rw [fundamental_eq_primary hL U hA hp (hslot ht)]
+    rw [fundamental_eq_primary hL U hA hp (hB ht)]
   have he : (fun t => normalizedPulse d lam u L (p, t)) =ᶠ[nhds θ] (fun t => f (L * t)) := by
     filter_upwards [isOpen_Ioo.mem_nhds hθ] with t ht
     exact heq t ht
-  have hf : ContinuousOn (d.forcing (fun _ => 0)) (U ×ˢ Icc 0 L) := by
-    simpa only [PrimaryODE.FrameData.forcing_zero_function] using
-      (continuousOn_const : ContinuousOn (fun _ : Q × ℝ => (0 : State)) (U ×ˢ Icc 0 L))
+  have hf : ContinuousOn (d.forcing (fun _ => 0)) (U ×ˢ Icc 0 L) := by simp [PrimaryODE.FrameData.forcing_zero_function, continuousOn_const]
   have hd := PrimaryODE.ambientSolution_hasDerivAt hL.le d 1
-    (PrimaryODE.primarySeed 0 (fun z => referenceP lam u L z.2)) (fun _ => 0)
-    hA hf hp hk (hslot hθ)
+    (PrimaryODE.primarySeed 0 (referenceP lam u L ·.2)) (fun _ => 0)
+    hA hf hp hk (hB hθ)
   have hc := hd.scomp θ ((hasDerivAt_id θ).const_mul L)
   change HasDerivAt (fun t => f (L * t)) ((L * 1) • _) θ at hc
   rw [mul_one, PrimaryODE.FrameData.damping_one] at hc
-  have hout := hc.congr_of_eventuallyEq he
+  have hC := hc.congr_of_eventuallyEq he
   have hv : PrimaryODE.ambientSolution hL.le d 1
-      (PrimaryODE.primarySeed 0 (fun z => referenceP lam u L z.2)) (fun _ => 0) p (L * θ) =
+      (PrimaryODE.primarySeed 0 (referenceP lam u L ·.2)) (fun _ => 0) p (L * θ) =
       normalizedPulse d lam u L (p, θ) := (heq θ hθ).symm
-  simpa only [hv] using hout
+  simpa [hv] using hC
 
 end UncutEquation
 

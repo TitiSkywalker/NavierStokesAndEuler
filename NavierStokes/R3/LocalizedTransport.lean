@@ -40,25 +40,22 @@ open NavierStokes.ProblemStatement
 open NavierStokes.PeriodicIntegration (spatialPartial)
 open NavierStokes.PeriodicUniqueness
 
-private theorem nat_le_infty_LocalizedTransport (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
+private theorem nat_le_infty_LocalizedTransport (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by aesop
 
 /-- The divergence of a scalar-weighted vector field. -/
-theorem divergence_weighted {χ : Space → ℝ} {v : Space → Space}
-    (hχ : ContDiff ℝ ∞ χ) (hv : ContDiff ℝ ∞ v) (x : Space) :
-    (∑ i : Fin 3, spatialPartial i (fun y => χ y • v y) x i) =
-      fderiv ℝ χ x (v x) + χ x * ∑ i : Fin 3, spatialPartial i v x i := by
-  have hpartial (i : Fin 3) :
-      spatialPartial i (fun y => χ y • v y) x i =
-        χ x * spatialPartial i v x i + spatialPartial i χ x * v x i := by
-    change (EuclideanSpace.proj i)
-      (fderiv ℝ (fun y => χ y • v y) x (coordinateVector i)) = _
-    rw [fderiv_fun_smul (hχ.differentiable (by simp) x)
-      (hv.differentiable (by simp) x)]
-    simp only [_root_.add_apply, ContinuousLinearMap.smulRight_apply, map_add, map_smul, smul_eq_mul,
-      spatialPartial]
-    rfl
-  simp_rw [hpartial]
+theorem divergence_weighted {χ} {v : Space → Space}
+    (hχ : ContDiff ℝ ∞ χ) (hv : ContDiff ℝ ∞ v) x :
+    (∑ i, spatialPartial i (fun y => χ y • v y) x i) =
+      fderiv ℝ χ x (v x) + χ x * ∑ i, spatialPartial i v x i := by
+  simp_rw [(fun i ↦ show spatialPartial i (fun y => χ y • v y) x i =
+        χ x * spatialPartial i v x i + spatialPartial i χ x * v x i by
+      change (EuclideanSpace.proj i)
+        (fderiv ℝ (fun y => χ y • v y) x (coordinateVector i)) = _
+      rw [fderiv_fun_smul (hχ.differentiable (by simp) x)
+        (hv.differentiable (by simp) x)]
+      simp only [_root_.add_apply, ContinuousLinearMap.smulRight_apply, map_add, map_smul, smul_eq_mul,
+        spatialPartial]
+      rfl)]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, fderiv_apply_eq_sum]
   simp only
   rw [add_comm]
@@ -67,45 +64,34 @@ theorem divergence_weighted {χ : Space → ℝ} {v : Space → Space}
   intro i _
   exact mul_comm _ _
 
-/-- A compact scalar weight transfers a directional derivative to the weight
-when the vector field is divergence free. -/
-theorem integral_weighted_fderiv_apply {χ f : Space → ℝ} {v : Space → Space}
+/-- The pressure term becomes a flux through the compact weight. The pressure
+need not have compact support or satisfy any bound at infinity. -/
+theorem integral_weighted_pressure {χ f : Space → ℝ} {v : Space → Space}
     (hχ : ContDiff ℝ ∞ χ) (hf : ContDiff ℝ ∞ f) (hv : ContDiff ℝ ∞ v)
     (hcχ : HasCompactSupport χ)
-    (hdiv : ∀ x, (∑ i : Fin 3, spatialPartial i v x i) = 0) :
+    (hdiv : ∀ x, (∑ i, spatialPartial i v x i) = 0) :
     (∫ x, χ x * fderiv ℝ f x (v x)) =
       -(∫ x, f x * fderiv ℝ χ x (v x)) := by
   have h := CompactEnergy.integral_fderiv_apply hf (hχ.smul hv)
     (show HasCompactSupport (fun x => χ x • v x) from hcχ.smul_right)
-  change (∫ x, fderiv ℝ f x (χ x • v x)) = -(∫ x, f x * ∑ i : Fin 3, spatialPartial i (fun y => χ y • v y) x i) at h
-  simpa only [map_smul, smul_eq_mul, divergence_weighted hχ hv, hdiv,
+  change (∫ x, fderiv ℝ f x (χ x • v x)) = -(∫ x, f x * ∑ i, spatialPartial i (fun y => χ y • v y) x i) at h
+  simpa [map_smul, smul_eq_mul, divergence_weighted hχ hv, hdiv,
     mul_zero, add_zero] using h
 
 /-- The transport energy becomes a flux through the compact weight. No support
 or global integrability assumption is imposed on either vector field. -/
-theorem integral_weighted_transport {χ : Space → ℝ} {w v : Space → Space}
+theorem integral_weighted_transport {χ} {w v : Space → Space}
     (hχ : ContDiff ℝ ∞ χ) (hw : ContDiff ℝ ∞ w) (hv : ContDiff ℝ ∞ v)
     (hcχ : HasCompactSupport χ)
-    (hdiv : ∀ x, (∑ i : Fin 3, spatialPartial i v x i) = 0) :
+    (hdiv : ∀ x, (∑ i, spatialPartial i v x i) = 0) :
     (∫ x, χ x * ⟪w x, fderiv ℝ w x (v x)⟫_ℝ) =
       -(1 / 2 : ℝ) * ∫ x, ‖w x‖ ^ 2 * fderiv ℝ χ x (v x) := by
-  have h := integral_weighted_fderiv_apply hχ (hw.norm_sq ℝ) hv hcχ hdiv
-  have hfun : (fun x => χ x * fderiv ℝ (fun y => ‖w y‖ ^ 2) x (v x)) =
-      (fun x => 2 * (χ x * ⟪w x, fderiv ℝ w x (v x)⟫_ℝ)) := by
-    funext x
-    rw [fderiv_normsq hw]
-    ring
-  rw [hfun, integral_const_mul] at h
+  have h := integral_weighted_pressure hχ (hw.norm_sq ℝ) hv hcχ hdiv
+  rw [(show (fun x => χ x * fderiv ℝ (‖w ·‖ ^ 2) x (v x)) =
+      (fun x => 2 * (χ x * ⟪w x, fderiv ℝ w x (v x)⟫_ℝ)) by
+      funext x
+      rw [fderiv_normsq hw]
+      ring), integral_const_mul] at h
   linarith
-
-/-- The pressure term becomes a flux through the compact weight. The pressure
-need not have compact support or satisfy any bound at infinity. -/
-theorem integral_weighted_pressure {χ π : Space → ℝ} {w : Space → Space}
-    (hχ : ContDiff ℝ ∞ χ) (hπ : ContDiff ℝ ∞ π) (hw : ContDiff ℝ ∞ w)
-    (hcχ : HasCompactSupport χ)
-    (hdiv : ∀ x, (∑ i : Fin 3, spatialPartial i w x i) = 0) :
-    (∫ x, χ x * fderiv ℝ π x (w x)) =
-      -(∫ x, π x * fderiv ℝ χ x (w x)) :=
-  integral_weighted_fderiv_apply hχ hπ hw hcχ hdiv
 
 end NavierStokesR3.LocalizedDifferenceEnergy

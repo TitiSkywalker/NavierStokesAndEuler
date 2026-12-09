@@ -109,28 +109,23 @@ include hTpos hSpos hfg hdf hdg hderiv
 
 theorem join_hasDerivAt_seam :
     HasDerivAt (join T S hT hS f g) (df ⟨T,hT,le_rfl⟩) T := by
-  have hleft : HasDerivWithinAt (join T S hT hS f g)
-      (df ⟨T,hT,le_rfl⟩) (Icc (0 : ℝ) T) T := by
-    apply (hdf ⟨T,hT,le_rfl⟩).congr
-    · intro r hr
-      exact join_left f g hr.2
-    · exact join_left f g le_rfl
-  have hmap : MapsTo (fun r : ℝ => r-T) (Icc T (T+S)) (Icc (0 : ℝ) S) := by
-    intro r hr
-    exact ⟨sub_nonneg.mpr hr.1,by linarith only [hr.2]⟩
-  have hshift : HasDerivWithinAt (fun r => g (projIcc 0 S hS (r-T)))
-      (dg ⟨0,le_rfl,hS⟩) (Icc T (T+S)) T := by
-    have hd := (hdg ⟨0,le_rfl,hS⟩).scomp_of_eq T
-      ((hasDerivAt_id T).sub_const T).hasDerivWithinAt hmap (by simp)
-    simpa only [Function.comp_def,id_eq,one_smul] using hd
-  have hright : HasDerivWithinAt (join T S hT hS f g)
-      (df ⟨T,hT,le_rfl⟩) (Icc T (T+S)) T := by
-    rw [hderiv]
-    apply hshift.congr
-    · intro r hr
-      exact join_right f g hfg hr.1
-    · exact join_right f g hfg le_rfl
-  have hu := hleft.union hright
+  have hu := (show HasDerivWithinAt (join T S hT hS f g)
+      (df ⟨T,hT,le_rfl⟩) (Icc (0 : ℝ) T) T by
+      apply (hdf ⟨T,hT,le_rfl⟩).congr
+      · intro r hr
+        exact join_left f g hr.2
+      · exact join_left f g le_rfl).union (show HasDerivWithinAt (join T S hT hS f g)
+      (df ⟨T,hT,le_rfl⟩) (Icc T (T+S)) T by
+          rw [hderiv]
+          apply (show HasDerivWithinAt (fun r => g (projIcc 0 S hS (r-T)))
+            (dg ⟨0,le_rfl,hS⟩) (Icc T (T+S)) T by
+              simpa only [Function.comp_def,id_eq,one_smul] using ((hdg ⟨0,le_rfl,hS⟩).scomp_of_eq T
+                  ((hasDerivAt_id T).sub_const T).hasDerivWithinAt (show MapsTo (fun r : ℝ => r-T) (Icc T (T+S)) (Icc (0 : ℝ) S) by
+                      intro r hr
+                      exact ⟨sub_nonneg.2 hr.1,by linarith only [hr.2]⟩) (by simp))).congr
+          · intro r hr
+            exact join_right f g hfg hr.1
+          · exact join_right f g hfg le_rfl)
   rw [Icc_union_Icc_eq_Icc hT (le_add_of_nonneg_right hS)] at hu
   exact hu.hasDerivAt (Icc_mem_nhds hTpos (lt_add_of_pos_right T hSpos))
 
@@ -145,19 +140,14 @@ theorem join_hasDerivAt (t : ℝ) (ht : t ∈ Ioo 0 (T+S)) :
   · subst t
     rw [join_left df dg le_rfl,projIcc_of_mem hT (show T ∈ Icc 0 T from ⟨hT,le_rfl⟩)]
     exact join_hasDerivAt_seam f g df dg hTpos hSpos hfg hdf hdg hderiv
-  · have hm : t-T ∈ Icc (0 : ℝ) S := ⟨sub_nonneg.mpr hgt.le,by linarith only [ht.2]⟩
-    have hi : t-T ∈ Ioo (0 : ℝ) S := ⟨sub_pos.mpr hgt,by linarith only [ht.2]⟩
-    have hd := ((hdg ⟨t-T,hm⟩).hasDerivAt (Icc_mem_nhds hi.1 hi.2)).scomp t
-      ((hasDerivAt_id t).sub_const T)
-    have hds : HasDerivAt (fun r => g (projIcc 0 S hS (r-T))) (dg ⟨t-T,hm⟩) t := by
-      simpa only [Function.comp_def,id_eq,one_smul] using hd
-    have he : join T S hT hS df dg t=dg ⟨t-T,hm⟩ := by
-      simp only [join,not_le.mpr hgt,ite_false,projIcc_of_mem hS hm]
-    rw [he]
-    apply hds.congr_of_eventuallyEq
+  · have hm : t-T ∈ Icc (0 : ℝ) S := ⟨sub_nonneg.2 hgt.le,by linarith only [ht.2]⟩
+    have hi : t-T ∈ Ioo (0 : ℝ) S := ⟨sub_pos.2 hgt,by linarith only [ht.2]⟩
+    rw [(show join T S hT hS df dg t=dg ⟨t-T,hm⟩ by simp only [join,not_le.2 hgt,ite_false,projIcc_of_mem hS hm])]
+    apply (show HasDerivAt (fun r => g (projIcc 0 S hS (r-T))) (dg ⟨t-T,hm⟩) t by simpa only [Function.comp_def,id_eq,one_smul] using (((hdg ⟨t-T,hm⟩).hasDerivAt (Icc_mem_nhds hi.1 hi.2)).scomp t
+        ((hasDerivAt_id t).sub_const T))).congr_of_eventuallyEq
     filter_upwards [Ioi_mem_nhds hgt] with r hr
     change T < r at hr
-    simp only [join,not_le.mpr hr,ite_false]
+    simp only [join,not_le.2 hr,ite_false]
 
 end Derivative
 end EulerIntervalConcatenation

@@ -39,14 +39,14 @@ def advection (U : K → SmoothL2Field Space)
     (hU : ∀ n, Continuous (fun t => (U t).jetLp n)) (t : K) : SmoothL2Field Space :=
   product (coefficientPath (fun s => (U s).derivative) (continuous_jetLp_derivative U hU)) t (U t)
 
-theorem advection_field (U : K → SmoothL2Field Space)
-    (hU : ∀ n, Continuous (fun t => (U t).jetLp n)) (t : K) (x : Space) :
+theorem advection_field U
+    hU (t : K) x :
     (advection U hU t).field x = fderiv ℝ (U t).field x ((U t).field x) := by
-  rw [advection,product_field,coefficientPath_apply]
+  simp only [advection, product_field, coefficientPath_apply]
   rfl
 
 theorem advection_jet_continuous (U : K → SmoothL2Field Space)
-    (hU : ∀ n, Continuous (fun t => (U t).jetLp n)) (n : ℕ) :
+    hU n :
     Continuous (fun t => (advection U hU t).jetLp n) :=
   continuous_product_jet _ U hU n
 
@@ -55,17 +55,16 @@ def rhs (U : K → SmoothL2Field Space)
     (G : K → SmoothL2Field Space) (t : K) : SmoothL2Field Space :=
   mapField (-(ContinuousLinearMap.id ℝ Space)) (addField (advection U hU t) (G t))
 
-theorem rhs_field (U : K → SmoothL2Field Space)
-    (hU : ∀ n, Continuous (fun t => (U t).jetLp n))
-    (G : K → SmoothL2Field Space) (t : K) (x : Space) :
+theorem rhs_field U
+    hU
+    G (t : K) x :
     (rhs U hU G t).field x = -fderiv ℝ (U t).field x ((U t).field x)-(G t).field x := by
-  rw [rhs,mapField_field,addField_field,advection_field,
-    neg_apply,ContinuousLinearMap.id_apply]
+  simp only [rhs, mapField_field, addField_field, advection_field, neg_apply, ContinuousLinearMap.id_apply]
   abel
 
-theorem rhs_jet_continuous (U : K → SmoothL2Field Space)
-    (hU : ∀ n, Continuous (fun t => (U t).jetLp n))
-    (G : K → SmoothL2Field Space) (hG : ∀ n, Continuous (fun t => (G t).jetLp n)) (n : ℕ) :
+theorem rhs_jet_continuous U
+    hU
+    (G : K → SmoothL2Field Space) (hG : ∀ n, Continuous (fun t => (G t).jetLp n)) n :
     Continuous (fun t => (rhs U hU G t).jetLp n) :=
   continuous_jetLp_mapField _ _
     (continuous_jetLp_addField _ _ (advection_jet_continuous U hU) hG) n
@@ -76,40 +75,33 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (hG : ∀ n, Continuous (fun t => (G t).jetLp n))
 
 theorem pointwise_time_derivative_of_classical
-    (u : ℝ × Space → Space) (p : ℝ × Space → ℝ)
+    u p
     (hmatch : ∀ (t : Icc (0 : ℝ) T) x, u (t,x)=(U t).field x)
     (hgradient : ∀ (t : Icc (0 : ℝ) T) x, gradient (fun y => p (t,y)) x=(G t).field x)
     (hdiff : ∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ u (t,x))
     (heuler : ∀ t ∈ Ioo 0 T, ∀ x, EulerLagrangian.momentumResidual u p (t,x)=0)
-    (t : ℝ) (ht : t ∈ Ioo 0 T) (x : Space) :
+    t (ht : t ∈ Ioo 0 T) x :
     HasDerivAt (fun r => (U (projIcc 0 T hT r)).field x)
       (-fderiv ℝ (U ⟨t,ht.1.le,ht.2.le⟩).field x ((U ⟨t,ht.1.le,ht.2.le⟩).field x)-
         (G ⟨t,ht.1.le,ht.2.le⟩).field x) t := by
   let s : Icc (0 : ℝ) T := ⟨t,ht.1.le,ht.2.le⟩
   have hu := (hdiff t ht x).hasFDerivAt
-  have hv := hu.comp_hasDerivAt t ((hasDerivAt_id t).prodMk (hasDerivAt_const t x))
-  have hs : (fun y => u (t,y))=(U s).field := funext (hmatch s)
-  have hx : fderiv ℝ u (t,x) (0,(U s).field x) =
-      fderiv ℝ (U s).field x ((U s).field x) := by
-    have h := (hu.comp x (hasFDerivAt_prodMk_right t x)).fderiv
-    simp only [Function.comp_def] at h
-    rw [hs] at h
-    exact (congrArg (fun A : Space →L[ℝ] Space => A ((U s).field x)) h).symm
   have he := heuler t ht x
   change fderiv ℝ u (t,x) (1,u (t,x))+gradient (fun y => p (t,y)) x=0 at he
-  have hp : ((1 : ℝ),u (t,x)) = (1,0)+(0,u (t,x)) := by simp
-  rw [hp,map_add,hmatch s x,hx,hgradient s x] at he
-  have htval : fderiv ℝ u (t,x) (1,0) =
-      -fderiv ℝ (U s).field x ((U s).field x)-(G s).field x := by
-    have h := eq_neg_of_add_eq_zero_left (show fderiv ℝ u (t,x) (1,0)+
-        (fderiv ℝ (U s).field x ((U s).field x)+(G s).field x)=0 from by
-      simpa only [add_assoc] using he)
-    rw [h]
-    abel
-  have hv' : HasDerivAt (fun r => u (r,x))
-      (-fderiv ℝ (U s).field x ((U s).field x)-(G s).field x) t := by
-    simpa only [Function.comp_def,id_eq,htval] using hv
-  apply hv'.congr_of_eventuallyEq
+  rw [(show ((1 : ℝ),u (t,x)) = (1,0)+(0,u (t,x)) by simp),map_add,hmatch s x,(show fderiv ℝ u (t,x) (0,(U s).field x) =
+      fderiv ℝ (U s).field x ((U s).field x) by
+      have h := (hu.comp x (hasFDerivAt_prodMk_right t x)).fderiv
+      simp [Function.comp_def] at h
+      rw [(funext (hmatch s) : (fun y => u (t,y))=(U s).field)] at h
+      exact (congrArg (fun A => A ((U s).field x)) h).symm),hgradient s x] at he
+  apply (show HasDerivAt (fun r => u (r,x))
+      (-fderiv ℝ (U s).field x ((U s).field x)-(G s).field x) t by
+      simpa [Function.comp_def,id_eq,(show fderiv ℝ u (t,x) (1,0) =
+        -fderiv ℝ (U s).field x ((U s).field x)-(G s).field x by
+          rw [(eq_neg_of_add_eq_zero_left (show fderiv ℝ u (t,x) (1,0)+
+                (fderiv ℝ (U s).field x ((U s).field x)+(G s).field x)=0 from by
+              simpa [add_assoc] using he))]
+          abel)] using (hu.comp_hasDerivAt t ((hasDerivAt_id t).prodMk (hasDerivAt_const t x)))).congr_of_eventuallyEq
   filter_upwards [Ioo_mem_nhds ht.1 ht.2] with r hr
   rw [projIcc_of_mem hT ⟨hr.1.le,hr.2.le⟩]
   exact (hmatch ⟨r,hr.1.le,hr.2.le⟩ x).symm

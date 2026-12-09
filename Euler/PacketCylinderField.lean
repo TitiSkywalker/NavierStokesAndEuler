@@ -36,7 +36,7 @@ open scoped ContDiff
 
 structure Field (P T : ℝ) [Fact (0 < P)] (raw : VectorField) where
   path : C(Icc (0 : ℝ) T,LiftL2 P)
-  orbit : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a path)
+  orbit : ContDiff ℝ ∞ (fun a => pathTranslate P a path)
   raw_eq : ∀ (t : Icc (0 : ℝ) T) x θ,
     raw (t,(x,θ)) = pointField P path orbit t (x,(θ : AddCircle P))
 
@@ -44,7 +44,7 @@ variable {P T : ℝ} [Fact (0 < P)] {raw raw_t : VectorField}
 
 /-- The derivative witness is an actual within-interval derivative in the Hilbert L² space. -/
 def TimeDerivative (hT : 0 ≤ T) (G : Field P T raw) (H : Field P T raw_t) : Prop :=
-  ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT G.path)
+  ∀ t, HasDerivWithinAt (extendPath T hT G.path)
     (H.path t) (Icc (0 : ℝ) T) t
 
 namespace Field
@@ -53,33 +53,24 @@ variable (G : Field P T raw)
 
 include G in
 theorem raw_smooth (t : Icc (0 : ℝ) T) :
-    ContDiff ℝ ∞ (fun y : Space × ℝ => raw (t,y)) := by
-  have he : (fun y : Space × ℝ => raw (t,y)) =
-      fun y : LiftTangent => pointField P G.path G.orbit t (y.1,(y.2 : AddCircle P)) :=
-    funext (fun y => G.raw_eq t y.1 y.2)
-  rw [he]
-  exact coverField_contDiff P _ (pointField_smooth P G.path G.orbit t)
+    ContDiff ℝ ∞ (fun y => raw (t,y)) := by simp [G.raw_eq, coverField_contDiff, pointField_smooth]
 
-theorem raw_fderiv (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) :
-    fderiv ℝ (fun y : Space × ℝ => raw (t,y)) (x,θ) =
-      fieldFDeriv P (pointField P G.path G.orbit t) (x,(θ : AddCircle P)) := by
-  have he : (fun y : Space × ℝ => raw (t,y)) =
-      fun y : LiftTangent => pointField P G.path G.orbit t (y.1,(y.2 : AddCircle P)) :=
-    funext (fun y => G.raw_eq t y.1 y.2)
-  rw [he,coverField_fderiv]
+theorem raw_fderiv (t : Icc (0 : ℝ) T) x θ :
+    fderiv ℝ (fun y => raw (t,y)) (x,θ) =
+      fieldFDeriv P (pointField P G.path G.orbit t) (x,(θ : AddCircle P)) := by simp [coverField_fderiv, G.raw_eq]
 
-theorem raw_hasDerivWithinAt (hT : 0 ≤ T) (H : Field P T raw_t)
-    (h : TimeDerivative hT G H) (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) :
+theorem raw_hasDerivWithinAt hT (H : Field P T raw_t)
+    (h : TimeDerivative hT G H) (t : Icc (0 : ℝ) T) x θ :
     HasDerivWithinAt (fun r => raw (r,(x,θ))) (raw_t (t,(x,θ))) (Icc (0 : ℝ) T) t := by
   have hd := pointField_hasDerivWithinAt P T hT G.path H.path G.orbit H.orbit h t
     (x,(θ : AddCircle P))
   rw [← H.raw_eq t x θ] at hd
   apply hd.congr_of_mem _ t.property
   intro r hr
-  simpa only [projIcc_of_mem hT hr] using G.raw_eq ⟨r,hr⟩ x θ
+  simpa [projIcc_of_mem hT hr] using G.raw_eq ⟨r,hr⟩ x θ
 
 theorem slicedJet_temporal (hT : 0 < T) (H : Field P T raw_t)
-    (h : TimeDerivative hT.le G H) (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) :
+    (h : TimeDerivative hT.le G H) (t : Icc (0 : ℝ) T) x θ :
     (slicedJet (Icc (0 : ℝ) T) raw (t,(x,θ))).2 timeDirection = raw_t (t,(x,θ)) :=
   slicedJet_time_eq _ _ _ _ ((uniqueDiffOn_Icc hT) _ t.property)
     (G.raw_hasDerivWithinAt hT.le H h t x θ)

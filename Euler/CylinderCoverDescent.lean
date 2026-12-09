@@ -11,6 +11,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.SimpLemmas
+open AddSubgroup
 
 @[expose] public section
 
@@ -28,8 +29,7 @@ variable (P : ℝ) [Fact (0 < P)]
 def sectionPoint (q : LiftDomain P) : LiftTangent :=
   (q.1,(AddCircle.equivIoc P 0 q.2 : ℝ))
 
-theorem coveringMap_sectionPoint (q : LiftDomain P) : coveringMap P (sectionPoint P q)=q := by
-  simp only [sectionPoint,coveringMap,AddCircle.coe_equivIoc]
+theorem coveringMap_sectionPoint q : coveringMap P (sectionPoint P q)=q := by simp [sectionPoint, coveringMap, AddCircle.coe_equivIoc]
 
 theorem sectionPoint_measurable : Measurable (sectionPoint P) :=
   measurable_fst.prodMk ((measurable_subtype_coe.comp
@@ -37,48 +37,42 @@ theorem sectionPoint_measurable : Measurable (sectionPoint P) :=
 
 def descend {V : Type*} (f : LiftTangent → V) (q : LiftDomain P) : V := f (sectionPoint P q)
 
-theorem descend_cover {V : Type*} (f : LiftTangent → V)
-    (hf : ∀ a b, coveringMap P a=coveringMap P b → f a=f b) (z : LiftTangent) :
+theorem descend_cover {V} (f : LiftTangent → V)
+    (hf : ∀ a b, coveringMap P a=coveringMap P b → f a=f b) z :
     descend P f (coveringMap P z)=f z :=
   hf _ _ (coveringMap_sectionPoint P (coveringMap P z))
 
-theorem descend_measurable {V : Type*} [MeasurableSpace V] (f : LiftTangent → V)
+theorem descend_measurable {V} [MeasurableSpace V] (f : LiftTangent → V)
     (hf : Measurable f) : Measurable (descend P f) := hf.comp (sectionPoint_measurable P)
 
-theorem descend_continuous {V : Type*} [TopologicalSpace V] (f : LiftTangent → V)
+theorem descend_continuous {V} [TopologicalSpace V] (f : LiftTangent → V)
     (hf : Continuous f) (he : ∀ a b, coveringMap P a=coveringMap P b → f a=f b) :
     Continuous (descend P f) := by
-  apply (coveringMap_isOpenQuotient P).isQuotientMap.continuous_iff.mpr
-  have h : descend P f ∘ coveringMap P = f := funext (descend_cover P f he)
-  rw [h]
+  apply (coveringMap_isOpenQuotient P).isQuotientMap.continuous_iff.2
+  rw [(funext (descend_cover P f he) : descend P f ∘ coveringMap P = f)]
   exact hf
 
 omit [Fact (0 < P)] in
 theorem fiber_constant_of_deck {V : Type*} (f : LiftTangent → V)
-    (hf : ∀ (c : AddSubgroup.zmultiples P) z, f (z.1,(c : ℝ)+z.2)=f z)
-    (a b : LiftTangent) (h : coveringMap P a=coveringMap P b) : f a=f b := by
-  have h₁ : a.1=b.1 := congrArg (fun q : LiftDomain P => q.1) h
-  have h₂ : (a.2 : AddCircle P)=(b.2 : AddCircle P) :=
-    congrArg (fun q : LiftDomain P => q.2) h
-  have hm : a.2-b.2 ∈ AddSubgroup.zmultiples P := QuotientAddGroup.eq_iff_sub_mem.mp h₂
-  let c : AddSubgroup.zmultiples P := ⟨a.2-b.2,hm⟩
-  have hz : (b.1,(c : ℝ)+b.2)=a := by
-    apply Prod.ext
-    · exact h₁.symm
-    · exact sub_add_cancel a.2 b.2
-  rw [← hz]
+    (hf : ∀ (c : zmultiples P) z, f (z.1,(c : ℝ)+z.2)=f z)
+    a b (h : coveringMap P a=coveringMap P b) : f a=f b := by
+  let c : zmultiples P := ⟨a.2-b.2,(QuotientAddGroup.eq_iff_sub_mem.1 (congrArg (fun q => q.2) h : (a.2 : AddCircle P)=(b.2 : AddCircle P)) : a.2-b.2 ∈ zmultiples P)⟩
+  rw [← (show (b.1,(c : ℝ)+b.2)=a by
+      apply Prod.ext
+      · exact (congrArg (fun q => q.1) h : a.1=b.1).symm
+      · exact sub_add_cancel a.2 b.2)]
   exact hf c b
 
 def descendMap (f : LiftTangent → LiftTangent) : LiftDomain P → LiftDomain P :=
   descend P (coveringMap P ∘ f)
 
 variable (f : LiftTangent → LiftTangent)
-  (hdeck : ∀ (c : AddSubgroup.zmultiples P) z,
+  (hdeck : ∀ (c : zmultiples P) z,
     f (z.1,(c : ℝ)+z.2)=((f z).1,(c : ℝ)+(f z).2))
 
 include hdeck in
 omit [Fact (0 < P)] in
-theorem map_fiber_constant (a b : LiftTangent) (h : coveringMap P a=coveringMap P b) :
+theorem map_fiber_constant a b (h : coveringMap P a=coveringMap P b) :
     coveringMap P (f a)=coveringMap P (f b) := by
   apply fiber_constant_of_deck P (coveringMap P ∘ f) _ a b h
   intro c z
@@ -87,7 +81,7 @@ theorem map_fiber_constant (a b : LiftTangent) (h : coveringMap P a=coveringMap 
   exact EulerCylinderMeasureDescent.coveringMap_deck P c (f z)
 
 include hdeck in
-theorem descendMap_cover (z : LiftTangent) :
+theorem descendMap_cover z :
     descendMap P f (coveringMap P z)=coveringMap P (f z) :=
   descend_cover P (coveringMap P ∘ f) (map_fiber_constant P f hdeck) z
 

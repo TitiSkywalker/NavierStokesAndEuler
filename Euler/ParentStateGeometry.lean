@@ -40,19 +40,19 @@ def velocityIncrement (t : ℝ) (x : Space) : Space :=
 include hTime in
 theorem velocityIncrement_smooth (t : Icc (0 : ℝ) N.T) :
     ContDiff ℝ ∞ (S.velocityIncrement T t) := by
-  let ta : Icc (0 : ℝ) A.T := ⟨t,by simpa only [hTime] using t.property⟩
+  let ta : Icc (0 : ℝ) A.T := ⟨t,by simpa [hTime] using t.property⟩
   exact (T.evolution.velocity_smooth t).sub (S.evolution.velocity_smooth ta)
 
-theorem next_velocity (t : Icc (0 : ℝ) N.T) (x : Space) :
+theorem next_velocity t x :
     N.velocity.field t x=S.evolution.velocity (t,N.position t x)+
       S.velocityIncrement T t (N.position t x) := by
   rw [T.evolution.velocity_match]
   unfold velocityIncrement
   module
 
-theorem normalized_inverse_zero (t : Icc (0 : ℝ) A.T) :
+theorem normalized_inverse_zero t :
     S.evolution.inverse.normalized t 0=0 := by
-  simp only [ParticleInverse.normalized,Parent.packetInverse,
+  simp [ParticleInverse.normalized,Parent.packetInverse,
     projIcc_of_mem A.T_pos.le t.property,smul_zero,S.evolution.inverse.zero S.odd t]
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]

@@ -72,9 +72,8 @@ theorem blockAmplitude_nonneg : 0 ≤ N.blockAmplitude :=
   sobolevCoefficientAmplitude_nonneg q N.coefficientRadius N.coefficientAmplitude
     N.coefficient_bounds.1 N.coefficient_bounds.2.1
 
-theorem normal_bound (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space) :
-    ‖iteratedFDeriv ℝ n (D.normal.field t : Space → Space) x‖ ≤ N.C*majorant N.Rc 0 n :=
-  normalCoefficient_derivative_bound D.m₀ D.FInv D.m₀_unit n _ (N.inverse_bound n) t x
+theorem normal_bound n t x :
+    ‖iteratedFDeriv ℝ n (D.normal.field t : Space → Space) x‖ ≤ N.C*majorant N.Rc 0 n := by simp [normalCoefficient_derivative_bound, D.m₀_unit, N.inverse_bound]
 
 theorem pressure_radius : sobolevCoefficientRadius (Fin 4) (4*N.Ri) ≤ R := by
   apply le_trans _ N.radius

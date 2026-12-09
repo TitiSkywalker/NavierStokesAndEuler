@@ -48,7 +48,7 @@ def FiniteFamily.commonPath (F : FiniteFamily period hT A) : C(Icc (0 : ℝ) T, 
 
 /-- Every supplied finite correction realizes the common actual L² path. -/
 theorem FiniteFamily.value_common (F : FiniteFamily period hT A) (C : ComparisonData period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    q hq t :
     value period (F.solution q hq t) = F.commonPath period t :=
   F.value_base period C q hq t
 
@@ -60,7 +60,7 @@ theorem FiniteFamily.commonPath_initial (F : FiniteFamily period hT A) :
   rfl
 
 /-- The common correction satisfies the actual closed lifted divergence constraint. -/
-theorem FiniteFamily.commonPath_divergence (F : FiniteFamily period hT A) (t : Icc (0 : ℝ) T) :
+theorem FiniteFamily.commonPath_divergence (F : FiniteFamily period hT A) t :
     F.commonPath period t ∈ divergenceFreeSpace period A.κ A.direction :=
   F.divergence 6 le_rfl t
 
@@ -77,7 +77,7 @@ def FiniteFamily.pointField (F : FiniteFamily period hT A)
   pointEvaluation period x (restrictOperator period (by omega : 3 ≤ 7) (F.solution 6 le_rfl t))
 
 /-- The canonical common field is an actual representative of its L² path. -/
-theorem FiniteFamily.pointField_ae (F : FiniteFamily period hT A) (t : Icc (0 : ℝ) T) :
+theorem FiniteFamily.pointField_ae (F : FiniteFamily period hT A) t :
     (F.commonPath period t : LiftDomain period → Vector3) =ᵐ[liftMeasure period] F.pointField period t :=
   representative_ae period (restrictOperator period (by omega : 3 ≤ 7) (F.solution 6 le_rfl t))
 
@@ -90,10 +90,10 @@ theorem FiniteFamily.pointField_joint_continuous (F : FiniteFamily period hT A) 
 
 /-- Proved compatibility and all finite genuine jets make the canonical common field spatially smooth. -/
 theorem FiniteFamily.pointField_smooth (F : FiniteFamily period hT A) (C : ComparisonData period hT A)
-    (t : Icc (0 : ℝ) T) (x : LiftDomain period) :
+    t x :
     ContDiff ℝ ∞ (localFieldLift period (F.pointField period t) x) := by
   obtain ⟨g, hg, ha⟩ := exists_smooth_representative period (F.commonPath period t)
-    (fun n => F.commonJet period C n t)
+    (F.commonJet period C · t)
   have he : F.pointField period t = g :=
     representative_eq period _ g (smoothField_continuous period g hg) ha
   rw [he]

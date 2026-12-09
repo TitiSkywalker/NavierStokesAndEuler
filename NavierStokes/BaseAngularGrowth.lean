@@ -32,14 +32,16 @@ open ProblemStatement
 
 def ray (X τ : ℝ) : Space := Real.sqrt (2 * X * τ) • coordinateVector 0
 
-@[simp] theorem ray_apply_zero (X τ : ℝ) : ray X τ 0 = Real.sqrt (2 * X * τ) := by
-  simp [ray, coordinateVector]
+attribute [local simp] coordinateVector
 
-@[simp] theorem ray_apply_one (X τ : ℝ) : ray X τ 1 = 0 := by
-  simp [ray, coordinateVector]
+@[simp] theorem ray_apply_zero X τ : ray X τ 0 = Real.sqrt (2 * X * τ) := by
+  simp [ray]
 
-@[simp] theorem ray_apply_two (X τ : ℝ) : ray X τ 2 = 0 := by
-  simp [ray, coordinateVector]
+@[simp] theorem ray_apply_one X τ : ray X τ 1 = 0 := by
+  simp [ray]
+
+@[simp] theorem ray_apply_two X τ : ray X τ 2 = 0 := by
+  simp [ray]
 
 section Base
 

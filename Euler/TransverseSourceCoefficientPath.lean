@@ -55,7 +55,7 @@ def pointPath (A : SmoothCoefficientPath K V) (x : Space) : C(K,V) :=
   pathEvaluation 0 (translateCoefficientPath A.field x)
 
 /-- The coefficient path has the literal prescribed pointwise values. -/
-theorem pointPath_apply (A : SmoothCoefficientPath K V) (x : Space) (t : K) :
+theorem pointPath_apply (A : SmoothCoefficientPath K V) x t :
     pointPath A x t = A.field t x := by
   change A.field t (0+x) = A.field t x
   rw [zero_add]

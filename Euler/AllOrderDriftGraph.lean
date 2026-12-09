@@ -24,12 +24,12 @@ variable (P : ℝ) [Fact (0 < P)]
   (B : Budget P hT A)
   (θ : Vector3 → AddCircle P) (hθ : Continuous θ)
 
-theorem Budget.correctionTower_pointField (t : Icc (0 : ℝ) T) :
+theorem Budget.correctionTower_pointField t :
     (B.fieldTower P).pointField t = B.pointField P t :=
   (B.fieldTower P).pointField_unique t (B.pointField P t)
     (Continuous.uncurry_left t (B.pointField_joint_continuous P)) (B.pointField_ae P t)
 
-theorem Budget.pressureTower_pointField (t : Icc (0 : ℝ) T) :
+theorem Budget.pressureTower_pointField t :
     (B.pressureTower P).pointField t = B.pointPressure P t :=
   (B.pressureTower P).pointField_unique t (B.pointPressure P t)
     (Continuous.uncurry_left t (B.pointPressure_joint_continuous P)) (B.pointPressure_ae P t)

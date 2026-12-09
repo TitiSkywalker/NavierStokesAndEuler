@@ -59,10 +59,10 @@ local instance : NormedAddCommGroup C(Icc (0 : ℝ) T,Supported period V Ω hΩ)
 local instance : NormedSpace ℝ C(Icc (0 : ℝ) T,Supported period V Ω hΩ) := inferInstance
 
 /-- The normalized supported solution has the actual normalized translation orbit. -/
-theorem weighted_solution_translation (a : LiftTangent) (ha : shiftedSet a.1 K ⊆ Ω)
+theorem weighted_solution_translation a (ha : shiftedSet a.1 K ⊆ Ω)
     (W : Evolution (E := Supported period V Ω hΩ) T hT (liftedOperatorPath period Ω hΩ T
       (EulerMeanCoefficients.translateCoefficientPath B a.1)))
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
+    g hg
     (f : C(Icc (0 : ℝ) T,Supported period V K hK))
     (a₀ : Supported period V K hK) :
     includePath period Ω hΩ (W.weightedSolution g hg
@@ -72,19 +72,16 @@ theorem weighted_solution_translation (a : LiftTangent) (ha : shiftedSet a.1 K �
         (includePath period K hK (U.weightedSolution g hg f a₀)) := by
   let L : Supported period V K hK →L[ℝ] Supported period V Ω hΩ :=
     (EulerLpCylinderTranslation.intoLarger period a K Ω hK hΩ ha).toContinuousLinearMap
-  have hL : ∀ t u, liftedOperatorPath period Ω hΩ T
-      (EulerMeanCoefficients.translateCoefficientPath B a.1) t (L u) =
-        L (liftedOperatorPath period K hK T B t u) := by
-    intro t u
-    exact EulerLpCylinderCoefficients.operator_intertwines period K hK Ω hΩ a ha (B t) u
-  rw [translatedForcing_eq_intoLarger period Ω hΩ K hK f a ha,
-    translatedData_eq_intoLarger period Ω hΩ K hK a₀ a ha]
-  have he := Evolution.weightedSolution_map
-    (E := Supported period V K hK) (F := Supported period V Ω hΩ)
-    U W L hL g hg f a₀
+  simp only [translatedForcing_eq_intoLarger period Ω hΩ K hK f a ha, translatedData_eq_intoLarger period Ω hΩ K hK a₀ a ha]
   change includePath period Ω hΩ (W.weightedSolution g hg
     (L.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) (L a₀)) = _
-  rw [he]
+  rw [(Evolution.weightedSolution_map
+      (E := Supported period V K hK) (F := Supported period V Ω hΩ)
+      U W L (show ∀ t u, liftedOperatorPath period Ω hΩ T
+        (EulerMeanCoefficients.translateCoefficientPath B a.1) t (L u) =
+          L (liftedOperatorPath period K hK T B t u) by
+          intro t u
+          exact operator_intertwines period K hK Ω hΩ a ha (B t) u) g hg f a₀)]
   apply ContinuousMap.ext
   intro t
   rfl
@@ -92,19 +89,19 @@ theorem weighted_solution_translation (a : LiftTangent) (ha : shiftedSet a.1 K �
 /-- Normalization preserves the exact local translation identification. -/
 theorem weighted_solution_translation_eventually
     (hKc : IsCompact K) (hΩo : IsOpen Ω) (hsub : K ⊆ Ω)
-    (W : ∀ a : LiftTangent, Evolution (E := Supported period V Ω hΩ) T hT (liftedOperatorPath period Ω hΩ T
+    (W : ∀ a, Evolution (E := Supported period V Ω hΩ) T hT (liftedOperatorPath period Ω hΩ T
       (EulerMeanCoefficients.translateCoefficientPath B a.1)))
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
+    g hg
     (f : C(Icc (0 : ℝ) T,Supported period V K hK))
     (a₀ : Supported period V K hK) :
-    (fun a : LiftTangent => includePath period Ω hΩ ((W a).weightedSolution g hg
+    (fun a => includePath period Ω hΩ ((W a).weightedSolution g hg
       (translatedForcing period Ω hΩ (includePath period K hK f) a)
       (translatedData period Ω hΩ (a₀ : CylinderL2 period V) a))) =ᶠ[𝓝 0]
       (fun a => pathTranslate period a
         (includePath period K hK (U.weightedSolution g hg f a₀))) := by
-  obtain ⟨δ,hδ,hmargin⟩ := compact_support_mixed_margin K Ω hKc hΩo hsub
+  obtain ⟨δ,hδ,hA⟩ := compact_support_mixed_margin K Ω hKc hΩo hsub
   filter_upwards [Metric.ball_mem_nhds (0 : LiftTangent) hδ] with a ha
   exact weighted_solution_translation period T hT K Ω hK hΩ B U a
-    (hmargin a (by simpa only [Metric.mem_ball, dist_zero_right] using ha)) (W a) g hg f a₀
+    (hA a (by simpa [Metric.mem_ball, dist_zero_right] using ha)) (W a) g hg f a₀
 
 end EulerLpCylinderSolutionTranslation

@@ -43,7 +43,7 @@ def pressureGradientWitness (κ : ℝ) (m : Space) :
     GradientWitness P D.T κ m (G.scalar I) :=
   GradientWitness.compact (G.scalar I) (G.pressurePath I) (G.pressurePath_orbit I)
     (G.scalar_eq_pointField I) D.support D.support_compact
-    (fun t => G.scalar_zero_outside I t)
+    (G.scalar_zero_outside I ·)
 
 end EulerTransversePacketProvider.Forcing
 
@@ -66,8 +66,8 @@ def source_highPressureWitness_step (p : ℕ) (hp : 2 ≤ p) :
       step (sourceOperators P M D I) p (sourceProfiles P M D I Iprimary) :=
     profiles_step _ _ p hp
   rw [he]
-  change GradientWitness P M.T κ m (EulerTransversePacketProvider.highSolve P D I _).2
-  rw [EulerTransversePacketProvider.highSolve_of_admissible D I _ h]
+  change GradientWitness P M.T κ m (highSolve P D I _).2
+  rw [highSolve_of_admissible D I _ h]
   exact ((Classical.choice h).pressureGradientWitness I κ m).changeTime hTime.symm
 
 def source_meanPressureWitness_step (p : ℕ) (hp : 2 ≤ p) :

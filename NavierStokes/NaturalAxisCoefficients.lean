@@ -206,7 +206,6 @@ theorem complexField_analytic {g a : ℝ → ℝ} {cap : ℝ}
   have hL : complexL h z ≠ 0 := hz.1.2
   have hden : denominator h j σ z ≠ 0 := hz.2
   have hP := PressureDatum.complexPressure_analytic hp z hz.1.1
-  have hP' := hP.deriv
   change AnalyticAt ℂ
     (fun w => complexField h j σ (PressureDatum.complexPressure g a) k w) z
   cases k <;>
@@ -260,11 +259,9 @@ theorem unitHolomorphic_of_bound {I : Window} {ρ B : ℝ} {f : ℂ → ℂ}
     (hb : ∀ z ∈ closedTube I ρ, ‖f z‖ ≤ B) :
     UnitHolomorphic I ρ (fun z => f z / (B : ℂ)) := by
   have hBne : (B : ℂ) ≠ 0 := by exact_mod_cast hB.ne'
-  constructor
-  · intro z hz
-    exact (hf z hz).div analyticAt_const hBne
-  · intro z hz
-    rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hB]
+  constructor <;> intro z hz
+  · exact (hf z hz).div analyticAt_const hBne
+  · rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hB]
     exact (div_le_one hB).mpr (hb z hz)
 
 theorem coefficient_smul (I : Window) (ε c : ℝ) (a : AxisSpace I ε) (n : ℕ) (x : ℝ) :

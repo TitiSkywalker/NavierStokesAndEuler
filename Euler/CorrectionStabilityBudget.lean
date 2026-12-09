@@ -68,7 +68,7 @@ structure StabilityBudget {q : ℕ} {T : ℝ} (hT : 0 ≤ T) (D : CorrectionData
   /-- The actual linear coefficient satisfies its budget. -/
   linear_le : ∀ t, ((D.linear.coefficient t).bound : ℝ) ≤ linear
   /-- The actual quadratic coefficients satisfy their common budget. -/
-  quadratic_le : ∀ t, (∑ i : Fin 3, (((D.quadratic i).coefficient t).bound : ℝ)) ≤ quadratic
+  quadratic_le : ∀ t, (∑ i, (((D.quadratic i).coefficient t).bound : ℝ)) ≤ quadratic
 
 /-- The fixed squared-energy growth coefficient obtained from the actual background path and a solution norm bound. -/
 def StabilityBudget.growth {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
@@ -82,7 +82,7 @@ def StabilityBudget.comparisonConstant {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
   Real.sqrt (defectConstant B.bound R*T*Real.exp (B.growth period R*T))/B.c
 
 /-- All budget signs follow from the actual norm bounds on the nonempty time interval. -/
-theorem StabilityBudget.nonneg {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
+theorem StabilityBudget.nonneg {q} {T} {hT}
     {D : CorrectionData period q (Icc (0 : ℝ) T)} (B : StabilityBudget period hT D) :
     0 ≤ B.bound ∧ 0 ≤ B.first ∧ 0 ≤ B.time ∧ 0 ≤ B.linear ∧ 0 ≤ B.quadratic := by
   let t : Icc (0 : ℝ) T := ⟨0,le_rfl,hT⟩
@@ -93,8 +93,8 @@ theorem StabilityBudget.nonneg {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
     (Finset.sum_nonneg (fun i _ => ((D.quadratic i).coefficient t).bound.coe_nonneg)).trans (B.quadratic_le t)⟩
 
 /-- The actual fixed growth coefficient is nonnegative for every nonnegative solution bound. -/
-theorem StabilityBudget.growth_nonneg {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
-    {D : CorrectionData period q (Icc (0 : ℝ) T)} (B : StabilityBudget period hT D) (R : ℝ) (hR : 0 ≤ R) :
+theorem StabilityBudget.growth_nonneg {q} {T} {hT}
+    {D : CorrectionData period q (Icc (0 : ℝ) T)} (B : StabilityBudget period hT D) R (hR : 0 ≤ R) :
     0 ≤ B.growth period R := by
   obtain ⟨hb,hf,ht,hl,hq⟩ := B.nonneg period
   exact growthConstant_nonneg B.c B.bound B.first B.time _ _ hb hf ht
@@ -102,8 +102,8 @@ theorem StabilityBudget.growth_nonneg {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
     (lowerConstant_nonneg period q B.linear B.quadratic ‖D.approximation‖ R hl hq (norm_nonneg D.approximation) hR)
 
 /-- The explicit comparison coefficient is nonnegative. -/
-theorem StabilityBudget.comparisonConstant_nonneg {q : ℕ} {T : ℝ} {hT : 0 ≤ T}
-    {D : CorrectionData period q (Icc (0 : ℝ) T)} (B : StabilityBudget period hT D) (R : ℝ) :
+theorem StabilityBudget.comparisonConstant_nonneg {q} {T} {hT}
+    {D : CorrectionData period q (Icc (0 : ℝ) T)} (B : StabilityBudget period hT D) R :
     0 ≤ B.comparisonConstant period R := div_nonneg (Real.sqrt_nonneg _) B.c_pos.le
 
 end EulerCorrectionStabilityBudget

@@ -34,7 +34,7 @@ variable (P T : ℝ) [Fact (0 < P)] (hT : 0 ≤ T)
 
 include hA in
 omit [Fact (0 < P)] in
-theorem velocity_deck (c : AddSubgroup.zmultiples P) (t : ℝ) (z : LiftTangent) :
+theorem velocity_deck (c : AddSubgroup.zmultiples P) t z :
     (flowData T hT A).velocity t (z.1,(c : ℝ)+z.2)=(flowData T hT A).velocity t z :=
   hA c (projIcc 0 T hT t) z
 

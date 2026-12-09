@@ -1,0 +1,13 @@
+[2026-12-08T12:27:03Z INFO  treant_optim::base] extract plan: alias_merge: asks nothing; a cache miss extracts nothing
+[2026-12-08T12:27:03Z INFO  treant_optim::pipeline] == alias_merge (step 1/1)
+[2026-12-08T12:31:56Z INFO  treant_optim_tree::gate] alias_merge: running lake build, round 1 (18 remaining)
+lake build: 9132/11337 jobs (80%)
+lake build: 10204/11337 jobs (90%)
+lake build: 11295/11337 jobs (99%)
+[2026-12-08T12:37:48Z INFO  treant_optim::base] alias_merge       ok       18 files      645s  18/2572 files shrunk, code chars 18689723 -> 18686214 (0 restored by the build)
+[2026-12-08T12:37:48Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    alias_merge       ok       18 files      645s  18/2572 files shrunk, code chars 18689723 -> 18686214 (0 restored by the build)
+workspace: /data/liguchan/Lean/work/ns-rewrite
+alias_merge       ok       18 files      645s  18/2572 files shrunk, code chars 18689723 -> 18686214 (0 restored by the build)
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

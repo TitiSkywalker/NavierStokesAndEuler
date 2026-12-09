@@ -44,10 +44,9 @@ namespace EulerPacketCylinderField
 
 open Set Finset EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion EulerFiniteGrades
 
-theorem sum_knownPiece {E : Type*} [AddCommMonoid E] (f : KnownPiece → E) :
+theorem sum_knownPiece {E} [AddCommMonoid E] (f : KnownPiece → E) :
     ∑ k, f k = f .high + f .mean + f .corrector := by
-  have hu : (univ : Finset KnownPiece) = {.high, .mean, .corrector} := by decide
-  rw [hu]
+  rw [(show (univ : Finset KnownPiece) = {.high, .mean, .corrector} by decide)]
   simp [add_assoc]
 
 /-- Fifteen named summand kinds before the final new-mean/primary interaction. -/
@@ -60,20 +59,6 @@ inductive KnownTerm where
   | fastCorrectorHigh
   | fastCorrectorCorrector
   deriving DecidableEq, Fintype
-
-theorem card_knownTerm : Fintype.card KnownTerm = 15 := by decide
-
-theorem sum_knownTerm {E : Type*} [AddCommMonoid E] (f : KnownTerm → E) :
-    ∑ k, f k = f .previousLinear + f .previousPressure +
-      (∑ l : KnownPiece, ∑ r : KnownPiece, f (.slow l r)) +
-      f .fastMeanHigh + f .fastMeanCorrector + f .fastCorrectorHigh + f .fastCorrectorCorrector := by
-  have hu : (univ : Finset KnownTerm) =
-      {.previousLinear, .previousPressure, .slow .high .high, .slow .high .mean,
-       .slow .high .corrector, .slow .mean .high, .slow .mean .mean, .slow .mean .corrector,
-       .slow .corrector .high, .slow .corrector .mean, .slow .corrector .corrector,
-       .fastMeanHigh, .fastMeanCorrector, .fastCorrectorHigh, .fastCorrectorCorrector} := by decide
-  rw [hu]
-  simp [sum_knownPiece, add_assoc]
 
 namespace KnownTerm
 
@@ -114,43 +99,23 @@ abbrev KnownTermIndex := KnownTerm × (ℕ × ℕ)
 def knownTermIndices (p : ℕ) : Finset KnownTermIndex :=
   Finset.univ.product ((Finset.range (p+2)).product (Finset.range (p+2)))
 
-theorem knownTermIndices_card (p : ℕ) :
-    (knownTermIndices p).card = 15*(p+2)^2 := by
-  have h₁ := Finset.card_product (Finset.univ : Finset KnownTerm)
-    ((Finset.range (p+2)).product (Finset.range (p+2)))
-  have h₂ := Finset.card_product (Finset.range (p+2)) (Finset.range (p+2))
-  change (knownTermIndices p).card = _ at h₁
-  change ((Finset.range (p+2)).product (Finset.range (p+2))).card = _ at h₂
-  rw [h₁, h₂, Finset.card_univ, card_knownTerm, Finset.card_range]
-  ring
-
-theorem knownTermIndices_card_room (p : ℕ) :
+theorem knownTermIndices_card_room p :
     (knownTermIndices p).card+1 ≤ 100*(p+2)^2 := by
-  rw [knownTermIndices_card]
+  rw [(fun p ↦ show (knownTermIndices p).card = 15*(p+2)^2 by
+      have h₁ := card_product (Finset.univ : Finset KnownTerm)
+        ((Finset.range (p+2)).product (Finset.range (p+2)))
+      have h₂ := card_product (Finset.range (p+2)) (Finset.range (p+2))
+      change (knownTermIndices p).card = _ at h₁
+      change ((Finset.range (p+2)).product (Finset.range (p+2))).card = _ at h₂
+      rw [h₁, h₂, card_univ, (show Fintype.card KnownTerm = 15 by decide), card_range]
+      ring)]
   have hs : 0 < (p+2)^2 := by positivity
   omega
 
-theorem sum_knownTerm_raw (O : Operators) (p : ℕ) (a : ℕ → Profile) (z : Domain) :
-    (∑ q ∈ knownTermIndices p, q.1.raw O p a q.2.1 q.2.2 z) =
-      linearPart (O.strain z) (slicedJet O.interval (a (p-1)).corrector z) +
-      slowPressure (O.inverseFrame z) (pressureJet (a (p-1)).highPressure z) +
-      (∑ l : KnownPiece, ∑ r : KnownPiece,
-        convolution (p+1) (slowAdvection (O.inverseFrame z))
-          (l.jet O p a z) (r.jet O p a z) p) +
-      convolution (p+1) (fastAdvection (O.normal z))
-        (KnownPiece.mean.jet O p a z) (KnownPiece.high.jet O p a z) (p+1) +
-      convolution (p+1) (fastAdvection (O.normal z))
-        (KnownPiece.mean.jet O p a z) (KnownPiece.corrector.jet O p a z) (p+1) +
-      convolution (p+1) (fastAdvection (O.normal z))
-        (KnownPiece.corrector.jet O p a z) (KnownPiece.high.jet O p a z) (p+1) +
-      convolution (p+1) (fastAdvection (O.normal z))
-        (KnownPiece.corrector.jet O p a z) (KnownPiece.corrector.jet O p a z) (p+1) := by
-  simp [knownTermIndices, sum_product, sum_knownTerm, KnownTerm.raw, ite_and, convolution]
-
-theorem convolution_sum_pieces (M n : ℕ)
+theorem convolution_sum_pieces M n
     (B : VectorJet →ₗ[ℝ] VectorJet →ₗ[ℝ] Space) (u : KnownPiece → ℕ → VectorJet) :
-    convolution M B (fun i => ∑ k, u k i) (fun i => ∑ k, u k i) n =
-      ∑ l : KnownPiece, ∑ r : KnownPiece, convolution M B (u l) (u r) n := by
+    convolution M B (∑ k, u k ·) (∑ k, u k ·) n =
+      ∑ l, ∑ r, convolution M B (u l) (u r) n := by
   simp only [sum_knownPiece]
   unfold convolution
   simp only [← sum_add_distrib]
@@ -161,46 +126,65 @@ theorem convolution_sum_pieces (M n : ℕ)
   split_ifs <;> simp only [map_add, LinearMap.add_apply, add_zero]
   abel
 
-theorem fast_pieces_reduced (M n : ℕ) (m : Space)
+theorem fast_pieces_reduced M n m
     (u : KnownPiece → ℕ → VectorJet)
     (ha : ∀ i, inner ℝ m (u .high i).1 = 0)
     (hb : ∀ i, (u .mean i).2 angleDirection = 0) :
-    (∑ l : KnownPiece, ∑ r : KnownPiece, convolution M (fastAdvection m) (u l) (u r) n) =
+    (∑ l, ∑ r, convolution M (fastAdvection m) (u l) (u r) n) =
       convolution M (fastAdvection m) (u .mean) (u .high) n +
       convolution M (fastAdvection m) (u .mean) (u .corrector) n +
       convolution M (fastAdvection m) (u .corrector) (u .high) n +
       convolution M (fastAdvection m) (u .corrector) (u .corrector) n := by
-  have hl (r : KnownPiece) : convolution M (fastAdvection m) (u .high) (u r) n = 0 := by
-    unfold convolution
-    apply sum_eq_zero
-    intro i _
-    apply sum_eq_zero
-    intro j _
-    simp only [fastAdvection_tangent_left m _ _ (ha i), ite_self]
-  have hr (l : KnownPiece) : convolution M (fastAdvection m) (u l) (u .mean) n = 0 := by
-    unfold convolution
-    apply sum_eq_zero
-    intro i _
-    apply sum_eq_zero
-    intro j _
-    simp only [fastAdvection_angleConstant_right m _ _ (hb j), ite_self]
-  simp only [sum_knownPiece, hl, hr, zero_add, add_zero]
+  simp [sum_knownPiece, (fun r ↦ show convolution M (fastAdvection m) (u .high) (u r) n = 0 by
+      unfold convolution
+      apply sum_eq_zero
+      intro i _
+      apply sum_eq_zero
+      intro j _
+      simp [fastAdvection_tangent_left m _ _ (ha i), ite_self]), (fun l ↦ show convolution M (fastAdvection m) (u l) (u .mean) n = 0 by
+      unfold convolution
+      apply sum_eq_zero
+      intro i _
+      apply sum_eq_zero
+      intro j _
+      simp [fastAdvection_angleConstant_right m _ _ (hb j), ite_self]), zero_add, add_zero]
   abel
 
 /-- Exact raw known force, with all identically zero fast interactions removed. -/
-theorem knownForce_eq_term_sum (O : Operators) (p : ℕ) (hp : 2 ≤ p)
-    (a : ℕ → Profile) (hc : (a 0).corrector = 0) (hB₁ : (a 1).mean = 0)
-    (z : Domain)
+theorem knownForce_eq_term_sum O p (hp : 2 ≤ p)
+    a (hc : (a 0).corrector = 0) (hB₁ : (a 1).mean = 0)
+    z
     (ha : ∀ i, inner ℝ (O.normal z) (KnownPiece.high.jet O p a z i).1 = 0)
     (hb : ∀ i, (KnownPiece.mean.jet O p a z i).2 angleDirection = 0) :
     knownForce O p a z = -(∑ q ∈ knownTermIndices p, q.1.raw O p a q.2.1 q.2.2 z) := by
-  have hu : knownJets O p a z = fun i => ∑ k : KnownPiece, k.jet O p a z i := by
-    funext i
-    rw [sum_knownPiece]
-    exact knownJets_eq_pieces O p hp a hc hB₁ z i
-  rw [sum_knownTerm_raw]
+  rw [(fun O p a z ↦ show (∑ q ∈ knownTermIndices p, q.1.raw O p a q.2.1 q.2.2 z) =
+        linearPart (O.strain z) (slicedJet O.interval (a (p-1)).corrector z) +
+        slowPressure (O.inverseFrame z) (pressureJet (a (p-1)).highPressure z) +
+        (∑ l : KnownPiece, ∑ r : KnownPiece,
+          convolution (p+1) (slowAdvection (O.inverseFrame z))
+            (l.jet O p a z) (r.jet O p a z) p) +
+        convolution (p+1) (fastAdvection (O.normal z))
+          (KnownPiece.mean.jet O p a z) (KnownPiece.high.jet O p a z) (p+1) +
+        convolution (p+1) (fastAdvection (O.normal z))
+          (KnownPiece.mean.jet O p a z) (KnownPiece.corrector.jet O p a z) (p+1) +
+        convolution (p+1) (fastAdvection (O.normal z))
+          (KnownPiece.corrector.jet O p a z) (KnownPiece.high.jet O p a z) (p+1) +
+        convolution (p+1) (fastAdvection (O.normal z))
+          (KnownPiece.corrector.jet O p a z) (KnownPiece.corrector.jet O p a z) (p+1) by
+      simp [knownTermIndices, sum_product, (fun {E : Type} [AddCommMonoid E] (f : KnownTerm → E) ↦ show ∑ k, f k = f .previousLinear + f .previousPressure +
+            (∑ l, ∑ r, f (.slow l r)) +
+            f .fastMeanHigh + f .fastMeanCorrector + f .fastCorrectorHigh + f .fastCorrectorCorrector by
+          rw [(show (univ : Finset KnownTerm) =
+              {.previousLinear, .previousPressure, .slow .high .high, .slow .high .mean,
+               .slow .high .corrector, .slow .mean .high, .slow .mean .mean, .slow .mean .corrector,
+               .slow .corrector .high, .slow .corrector .mean, .slow .corrector .corrector,
+               .fastMeanHigh, .fastMeanCorrector, .fastCorrectorHigh, .fastCorrectorCorrector} by decide)]
+          simp [sum_knownPiece, add_assoc]), KnownTerm.raw, ite_and, convolution])]
   unfold knownForce nonlinearGrade
-  rw [hu, convolution_sum_pieces, convolution_sum_pieces,
+  rw [(show knownJets O p a z = fun i => ∑ k : KnownPiece, k.jet O p a z i by
+      funext i
+      rw [sum_knownPiece]
+      exact knownJets_eq_pieces O p hp a hc hB₁ z i), convolution_sum_pieces, convolution_sum_pieces,
     fast_pieces_reduced _ _ _ _ ha hb]
   abel
 

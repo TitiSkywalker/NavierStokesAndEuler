@@ -62,52 +62,33 @@ omit [CompleteSpace U] [CompleteSpace E] in
 /-- The genuine affine forcing, as a bounded linear function of terminal data. -/
 def affineForcing : U →L[ℝ] C(Icc (0 : ℝ) T,E) :=
   (2 : ℝ) • (multiplier Q₁).comp
-    ((ContinuousLinearMap.const ℝ (Icc (0 : ℝ) T)).comp (T⁻¹ • ContinuousLinearMap.id ℝ U))
+    ((const ℝ (Icc (0 : ℝ) T)).comp (T⁻¹ • ContinuousLinearMap.id ℝ U))
 
-omit [CompleteSpace E] in
-theorem affineTrial_eq_pathLp (Y : U) :
-    affineTrial T hT Q Q₁ Y = pathLp T hT (affineVelocity T Q Q₁ Y) := by
-  apply Lp.ext
-  filter_upwards [initialProductDerivative_ae T hT Q Q₁
-      (constantFieldOperator T hT (T⁻¹ • Y)),constantFieldOperator_ae T hT (T⁻¹ • Y),
-    pathLp_ae T hT (affineVelocity T Q Q₁ Y),ae_restrict_mem measurableSet_Icc]
-      with t hd hc hp hm
-  have hi := initialPrimitive_constantFieldOperator T hT (T⁻¹ • Y) ⟨t,hm⟩
-  change initialRealPrimitive T (constantFieldOperator T hT (T⁻¹ • Y)) t = t • (T⁻¹ • Y) at hi
-  change initialProductDerivative T hT Q Q₁ (constantFieldOperator T hT (T⁻¹ • Y)) t = _
-  rw [hd,hp,hc,hi]
-  simp only [extendPath,projIcc_of_mem hT hm]
-  rfl
-
-variable (hd : ∀ t : Icc (0 : ℝ) T,
+variable (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-  (hd₁ : ∀ t : Icc (0 : ℝ) T,
+  (hd₁ : ∀ t,
     HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
   (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
 
 include hd hd₁ in
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem affineVelocity_hasDerivWithinAt (Y : U) (t : Icc (0 : ℝ) T) :
+theorem affineVelocity_hasDerivWithinAt Y t :
     HasDerivWithinAt (extendPath T hT (affineVelocity T Q Q₁ Y))
       (affineAcceleration T Q₁ Q₂ Y t) (Icc (0 : ℝ) T) t := by
-  have hlin : HasDerivWithinAt (fun s : ℝ => s • (T⁻¹ • Y)) (T⁻¹ • Y)
-      (Icc (0 : ℝ) T) t := by
-    simpa only [id_eq,one_smul] using ((hasDerivAt_id (t : ℝ)).smul_const (T⁻¹ • Y)).hasDerivWithinAt
-  have h := ((hd₁ t).clm_apply hlin).add
-    ((hd t).clm_apply (hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (T⁻¹ • Y)))
-  have he : Q₂ t ((t : ℝ) • (T⁻¹ • Y))+extendPath T hT Q₁ t (T⁻¹ • Y)+
-      (Q₁ t (T⁻¹ • Y)+extendPath T hT Q t 0) = affineAcceleration T Q₁ Q₂ Y t := by
-    simp only [extendPath,projIcc_of_mem hT t.property,map_zero,add_zero]
-    change Q₂ t ((t : ℝ) • (T⁻¹ • Y))+Q₁ t (T⁻¹ • Y)+Q₁ t (T⁻¹ • Y) =
-      Q₂ t ((t : ℝ) • (T⁻¹ • Y))+(2 : ℝ) • Q₁ t (T⁻¹ • Y)
-    module
-  apply (h.congr_deriv he).congr_of_mem _ t.property
+  apply ((((hd₁ t).clm_apply (show HasDerivWithinAt (fun s => s • (T⁻¹ • Y)) (T⁻¹ • Y)
+        (Icc (0 : ℝ) T) t by simpa only [id_eq,one_smul] using ((hasDerivAt_id (t : ℝ)).smul_const (T⁻¹ • Y)).hasDerivWithinAt)).add
+      ((hd t).clm_apply (hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (T⁻¹ • Y)))).congr_deriv (show Q₂ t ((t : ℝ) • (T⁻¹ • Y))+extendPath T hT Q₁ t (T⁻¹ • Y)+
+      (Q₁ t (T⁻¹ • Y)+extendPath T hT Q t 0) = affineAcceleration T Q₁ Q₂ Y t by
+      simp only [extendPath,projIcc_of_mem hT t.property,map_zero,add_zero]
+      change Q₂ t ((t : ℝ) • (T⁻¹ • Y))+Q₁ t (T⁻¹ • Y)+Q₁ t (T⁻¹ • Y) =
+        Q₂ t ((t : ℝ) • (T⁻¹ • Y))+(2 : ℝ) • Q₁ t (T⁻¹ • Y)
+      module)).congr_of_mem _ t.property
   intro s hs
   simp only [Pi.add_apply,extendPath,projIcc_of_mem hT hs]
   rfl
 
 include hd hframe in
-theorem affineAcceleration_add_potential (Y : U) :
+theorem affineAcceleration_add_potential Y :
     pathLp T hT (affineAcceleration T Q₁ Q₂ Y)+
       timeMultiplier T hT H (initialPrimitiveTimeLp T hT (affineTrial T hT Q Q₁ Y)) =
         pathLp T hT (affineForcing T Q₁ Y) := by
@@ -131,21 +112,31 @@ theorem affineAcceleration_add_potential (Y : U) :
 
 include hd hd₁ hframe in
 /-- The exact affine energy pairing, obtained by genuine integration by parts. -/
-theorem affine_energy_pairing (Y : U) (v : zeroTraceDerivatives (U := U) T hT) :
+theorem affine_energy_pairing Y v :
     ⟪energyOperator T hT H (affineTrial T hT Q Q₁ Y),fixedFrameDerivative T hT Q Q₁ v⟫_ℝ =
       -⟪pathLp T hT (affineForcing T Q₁ Y),fixedFramePrimitive T hT Q Q₁ v⟫_ℝ := by
   have hv := fixedFrameDerivative_trace_zero T hT Q Q₁ hd v
-  have hw : ⟪affineTrial T hT Q Q₁ Y,fixedFrameDerivative T hT Q Q₁ v⟫_ℝ =
-      -⟪pathLp T hT (affineAcceleration T Q₁ Q₂ Y),
-        primitiveTimeLp T hT (fixedFrameDerivative T hT Q Q₁ v)⟫_ℝ := by
-    rw [affineTrial_eq_pathLp]
-    exact pathLp_inner_zero_trace T hT _ _
-      (affineVelocity_hasDerivWithinAt T hT Q Q₁ Q₂ hd hd₁ Y) _ hv
-  have he := congrArg (fun w : TimeLp T E =>
+  have he := congrArg (fun w =>
     ⟪w,primitiveTimeLp T hT (fixedFrameDerivative T hT Q Q₁ v)⟫_ℝ)
       (affineAcceleration_add_potential T hT Q Q₁ Q₂ H hd hframe Y)
   rw [inner_add_left] at he
-  rw [energyOperator_inner,initialPrimitiveTimeLp_eq_primitive_of_trace_zero T hT _ hv,hw]
+  rw [energyOperator_inner,initialPrimitiveTimeLp_eq_primitive_of_trace_zero T hT _ hv,(show ⟪affineTrial T hT Q Q₁ Y,fixedFrameDerivative T hT Q Q₁ v⟫_ℝ =
+      -⟪pathLp T hT (affineAcceleration T Q₁ Q₂ Y),
+        primitiveTimeLp T hT (fixedFrameDerivative T hT Q Q₁ v)⟫_ℝ by
+      rw [(fun Y ↦ show affineTrial T hT Q Q₁ Y = pathLp T hT (affineVelocity T Q Q₁ Y) by
+          apply Lp.ext
+          filter_upwards [initialProductDerivative_ae T hT Q Q₁
+              (constantFieldOperator T hT (T⁻¹ • Y)),constantFieldOperator_ae T hT (T⁻¹ • Y),
+            pathLp_ae T hT (affineVelocity T Q Q₁ Y),ae_restrict_mem measurableSet_Icc]
+              with t hd hc hp hm
+          have hi := initialPrimitive_constantFieldOperator T hT (T⁻¹ • Y) ⟨t,hm⟩
+          change initialRealPrimitive T (constantFieldOperator T hT (T⁻¹ • Y)) t = t • (T⁻¹ • Y) at hi
+          change initialProductDerivative T hT Q Q₁ (constantFieldOperator T hT (T⁻¹ • Y)) t = _
+          rw [hd,hp,hc,hi]
+          simp only [extendPath,projIcc_of_mem hT hm]
+          rfl)]
+      exact pathLp_inner_zero_trace T hT _ _
+        (affineVelocity_hasDerivWithinAt T hT Q Q₁ Q₂ hd hd₁ Y) _ hv)]
   change _ = -⟪pathLp T hT (affineForcing T Q₁ Y),
     primitiveTimeLp T hT (fixedFrameDerivative T hT Q Q₁ v)⟫_ℝ
   linarith only [he]
@@ -157,7 +148,7 @@ variable (c : ℝ) (hc : 0 < c) (hQ : ∀ t v, c*‖v‖^2 ≤ ‖Q t v‖^2)
 include hd₁ hframe in
 /-- The stationary affine correction is exactly the forced inverse applied
 to the explicit source `2 Q₁ Y/T`; no new inverse is assumed. -/
-theorem correction_eq_forced (Y : U) :
+theorem correction_eq_forced Y :
     fixedEndpointCorrection T hT Q Q₁ H c hc hQ hd K hK hH hsmall
       (affineTrial T hT Q Q₁) Y =
     fixedFrameSolver T hT Q Q₁ H c hc hQ hd K hK hH hsmall

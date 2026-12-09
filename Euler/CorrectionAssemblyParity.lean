@@ -47,16 +47,16 @@ structure ParityData (A : Data period T) where
 
 /-- Oddness of the actual common L² field forces oddness of every Sobolev realization. -/
 theorem fieldTower_realization_odd (f : FieldTower period T)
-    (hf : ∀ t, -reflection period (f.field t) = f.field t) (q : ℕ) (t : Icc (0 : ℝ) T) :
+    (hf : ∀ t, -reflection period (f.field t) = f.field t) q t :
     oddReflection period q (f.realization q t) = f.realization q t := by
   apply value_injective period
-  rw [value_oddReflection, f.value_eq]
+  simp only [value_oddReflection, f.value_eq]
   exact hf t
 
 /-- Genuine PDE uniqueness makes every finite correction odd from the prescribed input parity. -/
 theorem FiniteFamily.solution_odd (F : FiniteFamily period hT A)
     (C : ComparisonData period hT A) (P : ParityData period A)
-    (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    q hq t :
     oddReflection period (q+1) (F.solution q hq t) = F.solution q hq t := by
   apply inviscid_correction_odd period hq T hT.le (A.atOrder period q)
     (C.stabilityBudget period q) P.metric P.linear P.quadratic
@@ -71,26 +71,23 @@ theorem FiniteFamily.solution_odd (F : FiniteFamily period hT A)
 
 /-- The actual assembled continuous L² correction is odd. -/
 theorem FiniteFamily.commonPath_odd (F : FiniteFamily period hT A)
-    (C : ComparisonData period hT A) (P : ParityData period A) (t : Icc (0 : ℝ) T) :
+    (C : ComparisonData period hT A) (P : ParityData period A) t :
     -reflection period (F.commonPath period t) = F.commonPath period t := by
   have h := congrArg (value period (q := 7)) (F.solution_odd period C P 6 le_rfl t)
-  rw [value_oddReflection] at h
+  simp only [value_oddReflection] at h
   exact h
 
 /-- A continuous representative of an actual odd L² field is pointwise odd. -/
-theorem continuous_representative_odd (u : LiftL2 period) (g : LiftDomain period → Vector3)
+theorem continuous_representative_odd u g
     (hu : -reflection period u = u) (hg : Continuous g)
     (hrep : (u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g) :
     ∀ x, g (-x) = -g x := by
-  have hr : reflection period u = -u := by
-    simpa only [neg_neg] using congrArg Neg.neg hu
-  have ha : (fun x => g (-x)) =ᵐ[liftMeasure period] fun x => -g x := by
-    filter_upwards [reflection_ae period u,
-      (measurePreserving_reflection period).quasiMeasurePreserving.ae hrep,
-      hrep, Lp.coeFn_neg u] with x h1 h2 h3 h4
-    rw [hr] at h1
-    rw [← h2, ← h3, ← h1, h4]
-    rfl
-  exact congrFun (MeasureTheory.Measure.eq_of_ae_eq ha (hg.comp continuous_neg) hg.neg)
+  exact congrFun (Measure.eq_of_ae_eq (show (fun x => g (-x)) =ᵐ[liftMeasure period] fun x => -g x by
+      filter_upwards [reflection_ae period u,
+        (measurePreserving_reflection period).quasiMeasurePreserving.ae hrep,
+        hrep, Lp.coeFn_neg u] with x h1 h2 h3 h4
+      rw [(show reflection period u = -u by simpa [neg_neg] using congrArg Neg.neg hu)] at h1
+      rw [← h2, ← h3, ← h1, h4]
+      rfl) (hg.comp continuous_neg) hg.neg)
 
 end EulerCorrectionAssembly

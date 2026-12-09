@@ -43,9 +43,9 @@ local instance instNormedSpaceRealSpace_PacketCoordinateSobolev : NormedSpace �
 
 variable {P : ℝ} [Fact (0 < P)]
 
-theorem coefficient_value_ae {T : ℝ} {a : Domain → Space →L[ℝ] Space}
-    (A : MatrixCoefficient T a) (q : ℕ) (t : Icc (0 : ℝ) T)
-    (u : SobolevSpace P q) (f : LiftDomain P → Space)
+theorem coefficient_value_ae {T} {a}
+    (A : MatrixCoefficient T a) q t
+    u (f : LiftDomain P → Space)
     (hu : (value P u : LiftDomain P → Space) =ᵐ[liftMeasure P] f) :
     (value P (coefficientSobolevOperator P ((A.toCoefficientTower P).jet q t) u) :
       LiftDomain P → Space) =ᵐ[liftMeasure P] fun x => A.path t x.1 (f x) := by
@@ -54,26 +54,6 @@ theorem coefficient_value_ae {T : ℝ} {a : Domain → Space →L[ℝ] Space}
     (value P u),hu] with x hA hf
   exact hA.trans (congrArg (A.path t x.1) hf)
 
-theorem transport_value_ae {T : ℝ} {z : VectorField}
-    (Z : Field P T z) (κ : ℝ) (m : Space) (hκ : |κ| ≤ 1) (hm : ‖m‖ ≤ 1)
-    (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
-    (value P (transportBilinear P hq (velocityComponents κ m)
-      (velocityComponents_norm κ m hκ hm)
-      (Z.toFieldTower.realization (q+1) t) (Z.toFieldTower.realization (q+1) t)) :
-        LiftDomain P → Space) =ᵐ[liftMeasure P] fun x =>
-      fieldFDeriv P (pointField P Z.path Z.orbit t) x
-        (transportDirection κ m (pointField P Z.path Z.orbit t x)) := by
-  have h := transportBilinear_ae P hq (velocityComponents κ m)
-    (velocityComponents_norm κ m hκ hm) _ _ _ _
-    (Z.toFieldTower_value_ae (q+1) t) (Z.toFieldTower_value_ae (q+1) t)
-    (pointField_smooth P Z.path Z.orbit t)
-  filter_upwards [h] with x hx
-  rw [hx,← velocityComponents_direction κ m]
-  change (∑ i : Fin 4, velocityComponents κ m i (pointField P Z.path Z.orbit t x) •
-      fieldFDeriv P (pointField P Z.path Z.orbit t) x (standardDirection i)) = _
-  rw [map_sum]
-  simp only [map_smul]
-
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : Data U)
 
@@ -81,15 +61,15 @@ def normalizedResidual (k : ℝ) (W : VectorField) (p : ScalarField) (z : Domain
   k • rawInverse D z (slicedMomentumResidual (Icc (0 : ℝ) D.T) k⁻¹
     (rawInverse D z) (D.strain z) (D.normalField z) W p z)
 
-theorem nonlinearity_value_ae (κ : ℝ) (hκ : |κ| ≤ 1)
-    {z r : VectorField} (Z : Field P D.T z) (R : Field P D.T r)
-    (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) D.T) :
+theorem nonlinearity_value_ae κ hκ
+    {z r} (Z : Field P D.T z) (R : Field P D.T r)
+    q hq t :
     (value P (nonlinearity P ((correctionDataOfFields D P κ hκ Z R).atOrder P q) hq t
       (Z.toFieldTower.realization (q+1) t)) : LiftDomain P → Space) =ᵐ[liftMeasure P]
       fun x => (linearCoefficient D).path t x.1 (pointField P Z.path Z.orbit t x) +
         fieldFDeriv P (pointField P Z.path Z.orbit t) x
           (transportDirection κ D.m₀ (pointField P Z.path Z.orbit t x)) +
-        ∑ i : Fin 3, (pointField P Z.path Z.orbit t x) i •
+        ∑ i, (pointField P Z.path Z.orbit t x) i •
           (quadraticCoefficient D κ i).path t x.1 (pointField P Z.path Z.orbit t x) := by
   let u := Z.toFieldTower.realization (q+1) t
   let a := coefficientSobolevOperator P ((linearTower D P).jet q t) (truncateOperator P q u)
@@ -100,7 +80,23 @@ theorem nonlinearity_value_ae (κ : ℝ) (hκ : |κ| ≤ 1)
   have ha := coefficient_value_ae (linearCoefficient D) q t (truncateOperator P q u)
     (pointField P Z.path Z.orbit t) (by
       simpa only [value_truncateOperator] using Z.toFieldTower_value_ae (q+1) t)
-  have hb := transport_value_ae Z κ D.m₀ hκ D.m₀_unit.le q hq t
+  have hb := (fun {T : ℝ} {z : VectorField}
+      (Z : Field P T z) κ m hκ hm
+      q hq t ↦ show (value P (transportBilinear P hq (velocityComponents κ m)
+        (velocityComponents_norm κ m hκ hm)
+        (Z.toFieldTower.realization (q+1) t) (Z.toFieldTower.realization (q+1) t)) :
+          LiftDomain P → Space) =ᵐ[liftMeasure P] fun x =>
+        fieldFDeriv P (pointField P Z.path Z.orbit t) x
+          (transportDirection κ m (pointField P Z.path Z.orbit t x)) by
+      filter_upwards [(transportBilinear_ae P hq (velocityComponents κ m)
+          (velocityComponents_norm κ m hκ hm) _ _ _ _
+          (Z.toFieldTower_value_ae (q+1) t) (Z.toFieldTower_value_ae (q+1) t)
+          (pointField_smooth P Z.path Z.orbit t))] with x hx
+      rw [hx,← velocityComponents_direction κ m]
+      change (∑ i, velocityComponents κ m i (pointField P Z.path Z.orbit t x) •
+          fieldFDeriv P (pointField P Z.path Z.orbit t) x (standardDirection i)) = _
+      rw [map_sum]
+      simp only [map_smul]) Z κ D.m₀ hκ D.m₀_unit.le q hq t
   have hc := algebraicBilinear_ae P hq (fun i => (quadraticTower D P κ i).coefficient t)
     (fun i => (quadraticTower D P κ i).jet q t) u u _ _
     (Z.toFieldTower_value_ae (q+1) t) (Z.toFieldTower_value_ae (q+1) t)
@@ -130,7 +126,7 @@ def coordinateData : EulerAllOrderCorrectionData.Data P D.T :=
   correctionDataOfFields D P k⁻¹ hκ (coordinateField D G k) R
 
 include hk hW in
-theorem sobolev_residual_identity (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) D.T) :
+theorem sobolev_residual_identity q hq t :
     R.toFieldTower.realization q t =
       (coordinateTimeField D G Gt k).toFieldTower.realization q t +
         nonlinearity P ((coordinateData D k hκ G p R).atOrder P q) hq t
@@ -170,16 +166,14 @@ theorem sobolev_residual_identity (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) D.
   rw [Z.raw_fderiv t x.1 θ,(linearCoefficient D).raw_eq t x.1 θ,
     (metricCoefficient D).raw_eq t x.1 θ,Pa.raw_eq t x.1 θ] at he
   simp only [Z.raw_eq t x.1 θ] at he
-  have hquad (i : Fin 3) : rawQuadratic D k⁻¹ i (t,(x.1,θ)) =
-      (quadraticCoefficient D k⁻¹ i).path t x.1 :=
-    (quadraticCoefficient D k⁻¹ i).raw_eq t x.1 θ
-  simp only [hquad,hθ] at he
+  simp only [(fun i ↦ ((quadraticCoefficient D k⁻¹ i).raw_eq t x.1 θ : rawQuadratic D k⁻¹ i (t,(x.1,θ)) =
+      (quadraticCoefficient D k⁻¹ i).path t x.1)),hθ] at he
   simpa only [transportDirection,add_assoc] using he
 
 include hk hW in
 /-- The approximation's actual all-order derivative is its literal
 residual minus the full nonlinearity and its own actual pressure. -/
-theorem approximation_hasDerivWithinAt (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) D.T) :
+theorem approximation_hasDerivWithinAt q hq t :
     HasDerivWithinAt
       (extendPath D.T D.T_pos.le ((coordinateData D k hκ G p R).approximation.realization q))
       ((coordinateData D k hκ G p R).residual.realization q t -
@@ -187,19 +181,18 @@ theorem approximation_hasDerivWithinAt (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : �
           ((coordinateData D k hκ G p R).approximation.realization (q+1) t) -
         coefficientSobolevOperator P ((coordinateData D k hκ G p R).metric.jet q t)
           (Pa.toFieldTower.realization q t)) (Icc (0 : ℝ) D.T) t := by
-  have hd := (coordinateField D G k).toFieldTower_hasDerivWithinAt
-    (coordinateTimeField D G Gt k) D.T_pos.le (coordinateField_time D G Gt k hW) q t
-  apply hd.congr_deriv
+  apply ((coordinateField D G k).toFieldTower_hasDerivWithinAt
+      (coordinateTimeField D G Gt k) D.T_pos.le (coordinateField_time D G Gt k hW) q t).congr_deriv
   change (coordinateTimeField D G Gt k).toFieldTower.realization q t =
     R.toFieldTower.realization q t -
       nonlinearity P ((coordinateData D k hκ G p R).atOrder P q) hq t
         ((coordinateField D G k).toFieldTower.realization (q+1) t) -
       coefficientSobolevOperator P ((metricTower D P).jet q t) (Pa.toFieldTower.realization q t)
-  rw [sobolev_residual_identity D k hk hκ G Gt hW p R Pa q hq t]
+  simp only [sobolev_residual_identity D k hk hκ G Gt hW p R Pa q hq t]
   abel
 
 include hk hW in
-theorem approximation_hasDerivAt (q : ℕ) (hq : 6 ≤ q) (t : ℝ) (ht : t ∈ Ioo 0 D.T) :
+theorem approximation_hasDerivAt q hq t (ht : t ∈ Ioo 0 D.T) :
     HasDerivAt
       (extendPath D.T D.T_pos.le ((coordinateData D k hκ G p R).approximation.realization q))
       ((coordinateData D k hκ G p R).residual.realization q ⟨t,ht.1.le,ht.2.le⟩ -

@@ -25,6 +25,7 @@ public import Init.SimpLemmas
 public import Init.Tactics
 public import Std.Data.DTreeMap.Internal.Balancing
 public import NavierStokes.LeadingStress
+open Real
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ open ProfileHistories
 noncomputable def stress {D : RadialDomain} (P : Profiles D) (h : ℝ) (p : Point) : ℝ × ℝ :=
   (LeadingStress.theta P h p, LeadingStress.axial P h p)
 
-theorem stress_eq {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Point}
+theorem stress_eq {D} (P : Profiles D) h {p}
     (hX : 0 < p.1) (hf : P.f p ≠ 0) :
     stress P h p = P.f p •
       (ReferenceBounds.p1 P h p - ActivationContinuation.shearA P p,
@@ -66,7 +67,7 @@ theorem stress_eq {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Point}
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
-theorem stress_contDiffAt {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Point}
+theorem stress_contDiffAt {D} (P : Profiles D) h {p}
     (hp : p ∈ D.carrier) (hX : 0 < p.1) (hf : P.f p ≠ 0)
     (hL : NaturalAxisData.L h p.2 ≠ 0) : ContDiffAt ℝ ∞ (stress P h) p :=
   (LeadingStress.theta_smoothAt P h hp hX.ne' hf hL).prodMk
@@ -75,23 +76,21 @@ theorem stress_contDiffAt {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Poi
 noncomputable def stressDomain {D : RadialDomain} (P : Profiles D) (h : ℝ) : Set Point :=
   {p | p ∈ D.carrier ∧ 0 < p.1 ∧ P.f p ≠ 0 ∧ NaturalAxisData.L h p.2 ≠ 0}
 
-theorem stressDomain_open {D : RadialDomain} (P : Profiles D) (h : ℝ) :
+theorem stressDomain_open {D} (P : Profiles D) h :
     IsOpen (stressDomain P h) := by
-  apply isOpen_iff_mem_nhds.mpr
+  apply isOpen_iff_mem_nhds.2
   intro p hp
-  have hpf := (P.f_smooth.contDiffAt (D.isOpen.mem_nhds hp.1)).continuousAt
-  have hL : Continuous (fun q : Point => NaturalAxisData.L h q.2) := by
-    unfold NaturalAxisData.L
-    fun_prop
   filter_upwards [D.isOpen.mem_nhds hp.1, continuousAt_fst.eventually (Ioi_mem_nhds hp.2.1),
-    hpf.eventually_ne hp.2.2.1, (hL.continuousAt).eventually_ne hp.2.2.2] with q hq hx hf hl
+    ((P.f_smooth.contDiffAt (D.isOpen.mem_nhds hp.1)).continuousAt).eventually_ne hp.2.2.1, ((show Continuous (fun q => NaturalAxisData.L h q.2) by
+        unfold NaturalAxisData.L
+        fun_prop).continuousAt).eventually_ne hp.2.2.2] with q hq hx hf hl
   exact ⟨hq, hx, hf, hl⟩
 
-theorem stress_smooth {D : RadialDomain} (P : Profiles D) (h : ℝ) :
+theorem stress_smooth {D} (P : Profiles D) h :
     ContDiffOn ℝ ∞ (stress P h) (stressDomain P h) :=
   fun _ hp => (stress_contDiffAt P h hp.1 hp.2.1 hp.2.2.1 hp.2.2.2).contDiffWithinAt
 
-noncomputable def logPoint (p : ℝ × ℝ) : Point := (Real.exp p.2, p.1)
+noncomputable def logPoint (p : ℝ × ℝ) : Point := (exp p.2, p.1)
 
 theorem logPoint_smooth : ContDiff ℝ ∞ logPoint := contDiff_snd.exp.prodMk contDiff_fst
 
@@ -101,53 +100,46 @@ noncomputable def logStress {D : RadialDomain} (P : Profiles D) (h : ℝ) : (ℝ
 noncomputable def logStressDomain {D : RadialDomain} (P : Profiles D) (h : ℝ) : Set (ℝ × ℝ) :=
   logPoint ⁻¹' stressDomain P h
 
-theorem logStressDomain_open {D : RadialDomain} (P : Profiles D) (h : ℝ) :
+theorem logStressDomain_open {D} (P : Profiles D) h :
     IsOpen (logStressDomain P h) := (stressDomain_open P h).preimage logPoint_smooth.continuous
 
-theorem logStress_smooth {D : RadialDomain} (P : Profiles D) (h : ℝ) :
+theorem logStress_smooth {D} (P : Profiles D) h :
     ContDiffOn ℝ ∞ (logStress P h) (logStressDomain P h) :=
   (stress_smooth P h).comp logPoint_smooth.contDiffOn (fun _ hp => hp)
 
-theorem stress_eq_of_coordinates {D D' : RadialDomain} (P : Profiles D) (Q : Profiles D')
-    (h : ℝ) {p : Point} (hX : 0 < p.1) (hQ : Q.f p ≠ 0) (hf : P.f p = Q.f p)
+theorem stress_eq_of_coordinates {D D'} (P : Profiles D) (Q : Profiles D')
+    h {p} (hX : 0 < p.1) (hQ : Q.f p ≠ 0) (hf : P.f p = Q.f p)
     (ha : ActivationContinuation.shearA P p = ActivationContinuation.shearA Q p)
     (hb : ActivationContinuation.shearB P p = ActivationContinuation.shearB Q p)
     (hp1 : ReferenceBounds.p1 P h p = ReferenceBounds.p1 Q h p)
     (hp2 : ReferenceBounds.p2 P h p = ReferenceBounds.p2 Q h p) :
-    stress P h p = stress Q h p := by
-  rw [stress_eq P h hX (hf ▸ hQ), stress_eq Q h hX hQ, hf, ha, hb, hp1, hp2]
+    stress P h p = stress Q h p := by grind [stress_eq P h hX (hf ▸ hQ), stress_eq Q h hX hQ, stress_eq]
 
 section Modulation
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
-theorem stress_outside {p : Point} (hX : 0 < p.1) (hη : p.2 ∈ Icc (-1 : ℝ) 1)
+theorem stress_outside {p} (hX : 0 < p.1) (hη : p.2 ∈ Icc (-1 : ℝ) 1)
     (hout : p.1 < d.modulation.left ∨ (ModulatedProfileAssembly.repairPatch W).right < p.1) :
     stress v.profiles F.data.h p = stress W.profiles F.data.h p := by
-  have hnot : p.1 ∉ Ioo d.modulation.left (ModulatedProfileAssembly.repairPatch W).right := by
-    intro hp
-    rcases hout with hl | hr
-    · linarith [hp.1]
-    · linarith [hp.2]
-  have hf := (v.fields_outside hnot).1
+  have hA : p.1 ∉ Ioo d.modulation.left (ModulatedProfileAssembly.repairPatch W).right := by grind
+  have hf := (v.fields_outside hA).1
   have hW := (NominalConeAssembly.Witness.f_positive W hX hη).ne'
-  have hv := hf ▸ hW
-  have hst := v.stocks_outside hX (d.parameters_contains hη) hnot hW
+  have hst := v.stocks_outside hX (d.parameters_contains hη) hA hW
   have hsh := v.shears_outside hout
   have hvs := NominalConeAssembly.modulated_shears_eq v.profiles
-    (d.domain_nonnegative hX.le (d.parameters_contains hη)) hX hv
+    (d.domain_nonnegative hX.le (d.parameters_contains hη)) hX (hf ▸ hW)
   have hws := NominalConeAssembly.modulated_shears_eq W.profiles (W.domain_contains hX.le hη) hX hW
   apply stress_eq_of_coordinates v.profiles W.profiles F.data.h hX hW hf
   · exact hvs.1.symm.trans (hsh.1.trans hws.1)
   · exact hvs.2.symm.trans (hsh.2.trans hws.2)
   · exact hst.1
-  · rw [NominalConeAssembly.p2_eq_stock, NominalConeAssembly.p2_eq_stock]
-    exact hst.2
+  · grind [NominalConeAssembly.p2_eq_stock]
 
-theorem logStress_mem {p : ℝ × ℝ} (hη : p.1 ∈ Icc (-1 : ℝ) 1) :
+theorem logStress_mem {p} (hη : p.1 ∈ Icc (-1 : ℝ) 1) :
     p ∈ logStressDomain v.profiles F.data.h := by
-  have hx : 0 < (logPoint p).1 := Real.exp_pos _
+  have hx : 0 < (logPoint p).1 := exp_pos _
   exact ⟨d.domain_nonnegative hx.le (d.parameters_contains hη), hx,
     (v.positive_f hx hη).ne', (NaturalAxisData.L_pos W.axis.small hη).ne'⟩
 
@@ -161,7 +153,7 @@ variable (N : ReferencePath.Input) {T delta : ℝ} (hT : 0 < T) (hd : 0 < delta)
     (hdlim : 2 * delta < ReferencePath.rampLimit) (kappa h : ℝ)
     (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0)
 
-theorem activation_shears (y : ℝ) {eta : ℝ} (hη : eta ∈ ReferencePath.parameterInterval) :
+theorem activation_shears y {eta} (hη : eta ∈ ReferencePath.parameterInterval) :
     let P := FromReference.histories N hT hd hdlim kappa P0 hP0
     ActivationContinuation.shearA P (radius N.endpoint y, eta) =
       actualP1 T kappa (FromReference.refLog N delta) (y, eta) ∧
@@ -170,61 +162,49 @@ theorem activation_shears (y : ℝ) {eta : ℝ} (hη : eta ∈ ReferencePath.par
         (FromReference.refAxial N delta) (y, eta) := by
   let P := FromReference.histories N hT hd hdlim kappa P0 hP0
   have hp := FromReference.log_radius_mem N y hη
-  have hx : 0 < radius N.endpoint y := mul_pos N.endpoint_pos (Real.exp_pos _)
-  have hfp : P.f (radius N.endpoint y, eta) ≠ 0 :=
-    (FromReference.f_pos N T kappa delta hp hx.le).ne'
-  have hchart : HasDerivAt (radius N.endpoint) (radius N.endpoint y) y :=
+  have hA : HasDerivAt (radius N.endpoint) (radius N.endpoint y) y :=
     (Real.hasDerivAt_exp y).const_mul N.endpoint
-  have hdf := (radialPartial_hasDerivAt N.radialDomain P.f_smooth hp).comp y hchart
-  have hdu := (radialPartial_hasDerivAt N.radialDomain P.U_smooth hp).comp y hchart
+  have hdf := (radialPartial_hasDerivAt N.radialDomain P.f_smooth hp).comp y hA
+  have hdu := (radialPartial_hasDerivAt N.radialDomain P.U_smooth hp).comp y hA
   have hfe : (fun s => P.f (radius N.endpoint s, eta)) =
       fun s => activatedAngular T kappa (FromReference.refLog N delta) (s, eta) := by
     funext s
     exact FromReference.f_logPullback N hT hd hdlim kappa s hη
-  have hue : (fun s => P.U (radius N.endpoint s, eta)) =
-      fun s => controlled T kappa (FromReference.refAxial N delta) (s, eta) := by
-    funext s
-    exact FromReference.U_logPullback N hT hd hdlim kappa s hη
-  have hlog := hdf.log hfp
-  dsimp only [Function.comp_def] at hlog hdu
-  have hfv := congrFun hfe y
-  have hle : (fun s => Real.log (P.f (radius N.endpoint s, eta))) =
-      fun s => Real.log (activatedAngular T kappa (FromReference.refLog N delta) (s, eta)) := by
-    funext s
-    rw [congrFun hfe s]
-  have hEL : P.E (radius N.endpoint y, eta) =
-      velocity N.endpoint (activatedAngular T kappa (FromReference.refLog N delta)) (y, eta) := by
-    unfold Profiles.E velocity
-    rw [hfv]
+  have hB := hdf.log ((FromReference.f_pos N T kappa delta hp (mul_pos N.endpoint_pos (exp_pos _) : 0 < radius N.endpoint y).le).ne' : P.f (radius N.endpoint y, eta) ≠ 0)
+  dsimp [comp_def] at hB hdu
   constructor
   · change -2 * radius N.endpoint y * radialPartial P.f (radius N.endpoint y, eta) /
       P.f (radius N.endpoint y, eta) = _
     unfold actualP1
-    rw [← hle, hlog.deriv]
+    rw [← (show (fun s => log (P.f (radius N.endpoint s, eta))) =
+      fun s => log (activatedAngular T kappa (FromReference.refLog N delta) (s, eta)) by
+        funext s
+        rw [congrFun hfe s]), hB.deriv]
     ring
   · change -2 * radius N.endpoint y * radialPartial P.U (radius N.endpoint y, eta) /
       P.E (radius N.endpoint y, eta) = _
     unfold actualP2
-    rw [← hue, hdu.deriv, hEL]
+    rw [← (show (fun s => P.U (radius N.endpoint s, eta)) =
+      fun s => controlled T kappa (FromReference.refAxial N delta) (s, eta) by
+        funext s
+        exact FromReference.U_logPullback N hT hd hdlim kappa s hη), hdu.deriv, (show P.E (radius N.endpoint y, eta) =
+      velocity N.endpoint (activatedAngular T kappa (FromReference.refLog N delta)) (y, eta) by
+        unfold Profiles.E velocity
+        rw [(congrFun hfe y)])]
     ring
 
-theorem activation_stress (y : ℝ) {eta : ℝ} (hη : eta ∈ ReferencePath.parameterInterval) :
+theorem activation_stress y {eta} (hη : eta ∈ ReferencePath.parameterInterval) :
     let P := FromReference.histories N hT hd hdlim kappa P0 hP0
     stress P h (radius N.endpoint y, eta) =
       ActivationCone.activatedStress h N.endpoint
         (ActivationStocks.FromReference.initial N hd hdlim P0 hP0)
         (FromReference.refLog N delta) (FromReference.refAxial N delta) T kappa (y, eta) := by
   let P := FromReference.histories N hT hd hdlim kappa P0 hP0
-  have hp := FromReference.log_radius_mem N y hη
-  have hx : 0 < radius N.endpoint y := mul_pos N.endpoint_pos (Real.exp_pos _)
-  have hfp : P.f (radius N.endpoint y, eta) ≠ 0 :=
-    (FromReference.f_pos N T kappa delta hp hx.le).ne'
+  have hx : 0 < radius N.endpoint y := mul_pos N.endpoint_pos (exp_pos _)
   have hs := activation_shears N hT hd hdlim kappa P0 hP0 y hη
-  have hq := ActivationStocks.FromReference.actual_stockOne_logView N hT hd hdlim kappa h P0 hP0 y hη
-  have hn := ActivationStocks.FromReference.actual_stockTwo_logView N hT hd hdlim kappa h P0 hP0 y hη
   change stress P h _ = _
-  rw [stress_eq P h hx hfp, hs.1, hs.2, NominalConeAssembly.p1_eq_stock,
-    NominalConeAssembly.p2_eq_stock, hq, hn]
+  rw [stress_eq P h hx ((FromReference.f_pos N T kappa delta (FromReference.log_radius_mem N y hη) hx.le).ne' : P.f (radius N.endpoint y, eta) ≠ 0), hs.1, hs.2, NominalConeAssembly.p1_eq_stock,
+    NominalConeAssembly.p2_eq_stock, (ActivationStocks.FromReference.actual_stockOne_logView N hT hd hdlim kappa h P0 hP0 y hη), (ActivationStocks.FromReference.actual_stockTwo_logView N hT hd hdlim kappa h P0 hP0 y hη)]
   have hf : P.f (radius N.endpoint y, eta) =
       activatedAngular T kappa (FromReference.refLog N delta) (y, eta) :=
     FromReference.f_logPullback N hT hd hdlim kappa y hη
@@ -252,66 +232,53 @@ noncomputable def activationStress : Point → ℝ × ℝ :=
     (FromReference.refAxial W.axis.referenceInput W.controls.referenceWidth)
     W.controls.activationTime W.controls.kappa
 
-theorem nominal_activation_stress {y eta : ℝ} (hy : y ≤ W.controls.referenceWidth)
+theorem nominal_activation_stress {y eta} (hy : y ≤ W.controls.referenceWidth)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     stress W.profiles F.data.h (NominalConeAssembly.chart (NominalConeAssembly.activeLeft W) (y, eta)) =
       activationStress W (y, eta) := by
   let p := NominalConeAssembly.chart (NominalConeAssembly.activeLeft W) (y, eta)
   have hηJ := NaturalAxisCoefficients.original_interval_interior hη
   have hx : 0 < p.1 := NominalConeAssembly.chart_positive (NominalConeAssembly.activeLeft_pos W) _
-  have hR : p.1 ≤ (4 / W.axis.scale) * Real.exp W.controls.referenceWidth :=
-    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hy) (NominalConeAssembly.activeLeft_pos W).le
+  have hR : p.1 ≤ (4 / W.axis.scale) * exp W.controls.referenceWidth :=
+    mul_le_mul_of_nonneg_left (exp_le_exp.2 hy) (NominalConeAssembly.activeLeft_pos W).le
   have hXi : p.1 ≤ NominalProfile.Xi := hR.trans W.controls.activation_collar_le_Xi
-  have hseed := NominalConeAssembly.Witness.seed_coordinates W hx hXi hη
-  have hseedf : W.controls.seedProfiles.f p ≠ 0 := (W.controls.seedF_positive (p := p) hηJ hx.le).ne'
-  have hfirst : stress W.profiles F.data.h p = stress W.controls.seedProfiles F.data.h p :=
-    stress_eq_of_coordinates W.profiles W.controls.seedProfiles F.data.h hx hseedf
-      (W.seed_agreement hx.le hXi).1 hseed.1 hseed.2.1 hseed.2.2.1 hseed.2.2.2
+  have hA := NominalConeAssembly.Witness.seed_coordinates W hx hXi hη
   have hp : p ∈ W.axis.referenceInput.radialDomain.carrier :=
     ⟨lt_of_lt_of_le (by norm_num) (mul_nonneg W.axis.scale_pos.le hx.le), hηJ⟩
   have hAf : (activationProfiles W).f p ≠ 0 :=
     (FromReference.f_pos W.axis.referenceInput W.controls.activationTime W.controls.kappa
       W.controls.referenceWidth hp hx.le).ne'
   have he := NominalConeAssembly.coordinates_of_prefix W.controls.seedProfiles (activationProfiles W)
-    F.data.h ReferencePath.parameterInterval_open (R := (4 / W.axis.scale) * Real.exp W.controls.referenceWidth)
+    F.data.h ReferencePath.parameterInterval_open (R := (4 / W.axis.scale) * exp W.controls.referenceWidth)
     rfl (fun q hq hqr => (W.controls.seed_activation hq hqr).1)
       (fun q hq hqr => (W.controls.seed_activation hq hqr).2) hp hp hx hR hηJ hAf
-  have hsecond : stress W.controls.seedProfiles F.data.h p = stress (activationProfiles W) F.data.h p :=
-    stress_eq_of_coordinates W.controls.seedProfiles (activationProfiles W) F.data.h hx hAf
-      (W.controls.seed_activation (p := p) hηJ hR).1 he.1 he.2.1 he.2.2.1 he.2.2.2
-  exact hfirst.trans (hsecond.trans (activation_stress W.axis.referenceInput
+  exact (stress_eq_of_coordinates W.profiles W.controls.seedProfiles F.data.h hx ((W.controls.seedF_positive (p := p) hηJ hx.le).ne' : W.controls.seedProfiles.f p ≠ 0)
+      (W.seed_agreement hx.le hXi).1 hA.1 hA.2.1 hA.2.2.1 hA.2.2.2 : stress W.profiles F.data.h p = stress W.controls.seedProfiles F.data.h p).trans ((stress_eq_of_coordinates W.controls.seedProfiles (activationProfiles W) F.data.h hx hAf
+      (W.controls.seed_activation (p := p) hηJ hR).1 he.1 he.2.1 he.2.2.1 he.2.2.2 : stress W.controls.seedProfiles F.data.h p = stress (activationProfiles W) F.data.h p).trans (activation_stress W.axis.referenceInput
     W.controls.activationTime_pos W.controls.referenceWidth_pos W.controls.referenceWidth_small
     W.controls.kappa F.data.h F.axisDatum F.axisDatum_contDiff y hηJ))
 
 variable {W} {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
 noncomputable def innerWidth (_v : ModulatedProfileAssembly.Witness d) : ℝ :=
-  min W.controls.referenceWidth (Real.log (d.modulation.left / NominalConeAssembly.activeLeft W))
+  min W.controls.referenceWidth (log (d.modulation.left / NominalConeAssembly.activeLeft W))
 
-theorem innerWidth_pos : 0 < innerWidth v := by
-  have ha := NominalConeAssembly.activeLeft_pos W
-  have hl : 1 < d.modulation.left / NominalConeAssembly.activeLeft W :=
-    (one_lt_div ha).mpr d.after_initial
-  exact lt_min W.controls.referenceWidth_pos (Real.log_pos hl)
+theorem innerWidth_pos : 0 < innerWidth v := lt_min W.controls.referenceWidth_pos (log_pos ((one_lt_div (NominalConeAssembly.activeLeft_pos W)).2 d.after_initial : 1 < d.modulation.left / NominalConeAssembly.activeLeft W))
 
-theorem inner_chart_before {x : ℝ} (hx : x < innerWidth v) :
-    NominalConeAssembly.activeLeft W * Real.exp x < d.modulation.left := by
-  have hlog := hx.trans_le (min_le_right _ _)
-  have hlp := (NominalConeAssembly.activeLeft_pos W).trans d.after_initial
-  have he := Real.exp_lt_exp.mpr hlog
-  rw [Real.exp_log (div_pos hlp (NominalConeAssembly.activeLeft_pos W))] at he
-  exact (by simpa only [mul_comm] using (lt_div_iff₀ (NominalConeAssembly.activeLeft_pos W)).mp he)
+theorem inner_chart_before {x} (hx : x < innerWidth v) :
+    NominalConeAssembly.activeLeft W * exp x < d.modulation.left := by
+  have he := exp_lt_exp.2 (hx.trans_le (min_le_right _ _))
+  rw [exp_log (div_pos ((NominalConeAssembly.activeLeft_pos W).trans d.after_initial) (NominalConeAssembly.activeLeft_pos W))] at he
+  exact (by simpa [mul_comm] using (lt_div_iff₀ (NominalConeAssembly.activeLeft_pos W)).1 he)
 
-theorem modulated_activation_stress {x eta : ℝ} (hx : x < innerWidth v)
+theorem modulated_activation_stress {x eta} (hx : x < innerWidth v)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
-    ActiveAnnulusWeight.leftChart (Real.log (NominalConeAssembly.activeLeft W))
+    ActiveAnnulusWeight.leftChart (log (NominalConeAssembly.activeLeft W))
       (logStress v.profiles F.data.h) (eta, x) = activationStress W (x, eta) := by
-  have hxR : x ≤ W.controls.referenceWidth := hx.le.trans (min_le_left _ _)
-  have hp := inner_chart_before v hx
-  dsimp only [ActiveAnnulusWeight.leftChart, logStress, logPoint, Function.comp_apply]
-  rw [Real.exp_add, Real.exp_log (NominalConeAssembly.activeLeft_pos W)]
-  exact (stress_outside v (mul_pos (NominalConeAssembly.activeLeft_pos W) (Real.exp_pos _)) hη
-    (Or.inl hp)).trans (nominal_activation_stress W hxR hη)
+  dsimp [ActiveAnnulusWeight.leftChart, logStress, logPoint, comp_apply]
+  rw [exp_add, exp_log (NominalConeAssembly.activeLeft_pos W)]
+  exact (stress_outside v (mul_pos (NominalConeAssembly.activeLeft_pos W) (exp_pos _)) hη
+    (Or.inl (inner_chart_before v hx))).trans (nominal_activation_stress W (hx.le.trans (min_le_left _ _) : x ≤ W.controls.referenceWidth) hη)
 
 end InnerCollar
 
@@ -319,113 +286,96 @@ section OuterCollar
 
 variable {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
 
-noncomputable def leftEdge : ℝ := Real.log (NominalConeAssembly.activeLeft W)
-noncomputable def rightEdge : ℝ := Real.log (NominalConeAssembly.activeRight W)
-
-theorem rightEdge_eq : rightEdge W = Real.log W.controls.radius + OutgoingTail.tailEnd F.data := by
-  unfold rightEdge NominalConeAssembly.activeRight
-  rw [Real.log_mul W.controls.radius_pos.ne' (Real.exp_pos _).ne', Real.log_exp]
+noncomputable def leftEdge : ℝ := log (NominalConeAssembly.activeLeft W)
+noncomputable def rightEdge : ℝ := log (NominalConeAssembly.activeRight W)
 
 theorem edges_ordered : leftEdge W < rightEdge W := by
-  have hR : W.controls.radius < NominalConeAssembly.activeRight W := by
-    change W.controls.radius < W.controls.radius * Real.exp (OutgoingTail.tailEnd F.data)
-    have hh := mul_lt_mul_of_pos_left (Real.one_lt_exp_iff.mpr
-      ((SchedulePressure.endpoint_pos F.data).trans_le F.tailEnd_after_endpoint)) W.controls.radius_pos
-    simpa only [mul_one] using hh
-  apply Real.log_lt_log (NominalConeAssembly.activeLeft_pos W)
+  apply log_lt_log (NominalConeAssembly.activeLeft_pos W)
   exact (NominalConeAssembly.activeLeft_lt_Xi W).trans
     ((W.controls.Xi_lt_heatJoin W.separated).trans
-      (W.controls.heatJoin_lt_radius.trans hR))
+      (W.controls.heatJoin_lt_radius.trans (show W.controls.radius < NominalConeAssembly.activeRight W by
+          change W.controls.radius < W.controls.radius * exp (OutgoingTail.tailEnd F.data)
+          simpa [mul_one] using (mul_lt_mul_of_pos_left (one_lt_exp_iff.2
+              ((SchedulePressure.endpoint_pos F.data).trans_le F.tailEnd_after_endpoint)) W.controls.radius_pos))))
 
-theorem nominal_terminal_stress {y eta : ℝ} (hy : TerminalCone.terminalStart F.data ≤ y)
+theorem nominal_terminal_stress {y eta} (hy : TerminalCone.terminalStart F.data ≤ y)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     stress W.profiles F.data.h (NominalConeAssembly.chart W.controls.radius (y, eta)) =
       TerminalEdgeFactor.profileStress (TerminalHistoryBridge.normalization F W.controls.radius)
         F.data (TerminalHistoryBridge.shift F W.controls.radius) (eta, OutgoingTail.tailEnd F.data - y) := by
   let p := NominalConeAssembly.chart W.controls.radius (y, eta)
-  have hend : F.data.core.endpoint < y := (TerminalHistoryBridge.terminalStart_after_endpoint F).trans_le hy
-  have hy0 : 0 ≤ y := (SchedulePressure.endpoint_pos F.data).le.trans hend.le
+  have hB : F.data.core.endpoint < y := (TerminalHistoryBridge.terminalStart_after_endpoint F).trans_le hy
   have hx : 0 < p.1 := NominalConeAssembly.chart_positive W.controls.radius_pos _
-  have hp := NominalConeAssembly.Witness.chart_after_match W (p := (y, eta)) hy0
+  have hp := NominalConeAssembly.Witness.chart_after_match W (p := (y, eta)) ((SchedulePressure.endpoint_pos F.data).le.trans hB.le : 0 ≤ y)
   have hf := (NominalConeAssembly.Witness.f_positive W hx hη).ne'
   have he := NominalConeAssembly.Witness.log_fields W hp hη
   have hs := NominalConeAssembly.Witness.log_stocks W hp hη
   have ha := NominalConeAssembly.Witness.log_shears W hp hη
   have hb := TerminalHistoryBridge.radialB_after_endpoint F W.controls.radius W.heat.coefficients
-    (p := (y, eta)) hend
-  have hroot : Real.sqrt (2 * W.controls.radius * Real.exp y) ≠ 0 := by
-    exact (Real.sqrt_pos.mpr (mul_pos (mul_pos (by norm_num) W.controls.radius_pos)
-      (Real.exp_pos _))).ne'
-  have hef : W.profiles.f p = HeatSwitchCone.logE F W.controls.radius W.heat.coefficients (y, eta) /
-      Real.sqrt (2 * W.controls.radius * Real.exp y) := by
-    rw [← he.2.1]
-    change W.profiles.f p = (Real.sqrt (2 * p.1) * W.profiles.f p) /
-      Real.sqrt (2 * W.controls.radius * Real.exp y)
-    have hr : 2 * p.1 = 2 * W.controls.radius * Real.exp y := by dsimp [p, NominalConeAssembly.chart]; ring
-    rw [hr, mul_div_cancel_left₀ _ hroot]
-  have hE : HeatSwitchCone.logE F W.controls.radius W.heat.coefficients (y, eta) ≠ 0 := by
-    rw [← he.2.1]
-    exact W.profiles.E_ne_zero hx hf
-  have hL : NaturalAxisData.L F.data.h eta ≠ 0 := (NaturalAxisData.L_pos W.axis.small hη).ne'
-  have hforward : stress W.profiles F.data.h p =
-      (TerminalHistoryBridge.forwardTheta F W.controls.radius W.heat.coefficients (y, eta),
-       TerminalHistoryBridge.forwardAxial F W.controls.radius W.heat.coefficients (y, eta)) := by
-    rw [stress_eq W.profiles F.data.h hx hf, hef, hs.1, hs.2, ha.1, ha.2, hb]
-    apply Prod.ext
-    · rfl
-    · dsimp only [Prod.smul_snd, smul_eq_mul, neg_zero, TerminalHistoryBridge.forwardAxial]
-      change _ = W.controls.radius * Real.exp y *
-        HeatSwitchCone.Ns F W.controls.radius W.heat.coefficients (y, eta) /
-          (NaturalAxisData.L F.data.h eta * Real.sqrt (2 * W.controls.radius * Real.exp y))
-      simp only [neg_zero, sub_zero]
-      rw [div_mul_div_comm]
-      have halg (A B C D : ℝ) (hA : A ≠ 0) :
-          A * B / (C * (D * A)) = B / (D * C) := by
-        calc
-          A * B / (C * (D * A)) = B * A / ((D * C) * A) := by ring
-          _ = B / (D * C) := mul_div_mul_right B (D * C) hA
-      exact halg _ _ _ _ hE
+    (p := (y, eta)) hB
   have ht := TerminalHistoryBridge.forward_stresses_eq_profile F W.outgoing_specification
     W.heat.physical hy hη
-  exact hforward.trans (Prod.ext ht.1 ht.2.1)
+  exact (show stress W.profiles F.data.h p =
+      (TerminalHistoryBridge.forwardTheta F W.controls.radius W.heat.coefficients (y, eta),
+       TerminalHistoryBridge.forwardAxial F W.controls.radius W.heat.coefficients (y, eta)) by
+      rw [stress_eq W.profiles F.data.h hx hf, (show W.profiles.f p = HeatSwitchCone.logE F W.controls.radius W.heat.coefficients (y, eta) /
+      sqrt (2 * W.controls.radius * exp y) by
+          rw [← he.2.1]
+          change W.profiles.f p = (sqrt (2 * p.1) * W.profiles.f p) /
+            sqrt (2 * W.controls.radius * exp y)
+          rw [(show 2 * p.1 = 2 * W.controls.radius * exp y by dsimp [p, NominalConeAssembly.chart]; ring), mul_div_cancel_left₀ _ (show sqrt (2 * W.controls.radius * exp y) ≠ 0 by
+              exact (sqrt_pos.2 (mul_pos (mul_pos (by norm_num) W.controls.radius_pos)
+                (exp_pos _))).ne')]), hs.1, hs.2, ha.1, ha.2, hb]
+      apply Prod.ext
+      · rfl
+      · dsimp [Prod.smul_snd, smul_eq_mul, neg_zero, TerminalHistoryBridge.forwardAxial]
+        change _ = W.controls.radius * exp y *
+          HeatSwitchCone.Ns F W.controls.radius W.heat.coefficients (y, eta) /
+            (NaturalAxisData.L F.data.h eta * sqrt (2 * W.controls.radius * exp y))
+        simp [neg_zero, sub_zero]
+        rw [div_mul_div_comm]
+        exact (fun (A B C D : ℝ) (hA : A ≠ 0) ↦ show A * B / (C * (D * A)) = B / (D * C) by
+            calc
+              A * B / (C * (D * A)) = B * A / ((D * C) * A) := by ring
+              _ = B / (D * C) := mul_div_mul_right B (D * C) hA) _ _ _ _ (show HeatSwitchCone.logE F W.controls.radius W.heat.coefficients (y, eta) ≠ 0 by
+            rw [← he.2.1]
+            exact W.profiles.E_ne_zero hx hf)).trans (Prod.ext ht.1 ht.2.1)
 
 theorem activeRight_pos : 0 < NominalConeAssembly.activeRight W :=
-  mul_pos W.controls.radius_pos (Real.exp_pos _)
+  mul_pos W.controls.radius_pos (exp_pos _)
 
-theorem right_chart_eq (x : ℝ) :
-    Real.exp (rightEdge W - x) =
-      W.controls.radius * Real.exp (OutgoingTail.tailEnd F.data - x) := by
-  rw [rightEdge_eq, add_sub_assoc, Real.exp_add, Real.exp_log W.controls.radius_pos]
+theorem right_chart_eq x :
+    exp (rightEdge W - x) =
+      W.controls.radius * exp (OutgoingTail.tailEnd F.data - x) := by
+  rw [(show rightEdge W = log W.controls.radius + OutgoingTail.tailEnd F.data by
+      unfold rightEdge NominalConeAssembly.activeRight
+      rw [log_mul W.controls.radius_pos.ne' (exp_pos _).ne', log_exp]), add_sub_assoc, exp_add, exp_log W.controls.radius_pos]
 
 variable {W} {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
 noncomputable def outerWidth (_v : ModulatedProfileAssembly.Witness d) : ℝ :=
-  min 1 (Real.log (NominalConeAssembly.activeRight W /
+  min 1 (log (NominalConeAssembly.activeRight W /
     (ModulatedProfileAssembly.repairPatch W).right))
 
-theorem outerWidth_pos : 0 < outerWidth v := by
-  have hp : 0 < (ModulatedProfileAssembly.repairPatch W).right :=
-    (ModulatedProfileAssembly.repairPatch W).left_pos.trans
-      (ModulatedProfileAssembly.repairPatch W).ordered
-  exact lt_min zero_lt_one (Real.log_pos ((one_lt_div hp).mpr
+theorem outerWidth_pos : 0 < outerWidth v := lt_min zero_lt_one (Real.log_pos ((one_lt_div ((ModulatedProfileAssembly.repairPatch W).left_pos.trans
+      (ModulatedProfileAssembly.repairPatch W).ordered : 0 < (ModulatedProfileAssembly.repairPatch W).right)).2
     (ModulatedProfileAssembly.repairPatch_before_activeRight W)))
 
-theorem outer_chart_after {x : ℝ} (hx : x < outerWidth v) :
-    (ModulatedProfileAssembly.repairPatch W).right < Real.exp (rightEdge W - x) := by
+theorem outer_chart_after {x} (hx : x < outerWidth v) :
+    (ModulatedProfileAssembly.repairPatch W).right < exp (rightEdge W - x) := by
   have hp : 0 < (ModulatedProfileAssembly.repairPatch W).right :=
     (ModulatedProfileAssembly.repairPatch W).left_pos.trans
       (ModulatedProfileAssembly.repairPatch W).ordered
   have hx' := hx.trans_le (min_le_right (1 : ℝ) _)
-  change x < Real.log (NominalConeAssembly.activeRight W /
+  change x < log (NominalConeAssembly.activeRight W /
     (ModulatedProfileAssembly.repairPatch W).right) at hx'
-  rw [Real.log_div (activeRight_pos W).ne' hp.ne'] at hx'
-  have he : Real.log (ModulatedProfileAssembly.repairPatch W).right < rightEdge W - x := by
-    unfold rightEdge
-    linarith
-  have hh := Real.exp_lt_exp.mpr he
-  rwa [Real.exp_log hp] at hh
+  rw [log_div (activeRight_pos W).ne' hp.ne'] at hx'
+  have hh := exp_lt_exp.2 (show log (ModulatedProfileAssembly.repairPatch W).right < rightEdge W - x by
+      unfold rightEdge
+      linarith)
+  rwa [exp_log hp] at hh
 
-theorem modulated_terminal_stress {x eta : ℝ} (hx : x < outerWidth v)
+theorem modulated_terminal_stress {x eta} (hx : x < outerWidth v)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     ActiveAnnulusWeight.rightChart (rightEdge W) (logStress v.profiles F.data.h) (eta, x) =
       TerminalEdgeFactor.profileStress (TerminalHistoryBridge.normalization F W.controls.radius)
@@ -434,31 +384,27 @@ theorem modulated_terminal_stress {x eta : ℝ} (hx : x < outerWidth v)
   have hy : TerminalCone.terminalStart F.data ≤ OutgoingTail.tailEnd F.data - x := by
     unfold TerminalCone.terminalStart OutgoingTail.tailEnd
     linarith
-  have hout := outer_chart_after v hx
-  rw [right_chart_eq] at hout
-  dsimp only [ActiveAnnulusWeight.rightChart, logStress, logPoint, Function.comp_apply]
+  have hA := outer_chart_after v hx
+  rw [right_chart_eq] at hA
+  dsimp [ActiveAnnulusWeight.rightChart, logStress, logPoint, comp_apply]
   rw [right_chart_eq]
   have hs := (stress_outside v
-    (mul_pos W.controls.radius_pos (Real.exp_pos _)) hη (Or.inr hout)).trans
+    (mul_pos W.controls.radius_pos (exp_pos _)) hη (Or.inr hA)).trans
       (nominal_terminal_stress W hy hη)
-  simp only [sub_sub_cancel] at hs
+  simp [sub_sub_cancel] at hs
   exact hs
 
 /-- The actual two leading stresses vanish on the whole terminal exterior,
 including the edge. All five histories, not just the velocity, are retained. -/
-theorem stress_zero_after {p : Point} (hX : NominalConeAssembly.activeRight W ≤ p.1)
+theorem stress_zero_after {p} (hX : NominalConeAssembly.activeRight W ≤ p.1)
     (hη : p.2 ∈ Icc (-1 : ℝ) 1) : stress v.profiles F.data.h p = 0 := by
-  have hp : 0 < p.1 := (activeRight_pos W).trans_le hX
-  have hl : rightEdge W ≤ Real.log p.1 := Real.log_le_log (activeRight_pos W) hX
-  have hx : rightEdge W - Real.log p.1 < outerWidth v :=
-    (sub_nonpos.mpr hl).trans_lt (outerWidth_pos v)
-  have he := modulated_terminal_stress v hx hη
-  have hh : ActiveAnnulusWeight.rightChart (rightEdge W) (logStress v.profiles F.data.h)
-      (p.2, rightEdge W - Real.log p.1) = stress v.profiles F.data.h p := by
-    simp only [ActiveAnnulusWeight.rightChart, logStress, logPoint, Function.comp_apply,
-      sub_sub_cancel, Real.exp_log hp]
-  rw [hh] at he
-  exact he.trans (TerminalEdgeFactor.profileStress_of_nonpos _ _ _ (sub_nonpos.mpr hl))
+  have hl : rightEdge W ≤ log p.1 := log_le_log (activeRight_pos W) hX
+  have he := modulated_terminal_stress v ((sub_nonpos.2 hl).trans_lt (outerWidth_pos v) : rightEdge W - log p.1 < outerWidth v) hη
+  rw [(show ActiveAnnulusWeight.rightChart (rightEdge W) (logStress v.profiles F.data.h)
+      (p.2, rightEdge W - log p.1) = stress v.profiles F.data.h p by
+      simp [ActiveAnnulusWeight.rightChart, logStress, logPoint, comp_apply,
+        sub_sub_cancel, exp_log ((activeRight_pos W).trans_le hX : 0 < p.1)])] at he
+  exact he.trans (TerminalEdgeFactor.profileStress_of_nonpos _ _ _ (sub_nonpos.2 hl))
 
 end OuterCollar
 
@@ -468,7 +414,7 @@ variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
 /-- The actual full-annulus cone delivered by the finite modulation theorem. -/
-noncomputable def FullTrueCone : Prop := ∀ p : Point,
+noncomputable def FullTrueCone : Prop := ∀ p,
     NominalConeAssembly.activeLeft W < p.1 → p.1 < NominalConeAssembly.activeRight W →
     p.2 ∈ Icc (-1 : ℝ) 1 →
     TrueConeLoop.InTrueCone
@@ -477,7 +423,7 @@ noncomputable def FullTrueCone : Prop := ∀ p : Point,
       (ModulatedCone.angularShear v.profiles.E p)
       (ModulatedCone.signedAxialShear v.profiles.E v.profiles.U p)
 
-theorem stress_ne_zero (hcone : FullTrueCone v) {p : Point}
+theorem stress_ne_zero (hcone : FullTrueCone v) {p}
     (hl : NominalConeAssembly.activeLeft W < p.1)
     (hr : p.1 < NominalConeAssembly.activeRight W) (hη : p.2 ∈ Icc (-1 : ℝ) 1) :
     stress v.profiles F.data.h p ≠ 0 := by
@@ -489,55 +435,44 @@ theorem stress_ne_zero (hcone : FullTrueCone v) {p : Point}
   intro hz
   rw [stress_eq v.profiles F.data.h hx hf, NominalConeAssembly.p1_eq_stock,
     NominalConeAssembly.p2_eq_stock, ← hs.1, ← hs.2] at hz
-  have hpair := (smul_eq_zero.mp hz).resolve_left hf
-  have hp1 := sub_eq_zero.mp (congrArg Prod.fst hpair)
-  have hp2 := sub_eq_zero.mp (congrArg Prod.snd hpair)
-  have hlt := ((ConeAlgebra.true_cone_iff hc.2.1).mp hc.2.2).1
-  rw [hp1, hp2] at hlt
-  have hid (a c : ℝ) (ha : a ≠ 0) : a * (1 + (c / a)^2) = a + c * (c / a) := by
-    field_simp
-  rw [hid _ _ hc.1.ne'] at hlt
+  have hA := (smul_eq_zero.1 hz).resolve_left hf
+  have hlt := ((ConeAlgebra.true_cone_iff hc.2.1).1 hc.2.2).1
+  rw [(sub_eq_zero.1 (congrArg Prod.fst hA)), (sub_eq_zero.1 (congrArg Prod.snd hA))] at hlt
+  rw [(fun (a c : ℝ) (ha : a ≠ 0) ↦ show a * (1 + (c / a)^2) = a + c * (c / a) by field_simp) _ _ hc.1.ne'] at hlt
   exact lt_irrefl _ hlt
 
-theorem logStress_ne_zero (hcone : FullTrueCone v) {eta y : ℝ}
+theorem logStress_ne_zero (hcone : FullTrueCone v) {eta y}
     (hη : eta ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Ioo (leftEdge W) (rightEdge W)) :
     logStress v.profiles F.data.h (eta, y) ≠ 0 := by
   apply stress_ne_zero v hcone
-  · change NominalConeAssembly.activeLeft W < Real.exp y
-    exact (Real.log_lt_iff_lt_exp (NominalConeAssembly.activeLeft_pos W)).mp hy.1
-  · change Real.exp y < NominalConeAssembly.activeRight W
-    exact (Real.lt_log_iff_exp_lt (activeRight_pos W)).mp hy.2
+  · change NominalConeAssembly.activeLeft W < exp y
+    exact (log_lt_iff_lt_exp (NominalConeAssembly.activeLeft_pos W)).1 hy.1
+  · change exp y < NominalConeAssembly.activeRight W
+    exact (lt_log_iff_exp_lt (activeRight_pos W)).1 hy.2
   · exact hη
 
 /-- A full true cone rules out the inactive value `kappa = 1`. This is
 derived for the supplied final witness, without choosing new controls. -/
 theorem kappa_lt_one (hcone : FullTrueCone v) : W.controls.kappa < 1 := by
-  by_contra hnot
-  have hk : W.controls.kappa = 1 := le_antisymm W.controls.kappa_le_one (le_of_not_gt hnot)
+  by_contra hB
   let x : ℝ := min (innerWidth v / 2) ((rightEdge W - leftEdge W) / 2)
   have hx : 0 < x := lt_min (half_pos (innerWidth_pos v))
-    (half_pos (sub_pos.mpr (edges_ordered W)))
+    (half_pos (sub_pos.2 (edges_ordered W)))
   have hxi : x < innerWidth v := (min_le_left _ _).trans_lt (half_lt_self (innerWidth_pos v))
-  have hxa : leftEdge W + x ∈ Ioo (leftEdge W) (rightEdge W) := by
-    constructor
-    · linarith
-    · have hb : x ≤ (rightEdge W - leftEdge W) / 2 := min_le_right _ _
-      linarith [edges_ordered W]
-  have hn := logStress_ne_zero v hcone (eta := 0) (by norm_num) hxa
+  have hxa : leftEdge W + x ∈ Ioo (leftEdge W) (rightEdge W) := by grind [min_le_right, edges_ordered]
   have he := modulated_activation_stress v hxi (eta := 0) (by norm_num)
-  obtain ⟨D, eps, _, _, _, hfactor⟩ := ActivationCone.natural_activation_direction
+  obtain ⟨D, eps, _, _, _, hA⟩ := ActivationCone.natural_activation_direction
     W.axis.scale_pos W.axis.natural F.axisDatum_contDiff W.axis.small
       W.controls.referenceWidth_pos W.controls.referenceWidth_small
   have hTx : W.controls.activationTime * (x / W.controls.activationTime) = x := by
     field_simp [W.controls.activationTime_pos.ne']
-  have hxd : x ≤ W.controls.referenceWidth := hxi.le.trans (min_le_left _ _)
-  have hf := hfactor W.controls.activationTime W.controls.activationTime_pos W.controls.kappa
-    (x / W.controls.activationTime) 0 (by rw [hTx]; exact ⟨hx.le, hxd⟩) (by norm_num)
+  have hf := hA W.controls.activationTime W.controls.activationTime_pos W.controls.kappa
+    (x / W.controls.activationTime) 0 (by rw [hTx]; exact ⟨hx.le, (hxi.le.trans (min_le_left _ _) : x ≤ W.controls.referenceWidth)⟩) (by norm_num)
   rw [hTx] at hf
   change activationStress W (x, 0) = _ at hf
-  rw [hk] at hf
-  simp only [StressActivation.activation, sub_self, zero_mul] at hf
-  apply hn
+  rw [(le_antisymm W.controls.kappa_le_one (le_of_not_gt hB) : W.controls.kappa = 1)] at hf
+  simp [StressActivation.activation, sub_self, zero_mul] at hf
+  apply (logStress_ne_zero v hcone (eta := 0) (by norm_num) hxa)
   exact he.trans hf
 
 /-- Equation (20) for the same final finite-modulation witness. The tensor
@@ -574,16 +509,12 @@ noncomputable def logSpeed {D : RadialDomain} (P : Profiles D) (p : ℝ × ℝ) 
 noncomputable def logSlope {D : RadialDomain} (P : Profiles D) (p : ℝ × ℝ) : ℝ :=
   logShearB P p / logShearA P p
 
-theorem shearSize_eq (a b : ℝ) : ActivationContinuation.shearSize a b = a + b ^ 2 / a := by
-  by_cases ha : a = 0
-  · simp [ActivationContinuation.shearSize, ha]
-  · unfold ActivationContinuation.shearSize
-    field_simp
+theorem shearSize_eq a b : ActivationContinuation.shearSize a b = a + b ^ 2 / a := by grind [ActivationContinuation.shearSize]
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
-theorem shears_outside {p : Point} (hX : 0 < p.1) (hη : p.2 ∈ Icc (-1 : ℝ) 1)
+theorem shears_outside {p} (hX : 0 < p.1) (hη : p.2 ∈ Icc (-1 : ℝ) 1)
     (hout : p.1 < d.modulation.left ∨ (ModulatedProfileAssembly.repairPatch W).right < p.1) :
     ActivationContinuation.shearA v.profiles p = ActivationContinuation.shearA W.profiles p ∧
     ActivationContinuation.shearB v.profiles p = ActivationContinuation.shearB W.profiles p := by
@@ -594,7 +525,7 @@ theorem shears_outside {p : Point} (hX : 0 < p.1) (hη : p.2 ∈ Icc (-1 : ℝ) 
   have hs := v.shears_outside hout
   exact ⟨hvs.1.symm.trans (hs.1.trans hws.1), hvs.2.symm.trans (hs.2.trans hws.2)⟩
 
-theorem nominal_activation_shears {y eta : ℝ} (hy : y ≤ W.controls.referenceWidth)
+theorem nominal_activation_shears {y eta} (hy : y ≤ W.controls.referenceWidth)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     let N := W.axis.referenceInput
     let L := StressActivation.FromReference.refLog N W.controls.referenceWidth
@@ -607,25 +538,23 @@ theorem nominal_activation_shears {y eta : ℝ} (hy : y ≤ W.controls.reference
   let p := NominalConeAssembly.chart (NominalConeAssembly.activeLeft W) (y, eta)
   have hηJ := NaturalAxisCoefficients.original_interval_interior hη
   have hx : 0 < p.1 := NominalConeAssembly.chart_positive (NominalConeAssembly.activeLeft_pos W) _
-  have hR : p.1 ≤ (4 / W.axis.scale) * Real.exp W.controls.referenceWidth :=
-    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hy) (NominalConeAssembly.activeLeft_pos W).le
-  have hseed := NominalConeAssembly.Witness.seed_coordinates W hx
+  have hR : p.1 ≤ (4 / W.axis.scale) * exp W.controls.referenceWidth :=
+    mul_le_mul_of_nonneg_left (exp_le_exp.2 hy) (NominalConeAssembly.activeLeft_pos W).le
+  have hA := NominalConeAssembly.Witness.seed_coordinates W hx
     (hR.trans W.controls.activation_collar_le_Xi) hη
   have hp : p ∈ W.axis.referenceInput.radialDomain.carrier :=
     ⟨lt_of_lt_of_le (by norm_num) (mul_nonneg W.axis.scale_pos.le hx.le), hηJ⟩
-  have hAf : (activationProfiles W).f p ≠ 0 :=
-    (StressActivation.FromReference.f_pos W.axis.referenceInput W.controls.activationTime W.controls.kappa
-      W.controls.referenceWidth hp hx.le).ne'
   have he := NominalConeAssembly.coordinates_of_prefix W.controls.seedProfiles (activationProfiles W)
-    F.data.h ReferencePath.parameterInterval_open (R := (4 / W.axis.scale) * Real.exp W.controls.referenceWidth)
+    F.data.h ReferencePath.parameterInterval_open (R := (4 / W.axis.scale) * exp W.controls.referenceWidth)
     rfl (fun q hq hqr => (W.controls.seed_activation hq hqr).1)
-      (fun q hq hqr => (W.controls.seed_activation hq hqr).2) hp hp hx hR hηJ hAf
+      (fun q hq hqr => (W.controls.seed_activation hq hqr).2) hp hp hx hR hηJ ((StressActivation.FromReference.f_pos W.axis.referenceInput W.controls.activationTime W.controls.kappa
+          W.controls.referenceWidth hp hx.le).ne' : (activationProfiles W).f p ≠ 0)
   have ha := activation_shears W.axis.referenceInput W.controls.activationTime_pos
     W.controls.referenceWidth_pos W.controls.referenceWidth_small W.controls.kappa
       F.axisDatum F.axisDatum_contDiff y hηJ
-  exact ⟨hseed.1.trans (he.1.trans ha.1), hseed.2.1.trans (he.2.1.trans ha.2)⟩
+  exact ⟨hA.1.trans (he.1.trans ha.1), hA.2.1.trans (he.2.1.trans ha.2)⟩
 
-theorem modulated_activation_shears {x eta : ℝ} (hx : x < innerWidth v)
+theorem modulated_activation_shears {x eta} (hx : x < innerWidth v)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     let N := W.axis.referenceInput
     let L := StressActivation.FromReference.refLog N W.controls.referenceWidth
@@ -634,17 +563,16 @@ theorem modulated_activation_shears {x eta : ℝ} (hx : x < innerWidth v)
       StressActivation.actualP1 W.controls.activationTime W.controls.kappa L (x, eta) ∧
     logShearB v.profiles (eta, leftEdge W + x) =
       StressActivation.actualP2 W.controls.activationTime W.controls.kappa N.endpoint L U (x, eta) := by
-  have hxR : x ≤ W.controls.referenceWidth := hx.le.trans (min_le_left _ _)
   have hq := shears_outside v
-    (p := (NominalConeAssembly.activeLeft W * Real.exp x, eta))
-    (mul_pos (NominalConeAssembly.activeLeft_pos W) (Real.exp_pos _))
+    (p := (NominalConeAssembly.activeLeft W * exp x, eta))
+    (mul_pos (NominalConeAssembly.activeLeft_pos W) (exp_pos _))
     hη (Or.inl (inner_chart_before v hx))
-  have ha := nominal_activation_shears (W := W) hxR hη
-  dsimp only [logShearA, logShearB, logPoint, leftEdge]
-  rw [Real.exp_add, Real.exp_log (NominalConeAssembly.activeLeft_pos W)]
+  have ha := nominal_activation_shears (W := W) (hx.le.trans (min_le_left _ _) : x ≤ W.controls.referenceWidth) hη
+  dsimp [logShearA, logShearB, logPoint, leftEdge]
+  rw [exp_add, exp_log (NominalConeAssembly.activeLeft_pos W)]
   exact ⟨hq.1.trans ha.1, hq.2.trans ha.2⟩
 
-theorem modulated_activation_speed_slope {x eta : ℝ} (hx : x < innerWidth v)
+theorem modulated_activation_speed_slope {x eta} (hx : x < innerWidth v)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     let N := W.axis.referenceInput
     let L := StressActivation.FromReference.refLog N W.controls.referenceWidth
@@ -654,58 +582,49 @@ theorem modulated_activation_speed_slope {x eta : ℝ} (hx : x < innerWidth v)
     ActiveAnnulusWeight.leftChart (leftEdge W) (logSlope v.profiles) (eta, x) =
       StressActivation.shearSlope W.controls.activationTime W.controls.kappa N.endpoint L U (x, eta) := by
   have hs := modulated_activation_shears v hx hη
-  dsimp only [ActiveAnnulusWeight.leftChart, logSpeed, logSlope]
+  dsimp [ActiveAnnulusWeight.leftChart, logSpeed, logSlope]
   rw [hs.1, hs.2, shearSize_eq]
   exact ⟨rfl, rfl⟩
 
-theorem nominal_terminal_shears {y eta : ℝ} (hy : TerminalCone.terminalStart F.data ≤ y)
+theorem nominal_terminal_shears {y eta} (hy : TerminalCone.terminalStart F.data ≤ y)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     let p := NominalConeAssembly.chart W.controls.radius (y, eta)
     ActivationContinuation.shearA W.profiles p =
       TerminalEdgeFactor.profileSpeed (TerminalHistoryBridge.normalization F W.controls.radius)
         F.data (TerminalHistoryBridge.shift F W.controls.radius) (eta, OutgoingTail.tailEnd F.data - y) ∧
     ActivationContinuation.shearB W.profiles p = 0 := by
-  have hend := (TerminalHistoryBridge.terminalStart_after_endpoint F).trans_le hy
-  have hp := NominalConeAssembly.Witness.chart_after_match W (p := (y, eta))
-    ((SchedulePressure.endpoint_pos F.data).le.trans hend.le)
-  have hs := NominalConeAssembly.Witness.log_shears W hp hη
-  have ht := TerminalHistoryBridge.forward_stresses_eq_profile F W.outgoing_specification
-    W.heat.physical hy hη
-  have hb := TerminalHistoryBridge.radialB_after_endpoint F W.controls.radius W.heat.coefficients
-    (p := (y, eta)) hend
-  exact ⟨hs.1.trans ht.2.2, by simpa only [hb, neg_zero] using hs.2⟩
+  have hA := (TerminalHistoryBridge.terminalStart_after_endpoint F).trans_le hy
+  have hs := NominalConeAssembly.Witness.log_shears W (NominalConeAssembly.Witness.chart_after_match W (p := (y, eta))
+      ((SchedulePressure.endpoint_pos F.data).le.trans hA.le)) hη
+  exact ⟨hs.1.trans (TerminalHistoryBridge.forward_stresses_eq_profile F W.outgoing_specification
+      W.heat.physical hy hη).2.2, by simpa [(TerminalHistoryBridge.radialB_after_endpoint F W.controls.radius W.heat.coefficients
+      (p := (y, eta)) hA), neg_zero] using hs.2⟩
 
-theorem modulated_terminal_shears {x eta : ℝ} (hx : x < outerWidth v)
+theorem modulated_terminal_shears {x eta} (hx : x < outerWidth v)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     logShearA v.profiles (eta, rightEdge W - x) =
       TerminalEdgeFactor.profileSpeed (TerminalHistoryBridge.normalization F W.controls.radius)
         F.data (TerminalHistoryBridge.shift F W.controls.radius) (eta, x) ∧
     logShearB v.profiles (eta, rightEdge W - x) = 0 := by
   have hx1 : x < 1 := hx.trans_le (min_le_left _ _)
-  have hy : TerminalCone.terminalStart F.data ≤ OutgoingTail.tailEnd F.data - x := by
-    unfold TerminalCone.terminalStart OutgoingTail.tailEnd
-    linarith
-  have hout := outer_chart_after v hx
-  rw [right_chart_eq] at hout
+  have hA := outer_chart_after v hx
+  rw [right_chart_eq] at hA
   have hq := shears_outside v
-    (p := (W.controls.radius * Real.exp (OutgoingTail.tailEnd F.data - x), eta))
-    (mul_pos W.controls.radius_pos (Real.exp_pos _)) hη (Or.inr hout)
-  have ha := nominal_terminal_shears (W := W) hy hη
-  dsimp only [logShearA, logShearB, logPoint]
+    (p := (W.controls.radius * exp (OutgoingTail.tailEnd F.data - x), eta))
+    (mul_pos W.controls.radius_pos (exp_pos _)) hη (Or.inr hA)
+  have ha := nominal_terminal_shears (W := W) (show TerminalCone.terminalStart F.data ≤ OutgoingTail.tailEnd F.data - x by
+      unfold TerminalCone.terminalStart OutgoingTail.tailEnd
+      linarith) hη
+  dsimp [logShearA, logShearB, logPoint]
   rw [right_chart_eq]
-  simpa only [sub_sub_cancel] using And.intro (hq.1.trans ha.1) (hq.2.trans ha.2)
+  simpa [sub_sub_cancel] using And.intro (hq.1.trans ha.1) (hq.2.trans ha.2)
 
-theorem modulated_terminal_speed_slope {x eta : ℝ} (hx : x < outerWidth v)
+theorem modulated_terminal_speed_slope {x eta} (hx : x < outerWidth v)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     ActiveAnnulusWeight.rightChart (rightEdge W) (logSpeed v.profiles) (eta, x) =
       TerminalEdgeFactor.profileSpeed (TerminalHistoryBridge.normalization F W.controls.radius)
         F.data (TerminalHistoryBridge.shift F W.controls.radius) (eta, x) ∧
-    ActiveAnnulusWeight.rightChart (rightEdge W) (logSlope v.profiles) (eta, x) = 0 := by
-  have hs := modulated_terminal_shears v hx hη
-  dsimp only [ActiveAnnulusWeight.rightChart, logSpeed, logSlope]
-  rw [hs.1, hs.2]
-  simp only [ActivationContinuation.shearSize, zero_div, zero_pow (by decide : (2 : ℕ) ≠ 0),
-    add_zero, mul_one, and_self]
+    ActiveAnnulusWeight.rightChart (rightEdge W) (logSlope v.profiles) (eta, x) = 0 := by simp_all [ActiveAnnulusWeight.rightChart, logSpeed, logSlope, ActivationContinuation.shearSize, zero_div, add_zero, mul_one, and_self, modulated_terminal_shears, zero_pow]
 
 end ShearIdentities
 
@@ -715,38 +634,31 @@ open ActiveAnnulusWeight
 
 /-- Transfer a genuine smooth directional extension through exact local
 stress and shear identities. Shrinking keeps all closed collar endpoints. -/
-theorem trueDirection_transfer {K : Set ℝ} {T S B : ℝ × ℝ → ℝ × ℝ}
-    {u s u' s' : ℝ × ℝ → ℝ} {w w' : ℝ}
+theorem trueDirection_transfer {K} {T S B}
+    {u s u' s' : ℝ × ℝ → ℝ} {w w'}
     (hdir : HasTrueDirectionCollar K T B u s w) (hw' : 0 < w')
-    (hT : ∀ eta ∈ K, ∀ x : ℝ, 0 < x → x < w' → S (eta, x) = T (eta, x))
-    (hu : ∀ eta ∈ K, ∀ x : ℝ, 0 ≤ x → x < w' → u' (eta, x) = u (eta, x))
-    (hs : ∀ eta ∈ K, ∀ x : ℝ, 0 ≤ x → x < w' → s' (eta, x) = s (eta, x)) :
+    (hT : ∀ eta ∈ K, ∀ x, 0 < x → x < w' → S (eta, x) = T (eta, x))
+    (hu : ∀ eta ∈ K, ∀ x, 0 ≤ x → x < w' → u' (eta, x) = u (eta, x))
+    (hs : ∀ eta ∈ K, ∀ x, 0 ≤ x → x < w' → s' (eta, x) = s (eta, x)) :
     HasTrueDirectionCollar K S B u' s' w' := by
   constructor
-  · obtain ⟨d, eps, O, hd, hdw, heps, hO, hKO, hsm, hbound, hactual⟩ := hdir.1
+  · obtain ⟨d, eps, O, hd, hdw, hD, hO, hKO, hsm, hC, hE⟩ := hdir.1
     let d' := min d (w' / 2)
     have hd' : 0 < d' := lt_min hd (half_pos hw')
     have hdd : d' ≤ d := min_le_left _ _
-    have hdw' : d' < w' := (min_le_right _ _).trans_lt (half_lt_self hw')
-    refine ⟨d', eps, O, hd', hdw', heps, hO, ?_, hsm, ?_, ?_⟩
+    have hA : d' < w' := (min_le_right _ _).trans_lt (half_lt_self hw')
+    refine ⟨d', eps, O, hd', hA, hD, hO, ?_, hsm, ?_, ?_⟩
     · exact fun q hq => hKO ⟨hq.1, hq.2.1, hq.2.2.trans hdd⟩
-    · intro eta heta x hx
-      rw [hu eta heta x hx.1 (hx.2.trans_lt hdw'), hs eta heta x hx.1 (hx.2.trans_lt hdw')]
-      exact hbound eta heta x ⟨hx.1, hx.2.trans hdd⟩
-    · intro eta heta x hx hxd
-      rw [hT eta heta x hx (hxd.trans_lt hdw'), hu eta heta x hx.le (hxd.trans_lt hdw'),
-        hs eta heta x hx.le (hxd.trans_lt hdw')]
-      exact hactual eta heta x hx (hxd.trans hdd)
-  · obtain ⟨d, eps, hd, hdw, heps, hbound⟩ := hdir.2
+    · grind
+    · grind
+  · obtain ⟨d, eps, hd, hdw, hD, hC⟩ := hdir.2
     let d' := min d (w' / 2)
-    have hd' : 0 < d' := lt_min hd (half_pos hw')
-    have hdd : d' ≤ d := min_le_left _ _
-    have hdw' : d' < w' := (min_le_right _ _).trans_lt (half_lt_self hw')
-    refine ⟨d', eps, hd', hdw', heps, ?_⟩
-    intro eta heta x hx hxd
-    rw [hT eta heta x hx (hxd.trans_lt hdw'), hu eta heta x hx.le (hxd.trans_lt hdw'),
-      hs eta heta x hx.le (hxd.trans_lt hdw')]
-    exact hbound eta heta x hx (hxd.trans hdd)
+    have hA : d' < w' := (min_le_right _ _).trans_lt (half_lt_self hw')
+    refine ⟨d', eps, (lt_min hd (half_pos hw') : 0 < d'), hA, hD, ?_⟩
+    intro eta hB x hx hxd
+    rw [hT eta hB x hx (hxd.trans_lt hA), hu eta hB x hx.le (hxd.trans_lt hA),
+      hs eta hB x hx.le (hxd.trans_lt hA)]
+    exact hC eta hB x hx (hxd.trans (min_le_left _ _ : d' ≤ d))
 
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
@@ -760,35 +672,33 @@ open ActiveAnnulusWeight
 variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
-theorem inner_shear_edge {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
+theorem inner_shear_edge {eta} (hη : eta ∈ Icc (-1 : ℝ) 1) :
     0 < logShearA v.profiles (eta, leftEdge W) ∧ 2 < logSpeed v.profiles (eta, leftEdge W) := by
   let N := W.axis.referenceInput
-  have hL := StressActivation.FromReference.refLog_smooth N
-    W.controls.referenceWidth_pos W.controls.referenceWidth_small
-  have hU := StressActivation.FromReference.refAxial_smooth N
-    W.controls.referenceWidth_pos W.controls.referenceWidth_small
   have hz := actual_shear_coordinates_zero W.controls.activationTime_pos W.controls.kappa
-    N.endpoint_pos ReferencePath.parameterInterval_open hL hU
+    N.endpoint_pos ReferencePath.parameterInterval_open (StressActivation.FromReference.refLog_smooth N
+        W.controls.referenceWidth_pos W.controls.referenceWidth_small) (StressActivation.FromReference.refAxial_smooth N
+        W.controls.referenceWidth_pos W.controls.referenceWidth_small)
       (NaturalAxisCoefficients.original_interval_interior hη)
   have ha := modulated_activation_shears v (x := 0) (innerWidth_pos v) hη
-  simp only [add_zero] at ha
-  obtain ⟨t, a, M, ht, _, hapos, _, hb⟩ := ActivationCone.natural_reference_bounds
+  simp [add_zero] at ha
+  obtain ⟨t, a, M, ht, _, hA, _, hb⟩ := ActivationCone.natural_reference_bounds
     W.axis.scale_pos W.axis.natural W.controls.referenceWidth_pos W.controls.referenceWidth_small
   have hbd := hb 0 ⟨le_rfl, ht.le⟩ eta hη
   constructor
   · rw [ha.1, hz.1]
-    exact hapos.trans_le hbd.1
+    exact hA.trans_le hbd.1
   · unfold logSpeed
     rw [ha.1, ha.2, hz.1, hz.2, shearSize_eq]
     exact (show (2 : ℝ) < 2 + 1 / 8 by norm_num).trans hbd.2.1
 
-theorem outer_shear_edge {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
+theorem outer_shear_edge {eta} (hη : eta ∈ Icc (-1 : ℝ) 1) :
     0 < logShearA v.profiles (eta, rightEdge W) ∧ 2 < logSpeed v.profiles (eta, rightEdge W) := by
   have ha := modulated_terminal_shears v (x := 0) (outerWidth_pos v) hη
   have hv := modulated_terminal_speed_slope v (x := 0) (outerWidth_pos v) hη
-  simp only [sub_zero] at ha
-  dsimp only [rightChart] at hv
-  simp only [sub_zero] at hv
+  simp [sub_zero] at ha
+  dsimp [rightChart] at hv
+  simp [sub_zero] at hv
   have hp := TerminalEdgeFactor.profileSpeed_zero_gt_two
     (TerminalCone.normalization_pos F W.controls.radius_pos) F.data
       (TerminalHistoryBridge.shift F W.controls.radius) hη
@@ -796,7 +706,7 @@ theorem outer_shear_edge {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
 
 /-- The reference shear remains strictly admissible also at the two closed
 annulus endpoints; the strict interior is the actual modulation theorem. -/
-theorem closed_shear_positive (hcone : FullTrueCone v) {eta y : ℝ}
+theorem closed_shear_positive (hcone : FullTrueCone v) {eta y}
     (hη : eta ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (leftEdge W) (rightEdge W)) :
     0 < logShearA v.profiles (eta, y) ∧ 2 < logSpeed v.profiles (eta, y) := by
   rcases eq_or_lt_of_le hy.1 with he | hl
@@ -805,15 +715,11 @@ theorem closed_shear_positive (hcone : FullTrueCone v) {eta y : ℝ}
   rcases eq_or_lt_of_le hy.2 with he | hr
   · subst y
     exact outer_shear_edge v hη
-  have hpl : NominalConeAssembly.activeLeft W < Real.exp y :=
-    (Real.log_lt_iff_lt_exp (NominalConeAssembly.activeLeft_pos W)).mp hl
-  have hpr : Real.exp y < NominalConeAssembly.activeRight W :=
-    (Real.lt_log_iff_exp_lt (activeRight_pos W)).mp hr
-  have hc := hcone (Real.exp y, eta) hpl hpr hη
+  have hc := hcone (exp y, eta) ((log_lt_iff_lt_exp (NominalConeAssembly.activeLeft_pos W)).1 hl : NominalConeAssembly.activeLeft W < exp y) ((lt_log_iff_exp_lt (activeRight_pos W)).1 hr : exp y < NominalConeAssembly.activeRight W) hη
   have hs := NominalConeAssembly.modulated_shears_eq v.profiles
-    (d.domain_nonnegative (Real.exp_pos y).le (d.parameters_contains hη))
-      (Real.exp_pos y) (v.positive_f (p := (Real.exp y, eta)) (Real.exp_pos y) hη).ne'
-  dsimp only [logSpeed, logShearA, logShearB, logPoint]
+    (d.domain_nonnegative (exp_pos y).le (d.parameters_contains hη))
+      (exp_pos y) (v.positive_f (p := (exp y, eta)) (exp_pos y) hη).ne'
+  dsimp [logSpeed, logShearA, logShearB, logPoint]
   rw [← hs.1, ← hs.2]
   exact ⟨hc.1, hc.2.1⟩
 
@@ -835,54 +741,6 @@ noncomputable def activationSlope (W : NominalProfile.Witness F) (q : ℝ × ℝ
     (FromReference.refLog W.axis.referenceInput W.controls.referenceWidth)
     (FromReference.refAxial W.axis.referenceInput W.controls.referenceWidth) (q.2, q.1)
 
-theorem activation_direction_positive (W : NominalProfile.Witness F) (hκ : W.controls.kappa < 1) :
-    ∃ G : EdgeFactor (Icc (-1 : ℝ) 1) (W.controls.activationTime ^ 2)
-        (fun q : ℝ × ℝ => activationStress W (q.2, q.1)),
-      (∀ eta ∈ Icc (-1 : ℝ) 1, 0 < (G.coefficient (eta, 0)).1) ∧
-      HasTrueDirectionCollar (Icc (-1 : ℝ) 1)
-        (fun q : ℝ × ℝ => activationStress W (q.2, q.1)) G.coefficient
-        (activationSpeed W) (activationSlope W) G.width := by
-  let N := W.axis.referenceInput
-  have hL := FromReference.refLog_smooth N W.controls.referenceWidth_pos W.controls.referenceWidth_small
-  have hU := FromReference.refAxial_smooth N W.controls.referenceWidth_pos W.controls.referenceWidth_small
-  obtain ⟨G, hpos, halign⟩ := exists_natural_activation_factor_aligned W.axis.scale_pos W.axis.natural
-    F.axisDatum_contDiff W.axis.small W.controls.referenceWidth_pos W.controls.referenceWidth_small
-      W.controls.activationTime_pos hκ
-  obtain ⟨t, a, M, ht, _, hapos, _, hb⟩ := ActivationCone.natural_reference_bounds
-    W.axis.scale_pos W.axis.natural W.controls.referenceWidth_pos W.controls.referenceWidth_small
-  have hA0 : ∀ eta ∈ Icc (-1 : ℝ) 1,
-      0 < referenceP1 (FromReference.refLog N W.controls.referenceWidth) (0, eta) := by
-    intro eta heta
-    exact hapos.trans_le (hb 0 ⟨le_rfl, ht.le⟩ eta heta).1
-  obtain ⟨O, hO, hKO, hv, hs⟩ := actual_shear_domain W.controls.activationTime_pos W.controls.kappa
-    N.endpoint_pos ReferencePath.parameterInterval_open
-      NaturalAxisCoefficients.original_interval_interior hL hU hA0
-  have hdir : HasStrictDirectionCollar (Icc (-1 : ℝ) 1)
-      (fun q : ℝ × ℝ => activationStress W (q.2, q.1)) G.coefficient
-      (activationSpeed W) (activationSlope W) G.width := by
-    apply G.aligned_collar isCompact_Icc hpos hO hKO hv.continuousOn hs.continuousOn
-    intro eta heta
-    have hz := actual_shear_coordinates_zero W.controls.activationTime_pos W.controls.kappa
-      N.endpoint_pos ReferencePath.parameterInterval_open hL hU
-        (NaturalAxisCoefficients.original_interval_interior heta)
-    change tilt (G.coefficient (eta, 0)) =
-      actualP2 W.controls.activationTime W.controls.kappa N.endpoint
-        (FromReference.refLog N W.controls.referenceWidth) (FromReference.refAxial N W.controls.referenceWidth)
-        (0, eta) / actualP1 W.controls.activationTime W.controls.kappa
-          (FromReference.refLog N W.controls.referenceWidth) (0, eta)
-    rw [hz.1, hz.2]
-    exact halign eta heta
-  refine ⟨G, hpos, hdir.true_of_speed isCompact_Icc hO hKO hv.continuousOn ?_⟩
-  intro eta heta
-  have hz := actual_shear_coordinates_zero W.controls.activationTime_pos W.controls.kappa
-    N.endpoint_pos ReferencePath.parameterInterval_open hL hU
-      (NaturalAxisCoefficients.original_interval_interior heta)
-  change 2 < shearSize W.controls.activationTime W.controls.kappa N.endpoint
-    (FromReference.refLog N W.controls.referenceWidth) (FromReference.refAxial N W.controls.referenceWidth) (0, eta)
-  unfold shearSize
-  rw [hz.1, hz.2]
-  exact (show (2 : ℝ) < 2 + 1 / 8 by norm_num).trans (hb 0 ⟨le_rfl, ht.le⟩ eta heta).2.1
-
 variable {W : NominalProfile.Witness F} {d : ModulatedProfileAssembly.LoopData W}
     (v : ModulatedProfileAssembly.Witness d)
 
@@ -896,17 +754,60 @@ theorem inner_direction_positive (hcone : FullTrueCone v) :
         (leftChart (leftEdge W) (logStress v.profiles F.data.h)) G.coefficient
         (leftChart (leftEdge W) (logSpeed v.profiles))
         (leftChart (leftEdge W) (logSlope v.profiles)) G.width := by
-  obtain ⟨G, hpos, hdir⟩ := activation_direction_positive W (kappa_lt_one v hcone)
+  obtain ⟨G, hB, hE⟩ := (fun W (hκ : W.controls.kappa < 1) ↦ show ∃ G : EdgeFactor (Icc (-1 : ℝ) 1) (W.controls.activationTime ^ 2)
+          (fun q : ℝ × ℝ => activationStress W (q.2, q.1)),
+        (∀ eta ∈ Icc (-1 : ℝ) 1, 0 < (G.coefficient (eta, 0)).1) ∧
+        HasTrueDirectionCollar (Icc (-1 : ℝ) 1)
+          (fun q => activationStress W (q.2, q.1)) G.coefficient
+          (activationSpeed W) (activationSlope W) G.width by
+      let N := W.axis.referenceInput
+      have hL := FromReference.refLog_smooth N W.controls.referenceWidth_pos W.controls.referenceWidth_small
+      have hU := FromReference.refAxial_smooth N W.controls.referenceWidth_pos W.controls.referenceWidth_small
+      obtain ⟨G, hB, hC⟩ := exists_natural_activation_factor_aligned W.axis.scale_pos W.axis.natural
+        F.axisDatum_contDiff W.axis.small W.controls.referenceWidth_pos W.controls.referenceWidth_small
+          W.controls.activationTime_pos hκ
+      obtain ⟨t, a, M, ht, _, hD, _, hb⟩ := ActivationCone.natural_reference_bounds
+        W.axis.scale_pos W.axis.natural W.controls.referenceWidth_pos W.controls.referenceWidth_small
+      obtain ⟨O, hO, hKO, hv, hs⟩ := actual_shear_domain W.controls.activationTime_pos W.controls.kappa
+        N.endpoint_pos ReferencePath.parameterInterval_open
+          NaturalAxisCoefficients.original_interval_interior hL hU (show ∀ eta ∈ Icc (-1 : ℝ) 1,
+          0 < referenceP1 (FromReference.refLog N W.controls.referenceWidth) (0, eta) by
+              intro eta hA
+              exact hD.trans_le (hb 0 ⟨le_rfl, ht.le⟩ eta hA).1)
+      refine ⟨G, hB, (show HasStrictDirectionCollar (Icc (-1 : ℝ) 1)
+          (fun q => activationStress W (q.2, q.1)) G.coefficient
+          (activationSpeed W) (activationSlope W) G.width by
+          apply G.aligned_collar isCompact_Icc hB hO hKO hv.continuousOn hs.continuousOn
+          intro eta hA
+          have hz := actual_shear_coordinates_zero W.controls.activationTime_pos W.controls.kappa
+            N.endpoint_pos ReferencePath.parameterInterval_open hL hU
+              (NaturalAxisCoefficients.original_interval_interior hA)
+          change tilt (G.coefficient (eta, 0)) =
+            actualP2 W.controls.activationTime W.controls.kappa N.endpoint
+              (FromReference.refLog N W.controls.referenceWidth) (FromReference.refAxial N W.controls.referenceWidth)
+              (0, eta) / actualP1 W.controls.activationTime W.controls.kappa
+                (FromReference.refLog N W.controls.referenceWidth) (0, eta)
+          rw [hz.1, hz.2]
+          exact hC eta hA).true_of_speed isCompact_Icc hO hKO hv.continuousOn ?_⟩
+      intro eta hA
+      have hz := actual_shear_coordinates_zero W.controls.activationTime_pos W.controls.kappa
+        N.endpoint_pos ReferencePath.parameterInterval_open hL hU
+          (NaturalAxisCoefficients.original_interval_interior hA)
+      change 2 < shearSize W.controls.activationTime W.controls.kappa N.endpoint
+        (FromReference.refLog N W.controls.referenceWidth) (FromReference.refAxial N W.controls.referenceWidth) (0, eta)
+      unfold shearSize
+      rw [hz.1, hz.2]
+      exact (show (2 : ℝ) < 2 + 1 / 8 by norm_num).trans (hb 0 ⟨le_rfl, ht.le⟩ eta hA).2.1) W (kappa_lt_one v hcone)
   let G' := G.transfer (lt_min (innerWidth_pos v) G.width_pos)
     (min_le_right (innerWidth v) G.width)
-      (fun eta heta x _ hx => modulated_activation_stress v (hx.trans_le (min_le_left _ _)) heta)
-  refine ⟨G', hpos, ?_⟩
-  apply trueDirection_transfer hdir (lt_min (innerWidth_pos v) G.width_pos)
-  · exact fun eta heta x _ hx => modulated_activation_stress v (hx.trans_le (min_le_left _ _)) heta
-  · exact fun eta heta x _ hx =>
-      (modulated_activation_speed_slope v (hx.trans_le (min_le_left _ _)) heta).1
-  · exact fun eta heta x _ hx =>
-      (modulated_activation_speed_slope v (hx.trans_le (min_le_left _ _)) heta).2
+      (fun eta hA x _ hx => modulated_activation_stress v (hx.trans_le (min_le_left _ _)) hA)
+  refine ⟨G', hB, ?_⟩
+  apply trueDirection_transfer hE (lt_min (innerWidth_pos v) G.width_pos)
+  · exact fun eta hA x _ hx => modulated_activation_stress v (hx.trans_le (min_le_left _ _)) hA
+  · exact fun eta hA x _ hx =>
+      (modulated_activation_speed_slope v (hx.trans_le (min_le_left _ _)) hA).1
+  · exact fun eta hA x _ hx =>
+      (modulated_activation_speed_slope v (hx.trans_le (min_le_left _ _)) hA).2
 
 /-- The actual terminal inverse-cubic factor, with its positive angular
 orientation and strict directional certificate on the same factor. -/
@@ -922,14 +823,14 @@ theorem outer_direction_positive :
   let G := terminalEdgeFactor hC F.data (TerminalHistoryBridge.shift F W.controls.radius)
     (outerWidth v) (outerWidth_pos v)
   let G' := G.transfer (outerWidth_pos v) le_rfl
-    (fun eta heta x _ hx => modulated_terminal_stress v hx heta)
-  refine ⟨G', fun eta heta => TerminalEdgeFactor.profileAngularFactor_zero_pos hC F.data
-    (TerminalHistoryBridge.shift F W.controls.radius) heta, ?_⟩
+    (fun eta hA x _ hx => modulated_terminal_stress v hx hA)
+  refine ⟨G', fun eta hA => TerminalEdgeFactor.profileAngularFactor_zero_pos hC F.data
+    (TerminalHistoryBridge.shift F W.controls.radius) hA, ?_⟩
   apply trueDirection_transfer
     (terminal_true_direction hC F.data (TerminalHistoryBridge.shift F W.controls.radius)) (outerWidth_pos v)
-  · exact fun eta heta x _ hx => modulated_terminal_stress v hx heta
-  · exact fun eta heta x _ hx => (modulated_terminal_speed_slope v hx heta).1
-  · exact fun eta heta x _ hx => (modulated_terminal_speed_slope v hx heta).2
+  · exact fun eta hA x _ hx => modulated_terminal_stress v hx hA
+  · exact fun eta hA x _ hx => (modulated_terminal_speed_slope v hx hA).1
+  · simp_all [modulated_terminal_speed_slope]
 
 end OrientedFactors
 
@@ -939,7 +840,7 @@ open StressActivation
 
 variable {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
 
-theorem activationStress_zero_of_nonpos {x eta : ℝ} (hx : x ≤ 0)
+theorem activationStress_zero_of_nonpos {x eta} (hx : x ≤ 0)
     (hη : eta ∈ Icc (-1 : ℝ) 1) : activationStress W (x, eta) = 0 := by
   let N := W.axis.referenceInput
   let L := FromReference.refLog N W.controls.referenceWidth
@@ -948,77 +849,64 @@ theorem activationStress_zero_of_nonpos {x eta : ℝ} (hx : x ≤ 0)
     W.controls.referenceWidth_small F.axisDatum F.axisDatum_contDiff
   have hL := FromReference.refLog_smooth N W.controls.referenceWidth_pos W.controls.referenceWidth_small
   have hU := FromReference.refAxial_smooth N W.controls.referenceWidth_pos W.controls.referenceWidth_small
-  have hi := ActivationStocks.FromReference.initial_smooth N W.controls.referenceWidth_pos
-    W.controls.referenceWidth_small F.axisDatum F.axisDatum_contDiff
-  have hcoef : ∀ eta ∈ ReferencePath.parameterInterval, NaturalAxisData.L F.data.h eta ≠ 0 := by
-    intro eta heta
-    exact (NaturalAxisCoefficients.L_pos_on_window (NaturalAxisRange.ofSmall W.axis.small) ⟨heta.1.le, heta.2.le⟩).ne'
-  obtain ⟨P, Q, _, _, hfactor⟩ := ActivationStocks.exists_log_stock_factors F.data.h
-    N.endpoint_pos I ReferencePath.parameterInterval_open hL hU hi hcoef
+  obtain ⟨P, Q, _, _, hA⟩ := ActivationStocks.exists_log_stock_factors F.data.h
+    N.endpoint_pos I ReferencePath.parameterInterval_open hL hU (ActivationStocks.FromReference.initial_smooth N W.controls.referenceWidth_pos
+        W.controls.referenceWidth_small F.axisDatum F.axisDatum_contDiff) (show ∀ eta ∈ ReferencePath.parameterInterval, NaturalAxisData.L F.data.h eta ≠ 0 by
+        intro eta hB
+        exact (NaturalAxisCoefficients.L_pos_on_window (NaturalAxisRange.ofSmall W.axis.small) ⟨hB.1.le, hB.2.le⟩).ne')
   have hηJ := NaturalAxisCoefficients.original_interval_interior hη
-  have hf := hfactor W.controls.activationTime W.controls.activationTime_pos.ne' W.controls.kappa
+  have hf := hA W.controls.activationTime W.controls.activationTime_pos.ne' W.controls.kappa
     (x / W.controls.activationTime) eta hηJ
-  have hTx : W.controls.activationTime * (x / W.controls.activationTime) = x := by
-    field_simp [W.controls.activationTime_pos.ne']
-  have hzero : ActivationBounds.scaledDistance
-      ((W.controls.kappa, W.controls.activationTime), (x / W.controls.activationTime, eta)) = 0 := by
-    unfold ActivationBounds.scaledDistance
-    rw [activation_zero (by norm_num : (0 : ℝ) < 1) W.controls.kappa
-      (div_nonpos_of_nonpos_of_nonneg hx W.controls.activationTime_pos.le), mul_zero]
-  rw [hTx, hzero, zero_mul, zero_mul] at hf
+  rw [(show W.controls.activationTime * (x / W.controls.activationTime) = x by field_simp [W.controls.activationTime_pos.ne']), (show ActivationBounds.scaledDistance
+      ((W.controls.kappa, W.controls.activationTime), (x / W.controls.activationTime, eta)) = 0 by
+      unfold ActivationBounds.scaledDistance
+      rw [activation_zero (by norm_num : (0 : ℝ) < 1) W.controls.kappa
+        (div_nonpos_of_nonpos_of_nonneg hx W.controls.activationTime_pos.le), mul_zero]), zero_mul, zero_mul] at hf
   have hm := ActivationCone.natural_reference_log_match W.axis.scale_pos W.axis.natural.profile.family
     F.axisDatum_contDiff W.axis.small W.controls.referenceWidth_pos W.controls.referenceWidth_small
       (hx.trans W.controls.referenceWidth_pos.le) hη
   have hs1 : ActivationCone.activatedStockOne F.data.h N.endpoint I L U
       W.controls.activationTime W.controls.kappa (x, eta) = referenceP1 L (x, eta) :=
-    (sub_eq_zero.mp hf.1).trans hm.1
+    (sub_eq_zero.1 hf.1).trans hm.1
   have hs2 : ActivationCone.activatedStockTwo F.data.h N.endpoint I L U
       W.controls.activationTime W.controls.kappa (x, eta) = referenceP2 N.endpoint L U (x, eta) :=
-    (sub_eq_zero.mp hf.2).trans hm.2
+    (sub_eq_zero.1 hf.2).trans hm.2
   have hd : damping W.controls.activationTime W.controls.kappa x = 1 := by
     rw [damping, activation_zero W.controls.activationTime_pos W.controls.kappa hx, sub_zero]
-  have hangular : activatedAngular W.controls.activationTime W.controls.kappa L (x, eta) =
-      referenceAngular L (x, eta) := by
-    unfold activatedAngular referenceAngular
-    rw [controlled_eq_reference_before W.controls.activationTime_pos W.controls.kappa
-      ReferencePath.parameterInterval_open hL hx hηJ]
   have ha := actualP1_eq W.controls.activationTime W.controls.kappa
     ReferencePath.parameterInterval_open hL x hηJ
   have hb := actualP2_eq W.controls.activationTime W.controls.kappa N.endpoint_pos
     (L := L) ReferencePath.parameterInterval_open hU x hηJ
-  have hrf : referenceAngular L (x, eta) ≠ 0 := (Real.exp_pos _).ne'
+  have hrf : referenceAngular L (x, eta) ≠ 0 := (exp_pos _).ne'
   rw [hd, one_mul] at ha
-  rw [hd, one_mul, hangular, div_self hrf, mul_one] at hb
+  rw [hd, one_mul, (show activatedAngular W.controls.activationTime W.controls.kappa L (x, eta) =
+      referenceAngular L (x, eta) by
+      unfold activatedAngular referenceAngular
+      rw [controlled_eq_reference_before W.controls.activationTime_pos W.controls.kappa
+        ReferencePath.parameterInterval_open hL hx hηJ]), div_self hrf, mul_one] at hb
   change ActivationCone.activatedStress F.data.h N.endpoint I L U
     W.controls.activationTime W.controls.kappa (x, eta) = 0
   unfold ActivationCone.activatedStress
   rw [hs1, hs2, ha, hb]
-  simp only [L, U, sub_self, mul_zero, Prod.mk_zero_zero]
+  simp [L, U, sub_self, mul_zero, Prod.mk_zero_zero]
 
 variable {W} {d : ModulatedProfileAssembly.LoopData W} (v : ModulatedProfileAssembly.Witness d)
 
-theorem logStress_zero_before {eta y : ℝ} (hy : y ≤ leftEdge W)
+theorem logStress_zero_before {eta y} (hy : y ≤ leftEdge W)
     (hη : eta ∈ Icc (-1 : ℝ) 1) : logStress v.profiles F.data.h (eta, y) = 0 := by
-  have hx : y - leftEdge W ≤ 0 := sub_nonpos.mpr hy
-  have he := modulated_activation_stress v (hx.trans_lt (innerWidth_pos v)) hη
-  have hz := activationStress_zero_of_nonpos W hx hη
-  have hc : ActiveAnnulusWeight.leftChart (leftEdge W) (logStress v.profiles F.data.h)
-      (eta, y - leftEdge W) = logStress v.profiles F.data.h (eta, y) := by
-    simp only [ActiveAnnulusWeight.leftChart, add_sub_cancel]
-  exact hc.symm.trans (he.trans hz)
+  have hx : y - leftEdge W ≤ 0 := sub_nonpos.2 hy
+  exact (show ActiveAnnulusWeight.leftChart (leftEdge W) (logStress v.profiles F.data.h)
+      (eta, y - leftEdge W) = logStress v.profiles F.data.h (eta, y) by simp [ActiveAnnulusWeight.leftChart, add_sub_cancel]).symm.trans ((modulated_activation_stress v (hx.trans_lt (innerWidth_pos v)) hη).trans (activationStress_zero_of_nonpos W hx hη))
 
 /-- Both actual leading stress components are zero on the entire inner
 physical region, with the axis included by their literal formulas. -/
-theorem stress_zero_before {p : Point} (hX : 0 ≤ p.1)
+theorem stress_zero_before {p} (hX : 0 ≤ p.1)
     (hbefore : p.1 ≤ NominalConeAssembly.activeLeft W)
     (hη : p.2 ∈ Icc (-1 : ℝ) 1) : stress v.profiles F.data.h p = 0 := by
   rcases hX.eq_or_lt with hz | hx
-  · have hzero : p.1 = 0 := hz.symm
-    simp only [stress, LeadingStress.theta, LeadingStress.axial, hzero, mul_zero, zero_mul,
-      Real.sqrt_zero, zero_div, add_zero, Prod.mk_zero_zero]
-  · have hy : Real.log p.1 ≤ leftEdge W := Real.log_le_log hx hbefore
-    have hh := logStress_zero_before v hy hη
-    simpa only [logStress, logPoint, Function.comp_apply, Real.exp_log hx] using hh
+  · grind [stress, LeadingStress.theta, LeadingStress.axial, mul_zero, zero_mul, sqrt_zero, zero_div, add_zero, Prod.mk_zero_zero]
+  · have hy : log p.1 ≤ leftEdge W := log_le_log hx hbefore
+    simpa [logStress, logPoint, comp_apply, exp_log hx] using (logStress_zero_before v hy hη)
 
 end InnerExterior
 

@@ -110,9 +110,9 @@ omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
   simp [angularAverage]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem bilinearCovariance_comm (u v : Oscillation D) (i j : Fin 3) :
+theorem bilinearCovariance_comm (u v : Oscillation D) i j :
     bilinearCovariance u v i j = bilinearCovariance v u j i := by
-  simp only [bilinearCovariance, mul_comm]
+  simp [bilinearCovariance, mul_comm]
 
 namespace State
 
@@ -168,8 +168,8 @@ noncomputable def addIncrement (s : State D) (m : Triple D) (p : ScalarField D)
   errors := s.errors.add e
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem totalVelocity_addIncrement (s : State D) (c : Context D) (m : Triple D)
-    (p : ScalarField D) (u : Oscillation D) (q : OscillatoryScalar D) (e : ExcludedErrors D) :
+theorem totalVelocity_addIncrement (s : State D) c m
+    p u q e :
     (s.addIncrement m p u q e).totalVelocity c =
       fun n x => s.totalVelocity c n x +
         ![m.radial n x.1, m.angular n x.1, m.axial n x.1] + u n x := by
@@ -246,7 +246,7 @@ noncomputable def debt (c : Context (PressureStream.Lift S))
 
 def DefectBounds (s : StripData S) (σ : ℝ) (c : Context (PressureStream.Lift S))
     (u : State (PressureStream.Lift S)) : Prop :=
-  ∀ i : Fin 3, UnweightedClass s (1 + σ) (fun n x => debt c u n x i)
+  ∀ i, UnweightedClass s (1 + σ) (fun n x => debt c u n x i)
 
 end Moments
 
@@ -271,17 +271,17 @@ noncomputable def reconstructPressure (r : ReconstructionData) (c : Context (Lif
   { u with pressure := (fun n => PressureStream.meanPressure r.exponent r.inner r.outer
       (r.frequency n) r.inner_lt_outer r.radialDirection (u.gr c n)) }
 
-@[simp] theorem reconstructPressure_gr (r : ReconstructionData) (c : Context (Lift S))
+@[simp] theorem reconstructPressure_gr r c
     (u : State (Lift S)) : (reconstructPressure r c u).gr c = u.gr c := rfl
 
-@[simp] theorem reconstructPressure_covariance (r : ReconstructionData)
-    (c : Context (Lift S)) (u : State (Lift S)) :
+@[simp] theorem reconstructPressure_covariance r
+    c (u : State (Lift S)) :
     (reconstructPressure r c u).covariance = u.covariance := rfl
 
 /-- Explicit graph operators with the pressure primitive's radial direction. -/
 noncomputable def graphOperators (r : ReconstructionData) (epsilon fast : ℕ → ℝ)
     (axial slowTime : S × PressureStream.Plane) (temporal : PressureStream.Plane) :
-    MeanIncrementBounds.Operators (Lift S) where
+    Operators (Lift S) where
   epsilon := epsilon
   radialFrequency := r.frequency
   fastCoefficient := fast
@@ -293,31 +293,28 @@ noncomputable def graphOperators (r : ReconstructionData) (epsilon fast : ℕ �
   vR := (0, (0, r.radialDirection))
   vT := (0, (0, temporal))
 
-theorem graphOperators_dr (r : ReconstructionData) (epsilon fast : ℕ → ℝ)
-    (axial slowTime : S × PressureStream.Plane) (temporal : PressureStream.Plane)
-    (f : ScalarField (Lift S)) (n : ℕ) (x : Lift S) :
+theorem graphOperators_dr r epsilon fast
+    axial slowTime temporal
+    (f : ScalarField (Lift S)) n x :
     (graphOperators r epsilon fast axial slowTime temporal).dr f n x =
       PressureStream.graphDr (PressureStream.physicalSpeed r.exponent (r.frequency n))
         (0, r.radialDirection) (f n) x := by
-  have he : ((1 : ℝ), ((0 : S), (0 : PressureStream.Plane))) +
+  rw [PressureStream.graphDr, ← (show ((1 : ℝ), ((0 : S), (0 : PressureStream.Plane))) +
       (r.frequency n * RadialPullback.radialJacobian r.exponent x.1) •
         ((0 : ℝ), ((0 : S), r.radialDirection)) =
       PressureStream.radialVector (PressureStream.physicalSpeed r.exponent (r.frequency n))
-        ((0 : S), r.radialDirection) x := by
-    simp [PressureStream.radialVector, PressureStream.physicalSpeed, mul_comm]
-  rw [PressureStream.graphDr, ← he, map_add, map_smul]
-  simp [graphOperators, MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
+        ((0 : S), r.radialDirection) x by simp [PressureStream.radialVector, PressureStream.physicalSpeed, mul_comm]), map_add, map_smul]
+  simp [graphOperators, Operators.dr, graphDerivative,
     mul_assoc]
 
-theorem graphOperators_dz (r : ReconstructionData) (epsilon fast : ℕ → ℝ)
-    (axial slowTime : S × PressureStream.Plane) (temporal : PressureStream.Plane)
-    (f : ScalarField (Lift S)) (n : ℕ) (x : Lift S) :
+theorem graphOperators_dz r epsilon fast
+    axial slowTime temporal
+    (f : ScalarField (Lift S)) n x :
     (graphOperators r epsilon fast axial slowTime temporal).dz f n x =
       PressureStream.graphDz (epsilon n • axial) (f n) x := by
-  have he : ((0 : ℝ), epsilon n • axial) = epsilon n • ((0 : ℝ), axial) := by simp
   change epsilon n * fderiv ℝ (f n) x (0, axial) =
     fderiv ℝ (f n) x (0, epsilon n • axial)
-  rw [he, map_smul]
+  rw [(show ((0 : ℝ), epsilon n • axial) = epsilon n • ((0 : ℝ), axial) by simp), map_smul]
   rfl
 
 end Fields
@@ -329,7 +326,7 @@ variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensiona
 /-- The actual temporal increment, including the compactified axial stream. -/
 noncomputable def temporalIncrement (r : ReconstructionData) (h : ℝ)
     (axial : S × PressureStream.Plane) (c : Context (Lift S)) (u : State (Lift S)) :
-    MeanIncrementBounds.Triple (Lift S) where
+    Triple (Lift S) where
   radial := fun n => TemporalMeanUpdate.radialUpdate r.exponent r.inner r.outer
     (r.frequency n) r.radialDirection (c.operators.epsilon n • axial) h n (u.axialResidual c n)
   angular := fun n => TemporalMeanUpdate.desiredIncrement h n (u.thetaResidual c n)
@@ -382,7 +379,7 @@ noncomputable def rankPotential (p : ReconstructionData) (r : RankData S)
 
 noncomputable def rankIncrement (p : ReconstructionData) (r : RankData S)
     (axial : S × PressureStream.Plane) (c : Context (Lift S)) (u : State (Lift S)) :
-    MeanIncrementBounds.Triple (Lift S) where
+    Triple (Lift S) where
   radial := fun n => PressureStream.streamBeta (c.operators.epsilon n • axial)
     (rankPotential p r c u n)
   angular := fun n => MeanRankUpdate.slowLift (rankAngular r c u n)
@@ -390,8 +387,8 @@ noncomputable def rankIncrement (p : ReconstructionData) (r : RankData S)
     (PressureStream.physicalSpeed p.exponent (p.frequency n)) ((0 : S), p.radialDirection)
     (rankPotential p r c u n)
 
-theorem rank_model_rows (r : RankData S) (c : Context (Lift S)) (u : State (Lift S))
-    (n : ℕ) (x : S) (hlam : 0 < r.lambda) (hC : r.coefficient n x ≠ 0)
+theorem rank_model_rows r (c : Context (Lift S)) (u : State (Lift S))
+    n x (hlam : 0 < r.lambda) (hC : r.coefficient n x ≠ 0)
     (ha : 0 < r.inner) (hab : r.inner < r.outer) (hell : 0 < r.length n x)
     (hU : r.velocity n x ≠ 0) :
     FiveRowRank.FiveRows
@@ -403,8 +400,8 @@ theorem rank_model_rows (r : RankData S) (c : Context (Lift S)) (u : State (Lift
 
 /-- The linear rows hold for the actual base whenever it agrees with the
 prescribed background on the support of the constructed bumps. -/
-theorem rank_rows_on_patch (r : RankData S) (c : Context (Lift S)) (u : State (Lift S))
-    (n : ℕ) (x : S) (Y : PressureStream.Plane)
+theorem rank_rows_on_patch r (c : Context (Lift S)) (u : State (Lift S))
+    n x Y
     (hlam : 0 < r.lambda) (hC : r.coefficient n x ≠ 0)
     (ha : 0 < r.inner) (hab : r.inner < r.outer) (hell : 0 < r.length n x)
     (hU : r.velocity n x ≠ 0)

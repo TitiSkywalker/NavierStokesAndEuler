@@ -48,9 +48,9 @@ theorem gradeRadius_bounds :
     (le_max_right _ _).trans ((le_max_right _ _).trans
       ((le_max_right _ _).trans (le_max_right _ _)))⟩
 
-theorem gradeRadius_guards (hC : 0 ≤ C) (R' : ℝ)
+theorem gradeRadius_guards (hC : 0 ≤ C) R'
     (hR : L.gradeRadius (P := P) N C ≤ R') :
-    ∃ h : L.R ≤ R', GradeGuards (P := P) (L.enlargeRadius R' h)
+    ∃ h, GradeGuards (P := P) (L.enlargeRadius R' h)
       (N.enlargeRadius R' h) C := by
   have hb := L.gradeRadius_bounds (P := P) N C
   refine ⟨hb.1.trans hR, ?_⟩
@@ -96,10 +96,10 @@ theorem commonRadius_bounds :
   have hlp := hl.trans (L.gradeRadius_bounds (P := P) N terminalCost).1
   have he := le_max_left (0 : ℝ) extra
   have he' := le_max_right (0 : ℝ) extra
-  dsimp only [commonRadius]
+  dsimp [commonRadius]
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> linarith
 
-theorem commonRadius_guards (hC : 0 ≤ terminalCost) (R' : ℝ)
+theorem commonRadius_guards (hC : 0 ≤ terminalCost) R'
     (hR : commonRadius M L N CB terminalCost extra ≤ R') :
     ∃ (hM : Rm ≤ R') (hL : L.R ≤ R'),
       EulerMeanPacketProvider.Budget.GradeGuards (M.enlargeRadius R' hM) ∧

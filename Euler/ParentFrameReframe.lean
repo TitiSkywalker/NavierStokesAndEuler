@@ -65,10 +65,10 @@ def reframe : ParentFrame (A.transverseData m' hm' R' S hS) τ where
 @[simp] theorem reframe_epsilon : (P.reframe m' hm' R').epsilon=P.epsilon := rfl
 @[simp] theorem reframe_horizon : (P.reframe m' hm' R').horizon=P.horizon := rfl
 
-@[simp] theorem reframe_rayScale (hτ : 0 < τ) (hτT : τ < A.T) :
+@[simp] theorem reframe_rayScale hτ (hτT : τ < A.T) :
     (P.reframe m' hm' R').rayScale hτ hτT=P.rayScale hτ hτT := rfl
 
-@[simp] theorem reframe_terminalBound (CM CH : ℝ) :
+@[simp] theorem reframe_terminalBound CM CH :
     (P.reframe m' hm' R').terminalBound CM CH=P.terminalBound CM CH := rfl
 
 end EulerPacketSourceGeometry.ParentFrame

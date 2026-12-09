@@ -50,39 +50,39 @@ def physicalVelocity (u : C(K,Supported period U S hS)) : C(K,Supported period E
   supportedMultiplierMap period S hS Q.field u
 
 theorem projectedForcing_contDiff (f : C(K,Supported period E S hS))
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS f))) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS f))) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a
       (includePath period S hS (projectedForcing period S hS Q c hc hQ f))) :=
   supported_product_orbit_contDiff period (sourceForcing Q c hc hQ)
     (sourceForcing_translation_contDiff Q c hc hQ) S hS f hf
 
 omit [CompleteSpace U] [CompleteSpace E] in
 theorem physicalVelocity_contDiff (u : C(K,Supported period U S hS))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS u))) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS u))) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a
       (includePath period S hS (physicalVelocity period S hS Q u))) :=
   supported_product_orbit_contDiff period Q.field Q.translation_contDiff S hS u hu
 
 /-- The source forcing multiplication costs an explicit coefficient polynomial,
 with no change to the forcing's radius or shift. -/
 theorem projectedForcing_block_bound
-    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
+    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) q
     (f : C(K,Supported period E S hS))
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS f)))
-    (Rc C Ri R D : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS f)))
+    Rc C Ri R D (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hRi : 2*gramCost c C 1*(Rc+1) ≤ Ri)
     (hR : sobolevCoefficientRadius ι (4*Ri) ≤ R)
     (hbQ : ∀ n t x, ‖iteratedFDeriv ℝ n (Q.field t : Space → U →L[ℝ] E) x‖ ≤ C*majorant Rc 0 n)
-    (d : ℕ) (hbf : ∀ n, block directions q
-      (fun a : LiftTangent => pathTranslate period a (includePath period S hS f)) n 0 ≤ D*majorant R d n)
-    (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate period a
+    d (hbf : ∀ n, block directions q
+      (fun a => pathTranslate period a (includePath period S hS f)) n 0 ≤ D*majorant R d n)
+    n :
+    block directions q (fun a => pathTranslate period a
       (includePath period S hS (projectedForcing period S hS Q c hc hQ f))) n 0 ≤
       (3*sobolevCoefficientAmplitude ι q (4*Ri) (3*Ri*C)*D)*majorant R d n := by
-  obtain ⟨hRi₀,-⟩ := inverseRadius_bounds c C Rc Ri hc hRc hRi
-  change block directions q (fun a : LiftTangent => pathTranslate period a
+  obtain ⟨hA,-⟩ := inverseRadius_bounds c C Rc Ri hc hRc hRi
+  change block directions q (fun a => pathTranslate period a
     (includePath period S hS (supportedMultiplierMap period S hS (sourceForcing Q c hc hQ) f))) n 0 ≤ _
-  rw [include_supportedMultiplier]
+  simp only [include_supportedMultiplier]
   exact product_orbit_block_bound period (sourceForcing Q c hc hQ)
     (sourceForcing_translation_contDiff Q c hc hQ) directions hd q (includePath period S hS f) hf
     (4*Ri) (3*Ri*C) R D (by positivity) (by positivity) hD hR
@@ -91,21 +91,21 @@ theorem projectedForcing_block_bound
 omit [CompleteSpace U] [CompleteSpace E] in
 /-- Reconstruction by the physical frame also preserves the same external radius. -/
 theorem physicalVelocity_block_bound
-    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
+    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) q
     (u : C(K,Supported period U S hS))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS u)))
-    (Rc C R D : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS u)))
+    Rc C R D (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hR : sobolevCoefficientRadius ι Rc ≤ R)
     (hbQ : ∀ n t x, ‖iteratedFDeriv ℝ n (Q.field t : Space → U →L[ℝ] E) x‖ ≤ C*majorant Rc 0 n)
-    (d : ℕ) (hbu : ∀ n, block directions q
-      (fun a : LiftTangent => pathTranslate period a (includePath period S hS u)) n 0 ≤ D*majorant R d n)
-    (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate period a
+    d (hbu : ∀ n, block directions q
+      (fun a => pathTranslate period a (includePath period S hS u)) n 0 ≤ D*majorant R d n)
+    n :
+    block directions q (fun a => pathTranslate period a
       (includePath period S hS (physicalVelocity period S hS Q u))) n 0 ≤
       (3*sobolevCoefficientAmplitude ι q Rc C*D)*majorant R d n := by
-  change block directions q (fun a : LiftTangent => pathTranslate period a
+  change block directions q (fun a => pathTranslate period a
     (includePath period S hS (supportedMultiplierMap period S hS Q.field u))) n 0 ≤ _
-  rw [include_supportedMultiplier]
+  simp only [include_supportedMultiplier]
   exact product_orbit_block_bound period Q.field Q.translation_contDiff directions hd q
     (includePath period S hS u) hu Rc C R D hRc hC hD hR
     (fun j a => Q.norm_iteratedFDeriv_translation_le j _

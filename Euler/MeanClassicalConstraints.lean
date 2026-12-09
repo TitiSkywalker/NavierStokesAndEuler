@@ -31,33 +31,26 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerVectorCalculus EulerM
   EulerMeanSmoothRepresentative EulerMeanPressure EulerCanonicalGraphPotential
 open scoped ContDiff
 
-theorem solenoidal_representative_divergence (u : L2) (hu : u ∈ solenoidalSpace)
-    (f : Space → Space) (hf : ContDiff ℝ ∞ f) (hrep : u =ᵐ[volume] f) :
+theorem solenoidal_representative_divergence u (hu : u ∈ solenoidalSpace)
+    f (hf : ContDiff ℝ ∞ f) (hrep : u =ᵐ[volume] f) :
     ∀ x, divergence f x = 0 := by
-  have he : divergence f = coordinateTrace ∘ fderiv ℝ f := by
-    funext x
-    exact (coordinateTrace_eq_linearTrace (fderiv ℝ f x)).symm
   have hc : Continuous (divergence f) := by
-    rw [he]
+    rw [(show divergence f = coordinateTrace ∘ fderiv ℝ f by
+        funext x
+        exact (coordinateTrace_eq_linearTrace (fderiv ℝ f x)).symm)]
     exact coordinateTrace.continuous.comp (hf.fderiv_right (m := ∞) (by simp)).continuous
-  have hz : divergence f =ᵐ[volume] 0 :=
-    ae_eq_zero_of_integral_contDiff_smul_eq_zero hc.locallyIntegrable (fun φ hφ hcφ => by
-      have hw := weak_divergence_test hu φ hcφ hφ
-      have hi := gradient_test_integration_by_parts f hf φ hcφ hφ
-      have heq : (∫ x, ⟪gradient φ x, u x⟫_ℝ) = ∫ x, ⟪gradient φ x, f x⟫_ℝ := by
-        apply integral_congr_ae
-        filter_upwards [hrep] with x hx
-        rw [hx]
-      change (∫ x, φ x * divergence f x) = 0
-      rw [heq, hi] at hw
-      exact neg_eq_zero.mp hw)
   intro x
-  exact congrFun (Measure.eq_of_ae_eq hz hc continuous_const) x
+  exact congrFun (Measure.eq_of_ae_eq (ae_eq_zero_of_integral_contDiff_smul_eq_zero hc.locallyIntegrable (fun φ hφ hcφ => by
+      have hw := weak_divergence_test hu φ hcφ hφ
+      change (∫ x, φ x * divergence f x) = 0
+      rw [(show (∫ x, ⟪gradient φ x, u x⟫_ℝ) = ∫ x, ⟪gradient φ x, f x⟫_ℝ by
+          apply integral_congr_ae
+          filter_upwards [hrep] with x hx
+          rw [hx]), (gradient_test_integration_by_parts f hf φ hcφ hφ)] at hw
+      exact neg_eq_zero.1 hw) : divergence f =ᵐ[volume] 0) hc continuous_const) x
 
 /-- The actual smooth representative inherits the weak solenoidal constraint pointwise. -/
-theorem representative_divergence (u : L2) (hu : u ∈ solenoidalSpace) (hs : SmoothOrbit u) :
-    ∀ x, divergence (representative u hs) x = 0 :=
-  solenoidal_representative_divergence u hu (representative u hs)
-    (representative_smooth u hs) (representative_ae u hs)
+theorem representative_divergence u (hu : u ∈ solenoidalSpace) hs :
+    ∀ x, divergence (representative u hs) x = 0 := by grind [solenoidal_representative_divergence, representative_smooth, representative_ae]
 
 end EulerMeanClassical

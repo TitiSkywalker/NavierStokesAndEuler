@@ -34,19 +34,19 @@ variable (P : ℝ) [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
   (B : C(K,Space →ᵇ Space →L[ℝ] Space))
   (hB : ContDiff ℝ ∞ (translateCoefficientPath B))
-  (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (p : C(K,LiftL2 P)) (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
 def potentialPath : C(K,LiftL2 P) := fullMultiplierMap P B (pathPrimitive P p)
 
 include hB hp in
 theorem potentialPath_orbit :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (potentialPath P B p)) :=
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (potentialPath P B p)) :=
   product_orbit_contDiff P B hB (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp)
 
 def potentialField (t : K) : LiftDomain P → Space :=
   pointField P (potentialPath P B p) (potentialPath_orbit P B hB p hp) t
 
-theorem potentialPath_ae (t : K) :
+theorem potentialPath_ae t :
     (potentialPath P B p t : LiftDomain P → Space) =ᵐ[liftMeasure P]
       fun x => B t x.1 (pointField P (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp) t x) := by
   filter_upwards [EulerLpOperatorField.full_ae (liftMeasure P) (fieldLift P (B t))
@@ -57,19 +57,18 @@ theorem potentialPath_ae (t : K) :
 /-- The canonical representative is the coefficient times the literal angular primitive. -/
 theorem potentialField_formula
     (hmean : ∀ t y, (∫ s in (0 : ℝ)..P, pointField P p hp t (y,(s : AddCircle P))) = 0)
-    (t : K) (y : Space) (θ : ℝ) :
+    t (y : Space) (θ : ℝ) :
     potentialField P B hB p hp t (y,(θ : AddCircle P)) =
       B t y (EulerAngleMeanZeroPrimitive.primitive P
         (fun s => pointField P p hp t (y,(s : AddCircle P))) θ) := by
-  have he : potentialField P B hB p hp t = fun x =>
-      B t x.1 (pointField P (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp) t x) := by
-    apply Measure.eq_of_ae_eq
-      ((pointField_ae P (potentialPath P B p) (potentialPath_orbit P B hB p hp) t).symm.trans
-        (potentialPath_ae P B p hp t))
-    · exact smoothField_continuous P _ (pointField_smooth P _ _ t)
-    · exact ((B t).continuous.comp continuous_fst).clm_apply
-        (smoothField_continuous P _ (pointField_smooth P _ _ t))
-  rw [he]
+  rw [(show potentialField P B hB p hp t = fun x =>
+      B t x.1 (pointField P (pathPrimitive P p) (pathPrimitive_orbit_contDiff P p hp) t x) by
+      apply Measure.eq_of_ae_eq
+        ((pointField_ae P (potentialPath P B p) (potentialPath_orbit P B hB p hp) t).symm.trans
+          (potentialPath_ae P B p hp t))
+      · exact smoothField_continuous P _ (pointField_smooth P _ _ t)
+      · exact ((B t).continuous.comp continuous_fst).clm_apply
+          (smoothField_continuous P _ (pointField_smooth P _ _ t)))]
   change B t y (pointField P (pathPrimitive P p)
     (pathPrimitive_orbit_contDiff P p hp) t (y,(θ : AddCircle P))) = _
   rw [pointField_primitive_formula P p hp hmean t y θ]
@@ -77,7 +76,7 @@ theorem potentialField_formula
 theorem potentialField_source_formula
     (hmean : ∀ t y, (∫ s in (0 : ℝ)..P, pointField P p hp t (y,(s : AddCircle P))) = 0)
     (m : K → Space → Space) (hBm : ∀ t y, B t y = potentialMultiplier (m t y))
-    (t : K) (y : Space) (θ : ℝ) :
+    t (y : Space) (θ : ℝ) :
     potentialField P B hB p hp t (y,(θ : AddCircle P)) =
       EulerPacketAngularPotential.potential P (m t y)
         (fun s => pointField P p hp t (y,(s : AddCircle P))) θ := by
@@ -88,22 +87,22 @@ theorem potentialField_source_formula
 
 include hB hp in
 /-- Angular integration and multiplication retain the input radius and external shift. -/
-theorem potentialPath_block_bound {ι : Type*} [Fintype ι]
-    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (Rc C R D : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
+theorem potentialPath_block_bound {ι} [Fintype ι]
+    (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    Rc C R D (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hR : sobolevCoefficientRadius ι Rc ≤ R)
     (hbB : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath B) a‖ ≤ C*majorant Rc 0 n)
-    (d : ℕ) (hbp : ∀ n, block directions q (fun a : LiftTangent => pathTranslate P a p) n 0 ≤
-      D*majorant R d n) (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate P a (potentialPath P B p)) n 0 ≤
+    d (hbp : ∀ n, block directions q (fun a => pathTranslate P a p) n 0 ≤
+      D*majorant R d n) n :
+    block directions q (fun a => pathTranslate P a (potentialPath P B p)) n 0 ≤
       (3*sobolevCoefficientAmplitude ι q Rc C*(P*D))*majorant R d n := by
   apply product_orbit_block_bound P B hB directions hd q (pathPrimitive P p)
     (pathPrimitive_orbit_contDiff P p hp) Rc C R (P*D) hRc hC
     (mul_nonneg (le_of_lt (Fact.out : 0 < P)) hD) hR hbB d _ n
   intro j
   have h := pathPrimitive_block_bound P directions q
-    (fun a : LiftTangent => pathTranslate P a p) hp j 0
-  simp only [pathPrimitive_translation] at h
+    (fun a => pathTranslate P a p) hp j 0
+  simp [pathPrimitive_translation] at h
   exact h.trans ((mul_le_mul_of_nonneg_left (hbp j) (le_of_lt (Fact.out : 0 < P))).trans_eq
     (mul_assoc P D _).symm)
 

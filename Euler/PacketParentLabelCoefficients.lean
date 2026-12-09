@@ -40,8 +40,7 @@ def gradientAmplitude (K : ℝ) : ℝ := embeddingCost*K^2
 def frameAmplitude (K : ℝ) : ℝ := 1+gradientAmplitude K
 
 theorem coefficientRadius_lower (K : ℝ) : 1024 ≤ coefficientRadius K := le_max_left _ _
-theorem coefficientRadius_nonneg (K : ℝ) : 0 ≤ coefficientRadius K :=
-  (by norm_num : (0 : ℝ) ≤ 1024).trans (coefficientRadius_lower K)
+theorem coefficientRadius_nonneg (K : ℝ) : 0 ≤ coefficientRadius K := by grind [coefficientRadius_lower]
 theorem gradientAmplitude_nonneg (K : ℝ) : 0 ≤ gradientAmplitude K :=
   mul_nonneg embeddingCost_nonneg (sq_nonneg K)
 theorem frameAmplitude_nonneg (K : ℝ) : 0 ≤ frameAmplitude K :=
@@ -49,9 +48,7 @@ theorem frameAmplitude_nonneg (K : ℝ) : 0 ≤ frameAmplitude K :=
 
 /-- An actual scalar label scaling with 0≤ℓ≤1 is a linear contraction. -/
 theorem labelScaling_norm_le (ℓ : ℝ) (hℓ : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1) :
-    ‖ℓ • ContinuousLinearMap.id ℝ Space‖ ≤ 1 := by
-  rw [norm_smul,Real.norm_of_nonneg hℓ]
-  exact (mul_le_mul_of_nonneg_left norm_id_le hℓ).trans (by simpa only [mul_one] using hℓ1)
+    ‖ℓ • ContinuousLinearMap.id ℝ Space‖ ≤ 1 := by simpa [norm_smul, Real.norm_of_nonneg hℓ, mul_one, Real.norm_of_nonneg, mul_le_mul_of_nonneg_left, norm_id_le]
 
 theorem source_block_bound (u : L2) (hu : SmoothOrbit u) (K : ℝ)
     (hb : ∀ n, classicalBlockSize direction 6 u hu n ≤ K^(n+1)*(n.factorial : ℝ)^2)
@@ -74,8 +71,7 @@ theorem source_gradient_bound (u : L2) (hu : SmoothOrbit u)
   have h := gradient_scaled_gevrey u hu f hf hrep 6 (by omega) K K hK hK
     (source_block_bound u hu K hb) L hL n x
   have hr := majorant_radius_mono (4*K) (coefficientRadius K) (by positivity) (le_max_right _ _) 0 n
-  have he : embeddingCost*K*K = gradientAmplitude K := by unfold gradientAmplitude; ring
-  rw [he] at h
+  rw [(show embeddingCost*K*K = gradientAmplitude K by unfold gradientAmplitude; ring)] at h
   exact h.trans (mul_le_mul_of_nonneg_left hr (gradientAmplitude_nonneg K))
 
 /-- The parent displacement bound gives the full deformation, including
@@ -89,9 +85,7 @@ theorem source_deformation_bound (u : L2) (hu : SmoothOrbit u)
       frameAmplitude K*majorant (coefficientRadius K) 0 n := by
   have h := deformation_scaled_gevrey u hu f hf hrep 6 (by omega) K K hK hK
     (source_block_bound u hu K hb) L hL n x
-  have hr := majorant_radius_mono (4*K) (coefficientRadius K) (by positivity) (le_max_right _ _) 0 n
-  have he : 1+embeddingCost*K*K = frameAmplitude K := by unfold frameAmplitude gradientAmplitude; ring
-  rw [he] at h
-  exact h.trans (mul_le_mul_of_nonneg_left hr (frameAmplitude_nonneg K))
+  rw [(show 1+embeddingCost*K*K = frameAmplitude K by unfold frameAmplitude gradientAmplitude; ring)] at h
+  exact h.trans (mul_le_mul_of_nonneg_left (majorant_radius_mono (4*K) (coefficientRadius K) (by positivity) (le_max_right _ _) 0 n) (frameAmplitude_nonneg K))
 
 end EulerPacketParentLabelBounds

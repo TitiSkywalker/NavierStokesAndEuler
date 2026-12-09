@@ -59,11 +59,10 @@ variable (f : Family)
 
 noncomputable def singletonLabel (L : NativeLabel f.active) :
     NativeLabel ({(L : BandLabel)} : Set BandLabel) :=
-  ⟨L.val, L.property, Set.mem_singleton _⟩
+  ⟨L.val, L.property, mem_singleton _⟩
 
 theorem singleton_label_val (L : NativeLabel f.active)
-    (K : NativeLabel ({(L : BandLabel)} : Set BandLabel)) : K.val = L.val :=
-  congrArg Subtype.val (Set.mem_singleton_iff.mp K.mem)
+    (K : NativeLabel ({(L : BandLabel)} : Set BandLabel)) : K.val = L.val := congrArg Subtype.val (mem_singleton_iff.1 K.mem)
 
 noncomputable def singletonPayload (L : NativeLabel f.active)
     (K : NativeLabel ({(L : BandLabel)} : Set BandLabel)) :
@@ -82,31 +81,31 @@ noncomputable def singleton (L : NativeLabel f.active) :
   state K := (f.singletonPayload L K).2
   column _ := f.column L
 
-@[simp] theorem singleton_active (L : NativeLabel f.active) :
+@[simp] theorem singleton_active L :
     (f.singleton L).active = {(L : BandLabel)} := rfl
 
-@[simp] theorem singleton_primary (L : NativeLabel f.active)
+@[simp] theorem singleton_primary L
     (K : NativeLabel (f.singleton L).active) :
     (f.singleton L).primary K = f.primary L := rfl
 
-@[simp] theorem singleton_view (L : NativeLabel f.active) :
+@[simp] theorem singleton_view L :
     (f.singleton L).view (f.singletonLabel L) = f.view L := by
   rfl
 
-@[simp] theorem singleton_state (L : NativeLabel f.active) :
+@[simp] theorem singleton_state L :
     (f.singleton L).state (f.singletonLabel L) = f.state L := by
   rfl
 
-@[simp] theorem singleton_column (L : NativeLabel f.active)
+@[simp] theorem singleton_column L
     (K : NativeLabel (f.singleton L).active) :
     (f.singleton L).column K = f.column L := rfl
 
-@[simp] theorem singleton_referenceRequest (L : NativeLabel f.active) :
+@[simp] theorem singleton_referenceRequest L :
     ((f.singleton L).state (f.singletonLabel L)).referenceRequest =
       (f.state L).referenceRequest := by
   rfl
 
-@[simp] theorem singleton_request (L : NativeLabel f.active) :
+@[simp] theorem singleton_request L :
     ((f.singleton L).state (f.singletonLabel L)).request = (f.state L).request := by
   rfl
 
@@ -116,17 +115,15 @@ noncomputable def valueAt {V : Type*} [Zero V]
   classical
   exact if hL : L ∈ f.active then value ⟨L.val, L.property, hL⟩ else 0
 
-@[simp] theorem valueAt_active {V : Type*} [Zero V]
+@[simp] theorem valueAt_active {V} [Zero V]
     (value : NativeLabel f.active → V) (L : NativeLabel f.active) :
     f.valueAt value L = value L := by
-  classical
-  simp only [valueAt, dite_eq_left L.mem]
+  simp [valueAt, dite_eq_left L.mem]
 
-theorem valueAt_inactive {V : Type*} [Zero V]
-    (value : NativeLabel f.active → V) {L : BandLabel} (hL : L ∉ f.active) :
+theorem valueAt_inactive {V} [Zero V]
+    (value : NativeLabel f.active → V) {L} (hL : L ∉ f.active) :
     f.valueAt value L = 0 := by
-  classical
-  simp only [valueAt, dite_eq_right hL]
+  simp [valueAt, dite_eq_right hL]
 
 end Family
 
@@ -139,7 +136,7 @@ noncomputable def zeroCopies : CopyFamily H K where
   carrier _ _ := ⟨0, 0, 0, 0, 0, fun _ => 0, fun _ => 0⟩
   amplitude _ _ _ := 0
 
-@[simp] theorem zeroCopies_term (a h r0 : ℝ) (I : WaveIndex H) (k : K) :
+@[simp] theorem zeroCopies_term a h r0 I k :
     (zeroCopies : CopyFamily H K).term a h r0 I k = 0 := by
   funext w
   exact globalWave_eq_zero rfl
@@ -152,7 +149,7 @@ noncomputable def zeroCells : SupportCells (zeroCopies : CopyFamily H K) where
     unique := fun _ _ _ _ hx _ => hx.elim }
   support _ _ _ hx := (hx rfl).elim
 
-theorem zeroSupport {a b h r0 Z : ℝ} {Δ : ℕ} :
+theorem zeroSupport {a b h r0 Z} {Δ} :
     LocalPhysicalCopyBounds.SupportData (zeroCopies : CopyFamily H K) a b h r0 Z Δ where
   gap_le _ := Nat.zero_le _
   gap_native _ := Nat.zero_le _
@@ -160,7 +157,7 @@ theorem zeroSupport {a b h r0 Z : ℝ} {Δ : ℕ} :
   geometry_support _ _ _ hx := (hx rfl).elim
   mask_support _ _ _ _ hx := (hx rfl).elim
 
-theorem zeroSmooth {a h r0 : ℝ} :
+theorem zeroSmooth {a h r0} :
     LocalPhysicalCopyBounds.SmoothData (zeroCopies : CopyFamily H K) a h r0 where
   amplitude _ _ _ _ _ := ⟨univ, isOpen_univ, mem_univ _, contDiffOn_const⟩
   profiles _ _ _ _ _ _ _ :=
@@ -172,21 +169,21 @@ noncomputable def diagonal (f : BandLabel → CopyFamily H K) : CopyFamily H K w
   carrier k L := (f L).carrier k L
   amplitude k I := (f I.1).amplitude k I
 
-@[simp] theorem diagonal_gap (f : BandLabel → CopyFamily H K) (L : BandLabel) :
+@[simp] theorem diagonal_gap (f : BandLabel → CopyFamily H K) L :
     (diagonal f).gap L = (f L).gap L := rfl
 
-@[simp] theorem diagonal_carrier (f : BandLabel → CopyFamily H K) (k : K) (L : BandLabel) :
+@[simp] theorem diagonal_carrier (f : BandLabel → CopyFamily H K) k L :
     (diagonal f).carrier k L = (f L).carrier k L := rfl
 
-@[simp] theorem diagonal_amplitude (f : BandLabel → CopyFamily H K) (k : K) (I : WaveIndex H) :
+@[simp] theorem diagonal_amplitude f (k : K) (I : WaveIndex H) :
     (diagonal f).amplitude k I = (f I.1).amplitude k I := rfl
 
-@[simp] theorem diagonal_term (f : BandLabel → CopyFamily H K) (a h r0 : ℝ)
+@[simp] theorem diagonal_term f a h r0
     (I : WaveIndex H) (k : K) :
     (diagonal f).term a h r0 I k = (f I.1).term a h r0 I k := rfl
 
-@[simp] theorem diagonal_periodized (f : BandLabel → CopyFamily H K) (a h r0 : ℝ)
-    (I : WaveIndex H) :
+@[simp] theorem diagonal_periodized (f : BandLabel → CopyFamily H K) a h r0
+    I :
     (diagonal f).periodized a h r0 I = (f I.1).periodized a h r0 I := rfl
 
 noncomputable def diagonalCells (f : BandLabel → CopyFamily H K)
@@ -195,10 +192,10 @@ noncomputable def diagonalCells (f : BandLabel → CopyFamily H K)
   support I k := (c I.1).support I k
 
 @[simp] theorem diagonalCells_cells (f : BandLabel → CopyFamily H K)
-    (c : ∀ L, SupportCells (f L)) (L : BandLabel) :
+    c L :
     (diagonalCells f c).cells L = (c L).cells L := rfl
 
-theorem diagonalSupport (f : BandLabel → CopyFamily H K) {a b h r0 Z : ℝ} {Δ : ℕ}
+theorem diagonalSupport (f : BandLabel → CopyFamily H K) {a b h r0 Z} {Δ}
     (s : ∀ L, LocalPhysicalCopyBounds.SupportData (f L) a b h r0 Z Δ) :
     LocalPhysicalCopyBounds.SupportData (diagonal f) a b h r0 Z Δ where
   gap_le L := (s L).gap_le L
@@ -207,7 +204,7 @@ theorem diagonalSupport (f : BandLabel → CopyFamily H K) {a b h r0 Z : ℝ} {�
   geometry_support k I := (s I.1).geometry_support k I
   mask_support k I := (s I.1).mask_support k I
 
-theorem diagonalSmooth (f : BandLabel → CopyFamily H K) {a h r0 : ℝ}
+theorem diagonalSmooth (f : BandLabel → CopyFamily H K) {a h r0}
     (s : ∀ L, LocalPhysicalCopyBounds.SmoothData (f L) a h r0) :
     LocalPhysicalCopyBounds.SmoothData (diagonal f) a h r0 where
   amplitude k I := (s I.1).amplitude k I
@@ -225,14 +222,12 @@ noncomputable def copyAt (copies : NativeLabel f.active → CopyFamily H K)
 
 @[simp] theorem copyAt_active (copies : NativeLabel f.active → CopyFamily H K)
     (L : NativeLabel f.active) : f.copyAt copies L = copies L := by
-  classical
-  simp only [copyAt, dite_eq_left L.mem]
+  simp [copyAt, dite_eq_left L.mem]
 
 theorem copyAt_inactive (copies : NativeLabel f.active → CopyFamily H K)
-    {L : BandLabel} (hL : L ∉ f.active) :
+    {L} (hL : L ∉ f.active) :
     f.copyAt copies L = zeroCopies := by
-  classical
-  simp only [copyAt, dite_eq_right hL]
+  simp [copyAt, dite_eq_right hL]
 
 noncomputable def assembled (copies : NativeLabel f.active → CopyFamily H K) :
     CopyFamily H K := diagonal (f.copyAt copies)
@@ -242,31 +237,29 @@ noncomputable def branchCells (copies : NativeLabel f.active → CopyFamily H K)
     SupportCells (f.copyAt copies L) := by
   classical
   by_cases hL : L ∈ f.active
-  · simp only [copyAt, dite_eq_left hL]
+  · simp [copyAt, dite_eq_left hL]
     exact c ⟨L.val, L.property, hL⟩
   · rw [f.copyAt_inactive copies hL]
     exact zeroCells
 
 theorem branchSupport (copies : NativeLabel f.active → CopyFamily H K)
-    {a b h r0 Z : ℝ} {Δ : ℕ}
+    {a b h r0 Z} {Δ}
     (s : ∀ L, LocalPhysicalCopyBounds.SupportData (copies L) a b h r0 Z Δ)
-    (L : BandLabel) :
+    L :
     LocalPhysicalCopyBounds.SupportData (f.copyAt copies L) a b h r0 Z Δ := by
-  classical
   by_cases hL : L ∈ f.active
-  · simp only [copyAt, dite_eq_left hL]
+  · simp [copyAt, dite_eq_left hL]
     exact s ⟨L.val, L.property, hL⟩
   · rw [f.copyAt_inactive copies hL]
     exact zeroSupport
 
 theorem branchSmooth (copies : NativeLabel f.active → CopyFamily H K)
-    {a h r0 : ℝ}
+    {a h r0}
     (s : ∀ L, LocalPhysicalCopyBounds.SmoothData (copies L) a h r0)
-    (L : BandLabel) :
+    L :
     LocalPhysicalCopyBounds.SmoothData (f.copyAt copies L) a h r0 := by
-  classical
   by_cases hL : L ∈ f.active
-  · simp only [copyAt, dite_eq_left hL]
+  · simp [copyAt, dite_eq_left hL]
     exact s ⟨L.val, L.property, hL⟩
   · rw [f.copyAt_inactive copies hL]
     exact zeroSmooth
@@ -306,40 +299,38 @@ noncomputable def potentialCopies (i : Fin 3) :
 noncomputable def pressureCopies : CopyFamily 1 TorusInverse.Frequency :=
   f.assembled (fun L => ActualSignedPhysicalData.pressureFamily sys hh (f.singleton L))
 
+attribute [local simp] valueAt
+
+attribute [local simp] copyAt
+
 /-- Native Cartesian rotation and the physical factor are retained
 exactly by the dependent assembly. -/
-theorem potential_amplitude_eq_source (i : Fin 3) (k : TorusInverse.Frequency)
-    (I : WaveIndex 1) (x : PhysicalGraphBounds.LiftPoint) :
+theorem potential_amplitude_eq_source i k
+    I (x : PhysicalGraphBounds.LiftPoint) :
     (f.potentialCopies sys hh i).amplitude k I x =
       (ChartScales.Q I.1.val.1 ^ (-h) : ℝ) •
         CartesianCopySource.rotatedSource (f.potentialSource sys hh I.1)
           (I, k) I.1.val.1 x i := by
-  classical
   change (f.copyAt (fun L => ActualSignedPhysicalData.potentialFamily sys hh
     (f.singleton L) i) I.1).amplitude k I x = _
   by_cases hL : I.1 ∈ f.active
-  · simp only [copyAt, potentialSource, valueAt, dite_eq_left hL]
-    exact ActualSignedPhysicalData.potential_amplitude_eq_source sys hh
-      (f.singleton ⟨I.1.val, I.1.property, hL⟩) i k I x
-  · simp [copyAt, potentialSource, valueAt, hL, zeroCopies,
+  · simp [potentialSource, dite_eq_left hL, dite_eq_left, ActualSignedPhysicalData.potential_amplitude_eq_source]
+  · simp [potentialSource, hL, zeroCopies,
       CartesianCopySource.rotatedSource]
 
-theorem pressure_amplitude_eq_source (k : TorusInverse.Frequency)
-    (I : WaveIndex 1) (x : PhysicalGraphBounds.LiftPoint) :
+theorem pressure_amplitude_eq_source k
+    I (x : PhysicalGraphBounds.LiftPoint) :
     (f.pressureCopies sys hh).amplitude k I x =
       (ChartScales.Q I.1.val.1 ^ (-(2 * CoordinateAlgebra.A h)) : ℝ) •
         f.pressureSource sys hh I.1 (I, k) I.1.val.1 (PhysicalClassBounds.cylindricalMap x) := by
-  classical
   change (f.copyAt (fun L => ActualSignedPhysicalData.pressureFamily sys hh
     (f.singleton L)) I.1).amplitude k I x = _
   by_cases hL : I.1 ∈ f.active
-  · simp only [copyAt, pressureSource, valueAt, dite_eq_left hL]
-    exact ActualSignedPhysicalData.pressure_amplitude_eq_source sys hh
-      (f.singleton ⟨I.1.val, I.1.property, hL⟩) k I x
-  · simp [copyAt, pressureSource, valueAt, hL, zeroCopies]
+  · simp [pressureSource, dite_eq_left hL, dite_eq_left, ActualSignedPhysicalData.pressure_amplitude_eq_source]
+  · simp [pressureSource, hL, zeroCopies]
 
-theorem potential_periodized_active (L : NativeLabel f.active) (i : Fin 3)
-    (a r0 : ℝ) :
+theorem potential_periodized_active (L : NativeLabel f.active) i
+    a r0 :
     (f.potentialCopies sys hh i).periodized a h r0
         (ActualSignedPhysicalData.positiveIndex L) =
       (ActualSignedPhysicalData.potentialFamily sys hh (f.singleton L) i).periodized
@@ -348,7 +339,7 @@ theorem potential_periodized_active (L : NativeLabel f.active) (i : Fin 3)
   rw [diagonal_periodized]
   simp only [ActualSignedPhysicalData.positiveIndex, copyAt_active]
 
-theorem pressure_periodized_active (L : NativeLabel f.active) (a r0 : ℝ) :
+theorem pressure_periodized_active (L : NativeLabel f.active) a r0 :
     (f.pressureCopies sys hh).periodized a h r0 (ActualSignedPhysicalData.positiveIndex L) =
       (ActualSignedPhysicalData.pressureFamily sys hh (f.singleton L)).periodized
         a h r0 (ActualSignedPhysicalData.positiveIndex L) := by
@@ -385,7 +376,7 @@ variable {J : Type*} {a b h r0 Z P0 α σ : ℝ} {Δ : ℕ}
     (jointSource weight) (jointSource source))
   (ch : ∀ i L, LocalPhysicalCopyBounds.CommonChart (f i L) (c i L)
     a b h r0 σ (source L))
-  (hchart : ∀ i m, ∃ B : ℝ, 1 ≤ B ∧ ∃ q : ℕ,
+  (hchart : ∀ i m, ∃ B, 1 ≤ B ∧ ∃ q,
     ∀ k I x, x ∈ (ch i I.1).domain k I → ∀ j, 1 ≤ j → j ≤ m →
       ‖iteratedFDeriv ℝ j ((ch i I.1).map k I) x‖ ≤ B * ChartScales.S I.1.val.1 ^ q)
   (hmap : ∀ i k I, MapsTo ((ch i I.1).map k I) ((ch i I.1).domain k I) s.domain)

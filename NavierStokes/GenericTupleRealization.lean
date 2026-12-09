@@ -80,7 +80,7 @@ structure Result {κ : Type*} (U : Set SpaceTime) (q : SpaceTime → ℝ)
   smooth_scalars : ∀ k, ContDiffOn ℝ ∞ (realized (fun j => (a j : ℝ)) q (s0 k) (R k)) U
   divergence : ∀ w ∈ U, spatialDivergence (positiveVelocity (fun j => (a j : ℝ)) q u0 A B) w.1 w.2 = 0
   approximation : ∀ i, Nonempty (ApproximationRates (scaleApproach U q) q (fun J => g (J + 1) / 2)
-    (components (fun j => (a j : ℝ)) q u0 s0 A B R i) (fun J => stageComponents u0 s0 A B R J i))
+    (components (fun j => (a j : ℝ)) q u0 s0 A B R i) (stageComponents u0 s0 A B R · i))
   tail_velocity : ∀ w ∈ U, ∀ J m, m ≤ J + 2 → q w < 1 / (2 * (a J : ℝ)) →
     ‖iteratedFDeriv ℝ m (fun y => positiveVelocity (fun j => (a j : ℝ)) q u0 A B y -
       positiveStage u0 A B J y) w‖ ≤ (1 / 2 : ℝ) ^ J * q w ^

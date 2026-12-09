@@ -31,8 +31,8 @@ variable {E V : Type}
   (hd : ∀ x (t : Icc (0 : ℝ) T),
     HasDerivWithinAt (extendPath T hT (f x)) (q x t) (Icc (0 : ℝ) T) t)
   (C D : ℕ → ℝ)
-  (hC : ∀ n t x, ‖iteratedFDeriv ℝ n (fun y => f y t) x‖ ≤ C n)
-  (hD : ∀ n t x, ‖iteratedFDeriv ℝ n (fun y => q y t) x‖ ≤ D n)
+  (hC : ∀ n t x, ‖iteratedFDeriv ℝ n (f · t) x‖ ≤ C n)
+  (hD : ∀ n t x, ‖iteratedFDeriv ℝ n (q · t) x‖ ≤ D n)
 
 local instance instNormedAddCommGroupContinuousMultilinearMapRealFin_SmoothTimeFieldFromPaths (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] V) := inferInstance
 local instance instNormedSpaceRealContinuousMultilinearMapFin_SmoothTimeFieldFromPaths (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] V) := inferInstance
@@ -41,12 +41,12 @@ local instance instNormedSpaceRealBoundedContinuousFunctionContinuousMultilinear
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] in
 include hC in
-theorem value_bound (t : Icc (0 : ℝ) T) (x : E) : ‖f x t‖ ≤ C 0 := by
-  simpa only [norm_iteratedFDeriv_zero] using hC 0 t x
+theorem value_bound t x : ‖f x t‖ ≤ C 0 := by
+  simpa [norm_iteratedFDeriv_zero] using hC 0 t x
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] in
 include hT hD in
-theorem derivativeBound_nonneg (n : ℕ) : 0 ≤ D n :=
+theorem derivativeBound_nonneg n : 0 ≤ D n :=
   (norm_nonneg _).trans (hD n ⟨0,le_rfl,hT⟩ 0)
 
 def ofPathFamily : SmoothTimeField (Icc (0 : ℝ) T) E V where
@@ -54,7 +54,7 @@ def ofPathFamily : SmoothTimeField (Icc (0 : ℝ) T) E V where
     (value_bound T f C hC) (derivativeBound_nonneg T hT q D hD 0)
     (value_bound T q D hD) hd
   smooth t := by
-    change ContDiff ℝ ∞ (fun x => f x t)
+    change ContDiff ℝ ∞ (f · t)
     exact (ContinuousMap.evalCLM ℝ t).contDiff.comp hf
   jet n := boundedPath T hT (jetFamily T f n) (jetFamily T q n)
     (jetFamily_contDiff T f hf n).continuous (C n) (D n)
@@ -64,12 +64,12 @@ def ofPathFamily : SmoothTimeField (Icc (0 : ℝ) T) E V where
     (jetFamily_hasDerivWithinAt T hT f q hf hq hd n)
   jet_eq n t x := jetFamily_apply T f hf n x t
 
-@[simp] theorem ofPathFamily_apply (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem ofPathFamily_apply t x :
     (ofPathFamily T hT f q hf hq hd C D hC hD).field t x = f x t := rfl
 
-@[simp] theorem ofPathFamily_jet_apply (n : ℕ) (t : Icc (0 : ℝ) T) (x : E) :
+@[simp] theorem ofPathFamily_jet_apply n t x :
     (ofPathFamily T hT f q hf hq hd C D hC hD).jet n t x =
-      iteratedFDeriv ℝ n (fun y => f y t) x :=
+      iteratedFDeriv ℝ n (f · t) x :=
   jetFamily_apply T f hf n x t
 
 end SmoothTimeField

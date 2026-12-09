@@ -75,40 +75,28 @@ theorem vorticityNorm_maximal_density (t : ℝ) (ht : t ∈ Ico 0 L.duration) :
   exact (vorticityNorm_maximal L ⟨t, ht⟩).trans
     (congrArg ENNReal.ofReal (L.maximalVorticityDensity_eq ⟨t, ht⟩)).symm
 
-theorem maximalField_kineticEnergy (t : L.Time) :
-    ‖(L.maximalField t).toLp‖ ^ 2 = ‖A.toLp‖ ^ 2 := by
-  change ‖((L.evolution (L.intermediateHorizon t) (L.intermediateHorizon_pos t)
-    (L.intermediateHorizon_lt t)).velocity (L.intermediateTime t)).toLp‖ ^ 2 = _
-  rw [Evolution.kineticEnergy_conserved, L.evolution_initial]
-
-theorem maximalVelocityExtension_energy (t : ℝ) (ht : t ∈ Ico 0 L.duration) :
-    (∫ x, ‖maximalVelocityExtension L x t‖ ^ 2) = ‖A.toLp‖ ^ 2 := by
-  have he := field_inner (L.maximalField ⟨t, ht⟩) (L.maximalField ⟨t, ht⟩)
-  have hf : (∫ x, ‖(L.maximalField ⟨t, ht⟩).field x‖ ^ 2) =
-      ‖(L.maximalField ⟨t, ht⟩).toLp‖ ^ 2 := by
-    simpa only [real_inner_self_eq_norm_sq] using he.symm
-  have hx := congrFun (maximalVelocityExtension_eq L ⟨t, ht⟩)
-  calc
-    _ = ∫ x, ‖(L.maximalField ⟨t, ht⟩).field x‖ ^ 2 :=
-      integral_congr_ae (Eventually.of_forall (fun x => congrArg (fun a : Space => ‖a‖ ^ 2) (hx x)))
-    _ = ‖A.toLp‖ ^ 2 := hf.trans (maximalField_kineticEnergy L ⟨t, ht⟩)
-
 theorem maximalVelocityExtension_bounded_energy :
     ∃ E : ℝ, ∀ t ∈ Ico (0 : ℝ) L.duration,
       (∫ x, ‖maximalVelocityExtension L x t‖ ^ 2) < E := by
   refine ⟨‖A.toLp‖ ^ 2 + 1, ?_⟩
   intro t ht
-  rw [maximalVelocityExtension_energy L t ht]
+  rw [(fun (t : ℝ) (ht : t ∈ Ico 0 L.duration) ↦ show (∫ x, ‖maximalVelocityExtension L x t‖ ^ 2) = ‖A.toLp‖ ^ 2 by
+      calc
+        _ = ∫ x, ‖(L.maximalField ⟨t, ht⟩).field x‖ ^ 2 :=
+          integral_congr_ae (Eventually.of_forall (fun x => congrArg (fun a : Space => ‖a‖ ^ 2) ((congrFun (maximalVelocityExtension_eq L ⟨t, ht⟩)) x)))
+        _ = ‖A.toLp‖ ^ 2 := (show (∫ x, ‖(L.maximalField ⟨t, ht⟩).field x‖ ^ 2) =
+          ‖(L.maximalField ⟨t, ht⟩).toLp‖ ^ 2 by simpa only [real_inner_self_eq_norm_sq] using (field_inner (L.maximalField ⟨t, ht⟩) (L.maximalField ⟨t, ht⟩)).symm).trans ((fun (t : L.Time) ↦ show ‖(L.maximalField t).toLp‖ ^ 2 = ‖A.toLp‖ ^ 2 by
+            change ‖((L.evolution (L.intermediateHorizon t) (L.intermediateHorizon_pos t)
+              (L.intermediateHorizon_lt t)).velocity (L.intermediateTime t)).toLp‖ ^ 2 = _
+            rw [Evolution.kineticEnergy_conserved, L.evolution_initial]) ⟨t, ht⟩)) t ht]
   exact lt_add_one _
 
 theorem maximalVelocityExtension_c1_locally_bounded
     (S : ℝ) (_hS : 0 < S) (hSL : S < L.duration) :
     (⨆ t ∈ Icc (0 : ℝ) S, Euler.velocityC1Norm (maximalVelocityExtension L · t)) < ⊤ := by
-  have hc : Continuous (fun t : Icc (0 : ℝ) S =>
-      L.maximalC1Norm (L.shorterTime S hSL t)) :=
-    L.maximalC1Norm_continuous.comp
-      (continuous_subtype_val.subtype_mk (fun t => ⟨t.property.1, t.property.2.trans_lt hSL⟩))
-  obtain ⟨M, hM⟩ := (isCompact_range hc).bddAbove
+  obtain ⟨M, hM⟩ := (isCompact_range (L.maximalC1Norm_continuous.comp
+      (continuous_subtype_val.subtype_mk (fun t => ⟨t.property.1, t.property.2.trans_lt hSL⟩)) : Continuous (fun t : Icc (0 : ℝ) S =>
+      L.maximalC1Norm (L.shorterTime S hSL t)))).bddAbove
   apply lt_of_le_of_lt (b := ENNReal.ofReal M) _ ENNReal.ofReal_lt_top
   refine iSup_le (fun t => iSup_le (fun ht => ?_))
   exact (velocityC1Norm_maximal L (L.shorterTime S hSL ⟨t, ht⟩)).le.trans
@@ -117,12 +105,11 @@ theorem maximalVelocityExtension_c1_locally_bounded
 theorem maximalVelocityExtension_vorticity_locally_integrable
     (S : ℝ) (hS : 0 < S) (hSL : S < L.duration) :
     (∫⁻ t in Ico (0 : ℝ) S, Euler.vorticityNorm (maximalVelocityExtension L · t)) < ⊤ := by
-  have he : (∫⁻ t in Ico (0 : ℝ) S, Euler.vorticityNorm (maximalVelocityExtension L · t)) =
-      ∫⁻ t in Ico (0 : ℝ) S, ENNReal.ofReal (L.maximalVorticityDensity t) := by
-    apply setLIntegral_congr_fun measurableSet_Ico
-    intro t ht
-    exact vorticityNorm_maximal_density L t ⟨ht.1, ht.2.trans hSL⟩
-  rw [he, ← ofReal_integral_eq_lintegral_ofReal
+  rw [(show (∫⁻ t in Ico (0 : ℝ) S, Euler.vorticityNorm (maximalVelocityExtension L · t)) =
+      ∫⁻ t in Ico (0 : ℝ) S, ENNReal.ofReal (L.maximalVorticityDensity t) by
+      apply setLIntegral_congr_fun measurableSet_Ico
+      intro t ht
+      exact vorticityNorm_maximal_density L t ⟨ht.1, ht.2.trans hSL⟩), ← ofReal_integral_eq_lintegral_ofReal
     ((L.maximalVorticityDensity_continuousOn S hS hSL).integrableOn_Icc.mono_set
       Ico_subset_Icc_self)
     (Eventually.of_forall L.maximalVorticityDensity_nonneg)]
@@ -130,9 +117,7 @@ theorem maximalVelocityExtension_vorticity_locally_integrable
 
 theorem maximalVelocityExtension_c1_limsup :
     Filter.limsup (fun t : ℝ => Euler.velocityC1Norm (maximalVelocityExtension L · t))
-      (𝓝[<] L.duration) = ⊤ := by
-  rw [← L.map_time_atTop, ← Filter.limsup_comp]
-  simpa only [Function.comp_def, velocityC1Norm_maximal] using L.maximalC1Norm_limsup_atTop
+      (𝓝[<] L.duration) = ⊤ := by simp [← L.map_time_atTop, ← Filter.limsup_comp, Function.comp_def, velocityC1Norm_maximal, L.maximalC1Norm_limsup_atTop]
 
 theorem maximalVelocityExtension_vorticity_integral :
     (∫⁻ t in Ico (0 : ℝ) L.duration, Euler.vorticityNorm (maximalVelocityExtension L · t)) = ⊤ := by

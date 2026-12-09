@@ -16,6 +16,7 @@ public import Init.Data.Zero
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.Tactics
+open EulerPacketInitialCost
 
 @[expose] public section
 
@@ -41,13 +42,12 @@ variable {U : ℕ → Type} [∀ n, NormedAddCommGroup (U n)] [∀ n, InnerProdu
   (hfrequency : ∀ n, (A n).frequencyGuard (frequency J X n))
 
 include hJ hC hc hX hparameter hscale hσ hk hfrequency in
-theorem actual_high_summable (s : ℕ) :
+theorem actual_high_summable s :
     Summable (fun n => derivativeSum s ((A n).high (frequency J X n))) := by
-  have hs := high_summable J hJ C c
-    (EulerPacketInitialAmplitude.constant*EulerPacketInitialCost.sourceConstant s)
-    hC hc (mul_pos EulerPacketInitialAmplitude.constant_pos (EulerPacketInitialCost.sourceConstant_pos s))
-    p q (EulerPacketInitialAmplitude.degree+EulerPacketInitialCost.sourcePower s) s X hX
-  apply hs.of_nonneg_of_le
+  apply (high_summable J hJ C c
+      (EulerPacketInitialAmplitude.constant*sourceConstant s)
+      hC hc (mul_pos EulerPacketInitialAmplitude.constant_pos (sourceConstant_pos s))
+      p q (EulerPacketInitialAmplitude.degree+sourcePower s) s X hX).of_nonneg_of_le
   · intro n
     exact Finset.sum_nonneg (fun _ _ => lpNorm_nonneg)
   · intro n
@@ -60,14 +60,13 @@ theorem actual_high_summable (s : ℕ) :
     apply mul_le_mul_of_nonneg_left ?_ (by unfold supportScale frequency; positivity)
     exact mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (zero_le_one.trans (A n).parameterSize_one) (hparameter n) _)
-      (mul_pos EulerPacketInitialAmplitude.constant_pos (EulerPacketInitialCost.sourceConstant_pos s)).le
+      (mul_pos EulerPacketInitialAmplitude.constant_pos (sourceConstant_pos s)).le
 
 include hJ hC hX hparameter hscale hσ hk hfrequency in
-theorem actual_mean_summable (s : ℕ) :
+theorem actual_mean_summable s :
     Summable (fun n => derivativeSum s ((A n).mean (frequency J X n))) := by
-  have hs := mean_summable J hJ C c (EulerPacketInitialCost.sourceConstant s)
-    hC (EulerPacketInitialCost.sourceConstant_pos s) p q (EulerPacketInitialCost.sourcePower s) s X hX
-  apply hs.of_nonneg_of_le
+  apply (mean_summable J hJ C c (sourceConstant s)
+      hC (sourceConstant_pos s) p q (sourcePower s) s X hX).of_nonneg_of_le
   · intro n
     exact Finset.sum_nonneg (fun _ _ => lpNorm_nonneg)
   · intro n
@@ -79,6 +78,6 @@ theorem actual_mean_summable (s : ℕ) :
     apply mul_le_mul_of_nonneg_left ?_ (by unfold supportScale frequency; positivity)
     exact mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (zero_le_one.trans (A n).parameterSize_one) (hparameter n) _)
-      (EulerPacketInitialCost.sourceConstant_pos s).le
+      (sourceConstant_pos s).le
 
 end EulerPacketInitial

@@ -25,18 +25,15 @@ open MeasureTheory EulerSmoothLimit EulerMeanSolenoidal EulerMeanOrdinaryLift
   EulerLiftedGradientSpace EulerCylinderSobolevSpace EulerSobolevPointEvaluation
 open scoped ContDiff
 
-local instance instFactLtRealOfNat_euler_MeanSpatialTimeDerivative : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
+local instance instFactLtRealOfNat_euler_MeanSpatialTimeDerivative : Fact (0 < (1 : ℝ)) :=
+  ZeroLEOneClass.factZeroLtOne
 
 private theorem hasDerivAt_submodule_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : Submodule ℝ E) (f : ℝ → S) (v : S) (t : ℝ) :
-    HasDerivAt f v t ↔ HasDerivAt (fun s => (f s : E)) (v : E) t := by
-  rw [hasDerivAt_iff_tendsto, hasDerivAt_iff_tendsto]
-  rfl
+    HasDerivAt f v t ↔ HasDerivAt (fun s => (f s : E)) (v : E) t := by simp [hasDerivAt_iff_tendsto]
 
 private theorem hasDerivWithinAt_submodule_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : Submodule ℝ E) (f : ℝ → S) (v : S) (U : Set ℝ) (t : ℝ) :
-    HasDerivWithinAt f v U t ↔ HasDerivWithinAt (fun s => (f s : E)) (v : E) U t := by
-  rw [hasDerivWithinAt_iff_tendsto, hasDerivWithinAt_iff_tendsto]
-  rfl
+    HasDerivWithinAt f v U t ↔ HasDerivWithinAt (fun s => (f s : E)) (v : E) U t := by simp [hasDerivWithinAt_iff_tendsto]
 
 end EulerMeanSmoothRepresentative

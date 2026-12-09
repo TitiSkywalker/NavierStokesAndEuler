@@ -13,6 +13,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open ContinuousMap
 
 @[expose] public section
 
@@ -50,12 +51,12 @@ def comp (A : SmoothCoefficientPath K V) (φ : C(L,K)) : SmoothCoefficientPath L
   jet n := (A.jet n).comp φ
   jet_eq n t x := A.jet_eq n (φ t) x
 
-@[simp] theorem comp_apply (A : SmoothCoefficientPath K V) (φ : C(L,K)) (t : L) (x : Space) :
+@[simp] theorem comp_apply (A : SmoothCoefficientPath K V) (φ : C(L,K)) t x :
     (A.comp φ).field t x = A.field (φ t) x := rfl
 
 theorem comp_norm_le (A : SmoothCoefficientPath K V) (φ : C(L,K)) :
     ‖(A.comp φ).field‖ ≤ ‖A.field‖ := by
-  apply (ContinuousMap.norm_le _ (norm_nonneg _)).2
+  apply (norm_le _ (norm_nonneg _)).2
   intro t
   exact A.field.norm_coe_le_norm (φ t)
 
@@ -78,33 +79,32 @@ def tailInclusion (S τ : ℝ) (hτ : 0 ≤ τ) : C(Icc (0 : ℝ) (S-τ),Icc (0 
     (continuous_const.add continuous_subtype_val).subtype_mk _⟩
 
 def initialPath (S τ : ℝ) (hτS : τ ≤ S) : C(Icc (0 : ℝ) S,V) →L[ℝ] C(Icc (0 : ℝ) τ,V) :=
-  ContinuousMap.compCLM ℝ V (initialInclusion S τ hτS)
+  compCLM ℝ V (initialInclusion S τ hτS)
 
 def tailPath (S τ : ℝ) (hτ : 0 ≤ τ) : C(Icc (0 : ℝ) S,V) →L[ℝ] C(Icc (0 : ℝ) (S-τ),V) :=
-  ContinuousMap.compCLM ℝ V (tailInclusion S τ hτ)
+  compCLM ℝ V (tailInclusion S τ hτ)
 
-theorem initial_extend (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ) (hτS : τ ≤ S)
-    (A : C(Icc (0 : ℝ) S,V)) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) τ) :
+theorem initial_extend S τ hS hτ hτS
+    (A : C(Icc (0 : ℝ) S,V)) t (ht : t ∈ Icc (0 : ℝ) τ) :
     extendPath τ hτ (initialPath S τ hτS A) t = extendPath S hS A t := by
-  simp only [extendPath, projIcc_of_mem hτ ht, initialPath, ContinuousMap.compCLM_apply,
+  simp only [extendPath, projIcc_of_mem hτ ht, initialPath, compCLM_apply,
     initialInclusion]
   rw [projIcc_of_mem hS ⟨ht.1,ht.2.trans hτS⟩]
   rfl
 
-theorem tail_extend (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ) (hτS : τ ≤ S)
-    (A : C(Icc (0 : ℝ) S,V)) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) (S-τ)) :
-    extendPath (S-τ) (sub_nonneg.mpr hτS) (tailPath S τ hτ A) t = extendPath S hS A (τ+t) := by
-  have hs : τ+t ∈ Icc (0 : ℝ) S := ⟨add_nonneg hτ ht.1,by linarith [ht.2]⟩
-  simp only [extendPath, projIcc_of_mem (sub_nonneg.mpr hτS) ht, tailPath, ContinuousMap.compCLM_apply,
-    tailInclusion, projIcc_of_mem hS hs]
+theorem tail_extend S τ hS hτ hτS
+    (A : C(Icc (0 : ℝ) S,V)) t (ht : t ∈ Icc (0 : ℝ) (S-τ)) :
+    extendPath (S-τ) (sub_nonneg.2 hτS) (tailPath S τ hτ A) t = extendPath S hS A (τ+t) := by
+  simp only [extendPath, projIcc_of_mem (sub_nonneg.2 hτS) ht, tailPath, compCLM_apply,
+    tailInclusion, projIcc_of_mem hS (⟨add_nonneg hτ ht.1,by linarith [ht.2]⟩ : τ+t ∈ Icc (0 : ℝ) S)]
   rfl
 
 /-- A true within-time derivative restricts to the closed history interval. -/
-theorem initialPath_hasDerivWithinAt (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ) (hτS : τ ≤ S)
+theorem initialPath_hasDerivWithinAt S τ hS hτ hτS
     (A A₁ : C(Icc (0 : ℝ) S,V))
     (hd : ∀ t ∈ Icc (0 : ℝ) S, HasDerivWithinAt (extendPath S hS A)
       (extendPath S hS A₁ t) (Icc (0 : ℝ) S) t)
-    (t : ℝ) (ht : t ∈ Icc (0 : ℝ) τ) :
+    t (ht : t ∈ Icc (0 : ℝ) τ) :
     HasDerivWithinAt (extendPath τ hτ (initialPath S τ hτS A))
       (extendPath τ hτ (initialPath S τ hτS A₁) t) (Icc (0 : ℝ) τ) t := by
   rw [initial_extend S τ hS hτ hτS A₁ t ht]
@@ -113,19 +113,18 @@ theorem initialPath_hasDerivWithinAt (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ
 
 /-- Translation of the time variable has derivative one, including the
 within-derivatives at both ends of the forward interval. -/
-theorem tailPath_hasDerivWithinAt (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ) (hτS : τ ≤ S)
+theorem tailPath_hasDerivWithinAt S τ hS hτ hτS
     (A A₁ : C(Icc (0 : ℝ) S,V))
     (hd : ∀ t ∈ Icc (0 : ℝ) S, HasDerivWithinAt (extendPath S hS A)
       (extendPath S hS A₁ t) (Icc (0 : ℝ) S) t)
-    (t : ℝ) (ht : t ∈ Icc (0 : ℝ) (S-τ)) :
-    HasDerivWithinAt (extendPath (S-τ) (sub_nonneg.mpr hτS) (tailPath S τ hτ A))
-      (extendPath (S-τ) (sub_nonneg.mpr hτS) (tailPath S τ hτ A₁) t) (Icc (0 : ℝ) (S-τ)) t := by
-  have hm : MapsTo (fun s : ℝ => τ+s) (Icc (0 : ℝ) (S-τ)) (Icc (0 : ℝ) S) := by
+    t (ht : t ∈ Icc (0 : ℝ) (S-τ)) :
+    HasDerivWithinAt (extendPath (S-τ) (sub_nonneg.2 hτS) (tailPath S τ hτ A))
+      (extendPath (S-τ) (sub_nonneg.2 hτS) (tailPath S τ hτ A₁) t) (Icc (0 : ℝ) (S-τ)) t := by
+  have hm : MapsTo (fun s => τ+s) (Icc (0 : ℝ) (S-τ)) (Icc (0 : ℝ) S) := by
     intro s hs
     exact ⟨add_nonneg hτ hs.1,by linarith [hs.2]⟩
-  have hc := (hd (τ+t) (hm ht)).scomp t ((hasDerivAt_id t).const_add τ).hasDerivWithinAt hm
   rw [tail_extend S τ hS hτ hτS A₁ t ht]
-  simpa only [one_smul] using hc.congr_of_mem
+  simpa [one_smul] using ((hd (τ+t) (hm ht)).scomp t ((hasDerivAt_id t).const_add τ).hasDerivWithinAt hm).congr_of_mem
     (fun s hs => tail_extend S τ hS hτ hτS A s hs) ht
 
 end EulerTimeIntervalRestriction

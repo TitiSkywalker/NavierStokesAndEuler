@@ -31,28 +31,26 @@ namespace NavierStokes.BlowupImplication
 open scoped Topology
 
 /-- A positive scale tending to zero has a divergent negative real power. -/
-theorem negative_power_tendsto_atTop {ι : Type*} {l : Filter ι}
+theorem negative_power_tendsto_atTop {ι} {l}
     {q : ι → ℝ} {A : ℝ} (hA : 0 < A)
     (hq : Tendsto q l (𝓝[>] (0 : ℝ))) :
-    Tendsto (fun t => q t ^ (-A)) l atTop := by
-  have h := (tendsto_rpow_atTop hA).comp
-    (tendsto_inv_nhdsGT_zero.comp hq)
-  refine h.congr' ?_
+    Tendsto (q · ^ (-A)) l atTop := by
+  refine ((tendsto_rpow_atTop hA).comp
+      (tendsto_inv_nhdsGT_zero.comp hq)).congr' ?_
   filter_upwards [hq.eventually self_mem_nhdsWithin] with t ht
   change (q t)⁻¹ ^ A = q t ^ (-A)
   rw [Real.inv_rpow (le_of_lt ht), Real.rpow_neg (le_of_lt ht)]
 
 /-- The remaining-time scale `T - t` tends to zero through positive values
 as `t` approaches `T` from below. -/
-theorem remaining_time_tendsto (T : ℝ) :
-    Tendsto (fun t : ℝ => T - t) (𝓝[<] T) (𝓝[>] (0 : ℝ)) := by
-  apply tendsto_nhdsWithin_iff.mpr
+theorem remaining_time_tendsto T :
+    Tendsto (fun t => T - t) (𝓝[<] T) (𝓝[>] (0 : ℝ)) := by
+  apply tendsto_nhdsWithin_iff.2
   constructor
-  · have htime : Tendsto (fun t : ℝ => t) (𝓝[<] T) (𝓝 T) :=
+  · have hA : Tendsto (fun t => t) (𝓝[<] T) (𝓝 T) :=
       tendsto_id.mono_left nhdsWithin_le_nhds
-    have hconst : Tendsto (fun _ : ℝ => T) (𝓝[<] T) (𝓝 T) := tendsto_const_nhds
-    simpa only [sub_self] using hconst.sub htime
+    simpa [sub_self] using (tendsto_const_nhds : Tendsto (fun _ => T) (𝓝[<] T) (𝓝 T)).sub hA
   · filter_upwards [self_mem_nhdsWithin] with t ht
-    exact (show 0 < T - t from sub_pos.mpr ht)
+    exact (show 0 < T - t from sub_pos.2 ht)
 
 end NavierStokes.BlowupImplication

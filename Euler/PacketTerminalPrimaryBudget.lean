@@ -34,15 +34,11 @@ variable (M : EulerMeanPacketProvider.Data)
 
 include hδ1 hα hR W
 
-theorem joinedTerminalPrimary_budget (S : Scales (Icc (0 : ℝ) M.T))
+theorem joinedTerminalPrimary_budget S
     (hgrowth : timeProfileChange S.growth hTime=α • L.fullProfile) :
     ProfileBudget (joinedTerminalPrimaryWitness period M D hTime τ hτ hτT B
       (initialData D δ hδ (α • ξ) hs)) S L.R 1 := by
-  have hg : (S.changeTime hTime).growth=α • L.fullProfile :=
-    (S.growth_changeTime hTime).trans hgrowth
-  have hD := primary_profile_budget H NB δ hδ hδ1 ξ hs α hα hR W
-    (joinedSourceOperators period M D τ hτ hτT B) rfl (S.changeTime hTime) hg
-  have hM := hD.changeTime hTime.symm M.T_pos.le
-  simpa only [Scales.changeTime_roundtrip, joinedTerminalPrimaryWitness, joinedTerminalPrimary] using hM
+  simpa [Scales.changeTime_roundtrip, joinedTerminalPrimaryWitness, joinedTerminalPrimary] using ((primary_profile_budget H NB δ hδ hδ1 ξ hs α hα hR W
+      (joinedSourceOperators period M D τ hτ hτT B) rfl (S.changeTime hTime) ((S.growth_changeTime hTime).trans hgrowth : (S.changeTime hTime).growth=α • L.fullProfile)).changeTime hTime.symm M.T_pos.le)
 
 end EulerPacketTerminalDatum

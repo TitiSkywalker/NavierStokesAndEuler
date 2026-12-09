@@ -12,6 +12,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open EulerPacketRadiusPolynomial
 
 @[expose] public section
 
@@ -25,13 +26,13 @@ namespace EulerPacketInitializedCost
 open EulerPacketTerminalDatum EulerPacketProfileRecursion EulerPacketCylinderField
   EulerPacketCorrectionPrimitive
 
-theorem envelope_bounds (W : ℝ) (hW : 0 ≤ W) :
+theorem envelope_bounds W (hW : 0 ≤ W) :
     1 ≤ envelope W ∧ W ≤ envelope W ∧ EulerPacketRadiusPolynomial.radiusEnvelope W ≤ envelope W ∧
       primitiveEnvelope period W ≤ envelope W := by
-  have hrq := EulerPacketRadiusPolynomial.requiredEnvelope_nonneg W hW
-  have hm := EulerPacketRadiusPolynomial.meanEnvelope_nonneg W hW
-  have hg := EulerPacketRadiusPolynomial.gradeEnvelope_nonneg W hW
-  have ht := EulerPacketRadiusPolynomial.terminalEnvelope_nonneg W hW
+  have hrq := requiredEnvelope_nonneg W hW
+  have hm := meanEnvelope_nonneg W hW
+  have hg := gradeEnvelope_nonneg W hW
+  have ht := terminalEnvelope_nonneg W hW
   have hr : 0 ≤ EulerPacketRadiusPolynomial.radiusEnvelope W := by
     unfold EulerPacketRadiusPolynomial.radiusEnvelope
     positivity
@@ -49,18 +50,14 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (NB : EulerTransversePacketJoin.NormalBudget D 6 L.R)
   (BC : CoefficientBudget C) (δ : ℝ) (ξ : U)
 
-theorem actual_parameters (W H0 : ℝ) (hδ : 0 < δ)
-    (H : EulerPacketRadiusPolynomial.RadiusPrimitives LM L NB BC δ ξ W) (hH0 : H0 ≤ W) :
+theorem actual_parameters W H0 (hδ : 0 < δ)
+    (H : RadiusPrimitives LM L NB BC δ ξ W) (hH0 : H0 ≤ W) :
     1 ≤ envelope W ∧ initializedRadius LM L NB BC δ ξ ≤ envelope W ∧
     H0 ≤ envelope W ∧ BC.multiplierCost ≤ envelope W ∧
     CorrectionBounds D period (L.correctionCoefficients NB period) (envelope W) := by
   obtain ⟨h1,hW,hR,hP⟩ := envelope_bounds W (zero_le_one.trans H.one)
-  have hr := (EulerPacketRadiusPolynomial.initializedRadius_le_envelope LM L NB BC δ ξ W hδ H).trans hR
-  have hc : BC.multiplierCost ≤ W := by
-    have ht := BC.twice_multiplierCost_le
-    have hn := BC.multiplierCost_nonneg
-    linarith only [ht,hn,H.coefficient_cost]
-  exact ⟨h1,hr,hH0.trans hW,hc.trans hW,
+  exact ⟨h1,((initializedRadius_le_envelope LM L NB BC δ ξ W hδ H).trans hR),hH0.trans hW,(show BC.multiplierCost ≤ W by
+      linarith only [(BC.twice_multiplierCost_le),(BC.multiplierCost_nonneg),H.coefficient_cost]).trans hW,
     (L.correctionCoefficients_primitive_bound NB period W H.one H.joined_radius H.normal_radius
       H.joined_frame H.joined_first H.normal_amplitude).mono D period hP⟩
 

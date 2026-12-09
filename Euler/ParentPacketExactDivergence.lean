@@ -27,8 +27,8 @@ namespace EulerSpatialRescaling
 
 open EulerSmoothLimit
 
-theorem divergence_eq (ell : ℝ) (hell : ell ≠ 0)
-    (u : ℝ × Space → Space) (t : ℝ) (x : Space)
+theorem divergence_eq ell (hell : ell ≠ 0)
+    u t x
     (hu : DifferentiableAt ℝ (fun y => u (t,y)) (ell⁻¹ • x)) :
     divergence (fun y => velocity ell u (t,y)) x =
       divergence (fun y => u (t,y)) (ell⁻¹ • x) := by
@@ -44,26 +44,7 @@ open Set Filter EulerSmoothLimit EulerLiftedGradientSpace EulerTransverseFrameCo
   EulerPacketPhysicalTransform EulerLagrangian
 open scoped ContDiff Topology
 
-variable (A : EulerParentPacketFrames.Parent)
-
-theorem normalizedVelocity_divergence (u : ℝ × Space → Space) (t : ℝ) (x : Space)
-    (hu : DifferentiableAt ℝ (fun y => u (t,y)) (A.ell • x)) :
-    divergence (fun y => A.normalizedVelocity u (t,y)) x =
-      divergence (fun y => u (t,y)) (A.ell • x) := by
-  have h := EulerSpatialRescaling.divergence_eq A.ell⁻¹ (inv_ne_zero A.ell_pos.ne')
-    u t x (by simpa only [inv_inv] using hu)
-  simpa only [normalizedVelocity,inv_inv] using h
-
-theorem packetPosition_spatial_frame (t : Icc (0 : ℝ) A.T) (x : Space) :
-    fderiv ℝ (fun y => A.packetPosition (t,y)) x=A.packetFrame (t,x) := by
-  rw [(A.packetPosition_spatial t x).fderiv]
-  exact (A.frame.realField_apply A.T A.T_pos.le t x).symm
-
-theorem packetFrame_det (t : Icc (0 : ℝ) A.T) (x : Space) :
-    (EulerPacketPiola.operatorMatrix (A.packetFrame (t,x))).det=1 := by
-  change (EulerPacketPiola.operatorMatrix (A.frame.realField A.T A.T_pos.le t x)).det=1
-  rw [A.frame.realField_apply A.T A.T_pos.le t x]
-  exact A.frame_det t x
+variable (A : Parent)
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (m : Space) (hm : ‖m‖=1) (J : U ≃ₗᵢ[ℝ] referencePlane m)
@@ -84,16 +65,11 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (hdiv : ∀ t ∈ Ioo 0 A.T, ∀ x, divergence (fun y => u (t,y)) x=0)
 
 include hYX hXY hY hvelocity hu hp heuler hdiv hk in
-theorem normalizedExact_euler (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+theorem normalizedExact_euler t (ht : t ∈ Ioo 0 A.T) x :
     momentumResidual (A.normalizedExactVelocity m hm J support hSupport B residual k Y u)
       (A.normalizedExactPressure m hm J support hSupport B residual k Y p) (t,x)=0 ∧
     divergence (fun y => A.normalizedExactVelocity m hm J support hSupport B residual k Y u (t,y)) x=0 := by
   let y := A.packetInverse Y (t,x)
-  have hy : A.packetPosition (t,y)=x := A.packetInverse_right Y hXY (t,x)
-  have hd : divergence (fun z => A.normalizedVelocity u (t,z)) (A.packetPosition (t,y))=0 := by
-    rw [A.normalizedVelocity_divergence u t (A.packetPosition (t,y))]
-    · exact hdiv t ht _
-    · exact (hu t ht _).comp _ (hasFDerivAt_prodMk_right t _).differentiableAt
   have hh := exact_source_euler (A.transverseData m hm J support hSupport)
     (exactPacketOfResidual P B residual) k hk A.packetFrame (A.normalizedVelocity u)
     (A.normalizedPressure p) A.packetPosition (A.packetInverse Y)
@@ -103,8 +79,13 @@ theorem normalizedExact_euler (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
     (A.packetPosition_contDiffAt_two t ht y)
     (A.packetPosition_frame_eventually t ht y)
     (A.packetPosition_velocity_eventually u hvelocity t ht y)
-    (A.packetPosition_spatial_frame ⟨t,ht.1.le,ht.2.le⟩)
-    (A.packetFrame_det ⟨t,ht.1.le,ht.2.le⟩)
+    ((fun (t : Icc (0 : ℝ) A.T) x ↦ show fderiv ℝ (fun y => A.packetPosition (t,y)) x=A.packetFrame (t,x) by
+        rw [(A.packetPosition_spatial t x).fderiv]
+        exact (A.frame.realField_apply A.T A.T_pos.le t x).symm) ⟨t,ht.1.le,ht.2.le⟩)
+    ((fun (t : Icc (0 : ℝ) A.T) x ↦ show (EulerPacketPiola.operatorMatrix (A.packetFrame (t,x))).det=1 by
+        change (EulerPacketPiola.operatorMatrix (A.frame.realField A.T A.T_pos.le t x)).det=1
+        rw [A.frame.realField_apply A.T A.T_pos.le t x]
+        exact A.frame_det t x) ⟨t,ht.1.le,ht.2.le⟩)
     (A.normalizedVelocity_differentiableAt u t (A.packetPosition (t,y))
       (hu t ht (A.ell • A.packetPosition (t,y))))
     (A.normalizedPressure_differentiableAt p t (A.packetPosition (t,y))
@@ -112,26 +93,31 @@ theorem normalizedExact_euler (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
     (A.normalizedMomentum_zero u p t (A.packetPosition (t,y))
       (hu t ht (A.ell • A.packetPosition (t,y)))
       (hp ⟨t,ht.1.le,ht.2.le⟩ (A.ell • A.packetPosition (t,y)))
-      (heuler t ht (A.ell • A.packetPosition (t,y)))) hd
-  rw [hy] at hh
+      (heuler t ht (A.ell • A.packetPosition (t,y)))) (show divergence (fun z => A.normalizedVelocity u (t,z)) (A.packetPosition (t,y))=0 by
+          rw [(fun u t x
+            hu ↦ show divergence (fun y => A.normalizedVelocity u (t,y)) x =
+              divergence (fun y => u (t,y)) (A.ell • x) by
+              simpa [normalizedVelocity,inv_inv] using (EulerSpatialRescaling.divergence_eq A.ell⁻¹ (inv_ne_zero A.ell_pos.ne')
+                  u t x (by simpa [inv_inv] using hu))) u t (A.packetPosition (t,y))]
+          · exact hdiv t ht _
+          · exact (hu t ht _).comp _ (hasFDerivAt_prodMk_right t _).differentiableAt)
+  rw [(A.packetInverse_right Y hXY (t,x) : A.packetPosition (t,y)=x)] at hh
   exact hh
 
 include hYX hXY hY hvelocity hu hp heuler hdiv hk in
-theorem exactPacket_euler (t : ℝ) (ht : t ∈ Ioo 0 A.T) (x : Space) :
+theorem exactPacket_euler t (ht : t ∈ Ioo 0 A.T) x :
     momentumResidual (A.exactPacketVelocity m hm J support hSupport B residual k Y u)
       (A.exactPacketPressure m hm J support hSupport B residual k Y p) (t,x)=0 ∧
     divergence (fun y => A.exactPacketVelocity m hm J support hSupport B residual k Y u (t,y)) x=0 := by
   refine ⟨A.exactPacket_momentum m hm J support hSupport B residual k hk Y
     hYX hXY hY u p hvelocity hu hp heuler t ht x,?_⟩
-  have hd : DifferentiableAt ℝ
-      (fun y => A.normalizedExactVelocity m hm J support hSupport B residual k Y u (t,y))
-      (A.ell⁻¹ • x) :=
-    (A.normalizedExactVelocity_differentiableAt m hm J support hSupport B residual k Y
-      hYX hXY hY u hu t ht (A.ell⁻¹ • x)).comp _
-        (hasFDerivAt_prodMk_right t _).differentiableAt
   change divergence (fun y => EulerSpatialRescaling.velocity A.ell
     (A.normalizedExactVelocity m hm J support hSupport B residual k Y u) (t,y)) x=0
-  rw [EulerSpatialRescaling.divergence_eq A.ell A.ell_pos.ne' _ t x hd]
+  rw [EulerSpatialRescaling.divergence_eq A.ell A.ell_pos.ne' _ t x ((A.normalizedExactVelocity_differentiableAt m hm J support hSupport B residual k Y
+      hYX hXY hY u hu t ht (A.ell⁻¹ • x)).comp _
+        (hasFDerivAt_prodMk_right t _).differentiableAt : DifferentiableAt ℝ
+      (fun y => A.normalizedExactVelocity m hm J support hSupport B residual k Y u (t,y))
+      (A.ell⁻¹ • x))]
   exact (A.normalizedExact_euler m hm J support hSupport B residual k hk Y
     hYX hXY hY u p hvelocity hu hp heuler hdiv t ht (A.ell⁻¹ • x)).2
 

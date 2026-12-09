@@ -29,6 +29,7 @@ public import NavierStokes.ActualSignedExterior
 public import NavierStokes.ActualSignedNativeProfiles
 public import NavierStokes.PositiveTimeCopyFamily
 public import NavierStokes.PositiveTimeSignedData
+open Real
 
 @[expose] public section
 
@@ -81,30 +82,28 @@ noncomputable def singletonGeometry
 
 end Geometry
 
-theorem cells_mpr {H : ℕ} {K : Type*} {f g : CopyFamily H K}
-    (he : f = g) (c : SupportCells g) (L : BandLabel) :
+theorem cells_mpr {H} {K} {f g : CopyFamily H K}
+    (he : f = g) c L :
     (Eq.mpr (congrArg SupportCells he) c).cells L = c.cells L := by
   cases he
   rfl
 
 theorem branchCells_active (f : DependentSignedPhysicalFamily.Family)
-    {H : ℕ} {K : Type*}
+    {H} {K}
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
     (c : ∀ L, SupportCells (copies L))
-    (L : ActualSignedPhysicalData.NativeLabel f.active) (M : BandLabel) :
+    (L : ActualSignedPhysicalData.NativeLabel f.active) M :
     (f.branchCells copies c L).cells M = (c L).cells M := by
-  classical
-  simp only [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_left L.mem]
+  simp [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_left L.mem]
   exact cells_mpr (f.copyAt_active copies L) (c L) M
 
 theorem branchCells_inactive (f : DependentSignedPhysicalFamily.Family)
-    {H : ℕ} {K : Type*}
+    {H} {K}
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
-    (c : ∀ L, SupportCells (copies L)) (L M : BandLabel) (hL : L ∉ f.active) :
+    (c : ∀ L, SupportCells (copies L)) L M (hL : L ∉ f.active) :
     (f.branchCells copies c L).cells M =
       (DependentSignedPhysicalFamily.zeroCells (H := H) (K := K)).cells M := by
-  classical
-  simp only [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_right hL]
+  simp [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_right hL]
   exact cells_mpr (f.copyAt_inactive copies hL) DependentSignedPhysicalFamily.zeroCells M
 
 section CopyFamilies
@@ -129,7 +128,7 @@ noncomputable def originalPressureCells :
       (fun L => ActualSignedPhysicalData.localizedPressureCells slots outgoing.data.h_pos.le
         ((ActualSignedExterior.family s).singleton L)))
 
-theorem potentialCells_active (i : Fin 3)
+theorem potentialCells_active i
     (L : ActualSignedPhysicalData.NativeLabel (ActualSignedExterior.labels B N0)) :
     (originalPotentialCells s i).cells L =
       (ActualSignedPhysicalData.localizedPotentialCells slots outgoing.data.h_pos.le
@@ -141,12 +140,12 @@ theorem pressureCells_active
       (ActualSignedPhysicalData.localizedPressureCells slots outgoing.data.h_pos.le
         ((ActualSignedExterior.family s).singleton L)).cells L := branchCells_active (ActualSignedExterior.family s) _ _ L L
 
-theorem potentialCells_inactive (i : Fin 3) {L : BandLabel}
+theorem potentialCells_inactive i {L}
     (hL : L ∉ ActualSignedExterior.labels B N0) :
     (originalPotentialCells s i).cells L =
       (DependentSignedPhysicalFamily.zeroCells (H := 1)).cells L := branchCells_inactive (ActualSignedExterior.family s) _ _ L L hL
 
-theorem pressureCells_inactive {L : BandLabel}
+theorem pressureCells_inactive {L}
     (hL : L ∉ ActualSignedExterior.labels B N0) :
     (originalPressureCells s).cells L =
       (DependentSignedPhysicalFamily.zeroCells (H := 1)).cells L := branchCells_inactive (ActualSignedExterior.family s) _ _ L L hL
@@ -223,12 +222,12 @@ noncomputable def pressureCarrier :
       ActualPolarCoverage.inner ActualPolarCoverage.outer h slots.radius :=
   PositiveTimeCopyFamily.gateCarrier (originalPressureCells s) (originalPressureCarrier s)
 
-theorem potential_field_eq {w : SpaceTime} (hw : w ∈ preterminal) :
+theorem potential_field_eq {w} (hw : w ∈ preterminal) :
     vectorSum (potentialCopies s) ActualPolarCoverage.inner h slots.radius w =
       ActualSignedExterior.potential s w :=
   PositiveTimeCopyFamily.vectorSum_eq _ _ _ _ hw
 
-theorem pressure_field_eq {w : SpaceTime} (hw : w ∈ preterminal) :
+theorem pressure_field_eq {w} (hw : w ∈ preterminal) :
     ((pressureCopies s).sum ActualPolarCoverage.inner h slots.radius w).re =
       ActualSignedExterior.pressure s w :=
   congrArg Complex.re (PositiveTimeCopyFamily.sum_eq _ _ _ _ hw)
@@ -237,8 +236,7 @@ theorem pressure_field_eq {w : SpaceTime} (hw : w ∈ preterminal) :
 and the positive-time extension. -/
 theorem singleton_frequencies_of_states
     (L : ActualSignedPhysicalData.NativeLabel (ActualSignedExterior.family s).active)
-    (K : ActualSignedPhysicalData.NativeLabel
-      ((ActualSignedExterior.family s).singleton L).active) :
+    K :
     |(((((ActualSignedExterior.family s).singleton L).primary K).pulse
       (((ActualSignedExterior.family s).singleton L).column K)).phase.p K.val.1)| ≤
       ActualPhaseJetBounds.phaseSize B N0 ∧
@@ -252,7 +250,9 @@ theorem singleton_frequencies_of_states
   exact ActualPhaseJetBounds.phase_constants_bound
     ((ActualSignedExterior.actualLabel L).2, (ActualSignedExterior.actualLabel L).1)
 
-theorem potential_frequencies (i : Fin 3) (k : TorusInverse.Frequency) (L : BandLabel) :
+attribute [local simp] DependentSignedPhysicalFamily.zeroCopies
+
+theorem potential_frequencies i k L :
     |((potentialCopies s i).carrier k L).angular| ≤ ActualPhaseJetBounds.phaseSize B N0 ∧
     |((potentialCopies s i).carrier k L).axial| ≤ ActualPhaseJetBounds.phaseSize B N0 ∧
     |((potentialCopies s i).carrier k L).radial| ≤ ActualPhaseJetBounds.phaseSize B N0 := by
@@ -271,11 +271,11 @@ theorem potential_frequencies (i : Fin 3) (k : TorusInverse.Frequency) (L : Band
       (singleton_frequencies_of_states s M) k L
   · rw [DependentSignedPhysicalFamily.Family.copyAt_inactive _ _ hL]
     have hP := zero_le_one.trans (ActualPhaseJetBounds.one_le_phaseSize (B := B) (N0 := N0))
-    exact ⟨by simpa [DependentSignedPhysicalFamily.zeroCopies] using hP,
-      by simpa [DependentSignedPhysicalFamily.zeroCopies] using hP,
-      by simpa [DependentSignedPhysicalFamily.zeroCopies] using hP⟩
+    exact ⟨by simpa using hP,
+      by simpa using hP,
+      by simpa using hP⟩
 
-theorem pressure_frequencies (k : TorusInverse.Frequency) (L : BandLabel) :
+theorem pressure_frequencies k L :
     |((pressureCopies s).carrier k L).angular| ≤ ActualPhaseJetBounds.phaseSize B N0 ∧
     |((pressureCopies s).carrier k L).axial| ≤ ActualPhaseJetBounds.phaseSize B N0 ∧
     |((pressureCopies s).carrier k L).radial| ≤ ActualPhaseJetBounds.phaseSize B N0 := by
@@ -294,9 +294,9 @@ theorem pressure_frequencies (k : TorusInverse.Frequency) (L : BandLabel) :
       (singleton_frequencies_of_states s M) k L
   · rw [DependentSignedPhysicalFamily.Family.copyAt_inactive _ _ hL]
     have hP := zero_le_one.trans (ActualPhaseJetBounds.one_le_phaseSize (B := B) (N0 := N0))
-    exact ⟨by simpa [DependentSignedPhysicalFamily.zeroCopies] using hP,
-      by simpa [DependentSignedPhysicalFamily.zeroCopies] using hP,
-      by simpa [DependentSignedPhysicalFamily.zeroCopies] using hP⟩
+    exact ⟨by simpa using hP,
+      by simpa using hP,
+      by simpa using hP⟩
 
 /-! ## The jointly indexed Cartesian sources -/
 
@@ -317,27 +317,27 @@ noncomputable def pressureSource : SourceIndex → ℕ → PhysicalGraphBounds.L
 
 noncomputable def sourceWeight (_ : SourceIndex) (_ : ℕ)
     (x : PhysicalGraphBounds.LiftPoint) : ℝ :=
-  Real.sqrt (ActualPrimaryBounds.strip.zeta (PhysicalClassBounds.cylindricalMap x))
+  sqrt (ActualPrimaryBounds.strip.zeta (PhysicalClassBounds.cylindricalMap x))
 
 noncomputable def potentialWeight (I : Fin 3 × SourceIndex) (n : ℕ)
     (x : PhysicalGraphBounds.LiftPoint) : ℝ := sourceWeight I.2 n x
 
-theorem potential_amplitude_eq_source (i : Fin 3) (k : TorusInverse.Frequency)
-    (I : WaveIndex 1) (x : PhysicalGraphBounds.LiftPoint) :
+theorem potential_amplitude_eq_source i k
+    I (x : PhysicalGraphBounds.LiftPoint) :
     ((ActualSignedExterior.family s).potentialCopies slots outgoing.data.h_pos.le i).amplitude k I x =
       ChartScales.Q I.1.val.1 ^ (-h) • potentialSource s (i, ⟨I.1, (I, k)⟩) I.1.val.1 x :=
   DependentSignedPhysicalFamily.Family.potential_amplitude_eq_source _ _ _ _ _ _ _
 
-theorem pressure_amplitude_eq_source (k : TorusInverse.Frequency)
-    (I : WaveIndex 1) (x : PhysicalGraphBounds.LiftPoint) :
+theorem pressure_amplitude_eq_source k
+    I (x : PhysicalGraphBounds.LiftPoint) :
     ((ActualSignedExterior.family s).pressureCopies slots outgoing.data.h_pos.le).amplitude k I x =
       ChartScales.Q I.1.val.1 ^ (-(2 * CoordinateAlgebra.A h)) •
         pressureSource s ⟨I.1, (I, k)⟩ I.1.val.1 x :=
   DependentSignedPhysicalFamily.Family.pressure_amplitude_eq_source _ _ _ _ _ _
 
-theorem potential_source_bounds {α : ℝ}
+theorem potential_source_bounds {α}
     (hs : LocalPhysicalCopyBounds.LocalSourceBounds ActualPrimaryBounds.strip h α
-      (fun (_ : SourceIndex) _ y => Real.sqrt (ActualPrimaryBounds.strip.zeta y))
+      (fun (_ : SourceIndex) _ y => sqrt (ActualPrimaryBounds.strip.zeta y))
       (DependentSignedPhysicalFamily.jointSource
         ((ActualSignedExterior.family s).potentialSource slots outgoing.data.h_pos.le))) :
     LocalPhysicalCopyBounds.LocalSourceBounds sourceStrip h α potentialWeight (potentialSource s) :=
@@ -345,9 +345,9 @@ theorem potential_source_bounds {α : ℝ}
     (CartesianCopySource.sourceBounds_rotated (b := ActualPolarCoverage.outer)
       ActualPolarCoverage.inner_pos hs)
 
-theorem pressure_source_bounds {α : ℝ}
+theorem pressure_source_bounds {α}
     (hs : LocalPhysicalCopyBounds.LocalSourceBounds ActualPrimaryBounds.strip h α
-      (fun (_ : SourceIndex) _ y => Real.sqrt (ActualPrimaryBounds.strip.zeta y))
+      (fun (_ : SourceIndex) _ y => sqrt (ActualPrimaryBounds.strip.zeta y))
       (DependentSignedPhysicalFamily.jointSource
         ((ActualSignedExterior.family s).pressureSource slots outgoing.data.h_pos.le))) :
     LocalPhysicalCopyBounds.LocalSourceBounds sourceStrip h α sourceWeight (pressureSource s) :=
@@ -371,7 +371,7 @@ variable (s : ∀ l : Label B N0, (ActualSignedPhysicalBinding.nativeViews l).St
 The source estimate and profile constants are chosen before those labels. -/
 noncomputable def potentialOfNative
     (hs : LocalPhysicalCopyBounds.LocalSourceBounds ActualPrimaryBounds.strip h α
-      (fun (_ : SourceIndex) _ y => Real.sqrt (ActualPrimaryBounds.strip.zeta y))
+      (fun (_ : SourceIndex) _ y => sqrt (ActualPrimaryBounds.strip.zeta y))
       (DependentSignedPhysicalFamily.jointSource
         ((ActualSignedExterior.family s).potentialSource slots outgoing.data.h_pos.le))) :
     PhysicalStageBounds.WaveData h PhysicalGraphBounds.LiftPoint
@@ -408,7 +408,7 @@ noncomputable def potentialOfNative
 
 noncomputable def pressureOfNative
     (hs : LocalPhysicalCopyBounds.LocalSourceBounds ActualPrimaryBounds.strip h α
-      (fun (_ : SourceIndex) _ y => Real.sqrt (ActualPrimaryBounds.strip.zeta y))
+      (fun (_ : SourceIndex) _ y => sqrt (ActualPrimaryBounds.strip.zeta y))
       (DependentSignedPhysicalFamily.jointSource
         ((ActualSignedExterior.family s).pressureSource slots outgoing.data.h_pos.le))) :
     PhysicalStageBounds.WaveData h PhysicalGraphBounds.LiftPoint
@@ -445,11 +445,11 @@ noncomputable def pressureOfNative
 
 variable
   (hpotential : LocalPhysicalCopyBounds.LocalSourceBounds ActualPrimaryBounds.strip h α
-    (fun (_ : SourceIndex) _ y => Real.sqrt (ActualPrimaryBounds.strip.zeta y))
+    (fun (_ : SourceIndex) _ y => sqrt (ActualPrimaryBounds.strip.zeta y))
     (DependentSignedPhysicalFamily.jointSource
       ((ActualSignedExterior.family s).potentialSource slots outgoing.data.h_pos.le)))
   (hpressure : LocalPhysicalCopyBounds.LocalSourceBounds ActualPrimaryBounds.strip h α
-    (fun (_ : SourceIndex) _ y => Real.sqrt (ActualPrimaryBounds.strip.zeta y))
+    (fun (_ : SourceIndex) _ y => sqrt (ActualPrimaryBounds.strip.zeta y))
     (DependentSignedPhysicalFamily.jointSource
       ((ActualSignedExterior.family s).pressureSource slots outgoing.data.h_pos.le)))
 
@@ -496,7 +496,7 @@ noncomputable def potentialFromResiduals :
         (ActualSignedNativeRegularity.request_jets_from_residuals
           (N0 := N0) u α H hfixed hθ hz)
       have he := hb.1
-      simp only [sub_add_cancel] at he
+      simp [sub_add_cancel] at he
       exact he)
 
 noncomputable def pressureFromResiduals :
@@ -510,7 +510,7 @@ noncomputable def pressureFromResiduals :
         (ActualSignedNativeRegularity.request_jets_from_residuals
           (N0 := N0) u α H hfixed hθ hz)
       have he := hb.2
-      simp only [sub_add_cancel] at he
+      simp [sub_add_cancel] at he
       exact he)
 
 @[simp] theorem potentialFromResiduals_alpha :
@@ -574,8 +574,8 @@ end Cycle
 
 /-! ## The actual infinite stage sequence -/
 
-theorem stageResult (B N0 : ℕ)
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (j : ℕ) :
+theorem stageResult B N0
+    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) j :
     ActualParticularMeanGain.Result (ActualCyclePreservation.state B N0 j)
       (ActualIterationLedger.sigma j) :=
   ActualParticularMeanGain.postParticular_gain
@@ -598,8 +598,8 @@ noncomputable def signedInputs (B N0 : ℕ)
   potential_shift _ := rfl
   pressure_shift _ := rfl
 
-theorem signedInputs_potential_eq (B N0 : ℕ)
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (j : ℕ) :
+theorem signedInputs_potential_eq B N0
+    hN j :
     EqOn ((signedInputs B N0 hN).potential j).vector
       (ActualSignedExterior.cyclePotential (ActualCyclePreservation.state B N0 j)
         (stageResult B N0 hN j).primitive
@@ -607,8 +607,8 @@ theorem signedInputs_potential_eq (B N0 : ℕ)
           (stageResult B N0 hN j).primitive)) preterminal :=
   cyclePotentialData_eq (ActualCyclePreservation.state B N0 j) (stageResult B N0 hN j)
 
-theorem signedInputs_pressure_eq (B N0 : ℕ)
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (j : ℕ) :
+theorem signedInputs_pressure_eq B N0
+    hN j :
     EqOn ((signedInputs B N0 hN).pressure j).pressure
       (ActualSignedExterior.cyclePressure (ActualCyclePreservation.state B N0 j)
         (stageResult B N0 hN j).primitive

@@ -36,10 +36,10 @@ local instance sobolevEndNormedSpace (q : ℕ) :
   ContinuousLinearMap.toNormedSpace
 
 /-- Coefficient-multiplier continuity implies continuity of the actual pressure operator in Hq norm. -/
-theorem pressureSobolev_continuousAt {α : Type*} [TopologicalSpace α] {q : ℕ}
+theorem pressureSobolev_continuousAt {α} [TopologicalSpace α] {q}
     (A : α → SmoothCoefficient period) (K : ∀ s, CoefficientJet period standardDirection q (A s))
-    (κ : ℝ) (m : Vector3) (c : ℝ) (hc : 0 < c)
-    (hpos : ∀ s x v, c * ‖v‖ ^ 2 ≤ ⟪(A s).coefficient x v, v⟫_ℝ) (t : α)
+    κ m c hc
+    (hpos : ∀ s x v, c * ‖v‖ ^ 2 ≤ ⟪(A s).coefficient x v, v⟫_ℝ) t
     (hM : ContinuousAt (fun s => coefficientSobolevOperator period (K s)) t) :
     ContinuousAt (fun s => pressureSobolevOperator period (K s) κ m c hc (hpos s)) t := by
   apply continuousAt_of_resolvent
@@ -49,14 +49,11 @@ theorem pressureSobolev_continuousAt {α : Type*} [TopologicalSpace α] {q : ℕ
   exact pressure_resolvent period (K s) (K r) κ m c c hc hc (hpos s) (hpos r)
 
 /-- The actual pressure-corrected source operator is continuous whenever the coefficient multiplier is continuous. -/
-theorem projectedSource_continuousAt {α : Type*} [TopologicalSpace α] {q : ℕ}
+theorem projectedSource_continuousAt {α} [TopologicalSpace α] {q}
     (A : α → SmoothCoefficient period) (K : ∀ s, CoefficientJet period standardDirection q (A s))
-    (κ : ℝ) (m : Vector3) (c : ℝ) (hc : 0 < c)
-    (hpos : ∀ s x v, c * ‖v‖ ^ 2 ≤ ⟪(A s).coefficient x v, v⟫_ℝ) (t : α)
+    κ m c hc
+    (hpos : ∀ s x v, c * ‖v‖ ^ 2 ≤ ⟪(A s).coefficient x v, v⟫_ℝ) t
     (hM : ContinuousAt (fun s => coefficientSobolevOperator period (K s)) t) :
-    ContinuousAt (fun s => projectedSourceOperator period (K s) κ m c hc (hpos s)) t := by
-  have hP := pressureSobolev_continuousAt period A K κ m c hc hpos t hM
-  have hMP := hM.clm_comp hP
-  exact hMP.const_sub (ContinuousLinearMap.id ℝ (SobolevSpace period q))
+    ContinuousAt (fun s => projectedSourceOperator period (K s) κ m c hc (hpos s)) t := (hM.clm_comp (pressureSobolev_continuousAt period A K κ m c hc hpos t hM)).const_sub (ContinuousLinearMap.id ℝ (SobolevSpace period q))
 
 end EulerSobolevCoefficientPressure

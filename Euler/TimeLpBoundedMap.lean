@@ -42,20 +42,12 @@ variable {E F G : Type*}
 def timeLift (T : ℝ) (A : E →L[ℝ] F) : TimeLp T E →L[ℝ] TimeLp T F :=
   A.compLpL 2 (timeMeasure T)
 
-theorem timeLift_ae (T : ℝ) (A : E →L[ℝ] F) (u : TimeLp T E) :
+theorem timeLift_ae T (A : E →L[ℝ] F) u :
     timeLift T A u =ᵐ[timeMeasure T] fun t => A (u t) := A.coeFn_compLpL u
 
-theorem zeroExtension_timeLift (T : ℝ) (A : E →L[ℝ] F) (u : TimeLp T E) :
-    zeroExtension T (timeLift T A u) =ᵐ[volume] fun t => A (zeroExtension T u t) := by
-  have h := (ae_eq_restrict_iff_indicator_ae_eq measurableSet_Icc).1 (timeLift_ae T A u)
-  filter_upwards [h] with t ht
-  by_cases hmem : t ∈ Icc (0 : ℝ) T
-  · simpa only [zeroExtension, indicator_of_mem hmem] using ht
-  · simp only [zeroExtension, indicator_of_notMem hmem, map_zero]
-
 /-- An isometric spatial map remains isometric on the actual time space. -/
-theorem timeLift_norm_map (T : ℝ) (A : E →L[ℝ] F)
-    (hA : ∀ x, ‖A x‖ = ‖x‖) (u : TimeLp T E) : ‖timeLift T A u‖ = ‖u‖ := by
+theorem timeLift_norm_map T (A : E →L[ℝ] F)
+    (hA : ∀ x, ‖A x‖ = ‖x‖) u : ‖timeLift T A u‖ = ‖u‖ := by
   have he : ∀ᵐ t ∂timeMeasure T, ‖timeLift T A u t‖ = ‖u t‖ := by
     filter_upwards [timeLift_ae T A u] with t ht
     exact (congrArg norm ht).trans (hA (u t))
@@ -68,27 +60,30 @@ def timeLiftIsometry (T : ℝ) (A : E →ₗᵢ[ℝ] F) : TimeLp T E →ₗᵢ[�
   norm_map' := timeLift_norm_map T A.toContinuousLinearMap A.norm_map
 
 /-- Bounded spatial maps commute with the genuine Bochner terminal primitive. -/
-theorem realPrimitive_timeLift [CompleteSpace E] [CompleteSpace F] (T : ℝ) (A : E →L[ℝ] F)
-    (u : TimeLp T E) (t : ℝ) :
+theorem realPrimitive_timeLift [CompleteSpace E] [CompleteSpace F] T (A : E →L[ℝ] F)
+    u t :
     realPrimitive T (timeLift T A u) t = A (realPrimitive T u t) := by
   change (∫ r in T..t, zeroExtension T (timeLift T A u) r) =
     A (∫ r in T..t, zeroExtension T u r)
-  have h : (∫ r in T..t, zeroExtension T (timeLift T A u) r) =
-      ∫ r in T..t, A (zeroExtension T u r) := by
-    apply intervalIntegral.integral_congr_ae
-    filter_upwards [zeroExtension_timeLift T A u] with r hr
-    exact fun _ => hr
-  exact h.trans (A.intervalIntegral_comp_comm (zeroExtension_integrable T u).intervalIntegrable)
+  exact (show (∫ r in T..t, zeroExtension T (timeLift T A u) r) =
+      ∫ r in T..t, A (zeroExtension T u r) by
+      apply intervalIntegral.integral_congr_ae
+      filter_upwards [(show zeroExtension T (timeLift T A u) =ᵐ[volume] fun t => A (zeroExtension T u t) by
+          filter_upwards [((ae_eq_restrict_iff_indicator_ae_eq measurableSet_Icc).1 (timeLift_ae T A u))] with t ht
+          by_cases hA : t ∈ Icc (0 : ℝ) T
+          · simpa [zeroExtension, indicator_of_mem hA] using ht
+          · simp [zeroExtension, indicator_of_notMem hA, map_zero])] with r hr
+      exact fun _ => hr).trans (A.intervalIntegral_comp_comm (zeroExtension_integrable T u).intervalIntegrable)
 
 /-- The terminal-zero normalization is preserved by every bounded spatial map. -/
-theorem initialTrace_timeLift [CompleteSpace E] [CompleteSpace F] (T : ℝ) (hT : 0 ≤ T)
-    (A : E →L[ℝ] F) (u : TimeLp T E) :
+theorem initialTrace_timeLift [CompleteSpace E] [CompleteSpace F] T hT
+    (A : E →L[ℝ] F) u :
     initialTrace T hT (timeLift T A u) = A (initialTrace T hT u) :=
   realPrimitive_timeLift T A u 0
 
 /-- Commutation also holds as an equality of actual Bochner L² fields. -/
-theorem primitiveTimeLp_timeLift [CompleteSpace E] [CompleteSpace F] (T : ℝ) (hT : 0 ≤ T)
-    (A : E →L[ℝ] F) (u : TimeLp T E) :
+theorem primitiveTimeLp_timeLift [CompleteSpace E] [CompleteSpace F] T hT
+    (A : E →L[ℝ] F) u :
     primitiveTimeLp T hT (timeLift T A u) = timeLift T A (primitiveTimeLp T hT u) := by
   apply Lp.ext
   filter_upwards [primitiveTimeLp_ae T hT (timeLift T A u),
@@ -102,16 +97,16 @@ variable {H K : Type*}
   [NormedAddCommGroup K] [InnerProductSpace ℝ K] [CompleteSpace K]
 
 /-- The genuine time-space adjoint acts by the spatial adjoint at each time. -/
-theorem timeLift_adjoint (T : ℝ) (A : H →L[ℝ] K) :
+theorem timeLift_adjoint T (A : H →L[ℝ] K) :
     (timeLift T A).adjoint = timeLift T A.adjoint := by
   apply ContinuousLinearMap.ext
   intro u
   apply ext_inner_right ℝ
   intro v
-  rw [adjoint_inner_left, MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
+  simp only [adjoint_inner_left, L2.inner_def]
   apply integral_congr_ae
-  filter_upwards [timeLift_ae T A v, timeLift_ae T A.adjoint u] with t ha hadj
-  rw [ha, hadj, adjoint_inner_left]
+  filter_upwards [timeLift_ae T A v, timeLift_ae T A.adjoint u] with t ha hA
+  rw [ha, hA, adjoint_inner_left]
 
 end Adjoint
 

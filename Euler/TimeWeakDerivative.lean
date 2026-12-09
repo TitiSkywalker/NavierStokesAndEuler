@@ -61,13 +61,12 @@ theorem absolutelyContinuous_inner {a b : ℝ} {f g : ℝ → E}
     absolutelyContinuous_norm hg
   have hsum : AbsolutelyContinuousOnInterval (fun t => ‖f t + g t‖) a b :=
     absolutelyContinuous_norm (hf.add hg)
-  have he : (fun t => ⟪f t, g t⟫_ℝ) =
+  rw [(show (fun t => ⟪f t, g t⟫_ℝ) =
       (fun t => (1 / 2 : ℝ) *
-        (‖f t + g t‖ * ‖f t + g t‖ - ‖f t‖ * ‖f t‖ - ‖g t‖ * ‖g t‖)) := by
-    funext t
-    rw [real_inner_eq_norm_add_mul_self_sub_norm_mul_self_sub_norm_mul_self_div_two]
-    ring
-  rw [he]
+        (‖f t + g t‖ * ‖f t + g t‖ - ‖f t‖ * ‖f t‖ - ‖g t‖ * ‖g t‖)) by
+      funext t
+      rw [real_inner_eq_norm_add_mul_self_sub_norm_mul_self_sub_norm_mul_self_div_two]
+      ring)]
   exact (((hsum.mul hsum).sub (hfn.mul hfn)).sub (hgn.mul hgn)).const_mul (1 / 2)
 
 variable [CompleteSpace E]
@@ -77,13 +76,6 @@ theorem primitive_inner_identity (T : ℝ) (hT : 0 ≤ T) (f v : TimeLp T E) :
     ⟪primitiveTimeLp T hT f, v⟫_ℝ + ⟪f, primitiveTimeLp T hT v⟫_ℝ =
       -⟪initialTrace T hT f, initialTrace T hT v⟫_ℝ := by
   let φ : ℝ → ℝ := fun t => ⟪realPrimitive T f t, realPrimitive T v t⟫_ℝ
-  have hφ : AbsolutelyContinuousOnInterval φ 0 T :=
-    absolutelyContinuous_inner (realPrimitive_absolutelyContinuous T f)
-      (realPrimitive_absolutelyContinuous T v)
-  have hftc : (∫ t, deriv φ t ∂timeMeasure T) = φ T - φ 0 := by
-    change (∫ t in Icc (0 : ℝ) T, deriv φ t) = _
-    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT]
-    exact hφ.integral_deriv_eq_sub
   calc
     ⟪primitiveTimeLp T hT f, v⟫_ℝ + ⟪f, primitiveTimeLp T hT v⟫_ℝ =
         ∫ t, ⟪(primitiveTimeLp T hT f : ℝ → E) t, v t⟫_ℝ +
@@ -99,7 +91,11 @@ theorem primitive_inner_identity (T : ℝ) (hT : 0 ≤ T) (f v : TimeLp T E) :
       rw [hf, hv]
       exact (hdf.inner ℝ hdv).deriv.symm
     _ = -⟪initialTrace T hT f, initialTrace T hT v⟫_ℝ := by
-      rw [hftc]
+      rw [(show (∫ t, deriv φ t ∂timeMeasure T) = φ T - φ 0 by
+          change (∫ t in Icc (0 : ℝ) T, deriv φ t) = _
+          rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT]
+          exact (absolutelyContinuous_inner (realPrimitive_absolutelyContinuous T f)
+              (realPrimitive_absolutelyContinuous T v) : AbsolutelyContinuousOnInterval φ 0 T).integral_deriv_eq_sub)]
       change ⟪realPrimitive T f T, realPrimitive T v T⟫_ℝ -
           ⟪realPrimitive T f 0, realPrimitive T v 0⟫_ℝ = _
       rw [realPrimitive_terminal, realPrimitive_terminal, inner_zero_left, zero_sub]
@@ -148,30 +144,9 @@ theorem constantField_inner (T : ℝ) (hT : 0 ≤ T) (c : E) (v : TimeLp T E) :
 /-- The initial trace of a constant derivative is its value times minus the length. -/
 theorem initialTrace_constantField (T : ℝ) (hT : 0 ≤ T) (c : E) :
     initialTrace T hT (constantField T hT c) = (-T) • c := by
-  rw [initialTrace_eq_neg_integral]
-  rw [integral_congr_ae (constantField_ae T hT c), integral_const]
+  rw [initialTrace_eq_neg_integral, integral_congr_ae (constantField_ae T hT c), integral_const]
   simp only [Measure.real_def, timeMeasure, Measure.restrict_apply_univ, Real.volume_Icc,
     sub_zero, ENNReal.toReal_ofReal hT, neg_smul]
-
-/-- Orthogonality to all zero-trace derivatives forces an actual constant L² field. -/
-theorem exists_constant_of_zero_trace_orthogonal (T : ℝ) (hT : 0 < T) (r : TimeLp T E)
-    (hr : ∀ v : TimeLp T E, initialTrace T hT.le v = 0 → ⟪r, v⟫_ℝ = 0) :
-    ∃ c : E, r = constantField T hT.le c := by
-  let c : E := (-T)⁻¹ • initialTrace T hT.le r
-  let v := r - constantField T hT.le c
-  have hc : initialTrace T hT.le (constantField T hT.le c) = initialTrace T hT.le r := by
-    rw [initialTrace_constantField]
-    dsimp only [c]
-    rw [smul_smul, mul_inv_cancel₀ (neg_ne_zero.mpr hT.ne'), one_smul]
-  have hv : initialTrace T hT.le v = 0 := by
-    simp only [v, map_sub, hc, sub_self]
-  have hcv : ⟪constantField T hT.le c, v⟫_ℝ = 0 := by
-    rw [constantField_inner, hv, inner_zero_right, neg_zero]
-  have hzero : v = 0 := by
-    apply (inner_self_eq_zero (𝕜 := ℝ)).mp
-    change ⟪r - constantField T hT.le c, v⟫_ℝ = 0
-    rw [inner_sub_left, hr v hv, hcv, sub_zero]
-  exact ⟨c, sub_eq_zero.mp hzero⟩
 
 /-- The zero-endpoint weak derivative identity constructs an actual momentum
 representative: a terminal primitive plus a constant. -/
@@ -180,7 +155,19 @@ theorem weak_derivative_eq_primitive_add_constant (T : ℝ) (hT : 0 < T)
     (hweak : ∀ v : TimeLp T E, initialTrace T hT.le v = 0 →
       ⟪p, v⟫_ℝ = -⟪h, primitiveTimeLp T hT.le v⟫_ℝ) :
     ∃ c : E, p = primitiveTimeLp T hT.le h + constantField T hT.le c := by
-  obtain ⟨c, hc⟩ := exists_constant_of_zero_trace_orthogonal T hT
+  obtain ⟨c, hc⟩ := (fun (T : ℝ) (hT : 0 < T) (r : TimeLp T E)
+      (hr : ∀ v : TimeLp T E, initialTrace T hT.le v = 0 → ⟪r, v⟫_ℝ = 0) ↦ show ∃ c : E, r = constantField T hT.le c by
+      let c : E := (-T)⁻¹ • initialTrace T hT.le r
+      let v := r - constantField T hT.le c
+      have hv : initialTrace T hT.le v = 0 := by
+        simp only [v, map_sub, (show initialTrace T hT.le (constantField T hT.le c) = initialTrace T hT.le r by
+            rw [initialTrace_constantField]
+            dsimp only [c]
+            rw [smul_smul, mul_inv_cancel₀ (neg_ne_zero.mpr hT.ne'), one_smul]), sub_self]
+      exact ⟨c, sub_eq_zero.mp (show v = 0 by
+          apply (inner_self_eq_zero (𝕜 := ℝ)).mp
+          change ⟪r - constantField T hT.le c, v⟫_ℝ = 0
+          rw [inner_sub_left, hr v hv, (show ⟪constantField T hT.le c, v⟫_ℝ = 0 by rw [constantField_inner, hv, inner_zero_right, neg_zero]), sub_zero])⟩) T hT
     (p - primitiveTimeLp T hT.le h) (by
       intro v hv
       rw [inner_sub_left, hweak v hv, primitive_inner_zero_trace T hT.le h v hv, sub_self])

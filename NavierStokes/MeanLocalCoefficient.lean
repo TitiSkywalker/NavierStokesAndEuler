@@ -27,8 +27,8 @@ specified band-dependent sets. Constants are uniform in band and point. -/
 structure LocalCoefficientBounds (s : StripData D) (A : ℕ → Set D) (α : ℝ)
     (f : ℕ → D → ℝ) : Prop where
   smooth : ∀ n, ContDiffOn ℝ ∞ (f n) s.domain
-  bounds : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ,
-    ∀ n x, x ∈ s.domain → x ∈ A n → ∀ j : ℕ, j ≤ m →
+  bounds : ∀ m, ∃ C, 0 ≤ C ∧ ∃ p,
+    ∀ n x, x ∈ s.domain → x ∈ A n → ∀ j, j ≤ m →
       ‖iteratedFDeriv ℝ j (f n) x‖ ≤ majorant s (fun _ _ => 1) α C p n x
 
 namespace LocalCoefficientBounds

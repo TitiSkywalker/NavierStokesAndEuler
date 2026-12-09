@@ -44,41 +44,26 @@ def curlCoefficient (i : Fin 3) : (Space →L[ℝ] Space) →L[ℝ] (Space →L[
 @[simp] theorem curlCoefficient_apply (i : Fin 3) (G : Space →L[ℝ] Space) :
     curlCoefficient i G = crossLeft (G.adjoint (EuclideanSpace.single i 1)) := rfl
 
-theorem curlCoefficient_norm (i : Fin 3) : ‖curlCoefficient i‖ ≤ 1 := by
-  apply opNorm_le_bound _ zero_le_one
-  intro G
-  rw [curlCoefficient_apply, one_mul]
-  calc
-    ‖crossLeft (G.adjoint (EuclideanSpace.single i 1))‖ ≤
-        ‖G.adjoint (EuclideanSpace.single i 1)‖ := crossLeft_norm_le _
-    _ ≤ ‖G.adjoint‖*‖EuclideanSpace.single i (1 : ℝ)‖ := G.adjoint.le_opNorm _
-    _ = ‖G‖ := by simp only [PiLp.norm_single, norm_one, mul_one, LinearIsometryEquiv.norm_map]
-
-theorem slowDerivative_coordinates (D : LiftTangent →L[ℝ] Space) (G : Space →L[ℝ] Space) :
-    D.comp ((ContinuousLinearMap.inl ℝ Space ℝ).comp G) =
-      ∑ i : Fin 3, rankOne ℝ (D (standardDirection i.succ))
-        (G.adjoint (EuclideanSpace.single i 1)) := by
-  have he (v : Space) :
-      (∑ i : Fin 3, ⟪G.adjoint (EuclideanSpace.single i 1),v⟫_ℝ •
-        standardDirection i.succ) = (G v,0) := by
-    simp_rw [G.adjoint_inner_left, standardDirection_succ]
-    apply Prod.ext
-    · change (∑ i : Fin 3, ⟪EuclideanSpace.single i 1,G v⟫_ℝ • EuclideanSpace.single i 1) = G v
-      ext j
-      simp [EuclideanSpace.inner_single_left, Pi.single_apply]
-    · simp [Fin.sum_univ_succ]
-  apply ContinuousLinearMap.ext
-  intro v
-  change D (G v,0) = ∑ i : Fin 3, ⟪G.adjoint (EuclideanSpace.single i 1),v⟫_ℝ •
-    D (standardDirection i.succ)
-  rw [← he v, map_sum]
-  simp only [map_smul]
-
 /-- The literal slow curl is a sum of three rectangular coefficient products. -/
 theorem curlMatrix_coordinates (D : LiftTangent →L[ℝ] Space) (G : Space →L[ℝ] Space) :
     curlMatrix (D.comp ((ContinuousLinearMap.inl ℝ Space ℝ).comp G)) =
       ∑ i : Fin 3, curlCoefficient i G (D (standardDirection i.succ)) := by
-  rw [slowDerivative_coordinates]
+  rw [(fun (D : LiftTangent →L[ℝ] Space) (G : Space →L[ℝ] Space) ↦ show D.comp ((ContinuousLinearMap.inl ℝ Space ℝ).comp G) =
+        ∑ i : Fin 3, rankOne ℝ (D (standardDirection i.succ))
+          (G.adjoint (EuclideanSpace.single i 1)) by
+      apply ContinuousLinearMap.ext
+      intro v
+      change D (G v,0) = ∑ i : Fin 3, ⟪G.adjoint (EuclideanSpace.single i 1),v⟫_ℝ •
+        D (standardDirection i.succ)
+      rw [← (fun (v : Space) ↦ show (∑ i : Fin 3, ⟪G.adjoint (EuclideanSpace.single i 1),v⟫_ℝ •
+            standardDirection i.succ) = (G v,0) by
+          simp_rw [G.adjoint_inner_left, standardDirection_succ]
+          apply Prod.ext
+          · change (∑ i : Fin 3, ⟪EuclideanSpace.single i 1,G v⟫_ℝ • EuclideanSpace.single i 1) = G v
+            ext j
+            simp [EuclideanSpace.inner_single_left, Pi.single_apply]
+          · simp [Fin.sum_univ_succ]) v, map_sum]
+      simp only [map_smul])]
   change curlOperator (∑ i : Fin 3, rankOne ℝ (D (standardDirection i.succ))
     (G.adjoint (EuclideanSpace.single i 1))) = _
   rw [map_sum]
@@ -98,18 +83,6 @@ omit [CompactSpace K] in
     (G : C(K,Space →ᵇ Space →L[ℝ] Space)) (t : K) (y : Space) :
     curlCoefficientPath i G t y = curlCoefficient i (G t y) := rfl
 
-theorem curlCoefficientPath_norm (i : Fin 3) : ‖curlCoefficientPath (K := K) i‖ ≤ 1 := by
-  apply opNorm_le_bound _ zero_le_one
-  intro G
-  rw [one_mul]
-  apply (ContinuousMap.norm_le _ (norm_nonneg G)).mpr
-  intro t
-  apply (BoundedContinuousFunction.norm_le (norm_nonneg G)).mpr
-  intro y
-  change ‖curlCoefficient i (G t y)‖ ≤ ‖G‖
-  exact ((curlCoefficient i).le_of_opNorm_le (curlCoefficient_norm i) (G t y)).trans
-    (by simpa only [one_mul] using ((G t).norm_coe_le_norm y).trans (G.norm_coe_le_norm t))
-
 omit [CompactSpace K] in
 theorem curlCoefficientPath_translation (i : Fin 3)
     (G : C(K,Space →ᵇ Space →L[ℝ] Space)) (a : Space) :
@@ -124,23 +97,35 @@ theorem curlCoefficientPath_translation (i : Fin 3)
 theorem curlCoefficientPath_orbit (i : Fin 3) (G : C(K,Space →ᵇ Space →L[ℝ] Space))
     (hG : ContDiff ℝ ∞ (translateCoefficientPath G)) :
     ContDiff ℝ ∞ (translateCoefficientPath (curlCoefficientPath i G)) := by
-  have he : translateCoefficientPath (curlCoefficientPath i G) =
-      fun a => curlCoefficientPath i (translateCoefficientPath G a) :=
-    funext (curlCoefficientPath_translation i G)
-  rw [he]
-  exact (curlCoefficientPath i).contDiff.comp hG
+  rw [(funext (curlCoefficientPath_translation i G) : translateCoefficientPath (curlCoefficientPath i G) = fun a => curlCoefficientPath i (translateCoefficientPath G a))]
+  apply (curlCoefficientPath i).contDiff.comp hG
 
 theorem curlCoefficientPath_bound (i : Fin 3) (G : C(K,Space →ᵇ Space →L[ℝ] Space))
     (hG : ContDiff ℝ ∞ (translateCoefficientPath G)) (n : ℕ) (C : ℝ)
     (hb : ∀ a, ‖iteratedFDeriv ℝ n (translateCoefficientPath G) a‖ ≤ C) (a : Space) :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath (curlCoefficientPath i G)) a‖ ≤ C := by
-  have he : translateCoefficientPath (curlCoefficientPath i G) =
-      fun a => curlCoefficientPath i (translateCoefficientPath G a) :=
-    funext (curlCoefficientPath_translation i G)
-  rw [he]
-  have h := (curlCoefficientPath (K := K) i).norm_iteratedFDeriv_comp_left
-    (hG.contDiffAt (x := a)) (n := n) (by simp)
-  exact h.trans ((mul_le_mul_of_nonneg_right (curlCoefficientPath_norm i) (norm_nonneg _)).trans
+  rw [(funext (curlCoefficientPath_translation i G) : translateCoefficientPath (curlCoefficientPath i G) =
+      fun a => curlCoefficientPath i (translateCoefficientPath G a))]
+  exact ((curlCoefficientPath (K := K) i).norm_iteratedFDeriv_comp_left
+      (hG.contDiffAt (x := a)) (n := n) (by simp)).trans ((mul_le_mul_of_nonneg_right ((show ‖curlCoefficientPath (K := K) i‖ ≤ 1 by
+      apply opNorm_le_bound _ zero_le_one
+      intro G
+      simp only [one_mul]
+      apply (ContinuousMap.norm_le _ (norm_nonneg G)).2
+      intro t
+      apply (BoundedContinuousFunction.norm_le (norm_nonneg G)).2
+      intro y
+      change ‖curlCoefficient i (G t y)‖ ≤ ‖G‖
+      exact ((curlCoefficient i).le_of_opNorm_le ((show ‖curlCoefficient i‖ ≤ 1 by
+          apply opNorm_le_bound _ zero_le_one
+          intro G
+          rw [curlCoefficient_apply, one_mul]
+          calc
+            ‖crossLeft (G.adjoint (EuclideanSpace.single i 1))‖ ≤
+                ‖G.adjoint (EuclideanSpace.single i 1)‖ := crossLeft_norm_le _
+            _ ≤ ‖G.adjoint‖*‖EuclideanSpace.single i (1 : ℝ)‖ := G.adjoint.le_opNorm _
+            _ = ‖G‖ := by simp only [PiLp.norm_single, norm_one, mul_one, LinearIsometryEquiv.norm_map])) (G t y)).trans
+        (by simpa only [one_mul] using ((G t).norm_coe_le_norm y).trans (G.norm_coe_le_norm t)))) (norm_nonneg _)).trans
     (by simpa only [one_mul] using hb a))
 
 end EulerPacketPiola

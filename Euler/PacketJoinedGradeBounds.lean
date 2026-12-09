@@ -48,8 +48,8 @@ namespace EulerPacketCylinderField
 
 open Set EulerPacketProfileRecursion
 
-theorem smul_profile_pos {K : Type*} [TopologicalSpace K]
-    (g : C(K,ℝ)) (hg : ∀ t, 0 < g t) (c : ℝ) (hc : 0 < c) (t : K) :
+theorem smul_profile_pos {K} [TopologicalSpace K]
+    (g : C(K,ℝ)) (hg : ∀ t, 0 < g t) (c : ℝ) (hc : 0 < c) t :
     0 < (c • g) t := mul_pos hc (hg t)
 
 namespace Field
@@ -66,12 +66,10 @@ theorem WordBound.unscale_profile
 theorem WordBound.scale_profile
     (hG : (G.normalized hT g hg).WordBound q R (A*c) d) :
     (G.normalized hT (c • g) (smul_profile_pos g hg c hc)).WordBound q R A d := by
-  have hh := hG.changeProfile hT (c • g) (smul_profile_pos g hg c hc) c⁻¹
-    (inv_nonneg.mpr hc.le) (fun t => by
-      change g t ≤ c⁻¹*(c*g t)
-      rw [← mul_assoc,inv_mul_cancel₀ hc.ne',one_mul])
-  have he : c⁻¹*(A*c) = A := by field_simp
-  simpa only [he] using hh
+  simpa [(show c⁻¹*(A*c) = A by field_simp)] using (hG.changeProfile hT (c • g) (smul_profile_pos g hg c hc) c⁻¹
+      (inv_nonneg.2 hc.le) (fun t => by
+        change g t ≤ c⁻¹*(c*g t)
+        rw [← mul_assoc,inv_mul_cancel₀ hc.ne',one_mul]))
 
 end Field
 end EulerPacketCylinderField
@@ -121,11 +119,6 @@ structure GradeGuards : Prop where
   correctorTime : L.correctorTimeAmplitude (P := P) N ≤ L.R
   pressureGradient : 3*L.pressureAmplitude (P := P) N ≤ L.R
 
-theorem grade_shift_room (p : ℕ) (hp : 2 ≤ p) :
-    highForceShift p+3+1 ≤ highShift p ∧ highForceShift p+4+1 ≤ highShift p := by
-  simp only [highForceShift,highShift]
-  omega
-
 variable (W : GradeGuards (P := P) L N) {raw : VectorField}
   (G : Forcing P D raw) (F : Field P D.T raw) (c : ℝ) (hc : 0 < c)
   (p : ℕ) (hp : 2 ≤ p)
@@ -148,11 +141,8 @@ theorem grade_bounds :
     ((scalarGradientField τ hτ hτT B G).normalized D.T_pos.le (c • L.fullProfile)
       (smul_profile_pos L.fullProfile L.fullProfile_pos c hc)).WordBound 6 L.R 1 (highShift p) := by
   have hf : (G.forcingField.normalized D.T_pos.le L.fullProfile L.fullProfile_pos).WordBound
-      6 L.R c (highForceShift p) := by
-    have hh := hforce.unscale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc
-    have hh' : (F.normalized D.T_pos.le L.fullProfile L.fullProfile_pos).WordBound
-        6 L.R c (highForceShift p) := by simpa only [mul_one] using hh
-    exact hh'.transfer _
+      6 L.R c (highForceShift p) := (show (F.normalized D.T_pos.le L.fullProfile L.fullProfile_pos).WordBound
+        6 L.R c (highForceShift p) by simpa [mul_one] using (hforce.unscale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc)).transfer _
   have hv : ((vectorField τ hτ hτT B G).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R (L.commonCost*c) (highForceShift p+3) :=
     L.velocity_common_bound G c hc.le (highForceShift p) hf
@@ -168,17 +158,19 @@ theorem grade_bounds :
   have hπ : ((scalarGradientField τ hτ hτT B G).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R ((3*L.pressureAmplitude (P := P) N)*c) (highForceShift p+4) :=
     L.pressure_gradient_bound N G c hc.le (highForceShift p) hf
-  have hroom := grade_shift_room p hp
+  have hA := (fun p hp ↦ show highForceShift p+3+1 ≤ highShift p ∧ highForceShift p+4+1 ≤ highShift p by
+      simp [highForceShift,highShift]
+      omega) p hp
   refine ⟨?_,?_,?_,?_,?_⟩
   · exact (hv.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc).absorb_amplitude_to
-      L.radius_bounds.1 L.commonCost_nonneg W.common hroom.1
+      L.radius_bounds.1 L.commonCost_nonneg W.common hA.1
   · exact (ht.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc).absorb_amplitude_to
-      L.radius_bounds.1 L.commonCost_nonneg W.common hroom.1
+      L.radius_bounds.1 L.commonCost_nonneg W.common hA.1
   · exact (hC.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc).absorb_amplitude_to
-      L.radius_bounds.1 (L.correctorAmplitude_nonneg N) W.corrector hroom.2
+      L.radius_bounds.1 (L.correctorAmplitude_nonneg N) W.corrector hA.2
   · exact (hCt.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc).absorb_amplitude_to
-      L.radius_bounds.1 (L.correctorTimeAmplitude_nonneg N) W.correctorTime hroom.2
+      L.radius_bounds.1 (L.correctorTimeAmplitude_nonneg N) W.correctorTime hA.2
   · exact (hπ.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos c hc).absorb_amplitude_to
-      L.radius_bounds.1 (mul_nonneg (by norm_num) (L.pressureAmplitude_nonneg N)) W.pressureGradient hroom.2
+      L.radius_bounds.1 (mul_nonneg (by norm_num) (L.pressureAmplitude_nonneg N)) W.pressureGradient hA.2
 
 end EulerTransversePacketJoin.Budget

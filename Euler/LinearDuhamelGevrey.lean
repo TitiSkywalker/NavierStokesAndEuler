@@ -45,17 +45,15 @@ local instance instNormedAddCommGroupContinuousLinearMapRealIdContinuousMapElemI
 local instance instNormedSpaceRealContinuousLinearMapIdContinuousMapElemIccOfNat_euler_LinearDuhamelGevrey : NormedSpace ℝ (C(Icc (0 : ℝ) T,E) →L[ℝ] C(Icc (0 : ℝ) T,E)) := inferInstance
 
 /-- Normalization by a fixed profile preserves actual parameter regularity. -/
-theorem weightedSolution_contDiff {n : ℕ∞ω} (hB : ContDiff ℝ n B)
+theorem weightedSolution_contDiff {n} (hB : ContDiff ℝ n B)
     (hf : ContDiff ℝ n f) (ha₀ : ContDiff ℝ n a₀) :
     ContDiff ℝ n (fun x => (U x).weightedSolution g hg (f x) (a₀ x)) := by
-  have hw : ContDiff ℝ n (fun x => weight g (f x)) := by
-    change ContDiff ℝ n ((weight (E := E) g) ∘ f)
-    exact (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
-      (E := C(Icc (0 : ℝ) T,E)) (F := C(Icc (0 : ℝ) T,E)) (weight g)).comp hf
-  have hs := solution_contDiff T hT B U (fun x => weight g (f x)) a₀ hB hw ha₀
   change ContDiff ℝ n ((normalize (E := E) g hg) ∘
     (fun x => (U x).solution (weight g (f x)) (a₀ x)))
-  exact (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
-    (E := C(Icc (0 : ℝ) T,E)) (F := C(Icc (0 : ℝ) T,E)) (normalize g hg)).comp hs
+  exact (contDiff (𝕜 := ℝ) (n := n)
+    (E := C(Icc (0 : ℝ) T,E)) (F := C(Icc (0 : ℝ) T,E)) (normalize g hg)).comp (solution_contDiff T hT B U (fun x => weight g (f x)) a₀ hB (show ContDiff ℝ n (fun x => weight g (f x)) by
+        change ContDiff ℝ n ((weight (E := E) g) ∘ f)
+        exact (contDiff (𝕜 := ℝ) (n := n)
+          (E := C(Icc (0 : ℝ) T,E)) (F := C(Icc (0 : ℝ) T,E)) (weight g)).comp hf) ha₀)
 
 end EulerLinearDuhamel

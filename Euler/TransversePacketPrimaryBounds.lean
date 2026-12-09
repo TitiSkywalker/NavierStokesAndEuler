@@ -35,25 +35,25 @@ variable {P : ℝ} [Fact (0 < P)]
   (H : Budget L) (Y : InitialData P D)
   (directions : ι → LiftTangent) (hdir : ∀ i, ‖directions i‖ ≤ 1)
   (A : ℝ) (hA : 0 ≤ A) (d : ℕ)
-  (hYb : ∀ n, block directions q (fun a => translate P a (Y.value : CylinderL2 P U)) n 0 ≤
+  (hYb : ∀ n, block directions q (translate P · (Y.value : CylinderL2 P U)) n 0 ≤
     A*majorant L.R d n)
 
 include hdir hA hYb
 
-theorem velocity_bound (n : ℕ) :
+theorem velocity_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B Y))) n 0 ≤
         (H.velocityCost*A)*majorant L.R (d+3) n :=
-  initial_amplitude_bound (fun Z => velocityPath τ hτ hτT B Z)
+  initial_amplitude_bound (velocityPath τ hτ hτT B ·)
     (velocityPath_orbit τ hτ hτT B) (velocityPath_eq_smul τ hτ hτT B)
     L.fullProfile L.fullProfile_pos directions q L.R H.velocityCost d (d+3)
     (fun Z hb => H.velocity_unit_bound Z directions hdir d hb) Y A hA hYb n
 
-theorem derivative_bound (n : ℕ) :
+theorem derivative_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (derivativePath τ hτ hτT B Y))) n 0 ≤
         (H.derivativeCost*A)*majorant L.R (d+3) n :=
-  initial_amplitude_bound (fun Z => derivativePath τ hτ hτT B Z)
+  initial_amplitude_bound (derivativePath τ hτ hτT B ·)
     (derivativePath_orbit τ hτ hτT B) (derivativePath_eq_smul τ hτ hτT B)
     L.fullProfile L.fullProfile_pos directions q L.R H.derivativeCost d (d+3)
     (fun Z hb => H.derivative_unit_bound Z directions hdir d hb) Y A hA hYb n

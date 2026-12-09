@@ -47,20 +47,20 @@ def add (A B : SmoothTimeField K E V) : SmoothTimeField K E V where
     exact (iteratedFDeriv_add_apply ((A.smooth t).contDiffAt.of_le (by simp))
       ((B.smooth t).contDiffAt.of_le (by simp))).symm
 
-@[simp] theorem add_apply (A B : SmoothTimeField K E V) (t : K) (x : E) :
+@[simp] theorem add_apply (A B : SmoothTimeField K E V) t x :
     (A.add B).field t x = A.field t x + B.field t x := rfl
 
-theorem add_jet_norm_le (A B : SmoothTimeField K E V) (n : ℕ) :
+theorem add_jet_norm_le (A B : SmoothTimeField K E V) n :
     ‖(A.add B).jet n‖ ≤ ‖A.jet n‖ + ‖B.jet n‖ := norm_add_le _ _
 
 theorem jet_eq_of_field_eq (A B : SmoothTimeField K E V)
-    (h : ∀ t x, A.field t x = B.field t x) (n : ℕ) : A.jet n = B.jet n := by
+    (h : ∀ t x, A.field t x = B.field t x) n : A.jet n = B.jet n := by
   apply ContinuousMap.ext
   intro t
   apply BoundedContinuousFunction.ext
   intro x
   rw [A.jet_eq, B.jet_eq]
-  exact congrArg (fun f : E → V => iteratedFDeriv ℝ n f x) (funext (h t))
+  exact congrArg (fun f => iteratedFDeriv ℝ n f x) (funext (h t))
 
 end SmoothTimeField
 

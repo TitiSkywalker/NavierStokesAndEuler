@@ -64,6 +64,7 @@ public import Mathlib.Tactic.Ring.Common
 public import Mathlib.Tactic.Ring.RingNF
 public import Mathlib.Tactic.ToAdditive
 public import Mathlib.Tactic.ToDual
+open Real
 
 @[expose] public section
 
@@ -85,10 +86,10 @@ def d (η : ℝ) : ℝ := 1 - η ^ 2
 def L (h η : ℝ) : ℝ := 1 - 2 * h * η ^ 2
 
 /-- The explicit smallness condition needed for the manuscript's `L > 0`. -/
-theorem L_pos {h η : ℝ} (hh₀ : 0 ≤ h) (hh : h < 1 / 2)
+theorem L_pos {h η} (hh₀ : 0 ≤ h) (hh : h < 1 / 2)
     (hη : η ^ 2 ≤ 1) : 0 < L h η := by
   unfold L
-  linarith [mul_nonneg hh₀ (sub_nonneg.mpr hη)]
+  linarith [mul_nonneg hh₀ (sub_nonneg.2 hη)]
 
 def qTime (h η : ℝ) : ℝ := -1 / L h η
 def etaTime (q h η : ℝ) : ℝ := D h * η / (q * L h η)
@@ -97,9 +98,9 @@ def qAxial (q h η : ℝ) : ℝ := 2 * η * q / (q ^ D h * L h η)
 def etaAxial (q h η : ℝ) : ℝ := d η / (q ^ D h * L h η)
 def xAxial (q h η X : ℝ) : ℝ := -2 * η * X / (q ^ D h * L h η)
 
-theorem qAxial_rpow {q : ℝ} (hq : 0 < q) (h η : ℝ) :
+theorem qAxial_rpow {q} (hq : 0 < q) h η :
     qAxial q h η = 2 * η * q ^ (1 - D h) / L h η := by
-  rw [Real.rpow_sub hq, Real.rpow_one]
+  rw [rpow_sub hq, rpow_one]
   unfold qAxial
   ring
 
@@ -114,27 +115,21 @@ def axialCoeff (b h η X F FX Fη : ℝ) : ℝ :=
 /-- Product/chain-rule expression for the time derivative of `q^b F(X,η)`.
 The theorem checks its exact coefficient and power of `q`; analytic
 derivative hypotheses are separate from this algebraic identity. -/
-theorem time_chain_coefficient {q : ℝ} (hq : 0 < q)
-    (b h η X F FX Fη : ℝ) :
+theorem time_chain_coefficient {q} (hq : 0 < q)
+    b h η X F FX Fη :
     b * q ^ (b - 1) * qTime h η * F +
         q ^ b * (FX * xTime q h η X + Fη * etaTime q h η) =
       q ^ (b - 1) * timeCoeff b h η X F FX Fη := by
-  rw [Real.rpow_sub_one hq.ne']
+  rw [rpow_sub_one hq.ne']
   unfold qTime xTime etaTime timeCoeff
   ring
 
 /-- Product/chain-rule expression for the axial derivative of `q^b F(X,η)`. -/
-theorem axial_chain_coefficient {q : ℝ} (hq : 0 < q)
-    (b h η X F FX Fη : ℝ) :
+theorem axial_chain_coefficient {q} (hq : 0 < q)
+    b h η X F FX Fη :
     b * q ^ (b - 1) * qAxial q h η * F +
         q ^ b * (FX * xAxial q h η X + Fη * etaAxial q h η) =
-      q ^ (b - D h) * axialCoeff b h η X F FX Fη := by
-  by_cases hL : L h η = 0
-  · simp [qAxial, xAxial, etaAxial, axialCoeff, hL]
-  have hpow : q ^ D h ≠ 0 := (Real.rpow_pos_of_pos hq _).ne'
-  rw [Real.rpow_sub_one hq.ne', Real.rpow_sub hq]
-  unfold qAxial xAxial etaAxial axialCoeff
-  field_simp [hq.ne', hpow, hL]; ring
+      q ^ (b - D h) * axialCoeff b h η X F FX Fη := by grind [qAxial, xAxial, etaAxial, axialCoeff, rpow_sub_one hq.ne', rpow_sub hq, hq.ne', ((rpow_pos_of_pos hq _).ne' : q ^ D h ≠ 0), rpow_sub_one, rpow_sub, rpow_pos_of_pos]
 
 end
 

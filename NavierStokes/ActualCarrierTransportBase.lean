@@ -51,7 +51,7 @@ open scoped Topology ContDiff
 abbrev Point := LocalSignedRequest.Point
 abbrev Parameter := CorrectionStep.CycleSlow
 abbrev Plane := TorusInverse.Plane
-abbrev Index (B N0 : ℕ) := ActualPrimary.Label B N0 × Fin 2
+abbrev Index (B N0 : ℕ) := Label B N0 × Fin 2
 
 variable {B N0 : ℕ}
 
@@ -67,7 +67,7 @@ noncomputable def associatedPoint (p : Parameter) (Y : Plane) : Point :=
 noncomputable def parameterDomain : Set Parameter :=
   {p | p.2 ∈ standardRegion.carrier}
 
-@[simp] theorem associatedPoint_mem_domain (p : Parameter) (Y : Plane) :
+@[simp] theorem associatedPoint_mem_domain p Y :
     associatedPoint p Y ∈ domain ↔ p ∈ parameterDomain := Iff.rfl
 
 noncomputable def Ordered (l : Index B N0) (n : ℕ) : Prop :=
@@ -76,10 +76,10 @@ noncomputable def Ordered (l : Index B N0) (n : ℕ) : Prop :=
 noncomputable def slowMap (l : Index B N0) (n : ℕ) (p : Parameter) : PhaseCalculus.Slow :=
   nativeSlow l.1 (toAbsolute n (associatedPoint p 0))
 
-theorem slowMap_eq (l : Index B N0) (n : ℕ) (p : Parameter) (Y : Plane) :
+theorem slowMap_eq (l : Index B N0) n p Y :
     slowMap l n p = nativeSlow l.1 (toAbsolute n (associatedPoint p Y)) := rfl
 
-theorem slowMap_continuous (l : Index B N0) (n : ℕ) : Continuous (slowMap l n) :=
+theorem slowMap_continuous (l : Index B N0) n : Continuous (slowMap l n) :=
   (nativeSlow_smooth l.1).continuous.comp ((toAbsolute_smooth n).continuous.comp
     (CorrectionStep.cycleAssoc.symm.continuous.comp (continuous_id.prodMk continuous_const)))
 
@@ -87,7 +87,7 @@ noncomputable def slowCore (l : Index B N0) (n : ℕ) : Set Parameter :=
   slowMap l n ⁻¹' ActualGaussianCoverage.actualSlowCore certificate modulation
     (choice B N0).prepared l.1
 
-theorem slowCore_closed (l : Index B N0) (n : ℕ) : IsClosed (slowCore l n) :=
+theorem slowCore_closed (l : Index B N0) n : IsClosed (slowCore l n) :=
   (ActualGaussianCoverage.actualSlowCore_closed certificate modulation
     (choice B N0).prepared l.1).preimage (slowMap_continuous l n)
 
@@ -101,7 +101,7 @@ noncomputable def clock (l : Index B N0) (n : ℕ) : ℝ :=
   PhysicalParticularWave.clockWeight h (ChartScales.Q n)
     (ChartScales.Q (BaseChartJets.cellBand l.1))
 
-theorem clock_pos (l : Index B N0) (n : ℕ) : 0 < clock l n :=
+theorem clock_pos (l : Index B N0) n : 0 < clock l n :=
   PhysicalParticularWave.ratioPower_pos (ChartScales.Q_pos n) (ChartScales.Q_pos _) _
 
 noncomputable def spatialLabel (l : Index B N0) : SlotColoring.Label :=
@@ -117,7 +117,7 @@ noncomputable def geometry (l : Index B N0) (n : ℕ) : Geometry :=
   CopySolveCompatibility.transportGeometry (referenceGeometry l) (gap l n) 0
     (clock l n) (clock_pos l n).ne'
 
-theorem reference_refine (l : Index B N0) (n : ℕ) :
+theorem reference_refine (l : Index B N0) n :
     CopySolveCompatibility.refineGeometry (referenceGeometry l) (gap l n) =
       chartGeometry n l.2 l.1 := by
   simp only [CopySolveCompatibility.refineGeometry, referenceGeometry,
@@ -129,12 +129,12 @@ noncomputable def sourceRegion (l : Index B N0) (n : ℕ) : Set (Parameter × Pl
   ActualGaussianCoverage.sourceRegion (slowCore l n) (geometry l n)
     slots.radius (referenceLength l) (clock l n)
 
-theorem sourceRegion_closed (l : Index B N0) (n : ℕ) : IsClosed (sourceRegion l n) :=
+theorem sourceRegion_closed (l : Index B N0) n : IsClosed (sourceRegion l n) :=
   ActualGaussianCoverage.sourceRegion_closed (slowCore_closed l n) _ _ _ _
 
 /-- The common-band logarithmic range holds on the full slow domain,
 without any restriction on the radial variable. -/
-theorem domain_log_band (n : ℕ) {x : Point}
+theorem domain_log_band (n : ℕ) {x}
     (hx : x ∈ domain) :
     SquaredPartition.logCoordinate (physicalScale n x) ∈
       Icc ((n : ℝ) - 1) ((n : ℝ) + 1) := by
@@ -150,41 +150,39 @@ theorem domain_log_band (n : ℕ) {x : Point}
 /-- Broad carrier support forces the same finite band distance on the
 entire slow domain, including radii outside the analytic strip. -/
 theorem carrier_band_distance (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (l : Index B N0) (n : ℕ) {x : Point}
+    (l : Index B N0) n {x}
     (hx : x ∈ domain)
     (hc : x ∈ labelCarrier l n) :
     n ≤ BaseChartJets.cellBand l.1 + 2 ∧ BaseChartJets.cellBand l.1 ≤ n + 2 := by
   have hn := domain_log_band n hx
   have hm := ActualCarrierGeometry.labelCarrier_log_band hN (l.2,l.1) n hx.1 hc
   have hnm : n < BaseChartJets.cellBand l.1 + 3 := by
-    have he : (n : ℝ) < (BaseChartJets.cellBand l.1 : ℝ) + 3 := by linarith [hn.1, hm.2]
-    exact_mod_cast he
+    exact_mod_cast (show (n : ℝ) < (BaseChartJets.cellBand l.1 : ℝ) + 3 by linarith [hn.1, hm.2])
   have hmn : BaseChartJets.cellBand l.1 < n + 3 := by
-    have he : (BaseChartJets.cellBand l.1 : ℝ) < (n : ℝ) + 3 := by linarith [hm.1, hn.2]
-    exact_mod_cast he
+    exact_mod_cast (show (BaseChartJets.cellBand l.1 : ℝ) < (n : ℝ) + 3 by linarith [hm.1, hn.2])
   omega
 
 theorem ordered_of_carrier (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    (l : Index B N0) (n : ℕ) {x : Point}
+    (l : Index B N0) n {x}
     (hx : x ∈ domain)
     (hc : x ∈ labelCarrier l n) : Ordered l n := by
   obtain ⟨hnm, hmn⟩ := carrier_band_distance hN l n hx hc
   have hm4 : 4 ≤ BaseChartJets.cellBand l.1 := ActualPrimaryBounds.label_large (l.2,l.1)
   apply CommonWindow.index_le
   apply Finset.mem_insert_of_mem
-  exact Finset.mem_Icc.mpr ⟨max_le (by omega) (by omega), hmn⟩
+  exact Finset.mem_Icc.2 ⟨max_le (by omega) (by omega), hmn⟩
 
 theorem carrier_empty_of_not_ordered
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (l : Index B N0) (n : ℕ)
+    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (l : Index B N0) n
     (hn : ¬ Ordered l n) :
     Disjoint domain (labelCarrier l n) := by
-  rw [Set.disjoint_left]
+  rw [disjoint_left]
   intro x hx hc
   exact hn (ordered_of_carrier hN l n hx hc)
 
 /-! The canonical geometry rescales time after the same native refinement. -/
 
-theorem coordinates_clock (l : Index B N0) (n : ℕ) (k : TorusInverse.Frequency) (Y : Plane) :
+theorem coordinates_clock (l : Index B N0) n k (Y : Plane) :
     CopySolveCompatibility.nativeTimeMap 0 (clock l n) ((geometry l n).coordinates k Y) =
       (chartGeometry n l.2 l.1).coordinates k Y := by
   change CopySolveCompatibility.nativeTimeMap 0 (clock l n)
@@ -193,32 +191,30 @@ theorem coordinates_clock (l : Index B N0) (n : ℕ) (k : TorusInverse.Frequency
         (gap l n) 0 (clock l n) _).coordinates k Y) = _
   rw [ScaledTangentTransport.coordinates_transport,
     ← CopySolveCompatibility.coordinates_refine]
-  exact congrArg (fun g : Geometry => g.coordinates k Y)
+  exact congrArg (fun g => g.coordinates k Y)
     (reference_refine l n)
 
-theorem native_coordinates (l : Index B N0) (n : ℕ) (hn : Ordered l n)
-    (p : Parameter) (Y : Plane) (k : TorusInverse.Frequency) :
+theorem native_coordinates (l : Index B N0) n (hn : Ordered l n)
+    p Y k :
     (ActualPrimary.geometry l.2 l.1).coordinates k (toAbsolute n (associatedPoint p Y)).2 =
       CopySolveCompatibility.nativeTimeMap 0 (clock l n) ((geometry l n).coordinates k Y) := by
   rw [coordinates_clock]
-  exact chartGeometry_coordinates n l.2 l.1 hn k Y
+  apply chartGeometry_coordinates n l.2 l.1 hn k Y
 
-theorem mem_sourceRegion (l : Index B N0) (n : ℕ) (p : Parameter) (Y : Plane) :
+theorem mem_sourceRegion (l : Index B N0) n p Y :
     (p,Y) ∈ sourceRegion l n ↔ p ∈ slowCore l n ∧
-      ∃ k : TorusInverse.Frequency,
+      ∃ k,
         (geometry l n).coordinates k Y ∈
-          ActualGaussianCoverage.sourceCell slots.radius (referenceLength l) (clock l n) := by
-  simp only [sourceRegion, ActualGaussianCoverage.sourceRegion, mem_inter_iff, mem_preimage,
-    HarmonicSourceSupport.nativeUnion, mem_iUnion, PeriodizedWaveBounds.nativeCell, Set.mem_ofPred_eq]
+          ActualGaussianCoverage.sourceCell slots.radius (referenceLength l) (clock l n) := by simp [sourceRegion, ActualGaussianCoverage.sourceRegion, mem_inter_iff, mem_preimage, HarmonicSourceSupport.nativeUnion, mem_iUnion, PeriodizedWaveBounds.nativeCell, mem_ofPred_eq]
 
 /-- Under the actual index ordering, the broad primary carrier is exactly
 the source region of the canonical particular geometry. -/
-theorem labelCarrier_iff_sourceRegion (l : Index B N0) (n : ℕ) (hn : Ordered l n)
-    (p : Parameter) (Y : Plane) :
+theorem labelCarrier_iff_sourceRegion (l : Index B N0) n (hn : Ordered l n)
+    p Y :
     associatedPoint p Y ∈ labelCarrier l n ↔
       (p,Y) ∈ sourceRegion l n := by
   rw [mem_sourceRegion]
-  change (∃ k : TorusInverse.Frequency,
+  change (∃ k,
     (nativeSlow l.1 (toAbsolute n (associatedPoint p Y)),
       (ActualPrimary.geometry l.2 l.1).coordinates k (toAbsolute n (associatedPoint p Y)).2) ∈
         ActualGaussianCoverage.actualSlowCore certificate modulation (choice B N0).prepared l.1 ×ˢ
@@ -226,12 +222,12 @@ theorem labelCarrier_iff_sourceRegion (l : Index B N0) (n : ℕ) (hn : Ordered l
   constructor
   · rintro ⟨k, hs, hk⟩
     refine ⟨hs, k, ?_⟩
-    apply (ActualGaussianCoverage.mem_sourceCell_clock (clock_pos l n) _).mpr
+    apply (ActualGaussianCoverage.mem_sourceCell_clock (clock_pos l n) _).2
     rwa [← native_coordinates l n hn p Y k]
   · rintro ⟨hs, k, hk⟩
     refine ⟨k, hs, ?_⟩
     rw [native_coordinates l n hn p Y k]
-    exact (ActualGaussianCoverage.mem_sourceCell_clock (clock_pos l n) _).mp hk
+    exact (ActualGaussianCoverage.mem_sourceCell_clock (clock_pos l n) _).1 hk
 
 /-- The unordered branch is empty. This makes the same source-region
 description valid on the full slow domain for every band. -/
@@ -239,8 +235,7 @@ noncomputable def activeSlowCore (l : Index B N0) (n : ℕ) : Set Parameter := b
   classical
   exact if Ordered l n then slowCore l n else ∅
 
-theorem activeSlowCore_closed (l : Index B N0) (n : ℕ) : IsClosed (activeSlowCore l n) := by
-  classical
+theorem activeSlowCore_closed (l : Index B N0) n : IsClosed (activeSlowCore l n) := by
   unfold activeSlowCore
   split
   · exact slowCore_closed l n
@@ -250,22 +245,21 @@ noncomputable def canonicalSourceRegion (l : Index B N0) (n : ℕ) : Set (Parame
   ActualGaussianCoverage.sourceRegion (activeSlowCore l n) (geometry l n)
     slots.radius (referenceLength l) (clock l n)
 
-theorem canonicalSourceRegion_closed (l : Index B N0) (n : ℕ) :
+theorem canonicalSourceRegion_closed (l : Index B N0) n :
     IsClosed (canonicalSourceRegion l n) :=
   ActualGaussianCoverage.sourceRegion_closed (activeSlowCore_closed l n) _ _ _ _
 
 theorem labelCarrier_iff_canonicalSourceRegion
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (l : Index B N0) (n : ℕ)
-    {p : Parameter} (hp : p ∈ parameterDomain) (Y : Plane) :
+    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (l : Index B N0) n
+    {p} (hp : p ∈ parameterDomain) Y :
     associatedPoint p Y ∈ labelCarrier l n ↔
       (p,Y) ∈ canonicalSourceRegion l n := by
-  classical
   by_cases hn : Ordered l n
-  · simpa only [canonicalSourceRegion, activeSlowCore, ite_eq_left hn, sourceRegion] using
+  · simpa [canonicalSourceRegion, activeSlowCore, ite_eq_left hn, sourceRegion] using
       labelCarrier_iff_sourceRegion l n hn p Y
-  · have hnot : associatedPoint p Y ∉ labelCarrier l n :=
+  · have hA : associatedPoint p Y ∉ labelCarrier l n :=
       fun hc => hn (ordered_of_carrier hN l n hp hc)
-    simp only [hnot, canonicalSourceRegion, ActualGaussianCoverage.sourceRegion,
+    simp [hA, canonicalSourceRegion, ActualGaussianCoverage.sourceRegion,
       activeSlowCore, ite_eq_right hn, mem_inter_iff, mem_preimage, mem_empty_iff_false, false_and]
 
 noncomputable def cutoff (l : Index B N0) (n : ℕ) : Plane → ℝ :=
@@ -273,11 +267,11 @@ noncomputable def cutoff (l : Index B N0) (n : ℕ) : Plane → ℝ :=
     GaussianTailFlat.slotCutoff (referenceLength l) z.2) ∘
       CopySolveCompatibility.nativeTimeMap 0 (clock l n)
 
-theorem cutoff_eq_native (l : Index B N0) (n : ℕ) :
+theorem cutoff_eq_native (l : Index B N0) n :
     cutoff l n = ActualGaussianCoverage.nativeCutoff slots.radius (referenceLength l)
       slots.radius_pos (referenceLength_pos l) (clock l n) := by
   funext z
-  simp only [cutoff, Function.comp_apply, ActualGaussianCoverage.nativeCutoff,
+  simp only [cutoff, comp_apply, ActualGaussianCoverage.nativeCutoff,
     CopySolveCompatibility.nativeTimeMap, zero_add]
   rfl
 
@@ -286,14 +280,13 @@ theorem reference_outer_injective (l : Index B N0) :
       ((fun z => (referenceGeometry l).center +
         (referenceGeometry l).basis z) ''
         (ActualGaussianCoverage.referenceWindow slots.radius (referenceLength l)
-          slots.radius_pos (referenceLength_pos l)).outer) := by
-  exact ActualGaussianCoverage.actual_outer_injective slots vectors_det outgoing.data.h_pos.le
+          slots.radius_pos (referenceLength_pos l)).outer) := ActualGaussianCoverage.actual_outer_injective slots vectors_det outgoing.data.h_pos.le
     (l := spatialLabel l)
     (ActualPrimaryBounds.label_large (l.2,l.1)) 0
 
-theorem geometry_outer_injective (l : Index B N0) (n : ℕ) :
+theorem geometry_outer_injective (l : Index B N0) n :
     InjOn TorusAverages.quotientPoint
-      ((fun z => (geometry l n).center + (geometry l n).basis z) ''
+      (((geometry l n).center + (geometry l n).basis ·) ''
         ActualGaussianCoverage.outerCell slots.radius (referenceLength l) (clock l n)) :=
   ActualGaussianCoverage.transported_outer_injective
     (referenceGeometry l)

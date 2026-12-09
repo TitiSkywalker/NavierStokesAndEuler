@@ -41,18 +41,18 @@ def continuousVelocity : C(Icc (0 : ℝ) T, L2) :=
 
 /-- This reconstruction is exactly the physical representative, at every time. -/
 theorem continuousVelocity_eq_physicalPath (hTpos : 0 < T)
-    (hF : ∀ t : Icc (0 : ℝ) T,
+    (hF : ∀ t,
       HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) : s.continuousVelocity t = s.physicalPath t := by
+    t : s.continuousVelocity t = s.physicalPath t := by
   have hh := s.physical_h1 hF
   exact reconstruction_eq_path T hTpos s.velocityField s.velocityDerivative s.physicalPath
     hh.1 hh.2.1 hh.2.2 t
 
 /-- The actual continuous velocity inherits spatial regularity uniformly in time. -/
-theorem continuousVelocity_translation_contDiff {n : ℕ∞ω}
-    (hB : ContDiff ℝ n (fun a : Space => timeTranslation T a s.velocityField))
-    (hBt : ContDiff ℝ n (fun a : Space => timeTranslation T a s.velocityDerivative)) :
-    ContDiff ℝ n (fun a : Space => pathTranslation T a s.continuousVelocity) :=
+theorem continuousVelocity_translation_contDiff {n}
+    (hB : ContDiff ℝ n (fun a => timeTranslation T a s.velocityField))
+    (hBt : ContDiff ℝ n (fun a => timeTranslation T a s.velocityDerivative)) :
+    ContDiff ℝ n (fun a => pathTranslation T a s.continuousVelocity) :=
   reconstruction_translation_contDiff T hT s.velocityField s.velocityDerivative hB hBt
 
 end EulerMeanVariationalInverse.StrongMeanEvolution

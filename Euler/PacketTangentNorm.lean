@@ -28,7 +28,7 @@ namespace EulerPacketMovingFrame
 
 open EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay InnerProductSpace
 
-theorem scaled_pair_le_physical_norm (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
+theorem scaled_pair_le_physical_norm m v w {t₀ a ε τ}
     (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0) :
@@ -49,13 +49,13 @@ theorem scaled_pair_le_physical_norm (m v w : ℝ → Space) {t₀ a ε τ : ℝ
   have hεnorm := mul_le_mul_of_nonneg_right hε1 (norm_nonneg (w (physicalTime t₀ a ε τ)))
   have hh : |scaledVelocity m v w t₀ a ε τ 0|+|scaledVelocity m v w t₀ a ε τ 1| ≤
       (2*‖w (physicalTime t₀ a ε τ)‖)/ε := by
-    apply (le_div_iff₀ hε).mpr
+    apply (le_div_iff₀ hε).2
     linarith only [hU, hεV, hεnorm]
   convert! hh using 1
   ring
 
-theorem physical_velocity_le_scaled_state (m v r w : ℝ → Space)
-    {s₀ t₀ a ε τ Θ ρ P₀ Q₀ : ℝ}
+theorem physical_velocity_le_scaled_state m v r w
+    {s₀ t₀ a ε τ Θ ρ P₀ Q₀}
     (hs₀ : s₀ ≠ 0) (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
@@ -69,16 +69,14 @@ theorem physical_velocity_le_scaled_state (m v r w : ℝ → Space)
       7*Θ^2*(|scaledVelocity m v w t₀ a ε τ 0|+|scaledVelocity m v w t₀ a ε τ 1|) := by
   let R := scaledRay m v r s₀ t₀ a ε τ
   let V := scaledVelocity m v w t₀ a ε τ
-  have hpair := scaled_pairing_zero m v r w hs₀ (ne_of_gt hε) hm hv hmv hrw
+  have hB := scaled_pairing_zero m v r w hs₀ (ne_of_gt hε) hm hv hmv hrw
   obtain ⟨hn, _, _, _, hw, _, _⟩ := ray_geometric_bounds (ε := ε) (U := V 0) (V := V 1)
     hΘ hρ0 hρ hP₀ hQ₀ hP hQ hN
-  have hNne : R 2 ≠ 0 := by linarith only [hn]
-  have hthird := thirdVelocity_of_pairing R V hNne hpair
-  rw [← hthird] at hw
-  have hΘ2 : 1 ≤ Θ^2 := one_le_pow₀ hΘ
+  have hA := thirdVelocity_of_pairing R V (by linarith only [hn] : R 2 ≠ 0) hB
+  rw [← hA] at hw
   have hV : norm3 (V 0) (V 1) (V 2) ≤ 7*Θ^2*(|V 0|+|V 1|) := by
     dsimp [norm3]
-    have ht := mul_le_mul_of_nonneg_right hΘ2 (add_nonneg (abs_nonneg (V 0)) (abs_nonneg (V 1)))
+    have ht := mul_le_mul_of_nonneg_right (one_le_pow₀ hΘ : 1 ≤ Θ^2) (add_nonneg (abs_nonneg (V 0)) (abs_nonneg (V 1)))
     linarith only [hw, ht]
   exact (scaledVelocity_norm_le_norm3 m v w hε hε1 hm hv hmv).trans hV
 

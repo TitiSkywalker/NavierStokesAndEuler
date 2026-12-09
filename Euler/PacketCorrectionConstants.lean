@@ -26,29 +26,29 @@ def normal (R H C : ℝ) : ℝ := C*(fixedVelocityGradeCost R H 2+2)
 
 def drift (R H C : ℝ) : ℝ := 2*(3*velocity R H C+normal R H C)
 
-theorem velocity_nonneg (R H C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) :
+theorem velocity_nonneg R H C (hR : 0 ≤ R) (hC : 0 ≤ C) :
     0 ≤ velocity R H C := by
   have h₁ := fixedVelocityGradeCost_nonneg R H hR 1
   have h₂ := fixedVelocityGradeCost_nonneg R H hR 2
   unfold velocity
   positivity
 
-theorem normal_nonneg (R H C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) :
+theorem normal_nonneg R H C (hR : 0 ≤ R) (hC : 0 ≤ C) :
     0 ≤ normal R H C := by
   have h₂ := fixedVelocityGradeCost_nonneg R H hR 2
   unfold normal
   positivity
 
-theorem drift_nonneg (R H C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) :
+theorem drift_nonneg R H C (hR : 0 ≤ R) (hC : 0 ≤ C) :
     0 ≤ drift R H C := by
   have hv := velocity_nonneg R H C hR hC
   have hn := normal_nonneg R H C hR hC
   unfold drift
   positivity
 
-theorem drift_div_frequency (R H C k : ℝ) (hk : 0 < k) :
+theorem drift_div_frequency R H C k (hk : 0 < k) :
     2*(3*|k⁻¹| * velocity R H C+normal R H C/k) = drift R H C/k := by
-  rw [abs_of_pos (inv_pos.mpr hk)]
+  rw [abs_of_pos (inv_pos.2 hk)]
   unfold drift
   ring
 

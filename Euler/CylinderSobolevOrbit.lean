@@ -40,60 +40,53 @@ def sobolevPathTranslate (q : ℕ) (a : LiftTangent) :
   (sobolevTranslation P q (coveringMap P a)).compLeftContinuous ℝ K
 
 def sobolevOrbit (q : ℕ) (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) (a : LiftTangent) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) (a : LiftTangent) :
     C(K,SobolevSpace P q) := sobolevPathTranslate P q a (sobolevPath P q p hp)
 
-@[simp] theorem sobolevOrbit_value (q : ℕ) (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-    (a : LiftTangent) (t : K) : value P (sobolevOrbit P q p hp a t) = pathTranslate P a p t := by
+@[simp] theorem sobolevOrbit_value q (p : C(K,LiftL2 P))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+    a t : value P (sobolevOrbit P q p hp a t) = pathTranslate P a p t := by
   change translation P (coveringMap P a) (value P (sobolevPath P q p hp t)) = _
-  rw [sobolevPath_value]
+  simp only [sobolevPath_value]
   rfl
 
-theorem sobolevOrbit_coordinate (q : ℕ) (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-    (a : LiftTangent) (t : K) (w : SobolevWord q) :
+theorem sobolevOrbit_coordinate q (p : C(K,LiftL2 P))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+    a t w :
     (sobolevOrbit P q p hp a t).val w =
-      wordDerivative standardDirection (fun b : LiftTangent => pathTranslate P b p) w.2 a t := by
-  have hc : (sobolevPath P q p hp t).val w = wordPath P p w.2 t := by
-    exact (sobolev_coordinate P q (p t) (path_evaluation_smooth P p hp t) w).trans
-      (path_word_evaluation P p hp w.2 t)
+      wordDerivative standardDirection (fun b => pathTranslate P b p) w.2 a t := by
   change translate P a ((sobolevPath P q p hp t).val w) = _
-  rw [hc]
-  exact congrArg (fun z : C(K,LiftL2 P) => z t) (wordPath_translation P p hp w.2 a)
+  rw [(show (sobolevPath P q p hp t).val w = wordPath P p w.2 t by
+      exact (sobolev_coordinate P q (p t) (path_evaluation_smooth P p hp t) w).trans
+        (path_word_evaluation P p hp w.2 t))]
+  exact congrArg (fun z => z t) (wordPath_translation P p hp w.2 a)
 
 def assembleSobolevPath (q : ℕ) :
     (SobolevWord q → C(K,LiftL2 P)) →L[ℝ] C(K,SobolevSpace P q) :=
   ((retraction (sobolevSubspace P q)).compLeftContinuous ℝ K).comp packPaths
 
-theorem sobolevOrbit_eq_assemble (q : ℕ) (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) (a : LiftTangent) :
-    sobolevOrbit P q p hp a = assembleSobolevPath P q
-      (fun w => wordDerivative standardDirection (fun b : LiftTangent => pathTranslate P b p) w.2 a) := by
-  apply ContinuousMap.ext
-  intro t
-  have he : packPaths (fun w : SobolevWord q =>
-        wordDerivative standardDirection (fun b : LiftTangent => pathTranslate P b p) w.2 a) t =
-      (sobolevOrbit P q p hp a t).val := by
-    funext w
-    rw [packPaths_apply]
-    exact (sobolevOrbit_coordinate P q p hp a t w).symm
-  change sobolevOrbit P q p hp a t = retraction (sobolevSubspace P q) _
-  exact ((congrArg (retraction (sobolevSubspace P q)) he).trans
-    (retraction_subtype (sobolevSubspace P q) (sobolevOrbit P q p hp a t))).symm
-
 /-- Actual L² orbit smoothness promotes to every fixed complete Sobolev path space. -/
-theorem sobolevOrbit_contDiff (q : ℕ) (p : C(K,LiftL2 P))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
+theorem sobolevOrbit_contDiff q (p : C(K,LiftL2 P))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
     ContDiff ℝ ∞ (sobolevOrbit P q p hp) := by
-  have he : sobolevOrbit P q p hp = fun a => assembleSobolevPath P q
-      (fun w => wordDerivative standardDirection (fun b : LiftTangent => pathTranslate P b p) w.2 a) :=
-    funext (sobolevOrbit_eq_assemble P q p hp)
-  rw [he]
-  apply (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+  rw [(funext ((fun q p
+      hp a ↦ show sobolevOrbit P q p hp a = assembleSobolevPath P q
+        (fun w => wordDerivative standardDirection (fun b => pathTranslate P b p) w.2 a) by
+        apply ContinuousMap.ext
+        intro t
+        change sobolevOrbit P q p hp a t = retraction (sobolevSubspace P q) _
+        exact ((congrArg (retraction (sobolevSubspace P q)) (show packPaths (fun w =>
+              wordDerivative standardDirection (fun b => pathTranslate P b p) w.2 a) t =
+            (sobolevOrbit P q p hp a t).val by
+            funext w
+            simp only [packPaths_apply]
+            exact (sobolevOrbit_coordinate P q p hp a t w).symm)).trans
+          (retraction_subtype (sobolevSubspace P q) (sobolevOrbit P q p hp a t))).symm) q p hp) : sobolevOrbit P q p hp = fun a => assembleSobolevPath P q
+      (fun w => wordDerivative standardDirection (fun b => pathTranslate P b p) w.2 a))]
+  apply (contDiff (𝕜 := ℝ) (n := ∞)
     (E := SobolevWord q → C(K,LiftL2 P)) (F := C(K,SobolevSpace P q)) (assembleSobolevPath P q)).comp
-  apply contDiff_pi.mpr
+  apply contDiff_pi.2
   intro w
-  exact wordDerivative_contDiff standardDirection (fun b : LiftTangent => pathTranslate P b p) hp w.2
+  apply wordDerivative_contDiff standardDirection (fun b => pathTranslate P b p) hp w.2
 
 end EulerCylinderSmoothOrbit

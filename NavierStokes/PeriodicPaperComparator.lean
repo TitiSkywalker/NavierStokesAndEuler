@@ -30,8 +30,8 @@ open Set ProblemStatement
 
 /-- The force of a periodic paper candidate meets the comparator's full
 periodic force condition, including all derivative decay estimates. -/
-theorem forceConditionPeriodic_of_paper_candidate {ν : ℝ}
-    {u f : VelocityField} {p : PressureField} {K : Set Space}
+theorem forceConditionPeriodic_of_paper_candidate {ν}
+    {u f} {p} {K}
     (h : PeriodicPaper.CandidateProperties ν u p f K) :
     Comparator.ForceConditionPeriodic (toComparator f) :=
   forceConditionPeriodic_of_decay h.force_smooth.contDiffOn h.force_periodic
@@ -40,8 +40,8 @@ theorem forceConditionPeriodic_of_paper_candidate {ν : ℝ}
 
 /-- The exact comparator conditions and exclusion hold for the same force as
 the periodic paper candidate and the same viscosity. -/
-theorem option_D_same_force_of_paper_candidate {ν : ℝ}
-    {u f : VelocityField} {p : PressureField} {K : Set Space}
+theorem option_D_same_force_of_paper_candidate {ν}
+    {u f} {p} {K}
     (h : PeriodicPaper.CandidateProperties ν u p f K)
     (hno : ¬ Nonempty (PeriodicPaper.GlobalSmoothSolution ν f)) :
     Comparator.InitialVelocityConditionPeriodic (fun _ : Space => (0 : Space)) ∧
@@ -54,8 +54,8 @@ theorem option_D_same_force_of_paper_candidate {ν : ℝ}
 
 /-- A periodic paper candidate and its global-solution exclusion imply option
 (D), with exactly the comparator's existential quantifiers. -/
-theorem option_D_of_paper_candidate {ν : ℝ}
-    {u f : VelocityField} {p : PressureField} {K : Set Space}
+theorem option_D_of_paper_candidate {ν}
+    {u f} {p} {K}
     (h : PeriodicPaper.CandidateProperties ν u p f K)
     (hno : ¬ Nonempty (PeriodicPaper.GlobalSmoothSolution ν f)) :
     ∃ (u₀ : Space → Space) (g : Space → ℝ → Space),

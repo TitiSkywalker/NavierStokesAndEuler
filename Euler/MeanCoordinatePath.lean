@@ -38,17 +38,9 @@ def coordinatePathTranslation (T : ℝ) (a : Space) :
     C(Icc (0 : ℝ) T,solenoidalSpace) →L[ℝ] C(Icc (0 : ℝ) T,solenoidalSpace) :=
   (solenoidalTranslation a).toContinuousLinearMap.compLeftContinuous ℝ (Icc (0 : ℝ) T)
 
-@[simp] theorem coordinatePathTranslation_apply (T : ℝ) (a : Space)
-    (p : C(Icc (0 : ℝ) T,solenoidalSpace)) (t : Icc (0 : ℝ) T) :
+@[simp] theorem coordinatePathTranslation_apply T a
+    p t :
     coordinatePathTranslation T a p t = solenoidalTranslation a (p t) := rfl
-
-theorem reconstruction_translation (T : ℝ) (hT : 0 ≤ T) (a : Space)
-    (p q : TimeLp T solenoidalSpace) :
-    coordinatePathTranslation T a (reconstruction T hT (p,q)) =
-      reconstruction T hT (timeSolenoidalTranslation T a p, timeSolenoidalTranslation T a q) := by
-  apply ContinuousMap.ext
-  intro t
-  exact (reconstruction_timeLift T hT (solenoidalTranslation a).toContinuousLinearMap p q t).symm
 
 end EulerMeanCoordinatePath
 
@@ -71,21 +63,22 @@ theorem coordinateVelocityPath_eq_reconstruction (hTpos : 0 < T) :
     s.velocity_ac s.velocity_ae s.velocity_derivative t).symm
 
 theorem coordinateVelocityPath_orbit_eq (hTpos : 0 < T) :
-    (fun a : Space => coordinatePathTranslation T a s.coordinateVelocityPath) =
-      fun a : Space => reconstruction T hT
+    (fun a => coordinatePathTranslation T a s.coordinateVelocityPath) =
+      fun a => reconstruction T hT
         (timeSolenoidalTranslation T a s.velocityLp, timeSolenoidalTranslation T a s.acceleration) := by
   funext a
   exact (congrArg (coordinatePathTranslation T a) (s.coordinateVelocityPath_eq_reconstruction hTpos)).trans
-    (reconstruction_translation T hT a s.velocityLp s.acceleration)
+    ((fun T hT a
+      (p q : TimeLp T solenoidalSpace) ↦ show coordinatePathTranslation T a (reconstruction T hT (p,q)) =
+        reconstruction T hT (timeSolenoidalTranslation T a p, timeSolenoidalTranslation T a q) by
+        apply ContinuousMap.ext
+        intro t
+        apply (reconstruction_timeLift T hT (solenoidalTranslation a).toContinuousLinearMap p q t).symm) T hT a s.velocityLp s.acceleration)
 
 /-- Uniform-time coordinate orbit regularity comes from the actual H¹ data. -/
-theorem coordinateVelocityPath_translation_contDiff (hTpos : 0 < T) {n : ℕ∞ω}
-    (hv : ContDiff ℝ n (fun a : Space => timeSolenoidalTranslation T a s.velocityLp))
-    (ha : ContDiff ℝ n (fun a : Space => timeSolenoidalTranslation T a s.acceleration)) :
-    ContDiff ℝ n (fun a : Space => coordinatePathTranslation T a s.coordinateVelocityPath) :=
-  Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T,solenoidalSpace) => ContDiff ℝ n g)
-    (s.coordinateVelocityPath_orbit_eq hTpos))
-    (reconstruction_contDiff T hT (fun a : Space => timeSolenoidalTranslation T a s.velocityLp)
-      (fun a : Space => timeSolenoidalTranslation T a s.acceleration) hv ha)
+theorem coordinateVelocityPath_translation_contDiff (hTpos : 0 < T) {n}
+    (hv : ContDiff ℝ n (fun a => timeSolenoidalTranslation T a s.velocityLp))
+    (ha : ContDiff ℝ n (fun a => timeSolenoidalTranslation T a s.acceleration)) :
+    ContDiff ℝ n (fun a => coordinatePathTranslation T a s.coordinateVelocityPath) := by simp_all [s.coordinateVelocityPath_orbit_eq, reconstruction_contDiff]
 
 end EulerMeanVariationalInverse.StrongMeanEvolution

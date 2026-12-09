@@ -65,14 +65,14 @@ with an unchanged radius and with H3 used only at the base parameter. -/
 theorem weightedSolution_block_gevrey_at
     (hB : ContDiff ℝ ∞ B) (hf : ContDiff ℝ ∞ f) (ha₀ : ContDiff ℝ ∞ a₀)
     (hg₀ : g ⟨0,le_rfl,hT⟩ = 1)
-    (C A D CB Rc R : ℝ) (hC : 0 ≤ C) (hA : 0 ≤ A) (hD : 0 ≤ D) (hCB : 0 ≤ CB)
+    C A D CB Rc R (hC : 0 ≤ C) (hA : 0 ≤ A) (hD : 0 ≤ D) (hCB : 0 ≤ CB)
     (hRc : 0 ≤ Rc)
     (hR : 2*forwardSobolevCost ι q T C A D CB Rc*(sobolevCoefficientRadius ι Rc+1) ≤ R)
     (hBb : ∀ n y, ‖iteratedFDeriv ℝ n B y‖ ≤ CB*majorant Rc 0 n)
-    (x : P) (hU : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ‖(U x).propagator t s‖ ≤ C*g t/g s)
-    (d : ℕ) (hforce : ∀ n, block directions q f n x ≤ D*majorant R d n)
+    x (hU : ∀ t s, s ≤ t → ‖(U x).propagator t s‖ ≤ C*g t/g s)
+    d (hforce : ∀ n, block directions q f n x ≤ D*majorant R d n)
     (hinitial : ∀ n, block directions q a₀ n x ≤ A*majorant R d n)
-    (n : ℕ) :
+    n :
     block directions q (fun y => (U y).weightedSolution g hg (f y) (a₀ y)) n x ≤
       majorant R (d+1) n := by
   let Aₓ := frozenOperator T hT B U g hg x
@@ -81,41 +81,29 @@ theorem weightedSolution_block_gevrey_at
   let CF := forwardSobolevAmplitude ι q T C CB Rc
   let DF := C*A+C*T*D
   let M := forwardSobolevCost ι q T C A D CB Rc
-  have hfrozen : 0 ≤ frozenAmplitude T C CB := by unfold frozenAmplitude; positivity
-  have hCF : 0 ≤ CF := sobolevCoefficientAmplitude_nonneg q Rc (frozenAmplitude T C CB) hRc hfrozen
+  have hE : 0 ≤ frozenAmplitude T C CB := by unfold frozenAmplitude; positivity
+  have hCF : 0 ≤ CF := sobolevCoefficientAmplitude_nonneg q Rc (frozenAmplitude T C CB) hRc hE
   have hDF : 0 ≤ DF := by dsimp [DF]; positivity
-  have hcost : 0 ≤ sobolevInverseCost 1 CF q := sobolevInverseCost_nonneg 1 CF zero_le_one hCF q
-  have hMeq : M = 1+sobolevInverseCost 1 CF q*(CF+DF) := by
-    dsimp only [M, forwardSobolevCost, CF, DF]
-    ring
-  have hM : 1 ≤ M := by
-    rw [hMeq]
-    exact le_add_of_nonneg_right (mul_nonneg hcost (add_nonneg hCF hDF))
-  have hMC : sobolevInverseCost 1 CF q*CF ≤ M := by
-    rw [hMeq]
-    linarith [mul_nonneg hcost hDF]
-  have hMD : sobolevInverseCost 1 CF q*DF ≤ M := by
-    rw [hMeq]
-    linarith [mul_nonneg hcost hCF]
+  have hF : 0 ≤ sobolevInverseCost 1 CF q := sobolevInverseCost_nonneg 1 CF zero_le_one hCF q
+  have hG : M = 1+sobolevInverseCost 1 CF q*(CF+DF) := by grind [forwardSobolevCost]
   have hAₓ : ContDiff ℝ ∞ Aₓ := frozenOperator_contDiff T hT B U g hg hB x
-  have hFₓ : ContDiff ℝ ∞ Fₓ := frozenForcing_contDiff T hT B U g hg f a₀ hf ha₀ x
-  have hu : ContDiff ℝ ∞ u := weightedSolution_contDiff T hT B U g hg f a₀ hB hf ha₀
   have hAb : ∀ j y, ‖iteratedFDeriv ℝ j Aₓ y‖ ≤ frozenAmplitude T C CB*majorant Rc 0 j :=
     frozenOperator_bound T hT B U g hg hB hg₀ C CB Rc hC hCB hRc hBb x hU
-  have hbase : baseSize directions q Aₓ x ≤ CF :=
-    baseSize_of_tensor_bound directions hd q Aₓ hAₓ Rc (frozenAmplitude T C CB) hRc hfrozen hAb x
-  have hcoeff (j : ℕ) : coefficientBlock directions q Aₓ (j+1) x ≤
-      CF*(sobolevCoefficientRadius ι Rc^(j+1)*((j+1).factorial : ℝ)^2) := by
-    simpa only [majorant, Nat.add_zero, CF, forwardSobolevAmplitude] using coefficientBlock_of_tensor_bound directions hd q Aₓ hAₓ
-      Rc (frozenAmplitude T C CB) hRc hfrozen hAb (j+1) x
-  have hFb : ∀ j, block directions q Fₓ j x ≤ DF*majorant R d j :=
-    frozenForcing_block_bound T hT B U g hg directions q f a₀ hf ha₀ hg₀ C A D R hC x hU d hforce hinitial
-  exact block_inverse_gevrey_at directions q Aₓ u Fₓ hAₓ hu hFₓ
+  exact block_inverse_gevrey_at directions q Aₓ u Fₓ hAₓ (weightedSolution_contDiff T hT B U g hg f a₀ hB hf ha₀ : ContDiff ℝ ∞ u) (frozenForcing_contDiff T hT B U g hg f a₀ hf ha₀ x : ContDiff ℝ ∞ Fₓ)
     (frozenOperator_equation T hT B U g hg f a₀ x) x
     (ContinuousLinearMap.id ℝ C(Icc (0 : ℝ) T,E))
     (fun v => by change Aₓ x v = v; rw [show Aₓ x = ContinuousLinearMap.id ℝ _ from
       frozenOperator_self T hT B U g hg x]; rfl)
-    1 CF CF DF M (sobolevCoefficientRadius ι Rc) R hCF hDF hM hMC hMD
-    (sobolevCoefficientRadius_nonneg Rc hRc) hR norm_id_le hbase hcoeff d hFb n
+    1 CF CF DF M (sobolevCoefficientRadius ι Rc) R hCF hDF (show 1 ≤ M by
+        rw [hG]
+        exact le_add_of_nonneg_right (mul_nonneg hF (add_nonneg hCF hDF))) (show sobolevInverseCost 1 CF q*CF ≤ M by
+        rw [hG]
+        linarith [mul_nonneg hF hDF]) (show sobolevInverseCost 1 CF q*DF ≤ M by
+        rw [hG]
+        linarith [mul_nonneg hF hCF])
+    (sobolevCoefficientRadius_nonneg Rc hRc) hR norm_id_le (baseSize_of_tensor_bound directions hd q Aₓ hAₓ Rc (frozenAmplitude T C CB) hRc hE hAb x : baseSize directions q Aₓ x ≤ CF) (fun j ↦ show coefficientBlock directions q Aₓ (j+1) x ≤
+      CF*(sobolevCoefficientRadius ι Rc^(j+1)*((j+1).factorial : ℝ)^2) by
+        simpa [majorant, Nat.add_zero, CF, forwardSobolevAmplitude] using coefficientBlock_of_tensor_bound directions hd q Aₓ hAₓ
+          Rc (frozenAmplitude T C CB) hRc hE hAb (j+1) x) d (frozenForcing_block_bound T hT B U g hg directions q f a₀ hf ha₀ hg₀ C A D R hC x hU d hforce hinitial : ∀ j, block directions q Fₓ j x ≤ DF*majorant R d j) n
 
 end EulerLinearDuhamel

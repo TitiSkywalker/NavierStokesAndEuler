@@ -164,6 +164,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import Mathlib.Tactic.Widget.Calc
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Data.Nat.Choose.Sum
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -191,15 +192,14 @@ abbrev Jets (k : ℕ) := Fin (k+1) → Path E
 
 variable {E}
 
-def extend (f : Path E) : ℝ → E := Set.IccExtend (by norm_num : (-1:ℝ) ≤ 1) f
+def extend (f : Path E) : ℝ → E := IccExtend (by norm_num : (-1:ℝ) ≤ 1) f
 
-theorem extend_continuous (f : Path E) : Continuous (extend f) :=
-  continuous_IccExtend_iff.mpr f.continuous
+theorem extend_continuous (f : Path E) : Continuous (extend f) := continuous_IccExtend_iff.2 f.continuous
 
 @[simp] theorem extend_apply (f : Path E) (x : I) : extend f x = f x := by
   simp [extend]
 
-theorem extend_of_mem (f : Path E) {x : ℝ} (hx : x ∈ I) :
+theorem extend_of_mem (f : Path E) {x} hx :
     extend f x = f ⟨x,hx⟩ := extend_apply f ⟨x,hx⟩
 
 @[simp] theorem extend_zero : extend (0 : Path E) = 0 := by funext x; rfl
@@ -219,54 +219,40 @@ def primitiveLinear (x : ℝ) : Path E →ₗ[ℝ] E where
     simp only [extend_smul, Pi.smul_apply, RingHom.id_apply]
     exact intervalIntegral.integral_smul c (extend f)
 
-theorem norm_primitiveLinear_le (x : ℝ) (f : Path E) :
+theorem norm_primitiveLinear_le x (f : Path E) :
     ‖primitiveLinear x f‖ ≤ |x+1| *‖f‖ := by
-  have hb : ∀ t ∈ uIcc (-1:ℝ) x, ‖extend f t‖ ≤ ‖f‖ := by
-    intro t ht
-    exact f.norm_coe_le_norm _
-  have hi := intervalIntegral.norm_integral_le_of_norm_le_const (fun t ht => hb t (uIoc_subset_uIcc ht))
   simpa only [primitiveLinear, LinearMap.coe_mk, AddHom.coe_mk, sub_neg_eq_add,
-    mul_comm] using hi
+    mul_comm] using (intervalIntegral.norm_integral_le_of_norm_le_const (fun t ht => (show ∀ t ∈ uIcc (-1:ℝ) x, ‖extend f t‖ ≤ ‖f‖ by
+        intro t ht
+        exact f.norm_coe_le_norm _) t (uIoc_subset_uIcc ht)))
 
 def primitive (x : ℝ) : Path E →L[ℝ] E :=
   (primitiveLinear x).mkContinuous |x+1| (norm_primitiveLinear_le x)
 
-@[simp] theorem primitive_apply (x : ℝ) (f : Path E) :
+@[simp] theorem primitive_apply x (f : Path E) :
     primitive x f = ∫ t in (-1:ℝ)..x, extend f t := rfl
 
 def leftEndpoint : I := ⟨-1, by constructor <;> norm_num⟩
 
 def constraint (k : ℕ) (j : Fin k) (x : I) : Jets E k →L[ℝ] E :=
   (((ContinuousMap.evalCLM ℝ x - ContinuousMap.evalCLM ℝ leftEndpoint) : Path E →L[ℝ] E).comp
-    (ContinuousLinearMap.proj j.castSucc)) -
-      (primitive x).comp (ContinuousLinearMap.proj j.succ)
+    (proj j.castSucc)) -
+      (primitive x).comp (proj j.succ)
 
-@[simp] theorem constraint_apply (k : ℕ) (j : Fin k) (x : I) (f : Jets E k) :
+@[simp] theorem constraint_apply k j x (f : Jets E k) :
     constraint k j x f = f j.castSucc x-f j.castSucc leftEndpoint-
       ∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t := rfl
 
 /-- Every compatibility condition is the kernel of a concrete continuous linear map. -/
 def jetSubmodule (k : ℕ) : Submodule ℝ (Jets E k) :=
-  ⨅ (j : Fin k) (x : I), (constraint k j x).ker
+  ⨅ (j) (x), (constraint k j x).ker
 
-theorem mem_jetSubmodule_iff (k : ℕ) (f : Jets E k) :
+theorem mem_jetSubmodule_iff k (f : Jets E k) :
     f ∈ jetSubmodule k ↔ ∀ (j : Fin k) (x : I),
       f j.castSucc x = f j.castSucc leftEndpoint+
-        ∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t := by
-  simp only [jetSubmodule, Submodule.mem_iInf]
-  constructor
-  · intro hf j x
-    have hx := hf j x
-    change f j.castSucc x-f j.castSucc leftEndpoint-
-      (∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t) = 0 at hx
-    exact (sub_eq_iff_eq_add.mp (sub_eq_zero.mp hx)).trans (add_comm _ _)
-  · intro hf j x
-    change f j.castSucc x-f j.castSucc leftEndpoint-
-      (∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t) = 0
-    rw [hf j x]
-    abel
+        ∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t := by simp [jetSubmodule, Submodule.mem_iInf, sub_eq_iff_eq_add, sub_eq_zero, add_comm]
 
-theorem jetSubmodule_closed (k : ℕ) : IsClosed (jetSubmodule (E := E) k : Set (Jets E k)) := by
+theorem jetSubmodule_closed k : IsClosed (jetSubmodule (E := E) k : Set (Jets E k)) := by
   simp only [jetSubmodule, Submodule.coe_iInf]
   exact isClosed_iInter (fun j => isClosed_iInter (fun x => (constraint k j x).isClosed_ker))
 
@@ -289,63 +275,57 @@ theorem uniqueDiff : UniqueDiffOn ℝ I := uniqueDiffOn_Icc (by norm_num)
 variable [CompleteSpace E]
 
 /-- Compatibility gives the actual one-sided derivative, including both endpoints. -/
-theorem component_hasDerivWithinAt {k : ℕ} (f : CK (E := E) k) (j : Fin k) (x : I) :
+theorem component_hasDerivWithinAt {k} (f : CK (E := E) k) (j : Fin k) x :
     HasDerivWithinAt (extend (f.val j.castSucc)) (f.val j.succ x) I x := by
   have hc := extend_continuous (f.val j.succ)
-  have hd := intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable (-1) x)
-    (hc.continuousOn.stronglyMeasurableAtFilter isOpen_univ x (mem_univ _)) hc.continuousAt
-  have hs := (hd.const_add (f.val j.castSucc leftEndpoint)).hasDerivWithinAt (s := I)
+  have hs := ((intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable (-1) x)
+      (hc.continuousOn.stronglyMeasurableAtFilter isOpen_univ x (mem_univ _)) hc.continuousAt).const_add (f.val j.castSucc leftEndpoint)).hasDerivWithinAt (s := I)
   rw [extend_apply] at hs
   have he : EqOn (extend (f.val j.castSucc))
-      (fun y => f.val j.castSucc leftEndpoint+∫ t in (-1:ℝ)..y, extend (f.val j.succ) t) I := by
+      (f.val j.castSucc leftEndpoint+∫ t in (-1:ℝ)..·, extend (f.val j.succ) t) I := by
     intro y hy
-    have h := (mem_jetSubmodule_iff k f.val).mp f.property j ⟨y,hy⟩
-    simpa only [← extend_apply, Subtype.coe_mk] using h
+    simpa [← extend_apply, Subtype.coe_mk] using ((mem_jetSubmodule_iff k f.val).1 f.property j ⟨y,hy⟩)
   exact hs.congr he (he x.property)
 
 /-- Every stored component is the actual iterated parameter derivative. -/
-theorem actual_jet {k : ℕ} (f : CK (E := E) k) (n : ℕ) (hn : n ≤ k) (x : I) :
+theorem actual_jet {k} (f : CK (E := E) k) n (hn : n ≤ k) (x : I) :
     iteratedDerivWithin n (extend (f.val 0)) I x = f.val ⟨n,by omega⟩ x := by
   induction n generalizing x with
   | zero => simp [iteratedDerivWithin_zero]
   | succ n ih =>
-      have hnk : n ≤ k := by omega
       have he : EqOn (iteratedDerivWithin n (extend (f.val 0)) I)
           (extend (f.val ⟨n,by omega⟩)) I := by
         intro y hy
-        simpa only [extend_of_mem _ hy] using ih hnk ⟨y,hy⟩
+        simpa [extend_of_mem _ hy] using ih (show n ≤ k by omega) ⟨y,hy⟩
       rw [iteratedDerivWithin_succ, derivWithin_congr he (he x.property)]
       exact (component_hasDerivWithinAt f ⟨n,by omega⟩ x).derivWithin (uniqueDiff x x.property)
 
 /-- Genuine `C^k` regularity follows from the defining closed constraints. -/
-theorem contDiffOn {k : ℕ} (f : CK (E := E) k) :
+theorem contDiffOn {k} (f : CK (E := E) k) :
     ContDiffOn ℝ k (extend (f.val 0)) I := by
-  apply (contDiffOn_nat_iff_continuousOn_differentiableOn_deriv uniqueDiff).mpr
+  apply (contDiffOn_nat_iff_continuousOn_differentiableOn_deriv uniqueDiff).2
   constructor
   · intro n hn
     apply (extend_continuous (f.val ⟨n,by omega⟩)).continuousOn.congr
     intro x hx
-    simpa only [extend_of_mem _ hx] using actual_jet f n hn ⟨x,hx⟩
+    simpa [extend_of_mem _ hx] using actual_jet f n hn ⟨x,hx⟩
   · intro n hn x hx
-    have hj : (⟨n,hn⟩ : Fin k).castSucc = (⟨n,by omega⟩ : Fin (k+1)) := Fin.ext rfl
-    have hd : DifferentiableWithinAt ℝ (extend (f.val (⟨n,by omega⟩ : Fin (k+1)))) I x := by
-      simpa only [hj] using (component_hasDerivWithinAt f ⟨n,hn⟩ ⟨x,hx⟩).differentiableWithinAt
-    apply hd.congr
+    apply (show DifferentiableWithinAt ℝ (extend (f.val (⟨n,by omega⟩ : Fin (k+1)))) I x by simpa [(Fin.ext rfl : (⟨n,hn⟩ : Fin k).castSucc = (⟨n,by omega⟩ : Fin (k+1)))] using (component_hasDerivWithinAt f ⟨n,hn⟩ ⟨x,hx⟩).differentiableWithinAt).congr
     · intro y hy
-      simpa only [extend_of_mem _ hy] using actual_jet f n hn.le ⟨y,hy⟩
-    · simpa only [extend_of_mem _ hx] using actual_jet f n hn.le ⟨x,hx⟩
+      simpa [extend_of_mem _ hy] using actual_jet f n hn.le ⟨y,hy⟩
+    · simpa [extend_of_mem _ hx] using actual_jet f n hn.le ⟨x,hx⟩
 
 /-- The inherited norm is precisely the maximum norm of all derivatives through `k`. -/
-theorem norm_le_iff {k : ℕ} (f : CK (E := E) k) {B : ℝ} (hB : 0 ≤ B) :
+theorem norm_le_iff {k} (f : CK (E := E) k) {B} (hB : 0 ≤ B) :
     ‖f‖ ≤ B ↔ ∀ n ≤ k, ∀ x : I, ‖iteratedDerivWithin n (extend (f.val 0)) I x‖ ≤ B := by
   change ‖f.val‖ ≤ B ↔ _
   rw [pi_norm_le_iff_of_nonneg hB]
   constructor
   · intro hf n hn x
     rw [actual_jet f n hn x]
-    exact (ContinuousMap.norm_le (f.val ⟨n,by omega⟩) hB).mp (hf _) x
+    exact (ContinuousMap.norm_le (f.val ⟨n,by omega⟩) hB).1 (hf _) x
   · intro hf j
-    apply (ContinuousMap.norm_le (f.val j) hB).mpr
+    apply (ContinuousMap.norm_le (f.val j) hB).2
     intro x
     have hh := hf j.val (by omega) x
     rw [actual_jet f j.val (by omega) x] at hh
@@ -355,19 +335,18 @@ theorem norm_le_iff {k : ℕ} (f : CK (E := E) k) {B : ℝ} (hB : 0 ≤ B) :
 
 /-- Forgetting derivatives is a continuous linear map to continuous functions. -/
 def value (k : ℕ) : CK (E := E) k →L[ℝ] Path E :=
-  (ContinuousLinearMap.proj 0).comp (jetSubmodule (E := E) k).subtypeL
+  (proj 0).comp (jetSubmodule (E := E) k).subtypeL
 
 omit [CompleteSpace E] in
-@[simp] theorem value_apply {k : ℕ} (f : CK (E := E) k) : value k f = f.val 0 := rfl
+@[simp] theorem value_apply {k} (f : CK (E := E) k) : value k f = f.val 0 := rfl
 
-theorem value_injective (k : ℕ) : Function.Injective (value (E := E) k) := by
+theorem value_injective k : Function.Injective (value (E := E) k) := by
   intro f g hfg
-  have he : extend (f.val 0) = extend (g.val 0) := congrArg extend hfg
   apply Subtype.ext
   funext j
   apply ContinuousMap.ext
   intro x
-  rw [← actual_jet f j.val (by omega) x, ← actual_jet g j.val (by omega) x, he]
+  rw [← actual_jet f j.val (by omega) x, ← actual_jet g j.val (by omega) x, (congrArg extend hfg : extend (f.val 0) = extend (g.val 0))]
 
 /-- The actual derivative tuple of a `C^k` function. -/
 def functionJets {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) : Jets E k :=
@@ -376,35 +355,26 @@ def functionJets {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) : Jets E 
       uniqueDiff).domRestrict⟩
 
 omit [CompleteSpace E] in
-@[simp] theorem functionJets_apply {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I)
-    (j : Fin (k+1)) (x : I) : functionJets f hf j x = iteratedDerivWithin j.val f I x := rfl
+@[simp] theorem functionJets_apply {k : ℕ} (f : ℝ → E) hf
+    (j : Fin (k+1)) x : functionJets f hf j x = iteratedDerivWithin j.val f I x := rfl
 
-theorem functionJets_mem {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) :
+theorem functionJets_mem {k : ℕ} (f : ℝ → E) hf :
     functionJets f hf ∈ jetSubmodule k := by
-  apply (mem_jetSubmodule_iff k _).mpr
+  apply (mem_jetSubmodule_iff k _).2
   intro j x
   have hj : j.val < k := j.isLt
-  have hcont := hf.continuousOn_iteratedDerivWithin (m := j.val) (by exact_mod_cast hj.le) uniqueDiff
-  have hcont' := hf.continuousOn_iteratedDerivWithin (m := j.val+1) (by exact_mod_cast Nat.succ_le_of_lt hj) uniqueDiff
-  have hsub : Icc (-1:ℝ) (x:ℝ) ⊆ I := Icc_subset_Icc le_rfl x.property.2
-  have hder : ∀ y ∈ Ioo (-1:ℝ) (x:ℝ),
-      HasDerivAt (iteratedDerivWithin j.val f I) (iteratedDerivWithin (j.val+1) f I y) y := by
-    intro y hy
-    have hyI : y ∈ I := ⟨hy.1.le,hy.2.le.trans x.property.2⟩
-    have hd := (hf.differentiableOn_iteratedDerivWithin (m := j.val)
-      (by exact_mod_cast hj) uniqueDiff y hyI).hasDerivWithinAt
-    have hn : I ∈ nhds y := Icc_mem_nhds hy.1 (hy.2.trans_le x.property.2)
-    simpa only [← iteratedDerivWithin_succ] using hd.hasDerivAt hn
-  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le x.property.1
-    (hcont.mono hsub) hder ((hcont'.mono hsub).intervalIntegrable_of_Icc x.property.1)
-  have he : (∫ t in (-1:ℝ)..(x:ℝ), extend (functionJets f hf j.succ) t) =
-      ∫ t in (-1:ℝ)..(x:ℝ), iteratedDerivWithin (j.val+1) f I t := by
-    apply intervalIntegral.integral_congr
-    intro y hy
-    have hyI : y ∈ I := hsub (by simpa only [uIcc_of_le x.property.1] using hy)
-    rw [extend_of_mem _ hyI]
-    rfl
-  rw [he, hi]
+  have hA : Icc (-1:ℝ) (x:ℝ) ⊆ I := Icc_subset_Icc le_rfl x.property.2
+  rw [(show (∫ t in (-1:ℝ)..(x:ℝ), extend (functionJets f hf j.succ) t) =
+      ∫ t in (-1:ℝ)..(x:ℝ), iteratedDerivWithin (j.val+1) f I t by
+      apply intervalIntegral.integral_congr
+      intro y hy
+      rw [extend_of_mem _ (hA (by simpa only [uIcc_of_le x.property.1] using hy) : y ∈ I)]
+      rfl), (intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le x.property.1
+          ((hf.continuousOn_iteratedDerivWithin (m := j.val) (by exact_mod_cast hj.le) uniqueDiff).mono hA) (show ∀ y ∈ Ioo (-1:ℝ) (x:ℝ),
+            HasDerivAt (iteratedDerivWithin j.val f I) (iteratedDerivWithin (j.val+1) f I y) y by
+              intro y hy
+              simpa only [← iteratedDerivWithin_succ] using ((hf.differentiableOn_iteratedDerivWithin (m := j.val)
+                  (by exact_mod_cast hj) uniqueDiff y (⟨hy.1.le,hy.2.le.trans x.property.2⟩ : y ∈ I)).hasDerivWithinAt).hasDerivAt (Icc_mem_nhds hy.1 (hy.2.trans_le x.property.2) : I ∈ nhds y)) (((hf.continuousOn_iteratedDerivWithin (m := j.val+1) (by exact_mod_cast Nat.succ_le_of_lt hj) uniqueDiff).mono hA).intervalIntegrable_of_Icc x.property.1))]
   simp only [functionJets_apply, Fin.val_castSucc, leftEndpoint]
   abel
 
@@ -412,21 +382,21 @@ theorem functionJets_mem {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) :
 def ofContDiffOn {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) : CK (E := E) k :=
   ⟨functionJets f hf,functionJets_mem f hf⟩
 
-@[simp] theorem ofContDiffOn_value {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) (x : I) :
+@[simp] theorem ofContDiffOn_value {k : ℕ} (f : ℝ → E) hf x :
     value k (ofContDiffOn f hf) x = f x := rfl
 
 
 
 theorem norm_ofContDiffOn_le_iff {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I)
-    {B : ℝ} (hB : 0 ≤ B) :
+    {B} (hB : 0 ≤ B) :
     ‖ofContDiffOn f hf‖ ≤ B ↔ ∀ n ≤ k, ∀ x : I, ‖iteratedDerivWithin n f I x‖ ≤ B := by
   change ‖functionJets f hf‖ ≤ B ↔ _
   rw [pi_norm_le_iff_of_nonneg hB]
   constructor
   · intro hb n hn x
-    exact (ContinuousMap.norm_le (functionJets f hf ⟨n,by omega⟩) hB).mp (hb _) x
+    exact (ContinuousMap.norm_le (functionJets f hf ⟨n,by omega⟩) hB).1 (hb _) x
   · intro hb j
-    apply (ContinuousMap.norm_le (functionJets f hf j) hB).mpr
+    apply (ContinuousMap.norm_le (functionJets f hf j) hB).2
     exact fun x => hb j.val (by omega) x
 
 
@@ -434,16 +404,16 @@ theorem norm_ofContDiffOn_le_iff {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ 
 def lowerValue {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) : CK (E := E) l :=
   ofContDiffOn (extend (value k f)) ((contDiffOn f).of_le (by exact_mod_cast h))
 
-@[simp] theorem lowerValue_value {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) (x : I) :
+@[simp] theorem lowerValue_value {k l} h (f : CK (E := E) k) x :
     value l (lowerValue h f) x = value k f x := by
   change extend (value k f) x = _
   exact extend_apply _ _
 
-theorem norm_lowerValue_le {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) :
+theorem norm_lowerValue_le {k l} (h : l ≤ k) (f : CK (E := E) k) :
     ‖lowerValue h f‖ ≤ ‖f‖ := by
-  apply (norm_ofContDiffOn_le_iff _ _ (norm_nonneg f)).mpr
+  apply (norm_ofContDiffOn_le_iff _ _ (norm_nonneg f)).2
   intro n hn x
-  exact (norm_le_iff f (norm_nonneg f)).mp le_rfl n (hn.trans h) x
+  exact (norm_le_iff f (norm_nonneg f)).1 le_rfl n (hn.trans h) x
 
 def lowerLinear {k l : ℕ} (h : l ≤ k) : CK (E := E) k →ₗ[ℝ] CK (E := E) l where
   toFun := lowerValue h
@@ -462,11 +432,11 @@ def lowerLinear {k l : ℕ} (h : l ≤ k) : CK (E := E) k →ₗ[ℝ] CK (E := E
 def lower {k l : ℕ} (h : l ≤ k) : CK (E := E) k →L[ℝ] CK (E := E) l :=
   (lowerLinear (E := E) h).mkContinuous 1 (fun f => by
     change ‖lowerValue h f‖ ≤ 1 * ‖f‖
-    simpa only [one_mul] using norm_lowerValue_le h f)
+    simpa [one_mul] using norm_lowerValue_le h f)
 
-@[simp] theorem lower_apply {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) : lower h f = lowerValue h f := rfl
+@[simp] theorem lower_apply {k l} (h : l ≤ k) (f : CK (E := E) k) : lower h f = lowerValue h f := rfl
 
-@[simp] theorem lower_ofContDiffOn {k l : ℕ} (h : l ≤ k) (f : ℝ → E) (hf : ContDiffOn ℝ k f I) :
+@[simp] theorem lower_ofContDiffOn {k l : ℕ} (h : l ≤ k) (f : ℝ → E) hf :
     lower h (ofContDiffOn f hf) = ofContDiffOn f (hf.of_le (by exact_mod_cast h)) := by
   apply value_injective l
   apply ContinuousMap.ext
@@ -500,42 +470,38 @@ def postBilinear {k : ℕ} (A : E →L[ℝ] F →L[ℝ] G) (u : CK (E := E) k) (
   ofContDiffOn (fun η => A (extend (value k u) η) (extend (value k v) η))
     ((A.contDiff.comp_contDiffOn (contDiffOn u)).clm_apply (contDiffOn v))
 
-@[simp] theorem postBilinear_value {k : ℕ} (A : E →L[ℝ] F →L[ℝ] G)
-    (u : CK (E := E) k) (v : CK (E := F) k) (x : I) :
+@[simp] theorem postBilinear_value {k} (A : E →L[ℝ] F →L[ℝ] G)
+    u v x :
     value k (postBilinear A u v) x = A (value k u x) (value k v x) := by
   change A (extend (value k u) x) (extend (value k v) x) = _
   rw [extend_apply, extend_apply]
 
-theorem norm_postBilinear_le {k : ℕ} (A : E →L[ℝ] F →L[ℝ] G)
-    (u : CK (E := E) k) (v : CK (E := F) k) :
+theorem norm_postBilinear_le {k} (A : E →L[ℝ] F →L[ℝ] G)
+    u (v : CK (E := F) k) :
     ‖postBilinear A u v‖ ≤ ‖A‖*(2:ℝ)^k*‖u‖*‖v‖ := by
-  apply (norm_ofContDiffOn_le_iff _ _ (by positivity)).mpr
+  apply (norm_ofContDiffOn_le_iff _ _ (by positivity)).2
   intro n hn x
   have hb := A.norm_iteratedFDerivWithin_le_of_bilinear (contDiffOn u) (contDiffOn v)
     uniqueDiff x.property (by exact_mod_cast hn : (n : ℕ∞ω) ≤ k)
-  simp only [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin] at hb
-  have hu (i : ℕ) (hi : i ≤ k) := (norm_le_iff u (norm_nonneg u)).mp le_rfl i hi x
-  have hv (i : ℕ) (hi : i ≤ k) := (norm_le_iff v (norm_nonneg v)).mp le_rfl i hi x
+  simp [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin] at hb
   refine hb.trans ?_
-  have hs : (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) *
+  exact (mul_le_mul_of_nonneg_left (show (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) *
       ‖iteratedDerivWithin i (extend (value k u)) I x‖ *
-      ‖iteratedDerivWithin (n-i) (extend (value k v)) I x‖) ≤ (2:ℝ)^k*‖u‖*‖v‖ := by
-    calc
-      _ ≤ ∑ i ∈ Finset.range (n+1), (n.choose i : ℝ)*‖u‖*‖v‖ := by
-        apply Finset.sum_le_sum
-        intro i hi
-        have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-        exact mul_le_mul (mul_le_mul_of_nonneg_left (hu i (hin.trans hn)) (Nat.cast_nonneg _))
-          (hv (n-i) ((Nat.sub_le _ _).trans hn)) (norm_nonneg _)
-          (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _))
-      _ = (2:ℝ)^n*‖u‖*‖v‖ := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul]
-        congr 2
-        exact_mod_cast Nat.sum_range_choose n
-      _ ≤ (2:ℝ)^k*‖u‖*‖v‖ :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (pow_le_pow_right₀ (by norm_num) hn) (norm_nonneg _)) (norm_nonneg _)
-  exact (mul_le_mul_of_nonneg_left hs (norm_nonneg A)).trans_eq (by ring)
+      ‖iteratedDerivWithin (n-i) (extend (value k v)) I x‖) ≤ (2:ℝ)^k*‖u‖*‖v‖ by
+      calc
+        _ ≤ ∑ i ∈ Finset.range (n+1), (n.choose i : ℝ)*‖u‖*‖v‖ := by
+          apply Finset.sum_le_sum
+          intro i hi
+          exact mul_le_mul (mul_le_mul_of_nonneg_left ((fun i hi ↦ (norm_le_iff u (norm_nonneg u)).1 le_rfl i hi x) i ((Nat.le_of_lt_succ (Finset.mem_range.1 hi) : i ≤ n).trans hn)) (Nat.cast_nonneg _))
+            ((fun i hi ↦ (norm_le_iff v (norm_nonneg v)).1 le_rfl i hi x) (n-i) ((Nat.sub_le _ _).trans hn)) (norm_nonneg _)
+            (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _))
+        _ = (2:ℝ)^n*‖u‖*‖v‖ := by
+          rw [← Finset.sum_mul, ← Finset.sum_mul]
+          congr 2
+          exact_mod_cast Nat.sum_range_choose n
+        _ ≤ (2:ℝ)^k*‖u‖*‖v‖ :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (pow_le_pow_right₀ (by norm_num) hn) (norm_nonneg _)) (norm_nonneg _)) (norm_nonneg A)).trans_eq (by ring)
 
 def bilinearLinear (k : ℕ) (A : E →L[ℝ] F →L[ℝ] G) :
     CK (E := E) k →ₗ[ℝ] CK (E := F) k →ₗ[ℝ] CK (E := G) k where
@@ -573,16 +539,16 @@ def bilinear (k : ℕ) (A : E →L[ℝ] F →L[ℝ] G) :
     (bilinearLinear k A) (‖A‖*(2:ℝ)^k)
     (fun u v => norm_postBilinear_le A u v)
 
-@[simp] theorem bilinear_apply (k : ℕ) (A : E →L[ℝ] F →L[ℝ] G)
-    (u : CK (E := E) k) (v : CK (E := F) k) : bilinear k A u v = postBilinear A u v := rfl
+@[simp] theorem bilinear_apply k (A : E →L[ℝ] F →L[ℝ] G)
+    u v : bilinear k A u v = postBilinear A u v := rfl
 
 /-- Multiplication by an actual matrix-valued coefficient on `C^k`. -/
 def coefficientOperator (k : ℕ) (B : ℝ → E →L[ℝ] F) (hB : ContDiffOn ℝ k B I) :
     CK (E := E) k →L[ℝ] CK (E := F) k :=
-  bilinear k (ContinuousLinearMap.apply ℝ F).flip (ofContDiffOn B hB)
+  bilinear k (apply ℝ F).flip (ofContDiffOn B hB)
 
 @[simp] theorem coefficientOperator_value (k : ℕ) (B : ℝ → E →L[ℝ] F)
-    (hB : ContDiffOn ℝ k B I) (f : CK (E := E) k) (x : I) :
+    hB f x :
     value k (coefficientOperator k B hB f) x = B x (value k f x) := by
   rw [coefficientOperator, bilinear_apply, postBilinear_value, ofContDiffOn_value]
   rfl
@@ -590,13 +556,13 @@ def coefficientOperator (k : ℕ) (B : ℝ → E →L[ℝ] F) (hB : ContDiffOn �
 /-- The actual bilinear coefficient family acts on the same `C^k` space. -/
 def quadraticOperator (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
     (hA : ContDiffOn ℝ k A I) : CK (E := E) k →L[ℝ] CK (E := F) k →L[ℝ] CK (E := G) k :=
-  (bilinear k (ContinuousLinearMap.apply ℝ G).flip).comp (coefficientOperator k A hA)
+  (bilinear k (apply ℝ G).flip).comp (coefficientOperator k A hA)
 
 @[simp] theorem quadraticOperator_value (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
-    (hA : ContDiffOn ℝ k A I) (f : CK (E := E) k) (g : CK (E := F) k) (x : I) :
+    hA f g x :
     value k (quadraticOperator k A hA f g) x = A x (value k f x) (value k g x) := by
-  change value k (bilinear k (ContinuousLinearMap.apply ℝ G).flip (coefficientOperator k A hA f) g) x = _
-  rw [bilinear_apply, postBilinear_value, coefficientOperator_value]
+  change value k (bilinear k (apply ℝ G).flip (coefficientOperator k A hA f) g) x = _
+  simp only [bilinear_apply, postBilinear_value, coefficientOperator_value]
   rfl
 
 theorem inverse_coefficient_smooth {k : ℕ} (B : ℝ → E →L[ℝ] E)
@@ -618,7 +584,7 @@ def coefficientEquiv (k : ℕ) (B : ℝ → E →L[ℝ] E)
     intro x
     rw [coefficientOperator_value, coefficientOperator_value]
     obtain ⟨e,he⟩ := hinv x x.property
-    rw [← he, ContinuousLinearMap.inverse_equiv]
+    rw [← he, inverse_equiv]
     exact e.symm_apply_apply _
   · intro f
     apply value_injective k
@@ -626,20 +592,20 @@ def coefficientEquiv (k : ℕ) (B : ℝ → E →L[ℝ] E)
     intro x
     rw [coefficientOperator_value, coefficientOperator_value]
     obtain ⟨e,he⟩ := hinv x x.property
-    rw [← he, ContinuousLinearMap.inverse_equiv]
+    rw [← he, inverse_equiv]
     exact e.apply_symm_apply _
 
-@[simp] theorem coefficientEquiv_apply (k : ℕ) (B : ℝ → E →L[ℝ] E)
-    (hB : ContDiffOn ℝ k B I) (hinv : ∀ x ∈ I, (B x).IsInvertible) (f : CK (E := E) k) :
+@[simp] theorem coefficientEquiv_apply (k : ℕ) B
+    hB hinv (f : CK (E := E) k) :
     coefficientEquiv k B hB hinv f = coefficientOperator k B hB f := rfl
 
-@[simp] theorem coefficientEquiv_symm_apply (k : ℕ) (B : ℝ → E →L[ℝ] E)
-    (hB : ContDiffOn ℝ k B I) (hinv : ∀ x ∈ I, (B x).IsInvertible) (f : CK (E := E) k) :
+@[simp] theorem coefficientEquiv_symm_apply (k : ℕ) B
+    hB hinv (f : CK (E := E) k) :
     (coefficientEquiv k B hB hinv).symm f =
       coefficientOperator k (fun x => (B x).inverse) (inverse_coefficient_smooth B hB hinv) f := rfl
 
-@[simp] theorem lower_coefficientOperator {k l : ℕ} (h : l ≤ k)
-    (B : ℝ → E →L[ℝ] F) (hB : ContDiffOn ℝ k B I) (f : CK (E := E) k) :
+@[simp] theorem lower_coefficientOperator {k l : ℕ} h
+    (B : ℝ → E →L[ℝ] F) hB f :
     lower h (coefficientOperator k B hB f) =
       coefficientOperator l B (hB.of_le (by exact_mod_cast h)) (lower h f) := by
   apply value_injective l
@@ -647,9 +613,9 @@ def coefficientEquiv (k : ℕ) (B : ℝ → E →L[ℝ] E)
   intro x
   simp only [lower_apply, lowerValue_value, coefficientOperator_value]
 
-@[simp] theorem lower_quadraticOperator {k l : ℕ} (h : l ≤ k)
-    (A : ℝ → E →L[ℝ] F →L[ℝ] G) (hA : ContDiffOn ℝ k A I)
-    (f : CK (E := E) k) (g : CK (E := F) k) :
+@[simp] theorem lower_quadraticOperator {k l : ℕ} h
+    (A : ℝ → E →L[ℝ] F →L[ℝ] G) hA
+    f g :
     lower h (quadraticOperator k A hA f g) =
       quadraticOperator l A (hA.of_le (by exact_mod_cast h)) (lower h f) (lower h g) := by
   apply value_injective l
@@ -661,7 +627,7 @@ def coefficientEquiv (k : ℕ) (B : ℝ → E →L[ℝ] E)
 def constant (k : ℕ) (a : E) : CK (E := E) k :=
   ofContDiffOn (fun _ => a) contDiffOn_const
 
-@[simp] theorem constant_value (k : ℕ) (a : E) (x : I) : value k (constant k a) x = a := rfl
+@[simp] theorem constant_value k (a : E) x : value k (constant k a) x = a := rfl
 
 end NavierStokes.ClosedIntervalCk
 

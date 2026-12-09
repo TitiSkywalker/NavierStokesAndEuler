@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -41,33 +42,22 @@ local instance (T : ℝ) : NormedSpace ℝ (TimeLp T E) := inferInstance
 local instance (T : ℝ) : NormedAddCommGroup C(Icc (0 : ℝ) T,E) := inferInstance
 local instance (T : ℝ) : NormedSpace ℝ C(Icc (0 : ℝ) T,E) := inferInstance
 
-/-- The exact finite Sobolev block is bounded by the blocks of the L² value
-and its genuine L² time derivative. -/
-theorem reconstruction_block_le (directions : ι → P) (q : ℕ)
-    (T : ℝ) (hT : 0 < T) (p v : P → TimeLp T E)
-    (hp : ContDiff ℝ ∞ p) (hv : ContDiff ℝ ∞ v) (n : ℕ) (x : P) :
-    block directions q (fun y => reconstruction T hT.le (p y,v y)) n x ≤
-      (T⁻¹*Real.sqrt T)*block directions q p n x+
-        (2*Real.sqrt T)*block directions q v n x :=
-  block_linear_pair_le (P := P) (E := TimeLp T E) (F := TimeLp T E)
-    (G := C(Icc (0 : ℝ) T,E)) directions q (reconstruction (E := E) T hT.le)
-    (T⁻¹*Real.sqrt T) (2*Real.sqrt T) (reconstruction_norm_le (E := E) T hT) p v hp hv n x
-
 /-- Uniform time evaluation spends neither a spatial derivative nor an
 external factorial shift and preserves the original radius. -/
-theorem reconstruction_block_gevrey (directions : ι → P) (q : ℕ)
+theorem reconstruction_block_gevrey (directions : ι → P) q
     (T : ℝ) (hT : 0 < T) (p v : P → TimeLp T E)
     (hp : ContDiff ℝ ∞ p) (hv : ContDiff ℝ ∞ v)
-    (R C D : ℝ) (d : ℕ)
+    R C D d
     (hbp : ∀ n x, block directions q p n x ≤ C*majorant R d n)
     (hbv : ∀ n x, block directions q v n x ≤ D*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     block directions q (fun y => reconstruction T hT.le (p y,v y)) n x ≤
-      (T⁻¹*Real.sqrt T*C+2*Real.sqrt T*D)*majorant R d n := by
-  have hp0 : 0 ≤ T⁻¹*Real.sqrt T := by positivity
-  have hv0 : 0 ≤ 2*Real.sqrt T := by positivity
-  exact (reconstruction_block_le directions q T hT p v hp hv n x).trans
-    ((add_le_add (mul_le_mul_of_nonneg_left (hbp n x) hp0)
-      (mul_le_mul_of_nonneg_left (hbv n x) hv0)).trans_eq (by ring))
+      (T⁻¹*sqrt T*C+2*sqrt T*D)*majorant R d n := ((block_linear_pair_le (P := P) (E := TimeLp T E) (F := TimeLp T E)
+      (G := C(Icc (0 : ℝ) T,E)) directions q (reconstruction (E := E) T hT.le)
+      (T⁻¹*Real.sqrt T) (2*Real.sqrt T) (reconstruction_norm_le (E := E) T hT) p v hp hv n x : block directions q (fun y => reconstruction T hT.le (p y,v y)) n x ≤
+   (T⁻¹*Real.sqrt T)*block directions q p n x+
+   (2*Real.sqrt T)*block directions q v n x)).trans
+    ((add_le_add (mul_le_mul_of_nonneg_left (hbp n x) (show 0 ≤ T⁻¹*Real.sqrt T by positivity))
+      (mul_le_mul_of_nonneg_left (hbv n x) (show 0 ≤ 2*Real.sqrt T by positivity))).trans_eq (by ring))
 
 end EulerTimeH1SobolevReconstruction

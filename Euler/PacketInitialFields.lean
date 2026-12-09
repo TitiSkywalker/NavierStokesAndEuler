@@ -53,30 +53,27 @@ def high (N : ℕ) (κ t : ℝ) (a : ℕ → Profile) : VectorField :=
 def mean (N : ℕ) (κ t : ℝ) (a : ℕ → Profile) : VectorField :=
   fieldSum (N+1) κ (meanGrade N t a)
 
-theorem high_eq (N : ℕ) (κ t : ℝ) (a : ℕ → Profile) :
+theorem high_eq N κ t a :
     high N κ t a = fieldSum N κ (fun i => timeSlice t (a i).high) +
       κ • fieldSum N κ (fun i => timeSlice t (a i).corrector) := by
   funext z
-  have h := congrFun (evaluate_assemble N κ (fun i => timeSlice t (a i).high)
-    (fun i => timeSlice t (a i).corrector)) z
-  simpa only [high,highGrade,fieldSum,evaluate,Finset.sum_apply,Pi.smul_apply,Pi.add_apply] using h
+  simpa [high,highGrade,fieldSum,evaluate,Finset.sum_apply,Pi.smul_apply,Pi.add_apply] using (congrFun (evaluate_assemble N κ (fun i => timeSlice t (a i).high)
+      (fun i => timeSlice t (a i).corrector)) z)
 
-theorem mean_eq (N : ℕ) (κ t : ℝ) (a : ℕ → Profile) :
+theorem mean_eq N κ t a :
     mean N κ t a = fieldSum N κ (fun i => timeSlice t (a i).mean) := by
   funext z
-  have h := congrFun (evaluate_truncate_extend N (N+1) (by omega) κ
-    (fun i => timeSlice t (a i).mean)) z
-  simpa only [mean,meanGrade,fieldSum,evaluate,Finset.sum_apply,Pi.smul_apply] using h
+  simpa [mean,meanGrade,fieldSum,evaluate,Finset.sum_apply,Pi.smul_apply] using (congrFun (evaluate_truncate_extend N (N+1) (by omega) κ
+      (fun i => timeSlice t (a i).mean)) z)
 
-theorem packet_split (N : ℕ) (κ t : ℝ) (a : ℕ → Profile) :
+theorem packet_split N κ t a :
     timeSlice t (fieldSum (N+1) κ (assembledVelocity N a)) =
       high N κ t a + mean N κ t a := by
   rw [high_eq,mean_eq]
   funext z
-  have he := congrFun (evaluate_assemble N κ (fun i => (a i).high+(a i).mean)
-    (fun i => (a i).corrector)) (t,z.2)
-  simpa only [timeSlice,fieldSum,evaluate,assembledVelocity,Finset.sum_apply,Pi.add_apply,
-    Pi.smul_apply,smul_add,sum_add_distrib,add_assoc,add_comm,add_left_comm] using he
+  simpa [timeSlice,fieldSum,evaluate,assembledVelocity,Finset.sum_apply,Pi.add_apply,
+    Pi.smul_apply,smul_add,sum_add_distrib,add_assoc,add_comm,add_left_comm] using (congrFun (evaluate_assemble N κ (fun i => (a i).high+(a i).mean)
+        (fun i => (a i).corrector)) (t,z.2))
 
 variable {P T : ℝ} [Fact (0 < P)] {hT : 0 ≤ T} {N : ℕ}
   {a : ℕ → Profile} {support : Set Space}
@@ -99,40 +96,38 @@ def meanField (G : ∀ i, i ≤ N → ProfileRegularity P T hT support (a i))
   Field.evaluateFamily (N+1) κ _ (meanGradeField G t)
 
 theorem high_zero_outside (G : ∀ i, i ≤ N → ProfileRegularity P T hT support (a i))
-    (t : Icc (0 : ℝ) T) (κ s : ℝ) (x : Space) (hx : x ∉ support) (θ : ℝ) :
+    (t : Icc (0 : ℝ) T) κ s x (hx : x ∉ support) θ :
     high N κ t a (s,(x,θ)) = 0 := by
   rw [high_eq]
   change (∑ i ∈ range (N+1), κ^i • (a i).high (t,(x,θ))) +
     κ • (∑ i ∈ range (N+1), κ^i • (a i).corrector (t,(x,θ))) = 0
-  have hh : (∑ i ∈ range (N+1), κ^i • (a i).high (t,(x,θ))) = 0 := by
-    apply sum_eq_zero
-    intro i hi
-    rw [(G i (by have := mem_range.mp hi; omega)).high_zero t x hx θ,smul_zero]
-  have hc : (∑ i ∈ range (N+1), κ^i • (a i).corrector (t,(x,θ))) = 0 := by
-    apply sum_eq_zero
-    intro i hi
-    rw [(G i (by have := mem_range.mp hi; omega)).corrector_zero t x hx θ,smul_zero]
-  rw [hh,hc,smul_zero,add_zero]
+  rw [(show (∑ i ∈ range (N+1), κ^i • (a i).high (t,(x,θ))) = 0 by
+      apply sum_eq_zero
+      intro i hi
+      rw [(G i (by have := mem_range.1 hi; omega)).high_zero t x hx θ,smul_zero]),(show (∑ i ∈ range (N+1), κ^i • (a i).corrector (t,(x,θ))) = 0 by
+      apply sum_eq_zero
+      intro i hi
+      rw [(G i (by have := mem_range.1 hi; omega)).corrector_zero t x hx θ,smul_zero]),smul_zero,add_zero]
 
 theorem mean_angle (G : ∀ i, i ≤ N → ProfileRegularity P T hT support (a i))
-    (t : Icc (0 : ℝ) T) (κ s : ℝ) (x : Space) (θ : ℝ) :
+    (t : Icc (0 : ℝ) T) κ s x θ :
     mean N κ t a (s,(x,θ)) = mean N κ t a (s,(x,0)) := by
   rw [mean_eq]
   change (∑ i ∈ range (N+1), κ^i • (a i).mean (t,(x,θ))) =
     ∑ i ∈ range (N+1), κ^i • (a i).mean (t,(x,0))
   apply sum_congr rfl
   intro i hi
-  rw [(G i (by have := mem_range.mp hi; omega)).mean_angle t x θ]
+  rw [(G i (by have := mem_range.1 hi; omega)).mean_angle t x θ]
 
-theorem mean_zero_outside (t : ℝ) (κ s : ℝ) (a : ℕ → Profile)
+theorem mean_zero_outside t κ s a
     (K : Set Space)
     (hmean : ∀ i, i ≤ N → ∀ x, x ∉ K → ∀ θ, (a i).mean (t,(x,θ)) = 0)
-    (x : Space) (hx : x ∉ K) (θ : ℝ) :
+    x (hx : x ∉ K) θ :
     mean N κ t a (s,(x,θ)) = 0 := by
   rw [mean_eq]
   change (∑ i ∈ range (N+1), κ^i • (a i).mean (t,(x,θ))) = 0
   apply sum_eq_zero
   intro i hi
-  rw [hmean i (by have := mem_range.mp hi; omega) x hx θ,smul_zero]
+  rw [hmean i (by have := mem_range.1 hi; omega) x hx θ,smul_zero]
 
 end EulerPacketInitial

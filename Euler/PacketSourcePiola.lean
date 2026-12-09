@@ -28,7 +28,7 @@ open Set MeasureTheory EulerSmoothLimit EulerLiftedGradientSpace EulerPacketPoin
   EulerPacketProfileRecursion EulerLpCylinderPaths
 open scoped ContDiff
 
-theorem Field.changeTime_apply {P T T' : ℝ} [Fact (0 < P)] {raw : VectorField}
+theorem Field.changeTime_apply {P T T'} [Fact (0 < P)] {raw}
     (G : Field P T raw) (h : T = T') (t : Icc (0 : ℝ) T) :
     (G.changeTime h).path ⟨t,by rw [← h]; exact t.property⟩ = G.path t := by
   subst T'
@@ -50,7 +50,7 @@ def sourcePairField (κ : ℝ) (p : ℕ) :
     (((sourceProfileWitness P M D hT I Iprimary p).high.smul (κ^p)).add
       ((sourceProfileWitness P M D hT I Iprimary p).corrector.smul (κ^(p+1))))
 
-theorem sourcePairField_mem (κ : ℝ) (p : ℕ) (hp : 1 ≤ p) (t : Icc (0 : ℝ) M.T)
+theorem sourcePairField_mem κ p (hp : 1 ≤ p) t
     (Ξ : Space → Space) (hΞ : ContDiff ℝ ∞ Ξ)
     (hF : ∀ x, fderiv ℝ Ξ x = D.F.field (sourceTime M D hT t) x)
     (hdet : ∀ x, (EulerPacketPiola.operatorMatrix (D.F.field (sourceTime M D hT t) x)).det = 1) :
@@ -59,31 +59,20 @@ theorem sourcePairField_mem (κ : ℝ) (p : ℕ) (hp : 1 ≤ p) (t : Icc (0 : �
   let G := W.high.changeTime hT
   let C := (W.corrector.congr (fun _ _ _ => by rw [source_corrector_eq P M D I Iprimary p hp])).changeTime hT
   let V := piolaPairField D G C κ p
-  have hs : G.path (sourceTime M D hT t) ∈ Supported P Space D.support D.support_measurable :=
-    G.supported_of_raw_zero D.support D.support_measurable
-      (raw_zero_changeTime hT D.support W.high_zero) _
-  have hm : ∀ x, (∫ θ in (0 : ℝ)..P,
-      (sourceProfiles P M D I Iprimary p).high (sourceTime M D hT t,(x,θ))) = 0 :=
-    source_high_mean_zero P M D hT I Iprimary p _
-  have ht : ∀ x θ, inner ℝ (D.normalField (sourceTime M D hT t,(x,θ)))
-      ((sourceProfiles P M D I Iprimary p).high (sourceTime M D hT t,(x,θ))) = 0 :=
-    source_high_tangent P M D hT I Iprimary p _
-  have hV : V.path (sourceTime M D hT t) ∈ divergenceFreeSpace P κ D.m₀ :=
-    piolaPairField_mem D G C κ p (sourceTime M D hT t) Ξ hΞ hF hdet hs hm ht
   let H := sourcePairField P M D hT I Iprimary κ p
-  have he : (H.changeTime hT).path = V.path := by
-    apply Field.path_eq_of_raw_eq
-    intro r x θ
-    change D.FInv.field (D.clamp r) x
-        (κ^p • (sourceProfiles P M D I Iprimary p).high (r,(x,θ)) +
-          κ^(p+1) • D.curlCorrector P (sourceProfiles P M D I Iprimary p).high (r,(x,θ))) =
-      D.FInv.field (D.clamp r) x
-        (κ^p • (sourceProfiles P M D I Iprimary p).high (r,(x,θ)) +
-          κ^(p+1) • (sourceProfiles P M D I Iprimary p).corrector (r,(x,θ)))
-    rw [source_corrector_eq P M D I Iprimary p hp]
-  have hev : H.path t = V.path (sourceTime M D hT t) :=
-    (H.changeTime_apply hT t).symm.trans (congrArg (fun q => q (sourceTime M D hT t)) he)
-  rw [hev]
-  exact hV
+  rw [((H.changeTime_apply hT t).symm.trans (congrArg (· (sourceTime M D hT t)) (show (H.changeTime hT).path = V.path by
+      apply Field.path_eq_of_raw_eq
+      intro r x θ
+      change D.FInv.field (D.clamp r) x
+          (κ^p • (sourceProfiles P M D I Iprimary p).high (r,(x,θ)) +
+            κ^(p+1) • D.curlCorrector P (sourceProfiles P M D I Iprimary p).high (r,(x,θ))) =
+        D.FInv.field (D.clamp r) x
+          (κ^p • (sourceProfiles P M D I Iprimary p).high (r,(x,θ)) +
+            κ^(p+1) • (sourceProfiles P M D I Iprimary p).corrector (r,(x,θ)))
+      rw [source_corrector_eq P M D I Iprimary p hp])) : H.path t = V.path (sourceTime M D hT t))]
+  exact (piolaPairField_mem D G C κ p (sourceTime M D hT t) Ξ hΞ hF hdet (G.supported_of_raw_zero D.support D.support_measurable
+        (raw_zero_changeTime hT D.support W.high_zero) _ : G.path (sourceTime M D hT t) ∈ Supported P Space D.support D.support_measurable) (source_high_mean_zero P M D hT I Iprimary p _ : ∀ x, (∫ θ in (0 : ℝ)..P,
+      (sourceProfiles P M D I Iprimary p).high (sourceTime M D hT t,(x,θ))) = 0) (source_high_tangent P M D hT I Iprimary p _ : ∀ x θ, inner ℝ (D.normalField (sourceTime M D hT t,(x,θ)))
+      ((sourceProfiles P M D I Iprimary p).high (sourceTime M D hT t,(x,θ))) = 0) : V.path (sourceTime M D hT t) ∈ divergenceFreeSpace P κ D.m₀)
 
 end EulerPacketCylinderField

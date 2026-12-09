@@ -65,18 +65,6 @@ theorem energyWordOperator_apply {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (I : Ext
     (wordAtLevel_value period q I.1.val I.2 (by have := I.1.isLt; omega) u)
     (by have := a.1.isLt; omega) (by have := a.1.isLt; omega) a.2
 
-/-- Genuine energy words are linear in the differentiated field. -/
-theorem energyValues_add {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (u v : SobolevSpace period s) :
-    energyValues period q N hN (u+v) = energyValues period q N hN u + energyValues period q N hN v := by
-  funext I a
-  simp only [← energyWordOperator_apply, map_add, Pi.add_apply]
-
-/-- Genuine energy words commute with subtraction. -/
-theorem energyValues_sub {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (u v : SobolevSpace period s) :
-    energyValues period q N hN (u-v) = energyValues period q N hN u - energyValues period q N hN v := by
-  funext I a
-  simp only [← energyWordOperator_apply, map_sub, Pi.sub_apply]
-
 /-- The literal undifferentiated transport acting on the final external/base derivative. -/
 def topTransport {s : ℕ} (N : ℕ) (hN : N+6 ≤ s)
     (L : Fin 4 → Vector3 →L[ℝ] ℝ) (u v : SobolevSpace period (s+1)) :
@@ -100,27 +88,18 @@ theorem transport_telescope {s : ℕ} (hs : 6 ≤ s) (N : ℕ) (hN : N+6 ≤ s)
     (restrictOperator period (by omega : 7 ≤ s+1) u)
     (wordAtLevel period 7 I.1.val I.2 (by have := I.1.isLt; omega) v)
   let Z := topTransport period N hN L u v I a
-  have he : externalTransportForcing period hs N hN L hL u v I a =
-      D (externalCommutator period hs I.1.val I.2 (by have := I.1.isLt; omega) L hL u v) := by
-    symm
-    exact wordAtLevel_value period 0 a.1.val a.2 (by have := a.1.isLt; omega) _
-  have hext : externalCommutator period hs I.1.val I.2 (by have := I.1.isLt; omega) L hL u v = X-Y :=
-    externalCommutator_apply period hs I.1.val I.2 (by have := I.1.isLt; omega) L hL u v
-  have he' : externalTransportForcing period hs N hN L hL u v I a = D X-D Y :=
-    he.trans ((congrArg D hext).trans (map_sub D X Y))
-  have hb : baseTransportForcing period N hN L hL u v I a = D Y-Z :=
-    baseCommutator_apply period a.1.val (by have := a.1.isLt; omega) a.2 L hL
-      (restrictOperator period (by omega : 7 ≤ s+1) u)
-      (wordAtLevel period 7 I.1.val I.2 (by have := I.1.isLt; omega) v)
-  have hx : energyValues period 6 N hN (transportBilinear period hs L hL u v) I a = D X :=
-    (energyWordOperator_apply period 6 N hN I a (transportBilinear period hs L hL u v)).symm
   change externalTransportForcing period hs N hN L hL u v I a +
     baseTransportForcing period N hN L hL u v I a =
       energyValues period 6 N hN (transportBilinear period hs L hL u v) I a-Z
   calc
-    _ = (D X-D Y)+(D Y-Z) := congrArg₂ (fun x y : LiftL2 period => x+y) he' hb
+    _ = (D X-D Y)+(D Y-Z) := congrArg₂ (fun x y : LiftL2 period => x+y) ((show externalTransportForcing period hs N hN L hL u v I a =
+        D (externalCommutator period hs I.1.val I.2 (by have := I.1.isLt; omega) L hL u v) by
+          symm
+          exact wordAtLevel_value period 0 a.1.val a.2 (by have := a.1.isLt; omega) _).trans ((congrArg D (externalCommutator_apply period hs I.1.val I.2 (by have := I.1.isLt; omega) L hL u v : externalCommutator period hs I.1.val I.2 (by have := I.1.isLt; omega) L hL u v = X-Y)).trans (map_sub D X Y)) : externalTransportForcing period hs N hN L hL u v I a = D X-D Y) (baseCommutator_apply period a.1.val (by have := a.1.isLt; omega) a.2 L hL
+        (restrictOperator period (by omega : 7 ≤ s+1) u)
+        (wordAtLevel period 7 I.1.val I.2 (by have := I.1.isLt; omega) v) : baseTransportForcing period N hN L hL u v I a = D Y-Z)
     _ = D X-Z := by abel
-    _ = _ := congrArg (fun x : LiftL2 period => x-Z) hx.symm
+    _ = _ := congrArg (fun x : LiftL2 period => x-Z) ((energyWordOperator_apply period 6 N hN I a (transportBilinear period hs L hL u v)).symm : energyValues period 6 N hN (transportBilinear period hs L hL u v) I a = D X).symm
 
 /-- Taking a word of the actual coefficient operator gives the word of its genuine product jet. -/
 theorem coefficient_word {s n : ℕ} {A : SmoothCoefficient period}
@@ -129,46 +108,6 @@ theorem coefficient_word {s n : ℕ} {A : SmoothCoefficient period}
     (toJet period (coefficientSobolevOperator period K p)).word w =
       (EulerSpatialSobolevInverse.SpatialJet.multiply K (toJet period p)).word w :=
   EulerPressureJetIdentities.SpatialJet.word_unique _ _ (coefficientSobolevOperator_value period K p) hn hn w
-
-/-- The external pressure commutator is the actual difference of two Sobolev coefficient products. -/
-theorem externalPressure_as_difference {s : ℕ} {A : SmoothCoefficient period}
-    (K : EulerSpatialSobolevInverse.CoefficientJet period standardDirection s A)
-    (K0 : EulerSpatialSobolevInverse.CoefficientJet period standardDirection 6 A)
-    (N : ℕ) (hN : N+6 ≤ s) (p : SobolevSpace period s) (I : ExternalWord N) (a : BaseWord 6) :
-    externalPressureForcing period K N hN p I a =
-      value period (wordAtLevel period 0 a.1.val a.2 (by have := a.1.isLt; omega)
-        (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) (coefficientSobolevOperator period K p) -
-          coefficientSobolevOperator period K0 (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))) := by
-  rw [wordAtLevel_value]
-  apply EulerPressureJetIdentities.SpatialJet.word_unique _ _ _ (by have := a.1.isLt; omega)
-    (by have := a.1.isLt; omega) a.2
-  change _ = valueOperator period 6 (_ - _)
-  rw [map_sub]
-  change _ = value period (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega)
-    (coefficientSobolevOperator period K p)) - value period
-      (coefficientSobolevOperator period K0 (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))
-  apply congrArg₂ (fun x y : LiftL2 period => x-y)
-  · symm
-    exact (wordAtLevel_value period 6 I.1.val I.2 (by have := I.1.isLt; omega)
-      (coefficientSobolevOperator period K p)).trans (coefficient_word period K p (by have := I.1.isLt; omega) I.2)
-  · symm
-    exact (coefficientSobolevOperator_value period K0
-      (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p)).trans
-      (congrArg A.operator (wordAtLevel_value period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))
-
-/-- The base pressure commutator is the actual differentiated product minus its top coefficient action. -/
-theorem basePressure_as_difference {s : ℕ} {A : SmoothCoefficient period}
-    (K0 : EulerSpatialSobolevInverse.CoefficientJet period standardDirection 6 A)
-    (N : ℕ) (hN : N+6 ≤ s) (p : SobolevSpace period s) (I : ExternalWord N) (a : BaseWord 6) :
-    basePressureForcing period K0 N hN p I a =
-      value period (wordAtLevel period 0 a.1.val a.2 (by have := a.1.isLt; omega)
-        (coefficientSobolevOperator period K0 (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))) -
-          A.operator (energyValues period 6 N hN p I a) := by
-  rw [wordAtLevel_value]
-  apply congrArg (fun z => z - A.operator (energyValues period 6 N hN p I a))
-  apply EulerPressureJetIdentities.SpatialJet.word_unique _ _ _ (by have := a.1.isLt; omega)
-    (by have := a.1.isLt; omega) a.2
-  rw [coefficientSobolevOperator_value, wordAtLevel_value]
 
 /-- External and base coefficient commutators telescope to the exact differentiated pressure term. -/
 theorem pressure_telescope {s : ℕ} {A : SmoothCoefficient period}
@@ -181,9 +120,41 @@ theorem pressure_telescope {s : ℕ} {A : SmoothCoefficient period}
   funext I a
   change externalPressureForcing period K N hN p I a + basePressureForcing period K0 N hN p I a =
     energyValues period 6 N hN (coefficientSobolevOperator period K p) I a - A.operator (energyValues period 6 N hN p I a)
-  rw [externalPressure_as_difference period K K0 N hN p I a,
-    basePressure_as_difference period K0 N hN p I a]
-  rw [← energyWordOperator_apply period 6 N hN I a (coefficientSobolevOperator period K p)]
+  rw [(fun {s : ℕ} {A : SmoothCoefficient period}
+      (K : EulerSpatialSobolevInverse.CoefficientJet period standardDirection s A)
+      (K0 : EulerSpatialSobolevInverse.CoefficientJet period standardDirection 6 A)
+      (N : ℕ) (hN : N+6 ≤ s) (p : SobolevSpace period s) (I : ExternalWord N) (a : BaseWord 6) ↦ show externalPressureForcing period K N hN p I a =
+        value period (wordAtLevel period 0 a.1.val a.2 (by have := a.1.isLt; omega)
+          (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) (coefficientSobolevOperator period K p) -
+            coefficientSobolevOperator period K0 (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))) by
+      rw [wordAtLevel_value]
+      apply EulerPressureJetIdentities.SpatialJet.word_unique _ _ _ (by have := a.1.isLt; omega)
+        (by have := a.1.isLt; omega) a.2
+      change _ = valueOperator period 6 (_ - _)
+      simp only [map_sub]
+      change _ = value period (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega)
+        (coefficientSobolevOperator period K p)) - value period
+          (coefficientSobolevOperator period K0 (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))
+      apply congrArg₂ (fun x y : LiftL2 period => x-y)
+      · symm
+        exact (wordAtLevel_value period 6 I.1.val I.2 (by have := I.1.isLt; omega)
+          (coefficientSobolevOperator period K p)).trans (coefficient_word period K p (by have := I.1.isLt; omega) I.2)
+      · symm
+        exact (coefficientSobolevOperator_value period K0
+          (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p)).trans
+          (congrArg A.operator (wordAtLevel_value period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))) K K0 N hN p I a,
+    (fun {s : ℕ} {A : SmoothCoefficient period}
+      (K0 : EulerSpatialSobolevInverse.CoefficientJet period standardDirection 6 A)
+      (N : ℕ) (hN : N+6 ≤ s) (p : SobolevSpace period s) (I : ExternalWord N) (a : BaseWord 6) ↦ show basePressureForcing period K0 N hN p I a =
+        value period (wordAtLevel period 0 a.1.val a.2 (by have := a.1.isLt; omega)
+          (coefficientSobolevOperator period K0 (wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) p))) -
+            A.operator (energyValues period 6 N hN p I a) by
+        rw [wordAtLevel_value]
+        apply congrArg (fun z => z - A.operator (energyValues period 6 N hN p I a))
+        apply EulerPressureJetIdentities.SpatialJet.word_unique _ _ _ (by have := a.1.isLt; omega)
+          (by have := a.1.isLt; omega) a.2
+        rw [coefficientSobolevOperator_value, wordAtLevel_value]) K0 N hN p I a]
+  simp only [← energyWordOperator_apply period 6 N hN I a (coefficientSobolevOperator period K p)]
   let D := (valueOperator period 0).comp
     (wordAtLevel period 0 a.1.val a.2 (by have := a.1.isLt; omega : a.1.val+0 ≤ 6))
   let X := wordAtLevel period 6 I.1.val I.2 (by have := I.1.isLt; omega) (coefficientSobolevOperator period K p)
@@ -203,18 +174,19 @@ theorem correction_differentiated_identity {s : ℕ} (hs : 6 ≤ s) {A : SmoothC
       coefficientSobolevOperator period K p0 - coefficientSobolevOperator period K p1) =
       topTransport period N hN L u v - (fun I a => A.operator (energyValues period 6 N hN (p0+p1) I a)) -
         correctionForcing period hs K K0 N hN L hL u v f p0 p1 := by
-  have ht := transport_telescope period hs N hN L hL u v
-  have hp0 := pressure_telescope period K K0 N hN p0
-  have hp1 := pressure_telescope period K K0 N hN p1
-  simp only [energyValues_sub, energyValues_add]
+  simp only [(fun {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (u v : SobolevSpace period s) ↦ show energyValues period q N hN (u-v) = energyValues period q N hN u - energyValues period q N hN v by
+      funext I a
+      simp only [← energyWordOperator_apply, map_sub, Pi.sub_apply]), (fun {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (u v : SobolevSpace period s) ↦ show energyValues period q N hN (u+v) = energyValues period q N hN u + energyValues period q N hN v by
+      funext I a
+      simp only [← energyWordOperator_apply, map_add, Pi.add_apply])]
   funext I a
-  have ht' := congrFun (congrFun ht I) a
-  have hp0' := congrFun (congrFun hp0 I) a
-  have hp1' := congrFun (congrFun hp1 I) a
+  have ht' := congrFun (congrFun (transport_telescope period hs N hN L hL u v) I) a
+  have hp0' := congrFun (congrFun (pressure_telescope period K K0 N hN p0) I) a
+  have hp1' := congrFun (congrFun (pressure_telescope period K K0 N hN p1) I) a
   simp only [Pi.add_apply, Pi.sub_apply] at ht' hp0' hp1'
   simp only [correctionForcing, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, map_add]
   rw [eq_sub_iff_add_eq] at ht' hp0' hp1'
-  rw [← ht', ← hp0', ← hp1']
+  simp only [← ht', ← hp0', ← hp1']
   abel
 
 end EulerGevreyDifferentiatedEquation

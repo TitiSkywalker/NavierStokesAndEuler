@@ -30,6 +30,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
 public import Init.TacticsExtra
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -61,7 +62,7 @@ structure LocalClass (s : StripData D) (K : ℕ → I → Set D)
     (w : ℕ → I → D → ℝ) (α : ℝ) (f : ℕ → I → D → E) : Prop where
   weight_nonneg : ∀ n i x, x ∈ s.domain → 0 ≤ w n i x
   smooth : ∀ n i x, x ∈ s.domain → x ∈ K n i → ContDiffAt ℝ ∞ (f n i) x
-  bounds : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ,
+  bounds : ∀ m, ∃ C, 0 ≤ C ∧ ∃ p,
     ∀ n i x, x ∈ s.domain → x ∈ K n i → ∀ j ≤ m,
       ‖iteratedFDeriv ℝ j (f n i) x‖ ≤ majorant s (fun n x => w n i x) α C p n x
 
@@ -73,41 +74,36 @@ abbrev LocalUnweighted (s : StripData D) (K : ℕ → I → Set D)
     (α : ℝ) (f : ℕ → I → D → E) : Prop := LocalClass s K (fun _ _ _ => 1) α f
 
 theorem finite_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  le_of_inf_eq rfl
 
 theorem bilinear_jet_at (L : E →L[ℝ] F →L[ℝ] G)
-    {u : D → E} {v : D → F} {x : D} (hu : ContDiffAt ℝ ∞ u x)
-    (hv : ContDiffAt ℝ ∞ v x) {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    {m j : ℕ} (hj : j ≤ m)
+    {u} {v} {x : D} (hu : ContDiffAt ℝ ∞ u x)
+    (hv : ContDiffAt ℝ ∞ v x) {A B} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    {m j} (hj : j ≤ m)
     (hbu : ∀ k ≤ m, ‖iteratedFDeriv ℝ k u x‖ ≤ A)
     (hbv : ∀ k ≤ m, ‖iteratedFDeriv ℝ k v x‖ ≤ B) :
     ‖iteratedFDeriv ℝ j (fun y => L (u y) (v y)) x‖ ≤ ‖L‖ * (2 : ℝ) ^ m * A * B := by
   obtain ⟨U, hU, huU⟩ := hu.contDiffOn (finite_le_infty j) (by simp)
   obtain ⟨V, hV, hvV⟩ := hv.contDiffOn (finite_le_infty j) (by simp)
-  obtain ⟨O, hOsub, hO, hxO⟩ := mem_nhds_iff.mp (inter_mem hU hV)
-  have hle := JetBounds.norm_iteratedFDeriv_bilinear_le_on L hO
-    (huU.mono (hOsub.trans inter_subset_left))
-    (hvV.mono (hOsub.trans inter_subset_right)) hxO (le_refl (j : WithTop ℕ∞))
-  have hsum : (∑ k ∈ Finset.range (j + 1), (j.choose k : ℝ) *
-      ‖iteratedFDeriv ℝ k u x‖ * ‖iteratedFDeriv ℝ (j - k) v x‖) ≤ (2 : ℝ) ^ m * A * B := by
+  obtain ⟨O, hC, hO, hxO⟩ := mem_nhds_iff.1 (inter_mem hU hV)
+  exact (JetBounds.norm_iteratedFDeriv_bilinear_le_on L hO
+      (huU.mono (hC.trans inter_subset_left))
+      (hvV.mono (hC.trans inter_subset_right)) hxO (le_refl (j : WithTop ℕ∞))).trans (by
     calc
-      _ ≤ ∑ k ∈ Finset.range (j + 1), (j.choose k : ℝ) * A * B := by
-        apply Finset.sum_le_sum
-        intro k hk
-        have hkj : k ≤ j := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-        exact mul_le_mul (mul_le_mul_of_nonneg_left (hbu k (hkj.trans hj)) (Nat.cast_nonneg _))
-          (hbv (j - k) ((Nat.sub_le _ _).trans hj)) (norm_nonneg _)
-          (mul_nonneg (Nat.cast_nonneg _) hA)
-      _ = (2 : ℝ) ^ j * A * B := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul]
-        have hchoose : (∑ k ∈ Finset.range (j + 1), (j.choose k : ℝ)) = (2 : ℝ) ^ j := by
-          exact_mod_cast Nat.sum_range_choose j
-        rw [hchoose]
-      _ ≤ _ := mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hj) hA) hB
-  exact hle.trans (by
-    calc
-      _ ≤ ‖L‖ * ((2 : ℝ) ^ m * A * B) := mul_le_mul_of_nonneg_left hsum (norm_nonneg L)
+      _ ≤ ‖L‖ * ((2 : ℝ) ^ m * A * B) := mul_le_mul_of_nonneg_left (show (∑ k ∈ Finset.range (j + 1), (j.choose k : ℝ) *
+      ‖iteratedFDeriv ℝ k u x‖ * ‖iteratedFDeriv ℝ (j - k) v x‖) ≤ (2 : ℝ) ^ m * A * B by
+          calc
+            _ ≤ ∑ k ∈ Finset.range (j + 1), (j.choose k : ℝ) * A * B := by
+              apply Finset.sum_le_sum
+              intro k hk
+              exact mul_le_mul (mul_le_mul_of_nonneg_left (hbu k ((Nat.le_of_lt_succ (Finset.mem_range.1 hk) : k ≤ j).trans hj)) (Nat.cast_nonneg _))
+                (hbv (j - k) ((Nat.sub_le _ _).trans hj)) (norm_nonneg _)
+                (mul_nonneg (Nat.cast_nonneg _) hA)
+            _ = (2 : ℝ) ^ j * A * B := by
+              rw [← Finset.sum_mul, ← Finset.sum_mul]
+              rw [(show (∑ k ∈ Finset.range (j + 1), (j.choose k : ℝ)) = (2 : ℝ) ^ j by exact_mod_cast Nat.sum_range_choose j)]
+            _ ≤ _ := mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hj) hA) hB) (norm_nonneg L)
       _ = _ := by ring)
 
 namespace LocalClass
@@ -115,7 +111,7 @@ namespace LocalClass
 variable {s : StripData D} {K : ℕ → I → Set D} {w v : ℕ → I → D → ℝ}
   {α β : ℝ} {f g : ℕ → I → D → E}
 
-theorem of_global {w0 : ℕ → D → ℝ} {f0 : ℕ → D → E}
+theorem of_global {w0} {f0 : ℕ → D → E}
     (hf : MemClass s w0 α f0) :
     LocalClass s K (fun n _ => w0 n) α (fun n _ => f0 n) :=
   ⟨fun n _ x hx => hf.weight_nonneg n x hx,
@@ -137,11 +133,11 @@ theorem congr_germ (hf : LocalClass s K w α f)
 
 theorem congr (hf : LocalClass s K w α f) (he : ∀ n i x, f n i x = g n i x) :
     LocalClass s K w α g :=
-  hf.congr_germ (fun n i _ _ _ => Filter.Eventually.of_forall (he n i))
+  hf.congr_germ (fun n i _ _ _ => Eventually.of_forall (he n i))
 
 /-- Enlarge only the set on which a supported output is estimated.
 The input background need not have any estimate on the added points. -/
-theorem enlarge {C : ℕ → I → Set D} (hf : LocalClass s C w α f)
+theorem enlarge {C} (hf : LocalClass s C w α f)
     (hcover : ∀ n i x, x ∈ s.domain → x ∈ K n i →
       x ∈ C n i ∨ f n i =ᶠ[𝓝 x] fun _ => 0) : LocalClass s K w α f := by
   refine ⟨hf.weight_nonneg, ?_, ?_⟩
@@ -155,7 +151,7 @@ theorem enlarge {C : ℕ → I → Set D} (hf : LocalClass s C w α f)
     rcases hcover n i x hx hi with hC | hz
     · exact hb n i x hx hC j hj
     · rw [PeriodizedWaveBounds.jets_eq_of_germ hz j]
-      simpa only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero] using
+      simpa [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero] using
         majorant_nonneg s (fun n x => w n i x) α hA p n x (hf.weight_nonneg n i x hx)
 
 theorem map (hf : LocalClass s K w α f) (L : E →L[ℝ] F) :
@@ -215,12 +211,12 @@ theorem add (hf : LocalClass s K w α f) (hg : LocalClass s K w α g) :
     _ = _ := by unfold majorant; ring
 
 theorem neg (hf : LocalClass s K w α f) : LocalClass s K w α (fun n i x => -f n i x) := by
-  simpa only [_root_.neg_apply, ContinuousLinearMap.id_apply] using
+  simpa [_root_.neg_apply, id_apply] using
     hf.map (-ContinuousLinearMap.id ℝ E)
 
 theorem sub (hf : LocalClass s K w α f) (hg : LocalClass s K w α g) :
     LocalClass s K w α (fun n i x => f n i x - g n i x) := by
-  simpa only [sub_eq_add_neg] using hf.add hg.neg
+  simpa [sub_eq_add_neg] using hf.add hg.neg
 
 theorem zero (hw : ∀ n i x, x ∈ s.domain → 0 ≤ w n i x) :
     LocalClass s K w α (fun _ _ _ => (0 : E)) := by
@@ -237,11 +233,11 @@ theorem fderiv (hf : LocalClass s K w α f) :
   rw [norm_iteratedFDeriv_fderiv]
   exact hb n i x hx hi (j + 1) (Nat.add_le_add_right hj 1)
 
-theorem directional (hf : LocalClass s K w α f) (e : D) :
+theorem directional (hf : LocalClass s K w α f) e :
     LocalClass s K w α (fun n i x => _root_.fderiv ℝ (f n i) x e) :=
-  hf.fderiv.map (ContinuousLinearMap.apply ℝ E e)
+  hf.fderiv.map (apply ℝ E e)
 
-theorem bilinear {u : ℕ → I → D → F} (hf : LocalClass s K w α f)
+theorem bilinear {u} (hf : LocalClass s K w α f)
     (hu : LocalClass s K v β u) (L : E →L[ℝ] F →L[ℝ] G) :
     LocalClass s K (fun n i x => w n i x * v n i x) (α + β)
       (fun n i x => L (f n i x) (u n i x)) := by
@@ -266,26 +262,21 @@ theorem smul {r : ℕ → I → D → ℝ} (hr : LocalClass s K v β r)
     (hf : LocalClass s K w α f) :
     LocalClass s K (fun n i x => v n i x * w n i x) (β + α)
       (fun n i x => r n i x • f n i x) :=
-  hr.bilinear hf (ContinuousLinearMap.lsmul ℝ ℝ)
+  hr.bilinear hf (lsmul ℝ ℝ)
 
 theorem mul {a b : ℕ → I → D → ℝ} (ha : LocalClass s K w α a)
     (hb : LocalClass s K v β b) :
     LocalClass s K (fun n i x => w n i x * v n i x) (α + β)
       (fun n i x => a n i x * b n i x) := by
-  simpa only [smul_eq_mul] using ha.smul hb
+  simpa [smul_eq_mul] using ha.smul hb
 
-theorem band_smul {r : ℕ → ℝ} (hf : LocalClass s K w α f)
+theorem band_smul {r} (hf : LocalClass s K w α f)
     (hr : BandBound s β r) :
     LocalClass s K w (α + β) (fun n i x => r n • f n i x) := by
-  have hc : UnweightedClass s β (fun n (_ : D) => r n) := by
-    simpa only [smul_eq_mul, mul_one, zero_add] using (unweighted_const s (1 : ℝ)).band_smul hr
-  simpa only [one_mul, add_comm β α] using (LocalClass.of_global hc (K := K)).smul hf
+  simpa [one_mul, add_comm β α] using (of_global (by simpa [smul_eq_mul, mul_one, zero_add] using (unweighted_const s (1 : ℝ)).band_smul hr : UnweightedClass s β (fun n (_ : D) => r n)) (K := K)).smul hf
 
-theorem band_const {r : ℕ → ℝ} (hr : BandBound s β r) :
-    LocalUnweighted s K β (fun n _ (_ : D) => r n) := by
-  have hc : UnweightedClass s β (fun n (_ : D) => r n) := by
-    simpa only [smul_eq_mul, mul_one, zero_add] using (unweighted_const s (1 : ℝ)).band_smul hr
-  exact LocalClass.of_global hc
+theorem band_const {r} (hr : BandBound s β r) :
+    LocalUnweighted s K β (fun n _ (_ : D) => r n) := of_global (show UnweightedClass s β (fun n (_ : D) => r n) by simpa [smul_eq_mul, mul_one, zero_add] using (unweighted_const s (1 : ℝ)).band_smul hr)
 
 end LocalClass
 
@@ -296,51 +287,48 @@ variable {s : StripData D} {K : ℕ → I → Set D} {w : ℕ → I → D → �
 theorem unweighted_mul {a b : ℕ → I → D → ℝ} (ha : LocalUnweighted s K α a)
     (hb : LocalUnweighted s K β b) :
     LocalUnweighted s K (α + β) (fun n i x => a n i x * b n i x) := by
-  simpa only [mul_one] using ha.mul hb
+  simpa [mul_one] using ha.mul hb
 
 theorem unweighted_smul {a : ℕ → I → D → ℝ} {f : ℕ → I → D → E}
     (ha : LocalUnweighted s K α a) (hf : LocalClass s K w β f) :
     LocalClass s K w (α + β) (fun n i x => a n i x • f n i x) := by
-  simpa only [one_mul] using ha.smul hf
+  simpa [one_mul] using ha.smul hf
 
-theorem real_mul_complex {a : ℕ → I → D → ℝ} {f : ℕ → I → D → ℂ}
+theorem real_mul_complex {a : ℕ → I → D → ℝ} {f}
     (ha : LocalUnweighted s K α a) (hf : LocalClass s K w β f) :
-    LocalClass s K w (α + β) (fun n i x => (a n i x : ℂ) * f n i x) := by
-  simpa only [Complex.real_smul] using unweighted_smul ha hf
+    LocalClass s K w (α + β) (fun n i x => (a n i x : ℂ) * f n i x) := by grind [Complex.real_smul, unweighted_smul]
 
-theorem complex_mul_real {f : ℕ → I → D → ℂ} {a : ℕ → I → D → ℝ}
+theorem complex_mul_real {f} {a : ℕ → I → D → ℝ}
     (hf : LocalClass s K w α f) (ha : LocalUnweighted s K β a) :
-    LocalClass s K w (α + β) (fun n i x => f n i x * (a n i x : ℂ)) := by
-  simpa only [mul_comm, add_comm] using real_mul_complex ha hf
+    LocalClass s K w (α + β) (fun n i x => f n i x * (a n i x : ℂ)) := by grind [mul_comm, add_comm, real_mul_complex]
 
-theorem constant_complex_mul {f : ℕ → I → D → ℂ} (hf : LocalClass s K w α f) (c : ℂ) :
+theorem constant_complex_mul {f} (hf : LocalClass s K w α f) (c : ℂ) :
     LocalClass s K w α (fun n i x => c * f n i x) := hf.map (c • ContinuousLinearMap.id ℝ ℂ)
 
-theorem constant_real_mul {f : ℕ → I → D → ℝ} (hf : LocalClass s K w α f) (c : ℝ) :
+theorem constant_real_mul {f} (hf : LocalClass s K w α f) (c : ℝ) :
     LocalClass s K w α (fun n i x => c * f n i x) := hf.map (c • ContinuousLinearMap.id ℝ ℝ)
 
 theorem local_const (c : E) : LocalUnweighted s K 0 (fun _ _ _ => c) :=
   LocalClass.of_global (unweighted_const s c)
 
 theorem component_classes {f : ℕ → I → D → ComplexVector}
-    (hf : ∀ j : Fin 3, LocalClass s K w α (fun n i x => f n i x j)) :
+    (hf : ∀ j, LocalClass s K w α (fun n i x => f n i x j)) :
     LocalClass s K w α f := by
-  have h0 := (hf 0).map (LinearWaveBounds.insertComponent 0)
-  have h1 := (hf 1).map (LinearWaveBounds.insertComponent 1)
-  have h2 := (hf 2).map (LinearWaveBounds.insertComponent 2)
-  apply ((h0.add h1).add h2).congr
+  apply ((((hf 0).map (insertComponent 0)).add ((hf 1).map (insertComponent 1))).add ((hf 2).map (insertComponent 2))).congr
   intro n i x
   ext j
-  fin_cases j <;> simp [LinearWaveBounds.insertComponent]
+  fin_cases j <;> simp [insertComponent]
+
+attribute [local simp] angularGenerator
 
 theorem angular_classes {f : ℕ → I → D → ComplexVector}
     (hf : ∀ j, LocalClass s K w α (fun n i x => f n i x j)) :
     ∀ j, LocalClass s K w α (fun n i x => angularGenerator (f n i x) j) := by
   intro j
   fin_cases j
-  · simpa [angularGenerator] using (hf 1).neg
-  · simpa [angularGenerator] using hf 0
-  · simpa [angularGenerator] using (LocalClass.zero (α := α) (E := ℂ) (hf 0).weight_nonneg)
+  · simpa using (hf 1).neg
+  · simpa using hf 0
+  · simpa using (LocalClass.zero (α := α) (E := ℂ) (hf 0).weight_nonneg)
 
 end ElementaryOperations
 
@@ -361,37 +349,32 @@ noncomputable def Dt (d : GraphDirections D) (f : ℕ → I → D → E) : ℕ �
 noncomputable def Dfast (d : GraphDirections D) (f : ℕ → I → D → E) : ℕ → I → D → E :=
   fun n i => along (d.fastField n) (f n i)
 
-theorem Dr_mem (d : GraphDirections D) {f : ℕ → I → D → E} (hf : LocalClass s K w α f)
+theorem Dr_mem d {f : ℕ → I → D → E} (hf : LocalClass s K w α f)
     (hρ : LocalUnweighted s K 0 (fun _ _ => d.radialProfile))
     (hM : BandBound s (-κ) d.radialScale) (hκ : 0 ≤ κ) :
     LocalClass s K w (α - κ) (Dr d f) := by
-  have he := (hf.directional d.radial).mono_exponent (sub_le_self α hκ)
-  have hv := (unweighted_smul hρ (hf.directional d.auxiliary)).band_smul hM
-  have hv' : LocalClass s K w (α - κ) (fun n i x =>
-      d.radialScale n • (d.radialProfile x • fderiv ℝ (f n i) x d.auxiliary)) := by
-    simpa only [zero_add, sub_eq_add_neg] using hv
-  apply (he.add hv').congr
+  apply (((hf.directional d.radial).mono_exponent (sub_le_self α hκ)).add (show LocalClass s K w (α - κ) (fun n i x =>
+      d.radialScale n • (d.radialProfile x • fderiv ℝ (f n i) x d.auxiliary)) by simpa [zero_add, sub_eq_add_neg] using ((unweighted_smul hρ (hf.directional d.auxiliary)).band_smul hM))).congr
   intro n i x
   simp [Dr, GraphDirections.radialField, along]
 
-theorem Dz_mem (d : GraphDirections D) {f : ℕ → I → D → E} (hf : LocalClass s K w α f) :
+theorem Dz_mem d {f : ℕ → I → D → E} (hf : LocalClass s K w α f) :
     LocalClass s K w (α + 1) (Dz d s f) := by
-  have hh := (hf.directional d.axial).band_smul (LinearWaveBounds.band_epsilon s)
   unfold Dz GraphDirections.axialField along
-  simpa only [map_smul] using hh
+  simpa [map_smul] using ((hf.directional d.axial).band_smul (band_epsilon s))
 
-theorem Dt_mem (d : GraphDirections D) {f : ℕ → I → D → E} (hf : LocalClass s K w α f) :
+theorem Dt_mem d {f : ℕ → I → D → E} (hf : LocalClass s K w α f) :
     LocalClass s K w α (Dt d f) := hf.directional d.slow
 
-theorem Dfast_mem (d : GraphDirections D) {f : ℕ → I → D → E} (hf : LocalClass s K w α f)
+theorem Dfast_mem d {f : ℕ → I → D → E} (hf : LocalClass s K w α f)
     (hfast : BandBound s 0 d.fastScale) : LocalClass s K w α (Dfast d f) := by
   unfold Dfast GraphDirections.fastField along
-  simpa only [map_smul, add_zero] using
+  simpa [map_smul, add_zero] using
     (hf.directional d.fast).band_smul hfast
 
-theorem Dr_base_mem (d : GraphDirections D) {f : ℕ → I → D → E} (hf : LocalClass s K w α f)
+theorem Dr_base_mem d {f : ℕ → I → D → E} (hf : LocalClass s K w α f)
     (haux : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-      (fun y => fderiv ℝ (f n i) y d.auxiliary) =ᶠ[𝓝 x] fun _ => 0) :
+      (fderiv ℝ (f n i) · d.auxiliary) =ᶠ[𝓝 x] fun _ => 0) :
     LocalClass s K w α (Dr d f) := by
   apply (hf.directional d.radial).congr_germ
   intro n i x hx hi
@@ -406,8 +389,8 @@ variable {s : StripData D} {K : ℕ → I → Set D}
 
 /-- Only the outer function is bounded on a compact set. The inner jets
 are used at the native support point, never on the whole strip. -/
-theorem compact_comp {f : ℕ → I → D → E} (hf : LocalUnweighted s K 0 f)
-    {g : E → F} {U Cset : Set E} (hU : IsOpen U) (hg : ContDiffOn ℝ ∞ g U)
+theorem compact_comp {f} (hf : LocalUnweighted s K 0 f)
+    {g : E → F} {U Cset} (hU : IsOpen U) (hg : ContDiffOn ℝ ∞ g U)
     (hCset : IsCompact Cset) (hCU : Cset ⊆ U)
     (hmap : ∀ n i x, x ∈ s.domain → x ∈ K n i → f n i x ∈ Cset) :
     LocalUnweighted s K 0 (fun n i x => g (f n i x)) := by
@@ -417,24 +400,13 @@ theorem compact_comp {f : ℕ → I → D → E} (hf : LocalUnweighted s K 0 f)
   obtain ⟨A, hA, p, ha⟩ := hf.bounds m
   obtain ⟨C, hC, hc⟩ := PhaseJetBounds.compact_jet_bound hU hg hCset hCU m
   let B := max 1 A
-  have hB : 1 ≤ B := le_max_left _ _
-  have hAB : A ≤ B := le_max_right _ _
   refine ⟨(m.factorial : ℝ) * C * B ^ m, by positivity, p * m, fun n i x hx hi j hj => ?_⟩
   have hD : 1 ≤ B * s.growth n x ^ p :=
-    one_le_mul_of_one_le_of_one_le hB (one_le_pow₀ (s.one_le_growth n x))
-  have hjet (k : ℕ) (hk : k ≤ m) :
-      ‖iteratedFDeriv ℝ k (f n i) x‖ ≤ B * s.growth n x ^ p := by
-    have hb := ha n i x hx hi k hk
-    simp only [majorant, Real.rpow_zero, mul_one] at hb
-    exact hb.trans (mul_le_mul_of_nonneg_right hAB (pow_nonneg (s.growth_nonneg n x) p))
+    one_le_mul_of_one_le_of_one_le (le_max_left _ _ : 1 ≤ B) (one_le_pow₀ (s.one_le_growth n x))
   obtain ⟨V, hV, hfV⟩ := (hf.smooth n i x hx hi).contDiffOn (finite_le_infty j) (by simp)
-  have hfu : ∀ᶠ y in 𝓝 x, f n i y ∈ U :=
-    (hf.smooth n i x hx hi).continuousAt.eventually (hU.mem_nhds (hCU (hmap n i x hx hi)))
-  obtain ⟨O, hOsub, hO, hxO⟩ := mem_nhds_iff.mp (inter_mem hV hfu)
-  have hfO := hfV.mono (hOsub.trans inter_subset_left)
-  have hmapO : MapsTo (f n i) O U := fun _ hy => (hOsub hy).2
-  have hb := norm_iteratedFDerivWithin_comp_le (hg.of_le (finite_le_infty j)) hfO
-    (le_refl (j : WithTop ℕ∞)) hU.uniqueDiffOn hO.uniqueDiffOn hmapO hxO
+  obtain ⟨O, hB, hO, hxO⟩ := mem_nhds_iff.1 (inter_mem hV ((hf.smooth n i x hx hi).continuousAt.eventually (hU.mem_nhds (hCU (hmap n i x hx hi))) : ∀ᶠ y in 𝓝 x, f n i y ∈ U))
+  have hb := norm_iteratedFDerivWithin_comp_le (hg.of_le (finite_le_infty j)) (hfV.mono (hB.trans inter_subset_left))
+    (le_refl (j : WithTop ℕ∞)) hU.uniqueDiffOn hO.uniqueDiffOn (fun _ hy => (hB hy).2 : MapsTo (f n i) O U) hxO
     (C := C) (D := B * s.growth n x ^ p) (fun k hk => ?_) (fun k hk hkj => ?_)
   · rw [iteratedFDerivWithin_of_isOpen j hO hxO] at hb
     change ‖iteratedFDeriv ℝ j (g ∘ f n i) x‖ ≤ _
@@ -447,29 +419,30 @@ theorem compact_comp {f : ℕ → I → D → E} (hf : LocalUnweighted s K 0 f)
         · exact pow_le_pow_right₀ hD hj
         · positivity
         · positivity
-      _ = _ := by simp only [majorant, Real.rpow_zero, mul_one, mul_pow, ← pow_mul]; ring
+      _ = _ := by simp [majorant, Real.rpow_zero, mul_one, mul_pow, ← pow_mul]; ring
   · rw [iteratedFDerivWithin_of_isOpen k hU (hCU (hmap n i x hx hi))]
     exact hc k (hk.trans hj) (f n i x) (hmap n i x hx hi)
   · rw [iteratedFDerivWithin_of_isOpen k hO hxO]
-    exact (hjet k (hkj.trans hj)).trans (by simpa using pow_le_pow_right₀ hD hk)
+    exact ((fun k (hk : k ≤ m) ↦ show ‖iteratedFDeriv ℝ k (f n i) x‖ ≤ B * s.growth n x ^ p by
+        have hb := ha n i x hx hi k hk
+        simp [majorant, Real.rpow_zero, mul_one] at hb
+        exact hb.trans (mul_le_mul_of_nonneg_right (le_max_right _ _ : A ≤ B) (pow_nonneg (s.growth_nonneg n x) p))) k (hkj.trans hj)).trans (by simpa using pow_le_pow_right₀ hD hk)
 
-theorem inv {f : ℕ → I → D → ℝ} (hf : LocalUnweighted s K 0 f)
+theorem inv {f} (hf : LocalUnweighted s K 0 f)
     {b M : ℝ} (hb : 0 < b)
     (hlower : ∀ n i x, x ∈ s.domain → x ∈ K n i → b ≤ |f n i x|)
     (hupper : ∀ n i x, x ∈ s.domain → x ∈ K n i → |f n i x| ≤ M) :
     LocalUnweighted s K 0 (fun n i x => (f n i x)⁻¹) := by
   let Cset : Set ℝ := Metric.closedBall 0 M ∩ {r | b ≤ |r|}
-  have hCset : IsCompact Cset := (isCompact_closedBall 0 M).inter_right
-    (isClosed_le continuous_const continuous_abs)
-  have hCU : Cset ⊆ {r : ℝ | r ≠ 0} := by
-    intro r hr he
-    have h : b ≤ |r| := hr.2
-    simp only [he, abs_zero] at h
-    linarith
   apply hf.compact_comp isClosed_singleton.isOpen_compl
-    (contDiffOn_id.inv (fun _ h => h)) hCset hCU
+    (contDiffOn_id.inv (fun _ h => h)) ((isCompact_closedBall 0 M).inter_right
+        (isClosed_le continuous_const continuous_abs) : IsCompact Cset) (show Cset ⊆ {r | r ≠ 0} by
+        intro r hr he
+        have h : b ≤ |r| := hr.2
+        simp [he, abs_zero] at h
+        linarith)
   intro n i x hx hi
-  exact ⟨by simpa only [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] using hupper n i x hx hi,
+  exact ⟨by simpa [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] using hupper n i x hx hi,
     hlower n i x hx hi⟩
 
 end LocalClass
@@ -519,7 +492,7 @@ noncomputable def remainder (a : WaveFamily D I) (s : StripData D) (d : GraphDir
 
 noncomputable def principalVelocity (a : WaveFamily D I) (s : StripData D) (d : GraphDirections D)
     (f : ℕ → I → D → ComplexVector) : ℕ → I → D → ComplexVector :=
-  fun n i => (a.coefficients i).principalVelocity s d (fun n => f n i) n
+  fun n i => (a.coefficients i).principalVelocity s d (f · i) n
 
 noncomputable def curlCorrection (a : WaveFamily D I) (s : StripData D) (d : GraphDirections D) :
     ℕ → I → D → ComplexVector := fun n i => (a.coefficients i).curlCorrection s d n
@@ -540,8 +513,8 @@ noncomputable def retainedGood (a : WaveFamily D I) (s : StripData D) (d : Graph
 /-- Outside the complete input support, all the derived coefficients
 vanish as germs, even if the background has no estimates there. -/
 theorem outputs_zero_germs {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (a : WaveFamily D I) (s : StripData D) (d : GraphDirections D)
-    {n : ℕ} {i : I} {x : D}
+    (a : WaveFamily D I) s d
+    {n} {i} {x}
     (ha : a.amplitude n i =ᶠ[𝓝 x] fun _ => 0)
     (hp : a.pressure n i =ᶠ[𝓝 x] fun _ => 0) :
     (a.curlCorrection s d n i =ᶠ[𝓝 x] fun _ => 0) ∧
@@ -551,29 +524,27 @@ theorem outputs_zero_germs {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
     have hh := PeriodizedWaveBounds.curlCorrection_germ ha
       (a.frequency n i) (a.radius n i) (a.phase n i)
       (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-    simp only [PeriodizedWaveBounds.coefficient_zero, PeriodizedWaveBounds.curlRemainder_zero] at hh
+    simp [PeriodizedWaveBounds.coefficient_zero, PeriodizedWaveBounds.curlRemainder_zero] at hh
     exact hh
-  have hcor : (a.addAmplitude (a.curlCorrection s d)).amplitude n i =ᶠ[𝓝 x] fun _ => 0 := by
+  have hA : (a.addAmplitude (a.curlCorrection s d)).amplitude n i =ᶠ[𝓝 x] fun _ => 0 := by
     filter_upwards [ha, hc] with y hay hcy
-    simp only [addAmplitude, hay, hcy, add_zero]
-  have hpr : a.principalVelocity s d (a.curlCorrection s d) n i =ᶠ[𝓝 x] fun _ => 0 := by
-    have hh := PeriodizedWaveBounds.principal_germ hc
-      (Filter.EventuallyEq.refl (𝓝 x) (fun _ : D => (0 : ℂ)))
-      (s.epsilon n) (a.frequency n i) (a.radius n i) (a.frequencyBase n i)
-      (a.axialBase n i) (a.phase n i) (d.radialField n) (fun _ => d.angular)
-      (d.axialField s n) (d.fastField n)
-    simp only [PeriodizedWaveBounds.principal_zero] at hh
-    exact hh
-  have hr : (a.addAmplitude (a.curlCorrection s d)).remainder s d n i =ᶠ[𝓝 x] fun _ => 0 := by
-    have hh := PeriodizedWaveBounds.remainder_germ hcor hp
-      (s.epsilon n) (a.frequency n i) (a.radius n i) (a.radialBase n i)
-      (a.frequencyBase n i) (a.axialBase n i) (a.phase n i) (d.radialField n)
-      (fun _ => d.angular) (d.axialField s n) (d.fastField n) (fun _ => d.slow)
-    simp only [PeriodizedWaveBounds.remainder_zero] at hh
-    exact hh
-  refine ⟨hc, hcor, ?_⟩
-  filter_upwards [hpr, hr] with y hpy hry
-  simp only [retainedGood, hpy, hry, add_zero]
+    simp [addAmplitude, hay, hcy, add_zero]
+  refine ⟨hc, hA, ?_⟩
+  filter_upwards [(show a.principalVelocity s d (a.curlCorrection s d) n i =ᶠ[𝓝 x] fun _ => 0 by
+      have hh := PeriodizedWaveBounds.principal_germ hc
+        (EventuallyEq.refl (𝓝 x) (fun _ => (0 : ℂ)))
+        (s.epsilon n) (a.frequency n i) (a.radius n i) (a.frequencyBase n i)
+        (a.axialBase n i) (a.phase n i) (d.radialField n) (fun _ => d.angular)
+        (d.axialField s n) (d.fastField n)
+      simp [PeriodizedWaveBounds.principal_zero] at hh
+      exact hh), (show (a.addAmplitude (a.curlCorrection s d)).remainder s d n i =ᶠ[𝓝 x] fun _ => 0 by
+      have hh := PeriodizedWaveBounds.remainder_germ hA hp
+        (s.epsilon n) (a.frequency n i) (a.radius n i) (a.radialBase n i)
+        (a.frequencyBase n i) (a.axialBase n i) (a.phase n i) (d.radialField n)
+        (fun _ => d.angular) (d.axialField s n) (d.fastField n) (fun _ => d.slow)
+      simp [PeriodizedWaveBounds.remainder_zero] at hh
+      exact hh)] with y hpy hry
+  simp [retainedGood, hpy, hry, add_zero]
 
 end WaveFamily
 
@@ -593,170 +564,136 @@ structure InputBounds (s : StripData D) (K : ℕ → I → Set D)
   frequency_base : LocalUnweighted s K 0 a.frequencyBase
   axial_base : LocalUnweighted s K 0 a.axialBase
   radial_base_aux : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-    (fun y => fderiv ℝ (a.radialBase n i) y d.auxiliary) =ᶠ[𝓝 x] fun _ => 0
+    (fderiv ℝ (a.radialBase n i) · d.auxiliary) =ᶠ[𝓝 x] fun _ => 0
   frequency_base_aux : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-    (fun y => fderiv ℝ (a.frequencyBase n i) y d.auxiliary) =ᶠ[𝓝 x] fun _ => 0
+    (fderiv ℝ (a.frequencyBase n i) · d.auxiliary) =ᶠ[𝓝 x] fun _ => 0
   axial_base_aux : ∀ n i x, x ∈ s.domain → x ∈ K n i →
-    (fun y => fderiv ℝ (a.axialBase n i) y d.auxiliary) =ᶠ[𝓝 x] fun _ => 0
+    (fderiv ℝ (a.axialBase n i) · d.auxiliary) =ᶠ[𝓝 x] fun _ => 0
   normal : LocalUnweighted s K 0 (a.normal s d)
   defect : LocalUnweighted s K 1 (a.defect s d)
   amplitude : ∀ j, LocalWave s K P α (fun n i x => a.amplitude n i x j)
   pressure : LocalWave s K P (α + 1 / 2) a.pressure
 
-theorem frequency_mul {s : StripData D} {K : ℕ → I → Set D} {w : ℕ → I → D → ℝ}
-    {α : ℝ} {f : ℕ → I → D → ℂ} {freq : ℕ → I → ℝ}
+theorem frequency_mul {s} {K} {w}
+    {α} {f : ℕ → I → D → ℂ} {freq : ℕ → I → ℝ}
     (hf : LocalClass s K w α f)
     (hk : LocalUnweighted s K (-(1 / 2 : ℝ)) (fun n i _ => freq n i)) :
     LocalClass s K w (α - 1 / 2) (fun n i x => phaseFactor (freq n i) * f n i x) := by
-  have hh := constant_complex_mul (real_mul_complex hk hf) Complex.I
-  simpa only [phaseFactor, mul_assoc, mul_left_comm, sub_eq_add_neg, add_comm α] using hh
+  simpa [phaseFactor, mul_assoc, mul_left_comm, sub_eq_add_neg, add_comm α] using (constant_complex_mul (real_mul_complex hk hf) Complex.I)
 
 namespace InputBounds
 
 variable {s : StripData D} {K : ℕ → I → Set D} {P : ℕ → I → D → ℝ} {α κ : ℝ}
   {d : GraphDirections D} {a : WaveFamily D I}
 
-theorem normal_component (h : InputBounds s K P α κ d a) (j : Fin 3) :
+theorem normal_component (h : InputBounds s K P α κ d a) j :
     LocalUnweighted s K 0 (fun n i x => a.normal s d n i x j) :=
   h.normal.map (EuclideanSpace.proj j)
 
 theorem inverse_radius_sq (h : InputBounds s K P α κ d a) :
     LocalUnweighted s K 0 (fun n i x => ((a.radius n i x) ^ 2)⁻¹) := by
-  simpa only [zero_add, pow_two, mul_inv_rev] using unweighted_mul h.inverse_radius h.inverse_radius
+  simpa [zero_add, pow_two, mul_inv_rev] using unweighted_mul h.inverse_radius h.inverse_radius
 
-theorem base_components (h : InputBounds s K P α κ d a) (j : Fin 3) :
+section
+
+attribute [local simp] LinearWaveResidual.base
+
+theorem base_components (h : InputBounds s K P α κ d a) j :
     LocalUnweighted s K 0 (fun n i x =>
       LinearWaveResidual.base (a.radius n i) (a.radialBase n i)
         (a.frequencyBase n i) (a.axialBase n i) x j) := by
   fin_cases j
-  · simpa [LinearWaveResidual.base] using h.radial_base.mono_exponent (by norm_num : (0 : ℝ) ≤ 1)
-  · simpa [LinearWaveResidual.base] using unweighted_mul h.radius h.frequency_base
-  · simpa [LinearWaveResidual.base] using h.axial_base
+  · simp [h.radial_base.mono_exponent]
+  · simpa using unweighted_mul h.radius h.frequency_base
+  · simpa using h.axial_base
 
-theorem slowTransport_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
+end
+
+theorem slowTransport_mem (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x =>
       LinearWaveResidual.slowTransport (s.epsilon n) (a.radialBase n i) (a.axialBase n i)
         (fun _ => d.slow) (d.radialField n) (d.axialField s n) (a.amplitude n i) x j) := by
-  have ht := ((Dt_mem d (h.amplitude j)).band_smul (LinearWaveBounds.band_epsilon s)).neg
-  have hr := real_mul_complex h.radial_base
-    (Dr_mem d (h.amplitude j) h.radial_profile h.radial_scale h.loss_nonneg)
-  have hz := real_mul_complex h.axial_base (Dz_mem d (h.amplitude j))
-  have ht' := ht.mono_exponent (show α + 1 / 2 - 3 * κ ≤ α + 1 by linarith [h.loss_nonneg])
-  have hr' := hr.mono_exponent (show α + 1 / 2 - 3 * κ ≤ 1 + (α - κ) by linarith [h.loss_nonneg])
-  have hz' := hz.mono_exponent (show α + 1 / 2 - 3 * κ ≤ 0 + (α + 1) by linarith [h.loss_nonneg])
-  simpa only [LinearWaveResidual.slowTransport, Dt, Dr, Dz, Complex.real_smul, neg_mul]
-    using (ht'.add hr').add hz'
+  simpa [LinearWaveResidual.slowTransport, Dt, Dr, Dz, Complex.real_smul, neg_mul]
+    using (((((Dt_mem d (h.amplitude j)).band_smul (band_epsilon s)).neg).mono_exponent (show α + 1 / 2 - 3 * κ ≤ α + 1 by linarith [h.loss_nonneg])).add ((real_mul_complex h.radial_base
+        (Dr_mem d (h.amplitude j) h.radial_profile h.radial_scale h.loss_nonneg)).mono_exponent (show α + 1 / 2 - 3 * κ ≤ 1 + (α - κ) by linarith [h.loss_nonneg]))).add ((real_mul_complex h.axial_base (Dz_mem d (h.amplitude j))).mono_exponent (show α + 1 / 2 - 3 * κ ≤ 0 + (α + 1) by linarith [h.loss_nonneg]))
 
-theorem phaseDefect_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
+theorem phaseDefect_mem (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x =>
       phaseFactor (a.frequency n i) * Complex.ofReal (a.defect s d n i x) * a.amplitude n i x j) := by
-  have hh := frequency_mul (real_mul_complex h.defect (h.amplitude j)) h.frequency_scale
-  have hh' := hh.mono_exponent
-    (show α + 1 / 2 - 3 * κ ≤ (1 + α) - 1 / 2 by linarith [h.loss_nonneg])
-  simpa only [mul_assoc] using hh'
+  simpa [mul_assoc] using ((frequency_mul (real_mul_complex h.defect (h.amplitude j)) h.frequency_scale).mono_exponent
+      (show α + 1 / 2 - 3 * κ ≤ (1 + α) - 1 / 2 by linarith [h.loss_nonneg]))
 
-theorem baseDerivativeRemainder_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
+attribute [local simp] LinearWaveResidual.baseDerivativeRemainder
+
+theorem baseDerivativeRemainder_mem (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x =>
       LinearWaveResidual.baseDerivativeRemainder (a.radius n i) (a.radialBase n i)
         (a.frequencyBase n i) (a.axialBase n i) (d.radialField n) (d.axialField s n)
         (a.amplitude n i) x j) := by
-  have hbr := Dr_base_mem d h.radial_base h.radial_base_aux
-  have h0 := (complex_mul_real (h.amplitude 0) hbr).mono_exponent
-    (show α + 1 / 2 - 3 * κ ≤ α + 1 by linarith [h.loss_nonneg])
-  have hbinv := unweighted_mul h.radial_base h.inverse_radius
-  have h1 := (real_mul_complex hbinv (h.amplitude 1)).mono_exponent
-    (show α + 1 / 2 - 3 * κ ≤ (1 + 0) + α by linarith [h.loss_nonneg])
   have hz (k : Fin 3) := (complex_mul_real (h.amplitude 2) (Dz_mem d (h.base_components k))).mono_exponent
     (show α + 1 / 2 - 3 * κ ≤ α + (0 + 1) by linarith [h.loss_nonneg])
   fin_cases j
-  · simpa [LinearWaveResidual.baseDerivativeRemainder, Dr, Dz] using h0.add (hz 0)
-  · simpa [LinearWaveResidual.baseDerivativeRemainder, Dz, div_eq_mul_inv] using h1.add (hz 1)
-  · simpa [LinearWaveResidual.baseDerivativeRemainder, Dz] using hz 2
+  · simpa [Dr, Dz] using ((complex_mul_real (h.amplitude 0) (Dr_base_mem d h.radial_base h.radial_base_aux)).mono_exponent
+      (show α + 1 / 2 - 3 * κ ≤ α + 1 by linarith [h.loss_nonneg])).add (hz 0)
+  · simpa [Dz, div_eq_mul_inv] using ((real_mul_complex (unweighted_mul h.radial_base h.inverse_radius) (h.amplitude 1)).mono_exponent
+      (show α + 1 / 2 - 3 * κ ≤ (1 + 0) + α by linarith [h.loss_nonneg])).add (hz 1)
+  · simp_all [Dz]
 
-theorem pressureGradient_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
+attribute [local simp] LinearWaveResidual.strippedPressureGradient
+
+theorem pressureGradient_mem (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x =>
       LinearWaveResidual.strippedPressureGradient (d.radialField n) (d.axialField s n)
         (a.pressure n i) x j) := by
   fin_cases j
   · have hh := (Dr_mem d h.pressure h.radial_profile h.radial_scale h.loss_nonneg).mono_exponent
       (show α + 1 / 2 - 3 * κ ≤ (α + 1 / 2) - κ by linarith [h.loss_nonneg])
-    simp [LinearWaveResidual.strippedPressureGradient] at hh ⊢
+    simp at hh ⊢
     exact hh
-  · simpa [LinearWaveResidual.strippedPressureGradient] using
+  · simpa using
       (LocalClass.zero (α := α + 1 / 2 - 3 * κ) (E := ℂ) (h.amplitude 0).weight_nonneg)
   · have hh := (Dz_mem d h.pressure).mono_exponent
       (show α + 1 / 2 - 3 * κ ≤ (α + 1 / 2) + 1 by linarith [h.loss_nonneg])
-    simp [LinearWaveResidual.strippedPressureGradient] at hh ⊢
+    simp at hh ⊢
     exact hh
 
-theorem viscousRemainder_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
+theorem viscousRemainder_mem (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α - 1 / 2 - 3 * κ) (fun n i x =>
       LinearWaveResidual.viscousRemainder (a.radius n i) (d.radialField n) (fun _ => d.angular)
         (d.axialField s n) (a.frequency n i) (a.phase n i) (a.amplitude n i) x j) := by
   have hAi := h.amplitude j
   have hDr := Dr_mem d hAi h.radial_profile h.radial_scale h.loss_nonneg
-  have hDrr := Dr_mem d hDr h.radial_profile h.radial_scale h.loss_nonneg
   have hDz := Dz_mem d hAi
-  have hDzz := Dz_mem d hDz
-  have hri := real_mul_complex h.inverse_radius hDr
   have hJ := angular_classes h.amplitude
-  have hJJ := angular_classes hJ
-  have hjj := real_mul_complex h.inverse_radius_sq (hJJ j)
-  have hcrossr := real_mul_complex (h.normal_component 0) hDr
-  have hcrossz := real_mul_complex (h.normal_component 2) hDz
-  have hcrossr' : LocalWave s K P (α - κ) (fun n i x =>
-      Complex.ofReal (a.normal s d n i x 0) * Dr d (fun n i x => a.amplitude n i x j) n i x) := by
-    simpa only [zero_add] using hcrossr
-  have hcrossz' := hcrossz.mono_exponent
-    (show α - κ ≤ 0 + (α + 1) by linarith [h.loss_nonneg])
-  have hcross := constant_complex_mul
-    (frequency_mul (hcrossr'.add hcrossz') h.frequency_scale) 2
-  have hNr := Dr_mem d (h.normal_component 0) h.radial_profile h.radial_scale h.loss_nonneg
-  have hNi := unweighted_mul (h.normal_component 0) h.inverse_radius
-  have hNz := Dz_mem d (h.normal_component 2)
-  have hNr' : LocalUnweighted s K (-κ) (Dr d (fun n i x => a.normal s d n i x 0)) := by
-    simpa only [zero_sub] using hNr
-  have hNi' := hNi.mono_exponent (show -κ ≤ 0 + 0 by linarith [h.loss_nonneg])
-  have hNz' := hNz.mono_exponent (show -κ ≤ 0 + 1 by linarith [h.loss_nonneg])
-  have hdiv := frequency_mul (real_mul_complex ((hNr'.add hNi').add hNz') hAi) h.frequency_scale
-  have htheta := constant_complex_mul
-    (frequency_mul (real_mul_complex (unweighted_mul (h.normal_component 1) h.inverse_radius) (hJ j))
-      h.frequency_scale) 2
-  have hDrr' := hDrr.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ (α - κ) - κ by linarith [h.loss_nonneg])
-  have hri' := hri.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ 0 + (α - κ) by linarith [h.loss_nonneg])
-  have hDzz' := hDzz.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ (α + 1) + 1 by linarith [h.loss_nonneg])
-  have hjj' := hjj.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ 0 + α by linarith [h.loss_nonneg])
-  have hcross' := hcross.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ (α - κ) - 1 / 2 by linarith [h.loss_nonneg])
-  have hdiv' := hdiv.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ (-κ + α) - 1 / 2 by linarith [h.loss_nonneg])
-  have htheta' := htheta.mono_exponent
-    (show α - 1 / 2 - 3 * κ ≤ ((0 + 0) + α) - 1 / 2 by linarith [h.loss_nonneg])
-  have hh := (((((hDrr'.add hri').add hDzz').add hjj').add hcross').add hdiv').add htheta'
-  simpa only [LinearWaveResidual.viscousRemainder, Dr, Dz, WaveFamily.normal,
+  simpa [LinearWaveResidual.viscousRemainder, Dr, Dz, WaveFamily.normal,
     WaveFamily.coefficients, WaveCoefficients.normal, Complex.real_smul,
-    div_eq_mul_inv, Complex.ofReal_inv, mul_assoc] using hh
+    div_eq_mul_inv, Complex.ofReal_inv, mul_assoc] using ((((((((Dr_mem d hDr h.radial_profile h.radial_scale h.loss_nonneg).mono_exponent
+        (show α - 1 / 2 - 3 * κ ≤ (α - κ) - κ by linarith [h.loss_nonneg])).add ((real_mul_complex h.inverse_radius hDr).mono_exponent
+        (show α - 1 / 2 - 3 * κ ≤ 0 + (α - κ) by linarith [h.loss_nonneg]))).add ((Dz_mem d hDz).mono_exponent
+        (show α - 1 / 2 - 3 * κ ≤ (α + 1) + 1 by linarith [h.loss_nonneg]))).add ((real_mul_complex h.inverse_radius_sq ((angular_classes hJ) j)).mono_exponent
+        (show α - 1 / 2 - 3 * κ ≤ 0 + α by linarith [h.loss_nonneg]))).add ((constant_complex_mul
+            (frequency_mul ((show LocalWave s K P (α - κ) (fun n i x =>
+              Complex.ofReal (a.normal s d n i x 0) * Dr d (fun n i x => a.amplitude n i x j) n i x) by simpa [zero_add] using (real_mul_complex (h.normal_component 0) hDr)).add ((real_mul_complex (h.normal_component 2) hDz).mono_exponent
+                (show α - κ ≤ 0 + (α + 1) by linarith [h.loss_nonneg]))) h.frequency_scale) 2).mono_exponent
+        (show α - 1 / 2 - 3 * κ ≤ (α - κ) - 1 / 2 by linarith [h.loss_nonneg]))).add ((frequency_mul (real_mul_complex (((show LocalUnweighted s K (-κ) (Dr d (fun n i x => a.normal s d n i x 0)) by simpa [zero_sub] using (Dr_mem d (h.normal_component 0) h.radial_profile h.radial_scale h.loss_nonneg)).add ((unweighted_mul (h.normal_component 0) h.inverse_radius).mono_exponent (show -κ ≤ 0 + 0 by linarith [h.loss_nonneg]))).add ((Dz_mem d (h.normal_component 2)).mono_exponent (show -κ ≤ 0 + 1 by linarith [h.loss_nonneg]))) hAi) h.frequency_scale).mono_exponent
+        (show α - 1 / 2 - 3 * κ ≤ (-κ + α) - 1 / 2 by linarith [h.loss_nonneg]))).add ((constant_complex_mul
+              (frequency_mul (real_mul_complex (unweighted_mul (h.normal_component 1) h.inverse_radius) (hJ j))
+                h.frequency_scale) 2).mono_exponent
+            (show α - 1 / 2 - 3 * κ ≤ ((0 + 0) + α) - 1 / 2 by linarith [h.loss_nonneg])))
 
-theorem viscousPart_mem (h : InputBounds s K P α κ d a) (j : Fin 3) :
+theorem viscousPart_mem (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x => (s.epsilon n : ℂ) *
       LinearWaveResidual.viscousRemainder (a.radius n i) (d.radialField n) (fun _ => d.angular)
         (d.axialField s n) (a.frequency n i) (a.phase n i) (a.amplitude n i) x j) := by
-  have hh := (h.viscousRemainder_mem j).band_smul (LinearWaveBounds.band_epsilon s)
-  have he : (α - 1 / 2 - 3 * κ) + 1 = α + 1 / 2 - 3 * κ := by ring
-  simpa only [he, Complex.real_smul] using hh
+  simpa only [(show (α - 1 / 2 - 3 * κ) + 1 = α + 1 / 2 - 3 * κ by ring), Complex.real_smul] using ((h.viscousRemainder_mem j).band_smul (band_epsilon s))
 
 /-- Every actual term of the linear-wave remainder retains its stated
 power, with constants uniform before every extra label and copy. -/
-theorem remainder_components (h : InputBounds s K P α κ d a) (j : Fin 3) :
+theorem remainder_components (h : InputBounds s K P α κ d a) j :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (fun n i x => a.remainder s d n i x j) := by
-  have hh := ((((h.slowTransport_mem j).add (h.phaseDefect_mem j)).add
-    (h.baseDerivativeRemainder_mem j)).add (h.pressureGradient_mem j)).sub (h.viscousPart_mem j)
-  simpa only [WaveFamily.remainder, WaveFamily.defect, WaveFamily.coefficients,
-    WaveCoefficients.remainder, WaveCoefficients.defect, LinearWaveResidual.remainder] using hh
+  simpa [WaveFamily.remainder, WaveFamily.defect, WaveFamily.coefficients,
+    WaveCoefficients.remainder, WaveCoefficients.defect, LinearWaveResidual.remainder] using (((((h.slowTransport_mem j).add (h.phaseDefect_mem j)).add
+        (h.baseDerivativeRemainder_mem j)).add (h.pressureGradient_mem j)).sub (h.viscousPart_mem j))
 
 theorem remainder_class (h : InputBounds s K P α κ d a) :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (a.remainder s d) :=
@@ -767,98 +704,87 @@ theorem normal_norm_sq (h : InputBounds s K P α κ d a) :
   have hh := h.normal.bilinear h.normal (innerSL ℝ)
   change LocalClass s K (fun _ _ _ => 1 * 1) (0 + 0)
     (fun n i x => ⟪a.normal s d n i x, a.normal s d n i x⟫_ℝ) at hh
-  simpa only [mul_one, zero_add, real_inner_self_eq_norm_sq] using hh
+  simpa [mul_one, zero_add, real_inner_self_eq_norm_sq] using hh
 
-theorem shear_mem (h : InputBounds s K P α κ d a) {β : ℝ}
+attribute [local simp] LinearWaveResidual.shear
+
+theorem shear_mem (h : InputBounds s K P α κ d a) {β}
     {f : ℕ → I → D → ComplexVector}
-    (hf : ∀ j, LocalWave s K P β (fun n i x => f n i x j)) (j : Fin 3) :
+    (hf : ∀ j, LocalWave s K P β (fun n i x => f n i x j)) j :
     LocalWave s K P β (fun n i x =>
       LinearWaveResidual.shear (a.radius n i) (a.frequencyBase n i) (a.axialBase n i)
         (d.radialField n) (f n i) x j) := by
-  have hFr := Dr_base_mem d h.frequency_base h.frequency_base_aux
-  have hGr := Dr_base_mem d h.axial_base h.axial_base_aux
-  have htheta : LocalUnweighted s K 0 (fun n i x =>
-      2 * a.frequencyBase n i x + a.radius n i x * Dr d a.frequencyBase n i x) := by
-    have hprod : LocalUnweighted s K 0 (fun n i x => a.radius n i x * Dr d a.frequencyBase n i x) := by
-      simpa only [zero_add] using unweighted_mul h.radius hFr
-    exact (constant_real_mul h.frequency_base 2).add hprod
   fin_cases j
-  · simpa [LinearWaveResidual.shear, mul_assoc] using
+  · simpa [mul_assoc] using
       constant_complex_mul (real_mul_complex h.frequency_base (hf 1)) (-2)
-  · have hh := real_mul_complex htheta (hf 0)
-    simp only [LinearWaveResidual.shear,
+  · have hh := real_mul_complex (show LocalUnweighted s K 0 (fun n i x =>
+      2 * a.frequencyBase n i x + a.radius n i x * Dr d a.frequencyBase n i x) by
+      exact (constant_real_mul h.frequency_base 2).add (show LocalUnweighted s K 0 (fun n i x => a.radius n i x * Dr d a.frequencyBase n i x) by simpa [zero_add] using unweighted_mul h.radius (Dr_base_mem d h.frequency_base h.frequency_base_aux))) (hf 0)
+    simp [LinearWaveResidual.shear,
       Dr, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat, zero_add] at hh ⊢
     exact hh
-  · simpa [LinearWaveResidual.shear, Dr] using real_mul_complex hGr (hf 0)
+  · simpa [Dr] using real_mul_complex (Dr_base_mem d h.axial_base h.axial_base_aux) (hf 0)
 
-theorem principalVelocity_components (h : InputBounds s K P α κ d a) {β : ℝ}
-    {f : ℕ → I → D → ComplexVector}
-    (hf : ∀ j, LocalWave s K P β (fun n i x => f n i x j)) (j : Fin 3) :
+theorem principalVelocity_components (h : InputBounds s K P α κ d a) {β}
+    {f}
+    (hf : ∀ j, LocalWave s K P β (fun n i x => f n i x j)) j :
     LocalWave s K P β (fun n i x => a.principalVelocity s d f n i x j) := by
-  have hfast := Dfast_mem d (hf j) h.fast_scale
-  have hK := h.shear_mem hf j
-  have hn : LocalWave s K P β (fun n i x => (‖a.normal s d n i x‖ ^ 2 : ℝ) • f n i x j) := by
-    simpa only [zero_add] using unweighted_smul h.normal_norm_sq (hf j)
-  have hd := (unweighted_smul h.frequency_scale (unweighted_smul h.frequency_scale hn)).band_smul
-    (LinearWaveBounds.band_epsilon s)
-  have he : ((-(1 / 2 : ℝ)) + (-(1 / 2 : ℝ) + β)) + 1 = β := by ring
-  rw [he] at hd
-  have hds : LocalWave s K P β (fun n i x =>
-      Complex.ofReal (s.epsilon n * (a.frequency n i) ^ 2 * ‖a.normal s d n i x‖ ^ 2) * f n i x j) := by
-    simpa only [smul_smul, Complex.real_smul, Complex.ofReal_mul, pow_two, mul_assoc] using hd
-  simpa only [WaveFamily.principalVelocity, WaveFamily.coefficients, WaveCoefficients.principalVelocity,
+  have hd := (unweighted_smul h.frequency_scale (unweighted_smul h.frequency_scale (show LocalWave s K P β (fun n i x => (‖a.normal s d n i x‖ ^ 2 : ℝ) • f n i x j) by simpa [zero_add] using unweighted_smul h.normal_norm_sq (hf j)))).band_smul
+    (band_epsilon s)
+  rw [(show ((-(1 / 2 : ℝ)) + (-(1 / 2 : ℝ) + β)) + 1 = β by ring)] at hd
+  simpa [WaveFamily.principalVelocity, WaveFamily.coefficients, WaveCoefficients.principalVelocity,
     LinearWaveResidual.principal, Dfast, WaveFamily.normal, WaveCoefficients.normal, mul_zero, add_zero]
-    using (hfast.add hK).add hds
+    using ((Dfast_mem d (hf j) h.fast_scale).add (h.shear_mem hf j)).add (show LocalWave s K P β (fun n i x =>
+      Complex.ofReal (s.epsilon n * (a.frequency n i) ^ 2 * ‖a.normal s d n i x‖ ^ 2) * f n i x j) by simpa [smul_smul, Complex.real_smul, Complex.ofReal_mul, pow_two, mul_assoc] using hd)
 
-theorem principalVelocity_class (h : InputBounds s K P α κ d a) {β : ℝ}
-    {f : ℕ → I → D → ComplexVector}
+theorem principalVelocity_class (h : InputBounds s K P α κ d a) {β}
+    {f}
     (hf : ∀ j, LocalWave s K P β (fun n i x => f n i x j)) :
     LocalWave s K P β (a.principalVelocity s d f) :=
   component_classes (h.principalVelocity_components hf)
 
 theorem add_curl_amplitude (h : InputBounds s K P α κ d a) (hκ : κ ≤ 1 / 2)
-    {f : ℕ → I → D → ComplexVector}
+    {f}
     (hf : ∀ j, LocalWave s K P (α + 1 / 2 - κ) (fun n i x => f n i x j)) :
     InputBounds s K P α κ d (a.addAmplitude f) :=
   { h with amplitude := fun j => (h.amplitude j).add ((hf j).mono_exponent (by linarith)) }
 
-theorem with_cutoff (h : InputBounds s K P α κ d a) {ψ : ℕ → I → D → ℝ}
+theorem with_cutoff (h : InputBounds s K P α κ d a) {ψ}
     (hψ : LocalUnweighted s K 0 ψ) : InputBounds s K P α κ d (a.withCutoff ψ) := by
   refine { h with amplitude := ?_, pressure := ?_ }
   · intro j
-    simpa only [WaveFamily.withCutoff, Pi.smul_apply, zero_add] using
+    simpa [WaveFamily.withCutoff, Pi.smul_apply, zero_add] using
       unweighted_smul hψ (h.amplitude j)
-  · simpa only [WaveFamily.withCutoff, zero_add] using real_mul_complex hψ h.pressure
+  · simpa [WaveFamily.withCutoff, zero_add] using real_mul_complex hψ h.pressure
 
-theorem normalInverse_class (h : InputBounds s K P α κ d a) {b M : ℝ} (hb : 0 < b)
+theorem normalInverse_class (h : InputBounds s K P α κ d a) {b M} (hb : 0 < b)
     (hlower : ∀ n i x, x ∈ s.domain → x ∈ K n i → b ≤ ‖a.normal s d n i x‖)
     (hupper : ∀ n i x, x ∈ s.domain → x ∈ K n i → ‖a.normal s d n i x‖ ≤ M) :
     LocalUnweighted s K 0 (fun n i x => (‖a.normal s d n i x‖ ^ 2)⁻¹) := by
   apply h.normal_norm_sq.inv (b := b ^ 2) (M := M ^ 2) (by positivity)
   · intro n i x hx hi
     rw [abs_of_nonneg (sq_nonneg _)]
-    exact (sq_le_sq₀ hb.le (norm_nonneg _)).mpr (hlower n i x hx hi)
+    exact (sq_le_sq₀ hb.le (norm_nonneg _)).2 (hlower n i x hx hi)
   · intro n i x hx hi
     rw [abs_of_nonneg (sq_nonneg _)]
-    exact (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans (hupper n i x hx hi))).mpr
+    exact (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans (hupper n i x hx hi))).2
       (hupper n i x hx hi)
 
-theorem normalCoefficient_class (h : InputBounds s K P α κ d a) {b M : ℝ} (hb : 0 < b)
+theorem normalCoefficient_class (h : InputBounds s K P α κ d a) {b M} (hb : 0 < b)
     (hlower : ∀ n i x, x ∈ s.domain → x ∈ K n i → b ≤ ‖a.normal s d n i x‖)
     (hupper : ∀ n i x, x ∈ s.domain → x ∈ K n i → ‖a.normal s d n i x‖ ≤ M) :
     LocalWave s K P α (fun n i x =>
       CurlClassBounds.normalCoefficient (a.normal s d n i x) (a.amplitude n i x)) := by
-  have hcross : LocalWave s K P α (fun n i x =>
-      CurlClassBounds.normalCross (a.normal s d n i x) (a.amplitude n i x)) := by
-    simpa only [one_mul, zero_add, CurlClassBounds.normalCross] using
-      (h.normal.map CurlClassBounds.complexify).bilinear (component_classes h.amplitude)
-        CurlClassBounds.complexCrossLinear
-  simpa only [CurlClassBounds.normalCoefficient, zero_add] using
-    unweighted_smul (h.normalInverse_class hb hlower hupper) hcross
+  simpa [CurlClassBounds.normalCoefficient, zero_add] using
+    unweighted_smul (h.normalInverse_class hb hlower hupper) (show LocalWave s K P α (fun n i x =>
+      CurlClassBounds.normalCross (a.normal s d n i x) (a.amplitude n i x)) by
+        simpa [one_mul, zero_add, CurlClassBounds.normalCross] using
+          (h.normal.map CurlClassBounds.complexify).bilinear (component_classes h.amplitude)
+            CurlClassBounds.complexCrossLinear)
 
 /-- The inverse-normal factor and the cylindrical curl are estimated
 from primitive local jets. Only support-local normal separation occurs. -/
-theorem curlCorrection_class (h : InputBounds s K P α κ d a) {b M : ℝ} (hb : 0 < b)
+theorem curlCorrection_class (h : InputBounds s K P α κ d a) {b M} (hb : 0 < b)
     (hlower : ∀ n i x, x ∈ s.domain → x ∈ K n i → b ≤ ‖a.normal s d n i x‖)
     (hupper : ∀ n i x, x ∈ s.domain → x ∈ K n i → ‖a.normal s d n i x‖ ≤ M)
     (hfreq : LocalUnweighted s K (1 / 2) (fun n i _ => 1 / a.frequency n i)) :
@@ -867,59 +793,51 @@ theorem curlCorrection_class (h : InputBounds s K P α κ d a) {b M : ℝ} (hb :
     CurlClassBounds.normalCoefficient (a.normal s d n i x) (a.amplitude n i x)
   have hc : LocalWave s K P α c := h.normalCoefficient_class hb hlower hupper
   have hDr (j : Fin 3) : LocalWave s K P (α - κ) (Dr d (fun n i x => c n i x j)) :=
-    Dr_mem d (hc.map (ContinuousLinearMap.proj j)) h.radial_profile h.radial_scale h.loss_nonneg
+    Dr_mem d (hc.map (proj j)) h.radial_profile h.radial_scale h.loss_nonneg
   have hDz (j : Fin 3) : LocalWave s K P (α - κ) (Dz d s (fun n i x => c n i x j)) :=
-    (Dz_mem d (hc.map (ContinuousLinearMap.proj j))).mono_exponent (by linarith [h.loss_nonneg])
+    (Dz_mem d (hc.map (proj j))).mono_exponent (by linarith [h.loss_nonneg])
   have hDθ (j : Fin 3) : LocalWave s K P (α - κ) (fun n i x =>
-      (a.radius n i x)⁻¹ • along (fun _ => d.angular) (fun y => c n i y j) x) := by
-    exact (unweighted_smul h.inverse_radius ((hc.map (ContinuousLinearMap.proj j)).directional d.angular)).mono_exponent
+      (a.radius n i x)⁻¹ • along (fun _ => d.angular) (c n i · j) x) := (unweighted_smul h.inverse_radius ((hc.map (proj j)).directional d.angular)).mono_exponent
       (by linarith [h.loss_nonneg])
-  have hconn (j : Fin 3) : LocalWave s K P (α - κ) (fun n i x => (a.radius n i x)⁻¹ • c n i x j) :=
-    (unweighted_smul h.inverse_radius (hc.map (ContinuousLinearMap.proj j))).mono_exponent
-      (by linarith [h.loss_nonneg])
-  have hcurl : LocalWave s K P (α - κ) (fun n i =>
+  have hA := unweighted_smul hfreq ((show LocalWave s K P (α - κ) (fun n i =>
       CurlClassBounds.cylindricalCurl (a.radius n i) (d.radialField n) (fun _ => d.angular)
-        (d.axialField s n) (c n i)) := by
-    apply component_classes
-    intro j
-    fin_cases j
-    · have hh := (hDθ 2).sub (hDz 1)
-      simp only [CurlClassBounds.cylindricalCurl] at hh ⊢
-      exact hh
-    · have hh := (hDz 0).sub (hDr 2)
-      simp only [CurlClassBounds.cylindricalCurl, Dz] at hh ⊢
-      exact hh
-    · have hh := ((hDr 1).add (hconn 1)).sub (hDθ 0)
-      simp only [Dr] at hh ⊢
-      exact hh
-  have hi := hcurl.map (Complex.I • ContinuousLinearMap.id ℝ ComplexVector)
-  have hfinal := unweighted_smul hfreq hi
-  have he : (1 / 2 : ℝ) + (α - κ) = α + 1 / 2 - κ := by ring
-  simp only [he, _root_.smul_apply, ContinuousLinearMap.id_apply, c, WaveFamily.coefficients, WaveFamily.normal, WaveCoefficients.normal]
-    at hfinal ⊢
-  exact hfinal
+        (d.axialField s n) (c n i)) by
+      apply component_classes
+      intro j
+      fin_cases j
+      · have hh := (hDθ 2).sub (hDz 1)
+        simp only [CurlClassBounds.cylindricalCurl] at hh ⊢
+        exact hh
+      · have hh := (hDz 0).sub (hDr 2)
+        simp only [CurlClassBounds.cylindricalCurl, Dz] at hh ⊢
+        exact hh
+      · have hh := ((hDr 1).add ((fun j ↦ (((unweighted_smul h.inverse_radius (hc.map (proj j))).mono_exponent
+          (by linarith [h.loss_nonneg])) : LocalWave s K P (α - κ) (fun n i x => (a.radius n i x)⁻¹ • c n i x j))) 1)).sub (hDθ 0)
+        simp only [Dr] at hh ⊢
+        exact hh).map (Complex.I • ContinuousLinearMap.id ℝ ComplexVector))
+  simp only [(show (1 / 2 : ℝ) + (α - κ) = α + 1 / 2 - κ by ring), _root_.smul_apply, id_apply, c, WaveFamily.coefficients, WaveFamily.normal, WaveCoefficients.normal]
+    at hA ⊢
+  exact hA
 
 /-- The retained good coefficient is the literal principal operator of
 the curl difference plus the literal remainder of the corrected field. -/
 theorem retainedGood_class (h : InputBounds s K P α κ d a) (hκ : κ ≤ 1 / 2)
-    {b M : ℝ} (hb : 0 < b)
+    {b M} (hb : 0 < b)
     (hlower : ∀ n i x, x ∈ s.domain → x ∈ K n i → b ≤ ‖a.normal s d n i x‖)
     (hupper : ∀ n i x, x ∈ s.domain → x ∈ K n i → ‖a.normal s d n i x‖ ≤ M)
     (hfreq : LocalUnweighted s K (1 / 2) (fun n i _ => 1 / a.frequency n i)) :
     LocalWave s K P (α + 1 / 2 - 3 * κ) (a.retainedGood s d) := by
-  have hc := h.curlCorrection_class hb hlower hupper hfreq
-  have hci j := hc.map (ContinuousLinearMap.proj j)
-  have hp := (h.principalVelocity_class hci).mono_exponent
-    (show α + 1 / 2 - 3 * κ ≤ α + 1 / 2 - κ by linarith [h.loss_nonneg])
-  exact hp.add (h.add_curl_amplitude hκ hci).remainder_class
+  have hci j := (h.curlCorrection_class hb hlower hupper hfreq).map (proj j)
+  exact ((h.principalVelocity_class hci).mono_exponent
+      (show α + 1 / 2 - 3 * κ ≤ α + 1 / 2 - κ by linarith [h.loss_nonneg])).add (h.add_curl_amplitude hκ hci).remainder_class
 
 /-- Primitive estimates may be restricted to a smaller native patch.
 Only the derived, supported outputs are extended to the whole copy cell. -/
 theorem classes_on_of_input_germs {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData D} {C K : ℕ → I → Set D} {P : ℕ → I → D → ℝ}
-    {α κ : ℝ} {d : GraphDirections D} {a : WaveFamily D I}
+    {s} {C K} {P}
+    {α κ} {d} {a : WaveFamily D I}
     (h : InputBounds s C P α κ d a) (hκ : κ ≤ 1 / 2)
-    {b M : ℝ} (hb : 0 < b)
+    {b M} (hb : 0 < b)
     (hlower : ∀ n i x, x ∈ s.domain → x ∈ C n i → b ≤ ‖a.normal s d n i x‖)
     (hupper : ∀ n i x, x ∈ s.domain → x ∈ C n i → ‖a.normal s d n i x‖ ≤ M)
     (hfreq : LocalUnweighted s C (1 / 2) (fun n i _ => 1 / a.frequency n i))
@@ -931,11 +849,9 @@ theorem classes_on_of_input_germs {D : Type} [NormedAddCommGroup D] [NormedSpace
     LocalWave s K P (α + 1 / 2 - κ) (a.curlCorrection s d) ∧
     LocalWave s K P (α + 1 / 2 - 3 * κ) (a.retainedGood s d) := by
   have hc := h.curlCorrection_class hb hlower hupper hfreq
-  have hcor := h.add_curl_amplitude hκ (fun j => hc.map (ContinuousLinearMap.proj j))
-  have hg := h.retainedGood_class hκ hb hlower hupper hfreq
   refine ⟨(component_classes h.amplitude).enlarge ?_,
-    (component_classes hcor.amplitude).enlarge ?_, h.pressure.enlarge ?_,
-    hc.enlarge ?_, hg.enlarge ?_⟩
+    (component_classes (h.add_curl_amplitude hκ (fun j => hc.map (proj j))).amplitude).enlarge ?_, h.pressure.enlarge ?_,
+    hc.enlarge ?_, (h.retainedGood_class hκ hb hlower hupper hfreq).enlarge ?_⟩
   · intro n i x hx hi
     exact (hcover n i x hx hi).imp_right And.left
   · intro n i x hx hi
@@ -943,9 +859,7 @@ theorem classes_on_of_input_germs {D : Type} [NormedAddCommGroup D] [NormedSpace
       (fun hz => (a.outputs_zero_germs s d hz.1 hz.2).2.1)
   · intro n i x hx hi
     exact (hcover n i x hx hi).imp_right And.right
-  · intro n i x hx hi
-    exact (hcover n i x hx hi).imp_right
-      (fun hz => (a.outputs_zero_germs s d hz.1 hz.2).1)
+  · grind [a.outputs_zero_germs]
   · intro n i x hx hi
     exact (hcover n i x hx hi).imp_right
       (fun hz => (a.outputs_zero_germs s d hz.1 hz.2).2.2)
@@ -956,23 +870,23 @@ end InputBounds
 
 namespace LocalClass
 
-theorem to_uniformLocalJets {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {L J : Type*} {s : StripData D}
-    {K : L → ℕ → J → Set D} {w : L → ℕ → D → ℝ} {α : ℝ}
+theorem to_uniformLocalJets {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    {L J : Type*} {s}
+    {K} {w} {α}
     {f : L → ℕ → J → D → E}
-    (hf : LocalClass s (fun (n : ℕ) (i : L × J) => K i.1 n i.2)
+    (hf : LocalClass s (fun n (i : L × J) => K i.1 n i.2)
       (fun n i x => w i.1 n x) α (fun n i => f i.1 n i.2)) :
     PeriodizedWaveBounds.UniformLocalJets s w α K f := by
   refine ⟨fun l n i x hx hi => hf.smooth n (l, i) x hx hi, fun m => ?_⟩
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   exact ⟨C, hC, p, fun l n i x hx hi j hj => hb n (l, i) x hx hi j hj⟩
 
-theorem of_uniformLocalJets {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {L J : Type*} {s : StripData D} {K : L → ℕ → J → Set D}
-    {w : L → ℕ → D → ℝ} {α : ℝ} {f : L → ℕ → J → D → E}
+theorem of_uniformLocalJets {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    {L J : Type*} {s} {K}
+    {w} {α} {f : L → ℕ → J → D → E}
     (hw : ∀ l n x, x ∈ s.domain → 0 ≤ w l n x)
     (hf : PeriodizedWaveBounds.UniformLocalJets s w α K f) :
-    LocalClass s (fun (n : ℕ) (i : L × J) => K i.1 n i.2)
+    LocalClass s (fun n (i : L × J) => K i.1 n i.2)
       (fun n i x => w i.1 n x) α (fun n i => f i.1 n i.2) := by
   refine ⟨fun n i x hx => hw i.1 n x hx,
     fun n i x hx hi => hf.smooth i.1 n i.2 x hx hi, fun m => ?_⟩
@@ -990,7 +904,7 @@ noncomputable def nativeFamily : WaveFamily D I := WaveFamily.ofCoefficients a.l
 
 theorem common_curl_germ (K : PeriodizedWaveBounds.Cells D I)
     (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) {n : ℕ} {i : I} {x : D}
+    s d {n} {i} {x}
     (hx : x ∈ K.carrier n i) :
     a.common.curlCorrection s d n =ᶠ[𝓝 x] (a.localized i).curlCorrection s d n :=
   PeriodizedWaveBounds.curlCorrection_germ (a.common_amplitude_germ K hs n hx)
@@ -999,13 +913,13 @@ theorem common_curl_germ (K : PeriodizedWaveBounds.Cells D I)
 
 theorem common_curl_zero_germ (K : PeriodizedWaveBounds.Cells D I)
     (hs : ∀ n i, support (a.cutoff n i) ⊆ K.carrier n i)
-    (s : StripData D) (d : GraphDirections D) {n : ℕ} {x : D}
+    s d {n} {x}
     (hx : ∀ i, x ∉ K.carrier n i) :
     a.common.curlCorrection s d n =ᶠ[𝓝 x] fun _ => 0 := by
   have hh := PeriodizedWaveBounds.curlCorrection_germ (a.common_zero_germs K hs hx).1
     (a.background.frequency n) (a.background.radius n) (a.background.phase n)
     (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-  simp only [PeriodizedWaveBounds.coefficient_zero, PeriodizedWaveBounds.curlRemainder_zero] at hh
+  simp [PeriodizedWaveBounds.coefficient_zero, PeriodizedWaveBounds.curlRemainder_zero] at hh
   exact hh
 
 end CommonCopies
@@ -1024,16 +938,16 @@ to be strictly smaller than each closed copy cell. -/
 theorem uniform_common_bounds_from_supported_native (K : L → PeriodizedWaveBounds.Cells D I)
     (hs : ∀ l n i, support ((a l).cutoff n i) ⊆ (K l).carrier n i)
     (C : L → ℕ → I → Set D)
-    {s : StripData D} {d : GraphDirections D} {W : L → ℕ → D → ℝ} {α κ : ℝ}
+    {s} {d} {W : L → ℕ → D → ℝ} {α κ}
     (hW : ∀ l n x, x ∈ s.domain → 0 ≤ W l n x)
-    (h : InputBounds s (fun (n : ℕ) (j : L × I) => C j.1 n j.2)
+    (h : InputBounds s (fun n j => C j.1 n j.2)
       (fun n j x => W j.1 n x) α κ d (jointNativeFamily a))
-    (hκ : κ ≤ 1 / 2) {b M : ℝ} (hb : 0 < b)
+    (hκ : κ ≤ 1 / 2) {b M} (hb : 0 < b)
     (hlower : ∀ l n i x, x ∈ s.domain → x ∈ C l n i →
       b ≤ ‖(a l).background.normal s d n x‖)
     (hupper : ∀ l n i x, x ∈ s.domain → x ∈ C l n i →
       ‖(a l).background.normal s d n x‖ ≤ M)
-    (hfreq : LocalUnweighted s (fun (n : ℕ) (j : L × I) => C j.1 n j.2)
+    (hfreq : LocalUnweighted s (fun n (j : L × I) => C j.1 n j.2)
       (1 / 2) (fun n j _ => 1 / (a j.1).background.frequency n))
     (hcover : ∀ l n i x, x ∈ s.domain → x ∈ (K l).carrier n i → x ∈ C l n i ∨
       (((a l).localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
@@ -1050,47 +964,39 @@ theorem uniform_common_bounds_from_supported_native (K : L → PeriodizedWaveBou
       (α + 1 / 2 - 3 * κ) (fun l => (a l).globalGood s d) := by
   have hw : ∀ l n x, x ∈ s.domain → 0 ≤ Real.sqrt (s.zeta x) * W l n x :=
     fun l n x hx => mul_nonneg (Real.sqrt_nonneg _) (hW l n x hx)
-  obtain ⟨ha, hcor, hp, hc, hg⟩ := h.classes_on_of_input_germs
-    (K := fun (n : ℕ) (j : L × I) => (K j.1).carrier n j.2)
+  obtain ⟨ha, hA, hp, hc, hg⟩ := h.classes_on_of_input_germs
+    (K := fun n j => (K j.1).carrier n j.2)
     hκ hb (fun n j x hx hi => hlower j.1 n j.2 x hx hi)
     (fun n j x hx hi => hupper j.1 n j.2 x hx hi) hfreq
     (fun n j x hx hi => hcover j.1 n j.2 x hx hi)
-  have haj : PeriodizedWaveBounds.UniformLocalJets s
-      (fun l n x => Real.sqrt (s.zeta x) * W l n x) α (fun l => (K l).carrier)
-      (fun l n i => ((a l).localized i).amplitude n) := ha.to_uniformLocalJets
-  have hpj : PeriodizedWaveBounds.UniformLocalJets s
-      (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α + 1 / 2) (fun l => (K l).carrier)
-      (fun l n i => ((a l).localized i).pressure n) := hp.to_uniformLocalJets
-  have hcj : PeriodizedWaveBounds.UniformLocalJets s
-      (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α + 1 / 2 - κ) (fun l => (K l).carrier)
-      (fun l n i => ((a l).localized i).curlCorrection s d n) := hc.to_uniformLocalJets
-  have hcorj : PeriodizedWaveBounds.UniformLocalJets s
-      (fun l n x => Real.sqrt (s.zeta x) * W l n x) α (fun l => (K l).carrier)
-      (fun l n i => ((a l).corrected s d i).amplitude n) := hcor.to_uniformLocalJets
-  have hgj : PeriodizedWaveBounds.UniformLocalJets s
-      (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α + 1 / 2 - 3 * κ) (fun l => (K l).carrier)
-      (fun l n i => (a l).localGood s d n i) := hg.to_uniformLocalJets
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact PeriodizedWaveBounds.copySum_uniformClass K hw
-      (fun l => (a l).localized_amplitude_support (K l) (hs l)) haj
-  · apply PeriodizedWaveBounds.uniformClass_of_local_germs hw hcorj
+      (fun l => (a l).localized_amplitude_support (K l) (hs l)) (ha.to_uniformLocalJets : PeriodizedWaveBounds.UniformLocalJets s
+      (fun l n x => Real.sqrt (s.zeta x) * W l n x) α (fun l => (K l).carrier)
+      (fun l n i => ((a l).localized i).amplitude n))
+  · apply PeriodizedWaveBounds.uniformClass_of_local_germs hw (hA.to_uniformLocalJets : PeriodizedWaveBounds.UniformLocalJets s
+      (fun l n x => Real.sqrt (s.zeta x) * W l n x) α (fun l => (K l).carrier)
+      (fun l n i => ((a l).corrected s d i).amplitude n))
     intro l n x hx
-    classical
     by_cases hi : ∃ i, x ∈ (K l).carrier n i
     · obtain ⟨i, hi⟩ := hi
       exact Or.inl ⟨i, hi, (a l).commonCorrected_amplitude_germ (K l) (hs l) s d n hi⟩
-    · exact Or.inr ((a l).commonCorrected_zero_germ (K l) (hs l) s d (not_exists.mp hi))
+    · exact Or.inr ((a l).commonCorrected_zero_germ (K l) (hs l) s d (not_exists.1 hi))
   · exact PeriodizedWaveBounds.copySum_uniformClass K hw
-      (fun l => (a l).localized_pressure_support (K l) (hs l)) hpj
-  · apply PeriodizedWaveBounds.uniformClass_of_local_germs hw hcj
+      (fun l => (a l).localized_pressure_support (K l) (hs l)) (hp.to_uniformLocalJets : PeriodizedWaveBounds.UniformLocalJets s
+      (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α + 1 / 2) (fun l => (K l).carrier)
+      (fun l n i => ((a l).localized i).pressure n))
+  · apply PeriodizedWaveBounds.uniformClass_of_local_germs hw (hc.to_uniformLocalJets : PeriodizedWaveBounds.UniformLocalJets s
+      (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α + 1 / 2 - κ) (fun l => (K l).carrier)
+      (fun l n i => ((a l).localized i).curlCorrection s d n))
     intro l n x hx
-    classical
     by_cases hi : ∃ i, x ∈ (K l).carrier n i
-    · obtain ⟨i, hi⟩ := hi
-      exact Or.inl ⟨i, hi, common_curl_germ (a l) (K l) (hs l) s d hi⟩
-    · exact Or.inr (common_curl_zero_germ (a l) (K l) (hs l) s d (not_exists.mp hi))
+    · grind [common_curl_germ]
+    · exact Or.inr (common_curl_zero_germ (a l) (K l) (hs l) s d (not_exists.1 hi))
   · exact PeriodizedWaveBounds.copySum_uniformClass K hw
-      (fun l => (a l).localGood_support (K l) (hs l) s d) hgj
+      (fun l => (a l).localGood_support (K l) (hs l) s d) (hg.to_uniformLocalJets : PeriodizedWaveBounds.UniformLocalJets s
+      (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α + 1 / 2 - 3 * κ) (fun l => (K l).carrier)
+      (fun l n i => (a l).localGood s d n i))
 
 end UniformCopies
 
@@ -1107,7 +1013,7 @@ structure ExactOn (a : WaveCoefficients D) (s : StripData D) (d : GraphDirection
   isOpen : IsOpen U
   radial_profile : ContDiffOn ℝ ∞ d.radialProfile U
   phase : ContDiffOn ℝ ∞ (a.phase n) U
-  amplitude : ∀ j, ContDiffOn ℝ ∞ (fun x => a.amplitude n x j) U
+  amplitude : ∀ j, ContDiffOn ℝ ∞ (a.amplitude n · j) U
   radius : ∀ x ∈ U, DifferentiableAt ℝ (a.radius n) x
   radial_base : ∀ x ∈ U, DifferentiableAt ℝ (a.radialBase n) x
   frequency_base : ∀ x ∈ U, DifferentiableAt ℝ (a.frequencyBase n) x
@@ -1116,84 +1022,78 @@ structure ExactOn (a : WaveCoefficients D) (s : StripData D) (d : GraphDirection
   radius_nonzero : ∀ x ∈ U, a.radius n x ≠ 0
   radial_radius : ∀ x ∈ U, along (d.radialField n) (a.radius n) x = 1
   base_angular : ∀ x ∈ U, ∀ j,
-    along (fun _ => d.angular) (fun y =>
-      LinearWaveResidual.base (a.radius n) (a.radialBase n) (a.frequencyBase n) (a.axialBase n) y j) x = 0
+    along (fun _ => d.angular) (LinearWaveResidual.base (a.radius n) (a.radialBase n) (a.frequencyBase n) (a.axialBase n) · j) x = 0
   amplitude_angular : ∀ j, EqOn
-    (along (fun _ => d.angular) (fun y => a.amplitude n y j)) (fun _ => 0) U
-  phase_angular : ∃ p : ℝ, EqOn (along (fun _ => d.angular) (a.phase n)) (fun _ => p) U
+    (along (fun _ => d.angular) (a.amplitude n · j)) (fun _ => 0) U
+  phase_angular : ∃ p, EqOn (along (fun _ => d.angular) (a.phase n)) (fun _ => p) U
   pressure_angular : ∀ x ∈ U, along (fun _ => d.angular) (a.pressure n) x = 0
 
-theorem harmonicResidual_eq_on {a : WaveCoefficients D} {s : StripData D}
-    {d : GraphDirections D} {n : ℕ} {U : Set D} (h : ExactOn a s d n U)
+theorem harmonicResidual_eq_on {a} {s}
+    {d} {n} {U} (h : ExactOn a s d n U)
     {x : D} (hx : x ∈ U) :
     a.harmonicResidual s d n x = fun j =>
       (a.principal s d n x j + a.remainder s d n x j) * carrier (a.frequency n) (a.phase n) x := by
   obtain ⟨pθ, hpθ⟩ := h.phase_angular
-  have hr : ContDiffOn ℝ ∞ (d.radialField n) U :=
-    contDiffOn_const.add ((h.radial_profile.smul contDiffOn_const).const_smul (d.radialScale n))
   exact LinearWaveResidual.linearResidual_mode_split (s.epsilon n) (a.frequency n)
     (a.radius n) (a.radialBase n) (a.frequencyBase n) (a.axialBase n)
-    (d.fastField n) (fun _ => d.slow) h.isOpen hr contDiffOn_const contDiffOn_const
+    (d.fastField n) (fun _ => d.slow) h.isOpen (contDiffOn_const.add ((h.radial_profile.smul contDiffOn_const).const_smul (d.radialScale n)) : ContDiffOn ℝ ∞ (d.radialField n) U) contDiffOn_const contDiffOn_const
     h.phase h.amplitude (h.radius x hx) (h.radial_base x hx) (h.frequency_base x hx)
     (h.axial_base x hx) (h.radius_nonzero x hx) (h.radial_radius x hx) (h.base_angular x hx)
     h.amplitude_angular hpθ (h.pressure x hx) (h.pressure_angular x hx) hx
 
-theorem principal_add_at (a : WaveCoefficients D) (s : StripData D) (d : GraphDirections D)
-    (f : ℕ → D → ComplexVector) (n : ℕ) (x : D)
-    (ha : ∀ j, DifferentiableAt ℝ (fun y => a.amplitude n y j) x)
-    (hf : ∀ j, DifferentiableAt ℝ (fun y => f n y j) x) :
+theorem principal_add_at (a : WaveCoefficients D) s d
+    f n x
+    (ha : ∀ j, DifferentiableAt ℝ (a.amplitude n · j) x)
+    (hf : ∀ j, DifferentiableAt ℝ (f n · j) x) :
     (a.addAmplitude f).principal s d n x =
       a.principal s d n x + a.principalVelocity s d f n x := by
   ext j
   change LinearWaveResidual.principal _ _ _ _ _ _ _ _ _ _ (fun y => a.amplitude n y + f n y) _ x j = _
   unfold LinearWaveResidual.principal
   rw [show along (d.fastField n) (fun y => (a.amplitude n y + f n y) j) x =
-      along (d.fastField n) (fun y => a.amplitude n y j) x +
-        along (d.fastField n) (fun y => f n y j) x from along_add _ (ha j) (hf j)]
+      along (d.fastField n) (a.amplitude n · j) x +
+        along (d.fastField n) (f n · j) x from along_add _ (ha j) (hf j)]
   fin_cases j <;>
     simp [WaveCoefficients.principal, WaveCoefficients.principalVelocity, LinearWaveResidual.principal,
       WaveCoefficients.addAmplitude, LinearWaveResidual.shear, Pi.add_apply] <;> ring
 
-theorem principal_cutoff_at (a : WaveCoefficients D) (s : StripData D) (d : GraphDirections D)
-    (ψ : ℕ → D → ℝ) (source : ℕ → D → ComplexVector) (n : ℕ) (x : D)
-    (ha : ∀ j, DifferentiableAt ℝ (fun y => a.amplitude n y j) x)
+theorem principal_cutoff_at (a : WaveCoefficients D) s d
+    ψ source n x
+    (ha : ∀ j, DifferentiableAt ℝ (a.amplitude n · j) x)
     (hψ : DifferentiableAt ℝ (ψ n) x) :
     (a.withCutoff ψ).principal s d n x + source n x =
       ψ n x • (a.principal s d n x + source n x) +
-        LinearWaveBounds.excludedSlotError d ψ a.amplitude source n x := by
+        excludedSlotError d ψ a.amplitude source n x := by
   have hψC : DifferentiableAt ℝ (fun y => (ψ n y : ℂ)) x :=
     (Complex.ofRealCLM.hasFDerivAt.comp x hψ.hasFDerivAt).differentiableAt
-  have hD (j : Fin 3) :
-      along (d.fastField n) (fun y => (a.withCutoff ψ).amplitude n y j) x =
-        Complex.ofReal (d.Dfast ψ n x) * a.amplitude n x j +
-          (ψ n x : ℂ) * along (d.fastField n) (fun y => a.amplitude n y j) x := by
-    change along (d.fastField n) (fun y => (ψ n y : ℂ) * a.amplitude n y j) x = _
-    rw [along_mul _ hψC (ha j), along_ofReal _ hψ]
-    rfl
   ext j
-  simp only [WaveCoefficients.principal, LinearWaveResidual.principal, Pi.add_apply]
-  rw [hD j]
+  simp [WaveCoefficients.principal, LinearWaveResidual.principal, Pi.add_apply]
+  rw [(fun j ↦ show along (d.fastField n) ((a.withCutoff ψ).amplitude n · j) x =
+        Complex.ofReal (d.Dfast ψ n x) * a.amplitude n x j +
+          (ψ n x : ℂ) * along (d.fastField n) (a.amplitude n · j) x by
+      change along (d.fastField n) (fun y => (ψ n y : ℂ) * a.amplitude n y j) x = _
+      rw [along_mul _ hψC (ha j), along_ofReal _ hψ]
+      rfl) j]
   fin_cases j <;>
     simp [WaveCoefficients.withCutoff, LinearWaveResidual.principal,
-      LinearWaveResidual.shear, LinearWaveBounds.excludedSlotError,
+      LinearWaveResidual.shear, excludedSlotError,
       Pi.add_apply, Pi.smul_apply, Complex.real_smul, Complex.ofReal_sub] <;> ring
 
 theorem corrected_coefficient_eq_good_add_excluded_at
-    (a : WaveCoefficients D) (s : StripData D) (d : GraphDirections D)
-    (ψ : ℕ → D → ℝ) (f source : ℕ → D → ComplexVector) (n : ℕ) (x : D)
-    (ha : ∀ j, DifferentiableAt ℝ (fun y => a.amplitude n y j) x)
+    (a : WaveCoefficients D) s d
+    ψ f source n x
+    (ha : ∀ j, DifferentiableAt ℝ (a.amplitude n · j) x)
     (hψ : DifferentiableAt ℝ (ψ n) x)
-    (hf : ∀ j, DifferentiableAt ℝ (fun y => f n y j) x)
+    (hf : ∀ j, DifferentiableAt ℝ (f n · j) x)
     (hsolve : a.principal s d n x = -source n x) :
     ((a.withCutoff ψ).addAmplitude f).principal s d n x +
         ((a.withCutoff ψ).addAmplitude f).remainder s d n x + source n x =
-      a.goodCoefficient s d ψ f n x + LinearWaveBounds.excludedSlotError d ψ a.amplitude source n x := by
-  have hp := principal_add_at (a.withCutoff ψ) s d f n x
-    (fun j => hψ.smul (ha j)) hf
+      a.goodCoefficient s d ψ f n x + excludedSlotError d ψ a.amplitude source n x := by
   have hc := principal_cutoff_at a s d ψ source n x ha hψ
   rw [hsolve, neg_add_cancel, smul_zero, zero_add] at hc
   have he : (a.withCutoff ψ).principalVelocity s d f n x = a.principalVelocity s d f n x := rfl
-  rw [hp, he, WaveCoefficients.goodCoefficient, ← hc]
+  rw [(principal_add_at (a.withCutoff ψ) s d f n x
+      (fun j => hψ.smul (ha j)) hf), he, WaveCoefficients.goodCoefficient, ← hc]
   abel
 
 end LocalIdentities

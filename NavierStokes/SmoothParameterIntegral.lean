@@ -164,13 +164,13 @@ variable {α H E : Type*} [MeasurableSpace α]
 
 /-- The genuine derivative in the parameter, with the integration variable last. -/
 def jet (F : H → α → E) (k : ℕ) (x : H) (t : α) : H [×k]→L[ℝ] E :=
-  iteratedFDeriv ℝ k (fun y => F y t) x
+  iteratedFDeriv ℝ k (F · t) x
 
 /-- Each order has an integrable majorant on a neighborhood of each parameter.
 The neighborhood is uniform in the integration variable; it may depend on the
 order and the center. -/
 def LocallyDominated (F : H → α → E) (μ : Measure α) : Prop :=
-  ∀ (k : ℕ) (x : H), ∃ ε : ℝ, 0 < ε ∧ ∃ bound : α → ℝ,
+  ∀ (k : ℕ) (x : H), ∃ ε, 0 < ε ∧ ∃ bound : α → ℝ,
     Integrable bound μ ∧
       ∀ᵐ t ∂μ, ∀ y ∈ ball x ε, ‖jet F k y t‖ ≤ bound t
 
@@ -178,84 +178,79 @@ variable {F : H → α → E} {μ : Measure α}
 
 theorem integrable_jet
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
-    (h_dom : LocallyDominated F μ) (k : ℕ) (x : H) :
+    (h_dom : LocallyDominated F μ) k x :
     Integrable (jet F k x) μ := by
-  obtain ⟨ε, hε, bound, hb, hbound⟩ := h_dom k x
+  obtain ⟨ε, hε, bound, hb, hA⟩ := h_dom k x
   exact hb.mono' (h_meas k x)
-    (hbound.mono fun t ht => ht x (mem_ball_self hε))
+    (hA.mono fun t ht => ht x (mem_ball_self hε))
 
 /-- Differentiation of every integrated genuine jet, with the correct curry map. -/
 theorem hasFDerivAt_integral_jet
-    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
+    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (F · t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
-    (h_dom : LocallyDominated F μ) (k : ℕ) (x : H) :
-    HasFDerivAt (fun y => ∫ t, jet F k y t ∂μ)
+    (h_dom : LocallyDominated F μ) k x :
+    HasFDerivAt (∫ t, jet F k · t ∂μ)
       (∫ t, jet F (k + 1) x t ∂μ).curryLeft x := by
   let curry : (H [×(k + 1)]→L[ℝ] E) ≃ₗᵢ[ℝ] (H →L[ℝ] H [×k]→L[ℝ] E) :=
-    continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (k + 1) => H) E
-  obtain ⟨ε, hε, bound, hb, hbound⟩ := h_dom (k + 1) x
-  have hm : AEStronglyMeasurable (fun t => curry (jet F (k + 1) x t)) μ :=
-    curry.continuous.comp_aestronglyMeasurable (h_meas (k + 1) x)
-  have hd : ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
-      HasFDerivAt (fun z => jet F k z t) (curry (jet F (k + 1) y t)) y := by
-    filter_upwards [h_smooth] with t ht
-    intro y _
-    simpa only [jet, fderiv_iteratedFDeriv, Function.comp_apply] using
-      (ht.differentiable_iteratedFDeriv (m := k)
-        (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top k)) y).hasFDerivAt
-  have hnorm : ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
+    continuousMultilinearCurryLeftEquiv ℝ (fun _ => H) E
+  obtain ⟨ε, hε, bound, hb, hA⟩ := h_dom (k + 1) x
+  have hB : ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
       ‖curry (jet F (k + 1) y t)‖ ≤ bound t := by
-    filter_upwards [hbound] with t ht
+    filter_upwards [hA] with t ht
     intro y hy
-    simpa only [LinearIsometryEquiv.norm_map] using ht y hy
-  have hi := hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds _ hε)
-    (Filter.Eventually.of_forall (h_meas k)) (integrable_jet h_meas h_dom k x)
-    hm hnorm hb hd
-  have hc : (∫ t, curry (jet F (k + 1) x t) ∂μ) =
-      curry (∫ t, jet F (k + 1) x t ∂μ) := by
-    simpa only [LinearIsometryEquiv.coe_toContinuousLinearEquiv] using
-      (ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
-        (E := H [×(k + 1)]→L[ℝ] E) (F := H →L[ℝ] H [×k]→L[ℝ] E)
-        (curry.toContinuousLinearEquiv) (fun t => jet F (k + 1) x t))
-  rw [hc] at hi
+    simpa [LinearIsometryEquiv.norm_map] using ht y hy
+  have hi := hasFDerivAt_integral_of_dominated_of_fderiv_le (ball_mem_nhds _ hε)
+    (Eventually.of_forall (h_meas k)) (integrable_jet h_meas h_dom k x)
+    (curry.continuous.comp_aestronglyMeasurable (h_meas (k + 1) x) : AEStronglyMeasurable (fun t => curry (jet F (k + 1) x t)) μ) hB hb (show ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
+      HasFDerivAt (jet F k · t) (curry (jet F (k + 1) y t)) y by
+        filter_upwards [h_smooth] with t ht
+        intro y _
+        simpa [jet, fderiv_iteratedFDeriv, Function.comp_apply] using
+          (ht.differentiable_iteratedFDeriv (m := k)
+            (WithTop.coe_lt_coe.2 (ENat.natCast_lt_top k)) y).hasFDerivAt)
+  rw [(show (∫ t, curry (jet F (k + 1) x t) ∂μ) =
+      curry (∫ t, jet F (k + 1) x t ∂μ) by
+      simpa [LinearIsometryEquiv.coe_toContinuousLinearEquiv] using
+        (ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
+          (E := H [×(k + 1)]→L[ℝ] E) (F := H →L[ℝ] H [×k]→L[ℝ] E)
+          (curry.toContinuousLinearEquiv) (jet F (k + 1) x ·)))] at hi
   exact hi
 
 /-- The Taylor series consists of the integrated genuine derivatives. -/
 theorem hasFTaylorSeriesUpTo_integral
-    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
+    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (F · t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
     (h_dom : LocallyDominated F μ) :
-    HasFTaylorSeriesUpTo ∞ (fun x => ∫ t, F x t ∂μ)
+    HasFTaylorSeriesUpTo ∞ (∫ t, F · t ∂μ)
       (fun x k => ∫ t, jet F k x t ∂μ) := by
   constructor
   · intro x
     calc
       (∫ t, jet F 0 x t ∂μ).curry0 = ∫ t, (jet F 0 x t).curry0 ∂μ :=
         ((continuousMultilinearCurryFin0 ℝ H E).toContinuousLinearEquiv.integral_comp_comm
-          (fun t => jet F 0 x t)).symm
+          (jet F 0 x ·)).symm
       _ = ∫ t, F x t ∂μ := rfl
   · intro k _ x
     exact hasFDerivAt_integral_jet h_smooth h_meas h_dom k x
   · intro k _
-    have hd : Differentiable ℝ (fun x => ∫ t, jet F k x t ∂μ) :=
+    have hd : Differentiable ℝ (∫ t, jet F k · t ∂μ) :=
       fun x => (hasFDerivAt_integral_jet h_smooth h_meas h_dom k x).differentiableAt
-    exact hd.continuous
+    apply hd.continuous
 
 theorem contDiff_integral
-    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
+    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (F · t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
     (h_dom : LocallyDominated F μ) :
-    ContDiff ℝ ∞ (fun x => ∫ t, F x t ∂μ) :=
+    ContDiff ℝ ∞ (∫ t, F · t ∂μ) :=
   (hasFTaylorSeriesUpTo_integral h_smooth h_meas h_dom).contDiff
 
 theorem iteratedFDeriv_integral
-    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
+    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (F · t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
-    (h_dom : LocallyDominated F μ) (k : ℕ) (x : H) :
-    iteratedFDeriv ℝ k (fun y => ∫ t, F y t ∂μ) x =
-      ∫ t, iteratedFDeriv ℝ k (fun y => F y t) x ∂μ :=
-  ((hasFTaylorSeriesUpTo_integral h_smooth h_meas h_dom).eq_iteratedFDeriv
-    (m := k) (WithTop.coe_le_coe.mpr le_top) x).symm
+    (h_dom : LocallyDominated F μ) k x :
+    iteratedFDeriv ℝ k (∫ t, F · t ∂μ) x =
+      ∫ t, iteratedFDeriv ℝ k (F · t) x ∂μ := ((hasFTaylorSeriesUpTo_integral h_smooth h_meas h_dom).eq_iteratedFDeriv
+    (m := k) (WithTop.coe_le_coe.2 le_top) x).symm
 
 section OpenDomain
 
@@ -264,83 +259,72 @@ variable {s : Set H}
 /-- Local domination on an open parameter domain. The dominating ball is
 explicitly contained in that domain; no behavior outside it is prescribed. -/
 def LocallyDominatedOn (F : H → α → E) (μ : Measure α) (s : Set H) : Prop :=
-  ∀ (k : ℕ) (x : H), x ∈ s → ∃ ε : ℝ, 0 < ε ∧ ball x ε ⊆ s ∧
+  ∀ (k : ℕ) (x : H), x ∈ s → ∃ ε, 0 < ε ∧ ball x ε ⊆ s ∧
     ∃ bound : α → ℝ, Integrable bound μ ∧
       ∀ᵐ t ∂μ, ∀ y ∈ ball x ε, ‖jet F k y t‖ ≤ bound t
 
 theorem integrable_jetOn
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
-    (h_dom : LocallyDominatedOn F μ s) (k : ℕ) {x : H} (hx : x ∈ s) :
+    (h_dom : LocallyDominatedOn F μ s) k {x} (hx : x ∈ s) :
     Integrable (jet F k x) μ := by
-  obtain ⟨ε, hε, _, bound, hb, hbound⟩ := h_dom k x hx
+  obtain ⟨ε, hε, _, bound, hb, hA⟩ := h_dom k x hx
   exact hb.mono' (h_meas k x hx)
-    (hbound.mono fun t ht => ht x (mem_ball_self hε))
+    (hA.mono fun t ht => ht x (mem_ball_self hε))
 
 theorem hasFDerivAt_integral_jetOn (hs : IsOpen s)
-    (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
+    (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (F · t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
-    (h_dom : LocallyDominatedOn F μ s) (k : ℕ) {x : H} (hx : x ∈ s) :
-    HasFDerivAt (fun y => ∫ t, jet F k y t ∂μ)
+    (h_dom : LocallyDominatedOn F μ s) k {x} (hx : x ∈ s) :
+    HasFDerivAt (∫ t, jet F k · t ∂μ)
       (∫ t, jet F (k + 1) x t ∂μ).curryLeft x := by
   let curry : (H [×(k + 1)]→L[ℝ] E) ≃ₗᵢ[ℝ] (H →L[ℝ] H [×k]→L[ℝ] E) :=
-    continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (k + 1) => H) E
-  obtain ⟨ε, hε, hεs, bound, hb, hbound⟩ := h_dom (k + 1) x hx
-  have hm : AEStronglyMeasurable (fun t => curry (jet F (k + 1) x t)) μ :=
-    curry.continuous.comp_aestronglyMeasurable (h_meas (k + 1) x hx)
-  have hd : ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
-      HasFDerivAt (fun z => jet F k z t) (curry (jet F (k + 1) y t)) y := by
-    filter_upwards [h_smooth] with t ht
-    intro y hy
-    have hc : ContDiffAt ℝ ∞ (fun z => F z t) y :=
-      ht.contDiffAt (hs.mem_nhds (hεs hy))
-    have horder : (1 : WithTop ℕ∞) + (k : WithTop ℕ∞) ≤ ∞ := by
-      change (((1 : ℕ∞) + (k : ℕ∞)) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞)
-      exact WithTop.coe_le_coe.mpr le_top
-    have hj : DifferentiableAt ℝ (iteratedFDeriv ℝ k (fun z => F z t)) y :=
-      (hc.iteratedFDeriv_right (m := 1) horder).differentiableAt (by norm_num)
-    simpa only [jet, fderiv_iteratedFDeriv, Function.comp_apply] using hj.hasFDerivAt
-  have hnorm : ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
-      ‖curry (jet F (k + 1) y t)‖ ≤ bound t := by
-    filter_upwards [hbound] with t ht
-    intro y hy
-    simpa only [LinearIsometryEquiv.norm_map] using ht y hy
-  have hm_near : ∀ᶠ y in 𝓝 x, AEStronglyMeasurable (jet F k y) μ := by
-    filter_upwards [hs.mem_nhds hx] with y hy
-    exact h_meas k y hy
-  have hi := hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds _ hε) hm_near
-    (integrable_jetOn h_meas h_dom k hx) hm hnorm hb hd
-  have hcomm : (∫ t, curry (jet F (k + 1) x t) ∂μ) =
-      curry (∫ t, jet F (k + 1) x t ∂μ) := by
-    simpa only [LinearIsometryEquiv.coe_toContinuousLinearEquiv] using
-      (ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
-        (E := H [×(k + 1)]→L[ℝ] E) (F := H →L[ℝ] H [×k]→L[ℝ] E)
-        (curry.toContinuousLinearEquiv) (fun t => jet F (k + 1) x t))
-  rw [hcomm] at hi
+    continuousMultilinearCurryLeftEquiv ℝ (fun _ => H) E
+  obtain ⟨ε, hε, hεs, bound, hb, hA⟩ := h_dom (k + 1) x hx
+  have hi := hasFDerivAt_integral_of_dominated_of_fderiv_le (ball_mem_nhds _ hε) (show ∀ᶠ y in 𝓝 x, AEStronglyMeasurable (jet F k y) μ by
+      filter_upwards [hs.mem_nhds hx] with y hy
+      exact h_meas k y hy)
+    (integrable_jetOn h_meas h_dom k hx) (curry.continuous.comp_aestronglyMeasurable (h_meas (k + 1) x hx) : AEStronglyMeasurable (fun t => curry (jet F (k + 1) x t)) μ) (show ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
+      ‖curry (jet F (k + 1) y t)‖ ≤ bound t by
+        filter_upwards [hA] with t ht
+        intro y hy
+        simpa [LinearIsometryEquiv.norm_map] using ht y hy) hb (show ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
+      HasFDerivAt (jet F k · t) (curry (jet F (k + 1) y t)) y by
+        filter_upwards [h_smooth] with t ht
+        intro y hy
+        simpa [jet, fderiv_iteratedFDeriv, Function.comp_apply] using (((ht.contDiffAt (hs.mem_nhds (hεs hy)) : ContDiffAt ℝ ∞ (F · t) y).iteratedFDeriv_right (m := 1) (show (1 : WithTop ℕ∞) + (k : WithTop ℕ∞) ≤ ∞ by
+            change (((1 : ℕ∞) + (k : ℕ∞)) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞)
+            exact WithTop.coe_le_coe.2 le_top)).differentiableAt (by norm_num) : DifferentiableAt ℝ (iteratedFDeriv ℝ k (F · t)) y).hasFDerivAt)
+  rw [(show (∫ t, curry (jet F (k + 1) x t) ∂μ) =
+      curry (∫ t, jet F (k + 1) x t ∂μ) by
+      simpa [LinearIsometryEquiv.coe_toContinuousLinearEquiv] using
+        (ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
+          (E := H [×(k + 1)]→L[ℝ] E) (F := H →L[ℝ] H [×k]→L[ℝ] E)
+          (curry.toContinuousLinearEquiv) (jet F (k + 1) x ·)))] at hi
   exact hi
 
 theorem hasFTaylorSeriesUpToOn_integral (hs : IsOpen s)
-    (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
+    (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (F · t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
     (h_dom : LocallyDominatedOn F μ s) :
-    HasFTaylorSeriesUpToOn ∞ (fun x => ∫ t, F x t ∂μ)
+    HasFTaylorSeriesUpToOn ∞ (∫ t, F · t ∂μ)
       (fun x k => ∫ t, jet F k x t ∂μ) s := by
   constructor
   · intro x _
     calc
       (∫ t, jet F 0 x t ∂μ).curry0 = ∫ t, (jet F 0 x t).curry0 ∂μ :=
         ((continuousMultilinearCurryFin0 ℝ H E).toContinuousLinearEquiv.integral_comp_comm
-          (fun t => jet F 0 x t)).symm
+          (jet F 0 x ·)).symm
       _ = ∫ t, F x t ∂μ := rfl
   · intro k _ x hx
     exact (hasFDerivAt_integral_jetOn hs h_smooth h_meas h_dom k hx).hasFDerivWithinAt
   · intro k _ x hx
-    exact (hasFDerivAt_integral_jetOn hs h_smooth h_meas h_dom k hx).continuousAt.continuousWithinAt
+    apply (hasFDerivAt_integral_jetOn hs h_smooth h_meas h_dom k hx).continuousAt.continuousWithinAt
 
 theorem contDiffOn_integral (hs : IsOpen s)
-    (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
+    (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (F · t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
     (h_dom : LocallyDominatedOn F μ s) :
-    ContDiffOn ℝ ∞ (fun x => ∫ t, F x t ∂μ) s :=
+    ContDiffOn ℝ ∞ (∫ t, F · t ∂μ) s :=
   (hasFTaylorSeriesUpToOn_integral hs h_smooth h_meas h_dom).contDiffOn
 
 end OpenDomain
@@ -353,35 +337,29 @@ variable [ProperSpace H] {F : H → ℝ → E} {s : Set H} {a b : ℝ}
 jets supplies all local majorants. Properness is automatic for finite-dimensional
 real normed parameter spaces. -/
 theorem contDiffOn_integral_Ioc_of_continuous_jet (hs : IsOpen s)
-    (h_smooth : ∀ t ∈ Icc a b, ContDiffOn ℝ ∞ (fun x => F x t) s)
-    (h_jet : ∀ k, ContinuousOn (fun z : H × ℝ => jet F k z.1 z.2) (s ×ˢ Icc a b)) :
-    ContDiffOn ℝ ∞ (fun x => ∫ t in Ioc a b, F x t) s := by
+    (h_smooth : ∀ t ∈ Icc a b, ContDiffOn ℝ ∞ (F · t) s)
+    (h_jet : ∀ k, ContinuousOn (fun z => jet F k z.1 z.2) (s ×ˢ Icc a b)) :
+    ContDiffOn ℝ ∞ (∫ t in Ioc a b, F · t) s := by
   apply contDiffOn_integral hs
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     exact h_smooth t ⟨ht.1.le, ht.2⟩
   · intro k x hx
-    have hc : ContinuousOn (jet F k x) (Icc a b) :=
-      (h_jet k).comp (continuous_const.prodMk continuous_id).continuousOn
-        (fun t ht => ⟨hx, ht⟩)
-    exact (hc.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+    exact (((h_jet k).comp (continuous_const.prodMk continuous_id).continuousOn
+        (fun t ht => ⟨hx, ht⟩) : ContinuousOn (jet F k x) (Icc a b)).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
   · intro k x hx
-    obtain ⟨ε, hε, hεs⟩ := nhds_basis_closedBall.mem_iff.mp (hs.mem_nhds hx)
-    have hcompact : IsCompact (closedBall x ε ×ˢ Icc a b) :=
-      (isCompact_closedBall x ε).prod isCompact_Icc
-    have hc : ContinuousOn (fun z : H × ℝ => jet F k z.1 z.2)
-        (closedBall x ε ×ˢ Icc a b) :=
-      (h_jet k).mono (Set.prod_mono hεs Subset.rfl)
-    obtain ⟨C, hC⟩ := hcompact.exists_bound_of_continuousOn hc
+    obtain ⟨ε, hε, hεs⟩ := nhds_basis_closedBall.mem_iff.1 (hs.mem_nhds hx)
+    obtain ⟨C, hC⟩ := ((isCompact_closedBall x ε).prod isCompact_Icc : IsCompact (closedBall x ε ×ˢ Icc a b)).exists_bound_of_continuousOn ((h_jet k).mono (Set.prod_mono hεs Subset.rfl) : ContinuousOn (fun z => jet F k z.1 z.2)
+        (closedBall x ε ×ˢ Icc a b))
     refine ⟨ε, hε, ball_subset_closedBall.trans hεs, fun _ => C, integrable_const C, ?_⟩
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     intro y hy
     exact hC (y, t) ⟨ball_subset_closedBall hy, ht.1.le, ht.2⟩
 
 theorem contDiffOn_intervalIntegral_of_continuous_jet (hs : IsOpen s) (hab : a ≤ b)
-    (h_smooth : ∀ t ∈ Icc a b, ContDiffOn ℝ ∞ (fun x => F x t) s)
-    (h_jet : ∀ k, ContinuousOn (fun z : H × ℝ => jet F k z.1 z.2) (s ×ˢ Icc a b)) :
-    ContDiffOn ℝ ∞ (fun x => ∫ t in a..b, F x t) s := by
-  simpa only [intervalIntegral.integral_of_le hab] using
+    (h_smooth : ∀ t ∈ Icc a b, ContDiffOn ℝ ∞ (F · t) s)
+    (h_jet : ∀ k, ContinuousOn (fun z => jet F k z.1 z.2) (s ×ˢ Icc a b)) :
+    ContDiffOn ℝ ∞ (∫ t in a..b, F · t) s := by
+  simpa [intervalIntegral.integral_of_le hab] using
     contDiffOn_integral_Ioc_of_continuous_jet hs h_smooth h_jet
 
 end CompactInterval
@@ -393,23 +371,23 @@ variable {F : ℝ → α → E}
 /-- One-dimensional form of the same local domination condition, using actual
 scalar iterated derivatives rather than multilinear maps. -/
 def LocallyDominatedDeriv (F : ℝ → α → E) (μ : Measure α) : Prop :=
-  ∀ (k : ℕ) (x : ℝ), ∃ ε : ℝ, 0 < ε ∧ ∃ bound : α → ℝ,
+  ∀ (k : ℕ) (x : ℝ), ∃ ε, 0 < ε ∧ ∃ bound : α → ℝ,
     Integrable bound μ ∧ ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
-      ‖iteratedDeriv k (fun z => F z t) y‖ ≤ bound t
+      ‖iteratedDeriv k (F · t) y‖ ≤ bound t
 
 theorem LocallyDominatedDeriv.toLocallyDominated
     (h : LocallyDominatedDeriv F μ) : LocallyDominated F μ := by
   intro k x
-  obtain ⟨ε, hε, bound, hb, hbound⟩ := h k x
+  obtain ⟨ε, hε, bound, hb, hA⟩ := h k x
   refine ⟨ε, hε, bound, hb, ?_⟩
-  simpa only [jet, norm_iteratedFDeriv_eq_norm_iteratedDeriv] using hbound
+  simpa [jet, norm_iteratedFDeriv_eq_norm_iteratedDeriv] using hA
 
 theorem aestronglyMeasurable_jet_of_iteratedDeriv
     (h : ∀ k x, AEStronglyMeasurable
-      (fun t => iteratedDeriv k (fun y => F y t) x) μ) :
+      (fun t => iteratedDeriv k (F · t) x) μ) :
     ∀ k x, AEStronglyMeasurable (jet F k x) μ := by
   intro k x
-  change AEStronglyMeasurable (fun t => iteratedFDeriv ℝ k (fun y => F y t) x) μ
+  change AEStronglyMeasurable (fun t => iteratedFDeriv ℝ k (F · t) x) μ
   simp_rw [iteratedFDeriv_eq_equiv_comp, Function.comp_apply]
   exact (ContinuousMultilinearMap.piFieldEquiv ℝ (Fin k) E).continuous.comp_aestronglyMeasurable
     (h k x)
@@ -417,21 +395,21 @@ theorem aestronglyMeasurable_jet_of_iteratedDeriv
 /-- The scalar-parameter interface can be applied directly to a restricted
 Lebesgue measure, including `volume.restrict (Ioi 0)`. -/
 theorem contDiff_integral_of_iteratedDeriv
-    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
+    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (F · t))
     (h_meas : ∀ k x, AEStronglyMeasurable
-      (fun t => iteratedDeriv k (fun y => F y t) x) μ)
+      (fun t => iteratedDeriv k (F · t) x) μ)
     (h_dom : LocallyDominatedDeriv F μ) :
-    ContDiff ℝ ∞ (fun x => ∫ t, F x t ∂μ) :=
+    ContDiff ℝ ∞ (∫ t, F · t ∂μ) :=
   contDiff_integral h_smooth (aestronglyMeasurable_jet_of_iteratedDeriv h_meas)
     h_dom.toLocallyDominated
 
 theorem iteratedDeriv_integral
-    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
+    (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (F · t))
     (h_meas : ∀ k x, AEStronglyMeasurable
-      (fun t => iteratedDeriv k (fun y => F y t) x) μ)
-    (h_dom : LocallyDominatedDeriv F μ) (k : ℕ) (x : ℝ) :
-    iteratedDeriv k (fun y => ∫ t, F y t ∂μ) x =
-      ∫ t, iteratedDeriv k (fun y => F y t) x ∂μ := by
+      (fun t => iteratedDeriv k (F · t) x) μ)
+    (h_dom : LocallyDominatedDeriv F μ) k x :
+    iteratedDeriv k (∫ t, F · t ∂μ) x =
+      ∫ t, iteratedDeriv k (F · t) x ∂μ := by
   have hm := aestronglyMeasurable_jet_of_iteratedDeriv h_meas
   have hd := h_dom.toLocallyDominated
   rw [iteratedDeriv_eq_iteratedFDeriv,

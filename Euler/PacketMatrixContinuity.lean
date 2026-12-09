@@ -25,7 +25,7 @@ namespace EulerPacketMovingFrame
 open Set EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay InnerProductSpace
 
 theorem rescaledFrame_continuousOn (B D : ℝ → Space →L[ℝ] Space)
-    {m v : ℝ → Space} {S U : Set ℝ} {t₀ a ε : ℝ}
+    {m v} {S U} {t₀ a ε}
     (hmap : MapsTo (physicalTime t₀ a ε) U S)
     (hDc : ContinuousOn D S)
     (hm : ∀ t ∈ S, HasDerivWithinAt m (-(B t).adjoint (m t)) S t)
@@ -33,32 +33,32 @@ theorem rescaledFrame_continuousOn (B D : ℝ → Space →L[ℝ] Space)
       (2*⟪m t,(B t) (v t)⟫_ℝ/‖m t‖^2) • m t) S t)
     (hm0 : ∀ t ∈ S, m t ≠ 0) (hv0 : ∀ t ∈ S, v t ≠ 0)
     (hmv : ∀ t ∈ S, ⟪m t,v t⟫_ℝ = 0) :
-    ∀ i j, ContinuousOn (fun τ => rescaledFrame D m v t₀ a ε τ i j) U := by
+    ∀ i j, ContinuousOn (rescaledFrame D m v t₀ a ε · i j) U := by
   have ht : ContinuousOn (physicalTime t₀ a ε) U := by unfold physicalTime; fun_prop
-  have hf : ∀ i, ContinuousOn (fun t => normalizedFrame m v t i) S := by
+  have hf : ∀ i, ContinuousOn (normalizedFrame m v · i) S := by
     intro i t hts
     exact (normalizedFrame_hasDerivWithinAt (B t) (hm t hts) (hv t hts)
       (hm0 t hts) (hv0 t hts) (hmv t hts) i).continuousWithinAt
   intro i j
   exact ((hf i).comp ht hmap).inner ((hDc.comp ht hmap).clm_apply ((hf j).comp ht hmap))
 
-theorem frameSkew_continuousOn {B : ℝ → Fin 3 → Fin 3 → ℝ} {U : Set ℝ}
-    (hB : ∀ i j, ContinuousOn (fun τ => B τ i j) U) :
+theorem frameSkew_continuousOn {B : ℝ → Fin 3 → Fin 3 → ℝ} {U}
+    (hB : ∀ i j, ContinuousOn (B · i j) U) :
     ∀ i j, ContinuousOn (fun τ => frameSkew (B τ) i j) U := by
   intro i j
   unfold frameSkew
   split_ifs <;> fun_prop
 
-theorem scaledRayEntry_continuousOn {M S : ℝ → Fin 3 → Fin 3 → ℝ} {U : Set ℝ}
-    (a ε : ℝ) (hM : ∀ i j, ContinuousOn (fun τ => M τ i j) U)
-    (hS : ∀ i j, ContinuousOn (fun τ => S τ i j) U) :
+theorem scaledRayEntry_continuousOn {M S : ℝ → Fin 3 → Fin 3 → ℝ} {U}
+    a ε (hM : ∀ i j, ContinuousOn (M · i j) U)
+    (hS : ∀ i j, ContinuousOn (S · i j) U) :
     ∀ i j, ContinuousOn (fun τ => scaledRayEntry a ε (M τ) (S τ) i j) U := by
   intro i j
   unfold scaledRayEntry
   fun_prop
 
-theorem scaledVelocityEntry_continuousOn {M : ℝ → Fin 3 → Fin 3 → ℝ} {U : Set ℝ}
-    (a ε : ℝ) (hM : ∀ i j, ContinuousOn (fun τ => M τ i j) U) :
+theorem scaledVelocityEntry_continuousOn {M : ℝ → Fin 3 → Fin 3 → ℝ} {U}
+    a ε (hM : ∀ i j, ContinuousOn (M · i j) U) :
     ∀ i j, ContinuousOn (fun τ => scaledVelocityEntry a ε (M τ) i j) U := by
   intro i j
   unfold scaledVelocityEntry

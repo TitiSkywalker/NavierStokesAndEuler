@@ -17,13 +17,12 @@ noncomputable section
 namespace EulerBoundedLipschitzFlow.Data
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  (V : EulerBoundedLipschitzFlow.Data E)
+  (V : Data E)
 
-theorem flow_add_eq (c : E) (hc : ∀ t x, V.velocity t (x+c)=V.velocity t x)
-    (s t : ℝ) (x : E) : V.flow s t (x+c)=V.flow s t x+c := by
-  have h := V.flow_unique s (x+c) (fun r => V.flow s r x+c)
-    (fun r => by simpa only [hc] using (V.flow_hasDerivAt s r x).add_const c)
-    (by rw [V.flow_initial])
-  exact (congrFun h t).symm
+theorem flow_add_eq c (hc : ∀ t x, V.velocity t (x+c)=V.velocity t x)
+    s t x : V.flow s t (x+c)=V.flow s t x+c := by
+  exact (congrFun (V.flow_unique s (x+c) (V.flow s · x+c)
+      (fun r => by simpa [hc] using (V.flow_hasDerivAt s r x).add_const c)
+      (by rw [V.flow_initial])) t).symm
 
 end EulerBoundedLipschitzFlow.Data

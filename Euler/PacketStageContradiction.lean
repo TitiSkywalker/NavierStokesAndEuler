@@ -46,35 +46,25 @@ theorem false_of_evolution
     fun n => (P n).state.regularity.ordinaryEvolution
   let times : ∀ n, Icc (0 : ℝ) (durations n) :=
     fun n => ⟨(P n).time,(P n).time_nonneg,(P n).time_lt.le⟩
-  have hfield (n : ℕ) :
-      (((U.restrictTime (durations n) (hD n) (hDT n)).difference (V n))
-        ⟨0,le_rfl,hD n⟩).field = (fun x => (P n).state.evolution.velocity (0,x))-u₀ := by
-    funext x
-    rw [Evolution.difference,fieldSub_field]
-    change ((P n).state.regularity.velocity ⟨0,le_rfl,(P n).parent.T_pos.le⟩).field x-
-        (U.velocity ⟨0,le_rfl,(baseHorizon_pos S.J S.j_one S.x_pos).le⟩).field x = _
-    rw [hU₀,← (P n).state.regularity.velocity_match ⟨0,le_rfl,(P n).parent.T_pos.le⟩ x]
-    rfl
-  have hnorm (n : ℕ) :
-      tensorNorm 3 ((U.restrictTime (durations n) (hD n) (hDT n)).difference
-        (V n) ⟨0,le_rfl,hD n⟩) =
-      derivativeSum 3 ((fun x => (P n).state.evolution.velocity (0,x))-u₀) := by
-    rw [tensorNorm_eq_derivativeSum,hfield]
-  have hlim : Tendsto (fun n => tensorNorm 3
+  apply (U.no_gradient_escape_of_initial_tendsto_varying durations hD hDT V (show Tendsto (fun n => tensorNorm 3
       ((U.restrictTime (durations n) (hD n) (hDT n)).difference (V n) ⟨0,le_rfl,hD n⟩))
-      atTop (𝓝 0) := by
-    simpa only [hnorm] using hinit
-  have hno := U.no_gradient_escape_of_initial_tendsto_varying durations hD hDT V hlim times
-  apply hno
-  have hactual (n : ℕ) : ((V n).velocity (times n)).field =
-      fun x => (P n).state.evolution.velocity ((P n).time,x) :=
-    funext (fun x => ((P n).state.regularity.velocity_match (times n) x).symm)
-  have heq : (fun n => ‖fderiv ℝ ((V n).velocity (times n)).field 0‖) =
-      fun n => (P n).activationGradient := by
-    funext n
-    rw [hactual]
-    rfl
-  rw [heq]
+      atTop (𝓝 0) by simpa [(fun n ↦ show tensorNorm 3 ((U.restrictTime (durations n) (hD n) (hDT n)).difference
+        (V n) ⟨0,le_rfl,hD n⟩) =
+      derivativeSum 3 ((fun x => (P n).state.evolution.velocity (0,x))-u₀) by
+          rw [tensorNorm_eq_derivativeSum,(fun n ↦ show (((U.restrictTime (durations n) (hD n) (hDT n)).difference (V n))
+              ⟨0,le_rfl,hD n⟩).field = (fun x => (P n).state.evolution.velocity (0,x))-u₀ by
+              funext x
+              rw [Evolution.difference,fieldSub_field]
+              change ((P n).state.regularity.velocity ⟨0,le_rfl,(P n).parent.T_pos.le⟩).field x-
+                  (U.velocity ⟨0,le_rfl,(baseHorizon_pos S.J S.j_one S.x_pos).le⟩).field x = _
+              rw [hU₀,← (P n).state.regularity.velocity_match ⟨0,le_rfl,(P n).parent.T_pos.le⟩ x]
+              rfl)])] using hinit) times)
+  rw [(show (fun n => ‖fderiv ℝ ((V n).velocity (times n)).field 0‖) =
+      fun n => (P n).activationGradient by
+      funext n
+      rw [(fun n ↦ ((funext (fun x => ((P n).state.regularity.velocity_match (times n) x).symm)) : ((V n).velocity (times n)).field =
+        fun x => (P n).state.evolution.velocity ((P n).time,x)))]
+      rfl)]
   exact gradient_atTop P
 
 theorem no_euler_evolution_of_initial_H3 :

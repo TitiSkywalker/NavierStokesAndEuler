@@ -43,7 +43,7 @@ variable {P : ℝ} [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
   (primary : Profile) (hprimary : ProfileRegularity P M.T M.T_pos.le D.support primary)
 
 include hT τ hτ hτT B C hmean hhigh hcorrector hprimary in
-theorem joined_profiles_regular (p : ℕ) :
+theorem joined_profiles_regular p :
     Nonempty (ProfileRegularity P M.T M.T_pos.le D.support (profiles O primary p)) := by
   induction p using Nat.strong_induction_on with
   | h p ih =>

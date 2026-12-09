@@ -91,46 +91,15 @@ theorem KnownTerm.integral_zero_of_zeroMean (F : PrefixFields P T p a)
     (k : KnownTerm) (hk : k.zeroMean = true) (i j : ℕ)
     (t : Icc (0 : ℝ) T) (x : Space) :
     (∫ θ in (0 : ℝ)..P, k.raw O p a i j (t,(x,θ))) = 0 := by
-  cases k <;> simp only [KnownTerm.zeroMean, Bool.false_eq_true] at hk
-  · by_cases h : i+j=p+1
-    · simpa only [KnownTerm.raw, h, ite_true, KnownPiece.jet] using
+  cases k <;> simp only [KnownTerm.zeroMean, Bool.false_eq_true] at hk <;> by_cases h : i+j=p+1
+  · simpa only [KnownTerm.raw, h, ite_true, KnownPiece.jet] using
         mean_primary_integral_zero C.normal (F.piece .high j) O.interval
           (KnownPiece.mean_angle hB i) t x
-    · simp only [KnownTerm.raw, h, ite_false, intervalIntegral.integral_zero]
-  · by_cases h : i+j=p+1
-    · simpa only [KnownTerm.raw, h, ite_true, KnownPiece.jet] using
+  · simp only [KnownTerm.raw, h, ite_false, intervalIntegral.integral_zero]
+  · simpa only [KnownTerm.raw, h, ite_true, KnownPiece.jet] using
         mean_primary_integral_zero C.normal (F.piece .corrector j) O.interval
           (KnownPiece.mean_angle hB i) t x
-    · simp only [KnownTerm.raw, h, ite_false, intervalIntegral.integral_zero]
-
-theorem KnownTerm.angleIndependent_of_meanOnly (F : PrefixFields P T p a)
-    (C : CoefficientData P T O)
-    (hB : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) T) x θ,
-      (a i).mean (t,(x,θ)) = (a i).mean (t,(x,0)))
-    (k : KnownTerm) (hk : k.meanOnly = true) (i j : ℕ)
-    (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) :
-    k.raw O p a i j (t,(x,θ)) = k.raw O p a i j (t,(x,0)) := by
-  cases k with
-  | slow l r =>
-    cases l <;> cases r <;> simp only [KnownTerm.meanOnly, Bool.false_eq_true] at hk
-    by_cases h : i+j=p
-    · have hA : ∀ s : ℝ, O.inverseFrame (t,(x,s)) = O.inverseFrame (t,(x,0)) := by
-        intro s
-        rw [C.inverse.raw_eq,C.inverse.raw_eq]
-      simpa only [KnownTerm.raw, h, ite_true] using
-        (F.meanPiece_angleIndependent hB i t x).slowAdvection
-          (F.meanPiece_angleIndependent hB j t x) (fun s => O.inverseFrame (t,(x,s))) hA θ
-    · simp [KnownTerm.raw, h]
-  | _ => simp only [KnownTerm.meanOnly, Bool.false_eq_true] at hk
-
-theorem angleMean_eq_of_angleIndependent {raw : VectorField}
-    (t : ℝ) (x : Space) (h : ∀ θ : ℝ, raw (t,(x,θ)) = raw (t,(x,0))) (θ : ℝ) :
-    angleMean P raw (t,(x,θ)) = raw (t,(x,θ)) := by
-  have he : (fun s : ℝ => raw (t,(x,s))) = fun _ => raw (t,(x,0)) := funext h
-  unfold angleMean
-  rw [he, intervalIntegral.integral_const, sub_zero, smul_smul,
-    inv_mul_cancel₀ (ne_of_gt (Fact.out : 0 < P)), one_smul]
-  exact (h θ).symm
+  · simp only [KnownTerm.raw, h, ite_false, intervalIntegral.integral_zero]
 
 namespace KnownTerm
 
@@ -159,10 +128,28 @@ theorem highRaw_eq (F : PrefixFields P T p a) (C : CoefficientData P T O)
       k.raw O p a i j (t,(x,θ))-angleMean O.period (k.raw O p a i j) (t,(x,θ)) := by
   by_cases hm : k.meanOnly = true
   · simp only [highRaw, ite_eq_left hm, Pi.zero_apply, C.period_eq]
-    rw [angleMean_eq_of_angleIndependent (t : ℝ) x (angleIndependent_of_meanOnly F C hB k hm i j t x), sub_self]
+    rw [(fun {raw : VectorField}
+    (t : ℝ) (h : ∀ θ : ℝ, raw (t,(x,θ)) = raw (t,(x,0))) (θ : ℝ) ↦ show angleMean P raw (t,(x,θ)) = raw (t,(x,θ)) by
+        unfold angleMean
+        rw [(funext h : (fun s : ℝ => raw (t,(x,s))) = fun _ => raw (t,(x,0))), intervalIntegral.integral_const, sub_zero, smul_smul,
+          inv_mul_cancel₀ (ne_of_gt (Fact.out : 0 < P)), one_smul]
+        exact (h θ).symm) (t : ℝ) ((fun (hk : k.meanOnly = true) 
+    (θ : ℝ) ↦ show k.raw O p a i j (t,(x,θ)) = k.raw O p a i j (t,(x,0)) by
+        cases k with
+        | slow l r =>
+          cases l <;> cases r <;> simp only [KnownTerm.meanOnly, Bool.false_eq_true] at hk
+          by_cases h : i+j=p
+          · have hA : ∀ s : ℝ, O.inverseFrame (t,(x,s)) = O.inverseFrame (t,(x,0)) := by
+              intro s
+              rw [C.inverse.raw_eq,C.inverse.raw_eq]
+            simpa only [KnownTerm.raw, h, ite_true] using
+              (F.meanPiece_angleIndependent hB i t x).slowAdvection
+                (F.meanPiece_angleIndependent hB j t x) (fun s => O.inverseFrame (t,(x,s))) hA θ
+          · simp [KnownTerm.raw, h]
+        | _ => simp only [KnownTerm.meanOnly, Bool.false_eq_true] at hk) hm), sub_self]
   · by_cases hz : k.zeroMean = true
     · simp only [highRaw, ite_eq_right hm, ite_eq_left hz, angleMean, C.period_eq,
-        integral_zero_of_zeroMean F C hB k hz i j t x, smul_zero, sub_zero]
+          integral_zero_of_zeroMean F C hB k hz i j t x, smul_zero, sub_zero]
     · simp only [highRaw, ite_eq_right hm, ite_eq_right hz, Pi.sub_apply]
 
 end KnownTerm

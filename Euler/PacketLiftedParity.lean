@@ -47,7 +47,7 @@ theorem Budget.correctedFieldTower_odd (E : ParityData P A) (t : Icc (0 : ℝ) T
     -reflection P ((B.correctedFieldTower P).field t)=(B.correctedFieldTower P).field t := by
   change -reflection P (A.approximation.field t+B.commonPath P t)=
     A.approximation.field t+B.commonPath P t
-  rw [map_add,neg_add,E.approximation,B.commonPath_odd P E]
+  simp only [map_add, neg_add, E.approximation, B.commonPath_odd P E]
 
 theorem Budget.liftedPacketCoefficient_odd {raw : VectorField}
     (G : Field P T raw) (hG : A.approximation=G.toFieldTower)
@@ -56,9 +56,7 @@ theorem Budget.liftedPacketCoefficient_odd {raw : VectorField}
   intro z
   rw [B.liftedPacketCoefficient_eq_corrected P G hG,
     B.liftedPacketCoefficient_eq_corrected P G hG]
-  have hc : coveringMap P (-z) = -coveringMap P z := by
-    simp only [coveringMap,Prod.fst_neg,Prod.snd_neg,AddCircle.coe_neg,Prod.neg_mk]
-  rw [hc,(B.correctedFieldTower P).pointField_odd (B.correctedFieldTower_odd P E) t]
+  rw [(show coveringMap P (-z) = -coveringMap P z by simp only [coveringMap,Prod.fst_neg,Prod.snd_neg,AddCircle.coe_neg,Prod.neg_mk]),(B.correctedFieldTower P).pointField_odd (B.correctedFieldTower_odd P E) t]
   exact (EulerLiftedTransportTrace.transportLinear A.κ A.direction).map_neg _
 
 end EulerAllOrderDriftCorrection

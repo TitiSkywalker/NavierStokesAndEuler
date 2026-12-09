@@ -35,8 +35,8 @@ def scaleTimeMap (S T c : ℝ) (hc : 0 ≤ c) (hct : c*T ≤ S) :
     (mul_le_mul_of_nonneg_left t.property.2 hc).trans hct⟩
   continuous_toFun := (continuous_subtype_val.const_mul c).subtype_mk _
 
-@[simp] theorem scaleTimeMap_val (S T c : ℝ) (hc : 0 ≤ c) (hct : c*T ≤ S)
-    (t : Icc (0 : ℝ) T) : ((scaleTimeMap S T c hc hct t) : ℝ)=c*t := rfl
+@[simp] theorem scaleTimeMap_val S T c hc hct
+    t : ((scaleTimeMap S T c hc hct t) : ℝ)=c*t := rfl
 
 namespace Evolution
 
@@ -59,7 +59,7 @@ def rescale (U : Evolution S hS) (T : ℝ) (hT : 0 ≤ T)
   time_law t ht x := by
     have hcs : c*t ∈ Ioo (0 : ℝ) S :=
       ⟨mul_pos hc ht.1,(mul_lt_mul_of_pos_left ht.2 hc).trans_le hct⟩
-    have hi : HasDerivAt (fun r : ℝ => c*r) c t := by
+    have hi : HasDerivAt (fun r => c*r) c t := by
       simpa only [id_eq,mul_one] using (hasDerivAt_id t).const_mul c
     have hd := ((U.time_law (c*t) hcs x).scomp t hi).const_smul c
     have he : (fun r => scaleField c
@@ -89,13 +89,13 @@ def rescale (U : Evolution S hS) (T : ℝ) (hT : 0 ≤ T)
     rw [hrhs]
     exact hd.congr_of_eventuallyEq he
 
-@[simp] theorem rescale_velocity (U : Evolution S hS) (T : ℝ) (hT : 0 ≤ T)
-    (c : ℝ) (hc : 0 < c) (hct : c*T ≤ S) (t : Icc (0 : ℝ) T) :
+@[simp] theorem rescale_velocity (U : Evolution S hS) T hT
+    c hc hct t :
     (U.rescale T hT c hc hct).velocity t =
       scaleField c (U.velocity (scaleTimeMap S T c hc.le hct t)) := rfl
 
-theorem rescale_initial (U : Evolution S hS) (T : ℝ) (hT : 0 ≤ T)
-    (c : ℝ) (hc : 0 < c) (hct : c*T ≤ S) :
+theorem rescale_initial (U : Evolution S hS) T hT
+    c hc hct :
     (U.rescale T hT c hc hct).velocity ⟨0,le_rfl,hT⟩ =
       scaleField c (U.velocity ⟨0,le_rfl,hS⟩) := by
   rw [rescale_velocity]

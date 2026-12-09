@@ -52,17 +52,16 @@ local instance : NormedAlgebra ℝ (α →ᵇ U →L[ℝ] U) := inferInstance
 def gramField (Q : α →ᵇ U →L[ℝ] E) : α →ᵇ U →L[ℝ] U :=
   compositionMap (adjointMap Q) Q
 
-@[simp] theorem gramField_apply (Q : α →ᵇ U →L[ℝ] E) (x : α) : gramField Q x = gram (Q x) := rfl
+@[simp] theorem gramField_apply (Q : α →ᵇ U →L[ℝ] E) x : gramField Q x = gram (Q x) := rfl
 
 variable (Q : α →ᵇ U →L[ℝ] E) (c : ℝ) (hc : 0 < c)
   (hQ : ∀ x v, c*‖v‖^2 ≤ ‖Q x v‖^2)
 
 /-- Continuity of the actual pointwise coercive inverse. -/
 theorem inverseField_continuous : Continuous (fun x => gramInverse (Q x) c hc (hQ x)) := by
-  have heq : (fun x => gramInverse (Q x) c hc (hQ x)) = fun x => Ring.inverse (gram (Q x)) := by
-    funext x
-    exact coerciveInverse_eq_ringInverse (gram (Q x)) c hc (gram_coercive (Q x) c (hQ x))
-  rw [heq,continuous_iff_continuousAt]
+  rw [(show (fun x => gramInverse (Q x) c hc (hQ x)) = fun x => Ring.inverse (gram (Q x)) by
+      funext x
+      exact coerciveInverse_eq_ringInverse (gram (Q x)) c hc (gram_coercive (Q x) c (hQ x))),continuous_iff_continuousAt]
   intro x
   let e := coerciveEquiv (gram (Q x)) c hc (gram_coercive (Q x) c (hQ x))
   have he : (e.toUnit : U →L[ℝ] U) = gram (Q x) := by
@@ -77,10 +76,9 @@ def inverseField : α →ᵇ U →L[ℝ] U :=
   BoundedContinuousFunction.ofNormedAddCommGroup (fun x => gramInverse (Q x) c hc (hQ x))
     (inverseField_continuous Q c hc hQ) c⁻¹ (fun x => gramInverse_norm (Q x) c hc (hQ x))
 
-@[simp] theorem inverseField_apply (x : α) : inverseField Q c hc hQ x = gramInverse (Q x) c hc (hQ x) := rfl
+@[simp] theorem inverseField_apply x : inverseField Q c hc hQ x = gramInverse (Q x) c hc (hQ x) := rfl
 
-theorem inverseField_norm : ‖inverseField Q c hc hQ‖ ≤ c⁻¹ :=
-  BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _ (inv_nonneg.mpr hc.le) _
+theorem inverseField_norm : ‖inverseField Q c hc hQ‖ ≤ c⁻¹ := BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _ (inv_nonneg.2 hc.le) _
 
 /-- This actual inverse forms a unit in the bounded-field algebra. -/
 def gramFieldUnit : (α →ᵇ U →L[ℝ] U)ˣ where
@@ -89,13 +87,13 @@ def gramFieldUnit : (α →ᵇ U →L[ℝ] U)ˣ where
   val_inv := by
     apply BoundedContinuousFunction.ext
     intro x
-    apply ContinuousLinearMap.ext
+    apply ext
     intro v
     exact gram_inverse_apply (Q x) c hc (hQ x) v
   inv_val := by
     apply BoundedContinuousFunction.ext
     intro x
-    apply ContinuousLinearMap.ext
+    apply ext
     intro v
     exact inverse_gram_apply (Q x) c hc (hQ x) v
 
@@ -116,7 +114,7 @@ local instance instNormedSpaceRealContinuousMapBoundedContinuousFunctionContinuo
 def gramPath (Qp : C(K,α →ᵇ U →L[ℝ] E)) : C(K,α →ᵇ U →L[ℝ] U) :=
   pathCompositionMap (pathAdjointMap Qp) Qp
 
-@[simp] theorem gramPath_apply (Qp : C(K,α →ᵇ U →L[ℝ] E)) (t : K) : gramPath Qp t = gramField (Qp t) := rfl
+@[simp] theorem gramPath_apply (Qp : C(K,α →ᵇ U →L[ℝ] E)) t : gramPath Qp t = gramField (Qp t) := rfl
 
 /-- The constructed inverse is continuous in the spatial uniform norm as time varies. -/
 def inversePath (Qp : C(K,α →ᵇ U →L[ℝ] E))
@@ -131,13 +129,13 @@ def inversePath (Qp : C(K,α →ᵇ U →L[ℝ] E))
       (x := t) (gramPath Qp).continuous.continuousAt
 
 @[simp] theorem inversePath_apply (Qp : C(K,α →ᵇ U →L[ℝ] E))
-    (hLower : ∀ t x v, c*‖v‖^2 ≤ ‖Qp t x v‖^2) (t : K) (x : α) :
+    hLower t x :
     inversePath c hc Qp hLower t x = gramInverse (Qp t x) c hc (hLower t x) := rfl
 
 /-- The uniform time-space inverse bound is the same coercive bound. -/
 theorem inversePath_norm (Qp : C(K,α →ᵇ U →L[ℝ] E))
-    (hLower : ∀ t x v, c*‖v‖^2 ≤ ‖Qp t x v‖^2) : ‖inversePath c hc Qp hLower‖ ≤ c⁻¹ := by
-  apply (ContinuousMap.norm_le _ (inv_nonneg.mpr hc.le)).2
+    hLower : ‖inversePath c hc Qp hLower‖ ≤ c⁻¹ := by
+  apply (ContinuousMap.norm_le _ (inv_nonneg.2 hc.le)).2
   intro t
   exact inverseField_norm (Qp t) c hc (hLower t)
 
@@ -157,24 +155,22 @@ def gramPathUnit (Qp : C(K,α →ᵇ U →L[ℝ] E))
 
 /-- The actual inverse path is the algebra inverse in the uniform time-space norm. -/
 theorem inversePath_eq_ringInverse (Qp : C(K,α →ᵇ U →L[ℝ] E))
-    (hLower : ∀ t x v, c*‖v‖^2 ≤ ‖Qp t x v‖^2) :
+    hLower :
     inversePath c hc Qp hLower = Ring.inverse (gramPath Qp) :=
   (Ring.inverse_unit (M₀ := C(K,α →ᵇ U →L[ℝ] U)) (gramPathUnit c hc Qp hLower)).symm
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- Smoothness of the actual uniform Gram coefficient path. -/
-theorem gramPath_contDiff (A : P → C(K,α →ᵇ U →L[ℝ] E)) {n : ℕ∞ω} (hA : ContDiff ℝ n A) :
+theorem gramPath_contDiff (A : P → C(K,α →ᵇ U →L[ℝ] E)) {n} (hA : ContDiff ℝ n A) :
     ContDiff ℝ n (fun a => gramPath (A a)) :=
   pathComposition_contDiff (fun a => pathAdjointMap (A a)) A ((pathAdjointMap (α := α) (K := K) (U := U) (E := E)).contDiff.comp hA) hA
 
 /-- Smoothness of the constructed inverse in the uniform time-space norm. -/
 theorem inversePath_contDiff (A : P → C(K,α →ᵇ U →L[ℝ] E))
-    (hLower : ∀ a t x v, c*‖v‖^2 ≤ ‖A a t x v‖^2) {n : ℕ∞ω} (hA : ContDiff ℝ n A) :
+    (hLower : ∀ a t x v, c*‖v‖^2 ≤ ‖A a t x v‖^2) {n} (hA : ContDiff ℝ n A) :
     ContDiff ℝ n (fun a => inversePath c hc (A a) (hLower a)) := by
-  have heq : (fun a => inversePath c hc (A a) (hLower a)) = Ring.inverse ∘ (fun a => gramPath (A a)) :=
-    funext (fun a => inversePath_eq_ringInverse c hc (A a) (hLower a))
-  rw [heq,contDiff_iff_contDiffAt]
+  simp only [(funext (fun a => inversePath_eq_ringInverse c hc (A a) (hLower a)) : (fun a => inversePath c hc (A a) (hLower a)) = Ring.inverse ∘ (fun a => gramPath (A a))), contDiff_iff_contDiffAt]
   intro a
   exact (contDiffAt_ringInverse ℝ (R := C(K,α →ᵇ U →L[ℝ] U))
     (gramPathUnit c hc (A a) (hLower a))).comp a (gramPath_contDiff A hA).contDiffAt

@@ -37,24 +37,23 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
 
 include hQ₁ hY in
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem endpointForcing_odd (t : Icc (0 : ℝ) T) :
+theorem endpointForcing_odd t :
     reflection P (D.endpointForcing P Y t) = -D.endpointForcing P Y t := by
   change reflection P ((2 : ℝ) • fullOperatorMap P (D.Q₁ t) (T⁻¹ • Y)) =
     -((2 : ℝ) • fullOperatorMap P (D.Q₁ t) (T⁻¹ • Y))
-  rw [map_smul,reflection_fullOperator P (D.Q₁ t) (hQ₁ t),map_smul,hY,smul_neg,map_neg,smul_neg]
+  simp only [map_smul, reflection_fullOperator P (D.Q₁ t) (hQ₁ t), hY, smul_neg, map_neg]
 
 include hQ hQ₁ hH hY
 
-theorem endpointCoordinate_odd (t : Icc (0 : ℝ) T) :
+theorem endpointCoordinate_odd t :
     reflection P (D.endpointCoordinate P Y t) = -D.endpointCoordinate P Y t := by
-  rw [D.endpointCoordinate_eq_const_sub P Y t,map_sub,map_smul,hY,smul_neg,
-    D.velocityPath_odd P hQ hQ₁ hH (D.endpointForcing P Y) (D.endpointForcing_odd P hQ₁ Y hY) t]
+  simp only [D.endpointCoordinate_eq_const_sub P Y t, map_sub, map_smul, hY, smul_neg, D.velocityPath_odd P hQ hQ₁ hH (D.endpointForcing P Y) (D.endpointForcing_odd P hQ₁ Y hY) t]
   module
 
-theorem endpointVelocity_odd (t : Icc (0 : ℝ) T) :
+theorem endpointVelocity_odd t :
     reflection P (D.endpointVelocity P Y t) = -D.endpointVelocity P Y t := by
   change reflection P (fullOperatorMap P (D.Q t) (D.endpointCoordinate P Y t)) = _
-  rw [reflection_fullOperator P (D.Q t) (hQ t),D.endpointCoordinate_odd P hQ hQ₁ hH Y hY t,map_neg]
+  simp only [reflection_fullOperator P (D.Q t) (hQ t), D.endpointCoordinate_odd P hQ hQ₁ hH Y hY t, map_neg]
   rfl
 
 end EulerCylinderDirichlet.Coefficients

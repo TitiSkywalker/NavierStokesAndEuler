@@ -110,7 +110,7 @@ theorem velocityLp_norm_bounded :
   have habs := le_abs_self E
   have habs0 := abs_nonneg E
   have hn := norm_nonneg (h.velocityLp t)
-  nlinarith [sq_nonneg (|E|)]
+  nlinarith only [sq_nonneg (|E|), hE, he, habs, habs0, hn]
 
 /-- Every `L²` test pairing is continuous. This is weak time continuity of the
 velocity in `L²`, derived from the exact Comparator hypotheses. -/

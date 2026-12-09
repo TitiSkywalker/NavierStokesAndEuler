@@ -76,10 +76,10 @@ def solutionFamily (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
 
 include hB in
 /-- Actual coefficient and data regularity give actual smoothness of the solved family. -/
-theorem solutionFamily_contDiff (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
-    (f : C(Icc (0 : ℝ) T,CylinderL2 period V)) (a₀ : CylinderL2 period V)
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a f))
-    (ha₀ : ContDiff ℝ ∞ (fun a : LiftTangent => translate period a a₀)) :
+theorem solutionFamily_contDiff g hg
+    (f : C(Icc (0 : ℝ) T,CylinderL2 period V)) a₀
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a f))
+    (ha₀ : ContDiff ℝ ∞ (fun a => translate period a a₀)) :
     ContDiff ℝ ∞ (solutionFamily period T hT Ω hΩ B g hg f a₀) :=
   weightedSolution_contDiff T hT (coefficientFamily period T Ω hΩ B) (evolutionFamily period T hT Ω hΩ B)
     g hg (translatedForcing period Ω hΩ f) (translatedData period Ω hΩ a₀)
@@ -88,28 +88,27 @@ theorem solutionFamily_contDiff (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g 
 
 /-- Localized pointwise H3 is precisely the needed base-parameter L² bound. -/
 theorem evolutionFamily_propagator_zero
-    (g : Icc (0 : ℝ) T → ℝ) (hg : ∀ t, 0 < g t) (C : ℝ) (hC : 0 ≤ C)
-    (hprop : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ∀ x ∈ Ω,
+    (g : Icc (0 : ℝ) T → ℝ) (hg : ∀ t, 0 < g t) C (hC : 0 ≤ C)
+    (hprop : ∀ t s, s ≤ t → ∀ x ∈ Ω,
       ‖((fundamentalPath T hT B).forward t x).comp
         ((fundamentalPath T hT B).backward s x)‖ ≤ C*g t/g s)
-    (t s : Icc (0 : ℝ) T) (hst : s ≤ t) :
+    t s (hst : s ≤ t) :
     ‖(evolutionFamily period T hT Ω hΩ B 0).propagator t s‖ ≤ C*g t/g s := by
-  have hz : translateCoefficientPath B (0 : Space) = B := by
-    apply ContinuousMap.ext
-    intro r
-    exact translated_zero (B r)
   change ‖(constructedEvolution period Ω hΩ T hT (translateCoefficientPath B 0)).propagator t s‖ ≤ _
-  rw [hz]
+  rw [(show translateCoefficientPath B (0 : Space) = B by
+      apply ContinuousMap.ext
+      intro r
+      exact translated_zero (B r))]
   exact constructedEvolution_propagator_norm period Ω hΩ T hT B g hg C hC hprop t s hst
 
 /-- The locally translated family equals the actual cylinder L² mixed translation orbit
 of the actual normalized source solution. -/
 theorem solutionFamily_translation_eventually
-    (K : Set Space) (hK : MeasurableSet K) (hKc : IsCompact K) (hΩo : IsOpen Ω) (hsub : K ⊆ Ω)
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
+    K hK (hKc : IsCompact K) (hΩo : IsOpen Ω) (hsub : K ⊆ Ω)
+    g hg
     (f : C(Icc (0 : ℝ) T,Supported period V K hK))
     (a₀ : Supported period V K hK) :
-    (fun a : LiftTangent => includePath period Ω hΩ
+    (fun a => includePath period Ω hΩ
       (solutionFamily period T hT Ω hΩ B g hg (includePath period K hK f) (a₀ : CylinderL2 period V) a)) =ᶠ[𝓝 0]
       (fun a => pathTranslate period a (includePath period K hK
         ((constructedEvolution period K hK T hT B).weightedSolution g hg f a₀))) :=
@@ -122,22 +121,19 @@ include hΩ hB in
 /-- The locally constructed family proves genuine smoothness of the entire
 mixed translation orbit of the actual solution. -/
 theorem source_solution_contDiff
-    (K : Set Space) (hK : MeasurableSet K) (hKc : IsCompact K) (hΩo : IsOpen Ω) (hsub : K ⊆ Ω)
-    (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
+    K hK (hKc : IsCompact K) (hΩo : IsOpen Ω) (hsub : K ⊆ Ω)
+    g hg
     (f : C(Icc (0 : ℝ) T,Supported period V K hK)) (a₀ : Supported period V K hK)
-    (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period K hK f)))
-    (ha₀ : ContDiff ℝ ∞ (fun a : LiftTangent => translate period a (a₀ : CylinderL2 period V))) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period K hK
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period K hK f)))
+    (ha₀ : ContDiff ℝ ∞ (fun a => translate period a (a₀ : CylinderL2 period V))) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period K hK
       ((constructedEvolution period K hK T hT B).weightedSolution g hg f a₀))) := by
   apply pathOrbit_contDiff_of_zero
-  have hu := solutionFamily_contDiff period T hT Ω hΩ B hB g hg (includePath period K hK f)
-    (a₀ : CylinderL2 period V) hf ha₀
-  have hi : ContDiff ℝ ∞ (fun a : LiftTangent => includePath period Ω hΩ
-      (solutionFamily period T hT Ω hΩ B g hg (includePath period K hK f) (a₀ : CylinderL2 period V) a)) :=
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+  exact ((contDiff (𝕜 := ℝ) (n := ∞)
       (E := C(Icc (0 : ℝ) T,Supported period V Ω hΩ))
-      (F := C(Icc (0 : ℝ) T,CylinderL2 period V)) (includePath period Ω hΩ)).comp hu
-  exact hi.contDiffAt.congr_of_eventuallyEq
+      (F := C(Icc (0 : ℝ) T,CylinderL2 period V)) (includePath period Ω hΩ)).comp (solutionFamily_contDiff period T hT Ω hΩ B hB g hg (includePath period K hK f)
+          (a₀ : CylinderL2 period V) hf ha₀) : ContDiff ℝ ∞ (fun a => includePath period Ω hΩ
+      (solutionFamily period T hT Ω hΩ B g hg (includePath period K hK f) (a₀ : CylinderL2 period V) a))).contDiffAt.congr_of_eventuallyEq
     (solutionFamily_translation_eventually period T hT Ω hΩ B K hK hKc hΩo hsub g hg f a₀).symm
 
 end EulerLpCylinderRegularForward

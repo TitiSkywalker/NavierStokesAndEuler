@@ -54,22 +54,19 @@ variable {D I : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 variable (a : CopyData D I)
 
 /-- A zero cutoff alone leaves the source.  Both zero germs are used. -/
-theorem localGaussian_zero_of_cutoff_source (d : GraphDirections D)
-    {n : ℕ} {i : I} {x : D}
+theorem localGaussian_zero_of_cutoff_source d
+    {n} {i} {x}
     (hψ : a.cutoff n i =ᶠ[𝓝 x] fun _ => 0)
     (hf : a.source n =ᶠ[𝓝 x] fun _ => 0) :
     a.localGaussian d n i =ᶠ[𝓝 x] fun _ => 0 := by
   filter_upwards [a.localTail_zero_germ d hψ, hf] with y hy hfy
   rw [a.localGaussian_eq, hy, hfy, smul_zero, add_zero]
 
-theorem localGaussian_zero_of_inactive (d : GraphDirections D)
-    {n : ℕ} {i : I} {x : D}
+theorem localGaussian_zero_of_inactive d
+    {n} {i} {x}
     (h : ((a.cutoff n i =ᶠ[𝓝 x] fun _ => 0) ∧ (a.source n =ᶠ[𝓝 x] fun _ => 0)) ∨
       ((a.amplitude n i =ᶠ[𝓝 x] fun _ => 0) ∧ (a.source n =ᶠ[𝓝 x] fun _ => 0))) :
-    a.localGaussian d n i =ᶠ[𝓝 x] fun _ => 0 := by
-  rcases h with ⟨hψ, hf⟩ | ⟨hu, hf⟩
-  · exact localGaussian_zero_of_cutoff_source a d hψ hf
-  · exact a.localGaussian_zero_of_fields d hu hf
+    a.localGaussian d n i =ᶠ[𝓝 x] fun _ => 0 := by grind [localGaussian_zero_of_cutoff_source, a.localGaussian_zero_of_fields]
 
 end CopyBounds
 
@@ -94,21 +91,21 @@ before the spatial label as well as the band and point. -/
 structure UniformComplementJets (s : StripData D) (w : L → ℕ → D → ℝ) (α : ℝ)
     (K : L → ℕ → I → Set D) (f : L → ℕ → D → E) : Prop where
   smooth : ∀ l n x, x ∈ s.domain → (∀ i, x ∉ K l n i) → ContDiffAt ℝ ∞ (f l n) x
-  bounds : ∀ m : ℕ, ∃ A : ℝ, 0 ≤ A ∧ ∃ p : ℕ,
+  bounds : ∀ m, ∃ A, 0 ≤ A ∧ ∃ p,
     ∀ l n x, x ∈ s.domain → (∀ i, x ∉ K l n i) → ∀ j ≤ m,
       ‖iteratedFDeriv ℝ j (f l n) x‖ ≤ majorant s (w l) α A p n x
 
 namespace UniformComplementJets
 
-theorem each {s : StripData D} {w : L → ℕ → D → ℝ} {α : ℝ}
+theorem each {s} {w} {α}
     {K : L → ℕ → I → Set D} {f : L → ℕ → D → E}
-    (hf : UniformComplementJets s w α K f) (l : L) : ComplementJets s (w l) α (K l) (f l) := by
+    (hf : UniformComplementJets s w α K f) l : ComplementJets s (w l) α (K l) (f l) := by
   refine ⟨hf.smooth l, ?_⟩
   intro m
   obtain ⟨A, hA, p, hb⟩ := hf.bounds m
   exact ⟨A, hA, p, hb l⟩
 
-theorem of_zero_germs (s : StripData D) (w : L → ℕ → D → ℝ) (α : ℝ)
+theorem of_zero_germs s w α
     (K : L → ℕ → I → Set D) (f : L → ℕ → D → E)
     (hg : ∀ l n x, x ∈ s.domain → (∀ i, x ∉ K l n i) → f l n =ᶠ[𝓝 x] fun _ => 0) :
     UniformComplementJets s w α K f := by
@@ -124,14 +121,13 @@ theorem of_zero_germs (s : StripData D) (w : L → ℕ → D → ℝ) (α : ℝ)
 end UniformComplementJets
 
 theorem uniformClass_of_local_and_complement_germs
-    {s : StripData D} {w : L → ℕ → D → ℝ} {α : ℝ}
-    {K : L → ℕ → I → Set D} {f : L → ℕ → I → D → E} {f₀ F : L → ℕ → D → E}
+    {s} {w} {α}
+    {K} {f : L → ℕ → I → D → E} {f₀ F}
     (hw : ∀ l n x, x ∈ s.domain → 0 ≤ w l n x)
     (hlocal : UniformLocalJets s w α K f) (houtside : UniformComplementJets s w α K f₀)
     (hactive : ∀ l n i x, x ∈ s.domain → x ∈ K l n i → F l n =ᶠ[𝓝 x] f l n i)
     (hinactive : ∀ l n x, x ∈ s.domain → (∀ i, x ∉ K l n i) → F l n =ᶠ[𝓝 x] f₀ l n) :
     LabelSumBounds.UniformClass s w α F := by
-  classical
   refine ⟨hw, ?_, ?_⟩
   · intro l
     exact (memClass_of_local_and_complement_germs (hw l) (hlocal.each l)
@@ -147,8 +143,8 @@ theorem uniformClass_of_local_and_complement_germs
       exact (hb l n i x hx hi j hj).trans
         ((majorant_mono_degree s (w l) α hA (le_max_left _ _) n x (hw l n x hx)).trans
           (majorant_mono_constant s (w l) α (le_add_of_nonneg_right hB) _ n x (hw l n x hx)))
-    · rw [jets_eq_of_germ (hinactive l n x hx (not_exists.mp h)) j]
-      exact (hb₀ l n x hx (not_exists.mp h) j hj).trans
+    · rw [jets_eq_of_germ (hinactive l n x hx (not_exists.1 h)) j]
+      exact (hb₀ l n x hx (not_exists.1 h) j hj).trans
         ((majorant_mono_degree s (w l) α hB (le_max_right _ _) n x (hw l n x hx)).trans
           (majorant_mono_constant s (w l) α (le_add_of_nonneg_left hA) _ n x (hw l n x hx)))
 
@@ -165,32 +161,28 @@ variable {D I L : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 noncomputable def indexedCutoffError (d : GraphDirections D)
     (ψ : ℕ → I → D → ℝ) (u f : ℕ → I → D → ComplexVector)
     (n : ℕ) (i : I) (x : D) : ComplexVector :=
-  d.Dfast (fun n => ψ n i) n x • u n i x + (1 - ψ n i x) • f n i x
+  d.Dfast (ψ · i) n x • u n i x + (1 - ψ n i x) • f n i x
 
-theorem indexedCutoffError_wave_class {s : StripData D} (d : GraphDirections D)
-    {K : ℕ → I → Set D} {w : ℕ → I → D → ℝ} {α : ℝ}
-    {ψ : ℕ → I → D → ℝ} {u f : ℕ → I → D → ComplexVector}
+theorem indexedCutoffError_wave_class {s} d
+    {K} {w} {α}
+    {ψ} {u f : ℕ → I → D → ComplexVector}
     (hψ : LocalUnweighted s K 0 ψ) (hfast : BandBound s 0 d.fastScale)
     (hu : LocalClass s K w α u) (hf : LocalClass s K w α f) :
     LocalClass s K w α (indexedCutoffError d ψ u f) := by
-  have hD : LocalUnweighted s K 0 (fun n i => d.Dfast (fun n => ψ n i) n) := by
-    have hh : LocalUnweighted s K 0
-        (fun n i x => d.fastScale n * fderiv ℝ (ψ n i) x d.fast) := by
-      simpa using
-      (LocalClass.band_const (K := K) hfast).smul (hψ.directional d.fast)
-    convert! hh using 1
-    funext n i x
-    simp [GraphDirections.Dfast, GraphDirections.fastField, HarmonicCalculus.along]
-  have hminus : LocalUnweighted s K 0 (fun n i x => 1 - ψ n i x) :=
-    (local_const (s := s) (K := K) (1 : ℝ)).sub hψ
-  have he := (unweighted_smul hD hu).add (unweighted_smul hminus hf)
-  simp only [zero_add] at he
+  have he := (unweighted_smul (show LocalUnweighted s K 0 (fun n i => d.Dfast (ψ · i) n) by
+      convert! (show LocalUnweighted s K 0
+          (fun n i x => d.fastScale n * fderiv ℝ (ψ n i) x d.fast) by
+          simpa using
+          (LocalClass.band_const (K := K) hfast).smul (hψ.directional d.fast)) using 1
+      funext n i x
+      simp [GraphDirections.Dfast, GraphDirections.fastField, along]) hu).add (unweighted_smul ((local_const (s := s) (K := K) (1 : ℝ)).sub hψ : LocalUnweighted s K 0 (fun n i x => 1 - ψ n i x)) hf)
+  simp [zero_add] at he
   exact he
 
 theorem uniform_globalGaussian_class_with_complement
     (a : L → CopyData D I) (K : L → Cells D I)
     (hs : ∀ l n i, support ((a l).cutoff n i) ⊆ (K l).carrier n i)
-    {s : StripData D} (d : GraphDirections D) {w : L → ℕ → D → ℝ} {α : ℝ}
+    {s} d {w} {α}
     (hw : ∀ l n x, x ∈ s.domain → 0 ≤ w l n x)
     (hg : UniformLocalJets s w α (fun l => (K l).carrier) (fun l => (a l).localGaussian d))
     (hf : UniformComplementJets s w α (fun l => (K l).carrier) (fun l => (a l).source)) :

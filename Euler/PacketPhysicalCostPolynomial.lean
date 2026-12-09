@@ -20,6 +20,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open Polynomial
 
 @[expose] public section
 
@@ -69,10 +70,10 @@ def extraEnvelope (X : ℝ) : ℝ :=
     timeInputEnvelope X+weightedErrorEnvelope X+shearEnvelope X+hessianEnvelope X
 
 def extraPolynomial : Polynomial ℝ :=
-  let X : Polynomial ℝ := Polynomial.X
-  let c := Polynomial.C coordinateCost
-  let e := Polynomial.C (sobolevEmbeddingConstant period 3)
-  let l := Polynomial.C (liftedInputConstant period)
+  let X : Polynomial ℝ := X
+  let c := C coordinateCost
+  let e := C (sobolevEmbeddingConstant period 3)
+  let l := C (liftedInputConstant period)
   let o := outputPolynomial period
   let i := 1+8*X+4*X^2+X
   let a1 := gradePolynomial 1
@@ -81,28 +82,28 @@ def extraPolynomial : Polynomial ℝ :=
   let n := X*(a2+2)
   let nb := coefficientPolynomial 6 (5*X+1) (1+X+6*X^2+729*X^6)
   let ti := 6*nb*(a1+a2+1)
-  let pp := fun S : Polynomial ℝ => 3*X*((1+18*X^2*X)*(9*X^2*(X+c*2*S)+2))
+  let pp := fun S => 3*X*((1+18*X^2*X)*(9*X^2*(X+c*2*S)+2))
   let sh := c*(e*a1*(4*X))*X+(8*c*e*X*(a2+2))*X
   let he := e*a1*X^2*(X+c*(4*X))+9*X*pp (4*X)*e*(a2+2)
   1+o+(1+c*(4*X+4*i))+l*(v+n)+2*l*o+2*l*(ti+o)+(1+9*X)*pp (4*i)*e*o+sh+he
 
-theorem extraPolynomial_eval (X : ℝ) : extraPolynomial.eval X=extraEnvelope X := by
+theorem extraPolynomial_eval X : extraPolynomial.eval X=extraEnvelope X := by
   unfold extraPolynomial extraEnvelope radiusEnvelope velocityInputEnvelope errorInputEnvelope
     timeInputEnvelope weightedErrorEnvelope shearEnvelope hessianEnvelope physicalEnvelope
     timeEnvelope EulerPacketRadiusPolynomial.normalEnvelope EulerPacketRadiusPolynomial.coeff
     inverseRadiusEnvelope normal
-  dsimp only
-  simp only [Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_one,
-    Polynomial.eval_ofNat,Polynomial.eval_C,Polynomial.eval_pow,Polynomial.eval_X,
+  dsimp
+  simp [eval_add,eval_mul,eval_one,
+    eval_ofNat,eval_C,eval_pow,eval_X,
     outputPolynomial_eval,gradePolynomial_eval,velocityPolynomial_eval,coefficientPolynomial_eval]
 
-theorem physicalEnvelope_nonneg (X S : ℝ) (hX : 0 ≤ X) (hS : 0 ≤ S) :
+theorem physicalEnvelope_nonneg X S (hX : 0 ≤ X) (hS : 0 ≤ S) :
     0 ≤ physicalEnvelope X S := by
   have hc : 0 ≤ coordinateCost := norm_nonneg _
   unfold physicalEnvelope
   positivity
 
-theorem extra_components (X : ℝ) (hX : 0 ≤ X) :
+theorem extra_components X (hX : 0 ≤ X) :
     outputEnvelope period X ≤ extraEnvelope X ∧ radiusEnvelope X ≤ extraEnvelope X ∧
     velocityInputEnvelope X ≤ extraEnvelope X ∧ errorInputEnvelope X ≤ extraEnvelope X ∧
     timeInputEnvelope X ≤ extraEnvelope X ∧ weightedErrorEnvelope X ≤ extraEnvelope X ∧
@@ -122,16 +123,16 @@ theorem extra_components (X : ℝ) (hX : 0 ≤ X) :
   have hb := EulerPacketRadiusPolynomial.normalEnvelope_nonneg X hX
   have ht : 0 ≤ timeEnvelope X := by unfold timeEnvelope; positivity
   have hti : 0 ≤ timeInputEnvelope X := by unfold timeInputEnvelope; positivity
-  have hpp1 := physicalEnvelope_nonneg X (4*X) hX (by positivity)
-  have hpp2 := physicalEnvelope_nonneg X (4*inverseRadiusEnvelope X) hX (by positivity)
+  have hA := physicalEnvelope_nonneg X (4*X) hX (by positivity)
+  have hB := physicalEnvelope_nonneg X (4*inverseRadiusEnvelope X) hX (by positivity)
   have hw : 0 ≤ weightedErrorEnvelope X := by unfold weightedErrorEnvelope; positivity
   have hsh : 0 ≤ shearEnvelope X := by unfold shearEnvelope; positivity
   have hhe : 0 ≤ hessianEnvelope X := by unfold hessianEnvelope; positivity
   unfold extraEnvelope
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> linarith
 
-theorem gradeCost_mono (R H X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H)
-    (hRX : R ≤ X) (hHX : H ≤ X) (n : ℕ) :
+theorem gradeCost_mono R H X (hR : 0 ≤ R) (hH : 0 ≤ H)
+    (hRX : R ≤ X) (hHX : H ≤ X) n :
     fixedVelocityGradeCost R H n ≤ fixedVelocityGradeCost X X n := by
   have hX := hR.trans hRX
   unfold fixedVelocityGradeCost
@@ -140,18 +141,18 @@ theorem gradeCost_mono (R H X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H)
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : EulerTransversePacketProvider.Data U)
 
-theorem physicalFixedCost_one_le (R C S X Y : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (hS : 0 ≤ S)
+theorem physicalFixedCost_one_le R C S X Y (hR : 0 ≤ R) (hC : 0 ≤ C) (hS : 0 ≤ S)
     (hRX : R ≤ X) (hCX : C ≤ X) (hSY : S ≤ Y) :
     physicalFixedCost D R C S 1 ≤ physicalEnvelope X Y := by
   have hX := hR.trans hRX
   have hY := hS.trans hSY
   have hc : 0 ≤ coordinateCost := norm_nonneg _
-  simp only [physicalFixedCost,physicalRadiusCost,sourceInverseRadius,physicalEnvelope,
+  simp [physicalFixedCost,physicalRadiusCost,sourceInverseRadius,physicalEnvelope,
     coordinateCost,D.m₀_unit,Nat.factorial_one,Nat.cast_one,pow_one,one_pow,mul_one]
   norm_num only
   gcongr
 
-theorem shearCost_le (R H C X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H) (hC : 0 ≤ C)
+theorem shearCost_le R H C X (hR : 0 ≤ R) (hH : 0 ≤ H) (hC : 0 ≤ C)
     (hRX : R ≤ X) (hHX : H ≤ X) (hCX : C ≤ X) :
     initializedGlobalShearCost R H C ≤ shearEnvelope X := by
   have hX := hR.trans hRX
@@ -161,19 +162,18 @@ theorem shearCost_le (R H C X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H) (hC : 0 ≤ C
   have ha2 := gradeCost_mono R H X hR hH hRX hHX 2
   have hg1 := fixedVelocityGradeCost_nonneg R H hR 1
   have hg2 := fixedVelocityGradeCost_nonneg R H hR 2
-  have hg1X := hg1.trans ha1
-  have hg2X := hg2.trans ha2
-  have hrem : 0 ≤ initializedRemainderDerivativeCost R H := by
-    unfold initializedRemainderDerivativeCost
-    positivity
+  have hA := hg1.trans ha1
+  have hB := hg2.trans ha2
   unfold initializedGlobalShearCost shearEnvelope
-  rw [abs_of_nonneg hrem]
+  rw [abs_of_nonneg (show 0 ≤ initializedRemainderDerivativeCost R H by
+      unfold initializedRemainderDerivativeCost
+      positivity)]
   unfold initializedRemainderDerivativeCost coordinateCost
   gcongr
 
-theorem hessianCost_le {q : ℕ} {R₀ : ℝ}
+theorem hessianCost_le {q} {R₀}
     (N : EulerTransversePacketJoin.NormalBudget D q R₀)
-    (R H Rc C X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H) (hRc : 0 ≤ Rc) (hC : 0 ≤ C)
+    R H Rc C X (hR : 0 ≤ R) (hH : 0 ≤ H) (hRc : 0 ≤ Rc) (hC : 0 ≤ C)
     (hRX : R ≤ X) (hHX : H ≤ X) (hRcX : Rc ≤ X) (hCX : C ≤ X)
     (hNR : N.Rc ≤ X) (hNC : N.C ≤ X) :
     initializedPressureHessianCost N R H Rc C ≤ hessianEnvelope X := by
@@ -182,16 +182,15 @@ theorem hessianCost_le {q : ℕ} {R₀ : ℝ}
   have hc : 0 ≤ coordinateCost := norm_nonneg _
   have ha1 := gradeCost_mono R H X hR hH hRX hHX 1
   have ha2 := gradeCost_mono R H X hR hH hRX hHX 2
-  have hg1 := fixedVelocityGradeCost_nonneg R H hR 1
   have hg2 := fixedVelocityGradeCost_nonneg R H hR 2
-  have hg1X := hg1.trans ha1
-  have hg2X := hg2.trans ha2
+  have hD := (fixedVelocityGradeCost_nonneg R H hR 1).trans ha1
+  have hE := hg2.trans ha2
   have hpp := physicalFixedCost_one_le D Rc C (4*R) X (4*X) hRc hC (by positivity)
     hRcX hCX (by gcongr)
   have hp0 := physicalFixedCost_nonneg D Rc C (4*R) 1 hRc hC (by positivity)
   have hpX := hp0.trans hpp
-  have hNC0 := N.C_nonneg
-  have hNR0 := N.Rc_nonneg
+  have hA := N.C_nonneg
+  have hB := N.Rc_nonneg
   unfold initializedPressureHessianCost fastHessianCost hessianEnvelope coordinateCost
   gcongr
 

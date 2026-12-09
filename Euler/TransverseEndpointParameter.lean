@@ -61,9 +61,9 @@ def affineTrial : U →L[ℝ] TimeLp T E :=
     ((constantFieldOperator T hT).comp (T⁻¹ • ContinuousLinearMap.id ℝ U))
 
 theorem affineTrial_primitive
-    (hA : ∀ t : Icc (0 : ℝ) T,
+    (hA : ∀ t,
       HasDerivWithinAt (extendPath T hT A) (A₁ t) (Icc (0 : ℝ) T) t)
-    (ξT : U) (t : Icc (0 : ℝ) T) :
+    ξT t :
     initialPrimitive T hT (affineTrial T hT A A₁ ξT) t =
       A t (((t : ℝ) / T) • ξT) := by
   change initialPrimitive T hT
@@ -72,18 +72,18 @@ theorem affineTrial_primitive
     initialPrimitive_constantFieldOperator, smul_smul, div_eq_mul_inv]
 
 theorem affineTrial_terminal (hTpos : 0 < T)
-    (hA : ∀ t : Icc (0 : ℝ) T,
+    (hA : ∀ t,
       HasDerivWithinAt (extendPath T hT A) (A₁ t) (Icc (0 : ℝ) T) t)
-    (ξT : U) :
+    ξT :
     initialPrimitive T hT (affineTrial T hT A A₁ ξT) ⟨T, hT, le_rfl⟩ =
       A ⟨T, hT, le_rfl⟩ ξT := by
   rw [affineTrial_primitive T hT A A₁ hA, div_self hTpos.ne', one_smul]
 
 theorem affineTrial_tangent
-    (hA : ∀ t : Icc (0 : ℝ) T,
+    (hA : ∀ t,
       HasDerivWithinAt (extendPath T hT A) (A₁ t) (Icc (0 : ℝ) T) t)
     (m : Icc (0 : ℝ) T → E) (hm : ∀ t v, ⟪m t, A t v⟫_ℝ = 0)
-    (ξT : U) (t : Icc (0 : ℝ) T) :
+    ξT t :
     ⟪m t, initialPrimitive T hT (affineTrial T hT A A₁ ξT) t⟫_ℝ = 0 := by
   rw [affineTrial_primitive T hT A A₁ hA]
   exact hm t _

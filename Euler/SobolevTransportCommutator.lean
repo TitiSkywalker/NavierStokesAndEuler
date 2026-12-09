@@ -56,9 +56,9 @@ def externalCommutator {s : ℕ} (hs : 6 ≤ s) (n : ℕ) (w : Fin n → Fin 4) 
     (restrictOperator period (by omega : 7 ≤ s+1)) (wordAtLevel period 7 n w (by omega : n+7 ≤ s+1))
 
 /-- Explicit actual Sobolev operands of the transport commutator. -/
-theorem externalCommutator_apply {s : ℕ} (hs : 6 ≤ s) (n : ℕ) (w : Fin n → Fin 4) (hn : n+6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period (s+1)) :
+theorem externalCommutator_apply {s} hs n w hn
+    L hL
+    u v :
     externalCommutator period hs n w hn L hL u v =
       wordAtLevel period 6 n w hn (transportBilinear period hs L hL u v) -
       transportBilinear period (by norm_num : 6 ≤ 6) L hL
@@ -67,34 +67,33 @@ theorem externalCommutator_apply {s : ℕ} (hs : 6 ≤ s) (n : ℕ) (w : Fin n �
 
 omit [Fact (0 < period)] in
 /-- Classical transport of smooth cylinder fields is smooth. -/
-theorem transportField_smooth (b : LiftDomain period → EulerSobolev.Domain 4) (g : LiftDomain period → Vector3)
+theorem transportField_smooth b (g : LiftDomain period → Vector3)
     (hb : ∀ x, ContDiff ℝ ∞ (localFieldLift period b x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
     ∀ x, ContDiff ℝ ∞ (localFieldLift period (transportField period 3 b g) x) := by
   apply smooth_sum period Finset.univ
   intro i _ x
-  exact (postcomp_smooth period (coordinate 4 i) b hb x).smul (fieldDerivative_smooth period _ g hg x)
+  apply (postcomp_smooth period (coordinate 4 i) b hb x).smul (fieldDerivative_smooth period _ g hg x)
 
 /-- The actual Sobolev transport is the classical transport by its assembled four-dimensional velocity. -/
-theorem transport_ae_velocityMap {s : ℕ} (hs : 6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period (s+1)) (f g : LiftDomain period → Vector3)
+theorem transport_ae_velocityMap {s} hs
+    L hL
+    (u v : SobolevSpace period (s+1)) f g
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hv : (value period v : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
     (value period (transportBilinear period hs L hL u v) : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       transportField period 3 (velocityMap L ∘ f) g := by
-  have heq : (fun x => ∑ i : Fin 4, L i (f x) • fieldDerivative period (standardDirection i) g x) =
-      transportField period 3 (velocityMap L ∘ f) g := by
-    funext x
-    simp only [transportField, Finset.sum_apply, Function.comp_apply, velocityMap_apply]
-  rw [← heq]
+  rw [← (show (fun x => ∑ i, L i (f x) • fieldDerivative period (standardDirection i) g x) =
+      transportField period 3 (velocityMap L ∘ f) g by
+      funext x
+      simp [transportField, Finset.sum_apply, Function.comp_apply, velocityMap_apply])]
   exact transportBilinear_ae period hs L hL u v f g hu hv hg
 
 /-- On genuine smooth representatives the bounded Sobolev commutator is exactly the classical derivative commutator. -/
-theorem externalCommutator_ae {s : ℕ} (hs : 6 ≤ s) (n : ℕ) (w : Fin n → Fin 4) (hn : n+6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period (s+1)) (f g : LiftDomain period → Vector3)
+theorem externalCommutator_ae {s} hs n w hn
+    L hL
+    (u v : SobolevSpace period (s+1)) f g
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hv : (value period v : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
@@ -102,28 +101,23 @@ theorem externalCommutator_ae {s : ℕ} (hs : 6 ≤ s) (n : ℕ) (w : Fin n → 
     (value period (externalCommutator period hs n w hn L hL u v) : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       transportCommutator period w (velocityMap L ∘ f) g := by
   let b := velocityMap L ∘ f
-  have hb := postcomp_smooth period (velocityMap L) f hf
-  have hT := transport_ae_velocityMap period hs L hL u v f g hu hv hg
-  have hfirst := wordAtLevel_ae period 6 n w hn (transportBilinear period hs L hL u v)
-    (transportField period 3 b g) hT (transportField_smooth period b g hb hg)
-  have hw := wordAtLevel_ae period 7 n w (by omega : n+7 ≤ s+1) v g hv hg
-  have hsecond := transport_ae_velocityMap period (by norm_num : 6 ≤ 6) L hL
-    (restrictOperator period (by omega : 7 ≤ s+1) u) (wordAtLevel period 7 n w (by omega) v)
-    f (iteratedFieldDerivative period w g) hu hw (iteratedFieldDerivative_smooth period w g hg)
   rw [externalCommutator_apply]
   change ((valueOperator period 6) (_-_) : LiftDomain period → Vector3) =ᵐ[liftMeasure period] _
   rw [map_sub]
   filter_upwards [Lp.coeFn_sub (value period (wordAtLevel period 6 n w hn (transportBilinear period hs L hL u v)))
     (value period (transportBilinear period (by norm_num : 6 ≤ 6) L hL
-      (restrictOperator period (by omega : 7 ≤ s+1) u) (wordAtLevel period 7 n w (by omega) v))), hfirst,hsecond]
+      (restrictOperator period (by omega : 7 ≤ s+1) u) (wordAtLevel period 7 n w (by omega) v))), (wordAtLevel_ae period 6 n w hn (transportBilinear period hs L hL u v)
+          (transportField period 3 b g) (transport_ae_velocityMap period hs L hL u v f g hu hv hg) (transportField_smooth period b g (postcomp_smooth period (velocityMap L) f hf) hg)),(transport_ae_velocityMap period (by norm_num : 6 ≤ 6) L hL
+          (restrictOperator period (by omega : 7 ≤ s+1) u) (wordAtLevel period 7 n w (by omega) v)
+          f (iteratedFieldDerivative period w g) hu (wordAtLevel_ae period 7 n w (by omega : n+7 ≤ s+1) v g hv hg) (iteratedFieldDerivative_smooth period w g hg))]
     with x hx h1 h2
-  simp only [Pi.sub_apply] at hx
+  simp [Pi.sub_apply] at hx
   exact hx.trans (by rw [h1,h2]; rfl)
 
 omit [Fact (0 < period)] in
 /-- The classical external transport commutator is smooth for smooth fields. -/
-theorem transportCommutator_smooth {n : ℕ} (w : Fin n → Fin 4)
-    (b : LiftDomain period → EulerSobolev.Domain 4) (g : LiftDomain period → Vector3)
+theorem transportCommutator_smooth {n} (w : Fin n → Fin 4)
+    b g
     (hb : ∀ x, ContDiff ℝ ∞ (localFieldLift period b x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
     ∀ x, ContDiff ℝ ∞ (localFieldLift period (transportCommutator period w b g) x) := by
@@ -133,9 +127,9 @@ theorem transportCommutator_smooth {n : ℕ} (w : Fin n → Fin 4)
     (transportField_smooth period b (iteratedFieldDerivative period w g) hb (iteratedFieldDerivative_smooth period w g hg) x)
 
 /-- The actual Sobolev commutator norm equals the source's classical H⁶ norm whenever smooth representatives are available. -/
-theorem externalCommutator_sumNorm {s : ℕ} (hs : 6 ≤ s) (n : ℕ) (w : Fin n → Fin 4) (hn : n+6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period (s+1)) (f g : LiftDomain period → Vector3)
+theorem externalCommutator_sumNorm {s} hs n w hn
+    L hL
+    (u v : SobolevSpace period (s+1)) f g
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hv : (value period v : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))

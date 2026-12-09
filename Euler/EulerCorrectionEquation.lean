@@ -44,8 +44,8 @@ def CorrectionData.pressure {q : ℕ} {T : Type*} [TopologicalSpace T]
     (D.metric_pos t) (D.rawSource period hq t e))
 
 /-- The actual pressure belongs to the closed lifted gradient space. -/
-theorem CorrectionData.pressure_mem_gradient {q : ℕ} {T : Type*} [TopologicalSpace T]
-    (D : CorrectionData period q T) (hq : 6 ≤ q) (t : T) (e : SobolevSpace period (q+1)) :
+theorem CorrectionData.pressure_mem_gradient {q} {T} [TopologicalSpace T]
+    (D : CorrectionData period q T) hq t e :
     value period (D.pressure period hq t e) ∈ gradientSpace period D.κ D.direction := by
   change -value period (pressureSobolevOperator period (D.metric.jet t) D.κ D.direction D.coercivity
     D.coercivity_pos (D.metric_pos t) _) ∈ _
@@ -53,8 +53,8 @@ theorem CorrectionData.pressure_mem_gradient {q : ℕ} {T : Type*} [TopologicalS
     (pressureSobolev_mem_gradient period (D.metric.jet t) D.κ D.direction D.coercivity D.coercivity_pos (D.metric_pos t) _)
 
 /-- The projected source equals the literal non-pressure source plus the actual coefficient-weighted pressure. -/
-theorem CorrectionData.source_value {q : ℕ} {T : Type*} [TopologicalSpace T]
-    (D : CorrectionData period q T) (hq : 6 ≤ q) (t : T) (e : SobolevSpace period (q+1)) :
+theorem CorrectionData.source_value {q} {T} [TopologicalSpace T]
+    (D : CorrectionData period q T) hq t e :
     value period ((D.coefficients period hq).apply t e) =
       -value period (D.rawSource period hq t e) -
         (D.metric.coefficient t).operator (value period (D.pressure period hq t e)) := by
@@ -67,7 +67,7 @@ theorem CorrectionData.source_value {q : ℕ} {T : Type*} [TopologicalSpace T]
     -value period (D.rawSource period hq t e) - (D.metric.coefficient t).operator
       (-value period (pressureSobolevOperator period (D.metric.jet t) D.κ D.direction D.coercivity
         D.coercivity_pos (D.metric_pos t) (D.rawSource period hq t e)))
-  rw [map_neg, pressureSobolevOperator_value]
+  simp only [map_neg, pressureSobolevOperator_value]
   abel
 
 end EulerCorrectionOperators

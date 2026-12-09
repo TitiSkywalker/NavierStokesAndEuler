@@ -19,6 +19,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Lean.Meta.Tactic.NormCast
+open Real
 
 @[expose] public section
 
@@ -48,36 +49,29 @@ variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
 
 include NB W LM WM BC hRc hcost hα hgrowth hprimaryBudget
 
-theorem forwardTailSum_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk : 4 ≤ k)
+theorem forwardTailSum_normalized_bound N (hN : 1 ≤ N) k X (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ))
     (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ)) :
     (((sourceCoefficientData P M D (InitialData.zero P D) hTime).inverse.multiply
       (sourceTailSumField P M D hTime (InitialData.zero P D) Y N k⁻¹)).smul k).WordBound
-        6 (4*L.R) (Real.exp (-(7/10)*X*Real.log k)) 0 := by
+        6 (4*L.R) (exp (-(7/10)*X*log k)) 0 := by
   let a := sourceProfiles P M D (InitialData.zero P D) Y
   let G : ∀ i, i ≤ N → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
     fun i _ => sourceProfileWitness P M D hTime (InitialData.zero P D) Y i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => forwardSource_profile_budgets P M D hTime Y L NB W LM WM BC
-      hRc hcost S α hα hgrowth hprimaryBudget i hi
-  have ha : a 0 = 0 := profiles_zero _ _
-  have hb : (a 1).mean = 0 := by
-    simp only [a,sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile]
-  exact ProfileRegularity.normalized_tail_bound M.T_pos G BC hG hN L.radius_one hRc ha hb
+  exact ProfileRegularity.normalized_tail_bound M.T_pos G BC (fun i _ hi => forwardSource_profile_budgets P M D hTime Y L NB W LM WM BC
+      hRc hcost S α hα hgrowth hprimaryBudget i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) hN L.radius_one hRc (profiles_zero _ _ : a 0 = 0) (show (a 1).mean = 0 by simp [a,sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile])
     k X hk hbase hcoef hX hNX
 
-theorem forwardResidual_normalized_bound (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk : 4 ≤ k)
+theorem forwardResidual_normalized_bound Cagree
+    N hN k X (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ))
     (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ)) :
     (((sourceCoefficientData P M D (InitialData.zero P D) hTime).inverse.multiply
       (sourceResidualField P M D hTime (InitialData.zero P D) Y Cagree N hN
         k⁻¹ (inv_ne_zero (by linarith)))).smul k).WordBound
-          6 (4*L.R) (Real.exp (-(7/10)*X*Real.log k)) 0 := by
-  have h := forwardTailSum_normalized_bound P M D hTime Y L NB W LM WM BC
-    hRc hcost S α hα hgrowth hprimaryBudget N hN k X hk hbase hcoef hX hNX
-  exact h.of_path_eq _ rfl
+          6 (4*L.R) (exp (-(7/10)*X*log k)) 0 := (forwardTailSum_normalized_bound P M D hTime Y L NB W LM WM BC
+      hRc hcost S α hα hgrowth hprimaryBudget N hN k X hk hbase hcoef hX hNX).of_path_eq _ rfl
 
 end EulerPacketCylinderField

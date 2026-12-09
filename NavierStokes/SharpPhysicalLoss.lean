@@ -16,6 +16,6 @@ open ProblemStatement PhysicalGraphBounds SharpPhysicalPhase SharpPhysicalCarrie
 open scoped ContDiff
 
 private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  WithTop.coe_le_coe.2 le_top
 
 end NavierStokes.SharpPhysicalLoss

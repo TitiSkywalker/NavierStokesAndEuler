@@ -29,6 +29,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
 public import Std.Data.DTreeMap.Internal.Balancing
+open Real
 
 @[expose] public section
 
@@ -63,7 +64,7 @@ theorem parameterDomain_subset : parameterDomain ⊆ ExtendedHeatDebts.enlargedB
 theorem physicalBand_subset : HeatedOutgoing.parameterDomain ⊆ parameterDomain :=
   ExtendedHeatDebts.physicalBand_subset_openNeighborhood
 
-theorem enlargedBand_mem_nhds {eta : ℝ} (heta : eta ∈ parameterDomain) :
+theorem enlargedBand_mem_nhds {eta} (heta : eta ∈ parameterDomain) :
     ExtendedHeatDebts.enlargedBand ∈ 𝓝 eta :=
   mem_of_superset (parameterDomain_open.mem_nhds heta) parameterDomain_subset
 
@@ -72,7 +73,7 @@ noncomputable def E (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (p : ℝ × ℝ
   heatE F XR p + HeatedOutgoing.patchIncrement F XR c p
 noncomputable def U (F : Profile) (XR : ℝ) : ℝ × ℝ → ℝ := HeatedOutgoing.U F XR
 noncomputable def H (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (p : ℝ × ℝ) : ℝ :=
-  Real.sqrt (2 * p.1) * E F XR c p
+  sqrt (2 * p.1) * E F XR c p
 noncomputable def canonicalKernel (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ) : ℝ :=
   E F XR c (X, eta) ^ 2 / X
 noncomputable def Pi (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (p : ℝ × ℝ) : ℝ :=
@@ -104,14 +105,14 @@ structure Witness (F : Profile) (XR C : ℝ) where
   first_jet : ∀ eta ∈ ExtendedHeatDebts.enlargedBand,
     ParametricTerminalCompensation.FirstJetWithinBound compensationPatch (shapedPatchAmplitude F)
       coefficients ExtendedHeatDebts.enlargedBand eta (C / switchRadius F XR)
-  patch_positive : ∀ eta ∈ ExtendedHeatDebts.enlargedBand, ∀ X : ℝ, 0 < X →
+  patch_positive : ∀ eta ∈ ExtendedHeatDebts.enlargedBand, ∀ X, 0 < X →
     0 < TerminalCompensation.physicalProfile compensationPatch F.data.core.lam
       (patchRadius F XR) (shapedPatchAmplitude F eta) (coefficients eta) X
-  heat_positive : ∀ eta ∈ ExtendedHeatDebts.enlargedBand, ∀ X : ℝ, 0 < X →
+  heat_positive : ∀ eta ∈ ExtendedHeatDebts.enlargedBand, ∀ X, 0 < X →
     0 < ExtendedHeatDebts.physicalEdit F.data (switchRadius F XR) eta X
 
-theorem exists_witness (F : Profile) :
-    ∃ XR₀ C : ℝ, 0 < XR₀ ∧ 0 < C ∧ ∀ XR : ℝ, XR₀ ≤ XR → Nonempty (Witness F XR C) := by
+theorem exists_witness F :
+    ∃ XR₀ C, 0 < XR₀ ∧ 0 < C ∧ ∀ XR, XR₀ ≤ XR → Nonempty (Witness F XR C) := by
   obtain ⟨B, hB, hb⟩ := ExtendedHeatDebts.exists_normalized_C1_within_bounds F.data
   obtain ⟨K₀, C, hK₀, hC, hc⟩ := ParametricTerminalCompensation.exists_compensation_for_switch_family
     compensationPatch F.data.core.lam F.data.core.lam_pos.le (patchRatio F)
@@ -122,17 +123,17 @@ theorem exists_witness (F : Profile) :
     (ExtendedHeatDebts.physicalDebt F.data) B hB
     (fun K hK => (ExtendedHeatDebts.normalizedDebt_contDiff F.data hK).contDiffOn) hb
   obtain ⟨Kp, _hKp, hp⟩ := ExtendedHeatDebts.eventually_physicalEdit_pos F.data
-  let A : ℝ := Real.exp (HeatTailEdit.switchStart F.data)
+  let A : ℝ := exp (HeatTailEdit.switchStart F.data)
   let XR₀ : ℝ := max K₀ (max Kp 1) / A
-  have hA : 0 < A := Real.exp_pos _
-  have hXR₀ : 0 < XR₀ := div_pos
+  have hA : 0 < A := exp_pos _
+  have hG : 0 < XR₀ := div_pos
     (lt_of_lt_of_le zero_lt_one ((le_max_right _ _).trans (le_max_right _ _))) hA
-  refine ⟨XR₀, C, hXR₀, hC, ?_⟩
-  intro XR hlarge
-  have hXR : 0 < XR := hXR₀.trans_le hlarge
-  have hK : max K₀ (max Kp 1) ≤ switchRadius F XR := (div_le_iff₀ hA).mp hlarge
-  have hKp' : Kp ≤ switchRadius F XR := (le_max_left _ _).trans ((le_max_right _ _).trans hK)
-  obtain ⟨c, hs, hspec⟩ := hc (switchRadius F XR) ((le_max_left _ _).trans hK)
+  refine ⟨XR₀, C, hG, hC, ?_⟩
+  intro XR hF
+  have hXR : 0 < XR := hG.trans_le hF
+  have hK : max K₀ (max Kp 1) ≤ switchRadius F XR := (div_le_iff₀ hA).1 hF
+  have hH : Kp ≤ switchRadius F XR := (le_max_left _ _).trans ((le_max_right _ _).trans hK)
+  obtain ⟨c, hs, hE⟩ := hc (switchRadius F XR) ((le_max_left _ _).trans hK)
   have hr := OutgoingDilation.patchRadius_eq_ratio F XR
   refine ⟨{
     radius_pos := hXR
@@ -140,17 +141,13 @@ theorem exists_witness (F : Profile) :
     coefficients := c
     smooth := hs
     moments := ?_
-    coefficient_bound := fun eta heta => (hspec eta heta).2.1
-    derivative_bound := fun eta heta => (hspec eta heta).2.2.1
-    first_jet := fun eta heta => (hspec eta heta).2.2.2.1
+    coefficient_bound := fun eta hD => (hE eta hD).2.1
+    derivative_bound := fun eta hD => (hE eta hD).2.2.1
+    first_jet := fun eta hD => (hE eta hD).2.2.2.1
     patch_positive := ?_
-    heat_positive := hp (switchRadius F XR) hKp' }⟩
-  · intro eta heta
-    rw [hr]
-    exact (hspec eta heta).1
-  · intro eta heta X hX
-    rw [hr]
-    exact (hspec eta heta).2.2.2.2 X hX
+    heat_positive := hp (switchRadius F XR) hH }⟩
+  · grind
+  · grind
 
 namespace Witness
 open scoped ContDiff Topology BigOperators
@@ -160,21 +157,21 @@ variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 theorem coefficients_contDiffOn : ContDiffOn ℝ ∞ w.coefficients parameterDomain :=
   w.smooth.mono parameterDomain_subset
 
-theorem coefficients_contDiffAt {eta : ℝ} (heta : eta ∈ parameterDomain) :
+theorem coefficients_contDiffAt {eta} (heta : eta ∈ parameterDomain) :
     ContDiffAt ℝ ∞ w.coefficients eta := w.smooth.contDiffAt (enlargedBand_mem_nhds heta)
 
-theorem derivative_bound_open {eta : ℝ} (heta : eta ∈ parameterDomain) :
+theorem derivative_bound_open {eta} (heta : eta ∈ parameterDomain) :
     ‖deriv w.coefficients eta‖ ≤ C / switchRadius F XR := by
   have h := w.derivative_bound eta (parameterDomain_subset heta)
   rwa [derivWithin_of_mem_nhds (enlargedBand_mem_nhds heta)] at h
 
-theorem parameter_correction_contDiffOn (x : ℝ) :
+theorem parameter_correction_contDiffOn x :
     ContDiffOn ℝ ∞ (fun eta => shapedPatchAmplitude F eta *
       TerminalCompensation.correction compensationPatch (w.coefficients eta) x)
       ExtendedHeatDebts.enlargedBand :=
   (OutgoingDilation.shapedPatchAmplitude_contDiff F).contDiffOn.mul
     ((TerminalCompensation.correction_family_contDiffOn compensationPatch w.smooth).comp
-      (contDiffOn_id.prodMk contDiffOn_const) (fun _ heta => ⟨heta, mem_univ _⟩))
+      (contDiffOn_id.prodMk contDiffOn_const) (fun _ hA => ⟨hA, mem_univ _⟩))
 
 /-- Restriction of the constructed branch, rather than a new existential solve. -/
 noncomputable def physical : HeatedOutgoing.CompensationWitness F XR C where
@@ -191,7 +188,7 @@ noncomputable def physical : HeatedOutgoing.CompensationWitness F XR C where
   derivative_bound := by
     intro eta heta
     have hd := ((w.coefficients_contDiffAt (physicalBand_subset heta)).differentiableAt (by simp)).hasDerivAt
-    dsimp only [HeatedOutgoing.parameterDomain]
+    dsimp [HeatedOutgoing.parameterDomain]
     rw [hd.hasDerivWithinAt.derivWithin ((uniqueDiffOn_Icc (by norm_num : (-1 : ℝ) < 1)) eta heta)]
     exact w.derivative_bound_open (physicalBand_subset heta)
   first_jet := by
@@ -200,64 +197,58 @@ noncomputable def physical : HeatedOutgoing.CompensationWitness F XR C where
     have h := w.first_jet eta (parameterDomain_subset hp) x
     refine ⟨h.1, h.2.1, ?_⟩
     have hd := (((w.parameter_correction_contDiffOn x).contDiffAt (enlargedBand_mem_nhds hp)).differentiableAt (by simp)).hasDerivAt
-    dsimp only [HeatedOutgoing.parameterDomain]
+    dsimp [HeatedOutgoing.parameterDomain]
     rw [hd.hasDerivWithinAt.derivWithin ((uniqueDiffOn_Icc (by norm_num : (-1 : ℝ) < 1)) eta heta)]
-    simpa only [derivWithin_of_mem_nhds (enlargedBand_mem_nhds hp)] using h.2.2
+    simpa [derivWithin_of_mem_nhds (enlargedBand_mem_nhds hp)] using h.2.2
   patch_positive := fun eta heta => w.patch_positive eta (parameterDomain_subset (physicalBand_subset heta))
 
 @[simp] theorem physical_coefficients : w.physical.coefficients = w.coefficients := rfl
 
 end Witness
 
-theorem heatE_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) :
-    ContDiffOn ℝ ∞ (heatE F XR) OutgoingProfile.domain :=
-  HeatedOutgoing.extendedHeatE_contDiffOn F XR hXR
+theorem E_contDiffOn F XR (hXR : 0 < XR) {c}
+    (hc : ContDiffOn ℝ ∞ c parameterDomain) : ContDiffOn ℝ ∞ (E F XR c) domain := ((HeatedOutgoing.extendedHeatE_contDiffOn F XR hXR).mono (fun _ hp => ⟨hp.1, mem_univ _⟩)).add
+    (((OutgoingDilation.shapedPatchAmplitude_contDiff F).comp_contDiffOn contDiffOn_snd).mul ((TerminalCompensation.correction_family_contDiffOn compensationPatch hc).comp
+        (contDiffOn_snd.prodMk (contDiffOn_fst.div_const (patchRadius F XR)))
+        (fun p (hp : p ∈ domain) => ⟨hp.2, mem_univ _⟩)))
 
-theorem E_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) {c : ℝ → Coeff}
-    (hc : ContDiffOn ℝ ∞ c parameterDomain) : ContDiffOn ℝ ∞ (E F XR c) domain := by
-  have hr := (TerminalCompensation.correction_family_contDiffOn compensationPatch hc).comp
-    (contDiffOn_snd.prodMk (contDiffOn_fst.div_const (patchRadius F XR)))
-    (fun p (hp : p ∈ domain) => ⟨hp.2, mem_univ _⟩)
-  exact ((heatE_contDiffOn F XR hXR).mono (fun _ hp => ⟨hp.1, mem_univ _⟩)).add
-    (((OutgoingDilation.shapedPatchAmplitude_contDiff F).comp_contDiffOn contDiffOn_snd).mul hr)
-
-theorem U_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) : ContDiffOn ℝ ∞ (U F XR) domain :=
+theorem U_contDiffOn F XR (hXR : 0 < XR) : ContDiffOn ℝ ∞ (U F XR) domain :=
   (OutgoingDilation.U_contDiffOn F XR hXR).mono (fun _ hp => ⟨hp.1, mem_univ _⟩)
 
-theorem H_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) {c : ℝ → Coeff}
+theorem H_contDiffOn F XR (hXR : 0 < XR) {c}
     (hc : ContDiffOn ℝ ∞ c parameterDomain) : ContDiffOn ℝ ∞ (H F XR c) domain :=
   ((contDiffOn_const.mul contDiffOn_fst).sqrt
     (fun _ hp => ne_of_gt (mul_pos (by norm_num) hp.1))).mul (E_contDiffOn F XR hXR hc)
 
-theorem E_eq_physical (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ)
+theorem E_eq_physical F XR c eta X
     (heta : eta ∈ HeatedOutgoing.parameterDomain) (hX : 0 < X) :
     E F XR c (X, eta) = HeatedOutgoing.E F XR c (X, eta) := by
   rw [HeatedOutgoing.E, HeatedOutgoing.heatE_eq_extended F XR
     (show (X, eta) ∈ HeatedOutgoing.domain from ⟨hX, heta⟩)]
   rfl
 
-theorem heatE_eq_edit (F : Profile) (XR eta X : ℝ) :
+theorem heatE_eq_edit F XR eta X :
     heatE F XR (X, eta) = ExtendedHeatDebts.edit (fun u => OutgoingDilation.E F XR (u, eta))
       F.data.h (ParametricHeatTail.diffusion eta) (switchRadius F XR) X := rfl
 
-theorem edit_before (f : ℝ → ℝ) (h nu : ℝ) {K X : ℝ} (hK : 0 < K) (hX : 0 < X) (hle : X ≤ K) :
+theorem edit_before f h nu {K X} (hK : 0 < K) (hX : 0 < X) (hle : X ≤ K) :
     ExtendedHeatDebts.edit f h nu K X = f X := by
   unfold ExtendedHeatDebts.edit ExtendedHeatDebts.multiplier ExtendedHeatDebts.correction
   rw [HeatTailEdit.switch_zero hK hX hle]
   ring
 
-theorem heatE_before (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hX : 0 < X)
+theorem heatE_before F XR eta X (hXR : 0 < XR) (hX : 0 < X)
     (hle : X ≤ switchRadius F XR) : heatE F XR (X, eta) = OutgoingDilation.E F XR (X, eta) := by
   rw [heatE_eq_edit, edit_before _ _ _ (OutgoingDilation.switchRadius_pos F XR hXR) hX hle]
 
-theorem heatE_after (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hle : switchRadius F XR ≤ X) :
+theorem heatE_after F XR eta X (hXR : 0 < XR) (hle : switchRadius F XR ≤ X) :
     heatE F XR (X, eta) = ExtendedHeatDebts.physicalEdit F.data (switchRadius F XR) eta X := by
   rw [heatE_eq_edit]
   unfold ExtendedHeatDebts.physicalEdit ExtendedHeatDebts.edit
-  dsimp only
+  dsimp
   rw [OutgoingDilation.E_eq_clean_switch_profile F XR eta X hXR hle]
 
-theorem E_before_patch (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ)
+theorem E_before_patch F XR c eta X
     (hXR : 0 < XR) (hX : 0 < X) (hp : X ≤ patchRadius F XR) :
     E F XR c (X, eta) = OutgoingDilation.E F XR (X, eta) := by
   have hK : X ≤ switchRadius F XR := hp.trans
@@ -268,7 +259,7 @@ theorem E_before_patch (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ
   rw [E, heatE_before F XR eta X hXR hX hK]
   exact hh
 
-theorem E_on_patch (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ)
+theorem E_on_patch F XR c eta X
     (hXR : 0 < XR) (hX : 0 < X)
     (hp : X / patchRadius F XR ∈ Icc compensationPatch.left compensationPatch.right) :
     E F XR c (X, eta) = TerminalCompensation.physicalProfile compensationPatch F.data.core.lam
@@ -283,15 +274,15 @@ noncomputable def heatRow (F : Profile) (XR eta : ℝ) (i : Fin 3) (X : ℝ) : �
       F.data.h (ParametricHeatTail.diffusion eta) (switchRadius F XR) X / X,
     ExtendedHeatDebts.squareChange (HeatTailEdit.outgoingProfile F.data (switchRadius F XR) eta)
       F.data.h (ParametricHeatTail.diffusion eta) (switchRadius F XR) X,
-    Real.sqrt (2 * X) * ExtendedHeatDebts.change (HeatTailEdit.outgoingProfile F.data (switchRadius F XR) eta)
+    sqrt (2 * X) * ExtendedHeatDebts.change (HeatTailEdit.outgoingProfile F.data (switchRadius F XR) eta)
       F.data.h (ParametricHeatTail.diffusion eta) (switchRadius F XR) X] i
 
 noncomputable def changeRow (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta : ℝ) (i : Fin 3) (X : ℝ) : ℝ :=
   ![(E F XR c (X, eta) ^ 2 - OutgoingDilation.E F XR (X, eta) ^ 2) / X,
     E F XR c (X, eta) ^ 2 - OutgoingDilation.E F XR (X, eta) ^ 2,
-    Real.sqrt (2 * X) * (E F XR c (X, eta) - OutgoingDilation.E F XR (X, eta))] i
+    sqrt (2 * X) * (E F XR c (X, eta) - OutgoingDilation.E F XR (X, eta))] i
 
-theorem heat_differences (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hX : 0 < X) :
+theorem heat_differences F XR eta X (hXR : 0 < XR) (hX : 0 < X) :
     heatE F XR (X, eta) - OutgoingDilation.E F XR (X, eta) =
       ExtendedHeatDebts.change (HeatTailEdit.outgoingProfile F.data (switchRadius F XR) eta)
         F.data.h (ParametricHeatTail.diffusion eta) (switchRadius F XR) X ∧
@@ -300,13 +291,13 @@ theorem heat_differences (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hX : 0 <
         F.data.h (ParametricHeatTail.diffusion eta) (switchRadius F XR) X := by
   by_cases hle : X ≤ switchRadius F XR
   · rw [heatE_before F XR eta X hXR hX hle]
-    simp only [ExtendedHeatDebts.change, ExtendedHeatDebts.squareChange,
+    simp [ExtendedHeatDebts.change, ExtendedHeatDebts.squareChange,
       edit_before _ _ _ (OutgoingDilation.switchRadius_pos F XR hXR) hX hle, sub_self, and_self]
   · have hge := (lt_of_not_ge hle).le
     rw [heatE_after F XR eta X hXR hge, OutgoingDilation.E_eq_clean_switch_profile F XR eta X hXR hge]
     exact ⟨rfl, rfl⟩
 
-theorem patch_square_difference (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ)
+theorem patch_square_difference F XR c eta X
     (hXR : 0 < XR) (hX : 0 < X) :
     E F XR c (X, eta) ^ 2 - heatE F XR (X, eta) ^ 2 = HeatedOutgoing.patchRow F XR c eta 1 X := by
   by_cases hp : X / patchRadius F XR ∈ Icc compensationPatch.left compensationPatch.right
@@ -314,27 +305,28 @@ theorem patch_square_difference (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (et
       heatE_before F XR eta X hXR hX (HeatedOutgoing.patch_below_switch F XR X hXR hp).le,
       OutgoingDilation.patch_model F XR eta X hXR hp]
     rfl
-  · have hc := HeatedOutgoing.correction_zero_outside (c eta) hp
-    simp [E, HeatedOutgoing.patchIncrement, hc, HeatedOutgoing.patchRow,
-      TerminalCompensation.physicalProfile, TerminalCompensation.cleanProfile]
+  · simp_all [E, HeatedOutgoing.patchIncrement, HeatedOutgoing.patchRow, TerminalCompensation.physicalProfile, TerminalCompensation.cleanProfile, HeatedOutgoing.correction_zero_outside]
 
-theorem changeRow_decomposition (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta : ℝ)
-    (i : Fin 3) (X : ℝ) (hXR : 0 < XR) (hX : 0 < X) :
+theorem changeRow_decomposition F XR c eta
+    i X (hXR : 0 < XR) (hX : 0 < X) :
     changeRow F XR c eta i X = heatRow F XR eta i X + HeatedOutgoing.patchRow F XR c eta i X := by
   have hh := heat_differences F XR eta X hXR hX
   have hp := patch_square_difference F XR c eta X hXR hX
   have hl := HeatedOutgoing.patchIncrement_eq_difference F XR c eta X
   fin_cases i <;> norm_num [changeRow, heatRow, HeatedOutgoing.patchRow] at hp ⊢
-  · rw [← hh.2, ← hp]; ring
-  · rw [← hh.2, ← hp]; ring
-  · rw [← hh.1, E, hl]; ring
+  · rw [← hh.2, ← hp]
+    ring
+  · rw [← hh.2, ← hp]
+    ring
+  · rw [← hh.1, E, hl]
+    ring
 
-theorem heatRow_zero_before (F : Profile) (XR eta : ℝ) (i : Fin 3) (X : ℝ)
+theorem heatRow_zero_before F XR eta i X
     (hXR : 0 < XR) (hX : 0 < X) (hle : X ≤ switchRadius F XR) : heatRow F XR eta i X = 0 := by
   fin_cases i <;> simp [heatRow, ExtendedHeatDebts.change, ExtendedHeatDebts.squareChange,
     edit_before _ _ _ (OutgoingDilation.switchRadius_pos F XR hXR) hX hle]
 
-theorem heatRow_integral (F : Profile) (XR eta : ℝ) (i : Fin 3) (hXR : 0 < XR) :
+theorem heatRow_integral F XR eta i (hXR : 0 < XR) :
     (∫ X in Ioi 0, heatRow F XR eta i X) = ExtendedHeatDebts.physicalDebt F.data (switchRadius F XR) eta i := by
   rw [HeatedOutgoing.integral_positive_tail _ (switchRadius F XR) (OutgoingDilation.switchRadius_pos F XR hXR)
     (fun X hX hXK => heatRow_zero_before F XR eta i X hXR hX hXK)]
@@ -346,7 +338,7 @@ open scoped ContDiff Topology BigOperators
 variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 
 include w in
-theorem heatRow_integrable (eta : ℝ) (i : Fin 3) : IntegrableOn (heatRow F XR eta i) (Ioi 0) := by
+theorem heatRow_integrable eta i : IntegrableOn (heatRow F XR eta i) (Ioi 0) := by
   apply HeatedOutgoing.integrable_positive_tail _ (switchRadius F XR)
     (OutgoingDilation.switchRadius_pos F XR w.radius_pos)
     (fun X hX hXK => heatRow_zero_before F XR eta i X w.radius_pos hX hXK)
@@ -356,14 +348,14 @@ theorem heatRow_integrable (eta : ℝ) (i : Fin 3) : IntegrableOn (heatRow F XR 
   · exact hi.2.1
   · exact hi.2.2
 
-theorem changeRow_integrable (eta : ℝ) (i : Fin 3) :
+theorem changeRow_integrable eta i :
     IntegrableOn (changeRow F XR w.coefficients eta i) (Ioi 0) :=
   IntegrableOn.congr_fun ((w.heatRow_integrable eta i).add
     (HeatedOutgoing.patchRow_integrable F XR w.coefficients eta i w.radius_pos))
     (fun X hX => (changeRow_decomposition F XR w.coefficients eta i X w.radius_pos hX).symm)
     measurableSet_Ioi
 
-theorem changeRow_integral_zero (eta : ℝ) (i : Fin 3) (heta : eta ∈ parameterDomain) :
+theorem changeRow_integral_zero eta i (heta : eta ∈ parameterDomain) :
     (∫ X in Ioi 0, changeRow F XR w.coefficients eta i X) = 0 := by
   calc
     _ = ∫ X in Ioi 0, heatRow F XR eta i X + HeatedOutgoing.patchRow F XR w.coefficients eta i X :=
@@ -374,110 +366,103 @@ theorem changeRow_integral_zero (eta : ℝ) (i : Fin 3) (heta : eta ∈ paramete
         (HeatedOutgoing.patchRow_integrable F XR w.coefficients eta i w.radius_pos), heatRow_integral F XR eta i w.radius_pos,
         HeatedOutgoing.patchRow_integral F XR w.coefficients eta i w.radius_pos]
       have h := congrFun (w.moments eta (parameterDomain_subset heta)) i
-      simp only [Pi.add_apply, Pi.zero_apply] at h
+      simp [Pi.add_apply, Pi.zero_apply] at h
       linarith
 
 end Witness
 
-theorem kernel_decomposition (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta X : ℝ) :
+theorem kernel_decomposition F XR c eta X :
     canonicalKernel F XR c eta X = OutgoingDilation.canonicalKernel F XR eta X + changeRow F XR c eta 0 X := by
   change E F XR c (X, eta) ^ 2 / X = OutgoingDilation.E F XR (X, eta) ^ 2 / X +
     (E F XR c (X, eta) ^ 2 - OutgoingDilation.E F XR (X, eta) ^ 2) / X
   ring
 
-theorem canonicalKernel_comp_exp (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta y : ℝ) :
-    |Real.exp y| • canonicalKernel F XR c eta (Real.exp y) = E F XR c (Real.exp y, eta) ^ 2 := by
-  simp only [abs_of_pos (Real.exp_pos y), smul_eq_mul, canonicalKernel]
+theorem canonicalKernel_comp_exp F XR c eta y :
+    |exp y| • canonicalKernel F XR c eta (exp y) = E F XR c (exp y, eta) ^ 2 := by
+  simp [abs_of_pos (exp_pos y), smul_eq_mul, canonicalKernel]
   field_simp
 
-theorem Pi_exp (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta y : ℝ) :
-    Pi F XR c (Real.exp y, eta) = -(1 / 2 : ℝ) * ∫ t in Ioi y, E F XR c (Real.exp t, eta) ^ 2 := by
-  rw [Pi, ← OutgoingProfile.image_exp_Ioi,
+theorem Pi_exp F XR c eta y :
+    Pi F XR c (exp y, eta) = -(1 / 2 : ℝ) * ∫ t in Ioi y, E F XR c (exp t, eta) ^ 2 := by
+  rw [Pi, ← image_exp_Ioi,
     integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
-      (fun t _ => (Real.hasDerivAt_exp t).hasDerivWithinAt) Real.exp_injective.injOn]
+      (fun t _ => (Real.hasDerivAt_exp t).hasDerivWithinAt) exp_injective.injOn]
   simp_rw [canonicalKernel_comp_exp]
 
-theorem freeLogE_eq (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (eta y : ℝ) :
-    HeatedOutgoing.freeLogE F XR ((c eta, eta), y) = E F XR c (Real.exp y, eta) := rfl
+theorem freeLogE_eq F XR c eta y :
+    HeatedOutgoing.freeLogE F XR ((c eta, eta), y) = E F XR c (exp y, eta) := rfl
 
 namespace Witness
 open scoped ContDiff Topology BigOperators
 
 variable {F : Profile} {XR C : ℝ} (w : Witness F XR C)
 
-theorem canonicalKernel_integrable (eta : ℝ) :
+theorem canonicalKernel_integrable eta :
     IntegrableOn (canonicalKernel F XR w.coefficients eta) (Ioi 0) := by
   rw [funext (kernel_decomposition F XR w.coefficients eta)]
   exact (OutgoingDilation.canonicalKernel_integrable F XR eta w.radius_pos).add (w.changeRow_integrable eta 0)
 
-theorem Pi_before_patch (eta X : ℝ) (heta : eta ∈ parameterDomain) (hX : 0 < X)
+theorem Pi_before_patch eta X (heta : eta ∈ parameterDomain) (hX : 0 < X)
     (hpatch : X ≤ patchRadius F XR) : Pi F XR w.coefficients (X, eta) = OutgoingDilation.Pi F XR (X, eta) := by
   have hs : Ioi X ⊆ Ioi (0 : ℝ) := fun u hu => hX.trans hu
   have hi := (w.changeRow_integrable eta 0).mono_set hs
   have hb := (OutgoingDilation.canonicalKernel_integrable F XR eta w.radius_pos).mono_set hs
-  have hz : (∫ u in Ioi X, changeRow F XR w.coefficients eta 0 u) = 0 := by
-    rw [← HeatedOutgoing.integral_positive_tail _ X hX (fun u hu huX => ?_), w.changeRow_integral_zero eta 0 heta]
-    change (E F XR w.coefficients (u, eta) ^ 2 - OutgoingDilation.E F XR (u, eta) ^ 2) / u = 0
-    rw [E_before_patch F XR w.coefficients eta u w.radius_pos hu (huX.trans hpatch), sub_self, zero_div]
   unfold Pi
   simp_rw [kernel_decomposition]
-  rw [integral_add hb hi, hz, add_zero]
+  rw [integral_add hb hi, (show (∫ u in Ioi X, changeRow F XR w.coefficients eta 0 u) = 0 by
+      rw [← HeatedOutgoing.integral_positive_tail _ X hX (fun u hu huX => ?_), w.changeRow_integral_zero eta 0 heta]
+      change (E F XR w.coefficients (u, eta) ^ 2 - OutgoingDilation.E F XR (u, eta) ^ 2) / u = 0
+      rw [E_before_patch F XR w.coefficients eta u w.radius_pos hu (huX.trans hpatch), sub_self, zero_div]), add_zero]
   exact (OutgoingDilation.Pi_canonical F XR eta X w.radius_pos hX).symm
 
-theorem logE_square_integrable (eta : ℝ) :
-    Integrable (fun y => E F XR w.coefficients (Real.exp y, eta) ^ 2) := by
+theorem logE_square_integrable eta :
+    Integrable (fun y => E F XR w.coefficients (exp y, eta) ^ 2) := by
   have hi := w.canonicalKernel_integrable eta
-  rw [← Real.range_exp, ← image_univ] at hi
+  rw [← range_exp, ← image_univ] at hi
   have h := (integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ
-    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) Real.exp_injective.injOn _).mp hi
+    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) exp_injective.injOn _).1 hi
   simp_rw [canonicalKernel_comp_exp] at h
-  simpa only [integrableOn_univ] using h
+  simpa [integrableOn_univ] using h
 
-theorem Pi_exp_primitive (eta y : ℝ) (heta : eta ∈ parameterDomain) :
-    Pi F XR w.coefficients (Real.exp y, eta) = OutgoingDilation.Pi F XR (patchRadius F XR, eta) +
-      (1 / 2 : ℝ) * ∫ t in Real.log (patchRadius F XR)..y,
+theorem Pi_exp_primitive eta y (heta : eta ∈ parameterDomain) :
+    Pi F XR w.coefficients (exp y, eta) = OutgoingDilation.Pi F XR (patchRadius F XR, eta) +
+      (1 / 2 : ℝ) * ∫ t in log (patchRadius F XR)..y,
         HeatedOutgoing.freeLogE F XR ((w.coefficients eta, eta), t) ^ 2 := by
   have hi := w.logE_square_integrable eta
   have hy := intervalIntegral.integral_Iic_add_Ioi
     (hi.integrableOn (s := Iic y)) (hi.integrableOn (s := Ioi y))
   have ha := intervalIntegral.integral_Iic_add_Ioi
-    (hi.integrableOn (s := Iic (Real.log (patchRadius F XR))))
-    (hi.integrableOn (s := Ioi (Real.log (patchRadius F XR))))
+    (hi.integrableOn (s := Iic (log (patchRadius F XR))))
+    (hi.integrableOn (s := Ioi (log (patchRadius F XR))))
   have hd := intervalIntegral.integral_Iic_sub_Iic
-    (hi.integrableOn (s := Iic (Real.log (patchRadius F XR)))) (hi.integrableOn (s := Iic y))
+    (hi.integrableOn (s := Iic (log (patchRadius F XR)))) (hi.integrableOn (s := Iic y))
   have he := w.Pi_before_patch eta (patchRadius F XR) heta
     (OutgoingDilation.patchRadius_pos F XR w.radius_pos) le_rfl
-  have hp := Pi_exp F XR w.coefficients eta (Real.log (patchRadius F XR))
-  rw [Real.exp_log (OutgoingDilation.patchRadius_pos F XR w.radius_pos), he] at hp
+  have hp := Pi_exp F XR w.coefficients eta (log (patchRadius F XR))
+  rw [exp_log (OutgoingDilation.patchRadius_pos F XR w.radius_pos), he] at hp
   rw [Pi_exp]
   simp_rw [freeLogE_eq]
   linarith
 
 theorem Pi_log_contDiffOn : ContDiffOn ℝ ∞
-    (fun p : ℝ × ℝ => Pi F XR w.coefficients (Real.exp p.1, p.2)) (univ ×ˢ parameterDomain) := by
+    (fun p => Pi F XR w.coefficients (exp p.1, p.2)) (univ ×ˢ parameterDomain) := by
   have hf := (HeatedOutgoing.freeLogE_contDiff F XR w.radius_pos).pow 2
-  have hi := HeatedOutgoing.anchoredPrimitive_contDiff _ hf (Real.log (patchRadius F XR))
-  have hc : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => ((w.coefficients p.2, p.2), p.1))
-      (univ ×ˢ parameterDomain) :=
-    ((w.coefficients_contDiffOn.comp contDiffOn_snd (fun _ hp => hp.2)).prodMk contDiffOn_snd).prodMk contDiffOn_fst
-  have hb : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => OutgoingDilation.Pi F XR (patchRadius F XR, p.2))
-      (univ ×ˢ parameterDomain) :=
-    (OutgoingDilation.Pi_contDiffOn F XR w.radius_pos).comp
+  have hi := HeatedOutgoing.anchoredPrimitive_contDiff _ hf (log (patchRadius F XR))
+  apply (((OutgoingDilation.Pi_contDiffOn F XR w.radius_pos).comp
       (contDiffOn_const.prodMk contDiffOn_snd)
-      (fun _ _ => ⟨OutgoingDilation.patchRadius_pos F XR w.radius_pos, mem_univ _⟩)
-  apply (hb.add (contDiffOn_const.mul (hi.comp_contDiffOn hc))).congr
+      (fun _ _ => ⟨OutgoingDilation.patchRadius_pos F XR w.radius_pos, mem_univ _⟩) : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => OutgoingDilation.Pi F XR (patchRadius F XR, p.2))
+      (univ ×ˢ parameterDomain)).add (contDiffOn_const.mul (hi.comp_contDiffOn (((w.coefficients_contDiffOn.comp contDiffOn_snd (fun _ hp => hp.2)).prodMk contDiffOn_snd).prodMk contDiffOn_fst : ContDiffOn ℝ ∞ (fun p => ((w.coefficients p.2, p.2), p.1))
+      (univ ×ˢ parameterDomain))))).congr
   intro p hp
   exact w.Pi_exp_primitive p.2 p.1 hp.2
 
 theorem Pi_contDiffOn : ContDiffOn ℝ ∞ (Pi F XR w.coefficients) domain := by
-  have hl : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => (Real.log p.1, p.2)) domain :=
-    (contDiffOn_fst.log (fun _ hp => ne_of_gt hp.1)).prodMk contDiffOn_snd
-  apply (w.Pi_log_contDiffOn.comp hl (fun _ hp => ⟨mem_univ _, hp.2⟩)).congr
+  apply (w.Pi_log_contDiffOn.comp ((contDiffOn_fst.log (fun _ hp => ne_of_gt hp.1)).prodMk contDiffOn_snd : ContDiffOn ℝ ∞ (fun p => (log p.1, p.2)) domain) (fun _ hp => ⟨mem_univ _, hp.2⟩)).congr
   intro p hp
-  dsimp only [Function.comp_def]
-  rw [Real.exp_log hp.1]
+  dsimp [comp_def]
+  rw [exp_log hp.1]
 
-theorem fields_contDiffAt {p : ℝ × ℝ} (hp : p ∈ domain) :
+theorem fields_contDiffAt {p} (hp : p ∈ domain) :
     ContDiffAt ℝ ∞ (E F XR w.coefficients) p ∧ ContDiffAt ℝ ∞ (U F XR) p ∧
       ContDiffAt ℝ ∞ (H F XR w.coefficients) p ∧ ContDiffAt ℝ ∞ (Pi F XR w.coefficients) p := by
   have hn := (isOpen_Ioi.prod parameterDomain_open).mem_nhds hp
@@ -498,7 +483,7 @@ noncomputable def energyDomain (F : Profile) : Set ℝ :=
 structure ScheduleBounds (F : Profile) : Prop where
   coefficient_pos : 0 < F.coefficientBound
   lambda_small : F.data.core.lam ≤ 1 / 120
-  wait_eq : F.data.core.wait = 60 * Real.log (1 / F.data.core.lam)
+  wait_eq : F.data.core.wait = 60 * log (1 / F.data.core.lam)
   scale_small : CorrectedPulseAmplitude.combinedScale F.data F.coefficientBound ≤ 1 / 1000
 
 noncomputable def amplitudeBound (F : Profile) : ℝ :=
@@ -506,7 +491,7 @@ noncomputable def amplitudeBound (F : Profile) : ℝ :=
 
 /-- The same reset and amplitude provide the original full specification,
 with the stronger quantitative data retained for the open extension. -/
-theorem ScheduleBounds.specification {F : Profile} (b : ScheduleBounds F) :
+theorem ScheduleBounds.specification {F} (b : ScheduleBounds F) :
     OutgoingProfile.Specification F (amplitudeBound F) := by
   have hs := CorrectedPulseAmplitude.amplitude_spec F.reset b.coefficient_pos
     b.lambda_small b.wait_eq b.scale_small
@@ -522,14 +507,14 @@ theorem ScheduleBounds.specification {F : Profile} (b : ScheduleBounds F) :
     angular_integrable := F.angular_integrable
     mass_total_zero := F.mass_integral_zero
     angular_total_zero := F.angular_integral_zero
-    after_pulse := fun eta X hX hfar => ⟨F.U_after eta hfar, F.moments_after eta hX hfar⟩
+    after_pulse := fun eta X hX hA => ⟨F.U_after eta hA, F.moments_after eta hX hA⟩
     energy_integrable := F.energy_integrable
     energy_zero := ?_
     renormalized_integrable := F.renormalized_integrable
     renormalized_zero := F.renormalized_angular_moment
-    eventual_power := fun eta X hX hfar =>
-      ⟨F.U_after eta (F.tailEnd_after_endpoint.trans hfar), F.E_eventual eta hX hfar,
-        F.angular_history_eventual eta hX hfar⟩
+    eventual_power := fun eta X hX hA =>
+      ⟨F.U_after eta (F.tailEnd_after_endpoint.trans hA), F.E_eventual eta hX hA,
+        F.angular_history_eventual eta hX hA⟩
     ideal_prefix := fun eta X hX hX' =>
       ⟨F.E_ideal eta hX hX', F.U_ideal eta hX hX', F.Pi_ideal eta hX hX'⟩
     pressure_integrable := F.canonicalKernel_integrable
@@ -537,18 +522,18 @@ theorem ScheduleBounds.specification {F : Profile} (b : ScheduleBounds F) :
     same_axis_datum := F.axisDatum_eq
     axis_limit := F.Pi_tendsto_axis
     analytic_axis_datum := F.axisDatum_analytic_extension }
-  · intro eta heta
-    obtain ⟨ha, ha', _, hd, _⟩ := hs.2 eta heta
+  · intro eta hB
+    obtain ⟨ha, ha', _, hd, _⟩ := hs.2 eta hB
     refine ⟨ha, ha', ?_⟩
     convert! hd using 1
     unfold amplitudeBound CorrectedPulseAmplitude.combinedScale PulseAmplitude.logarithmicRate
     ring
-  · intro eta heta
+  · intro eta hB
     rw [F.totalS_eq]
-    exact (hs.2 eta heta).2.2.1
+    exact (hs.2 eta hB).2.2.1
 
-theorem E_between_patch_and_switch (F : Profile) (XR : ℝ) (c : ℝ → Coeff)
-    (eta X : ℝ) (hXR : 0 < XR) (hX : 0 < X)
+theorem E_between_patch_and_switch F XR c
+    eta X (hXR : 0 < XR) (hX : 0 < X)
     (hp : patchRadius F XR * compensationPatch.right ≤ X) (hK : X ≤ switchRadius F XR) :
     E F XR c (X, eta) = OutgoingDilation.E F XR (X, eta) := by
   have h := HeatedOutgoing.E_between_patch_and_switch F XR c eta X hXR hX hp hK
@@ -556,29 +541,25 @@ theorem E_between_patch_and_switch (F : Profile) (XR : ℝ) (c : ℝ → Coeff)
   rw [E, heatE_before F XR eta X hXR hX hK]
   exact h
 
-theorem exists_symmetric_neighborhood {V : Set ℝ} (hV : IsOpen V)
+theorem exists_symmetric_neighborhood {V} (hV : IsOpen V)
     (hband : HeatedOutgoing.parameterDomain ⊆ V) :
-    ∃ a : ℝ, 1 < a ∧ a < 3 / 2 ∧ Ioo (-a) a ⊆ V := by
-  obtain ⟨r, hr, hL⟩ := Metric.isOpen_iff.mp hV (-1) (hband (by constructor <;> norm_num))
-  obtain ⟨s, hs, hR⟩ := Metric.isOpen_iff.mp hV 1 (hband (by constructor <;> norm_num))
+    ∃ a, 1 < a ∧ a < 3 / 2 ∧ Ioo (-a) a ⊆ V := by
+  obtain ⟨r, hr, hL⟩ := Metric.isOpen_iff.1 hV (-1) (hband (by constructor <;> norm_num))
+  obtain ⟨s, hs, hR⟩ := Metric.isOpen_iff.1 hV 1 (hband (by constructor <;> norm_num))
   let d := min (min r s) (1 / 2 : ℝ) / 2
-  have hmin : 0 < min (min r s) (1 / 2 : ℝ) := lt_min (lt_min hr hs) (by norm_num)
-  have hd : 0 < d := half_pos hmin
-  have hdmin : d < min (min r s) (1 / 2 : ℝ) := half_lt_self hmin
-  have hdr : d < r := hdmin.trans_le ((min_le_left _ _).trans (min_le_left _ _))
-  have hds : d < s := hdmin.trans_le ((min_le_left _ _).trans (min_le_right _ _))
-  have hdhalf : d < 1 / 2 := hdmin.trans_le (min_le_right _ _)
+  have hB : 0 < min (min r s) (1 / 2 : ℝ) := lt_min (lt_min hr hs) (by norm_num)
+  have hd : 0 < d := half_pos hB
+  have hA : d < min (min r s) (1 / 2 : ℝ) := half_lt_self hB
+  have hdr : d < r := hA.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have hds : d < s := hA.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hE : d < 1 / 2 := hA.trans_le (min_le_right _ _)
   refine ⟨1 + d, by linarith, by linarith, ?_⟩
-  intro eta heta
-  by_cases hlow : eta < -1
-  · apply hL
-    rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (by linarith : eta - -1 < 0)]
-    linarith [heta.1]
-  · by_cases hhigh : 1 < eta
-    · apply hR
-      rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by linarith : 0 < eta - 1)]
-      linarith [heta.2]
-    · exact hband ⟨le_of_not_gt hlow, le_of_not_gt hhigh⟩
+  intro eta hF
+  by_cases hD : eta < -1
+  · grind [Metric.mem_ball, dist_eq, abs_of_neg]
+  · by_cases hC : 1 < eta
+    · grind [Metric.mem_ball, dist_eq, abs_of_pos]
+    · exact hband ⟨le_of_not_gt hD, le_of_not_gt hC⟩
 
 namespace Witness
 open scoped ContDiff Topology BigOperators
@@ -595,22 +576,22 @@ structure Specification (F : Profile) (XR : ℝ) (c : ℝ → Coeff) : Prop wher
   fields_smooth : ∀ p ∈ Ioi (0 : ℝ) ×ˢ energyDomain F,
     ContDiffAt ℝ ∞ (E F XR c) p ∧ ContDiffAt ℝ ∞ (U F XR) p ∧
       ContDiffAt ℝ ∞ (H F XR c) p ∧ ContDiffAt ℝ ∞ (Pi F XR c) p
-  angular_positive : ∀ eta ∈ energyDomain F, ∀ X : ℝ, 0 < X → 0 < E F XR c (X, eta)
+  angular_positive : ∀ eta ∈ energyDomain F, ∀ X, 0 < X → 0 < E F XR c (X, eta)
   axial_unchanged : U F XR = OutgoingDilation.U F XR
-  mass_unchanged : ∀ eta X : ℝ, M F XR eta X = OutgoingDilation.M F XR eta X
-  angular_unchanged : ∀ eta X : ℝ, J F XR c eta X = OutgoingDilation.J F XR eta X
-  mass_integrable : ∀ eta : ℝ, IntegrableOn (fun X => U F XR (X, eta)) (Ioi 0)
-  angular_integrable : ∀ eta : ℝ, IntegrableOn (fun X => H F XR c (X, eta) * U F XR (X, eta)) (Ioi 0)
-  energy_integrable : ∀ eta : ℝ, IntegrableOn (energyDensity F XR c eta) (Ioi 0)
-  pressure_integrable : ∀ eta : ℝ, IntegrableOn (canonicalKernel F XR c eta) (Ioi 0)
-  renormalized_integrable : ∀ eta : ℝ,
+  mass_unchanged : ∀ eta X, M F XR eta X = OutgoingDilation.M F XR eta X
+  angular_unchanged : ∀ eta X, J F XR c eta X = OutgoingDilation.J F XR eta X
+  mass_integrable : ∀ eta, IntegrableOn (fun X => U F XR (X, eta)) (Ioi 0)
+  angular_integrable : ∀ eta, IntegrableOn (fun X => H F XR c (X, eta) * U F XR (X, eta)) (Ioi 0)
+  energy_integrable : ∀ eta, IntegrableOn (energyDensity F XR c eta) (Ioi 0)
+  pressure_integrable : ∀ eta, IntegrableOn (canonicalKernel F XR c eta) (Ioi 0)
+  renormalized_integrable : ∀ eta,
     IntegrableOn (fun X => H F XR c (X, eta) - OutgoingDilation.powerH F XR X) (Ioi 0)
-  mass_zero : ∀ eta : ℝ, (∫ X in Ioi 0, U F XR (X, eta)) = 0
-  angular_zero : ∀ eta : ℝ, (∫ X in Ioi 0, H F XR c (X, eta) * U F XR (X, eta)) = 0
+  mass_zero : ∀ eta, (∫ X in Ioi 0, U F XR (X, eta)) = 0
+  angular_zero : ∀ eta, (∫ X in Ioi 0, H F XR c (X, eta) * U F XR (X, eta)) = 0
   energy_zero : ∀ eta ∈ energyDomain F, totalS F XR c eta = 0
   renormalized_zero : ∀ eta ∈ energyDomain F,
     (∫ X in Ioi 0, H F XR c (X, eta) - OutgoingDilation.powerH F XR X) = 0
-  pressure_canonical : ∀ eta X : ℝ,
+  pressure_canonical : ∀ eta X,
     Pi F XR c (X, eta) = -(1 / 2 : ℝ) * ∫ u in Ioi X, E F XR c (u, eta) ^ 2 / u
   axis_unchanged : ∀ eta ∈ energyDomain F, axisDatum F XR c eta = F.axisDatum eta
   axis_limit : ∀ eta ∈ energyDomain F,
@@ -618,17 +599,17 @@ structure Specification (F : Profile) (XR : ℝ) (c : ℝ → Coeff) : Prop wher
   analytic_axis_datum : AnalyticOnNhd ℂ (SchedulePressure.complexAxisPressure F.data) PressureDatum.strip ∧
     ∀ eta ∈ energyDomain F, SchedulePressure.complexAxisPressure F.data (eta : ℂ) =
       (axisDatum F XR c eta : ℂ)
-  after_pulse : ∀ eta X : ℝ, 0 < X → OutgoingDilation.pulseEndRadius F XR ≤ X →
+  after_pulse : ∀ eta X, 0 < X → OutgoingDilation.pulseEndRadius F XR ≤ X →
     U F XR (X, eta) = 0 ∧ M F XR eta X = 0 ∧ J F XR c eta X = 0
-  before_patch : ∀ eta ∈ energyDomain F, ∀ X : ℝ, 0 < X → X ≤ patchRadius F XR →
+  before_patch : ∀ eta ∈ energyDomain F, ∀ X, 0 < X → X ≤ patchRadius F XR →
     E F XR c (X, eta) = OutgoingDilation.E F XR (X, eta) ∧
       Pi F XR c (X, eta) = OutgoingDilation.Pi F XR (X, eta)
-  ideal_prefix : ∀ eta ∈ energyDomain F, ∀ X : ℝ, 0 < X → X ≤ XR →
+  ideal_prefix : ∀ eta ∈ energyDomain F, ∀ X, 0 < X → X ≤ XR →
     E F XR c (X, eta) = F.data.core.P * OutgoingSchedule.shape eta * (X / XR) ^ (1 / 10 : ℝ) ∧
       U F XR (X, eta) = 4 * eta ∧
       Pi F XR c (X, eta) = F.axisDatum eta +
         (5 / 2) * F.data.core.P ^ 2 * OutgoingSchedule.shape eta ^ 2 * (X / XR) ^ (1 / 5 : ℝ)
-  terminal_extended_heat : ∀ eta X : ℝ, 0 < X → 3 ≤ Real.log (X / switchRadius F XR) + 1 / 5 →
+  terminal_extended_heat : ∀ eta X, 0 < X → 3 ≤ log (X / switchRadius F XR) + 1 / 5 →
     E F XR c (X, eta) =
       (OutgoingDilation.carrierAmplitude F * (switchRadius F XR) ^ HeatTailEdit.exponent F.data.h) *
         X ^ (-HeatTailEdit.exponent F.data.h) * HeatProfileExtension.physicalProfile (1 + F.data.h) X eta

@@ -31,27 +31,24 @@ namespace EulerPacketSourceScaleChoice
 open Real EulerScale EulerPacketSourceScales EulerPacketSourceTime
   EulerPacketSourceScaleBounds EulerPacketSourceScaleSequence EulerPacketSourceScaleActual
 
-theorem uniformBounds_of_costs (J : ℕ) (hJ : 3 ≤ J) (C c δ : ℝ)
-    (hC : 1 ≤ C) (hc : 0 ≤ c) (hδ : 0 ≤ δ) (A : ℕ)
-    (x : ℕ → ℝ) (hx1 : ∀ n, 1 ≤ x n)
-    (hsmall : ∀ i : SourceCost,
+theorem uniformBounds_of_costs J (hJ : 3 ≤ J) C c δ
+    hC (hc : 0 ≤ c) (hδ : 0 ≤ δ) A
+    x (hx1 : ∀ n, 1 ≤ x n)
+    (hsmall : ∀ i,
       SmallSeries ((sourceCostSpec C c hC A i).cost J x) (δ/3)) :
     UniformBounds J C c A x δ := by
   have hJ1 : 1 ≤ J := by omega
-  have hxp : ∀ n, 0 ≤ x n := fun n => zero_le_one.trans (hx1 n)
-  let f := fun i : SourceCost => (sourceCostSpec C c hC A i).cost J x
-  have hweak (i : SourceCost) : SmallSeries (f i) δ :=
+  let f := fun i => (sourceCostSpec C c hC A i).cost J x
+  have hA (i : SourceCost) : SmallSeries (f i) δ :=
     (hsmall i).weaken (by linarith only [hδ])
-  have hsum : SmallSeries (fun n => f .shear n+f .prior n+f .neighbor n) δ := by
-    have hs := ((hsmall .shear).summable.add (hsmall .prior).summable).add (hsmall .neighbor).summable
-    refine ⟨fun n => add_nonneg (add_nonneg ((hsmall .shear).nonneg n)
-      ((hsmall .prior).nonneg n)) ((hsmall .neighbor).nonneg n), hs, ?_⟩
-    rw [Summable.tsum_add ((hsmall .shear).summable.add (hsmall .prior).summable)
-        (hsmall .neighbor).summable,
-      Summable.tsum_add (hsmall .shear).summable (hsmall .prior).summable]
-    linarith only [(hsmall .shear).total_le,(hsmall .prior).total_le,(hsmall .neighbor).total_le]
-  refine ⟨hsum.mono ?_ ?_, ?_, (hweak .width).mono ?_ ?_,
-    (hweak .parent).mono ?_ ?_,(hweak .good).mono ?_ ?_⟩
+  refine ⟨(show SmallSeries (fun n => f .shear n+f .prior n+f .neighbor n) δ by
+      refine ⟨fun n => add_nonneg (add_nonneg ((hsmall .shear).nonneg n)
+        ((hsmall .prior).nonneg n)) ((hsmall .neighbor).nonneg n), (((hsmall .shear).summable.add (hsmall .prior).summable).add (hsmall .neighbor).summable), ?_⟩
+      rw [Summable.tsum_add ((hsmall .shear).summable.add (hsmall .prior).summable)
+          (hsmall .neighbor).summable,
+        Summable.tsum_add (hsmall .shear).summable (hsmall .prior).summable]
+      linarith only [(hsmall .shear).total_le,(hsmall .prior).total_le,(hsmall .neighbor).total_le]).mono ?_ ?_, ?_, (hA .width).mono ?_ ?_,
+    (hA .parent).mono ?_ ?_,(hA .good).mono ?_ ?_⟩
   · intro n
     have hθ : 0 ≤ sourceTheta J C x n := zero_le_one.trans (sourceTheta_bounds hJ1 hC hx1 n).1
     unfold coefficientCost sourceCoefficientError sourceEpsilon sourceOlderGradient sourcePriorError sourceNeighborError
@@ -59,13 +56,11 @@ theorem uniformBounds_of_costs (J : ℕ) (hJ : 3 ≤ J) (C c δ : ℝ)
   · intro n
     exact sourceCoefficientError_bound J hJ C c hC hc A x hx1 n
   · intro a ha ha₂
-    apply (hweak .extra).mono
-    · intro n
-      have hθ : 0 ≤ sourceTheta J C x n := zero_le_one.trans (sourceTheta_bounds hJ1 hC hx1 n).1
+    apply (hA .extra).mono <;> intro n
+    · have hθ : 0 ≤ sourceTheta J C x n := zero_le_one.trans (sourceTheta_bounds hJ1 hC hx1 n).1
       unfold extraTimeCost sourceNextTimeWidth
       positivity
-    · intro n
-      exact sourceExtraTime_bound J hJ1 C hC A x hx1 n (a n) (ha n) (ha₂ n)
+    · exact sourceExtraTime_bound J hJ1 C hC A x hx1 n (a n) (ha n) (ha₂ n)
   · intro n
     unfold sourceTimeRatio
     positivity
@@ -80,9 +75,9 @@ theorem uniformBounds_of_costs (J : ℕ) (hJ : 3 ≤ J) (C c δ : ℝ)
     unfold goodCost
     positivity
   · intro n
-    exact sourceGoodCost_bound J hJ x n (hxp n)
+    exact sourceGoodCost_bound J hJ x n ((fun n => zero_le_one.trans (hx1 n) : ∀ n, 0 ≤ x n) n)
 
-theorem actualBounds_of_uniform (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
+theorem actualBounds_of_uniform J D (hJ : 3 ≤ J) C c X δ
     (hC : 1 ≤ C) (hc : 0 ≤ c) (hX : 1 ≤ X) (hδ : 0 ≤ δ)
     (hbaseH : X^1000 ≤ exp (X/((J-1 : ℕ) : ℝ)^7))
     (hbaseK : X^D ≤ exp (X/((J-1 : ℕ) : ℝ)^4))
@@ -106,14 +101,11 @@ theorem actualBounds_of_uniform (J D : ℕ) (hJ : 3 ≤ J) (C c X δ : ℝ)
     refine ⟨?_,(hasSum_ite_eq 0 (baseErrorCost J D C X)).summable,?_⟩
     · intro n
       exact ite_nonneg (baseErrorCost_nonneg J D C X (zero_le_one.trans hC) hXp.le) le_rfl
-    · change (∑' n : ℕ,if n=0 then baseErrorCost J D C X else 0) ≤ δ/2
-      rw [tsum_ite_eq]
-      exact hbase
-  have hsum : SmallSeries (fun n => f n+z n) δ := by
-    refine ⟨fun n => add_nonneg (hf.nonneg n) (hz.nonneg n),hf.summable.add hz.summable,?_⟩
-    rw [hf.summable.tsum_add hz.summable]
-    linarith only [hf.total_le,hz.total_le]
-  apply hsum.mono
+    · aesop
+  apply (show SmallSeries (fun n => f n+z n) δ by
+      refine ⟨fun n => add_nonneg (hf.nonneg n) (hz.nonneg n),hf.summable.add hz.summable,?_⟩
+      rw [hf.summable.tsum_add hz.summable]
+      linarith only [hf.total_le,hz.total_le]).mono
   · intro n
     unfold geometryErrorCost
     exact mul_nonneg (geometryError_nonneg J D C c X a n (zero_le_one.trans hC) hXp)

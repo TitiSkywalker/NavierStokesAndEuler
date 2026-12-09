@@ -29,6 +29,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import NavierStokes.OutgoingSchedule
 public import NavierStokes.OutgoingTail
+open Real
 
 @[expose] public section
 
@@ -49,23 +50,13 @@ open NavierStokes.OutgoingSchedule
 namespace NavierStokes.PulseAmplitude
 open scoped ContDiff Topology BigOperators
 
-theorem pulseRamp_nonneg {z : ℝ} (hz : 0 ≤ z) : 0 ≤ pulseRamp z :=
+theorem pulseRamp_nonneg {z} (hz : 0 ≤ z) : 0 ≤ pulseRamp z :=
   intervalIntegral.integral_nonneg_of_forall hz (fun _ => sigma_nonneg _)
 
-theorem pulseRamp_le {z : ℝ} (hz : 0 ≤ z) : pulseRamp z ≤ z := by
-  have hi := intervalIntegral.integral_mono_on (μ := volume) hz
-    ((sigma_contDiff.continuous.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 z)
-    (continuous_const.intervalIntegrable 0 z)
-    (fun t _ => sigma_le_one (50 * t))
-  simpa only [pulseRamp, primitive, intervalIntegral.integral_const, sub_zero, smul_eq_mul,
-    mul_one, Function.comp_def, Pi.mul_apply, id_eq] using hi
-
-theorem pulseRamp_lower {z : ℝ} (hz : 1 / 50 ≤ z) : z - 1 / 50 ≤ pulseRamp z := by
-  have hc : Continuous (fun t : ℝ => sigma (50 * t)) :=
-    sigma_contDiff.continuous.comp (continuous_const.mul continuous_id)
-  have hi := intervalIntegral.integral_mono_interval (μ := volume) (f := fun t : ℝ => sigma (50 * t))
+theorem pulseRamp_lower {z} (hz : 1 / 50 ≤ z) : z - 1 / 50 ≤ pulseRamp z := by
+  have hi := intervalIntegral.integral_mono_interval (μ := volume) (f := fun t => sigma (50 * t))
     (by norm_num : (0 : ℝ) ≤ 1 / 50) hz le_rfl
-    (Eventually.of_forall (fun _ => sigma_nonneg _)) (hc.intervalIntegrable 0 z)
+    (Eventually.of_forall (fun _ => sigma_nonneg _)) ((sigma_contDiff.continuous.comp (continuous_const.mul continuous_id) : Continuous (fun t => sigma (50 * t))).intervalIntegrable 0 z)
   have he : (∫ t in (1 / 50 : ℝ)..z, sigma (50 * t)) = z - 1 / 50 := by
     calc
       _ = ∫ _t in (1 / 50 : ℝ)..z, (1 : ℝ) := by
@@ -77,41 +68,26 @@ theorem pulseRamp_lower {z : ℝ} (hz : 1 / 50 ≤ z) : z - 1 / 50 ≤ pulseRamp
       _ = _ := by simp
   simpa only [he, pulseRamp, primitive] using hi
 
-theorem mainPulse_nonneg {z : ℝ} (hz : 0 ≤ z) : 0 ≤ mainPulse z :=
-  mul_nonneg (pulseRamp_nonneg hz) (sub_nonneg.mpr (sigma_le_one _))
+theorem mainPulse_nonneg {z} (hz : 0 ≤ z) : 0 ≤ mainPulse z := mul_nonneg (pulseRamp_nonneg hz) (sub_nonneg.2 (sigma_le_one _))
 
-theorem mainPulse_le {z : ℝ} (hz : 0 ≤ z) : mainPulse z ≤ z := by
-  have hp := pulseRamp_nonneg hz
-  have hs := sigma_nonneg (z - 10)
-  have hl := pulseRamp_le hz
-  unfold mainPulse
-  nlinarith
+def pulseConstant : ℝ := ∫ z in (0 : ℝ)..13, exp (-2 * z) * mainPulse z ^ 2
 
-theorem mainPulse_lower {z : ℝ} (hz : 1 / 50 ≤ z) (hz' : z ≤ 10) :
-    z - 1 / 50 ≤ mainPulse z := by
-  simpa [mainPulse, sigma_zero (by linarith : z - 10 ≤ 0)] using pulseRamp_lower hz
-
-def pulseConstant : ℝ := ∫ z in (0 : ℝ)..13, Real.exp (-2 * z) * mainPulse z ^ 2
-
-theorem energyWeight_continuous : Continuous (fun z : ℝ => Real.exp (-2 * z)) :=
-  Real.continuous_exp.comp (continuous_const.mul continuous_id)
+theorem energyWeight_continuous : Continuous (fun z => exp (-2 * z)) :=
+  continuous_exp.comp (continuous_const.mul continuous_id)
 
 def weightedSquarePrimitive (a z : ℝ) : ℝ :=
-  -Real.exp (-2 * z) * ((z - a) ^ 2 / 2 + (z - a) / 2 + 1 / 4)
+  -exp (-2 * z) * ((z - a) ^ 2 / 2 + (z - a) / 2 + 1 / 4)
 
-theorem weightedSquarePrimitive_hasDerivAt (a z : ℝ) :
-    HasDerivAt (weightedSquarePrimitive a) (Real.exp (-2 * z) * (z - a) ^ 2) z := by
-  have ht := (hasDerivAt_id z).sub_const a
-  have he := ((hasDerivAt_id z).const_mul (-2)).exp.fun_neg
-  convert! he.fun_mul (((ht.fun_pow 2).div_const 2 |>.fun_add (ht.div_const 2)).add_const (1 / 4)) using 1
-  simp only [id_eq]
-  ring
-
-theorem weightedSquare_integral (a l u : ℝ) :
-    (∫ z in l..u, Real.exp (-2 * z) * (z - a) ^ 2) =
+theorem weightedSquare_integral a l u :
+    (∫ z in l..u, exp (-2 * z) * (z - a) ^ 2) =
       weightedSquarePrimitive a u - weightedSquarePrimitive a l := by
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun z _ => weightedSquarePrimitive_hasDerivAt a z)
+    (fun z _ => (fun (a z : ℝ) ↦ show HasDerivAt (weightedSquarePrimitive a) (exp (-2 * z) * (z - a) ^ 2) z by
+        have ht := (hasDerivAt_id z).sub_const a
+        have he := ((hasDerivAt_id z).const_mul (-2)).exp.fun_neg
+        convert! he.fun_mul (((ht.fun_pow 2).div_const 2 |>.fun_add (ht.div_const 2)).add_const (1 / 4)) using 1
+        simp [id_eq]
+        ring) a z)
   exact (energyWeight_continuous.fun_mul
     ((continuous_id.fun_sub continuous_const).fun_pow 2)).intervalIntegrable l u
 
@@ -121,45 +97,54 @@ theorem pulseConstant_upper : pulseConstant ≤ 1 / 4 := by
       (mainPulse_contDiff.continuous.fun_pow 2)).intervalIntegrable 0 13)
     ((energyWeight_continuous.fun_mul (continuous_id.fun_pow 2)).intervalIntegrable 0 13)
     (fun z hz => mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (mainPulse_nonneg hz.1) (mainPulse_le hz.1) 2) (Real.exp_pos _).le)
+      (pow_le_pow_left₀ (mainPulse_nonneg hz.1) ((fun {z : ℝ} hz ↦ show mainPulse z ≤ z by
+          have hp := pulseRamp_nonneg hz
+          have hs := sigma_nonneg (z - 10)
+          have hl : pulseRamp z ≤ z := by
+            have hi := intervalIntegral.integral_mono_on (μ := volume) hz
+              ((sigma_contDiff.continuous.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 z)
+              (continuous_const.intervalIntegrable 0 z)
+              (fun t _ => sigma_le_one (50 * t))
+            simpa [pulseRamp, primitive, intervalIntegral.integral_const, sub_zero, smul_eq_mul,
+              mul_one, comp_def, Pi.mul_apply, id_eq] using hi
+          unfold mainPulse
+          nlinarith) hz.1) 2) (exp_pos _).le)
   have hi := weightedSquare_integral 0 0 13
   norm_num [weightedSquarePrimitive] at hi
   dsimp [pulseConstant]
-  have he := (Real.exp_pos (-26 : ℝ)).le
-  simp only [id_eq, neg_mul] at *
+  have he := (exp_pos (-26 : ℝ)).le
+  simp [id_eq, neg_mul] at *
   linarith
 
-theorem exp_neg_ten_le : Real.exp (-10 : ℝ) ≤ 1 / 1024 := by
-  have he : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-  have hp : (1024 : ℝ) ≤ Real.exp 10 := calc
-    (1024 : ℝ) = 2 ^ 10 := by norm_num
-    _ ≤ (Real.exp 1) ^ 10 := pow_le_pow_left₀ (by norm_num) he 10
-    _ = Real.exp 10 := by rw [← Real.exp_nat_mul]; norm_num
-  rw [Real.exp_neg]
-  simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1024) hp
-
 theorem pulseConstant_lower : 1 / 5 < pulseConstant := by
-  have hw : Continuous (fun z : ℝ => Real.exp (-2 * z) * mainPulse z ^ 2) :=
+  have hw : Continuous (fun z => exp (-2 * z) * mainPulse z ^ 2) :=
     energyWeight_continuous.fun_mul (mainPulse_contDiff.continuous.fun_pow 2)
-  have hsub := intervalIntegral.integral_mono_interval (μ := volume)
-    (f := fun z : ℝ => Real.exp (-2 * z) * mainPulse z ^ 2)
+  have hA := intervalIntegral.integral_mono_interval (μ := volume)
+    (f := fun z => exp (-2 * z) * mainPulse z ^ 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 50) (by norm_num : (1 / 50 : ℝ) ≤ 5)
     (by norm_num : (5 : ℝ) ≤ 13)
-    (Eventually.of_forall (fun z => mul_nonneg (Real.exp_pos _).le (sq_nonneg _)))
+    (Eventually.of_forall (fun z => mul_nonneg (exp_pos _).le (sq_nonneg _)))
     (hw.intervalIntegrable 0 13)
   have hlo := intervalIntegral.integral_mono_on (μ := volume) (by norm_num : (1 / 50 : ℝ) ≤ 5)
     ((energyWeight_continuous.fun_mul
       ((continuous_id.fun_sub continuous_const).fun_pow 2)).intervalIntegrable (1 / 50) 5)
     (hw.intervalIntegrable (1 / 50) 5) (fun z hz =>
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sub_nonneg.mpr hz.1)
-        (mainPulse_lower hz.1 (by linarith [hz.2])) 2) (Real.exp_pos _).le)
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sub_nonneg.2 hz.1)
+        ((fun {z : ℝ} hz (hz' : z ≤ 10) ↦ show z - 1 / 50 ≤ mainPulse z by simpa [mainPulse, sigma_zero (by linarith : z - 10 ≤ 0)] using pulseRamp_lower hz) hz.1 (by linarith [hz.2])) 2) (exp_pos _).le)
   have hi := weightedSquare_integral (1 / 50) (1 / 50) 5
   norm_num [weightedSquarePrimitive] at hi
-  have he : (24 / 25 : ℝ) ≤ Real.exp (-1 / 25) := by
-    linarith [Real.add_one_le_exp (-1 / 25 : ℝ)]
-  have hten := exp_neg_ten_le
-  change (∫ z in (1 / 50 : ℝ)..5, Real.exp (-2 * z) * mainPulse z ^ 2) ≤ pulseConstant at hsub
-  simp only [id_eq, neg_mul] at *
+  have he : (24 / 25 : ℝ) ≤ exp (-1 / 25) := by
+    linarith [add_one_le_exp (-1 / 25 : ℝ)]
+  have hB := (show exp (-10 : ℝ) ≤ 1 / 1024 by
+      have he : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
+      have hp : (1024 : ℝ) ≤ exp 10 := calc
+        (1024 : ℝ) = 2 ^ 10 := by norm_num
+        _ ≤ (exp 1) ^ 10 := pow_le_pow_left₀ (by norm_num) he 10
+        _ = exp 10 := by rw [← exp_nat_mul]; norm_num
+      rw [exp_neg]
+      simpa [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1024) hp)
+  change (∫ z in (1 / 50 : ℝ)..5, exp (-2 * z) * mainPulse z ^ 2) ≤ pulseConstant at hA
+  simp [id_eq, neg_mul] at *
   linarith
 
 /-! ## The actual affine correction and the actual pulse quadratic -/
@@ -168,82 +153,61 @@ def etaPolynomial (eta : ℝ) : ℝ := eta * (1 + eta ^ 2)
 
 def prefixRepair (c : Parameters) (y : ℝ) : ℝ :=
   LocalizedMomentRepair.repair c.exponents c.lower c.upper
-    (fun i => -prefixCoefficient c i) (Real.exp y)
+    (-prefixCoefficient c ·) (exp y)
 
 def amplitudeRepair (c : Parameters) (y : ℝ) : ℝ :=
   LocalizedMomentRepair.repair c.exponents c.lower c.upper
-    (fun i => -mainMoment c i) (Real.exp y)
+    (-mainMoment c ·) (exp y)
 
 def amplitudeShape (c : Parameters) (y : ℝ) : ℝ :=
   mainPulse (c.lam * y) + amplitudeRepair c y
 
-theorem prefixRepair_contDiff (c : Parameters) : ContDiff ℝ ∞ (prefixRepair c) :=
-  (LocalizedMomentRepair.repair_contDiff _ _ _ _).comp Real.contDiff_exp
+theorem prefixRepair_contDiff c : ContDiff ℝ ∞ (prefixRepair c) :=
+  (LocalizedMomentRepair.repair_contDiff _ _ _ _).comp contDiff_exp
 
-theorem amplitudeRepair_contDiff (c : Parameters) : ContDiff ℝ ∞ (amplitudeRepair c) :=
-  (LocalizedMomentRepair.repair_contDiff _ _ _ _).comp Real.contDiff_exp
+theorem amplitudeRepair_contDiff c : ContDiff ℝ ∞ (amplitudeRepair c) :=
+  (LocalizedMomentRepair.repair_contDiff _ _ _ _).comp contDiff_exp
 
-theorem amplitudeShape_contDiff (c : Parameters) : ContDiff ℝ ∞ (amplitudeShape c) :=
+theorem amplitudeShape_contDiff c : ContDiff ℝ ∞ (amplitudeShape c) :=
   (mainPulse_contDiff.comp (contDiff_const.mul contDiff_id)).add (amplitudeRepair_contDiff c)
 
-theorem correction_eq_affine (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ) :
-    correction c amp eta (Real.exp y) =
+theorem correction_eq_affine c amp eta y :
+    correction c amp eta (exp y) =
       etaPolynomial eta * prefixRepair c y + amp eta * amplitudeRepair c y := by
   have he : debt c amp eta =
-      etaPolynomial eta • (fun i => -prefixCoefficient c i) +
-        amp eta • (fun i => -mainMoment c i) := by
+      etaPolynomial eta • (-prefixCoefficient c ·) +
+        amp eta • (-mainMoment c ·) := by
     funext i
-    simp only [debt, etaPolynomial, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp [debt, etaPolynomial, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  simp only [correction, he, LocalizedMomentRepair.repair_add,
+  simp [correction, he, LocalizedMomentRepair.repair_add,
     LocalizedMomentRepair.repair_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     prefixRepair, amplitudeRepair]
 
-theorem pulseRatio_eq_affine (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ) :
-    pulseRatio c amp (y, eta) =
-      amp eta * amplitudeShape c y + etaPolynomial eta * prefixRepair c y := by
-  simp only [pulseRatio, correction_eq_affine, amplitudeShape]
-  ring
-
-theorem prefixRepair_eq_correction (c : Parameters) (y : ℝ) :
-    2 * prefixRepair c y = correction c (fun _ => 0) 1 (Real.exp y) := by
-  rw [correction_eq_affine]
-  norm_num [etaPolynomial]
-
-theorem amplitudeRepair_eq_correction (c : Parameters) (y : ℝ) :
-    amplitudeRepair c y = correction c (fun _ => 1) 0 (Real.exp y) := by
-  rw [correction_eq_affine]
-  norm_num [etaPolynomial]
-
-theorem mainPulse_mul_correction (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ) :
-    mainPulse (c.lam * y) * correction c amp eta (Real.exp y) = 0 := by
+theorem mainPulse_mul_correction c amp eta y :
+    mainPulse (c.lam * y) * correction c amp eta (exp y) = 0 := by
   by_cases hy : y ≤ 11 / c.lam
   · rw [correction_zero_on_main_pulse c amp eta hy, mul_zero]
   · have h : 11 ≤ c.lam * y := by
-      have hp := (div_lt_iff₀ c.lam_pos).mp (lt_of_not_ge hy)
+      have hp := (div_lt_iff₀ c.lam_pos).1 (lt_of_not_ge hy)
       linarith
     rw [mainPulse_zero_right h, zero_mul]
 
-theorem mainPulse_mul_amplitudeRepair (c : Parameters) (y : ℝ) :
-    mainPulse (c.lam * y) * amplitudeRepair c y = 0 := by
-  rw [amplitudeRepair_eq_correction]
-  exact mainPulse_mul_correction c (fun _ => 1) 0 y
-
-theorem mainPulse_mul_prefixRepair (c : Parameters) (y : ℝ) :
+theorem mainPulse_mul_prefixRepair c y :
     mainPulse (c.lam * y) * prefixRepair c y = 0 := by
   have he := mainPulse_mul_correction c (fun _ => 0) 1 y
-  rw [← prefixRepair_eq_correction] at he
+  rw [← (fun c y ↦ show 2 * prefixRepair c y = correction c (fun _ => 0) 1 (exp y) by
+      rw [correction_eq_affine]
+      norm_num [etaPolynomial])] at he
   linarith
 
-def pulseWeight (c : Parameters) (y : ℝ) : ℝ := Real.exp (-2 * c.lam * y)
+def pulseWeight (c : Parameters) (y : ℝ) : ℝ := exp (-2 * c.lam * y)
 
-theorem pulseWeight_continuous (c : Parameters) : Continuous (pulseWeight c) :=
-  Real.continuous_exp.comp (continuous_const.mul continuous_id)
+theorem pulseWeight_continuous c : Continuous (pulseWeight c) :=
+  continuous_exp.comp (continuous_const.mul continuous_id)
 
 theorem pulse_rescale_integral (c : Parameters) (f : ℝ → ℝ) :
-    c.lam * (∫ y in (0 : ℝ)..c.pulseLength, f (c.lam * y)) = ∫ z in (0 : ℝ)..13, f z := by
-  simpa only [smul_eq_mul, mul_zero, Parameters.pulseLength, mul_div_cancel₀ _ c.lam_pos.ne'] using
-    intervalIntegral.smul_integral_comp_mul_left f c.lam (a := 0) (b := c.pulseLength)
+    c.lam * (∫ y in (0 : ℝ)..c.pulseLength, f (c.lam * y)) = ∫ z in (0 : ℝ)..13, f z := by simp [smul_eq_mul, mul_zero, Parameters.pulseLength, mul_div_cancel₀ _ c.lam_pos.ne', mul_div_cancel₀, intervalIntegral.smul_integral_comp_mul_left]
 
 def quadraticCoefficient (c : Parameters) : ℝ :=
   c.lam * ∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * amplitudeShape c y ^ 2
@@ -258,26 +222,7 @@ def scaledPulseEnergy (c : Parameters) (A eta : ℝ) : ℝ :=
   c.lam * ∫ y in (0 : ℝ)..c.pulseLength,
     pulseWeight c y * (pulseRatio c (fun _ => A) (y, eta) ^ 2 - 1 / 2)
 
-theorem normalized_main_energy (c : Parameters) :
-    c.lam * (∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * mainPulse (c.lam * y) ^ 2) =
-      pulseConstant := by
-  convert! pulse_rescale_integral c (fun z => Real.exp (-2 * z) * mainPulse z ^ 2) using 1
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro y _
-  simp only [pulseWeight, mul_assoc]
-
-theorem normalized_negative_energy (c : Parameters) :
-    c.lam * (∫ y in (0 : ℝ)..c.pulseLength, (1 / 2 : ℝ) * pulseWeight c y) =
-      RadialSchedule.pulseEnergyDebt := by
-  rw [RadialSchedule.pulseEnergyDebt, ← RadialSchedule.pulse_negative_energy_integral]
-  convert! pulse_rescale_integral c (fun z => (1 / 2 : ℝ) * Real.exp (-2 * z)) using 1
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro y _
-  simp only [pulseWeight, mul_assoc]
-
-theorem quadraticCoefficient_eq (c : Parameters) :
+theorem quadraticCoefficient_eq c :
     quadraticCoefficient c = pulseConstant +
       c.lam * ∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * amplitudeRepair c y ^ 2 := by
   have hp : Continuous (fun y => pulseWeight c y * mainPulse (c.lam * y) ^ 2) :=
@@ -285,120 +230,83 @@ theorem quadraticCoefficient_eq (c : Parameters) :
       ((mainPulse_contDiff.continuous.comp (continuous_const.mul continuous_id)).pow 2)
   have hr : Continuous (fun y => pulseWeight c y * amplitudeRepair c y ^ 2) :=
     (pulseWeight_continuous c).mul ((amplitudeRepair_contDiff c).continuous.pow 2)
-  have he : (fun y => pulseWeight c y * amplitudeShape c y ^ 2) =
-      (fun y => pulseWeight c y * mainPulse (c.lam * y) ^ 2 +
-        pulseWeight c y * amplitudeRepair c y ^ 2) := by
-    funext y
-    unfold amplitudeShape
-    have hz := mainPulse_mul_amplitudeRepair c y
-    linarith [congrArg (fun x : ℝ => pulseWeight c y * x) hz]
   unfold quadraticCoefficient
-  rw [he, intervalIntegral.integral_add (hp.intervalIntegrable _ _) (hr.intervalIntegrable _ _),
-    mul_add, normalized_main_energy]
+  rw [(show (fun y => pulseWeight c y * amplitudeShape c y ^ 2) =
+      (fun y => pulseWeight c y * mainPulse (c.lam * y) ^ 2 +
+        pulseWeight c y * amplitudeRepair c y ^ 2) by
+      funext y
+      unfold amplitudeShape
+      have hz := (fun c y ↦ show mainPulse (c.lam * y) * amplitudeRepair c y = 0 by
+          rw [(fun c y ↦ show amplitudeRepair c y = correction c (fun _ => 1) 0 (exp y) by
+              rw [correction_eq_affine]
+              norm_num [etaPolynomial])]
+          exact mainPulse_mul_correction c (fun _ => 1) 0 y) c y
+      linarith [congrArg (fun x => pulseWeight c y * x) hz]), intervalIntegral.integral_add (hp.intervalIntegrable _ _) (hr.intervalIntegrable _ _),
+    mul_add, (fun c ↦ show c.lam * (∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * mainPulse (c.lam * y) ^ 2) =
+        pulseConstant by
+        convert! pulse_rescale_integral c (fun z => exp (-2 * z) * mainPulse z ^ 2) using 1
+        congr 1
+        apply intervalIntegral.integral_congr
+        intro y _
+        simp [pulseWeight, mul_assoc])]
 
-theorem quadraticCoefficient_ge (c : Parameters) : pulseConstant ≤ quadraticCoefficient c := by
+theorem quadraticCoefficient_ge c : pulseConstant ≤ quadraticCoefficient c := by
   rw [quadraticCoefficient_eq]
   have hn := intervalIntegral.integral_nonneg_of_forall (μ := volume) c.pulseLength_pos.le
-    (fun y => mul_nonneg (Real.exp_pos (-2 * c.lam * y)).le (sq_nonneg (amplitudeRepair c y)))
+    (fun y => mul_nonneg (exp_pos (-2 * c.lam * y)).le (sq_nonneg (amplitudeRepair c y)))
   exact le_add_of_nonneg_right (mul_nonneg c.lam_pos.le hn)
-
-theorem scaledPulseEnergy_eq (c : Parameters) (A eta : ℝ) :
-    scaledPulseEnergy c A eta = quadraticCoefficient c * A ^ 2 +
-      linearCoefficient c * etaPolynomial eta * A +
-      constantCorrection c * etaPolynomial eta ^ 2 - RadialSchedule.pulseEnergyDebt := by
-  have hq : Continuous (fun y => pulseWeight c y * amplitudeShape c y ^ 2) :=
-    (pulseWeight_continuous c).mul ((amplitudeShape_contDiff c).continuous.pow 2)
-  have hl : Continuous (fun y => pulseWeight c y * amplitudeShape c y * prefixRepair c y) :=
-    ((pulseWeight_continuous c).mul (amplitudeShape_contDiff c).continuous).mul
-      (prefixRepair_contDiff c).continuous
-  have hc : Continuous (fun y => pulseWeight c y * prefixRepair c y ^ 2) :=
-    (pulseWeight_continuous c).mul ((prefixRepair_contDiff c).continuous.pow 2)
-  have hn : Continuous (fun y => (1 / 2 : ℝ) * pulseWeight c y) :=
-    continuous_const.mul (pulseWeight_continuous c)
-  have he : (fun y => pulseWeight c y * (pulseRatio c (fun _ => A) (y, eta) ^ 2 - 1 / 2)) =
-      (fun y => A ^ 2 * (pulseWeight c y * amplitudeShape c y ^ 2) +
-        (2 * etaPolynomial eta * A) * (pulseWeight c y * amplitudeShape c y * prefixRepair c y) +
-        etaPolynomial eta ^ 2 * (pulseWeight c y * prefixRepair c y ^ 2) -
-        (1 / 2 : ℝ) * pulseWeight c y) := by
-    funext y
-    rw [pulseRatio_eq_affine]
-    ring
-  unfold scaledPulseEnergy
-  rw [he, intervalIntegral.integral_sub
-    ((((continuous_const.fun_mul hq).fun_add (continuous_const.fun_mul hl)).fun_add
-      (continuous_const.fun_mul hc)).intervalIntegrable _ _)
-      (hn.intervalIntegrable _ _)]
-  rw [intervalIntegral.integral_add
-    (((continuous_const.fun_mul hq).fun_add (continuous_const.fun_mul hl)).intervalIntegrable _ _)
-    ((continuous_const.fun_mul hc).intervalIntegrable _ _),
-    intervalIntegral.integral_add ((continuous_const.fun_mul hq).intervalIntegrable _ _)
-      ((continuous_const.fun_mul hl).intervalIntegrable _ _)]
-  simp only [intervalIntegral.integral_const_mul]
-  have hn' := normalized_negative_energy c
-  simp only [intervalIntegral.integral_const_mul] at hn'
-  unfold quadraticCoefficient linearCoefficient constantCorrection
-  linarith
 
 /-! ## Exact prefix coefficients and uniform bounds -/
 
 def coreEnergyWeight (c : Parameters) (y : ℝ) : ℝ :=
-  Real.exp y * radialAmplitude c.P c.dropLength c.lam y ^ 2
+  exp y * radialAmplitude c.P c.dropLength c.lam y ^ 2
 
-def normalization (c : Parameters) : ℝ := Real.exp c.pulseStart * pulseAmplitude c ^ 2
+def normalization (c : Parameters) : ℝ := exp c.pulseStart * pulseAmplitude c ^ 2
 
-theorem normalization_pos (c : Parameters) : 0 < normalization c :=
-  mul_pos (Real.exp_pos _) (sq_pos_of_pos (pulseAmplitude_pos c))
+theorem normalization_pos c : 0 < normalization c :=
+  mul_pos (exp_pos _) (sq_pos_of_pos (pulseAmplitude_pos c))
 
-theorem coreEnergyWeight_nonneg (c : Parameters) (y : ℝ) : 0 ≤ coreEnergyWeight c y :=
-  mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+theorem coreEnergyWeight_nonneg c y : 0 ≤ coreEnergyWeight c y :=
+  mul_nonneg (exp_pos _).le (sq_nonneg _)
 
-theorem coreEnergyWeight_contDiff (c : Parameters) : ContDiff ℝ ∞ (coreEnergyWeight c) :=
-  Real.contDiff_exp.mul ((radialAmplitude_contDiff _ _ _).pow 2)
+theorem coreEnergyWeight_contDiff c : ContDiff ℝ ∞ (coreEnergyWeight c) :=
+  contDiff_exp.mul ((radialAmplitude_contDiff _ _ _).pow 2)
 
-theorem coreEnergyWeight_hasDerivAt (c : Parameters) (y : ℝ) :
-    HasDerivAt (coreEnergyWeight c) (2 * slope c.dropLength c.lam y * coreEnergyWeight c y) y := by
-  convert! (Real.hasDerivAt_exp y).fun_mul ((radialAmplitude_hasDerivAt c.P c.dropLength c.lam y).fun_pow 2)
-    using 1
-  simp only [coreEnergyWeight]
-  ring
+theorem prefix_weight_bound c {y} (hy : 0 ≤ y) (hy' : y ≤ c.pulseStart) :
+    coreEnergyWeight c y ≤ normalization c * exp (2 * c.lam * c.pulseStart) := (le_mul_of_one_le_right (coreEnergyWeight_nonneg c y) (one_le_exp (mul_nonneg (mul_nonneg (by norm_num) c.lam_pos.le) hy) : 1 ≤ exp (2 * c.lam * y))).trans ((show Monotone (fun y => coreEnergyWeight c y * exp (2 * c.lam * y)) by
+      have coreEnergyWeight_hasDerivAt (c : Parameters) (y : ℝ) :
+          HasDerivAt (coreEnergyWeight c) (2 * slope c.dropLength c.lam y * coreEnergyWeight c y) y := by
+        convert! (Real.hasDerivAt_exp y).fun_mul ((radialAmplitude_hasDerivAt c.P c.dropLength c.lam y).fun_pow 2)
+          using 1
+        simp [coreEnergyWeight]
+        ring
+      have hd : ∀ y, HasDerivAt (fun y => coreEnergyWeight c y * exp (2 * c.lam * y))
+          (2 * (slope c.dropLength c.lam y + c.lam) *
+            (coreEnergyWeight c y * exp (2 * c.lam * y))) y := by
+        intro y
+        convert! (coreEnergyWeight_hasDerivAt c y).mul
+          (((hasDerivAt_id y).const_mul (2 * c.lam)).exp) using 1
+        simp [id_eq]
+        ring
+      apply monotone_of_deriv_nonneg (fun y => (hd y).differentiableAt)
+      intro y
+      rw [(hd y).deriv]
+      have slope_ge_neg_lambda (c : Parameters) (y : ℝ) : -c.lam ≤ slope c.dropLength c.lam y := by
+        have h0 := sigma_nonneg y
+        have h1 := sigma_le_one y
+        have h2 := sigma_le_one (y - (c.dropLength + 1))
+        unfold OutgoingSchedule.slope
+        nlinarith [c.lam_pos]
+      exact mul_nonneg (mul_nonneg (by norm_num) (by linarith [slope_ge_neg_lambda c y]))
+        (mul_nonneg (coreEnergyWeight_nonneg c y) (exp_pos _).le)) hy')
 
-theorem slope_ge_neg_lambda (c : Parameters) (y : ℝ) : -c.lam ≤ slope c.dropLength c.lam y := by
-  have h0 := sigma_nonneg y
-  have h1 := sigma_le_one y
-  have h2 := sigma_le_one (y - (c.dropLength + 1))
-  unfold OutgoingSchedule.slope
-  nlinarith [c.lam_pos]
-
-theorem weightedCore_monotone (c : Parameters) :
-    Monotone (fun y => coreEnergyWeight c y * Real.exp (2 * c.lam * y)) := by
-  have hd : ∀ y, HasDerivAt (fun y => coreEnergyWeight c y * Real.exp (2 * c.lam * y))
-      (2 * (slope c.dropLength c.lam y + c.lam) *
-        (coreEnergyWeight c y * Real.exp (2 * c.lam * y))) y := by
-    intro y
-    convert! (coreEnergyWeight_hasDerivAt c y).mul
-      (((hasDerivAt_id y).const_mul (2 * c.lam)).exp) using 1
-    simp only [id_eq]
-    ring
-  apply monotone_of_deriv_nonneg (fun y => (hd y).differentiableAt)
-  intro y
-  rw [(hd y).deriv]
-  exact mul_nonneg (mul_nonneg (by norm_num) (by linarith [slope_ge_neg_lambda c y]))
-    (mul_nonneg (coreEnergyWeight_nonneg c y) (Real.exp_pos _).le)
-
-theorem prefix_weight_bound (c : Parameters) {y : ℝ} (hy : 0 ≤ y) (hy' : y ≤ c.pulseStart) :
-    coreEnergyWeight c y ≤ normalization c * Real.exp (2 * c.lam * c.pulseStart) := by
-  have hm := weightedCore_monotone c hy'
-  have he : 1 ≤ Real.exp (2 * c.lam * y) := Real.one_le_exp
-    (mul_nonneg (mul_nonneg (by norm_num) c.lam_pos.le) hy)
-  exact (le_mul_of_one_le_right (coreEnergyWeight_nonneg c y) he).trans hm
-
-theorem initial_weight_bound (c : Parameters) :
-    c.P ^ 2 ≤ normalization c * Real.exp (2 * c.lam * c.pulseStart) := by
+theorem initial_weight_bound c :
+    c.P ^ 2 ≤ normalization c * exp (2 * c.lam * c.pulseStart) := by
   have h := prefix_weight_bound c (y := 0) le_rfl c.pulseStart_pos.le
   simpa [coreEnergyWeight, radialAmplitude, logAmplitude, primitive] using h
 
 def prefixAxialEnergy (c : Parameters) : ℝ :=
-  16 + ∫ y in (0 : ℝ)..c.pulseStart, Real.exp y * dropCoefficient c.m y ^ 2
+  16 + ∫ y in (0 : ℝ)..c.pulseStart, exp y * dropCoefficient c.m y ^ 2
 
 def prefixAngularEnergy (c : Parameters) : ℝ :=
   (5 / 12) * c.P ^ 2 + ∫ y in (0 : ℝ)..c.pulseStart, coreEnergyWeight c y / 2
@@ -406,69 +314,17 @@ def prefixAngularEnergy (c : Parameters) : ℝ :=
 def prefixEnergy (c : Parameters) (eta : ℝ) : ℝ :=
   prefixAxialEnergy c * eta ^ 2 - prefixAngularEnergy c * shape eta ^ 2
 
-theorem prefixAngularEnergy_bound (c : Parameters) :
-    prefixAngularEnergy c ≤ (5 / 12 + c.pulseStart / 2) *
-      (normalization c * Real.exp (2 * c.lam * c.pulseStart)) := by
-  have hm := intervalIntegral.integral_mono_on (μ := volume) c.pulseStart_pos.le
-    (((coreEnergyWeight_contDiff c).continuous.div_const 2).intervalIntegrable 0 c.pulseStart)
-    (continuous_const.intervalIntegrable 0 c.pulseStart)
-    (fun y hy => div_le_div_of_nonneg_right (prefix_weight_bound c hy.1 hy.2) (by norm_num))
-  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hm
-  unfold prefixAngularEnergy
-  linarith [initial_weight_bound c]
-
-theorem prefixAxialEnergy_bound (c : Parameters) :
-    prefixAxialEnergy c ≤ 16 * Real.exp (Real.exp c.m) := by
-  let L := Real.exp c.m
-  have hL : 0 ≤ L := (Real.exp_pos _).le
-  have hLB : L ≤ c.pulseStart := by
-    have h := c.pulseStart_ge_hold
-    dsimp [Parameters.holdStart, Parameters.dropLength, L] at *
-    linarith
-  have hc : Continuous (fun y => Real.exp y * dropCoefficient c.m y ^ 2) :=
-    Real.continuous_exp.mul ((dropCoefficient_contDiff c.m_pos).continuous.pow 2)
-  have hz : (∫ y in L..c.pulseStart, Real.exp y * dropCoefficient c.m y ^ 2) = 0 := by
-    calc
-      _ = ∫ _y in L..c.pulseStart, (0 : ℝ) := by
-        apply intervalIntegral.integral_congr
-        intro y hy
-        change Real.exp y * dropCoefficient c.m y ^ 2 = 0
-        rw [dropCoefficient_late c.m_pos ((uIcc_of_le hLB ▸ hy).1)]
-        ring
-      _ = 0 := by simp
-  have hs := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
-    (hc.intervalIntegrable 0 L) (hc.intervalIntegrable L c.pulseStart)
-  have hm := intervalIntegral.integral_mono_on (μ := volume) (g := fun y => 16 * Real.exp y)
-    hL (hc.intervalIntegrable 0 L)
-    ((continuous_const.mul Real.continuous_exp).intervalIntegrable 0 L)
-    (fun y _ => by
-      have hb := dropCoefficient_bounds c.m y
-      nlinarith [mul_nonneg (Real.exp_pos y).le
-        (show 0 ≤ 16 - dropCoefficient c.m y ^ 2 by nlinarith)])
-  rw [intervalIntegral.integral_const_mul, integral_exp] at hm
-  simp only [Real.exp_zero] at hm
-  rw [hz, add_zero] at hs
-  unfold prefixAxialEnergy
-  rw [← hs]
-  linarith
-
 /-! ## The complete outgoing energy is an actual improper integral -/
 
 def energyIntegrand (d : OutgoingTail.TailData) (A eta y : ℝ) : ℝ :=
-  Real.exp y * (axial d.core (fun _ => A) (y, eta) ^ 2 -
+  exp y * (axial d.core (fun _ => A) (y, eta) ^ 2 -
     OutgoingTail.finalAngular d (y, eta) ^ 2 / 2)
 
 def totalEnergy (d : OutgoingTail.TailData) (A eta : ℝ) : ℝ :=
   ∫ y, energyIntegrand d A eta y
 
 def tailEnergy (d : OutgoingTail.TailData) (eta : ℝ) : ℝ :=
-  ∫ y in Ioi d.core.endpoint, Real.exp y * OutgoingTail.finalAngular d (y, eta) ^ 2
-
-theorem energyIntegrand_continuous (d : OutgoingTail.TailData) (A eta : ℝ) :
-    Continuous (energyIntegrand d A eta) :=
-  Real.continuous_exp.mul (((axial_radial_contDiff d.core (fun _ => A) eta).continuous.pow 2).sub
-    ((((OutgoingTail.finalAngular_contDiff d).comp
-      (contDiff_id.prodMk contDiff_const)).continuous.pow 2).div_const 2))
+  ∫ y in Ioi d.core.endpoint, exp y * OutgoingTail.finalAngular d (y, eta) ^ 2
 
 theorem coreEndpoint_pos (c : Parameters) : 0 < c.endpoint := by
   unfold Parameters.endpoint
@@ -478,23 +334,23 @@ theorem pulseStart_le_endpoint (c : Parameters) : c.pulseStart ≤ c.endpoint :=
   unfold Parameters.endpoint
   linarith [c.pulseLength_pos]
 
-theorem energyIntegrand_ideal (d : OutgoingTail.TailData) (A eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    energyIntegrand d A eta y = 16 * eta ^ 2 * Real.exp y -
-      (d.core.P ^ 2 * shape eta ^ 2 / 2) * Real.exp ((6 / 5) * y) := by
+theorem energyIntegrand_ideal d A eta {y} (hy : y ≤ 0) :
+    energyIntegrand d A eta y = 16 * eta ^ 2 * exp y -
+      (d.core.P ^ 2 * shape eta ^ 2 / 2) * exp ((6 / 5) * y) := by
   unfold energyIntegrand
   rw [axial_ideal d.core (fun _ => A) eta hy,
     OutgoingTail.finalAngular_before d eta (hy.trans (coreEndpoint_pos d.core).le),
     angular_ideal d.core.dropLength_pos.le hy]
-  have he : Real.exp y * Real.exp (y / 10) ^ 2 = Real.exp ((6 / 5) * y) := by
-    rw [pow_two, ← Real.exp_add, ← Real.exp_add]
+  have he : exp y * exp (y / 10) ^ 2 = exp ((6 / 5) * y) := by
+    rw [pow_two, ← exp_add, ← exp_add]
     congr 1
     ring
   calc
-    _ = 16 * eta ^ 2 * Real.exp y -
-        (d.core.P ^ 2 * shape eta ^ 2 / 2) * (Real.exp y * Real.exp (y / 10) ^ 2) := by ring
+    _ = 16 * eta ^ 2 * exp y -
+        (d.core.P ^ 2 * shape eta ^ 2 / 2) * (exp y * exp (y / 10) ^ 2) := by ring
     _ = _ := by rw [he]
 
-theorem energyIntegrand_integrable_ideal (d : OutgoingTail.TailData) (A eta : ℝ) :
+theorem energyIntegrand_integrable_ideal d A eta :
     IntegrableOn (energyIntegrand d A eta) (Iic 0) := by
   refine IntegrableOn.congr_fun (s := Iic (0 : ℝ))
     (((integrableOn_exp_Iic 0).const_mul (16 * eta ^ 2)).sub
@@ -503,149 +359,127 @@ theorem energyIntegrand_integrable_ideal (d : OutgoingTail.TailData) (A eta : �
   intro y hy
   exact (energyIntegrand_ideal d A eta hy).symm
 
-theorem energyIntegrand_integral_ideal (d : OutgoingTail.TailData) (A eta : ℝ) :
-    (∫ y in Iic 0, energyIntegrand d A eta y) =
-      16 * eta ^ 2 - (5 / 12) * d.core.P ^ 2 * shape eta ^ 2 := by
-  have he : (∫ y in Iic 0, energyIntegrand d A eta y) =
-      ∫ y in Iic 0, 16 * eta ^ 2 * Real.exp y -
-        (d.core.P ^ 2 * shape eta ^ 2 / 2) * Real.exp ((6 / 5) * y) := by
-    apply setIntegral_congr_fun measurableSet_Iic
-    intro y hy
-    exact energyIntegrand_ideal d A eta hy
-  rw [he, integral_sub ((integrableOn_exp_Iic 0).const_mul _)
-    ((integrableOn_exp_mul_Iic (by norm_num : (0 : ℝ) < 6 / 5) 0).const_mul _),
-    integral_const_mul, integral_const_mul, integral_exp_Iic_zero,
-    integral_exp_mul_Iic (by norm_num : (0 : ℝ) < 6 / 5) 0]
-  norm_num
-  ring
-
-theorem energyIntegrand_prefix (d : OutgoingTail.TailData) (A eta : ℝ) {y : ℝ}
-    (hy : y ≤ d.core.pulseStart) :
-    energyIntegrand d A eta y =
-      eta ^ 2 * (Real.exp y * dropCoefficient d.core.m y ^ 2) -
-        shape eta ^ 2 * (coreEnergyWeight d.core y / 2) := by
-  unfold energyIntegrand
-  rw [axial_before_pulse d.core (fun _ => A) eta hy,
-    OutgoingTail.finalAngular_before d eta (hy.trans (pulseStart_le_endpoint d.core))]
-  unfold angular coreEnergyWeight
-  ring
-
-theorem energyIntegrand_integrable_Iic (d : OutgoingTail.TailData) (A eta : ℝ) {b : ℝ}
+theorem energyIntegrand_integrable_Iic d A eta {b}
     (hb : 0 ≤ b) : IntegrableOn (energyIntegrand d A eta) (Iic b) := by
   rw [← Iic_union_Ioc_eq_Iic hb]
   exact (energyIntegrand_integrable_ideal d A eta).union
-    (energyIntegrand_continuous d A eta).integrableOn_Ioc
+    ((continuous_exp.mul (((axial_radial_contDiff d.core (fun _ => A) eta).continuous.pow 2).sub
+        ((((OutgoingTail.finalAngular_contDiff d).comp
+          (contDiff_id.prodMk contDiff_const)).continuous.pow 2).div_const 2)) : Continuous (energyIntegrand d A eta))).integrableOn_Ioc
 
-theorem energyIntegrand_integral_prefix (d : OutgoingTail.TailData) (A eta : ℝ) :
+theorem energyIntegrand_integral_prefix d A eta :
     (∫ y in Iic d.core.pulseStart, energyIntegrand d A eta y) = prefixEnergy d.core eta := by
-  have hfin : (∫ y in (0 : ℝ)..d.core.pulseStart, energyIntegrand d A eta y) =
-      eta ^ 2 * (∫ y in (0 : ℝ)..d.core.pulseStart, Real.exp y * dropCoefficient d.core.m y ^ 2) -
-        shape eta ^ 2 * (∫ y in (0 : ℝ)..d.core.pulseStart, coreEnergyWeight d.core y / 2) := by
-    calc
-      _ = ∫ y in (0 : ℝ)..d.core.pulseStart,
-          eta ^ 2 * (Real.exp y * dropCoefficient d.core.m y ^ 2) -
-            shape eta ^ 2 * (coreEnergyWeight d.core y / 2) := by
-        apply intervalIntegral.integral_congr
-        intro y hy
-        exact energyIntegrand_prefix d A eta ((uIcc_of_le d.core.pulseStart_pos.le ▸ hy).2)
-      _ = _ := by
-        rw [intervalIntegral.integral_sub
-          ((continuous_const.fun_mul (Real.continuous_exp.fun_mul
-            ((dropCoefficient_contDiff d.core.m_pos).continuous.fun_pow 2))).intervalIntegrable _ _)
-          ((continuous_const.fun_mul ((coreEnergyWeight_contDiff d.core).continuous.div_const 2)).intervalIntegrable _ _),
-          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
   have hs := intervalIntegral.integral_Iic_sub_Iic
     (energyIntegrand_integrable_ideal d A eta)
     (energyIntegrand_integrable_Iic d A eta d.core.pulseStart_pos.le)
-  rw [energyIntegrand_integral_ideal, hfin] at hs
+  rw [(fun d (A eta : ℝ) ↦ show (∫ y in Iic 0, energyIntegrand d A eta y) =
+        16 * eta ^ 2 - (5 / 12) * d.core.P ^ 2 * shape eta ^ 2 by
+      have he : (∫ y in Iic 0, energyIntegrand d A eta y) =
+          ∫ y in Iic 0, 16 * eta ^ 2 * exp y -
+            (d.core.P ^ 2 * shape eta ^ 2 / 2) * exp ((6 / 5) * y) := by
+        apply setIntegral_congr_fun measurableSet_Iic
+        intro y hy
+        exact energyIntegrand_ideal d A eta hy
+      rw [he, integral_sub ((integrableOn_exp_Iic 0).const_mul _)
+        ((integrableOn_exp_mul_Iic (by norm_num : (0 : ℝ) < 6 / 5) 0).const_mul _),
+        integral_const_mul, integral_const_mul, integral_exp_Iic_zero,
+        integral_exp_mul_Iic (by norm_num : (0 : ℝ) < 6 / 5) 0]
+      norm_num
+      ring), (show (∫ y in (0 : ℝ)..d.core.pulseStart, energyIntegrand d A eta y) =
+      eta ^ 2 * (∫ y in (0 : ℝ)..d.core.pulseStart, exp y * dropCoefficient d.core.m y ^ 2) -
+        shape eta ^ 2 * (∫ y in (0 : ℝ)..d.core.pulseStart, coreEnergyWeight d.core y / 2) by
+           calc
+             _ = ∫ y in (0 : ℝ)..d.core.pulseStart,
+                 eta ^ 2 * (exp y * dropCoefficient d.core.m y ^ 2) -
+                   shape eta ^ 2 * (coreEnergyWeight d.core y / 2) := by
+               apply intervalIntegral.integral_congr
+               intro y hy
+               exact (fun {y : ℝ}
+          (hy : y ≤ d.core.pulseStart) ↦ show energyIntegrand d A eta y =
+          eta ^ 2 * (exp y * dropCoefficient d.core.m y ^ 2) -
+          shape eta ^ 2 * (coreEnergyWeight d.core y / 2) by
+                   unfold energyIntegrand
+                   rw [axial_before_pulse d.core (fun _ => A) eta hy,
+                     OutgoingTail.finalAngular_before d eta (hy.trans (pulseStart_le_endpoint d.core))]
+                   unfold angular coreEnergyWeight
+                   ring) ((uIcc_of_le d.core.pulseStart_pos.le ▸ hy).2)
+             _ = _ := by
+               rw [intervalIntegral.integral_sub
+                 ((continuous_const.fun_mul (continuous_exp.fun_mul
+                   ((dropCoefficient_contDiff d.core.m_pos).continuous.fun_pow 2))).intervalIntegrable _ _)
+                 ((continuous_const.fun_mul ((coreEnergyWeight_contDiff d.core).continuous.div_const 2)).intervalIntegrable _ _),
+                 intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul])] at hs
   unfold prefixEnergy prefixAxialEnergy prefixAngularEnergy
   linarith
 
-theorem energyIntegrand_pulse (d : OutgoingTail.TailData) (A eta : ℝ) {y : ℝ}
-    (hy : d.core.pulseStart ≤ y) (hy' : y ≤ d.core.endpoint) :
-    energyIntegrand d A eta y = normalization d.core * shape eta ^ 2 *
-      (pulseWeight d.core (y - d.core.pulseStart) *
-        (pulseRatio d.core (fun _ => A) (y - d.core.pulseStart, eta) ^ 2 - 1 / 2)) := by
-  unfold energyIntegrand
-  rw [axial_pulse d.core (fun _ => A) eta hy, radialPulse_exp,
-    OutgoingTail.finalAngular_before d eta hy', angular_pulse d.core eta hy]
-  have he : Real.exp y * Real.exp (-(1 / 2 + d.core.lam) * (y - d.core.pulseStart)) ^ 2 =
-      Real.exp d.core.pulseStart * pulseWeight d.core (y - d.core.pulseStart) := by
-    unfold pulseWeight
-    rw [pow_two, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
-    congr 1
-    ring
-  unfold normalization
-  calc
-    _ = pulseAmplitude d.core ^ 2 * shape eta ^ 2 *
-        (pulseRatio d.core (fun _ => A) (y - d.core.pulseStart, eta) ^ 2 - 1 / 2) *
-          (Real.exp y * Real.exp (-(1 / 2 + d.core.lam) * (y - d.core.pulseStart)) ^ 2) := by ring
-    _ = _ := by rw [he]; ring
-
-theorem energyIntegrand_integral_pulse (d : OutgoingTail.TailData) (A eta : ℝ) :
-    (∫ y in d.core.pulseStart..d.core.endpoint, energyIntegrand d A eta y) =
-      normalization d.core * shape eta ^ 2 / d.core.lam * scaledPulseEnergy d.core A eta := by
-  calc
-    _ = ∫ y in d.core.pulseStart..d.core.endpoint,
-        normalization d.core * shape eta ^ 2 *
-          (pulseWeight d.core (y - d.core.pulseStart) *
-            (pulseRatio d.core (fun _ => A) (y - d.core.pulseStart, eta) ^ 2 - 1 / 2)) := by
-      apply intervalIntegral.integral_congr
-      intro y hy
-      have hm := uIcc_of_le (pulseStart_le_endpoint d.core) ▸ hy
-      exact energyIntegrand_pulse d A eta hm.1 hm.2
-    _ = _ := by
-      rw [intervalIntegral.integral_const_mul,
-        intervalIntegral.integral_comp_sub_right
-          (fun t => pulseWeight d.core t * (pulseRatio d.core (fun _ => A) (t, eta) ^ 2 - 1 / 2))]
-      simp only [Parameters.endpoint, sub_self, add_sub_cancel_left]
-      unfold scaledPulseEnergy
-      field_simp [d.core.lam_pos.ne'] ; ring_nf
-
-theorem energyIntegrand_late (d : OutgoingTail.TailData) (A eta : ℝ) {y : ℝ}
+theorem energyIntegrand_late d A eta {y}
     (hy : d.core.endpoint ≤ y) :
-    energyIntegrand d A eta y = -(Real.exp y * OutgoingTail.finalAngular d (y, eta) ^ 2) / 2 := by
+    energyIntegrand d A eta y = -(exp y * OutgoingTail.finalAngular d (y, eta) ^ 2) / 2 := by
   unfold energyIntegrand
   rw [axial_after_pulse d.core (fun _ => A) eta hy]
   ring
 
-theorem totalEnergy_eq_of_integrable (d : OutgoingTail.TailData) (A eta : ℝ)
-    (htail : IntegrableOn (fun y => Real.exp y * OutgoingTail.finalAngular d (y, eta) ^ 2)
-      (Ioi d.core.endpoint)) :
+theorem totalEnergy_eq d A eta :
     totalEnergy d A eta = prefixEnergy d.core eta +
       normalization d.core * shape eta ^ 2 / d.core.lam * scaledPulseEnergy d.core A eta -
         tailEnergy d eta / 2 := by
-  have hlate : IntegrableOn (energyIntegrand d A eta) (Ioi d.core.endpoint) := by
-    refine IntegrableOn.congr_fun (s := Ioi d.core.endpoint) (htail.neg.div_const 2) ?_ measurableSet_Ioi
-    intro y hy
-    exact (energyIntegrand_late d A eta hy.le).symm
-  have hI : (∫ y in Ioi d.core.endpoint, energyIntegrand d A eta y) = -tailEnergy d eta / 2 := by
-    calc
-      _ = ∫ y in Ioi d.core.endpoint, -(Real.exp y * OutgoingTail.finalAngular d (y, eta) ^ 2) / 2 := by
-        apply setIntegral_congr_fun measurableSet_Ioi
+  exact (fun htail ↦ show totalEnergy d A eta = prefixEnergy d.core eta +
+   normalization d.core * shape eta ^ 2 / d.core.lam * scaledPulseEnergy d.core A eta -
+   tailEnergy d eta / 2 by
+      have hlate : IntegrableOn (energyIntegrand d A eta) (Ioi d.core.endpoint) := by
+        refine IntegrableOn.congr_fun (s := Ioi d.core.endpoint) (htail.neg.div_const 2) ?_ measurableSet_Ioi
         intro y hy
-        exact energyIntegrand_late d A eta hy.le
-      _ = _ := by rw [integral_div, integral_neg]; rfl
-  have hs := intervalIntegral.integral_Iic_sub_Iic
-    (energyIntegrand_integrable_Iic d A eta d.core.pulseStart_pos.le)
-    (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le)
-  rw [energyIntegrand_integral_prefix, energyIntegrand_integral_pulse] at hs
-  unfold totalEnergy
-  rw [← intervalIntegral.integral_Iic_add_Ioi
-    (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le) hlate, hI]
-  linarith
-
-theorem tailEnergy_eq (d : OutgoingTail.TailData) (eta : ℝ) :
-    tailEnergy d eta = TailEnergyBounds.postPulseEnergy d eta := rfl
-
-theorem tailEnergy_contDiff (d : OutgoingTail.TailData) : ContDiff ℝ ∞ (tailEnergy d) :=
-  TailEnergyBounds.postPulseEnergy_contDiff d
-
-theorem totalEnergy_eq (d : OutgoingTail.TailData) (A eta : ℝ) :
-    totalEnergy d A eta = prefixEnergy d.core eta +
-      normalization d.core * shape eta ^ 2 / d.core.lam * scaledPulseEnergy d.core A eta -
-        tailEnergy d eta / 2 :=
-  totalEnergy_eq_of_integrable d A eta (TailEnergyBounds.energyDensity_integrable_postPulse d eta)
+        exact (energyIntegrand_late d A eta hy.le).symm
+      have hI : (∫ y in Ioi d.core.endpoint, energyIntegrand d A eta y) = -tailEnergy d eta / 2 := by
+        calc
+          _ = ∫ y in Ioi d.core.endpoint, -(exp y * OutgoingTail.finalAngular d (y, eta) ^ 2) / 2 := by
+            apply setIntegral_congr_fun measurableSet_Ioi
+            intro y hy
+            exact energyIntegrand_late d A eta hy.le
+          _ = _ := by rw [integral_div, integral_neg]; rfl
+      have hs := intervalIntegral.integral_Iic_sub_Iic
+        (energyIntegrand_integrable_Iic d A eta d.core.pulseStart_pos.le)
+        (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le)
+      rw [energyIntegrand_integral_prefix, (fun d (A eta : ℝ) ↦ show (∫ y in d.core.pulseStart..d.core.endpoint, energyIntegrand d A eta y) =
+            normalization d.core * shape eta ^ 2 / d.core.lam * scaledPulseEnergy d.core A eta by
+          calc
+            _ = ∫ y in d.core.pulseStart..d.core.endpoint,
+                normalization d.core * shape eta ^ 2 *
+                  (pulseWeight d.core (y - d.core.pulseStart) *
+                    (pulseRatio d.core (fun _ => A) (y - d.core.pulseStart, eta) ^ 2 - 1 / 2)) := by
+              apply intervalIntegral.integral_congr
+              intro y hy
+              have hm := uIcc_of_le (pulseStart_le_endpoint d.core) ▸ hy
+              exact (fun {y : ℝ}
+           hy (hy' : y ≤ d.core.endpoint) ↦ show energyIntegrand d A eta y = normalization d.core * shape eta ^ 2 *
+           (pulseWeight d.core (y - d.core.pulseStart) *
+           (pulseRatio d.core (fun _ => A) (y - d.core.pulseStart, eta) ^ 2 - 1 / 2)) by
+                  unfold energyIntegrand
+                  rw [axial_pulse d.core (fun _ => A) eta hy, radialPulse_exp,
+                    OutgoingTail.finalAngular_before d eta hy', angular_pulse d.core eta hy]
+                  have he : exp y * exp (-(1 / 2 + d.core.lam) * (y - d.core.pulseStart)) ^ 2 =
+                      exp d.core.pulseStart * pulseWeight d.core (y - d.core.pulseStart) := by
+                    unfold pulseWeight
+                    rw [pow_two, ← exp_add, ← exp_add, ← exp_add]
+                    congr 1
+                    ring
+                  unfold normalization
+                  calc
+                    _ = pulseAmplitude d.core ^ 2 * shape eta ^ 2 *
+                        (pulseRatio d.core (fun _ => A) (y - d.core.pulseStart, eta) ^ 2 - 1 / 2) *
+                          (exp y * exp (-(1 / 2 + d.core.lam) * (y - d.core.pulseStart)) ^ 2) := by ring
+                    _ = _ := by rw [he]; ring) hm.1 hm.2
+            _ = _ := by
+              rw [intervalIntegral.integral_const_mul,
+                intervalIntegral.integral_comp_sub_right
+                  (fun t => pulseWeight d.core t * (pulseRatio d.core (fun _ => A) (t, eta) ^ 2 - 1 / 2))]
+              simp [Parameters.endpoint, sub_self, add_sub_cancel_left]
+              unfold scaledPulseEnergy
+              field_simp [d.core.lam_pos.ne'] ; ring_nf)] at hs
+      unfold totalEnergy
+      rw [← intervalIntegral.integral_Iic_add_Ioi
+        (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le) hlate, hI]
+      linarith) (TailEnergyBounds.energyDensity_integrable_postPulse d eta)
 
 def normalizedPrefixAxial (c : Parameters) : ℝ := c.lam * prefixAxialEnergy c / normalization c
 def normalizedPrefixAngular (c : Parameters) : ℝ := c.lam * prefixAngularEnergy c / normalization c
@@ -660,7 +494,7 @@ def constantTerm (d : OutgoingTail.TailData) (eta : ℝ) : ℝ :=
 def energyPolynomial (d : OutgoingTail.TailData) (A eta : ℝ) : ℝ :=
   quadraticCoefficient d.core * A ^ 2 + linearTerm d.core eta * A + constantTerm d eta
 
-theorem totalEnergy_normalized (d : OutgoingTail.TailData) (A eta : ℝ) :
+theorem totalEnergy_normalized d A eta :
     d.core.lam * totalEnergy d A eta / (normalization d.core * shape eta ^ 2) =
       energyPolynomial d A eta := by
   have hN := (normalization_pos d.core).ne'
@@ -668,7 +502,7 @@ theorem totalEnergy_normalized (d : OutgoingTail.TailData) (A eta : ℝ) :
   have hq : eta ^ 2 = shape eta ^ 2 * etaPolynomial eta ^ 2 := by
     unfold shape etaPolynomial
     field_simp [show (1 + eta ^ 2 : ℝ) ≠ 0 by positivity]
-  have hpre : d.core.lam * prefixEnergy d.core eta / (normalization d.core * shape eta ^ 2) =
+  have hA : d.core.lam * prefixEnergy d.core eta / (normalization d.core * shape eta ^ 2) =
       normalizedPrefixAxial d.core * etaPolynomial eta ^ 2 - normalizedPrefixAngular d.core := by
     unfold prefixEnergy normalizedPrefixAxial normalizedPrefixAngular
     rw [hq]
@@ -680,23 +514,65 @@ theorem totalEnergy_normalized (d : OutgoingTail.TailData) (A eta : ℝ) :
         d.core.lam * tailEnergy d eta / (2 * normalization d.core * shape eta ^ 2) := by
       field_simp [hN, hf, d.core.lam_pos.ne'] ; ring
     _ = _ := by
-      rw [hpre, scaledPulseEnergy_eq]
+      rw [hA, (fun c (A eta : ℝ) ↦ show scaledPulseEnergy c A eta = quadraticCoefficient c * A ^ 2 +
+        linearCoefficient c * etaPolynomial eta * A +
+        constantCorrection c * etaPolynomial eta ^ 2 - RadialSchedule.pulseEnergyDebt by
+          have hq : Continuous (fun y => pulseWeight c y * amplitudeShape c y ^ 2) :=
+            (pulseWeight_continuous c).mul ((amplitudeShape_contDiff c).continuous.pow 2)
+          have hl : Continuous (fun y => pulseWeight c y * amplitudeShape c y * prefixRepair c y) :=
+            ((pulseWeight_continuous c).mul (amplitudeShape_contDiff c).continuous).mul
+              (prefixRepair_contDiff c).continuous
+          have hc : Continuous (fun y => pulseWeight c y * prefixRepair c y ^ 2) :=
+            (pulseWeight_continuous c).mul ((prefixRepair_contDiff c).continuous.pow 2)
+          have hn : Continuous ((1 / 2 : ℝ) * pulseWeight c ·) :=
+            continuous_const.mul (pulseWeight_continuous c)
+          unfold scaledPulseEnergy
+          rw [(show (fun y => pulseWeight c y * (pulseRatio c (fun _ => A) (y, eta) ^ 2 - 1 / 2)) =
+              (fun y => A ^ 2 * (pulseWeight c y * amplitudeShape c y ^ 2) +
+                (2 * etaPolynomial eta * A) * (pulseWeight c y * amplitudeShape c y * prefixRepair c y) +
+                etaPolynomial eta ^ 2 * (pulseWeight c y * prefixRepair c y ^ 2) -
+                (1 / 2 : ℝ) * pulseWeight c y) by
+              funext y
+              rw [(fun c amp (eta y : ℝ) ↦ show pulseRatio c amp (y, eta) =
+                  amp eta * amplitudeShape c y + etaPolynomial eta * prefixRepair c y by
+                  simp [pulseRatio, correction_eq_affine, amplitudeShape]
+                  ring)]
+              ring), intervalIntegral.integral_sub
+            ((((continuous_const.fun_mul hq).fun_add (continuous_const.fun_mul hl)).fun_add
+              (continuous_const.fun_mul hc)).intervalIntegrable _ _)
+              (hn.intervalIntegrable _ _)]
+          rw [intervalIntegral.integral_add
+            (((continuous_const.fun_mul hq).fun_add (continuous_const.fun_mul hl)).intervalIntegrable _ _)
+            ((continuous_const.fun_mul hc).intervalIntegrable _ _),
+            intervalIntegral.integral_add ((continuous_const.fun_mul hq).intervalIntegrable _ _)
+              ((continuous_const.fun_mul hl).intervalIntegrable _ _)]
+          simp [intervalIntegral.integral_const_mul]
+          have hn' := (show c.lam * (∫ y in (0 : ℝ)..c.pulseLength, (1 / 2 : ℝ) * pulseWeight c y) =
+           RadialSchedule.pulseEnergyDebt by
+              rw [RadialSchedule.pulseEnergyDebt, ← RadialSchedule.pulse_negative_energy_integral]
+              convert! pulse_rescale_integral c (fun z => (1 / 2 : ℝ) * exp (-2 * z)) using 1
+              congr 1
+              apply intervalIntegral.integral_congr
+              intro y _
+              simp [pulseWeight, mul_assoc])
+          simp [intervalIntegral.integral_const_mul] at hn'
+          unfold quadraticCoefficient linearCoefficient constantCorrection
+          linarith)]
       unfold energyPolynomial linearTerm constantTerm normalizedTail
       ring
 
 theorem etaPolynomial_contDiff : ContDiff ℝ ∞ etaPolynomial :=
   contDiff_id.mul (contDiff_const.add (contDiff_id.pow 2))
 
-theorem normalizedTail_contDiff (d : OutgoingTail.TailData) : ContDiff ℝ ∞ (normalizedTail d) :=
-  (contDiff_const.mul (tailEnergy_contDiff d)).div
-    (contDiff_const.mul (shape_contDiff.pow 2)) (fun eta => by
-      exact ne_of_gt (mul_pos (mul_pos (by norm_num) (normalization_pos d.core))
-        (sq_pos_of_pos (shape_pos eta))))
+theorem normalizedTail_contDiff d : ContDiff ℝ ∞ (normalizedTail d) :=
+  (contDiff_const.mul (TailEnergyBounds.postPulseEnergy_contDiff d)).div
+    (contDiff_const.mul (shape_contDiff.pow 2)) (fun eta => (ne_of_gt (mul_pos (mul_pos (by norm_num) (normalization_pos d.core))
+        (sq_pos_of_pos (shape_pos eta)))))
 
-theorem linearTerm_contDiff (c : Parameters) : ContDiff ℝ ∞ (linearTerm c) :=
+theorem linearTerm_contDiff c : ContDiff ℝ ∞ (linearTerm c) :=
   contDiff_const.mul etaPolynomial_contDiff
 
-theorem constantTerm_contDiff (d : OutgoingTail.TailData) : ContDiff ℝ ∞ (constantTerm d) :=
+theorem constantTerm_contDiff d : ContDiff ℝ ∞ (constantTerm d) :=
   (((contDiff_const.mul (etaPolynomial_contDiff.pow 2)).sub contDiff_const).sub
     contDiff_const).sub (normalizedTail_contDiff d)
 
@@ -711,33 +587,29 @@ theorem negativeClamp_contDiff : ContDiff ℝ ∞ negativeClamp :=
     (contDiff_id.add contDiff_const)))).mul contDiff_id).sub
       ((sigma_contDiff.comp (contDiff_const.mul (contDiff_id.add contDiff_const))).div_const 10)
 
-theorem negativeClamp_eq {x : ℝ} (hx : x ≤ -(1 / 5)) : negativeClamp x = x := by
+theorem negativeClamp_eq {x} (hx : x ≤ -(1 / 5)) : negativeClamp x = x := by
   unfold negativeClamp
   rw [sigma_zero (by linarith : 10 * (x + 1 / 5) ≤ 0)]
   ring
 
-theorem negativeClamp_le (x : ℝ) : negativeClamp x ≤ -(1 / 10) := by
-  by_cases hx : x ≤ -(1 / 10)
-  · have h0 := sigma_nonneg (10 * (x + 1 / 5))
-    have h1 := sigma_le_one (10 * (x + 1 / 5))
-    unfold negativeClamp
-    linarith [mul_nonneg (sub_nonneg.mpr h1) (show 0 ≤ -(1 / 10) - x by linarith)]
-  · simp only [negativeClamp, sigma_one (by linarith : 1 ≤ 10 * (x + 1 / 5))]
-    norm_num
+theorem negativeClamp_neg x : negativeClamp x < 0 := lt_of_le_of_lt ((show negativeClamp x ≤ -(1 / 10) by
+      by_cases hx : x ≤ -(1 / 10)
+      · have h0 := sigma_nonneg (10 * (x + 1 / 5))
+        have h1 := sigma_le_one (10 * (x + 1 / 5))
+        unfold negativeClamp
+        linarith [mul_nonneg (sub_nonneg.2 h1) (show 0 ≤ -(1 / 10) - x by linarith)]
+      · simp only [negativeClamp, sigma_one (by linarith : 1 ≤ 10 * (x + 1 / 5))]
+        norm_num)) (by norm_num)
 
-theorem negativeClamp_neg (x : ℝ) : negativeClamp x < 0 :=
-  lt_of_le_of_lt (negativeClamp_le x) (by norm_num)
-
-theorem quadraticCoefficient_pos (c : Parameters) : 0 < quadraticCoefficient c :=
-  lt_of_lt_of_le (lt_trans (by norm_num) pulseConstant_lower) (quadraticCoefficient_ge c)
+theorem quadraticCoefficient_pos c : 0 < quadraticCoefficient c := by grind [lt_of_lt_of_le, lt_trans, pulseConstant_lower, quadraticCoefficient_ge]
 
 /-! ## Actual coefficient estimates for the paper's wait duration -/
 
-def logarithmicRate (lam : ℝ) : ℝ := lam * (1 + Real.log (1 / lam))
+def logarithmicRate (lam : ℝ) : ℝ := lam * (1 + log (1 / lam))
 
-theorem log_inverse_nonneg (c : Parameters) : 0 ≤ Real.log (1 / c.lam) := by
-  apply Real.log_nonneg
-  apply (le_div_iff₀ c.lam_pos).mpr
+theorem log_inverse_nonneg (c : Parameters) : 0 ≤ log (1 / c.lam) := by
+  apply log_nonneg
+  apply (le_div_iff₀ c.lam_pos).2
   linarith [c.lam_lt]
 
 theorem logarithmicRate_pos (c : Parameters) : 0 < logarithmicRate c.lam :=
@@ -747,176 +619,174 @@ theorem lambda_le_logarithmicRate (c : Parameters) : c.lam ≤ logarithmicRate c
   unfold logarithmicRate
   linarith [mul_nonneg c.lam_pos.le (log_inverse_nonneg c)]
 
-theorem prefixAxialEnergy_nonneg (c : Parameters) : 0 ≤ prefixAxialEnergy c := by
+theorem prefixAxialEnergy_nonneg c : 0 ≤ prefixAxialEnergy c := by
   have hi := intervalIntegral.integral_nonneg_of_forall (μ := volume) c.pulseStart_pos.le
-    (fun y => mul_nonneg (Real.exp_pos y).le (sq_nonneg (dropCoefficient c.m y)))
+    (fun y => mul_nonneg (exp_pos y).le (sq_nonneg (dropCoefficient c.m y)))
   unfold prefixAxialEnergy
   linarith
 
-theorem prefixAngularEnergy_nonneg (c : Parameters) : 0 ≤ prefixAngularEnergy c := by
+theorem prefixAngularEnergy_nonneg c : 0 ≤ prefixAngularEnergy c := by
   have hi := intervalIntegral.integral_nonneg_of_forall (μ := volume) c.pulseStart_pos.le
     (fun y => div_nonneg (coreEnergyWeight_nonneg c y) (by norm_num : (0 : ℝ) ≤ 2))
   unfold prefixAngularEnergy
   linarith [sq_nonneg c.P]
 
-theorem normalizedPrefix_nonneg (c : Parameters) :
-    0 ≤ normalizedPrefixAxial c ∧ 0 ≤ normalizedPrefixAngular c :=
-  ⟨div_nonneg (mul_nonneg c.lam_pos.le (prefixAxialEnergy_nonneg c)) (normalization_pos c).le,
-    div_nonneg (mul_nonneg c.lam_pos.le (prefixAngularEnergy_nonneg c)) (normalization_pos c).le⟩
-
-theorem normalizedPrefix_bound_raw (c : Parameters) :
-    normalizedPrefixAxial c + normalizedPrefixAngular c ≤
-      c.lam * Real.exp (2 * c.lam * c.pulseStart) *
-        (16 * Real.exp (Real.exp c.m) / c.P ^ 2 + 5 / 12 + c.pulseStart / 2) := by
-  have hN := normalization_pos c
-  have hP := sq_pos_of_pos c.P_pos
-  have hinv : 1 / normalization c ≤ Real.exp (2 * c.lam * c.pulseStart) / c.P ^ 2 := by
-    apply (div_le_div_iff₀ hN hP).mpr
-    simpa only [one_mul, mul_one, mul_comm] using initial_weight_bound c
-  have hax : prefixAxialEnergy c / normalization c ≤
-      (16 * Real.exp (Real.exp c.m)) * (Real.exp (2 * c.lam * c.pulseStart) / c.P ^ 2) := by
-    simpa only [div_eq_mul_inv, one_mul] using
-      mul_le_mul (prefixAxialEnergy_bound c) hinv (by positivity)
-        (show 0 ≤ 16 * Real.exp (Real.exp c.m) by positivity)
-  have hang : prefixAngularEnergy c / normalization c ≤
-      (5 / 12 + c.pulseStart / 2) * Real.exp (2 * c.lam * c.pulseStart) := by
-    apply (div_le_iff₀ hN).mpr
-    convert! prefixAngularEnergy_bound c using 1
-    ring
-  have hsum := mul_le_mul_of_nonneg_left (add_le_add hax hang) c.lam_pos.le
-  unfold normalizedPrefixAxial normalizedPrefixAngular
-  convert! hsum using 1 <;> ring
-
 def prefixBoundConstant (P m : ℝ) : ℝ :=
-  Real.exp ((Real.exp m + 12) / 5 + 120) *
-    (16 * Real.exp (Real.exp m) / P ^ 2 + 5 / 12 + (Real.exp m + 12) / 2 + 30)
+  exp ((exp m + 12) / 5 + 120) *
+    (16 * exp (exp m) / P ^ 2 + 5 / 12 + (exp m + 12) / 2 + 30)
 
-theorem prefixBoundConstant_pos (P m : ℝ) : 0 < prefixBoundConstant P m := by
+theorem prefixBoundConstant_pos P m : 0 < prefixBoundConstant P m := by
   unfold prefixBoundConstant
   positivity
 
-theorem wait_exponential_bound (c : Parameters)
-    (hwait : c.wait = 60 * Real.log (1 / c.lam)) :
-    Real.exp (2 * c.lam * c.pulseStart) ≤ Real.exp ((Real.exp c.m + 12) / 5 + 120) := by
-  have hl := Real.log_le_sub_one_of_pos (one_div_pos.mpr c.lam_pos)
-  have hm := mul_le_mul_of_nonneg_left hl c.lam_pos.le
-  have hc : c.lam * (1 / c.lam - 1) = 1 - c.lam := by field_simp [c.lam_pos.ne']
-  rw [hc] at hm
-  have hb : c.pulseStart = Real.exp c.m + 12 + 60 * Real.log (1 / c.lam) := by
-    simp only [Parameters.pulseStart, Parameters.holdStart, Parameters.dropLength, hwait]
-    ring
-  apply Real.exp_le_exp.mpr
-  rw [hb]
-  nlinarith [c.lam_pos, mul_nonneg (show 0 ≤ Real.exp c.m + 12 by positivity)
-    (show 0 ≤ 1 / 10 - c.lam by linarith [c.lam_lt])]
-
-theorem normalizedPrefix_bound (c : Parameters)
-    (hwait : c.wait = 60 * Real.log (1 / c.lam)) :
+theorem normalizedPrefix_bound c
+    (hwait : c.wait = 60 * log (1 / c.lam)) :
     normalizedPrefixAxial c + normalizedPrefixAngular c ≤
       prefixBoundConstant c.P c.m * logarithmicRate c.lam := by
-  have hb : c.pulseStart = Real.exp c.m + 12 + 60 * Real.log (1 / c.lam) := by
-    simp only [Parameters.pulseStart, Parameters.holdStart, Parameters.dropLength, hwait]
-    ring
-  let F := 16 * Real.exp (Real.exp c.m) / c.P ^ 2 + 5 / 12 + (Real.exp c.m + 12) / 2 + 30
+  have hb : c.pulseStart = exp c.m + 12 + 60 * log (1 / c.lam) := by grind [Parameters.pulseStart, Parameters.holdStart, Parameters.dropLength]
+  let F := 16 * exp (exp c.m) / c.P ^ 2 + 5 / 12 + (exp c.m + 12) / 2 + 30
   have hF : 0 ≤ F := by dsimp [F]; positivity
-  have hfac : 16 * Real.exp (Real.exp c.m) / c.P ^ 2 + 5 / 12 + c.pulseStart / 2 ≤
-      F * (1 + Real.log (1 / c.lam)) := by
+  have hA : 16 * exp (exp c.m) / c.P ^ 2 + 5 / 12 + c.pulseStart / 2 ≤
+      F * (1 + log (1 / c.lam)) := by
     rw [hb]
     dsimp [F]
-    nlinarith [mul_nonneg (show 0 ≤ 16 * Real.exp (Real.exp c.m) / c.P ^ 2 +
-      5 / 12 + (Real.exp c.m + 12) / 2 by positivity) (log_inverse_nonneg c)]
+    nlinarith [mul_nonneg (show 0 ≤ 16 * exp (exp c.m) / c.P ^ 2 +
+      5 / 12 + (exp c.m + 12) / 2 by positivity) (log_inverse_nonneg c)]
   calc
     normalizedPrefixAxial c + normalizedPrefixAngular c ≤
-        c.lam * Real.exp (2 * c.lam * c.pulseStart) *
-          (16 * Real.exp (Real.exp c.m) / c.P ^ 2 + 5 / 12 + c.pulseStart / 2) :=
-      normalizedPrefix_bound_raw c
-    _ ≤ c.lam * Real.exp ((Real.exp c.m + 12) / 5 + 120) *
-        (F * (1 + Real.log (1 / c.lam))) := by
+        c.lam * exp (2 * c.lam * c.pulseStart) *
+          (16 * exp (exp c.m) / c.P ^ 2 + 5 / 12 + c.pulseStart / 2) :=
+      (show normalizedPrefixAxial c + normalizedPrefixAngular c ≤
+   c.lam * exp (2 * c.lam * c.pulseStart) *
+   (16 * exp (exp c.m) / c.P ^ 2 + 5 / 12 + c.pulseStart / 2) by
+          have hN := normalization_pos c
+          have hP := sq_pos_of_pos c.P_pos
+          have hB : 1 / normalization c ≤ exp (2 * c.lam * c.pulseStart) / c.P ^ 2 := by
+            apply (div_le_div_iff₀ hN hP).2
+            simpa only [one_mul, mul_one, mul_comm] using initial_weight_bound c
+          unfold normalizedPrefixAxial normalizedPrefixAngular
+          convert! (mul_le_mul_of_nonneg_left (add_le_add (show prefixAxialEnergy c / normalization c ≤
+              (16 * exp (exp c.m)) * (exp (2 * c.lam * c.pulseStart) / c.P ^ 2) by
+              simpa only [div_eq_mul_inv, one_mul] using
+                mul_le_mul ((show prefixAxialEnergy c ≤ 16 * exp (exp c.m) by
+                    let L := exp c.m
+                    have hL : 0 ≤ L := (exp_pos _).le
+                    have hLB : L ≤ c.pulseStart := by grind [Parameters.holdStart, Parameters.dropLength, c.pulseStart_ge_hold]
+                    have hc : Continuous (fun y => exp y * dropCoefficient c.m y ^ 2) :=
+                      continuous_exp.mul ((dropCoefficient_contDiff c.m_pos).continuous.pow 2)
+                    have hs := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+                      (hc.intervalIntegrable 0 L) (hc.intervalIntegrable L c.pulseStart)
+                    have hm := intervalIntegral.integral_mono_on (μ := volume) (g := fun y => 16 * exp y)
+                      hL (hc.intervalIntegrable 0 L)
+                      ((continuous_const.mul continuous_exp).intervalIntegrable 0 L)
+                      (fun y _ => by
+                        have hb := dropCoefficient_bounds c.m y
+                        nlinarith [mul_nonneg (exp_pos y).le
+                          (show 0 ≤ 16 - dropCoefficient c.m y ^ 2 by nlinarith)])
+                    rw [intervalIntegral.integral_const_mul, integral_exp] at hm
+                    simp only [exp_zero] at hm
+                    rw [(show (∫ y in L..c.pulseStart, exp y * dropCoefficient c.m y ^ 2) = 0 by
+                        calc
+                          _ = ∫ _y in L..c.pulseStart, (0 : ℝ) := by
+                            apply intervalIntegral.integral_congr
+                            intro y hy
+                            change exp y * dropCoefficient c.m y ^ 2 = 0
+                            rw [dropCoefficient_late c.m_pos ((uIcc_of_le hLB ▸ hy).1)]
+                            ring
+                          _ = 0 := by simp), add_zero] at hs
+                    unfold prefixAxialEnergy
+                    rw [← hs]
+                    linarith)) hB (by positivity)
+                  (show 0 ≤ 16 * exp (exp c.m) by positivity)) (show prefixAngularEnergy c / normalization c ≤
+              (5 / 12 + c.pulseStart / 2) * exp (2 * c.lam * c.pulseStart) by
+               apply (div_le_iff₀ hN).2
+               convert! (show prefixAngularEnergy c ≤ (5 / 12 + c.pulseStart / 2) *
+               (normalization c * exp (2 * c.lam * c.pulseStart)) by
+                   have hm := intervalIntegral.integral_mono_on (μ := volume) c.pulseStart_pos.le
+                     (((coreEnergyWeight_contDiff c).continuous.div_const 2).intervalIntegrable 0 c.pulseStart)
+                     (continuous_const.intervalIntegrable 0 c.pulseStart)
+                     (fun y hy => div_le_div_of_nonneg_right (prefix_weight_bound c hy.1 hy.2) (by norm_num))
+                   simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hm
+                   unfold prefixAngularEnergy
+                   linarith [initial_weight_bound c]) using 1
+               ring)) c.lam_pos.le) using 1
+          · ring
+          · ring)
+    _ ≤ c.lam * exp ((exp c.m + 12) / 5 + 120) *
+        (F * (1 + log (1 / c.lam))) := by
       apply mul_le_mul
-      · exact mul_le_mul_of_nonneg_left (wait_exponential_bound c hwait) c.lam_pos.le
-      · exact hfac
+      · exact mul_le_mul_of_nonneg_left ((show exp (2 * c.lam * c.pulseStart) ≤ exp ((exp c.m + 12) / 5 + 120) by
+              have hl := log_le_sub_one_of_pos (one_div_pos.2 c.lam_pos)
+              have hm := mul_le_mul_of_nonneg_left hl c.lam_pos.le
+              have hc : c.lam * (1 / c.lam - 1) = 1 - c.lam := by field_simp [c.lam_pos.ne']
+              rw [hc] at hm
+              have hb : c.pulseStart = exp c.m + 12 + 60 * log (1 / c.lam) := by aesop
+              apply exp_le_exp.2
+              rw [hb]
+              nlinarith [c.lam_pos, mul_nonneg (show 0 ≤ exp c.m + 12 by positivity)
+                (show 0 ≤ 1 / 10 - c.lam by linarith [c.lam_lt])])) c.lam_pos.le
+      · exact hA
       · exact add_nonneg (add_nonneg (div_nonneg (by positivity) (sq_nonneg _))
-          (by norm_num)) (div_nonneg c.pulseStart_pos.le (by norm_num))
-      · exact mul_nonneg c.lam_pos.le (Real.exp_pos _).le
+              (by norm_num)) (div_nonneg c.pulseStart_pos.le (by norm_num))
+      · exact mul_nonneg c.lam_pos.le (exp_pos _).le
     _ = prefixBoundConstant c.P c.m * logarithmicRate c.lam := by
       dsimp [prefixBoundConstant, logarithmicRate, F]
       ring
 
-theorem normalizedTail_nonneg (d : OutgoingTail.TailData) (eta : ℝ) : 0 ≤ normalizedTail d eta := by
-  apply div_nonneg
-  · exact mul_nonneg d.core.lam_pos.le (TailEnergyBounds.postPulseEnergy_nonneg d eta)
-  · exact mul_nonneg (mul_nonneg (by norm_num) (normalization_pos d.core).le) (sq_nonneg _)
-
-theorem normalizedTail_bound (d : OutgoingTail.TailData) (eta : ℝ) (heta : eta ^ 2 ≤ 1) :
-    normalizedTail d eta ≤ (TailEnergyBounds.tailConstant / 2) * logarithmicRate d.core.lam := by
-  have h := TailEnergyBounds.normalized_postPulseEnergy_le d eta heta
-  unfold normalizedTail logarithmicRate normalization
-  change d.core.lam * TailEnergyBounds.postPulseEnergy d eta /
-    (2 * (Real.exp d.core.pulseStart * pulseAmplitude d.core ^ 2) * shape eta ^ 2) ≤ _
-  calc
-    _ = (d.core.lam * TailEnergyBounds.postPulseEnergy d eta /
-      (Real.exp d.core.pulseStart * pulseAmplitude d.core ^ 2 * shape eta ^ 2)) / 2 := by ring
-    _ ≤ (TailEnergyBounds.tailConstant * d.core.lam * (1 + Real.log (1 / d.core.lam))) / 2 := div_le_div_of_nonneg_right h (by norm_num)
-    _ = _ := by ring
-
-theorem pulseWeight_le_one (c : Parameters) {y : ℝ} (hy : 0 ≤ y) : pulseWeight c y ≤ 1 := by
-  apply Real.exp_le_one_iff.mpr
+theorem pulseWeight_le_one c {y} (hy : 0 ≤ y) : pulseWeight c y ≤ 1 := by
+  apply exp_le_one_iff.2
   linarith [mul_nonneg c.lam_pos.le hy]
 
-theorem weighted_square_bound (c : Parameters) (f : ℝ → ℝ) (hf : Continuous f)
-    (M : ℝ) (hM : 0 ≤ M) (hbound : ∀ y, |f y| ≤ M) :
+theorem weighted_square_bound c f (hf : Continuous f)
+    M (hM : 0 ≤ M) (hbound : ∀ y, |f y| ≤ M) :
     0 ≤ c.lam * (∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * f y ^ 2) ∧
       c.lam * (∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * f y ^ 2) ≤ 13 * M ^ 2 := by
   have hw : Continuous (fun y => pulseWeight c y * f y ^ 2) :=
     (pulseWeight_continuous c).mul (hf.pow 2)
   have hn := intervalIntegral.integral_nonneg_of_forall (μ := volume) c.pulseLength_pos.le
-    (fun y => mul_nonneg (Real.exp_pos (-2 * c.lam * y)).le (sq_nonneg (f y)))
+    (fun y => mul_nonneg (exp_pos (-2 * c.lam * y)).le (sq_nonneg (f y)))
   have hi := intervalIntegral.integral_mono_on (μ := volume) c.pulseLength_pos.le
     (hw.intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _)
     (fun y hy => show pulseWeight c y * f y ^ 2 ≤ M ^ 2 from by
-      have hs : f y ^ 2 ≤ M ^ 2 := by
-        simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) hM).mpr (hbound y)
+      have hs : f y ^ 2 ≤ M ^ 2 := by grind [sq_abs, sq_le_sq₀, abs_nonneg]
       exact (mul_le_mul_of_nonneg_right (pulseWeight_le_one c hy.1) (sq_nonneg _)).trans
         (by simpa using hs))
-  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hi
-  have hmul := mul_le_mul_of_nonneg_left hi c.lam_pos.le
-  have hL : c.lam * c.pulseLength = 13 := by
-    dsimp [Parameters.pulseLength]
-    field_simp [c.lam_pos.ne']
+  simp [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hi
+  have hA := mul_le_mul_of_nonneg_left hi c.lam_pos.le
+  have hL : c.lam * c.pulseLength = 13 := by grind [Parameters.pulseLength, c.lam_pos.ne']
   refine ⟨mul_nonneg c.lam_pos.le hn, ?_⟩
-  nlinarith [hmul, hL]
+  nlinarith [hA, hL]
 
-theorem weighted_product_bound (c : Parameters) (f g : ℝ → ℝ)
-    (M : ℝ) (hM : 0 ≤ M) (hf : ∀ y, |f y| ≤ M) (hg : ∀ y, |g y| ≤ M) :
+theorem weighted_product_bound c (f g : ℝ → ℝ)
+    M (hM : 0 ≤ M) (hf : ∀ y, |f y| ≤ M) (hg : ∀ y, |g y| ≤ M) :
     |c.lam * (∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * f y * g y)| ≤ 13 * M ^ 2 := by
   have hi := intervalIntegral.norm_integral_le_of_norm_le_const
     (a := 0) (b := c.pulseLength) (C := M ^ 2)
     (f := fun y => pulseWeight c y * f y * g y) (fun y hy => by
       have hy0 : 0 ≤ y := (uIoc_of_le c.pulseLength_pos.le ▸ hy).1.le
-      rw [Real.norm_eq_abs, abs_mul, abs_mul,
-        abs_of_pos (show 0 < pulseWeight c y from Real.exp_pos _)]
+      rw [norm_eq_abs, abs_mul, abs_mul,
+        abs_of_pos (show 0 < pulseWeight c y from exp_pos _)]
       calc
-        pulseWeight c y * |f y| * |g y| ≤ 1 * M * M := by
-          exact mul_le_mul (mul_le_mul (pulseWeight_le_one c hy0) (hf y)
-            (abs_nonneg _) (by norm_num)) (hg y) (abs_nonneg _) (by simpa using hM)
+        pulseWeight c y * |f y| * |g y| ≤ 1 * M * M := (mul_le_mul (mul_le_mul (pulseWeight_le_one c hy0) (hf y)
+            (abs_nonneg _) (by norm_num)) (hg y) (abs_nonneg _) (by simpa using hM))
         _ = M ^ 2 := by ring)
-  simp only [Real.norm_eq_abs, sub_zero, abs_of_nonneg c.pulseLength_pos.le] at hi
+  simp [norm_eq_abs, sub_zero, abs_of_nonneg c.pulseLength_pos.le] at hi
   rw [abs_mul, abs_of_pos c.lam_pos]
-  have hmul := mul_le_mul_of_nonneg_left hi c.lam_pos.le
+  have hA := mul_le_mul_of_nonneg_left hi c.lam_pos.le
   have hL : c.lam * c.pulseLength = 13 := by
     dsimp [Parameters.pulseLength]
     field_simp [c.lam_pos.ne']
-  nlinarith [hmul, hL]
+  nlinarith [hA, hL]
 
-theorem etaPolynomial_hasDerivAt (eta : ℝ) :
+theorem etaPolynomial_hasDerivAt eta :
     HasDerivAt etaPolynomial (1 + 3 * eta ^ 2) eta := by
   convert! (hasDerivAt_id eta).fun_mul (((hasDerivAt_id eta).fun_pow 2).const_add 1) using 1
-  simp only [id_eq]
+  simp [id_eq]
   ring
 
-theorem etaPolynomial_bounds {eta : ℝ} (heta : eta ^ 2 ≤ 1) :
+theorem etaPolynomial_bounds {eta} (heta : eta ^ 2 ≤ 1) :
     |etaPolynomial eta| ≤ 2 ∧ |deriv etaPolynomial eta| ≤ 4 := by
-  have he : |eta| ≤ 1 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+  have he : |eta| ≤ 1 := abs_le.2 ⟨by nlinarith, by nlinarith⟩
   constructor
   · rw [etaPolynomial, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 1 + eta ^ 2)]
     linarith [mul_nonneg (show 0 ≤ 1 - |eta| by linarith) (show 0 ≤ 1 + eta ^ 2 by positivity)]
@@ -928,23 +798,21 @@ theorem quadratic_root_bracket {a b c r : ℝ}
     (hc : -(13 / 50) ≤ c) (hc' : c ≤ -(23 / 100))
     (hr : 0 < r) (heq : a * r ^ 2 + b * r + c = 0) :
     9 / 10 < r ∧ r < 6 / 5 := by
-  obtain ⟨hbl, hbu⟩ := abs_le.mp hb
-  constructor
-  · by_contra h
-    have hrl : r ≤ 9 / 10 := le_of_not_gt h
+  obtain ⟨hbl, hbu⟩ := abs_le.1 hb
+  constructor <;> by_contra h
+  · have hrl : r ≤ 9 / 10 := le_of_not_gt h
     have hs : r ^ 2 ≤ (9 / 10 : ℝ) ^ 2 := by
       linarith [mul_nonneg (show 0 ≤ 9 / 10 - r by linarith) (show 0 ≤ 9 / 10 + r by linarith)]
     have haR := mul_le_mul_of_nonneg_right ha' (sq_nonneg r)
     have hbR := mul_le_mul_of_nonneg_right hbu hr.le
     linarith
-  · by_contra h
-    have hru : 6 / 5 ≤ r := le_of_not_gt h
+  · have hru : 6 / 5 ≤ r := le_of_not_gt h
     have hs := mul_nonneg (show 0 ≤ r - 6 / 5 by linarith) hr.le
     have haR := mul_le_mul_of_nonneg_right ha (sq_nonneg r)
     have hbR := mul_le_mul_of_nonneg_right hbl hr.le
     linarith
 
-theorem prefixRepair_eq_affineProfile (c : Parameters) (y : ℝ) :
+theorem prefixRepair_eq_affineProfile c y :
     prefixRepair c y = OutgoingPulseBounds.affineProfile c 1 0 y := by
   unfold prefixRepair LocalizedMomentRepair.repair OutgoingPulseBounds.affineProfile
     OutgoingPulseBounds.affineCoefficients OutgoingPulseBounds.affineDebt
@@ -953,7 +821,7 @@ theorem prefixRepair_eq_affineProfile (c : Parameters) (y : ℝ) :
   intro j _
   rw [OutgoingPulseBounds.bump_log_translate]
 
-theorem amplitudeRepair_eq_affineProfile (c : Parameters) (y : ℝ) :
+theorem amplitudeRepair_eq_affineProfile c y :
     amplitudeRepair c y = OutgoingPulseBounds.affineProfile c 0 1 y := by
   unfold amplitudeRepair LocalizedMomentRepair.repair OutgoingPulseBounds.affineProfile
     OutgoingPulseBounds.affineCoefficients OutgoingPulseBounds.affineDebt
@@ -962,89 +830,87 @@ theorem amplitudeRepair_eq_affineProfile (c : Parameters) (y : ℝ) :
   intro j _
   rw [OutgoingPulseBounds.bump_log_translate]
 
-theorem repairBasis_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120) (y : ℝ) :
+theorem repairBasis_bound c (hsmall : c.lam ≤ 1 / 120) y :
     |prefixRepair c y| ≤ OutgoingPulseBounds.correctionJetBound c.P c.m 0 *
-        Real.exp (-(1 / (4 * c.lam))) ∧
+        exp (-(1 / (4 * c.lam))) ∧
       |amplitudeRepair c y| ≤ OutgoingPulseBounds.correctionJetBound c.P c.m 0 *
-        Real.exp (-(1 / (4 * c.lam))) := by
+        exp (-(1 / (4 * c.lam))) := by
   rw [prefixRepair_eq_affineProfile, amplitudeRepair_eq_affineProfile]
   constructor
   · simpa using OutgoingPulseBounds.affineProfile_jet_bound c hsmall 1 0 0 y
   · simpa using OutgoingPulseBounds.affineProfile_jet_bound c hsmall 0 1 0 y
 
-theorem exp_inverse_bound {lam : ℝ} (hlam : 0 < lam) :
-    Real.exp (-(1 / (4 * lam))) ^ 2 ≤ 4 * lam := by
+theorem exp_inverse_bound {lam} (hlam : 0 < lam) :
+    exp (-(1 / (4 * lam))) ^ 2 ≤ 4 * lam := by
   have hp : 0 < 1 / (4 * lam) := by positivity
-  have he : 1 / (4 * lam) ≤ Real.exp (1 / (4 * lam)) := by
-    linarith [Real.add_one_le_exp (1 / (4 * lam))]
-  have hinv := one_div_le_one_div_of_le hp he
-  have hlin : Real.exp (-(1 / (4 * lam))) ≤ 4 * lam := by
-    rw [Real.exp_neg]
-    simpa only [one_div, inv_inv] using hinv
-  have hu : Real.exp (-(1 / (4 * lam))) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
-  have hm := mul_le_mul hlin hu (Real.exp_pos _).le (by positivity : 0 ≤ 4 * lam)
+  have he : 1 / (4 * lam) ≤ exp (1 / (4 * lam)) := by
+    linarith [add_one_le_exp (1 / (4 * lam))]
+  have hB := one_div_le_one_div_of_le hp he
+  have hA : exp (-(1 / (4 * lam))) ≤ 4 * lam := by grind [exp_neg, one_div, inv_inv]
+  have hu : exp (-(1 / (4 * lam))) ≤ 1 := exp_le_one_iff.2 (by linarith)
+  have hm := mul_le_mul hA hu (exp_pos _).le (by positivity : 0 ≤ 4 * lam)
   linarith
 
 def correctionEnergyConstant (P m : ℝ) : ℝ :=
   104 * OutgoingPulseBounds.correctionJetBound P m 0 ^ 2
 
-theorem correctionEnergyConstant_pos {P : ℝ} (hP : 0 < P) (m : ℝ) :
+theorem correctionEnergyConstant_pos {P} (hP : 0 < P) m :
     0 < correctionEnergyConstant P m := by
   unfold correctionEnergyConstant
   exact mul_pos (by norm_num) (sq_pos_of_pos (OutgoingPulseBounds.correctionJetBound_pos hP m 0))
 
-theorem correctionEnergy_bounds (c : Parameters) (hsmall : c.lam ≤ 1 / 120) :
+theorem correctionEnergy_bounds c (hsmall : c.lam ≤ 1 / 120) :
     0 ≤ quadraticCoefficient c - pulseConstant ∧
       quadraticCoefficient c - pulseConstant ≤ correctionEnergyConstant c.P c.m * c.lam ∧
       |linearCoefficient c| ≤ correctionEnergyConstant c.P c.m * c.lam ∧
       0 ≤ constantCorrection c ∧
       constantCorrection c ≤ correctionEnergyConstant c.P c.m * c.lam := by
-  let M := OutgoingPulseBounds.correctionJetBound c.P c.m 0 * Real.exp (-(1 / (4 * c.lam)))
+  let M := OutgoingPulseBounds.correctionJetBound c.P c.m 0 * exp (-(1 / (4 * c.lam)))
   have hM : 0 ≤ M := mul_nonneg (OutgoingPulseBounds.correctionJetBound_pos c.P_pos c.m 0).le
-    (Real.exp_pos _).le
+    (exp_pos _).le
   have h0 : ∀ y, |prefixRepair c y| ≤ M := fun y => (repairBasis_bound c hsmall y).1
   have h1 : ∀ y, |amplitudeRepair c y| ≤ M := fun y => (repairBasis_bound c hsmall y).2
   have hb0 := weighted_square_bound c (prefixRepair c) (prefixRepair_contDiff c).continuous M hM h0
   have hb1 := weighted_square_bound c (amplitudeRepair c) (amplitudeRepair_contDiff c).continuous M hM h1
-  have hcross := weighted_product_bound c (amplitudeRepair c) (prefixRepair c) M hM h1 h0
-  have hlin : linearCoefficient c = 2 * (c.lam *
+  have hB := weighted_product_bound c (amplitudeRepair c) (prefixRepair c) M hM h1 h0
+  have hC : linearCoefficient c = 2 * (c.lam *
       ∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * amplitudeRepair c y * prefixRepair c y) := by
     unfold linearCoefficient
     rw [mul_assoc]
     congr 2
     apply intervalIntegral.integral_congr
     intro y _
-    dsimp only
+    dsimp
     calc
       _ = pulseWeight c y * (mainPulse (c.lam * y) * prefixRepair c y) +
           pulseWeight c y * amplitudeRepair c y * prefixRepair c y := by unfold amplitudeShape; ring
       _ = _ := by rw [mainPulse_mul_prefixRepair, mul_zero, zero_add]
-  have hqeq : quadraticCoefficient c - pulseConstant =
+  have hD : quadraticCoefficient c - pulseConstant =
       c.lam * ∫ y in (0 : ℝ)..c.pulseLength, pulseWeight c y * amplitudeRepair c y ^ 2 := by
     rw [quadraticCoefficient_eq]
     ring
-  rw [← hqeq] at hb1
-  have hlarge : 26 * M ^ 2 ≤ correctionEnergyConstant c.P c.m * c.lam := by
+  rw [← hD] at hb1
+  have hA : 26 * M ^ 2 ≤ correctionEnergyConstant c.P c.m * c.lam := by
     have he := mul_le_mul_of_nonneg_left (exp_inverse_bound c.lam_pos)
       (sq_nonneg (OutgoingPulseBounds.correctionJetBound c.P c.m 0))
     dsimp [correctionEnergyConstant]
     linarith
   have hq : 13 * M ^ 2 ≤ 26 * M ^ 2 := by linarith [sq_nonneg M]
-  refine ⟨hb1.1, hb1.2.trans (hq.trans hlarge), ?_, hb0.1, hb0.2.trans (hq.trans hlarge)⟩
-  rw [hlin, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-  exact (mul_le_mul_of_nonneg_left hcross (by norm_num : (0 : ℝ) ≤ 2)).trans
-    (by linarith [hlarge])
+  refine ⟨hb1.1, hb1.2.trans (hq.trans hA), ?_, hb0.1, hb0.2.trans (hq.trans hA)⟩
+  rw [hC, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact (mul_le_mul_of_nonneg_left hB (by norm_num : (0 : ℝ) ≤ 2)).trans
+    (by linarith [hA])
 
 def errorConstant (P m : ℝ) : ℝ :=
   1 + prefixBoundConstant P m + correctionEnergyConstant P m +
     2 * OutgoingTail.flattenLength + 4 * TailEnergyBounds.tailConstant
 
-theorem errorConstant_pos {P : ℝ} (hP : 0 < P) (m : ℝ) : 0 < errorConstant P m := by
+theorem errorConstant_pos {P} (hP : 0 < P) m : 0 < errorConstant P m := by
   unfold errorConstant
   linarith [prefixBoundConstant_pos P m, correctionEnergyConstant_pos hP m,
     OutgoingTail.flattenLength_pos, TailEnergyBounds.tailConstant_pos]
 
-theorem errorConstant_ge {P : ℝ} (hP : 0 < P) (m : ℝ) :
+theorem errorConstant_ge {P} (hP : 0 < P) m :
     prefixBoundConstant P m ≤ errorConstant P m ∧
       correctionEnergyConstant P m ≤ errorConstant P m ∧
       TailEnergyBounds.tailConstant / 2 ≤ errorConstant P m ∧
@@ -1058,12 +924,9 @@ theorem errorConstant_ge {P : ℝ} (hP : 0 < P) (m : ℝ) :
   · linarith
   constructor
   · linarith
-  constructor <;> linarith
+  · constructor <;> linarith
 
 def errorScale (c : Parameters) : ℝ := errorConstant c.P c.m * logarithmicRate c.lam
-
-theorem errorScale_pos (c : Parameters) : 0 < errorScale c :=
-  mul_pos (errorConstant_pos c.P_pos c.m) (logarithmicRate_pos c)
 
 /-- Bounds on the actual integral coefficients. This proposition is proved
 from the explicit schedule in `actual_energy_error_bounds` below. -/
@@ -1080,35 +943,47 @@ structure EnergyErrorBounds (d : OutgoingTail.TailData) (eta e : ℝ) : Prop whe
   tail_nonneg : 0 ≤ normalizedTail d eta
   tail_error : normalizedTail d eta ≤ e
 
-theorem actual_energy_error_bounds (d : OutgoingTail.TailData)
-    (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * Real.log (1 / d.core.lam))
-    (eta : ℝ) (heta : eta ^ 2 ≤ 1) : EnergyErrorBounds d eta (errorScale d.core) := by
+theorem actual_energy_error_bounds d
+    (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * log (1 / d.core.lam))
+    eta (heta : eta ^ 2 ≤ 1) : EnergyErrorBounds d eta (errorScale d.core) := by
   obtain ⟨_, hq, hl, hc0, hc⟩ := correctionEnergy_bounds d.core hsmall
   have hC := errorConstant_ge d.core.P_pos d.core.m
-  have hrate := logarithmicRate_pos d.core
-  have hcorr : correctionEnergyConstant d.core.P d.core.m * d.core.lam ≤ errorScale d.core := by
-    exact (mul_le_mul_of_nonneg_left (lambda_le_logarithmicRate d.core)
+  have hB := logarithmicRate_pos d.core
+  have hA : correctionEnergyConstant d.core.P d.core.m * d.core.lam ≤ errorScale d.core := (mul_le_mul_of_nonneg_left (lambda_le_logarithmicRate d.core)
       (correctionEnergyConstant_pos d.core.P_pos d.core.m).le).trans
-      (mul_le_mul_of_nonneg_right hC.2.1 hrate.le)
-  have hpre : normalizedPrefixAxial d.core + normalizedPrefixAngular d.core ≤ errorScale d.core :=
-    (normalizedPrefix_bound d.core hwait).trans (mul_le_mul_of_nonneg_right hC.1 hrate.le)
-  have hn := normalizedPrefix_nonneg d.core
-  exact ⟨(errorScale_pos d.core).le, hq.trans hcorr, hl.trans hcorr, hc0, hc.trans hcorr,
-    hn.1, by linarith, hn.2, by linarith, normalizedTail_nonneg d eta,
-    (normalizedTail_bound d eta heta).trans (mul_le_mul_of_nonneg_right hC.2.2.1 hrate.le)⟩
+      (mul_le_mul_of_nonneg_right hC.2.1 hB.le)
+  have hD : normalizedPrefixAxial d.core + normalizedPrefixAngular d.core ≤ errorScale d.core :=
+    (normalizedPrefix_bound d.core hwait).trans (mul_le_mul_of_nonneg_right hC.1 hB.le)
+  have hn := (fun c ↦ (⟨div_nonneg (mul_nonneg c.lam_pos.le (prefixAxialEnergy_nonneg c)) (normalization_pos c).le,
+      div_nonneg (mul_nonneg c.lam_pos.le (prefixAngularEnergy_nonneg c)) (normalization_pos c).le⟩ : 0 ≤ normalizedPrefixAxial c ∧ 0 ≤ normalizedPrefixAngular c)) d.core
+  exact ⟨((fun c ↦ (mul_pos (errorConstant_pos c.P_pos c.m) (logarithmicRate_pos c) : 0 < errorScale c)) d.core).le, hq.trans hA, hl.trans hA, hc0, hc.trans hA,
+    hn.1, by linarith, hn.2, by linarith, (show 0 ≤ normalizedTail d eta by
+        apply div_nonneg
+        · exact mul_nonneg d.core.lam_pos.le (TailEnergyBounds.postPulseEnergy_nonneg d eta)
+        · exact mul_nonneg (mul_nonneg (by norm_num) (normalization_pos d.core).le) (sq_nonneg _)),
+    ((show normalizedTail d eta ≤ (TailEnergyBounds.tailConstant / 2) * logarithmicRate d.core.lam by
+        have h := TailEnergyBounds.normalized_postPulseEnergy_le d eta heta
+        unfold normalizedTail logarithmicRate normalization
+        change d.core.lam * TailEnergyBounds.postPulseEnergy d eta /
+          (2 * (exp d.core.pulseStart * pulseAmplitude d.core ^ 2) * shape eta ^ 2) ≤ _
+        calc
+          _ = (d.core.lam * TailEnergyBounds.postPulseEnergy d eta /
+            (exp d.core.pulseStart * pulseAmplitude d.core ^ 2 * shape eta ^ 2)) / 2 := by ring
+          _ ≤ (TailEnergyBounds.tailConstant * d.core.lam * (1 + log (1 / d.core.lam))) / 2 := div_le_div_of_nonneg_right h (by norm_num)
+          _ = _ := by ring)).trans (mul_le_mul_of_nonneg_right hC.2.2.1 hB.le)⟩
 
-theorem numerical_coefficient_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
+theorem numerical_coefficient_bounds d eta e
     (heta : eta ^ 2 ≤ 1) (h : EnergyErrorBounds d eta e) (he : e ≤ 1 / 1000) :
     1 / 5 ≤ quadraticCoefficient d.core ∧ quadraticCoefficient d.core ≤ 13 / 50 ∧
       |linearTerm d.core eta| ≤ 1 / 100 ∧
       -(13 / 50) ≤ constantTerm d eta ∧ constantTerm d eta ≤ -(23 / 100) := by
   have hq := etaPolynomial_bounds heta
   have hq2 : etaPolynomial eta ^ 2 ≤ 4 := by
-    have hb := abs_le.mp hq.1
-    nlinarith [sq_nonneg (etaPolynomial eta)]
-  have hprod0 : 0 ≤ (constantCorrection d.core + normalizedPrefixAxial d.core) * etaPolynomial eta ^ 2 :=
+    have hb := abs_le.1 hq.1
+    nlinarith only [sq_nonneg (etaPolynomial eta), heta, h, hq, hb]
+  have hA : 0 ≤ (constantCorrection d.core + normalizedPrefixAxial d.core) * etaPolynomial eta ^ 2 :=
     mul_nonneg (add_nonneg h.correction_nonneg h.prefix_axial_nonneg) (sq_nonneg _)
-  have hprod : (constantCorrection d.core + normalizedPrefixAxial d.core) * etaPolynomial eta ^ 2 ≤ 8 * e := by
+  have hB : (constantCorrection d.core + normalizedPrefixAxial d.core) * etaPolynomial eta ^ 2 ≤ 8 * e := by
     have hm := mul_le_mul (add_le_add h.correction_error h.prefix_axial_error) hq2
       (sq_nonneg (etaPolynomial eta)) (by linarith [h.scale_nonneg])
     linarith
@@ -1124,9 +999,11 @@ theorem numerical_coefficient_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
   · unfold constantTerm
     linarith [h.prefix_angular_nonneg, h.tail_nonneg]
 
-theorem normalizedTail_derivative_bound (d : OutgoingTail.TailData) (eta : ℝ)
+theorem normalizedTail_derivative_bound d eta
     (heta : eta ^ 2 ≤ 1) : |deriv (normalizedTail d) eta| ≤ errorScale d.core := by
-  have he : normalizedTail d = (fun t => TailEnergyBounds.normalizedPostPulseEnergy d t / 2) := by
+  have tailEnergy_eq (d : OutgoingTail.TailData) (eta : ℝ) :
+      tailEnergy d eta = TailEnergyBounds.postPulseEnergy d eta := rfl
+  have he : normalizedTail d = (TailEnergyBounds.normalizedPostPulseEnergy d · / 2) := by
     funext t
     unfold normalizedTail TailEnergyBounds.normalizedPostPulseEnergy normalization
     rw [tailEnergy_eq]
@@ -1144,11 +1021,11 @@ theorem normalizedTail_derivative_bound (d : OutgoingTail.TailData) (eta : ℝ)
       linarith
     _ ≤ errorScale d.core := mul_le_mul_of_nonneg_right hC (logarithmicRate_pos d.core).le
 
-theorem linearTerm_hasDerivAt (c : Parameters) (eta : ℝ) :
+theorem linearTerm_hasDerivAt c eta :
     HasDerivAt (linearTerm c) (linearCoefficient c * (1 + 3 * eta ^ 2)) eta :=
   (etaPolynomial_hasDerivAt eta).const_mul _
 
-theorem constantTerm_hasDerivAt (d : OutgoingTail.TailData) (eta : ℝ) :
+theorem constantTerm_hasDerivAt d eta :
     HasDerivAt (constantTerm d)
       (2 * (constantCorrection d.core + normalizedPrefixAxial d.core) *
         etaPolynomial eta * (1 + 3 * eta ^ 2) - deriv (normalizedTail d) eta) eta := by
@@ -1159,16 +1036,16 @@ theorem constantTerm_hasDerivAt (d : OutgoingTail.TailData) (eta : ℝ) :
   convert! hd using 1
   ring
 
-theorem coefficient_derivative_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
+theorem coefficient_derivative_bounds d eta e
     (heta : eta ^ 2 ≤ 1) (h : EnergyErrorBounds d eta e)
     (hT : |deriv (normalizedTail d) eta| ≤ e) :
     |deriv (linearTerm d.core) eta| ≤ 4 * e ∧ |deriv (constantTerm d) eta| ≤ 33 * e := by
   have hq := etaPolynomial_bounds heta
   have hq' : 0 ≤ 1 + 3 * eta ^ 2 := by positivity
   have hq4 : 1 + 3 * eta ^ 2 ≤ 4 := by linarith
-  have hsum : 0 ≤ constantCorrection d.core + normalizedPrefixAxial d.core :=
+  have hB : 0 ≤ constantCorrection d.core + normalizedPrefixAxial d.core :=
     add_nonneg h.correction_nonneg h.prefix_axial_nonneg
-  have hsum' : constantCorrection d.core + normalizedPrefixAxial d.core ≤ 2 * e := by
+  have hA : constantCorrection d.core + normalizedPrefixAxial d.core ≤ 2 * e := by
     linarith [h.correction_error, h.prefix_axial_error]
   constructor
   · rw [(linearTerm_hasDerivAt d.core eta).deriv, abs_mul, abs_of_nonneg hq']
@@ -1181,82 +1058,73 @@ theorem coefficient_derivative_bounds (d : OutgoingTail.TailData) (eta e : ℝ)
       _ ≤ 32 * e + e := by
         apply add_le_add _ hT
         rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
-          abs_of_nonneg hsum, abs_of_nonneg hq']
+          abs_of_nonneg hB, abs_of_nonneg hq']
         have hm := mul_le_mul
-          (mul_le_mul (mul_le_mul_of_nonneg_left hsum' (by norm_num : (0 : ℝ) ≤ 2)) hq.1
+          (mul_le_mul (mul_le_mul_of_nonneg_left hA (by norm_num : (0 : ℝ) ≤ 2)) hq.1
             (abs_nonneg _) (by linarith [h.scale_nonneg])) hq4 hq'
               (by linarith [h.scale_nonneg])
         linarith
       _ = 33 * e := by ring
 
-theorem logarithmicRate_tendsto_zero : Tendsto logarithmicRate (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  have hid : Tendsto (fun x : ℝ => x) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
-    continuousAt_id.tendsto.mono_left inf_le_left
-  have hl : Tendsto (fun x : ℝ => Real.log x * x) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa only [Real.rpow_one] using tendsto_log_mul_rpow_nhdsGT_zero (by norm_num : (0 : ℝ) < 1)
-  have h := hid.sub hl
-  convert! h using 1
-  · funext x
-    simp only [logarithmicRate, one_div, Real.log_inv]
-    ring
-  · simp
-
-theorem exists_rate_threshold (C : ℝ) :
-    ∃ delta : ℝ, 0 < delta ∧ ∀ lam : ℝ, 0 < lam → lam < delta →
+theorem exists_rate_threshold C :
+    ∃ delta, 0 < delta ∧ ∀ lam, 0 < lam → lam < delta →
       C * logarithmicRate lam ≤ 1 / 1000 := by
-  have ht := logarithmicRate_tendsto_zero.const_mul C
-  have he : ∀ᶠ lam in 𝓝[>] (0 : ℝ), C * logarithmicRate lam < 1 / 1000 :=
-    ht.eventually (gt_mem_nhds (by norm_num : C * (0 : ℝ) < 1 / 1000))
-  obtain ⟨delta, hd, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp he
-  exact ⟨delta, hd, fun lam hl hu => (hsub ⟨hl, hu⟩).le⟩
+  obtain ⟨delta, hd, hA⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (((show Tendsto logarithmicRate (𝓝[>] (0 : ℝ)) (𝓝 0) by
+      have hid : Tendsto (fun x => x) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+        continuousAt_id.tendsto.mono_left inf_le_left
+      have hl : Tendsto (fun x => log x * x) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+        simpa [rpow_one] using tendsto_log_mul_rpow_nhdsGT_zero (by norm_num : (0 : ℝ) < 1)
+      have h := hid.sub hl
+      convert! h using 1
+      · grind [logarithmicRate, one_div, log_inv]
+      · simp).const_mul C).eventually (gt_mem_nhds (by norm_num : C * (0 : ℝ) < 1 / 1000)) : ∀ᶠ lam in 𝓝[>] (0 : ℝ), C * logarithmicRate lam < 1 / 1000)
+  exact ⟨delta, hd, fun lam hl hu => (hA ⟨hl, hu⟩).le⟩
 
-theorem axial_eq_of_amplitude_eq (c : Parameters) (amp₁ amp₂ : ℝ → ℝ) (eta y : ℝ)
+theorem axial_eq_of_amplitude_eq c amp₁ amp₂ eta y
     (hamp : amp₁ eta = amp₂ eta) : axial c amp₁ (y, eta) = axial c amp₂ (y, eta) := by
-  have hd : debt c amp₁ eta = debt c amp₂ eta := by
-    funext i
-    simp only [debt, hamp]
-  have hc : correction c amp₁ eta (Real.exp (y - c.pulseStart)) =
-      correction c amp₂ eta (Real.exp (y - c.pulseStart)) := by
+  have hd : debt c amp₁ eta = debt c amp₂ eta := by grind [debt]
+  have hc : correction c amp₁ eta (exp (y - c.pulseStart)) =
+      correction c amp₂ eta (exp (y - c.pulseStart)) := by
     unfold correction
     rw [hd]
-  simp only [axial, pulseRatio, hamp, hc]
+  simp [axial, pulseRatio, hamp, hc]
 
 /-! ## The same equality in the actual radial variable -/
 
-theorem energyIntegrand_integrable (d : OutgoingTail.TailData) (A eta : ℝ) :
+theorem energyIntegrand_integrable d A eta :
     Integrable (energyIntegrand d A eta) := by
-  have htail := TailEnergyBounds.energyDensity_integrable_postPulse d eta
+  have hA := TailEnergyBounds.energyDensity_integrable_postPulse d eta
   have hr : IntegrableOn (energyIntegrand d A eta) (Ioi d.core.endpoint) := by
-    refine IntegrableOn.congr_fun (s := Ioi d.core.endpoint) (htail.neg.div_const 2) ?_ measurableSet_Ioi
+    refine IntegrableOn.congr_fun (s := Ioi d.core.endpoint) (hA.neg.div_const 2) ?_ measurableSet_Ioi
     intro y hy
     exact (energyIntegrand_late d A eta hy.le).symm
   have h := (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le).union hr
-  simpa only [Iic_union_Ioi, integrableOn_univ] using h
+  simpa [Iic_union_Ioi, integrableOn_univ] using h
 
 private def radialEnergyIntegrand (d : OutgoingTail.TailData) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
-  axial d.core amp (Real.log (X / XR), eta) ^ 2 -
-    OutgoingTail.finalAngular d (Real.log (X / XR), eta) ^ 2 / 2
+  axial d.core amp (log (X / XR), eta) ^ 2 -
+    OutgoingTail.finalAngular d (log (X / XR), eta) ^ 2 / 2
 
-private theorem radialCoordinate_image (XR : ℝ) (hXR : 0 < XR) :
-    (fun y : ℝ => XR * Real.exp y) '' univ = Ioi 0 := by
+private theorem radialCoordinate_image XR (hXR : 0 < XR) :
+    (fun y => XR * exp y) '' univ = Ioi 0 := by
   ext X
   constructor
   · rintro ⟨y, _, rfl⟩
-    exact mul_pos hXR (Real.exp_pos _)
+    exact mul_pos hXR (exp_pos _)
   · intro hX
-    refine ⟨Real.log (X / XR), mem_univ _, ?_⟩
-    dsimp only
-    rw [Real.exp_log (div_pos hX hXR)]
+    refine ⟨log (X / XR), mem_univ _, ?_⟩
+    dsimp
+    rw [exp_log (div_pos hX hXR)]
     field_simp [hXR.ne']
 
-private theorem radialCoordinate_transform (d : OutgoingTail.TailData) (amp : ℝ → ℝ)
-    (eta XR : ℝ) (hXR : 0 < XR) :
-    (fun y => |XR * Real.exp y| • radialEnergyIntegrand d amp eta XR (XR * Real.exp y)) =
-      (fun y => XR * energyIntegrand d (amp eta) eta y) := by
+private theorem radialCoordinate_transform d amp
+    eta XR (hXR : 0 < XR) :
+    (fun y => |XR * exp y| • radialEnergyIntegrand d amp eta XR (XR * exp y)) =
+      (XR * energyIntegrand d (amp eta) eta ·) := by
   funext y
-  have hlog : Real.log (XR * Real.exp y / XR) = y := by
-    rw [mul_comm XR, mul_div_cancel_right₀ _ hXR.ne', Real.log_exp]
-  simp only [radialEnergyIntegrand, hlog, abs_of_pos (mul_pos hXR (Real.exp_pos _)), smul_eq_mul,
+  have hA : log (XR * exp y / XR) = y := by
+    rw [mul_comm XR, mul_div_cancel_right₀ _ hXR.ne', log_exp]
+  simp [radialEnergyIntegrand, hA, abs_of_pos (mul_pos hXR (exp_pos _)), smul_eq_mul,
     energyIntegrand]
   rw [axial_eq_of_amplitude_eq d.core amp (fun _ => amp eta) eta y rfl]
   ring

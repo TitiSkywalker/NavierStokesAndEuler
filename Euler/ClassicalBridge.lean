@@ -69,10 +69,7 @@ theorem pointwise_euler (x : ℝ³) (t : ℝ) (ht : 0 < t) :
     (hs.differentiableOn (by simp) t ht.le).differentiableAt (Ici_mem_nhds ht)
   have he := h.euler x t ht.le
   rw [derivWithin_of_mem_nhds (Ici_mem_nhds ht)] at he
-  have he' : deriv (v x ·) t =
-      -fderiv ℝ (v · t) x (v x t) - gradient (p · t) x := by
-    simpa only [sub_eq_add_neg, add_comm] using eq_sub_of_add_eq he
-  rw [← he']
+  rw [← (show deriv (v x ·) t = -fderiv ℝ (v · t) x (v x t) - gradient (p · t) x by simpa only [sub_eq_add_neg, add_comm] using eq_sub_of_add_eq he)]
   exact hd.hasDerivAt
 
 end Euler.EulerExistenceAndSmoothnessR3

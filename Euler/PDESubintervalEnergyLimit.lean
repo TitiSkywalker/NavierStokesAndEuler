@@ -26,7 +26,7 @@ open MeasureTheory Set Real InnerProductSpace EulerLiftedGradientSpace EulerSpat
 open scoped Topology
 
 /-- Three continuous weighted paths identify the actual scalar integral on an arbitrary time subinterval. -/
-theorem integral_eq_three_subinterval_paths (T : ℝ) (hT : 0 ≤ T) (s t : ℝ) (hst : s ≤ t)
+theorem integral_eq_three_subinterval_paths T hT s t (hst : s ≤ t)
     (a b c X Y Z : C(Icc (0 : ℝ) T, ℝ)) (f : ℝ → ℝ)
     (hf : ∀ r ∈ Icc s t, f r = extendPath T hT a r * extendPath T hT X r +
       extendPath T hT b r * extendPath T hT Y r + extendPath T hT c r * extendPath T hT Z r) :
@@ -43,7 +43,7 @@ theorem integral_eq_three_subinterval_paths (T : ℝ) (hT : 0 ≤ T) (s t : ℝ)
   rw [← intervalIntegral.integral_add ha hb, ← intervalIntegral.integral_add (ha.add hb) hc]
   apply intervalIntegral.integral_congr
   intro r hr
-  exact hf r (by simpa only [uIcc_of_le hst] using hr)
+  exact hf r (by simpa [uIcc_of_le hst] using hr)
 
 variable (period : ℝ) [Fact (0 < period)]
 

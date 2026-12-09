@@ -28,6 +28,7 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import NavierStokes.AxisWeightEstimates
 public import NavierStokes.AxisOperators
+open Prod
 
 @[expose] public section
 
@@ -90,7 +91,7 @@ noncomputable def fst (hR : 0 ≤ R) : Controlled (E × F) E R where
   norm_le := fun x hx => (norm_fst_le x).trans hx
   sub_le := by
     intro x y hx hy
-    simpa only [one_mul, Prod.fst_sub] using norm_fst_le (x - y)
+    simpa [one_mul, fst_sub] using norm_fst_le (x - y)
 
 noncomputable def snd (hR : 0 ≤ R) : Controlled (E × F) F R where
   eval := Prod.snd
@@ -101,7 +102,7 @@ noncomputable def snd (hR : 0 ≤ R) : Controlled (E × F) F R where
   norm_le := fun x hx => (norm_snd_le x).trans hx
   sub_le := by
     intro x y hx hy
-    simpa only [one_mul, Prod.snd_sub] using norm_snd_le (x - y)
+    simpa [one_mul, snd_sub] using norm_snd_le (x - y)
 
 noncomputable def add (f g : Controlled E F R) : Controlled E F R where
   eval := fun x => f.eval x + g.eval x
@@ -229,12 +230,12 @@ noncomputable def pair (f : Controlled E F R) (g : Controlled E G R) : Controlle
   lip_nonneg := add_nonneg f.lip_nonneg g.lip_nonneg
   norm_le := by
     intro x hx
-    apply (norm_prod_le_iff).mpr
+    apply (norm_prod_le_iff).2
     exact ⟨(f.norm_le x hx).trans (le_add_of_nonneg_right g.bound_nonneg),
       (g.norm_le x hx).trans (le_add_of_nonneg_left f.bound_nonneg)⟩
   sub_le := by
     intro x y hx hy
-    apply (norm_prod_le_iff).mpr
+    apply (norm_prod_le_iff).2
     constructor
     · exact (f.sub_le x y hx hy).trans
         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right g.lip_nonneg) (norm_nonneg _))
@@ -246,62 +247,57 @@ end Controlled
 /-- The complete-subset fixed point step used after constructing, rather
 than assuming, the remainder's local estimates. -/
 theorem exists_fixedPoint_of_controlled [CompleteSpace E]
-    (x₀ : E) (f : Controlled E E (‖x₀‖ + 1))
-    (s : ℝ) (hs : 0 ≤ s) (hbound : s * f.bound ≤ 1)
+    x₀ (f : Controlled E E (‖x₀‖ + 1))
+    s (hs : 0 ≤ s) (hbound : s * f.bound ≤ 1)
     (hlip : s * f.lip ≤ 1 / 2) :
-    ∃ x : E, ‖x - x₀‖ ≤ 1 ∧
+    ∃ x, ‖x - x₀‖ ≤ 1 ∧
       x₀ + s • f.eval x = x ∧
       ‖x - x₀‖ ≤ s * f.bound ∧
-      ∀ y : E, ‖y - x₀‖ ≤ 1 → x₀ + s • f.eval y = y → y = x := by
+      ∀ y, ‖y - x₀‖ ≤ 1 → x₀ + s • f.eval y = y → y = x := by
   let F : E → E := fun x => x₀ + s • f.eval x
-  have hnorm {x : E} (hx : x ∈ closedBall x₀ 1) : ‖x‖ ≤ ‖x₀‖ + 1 := by
-    have hxn : ‖x - x₀‖ ≤ 1 := by simpa only [mem_closedBall, dist_eq_norm] using hx
+  have hA {x : E} (hx : x ∈ closedBall x₀ 1) : ‖x‖ ≤ ‖x₀‖ + 1 := by
+    have hxn : ‖x - x₀‖ ≤ 1 := by simpa [mem_closedBall, dist_eq_norm] using hx
     calc
       ‖x‖ = ‖(x - x₀) + x₀‖ := by rw [sub_add_cancel]
       _ ≤ ‖x - x₀‖ + ‖x₀‖ := norm_add_le _ _
       _ ≤ 1 + ‖x₀‖ := add_le_add_left hxn _
       _ = ‖x₀‖ + 1 := add_comm _ _
-  have herr {x : E} (hx : x ∈ closedBall x₀ 1) :
+  have hE {x : E} (hx : x ∈ closedBall x₀ 1) :
       ‖F x - x₀‖ ≤ s * f.bound := by
     have heq : F x - x₀ = s • f.eval x := by dsimp [F]; abel
     rw [heq, norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
-    exact mul_le_mul_of_nonneg_left (f.norm_le x (hnorm hx)) hs
-  have hmaps : MapsTo F (closedBall x₀ 1) (closedBall x₀ 1) := by
+    exact mul_le_mul_of_nonneg_left (f.norm_le x (hA hx)) hs
+  have hD : MapsTo F (closedBall x₀ 1) (closedBall x₀ 1) := by
     intro x hx
-    simpa only [mem_closedBall, dist_eq_norm] using (herr hx).trans hbound
-  have hdiff {x y : E} (hx : x ∈ closedBall x₀ 1) (hy : y ∈ closedBall x₀ 1) :
+    simpa [mem_closedBall, dist_eq_norm] using (hE hx).trans hbound
+  have hC {x y : E} (hx : x ∈ closedBall x₀ 1) (hy : y ∈ closedBall x₀ 1) :
       ‖F x - F y‖ ≤ (1 / 2 : ℝ) * ‖x - y‖ := by
-    have heq : F x - F y = s • (f.eval x - f.eval y) := by
-      dsimp [F]
-      rw [smul_sub]
-      abel
-    rw [heq, norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
+    rw [(show F x - F y = s • (f.eval x - f.eval y) by grind [smul_sub]), norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
     calc
       s * ‖f.eval x - f.eval y‖ ≤ s * (f.lip * ‖x - y‖) :=
-        mul_le_mul_of_nonneg_left (f.sub_le x y (hnorm hx) (hnorm hy)) hs
+        mul_le_mul_of_nonneg_left (f.sub_le x y (hA hx) (hA hy)) hs
       _ = (s * f.lip) * ‖x - y‖ := (mul_assoc _ _ _).symm
       _ ≤ (1 / 2) * ‖x - y‖ := mul_le_mul_of_nonneg_right hlip (norm_nonneg _)
-  have hc : ContractingWith (1 / 2 : ℝ≥0)
-      (hmaps.restrict F (closedBall x₀ 1) (closedBall x₀ 1)) := by
-    refine ⟨one_half_lt_one, LipschitzWith.of_dist_le_mul ?_⟩
-    intro x y
-    change dist (F x.1) (F y.1) ≤ (↑(1 / 2 : ℝ≥0) : ℝ) * dist x.1 y.1
-    simpa only [dist_eq_norm, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using
-      hdiff x.property y.property
-  obtain ⟨x, hx, hfix, _, _⟩ :=
-    ContractingWith.exists_fixedPoint' isClosed_closedBall.isComplete hmaps hc
+  obtain ⟨x, hx, hB, _, _⟩ :=
+    ContractingWith.exists_fixedPoint' isClosed_closedBall.isComplete hD (show ContractingWith (1 / 2 : ℝ≥0)
+      (hD.restrict F (closedBall x₀ 1) (closedBall x₀ 1)) by
+        refine ⟨one_half_lt_one, LipschitzWith.of_dist_le_mul ?_⟩
+        intro x y
+        change dist (F x.1) (F y.1) ≤ (↑(1 / 2 : ℝ≥0) : ℝ) * dist x.1 y.1
+        simpa [dist_eq_norm, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using
+          hC x.property y.property)
       (x := x₀) (by simp) (edist_ne_top _ _)
-  refine ⟨x, by simpa only [mem_closedBall, dist_eq_norm] using hx,
-    hfix, ?_, ?_⟩
-  · simpa only [hfix.eq] using herr hx
-  · intro y hy hyfix
+  refine ⟨x, by simpa [mem_closedBall, dist_eq_norm] using hx,
+    hB, ?_, ?_⟩
+  · simpa [hB.eq] using hE hx
+  · intro y hy hF
     have hym : y ∈ closedBall x₀ 1 := by
-      simpa only [mem_closedBall, dist_eq_norm] using hy
-    have h := hdiff hym hx
+      simpa [mem_closedBall, dist_eq_norm] using hy
+    have h := hC hym hx
     change ‖F y - F x‖ ≤ (1 / 2 : ℝ) * ‖y - x‖ at h
-    rw [show F y = y from hyfix, hfix.eq] at h
+    rw [show F y = y from hF, hB.eq] at h
     have : ‖y - x‖ = 0 := by linarith [norm_nonneg (y - x)]
-    exact sub_eq_zero.mp (norm_eq_zero.mp this)
+    exact sub_eq_zero.1 (norm_eq_zero.1 this)
 
 /-- Actual bounded coefficient operators, later instantiated by AxisOperators.
 The derivative operators occur only after their regular radial inverses. -/
@@ -446,9 +442,9 @@ def controlledRemainder (O : NaturalOperators V) (d : AxisData V)
       (sub (add lin1 quad1) (Controlled.unitSmul t ht slow1))))
     (mul (c d.inverseL) (add (sub lin2 (Controlled.unitSmul t ht slow2)) pressure))
 
-@[simp] theorem controlledRemainder_eval (O : NaturalOperators V) (d : AxisData V)
-    (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M)
-    (t : ℝ) (ht : |t| ≤ 1) (a : V) (ha : ‖a‖ ≤ M) (x : V × V) :
+@[simp] theorem controlledRemainder_eval O d
+    S R M hR hM
+    t ht a ha (x : V × V) :
     (controlledRemainder O d S R M hR hM t ht a ha).eval x =
       naturalRemainder O d S t a x := by
   simp only [controlledRemainder, naturalRemainder, Controlled.const, Controlled.constBound,
@@ -466,13 +462,13 @@ def remainderLip (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) : ℝ :=
   (controlledRemainder O d S R M hR hM 0 (by simp) 0 (by simpa using hM)).lip
 
-theorem remainderBound_nonneg (O : NaturalOperators V) (d : AxisData V)
-    (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) :
+theorem remainderBound_nonneg O d
+    (S : V →L[ℝ] V) R M hR hM :
     0 ≤ remainderBound O d S R M hR hM :=
   (controlledRemainder O d S R M hR hM 0 (by simp) 0 (by simpa using hM)).bound_nonneg
 
-theorem remainderLip_nonneg (O : NaturalOperators V) (d : AxisData V)
-    (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) :
+theorem remainderLip_nonneg O d
+    (S : V →L[ℝ] V) R M hR hM :
     0 ≤ remainderLip O d S R M hR hM :=
   (controlledRemainder O d S R M hR hM 0 (by simp) 0 (by simpa using hM)).lip_nonneg
 
@@ -484,137 +480,123 @@ def contractionThreshold (O : NaturalOperators V) (d : AxisData V)
   1 + remainderBound O d S (‖x₀‖ + 1) M (by positivity) hM +
     remainderLip O d S (‖x₀‖ + 1) M (by positivity) hM
 
-theorem contractionThreshold_pos (O : NaturalOperators V) (d : AxisData V)
-    (S : V →L[ℝ] V) (x₀ : V × V) (M : ℝ) (hM : 0 ≤ M) :
-    0 < contractionThreshold O d S x₀ M hM := by
-  have hb := remainderBound_nonneg O d S (‖x₀‖ + 1) M (by positivity) hM
-  have hl := remainderLip_nonneg O d S (‖x₀‖ + 1) M (by positivity) hM
-  unfold contractionThreshold
-  linarith
-
-/-- Existence, uniqueness in the reference ball, and an explicit
-O(Λ⁻¹) norm error for the actual polynomial remainders.
-The two remainder estimates used here were proved above term by term. -/
-theorem exists_unique_natural_fixedPoint [CompleteSpace V]
-    (O : NaturalOperators V) (d : AxisData V) (S : V →L[ℝ] V)
-    (x₀ : V × V) (M : ℝ) (hM : 0 ≤ M)
-    (Λ : ℝ) (hΛ : contractionThreshold O d S x₀ M hM ≤ Λ)
-    (a : V) (ha : ‖a‖ ≤ M) :
-    ∃ x : V × V, ‖x - x₀‖ ≤ 1 ∧
-      x₀ + (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a x = x ∧
-      ‖x - x₀‖ ≤ remainderBound O d S (‖x₀‖ + 1) M (by positivity) hM / (2 * Λ) ∧
-      ∀ y : V × V, ‖y - x₀‖ ≤ 1 →
-        x₀ + (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a y = y → y = x := by
-  let R := ‖x₀‖ + 1
-  have hR : 0 ≤ R := by dsimp [R]; positivity
-  let B := remainderBound O d S R M hR hM
-  let L := remainderLip O d S R M hR hM
-  have hB : 0 ≤ B := remainderBound_nonneg O d S R M hR hM
-  have hL : 0 ≤ L := remainderLip_nonneg O d S R M hR hM
-  have htotal : 1 + B + L ≤ Λ := hΛ
-  have hΛ1 : 1 ≤ Λ := by linarith
-  have hBΛ : B ≤ Λ := by linarith
-  have hLΛ : L ≤ Λ := by linarith
-  have hΛpos : 0 < Λ := lt_of_lt_of_le zero_lt_one hΛ1
-  have hden : 0 < 2 * Λ := by positivity
-  have ht : |1 / Λ| ≤ 1 := by
-    rw [abs_of_pos (one_div_pos.mpr hΛpos)]
-    exact (div_le_one hΛpos).mpr hΛ1
-  have hs : 0 ≤ 1 / (2 * Λ) := by positivity
-  let f := controlledRemainder O d S R M hR hM (1 / Λ) ht a ha
-  have hb : (1 / (2 * Λ)) * f.bound ≤ 1 := by
-    change (1 / (2 * Λ)) * B ≤ 1
-    rw [show (1 / (2 * Λ)) * B = B / (2 * Λ) by ring]
-    apply (div_le_iff₀ hden).mpr
-    linarith
-  have hl : (1 / (2 * Λ)) * f.lip ≤ 1 / 2 := by
-    change (1 / (2 * Λ)) * L ≤ 1 / 2
-    rw [show (1 / (2 * Λ)) * L = L / (2 * Λ) by ring]
-    apply (div_le_iff₀ hden).mpr
-    linarith
-  obtain ⟨x, hx, hfixed, herr, huniq⟩ :=
-    exists_fixedPoint_of_controlled x₀ f (1 / (2 * Λ)) hs hb hl
-  refine ⟨x, hx, ?_, ?_, ?_⟩
-  · simpa only [f, controlledRemainder_eval] using hfixed
-  · change ‖x - x₀‖ ≤ B / (2 * Λ)
-    change ‖x - x₀‖ ≤ (1 / (2 * Λ)) * B at herr
-    simpa only [one_div, div_eq_mul_inv, mul_comm, one_mul] using herr
-  · intro y hy hyfixed
-    apply huniq y hy
-    simpa only [f, controlledRemainder_eval] using hyfixed
-
 /-- The same threshold works for every admissible a = φ*/C; the
 normalization hypothesis is a norm bound on the actual coefficient input,
 not a hypothesis about the nonlinear map's Lipschitz constant. -/
 theorem uniform_natural_fixedPoint [CompleteSpace V]
-    (O : NaturalOperators V) (d : AxisData V) (S : V →L[ℝ] V)
-    (M : ℝ) (hM : 0 ≤ M) :
-    ∃ Λ₀ : ℝ, 0 < Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ → ∀ a : V, ‖a‖ ≤ M →
-      ∃ x : V × V,
+    O d (S : V →L[ℝ] V)
+    M hM :
+    ∃ Λ₀, 0 < Λ₀ ∧ ∀ Λ, Λ₀ ≤ Λ → ∀ a, ‖a‖ ≤ M →
+      ∃ x,
         ‖x - referencePair O d S‖ ≤ 1 ∧
         referencePair O d S +
           (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a x = x ∧
         ‖x - referencePair O d S‖ ≤
           remainderBound O d S (‖referencePair O d S‖ + 1) M (by positivity) hM / (2 * Λ) ∧
-        ∀ y : V × V, ‖y - referencePair O d S‖ ≤ 1 →
+        ∀ y, ‖y - referencePair O d S‖ ≤ 1 →
           referencePair O d S +
             (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a y = y → y = x := by
   refine ⟨contractionThreshold O d S (referencePair O d S) M hM,
-    contractionThreshold_pos O d S (referencePair O d S) M hM, ?_⟩
+    (fun x₀ ↦ show 0 < contractionThreshold O d S x₀ M hM by
+        have hb := remainderBound_nonneg O d S (‖x₀‖ + 1) M (by positivity) hM
+        have hl := remainderLip_nonneg O d S (‖x₀‖ + 1) M (by positivity) hM
+        unfold contractionThreshold
+        linarith) (referencePair O d S), ?_⟩
   intro Λ hΛ a ha
-  exact exists_unique_natural_fixedPoint O d S (referencePair O d S) M hM Λ hΛ a ha
-
-theorem naturalRemainder_fst_resolvent (O : NaturalOperators V) (d : AxisData V)
-    (S : V →L[ℝ] V) (t : ℝ) (a : V) (x : V × V) :
-    (naturalRemainder O d S t a x).1 =
-      S ((naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).1) := rfl
-
-theorem naturalRemainder_snd_resolvent (O : NaturalOperators V) (d : AxisData V)
-    (S : V →L[ℝ] V) (t : ℝ) (a : V) (x : V × V) :
-    (naturalRemainder O d S t a x).2 =
-      (naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).2 := rfl
+  exact (fun [CompleteSpace V]
+      O d S
+      x₀ M hM
+      Λ (hΛ : contractionThreshold O d S x₀ M hM ≤ Λ)
+      a (ha : ‖a‖ ≤ M) ↦ show ∃ x, ‖x - x₀‖ ≤ 1 ∧
+        x₀ + (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a x = x ∧
+        ‖x - x₀‖ ≤ remainderBound O d S (‖x₀‖ + 1) M (by positivity) hM / (2 * Λ) ∧
+        ∀ y, ‖y - x₀‖ ≤ 1 →
+          x₀ + (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a y = y → y = x by
+      let R := ‖x₀‖ + 1
+      have hR : 0 ≤ R := by dsimp [R]; positivity
+      let B := remainderBound O d S R M hR hM
+      let L := remainderLip O d S R M hR hM
+      have hB : 0 ≤ B := remainderBound_nonneg O d S R M hR hM
+      have hL : 0 ≤ L := remainderLip_nonneg O d S R M hR hM
+      have hG : 1 + B + L ≤ Λ := hΛ
+      have hΛ1 : 1 ≤ Λ := by linarith
+      have hBΛ : B ≤ Λ := by linarith
+      have hLΛ : L ≤ Λ := by linarith
+      have hΛpos : 0 < Λ := lt_of_lt_of_le zero_lt_one hΛ1
+      have hC : 0 < 2 * Λ := by positivity
+      have ht : |1 / Λ| ≤ 1 := by
+        rw [abs_of_pos (one_div_pos.2 hΛpos)]
+        exact (div_le_one hΛpos).2 hΛ1
+      have hs : 0 ≤ 1 / (2 * Λ) := by positivity
+      let f := controlledRemainder O d S R M hR hM (1 / Λ) ht a ha
+      have hb : (1 / (2 * Λ)) * f.bound ≤ 1 := by
+        change (1 / (2 * Λ)) * B ≤ 1
+        rw [show (1 / (2 * Λ)) * B = B / (2 * Λ) by ring]
+        apply (div_le_iff₀ hC).2
+        linarith
+      have hl : (1 / (2 * Λ)) * f.lip ≤ 1 / 2 := by
+        change (1 / (2 * Λ)) * L ≤ 1 / 2
+        rw [show (1 / (2 * Λ)) * L = L / (2 * Λ) by ring]
+        apply (div_le_iff₀ hC).2
+        linarith
+      obtain ⟨x, hx, hE, hD, hF⟩ :=
+        exists_fixedPoint_of_controlled x₀ f (1 / (2 * Λ)) hs hb hl
+      refine ⟨x, hx, ?_, ?_, ?_⟩
+      · simpa only [f, controlledRemainder_eval] using hE
+      · change ‖x - x₀‖ ≤ B / (2 * Λ)
+        change ‖x - x₀‖ ≤ (1 / (2 * Λ)) * B at hD
+        simpa only [one_div, div_eq_mul_inv, mul_comm, one_mul] using hD
+      · intro y hy hA
+        apply hF y hy
+        simpa only [f, controlledRemainder_eval] using hA) O d S (referencePair O d S) M hM Λ hΛ a ha
 
 /-- Undoing the actual angular resolvent turns the fixed point into the
 two integrated natural equations. The only extra hypothesis is the
 resolvent identity, independently proved in AxisResolvent. -/
-theorem fixedPoint_integrated_equations (O : NaturalOperators V) (d : AxisData V)
-    (S Q : V →L[ℝ] V) (hS : ∀ y : V, S y + Q (S y) = y)
-    (t s : ℝ) (a : V) (x : V × V)
+theorem fixedPoint_integrated_equations O d
+    (S Q : V →L[ℝ] V) (hS : ∀ y, S y + Q (S y) = y)
+    (t s : ℝ) a x
     (hfixed : referencePair O d S + s • naturalRemainder O d S t a x = x) :
     x.1 + Q x.1 =
         d.one + s • (naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).1 ∧
       x.2 = -(1 / 2 : ℝ) • O.j1 (O.product d.inverseL d.zStar) +
         s • (naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).2 := by
-  have hφ := congrArg Prod.fst hfixed
-  have hu := congrArg Prod.snd hfixed
+  have hφ := congrArg fst hfixed
+  have hu := congrArg snd hfixed
   change S d.one + s • (naturalRemainder O d S t a x).1 = x.1 at hφ
   change -(1 / 2 : ℝ) • O.j1 (O.product d.inverseL d.zStar) +
     s • (naturalRemainder O d S t a x).2 = x.2 at hu
+  have naturalRemainder_fst_resolvent (O : NaturalOperators V) (d : AxisData V)
+      (S : V →L[ℝ] V) (t : ℝ) (a : V) (x : V × V) :
+      (naturalRemainder O d S t a x).1 =
+        S ((naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).1) := rfl
   rw [naturalRemainder_fst_resolvent] at hφ
-  rw [naturalRemainder_snd_resolvent] at hu
+  rw [(fun O d
+      S t a x ↦ (rfl : (naturalRemainder O d S t a x).2 =
+        (naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).2))] at hu
   constructor
-  · have hlin : S (d.one +
+  · have hA : S (d.one +
         s • (naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).1) = x.1 := by
-      simpa only [map_add, map_smul] using hφ
+      simpa [map_add, map_smul] using hφ
     have h := hS (d.one +
       s • (naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).1)
-    rwa [hlin] at h
+    rwa [hA] at h
   · exact hu.symm
 
 /-- The coefficient fixed-point error controls actual mixed derivatives
 of the evaluated functions, uniformly on every smaller radial interval. -/
-theorem evaluated_mixed_error (I : AxisCoefficientSpace.Window)
-    {ε R : ℝ} (hε : 0 < ε) (hR : 1 ≤ R) (hR20 : R < 20)
-    (A B : AxisCoefficientSpace.AxisSpace I ε) (K : ℝ) (hK : ‖A - B‖ ≤ K)
-    (k m : ℕ) {Y η : ℝ} (hY : |Y| ≤ R) (hη : η ∈ Ioo I.left I.right) :
+theorem evaluated_mixed_error I
+    {ε R} (hε : 0 < ε) (hR : 1 ≤ R) (hR20 : R < 20)
+    A B K (hK : ‖A - B‖ ≤ K)
+    k m {Y η} (hY : |Y| ≤ R) (hη : η ∈ Ioo I.left I.right) :
     ‖iteratedDeriv m
         (fun z => iteratedDeriv k (fun y => AxisEvaluation.profile I ε A (y, z)) Y) η -
       iteratedDeriv m
         (fun z => iteratedDeriv k (fun y => AxisEvaluation.profile I ε B (y, z)) Y) η‖ ≤
         AxisEvaluation.jetBound ε R k m * K := by
-  have hY20 : Y ∈ Ioo (-20 : ℝ) 20 := abs_lt.mp (hY.trans_lt hR20)
-  rw [AxisEvaluation.mixed_derivative_profile I hε A k m hY20 hη,
-    AxisEvaluation.mixed_derivative_profile I hε B k m hY20 hη]
+  have hA : Y ∈ Ioo (-20 : ℝ) 20 := abs_lt.1 (hY.trans_lt hR20)
+  rw [AxisEvaluation.mixed_derivative_profile I hε A k m hA hη,
+    AxisEvaluation.mixed_derivative_profile I hε B k m hA hη]
   change ‖AxisEvaluation.mixedSeries I ε A k m (Y, η) -
     AxisEvaluation.mixedSeries I ε B k m (Y, η)‖ ≤ _
   exact (AxisEvaluation.mixedSeries_sub_bound I hε hR hR20 A B k m hY).trans
@@ -642,14 +624,14 @@ def coefficientOperators (I : AxisCoefficientSpace.Window) {ε : ℝ} (hε : 0 <
 has a single threshold valid for all normalized angular data in a fixed
 norm ball. No remainder bound is supplied as a hypothesis. -/
 theorem coefficient_fixedPoint
-    (I : AxisCoefficientSpace.Window) {ε : ℝ} (hε : 0 < ε)
-    (d : AxisData (AxisCoefficientSpace.AxisSpace I ε))
+    I {ε} hε
+    d
     (S : AxisCoefficientSpace.AxisSpace I ε →L[ℝ] AxisCoefficientSpace.AxisSpace I ε)
-    (M : ℝ) (hM : 0 ≤ M) :
+    M hM :
     let O := coefficientOperators I hε
-    ∃ Λ₀ : ℝ, 0 < Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
-      ∀ a : AxisCoefficientSpace.AxisSpace I ε, ‖a‖ ≤ M →
-      ∃ x : AxisCoefficientSpace.AxisSpace I ε × AxisCoefficientSpace.AxisSpace I ε,
+    ∃ Λ₀, 0 < Λ₀ ∧ ∀ Λ, Λ₀ ≤ Λ →
+      ∀ a, ‖a‖ ≤ M →
+      ∃ x,
         ‖x - referencePair O d S‖ ≤ 1 ∧
         referencePair O d S +
           (1 / (2 * Λ)) • naturalRemainder O d S (1 / Λ) a x = x ∧
@@ -664,17 +646,17 @@ theorem coefficient_fixedPoint
 integrated system, with the constructed angular resolvent and uniform
 large-Λ estimate. The initial analytic coefficient data remain explicit. -/
 theorem natural_axis_profiles
-    (I : AxisCoefficientSpace.Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisCoefficientSpace.AxisSpace I ε)
-    (d : AxisData (AxisCoefficientSpace.AxisSpace I ε))
-    (M : ℝ) (hM : 0 ≤ M) :
+    I {ε} hε
+    χ
+    d
+    M hM :
     let O := coefficientOperators I hε
     let S := AxisResolvent.naturalResolvent I hε χ
     let Q := AxisResolvent.naturalOperator I hε χ
     let x₀ := referencePair O d S
-    ∃ Λ₀ : ℝ, 0 < Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
-      ∀ a : AxisCoefficientSpace.AxisSpace I ε, ‖a‖ ≤ M →
-      ∃ x : AxisCoefficientSpace.AxisSpace I ε × AxisCoefficientSpace.AxisSpace I ε,
+    ∃ Λ₀, 0 < Λ₀ ∧ ∀ Λ, Λ₀ ≤ Λ →
+      ∀ a, ‖a‖ ≤ M →
+      ∃ x,
         ‖x - x₀‖ ≤ 1 ∧
         ‖x - x₀‖ ≤ remainderBound O d S (‖x₀‖ + 1) M (by positivity) hM / (2 * Λ) ∧
         x.1 + Q x.1 = d.one + (1 / (2 * Λ)) •
@@ -683,16 +665,16 @@ theorem natural_axis_profiles
           (1 / (2 * Λ)) • (naturalRemainder O d (ContinuousLinearMap.id ℝ _) (1 / Λ) a x).2 ∧
         ContDiffOn ℝ ∞ (AxisEvaluation.profile I ε x.1) (AxisEvaluation.strip I 20) ∧
         ContDiffOn ℝ ∞ (AxisEvaluation.profile I ε x.2) (AxisEvaluation.strip I 20) := by
-  dsimp only
-  obtain ⟨Λ₀, hΛ₀, hexists⟩ :=
+  dsimp
+  obtain ⟨Λ₀, hΛ₀, hA⟩ :=
     coefficient_fixedPoint I hε d (AxisResolvent.naturalResolvent I hε χ) M hM
   refine ⟨Λ₀, hΛ₀, ?_⟩
   intro Λ hΛ a ha
-  obtain ⟨x, hball, hfixed, herr, _⟩ := hexists Λ hΛ a ha
+  obtain ⟨x, hC, hB, hD, _⟩ := hA Λ hΛ a ha
   have heq := fixedPoint_integrated_equations (coefficientOperators I hε) d
     (AxisResolvent.naturalResolvent I hε χ) (AxisResolvent.naturalOperator I hε χ)
-    (AxisResolvent.naturalResolvent_equation I hε χ) (1 / Λ) (1 / (2 * Λ)) a x hfixed
-  exact ⟨x, hball, herr, heq.1, heq.2,
+    (AxisResolvent.naturalResolvent_equation I hε χ) (1 / Λ) (1 / (2 * Λ)) a x hB
+  exact ⟨x, hC, hD, heq.1, heq.2,
     AxisEvaluation.profile_smooth I hε x.1, AxisEvaluation.profile_smooth I hε x.2⟩
 
 end NavierStokes.AxisContraction

@@ -44,18 +44,17 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 def shiftedSet (a : Space) (S : Set Space) : Set Space := {x | x+a ∈ S}
 
 /-- Translation carries an actual supported L² field into its translated support set. -/
-theorem translation_mem (a : Space) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : MeasurableSet Ω)
+theorem translation_mem a (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : MeasurableSet Ω)
     (hsub : shiftedSet a S ⊆ Ω) (u : supportedSpace (V := V) volume S hS) :
     translation a (u : L2Space V) ∈ supportedSpace volume Ω hΩ := by
   apply (mem_supportedSpace_ae volume Ω hΩ _).2
-  have hu := (mem_supportedSpace_ae volume S hS (u : L2Space V)).1 u.property
   filter_upwards [translation_ae a (u : L2Space V),
-    (measurePreserving_add_right (volume : Measure Space) a).quasiMeasurePreserving.ae hu]
-    with x hx hout hnot
+    (measurePreserving_add_right (volume : Measure Space) a).quasiMeasurePreserving.ae ((mem_supportedSpace_ae volume S hS (u : L2Space V)).1 u.property)]
+    with x hx hB hA
   rw [hx]
-  apply hout
+  apply hB
   intro hs
-  exact hnot (hsub hs)
+  exact hA (hsub hs)
 
 /-- Actual isometric translation into a fixed larger supported space. -/
 def intoLarger (a : Space) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : MeasurableSet Ω)
@@ -65,18 +64,18 @@ def intoLarger (a : Space) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : Meas
     (supportedSpace volume Ω hΩ) (translation_mem a S Ω hS hΩ hsub)
   norm_map' := fun u => (translation a).norm_map (u : L2Space V)
 
-@[simp] theorem intoLarger_coe (a : Space) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : MeasurableSet Ω)
-    (hsub : shiftedSet a S ⊆ Ω) (u : supportedSpace (V := V) volume S hS) :
+@[simp] theorem intoLarger_coe a (S Ω : Set Space) (hS : MeasurableSet S) hΩ
+    hsub (u : supportedSpace (V := V) volume S hS) :
     (intoLarger a S Ω hS hΩ hsub u : L2Space V) = translation a (u : L2Space V) := rfl
 
 /-- Compactly supported data have a qualitative translation neighborhood
 inside any prescribed larger open support region. -/
-theorem compact_support_translation_margin (K Ω : Set Space) (hK : IsCompact K) (hΩ : IsOpen Ω)
-    (hsub : K ⊆ Ω) : ∃ δ : ℝ, 0 < δ ∧ ∀ a : Space, ‖a‖ < δ → shiftedSet a K ⊆ Ω := by
-  obtain ⟨δ,hδ,hinside⟩ := hK.exists_thickening_subset_open hΩ hsub
+theorem compact_support_translation_margin K Ω (hK : IsCompact K) (hΩ : IsOpen Ω)
+    (hsub : K ⊆ Ω) : ∃ δ, 0 < δ ∧ ∀ a, ‖a‖ < δ → shiftedSet a K ⊆ Ω := by
+  obtain ⟨δ,hδ,hA⟩ := hK.exists_thickening_subset_open hΩ hsub
   refine ⟨δ,hδ,?_⟩
   intro a ha x hx
-  apply hinside
+  apply hA
   apply Metric.mem_thickening_iff.2
   refine ⟨x+a,hx,?_⟩
   simpa [sub_add_eq_sub_sub] using ha

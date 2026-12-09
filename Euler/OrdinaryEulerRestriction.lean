@@ -47,7 +47,7 @@ def restrictTime : Evolution S hS where
 theorem restrictTime_initial :
     (U.restrictTime S hS hST).velocity ⟨0,le_rfl,hS⟩=U.velocity ⟨0,le_rfl,hT⟩ := rfl
 
-theorem restrictTime_referenceWordBound (t : Icc (0 : ℝ) S) :
+theorem restrictTime_referenceWordBound t :
     WordBound 4 U.referenceSize ((U.restrictTime S hS hST).velocity t) :=
   U.referenceWordBound (initialInclusion T S hST t)
 

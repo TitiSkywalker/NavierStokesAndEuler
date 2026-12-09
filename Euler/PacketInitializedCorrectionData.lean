@@ -52,7 +52,7 @@ def initializedCorrectionData (Cagree : SourceCoefficientAgreement M D)
     (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k) :
     EulerAllOrderCorrectionData.Data period D.T :=
   EulerPacketCorrectionCoefficients.correctionDataOfFields D period k⁻¹
-    (by rw [abs_of_pos (inv_pos.mpr (by linarith : 0 < k))]
+    (by rw [abs_of_pos (inv_pos.2 (by linarith : 0 < k))]
         exact inv_le_one_of_one_le₀ (by linarith))
     (initializedNormalizedField M D hTime τ hτ hτT B δ hδ ξ hs α N k)
     (initializedNormalizedResidualField M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk)
@@ -73,23 +73,21 @@ variable
 
 include H NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem initializedNormalizedField_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem initializedNormalizedField_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (initializedNormalizedField M D hTime τ hτ hτT B δ hδ ξ hs α N k).WordBound
       6 (4*L.R) (velocity L.R S.H0 BC.multiplierCost) 0 :=
   (initializedPacket_normalized_bound M D hTime τ hτ hτT B δ hδ ξ hs α L H NB W LM WM BC
     hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase).changeTime hTime
 
-theorem initializedNormalizedField_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem initializedNormalizedField_normal_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     ((initializedNormalizedField M D hTime τ hτ hτT B δ hδ ξ hs α N k).map
-      (normalComponentMap D.m₀)).WordBound 6 (4*L.R) (normal L.R S.H0 BC.multiplierCost/k) 0 := by
-  have hh := (initializedPacket_normal_bound M D hTime τ hτ hτT B δ hδ ξ hs α L H NB W LM WM BC
-    hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase).changeTime hTime
-  exact hh.of_raw_eq _ (fun _ _ _ => rfl)
+      (normalComponentMap D.m₀)).WordBound 6 (4*L.R) (normal L.R S.H0 BC.multiplierCost/k) 0 := ((initializedPacket_normal_bound M D hTime τ hτ hτT B δ hδ ξ hs α L H NB W LM WM BC
+      hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase).changeTime hTime).of_raw_eq _ (fun _ _ _ => rfl)
 
-theorem initializedNormalizedResidualField_bound (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk : 4 ≤ k)
+theorem initializedNormalizedResidualField_bound Cagree
+    N hN k X hk
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ)) (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ)) :
     (initializedNormalizedResidualField M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk).WordBound

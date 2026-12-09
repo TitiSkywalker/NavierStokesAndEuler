@@ -30,6 +30,7 @@ public import Lean.Meta.Tactic.NormCast
 public import Std.Data.DTreeMap.Internal.Balancing
 public import Std.Data.DTreeMap.Internal.Operations
 public import NavierStokes.BaseChartJets
+open Real
 
 @[expose] public section
 
@@ -65,10 +66,10 @@ noncomputable def openCell (n : ℕ) (k : SlotColoring.Grid) : Set Slow :=
       Ioo (s * (k 2 : ℝ) - 2 * s) (s * (k 2 : ℝ) + 2 * s))) ∩
     PositiveRepresentatives.positiveTime
 
-theorem openCell_open (n : ℕ) (k : SlotColoring.Grid) : IsOpen (openCell n k) :=
+theorem openCell_open n k : IsOpen (openCell n k) :=
   (isOpen_Ioo.prod (isOpen_Ioo.prod isOpen_Ioo)).inter PositiveRepresentatives.positiveTime_open
 
-theorem openCell_subset_box (n : ℕ) (k : SlotColoring.Grid) :
+theorem openCell_subset_box n k :
     openCell n k ⊆ PrimaryRepresentatives.gridBox n k 2 := by
   intro p hp j
   have hj : SquaredPartition.nativeSpacing n * (k j : ℝ) -
@@ -79,33 +80,32 @@ theorem openCell_subset_box (n : ℕ) (k : SlotColoring.Grid) :
     · exact hp.1.1
     · exact hp.1.2.1
     · exact hp.1.2.2
-  exact abs_le.mpr ⟨by linarith [hj.1], by linarith [hj.2]⟩
+  exact abs_le.2 ⟨by linarith [hj.1], by linarith [hj.2]⟩
 
-theorem openCell_subset_larger {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
+theorem openCell_subset_larger {n} (hn : 1 ≤ n) k :
     openCell n k ⊆ PositiveRepresentatives.positiveCell n k :=
   fun _ hp => PositiveRepresentatives.enlarged_positive_subset_cell hn k
     ⟨openCell_subset_box n k hp, hp.2⟩
 
-theorem support_subset_openCell {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
+theorem support_subset_openCell {n} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
     tsupport (PrimaryRepresentatives.nativeMask n k) ∩ PositiveRepresentatives.positiveTime ⊆ openCell n k := by
   intro p hp
   have hs := SquaredPartition.nativeSpacing_pos hn
-  have hb := PrimaryRepresentatives.nativeMask_tsupport_subset hn k hp.1
   have hc (j : Fin 3) : SquaredPartition.nativeSpacing n * (k j : ℝ) -
         2 * SquaredPartition.nativeSpacing n < PrimaryRepresentatives.position p j ∧
       PrimaryRepresentatives.position p j < SquaredPartition.nativeSpacing n * (k j : ℝ) +
         2 * SquaredPartition.nativeSpacing n := by
-    have hj := abs_le.mp (hb j)
+    have hj := abs_le.1 ((PrimaryRepresentatives.nativeMask_tsupport_subset hn k hp.1) j)
     constructor <;> linarith [hj.1, hj.2]
   exact ⟨⟨hc 0, hc 1, hc 2⟩, hp.2⟩
 
-theorem representative_mem_openCell (K : Set Slow) (L : PositiveRepresentatives.ActiveLabel K) :
+theorem representative_mem_openCell (K : Set Slow) L :
     PositiveRepresentatives.representative K L ∈ openCell L.val.1 L.val.2 :=
   support_subset_openCell L.property.1 L.val.2
     ⟨PositiveRepresentatives.representative_mem_tsupport K L, PositiveRepresentatives.representative_time_pos K L⟩
 
-theorem openCell_representative_distance (K : Set Slow) (L : PositiveRepresentatives.ActiveLabel K)
-    {p : Slow} (hp : p ∈ openCell L.val.1 L.val.2) :
+theorem openCell_representative_distance (K : Set Slow) L
+    {p} (hp : p ∈ openCell L.val.1 L.val.2) :
     ‖p - PositiveRepresentatives.representative K L‖ ≤ 3 / ChartScales.S L.val.1 ^ 3 :=
   PositiveRepresentatives.representative_enlarged_distance K L (openCell_subset_box _ _ hp)
 
@@ -116,16 +116,16 @@ noncomputable def cellDomain (h lo hi : ℝ) (N : ℕ) :
   isOpen _ := openCell_open _ _
   one_le_scale L := (BaseChartJets.positiveCellDomain h lo hi N).one_le_scale L
 
-theorem cellDomain_subset_larger {h lo hi : ℝ} {N : ℕ} (L : BaseChartJets.CellIndex h lo hi N) :
+theorem cellDomain_subset_larger {h lo hi} {N} L :
     (cellDomain h lo hi N).carrier L ⊆ (BaseChartJets.positiveCellDomain h lo hi N).carrier L :=
   openCell_subset_larger L.val.property.1 L.val.val.2
 
-theorem cellDomain_support {h lo hi : ℝ} {N : ℕ} (L : BaseChartJets.CellIndex h lo hi N) :
+theorem cellDomain_support {h lo hi} {N} L :
     tsupport (PrimaryRepresentatives.nativeMask L.val.val.1 L.val.val.2) ∩ PositiveRepresentatives.positiveTime ⊆
       (cellDomain h lo hi N).carrier L :=
   support_subset_openCell L.val.property.1 L.val.val.2
 
-theorem cellDomain_representative {h lo hi : ℝ} {N : ℕ} (L : BaseChartJets.CellIndex h lo hi N) :
+theorem cellDomain_representative {h lo hi} {N} L :
     PositiveRepresentatives.representative (PrimaryRepresentatives.referenceCompact h lo hi) L.val ∈
       (cellDomain h lo hi N).carrier L :=
   representative_mem_openCell _ L.val
@@ -136,12 +136,12 @@ noncomputable def earlierIndex {h lo hi : ℝ} {N M : ℕ} (hNM : N ≤ M)
     (L : BaseChartJets.CellIndex h lo hi M) : BaseChartJets.CellIndex h lo hi N :=
   ⟨L.val, hNM.trans L.property⟩
 
-@[simp] theorem earlierIndex_band {h lo hi : ℝ} {N M : ℕ} (hNM : N ≤ M)
+@[simp] theorem earlierIndex_band {h lo hi} {N M} (hNM : N ≤ M)
     (L : BaseChartJets.CellIndex h lo hi M) : BaseChartJets.cellBand (earlierIndex hNM L) = BaseChartJets.cellBand L := rfl
 
-theorem polynomial_restrict_reindex {ι κ E V : Type*}
+theorem polynomial_restrict_reindex {ι κ E V}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {D : PhaseJetBounds.Domain ι E} {D' : PhaseJetBounds.Domain κ E} {f : ι → E → V}
+    {D} {D'} {f : ι → E → V}
     (hf : PhaseJetBounds.PolynomialJets D f) (e : κ → ι)
     (hscale : ∀ i, D'.scale i = D.scale (e i))
     (hinside : ∀ i, D'.carrier i ⊆ D.carrier (e i)) :
@@ -167,13 +167,13 @@ abbrev Index (N : ℕ) :=
     (NominalConeAssembly.activeRight W) N
 
 instance indexCountable (N : ℕ) : Countable (Index W N) := by
-  dsimp only [Index, BaseChartJets.CellIndex, PositiveRepresentatives.ActiveLabel,
+  dsimp [Index, BaseChartJets.CellIndex, PositiveRepresentatives.ActiveLabel,
     PrimaryRepresentatives.ActiveLabel]
   infer_instance
 
 noncomputable def label {N : ℕ} (L : Index W N) : PartitionedCovariance.UnsignedLabel := L.val.val
 
-theorem label_injective {N : ℕ} : Injective (label W (N := N)) :=
+theorem label_injective {N} : Injective (label W (N := N)) :=
   fun _ _ he => Subtype.ext (Subtype.ext he)
 
 noncomputable def domain (N : ℕ) : PhaseJetBounds.Domain (Index W N) Slow :=
@@ -185,39 +185,31 @@ noncomputable def representative {N : ℕ} (L : Index W N) : Slow :=
 noncomputable def baseDomain {N : ℕ} (L : Index W N) : Set Slow :=
   PositiveRepresentatives.positiveCell L.val.val.1 L.val.val.2
 
-theorem representative_positive {N : ℕ} (L : Index W N) :
-    0 < (representative W L).2.2 :=
-  PositiveRepresentatives.representative_time_pos _ L.val
-
-theorem representative_in_reference {N : ℕ} (L : Index W N) :
-    representative W L ∈ referenceSet W :=
-  PositiveRepresentatives.representative_mem _ L.val
-
-theorem representative_in_carrier {N : ℕ} (L : Index W N) :
+theorem representative_in_carrier {N} L :
     representative W L ∈ (domain W N).carrier L :=
   cellDomain_representative L
 
-theorem representative_in_baseDomain {N : ℕ} (L : Index W N) :
+theorem representative_in_baseDomain {N} (L : Index W N) :
     representative W L ∈ baseDomain W L :=
   PositiveRepresentatives.representative_mem_cell _ L.val
 
-theorem carrier_in_baseDomain {N : ℕ} (L : Index W N) :
+theorem carrier_in_baseDomain {N} L :
     (domain W N).carrier L ⊆ baseDomain W L := cellDomain_subset_larger L
 
-theorem representative_distance {N : ℕ} (L : Index W N) {p : Slow}
+theorem representative_distance {N} L {p}
     (hp : p ∈ (domain W N).carrier L) :
     ‖p - representative W L‖ ≤ 3 / (domain W N).scale L ^ 3 :=
   openCell_representative_distance _ L.val hp
 
-theorem native_support_in_carrier {N : ℕ} (L : Index W N) :
+theorem native_support_in_carrier {N} L :
     tsupport (PrimaryRepresentatives.nativeMask L.val.val.1 L.val.val.2) ∩
       PositiveRepresentatives.positiveTime ⊆ (domain W N).carrier L :=
   cellDomain_support L
 
 /-- Every genuinely nonzero physical mask has one of the joint positive
 labels used here. The implicit inverse is never evaluated at zero time. -/
-theorem physicalMask_has_index {N : ℕ} (L : PartitionedCovariance.UnsignedLabel)
-    (hL : 1 ≤ L.1) (hN : N ≤ L.1) {q : ℝ} {x : SlotColoring.Position}
+theorem physicalMask_has_index {N} L
+    (hL : 1 ≤ L.1) (hN : N ≤ L.1) {q} {x}
     (hq : 0 < q) (hR : 0 ≤ x 0) (hT : 0 < x 2)
     (he : SimilarityCoordinates.forwardScalar (2 * F.data.h) (x 1) q = x 2)
     (hX : x 0 ^ 2 / (2 * q) ∈ Icc (NominalConeAssembly.activeLeft W)
@@ -227,16 +219,16 @@ theorem physicalMask_has_index {N : ℕ} (L : PartitionedCovariance.UnsignedLabe
   obtain ⟨A, hA⟩ := PositiveRepresentatives.physicalMask_has_positive_representative
     L hL hq hR hT he hX hm
   refine ⟨⟨A, ?_⟩, hA⟩
-  simpa only [hA] using hN
+  simpa [hA] using hN
 
 /-- Mean-flow charts use `(T,Z)`, while the phase chart uses `(R,(Z,T))`.
 This explicit map prevents their equal product types hiding a swap. -/
 noncomputable def fromTimeAxial (R : ℝ) (tz : ℝ × ℝ) : Slow := (R, (tz.2, tz.1))
 
-@[simp] theorem fromTimeAxial_time (R : ℝ) (tz : ℝ × ℝ) :
+@[simp] theorem fromTimeAxial_time R tz :
     (fromTimeAxial R tz).2.2 = tz.1 := rfl
 
-@[simp] theorem fromTimeAxial_axial (R : ℝ) (tz : ℝ × ℝ) :
+@[simp] theorem fromTimeAxial_axial R tz :
     (fromTimeAxial R tz).2.1 = tz.2 := rfl
 
 variable {W} (H : NominalConeAssembly.Certificate W)
@@ -315,7 +307,7 @@ structure Prepared (upper : ℝ) (B : ℕ) (r0 : ℝ) (N0 : ℕ) where
 
 noncomputable def phaseSign (c : Fin 2) : ℝ := if c = 0 then 1 else -1
 
-theorem phaseSign_abs (c : Fin 2) : |phaseSign c| = 1 := by
+theorem phaseSign_abs c : |phaseSign c| = 1 := by
   fin_cases c <;> norm_num [phaseSign]
 
 /-- The actual positive representatives instantiate every entry of the
@@ -354,21 +346,21 @@ noncomputable def family {upper : ℝ} {B : ℕ} {r0 : ℝ} {N0 : ℕ}
     frequency_bound := fun L => (a.parameters L).frequency
     shear_bound := fun L => (a.parameters L).shear
     shear_inv := fun L => by
-      simp only [one_div]
+      simp [one_div]
       exact (hlow L).2.1
-    lambda_bound := fun L => ⟨by simpa only [one_div] using (hlow L).2.2.1,
+    lambda_bound := fun L => ⟨by simpa [one_div] using (hlow L).2.2.1,
       (a.parameters L).lambda⟩
-    ratio_bound := fun L => ⟨by simpa only [one_div] using (hlow L).2.2.2,
+    ratio_bound := fun L => ⟨by simpa [one_div] using (hlow L).2.2.2,
       (a.parameters L).ratio⟩
     eigen12 := ?_
     eigen21 := ?_
     sign := fun _ => phaseSign_abs c }
   · intro L
-    simpa only [PrimaryRepresentatives.quarterTurn_transverseDirection] using (a.cone L).lambda0_div_c0
+    simpa [PrimaryRepresentatives.quarterTurn_transverseDirection] using (a.cone L).lambda0_div_c0
   · intro L
     have he := (a.cone L).lambda0_mul_c0
     rw [← BasePhaseGeometry.Representatives.normal_inner_shear (a.cone L).shear_ne_zero] at he
-    simp only [PrimaryRepresentatives.quarterTurn_transverseDirection] at he ⊢
+    simp [PrimaryRepresentatives.quarterTurn_transverseDirection] at he ⊢
     exact he
 
 /-- Both signs have one joint domain and the same constants, which were
@@ -380,100 +372,86 @@ noncomputable def construction {upper : ℝ} {B : ℕ} {r0 : ℝ} {N0 : ℕ}
   (family H v a c).construction F.data.h_pos.le hr0 a.one_le_M a.u_pos a.u_le
     a.length_bound a.slot_bound (fun L => a.large _ L.property)
 
-/-- Every fixed chart, radial, and slot constant is enlarged before any
-phase band is selected. -/
-theorem exists_majorant (M0 b u r0 lo hi : ℝ) :
-    ∃ M : ℝ, 1 ≤ M ∧ M0 ≤ M ∧ b ≤ M ∧ u ≤ M ∧ 1 / (2 * r0) ≤ M ∧
-      4 * r0 * ChartScales.Tg ≤ M ∧ PositiveRepresentatives.cellBound hi ≤ M ∧
-      2 / Real.sqrt lo ≤ M := by
-  refine ⟨max 1 (max M0 (max b (max u (max (1 / (2 * r0))
-    (max (4 * r0 * ChartScales.Tg) (max (PositiveRepresentatives.cellBound hi)
-      (2 / Real.sqrt lo))))))), ?_⟩
-  simp only [le_max_iff, le_refl, true_or, or_true, and_self]
-
 theorem active_order : NominalConeAssembly.activeLeft W < NominalConeAssembly.activeRight W := by
-  have he := Real.exp_lt_exp.mpr (LeadingStressWeights.edges_ordered W)
-  simpa only [LeadingStressWeights.leftEdge, LeadingStressWeights.rightEdge,
-    Real.exp_log (NominalConeAssembly.activeLeft_pos W),
-    Real.exp_log (LeadingStressWeights.activeRight_pos W)] using he
-
-theorem radius_lower_of_majorant {lo M : ℝ} (hlo : 0 < lo) (hM : 1 ≤ M)
-    (hbound : 2 / Real.sqrt lo ≤ M) : 1 / M ≤ Real.sqrt lo / 2 := by
-  have hM0 : 0 < M := zero_lt_one.trans_le hM
-  have hs : 0 < Real.sqrt lo := Real.sqrt_pos.mpr hlo
-  have hb := (div_le_iff₀ hs).mp hbound
-  apply (div_le_iff₀ hM0).mpr
-  linarith
+  simpa [LeadingStressWeights.leftEdge, LeadingStressWeights.rightEdge,
+    exp_log (NominalConeAssembly.activeLeft_pos W),
+    exp_log (LeadingStressWeights.activeRight_pos W)] using (exp_lt_exp.2 (LeadingStressWeights.edges_ordered W))
 
 /-- The smooth summed base, its positive mask representatives, and the
 actual strict cone supply every datum used by the phase theorem.  The
 last threshold is chosen only after `u`, the target margin, and `M`.
 The same threshold applies to every active label and to both signs. -/
 theorem exists_prepared (hcone : LeadingStressWeights.FullTrueCone v)
-    (upper : ℝ) (B : ℕ) (r0 : ℝ)
+    upper B r0
     (hbox : 2 * NominalConeAssembly.activeRight W ≤ FinalSlowBase.boxRadius W upper)
-    (N0 : ℕ) : Nonempty (Prepared H v upper B r0 N0) := by
-  obtain ⟨T, M0, u, eta, hM0, hu, heta, hTc, hTn, hTa, hparam, Nt, hNt⟩ :=
+    N0 : Nonempty (Prepared H v upper B r0 N0) := by
+  obtain ⟨T, M0, u, eta, hM0, hu, hO, hTc, hTn, hTa, hG, Nt, hNt⟩ :=
     AlignedProfileSpectralCone.modulated_representative_bounds v H hcone
   have hlo := NominalConeAssembly.activeLeft_pos W
   have hhi := (active_order (W := W)).le
   obtain ⟨Nr, hNr⟩ := PositiveRepresentatives.exists_positive_reference_charts
     F.data.h_pos F.data.h_lt_half hlo hhi
-  have ha := FinalSlowBase.scales_admissible_on H v upper B (half_pos hlo).le hbox
-  obtain ⟨Nb, hNb, hest, C, hC, hbase⟩ := BaseChartJets.exists_actual_positive_charts
-    F.data.h_pos F.data.h_lt_half hlo hhi (FinalSlowBase.coefficients_smooth H v) ha (max N0 Nr)
-  obtain ⟨M, hM, hM0M, hCM, huM, hLM, hslotM, hcellM, hradM⟩ :=
-    exists_majorant M0 C u r0 (NominalConeAssembly.activeLeft W) (NominalConeAssembly.activeRight W)
-  obtain ⟨N, hN, hlarge⟩ := BasePhaseGeometry.exists_large_band F.data.h M u 0
+  obtain ⟨Nb, hNb, hE, C, hC, hI⟩ := BaseChartJets.exists_actual_positive_charts
+    F.data.h_pos F.data.h_lt_half hlo hhi (FinalSlowBase.coefficients_smooth H v) (FinalSlowBase.scales_admissible_on H v upper B (half_pos hlo).le hbox) (max N0 Nr)
+  obtain ⟨M, hM, hL, hCM, huM, hLM, hH, hD, hK⟩ :=
+    (fun (M0 b u r0 lo hi : ℝ) ↦ show ∃ M, 1 ≤ M ∧ M0 ≤ M ∧ b ≤ M ∧ u ≤ M ∧ 1 / (2 * r0) ≤ M ∧
+        4 * r0 * ChartScales.Tg ≤ M ∧ PositiveRepresentatives.cellBound hi ≤ M ∧
+        2 / sqrt lo ≤ M by
+        refine ⟨max 1 (max M0 (max b (max u (max (1 / (2 * r0))
+          (max (4 * r0 * ChartScales.Tg) (max (PositiveRepresentatives.cellBound hi)
+            (2 / sqrt lo))))))), ?_⟩
+        simp [le_max_iff, le_refl, true_or, or_true, and_self]) M0 C u r0 (NominalConeAssembly.activeLeft W) (NominalConeAssembly.activeRight W)
+  obtain ⟨N, hN, hF⟩ := BasePhaseGeometry.exists_large_band F.data.h M u 0
     F.data.h_pos hM (max Nb Nt)
-  have hNbN : Nb ≤ N := (le_max_left _ _).trans hN
-  have hNtN : Nt ≤ N := (le_max_right _ _).trans hN
-  have hNrN : Nr ≤ N := (le_max_right _ _).trans (hNb.trans hNbN)
-  have hN0N : N0 ≤ N := (le_max_left _ _).trans (hNb.trans hNbN)
+  have hA : Nb ≤ N := (le_max_left _ _).trans hN
   have hc (L : Index W N) (p : Slow) (hp : p ∈ (domain W N).carrier L) :=
-    (hNr L.val (hNrN.trans L.property)).2.2.2.2 p (carrier_in_baseDomain W L hp)
+    (hNr L.val (((le_max_right _ _).trans (hNb.trans hA) : Nr ≤ N).trans L.property)).2.2.2.2 p (carrier_in_baseDomain W L hp)
   refine ⟨{
     N := N
-    threshold := hN0N
+    threshold := ((le_max_left _ _).trans (hNb.trans hA) : N0 ≤ N)
     M := M
     u := u
     eta := eta
     target := T
     one_le_M := hM
     u_pos := hu
-    eta_pos := heta
+    eta_pos := hO
     u_le := huM
     length_bound := hLM
-    slot_bound := hslotM
+    slot_bound := hH
     base := ?_
     frequency_jets := ?_
     axial_jets := ?_
     radius_pos := fun L p hp => (hc L p hp).1
     radius := ?_
-    parameters := fun L => (hparam L.val).mono hM0M
+    parameters := fun L => (hG L.val).mono hL
     cone := ?_
     target_continuous := hTc
     target_unit := hTn
     target_actual := hTa
     target_margin := ?_
-    large := fun n hn => (hlarge n hn).1 }⟩
+    large := fun n hn => (hF n hn).1 }⟩
   · intro L
-    exact BasePhaseGeometry.localBase_mono (hbase (earlierIndex hNbN L)) hCM
-  · exact polynomial_restrict_reindex hest.polynomial_fields.1 (earlierIndex hNbN)
-      (fun _ => rfl) (fun L => cellDomain_subset_larger L)
-  · exact polynomial_restrict_reindex hest.polynomial_fields.2 (earlierIndex hNbN)
-      (fun _ => rfl) (fun L => cellDomain_subset_larger L)
+    exact BasePhaseGeometry.localBase_mono (hI (earlierIndex hA L)) hCM
+  · exact polynomial_restrict_reindex hE.polynomial_fields.1 (earlierIndex hA)
+      (fun _ => rfl) (cellDomain_subset_larger ·)
+  · exact polynomial_restrict_reindex hE.polynomial_fields.2 (earlierIndex hA)
+      (fun _ => rfl) (cellDomain_subset_larger ·)
   · intro L p hp
     refine ⟨?_, ?_⟩
     · rw [abs_of_pos (hc L p hp).1]
-      exact (radius_lower_of_majorant hlo hM hradM).trans (hc L p hp).2.1
-    · simpa only [Real.norm_eq_abs] using
-        (norm_fst_le p).trans ((hc L p hp).2.2.1.trans hcellM)
+      exact ((fun {lo M : ℝ} (hlo : 0 < lo) (hM : 1 ≤ M)
+      (hB : 2 / sqrt lo ≤ M) ↦ show 1 / M ≤ sqrt lo / 2 by
+          have hb := (div_le_iff₀ (sqrt_pos.2 hlo : 0 < sqrt lo)).1 hB
+          apply (div_le_iff₀ (zero_lt_one.trans_le hM : 0 < M)).2
+          linarith) hlo hM hK).trans (hc L p hp).2.1
+    · simpa [norm_eq_abs] using
+        (norm_fst_le p).trans ((hc L p hp).2.2.1.trans hD)
   · intro L
     exact AlignedProfileSpectralCone.modulated_positive_reference_cone v H hcone
-      ⟨representative_in_reference W L, representative_positive W L⟩
-  · intro L p hp hcell
-    exact hNt L.val (hNtN.trans L.property) p hp (openCell_subset_box _ _ hcell)
+      ⟨(fun {N : ℕ} (L : Index W N) ↦ (PositiveRepresentatives.representative_mem _ L.val : representative W L ∈ referenceSet W)) L, (fun {N : ℕ} (L : Index W N) ↦ (PositiveRepresentatives.representative_time_pos _ L.val : 0 < (representative W L).2.2)) L⟩
+  · intro L p hp hJ
+    exact hNt L.val (((le_max_right _ _).trans hN : Nt ≤ N).trans L.property) p hp (openCell_subset_box _ _ hJ)
 
 /-- A selected, fully constructed datum.  The caller supplies no local
 base bound, eigenpair estimate, or phase comparison. -/
@@ -488,18 +466,18 @@ section Bindings
 variable {upper : ℝ} {B : ℕ} {r0 : ℝ} {N0 : ℕ}
   (a : Prepared H v upper B r0 N0) (hr0 : 0 < r0)
 
-theorem construction_frequency (c : Fin 2) (L : Index W a.N) :
+theorem construction_frequency c L :
     (construction H v a hr0 c).phase.F L = frequency H v upper B (BaseChartJets.cellBand L) := rfl
 
-theorem construction_axial (c : Fin 2) (L : Index W a.N) :
+theorem construction_axial c L :
     (construction H v a hr0 c).phase.G L = axial H v upper B (BaseChartJets.cellBand L) := rfl
 
-theorem construction_lambda (c : Fin 2) (L : Index W a.N) :
+theorem construction_lambda c L :
     (construction H v a hr0 c).lam L =
       PrimaryRepresentatives.lambda0 (leadingFrequency H v (representative W L))
         (shear H v (representative W L)) := rfl
 
-theorem construction_u (c : Fin 2) (L : Index W a.N) :
+theorem construction_u c L :
     (construction H v a hr0 c).u L = a.u := rfl
 
 /-- The actual integer angular mode is retained; zero-floor rounding is
@@ -507,15 +485,15 @@ not replaced by an unproved assertion that a real frequency is integral. -/
 noncomputable def angularMode (c : Fin 2) (L : Index W a.N) : ℤ :=
   (family H v a c).angularMode L
 
-theorem angularMode_ne_zero (c : Fin 2) (L : Index W a.N) :
+theorem angularMode_ne_zero c L :
     angularMode H v a c L ≠ 0 := (family H v a c).angularMode_ne_zero L
 
-theorem carrier_mul_phase_p (c : Fin 2) (L : Index W a.N) :
+theorem carrier_mul_phase_p c (L : Index W a.N) :
     (ChartScales.carrier F.data.h (BaseChartJets.cellBand L) : ℝ) *
         (construction H v a hr0 c).phase.p L = (angularMode H v a c L : ℝ) :=
   (family H v a c).carrier_mul_angular_frequency L
 
-theorem common_bounds (c d : Fin 2) :
+theorem common_bounds c d :
     (construction H v a hr0 c).r = (construction H v a hr0 d).r ∧
     (construction H v a hr0 c).b = (construction H v a hr0 d).b ∧
     (construction H v a hr0 c).M = (construction H v a hr0 d).M ∧
@@ -523,7 +501,7 @@ theorem common_bounds (c d : Fin 2) :
     (construction H v a hr0 c).E = (construction H v a hr0 d).E :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-theorem target_eq_normalized_stress {p : Slow} (hp : p ∈ referenceSet W)
+theorem target_eq_normalized_stress {p} (hp : p ∈ referenceSet W)
     (hT : 0 < p.2.2)
     (hX : (BaseChartJets.normalizedCoordinates F.data.h p).2.1 ∈
       Ioo (NominalConeAssembly.activeLeft W) (NominalConeAssembly.activeRight W)) :
@@ -531,8 +509,7 @@ theorem target_eq_normalized_stress {p : Slow} (hp : p ∈ referenceSet W)
       (ProfileSpectralCone.stressVector v.profiles F.data.h
         (BaseChartJets.normalizedCoordinates F.data.h p).2) := by
   have he := AlignedProfileSpectralCone.stableInner_eq_normalized W hT
-  have hs := a.target_actual p hp (by simpa only [he] using hX)
-  simpa only [he] using hs
+  simpa [he] using (a.target_actual p hp (by simpa [he] using hX))
 
 end Bindings
 
@@ -576,12 +553,12 @@ noncomputable def restrict {upper : ℝ} {B : ℕ} {r0 : ℝ} {N0 : ℕ}
   target_margin L := a.target_margin (earlierIndex hN L)
   large n hn := a.large n (hN.trans hn)
 
-@[simp] theorem restrict_N {upper : ℝ} {B : ℕ} {r0 : ℝ} {N0 : ℕ}
-    (a : Prepared H v upper B r0 N0) (N : ℕ) (hN : a.N ≤ N) :
+@[simp] theorem restrict_N {upper} {B} {r0} {N0}
+    (a : Prepared H v upper B r0 N0) N hN :
     (a.restrict N hN).N = N := rfl
 
-@[simp] theorem restrict_parameters {upper : ℝ} {B : ℕ} {r0 : ℝ} {N0 : ℕ}
-    (a : Prepared H v upper B r0 N0) (N : ℕ) (hN : a.N ≤ N) :
+@[simp] theorem restrict_parameters {upper} {B} {r0} {N0}
+    (a : Prepared H v upper B r0 N0) N hN :
     (a.restrict N hN).M = a.M ∧ (a.restrict N hN).u = a.u ∧
       (a.restrict N hN).eta = a.eta ∧ (a.restrict N hN).target = a.target :=
   ⟨rfl, rfl, rfl, rfl⟩

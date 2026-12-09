@@ -44,11 +44,15 @@ theorem pressureJet_angle (p : Domain → ℝ) (z : Domain) :
     (pressureJet p z).2 angleDirection=fderiv ℝ (fun y => p (z.1,y)) z.2 (0,1) := by
   simp [pressureJet, joinDerivative, angleDirection]
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem pressureJet_fieldSum (M : ℕ) (κ : ℝ) (p : ℕ → Domain → ℝ) (z : Domain)
     (hp : ∀ n ≤ M, DifferentiableAt ℝ (fun y => p n (z.1,y)) z.2) :
     pressureJet (fieldSum M κ p) z=evaluate M κ (fun n => pressureJet (p n) z) := by
   have hspace := HasFDerivAt.fun_sum (u := range (M+1))
-    (fun n hn => ((hp n (by have h := mem_range.mp hn; omega)).hasFDerivAt).const_smul (κ^n))
+    (fun n hn => ((hp n (by have h := mem_range.1 hn; omega)).hasFDerivAt).const_smul (κ^n))
   have hdx : fderiv ℝ (fun y => fieldSum M κ p (z.1,y)) z.2=
       ∑ n ∈ range (M+1), κ^n • fderiv ℝ (fun y => p n (z.1,y)) z.2 := hspace.fderiv
   apply Prod.ext

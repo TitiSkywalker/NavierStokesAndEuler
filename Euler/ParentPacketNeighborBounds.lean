@@ -35,7 +35,7 @@ local instance : NormedSpace ℝ (Space →L[ℝ] V) := inferInstance
 local instance instNormedAddCommGroupBoundedContinuousFunctionSpaceContinuousLinearMapRealId_ParentPacketNeighborBounds : NormedAddCommGroup (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
 local instance instNormedSpaceRealBoundedContinuousFunctionSpaceContinuousLinearMapId_ParentPacketNeighborBounds : NormedSpace ℝ (Space →ᵇ (Space →L[ℝ] V)) := inferInstance
 
-theorem derivative_norm_le_of_bound (A : SmoothCoefficientPath J V) (C : ℝ) (hC : 0 ≤ C)
+theorem derivative_norm_le_of_bound (A : SmoothCoefficientPath J V) C (hC : 0 ≤ C)
     (hb : ∀ t x, ‖iteratedFDeriv ℝ 1 (A.field t : Space → V) x‖ ≤ C) :
     ‖A.derivative.field‖ ≤ C := by
   apply (ContinuousMap.norm_le _ hC).2
@@ -44,7 +44,7 @@ theorem derivative_norm_le_of_bound (A : SmoothCoefficientPath J V) (C : ℝ) (h
   intro x
   change ‖A.derivativeField t x‖ ≤ C
   rw [A.derivativeField_eq]
-  simpa only [norm_iteratedFDeriv_one] using hb t x
+  simpa [norm_iteratedFDeriv_one] using hb t x
 
 end EulerMeanCoefficients.SmoothCoefficientPath
 
@@ -65,7 +65,7 @@ def firstDifferenceCost : ℝ := gradientAmplitude L.K*coefficientRadius L.K
 def normalDifferenceCost : ℝ := 9*(frameAmplitude L.K)^2*coefficientRadius L.K
 def strainDifferenceCost : ℝ := 27*(frameAmplitude L.K)^2*gradientAmplitude L.K*coefficientRadius L.K
 
-theorem scaled_first_majorant (A : ℝ) :
+theorem scaled_first_majorant A :
     A*majorant L.scaledRadius 0 1=(A*coefficientRadius L.K)*G.ell := by
   norm_num [majorant,scaledRadius]
   ring
@@ -73,7 +73,7 @@ theorem scaled_first_majorant (A : ℝ) :
 theorem source_normal_derivative_norm :
     ‖(G.transverseData m hm R S hS).normal.derivative.field‖ ≤ L.normalDifferenceCost*G.ell := by
   have h1 := coefficientRadius_nonneg L.K
-  have hell := G.ell_pos
+  have hA := G.ell_pos
   apply SmoothCoefficientPath.derivative_norm_le_of_bound _ _ (by unfold normalDifferenceCost; positivity)
   intro t x
   have h := normalCoefficient_derivative_bound m G.inverse.toSmoothCoefficientPath hm 1
@@ -85,7 +85,7 @@ theorem source_strain_derivative_norm :
     ‖(G.transverseData m hm R S hS).M.derivative.field‖ ≤ L.strainDifferenceCost*G.ell := by
   have h0 := gradientAmplitude_nonneg L.K
   have h1 := coefficientRadius_nonneg L.K
-  have hell := G.ell_pos
+  have hA := G.ell_pos
   apply SmoothCoefficientPath.derivative_norm_le_of_bound _ _ (by unfold strainDifferenceCost; positivity)
   intro t x
   have h := L.strain_scaled_bound 1 t x

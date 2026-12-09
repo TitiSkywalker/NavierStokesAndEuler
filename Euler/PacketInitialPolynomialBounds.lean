@@ -22,16 +22,6 @@ noncomputable section
 
 namespace EulerPacketUniformSource
 
-theorem initial_frequency_guard (X k : ℝ) (hX : 1 ≤ X)
-    (h : frequencyConstant*X^frequencyPower ≤ EulerPacketSourceFrequency.smallPower k) :
-    EulerPacketInitializedCost.uniformConstant*
-      (profileEnvelope X)^EulerPacketInitializedCost.uniformPower ≤
-        EulerPacketSourceFrequency.smallPower k := by
-  have hW := (profileEnvelope_bounds X hX).1
-  exact (EulerPacketInitializedOutputCost.envelope_components _ (zero_le_one.trans hW)).1.trans
-    ((EulerPacketInitializedOutputCost.envelope_bound _ hW).trans
-      ((frequency_bound X hX).trans h))
-
 end EulerPacketUniformSource
 
 namespace EulerPacketTerminalDatum
@@ -58,15 +48,22 @@ variable (M : EulerMeanPacketProvider.Data)
 
 include hδ1 hα L NB LM hX hW hprofile hk hfrequency
 
-theorem initialized_initial_polynomial_bounds (s : ℕ) :
+theorem initialized_initial_polynomial_bounds s :
     derivativeSum s (initializedInitialHigh M D τ hτ hτT B δ hδ ξ hs α (truncation k) k) ≤
       (M.ℓ⁻¹)^s*k^s*α*(sourceConstant s*X^sourcePower s) ∧
     derivativeSum s (initializedInitialMean M D τ hτ hτT B δ hδ ξ hs α (truncation k) k) ≤
       (M.ℓ⁻¹)^s/k^2*(sourceConstant s*X^sourcePower s) := by
   have h := initialized_uniform_initial_bounds M D hTime τ hτ hτT B δ hδ hδ1 ξ hs α hα
-    L NB LM (profileEnvelope X) hW hprofile k hk (initial_frequency_guard X k hX hfrequency) s
+    L NB LM (profileEnvelope X) hW hprofile k hk ((fun (X k : ℝ) (hX : 1 ≤ X)
+      (h : frequencyConstant*X^frequencyPower ≤ smallPower k) ↦ show EulerPacketInitializedCost.uniformConstant*
+        (profileEnvelope X)^EulerPacketInitializedCost.uniformPower ≤
+          smallPower k by
+        have hW := (profileEnvelope_bounds X hX).1
+        exact (EulerPacketInitializedOutputCost.envelope_components _ (zero_le_one.trans hW)).1.trans
+          ((EulerPacketInitializedOutputCost.envelope_bound _ hW).trans
+            ((frequency_bound X hX).trans h))) X k hX hfrequency) s
   have hc := source_bound s X hX
-  have hell : 0 ≤ M.ℓ⁻¹ := (inv_pos.mpr M.ℓ_pos).le
+  have hA : 0 ≤ M.ℓ⁻¹ := (inv_pos.2 M.ℓ_pos).le
   have hk0 : 0 ≤ k := by linarith only [hk]
   exact ⟨h.1.trans (mul_le_mul_of_nonneg_left hc (by positivity)),
     h.2.trans (mul_le_mul_of_nonneg_left hc (by positivity))⟩

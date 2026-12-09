@@ -30,15 +30,15 @@ def inverseRadius (R C C₁ : ℝ) : ℝ :=
 
 def radius (R C C₁ : ℝ) : ℝ := 16*(R+4*inverseRadius R C C₁+1)
 
-theorem amplitude_nonneg (C C₁ : ℝ) (hC₁ : 0 ≤ C₁) : 0 ≤ amplitude C C₁ := by
+theorem amplitude_nonneg C C₁ (hC₁ : 0 ≤ C₁) : 0 ≤ amplitude C C₁ := by
   unfold amplitude
   positivity
 
-theorem inverseRadius_nonneg (R C C₁ : ℝ) (hR : 0 ≤ R) : 0 ≤ inverseRadius R C C₁ := by
+theorem inverseRadius_nonneg R C C₁ (hR : 0 ≤ R) : 0 ≤ inverseRadius R C C₁ := by
   unfold inverseRadius
   positivity
 
-theorem radius_nonneg (R C C₁ : ℝ) (hR : 0 ≤ R) : 0 ≤ radius R C C₁ := by
+theorem radius_nonneg R C C₁ (hR : 0 ≤ R) : 0 ≤ radius R C C₁ := by
   have hi := inverseRadius_nonneg R C C₁ hR
   unfold radius
   positivity
@@ -53,11 +53,10 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 include hR hC hF in
 theorem inverse_guard :
     2*gramCost D.normalLower (amplitude C C₁) 1*(R+1) ≤ inverseRadius R C C₁ := by
-  have hzero : ∀ t x, ‖D.F.field t x‖ ≤ C := by
-    intro t x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
-      Nat.cast_one,pow_zero,mul_one,one_pow] using hF 0 t x
-  have hi := D.normalLower_inv_le_of_frame C hC hzero
+  have hi := D.normalLower_inv_le_of_frame C hC (show ∀ t x, ‖D.F.field t x‖ ≤ C by
+      intro t x
+      simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
+        Nat.cast_one,pow_zero,mul_one,one_pow] using hF 0 t x)
   calc
     _ = 2*(1+D.normalLower⁻¹*(3*(amplitude C C₁)^2+2))*(R+1) := by
       unfold gramCost

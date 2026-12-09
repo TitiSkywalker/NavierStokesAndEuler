@@ -82,20 +82,18 @@ theorem wordSum_bilinear_le (directions : ι → P) (B : E →L[ℝ] F →L[ℝ]
   | succ n ih =>
     have hp : ContDiff ℝ ∞ (fun y => B (f y) (g y)) := (B.contDiff.comp hf).clm_apply hg
     rw [wordSum_succ directions _ hp n x]
-    have ht (i : ι) :
-        wordSum directions (directional directions (fun y => B (f y) (g y)) i) n x ≤
+    apply (sum_le_sum (fun i _ => (fun (i : ι) ↦ show wordSum directions (directional directions (fun y => B (f y) (g y)) i) n x ≤
           ‖B‖ * (leibnizConvolution (fun k => wordSum directions f k x)
             (fun k => wordSum directions (directional directions g i) k x) n +
           leibnizConvolution (fun k => wordSum directions (directional directions f i) k x)
-            (fun k => wordSum directions g k x) n) := by
-      rw [directional_bilinear directions B f g hf hg i]
-      apply (wordSum_add_le directions _ _
-        ((B.contDiff.comp hf).clm_apply (directional_contDiff directions g hg i))
-        ((B.contDiff.comp (directional_contDiff directions f hf i)).clm_apply hg) n x).trans
-      exact (add_le_add (ih f (directional directions g i) hf (directional_contDiff directions g hg i))
-        (ih (directional directions f i) g (directional_contDiff directions f hf i) hg)).trans_eq
-          (mul_add _ _ _).symm
-    apply (sum_le_sum (fun i _ => ht i)).trans_eq
+            (fun k => wordSum directions g k x) n) by
+        rw [directional_bilinear directions B f g hf hg i]
+        apply (wordSum_add_le directions _ _
+          ((B.contDiff.comp hf).clm_apply (directional_contDiff directions g hg i))
+          ((B.contDiff.comp (directional_contDiff directions f hf i)).clm_apply hg) n x).trans
+        exact (add_le_add (ih f (directional directions g i) hf (directional_contDiff directions g hg i))
+          (ih (directional directions f i) g (directional_contDiff directions f hf i) hg)).trans_eq
+            (mul_add _ _ _).symm) i)).trans_eq
     rw [← mul_sum, sum_add_distrib, sum_convolution_right, sum_convolution_left]
     simp_rw [← wordSum_succ directions g hg, ← wordSum_succ directions f hf]
     rw [leibnizConvolution_succ]
@@ -107,14 +105,12 @@ theorem wordSum_clm_apply_le (directions : ι → P) (A : P → E →L[ℝ] F)
       leibnizConvolution (fun k => wordSum directions A k x)
         (fun k => wordSum directions f k x) n := by
   let B : (E →L[ℝ] F) →L[ℝ] E →L[ℝ] F := (ContinuousLinearMap.apply ℝ F).flip
-  have hB : ‖B‖ ≤ 1 := by
-    simp only [B, opNorm_flip, ContinuousLinearMap.apply]
-    apply opNorm_le_bound _ zero_le_one
-    intro z
-    simp only [coe_id', one_mul]
-    rfl
-  have h := wordSum_bilinear_le directions B A f hA hf n x
-  exact h.trans ((mul_le_mul_of_nonneg_right hB
+  exact (wordSum_bilinear_le directions B A f hA hf n x).trans ((mul_le_mul_of_nonneg_right (show ‖B‖ ≤ 1 by
+      simp only [B, opNorm_flip, ContinuousLinearMap.apply]
+      apply opNorm_le_bound _ zero_le_one
+      intro z
+      simp only [coe_id', one_mul]
+      rfl)
     (sum_nonneg (fun k _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _)
       (wordSum_nonneg directions A k x)) (wordSum_nonneg directions f (n-k) x)))).trans_eq (one_mul _))
 

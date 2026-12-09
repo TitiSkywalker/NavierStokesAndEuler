@@ -39,8 +39,8 @@ open scoped Topology ENNReal
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- Genuine L² differentiation of a pointwise product, with one Sobolev derivative on its coefficient. -/
-theorem scalarProduct_hasDerivAt (L : Vector3 →L[ℝ] ℝ) (i : Fin 4)
-    (u : SobolevSpace period 4) (v v' : LiftL2 period)
+theorem scalarProduct_hasDerivAt L i
+    (u : SobolevSpace period 4) v v'
     (hv : HasDerivAt (fun t => translation period (translationPath period (standardDirection i) t) v) v' 0) :
     HasDerivAt (fun t => translation period (translationPath period (standardDirection i) t)
       (scalarProduct period (le_refl 3) L (truncateOperator period 3 u) v))
@@ -49,7 +49,7 @@ theorem scalarProduct_hasDerivAt (L : Vector3 →L[ℝ] ℝ) (i : Fin 4)
   let B := scalarProductBilinear period (le_refl 3) L
   have hU := sobolevTranslation_hasDerivAt period i u
   have h := B.hasDerivAt_of_bilinear (fun _ => hU) (fun _ => hv)
-  have hzero : sobolevTranslation period 3 (translationPath period (standardDirection i) 0)
+  have hA : sobolevTranslation period 3 (translationPath period (standardDirection i) 0)
       (truncateOperator period 3 u) = truncateOperator period 3 u := by
     apply value_injective period
     change translation period (translationPath period (standardDirection i) 0) (value period u) = value period u
@@ -64,7 +64,7 @@ theorem scalarProduct_hasDerivAt (L : Vector3 →L[ℝ] ℝ) (i : Fin 4)
       (truncateOperator period 3 u)) (translation period (translationPath period (standardDirection i) t) v))
       (B (sobolevTranslation period 3 (translationPath period (standardDirection i) 0) (truncateOperator period 3 u)) v' +
         B (derivativeOperator period 3 i u) (translation period (translationPath period (standardDirection i) 0) v)) 0 at h
-  rw [he, hzero, translationPath_zero, translation_zero] at h
+  rw [he, hA, translationPath_zero, translation_zero] at h
   exact h
 
 /-- Pointwise multiplication with q+3 coefficient derivatives produces a genuine q-jet. -/
@@ -107,8 +107,8 @@ def productHighLow (L : Vector3 →L[ℝ] ℝ) {q : ℕ}
     (u : SobolevSpace period (q+3)) (v : SobolevSpace period q) : SobolevSpace period q :=
   ofJet period (productJet period L u (toJet period v))
 
-@[simp] theorem productHighLow_value (L : Vector3 →L[ℝ] ℝ) {q : ℕ}
-    (u : SobolevSpace period (q+3)) (v : SobolevSpace period q) :
+@[simp] theorem productHighLow_value L {q}
+    u v :
     value period (productHighLow period L u v) =
       scalarProduct period (le_refl 3) L (restrictOperator period (by omega : 3 ≤ q+3) u) (value period v) :=
   value_ofJet period _

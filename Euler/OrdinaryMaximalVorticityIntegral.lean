@@ -37,7 +37,6 @@ def maximalVorticityDensity (r : ℝ) : ℝ := by
   exact if hr : r ∈ Ico (0 : ℝ) L.duration then L.maximalVorticityNorm ⟨r,hr⟩ else 0
 
 theorem maximalVorticityDensity_nonneg (r : ℝ) : 0 ≤ L.maximalVorticityDensity r := by
-  classical
   unfold maximalVorticityDensity
   split
   · exact L.maximalVorticityNorm_nonneg _
@@ -45,23 +44,18 @@ theorem maximalVorticityDensity_nonneg (r : ℝ) : 0 ≤ L.maximalVorticityDensi
 
 theorem maximalVorticityDensity_eq (t : L.Time) :
     L.maximalVorticityDensity t=L.maximalVorticityNorm t := by
-  classical
   simp only [maximalVorticityDensity,dite_eq_left t.property]
 
 theorem maximalVorticityDensity_eq_evolution (S : ℝ) (hS : 0 < S) (hSL : S < L.duration)
     (t : Icc (0 : ℝ) S) :
     L.maximalVorticityDensity t=(L.evolution S hS hSL).vorticityNormPath t := by
-  classical
-  have ht : (t : ℝ) ∈ Ico (0 : ℝ) L.duration := ⟨t.property.1,t.property.2.trans_lt hSL⟩
-  rw [maximalVorticityDensity,dite_eq_left ht]
+  rw [maximalVorticityDensity,dite_eq_left (⟨t.property.1,t.property.2.trans_lt hSL⟩)]
   exact L.maximalVorticityNorm_eq_evolution S hS hSL t
 
 theorem maximalVorticityDensity_continuousOn (S : ℝ) (hS : 0 < S) (hSL : S < L.duration) :
     ContinuousOn L.maximalVorticityDensity (Icc (0 : ℝ) S) := by
-  have hc : Continuous (fun r : ℝ =>
-      (L.evolution S hS hSL).vorticityNormPath (projIcc 0 S hS.le r)) :=
-    (L.evolution S hS hSL).vorticityNormPath.continuous.comp continuous_projIcc
-  apply hc.continuousOn.congr
+  apply ((L.evolution S hS hSL).vorticityNormPath.continuous.comp continuous_projIcc : Continuous (fun r : ℝ =>
+      (L.evolution S hS hSL).vorticityNormPath (projIcc 0 S hS.le r))).continuousOn.congr
   intro r hr
   change L.maximalVorticityDensity r=
     (L.evolution S hS hSL).vorticityNormPath (projIcc 0 S hS.le r)

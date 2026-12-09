@@ -29,7 +29,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- A continuous compact-time operator path acts on every actual square-integrable time field. -/
-theorem timeApply_memLp (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
+theorem timeApply_memLp T hT (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
     (u : TimeLp T E) : MemLp (fun t => extendPath T hT A t (u t)) 2 (timeMeasure T) := by
   apply (Lp.memLp u).of_le_mul (c := ‖A‖)
   · exact (continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable
@@ -44,7 +44,7 @@ def timeApply (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
   (timeApply_memLp T hT A u).toLp (fun t => extendPath T hT A t (u t))
 
 /-- The actual Bochner action has its literal pointwise representative almost everywhere. -/
-theorem timeApply_ae (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
+theorem timeApply_ae T hT A
     (u : TimeLp T E) :
     (timeApply T hT A u : ℝ → F) =ᵐ[timeMeasure T] fun t => extendPath T hT A t (u t) :=
   (timeApply_memLp T hT A u).coeFn_toLp
@@ -68,8 +68,8 @@ def timeApplyLinear (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ]
     rw [h1, h4, h2, h3, map_smul]
 
 /-- The actual time multiplier has the uniform operator-path norm bound. -/
-theorem timeApply_bound (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
-    (u : TimeLp T E) : ‖timeApply T hT A u‖ ≤ ‖A‖*‖u‖ := by
+theorem timeApply_bound T hT (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
+    u : ‖timeApply T hT A u‖ ≤ ‖A‖*‖u‖ := by
   apply Lp.norm_le_mul_norm_of_ae_le_mul
   filter_upwards [timeApply_ae T hT A u] with t ht
   rw [ht]
@@ -82,14 +82,14 @@ def timeMultiplier (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] 
   (timeApplyLinear T hT A).mkContinuous ‖A‖ (timeApply_bound T hT A)
 
 /-- The continuous linear time multiplier agrees with literal pointwise application. -/
-theorem timeMultiplier_ae (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
-    (u : TimeLp T E) :
+theorem timeMultiplier_ae T hT (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
+    u :
     (timeMultiplier T hT A u : ℝ → F) =ᵐ[timeMeasure T] fun t => extendPath T hT A t (u t) :=
   timeApply_ae T hT A u
 
 /-- A continuous path is carried to its actual pointwise operator path by the Bochner multiplier. -/
-theorem timeMultiplier_pathLp (T : ℝ) (hT : 0 ≤ T) (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
-    (u : C(Icc (0 : ℝ) T, E)) :
+theorem timeMultiplier_pathLp T hT (A : C(Icc (0 : ℝ) T, E →L[ℝ] F))
+    u :
     timeMultiplier T hT A (pathLp T hT u) =
       pathLp T hT (⟨fun t => A t (u t), A.continuous.clm_apply u.continuous⟩ : C(Icc (0 : ℝ) T, F)) := by
   apply Lp.ext

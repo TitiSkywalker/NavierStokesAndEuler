@@ -19,6 +19,7 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 public import Mathlib.MeasureTheory.Integral.Prod
+open ENNReal
 
 @[expose] public section
 
@@ -43,15 +44,8 @@ open scoped ENNReal
 
 open ProblemStatement Comparison
 
-theorem measurePreserving_reflect_translate (x : Space) :
-    MeasurePreserving (fun y : Space => x - y) volume volume := by
-  have hneg : MeasurePreserving (fun y : Space => -y) volume volume :=
-    (LinearIsometryEquiv.neg ℝ : Space ≃ₗᵢ[ℝ] Space).measurePreserving
-  simpa only [Function.comp_def, sub_eq_add_neg] using
-    (measurePreserving_add_left volume x).comp hneg
-
 instance fourThirds_four_holder :
-    ENNReal.HolderTriple (4 / 3 : ℝ≥0∞) 4 1 where
+    HolderTriple (4 / 3 : ℝ≥0∞) 4 1 where
   inv_add_inv_eq_inv := by
     rw [ENNReal.inv_div (Or.inl (by norm_num)) (Or.inl (by norm_num))]
     rw [← one_div (4 : ℝ≥0∞)]
@@ -69,11 +63,11 @@ theorem lpNorm_one_eq_integral_norm {f : Space → E}
     integral_norm_eq_lintegral_enorm hf]
 
 /-- Nonnegative constant factors pass through the real comparison norm. -/
-theorem lpNorm_const_smul_of_nonneg {f : Space → E} {p : ℝ≥0∞}
-    {D : ℝ} (hD : 0 ≤ D) :
-    comparisonLpNorm p (fun x => D • f x) = D * comparisonLpNorm p f := by
+theorem lpNorm_const_smul_of_nonneg {f : Space → E} {p}
+    {D} (hD : 0 ≤ D) :
+    comparisonLpNorm p (D • f ·) = D * comparisonLpNorm p f := by
   change (eLpNorm (D • f) p volume).toReal = D * (eLpNorm f p volume).toReal
-  rw [eLpNorm_const_smul, ENNReal.toReal_mul]
+  rw [eLpNorm_const_smul, toReal_mul]
   simp [Real.norm_eq_abs, abs_of_nonneg hD]
 
 /-- Hölder provides both integrability and the estimate for vector-valued data. -/
@@ -82,76 +76,75 @@ theorem integrable_smul_and_integral_norm_le
     (hr : MemLp r 4 volume) :
     Integrable (fun y => k y • r y) volume ∧
       (∫ y, ‖k y • r y‖) ≤ comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by
-  have hbound : eLpNorm (fun y => k y • r y) 1 volume ≤
+  have hA : eLpNorm (fun y => k y • r y) 1 volume ≤
       eLpNorm k (4 / 3) volume * eLpNorm r 4 volume :=
     eLpNorm_smul_le_mul_eLpNorm (𝕜 := ℝ) (p := 4 / 3) (q := 4) (r := 1)
       hr.aestronglyMeasurable hk.aestronglyMeasurable
-  have hmul : MemLp (fun y => k y • r y) 1 volume :=
+  have hB : MemLp (fun y => k y • r y) 1 volume :=
     ⟨hk.aestronglyMeasurable.smul hr.aestronglyMeasurable,
-      hbound.trans_lt (ENNReal.mul_lt_top hk.eLpNorm_lt_top hr.eLpNorm_lt_top)⟩
-  refine ⟨memLp_one_iff_integrable.mp hmul, ?_⟩
-  rw [← lpNorm_one_eq_integral_norm hmul.aestronglyMeasurable]
-  simpa only [comparisonLpNorm, ENNReal.toReal_mul] using
-    ENNReal.toReal_mono (ENNReal.mul_ne_top hk.eLpNorm_ne_top hr.eLpNorm_ne_top) hbound
-
-/-- A single measurable section can be dominated almost everywhere; no
-jointly measurable extension of that section is required. -/
-theorem dominated_section_memLp_and_lpNorm_le
-    {m k : Space → ℝ} (x : Space) (hm : AEStronglyMeasurable m volume)
-    (hk : MemLp k (4 / 3) volume)
-    (hbound : ∀ᵐ y ∂volume, ‖m y‖ ≤ k (x - y)) :
-    MemLp m (4 / 3) volume ∧ comparisonLpNorm (4 / 3) m ≤ comparisonLpNorm (4 / 3) k := by
-  have hbound' : eLpNorm m (4 / 3) volume ≤ eLpNorm k (4 / 3) volume := by
-    calc
-      eLpNorm m (4 / 3) volume ≤
-          eLpNorm (fun y => k (x - y)) (4 / 3) volume :=
-        eLpNorm_mono_ae_real hbound
-      _ = eLpNorm k (4 / 3) volume :=
-        eLpNorm_comp_measurePreserving hk.aestronglyMeasurable
-          (measurePreserving_reflect_translate x)
-  exact ⟨⟨hm, hbound'.trans_lt hk.eLpNorm_lt_top⟩,
-    ENNReal.toReal_mono hk.eLpNorm_ne_top hbound'⟩
+      hA.trans_lt (mul_lt_top hk.eLpNorm_lt_top hr.eLpNorm_lt_top)⟩
+  refine ⟨memLp_one_iff_integrable.1 hB, ?_⟩
+  rw [← lpNorm_one_eq_integral_norm hB.aestronglyMeasurable]
+  simpa [comparisonLpNorm, toReal_mul] using
+    toReal_mono (mul_ne_top hk.eLpNorm_ne_top hr.eLpNorm_ne_top) hA
 
 /-- Hölder for one section dominated by a translated `L^(4/3)` majorant. -/
 theorem dominated_section_integrable_and_integral_norm_le
-    {m k : Space → ℝ} {r : Space → E} (x : Space)
+    {m k : Space → ℝ} {r : Space → E} x
     (hm : AEStronglyMeasurable m volume)
     (hk : MemLp k (4 / 3) volume) (hr : MemLp r 4 volume)
     (hbound : ∀ᵐ y ∂volume, ‖m y‖ ≤ k (x - y)) :
     Integrable (fun y => m y • r y) volume ∧
       (∫ y, ‖m y • r y‖) ≤ comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by
-  obtain ⟨hmLp, hnorm⟩ := dominated_section_memLp_and_lpNorm_le x hm hk hbound
-  obtain ⟨hint, hmul⟩ := integrable_smul_and_integral_norm_le hmLp hr
-  exact ⟨hint, hmul.trans (mul_le_mul_of_nonneg_right hnorm ENNReal.toReal_nonneg)⟩
+  obtain ⟨hD, hB⟩ : MemLp m (4 / 3) volume ∧ comparisonLpNorm (4 / 3) m ≤ comparisonLpNorm (4 / 3) k := by
+    have hA : eLpNorm m (4 / 3) volume ≤ eLpNorm k (4 / 3) volume := by
+      calc
+        eLpNorm m (4 / 3) volume ≤
+            eLpNorm (fun y => k (x - y)) (4 / 3) volume :=
+          eLpNorm_mono_ae_real hbound
+        _ = eLpNorm k (4 / 3) volume :=
+          eLpNorm_comp_measurePreserving hk.aestronglyMeasurable
+            ((show MeasurePreserving (fun y => x - y) volume volume by
+                have hF : MeasurePreserving (fun y : Space => -y) volume volume :=
+                  (LinearIsometryEquiv.neg ℝ : Space ≃ₗᵢ[ℝ] Space).measurePreserving
+                simpa [Function.comp_def, sub_eq_add_neg] using
+                  (measurePreserving_add_left volume x).comp hF))
+    exact ⟨⟨hm, hA.trans_lt hk.eLpNorm_lt_top⟩,
+      toReal_mono hk.eLpNorm_ne_top hA⟩
+  obtain ⟨hC, hE⟩ := integrable_smul_and_integral_norm_le hD hr
+  exact ⟨hC, hE.trans (mul_le_mul_of_nonneg_right hB toReal_nonneg)⟩
 
 /-- The single-section estimate with an explicit nonnegative constant. -/
 theorem dominated_section_integrable_and_integral_norm_le_scaled
-    {m k : Space → ℝ} {r : Space → E} {D : ℝ} (x : Space)
+    {m k : Space → ℝ} {r : Space → E} {D} x
     (hm : AEStronglyMeasurable m volume)
     (hk : MemLp k (4 / 3) volume) (hr : MemLp r 4 volume)
     (hD : 0 ≤ D) (hbound : ∀ᵐ y ∂volume, ‖m y‖ ≤ D * k (x - y)) :
     Integrable (fun y => m y • r y) volume ∧
       (∫ y, ‖m y • r y‖) ≤ D * comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by
-  obtain ⟨hint, hnorm⟩ := dominated_section_integrable_and_integral_norm_le
+  obtain ⟨hC, hB⟩ := dominated_section_integrable_and_integral_norm_le
     x hm (hk.const_mul D) hr hbound
-  refine ⟨hint, ?_⟩
-  have hscale : comparisonLpNorm (4 / 3) (fun y => D * k y) = D * comparisonLpNorm (4 / 3) k :=
+  refine ⟨hC, ?_⟩
+  have hA : comparisonLpNorm (4 / 3) (D * k ·) = D * comparisonLpNorm (4 / 3) k :=
     lpNorm_const_smul_of_nonneg hD
-  rwa [hscale] at hnorm
+  rwa [hA] at hB
 
 /-- Each paired section is genuinely Bochner integrable, with a bound
 independent of the outer variable. -/
 theorem section_integrable_and_integral_norm_le
-    {K : Space → Space → ℝ} {k : Space → ℝ} {r : Space → E}
+    {K : Space → Space → ℝ} {k} {r : Space → E}
     (hK : Measurable (Function.uncurry K))
     (hk : MemLp k (4 / 3) volume) (hr : MemLp r 4 volume)
-    (hbound : ∀ x y, ‖K x y‖ ≤ k (x - y)) (x : Space) :
+    (hbound : ∀ x y, ‖K x y‖ ≤ k (x - y)) x :
     Integrable (fun y => K x y • r y) volume ∧
-      (∫ y, ‖K x y • r y‖) ≤ comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by
-  exact dominated_section_integrable_and_integral_norm_le x
+      (∫ y, ‖K x y • r y‖) ≤ comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := dominated_section_integrable_and_integral_norm_le x
     (hK.comp measurable_prodMk_left).aestronglyMeasurable hk hr
     (Filter.Eventually.of_forall (hbound x))
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Pairing with an `L¹` function proves integrability on the whole product
 space, not just existence of the iterated Bochner integral. -/
 theorem integrable_paired_kernel
@@ -159,24 +152,24 @@ theorem integrable_paired_kernel
     (hK : Measurable (Function.uncurry K))
     (hk : MemLp k (4 / 3) volume) (hr : MemLp r 4 volume)
     (hg : Integrable g volume) (hbound : ∀ x y, ‖K x y‖ ≤ k (x - y)) :
-    Integrable (fun z : Space × Space => g z.1 • (K z.1 z.2 • r z.2))
+    Integrable (fun z => g z.1 • (K z.1 z.2 • r z.2))
       ((volume : Measure Space).prod volume) := by
-  have hmeas : AEStronglyMeasurable
-      (fun z : Space × Space => g z.1 • (K z.1 z.2 • r z.2))
+  have hA : AEStronglyMeasurable
+      (fun z => g z.1 • (K z.1 z.2 • r z.2))
       ((volume : Measure Space).prod volume) :=
     hg.aestronglyMeasurable.comp_fst.smul
       (hK.aestronglyMeasurable.smul hr.aestronglyMeasurable.comp_snd)
-  apply (integrable_prod_iff hmeas).mpr
+  apply (integrable_prod_iff hA).2
   constructor
   · refine Filter.Eventually.of_forall fun x => ?_
-    exact memLp_one_iff_integrable.mp
-      ((memLp_one_iff_integrable.mpr
+    exact memLp_one_iff_integrable.1
+      ((memLp_one_iff_integrable.2
         (section_integrable_and_integral_norm_le hK hk hr hbound x).1).const_smul (g x))
   · refine (hg.norm.mul_const (comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r)).mono'
-      hmeas.norm.integral_prod_right' ?_
+      hA.norm.integral_prod_right' ?_
     refine Filter.Eventually.of_forall fun x => ?_
     rw [Real.norm_of_nonneg (integral_nonneg fun y => norm_nonneg _)]
-    simpa only [norm_smul, integral_const_mul] using
+    simpa [norm_smul, integral_const_mul] using
       mul_le_mul_of_nonneg_left
         (section_integrable_and_integral_norm_le hK hk hr hbound x).2 (norm_nonneg (g x))
 
@@ -187,7 +180,7 @@ theorem integrable_pairing
     (hk : MemLp k (4 / 3) volume) (hr : MemLp r 4 volume)
     (hg : Integrable g volume) (hbound : ∀ x y, ‖K x y‖ ≤ k (x - y)) :
     Integrable (fun x => g x • ∫ y, K x y • r y) volume := by
-  simpa only [integral_smul] using
+  simpa [integral_smul] using
     (integrable_paired_kernel hK hk hr hg hbound).integral_prod_left
 
 /-- The paired kernel estimate for vector-valued data. In particular this
@@ -199,14 +192,13 @@ theorem norm_paired_kernel_le
     (hg : Integrable g volume) (hbound : ∀ x y, ‖K x y‖ ≤ k (x - y)) :
     ‖∫ x, g x • ∫ y, K x y • r y‖ ≤
       comparisonLpNorm 1 g * comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by
-  have houter := integrable_pairing hK hk hr hg hbound
   calc
     ‖∫ x, g x • ∫ y, K x y • r y‖ ≤ ∫ x, ‖g x • ∫ y, K x y • r y‖ :=
       norm_integral_le_integral_norm _
     _ ≤ ∫ x, ‖g x‖ * (comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r) := by
-      apply integral_mono_ae houter.norm (hg.norm.mul_const _)
+      apply integral_mono_ae (integrable_pairing hK hk hr hg hbound).norm (hg.norm.mul_const _)
       refine Filter.Eventually.of_forall fun x => ?_
-      dsimp only
+      dsimp
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_left
         ((norm_integral_le_integral_norm _).trans
@@ -218,19 +210,19 @@ theorem norm_paired_kernel_le
 
 /-- Explicit constants in the kernel bound pass through the pairing bound. -/
 theorem norm_paired_kernel_le_scaled
-    {K : Space → Space → ℝ} {k g : Space → ℝ} {r : Space → E} {D : ℝ}
+    {K : Space → Space → ℝ} {k g : Space → ℝ} {r : Space → E} {D}
     (hK : Measurable (Function.uncurry K))
     (hk : MemLp k (4 / 3) volume) (hr : MemLp r 4 volume)
     (hg : Integrable g volume) (hD : 0 ≤ D)
     (hbound : ∀ x y, ‖K x y‖ ≤ D * k (x - y)) :
     ‖∫ x, g x • ∫ y, K x y • r y‖ ≤
       D * comparisonLpNorm 1 g * comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by
-  have hscale : comparisonLpNorm (4 / 3) (fun y => D * k y) = D * comparisonLpNorm (4 / 3) k :=
+  have hA : comparisonLpNorm (4 / 3) (D * k ·) = D * comparisonLpNorm (4 / 3) k :=
     lpNorm_const_smul_of_nonneg hD
   calc
     ‖∫ x, g x • ∫ y, K x y • r y‖ ≤
-        comparisonLpNorm 1 g * comparisonLpNorm (4 / 3) (fun y => D * k y) * comparisonLpNorm 4 r :=
+        comparisonLpNorm 1 g * comparisonLpNorm (4 / 3) (D * k ·) * comparisonLpNorm 4 r :=
       norm_paired_kernel_le hK (hk.const_mul D) hr hg hbound
-    _ = D * comparisonLpNorm 1 g * comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by rw [hscale]; ring
+    _ = D * comparisonLpNorm 1 g * comparisonLpNorm (4 / 3) k * comparisonLpNorm 4 r := by rw [hA]; ring
 
 end NavierStokesR3.PairedKernelBound

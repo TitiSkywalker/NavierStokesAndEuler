@@ -143,12 +143,11 @@ def parameterDerivative (F : X × ℝ → E) (p : X × ℝ) : X →L[ℝ] E :=
 
 omit [ProperSpace X] [CompleteSpace E] in
 theorem parameterDerivative_contDiff (F : X × ℝ → E) (hF : ContDiff ℝ ∞ F) :
-    ContDiff ℝ ∞ (parameterDerivative F) :=
-  (contDiff_infty_iff_fderiv.mp hF).2.clm_comp contDiff_const
+    ContDiff ℝ ∞ (parameterDerivative F) := (contDiff_infty_iff_fderiv.1 hF).2.clm_comp contDiff_const
 
 omit [CompleteSpace E] in
-theorem integral_hasFDerivAt (a b : ℝ) (hab : a ≤ b) (F : X × ℝ → E)
-    (hF : ContDiff ℝ ∞ F) (x : X) :
+theorem integral_hasFDerivAt a b (hab : a ≤ b) (F : X × ℝ → E)
+    (hF : ContDiff ℝ ∞ F) x :
     HasFDerivAt (fun y => ∫ t in a..b, F (y,t))
       (∫ t in a..b, parameterDerivative F (x,t)) x := by
   have hd : Continuous (parameterDerivative F) := (parameterDerivative_contDiff F hF).continuous
@@ -158,38 +157,33 @@ theorem integral_hasFDerivAt (a b : ℝ) (hab : a ≤ b) (F : X × ℝ → E)
     (s := ball x 1) (F' := fun y t => parameterDerivative F (y,t))
     (bound := fun _ => C) (ball_mem_nhds x (by norm_num))
   · exact Eventually.of_forall fun y =>
-      (hF.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+          (hF.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
   · exact (hF.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable a b
-  · exact (hd.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  · apply (hd.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem (measurableSet_uIoc : MeasurableSet (Ι a b))] with t ht
     intro y hy
     rw [uIoc_of_le hab] at ht
     exact hC (y,t) ⟨ball_subset_closedBall hy, ht.1.le, ht.2⟩
   · exact intervalIntegrable_const
-  · exact Eventually.of_forall fun t y _ => by
-      have hin : HasFDerivAt (fun v : X => (v,t)) (ContinuousLinearMap.inl ℝ X ℝ) y :=
-        (hasFDerivAt_id (𝕜 := ℝ) y).prodMk (hasFDerivAt_const (𝕜 := ℝ) t y)
-      exact ((hF.differentiable (by simp)) (y,t)).hasFDerivAt.comp y hin
+  · exact Eventually.of_forall fun t y _ => (((hF.differentiable (by simp)) (y,t)).hasFDerivAt.comp y ((hasFDerivAt_id (𝕜 := ℝ) y).prodMk (hasFDerivAt_const (𝕜 := ℝ) t y) : HasFDerivAt (fun v : X => (v,t)) (ContinuousLinearMap.inl ℝ X ℝ) y))
 
-theorem integral_contDiff_finite (n : ℕ) (a b : ℝ) (hab : a ≤ b)
+theorem integral_contDiff_finite (n : ℕ) a b (hab : a ≤ b)
     (F : X × ℝ → E) (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ n (fun y => ∫ t in a..b, F (y,t)) := by
   induction n generalizing E with
   | zero =>
       change ContDiff ℝ 0 _
       rw [contDiff_zero]
-      have hi := continuous_parametric_integral_of_continuous
-        (μ := volume) (f := fun y t => F (y,t)) hF.continuous
-        (isCompact_Icc : IsCompact (Icc a b))
-      simpa only [intervalIntegral.integral_of_le hab, integral_Icc_eq_integral_Ioc] using hi
+      simpa [intervalIntegral.integral_of_le hab, integral_Icc_eq_integral_Ioc] using (continuous_parametric_integral_of_continuous
+          (μ := volume) (f := fun y t => F (y,t)) hF.continuous
+          (isCompact_Icc : IsCompact (Icc a b)))
   | succ n ih =>
-      apply contDiff_succ_iff_hasFDerivAt.mpr
+      apply contDiff_succ_iff_hasFDerivAt.2
       refine ⟨fun y => ∫ t in a..b, parameterDerivative F (y,t), ?_, ?_⟩
-      · exact ih (parameterDerivative F) (parameterDerivative_contDiff F hF)
+      · simp_all [parameterDerivative_contDiff]
       · exact integral_hasFDerivAt a b hab F hF
 
-theorem integral_contDiff (a b : ℝ) (hab : a ≤ b) (F : X × ℝ → E)
-    (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (fun y => ∫ t in a..b, F (y,t)) :=
-  contDiff_infty.mpr fun n => integral_contDiff_finite n a b hab F hF
+theorem integral_contDiff a b (hab : a ≤ b) (F : X × ℝ → E)
+    (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (fun y => ∫ t in a..b, F (y,t)) := by grind [contDiff_infty, integral_contDiff_finite]
 
 end EulerCompactParameterIntegral

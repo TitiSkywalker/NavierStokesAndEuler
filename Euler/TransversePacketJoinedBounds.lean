@@ -40,23 +40,23 @@ variable {P : ℝ} [Fact (0 < P)]
 include hdir hA hforce
 
 /-- The genuine joined velocity divided by its actual piecewise profile. -/
-theorem velocity_bound (n : ℕ) :
+theorem velocity_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (velocityPath τ hτ hτT B G))) n 0 ≤
         (L.velocityCost*A)*majorant L.R (d+3) n :=
   amplitude_bound (fun {r} H => velocityPath τ hτ hτT B (H : Forcing P D r))
-    (fun H => velocityPath_orbit τ hτ hτT B H)
+    (velocityPath_orbit τ hτ hτT B ·)
     (fun H J a he => velocityPath_eq_smul τ hτ hτT B H J a he)
     L.fullProfile L.fullProfile_pos directions q L.R L.velocityCost d (d+3)
     (fun H he => L.velocity_unit_bound H directions hdir d he) G A hA hforce n
 
 /-- The genuine time derivative divided by the same profile, with no g derivative. -/
-theorem derivative_bound (n : ℕ) :
+theorem derivative_bound n :
     block directions q (fun a => pathTranslate P a
       (normalize L.fullProfile L.fullProfile_pos (derivativePath τ hτ hτT B G))) n 0 ≤
         (L.derivativeCost*A)*majorant L.R (d+3) n :=
   amplitude_bound (fun {r} H => derivativePath τ hτ hτT B (H : Forcing P D r))
-    (fun H => derivativePath_orbit τ hτ hτT B H)
+    (derivativePath_orbit τ hτ hτT B ·)
     (fun H J a he => derivativePath_eq_smul τ hτ hτT B H J a he)
     L.fullProfile L.fullProfile_pos directions q L.R L.derivativeCost d (d+3)
     (fun H he => L.derivative_unit_bound H directions hdir d he) G A hA hforce n

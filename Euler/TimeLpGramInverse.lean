@@ -72,17 +72,6 @@ def gramSolver (T : ℝ) (hT : 0 ≤ T)
     (hQ : ∀ t v, c*‖v‖^2 ≤ ‖Q t v‖^2) : TimeLp T U →L[ℝ] TimeLp T U :=
   coerciveInverse (gramOperator T hT Q) c hc (gramOperator_coercive T hT Q c hQ)
 
-/-- The Gram operator is pointwise `Q*Q`, with genuine Bochner representatives. -/
-theorem gramOperator_ae (T : ℝ) (hT : 0 ≤ T)
-    (Q : C(Icc (0 : ℝ) T, U →L[ℝ] E)) (u : TimeLp T U) :
-    ∀ᵐ t ∂timeMeasure T, gramOperator T hT Q u t =
-      (Q (projIcc 0 T hT t)).adjoint (Q (projIcc 0 T hT t) (u t)) := by
-  simp only [gramOperator, comp_apply, timeMultiplier_adjoint]
-  filter_upwards [timeMultiplier_ae T hT (adjointPath T Q) (timeMultiplier T hT Q u),
-    timeMultiplier_ae T hT Q u] with t hA hQ
-  rw [hA, hQ]
-  rfl
-
 /-- The actual coercive inverse equals the pointwise inverse used in the strong equation. -/
 theorem gramSolver_eq_multiplier (T : ℝ) (hT : 0 ≤ T)
     (Q : C(Icc (0 : ℝ) T, U →L[ℝ] E)) (c : ℝ) (hc : 0 < c)
@@ -90,15 +79,20 @@ theorem gramSolver_eq_multiplier (T : ℝ) (hT : 0 ≤ T)
     gramSolver T hT Q c hc hQ = timeMultiplier T hT (gramInversePath T Q c hc hQ) := by
   apply ContinuousLinearMap.ext
   intro f
-  have he : gramOperator T hT Q (timeMultiplier T hT (gramInversePath T Q c hc hQ) f) = f := by
-    apply Lp.ext
-    filter_upwards [gramOperator_ae T hT Q (timeMultiplier T hT (gramInversePath T Q c hc hQ) f),
-      timeMultiplier_ae T hT (gramInversePath T Q c hc hQ) f] with t hg hb
-    rw [hg, hb]
-    exact gram_inverse_apply (Q (projIcc 0 T hT t)) c hc (hQ _) (f t)
   have hi := inverse_operator_apply (gramOperator T hT Q) c hc
     (gramOperator_coercive T hT Q c hQ) (timeMultiplier T hT (gramInversePath T Q c hc hQ) f)
-  rw [he] at hi
+  rw [(show gramOperator T hT Q (timeMultiplier T hT (gramInversePath T Q c hc hQ) f) = f by
+       apply Lp.ext
+       filter_upwards [(fun (u : TimeLp T U) ↦ show ∀ᵐ t ∂timeMeasure T, gramOperator T hT Q u t =
+      (Q (projIcc 0 T hT t)).adjoint (Q (projIcc 0 T hT t) (u t)) by
+           simp only [gramOperator, comp_apply, timeMultiplier_adjoint]
+           filter_upwards [timeMultiplier_ae T hT (adjointPath T Q) (timeMultiplier T hT Q u),
+             timeMultiplier_ae T hT Q u] with t hA hQ
+           rw [hA, hQ]
+           rfl) (timeMultiplier T hT (gramInversePath T Q c hc hQ) f),
+         timeMultiplier_ae T hT (gramInversePath T Q c hc hQ) f] with t hg hb
+       rw [hg, hb]
+       exact gram_inverse_apply (Q (projIcc 0 T hT t)) c hc (hQ _) (f t))] at hi
   exact hi
 
 /-- The lower frame bound controls the true operator inverse. -/
@@ -115,7 +109,7 @@ theorem gramOperator_contDiff (T : ℝ) (hT : 0 ≤ T)
     (Q : P → C(Icc (0 : ℝ) T, U →L[ℝ] E)) {n : ℕ∞ω} (hQ : ContDiff ℝ n Q) :
     ContDiff ℝ n (fun x => gramOperator T hT (Q x)) := by
   have hM := contDiff_timeMultiplier T hT Q hQ
-  exact ((realAdjoint (U := TimeLp T U) (E := TimeLp T E)).contDiff.comp hM).clm_comp hM
+  apply ((realAdjoint (U := TimeLp T U) (E := TimeLp T E)).contDiff.comp hM).clm_comp hM
 
 /-- The actual Gram coefficient jets have a polynomial factorial multiplier constant. -/
 theorem gramOperator_bound (T : ℝ) (hT : 0 ≤ T)
@@ -131,8 +125,7 @@ theorem gramOperator_bound (T : ℝ) (hT : 0 ≤ T)
   have h := clm_comp_bound (fun y => (M y).adjoint) M
     ((realAdjoint (U := TimeLp T U) (E := TimeLp T E)).contDiff.comp hM) hM
     R C C hR hC hC 0 0 (adjoint_bound M hM R C hR hC 0 hb) hb n x
-  have he : 3*C*C = 3*C^2 := by ring
-  simp only [Nat.add_zero, he] at h
+  simp only [Nat.add_zero, (show 3*C*C = 3*C^2 by ring)] at h
   convert h using 1
   rfl
 

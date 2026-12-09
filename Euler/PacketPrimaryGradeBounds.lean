@@ -53,7 +53,7 @@ structure GradeGuards : Prop where
   pressureGradient : 3*H.pressureAmplitude (P := P) N*C ≤ L.R
 
 variable (W : GradeGuards (P := P) H N C) (Y : InitialData P D) (α : ℝ) (hα : 0 < α)
-  (hYb : ∀ n, block standardDirection 6 (fun a => translate P a (Y.value : CylinderL2 P U)) n 0 ≤
+  (hYb : ∀ n, block standardDirection 6 (translate P · (Y.value : CylinderL2 P U)) n 0 ≤
     (α*C)*majorant L.R 0 n)
 
 include W hYb hα
@@ -70,43 +70,38 @@ theorem grade_fields :
     ((scalarGradientField τ hτ hτT B Y).normalized D.T_pos.le (α • L.fullProfile)
       (smul_profile_pos L.fullProfile L.fullProfile_pos α hα)).WordBound 6 L.R 1 (highShift 1) := by
   have ha := mul_nonneg hα.le W.terminal_nonneg
-  have hv : ((vectorField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
-      L.fullProfile_pos).WordBound 6 L.R ((H.commonCost*C)*α) 3 := by
-    intro n
-    simpa only [Field.normalized_path,vectorField,Nat.zero_add,mul_assoc,mul_left_comm] using H.velocity_common_bound Y _ ha 0 hYb n
-  have ht : ((vectorDerivativeField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
-      L.fullProfile_pos).WordBound 6 L.R ((H.commonCost*C)*α) 3 := by
-    intro n
-    simpa only [Field.normalized_path,vectorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm] using H.derivative_common_bound Y _ ha 0 hYb n
-  have hc : ((correctorField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
-      L.fullProfile_pos).WordBound 6 L.R ((H.correctorAmplitude (P := P) N*C)*α) 4 := by
-    intro n
-    simpa only [Field.normalized_path,correctorField,Nat.zero_add,mul_assoc,mul_left_comm] using H.corrector_bound N Y _ ha 0 hYb n
-  have hct : ((correctorDerivativeField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
-      L.fullProfile_pos).WordBound 6 L.R ((H.correctorTimeAmplitude (P := P) N*C)*α) 4 := by
-    intro n
-    simpa only [Field.normalized_path,correctorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm] using H.corrector_time_bound N Y _ ha 0 hYb n
-  have hp : ((scalarGradientField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
-      L.fullProfile_pos).WordBound 6 L.R ((3*H.pressureAmplitude (P := P) N*C)*α) 4 := by
-    intro n
-    simpa only [Field.normalized_path,Nat.zero_add,mul_assoc,mul_left_comm] using H.pressure_gradient_bound N Y _ ha 0 hYb n
   refine ⟨?_,?_,?_,?_,?_⟩
-  · exact (hv.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
+  · exact ((show ((vectorField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
+      L.fullProfile_pos).WordBound 6 L.R ((H.commonCost*C)*α) 3 by
+      intro n
+      simpa [Field.normalized_path,vectorField,Nat.zero_add,mul_assoc,mul_left_comm] using H.velocity_common_bound Y _ ha 0 hYb n).scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
       L.radius_bounds.1 (mul_nonneg H.commonCost_nonneg W.terminal_nonneg) W.common (by norm_num [highShift])
-  · exact (ht.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
+  · exact ((show ((vectorDerivativeField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
+      L.fullProfile_pos).WordBound 6 L.R ((H.commonCost*C)*α) 3 by
+      intro n
+      simpa [Field.normalized_path,vectorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm] using H.derivative_common_bound Y _ ha 0 hYb n).scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
       L.radius_bounds.1 (mul_nonneg H.commonCost_nonneg W.terminal_nonneg) W.common (by norm_num [highShift])
-  · exact (hc.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
+  · exact ((show ((correctorField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
+      L.fullProfile_pos).WordBound 6 L.R ((H.correctorAmplitude (P := P) N*C)*α) 4 by
+      intro n
+      simpa [Field.normalized_path,correctorField,Nat.zero_add,mul_assoc,mul_left_comm] using H.corrector_bound N Y _ ha 0 hYb n).scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
       L.radius_bounds.1 (mul_nonneg (H.correctorAmplitude_nonneg N) W.terminal_nonneg)
       W.corrector (by norm_num [highShift])
-  · exact (hct.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
+  · exact ((show ((correctorDerivativeField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
+      L.fullProfile_pos).WordBound 6 L.R ((H.correctorTimeAmplitude (P := P) N*C)*α) 4 by
+      intro n
+      simpa [Field.normalized_path,correctorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm] using H.corrector_time_bound N Y _ ha 0 hYb n).scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
       L.radius_bounds.1 (mul_nonneg (H.correctorTimeAmplitude_nonneg N) W.terminal_nonneg)
       W.correctorTime (by norm_num [highShift])
-  · exact (hp.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
+  · exact ((show ((scalarGradientField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
+      L.fullProfile_pos).WordBound 6 L.R ((3*H.pressureAmplitude (P := P) N*C)*α) 4 by
+      intro n
+      simpa [Field.normalized_path,Nat.zero_add,mul_assoc,mul_left_comm] using H.pressure_gradient_bound N Y _ ha 0 hYb n).scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
       L.radius_bounds.1 (mul_nonneg (mul_nonneg (by norm_num) (H.pressureAmplitude_nonneg N)) W.terminal_nonneg)
       W.pressureGradient (by norm_num [highShift])
 
-theorem profile_budget (O : Operators) (hcorrector : O.curlCorrector = D.curlCorrector P)
-    (S : Scales (Icc (0 : ℝ) D.T)) (hgrowth : S.growth = α • L.fullProfile) :
+theorem profile_budget O hcorrector
+    S (hgrowth : S.growth = α • L.fullProfile) :
     ProfileBudget (profileRegularity τ hτ hτT B Y O hcorrector) S L.R 1 := by
   obtain ⟨hv,ht,hc,hct,hp⟩ := H.grade_fields N C W Y α hα hYb
   have he : S.high 1 = α • L.fullProfile := by
@@ -156,22 +151,19 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
 
 include hδ1 hR hα
 
-theorem scaled_initialData_bound (n : ℕ) :
+theorem scaled_initialData_bound n :
     block standardDirection 6 (fun a => translate period a
       ((initialData D δ hδ (α • ξ) hs).value : CylinderL2 period U)) n 0 ≤
       (α*(wordCost (Fin 4) 6 δ*‖ξ‖))*majorant L.R 0 n := by
-  have hh := initialData_common_radius D δ hδ (α • ξ) hs standardDirection
-    (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) 6 hδ1 L.R hR n
-  simpa only [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_comm] using hh
+  simpa [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_comm] using (initialData_common_radius D δ hδ (α • ξ) hs standardDirection
+      (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) 6 hδ1 L.R hR n)
 
 include W in
 /-- The literal α χ₁ fδ ξT terminal datum supplies the required primary
 profile budget, with every terminal jet estimate discharged. -/
-theorem primary_profile_budget (O : Operators) (hcorrector : O.curlCorrector = D.curlCorrector period)
-    (S : Scales (Icc (0 : ℝ) D.T)) (hgrowth : S.growth = α • L.fullProfile) :
+theorem primary_profile_budget O hcorrector
+    S (hgrowth : S.growth = α • L.fullProfile) :
     ProfileBudget (EulerTransversePacketPrimary.profileRegularity τ hτ hτT B
-      (initialData D δ hδ (α • ξ) hs) O hcorrector) S L.R 1 :=
-  H.profile_budget N _ W (initialData D δ hδ (α • ξ) hs) α hα
-    (scaled_initialData_bound (L := L) δ hδ hδ1 ξ hs α hα hR) O hcorrector S hgrowth
+      (initialData D δ hδ (α • ξ) hs) O hcorrector) S L.R 1 := by grind [H.profile_budget, scaled_initialData_bound]
 
 end EulerPacketTerminalDatum

@@ -24,43 +24,33 @@ namespace EulerMeanBoundary
 
 open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanSolenoidal
 
-theorem scaledBoundary_zero_outside (ℓ : ℝ) (hℓ : 0 < ℓ) (z : L2) :
-    ∀ᵐ x ∂volume, 2 < ‖ℓ • x‖ → boundaryOperator (scaledCutoff ℓ hℓ) z x = 0 := by
-  have H := (ae_restrict_iff' (isClosed_tsupport (scaledCutoff ℓ hℓ).field).measurableSet.compl).1
-    (boundaryOperator_zero_off_support (scaledCutoff ℓ hℓ) z)
-  filter_upwards [H] with x hx
-  intro hnorm
-  apply hx
-  intro hm
-  exact (not_le_of_gt hnorm) (scaledCutoff_support ℓ hℓ hm)
-
-theorem scaledBoundary_multiple_zero_outside (ℓ : ℝ) (hℓ : 0 < ℓ) (L : ℝ) (z : L2) :
-    ∀ᵐ x ∂volume, 2 < ‖ℓ • x‖ → (L • boundaryOperator (scaledCutoff ℓ hℓ) z : L2) x = 0 := by
-  filter_upwards [scaledBoundary_zero_outside ℓ hℓ z,
-    Lp.coeFn_smul L (boundaryOperator (scaledCutoff ℓ hℓ) z)] with x hx hs
-  intro hnorm
-  rw [hs]
-  change L • boundaryOperator (scaledCutoff ℓ hℓ) z x = 0
-  rw [hx hnorm, smul_zero]
-
 /-- Any continuous representative of the actual initial boundary velocity has this support. -/
-theorem scaledBoundary_continuous_support (ℓ : ℝ) (hℓ : 0 < ℓ) (L : ℝ) (z : L2)
-    (b : Space → Space) (hb : Continuous b)
+theorem scaledBoundary_continuous_support ℓ hℓ (L : ℝ) z
+    b (hb : Continuous b)
     (hrep : b =ᵐ[volume] (L • boundaryOperator (scaledCutoff ℓ hℓ) z : L2)) :
-    tsupport b ⊆ {x : Space | ‖ℓ • x‖ ≤ 2} := by
+    tsupport b ⊆ {x | ‖ℓ • x‖ ≤ 2} := by
   have hU : IsOpen {x : Space | 2 < ‖ℓ • x‖} :=
     isOpen_lt continuous_const (continuous_const_smul ℓ).norm
-  have hae : b =ᵐ[volume.restrict {x : Space | 2 < ‖ℓ • x‖}] 0 := by
-    apply (ae_restrict_iff' hU.measurableSet).2
-    filter_upwards [hrep, scaledBoundary_multiple_zero_outside ℓ hℓ L z] with x hx hz
-    intro hnorm
-    exact hx.trans (hz hnorm)
-  have hzero := MeasureTheory.Measure.eqOn_open_of_ae_eq hae hU hb.continuousOn
-    continuous_const.continuousOn
   apply closure_minimal _ (isClosed_le (continuous_const_smul ℓ).norm continuous_const)
   intro x hx
   by_contra h
-  have hnorm : 2 < ‖ℓ • x‖ := lt_of_not_ge h
-  exact hx (hzero hnorm)
+  exact hx ((Measure.eqOn_open_of_ae_eq (show b =ᵐ[volume.restrict {x | 2 < ‖ℓ • x‖}] 0 by
+        apply (ae_restrict_iff' hU.measurableSet).2
+        filter_upwards [hrep, (fun ℓ hℓ L z ↦ show ∀ᵐ x ∂volume, 2 < ‖ℓ • x‖ → (L • boundaryOperator (scaledCutoff ℓ hℓ) z : L2) x = 0 by
+            filter_upwards [(fun ℓ hℓ z ↦ show ∀ᵐ x ∂volume, 2 < ‖ℓ • x‖ → boundaryOperator (scaledCutoff ℓ hℓ) z x = 0 by
+                filter_upwards [((ae_restrict_iff' (isClosed_tsupport (scaledCutoff ℓ hℓ).field).measurableSet.compl).1
+                    (boundaryOperator_zero_off_support (scaledCutoff ℓ hℓ) z))] with x hx
+                intro hA
+                apply hx
+                intro hm
+                exact (not_le_of_gt hA) (scaledCutoff_support ℓ hℓ hm)) ℓ hℓ z,
+              Lp.coeFn_smul L (boundaryOperator (scaledCutoff ℓ hℓ) z)] with x hx hs
+            intro hA
+            rw [hs]
+            change L • boundaryOperator (scaledCutoff ℓ hℓ) z x = 0
+            rw [hx hA, smul_zero]) ℓ hℓ L z] with x hx hz
+        intro hA
+        exact hx.trans (hz hA)) hU hb.continuousOn
+      continuous_const.continuousOn) (lt_of_not_ge h : 2 < ‖ℓ • x‖))
 
 end EulerMeanBoundary

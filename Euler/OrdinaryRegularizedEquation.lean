@@ -43,26 +43,26 @@ open scoped ContDiff Topology
 theorem advection_add_left (A B C : SmoothL2Field Space) :
     advectionField (addField A B) C=addField (advectionField A C) (advectionField B C) := by
   apply field_ext
-  exact funext (fun x => by simp only [advectionField_field,addField_field,map_add])
+  exact funext (fun x => by simp [advectionField_field,addField_field,map_add])
 
 theorem advection_add_right (A B C : SmoothL2Field Space) :
     advectionField A (addField B C)=addField (advectionField A B) (advectionField A C) := by
   apply field_ext
   funext x
   have he : (addField B C).field=B.field+C.field := rfl
-  simp only [advectionField_field,addField_field,he,
+  simp [advectionField_field,addField_field,he,
     fderiv_add (B.smooth.differentiable (by simp) x) (C.smooth.differentiable (by simp) x),add_apply]
 
-theorem advection_smul_left (c : ℝ) (A B : SmoothL2Field Space) :
+theorem advection_smul_left c (A B : SmoothL2Field Space) :
     advectionField (scaleField c A) B=scaleField c (advectionField A B) := by
   apply field_ext
-  exact funext (fun x => by simp only [advectionField_field,scaleField_field,map_smul])
+  exact funext (fun x => by simp [advectionField_field,scaleField_field,map_smul])
 
-theorem advection_smul_right (c : ℝ) (A B : SmoothL2Field Space) :
+theorem advection_smul_right c (A B : SmoothL2Field Space) :
     advectionField A (scaleField c B)=scaleField c (advectionField A B) := by
   apply field_ext
   exact funext (fun x => by
-    simp only [advectionField_field,scaleField_field,scaleField_fderiv,smul_apply])
+    simp [advectionField_field,scaleField_field,scaleField_fderiv,smul_apply])
 
 namespace SmoothingOperator
 
@@ -89,7 +89,7 @@ def advectionLinear : L2 →ₗ[ℝ] L2 →ₗ[ℝ] L2 where
 
 def advectionCost : ℝ := S.pointwiseCost*‖S.jetMap 1‖
 
-theorem advectionLinear_bound (u v : L2) :
+theorem advectionLinear_bound u v :
     ‖S.advectionLinear u v‖ ≤ S.advectionCost*‖u‖*‖v‖ := by
   change ‖(advectionField (S.field u) (S.field v)).toLp‖ ≤ _
   apply (advection_norm_velocity (S.field u) (S.field v) _ (S.field_pointwise u)).trans
@@ -102,24 +102,23 @@ theorem advectionLinear_bound (u v : L2) :
 def advection : L2 →L[ℝ] L2 →L[ℝ] L2 :=
   S.advectionLinear.mkContinuous₂ S.advectionCost S.advectionLinear_bound
 
-@[simp] theorem advection_apply (u v : L2) :
+@[simp] theorem advection_apply u v :
     S.advection u v=(advectionField (S.field u) (S.field v)).toLp := rfl
 
 def quadratic : L2 →L[ℝ] L2 →L[ℝ] L2 :=
-  (ContinuousLinearMap.compL ℝ L2 L2 L2 (-S.op)).comp S.advection
+  (compL ℝ L2 L2 L2 (-S.op)).comp S.advection
 
-@[simp] theorem quadratic_apply (u v : L2) :
+@[simp] theorem quadratic_apply u v :
     S.quadratic u v= -S.op (advectionField (S.field u) (S.field v)).toLp := rfl
 
-theorem field_divergence (u : L2) (x : Space) : divergence (S.field u).field x=0 :=
+theorem field_divergence u x : divergence (S.field u).field x=0 :=
   solenoidal_representative_divergence _ (S.solenoidal u) _ (S.field u).smooth
-    (by simpa only [field_toLp] using (S.field u).toLp_ae) x
+    (by simpa [field_toLp] using (S.field u).toLp_ae) x
 
-theorem quadratic_energy (u : L2) : ⟪u,S.quadratic u u⟫_ℝ=0 := by
-  rw [quadratic_apply,inner_neg_right,← S.symmetric,← field_toLp]
-  rw [real_inner_comm,advection_inner_zero (S.field u) (S.field u) (S.field_divergence u),neg_zero]
+theorem quadratic_energy u : ⟪u,S.quadratic u u⟫_ℝ=0 := by
+  rw [quadratic_apply,inner_neg_right,← S.symmetric,← field_toLp, real_inner_comm,advection_inner_zero (S.field u) (S.field u) (S.field_divergence u),neg_zero]
 
-theorem exists_global (u₀ : L2) :
+theorem exists_global u₀ :
     ∃ u : ℝ → L2, u 0=u₀ ∧ (∀ t, HasDerivAt u (S.quadratic (u t) (u t)) t) ∧
       ∀ t, ‖u t‖=‖u₀‖ :=
   EulerHilbertQuadraticFlow.exists_global_quadratic S.quadratic S.quadratic_energy u₀

@@ -25,7 +25,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   (hdiv : ∀ t x, LinearMap.trace ℝ E (fderiv ℝ (A.field t : E → E) x).toLinearMap = 0)
 
 include hdiv in
-theorem jacobianEvolution_det_one (t : Icc (0 : ℝ) T) (x : E) :
+theorem jacobianEvolution_det_one t x :
     ((jacobianEvolution T hT A x).forward t).det = 1 := by
   apply constructedEvolution_det_one
   intro s
@@ -34,10 +34,8 @@ theorem jacobianEvolution_det_one (t : Icc (0 : ℝ) T) (x : E) :
   exact hdiv s _
 
 include hdiv in
-theorem forward_det_one (t : Icc (0 : ℝ) T) (x : E) :
-    (fderiv ℝ (fun y => (flowData T hT A).forward t y) x).det = 1 := by
-  rw [forward_fderiv]
-  exact jacobianEvolution_det_one T hT A hdiv t x
+theorem forward_det_one (t : Icc (0 : ℝ) T) x :
+    (fderiv ℝ ((flowData T hT A).forward t ·) x).det = 1 := by grind [forward_fderiv, jacobianEvolution_det_one]
 
 variable [MeasurableSpace E] [BorelSpace E]
   (μ : Measure E) [Measure.IsAddHaarMeasure μ]

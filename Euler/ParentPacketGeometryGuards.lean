@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -47,22 +48,20 @@ theorem activation_normal_le (hτ : 0 < τ) (hτT : τ < D.T) :
     have h := P.remainder_bound τ ⟨le_rfl,hτT.le⟩
     rw [Data.clamp_coe D t] at h
     exact h
-  have hu : ‖E (unit (P.m τ))‖ ≤ P.error :=
-    (E.le_opNorm _).trans (by simpa only [hn,mul_one] using hE)
-  have habs : |⟪E (unit (P.m τ)),unit (P.m τ)⟫_ℝ| ≤ ‖E (unit (P.m τ))‖ := by
-    simpa only [Real.norm_eq_abs,hn,mul_one] using
+  have hA : |⟪E (unit (P.m τ)),unit (P.m τ)⟫_ℝ| ≤ ‖E (unit (P.m τ))‖ := by
+    simpa [norm_eq_abs,hn,mul_one] using
       norm_inner_le_norm (𝕜 := ℝ) (E (unit (P.m τ))) (unit (P.m τ))
-  have hi := (le_abs_self ⟪E (unit (P.m τ)),unit (P.m τ)⟫_ℝ).trans (habs.trans hu)
+  have hi := (le_abs_self ⟪E (unit (P.m τ)),unit (P.m τ)⟫_ℝ).trans (hA.trans ((E.le_opNorm _).trans (by simpa [hn,mul_one] using hE) : ‖E (unit (P.m τ))‖ ≤ P.error))
   have he : ⟪E (unit (P.m τ)),unit (P.m τ)⟫_ℝ =
       ⟪D.M.field t 0 (unit (P.m τ)),unit (P.m τ)⟫_ℝ-
       ⟪P.B τ (unit (P.m τ)),unit (P.m τ)⟫_ℝ := by
-    simp only [E,sub_apply,smul_apply,rankOne_apply,inner_sub_left,
+    simp [E,sub_apply,smul_apply,rankOne_apply,inner_sub_left,
       real_inner_smul_left,ht,mul_zero,sub_zero]
   rw [he] at hi
   linarith only [hi]
 
 theorem activation_compression_of_previous (hτ : 0 < τ) (hτT : τ < D.T)
-    (e : ℝ) (he : P.error ≤ e)
+    e (he : P.error ≤ e)
     (hprevious : ⟪P.B τ (unit (P.m τ)),unit (P.m τ)⟫_ℝ+e < 0) :
     ⟪D.M.field ⟨τ,hτ.le,hτT.le⟩ 0 (unit (P.m τ)),unit (P.m τ)⟫_ℝ < 0 :=
   (P.activation_normal_le hτ hτT).trans_lt ((add_le_add_right he _).trans_lt hprevious)
@@ -97,8 +96,8 @@ def geometryGuardsOfStage
     (stage : StageGuards J D C c X (neighborStabilityConstant*CF^2) a β n)
     (ha : 1/2 ≤ a n) (ha_match : P.a=a n)
     (hshear : P.shear=previousShear J X n)
-    (hsigma : P.sigma=Real.sqrt (β n))
-    (htime : P.horizon=EulerPacketSourceScaleGuards.horizon J X (a n) (β n) n)
+    (hsigma : P.sigma=sqrt (β n))
+    (htime : P.horizon=horizon J X (a n) (β n) n)
     (hG : P.G ≤ CF*(1+olderShear J X n))
     (herr : P.error ≤ priorError J D X n)
     (CM CH ζ ρ δ hchild : ℝ)
@@ -128,7 +127,7 @@ def geometryGuardsOfStage
   have htarget : ((scaleSequence J X (n+1))⁻¹)⁻¹/P.sigma=targetTime J X (β n) n := by
     simp only [inv_inv,hsigma,targetTime]
   have htarget_ge : 1 ≤ targetTime J X (β n) n := by
-    have hfirst : 1 ≤ 1/Real.sqrt (β n) :=
+    have hfirst : 1 ≤ 1/sqrt (β n) :=
       (le_div_iff₀ stage.sigma_pos).2 (by nlinarith only [stage.sigma_small])
     exact hfirst.trans stage.target_from_sigma
   have htarget_le : targetTime J X (β n) n ≤ P.horizon := by
@@ -183,7 +182,7 @@ def geometryGuardsOfStage
       P.totalError hτ hτT (G.historyOn H m hm R S hS τ hτ hτT) CM CH ρ) := by
     positivity
   have hN1 : 1 ≤ 1000000*neighborStabilityConstant := by
-    have he : 1 ≤ Real.exp 6 := Real.one_le_exp_iff.mpr (by norm_num)
+    have he : 1 ≤ exp 6 := one_le_exp_iff.2 (by norm_num)
     unfold neighborStabilityConstant
     nlinarith only [he]
   have hN : 0 ≤ 1000000*neighborStabilityConstant := zero_le_one.trans hN1

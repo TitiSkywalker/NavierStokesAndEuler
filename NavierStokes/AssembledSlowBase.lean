@@ -37,6 +37,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import NavierStokes.ActualSlowAxis
 public import NavierStokes.ModulatedHistories
 public import NavierStokes.SlowBorelBase
+open Real
 
 @[expose] public section
 
@@ -66,17 +67,17 @@ noncomputable def extendEven {S : Set ℝ} (w : ParametricRadialExtension.Parame
     (f : EvenProfile S) : Field :=
   ParametricRadialExtension.extension w f f.smooth (fun _ heta R => f.even heta R)
 
-theorem extendEven_contDiff {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
+theorem extendEven_contDiff {S} w
     (f : EvenProfile S) : ContDiff ℝ ∞ (extendEven w f) :=
-  ParametricRadialExtension.extension_contDiff w f.smooth (fun _ heta R => f.even heta R)
+  ParametricRadialExtension.extension_contDiff w f.smooth (fun _ hA R => f.even hA R)
 
-theorem extendEven_eq {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    (f : EvenProfile S) {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ w.inner) :
+theorem extendEven_eq {S} w
+    (f : EvenProfile S) {p} (hX : 0 ≤ p.1) (heta : |p.2| ≤ w.inner) :
     extendEven w f p = xProfile f p :=
   ParametricRadialExtension.extension_eq w f.smooth (fun _ he R => f.even he R) hX heta
 
-theorem extendEven_pullback {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    (f : EvenProfile S) (R : ℝ) {eta : ℝ} (heta : |eta| ≤ w.inner) :
+theorem extendEven_pullback {S} w
+    (f : EvenProfile S) R {eta} (heta : |eta| ≤ w.inner) :
     extendEven w f (R ^ 2 / 2, eta) = f (R, eta) :=
   ParametricRadialExtension.extension_pullback w f.smooth (fun _ he r => f.even he r) R heta
 
@@ -86,42 +87,39 @@ noncomputable def extendCoreZero {S : Set ℝ}
     (w : ParametricRadialExtension.ParameterWindow S) (r : ℝ) (f : EvenProfile S) (p : ℝ × ℝ) : ℝ :=
   TransportPrimitive.cutoff (r / 8) (r / 4) p.1 * extendEven w f p
 
-theorem extendCoreZero_contDiff {S : Set ℝ}
-    (w : ParametricRadialExtension.ParameterWindow S) (r : ℝ) (f : EvenProfile S) :
+theorem extendCoreZero_contDiff {S}
+    w r (f : EvenProfile S) :
     ContDiff ℝ ∞ (extendCoreZero w r f) :=
   ((TransportPrimitive.cutoff_contDiff _ _).comp contDiff_fst).mul (extendEven_contDiff w f)
 
-theorem extendCoreZero_eq {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    {r : ℝ} (hr : 0 < r) (f : EvenProfile S)
-    (hz : ∀ eta ∈ S, ∀ R ∈ Icc 0 (Real.sqrt r), f (R, eta) = 0)
-    {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ w.inner) :
+theorem extendCoreZero_eq {S} w
+    {r} (hr : 0 < r) (f : EvenProfile S)
+    (hz : ∀ eta ∈ S, ∀ R ∈ Icc 0 (sqrt r), f (R, eta) = 0)
+    {p} (hX : 0 ≤ p.1) (heta : |p.2| ≤ w.inner) :
     extendCoreZero w r f p = xProfile f p := by
   unfold extendCoreZero
   rw [extendEven_eq w f hX heta]
   by_cases hp : r / 4 ≤ p.1
   · rw [TransportPrimitive.cutoff_one (by linarith) hp, one_mul]
-  · have heS : p.2 ∈ S := w.outer_subset (abs_lt.mp (heta.trans_lt w.inner_lt_outer))
-    have hs : Real.sqrt (2 * p.1) ≤ Real.sqrt r := Real.sqrt_le_sqrt (by linarith)
-    have hf := hz p.2 heS _ ⟨Real.sqrt_nonneg _, hs⟩
-    change _ * f (Real.sqrt (2 * p.1), p.2) = f (Real.sqrt (2 * p.1), p.2)
-    rw [hf, mul_zero]
+  · have heS : p.2 ∈ S := w.outer_subset (abs_lt.1 (heta.trans_lt w.inner_lt_outer))
+    change _ * f (sqrt (2 * p.1), p.2) = f (sqrt (2 * p.1), p.2)
+    rw [(hz p.2 heS _ ⟨sqrt_nonneg _, (sqrt_le_sqrt (by linarith) : sqrt (2 * p.1) ≤ sqrt r)⟩), mul_zero]
 
-theorem extendCoreZero_zero_left {S : Set ℝ}
-    (w : ParametricRadialExtension.ParameterWindow S) {r : ℝ} (hr : 0 < r)
-    (f : EvenProfile S) {p : ℝ × ℝ} (hp : p.1 ≤ r / 8) : extendCoreZero w r f p = 0 := by
-  rw [extendCoreZero, TransportPrimitive.cutoff_zero (by linarith) hp, zero_mul]
+theorem extendCoreZero_zero_left {S}
+    w {r} (hr : 0 < r)
+    (f : EvenProfile S) {p} (hp : p.1 ≤ r / 8) : extendCoreZero w r f p = 0 := by grind [extendCoreZero, zero_mul, TransportPrimitive.cutoff_zero]
 
-theorem extendCoreZero_zero_right {S : Set ℝ}
-    (w : ParametricRadialExtension.ParameterWindow S) (r : ℝ) (f : EvenProfile S)
-    {B : ℝ} (hB : 0 ≤ B) (hs : Exterior B S f) {p : ℝ × ℝ} (hp : B ^ 2 / 2 ≤ p.1) :
+theorem extendCoreZero_zero_right {S}
+    w r (f : EvenProfile S)
+    {B} (hB : 0 ≤ B) (hs : Exterior B S f) {p} (hp : B ^ 2 / 2 ≤ p.1) :
     extendCoreZero w r f p = 0 := by
   rw [extendCoreZero, show extendEven w f p = 0 from
     ParametricRadialExtension.extension_zero_exterior w f.smooth
       (fun _ he R => f.even he R) hB hs hp, mul_zero]
 
-theorem extendCoreZero_zero_parameter {S : Set ℝ}
-    (w : ParametricRadialExtension.ParameterWindow S) (r : ℝ) (f : EvenProfile S)
-    {p : ℝ × ℝ} (hp : w.outer ≤ |p.2|) : extendCoreZero w r f p = 0 := by
+theorem extendCoreZero_zero_parameter {S}
+    w r (f : EvenProfile S)
+    {p} (hp : w.outer ≤ |p.2|) : extendCoreZero w r f p = 0 := by
   rw [extendCoreZero, show extendEven w f p = 0 from
     ParametricRadialExtension.extension_zero_parameter w f.smooth
       (fun _ he R => f.even he R) hp, mul_zero]
@@ -131,19 +129,19 @@ noncomputable def extendedCoefficient {S : Set ℝ} {h C : ℝ} (s : Scheme S h 
     (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) (i : Fin 4) : Field :=
   extendEven (commonWindow s hI) (component (profiles s n) i)
 
-theorem extendedCoefficient_contDiff {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) (i : Fin 4) :
+theorem extendedCoefficient_contDiff {S} {h C} (s : Scheme S h C)
+    hI n i :
     ContDiff ℝ ∞ (extendedCoefficient s hI n i) :=
   extendEven_contDiff _ _
 
-theorem extendedCoefficient_eq {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) (i : Fin 4) {p : ℝ × ℝ}
+theorem extendedCoefficient_eq {S} {h C} (s : Scheme S h C)
+    hI n i {p}
     (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
     extendedCoefficient s hI n i p = xProfile (component (profiles s n) i) p :=
   extendEven_eq _ _ hX (heta.trans (commonWindow s hI).one_lt_inner.le)
 
-theorem extendedCoefficient_zero_exterior {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) {p : ℝ × ℝ}
+theorem extendedCoefficient_zero_exterior {S} {h C} (s : Scheme S h C)
+    hI {n} (hn : 0 < n) i {p}
     (hp : s.B ^ 2 / 2 ≤ p.1) : extendedCoefficient s hI n i p = 0 := by
   apply ParametricRadialExtension.extension_zero_exterior _
     (component (profiles s n) i).smooth (fun _ he R => (component (profiles s n) i).even he R)
@@ -154,16 +152,16 @@ theorem extendedCoefficient_zero_exterior {S : Set ℝ} {h C : ℝ} (s : Scheme 
   · exact profiles_beta_exterior s n
   · exact profiles_pressure_exterior s hn
 
-theorem extendedCoefficient_axis {S : Set ℝ} {h C rho inner : ℝ} {U : Set ℂ}
-    {base : Fin 5 → SimilarityProfile.InnerProfile} {s : Scheme S h C}
+theorem extendedCoefficient_axis {S} {h C rho inner} {U}
+    {base} {s}
     {A : SlowRecursion.LocalHierarchy rho U h C base}
     (L : Localization s A inner) (B0 : BaseAgreement s A inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) {eta : ℝ}
+    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n} (hn : 0 < n) i {eta}
     (heta : |eta| ≤ 1) : extendedCoefficient s hI n i (0, eta) = 0 := by
   rw [extendedCoefficient_eq s hI n i le_rfl heta]
-  change component (profiles s n) i (Real.sqrt (2 * 0), eta) = 0
-  rw [mul_zero, Real.sqrt_zero]
-  exact profiles_axis_zero L B0 hn i (hI (abs_le.mp heta))
+  change component (profiles s n) i (sqrt (2 * 0), eta) = 0
+  rw [mul_zero, sqrt_zero]
+  exact profiles_axis_zero L B0 hn i (hI (abs_le.1 heta))
 
 /-- A profile smooth on a neighborhood of the nonnegative X half-plane
 gives a genuine globally signed-radius even field by polynomial pullback. -/
@@ -172,56 +170,50 @@ noncomputable def radialPullback {S : Set ℝ} {D : Set (ℝ × ℝ)} (F : Field
   ⟨fun w => F (w.1 ^ 2 / 2, w.2), ⟨hF.comp
     (((contDiffOn_fst.pow 2).div_const 2).prodMk contDiffOn_snd)
     (fun w hw => hD _ (by positivity) _ hw.2),
-    fun _ _ R => by simp only [neg_sq]⟩⟩
+    fun _ _ R => by simp [neg_sq]⟩⟩
 
-theorem radialPullback_xProfile {S : Set ℝ} {D : Set (ℝ × ℝ)} (F : Field)
-    (hF : ContDiffOn ℝ ∞ F D) (hD : ∀ X, 0 ≤ X → ∀ eta ∈ S, (X, eta) ∈ D)
-    {p : ℝ × ℝ} (hX : 0 ≤ p.1) : xProfile (radialPullback F hF hD) p = F p := by
-  change F ((Real.sqrt (2 * p.1)) ^ 2 / 2, p.2) = F p
-  rw [Real.sq_sqrt (mul_nonneg (by norm_num) hX)]
+theorem radialPullback_xProfile {S} {D} (F : Field)
+    hF (hD : ∀ X, 0 ≤ X → ∀ eta ∈ S, (X, eta) ∈ D)
+    {p} (hX : 0 ≤ p.1) : xProfile (radialPullback F hF hD) p = F p := by
+  change F ((sqrt (2 * p.1)) ^ 2 / 2, p.2) = F p
+  rw [sq_sqrt (mul_nonneg (by norm_num) hX)]
   congr 1
   ext
   · dsimp
     ring
   · rfl
 
-theorem coefficient_smoothAt {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
-    (n : ℕ) {w : ℝ × ℝ} (hX : 0 < w.1) (heta : w.2 ∈ S) :
+theorem coefficient_smoothAt {S} {h C} (s : Scheme S h C)
+    n {w : ℝ × ℝ} (hX : 0 < w.1) (heta : w.2 ∈ S) :
     ContDiffAt ℝ ∞ (SlowExpansionResidual.angularCoefficient h (asSlowProfiles s) n) w ∧
     ContDiffAt ℝ ∞ (SlowExpansionResidual.axialCoefficient h (asSlowProfiles s) n) w := by
   have hu (j : ℕ) : ContDiffAt ℝ ∞ ((asSlowProfiles s).axial j) w :=
     xProfile_contDiffAt s.domain.isOpen _ hX heta
-  have hf (j : ℕ) : ContDiffAt ℝ ∞ ((asSlowProfiles s).phi j) w :=
-    xProfile_contDiffAt s.domain.isOpen _ hX heta
   have hv (j : ℕ) : ContDiffAt ℝ ∞ ((asSlowProfiles s).flux j) w :=
     contDiffAt_fst.mul (xProfile_contDiffAt s.domain.isOpen _ hX heta)
-  have hp (j : ℕ) : ContDiffAt ℝ ∞ ((asSlowProfiles s).pressure j) w :=
-    xProfile_contDiffAt s.domain.isOpen _ hX heta
   have hL : CoordinateAlgebra.L h w.2 ≠ 0 := s.domain.denominator w.2 heta
   exact ⟨SlowResidualMatching.transportCoefficient_smoothAt _ _ _ _ _ _ _ _ n
-    (fun j _ => hv j) (fun j _ => hu j) (fun j _ => hf j) contDiffAt_const hX.ne' hL,
+    (fun j _ => hv j) (fun j _ => hu j) (fun j _ => (fun j ↦ (xProfile_contDiffAt s.domain.isOpen _ hX heta : ContDiffAt ℝ ∞ ((asSlowProfiles s).phi j) w)) j) contDiffAt_const hX.ne' hL,
     SlowResidualMatching.transportCoefficient_smoothAt _ _ _ _ _ _ _ _ n
       (fun j _ => hv j) (fun j _ => hu j) (fun j _ => hu j)
-      (AxisSourceRegularity.Z_smooth _ _ (hp n) hL) hX.ne' hL⟩
+      (AxisSourceRegularity.Z_smooth _ _ ((fun j ↦ (xProfile_contDiffAt s.domain.isOpen _ hX heta : ContDiffAt ℝ ∞ ((asSlowProfiles s).pressure j) w)) n) hL) hX.ne' hL⟩
 
 /-- A positive radial weight removes the irrelevant value of a coefficient
 at X=0. Vanishing on a genuine core then gives joint smoothness there. -/
-theorem weightedRadius_smooth {S : Set ℝ} (hS : IsOpen S) {r : ℝ} (hr : 0 < r)
+theorem weightedRadius_smooth {S} (hS : IsOpen S) {r} (hr : 0 < r)
     {F : Field} (hF : ∀ w, 0 < w.1 → w.2 ∈ S → ContDiffAt ℝ ∞ F w)
     (hz : ∀ w, 0 < w.1 → w.1 < r → w.2 ∈ S → F w = 0)
-    {m : ℕ} (hm : m ≠ 0) :
+    {m} (hm : m ≠ 0) :
     Smooth S (fun w => w.1 ^ m * F (w.1 ^ 2 / 2, w.2)) := by
   intro w hw
   apply ContDiffAt.contDiffWithinAt
   by_cases hw0 : w.1 = 0
   · apply (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
-    have hn : ∀ᶠ p : ℝ × ℝ in 𝓝 w, p.1 ^ 2 / 2 < r ∧ p.2 ∈ S :=
-      (isOpen_lt (((continuous_fst.pow 2).div_const 2)) continuous_const).inter
-        (hS.preimage continuous_snd) |>.mem_nhds ⟨by simpa [hw0] using hr, hw.2⟩
-    filter_upwards [hn] with p hp
+    filter_upwards [((isOpen_lt (((continuous_fst.pow 2).div_const 2)) continuous_const).inter
+        (hS.preimage continuous_snd) |>.mem_nhds ⟨by simpa [hw0] using hr, hw.2⟩ : ∀ᶠ p in 𝓝 w, p.1 ^ 2 / 2 < r ∧ p.2 ∈ S)] with p hp
     by_cases hp0 : p.1 = 0
     · simp [hp0, hm]
-    · rw [hz (p.1 ^ 2 / 2, p.2) (div_pos (sq_pos_of_ne_zero hp0) (by norm_num)) hp.1 hp.2, mul_zero]
+    · simp_all [mul_zero, div_pos, sq_pos_of_ne_zero]
   · exact (contDiffAt_fst.pow m).mul ((hF (w.1 ^ 2 / 2, w.2)
       (div_pos (sq_pos_of_ne_zero hw0) (by norm_num)) hw.2).comp w
         (((contDiffAt_fst.pow 2).div_const 2).prodMk contDiffAt_snd))
@@ -243,7 +235,7 @@ variable {S : Set ℝ} {h C rho inner : ℝ} {U : Set ℂ}
 
 include L B0
 
-theorem coefficients_zero_inner (Z0 : ZeroOrderSolved s inner) (n : ℕ)
+theorem coefficients_zero_inner (Z0 : ZeroOrderSolved s inner) n
     {w : ℝ × ℝ} (hX : 0 < w.1) (hi : w.1 < inner) (heta : w.2 ∈ S) :
     SlowExpansionResidual.angularCoefficient h (asSlowProfiles s) n w = 0 ∧
     SlowExpansionResidual.axialCoefficient h (asSlowProfiles s) n w = 0 := by
@@ -251,75 +243,69 @@ theorem coefficients_zero_inner (Z0 : ZeroOrderSolved s inner) (n : ℕ)
   · exact ⟨Z0.angular w hX hi heta, Z0.axial w hX hi heta⟩
   · exact profiles_inner_tangential L B0 hn hX hi heta
 
-theorem thetaDensity_smooth (Z0 : ZeroOrderSolved s inner) (n : ℕ) :
+theorem thetaDensity_smooth (Z0 : ZeroOrderSolved s inner) n :
     Smooth S (SlowResidualMatching.thetaDensity h C (asSlowProfiles s) n) := by
-  have hs := weightedRadius_smooth s.domain.isOpen L.inner_pos
-    (F := SlowExpansionResidual.angularCoefficient h (asSlowProfiles s) n)
-    (fun w hx he => (coefficient_smoothAt s n hx he).1)
-    (fun w hx hi he => (coefficients_zero_inner L B0 Z0 n hx hi he).1) (m := 3) (by norm_num)
-  convert! hs.div_const C using 1
+  convert! (weightedRadius_smooth s.domain.isOpen L.inner_pos
+      (F := SlowExpansionResidual.angularCoefficient h (asSlowProfiles s) n)
+      (fun w hx he => (coefficient_smoothAt s n hx he).1)
+      (fun w hx hi he => (coefficients_zero_inner L B0 Z0 n hx hi he).1) (m := 3) (by norm_num)).div_const C using 1
   ext w
   dsimp [SlowResidualMatching.thetaDensity, SlowResidualMatching.radiusPoint]
   ring
 
-theorem zDensity_smooth (Z0 : ZeroOrderSolved s inner) (n : ℕ) :
+theorem zDensity_smooth (Z0 : ZeroOrderSolved s inner) n :
     Smooth S (SlowResidualMatching.zDensity h (asSlowProfiles s) n) := by
   have hs := weightedRadius_smooth s.domain.isOpen L.inner_pos
     (F := SlowExpansionResidual.axialCoefficient h (asSlowProfiles s) n)
     (fun w hx he => (coefficient_smoothAt s n hx he).2)
     (fun w hx hi he => (coefficients_zero_inner L B0 Z0 n hx hi he).2) (m := 1) (by norm_num)
-  simp only [pow_one] at hs ⊢
+  simp [pow_one] at hs ⊢
   exact hs
 
-theorem densities_zero_inner (Z0 : ZeroOrderSolved s inner) (n : ℕ)
-    {R eta : ℝ} (hR : R ∈ Icc 0 (Real.sqrt inner)) (heta : eta ∈ S) :
+theorem densities_zero_inner (Z0 : ZeroOrderSolved s inner) n
+    {R eta} (hR : R ∈ Icc 0 (sqrt inner)) (heta : eta ∈ S) :
     SlowResidualMatching.thetaDensity h C (asSlowProfiles s) n (R, eta) = 0 ∧
     SlowResidualMatching.zDensity h (asSlowProfiles s) n (R, eta) = 0 := by
   by_cases hR0 : R = 0
-  · simp [SlowResidualMatching.thetaDensity, SlowResidualMatching.zDensity, hR0]
-  · have hRsq : R ^ 2 ≤ inner := by
+  · grind [SlowResidualMatching.thetaDensity, SlowResidualMatching.zDensity]
+  · have hA : R ^ 2 ≤ inner := by
       calc
-        R ^ 2 ≤ (Real.sqrt inner) ^ 2 := (sq_le_sq₀ hR.1 (Real.sqrt_nonneg _)).2 hR.2
-        _ = inner := Real.sq_sqrt L.inner_pos.le
-    have hx : 0 < R ^ 2 / 2 := div_pos (sq_pos_of_ne_zero hR0) (by norm_num)
-    have hi : R ^ 2 / 2 < inner := by linarith [L.inner_pos]
-    have hz := coefficients_zero_inner L B0 Z0 n (w := (R ^ 2 / 2, eta)) hx hi heta
+        R ^ 2 ≤ (sqrt inner) ^ 2 := (sq_le_sq₀ hR.1 (sqrt_nonneg _)).2 hR.2
+        _ = inner := sq_sqrt L.inner_pos.le
+    have hz := coefficients_zero_inner L B0 Z0 n (w := (R ^ 2 / 2, eta)) (div_pos (sq_pos_of_ne_zero hR0) (by norm_num) : 0 < R ^ 2 / 2) (show R ^ 2 / 2 < inner by linarith [L.inner_pos]) heta
     simp only [SlowResidualMatching.thetaDensity, SlowResidualMatching.zDensity,
       SlowResidualMatching.radiusPoint, hz.1, hz.2, mul_zero]
     trivial
 
 noncomputable def thetaEven (Z0 : ZeroOrderSolved s inner) (n : ℕ) : EvenProfile S :=
   evenCorrection (SlowStressSupport.stress_smooth s.domain.isOpen
-    (thetaDensity_smooth L B0 Z0 n) 2 (Real.sqrt_pos.2 L.inner_pos)
+    (thetaDensity_smooth L B0 Z0 n) 2 (sqrt_pos.2 L.inner_pos)
     (fun _ he _ hR => (densities_zero_inner L B0 Z0 n hR he).1))
 
 noncomputable def zEven (Z0 : ZeroOrderSolved s inner) (n : ℕ) : EvenProfile S :=
   evenCorrection (SlowStressSupport.stress_smooth s.domain.isOpen
-    (zDensity_smooth L B0 Z0 n) 1 (Real.sqrt_pos.2 L.inner_pos)
+    (zDensity_smooth L B0 Z0 n) 1 (sqrt_pos.2 L.inner_pos)
     (fun _ he _ hR => (densities_zero_inner L B0 Z0 n hR he).2))
 
-theorem thetaEven_eq (Z0 : ZeroOrderSolved s inner) (n : ℕ) {R eta : ℝ}
+theorem thetaEven_eq Z0 n {R eta}
     (hR : 0 ≤ R) :
     thetaEven L B0 Z0 n (R, eta) =
       SlowStressSupport.stress 2 (SlowResidualMatching.thetaDensity h C (asSlowProfiles s) n) (R, eta) := by
   change _ + SlowStressSupport.stress 2 _ (-R, eta) = _
   simp only [SlowStressSupport.stress, ite_eq_right (by linarith : ¬0 < -R), add_zero]
 
-theorem zEven_eq (Z0 : ZeroOrderSolved s inner) (n : ℕ) {R eta : ℝ}
+theorem zEven_eq Z0 n {R eta}
     (hR : 0 ≤ R) :
     zEven L B0 Z0 n (R, eta) =
       SlowStressSupport.stress 1 (SlowResidualMatching.zDensity h (asSlowProfiles s) n) (R, eta) := by
   change _ + SlowStressSupport.stress 1 _ (-R, eta) = _
   simp only [SlowStressSupport.stress, ite_eq_right (by linarith : ¬0 < -R), add_zero]
 
-theorem thetaEven_zero (Z0 : ZeroOrderSolved s inner) (n : ℕ) {R eta : ℝ}
-    (hR : R ∈ Icc 0 (Real.sqrt inner)) (heta : eta ∈ S) : thetaEven L B0 Z0 n (R, eta) = 0 := by
-  rw [thetaEven_eq L B0 Z0 n hR.1]
-  exact SlowStressSupport.stress_inner 2
-    (fun _ he _ hr => (densities_zero_inner L B0 Z0 n hr he).1) hR.2 heta
+theorem thetaEven_zero Z0 n {R eta}
+    (hR : R ∈ Icc 0 (sqrt inner)) (heta : eta ∈ S) : thetaEven L B0 Z0 n (R, eta) = 0 := by grind [thetaEven_eq L B0 Z0 n hR.1, thetaEven_eq, SlowStressSupport.stress_inner, densities_zero_inner]
 
-theorem zEven_zero (Z0 : ZeroOrderSolved s inner) (n : ℕ) {R eta : ℝ}
-    (hR : R ∈ Icc 0 (Real.sqrt inner)) (heta : eta ∈ S) : zEven L B0 Z0 n (R, eta) = 0 := by
+theorem zEven_zero Z0 n {R eta}
+    (hR : R ∈ Icc 0 (sqrt inner)) (heta : eta ∈ S) : zEven L B0 Z0 n (R, eta) = 0 := by
   rw [zEven_eq L B0 Z0 n hR.1]
   exact SlowStressSupport.stress_inner 1
     (fun _ he _ hr => (densities_zero_inner L B0 Z0 n hr he).2) hR.2 heta
@@ -332,15 +318,15 @@ noncomputable def coefficients (Z0 : ZeroOrderSolved s inner)
   stressTheta := fun n => extendCoreZero (commonWindow s hI) inner (thetaEven L B0 Z0 n)
   stressAxial := fun n => extendCoreZero (commonWindow s hI) inner (zEven L B0 Z0 n)
 
-theorem coefficients_smooth (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) : SlowBorelBase.SmoothCoefficients (coefficients L B0 Z0 hI) :=
+theorem coefficients_smooth Z0
+    hI : SlowBorelBase.SmoothCoefficients (coefficients L B0 Z0 hI) :=
   ⟨fun _ => extendedCoefficient_contDiff _ _ _ _,
    fun _ => extendedCoefficient_contDiff _ _ _ _,
    fun _ => extendedCoefficient_contDiff _ _ _ _,
    fun _ => extendCoreZero_contDiff _ _ _, fun _ => extendCoreZero_contDiff _ _ _⟩
 
-theorem coefficients_fields_eq (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {p : ℝ × ℝ}
+theorem coefficients_fields_eq Z0
+    hI n {p : ℝ × ℝ}
     (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
     (coefficients L B0 Z0 hI).phi n p = (asSlowProfiles s).phi n p ∧
     (coefficients L B0 Z0 hI).axial n p = (asSlowProfiles s).axial n p ∧
@@ -348,29 +334,27 @@ theorem coefficients_fields_eq (Z0 : ZeroOrderSolved s inner)
   ⟨extendedCoefficient_eq s hI n 0 hX heta, extendedCoefficient_eq s hI n 1 hX heta,
     extendedCoefficient_eq s hI n 3 hX heta⟩
 
-theorem coefficients_stress_eq (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {w : ℝ × ℝ}
+theorem coefficients_stress_eq Z0
+    hI n {w : ℝ × ℝ}
     (hX : 0 ≤ w.1) (heta : |w.2| ≤ 1) :
     (coefficients L B0 Z0 hI).stressTheta n w = SlowResidualMatching.thetaStress h C (asSlowProfiles s) n w ∧
     (coefficients L B0 Z0 hI).stressAxial n w = SlowResidualMatching.zStress h (asSlowProfiles s) n w := by
-  constructor
-  · change extendCoreZero _ _ _ w = _
-    rw [extendCoreZero_eq _ L.inner_pos _ (fun _ he _ hr => thetaEven_zero L B0 Z0 n hr he)
-      hX (heta.trans (commonWindow s hI).one_lt_inner.le)]
-    exact thetaEven_eq L B0 Z0 n (Real.sqrt_nonneg _)
-  · change extendCoreZero _ _ _ w = _
-    rw [extendCoreZero_eq _ L.inner_pos _ (fun _ he _ hr => zEven_zero L B0 Z0 n hr he)
-      hX (heta.trans (commonWindow s hI).one_lt_inner.le)]
-    exact zEven_eq L B0 Z0 n (Real.sqrt_nonneg _)
+  constructor <;> change extendCoreZero _ _ _ w = _
+  · rw [extendCoreZero_eq _ L.inner_pos _ (fun _ he _ hr => thetaEven_zero L B0 Z0 n hr he)
+          hX (heta.trans (commonWindow s hI).one_lt_inner.le)]
+    exact thetaEven_eq L B0 Z0 n (sqrt_nonneg _)
+  · rw [extendCoreZero_eq _ L.inner_pos _ (fun _ he _ hr => zEven_zero L B0 Z0 n hr he)
+          hX (heta.trans (commonWindow s hI).one_lt_inner.le)]
+    exact zEven_eq L B0 Z0 n (sqrt_nonneg _)
 
-theorem coefficients_stress_zero_left (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {w : ℝ × ℝ} (hw : w.1 ≤ inner / 8) :
+theorem coefficients_stress_zero_left Z0
+    hI n {w : ℝ × ℝ} (hw : w.1 ≤ inner / 8) :
     (coefficients L B0 Z0 hI).stressTheta n w = 0 ∧
     (coefficients L B0 Z0 hI).stressAxial n w = 0 :=
   ⟨extendCoreZero_zero_left _ L.inner_pos _ hw, extendCoreZero_zero_left _ L.inner_pos _ hw⟩
 
-theorem coefficients_stress_zero_right (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {B : ℝ} (hB : 0 ≤ B)
+theorem coefficients_stress_zero_right Z0
+    hI n {B} (hB : 0 ≤ B)
     (hTheta : Exterior B S (SlowStressSupport.stress 2
       (SlowResidualMatching.thetaDensity h C (asSlowProfiles s) n)))
     (hZ : Exterior B S (SlowStressSupport.stress 1
@@ -378,25 +362,21 @@ theorem coefficients_stress_zero_right (Z0 : ZeroOrderSolved s inner)
     {w : ℝ × ℝ} (hw : B ^ 2 / 2 ≤ w.1) :
     (coefficients L B0 Z0 hI).stressTheta n w = 0 ∧
     (coefficients L B0 Z0 hI).stressAxial n w = 0 := by
-  constructor
-  · apply extendCoreZero_zero_right _ _ _ hB _ hw
-    intro eta he R hR
-    rw [thetaEven_eq L B0 Z0 n (hB.trans hR)]
+  constructor <;> apply extendCoreZero_zero_right _ _ _ hB _ hw <;> intro eta he R hR
+  · rw [thetaEven_eq L B0 Z0 n (hB.trans hR)]
     exact hTheta eta he R hR
-  · apply extendCoreZero_zero_right _ _ _ hB _ hw
-    intro eta he R hR
-    rw [zEven_eq L B0 Z0 n (hB.trans hR)]
+  · rw [zEven_eq L B0 Z0 n (hB.trans hR)]
     exact hZ eta he R hR
 
-theorem coefficients_stress_zero_parameter (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {w : ℝ × ℝ}
+theorem coefficients_stress_zero_parameter Z0
+    hI n {w : ℝ × ℝ}
     (hw : (commonWindow s hI).outer ≤ |w.2|) :
     (coefficients L B0 Z0 hI).stressTheta n w = 0 ∧
     (coefficients L B0 Z0 hI).stressAxial n w = 0 :=
   ⟨extendCoreZero_zero_parameter _ _ _ hw, extendCoreZero_zero_parameter _ _ _ hw⟩
 
-theorem coefficients_stress_support (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {B : ℝ} (hB : 0 ≤ B)
+theorem coefficients_stress_support Z0
+    hI n {B} (hB : 0 ≤ B)
     (hTheta : Exterior B S (SlowStressSupport.stress 2
       (SlowResidualMatching.thetaDensity h C (asSlowProfiles s) n)))
     (hZ : Exterior B S (SlowStressSupport.stress 1
@@ -415,7 +395,7 @@ theorem coefficients_stress_support (Z0 : ZeroOrderSolved s inner)
   · by_contra hh
     have hz := coefficients_stress_zero_right L B0 Z0 hI n hB hTheta hZ (le_of_not_ge hh)
     exact hn (Prod.ext hz.1 hz.2)
-  · apply abs_le.mp
+  · apply abs_le.1
     by_contra hh
     have hz := coefficients_stress_zero_parameter L B0 Z0 hI n (le_of_not_ge hh)
     exact hn (Prod.ext hz.1 hz.2)
@@ -426,8 +406,8 @@ section ActualFlux
 
 variable {S : Set ℝ}
 
-theorem massHistory_extendEven (w : ParametricRadialExtension.ParameterWindow S)
-    (u : EvenProfile S) {R eta : ℝ} (hR : 0 ≤ R) (heta : |eta| ≤ w.inner) :
+theorem massHistory_extendEven w
+    (u : EvenProfile S) {R eta} (hR : 0 ≤ R) (heta : |eta| ≤ w.inner) :
     PositiveOrderMoments.massHistory u (R, eta) =
       ProfileHistories.primitive (extendEven w u) (R ^ 2 / 2, eta) := by
   apply massHistory_of_composition u _ hR
@@ -436,14 +416,13 @@ theorem massHistory_extendEven (w : ParametricRadialExtension.ParameterWindow S)
     exact (extendEven_pullback w u r heta).symm
 
 theorem parameterMassHistory_extendEven (hS : IsOpen S)
-    (w : ParametricRadialExtension.ParameterWindow S)
-    (u : EvenProfile S) {R eta : ℝ} (hR : 0 ≤ R) (heta : |eta| < w.inner) :
+    w
+    (u : EvenProfile S) {R eta} (hR : 0 ≤ R) (heta : |eta| < w.inner) :
     PositiveOrderMoments.parameterMassHistory u (R, eta) =
       ProfileHistories.primitive (ProfileHistories.parameterPartial (extendEven w u)) (R ^ 2 / 2, eta) := by
-  have heS : eta ∈ S := w.outer_subset (abs_lt.mp (heta.trans w.inner_lt_outer))
-  have hmass := ProfileHistories.primitive_smooth (PositiveOrderMoments.parameterDomain S hS)
-    (contDiffOn_fst.mul u.smooth)
-  have hd := parameter_derivative hS hmass heS R
+  have heS : eta ∈ S := w.outer_subset (abs_lt.1 (heta.trans w.inner_lt_outer))
+  have hd := parameter_derivative hS (ProfileHistories.primitive_smooth (PositiveOrderMoments.parameterDomain S hS)
+      (contDiffOn_fst.mul u.smooth)) heS R
   change HasDerivAt (fun t => PositiveOrderMoments.massHistory u (R, t))
     (ProfileHistories.parameterPartial (PositiveOrderMoments.massHistory u) (R, eta)) eta at hd
   rw [PositiveOrderMoments.massHistory_parameterPartial_on hS u.smooth heS] at hd
@@ -452,15 +431,14 @@ theorem parameterMassHistory_extendEven (hS : IsOpen S)
     (p := (R ^ 2 / 2, eta)) (mem_univ _)
   rw [ProfileHistories.parameterPartial_primitive SlowBorelBase.globalRadialDomain
     (extendEven_contDiff w u).contDiffOn (mem_univ _)] at hp
-  have he : (fun t => PositiveOrderMoments.massHistory u (R, t)) =ᶠ[𝓝 eta]
-      fun t => ProfileHistories.primitive (extendEven w u) (R ^ 2 / 2, t) := by
-    filter_upwards [(isOpen_Ioo.mem_nhds (abs_lt.mp heta))] with t ht
-    exact massHistory_extendEven w u hR (abs_lt.mpr ht).le
-  exact hd.unique (hp.congr_of_eventuallyEq he)
+  exact hd.unique (hp.congr_of_eventuallyEq (show (fun t => PositiveOrderMoments.massHistory u (R, t)) =ᶠ[𝓝 eta]
+      fun t => ProfileHistories.primitive (extendEven w u) (R ^ 2 / 2, t) by
+      filter_upwards [(isOpen_Ioo.mem_nhds (abs_lt.1 heta))] with t ht
+      exact massHistory_extendEven w u hR (abs_lt.2 ht).le))
 
-theorem fluxHistory_extendEven {h : ℝ} (d : Domain S h)
-    (w : ParametricRadialExtension.ParameterWindow S) (lam : ℝ)
-    (u : EvenProfile S) {R eta : ℝ} (hR : 0 ≤ R) (heta : |eta| < w.inner) :
+theorem fluxHistory_extendEven {h} (d : Domain S h)
+    w lam
+    (u : EvenProfile S) {R eta} (hR : 0 ≤ R) (heta : |eta| < w.inner) :
     PositiveOrderMoments.fluxHistory h lam u (R, eta) =
       SlowDivergence.radialFlux h lam (extendEven w u) (R ^ 2 / 2, eta) := by
   rw [SlowDivergence.radialFlux_eq_histories SlowBorelBase.globalRadialDomain
@@ -468,32 +446,29 @@ theorem fluxHistory_extendEven {h : ℝ} (d : Domain S h)
     PositiveOrderMoments.fluxHistory, massHistory_extendEven w u hR heta.le,
     parameterMassHistory_extendEven d.isOpen w u hR heta,
     extendEven_pullback w u R heta.le]
-  simp only [PositiveAxisSystem.dScale, CoordinateAlgebra.D, PositiveAxisSystem.edge,
+  simp [PositiveAxisSystem.dScale, CoordinateAlgebra.D, PositiveAxisSystem.edge,
     CoordinateAlgebra.d, PositiveAxisSystem.ell, CoordinateAlgebra.L]
   ring
 
 /-- The extended regular quotient is the actual radial flux of the
 extended axial coefficient. The identity includes X=0. -/
-theorem betaFromU_extended {h : ℝ} (d : Domain S h)
-    (w : ParametricRadialExtension.ParameterWindow S) (lam : ℝ) (u : EvenProfile S)
-    {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| < w.inner) :
+theorem betaFromU_extended {h} (d : Domain S h)
+    w lam u
+    {p} (hX : 0 ≤ p.1) (heta : |p.2| < w.inner) :
     p.1 * extendEven w (betaFromU d lam u) p = SlowDivergence.radialFlux h lam (extendEven w u) p := by
-  have heS : p.2 ∈ S := w.outer_subset (abs_lt.mp (heta.trans w.inner_lt_outer))
-  have hr : (Real.sqrt (2 * p.1)) ^ 2 / 2 = p.1 := by
-    rw [Real.sq_sqrt (mul_nonneg (by norm_num) hX)]
-    ring
+  have hr : (sqrt (2 * p.1)) ^ 2 / 2 = p.1 := by grind [sq_sqrt, mul_nonneg]
   rw [extendEven_eq w (betaFromU d lam u) hX heta.le]
-  change p.1 * betaFromU d lam u (Real.sqrt (2 * p.1), p.2) = _
+  change p.1 * betaFromU d lam u (sqrt (2 * p.1), p.2) = _
   calc
-    _ = (Real.sqrt (2 * p.1)) ^ 2 / 2 * betaFromU d lam u (Real.sqrt (2 * p.1), p.2) := by rw [hr]
-    _ = PositiveOrderMoments.fluxHistory h lam u (Real.sqrt (2 * p.1), p.2) :=
-      betaFromU_eq_fluxHistory d lam u (w := (Real.sqrt (2 * p.1), p.2)) heS
-    _ = SlowDivergence.radialFlux h lam (extendEven w u) ((Real.sqrt (2 * p.1)) ^ 2 / 2, p.2) :=
-      fluxHistory_extendEven d w lam u (Real.sqrt_nonneg _) heta
+    _ = (sqrt (2 * p.1)) ^ 2 / 2 * betaFromU d lam u (sqrt (2 * p.1), p.2) := by rw [hr]
+    _ = PositiveOrderMoments.fluxHistory h lam u (sqrt (2 * p.1), p.2) :=
+      betaFromU_eq_fluxHistory d lam u (w := (sqrt (2 * p.1), p.2)) (w.outer_subset (abs_lt.1 (heta.trans w.inner_lt_outer)) : p.2 ∈ S)
+    _ = SlowDivergence.radialFlux h lam (extendEven w u) ((sqrt (2 * p.1)) ^ 2 / 2, p.2) :=
+      fluxHistory_extendEven d w lam u (sqrt_nonneg _) heta
     _ = _ := by rw [hr]
 
-theorem extended_flux {h C : ℝ} (s : Scheme S h C) (hI : Icc (-1 : ℝ) 1 ⊆ S)
-    {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
+theorem extended_flux {h C} (s : Scheme S h C) hI
+    {n} (hn : 0 < n) {p} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
     p.1 * extendedCoefficient s hI n 2 p =
       SlowDivergence.radialFlux h (AxisSourceRegularity.slowOrder h n)
         (extendedCoefficient s hI n 1) p := by
@@ -502,9 +477,9 @@ theorem extended_flux {h C : ℝ} (s : Scheme S h C) (hI : Icc (-1 : ℝ) 1 ⊆ 
   rw [profiles_beta_eq s hn]
   exact betaFromU_extended s.domain _ _ _ hX (heta.trans_lt (commonWindow s hI).one_lt_inner)
 
-theorem extended_flux_zero {h C : ℝ} (s : Scheme S h C) (hI : Icc (-1 : ℝ) 1 ⊆ S)
+theorem extended_flux_zero {h C} (s : Scheme S h C) hI
     (hbase : s.base.beta = betaFromU s.domain 0 s.base.axial)
-    {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
+    {p} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
     p.1 * extendedCoefficient s hI 0 2 p =
       SlowDivergence.radialFlux h 0 (extendedCoefficient s hI 0 1) p := by
   change p.1 * extendEven (commonWindow s hI) (profiles s 0).beta p =
@@ -514,30 +489,26 @@ theorem extended_flux_zero {h C : ℝ} (s : Scheme S h C) (hI : Icc (-1 : ℝ) 1
 
 /-- The repaired mass row makes the actual positive-order stream primitive
 zero outside the common support radius. -/
-theorem extended_axial_primitive_zero {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
+theorem extended_axial_primitive_zero {h C} (s : Scheme S h C)
+    hI {n} (hn : 0 < n) {p : ℝ × ℝ}
     (hX : s.B ^ 2 / 2 ≤ p.1) (heta : |p.2| ≤ 1) :
     ProfileHistories.primitive (extendedCoefficient s hI n 1) p = 0 := by
   have hXp : 0 ≤ p.1 := (by positivity : 0 ≤ s.B ^ 2 / 2).trans hX
-  have hr2 : (Real.sqrt (2 * p.1)) ^ 2 / 2 = p.1 := by
-    rw [Real.sq_sqrt (mul_nonneg (by norm_num) hXp)]
-    ring
-  have hrB : s.B ≤ Real.sqrt (2 * p.1) := by
-    apply (sq_le_sq₀ s.B_pos.le (Real.sqrt_nonneg _)).mp
-    rw [Real.sq_sqrt (mul_nonneg (by norm_num) hXp)]
-    linarith
-  have hm : PositiveOrderMoments.massHistory (profiles s n).axial
-      (Real.sqrt (2 * p.1), p.2) = 0 := by
-    change (∫ R in (0 : ℝ)..Real.sqrt (2 * p.1), R * (profiles s n).axial (R, p.2)) = 0
-    rw [← PositiveOrderMoments.positiveIntegral_eq_primitive s.B_pos.le hrB
-      (fun R hR => by rw [profiles_axial_exterior s n p.2 (hI (abs_le.mp heta)) R hR, mul_zero])]
-    have hh := congrFun (profiles_moments s hn (hI (abs_le.mp heta))) (0 : Fin 5)
-    simpa only [PositiveOrderMoments.moments, PositiveOrderMoments.rowDensity,
-      PositiveOrderMoments.slice, Matrix.cons_val_zero, Pi.zero_apply] using hh
   have he := massHistory_extendEven (commonWindow s hI) (profiles s n).axial
-    (Real.sqrt_nonneg (2 * p.1)) (heta.trans (commonWindow s hI).one_lt_inner.le)
-  rw [hr2] at he
-  exact he.symm.trans hm
+    (sqrt_nonneg (2 * p.1)) (heta.trans (commonWindow s hI).one_lt_inner.le)
+  rw [(show (sqrt (2 * p.1)) ^ 2 / 2 = p.1 by
+      rw [sq_sqrt (mul_nonneg (by norm_num) hXp)]
+      ring)] at he
+  exact he.symm.trans (show PositiveOrderMoments.massHistory (profiles s n).axial
+      (sqrt (2 * p.1), p.2) = 0 by
+      change (∫ R in (0 : ℝ)..sqrt (2 * p.1), R * (profiles s n).axial (R, p.2)) = 0
+      rw [← PositiveOrderMoments.positiveIntegral_eq_primitive s.B_pos.le (show s.B ≤ sqrt (2 * p.1) by
+          apply (sq_le_sq₀ s.B_pos.le (sqrt_nonneg _)).1
+          rw [sq_sqrt (mul_nonneg (by norm_num) hXp)]
+          linarith)
+        (fun R hR => by rw [profiles_axial_exterior s n p.2 (hI (abs_le.1 heta)) R hR, mul_zero])]
+      simpa [PositiveOrderMoments.moments, PositiveOrderMoments.rowDensity,
+        PositiveOrderMoments.slice, Matrix.cons_val_zero, Pi.zero_apply] using (congrFun (profiles_moments s hn (hI (abs_le.1 heta))) (0 : Fin 5)))
 
 end ActualFlux
 
@@ -555,27 +526,27 @@ noncomputable def baseFields : Coefficient S where
   beta := betaFromU d 0 (radialPullback P.U P.U_smooth hD)
   pressure := radialPullback P.pressure P.pressure_smooth hD
 
-theorem baseFields_phi {p : ℝ × ℝ} (hX : 0 ≤ p.1) :
+theorem baseFields_phi {p} (hX : 0 ≤ p.1) :
     xProfile (baseFields d C P hD).phi p = C * P.f p := by
   change C * xProfile (radialPullback P.f P.f_smooth hD) p = _
   rw [radialPullback_xProfile _ _ _ hX]
 
-theorem baseFields_axial {p : ℝ × ℝ} (hX : 0 ≤ p.1) :
+theorem baseFields_axial {p} (hX : 0 ≤ p.1) :
     xProfile (baseFields d C P hD).axial p = P.U p :=
   radialPullback_xProfile P.U P.U_smooth hD hX
 
-theorem baseFields_pressure {p : ℝ × ℝ} (hX : 0 ≤ p.1) :
+theorem baseFields_pressure {p} (hX : 0 ≤ p.1) :
     xProfile (baseFields d C P hD).pressure p = P.pressure p :=
   radialPullback_xProfile P.pressure P.pressure_smooth hD hX
 
-theorem baseFields_angular (hC : C ≠ 0) {R eta : ℝ} (hR : 0 ≤ R) :
+theorem baseFields_angular (hC : C ≠ 0) {R eta} (hR : 0 ≤ R) :
     angularField C (baseFields d C P hD).phi (R, eta) = P.E (R ^ 2 / 2, eta) := by
   change R / C * (C * P.f (R ^ 2 / 2, eta)) =
-    Real.sqrt (2 * (R ^ 2 / 2)) * P.f (R ^ 2 / 2, eta)
-  rw [show 2 * (R ^ 2 / 2) = R ^ 2 by ring, Real.sqrt_sq hR]
+    sqrt (2 * (R ^ 2 / 2)) * P.f (R ^ 2 / 2, eta)
+  rw [show 2 * (R ^ 2 / 2) = R ^ 2 by ring, sqrt_sq hR]
   field_simp
 
-theorem baseFields_mass {R eta : ℝ} (hR : 0 ≤ R) (heta : eta ∈ S) :
+theorem baseFields_mass {R eta} (hR : 0 ≤ R) (heta : eta ∈ S) :
     PositiveOrderMoments.massHistory (baseFields d C P hD).axial (R, eta) =
       P.M (R ^ 2 / 2, eta) := by
   apply massHistory_of_composition _ _ hR
@@ -585,13 +556,12 @@ theorem baseFields_mass {R eta : ℝ} (hR : 0 ≤ R) (heta : eta ∈ S) :
   · intro r _
     rfl
 
-theorem baseFields_parameterMass {R eta : ℝ} (hR : 0 ≤ R) (heta : eta ∈ S) :
+theorem baseFields_parameterMass {R eta} (hR : 0 ≤ R) (heta : eta ∈ S) :
     PositiveOrderMoments.parameterMassHistory (baseFields d C P hD).axial (R, eta) =
       ProfileHistories.primitive (ProfileHistories.parameterPartial P.U) (R ^ 2 / 2, eta) := by
   have hu := (baseFields d C P hD).axial.smooth
-  have hm := ProfileHistories.primitive_smooth (PositiveOrderMoments.parameterDomain S d.isOpen)
-    (contDiffOn_fst.mul hu)
-  have hd := parameter_derivative d.isOpen hm heta R
+  have hd := parameter_derivative d.isOpen (ProfileHistories.primitive_smooth (PositiveOrderMoments.parameterDomain S d.isOpen)
+      (contDiffOn_fst.mul hu)) heta R
   change HasDerivAt (fun t => PositiveOrderMoments.massHistory (baseFields d C P hD).axial (R, t))
     (ProfileHistories.parameterPartial (PositiveOrderMoments.massHistory (baseFields d C P hD).axial) (R, eta)) eta at hd
   rw [PositiveOrderMoments.massHistory_parameterPartial_on d.isOpen hu heta] at hd
@@ -605,7 +575,7 @@ theorem baseFields_parameterMass {R eta : ℝ} (hR : 0 ≤ R) (heta : eta ∈ S)
   filter_upwards [d.isOpen.mem_nhds heta] with t ht
   exact baseFields_mass d C P hD hR ht
 
-theorem baseFields_beta_flux {R eta : ℝ} (hR : 0 ≤ R) (heta : eta ∈ S) :
+theorem baseFields_beta_flux {R eta} (hR : 0 ≤ R) (heta : eta ∈ S) :
     R ^ 2 / 2 * (baseFields d C P hD).beta (R, eta) =
       SlowDivergence.radialFlux h 0 P.U (R ^ 2 / 2, eta) := by
   rw [SlowDivergence.radialFlux_eq_histories D P.U_smooth h 0
@@ -616,37 +586,31 @@ theorem baseFields_beta_flux {R eta : ℝ} (hR : 0 ≤ R) (heta : eta ∈ S) :
   change (eta * R ^ 2 * P.U (R ^ 2 / 2, eta) -
     2 * eta * (PositiveAxisSystem.dScale h + 0) * P.M (R ^ 2 / 2, eta) -
     PositiveAxisSystem.edge eta * _) / PositiveAxisSystem.ell h eta = _
-  simp only [PositiveAxisSystem.dScale, CoordinateAlgebra.D, PositiveAxisSystem.edge,
+  simp [PositiveAxisSystem.dScale, CoordinateAlgebra.D, PositiveAxisSystem.edge,
     CoordinateAlgebra.d, PositiveAxisSystem.ell, CoordinateAlgebra.L, ProfileHistories.Profiles.M]
   ring
 
-theorem baseFields_beta_value {p : ℝ × ℝ} (hX : 0 < p.1) (heta : p.2 ∈ S) :
-    xProfile (baseFields d C P hD).beta p = SlowDivergence.radialFlux h 0 P.U p / p.1 := by
-  have he := baseFields_beta_flux d C P hD (Real.sqrt_nonneg (2 * p.1)) heta
-  have hr : (Real.sqrt (2 * p.1)) ^ 2 / 2 = p.1 := by
-    rw [Real.sq_sqrt (by positivity)]
-    ring
-  rw [hr] at he
-  exact (eq_div_iff hX.ne').mpr (by simpa only [xProfile, mul_comm] using he)
+theorem baseFields_beta_value {p} (hX : 0 < p.1) (heta : p.2 ∈ S) :
+    xProfile (baseFields d C P hD).beta p = SlowDivergence.radialFlux h 0 P.U p / p.1 := by grind [xProfile, mul_comm, baseFields_beta_flux, sqrt_nonneg, sq_sqrt, eq_div_iff]
 
-theorem baseFields_axial_exterior {B : ℝ} (hB : 0 ≤ B)
+theorem baseFields_axial_exterior {B} (hB : 0 ≤ B)
     (hu : ∀ eta ∈ S, ∀ X, B ^ 2 / 2 ≤ X → P.U (X, eta) = 0) :
     Exterior B S (baseFields d C P hD).axial := by
-  intro eta heta R hR
-  apply hu eta heta
+  intro eta hA R hR
+  apply hu eta hA
   exact div_le_div_of_nonneg_right ((sq_le_sq₀ hB (hB.trans hR)).2 hR) (by norm_num)
 
-theorem baseFields_beta_exterior {B : ℝ} (hB : 0 < B)
+theorem baseFields_beta_exterior {B} (hB : 0 < B)
     (hu : ∀ eta ∈ S, ∀ X, B ^ 2 / 2 ≤ X → P.U (X, eta) = 0)
     (hm : ∀ eta ∈ S, P.M (B ^ 2 / 2, eta) = 0) :
     Exterior B S (baseFields d C P hD).beta := by
   have hex := baseFields_axial_exterior d C P hD hB.le hu
   apply reconstructed_beta_exterior d 0 _ hB hex
-  intro eta heta
+  intro eta hA
   rw [PositiveOrderMoments.positiveIntegral_eq_primitive hB.le le_rfl
-    (fun R hR => by rw [hex eta heta R hR, mul_zero])]
+    (fun R hR => by rw [hex eta hA R hR, mul_zero])]
   change PositiveOrderMoments.massHistory (baseFields d C P hD).axial (B, eta) = 0
-  rw [baseFields_mass d C P hD hB.le heta, hm eta heta]
+  rw [baseFields_mass d C P hD hB.le hA, hm eta hA]
 
 /-- Finite exterior and pure-power facts suffice to construct the input
 record for the actual infinite repair recursion. -/
@@ -678,7 +642,7 @@ variable {S : Set ℝ} {h C r : ℝ} {D D' : ProfileHistories.RadialDomain}
   (hQ : ∀ X, 0 ≤ X → ∀ eta ∈ S, (X, eta) ∈ D'.carrier)
 
 theorem local_average_eq
-    (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S)) {p : ℝ × ℝ}
+    (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S)) {p}
     (hp : p ∈ Ico 0 r ×ˢ S) : P.Ubar p = Q.Ubar p := by
   change (∫ t in (0 : ℝ)..1, P.U (t * p.1, p.2)) = ∫ t in (0 : ℝ)..1, Q.U (t * p.1, p.2)
   apply intervalIntegral.integral_congr
@@ -691,38 +655,33 @@ theorem local_flux_eq (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S))
     {p : ℝ × ℝ} (hX : 0 < p.1) (hi : p.1 < r) (heta : p.2 ∈ S) :
     SlowDivergence.radialFlux h 0 P.U p = SlowDivergence.radialFlux h 0 Q.U p := by
   have hn := (isOpen_Ioo.prod d.isOpen).mem_nhds ⟨⟨hX, hi⟩, heta⟩
-  have hug : P.U =ᶠ[𝓝 p] Q.U := by
-    filter_upwards [hn] with q hq
-    exact hu ⟨⟨hq.1.1.le, hq.1.2⟩, hq.2⟩
-  have hag : ProfileHistories.average P.U =ᶠ[𝓝 p] ProfileHistories.average Q.U := by
-    filter_upwards [hn] with q hq
-    exact local_average_eq P Q hu ⟨⟨hq.1.1.le, hq.1.2⟩, hq.2⟩
-  exact (NaturalCoefficientBridge.radialFlux_congr_germ h 0 hug hag).eq_of_nhds
+  exact (NaturalCoefficientBridge.radialFlux_congr_germ h 0 (show P.U =ᶠ[𝓝 p] Q.U by
+      filter_upwards [hn] with q hq
+      exact hu ⟨⟨hq.1.1.le, hq.1.2⟩, hq.2⟩) (show ProfileHistories.average P.U =ᶠ[𝓝 p] ProfileHistories.average Q.U by
+      filter_upwards [hn] with q hq
+      exact local_average_eq P Q hu ⟨⟨hq.1.1.le, hq.1.2⟩, hq.2⟩)).eq_of_nhds
 
 theorem local_beta_eq_pos (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S))
-    {p : ℝ × ℝ} (hX : 0 < p.1) (hi : p.1 < r) (heta : p.2 ∈ S) :
+    {p} (hX : 0 < p.1) (hi : p.1 < r) (heta : p.2 ∈ S) :
     xProfile (baseFields d C P hP).beta p = xProfile (baseFields d C Q hQ).beta p := by
   rw [baseFields_beta_value d C P hP hX heta, baseFields_beta_value d C Q hQ hX heta,
     local_flux_eq d P Q hu hX hi heta]
 
 theorem local_beta_eq_axis (hr : 0 < r) (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S))
-    {eta : ℝ} (heta : eta ∈ S) :
+    {eta} (heta : eta ∈ S) :
     (baseFields d C P hP).beta (0, eta) = (baseFields d C Q hQ).beta (0, eta) := by
-  have hs : 0 < Real.sqrt r := Real.sqrt_pos.mpr hr
-  have he : EqOn (fun R => (baseFields d C P hP).beta (R, eta))
-      (fun R => (baseFields d C Q hQ).beta (R, eta)) (Ioo 0 (Real.sqrt r)) := by
-    intro R hR
-    have hi : R ^ 2 / 2 < r := by
-      have hsq := (sq_lt_sq₀ hR.1.le hs.le).2 hR.2
-      rw [Real.sq_sqrt hr.le] at hsq
-      linarith [sq_nonneg R]
-    change (baseFields d C P hP).beta (R, eta) = (baseFields d C Q hQ).beta (R, eta)
-    rw [← xProfile_radius (baseFields d C P hP).beta hR.1.le eta,
-      ← xProfile_radius (baseFields d C Q hQ).beta hR.1.le eta]
-    exact local_beta_eq_pos d P Q hP hQ hu (div_pos (sq_pos_of_pos hR.1) (by norm_num)) hi heta
-  have hc := he.closure (slice_smooth (baseFields d C P hP).beta.smooth heta).continuous
-    (slice_smooth (baseFields d C Q hQ).beta.smooth heta).continuous
-  apply hc
+  have hs : 0 < sqrt r := sqrt_pos.2 hr
+  apply ((show EqOn (fun R => (baseFields d C P hP).beta (R, eta))
+        (fun R => (baseFields d C Q hQ).beta (R, eta)) (Ioo 0 (sqrt r)) by
+        intro R hR
+        change (baseFields d C P hP).beta (R, eta) = (baseFields d C Q hQ).beta (R, eta)
+        rw [← xProfile_radius (baseFields d C P hP).beta hR.1.le eta,
+          ← xProfile_radius (baseFields d C Q hQ).beta hR.1.le eta]
+        exact local_beta_eq_pos d P Q hP hQ hu (div_pos (sq_pos_of_pos hR.1) (by norm_num)) (show R ^ 2 / 2 < r by
+            have hsq := (sq_lt_sq₀ hR.1.le hs.le).2 hR.2
+            rw [sq_sqrt hr.le] at hsq
+            linarith [sq_nonneg R]) heta).closure (slice_smooth (baseFields d C P hP).beta.smooth heta).continuous
+      (slice_smooth (baseFields d C Q hQ).beta.smooth heta).continuous)
   rw [closure_Ioo hs.ne]
   exact ⟨le_rfl, hs.le⟩
 
@@ -730,7 +689,7 @@ theorem local_beta_eq_axis (hr : 0 < r) (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S))
 pressure and beta conclusions are derived from actual integrals and germs. -/
 theorem baseFields_local_eq (hr : 0 < r) (h0 : P.pressure0 = Q.pressure0)
     (hf : EqOn P.f Q.f (Ico 0 r ×ˢ S)) (hu : EqOn P.U Q.U (Ico 0 r ×ˢ S))
-    (i : Fin 4) {p : ℝ × ℝ} (hp : p ∈ Ico 0 r ×ˢ S) :
+    i {p} (hp : p ∈ Ico 0 r ×ˢ S) :
     xProfile (component (baseFields d C P hP) i) p =
       xProfile (component (baseFields d C Q hQ) i) p := by
   fin_cases i
@@ -742,9 +701,9 @@ theorem baseFields_local_eq (hr : 0 < r) (h0 : P.pressure0 = Q.pressure0)
     by_cases hX : p.1 = 0
     · have hp' : p = (0, p.2) := Prod.ext hX rfl
       rw [hp']
-      simpa only [xProfile, mul_zero, Real.sqrt_zero] using
+      simpa [xProfile, mul_zero, sqrt_zero] using
         local_beta_eq_axis d P Q hP hQ hr hu hp.2
-    · exact local_beta_eq_pos d P Q hP hQ hu (lt_of_le_of_ne hp.1.1 (Ne.symm hX)) hp.1.2 hp.2
+    · grind [local_beta_eq_pos, lt_of_le_of_ne]
   · change xProfile (baseFields d C P hP).pressure p = xProfile (baseFields d C Q hQ).pressure p
     rw [baseFields_pressure d C P hP hp.1.1, baseFields_pressure d C Q hQ hp.1.1]
     exact (ActualSlowAxis.histories_congr_below P Q hp.1.1 (congrFun h0 p.2)
@@ -761,130 +720,92 @@ noncomputable def nominalOuterX : ℝ :=
   max W.controls.radius (max (OutgoingDilation.pulseEndRadius F W.controls.radius)
     (ReservedPatches.right F W.controls.radius .positive)) + 1
 
-noncomputable def nominalOuterRadius : ℝ := Real.sqrt (2 * nominalOuterX W)
+noncomputable def nominalOuterRadius : ℝ := sqrt (2 * nominalOuterX W)
 
-theorem nominalOuterX_gt_radius : W.controls.radius < nominalOuterX W := by
-  have := le_max_left W.controls.radius
-    (max (OutgoingDilation.pulseEndRadius F W.controls.radius)
-      (ReservedPatches.right F W.controls.radius .positive))
-  dsimp [nominalOuterX]
-  linarith
+theorem nominalOuterX_gt_radius : W.controls.radius < nominalOuterX W := by grind [nominalOuterX, le_max_left]
 
 theorem nominalOuterX_pos : 0 < nominalOuterX W :=
   W.controls.radius_pos.trans (nominalOuterX_gt_radius W)
 
-theorem nominalOuterX_gt_pulse : OutgoingDilation.pulseEndRadius F W.controls.radius < nominalOuterX W := by
-  have h₁ := le_max_left (OutgoingDilation.pulseEndRadius F W.controls.radius)
-    (ReservedPatches.right F W.controls.radius .positive)
-  have h₂ := le_max_right W.controls.radius
-    (max (OutgoingDilation.pulseEndRadius F W.controls.radius)
-      (ReservedPatches.right F W.controls.radius .positive))
-  dsimp [nominalOuterX]
-  linarith
+theorem nominalOuterX_gt_pulse : OutgoingDilation.pulseEndRadius F W.controls.radius < nominalOuterX W := by grind [nominalOuterX, le_max_left, le_max_right]
 
-theorem nominalOuterX_gt_patch : ReservedPatches.right F W.controls.radius .positive < nominalOuterX W := by
-  have h₁ := le_max_right (OutgoingDilation.pulseEndRadius F W.controls.radius)
-    (ReservedPatches.right F W.controls.radius .positive)
-  have h₂ := le_max_right W.controls.radius
-    (max (OutgoingDilation.pulseEndRadius F W.controls.radius)
-      (ReservedPatches.right F W.controls.radius .positive))
-  dsimp [nominalOuterX]
-  linarith
+theorem nominalOuterX_gt_patch : ReservedPatches.right F W.controls.radius .positive < nominalOuterX W := by grind [nominalOuterX, le_max_right]
 
 theorem nominalOuterRadius_pos : 0 < nominalOuterRadius W :=
-  Real.sqrt_pos.2 (mul_pos (by norm_num) (nominalOuterX_pos W))
+  sqrt_pos.2 (mul_pos (by norm_num) (nominalOuterX_pos W))
 
-theorem nominalOuterRadius_square : nominalOuterRadius W ^ 2 / 2 = nominalOuterX W := by
-  rw [nominalOuterRadius, Real.sq_sqrt (mul_nonneg (by norm_num) (nominalOuterX_pos W).le)]
-  ring
+theorem nominalOuterRadius_square : nominalOuterRadius W ^ 2 / 2 = nominalOuterX W := by grind [nominalOuterRadius, sq_sqrt, mul_nonneg, nominalOuterX_pos]
 
 theorem nominal_patch_before_outer :
     ReservedPatches.radialRight F W.controls.radius .positive < nominalOuterRadius W := by
-  apply Real.sqrt_lt_sqrt (mul_nonneg (by norm_num)
+  apply sqrt_lt_sqrt (mul_nonneg (by norm_num)
     (ReservedPatches.right_pos F W.controls.radius W.controls.radius_pos .positive).le)
   exact mul_lt_mul_of_pos_left (nominalOuterX_gt_patch W) (by norm_num)
 
 theorem nominal_pulse_gt_radius : W.controls.radius < OutgoingDilation.pulseEndRadius F W.controls.radius := by
-  have hp : 0 < F.data.core.endpoint := by
-    dsimp only [OutgoingSchedule.Parameters.endpoint]
-    linarith [F.data.core.pulseStart_pos, F.data.core.pulseLength_pos]
-  simpa only [OutgoingDilation.radius, Real.exp_zero, mul_one, OutgoingDilation.pulseEndRadius] using
-    ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos hp
-
-theorem nominalOuterX_eq_pulse :
-    nominalOuterX W = OutgoingDilation.pulseEndRadius F W.controls.radius + 1 := by
-  have hp : ReservedPatches.right F W.controls.radius .positive <
-      OutgoingDilation.pulseEndRadius F W.controls.radius := by
-    apply ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos
-    have hc := (ReservedPatches.clock_inside_wait F .positive).2
-    dsimp only [OutgoingSchedule.Parameters.endpoint]
-    linarith [F.data.core.pulseLength_pos]
-  simp only [nominalOuterX, max_eq_left hp.le, max_eq_right (nominal_pulse_gt_radius W).le]
+  simpa [OutgoingDilation.radius, exp_zero, mul_one, OutgoingDilation.pulseEndRadius] using
+    ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos (show 0 < F.data.core.endpoint by
+        dsimp [OutgoingSchedule.Parameters.endpoint]
+        linarith [F.data.core.pulseStart_pos, F.data.core.pulseLength_pos])
 
 /-- The common higher-order support radius is strictly inside the later
 heat switch and hence before the order-one terminal collar. -/
 theorem nominalOuterX_lt_switch : nominalOuterX W < OutgoingDilation.switchRadius F W.controls.radius := by
-  have hflat : 1 < OutgoingTail.flattenLength := by
-    have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    dsimp only [OutgoingTail.flattenLength]
+  have hA : 1 < OutgoingTail.flattenLength := by
+    have hB : 0 < log 2 := log_pos (by norm_num)
+    dsimp [OutgoingTail.flattenLength]
     nlinarith [OutgoingTail.stepBound_ge_one]
   have hc : F.data.core.endpoint + 1 < HeatTailEdit.switchStart F.data := by
     have h₁ := OutgoingTail.releaseStart_gt_flattenEnd F.data
     have h₂ := OutgoingTail.tailStart_gt_release F.data
-    dsimp only [OutgoingTail.TailData.flattenEnd] at h₁
-    dsimp only [HeatTailEdit.switchStart]
+    dsimp [OutgoingTail.TailData.flattenEnd] at h₁
+    dsimp [HeatTailEdit.switchStart]
     linarith
-  have hr : 1 < W.controls.radius := by
-    have hx := (W.controls.Xi_lt_heatJoin W.separated).trans W.controls.heatJoin_lt_radius
-    norm_num [NominalProfile.Xi] at hx
-    linarith
-  have hp : 1 < OutgoingDilation.pulseEndRadius F W.controls.radius := hr.trans (nominal_pulse_gt_radius W)
-  have he : (2 : ℝ) ≤ Real.exp 1 := by
-    have he := Real.add_one_le_exp (1 : ℝ)
-    linarith
-  rw [nominalOuterX_eq_pulse]
+  have hp : 1 < OutgoingDilation.pulseEndRadius F W.controls.radius := (show 1 < W.controls.radius by
+      have hx := (W.controls.Xi_lt_heatJoin W.separated).trans W.controls.heatJoin_lt_radius
+      norm_num [NominalProfile.Xi] at hx
+      linarith).trans (nominal_pulse_gt_radius W)
+  rw [(show nominalOuterX W = OutgoingDilation.pulseEndRadius F W.controls.radius + 1 by
+      simp [nominalOuterX, max_eq_left (show ReservedPatches.right F W.controls.radius .positive <
+          OutgoingDilation.pulseEndRadius F W.controls.radius by
+          apply ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos
+          have hc := (ReservedPatches.clock_inside_wait F .positive).2
+          dsimp [OutgoingSchedule.Parameters.endpoint]
+          linarith [F.data.core.pulseLength_pos]).le, max_eq_right (nominal_pulse_gt_radius W).le])]
   calc
     OutgoingDilation.pulseEndRadius F W.controls.radius + 1 <
         OutgoingDilation.pulseEndRadius F W.controls.radius * 2 := by linarith
-    _ ≤ OutgoingDilation.pulseEndRadius F W.controls.radius * Real.exp 1 :=
-      mul_le_mul_of_nonneg_left he (by linarith)
+    _ ≤ OutgoingDilation.pulseEndRadius F W.controls.radius * exp 1 :=
+      mul_le_mul_of_nonneg_left (show (2 : ℝ) ≤ exp 1 by
+          have he := add_one_le_exp (1 : ℝ)
+          linarith) (by linarith)
     _ = OutgoingDilation.radius W.controls.radius (F.data.core.endpoint + 1) := by
-      rw [OutgoingDilation.pulseEndRadius, OutgoingDilation.radius, OutgoingDilation.radius, Real.exp_add]
+      rw [OutgoingDilation.pulseEndRadius, OutgoingDilation.radius, OutgoingDilation.radius, exp_add]
       ring
     _ < OutgoingDilation.switchRadius F W.controls.radius :=
       ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos hc
 
-theorem matching_before_window (slot : ReservedPatches.Slot) {X : ℝ}
-    (hX : X ∈ ReservedPatches.window F W.controls.radius slot) : W.controls.radius < X := by
-  have hc : 0 < ReservedPatches.leftClock F slot :=
-    F.data.core.holdStart_pos.trans (ReservedPatches.clock_inside_wait F slot).1
-  have hs := ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos hc
-  have hleft : W.controls.radius < ReservedPatches.left F W.controls.radius slot := by
-    simpa only [OutgoingDilation.radius, Real.exp_zero, mul_one, ReservedPatches.left] using hs
-  exact hleft.trans hX.1
+theorem matching_before_window slot {X}
+    (hX : X ∈ ReservedPatches.window F W.controls.radius slot) : W.controls.radius < X := (show W.controls.radius < ReservedPatches.left F W.controls.radius slot by simpa [OutgoingDilation.radius, exp_zero, mul_one, ReservedPatches.left] using (ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos (F.data.core.holdStart_pos.trans (ReservedPatches.clock_inside_wait F slot).1 : 0 < ReservedPatches.leftClock F slot))).trans hX.1
 
-theorem nominal_positive_patch {R eta : ℝ}
+theorem nominal_positive_patch {R eta}
     (hR : R ∈ ReservedPatches.radialWindow F W.controls.radius .positive) :
     W.U (R ^ 2 / 2, eta) = 0 ∧
     W.E (R ^ 2 / 2, eta) =
       FiveRowRank.background F.data.core.lam (ReservedPatches.radialAmplitude F W.controls.radius eta) R := by
   have hx := ReservedPatches.radial_mem_window F W.controls.radius W.controls.radius_pos .positive hR
-  have hmatch := matching_before_window W .positive hx
-  have hsep : ReservedPatches.right F W.controls.radius .heat ≤
-      ReservedPatches.left F W.controls.radius .positive := by
-    apply (ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos).monotone
-    dsimp [ReservedPatches.rightClock, ReservedPatches.leftClock,
-      ReservedPatches.rightOffset, ReservedPatches.leftOffset]
-    linarith
-  have he : W.E (R ^ 2 / 2, eta) = OutgoingDilation.E F W.controls.radius (R ^ 2 / 2, eta) :=
-    W.E_outgoing_between_patch_and_switch hmatch.le
-      (by rw [← ReservedPatches.heat_right]; exact hsep.trans hx.1.le)
-      (hx.2.le.trans (ReservedPatches.right_before_switch F W.controls.radius W.controls.radius_pos .positive).le)
-  have hrpos := (ReservedPatches.radialLeft_pos F W.controls.radius W.controls.radius_pos .positive).trans hR.1
+  have hA := matching_before_window W .positive hx
   have hc := ReservedPatches.clean_fields F W.controls.radius W.controls.radius_pos .positive eta hx
-  refine ⟨(W.U_outgoing (W.controls.heatJoin_lt_radius.trans hmatch)).trans hc.1, ?_⟩
-  rw [he, hc.2, ReservedPatches.square_half_power _ _ hrpos]
-  simp only [ReservedPatches.radialAmplitude, FiveRowRank.background, mul_assoc]
+  refine ⟨(W.U_outgoing (W.controls.heatJoin_lt_radius.trans hA)).trans hc.1, ?_⟩
+  rw [(W.E_outgoing_between_patch_and_switch hA.le
+      (by rw [← ReservedPatches.heat_right]; exact (show ReservedPatches.right F W.controls.radius .heat ≤
+      ReservedPatches.left F W.controls.radius .positive by
+          apply (ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos).monotone
+          dsimp [ReservedPatches.rightClock, ReservedPatches.leftClock,
+            ReservedPatches.rightOffset, ReservedPatches.leftOffset]
+          linarith).trans hx.1.le)
+      (hx.2.le.trans (ReservedPatches.right_before_switch F W.controls.radius W.controls.radius_pos .positive).le) : W.E (R ^ 2 / 2, eta) = OutgoingDilation.E F W.controls.radius (R ^ 2 / 2, eta)), hc.2, ReservedPatches.square_half_power _ _ ((ReservedPatches.radialLeft_pos F W.controls.radius W.controls.radius_pos .positive).trans hR.1)]
+  simp [ReservedPatches.radialAmplitude, FiveRowRank.background, mul_assoc]
 
 variable {S : Set ℝ} (d : Domain S F.data.h)
   (hD : ∀ X, 0 ≤ X → ∀ eta ∈ S, (X, eta) ∈ W.domain.carrier)
@@ -893,21 +814,20 @@ include hD
 
 theorem nominal_axial_exterior :
     ∀ eta ∈ S, ∀ X, nominalOuterRadius W ^ 2 / 2 ≤ X → W.profiles.U (X, eta) = 0 := by
-  intro eta heta X hX
+  intro eta hA X hX
   rw [nominalOuterRadius_square] at hX
-  have hmatch := (nominalOuterX_gt_radius W).trans_le hX
-  exact (W.after_pulse_open (W.controls.heatJoin_lt_radius.trans hmatch)
-    (hD X ((nominalOuterX_pos W).le.trans hX) eta heta)
+  exact (W.after_pulse_open (W.controls.heatJoin_lt_radius.trans ((nominalOuterX_gt_radius W).trans_le hX))
+    (hD X ((nominalOuterX_pos W).le.trans hX) eta hA)
     ((nominalOuterX_gt_pulse W).le.trans hX)).1
 
 theorem nominal_mass_exterior :
     ∀ eta ∈ S, W.profiles.M (nominalOuterRadius W ^ 2 / 2, eta) = 0 := by
-  intro eta heta
+  intro eta hA
   rw [nominalOuterRadius_square]
   change (∫ x in (0 : ℝ)..nominalOuterX W, W.U (x, eta)) = 0
   rw [intervalIntegral.integral_of_le (nominalOuterX_pos W).le]
   exact (W.after_pulse_open (W.controls.heatJoin_lt_radius.trans (nominalOuterX_gt_radius W))
-    (hD _ (nominalOuterX_pos W).le eta heta) (nominalOuterX_gt_pulse W).le).2
+    (hD _ (nominalOuterX_pos W).le eta hA) (nominalOuterX_gt_pulse W).le).2
 
 /-- A finite base input constructed from the same nominal witness,
 with the manuscript's reserved positive-order patch. -/
@@ -923,7 +843,7 @@ noncomputable def nominalBaseData :
     (fun eta _ => (ReservedPatches.radialAmplitude_pos F W.controls.radius eta).ne')
     (fun _ _ _ hR => (nominal_positive_patch W hR).1)
     (fun eta _ R hR => by
-      change Real.sqrt (2 * (R ^ 2 / 2)) * W.f (R ^ 2 / 2, eta) = _
+      change sqrt (2 * (R ^ 2 / 2)) * W.f (R ^ 2 / 2, eta) = _
       rw [← W.E_eq_sqrt_f (p := (R ^ 2 / 2, eta)) (div_pos (sq_pos_of_pos
         ((ReservedPatches.radialLeft_pos F W.controls.radius W.controls.radius_pos .positive).trans hR.1)) (by norm_num))]
       exact (nominal_positive_patch W hR).2)
@@ -935,8 +855,7 @@ section CoherentHierarchy
 variable {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
 
 theorem nominalPressure_eq : F.axisDatum = PressureDatum.pressure
-    (SchedulePressure.clockWeight F.data) (SchedulePressure.shapeExponent F.data) :=
-  F.axisDatum_eq.trans (SchedulePressure.axisPressure_eq F.data)
+    (SchedulePressure.clockWeight F.data) (SchedulePressure.shapeExponent F.data) := by simp [F.axisDatum_eq, SchedulePressure.axisPressure_eq]
 
 noncomputable def nominalTube :=
   ActualSlowAxis.constructedTube (SchedulePressure.admissible F.data) (nominalPressure_eq (F := F))
@@ -967,44 +886,38 @@ theorem nominalParameters_open : IsOpen (nominalParameters W) :=
     ((nominalComplexDomain_open W).preimage Complex.continuous_ofReal)
 
 theorem nominalParameters_contains : Icc (-1 : ℝ) 1 ⊆ nominalParameters W := by
-  intro eta heta
-  refine ⟨W.domain_contains le_rfl heta, ?_⟩
-  exact ActualSlowAxis.parameterDomain_real (nominalTube W).real_mem heta
+  intro eta hA
+  refine ⟨W.domain_contains le_rfl hA, ?_⟩
+  exact ActualSlowAxis.parameterDomain_real (nominalTube W).real_mem hA
 
-theorem nominalParameters_domain (X : ℝ) (hX : 0 ≤ X) (eta : ℝ)
+theorem nominalParameters_domain X (hX : 0 ≤ X) eta
     (heta : eta ∈ nominalParameters W) : (X, eta) ∈ W.domain.carrier :=
   W.controls.extendedDomain_nonnegative hX heta.1.1.1.2 heta.1.2 heta.1.1.2
 
-theorem nominalParameters_reference {eta : ℝ} (heta : eta ∈ nominalParameters W) :
+theorem nominalParameters_reference {eta} (heta : eta ∈ nominalParameters W) :
     eta ∈ ReferencePath.parameterInterval :=
   ActualSlowAxis.parameterDomain_real_interval heta.2
 
 theorem nominalDomain : Domain (nominalParameters W) F.data.h where
   isOpen := nominalParameters_open W
-  denominator := fun _ heta =>
-    SlowRecursion.domain_real_denominator (ActualSlowAxis.domain (nominalTube W) zero_lt_one) heta.2
+  denominator := fun _ hA =>
+    SlowRecursion.domain_real_denominator (ActualSlowAxis.domain (nominalTube W) zero_lt_one) hA.2
 
 noncomputable def nominalInner : ℝ := (4 / W.axis.scale) / 4
 noncomputable def nominalStop : ℝ := (4 / W.axis.scale) / 2
 
-theorem nominalInner_pos : 0 < nominalInner W := by
-  dsimp [nominalInner]
-  exact div_pos (div_pos (by norm_num) W.axis.scale_pos) (by norm_num)
+theorem nominalInner_pos : 0 < nominalInner W := by simp [nominalInner, div_pos, W.axis.scale_pos]
 
 theorem nominalInner_lt_stop : nominalInner W < nominalStop W := by
   have hi := div_pos (show (0 : ℝ) < 4 by norm_num) W.axis.scale_pos
   dsimp [nominalInner, nominalStop]
   linarith
 
-theorem nominalStop_lt_initial : nominalStop W < 4 / W.axis.scale := by
-  have hi := div_pos (show (0 : ℝ) < 4 by norm_num) W.axis.scale_pos
-  dsimp [nominalStop]
-  linarith
+theorem nominalStop_lt_initial : nominalStop W < 4 / W.axis.scale := by simp [nominalStop, div_pos, W.axis.scale_pos]
 
 theorem nominalInitial_le_collar :
-    4 / W.axis.scale ≤ (4 / W.axis.scale) * Real.exp W.controls.referenceWidth :=
-  le_mul_of_one_le_right (div_pos (by norm_num) W.axis.scale_pos).le
-    (Real.one_le_exp_iff.mpr W.controls.referenceWidth_pos.le)
+    4 / W.axis.scale ≤ (4 / W.axis.scale) * exp W.controls.referenceWidth := le_mul_of_one_le_right (div_pos (by norm_num) W.axis.scale_pos).le
+    (one_le_exp_iff.2 W.controls.referenceWidth_pos.le)
 
 theorem nominalStop_lt_radius : nominalStop W < nominalRadius W ^ 2 :=
   ((nominalStop_lt_initial W).trans_le (nominalInitial_le_collar W)).trans
@@ -1012,14 +925,11 @@ theorem nominalStop_lt_radius : nominalStop W < nominalRadius W ^ 2 :=
 
 theorem nominalStop_lt_patch :
     nominalStop W < (ReservedPatches.radialLeft F W.controls.radius .positive) ^ 2 / 2 := by
-  have hleft : W.controls.radius < ReservedPatches.left F W.controls.radius .positive := by
-    have hc := F.data.core.holdStart_pos.trans (ReservedPatches.clock_inside_wait F .positive).1
-    have hs := ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos hc
-    simpa only [OutgoingDilation.radius, Real.exp_zero, mul_one, ReservedPatches.left] using hs
-  have hsmall := (nominalStop_lt_initial W).trans_le
+  have hA := (nominalStop_lt_initial W).trans_le
     ((nominalInitial_le_collar W).trans W.controls.activation_collar_le_Xi)
-  have hbig := ((W.controls.Xi_lt_heatJoin W.separated).trans W.controls.heatJoin_lt_radius).trans hleft
-  rw [ReservedPatches.radialLeft, Real.sq_sqrt
+  have hB := ((W.controls.Xi_lt_heatJoin W.separated).trans W.controls.heatJoin_lt_radius).trans (show W.controls.radius < ReservedPatches.left F W.controls.radius .positive by
+      simpa [OutgoingDilation.radius, exp_zero, mul_one, ReservedPatches.left] using (ReservedPatches.radius_strictMono W.controls.radius W.controls.radius_pos (F.data.core.holdStart_pos.trans (ReservedPatches.clock_inside_wait F .positive).1)))
+  rw [ReservedPatches.radialLeft, sq_sqrt
     (mul_nonneg (by norm_num) (ReservedPatches.left_pos F W.controls.radius W.controls.radius_pos .positive).le)]
   linarith
 
@@ -1036,7 +946,7 @@ noncomputable def nominalScheme : Scheme (nominalParameters W) F.data.h W.axis.n
 
 theorem nominalLocalization : Localization (nominalScheme W) (nominalHierarchy W) (nominalInner W) :=
   localizationFromHierarchy (nominalHierarchy W) (ActualSlowAxis.axisRadius_pos _ _)
-    (nominalComplexDomain_open W) (nominalDomain W) (fun _ heta => heta.2)
+    (nominalComplexDomain_open W) (nominalDomain W) (fun _ hA => hA.2)
     W.axis.normalization_pos.ne' F.data.core.lam_pos (nominalInner_pos W) (nominalInner_lt_stop W)
     (nominalStop_lt_radius W) (nominalStop_lt_patch W)
     (ReservedPatches.radialLeft_pos F W.controls.radius W.controls.radius_pos .positive)
@@ -1051,7 +961,7 @@ noncomputable def nominalACT : ProfileHistories.Profiles W.axis.referenceInput.r
 theorem nominalInitial_le_Xi : 4 / W.axis.scale ≤ NominalProfile.Xi :=
   (nominalInitial_le_collar W).trans W.controls.activation_collar_le_Xi
 
-theorem nominalACT_fields {X eta : ℝ} (hX : 0 ≤ X) (hi : X ≤ 4 / W.axis.scale)
+theorem nominalACT_fields {X eta} (hX : 0 ≤ X) (hi : X ≤ 4 / W.axis.scale)
     (heta : eta ∈ ReferencePath.parameterInterval) :
     W.profiles.f (X, eta) = (nominalACT W).f (X, eta) ∧
     W.profiles.U (X, eta) = (nominalACT W).U (X, eta) := by
@@ -1059,7 +969,7 @@ theorem nominalACT_fields {X eta : ℝ} (hX : 0 ≤ X) (hi : X ≤ 4 / W.axis.sc
   have ha := W.controls.seed_activation (p := (X, eta)) heta (hi.trans (nominalInitial_le_collar W))
   exact ⟨hn.1.trans ha.1, hn.2.1.trans ha.2⟩
 
-theorem nominalACT_histories {X eta : ℝ} (hX : 0 ≤ X) (hi : X ≤ 4 / W.axis.scale)
+theorem nominalACT_histories {X eta} (hX : 0 ≤ X) (hi : X ≤ 4 / W.axis.scale)
     (heta : eta ∈ ReferencePath.parameterInterval) :
     W.profiles.Ubar (X, eta) = (nominalACT W).Ubar (X, eta) ∧
     W.profiles.pressure (X, eta) = (nominalACT W).pressure (X, eta) :=
@@ -1067,103 +977,83 @@ theorem nominalACT_histories {X eta : ℝ} (hX : 0 ≤ X) (hi : X ≤ 4 / W.axis
     (fun _ hY => (nominalACT_fields W hY.1 (hY.2.trans hi) heta).1)
     (fun _ hY => (nominalACT_fields W hY.1 (hY.2.trans hi) heta).2)
 
-theorem nominalACT_flux {X eta : ℝ} (hX : 0 < X) (hi : X < 4 / W.axis.scale)
+theorem nominalACT_flux {X eta} (hX : 0 < X) (hi : X < 4 / W.axis.scale)
     (heta : eta ∈ ReferencePath.parameterInterval) :
     SlowDivergence.radialFlux F.data.h 0 W.profiles.U (X, eta) =
       SlowDivergence.radialFlux F.data.h 0 (nominalACT W).U (X, eta) := by
   have hn := (isOpen_Ioo.prod ReferencePath.parameterInterval_open).mem_nhds
     (show (X, eta) ∈ Ioo (0 : ℝ) (4 / W.axis.scale) ×ˢ ReferencePath.parameterInterval from ⟨⟨hX, hi⟩, heta⟩)
-  have hu : W.profiles.U =ᶠ[𝓝 (X, eta)] (nominalACT W).U := by
-    filter_upwards [hn] with p hp
-    exact (nominalACT_fields W hp.1.1.le hp.1.2.le hp.2).2
-  have ha : ProfileHistories.average W.profiles.U =ᶠ[𝓝 (X, eta)]
-      ProfileHistories.average (nominalACT W).U := by
-    filter_upwards [hn] with p hp
-    exact (nominalACT_histories W hp.1.1.le hp.1.2.le hp.2).1
-  exact (NaturalCoefficientBridge.radialFlux_congr_germ F.data.h 0 hu ha).eq_of_nhds
+  exact (NaturalCoefficientBridge.radialFlux_congr_germ F.data.h 0 (show W.profiles.U =ᶠ[𝓝 (X, eta)] (nominalACT W).U by
+      filter_upwards [hn] with p hp
+      exact (nominalACT_fields W hp.1.1.le hp.1.2.le hp.2).2) (show ProfileHistories.average W.profiles.U =ᶠ[𝓝 (X, eta)]
+      ProfileHistories.average (nominalACT W).U by
+      filter_upwards [hn] with p hp
+      exact (nominalACT_histories W hp.1.1.le hp.1.2.le hp.2).1)).eq_of_nhds
 
-theorem nominalHierarchy_base {X eta : ℝ} (hX : 0 ≤ X) (hi : X < nominalInner W)
+theorem nominalHierarchy_base {X eta} (hX : 0 ≤ X) (hi : X < nominalInner W)
     (heta : eta ∈ nominalParameters W) :
     SlowRecursion.profile ((nominalHierarchy W).coefficients 0 0) (X, eta) =
         W.axis.normalization * W.profiles.f (X, eta) ∧
     SlowRecursion.profile ((nominalHierarchy W).coefficients 0 1) (X, eta) = W.profiles.U (X, eta) ∧
     SlowRecursion.profile ((nominalHierarchy W).coefficients 0 3) (X, eta) = W.profiles.pressure (X, eta) := by
-  have hinit : X ≤ 4 / W.axis.scale :=
+  have hA : X ≤ 4 / W.axis.scale :=
     (hi.trans ((nominalInner_lt_stop W).trans (nominalStop_lt_initial W))).le
   have hv := ActualSlowAxis.hierarchy_base_values (nominalTube W) W.controls.activationTime_pos
     W.controls.referenceWidth_pos W.controls.referenceWidth_small W.controls.kappa
     F.axisDatum_contDiff W.axis.normalization hX (nominalParameters_reference W heta)
-  have hf := nominalACT_fields W hX hinit (nominalParameters_reference W heta)
-  have hp := nominalACT_histories W hX hinit (nominalParameters_reference W heta)
+  have hf := nominalACT_fields W hX hA (nominalParameters_reference W heta)
   exact ⟨hv.1.trans (congrArg (W.axis.normalization * ·) hf.1.symm),
-    hv.2.1.trans hf.2.symm, hv.2.2.2.trans hp.2.symm⟩
+    hv.2.1.trans hf.2.symm, hv.2.2.2.trans (nominalACT_histories W hX hA (nominalParameters_reference W heta)).2.symm⟩
 
-theorem nominalBase_beta_pos {X eta : ℝ} (hX : 0 < X) (hi : X < nominalInner W)
+theorem nominalBase_beta_pos {X eta} (hX : 0 < X) (hi : X < nominalInner W)
     (heta : eta ∈ nominalParameters W) :
     xProfile (nominalScheme W).base.beta (X, eta) =
       SlowRecursion.profile ((nominalHierarchy W).coefficients 0 4) (X, eta) := by
-  have hr : X < nominalRadius W ^ 2 :=
-    hi.trans ((nominalInner_lt_stop W).trans (nominalStop_lt_radius W))
-  have hinit : X < 4 / W.axis.scale := hi.trans
-    ((nominalInner_lt_stop W).trans (nominalStop_lt_initial W))
   have hf := NaturalCoefficientBridge.hierarchy_flux_zero (nominalTube W) W.controls.activationTime_pos
     W.controls.referenceWidth_pos W.controls.referenceWidth_small W.controls.kappa
-    F.axisDatum_contDiff W.axis.normalization ⟨hX, hr⟩ heta.2
+    F.axisDatum_contDiff W.axis.normalization ⟨hX, (hi.trans ((nominalInner_lt_stop W).trans (nominalStop_lt_radius W)) : X < nominalRadius W ^ 2)⟩ heta.2
   change X * SlowRecursion.profile ((nominalHierarchy W).coefficients 0 4) (X, eta) =
     SlowDivergence.radialFlux F.data.h 0 (nominalACT W).U (X, eta) at hf
   change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).beta (X, eta) = _
-  rw [baseFields_beta_value _ _ _ _ hX heta, nominalACT_flux W hX hinit (nominalParameters_reference W heta)]
-  exact ((eq_div_iff hX.ne').mpr (by simpa only [mul_comm] using hf)).symm
+  rw [baseFields_beta_value _ _ _ _ hX heta, nominalACT_flux W hX (hi.trans
+      ((nominalInner_lt_stop W).trans (nominalStop_lt_initial W)) : X < 4 / W.axis.scale) (nominalParameters_reference W heta)]
+  exact ((eq_div_iff hX.ne').2 (by simpa [mul_comm] using hf)).symm
 
-theorem nominalBase_beta_axis {eta : ℝ} (heta : eta ∈ nominalParameters W) :
+theorem nominalBase_beta_axis {eta} (heta : eta ∈ nominalParameters W) :
     (nominalScheme W).base.beta (0, eta) =
       localExtension (nominalLocalization W) 0 4 (0, eta) := by
-  have hs : 0 < Real.sqrt (nominalInner W) := Real.sqrt_pos.mpr (nominalInner_pos W)
-  have he : EqOn (fun R => (nominalScheme W).base.beta (R, eta))
-      (fun R => localExtension (nominalLocalization W) 0 4 (R, eta))
-      (Ioo 0 (Real.sqrt (nominalInner W))) := by
-    intro R hR
-    have hi : R ^ 2 / 2 < nominalInner W := by
-      have hh := (sq_lt_sq₀ hR.1.le hs.le).2 hR.2
-      rw [Real.sq_sqrt (nominalInner_pos W).le] at hh
-      linarith [sq_nonneg R]
-    change (nominalScheme W).base.beta (R, eta) = localExtension (nominalLocalization W) 0 4 (R, eta)
-    rw [← xProfile_radius (nominalScheme W).base.beta hR.1.le eta,
-      nominalBase_beta_pos W (div_pos (sq_pos_of_pos hR.1) (by norm_num)) hi heta,
-      localExtension_radial (nominalLocalization W) 0 4 hR.1.le hi.le]
-  have hc := he.closure (slice_smooth (nominalScheme W).base.beta.smooth heta).continuous
-    (slice_smooth (localExtension (nominalLocalization W) 0 4).smooth heta).continuous
-  apply hc
+  have hs : 0 < sqrt (nominalInner W) := sqrt_pos.2 (nominalInner_pos W)
+  apply ((show EqOn (fun R => (nominalScheme W).base.beta (R, eta))
+        (fun R => localExtension (nominalLocalization W) 0 4 (R, eta))
+        (Ioo 0 (sqrt (nominalInner W))) by
+        intro R hR
+        have hi : R ^ 2 / 2 < nominalInner W := by
+          have hh := (sq_lt_sq₀ hR.1.le hs.le).2 hR.2
+          rw [sq_sqrt (nominalInner_pos W).le] at hh
+          linarith [sq_nonneg R]
+        change (nominalScheme W).base.beta (R, eta) = localExtension (nominalLocalization W) 0 4 (R, eta)
+        rw [← xProfile_radius (nominalScheme W).base.beta hR.1.le eta,
+          nominalBase_beta_pos W (div_pos (sq_pos_of_pos hR.1) (by norm_num)) hi heta,
+          localExtension_radial (nominalLocalization W) 0 4 hR.1.le hi.le]).closure (slice_smooth (nominalScheme W).base.beta.smooth heta).continuous
+      (slice_smooth (localExtension (nominalLocalization W) 0 4).smooth heta).continuous)
   rw [closure_Ioo hs.ne]
   exact ⟨le_rfl, hs.le⟩
 
 theorem nominalBaseAgreement : BaseAgreement (nominalScheme W) (nominalHierarchy W) (nominalInner W) := by
-  constructor
-  · intro p hX hi heta
-    change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).phi p = _
+  constructor <;> intro p hX hi hA
+  · change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).phi p = _
     rw [baseFields_phi _ _ _ _ hX]
-    exact (nominalHierarchy_base W hX hi heta).1.symm
-  · intro p hX hi heta
-    change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).axial p = _
+    exact (nominalHierarchy_base W hX hi hA).1.symm
+  · change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).axial p = _
     rw [baseFields_axial _ _ _ _ hX]
-    exact (nominalHierarchy_base W hX hi heta).2.1.symm
-  · intro p hX hi heta
-    by_cases h0 : p.1 = 0
-    · have he := nominalBase_beta_axis W heta
-      have hp : p = (0, p.2) := Prod.ext h0 rfl
-      rw [hp]
-      simpa only [xProfile, mul_zero, Real.sqrt_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div] using
+    exact (nominalHierarchy_base W hX hi hA).2.1.symm
+  · by_cases h0 : p.1 = 0
+    · have he := nominalBase_beta_axis W hA
+      rw [(Prod.ext h0 rfl : p = (0, p.2))]
+      simpa [xProfile, mul_zero, sqrt_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div] using
         he.trans (localExtension_radial (nominalLocalization W) 0 4 le_rfl
           (by simpa using (nominalInner_pos W).le))
-    · exact nominalBase_beta_pos W (lt_of_le_of_ne hX (Ne.symm h0)) hi heta
-
-theorem nominal_pressure_inner {p : ℝ × ℝ} (hX : 0 ≤ p.1) (hi : p.1 < nominalInner W)
-    (heta : p.2 ∈ nominalParameters W) :
-    xProfile (nominalScheme W).base.pressure p =
-      SlowRecursion.profile ((nominalHierarchy W).coefficients 0 3) p := by
-  change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).pressure p = _
-  rw [baseFields_pressure _ _ _ _ hX]
-  exact (nominalHierarchy_base W hX hi heta).2.2.symm
+    · grind [nominalBase_beta_pos, lt_of_le_of_ne]
 
 theorem nominal_zero_coefficients {p : ℝ × ℝ} (hX : 0 < p.1) (hi : p.1 < nominalInner W)
     (heta : p.2 ∈ nominalParameters W) :
@@ -1171,42 +1061,37 @@ theorem nominal_zero_coefficients {p : ℝ × ℝ} (hX : 0 < p.1) (hi : p.1 < no
     SlowExpansionResidual.axialCoefficient F.data.h (asSlowProfiles (nominalScheme W)) 0 p = 0 := by
   let f := asSlowProfiles (nominalScheme W)
   let g := SlowResidualMatching.hierarchyProfiles (nominalHierarchy W)
-  have hp0 : p ∈ NaturalCoefficientBridge.initialCore W.axis.scale :=
-    ⟨⟨hX, hi.trans ((nominalInner_lt_stop W).trans (nominalStop_lt_initial W))⟩,
-      nominalParameters_reference W heta⟩
   have hz := NaturalCoefficientBridge.fromNatural_coefficients_zero
     (SchedulePressure.admissible F.data) (nominalPressure_eq (F := F)) W.axis.natural.profile
     W.axis.scale_pos W.axis.small W.axis.preparation.sigma_pos W.controls.activationTime_pos
-    W.controls.referenceWidth_pos W.controls.referenceWidth_small W.controls.kappa hp0 heta.2
+    W.controls.referenceWidth_pos W.controls.referenceWidth_small W.controls.kappa (⟨⟨hX, hi.trans ((nominalInner_lt_stop W).trans (nominalStop_lt_initial W))⟩,
+        nominalParameters_reference W heta⟩ : p ∈ NaturalCoefficientBridge.initialCore W.axis.scale) heta.2
   change SlowExpansionResidual.angularCoefficient F.data.h g 0 p = 0 ∧
     SlowExpansionResidual.axialCoefficient F.data.h g 0 p = 0 at hz
-  have hphi0 : f.phi 0 =ᶠ[𝓝 p] g.phi 0 :=
+  have hA : f.phi 0 =ᶠ[𝓝 p] g.phi 0 :=
     profiles_x_phi_germ (nominalLocalization W) (nominalBaseAgreement W) 0 hX hi heta
   have hu0 : f.axial 0 =ᶠ[𝓝 p] g.axial 0 :=
     profiles_x_axial_germ (nominalLocalization W) (nominalBaseAgreement W) 0 hX hi heta
-  have hb0 := profiles_x_beta_germ (nominalLocalization W) (nominalBaseAgreement W) 0 hX hi heta
-  have hv0 : f.flux 0 =ᶠ[𝓝 p] g.flux 0 := by
-    filter_upwards [hb0] with q hq
-    exact congrArg (q.1 * ·) hq
-  have hp : f.pressure 0 =ᶠ[𝓝 p] g.pressure 0 := by
-    filter_upwards [(isOpen_Ioo.prod (nominalParameters_open W)).mem_nhds ⟨⟨hX, hi⟩, heta⟩] with q hq
-    change xProfile (profiles (nominalScheme W) 0).pressure q = _
-    rw [profiles_zero]
-    exact nominal_pressure_inner W hq.1.1.le hq.1.2 hq.2
   have hv : ∀ j ≤ 0, f.flux j =ᶠ[𝓝 p] g.flux j := by
     intro j hj
     have hj0 : j = 0 := Nat.eq_zero_of_le_zero hj
-    simpa only [hj0] using hv0
-  have hu : ∀ j ≤ 0, f.axial j =ᶠ[𝓝 p] g.axial j := by
-    intro j hj
-    have hj0 : j = 0 := Nat.eq_zero_of_le_zero hj
-    simpa only [hj0] using hu0
-  have hphi : ∀ j ≤ 0, f.phi j =ᶠ[𝓝 p] g.phi j := by
-    intro j hj
-    have hj0 : j = 0 := Nat.eq_zero_of_le_zero hj
-    simpa only [hj0] using hphi0
-  exact ⟨(SlowResidualMatching.angularCoefficient_congr_germ F.data.h 0 hv hu hphi).trans hz.1,
-    (SlowResidualMatching.axialCoefficient_congr_germ F.data.h 0 hv hu hp).trans hz.2⟩
+    simpa [hj0] using (show f.flux 0 =ᶠ[𝓝 p] g.flux 0 by
+        filter_upwards [(profiles_x_beta_germ (nominalLocalization W) (nominalBaseAgreement W) 0 hX hi heta)] with q hq
+        exact congrArg (q.1 * ·) hq)
+  have hu : ∀ j ≤ 0, f.axial j =ᶠ[𝓝 p] g.axial j := by simpa
+  exact ⟨(SlowResidualMatching.angularCoefficient_congr_germ F.data.h 0 hv hu (show ∀ j ≤ 0, f.phi j =ᶠ[𝓝 p] g.phi j by
+      intro j hj
+      simpa [(Nat.eq_zero_of_le_zero hj : j = 0)] using hA)).trans hz.1,
+    (SlowResidualMatching.axialCoefficient_congr_germ F.data.h 0 hv hu (show f.pressure 0 =ᶠ[𝓝 p] g.pressure 0 by
+        filter_upwards [(isOpen_Ioo.prod (nominalParameters_open W)).mem_nhds ⟨⟨hX, hi⟩, heta⟩] with q hq
+        change xProfile (profiles (nominalScheme W) 0).pressure q = _
+        rw [profiles_zero]
+        exact (fun {p : ℝ × ℝ} (hX : 0 ≤ p.1) (hi : p.1 < nominalInner W)
+          (heta : p.2 ∈ nominalParameters W) ↦ show xProfile (nominalScheme W).base.pressure p =
+            SlowRecursion.profile ((nominalHierarchy W).coefficients 0 3) p by
+            change xProfile (baseFields (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W)).pressure p = _
+            rw [baseFields_pressure _ _ _ _ hX]
+            exact (nominalHierarchy_base W hX hi heta).2.2.symm) hq.1.1.le hq.1.2 hq.2)).trans hz.2⟩
 
 theorem nominalZeroOrder : ZeroOrderSolved (nominalScheme W) (nominalInner W) :=
   ⟨fun _ hx hi he => (nominal_zero_coefficients W hx hi he).1,
@@ -1236,7 +1121,7 @@ theorem nominalCoefficients_zero_fields {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta 
     exact baseFields_pressure (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W) hX
 
 theorem nominalCoefficients_stress_eq {p : ℝ × ℝ}
-    (hp : 0 ≤ p.1) (heta : |p.2| ≤ 1) (n : ℕ) :
+    (hp : 0 ≤ p.1) (heta : |p.2| ≤ 1) n :
     (nominalCoefficients W).stressTheta n p =
       SlowResidualMatching.thetaStress F.data.h W.axis.normalization (asSlowProfiles (nominalScheme W)) n p ∧
     (nominalCoefficients W).stressAxial n p =
@@ -1249,7 +1134,7 @@ theorem nominal_exterior_base {p : ℝ × ℝ} (hX : nominalOuterX W ≤ p.1) (h
   have hXp : 0 ≤ p.1 := (nominalOuterX_pos W).le.trans hX
   have hh := W.after_pulse_open
     (W.controls.heatJoin_lt_radius.trans ((nominalOuterX_gt_radius W).trans_le hX))
-    (nominalParameters_domain W p.1 hXp p.2 (nominalParameters_contains W (abs_le.mp heta)))
+    (nominalParameters_domain W p.1 hXp p.2 (nominalParameters_contains W (abs_le.1 heta)))
     ((nominalOuterX_gt_pulse W).le.trans hX)
   refine ⟨hh.1, ?_⟩
   change (∫ r in (0 : ℝ)..p.1, W.U (r, p.2)) = 0
@@ -1286,30 +1171,26 @@ include M
 
 theorem modifiedDomain : Domain S F.data.h where
   isOpen := M.isOpen
-  denominator := fun eta heta => (nominalDomain W).denominator eta (M.subset heta)
+  denominator := fun eta hA => (nominalDomain W).denominator eta (M.subset hA)
 
-theorem modified_original_domain (X : ℝ) (hX : 0 ≤ X) (eta : ℝ) (heta : eta ∈ S) :
+theorem modified_original_domain X (hX : 0 ≤ X) eta (heta : eta ∈ S) :
     (X, eta) ∈ W.domain.carrier := nominalParameters_domain W X hX eta (M.subset heta)
 
-theorem modification_before_outer : hi < nominalOuterX W :=
-  (M.outer.trans_lt (ReservedPatches.left_lt_right F W.controls.radius W.controls.radius_pos .positive)).trans
-    (nominalOuterX_gt_patch W)
+theorem modification_before_outer : hi < nominalOuterX W := by grind [M.outer.trans_lt, ReservedPatches.left_lt_right, W.controls.radius_pos, nominalOuterX_gt_patch]
 
 theorem modified_axial_exterior :
     ∀ eta ∈ S, ∀ X, nominalOuterRadius W ^ 2 / 2 ≤ X → Q.U (X, eta) = 0 := by
-  intro eta heta X hX
-  have hX' : nominalOuterX W ≤ X := by simpa only [nominalOuterRadius_square] using hX
-  have hXp : 0 ≤ X := (nominalOuterX_pos W).le.trans hX'
-  rw [(M.fields (X, eta) hXp heta (Or.inr ((modification_before_outer W Q M).le.trans hX'))).2]
-  exact nominal_axial_exterior W (modified_original_domain W Q M) eta heta X hX
+  intro eta hA X hX
+  have hX' : nominalOuterX W ≤ X := by simpa [nominalOuterRadius_square] using hX
+  rw [(M.fields (X, eta) ((nominalOuterX_pos W).le.trans hX' : 0 ≤ X) hA (Or.inr ((modification_before_outer W Q M).le.trans hX'))).2]
+  exact nominal_axial_exterior W (modified_original_domain W Q M) eta hA X hX
 
 theorem modified_mass_zero : ∀ eta ∈ S, Q.M (nominalOuterRadius W ^ 2 / 2, eta) = 0 := by
-  intro eta heta
-  rw [nominalOuterRadius_square, M.mass eta heta]
-  have hm := nominal_mass_exterior W (modified_original_domain W Q M) eta heta
-  simpa only [nominalOuterRadius_square] using hm
+  intro eta hA
+  rw [nominalOuterRadius_square, M.mass eta hA]
+  simpa [nominalOuterRadius_square] using (nominal_mass_exterior W (modified_original_domain W Q M) eta hA)
 
-theorem modified_positive_patch {R eta : ℝ} (heta : eta ∈ S)
+theorem modified_positive_patch {R eta} (heta : eta ∈ S)
     (hR : R ∈ ReservedPatches.radialWindow F W.controls.radius .positive) :
     Q.U (R ^ 2 / 2, eta) = 0 ∧
     Q.E (R ^ 2 / 2, eta) =
@@ -1317,9 +1198,9 @@ theorem modified_positive_patch {R eta : ℝ} (heta : eta ∈ S)
   have hx := ReservedPatches.radial_mem_window F W.controls.radius W.controls.radius_pos .positive hR
   have hp := M.fields (R ^ 2 / 2, eta) (by positivity) heta (Or.inr (M.outer.trans hx.1.le))
   refine ⟨hp.2.trans (nominal_positive_patch W hR).1, ?_⟩
-  change Real.sqrt (2 * (R ^ 2 / 2)) * Q.f (R ^ 2 / 2, eta) = _
+  change sqrt (2 * (R ^ 2 / 2)) * Q.f (R ^ 2 / 2, eta) = _
   rw [hp.1]
-  change Real.sqrt (2 * (R ^ 2 / 2)) * W.f (R ^ 2 / 2, eta) = _
+  change sqrt (2 * (R ^ 2 / 2)) * W.f (R ^ 2 / 2, eta) = _
   rw [← W.E_eq_sqrt_f (p := (R ^ 2 / 2, eta))
     (ReservedPatches.mem_window_pos F W.controls.radius W.controls.radius_pos .positive hx)]
   exact (nominal_positive_patch W hR).2
@@ -1349,14 +1230,14 @@ noncomputable def modifiedScheme : Scheme S F.data.h W.axis.normalization :=
 
 theorem modifiedLocalization : Localization (modifiedScheme W Q M) (nominalHierarchy W) (nominalInner W) :=
   localizationFromHierarchy (nominalHierarchy W) (ActualSlowAxis.axisRadius_pos _ _)
-    (nominalComplexDomain_open W) (modifiedDomain W Q M) (fun _ heta => (M.subset heta).2)
+    (nominalComplexDomain_open W) (modifiedDomain W Q M) (fun _ hA => (M.subset hA).2)
     W.axis.normalization_pos.ne' F.data.core.lam_pos (nominalInner_pos W) (nominalInner_lt_stop W)
     (nominalStop_lt_radius W) (nominalStop_lt_patch W)
     (ReservedPatches.radialLeft_pos F W.controls.radius W.controls.radius_pos .positive)
     (ReservedPatches.radial_left_lt_right F W.controls.radius W.controls.radius_pos .positive)
     (nominal_patch_before_outer W).le (modifiedBaseData W Q M)
 
-theorem modified_base_local (i : Fin 4) {p : ℝ × ℝ}
+theorem modified_base_local i {p}
     (hX : 0 ≤ p.1) (hinner : p.1 < nominalInner W) (heta : p.2 ∈ S) :
     xProfile (component (modifiedScheme W Q M).base i) p =
       xProfile (component (nominalScheme W).base i) p := by
@@ -1365,17 +1246,14 @@ theorem modified_base_local (i : Fin 4) {p : ℝ × ℝ}
     (fun y hy => (M.fields y hy.1.1 hy.2 (Or.inl (hy.1.2.le.trans M.inner))).1)
     (fun y hy => (M.fields y hy.1.1 hy.2 (Or.inl (hy.1.2.le.trans M.inner))).2)
     i (p := p) ⟨⟨hX, hinner⟩, heta⟩
-  fin_cases i <;> exact he
+  fin_cases i <;> apply he
 
 theorem modifiedBaseAgreement :
     BaseAgreement (modifiedScheme W Q M) (nominalHierarchy W) (nominalInner W) := by
-  constructor
-  · intro p hx hi he
-    exact (modified_base_local W Q M 0 hx hi he).trans ((nominalBaseAgreement W).phi p hx hi (M.subset he))
-  · intro p hx hi he
-    exact (modified_base_local W Q M 1 hx hi he).trans ((nominalBaseAgreement W).axial p hx hi (M.subset he))
-  · intro p hx hi he
-    exact (modified_base_local W Q M 2 hx hi he).trans ((nominalBaseAgreement W).beta p hx hi (M.subset he))
+  constructor <;> intro p hx hi he
+  · exact (modified_base_local W Q M 0 hx hi he).trans ((nominalBaseAgreement W).phi p hx hi (M.subset he))
+  · exact (modified_base_local W Q M 1 hx hi he).trans ((nominalBaseAgreement W).axial p hx hi (M.subset he))
+  · exact (modified_base_local W Q M 2 hx hi he).trans ((nominalBaseAgreement W).beta p hx hi (M.subset he))
 
 theorem modified_zero_coefficients {p : ℝ × ℝ} (hX : 0 < p.1) (hinner : p.1 < nominalInner W)
     (heta : p.2 ∈ S) :
@@ -1389,24 +1267,19 @@ theorem modified_zero_coefficients {p : ℝ × ℝ} (hX : 0 < p.1) (hinner : p.1
     filter_upwards [(isOpen_Ioo.prod M.isOpen).mem_nhds ⟨⟨hX, hinner⟩, heta⟩] with y hy
     rw [profiles_zero, profiles_zero]
     exact modified_base_local W Q M i hy.1.1.le hy.1.2 hy.2
-  have hphi0 : f.phi 0 =ᶠ[𝓝 p] g.phi 0 := hg 0
+  have hA : f.phi 0 =ᶠ[𝓝 p] g.phi 0 := hg 0
   have hu0 : f.axial 0 =ᶠ[𝓝 p] g.axial 0 := hg 1
-  have hp0 : f.pressure 0 =ᶠ[𝓝 p] g.pressure 0 := hg 3
-  have hv0 : f.flux 0 =ᶠ[𝓝 p] g.flux 0 := by
-    filter_upwards [hg 2] with y hy
-    exact congrArg (y.1 * ·) hy
   have hv : ∀ j ≤ 0, f.flux j =ᶠ[𝓝 p] g.flux j := by
     intro j hj
-    simpa only [Nat.eq_zero_of_le_zero hj] using hv0
-  have hu : ∀ j ≤ 0, f.axial j =ᶠ[𝓝 p] g.axial j := by
-    intro j hj
-    simpa only [Nat.eq_zero_of_le_zero hj] using hu0
-  have hphi : ∀ j ≤ 0, f.phi j =ᶠ[𝓝 p] g.phi j := by
-    intro j hj
-    simpa only [Nat.eq_zero_of_le_zero hj] using hphi0
+    simpa [Nat.eq_zero_of_le_zero hj] using (show f.flux 0 =ᶠ[𝓝 p] g.flux 0 by
+        filter_upwards [hg 2] with y hy
+        exact congrArg (y.1 * ·) hy)
+  have hu : ∀ j ≤ 0, f.axial j =ᶠ[𝓝 p] g.axial j := by simpa
   have hz := nominal_zero_coefficients W hX hinner (M.subset heta)
-  exact ⟨(SlowResidualMatching.angularCoefficient_congr_germ F.data.h 0 hv hu hphi).trans hz.1,
-    (SlowResidualMatching.axialCoefficient_congr_germ F.data.h 0 hv hu hp0).trans hz.2⟩
+  exact ⟨(SlowResidualMatching.angularCoefficient_congr_germ F.data.h 0 hv hu (show ∀ j ≤ 0, f.phi j =ᶠ[𝓝 p] g.phi j by
+      intro j hj
+      simpa [Nat.eq_zero_of_le_zero hj] using hA)).trans hz.1,
+    (SlowResidualMatching.axialCoefficient_congr_germ F.data.h 0 hv hu (hg 3 : f.pressure 0 =ᶠ[𝓝 p] g.pressure 0)).trans hz.2⟩
 
 theorem modifiedZeroOrder : ZeroOrderSolved (modifiedScheme W Q M) (nominalInner W) :=
   ⟨fun _ hx hi he => (modified_zero_coefficients W Q M hx hi he).1,
@@ -1437,7 +1310,7 @@ theorem modifiedCoefficients_zero_fields {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta
     rw [profiles_zero]
     exact baseFields_pressure (modifiedDomain W Q M) W.axis.normalization Q M.halfPlane hX
 
-theorem modified_pressureCoefficient (n : ℕ) {p : ℝ × ℝ}
+theorem modified_pressureCoefficient n {p : ℝ × ℝ}
     (hX : 0 < p.1) (heta : p.2 ∈ S) :
     SlowExpansionResidual.pressureCoefficient F.data.h W.axis.normalization
       (asSlowProfiles (modifiedScheme W Q M)) n p = 0 := by
@@ -1447,18 +1320,16 @@ theorem modified_pressureCoefficient (n : ℕ) {p : ℝ × ℝ}
       change xProfile (profiles (modifiedScheme W Q M) 0).pressure y = _
       rw [profiles_zero]
       exact baseFields_pressure (modifiedDomain W Q M) W.axis.normalization Q M.halfPlane hy.le
-    have hpr : SimilarityProfile.partialX ((asSlowProfiles (modifiedScheme W Q M)).pressure 0) p = Q.f p ^ 2 := by
-      rw [SimilarityProfile.partialX, hpg.fderiv_eq]
-      exact Q.radialPartial_pressure (M.halfPlane p.1 hX.le p.2 heta)
-    have hphi : (asSlowProfiles (modifiedScheme W Q M)).phi 0 p = W.axis.normalization * Q.f p := by
-      change xProfile (profiles (modifiedScheme W Q M) 0).phi p = _
-      rw [profiles_zero]
-      exact baseFields_phi (modifiedDomain W Q M) W.axis.normalization Q M.halfPlane hX.le
-    simp only [SlowExpansionResidual.pressureCoefficient, SlowExpansionResidual.previous,
+    simp [SlowExpansionResidual.pressureCoefficient, SlowExpansionResidual.previous,
       SlowExpansionResidual.convolution, Finset.Nat.antidiagonal_zero, Finset.sum_singleton,
-      hpr, hphi, zero_div, add_zero]
+      (show SimilarityProfile.partialX ((asSlowProfiles (modifiedScheme W Q M)).pressure 0) p = Q.f p ^ 2 by
+          rw [SimilarityProfile.partialX, hpg.fderiv_eq]
+          exact Q.radialPartial_pressure (M.halfPlane p.1 hX.le p.2 heta)), (show (asSlowProfiles (modifiedScheme W Q M)).phi 0 p = W.axis.normalization * Q.f p by
+          change xProfile (profiles (modifiedScheme W Q M) 0).phi p = _
+          rw [profiles_zero]
+          exact baseFields_phi (modifiedDomain W Q M) W.axis.normalization Q M.halfPlane hX.le), zero_div, add_zero]
     field_simp [W.axis.normalization_pos.ne'] ; ring
-  · exact profiles_pressureCoefficient (modifiedScheme W Q M) hn hX heta
+  · grind [profiles_pressureCoefficient]
 
 end ModifiedBase
 

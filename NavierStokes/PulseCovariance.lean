@@ -34,6 +34,7 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import NavierStokes.Covariance
+open Real
 
 @[expose] public section
 
@@ -57,89 +58,52 @@ private theorem inverse_length_mass (r u v : ℝ) (hr : r ≠ 0) :
     (u / r ^ 2) * (v * r) = u * v / r := by
   field_simp
 
-theorem normalize_mass_product (u k r : ℝ) (hk : k ≠ 0) :
-    u * r ^ 2 = (u / k) * r * (k * r) := by
-  field_simp
-
-theorem sub_normalized_mass (u m v : ℝ) (hm : m ≠ 0) :
-    u / m - v = (u - m * v) / m := by
-  field_simp
-
 theorem normalize_direction_product (r ε K C m : ℝ) (hr : r ≠ 0) :
     ε * m + (K / r ^ 2) * (C * r * m) = (ε + K * C / r) * m := by
   field_simp
 
 noncomputable def gaussian (b m r v : ℝ) : ℝ :=
-  Real.exp (-b * ((v - m) / r) ^ 2)
+  exp (-b * ((v - m) / r) ^ 2)
 
 noncomputable def firstGaussianMoment (b : ℝ) : ℝ :=
-  ∫ v : ℝ, |v| * Real.exp (-b * v ^ 2)
+  ∫ v, |v| * exp (-b * v ^ 2)
 
-theorem gaussian_pos (b m r v : ℝ) : 0 < gaussian b m r v := Real.exp_pos _
+theorem gaussian_pos b m r v : 0 < gaussian b m r v := exp_pos _
 
-theorem gaussian_eq_length (b m r v : ℝ) :
-    gaussian b m r v = Real.exp (-b * (v - m) ^ 2 / r ^ 2) := by
+theorem gaussian_eq_length b m r v :
+    gaussian b m r v = exp (-b * (v - m) ^ 2 / r ^ 2) := by
   unfold gaussian
   congr 1
   ring
 
-theorem integrable_gaussian {b r : ℝ} (hb : 0 < b) (hr : 0 < r) (m : ℝ) :
-    Integrable (gaussian b m r) := by
-  exact ((integrable_exp_neg_mul_sq hb).comp_div hr.ne').comp_sub_right m
+theorem integrable_gaussian {b r} (hb : 0 < b) (hr : 0 < r) m :
+    Integrable (gaussian b m r) := ((integrable_exp_neg_mul_sq hb).comp_div hr.ne').comp_sub_right m
 
-theorem integral_gaussian_scaled (b m r : ℝ) (hr : 0 < r) :
-    (∫ v : ℝ, gaussian b m r v) = r * Real.sqrt (Real.pi / b) := by
-  unfold gaussian
-  rw [integral_sub_right_eq_self (fun v : ℝ => Real.exp (-b * (v / r) ^ 2)) m]
-  rw [Measure.integral_comp_div (fun u : ℝ => Real.exp (-b * u ^ 2)) r,
-    integral_gaussian, abs_of_pos hr, smul_eq_mul]
-
-theorem integrable_first_gaussian {b : ℝ} (hb : 0 < b) :
-    Integrable (fun v : ℝ => |v| * Real.exp (-b * v ^ 2)) := by
-  simpa only [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)] using
+theorem integrable_first_gaussian {b} (hb : 0 < b) :
+    Integrable (fun v => |v| * exp (-b * v ^ 2)) := by
+  simpa [norm_eq_abs, abs_mul, abs_of_pos (exp_pos _)] using
     (integrable_mul_exp_neg_mul_sq hb).norm
 
-theorem firstGaussianMoment_nonneg (b : ℝ) : 0 ≤ firstGaussianMoment b := by
-  apply integral_nonneg
-  intro v
-  exact mul_nonneg (abs_nonneg _) (Real.exp_pos _).le
-
-theorem abs_sub_scaled {r : ℝ} (hr : 0 < r) (v m : ℝ) :
+theorem abs_sub_scaled {r} (hr : 0 < r) (v m : ℝ) :
     |v - m| = r * |(v - m) / r| := by
   rw [abs_div, abs_of_pos hr]
   field_simp
 
-theorem integrable_first_gaussian_scaled {b r : ℝ} (hb : 0 < b) (hr : 0 < r)
-    (m : ℝ) : Integrable (fun v : ℝ => |v - m| * gaussian b m r v) := by
+theorem integrable_first_gaussian_scaled {b r} (hb : 0 < b) (hr : 0 < r)
+    m : Integrable (fun v => |v - m| * gaussian b m r v) := by
   have hi := (((integrable_first_gaussian hb).comp_div hr.ne').comp_sub_right m).const_mul r
   convert! hi using 1
   ext v
   rw [abs_sub_scaled hr v m]
-  simp only [gaussian]
-  ring
-
-theorem integral_first_gaussian_scaled (b m r : ℝ) (hr : 0 < r) :
-    (∫ v : ℝ, |v - m| * gaussian b m r v) = r ^ 2 * firstGaussianMoment b := by
-  have heq : (fun v : ℝ => |v - m| * gaussian b m r v) =
-      (fun v : ℝ => r * (|(v - m) / r| * Real.exp (-b * ((v - m) / r) ^ 2))) := by
-    ext v
-    rw [abs_sub_scaled hr v m]
-    simp only [gaussian]
-    ring
-  rw [heq, integral_const_mul]
-  rw [integral_sub_right_eq_self
-    (fun v : ℝ => |v / r| * Real.exp (-b * (v / r) ^ 2)) m]
-  rw [Measure.integral_comp_div (fun u : ℝ => |u| * Real.exp (-b * u ^ 2)) r,
-    abs_of_pos hr, smul_eq_mul]
-  simp only [firstGaussianMoment]
+  simp [gaussian]
   ring
 
 noncomputable def weight (ψ x : ℝ → ℝ) (v : ℝ) : ℝ := ψ v ^ 2 * x v ^ 2
 
-noncomputable def mass (ψ x : ℝ → ℝ) : ℝ := ∫ v : ℝ, weight ψ x v
+noncomputable def mass (ψ x : ℝ → ℝ) : ℝ := ∫ v, weight ψ x v
 
 noncomputable def centeredMoment (ψ x : ℝ → ℝ) (m : ℝ) : ℝ :=
-  ∫ v : ℝ, |v - m| * weight ψ x v
+  ∫ v, |v - m| * weight ψ x v
 
 /-- All assumptions concern actual pointwise functions on the slot.  No
 integrated covariance bound is an input. -/
@@ -166,7 +130,7 @@ structure CutoffBounds (r : ℝ) (ψ : ℝ → ℝ) : Prop where
 
 /-- Direct adapter from the growing-mode comparison `a P ≤ x ≤ A P` and
 two-sided Gaussian estimates on the actual reference envelope `P`. -/
-theorem pulseBounds_of_envelope {r a A b B : ℝ} {ψ x P : ℝ → ℝ}
+theorem pulseBounds_of_envelope {r a A b B} {ψ x P : ℝ → ℝ}
     (hr : 1 ≤ r) (ha : 0 < a) (hA : 0 < A) (hb : 0 < b) (hB : 0 < B)
     (hψ : CutoffBounds r ψ) (hx : Continuous x)
     (hP : ∀ v ∈ Icc 0 (r ^ 2),
@@ -188,31 +152,27 @@ include h
 
 theorem radius_pos : 0 < r := lt_of_lt_of_le zero_lt_one h.radius_one_le
 
-theorem component_pos {v : ℝ} (hv : v ∈ Icc 0 (r ^ 2)) : 0 < x v :=
+theorem component_pos {v} (hv : v ∈ Icc 0 (r ^ 2)) : 0 < x v :=
   lt_of_lt_of_le (mul_pos h.lower_pos (gaussian_pos _ _ _ _)) (h.component_lower v hv)
 
 omit h in
-theorem weight_nonneg (v : ℝ) : 0 ≤ weight ψ x v := mul_nonneg (sq_nonneg _) (sq_nonneg _)
+theorem weight_nonneg v : 0 ≤ weight ψ x v := mul_nonneg (sq_nonneg _) (sq_nonneg _)
 
 theorem weight_continuous : Continuous (weight ψ x) :=
   (h.cutoff_continuous.pow 2).mul (h.component_continuous.pow 2)
 
-theorem weight_gaussian_upper (v : ℝ) :
+theorem weight_gaussian_upper v :
     weight ψ x v ≤ A ^ 2 * gaussian (2 * b) (r ^ 2 / 2) r v := by
   by_cases hv : v ∈ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6)
-  · have hslot : v ∈ Icc 0 (r ^ 2) := by
-      constructor <;> linarith [hv.1, hv.2, sq_nonneg r]
-    have hx := h.component_upper v hslot
-    have hx0 := (h.component_pos hslot).le
+  · have hA : v ∈ Icc 0 (r ^ 2) := by
+            constructor <;> linarith [hv.1, hv.2, sq_nonneg r]
+    have hx := h.component_upper v hA
+    have hx0 := (h.component_pos hA).le
     have hg := (gaussian_pos b (r ^ 2 / 2) r v).le
-    have hψ : ψ v ^ 2 ≤ 1 := by
-      have hp := h.cutoff_abs_le v
-      have hab := abs_le.mp hp
-      nlinarith [sq_nonneg (ψ v), hab.1, hab.2]
+    have hψ : ψ v ^ 2 ≤ 1 := by simp [h.cutoff_abs_le, abs_le, sq_nonneg]
     have he : gaussian b (r ^ 2 / 2) r v ^ 2 =
         gaussian (2 * b) (r ^ 2 / 2) r v := by
-      simp only [gaussian, sq, ← Real.exp_add]
-      congr 1
+      simp [gaussian, sq, ← exp_add]
       ring
     calc
       weight ψ x v ≤ x v ^ 2 := by
@@ -221,84 +181,56 @@ theorem weight_gaussian_upper (v : ℝ) :
       _ ≤ (A * gaussian b (r ^ 2 / 2) r v) ^ 2 :=
         pow_le_pow_left₀ hx0 hx 2
       _ = A ^ 2 * gaussian (2 * b) (r ^ 2 / 2) r v := by rw [mul_pow, he]
-  · rw [weight, h.cutoff_zero v hv]
-    simpa using mul_nonneg (sq_nonneg A) (gaussian_pos (2 * b) (r ^ 2 / 2) r v).le
+  · simp [weight, h.cutoff_zero v hv, h.cutoff_zero, mul_nonneg, sq_nonneg, gaussian_pos]
 
 theorem weight_integrable : Integrable (weight ψ x) := by
   apply ((integrable_gaussian (b := 2 * b) (by linarith [h.decay_pos]) h.radius_pos
     (r ^ 2 / 2)).const_mul (A ^ 2)).mono' h.weight_continuous.aestronglyMeasurable
   filter_upwards [] with v
-  simpa only [Real.norm_eq_abs, abs_of_nonneg (weight_nonneg v)] using
+  simpa [norm_eq_abs, abs_of_nonneg (weight_nonneg v)] using
     h.weight_gaussian_upper v
 
 theorem moment_integrable :
-    Integrable (fun v : ℝ => |v - r ^ 2 / 2| * weight ψ x v) := by
+    Integrable (fun v => |v - r ^ 2 / 2| * weight ψ x v) := by
   apply ((integrable_first_gaussian_scaled (b := 2 * b) (by linarith [h.decay_pos]) h.radius_pos
     (r ^ 2 / 2)).const_mul (A ^ 2)).mono'
       (((continuous_id.fun_sub continuous_const).abs.fun_mul h.weight_continuous).aestronglyMeasurable)
   filter_upwards [] with v
-  rw [Real.norm_eq_abs, abs_of_nonneg
+  rw [norm_eq_abs, abs_of_nonneg
     (mul_nonneg (abs_nonneg _) (weight_nonneg v))]
-  simp only [id_eq]
+  simp [id_eq]
   linarith [mul_le_mul_of_nonneg_left (h.weight_gaussian_upper v) (abs_nonneg (v - r ^ 2 / 2))]
 
-theorem mass_upper : mass ψ x ≤ A ^ 2 * Real.sqrt (Real.pi / (2 * b)) * r := by
+theorem mass_upper : mass ψ x ≤ A ^ 2 * sqrt (Real.pi / (2 * b)) * r := by
   have hi := integral_mono h.weight_integrable
     ((integrable_gaussian (b := 2 * b) (by linarith [h.decay_pos]) h.radius_pos (r ^ 2 / 2)).const_mul
       (A ^ 2)) h.weight_gaussian_upper
-  rw [integral_const_mul, integral_gaussian_scaled _ _ _ h.radius_pos] at hi
+  rw [integral_const_mul, (fun (b m r : ℝ) (hr : 0 < r) ↦ show (∫ v, gaussian b m r v) = r * sqrt (Real.pi / b) by
+      unfold gaussian
+      rw [integral_sub_right_eq_self (fun v => exp (-b * (v / r) ^ 2)) m]
+      rw [Measure.integral_comp_div (fun u => exp (-b * u ^ 2)) r,
+        integral_gaussian, abs_of_pos hr, smul_eq_mul]) _ _ _ h.radius_pos] at hi
   exact hi.trans_eq (by ring)
 
-theorem moment_upper :
-    centeredMoment ψ x (r ^ 2 / 2) ≤ A ^ 2 * firstGaussianMoment (2 * b) * r ^ 2 := by
-  have hi := integral_mono h.moment_integrable
-    ((integrable_first_gaussian_scaled (b := 2 * b) (by linarith [h.decay_pos]) h.radius_pos
-      (r ^ 2 / 2)).const_mul (A ^ 2)) (fun v => ?_)
-  · rw [integral_const_mul, integral_first_gaussian_scaled _ _ _ h.radius_pos] at hi
-    exact hi.trans_eq (by ring)
-  · nlinarith [mul_le_mul_of_nonneg_left (h.weight_gaussian_upper v)
-      (abs_nonneg (v - r ^ 2 / 2))]
-
-theorem core_mem_middle {v : ℝ}
+theorem core_mem_middle {v}
     (hv : v ∈ Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6)) :
     v ∈ Icc (r ^ 2 / 3) (2 * r ^ 2 / 3) := by
   have hr := h.radius_one_le
-  have hrr : r ≤ r ^ 2 := by linarith [mul_nonneg (sub_nonneg.mpr hr) h.radius_pos.le]
+  have hrr : r ≤ r ^ 2 := by linarith [mul_nonneg (sub_nonneg.2 hr) h.radius_pos.le]
   constructor <;> linarith [hv.1, hv.2]
 
-theorem core_scaled_sq {v : ℝ}
+theorem core_scaled_sq {v}
     (hv : v ∈ Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6)) :
     ((v - r ^ 2 / 2) / r) ^ 2 ≤ 1 / 36 := by
   have hlo : -(1 / 6 : ℝ) ≤ (v - r ^ 2 / 2) / r := by
-    apply (le_div_iff₀ h.radius_pos).mpr
+    apply (le_div_iff₀ h.radius_pos).2
     linarith [hv.1]
   have hhi : (v - r ^ 2 / 2) / r ≤ (1 / 6 : ℝ) := by
-    apply (div_le_iff₀ h.radius_pos).mpr
+    apply (div_le_iff₀ h.radius_pos).2
     linarith [hv.2]
   nlinarith
 
-theorem core_weight_lower {v : ℝ}
-    (hv : v ∈ Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6)) :
-    a ^ 2 * Real.exp (-B / 18) ≤ weight ψ x v := by
-  have hmid := h.core_mem_middle hv
-  have hslot : v ∈ Icc 0 (r ^ 2) := by
-    constructor <;> linarith [hmid.1, hmid.2, sq_nonneg r]
-  have hx := h.component_lower v hslot
-  have he : Real.exp (-B / 18) ≤ gaussian B (r ^ 2 / 2) r v ^ 2 := by
-    unfold gaussian
-    rw [pow_two, ← Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    linarith [mul_le_mul_of_nonneg_left (h.core_scaled_sq hv) h.lower_decay_pos.le]
-  rw [weight, h.cutoff_one v hmid]
-  simp only [one_pow, one_mul]
-  calc
-    a ^ 2 * Real.exp (-B / 18) ≤ a ^ 2 * gaussian B (r ^ 2 / 2) r v ^ 2 :=
-      mul_le_mul_of_nonneg_left he (sq_nonneg _)
-    _ = (a * gaussian B (r ^ 2 / 2) r v) ^ 2 := by ring
-    _ ≤ x v ^ 2 := pow_le_pow_left₀
-      (mul_pos h.lower_pos (gaussian_pos _ _ _ _)).le hx 2
-
-noncomputable def lowerMassConstant (a B : ℝ) : ℝ := a ^ 2 * Real.exp (-B / 18) / 3
+noncomputable def lowerMassConstant (a B : ℝ) : ℝ := a ^ 2 * exp (-B / 18) / 3
 
 theorem lowerMassConstant_pos : 0 < lowerMassConstant a B := by
   unfold lowerMassConstant
@@ -309,41 +241,56 @@ theorem mass_lower : lowerMassConstant a B * r ≤ mass ψ x := by
   have hv : (volume : Measure ℝ) (Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6)) ≠ ⊤ :=
     ne_of_lt (isCompact_Icc.measure_lt_top)
   have hi := setIntegral_ge_of_const_le measurableSet_Icc hv
-    (fun v hv => h.core_weight_lower hv) h.weight_integrable.integrableOn
-  rw [Real.volume_real_Icc_of_le (by linarith [h.radius_pos])] at hi
+    (fun v hv => (fun {v : ℝ}
+      hv ↦ show a ^ 2 * exp (-B / 18) ≤ weight ψ x v by
+        have hA := h.core_mem_middle hv
+        have hB : v ∈ Icc 0 (r ^ 2) := by
+          constructor <;> linarith [hA.1, hA.2, sq_nonneg r]
+        have hx := h.component_lower v hB
+        have he : exp (-B / 18) ≤ gaussian B (r ^ 2 / 2) r v ^ 2 := by
+          unfold gaussian
+          rw [pow_two, ← exp_add]
+          apply exp_le_exp.2
+          linarith [mul_le_mul_of_nonneg_left (h.core_scaled_sq hv) h.lower_decay_pos.le]
+        rw [weight, h.cutoff_one v hA]
+        simp [one_pow, one_mul]
+        calc
+          a ^ 2 * exp (-B / 18) ≤ a ^ 2 * gaussian B (r ^ 2 / 2) r v ^ 2 :=
+            mul_le_mul_of_nonneg_left he (sq_nonneg _)
+          _ = (a * gaussian B (r ^ 2 / 2) r v) ^ 2 := by ring
+          _ ≤ x v ^ 2 := pow_le_pow_left₀
+            (mul_pos h.lower_pos (gaussian_pos _ _ _ _)).le hx 2) hv) h.weight_integrable.integrableOn
+  rw [volume_real_Icc_of_le (by linarith [h.radius_pos])] at hi
   have hj := setIntegral_le_integral (s := Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6))
     h.weight_integrable (ae_of_all _ weight_nonneg)
   change _ ≤ mass ψ x at hj
   calc
     lowerMassConstant a B * r =
-        (a ^ 2 * Real.exp (-B / 18)) *
+        (a ^ 2 * exp (-B / 18)) *
           (r ^ 2 / 2 + r / 6 - (r ^ 2 / 2 - r / 6)) := by
       unfold lowerMassConstant
       ring
-    _ ≤ _ := by simpa only [smul_eq_mul, mul_comm] using hi
+    _ ≤ _ := by simpa [smul_eq_mul, mul_comm] using hi
     _ ≤ mass ψ x := hj
 
 theorem mass_pos : 0 < mass ψ x :=
   lt_of_lt_of_le (mul_pos h.lowerMassConstant_pos h.radius_pos) h.mass_lower
 
-theorem weight_direction_integrable {q : ℝ → ℝ}
+theorem weight_direction_integrable {q}
     (hq : ContinuousOn q (Icc 0 (r ^ 2))) :
     Integrable (fun v => weight ψ x v * q v) := by
   have hs : Function.support (fun v => weight ψ x v * q v) ⊆ Icc 0 (r ^ 2) := by
     intro v hv
     by_contra hv'
-    have hout : v ∉ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6) := by
-      intro hin
-      apply hv'
-      constructor <;> linarith [hin.1, hin.2, sq_nonneg r]
-    exact hv (by simp [weight, h.cutoff_zero v hout])
-  apply (integrableOn_iff_integrable_of_support_subset hs).mp
+    have hA : v ∉ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6) := by grind [sq_nonneg]
+    exact hv (by simp [weight, h.cutoff_zero v hA])
+  apply (integrableOn_iff_integrable_of_support_subset hs).1
   exact (h.weight_continuous.continuousOn.mul hq).integrableOn_Icc
 
 end PulseBounds
 
 noncomputable def averagedDirection (ψ x q : ℝ → ℝ) : ℝ :=
-  (∫ v : ℝ, weight ψ x v * q v) / mass ψ x
+  (∫ v, weight ψ x v * q v) / mass ψ x
 
 noncomputable def concentrationConstant (a A b B : ℝ) : ℝ :=
   A ^ 2 * firstGaussianMoment (2 * b) / PulseBounds.lowerMassConstant a B
@@ -354,39 +301,60 @@ variable {r a A b B : ℝ} {ψ x : ℝ → ℝ} (h : PulseBounds r a A b B ψ x)
 
 include h
 
-theorem concentrationConstant_nonneg : 0 ≤ concentrationConstant a A b B := by
-  exact div_nonneg (mul_nonneg (sq_nonneg _) (firstGaussianMoment_nonneg _))
-    h.lowerMassConstant_pos.le
-
 theorem normalized_moment_bound :
     centeredMoment ψ x (r ^ 2 / 2) / mass ψ x ≤ concentrationConstant a A b B * r := by
-  apply (div_le_iff₀ h.mass_pos).mpr
+  apply (div_le_iff₀ h.mass_pos).2
   calc
     centeredMoment ψ x (r ^ 2 / 2) ≤
-        A ^ 2 * firstGaussianMoment (2 * b) * r ^ 2 := h.moment_upper
+        A ^ 2 * firstGaussianMoment (2 * b) * r ^ 2 := (show centeredMoment ψ x (r ^ 2 / 2) ≤ A ^ 2 * firstGaussianMoment (2 * b) * r ^ 2 by
+            have hi := integral_mono h.moment_integrable
+              ((integrable_first_gaussian_scaled (b := 2 * b) (by linarith [h.decay_pos]) h.radius_pos
+                (r ^ 2 / 2)).const_mul (A ^ 2)) (fun v => ?_)
+            · rw [integral_const_mul, (fun (b m r : ℝ) (hr : 0 < r) ↦ show (∫ v, |v - m| * gaussian b m r v) = r ^ 2 * firstGaussianMoment b by
+                have heq : (fun v => |v - m| * gaussian b m r v) =
+                    (fun v => r * (|(v - m) / r| * exp (-b * ((v - m) / r) ^ 2))) := by
+                  ext v
+                  rw [abs_sub_scaled hr v m]
+                  simp [gaussian]
+                  ring
+                rw [heq, integral_const_mul]
+                rw [integral_sub_right_eq_self
+                  (fun v => |v / r| * exp (-b * (v / r) ^ 2)) m]
+                rw [Measure.integral_comp_div (fun u => |u| * exp (-b * u ^ 2)) r,
+                  abs_of_pos hr, smul_eq_mul]
+                simp [firstGaussianMoment]
+                ring) _ _ _ h.radius_pos] at hi
+              exact hi.trans_eq (by ring)
+            · nlinarith [mul_le_mul_of_nonneg_left (h.weight_gaussian_upper v)
+                (abs_nonneg (v - r ^ 2 / 2))])
     _ = concentrationConstant a A b B * r * (lowerMassConstant a B * r) :=
-      normalize_mass_product _ _ _ h.lowerMassConstant_pos.ne'
+      (fun (u k r : ℝ) (hk : k ≠ 0) ↦ show u * r ^ 2 = (u / k) * r * (k * r) by field_simp) _ _ _ h.lowerMassConstant_pos.ne'
     _ ≤ concentrationConstant a A b B * r * mass ψ x :=
       mul_le_mul_of_nonneg_left h.mass_lower
-        (mul_nonneg h.concentrationConstant_nonneg h.radius_pos.le)
+        (mul_nonneg (show 0 ≤ concentrationConstant a A b B by
+            exact div_nonneg (mul_nonneg (sq_nonneg _) ((fun b ↦ show 0 ≤ firstGaussianMoment b by
+                apply integral_nonneg
+                intro v
+                exact mul_nonneg (abs_nonneg _) (exp_pos _).le) _))
+              h.lowerMassConstant_pos.le) h.radius_pos.le)
 
-theorem averagedDirection_sub {q : ℝ → ℝ} (hq : ContinuousOn q (Icc 0 (r ^ 2))) (q₀ : ℝ) :
+theorem averagedDirection_sub {q} (hq : ContinuousOn q (Icc 0 (r ^ 2))) q₀ :
     averagedDirection ψ x q - q₀ =
-      (∫ v : ℝ, weight ψ x v * (q v - q₀)) / mass ψ x := by
+      (∫ v, weight ψ x v * (q v - q₀)) / mass ψ x := by
   have he : (fun v => weight ψ x v * (q v - q₀)) =
       (fun v => weight ψ x v * q v - weight ψ x v * q₀) := by
     ext v
     ring
   rw [he, integral_sub (h.weight_direction_integrable hq)
     (h.weight_integrable.mul_const q₀), integral_mul_const]
-  change (∫ v : ℝ, weight ψ x v * q v) / mass ψ x - q₀ =
-    ((∫ v : ℝ, weight ψ x v * q v) - mass ψ x * q₀) / mass ψ x
-  exact sub_normalized_mass _ _ _ h.mass_pos.ne'
+  change (∫ v, weight ψ x v * q v) / mass ψ x - q₀ =
+    ((∫ v, weight ψ x v * q v) - mass ψ x * q₀) / mass ψ x
+  exact (fun (u m v : ℝ) hm ↦ (div_sub' hm : u / m - v = (u - m * v) / m)) _ _ _ h.mass_pos.ne'
 
 /-- A pointwise directional error plus a pointwise linear drift gives an actual
 integrated error.  The moment bounds used below are derived above, not assumed. -/
-theorem averagedDirection_error {q : ℝ → ℝ} (hq : ContinuousOn q (Icc 0 (r ^ 2)))
-    {q₀ ε K : ℝ} (hK : 0 ≤ K)
+theorem averagedDirection_error {q} (hq : ContinuousOn q (Icc 0 (r ^ 2)))
+    {q₀ ε K} (hK : 0 ≤ K)
     (hqbound : ∀ v ∈ Icc 0 (r ^ 2),
       |q v - q₀| ≤ ε + K * |v - r ^ 2 / 2| / r ^ 2) :
     |averagedDirection ψ x q - q₀| ≤
@@ -394,39 +362,39 @@ theorem averagedDirection_error {q : ℝ → ℝ} (hq : ContinuousOn q (Icc 0 (r
   have hgi : Integrable (fun v => ε * weight ψ x v +
       (K / r ^ 2) * (|v - r ^ 2 / 2| * weight ψ x v)) :=
     (h.weight_integrable.const_mul ε).add (h.moment_integrable.const_mul (K / r ^ 2))
-  have hpoint (v : ℝ) : |weight ψ x v * (q v - q₀)| ≤
+  have hA (v : ℝ) : |weight ψ x v * (q v - q₀)| ≤
       ε * weight ψ x v + (K / r ^ 2) * (|v - r ^ 2 / 2| * weight ψ x v) := by
     by_cases hv : v ∈ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6)
-    · have hslot : v ∈ Icc 0 (r ^ 2) := by
-        constructor <;> linarith [hv.1, hv.2, sq_nonneg r]
+    · have hB : v ∈ Icc 0 (r ^ 2) := by
+              constructor <;> linarith [hv.1, hv.2, sq_nonneg r]
       rw [abs_mul, abs_of_nonneg (weight_nonneg v)]
-      convert! mul_le_mul_of_nonneg_left (hqbound v hslot) (weight_nonneg v) using 1
+      convert! mul_le_mul_of_nonneg_left (hqbound v hB) (weight_nonneg v) using 1
       ring
     · simp [weight, h.cutoff_zero v hv]
   have hi := norm_integral_le_of_norm_le (f := fun v => weight ψ x v * (q v - q₀))
-    hgi (ae_of_all _ (fun v => by simpa only [Real.norm_eq_abs] using hpoint v))
-  simp only [Real.norm_eq_abs] at hi
+    hgi (ae_of_all _ (fun v => by simpa [norm_eq_abs] using hA v))
+  simp [norm_eq_abs] at hi
   rw [integral_add (h.weight_integrable.const_mul ε)
     (h.moment_integrable.const_mul (K / r ^ 2)), integral_const_mul, integral_const_mul] at hi
-  change |∫ v : ℝ, weight ψ x v * (q v - q₀)| ≤
+  change |∫ v, weight ψ x v * (q v - q₀)| ≤
     ε * mass ψ x + (K / r ^ 2) * centeredMoment ψ x (r ^ 2 / 2) at hi
   rw [h.averagedDirection_sub hq q₀, abs_div, abs_of_pos h.mass_pos]
-  apply (div_le_iff₀ h.mass_pos).mpr
+  apply (div_le_iff₀ h.mass_pos).2
   calc
-    |∫ v : ℝ, weight ψ x v * (q v - q₀)| ≤
+    |∫ v, weight ψ x v * (q v - q₀)| ≤
         ε * mass ψ x + (K / r ^ 2) * centeredMoment ψ x (r ^ 2 / 2) := hi
     _ ≤ ε * mass ψ x + (K / r ^ 2) *
         (concentrationConstant a A b B * r * mass ψ x) := by
       apply add_le_add_right
       apply mul_le_mul_of_nonneg_left _ (div_nonneg hK (sq_nonneg r))
-      exact (div_le_iff₀ h.mass_pos).mp h.normalized_moment_bound
+      exact (div_le_iff₀ h.mass_pos).1 h.normalized_moment_bound
     _ = (ε + K * concentrationConstant a A b B / r) * mass ψ x :=
       normalize_direction_product _ _ _ _ _ h.radius_pos.ne'
 
 /-- The ODE directional error `E/L` is smaller than the Gaussian concentration
 error `1/sqrt L`. -/
-theorem averagedDirection_error_order {q : ℝ → ℝ}
-    (hq : ContinuousOn q (Icc 0 (r ^ 2))) {q₀ E K : ℝ}
+theorem averagedDirection_error_order {q}
+    (hq : ContinuousOn q (Icc 0 (r ^ 2))) {q₀ E K}
     (hE : 0 ≤ E) (hK : 0 ≤ K)
     (hqbound : ∀ v ∈ Icc 0 (r ^ 2),
       |q v - q₀| ≤ E / r ^ 2 + K * |v - r ^ 2 / 2| / r ^ 2) :
@@ -435,7 +403,7 @@ theorem averagedDirection_error_order {q : ℝ → ℝ}
   have hi := h.averagedDirection_error hq hK hqbound
   have hEr : E / r ^ 2 ≤ E / r := by
     apply div_le_div_of_nonneg_left hE h.radius_pos
-    linarith [mul_nonneg (sub_nonneg.mpr h.radius_one_le) h.radius_pos.le]
+    linarith [mul_nonneg (sub_nonneg.2 h.radius_one_le) h.radius_pos.le]
   apply hi.trans
   rw [add_div]
   exact add_le_add_left hEr _
@@ -445,23 +413,23 @@ end PulseBounds
 abbrev Vec2 := SmoothCovariance.Vec2
 abbrev Mat2 := SmoothCovariance.Mat2
 
-noncomputable def radiusProfile (s : ℝ) : ℝ := Real.sqrt (1 + s ^ 2)
+noncomputable def radiusProfile (s : ℝ) : ℝ := sqrt (1 + s ^ 2)
 
-theorem radiusProfile_pos (s : ℝ) : 0 < radiusProfile s := by
-  apply Real.sqrt_pos.mpr
+theorem radiusProfile_pos s : 0 < radiusProfile s := by
+  apply sqrt_pos.2
   positivity
 
-theorem radiusProfile_sq (s : ℝ) : radiusProfile s ^ 2 = 1 + s ^ 2 :=
-  Real.sq_sqrt (by positivity)
+theorem radiusProfile_sq s : radiusProfile s ^ 2 = 1 + s ^ 2 :=
+  sq_sqrt (by positivity)
 
-theorem abs_le_radiusProfile (s : ℝ) : |s| ≤ radiusProfile s := by
+theorem abs_le_radiusProfile s : |s| ≤ radiusProfile s := by
   have hp := (radiusProfile_pos s).le
   have hs := radiusProfile_sq s
   nlinarith [sq_abs s, abs_nonneg s]
 
 /-- The square-root profile used in the actual tangent model is globally
 one-Lipschitz; smoothness of a normalized direction is not assumed here. -/
-theorem radiusProfile_lipschitz (s t : ℝ) :
+theorem radiusProfile_lipschitz s t :
     |radiusProfile s - radiusProfile t| ≤ |s - t| := by
   have hp : 0 < radiusProfile s + radiusProfile t :=
     add_pos (radiusProfile_pos s) (radiusProfile_pos t)
@@ -472,7 +440,7 @@ theorem radiusProfile_lipschitz (s t : ℝ) :
   rw [abs_mul, abs_mul, abs_of_pos hp] at ha
   have hst : |s + t| ≤ radiusProfile s + radiusProfile t :=
     (abs_add_le s t).trans (add_le_add (abs_le_radiusProfile s) (abs_le_radiusProfile t))
-  exact (mul_le_mul_iff_left₀ hp).mp (by
+  exact (mul_le_mul_iff_left₀ hp).1 (by
     linarith [mul_le_mul_of_nonneg_left hst (abs_nonneg (s - t))])
 
 /-- Coordinates in the fixed tangent frame `(N,K)` of `h N - s K`, where
@@ -483,7 +451,7 @@ noncomputable def affineSlope (s₀ slope r v : ℝ) : ℝ :=
   s₀ + slope * (v - r ^ 2 / 2) / r ^ 2
 
 noncomputable def actualColumn (ci : ℝ) (ψ x : ℝ → ℝ) (t : ℝ → Vec2) : Vec2 :=
-  fun i => ci * ∫ v : ℝ, ψ v ^ 2 * x v * t v i
+  fun i => ci * ∫ v, ψ v ^ 2 * x v * t v i
 
 noncomputable def normalizedColumn (ψ x : ℝ → ℝ) (t : ℝ → Vec2) : Vec2 :=
   fun i => averagedDirection ψ x (fun v => t v i / x v)
@@ -494,30 +462,27 @@ variable {r a A b B : ℝ} {ψ x : ℝ → ℝ} (h : PulseBounds r a A b B ψ x)
 
 include h
 
-theorem raw_integrand_eq {t : ℝ → Vec2} (v : ℝ) (i : Fin 2) :
-    ψ v ^ 2 * x v * t v i = weight ψ x v * (t v i / x v) := by
-  by_cases hv : v ∈ Icc 0 (r ^ 2)
-  · have hx := (h.component_pos hv).ne'
-    unfold weight
-    field_simp
-  · have hout : v ∉ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6) := by
-      intro hin
-      apply hv
-      constructor <;> linarith [hin.1, hin.2, sq_nonneg r]
-    simp [weight, h.cutoff_zero v hout]
-
 /-- Exact factorization of the actual covariance integral into its positive
 mass and normalized direction. -/
-theorem actualColumn_factorization (ci : ℝ) (t : ℝ → Vec2) :
+theorem actualColumn_factorization ci t :
     actualColumn ci ψ x t = fun i => (ci * mass ψ x) * normalizedColumn ψ x t i := by
   ext i
   unfold actualColumn normalizedColumn averagedDirection
-  simp_rw [h.raw_integrand_eq]
+  simp_rw [(fun {t : ℝ → Vec2} v i ↦ show ψ v ^ 2 * x v * t v i = weight ψ x v * (t v i / x v) by
+      by_cases hv : v ∈ Icc 0 (r ^ 2)
+      · have hx := (h.component_pos hv).ne'
+        unfold weight
+        field_simp
+      · have hA : v ∉ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6) := by
+                intro hin
+                apply hv
+                constructor <;> linarith [hin.1, hin.2, sq_nonneg r]
+        simp [weight, h.cutoff_zero v hA])]
   exact (mul_div_cancel_right₀
-    (ci * (∫ v : ℝ, weight ψ x v * (t v i / x v))) h.mass_pos.ne').symm.trans (by ring)
+    (ci * (∫ v, weight ψ x v * (t v i / x v))) h.mass_pos.ne').symm.trans (by ring)
 
 theorem ratio_continuousOn {t : ℝ → Vec2}
-    (ht : ∀ i, ContinuousOn (fun v => t v i) (Icc 0 (r ^ 2))) (i : Fin 2) :
+    (ht : ∀ i, ContinuousOn (t · i) (Icc 0 (r ^ 2))) i :
     ContinuousOn (fun v => t v i / x v) (Icc 0 (r ^ 2)) :=
   (ht i).div h.component_continuous.continuousOn (fun _ hv => (h.component_pos hv).ne')
 
@@ -530,7 +495,7 @@ structure TangentPulse (r a A b B c₀ s₀ slope E : ℝ) where
   component : ℝ → ℝ
   tangent : ℝ → Vec2
   bounds : PulseBounds r a A b B cutoff component
-  tangent_continuous : ∀ i, ContinuousOn (fun v => tangent v i) (Icc 0 (r ^ 2))
+  tangent_continuous : ∀ i, ContinuousOn (tangent · i) (Icc 0 (r ^ 2))
   tangent_model : ∀ v ∈ Icc 0 (r ^ 2), ∀ i,
     |tangent v i / component v - modelDirection c₀ (affineSlope s₀ slope r v) i| ≤
       E / r ^ 2
@@ -540,17 +505,14 @@ noncomputable def signedSlopes (u : ℝ) : Vec2 := ![u, -u]
 noncomputable def signedModel (c₀ u : ℝ) : Mat2 :=
   fun i j => modelDirection c₀ (signedSlopes u j) i
 
-theorem signedModel_eq_covariance (c₀ u : ℝ) :
-    signedModel c₀ u = Covariance.signedMatrix (Covariance.normalMagnitude c₀ u) u 1 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [signedModel, modelDirection, signedSlopes, Covariance.signedMatrix,
-      Covariance.normalMagnitude, radiusProfile]
-
-theorem signedModel_strictCone {c₀ u m t : ℝ} (hc₀ : c₀ < 0) (hu : 0 < u)
+theorem signedModel_strictCone {c₀ u m t} (hc₀ : c₀ < 0) (hu : 0 < u)
     (hcone : |Covariance.normalMagnitude c₀ u * t| < u * m) :
     SmoothCovariance.StrictCone (signedModel c₀ u) (Covariance.target m t) := by
-  rw [signedModel_eq_covariance]
+  rw [(fun (c₀ u : ℝ) ↦ show signedModel c₀ u = Covariance.signedMatrix (Covariance.normalMagnitude c₀ u) u 1 1 by
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [signedModel, modelDirection, signedSlopes, Covariance.signedMatrix,
+          Covariance.normalMagnitude, radiusProfile])]
   exact SmoothCovariance.signed_model_strictCone (Covariance.normalMagnitude_pos hc₀)
     hu zero_lt_one zero_lt_one hcone
 

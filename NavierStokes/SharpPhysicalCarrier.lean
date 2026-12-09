@@ -19,7 +19,7 @@ open ProblemStatement PhysicalGraphBounds SharpPhaseJetAlgebra SharpPhysicalPhas
 open scoped ContDiff
 
 private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
-  WithTop.coe_le_coe.mpr le_top
+  WithTop.coe_le_coe.2 le_top
 
 /-- The manuscript's common Cartesian derivative cost for an oscillatory factor. -/
 def derivativeCost (h : ℝ) : ℝ := 1 + 3*h/2

@@ -37,15 +37,15 @@ def growthCoefficient (B0 B1 : ℝ) : ℝ :=
     (growthBudgetSlope c first*sobolevEmbeddingConstant P 6*metricAmplification c)
     (inverseMetricBound D/c) Kc.B Kc.M B0 B1 Kc.A0 Kc.A2 c
 
-theorem growthCoefficient_eq (B0 B1 κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (q : ℕ) :
+theorem growthCoefficient_eq B0 B1 κ hκ
+    Z G q :
     growthCoefficient D P Kc B0 B1 =
       energyConstant P ((sourceMetricBudget D P κ hκ Z G q).growth0 P B0)
         ((sourceMetricBudget D P κ hκ Z G q).growth1 P)
         ((sourceMetricBudget D P κ hκ Z G q).multiplier P)
         Kc.B Kc.M B0 B1 Kc.A0 Kc.A2 (sourceMetricBudget D P κ hκ Z G q).c := rfl
 
-theorem growthCoefficient_pos (B0 B1 : ℝ) (hB0 : 0 ≤ B0) (hB1 : 0 ≤ B1) :
+theorem growthCoefficient_pos B0 B1 (hB0 : 0 ≤ B0) (hB1 : 0 ≤ B1) :
     0 < growthCoefficient D P Kc B0 B1 := by
   let Z := (Field.zero P D.T).toFieldTower
   let K := sourceMetricBudget D P 0 (by norm_num) Z Z 0

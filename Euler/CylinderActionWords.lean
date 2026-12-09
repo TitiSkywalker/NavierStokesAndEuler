@@ -32,7 +32,7 @@ section Path
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
-theorem pathTranslate_norm_map (a : LiftTangent) (f : C(K,CylinderL2 P V)) :
+theorem pathTranslate_norm_map a (f : C(K,CylinderL2 P V)) :
     ‖pathTranslate P a f‖ = ‖f‖ := by
   apply le_antisymm
   · apply (ContinuousMap.norm_le _ (norm_nonneg f)).2
@@ -49,13 +49,13 @@ def pathTranslateIsometry (a : LiftTangent) : C(K,CylinderL2 P V) →ₗᵢ[ℝ]
   toLinearMap := (pathTranslate P a).toLinearMap
   norm_map' := pathTranslate_norm_map P a
 
-theorem path_block_constant {ι : Type*} [Fintype ι] (directions : ι → LiftTangent) (q : ℕ)
-    (f : C(K,CylinderL2 P V)) (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f)) (n : ℕ) (a : LiftTangent) :
-    block directions q (fun b => pathTranslate P b f) n a =
-      block directions q (fun b => pathTranslate P b f) n 0 :=
+theorem path_block_constant {ι} [Fintype ι] (directions : ι → LiftTangent) q
+    (f : C(K,CylinderL2 P V)) (hf : ContDiff ℝ ∞ (pathTranslate P · f)) n a :
+    block directions q (pathTranslate P · f) n a =
+      block directions q (pathTranslate P · f) n 0 :=
   EulerIsometricAction.block_orbit_constant (X := LiftTangent)
     (E := C(K,CylinderL2 P V)) (ι := ι) (pathTranslateIsometry (K := K) (V := V) P)
-    (fun a b u => pathTranslate_add P a b u) (fun u => pathTranslate_zero P u) directions q f hf n a
+    (fun a b u => pathTranslate_add P a b u) (pathTranslate_zero P ·) directions q f hf n a
 
 end Path
 

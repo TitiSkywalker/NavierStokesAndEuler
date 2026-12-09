@@ -69,59 +69,41 @@ include hU hb hm hW hX in
 theorem thetaResidual_covariance_change (T : ScalarField D) :
     Agree U (thetaResidual o b m (W + X) T - thetaResidual o b m W T)
       (thetaCovarianceChange o X) := by
-  have hr : thetaRadial b m + (W + X) 0 1 = (thetaRadial b m + W 0 1) + X 0 1 := by
-    funext n x
-    simp only [Pi.add_apply]
-    ring
-  have hz : thetaAxial b m + (W + X) 2 1 = (thetaAxial b m + W 2 1) + X 2 1 := by
-    funext n x
-    simp only [Pi.add_apply]
-    ring
-  simp only [Pi.add_apply] at hr hz
+  have hr : thetaRadial b m + (W + X) 0 1 = (thetaRadial b m + W 0 1) + X 0 1 := by simp; grind
+  have hz : thetaAxial b m + (W + X) 2 1 = (thetaAxial b m + W 2 1) + X 2 1 := by simp; grind
+  simp [Pi.add_apply] at hr hz
   intro n x hx
-  simp only [thetaResidual, Pi.sub_apply, Pi.add_apply]
+  simp [thetaResidual, Pi.sub_apply, Pi.add_apply]
   rw [hr, hz, o.radialDiv_add hU 2 ((hb.thetaRadial hm).add (hW 0 1)) (hX 0 1) n hx,
     o.dz_add hU ((hb.thetaAxial hm).add (hW 2 1)) (hX 2 1) n hx]
-  simp only [thetaCovarianceChange, Pi.add_apply]
+  simp [thetaCovarianceChange, Pi.add_apply]
   ring
 
 include hU hb hm hW hX in
 theorem axialResidual_covariance_change (p T : ScalarField D) (hp : SmoothOn U p) :
     Agree U (axialResidual o b m (W + X) p T - axialResidual o b m W p T)
       (axialCovarianceChange o X) := by
-  have hr : axialRadial b m + (W + X) 0 2 = (axialRadial b m + W 0 2) + X 0 2 := by
-    funext n x
-    simp only [Pi.add_apply]
-    ring
-  have hz : axialAxial b m + (W + X) 2 2 + p = (axialAxial b m + W 2 2 + p) + X 2 2 := by
-    funext n x
-    simp only [Pi.add_apply]
-    ring
-  simp only [Pi.add_apply] at hr hz
+  have hr : axialRadial b m + (W + X) 0 2 = (axialRadial b m + W 0 2) + X 0 2 := by simp; grind
+  have hz : axialAxial b m + (W + X) 2 2 + p = (axialAxial b m + W 2 2 + p) + X 2 2 := by simp; grind
+  simp [Pi.add_apply] at hr hz
   intro n x hx
-  simp only [axialResidual, Pi.sub_apply, Pi.add_apply]
+  simp [axialResidual, Pi.sub_apply, Pi.add_apply]
   rw [hr, hz, o.radialDiv_add hU 1 ((hb.axialRadial hm).add (hW 0 2)) (hX 0 2) n hx,
     o.dz_add hU (((hb.axialAxial hm).add (hW 2 2)).add hp) (hX 2 2) n hx]
-  simp only [axialCovarianceChange, Pi.add_apply]
+  simp [axialCovarianceChange, Pi.add_apply]
   ring
 
 include hU hb hm hW hX in
 theorem gr_covariance_change :
     Agree U (gr o b m (W + X) - gr o b m W) (radialCovarianceChange o X) := by
-  have hr : radialRadial b m + (W + X) 0 0 = (radialRadial b m + W 0 0) + X 0 0 := by
-    funext n x
-    simp only [Pi.add_apply]
-    ring
-  have hz : axialRadial b m + (W + X) 2 0 = (axialRadial b m + W 2 0) + X 2 0 := by
-    funext n x
-    simp only [Pi.add_apply]
-    ring
-  simp only [Pi.add_apply] at hr hz
+  have hr : radialRadial b m + (W + X) 0 0 = (radialRadial b m + W 0 0) + X 0 0 := by simp; grind
+  have hz : axialRadial b m + (W + X) 2 0 = (axialRadial b m + W 2 0) + X 2 0 := by simp; grind
+  simp [Pi.add_apply] at hr hz
   intro n x hx
-  simp only [gr, Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
+  simp [gr, Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
   rw [hr, hz, o.radialDiv_add hU 1 ((hb.radialRadial hm).add (hW 0 0)) (hX 0 0) n hx,
     o.dz_add hU ((hb.axialRadial hm).add (hW 2 0)) (hX 2 0) n hx]
-  simp only [radialCovarianceChange, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.mul_apply]
+  simp [radialCovarianceChange, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.mul_apply]
   ring
 
 end CovarianceChanges
@@ -138,20 +120,17 @@ variable {s : StripData D} {o : Operators D} {κ α : ℝ}
 
 include ho hX in
 theorem thetaCovarianceChange_mem :
-    MeanClass s (α - κ) (thetaCovarianceChange o X) := by
-  exact (ho.radialDiv (hX 0 1) 2).add
+    MeanClass s (α - κ) (thetaCovarianceChange o X) := (ho.radialDiv (hX 0 1) 2).add
     ((ho.dz (hX 2 1)).mono_exponent (by linarith [ho.kappa_nonneg]))
 
 include ho hX in
 theorem axialCovarianceChange_mem :
-    MeanClass s (α - κ) (axialCovarianceChange o X) := by
-  exact (ho.radialDiv (hX 0 2) 1).add
+    MeanClass s (α - κ) (axialCovarianceChange o X) := (ho.radialDiv (hX 0 2) 1).add
     ((ho.dz (hX 2 2)).mono_exponent (by linarith [ho.kappa_nonneg]))
 
 include ho hX in
 theorem radialCovarianceChange_mem :
-    MeanClass s (α - κ) (radialCovarianceChange o X) := by
-  exact (Class.sub (Class.neg (ho.radialDiv (hX 0 0) 1))
+    MeanClass s (α - κ) (radialCovarianceChange o X) := (Class.sub (Class.neg (ho.radialDiv (hX 0 0) 1))
     ((ho.dz (hX 2 0)).mono_exponent (by linarith [ho.kappa_nonneg]))).add
     ((ho.inv_mul (hX 1 1)).mono_exponent (by linarith [ho.kappa_nonneg]))
 
@@ -197,68 +176,65 @@ noncomputable def pressureChange (g : VariableGaugeMean.GaugeData S)
     (gaussian : Oscillation (PressureStream.Lift S)) : ScalarField (PressureStream.Lift S) :=
   (waveStage g c u w q gaussian).pressure - u.pressure
 
-theorem waveStage_mean (g : VariableGaugeMean.GaugeData S)
-    (c : Context (PressureStream.Lift S)) (u : State (PressureStream.Lift S))
-    (w : Oscillation (PressureStream.Lift S)) (q : OscillatoryScalar (PressureStream.Lift S))
+theorem waveStage_mean g
+    c u
+    w q
     (gaussian : Oscillation (PressureStream.Lift S)) :
     (waveStage g c u w q gaussian).mean = u.mean := updated_zeroTriple u.mean
 
-theorem waveStage_covariance (g : VariableGaugeMean.GaugeData S)
-    (c : Context (PressureStream.Lift S)) (u : State (PressureStream.Lift S))
-    (w : Oscillation (PressureStream.Lift S)) (q : OscillatoryScalar (PressureStream.Lift S))
+theorem waveStage_covariance g
+    c u
+    w q
     (gaussian : Oscillation (PressureStream.Lift S)) :
-    (waveStage g c u w q gaussian).covariance = u.covariance + covarianceIncrement u.oscillation w := by
-  change bilinearCovariance (u.oscillation + w) (u.oscillation + w) = _
-  unfold covarianceIncrement State.covariance
-  abel
+    (waveStage g c u w q gaussian).covariance = u.covariance + covarianceIncrement u.oscillation w :=
+  Eq.symm (add_eq_of_eq_sub' rfl)
 
-theorem waveStage_theta_change {U : Set (PressureStream.Lift S)} (hU : IsOpen U)
-    (g : VariableGaugeMean.GaugeData S) (c : Context (PressureStream.Lift S))
-    (u : State (PressureStream.Lift S)) (w : Oscillation (PressureStream.Lift S))
-    (q : OscillatoryScalar (PressureStream.Lift S)) (gaussian : Oscillation (PressureStream.Lift S))
+theorem waveStage_theta_change {U} (hU : IsOpen U)
+    g c
+    u w
+    q (gaussian : Oscillation (PressureStream.Lift S))
     (hb : SmoothTriple U c.base) (hm : SmoothTriple U u.mean)
     (hW : ∀ i j, SmoothOn U (u.covariance i j))
     (hX : ∀ i j, SmoothOn U (covarianceIncrement u.oscillation w i j)) :
     Agree U ((waveStage g c u w q gaussian).thetaResidual c - u.thetaResidual c)
       (thetaCovarianceChange c.operators (covarianceIncrement u.oscillation w)) := by
-  change Agree U (MeanIncrementBounds.thetaResidual c.operators c.base
+  change Agree U (thetaResidual c.operators c.base
     (waveStage g c u w q gaussian).mean (waveStage g c u w q gaussian).covariance c.virtualTheta - _) _
   rw [waveStage_mean, waveStage_covariance]
   exact thetaResidual_covariance_change hU c.operators hb hm u.covariance
     (covarianceIncrement u.oscillation w) hW hX c.virtualTheta
 
-theorem waveStage_gr_change {U : Set (PressureStream.Lift S)} (hU : IsOpen U)
-    (g : VariableGaugeMean.GaugeData S) (c : Context (PressureStream.Lift S))
-    (u : State (PressureStream.Lift S)) (w : Oscillation (PressureStream.Lift S))
-    (q : OscillatoryScalar (PressureStream.Lift S)) (gaussian : Oscillation (PressureStream.Lift S))
+theorem waveStage_gr_change {U} (hU : IsOpen U)
+    g c
+    u w
+    q (gaussian : Oscillation (PressureStream.Lift S))
     (hb : SmoothTriple U c.base) (hm : SmoothTriple U u.mean)
     (hW : ∀ i j, SmoothOn U (u.covariance i j))
     (hX : ∀ i j, SmoothOn U (covarianceIncrement u.oscillation w i j)) :
     Agree U ((waveStage g c u w q gaussian).gr c - u.gr c)
       (radialCovarianceChange c.operators (covarianceIncrement u.oscillation w)) := by
-  change Agree U (MeanIncrementBounds.gr c.operators c.base
+  change Agree U (gr c.operators c.base
     (waveStage g c u w q gaussian).mean (waveStage g c u w q gaussian).covariance - _) _
   rw [waveStage_mean, waveStage_covariance]
   exact gr_covariance_change hU c.operators hb hm u.covariance
     (covarianceIncrement u.oscillation w) hW hX
 
-theorem axialResidual_pressure_change {U : Set D} (hU : IsOpen U) (o : Operators D)
-    {b m : Triple D} (hb : SmoothTriple U b) (hm : SmoothTriple U m)
+theorem axialResidual_pressure_change {U} (hU : IsOpen U) o
+    {b m} (hb : SmoothTriple U b) (hm : SmoothTriple U m)
     (W : Tensor D) (hW : ∀ i j, SmoothOn U (W i j))
     (p q T : ScalarField D) (hp : SmoothOn U p) (hq : SmoothOn U q) :
-    Agree U (MeanIncrementBounds.axialResidual o b m W (p + q) T -
-      MeanIncrementBounds.axialResidual o b m W p T) (o.dz q) := by
-  have he : axialAxial b m + W 2 2 + (p + q) = (axialAxial b m + W 2 2 + p) + q := by abel
+    Agree U (axialResidual o b m W (p + q) T -
+      axialResidual o b m W p T) (o.dz q) := by
   intro n x hx
-  simp only [MeanIncrementBounds.axialResidual, Pi.sub_apply, Pi.add_apply]
-  rw [he, o.dz_add hU (((hb.axialAxial hm).add (hW 2 2)).add hp) hq n hx]
+  simp only [axialResidual, Pi.sub_apply, Pi.add_apply]
+  rw [(show axialAxial b m + W 2 2 + (p + q) = (axialAxial b m + W 2 2 + p) + q by abel), o.dz_add hU (((hb.axialAxial hm).add (hW 2 2)).add hp) hq n hx]
   simp only [Pi.add_apply]
   ring
 
-theorem waveStage_axial_change {U : Set (PressureStream.Lift S)} (hU : IsOpen U)
-    (g : VariableGaugeMean.GaugeData S) (c : Context (PressureStream.Lift S))
-    (u : State (PressureStream.Lift S)) (w : Oscillation (PressureStream.Lift S))
-    (q : OscillatoryScalar (PressureStream.Lift S)) (e : Oscillation (PressureStream.Lift S))
+theorem waveStage_axial_change {U} (hU : IsOpen U)
+    g c
+    u w
+    q (e : Oscillation (PressureStream.Lift S))
     (hb : SmoothTriple U c.base) (hm : SmoothTriple U u.mean)
     (hW : ∀ i j, SmoothOn U (u.covariance i j))
     (hX : ∀ i j, SmoothOn U (covarianceIncrement u.oscillation w i j))
@@ -266,21 +242,18 @@ theorem waveStage_axial_change {U : Set (PressureStream.Lift S)} (hU : IsOpen U)
     Agree U ((waveStage g c u w q e).axialResidual c - u.axialResidual c)
       (axialCovarianceChange c.operators (covarianceIncrement u.oscillation w) +
         c.operators.dz (pressureChange g c u w q e)) := by
-  have hpressure : (waveStage g c u w q e).pressure =
-      u.pressure + pressureChange g c u w q e := by unfold pressureChange; abel
-  have hc := axialResidual_covariance_change hU c.operators hb hm u.covariance
-    (covarianceIncrement u.oscillation w) hW hX
-    (u.pressure + pressureChange g c u w q e) c.virtualAxial (hp.add hδp)
-  have hd := axialResidual_pressure_change hU c.operators hb hm u.covariance hW
-    u.pressure (pressureChange g c u w q e) c.virtualAxial hp hδp
   intro n x hx
-  have hc' := hc n hx
-  have hd' := hd n hx
-  change MeanIncrementBounds.axialResidual c.operators c.base (waveStage g c u w q e).mean
+  have hc' := (axialResidual_covariance_change hU c.operators hb hm u.covariance
+      (covarianceIncrement u.oscillation w) hW hX
+      (u.pressure + pressureChange g c u w q e) c.virtualAxial (hp.add hδp)) n hx
+  have hd' := (axialResidual_pressure_change hU c.operators hb hm u.covariance hW
+      u.pressure (pressureChange g c u w q e) c.virtualAxial hp hδp) n hx
+  change axialResidual c.operators c.base (waveStage g c u w q e).mean
     (waveStage g c u w q e).covariance (waveStage g c u w q e).pressure c.virtualAxial n x - _ = _
-  rw [waveStage_mean, waveStage_covariance g c u w q e, hpressure]
-  simp only [Pi.add_apply, Pi.sub_apply] at hc' hd' ⊢
-  change _ - MeanIncrementBounds.axialResidual c.operators c.base u.mean u.covariance
+  rw [waveStage_mean, waveStage_covariance g c u w q e, (show (waveStage g c u w q e).pressure =
+      u.pressure + pressureChange g c u w q e by unfold pressureChange; abel)]
+  simp [Pi.add_apply, Pi.sub_apply] at hc' hd' ⊢
+  change _ - axialResidual c.operators c.base u.mean u.covariance
     u.pressure c.virtualAxial n x = _
   linarith
 
@@ -297,88 +270,76 @@ variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensiona
 open StateMomentBalances PhysicalMeanDomain
 
 omit [FiniteDimensional ℝ S] in
-theorem torus_slice_continuous {U : Set S} {f : PressureStream.Lift S → ℝ}
+theorem torus_slice_continuous {U} {f : PressureStream.Lift S → ℝ}
     (hf : ContDiffOn ℝ ∞ f (slowDomain U)) {x : ℝ × S} (hx : x.2 ∈ U) :
-    Continuous (fun Y : PressureStream.Plane => f (x.1, (x.2, Y))) := by
-  exact hf.continuousOn.comp_continuous
+    Continuous (fun Y => f (x.1, (x.2, Y))) := hf.continuousOn.comp_continuous
     (continuous_const.prodMk (continuous_const.prodMk continuous_id)) (fun _ => hx)
 
 omit [FiniteDimensional ℝ S] in
-theorem meanBar_add_on {U : Set S} {f g : ScalarField (PressureStream.Lift S)}
+theorem meanBar_add_on {U} {f g : ScalarField (PressureStream.Lift S)}
     (hf : SmoothOn (slowDomain U) f) (hg : SmoothOn (slowDomain U) g)
-    (n : ℕ) {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
-    meanBar (f + g) n x = meanBar f n x + meanBar g n x := by
-  exact FourierAlias.torusMean_add
+    n {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
+    meanBar (f + g) n x = meanBar f n x + meanBar g n x := FourierAlias.torusMean_add
     (torus_slice_continuous (hf n) hx) (torus_slice_continuous (hg n) hx)
 
 omit [FiniteDimensional ℝ S] in
-theorem meanBar_sub_on {U : Set S} {f g : ScalarField (PressureStream.Lift S)}
+theorem meanBar_sub_on {U} {f g : ScalarField (PressureStream.Lift S)}
     (hf : SmoothOn (slowDomain U) f) (hg : SmoothOn (slowDomain U) g)
-    (n : ℕ) {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
-    meanBar (f - g) n x = meanBar f n x - meanBar g n x := by
-  exact FourierAlias.torusMean_sub
+    n {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
+    meanBar (f - g) n x = meanBar f n x - meanBar g n x := FourierAlias.torusMean_sub
     (torus_slice_continuous (hf n) hx) (torus_slice_continuous (hg n) hx)
 
-theorem meanBar_radialDiv_on {U : Set S} (hU : IsOpen U)
+theorem meanBar_radialDiv_on {U} (hU : IsOpen U)
     (o : Operators (PressureStream.Lift S)) (hradius : o.radius = Prod.fst)
     (hprofile : ∀ R z Y, o.radialProfile (R, (z, Y)) = o.radialProfile (R, (z, 0)))
     {f : ScalarField (PressureStream.Lift S)} (hf : SmoothOn (slowDomain U) f)
-    (hp : ∀ n, PeriodicOn U (f n)) (e : ℝ) (n : ℕ)
+    (hp : ∀ n, PeriodicOn U (f n)) e n
     {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
     meanBar (o.radialDiv e f) n x = o.radialDiv e (meanBar f) n x := by
   obtain ⟨χ, _, hχs, hχf, he⟩ := exists_fiber_localization hU hx (hf n)
   let F : ScalarField (PressureStream.Lift S) := fun _ => localize χ (f n)
-  have hl : meanBar (o.radialDiv e F) n x = meanBar (o.radialDiv e f) n x := by
-    apply PressureStream.torusAverage_congr_slice
-    intro Y
-    have hj : fderiv ℝ (localize χ (f n)) (x.1, (x.2.1, Y)) =
-        fderiv ℝ (f n) (x.1, (x.2.1, Y)) := (he.eventuallyEq x.1 Y).fderiv_eq
-    have hv := (he.eventuallyEq x.1 Y).self_of_nhds
-    simp only [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
-      Pi.add_apply, Pi.smul_apply, Pi.mul_apply, F, hj, hv]
   have hb := (liftedTorusAverage_fiberLocal.germ he).eventuallyEq x.1 x.2.2
-  have hr : o.radialDiv e (meanBar F) n x = o.radialDiv e (meanBar f) n x := by
-    simp only [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
-      Pi.add_apply, Pi.smul_apply, Pi.mul_apply, meanBar, F,
-      hb.fderiv_eq, hb.self_of_nhds]
-  exact hl.symm.trans ((congrArg (fun a : ScalarField (PressureStream.Lift S) => a n x)
+  exact (show meanBar (o.radialDiv e F) n x = meanBar (o.radialDiv e f) n x by
+      apply PressureStream.torusAverage_congr_slice
+      intro Y
+      simp [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
+        Pi.add_apply, Pi.smul_apply, Pi.mul_apply, F, ((he.eventuallyEq x.1 Y).fderiv_eq : fderiv ℝ (localize χ (f n)) (x.1, (x.2.1, Y)) =
+          fderiv ℝ (f n) (x.1, (x.2.1, Y))), ((he.eventuallyEq x.1 Y).self_of_nhds)]).symm.trans ((congrArg (fun a => a n x)
     (AuxiliaryAverage.meanBar_radialDiv o hradius hprofile F (fun _ => hχf)
-      (fun _ => localize_periodic hχs (hp n)) e)).trans hr)
+      (fun _ => localize_periodic hχs (hp n)) e)).trans (show o.radialDiv e (meanBar F) n x = o.radialDiv e (meanBar f) n x by
+          simp [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
+            Pi.add_apply, Pi.smul_apply, Pi.mul_apply, meanBar, F,
+            hb.fderiv_eq, hb.self_of_nhds]))
 
 omit [FiniteDimensional ℝ S] in
 /-- Only a germ near the positive radius is used; no global extension of the
 physical stress or the slow domain is assumed. -/
-theorem native_radialDiv_slow_on (r : ReconstructionData) (ε fast : ℕ → ℝ)
-    (z t : S) (v : PressureStream.Plane) {U : Set S} (hU : IsOpen U)
-    {F : ℕ → ℝ × S → ℝ}
+theorem native_radialDiv_slow_on r ε fast
+    z t v {U} (hU : IsOpen U)
+    {F}
     (hF : SmoothOn (slowDomain U) (liftSlow F))
-    (e : ℝ) (n : ℕ) {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
+    e n {x : PressureStream.Lift S} (hx : x.2.1 ∈ U) :
     (nativeOperators r ε fast z t v).radialDiv e (liftSlow F) n x =
       IntegratedMeanBalances.radialDivergence e (fun q => F n (q, x.2.1)) x.1 := by
-  have hdiff := ((hF n).contDiffAt ((slowDomain_open hU).mem_nhds hx)).differentiableAt
+  have hA := ((hF n).contDiffAt ((slowDomain_open hU).mem_nhds hx)).differentiableAt
     (by simp)
-  have hd := hdiff.hasFDerivAt.comp_hasDerivAt x.1
+  have hd := hA.hasFDerivAt.comp_hasDerivAt x.1
     ((hasDerivAt_id x.1).prodMk (hasDerivAt_const x.1 (x.2.1, x.2.2)))
   have hdr : deriv (fun q => F n (q, x.2.1)) x.1 =
       fderiv ℝ (liftSlow F n) x (1, (0, 0)) := hd.deriv
-  have hv : fderiv ℝ (liftSlow F n) x (0, (0, r.radialDirection)) = 0 := by
-    have hin : HasDerivAt (fun q : ℝ => x + q • (0, (0, r.radialDirection)))
-        (0, (0, r.radialDirection)) 0 := by
-      have he := (hasDerivAt_const (0 : ℝ) x).fun_add
-        ((hasDerivAt_id (0 : ℝ)).smul_const (0, (0, r.radialDirection)))
-      simp at he ⊢
-      exact he
-    have hf0 : HasFDerivAt (liftSlow F n) (fderiv ℝ (liftSlow F n) x)
-        (x + (0 : ℝ) • (0, (0, r.radialDirection))) := by simpa using hdiff.hasFDerivAt
-    have hh := hf0.comp_hasDerivAt (0 : ℝ) hin
-    have hc : (fun q : ℝ => liftSlow F n (x + q • (0, (0, r.radialDirection)))) =
-        (fun _ => F n (x.1, x.2.1)) := by
-      funext q
-      simp [liftSlow]
-    simpa only [zero_smul, add_zero, one_smul, hc, Function.comp_def, deriv_const] using hh.deriv.symm
   simp only [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
     Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, nativeOperators, graphOperators,
-    hv, mul_zero, add_zero, liftSlow, IntegratedMeanBalances.radialDivergence, hdr,
+    (show fderiv ℝ (liftSlow F n) x (0, (0, r.radialDirection)) = 0 by
+        simpa only [zero_smul, add_zero, one_smul, (show (fun q : ℝ => liftSlow F n (x + q • (0, (0, r.radialDirection)))) =
+            (fun _ => F n (x.1, x.2.1)) by
+            funext q
+            simp [liftSlow]), comp_def, deriv_const] using ((show HasFDerivAt (liftSlow F n) (fderiv ℝ (liftSlow F n) x)
+            (x + (0 : ℝ) • (0, (0, r.radialDirection))) by simpa using hA.hasFDerivAt).comp_hasDerivAt (0 : ℝ) (show HasDerivAt (fun q => x + q • (0, (0, r.radialDirection)))
+                (0, (0, r.radialDirection)) 0 by
+                have he := (hasDerivAt_const (0 : ℝ) x).fun_add
+                  ((hasDerivAt_id (0 : ℝ)).smul_const (0, (0, r.radialDirection)))
+                simp at he ⊢
+                exact he)).deriv.symm), mul_zero, add_zero, liftSlow, IntegratedMeanBalances.radialDivergence, hdr,
     div_eq_mul_inv, mul_assoc]
 
 end LocalAverage
@@ -401,7 +362,7 @@ structure Assembly (f : SignedFamily s P α δ β η) where
   slots : PartitionedCovariance.SlotSystem width exponent vr vt
   labels : ℕ → Finset ι
   label : ℕ → ι → SlotColoring.Label
-  injective : ∀ n, Set.InjOn (label n) (labels n : Set ι)
+  injective : ∀ n, InjOn (label n) (labels n : Set ι)
   level : ∀ n l, l ∈ labels n → 1 ≤ (label n l).1
   window : ℕ → D → WindowPoint
   window_continuous : ∀ n, ContinuousOn (window n) s.domain
@@ -430,14 +391,13 @@ noncomputable def crossTensor (f : SignedFamily s P α δ β η) (a : Assembly f
 noncomputable def incrementTensor (f : SignedFamily s P α δ β η) (a : Assembly f) : Tensor D :=
   covarianceIncrement (oldField f a) (tangentField f a + curlField f a)
 
-theorem incrementTensor_split (f : SignedFamily s P α δ β η) (a : Assembly f) :
-    incrementTensor f a = crossTensor f a + remainderTensor f a := by
-  exact covariance_increment_split _ _ _ _
+theorem incrementTensor_split (f : SignedFamily s P α δ β η) a :
+    incrementTensor f a = crossTensor f a + remainderTensor f a := covariance_increment_split _ _ _ _
     (fieldSum_angularContinuous _ _ (fun _ => block_angularContinuous _))
     (fieldSum_angularContinuous _ _ (fun _ => block_angularContinuous _))
     (fieldSum_angularContinuous _ _ (fun _ => block_angularContinuous _))
 
-theorem remainderTensor_mem (f : SignedFamily s P α δ β η) (a : Assembly f) {γ : ℝ}
+theorem remainderTensor_mem (f : SignedFamily s P α δ β η) a {γ}
     (hβη : β ≤ η) (hγd : γ ≤ δ + β) (hγc : γ ≤ α + η) (hγs : γ ≤ 2 * β) :
     TensorClass s γ (remainderTensor f a) := by
   intro i j
@@ -445,44 +405,36 @@ theorem remainderTensor_mem (f : SignedFamily s P α δ β η) (a : Assembly f) 
     a.window a.window_continuous a.auxiliary a.primary_support a.old_support
     a.tangent_support a.curl_support i j
 
-theorem incrementTensor_mem (f : SignedFamily s P α δ β η) (a : Assembly f)
+theorem incrementTensor_mem (f : SignedFamily s P α δ β η) a
     (hαβ : α ≤ β) (hβη : β ≤ η) : TensorClass s (α + β) (incrementTensor f a) := by
   let inc := fun l => addBlock (f.tangent l) (f.curl l)
-  have htc : ∀ l, SameCarrier (f.tangent l) (f.curl l) := fun l =>
-    ⟨(f.curl_carrier l).frequency.trans (f.tangent_carrier l).frequency.symm,
-      (f.curl_carrier l).phase.trans (f.tangent_carrier l).phase.symm,
-      (f.curl_carrier l).angular.trans (f.tangent_carrier l).angular.symm⟩
   have he : (fun l => (inc l).oscillation) =
       (fun l => (f.tangent l).oscillation + (f.curl l).oscillation) := by
     funext l
-    exact addBlock_oscillation _ _ (htc l)
-  have hi : ∀ i j, UniformWaveClass s P β (fun l n x => (inc l).velocity n i j x) :=
-    fun i j => (f.tangent_bounds i j).add ((f.curl_bounds i j).mono_exponent hβη)
-  have hsi : SupportedOscillations a.slots a.label a.window a.auxiliary s.domain
-      (fun l => (inc l).oscillation) := by
-    rw [he]
-    exact a.tangent_support.add a.curl_support
+    exact addBlock_oscillation _ _ ((fun l =>
+        ⟨(f.curl_carrier l).frequency.trans (f.tangent_carrier l).frequency.symm,
+          (f.curl_carrier l).phase.trans (f.tangent_carrier l).phase.symm,
+          (f.curl_carrier l).angular.trans (f.tangent_carrier l).angular.symm⟩ : ∀ l, SameCarrier (f.tangent l) (f.curl l)) l)
   intro i j
   have hh := harmonic_covariance_increment_sum_mem hαβ a.labels a.label a.injective a.level
     a.window a.window_continuous a.auxiliary f.old inc f.bandwidth f.old_band
     (fun l => addBlock_band (f.tangent_band l) (f.curl_band l))
     (fun l => ⟨(f.tangent_carrier l).frequency, (f.tangent_carrier l).phase,
-      (f.tangent_carrier l).angular⟩) f.old_bounds hi f.envelope_nonneg f.envelope_le_one
-    f.angular_ne_zero a.old_support hsi i j
-  simp only [he, fieldSum_add, incrementTensor, covarianceIncrement, oldField,
+      (f.tangent_carrier l).angular⟩) f.old_bounds (fun i j => (f.tangent_bounds i j).add ((f.curl_bounds i j).mono_exponent hβη) : ∀ i j, UniformWaveClass s P β (fun l n x => (inc l).velocity n i j x)) f.envelope_nonneg f.envelope_le_one
+    f.angular_ne_zero a.old_support (show SupportedOscillations a.slots a.label a.window a.auxiliary s.domain
+      (fun l => (inc l).oscillation) by
+        rw [he]
+        exact a.tangent_support.add a.curl_support) i j
+  simp [he, fieldSum_add, incrementTensor, covarianceIncrement, oldField,
     tangentField, curlField] at hh ⊢
   exact hh
 
-theorem signed_tensor_bounds {σ κ : ℝ} (hσ : 1 / 5 ≤ σ)
+theorem signed_tensor_bounds {σ κ} (hσ : 1 / 5 ≤ σ)
     (hκsmall : κ ≤ 1 / 100000)
     (f : SignedFamily s P (1 / 2) (17 / 25) (1 / 2 + σ - κ) (1 + σ - 2 * κ))
-    (a : Assembly f) :
+    a :
     TensorClass s (1 + σ - κ) (incrementTensor f a) ∧
-      TensorClass s (1 + σ + 17 / 100 + κ) (remainderTensor f a) := by
-  constructor
-  · convert! incrementTensor_mem f a (by linarith) (by linarith) using 1
-    ring
-  · exact remainderTensor_mem f a (by linarith) (by linarith) (by linarith) (by linarith)
+      TensorClass s (1 + σ + 17 / 100 + κ) (remainderTensor f a) := by grind [incrementTensor_mem, remainderTensor_mem]
 
 end Families
 
@@ -548,31 +500,23 @@ theorem strip_subset (G : Geometry) : G.strip.domain ⊆ G.domain := by
   intro x hx
   exact ((LocalSignedRequest.movingStrip_domain G.region G.patch.a G.patch.b G.leftWeight
     G.rightWeight G.patch.a_pos G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos
-    G.epsilon_le_one G.slow_ge_one x).mp hx).1
+    G.epsilon_le_one G.slow_ge_one x).1 hx).1
 
-theorem strip_fiber (G : Geometry) {x : Point} (hx : x ∈ G.strip.domain) (Y : Plane) :
-    (x.1, (x.2.1, Y)) ∈ G.strip.domain := by
-  apply (LocalSignedRequest.movingStrip_domain G.region G.patch.a G.patch.b G.leftWeight
-    G.rightWeight G.patch.a_pos G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos
-    G.epsilon_le_one G.slow_ge_one _).mpr
-  exact (LocalSignedRequest.movingStrip_domain G.region G.patch.a G.patch.b G.leftWeight
-    G.rightWeight G.patch.a_pos G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos
-    G.epsilon_le_one G.slow_ge_one _).mp hx
+theorem strip_fiber (G : Geometry) {x} (hx : x ∈ G.strip.domain) (Y : Plane) :
+    (x.1, (x.2.1, Y)) ∈ G.strip.domain :=
+  SetRel.mem_inv.1 hx
 
-theorem strip_radius_pos (G : Geometry) {x : Point} (hx : x ∈ G.strip.domain) : 0 < x.1 := by
+theorem strip_radius_pos (G : Geometry) {x} (hx : x ∈ G.strip.domain) : 0 < x.1 := by
   have hh := (LocalSignedRequest.movingStrip_domain G.region G.patch.a G.patch.b G.leftWeight
     G.rightWeight G.patch.a_pos G.left_pos G.right_pos G.epsilon G.slow G.epsilon_pos
-    G.epsilon_le_one G.slow_ge_one _).mp hx
-  have hq := Real.sqrt_pos.mpr (G.region.chartQ_pos hh.1)
-  have hp : 0 < x.1 / Real.sqrt (MeanRankUpdate.chartQ G.coord x) :=
-    G.patch.a_pos.trans hh.2.1
-  exact (div_pos_iff.mp hp).resolve_right (fun hn => (not_lt_of_ge hq.le) hn.2) |>.1
+    G.epsilon_le_one G.slow_ge_one _).1 hx
+  exact (div_pos_iff.1 (G.patch.a_pos.trans hh.2.1 : 0 < x.1 / Real.sqrt (MeanRankUpdate.chartQ G.coord x))).resolve_right ((not_lt_of_ge (Real.sqrt_pos.2 (G.region.chartQ_pos hh.1)).le) ·.2) |>.1
 
 theorem local_operators (G : Geometry) : LocalRankDefect.LocalOperators G.region.carrier G.operators :=
   ⟨rfl, (StateMomentBalances.nativeOperators_positive G.gauge.radial G.epsilon G.fast
     G.axial G.time G.temporal).radialProfile.mono (fun _ hx => hx.1)⟩
 
-theorem average_mem (G : Geometry) {α : ℝ} {f : ScalarField Point}
+theorem average_mem (G : Geometry) {α} {f : ScalarField Point}
     (hf : SmoothOn G.domain f) (hclass : MeanClass G.strip α f) :
     MeanClass G.strip α (StateMomentBalances.meanBar f) :=
   LocalSignedRequest.meanClass_liftedTorusAverage G.region G.patch.a G.patch.b
@@ -585,35 +529,33 @@ theorem average_congr (G : Geometry) {f g : ScalarField Point} (he : Agree G.str
   exact PressureStream.torusAverage_congr_slice _ (fun Y => he n (G.strip_fiber hx Y))
 
 /-- The actual slow jet bound lifts through the norm-one slow projection. -/
-theorem slowClass_lift (G : Geometry) {α : ℝ} {f : ℕ → Plane → ℝ}
+theorem slowClass_lift (G : Geometry) {α} {f : ℕ → Plane → ℝ}
     (hf : UnweightedClass G.slowStrip α f) :
     UnweightedClass G.strip α (fun n x => f n x.2.1) := by
   let pr := StateMomentBalances.slowProjection (S := Plane)
-  have hsm : SmoothOn G.domain (fun n x => f n x.2.1) := fun n =>
-    (hf.smooth n).comp_continuousLinearMap pr
   apply VariableGaugeMean.localBandJets_unweighted_moving G.region G.patch.a_pos G.left_pos
-    G.right_pos G.epsilon G.slow G.epsilon_pos G.epsilon_le_one G.slow_ge_one hsm
+    G.right_pos G.epsilon G.slow G.epsilon_pos G.epsilon_le_one G.slow_ge_one (fun n =>
+        (hf.smooth n).comp_continuousLinearMap pr : SmoothOn G.domain (fun n x => f n x.2.1))
   intro m
   obtain ⟨C, hC, k, hb⟩ := hf.bounds m
   refine ⟨C, hC, k, ?_⟩
   intro n x hx j hj
-  have hpopen : IsOpen (pr ⁻¹' G.region.carrier) := G.region.isOpen.preimage pr.continuous
+  have hA : IsOpen (pr ⁻¹' G.region.carrier) := G.region.isOpen.preimage pr.continuous
   have he := pr.iteratedFDerivWithin_comp_right (hf.smooth n) G.region.isOpen.uniqueDiffOn
-    hpopen.uniqueDiffOn hx (ENat.natCast_le_of_coe_top_le_withTop le_rfl j)
+    hA.uniqueDiffOn hx (ENat.natCast_le_of_coe_top_le_withTop le_rfl j)
   change iteratedFDerivWithin ℝ j (f n ∘ pr) (pr ⁻¹' G.region.carrier) x =
     (iteratedFDerivWithin ℝ j (f n) G.region.carrier (pr x)).compContinuousLinearMap (fun _ => pr) at he
-  rw [iteratedFDerivWithin_of_isOpen j hpopen hx,
+  rw [iteratedFDerivWithin_of_isOpen j hA hx,
     iteratedFDerivWithin_of_isOpen (f := f n) j G.region.isOpen
       (show pr x ∈ G.region.carrier from hx)] at he
-  have hnorm : ‖iteratedFDeriv ℝ j (fun y : Point => f n y.2.1) x‖ ≤
-      ‖iteratedFDeriv ℝ j (f n) x.2.1‖ := by
-    rw [show (fun y : Point => f n y.2.1) = f n ∘ pr from rfl, he]
-    apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
-    simp only [Finset.prod_const, Finset.card_univ]
-    exact mul_le_of_le_one_right (norm_nonneg _)
-      (pow_le_one₀ (norm_nonneg pr) StateMomentBalances.norm_slowProjection_le)
-  apply hnorm.trans
-  simpa only [majorant, StripData.growth, slowStrip, PhysicalMeanDomain.localSlowStripData,
+  apply (show ‖iteratedFDeriv ℝ j (fun y => f n y.2.1) x‖ ≤
+      ‖iteratedFDeriv ℝ j (f n) x.2.1‖ by
+      rw [show (fun y => f n y.2.1) = f n ∘ pr from rfl, he]
+      apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
+      simp [Finset.prod_const, Finset.card_univ]
+      exact mul_le_of_le_one_right (norm_nonneg _)
+        (pow_le_one₀ (norm_nonneg pr) StateMomentBalances.norm_slowProjection_le)).trans
+  simpa [majorant, StripData.growth, slowStrip, PhysicalMeanDomain.localSlowStripData,
     MeanMomentBounds.slowStripData, inv_one, max_self, mul_one] using hb n x.2.1 hx j hj
 
 end Geometry
@@ -625,13 +567,13 @@ def MovingField (G : Geometry) (f : ScalarField Point) : Prop :=
 
 namespace MovingField
 
-theorem sub {G : Geometry} {f g : ScalarField Point} (hf : MovingField G f) (hg : MovingField G g) :
+theorem sub {G} {f g} (hf : MovingField G f) (hg : MovingField G g) :
     MovingField G (f - g) := by
   refine ⟨fun n => (hf.smooth n).sub (hg.smooth n), fun n => (hf.supported n).sub (hg.supported n), ?_⟩
   intro n r z hz Y k
   exact congrArg₂ (· - ·) (hf.periodic n r z hz Y k) (hg.periodic n r z hz Y k)
 
-theorem covariance_flux_smooth {G : Geometry} {X : Tensor Point}
+theorem covariance_flux_smooth {G} {X}
     (hX : ∀ i j, MovingField G (X i j)) :
     SmoothOn G.domain (thetaCovarianceChange G.operators X) ∧
       SmoothOn G.domain (axialCovarianceChange G.operators X) ∧
@@ -640,14 +582,11 @@ theorem covariance_flux_smooth {G : Geometry} {X : Tensor Point}
     VariableGaugeMean.qLength_reference_bounds G.region G.patch.a_pos G.patch.a_lt_b
   have hf (i j) : LocalRankDefect.LocalShell c e G.region.carrier (X i j) :=
     ⟨(hX i j).smooth, ((hX i j).containing hl hr).supported⟩
-  have hθ := ((hf 0 1).radialDiv hc G.region.isOpen G.local_operators 2).add
-    ((hf 2 1).dz G.region.isOpen G.operators)
-  have hz := ((hf 0 2).radialDiv hc G.region.isOpen G.local_operators 1).add
-    ((hf 2 2).dz G.region.isOpen G.operators)
-  have hr := (((hf 0 0).radialDiv hc G.region.isOpen G.local_operators 1).neg.sub
-    ((hf 2 0).dz G.region.isOpen G.operators)).add
-      ((hf 1 1).inv_mul hc G.region.isOpen G.local_operators)
-  exact ⟨hθ.smooth, hz.smooth, hr.smooth⟩
+  exact ⟨(((hf 0 1).radialDiv hc G.region.isOpen G.local_operators 2).add
+      ((hf 2 1).dz G.region.isOpen G.operators)).smooth, (((hf 0 2).radialDiv hc G.region.isOpen G.local_operators 1).add
+      ((hf 2 2).dz G.region.isOpen G.operators)).smooth, ((((hf 0 0).radialDiv hc G.region.isOpen G.local_operators 1).neg.sub
+      ((hf 2 0).dz G.region.isOpen G.operators)).add
+        ((hf 1 1).inv_mul hc G.region.isOpen G.local_operators)).smooth⟩
 
 end MovingField
 
@@ -666,49 +605,46 @@ theorem pressureChange_mem (G : Geometry) (c : Context Point) (u : State Point)
     (hfixed : VariableGaugeMean.reconstructState G.gauge c u = u)
     (h0 : MovingField G (u.gr c))
     (h1 : MovingField G ((waveStage G.gauge c u w q gaussian).gr c))
-    {α : ℝ} (hclass : MeanClass G.strip α
+    {α} (hclass : MeanClass G.strip α
       ((waveStage G.gauge c u w q gaussian).gr c - u.gr c)) :
     MeanClass G.strip α (pressureChange G.gauge c u w q gaussian) := by
-  have hpres (s : State Point) : (VariableGaugeMean.reconstructState G.gauge c s).pressure =
+  have hA (s : State Point) : (VariableGaugeMean.reconstructState G.gauge c s).pressure =
       fun n x => VariableGaugeMean.meanPressure G.gauge.radial.exponent G.patch.a G.patch.b
         (G.gauge.radial.frequency n) G.patch.a_lt_b (VariableGaugeMean.qLength G.coord)
         G.gauge.radial.radialDirection (s.gr c n) x := by
     funext n x
     simp only [VariableGaugeMean.reconstructState, G.length_eq, G.inner_eq, G.outer_eq]
-  have hold : u.pressure = fun n x => VariableGaugeMean.meanPressure G.gauge.radial.exponent
-      G.patch.a G.patch.b (G.gauge.radial.frequency n) G.patch.a_lt_b
-      (VariableGaugeMean.qLength G.coord) G.gauge.radial.radialDirection (u.gr c n) x := by
-    rw [← hfixed]
-    exact hpres (VariableGaugeMean.reconstructState G.gauge c u)
-  have hnew := hpres (u.addIncrement zeroTriple 0 w q ⟨0, gaussian, 0⟩)
-  have hh := VariableGaugeMean.meanClass_meanPressure_change G.region G.patch.a_pos
-    G.patch.a_lt_b G.exponent_pos G.left_pos G.right_pos G.epsilon G.slow
-    G.epsilon_pos G.epsilon_le_one G.slow_ge_one h1.smooth h0.smooth h1.supported h0.supported
-    hclass G.gauge.radial.frequency (fun _ => G.gauge.radial.radialDirection)
-  convert! hh using 1
+  convert! (VariableGaugeMean.meanClass_meanPressure_change G.region G.patch.a_pos
+      G.patch.a_lt_b G.exponent_pos G.left_pos G.right_pos G.epsilon G.slow
+      G.epsilon_pos G.epsilon_le_one G.slow_ge_one h1.smooth h0.smooth h1.supported h0.supported
+      hclass G.gauge.radial.frequency (fun _ => G.gauge.radial.radialDirection)) using 1
   funext n x
-  simp only [pressureChange, hold]
-  exact congrArg (fun a : ℝ => a - VariableGaugeMean.meanPressure G.gauge.radial.exponent
+  simp only [pressureChange, (show u.pressure = fun n x => VariableGaugeMean.meanPressure G.gauge.radial.exponent
+      G.patch.a G.patch.b (G.gauge.radial.frequency n) G.patch.a_lt_b
+      (VariableGaugeMean.qLength G.coord) G.gauge.radial.radialDirection (u.gr c n) x by
+      rw [← hfixed]
+      exact hA (VariableGaugeMean.reconstructState G.gauge c u))]
+  exact congrArg (fun a => a - VariableGaugeMean.meanPressure G.gauge.radial.exponent
     G.patch.a G.patch.b (G.gauge.radial.frequency n) G.patch.a_lt_b
     (VariableGaugeMean.qLength G.coord) G.gauge.radial.radialDirection (u.gr c n) x)
-      (congrArg (fun a : ScalarField Point => a n x) hnew)
+      (congrArg (fun a => a n x) (hA (u.addIncrement zeroTriple 0 w q ⟨0, gaussian, 0⟩)))
 
-theorem physicalSigma_smooth (G : Geometry) (e : ℕ) {f : ScalarField Point}
+theorem physicalSigma_smooth G e {f : ScalarField Point}
     (hf : SmoothOn G.domain f)
     (hs : ∀ n, LocalSignedRequest.MovingSupport G.patch.a G.patch.b G.coord G.region.carrier (f n)) :
     SmoothOn G.domain (physicalSigma G e f) := fun n =>
   LocalSignedRequest.physicalBarSigma_contDiffOn G.region G.patch e (hf n) (hs n)
 
-theorem physicalSigma_cancels (G : Geometry) (e : ℕ) (he : e = 2 ∨ e = 1)
+theorem physicalSigma_cancels G (e : ℕ) (he : e = 2 ∨ e = 1)
     {f : ScalarField Point} (hf : SmoothOn G.domain f)
     (hs : ∀ n, LocalSignedRequest.MovingSupport G.patch.a G.patch.b G.coord G.region.carrier (f n))
-    (n : ℕ) {x : Point} (hx : x ∈ G.strip.domain) :
+    n {x : Point} (hx : x ∈ G.strip.domain) :
     StateMomentBalances.meanBar f n x + G.operators.radialDiv (e : ℝ) (physicalSigma G e f) n x =
       removedBump G e f n x := by
-  have hrad := native_radialDiv_slow_on G.gauge.radial G.epsilon G.fast G.axial G.time G.temporal
+  have hA := native_radialDiv_slow_on G.gauge.radial G.epsilon G.fast G.axial G.time G.temporal
     G.region.isOpen (physicalSigma_smooth G e hf hs) (e : ℝ) n (G.strip_subset hx)
-  change G.operators.radialDiv (e : ℝ) (physicalSigma G e f) n x = _ at hrad
-  rw [hrad]
+  change G.operators.radialDiv (e : ℝ) (physicalSigma G e f) n x = _ at hA
+  rw [hA]
   rcases he with rfl | rfl
   · rw [show ((2 : ℕ) : ℝ) = 2 from rfl,
       LocalSignedRequest.physicalBarSigma_angular_divergence G.region G.patch (hf n) (hs n)
@@ -725,7 +661,7 @@ theorem physicalSigma_cancels (G : Geometry) (e : ℕ) (he : e = 2 ∨ e = 1)
 
 namespace Geometry
 
-theorem removed_bumps_mem (G : Geometry) (c : Context Point) (u : State Point) {α : ℝ}
+theorem removed_bumps_mem G (c : Context Point) (u : State Point) {α}
     (ho : c.operators = G.operators)
     (Hθ : GaugeMomentBalances.MovingAngularInputs G.region G.patch.a G.patch.b c u)
     (Hz : GaugeMomentBalances.MovingAxialInputs G.region G.patch.a G.patch.b c u)
@@ -733,13 +669,13 @@ theorem removed_bumps_mem (G : Geometry) (c : Context Point) (u : State Point) {
     (hfixed : VariableGaugeMean.reconstructState G.gauge c u = u)
     (hmθ : ∀ n z, z ∈ G.region.carrier → radialMoment 2 u.mean.angular n z = 0)
     (hmz : ∀ n z, z ∈ G.region.carrier → radialMoment 1 u.mean.axial n z = 0)
-    (hD : ∀ i : Fin 3, UnweightedClass G.slowStrip α (fun n z => debt c u n z i)) :
+    (hD : ∀ i, UnweightedClass G.slowStrip α (fun n z => debt c u n z i)) :
     MeanClass G.strip (α + 1) (removedBump G 2 (u.thetaResidual c)) ∧
       MeanClass G.strip (α + 1) (removedBump G 1 (u.axialResidual c)) := by
   have hP := G.slowClass_lift (hD 0)
   have hθ := G.slowClass_lift (hD 1)
   have hz := G.slowClass_lift (hD 2)
-  simp only [debt, Matrix.cons_val_zero, Matrix.cons_val] at hP hθ hz
+  simp [debt, Matrix.cons_val_zero, Matrix.cons_val] at hP hθ hz
   constructor
   · exact GaugeMomentBalances.state_angular_bump_improvedClass G.region G.patch G.left_pos G.right_pos
       G.patch.a_pos G.patch.a_lt_b G.gauge.radial G.epsilon G.fast G.slow G.epsilon_pos
@@ -747,8 +683,8 @@ theorem removed_bumps_mem (G : Geometry) (c : Context Point) (u : State Point) {
   · apply GaugeMomentBalances.state_axial_bump_improvedClass G.region G.patch G.left_pos G.right_pos
       G.gauge G.inner_pos G.exponent_pos G.length_eq G.epsilon G.fast G.slow G.epsilon_pos
       G.epsilon_le_one G.slow_ge_one G.axial G.time G.temporal c u α ho
-    · simpa only [G.inner_eq, G.outer_eq] using Hz
-    · simp only [G.inner_eq, G.outer_eq]
+    · simpa [G.inner_eq, G.outer_eq] using Hz
+    · simp [G.inner_eq, G.outer_eq]
       exact hr
     · exact hfixed
     · exact hmz
@@ -796,33 +732,30 @@ variable {G : Geometry} {c : Context Point} {u : State Point} {w : Oscillation P
 include H
 
 theorem pressure_smooth : SmoothOn G.domain u.pressure := by
-  have hh := GaugeMomentBalances.pressureRecipe_movingField G.region G.gauge G.inner_pos
-    G.exponent_pos G.length_eq c u
-    (by simp only [G.inner_eq, G.outer_eq]; exact H.source)
-  have he := hh.smooth
-  simp only [GaugeMomentBalances.pressureRecipe, H.reconstructed] at he
+  have he := (GaugeMomentBalances.pressureRecipe_movingField G.region G.gauge G.inner_pos
+      G.exponent_pos G.length_eq c u
+      (by simp [G.inner_eq, G.outer_eq]; exact H.source)).smooth
+  simp [GaugeMomentBalances.pressureRecipe, H.reconstructed] at he
   exact he
 
 theorem pressureChange_smooth : SmoothOn G.domain (pressureChange G.gauge c u w q gaussian) := by
-  have hh := GaugeMomentBalances.pressureRecipe_movingField G.region G.gauge G.inner_pos
-    G.exponent_pos G.length_eq c (waveStage G.gauge c u w q gaussian)
-    (by simp only [G.inner_eq, G.outer_eq]; exact H.updated_source)
-  have hn : SmoothOn G.domain (waveStage G.gauge c u w q gaussian).pressure := by
-    have he := hh.smooth
-    simp only [GaugeMomentBalances.pressureRecipe, waveStage,
-      GaugeMomentBalances.reconstructState_idempotent] at he ⊢
-    exact he
-  exact hn.sub H.pressure_smooth
+  exact (show SmoothOn G.domain (waveStage G.gauge c u w q gaussian).pressure by
+      have he := (GaugeMomentBalances.pressureRecipe_movingField G.region G.gauge G.inner_pos
+          G.exponent_pos G.length_eq c (waveStage G.gauge c u w q gaussian)
+          (by simp [G.inner_eq, G.outer_eq]; exact H.updated_source)).smooth
+      simp [GaugeMomentBalances.pressureRecipe, waveStage,
+        GaugeMomentBalances.reconstructState_idempotent] at he ⊢
+      exact he).sub H.pressure_smooth
 
-theorem pressureChange_mem {α κ : ℝ} (ho : OperatorBounds G.strip G.operators κ)
+theorem pressureChange_mem {α κ} (ho : OperatorBounds G.strip G.operators κ)
     (hX : TensorClass G.strip α (covarianceIncrement u.oscillation w)) :
     MeanClass G.strip (α - κ) (pressureChange G.gauge c u w q gaussian) := by
   apply SignedMeanGain.pressureChange_mem G c u w q gaussian H.reconstructed H.source H.updated_source
   apply class_congr (radialCovarianceChange_mem ho hX)
-  simpa only [H.operators_eq] using waveStage_gr_change G.strip.isOpen_domain
+  simpa [H.operators_eq] using waveStage_gr_change G.strip.isOpen_domain
     G.gauge c u w q gaussian H.base H.mean H.covariance (fun i j => (hX i j).smooth)
 
-theorem theta_split {S E : Tensor Point}
+theorem theta_split {S E}
     (hS : ∀ i j, SmoothOn G.strip.domain (S i j))
     (hE : ∀ i j, SmoothOn G.strip.domain (E i j))
     (hX : covarianceIncrement u.oscillation w = S + E) :
@@ -837,29 +770,28 @@ theorem theta_split {S E : Tensor Point}
   rw [H.operators_eq, hX] at hh
   have hr := G.operators.radialDiv_add G.strip.isOpen_domain 2 (hS 0 1) (hE 0 1) n hx
   have hz := G.operators.dz_add G.strip.isOpen_domain (hS 2 1) (hE 2 1) n hx
-  simp only [thetaCovarianceChange, Pi.sub_apply, Pi.add_apply] at hh hr hz
-  simp only [thetaRemainderField, thetaCovarianceChange, Pi.add_apply]
+  simp [thetaCovarianceChange, Pi.sub_apply, Pi.add_apply] at hh hr hz
+  simp [thetaRemainderField, thetaCovarianceChange, Pi.add_apply]
   linarith
 
-theorem axial_split {S E : Tensor Point}
+theorem axial_split {S E}
     (hS : ∀ i j, SmoothOn G.strip.domain (S i j))
     (hE : ∀ i j, SmoothOn G.strip.domain (E i j))
     (hX : covarianceIncrement u.oscillation w = S + E) :
     Agree G.strip.domain ((waveStage G.gauge c u w q gaussian).axialResidual c)
       (u.axialResidual c + G.operators.radialDiv 1 (S 0 2) +
         axialRemainderField G S E (pressureChange G.gauge c u w q gaussian)) := by
-  have hXs : ∀ i j, SmoothOn G.strip.domain (covarianceIncrement u.oscillation w i j) := by
-    rw [hX]
-    exact fun i j => (hS i j).add (hE i j)
   intro n x hx
   have hh := waveStage_axial_change G.strip.isOpen_domain G.gauge c u w q gaussian
-    H.base H.mean H.covariance hXs (fun n => (H.pressure_smooth n).mono G.strip_subset)
+    H.base H.mean H.covariance (show ∀ i j, SmoothOn G.strip.domain (covarianceIncrement u.oscillation w i j) by
+        rw [hX]
+        exact fun i j => (hS i j).add (hE i j)) (fun n => (H.pressure_smooth n).mono G.strip_subset)
     (fun n => (H.pressureChange_smooth n).mono G.strip_subset) n hx
   rw [H.operators_eq, hX] at hh
   have hr := G.operators.radialDiv_add G.strip.isOpen_domain 1 (hS 0 2) (hE 0 2) n hx
   have hz := G.operators.dz_add G.strip.isOpen_domain (hS 2 2) (hE 2 2) n hx
-  simp only [axialCovarianceChange, Pi.sub_apply, Pi.add_apply] at hh hr hz
-  simp only [axialRemainderField, axialCovarianceChange, Pi.add_apply]
+  simp [axialCovarianceChange, Pi.sub_apply, Pi.add_apply] at hh hr hz
+  simp [axialRemainderField, axialCovarianceChange, Pi.add_apply]
   linarith
 
 end LocalData
@@ -927,7 +859,7 @@ end NativeData
 
 theorem meanBar_symmetricCovariance (p t : Oscillation Point)
     (hp : LabelSumBounds.AngularContinuous p) (ht : LabelSumBounds.AngularContinuous t)
-    (i j : Fin 3) (n : ℕ) (x : Point) :
+    i j n (x : Point) :
     StateMomentBalances.meanBar (LabelSumBounds.symmetricCovariance p t i j) n x =
       PartitionedCovariance.doubleAverage (fun Y θ =>
         p n ((x.1, (x.2.1, Y)), θ) i * t n ((x.1, (x.2.1, Y)), θ) j +
@@ -938,7 +870,7 @@ theorem meanBar_symmetricCovariance (p t : Oscillation Point)
       p n (z, θ) i * t n (z, θ) j + t n (z, θ) i * p n (z, θ) j)) (x.1, x.2.1)
   apply PressureStream.torusAverage_congr_slice
   intro Y
-  simp only [ bilinearCovariance,
+  simp [ bilinearCovariance,
     angularAverage, SmoothLoop.angularMean]
   rw [intervalIntegral.integral_add (((hp n _ i).fun_mul (ht n _ j)).intervalIntegrable _ _)
     (((ht n _ i).fun_mul (hp n _ j)).intervalIntegrable _ _), add_div]

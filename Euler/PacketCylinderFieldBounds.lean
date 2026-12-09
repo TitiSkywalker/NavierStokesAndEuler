@@ -48,7 +48,7 @@ variable {G : Field P T raw} {H : Field P T raw'} {q d e : ℕ} {R A B : ℝ}
 
 theorem WordBound.transfer (h : G.WordBound q R A d) (H : Field P T raw) : H.WordBound q R A d := by
   unfold WordBound at *
-  rw [← G.path_eq_of_same_raw H]
+  simp only [← G.path_eq_of_same_raw H]
   exact h
 
 theorem WordBound.mono_amplitude (h : G.WordBound q R A d) (hR : 0 ≤ R) (hAB : A ≤ B) :
@@ -78,17 +78,15 @@ theorem WordBound.sub (hG : G.WordBound q R A d) (hH : H.WordBound q R B d) :
   intro n
   change block standardDirection q (fun a : LiftTangent => pathTranslate P a (G.path+ -H.path)) n 0 ≤ _
   simp only [map_add,map_neg]
-  have h := block_sub_le standardDirection q
-    (fun a : LiftTangent => pathTranslate P a G.path)
-    (fun a : LiftTangent => pathTranslate P a H.path) G.orbit H.orbit n 0
-  have hb := h.trans ((add_le_add (hG n) (hH n)).trans_eq
+  have hb := (block_sub_le standardDirection q
+      (fun a : LiftTangent => pathTranslate P a G.path)
+      (fun a : LiftTangent => pathTranslate P a H.path) G.orbit H.orbit n 0).trans ((add_le_add (hG n) (hH n)).trans_eq
     (show A*majorant R d n+B*majorant R d n=(A+B)*majorant R d n by ring))
-  have he : ((fun a : LiftTangent => pathTranslate P a G.path) -
+  rw [(show ((fun a : LiftTangent => pathTranslate P a G.path) -
       (fun a : LiftTangent => pathTranslate P a H.path)) =
-      fun a : LiftTangent => pathTranslate P a G.path + -pathTranslate P a H.path := by
-    funext a
-    exact sub_eq_add_neg _ _
-  rw [he] at hb
+      fun a : LiftTangent => pathTranslate P a G.path + -pathTranslate P a H.path by
+      funext a
+      exact sub_eq_add_neg _ _)] at hb
   exact hb
 
 theorem WordBound.smul (hG : G.WordBound q R A d) (c : ℝ) :
@@ -121,12 +119,11 @@ theorem wordBound_finsetSum {ι : Type*} (s : Finset ι) (f : ι → VectorField
     (h : ∀ i ∈ s, (G i).WordBound q R (A i) d) :
     (Field.finsetSum s f G).WordBound q R (∑ i ∈ s,A i) d := by
   intro n
-  have he : (fun a : LiftTangent => pathTranslate P a (Field.finsetSum s f G).path) =
-      ∑ i ∈ s, (fun a : LiftTangent => pathTranslate P a (G i).path) := by
-    funext a
-    change pathTranslate P a (∑ i ∈ s,(G i).path) = _
-    simp only [map_sum,Finset.sum_apply]
-  rw [he]
+  rw [(show (fun a : LiftTangent => pathTranslate P a (Field.finsetSum s f G).path) =
+      ∑ i ∈ s, (fun a : LiftTangent => pathTranslate P a (G i).path) by
+      funext a
+      change pathTranslate P a (∑ i ∈ s,(G i).path) = _
+      simp only [map_sum,Finset.sum_apply])]
   exact (block_finset_sum_le standardDirection q s _ (fun i _ => (G i).orbit) n 0).trans
     ((sum_le_sum (fun i hi => h i hi n)).trans_eq (Finset.sum_mul s A (majorant R d n)).symm)
 

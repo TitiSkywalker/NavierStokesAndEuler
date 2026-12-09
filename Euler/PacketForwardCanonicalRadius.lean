@@ -8,6 +8,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open EulerTransversePacketForward
 
 @[expose] public section
 
@@ -25,7 +26,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   {M : EulerMeanPacketProvider.Data} {Rm Tc : ℝ} {O : Operators}
   {C : CoefficientData period Tc O}
   (LM : EulerMeanPacketProvider.Budget M 6 Rm)
-  (L : EulerTransversePacketForward.Budget D (Fin 4) 6)
+  (L : Budget D (Fin 4) 6)
   (NB : EulerTransversePacketJoin.NormalBudget D 6 L.R)
   (BC : CoefficientBudget C) (δ : ℝ) (ξ : U)
 
@@ -37,7 +38,7 @@ theorem forward_le_initializedRadius : L.R ≤ forwardInitializedRadius LM L NB 
 theorem mean_le_forwardInitializedRadius : Rm ≤ forwardInitializedRadius LM L NB BC δ ξ :=
   (commonRadius_bounds LM L NB BC (wordCost (Fin 4) 6 δ*‖ξ‖) (wordRadius (Fin 4) δ)).1
 
-def forwardInitializedLinearBudget : EulerTransversePacketForward.Budget D (Fin 4) 6 :=
+def forwardInitializedLinearBudget : Budget D (Fin 4) 6 :=
   L.enlargeRadius (forwardInitializedRadius LM L NB BC δ ξ)
     (forward_le_initializedRadius LM L NB BC δ ξ)
 
@@ -52,10 +53,10 @@ def forwardInitializedMeanBudget : EulerMeanPacketProvider.Budget M 6
     (mean_le_forwardInitializedRadius LM L NB BC δ ξ)
 
 theorem forwardInitializedRadius_guards :
-    EulerTransversePacketForward.Budget.GradeGuards (P := period)
+    Budget.GradeGuards (P := period)
       (forwardInitializedLinearBudget LM L NB BC δ ξ) (forwardInitializedNormalBudget LM L NB BC δ ξ) 1 ∧
     EulerMeanPacketProvider.Budget.GradeGuards (forwardInitializedMeanBudget LM L NB BC δ ξ) ∧
-    EulerTransversePacketForward.Budget.GradeGuards (P := period)
+    Budget.GradeGuards (P := period)
       (forwardInitializedLinearBudget LM L NB BC δ ξ) (forwardInitializedNormalBudget LM L NB BC δ ξ)
       (wordCost (Fin 4) 6 δ*‖ξ‖) ∧
     wordRadius (Fin 4) δ ≤ forwardInitializedRadius LM L NB BC δ ξ ∧

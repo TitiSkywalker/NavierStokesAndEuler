@@ -38,49 +38,45 @@ theorem sampled_h3_tendsto_of_initial_h3 (U : Evolution T hT)
     Tendsto (fun n => tensorNorm 3 (U.difference (V n) (times n))) atTop (𝓝 0) := by
   let ε : ℕ → ℝ := fun n =>
     tensorNorm 3 (U.difference (V n) ⟨0, le_rfl, hT⟩) + 1 / ((n : ℝ) + 1)
-  have hε : ∀ n, 0 < ε n := by
-    intro n
-    exact add_pos_of_nonneg_of_pos (tensorNorm_nonneg 3 _) (by positivity)
-  have hlim : Tendsto ε atTop (𝓝 0) := by
-    simpa only [add_zero] using
-      hinit.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  apply U.sampled_h3_tendsto_zero V ε hε hlim _ times
+  apply U.sampled_h3_tendsto_zero V ε (show ∀ n, 0 < ε n by
+      intro n
+      exact add_pos_of_nonneg_of_pos (tensorNorm_nonneg 3 _) (by positivity)) (show Tendsto ε atTop (𝓝 0) by
+      simpa only [add_zero] using
+        hinit.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))) _ times
   intro n
   exact le_add_of_nonneg_right (by positivity)
 
 theorem curl_tendsto_of_initial_h3 (U : Evolution T hT) (V : ℕ → Evolution T hT)
     (hinit : Tendsto
       (fun n => tensorNorm 3 (U.difference (V n) ⟨0, le_rfl, hT⟩)) atTop (𝓝 0))
-    (t : Icc (0 : ℝ) T) (x : Space) :
+    t x :
     Tendsto (fun n => vectorCurl ((V n).velocity t).field x) atTop
       (𝓝 (vectorCurl (U.velocity t).field x)) := by
-  have h3 := U.sampled_h3_tendsto_of_initial_h3 V hinit (fun _ => t)
-  have hgrad : Tendsto (fun n => fderiv ℝ ((V n).velocity t).field x) atTop
-      (𝓝 (fderiv ℝ (U.velocity t).field x)) := by
-    apply tendsto_iff_norm_sub_tendsto_zero.mpr
-    apply squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
-      (show Tendsto (fun n => (9 * smoothEmbeddingConstant) *
-        tensorNorm 3 (U.difference (V n) t)) atTop (𝓝 0) from by
-          simpa only [mul_zero] using h3.const_mul (9 * smoothEmbeddingConstant))
-    have hb := real_smooth_fderiv_le_H3 3 (U.difference (V n) t).field
-      (U.difference (V n) t).smooth (fun j _ => (U.difference (V n) t).integrable j) x
-    have hf : (U.difference (V n) t).field =
-        ((V n).velocity t).field - (U.velocity t).field :=
-      funext (fieldSub_field _ _)
-    rw [hf, fderiv_sub (((V n).velocity t).smooth.differentiable (by simp) x)
-      ((U.velocity t).smooth.differentiable (by simp) x)] at hb
-    rw [tensorNorm_eq, hf]
-    exact hb
   let C : (Space →L[ℝ] Space) →ₗ[ℝ] Space :=
     { toFun := curlMatrix
       map_add' := curlMatrix_add
       map_smul' := curlMatrix_smul }
-  have hcurl := (C.toContinuousLinearMap.continuous.tendsto
-    (fderiv ℝ (U.velocity t).field x)).comp hgrad
+  have hA := (C.toContinuousLinearMap.continuous.tendsto
+    (fderiv ℝ (U.velocity t).field x)).comp (show Tendsto (fun n => fderiv ℝ ((V n).velocity t).field x) atTop
+      (𝓝 (fderiv ℝ (U.velocity t).field x)) by
+        apply tendsto_iff_norm_sub_tendsto_zero.2
+        apply squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
+          (show Tendsto (fun n => (9 * smoothEmbeddingConstant) *
+            tensorNorm 3 (U.difference (V n) t)) atTop (𝓝 0) from by
+              simpa [mul_zero] using (U.sampled_h3_tendsto_of_initial_h3 V hinit (fun _ => t)).const_mul (9 * smoothEmbeddingConstant))
+        have hb := real_smooth_fderiv_le_H3 3 (U.difference (V n) t).field
+          (U.difference (V n) t).smooth (fun j _ => (U.difference (V n) t).integrable j) x
+        have hf : (U.difference (V n) t).field =
+            ((V n).velocity t).field - (U.velocity t).field :=
+          funext (fieldSub_field _ _)
+        rw [hf, fderiv_sub (((V n).velocity t).smooth.differentiable (by simp) x)
+          ((U.velocity t).smooth.differentiable (by simp) x)] at hb
+        rw [tensorNorm_eq, hf]
+        exact hb)
   change Tendsto (fun n => curlMatrix (fderiv ℝ ((V n).velocity t).field x)) atTop
-    (𝓝 (curlMatrix (fderiv ℝ (U.velocity t).field x))) at hcurl
+    (𝓝 (curlMatrix (fderiv ℝ (U.velocity t).field x))) at hA
   rw [vectorCurl_eq_matrix _ x ((U.velocity t).smooth.differentiable (by simp) x)]
-  exact hcurl.congr (fun n =>
+  exact hA.congr (fun n =>
     (vectorCurl_eq_matrix _ x (((V n).velocity t).smooth.differentiable (by simp) x)).symm)
 
 end EulerOrdinarySobolev.Evolution

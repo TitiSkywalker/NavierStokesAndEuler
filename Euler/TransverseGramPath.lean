@@ -34,22 +34,26 @@ variable {U E : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- The within-set derivative of an actual adjoint. -/
-theorem hasDerivWithinAt_adjoint (Q : ℝ → U →L[ℝ] E) (Q₁ : U →L[ℝ] E)
-    (s : Set ℝ) (t : ℝ) (hQ : HasDerivWithinAt Q Q₁ s t) :
+theorem hasDerivWithinAt_adjoint Q (Q₁ : U →L[ℝ] E)
+    s (t : ℝ) (hQ : HasDerivWithinAt Q Q₁ s t) :
     HasDerivWithinAt (fun r => (Q r).adjoint) Q₁.adjoint s t :=
   ((realAdjoint (U := U) (E := E)).hasFDerivAt).comp_hasDerivWithinAt t hQ
 
 /-- The within-set derivative of an actual Gram matrix. -/
-theorem hasDerivWithinAt_gram (Q : ℝ → U →L[ℝ] E) (Q₁ : U →L[ℝ] E)
-    (s : Set ℝ) (t : ℝ) (hQ : HasDerivWithinAt Q Q₁ s t) :
+theorem hasDerivWithinAt_gram Q (Q₁ : U →L[ℝ] E)
+    s (t : ℝ) (hQ : HasDerivWithinAt Q Q₁ s t) :
     HasDerivWithinAt (fun r => gram (Q r))
       (Q₁.adjoint.comp (Q t) + (Q t).adjoint.comp Q₁) s t :=
   (hasDerivWithinAt_adjoint Q Q₁ s t hQ).clm_comp hQ
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Actual inverse differentiation is valid within the time interval, including endpoints. -/
-theorem hasDerivWithinAt_gramInverse (Q : ℝ → U →L[ℝ] E) (c : ℝ) (hc : 0 < c)
+theorem hasDerivWithinAt_gramInverse Q c hc
     (hQ : ∀ r x, c * ‖x‖ ^ 2 ≤ ‖Q r x‖ ^ 2)
-    (Q₁ : U →L[ℝ] E) (s : Set ℝ) (t : ℝ)
+    (Q₁ : U →L[ℝ] E) s (t : ℝ)
     (hd : HasDerivWithinAt Q Q₁ s t) :
     HasDerivWithinAt (fun r => gramInverse (Q r) c hc (hQ r))
       (-(gramInverse (Q t) c hc (hQ t)).comp
@@ -64,14 +68,14 @@ theorem hasDerivWithinAt_gramInverse (Q : ℝ → U →L[ℝ] E) (c : ℝ) (hc :
   have hui : (↑u⁻¹ : U →L[ℝ] U) = gramInverse (Q t) c hc (hQ t) := rfl
   have hi := hasFDerivAt_ringInverse (𝕜 := ℝ) u
   rw [hu] at hi
-  have hcomp := hi.comp_hasDerivWithinAt t (hasDerivWithinAt_gram Q Q₁ s t hd)
-  have hfun : (fun r => gramInverse (Q r) c hc (hQ r)) =
+  have hA := hi.comp_hasDerivWithinAt t (hasDerivWithinAt_gram Q Q₁ s t hd)
+  have hC : (fun r => gramInverse (Q r) c hc (hQ r)) =
       Ring.inverse ∘ (fun r => gram (Q r)) := by
     funext r
     exact coerciveInverse_eq_ringInverse (gram (Q r)) c hc (gram_coercive (Q r) c (hQ r))
-  rw [hfun]
-  simpa only [neg_apply, ContinuousLinearMap.mulLeftRight_apply, hui,
-    ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc] using hcomp
+  rw [hC]
+  simpa [neg_apply, mulLeftRight_apply, hui,
+    mul_def, comp_assoc] using hA
 
 variable (T : ℝ)
   (Q Q₁ : C(Icc (0 : ℝ) T, U →L[ℝ] E))
@@ -133,12 +137,12 @@ def frameLeftInverseDerivativePath : C(Icc (0 : ℝ) T, E →L[ℝ] U) :=
         ((realAdjoint (U := U) (E := E)).continuous.comp Q₁.continuous))⟩
 
 variable (hT : 0 ≤ T)
-    (hd : ∀ t : Icc (0 : ℝ) T,
+    (hd : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
 
 include hd in
 /-- The constructed inverse coefficient has its claimed within-interval derivative. -/
-theorem gramInversePath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
+theorem gramInversePath_hasDerivWithinAt t :
     HasDerivWithinAt (extendPath T hT (gramInversePath T Q c hc hQ))
       (gramInverseDerivativePath T Q Q₁ c hc hQ t) (Icc (0 : ℝ) T) t := by
   have hi := hasDerivWithinAt_gramInverse (extendPath T hT Q) c hc
@@ -150,14 +154,14 @@ theorem gramInversePath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
 
 include hd in
 /-- The constructed frame left inverse has its claimed within-interval derivative. -/
-theorem frameLeftInversePath_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
+theorem frameLeftInversePath_hasDerivWithinAt t :
     HasDerivWithinAt (extendPath T hT (frameLeftInversePath T Q c hc hQ))
       (frameLeftInverseDerivativePath T Q Q₁ c hc hQ t) (Icc (0 : ℝ) T) t := by
   have hi := (gramInversePath_hasDerivWithinAt T Q Q₁ c hc hQ hT hd t).clm_comp
     (hasDerivWithinAt_adjoint (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t (hd t))
   convert hi using 1
   · rfl
-  · simp only [extendPath, projIcc_of_mem hT t.property]
+  · simp [extendPath, projIcc_of_mem hT t.property]
     rfl
 
 end EulerTransverseGramPath

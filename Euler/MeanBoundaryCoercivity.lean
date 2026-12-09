@@ -16,6 +16,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Metric
 
 @[expose] public section
 
@@ -29,40 +30,31 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerMeanSolenoidal EulerM
   EulerLiftedPressure
 open scoped NNReal
 
-/-- The actual localized boundary operator compensates for the core's negative gradient. -/
-theorem mean_boundary_lower_bound (χ : Cutoff) (R : ℝ) (hR : 0 < R)
-    (hχ : ∀ x ∈ Metric.ball (0 : Space) R, χ.field x = 1)
-    (M : Space → Space →L[ℝ] Space) (hM : AEStronglyMeasurable M volume)
-    (C : ℝ≥0) (hC : ∀ x, ‖M x‖ ≤ C)
-    (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
-    (hL : boundaryLocalizationC1 * Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-    (hext : ∀ x, x ∉ Metric.ball (0 : Space) (R*r) →
-      ∀ v : Space, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-    (hcore : ∀ x, x ∈ Metric.ball (0 : Space) (R*r) →
-      ∀ v : Space, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-    (z : L2) (hz : z ∈ solenoidalSpace) :
-    -(Be + boundaryLocalizationC2 * Bc * r^3) * ‖z‖^2 ≤
-      ⟪coefficientOperator M hM C hC z, z⟫_ℝ + L * ⟪boundaryOperator χ z, z⟫_ℝ := by
-  have hcoeff := localized_coefficient_lower M hM C hC
-    (Metric.ball (0 : Space) (R*r)) Metric.isOpen_ball.measurableSet Be Bc hBe hext hcore z
-  have hloc := mul_le_mul_of_nonneg_left
-    (boundary_localization_form χ R hR z hz hχ r hr hrquarter) hBc
-  have hcomp := mul_le_mul_of_nonneg_right hL (boundaryOperator_positive χ z)
-  linarith only [hcoeff, hloc, hcomp]
-
 /-- The exact cutoff and physical-label core from source (7)–(8). -/
-theorem scaled_mean_boundary_lower_bound (ℓ : ℝ) (hℓ : 0 < ℓ)
+theorem scaled_mean_boundary_lower_bound ℓ hℓ
     (M : Space → Space →L[ℝ] Space) (hM : AEStronglyMeasurable M volume)
     (C : ℝ≥0) (hC : ∀ x, ‖M x‖ ≤ C)
-    (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
+    Be Bc L r (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
     (hL : boundaryLocalizationC1 * Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-    (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-    (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-    (z : L2) (hz : z ∈ solenoidalSpace) :
+    (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
+    (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
+    z (hz : z ∈ solenoidalSpace) :
     -(Be + boundaryLocalizationC2 * Bc * r^3) * ‖z‖^2 ≤
       ⟪coefficientOperator M hM C hC z, z⟫_ℝ +
         L * ⟪boundaryOperator (scaledCutoff ℓ hℓ) z, z⟫_ℝ := by
-  apply mean_boundary_lower_bound (scaledCutoff ℓ hℓ) ℓ⁻¹ (inv_pos.mpr hℓ)
+  apply (fun χ R (hR : 0 < R)
+      (hχ : ∀ x ∈ ball (0 : Space) R, χ.field x = 1)
+      (M : Space → Space →L[ℝ] Space) hM
+      (C : ℝ≥0) hC
+      (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
+      (hL : boundaryLocalizationC1 * Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
+      hext
+      hcore
+      z (hz : z ∈ solenoidalSpace) ↦ show -(Be + boundaryLocalizationC2 * Bc * r^3) * ‖z‖^2 ≤
+        ⟪coefficientOperator M hM C hC z, z⟫_ℝ + L * ⟪boundaryOperator χ z, z⟫_ℝ by
+      linarith only [(localized_coefficient_lower M hM C hC
+          (ball (0 : Space) (R*r)) isOpen_ball.measurableSet Be Bc hBe hext hcore z), (mul_le_mul_of_nonneg_left
+          (boundary_localization_form χ R hR z hz hχ r hr hrquarter) hBc), (mul_le_mul_of_nonneg_right hL (boundaryOperator_positive χ z))]) (scaledCutoff ℓ hℓ) ℓ⁻¹ (inv_pos.2 hℓ)
     (scaledCutoff_one_on_ball ℓ hℓ) M hM C hC Be Bc L r hBe hBc hL hr hrquarter
     ?_ ?_ z hz
   · intro x hx

@@ -167,19 +167,18 @@ def cutoff : ℝ → ℝ := cutoffBump
 
 theorem cutoff_contDiff : ContDiff ℝ ∞ cutoff := cutoffBump.contDiff
 
-theorem cutoff_mem_Icc (x : ℝ) : cutoff x ∈ Icc (0 : ℝ) 1 :=
+theorem cutoff_mem_Icc x : cutoff x ∈ Icc (0 : ℝ) 1 :=
   ⟨cutoffBump.nonneg, cutoffBump.le_one⟩
 
-theorem cutoff_one_of_abs_le {x : ℝ} (hx : |x| ≤ 1 / 2) : cutoff x = 1 := by
+theorem cutoff_one_of_abs_le {x} (hx : |x| ≤ 1 / 2) : cutoff x = 1 := by
   apply cutoffBump.one_of_mem_closedBall
   simpa [cutoffBump] using hx
 
-theorem cutoff_zero_of_one_le_abs {x : ℝ} (hx : 1 ≤ |x|) : cutoff x = 0 := by
+theorem cutoff_zero_of_one_le_abs {x} (hx : 1 ≤ |x|) : cutoff x = 0 := by
   apply cutoffBump.zero_of_le_dist
   simpa [Real.dist_eq, cutoffBump] using hx
 
-theorem cutoff_zero_of_one_le {x : ℝ} (hx : 1 ≤ x) : cutoff x = 0 :=
-  cutoff_zero_of_one_le_abs (hx.trans (le_abs_self x))
+theorem cutoff_zero_of_one_le {x} (hx : 1 ≤ x) : cutoff x = 0 := by grind [cutoff_zero_of_one_le_abs, le_abs_self]
 
 theorem cutoff_support : support cutoff = Ioo (-1 : ℝ) 1 := by
   change support (cutoffBump : ℝ → ℝ) = _
@@ -187,28 +186,26 @@ theorem cutoff_support : support cutoff = Ioo (-1 : ℝ) 1 := by
   ext x
   simp [Metric.mem_ball, cutoffBump, abs_lt]
 
-theorem cutoff_tsupport : tsupport cutoff = Icc (-1 : ℝ) 1 := by
-  change tsupport (cutoffBump : ℝ → ℝ) = _
-  rw [cutoffBump.tsupport_eq]
-  ext x
-  simp [Metric.mem_closedBall, cutoffBump, abs_le]
-
 theorem cutoff_hasCompactSupport : HasCompactSupport cutoff :=
   cutoffBump.hasCompactSupport
 
-theorem cutoff_eventually_one {x : ℝ} (hx : |x| < 1 / 2) :
+theorem cutoff_eventually_one {x} (hx : |x| < 1 / 2) :
     cutoff =ᶠ[𝓝 x] (fun _ => 1) := by
   apply cutoffBump.eventuallyEq_one_of_mem_ball
   simpa [cutoffBump] using hx
 
-theorem cutoff_eventually_zero {x : ℝ} (hx : 1 < |x|) :
+theorem cutoff_eventually_zero {x} (hx : 1 < |x|) :
     cutoff =ᶠ[𝓝 x] (fun _ => 0) := by
-  apply notMem_tsupport_iff_eventuallyEq.mp
-  rw [cutoff_tsupport]
-  intro hmem
-  exact (not_le_of_gt hx) (abs_le.mpr hmem)
+  apply notMem_tsupport_iff_eventuallyEq.1
+  rw [(show tsupport cutoff = Icc (-1 : ℝ) 1 by
+      change tsupport (cutoffBump : ℝ → ℝ) = _
+      rw [cutoffBump.tsupport_eq]
+      ext x
+      simp [Metric.mem_closedBall, cutoffBump, abs_le])]
+  intro hA
+  exact (not_le_of_gt hx) (abs_le.2 hA)
 
-theorem iteratedDeriv_const_succ (n : ℕ) (c : ℝ) :
+theorem iteratedDeriv_const_succ n (c : ℝ) :
     iteratedDeriv (n + 1) (fun _ : ℝ => c) = (fun _ => 0) := by
   induction n with
   | zero =>
@@ -219,78 +216,51 @@ theorem iteratedDeriv_const_succ (n : ℕ) (c : ℝ) :
       ext x
       simp
 
-theorem cutoff_iteratedDeriv_zero_inside (n : ℕ) {x : ℝ} (hx : |x| < 1 / 2) :
-    iteratedDeriv (n + 1) cutoff x = 0 := by
-  rw [(cutoff_eventually_one hx).iteratedDeriv_eq (n + 1), iteratedDeriv_const_succ]
-
-theorem cutoff_iteratedDeriv_zero_outside (n : ℕ) {x : ℝ} (hx : 1 < |x|) :
-    iteratedDeriv (n + 1) cutoff x = 0 := by
-  rw [(cutoff_eventually_zero hx).iteratedDeriv_eq (n + 1), iteratedDeriv_const_succ]
-
-/-- Every positive-order derivative is supported in a fixed collar away from zero. -/
-theorem cutoff_iteratedDeriv_support (n : ℕ) :
-    support (iteratedDeriv (n + 1) cutoff) ⊆ {x : ℝ | 1 / 2 ≤ |x| ∧ |x| ≤ 1} := by
-  intro x hx
-  change iteratedDeriv (n + 1) cutoff x ≠ 0 at hx
-  constructor
-  · by_contra h
-    exact hx (cutoff_iteratedDeriv_zero_inside n (lt_of_not_ge h))
-  · by_contra h
-    exact hx (cutoff_iteratedDeriv_zero_outside n (lt_of_not_ge h))
-
-theorem cutoff_iteratedDeriv_hasCompactSupport (n : ℕ) :
-    HasCompactSupport (iteratedDeriv n cutoff) := by
-  induction n with
-  | zero => simpa using cutoff_hasCompactSupport
-  | succ n ih =>
-      rw [iteratedDeriv_succ]
-      exact ih.deriv
-
-theorem cutoff_iteratedDeriv_bounded (n : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, |iteratedDeriv n cutoff x| ≤ C := by
-  obtain ⟨C, hC⟩ := (cutoff_iteratedDeriv_hasCompactSupport n).exists_bound_of_continuous
+theorem cutoff_iteratedDeriv_bounded n :
+    ∃ C, 0 ≤ C ∧ ∀ x, |iteratedDeriv n cutoff x| ≤ C := by
+  obtain ⟨C, hC⟩ := ((show HasCompactSupport (iteratedDeriv n cutoff) by
+      induction n with
+      | zero => simpa using cutoff_hasCompactSupport
+      | succ n ih =>
+          rw [iteratedDeriv_succ]
+          exact ih.deriv)).exists_bound_of_continuous
     (cutoff_contDiff.continuous_iteratedDeriv n (by exact_mod_cast (le_top : (n : ℕ∞) ≤ ⊤)))
   refine ⟨max C 0, le_max_right _ _, fun x => ?_⟩
-  have hx : |iteratedDeriv n cutoff x| ≤ C := by
-    simpa only [Real.norm_eq_abs] using hC x
-  exact hx.trans (le_max_left _ _)
+  exact (show |iteratedDeriv n cutoff x| ≤ C by simpa [Real.norm_eq_abs] using hC x).trans (le_max_left _ _)
 
 def scaledCutoff (a : ℝ) : ℝ → ℝ := fun q => cutoff (a * q)
 
-theorem scaledCutoff_contDiff (a : ℝ) : ContDiff ℝ ∞ (scaledCutoff a) :=
+theorem scaledCutoff_contDiff a : ContDiff ℝ ∞ (scaledCutoff a) :=
   cutoff_contDiff.comp (contDiff_const.mul contDiff_id)
 
-theorem scaledCutoff_mem_Icc (a q : ℝ) : scaledCutoff a q ∈ Icc (0 : ℝ) 1 :=
+theorem scaledCutoff_mem_Icc a q : scaledCutoff a q ∈ Icc (0 : ℝ) 1 :=
   cutoff_mem_Icc (a * q)
 
-theorem scaledCutoff_one_of_abs_le {a q : ℝ} (hq : |a * q| ≤ 1 / 2) :
-    scaledCutoff a q = 1 := cutoff_one_of_abs_le hq
-
-theorem scaledCutoff_zero_of_one_le_abs {a q : ℝ} (hq : 1 ≤ |a * q|) :
+theorem scaledCutoff_zero_of_one_le_abs {a q} (hq : 1 ≤ |a * q|) :
     scaledCutoff a q = 0 := cutoff_zero_of_one_le_abs hq
 
-theorem scaledCutoff_zero_of_inv_le {a q : ℝ} (ha : 0 < a) (hq : 1 / a ≤ q) :
+theorem scaledCutoff_zero_of_inv_le {a q} (ha : 0 < a) (hq : 1 / a ≤ q) :
     scaledCutoff a q = 0 := by
   apply cutoff_zero_of_one_le
-  have hprod := (div_le_iff₀ ha).mp hq
+  have hA := (div_le_iff₀ ha).1 hq
   linarith
 
-theorem scaledCutoff_eventually_one {a q : ℝ} (hq : |a * q| < 1 / 2) :
+theorem scaledCutoff_eventually_one {a q} (hq : |a * q| < 1 / 2) :
     scaledCutoff a =ᶠ[𝓝 q] (fun _ => 1) :=
   (cutoff_eventually_one hq).comp_tendsto
     (continuous_const.mul continuous_id).continuousAt
 
-theorem scaledCutoff_eventually_zero {a q : ℝ} (hq : 1 < |a * q|) :
+theorem scaledCutoff_eventually_zero {a q} (hq : 1 < |a * q|) :
     scaledCutoff a =ᶠ[𝓝 q] (fun _ => 0) :=
   (cutoff_eventually_zero hq).comp_tendsto
     (continuous_const.mul continuous_id).continuousAt
 
-theorem scaledCutoff_eventually_one_at_zero (a : ℝ) :
+theorem scaledCutoff_eventually_one_at_zero a :
     scaledCutoff a =ᶠ[𝓝 0] (fun _ => 1) :=
   scaledCutoff_eventually_one (by simp)
 
 /-- Every finite list of stage cutoffs has a common plateau around zero. -/
-theorem finite_scaledCutoffs_eventually_one {ι : Type*} (s : Finset ι) (a : ι → ℝ) :
+theorem finite_scaledCutoffs_eventually_one {ι} (s : Finset ι) (a : ι → ℝ) :
     ∀ᶠ q in 𝓝 0, ∀ i ∈ s, scaledCutoff (a i) q = 1 := by
   classical
   induction s using Finset.induction_on with
@@ -298,65 +268,64 @@ theorem finite_scaledCutoffs_eventually_one {ι : Type*} (s : Finset ι) (a : ι
   | @insert i s hi ih =>
       filter_upwards [ih, scaledCutoff_eventually_one_at_zero (a i)] with q hq hqi
       intro j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
+      rcases Finset.mem_insert.1 hj with rfl | hj
       · exact hqi
       · exact hq j hj
 
 /-- If the scales diverge, a common neighborhood of each positive `q₀` meets
 only finitely many stage cutoffs. The neighborhood is explicitly `q > q₀/2`. -/
 theorem scaledCutoffs_zero_on_common_neighborhood (a : ℕ → ℝ)
-    (ha : Tendsto a atTop atTop) {q₀ : ℝ} (hq₀ : 0 < q₀) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ q : ℝ, q₀ / 2 < q → scaledCutoff (a n) q = 0 := by
-  have htail : ∀ᶠ n in atTop, (2 / q₀ : ℝ) ≤ a n :=
-    ha.eventually (eventually_ge_atTop (2 / q₀))
-  obtain ⟨N, hN⟩ := eventually_atTop.mp htail
+    (ha : Tendsto a atTop atTop) {q₀} (hq₀ : 0 < q₀) :
+    ∃ N, ∀ n ≥ N, ∀ q, q₀ / 2 < q → scaledCutoff (a n) q = 0 := by
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (ha.eventually (eventually_ge_atTop (2 / q₀)) : ∀ᶠ n in atTop, (2 / q₀ : ℝ) ≤ a n)
   refine ⟨N, fun n hn q hq => ?_⟩
-  have ha' : 0 < a n := lt_of_lt_of_le (div_pos (by norm_num) hq₀) (hN n hn)
   apply cutoff_zero_of_one_le
   calc
     (1 : ℝ) = (2 / q₀) * (q₀ / 2) := by field_simp
-    _ ≤ a n * q := mul_le_mul (hN n hn) hq.le (half_pos hq₀).le ha'.le
+    _ ≤ a n * q := mul_le_mul (hN n hn) hq.le (half_pos hq₀).le (lt_of_lt_of_le (div_pos (by norm_num) hq₀) (hN n hn) : 0 < a n).le
 
 /-- The exact all-order chain rule for the scale used in Sections 7 and 11. -/
-theorem scaledCutoff_iteratedDeriv (a : ℝ) (n : ℕ) :
+theorem scaledCutoff_iteratedDeriv a n :
     iteratedDeriv n (scaledCutoff a) =
       fun q => a ^ n * iteratedDeriv n cutoff (a * q) :=
   iteratedDeriv_comp_const_mul
     (cutoff_contDiff.of_le (by exact_mod_cast (le_top : (n : ℕ∞) ≤ ⊤))) a
 
-theorem scaledCutoff_iteratedDeriv_support (a : ℝ) (n : ℕ) :
-    support (iteratedDeriv (n + 1) (scaledCutoff a)) ⊆
-      {q : ℝ | 1 / 2 ≤ |a * q| ∧ |a * q| ≤ 1} := by
-  intro q hq
-  change iteratedDeriv (n + 1) (scaledCutoff a) q ≠ 0 at hq
-  rw [scaledCutoff_iteratedDeriv] at hq
-  apply cutoff_iteratedDeriv_support n
-  change iteratedDeriv (n + 1) cutoff (a * q) ≠ 0
-  intro hz
-  exact hq (by simp [hz])
-
 /-- Powers of the scale on derivative support are bounded by powers of `q⁻¹`. -/
-theorem scale_power_bound {a q : ℝ} (ha : 0 ≤ a) (hq : 0 < q) (n b : ℕ)
+theorem scale_power_bound {a q} (ha : 0 ≤ a) (hq : 0 < q) n b
     (hs : iteratedDeriv (n + 1) (scaledCutoff a) q ≠ 0) :
     a ^ b ≤ (1 / q) ^ b := by
-  have hup := (scaledCutoff_iteratedDeriv_support a n hs).2
+  have hup := ((show support (iteratedDeriv (n + 1) (scaledCutoff a)) ⊆
+   {q | 1 / 2 ≤ |a * q| ∧ |a * q| ≤ 1} by
+      intro q hq
+      change iteratedDeriv (n + 1) (scaledCutoff a) q ≠ 0 at hq
+      rw [scaledCutoff_iteratedDeriv] at hq
+      apply (show support (iteratedDeriv (n + 1) cutoff) ⊆ {x | 1 / 2 ≤ |x| ∧ |x| ≤ 1} by
+          intro x hx
+          change iteratedDeriv (n + 1) cutoff x ≠ 0 at hx
+          constructor <;> by_contra h
+          · exact hx ((fun {x : ℝ} (hx : |x| < 1 / 2) ↦ show iteratedDeriv (n + 1) cutoff x = 0 by rw [(cutoff_eventually_one hx).iteratedDeriv_eq (n + 1), iteratedDeriv_const_succ]) (lt_of_not_ge h))
+          · exact hx ((fun {x : ℝ} (hx : 1 < |x|) ↦ show iteratedDeriv (n + 1) cutoff x = 0 by rw [(cutoff_eventually_zero hx).iteratedDeriv_eq (n + 1), iteratedDeriv_const_succ]) (lt_of_not_ge h)))
+      change iteratedDeriv (n + 1) cutoff (a * q) ≠ 0
+      intro hz
+      exact hq (by simp [hz])) hs).2
   rw [abs_of_nonneg (mul_nonneg ha hq.le)] at hup
-  exact pow_le_pow_left₀ ha ((le_div_iff₀ hq).mpr hup) b
+  exact pow_le_pow_left₀ ha ((le_div_iff₀ hq).2 hup) b
 
 /-- Uniform scale-independent derivative loss used by the diagonal cutoff argument. -/
-theorem scaledCutoff_iteratedDeriv_bound (n : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ a q : ℝ, 0 ≤ a → 0 < q →
+theorem scaledCutoff_iteratedDeriv_bound n :
+    ∃ C, 0 ≤ C ∧ ∀ a q, 0 ≤ a → 0 < q →
       |iteratedDeriv (n + 1) (scaledCutoff a) q| ≤ C * (1 / q) ^ (n + 1) := by
-  obtain ⟨C, hC, hbound⟩ := cutoff_iteratedDeriv_bounded (n + 1)
+  obtain ⟨C, hC, hA⟩ := cutoff_iteratedDeriv_bounded (n + 1)
   refine ⟨C, hC, fun a q ha hq => ?_⟩
   by_cases hz : iteratedDeriv (n + 1) (scaledCutoff a) q = 0
   · rw [hz, abs_zero]
     positivity
-  · have hpow := scale_power_bound ha hq n (n + 1) hz
+  · have hB := scale_power_bound ha hq n (n + 1) hz
     rw [scaledCutoff_iteratedDeriv, abs_mul, abs_of_nonneg (pow_nonneg ha _)]
     calc
-      _ ≤ a ^ (n + 1) * C := mul_le_mul_of_nonneg_left (hbound (a * q)) (pow_nonneg ha _)
-      _ ≤ (1 / q) ^ (n + 1) * C := mul_le_mul_of_nonneg_right hpow hC
+      _ ≤ a ^ (n + 1) * C := mul_le_mul_of_nonneg_left (hA (a * q)) (pow_nonneg ha _)
+      _ ≤ (1 / q) ^ (n + 1) * C := mul_le_mul_of_nonneg_right hB hC
       _ = _ := mul_comm _ _
 
 /-- Zero near time zero, and one for every time at least `3/4`. -/
@@ -365,27 +334,26 @@ def timeSwitch (t : ℝ) : ℝ := 1 - scaledCutoff (4 / 3) t
 theorem timeSwitch_contDiff : ContDiff ℝ ∞ timeSwitch :=
   contDiff_const.sub (scaledCutoff_contDiff (4 / 3))
 
-theorem timeSwitch_zero_of_abs_le {t : ℝ} (ht : |t| ≤ 3 / 8) : timeSwitch t = 0 := by
-  have hs : |(4 / 3 : ℝ) * t| ≤ 1 / 2 := by
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4 / 3)]
-    linarith
-  simp [timeSwitch, scaledCutoff_one_of_abs_le hs]
+attribute [local simp] timeSwitch
 
-theorem timeSwitch_one_of_three_quarters_le {t : ℝ} (ht : 3 / 4 ≤ t) :
-    timeSwitch t = 1 := by
-  have hs : (1 : ℝ) ≤ (4 / 3) * t := by linarith
-  simp [timeSwitch, scaledCutoff, cutoff_zero_of_one_le hs]
+theorem timeSwitch_zero_of_abs_le {t} (ht : |t| ≤ 3 / 8) : timeSwitch t = 0 := by
+  have scaledCutoff_one_of_abs_le {a q : ℝ} (hq : |a * q| ≤ 1 / 2) :
+      scaledCutoff a q = 1 := cutoff_one_of_abs_le hq
+  simp [scaledCutoff_one_of_abs_le (show |(4 / 3 : ℝ) * t| ≤ 1 / 2 by
+      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4 / 3)]
+      linarith)]
+
+theorem timeSwitch_one_of_three_quarters_le {t} (ht : 3 / 4 ≤ t) :
+    timeSwitch t = 1 := by grind [timeSwitch, scaledCutoff, cutoff_zero_of_one_le]
 
 theorem timeSwitch_eventually_zero : timeSwitch =ᶠ[𝓝 0] (fun _ => 0) := by
   filter_upwards [scaledCutoff_eventually_one_at_zero (4 / 3)] with t ht
-  simp [timeSwitch, ht]
+  simp [ht]
 
-theorem timeSwitch_eventually_one {t : ℝ} (ht : 3 / 4 < t) :
+theorem timeSwitch_eventually_one {t} (ht : 3 / 4 < t) :
     timeSwitch =ᶠ[𝓝 t] (fun _ => 1) := by
-  have hs : (1 : ℝ) < |(4 / 3) * t| := by
-    have hprod : (1 : ℝ) < (4 / 3) * t := by linarith
-    exact hprod.trans_le (le_abs_self _)
+  have hs : (1 : ℝ) < |(4 / 3) * t| := (show (1 : ℝ) < (4 / 3) * t by linarith).trans_le (le_abs_self _)
   filter_upwards [scaledCutoff_eventually_zero hs] with s hs
-  simp [timeSwitch, hs]
+  simp [hs]
 
 end NavierStokes.SmoothCutoffs

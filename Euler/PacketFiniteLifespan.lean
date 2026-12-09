@@ -33,7 +33,7 @@ open scoped Topology
 
 def initialDatum : SmoothL2Field Space := Stage.initialDataLimit packets le_rfl le_rfl
 
-theorem initialDatum_Hm (s : ℕ) :
+theorem initialDatum_Hm s :
     Tendsto (fun n => derivativeSum s
       ((fun x => (packets n).state.evolution.velocity (0,x))-initialDatum.field))
       atTop (𝓝 0) :=
@@ -47,25 +47,20 @@ theorem initialDatum_local : ∃ T, HasEulerEvolution initialDatum T := by
 theorem initialDatum_no_base :
     ¬ HasEulerEvolution initialDatum (baseHorizon constructionScales.J constructionScales.X) := by
   rintro ⟨hT,U,hU⟩
-  have hno := Stage.initialDataLimit_no_euler packets le_rfl le_rfl
-    (fun n hn => stages_initial_step constructionScales le_rfl le_rfl n hn)
-  exact hno ⟨U,congrArg SmoothL2Field.field hU⟩
+  exact (Stage.initialDataLimit_no_euler packets le_rfl le_rfl
+      (fun n hn => stages_initial_step constructionScales le_rfl le_rfl n hn)) ⟨U,congrArg field hU⟩
 
 theorem initialDatum_solenoidal : initialDatum.toLp ∈ solenoidalSpace := by
   obtain ⟨T,hT,U,hU⟩ := initialDatum_local
   exact hU ▸ U.solenoidal ⟨0,le_rfl,hT.le⟩
 
-theorem initialDatum_divergence (x : Space) : divergence initialDatum.field x=0 :=
+theorem initialDatum_divergence x : divergence initialDatum.field x=0 :=
   solenoidal_representative_divergence initialDatum.toLp initialDatum_solenoidal
     initialDatum.field initialDatum.smooth initialDatum.toLp_ae x
 
 theorem initialDatum_finite_lifespan :
     ∃ L : FiniteLifespan initialDatum,
-      L.duration ≤ baseHorizon constructionScales.J constructionScales.X :=
-  exists_finite_lifespan initialDatum
-    (baseHorizon constructionScales.J constructionScales.X)
-    (baseHorizon_pos constructionScales.J constructionScales.j_one constructionScales.x_pos)
-    initialDatum_local initialDatum_no_base
+      L.duration ≤ baseHorizon constructionScales.J constructionScales.X := by simp [exists_finite_lifespan, baseHorizon_pos, constructionScales.j_one, constructionScales.x_pos, initialDatum_local, initialDatum_no_base]
 
 def lifespan : FiniteLifespan initialDatum := initialDatum_finite_lifespan.choose
 

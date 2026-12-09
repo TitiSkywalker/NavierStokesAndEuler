@@ -28,25 +28,23 @@ open scoped ContDiff
 variable {P E ι κ : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ι]
 
-theorem block_finset_sum_le (directions : ι → P) (q : ℕ) (s : Finset κ) (f : κ → P → E)
-    (hf : ∀ k ∈ s, ContDiff ℝ ∞ (f k)) (n : ℕ) (x : P) :
+theorem block_finset_sum_le (directions : ι → P) q s (f : κ → P → E)
+    (hf : ∀ k ∈ s, ContDiff ℝ ∞ (f k)) n x :
     block directions q (∑ k ∈ s, f k) n x ≤ ∑ k ∈ s, block directions q (f k) n x := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-    simp only [sum_empty]
-    change block directions q (fun _ : P => (0 : E)) n x ≤ 0
+    simp [sum_empty]
+    change block directions q (fun _ => (0 : E)) n x ≤ 0
     rw [block_zero_function]
   | @insert k s hks ih =>
     rw [sum_insert hks, sum_insert hks]
-    have hs : ContDiff ℝ ∞ (∑ j ∈ s, f j) := by
-      have he : (∑ j ∈ s, f j) = fun y => ∑ j ∈ s, f j y := by
-        funext y
-        exact Finset.sum_apply y s f
-      rw [he]
-      exact ContDiff.sum (fun j hj => hf j (mem_insert_of_mem hj))
     exact (block_add_le directions q (f k) (∑ j ∈ s, f j)
-      (hf k (mem_insert_self k s)) hs n x).trans
+      (hf k (mem_insert_self k s)) (show ContDiff ℝ ∞ (∑ j ∈ s, f j) by
+          rw [(show (∑ j ∈ s, f j) = fun y => ∑ j ∈ s, f j y by
+              funext y
+              exact Finset.sum_apply y s f)]
+          exact ContDiff.sum (fun j hj => hf j (mem_insert_of_mem hj))) n x).trans
       (add_le_add (le_refl _) (ih (fun j hj => hf j (mem_insert_of_mem hj))))
 
 end EulerParameterWordGevrey

@@ -37,38 +37,35 @@ variable (period : ℝ) [Fact (0 < period)]
 
 omit [Fact (0 < period)] in
 /-- The actual uniform coefficient bound is contained in its fixed H6 coefficient block. -/
-theorem coefficient_bound_le_block {s : ℕ} {A : SmoothCoefficient period}
-    (K : EulerSpatialSobolevInverse.CoefficientJet period standardDirection s A) :
+theorem coefficient_bound_le_block {s} {A}
+    (K : CoefficientJet period standardDirection s A) :
     (A.bound : ℝ) ≤ coefficientBlock period K 6 0 := by
-  have hsum : 0 ≤ ∑ r ∈ Finset.range 7, boundLevel period K r :=
-    Finset.sum_nonneg (fun r _ => boundLevel_nonneg K)
-  have hsingle : boundLevel period K 0 ≤ ∑ r ∈ Finset.range 7, boundLevel period K r :=
+  have hA : boundLevel period K 0 ≤ ∑ r ∈ Finset.range 7, boundLevel period K r :=
     Finset.single_le_sum (f := fun r => boundLevel period K r) (fun r _ => boundLevel_nonneg K) (by norm_num : 0 ∈ Finset.range 7)
-  have hzero : boundLevel period K 0 = (A.bound : ℝ) := by cases K <;> simp only [boundLevel]
-  rw [hzero] at hsingle
+  rw [(show boundLevel period K 0 = (A.bound : ℝ) by cases K <;> simp [boundLevel])] at hA
   unfold coefficientBlock
   norm_num only [Nat.reduceAdd,zero_add,pow_succ,pow_zero,one_mul]
-  linarith only [hsum,hsingle]
+  linarith only [(Finset.sum_nonneg (fun r _ => boundLevel_nonneg K) : 0 ≤ ∑ r ∈ Finset.range 7, boundLevel period K r),hA]
 
 omit [Fact (0 < period)] in
 /-- The actual uniform coefficient bound is contained in every positive-radius truncated Gevrey coefficient sum. -/
-theorem coefficient_bound_le_weighted {s : ℕ} {A : SmoothCoefficient period}
-    (K : EulerSpatialSobolevInverse.CoefficientJet period standardDirection s A)
-    (N : ℕ) (ρ : ℝ) (hρ : 0 < ρ) :
+theorem coefficient_bound_le_weighted {s} {A}
+    (K : CoefficientJet period standardDirection s A)
+    N ρ (hρ : 0 < ρ) :
     (A.bound : ℝ) ≤ weightedCoefficient period K 6 N ρ := by
-  have hsingle : weight ρ 0*coefficientBlock period K 6 0 ≤ weightedCoefficient period K 6 N ρ :=
+  have hA : weight ρ 0*coefficientBlock period K 6 0 ≤ weightedCoefficient period K 6 N ρ :=
     Finset.single_le_sum (f := fun n => weight ρ n*coefficientBlock period K 6 n)
       (fun n _ => mul_nonneg (weight_pos hρ n).le (coefficientBlock_nonneg K))
       (by simp : 0 ∈ Finset.range (N+1))
-  norm_num only [weight,pow_zero,Nat.factorial_zero,Nat.cast_one,one_pow,div_one,one_mul] at hsingle
-  exact (coefficient_bound_le_block period K).trans hsingle
+  norm_num only [weight,pow_zero,Nat.factorial_zero,Nat.cast_one,one_pow,div_one,one_mul] at hA
+  exact (coefficient_bound_le_block period K).trans hA
 
 /-- The concrete global Gevrey and metric budgets directly construct the viscosity comparison budget on the genuine lower equation. -/
 def stabilityBudgetLower {q : ℕ} {T : ℝ} (hT : 0 ≤ T)
     (D : CorrectionData period (q+1) (Icc (0 : ℝ) T))
-    (KG : ∀ t, EulerSpatialSobolevInverse.CoefficientJet period standardDirection q (D.metric.coefficient t))
-    (KL : ∀ t, EulerSpatialSobolevInverse.CoefficientJet period standardDirection q (D.linear.coefficient t))
-    (KQ : ∀ i t, EulerSpatialSobolevInverse.CoefficientJet period standardDirection q ((D.quadratic i).coefficient t))
+    (KG : ∀ t, CoefficientJet period standardDirection q (D.metric.coefficient t))
+    (KL : ∀ t, CoefficientJet period standardDirection q (D.linear.coefficient t))
+    (KQ : ∀ i t, CoefficientJet period standardDirection q ((D.quadratic i).coefficient t))
     (hG : Continuous (fun t => coefficientSobolevOperator period (KG t)))
     (hL : Continuous (fun t => coefficientSobolevOperator period (KL t)))
     (hQ : ∀ i, Continuous (fun t => coefficientSobolevOperator period (KQ i t)))

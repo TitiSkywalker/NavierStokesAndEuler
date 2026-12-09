@@ -65,10 +65,9 @@ theorem joinedTerminalPrimary_equation (t : Icc (0 : ℝ) M.T) (x : Space) (θ :
     (slicedJet (Icc (0 : ℝ) M.T) (EulerTransversePacketPrimary.vector τ hτ hτT B Y) (t,(x,θ)))+
     fastPressure (D.normalField (t,(x,θ)))
       (pressureJet (EulerTransversePacketPrimary.scalar τ hτ hτT B Y) (t,(x,θ)))=0
-  have hjet := congrArg (fun I : Set ℝ => slicedJet I
-    (EulerTransversePacketPrimary.vector τ hτ hτT B Y) (t.val,(x,θ)))
-    (congrArg (fun s : ℝ => Icc (0 : ℝ) s) hTime)
-  rw [hjet]
+  rw [(congrArg (fun I : Set ℝ => slicedJet I
+      (EulerTransversePacketPrimary.vector τ hτ hτT B Y) (t.val,(x,θ)))
+      (congrArg (fun s : ℝ => Icc (0 : ℝ) s) hTime))]
   exact EulerTransversePacketPrimary.jet_equation τ hτ hτT B Y td x θ
 
 end EulerPacketCylinderField

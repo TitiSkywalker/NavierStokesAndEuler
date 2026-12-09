@@ -50,10 +50,10 @@ theorem degree_le_requiredExponent : degree ≤ requiredExponent := by
   unfold requiredExponent
   omega
 
-theorem forwardThreshold_le_common (CM CH : ℝ) :
+theorem forwardThreshold_le_common CM CH :
     forwardThreshold ≤ commonThreshold CM CH := le_max_left _ _
 
-theorem joinedThreshold_le_common (CM CH : ℝ) :
+theorem joinedThreshold_le_common CM CH :
     joinedThreshold CM CH ≤ commonThreshold CM CH := le_max_right _ _
 
 end EulerParentNeighborThreshold
@@ -67,28 +67,9 @@ open Set Real EulerSmoothLimit EulerTransverseFrameCoordinates EulerTransversePa
 
 variable {G : Parent} (L : LabelData G)
 
-theorem strainDifferenceCost_power :
-    L.strainDifferenceCost ≤ constant*(1+L.K)^degree := by
-  simpa only [envelope,formula,strainDifferenceCost,mul_zero,add_zero] using
-    envelope_power L.K 0 0 0 0 0 (zero_le_one.trans L.K_one)
-      le_rfl le_rfl le_rfl le_rfl le_rfl
-
-theorem strainDifferenceCost_monomial (k : ℝ) (c : ℕ)
-    (hk : 1 ≤ k) (hKk : L.K ≤ k^80)
-    (hcost : forwardThreshold ≤ k) (hc : requiredExponent ≤ c) :
-    L.strainDifferenceCost ≤ k^c := by
-  have hconst := constant_pos
-  have hn : degree ≤ c := degree_le_requiredExponent.trans hc
-  have he : 80*degree+1 ≤ c := hc
-  have hb := polynomial_le_monomial constant L.K 0 0 k 1 degree 80 c
-    hconst.le (zero_le_one.trans L.K_one) le_rfl le_rfl hk le_rfl hKk
-    (pow_nonneg (zero_le_one.trans hk) 80) zero_le_one hcost he hn
-  exact L.strainDifferenceCost_power.trans (by
-    simpa only [add_zero,one_pow,mul_one] using hb)
-
-theorem forward_neighbor_error_of_source_scales (J D : ℕ) (hJ : 3 ≤ J)
-    (X ρ : ℝ) (hX : 1 ≤ X)
-    (hbase : X^D ≤ exp (X/((J-1 : ℕ) : ℝ)^4)) (n c : ℕ)
+theorem forward_neighbor_error_of_source_scales J D (hJ : 3 ≤ J)
+    X ρ (hX : 1 ≤ X)
+    (hbase : X^D ≤ exp (X/((J-1 : ℕ) : ℝ)^4)) n c
     (hρ : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     (hKk : L.K ≤ previousFrequency J D X n^80)
     (hcost : forwardThreshold ≤ previousFrequency J D X n)
@@ -104,22 +85,27 @@ theorem forward_neighbor_error_of_source_scales (J D : ℕ) (hJ : 3 ≤ J)
         ((zero_le_one.trans hX).trans
           (EulerPacketSourceParameterScales.sequence_initial_le J (by omega) X
             (zero_le_one.trans hX) n)) (by positivity)
-  have hb := L.strainDifferenceCost_monomial (previousFrequency J D X n) c hk hKk hcost hc
   have hkn : 0 ≤ previousFrequency J D X n^c := pow_nonneg (zero_le_one.trans hk) c
-  have hhn : 0 ≤ previousShear J X n^c := pow_nonneg (zero_le_one.trans hh) c
-  have hb' : L.strainDifferenceCost ≤ previousFrequency J D X n^c*previousShear J X n^c :=
-    hb.trans (le_mul_of_one_le_right hkn (one_le_pow₀ hh))
-  have hprod : 0 ≤ previousFrequency J D X n^c*previousShear J X n^c := mul_nonneg hkn hhn
+  have hA : 0 ≤ previousFrequency J D X n^c*previousShear J X n^c := mul_nonneg hkn (pow_nonneg (zero_le_one.trans hh) c : 0 ≤ previousShear J X n^c)
   calc
     _ ≤ (previousFrequency J D X n^c*previousShear J X n^c)*G.ell*ρ :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb' G.ell_pos.le) hρ
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (((fun k c
+          (hk : 1 ≤ k) (hKk : L.K ≤ k^80)
+          (hcost : forwardThreshold ≤ k) (hc : requiredExponent ≤ c) ↦ show L.strainDifferenceCost ≤ k^c by
+          exact (show L.strainDifferenceCost ≤ constant*(1+L.K)^degree by
+              simpa [envelope,formula,strainDifferenceCost,mul_zero,add_zero] using
+                envelope_power L.K 0 0 0 0 0 (zero_le_one.trans L.K_one)
+                  le_rfl le_rfl le_rfl le_rfl le_rfl).trans (by
+            simpa [add_zero,one_pow,mul_one] using (polynomial_le_monomial constant L.K 0 0 k 1 degree 80 c
+                (constant_pos).le (zero_le_one.trans L.K_one) le_rfl le_rfl hk le_rfl hKk
+                (pow_nonneg (zero_le_one.trans hk) 80) zero_le_one hcost (hc : 80*degree+1 ≤ c) (degree_le_requiredExponent.trans hc : degree ≤ c)))) (previousFrequency J D X n) c hk hKk hcost hc).trans (le_mul_of_one_le_right hkn (one_le_pow₀ hh)) : L.strainDifferenceCost ≤ previousFrequency J D X n^c*previousShear J X n^c) G.ell_pos.le) hρ
     _ ≤ (previousFrequency J D X n^c*previousShear J X n^c)*G.ell := by
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hρ1
-        (mul_nonneg hprod G.ell_pos.le)
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hρ1
+        (mul_nonneg hA G.ell_pos.le)
     _ ≤ (previousFrequency J D X n^c*previousShear J X n^c)*supportScale J X n :=
-      mul_le_mul_of_nonneg_left hscale hprod
+      mul_le_mul_of_nonneg_left hscale hA
     _ = neighborError J D X (c : ℝ) n := by
-      simp only [neighborError,rpow_natCast]
+      simp [neighborError,rpow_natCast]
       ring
 
 variable {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U]

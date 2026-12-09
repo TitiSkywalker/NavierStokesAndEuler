@@ -56,17 +56,21 @@ def baseCommutator (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 4)
     (ContinuousLinearMap.id ℝ (SobolevSpace period 7)) (wordAtLevel period 1 r w (by omega : r+1 ≤ 7))
 
 /-- The actual operands of the finite-Sobolev base commutator. -/
-theorem baseCommutator_apply (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 4)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period 7) :
+theorem baseCommutator_apply r hr w
+    L hL
+    u v :
     baseCommutator period r hr w L hL u v =
       value period (wordAtLevel period 0 r w (by omega : r+0 ≤ 6) (transportBilinear period (by norm_num : 6 ≤ 6) L hL u v)) -
         transportL2Bilinear period (by norm_num : 3 ≤ 7) L u (wordAtLevel period 1 r w (by omega : r+1 ≤ 7) v) := rfl
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Its actual L² representative is the literal classical base derivative commutator. -/
-theorem baseCommutator_ae (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 4)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period 7) (f g : LiftDomain period → Vector3)
+theorem baseCommutator_ae r hr w
+    L hL
+    u v f g
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hv : (value period v : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
@@ -74,27 +78,22 @@ theorem baseCommutator_ae (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 4)
     (baseCommutator period r hr w L hL u v : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       transportCommutator period w (velocityMap L ∘ f) g := by
   let b := velocityMap L ∘ f
-  have hb := EulerVectorCylinder.postcomp_smooth period (velocityMap L) f hf
-  have ht := transport_ae_velocityMap period (by norm_num : 6 ≤ 6) L hL u v f g hu hv hg
-  have hfirst := wordAtLevel_ae period 0 r w (by omega : r+0 ≤ 6)
-    (transportBilinear period (by norm_num : 6 ≤ 6) L hL u v) (transportField period 3 b g) ht
-    (transportField_smooth period b g hb hg)
-  have hw := wordAtLevel_ae period 1 r w (by omega : r+1 ≤ 7) v g hv hg
-  have hsecond := transportL2Bilinear_ae period (by norm_num : 3 ≤ 7) L u
-    (wordAtLevel period 1 r w (by omega) v) f (iteratedFieldDerivative period w g) hu hw
-    (iteratedFieldDerivative_smooth period w g hg)
   rw [baseCommutator_apply]
   filter_upwards [Lp.coeFn_sub
     (value period (wordAtLevel period 0 r w (by omega) (transportBilinear period (by norm_num : 6 ≤ 6) L hL u v)))
-    (transportL2Bilinear period (by norm_num : 3 ≤ 7) L u (wordAtLevel period 1 r w (by omega) v)), hfirst,hsecond]
+    (transportL2Bilinear period (by norm_num : 3 ≤ 7) L u (wordAtLevel period 1 r w (by omega) v)), (wordAtLevel_ae period 0 r w (by omega : r+0 ≤ 6)
+        (transportBilinear period (by norm_num : 6 ≤ 6) L hL u v) (transportField period 3 b g) (transport_ae_velocityMap period (by norm_num : 6 ≤ 6) L hL u v f g hu hv hg)
+        (transportField_smooth period b g (EulerVectorCylinder.postcomp_smooth period (velocityMap L) f hf) hg)),(transportL2Bilinear_ae period (by norm_num : 3 ≤ 7) L u
+        (wordAtLevel period 1 r w (by omega) v) f (iteratedFieldDerivative period w g) hu (wordAtLevel_ae period 1 r w (by omega : r+1 ≤ 7) v g hv hg)
+        (iteratedFieldDerivative_smooth period w g hg))]
     with x hx h1 h2
-  simp only [Pi.sub_apply] at hx
+  simp [Pi.sub_apply] at hx
   exact hx.trans (by rw [h1,h2]; rfl)
 
 /-- On actual smooth representatives, the base commutator has the H⁶-only norm bound. -/
-theorem baseCommutator_smooth_bound (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 4)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period 7) (f g : LiftDomain period → Vector3)
+theorem baseCommutator_smooth_bound r hr w
+    L hL
+    u v f g
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hv : (value period v : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
@@ -104,24 +103,22 @@ theorem baseCommutator_smooth_bound (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 
     ‖baseCommutator period r hr w L hL u v‖ ≤ baseTransportConstant period *
       sumNorm period (restrictOperator period (by norm_num : 6 ≤ 7) u) *
         sumNorm period (restrictOperator period (by norm_num : 6 ≤ 7) v) := by
-  have heq : ‖baseCommutator period r hr w L hL u v‖ =
-      (eLpNorm (transportCommutator period w (velocityMap L ∘ f) g) 2 (liftMeasure period)).toReal := by
-    simpa only [Lp.norm_def] using congrArg ENNReal.toReal
-      (eLpNorm_congr_ae (p := (2 : ℝ≥0∞)) (baseCommutator_ae period r hr w L hL u v f g hu hv hf hg))
-  have h := (transport_base_L2 period hr w L hL f g hf hg hfL hgL).2
-  rw [heq]
+  rw [(show ‖baseCommutator period r hr w L hL u v‖ =
+      (eLpNorm (transportCommutator period w (velocityMap L ∘ f) g) 2 (liftMeasure period)).toReal by
+      simpa [Lp.norm_def] using congrArg ENNReal.toReal
+        (eLpNorm_congr_ae (p := (2 : ℝ≥0∞)) (baseCommutator_ae period r hr w L hL u v f g hu hv hf hg)))]
   conv_rhs => rw [sumNorm_eq_classical period (restrictOperator period (by norm_num : 6 ≤ 7) u) f hu hf,
     sumNorm_eq_classical period (restrictOperator period (by norm_num : 6 ≤ 7) v) g hv hg]
-  exact h
+  exact ((transport_base_L2 period hr w L hL f g hf hg hfL hgL).2)
 
 /-- The genuine finite-Sobolev base commutator satisfies the same H⁶-only estimate, with no smoothness hypothesis. -/
-theorem baseCommutator_bound (r : ℕ) (hr : r ≤ 6) (w : Fin r → Fin 4)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period 7) :
+theorem baseCommutator_bound r hr w
+    L hL
+    u v :
     ‖baseCommutator period r hr w L hL u v‖ ≤ baseTransportConstant period *
       sumNorm period (restrictOperator period (by norm_num : 6 ≤ 7) u) *
         sumNorm period (restrictOperator period (by norm_num : 6 ≤ 7) v) := by
-  have hS : Continuous (fun u : SobolevSpace period 7 => sumNorm period (restrictOperator period (by norm_num : 6 ≤ 7) u)) :=
+  have hS : Continuous (fun u => sumNorm period (restrictOperator period (by norm_num : 6 ≤ 7) u)) :=
     (continuous_sumNorm period 6).comp (restrictOperator period (by norm_num : 6 ≤ 7)).continuous
   exact binary_le_of_smooth period
     (fun p => ‖baseCommutator period r hr w L hL p.1 p.2‖)

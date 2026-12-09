@@ -32,31 +32,23 @@ open scoped ContDiff
 variable (P : ℝ) [Fact (0 < P)]
 
 omit [Fact (0 < P)] in
-theorem fieldDerivative_spatial (f : Space → Space) (hf : ContDiff ℝ ∞ f)
-    (a : LiftTangent) (z : LiftDomain P) :
-    fieldDerivative P a (fun x : LiftDomain P => f x.1) z = fderiv ℝ f z.1 a.1 := by
-  have hi : HasFDerivAt (fun h : LiftTangent => z.1+h.1)
-      (ContinuousLinearMap.fst ℝ Space ℝ) 0 :=
-    (hasFDerivAt_fst : HasFDerivAt (Prod.fst : LiftTangent → Space)
-      (ContinuousLinearMap.fst ℝ Space ℝ) 0).const_add z.1
-  have hd := (hf.differentiable (by simp) (z.1+(0 : LiftTangent).1)).hasFDerivAt.comp
-    (0 : LiftTangent) hi
-  have he := congrArg (fun L : LiftTangent →L[ℝ] Space => L a) hd.fderiv
-  change (fderiv ℝ (fun h : LiftTangent => f (z.1+h.1)) 0) a = _
-  simpa only [Function.comp_def,Prod.fst_zero,add_zero,
-    comp_apply,ContinuousLinearMap.coe_fst'] using he
-
-omit [Fact (0 < P)] in
-theorem lift_classical_divergence (κ : ℝ) (m : Space) (f : Space → Space)
-    (hf : ContDiff ℝ ∞ f) (hd : ∀ x, divergence f x = 0) (z : LiftDomain P) :
-    (∑ i : Fin 3, (fieldDerivative P (coordinateDirection κ m i)
-      (fun x : LiftDomain P => f x.1) z) i) = 0 := by
-  simp_rw [fieldDerivative_spatial P f hf]
-  change (∑ i : Fin 3, (fderiv ℝ f z.1 (κ • EuclideanSpace.single i 1)) i) = 0
+theorem lift_classical_divergence κ (m : Space) f
+    (hf : ContDiff ℝ ∞ f) (hd : ∀ x, divergence f x = 0) z :
+    (∑ i, (fieldDerivative P (coordinateDirection κ m i)
+      (fun x => f x.1) z) i) = 0 := by
+  simp_rw [(fun f hf
+      a z ↦ show fieldDerivative P a (fun x => f x.1) z = fderiv ℝ f z.1 a.1 by
+      change (fderiv ℝ (fun h => f (z.1+h.1)) 0) a = _
+      simpa only [Function.comp_def,Prod.fst_zero,add_zero,
+        comp_apply,coe_fst'] using (congrArg (fun L => L a) ((hf.differentiable (by simp) (z.1+(0 : LiftTangent).1)).hasFDerivAt.comp
+            (0 : LiftTangent) ((hasFDerivAt_fst : HasFDerivAt (Prod.fst : LiftTangent → Space)
+                (fst ℝ Space ℝ) 0).const_add z.1 : HasFDerivAt (fun h => z.1+h.1)
+              (fst ℝ Space ℝ) 0)).fderiv)) f hf]
+  change (∑ i, (fderiv ℝ f z.1 (κ • EuclideanSpace.single i 1)) i) = 0
   simp only [map_smul,PiLp.smul_apply,smul_eq_mul,← Finset.mul_sum]
   rw [← divergence_eq_coordinate_sum,hd,mul_zero]
 
-theorem embedding_representative (u : L2) (f : Space → Space)
+theorem embedding_representative (u : L2) f
     (hrep : (u : Space → Space) =ᵐ[volume] f) :
     (embedding P u : LiftDomain P → Space) =ᵐ[liftMeasure P] fun z => f z.1 := by
   filter_upwards [lift_ae P u,

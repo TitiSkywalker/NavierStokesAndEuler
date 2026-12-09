@@ -48,7 +48,7 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U V E F : Type*}
 
 include hQ hQ₁ hback hback₁ hH
 
-theorem velocityPath_intertwines (f : TimeLp T (CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem velocityPath_intertwines f t :
     G.velocityPath P (timeLift T B f) t = A (D.velocityPath P f t) :=
   EulerFixedFrameNaturality.velocityPath_intertwines T D.time_pos.le A B
     (D.frame P) (D.frameDerivative P) (G.frame P) (G.frameDerivative P) (D.hessian P) (G.hessian P)
@@ -57,40 +57,39 @@ theorem velocityPath_intertwines (f : TimeLp T (CylinderL2 P E)) (t : Icc (0 : �
     D.potential_nonneg G.potential_nonneg (D.hessian_upper P) (G.hessian_upper P)
     D.small G.small hQ hQ₁ hback hback₁ hH f t
 
-theorem continuousVelocity_intertwines (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem continuousVelocity_intertwines f t :
     G.velocityPath P (pathLp T G.time_pos.le (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f)) t =
       A (D.velocityPath P (pathLp T D.time_pos.le f) t) := by
-  rw [pathLp_timeLift]
+  simp only [pathLp_timeLift]
   exact D.velocityPath_intertwines P G A B hQ hQ₁ hback hback₁ hH _ t
 
-theorem accelerationPath_intertwines (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem accelerationPath_intertwines f t :
     G.accelerationPath P (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) t =
       A (D.accelerationPath P f t) := by
   change gramInverse (G.frame P t) G.lower G.lower_pos (G.frame_lower P t)
     ((G.frame P t).adjoint (B (f t)-(2 : ℝ) • G.frameDerivative P t
       (G.velocityPath P (pathLp T G.time_pos.le (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f)) t))) = _
-  rw [continuousVelocity_intertwines P D G A B hQ hQ₁ hback hback₁ hH]
+  simp only [continuousVelocity_intertwines P D G A B hQ hQ₁ hback hback₁ hH]
   exact EulerGramNaturality.acceleration_intertwines A B
     (D.frame P t) (D.frameDerivative P t) (G.frame P t) (G.frameDerivative P t)
     D.lower D.lower_pos (D.frame_lower P t) G.lower G.lower_pos (G.frame_lower P t)
     (hQ t) (hQ₁ t) (hback t) (f t) (D.velocityPath P (pathLp T D.time_pos.le f) t)
 
-theorem physicalVelocity_intertwines (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_intertwines f t :
     G.physicalVelocity P (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) t =
       B (D.physicalVelocity P f t) := by
   change G.frame P t
     (G.velocityPath P (pathLp T G.time_pos.le (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f)) t) = _
-  rw [continuousVelocity_intertwines P D G A B hQ hQ₁ hback hback₁ hH,hQ]
+  simp only [continuousVelocity_intertwines P D G A B hQ hQ₁ hback hback₁ hH, hQ]
   rfl
 
-theorem physicalDerivative_intertwines (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem physicalDerivative_intertwines f t :
     G.physicalDerivative P (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) t =
       B (D.physicalDerivative P f t) := by
   change G.frameDerivative P t
       (G.velocityPath P (pathLp T G.time_pos.le (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f)) t)+
     G.frame P t (G.accelerationPath P (B.compLeftContinuous ℝ (Icc (0 : ℝ) T) f) t) = _
-  rw [continuousVelocity_intertwines P D G A B hQ hQ₁ hback hback₁ hH,
-    accelerationPath_intertwines P D G A B hQ hQ₁ hback hback₁ hH,hQ₁,hQ,← map_add]
+  simp only [continuousVelocity_intertwines P D G A B hQ hQ₁ hback hback₁ hH, accelerationPath_intertwines P D G A B hQ hQ₁ hback hback₁ hH, hQ₁, hQ, ← map_add]
   rfl
 
 end EulerCylinderDirichlet.Coefficients

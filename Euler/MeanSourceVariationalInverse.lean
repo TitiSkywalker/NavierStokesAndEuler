@@ -32,14 +32,14 @@ open scoped NNReal
 def effectiveNegativeBound (Be Bc r : ℝ) : ℝ :=
   Be + boundaryLocalizationC2 * Bc * r^3
 
-theorem effectiveNegativeBound_nonneg (Be Bc r : ℝ)
+theorem effectiveNegativeBound_nonneg Be Bc r
     (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc) (hr : 0 ≤ r) :
     0 ≤ effectiveNegativeBound Be Bc r := by
   unfold effectiveNegativeBound
   have hc := boundaryLocalizationC2_nonneg
   positivity
 
-theorem source_smallness (T K Be Bc r : ℝ)
+theorem source_smallness T K Be Bc r
     (hsmall : K*(T^2/2) + Be*T + boundaryLocalizationC2*Bc*r^3*T ≤ 1/2) :
     K*(T^2/2) + effectiveNegativeBound Be Bc r * T ≤ 1/2 := by
   calc
@@ -53,8 +53,8 @@ variable (T : ℝ) (hT : 0 ≤ T) (ℓ : ℝ) (hℓ : 0 < ℓ)
   (C : ℝ≥0) (hC : ∀ x, ‖M x‖ ≤ C)
   (Be Bc L r : ℝ) (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc)
   (hL : boundaryLocalizationC1 * Bc ≤ L) (hr : 0 ≤ r) (hrquarter : r ≤ 1/4)
-  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v : Space, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
-  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v : Space, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
+  (hext : ∀ x, r ≤ ‖ℓ • x‖ → ∀ v, -Be * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
+  (hcore : ∀ x, ‖ℓ • x‖ < r → ∀ v, -Bc * ‖v‖^2 ≤ ⟪M x v, v⟫_ℝ)
   (FInv H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) (K : ℝ) (hK : 0 ≤ K)
   (hF0 : FInv ⟨0, le_rfl, hT⟩ = ContinuousLinearMap.id ℝ L2)
   (hH : ∀ t z, ⟪H t z, z⟫_ℝ ≤ K*‖z‖^2)

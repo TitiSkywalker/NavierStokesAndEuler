@@ -53,10 +53,9 @@ theorem fixedMeanDerivative_reflection (u : TimeLp T solenoidalSpace) :
   change timeMultiplier T hT (solenoidalFrame T F₁)
       (primitiveTimeLp T hT (timeSolenoidalReflection T u))+
     timeMultiplier T hT (solenoidalFrame T F) (timeSolenoidalReflection T u) = _
-  have h₁ := (congrArg (timeMultiplier T hT (solenoidalFrame T F₁))
-    (timeSolenoidalReflection_primitiveTimeLp T hT u)).trans
-    (frameMultiplier_reflection T hT F₁ hF₁ (primitiveTimeLp T hT u))
-  exact (congrArg₂ (fun x y : TimeLp T L2 => x+y) h₁
+  exact (congrArg₂ (fun x y => x+y) ((congrArg (timeMultiplier T hT (solenoidalFrame T F₁))
+      (timeSolenoidalReflection_primitiveTimeLp T hT u)).trans
+      (frameMultiplier_reflection T hT F₁ hF₁ (primitiveTimeLp T hT u)))
     (frameMultiplier_reflection T hT F hF u)).trans ((timeReflection T).map_add _ _).symm
 
 include hF hF₁ in
@@ -74,9 +73,8 @@ theorem fixedMeanTrace_reflection (u : TimeLp T solenoidalSpace) :
     (timeReflection_initialTrace T hT (fixedMeanDerivative T hT F F₁ u))
 
 include hM0 hA in
-theorem boundaryCoefficient_reflection (u : L2) :
-    (M0+L • A) (reflection u) = reflection ((M0+L • A) u) := by
-  simp only [add_apply, smul_apply, hM0 u, hA u, map_add, map_smul]
+theorem boundaryCoefficient_reflection u :
+    (M0+L • A) (reflection u) = reflection ((M0+L • A) u) := by simp [add_apply, smul_apply, hM0 u, hA u, map_add, map_smul]
 
 include hF hF₁ hH hM0 hA in
 theorem fixedMeanForm_reflection (u v : TimeLp T solenoidalSpace) :
@@ -85,18 +83,13 @@ theorem fixedMeanForm_reflection (u v : TimeLp T solenoidalSpace) :
   have hD (z) := fixedMeanDerivative_reflection T hT F F₁ hF hF₁ z
   have hJ (z) := fixedMeanPrimitive_reflection T hT F F₁ hF hF₁ z
   have hR (z) := fixedMeanTrace_reflection T hT F F₁ hF hF₁ z
-  have hkin := (congrArg₂ (fun x y : TimeLp T L2 => ⟪x,y⟫_ℝ) (hD u) (hD v)).trans
-    ((timeReflection T).inner_map_map _ _)
-  have hHJ := (congrArg (timeMultiplier T hT H) (hJ u)).trans
-    (timeMultiplier_reflection T hT H hH (fixedMeanPrimitive T hT F F₁ u))
-  have hpot := (congrArg₂ (fun x y : TimeLp T L2 => ⟪x,y⟫_ℝ) hHJ (hJ v)).trans
-    ((timeReflection T).inner_map_map _ _)
-  have hCR := (congrArg (M0+L • A) (hR u)).trans
-    (boundaryCoefficient_reflection M0 A L hM0 hA (fixedMeanTrace T hT F F₁ u))
-  have hb := (congrArg₂ (fun x y : L2 => ⟪x,y⟫_ℝ) hCR (hR v)).trans
-    (reflection.inner_map_map _ _)
   exact (fixedMeanOperator_inner T hT F F₁ H M0 A L _ _).trans
-    ((congrArg₂ (fun x y : ℝ => x+y) (congrArg₂ (fun x y : ℝ => x-y) hkin hpot) hb).trans
+    ((congrArg₂ (fun x y => x+y) (congrArg₂ (fun x y => x-y) ((congrArg₂ (fun x y => ⟪x,y⟫_ℝ) (hD u) (hD v)).trans
+        ((timeReflection T).inner_map_map _ _)) ((congrArg₂ (fun x y => ⟪x,y⟫_ℝ) ((congrArg (timeMultiplier T hT H) (hJ u)).trans
+              (timeMultiplier_reflection T hT H hH (fixedMeanPrimitive T hT F F₁ u))) (hJ v)).trans
+            ((timeReflection T).inner_map_map _ _))) ((congrArg₂ (fun x y => ⟪x,y⟫_ℝ) ((congrArg (M0+L • A) (hR u)).trans
+              (boundaryCoefficient_reflection M0 A L hM0 hA (fixedMeanTrace T hT F F₁ u))) (hR v)).trans
+            (reflection.inner_map_map _ _))).trans
       (fixedMeanOperator_inner T hT F F₁ H M0 A L u v).symm)
 
 theorem eq_of_reflected_pairing (x y : TimeLp T solenoidalSpace)
@@ -104,9 +97,9 @@ theorem eq_of_reflected_pairing (x y : TimeLp T solenoidalSpace)
   apply ext_inner_right ℝ
   intro v
   have hi := timeSolenoidalReflection_involutive T v
-  exact (congrArg (fun z : TimeLp T solenoidalSpace => ⟪x,z⟫_ℝ) hi).symm.trans
+  exact (congrArg (fun z => ⟪x,z⟫_ℝ) hi).symm.trans
     ((h (timeSolenoidalReflection T v)).trans
-      (congrArg (fun z : TimeLp T solenoidalSpace => ⟪y,z⟫_ℝ) hi))
+      (congrArg (fun z => ⟪y,z⟫_ℝ) hi))
 
 include hF hF₁ hH hM0 hA in
 theorem fixedMeanOperator_reflection (u : TimeLp T solenoidalSpace) :
@@ -125,7 +118,7 @@ theorem fixedMeanPrimitive_adjoint_reflection (f : TimeLp T L2) :
   intro v
   exact (adjoint_inner_left (fixedMeanPrimitive T hT F F₁)
       (timeSolenoidalReflection T v) (timeReflection T f)).trans
-    ((congrArg (fun z : TimeLp T L2 => ⟪timeReflection T f,z⟫_ℝ)
+    ((congrArg (fun z => ⟪timeReflection T f,z⟫_ℝ)
       (fixedMeanPrimitive_reflection T hT F F₁ hF hF₁ v)).trans
       (((timeReflection T).inner_map_map f (fixedMeanPrimitive T hT F F₁ v)).trans
         ((adjoint_inner_left (fixedMeanPrimitive T hT F F₁) v f).symm.trans
@@ -133,7 +126,7 @@ theorem fixedMeanPrimitive_adjoint_reflection (f : TimeLp T L2) :
 
 include hF hF₁ hH hM0 hA in
 /-- Uniqueness of the actual coercive solve forces reflection covariance. -/
-theorem coerciveSolution_reflection (c : ℝ) (hc : 0 < c)
+theorem coerciveSolution_reflection c hc
     (hO : ∀ v, c*‖v‖^2 ≤ ⟪fixedMeanOperator T hT F F₁ H M0 A L v,v⟫_ℝ)
     (f : TimeLp T L2) :
     timeSolenoidalReflection T

@@ -68,11 +68,11 @@ theorem increment_fderiv (t : Icc (0 : ℝ) I.parent.T) (x : Space) :
   change fderiv ℝ (fun y => (T).evolution.velocity (t,y)-S.evolution.velocity (t,y)) x = _
   rw [fderiv_fun_sub hnew hold]
   have he : fderiv ℝ (fun y => (T).evolution.velocity (t,y)) x =
-      fderiv ℝ (fun y => S.evolution.velocity (t,y)) x +
-        fderiv ℝ (I.parent.normalizedPacketVelocity I.normal I.normal_unit I.coordinates
-          I.support I.support_compact F.Q res k S.evolution.inverse t) (I.parent.ell⁻¹ • x) :=
-    I.parent.exactPacketVelocity_fderiv I.normal I.normal_unit I.coordinates
-      I.support I.support_compact F.Q res k S.evolution.inverse S.evolution.velocity t x hold
+    fderiv ℝ (fun y => S.evolution.velocity (t,y)) x +
+      fderiv ℝ (I.parent.normalizedPacketVelocity I.normal I.normal_unit I.coordinates
+        I.support I.support_compact F.Q res k S.evolution.inverse t) (I.parent.ell⁻¹ • x) := by
+          apply (I.parent.exactPacketVelocity_fderiv I.normal I.normal_unit I.coordinates
+            I.support I.support_compact F.Q res k S.evolution.inverse S.evolution.velocity t x hold)
   rw [he,add_sub_cancel_left]
 
 theorem center_error (t : Icc (0 : ℝ) I.parent.T) :
@@ -113,11 +113,11 @@ theorem increment_fderiv (t : Icc (0 : ℝ) I.parent.T) (x : Space) :
   change fderiv ℝ (fun y => (T).evolution.velocity (t,y)-S.evolution.velocity (t,y)) x = _
   rw [fderiv_fun_sub hnew hold]
   have he : fderiv ℝ (fun y => (T).evolution.velocity (t,y)) x =
-      fderiv ℝ (fun y => S.evolution.velocity (t,y)) x +
-        fderiv ℝ (I.parent.normalizedPacketVelocity I.normal I.normal_unit I.coordinates
-          I.support I.support_compact F.Q res k S.evolution.inverse t) (I.parent.ell⁻¹ • x) :=
-    I.parent.exactPacketVelocity_fderiv I.normal I.normal_unit I.coordinates
-      I.support I.support_compact F.Q res k S.evolution.inverse S.evolution.velocity t x hold
+    fderiv ℝ (fun y => S.evolution.velocity (t,y)) x +
+      fderiv ℝ (I.parent.normalizedPacketVelocity I.normal I.normal_unit I.coordinates
+        I.support I.support_compact F.Q res k S.evolution.inverse t) (I.parent.ell⁻¹ • x) := by
+          apply (I.parent.exactPacketVelocity_fderiv I.normal I.normal_unit I.coordinates
+            I.support I.support_compact F.Q res k S.evolution.inverse S.evolution.velocity t x hold)
   rw [he,add_sub_cancel_left]
 
 theorem center_error (t : Icc (0 : ℝ) I.parent.T) :

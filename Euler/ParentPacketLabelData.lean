@@ -49,15 +49,15 @@ namespace LabelData
 
 variable {G : Parent} (L : LabelData G)
 
-theorem frame_match (t : Icc (0 : ℝ) G.T) (x : Space) :
+theorem frame_match t x :
     G.frame.field t x=ContinuousLinearMap.id ℝ Space+fderiv ℝ (L.displacement t).field (G.ell • x) := by
   rw [G.frame_apply,← funext (L.displacement_match t)]
 
-theorem first_match (t : Icc (0 : ℝ) G.T) (x : Space) :
+theorem first_match t x :
     G.first.field t x=fderiv ℝ (L.velocity t).field (G.ell • x) := by
   rw [G.first_apply,← funext (L.velocity_match t)]
 
-theorem second_match (t : Icc (0 : ℝ) G.T) (x : Space) :
+theorem second_match t x :
     G.second.field t x=fderiv ℝ (L.acceleration t).field (G.ell • x) := by
   rw [G.second_apply,← funext (L.acceleration_match t)]
 
@@ -80,8 +80,8 @@ def meanBudget (H : LowBounds G) (q : ℕ) (Ti : ℝ) (hT : G.T ≤ 1) (hTi : G.
     L.displacement_bound L.velocity_bound L.acceleration_bound
     L.frame_match L.first_match L.second_match G.frame_det
 
-theorem block_nonneg (A : SmoothL2Field Space) (n : ℕ) :
-    0 ≤ classicalBlockSize EulerPacketParentLabelBounds.direction 6 A.toLp A.translation_contDiff n := by
+theorem block_nonneg (A : SmoothL2Field Space) n :
+    0 ≤ classicalBlockSize direction 6 A.toLp A.translation_contDiff n := by
   unfold classicalBlockSize classicalBaseSize
   positivity
 

@@ -28,6 +28,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import NavierStokes.PhysicalCurlCovariance
 public import NavierStokes.PhysicalResidualTZ
+open Finset
 
 @[expose] public section
 
@@ -84,12 +85,12 @@ noncomputable def pressureMap (G : ScaledGraph) : (Cylinder → ℝ) →ₗ[ℝ]
 noncomputable def meanComponents (m : Triple CyclePoint) (n : ℕ) : Components :=
   fun x => ![m.radial n x.1, m.angular n x.1, m.axial n x.1]
 
-theorem meanComponents_updated (m h : Triple CyclePoint) (n : ℕ) :
+theorem meanComponents_updated m h n :
     meanComponents (updated m h) n = meanComponents m n + meanComponents h n := by
   funext x i
   fin_cases i <;> rfl
 
-theorem incrementComponents_eq (u : State CyclePoint) (n : ℕ) :
+theorem incrementComponents_eq (u : State CyclePoint) n :
     PhysicalResidualBridge.incrementComponents u n = meanComponents u.mean n + u.oscillation n := by
   funext x i
   fin_cases i <;> rfl
@@ -124,21 +125,21 @@ noncomputable def stepPressureComponents (n : ℕ) : Cylinder → ℝ :=
     ((p.afterRank v c u).pressure n x.1 - (p.afterTemporal v c u).pressure n x.1) +
     p.particularPressure v c u n x + p.signedPressure v c u n x
 
-theorem next_incrementComponents (n : ℕ) :
+theorem next_incrementComponents n :
     PhysicalResidualBridge.incrementComponents (p.next v c u) n =
       PhysicalResidualBridge.incrementComponents u n + stepComponents p v c u n := by
   rw [incrementComponents_eq, p.next_mean, p.next_oscillation,
     meanComponents_updated, meanComponents_updated, incrementComponents_eq]
-  simp only [stepComponents, Pi.add_apply]
+  simp [stepComponents, Pi.add_apply]
   abel
 
 theorem next_pressure : (p.next v c u).pressure = (p.afterRank v c u).pressure := rfl
 
-theorem next_pressureComponents (n : ℕ) :
+theorem next_pressureComponents n :
     (p.next v c u).totalPressureIncrement n =
       u.totalPressureIncrement n + stepPressureComponents p v c u n := by
   funext x
-  simp only [State.totalPressureIncrement, p.next_oscillatoryPressure,
+  simp [State.totalPressureIncrement, p.next_oscillatoryPressure,
     next_pressure, stepPressureComponents, Pi.add_apply]
   ring
 
@@ -148,13 +149,13 @@ noncomputable def cylindricalStepVelocity (G : ScaledGraph) (n : ℕ) : Velocity
 noncomputable def cylindricalStepPressure (G : ScaledGraph) (n : ℕ) : PressureField :=
   pressureMap G (stepPressureComponents p v c u n)
 
-theorem cylindricalVelocity_next (G : ScaledGraph) (n : ℕ) :
+theorem cylindricalVelocity_next G n :
     cylindricalVelocity G n c (p.next v c u) =
       cylindricalVelocity G n c u + cylindricalStepVelocity p v c u G n := by
   unfold cylindricalVelocity cylindricalStepVelocity
   rw [next_incrementComponents, ← add_assoc, map_add]
 
-theorem cylindricalPressure_next (G : ScaledGraph) (n : ℕ) (p₀ : Cylinder → ℝ) :
+theorem cylindricalPressure_next G n p₀ :
     cylindricalPressure G n p₀ (p.next v c u) =
       cylindricalPressure G n p₀ u + cylindricalStepPressure p v c u G n := by
   unfold cylindricalPressure cylindricalStepPressure
@@ -203,12 +204,10 @@ noncomputable def stepPressure : PressureField :=
   polarPressureMap a j (cylindricalStepPressure p v c u G n)
 
 theorem velocity_next :
-    velocity a j G n c (p.next v c u) = velocity a j G n c u + stepVelocity p v c u a j G n := by
-  simp only [velocity, stepVelocity, cylindricalVelocity_next, map_add]
+    velocity a j G n c (p.next v c u) = velocity a j G n c u + stepVelocity p v c u a j G n := by simp [velocity, stepVelocity, cylindricalVelocity_next, map_add]
 
-theorem pressure_next (p₀ : Cylinder → ℝ) :
-    pressure a j G n p₀ (p.next v c u) = pressure a j G n p₀ u + stepPressure p v c u a j G n := by
-  simp only [pressure, stepPressure, cylindricalPressure_next, map_add]
+theorem pressure_next p₀ :
+    pressure a j G n p₀ (p.next v c u) = pressure a j G n p₀ u + stepPressure p v c u a j G n := by simp [pressure, stepPressure, cylindricalPressure_next, map_add]
 
 end CartesianStep
 
@@ -232,10 +231,10 @@ noncomputable def pressureStages (p₀ : Cylinder → ℝ) (k : ℕ) : PressureF
 @[simp] theorem velocityStages_zero :
     velocityStages p c seed a j G n 0 = velocity a j G n c seed.state := rfl
 
-@[simp] theorem pressureStages_zero (p₀ : Cylinder → ℝ) :
+@[simp] theorem pressureStages_zero p₀ :
     pressureStages p c seed a j G n p₀ 0 = pressure a j G n p₀ seed.state := rfl
 
-theorem velocity_prefix (J : ℕ) :
+theorem velocity_prefix J :
     DiagonalJetBounds.uncutPrefix (velocityStages p c seed a j G n) (J + 1) =
       velocity a j G n c (CycleState.iterate p c seed J).state := by
   induction J with
@@ -248,14 +247,14 @@ theorem velocity_prefix (J : ℕ) :
         _ = DiagonalJetBounds.uncutPrefix (velocityStages p c seed a j G n) (J + 1) z +
             stepVelocity (p J) (CycleState.iterate p c seed J).coefficients c
               (CycleState.iterate p c seed J).state a j G n z :=
-          Finset.sum_range_succ (fun k => velocityStages p c seed a j G n k z) (J + 1)
+          sum_range_succ (velocityStages p c seed a j G n · z) (J + 1)
         _ = velocity a j G n c (CycleState.iterate p c seed J).state z +
             stepVelocity (p J) (CycleState.iterate p c seed J).coefficients c
               (CycleState.iterate p c seed J).state a j G n z := by rw [ih]
         _ = _ := (congrFun (velocity_next (p J) (CycleState.iterate p c seed J).coefficients c
           (CycleState.iterate p c seed J).state a j G n) z).symm
 
-theorem pressure_prefix (p₀ : Cylinder → ℝ) (J : ℕ) :
+theorem pressure_prefix p₀ J :
     DiagonalJetBounds.uncutPrefix (pressureStages p c seed a j G n p₀) (J + 1) =
       pressure a j G n p₀ (CycleState.iterate p c seed J).state := by
   induction J with
@@ -268,7 +267,7 @@ theorem pressure_prefix (p₀ : Cylinder → ℝ) (J : ℕ) :
         _ = DiagonalJetBounds.uncutPrefix (pressureStages p c seed a j G n p₀) (J + 1) z +
             stepPressure (p J) (CycleState.iterate p c seed J).coefficients c
               (CycleState.iterate p c seed J).state a j G n z :=
-          Finset.sum_range_succ (fun k => pressureStages p c seed a j G n p₀ k z) (J + 1)
+          sum_range_succ (pressureStages p c seed a j G n p₀ · z) (J + 1)
         _ = pressure a j G n p₀ (CycleState.iterate p c seed J).state z +
             stepPressure (p J) (CycleState.iterate p c seed J).coefficients c
               (CycleState.iterate p c seed J).state a j G n z := by rw [ih]
@@ -285,7 +284,7 @@ noncomputable def meridionalComponents (m : Triple CyclePoint) (n : ℕ) : Compo
 noncomputable def angularComponents (m : Triple CyclePoint) (n : ℕ) : Components :=
   fun x => ![0, m.angular n x.1, 0]
 
-theorem meanComponents_split (m : Triple CyclePoint) (n : ℕ) :
+theorem meanComponents_split m n :
     meanComponents m n = meridionalComponents m n + angularComponents m n := by
   funext x i
   fin_cases i <;> simp [meanComponents, meridionalComponents, angularComponents]
@@ -301,12 +300,9 @@ noncomputable def initialDirectPart (a : ℝ) (j : PolarCharts.Index) (G : Scale
     (n : ℕ) (u : State CyclePoint) : VelocityField :=
   polarVelocityMap a j (velocityMap G (angularComponents u.mean n))
 
-theorem velocity_initial_split (a : ℝ) (j : PolarCharts.Index) (G : ScaledGraph)
-    (n : ℕ) (c : Context CyclePoint) (u : State CyclePoint) :
-    velocity a j G n c u = initialPotentialPart a j G n c u + initialDirectPart a j G n u := by
-  simp only [velocity, cylindricalVelocity, initialPotentialPart, initialDirectPart,
-    incrementComponents_eq, meanComponents_split, map_add]
-  abel
+theorem velocity_initial_split a j G
+    n c u :
+    velocity a j G n c u = initialPotentialPart a j G n c u + initialDirectPart a j G n u := by grind [velocity, cylindricalVelocity, initialPotentialPart, initialDirectPart, incrementComponents_eq, meanComponents_split, map_add]
 
 section SplitStep
 
@@ -327,10 +323,7 @@ noncomputable def stepDirectPart : VelocityField :=
 
 theorem stepVelocity_split :
     stepVelocity p v c u a j G n = stepPotentialPart p v c u a j G n +
-      stepDirectPart p v c u a j G n := by
-  simp only [stepVelocity, cylindricalStepVelocity, stepComponents, stepPotentialPart,
-    stepDirectPart, meanComponents_split, map_add]
-  abel
+      stepDirectPart p v c u a j G n := by grind [stepVelocity, cylindricalStepVelocity, stepComponents, stepPotentialPart, stepDirectPart, meanComponents_split, map_add]
 
 end SplitStep
 
@@ -351,7 +344,7 @@ noncomputable def directStages (k : ℕ) : VelocityField :=
     (fun k => stepDirectPart (p k) (CycleState.iterate p c seed k).coefficients c
       (CycleState.iterate p c seed k).state a j G n)
 
-theorem velocityStages_split (k : ℕ) :
+theorem velocityStages_split k :
     velocityStages p c seed a j G n k = potentialParts p c seed a j G n k +
       directStages p c seed a j G n k := by
   cases k with
@@ -360,31 +353,26 @@ theorem velocityStages_split (k : ℕ) :
       exact stepVelocity_split (p k) (CycleState.iterate p c seed k).coefficients c
         (CycleState.iterate p c seed k).state a j G n
 
-/-- The linearity of the genuine spatial derivative in the finite potential sum.
-Only local first differentiability is needed for this identity. -/
-theorem curl_uncutPrefix {U : Set SpaceTime} (hU : IsOpen U)
-    (A : ℕ → VelocityField) (hA : ∀ k, DifferentiableOn ℝ (A k) U)
-    (N : ℕ) {z : SpaceTime} (hz : z ∈ U) :
-    SpatialCurl.spatialCurl (DiagonalJetBounds.uncutPrefix A N) z =
-      ∑ k ∈ Finset.range N, SpatialCurl.spatialCurl (A k) z := by
-  exact PhysicalParticularWave.spatialCurl_finset_sum (Finset.range N) A
-    (fun k _ => (hA k).differentiableAt (hU.mem_nhds hz))
-
 /-- No prefix matching is assumed: individual curl realizations give the
 actual finite state, with its initialized index zero and literal direct means. -/
-theorem mixedVelocity_prefix {U : Set SpaceTime} (hU : IsOpen U)
-    (A : ℕ → VelocityField) (hA : ∀ k, DifferentiableOn ℝ (A k) U)
+theorem mixedVelocity_prefix {U} (hU : IsOpen U)
+    A (hA : ∀ k, DifferentiableOn ℝ (A k) U)
     (hcurl : ∀ k, EqOn (SpatialCurl.spatialCurl (A k))
-      (potentialParts p c seed a j G n k) U) (J : ℕ) :
+      (potentialParts p c seed a j G n k) U) J :
     EqOn (MixedDiagonalResidual.uncutVelocity A (directStages p c seed a j G n) J)
       (velocity a j G n c (CycleState.iterate p c seed J).state) U := by
   intro z hz
   change SpatialCurl.spatialCurl (DiagonalJetBounds.uncutPrefix A (J + 1)) z +
     (∑ k ∈ Finset.range (J + 1), directStages p c seed a j G n k z) = _
-  rw [curl_uncutPrefix hU A hA (J + 1) hz, ← Finset.sum_add_distrib]
+  rw [(fun {U : Set SpaceTime} hU
+      A (hA : ∀ k, DifferentiableOn ℝ (A k) U)
+      N {z : SpaceTime} (hz : z ∈ U) ↦ show SpatialCurl.spatialCurl (DiagonalJetBounds.uncutPrefix A N) z =
+        ∑ k ∈ Finset.range N, SpatialCurl.spatialCurl (A k) z by
+      exact PhysicalParticularWave.spatialCurl_finset_sum (Finset.range N) A
+        (fun k _ => (hA k).differentiableAt (hU.mem_nhds hz))) hU A hA (J + 1) hz, ← sum_add_distrib]
   calc
     _ = DiagonalJetBounds.uncutPrefix (velocityStages p c seed a j G n) (J + 1) z := by
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro k hk
       rw [hcurl k hz]
       exact (congrFun (velocityStages_split p c seed a j G n k) z).symm

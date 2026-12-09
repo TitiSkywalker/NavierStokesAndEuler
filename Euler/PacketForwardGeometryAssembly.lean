@@ -42,10 +42,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
 omit [CompleteSpace U] in
 theorem error_le_scaled_error : P.forwardError G.radius ≤
     16*(P.epsilon*P.horizon*(4*P.G)^2+P.forwardError G.radius) := by
-  have he := G.error_nonneg
-  have hbase : 0 ≤ P.epsilon*P.horizon*(4*P.G)^2 :=
-    mul_nonneg (mul_nonneg G.epsilon_pos.le (zero_le_one.trans G.horizon_lower)) (sq_nonneg _)
-  linarith only [he,hbase]
+  linarith only [(G.error_nonneg),(mul_nonneg (mul_nonneg G.epsilon_pos.le (zero_le_one.trans G.horizon_lower)) (sq_nonneg _) : 0 ≤ P.epsilon*P.horizon*(4*P.G)^2)]
 
 def geometryData (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ ≤ G.radius) :
     PhysicalGeometryData {x : Space // x ∈ Ω} where
@@ -96,7 +93,7 @@ def geometryData (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ �
   B_derivative := P.B_derivative
   old_ray_equation := P.ray_equation
   old_velocity_equation := P.velocity_equation
-  ray_equation := fun x t ht => ForwardGuards.sourceRay_equation x t ht
+  ray_equation := fun x t ht => sourceRay_equation x t ht
   velocity_equation := fun x t ht => G.sourceVelocity_equation x t ht
   old_ray_nonzero := P.ray_nonzero
   old_velocity_nonzero := P.velocity_nonzero
@@ -111,7 +108,7 @@ def geometryData (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ �
     module
   initial_coupling := activation_coupling_match P.B P.m P.v 0 P.epsilon
   initial_tilt := activation_tilt_match P.B P.m P.v 0 P.epsilon G.a_pos.ne'
-    (Real.sqrt_pos.mp G.sigma_pos).le
+    (Real.sqrt_pos.1 G.sigma_pos).le
   initial_shear := (activation_shear_match P.c P.m P.v 0 P.a G.a_pos G.shear_pos).2
   initial_ray_error := by
     intro x
@@ -125,21 +122,21 @@ def geometryData (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ �
     norm_num only [sub_self,zero_add,abs_zero,add_zero]
     exact G.error_nonneg.trans G.error_le_scaled_error
 
-theorem source_interval (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ ≤ G.radius) :
+theorem source_interval Ω h0 hΩ :
     (G.geometryData Ω h0 hΩ).S=Icc (G.geometryData Ω h0 hΩ).t₀
       ((G.geometryData Ω h0 hΩ).t₀+D.T) := by
   change Icc 0 D.T=Icc 0 (0+D.T)
   rw [zero_add]
 
-theorem source_horizon (Ω : Set Space) (h0 : 0 ∈ Ω) (hΩ : ∀ x ∈ Ω, ‖x‖ ≤ G.radius) :
+theorem source_horizon Ω h0 hΩ :
     (G.geometryData Ω h0 hΩ).time (G.geometryData Ω h0 hΩ).H =
       (G.geometryData Ω h0 hΩ).t₀+D.T := by
   change physicalTime 0 P.a P.epsilon (P.a*(D.T-0)/P.epsilon)=0+D.T
   rw [activation_horizon_exact 0 D.T P.a P.epsilon G.a_pos.ne' G.epsilon_pos.ne',zero_add]
 
-theorem exists_geometry_and_growth (Ω : Set Space) (h0 : 0 ∈ Ω)
-    (hΩ : ∀ x ∈ Ω, ‖x‖ ≤ G.radius) :
-    ∃ F F₁ Z Z₁ : ℝ → ℝ,
+theorem exists_geometry_and_growth Ω h0
+    hΩ :
+    ∃ F F₁ Z Z₁,
       ∃ J : PhysicalGeometryConclusion (G.geometryData Ω h0 hΩ) F F₁ Z Z₁,
         (∀ t, 0 < growthProfile D (G.geometryData Ω h0 hΩ) J t) ∧
         growthProfile D (G.geometryData Ω h0 hΩ) J ⟨0,le_rfl,D.T_pos.le⟩=1 ∧
@@ -148,12 +145,10 @@ theorem exists_geometry_and_growth (Ω : Set Space) (h0 : 0 ∈ Ω)
   obtain ⟨F,F₁,Z,Z₁,J⟩ := (G.geometryData Ω h0 hΩ).exists_geometry
   refine ⟨F,F₁,Z,Z₁,J,
     growthProfile_pos D _ J (G.source_horizon Ω h0 hΩ),growthProfile_initial D _ J,?_⟩
-  apply physicalGrowth_of_geometry D _ J (G.source_interval Ω h0 hΩ) (G.source_horizon Ω h0 hΩ)
-  · intro x t
-    change D.M.field (D.clamp (0+t)) x=D.M.field t x
+  apply physicalGrowth_of_geometry D _ J (G.source_interval Ω h0 hΩ) (G.source_horizon Ω h0 hΩ) <;> intro x t
+  · change D.M.field (D.clamp (0+t)) x=D.M.field t x
     rw [zero_add,Data.clamp_coe]
-  · intro x t
-    change D.normal.field (D.clamp (0+t)) x=D.normal.field t x
+  · change D.normal.field (D.clamp (0+t)) x=D.normal.field t x
     rw [zero_add,Data.clamp_coe]
 
 end EulerPacketSourceGeometry.ForwardGuards

@@ -6,6 +6,7 @@ public import Init.Data.Zero
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open Real
 
 @[expose] public section
 
@@ -22,20 +23,20 @@ open Set Filter MeasureTheory EulerSmoothLimit EulerLpTranslation
 open scoped Topology
 
 def gradientTensorBound (R G : ℝ) : ℝ :=
-  wordCount 3*Real.sqrt (wordCount 3*R^2*Real.exp (gradientEnergyConstant*G))
+  wordCount 3*sqrt (wordCount 3*R^2*exp (gradientEnergyConstant*G))
 
 namespace Evolution
 
 variable {T : ℝ} {hT : 0 ≤ T}
 
-theorem h3_tensorNorm_gradient_uniform (U : Evolution T hT) (R G : ℝ)
+theorem h3_tensorNorm_gradient_uniform (U : Evolution T hT) R G
     (hR : tensorNorm 3 (U.velocity ⟨0,le_rfl,hT⟩) ≤ R)
-    (hG : ∀ t, U.gradientIntegral t ≤ G) (t : Icc (0 : ℝ) T) :
+    (hG : ∀ t, U.gradientIntegral t ≤ G) t :
     tensorNorm 3 (U.velocity t) ≤ gradientTensorBound R G := by
   apply (U.h3_tensorNorm_of_gradientIntegral G hG t).trans
   apply mul_le_mul_of_nonneg_left _ (wordCount_nonneg 3)
-  apply Real.sqrt_le_sqrt
-  apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+  apply sqrt_le_sqrt
+  apply mul_le_mul_of_nonneg_right _ (exp_pos _).le
   exact (wordEnergy_le_tensorNorm _ 3).trans
     (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (tensorNorm_nonneg 3 _) hR 2) (wordCount_nonneg 3))

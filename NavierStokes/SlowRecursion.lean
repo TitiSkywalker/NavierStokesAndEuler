@@ -37,6 +37,7 @@ public import Init.SizeOf
 public import Init.Tactics
 public import Init.TacticsExtra
 public import Init.WF
+open Complex
 
 @[expose] public section
 
@@ -64,30 +65,30 @@ structure Regular (R : ℝ) (U : Set ℂ) (F : Raw) : Prop where
   even : ∀ z ∈ U, ∀ r ∈ Ioo (-R) R, F (-r, z) = F (r, z)
   real : ∀ r ∈ Ioo (-R) R, ∀ eta : ℝ, (eta : ℂ) ∈ U → (F (r, (eta : ℂ))).im = 0
 
-theorem Regular.const (R : ℝ) (U : Set ℂ) (c : ℝ) :
+theorem Regular.const R U (c : ℝ) :
     Regular R U (fun _ => (c : ℂ)) :=
   ⟨contDiffOn_const, fun _ _ => differentiableOn_const _, fun _ _ _ _ => rfl,
-    fun _ _ _ _ => Complex.ofReal_im c⟩
+    fun _ _ _ _ => ofReal_im c⟩
 
-theorem Regular.add {R : ℝ} {U : Set ℂ} {F G : Raw}
+theorem Regular.add {R} {U} {F G}
     (hF : Regular R U F) (hG : Regular R U G) : Regular R U (F + G) := by
   refine ⟨hF.smooth.add hG.smooth, fun r hr => (hF.holomorphic r hr).add (hG.holomorphic r hr), ?_, ?_⟩
   · intro z hz r hr
     change F (-r, z) + G (-r, z) = F (r, z) + G (r, z)
     rw [hF.even z hz r hr, hG.even z hz r hr]
-  · intro r hr eta heta
+  · intro r hr eta hA
     change (F (r, (eta : ℂ)) + G (r, (eta : ℂ))).im = 0
-    simp only [Complex.add_im, hF.real r hr eta heta, hG.real r hr eta heta, add_zero]
+    simp [add_im, hF.real r hr eta hA, hG.real r hr eta hA, add_zero]
 
-theorem Regular.mul {R : ℝ} {U : Set ℂ} {F G : Raw}
+theorem Regular.mul {R} {U} {F G}
     (hF : Regular R U F) (hG : Regular R U G) : Regular R U (F * G) := by
   refine ⟨hF.smooth.mul hG.smooth, fun r hr => (hF.holomorphic r hr).mul (hG.holomorphic r hr), ?_, ?_⟩
   · intro z hz r hr
     change F (-r, z) * G (-r, z) = F (r, z) * G (r, z)
     rw [hF.even z hz r hr, hG.even z hz r hr]
-  · intro r hr eta heta
+  · intro r hr eta hA
     change (F (r, (eta : ℂ)) * G (r, (eta : ℂ))).im = 0
-    simp only [Complex.mul_im, hF.real r hr eta heta, hG.real r hr eta heta,
+    simp [mul_im, hF.real r hr eta hA, hG.real r hr eta hA,
       mul_zero, zero_mul, add_zero]
 
 /-- The class is an actual real algebra of functions. -/
@@ -103,49 +104,47 @@ abbrev AxisFunction (R : ℝ) (U : Set ℂ) : Type := ↥(regularAlgebra R U)
 
 instance {R : ℝ} {U : Set ℂ} : CoeFun (AxisFunction R U) (fun _ => Raw) := ⟨fun F => F.1⟩
 
-theorem AxisFunction.smooth {R : ℝ} {U : Set ℂ} (F : AxisFunction R U) :
+theorem AxisFunction.smooth {R} {U} (F : AxisFunction R U) :
     ContDiffOn ℝ ∞ F (Ioo (-R) R ×ˢ U) := F.2.smooth
 
-theorem AxisFunction.even {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
-    {r : ℝ} (hr : r ∈ Ioo (-R) R) {z : ℂ} (hz : z ∈ U) : F (-r, z) = F (r, z) :=
+theorem AxisFunction.even {R} {U} (F : AxisFunction R U)
+    {r} (hr : r ∈ Ioo (-R) R) {z} (hz : z ∈ U) : F (-r, z) = F (r, z) :=
   F.2.even z hz r hr
 
 noncomputable def realConstant (R : ℝ) (U : Set ℂ) (c : ℝ) : AxisFunction R U :=
   algebraMap ℝ (AxisFunction R U) c
 
-@[simp] theorem realConstant_apply (R : ℝ) (U : Set ℂ) (c : ℝ) (p : ℝ × ℂ) :
+@[simp] theorem realConstant_apply R U c p :
     realConstant R U c p = (c : ℂ) := rfl
 
-@[simp] theorem add_apply {R : ℝ} {U : Set ℂ} (F G : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem add_apply {R} {U} (F G : AxisFunction R U) p :
     (F + G) p = F p + G p := rfl
-@[simp] theorem mul_apply {R : ℝ} {U : Set ℂ} (F G : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem mul_apply {R} {U} (F G : AxisFunction R U) p :
     (F * G) p = F p * G p := rfl
-@[simp] theorem sub_apply {R : ℝ} {U : Set ℂ} (F G : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem sub_apply {R} {U} (F G : AxisFunction R U) p :
     (F - G) p = F p - G p := rfl
-@[simp] theorem neg_apply {R : ℝ} {U : Set ℂ} (F : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem neg_apply {R} {U} (F : AxisFunction R U) p :
     (-F) p = -F p := rfl
-@[simp] theorem zero_apply {R : ℝ} {U : Set ℂ} (p : ℝ × ℂ) :
+@[simp] theorem zero_apply {R} {U} p :
     (0 : AxisFunction R U) p = 0 := rfl
-@[simp] theorem one_apply {R : ℝ} {U : Set ℂ} (p : ℝ × ℂ) :
+@[simp] theorem one_apply {R} {U} p :
     (1 : AxisFunction R U) p = 1 := rfl
 
 noncomputable def squaredRadius (R : ℝ) (U : Set ℂ) : AxisFunction R U :=
-  ⟨fun p : ℝ × ℂ => ((p.1 ^ 2 : ℝ) : ℂ), {
-    smooth := Complex.ofRealCLM.contDiff.comp_contDiffOn (contDiffOn_fst.pow 2)
+  ⟨fun p => ((p.1 ^ 2 : ℝ) : ℂ), {
+    smooth := ofRealCLM.contDiff.comp_contDiffOn (contDiffOn_fst.pow 2)
     holomorphic := fun r _ => differentiableOn_const ((r ^ 2 : ℝ) : ℂ)
-    even := fun _ _ _ _ => by simp only [neg_sq]
-    real := fun _ _ _ _ => Complex.ofReal_im _ }⟩
+    even := fun _ _ _ _ => by simp [neg_sq]
+    real := fun _ _ _ _ => ofReal_im _ }⟩
 
 noncomputable def parameter (R : ℝ) (U : Set ℂ) : AxisFunction R U :=
   ⟨Prod.snd, {
     smooth := contDiffOn_snd
     holomorphic := fun _ _ => differentiableOn_id
     even := fun _ _ _ _ => rfl
-    real := fun _ _ _ _ => Complex.ofReal_im _ }⟩
+    real := fun _ _ _ _ => ofReal_im _ }⟩
 
-theorem interval_mono {R S : ℝ} (hSR : S ≤ R) : Ioo (-S) S ⊆ Ioo (-R) R := by
-  intro r hr
-  exact ⟨lt_of_le_of_lt (neg_le_neg hSR) hr.1, lt_of_lt_of_le hr.2 hSR⟩
+theorem interval_mono {R S : ℝ} (hSR : S ≤ R) : Ioo (-S) S ⊆ Ioo (-R) R := by grind [Ioo_subset_Ioo]
 
 noncomputable def restrict {R S : ℝ} {U : Set ℂ} (hSR : S ≤ R)
     (F : AxisFunction R U) : AxisFunction S U :=
@@ -155,8 +154,8 @@ noncomputable def restrict {R S : ℝ} {U : Set ℂ} (hSR : S ≤ R)
     even := fun z hz r hr => F.2.even z hz r (interval_mono hSR hr)
     real := fun r hr eta heta => F.2.real r (interval_mono hSR hr) eta heta }⟩
 
-@[simp] theorem restrict_apply {R S : ℝ} {U : Set ℂ} (hSR : S ≤ R)
-    (F : AxisFunction R U) (p : ℝ × ℂ) : restrict hSR F p = F p := rfl
+@[simp] theorem restrict_apply {R S} {U} (hSR : S ≤ R)
+    (F : AxisFunction R U) p : restrict hSR F p = F p := rfl
 
 noncomputable def inverse {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
     (hF : ∀ p ∈ Ioo (-R) R ×ˢ U, F p ≠ 0) : AxisFunction R U :=
@@ -164,41 +163,35 @@ noncomputable def inverse {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
     smooth := F.2.smooth.inv hF
     holomorphic := fun r hr => (F.2.holomorphic r hr).inv (fun z hz => hF (r, z) ⟨hr, hz⟩)
     even := fun z hz r hr => congrArg Inv.inv (F.2.even z hz r hr)
-    real := fun r hr eta heta => by simp [Complex.inv_im, F.2.real r hr eta heta] }⟩
+    real := fun r hr eta heta => by simp [inv_im, F.2.real r hr eta heta] }⟩
 
-theorem im_iteratedDeriv_zero {S : Set ℝ} (hS : IsOpen S) {f : ℝ → ℂ}
+theorem im_iteratedDeriv_zero {S} (hS : IsOpen S) {f : ℝ → ℂ}
     (hf : ContDiffOn ℝ ∞ f S) (hreal : ∀ x ∈ S, (f x).im = 0)
-    {x : ℝ} (hx : x ∈ S) (n : ℕ) : (iteratedDeriv n f x).im = 0 := by
-  have hc := Complex.imCLM.iteratedFDerivWithin_comp_left (hf x hx) hS.uniqueDiffOn hx
+    {x} (hx : x ∈ S) n : (iteratedDeriv n f x).im = 0 := by
+  have hc := imCLM.iteratedFDerivWithin_comp_left (hf x hx) hS.uniqueDiffOn hx
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl n)
-  have hv := congrArg (fun L : ℝ [×n]→L[ℝ] ℝ => L (fun _ => 1)) hc.symm
+  have hv := congrArg (fun L => L (fun _ => 1)) hc.symm
   have hm : (iteratedDeriv n f x).im = iteratedDeriv n (fun t => (f t).im) x := by
-    simp only [iteratedFDerivWithin_of_isOpen n hS hx,
-      Complex.imCLM_apply, Function.comp_def] at hv
+    simp [iteratedFDerivWithin_of_isOpen n hS hx,
+      imCLM_apply, Function.comp_def] at hv
     exact hv
   have he : (fun t => (f t).im) =ᶠ[𝓝 x] (fun _ => (0 : ℝ)) := by
     filter_upwards [hS.mem_nhds hx] with t ht
     exact hreal t ht
   rw [hm, he.iteratedDeriv_eq n]
-  have hz (k : ℕ) : iteratedDeriv k (fun _ : ℝ => (0 : ℝ)) = fun _ => 0 := by
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [iteratedDeriv_succ, ih]
-      funext t
-      exact deriv_const t 0
+  have hz (k : ℕ) : iteratedDeriv k (fun _ : ℝ => (0 : ℝ)) = fun _ => 0 := by aesop
   exact congrFun (hz n) x
 
-theorem scaled_mem_open {R r t : ℝ} (hr : r ∈ Ioo (-R) R)
+theorem scaled_mem_open {R r t} (hr : r ∈ Ioo (-R) R)
     (ht : t ∈ Icc (0 : ℝ) 1) : t * r ∈ Ioo (-R) R := by
-  apply abs_lt.mp
+  apply abs_lt.1
   calc
     |t * r| = t * |r| := by rw [abs_mul, abs_of_nonneg ht.1]
     _ ≤ |r| := mul_le_of_le_one_left (abs_nonneg r) ht.2
-    _ < R := abs_lt.mpr hr
+    _ < R := abs_lt.2 hr
 
-theorem radialJet_one_real {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
-    {r : ℝ} (hr : r ∈ Ioo (-R) R) {eta : ℝ} (heta : (eta : ℂ) ∈ U) :
+theorem radialJet_one_real {R} {U} (F : AxisFunction R U)
+    {r} (hr : r ∈ Ioo (-R) R) {eta : ℝ} (heta : (eta : ℂ) ∈ U) :
     (BoundaryAxisJets.radialJet F 1 r (eta : ℂ)).im = 0 := by
   let f : ℝ → ℂ := fun s => F (s, (eta : ℂ))
   have hf : ContDiffOn ℝ ∞ f (Ioo (-R) R) :=
@@ -210,14 +203,14 @@ theorem radialJet_one_real {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
     rw [uIcc_of_le zero_le_one]
     exact hd.continuousOn.comp (continuous_id.mul continuous_const).continuousOn
       (fun t ht => scaled_mem_open hr ht)
-  change Complex.imCLM ((1 / 2 : ℝ) • ∫ t in (0 : ℝ)..1, iteratedDeriv 2 f (t * r)) = 0
-  rw [map_smul, ← Complex.imCLM.intervalIntegral_comp_comm hi]
-  have hz : (∫ t in (0 : ℝ)..1, Complex.imCLM (iteratedDeriv 2 f (t * r))) = 0 := by
+  change imCLM ((1 / 2 : ℝ) • ∫ t in (0 : ℝ)..1, iteratedDeriv 2 f (t * r)) = 0
+  rw [map_smul, ← imCLM.intervalIntegral_comp_comm hi]
+  have hz : (∫ t in (0 : ℝ)..1, imCLM (iteratedDeriv 2 f (t * r))) = 0 := by
     calc
       _ = ∫ _t in (0 : ℝ)..1, (0 : ℝ) := by
         apply intervalIntegral.integral_congr
         intro t ht
-        have ht' : t ∈ Icc (0 : ℝ) 1 := by simpa only [uIcc_of_le zero_le_one] using ht
+        have ht' : t ∈ Icc (0 : ℝ) 1 := by simpa [uIcc_of_le zero_le_one] using ht
         exact im_iteratedDeriv_zero isOpen_Ioo hf
           (fun s hs => F.2.real s hs eta heta) (scaled_mem_open hr ht') 2
       _ = 0 := by simp
@@ -232,14 +225,14 @@ noncomputable def radialDerivative {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : Is
     even := fun z hz _ hr => BoundaryAxisJets.radialJet_even_full hR (F.2.even z hz) 1 hr
     real := fun _ hr _ heta => radialJet_one_real F hr heta }⟩
 
-theorem parameterDerivative_real {R : ℝ} {U : Set ℂ} (hU : IsOpen U)
-    (F : AxisFunction R U) {r : ℝ} (hr : r ∈ Ioo (-R) R)
+theorem parameterDerivative_real {R} {U} (hU : IsOpen U)
+    (F : AxisFunction R U) {r} (hr : r ∈ Ioo (-R) R)
     {eta : ℝ} (heta : (eta : ℂ) ∈ U) :
     (BoundaryAxisJets.complexPartial F (r, (eta : ℂ))).im = 0 := by
   have hd := ((F.2.holomorphic r hr).differentiableAt (hU.mem_nhds heta)).hasDerivAt.comp_ofReal
-  have hi := (Complex.imCLM.hasFDerivAt.comp_hasDerivAt eta hd).deriv
-  have he : (fun t : ℝ => (F (r, (t : ℂ))).im) =ᶠ[𝓝 eta] fun _ => (0 : ℝ) := by
-    filter_upwards [Complex.continuous_ofReal.continuousAt.preimage_mem_nhds (hU.mem_nhds heta)]
+  have hi := (imCLM.hasFDerivAt.comp_hasDerivAt eta hd).deriv
+  have he : (fun t => (F (r, (t : ℂ))).im) =ᶠ[𝓝 eta] fun _ => (0 : ℝ) := by
+    filter_upwards [continuous_ofReal.continuousAt.preimage_mem_nhds (hU.mem_nhds heta)]
       with t ht
     exact F.2.real r hr t ht
   change deriv (fun t : ℝ => (F (r, (t : ℂ))).im) eta = _ at hi
@@ -253,15 +246,15 @@ noncomputable def parameterDerivative {R : ℝ} {U : Set ℂ} (hU : IsOpen U)
     holomorphic := fun r hr => (F.2.holomorphic r hr).deriv hU
     even := by
       intro z hz r hr
-      apply Filter.EventuallyEq.deriv_eq
+      apply EventuallyEq.deriv_eq
       filter_upwards [hU.mem_nhds hz] with w hw
       exact F.2.even w hw r hr
     real := fun _ hr _ heta => parameterDerivative_real hU F hr heta }⟩
 
-theorem hasDerivAt_conjugate {f : ℂ → ℂ} {d z : ℂ}
+theorem hasDerivAt_conjugate {f} {d z}
     (hf : HasDerivAt f d (starRingEnd ℂ z)) :
     HasDerivAt (fun w => starRingEnd ℂ (f (starRingEnd ℂ w))) (starRingEnd ℂ d) z := by
-  let J := Complex.conjCLE.toContinuousLinearMap
+  let J := conjCLE.toContinuousLinearMap
   have hh := J.hasFDerivAt.comp z ((hf.hasFDerivAt.restrictScalars ℝ).comp z J.hasFDerivAt)
   change HasFDerivAt _ ((1 : ℂ →L[ℂ] ℂ).smulRight (starRingEnd ℂ d)) z
   apply hasFDerivAt_of_restrictScalars ℝ hh
@@ -272,7 +265,7 @@ theorem hasDerivAt_conjugate {f : ℂ → ℂ} {d z : ℂ}
 noncomputable def realSymmetrization (F : Raw) (p : ℝ × ℂ) : ℂ :=
   (F p + starRingEnd ℂ (F (p.1, starRingEnd ℂ p.2))) / 2
 
-theorem realSymmetrization_real (F : Raw) (r eta : ℝ) :
+theorem realSymmetrization_real F (r eta : ℝ) :
     realSymmetrization F (r, (eta : ℂ)) = ((F (r, (eta : ℂ))).re : ℂ) := by
   apply Complex.ext <;> simp [realSymmetrization]
 
@@ -285,9 +278,9 @@ noncomputable def symmetrize {R : ℝ} {U : Set ℂ} (hU : IsOpen U)
     smooth := by
       apply ContDiffOn.div_const
       apply hs.add
-      apply Complex.conjCLE.toContinuousLinearMap.contDiff.comp_contDiffOn
+      apply conjCLE.toContinuousLinearMap.contDiff.comp_contDiffOn
       apply hs.comp
-        (contDiff_fst.prodMk (Complex.conjCLE.toContinuousLinearMap.contDiff.comp contDiff_snd)).contDiffOn
+        (contDiff_fst.prodMk (conjCLE.toContinuousLinearMap.contDiff.comp contDiff_snd)).contDiffOn
       exact fun p hp => ⟨hp.1, hconj p.2 hp.2⟩
     holomorphic := by
       intro r hr
@@ -311,21 +304,21 @@ noncomputable def profile {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
 noncomputable def complexProfile {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
     (p : ℝ × ℂ) : ℂ := F (Real.sqrt p.1, p.2)
 
-theorem sqrt_mem {R X : ℝ} (hR : 0 < R) (hX : X ∈ Ico (0 : ℝ) (R ^ 2)) :
+theorem sqrt_mem {R X} (hR : 0 < R) (hX : X ∈ Ico (0 : ℝ) (R ^ 2)) :
     Real.sqrt X ∈ Ioo (-R) R := by
   constructor
   · linarith [Real.sqrt_nonneg X]
   · nlinarith [Real.sq_sqrt hX.1, Real.sqrt_nonneg X, hX.2]
 
-theorem complexProfile_real {R : ℝ} (hR : 0 < R) {U : Set ℂ} (F : AxisFunction R U)
+theorem complexProfile_real {R} (hR : 0 < R) {U} (F : AxisFunction R U)
     {X eta : ℝ} (hX : X ∈ Ico (0 : ℝ) (R ^ 2)) (heta : (eta : ℂ) ∈ U) :
     complexProfile F (X, (eta : ℂ)) = (profile F (X, eta) : ℂ) := by
   apply Complex.ext
   · rfl
   · exact F.2.real _ (sqrt_mem hR hX) eta heta
 
-theorem complexProfile_square {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
-    {r : ℝ} (hr : r ∈ Ioo (-R) R) {z : ℂ} (hz : z ∈ U) :
+theorem complexProfile_square {R} {U} (F : AxisFunction R U)
+    {r} (hr : r ∈ Ioo (-R) R) {z} (hz : z ∈ U) :
     complexProfile F (r ^ 2, z) = F (r, z) := by
   change F (Real.sqrt (r ^ 2), z) = _
   rw [Real.sqrt_sq_eq_abs]
@@ -333,31 +326,26 @@ theorem complexProfile_square {R : ℝ} {U : Set ℂ} (F : AxisFunction R U)
   · rw [abs_of_nonneg hs]
   · rw [abs_of_neg hs, F.2.even z hz r hr]
 
-theorem profile_smooth {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem profile_smooth {R} (hR : 0 < R) {U} (hU : IsOpen U)
     (F : AxisFunction R U) :
     ContDiffOn ℝ ∞ (profile F)
       (Ico (0 : ℝ) (R ^ 2) ×ˢ PositiveAxisExistence.realParameterDomain U) := by
   let G : ℝ × ℝ → ℝ := fun p => (F (p.2, (p.1 : ℂ))).re
-  have hg : ContDiffOn ℝ ∞ G
-      (PositiveAxisExistence.realParameterDomain U ×ˢ Ioo (-R) R) :=
-    Complex.reCLM.contDiff.comp_contDiffOn (F.2.smooth.comp
-      (contDiff_snd.prodMk (Complex.ofRealCLM.contDiff.comp contDiff_fst)).contDiffOn
-      (fun p hp => ⟨hp.2, hp.1⟩))
   have he : ∀ eta ∈ PositiveAxisExistence.realParameterDomain U,
       ∀ r ∈ Ioo (-R) R, G (eta, -r) = G (eta, r) := by
-    intro eta heta r hr
-    exact congrArg Complex.re (F.2.even _ heta r hr)
+    intro eta hA r hr
+    exact congrArg re (F.2.even _ hA r hr)
   exact (ParametricEvenDescent.contDiffOn_descend_local
-    (PositiveAxisExistence.realParameterDomain_isOpen hU) hR hg he).comp
+    (PositiveAxisExistence.realParameterDomain_isOpen hU) hR (reCLM.contDiff.comp_contDiffOn (F.2.smooth.comp (contDiff_snd.prodMk (ofRealCLM.contDiff.comp contDiff_fst)).contDiffOn (fun p hp => ⟨hp.2, hp.1⟩)) : ContDiffOn ℝ ∞ G (PositiveAxisExistence.realParameterDomain U ×ˢ Ioo (-R) R)) he).comp
       (contDiff_snd.prodMk contDiff_fst).contDiffOn (fun p hp => ⟨hp.2, hp.1⟩)
 
-theorem profile_contDiffAt {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem profile_contDiffAt {R} (hR : 0 < R) {U} (hU : IsOpen U)
     (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) : ContDiffAt ℝ ∞ (profile F) (X, eta) :=
   ((profile_smooth hR hU F).mono (Set.prod_mono Ioo_subset_Ico_self (Subset.refl _))).contDiffAt
     ((isOpen_Ioo.prod (PositiveAxisExistence.realParameterDomain_isOpen hU)).mem_nhds ⟨hX, heta⟩)
 
-theorem radialDerivative_value {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem radialDerivative_value {R} hR {U} hU
     (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     complexProfile (radialDerivative hR hU F) (X, (eta : ℂ)) =
@@ -370,10 +358,10 @@ theorem radialDerivative_value {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen
       (fun Y => (profile F (Y, eta) : ℂ)) := by
     filter_upwards [isOpen_Ioo.mem_nhds hX] with Y hY
     exact complexProfile_real hR F ⟨hY.1.le, hY.2⟩ heta
-  simp only [iteratedDeriv_one, he.deriv_eq, hd.ofReal_comp.deriv] at hb
+  simp [iteratedDeriv_one, he.deriv_eq, hd.ofReal_comp.deriv] at hb
   exact hb
 
-theorem parameterDerivative_value {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem parameterDerivative_value {R} (hR : 0 < R) {U} hU
     (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     complexProfile (parameterDerivative hU F) (X, (eta : ℂ)) =
@@ -386,14 +374,14 @@ theorem parameterDerivative_value {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsO
   · exact hdC.real_of_complex.deriv.symm.trans hdR.deriv
   · exact parameterDerivative_real hU F hr heta
 
-theorem profile_radialDerivative {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem profile_radialDerivative {R} hR {U} hU
     (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     profile (radialDerivative hR hU F) (X, eta) =
       SimilarityProfile.partialX (profile F) (X, eta) :=
-  congrArg Complex.re (radialDerivative_value hR hU F hX heta)
+  congrArg re (radialDerivative_value hR hU F hX heta)
 
-theorem profile_radialDerivative_germ {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem profile_radialDerivative_germ {R} hR {U} hU
     (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     profile (radialDerivative hR hU F) =ᶠ[𝓝 (X, eta)] SimilarityProfile.partialX (profile F) := by
@@ -408,13 +396,13 @@ structure Domain (R : ℝ) (U : Set ℂ) (h : ℝ) : Prop where
   conjugate : ∀ z ∈ U, starRingEnd ℂ z ∈ U
   denominator : ∀ z ∈ U, PositiveAxisSystem.ell (h : ℂ) z ≠ 0
 
-theorem Domain.restrict {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
+theorem Domain.restrict {R S} {U} {h} (c : Domain R U h)
     (hS : 0 < S) : Domain S U h := ⟨hS, c.open_set, c.conjugate, c.denominator⟩
 
 noncomputable def denominatorFunction (R : ℝ) (U : Set ℂ) (h : ℝ) : AxisFunction R U :=
   1 - realConstant R U (2 * h) * parameter R U ^ 2
 
-theorem denominatorFunction_apply (R : ℝ) (U : Set ℂ) (h : ℝ) (p : ℝ × ℂ) :
+theorem denominatorFunction_apply R U h p :
     denominatorFunction R U h p = PositiveAxisSystem.ell (h : ℂ) p.2 := by
   simp [denominatorFunction, parameter, PositiveAxisSystem.ell]
 
@@ -437,88 +425,88 @@ noncomputable def axialOperator {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R 
     realConstant R U 2 * parameter R U * squaredRadius R U *
       radialDerivative c.positive c.open_set F) * inverseDenominator c
 
-@[simp] theorem complexProfile_add {R : ℝ} {U : Set ℂ} (F G : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_add {R} {U} (F G : AxisFunction R U) p :
     complexProfile (F + G) p = complexProfile F p + complexProfile G p := rfl
-@[simp] theorem complexProfile_sub {R : ℝ} {U : Set ℂ} (F G : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_sub {R} {U} (F G : AxisFunction R U) p :
     complexProfile (F - G) p = complexProfile F p - complexProfile G p := rfl
-@[simp] theorem complexProfile_mul {R : ℝ} {U : Set ℂ} (F G : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_mul {R} {U} (F G : AxisFunction R U) p :
     complexProfile (F * G) p = complexProfile F p * complexProfile G p := rfl
-@[simp] theorem complexProfile_neg {R : ℝ} {U : Set ℂ} (F : AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_neg {R} {U} (F : AxisFunction R U) p :
     complexProfile (-F) p = -complexProfile F p := rfl
-@[simp] theorem complexProfile_pow {R : ℝ} {U : Set ℂ} (F : AxisFunction R U) (k : ℕ) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_pow {R} {U} (F : AxisFunction R U) (k : ℕ) p :
     complexProfile (F ^ k) p = complexProfile F p ^ k := rfl
-@[simp] theorem complexProfile_zero {R : ℝ} {U : Set ℂ} (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_zero {R} {U} p :
     complexProfile (0 : AxisFunction R U) p = 0 := rfl
-@[simp] theorem complexProfile_one {R : ℝ} {U : Set ℂ} (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_one {R} {U} p :
     complexProfile (1 : AxisFunction R U) p = 1 := rfl
-@[simp] theorem complexProfile_realConstant (R : ℝ) (U : Set ℂ) (b : ℝ) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_realConstant R U b p :
     complexProfile (realConstant R U b) p = (b : ℂ) := rfl
-@[simp] theorem complexProfile_parameter (R : ℝ) (U : Set ℂ) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_parameter R U p :
     complexProfile (parameter R U) p = p.2 := rfl
-@[simp] theorem complexProfile_squaredRadius (R : ℝ) (U : Set ℂ) {X : ℝ} (hX : 0 ≤ X) (z : ℂ) :
+@[simp] theorem complexProfile_squaredRadius R U {X} (hX : 0 ≤ X) z :
     complexProfile (squaredRadius R U) (X, z) = (X : ℂ) := by
   change ((Real.sqrt X ^ 2 : ℝ) : ℂ) = _
   rw [Real.sq_sqrt hX]
-@[simp] theorem complexProfile_inverseDenominator {R : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain R U h) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_inverseDenominator {R} {U} {h}
+    (c : Domain R U h) p :
     complexProfile (inverseDenominator c) p = (PositiveAxisSystem.ell (h : ℂ) p.2)⁻¹ := by
   change (denominatorFunction R U h (Real.sqrt p.1, p.2))⁻¹ = _
   rw [denominatorFunction_apply]
 
-theorem timeOperator_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (b : ℝ) (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
+theorem timeOperator_value {R} {U} {h} (c : Domain R U h)
+    b F {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     complexProfile (timeOperator c b F) (X, (eta : ℂ)) =
       (SimilarityProfile.T h b (profile F) (X, eta) : ℂ) := by
-  simp only [timeOperator, complexProfile_mul, complexProfile_add, complexProfile_neg,
+  simp [timeOperator, complexProfile_mul, complexProfile_add, complexProfile_neg,
     complexProfile_realConstant, complexProfile_parameter, complexProfile_squaredRadius R U hX.1.le,
     complexProfile_inverseDenominator, complexProfile_real c.positive F ⟨hX.1.le, hX.2⟩ heta,
     radialDerivative_value c.positive c.open_set F hX heta,
     parameterDerivative_value c.positive c.open_set F hX heta,
     SimilarityProfile.T, CoordinateAlgebra.timeCoeff, CoordinateAlgebra.L,
-    PositiveAxisSystem.ell, Complex.ofReal_add, Complex.ofReal_sub,
-    Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_one, div_eq_mul_inv]
+    PositiveAxisSystem.ell, ofReal_add, ofReal_sub,
+    ofReal_mul, ofReal_neg, ofReal_one, div_eq_mul_inv]
   norm_num [CoordinateAlgebra.D]
 
-theorem axialOperator_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (b : ℝ) (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
+theorem axialOperator_value {R} {U} {h} (c : Domain R U h)
+    b F {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     complexProfile (axialOperator c b F) (X, (eta : ℂ)) =
       (SimilarityProfile.Z h b (profile F) (X, eta) : ℂ) := by
-  simp only [axialOperator, complexProfile_mul, complexProfile_sub, complexProfile_add,
+  simp [axialOperator, complexProfile_mul, complexProfile_sub, complexProfile_add,
     complexProfile_pow, complexProfile_one, complexProfile_realConstant, complexProfile_parameter,
     complexProfile_squaredRadius R U hX.1.le, complexProfile_inverseDenominator,
     complexProfile_real c.positive F ⟨hX.1.le, hX.2⟩ heta,
     radialDerivative_value c.positive c.open_set F hX heta,
     parameterDerivative_value c.positive c.open_set F hX heta,
     SimilarityProfile.Z, CoordinateAlgebra.axialCoeff, CoordinateAlgebra.L,
-    PositiveAxisSystem.ell, Complex.ofReal_add, Complex.ofReal_sub,
-    Complex.ofReal_mul, Complex.ofReal_ofNat, div_eq_mul_inv]
+    PositiveAxisSystem.ell, ofReal_add, ofReal_sub,
+    ofReal_mul, ofReal_ofNat, div_eq_mul_inv]
   simp [CoordinateAlgebra.d]
 
-theorem axialOperator_germ {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (b : ℝ) (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
+theorem axialOperator_germ {R} {U} {h} (c : Domain R U h)
+    b F {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     profile (axialOperator c b F) =ᶠ[𝓝 (X, eta)] SimilarityProfile.Z h b (profile F) := by
   filter_upwards [(isOpen_Ioo.prod (PositiveAxisExistence.realParameterDomain_isOpen c.open_set)).mem_nhds
     (show (X, eta) ∈ Ioo (0 : ℝ) (R ^ 2) ×ˢ PositiveAxisExistence.realParameterDomain U from ⟨hX, heta⟩)] with p hp
-  exact congrArg Complex.re (axialOperator_value c b F hp.1 hp.2)
+  exact congrArg re (axialOperator_value c b F hp.1 hp.2)
 
-theorem axialOperator_twice_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (b₁ b₂ : ℝ) (F : AxisFunction R U) {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
+theorem axialOperator_twice_value {R} {U} {h} (c : Domain R U h)
+    b₁ b₂ F {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heta : (eta : ℂ) ∈ U) :
     complexProfile (axialOperator c b₂ (axialOperator c b₁ F)) (X, (eta : ℂ)) =
       (SimilarityProfile.Z h b₂ (SimilarityProfile.Z h b₁ (profile F)) (X, eta) : ℂ) := by
   rw [axialOperator_value c b₂ _ hX heta,
     AxisSourceRegularity.Z_congr_germ h b₂ (axialOperator_germ c b₁ F hX heta)]
 
-@[simp] theorem complexProfile_sum {ι : Type*} {R : ℝ} {U : Set ℂ}
-    (s : Finset ι) (F : ι → AxisFunction R U) (p : ℝ × ℂ) :
+@[simp] theorem complexProfile_sum {ι} {R} {U}
+    s (F : ι → AxisFunction R U) p :
     complexProfile (∑ i ∈ s, F i) p = ∑ i ∈ s, complexProfile (F i) p := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
-  | @insert a s ha ih => simp only [Finset.sum_insert ha, complexProfile_add, ih]
+  | @insert a s ha ih => simp [Finset.sum_insert ha, complexProfile_add, ih]
 
 noncomputable def priorDiffusion {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     (b : ℝ) (F : ℕ → AxisFunction R U) (n : ℕ) : AxisFunction R U :=
@@ -526,15 +514,14 @@ noncomputable def priorDiffusion {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R
     axialOperator c (b + PositiveAxisSystem.slowPower h (n - 1) - PositiveAxisSystem.dScale h)
       (axialOperator c (b + PositiveAxisSystem.slowPower h (n - 1)) (F (n - 1)))
 
-theorem priorDiffusion_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (b : ℝ) (F : ℕ → AxisFunction R U) (n : ℕ) {X eta : ℝ}
+theorem priorDiffusion_value {R} {U} {h} (c : Domain R U h)
+    b F n {X eta : ℝ}
     (hX : X ∈ Ioo (0 : ℝ) (R ^ 2)) (heta : (eta : ℂ) ∈ U) :
     complexProfile (priorDiffusion c b F n) (X, (eta : ℂ)) =
       (PositiveAxisSystem.precedingDiffusion h b (fun j => profile (F j)) n (X, eta) : ℂ) := by
   by_cases hn : n = 0
-  · simp [priorDiffusion, PositiveAxisSystem.precedingDiffusion, hn]
-  · simp only [priorDiffusion, PositiveAxisSystem.precedingDiffusion, ite_eq_right hn]
-    exact axialOperator_twice_value c _ _ _ hX heta
+  · aesop
+  · simp_all [priorDiffusion, PositiveAxisSystem.precedingDiffusion, ite_eq_right hn, ite_eq_right, axialOperator_twice_value]
 
 noncomputable def shiftedBetaDiffusion {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     (F : ℕ → AxisFunction R U) : ℕ → AxisFunction R U
@@ -542,8 +529,8 @@ noncomputable def shiftedBetaDiffusion {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Do
   | k + 1 => axialOperator c (AxisSourceRegularity.slowOrder h k - 1 - SimilarityProfile.D h)
       (axialOperator c (AxisSourceRegularity.slowOrder h k - 1) (F k))
 
-theorem shiftedBetaDiffusion_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (F : ℕ → AxisFunction R U) (k : ℕ) {X eta : ℝ}
+theorem shiftedBetaDiffusion_value {R} {U} {h} (c : Domain R U h)
+    F k {X eta : ℝ}
     (hX : X ∈ Ioo (0 : ℝ) (R ^ 2)) (heta : (eta : ℂ) ∈ U) :
     complexProfile (shiftedBetaDiffusion c F k) (X, (eta : ℂ)) =
       (AxisSourceRegularity.shiftedAxialFactor h (fun j => profile (F j)) k (X, eta) : ℂ) := by
@@ -563,24 +550,22 @@ noncomputable def radialSource {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U
         radialDerivative c.positive c.open_set (radialDerivative c.positive c.open_set (beta k))) -
     shiftedBetaDiffusion c beta k
 
-theorem radialSource_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (u beta : ℕ → AxisFunction R U) (k : ℕ) {X eta : ℝ}
+theorem radialSource_value {R} {U} {h} (c : Domain R U h)
+    u beta k {X eta : ℝ}
     (hX : X ∈ Ioo (0 : ℝ) (R ^ 2)) (heta : (eta : ℂ) ∈ U) :
     complexProfile (radialSource c u beta k) (X, (eta : ℂ)) =
       (AxisSourceRegularity.omegaDivX h (fun j => profile (u j)) (fun j => profile (beta j))
         k (X, eta) : ℂ) := by
-  simp only [radialSource, AxisSourceRegularity.omegaDivX, complexProfile_sub, complexProfile_add,
+  simp [radialSource, AxisSourceRegularity.omegaDivX, complexProfile_sub, complexProfile_add,
     complexProfile_mul, complexProfile_realConstant, complexProfile_sum,
     complexProfile_squaredRadius R U hX.1.le, timeOperator_value c _ _ hX heta,
     axialOperator_value c _ _ hX heta, shiftedBetaDiffusion_value c _ _ hX heta,
     radialDerivative_value c.positive c.open_set _ hX heta,
-    Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_sum,
-    Complex.ofReal_div, Complex.ofReal_one]
-  simp only [complexProfile_real c.positive _ ⟨hX.1.le, hX.2⟩ heta]
+    ofReal_add, ofReal_sub, ofReal_mul, ofReal_sum,
+    ofReal_div, ofReal_one]
+  simp [complexProfile_real c.positive _ ⟨hX.1.le, hX.2⟩ heta]
   congr 3
-  · apply Finset.sum_congr rfl
-    intro ij _
-    ring
+  · grind [Finset.sum_congr]
   · unfold SimilarityProfile.partialX
     rw [(profile_radialDerivative_germ c.positive c.open_set (beta k) hX heta).fderiv_eq]
     rfl
@@ -590,8 +575,8 @@ noncomputable def previousRadialSource {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Do
   | 0 => 0
   | k + 1 => radialSource c u beta k
 
-theorem previousRadialSource_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (u beta : ℕ → AxisFunction R U) (n : ℕ) {X eta : ℝ}
+theorem previousRadialSource_value {R} {U} {h} (c : Domain R U h)
+    u beta n {X eta : ℝ}
     (hX : X ∈ Ioo (0 : ℝ) (R ^ 2)) (heta : (eta : ℂ) ∈ U) :
     complexProfile (previousRadialSource c u beta n) (X, (eta : ℂ)) =
       (AxisSourceRegularity.previousOmegaDivX h (fun j => profile (u j))
@@ -633,32 +618,31 @@ noncomputable def sourceData {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h
     (phi u beta : ℕ → AxisFunction R U) (n : ℕ) : PositiveAxisSystem.CoefficientData :=
   fun i => complexProfile (sourceFunctions c phi u beta n i)
 
-theorem sourceData_regular {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (phi u beta : ℕ → AxisFunction R U) (n : ℕ) :
+theorem sourceData_regular {R} {U} {h} (c : Domain R U h)
+    phi u beta n :
     PositiveAxisExistence.LowerInputRegularity R U (h : ℂ) (sourceData c phi u beta n) := by
   refine ⟨?_, ?_, c.denominator⟩
   · intro i
     have hs := (sourceFunctions c phi u beta n i).2.smooth
-    have hs' : ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => sourceData c phi u beta n i (p.1 ^ 2, p.2))
+    have hs' : ContDiffOn ℝ ∞ (fun p => sourceData c phi u beta n i (p.1 ^ 2, p.2))
         (Ioo (-R) R ×ˢ U) := hs.congr (fun p hp => complexProfile_square _ hp.1 hp.2)
-    simpa only [VolterraRegularity.radialDomain, Real.ball_eq_Ioo, sub_self, zero_sub, zero_add] using hs'
+    simpa [VolterraRegularity.radialDomain, Real.ball_eq_Ioo, sub_self, zero_sub, zero_add] using hs'
   · intro r hr i
     have hr' : r ∈ Ioo (-R) R := by simpa [VolterraRegularity.radialDomain, Real.ball_eq_Ioo] using hr
     exact ((sourceFunctions c phi u beta n i).2.holomorphic r hr').congr
       (fun z hz => complexProfile_square _ hr' hz)
 
-theorem sourceData_real {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (phi u beta : ℕ → AxisFunction R U) (n : ℕ) :
+theorem sourceData_real {R} {U} {h} (c : Domain R U h)
+    phi u beta n :
     PositiveAxisExistence.RealCompatible R U (sourceData c phi u beta n)
       (PositiveAxisExistence.lowerHistoryData h n (fun j => profile (phi j)) (fun j => profile (u j))
         (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
           (fun j => profile (u j)) (fun j => profile (beta j)) n)) := by
-  intro X hX eta heta i
-  have hv (F : AxisFunction R U) := complexProfile_real c.positive F ⟨hX.1.le, hX.2⟩ heta
-  have hd (F : AxisFunction R U) := radialDerivative_value c.positive c.open_set F hX heta
-  have he (F : AxisFunction R U) := parameterDerivative_value c.positive c.open_set F hX heta
-  fin_cases i <;>
-    simp only [sourceData, PositiveAxisExistence.lowerHistoryData]
+  intro X hX eta hA i
+  have hv (F : AxisFunction R U) := complexProfile_real c.positive F ⟨hX.1.le, hX.2⟩ hA
+  have hd (F : AxisFunction R U) := radialDerivative_value c.positive c.open_set F hX hA
+  have he (F : AxisFunction R U) := parameterDerivative_value c.positive c.open_set F hX hA
+  fin_cases i <;> simp [sourceData, PositiveAxisExistence.lowerHistoryData]
   · exact hv _
   · exact hd _
   · exact he _
@@ -667,38 +651,38 @@ theorem sourceData_real {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
   · exact he _
   · exact hv _
   · change complexProfile (angularSource c phi u beta n) (X, (eta : ℂ)) =
-      ((PositiveAxisSystem.actualLowerSource h n (fun j => profile (phi j)) (fun j => profile (u j))
-        (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
-          (fun j => profile (u j)) (fun j => profile (beta j)) n) (X, eta)).angular : ℂ)
-    simp only [angularSource, PositiveAxisSystem.actualLowerSource, PositiveAxisSystem.lowerSource,
+            ((PositiveAxisSystem.actualLowerSource h n (fun j => profile (phi j)) (fun j => profile (u j))
+              (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
+                (fun j => profile (u j)) (fun j => profile (beta j)) n) (X, eta)).angular : ℂ)
+    simp [angularSource, PositiveAxisSystem.actualLowerSource, PositiveAxisSystem.lowerSource,
       PositiveAxisSystem.lowerConvolution, PositiveAxisSystem.angularConvection,
       complexProfile_sub, complexProfile_sum, complexProfile_add, complexProfile_mul,
       complexProfile_squaredRadius R U hX.1.le, hd,
-      axialOperator_value c _ _ hX heta, priorDiffusion_value c _ _ _ hX heta,
-      Complex.ofReal_sub, Complex.ofReal_sum, Complex.ofReal_add, Complex.ofReal_mul, PositiveAxisSystem.actualJet]
-    simp only [hv]
+      axialOperator_value c _ _ hX hA, priorDiffusion_value c _ _ _ hX hA,
+      ofReal_sub, ofReal_sum, ofReal_add, ofReal_mul, PositiveAxisSystem.actualJet]
+    simp [hv]
     rfl
   · change complexProfile (axialSource c u beta n) (X, (eta : ℂ)) =
-      ((PositiveAxisSystem.actualLowerSource h n (fun j => profile (phi j)) (fun j => profile (u j))
-        (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
-          (fun j => profile (u j)) (fun j => profile (beta j)) n) (X, eta)).axial : ℂ)
-    simp only [axialSource, PositiveAxisSystem.actualLowerSource, PositiveAxisSystem.lowerSource,
+            ((PositiveAxisSystem.actualLowerSource h n (fun j => profile (phi j)) (fun j => profile (u j))
+              (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
+                (fun j => profile (u j)) (fun j => profile (beta j)) n) (X, eta)).axial : ℂ)
+    simp [axialSource, PositiveAxisSystem.actualLowerSource, PositiveAxisSystem.lowerSource,
       PositiveAxisSystem.lowerConvolution, PositiveAxisSystem.axialConvection,
       complexProfile_sub, complexProfile_sum, complexProfile_add, complexProfile_mul,
       complexProfile_squaredRadius R U hX.1.le, hd,
-      axialOperator_value c _ _ hX heta, priorDiffusion_value c _ _ _ hX heta,
-      Complex.ofReal_sub, Complex.ofReal_sum, Complex.ofReal_add, Complex.ofReal_mul, PositiveAxisSystem.actualJet]
-    simp only [hv]
+      axialOperator_value c _ _ hX hA, priorDiffusion_value c _ _ _ hX hA,
+      ofReal_sub, ofReal_sum, ofReal_add, ofReal_mul, PositiveAxisSystem.actualJet]
+    simp [hv]
     rfl
   · change complexProfile (pressureProduct phi n) (X, (eta : ℂ)) =
-      ((PositiveAxisSystem.actualLowerSource h n (fun j => profile (phi j)) (fun j => profile (u j))
-        (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
-          (fun j => profile (u j)) (fun j => profile (beta j)) n) (X, eta)).pressureProduct : ℂ)
-    simp only [pressureProduct, PositiveAxisSystem.actualLowerSource, PositiveAxisSystem.lowerSource,
+            ((PositiveAxisSystem.actualLowerSource h n (fun j => profile (phi j)) (fun j => profile (u j))
+              (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
+                (fun j => profile (u j)) (fun j => profile (beta j)) n) (X, eta)).pressureProduct : ℂ)
+    simp [pressureProduct, PositiveAxisSystem.actualLowerSource, PositiveAxisSystem.lowerSource,
       PositiveAxisSystem.lowerConvolution, complexProfile_sum, complexProfile_mul,
-      Complex.ofReal_sum, Complex.ofReal_mul, PositiveAxisSystem.actualJet]
-    simp only [hv]
-  · exact previousRadialSource_value c u beta n hX heta
+      ofReal_sum, ofReal_mul, PositiveAxisSystem.actualJet]
+    simp [hv]
+  · exact previousRadialSource_value c u beta n hX hA
 
 noncomputable def betaOperator {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     (n : ℕ) (u k : AxisFunction R U) : AxisFunction R U :=
@@ -709,19 +693,19 @@ noncomputable def betaOperator {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U
     (1 - parameter R U ^ 2) * (parameterDerivative c.open_set u + parameterDerivative c.open_set k)) *
     inverseDenominator c
 
-theorem betaOperator_value {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (n : ℕ) (u k : AxisFunction R U) {X eta : ℝ}
+theorem betaOperator_value {R} {U} {h} (c : Domain R U h)
+    n u k {X eta : ℝ}
     (hX : X ∈ Ioo (0 : ℝ) (R ^ 2)) (heta : (eta : ℂ) ∈ U) :
     complexProfile (betaOperator c n u k) (X, (eta : ℂ)) =
       (PositiveAxisExistence.newBeta h n (profile u) (profile k) (X, eta) : ℂ) := by
-  simp only [betaOperator, complexProfile_mul, complexProfile_sub, complexProfile_add,
+  simp [betaOperator, complexProfile_mul, complexProfile_sub, complexProfile_add,
     complexProfile_pow, complexProfile_one, complexProfile_realConstant, complexProfile_parameter,
     complexProfile_inverseDenominator, parameterDerivative_value c.positive c.open_set _ hX heta,
     PositiveAxisExistence.newBeta, PositiveAxisSystem.betaValue, PositiveAxisSystem.actualJet,
     PositiveAxisSystem.ell, PositiveAxisSystem.edge,
-    Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_add,
-    Complex.ofReal_pow, Complex.ofReal_one, Complex.ofReal_ofNat]
-  simp only [complexProfile_real c.positive _ ⟨hX.1.le, hX.2⟩ heta]
+    ofReal_div, ofReal_mul, ofReal_sub, ofReal_add,
+    ofReal_pow, ofReal_one, ofReal_ofNat]
+  simp [complexProfile_real c.positive _ ⟨hX.1.le, hX.2⟩ heta]
   rw [div_eq_mul_inv]
 
 abbrev Coefficient (R : ℝ) (U : Set ℂ) := Fin 5 → AxisFunction R U
@@ -730,21 +714,21 @@ noncomputable def stepRaw {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     (hS : 0 < S) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U) : VolterraAnalyticBounds.Field :=
   PositiveAxisExistence.positiveSolution hS.le (h : ℂ)
     ((PositiveAxisSystem.slowPower h n : ℝ) : ℂ) (C : ℂ)
-    (sourceData c (fun j => F j 0) (fun j => F j 1) (fun j => F j 4) n)
+    (sourceData c (F · 0) (F · 1) (F · 4) n)
 
 noncomputable def stepComponent {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
     (i : Fin 6) (hi : i.val < 4) : AxisFunction S U := by
   let W := stepRaw c hS C n F
-  have hdata := sourceData_regular c (fun j => F j 0) (fun j => F j 1) (fun j => F j 4) n
-  have hs : ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => W p.1 p.2 i) (Ioo (-S) S ×ˢ U) := by
-    simpa only [W, stepRaw, VolterraRegularity.radialDomain, Real.ball_eq_Ioo,
+  have hdata := sourceData_regular c (F · 0) (F · 1) (F · 4) n
+  have hs : ContDiffOn ℝ ∞ (fun p => W p.1 p.2 i) (Ioo (-S) S ×ˢ U) := by
+    simpa [W, stepRaw, VolterraRegularity.radialDomain, Real.ball_eq_Ioo,
       zero_sub, zero_add] using
-      (contDiffOn_pi.mp (PositiveAxisExistence.positiveSolution_jointly_smooth hS.le hSR c.open_set
+      (contDiffOn_pi.1 (PositiveAxisExistence.positiveSolution_jointly_smooth hS.le hSR c.open_set
         ((PositiveAxisSystem.slowPower h n : ℝ) : ℂ) (C : ℂ) hdata) i)
   have hw := PositiveAxisExistence.positiveSolution_spec hS.le hSR c.open_set
     ((PositiveAxisSystem.slowPower h n : ℝ) : ℂ) (C : ℂ) hdata
-  have hh : ∀ r ∈ Ioo (-S) S, DifferentiableOn ℂ (fun z => W r z i) U :=
+  have hh : ∀ r ∈ Ioo (-S) S, DifferentiableOn ℂ (W r · i) U :=
     fun r hr => hw.parameter_holomorphic r ⟨hr.1.le, hr.2.le⟩ i
   have he : ∀ z ∈ U, ∀ r ∈ Ioo (-S) S, W (-r) z i = W r z i := by
     intro z hz r hr
@@ -753,9 +737,9 @@ noncomputable def stepComponent {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain 
         ((PositiveAxisSystem.slowPower h n : ℝ) : ℂ) (C : ℂ) hdata hr hz) hi hz r hr
   exact symmetrize c.open_set c.conjugate (fun p => W p.1 p.2 i) hs hh he
 
-theorem stepComponent_profile {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
-    (i : Fin 6) (hi : i.val < 4) :
+theorem stepComponent_profile {R S} {U} {h} (c : Domain R U h)
+    hS (hSR : S < R) C n F
+    i hi :
     profile (stepComponent c hS hSR C n F i hi) = PositiveAxisExistence.xProfile (stepRaw c hS C n F) i := by
   funext p
   change (realSymmetrization (fun q => stepRaw c hS C n F q.1 q.2 i)
@@ -763,13 +747,13 @@ theorem stepComponent_profile {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R 
   rw [realSymmetrization_real]
   rfl
 
-theorem stepComponent_axis_zero {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
-    (i : Fin 6) (hi : i.val < 4) {z : ℂ} (hz : z ∈ U) :
+theorem stepComponent_axis_zero {R S} {U} {h} (c : Domain R U h)
+    hS (hSR : S < R) C n F
+    i hi {z} (hz : z ∈ U) :
     stepComponent c hS hSR C n F i hi (0, z) = 0 := by
   have hw := PositiveAxisExistence.positiveSolution_spec hS.le hSR c.open_set
     ((PositiveAxisSystem.slowPower h n : ℝ) : ℂ) (C : ℂ)
-    (sourceData_regular c (fun j => F j 0) (fun j => F j 1) (fun j => F j 4) n)
+    (sourceData_regular c (F · 0) (F · 1) (F · 4) n)
   change (stepRaw c hS C n F 0 z i + starRingEnd ℂ (stepRaw c hS C n F 0 (starRingEnd ℂ z) i)) / 2 = 0
   have hz₁ : stepRaw c hS C n F 0 z i = 0 := congrFun (hw.axis_zero z hz) i
   have hz₂ : stepRaw c hS C n F 0 (starRingEnd ℂ z) i = 0 :=
@@ -786,32 +770,32 @@ noncomputable def step {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
   let p := stepComponent c hS hSR C n F 3 (by decide)
   ![a, u, k, p, betaOperator (c.restrict hS) n u k]
 
-theorem step_profile {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
+theorem step_profile {R S} {U} {h} (c : Domain R U h)
+    hS (hSR : S < R) C n F
     (i : Fin 4) :
     profile (step c hS hSR C n F ⟨i.val, by omega⟩) =
       PositiveAxisExistence.xProfile (stepRaw c hS C n F) ⟨i.val, by omega⟩ := by
   fin_cases i <;> exact stepComponent_profile c hS hSR C n F _ (by decide)
 
-theorem sourceData_real_smaller {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S ≤ R) (phi u beta : ℕ → AxisFunction R U) (n : ℕ) :
+theorem sourceData_real_smaller {R S} {U} {h} (c : Domain R U h)
+    (hS : 0 < S) (hSR : S ≤ R) phi u beta n :
     PositiveAxisExistence.RealCompatible S U (sourceData c phi u beta n)
       (PositiveAxisExistence.lowerHistoryData h n (fun j => profile (phi j)) (fun j => profile (u j))
         (fun j => profile (beta j)) (AxisSourceRegularity.previousOmegaDivX h
           (fun j => profile (u j)) (fun j => profile (beta j)) n)) := by
-  intro X hX eta heta i
-  apply sourceData_real c phi u beta n X _ eta heta i
+  intro X hX eta hA i
+  apply sourceData_real c phi u beta n X _ eta hA i
   exact ⟨hX.1, lt_of_lt_of_le hX.2 (sq_le_sq₀ hS.le c.positive.le |>.2 hSR)⟩
 
-theorem step_beta {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
+theorem step_beta {R S} {U} {h} (c : Domain R U h)
+    hS (hSR : S < R) C n F
     {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (S ^ 2)) (heta : (eta : ℂ) ∈ U) :
     profile (step c hS hSR C n F 4) (X, eta) = PositiveAxisExistence.newBeta h n
       (profile (step c hS hSR C n F 1)) (profile (step c hS hSR C n F 2)) (X, eta) :=
-  congrArg Complex.re (betaOperator_value (c.restrict hS) n _ _ hX heta)
+  congrArg re (betaOperator_value (c.restrict hS) n _ _ hX heta)
 
-theorem step_expanded {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
+theorem step_expanded {R S} {U} {h} (c : Domain R U h)
+    hS (hSR : S < R) C n F
     {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (S ^ 2)) (heta : (eta : ℂ) ∈ U) :
     PositiveAxisSystem.ExpandedEquations h (PositiveAxisSystem.slowPower h n) C eta X
       (PositiveAxisSystem.baseAtOrderZero
@@ -827,12 +811,12 @@ theorem step_expanded {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
       (PositiveAxisSystem.actualJet (profile (step c hS hSR C n F 3)) (X, eta)) := by
   let r := Real.sqrt X
   have hr : r ∈ Ioo (-S) S := sqrt_mem hS ⟨hX.1.le, hX.2⟩
-  have hr0 : r ≠ 0 := (Real.sqrt_pos.mpr hX.1).ne'
+  have hr0 : r ≠ 0 := (Real.sqrt_pos.2 hX.1).ne'
   have hrX : r ^ 2 = X := Real.sq_sqrt hX.1.le
-  have hd := sourceData_regular c (fun j => F j 0) (fun j => F j 1) (fun j => F j 4) n
-  have hreal := sourceData_real_smaller c hS hSR.le (fun j => F j 0) (fun j => F j 1) (fun j => F j 4) n
+  have hd := sourceData_regular c (F · 0) (F · 1) (F · 4) n
+  have hB := sourceData_real_smaller c hS hSR.le (F · 0) (F · 1) (F · 4) n
   have he := PositiveAxisExistence.positiveSolution_profiles_system hS hSR c.open_set
-    h (PositiveAxisSystem.slowPower h n) C hd hreal hr hr0 heta
+    h (PositiveAxisSystem.slowPower h n) C hd hB hr hr0 heta
   have h0 : profile (step c hS hSR C n F 0) = PositiveAxisExistence.xProfile (stepRaw c hS C n F) 0 :=
     step_profile c hS hSR C n F 0
   have h1 : profile (step c hS hSR C n F 1) = PositiveAxisExistence.xProfile (stepRaw c hS C n F) 1 :=
@@ -841,9 +825,7 @@ theorem step_expanded {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
     step_profile c hS hSR C n F 2
   have h3 : profile (step c hS hSR C n F 3) = PositiveAxisExistence.xProfile (stepRaw c hS C n F) 3 :=
     step_profile c hS hSR C n F 3
-  have hsm (i : Fin 5) : ContDiffAt ℝ ∞ (profile (step c hS hSR C n F i)) (r ^ 2, eta) := by
-    rw [hrX]
-    exact profile_contDiffAt hS c.open_set _ hX heta
+  have hsm (i : Fin 5) : ContDiffAt ℝ ∞ (profile (step c hS hSR C n F i)) (r ^ 2, eta) := by grind [profile_contDiffAt, c.open_set]
   let G := PositiveAxisExistence.lowerHistoryData h n (fun j => profile (F j 0))
     (fun j => profile (F j 1)) (fun j => profile (F j 4))
     (AxisSourceRegularity.previousOmegaDivX h (fun j => profile (F j 1)) (fun j => profile (F j 4)) n)
@@ -853,17 +835,17 @@ theorem step_expanded {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
       (profile (step c hS hSR C n F 2)) (profile (step c hS hSR C n F 3)) := by
     rw [h0, h1, h2, h3]
     exact he
-  have hout := (PositiveAxisSystem.profileSystem_iff_expanded hr0 _ _
+  have hA := (PositiveAxisSystem.profileSystem_iff_expanded hr0 _ _
     ((hsm 0).of_le (ENat.natCast_le_of_coe_top_le_withTop le_rfl 2))
     ((hsm 1).of_le (ENat.natCast_le_of_coe_top_le_withTop le_rfl 2))
-    ((hsm 2).differentiableAt (by simp)) ((hsm 3).differentiableAt (by simp))).mp he'
-  simp only [hrX] at hout ⊢
-  exact hout
+    ((hsm 2).differentiableAt (by simp)) ((hsm 3).differentiableAt (by simp))).1 he'
+  simp [hrX] at hA ⊢
+  exact hA
 
-theorem betaOperator_axis_zero {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (n : ℕ) (u k : AxisFunction R U)
+theorem betaOperator_axis_zero {R} {U} {h} (c : Domain R U h)
+    n u k
     (hu : ∀ z ∈ U, u (0, z) = 0) (hk : ∀ z ∈ U, k (0, z) = 0)
-    {z : ℂ} (hz : z ∈ U) : betaOperator c n u k (0, z) = 0 := by
+    {z} (hz : z ∈ U) : betaOperator c n u k (0, z) = 0 := by
   have hd (F : AxisFunction R U) (hF : ∀ z ∈ U, F (0, z) = 0) :
       parameterDerivative c.open_set F (0, z) = 0 := by
     have he : (fun w => F (0, w)) =ᶠ[𝓝 z] (fun _ => (0 : ℂ)) := by
@@ -875,9 +857,9 @@ theorem betaOperator_axis_zero {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U
   rw [hu z hz, hk z hz, hd u hu, hd k hk]
   ring
 
-theorem step_axis_zero {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
-    (hS : 0 < S) (hSR : S < R) (C : ℝ) (n : ℕ) (F : ℕ → Coefficient R U)
-    (i : Fin 5) {z : ℂ} (hz : z ∈ U) : step c hS hSR C n F i (0, z) = 0 := by
+theorem step_axis_zero {R S} {U} {h} (c : Domain R U h)
+    hS (hSR : S < R) C n F
+    i {z} (hz : z ∈ U) : step c hS hSR C n F i (0, z) = 0 := by
   fin_cases i
   · exact stepComponent_axis_zero c hS hSR C n F 0 (by decide) hz
   · exact stepComponent_axis_zero c hS hSR C n F 1 (by decide) hz
@@ -891,31 +873,31 @@ theorem step_axis_zero {R S : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
 noncomputable def radius (core buffer : ℝ) (n : ℕ) : ℝ :=
   core + buffer / ((n : ℝ) + 1)
 
-theorem core_lt_radius {core buffer : ℝ} (hbuffer : 0 < buffer) (n : ℕ) :
+theorem core_lt_radius {core buffer} (hbuffer : 0 < buffer) n :
     core < radius core buffer n := by
   unfold radius
   have hd : 0 < buffer / ((n : ℝ) + 1) := div_pos hbuffer (by positivity)
   linarith
 
-theorem radius_pos {core buffer : ℝ} (hcore : 0 < core) (hbuffer : 0 < buffer) (n : ℕ) :
+theorem radius_pos {core buffer} (hcore : 0 < core) (hbuffer : 0 < buffer) n :
     0 < radius core buffer n := lt_trans hcore (core_lt_radius hbuffer n)
 
-theorem radius_antitone {core buffer : ℝ} (hbuffer : 0 ≤ buffer) : Antitone (radius core buffer) := by
+theorem radius_antitone {core buffer} (hbuffer : 0 ≤ buffer) : Antitone (radius core buffer) := by
   intro m n hmn
   unfold radius
   apply add_le_add_right
   apply div_le_div_of_nonneg_left hbuffer (by positivity)
   exact_mod_cast Nat.add_le_add_right hmn 1
 
-theorem radius_succ_lt {core buffer : ℝ} (hbuffer : 0 < buffer) (n : ℕ) :
+theorem radius_succ_lt {core buffer} (hbuffer : 0 < buffer) n :
     radius core buffer (n + 1) < radius core buffer n := by
   unfold radius
   apply add_lt_add_right
   apply div_lt_div_of_pos_left hbuffer (by positivity)
   norm_num
 
-theorem radiusDomain {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer) (n : ℕ) :
+theorem radiusDomain {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer) n :
     Domain (radius core buffer n) U h := c.restrict (radius_pos hcore hbuffer n)
 
 /-- Only coefficients with index below `n` are accessed. The zero branch
@@ -927,11 +909,11 @@ noncomputable def lowerHistory {core buffer : ℝ} {U : Set ℂ} (hbuffer : 0 < 
     fun i => restrict (radius_antitone hbuffer.le (by omega : j ≤ n - 1)) (previous j hj i)
   else 0
 
-theorem lowerHistory_apply {core buffer : ℝ} {U : Set ℂ} (hbuffer : 0 < buffer) (n : ℕ)
+theorem lowerHistory_apply {core buffer} {U} hbuffer n
     (previous : (j : ℕ) → j < n → Coefficient (radius core buffer j) U)
-    {j : ℕ} (hj : j < n) (i : Fin 5) (p : ℝ × ℂ) :
+    {j} hj i p :
     lowerHistory hbuffer n previous j i p = previous j hj i p := by
-  simp only [lowerHistory, dite_eq_left hj, restrict_apply]
+  simp [lowerHistory, dite_eq_left hj, restrict_apply]
 
 noncomputable def recursionStep {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
     (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
@@ -950,17 +932,17 @@ noncomputable def hierarchy {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
     Coefficient (radius core buffer n) U :=
   Nat.lt_wfRel.wf.fix (recursionStep c hcore hbuffer C base) n
 
-theorem hierarchy_zero {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) :
+theorem hierarchy_zero {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base :
     hierarchy c hcore hbuffer C base 0 = base := by
   unfold hierarchy
   rw [WellFounded.fix_eq]
   rfl
 
-theorem hierarchy_succ {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) (n : ℕ) :
+theorem hierarchy_succ {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base n :
     hierarchy c hcore hbuffer C base (n + 1) =
       step (radiusDomain c hcore hbuffer n)
         (radius_pos hcore hbuffer (n + 1)) (radius_succ_lt hbuffer n) C (n + 1)
@@ -976,27 +958,27 @@ noncomputable def sequence {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
     (C : ℝ) (base : Coefficient (radius core buffer 0) U) (n : ℕ) : Coefficient core U :=
   fun i => restrict (core_lt_radius hbuffer n).le (hierarchy c hcore hbuffer C base n i)
 
-theorem sequence_profile {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) (n : ℕ) (i : Fin 5) :
+theorem sequence_profile {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base n i :
     profile (sequence c hcore hbuffer C base n i) = profile (hierarchy c hcore hbuffer C base n i) := rfl
 
-theorem sequence_zero {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) (i : Fin 5) :
+theorem sequence_zero {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base i :
     profile (sequence c hcore hbuffer C base 0 i) = profile (base i) := by
   rw [sequence_profile, hierarchy_zero]
 
-theorem lowerHistory_profile {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) {n j : ℕ} (hj : j < n) (i : Fin 5) :
+theorem lowerHistory_profile {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base {n j} (hj : j < n) i :
     profile (lowerHistory hbuffer n (fun j _ => hierarchy c hcore hbuffer C base j) j i) =
       profile (sequence c hcore hbuffer C base j i) := by
   funext p
-  exact congrArg Complex.re (lowerHistory_apply hbuffer n _ hj i (Real.sqrt p.1, (p.2 : ℂ)))
+  exact congrArg re (lowerHistory_apply hbuffer n _ hj i (Real.sqrt p.1, (p.2 : ℂ)))
 
-theorem previousOmega_congr (h : ℝ) {n : ℕ}
-    {u beta u' beta' : ℕ → SimilarityProfile.InnerProfile}
+theorem previousOmega_congr h {n}
+    {u beta u' beta'}
     (hu : ∀ j, j < n → u j = u' j) (hb : ∀ j, j < n → beta j = beta' j) :
     AxisSourceRegularity.previousOmegaDivX h u beta n =
       AxisSourceRegularity.previousOmegaDivX h u' beta' n := by
@@ -1012,46 +994,46 @@ theorem previousOmega_congr (h : ℝ) {n : ℕ}
           u' ij.1 w * SimilarityProfile.Z h (AxisSourceRegularity.slowOrder h ij.2 - 1) (beta' ij.2) w) := by
       apply Finset.sum_congr rfl
       intro ij hij
-      have hij' := Finset.mem_antidiagonal.mp hij
+      have hA := Finset.mem_antidiagonal.1 hij
       rw [hb ij.1 (by omega), hb ij.2 (by omega), hu ij.1 (by omega)]
     have hp : AxisSourceRegularity.shiftedAxialFactor h beta k =
         AxisSourceRegularity.shiftedAxialFactor h beta' k := by
       cases k with
       | zero => rfl
-      | succ k => simp only [AxisSourceRegularity.shiftedAxialFactor, hb k (by omega)]
-    simp only [AxisSourceRegularity.previousOmegaDivX, AxisSourceRegularity.omegaDivX,
+      | succ k => simp [AxisSourceRegularity.shiftedAxialFactor, hb k (by omega)]
+    simp [AxisSourceRegularity.previousOmegaDivX, AxisSourceRegularity.omegaDivX,
       hb k (Nat.lt_succ_self k), hs, hp]
 
-theorem sequence_succ_profile {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) (n : ℕ) (i : Fin 5) :
+theorem sequence_succ_profile {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base n i :
     profile (sequence c hcore hbuffer C base (n + 1) i) =
       profile (step (radiusDomain c hcore hbuffer n)
         (radius_pos hcore hbuffer (n + 1)) (radius_succ_lt hbuffer n) C (n + 1)
         (lowerHistory hbuffer (n + 1) (fun j _ => hierarchy c hcore hbuffer C base j)) i) := by
   rw [sequence_profile, hierarchy_succ]
 
-theorem core_square_lt {core buffer X : ℝ} (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (hX : X < core ^ 2) (n : ℕ) : X < radius core buffer n ^ 2 := by
+theorem core_square_lt {core buffer X} (hcore : 0 < core) (hbuffer : 0 < buffer)
+    (hX : X < core ^ 2) n : X < radius core buffer n ^ 2 := by
   have hr := core_lt_radius (core := core) hbuffer n
   nlinarith
 
-theorem sequence_beta {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) {n : ℕ} (hn : 0 < n)
+theorem sequence_beta {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base {n} (hn : 0 < n)
     {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (core ^ 2)) (heta : (eta : ℂ) ∈ U) :
     profile (sequence c hcore hbuffer C base n 4) (X, eta) =
       PositiveAxisExistence.newBeta h n (profile (sequence c hcore hbuffer C base n 1))
         (profile (sequence c hcore hbuffer C base n 2)) (X, eta) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
-  simp only [sequence_succ_profile]
+  simp [sequence_succ_profile]
   exact step_beta (radiusDomain c hcore hbuffer m) (radius_pos hcore hbuffer (m + 1))
     (radius_succ_lt hbuffer m) C (m + 1) _
     ⟨hX.1, core_square_lt hcore hbuffer hX.2 (m + 1)⟩ heta
 
-theorem sequence_expanded {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) {n : ℕ} (hn : 0 < n)
+theorem sequence_expanded {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base {n} (hn : 0 < n)
     {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (core ^ 2)) (heta : (eta : ℂ) ∈ U) :
     let A := sequence c hcore hbuffer C base
     PositiveAxisSystem.ExpandedEquations h (PositiveAxisSystem.slowPower h n) C eta X
@@ -1083,18 +1065,18 @@ theorem sequence_expanded {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
       (fun j => PositiveAxisSystem.actualJet (profile (A j 0)) (X, eta))
       (fun j => PositiveAxisSystem.actualJet (profile (A j 1)) (X, eta))
       (fun j => profile (A j 4) (X, eta)) := by
-    simp only [PositiveAxisSystem.baseAtOrderZero, hH 0 (Nat.zero_lt_succ m)]
-  have hout := step_expanded (radiusDomain c hcore hbuffer m)
+    simp [PositiveAxisSystem.baseAtOrderZero, hH 0 (Nat.zero_lt_succ m)]
+  have hA := step_expanded (radiusDomain c hcore hbuffer m)
     (radius_pos hcore hbuffer (m + 1)) (radius_succ_lt hbuffer m) C (m + 1) H
     ⟨hX.1, core_square_lt hcore hbuffer hX.2 (m + 1)⟩ heta
-  rw [hO, hS, hB] at hout
-  simpa only [A, H, ← sequence_succ_profile] using hout
+  rw [hO, hS, hB] at hA
+  simpa [A, H, ← sequence_succ_profile] using hA
 
 /-- Every positive slow coefficient solves the actual finite convolution
 equations, with the lower radial residual computed from the same hierarchy. -/
-theorem sequence_positive_order {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) {n : ℕ} (hn : 0 < n)
+theorem sequence_positive_order {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base {n} (hn : 0 < n)
     {X eta : ℝ} (hX : X ∈ Ioo (0 : ℝ) (core ^ 2)) (heta : (eta : ℂ) ∈ U) :
     let A := sequence c hcore hbuffer C base
     PositiveAxisSystem.PositiveOrderEquations h C eta X n
@@ -1107,27 +1089,25 @@ theorem sequence_positive_order {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
       (PositiveAxisSystem.precedingDiffusion h (PositiveAxisSystem.axialPower h) (fun j => profile (A j 1)) n (X, eta))
       (AxisSourceRegularity.previousOmegaDivX h (fun j => profile (A j 1)) (fun j => profile (A j 4)) n (X, eta)) := by
   apply (PositiveAxisSystem.expanded_iff_positiveOrder h C eta X hn _ _ _ _ _ _ _ _
-    (sequence_beta c hcore hbuffer C base hn hX heta)).mp
+    (sequence_beta c hcore hbuffer C base hn hX heta)).1
   exact sequence_expanded c hcore hbuffer C base hn hX heta
 
-theorem sequence_axis_zero {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) {n : ℕ} (hn : 0 < n)
-    (i : Fin 5) {z : ℂ} (hz : z ∈ U) : sequence c hcore hbuffer C base n i (0, z) = 0 := by
+theorem sequence_axis_zero {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base {n} (hn : 0 < n)
+    i {z} (hz : z ∈ U) : sequence c hcore hbuffer C base n i (0, z) = 0 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
   change hierarchy c hcore hbuffer C base (m + 1) i (0, z) = 0
   rw [hierarchy_succ]
   exact step_axis_zero _ _ _ _ _ _ _ hz
 
-theorem domain_real_denominator {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
+theorem domain_real_denominator {R} {U} {h} (c : Domain R U h)
     {eta : ℝ} (heta : (eta : ℂ) ∈ U) : SimilarityProfile.L h eta ≠ 0 := by
-  have he : ((SimilarityProfile.L h eta : ℝ) : ℂ) = PositiveAxisSystem.ell (h : ℂ) (eta : ℂ) := by
-    simp [SimilarityProfile.L, CoordinateAlgebra.L, PositiveAxisSystem.ell]
   intro hh
   apply c.denominator (eta : ℂ) heta
-  rw [← he, hh, Complex.ofReal_zero]
+  rw [← (by simp [SimilarityProfile.L, CoordinateAlgebra.L, PositiveAxisSystem.ell] : ((SimilarityProfile.L h eta : ℝ) : ℂ) = PositiveAxisSystem.ell (h : ℂ) (eta : ℂ)), hh, ofReal_zero]
 
-theorem average_from_equation {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
+theorem average_from_equation {R} (hR : 0 < R) {U} (hU : IsOpen U)
     (u k : AxisFunction R U) {eta X : ℝ} (heta : (eta : ℂ) ∈ U)
     (hX : X ∈ Ioo (0 : ℝ) (R ^ 2))
     (heq : ∀ Y ∈ Ioo (0 : ℝ) (R ^ 2),
@@ -1152,19 +1132,19 @@ theorem average_from_equation {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen 
       have hh := heq Y ⟨hY.1, lt_trans hY.2 hX.2⟩
       simp only [id_eq]
       linarith) hi
-  have hmean : X * ProfileHistories.average (profile u) (X, eta) =
+  have hA : X * ProfileHistories.average (profile u) (X, eta) =
       ∫ Y in (0 : ℝ)..X, profile u (Y, eta) := by
     change X • (∫ t in (0 : ℝ)..1, profile u (t * X, eta)) = _
     rw [intervalIntegral.smul_integral_comp_mul_right (f := fun Y => profile u (Y, eta)), zero_mul, one_mul]
-  rw [he] at hmean
-  simp only [id_eq, zero_mul, sub_zero] at hmean
-  exact (mul_left_cancel₀ hX.1.ne' hmean)
+  rw [he] at hA
+  simp only [id_eq, zero_mul, sub_zero] at hA
+  exact (mul_left_cancel₀ hX.1.ne' hA)
 
 /-- The stored average defect is the literal integral average, including
 the axis. No free integration constant survives the regular zero trace. -/
-theorem sequence_average {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
-    (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
-    (C : ℝ) (base : Coefficient (radius core buffer 0) U) {n : ℕ} (hn : 0 < n)
+theorem sequence_average {core buffer} {U} {h}
+    (c : Domain (radius core buffer 0) U h) hcore hbuffer
+    C base {n} (hn : 0 < n)
     {X eta : ℝ} (hX : X ∈ Ico (0 : ℝ) (core ^ 2)) (heta : (eta : ℂ) ∈ U) :
     let A := sequence c hcore hbuffer C base
     ProfileHistories.average (profile (A n 1)) (X, eta) =
@@ -1204,7 +1184,7 @@ structure LocalHierarchy (R : ℝ) (U : Set ℂ) (h C : ℝ)
     (base : Fin 5 → SimilarityProfile.InnerProfile) where
   coefficients : ℕ → Coefficient R U
   starts : ∀ i, profile (coefficients 0 i) = base i
-  zero_axis : ∀ n, 0 < n → ∀ i : Fin 5, ∀ z ∈ U, coefficients n i (0, z) = 0
+  zero_axis : ∀ n, 0 < n → ∀ i, ∀ z ∈ U, coefficients n i (0, z) = 0
   beta : ∀ n, 0 < n → ∀ X ∈ Ioo (0 : ℝ) (R ^ 2), ∀ eta : ℝ, (eta : ℂ) ∈ U →
     profile (coefficients n 4) (X, eta) = PositiveAxisExistence.newBeta h n
       (profile (coefficients n 1)) (profile (coefficients n 2)) (X, eta)
@@ -1227,9 +1207,9 @@ noncomputable def buildLocalHierarchy {core buffer : ℝ} {U : Set ℂ} {h : ℝ
   equations := fun _ hn _ hX _ heta => sequence_positive_order c hcore hbuffer C base hn hX heta
   average := fun _ hn _ hX _ heta => sequence_average c hcore hbuffer C base hn hX heta
 
-theorem LocalHierarchy.profiles_smooth {R : ℝ} {U : Set ℂ} {h C : ℝ}
-    {base : Fin 5 → SimilarityProfile.InnerProfile} (A : LocalHierarchy R U h C base)
-    (hR : 0 < R) (hU : IsOpen U) (n : ℕ) (i : Fin 5) :
+theorem LocalHierarchy.profiles_smooth {R} {U} {h C}
+    {base} (A : LocalHierarchy R U h C base)
+    (hR : 0 < R) (hU : IsOpen U) n i :
     ContDiffOn ℝ ∞ (profile (A.coefficients n i))
       (Ico (0 : ℝ) (R ^ 2) ×ˢ PositiveAxisExistence.realParameterDomain U) :=
   profile_smooth hR hU _

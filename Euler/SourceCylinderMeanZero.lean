@@ -35,15 +35,15 @@ variable (P : ℝ) [Fact (0 < P)]
   (f : C(Icc (0 : ℝ) T,Supported P E S hS)) (a₀ : Supported P U S hS)
 
 theorem projectedForcing_average_zero
-    (hf : ∀ t, average P (f t : CylinderL2 P E) = 0) (t : Icc (0 : ℝ) T) :
+    (hf : ∀ t, average P (f t : CylinderL2 P E) = 0) t :
     average P (projectedForcing P S hS Q c hc hQ f t : CylinderL2 P U) = 0 := by
   change average P (fullOperatorMap P (sourceForcing Q c hc hQ t) (f t : CylinderL2 P E)) = 0
-  rw [average_fullOperator, hf t, map_zero]
+  simp only [average_fullOperator, hf t, map_zero]
 
 /-- The real Gram-projected Duhamel coordinate solution has zero angular mean. -/
 theorem coordinates_average_zero
     (hf : ∀ t, average P (f t : CylinderL2 P E) = 0)
-    (ha₀ : average P (a₀ : CylinderL2 P U) = 0) (t : Icc (0 : ℝ) T) :
+    (ha₀ : average P (a₀ : CylinderL2 P U) = 0) t :
     average P (coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) = 0 :=
   solution_full_average_zero P S hS T hT (sourceGenerator Q Q₁ c hc hQ)
     (evolution P T hT Q Q₁ c hc hQ S hS)
@@ -53,11 +53,10 @@ theorem coordinates_average_zero
 /-- Physical reconstruction by the true frame preserves the same zero mode. -/
 theorem velocity_average_zero
     (hf : ∀ t, average P (f t : CylinderL2 P E) = 0)
-    (ha₀ : average P (a₀ : CylinderL2 P U) = 0) (t : Icc (0 : ℝ) T) :
+    (ha₀ : average P (a₀ : CylinderL2 P U) = 0) t :
     average P (velocity P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P E) = 0 := by
   change average P (fullOperatorMap P (Q.field t)
     (coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U)) = 0
-  rw [average_fullOperator, coordinates_average_zero P S hS T hT Q Q₁ c hc hQ f a₀ hf ha₀ t,
-    map_zero]
+  simp only [average_fullOperator, coordinates_average_zero P S hS T hT Q Q₁ c hc hQ f a₀ hf ha₀ t, map_zero]
 
 end EulerSourceCylinderEquation

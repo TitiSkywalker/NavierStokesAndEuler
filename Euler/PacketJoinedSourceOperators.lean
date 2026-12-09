@@ -9,6 +9,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -22,9 +23,9 @@ open Set EulerSmoothLimit EulerPacketProfileRecursion
 
 variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-  (D : EulerTransversePacketProvider.Data U)
+  (D : Data U)
   (τ : ℝ) (hτ : 0 < τ) (hτT : τ < D.T)
-  (B : EulerTransversePacketProvider.HistoryData (D.initial τ hτ hτT.le))
+  (B : HistoryData (D.initial τ hτ hτT.le))
 
 def joinedSourceOperators : Operators where
   interval := Icc (0 : ℝ) M.T
@@ -40,8 +41,8 @@ def joinedSourceCoefficientData (hT : M.T = D.T) :
     CoefficientData P M.T (joinedSourceOperators P M D τ hτ hτT B) where
   period_eq := rfl
   interval_eq := rfl
-  inverse := (sourceCoefficientData P M D (EulerTransversePacketProvider.InitialData.zero P D) hT).inverse
-  strain := (sourceCoefficientData P M D (EulerTransversePacketProvider.InitialData.zero P D) hT).strain
-  normal := (sourceCoefficientData P M D (EulerTransversePacketProvider.InitialData.zero P D) hT).normal
+  inverse := (sourceCoefficientData P M D (InitialData.zero P D) hT).inverse
+  strain := (sourceCoefficientData P M D (InitialData.zero P D) hT).strain
+  normal := (sourceCoefficientData P M D (InitialData.zero P D) hT).normal
 
 end EulerPacketCylinderField

@@ -95,6 +95,7 @@ public import Mathlib.Tactic.NormNum.Ineq
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Topology.Metrizable.Uniformity
 public import Mathlib.Topology.Order.MonotoneContinuity
+open Real
 
 @[expose] public section
 
@@ -131,27 +132,17 @@ def loopC (v t : ℝ) : ℝ := v * t / (1 + t ^ 2)
 theorem one_add_sq_pos (t : ℝ) : 0 < 1 + t ^ 2 := by
   linarith [sq_nonneg t]
 
-theorem loopA_pos (v t : ℝ) (hv : 0 < v) : 0 < loopA v t := div_pos hv (one_add_sq_pos t)
+theorem loopA_pos v t (hv : 0 < v) : 0 < loopA v t := div_pos hv (one_add_sq_pos t)
 
-theorem phaseDensity_pos (a v t : ℝ) (ha : 0 < a) (hv : 0 < v) :
+theorem phaseDensity_pos a v t (ha : 0 < a) (hv : 0 < v) :
     0 < phaseDensity a v t := div_pos (mul_pos ha (one_add_sq_pos t)) hv
 
-theorem loop_speed (v t : ℝ) : loopA v t * (1 + t ^ 2) = v := by
+theorem loop_speed v t : loopA v t * (1 + t ^ 2) = v := by
   unfold loopA
   exact div_mul_cancel₀ v (ne_of_gt (one_add_sq_pos t))
 
-theorem loop_slope (v t : ℝ) (hv : v ≠ 0) : loopC v t / loopA v t = t := by
+theorem loop_slope v t (hv : v ≠ 0) : loopC v t / loopA v t = t := by
   unfold loopC loopA
-  field_simp
-
-theorem density_times_loopA (a v t : ℝ) (hv : v ≠ 0) :
-    phaseDensity a v t * loopA v t = a := by
-  unfold phaseDensity loopA
-  field_simp
-
-theorem density_times_loopC (a v t : ℝ) (hv : v ≠ 0) :
-    phaseDensity a v t * loopC v t = a * t := by
-  unfold phaseDensity loopC
   field_simp
 
 /-- A two-point probability law. This is a concrete finite object, without
@@ -197,100 +188,54 @@ open scoped Interval ContDiff
 /-- Angular average over one full turn. -/
 def angularMean (f : ℝ → ℝ) : ℝ := (∫ θ in (0 : ℝ)..(2 * Real.pi), f θ) / (2 * Real.pi)
 
-theorem period_pos : (0 : ℝ) < 2 * Real.pi := mul_pos (by norm_num) Real.pi_pos
+theorem period_ne_zero : (2 : ℝ) * Real.pi ≠ 0 := ne_of_gt two_pi_pos
 
-theorem period_ne_zero : (2 : ℝ) * Real.pi ≠ 0 := ne_of_gt period_pos
+theorem angularMean_const c : angularMean (fun _ => c) = c := by simp [angularMean, intervalIntegral.integral_const, sub_zero, smul_eq_mul, period_ne_zero]
 
-theorem angularMean_const (c : ℝ) : angularMean (fun _ => c) = c := by
-  simp only [angularMean, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
-  field_simp [period_ne_zero]
-
-theorem angularMean_add (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g) :
+theorem angularMean_add f g (hf : Continuous f) (hg : Continuous g) :
     angularMean (fun θ => f θ + g θ) = angularMean f + angularMean g := by
   unfold angularMean
   rw [intervalIntegral.integral_add (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
   ring
 
-theorem angularMean_sub (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g) :
+theorem angularMean_sub f g (hf : Continuous f) (hg : Continuous g) :
     angularMean (fun θ => f θ - g θ) = angularMean f - angularMean g := by
   unfold angularMean
   rw [intervalIntegral.integral_sub (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
   ring
 
-theorem angularMean_const_mul (c : ℝ) (f : ℝ → ℝ) :
-    angularMean (fun θ => c * f θ) = c * angularMean f := by
+theorem angularMean_const_mul c f :
+    angularMean (c * f ·) = c * angularMean f := by
   unfold angularMean
   rw [intervalIntegral.integral_const_mul]
   ring
 
-theorem angularMean_div_const (f : ℝ → ℝ) (c : ℝ) :
-    angularMean (fun θ => f θ / c) = angularMean f / c := by
-  simp only [div_eq_mul_inv, mul_comm _ c⁻¹, angularMean_const_mul]
+theorem angularMean_div_const f c :
+    angularMean (f · / c) = angularMean f / c := by
+  simp [div_eq_mul_inv, mul_comm _ c⁻¹, angularMean_const_mul]
 
-theorem angularMean_pos (f : ℝ → ℝ) (hf : Continuous f) (hpos : ∀ θ, 0 < f θ) :
-    0 < angularMean f := by
-  exact div_pos (intervalIntegral.intervalIntegral_pos_of_pos
-    (hf.intervalIntegrable _ _) hpos period_pos) period_pos
-
-theorem angularMean_cos : angularMean Real.cos = 0 := by
+theorem angularMean_cos : angularMean cos = 0 := by
   simp [angularMean]
 
-theorem angularMean_cos_sq : angularMean (fun θ => Real.cos θ ^ 2) = 1 / 2 := by
-  simp only [angularMean, integral_cos_sq, Real.sin_two_pi, Real.sin_zero,
-    mul_zero, sub_zero, zero_add]
-  field_simp [Real.pi_ne_zero]
+theorem angularMean_cos_sq : angularMean (Real.cos · ^ 2) = 1 / 2 := by grind [angularMean, integral_cos_sq, sin_two_pi, sin_zero, mul_zero, sub_zero, zero_add, pi_ne_zero]
 
 /-- A smooth tilt parametrized by its mean and its (signed) amplitude. -/
-def cosineTilt (m amplitude θ : ℝ) : ℝ := m + amplitude * Real.cos θ
-
-theorem cosineTilt_periodic (m amplitude : ℝ) :
-    Function.Periodic (cosineTilt m amplitude) (2 * Real.pi) := by
-  intro θ
-  simp only [cosineTilt, Real.cos_periodic θ]
-
-theorem cosineTilt_contDiff (m amplitude : ℝ) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (cosineTilt m amplitude) := contDiff_const.add (contDiff_const.mul Real.contDiff_cos)
-
-theorem cosineTilt_mean (m amplitude : ℝ) : angularMean (cosineTilt m amplitude) = m := by
-  unfold cosineTilt
-  rw [angularMean_add _ _ continuous_const (continuous_const.fun_mul Real.continuous_cos),
-    angularMean_const, angularMean_const_mul, angularMean_cos]
-  ring
-
-theorem cosineTilt_variance (m amplitude : ℝ) :
-    angularMean (fun θ => (cosineTilt m amplitude θ - m) ^ 2) = amplitude ^ 2 / 2 := by
-  have heq : (fun θ => (cosineTilt m amplitude θ - m) ^ 2) =
-      fun θ => amplitude ^ 2 * Real.cos θ ^ 2 := by
-    funext θ
-    dsimp [cosineTilt]
-    ring
-  rw [heq, angularMean_const_mul, angularMean_cos_sq]
-  ring
+def cosineTilt (m amplitude θ : ℝ) : ℝ := m + amplitude * cos θ
 
 /-- Variance expansion for actual angular integrals. -/
-theorem angular_variance_identity (t : ℝ → ℝ) (m : ℝ)
+theorem angular_variance_identity t m
     (ht : Continuous t) (hmean : angularMean t = m) :
-    angularMean (fun θ => (t θ - m) ^ 2) = angularMean (fun θ => t θ ^ 2) - m ^ 2 := by
-  have heq : (fun θ => (t θ - m) ^ 2) =
-      (fun θ => (t θ ^ 2 - (2 * m) * t θ) + m ^ 2) := by
-    funext θ
-    ring
-  rw [heq, angularMean_add _ _ ((ht.fun_pow 2).fun_sub (continuous_const.fun_mul ht)) continuous_const,
+    angularMean (fun θ => (t θ - m) ^ 2) = angularMean (t · ^ 2) - m ^ 2 := by
+  rw [(show (fun θ => (t θ - m) ^ 2) =
+      (fun θ => (t θ ^ 2 - (2 * m) * t θ) + m ^ 2) by
+      funext θ
+      ring), angularMean_add _ _ ((ht.fun_pow 2).fun_sub (continuous_const.fun_mul ht)) continuous_const,
     angularMean_sub _ _ (ht.fun_pow 2) (continuous_const.fun_mul ht), angularMean_const_mul,
     angularMean_const, hmean]
   ring
 
-theorem angular_energy_moment (t : ℝ → ℝ) (a m ρ : ℝ) (ha : a ≠ 0)
-    (ht : Continuous t) (hmean : angularMean t = m)
-    (hvar : angularMean (fun θ => (t θ - m) ^ 2) = ρ / a) :
-    a * angularMean (fun θ => 1 + t θ ^ 2) = a * (1 + m ^ 2) + ρ := by
-  have hv := angular_variance_identity t m ht hmean
-  have hsecond : angularMean (fun θ => t θ ^ 2) = m ^ 2 + ρ / a := by linarith
-  rw [angularMean_add _ _ continuous_const (ht.fun_pow 2), angularMean_const, hsecond]
-  field_simp; ring
-
 open LoopMoments in
-theorem angular_rephasing_moments (t : ℝ → ℝ) (a m ρ v : ℝ)
+theorem angular_rephasing_moments t a m ρ v
     (ha : a ≠ 0) (hv : v ≠ 0) (ht : Continuous t) (hmean : angularMean t = m)
     (hvar : angularMean (fun θ => (t θ - m) ^ 2) = ρ / a)
     (hspeed : v = a * (1 + m ^ 2) + ρ) :
@@ -298,161 +243,153 @@ theorem angular_rephasing_moments (t : ℝ → ℝ) (a m ρ v : ℝ)
       angularMean (fun θ => phaseDensity a v (t θ) * loopA v (t θ)) = a ∧
       angularMean (fun θ => phaseDensity a v (t θ) * loopC v (t θ)) = a * m := by
   constructor
-  · have he := angular_energy_moment t a m ρ ha ht hmean hvar
+  · have he := (fun t (a m ρ : ℝ) (ha : a ≠ 0)
+      (ht : Continuous t) (hmean : angularMean t = m)
+      (hvar : angularMean (fun θ => (t θ - m) ^ 2) = ρ / a) ↦ show a * angularMean (1 + t · ^ 2) = a * (1 + m ^ 2) + ρ by
+      have hv := angular_variance_identity t m ht hmean
+      rw [angularMean_add _ _ continuous_const (ht.fun_pow 2), angularMean_const, (show angularMean (t · ^ 2) = m ^ 2 + ρ / a by linarith)]
+      field_simp; ring) t a m ρ ha ht hmean hvar
     rw [← hspeed] at he
-    simp only [phaseDensity, angularMean_div_const, angularMean_const_mul, he, div_self hv]
+    simp [phaseDensity, angularMean_div_const, angularMean_const_mul, he, div_self hv]
   constructor
-  · simp_rw [density_times_loopA a v _ hv]
+  · simp_rw [(fun (a v t : ℝ) (hv : v ≠ 0) ↦ show phaseDensity a v t * loopA v t = a by
+      unfold phaseDensity loopA
+      field_simp) a v _ hv]
     exact angularMean_const a
-  · simp_rw [density_times_loopC a v _ hv]
+  · simp_rw [(fun (a v t : ℝ) (hv : v ≠ 0) ↦ show phaseDensity a v t * loopC v t = a * t by
+      unfold phaseDensity loopC
+      field_simp) a v _ hv]
     rw [angularMean_const_mul, hmean]
 
 open LoopMoments in
-theorem smooth_loop_shears (t : ℝ → ℝ) (v : ℝ)
+theorem smooth_loop_shears (t : ℝ → ℝ) v
     (ht : ContDiff ℝ (∞ : WithTop ℕ∞) t) :
     ContDiff ℝ (∞ : WithTop ℕ∞) (fun θ => loopA v (t θ)) ∧
       ContDiff ℝ (∞ : WithTop ℕ∞) (fun θ => loopC v (t θ)) := by
-  have hden : ContDiff ℝ (∞ : WithTop ℕ∞) (fun θ => 1 + t θ ^ 2) :=
+  have hA : ContDiff ℝ (∞ : WithTop ℕ∞) (1 + t · ^ 2) :=
     contDiff_const.add (ht.pow 2)
   have hnz : ∀ θ, 1 + t θ ^ 2 ≠ 0 := fun θ => ne_of_gt (one_add_sq_pos (t θ))
-  exact ⟨contDiff_const.div hden hnz, (contDiff_const.mul ht).div hden hnz⟩
+  exact ⟨contDiff_const.div hA hnz, (contDiff_const.mul ht).div hA hnz⟩
 
 open LoopMoments in
-theorem periodic_loop_shears (t : ℝ → ℝ) (v : ℝ)
+theorem periodic_loop_shears t v
     (ht : Function.Periodic t (2 * Real.pi)) :
     Function.Periodic (fun θ => loopA v (t θ)) (2 * Real.pi) ∧
-      Function.Periodic (fun θ => loopC v (t θ)) (2 * Real.pi) := by
-  constructor <;> intro θ <;> dsimp only <;> rw [ht θ]
+      Function.Periodic (fun θ => loopC v (t θ)) (2 * Real.pi) := by aesop
 
 /-- The normalizing angular mean in the manuscript's exponential family,
 using cosine instead of sine (a translation of the angular origin). -/
-def expNormalizer (s : ℝ) : ℝ := angularMean (fun θ => Real.exp (s * Real.cos θ))
+def expNormalizer (s : ℝ) : ℝ := angularMean (fun θ => exp (s * cos θ))
 
-theorem expNormalizer_pos (s : ℝ) : 0 < expNormalizer s := by
-  apply angularMean_pos
-  · exact Real.continuous_exp.comp (continuous_const.fun_mul Real.continuous_cos)
+theorem expNormalizer_pos s : 0 < expNormalizer s := by
+  apply (fun f (hf : Continuous f) (hA : ∀ θ, 0 < f θ) ↦ show 0 < angularMean f by
+      exact div_pos (intervalIntegral.intervalIntegral_pos_of_pos
+        (hf.intervalIntegrable _ _) hA two_pi_pos) two_pi_pos)
+  · exact continuous_exp.comp (continuous_const.fun_mul continuous_cos)
   · intro θ
-    exact Real.exp_pos _
+    exact exp_pos _
 
-theorem expNormalizer_zero : expNormalizer 0 = 1 := by
-  simp only [expNormalizer, zero_mul, Real.exp_zero, angularMean_const]
+theorem expNormalizer_zero : expNormalizer 0 = 1 := by simp [expNormalizer, zero_mul, exp_zero, angularMean_const]
 
-def normalizedExp (s θ : ℝ) : ℝ := Real.exp (s * Real.cos θ) / expNormalizer s
+def normalizedExp (s θ : ℝ) : ℝ := exp (s * cos θ) / expNormalizer s
 
-theorem normalizedExp_pos (s θ : ℝ) : 0 < normalizedExp s θ :=
-  div_pos (Real.exp_pos _) (expNormalizer_pos s)
+theorem normalizedExp_contDiff s :
+    ContDiff ℝ (∞ : WithTop ℕ∞) (normalizedExp s) := (contDiff_exp.comp (contDiff_const.mul contDiff_cos)).div_const _
 
-theorem normalizedExp_contDiff (s : ℝ) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (normalizedExp s) := (Real.contDiff_exp.comp (contDiff_const.mul Real.contDiff_cos)).div_const _
-
-theorem normalizedExp_periodic (s : ℝ) :
-    Function.Periodic (normalizedExp s) (2 * Real.pi) := by
-  intro θ
-  simp only [normalizedExp, Real.cos_periodic θ]
-
-theorem normalizedExp_mean (s : ℝ) : angularMean (normalizedExp s) = 1 := by
+theorem normalizedExp_mean s : angularMean (normalizedExp s) = 1 := by
   unfold normalizedExp
   rw [angularMean_div_const]
   exact div_self (ne_of_gt (expNormalizer_pos s))
-
-theorem normalizedExp_second_moment (s : ℝ) :
-    angularMean (fun θ => normalizedExp s θ ^ 2) =
-      expNormalizer (2 * s) / expNormalizer s ^ 2 := by
-  have heq : (fun θ => normalizedExp s θ ^ 2) =
-      (fun θ => Real.exp ((2 * s) * Real.cos θ) / expNormalizer s ^ 2) := by
-    funext θ
-    dsimp [normalizedExp]
-    rw [div_pow, show (2 * s) * Real.cos θ = s * Real.cos θ + s * Real.cos θ by ring,
-      Real.exp_add, pow_two]
-  rw [heq, angularMean_div_const]
-  rfl
-
-theorem normalizedExp_variance (s : ℝ) :
-    angularMean (fun θ => (normalizedExp s θ - 1) ^ 2) =
-      expNormalizer (2 * s) / expNormalizer s ^ 2 - 1 := by
-  rw [angular_variance_identity _ 1 (normalizedExp_contDiff s).continuous (normalizedExp_mean s),
-    normalizedExp_second_moment]
-  norm_num
 
 /-- The divided exponential tilt. Its smooth extension at `p=0` is handled
 separately below; this expression by itself is not that extension. -/
 def expTilt (m d μ p θ : ℝ) : ℝ := m + (d / p) * (normalizedExp (μ * p) θ - 1)
 
-theorem expTilt_contDiff (m d μ p : ℝ) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (expTilt m d μ p) := contDiff_const.add (contDiff_const.mul ((normalizedExp_contDiff _).sub contDiff_const))
-
-theorem expTilt_periodic (m d μ p : ℝ) :
-    Function.Periodic (expTilt m d μ p) (2 * Real.pi) := by
-  intro θ
-  simp only [expTilt, normalizedExp_periodic (μ * p) θ]
-
-theorem expTilt_mean (m d μ p : ℝ) : angularMean (expTilt m d μ p) = m := by
-  unfold expTilt
-  rw [angularMean_add _ _ continuous_const
-      (continuous_const.fun_mul ((normalizedExp_contDiff _).continuous.fun_sub continuous_const)),
-    angularMean_const, angularMean_const_mul,
-    angularMean_sub _ _ (normalizedExp_contDiff _).continuous continuous_const,
-    normalizedExp_mean, angularMean_const]
-  ring
-
-theorem expTilt_variance (m d μ p : ℝ) :
+theorem expTilt_variance m d μ p :
     angularMean (fun θ => (expTilt m d μ p θ - m) ^ 2) =
       (d / p) ^ 2 * (expNormalizer (2 * (μ * p)) / expNormalizer (μ * p) ^ 2 - 1) := by
-  have heq : (fun θ => (expTilt m d μ p θ - m) ^ 2) =
-      fun θ => (d / p) ^ 2 * (normalizedExp (μ * p) θ - 1) ^ 2 := by
-    funext θ
-    dsimp [expTilt]
-    ring
-  rw [heq, angularMean_const_mul, normalizedExp_variance]
-
-theorem expTilt_projection (p₁ p₂ m d μ θ : ℝ) (hp : p₂ ≠ 0) :
-    p₁ + p₂ * expTilt m d μ p₂ θ =
-      (p₁ + p₂ * m - d) + d * normalizedExp (μ * p₂) θ := by
-  unfold expTilt
-  field_simp; ring
-
-theorem expTilt_projection_lower (p₁ p₂ m d μ : ℝ) (hp : p₂ ≠ 0) (hd : 0 < d) :
-    ∀ θ, p₁ + p₂ * m - d < p₁ + p₂ * expTilt m d μ p₂ θ := by
-  intro θ
-  rw [expTilt_projection p₁ p₂ m d μ θ hp]
-  exact lt_add_of_pos_right _ (mul_pos hd (normalizedExp_pos _ _))
+  rw [(show (fun θ => (expTilt m d μ p θ - m) ^ 2) =
+      fun θ => (d / p) ^ 2 * (normalizedExp (μ * p) θ - 1) ^ 2 by
+      funext θ
+      dsimp [expTilt]
+      ring), angularMean_const_mul, (fun s ↦ show angularMean (fun θ => (normalizedExp s θ - 1) ^ 2) =
+        expNormalizer (2 * s) / expNormalizer s ^ 2 - 1 by
+      rw [angular_variance_identity _ 1 (normalizedExp_contDiff s).continuous (normalizedExp_mean s),
+        (fun s ↦ show angularMean (normalizedExp s · ^ 2) =
+            expNormalizer (2 * s) / expNormalizer s ^ 2 by
+            rw [(show (normalizedExp s · ^ 2) =
+                (fun θ => exp ((2 * s) * cos θ) / expNormalizer s ^ 2) by
+                funext θ
+                dsimp [normalizedExp]
+                rw [div_pow, show (2 * s) * cos θ = s * cos θ + s * cos θ by ring,
+                  exp_add, pow_two]), angularMean_div_const]
+            rfl)]
+      norm_num)]
 
 /-- Correct value at vanishing transverse stress. Smooth dependence across
 `p=0` is a separate analytic obligation; only angular smoothness is proved. -/
 def extendedExpTilt (m d μ p : ℝ) : ℝ → ℝ :=
   if p = 0 then cosineTilt m (d * μ) else expTilt m d μ p
 
-theorem extendedExpTilt_contDiff (m d μ p : ℝ) :
+attribute [local simp] extendedExpTilt
+
+theorem extendedExpTilt_contDiff m d μ p :
     ContDiff ℝ (∞ : WithTop ℕ∞) (extendedExpTilt m d μ p) := by
   by_cases hp : p = 0
-  · simpa only [extendedExpTilt, ite_eq_left hp] using cosineTilt_contDiff m (d * μ)
-  · simpa only [extendedExpTilt, ite_eq_right hp] using expTilt_contDiff m d μ p
+  have cosineTilt_contDiff (m amplitude : ℝ) :
+      ContDiff ℝ (∞ : WithTop ℕ∞) (cosineTilt m amplitude) := contDiff_const.add (contDiff_const.mul contDiff_cos)
+  · simp_all [ite_eq_left hp, ite_eq_left]
+  have expTilt_contDiff (m d μ p : ℝ) :
+      ContDiff ℝ (∞ : WithTop ℕ∞) (expTilt m d μ p) := contDiff_const.add (contDiff_const.mul ((normalizedExp_contDiff _).sub contDiff_const))
+  · simp_all [ite_eq_right hp, ite_eq_right]
 
-theorem extendedExpTilt_periodic (m d μ p : ℝ) :
+theorem extendedExpTilt_periodic m d μ p :
     Function.Periodic (extendedExpTilt m d μ p) (2 * Real.pi) := by
   by_cases hp : p = 0
-  · simpa only [extendedExpTilt, ite_eq_left hp] using cosineTilt_periodic m (d * μ)
-  · simpa only [extendedExpTilt, ite_eq_right hp] using expTilt_periodic m d μ p
+  · simpa [extendedExpTilt, ite_eq_left hp] using (fun (m amplitude : ℝ) ↦ show Function.Periodic (cosineTilt m amplitude) (2 * Real.pi) by
+      intro θ
+      simp [cosineTilt, cos_periodic θ]) m (d * μ)
+  · simpa [extendedExpTilt, ite_eq_right hp] using (fun (m d μ p : ℝ) ↦ show Function.Periodic (expTilt m d μ p) (2 * Real.pi) by
+      intro θ
+      simp [expTilt, (fun s ↦ show Function.Periodic (normalizedExp s) (2 * Real.pi) by
+          intro θ
+          simp [normalizedExp, cos_periodic θ]) (μ * p) θ]) m d μ p
 
-theorem extendedExpTilt_mean (m d μ p : ℝ) :
+theorem extendedExpTilt_mean m d μ p :
     angularMean (extendedExpTilt m d μ p) = m := by
   by_cases hp : p = 0
-  · simpa only [extendedExpTilt, ite_eq_left hp] using cosineTilt_mean m (d * μ)
-  · simpa only [extendedExpTilt, ite_eq_right hp] using expTilt_mean m d μ p
+  · simpa [extendedExpTilt, ite_eq_left hp] using (fun (m amplitude : ℝ) ↦ show angularMean (cosineTilt m amplitude) = m by
+      unfold cosineTilt
+      rw [angularMean_add _ _ continuous_const (continuous_const.fun_mul continuous_cos),
+        angularMean_const, angularMean_const_mul, angularMean_cos]
+      ring) m (d * μ)
+  · simpa [extendedExpTilt, ite_eq_right hp] using (fun (m d μ p : ℝ) ↦ show angularMean (expTilt m d μ p) = m by
+      unfold expTilt
+      rw [angularMean_add _ _ continuous_const
+          (continuous_const.fun_mul ((normalizedExp_contDiff _).continuous.fun_sub continuous_const)),
+        angularMean_const, angularMean_const_mul,
+        angularMean_sub _ _ (normalizedExp_contDiff _).continuous continuous_const,
+        normalizedExp_mean, angularMean_const]
+      ring) m d μ p
 
-theorem extendedExpTilt_variance_zero (m d μ : ℝ) :
-    angularMean (fun θ => (extendedExpTilt m d μ 0 θ - m) ^ 2) = d ^ 2 * μ ^ 2 / 2 := by
-  simp [extendedExpTilt, cosineTilt_variance, mul_pow]
+theorem extendedExpTilt_variance_zero m d μ :
+    angularMean (fun θ => (extendedExpTilt m d μ 0 θ - m) ^ 2) = d ^ 2 * μ ^ 2 / 2 := by simp [mul_pow, angularMean_const_mul, angularMean_cos_sq, cosineTilt]; grind [extendedExpTilt, mul_pow, angularMean_const_mul, angularMean_cos_sq, cosineTilt]
 
-theorem extendedExpTilt_projection_positive (p₁ p₂ m d μ : ℝ)
+theorem extendedExpTilt_projection_positive p₁ p₂ m d μ
     (hd : 0 < d) (hmargin : 2 ≤ p₁ + p₂ * m - d) :
     ∀ θ, 2 < p₁ + p₂ * extendedExpTilt m d μ p₂ θ := by
   intro θ
   by_cases hp : p₂ = 0
-  · simp only [hp, zero_mul] at hmargin ⊢
+  · simp [hp, zero_mul] at hmargin ⊢
     linarith
-  · simp only [extendedExpTilt, ite_eq_right hp]
-    exact lt_of_le_of_lt hmargin (expTilt_projection_lower p₁ p₂ m d μ hp hd θ)
+  · simp [extendedExpTilt, ite_eq_right hp]
+    exact lt_of_le_of_lt hmargin ((fun (p₁ p₂ m d μ : ℝ) (hp : p₂ ≠ 0) (hd : 0 < d) ↦ show ∀ θ, p₁ + p₂ * m - d < p₁ + p₂ * expTilt m d μ p₂ θ by
+        intro θ
+        rw [(fun (p₁ p₂ m d μ θ : ℝ) (hp : p₂ ≠ 0) ↦ show p₁ + p₂ * expTilt m d μ p₂ θ =
+              (p₁ + p₂ * m - d) + d * normalizedExp (μ * p₂) θ by
+            unfold expTilt
+            field_simp; ring) p₁ p₂ m d μ θ hp]
+        exact lt_add_of_pos_right _ (mul_pos hd ((fun (s θ : ℝ) ↦ (div_pos (exp_pos _) (expNormalizer_pos s) : 0 < normalizedExp s θ)) _ _))) p₁ p₂ m d μ hp hd θ)
 
 /-- A positive normalized density on a circle, given as a smooth periodic
 function on its universal covering line. The construction `densityOfTilt`
@@ -466,58 +403,35 @@ structure CircleDensity where
 
 def phaseMap (d : CircleDensity) (θ : ℝ) : ℝ := ∫ x in (0 : ℝ)..θ, d.rate x
 
-theorem phaseMap_hasDerivAt (d : CircleDensity) (θ : ℝ) :
+theorem phaseMap_hasDerivAt d θ :
     HasDerivAt (phaseMap d) (d.rate θ) θ := by
   apply intervalIntegral.integral_hasDerivAt_right
   · exact d.smooth.continuous.intervalIntegrable _ _
   · exact d.smooth.continuous.aestronglyMeasurable.stronglyMeasurableAtFilter
   · exact d.smooth.continuous.continuousAt
 
-theorem phaseMap_contDiff (d : CircleDensity) : ContDiff ℝ (∞ : WithTop ℕ∞) (phaseMap d) := by
-  rw [contDiff_infty_iff_deriv]
-  refine ⟨fun θ => (phaseMap_hasDerivAt d θ).differentiableAt, ?_⟩
-  have heq : deriv (phaseMap d) = d.rate := funext (fun θ => (phaseMap_hasDerivAt d θ).deriv)
-  rw [heq]
-  exact d.smooth
-
-theorem phaseMap_strictMono (d : CircleDensity) : StrictMono (phaseMap d) :=
+theorem phaseMap_strictMono d : StrictMono (phaseMap d) :=
   strictMono_of_hasDerivAt_pos (phaseMap_hasDerivAt d) d.positive
 
-theorem phaseMap_zero (d : CircleDensity) : phaseMap d 0 = 0 := by simp [phaseMap]
-
-theorem phaseMap_fullTurn (d : CircleDensity) : phaseMap d (2 * Real.pi) = 1 := d.integral_one
-
-theorem phaseMap_add_fullTurn (d : CircleDensity) (θ : ℝ) :
-    phaseMap d (θ + 2 * Real.pi) = phaseMap d θ + 1 := by
-  have h := d.periodic.intervalIntegral_add_eq_add 0 θ
-    (fun a b => d.smooth.continuous.intervalIntegrable a b)
-  simpa only [phaseMap, zero_add, d.integral_one] using h
-
-theorem phaseMap_int_fullTurn (d : CircleDensity) (n : ℤ) :
+theorem phaseMap_int_fullTurn d (n : ℤ) :
     phaseMap d ((n : ℝ) * (2 * Real.pi)) = (n : ℝ) := by
-  have h := d.periodic.intervalIntegral_add_zsmul_eq n 0
-    (fun a b => d.smooth.continuous.intervalIntegrable a b)
-  simpa only [phaseMap, zero_add, d.integral_one, zsmul_eq_mul, mul_one] using h
+  simpa [phaseMap, zero_add, d.integral_one, zsmul_eq_mul, mul_one] using (d.periodic.intervalIntegral_add_zsmul_eq n 0
+      (fun a b => d.smooth.continuous.intervalIntegrable a b))
 
-theorem phaseMap_surjective (d : CircleDensity) : Function.Surjective (phaseMap d) := by
+theorem phaseMap_surjective d : Function.Surjective (phaseMap d) := by
   intro y
   obtain ⟨n, hn⟩ := exists_nat_gt |y|
   have hn₀ : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hy : -(n : ℝ) ≤ y ∧ y ≤ (n : ℝ) := by
-    have h₁ := neg_abs_le y
-    have h₂ := le_abs_self y
-    constructor <;> linarith
-  have hlo : phaseMap d (-(n : ℝ) * (2 * Real.pi)) = -(n : ℝ) := by
-    simpa only [Int.cast_neg, Int.cast_natCast] using phaseMap_int_fullTurn d (-(n : ℤ))
-  have hhi : phaseMap d ((n : ℝ) * (2 * Real.pi)) = (n : ℝ) := by
-    simpa only [Int.cast_natCast] using phaseMap_int_fullTurn d (n : ℤ)
-  have hab : -(n : ℝ) * (2 * Real.pi) ≤ (n : ℝ) * (2 * Real.pi) :=
-    mul_le_mul_of_nonneg_right (by linarith) (le_of_lt period_pos)
-  have hmem : y ∈ Set.Icc (phaseMap d (-(n : ℝ) * (2 * Real.pi)))
-      (phaseMap d ((n : ℝ) * (2 * Real.pi))) := by
-    simpa only [hlo, hhi, Set.mem_Icc] using hy
   obtain ⟨θ, _, heq⟩ :=
-    intermediate_value_Icc hab (phaseMap_contDiff d).continuous.continuousOn hmem
+    intermediate_value_Icc (mul_le_mul_of_nonneg_right (by linarith) (le_of_lt two_pi_pos) : -(n : ℝ) * (2 * Real.pi) ≤ (n : ℝ) * (2 * Real.pi)) ((show ContDiff ℝ (∞ : WithTop ℕ∞) (phaseMap d) by
+        rw [contDiff_infty_iff_deriv]
+        refine ⟨fun θ => (phaseMap_hasDerivAt d θ).differentiableAt, ?_⟩
+        rw [(funext (fun θ => (phaseMap_hasDerivAt d θ).deriv) : deriv (phaseMap d) = d.rate)]
+        exact d.smooth)).continuous.continuousOn (show y ∈ Set.Icc (phaseMap d (-(n : ℝ) * (2 * Real.pi)))
+      (phaseMap d ((n : ℝ) * (2 * Real.pi))) by simpa only [(show phaseMap d (-(n : ℝ) * (2 * Real.pi)) = -(n : ℝ) by simpa only [Int.cast_neg, Int.cast_natCast] using phaseMap_int_fullTurn d (-(n : ℤ))), (show phaseMap d ((n : ℝ) * (2 * Real.pi)) = (n : ℝ) by simpa only [Int.cast_natCast] using phaseMap_int_fullTurn d (n : ℤ)), Set.mem_Icc] using (show -(n : ℝ) ≤ y ∧ y ≤ (n : ℝ) by
+          have h₁ := neg_abs_le y
+          have h₂ := le_abs_self y
+          constructor <;> linarith))
   exact ⟨θ, heq⟩
 
 /-- The phase map is an actual global homeomorphism, not an assumed inverse. -/
@@ -525,40 +439,35 @@ def phaseHomeomorph (d : CircleDensity) : ℝ ≃ₜ ℝ :=
   (StrictMono.orderIsoOfSurjective (phaseMap d) (phaseMap_strictMono d)
     (phaseMap_surjective d)).toHomeomorph
 
-theorem phaseHomeomorph_apply (d : CircleDensity) (θ : ℝ) :
-    phaseHomeomorph d θ = phaseMap d θ := rfl
-
-theorem phaseInverse_add_one (d : CircleDensity) (φ : ℝ) :
-    (phaseHomeomorph d).symm (φ + 1) = (phaseHomeomorph d).symm φ + 2 * Real.pi := by
-  apply (phaseHomeomorph d).injective
-  rw [(phaseHomeomorph d).apply_symm_apply, phaseHomeomorph_apply, phaseMap_add_fullTurn]
-  change φ + 1 = phaseHomeomorph d ((phaseHomeomorph d).symm φ) + 1
-  rw [(phaseHomeomorph d).apply_symm_apply]
-
 def rephase (d : CircleDensity) (f : ℝ → ℝ) (φ : ℝ) : ℝ :=
   f ((phaseHomeomorph d).symm φ)
 
-theorem rephase_periodic (d : CircleDensity) (f : ℝ → ℝ)
+theorem rephase_periodic d f
     (hf : Function.Periodic f (2 * Real.pi)) : Function.Periodic (rephase d f) 1 := by
   intro φ
   dsimp [rephase]
-  rw [phaseInverse_add_one]
+  rw [(fun d φ ↦ show (phaseHomeomorph d).symm (φ + 1) = (phaseHomeomorph d).symm φ + 2 * Real.pi by
+      apply (phaseHomeomorph d).injective
+      have phaseHomeomorph_apply (d : CircleDensity) (θ : ℝ) :
+          phaseHomeomorph d θ = phaseMap d θ := rfl
+      rw [(phaseHomeomorph d).apply_symm_apply, phaseHomeomorph_apply, (fun d θ ↦ show phaseMap d (θ + 2 * Real.pi) = phaseMap d θ + 1 by
+          simpa [phaseMap, zero_add, d.integral_one] using (d.periodic.intervalIntegral_add_eq_add 0 θ
+              (fun a b => d.smooth.continuous.intervalIntegrable a b)))]
+      change φ + 1 = phaseHomeomorph d ((phaseHomeomorph d).symm φ) + 1
+      rw [(phaseHomeomorph d).apply_symm_apply])]
   exact hf _
 
-theorem rephase_phaseMap (d : CircleDensity) (f : ℝ → ℝ) (θ : ℝ) :
-    rephase d f (phaseMap d θ) = f θ := by
-  change f ((phaseHomeomorph d).symm (phaseHomeomorph d θ)) = f θ
-  rw [(phaseHomeomorph d).symm_apply_apply]
-
 /-- The actual change of variables for the constructed smooth inverse. -/
-theorem integral_rephase (d : CircleDensity) (f : ℝ → ℝ) (hf : Continuous f) :
+theorem integral_rephase d f (hf : Continuous f) :
     (∫ φ in (0 : ℝ)..1, rephase d f φ) =
       ∫ θ in (0 : ℝ)..(2 * Real.pi), f θ * d.rate θ := by
-  have hsub := intervalIntegral.integral_comp_mul_deriv
-    (a := (0 : ℝ)) (b := 2 * Real.pi) (f := phaseMap d) (f' := d.rate)
-    (g := rephase d f) (fun θ _ => phaseMap_hasDerivAt d θ)
-    d.smooth.continuous.continuousOn (hf.comp (phaseHomeomorph d).symm.continuous)
-  simpa only [Function.comp_apply, rephase_phaseMap, phaseMap_zero, phaseMap_fullTurn] using hsub.symm
+  have phaseMap_fullTurn (d : CircleDensity) : phaseMap d (2 * Real.pi) = 1 := d.integral_one
+  simpa [Function.comp_apply, (fun d f θ ↦ show rephase d f (phaseMap d θ) = f θ by
+      change f ((phaseHomeomorph d).symm (phaseHomeomorph d θ)) = f θ
+      rw [(phaseHomeomorph d).symm_apply_apply]), (fun d ↦ show phaseMap d 0 = 0 by simp [phaseMap]), phaseMap_fullTurn] using (intervalIntegral.integral_comp_mul_deriv
+          (a := (0 : ℝ)) (b := 2 * Real.pi) (f := phaseMap d) (f' := d.rate)
+          (g := rephase d f) (fun θ _ => phaseMap_hasDerivAt d θ)
+          d.smooth.continuous.continuousOn (hf.comp (phaseHomeomorph d).symm.continuous)).symm
 
 open LoopMoments in
 def densityOfTilt (t : ℝ → ℝ) (a m ρ v : ℝ)
@@ -569,8 +478,8 @@ def densityOfTilt (t : ℝ → ℝ) (a m ρ v : ℝ)
     (hspeed : v = a * (1 + m ^ 2) + ρ) : CircleDensity where
   rate θ := phaseDensity a v (t θ) / (2 * Real.pi)
   smooth := ((contDiff_const.mul (contDiff_const.add (ht.pow 2))).div_const v).div_const _
-  positive θ := div_pos (phaseDensity_pos a v (t θ) ha hv) period_pos
-  periodic := by intro θ; dsimp only; rw [hperiodic θ]
+  positive θ := div_pos (phaseDensity_pos a v (t θ) ha hv) two_pi_pos
+  periodic := by intro θ; dsimp; rw [hperiodic θ]
   integral_one := by
     rw [intervalIntegral.integral_div]
     exact (angular_rephasing_moments t a m ρ v (ne_of_gt ha) (ne_of_gt hv)

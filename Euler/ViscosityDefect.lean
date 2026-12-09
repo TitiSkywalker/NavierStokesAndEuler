@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Mathlib.Analysis.SpecificLimits.Basic
+open Filter
 
 @[expose] public section
 
@@ -31,19 +32,19 @@ open scoped Topology
 def viscositySequence (n : ℕ) : ℝ := 1/((n : ℝ)+1)
 
 /-- Each concrete approximation viscosity is strictly positive. -/
-theorem viscositySequence_pos (n : ℕ) : 0 < viscositySequence n := by
+theorem viscositySequence_pos n : 0 < viscositySequence n := by
   unfold viscositySequence
   positivity
 
 /-- Each concrete approximation viscosity lies in the fixed unit interval. -/
-theorem viscositySequence_le_one (n : ℕ) : viscositySequence n ≤ 1 := by
+theorem viscositySequence_le_one n : viscositySequence n ≤ 1 := by
   unfold viscositySequence
-  apply (div_le_one (by positivity : (0 : ℝ) < (n : ℝ)+1)).mpr
+  apply (div_le_one (by positivity : (0 : ℝ) < (n : ℝ)+1)).2
   have h : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
   linarith
 
 /-- The actual chosen viscosity sequence converges to zero. -/
-theorem viscositySequence_tendsto : Filter.Tendsto viscositySequence Filter.atTop (𝓝 0) :=
+theorem viscositySequence_tendsto : Tendsto viscositySequence atTop (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat
 
 variable (period : ℝ) [Fact (0 < period)]
@@ -54,28 +55,28 @@ def viscousDefect {q : ℕ} (hq : 2 ≤ q) (ν T : ℝ)
   ν • (laplacianEvaluation period q hq).compLeftContinuous ℝ (Icc (0 : ℝ) T) e
 
 /-- The actual viscous PDE term is uniformly bounded by the complete Sobolev path norm. -/
-theorem viscousDefect_bound {q : ℕ} (hq : 2 ≤ q) (ν T : ℝ)
+theorem viscousDefect_bound {q} hq ν T
     (e : C(Icc (0 : ℝ) T,SobolevSpace period q)) :
     ‖viscousDefect period hq ν T e‖ ≤ 4 * |ν| * ‖e‖ := by
-  apply (ContinuousMap.norm_le _ (by positivity : 0 ≤ 4 * |ν| * ‖e‖)).mpr
+  apply (ContinuousMap.norm_le _ (by positivity : 0 ≤ 4 * |ν| * ‖e‖)).2
   intro t
   change ‖ν • laplacianEvaluation period q hq (e t)‖ ≤ _
-  rw [norm_smul,Real.norm_eq_abs]
+  simp only [norm_smul, Real.norm_eq_abs]
   calc
     _ ≤ |ν| * (4*‖e t‖) := mul_le_mul_of_nonneg_left (laplacianEvaluation_bound period hq (e t)) (abs_nonneg ν)
     _ ≤ |ν| * (4*‖e‖) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (e.norm_coe_le_norm t) (by norm_num)) (abs_nonneg ν)
     _ = _ := by ring
 
 /-- Every uniformly bounded genuine Sobolev approximation family has a uniformly vanishing viscous PDE defect. -/
-theorem viscousDefect_tendsto_zero {q : ℕ} (hq : 2 ≤ q) (T M : ℝ)
+theorem viscousDefect_tendsto_zero {q} hq T M
     (e : ℕ → C(Icc (0 : ℝ) T,SobolevSpace period q)) (he : ∀ n, ‖e n‖ ≤ M) :
-    Filter.Tendsto (fun n => viscousDefect period hq (viscositySequence n) T (e n)) Filter.atTop (𝓝 0) := by
-  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    Tendsto (fun n => viscousDefect period hq (viscositySequence n) T (e n)) atTop (𝓝 0) := by
+  apply tendsto_zero_iff_norm_tendsto_zero.2
   apply squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
-    (show Filter.Tendsto (fun n => 4*viscositySequence n*M) Filter.atTop (𝓝 0) from by
-      simpa only [mul_zero,zero_mul] using (viscositySequence_tendsto.const_mul 4).mul_const M)
+    (show Tendsto (4*viscositySequence ·*M) atTop (𝓝 0) from by
+      simpa [mul_zero,zero_mul] using (viscositySequence_tendsto.const_mul 4).mul_const M)
   have h := viscousDefect_bound period hq (viscositySequence n) T (e n)
-  rw [abs_of_pos (viscositySequence_pos n)] at h
+  simp only [abs_of_pos (viscositySequence_pos n)] at h
   exact h.trans (mul_le_mul_of_nonneg_left (he n)
     (mul_nonneg (by norm_num) (viscositySequence_pos n).le))
 

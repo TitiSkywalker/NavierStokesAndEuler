@@ -23,6 +23,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open Classical
 
 @[expose] public section
 
@@ -41,8 +42,8 @@ variable (period : ℝ) [Fact (0 < period)]
 
 /-- Genuine drift-aware input budgets construct an actual finite-order inviscid correction with quantitative retained Gevrey energy.
 Finite existence, an energy inequality and convergence are conclusions of the imported actual construction, not hypotheses here. -/
-theorem finite_exists {T : ℝ} (hT : 0 < T) (A : Data period T) (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) :
+theorem finite_exists {T} hT A (B : Budget period hT A)
+    q (hq : 6 ≤ q) :
     ∃ e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1)),
       e ⟨0, le_rfl, hT.le⟩ = 0 ∧
       (∀ t, value period (e t) ∈ divergenceFreeSpace period A.κ A.direction) ∧
@@ -62,7 +63,7 @@ theorem finite_exists {T : ℝ} (hT : 0 < T) (A : Data period T) (B : Budget per
     (A.metricBudget period hT.le B.metric (q+1)) B.growthCoefficient B.delta B.initialRadius
     (B.growth_bound q hq) B.delta_pos B.delta_le_one B.radius_pos (B.decay q hq)
     (B.scale q hq) (B.small q hq) (B.radius_eq q hq)
-    (fun t => by simpa only [Data.atOrder, A.approximation.value_eq] using B.divergence t)
+    (fun t => by simpa [Data.atOrder, A.approximation.value_eq] using B.divergence t)
   rw [A.lower_twice period q] at h
   obtain ⟨e, hi, hd, _, he, hp⟩ := h
   refine ⟨e, hi, hd, he, ?_⟩
@@ -74,22 +75,22 @@ theorem finite_exists {T : ℝ} (hT : 0 < T) (A : Data period T) (B : Budget per
 /-- The genuine finite solution chosen from the proved drift-aware construction. -/
 def Budget.solution {T : ℝ} {hT : 0 < T} {A : Data period T} (B : Budget period hT A)
     (q : ℕ) (hq : 6 ≤ q) : C(Icc (0 : ℝ) T, SobolevSpace period (q+1)) :=
-  Classical.choose (finite_exists period hT A B q hq)
+  choose (finite_exists period hT A B q hq)
 
 /-- The actual selected finite solutions retain both residual and target-error energy estimates. -/
-theorem Budget.solution_energy {T : ℝ} {hT : 0 < T} {A : Data period T} (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (P : ℕ) (hPN : P ≤ q-4) (hP : P+6 ≤ q+1) (t : Icc (0 : ℝ) T) :
+theorem Budget.solution_energy {T} {hT} {A} (B : Budget period hT A)
+    q hq P (hPN : P ≤ q-4) hP (t : Icc (0 : ℝ) T) :
     energyNorm period P hP (B.radius t) (B.metric.operatorPath period t) (B.solution period q hq t) ≤
       2*(B.spatial q hq).full.residual*Real.exp (3*B.growthCoefficient*t.val) ∧
     energyNorm period P hP (B.radius t) (B.metric.operatorPath period t) (B.solution period q hq t) ≤ B.delta/2 :=
-  (Classical.choose_spec (finite_exists period hT A B q hq)).2.2.1 P hPN hP t
+  (choose_spec (finite_exists period hT A B q hq)).2.2.1 P hPN hP t
 
 /-- Actual drift-aware data construct the complete finite correction family; no finite-existence hypothesis is supplied. -/
 def Budget.family {T : ℝ} {hT : 0 < T} {A : Data period T} (B : Budget period hT A) :
     FiniteFamily period hT A where
   solution := B.solution period
-  initial q hq := (Classical.choose_spec (finite_exists period hT A B q hq)).1
-  divergence q hq := (Classical.choose_spec (finite_exists period hT A B q hq)).2.1
-  equation q hq := (Classical.choose_spec (finite_exists period hT A B q hq)).2.2.2
+  initial q hq := (choose_spec (finite_exists period hT A B q hq)).1
+  divergence q hq := (choose_spec (finite_exists period hT A B q hq)).2.1
+  equation q hq := (choose_spec (finite_exists period hT A B q hq)).2.2.2
 
 end EulerAllOrderDriftCorrection

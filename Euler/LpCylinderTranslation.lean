@@ -15,6 +15,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+open EulerLpSupportedTranslation
 
 @[expose] public section
 
@@ -45,26 +46,23 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Actual translation by a real covering-space parameter. -/
 def translate (a : LiftTangent) : CylinderL2 period V →ₗᵢ[ℝ] CylinderL2 period V :=
-  Lp.compMeasurePreservingₗᵢ ℝ (fun x : LiftDomain period => x+coveringMap period a)
+  Lp.compMeasurePreservingₗᵢ ℝ (fun x => x+coveringMap period a)
     (measurePreserving_translation period (coveringMap period a))
 
-theorem translate_ae (a : LiftTangent) (u : CylinderL2 period V) :
+theorem translate_ae a (u : CylinderL2 period V) :
     translate period a u =ᵐ[liftMeasure period] fun x => u (x+coveringMap period a) :=
   Lp.coeFn_compMeasurePreserving u (measurePreserving_translation period (coveringMap period a))
 
 @[simp] theorem translate_zero (u : CylinderL2 period V) : translate period 0 u = u := by
   apply Lp.ext
   filter_upwards [translate_ae period 0 u] with x hx
-  simpa only [coveringMap, Prod.fst_zero, Prod.snd_zero, AddCircle.coe_zero, Prod.mk_zero_zero, add_zero] using hx
+  simpa [coveringMap, Prod.fst_zero, Prod.snd_zero, AddCircle.coe_zero, Prod.mk_zero_zero, add_zero] using hx
 
 omit [Fact (0 < period)] in
-theorem coveringMap_add (a b : LiftTangent) :
-    coveringMap period (a+b) = coveringMap period a+coveringMap period b := by
-  apply Prod.ext
-  · rfl
-  · simp only [coveringMap, Prod.snd_add, QuotientAddGroup.mk_add]
+theorem coveringMap_add a b :
+    coveringMap period (a+b) = coveringMap period a+coveringMap period b := by aesop
 
-theorem translate_add (a b : LiftTangent) (u : CylinderL2 period V) :
+theorem translate_add a b (u : CylinderL2 period V) :
     translate period a (translate period b u) = translate period (a+b) u := by
   apply Lp.ext
   filter_upwards [translate_ae period a (translate period b u), translate_ae period (a+b) u,
@@ -74,12 +72,11 @@ theorem translate_add (a b : LiftTangent) (u : CylinderL2 period V) :
 
 /-- This is an actual strongly continuous action on the full cylinder L². -/
 theorem translate_continuous (u : CylinderL2 period V) :
-    Continuous (fun a : LiftTangent => translate period a u) := by
+    Continuous (fun a => translate period a u) := by
   let g : LiftTangent → C(LiftDomain period,LiftDomain period) := fun a =>
     ⟨fun x => x+coveringMap period a, continuous_id.add continuous_const⟩
-  have hg : Continuous g := ContinuousMap.continuous_of_continuous_uncurry g
-    (continuous_snd.add ((coveringMap_isOpenQuotient period).continuous.comp continuous_fst))
-  exact continuous_const.compMeasurePreservingLp hg
+  exact continuous_const.compMeasurePreservingLp (ContinuousMap.continuous_of_continuous_uncurry g
+      (continuous_snd.add ((coveringMap_isOpenQuotient period).continuous.comp continuous_fst)) : Continuous g)
     (fun a => measurePreserving_translation period (coveringMap period a)) (by norm_num)
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
@@ -89,7 +86,7 @@ def pathTranslate (a : LiftTangent) : C(K,CylinderL2 period V) →L[ℝ] C(K,Cyl
   (translate period a).toContinuousLinearMap.compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem pathTranslate_apply (a : LiftTangent) (u : C(K,CylinderL2 period V)) (t : K) :
+@[simp] theorem pathTranslate_apply a (u : C(K,CylinderL2 period V)) t :
     pathTranslate period a u t = translate period a (u t) := rfl
 
 end Translation
@@ -103,7 +100,7 @@ def fieldLift : (Space →ᵇ W) →L[ℝ] (LiftDomain period →ᵇ W) :=
   BoundedContinuousFunction.compContinuousCLM W ℝ ⟨Prod.fst,continuous_fst⟩
 
 omit [Fact (0 < period)] in
-@[simp] theorem fieldLift_apply (A : Space →ᵇ W) (x : LiftDomain period) :
+@[simp] theorem fieldLift_apply (A : Space →ᵇ W) x :
     fieldLift period A x = A x.1 := rfl
 
 omit [Fact (0 < period)] in
@@ -122,7 +119,7 @@ def fieldPathLift : C(K,Space →ᵇ W) →L[ℝ] C(K,LiftDomain period →ᵇ W
   (fieldLift period).compLeftContinuous ℝ K
 
 omit [CompactSpace K] [Fact (0 < period)] in
-@[simp] theorem fieldPathLift_apply (A : C(K,Space →ᵇ W)) (t : K) (x : LiftDomain period) :
+@[simp] theorem fieldPathLift_apply (A : C(K,Space →ᵇ W)) t x :
     fieldPathLift period A t x = A t x.1 := rfl
 
 end Fields
@@ -131,7 +128,7 @@ end Fields
 def spatialSet (S : Set Space) : Set (LiftDomain period) := Prod.fst ⁻¹' S
 
 omit [Fact (0 < period)] in
-theorem spatialSet_measurable (S : Set Space) (hS : MeasurableSet S) :
+theorem spatialSet_measurable S (hS : MeasurableSet S) :
     MeasurableSet (spatialSet period S) := hS.preimage measurable_fst
 
 section Supported
@@ -139,24 +136,23 @@ section Supported
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- The mixed translated field lies in the spatially enlarged supporting set. -/
-theorem translate_mem (a : LiftTangent) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : MeasurableSet Ω)
-    (hsub : EulerLpSupportedTranslation.shiftedSet a.1 S ⊆ Ω)
+theorem translate_mem a S Ω hS hΩ
+    (hsub : shiftedSet a.1 S ⊆ Ω)
     (u : supportedSpace (V := V) (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS)) :
     translate period a (u : CylinderL2 period V) ∈
       supportedSpace (liftMeasure period) (spatialSet period Ω) (spatialSet_measurable period Ω hΩ) := by
   apply (mem_supportedSpace_ae _ _ _ _).2
-  have hu := (mem_supportedSpace_ae _ _ _ (u : CylinderL2 period V)).1 u.property
   filter_upwards [translate_ae period a (u : CylinderL2 period V),
-    (measurePreserving_translation period (coveringMap period a)).quasiMeasurePreserving.ae hu]
-      with x hx hout hnot
+    (measurePreserving_translation period (coveringMap period a)).quasiMeasurePreserving.ae ((mem_supportedSpace_ae _ _ _ (u : CylinderL2 period V)).1 u.property)]
+      with x hx hB hA
   rw [hx]
-  apply hout
+  apply hB
   intro hs
-  exact hnot (hsub hs)
+  exact hA (hsub hs)
 
 /-- Actual isometric mixed translation into a fixed spatial support region. -/
 def intoLarger (a : LiftTangent) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ : MeasurableSet Ω)
-    (hsub : EulerLpSupportedTranslation.shiftedSet a.1 S ⊆ Ω) :
+    (hsub : shiftedSet a.1 S ⊆ Ω) :
     supportedSpace (V := V) (liftMeasure period) (spatialSet period S) (spatialSet_measurable period S hS) →ₗᵢ[ℝ]
       supportedSpace (V := V) (liftMeasure period) (spatialSet period Ω) (spatialSet_measurable period Ω hΩ) where
   toLinearMap := ((translate (V := V) period a).toLinearMap.comp
@@ -168,9 +164,9 @@ def intoLarger (a : LiftTangent) (S Ω : Set Space) (hS : MeasurableSet S) (hΩ 
 end Supported
 
 /-- Angular displacement costs no support margin; the spatial margin is purely qualitative. -/
-theorem compact_support_mixed_margin (S Ω : Set Space) (hS : IsCompact S) (hΩ : IsOpen Ω) (hsub : S ⊆ Ω) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ a : LiftTangent, ‖a‖ < δ → EulerLpSupportedTranslation.shiftedSet a.1 S ⊆ Ω := by
-  obtain ⟨δ,hδ,hm⟩ := EulerLpSupportedTranslation.compact_support_translation_margin S Ω hS hΩ hsub
+theorem compact_support_mixed_margin S Ω (hS : IsCompact S) (hΩ : IsOpen Ω) (hsub : S ⊆ Ω) :
+    ∃ δ, 0 < δ ∧ ∀ a : LiftTangent, ‖a‖ < δ → shiftedSet a.1 S ⊆ Ω := by
+  obtain ⟨δ,hδ,hm⟩ := compact_support_translation_margin S Ω hS hΩ hsub
   exact ⟨δ,hδ,fun a ha => hm a.1 ((norm_fst_le a).trans_lt ha)⟩
 
 end EulerLpCylinderTranslation

@@ -12,6 +12,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.Tactics
+open EulerPacketSourceVolumeSobolev
 
 @[expose] public section
 
@@ -34,11 +35,11 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 def pressureForceTower : FieldTower P D.T :=
   (Z.multiply ((inverseCoefficient D).adjoint.toCoefficientTower P)).smul κ
 
-theorem pressureForceTower_pointField (t : Icc (0 : ℝ) D.T)
-    (x : EulerLiftedGradientSpace.LiftDomain P) :
+theorem pressureForceTower_pointField t
+    x :
     (pressureForceTower D P κ Z).pointField t x =
       κ • (D.FInv.field t x.1).adjoint (Z.pointField t x) := by
-  rw [pressureForceTower, FieldTower.smul_pointField, FieldTower.multiply_pointField]
+  simp only [pressureForceTower, FieldTower.smul_pointField, FieldTower.multiply_pointField]
   rfl
 
 variable (k : ℝ) (X Y : Icc (0 : ℝ) D.T → Space → Space)
@@ -52,34 +53,34 @@ variable (k : ℝ) (X Y : Icc (0 : ℝ) D.T → Space → Space)
     ‖iteratedFDeriv ℝ n (D.F.field t : Space → (Space →L[ℝ] Space)) x‖ ≤ C*majorant R 0 n)
 
 def eulerianSmoothField (t : Icc (0 : ℝ) D.T) : SmoothL2Field Space :=
-  EulerPacketSourceVolumeSobolev.smoothField D (reconstructedTower D P κ Z) k D.m₀
+  smoothField D (reconstructedTower D P κ Z) k D.m₀
     X Y hX hYX hXY hY R C hR hC hdet hF t
 
-theorem eulerianSmoothField_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem eulerianSmoothField_apply t x :
     (eulerianSmoothField D P κ Z k X Y hX hYX hXY hY R C hR hC hdet hF t).field x =
       κ • D.F.field t (Y t x) (Z.pointField t (cylinderGraph P k D.m₀ (Y t x))) :=
   reconstructedTower_pointField D P κ Z t (cylinderGraph P k D.m₀ (Y t x))
 
-theorem eulerianSmoothField_jetLp_continuous (n : ℕ) :
+theorem eulerianSmoothField_jetLp_continuous n :
     Continuous (fun t =>
       (eulerianSmoothField D P κ Z k X Y hX hYX hXY hY R C hR hC hdet hF t).jetLp n) :=
-  EulerPacketSourceVolumeSobolev.smoothField_jetLp_continuous D (reconstructedTower D P κ Z)
+  smoothField_jetLp_continuous D (reconstructedTower D P κ Z)
     k D.m₀ X Y hX hYX hXY hY R C hR hC hdet hF n
 
 def pressureForceSmoothField (t : Icc (0 : ℝ) D.T) : SmoothL2Field Space :=
-  EulerPacketSourceVolumeSobolev.smoothField D (pressureForceTower D P κ Z) k D.m₀
+  smoothField D (pressureForceTower D P κ Z) k D.m₀
     X Y hX hYX hXY hY R C hR hC hdet hF t
 
-theorem pressureForceSmoothField_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem pressureForceSmoothField_apply t x :
     (pressureForceSmoothField D P κ Z k X Y hX hYX hXY hY R C hR hC hdet hF t).field x =
       κ • (D.FInv.field t (Y t x)).adjoint
         (Z.pointField t (cylinderGraph P k D.m₀ (Y t x))) :=
   pressureForceTower_pointField D P κ Z t (cylinderGraph P k D.m₀ (Y t x))
 
-theorem pressureForceSmoothField_jetLp_continuous (n : ℕ) :
+theorem pressureForceSmoothField_jetLp_continuous n :
     Continuous (fun t =>
       (pressureForceSmoothField D P κ Z k X Y hX hYX hXY hY R C hR hC hdet hF t).jetLp n) :=
-  EulerPacketSourceVolumeSobolev.smoothField_jetLp_continuous D (pressureForceTower D P κ Z)
+  smoothField_jetLp_continuous D (pressureForceTower D P κ Z)
     k D.m₀ X Y hX hYX hXY hY R C hR hC hdet hF n
 
 end EulerPacketPhysicalField

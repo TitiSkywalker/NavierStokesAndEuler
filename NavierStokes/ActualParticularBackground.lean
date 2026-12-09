@@ -43,8 +43,8 @@ variable {D E V I : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The same jet constants work after the native coordinate isometry. -/
-theorem localClass_reindex (e : D ≃ₗᵢ[ℝ] E) {s : StripData E}
-    {K : ℕ → I → Set E} {w : ℕ → I → E → ℝ} {α : ℝ}
+theorem localClass_reindex (e : D ≃ₗᵢ[ℝ] E) {s}
+    {K} {w} {α}
     {f : ℕ → I → E → V} (hf : LocalClass s K w α f) :
     LocalClass (ParticularWaveBounds.reindexStrip e s) (fun n i => e ⁻¹' K n i)
       (fun n i x => w n i (e x)) α (fun n i x => f n i (e x)) := by
@@ -60,37 +60,21 @@ theorem localClass_reindex (e : D ≃ₗᵢ[ℝ] E) {s : StripData E}
 noncomputable def reindexFamily (e : D ≃ₗᵢ[ℝ] E) (a : WaveFamily E I) : WaveFamily D I :=
   WaveFamily.ofCoefficients (fun i => ParticularWaveBounds.reindexCoefficients e (a.coefficients i))
 
-theorem normal_reindex (e : D ≃ₗᵢ[ℝ] E) (a : WaveCoefficients E)
-    (s : StripData E) (d : GraphDirections E) (n : ℕ) (x : D) :
+theorem normal_reindex e a
+    s (d : GraphDirections E) n (x : D) :
     (ParticularWaveBounds.reindexCoefficients e a).normal
       (ParticularWaveBounds.reindexStrip e s) (ParticularWaveBounds.reindexDirections e d) n x =
-      a.normal s d n (e x) := by
-  simp only [WaveCoefficients.normal, HarmonicCalculus.phaseNormal, HarmonicCalculus.along,
-    ParticularWaveBounds.reindexCoefficients, ParticularWaveBounds.reindexDirections,
-    ParticularWaveBounds.reindexStrip, GraphDirections.radialField, GraphDirections.axialField,
-    StateReindex.fderiv_pull, map_add, map_smul, e.apply_symm_apply]
+      a.normal s d n (e x) := by simp [WaveCoefficients.normal, HarmonicCalculus.phaseNormal, HarmonicCalculus.along, ParticularWaveBounds.reindexCoefficients, ParticularWaveBounds.reindexDirections, ParticularWaveBounds.reindexStrip, GraphDirections.radialField, GraphDirections.axialField, StateReindex.fderiv_pull, map_add, map_smul, e.apply_symm_apply]
 
-theorem defect_reindex (e : D ≃ₗᵢ[ℝ] E) (a : WaveCoefficients E)
-    (s : StripData E) (d : GraphDirections E) (n : ℕ) (x : D) :
-    (ParticularWaveBounds.reindexCoefficients e a).defect
-      (ParticularWaveBounds.reindexStrip e s) (ParticularWaveBounds.reindexDirections e d) n x =
-      a.defect s d n (e x) := by
-  simp only [WaveCoefficients.defect, LinearWaveResidual.materialPhaseDefect,
-    LinearWaveResidual.timeDirection, HarmonicCalculus.along,
-    ParticularWaveBounds.reindexCoefficients, ParticularWaveBounds.reindexDirections,
-    ParticularWaveBounds.reindexStrip, GraphDirections.radialField, GraphDirections.axialField,
-    GraphDirections.fastField, StateReindex.fderiv_pull, map_add, map_sub, map_smul,
-    e.apply_symm_apply]
-
-theorem auxiliary_reindex (e : D ≃ₗᵢ[ℝ] E) {f : E → ℝ} (d : E) {x : D}
-    (h : (fun y => fderiv ℝ f y d) =ᶠ[𝓝 (e x)] fun _ => 0) :
+theorem auxiliary_reindex (e : D ≃ₗᵢ[ℝ] E) {f : E → ℝ} d {x}
+    (h : (fderiv ℝ f · d) =ᶠ[𝓝 (e x)] fun _ => 0) :
     (fun y => fderiv ℝ (fun z => f (e z)) y (e.symm d)) =ᶠ[𝓝 x] fun _ => 0 := by
   filter_upwards [h.comp_tendsto e.continuous.continuousAt] with y hy
-  simpa only [StateReindex.fderiv_pull, e.apply_symm_apply, Function.comp_def] using hy
+  simpa [StateReindex.fderiv_pull, e.apply_symm_apply, comp_def] using hy
 
-theorem inputBounds_reindex (e : D ≃ₗᵢ[ℝ] E) {s : StripData E}
-    {K : ℕ → I → Set E} {P : ℕ → I → E → ℝ} {α κ : ℝ}
-    {d : GraphDirections E} {a : WaveFamily E I} (h : InputBounds s K P α κ d a) :
+theorem inputBounds_reindex (e : D ≃ₗᵢ[ℝ] E) {s}
+    {K} {P} {α κ}
+    {d} {a : WaveFamily E I} (h : InputBounds s K P α κ d a) :
     InputBounds (ParticularWaveBounds.reindexStrip e s) (fun n i => e ⁻¹' K n i)
       (fun n i x => P n i (e x)) α κ (ParticularWaveBounds.reindexDirections e d)
       (reindexFamily e a) := by
@@ -115,7 +99,16 @@ theorem inputBounds_reindex (e : D ≃ₗᵢ[ℝ] E) {s : StripData E}
   · exact (localClass_reindex e h.normal).congr (fun n i x =>
       (normal_reindex e (a.coefficients i) s d n x).symm)
   · exact (localClass_reindex e h.defect).congr (fun n i x =>
-      (defect_reindex e (a.coefficients i) s d n x).symm)
+      ((fun e a
+      s d n x ↦ show (ParticularWaveBounds.reindexCoefficients e a).defect
+        (ParticularWaveBounds.reindexStrip e s) (ParticularWaveBounds.reindexDirections e d) n x =
+        a.defect s d n (e x) by
+          simp [WaveCoefficients.defect, LinearWaveResidual.materialPhaseDefect,
+            LinearWaveResidual.timeDirection, HarmonicCalculus.along,
+            ParticularWaveBounds.reindexCoefficients, ParticularWaveBounds.reindexDirections,
+            ParticularWaveBounds.reindexStrip, GraphDirections.radialField, GraphDirections.axialField,
+            GraphDirections.fastField, StateReindex.fderiv_pull, map_add, map_sub, map_smul,
+            e.apply_symm_apply]) e (a.coefficients i) s d n x).symm)
 
 /-- This operation changes only the harmonic frequency and sets the two
 unknown coefficients to zero. In particular its actual normal and defect
@@ -126,30 +119,21 @@ noncomputable def zeroRescale (q : ℝ) (a : WaveFamily D I) : WaveFamily D I :=
     pressure := fun _ _ _ => 0
     frequency := fun n i => q * a.frequency n i }
 
-theorem zeroRescale_normal (q : ℝ) (a : WaveFamily D I)
-    (s : StripData D) (d : GraphDirections D) :
+theorem zeroRescale_normal q (a : WaveFamily D I)
+    s d :
     (zeroRescale q a).normal s d = a.normal s d := rfl
 
-theorem zeroRescale_defect (q : ℝ) (a : WaveFamily D I)
-    (s : StripData D) (d : GraphDirections D) :
+theorem zeroRescale_defect q (a : WaveFamily D I)
+    s d :
     (zeroRescale q a).defect s d = a.defect s d := rfl
 
 end Isometry
-
-theorem coefficients_ext {D : Type} {a b : WaveCoefficients D}
-    (hR : a.radius = b.radius) (hr : a.radialBase = b.radialBase)
-    (hF : a.frequencyBase = b.frequencyBase) (hG : a.axialBase = b.axialBase)
-    (hΦ : a.phase = b.phase) (hA : a.amplitude = b.amplitude)
-    (hp : a.pressure = b.pressure) (hk : a.frequency = b.frequency) : a = b := by
-  cases a
-  cases b
-  congr
 
 /-! ## The same primary choice in native/free-angle coordinates -/
 
 abbrev Label (B N0 : ℕ) := ActualPrimaryBounds.SignedLabel B N0
 abbrev CopyIndex (B N0 : ℕ) := ActualPrimaryBounds.CopyIndex B N0
-abbrev Parameter := CorrectionStep.CycleSlow
+abbrev Parameter := CycleSlow
 abbrev Native := (Parameter × ℝ) × TorusInverse.Plane
 
 noncomputable def nativeToFull : Native ≃ₗᵢ[ℝ] ActualPrimary.FullPoint :=
@@ -177,8 +161,8 @@ noncomputable def backgroundFamily {B N0 : ℕ}
     (b : Label B N0 → HarmonicBlock CyclePoint) (j : ℤ) : WaveFamily Native (CopyIndex B N0) :=
   WaveFamily.ofCoefficients (fun i => ParticularWaveBounds.zeroAmplitudes (carrier b j i.1))
 
-theorem primary_phase_affine {B N0 : ℕ} (l : Label B N0) (n : ℕ)
-    (x : CyclePoint) (θ : ℝ) :
+theorem primary_phase_affine {B N0} (l : Label B N0) n
+    (x : CyclePoint) θ :
     (ActualPrimary.chartCoefficients l.1 l.2).phase n (x, θ) =
       (primaryBlock l).phase n x +
         ((primaryBlock l).angularFrequency n : ℝ) / (primaryBlock l).frequency n * θ := by
@@ -189,11 +173,11 @@ theorem primary_phase_affine {B N0 : ℕ} (l : Label B N0) (n : ℕ)
     (PrimaryGeometryAssembly.angularMode ActualPrimary.certificate ActualPrimary.modulation
       (ActualPrimary.choice B N0).prepared l.1 l.2 : ℝ) /
       (ChartScales.carrier ActualPrimary.h n : ℝ) * θ
-  simp only [ActualPrimary.absolutePhase, mul_zero]
+  simp [ActualPrimary.absolutePhase, mul_zero]
   ring
 
-theorem carrier_phase {B N0 : ℕ} (b : Label B N0 → HarmonicBlock CyclePoint)
-    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) (j : ℤ) (l : Label B N0) :
+theorem carrier_phase {B N0} b
+    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) j (l : Label B N0) :
     (carrier b j l).phase =
       fun n z => (ActualPrimary.chartCoefficients l.1 l.2).phase n (nativeToFull z) := by
   funext n z
@@ -202,22 +186,29 @@ theorem carrier_phase {B N0 : ℕ} (b : Label B N0 → HarmonicBlock CyclePoint)
   rw [← (hb l).phase, ← (hb l).angular, ← (hb l).frequency]
   exact (primary_phase_affine l n (cycleAssoc.symm (z.1.1, z.2)) z.1.2).symm
 
-theorem carrier_frequency {B N0 : ℕ} (b : Label B N0 → HarmonicBlock CyclePoint)
-    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) (j : ℤ) (l : Label B N0) :
+theorem carrier_frequency {B N0} b
+    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) j (l : Label B N0) :
     (carrier b j l).frequency = fun n => (j : ℝ) * (ChartScales.carrier ActualPrimary.h n : ℝ) := by
   funext n
   change (j : ℝ) * (b l).frequency n = _
   rw [← (hb l).frequency]
   rfl
 
-theorem backgroundFamily_eq {B N0 : ℕ} (b : Label B N0 → HarmonicBlock CyclePoint)
-    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) (j : ℤ) :
+theorem backgroundFamily_eq {B N0} b
+    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) j :
     backgroundFamily b j = reindexFamily nativeToFull
       (zeroRescale (j : ℝ) (ActualPrimaryBounds.actualFamily (B := B) (N0 := N0))) := by
   unfold backgroundFamily reindexFamily
   apply congrArg WaveFamily.ofCoefficients
   funext i
-  apply coefficients_ext
+  apply (fun {D : Type} {a b : WaveCoefficients D}
+      (hR : a.radius = b.radius) (hr : a.radialBase = b.radialBase)
+      (hF : a.frequencyBase = b.frequencyBase) (hG : a.axialBase = b.axialBase)
+      (hΦ : a.phase = b.phase) (hA : a.amplitude = b.amplitude)
+      (hp : a.pressure = b.pressure) (hk : a.frequency = b.frequency) ↦ show a = b by
+      cases a
+      cases b
+      congr)
   · rfl
   · rfl
   · rfl
@@ -227,9 +218,9 @@ theorem backgroundFamily_eq {B N0 : ℕ} (b : Label B N0 → HarmonicBlock Cycle
   · rfl
   · exact carrier_frequency b hb j i.1
 
-theorem background_normal {B N0 : ℕ} (b : Label B N0 → HarmonicBlock CyclePoint)
-    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) (j : ℤ) (n : ℕ)
-    (i : CopyIndex B N0) (x : Native) :
+theorem background_normal {B N0} b
+    (hb : ∀ l, SameCarrier (b l) (primaryBlock l)) j n
+    (i : CopyIndex B N0) x :
     (backgroundFamily b j).normal nativeStrip (directions B) n i x =
       ActualPrimaryBounds.chartNormal i.1 n (nativeToFull x) := by
   rw [backgroundFamily_eq b hb j]

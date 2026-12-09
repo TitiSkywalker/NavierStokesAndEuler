@@ -63,13 +63,13 @@ def stageParameter (n : ℕ) : ℝ := 1 / 5 + (n : ℝ) / 10
 theorem stage_parameter_zero : stageParameter 0 = 1 / 5 := by
   norm_num [stageParameter]
 
-theorem stage_parameter_succ (n : ℕ) :
+theorem stage_parameter_succ n :
     stageParameter (n + 1) = stageParameter n + 1 / 10 := by
   unfold stageParameter
   push_cast
   ring
 
-theorem stage_parameter_admissible (n : ℕ) :
+theorem stage_parameter_admissible n :
     1 / 5 ≤ stageParameter n := by
   unfold stageParameter
   have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n

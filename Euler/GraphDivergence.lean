@@ -15,6 +15,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open EuclideanSpace
 
 @[expose] public section
 
@@ -32,34 +33,28 @@ open scoped ContDiff Topology
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- The physical graph of an actual smooth representative of a lifted solenoidal L² field is classically divergence-free. -/
-theorem divergenceFree_graph (κ k : ℝ) (hκ : k*κ=1) (m : Vector3)
-    (u : LiftL2 period) (hu : u ∈ divergenceFreeSpace period κ m)
-    (g : LiftDomain period → Vector3)
+theorem divergenceFree_graph κ k (hκ : k*κ=1) m
+    u (hu : u ∈ divergenceFreeSpace period κ m)
+    g
     (hrep : (u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
-    ∀ x, (∑ i : Fin 3,
-      (fderiv ℝ (fun y => g (cylinderGraph period k m y)) x (EuclideanSpace.single i 1)) i) = 0 := by
+    ∀ x, (∑ i,
+      (fderiv ℝ (fun y => g (cylinderGraph period k m y)) x (single i 1)) i) = 0 := by
   let P : LiftTangent → Vector3 := localFieldLift period g 0
-  have heq : (fun y => P (graphMap k m y)) = fun y => g (cylinderGraph period k m y) := by
-    funext y
-    simp only [P,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add,graphMap_apply,cylinderGraph]
-  have hdir (i : Fin 3) : liftedDirection κ m (EuclideanSpace.single i 1) = coordinateDirection κ m i := by
-    simp [liftedDirection_apply,coordinateDirection,EuclideanSpace.inner_single_right]
   intro x
-  have hzero := divergenceFree_classical_divergence_zero period κ m u hu g hrep hg
-    (cylinderGraph period k m x)
-  have hd : fderiv ℝ P (graphMap k m x) =
-      fderiv ℝ (localFieldLift period g (cylinderGraph period k m x)) 0 := by
-    have h := (fderiv_localFieldLift_cover period g (graphMap k m x)).symm
-    simpa only [coveringMap,graphMap_apply,cylinderGraph] using h
   calc
-    _ = ∑ i : Fin 3, k*(fieldDerivative period (coordinateDirection κ m i) g (cylinderGraph period k m x)) i := by
+    _ = ∑ i, k*(fieldDerivative period (coordinateDirection κ m i) g (cylinderGraph period k m x)) i := by
       apply Finset.sum_congr rfl
       intro i _
-      rw [← heq,graph_fderiv P k κ hκ m x (EuclideanSpace.single i 1) ((hg 0).differentiable (by simp) _),hdir,hd]
+      rw [← (show (fun y => P (graphMap k m y)) = fun y => g (cylinderGraph period k m y) by
+          funext y
+          simp [P,localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add,graphMap_apply,cylinderGraph]),graph_fderiv P k κ hκ m x (single i 1) ((hg 0).differentiable (by simp) _),(fun i ↦ show liftedDirection κ m (single i 1) = coordinateDirection κ m i by simp [liftedDirection_apply,coordinateDirection,inner_single_right]),(show fderiv ℝ P (graphMap k m x) =
+      fderiv ℝ (localFieldLift period g (cylinderGraph period k m x)) 0 by
+          simpa [coveringMap,graphMap_apply,cylinderGraph] using ((fderiv_localFieldLift_cover period g (graphMap k m x)).symm))]
       rfl
-    _ = k*(∑ i : Fin 3, (fieldDerivative period (coordinateDirection κ m i) g (cylinderGraph period k m x)) i) :=
+    _ = k*(∑ i, (fieldDerivative period (coordinateDirection κ m i) g (cylinderGraph period k m x)) i) :=
       (Finset.mul_sum ..).symm
-    _ = 0 := by rw [hzero,mul_zero]
+    _ = 0 := by rw [(divergenceFree_classical_divergence_zero period κ m u hu g hrep hg
+        (cylinderGraph period k m x)),mul_zero]
 
 end EulerGraphDivergence

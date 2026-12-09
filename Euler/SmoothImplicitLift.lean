@@ -30,22 +30,18 @@ variable {P E F : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 theorem contDiffAt_of_identity
-    (Y : P → E) (G : E → F) (H : P → F) (x : P) (n : ℕ∞ω)
+    Y G H (x : P) n
     (hn : n ≠ 0) (hY : ContinuousAt Y x)
     (hG : ContDiffAt ℝ n G (Y x)) (hH : ContDiffAt ℝ n H x)
     (L : E ≃L[ℝ] F) (hL : HasFDerivAt G (L : E →L[ℝ] F) (Y x))
     (heq : ∀ y, G (Y y) = H y) : ContDiffAt ℝ n Y x := by
   let J := hG.localInverse hL hn
-  have hJ : ContDiffAt ℝ n J (H x) := by
-    rw [← heq x]
-    exact hG.to_localInverse hL hn
-  have hleft : ∀ᶠ z in 𝓝 (Y x), J (G z) = z :=
-    (hG.hasStrictFDerivAt' hL hn).eventually_left_inverse
-  have he : Y =ᶠ[𝓝 x] J ∘ H := by
-    filter_upwards [hY.tendsto.eventually hleft] with y hy
-    change Y y = J (H y)
-    rw [← heq y]
-    exact hy.symm
-  exact (hJ.comp x hH).congr_of_eventuallyEq he
+  exact ((show ContDiffAt ℝ n J (H x) by
+      rw [← heq x]
+      exact hG.to_localInverse hL hn).comp x hH).congr_of_eventuallyEq (show Y =ᶠ[𝓝 x] J ∘ H by
+      filter_upwards [hY.tendsto.eventually ((hG.hasStrictFDerivAt' hL hn).eventually_left_inverse : ∀ᶠ z in 𝓝 (Y x), J (G z) = z)] with y hy
+      change Y y = J (H y)
+      rw [← heq y]
+      exact hy.symm)
 
 end EulerSmoothImplicitLift

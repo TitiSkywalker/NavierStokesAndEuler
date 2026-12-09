@@ -15,6 +15,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Euler.CylinderPotentialTime
+open EulerCylinderSlowCurl
 
 @[expose] public section
 
@@ -47,10 +48,9 @@ theorem potentialCoefficientPath_orbit :
     ContDiff ℝ ∞ (translateCoefficientPath D.potentialCoefficientPath) :=
   potentialCoefficient_translation_contDiff D.normal D.normalLower D.normalLower_pos D.normal_lower
 
-theorem potentialCoefficientPath_time (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) (x : Space) :
-    HasDerivWithinAt (fun r => extendPath D.T D.T_pos.le D.potentialCoefficientPath r x)
-      (extendPath D.T D.T_pos.le D.potentialDerivative t x) (Icc (0 : ℝ) D.T) t := by
-  exact (D.potential_hasDerivWithinAt ⟨t, ht⟩ x).congr_deriv
+theorem potentialCoefficientPath_time t (ht : t ∈ Icc (0 : ℝ) D.T) x :
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.potentialCoefficientPath · x)
+      (extendPath D.T D.T_pos.le D.potentialDerivative t x) (Icc (0 : ℝ) D.T) t := (D.potential_hasDerivWithinAt ⟨t, ht⟩ x).congr_deriv
     (congrArg (fun s : Icc (0 : ℝ) D.T => D.potentialDerivative s x)
       (projIcc_of_mem D.T_pos.le ht).symm)
 
@@ -72,7 +72,7 @@ local instance : NormedSpace ℝ C(Icc (0 : ℝ) D.T,LiftL2 P) := inferInstance
 abbrev fullVelocityPath := includePath P D.support D.support_measurable (G.velocityPath I)
 abbrev fullDerivativePath := includePath P D.support D.support_measurable (G.derivativePath I)
 
-theorem fullVelocityPath_time (t : Icc (0 : ℝ) D.T) :
+theorem fullVelocityPath_time t :
     HasDerivWithinAt (extendPath D.T D.T_pos.le (G.fullVelocityPath I))
       (G.fullDerivativePath I t) (Icc (0 : ℝ) D.T) t :=
   (Supported P Space D.support D.support_measurable).subtypeL.hasFDerivAt.comp_hasDerivWithinAt
@@ -86,17 +86,17 @@ def potentialTimePath : C(Icc (0 : ℝ) D.T,LiftL2 P) :=
     (G.fullVelocityPath I) (G.fullDerivativePath I)
 
 theorem potentialPath_orbit :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (G.potentialPath I)) :=
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (G.potentialPath I)) :=
   EulerCylinderPotential.potentialPath_orbit P D.potentialCoefficientPath D.potentialCoefficientPath_orbit
     (G.fullVelocityPath I) (G.velocityPath_orbit I)
 
 theorem potentialTimePath_orbit :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (G.potentialTimePath I)) :=
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (G.potentialTimePath I)) :=
   EulerCylinderPotential.potentialDerivative_orbit P D.T D.potentialCoefficientPath D.potentialDerivative
     D.potentialCoefficientPath_orbit D.potentialDerivative_orbit
     (G.fullVelocityPath I) (G.fullDerivativePath I) (G.velocityPath_orbit I) (G.derivativePath_orbit I)
 
-theorem potentialPath_time (t : Icc (0 : ℝ) D.T) :
+theorem potentialPath_time t :
     HasDerivWithinAt (extendPath D.T D.T_pos.le (G.potentialPath I))
       (G.potentialTimePath I t) (Icc (0 : ℝ) D.T) t :=
   EulerCylinderPotential.potentialPath_hasDerivWithinAt P D.T D.T_pos.le
@@ -107,24 +107,24 @@ def correctorPath : C(Icc (0 : ℝ) D.T,LiftL2 P) :=
   EulerCylinderSlowCurl.path P D.FInv.field (G.potentialPath I)
 
 def correctorTimePath : C(Icc (0 : ℝ) D.T,LiftL2 P) :=
-  EulerCylinderSlowCurl.derivative P D.T D.FInv.field D.inverseDerivative
+  derivative P D.T D.FInv.field D.inverseDerivative
     (G.potentialPath I) (G.potentialTimePath I)
 
 theorem correctorPath_orbit :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (G.correctorPath I)) :=
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (G.correctorPath I)) :=
   EulerCylinderSlowCurl.path_orbit P D.FInv.field D.FInv.translation_contDiff
     (G.potentialPath I) (G.potentialPath_orbit I)
 
 theorem correctorTimePath_orbit :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (G.correctorTimePath I)) :=
-  EulerCylinderSlowCurl.derivative_orbit P D.T D.FInv.field D.inverseDerivative
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (G.correctorTimePath I)) :=
+  derivative_orbit P D.T D.FInv.field D.inverseDerivative
     D.FInv.translation_contDiff D.inverseDerivative_orbit (G.potentialPath I) (G.potentialTimePath I)
     (G.potentialPath_orbit I) (G.potentialTimePath_orbit I)
 
-theorem correctorPath_time (t : Icc (0 : ℝ) D.T) :
+theorem correctorPath_time t :
     HasDerivWithinAt (extendPath D.T D.T_pos.le (G.correctorPath I))
       (G.correctorTimePath I t) (Icc (0 : ℝ) D.T) t :=
-  EulerCylinderSlowCurl.path_hasDerivWithinAt P D.T D.T_pos.le D.FInv.field D.inverseDerivative
+  path_hasDerivWithinAt P D.T D.T_pos.le D.FInv.field D.inverseDerivative
     (G.potentialPath I) (G.potentialTimePath I) (G.potentialPath_orbit I) (G.potentialTimePath_orbit I)
     D.inverse_hasDerivWithinAt (G.potentialPath_time I) t
 
@@ -136,22 +136,22 @@ def correctorDerivative : VectorField := fun z =>
   pointField P (G.correctorTimePath I) (G.correctorTimePath_orbit I)
     (D.clamp z.1) (z.2.1,(z.2.2 : AddCircle P))
 
-theorem fullVelocityPath_mean_zero (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem fullVelocityPath_mean_zero t (x : Space) :
     (∫ θ in (0 : ℝ)..P, pointField P (G.fullVelocityPath I) (G.velocityPath_orbit I)
       t (x,(θ : AddCircle P))) = 0 := by
-  simpa only [vector, EulerSourceCylinderClassical.field, Data.clamp_coe] using G.vector_mean_zero I t x
+  simpa [vector, EulerSourceCylinderClassical.field, Data.clamp_coe] using G.vector_mean_zero I t x
 
 /-- The stored corrector is the literal slow curl with the actual inverse deformation. -/
-theorem corrector_formula (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem corrector_formula (t : Icc (0 : ℝ) D.T) x θ :
     G.corrector I (t,(x,θ)) =
       EulerMeanBoundary.curlMatrix
         ((EulerLiftedWeakDerivative.fieldFDeriv P
           (pointField P (G.potentialPath I) (G.potentialPath_orbit I) t) (x,(θ : AddCircle P))).comp
-          ((ContinuousLinearMap.inl ℝ Space ℝ).comp (D.FInv.field t x))) := by
-  change EulerCylinderSlowCurl.field P D.FInv.field D.FInv.translation_contDiff
+          ((inl ℝ Space ℝ).comp (D.FInv.field t x))) := by
+  change field P D.FInv.field D.FInv.translation_contDiff
     (G.potentialPath I) (G.potentialPath_orbit I) (D.clamp t) (x,(θ : AddCircle P)) = _
   rw [Data.clamp_coe]
-  exact EulerCylinderSlowCurl.field_formula P D.FInv.field D.FInv.translation_contDiff
+  exact field_formula P D.FInv.field D.FInv.translation_contDiff
     (G.potentialPath I) (G.potentialPath_orbit I) t (x,(θ : AddCircle P))
 
 end Forcing

@@ -64,7 +64,7 @@ include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth hX hXY hY in
 theorem forwardInitializedExactPhysicalPressure_hessian_error
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hdet : ∀ t x, (EulerPacketPiola.operatorMatrix (D.F.field t x)).det=1)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+    t x :
     ‖fderiv ℝ (gradient (forwardInitializedExactPhysicalPressure M D hTime δ hδ ξ hs α
       Cagree N hN k hk Q t (Y t))) x -
       (EulerPacketForwardShear.pressureCoefficient D ξ α t (Y t x) *
@@ -74,8 +74,7 @@ theorem forwardInitializedExactPhysicalPressure_hessian_error
           ‖fderiv ℝ (gradient (Q.physicalPotential D period k Y t)) x‖ := by
   rw [forwardInitializedExactPhysicalPressure_hessian M D hTime δ hδ ξ hs α
     Cagree N hN k hk Q X Y hX hXY hY t x]
-  have he : ∀ A E R : Space →L[ℝ] Space, A+E-R=(A-R)+E := by intros; abel
-  rw [he]
+  rw [(show ∀ A E R, A+E-R=(A-R)+E by intros; abel)]
   exact (norm_add_le _ _).trans (add_le_add
     (forwardInitializedPressure_hessian_bound M D hTime δ hδ ξ hs α
       L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase

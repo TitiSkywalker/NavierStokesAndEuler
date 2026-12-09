@@ -20,6 +20,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Nat
 
 @[expose] public section
 
@@ -37,7 +38,7 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
 
 def coefficientCost (K : ℝ) : ℝ := 27*(frameAmplitude K)^2*gradientAmplitude K
 
-theorem coefficientCost_nonneg (K : ℝ) : 0 ≤ coefficientCost K := by
+theorem coefficientCost_nonneg K : 0 ≤ coefficientCost K := by
   unfold coefficientCost
   positivity [gradientAmplitude_nonneg K]
 
@@ -45,7 +46,7 @@ def guardTime (T K : ℝ) : ℝ :=
   min T (min 1 (1/(4*(1+coefficientCost K+
     firstSignRate (coefficientCost K) (coefficientCost K)))))
 
-theorem guardTime_pos (T K : ℝ) (hT : 0 < T) : 0 < guardTime T K := by
+theorem guardTime_pos T K (hT : 0 < T) : 0 < guardTime T K := by
   have hC := coefficientCost_nonneg K
   have hr : 0 ≤ firstSignRate (coefficientCost K) (coefficientCost K) := by
     unfold firstSignRate
@@ -53,12 +54,12 @@ theorem guardTime_pos (T K : ℝ) (hT : 0 < T) : 0 < guardTime T K := by
   unfold guardTime
   positivity
 
-theorem guardTime_le (T K : ℝ) : guardTime T K ≤ T := min_le_left _ _
+theorem guardTime_le T K : guardTime T K ≤ T := min_le_left _ _
 
-theorem guardTime_le_one (T K : ℝ) : guardTime T K ≤ 1 :=
+theorem guardTime_le_one T K : guardTime T K ≤ 1 :=
   (min_le_right _ _).trans (min_le_left _ _)
 
-theorem guardTime_small (T K : ℝ) :
+theorem guardTime_small T K :
     coefficientCost K*guardTime T K ≤ 1/4 ∧
       firstSignRate (coefficientCost K) (coefficientCost K)*guardTime T K ≤ 1/4 := by
   let C := coefficientCost K
@@ -70,52 +71,47 @@ theorem guardTime_small (T K : ℝ) :
     (min_le_right _ _).trans (min_le_right _ _)
   have hc := mul_le_mul_of_nonneg_left ht hC
   have hr := mul_le_mul_of_nonneg_left ht hR
-  have hc' : C*(1/(4*(1+C+R))) ≤ 1/4 := by
-    rw [mul_one_div]
-    apply (div_le_iff₀ hd).mpr
-    linarith
-  have hr' : R*(1/(4*(1+C+R))) ≤ 1/4 := by
-    rw [mul_one_div]
-    apply (div_le_iff₀ hd).mpr
-    linarith
-  exact ⟨hc.trans hc',hr.trans hr'⟩
+  exact ⟨hc.trans (show C*(1/(4*(1+C+R))) ≤ 1/4 by
+      rw [mul_one_div]
+      apply (div_le_iff₀ hd).2
+      linarith),hr.trans (show R*(1/(4*(1+C+R))) ≤ 1/4 by
+      rw [mul_one_div]
+      apply (div_le_iff₀ hd).2
+      linarith)⟩
 
-theorem inner_bounds_of_norm (A : Space →L[ℝ] Space) (C : ℝ)
-    (hA : ‖A‖ ≤ C) (v : Space) :
+theorem inner_bounds_of_norm (A : Space →L[ℝ] Space) C
+    (hA : ‖A‖ ≤ C) v :
     -C*‖v‖^2 ≤ ⟪A v,v⟫_ℝ ∧ ⟪A v,v⟫_ℝ ≤ C*‖v‖^2 := by
-  have hn : ‖A v‖ ≤ C*‖v‖ :=
-    (A.le_opNorm v).trans (mul_le_mul_of_nonneg_right hA (norm_nonneg _))
   have hi : |⟪A v,v⟫_ℝ| ≤ C*‖v‖^2 := by
     calc
       _ ≤ ‖A v‖*‖v‖ := by
-        simpa only [Real.norm_eq_abs] using norm_inner_le_norm (𝕜 := ℝ) (A v) v
-      _ ≤ (C*‖v‖)*‖v‖ := mul_le_mul_of_nonneg_right hn (norm_nonneg _)
+        simpa [Real.norm_eq_abs] using norm_inner_le_norm (𝕜 := ℝ) (A v) v
+      _ ≤ (C*‖v‖)*‖v‖ := mul_le_mul_of_nonneg_right ((A.le_opNorm v).trans (mul_le_mul_of_nonneg_right hA (norm_nonneg _)) : ‖A v‖ ≤ C*‖v‖) (norm_nonneg _)
       _ = _ := by ring
   constructor
-  · linarith [(abs_le.mp hi).1]
-  · exact (abs_le.mp hi).2
+  · linarith [(abs_le.1 hi).1]
+  · exact (abs_le.1 hi).2
 
 variable {G : Parent} (L : LabelData G)
 
-theorem strain_norm (t : Icc (0 : ℝ) G.T) (x : Space) :
+theorem strain_norm t x :
     ‖G.strain.field t x‖ ≤ coefficientCost L.K := by
   have h := L.strain_scaled_bound 0 t x
-  simpa only [coefficientCost,norm_iteratedFDeriv_zero,majorant,Nat.zero_add,
-    Nat.factorial_zero,Nat.cast_one,pow_zero,one_pow,mul_one] using h
+  simpa [coefficientCost,norm_iteratedFDeriv_zero,majorant,Nat.zero_add,
+    factorial_zero,cast_one,pow_zero,one_pow,mul_one] using h
 
-theorem curvature_norm (t : Icc (0 : ℝ) G.T) (x : Space) :
+theorem curvature_norm t x :
     ‖G.curvature.field t x‖ ≤ coefficientCost L.K := by
   have h := L.curvature_scaled_bound 0 t x
-  simpa only [coefficientCost,norm_iteratedFDeriv_zero,majorant,Nat.zero_add,
-    Nat.factorial_zero,Nat.cast_one,pow_zero,one_pow,mul_one] using h
+  simpa [coefficientCost,norm_iteratedFDeriv_zero,majorant,Nat.zero_add,
+    factorial_zero,cast_one,pow_zero,one_pow,mul_one] using h
 
-theorem initialStrain_norm (x : Space) :
+theorem initialStrain_norm x :
     ‖G.initialStrain.field x‖ ≤ coefficientCost L.K := by
-  have he : G.strain.field G.zeroTime x=G.initialStrain.field x := by
-    apply ContinuousLinearMap.ext
-    intro v
-    rw [G.strain_apply,comp_apply,G.inverse_initial,G.initialStrain_apply]
-  rw [← he]
+  rw [← (show G.strain.field G.zeroTime x=G.initialStrain.field x by
+      apply ContinuousLinearMap.ext
+      intro v
+      rw [G.strain_apply,comp_apply,G.inverse_initial,G.initialStrain_apply])]
   exact strain_norm L G.zeroTime x
 
 def lowBoundsOn (S : ℝ) (hS : 0 < S) (hST : S ≤ G.T)
@@ -142,8 +138,8 @@ def lowBoundsOn (S : ℝ) (hS : 0 < S) (hST : S ≤ G.T)
     exact (inner_bounds_of_norm _ _ (curvature_norm L (initialInclusion G.T S hST t) x) v).2
   small := by
     change coefficientCost L.K*(S^2/2)+coefficientCost L.K*S+_ ≤ 1/2
-    simp only [mul_zero,zero_mul,zero_pow (by decide : 3 ≠ 0),add_zero]
-    have hsquare : S^2 ≤ S := by nlinarith [mul_nonneg hS.le (sub_nonneg.mpr hSone)]
+    simp [mul_zero,zero_mul,zero_pow (by decide : 3 ≠ 0),add_zero]
+    have hsquare : S^2 ≤ S := by nlinarith [mul_nonneg hS.le (sub_nonneg.2 hSone)]
     have hc := mul_le_mul_of_nonneg_left hsquare (coefficientCost_nonneg L.K)
     nlinarith
 

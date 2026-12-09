@@ -35,14 +35,14 @@ open Set Filter InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerSpatialCutoffs EulerPeriodicProfile
 open scoped ContDiff
 
-theorem rankOne_normalized (c : ℝ) (v m : Space) (hv : v ≠ 0) (hm : m ≠ 0) :
+theorem rankOne_normalized c (v m : Space) (hv : v ≠ 0) (hm : m ≠ 0) :
     c • rankOne ℝ v m =
       (c*(‖m‖*‖v‖)) • rankOne ℝ (unit v) (unit m) := by
   apply ContinuousLinearMap.ext
   intro x
   simp only [smul_apply,rankOne_apply,unit,real_inner_smul_left,smul_smul]
   congr 1
-  field_simp [norm_ne_zero_iff.mpr hv,norm_ne_zero_iff.mpr hm]
+  field_simp [norm_ne_zero_iff.2 hv,norm_ne_zero_iff.2 hm]
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} (τ : ℝ) (hτ : 0 < τ) (hτT : τ < D.T)

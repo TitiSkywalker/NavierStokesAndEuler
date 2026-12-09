@@ -24,7 +24,7 @@ namespace EulerPacketInduction
 
 open Set EulerSmoothLimit EulerMeanCutoffCurl Euler.ComparatorBridge
 
-theorem packets_vorticity_support (n : ℕ)
+theorem packets_vorticity_support n
     (t : Icc (0 : ℝ) (packets n).parent.T) :
     tsupport (vectorCurl (fun x => (packets n).state.evolution.velocity (t,x))) ⊆
       Metric.closedBall 0 (2 + particleDisplacementCap constructionScales le_rfl le_rfl) := by

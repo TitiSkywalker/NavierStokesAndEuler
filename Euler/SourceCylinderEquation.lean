@@ -19,6 +19,7 @@ public import Init.MetaTypes
 public import Init.NotationExtra
 public import Init.Prelude
 public import Euler.TransverseNormalResidual
+open EulerLpOperatorField
 
 @[expose] public section
 
@@ -78,12 +79,12 @@ def velocityDerivative : C(Icc (0 : ℝ) T,Supported period E S hS) :=
   (evolution period T hT Q Q₁ c hc hQ S hS).solution_initial _ _
 
 /-- The coordinate equation has its true derivative on the closed time interval. -/
-theorem coordinates_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
+theorem coordinates_hasDerivWithinAt t :
     HasDerivWithinAt (extendPath T hT (coordinates period S hS T hT Q Q₁ c hc hQ f a₀))
       (coordinateDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t) (Icc (0 : ℝ) T) t := by
   have hd := (evolution period T hT Q Q₁ c hc hQ S hS).solution_derivative
     (projectedForcing period S hS Q c hc hQ f) a₀ t
-  have hB := congrArg (fun A => A t)
+  have hB := congrArg (· t)
     (supportedPath_eq_square period S hS T (sourceGenerator Q Q₁ c hc hQ))
   change supportedOperatorMap period S hS (sourceGenerator Q Q₁ c hc hQ t) =
     liftedOperatorPath period S hS T (sourceGenerator Q Q₁ c hc hQ) t at hB
@@ -94,15 +95,15 @@ theorem coordinates_hasDerivWithinAt (t : Icc (0 : ℝ) T) :
   rw [← hB] at hd
   apply hd.congr_of_mem _ t.property
   intro s hs
-  simp only [extendPath,projIcc_of_mem hT hs]
+  simp [extendPath,projIcc_of_mem hT hs]
   rfl
 
 /-- Literal coefficient time derivatives induce the genuine physical time derivative. -/
 theorem velocity_hasDerivWithinAt
-    (hQt : ∀ t ∈ Icc (0 : ℝ) T, ∀ x : Space,
-      HasDerivWithinAt (fun s => extendPath T hT Q.field s x)
+    (hQt : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+      HasDerivWithinAt (extendPath T hT Q.field · x)
         (extendPath T hT Q₁.field t x) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     HasDerivWithinAt (extendPath T hT (velocity period S hS T hT Q Q₁ c hc hQ f a₀))
       (velocityDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t) (Icc (0 : ℝ) T) t :=
   supportedProduct_hasDerivWithinAt period S hS T hT Q.field Q₁.field hQt
@@ -111,7 +112,7 @@ theorem velocity_hasDerivWithinAt
     (coordinates_hasDerivWithinAt period S hS T hT Q Q₁ c hc hQ f a₀) t
 
 /-- The genuine L² representatives satisfy the projected source equation (12). -/
-theorem coordinate_equation_ae (t : Icc (0 : ℝ) T) :
+theorem coordinate_equation_ae t :
     ∀ᵐ x ∂liftMeasure period,
       gram (Q.field t x.1) ((coordinateDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period U) x) =
         (Q.field t x.1).adjoint ((f t : CylinderL2 period E) x - (2 : ℝ) •
@@ -119,8 +120,8 @@ theorem coordinate_equation_ae (t : Icc (0 : ℝ) T) :
   let u := coordinates period S hS T hT Q Q₁ c hc hQ f a₀ t
   let B := sourceGenerator Q Q₁ c hc hQ t
   let P := sourceForcing Q c hc hQ t
-  filter_upwards [EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period B) (u : CylinderL2 period U),
-    EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period P) (f t : CylinderL2 period E),
+  filter_upwards [full_ae (liftMeasure period) (fieldLift period B) (u : CylinderL2 period U),
+    full_ae (liftMeasure period) (fieldLift period P) (f t : CylinderL2 period E),
     Lp.coeFn_add (fullOperatorMap period B (u : CylinderL2 period U))
       (fullOperatorMap period P (f t : CylinderL2 period E))] with x hB hP hs
   change gram (Q.field t x.1)
@@ -132,26 +133,26 @@ theorem coordinate_equation_ae (t : Icc (0 : ℝ) T) :
   change gram (Q.field t x.1) ((-2 : ℝ) • gramInverse (Q.field t x.1) c hc (hQ t x.1)
       ((Q.field t x.1).adjoint (Q₁.field t x.1 ((u : CylinderL2 period U) x))) +
     gramInverse (Q.field t x.1) c hc (hQ t x.1) ((Q.field t x.1).adjoint ((f t : CylinderL2 period E) x))) = _
-  rw [map_add,map_smul,gram_inverse_apply,gram_inverse_apply,map_sub,map_smul]
+  simp only [map_add, map_smul, gram_inverse_apply, map_sub]
   module
 
 /-- The physical velocity's representative is exactly Q times the solved coordinate. -/
-theorem velocity_ae (t : Icc (0 : ℝ) T) :
+theorem velocity_ae t :
     (velocity period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period E) =ᵐ[liftMeasure period]
       fun x => Q.field t x.1 ((coordinates period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period U) x) :=
-  EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period (Q.field t)) _
+  full_ae (liftMeasure period) (fieldLift period (Q.field t)) _
 
-theorem velocityDerivative_ae (t : Icc (0 : ℝ) T) :
+theorem velocityDerivative_ae t :
     (velocityDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period E) =ᵐ[liftMeasure period]
       fun x => Q₁.field t x.1 ((coordinates period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period U) x) +
         Q.field t x.1 ((coordinateDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period U) x) := by
   let u := coordinates period S hS T hT Q Q₁ c hc hQ f a₀ t
   let a := coordinateDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t
-  filter_upwards [EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period (Q₁.field t)) (u : CylinderL2 period U),
-    EulerLpOperatorField.full_ae (liftMeasure period) (fieldLift period (Q.field t)) (a : CylinderL2 period U),
+  filter_upwards [full_ae (liftMeasure period) (fieldLift period (Q₁.field t)) (u : CylinderL2 period U),
+    full_ae (liftMeasure period) (fieldLift period (Q.field t)) (a : CylinderL2 period U),
     Lp.coeFn_add (fullOperatorMap period (Q₁.field t) (u : CylinderL2 period U))
       (fullOperatorMap period (Q.field t) (a : CylinderL2 period U))] with x h₁ h₂ hs
-  exact hs.trans (congrArg₂ (·+·) h₁ h₂)
+  apply hs.trans (congrArg₂ (·+·) h₁ h₂)
 
 /-- Equation (11)'s literal normal residual follows from the actual coordinate solve. -/
 theorem velocity_balance_ae
@@ -160,7 +161,7 @@ theorem velocity_balance_ae
     (hTangent : ∀ t x v, ⟪m t x,Q.field t x v⟫_ℝ = 0)
     (hRange : ∀ t x η, ⟪m t x,η⟫_ℝ = 0 → ∃ v, Q.field t x v = η)
     (hFlow : ∀ t x, Q₁.field t x = (M t x).comp (Q.field t x))
-    (t : Icc (0 : ℝ) T) :
+    t :
     ∀ᵐ x ∂liftMeasure period,
       (velocityDerivative period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period E) x +
         M t x.1 ((velocity period S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 period E) x) +
@@ -170,7 +171,7 @@ theorem velocity_balance_ae
   filter_upwards [coordinate_equation_ae period S hS T hT Q Q₁ c hc hQ f a₀ t,
     velocity_ae period S hS T hT Q Q₁ c hc hQ f a₀ t,
     velocityDerivative_ae period S hS T hT Q Q₁ c hc hQ f a₀ t] with x he hv hd
-  rw [hv,hd]
+  simp only [hv, hd]
   exact physical_velocity_balance (Q.field t x.1) (Q₁.field t x.1) (M t x.1) (m t x.1)
     (hm t x.1) (hTangent t x.1) (hRange t x.1) (hFlow t x.1) _ _ _ he
 

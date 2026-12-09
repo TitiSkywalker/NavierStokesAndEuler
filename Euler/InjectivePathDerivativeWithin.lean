@@ -28,19 +28,17 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 
 /-- A continuous stronger-space derivative is genuine even at the interval endpoints. -/
 theorem hasDerivWithinAt_of_injective_map (L : E →L[ℝ] F) (hL : Function.Injective L)
-    (T : ℝ) (hT : 0 ≤ T) (u f : C(Icc (0 : ℝ) T,E))
+    T hT u f
     (hd : ∀ t ∈ Ioo 0 T, HasDerivAt (fun r => L (extendPath T hT u r))
-      (L (extendPath T hT f t)) t) (t : Icc (0 : ℝ) T) :
+      (L (extendPath T hT f t)) t) t :
     HasDerivWithinAt (extendPath T hT u) (f t) (Icc (0 : ℝ) T) t := by
-  have heq := integral_equation_of_injective_map L hL T hT u f hd
-  have hg := ((extendPath_continuous T hT f).integral_hasStrictDerivAt 0 (t : ℝ)).hasDerivAt.const_add
-    (u ⟨0,le_rfl,hT⟩)
-  have hg' := hg.hasDerivWithinAt (s := Icc (0 : ℝ) T)
-  rw [show extendPath T hT f (t : ℝ) = f t by simp only [extendPath,projIcc_of_mem hT t.property]] at hg'
+  have hg' := (((extendPath_continuous T hT f).integral_hasStrictDerivAt 0 (t : ℝ)).hasDerivAt.const_add
+      (u ⟨0,le_rfl,hT⟩)).hasDerivWithinAt (s := Icc (0 : ℝ) T)
+  rw [show extendPath T hT f (t : ℝ) = f t by simp [extendPath,projIcc_of_mem hT t.property]] at hg'
   apply hg'.congr_of_mem _ t.property
   intro r hr
   change u (projIcc 0 T hT r) = _
   rw [projIcc_of_mem hT hr]
-  exact heq ⟨r,hr⟩
+  exact (integral_equation_of_injective_map L hL T hT u f hd) ⟨r,hr⟩
 
 end EulerInjectivePathDerivative

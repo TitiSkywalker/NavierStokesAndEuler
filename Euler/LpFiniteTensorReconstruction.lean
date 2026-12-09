@@ -49,22 +49,18 @@ variable (μ : Measure X) {ι : Type*} [Fintype ι]
 /-- A finite tuple of L² classes gives its literal product-valued L² class. -/
 def tupleLp : (ι → Lp V 2 μ) →L[ℝ] Lp (ι → V) 2 μ := by
   classical
-  exact ∑ i : ι, ((ContinuousLinearMap.single ℝ (fun _ : ι => V) i).compLpL 2 μ).comp
-    (ContinuousLinearMap.proj i)
+  exact ∑ i, ((single ℝ (fun _ : ι => V) i).compLpL 2 μ).comp
+    (proj i)
 
-theorem tupleLp_ae (u : ι → Lp V 2 μ) :
+theorem tupleLp_ae u :
     (tupleLp (V := V) (ι := ι) μ u : X → (ι → V)) =ᵐ[μ] fun x i => u i x := by
   classical
-  let L (i : ι) : V →L[ℝ] (ι → V) := ContinuousLinearMap.single ℝ (fun _ : ι => V) i
-  have hu : ∀ᵐ x ∂μ, ∀ i : ι, (L i).compLpL 2 μ (u i) x = L i (u i x) :=
-    ae_all_iff.mpr (fun i => (L i).coeFn_compLpL (u i))
-  have hs := Lp.coeFn_fun_finsetSum Finset.univ (fun i : ι => (L i).compLpL 2 μ (u i))
-  have he : tupleLp (V := V) (ι := ι) μ u = ∑ i : ι, (L i).compLpL 2 μ (u i) := by
-    simp only [tupleLp, sum_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.proj_apply, L]
-  filter_upwards [hu, hs] with x hx hsum
-  rw [he, hsum]
-  simp only [hx]
+  let L (i : ι) : V →L[ℝ] (ι → V) := single ℝ (fun _ => V) i
+  filter_upwards [(ae_all_iff.2 (fun i => (L i).coeFn_compLpL (u i)) : ∀ᵐ x ∂μ, ∀ i, (L i).compLpL 2 μ (u i) x = L i (u i x)), (Lp.coeFn_fun_finsetSum Finset.univ (fun i => (L i).compLpL 2 μ (u i)))] with x hx hA
+  rw [(show tupleLp (V := V) (ι := ι) μ u = ∑ i, (L i).compLpL 2 μ (u i) by
+      simp [tupleLp, sum_apply, comp_apply,
+        proj_apply, L]), hA]
+  simp [hx]
   ext j
   simp [L]
 
@@ -75,22 +71,11 @@ def direction (i : Fin 3) : Space := EuclideanSpace.single i 1
 
 def tensorCoordinates (n : ℕ) :
     (Space [×n]→L[ℝ] V) →L[ℝ] ((Fin n → Fin 3) → V) :=
-  ContinuousLinearMap.pi (fun w =>
+  pi (fun w =>
     (ContinuousLinearMap.id ℝ (Space [×n]→L[ℝ] V)).flipMultilinear (fun i => direction (w i)))
 
-@[simp] theorem tensorCoordinates_apply (n : ℕ) (A : Space [×n]→L[ℝ] V)
-    (w : Fin n → Fin 3) : tensorCoordinates n A w = A (fun i => direction (w i)) := rfl
-
-theorem tensorCoordinates_injective (n : ℕ) :
-    Function.Injective (tensorCoordinates (V := V) n) := by
-  intro A B h
-  apply ContinuousMultilinearMap.toMultilinearMap_injective
-  apply Module.Basis.ext_multilinear (fun _ : Fin n => (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis)
-  intro w
-  have hw := congrFun h w
-  simp only [OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply]
-  change A (fun i => direction (w i)) = B (fun i => direction (w i))
-  exact hw
+@[simp] theorem tensorCoordinates_apply n (A : Space [×n]→L[ℝ] V)
+    w : tensorCoordinates n A w = A (fun i => direction (w i)) := rfl
 
 variable [FiniteDimensional ℝ V]
 
@@ -99,34 +84,36 @@ def tensorReassembly (n : ℕ) :
     ((Fin n → Fin 3) → V) →L[ℝ] (Space [×n]→L[ℝ] V) :=
   ((tensorCoordinates (V := V) n).toLinearMap.leftInverse).toContinuousLinearMap
 
-@[simp] theorem tensorReassembly_coordinates (n : ℕ) (A : Space [×n]→L[ℝ] V) :
-    tensorReassembly n (tensorCoordinates n A) = A :=
-  LinearMap.leftInverse_apply_of_inj (LinearMap.ker_eq_bot.mpr (tensorCoordinates_injective n)) A
+@[simp] theorem tensorReassembly_coordinates n (A : Space [×n]→L[ℝ] V) :
+    tensorReassembly n (tensorCoordinates n A) = A := by
+  exact LinearMap.leftInverse_apply_of_inj (LinearMap.ker_eq_bot.2 ((show Function.Injective (tensorCoordinates (V := V) n) by
+      intro A B h
+      apply ContinuousMultilinearMap.toMultilinearMap_injective
+      apply Module.Basis.ext_multilinear (fun _ => (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis)
+      intro w
+      simp [OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply]
+      change A (fun i => direction (w i)) = B (fun i => direction (w i))
+      exact (congrFun h w)))) A
 
 /-- Reconstruction is a genuine bounded map on the finite tuple of L² classes. -/
 def tensorLpReassembly (μ : Measure X) (n : ℕ) :
     ((Fin n → Fin 3) → Lp V 2 μ) →L[ℝ] Lp (Space [×n]→L[ℝ] V) 2 μ :=
   ((tensorReassembly (V := V) n).compLpL 2 μ).comp (tupleLp (V := V) (ι := Fin n → Fin 3) μ)
 
-theorem tensorLpReassembly_ae (μ : Measure X) (n : ℕ)
-    (u : (Fin n → Fin 3) → Lp V 2 μ) :
-    (tensorLpReassembly μ n u : X → (Space [×n]→L[ℝ] V)) =ᵐ[μ]
-      fun x => tensorReassembly n (fun w => u w x) := by
-  filter_upwards [(tensorReassembly (V := V) n).coeFn_compLpL (tupleLp (V := V) (ι := Fin n → Fin 3) μ u),
-    tupleLp_ae μ u]
-    with x h₁ h₂
-  exact h₁.trans (congrArg (tensorReassembly n) h₂)
-
 /-- If the coordinate L² classes represent a literal tensor field, their
 reconstruction represents that field, with no integrability assumption on it. -/
-theorem tensorLpReassembly_eq_ae (μ : Measure X) (n : ℕ)
-    (u : (Fin n → Fin 3) → Lp V 2 μ) (f : X → (Space [×n]→L[ℝ] V))
+theorem tensorLpReassembly_eq_ae μ n
+    u f
     (h : ∀ w, (u w : X → V) =ᵐ[μ] fun x => f x (fun i => direction (w i))) :
     (tensorLpReassembly μ n u : X → (Space [×n]→L[ℝ] V)) =ᵐ[μ] f := by
-  have ha : ∀ᵐ x ∂μ, ∀ w, u w x = f x (fun i => direction (w i)) := ae_all_iff.mpr h
-  filter_upwards [tensorLpReassembly_ae μ n u, ha] with x hx hw
+  filter_upwards [(fun μ n
+      u ↦ show (tensorLpReassembly μ n u : X → (Space [×n]→L[ℝ] V)) =ᵐ[μ]
+        fun x => tensorReassembly n (u · x) by
+      filter_upwards [(tensorReassembly (V := V) n).coeFn_compLpL (tupleLp (V := V) (ι := Fin n → Fin 3) μ u),
+        tupleLp_ae μ u]
+        with x h₁ h₂
+      exact h₁.trans (congrArg (tensorReassembly n) h₂)) μ n u, (ae_all_iff.2 h : ∀ᵐ x ∂μ, ∀ w, u w x = f x (fun i => direction (w i)))] with x hx hw
   rw [hx]
-  have he : (fun w => u w x) = tensorCoordinates n (f x) := funext hw
-  rw [he, tensorReassembly_coordinates]
+  rw [(funext hw : (u · x) = tensorCoordinates n (f x)), tensorReassembly_coordinates]
 
 end EulerLpFiniteTensor

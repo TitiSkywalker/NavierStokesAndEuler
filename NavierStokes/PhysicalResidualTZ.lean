@@ -54,12 +54,12 @@ noncomputable def swapSlow : Lift ≃ₗᵢ[ℝ] Lift where
     simp only [Prod.norm_def]
     rw [max_comm ‖x.2.1.2‖ ‖x.2.1.1‖]
 
-@[simp] theorem swapSlow_apply (x : Lift) :
+@[simp] theorem swapSlow_apply x :
     swapSlow x = (x.1, ((x.2.1.2, x.2.1.1), x.2.2)) := rfl
 
-@[simp] theorem swapSlow_symm_apply (x : Lift) : swapSlow.symm x = swapSlow x := rfl
+@[simp] theorem swapSlow_symm_apply x : swapSlow.symm x = swapSlow x := rfl
 
-@[simp] theorem swapSlow_swapSlow (x : Lift) : swapSlow (swapSlow x) = x := rfl
+@[simp] theorem swapSlow_swapSlow x : swapSlow (swapSlow x) = x := rfl
 
 /-- Extension to the actual angular cylinder; the angle is not permuted. -/
 noncomputable def swapCylinder : Cylinder ≃ₗᵢ[ℝ] Cylinder where
@@ -68,13 +68,13 @@ noncomputable def swapCylinder : Cylinder ≃ₗᵢ[ℝ] Cylinder where
     change max ‖swapSlow x.1‖ ‖x.2‖ = max ‖x.1‖ ‖x.2‖
     rw [swapSlow.norm_map]
 
-@[simp] theorem swapCylinder_apply (x : Cylinder) :
+@[simp] theorem swapCylinder_apply x :
     swapCylinder x = (swapSlow x.1, x.2) := rfl
 
-@[simp] theorem swapCylinder_symm_apply (x : Cylinder) :
+@[simp] theorem swapCylinder_symm_apply x :
     swapCylinder.symm x = swapCylinder x := rfl
 
-@[simp] theorem swapCylinder_swapCylinder (x : Cylinder) :
+@[simp] theorem swapCylinder_swapCylinder x :
     swapCylinder (swapCylinder x) = x := rfl
 
 section Calculus
@@ -88,93 +88,79 @@ noncomputable def reindexVector (e : E ≃L[ℝ] E) (V : E → E) (x : E) : E :=
 
 /-- The chain rule is valid even for the total derivative convention at a
 nondifferentiable point, because the coordinate change is an equivalence. -/
-theorem fderiv_reindex (e : E ≃L[ℝ] E) (f : E → F) (x v : E) :
+theorem fderiv_reindex (e : E ≃L[ℝ] E) (f : E → F) x v :
     fderiv ℝ (fun y => f (e y)) x v = fderiv ℝ f (e x) (e v) := by
   change fderiv ℝ (f ∘ e) x v = _
   rw [e.comp_right_fderiv]
   rfl
 
-theorem along_reindex (e : E ≃L[ℝ] E) (V : E → E) (f : E → F) :
+theorem along_reindex e V (f : E → F) :
     along (reindexVector e V) (fun x => f (e x)) = fun x => along V f (e x) := by
   funext x
   unfold along reindexVector
   rw [fderiv_reindex, e.apply_symm_apply]
 
-theorem along_reindex_component {ι : Type*} (e : E ≃L[ℝ] E) (V : E → E)
-    (f : E → ι → F) (i : ι) :
+theorem along_reindex_component {ι : Type*} e V
+    (f : E → ι → F) i :
     along (reindexVector e V) (fun x => f (e x) i) =
-      fun x => along V (fun y => f y i) (e x) :=
-  along_reindex e V (fun y => f y i)
-
-theorem cylindricalLaplacian_reindex (e : E ≃L[ℝ] E) (R : E → ℝ)
-    (Vr Vθ Vz : E → E) (f : E → F) (x : E) :
-    cylindricalLaplacian (fun y => R (e y)) (reindexVector e Vr)
-      (reindexVector e Vθ) (reindexVector e Vz) (fun y => f (e y)) x =
-      cylindricalLaplacian R Vr Vθ Vz f (e x) := by
-  simp only [cylindricalLaplacian, along_reindex]
+      fun x => along V (f · i) (e x) :=
+  along_reindex e V (f · i)
 
 theorem cylindricalLaplacian_reindex_component {ι : Type*}
-    (e : E ≃L[ℝ] E) (R : E → ℝ) (Vr Vθ Vz : E → E)
-    (f : E → ι → F) (i : ι) (x : E) :
+    e R Vr Vθ Vz
+    (f : E → ι → F) i x :
     cylindricalLaplacian (fun y => R (e y)) (reindexVector e Vr)
       (reindexVector e Vθ) (reindexVector e Vz) (fun y => f (e y) i) x =
-      cylindricalLaplacian R Vr Vθ Vz (fun y => f y i) (e x) :=
-  cylindricalLaplacian_reindex e R Vr Vθ Vz (fun y => f y i) x
+      cylindricalLaplacian R Vr Vθ Vz (f · i) (e x) := by
+  exact (fun f ↦ show cylindricalLaplacian (fun y => R (e y)) (reindexVector e Vr)
+   (reindexVector e Vθ) (reindexVector e Vz) (fun y => f (e y)) x =
+   cylindricalLaplacian R Vr Vθ Vz f (e x) by simp [cylindricalLaplacian, along_reindex]) (f · i)
 
-theorem transport_reindex (e : E ≃L[ℝ] E) (R : E → ℝ)
-    (Vr Vθ Vz : E → E) (u v : E → ComplexVector) (x : E) :
+theorem transport_reindex e R
+    Vr Vθ Vz u v (x : E) :
     LinearWaveResidual.transport (fun y => R (e y)) (reindexVector e Vr)
       (reindexVector e Vθ) (reindexVector e Vz)
       (fun y => u (e y)) (fun y => v (e y)) x =
       LinearWaveResidual.transport R Vr Vθ Vz u v (e x) := by
   funext i
-  simp only [LinearWaveResidual.transport, along_reindex_component]
+  simp [LinearWaveResidual.transport, along_reindex_component]
 
-theorem cylindricalVectorLaplacian_reindex (e : E ≃L[ℝ] E) (R : E → ℝ)
-    (Vr Vθ Vz : E → E) (a : E → ComplexVector) (x : E) :
-    cylindricalVectorLaplacian (fun y => R (e y)) (reindexVector e Vr)
-      (reindexVector e Vθ) (reindexVector e Vz) (fun y => a (e y)) x =
-      cylindricalVectorLaplacian R Vr Vθ Vz a (e x) := by
-  funext i
-  simp only [cylindricalVectorLaplacian, cylindricalLaplacian_reindex_component, along_reindex_component]
-
-theorem linearResidual_reindex (e : E ≃L[ℝ] E) (epsilon : ℝ) (R : E → ℝ)
-    (Vr Vθ Vz Vt : E → E) (B a : E → ComplexVector) (p : E → ℂ) (x : E) :
+theorem linearResidual_reindex e epsilon R
+    Vr Vθ Vz Vt B a p (x : E) :
     LinearWaveResidual.linearResidual epsilon (fun y => R (e y))
       (reindexVector e Vr) (reindexVector e Vθ) (reindexVector e Vz) (reindexVector e Vt)
       (fun y => B (e y)) (fun y => a (e y)) (fun y => p (e y)) x =
       LinearWaveResidual.linearResidual epsilon R Vr Vθ Vz Vt B a p (e x) := by
   funext i
-  simp only [LinearWaveResidual.linearResidual, LinearWaveResidual.gradient,
-    transport_reindex, cylindricalVectorLaplacian_reindex, along_reindex, along_reindex_component]
+  simp [LinearWaveResidual.linearResidual, LinearWaveResidual.gradient,
+    transport_reindex, (fun e R
+      (Vr Vθ Vz : E → E) a x ↦ show cylindricalVectorLaplacian (fun y => R (e y)) (reindexVector e Vr)
+        (reindexVector e Vθ) (reindexVector e Vz) (fun y => a (e y)) x =
+        cylindricalVectorLaplacian R Vr Vθ Vz a (e x) by
+        funext i
+        simp [cylindricalVectorLaplacian, cylindricalLaplacian_reindex_component, along_reindex_component]), along_reindex, along_reindex_component]
 
-theorem realTransport_reindex (e : E ≃L[ℝ] E) (R : E → ℝ)
-    (Vr Vθ Vz : E → E) (u v : E → Fin 3 → ℝ) (x : E) :
-    LinearWaveResidual.realTransport (fun y => R (e y)) (reindexVector e Vr)
-      (reindexVector e Vθ) (reindexVector e Vz)
-      (fun y => u (e y)) (fun y => v (e y)) x =
-      LinearWaveResidual.realTransport R Vr Vθ Vz u v (e x) := by
-  funext i
-  simp only [LinearWaveResidual.realTransport, along_reindex_component]
-
-theorem realFrameLaplacian_reindex (e : E ≃L[ℝ] E) (R : E → ℝ)
-    (Vr Vθ Vz : E → E) (a : E → Fin 3 → ℝ) (x : E) :
-    LinearWaveResidual.realFrameLaplacian (fun y => R (e y)) (reindexVector e Vr)
-      (reindexVector e Vθ) (reindexVector e Vz) (fun y => a (e y)) x =
-      LinearWaveResidual.realFrameLaplacian R Vr Vθ Vz a (e x) := by
-  funext i
-  simp only [LinearWaveResidual.realFrameLaplacian, cylindricalLaplacian_reindex_component,
-    along_reindex_component]
-
-theorem graphResidual_reindex (e : E ≃L[ℝ] E) (epsilon : ℝ) (R : E → ℝ)
-    (Vr Vθ Vz Vt : E → E) (a : E → Fin 3 → ℝ) (p : E → ℝ) (x : E) :
+theorem graphResidual_reindex e epsilon R
+    Vr Vθ Vz Vt a p (x : E) :
     PhysicalResidualBridge.graphResidual epsilon (fun y => R (e y))
       (reindexVector e Vr) (reindexVector e Vθ) (reindexVector e Vz) (reindexVector e Vt)
       (fun y => a (e y)) (fun y => p (e y)) x =
       PhysicalResidualBridge.graphResidual epsilon R Vr Vθ Vz Vt a p (e x) := by
   funext i
-  simp only [PhysicalResidualBridge.graphResidual, realTransport_reindex,
-    realFrameLaplacian_reindex, along_reindex, along_reindex_component]
+  simp [PhysicalResidualBridge.graphResidual, (fun e R
+      (Vr Vθ Vz : E → E) (u v : E → Fin 3 → ℝ) x ↦ show LinearWaveResidual.realTransport (fun y => R (e y)) (reindexVector e Vr)
+        (reindexVector e Vθ) (reindexVector e Vz)
+        (fun y => u (e y)) (fun y => v (e y)) x =
+        LinearWaveResidual.realTransport R Vr Vθ Vz u v (e x) by
+      funext i
+      simp [LinearWaveResidual.realTransport, along_reindex_component]),
+    (fun e R
+      (Vr Vθ Vz : E → E) a x ↦ show LinearWaveResidual.realFrameLaplacian (fun y => R (e y)) (reindexVector e Vr)
+        (reindexVector e Vθ) (reindexVector e Vz) (fun y => a (e y)) x =
+        LinearWaveResidual.realFrameLaplacian R Vr Vθ Vz a (e x) by
+        funext i
+        simp [LinearWaveResidual.realFrameLaplacian, cylindricalLaplacian_reindex_component,
+          along_reindex_component]), along_reindex, along_reindex_component]
 
 end Calculus
 
@@ -219,60 +205,20 @@ noncomputable def swapState (s : CorrectionState.State Lift) : CorrectionState.S
   oscillatoryPressure := fun n x => s.oscillatoryPressure n (swapCylinder x)
   errors := swapErrors s.errors
 
-theorem fderiv_swapField (f : MeanIncrementBounds.Field Lift) (n : ℕ) (x v : Lift) :
-    fderiv ℝ (swapField f n) x (swapSlow v) = fderiv ℝ (f n) (swapSlow x) v := by
-  change fderiv ℝ (fun y => f n (swapSlow.toContinuousLinearEquiv y)) x (swapSlow v) = _
-  rw [fderiv_reindex]
-  rfl
-
-theorem dr_swap (o : MeanIncrementBounds.Operators Lift) (f : MeanIncrementBounds.Field Lift) :
-    (swapOperators o).dr (swapField f) = swapField (o.dr f) := by
-  funext n x
-  simp only [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
-    swapOperators, fderiv_swapField, swapField]
-
-theorem radialDiv_swap (o : MeanIncrementBounds.Operators Lift)
-    (k : ℝ) (f : MeanIncrementBounds.Field Lift) :
+theorem radialDiv_swap o
+    k f :
     (swapOperators o).radialDiv k (swapField f) = swapField (o.radialDiv k f) := by
   unfold MeanIncrementBounds.Operators.radialDiv
-  rw [dr_swap]
+  rw [(fun o f ↦ show (swapOperators o).dr (swapField f) = swapField (o.dr f) by
+      funext n x
+      simp only [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
+        swapOperators, (fun f n (x v : Lift) ↦ show fderiv ℝ (swapField f n) x (swapSlow v) = fderiv ℝ (f n) (swapSlow x) v by
+            change fderiv ℝ (fun y => f n (swapSlow.toContinuousLinearEquiv y)) x (swapSlow v) = _
+            rw [fderiv_reindex]
+            rfl), swapField])]
   rfl
 
-theorem radialDirection_swap (c : CorrectionState.Context Lift) (n : ℕ) :
-    LiftedMeanResidual.radialDirection (swapContext c) n =
-      reindexVector swapCylinder.toContinuousLinearEquiv
-        (LiftedMeanResidual.radialDirection c n) := by
-  rfl
-
-theorem axialDirection_swap (c : CorrectionState.Context Lift) (n : ℕ) :
-    LiftedMeanResidual.axialDirection (swapContext c) n =
-      reindexVector swapCylinder.toContinuousLinearEquiv
-        (LiftedMeanResidual.axialDirection c n) := by
-  rfl
-
-theorem timeDirection_swap (c : CorrectionState.Context Lift) (n : ℕ) :
-    LiftedMeanResidual.timeDirection (swapContext c) n =
-      reindexVector swapCylinder.toContinuousLinearEquiv
-        (LiftedMeanResidual.timeDirection c n) := by
-  rfl
-
-theorem angularDirection_swap :
-    reindexVector swapCylinder.toContinuousLinearEquiv
-      (LiftedMeanResidual.angularDirection (D := Lift)) = LiftedMeanResidual.angularDirection := rfl
-
-theorem complexBase_swap (c : CorrectionState.Context Lift) (n : ℕ) :
-    LiftedMeanResidual.complexBase (swapContext c) n =
-      fun x => LiftedMeanResidual.complexBase c n (swapCylinder x) := rfl
-
-theorem complexPerturbation_swap (s : CorrectionState.State Lift) (n : ℕ) :
-    LiftedMeanResidual.complexPerturbation (swapState s) n =
-      fun x => LiftedMeanResidual.complexPerturbation s n (swapCylinder x) := rfl
-
-theorem complexPressure_swap (s : CorrectionState.State Lift) (n : ℕ) :
-    LiftedMeanResidual.complexPressure (swapState s) n =
-      fun x => LiftedMeanResidual.complexPressure s n (swapCylinder x) := rfl
-
-theorem virtualDivergence_swap (c : CorrectionState.Context Lift) (n : ℕ) (x : Cylinder) :
+theorem virtualDivergence_swap c n (x : Cylinder) :
     LiftedMeanResidual.virtualDivergence (swapContext c) n x =
       LiftedMeanResidual.virtualDivergence c n (swapCylinder x) := by
   change ![0, -((swapOperators c.operators).radialDiv 2 (swapField c.virtualTheta) n x.1),
@@ -280,33 +226,55 @@ theorem virtualDivergence_swap (c : CorrectionState.Context Lift) (n : ℕ) (x :
   rw [radialDiv_swap, radialDiv_swap]
   rfl
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Exact covariance of the full nonlinear correction residual.  It includes
 the fixed base error once, exactly as in the original state definition. -/
-theorem fullResidual_swap (c : CorrectionState.Context Lift) (s : CorrectionState.State Lift)
-    (n : ℕ) (x : Cylinder) (i : Fin 3) :
+theorem fullResidual_swap c s
+    n (x : Cylinder) i :
     LiftedMeanResidual.fullResidual (swapContext c) (swapState s) n x i =
       LiftedMeanResidual.fullResidual c s n (swapCylinder x) i := by
-  have hlin := linearResidual_reindex swapCylinder.toContinuousLinearEquiv
-    (c.operators.epsilon n) (fun y : Cylinder => c.operators.radius y.1)
+  have hB := linearResidual_reindex swapCylinder.toContinuousLinearEquiv
+    (c.operators.epsilon n) (fun y => c.operators.radius y.1)
     (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
     (LiftedMeanResidual.axialDirection c n) (LiftedMeanResidual.timeDirection c n)
     (LiftedMeanResidual.complexBase c n) (LiftedMeanResidual.complexPerturbation s n)
     (LiftedMeanResidual.complexPressure s n) x
-  have hquad := transport_reindex swapCylinder.toContinuousLinearEquiv
-    (fun y : Cylinder => c.operators.radius y.1)
+  have hA := transport_reindex swapCylinder.toContinuousLinearEquiv
+    (fun y => c.operators.radius y.1)
     (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
     (LiftedMeanResidual.axialDirection c n)
     (LiftedMeanResidual.complexPerturbation s n) (LiftedMeanResidual.complexPerturbation s n) x
-  rw [angularDirection_swap] at hlin hquad
+  have angularDirection_swap :
+      reindexVector swapCylinder.toContinuousLinearEquiv
+        (LiftedMeanResidual.angularDirection (D := Lift)) = LiftedMeanResidual.angularDirection := rfl
+  rw [angularDirection_swap] at hB hA
   unfold LiftedMeanResidual.fullResidual LiftedMeanResidual.nonlinearResidual
-  rw [radialDirection_swap, axialDirection_swap, timeDirection_swap,
+  have complexBase_swap (c : CorrectionState.Context Lift) (n : ℕ) :
+      LiftedMeanResidual.complexBase (swapContext c) n =
+        fun x => LiftedMeanResidual.complexBase c n (swapCylinder x) := rfl
+  have complexPerturbation_swap (s : CorrectionState.State Lift) (n : ℕ) :
+      LiftedMeanResidual.complexPerturbation (swapState s) n =
+        fun x => LiftedMeanResidual.complexPerturbation s n (swapCylinder x) := rfl
+  have complexPressure_swap (s : CorrectionState.State Lift) (n : ℕ) :
+      LiftedMeanResidual.complexPressure (swapState s) n =
+        fun x => LiftedMeanResidual.complexPressure s n (swapCylinder x) := rfl
+  rw [(fun c n ↦ show LiftedMeanResidual.radialDirection (swapContext c) n =
+        reindexVector swapCylinder.toContinuousLinearEquiv
+          (LiftedMeanResidual.radialDirection c n) by rfl), (fun c n ↦ show LiftedMeanResidual.axialDirection (swapContext c) n =
+        reindexVector swapCylinder.toContinuousLinearEquiv
+          (LiftedMeanResidual.axialDirection c n) by rfl), (fun c n ↦ show LiftedMeanResidual.timeDirection (swapContext c) n =
+        reindexVector swapCylinder.toContinuousLinearEquiv
+          (LiftedMeanResidual.timeDirection c n) by rfl),
     complexBase_swap, complexPerturbation_swap, complexPressure_swap]
   rw [show (swapContext c).operators.epsilon = c.operators.epsilon from rfl,
-    show (fun y : Cylinder => (swapContext c).operators.radius y.1) =
-      (fun y : Cylinder => c.operators.radius (swapCylinder.toContinuousLinearEquiv y).1) from rfl]
-  have hcoe : (swapCylinder.toContinuousLinearEquiv : Cylinder → Cylinder) = swapCylinder := rfl
-  simp only [hcoe] at hlin hquad ⊢
-  rw [hlin, hquad, virtualDivergence_swap]
+    show (fun y => (swapContext c).operators.radius y.1) =
+      (fun y => c.operators.radius (swapCylinder.toContinuousLinearEquiv y).1) from rfl]
+  have hC : (swapCylinder.toContinuousLinearEquiv : Cylinder → Cylinder) = swapCylinder := rfl
+  simp only [hC] at hB hA ⊢
+  rw [hB, hA, virtualDivergence_swap]
   rfl
 
 /-- Literal operator data in the order `(T,Z)`.  No derivative identity is
@@ -324,8 +292,8 @@ structure MatchesAtTZ (o : MeanIncrementBounds.Operators Lift)
   vR : o.vR = (0, (0, G.radialVector))
   vT : o.vT = (0, (0, G.temporalVector))
 
-theorem MatchesAtTZ.toMatchesAt {o : MeanIncrementBounds.Operators Lift}
-    {G : PhysicalResidualBridge.ScaledGraph} {n : ℕ} (H : MatchesAtTZ o G n) :
+theorem MatchesAtTZ.toMatchesAt {o}
+    {G} {n} (H : MatchesAtTZ o G n) :
     PhysicalResidualBridge.MatchesAt (swapOperators o) G n := by
   constructor
   · exact H.epsilon
@@ -372,13 +340,13 @@ noncomputable def graphAxialTZ (G : PhysicalResidualBridge.ScaledGraph) : Cylind
 noncomputable def graphTemporalTZ (G : PhysicalResidualBridge.ScaledGraph) : Cylinder → Cylinder :=
   reindexVector swapCylinder.toContinuousLinearEquiv G.temporal
 
-theorem graphAxialTZ_apply (G : PhysicalResidualBridge.ScaledGraph) (x : Cylinder) :
+theorem graphAxialTZ_apply G x :
     graphAxialTZ G x = ((0, ((0, G.epsilon), 0)), 0) := rfl
 
-theorem graphTemporalTZ_apply (G : PhysicalResidualBridge.ScaledGraph) (x : Cylinder) :
+theorem graphTemporalTZ_apply G x :
     graphTemporalTZ G x = ((0, ((-G.epsilon, 0), G.fastCoefficient • G.temporalVector)), 0) := rfl
 
-theorem graphRadialTZ_eq (G : PhysicalResidualBridge.ScaledGraph) : graphRadialTZ G = G.radial := rfl
+theorem graphRadialTZ_eq G : graphRadialTZ G = G.radial := rfl
 
 theorem graphAngularTZ_eq : graphAngularTZ = PhysicalResidualBridge.ScaledGraph.angular := rfl
 
@@ -391,15 +359,14 @@ noncomputable def pressureTZ (G : PhysicalResidualBridge.ScaledGraph)
   G.pressure (fun x => p (swapCylinder x))
 
 /-- Exact covariance of the complete real graph equation in the two layouts. -/
-theorem graphResidual_swap (G : PhysicalResidualBridge.ScaledGraph)
+theorem graphResidual_swap G
     (a : Cylinder → Fin 3 → ℝ) (p : Cylinder → ℝ) (x : Cylinder) :
     PhysicalResidualBridge.graphResidual G.epsilon PhysicalResidualBridge.ScaledGraph.radius
       G.radial PhysicalResidualBridge.ScaledGraph.angular G.axial G.temporal
       (fun y => a (swapCylinder y)) (fun y => p (swapCylinder y)) x =
     PhysicalResidualBridge.graphResidual G.epsilon PhysicalResidualBridge.ScaledGraph.radius
       (graphRadialTZ G) graphAngularTZ (graphAxialTZ G) (graphTemporalTZ G)
-      a p (swapCylinder x) := by
-  exact (graphResidual_reindex swapCylinder.toContinuousLinearEquiv G.epsilon
+      a p (swapCylinder x) := (graphResidual_reindex swapCylinder.toContinuousLinearEquiv G.epsilon
     PhysicalResidualBridge.ScaledGraph.radius G.radial PhysicalResidualBridge.ScaledGraph.angular
     G.axial G.temporal (fun y => a (swapCylinder y)) (fun y => p (swapCylinder y))
     (swapCylinder x)).symm
@@ -410,7 +377,7 @@ noncomputable def physicalToChartTZ (h : ℝ) (n k : ℕ) : Lift →L[ℝ] Lift 
     ((MeanChartCompatibility.physicalToChart h n k).comp
       swapSlow.toContinuousLinearEquiv.toContinuousLinearMap)
 
-theorem physicalToChartTZ_eq_formula (h : ℝ) (n k : ℕ) :
+theorem physicalToChartTZ_eq_formula h n k :
     physicalToChartTZ h n k =
       MeanChartCompatibility.chartLinear (MeanChartCompatibility.chartScale n)
         (((ChartScales.Q n ^ (-1 : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
@@ -420,7 +387,7 @@ theorem physicalToChartTZ_eq_formula (h : ℝ) (n k : ℕ) :
 noncomputable def absoluteLiftTZ (h : ℝ) (p : ProblemStatement.SpaceTime) : Lift :=
   swapSlow (PhysicalResidualBridge.absoluteLift h p)
 
-theorem commonGraph_eq_physicalToChartTZ (h : ℝ) (n k : ℕ) {p : ProblemStatement.SpaceTime}
+theorem commonGraph_eq_physicalToChartTZ h n k {p}
     (hr : 0 < p.2 0) :
     graphMapTZ (PhysicalResidualBridge.commonGraph (ChartScales.Q n) h k) p =
       (physicalToChartTZ h n k (absoluteLiftTZ h p), p.2 1) := by
@@ -431,15 +398,15 @@ theorem commonGraph_eq_physicalToChartTZ (h : ℝ) (n k : ℕ) {p : ProblemState
 /-- The full correction-state residual in `(T,Z)` coordinates is the actual
 scaled Cartesian Navier--Stokes residual. The fixed base-pressure equation
 and the neighborhood representation of the actual physical fields remain explicit. -/
-theorem context_fullResidual_physicalTZ {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k n : ℕ)
+theorem context_fullResidual_physicalTZ {Q} (hQ : 0 < Q) h k n
     (c : CorrectionState.Context Lift) (s : CorrectionState.State Lift)
     (H : MatchesAtTZ c.operators (PhysicalResidualBridge.commonGraph Q h k) n)
     {U : Set Cylinder} (hU : IsOpen U) (hR : ∀ x ∈ U, x.1.1 ≠ 0)
-    {p₀ : Cylinder → ℝ}
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun x => PhysicalResidualBridge.baseComponents c n x i) U)
-    (ha : ∀ i, ContDiffOn ℝ ∞ (fun x => PhysicalResidualBridge.incrementComponents s n x i) U)
+    {p₀}
+    (hB : ∀ i, ContDiffOn ℝ ∞ (PhysicalResidualBridge.baseComponents c n · i) U)
+    (ha : ∀ i, ContDiffOn ℝ ∞ (PhysicalResidualBridge.incrementComponents s n · i) U)
     (hp₀ : ContDiffOn ℝ ∞ p₀ U) (hp : ContDiffOn ℝ ∞ (s.totalPressureIncrement n) U)
-    {t : ℝ} {q : ProblemStatement.Space}
+    {t} {q}
     (hz : (t, q) ∈ graphSourceTZ (PhysicalResidualBridge.commonGraph Q h k) U)
     (hbase : ∀ i, PhysicalResidualBridge.graphResidual (Q ^ h)
       PhysicalResidualBridge.ScaledGraph.radius
@@ -461,26 +428,17 @@ theorem context_fullResidual_physicalTZ {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k n : 
             PhysicalResidualBridge.incrementComponents s n y j) z)))
     (hpRep : CylindricalResidual.pressurePullback P =ᶠ[𝓝 (t, q)]
       pressureTZ (PhysicalResidualBridge.commonGraph Q h k)
-        (fun y => p₀ y + s.totalPressureIncrement n y)) (i : Fin 3) :
+        (fun y => p₀ y + s.totalPressureIncrement n y)) i :
     LiftedMeanResidual.fullResidual c s n
       (graphMapTZ (PhysicalResidualBridge.commonGraph Q h k) (t, q)) i =
       Q ^ (2 * CoordinateAlgebra.A h + 1 / 2) *
         CylindricalResidual.frame (-(q 1))
           (ProblemStatement.navierStokesResidual u P t (CylindricalResidual.chart q)) i := by
   let V : Set Cylinder := swapCylinder ⁻¹' U
-  have hV : IsOpen V := hU.preimage swapCylinder.continuous
-  have hRV : ∀ x ∈ V, x.1.1 ≠ 0 := fun x hx => hR (swapCylinder x) hx
-  have hBV (j : Fin 3) : ContDiffOn ℝ ∞
-      (fun x => PhysicalResidualBridge.baseComponents (swapContext c) n x j) V :=
-    (hB j).comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx)
-  have haV (j : Fin 3) : ContDiffOn ℝ ∞
-      (fun x => PhysicalResidualBridge.incrementComponents (swapState s) n x j) V :=
-    (ha j).comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx)
-  have hpV : ContDiffOn ℝ ∞ ((swapState s).totalPressureIncrement n) V :=
-    hp.comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx)
-  have hp₀V : ContDiffOn ℝ ∞ (fun x => p₀ (swapCylinder x)) V :=
-    hp₀.comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx)
-  have hbaseV : ∀ j, PhysicalResidualBridge.graphResidual (Q ^ h)
+  have he := PhysicalResidualBridge.context_fullResidual_physical hQ h k n
+    (swapContext c) (swapState s) H.toMatchesAt (hU.preimage swapCylinder.continuous : IsOpen V) (fun x hx => hR (swapCylinder x) hx : ∀ x ∈ V, x.1.1 ≠ 0) (fun j ↦ (((hB j).comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx)) : ContDiffOn ℝ ∞
+      (PhysicalResidualBridge.baseComponents (swapContext c) n · j) V)) (fun j ↦ (((ha j).comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx)) : ContDiffOn ℝ ∞
+      (PhysicalResidualBridge.incrementComponents (swapState s) n · j) V)) (hp₀.comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx) : ContDiffOn ℝ ∞ (fun x => p₀ (swapCylinder x)) V) (hp.comp swapCylinder.contDiff.contDiffOn (fun _ hx => hx) : ContDiffOn ℝ ∞ ((swapState s).totalPressureIncrement n) V) hz (show ∀ j, PhysicalResidualBridge.graphResidual (Q ^ h)
       PhysicalResidualBridge.ScaledGraph.radius
       (PhysicalResidualBridge.commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
       (PhysicalResidualBridge.commonGraph Q h k).axial (PhysicalResidualBridge.commonGraph Q h k).temporal
@@ -488,18 +446,16 @@ theorem context_fullResidual_physicalTZ {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k n : 
       (fun x => p₀ (swapCylinder x)) ((PhysicalResidualBridge.commonGraph Q h k).map (t, q)) j =
         LiftedMeanResidual.virtualDivergence (swapContext c) n
           ((PhysicalResidualBridge.commonGraph Q h k).map (t, q)) j +
-        (swapState s).errors.base n ((PhysicalResidualBridge.commonGraph Q h k).map (t, q)) j := by
-    intro j
-    change PhysicalResidualBridge.graphResidual (PhysicalResidualBridge.commonGraph Q h k).epsilon
-      PhysicalResidualBridge.ScaledGraph.radius
-      (PhysicalResidualBridge.commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
-      (PhysicalResidualBridge.commonGraph Q h k).axial (PhysicalResidualBridge.commonGraph Q h k).temporal
-      (fun x => PhysicalResidualBridge.baseComponents c n (swapCylinder x))
-      (fun x => p₀ (swapCylinder x)) ((PhysicalResidualBridge.commonGraph Q h k).map (t, q)) j = _
-    rw [graphResidual_swap, virtualDivergence_swap]
-    exact hbase j
-  have he := PhysicalResidualBridge.context_fullResidual_physical hQ h k n
-    (swapContext c) (swapState s) H.toMatchesAt hV hRV hBV haV hp₀V hpV hz hbaseV hu hP hrep hpRep i
+        (swapState s).errors.base n ((PhysicalResidualBridge.commonGraph Q h k).map (t, q)) j by
+        intro j
+        change PhysicalResidualBridge.graphResidual (PhysicalResidualBridge.commonGraph Q h k).epsilon
+          PhysicalResidualBridge.ScaledGraph.radius
+          (PhysicalResidualBridge.commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
+          (PhysicalResidualBridge.commonGraph Q h k).axial (PhysicalResidualBridge.commonGraph Q h k).temporal
+          (fun x => PhysicalResidualBridge.baseComponents c n (swapCylinder x))
+          (fun x => p₀ (swapCylinder x)) ((PhysicalResidualBridge.commonGraph Q h k).map (t, q)) j = _
+        rw [graphResidual_swap, virtualDivergence_swap]
+        exact hbase j) hu hP hrep hpRep i
   rw [fullResidual_swap] at he
   exact he
 

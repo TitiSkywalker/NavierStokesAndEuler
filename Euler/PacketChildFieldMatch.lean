@@ -51,26 +51,20 @@ theorem addVelocity_fderiv (ell : ℝ) (hell : ell ≠ 0) (u w : Space → Space
   change fderiv ℝ (fun y => u y+ell • w (ell⁻¹ • y)) x = _
   rw [fderiv_fun_add hu hc,hd]
 
-theorem addPressure_gradient (ell : ℝ) (hell : ell ≠ 0) (p q : Space → ℝ)
-    (x : Space) (hp : DifferentiableAt ℝ p x) (hq : DifferentiableAt ℝ q (ell⁻¹ • x)) :
-    gradient (addPressure ell p q) x = addVelocity ell (gradient p) (gradient q) x := by
-  have hg := EulerSpatialRescaling.pressure_gradient ell hell (fun z => q z.2) (0,x) hq
-  change gradient (fun y => ell^2*q (ell⁻¹ • y)) x =ell • gradient q (ell⁻¹ • x) at hg
-  have hc : DifferentiableAt ℝ (fun y => ell^2*q (ell⁻¹ • y)) x :=
-    (hq.comp x (ell⁻¹ • ContinuousLinearMap.id ℝ Space).differentiableAt).const_mul _
-  change gradient (fun y => p y+ell^2*q (ell⁻¹ • y)) x = _
-  rw [gradient_add _ _ x hp hc,hg]
-  rfl
-
 theorem addPressure_hessian (ell : ℝ) (hell : ell ≠ 0) (p q : Space → ℝ)
     (hp : Differentiable ℝ p) (hq : Differentiable ℝ q) (x : Space)
     (hp1 : DifferentiableAt ℝ (gradient p) x)
     (hq1 : DifferentiableAt ℝ (gradient q) (ell⁻¹ • x)) :
     fderiv ℝ (gradient (addPressure ell p q)) x =
       fderiv ℝ (gradient p) x+fderiv ℝ (gradient q) (ell⁻¹ • x) := by
-  have he : gradient (addPressure ell p q)=addVelocity ell (gradient p) (gradient q) :=
-    funext (fun y => addPressure_gradient ell hell p q y (hp y) (hq _))
-  rw [he]
+  rw [(funext (fun y => (fun (x : Space) (hp : DifferentiableAt ℝ p x) (hq : DifferentiableAt ℝ q (ell⁻¹ • x)) ↦ show gradient (addPressure ell p q) x = addVelocity ell (gradient p) (gradient q) x by
+      have hg := EulerSpatialRescaling.pressure_gradient ell hell (fun z => q z.2) (0,x) hq
+      change gradient (fun y => ell^2*q (ell⁻¹ • y)) x =ell • gradient q (ell⁻¹ • x) at hg
+      have hc : DifferentiableAt ℝ (fun y => ell^2*q (ell⁻¹ • y)) x :=
+        (hq.comp x (ell⁻¹ • ContinuousLinearMap.id ℝ Space).differentiableAt).const_mul _
+      change gradient (fun y => p y+ell^2*q (ell⁻¹ • y)) x = _
+      rw [gradient_add _ _ x hp hc,hg]
+      rfl) y (hp y) (hq _)) : gradient (addPressure ell p q)=addVelocity ell (gradient p) (gradient q))]
   exact addVelocity_fderiv ell hell _ _ x hp1 hq1
 
 end EulerPacketPhysicalLowBounds
@@ -106,12 +100,11 @@ def normalizedPacketPressure (t : Icc (0 : ℝ) A.T) : Space → ℝ :=
 
 theorem normalizedPacketVelocity_smooth (t : Icc (0 : ℝ) A.T) :
     ContDiff ℝ ∞ (A.normalizedPacketVelocity m hm J support hSupport B residual k I t) := by
-  have hi := continuousInverse_contDiff (A.transverseData m hm J support hSupport)
-    (fun s x => A.packetPosition (s,x)) I.normalized (fun s x => A.packetPosition_spatial s x)
-    I.normalized_right I.normalized_continuous t
   exact (graphReconstruction_contDiff (A.transverseData m hm J support hSupport) P κ k
     (exactPacketOfResidual P B residual).velocity.pointField
-    (exactPacketOfResidual P B residual).velocity.pointField_smooth t).comp hi
+    (exactPacketOfResidual P B residual).velocity.pointField_smooth t).comp (continuousInverse_contDiff (A.transverseData m hm J support hSupport)
+        (fun s x => A.packetPosition (s,x)) I.normalized (fun s x => A.packetPosition_spatial s x)
+        I.normalized_right I.normalized_continuous t)
 
 
 theorem normalizedPacketPressure_smooth (hk : k*κ=1) (t : Icc (0 : ℝ) A.T) :

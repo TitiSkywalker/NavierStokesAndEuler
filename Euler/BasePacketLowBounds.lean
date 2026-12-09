@@ -38,13 +38,13 @@ def firstPacketData : EulerTransversePacketProvider.Data FirstPlane :=
   (packetBaseParent β hβ ell hell hell1 T hT hTB).transverseData
     firstNormal firstNormal_unit firstFrame support compact
 
-theorem firstPacket_primary_size (t : Icc (0 : ℝ) T) (x : Space) :
+theorem firstPacket_primary_size (t : Icc (0 : ℝ) T) x :
     ‖(firstPacketData β hβ ell hell hell1 T hT hTB).normal.field t x‖*
       ‖EulerPacketForwardFactorization.canonicalVelocity
         (firstPacketData β hβ ell hell hell1 T hT hTB) firstCoordinate t x‖ ≤ firstRatio := by
   apply primary_size_le (firstPacketData β hβ ell hell hell1 T hT hTB)
     initialCoefficientCost initialCoefficientCost_nonneg x
-    (fun s => packetBase_strain_bound β hβ ell hell hell1 T hT hTB s x)
+    (packetBase_strain_bound β hβ ell hell hell1 T hT hTB · x)
     (packetBase_short T hTB) firstCoordinate
   · change ‖((packetBaseParent β hβ ell hell hell1 T hT hTB).transverseData
       firstNormal firstNormal_unit firstFrame support compact).normal.field
@@ -57,7 +57,7 @@ theorem firstPacket_primary_size (t : Icc (0 : ℝ) T) (x : Space) :
     rw [source_frame_initial,firstCoordinate_map]
     simp
 
-theorem firstPacket_primary_flux (t : Icc (0 : ℝ) T) (x : Space) :
+theorem firstPacket_primary_flux (t : Icc (0 : ℝ) T) x :
     0 ≤ ⟪(firstPacketData β hβ ell hell hell1 T hT hTB).normal.field t x,
       (firstPacketData β hβ ell hell hell1 T hT hTB).M.field t x
         (EulerPacketForwardFactorization.canonicalVelocity
@@ -67,13 +67,11 @@ theorem firstPacket_primary_flux (t : Icc (0 : ℝ) T) (x : Space) :
   exact (by norm_num : (0 : ℝ) ≤ 1/2).trans
     (firstPacket_pressure_numerator β hβ ell hell hell1 T hT hTB t x hx)
 
-theorem packetBase_physical_strain (t : Icc (0 : ℝ) T) (x : Space) :
+theorem packetBase_physical_strain (t : Icc (0 : ℝ) T) x :
     ‖fderiv ℝ (fun y => (packetBaseState β hβ ell hell hell1 T hT hTB).evolution.velocity (t,y)) x‖ ≤
-      initialCoefficientCost := by
-  rw [← (packetBaseState β hβ ell hell hell1 T hT hTB).evolution.strain_at_normalized_inverse t x]
-  exact packetBase_strain_bound β hβ ell hell hell1 T hT hTB t _
+      initialCoefficientCost := by simp [← (packetBaseState β hβ ell hell hell1 T hT hTB).evolution.strain_at_normalized_inverse t x, packetBase_strain_bound]
 
-theorem packetBase_physical_force (t : Icc (0 : ℝ) T) (x : Space) :
+theorem packetBase_physical_force (t : Icc (0 : ℝ) T) x :
     ‖fderiv ℝ ((packetBaseState β hβ ell hell hell1 T hT hTB).evolution.force t) x‖ ≤
       initialCoefficientCost := by
   let E := (packetBaseState β hβ ell hell hell1 T hT hTB).evolution
@@ -82,7 +80,7 @@ theorem packetBase_physical_force (t : Icc (0 : ℝ) T) (x : Space) :
   erw [E.curvature_eq] at h
   change ‖fderiv ℝ (E.force t)
     ((packetBaseParent β hβ ell hell hell1 T hT hTB).position t (ell • (ell⁻¹ • E.inverse.field t x)))‖ ≤ _ at h
-  simp only [smul_smul,mul_inv_cancel₀ hell.ne',one_smul] at h
+  simp [smul_smul,mul_inv_cancel₀ hell.ne',one_smul] at h
   erw [E.inverse.right_inverse] at h
   exact h
 

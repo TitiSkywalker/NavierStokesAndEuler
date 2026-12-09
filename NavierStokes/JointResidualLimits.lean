@@ -52,25 +52,20 @@ variable {ι X V : Type*} [TopologicalSpace X] [PseudoMetricSpace V]
 No continuity or local-uniform convergence of the boundary map is assumed. -/
 theorem continuous_of_joint_limits
     (hlim : ∀ x, Tendsto F (p ×ˢ 𝓝 x) (𝓝 (L x))) : Continuous L := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro x
-  apply Metric.tendsto_nhds.mpr
+  apply Metric.tendsto_nhds.2
   intro ε hε
-  have hh : {q : ι × X | dist (F q) (L x) < ε / 2} ∈ p ×ˢ 𝓝 x :=
-    (hlim x).eventually (Metric.ball_mem_nhds (L x) (half_pos hε))
-  obtain ⟨U, hU, W, hW, hUW⟩ := Filter.mem_prod_iff.mp hh
+  obtain ⟨U, hU, W, hW, hUW⟩ := mem_prod_iff.1 ((hlim x).eventually (Metric.ball_mem_nhds (L x) (half_pos hε)) : {q | dist (F q) (L x) < ε / 2} ∈ p ×ˢ 𝓝 x)
   filter_upwards [hW] with y hy
-  have hpoint : Tendsto (fun i => F (i, y)) p (𝓝 (L y)) :=
+  have hA : Tendsto (fun i => F (i, y)) p (𝓝 (L y)) :=
     (hlim y).comp (tendsto_id.prodMk tendsto_const_nhds)
-  have hnear : ∀ᶠ i in p, dist (F (i, y)) (L y) < ε / 2 :=
-    hpoint.eventually (Metric.ball_mem_nhds (L y) (half_pos hε))
   have hU' : ∀ᶠ i in p, i ∈ U := hU
-  obtain ⟨i, hiU, hi⟩ := (hU'.and hnear).exists
-  have hix : dist (F (i, y)) (L x) < ε / 2 := hUW ⟨hiU, hy⟩
+  obtain ⟨i, hiU, hi⟩ := (hU'.and (hA.eventually (Metric.ball_mem_nhds (L y) (half_pos hε)) : ∀ᶠ i in p, dist (F (i, y)) (L y) < ε / 2)).exists
   calc
     dist (L y) (L x) ≤ dist (L y) (F (i, y)) + dist (F (i, y)) (L x) :=
       dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add (by simpa only [dist_comm] using hi) hix
+    _ < ε / 2 + ε / 2 := add_lt_add (by simpa [dist_comm] using hi) (hUW ⟨hiU, hy⟩ : dist (F (i, y)) (L x) < ε / 2)
     _ = ε := by ring
 
 /-- Reverse joint-to-local-uniform implication, using the uniform-space
@@ -78,11 +73,9 @@ characterization of local uniform convergence. -/
 theorem locallyUniform_of_joint_limits
     (hlim : ∀ x, Tendsto F (p ×ˢ 𝓝 x) (𝓝 (L x))) :
     TendstoLocallyUniformly (fun i x => F (i, x)) L p := by
-  apply tendstoLocallyUniformly_iff_forall_tendsto.mpr
+  apply tendstoLocallyUniformly_iff_forall_tendsto.2
   intro x
-  have hL : Tendsto (fun q : ι × X => L q.2) (p ×ˢ 𝓝 x) (𝓝 (L x)) :=
-    ((continuous_of_joint_limits hlim).tendsto x).comp tendsto_snd
-  exact (tendsto_right_nhds_uniformity.comp hL).uniformity_trans
+  exact (tendsto_right_nhds_uniformity.comp (((continuous_of_joint_limits hlim).tendsto x).comp tendsto_snd : Tendsto (fun q => L q.2) (p ×ˢ 𝓝 x) (𝓝 (L x)))).uniformity_trans
     (tendsto_left_nhds_uniformity.comp (hlim x))
 
 end JointTopology
@@ -102,41 +95,32 @@ structure OneSidedExtension (f : SpaceTime → V) (x : Space) where
   agrees : EqOn value f (domain ∩ SpacetimeEndpoint.openPast 1)
 
 def AwayExtensions (f : SpaceTime → V) : Prop :=
-  ∀ x : Space, x ≠ 0 → Nonempty (OneSidedExtension f x)
+  ∀ x, x ≠ 0 → Nonempty (OneSidedExtension f x)
 
 def VanishingJointJets (f : SpaceTime → V) : Prop :=
-  ∀ n : ℕ, Tendsto (iteratedFDeriv ℝ n f)
+  ∀ n, Tendsto (iteratedFDeriv ℝ n f)
     (𝓝[SpacetimeEndpoint.openPast 1] ((1 : ℝ), (0 : Space))) (𝓝 0)
 
 theorem past_filter (x : Space) :
-    𝓝[SpacetimeEndpoint.openPast 1] ((1 : ℝ), x) = (𝓝[<] (1 : ℝ)) ×ˢ 𝓝 x := by
-  simp only [SpacetimeEndpoint.openPast, nhdsWithin_prod_eq, nhdsWithin_univ]
+    𝓝[SpacetimeEndpoint.openPast 1] ((1 : ℝ), x) = (𝓝[<] (1 : ℝ)) ×ˢ 𝓝 x := by simp [SpacetimeEndpoint.openPast, nhdsWithin_prod_eq, nhdsWithin_univ]
 
-theorem OneSidedExtension.eventuallyEq {f : SpaceTime → V} {x : Space}
+theorem OneSidedExtension.eventuallyEq {f : SpaceTime → V} {x}
     (e : OneSidedExtension f x) :
     f =ᶠ[𝓝[SpacetimeEndpoint.openPast 1] (1, x)] e.value := by
   filter_upwards [self_mem_nhdsWithin,
     nhdsWithin_le_nhds (e.isOpen.mem_nhds e.mem)] with z hz he
   exact (e.agrees ⟨he, hz⟩).symm
 
-/-- Local agreement on the open past gives agreement of every actual jet. -/
-theorem OneSidedExtension.jets_eventuallyEq {f : SpaceTime → V} {x : Space}
-    (e : OneSidedExtension f x) (n : ℕ) :
-    iteratedFDeriv ℝ n f =ᶠ[𝓝[SpacetimeEndpoint.openPast 1] (1, x)]
-      iteratedFDeriv ℝ n e.value := by
-  have he := e.eventuallyEq.iteratedFDerivWithin (𝕜 := ℝ) n
-  filter_upwards [he, self_mem_nhdsWithin] with z hz hp
-  simpa only [iteratedFDerivWithin_of_isOpen n (SpacetimeEndpoint.openPast_isOpen 1) hp] using hz
-
-theorem OneSidedExtension.jet_tendsto {f : SpaceTime → V} {x : Space}
-    (e : OneSidedExtension f x) (n : ℕ) :
+theorem OneSidedExtension.jet_tendsto {f : SpaceTime → V} {x}
+    (e : OneSidedExtension f x) n :
     Tendsto (iteratedFDeriv ℝ n f) (𝓝[SpacetimeEndpoint.openPast 1] (1, x))
       (𝓝 (iteratedFDeriv ℝ n e.value (1, x))) := by
-  have hg : ContDiffAt ℝ ∞ e.value (1, x) := e.smooth.contDiffAt (e.isOpen.mem_nhds e.mem)
-  have hj : ContDiffAt ℝ 0 (iteratedFDeriv ℝ n e.value) (1, x) :=
-    hg.iteratedFDeriv_right (by exact_mod_cast (le_top : 0 + (n : ℕ∞) ≤ ⊤))
-  exact (hj.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr'
-    (e.jets_eventuallyEq n).symm
+  exact (((e.smooth.contDiffAt (e.isOpen.mem_nhds e.mem) : ContDiffAt ℝ ∞ e.value (1, x)).iteratedFDeriv_right (by exact_mod_cast (le_top : 0 + (n : ℕ∞) ≤ ⊤)) : ContDiffAt ℝ 0 (iteratedFDeriv ℝ n e.value) (1, x)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr'
+    (((fun {f : SpaceTime → V} {x : Space}
+      e n ↦ show iteratedFDeriv ℝ n f =ᶠ[𝓝[SpacetimeEndpoint.openPast 1] (1, x)]
+        iteratedFDeriv ℝ n e.value by
+        filter_upwards [(e.eventuallyEq.iteratedFDerivWithin (𝕜 := ℝ) n), self_mem_nhdsWithin] with z hz hp
+        simpa [iteratedFDerivWithin_of_isOpen n (SpacetimeEndpoint.openPast_isOpen 1) hp] using hz) e) n).symm
 
 /-- One family of tensors, selected from actual extensions away from zero.
 At the origin each tensor is explicitly zero. -/
@@ -146,19 +130,18 @@ noncomputable def boundaryLimits (f : SpaceTime → V) (hext : AwayExtensions f)
   exact if hx : x = 0 then 0 else
     ftaylorSeries ℝ (Classical.choice (hext x hx)).value (1, x)
 
-@[simp] theorem boundaryLimits_zero (f : SpaceTime → V) (hext : AwayExtensions f) (n : ℕ) :
+@[simp] theorem boundaryLimits_zero (f : SpaceTime → V) hext n :
     boundaryLimits f hext 0 n = 0 := by
   simp [boundaryLimits]
 
 theorem boundaryLimits_joint {f : SpaceTime → V} (hzero : VanishingJointJets f)
-    (hext : AwayExtensions f) (n : ℕ) (x : Space) :
+    hext n (x : Space) :
     Tendsto (iteratedFDeriv ℝ n f) (𝓝[SpacetimeEndpoint.openPast 1] (1, x))
       (𝓝 (boundaryLimits f hext x n)) := by
-  classical
   by_cases hx : x = 0
   · subst x
-    simpa only [boundaryLimits_zero] using hzero n
-  · simp only [boundaryLimits, dite_eq_right hx]
+    simpa [boundaryLimits_zero] using hzero n
+  · simp [boundaryLimits, dite_eq_right hx]
     exact (Classical.choice (hext x hx)).jet_tendsto n
 
 end ActualJets

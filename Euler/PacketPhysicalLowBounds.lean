@@ -58,28 +58,15 @@ theorem flux_abs_le (M : Matrix) (r w : Space) :
 
 theorem quadratic_le_norm (M : Matrix) (z : Space) :
     ⟪M z,z⟫_ℝ ≤ ‖M‖*‖z‖^2 := by
-  have h := (le_abs_self ⟪M z,z⟫_ℝ).trans
-    (by simpa only [Real.norm_eq_abs] using norm_inner_le_norm (𝕜 := ℝ) (M z) z)
-  exact h.trans ((mul_le_mul_of_nonneg_right (M.le_opNorm z) (norm_nonneg z)).trans_eq (by ring))
-
-theorem shearTerm_norm (amp slope : ℝ) (r w : Space) :
-    ‖shearTerm amp slope r w‖=|amp| *|slope| *(‖r‖*‖w‖) := by
-  simp only [shearTerm,norm_smul,Real.norm_eq_abs,abs_mul,norm_rankOne]
-  ring
-
-theorem pressureTerm_norm (amp slope : ℝ) (M : Matrix) (r w : Space) :
-    ‖pressureTerm amp slope M r w‖=2*|amp| *|⟪r,M w⟫_ℝ| *|slope| := by
-  by_cases hr : r=0
-  · simp [pressureTerm,hr]
-  have hn : ‖r‖ ≠ 0 := norm_ne_zero_iff.mpr hr
-  simp only [pressureTerm,norm_smul,Real.norm_eq_abs,abs_div,abs_mul,abs_neg,
-    abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),abs_pow,abs_norm,norm_rankOne]
-  field_simp
+  exact ((le_abs_self ⟪M z,z⟫_ℝ).trans
+      (by simpa only [Real.norm_eq_abs] using norm_inner_le_norm (𝕜 := ℝ) (M z) z)).trans ((mul_le_mul_of_nonneg_right (M.le_opNorm z) (norm_nonneg z)).trans_eq (by ring))
 
 theorem shearTerm_norm_le (amp slope δ : ℝ) (r w : Space)
     (hamp : 0 ≤ amp) (hslope : |slope| ≤ δ⁻¹) :
     ‖shearTerm amp slope r w‖ ≤ (amp*(‖r‖*‖w‖))/δ := by
-  rw [shearTerm_norm,abs_of_nonneg hamp]
+  rw [(fun (amp slope : ℝ) (r w : Space) ↦ show ‖shearTerm amp slope r w‖=|amp| *|slope| *(‖r‖*‖w‖) by
+      simp only [shearTerm,norm_smul,Real.norm_eq_abs,abs_mul,norm_rankOne]
+      ring),abs_of_nonneg hamp]
   calc
     _ ≤ amp*δ⁻¹*(‖r‖*‖w‖) := by gcongr
     _ = _ := by ring
@@ -87,52 +74,21 @@ theorem shearTerm_norm_le (amp slope δ : ℝ) (r w : Space)
 theorem pressureTerm_norm_le (amp slope δ : ℝ) (M : Matrix) (r w : Space)
     (hamp : 0 ≤ amp) (hslope : |slope| ≤ δ⁻¹) :
     ‖pressureTerm amp slope M r w‖ ≤ 2*‖M‖*(amp*(‖r‖*‖w‖))/δ := by
-  rw [pressureTerm_norm,abs_of_nonneg hamp]
+  rw [(fun (amp slope : ℝ) (M : Matrix) (r w : Space) ↦ show ‖pressureTerm amp slope M r w‖=2*|amp| *|⟪r,M w⟫_ℝ| *|slope| by
+      by_cases hr : r=0
+      · simp [pressureTerm,hr]
+      have hn : ‖r‖ ≠ 0 := norm_ne_zero_iff.2 hr
+      simp only [pressureTerm,norm_smul,Real.norm_eq_abs,abs_div,abs_mul,abs_neg,
+        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),abs_pow,abs_norm,norm_rankOne]
+      field_simp),abs_of_nonneg hamp]
   have hi : 0 ≤ δ⁻¹ := (abs_nonneg slope).trans hslope
   calc
     _ ≤ 2*amp*(‖M‖*(‖r‖*‖w‖))*δ⁻¹ := by gcongr; exact flux_abs_le M r w
     _ = _ := by ring
 
-theorem pressureTerm_quadratic (amp slope : ℝ) (M : Matrix) (r w z : Space) :
-    ⟪pressureTerm amp slope M r w z,z⟫_ℝ =
-      (-2*amp*⟪r,M w⟫_ℝ*slope)*(⟪r,z⟫_ℝ^2/‖r‖^2) := by
-  simp only [pressureTerm,smul_apply,rankOne_apply,real_inner_smul_left]
-  ring
-
-theorem normal_projection_quadratic_le (r z : Space) :
-    ⟪r,z⟫_ℝ^2/‖r‖^2 ≤ ‖z‖^2 := by
-  by_cases hr : r=0
-  · simp [hr]
-  have hn : 0 < ‖r‖^2 := sq_pos_of_pos (norm_pos_iff.mpr hr)
-  have h := norm_inner_le_norm (𝕜 := ℝ) r z
-  have hsq := pow_le_pow_left₀ (norm_nonneg ⟪r,z⟫_ℝ) h 2
-  rw [Real.norm_eq_abs,sq_abs] at hsq
-  exact (div_le_iff₀ hn).2 (by linarith only [hsq])
-
-theorem pressureTerm_upper_flux (amp slope : ℝ) (M : Matrix) (r w z : Space)
-    (hamp : 0 ≤ amp) (hslope : -1 ≤ slope) (hflux : 0 ≤ ⟪r,M w⟫_ℝ) :
-    ⟪pressureTerm amp slope M r w z,z⟫_ℝ ≤ 2*amp*⟪r,M w⟫_ℝ*‖z‖^2 := by
-  have hc : 0 ≤ 2*amp*⟪r,M w⟫_ℝ := by positivity
-  have hs : -2*amp*⟪r,M w⟫_ℝ*slope ≤ 2*amp*⟪r,M w⟫_ℝ := by
-    linarith only [mul_le_mul_of_nonneg_left hslope hc]
-  rw [pressureTerm_quadratic]
-  exact (mul_le_mul_of_nonneg_right hs (div_nonneg (sq_nonneg _) (sq_nonneg _))).trans
-    (mul_le_mul_of_nonneg_left (normal_projection_quadratic_le r z) hc)
-
-theorem pressureTerm_upper (amp slope : ℝ) (M : Matrix) (r w z : Space)
-    (hamp : 0 ≤ amp) (hslope : -1 ≤ slope) (hflux : 0 ≤ ⟪r,M w⟫_ℝ) :
-    ⟪pressureTerm amp slope M r w z,z⟫_ℝ ≤
-      2*‖M‖*(amp*(‖r‖*‖w‖))*‖z‖^2 := by
-  apply (pressureTerm_upper_flux amp slope M r w z hamp hslope hflux).trans
-  have hf := (le_abs_self ⟪r,M w⟫_ℝ).trans (flux_abs_le M r w)
-  calc
-    _ ≤ 2*amp*(‖M‖*(‖r‖*‖w‖))*‖z‖^2 := by gcongr
-    _ = _ := by ring
-
 theorem norm_of_remainder (A B Q : Matrix) (e : ℝ) (he : ‖A-B-Q‖ ≤ e) :
     ‖A‖ ≤ ‖B‖+‖Q‖+e := by
-  have h : A=B+Q+(A-B-Q) := by module
-  rw [h]
+  rw [(by module : A=B+Q+(A-B-Q))]
   exact (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _)) he)
 
 theorem quadratic_of_remainder (A B Q : Matrix) (e K C : ℝ)
@@ -141,10 +97,9 @@ theorem quadratic_of_remainder (A B Q : Matrix) (e K C : ℝ)
     ⟪A z,z⟫_ℝ ≤ (K+C+e)*‖z‖^2 := by
   have hE := (quadratic_le_norm (A-B-Q) z).trans
     (mul_le_mul_of_nonneg_right he (sq_nonneg _))
-  have h : A=B+Q+(A-B-Q) := by module
   calc
     _ = ⟪B z,z⟫_ℝ+⟪Q z,z⟫_ℝ+⟪(A-B-Q) z,z⟫_ℝ := by
-      conv_lhs => rw [h]
+      conv_lhs => rw [(by module : A=B+Q+(A-B-Q))]
       simp only [add_apply,inner_add_left]
     _ ≤ K*‖z‖^2+C*‖z‖^2+e*‖z‖^2 := add_le_add (add_le_add (hB z) (hQ z)) hE
     _ = _ := by ring
@@ -165,21 +120,36 @@ theorem good_step_bounds (A B H J M : Matrix) (r w : Space)
   have hslope := profile_deriv_abs δ hδ hδ1 θ
   have hs : 0 ≤ size := by nlinarith only [hδ,hsize,mul_nonneg hamp (mul_nonneg (norm_nonneg r) (norm_nonneg w))]
   have hV : 0 ≤ V := (norm_nonneg _).trans hM
-  have hv : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size :=
-    (shearTerm_norm_le amp _ δ r w hamp hslope).trans ((div_le_iff₀ hδ).2 (by linarith only [hsize]))
-  have hp : ‖pressureTerm amp (deriv (profile δ) θ) M r w‖ ≤ 2*V*size :=
-    (pressureTerm_norm_le amp _ δ M r w hamp hslope).trans
-    ((div_le_iff₀ hδ).2 (by nlinarith only [mul_le_mul_of_nonneg_left hsize (by positivity : 0 ≤ 2*‖M‖),
-      mul_le_mul_of_nonneg_right hM (by positivity : 0 ≤ 2*δ*size)]))
-  refine ⟨(norm_of_remainder A B _ ev hev).trans (by linarith only [hB,hv]),
-    (norm_of_remainder H J _ ep hep).trans (by linarith only [hJ,hp]),?_⟩
+  refine ⟨(norm_of_remainder A B _ ev hev).trans (by linarith only [hB,((shearTerm_norm_le amp _ δ r w hamp hslope).trans ((div_le_iff₀ hδ).2 (by linarith only [hsize])) : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size)]),
+    (norm_of_remainder H J _ ep hep).trans (by linarith only [hJ,((pressureTerm_norm_le amp _ δ M r w hamp hslope).trans
+        ((div_le_iff₀ hδ).2 (by nlinarith only [mul_le_mul_of_nonneg_left hsize (by positivity : 0 ≤ 2*‖M‖),
+          mul_le_mul_of_nonneg_right hM (by positivity : 0 ≤ 2*δ*size)])) : ‖pressureTerm amp (deriv (profile δ) θ) M r w‖ ≤ 2*V*size)]),?_⟩
   apply quadratic_of_remainder H J _ ep Kupper (2*V*δ*size) hep hupper
   intro z
-  have hh := pressureTerm_upper amp _ M r w z hamp (profile_deriv_lower δ hδ θ) hflux
-  have hcost : 2*‖M‖*(amp*(‖r‖*‖w‖)) ≤ 2*V*δ*size := by
-    nlinarith only [mul_le_mul_of_nonneg_left hsize (by positivity : 0 ≤ 2*‖M‖),
-      mul_le_mul_of_nonneg_right hM (by positivity : 0 ≤ 2*δ*size)]
-  exact hh.trans (mul_le_mul_of_nonneg_right hcost (sq_nonneg _))
+  exact ((fun (amp slope : ℝ) (M : Matrix) (r w z : Space)
+      (hamp : 0 ≤ amp) (hslope : -1 ≤ slope) (hflux : 0 ≤ ⟪r,M w⟫_ℝ) ↦ show ⟪pressureTerm amp slope M r w z,z⟫_ℝ ≤
+        2*‖M‖*(amp*(‖r‖*‖w‖))*‖z‖^2 by
+      apply ((show ⟪pressureTerm amp slope M r w z,z⟫_ℝ ≤ 2*amp*⟪r,M w⟫_ℝ*‖z‖^2 by
+          have hc : 0 ≤ 2*amp*⟪r,M w⟫_ℝ := by positivity
+          rw [(fun (amp slope : ℝ) (M : Matrix) (r w z : Space) ↦ show ⟪pressureTerm amp slope M r w z,z⟫_ℝ =
+                (-2*amp*⟪r,M w⟫_ℝ*slope)*(⟪r,z⟫_ℝ^2/‖r‖^2) by
+              simp only [pressureTerm,smul_apply,rankOne_apply,real_inner_smul_left]
+              ring)]
+          exact (mul_le_mul_of_nonneg_right (show -2*amp*⟪r,M w⟫_ℝ*slope ≤ 2*amp*⟪r,M w⟫_ℝ by linarith only [mul_le_mul_of_nonneg_left hslope hc]) (div_nonneg (sq_nonneg _) (sq_nonneg _))).trans
+            (mul_le_mul_of_nonneg_left ((show ⟪r,z⟫_ℝ^2/‖r‖^2 ≤ ‖z‖^2 by
+                by_cases hr : r=0
+                · simp [hr]
+                have hn : 0 < ‖r‖^2 := sq_pos_of_pos (norm_pos_iff.2 hr)
+                have h := norm_inner_le_norm (𝕜 := ℝ) r z
+                have hsq := pow_le_pow_left₀ (norm_nonneg ⟪r,z⟫_ℝ) h 2
+                rw [Real.norm_eq_abs,sq_abs] at hsq
+                exact (div_le_iff₀ hn).2 (by linarith only [hsq]))) hc))).trans
+      have hf := (le_abs_self ⟪r,M w⟫_ℝ).trans (flux_abs_le M r w)
+      calc
+        _ ≤ 2*amp*(‖M‖*(‖r‖*‖w‖))*‖z‖^2 := by gcongr
+        _ = _ := by ring) amp _ M r w z hamp (profile_deriv_lower δ hδ θ) hflux).trans (mul_le_mul_of_nonneg_right (show 2*‖M‖*(amp*(‖r‖*‖w‖)) ≤ 2*V*δ*size by
+      nlinarith only [mul_le_mul_of_nonneg_left hsize (by positivity : 0 ≤ 2*‖M‖),
+        mul_le_mul_of_nonneg_right hM (by positivity : 0 ≤ 2*δ*size)]) (sq_nonneg _))
 
 /-- Without a sign assertion the same absolute estimate controls the
 positive Hessian cost. This is used on history and early forward times. -/
@@ -197,15 +167,13 @@ theorem absolute_step_bounds (A B H J M : Matrix) (r w : Space)
   have hs : 0 ≤ size := by
     nlinarith only [hδ,hsize,mul_nonneg hamp (mul_nonneg (norm_nonneg r) (norm_nonneg w))]
   have hV : 0 ≤ V := (norm_nonneg _).trans hM
-  have hv : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size :=
-    (shearTerm_norm_le amp _ δ r w hamp hslope).trans
-      ((div_le_iff₀ hδ).2 (by linarith only [hsize]))
   have hp : ‖pressureTerm amp (deriv (profile δ) θ) M r w‖ ≤ 2*V*size :=
     (pressureTerm_norm_le amp _ δ M r w hamp hslope).trans
       ((div_le_iff₀ hδ).2 (by nlinarith only [
         mul_le_mul_of_nonneg_left hsize (by positivity : 0 ≤ 2*‖M‖),
         mul_le_mul_of_nonneg_right hM (by positivity : 0 ≤ 2*δ*size)]))
-  refine ⟨(norm_of_remainder A B _ ev hev).trans (by linarith only [hB,hv]),
+  refine ⟨(norm_of_remainder A B _ ev hev).trans (by linarith only [hB,((shearTerm_norm_le amp _ δ r w hamp hslope).trans
+      ((div_le_iff₀ hδ).2 (by linarith only [hsize])) : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size)]),
     (norm_of_remainder H J _ ep hep).trans (by linarith only [hJ,hp]),?_⟩
   apply quadratic_of_remainder H J _ ep Kupper (2*V*size) hep hupper
   intro z

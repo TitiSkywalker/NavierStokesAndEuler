@@ -57,8 +57,7 @@ theorem smoothOrbit_contDiff (n : ℕ) (u : L2) : ContDiff ℝ ∞ (smoothOrbit 
     (kernel_smooth n) (EulerMeanTimeTranslation.translation_continuous u).locallyIntegrable
 
 theorem mollify_eq_integral (n : ℕ) (u : L2) :
-    mollify n u=∫ y : Space, kernel n y • translation (-y) u := by
-  simp only [mollify,smoothOrbit,convolution_def,ContinuousLinearMap.lsmul_apply,zero_sub]
+    mollify n u=∫ y : Space, kernel n y • translation (-y) u := by simp [mollify, smoothOrbit, convolution_def, ContinuousLinearMap.lsmul_apply, zero_sub]
 
 theorem kernel_orbit_integrable (n : ℕ) (u : L2) :
     Integrable (fun y : Space => kernel n y • translation (-y) u) :=
@@ -74,9 +73,7 @@ theorem mollify_norm_le (n : ℕ) (u : L2) : ‖mollify n u‖ ≤ ‖u‖ := by
   exact Eventually.of_forall (fun y => by
     rw [norm_smul,LinearIsometry.norm_map,Real.norm_eq_abs,abs_of_nonneg (kernel_nonneg n y)])
 
-theorem mollify_add (n : ℕ) (u v : L2) : mollify n (u+v)=mollify n u+mollify n v := by
-  simp only [mollify_eq_integral,map_add,smul_add]
-  exact integral_add (kernel_orbit_integrable n u) (kernel_orbit_integrable n v)
+theorem mollify_add (n : ℕ) (u v : L2) : mollify n (u+v)=mollify n u+mollify n v := by simp [mollify_eq_integral, map_add, smul_add, integral_add, kernel_orbit_integrable]
 
 theorem mollify_smul (n : ℕ) (c : ℝ) (u : L2) : mollify n (c • u)=c • mollify n u := by
   simp only [mollify_eq_integral,map_smul]
@@ -100,34 +97,24 @@ theorem mollify_translation (n : ℕ) (a : Space) (u : L2) :
   rw [mollify_eq_integral,mollify_eq_integral]
   change (translation a).toContinuousLinearMap
     (∫ y : Space, kernel n y • translation (-y) u)=_
-  rw [← (translation a).toContinuousLinearMap.integral_comp_comm (kernel_orbit_integrable n u)]
+  simp only [← (translation a).toContinuousLinearMap.integral_comp_comm (kernel_orbit_integrable n u)]
   apply integral_congr_ae
   exact Eventually.of_forall (fun y => by
     simp only [map_smul,LinearIsometry.coe_toContinuousLinearMap]
     rw [translation_add,translation_add,add_comm a])
 
-theorem smoothOrbit_eq (n : ℕ) (u : L2) (x : Space) :
-    smoothOrbit n u x=translation x (mollify n u) := by
-  rw [mollify_eq_integral]
-  change _=(translation x).toContinuousLinearMap
-    (∫ y : Space, kernel n y • translation (-y) u)
-  rw [← (translation x).toContinuousLinearMap.integral_comp_comm (kernel_orbit_integrable n u)]
-  simp only [smoothOrbit,convolution_def,ContinuousLinearMap.lsmul_apply]
-  apply integral_congr_ae
-  exact Eventually.of_forall (fun y => by
-    simp only [map_smul,LinearIsometry.coe_toContinuousLinearMap,translation_add,sub_eq_add_neg])
-
 theorem mollify_smooth (n : ℕ) (u : L2) :
     ContDiff ℝ ∞ (fun a => translation a (mollify n u)) := by
   convert smoothOrbit_contDiff n u using 1
-  exact funext (fun a => (smoothOrbit_eq n u a).symm)
-
-theorem translation_inner_shift (a : Space) (u v : L2) :
-    ⟪translation a u,v⟫_ℝ=⟪u,translation (-a) v⟫_ℝ := by
-  calc
-    _=⟪translation a u,translation a (translation (-a) v)⟫_ℝ := by
-      rw [translation_add,add_neg_cancel,translation_zero]
-    _=_ := (translation a).inner_map_map _ _
+  exact funext (fun a => ((fun (x : Space) ↦ show smoothOrbit n u x=translation x (mollify n u) by
+      rw [mollify_eq_integral]
+      change _=(translation x).toContinuousLinearMap
+        (∫ y : Space, kernel n y • translation (-y) u)
+      rw [← (translation x).toContinuousLinearMap.integral_comp_comm (kernel_orbit_integrable n u)]
+      simp only [smoothOrbit,convolution_def,ContinuousLinearMap.lsmul_apply]
+      apply integral_congr_ae
+      exact Eventually.of_forall (fun y => by
+        simp only [map_smul,LinearIsometry.coe_toContinuousLinearMap,translation_add,sub_eq_add_neg])) a).symm)
 
 theorem mollify_symmetric (n : ℕ) (u v : L2) :
     ⟪mollify n u,v⟫_ℝ=⟪u,mollify n v⟫_ℝ := by
@@ -139,24 +126,19 @@ theorem mollify_symmetric (n : ℕ) (u v : L2) :
   exact Eventually.of_forall (fun y => by
     dsimp only
     rw [kernel_neg,neg_neg,real_inner_smul_right,real_inner_smul_right,
-      real_inner_comm _ v,translation_inner_shift])
-
-theorem translation_increment (A : EulerLpTranslation.SmoothL2Field Space) (a : Space) :
-    ‖translation a A.toLp-A.toLp‖ ≤ ‖A.derivative.toLp‖*‖a‖ := by
-  have h := A.translation_hasFDerivAt 0
-  simp only [EulerLpTranslation.translation_zero] at h
-  exact (EulerIsometricAction.norm_sub_le_of_hasFDerivAt translation translation_add translation_zero
-    A.toLp _ h a).trans (mul_le_mul_of_nonneg_right
-      (EulerLpDerivative.derivativeMap_norm_le _ _) (norm_nonneg _))
+      real_inner_comm _ v,(fun (a : Space) (u v : L2) ↦ show ⟪translation a u,v⟫_ℝ=⟪u,translation (-a) v⟫_ℝ by
+          calc
+            _=⟪translation a u,translation a (translation (-a) v)⟫_ℝ := by
+              simp only [translation_add, add_neg_cancel, translation_zero]
+            _=_ := (translation a).inner_map_map _ _)])
 
 theorem mollify_error (n : ℕ) (A : EulerLpTranslation.SmoothL2Field Space) :
     ‖mollify n A.toLp-A.toLp‖ ≤ (2*cutoffScale n)*‖A.derivative.toLp‖ := by
-  have he : mollify n A.toLp-A.toLp=
-      ∫ y : Space, kernel n y • (translation (-y) A.toLp-A.toLp) := by
-    simp only [smul_sub,integral_sub (kernel_orbit_integrable n A.toLp)
-      ((kernel_integrable n).smul_const A.toLp),integral_smul_const,kernel_integral,
-      one_smul,mollify_eq_integral]
-  rw [he]
+  rw [(show mollify n A.toLp-A.toLp=
+      ∫ y : Space, kernel n y • (translation (-y) A.toLp-A.toLp) by
+      simp only [smul_sub,integral_sub (kernel_orbit_integrable n A.toLp)
+        ((kernel_integrable n).smul_const A.toLp),integral_smul_const,kernel_integral,
+        one_smul,mollify_eq_integral])]
   have h := norm_integral_le_of_norm_le
     ((kernel_integrable n).mul_const ((2*cutoffScale n)*‖A.derivative.toLp‖))
     (f := fun y : Space => kernel n y • (translation (-y) A.toLp-A.toLp)) ?_
@@ -167,7 +149,12 @@ theorem mollify_error (n : ℕ) (A : EulerLpTranslation.SmoothL2Field Space) :
   by_cases hy : kernel n y=0
   · simp only [hy,zero_mul,le_refl]
   apply mul_le_mul_of_nonneg_left _ (kernel_nonneg n y)
-  apply (translation_increment A (-y)).trans
+  apply ((fun (a : Space) ↦ show ‖translation a A.toLp-A.toLp‖ ≤ ‖A.derivative.toLp‖*‖a‖ by
+      have h := A.translation_hasFDerivAt 0
+      simp only [EulerLpTranslation.translation_zero] at h
+      exact (EulerIsometricAction.norm_sub_le_of_hasFDerivAt translation translation_add translation_zero
+        A.toLp _ h a).trans (mul_le_mul_of_nonneg_right
+          (EulerLpDerivative.derivativeMap_norm_le _ _) (norm_nonneg _))) (-y)).trans
   rw [norm_neg,mul_comm (2*cutoffScale n)]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   have hs : y ∈ Function.support ((bump n).normed volume) := hy

@@ -46,14 +46,10 @@ theorem WordBound.coverTensor_bound (hG : G.WordBound q R A 0)
     (eLpNorm (tensor P (G.toFieldTower.pointField t) n) 2 (liftMeasure P)).toReal ≤
       A * (‖coordinateEquiv.symm.toContinuousLinearMap‖*R)^n * (n.factorial : ℝ)^2 := by
   let J := toJet P (G.toFieldTower.realization (n+q) t)
-  have hl : levelNorm P J n ≤ blockNorm P J q n := by
-    have h := single_le_sum (s := range (q+1)) (f := fun r => levelNorm P J (n+r))
-      (fun r _ => levelNorm_nonneg J) (show 0 ∈ range (q+1) by simp)
-    simpa only [blockNorm, Nat.add_zero] using h
-  have hb : levelNorm P J n ≤ A*majorant R 0 n :=
-    hl.trans ((G.toFieldTower_blockNorm_le (n+q) q n le_rfl t).trans (hG n))
   apply (G.toFieldTower.coverTensor_norm_le_level (n+q) n (by omega) t).trans
-  apply (mul_le_mul_of_nonneg_left hb (pow_nonneg (norm_nonneg _) n)).trans_eq
+  apply (mul_le_mul_of_nonneg_left ((show levelNorm P J n ≤ blockNorm P J q n by
+      simpa only [blockNorm, Nat.add_zero] using (single_le_sum (s := range (q+1)) (f := fun r => levelNorm P J (n+r))
+          (fun r _ => levelNorm_nonneg J) (show 0 ∈ range (q+1) by simp))).trans ((G.toFieldTower_blockNorm_le (n+q) q n le_rfl t).trans (hG n)) : levelNorm P J n ≤ A*majorant R 0 n) (pow_nonneg (norm_nonneg _) n)).trans_eq
   simp only [majorant, Nat.add_zero]
   ring
 

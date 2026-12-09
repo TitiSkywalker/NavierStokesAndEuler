@@ -26,7 +26,7 @@ open Set EulerSmoothLimit EulerLiftedGradientSpace EulerTransverseFrameCoordinat
   EulerAllOrderCorrectionData EulerAllOrderDriftCorrection EulerPacketCorrectionCoefficients
   EulerGraphInvariantFlow EulerLagrangian
 
-variable (A : EulerParentPacketFrames.Parent)
+variable (A : Parent)
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (m : Space) (hm : ‖m‖=1) (J : U ≃ₗᵢ[ℝ] referencePlane m)
   (support : Set Space) (hSupport : IsCompact support)
@@ -54,13 +54,11 @@ variable {P : ℝ} [Fact (0 < P)] {κ : ℝ} {hκ : |κ| ≤ 1}
   (heuler : ∀ t ∈ Ioo 0 A.T, ∀ x, momentumResidual u p (t,x)=0)
 
 include hV hG hYX hvelocity in
-theorem child_velocity_exact (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem child_velocity_exact (t : Icc (0 : ℝ) A.T) x :
     (A.child G k m hgraph nextEll hnext hnext1).velocity.field t x =
       A.exactPacketVelocity m hm J support hSupport B residual k Y u
-        (t,(A.child G k m hgraph nextEll hnext hnext1).position t x) := by
-  have h := A.child_velocity_corrected B V hV G hG k hgraph nextEll hnext hnext1
-    Y (fun s y => u (s,y)) hYX hvelocity t x
-  exact h.trans
+        (t,(A.child G k m hgraph nextEll hnext hnext1).position t x) := (A.child_velocity_corrected B V hV G hG k hgraph nextEll hnext hnext1
+      Y (fun s y => u (s,y)) hYX hvelocity t x).trans
     (A.exactPacketVelocity_eq_corrected m hm J support hSupport B residual k Y u t
       ((A.child G k m hgraph nextEll hnext hnext1).position t x)).symm
 

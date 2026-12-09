@@ -29,9 +29,9 @@ namespace EulerOrdinarySobolev
 
 open Finset EulerSmoothLimit EulerLpTranslation EulerLpTranslation.SmoothL2Field
 
-theorem tensorNorm_sub_triangle (A B C : SmoothL2Field Space) (s : ℕ) :
+theorem tensorNorm_sub_triangle A B C s :
     tensorNorm s (fieldSub A B) ≤ tensorNorm s (fieldSub A C)+tensorNorm s (fieldSub B C) := by
-  simp only [tensorNorm,← sum_add_distrib,jetLp_fieldSub]
+  simp [tensorNorm,← sum_add_distrib,jetLp_fieldSub]
   apply sum_le_sum
   intro n _
   calc
@@ -59,44 +59,36 @@ theorem exists_local_evolution :
   have hT : 0 < T := div_pos (baseHorizon_pos S.J S.j_one S.x_pos) (by norm_num)
   let V : ℕ → Evolution T hT.le := fun n =>
     ((P n).state.regularity.ordinaryEvolution).restrictTime T hT.le (P n).horizon_lower.le
-  have hv (n : ℕ) : ((V n).velocity ⟨0,le_rfl,hT.le⟩).field=
-      fun x => (P n).state.evolution.velocity (0,x) := by
-    funext x
-    exact ((P n).state.regularity.velocity_match ⟨0,le_rfl,(P n).parent.T_pos.le⟩ x).symm
-  have herr (q : ℕ) : Tendsto (fun n => tensorNorm q
+  have hA (q : ℕ) : Tendsto (fun n => tensorNorm q
       (fieldSub ((V n).velocity ⟨0,le_rfl,hT.le⟩) u₀)) atTop (𝓝 0) := by
-    have heq (n : ℕ) : tensorNorm q (fieldSub ((V n).velocity ⟨0,le_rfl,hT.le⟩) u₀)=
-        derivativeSum q ((fun x => (P n).state.evolution.velocity (0,x))-u₀.field) := by
-      rw [tensorNorm_eq_derivativeSum]
-      congr 1
-      funext x
-      rw [fieldSub_field]
-      exact congrArg (fun f : Space → Space => f x-u₀.field x) (hv n)
-    simpa only [heq] using hinit q
-  have hCauchy : ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ i, N ≤ i → ∀ j, N ≤ j →
+    simpa [(fun n ↦ show tensorNorm q (fieldSub ((V n).velocity ⟨0,le_rfl,hT.le⟩) u₀)=
+        derivativeSum q ((fun x => (P n).state.evolution.velocity (0,x))-u₀.field) by
+        rw [tensorNorm_eq_derivativeSum]
+        congr 1
+        funext x
+        rw [fieldSub_field]
+        exact congrArg (fun f => f x-u₀.field x) ((fun n ↦ show ((V n).velocity ⟨0,le_rfl,hT.le⟩).field=
+        fun x => (P n).state.evolution.velocity (0,x) by
+            funext x
+            exact ((P n).state.regularity.velocity_match ⟨0,le_rfl,(P n).parent.T_pos.le⟩ x).symm) n))] using hinit q
+  obtain ⟨L,hL,hLT,E,hE⟩ := exists_local_evolution_of_cauchy V hT (show ∀ ε, 0 < ε → ∃ N, ∀ i, N ≤ i → ∀ j, N ≤ j →
       tensorNorm 3 (fieldSub ((V i).velocity ⟨0,le_rfl,hT.le⟩)
-        ((V j).velocity ⟨0,le_rfl,hT.le⟩)) ≤ ε := by
-    intro ε hε
-    obtain ⟨N,hN⟩ := eventually_atTop.mp ((herr 3).eventually_le_const (by positivity : 0 < ε/2))
-    refine ⟨N,?_⟩
-    intro i hi j hj
-    have h := tensorNorm_sub_triangle ((V i).velocity ⟨0,le_rfl,hT.le⟩)
-      ((V j).velocity ⟨0,le_rfl,hT.le⟩) u₀ 3
-    linarith only [h,hN i hi,hN j hj]
-  have hb : ∀ q, ∃ R : ℝ, ∀ n, tensorNorm q ((V n).velocity ⟨0,le_rfl,hT.le⟩) ≤ R := by
-    intro q
-    obtain ⟨R,hR⟩ := (herr q).bddAbove_range
-    refine ⟨R+tensorNorm q u₀,?_⟩
-    intro n
-    exact (tensorNorm_le_sub_add ((V n).velocity ⟨0,le_rfl,hT.le⟩) u₀ q).trans
-      (add_le_add (hR (mem_range_self n)) le_rfl)
-  have hu : Tendsto (fun n => ((V n).velocity ⟨0,le_rfl,hT.le⟩).toLp) atTop (𝓝 u₀.toLp) := by
-    apply tendsto_iff_norm_sub_tendsto_zero.mpr
-    simpa only [tensorNorm_zero,toLp_fieldSub] using herr 0
-  obtain ⟨L,hL,hLT,E,hE⟩ := exists_local_evolution_of_cauchy V hT hCauchy hb u₀.toLp hu
+        ((V j).velocity ⟨0,le_rfl,hT.le⟩)) ≤ ε by
+      intro ε hε
+      obtain ⟨N,hN⟩ := eventually_atTop.1 ((hA 3).eventually_le_const (by positivity : 0 < ε/2))
+      refine ⟨N,?_⟩
+      intro i hi j hj
+      linarith only [(tensorNorm_sub_triangle ((V i).velocity ⟨0,le_rfl,hT.le⟩)
+          ((V j).velocity ⟨0,le_rfl,hT.le⟩) u₀ 3),hN i hi,hN j hj]) (show ∀ q, ∃ R, ∀ n, tensorNorm q ((V n).velocity ⟨0,le_rfl,hT.le⟩) ≤ R by
+      intro q
+      obtain ⟨R,hR⟩ := (hA q).bddAbove_range
+      refine ⟨R+tensorNorm q u₀,?_⟩
+      intro n
+      exact (tensorNorm_le_sub_add ((V n).velocity ⟨0,le_rfl,hT.le⟩) u₀ q).trans
+        (add_le_add (hR (mem_range_self n)) le_rfl)) u₀.toLp (show Tendsto (fun n => ((V n).velocity ⟨0,le_rfl,hT.le⟩).toLp) atTop (𝓝 u₀.toLp) by
+      apply tendsto_iff_norm_sub_tendsto_zero.2
+      simpa [tensorNorm_zero,toLp_fieldSub] using hA 0)
   refine ⟨L,hL,hLT,E,?_⟩
-  have hae : (E.velocity ⟨0,le_rfl,hL.le⟩).field=ᵐ[volume] u₀.field :=
-    (E.velocity ⟨0,le_rfl,hL.le⟩).toLp_ae.symm.trans (hE ▸ u₀.toLp_ae)
-  exact Measure.eq_of_ae_eq hae (E.velocity ⟨0,le_rfl,hL.le⟩).smooth.continuous u₀.smooth.continuous
+  apply Measure.eq_of_ae_eq ((E.velocity ⟨0,le_rfl,hL.le⟩).toLp_ae.symm.trans (hE ▸ u₀.toLp_ae) : (E.velocity ⟨0,le_rfl,hL.le⟩).field=ᵐ[volume] u₀.field) (E.velocity ⟨0,le_rfl,hL.le⟩).smooth.continuous u₀.smooth.continuous
 
 end EulerPacketInduction.Stage

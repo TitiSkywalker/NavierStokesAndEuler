@@ -76,12 +76,11 @@ theorem exact_physicalPressure_smooth (k : ℝ) (hk : k*κ=1)
     (hYraw : ∀ (t : Icc (0 : ℝ) D.T) x, Yraw (t,x)=Y t x)
     (t : Icc (0 : ℝ) D.T) :
     ContDiff ℝ ∞ (fun y => physicalPressure (S.rawGraphPotential k) Yraw (t,y)) := by
-  have he : (fun y => physicalPressure (S.rawGraphPotential k) Yraw (t,y)) =
-      S.graphPotential k t ∘ Y t := by
-    funext y
-    simp only [physicalPressure,inverseCoordinates,ExactLiftedPacket.rawGraphPotential,
-      projIcc_of_mem D.T_pos.le t.property,Function.comp_def,hYraw]
-  rw [he]
+  rw [(show (fun y => physicalPressure (S.rawGraphPotential k) Yraw (t,y)) =
+      S.graphPotential k t ∘ Y t by
+      funext y
+      simp only [physicalPressure,inverseCoordinates,ExactLiftedPacket.rawGraphPotential,
+        projIcc_of_mem D.T_pos.le t.property,Function.comp_def,hYraw])]
   exact (S.graphPotential_smooth k hk t).comp (continuousInverse_contDiff D X Y hX hXY hY t)
 
 end EulerPacketPhysicalTransform

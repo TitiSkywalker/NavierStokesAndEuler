@@ -39,7 +39,7 @@ local instance instMeasurableSpaceContinuousMultilinearMapRealFinLiftTangent_Smo
 local instance instBorelSpaceContinuousMultilinearMapRealFinLiftTangent_SmoothCylinderGevrey (n : ℕ) : BorelSpace (LiftTangent [×n]→L[ℝ] LiftTangent) := ⟨rfl⟩
 local instance instFiniteDimensionalRealContinuousMultilinearMapFinLiftTangent_SmoothCylinderGevrey (n : ℕ) : FiniteDimensional ℝ (LiftTangent [×n]→L[ℝ] LiftTangent) := by
   let J : (LiftTangent [×n]→L[ℝ] LiftTangent) →ₗ[ℝ]
-      MultilinearMap ℝ (fun _ : Fin n => LiftTangent) LiftTangent :=
+      MultilinearMap ℝ (fun _ => LiftTangent) LiftTangent :=
     ContinuousMultilinearMap.toMultilinearMapLinear
   exact FiniteDimensional.of_injective J ContinuousMultilinearMap.toMultilinearMap_injective
 
@@ -52,38 +52,35 @@ variable (hdiv : ∀ t x,
   LinearMap.trace ℝ LiftTangent (fderiv ℝ (A.field t : LiftTangent → LiftTangent) x).toLinearMap=0)
 
 include hA hdiv in
-theorem displacementJet_memLp_and_bound (B R C S : ℝ)
+theorem displacementJet_memLp_and_bound B R C S
     (hB : 0 ≤ B) (hR : 0 < R) (hC : 0 ≤ C) (hS : 0 ≤ S)
     (hsmall : B*R*T ≤ 1/8)
     (hb : ∀ n, ‖A.jet n‖ ≤ B*R^n*(n.factorial : ℝ)^2)
-    (n : ℕ)
-    (hLp : ∀ t : Icc (0 : ℝ) T, ∀ j ≤ n,
-      MemLp (fun q => jetSeries P (A.field t : LiftTangent → LiftTangent) q j) 2 (liftMeasure P))
-    (hNorm : ∀ t : Icc (0 : ℝ) T, ∀ j ≤ n,
-      (eLpNorm (fun q => jetSeries P (A.field t : LiftTangent → LiftTangent) q j)
+    n
+    (hLp : ∀ t, ∀ j ≤ n,
+      MemLp (jetSeries P (A.field t : LiftTangent → LiftTangent) · j) 2 (liftMeasure P))
+    (hNorm : ∀ t, ∀ j ≤ n,
+      (eLpNorm (jetSeries P (A.field t : LiftTangent → LiftTangent) · j)
         2 (liftMeasure P)).toReal ≤ C*S^j*(j.factorial : ℝ)^2)
     (t : Icc (0 : ℝ) T) :
-    MemLp (fun q => displacementJet P T hT A t q n) 2 (liftMeasure P) ∧
-      (eLpNorm (fun q => displacementJet P T hT A t q n) 2 (liftMeasure P)).toReal ≤
+    MemLp (displacementJet P T hT A t · n) 2 (liftMeasure P) ∧
+      (eLpNorm (displacementJet P T hT A t · n) 2 (liftMeasure P)).toReal ≤
         (t : ℝ)*C*(flowRadius B R T S)^n*(n.factorial : ℝ)^2 := by
-  have hm := (compositionJet_joint_measurable P T hT A hA n).aestronglyMeasurable
-    (μ := (volume.restrict (Icc 0 (t : ℝ))).prod (liftMeasure P))
   have hi := EulerGevreyFlowLpIntegration.integrated_composition_bound (t : ℝ) t.property.1
     (liftMeasure P) (fun s => forward P T hT A (projIcc 0 T hT s))
     (fun s _ => forward_measurePreserving P T hT A hA hdiv (projIcc 0 T hT s))
     (fun s => jetSeries P (forwardCover T hT A s))
-    (fun s => jetSeries P (velocityCover T hT A s)) n hm
+    (fun s => jetSeries P (velocityCover T hT A s)) n ((compositionJet_joint_measurable P T hT A hA n).aestronglyMeasurable
+        (μ := (volume.restrict (Icc 0 (t : ℝ))).prod (liftMeasure P)))
     C (1+B*T) (4*R+1) S hC (by positivity) (by positivity) hS
     (fun s _ => hLp (projIcc 0 T hT s)) (fun s _ => hNorm (projIcc 0 T hT s))
     (fun s _ j hj _ q => forward_positive_bound T hT A B R hB hR hsmall hb j hj
       (projIcc 0 T hT s) (sectionPoint P q))
-  have he : (fun q => ∫ s in (0 : ℝ)..(t : ℝ), compositionJet P T hT A s q n) =
-      fun q => displacementJet P T hT A t q n :=
-    funext (fun q => (displacementJet_integral P T hT A hA t q n).symm)
-  change MemLp (fun q => ∫ s in (0 : ℝ)..(t : ℝ), compositionJet P T hT A s q n)
+  change MemLp (∫ s in (0 : ℝ)..(t : ℝ), compositionJet P T hT A s · n)
       2 (liftMeasure P) ∧
-    (eLpNorm (fun q => ∫ s in (0 : ℝ)..(t : ℝ), compositionJet P T hT A s q n)
+    (eLpNorm (∫ s in (0 : ℝ)..(t : ℝ), compositionJet P T hT A s · n)
       2 (liftMeasure P)).toReal ≤ (t : ℝ)*C*(flowRadius B R T S)^n*(n.factorial : ℝ)^2 at hi
-  rwa [he] at hi
+  rwa [(funext (fun q => (displacementJet_integral P T hT A hA t q n).symm) : (∫ s in (0 : ℝ)..(t : ℝ), compositionJet P T hT A s · n) =
+      fun q => displacementJet P T hT A t q n)] at hi
 
 end EulerSmoothCylinderFlow

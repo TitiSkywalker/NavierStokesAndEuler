@@ -31,6 +31,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.SizeOf
 public import NavierStokes.LocalMeanPhysicalBounds
+open Real
 
 @[expose] public section
 
@@ -52,7 +53,7 @@ open scoped Topology ContDiff BigOperators
 noncomputable def region (h : ℝ) : Set PhysicalGraphBounds.Plane :=
   PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 2) 2
 
-theorem region_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) : IsOpen (region h) :=
+theorem region_open {h} (hh : 0 < h) (hh1 : h < 1 / 2) : IsOpen (region h) :=
   PhysicalMeanDomain.normalizedSlowDomain_open (by linarith) (by linarith) _ _
 
 /-- Native facts about an already constructed coherent mean family.
@@ -90,67 +91,67 @@ noncomputable def MeanInput.ofMoving {h degree a b α : ℝ} {N Δ : ℕ}
   band_four := hN
   lower_pos := ha
   radii_lt := hab
-  smooth n _ := by simpa only [hR] using hm.smooth n
+  smooth n _ := by simpa [hR] using hm.smooth n
   support n _ := by
     have hs := hm.supported n
-    simp only [hR] at hs
+    simp [hR] at hs
     exact hs
-  jets := by simpa only [hR] using hj
+  jets := by simpa [hR] using hj
 
-theorem MeanInput.field_smooth {h degree qbig : ℝ} (M : MeanInput h degree)
+theorem MeanInput.field_smooth {h degree qbig} (M : MeanInput h degree)
     (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) :
     ContDiffOn ℝ ∞ M.family.field (CutStageEstimates.physicalSublevel h qbig) :=
   LocalMeanPhysicalBounds.field_sublevel_smooth M.family hh hh1 M.lower_pos M.radii_lt
     (region_open hh hh1) (fun _ hx => hx) M.smooth M.support hq
 
-theorem MeanInput.angular_smooth {h degree qbig : ℝ} (M : MeanInput h degree)
+theorem MeanInput.angular_smooth {h degree qbig} (M : MeanInput h degree)
     (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) :
     ContDiffOn ℝ ∞ M.family.angularField (CutStageEstimates.physicalSublevel h qbig) :=
   LocalMeanPhysicalBounds.angularField_sublevel_smooth M.family hh hh1 M.lower_pos M.radii_lt
     (region_open hh hh1) (fun _ hx => hx) M.smooth M.support hq
 
-theorem MeanInput.field_bound {h degree qbig : ℝ} (M : MeanInput h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+theorem MeanInput.field_bound {h degree qbig} (M : MeanInput h degree)
+    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m M.family.field w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^ (h * M.alpha - PhysicalMeanJetBounds.loss degree m) :=
   LocalMeanPhysicalBounds.field_sublevel_bound M.family hh hh1 M.lower_pos M.radii_lt M.band_four
     (region_open hh hh1) (fun _ hx => hx) M.smooth M.support M.jets hq m
 
-theorem MeanInput.angular_bound {h degree qbig : ℝ} (M : MeanInput h degree)
-    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+theorem MeanInput.angular_bound {h degree qbig} (M : MeanInput h degree)
+    (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m M.family.angularField w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^ (h * M.alpha - PhysicalMeanJetBounds.loss degree m) :=
   LocalMeanPhysicalBounds.angularField_sublevel_bound M.family hh hh1 M.lower_pos M.radii_lt M.band_four
     (region_open hh hh1) (fun _ hx => hx) M.smooth M.support M.jets hq m
 
-theorem MeanInput.field_bound_with_gain {h degree qbig g delta : ℝ} (M : MeanInput h degree)
+theorem MeanInput.field_bound_with_gain {h degree qbig g delta} (M : MeanInput h degree)
     (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand)
-    (hg : g ≤ h * M.alpha + delta) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    (hg : g ≤ h * M.alpha + delta) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m M.family.field w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^ (g - (PhysicalMeanJetBounds.loss degree m + delta)) := by
   obtain ⟨C, hC, hb⟩ := M.field_bound hh hh1 hq m
   refine ⟨C, hC, fun w hw hqw => (hb w hw hqw).trans ?_⟩
   exact mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hqw
+    (rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hqw
       (by linarith)) hC
 
-theorem MeanInput.angular_bound_with_gain {h degree qbig g delta : ℝ} (M : MeanInput h degree)
+theorem MeanInput.angular_bound_with_gain {h degree qbig g delta} (M : MeanInput h degree)
     (hh : 0 < h) (hh1 : h < 1 / 2) (hq : qbig ≤ ChartScales.Q M.firstBand)
-    (hg : g ≤ h * M.alpha + delta) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    (hg : g ≤ h * M.alpha + delta) m :
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m M.family.angularField w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^ (g - (PhysicalMeanJetBounds.loss degree m + delta)) := by
   obtain ⟨C, hC, hb⟩ := M.angular_bound hh hh1 hq m
   refine ⟨C, hC, fun w hw hqw => (hb w hw hqw).trans ?_⟩
   exact mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hqw
+    (rpow_le_rpow_of_exponent_ge (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hqw
       (by linarith)) hC
 
 section JetAlgebra
@@ -159,27 +160,27 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   {h qbig : ℝ} {f g : SpaceTime → V} {m : ℕ} {r s : ℝ}
 
 theorem weaken_bound (hh : 0 < h) (hh1 : h < 1 / 2) (hsr : s ≤ r)
-    (hb : ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    (hb : ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m f w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m f w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ s := by
   obtain ⟨C, hC, hb⟩ := hb
   exact ⟨C, hC, fun w hw hqw => (hb w hw hqw).trans
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge
+    (mul_le_mul_of_nonneg_left (rpow_le_rpow_of_exponent_ge
       (PhysicalWaveSum.physicalQ_pos hh hh1 hw.1) hqw hsr) hC)⟩
 
 theorem add_bounds (hh : 0 < h) (hh1 : h < 1 / 2)
     (hf : ContDiffOn ℝ ∞ f (CutStageEstimates.physicalSublevel h qbig))
     (hg : ContDiffOn ℝ ∞ g (CutStageEstimates.physicalSublevel h qbig))
-    (hfb : ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    (hfb : ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m f w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r)
-    (hgb : ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    (hgb : ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m g w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (fun z => f z + g z) w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r := by
   obtain ⟨A, hA, hfa⟩ := hfb
@@ -264,23 +265,23 @@ structure ValidScale (qbig : ℝ) : Prop where
 
 end CycleInputs
 
-private theorem potential_gain {h κ α s : ℝ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000)
-    (k : ℕ) (hα : ActualIterationLedger.waveNative κ (k + 1) ≤ α) (hs : -h ≤ s) :
+private theorem potential_gain {h κ α s} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000)
+    k (hα : ActualIterationLedger.waveNative κ (k + 1) ≤ α) (hs : -h ≤ s) :
     ActualIterationLedger.gain h (k + 1) ≤ h * α + s + h := by
   have hg := ActualIterationLedger.gain_le_wave hh hκ (Nat.succ_pos k)
   have ha := mul_le_mul_of_nonneg_left hα hh
   linarith
 
-private theorem pressure_gain {h κ α s : ℝ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000)
-    (k : ℕ) (hα : ActualIterationLedger.wavePressureNative κ (k + 1) ≤ α)
+private theorem pressure_gain {h κ α s} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000)
+    k (hα : ActualIterationLedger.wavePressureNative κ (k + 1) ≤ α)
     (hs : -(2 * CoordinateAlgebra.A h) ≤ s) :
     ActualIterationLedger.gain h (k + 1) ≤ h * α + s + 2 * CoordinateAlgebra.A h := by
   have hg := ActualIterationLedger.gain_le_wavePressure hh hκ (Nat.succ_pos k)
   have ha := mul_le_mul_of_nonneg_left hα hh
   linarith
 
-private theorem mean_gain {h κ α : ℝ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000)
-    (k : ℕ) (hα : ActualIterationLedger.meanNative κ (k + 1) ≤ α) :
+private theorem mean_gain {h κ α} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000)
+    k (hα : ActualIterationLedger.meanNative κ (k + 1) ≤ α) :
     ActualIterationLedger.gain h (k + 1) ≤ h * α + 0 := by
   simpa using (ActualIterationLedger.gain_le_mean hh hκ (Nat.succ_pos k)).trans
     (mul_le_mul_of_nonneg_left hα hh)
@@ -301,10 +302,10 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 theorem bound_congr (hh : 0 < h) (hh1 : h < 1 / 2)
     (he : EqOn f g (CutStageEstimates.physicalSublevel h qbig))
-    (hb : ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    (hb : ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m f w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+    ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m g w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ r := by
   obtain ⟨C, hC, hb⟩ := hb
@@ -313,26 +314,21 @@ theorem bound_congr (hh : 0 < h) (hh1 : h < 1 / 2)
     (CutStageEstimates.physicalSublevel_open hh hh1 qbig) he m hw]
   exact hb w hw hqw
 
-theorem raw_of_positive_bounds {F : ℕ → SpaceTime → V} {gain L : ℕ → ℝ}
-    (hb : ∀ k m, ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+theorem raw_of_positive_bounds {F : ℕ → SpaceTime → V} {gain L}
+    (hb : ∀ k m, ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (F (k + 1)) w‖ ≤ C * PhysicalWaveSum.physicalQ h w ^ (gain (k + 1) - L m)) :
-    ∃ C : ℕ → ℕ → ℝ, (∀ j m, 0 ≤ C j m) ∧
+    ∃ C, (∀ j m, 0 ≤ C j m) ∧
       CutStageEstimates.RawStageBounds (PhysicalWaveSum.physicalQ h) F gain L C (fun _ _ => 0)
         (PhysicalWaveSum.preterminal ∩ CutStageEstimates.physicalSublevel h qbig) := by
-  classical
   choose C hC hb using hb
   refine ⟨fun j m => if j = 0 then 0 else C (j - 1) m, ?_, ?_⟩
-  · intro j m
-    dsimp only
-    split_ifs
-    · exact le_rfl
-    · exact hC _ _
+  · aesop
   · intro j hj m w hw hqw
     cases j with
     | zero => omega
-    | succ k => simpa only [Nat.succ_ne_zero, ite_false, Nat.succ_sub_one,
-        Real.rpow_zero, mul_one] using hb k m w hw.2 hqw
+    | succ k => simpa [Nat.succ_ne_zero, ite_false, Nat.succ_sub_one,
+        rpow_zero, mul_one] using hb k m w hw.2 hqw
 
 end RawTransfer
 
@@ -358,56 +354,46 @@ noncomputable def initialIncrement (W : PhysicalStageBounds.WaveData h D I K (Fi
   fun w => W.vector w + MT.family.angularField w + MR.family.angularField w
 
 theorem initialIncrement_smooth (W : PhysicalStageBounds.WaveData h D I K (Fin 3))
-    (MT MR : MeanInput h (CoordinateAlgebra.A h - 1 / 2))
-    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig : ℝ}
+    MT MR
+    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig}
     (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) :
     ContDiffOn ℝ ∞ (initialIncrement W MT MR) (CutStageEstimates.physicalSublevel h qbig) :=
   (((W.vector_smooth hh hh1).mono inter_subset_left).add
     (MT.angular_smooth hh hh1 hqT)).add (MR.angular_smooth hh hh1 hqR)
 
-theorem initialIncrement_bound (W : PhysicalStageBounds.WaveData h D I K (Fin 3))
-    (MT MR : MeanInput h (CoordinateAlgebra.A h - 1 / 2))
-    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig : ℝ}
-    (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
+theorem initialIncrement_rate (W : PhysicalStageBounds.WaveData h D I K (Fin 3))
+    MT MR
+    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig} (hqbig : 0 < qbig)
+    (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) m :
+    JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ h)
+      (initialIncrement W MT MR) m
+      (-seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m) := by
+  obtain ⟨C, hC, hb⟩ : ∃ C, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h qbig,
       PhysicalWaveSum.physicalQ h w ≤ 1 →
       ‖iteratedFDeriv ℝ m (initialIncrement W MT MR) w‖ ≤
         C * PhysicalWaveSum.physicalQ h w ^
           (-seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m) := by
-  have htGain : 0 ≤ h * MT.alpha + -(h * min MT.alpha MR.alpha) := by
-    have := mul_le_mul_of_nonneg_left (min_le_left MT.alpha MR.alpha) hh.le
-    linarith
-  have hrGain : 0 ≤ h * MR.alpha + -(h * min MT.alpha MR.alpha) := by
-    have := mul_le_mul_of_nonneg_left (min_le_right MT.alpha MR.alpha) hh.le
-    linarith
-  have hp0 := W.vector_bound_with_gain (g := 0) (delta := -(h * W.alpha + W.shift))
-    hh hh1 (by linarith) m
-  have ht0 := MT.angular_bound_with_gain hh hh1 hqT htGain m
-  have hr0 := MR.angular_bound_with_gain hh hh1 hqR hrGain m
-  simp only [zero_sub] at hp0 ht0 hr0
-  have hp := weaken_bound (qbig := qbig)
-    (s := -seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m) hh hh1
-    (neg_le_neg (le_max_left _ _)) (by
-      obtain ⟨C, hC, hb⟩ := hp0
-      exact ⟨C, hC, fun w hw hqw => hb w hw.1 hqw⟩)
-  have ht := weaken_bound (s := -seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m)
-    hh hh1 (neg_le_neg (le_max_right _ _)) ht0
-  have hr := weaken_bound (s := -seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m)
-    hh hh1 (neg_le_neg (le_max_right _ _)) hr0
-  have sp : ContDiffOn ℝ ∞ W.vector (CutStageEstimates.physicalSublevel h qbig) :=
-    (W.vector_smooth hh hh1).mono inter_subset_left
-  have st := MT.angular_smooth hh hh1 hqT
-  exact add_bounds hh hh1 (sp.add st) (MR.angular_smooth hh hh1 hqR)
-    (add_bounds hh hh1 sp st hp ht) hr
-
-theorem initialIncrement_rate (W : PhysicalStageBounds.WaveData h D I K (Fin 3))
-    (MT MR : MeanInput h (CoordinateAlgebra.A h - 1 / 2))
-    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig : ℝ} (hqbig : 0 < qbig)
-    (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) (m : ℕ) :
-    JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ h)
-      (initialIncrement W MT MR) m
-      (-seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m) := by
-  obtain ⟨C, hC, hb⟩ := initialIncrement_bound W MT MR hh hh1 hqT hqR m
+    have hB : 0 ≤ h * MT.alpha + -(h * min MT.alpha MR.alpha) := by aesop
+    have hA : 0 ≤ h * MR.alpha + -(h * min MT.alpha MR.alpha) := by aesop
+    have hp0 := W.vector_bound_with_gain (g := 0) (delta := -(h * W.alpha + W.shift))
+      hh hh1 (by linarith) m
+    have ht0 := MT.angular_bound_with_gain hh hh1 hqT hB m
+    have hr0 := MR.angular_bound_with_gain hh hh1 hqR hA m
+    simp only [zero_sub] at hp0 ht0 hr0
+    have hp := weaken_bound (qbig := qbig)
+      (s := -seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m) hh hh1
+      (neg_le_neg (le_max_left _ _)) (by
+        obtain ⟨C, hC, hb⟩ := hp0
+        exact ⟨C, hC, fun w hw hqw => hb w hw.1 hqw⟩)
+    have ht := weaken_bound (s := -seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m)
+      hh hh1 (neg_le_neg (le_max_right _ _)) ht0
+    have hr := weaken_bound (s := -seedPotentialLoss h W.alpha W.shift (min MT.alpha MR.alpha) m)
+      hh hh1 (neg_le_neg (le_max_right _ _)) hr0
+    have sp : ContDiffOn ℝ ∞ W.vector (CutStageEstimates.physicalSublevel h qbig) :=
+      (W.vector_smooth hh hh1).mono inter_subset_left
+    have st := MT.angular_smooth hh hh1 hqT
+    exact add_bounds hh hh1 (sp.add st) (MR.angular_smooth hh hh1 hqR)
+      (add_bounds hh hh1 sp st hp ht) hr
   refine ⟨C, hC, ?_⟩
   filter_upwards [InitializedPhysicalBackground.endpoint_sublevel hh hh1 hqbig,
     ActualBaseVelocityBounds.endpoint_q_small hh hh1] with w hw hqw
@@ -420,15 +406,15 @@ noncomputable def initialPressureIncrement (W : PhysicalStageBounds.WaveData h D
   fun w => W.pressure w + M.family.field w
 
 theorem initialPressureIncrement_smooth (W : PhysicalStageBounds.WaveData h D I K Unit)
-    (M : MeanInput h (2 * CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig : ℝ} (hq : qbig ≤ ChartScales.Q M.firstBand) :
+    M
+    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig} (hq : qbig ≤ ChartScales.Q M.firstBand) :
     ContDiffOn ℝ ∞ (initialPressureIncrement W M) (CutStageEstimates.physicalSublevel h qbig) :=
   ((W.pressure_smooth hh hh1).mono inter_subset_left).add (M.field_smooth hh hh1 hq)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem initialDirect_rate (MB : MeanInput h (CoordinateAlgebra.A h))
-    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig : ℝ} (hqbig : 0 < qbig)
-    (hq : qbig ≤ ChartScales.Q MB.firstBand) (m : ℕ) :
+    (hh : 0 < h) (hh1 : h < 1 / 2) {qbig} (hqbig : 0 < qbig)
+    (hq : qbig ≤ ChartScales.Q MB.firstBand) m :
     JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ h)
       MB.family.angularField m (-seedDirectLoss h MB.alpha m) := by
   obtain ⟨C, hC, hb⟩ := MB.angular_bound_with_gain (g := 0) (delta := -(h * MB.alpha))
@@ -436,7 +422,7 @@ theorem initialDirect_rate (MB : MeanInput h (CoordinateAlgebra.A h))
   refine ⟨C, hC, ?_⟩
   filter_upwards [InitializedPhysicalBackground.endpoint_sublevel hh hh1 hqbig,
     ActualBaseVelocityBounds.endpoint_q_small hh hh1] with w hw hqw
-  simpa only [seedDirectLoss, PhysicalStageBounds.directLoss, zero_sub] using hb w hw hqw.2
+  simpa [seedDirectLoss, PhysicalStageBounds.directLoss, zero_sub] using hb w hw hqw.2
 
 end InitialIncrement
 
@@ -458,90 +444,80 @@ noncomputable def initialVelocity (upper : ℝ) (B : ℕ)
     (MB : MeanInput F.data.h (CoordinateAlgebra.A F.data.h)) : VelocityField :=
   fun w => SpatialCurl.spatialCurl (initialPotential H v upper B WA MT MR) w + MB.family.angularField w
 
-theorem initialPotential_smooth (upper : ℝ) (B : ℕ)
+theorem initialPotential_smooth upper B
     (WA : PhysicalStageBounds.WaveData F.data.h D I K (Fin 3))
-    (MT MR : MeanInput F.data.h (CoordinateAlgebra.A F.data.h - 1 / 2))
-    {qbig : ℝ} (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) :
+    MT MR
+    {qbig} (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) :
     ContDiffOn ℝ ∞ (initialPotential H v upper B WA MT MR)
       (CutStageEstimates.physicalSublevel F.data.h qbig) :=
   ((TailGaugePotential.finalPotential_smooth H v upper B).mono
     (fun _ hw => ⟨hw.1, mem_univ _⟩)).add
       (initialIncrement_smooth WA MT MR F.data.h_pos F.data.h_lt_half hqT hqR)
 
-theorem initialVelocity_decomposition (upper : ℝ) (B : ℕ)
+theorem initialVelocity_decomposition upper B
     (WA : PhysicalStageBounds.WaveData F.data.h D I K (Fin 3))
-    (MT MR : MeanInput F.data.h (CoordinateAlgebra.A F.data.h - 1 / 2))
-    (MB : MeanInput F.data.h (CoordinateAlgebra.A F.data.h))
-    {qbig : ℝ} (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) :
+    MT MR
+    MB
+    {qbig} (hqT : qbig ≤ ChartScales.Q MT.firstBand) (hqR : qbig ≤ ChartScales.Q MR.firstBand) :
     EqOn (initialVelocity H v upper B WA MT MR MB)
       (fun w => FinalSlowBase.velocity H v upper B w +
         SpatialCurl.spatialCurl (initialIncrement WA MT MR) w + MB.family.angularField w)
       (CutStageEstimates.physicalSublevel F.data.h qbig) := by
-  have hbase : ContDiffOn ℝ ∞ (TailGaugePotential.finalPotential H v upper B)
-      (CutStageEstimates.physicalSublevel F.data.h qbig) :=
-    (TailGaugePotential.finalPotential_smooth H v upper B).mono
-      (fun _ hw => ⟨hw.1, mem_univ _⟩)
-  have hinc := initialIncrement_smooth WA MT MR F.data.h_pos F.data.h_lt_half hqT hqR
+  have hA := initialIncrement_smooth WA MT MR F.data.h_pos F.data.h_lt_half hqT hqR
   intro w hw
   unfold initialVelocity initialPotential
   rw [InitializedPhysicalBackground.spatialCurl_add_on
-    (CutStageEstimates.physicalSublevel_open F.data.h_pos F.data.h_lt_half qbig) hbase hinc hw]
-  dsimp only
+    (CutStageEstimates.physicalSublevel_open F.data.h_pos F.data.h_lt_half qbig) ((TailGaugePotential.finalPotential_smooth H v upper B).mono (fun _ hw => ⟨hw.1, mem_univ _⟩) : ContDiffOn ℝ ∞ (TailGaugePotential.finalPotential H v upper B) (CutStageEstimates.physicalSublevel F.data.h qbig)) hA hw]
+  dsimp
   rw [TailGaugePotential.finalPotential_sameCurl H v upper B hw.1]
 
 /-- The true-domain initialization has the same fixed loss as the prior
 physical-background calculation, using the minimum of the two stream classes. -/
-theorem initialVelocity_rate (upper : ℝ) (B : ℕ)
+theorem initialVelocity_rate upper B
     (WA : PhysicalStageBounds.WaveData F.data.h D I K (Fin 3))
-    (MT MR : MeanInput F.data.h (CoordinateAlgebra.A F.data.h - 1 / 2))
-    (MB : MeanInput F.data.h (CoordinateAlgebra.A F.data.h)) (m : ℕ) :
+    MT MR
+    MB m :
     JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
       (initialVelocity H v upper B WA MT MR MB) m
       (-initialLoss F.data.h WA.alpha WA.shift (min MT.alpha MR.alpha) MB.alpha m) := by
   let qbig := min (ChartScales.Q MT.firstBand) (min (ChartScales.Q MR.firstBand) (ChartScales.Q MB.firstBand))
-  have hqbig : 0 < qbig := lt_min (ChartScales.Q_pos _) (lt_min (ChartScales.Q_pos _) (ChartScales.Q_pos _))
+  have hA : 0 < qbig := lt_min (ChartScales.Q_pos _) (lt_min (ChartScales.Q_pos _) (ChartScales.Q_pos _))
   have hqT : qbig ≤ ChartScales.Q MT.firstBand := min_le_left _ _
   have hqR : qbig ≤ ChartScales.Q MR.firstBand := (min_le_right _ _).trans (min_le_left _ _)
   have hqB : qbig ≤ ChartScales.Q MB.firstBand := (min_le_right _ _).trans (min_le_right _ _)
   let U := CutStageEstimates.physicalSublevel F.data.h qbig
   have hU : IsOpen U := CutStageEstimates.physicalSublevel_open F.data.h_pos F.data.h_lt_half qbig
   have hlU : ∀ᶠ w in ActualBaseVelocityBounds.endpoint, w ∈ U :=
-    InitializedPhysicalBackground.endpoint_sublevel F.data.h_pos F.data.h_lt_half hqbig
+    InitializedPhysicalBackground.endpoint_sublevel F.data.h_pos F.data.h_lt_half hA
   have hq := ActualBaseVelocityBounds.endpoint_q_small F.data.h_pos F.data.h_lt_half
-  have hsBase : ContDiffOn ℝ ∞ (FinalSlowBase.velocity H v upper B) U :=
+  have hB : ContDiffOn ℝ ∞ (FinalSlowBase.velocity H v upper B) U :=
     (FinalSlowBase.velocity_smooth H v upper B).mono (fun _ hw => ⟨hw.1, mem_univ _⟩)
-  have hsInc : ContDiffOn ℝ ∞ (initialIncrement WA MT MR) U :=
+  have hD : ContDiffOn ℝ ∞ (initialIncrement WA MT MR) U :=
     initialIncrement_smooth WA MT MR F.data.h_pos F.data.h_lt_half hqT hqR
-  have hsDirect : ContDiffOn ℝ ∞ MB.family.angularField U :=
-    MB.angular_smooth F.data.h_pos F.data.h_lt_half hqB
-  have hsCurl := InitializedPhysicalBackground.spatialCurl_smoothOn hU hsInc
-  have hbase : JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
-      (FinalSlowBase.velocity H v upper B) m
-      (-initialLoss F.data.h WA.alpha WA.shift (min MT.alpha MR.alpha) MB.alpha m) :=
-    (ActualBaseVelocityBounds.velocity_rate H v upper B m).weaken hq (neg_le_neg (le_max_left _ _))
-  have hinc : JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
+  have hC := InitializedPhysicalBackground.spatialCurl_smoothOn hU hD
+  have hF : JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
       (SpatialCurl.spatialCurl (initialIncrement WA MT MR)) m
       (-initialLoss F.data.h WA.alpha WA.shift (min MT.alpha MR.alpha) MB.alpha m) := by
-    apply ((initialIncrement_rate WA MT MR F.data.h_pos F.data.h_lt_half hqbig hqT hqR
-      (m + 1)).spatialCurl hU hlU hsInc).weaken hq
+    apply ((initialIncrement_rate WA MT MR F.data.h_pos F.data.h_lt_half hA hqT hqR
+      (m + 1)).spatialCurl hU hlU hD).weaken hq
     exact neg_le_neg ((le_max_left _ _).trans (le_max_right _ _))
-  have hdirect : JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
+  have hE : JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
       MB.family.angularField m
       (-initialLoss F.data.h WA.alpha WA.shift (min MT.alpha MR.alpha) MB.alpha m) := by
-    apply (initialDirect_rate MB F.data.h_pos F.data.h_lt_half hqbig hqB m).weaken hq
+    apply (initialDirect_rate MB F.data.h_pos F.data.h_lt_half hA hqB m).weaken hq
     exact neg_le_neg ((le_max_right _ _).trans (le_max_right _ _))
-  exact ((hbase.add hinc hU hlU hsBase hsCurl).add hdirect hU hlU
-    (hsBase.add hsCurl) hsDirect).congr_on hU hlU
+  exact ((((ActualBaseVelocityBounds.velocity_rate H v upper B m).weaken hq (neg_le_neg (le_max_left _ _)) : JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h) (FinalSlowBase.velocity H v upper B) m (-initialLoss F.data.h WA.alpha WA.shift (min MT.alpha MR.alpha) MB.alpha m)).add hF hU hlU hB hC).add hE hU hlU
+    (hB.add hC) (MB.angular_smooth F.data.h_pos F.data.h_lt_half hqB : ContDiffOn ℝ ∞ MB.family.angularField U)).congr_on hU hlU
       (initialVelocity_decomposition H v upper B WA MT MR MB hqT hqR).symm
 
-theorem represented_initial_rate (upper : ℝ) (B : ℕ)
+theorem represented_initial_rate upper B
     (WA : PhysicalStageBounds.WaveData F.data.h D I K (Fin 3))
-    (MT MR : MeanInput F.data.h (CoordinateAlgebra.A F.data.h - 1 / 2))
+    MT MR
     (MB : MeanInput F.data.h (CoordinateAlgebra.A F.data.h))
-    {A Bdirect : ℕ → VelocityField} {U : Set SpaceTime}
+    {A Bdirect} {U}
     (hU : IsOpen U) (hlU : ∀ᶠ w in ActualBaseVelocityBounds.endpoint, w ∈ U)
     (hA : EqOn (A 0) (initialPotential H v upper B WA MT MR) U)
-    (hB : EqOn (Bdirect 0) MB.family.angularField U) (m : ℕ) :
+    (hB : EqOn (Bdirect 0) MB.family.angularField U) m :
     JetRate ActualBaseVelocityBounds.endpoint (PhysicalWaveSum.physicalQ F.data.h)
       (MixedDiagonalResidual.uncutVelocity A Bdirect 0) m
       (-initialLoss F.data.h WA.alpha WA.shift (min MT.alpha MR.alpha) MB.alpha m) := by
@@ -604,16 +580,16 @@ noncomputable def actualInitialPressureInput (B N0 N : ℕ) (hN : 4 ≤ N) :
     (PrimaryTargetBounds.leftRadius_pos nominal) (PrimaryTargetBounds.radii_ordered nominal)
     (initial_pressure_moving B N0) (initialPressure_nativeJets B N0 N (by omega))
 
-@[simp] theorem actualInitialTemporalInput_family (B N0 N : ℕ) (hN : 4 ≤ N) :
+@[simp] theorem actualInitialTemporalInput_family B N0 N hN :
     (actualInitialTemporalInput B N0 N hN).family = initialTemporalFamily B N0 N := rfl
 
-@[simp] theorem actualInitialRankInput_family (B N0 N : ℕ) (hN : 4 ≤ N) :
+@[simp] theorem actualInitialRankInput_family B N0 N hN :
     (actualInitialRankInput B N0 N hN).family = initialRankFamily B N0 N := rfl
 
-@[simp] theorem actualInitialAngularInput_family (B N0 N : ℕ) (hN : 4 ≤ N) :
+@[simp] theorem actualInitialAngularInput_family B N0 N hN :
     (actualInitialAngularInput B N0 N hN).family = initialAngularFamily B N0 N := rfl
 
-@[simp] theorem actualInitialPressureInput_family (B N0 N : ℕ) (hN : 4 ≤ N) :
+@[simp] theorem actualInitialPressureInput_family B N0 N hN :
     (actualInitialPressureInput B N0 N hN).family = initialPressureFamily B N0 N := rfl
 
 variable {B N0 N : ℕ} {p : ℕ → CycleParameters (ActualInitialization.Index B N0)}
@@ -635,7 +611,7 @@ noncomputable def actualCycleTemporalInput (H : InitialCycleInput B N0 N p)
 noncomputable def actualCycleRankInput (H : InitialCycleInput B N0 N p)
     (j : ℕ) (hN : 4 ≤ N) {α : ℝ}
     (HC : WeightedClasses.UnweightedClass ActualInitialMean.slowStrip α
-      (CorrectionState.debt (commonContext B)
+      (debt (commonContext B)
         ((p j).afterTemporal
           (CycleState.iterate p (commonContext B) (ActualInitialization.initialCycleState B N0) j).coefficients
           (commonContext B) (CycleState.iterate p (commonContext B) (ActualInitialization.initialCycleState B N0) j).state))) :

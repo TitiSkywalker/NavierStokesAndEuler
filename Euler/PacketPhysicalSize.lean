@@ -19,6 +19,7 @@ public import Init.MetaTypes
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open Real
 
 @[expose] public section
 
@@ -38,7 +39,7 @@ open EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay
 
 def velocityDenominator (ε r w₃ : ℝ) : ℝ := 1+ε^2*(r^2+w₃^2)
 
-theorem velocityDenominator_pos (ε r w₃ : ℝ) : 0 < velocityDenominator ε r w₃ := by
+theorem velocityDenominator_pos ε r w₃ : 0 < velocityDenominator ε r w₃ := by
   unfold velocityDenominator
   positivity
 
@@ -48,28 +49,22 @@ def normalizedCoupling (M : Space →L[ℝ] Space) (r w : Space) : ℝ :=
 def normalizedTilt (M : Space →L[ℝ] Space) (r w : Space) : ℝ :=
   ⟪cross (unit r) (unit w),M (unit w)⟫_ℝ/normalizedCoupling M r w
 
-theorem normalizedCoupling_eq (M : Space →L[ℝ] Space) (r w : Space) :
-    normalizedCoupling M r w = ⟪r,M w⟫_ℝ/(‖r‖*‖w‖) := by
-  simp only [normalizedCoupling, unit, map_smul, real_inner_smul_left,
-    real_inner_smul_right, div_eq_mul_inv]
-  ring
+theorem normalizedCoupling_eq M r w :
+    normalizedCoupling M r w = ⟪r,M w⟫_ℝ/(‖r‖*‖w‖) := by grind [normalizedCoupling, unit, map_smul, real_inner_smul_left, real_inner_smul_right, div_eq_mul_inv]
 
-theorem cross_smul_smul (a b : ℝ) (r w : Space) :
-    cross (a • r) (b • w) = (a*b) • cross r w := by
-  change crossBilinear (a • r) (b • w) = (a*b) • crossBilinear r w
-  simp only [map_smul, smul_apply, smul_smul]
-  rw [mul_comm b a]
-
-theorem normalizedTilt_eq (M : Space →L[ℝ] Space) (r w : Space)
+theorem normalizedTilt_eq M r w
     (hr : r ≠ 0) (hw : w ≠ 0) (hflux : ⟪r,M w⟫_ℝ ≠ 0) :
     normalizedTilt M r w = ⟪cross r w,M w⟫_ℝ/(‖w‖*⟪r,M w⟫_ℝ) := by
   rw [normalizedTilt, normalizedCoupling_eq]
-  simp only [unit, cross_smul_smul, map_smul, real_inner_smul_left, real_inner_smul_right]
-  have hrn := norm_ne_zero_iff.mpr hr
-  have hwn := norm_ne_zero_iff.mpr hw
+  simp only [unit, (fun (a b : ℝ) (r w : Space) ↦ show cross (a • r) (b • w) = (a*b) • cross r w by
+      change crossBilinear (a • r) (b • w) = (a*b) • crossBilinear r w
+      simp only [map_smul, smul_apply, smul_smul]
+      rw [mul_comm b a]), map_smul, real_inner_smul_left, real_inner_smul_right]
+  have hrn := norm_ne_zero_iff.2 hr
+  have hwn := norm_ne_zero_iff.2 hw
   field_simp
 
-theorem scaledRay_norm_sq (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem scaledRay_norm_sq m v r {s₀ t₀ a ε τ}
     (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0) :
@@ -79,31 +74,27 @@ theorem scaledRay_norm_sq (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
   rw [← movingDenominator_eq m v r _ hm hv hmv]
   exact movingDenominator_scaling m v r hs₀ hε
 
-theorem scaledRay_norm (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem scaledRay_norm m v r {s₀ t₀ a ε τ}
     (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0) :
     ‖r (physicalTime t₀ a ε τ)‖ = |s₀| *
-      Real.sqrt (rayDenominator ε (scaledRay m v r s₀ t₀ a ε τ 0)
-        (scaledRay m v r s₀ t₀ a ε τ 1) (scaledRay m v r s₀ t₀ a ε τ 2)) := by
-  calc
-    _ = Real.sqrt (‖r (physicalTime t₀ a ε τ)‖^2) := (Real.sqrt_sq (norm_nonneg _)).symm
-    _ = _ := by rw [scaledRay_norm_sq m v r hs₀ hε hm hv hmv,
-      Real.sqrt_mul (sq_nonneg s₀), Real.sqrt_sq_eq_abs]
+      sqrt (rayDenominator ε (scaledRay m v r s₀ t₀ a ε τ 0)
+        (scaledRay m v r s₀ t₀ a ε τ 1) (scaledRay m v r s₀ t₀ a ε τ 2)) := by grind [scaledRay_norm_sq m v r hs₀ hε hm hv hmv, sqrt_mul (sq_nonneg s₀), sqrt_sq_eq_abs, sqrt_sq, norm_nonneg, scaledRay_norm_sq, sqrt_mul, sq_nonneg]
 
-theorem scaledVelocity_norm_sq (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
+theorem scaledVelocity_norm_sq m v w {t₀ a ε τ}
     (hε : ε ≠ 0) (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0) :
     ‖w (physicalTime t₀ a ε τ)‖^2 = ε^2*(scaledVelocity m v w t₀ a ε τ 0)^2+
       (scaledVelocity m v w t₀ a ε τ 1)^2+ε^2*(scaledVelocity m v w t₀ a ε τ 2)^2 := by
   have h := frame_norm_sq (unit (m (physicalTime t₀ a ε τ))) (unit (v (physicalTime t₀ a ε τ)))
     (w (physicalTime t₀ a ε τ)) (unit_inner_self hm) (unit_inner_self hv) (unit_inner_zero hmv)
-  change (∑ j : Fin 3, (movingVelocity m v w (physicalTime t₀ a ε τ) j)^2) = _ at h
+  change (∑ j, (movingVelocity m v w (physicalTime t₀ a ε τ) j)^2) = _ at h
   simp_rw [← scaledVelocity_restore m v w hε] at h
   norm_num [Fin.sum_univ_three, velocityScale, Fin.ext_iff] at h
   linarith only [h]
 
-theorem scaledVelocity_norm_ratio_sq (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
+theorem scaledVelocity_norm_ratio_sq m v w {t₀ a ε τ}
     (hε : ε ≠ 0) (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
     (hV : scaledVelocity m v w t₀ a ε τ 1 ≠ 0) :
@@ -115,22 +106,18 @@ theorem scaledVelocity_norm_ratio_sq (m v w : ℝ → Space) {t₀ a ε τ : ℝ
   field_simp
   ring
 
-theorem scaledVelocity_norm_ratio (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
+theorem scaledVelocity_norm_ratio m v w {t₀ a ε τ}
     (hε : ε ≠ 0) (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
     (hV : scaledVelocity m v w t₀ a ε τ 1 ≠ 0) :
     ‖w (physicalTime t₀ a ε τ)‖ = |scaledVelocity m v w t₀ a ε τ 1| *
-      Real.sqrt (velocityDenominator ε
+      sqrt (velocityDenominator ε
         (scaledVelocity m v w t₀ a ε τ 0/scaledVelocity m v w t₀ a ε τ 1)
-        (scaledVelocity m v w t₀ a ε τ 2/scaledVelocity m v w t₀ a ε τ 1)) := by
-  calc
-    _ = Real.sqrt (‖w (physicalTime t₀ a ε τ)‖^2) := (Real.sqrt_sq (norm_nonneg _)).symm
-    _ = _ := by rw [scaledVelocity_norm_ratio_sq m v w hε hm hv hmv hV,
-      Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
+        (scaledVelocity m v w t₀ a ε τ 2/scaledVelocity m v w t₀ a ε τ 1)) := by grind [scaledVelocity_norm_ratio_sq m v w hε hm hv hmv hV, sqrt_mul (sq_nonneg _), sqrt_sq_eq_abs, sqrt_sq, norm_nonneg, scaledVelocity_norm_ratio_sq, sqrt_mul, sq_nonneg]
 
 /-- The exact physical size used in source (36), expressed through actual
 ray and velocity coordinates. -/
-theorem physical_primary_size (m v r w : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem physical_primary_size m v r w {s₀ t₀ a ε τ}
     (hs₀ : 0 < s₀) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
@@ -138,8 +125,8 @@ theorem physical_primary_size (m v r w : ℝ → Space) {s₀ t₀ a ε τ : ℝ
     let R := scaledRay m v r s₀ t₀ a ε τ
     let V := scaledVelocity m v w t₀ a ε τ
     ‖r (physicalTime t₀ a ε τ)‖*‖w (physicalTime t₀ a ε τ)‖ =
-      s₀*Real.sqrt (rayDenominator ε (R 0) (R 1) (R 2))*V 1*
-        Real.sqrt (velocityDenominator ε (V 0/V 1) (V 2/V 1)) := by
+      s₀*sqrt (rayDenominator ε (R 0) (R 1) (R 2))*V 1*
+        sqrt (velocityDenominator ε (V 0/V 1) (V 2/V 1)) := by
   rw [scaledRay_norm m v r (ne_of_gt hs₀) hε hm hv hmv,
     scaledVelocity_norm_ratio m v w hε hm hv hmv (ne_of_gt hV), abs_of_pos hs₀, abs_of_pos hV]
   dsimp

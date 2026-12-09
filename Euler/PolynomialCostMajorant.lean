@@ -25,6 +25,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import Mathlib.Tactic.Monotonicity.Lemmas
+open Polynomial
 
 @[expose] public section
 
@@ -37,14 +38,14 @@ namespace EulerPolynomialCost
 
 def coefficientCost (p : Polynomial ℝ) : ℝ := 1+∑ n ∈ p.support, |p.coeff n|
 
-theorem coefficientCost_pos (p : Polynomial ℝ) : 0 < coefficientCost p := by
+theorem coefficientCost_pos p : 0 < coefficientCost p := by
   unfold coefficientCost
   positivity
 
-theorem eval_bound (p : Polynomial ℝ) (x : ℝ) (hx : 1 ≤ x) :
+theorem eval_bound p x (hx : 1 ≤ x) :
     |p.eval x| ≤ coefficientCost p*x^p.natDegree := by
   classical
-  rw [Polynomial.eval_eq_sum,Polynomial.sum]
+  rw [eval_eq_sum,sum]
   calc
     _ ≤ ∑ n ∈ p.support, |p.coeff n*x^n| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ n ∈ p.support, |p.coeff n| * x^p.natDegree := by
@@ -52,7 +53,7 @@ theorem eval_bound (p : Polynomial ℝ) (x : ℝ) (hx : 1 ≤ x) :
       intro n hn
       rw [abs_mul,abs_of_nonneg (pow_nonneg (zero_le_one.trans hx) n)]
       exact mul_le_mul_of_nonneg_left
-        (pow_le_pow_right₀ hx (Polynomial.le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hn)))
+        (pow_le_pow_right₀ hx (le_natDegree_of_ne_zero (mem_support_iff.1 hn)))
         (abs_nonneg _)
     _ = (∑ n ∈ p.support, |p.coeff n|)*x^p.natDegree := (Finset.sum_mul ..).symm
     _ ≤ coefficientCost p*x^p.natDegree :=

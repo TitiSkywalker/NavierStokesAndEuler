@@ -147,7 +147,7 @@ theorem forwardUniformBudget_weighted (s N : ℕ) (hN : N+6 ≤ s) (t : Icc (0 :
   have hqt := (Q).timeDerivativeTower_reducedNorm_delta period (N+6) (by omega) N (by omega) s hN t
   rw [hsize] at hqe
   rw [hpressure] at hqp
-  rw [htime] at hqt
+  simp only [htime] at hqt
   exact ⟨hqe.trans (mul_le_mul_of_nonneg_right he (delta_pos _).le),
     hqp.trans (mul_le_mul_of_nonneg_right hp (delta_pos _).le),
     hqt.trans (mul_le_mul_of_nonneg_right ht (delta_pos _).le)⟩

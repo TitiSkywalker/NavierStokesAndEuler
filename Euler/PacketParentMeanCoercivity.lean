@@ -43,10 +43,10 @@ def transportEnvelope (C C₁ : ℝ) : ℝ :=
 
 def inverseEnvelope (C C₁ : ℝ) : ℝ := 2*(transportEnvelope C C₁)^2
 
-theorem transportEnvelope_nonneg (C C₁ : ℝ) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) :
+theorem transportEnvelope_nonneg C C₁ (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) :
     0 ≤ transportEnvelope C C₁ := by unfold transportEnvelope gramInverseEnvelope; positivity
 
-theorem inverseEnvelope_nonneg (C C₁ : ℝ) : 0 ≤ inverseEnvelope C C₁ := by
+theorem inverseEnvelope_nonneg C C₁ : 0 ≤ inverseEnvelope C C₁ := by
   unfold inverseEnvelope
   positivity
 
@@ -68,21 +68,16 @@ theorem gramInverse_bound : D.frameLower⁻¹ ≤ gramInverseEnvelope C := by
   gcongr
 
 
-local instance _root_.instShortcutSeminormedAddGroupContinuousMapClosed80070b_Euler_PacketParentMeanCoercivity (D : EulerMeanPacketProvider.Data) : SeminormedAddGroup C(↑(Set.Icc 0 D.T), ↥EulerMeanSolenoidal.solenoidalSpace →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+local instance _root_.instShortcutSeminormedAddGroupContinuousMapClosed80070b_Euler_PacketParentMeanCoercivity (D : EulerMeanPacketProvider.Data) : SeminormedAddGroup C(↑(Icc 0 D.T), ↥solenoidalSpace →L[ℝ] ↥L2) := inferInstance
 
 include hC hC₁ hdet hF hF₁ in
 theorem transport_bound (hT : D.T ≤ 1) :
     meanTransportCost D.T D.opInv D.opF D.opF₁ ≤ transportEnvelope C C₁ := by
-  have hFop : ‖D.opF‖ ≤ C :=
-    (operatorPath_norm_le D.T D.F.field).trans (coefficientPath_norm_le D.F C hC hF)
-  have hF₁op : ‖D.opF₁‖ ≤ C₁ :=
-    (operatorPath_norm_le D.T D.F₁.field).trans (coefficientPath_norm_le D.F₁ C₁ hC₁ hF₁)
   have hQ : ‖solenoidalFrame D.T D.opF‖ ≤ C :=
-    (solenoidalFrame_norm_le D.T D.opF).trans hFop
-  have hQ₁ : ‖solenoidalFrame D.T D.opF₁‖ ≤ C₁ :=
-    (solenoidalFrame_norm_le D.T D.opF₁).trans hF₁op
+    (solenoidalFrame_norm_le D.T D.opF).trans ((operatorPath_norm_le D.T D.F.field).trans (coefficientPath_norm_le D.F C hC hF) : ‖D.opF‖ ≤ C)
+  have hQ₁ : ‖solenoidalFrame D.T D.opF₁‖ ≤ C₁ := by apply ((solenoidalFrame_norm_le D.T D.opF₁).trans ((operatorPath_norm_le D.T D.F₁.field).trans (coefficientPath_norm_le D.F₁ C₁ hC₁ hF₁) : ‖D.opF₁‖ ≤ C₁))
   have hi := gramInverse_bound D C hC hdet hF
-  have hc : 0 ≤ D.frameLower⁻¹ := inv_nonneg.mpr D.frameLower_pos.le
+  have hc : 0 ≤ D.frameLower⁻¹ := inv_nonneg.2 D.frameLower_pos.le
   have hT0 := D.T_pos.le
   have hi0 : 0 ≤ gramInverseEnvelope C := by unfold gramInverseEnvelope; positivity
   change 1+((2*(D.frameLower⁻¹)^2*‖solenoidalFrame D.T D.opF‖^2*‖solenoidalFrame D.T D.opF₁‖+
@@ -96,12 +91,10 @@ theorem transport_bound (hT : D.T ≤ 1) :
 include hC hC₁ hdet hF hF₁ in
 theorem sourceInverse_bound (hT : D.T ≤ 1) :
     (sourceFixedCoercivity D.T D.F D.F₁ D.opInv)⁻¹ ≤ inverseEnvelope C C₁ := by
-  have ht := transport_bound D C C₁ hC hC₁ hdet hF hF₁ hT
-  have hp := meanTransportCost_pos D.T D.T_pos.le D.opInv D.opF D.opF₁
   change ((meanTransportCost D.T D.opInv D.opF D.opF₁)⁻¹^2/2)⁻¹ ≤ _
   calc
     _ = 2*(meanTransportCost D.T D.opInv D.opF D.opF₁)^2 := by field_simp
     _ ≤ 2*(transportEnvelope C C₁)^2 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp.le ht 2) (by norm_num : (0 : ℝ) ≤ 2)
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (meanTransportCost_pos D.T D.T_pos.le D.opInv D.opF D.opF₁).le (transport_bound D C C₁ hC hC₁ hdet hF hF₁ hT) 2) (by norm_num : (0 : ℝ) ≤ 2)
 
 end EulerPacketParentMeanCoercivity

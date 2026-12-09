@@ -45,7 +45,7 @@ theorem sourceProfiles_parity (hT : M.T = D.T)
     (hDM : ∀ t x, D.M.field t (-x) = D.M.field t x)
     (hI : reflection P (I.value : CylinderL2 P U) = -(I.value : CylinderL2 P U))
     (hIprimary : reflection P (Iprimary.value : CylinderL2 P U) = -(Iprimary.value : CylinderL2 P U))
-    (p : ℕ) : ProfileParity M.T (sourceProfiles P M D I Iprimary p) :=
+    p : ProfileParity M.T (sourceProfiles P M D I Iprimary p) :=
   profiles_parity M D hT I (sourceCoefficientData P M D I hT) rfl rfl rfl
     (sourceCoefficientEven P M D I hF hDM) eM hSym hF hDM hI
     (homogeneousPrimary D Iprimary (sourceOperators P M D I))

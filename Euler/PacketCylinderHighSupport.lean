@@ -40,32 +40,28 @@ open Set MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerPacketPointJets
 
 variable {P T : ℝ} [Fact (0 < P)]
 
-theorem Field.timeDerivative_zero_outside {raw raw_t : VectorField}
+theorem Field.timeDerivative_zero_outside {raw raw_t}
     (G : Field P T raw) (H : Field P T raw_t) (hT : 0 < T)
     (hd : TimeDerivative hT.le G H) (S : Set Space)
-    (hs : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ, raw (t,(x,θ)) = 0)
-    (t : Icc (0 : ℝ) T) (x : Space) (hx : x ∉ S) (θ : ℝ) :
-    raw_t (t,(x,θ)) = 0 := by
-  have h₁ := G.raw_hasDerivWithinAt hT.le H hd t x θ
-  have h₂ : HasDerivWithinAt (fun r => raw (r,(x,θ))) (0 : Space) (Icc (0 : ℝ) T) t :=
-    (hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (0 : Space)).congr_of_mem
-      (fun r hr => hs ⟨r,hr⟩ x hx θ) t.property
-  exact (h₁.derivWithin ((uniqueDiffOn_Icc hT) _ t.property)).symm.trans
-    (h₂.derivWithin ((uniqueDiffOn_Icc hT) _ t.property))
+    (hs : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ, raw (t,(x,θ)) = 0)
+    (t : Icc (0 : ℝ) T) x (hx : x ∉ S) θ :
+    raw_t (t,(x,θ)) = 0 := ((G.raw_hasDerivWithinAt hT.le H hd t x θ).derivWithin ((uniqueDiffOn_Icc hT) _ t.property)).symm.trans
+    (((hasDerivWithinAt_const (t : ℝ) (Icc (0 : ℝ) T) (0 : Space)).congr_of_mem
+        (fun r hr => hs ⟨r,hr⟩ x hx θ) t.property : HasDerivWithinAt (fun r => raw (r,(x,θ))) (0 : Space) (Icc (0 : ℝ) T) t).derivWithin ((uniqueDiffOn_Icc hT) _ t.property))
 
 variable {O : Operators} {p : ℕ} {a : ℕ → Profile}
 
 theorem PrefixFields.knownForce_angleIndependent (F : PrefixFields P T p a)
     (C : CoefficientData P T O) (hp : 1 ≤ p) (hT : 0 < T)
-    {corrector_t : VectorField} (Ct : Field P T corrector_t)
+    {corrector_t} (Ct : Field P T corrector_t)
     (hCt : TimeDerivative hT.le (F.corrector (p-1) (by omega)) Ct)
-    (S : Set Space) (hS : IsClosed S) (L : PrefixLocality T p a S)
-    (hpressure : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ,
+    S (hS : IsClosed S) (L : PrefixLocality T p a S)
+    (hpressure : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ,
       pressureGradient (a (p-1)).highPressure (t,(x,θ)) = 0)
-    (t : Icc (0 : ℝ) T) (x : Space) (hx : x ∉ S) (θ : ℝ) :
+    (t : Icc (0 : ℝ) T) x (hx : x ∉ S) θ :
     EulerPacketProfileRecursion.knownForce O p a (t,(x,θ)) =
       EulerPacketProfileRecursion.knownForce O p a (t,(x,0)) := by
-  have hlin (s : ℝ) : linearPart (O.strain (t,(x,s)))
+  have hA (s : ℝ) : linearPart (O.strain (t,(x,s)))
       (slicedJet O.interval (a (p-1)).corrector (t,(x,s))) = 0 := by
     change (slicedJet O.interval (a (p-1)).corrector (t,(x,s))).2 timeDirection +
       O.strain (t,(x,s)) ((a (p-1)).corrector (t,(x,s))) = 0
@@ -79,35 +75,32 @@ theorem PrefixFields.knownForce_angleIndependent (F : PrefixFields P T p a)
       (pressureGradient (a (p-1)).highPressure (t,(x,s))) = 0
     rw [hpressure t x hx s,map_zero]
   unfold EulerPacketProfileRecursion.knownForce
-  rw [hlin θ,hlin 0,hpr θ,hpr 0,F.nonlinear_angleIndependent C hp S hS L t x hx θ]
+  rw [hA θ,hA 0,hpr θ,hpr 0,F.nonlinear_angleIndependent C hp S hS L t x hx θ]
 
 theorem PrefixFields.highForce_zero_outside (F : PrefixFields P T p a)
     (C : CoefficientData P T O) (hp : 2 ≤ p) (hT : 0 < T)
-    {corrector_t : VectorField} (Ct : Field P T corrector_t)
+    {corrector_t} (Ct : Field P T corrector_t)
     (hCt : TimeDerivative hT.le (F.corrector (p-1) (by omega)) Ct)
-    (S : Set Space) (hS : IsClosed S) (L : PrefixLocality T p a S)
-    (hpressure : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ : ℝ,
+    S (hS : IsClosed S) (L : PrefixLocality T p a S)
+    (hpressure : ∀ (t : Icc (0 : ℝ) T) x, x ∉ S → ∀ θ,
       pressureGradient (a (p-1)).highPressure (t,(x,θ)) = 0)
-    (t : Icc (0 : ℝ) T) (x : Space) (hx : x ∉ S) (θ : ℝ) :
+    (t : Icc (0 : ℝ) T) x (hx : x ∉ S) θ :
     EulerPacketProfileRecursion.highForce O p a (t,(x,θ)) = 0 := by
-  have hknown := F.knownForce_angleIndependent C (by omega) hT Ct hCt S hS L hpressure t x hx
-  have hmean : EulerPacketProfileRecursion.meanForce O p a (t,(x,θ)) =
-      EulerPacketProfileRecursion.knownForce O p a (t,(x,θ)) := by
-    unfold EulerPacketProfileRecursion.meanForce EulerPacketProfileRecursion.angleMean
-    rw [C.period_eq]
-    have he : (fun s : ℝ => EulerPacketProfileRecursion.knownForce O p a (t,(x,s))) =
-        fun _ : ℝ => EulerPacketProfileRecursion.knownForce O p a (t,(x,0)) := funext hknown
-    rw [he,intervalIntegral.integral_const,sub_zero,smul_smul,
-      inv_mul_cancel₀ (ne_of_gt (Fact.out : 0 < P)),one_smul,hknown θ]
-  have hfast : fastAdvection (O.normal (t,(x,θ)))
-      (slicedJet O.interval (meanResult O p a).1 (t,(x,θ)))
-      (slicedJet O.interval (a 1).high (t,(x,θ))) = 0 := by
-    change inner ℝ (O.normal (t,(x,θ))) ((meanResult O p a).1 (t,(x,θ))) •
-      (slicedJet O.interval (a 1).high (t,(x,θ))).2 angleDirection = 0
-    rw [slicedJet_angle,raw_fderiv_zero_outside S hS (L.high_zero 1 (by omega)) t x hx θ,
-      zero_apply,smul_zero]
+  have hA := F.knownForce_angleIndependent C (by omega) hT Ct hCt S hS L hpressure t x hx
   change EulerPacketProfileRecursion.knownForce O p a (t,(x,θ)) -
     EulerPacketProfileRecursion.meanForce O p a (t,(x,θ)) - _ = 0
-  rw [hmean,hfast,sub_self,sub_zero]
+  rw [(show EulerPacketProfileRecursion.meanForce O p a (t,(x,θ)) =
+      EulerPacketProfileRecursion.knownForce O p a (t,(x,θ)) by
+      unfold EulerPacketProfileRecursion.meanForce angleMean
+      rw [C.period_eq]
+      rw [(funext hA : (fun s => EulerPacketProfileRecursion.knownForce O p a (t,(x,s))) =
+          fun _ => EulerPacketProfileRecursion.knownForce O p a (t,(x,0))),intervalIntegral.integral_const,sub_zero,smul_smul,
+        inv_mul_cancel₀ (ne_of_gt (Fact.out : 0 < P)),one_smul,hA θ]),(show fastAdvection (O.normal (t,(x,θ)))
+      (slicedJet O.interval (meanResult O p a).1 (t,(x,θ)))
+      (slicedJet O.interval (a 1).high (t,(x,θ))) = 0 by
+      change inner ℝ (O.normal (t,(x,θ))) ((meanResult O p a).1 (t,(x,θ))) •
+        (slicedJet O.interval (a 1).high (t,(x,θ))).2 angleDirection = 0
+      rw [slicedJet_angle,raw_fderiv_zero_outside S hS (L.high_zero 1 (by omega)) t x hx θ,
+        zero_apply,smul_zero]),sub_self,sub_zero]
 
 end EulerPacketCylinderField

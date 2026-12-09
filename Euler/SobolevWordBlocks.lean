@@ -23,6 +23,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open Fin
 
 @[expose] public section
 
@@ -42,22 +43,22 @@ variable (period : ℝ) [Fact (0 < period)]
 def wordBlock (q : ℕ) : (n : ℕ) → (Fin n → Fin 4) →
     SobolevSpace period (q + n) →L[ℝ] SobolevSpace period q
   | 0, _ => ContinuousLinearMap.id ℝ (SobolevSpace period q)
-  | n + 1, w => (wordBlock q n (Fin.init w)).comp (derivativeOperator period (q + n) (w (Fin.last n)))
+  | n + 1, w => (wordBlock q n (init w)).comp (derivativeOperator period (q + n) (w (last n)))
 
 /-- The field underlying a derivative block is exactly its genuine derivative-word coordinate. -/
-theorem wordBlock_value (q n : ℕ) (w : Fin n → Fin 4) (u : SobolevSpace period (q + n)) :
+theorem wordBlock_value q n w u :
     value period (wordBlock period q n w u) = word period u (by omega : n ≤ q + n) w := by
   induction n with
   | zero =>
-    have hw : w = Fin.elim0 := Subsingleton.elim _ _
+    have hw : w = elim0 := Subsingleton.elim _ _
     subst w
     rfl
   | succ n ih =>
-    change value period (wordBlock period q n (Fin.init w)
-      (derivativeOperator period (q+n) (w (Fin.last n)) u)) = _
+    change value period (wordBlock period q n (init w)
+      (derivativeOperator period (q+n) (w (last n)) u)) = _
     rw [ih]
-    change u.val ⟨⟨n+1, _⟩, Fin.snoc (Fin.init w) (w (Fin.last n))⟩ = _
-    rw [Fin.snoc_init_self]
+    change u.val ⟨⟨n+1, _⟩, snoc (init w) (w (last n))⟩ = _
+    rw [snoc_init_self]
     rfl
 
 end EulerSobolevWordBlocks

@@ -41,8 +41,8 @@ def forwardInitializedCoordinatePressureField (N : ℕ) (k : ℝ) (hk : k ≠ 0)
   pressureField D k hk
     ((forwardInitializedPressureWitness M D hTime δ hδ ξ hs α N k⁻¹).changeTime hTime)
 
-theorem forwardInitializedCoordinatePressureField_mem (N : ℕ) (k : ℝ) (hk : k ≠ 0)
-    (t : Icc (0 : ℝ) D.T) :
+theorem forwardInitializedCoordinatePressureField_mem N k hk
+    t :
     (forwardInitializedCoordinatePressureField M D hTime δ hδ ξ hs α N k hk).path t ∈
       gradientSpace period k⁻¹ D.m₀ :=
   pressureField_mem D k hk _ t

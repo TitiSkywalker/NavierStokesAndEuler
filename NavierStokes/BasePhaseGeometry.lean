@@ -31,6 +31,7 @@ public import Lean.Meta.Tactic.NormCast
 public import NavierStokes.ChartScales
 public import NavierStokes.PhaseEstimates
 public import NavierStokes.PrimaryPulseBounds
+open Real
 
 @[expose] public section
 
@@ -54,48 +55,22 @@ abbrev Plane := MovingFrameODE.Plane
 abbrev Space := MovingFrameODE.Space
 
 noncomputable def dampingDenominator (u : ℝ) : ℝ :=
-  (1 + u ^ 2) * Real.sqrt (1 + u ^ 2)
+  (1 + u ^ 2) * sqrt (1 + u ^ 2)
 
 noncomputable def referenceScale (lam viscosity u : ℝ) : ℝ :=
-  Real.sqrt (lam / (viscosity * dampingDenominator u))
+  sqrt (lam / (viscosity * dampingDenominator u))
 
-theorem dampingDenominator_pos (u : ℝ) : 0 < dampingDenominator u :=
+theorem dampingDenominator_pos u : 0 < dampingDenominator u :=
   PulseGrowth.dampingDenominator_pos u
 
-theorem dampingDenominator_one_le (u : ℝ) : 1 ≤ dampingDenominator u := by
-  have hs : 1 ≤ Real.sqrt (1 + u ^ 2) := (PhaseJetBounds.radius_bounds u).1
-  unfold dampingDenominator
-  nlinarith [sq_nonneg u, Real.sqrt_nonneg (1 + u ^ 2)]
-
-theorem referenceScale_normalization {lam viscosity u : ℝ}
+theorem referenceScale_normalization {lam viscosity u}
     (hlam : 0 < lam) (hv : 0 < viscosity) :
     viscosity * referenceScale lam viscosity u ^ 2 = lam / dampingDenominator u := by
   have hD := dampingDenominator_pos u
-  rw [referenceScale, Real.sq_sqrt (div_nonneg hlam.le (mul_nonneg hv.le hD.le))]
+  rw [referenceScale, sq_sqrt (div_nonneg hlam.le (mul_nonneg hv.le hD.le))]
   field_simp [hv.ne', hD.ne']
 
-/-- Uniform scale bounds are derived from the actual rounded viscosity
-factor, rather than imposed on the chosen phase normal. -/
-theorem referenceScale_bounds {lam l M viscosity u : ℝ}
-    (hl : 0 < l) (hlam : l ≤ lam) (hM : lam ≤ M)
-    (hvlo : 1 ≤ viscosity) (hvhi : viscosity ≤ 4) :
-    Real.sqrt (l / (4 * dampingDenominator u)) ≤ referenceScale lam viscosity u ∧
-      referenceScale lam viscosity u ≤ Real.sqrt M := by
-  have hv : 0 < viscosity := zero_lt_one.trans_le hvlo
-  have hD := dampingDenominator_pos u
-  have hlampos := hl.trans_le hlam
-  constructor
-  · apply Real.sqrt_le_sqrt
-    exact (div_le_div_of_nonneg_right hlam (by positivity : 0 ≤ 4 * dampingDenominator u)).trans
-      (div_le_div_of_nonneg_left hlampos.le (mul_pos hv hD)
-        (mul_le_mul_of_nonneg_right hvhi hD.le))
-  · apply Real.sqrt_le_sqrt
-    apply (div_le_iff₀ (mul_pos hv hD)).mpr
-    have hVD : 1 ≤ viscosity * dampingDenominator u :=
-      one_le_mul_of_one_le_of_one_le hvlo (dampingDenominator_one_le u)
-    exact hM.trans (le_mul_of_one_le_right (hlampos.le.trans hM) hVD)
-
-theorem localBase_mono {F G F0 G0 : Slow → ℝ} {U : Set Slow} {M T ε : ℝ}
+theorem localBase_mono {F G F0 G0 : Slow → ℝ} {U : Set Slow} {M T ε}
     (h : PhaseEstimates.LocalBaseBounds F G F0 G0 U M ε) (hMT : M ≤ T) :
     PhaseEstimates.LocalBaseBounds F G F0 G0 U T ε where
   convex := h.convex
@@ -117,20 +92,20 @@ theorem localBase_mono {F G F0 G0 : Slow → ℝ} {U : Set Slow} {M T ε : ℝ}
 
 /-- The norm of an actual base derivative is bounded by the reference
 derivative and the normalized C1 error. -/
-theorem derivative_norm_of_error {F F0 : Slow → ℝ} {q : Slow} {M ε : ℝ}
+theorem derivative_norm_of_error {F F0 : Slow → ℝ} {q} {M ε}
     (hM : 0 ≤ M) (hε : ε ^ 2 ≤ 1)
     (href : ‖fderiv ℝ F0 q‖ ≤ M)
     (herr : ‖fderiv ℝ F q - fderiv ℝ F0 q‖ ≤ M * ε ^ 2) :
     ‖fderiv ℝ F q‖ ≤ 2 * M := by
-  have hnorm := norm_sub_le_norm_sub_add_norm_sub (fderiv ℝ F q) (fderiv ℝ F0 q) 0
-  simp only [sub_zero] at hnorm
+  have hA := norm_sub_le_norm_sub_add_norm_sub (fderiv ℝ F q) (fderiv ℝ F0 q) 0
+  simp [sub_zero] at hA
   have he := mul_le_mul_of_nonneg_left hε hM
   linarith
 
 /-- Primitive normalized-base C1 errors and fixed reference C2 bounds give
 all local hypotheses used by the phase estimate. -/
 theorem localBase_of_normalized_error
-    {F G F0 G0 : Slow → ℝ} {U : Set Slow} {M ε : ℝ}
+    {F G F0 G0} {U : Set Slow} {M ε}
     (hM : 0 ≤ M) (hε : ε ^ 2 ≤ 1) (hU : Convex ℝ U)
     (hF : ∀ x ∈ U, DifferentiableAt ℝ F x) (hG : ∀ x ∈ U, DifferentiableAt ℝ G x)
     (hF0 : ∀ x ∈ U, DifferentiableAt ℝ F0 x) (hG0 : ∀ x ∈ U, DifferentiableAt ℝ G0 x)
@@ -144,12 +119,12 @@ theorem localBase_of_normalized_error
     (hDF : ∀ x ∈ U, ‖fderiv ℝ F x - fderiv ℝ F0 x‖ ≤ M * ε ^ 2)
     (hDG : ∀ x ∈ U, ‖fderiv ℝ G x - fderiv ℝ G0 x‖ ≤ M * ε ^ 2) :
     PhaseEstimates.LocalBaseBounds F G F0 G0 U (2 * M) ε := by
-  have hgradF x hx := derivative_norm_of_error hM hε (hDF0 x hx) (hDF x hx)
-  have hgradG x hx := derivative_norm_of_error hM hε (hDG0 x hx) (hDG x hx)
+  have hA x hx := derivative_norm_of_error hM hε (hDF0 x hx) (hDF x hx)
+  have hC x hx := derivative_norm_of_error hM hε (hDG0 x hx) (hDG x hx)
   have hM2 : M ≤ 2 * M := by linarith
-  have hdir (f : Slow → ℝ) (x : Slow) (e : Slow) (he : ‖e‖ ≤ 1)
+  have hB (f : Slow → ℝ) (x : Slow) (e : Slow) (he : ‖e‖ ≤ 1)
       (hf : ‖fderiv ℝ f x‖ ≤ 2 * M) : |fderiv ℝ f x e| ≤ 2 * M := by
-    rw [← Real.norm_eq_abs]
+    rw [← norm_eq_abs]
     exact (ContinuousLinearMap.le_opNorm _ _).trans
       ((mul_le_mul hf he (norm_nonneg _) (by positivity)).trans_eq (mul_one _))
   refine ⟨hU, hF, hG, hF0, hG0, hF02, hG02,
@@ -159,22 +134,21 @@ theorem localBase_of_normalized_error
     fun x hx => (hDF x hx).trans (mul_le_mul_of_nonneg_right hM2 (sq_nonneg ε)),
     fun x hx => (hDG x hx).trans (mul_le_mul_of_nonneg_right hM2 (sq_nonneg ε)), ?_, ?_, ?_⟩
   · intro x hx
-    exact hdir F x (1, (0, 0)) (by norm_num) (hgradF x hx)
+    exact hB F x (1, (0, 0)) (by norm_num) (hA x hx)
   · intro x hx
-    exact hdir F x (0, (1, 0)) (by norm_num) (hgradF x hx)
+    exact hB F x (0, (1, 0)) (by norm_num) (hA x hx)
   · intro x hx
-    exact hdir G x (0, (1, 0)) (by norm_num) (hgradG x hx)
+    exact hB G x (0, (1, 0)) (by norm_num) (hC x hx)
 
 theorem scaled_div_mono {a A δ b B : ℝ} (hδ : 0 ≤ δ) (hb : 0 < b)
     (hbB : b ≤ B) (ha : 0 ≤ a) (haA : a ≤ A) : a * δ / B ≤ A * δ / b := by
-  have hB : 0 < B := hb.trans_le hbB
   have hd := div_le_div_of_nonneg_left hδ hb hbB
-  simpa only [mul_div_assoc] using mul_le_mul haA hd (div_nonneg hδ hB.le) (ha.trans haA)
+  simpa [mul_div_assoc] using mul_le_mul haA hd (div_nonneg hδ (hb.trans_le hbB : 0 < B).le) (ha.trans haA)
 
 /-- Normal comparison and base comparison imply the three geometric
 coefficient errors. All changing-frame terms are included. -/
 theorem frame_errors_of_normal_close
-    {n nDot : Space} {K g g0 : Plane} {F F0 B s b M A δ η : ℝ}
+    {n nDot : Space} {K g g0 : Plane} {F F0 B s b M A δ η}
     (hb : 0 < b) (hbB : b ≤ B) (hK : ‖K‖ = 1)
     (hsmall : δ ≤ B / 2)
     (hn : ‖n - MovingFrameODE.pack (B * s) (B • K)‖ ≤ δ)
@@ -194,10 +168,10 @@ theorem frame_errors_of_normal_close
     |MovingFrameODE.coeff21 F (R 1 0) ⟪R 1, g⟫_ℝ r rot -
         (-(2 * F0 * (MovingFrameODE.quarterTurn K) 0 + ⟪MovingFrameODE.quarterTurn K, g0⟫_ℝ))| ≤
       16 * G ^ 2 * (1 + G) * E := by
-  dsimp only
+  dsimp
   have hB : 0 < B := hb.trans_le hbB
   have hδ : 0 ≤ δ := (norm_nonneg _).trans hn
-  obtain ⟨hlow, _, hne, _⟩ := PhaseEstimates.normal_lower_bounds hB hK hsmall hn
+  obtain ⟨hD, _, hne, _⟩ := PhaseEstimates.normal_lower_bounds hB hK hsmall hn
   have hr := PhaseEstimates.radialSlope_uniform_bound hB hK hsmall hn hs
   let E := η + 8 * (1 + A) * δ / b
   have hE : 0 ≤ E := by dsimp [E]; positivity
@@ -205,29 +179,29 @@ theorem frame_errors_of_normal_close
     have : 0 ≤ 8 * (1 + A) * δ / b := by positivity
     dsimp [E]
     linarith
-  have hfac : 8 * (1 + A) * δ / b ≤ E := by dsimp [E]; linarith
+  have hC : 8 * (1 + A) * δ / b ≤ E := by dsimp [E]; linarith
   have h0 : PrimaryODE.localFrame n 0 = MovingFrameODE.normalDirection n := by
     rw [PrimaryODE.localFrame_eq hne, MovingFrameODE.normalFrame_zero]
   have h1 : PrimaryODE.localFrame n 1 = MovingFrameODE.quarterTurn (MovingFrameODE.normalDirection n) := by
     rw [PrimaryODE.localFrame_eq hne, MovingFrameODE.normalFrame_one]
-  have hKerr : ‖PrimaryODE.localFrame n 0 - K‖ ≤ E := by
+  have hH : ‖PrimaryODE.localFrame n 0 - K‖ ≤ E := by
     rw [h0]
     exact (PhaseEstimates.normalDirection_close hB hK hsmall hn).trans
-      ((scaled_div_mono hδ hb hbB (by norm_num : (0 : ℝ) ≤ 4) (by linarith)).trans hfac)
-  have hNerr : ‖PrimaryODE.localFrame n 1 - MovingFrameODE.quarterTurn K‖ ≤ E := by
+      ((scaled_div_mono hδ hb hbB (by norm_num : (0 : ℝ) ≤ 4) (by linarith)).trans hC)
+  have hI : ‖PrimaryODE.localFrame n 1 - MovingFrameODE.quarterTurn K‖ ≤ E := by
     rw [h1]
     exact (PhaseEstimates.transverseDirection_close hB hK hsmall hn).trans
-      ((scaled_div_mono hδ hb hbB (by norm_num : (0 : ℝ) ≤ 4) (by linarith)).trans hfac)
-  have hrerr : |MovingFrameODE.radialSlope n - s| ≤ E :=
+      ((scaled_div_mono hδ hb hbB (by norm_num : (0 : ℝ) ≤ 4) (by linarith)).trans hC)
+  have hJ : |MovingFrameODE.radialSlope n - s| ≤ E :=
     (PhaseEstimates.radialSlope_close hB hK hsmall hn).trans
-      ((scaled_div_mono hδ hb hbB (by positivity) (by linarith [abs_nonneg s])).trans hfac)
-  have hrderr : |PhaseEstimates.slopeDerivative n nDot| ≤ E :=
-    (PhaseEstimates.slopeDerivative_bound hB hlow hnd).trans
+      ((scaled_div_mono hδ hb hbB (by positivity) (by linarith [abs_nonneg s])).trans hC)
+  have hG : |PhaseEstimates.slopeDerivative n nDot| ≤ E :=
+    (PhaseEstimates.slopeDerivative_bound hB hD hnd).trans
       ((scaled_div_mono hδ hb hbB (by positivity)
-        (by linarith [abs_nonneg (MovingFrameODE.radialSlope n)])).trans hfac)
+        (by linarith [abs_nonneg (MovingFrameODE.radialSlope n)])).trans hC)
   have hωerr : |PhaseEstimates.angularVelocity n nDot| ≤ E :=
-    (PhaseEstimates.angularVelocity_bound hB hlow hnd).trans
-      ((scaled_div_mono hδ hb hbB (by norm_num : (0 : ℝ) ≤ 4) (by linarith)).trans hfac)
+    (PhaseEstimates.angularVelocity_bound hB hD hnd).trans
+      ((scaled_div_mono hδ hb hbB (by norm_num : (0 : ℝ) ≤ 4) (by linarith)).trans hC)
   have h := MovingFrameODE.frame_coefficients_close
     (B := PrimaryODE.localFrame n) (B0 := MovingFrameODE.frameOfUnit K hK)
     (g := g) (g0 := g0) (F := F) (F0 := F0) (ρ := MovingFrameODE.radialSlope n)
@@ -235,35 +209,32 @@ theorem frame_errors_of_normal_close
     (rot := PhaseEstimates.angularVelocity n nDot) (M := M + 2 + 2 * A) (η := E)
     (by linarith) hE (hr.trans (by linarith)) (hs.trans (by linarith))
     (hF0.trans (by linarith)) (hg0.trans (by linarith)) (by simpa using horth)
-    (hF.trans hηE) (hg.trans hηE) (by simpa using hKerr) (by simpa using hNerr) hrerr hrderr hωerr
-  simpa only [MovingFrameODE.frameOfUnit_one, E] using h
+    (hF.trans hηE) (hg.trans hηE) (by simpa using hH) (by simpa using hI) hJ hG hωerr
+  simpa [MovingFrameODE.frameOfUnit_one, E] using h
 
-theorem norm_pack_sq (x : ℝ) (w : Plane) :
-    ‖MovingFrameODE.pack x w‖ ^ 2 = x ^ 2 + ‖w‖ ^ 2 := by
-  rw [PhaseCalculus.vec3_norm_sq, ViscousPropagator.plane_norm_sq]
-  change x ^ 2 + w 0 ^ 2 + w 1 ^ 2 = x ^ 2 + (w 0 ^ 2 + w 1 ^ 2)
-  ring
-
-theorem reference_normal_sq {K : Plane} (hK : ‖K‖ = 1) (B s : ℝ) :
+theorem reference_normal_sq {K : Plane} (hK : ‖K‖ = 1) B s :
     ‖MovingFrameODE.pack (B * s) (B • K)‖ ^ 2 = B ^ 2 * (1 + s ^ 2) := by
-  rw [norm_pack_sq, norm_smul, hK, mul_one, Real.norm_eq_abs, sq_abs]
+  rw [(fun x w ↦ show ‖MovingFrameODE.pack x w‖ ^ 2 = x ^ 2 + ‖w‖ ^ 2 by
+      rw [PhaseCalculus.vec3_norm_sq, ViscousPropagator.plane_norm_sq]
+      change x ^ 2 + w 0 ^ 2 + w 1 ^ 2 = x ^ 2 + (w 0 ^ 2 + w 1 ^ 2)
+      ring), norm_smul, hK, mul_one, norm_eq_abs, sq_abs]
   ring
 
-theorem reference_normal_bound {K : Plane} {B s A : ℝ}
+theorem reference_normal_bound {K : Plane} {B s A}
     (hK : ‖K‖ = 1) (hB : 0 ≤ B) (hs : |s| ≤ A) :
     ‖MovingFrameODE.pack (B * s) (B • K)‖ ≤ B * (A + 2) := by
   have hc (i : Fin 2) : |K i| ≤ 1 := by
-    simpa only [Real.norm_eq_abs, hK] using PiLp.norm_apply_le K i
+    simpa [norm_eq_abs, hK] using PiLp.norm_apply_le K i
   have hn := PhaseEstimates.vec3_norm_le_sum (MovingFrameODE.pack (B * s) (B • K))
   change ‖MovingFrameODE.pack (B * s) (B • K)‖ ≤ |B * s| + |B * K 0| + |B * K 1| at hn
-  simp only [abs_mul, abs_of_nonneg hB] at hn
+  simp [abs_mul, abs_of_nonneg hB] at hn
   nlinarith [mul_le_mul_of_nonneg_left hs hB,
     mul_le_mul_of_nonneg_left (hc 0) hB, mul_le_mul_of_nonneg_left (hc 1) hB]
 
 /-- The damping error is two-sided. It follows from normal comparison and
 the actual bounded viscosity coefficient, including all high harmonics. -/
 theorem damping_error_of_normal_close
-    {n : Space} {K : Plane} {B s A M δ ν : ℝ}
+    {n : Space} {K : Plane} {B s A M δ ν}
     (hK : ‖K‖ = 1) (hB : 0 < B) (hBM : B ≤ M) (hs : |s| ≤ A)
     (hsmall : δ ≤ B / 2)
     (hn : ‖n - MovingFrameODE.pack (B * s) (B • K)‖ ≤ δ)
@@ -277,16 +248,16 @@ theorem damping_error_of_normal_close
     (reference_normal_bound hK hB.le hs).trans (mul_le_mul_of_nonneg_right hBM (by positivity))
   have hn' : ‖n‖ ≤ M * (A + 3) := by
     have hh := norm_sub_le_norm_sub_add_norm_sub n r 0
-    simp only [sub_zero] at hh
+    simp [sub_zero] at hh
     linarith
-  have hdiff : |‖n‖ - ‖r‖| ≤ δ := (abs_norm_sub_norm_le n r).trans hn
+  have hC : |‖n‖ - ‖r‖| ≤ δ := (abs_norm_sub_norm_le n r).trans hn
   have hsq : |‖n‖ ^ 2 - ‖r‖ ^ 2| ≤ δ * (M * (2 * A + 5)) := by
     calc
       _ = |‖n‖ - ‖r‖| * (‖n‖ + ‖r‖) := by
         rw [← abs_of_nonneg (add_nonneg (norm_nonneg n) (norm_nonneg r)), ← abs_mul]
         congr 1
         ring
-      _ ≤ δ * (M * (2 * A + 5)) := mul_le_mul hdiff (by linarith)
+      _ ≤ δ * (M * (2 * A + 5)) := mul_le_mul hC (by linarith)
         (add_nonneg (norm_nonneg n) (norm_nonneg r)) hδ
   calc
     _ = ν * |‖n‖ ^ 2 - ‖r‖ ^ 2| := by
@@ -298,133 +269,71 @@ theorem damping_error_of_normal_close
 noncomputable def normalConstant (M : ℝ) : ℝ :=
   8 * PhaseEstimates.phaseConstant (2 * M)
 
-theorem normalConstant_pos {M : ℝ} (hM : 1 ≤ M) : 0 < normalConstant M := by
+theorem normalConstant_pos {M} (hM : 1 ≤ M) : 0 < normalConstant M := by
   have : 0 < M := zero_lt_one.trans_le hM
   unfold normalConstant PhaseEstimates.phaseConstant
   positivity
 
-/-- The actual two-mesh enlargement has diameter three mesh units.  Using
-the phase estimate at half the scale retains a fixed, band-independent
-constant and does not strengthen this geometric input. -/
-theorem phase_errors_on_mesh
-    {F G F0 G0 : Slow → ℝ} {U : Set Slow} {q q0 : Slow}
-    {ε target pz v θ B sigma u L M S k : ℝ} {K : Plane}
-    (hbase : PhaseEstimates.LocalBaseBounds F G F0 G0 U M ε)
-    (hq : q ∈ U) (hq0 : q0 ∈ U) (hdiameter : ‖q - q0‖ ≤ 3 / S ^ 3)
-    (hR : q.1 ≠ 0) (hR0 : q0.1 ≠ 0)
-    (hg : PhaseEstimates.shearVector F0 G0 q0 ≠ 0)
-    (horth : ⟪K, PhaseEstimates.shearVector F0 G0 q0⟫_ℝ = 0)
-    (hfreq : (!₂[target / q0.1, pz] : Plane) =
-      PhaseEstimates.representativeFrequency B sigma u L K (PhaseEstimates.shearVector F0 G0 q0))
-    (hM : 1 ≤ M) (hS : 2 ≤ S) (hk : 1 ≤ k) (hε : 0 < ε)
-    (htarget : |target| ≤ M) (hpz : |pz| ≤ M) (hB : |B| ≤ M)
-    (hsigma : |sigma| = 1) (hu : |u| ≤ M)
-    (hgi : 1 / ‖PhaseEstimates.shearVector F0 G0 q0‖ ≤ M)
-    (hL : 1 / |L| ≤ M / S) (hv : |v| ≤ M * S)
-    (hRi : |1 / q.1| ≤ M) (hR0i : |1 / q0.1| ≤ M)
-    (hε2 : S ^ 2 * ε ^ 2 ≤ 1) (hk2 : S ^ 2 / k ≤ 1)
-    (hε1 : ε * S ^ 2 ≤ 1) :
-    ‖PhaseCalculus.phaseNormal ε (PhaseEstimates.roundedFrequency k target) pz
-        (sigma * B * u / 2) F G (q, (θ, v)) -
-      PhaseEstimates.referenceNormal B sigma u L v K‖ ≤ normalConstant M / S ∧
-    ‖PhaseCalculus.normalSlotDerivative ε (PhaseEstimates.roundedFrequency k target) pz F G q‖ ≤
-      normalConstant M / S := by
-  have hS0 : 0 < S := by linarith
-  have hk0 : 0 < k := by linarith
-  have hM0 : 0 ≤ M := by linarith
-  have hM2 : M ≤ 2 * M := by linarith
-  have hd : ‖q - q0‖ ≤ 1 / (S / 2) ^ 3 := hdiameter.trans (by
-    apply (div_le_div_iff₀ (pow_pos hS0 3) (pow_pos (half_pos hS0) 3)).2
-    linarith [pow_pos hS0 3])
-  have hL' : 1 / |L| ≤ (2 * M) / (S / 2) := hL.trans (by
-    apply (div_le_div_iff₀ hS0 (half_pos hS0)).2
-    nlinarith)
-  have he := PhaseEstimates.actual_phase_estimates
-    (v := v) (θ := θ) (localBase_mono hbase hM2) hq hq0 hd hR hR0 hg horth hfreq
-    (by linarith) (by linarith) hk hε (htarget.trans hM2) (hpz.trans hM2) (hB.trans hM2)
-    hsigma (hu.trans hM2) (hgi.trans hM2) hL' (by linarith [hv])
-    (hRi.trans hM2) (hR0i.trans hM2)
-  have hband := PhaseEstimates.phaseError_le_four_div (S := S / 2) (ε := ε) (k := k)
-    (half_pos hS0) (by linarith [sq_nonneg (S * ε)])
-    ((div_le_iff₀ hk0).2 (by
-      have h := (div_le_iff₀ hk0).1 hk2
-      linarith [sq_nonneg S]))
-    (by linarith [mul_nonneg hε.le (sq_nonneg S)])
-  have hc : 0 ≤ PhaseEstimates.phaseConstant (2 * M) := by
-    unfold PhaseEstimates.phaseConstant
-    positivity
-  have hbound : PhaseEstimates.phaseConstant (2 * M) *
-      PhaseEstimates.phaseError (S / 2) ε k ≤ normalConstant M / S := by
-    calc
-      _ ≤ PhaseEstimates.phaseConstant (2 * M) * (4 / (S / 2)) :=
-        mul_le_mul_of_nonneg_left hband hc
-      _ = _ := by unfold normalConstant; field_simp ; ring
-  exact ⟨he.1.trans hbound, he.2.trans hbound⟩
-
-theorem signedSlot_sq {sigma : ℝ} (hsigma : |sigma| = 1) (u L v : ℝ) :
-    PhaseEstimates.signedSlot sigma u L v ^ 2 = PulseGrowth.slotMagnitude u L v ^ 2 := by
-  have hh : sigma ^ 2 = 1 := by nlinarith [sq_abs sigma]
-  simp only [PhaseEstimates.signedSlot, PulseGrowth.slotMagnitude, mul_pow, hh, one_mul]
+theorem signedSlot_sq {sigma} (hsigma : |sigma| = 1) u L v :
+    PhaseEstimates.signedSlot sigma u L v ^ 2 = PulseGrowth.slotMagnitude u L v ^ 2 := by grind [PhaseEstimates.signedSlot, PulseGrowth.slotMagnitude, mul_pow, one_mul, sq_abs]
 
 /-- Exact reference diagonalization; its scalar identities are supplied by
 the representative eigenpair construction. -/
-theorem reference_off_diagonal {lam c0 u L v s a b : ℝ}
+theorem reference_off_diagonal {lam c0 u L v s a b}
     (hc : c0 ≠ 0) (hs : s ^ 2 = PulseGrowth.slotMagnitude u L v ^ 2)
     (ha : lam / c0 = a) (hb : lam * c0 = b) :
     ViscousPropagator.referenceEigenvalue lam u L v / PrimaryODE.referenceProfile c0 u L v =
         a / (1 + s ^ 2) ∧
     ViscousPropagator.referenceEigenvalue lam u L v * PrimaryODE.referenceProfile c0 u L v = b := by
-  let r := Real.sqrt (1 + PulseGrowth.slotMagnitude u L v ^ 2)
+  let r := sqrt (1 + PulseGrowth.slotMagnitude u L v ^ 2)
   have hr : 0 < r := by dsimp [r]; positivity
   have hr2 : r ^ 2 = 1 + s ^ 2 := by
     dsimp [r]
-    rw [Real.sq_sqrt (by positivity), hs]
+    rw [sq_sqrt (by positivity), hs]
   change (lam / r) / (c0 * r) = a / (1 + s ^ 2) ∧ (lam / r) * (c0 * r) = b
   constructor
   · rw [← ha, ← hr2]
     field_simp [hc, hr.ne']
-  · calc
-      _ = lam * c0 := by field_simp [hr.ne']
-      _ = b := hb
+  · grind
 
-theorem reference_profile_bounds {c0 u L v c M A : ℝ}
+theorem reference_profile_bounds {c0 u L v c M A}
     (hc : 0 < c) (hcl : c ≤ |c0|) (hch : |c0| ≤ M)
     (hs : |PulseGrowth.slotMagnitude u L v| ≤ A) :
     |PrimaryODE.referenceProfile c0 u L v| ≤ M * (1 + A) ∧
     |1 / PrimaryODE.referenceProfile c0 u L v| ≤ 1 / c := by
   have hb := PhaseJetBounds.radius_bounds (PulseGrowth.slotMagnitude u L v)
   have hM : 0 ≤ M := (abs_nonneg _).trans hch
-  have hr : 0 < Real.sqrt (1 + PulseGrowth.slotMagnitude u L v ^ 2) := by positivity
-  have hlow : c ≤ |c0| * Real.sqrt (1 + PulseGrowth.slotMagnitude u L v ^ 2) :=
+  have hr : 0 < sqrt (1 + PulseGrowth.slotMagnitude u L v ^ 2) := by positivity
+  have hA : c ≤ |c0| * sqrt (1 + PulseGrowth.slotMagnitude u L v ^ 2) :=
     hcl.trans (le_mul_of_one_le_right (abs_nonneg _) hb.1)
   constructor
-  · simpa only [PrimaryODE.referenceProfile, abs_mul, abs_of_pos hr] using
-      mul_le_mul hch (hb.2.trans (by linarith)) (Real.sqrt_nonneg _) hM
+  · simpa [PrimaryODE.referenceProfile, abs_mul, abs_of_pos hr] using
+      mul_le_mul hch (hb.2.trans (by linarith)) (sqrt_nonneg _) hM
   · rw [abs_div, abs_one, PrimaryODE.referenceProfile, abs_mul, abs_of_pos hr]
-    exact one_div_le_one_div_of_le hc hlow
+    exact one_div_le_one_div_of_le hc hA
 
-theorem reference_profile_rate_bound {u L v A M S : ℝ}
+theorem reference_profile_rate_bound {u L v A M S}
     (hA : 0 ≤ A) (_hM : 0 ≤ M) (_hS : 0 < S)
     (hs : |PulseGrowth.slotMagnitude u L v| ≤ A)
     (huL : |u / L| ≤ M / S) :
     |PrimaryODE.referenceProfileRate u L v| ≤ A * M / S := by
-  have hden : 1 ≤ 1 + PulseGrowth.slotMagnitude u L v ^ 2 := by linarith [sq_nonneg (PulseGrowth.slotMagnitude u L v)]
-  have hdenpos : 0 < 1 + PulseGrowth.slotMagnitude u L v ^ 2 := by positivity
-  rw [PrimaryODE.referenceProfileRate, abs_div, abs_mul, abs_of_pos hdenpos]
+  have hC : 1 ≤ 1 + PulseGrowth.slotMagnitude u L v ^ 2 := by linarith [sq_nonneg (PulseGrowth.slotMagnitude u L v)]
+  have hB : 0 < 1 + PulseGrowth.slotMagnitude u L v ^ 2 := by positivity
+  rw [PrimaryODE.referenceProfileRate, abs_div, abs_mul, abs_of_pos hB]
   calc
     _ ≤ |PulseGrowth.slotMagnitude u L v| * |u / L| :=
-      div_le_self (mul_nonneg (abs_nonneg _) (abs_nonneg _)) hden
+      div_le_self (mul_nonneg (abs_nonneg _) (abs_nonneg _)) hC
     _ ≤ A * (M / S) := mul_le_mul hs huL (abs_nonneg _) hA
     _ = _ := by ring
 
 noncomputable def frequencyBound (M : ℝ) : ℝ := M + M * (M + M ^ 4) + (M + M ^ 4) + M ^ 2 + 4
 
-theorem frequencyBound_bounds {M : ℝ} (hM : 1 ≤ M) :
+theorem frequencyBound_bounds {M} (hM : 1 ≤ M) :
     M ≤ frequencyBound M ∧ M * (M + M ^ 4) + 1 ≤ frequencyBound M ∧
     M + M ^ 4 ≤ frequencyBound M ∧ M ^ 2 ≤ frequencyBound M ∧ 4 ≤ frequencyBound M := by
   have h0 : 0 ≤ M := by linarith
   have h4 : 0 ≤ M ^ 4 := pow_nonneg h0 _
-  have hprod : 0 ≤ M * (M + M ^ 4) := mul_nonneg h0 (add_nonneg h0 h4)
+  have hA : 0 ≤ M * (M + M ^ 4) := mul_nonneg h0 (add_nonneg h0 h4)
   unfold frequencyBound
   constructor
   · linarith [sq_nonneg M]
@@ -432,19 +341,19 @@ theorem frequencyBound_bounds {M : ℝ} (hM : 1 ≤ M) :
   · linarith [sq_nonneg M]
   constructor
   · linarith [sq_nonneg M]
-  constructor <;> linarith [sq_nonneg M]
+  · constructor <;> linarith [sq_nonneg M]
 
 noncomputable def normalLower (M u : ℝ) : ℝ :=
-  Real.sqrt ((1 / M) / (4 * dampingDenominator u))
+  sqrt ((1 / M) / (4 * dampingDenominator u))
 
-theorem normalLower_pos {M u : ℝ} (hM : 1 ≤ M) : 0 < normalLower M u := by
-  apply Real.sqrt_pos.mpr
-  exact div_pos (one_div_pos.mpr (zero_lt_one.trans_le hM))
+theorem normalLower_pos {M u} (hM : 1 ≤ M) : 0 < normalLower M u := by
+  apply sqrt_pos.2
+  exact div_pos (one_div_pos.2 (zero_lt_one.trans_le hM))
     (mul_pos (by norm_num) (dampingDenominator_pos u))
 
 noncomputable def phaseConstant (M : ℝ) : ℝ := normalConstant (frequencyBound M)
 
-theorem phaseConstant_pos {M : ℝ} (hM : 1 ≤ M) : 0 < phaseConstant M :=
+theorem phaseConstant_pos {M} (hM : 1 ≤ M) : 0 < phaseConstant M :=
   normalConstant_pos (hM.trans (frequencyBound_bounds hM).1)
 
 noncomputable def coordinateConstant (M u : ℝ) : ℝ :=
@@ -459,7 +368,7 @@ noncomputable def modalConstant (M u : ℝ) : ℝ :=
 noncomputable def dampingConstant (M : ℝ) : ℝ :=
   4 * M * (6 * M + 5) * phaseConstant M
 
-theorem error_constants_nonneg {M u : ℝ} (hM : 1 ≤ M) :
+theorem error_constants_nonneg {M u} (hM : 1 ≤ M) :
     0 ≤ coordinateConstant M u ∧ 0 ≤ modalConstant M u ∧ 0 ≤ dampingConstant M := by
   have hM0 : 0 ≤ M := by linarith
   have hD := (phaseConstant_pos hM).le
@@ -480,24 +389,23 @@ structure LargeBand (h M u : ℝ) (n : ℕ) : Prop where
 
 /-- All constants are fixed before this threshold.  An arbitrary previous
 band cutoff and arbitrary additional slow-scale requirement are allowed. -/
-theorem exists_large_band (h M u T : ℝ) (hh : 0 < h) (hM : 1 ≤ M) (N0 : ℕ) :
+theorem exists_large_band h M u T (hh : 0 < h) (hM : 1 ≤ M) N0 :
     ∃ N ≥ N0, ∀ n ≥ N, LargeBand h M u n ∧ T ≤ ChartScales.S n := by
   have hb := normalLower_pos (u := u) hM
   have hD := phaseConstant_pos hM
   have hs := PhaseEstimates.chart_S_tendsto_atTop.eventually
     (eventually_ge_atTop (max T (max 2 (2 * phaseConstant M / normalLower M u))))
-  have hall : ∀ᶠ n : ℕ in atTop, LargeBand h M u n ∧ T ≤ ChartScales.S n := by
-    filter_upwards [PhaseEstimates.eventually_band_conditions h hh, hs,
-      (eventually_ge_atTop (4 : ℕ))] with n hn hscale hn4
-    have hS2 : 2 ≤ ChartScales.S n := (le_max_left _ _).trans ((le_max_right _ _).trans hscale)
-    have hS0 : 0 < ChartScales.S n := by linarith
-    have hcut : 2 * phaseConstant M / normalLower M u ≤ ChartScales.S n :=
-      (le_max_right _ _).trans ((le_max_right _ _).trans hscale)
-    refine ⟨⟨hn4, hS2, hn.2.1, hn.2.2.1, hn.2.2.2, ?_⟩, (le_max_left _ _).trans hscale⟩
-    apply (div_le_iff₀ hS0).2
-    have ht := (div_le_iff₀ hb).1 hcut
-    linarith
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hall
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (show ∀ᶠ n in atTop, LargeBand h M u n ∧ T ≤ ChartScales.S n by
+      filter_upwards [PhaseEstimates.eventually_band_conditions h hh, hs,
+        (eventually_ge_atTop (4 : ℕ))] with n hn hA hn4
+      have hS2 : 2 ≤ ChartScales.S n := (le_max_left _ _).trans ((le_max_right _ _).trans hA)
+      have hS0 : 0 < ChartScales.S n := by linarith
+      have hB : 2 * phaseConstant M / normalLower M u ≤ ChartScales.S n :=
+        (le_max_right _ _).trans ((le_max_right _ _).trans hA)
+      refine ⟨⟨hn4, hS2, hn.2.1, hn.2.2.1, hn.2.2.2, ?_⟩, (le_max_left _ _).trans hA⟩
+      apply (div_le_iff₀ hS0).2
+      have ht := (div_le_iff₀ hb).1 hB
+      linarith)
   exact ⟨max N N0, le_max_right _ _, fun n hn => hN n ((le_max_left _ _).trans hn)⟩
 
 theorem base_error_on_mesh {S ε M : ℝ} (hS : 1 ≤ S) (hM : 1 ≤ M)
@@ -508,19 +416,15 @@ theorem base_error_on_mesh {S ε M : ℝ} (hS : 1 ≤ S) (hM : 1 ≤ M)
   have hM0 : 0 ≤ M := by linarith
   have he : ε ^ 2 ≤ 1 / S := by
     apply (le_div_iff₀ hS0).2
-    have hsq : S ≤ S ^ 2 := by nlinarith
+    have hsq : S ≤ S ^ 2 := by
+      nlinarith only [hS, hε, hS0]
     have hm := mul_le_mul_of_nonneg_right hsq (sq_nonneg ε)
     linarith
-  have hcube := (PhaseEstimates.inverse_cube_bounds hS).1
-  have hsum : 3 / S ^ 3 + ε ^ 2 ≤ 4 / S := by
-    calc
-      _ = 3 * (1 / S ^ 3) + ε ^ 2 := by ring
-      _ ≤ 3 * (1 / S) + 1 / S := add_le_add
-        (mul_le_mul_of_nonneg_left hcube (by norm_num)) he
-      _ = _ := by ring
+  have hB := (PhaseEstimates.inverse_cube_bounds hS).1
+  have hA : 3 / S ^ 3 + ε ^ 2 ≤ 4 / S := by grind [add_le_add, mul_le_mul_of_nonneg_left]
   have h4 : 4 * M ^ 2 * (3 / S ^ 3 + ε ^ 2) ≤ 16 * M ^ 2 / S := by
     calc
-      _ ≤ 4 * M ^ 2 * (4 / S) := mul_le_mul_of_nonneg_left hsum (by positivity)
+      _ ≤ 4 * M ^ 2 * (4 / S) := mul_le_mul_of_nonneg_left hA (by positivity)
       _ = _ := by ring
   refine ⟨?_, h4⟩
   exact (mul_le_mul_of_nonneg_right (by nlinarith : M ≤ 4 * M ^ 2)
@@ -599,45 +503,60 @@ zero-floor case, which is replaced by the integer one. -/
 noncomputable def angularMode (i : ι) : ℤ :=
   PhaseEstimates.nonzeroRound ((ChartScales.carrier h (a.band i) : ℝ) * a.target i)
 
-theorem angularMode_ne_zero (i : ι) : a.angularMode i ≠ 0 :=
+theorem angularMode_ne_zero i : a.angularMode i ≠ 0 :=
   PhaseEstimates.nonzeroRound_ne_zero _
 
-theorem carrier_mul_angular_frequency (i : ι) :
+theorem carrier_mul_angular_frequency i :
     (ChartScales.carrier h (a.band i) : ℝ) * a.phase.p i = (a.angularMode i : ℝ) :=
   PhaseEstimates.roundedFrequency_integer
     (zero_lt_one.trans_le (PhaseEstimates.chart_carrier_ge_one h (a.band i))).ne' _
 
-theorem lambda_pos (hM : 1 ≤ M) (i : ι) : 0 < a.lam i :=
-  (one_div_pos.mpr (zero_lt_one.trans_le hM)).trans_le (a.lambda_bound i).1
+theorem lambda_pos (hM : 1 ≤ M) i : 0 < a.lam i := (one_div_pos.2 (zero_lt_one.trans_le hM)).trans_le (a.lambda_bound i).1
 
-theorem ratio_ne (hM : 1 ≤ M) (i : ι) : a.c0 i ≠ 0 :=
-  abs_pos.mp ((one_div_pos.mpr (zero_lt_one.trans_le hM)).trans_le (a.ratio_bound i).1)
+theorem ratio_ne (hM : 1 ≤ M) i : a.c0 i ≠ 0 := abs_pos.1 ((one_div_pos.2 (zero_lt_one.trans_le hM)).trans_le (a.ratio_bound i).1)
 
-theorem B_bounds (hh : 0 ≤ h) (hM : 1 ≤ M) (i : ι) :
+theorem B_bounds (hh : 0 ≤ h) (hM : 1 ≤ M) i :
     normalLower M u ≤ a.B i ∧ a.B i ≤ M := by
   have hv := ChartScales.carrier_viscosity_bounds h hh (a.band i)
-  have hb := referenceScale_bounds (u := u)
-    (one_div_pos.mpr (zero_lt_one.trans_le hM)) (a.lambda_bound i).1 (a.lambda_bound i).2 hv.1 hv.2
+  have hb := (fun {lam l M viscosity u : ℝ}
+      (hl : 0 < l) (hB : l ≤ lam) (hM : lam ≤ M)
+      (hC : 1 ≤ viscosity) (hE : viscosity ≤ 4) ↦ show sqrt (l / (4 * dampingDenominator u)) ≤ referenceScale lam viscosity u ∧
+        referenceScale lam viscosity u ≤ sqrt M by
+      have hv : 0 < viscosity := zero_lt_one.trans_le hC
+      have hD := dampingDenominator_pos u
+      have hA := hl.trans_le hB
+      constructor <;> apply sqrt_le_sqrt
+      · exact (div_le_div_of_nonneg_right hB (by positivity : 0 ≤ 4 * dampingDenominator u)).trans
+              (div_le_div_of_nonneg_left hA.le (mul_pos hv hD)
+                (mul_le_mul_of_nonneg_right hE hD.le))
+      · apply (div_le_iff₀ (mul_pos hv hD)).2
+        have hVD : 1 ≤ viscosity * dampingDenominator u :=
+          one_le_mul_of_one_le_of_one_le hC ((show 1 ≤ dampingDenominator u by
+              have hs : 1 ≤ sqrt (1 + u ^ 2) := (PhaseJetBounds.radius_bounds u).1
+              unfold dampingDenominator
+              nlinarith [sq_nonneg u, sqrt_nonneg (1 + u ^ 2)]))
+        exact hM.trans (le_mul_of_one_le_right (hA.le.trans hM) hVD)) (u := u)
+    (one_div_pos.2 (zero_lt_one.trans_le hM)) (a.lambda_bound i).1 (a.lambda_bound i).2 hv.1 hv.2
   refine ⟨hb.1, hb.2.trans ?_⟩
   calc
-    Real.sqrt M ≤ Real.sqrt (M ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
-    _ = M := Real.sqrt_sq (by linarith)
+    sqrt M ≤ sqrt (M ^ 2) := sqrt_le_sqrt (by nlinarith)
+    _ = M := sqrt_sq (by linarith)
 
-theorem B_pos (hh : 0 ≤ h) (hM : 1 ≤ M) (i : ι) : 0 < a.B i :=
+theorem B_pos (hh : 0 ≤ h) (hM : 1 ≤ M) i : 0 < a.B i :=
   (normalLower_pos hM).trans_le (a.B_bounds hh hM i).1
 
-theorem length_pos (hr : 0 < r0) (i : ι) : 0 < a.length i :=
+theorem length_pos (hr : 0 < r0) i : 0 < a.length i :=
   div_pos (mul_pos (by norm_num) hr) (ChartScales.timeCoefficient_pos h (a.band i))
 
-theorem reciprocal_bound {x : ℝ} (hM : 1 ≤ M) (hx : 1 / M ≤ x) : 1 / x ≤ M := by
+theorem reciprocal_bound {x} (hM : 1 ≤ M) (hx : 1 / M ≤ x) : 1 / x ≤ M := by
   have hM0 : 0 < M := zero_lt_one.trans_le hM
-  have hx0 := (one_div_pos.mpr hM0).trans_le hx
+  have hx0 := (one_div_pos.2 hM0).trans_le hx
   apply (div_le_iff₀ hx0).2
   have hi := (div_le_iff₀ hM0).1 hx
   linarith
 
 theorem length_inverse (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 / (2 * r0) ≤ M)
-    (i : ι) (hn : 4 ≤ a.band i) : 1 / |a.length i| ≤ M / D.scale i := by
+    i (hn : 4 ≤ a.band i) : 1 / |a.length i| ≤ M / D.scale i := by
   have hS : 0 < D.scale i := zero_lt_one.trans_le (D.one_le_scale i)
   have hl := (ChartScales.slotLength_bounds r0 h hr.le hh hn).1
   rw [← a.scale_eq i] at hl
@@ -648,13 +567,13 @@ theorem length_inverse (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 / (2 * r0) ≤ M)
     _ = (1 / (2 * r0)) / D.scale i := by ring
     _ ≤ M / D.scale i := div_le_div_of_nonneg_right hM hS.le
 
-theorem slot_abs (hr : 0 < r0) {i : ι} {v : ℝ} (hv : v ∈ a.slot i) :
+theorem slot_abs (hr : 0 < r0) {i} {v} (hv : v ∈ a.slot i) :
     |v| ≤ 2 * a.length i := by
   have hL := a.length_pos hr i
-  exact abs_le.mpr ⟨by dsimp [slot] at hv; linarith [hv.1], le_of_lt hv.2⟩
+  exact abs_le.2 ⟨by dsimp [slot] at hv; linarith [hv.1], le_of_lt hv.2⟩
 
 theorem slot_bound (hh : 0 ≤ h) (hr : 0 < r0) (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    {i : ι} (hn : 4 ≤ a.band i) {v : ℝ} (hv : v ∈ a.slot i) :
+    {i} (hn : 4 ≤ a.band i) {v} (hv : v ∈ a.slot i) :
     |v| ≤ M * D.scale i := by
   have hl := (ChartScales.slotLength_bounds r0 h hr.le hh hn).2
   rw [← a.scale_eq i] at hl
@@ -664,11 +583,11 @@ theorem slot_bound (hh : 0 ≤ h) (hr : 0 < r0) (hslot : 4 * r0 * ChartScales.Tg
   linarith [a.slot_abs hr hv]
 
 theorem magnitude_bound (hr : 0 < r0) (hu : 0 ≤ u) (huM : u ≤ M)
-    {i : ι} {v : ℝ} (hv : v ∈ a.slot i) :
+    {i} {v} (hv : v ∈ a.slot i) :
     |PulseGrowth.slotMagnitude u (a.length i) v| ≤ 3 * M := by
   have hL := a.length_pos hr i
   have hv' := a.slot_abs hr hv
-  have hmul : |u * v / a.length i| ≤ 2 * u := by
+  have hA : |u * v / a.length i| ≤ 2 * u := by
     rw [abs_div, abs_mul, abs_of_nonneg hu, abs_of_pos hL]
     apply (div_le_iff₀ hL).2
     linarith [mul_le_mul_of_nonneg_left hv' hu]
@@ -679,14 +598,14 @@ theorem magnitude_bound (hr : 0 < r0) (hu : 0 ≤ u) (huM : u ≤ M)
   linarith
 
 theorem slope_bound (hr : 0 < r0) (hu : 0 ≤ u) (huM : u ≤ M)
-    {i : ι} {q : Slow} {v : ℝ} (hv : v ∈ a.slot i) : |a.slope i (q, v)| ≤ 3 * M := by
-  simpa only [slope, PhaseEstimates.signedSlot, PulseGrowth.slotMagnitude, abs_mul, a.sign i, one_mul] using
+    {i} {q} {v} (hv : v ∈ a.slot i) : |a.slope i (q, v)| ≤ 3 * M := by
+  simpa [slope, PhaseEstimates.signedSlot, PulseGrowth.slotMagnitude, abs_mul, a.sign i, one_mul] using
     a.magnitude_bound hr hu huM hv
 
-theorem frequency_identity (hM : 1 ≤ M) (i : ι) :
+theorem frequency_identity (hM : 1 ≤ M) i :
     (!₂[a.target i / (a.q0 i).1, a.frequency i 1] : Plane) = a.frequency i := by
-  have hr : (a.q0 i).1 ≠ 0 := abs_pos.mp
-    ((one_div_pos.mpr (zero_lt_one.trans_le hM)).trans_le (a.representative_radius i).1)
+  have hr : (a.q0 i).1 ≠ 0 := abs_pos.1
+    ((one_div_pos.2 (zero_lt_one.trans_le hM)).trans_le (a.representative_radius i).1)
   ext j
   fin_cases j
   · change (a.q0 i).1 * a.frequency i 0 / (a.q0 i).1 = a.frequency i 0
@@ -695,34 +614,34 @@ theorem frequency_identity (hM : 1 ≤ M) (i : ι) :
 
 theorem frequencies_bounded (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M)
-    (i : ι) (hn : 4 ≤ a.band i) :
+    i (hn : 4 ≤ a.band i) :
     |a.target i| ≤ M * (M + M ^ 4) ∧ |a.frequency i 1| ≤ M + M ^ 4 := by
-  have hr0 : (a.q0 i).1 ≠ 0 := abs_pos.mp
-    ((one_div_pos.mpr (zero_lt_one.trans_le hM)).trans_le (a.representative_radius i).1)
+  have hr0 : (a.q0 i).1 ≠ 0 := abs_pos.1
+    ((one_div_pos.2 (zero_lt_one.trans_le hM)).trans_le (a.representative_radius i).1)
   exact PhaseEstimates.representative_uniform_frequency_bounds hr0 (by linarith)
-    (D.one_le_scale i) (by simpa only [abs_of_pos (a.B_pos hh hM i)] using (a.B_bounds hh hM i).2)
+    (D.one_le_scale i) (by simpa [abs_of_pos (a.B_pos hh hM i)] using (a.B_bounds hh hM i).2)
     (a.sign i) hu (reciprocal_bound hM (a.shear_inv i))
     (a.length_inverse hh hr hL i hn) (a.unit i) (a.representative_radius i).2
     (a.frequency_identity hM i)
 
 theorem frozen_constants (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M)
-    (i : ι) (hn : 4 ≤ a.band i) :
+    i (hn : 4 ≤ a.band i) :
     |a.phase.epsilon i| ≤ frequencyBound M ∧ |a.phase.p i| ≤ frequencyBound M ∧
     |a.phase.pz i| ≤ frequencyBound M ∧ |a.phase.x0 i| ≤ frequencyBound M := by
   have hb := frequencyBound_bounds hM
   have hf := a.frequencies_bounded hh hr hM hu hL i hn
   have hk := PhaseEstimates.chart_carrier_ge_one h (a.band i)
-  have hround := PhaseEstimates.roundedFrequency_error (zero_lt_one.trans_le hk) (a.target i)
-  have hinv : 1 / (ChartScales.carrier h (a.band i) : ℝ) ≤ 1 := by
+  have hB := PhaseEstimates.roundedFrequency_error (zero_lt_one.trans_le hk) (a.target i)
+  have hC : 1 / (ChartScales.carrier h (a.band i) : ℝ) ≤ 1 := by
     simpa using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hk
   refine ⟨?_, ?_, hf.2.trans hb.2.2.1, ?_⟩
   · have he := ChartScales.epsilon_le_one h hh (a.band i)
-    simpa only [phase, abs_of_pos (ChartScales.epsilon_pos h (a.band i))] using
+    simpa [phase, abs_of_pos (ChartScales.epsilon_pos h (a.band i))] using
       he.trans (hM.trans hb.1)
-  · have htri := abs_sub_le (PhaseEstimates.roundedFrequency (ChartScales.carrier h (a.band i))
+  · have hA := abs_sub_le (PhaseEstimates.roundedFrequency (ChartScales.carrier h (a.band i))
       (a.target i)) (a.target i) 0
-    simp only [sub_zero] at htri
+    simp [sub_zero] at hA
     change |PhaseEstimates.roundedFrequency (ChartScales.carrier h (a.band i)) (a.target i)| ≤ _
     linarith [hb.2.1]
   · change |a.sigma i * a.B i * u / 2| ≤ _
@@ -735,66 +654,110 @@ theorem frozen_constants (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
 slot point.  These follow from the normalized base error and rounding. -/
 theorem phase_estimates (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M) (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i)
-    {v : ℝ} (hv : v ∈ a.slot i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i)
+    {v} (hv : v ∈ a.slot i) :
     ‖a.phase.normal i (q, v) - MovingFrameODE.pack (a.B i * a.slope i (q, v)) (a.B i • a.K i)‖ ≤
       phaseConstant M / D.scale i ∧
     ‖a.phase.velocity i (q, v)‖ ≤ phaseConstant M / D.scale i := by
   have hb := frequencyBound_bounds hM
   have hf := a.frequencies_bounded hh hr hM hu hL i hn.four_le
   have hM0 : 0 < M := zero_lt_one.trans_le hM
-  have hR : q.1 ≠ 0 := abs_pos.mp ((one_div_pos.mpr hM0).trans_le (a.radius i q hq).1)
-  have hR0 : (a.q0 i).1 ≠ 0 := abs_pos.mp
-    ((one_div_pos.mpr hM0).trans_le (a.representative_radius i).1)
+  have hR : q.1 ≠ 0 := abs_pos.1 ((one_div_pos.2 hM0).trans_le (a.radius i q hq).1)
+  have hR0 : (a.q0 i).1 ≠ 0 := abs_pos.1
+    ((one_div_pos.2 hM0).trans_le (a.representative_radius i).1)
   have hg : PhaseEstimates.shearVector (a.F0 i) (a.G0 i) (a.q0 i) ≠ 0 :=
-    norm_pos_iff.mp ((one_div_pos.mpr hM0).trans_le (a.shear_inv i))
-  have hinvR : |1 / q.1| ≤ M := by
-    simpa only [abs_div, abs_one] using reciprocal_bound hM (a.radius i q hq).1
-  have hinvR0 : |1 / (a.q0 i).1| ≤ M := by
-    simpa only [abs_div, abs_one] using reciprocal_bound hM (a.representative_radius i).1
+    norm_pos_iff.1 ((one_div_pos.2 hM0).trans_le (a.shear_inv i))
   have hS0 : 0 ≤ D.scale i := (zero_lt_one.trans_le (D.one_le_scale i)).le
-  have he := phase_errors_on_mesh (θ := a.theta i) (v := v)
+  have he := (fun {F G F0 G0 : Slow → ℝ} {U : Set Slow} {q q0 : Slow}
+      {ε target pz v θ B sigma u L M S k : ℝ} {K : Plane}
+      (hG : PhaseEstimates.LocalBaseBounds F G F0 G0 U M ε)
+      (hq : q ∈ U) (hq0 : q0 ∈ U) (hC : ‖q - q0‖ ≤ 3 / S ^ 3)
+      (hR : q.1 ≠ 0) (hR0 : q0.1 ≠ 0)
+      (hg : PhaseEstimates.shearVector F0 G0 q0 ≠ 0)
+      (hI : ⟪K, PhaseEstimates.shearVector F0 G0 q0⟫_ℝ = 0)
+      (hH : (!₂[target / q0.1, pz] : Plane) =
+        PhaseEstimates.representativeFrequency B sigma u L K (PhaseEstimates.shearVector F0 G0 q0))
+      (hM : 1 ≤ M) (hS : 2 ≤ S) (hk : 1 ≤ k) (hε : 0 < ε)
+      (hD : |target| ≤ M) (hpz : |pz| ≤ M) (hB : |B| ≤ M)
+      (hE : |sigma| = 1) (hu : |u| ≤ M)
+      (hgi : 1 / ‖PhaseEstimates.shearVector F0 G0 q0‖ ≤ M)
+      (hL : 1 / |L| ≤ M / S) (hv : |v| ≤ M * S)
+      (hRi : |1 / q.1| ≤ M) (hJ : |1 / q0.1| ≤ M)
+      (hε2 : S ^ 2 * ε ^ 2 ≤ 1) (hk2 : S ^ 2 / k ≤ 1)
+      (hε1 : ε * S ^ 2 ≤ 1) ↦ show ‖PhaseCalculus.phaseNormal ε (PhaseEstimates.roundedFrequency k target) pz
+          (sigma * B * u / 2) F G (q, (θ, v)) -
+        PhaseEstimates.referenceNormal B sigma u L v K‖ ≤ normalConstant M / S ∧
+      ‖PhaseCalculus.normalSlotDerivative ε (PhaseEstimates.roundedFrequency k target) pz F G q‖ ≤
+        normalConstant M / S by
+      have hS0 : 0 < S := by linarith
+      have hk0 : 0 < k := by linarith
+      have hM0 : 0 ≤ M := by linarith
+      have hM2 : M ≤ 2 * M := by linarith
+      have hd : ‖q - q0‖ ≤ 1 / (S / 2) ^ 3 := hC.trans (by
+        apply (div_le_div_iff₀ (pow_pos hS0 3) (pow_pos (half_pos hS0) 3)).2
+        linarith [pow_pos hS0 3])
+      have hL' : 1 / |L| ≤ (2 * M) / (S / 2) := hL.trans (by
+        apply (div_le_div_iff₀ hS0 (half_pos hS0)).2
+        nlinarith)
+      have he := PhaseEstimates.actual_phase_estimates
+        (v := v) (θ := θ) (localBase_mono hG hM2) hq hq0 hd hR hR0 hg hI hH
+        (by linarith) (by linarith) hk hε (hD.trans hM2) (hpz.trans hM2) (hB.trans hM2)
+        hE (hu.trans hM2) (hgi.trans hM2) hL' (by linarith [hv])
+        (hRi.trans hM2) (hJ.trans hM2)
+      have hF := PhaseEstimates.phaseError_le_four_div (S := S / 2) (ε := ε) (k := k)
+        (half_pos hS0) (by linarith [sq_nonneg (S * ε)])
+        ((div_le_iff₀ hk0).2 (by
+          have h := (div_le_iff₀ hk0).1 hk2
+          linarith [sq_nonneg S]))
+        (by linarith [mul_nonneg hε.le (sq_nonneg S)])
+      have hc : 0 ≤ PhaseEstimates.phaseConstant (2 * M) := by
+        unfold PhaseEstimates.phaseConstant
+        positivity
+      have hA : PhaseEstimates.phaseConstant (2 * M) *
+          PhaseEstimates.phaseError (S / 2) ε k ≤ normalConstant M / S := by
+        calc
+          _ ≤ PhaseEstimates.phaseConstant (2 * M) * (4 / (S / 2)) :=
+            mul_le_mul_of_nonneg_left hF hc
+          _ = _ := by unfold normalConstant; field_simp ; ring
+      exact ⟨he.1.trans hA, he.2.trans hA⟩) (θ := a.theta i) (v := v)
     (localBase_mono (a.base i) hb.1) (a.inside i hq) (a.representative_inside i)
     (a.distance i q hq) hR hR0 hg (a.orthogonal i) (a.frequency_identity hM i)
-    (hM.trans hb.1) (by simpa only [a.scale_eq i] using hn.two_le_scale)
+    (hM.trans hb.1) (by simpa [a.scale_eq i] using hn.two_le_scale)
     (PhaseEstimates.chart_carrier_ge_one h (a.band i)) (ChartScales.epsilon_pos h (a.band i))
     (hf.1.trans (by linarith [hb.2.1])) (hf.2.trans hb.2.2.1)
-    (by simpa only [abs_of_pos (a.B_pos hh hM i)] using (a.B_bounds hh hM i).2.trans hb.1)
+    (by simpa [abs_of_pos (a.B_pos hh hM i)] using (a.B_bounds hh hM i).2.trans hb.1)
     (a.sign i) (hu.trans hb.1) ((reciprocal_bound hM (a.shear_inv i)).trans hb.1)
     ((a.length_inverse hh hr hL i hn.four_le).trans (div_le_div_of_nonneg_right hb.1 hS0))
     ((a.slot_bound hh hr hslot hn.four_le hv).trans (mul_le_mul_of_nonneg_right hb.1 hS0))
-    (hinvR.trans hb.1) (hinvR0.trans hb.1)
-    (by simpa only [a.scale_eq i] using hn.epsilon_square)
-    (by simpa only [a.scale_eq i] using hn.carrier)
-    (by simpa only [a.scale_eq i] using hn.epsilon)
+    ((by simpa [abs_div, abs_one] using reciprocal_bound hM (a.radius i q hq).1 : |1 / q.1| ≤ M).trans hb.1) ((by simpa [abs_div, abs_one] using reciprocal_bound hM (a.representative_radius i).1 : |1 / (a.q0 i).1| ≤ M).trans hb.1)
+    (by simpa [a.scale_eq i] using hn.epsilon_square)
+    (by simpa [a.scale_eq i] using hn.carrier)
+    (by simpa [a.scale_eq i] using hn.epsilon)
   exact he
 
-theorem base_estimates (hM : 1 ≤ M) (i : ι) (hn : LargeBand h M u (a.band i))
-    {q : Slow} (hq : q ∈ D.carrier i) :
+theorem base_estimates (hM : 1 ≤ M) i (hn : LargeBand h M u (a.band i))
+    {q} (hq : q ∈ D.carrier i) :
     |a.F i q - a.F0 i (a.q0 i)| ≤ 16 * M ^ 2 / D.scale i ∧
     ‖PhaseEstimates.shearVector (a.F i) (a.G i) q -
       PhaseEstimates.shearVector (a.F0 i) (a.G0 i) (a.q0 i)‖ ≤ 16 * M ^ 2 / D.scale i := by
   have hb := base_error_on_mesh (D.one_le_scale i) hM
-    (by simpa only [a.scale_eq i] using hn.epsilon_square)
+    (by simpa [a.scale_eq i] using hn.epsilon_square)
   exact ⟨(PhaseEstimates.localBase_value_error (a.base i) (by linarith)
     (a.inside i hq) (a.representative_inside i) (a.distance i q hq)).trans hb.1,
     (PhaseEstimates.localBase_shear_error (a.base i) hM (a.inside i hq)
       (a.representative_inside i) (a.distance i q hq) (a.representative_radius i).2).trans hb.2⟩
 
-theorem phase_error_small (hh : 0 ≤ h) (hM : 1 ≤ M) (i : ι)
-    (hn : LargeBand h M u (a.band i)) : phaseConstant M / D.scale i ≤ a.B i / 2 := by
-  have hs : phaseConstant M / D.scale i ≤ normalLower M u / 2 := by
-    simpa only [a.scale_eq i] using hn.small
-  exact hs.trans (div_le_div_of_nonneg_right (a.B_bounds hh hM i).1 (by norm_num))
+theorem phase_error_small (hh : 0 ≤ h) (hM : 1 ≤ M) i
+    (hn : LargeBand h M u (a.band i)) : phaseConstant M / D.scale i ≤ a.B i / 2 := (by simpa [a.scale_eq i] using hn.small : phaseConstant M / D.scale i ≤ normalLower M u / 2).trans (div_le_div_of_nonneg_right (a.B_bounds hh hM i).1 (by norm_num))
 
 theorem quotient_rate_bound (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
-    (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M) (i : ι) (hn : 4 ≤ a.band i) :
+    (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M) i (hn : 4 ≤ a.band i) :
     |u / a.length i| ≤ M ^ 2 / D.scale i := by
   have hi := a.length_inverse hh hr hL i hn
   calc
     _ = |u| * (1 / |a.length i|) := by rw [abs_div]; ring
     _ ≤ M * (M / D.scale i) := mul_le_mul hu hi
-      (one_div_nonneg.mpr (abs_nonneg _)) (by linarith)
+      (one_div_nonneg.2 (abs_nonneg _)) (by linarith)
     _ = _ := by ring
 
 /-- The three coordinate errors of the actual constructed tangent frame
@@ -802,14 +765,14 @@ are estimated before changing to the moving eigenbasis. -/
 theorem coordinate_errors (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
     (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i)
-    {v : ℝ} (hv : v ∈ a.slot i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i)
+    {v} (hv : v ∈ a.slot i) :
     |(a.frame i).errorA (q, v)| ≤ coordinateConstant M u / D.scale i ∧
     |(a.frame i).errorB (q, v)| ≤ coordinateConstant M u / D.scale i ∧
     |(a.frame i).errorC (q, v)| ≤ coordinateConstant M u / D.scale i := by
   have hS : 0 < D.scale i := zero_lt_one.trans_le (D.one_le_scale i)
   have hM0 : 0 ≤ M := by linarith
-  have he := a.phase_estimates hh hr hM (by simpa only [abs_of_pos hu] using huM)
+  have he := a.phase_estimates hh hr hM (by simpa [abs_of_pos hu] using huM)
     hL hslot i hn hq hv
   have hb := a.base_estimates hM i hn hq
   have hs := a.slope_bound hr hu.le huM (q := q) hv
@@ -820,9 +783,9 @@ theorem coordinate_errors (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
   have heq : 16 * (M + 2 + 2 * (3 * M)) ^ 2 * (1 + (M + 2 + 2 * (3 * M))) *
       (16 * M ^ 2 / D.scale i + 8 * (1 + 3 * M) * (phaseConstant M / D.scale i) / normalLower M u) =
       coordinateConstant M u / D.scale i := by unfold coordinateConstant; ring
-  dsimp only at hc
+  dsimp at hc
   rw [heq] at hc
-  have href := reference_off_diagonal (u := u) (L := a.length i) (v := v)
+  have hA := reference_off_diagonal (u := u) (L := a.length i) (v := v)
     (s := a.slope i (q, v)) (a.ratio_ne hM i) (signedSlot_sq (a.sign i) u (a.length i) v)
     (a.eigen12 i) (a.eigen21 i)
   refine ⟨hc.1, ?_, ?_⟩
@@ -831,7 +794,7 @@ theorem coordinate_errors (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
       (PhaseEstimates.angularVelocity (a.phase.normal i (q, v)) (a.phase.velocity i (q, v))) -
       ViscousPropagator.referenceEigenvalue (a.lam i) u (a.length i) v /
         PrimaryODE.referenceProfile (a.c0 i) u (a.length i) v| ≤ _
-    rw [href.1]
+    rw [hA.1]
     exact hc.2.1
   · change |MovingFrameODE.coeff21 (a.F i q) (PrimaryODE.localFrame (a.phase.normal i (q, v)) 1 0)
       ⟪PrimaryODE.localFrame (a.phase.normal i (q, v)) 1,
@@ -840,14 +803,14 @@ theorem coordinate_errors (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
       (PhaseEstimates.angularVelocity (a.phase.normal i (q, v)) (a.phase.velocity i (q, v))) -
       ViscousPropagator.referenceEigenvalue (a.lam i) u (a.length i) v *
         PrimaryODE.referenceProfile (a.c0 i) u (a.length i) v| ≤ _
-    rw [href.2]
+    rw [hA.2]
     exact hc.2.2
 
 theorem modal_errors (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
     (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i)
-    {v : ℝ} (hv : v ∈ a.slot i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i)
+    {v} (hv : v ∈ a.slot i) :
     |(a.frame i).error11 (q, v)| ≤ modalConstant M u / D.scale i ∧
     |(a.frame i).error12 (q, v)| ≤ modalConstant M u / D.scale i ∧
     |(a.frame i).error21 (q, v)| ≤ modalConstant M u / D.scale i ∧
@@ -855,63 +818,63 @@ theorem modal_errors (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
   have hM0 : 0 ≤ M := by linarith
   have hS : 0 < D.scale i := zero_lt_one.trans_le (D.one_le_scale i)
   have hc := a.coordinate_errors hh hr hM hu huM hL hslot i hn hq hv
-  have hmag := a.magnitude_bound hr hu.le huM hv
-  have hprof := reference_profile_bounds (one_div_pos.mpr (zero_lt_one.trans_le hM))
-    (a.ratio_bound i).1 (a.ratio_bound i).2 hmag
-  have hrate := reference_profile_rate_bound (by positivity : 0 ≤ 3 * M)
-    (sq_nonneg M) hS hmag (a.quotient_rate_bound hh hr hM
-      (by simpa only [abs_of_pos hu] using huM) hL i hn.four_le)
+  have hB := a.magnitude_bound hr hu.le huM hv
+  have hA := reference_profile_bounds (one_div_pos.2 (zero_lt_one.trans_le hM))
+    (a.ratio_bound i).1 (a.ratio_bound i).2 hB
+  have hD := reference_profile_rate_bound (by positivity : 0 ≤ 3 * M)
+    (sq_nonneg M) hS hB (a.quotient_rate_bound hh hr hM
+      (by simpa [abs_of_pos hu] using huM) hL i hn.four_le)
   have hH : 0 ≤ eigenBound M := by unfold eigenBound; positivity
   have hH1 : M * (1 + 3 * M) ≤ eigenBound M := by unfold eigenBound; linarith
   have hH2 : M ≤ eigenBound M := by unfold eigenBound; nlinarith
   have hhi : |1 / PrimaryODE.referenceProfile (a.c0 i) u (a.length i) v| ≤ eigenBound M := by
-    simpa only [one_div_one_div] using hprof.2.trans (by simpa only [one_div_one_div] using hH2)
-  have hout := MovingFrameODE.modal_errors_le hH hc.1 hc.2.1 hc.2.2
-    (hprof.1.trans hH1) hhi hrate
+    simpa [one_div_one_div] using hA.2.trans (by simpa [one_div_one_div] using hH2)
+  have hC := MovingFrameODE.modal_errors_le hH hc.1 hc.2.1 hc.2.2
+    (hA.1.trans hH1) hhi hD
   have heq : (1 + 2 * eigenBound M) * (coordinateConstant M u / D.scale i) +
       (3 * M) * M ^ 2 / D.scale i = modalConstant M u / D.scale i := by
     unfold modalConstant
     ring
-  rw [heq] at hout
-  exact hout
+  rw [heq] at hC
+  exact hC
 
 /-- Two-sided comparison with the Gaussian reference viscosity. -/
 theorem damping_error (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
     (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i)
-    {v : ℝ} (hv : v ∈ a.slot i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i)
+    {v} (hv : v ∈ a.slot i) :
     |(a.frame i).viscosity (q, v) -
       ViscousPropagator.referenceViscosity (a.lam i) u (a.length i) v| ≤ dampingConstant M / D.scale i := by
   have hvb := ChartScales.carrier_viscosity_bounds h hh (a.band i)
   have hν : 0 < a.viscosity i := zero_lt_one.trans_le hvb.1
-  have he := (a.phase_estimates hh hr hM (by simpa only [abs_of_pos hu] using huM)
+  have he := (a.phase_estimates hh hr hM (by simpa [abs_of_pos hu] using huM)
     hL hslot i hn hq hv).1
-  have hout := damping_error_of_normal_close (a.unit i) (a.B_pos hh hM i)
+  have hA := damping_error_of_normal_close (a.unit i) (a.B_pos hh hM i)
     (a.B_bounds hh hM i).2 (a.slope_bound hr hu.le huM (q := q) hv)
     (a.phase_error_small hh hM i hn) he hν.le hvb.2
   have hB : a.viscosity i * a.B i ^ 2 = a.lam i / dampingDenominator u :=
     referenceScale_normalization (a.lambda_pos hM i) hν
-  have href : a.viscosity i * a.B i ^ 2 * (1 + a.slope i (q, v) ^ 2) =
+  have hC : a.viscosity i * a.B i ^ 2 * (1 + a.slope i (q, v) ^ 2) =
       ViscousPropagator.referenceViscosity (a.lam i) u (a.length i) v := by
     rw [hB, show a.slope i (q, v) ^ 2 = PulseGrowth.slotMagnitude u (a.length i) v ^ 2 from
       signedSlot_sq (a.sign i) u (a.length i) v]
     unfold ViscousPropagator.referenceViscosity dampingDenominator
     ring
-  rw [href] at hout
-  convert! hout using 1
+  rw [hC] at hA
+  convert! hA using 1
   unfold dampingConstant
   ring
 
-theorem interval_subset_slot (hr : 0 < r0) (i : ι) : Icc 0 (a.length i) ⊆ a.slot i := by
+theorem interval_subset_slot (hr : 0 < r0) i : Icc 0 (a.length i) ⊆ a.slot i := by
   intro v hv
   have hL := a.length_pos hr i
   exact ⟨by linarith [hv.1], by linarith [hv.2]⟩
 
 theorem normal_nonzero (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M) (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i)
-    {v : ℝ} (hv : v ∈ a.slot i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i)
+    {v} (hv : v ∈ a.slot i) :
     normalLower M u / 2 ≤ MovingFrameODE.normalScale (a.phase.normal i (q, v)) ∧
     MovingFrameODE.tail (a.phase.normal i (q, v)) ≠ 0 := by
   have hn' := PhaseEstimates.normal_lower_bounds (a.B_pos hh hM i) (a.unit i)
@@ -921,7 +884,7 @@ theorem normal_nonzero (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
 
 theorem kinematics (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : |u| ≤ M) (hL : 1 / (2 * r0) ≤ M) (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i) :
     (a.frame i).Kinematics q (Icc 0 (a.length i)) := by
   apply PrimaryODE.FrameData.ofNormalLocal_kinematics
   · intro v _
@@ -938,7 +901,7 @@ theorem kinematics (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
 theorem coefficientControl (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
     (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i) :
+    i (hn : LargeBand h M u (a.band i)) {q} (hq : q ∈ D.carrier i) :
     PrimaryCovarianceBounds.CoefficientControl (a.frame i) (a.lam i) u (a.length i)
       (D.scale i) (modalConstant M u) (dampingConstant M) q where
   eigenvalue _ _ := rfl
@@ -957,8 +920,7 @@ theorem outputBound_bounds (hM : 1 ≤ M) :
   exact ⟨by linarith [sq_nonneg M], by linarith [sq_nonneg M],
     by linarith, by linarith [sq_nonneg M], by linarith [sq_nonneg M]⟩
 
-theorem outputLower_pos (hM : 1 ≤ M) : 0 < outputLower M u :=
-  lt_min (half_pos (normalLower_pos hM)) (one_div_pos.mpr (zero_lt_one.trans_le hM))
+theorem outputLower_pos (hM : 1 ≤ M) : 0 < outputLower M u := lt_min (half_pos (normalLower_pos hM)) (one_div_pos.2 (zero_lt_one.trans_le hM))
 
 /-- The actual phase family satisfies every order-zero input of the
 previous primary-pulse theorem.  Its normal comparison, modal errors,
@@ -969,7 +931,7 @@ noncomputable def construction (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hlarge : ∀ i, LargeBand h M u (a.band i)) : PrimaryPulseBounds.PhaseConstruction D := by
   have hb := outputBound_bounds hM
   have he := error_constants_nonneg (u := u) hM
-  have huabs : |u| ≤ M := by simpa only [abs_of_pos hu] using huM
+  have huabs : |u| ≤ M := by simpa [abs_of_pos hu] using huM
   refine {
     phase := a.phase
     V := a.slot
@@ -988,7 +950,7 @@ noncomputable def construction (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     M := outputBound M
     C := modalConstant M u
     E := dampingConstant M
-    r_pos := one_div_pos.mpr (zero_lt_one.trans_le hM)
+    r_pos := one_div_pos.2 (zero_lt_one.trans_le hM)
     b_pos := outputLower_pos hM
     one_le_M := hM.trans hb.2.2.2.2
     C_nonneg := he.2.1
@@ -1022,7 +984,7 @@ noncomputable def construction (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     have hc := a.frozen_constants hh hr hM huabs hL i (hlarge i).four_le
     exact ⟨hc.1.trans hb.1, hc.2.1.trans hb.1, hc.2.2.1.trans hb.1, hc.2.2.2.trans hb.1⟩
   · intro i
-    simpa only [abs_of_pos (a.lambda_pos hM i)] using (a.lambda_bound i).2.trans hb.2.2.2.2
+    simpa [abs_of_pos (a.lambda_pos hM i)] using (a.lambda_bound i).2.trans hb.2.2.2.2
   · intro i
     exact ⟨(min_le_right _ _).trans (a.ratio_bound i).1, (a.ratio_bound i).2.trans hb.2.2.2.2⟩
   · intro i
@@ -1030,7 +992,7 @@ noncomputable def construction (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     exact ((le_div_iff₀ (zero_lt_one.trans_le (D.one_le_scale i))).1 hi).trans hb.2.2.1
   · intro i
     have hv := ChartScales.carrier_viscosity_bounds h hh (a.band i)
-    simpa only [viscosity, abs_of_nonneg (zero_le_one.trans hv.1)] using hv.2.trans hb.2.2.2.1
+    simpa [viscosity, abs_of_nonneg (zero_le_one.trans hv.1)] using hv.2.trans hb.2.2.2.1
   · intro i
     have hlo : outputLower M u ≤ normalLower M u / 2 := min_le_left _ _
     exact ⟨(by linarith [(a.B_bounds hh hM i).1]), (a.B_bounds hh hM i).2.trans hb.2.2.2.2⟩
@@ -1038,7 +1000,7 @@ noncomputable def construction (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     have hd := a.damping_error hh hr hM hu huM hL hslot i (hlarge i) hq (a.interval_subset_slot hr i hv)
     change ViscousPropagator.referenceViscosity (a.lam i) u (a.length i) v -
       dampingConstant M / D.scale i ≤ (a.frame i).viscosity (q, v)
-    linarith [(abs_le.mp hd).1]
+    linarith [(abs_le.1 hd).1]
 
 /-- Every fixed derivative of the actual coefficient is controlled after
 the derived zeroth-order geometry is inserted. -/
@@ -1054,7 +1016,7 @@ theorem frame_jets (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
 
 theorem coefficient_jets (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
-    (hslot : 4 * r0 * ChartScales.Tg ≤ M) (hlarge : ∀ i, LargeBand h M u (a.band i)) (j : ℤ) :
+    (hslot : 4 * r0 * ChartScales.Tg ≤ M) (hlarge : ∀ i, LargeBand h M u (a.band i)) j :
     PhaseJetBounds.PolynomialJets (D.slot a.slot (fun _ => isOpen_Ioo))
       (fun i => (a.frame i).coefficient j) :=
   (a.frame_jets hh hr hM hu huM hL hslot hlarge).coefficient j
@@ -1066,13 +1028,7 @@ namespace Representatives
 open PrimaryRepresentatives
 
 theorem normal_inner_shear {g : Plane} (hg : g ≠ 0) :
-    ⟪normalDirection g, g⟫_ℝ = ‖g‖ := by
-  calc
-    _ = ⟪normalDirection g, ‖g‖ • normalDirection g⟫_ℝ := by
-      rw [norm_smul_normalDirection hg]
-    _ = ‖g‖ := by
-      rw [real_inner_smul_right, real_inner_self_eq_norm_sq, normalDirection_unit hg]
-      ring
+    ⟪normalDirection g, g⟫_ℝ = ‖g‖ := by grind [norm_smul_normalDirection hg, real_inner_smul_right, real_inner_self_eq_norm_sq, normalDirection_unit hg, norm_smul_normalDirection, normalDirection_unit]
 
 end Representatives
 

@@ -31,6 +31,7 @@ public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.CategoryTheory.Category.Basic
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
+open Fin
 
 @[expose] public section
 
@@ -51,7 +52,7 @@ abbrev SobolevWord (q : ℕ) := Σ n : Fin (q + 1), Fin n.val → Fin 4
 abbrev SobolevEdge (q : ℕ) := Σ n : Fin q, (Fin n.val → Fin 4) × Fin 4
 
 /-- The empty derivative word. -/
-def emptyWord (q : ℕ) : SobolevWord q := ⟨⟨0, Nat.zero_lt_succ q⟩, Fin.elim0⟩
+def emptyWord (q : ℕ) : SobolevWord q := ⟨⟨0, Nat.zero_lt_succ q⟩, elim0⟩
 
 /-- The lower endpoint of a derivative edge. -/
 def edgeParent {q : ℕ} (e : SobolevEdge q) : SobolevWord q :=
@@ -59,7 +60,7 @@ def edgeParent {q : ℕ} (e : SobolevEdge q) : SobolevWord q :=
 
 /-- The upper endpoint obtained by prepending one derivative direction. -/
 def edgeChild {q : ℕ} (e : SobolevEdge q) : SobolevWord q :=
-  ⟨⟨e.1.val + 1, Nat.succ_lt_succ e.1.isLt⟩, Fin.cons e.2.2 e.2.1⟩
+  ⟨⟨e.1.val + 1, Nat.succ_lt_succ e.1.isLt⟩, cons e.2.2 e.2.1⟩
 
 variable (period : ℝ) [Fact (0 < period)]
 
@@ -75,7 +76,7 @@ def edgeEvaluation {q : ℕ} (e : SobolevEdge q) :
 
 /-- The closed linear space of finite arrays satisfying every genuine derivative compatibility. -/
 def sobolevSubspace (q : ℕ) : ClosedSubmodule ℝ (SobolevWord q → LiftL2 period) :=
-  ⨅ e : SobolevEdge q,
+  ⨅ e,
     (closedDerivativeGraph period (standardDirection e.2.2)).comap (edgeEvaluation period e)
 
 /-- The actual cylinder Sobolev space, with the complete finite-array norm. -/
@@ -97,65 +98,61 @@ def word {q n : ℕ} (u : SobolevSpace period q) (hn : n ≤ q) (w : Fin n → F
   u.val ⟨⟨n, Nat.lt_succ_of_le hn⟩, w⟩
 
 /-- The defining compatibility is a genuine strong derivative of an L² translation orbit. -/
-theorem word_hasDerivAt {q n : ℕ} (u : SobolevSpace period q) (hn : n < q)
-    (w : Fin n → Fin 4) (i : Fin 4) :
+theorem word_hasDerivAt {q n} u (hn : n < q)
+    (w : Fin n → Fin 4) i :
     HasDerivAt (fun t => translation period (translationPath period (standardDirection i) t)
-      (word period u hn.le w)) (word period u (Nat.succ_le_of_lt hn) (Fin.cons i w)) 0 := by
-  have h := (ClosedSubmodule.mem_iInf.mp u.property) (⟨⟨n, hn⟩, w, i⟩ : SobolevEdge q)
-  exact h
+      (word period u hn.le w)) (word period u (Nat.succ_le_of_lt hn) (cons i w)) 0 := ((ClosedSubmodule.mem_iInf.1 u.property) (⟨⟨n, hn⟩, w, i⟩ : SobolevEdge q))
 
 /-- Every finite strong derivative jet defines an element of the complete Sobolev space. -/
 def ofJet {q : ℕ} {f : LiftL2 period} (J : SpatialJet period standardDirection q f) :
     SobolevSpace period q := by
   refine ⟨fun w => J.word w.2, ?_⟩
-  apply ClosedSubmodule.mem_iInf.mpr
+  apply ClosedSubmodule.mem_iInf.2
   intro e
   exact J.word_hasDerivAt e.1.isLt e.2.1 e.2.2
 
 /-- The underlying field of the array constructed from a jet is unchanged. -/
 @[simp]
-theorem value_ofJet {q : ℕ} {f : LiftL2 period} (J : SpatialJet period standardDirection q f) :
+theorem value_ofJet {q} {f} (J : SpatialJet period standardDirection q f) :
     value period (ofJet period J) = f := by simp [value, ofJet, emptyWord]
 
 /-- Every compatible array has a genuine jet of any remaining depth at every word. -/
-theorem word_has_jet {q : ℕ} (u : SobolevSpace period q) (r n : ℕ)
+theorem word_has_jet {q} (u : SobolevSpace period q) r n
     (h : n + r ≤ q) (w : Fin n → Fin 4) :
     Nonempty (SpatialJet period standardDirection r (word period u (by omega) w)) := by
   induction r generalizing n with
   | zero => exact ⟨.zero _⟩
   | succ r ih =>
-    have hn : n < q := by omega
-    refine ⟨.succ (fun i => word period u (by omega) (Fin.cons i w))
-      (fun i => Classical.choice (ih (n + 1) (by omega) (Fin.cons i w))) ?_⟩
+    refine ⟨.succ (fun i => word period u (by omega) (cons i w))
+      (fun i => Classical.choice (ih (n + 1) (by omega) (cons i w))) ?_⟩
     intro i
-    exact word_hasDerivAt period u hn w i
+    exact word_hasDerivAt period u (show n < q by omega) w i
 
 /-- A genuine full-depth strong derivative jet reconstructed from a Sobolev array. -/
 def toJet {q : ℕ} (u : SobolevSpace period q) : SpatialJet period standardDirection q (value period u) :=
-  Classical.choice (word_has_jet period u q 0 (by omega) Fin.elim0)
+  Classical.choice (word_has_jet period u q 0 (by omega) elim0)
 
 /-- Any genuine jet with the correct underlying field agrees with every array coordinate. -/
-theorem jet_word_eq {q n : ℕ} (u : SobolevSpace period q)
+theorem jet_word_eq {q n} u
     (J : SpatialJet period standardDirection q (value period u))
-    (hn : n ≤ q) (w : Fin n → Fin 4) : J.word w = word period u hn w := by
+    (hn : n ≤ q) w : J.word w = word period u hn w := by
   induction n with
   | zero =>
     rw [SpatialJet.word_zero]
-    have hw : w = Fin.elim0 := Subsingleton.elim _ _
+    have hw : w = elim0 := Subsingleton.elim _ _
     subst w
     rfl
   | succ n ih =>
-    have hJ := J.word_hasDerivAt (by omega : n < q) (Fin.tail w) (w 0)
-    have hu := word_hasDerivAt period u (by omega : n < q) (Fin.tail w) (w 0)
-    rw [ih (by omega) (Fin.tail w)] at hJ
-    simpa only [Fin.cons_self_tail] using hJ.unique hu
+    have hJ := J.word_hasDerivAt (by omega : n < q) (tail w) (w 0)
+    rw [ih (by omega) (tail w)] at hJ
+    simpa [cons_self_tail] using hJ.unique (word_hasDerivAt period u (by omega : n < q) (tail w) (w 0))
 
 /-- Reconstructing a jet preserves each genuine derivative coordinate. -/
-theorem toJet_word {q n : ℕ} (u : SobolevSpace period q) (hn : n ≤ q) (w : Fin n → Fin 4) :
+theorem toJet_word {q n} u (hn : n ≤ q) w :
     (toJet period u).word w = word period u hn w := jet_word_eq period u _ hn w
 
 /-- A Sobolev array is uniquely determined by its underlying L² field. -/
-theorem value_injective {q : ℕ} : Function.Injective (value period : SobolevSpace period q → LiftL2 period) := by
+theorem value_injective {q} : Function.Injective (value period : SobolevSpace period q → LiftL2 period) := by
   intro u v huv
   apply Subtype.ext
   funext w
@@ -168,7 +165,7 @@ theorem value_injective {q : ℕ} : Function.Injective (value period : SobolevSp
 
 /-- Reconstructing a jet and then its array is the identity. -/
 @[simp]
-theorem ofJet_toJet {q : ℕ} (u : SobolevSpace period q) : ofJet period (toJet period u) = u := by
+theorem ofJet_toJet {q} (u : SobolevSpace period q) : ofJet period (toJet period u) = u := by
   apply value_injective period
   exact value_ofJet period (toJet period u)
 

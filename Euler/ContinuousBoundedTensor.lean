@@ -15,6 +15,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+open ContinuousMultilinearMap
 
 @[expose] public section
 
@@ -48,11 +49,11 @@ def coordinates (n : ℕ) :
       (fun i => Module.finBasis ℝ E (w i)))
 
 omit [FiniteDimensional ℝ V] in
-theorem coordinates_injective (n : ℕ) :
+theorem coordinates_injective n :
     Function.Injective (coordinates (E := E) (V := V) n) := by
   intro A B h
-  apply ContinuousMultilinearMap.toMultilinearMap_injective
-  apply Module.Basis.ext_multilinear (fun _ : Fin n => Module.finBasis ℝ E)
+  apply toMultilinearMap_injective
+  apply Module.Basis.ext_multilinear (fun _ => Module.finBasis ℝ E)
   intro w
   exact congrFun h w
 
@@ -60,21 +61,20 @@ def reassembly (n : ℕ) :
     ((Fin n → Fin (Module.finrank ℝ E)) → V) →L[ℝ] (E [×n]→L[ℝ] V) :=
   ((coordinates (E := E) (V := V) n).toLinearMap.leftInverse).toContinuousLinearMap
 
-theorem reassembly_coordinates (n : ℕ) (A : E [×n]→L[ℝ] V) :
-    reassembly n (coordinates n A) = A :=
-  LinearMap.leftInverse_apply_of_inj
-    (LinearMap.ker_eq_bot.mpr (coordinates_injective n)) A
+theorem reassembly_coordinates n (A : E [×n]→L[ℝ] V) :
+    reassembly n (coordinates n A) = A := LinearMap.leftInverse_apply_of_inj
+    (LinearMap.ker_eq_bot.2 (coordinates_injective n)) A
 
 def tupleBounded {ι : Type*} [Fintype ι] :
     (ι → (X →ᵇ V)) →L[ℝ] (X →ᵇ (ι → V)) := by
   classical
-  exact ∑ i : ι,
+  exact ∑ i,
     ((ContinuousLinearMap.single ℝ (fun _ : ι => V) i).compLeftContinuousBounded X).comp
       (ContinuousLinearMap.proj i)
 
 omit [FiniteDimensional ℝ V] in
-theorem tupleBounded_apply {ι : Type*} [Fintype ι]
-    (u : ι → (X →ᵇ V)) (x : X) (i : ι) :
+theorem tupleBounded_apply {ι} [Fintype ι]
+    (u : ι → (X →ᵇ V)) x i :
     tupleBounded u x i = u i x := by
   classical
   simp [tupleBounded]
@@ -89,21 +89,20 @@ def tensorPath (n : ℕ) (A : E [×n]→L[ℝ] C(K, X →ᵇ V)) :
         (continuous_pi (fun w => (A (fun i => Module.finBasis ℝ E (w i))).continuous)))
 
 omit [CompactSpace K] in
-theorem tensorPath_eq (n : ℕ) (A : E [×n]→L[ℝ] C(K, X →ᵇ V)) (t : K) (x : X) :
+theorem tensorPath_eq n (A : E [×n]→L[ℝ] C(K, X →ᵇ V)) t x :
     tensorPath n A t x = (BoundedContinuousFunction.evalCLM ℝ x).compContinuousMultilinearMap
       ((ContinuousMap.evalCLM ℝ t).compContinuousMultilinearMap A) := by
   change reassembly n (tupleBounded _ x) = _
-  have he : tupleBounded (fun w => A (fun i => Module.finBasis ℝ E (w i)) t) x =
+  rw [(show tupleBounded (fun w => A (fun i => Module.finBasis ℝ E (w i)) t) x =
       coordinates n ((BoundedContinuousFunction.evalCLM ℝ x).compContinuousMultilinearMap
-        ((ContinuousMap.evalCLM ℝ t).compContinuousMultilinearMap A)) := by
-    funext w
-    rw [tupleBounded_apply]
-    rfl
-  rw [he, reassembly_coordinates]
+        ((ContinuousMap.evalCLM ℝ t).compContinuousMultilinearMap A)) by
+      funext w
+      rw [tupleBounded_apply]
+      rfl), reassembly_coordinates]
 
 omit [CompactSpace K] in
-@[simp] theorem tensorPath_apply (n : ℕ) (A : E [×n]→L[ℝ] C(K, X →ᵇ V))
-    (t : K) (x : X) (v : Fin n → E) : tensorPath n A t x v = A v t x := by
+@[simp] theorem tensorPath_apply n (A : E [×n]→L[ℝ] C(K, X →ᵇ V))
+    t x v : tensorPath n A t x v = A v t x := by
   rw [tensorPath_eq]
   rfl
 
@@ -112,13 +111,13 @@ local instance (n : ℕ) : NormedSpace ℝ (C(K, X →ᵇ (E [×n]→L[ℝ] V)))
 local instance (n : ℕ) : NormedAddCommGroup (E [×n]→L[ℝ] C(K, X →ᵇ V)) := inferInstance
 local instance (n : ℕ) : NormedSpace ℝ (E [×n]→L[ℝ] C(K, X →ᵇ V)) := inferInstance
 
-theorem tensorPath_norm_le (n : ℕ) (A : E [×n]→L[ℝ] C(K, X →ᵇ V)) :
+theorem tensorPath_norm_le n (A : E [×n]→L[ℝ] C(K, X →ᵇ V)) :
     ‖tensorPath n A‖ ≤ ‖A‖ := by
   apply (ContinuousMap.norm_le _ (norm_nonneg A)).2
   intro t
   apply (BoundedContinuousFunction.norm_le (norm_nonneg A)).2
   intro x
-  apply ContinuousMultilinearMap.opNorm_le_bound (norm_nonneg A)
+  apply opNorm_le_bound (norm_nonneg A)
   intro v
   rw [tensorPath_apply]
   exact (((A v t).norm_coe_le_norm x).trans ((A v).norm_coe_le_norm t)).trans (A.le_opNorm v)
@@ -131,18 +130,18 @@ def tensorPathLinear (n : ℕ) :
     intro t
     apply BoundedContinuousFunction.ext
     intro x
-    apply ContinuousMultilinearMap.ext
+    apply ext
     intro v
-    simp only [tensorPath_apply, add_apply, ContinuousMap.add_apply,
+    simp [tensorPath_apply, add_apply, ContinuousMap.add_apply,
       BoundedContinuousFunction.add_apply]
   map_smul' c A := by
     apply ContinuousMap.ext
     intro t
     apply BoundedContinuousFunction.ext
     intro x
-    apply ContinuousMultilinearMap.ext
+    apply ext
     intro v
-    simp only [tensorPath_apply, smul_apply, ContinuousMap.smul_apply,
+    simp [tensorPath_apply, smul_apply, ContinuousMap.smul_apply,
       BoundedContinuousFunction.smul_apply, RingHom.id_apply]
 
 def tensorPathMap (n : ℕ) :
@@ -152,21 +151,20 @@ def tensorPathMap (n : ℕ) :
     (tensorPathLinear (K := K) (X := X) (E := E) (V := V) n) 1
     (fun A => by
       change ‖tensorPath n A‖ ≤ 1 * ‖A‖
-      simpa only [one_mul] using tensorPath_norm_le n A)
+      simpa [one_mul] using tensorPath_norm_le n A)
 
-@[simp] theorem tensorPathMap_apply (n : ℕ) (A : E [×n]→L[ℝ] C(K, X →ᵇ V))
-    (t : K) (x : X) (v : Fin n → E) : tensorPathMap n A t x v = A v t x :=
+@[simp] theorem tensorPathMap_apply n (A : E [×n]→L[ℝ] C(K, X →ᵇ V))
+    t x v : tensorPathMap n A t x v = A v t x :=
   tensorPath_apply n A t x v
 
 theorem tensorPath_iteratedFDeriv (f : E → C(K, X →ᵇ V)) (hf : ContDiff ℝ ∞ f)
-    (n : ℕ) (a : E) (t : K) (x : X) :
+    n a t x :
     tensorPathMap n (iteratedFDeriv ℝ n f a) t x =
-      iteratedFDeriv ℝ n (fun b => f b t x) a := by
+      iteratedFDeriv ℝ n (f · t x) a := by
   change tensorPath n (iteratedFDeriv ℝ n f a) t x = _
   rw [tensorPath_eq]
-  have ht := (ContinuousMap.evalCLM ℝ t).iteratedFDeriv_comp_left (x := a) hf.contDiffAt
-    (show (n : ℕ∞) ≤ ∞ by simp)
-  rw [← ht]
+  rw [← ((ContinuousMap.evalCLM ℝ t).iteratedFDeriv_comp_left (x := a) hf.contDiffAt
+      (show (n : ℕ∞) ≤ ∞ by simp))]
   exact ((BoundedContinuousFunction.evalCLM ℝ x).iteratedFDeriv_comp_left
     ((ContinuousMap.evalCLM ℝ t).contDiff.comp hf).contDiffAt
     (show (n : ℕ∞) ≤ ∞ by simp)).symm

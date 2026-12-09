@@ -41,10 +41,10 @@ def Budget.pressureTower (B : Budget period hT A) : FieldTower period T :=
 /-- Evaluating the genuine finite-order pressure solver on the constructed correction
 gives exactly the corresponding realization of the common pressure tower. -/
 theorem Budget.pressure_eq_realization (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (t : Icc (0 : ℝ) T) :
+    q hq t :
     (A.atOrder period q).pressure period hq t (B.solution period q hq t) =
       (B.pressureTower period).realization q t :=
-  congrArg (fun f => f t)
+  congrArg (· t)
     ((B.family period).signedPressurePath_eq_realization period (B.comparisonData period) q hq)
 
 /-- Bounded Sobolev evaluation fixes a canonical pointwise representative of the pressure. -/
@@ -53,7 +53,7 @@ def Budget.pointPressure (B : Budget period hT A)
   (B.family period).pointPressure period t x
 
 /-- The canonical representative agrees almost everywhere with the actual constructed pressure. -/
-theorem Budget.pointPressure_ae (B : Budget period hT A) (t : Icc (0 : ℝ) T) :
+theorem Budget.pointPressure_ae (B : Budget period hT A) t :
     (B.commonPressure period t : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
       B.pointPressure period t :=
   (B.family period).pointPressure_ae period t
@@ -65,7 +65,7 @@ theorem Budget.pointPressure_joint_continuous (B : Budget period hT A) :
 
 /-- The same pressure representative is smooth in all cylinder coordinates at every time. -/
 theorem Budget.pointPressure_smooth (B : Budget period hT A)
-    (t : Icc (0 : ℝ) T) (x : LiftDomain period) :
+    t x :
     ContDiff ℝ ∞ (localFieldLift period (B.pointPressure period t) x) :=
   (B.family period).pointPressure_smooth period (B.comparisonData period) t x
 
@@ -76,13 +76,13 @@ def Budget.normalizedGraphPotential (B : Budget period hT A) (k : ℝ)
 
 /-- The actual normalized scalar pressure is spatially smooth on each time slice. -/
 theorem Budget.normalizedGraphPotential_smooth (B : Budget period hT A)
-    (k : ℝ) (hk : k * A.κ = 1) (t : Icc (0 : ℝ) T) :
+    k (hk : k * A.κ = 1) t :
     ContDiff ℝ ∞ (B.normalizedGraphPotential period k t) :=
   (B.family period).normalizedGraphPotential_smooth period (B.comparisonData period) k hk t
 
 /-- Its actual scalar gradient is precisely the signed pressure from the constructed correction. -/
 theorem Budget.normalizedGraphPotential_gradient (B : Budget period hT A)
-    (k : ℝ) (hk : k * A.κ = 1) (t : Icc (0 : ℝ) T) (x : Vector3) :
+    k (hk : k * A.κ = 1) t x :
     gradient (B.normalizedGraphPotential period k t) x =
       A.κ • B.pointPressure period t (cylinderGraph period k A.direction x) :=
   (B.family period).normalizedGraphPotential_gradient period (B.comparisonData period) k hk t x

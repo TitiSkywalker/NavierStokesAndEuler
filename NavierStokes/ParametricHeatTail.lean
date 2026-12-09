@@ -32,6 +32,7 @@ public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+open Real
 
 @[expose] public section
 
@@ -65,23 +66,23 @@ def ChainDominated (J : ℕ → ℝ → α → ℝ) (μ : Measure α) : Prop :=
 
 variable
   (hJ : ∀ᵐ t ∂μ, ∀ n ν, 0 ≤ ν →
-    HasDerivWithinAt (fun u => J n u t) (J (n + 1) ν t) (Ici 0) ν)
+    HasDerivWithinAt (J n · t) (J (n + 1) ν t) (Ici 0) ν)
   (hm : ∀ n ν, 0 ≤ ν → AEStronglyMeasurable (J n ν) μ)
   (hb : ChainDominated J μ)
 
 include hJ hm hb
 
 omit hJ in
-theorem chain_integrable (n : ℕ) {ν : ℝ} (hν : 0 ≤ ν) :
+theorem chain_integrable n {ν} (hν : 0 ≤ ν) :
     Integrable (J n ν) μ := by
-  obtain ⟨b, hi, hbound⟩ := hb n (ν + 1) (by linarith)
+  obtain ⟨b, hi, hA⟩ := hb n (ν + 1) (by linarith)
   exact hi.mono' (hm n ν hν)
-    (hbound.mono fun t ht => ht ν ⟨hν, by linarith⟩)
+    (hA.mono fun t ht => ht ν ⟨hν, by linarith⟩)
 
-theorem integral_chain_continuousOn (n : ℕ) :
-    ContinuousOn (fun ν => ∫ t, J n ν t ∂μ) (Ici 0) := by
+theorem integral_chain_continuousOn n :
+    ContinuousOn (∫ t, J n · t ∂μ) (Ici 0) := by
   intro ν hν
-  obtain ⟨b, hi, hbound⟩ := hb n (ν + 1) (by linarith [show 0 ≤ ν from hν])
+  obtain ⟨b, hi, hA⟩ := hb n (ν + 1) (by linarith [show 0 ≤ ν from hν])
   have hev : ∀ᶠ u in 𝓝[Ici 0] ν, u ∈ Icc (0 : ℝ) (ν + 1) := by
     filter_upwards [self_mem_nhdsWithin,
       (eventually_lt_nhds (show ν < ν + 1 by linarith)).filter_mono nhdsWithin_le_nhds]
@@ -89,20 +90,18 @@ theorem integral_chain_continuousOn (n : ℕ) :
     exact ⟨hu, hu'.le⟩
   apply tendsto_integral_filter_of_dominated_convergence b
   · exact hev.mono fun u hu => hm n u hu.1
-  · exact hev.mono fun u hu => hbound.mono fun t ht => ht u hu
+  · exact hev.mono fun u hu => hA.mono fun t ht => ht u hu
   · exact hi
   · filter_upwards [hJ] with t ht
     exact (ht n ν hν).continuousWithinAt
 
-theorem integral_chain_hasDerivAt (n : ℕ) {ν : ℝ} (hν : 0 < ν) :
-    HasDerivAt (fun u => ∫ t, J n u t ∂μ) (∫ t, J (n + 1) ν t ∂μ) ν := by
-  obtain ⟨b, hi, hbound⟩ := hb (n + 1) (2 * ν + 1) (by linarith)
-  have hball : ∀ u ∈ Metric.ball ν (ν / 2),
+theorem integral_chain_hasDerivAt n {ν} (hν : 0 < ν) :
+    HasDerivAt (∫ t, J n · t ∂μ) (∫ t, J (n + 1) ν t ∂μ) ν := by
+  obtain ⟨b, hi, hB⟩ := hb (n + 1) (2 * ν + 1) (by linarith)
+  have hA : ∀ u ∈ Metric.ball ν (ν / 2),
       0 < u ∧ u ≤ 2 * ν + 1 := by
     intro u hu
-    have hd : |u - ν| < ν / 2 := by
-      simpa only [Metric.mem_ball, Real.dist_eq] using hu
-    rcases abs_lt.mp hd with ⟨hl, hr⟩
+    rcases abs_lt.1 (show |u - ν| < ν / 2 by simpa [Metric.mem_ball, dist_eq] using hu) with ⟨hl, hr⟩
     constructor <;> linarith
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun u t => J n u t) (F' := fun u t => J (n + 1) u t)
@@ -111,14 +110,14 @@ theorem integral_chain_hasDerivAt (n : ℕ) {ν : ℝ} (hν : 0 < ν) :
       filter_upwards [isOpen_Ioi.mem_nhds hν] with u hu
       exact hm n u (show 0 < u from hu).le)
     (chain_integrable hm hb n hν.le) (hm (n + 1) ν hν.le)
-    (hbound.mono fun t ht u hu => ht u ⟨(hball u hu).1.le, (hball u hu).2⟩)
+    (hB.mono fun t ht u hu => ht u ⟨(hA u hu).1.le, (hA u hu).2⟩)
     hi (by
       filter_upwards [hJ] with t ht
       intro u hu
-      exact (ht n u (hball u hu).1.le).hasDerivAt (Ici_mem_nhds (hball u hu).1))).2
+      exact (ht n u (hA u hu).1.le).hasDerivAt (Ici_mem_nhds (hA u hu).1))).2
 
-theorem integral_chain_hasDerivWithinAt (n : ℕ) {ν : ℝ} (hν : 0 ≤ ν) :
-    HasDerivWithinAt (fun u => ∫ t, J n u t ∂μ) (∫ t, J (n + 1) ν t ∂μ)
+theorem integral_chain_hasDerivWithinAt n {ν} (hν : 0 ≤ ν) :
+    HasDerivWithinAt (∫ t, J n · t ∂μ) (∫ t, J (n + 1) ν t ∂μ)
       (Ici 0) ν := by
   rcases eq_or_lt_of_le hν with rfl | hν
   · apply hasDerivWithinAt_Ici_of_tendsto_deriv (s := Ioi 0)
@@ -133,8 +132,8 @@ theorem integral_chain_hasDerivWithinAt (n : ℕ) {ν : ℝ} (hν : 0 ≤ ν) :
       exact (integral_chain_hasDerivAt hJ hm hb n hu).deriv.symm
   · exact (integral_chain_hasDerivAt hJ hm hb n hν).hasDerivWithinAt
 
-theorem iteratedDerivWithin_integral_chain (n : ℕ) {ν : ℝ} (hν : 0 ≤ ν) :
-    iteratedDerivWithin n (fun u => ∫ t, J 0 u t ∂μ) (Ici 0) ν =
+theorem iteratedDerivWithin_integral_chain n {ν} (hν : 0 ≤ ν) :
+    iteratedDerivWithin n (∫ t, J 0 · t ∂μ) (Ici 0) ν =
       ∫ t, J n ν t ∂μ := by
   induction n generalizing ν with
   | zero => rfl
@@ -144,7 +143,7 @@ theorem iteratedDerivWithin_integral_chain (n : ℕ) {ν : ℝ} (hν : 0 ≤ ν)
         (fun u hu => ih hu) hν).derivWithin ((uniqueDiffOn_Ici 0) ν hν)
 
 theorem contDiffOn_integral_chain :
-    ContDiffOn ℝ ∞ (fun ν => ∫ t, J 0 ν t ∂μ) (Ici 0) := by
+    ContDiffOn ℝ ∞ (∫ t, J 0 · t ∂μ) (Ici 0) := by
   apply contDiffOn_of_differentiableOn_deriv
   intro n _ ν hν
   exact ((integral_chain_hasDerivWithinAt hJ hm hb n hν).congr_of_mem
@@ -160,8 +159,8 @@ noncomputable def jetProduct (a b : ℕ → ℝ) : ℕ → ℝ
   | n + 1 => jetProduct (fun i => a (i + 1)) b n +
       jetProduct a (fun i => b (i + 1)) n
 
-theorem jetProduct_nonneg {a b : ℕ → ℝ}
-    (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (n : ℕ) :
+theorem jetProduct_nonneg {a b}
+    (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) n :
     0 ≤ jetProduct a b n := by
   induction n generalizing a b with
   | zero => exact mul_nonneg (ha 0) (hb 0)
@@ -169,26 +168,26 @@ theorem jetProduct_nonneg {a b : ℕ → ℝ}
       exact add_nonneg (ih (fun i => ha (i + 1)) hb)
         (ih ha (fun i => hb (i + 1)))
 
-theorem jetProduct_hasDerivWithinAt {a b : ℕ → ℝ → ℝ} {s : Set ℝ} {ν : ℝ}
+theorem jetProduct_hasDerivWithinAt {a b : ℕ → ℝ → ℝ} {s} {ν}
     (ha : ∀ i, HasDerivWithinAt (a i) (a (i + 1) ν) s ν)
-    (hb : ∀ i, HasDerivWithinAt (b i) (b (i + 1) ν) s ν) (n : ℕ) :
-    HasDerivWithinAt (fun u => jetProduct (fun i => a i u) (fun i => b i u) n)
-      (jetProduct (fun i => a i ν) (fun i => b i ν) (n + 1)) s ν := by
+    (hb : ∀ i, HasDerivWithinAt (b i) (b (i + 1) ν) s ν) n :
+    HasDerivWithinAt (fun u => jetProduct (a · u) (b · u) n)
+      (jetProduct (a · ν) (b · ν) (n + 1)) s ν := by
   induction n generalizing a b with
   | zero => exact (ha 0).mul (hb 0)
   | succ n ih =>
       exact (ih (fun i => ha (i + 1)) hb).add (ih ha (fun i => hb (i + 1)))
 
-theorem jetProduct_continuousOn {a b : ℕ → ℝ → ℝ} {s : Set ℝ}
-    (ha : ∀ i, ContinuousOn (a i) s) (hb : ∀ i, ContinuousOn (b i) s) (n : ℕ) :
-    ContinuousOn (fun x => jetProduct (fun i => a i x) (fun i => b i x) n) s := by
+theorem jetProduct_continuousOn {a b : ℕ → ℝ → ℝ} {s}
+    (ha : ∀ i, ContinuousOn (a i) s) (hb : ∀ i, ContinuousOn (b i) s) n :
+    ContinuousOn (fun x => jetProduct (a · x) (b · x) n) s := by
   induction n generalizing a b with
   | zero => exact (ha 0).mul (hb 0)
   | succ n ih => exact (ih (fun i => ha (i + 1)) hb).add (ih ha (fun i => hb (i + 1)))
 
-theorem jetProduct_bound {a b A B : ℕ → ℝ} {X : ℝ} (hX : 1 ≤ X)
+theorem jetProduct_bound {a b A B} {X} (hX : 1 ≤ X)
     (hA : ∀ i, 0 ≤ A i) (hB : ∀ i, 0 ≤ B i)
-    (ha : ∀ i, |a i| ≤ A i / X) (hb : ∀ i, |b i| ≤ B i / X) (n : ℕ) :
+    (ha : ∀ i, |a i| ≤ A i / X) (hb : ∀ i, |b i| ≤ B i / X) n :
     |jetProduct a b n| ≤ jetProduct A B n / X := by
   have hXp : 0 < X := lt_of_lt_of_le zero_lt_one hX
   induction n generalizing a b A B with
@@ -217,12 +216,11 @@ theorem jetProduct_bound {a b A B : ℕ → ℝ} {X : ℝ} (hX : 1 ≤ X)
 open HeatTailEdit
 
 noncomputable def heatJetBound (h : ℝ) (n : ℕ) : ℝ :=
-  |(Real.Gamma (1 + h))⁻¹ * RadialHeatProfile.derivativeCoeff (1 + h) n| *
-    Real.Gamma (1 + h + (n : ℝ))
+  |(Gamma (1 + h))⁻¹ * RadialHeatProfile.derivativeCoeff (1 + h) n| *
+    Gamma (1 + h + (n : ℝ))
 
-theorem heatJetBound_nonneg {h : ℝ} (hh : 0 < h) (n : ℕ) :
-    0 ≤ heatJetBound h n := by
-  exact mul_nonneg (abs_nonneg _)
+theorem heatJetBound_nonneg {h} (hh : 0 < h) n :
+    0 ≤ heatJetBound h n := mul_nonneg (abs_nonneg _)
     (Real.Gamma_pos_of_pos (by positivity : 0 < 1 + h + (n : ℝ))).le
 
 /-! ## Actual improper integrals of the diffusion jets -/
@@ -260,20 +258,20 @@ noncomputable def tailDecay (d : TailData) (square : Bool) : ℝ :=
 noncomputable def tailSize (d : TailData) (square : Bool) : ℝ :=
   if square then outgoingAmplitude d ^ 2 else outgoingAmplitude d
 
-theorem tailSize_nonneg (d : TailData) (square : Bool) : 0 ≤ tailSize d square := by
+theorem tailSize_nonneg d square : 0 ≤ tailSize d square := by
   cases square
   · exact (outgoingAmplitude_pos d).le
   · exact sq_nonneg _
 
-theorem tailWeight_continuousOn (d : TailData) {K : ℝ} (hK : 0 < K) (square : Bool) :
+theorem tailWeight_continuousOn d {K} (hK : 0 < K) square :
     ContinuousOn (tailWeight d K square) (Ioi K) := by
   have hc := (powerTail_contDiffOn hK d.h (outgoingAmplitude d) (outgoingShape_contDiff d)).continuousOn
   cases square
   · exact hc.mono (Ioi_subset_Ioi hK.le)
   · exact (hc.pow 2).mono (Ioi_subset_Ioi hK.le)
 
-theorem tailWeight_bound (d : TailData) {K : ℝ} (hK : 0 < K) (square : Bool)
-    (X : ℝ) (hX : X ∈ Ioi K) :
+theorem tailWeight_bound d {K} (hK : 0 < K) square
+    X (hX : X ∈ Ioi K) :
     |tailWeight d K square X| ≤ tailSize d square * (X / K) ^ tailDecay d square := by
   cases square
   · simpa only [tailWeight, Bool.false_eq_true, ite_false, tailSize, tailDecay, mul_one] using
@@ -301,26 +299,19 @@ noncomputable def physicalAngular (d : TailData) (K eta : ℝ) : ℝ :=
 theorem diffusion_contDiff : ContDiff ℝ ∞ diffusion :=
   contDiff_const.sub (contDiff_id.pow 2)
 
-theorem diffusion_mem {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
-    diffusion eta ∈ Icc (0 : ℝ) 1 := by
-  have hp := mul_nonneg (show 0 ≤ 1 - eta by linarith [hη.2])
-    (show 0 ≤ 1 + eta by linarith [hη.1])
-  dsimp [diffusion]
-  constructor <;> linarith [sq_nonneg eta]
+theorem diffusion_mem {eta} (hη : eta ∈ Icc (-1 : ℝ) 1) :
+    diffusion eta ∈ Icc (0 : ℝ) 1 := by simp [diffusion, mul_nonneg, sq_nonneg]; grind [diffusion, mul_nonneg, sq_nonneg]
 
-theorem diffusion_hasDerivAt (eta : ℝ) : HasDerivAt diffusion (-2 * eta) eta := by
+theorem diffusion_hasDerivAt eta : HasDerivAt diffusion (-2 * eta) eta := by
   convert! (hasDerivAt_const eta (1 : ℝ)).sub ((hasDerivAt_id eta).pow 2) using 1 ;
     simp only [id_eq] ; ring
 
 theorem diffusion_deriv : deriv diffusion = fun eta => -2 * eta :=
   funext fun eta => (diffusion_hasDerivAt eta).deriv
 
-theorem diffusion_second : iteratedDeriv 2 diffusion = fun _ => -2 := by
-  rw [show 2 = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, diffusion_deriv]
-  funext eta
-  simp
+theorem diffusion_second : iteratedDeriv 2 diffusion = fun _ => -2 := by simp [iteratedDeriv_succ, iteratedDeriv_one, diffusion_deriv]
 
-theorem diffusion_higher (n : ℕ) : iteratedDeriv (n + 3) diffusion = fun _ => 0 := by
+theorem diffusion_higher n : iteratedDeriv (n + 3) diffusion = fun _ => 0 := by
   induction n with
   | zero =>
       rw [show 0 + 3 = 2 + 1 from rfl, iteratedDeriv_succ, diffusion_second]
@@ -331,28 +322,21 @@ theorem diffusion_higher (n : ℕ) : iteratedDeriv (n + 3) diffusion = fun _ => 
       funext eta
       exact deriv_const eta (0 : ℝ)
 
-theorem pressure_decay (d : TailData) : tailDecay d true + (-1) < 0 := by
-  dsimp [tailDecay, exponent]
-  linarith [d.h_pos]
+theorem pressure_decay d : tailDecay d true + (-1) < 0 := by grind [tailDecay, exponent, d.h_pos]
 
-theorem energy_decay (d : TailData) : tailDecay d true + 0 < 0 := by
-  dsimp [tailDecay, exponent]
-  linarith [d.h_pos]
+theorem energy_decay d : tailDecay d true + 0 < 0 := by grind [tailDecay, exponent, d.h_pos]
 
-theorem angular_decay (d : TailData) : tailDecay d false + (1 / 2) < 0 := by
-  dsimp [tailDecay, exponent]
-  linarith [d.h_pos]
+theorem angular_decay d : tailDecay d false + (1 / 2) < 0 := by simp [tailDecay, exponent, d.h_pos]
 
 /-! ## Endpoint jets and the velocity in physical units -/
 
-theorem multiplier_zero {h : ℝ} (hh : 0 < h) (K X : ℝ) : multiplier h 0 K X = 1 := by
-  simp [multiplier, RadialHeatProfile.profile_zero (a := 1 + h) (by linarith)]
+theorem multiplier_zero {h} (hh : 0 < h) K X : multiplier h 0 K X = 1 := by grind [multiplier, RadialHeatProfile.profile_zero]
 
-theorem outgoing_debts_integrable (d : TailData) {K ν : ℝ} (hK : 0 < K) (hν : 0 ≤ ν)
-    (eta : ℝ) :
+theorem outgoing_debts_integrable d {K ν} (hK : 0 < K) (hν : 0 ≤ ν)
+    eta :
     IntegrableOn (fun X => squareChange (outgoingProfile d K eta) d.h ν K X / X) (Ioi K) ∧
     IntegrableOn (squareChange (outgoingProfile d K eta) d.h ν K) (Ioi K) ∧
-    IntegrableOn (fun X => Real.sqrt (2 * X) * change (outgoingProfile d K eta) d.h ν K X)
+    IntegrableOn (fun X => sqrt (2 * X) * change (outgoingProfile d K eta) d.h ν K X)
       (Ioi K) := by
   rcases eq_or_lt_of_le hν with rfl | hν
   · have hsq : squareChange (outgoingProfile d K eta) d.h 0 K = fun _ => 0 := by
@@ -364,14 +348,13 @@ theorem outgoing_debts_integrable (d : TailData) {K ν : ℝ} (hK : 0 < K) (hν 
   · exact ⟨(outgoing_pressure d hν hK eta).1, (outgoing_energy d hν hK eta).1,
       (outgoing_angular d hν hK eta).1⟩
 
-theorem physical_debts_integrable (d : TailData) {K eta : ℝ} (hK : 0 < K)
+theorem physical_debts_integrable d {K eta} (hK : 0 < K)
     (hη : eta ∈ Icc (-1 : ℝ) 1) :
     IntegrableOn (fun X => squareChange (outgoingProfile d K eta) d.h (diffusion eta) K X / X)
       (Ioi K) ∧
     IntegrableOn (squareChange (outgoingProfile d K eta) d.h (diffusion eta) K) (Ioi K) ∧
-    IntegrableOn (fun X => Real.sqrt (2 * X) *
-      change (outgoingProfile d K eta) d.h (diffusion eta) K X) (Ioi K) :=
-  outgoing_debts_integrable d hK (diffusion_mem hη).1 eta
+    IntegrableOn (fun X => sqrt (2 * X) *
+      change (outgoingProfile d K eta) d.h (diffusion eta) K X) (Ioi K) := by grind [outgoing_debts_integrable, diffusion_mem]
 
 noncomputable def physicalEdit (d : TailData) (K eta X : ℝ) : ℝ :=
   outgoingEdit d (diffusion eta) K eta X
@@ -382,37 +365,31 @@ theorem heat_ratio_physical {q s τ : ℝ} (hq : 0 < q) (hs : 0 < s) :
 
 /-- The similarity prefactor cancels all powers of `q`. The carrier is
 exactly a constant times `s^(-A) H(2 tau / s)`. -/
-theorem physicalEdit_heat_carrier (d : TailData) {K q s τ eta : ℝ}
+theorem physicalEdit_heat_carrier d {K q s τ eta}
     (hK : 0 < K) (hq : 0 < q) (hs : 0 < s) (hν : diffusion eta = τ / q)
-    (hfull : 1 / 2 ≤ Real.log ((s / q) / K) + 1 / 5) :
+    (hfull : 1 / 2 ≤ log ((s / q) / K) + 1 / 5) :
     q ^ (-exponent d.h) * physicalEdit d K eta (s / q) =
       (outgoingAmplitude d * K ^ exponent d.h) *
         RadialHeatProfile.spatialProfile (1 + d.h) τ s *
-          tailShape d (Real.log ((s / q) / K) + 1 / 5) := by
+          tailShape d (log ((s / q) / K) + 1 / 5) := by
   unfold physicalEdit
   rw [outgoingEdit_heat_factorization d (diffusion eta) eta hK (div_pos hs hq) hfull, hν]
-  have hexp : RadialHeatProfile.spatialExponent (1 + d.h) = -exponent d.h := by
-    unfold RadialHeatProfile.spatialExponent exponent
-    ring
-  have hp : (s / q) ^ (-exponent d.h) = s ^ (-exponent d.h) * q ^ exponent d.h := by
-    rw [Real.div_rpow hs.le hq.le, Real.rpow_neg hq.le, div_inv_eq_mul]
-  have hcancel : q ^ (-exponent d.h) * q ^ exponent d.h = 1 := by
-    rw [Real.rpow_neg hq.le, inv_mul_cancel₀ (Real.rpow_pos_of_pos hq _).ne']
-  simp only [RadialHeatProfile.spatialProfile, hexp, heat_ratio_physical hq hs, hp]
+  simp only [RadialHeatProfile.spatialProfile, (show RadialHeatProfile.spatialExponent (1 + d.h) = -exponent d.h by
+      unfold RadialHeatProfile.spatialExponent exponent
+      ring), heat_ratio_physical hq hs, (show (s / q) ^ (-exponent d.h) = s ^ (-exponent d.h) * q ^ exponent d.h by rw [div_rpow hs.le hq.le, rpow_neg hq.le, div_inv_eq_mul])]
   calc
     _ = (q ^ (-exponent d.h) * q ^ exponent d.h) *
         ((outgoingAmplitude d * K ^ exponent d.h) *
           (s ^ (-exponent d.h) * RadialHeatProfile.profile (1 + d.h) (2 * τ / s)) *
-            tailShape d (Real.log ((s / q) / K) + 1 / 5)) := by ring
-    _ = _ := by rw [hcancel, one_mul]
+            tailShape d (log ((s / q) / K) + 1 / 5)) := by ring
+    _ = _ := by rw [(show q ^ (-exponent d.h) * q ^ exponent d.h = 1 by rw [rpow_neg hq.le, inv_mul_cancel₀ (rpow_pos_of_pos hq _).ne']), one_mul]
 
-theorem physicalEdit_eventual_heat_carrier (d : TailData) {K q s τ eta : ℝ}
+theorem physicalEdit_eventual_heat_carrier d {K q s τ eta}
     (hK : 0 < K) (hq : 0 < q) (hs : 0 < s) (hν : diffusion eta = τ / q)
-    (hlate : 3 ≤ Real.log ((s / q) / K) + 1 / 5) :
+    (hlate : 3 ≤ log ((s / q) / K) + 1 / 5) :
     q ^ (-exponent d.h) * physicalEdit d K eta (s / q) =
       (outgoingAmplitude d * K ^ exponent d.h) *
-        RadialHeatProfile.spatialProfile (1 + d.h) τ s := by
-  rw [physicalEdit_heat_carrier d hK hq hs hν (by linarith), tailShape_late d hlate, mul_one]
+        RadialHeatProfile.spatialProfile (1 + d.h) τ s := by grind [tailShape_late d hlate, mul_one, physicalEdit_heat_carrier, tailShape_late]
 
 /-! The eta derivatives are not identically zero. In particular, the actual
 one-sided angular derivative at the physical endpoint `eta = 1` is positive. -/

@@ -87,22 +87,14 @@ theorem jet_boundLevel (A : Space →L[ℝ] Space) (q r : ℕ) :
       simp [ih]
 
 omit [Fact (0 < P)] in
-theorem jet_zero_coefficientBlock (q b n : ℕ) :
-    coefficientBlock P (jet P (0 : Space →L[ℝ] Space) q) b n=0 := by
-  simp only [coefficientBlock,jet_boundLevel,norm_zero,ite_self,Finset.sum_const_zero,mul_zero]
-
-omit [Fact (0 < P)] in
 theorem jet_positive_coefficientBlock (A : Space →L[ℝ] Space) (q b n : ℕ) (hn : 0 < n) :
     coefficientBlock P (jet P A q) b n=0 := by
   unfold coefficientBlock
-  have hz (r : ℕ) : boundLevel P (jet P A q) (n+r)=0 := by
-    rw [jet_boundLevel,ite_eq_right (by omega)]
-  simp only [hz,Finset.sum_const_zero,mul_zero]
+  simp only [(fun (r : ℕ) ↦ show boundLevel P (jet P A q) (n+r)=0 by rw [jet_boundLevel,ite_eq_right (by omega)]),Finset.sum_const_zero,mul_zero]
 
 omit [Fact (0 < P)] in
 theorem jet_zero_weightedCoefficient (q b N : ℕ) (ρ : ℝ) :
-    weightedCoefficient P (jet P (0 : Space →L[ℝ] Space) q) b N ρ=0 := by
-  simp only [weightedCoefficient,jet_zero_coefficientBlock,mul_zero,Finset.sum_const_zero]
+    weightedCoefficient P (jet P (0 : Space →L[ℝ] Space) q) b N ρ=0 := by simp [weightedCoefficient, mul_zero, Finset.sum_const_zero, coefficientBlock, jet_boundLevel, norm_zero, ite_self]
 
 def tower (T : ℝ) (A : Space →L[ℝ] Space) : CoefficientTower P T where
   coefficient _ := coefficient P A
@@ -158,11 +150,7 @@ theorem pressureBound_one_le : 1 ≤ pressureBound :=
 
 omit [Fact (0 < P)] in
 theorem identity_base (q r : ℕ) :
-    boundLevel P (jet P (ContinuousLinearMap.id ℝ Space) q) r ≤ 1 := by
-  rw [jet_boundLevel]
-  split_ifs
-  · exact norm_id_le
-  · exact zero_le_one
+    boundLevel P (jet P (ContinuousLinearMap.id ℝ Space) q) r ≤ 1 := by grind [jet_boundLevel, norm_id_le, zero_le_one]
 
 omit [Fact (0 < P)] in
 theorem identity_pressure (q : ℕ) (hq : 6 ≤ q) :

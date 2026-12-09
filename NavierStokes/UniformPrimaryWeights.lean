@@ -63,16 +63,16 @@ noncomputable def reindexedStrip (s : StripData D) (e : ℕ → ℕ × ι) : Str
 noncomputable def pull (e : ℕ → ℕ × ι) (f : ι → ℕ → D → E) : ℕ → D → E :=
   fun k => f (e k).2 (e k).1
 
-@[simp] theorem reindexed_growth (s : StripData D) (e : ℕ → ℕ × ι) (k : ℕ) (x : D) :
+@[simp] theorem reindexed_growth s (e : ℕ → ℕ × ι) k (x : D) :
     (reindexedStrip s e).growth k x = s.growth (e k).1 x := rfl
 
-@[simp] theorem reindexed_majorant (s : StripData D) (e : ℕ → ℕ × ι)
-    (w : ι → ℕ → D → ℝ) (α C : ℝ) (p k : ℕ) (x : D) :
+@[simp] theorem reindexed_majorant s e
+    (w : ι → ℕ → D → ℝ) α C p k x :
     majorant (reindexedStrip s e) (pull e w) α C p k x =
       majorant s (w (e k).2) α C p (e k).1 x := rfl
 
-theorem pull_class {s : StripData D} {w : ι → ℕ → D → ℝ} {α : ℝ}
-    {f : ι → ℕ → D → E} (hf : UniformClass s w α f) (e : ℕ → ℕ × ι) :
+theorem pull_class {s} {w} {α}
+    {f : ι → ℕ → D → E} (hf : UniformClass s w α f) e :
     MemClass (reindexedStrip s e) (pull e w) α (pull e f) := by
   refine ⟨fun k => hf.weight_nonneg (e k).2 (e k).1,
     fun k => hf.smooth (e k).2 (e k).1, ?_⟩
@@ -82,29 +82,29 @@ theorem pull_class {s : StripData D} {w : ι → ℕ → D → ℝ} {α : ℝ}
 
 /-- Surjectivity is the reason the constants also control every original
 label. It is never replaced by a separate bound for each label. -/
-theorem uniform_of_pull {s : StripData D} {w : ι → ℕ → D → ℝ} {α : ℝ}
-    {f : ι → ℕ → D → E} {e : ℕ → ℕ × ι} (he : Surjective e)
+theorem uniform_of_pull {s} {w} {α}
+    {f : ι → ℕ → D → E} {e} (he : Surjective e)
     (hf : MemClass (reindexedStrip s e) (pull e w) α (pull e f)) :
     UniformClass s w α f := by
   refine ⟨?_, ?_, ?_⟩
   · intro l n x hx
     obtain ⟨k, hk⟩ := he (n, l)
-    simpa only [pull, hk] using hf.weight_nonneg k x hx
+    simpa [pull, hk] using hf.weight_nonneg k x hx
   · intro l n
     obtain ⟨k, hk⟩ := he (n, l)
     have h := hf.smooth k
-    simp only [pull, hk] at h
+    simp [pull, hk] at h
     exact h
   · intro m
     obtain ⟨C, hC, p, hb⟩ := hf.bounds m
     refine ⟨C, hC, p, fun l n x hx j hj => ?_⟩
     obtain ⟨k, hk⟩ := he (n, l)
-    simpa only [reindexed_majorant, pull, hk] using hb k x hx j hj
+    simpa [reindexed_majorant, pull, hk] using hb k x hx j hj
 
 noncomputable def enumeration (ι : Type*) [Countable ι] [Nonempty ι] : ℕ → ℕ × ι :=
   Classical.choose (exists_surjective_nat (ℕ × ι))
 
-theorem enumeration_surjective (ι : Type*) [Countable ι] [Nonempty ι] :
+theorem enumeration_surjective ι [Countable ι] [Nonempty ι] :
     Surjective (enumeration ι) := Classical.choose_spec (exists_surjective_nat (ℕ × ι))
 
 section WeightedOperations
@@ -121,32 +121,32 @@ variable {s : StripData D} {w v : ι → ℕ → D → ℝ} {α β : ℝ}
 theorem fderiv_class {f : ι → ℕ → D → E} (hf : UniformClass s w α f) :
     UniformClass s w α (fun l n => fderiv ℝ (f l n)) := by
   refine ⟨hf.weight_nonneg, fun l n =>
-    (contDiffOn_infty_iff_fderiv_of_isOpen s.isOpen_domain).mp (hf.smooth l n) |>.2, ?_⟩
+    (contDiffOn_infty_iff_fderiv_of_isOpen s.isOpen_domain).1 (hf.smooth l n) |>.2, ?_⟩
   intro m
   obtain ⟨C, hC, p, hb⟩ := hf.bounds (m + 1)
   refine ⟨C, hC, p, fun l n x hx j hj => ?_⟩
   rw [norm_iteratedFDeriv_fderiv]
   exact hb l n x hx (j + 1) (Nat.add_le_add_right hj 1)
 
-theorem along_class {V : ι → ℕ → D → D} {f : ι → ℕ → D → E}
+theorem along_class {V} {f : ι → ℕ → D → E}
     (hV : UniformClass s (fun _ _ _ => 1) β V) (hf : UniformClass s w α f) :
     UniformClass s w (α + β) (fun l n => HarmonicCalculus.along (V l n) (f l n)) := by
   have h := (fderiv_class hf).bilinear hV (ContinuousLinearMap.apply ℝ E).flip
-  simp only [mul_one] at h ⊢
+  simp [mul_one] at h ⊢
   exact h
 
-theorem class_of_single {w : ℕ → D → ℝ} {f : ℕ → D → E} (hf : MemClass s w α f) :
-    UniformClass s (fun _ : ι => w) α (fun _ : ι => f) := by
+theorem class_of_single {w} {f : ℕ → D → E} (hf : MemClass s w α f) :
+    UniformClass s (fun _ => w) α (fun _ : ι => f) := by
   refine ⟨fun _ => hf.weight_nonneg, fun _ => hf.smooth, ?_⟩
   intro m
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   exact ⟨C, hC, p, fun _ => hb⟩
 
 noncomputable def UniformBandBound (s : StripData D) (β : ℝ) (a : ι → ℕ → ℝ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ, ∀ l n,
+  ∃ C, 0 ≤ C ∧ ∃ p, ∀ l n,
     ‖a l n‖ ≤ C * s.epsilon n ^ β * s.slow n ^ p
 
-theorem pull_bandBound {a : ι → ℕ → ℝ} (ha : UniformBandBound s β a)
+theorem pull_bandBound {a} (ha : UniformBandBound s β a)
     (e : ℕ → ℕ × ι) : BandBound (reindexedStrip s e) β (fun k => a (e k).2 (e k).1) := by
   obtain ⟨C, hC, p, hb⟩ := ha
   exact ⟨C, hC, p, fun k => hb (e k).2 (e k).1⟩
@@ -178,7 +178,7 @@ open CurlClassBounds
 variable {s : StripData D} {w : ι → ℕ → D → ℝ} {α κ : ℝ}
 
 theorem component_class {a : ι → ℕ → D → ComplexVector}
-    (ha : UniformClass s w α a) (i : Fin 3) :
+    (ha : UniformClass s w α a) i :
     UniformClass s w α (fun l n x => a l n x i) := ha.map (ContinuousLinearMap.proj i)
 
 /-- The half-power frequency gain is uniform even when the nonzero
@@ -188,13 +188,10 @@ theorem harmonic_inverse_bandBound (s : StripData D) (j : ι → ℕ → ℤ)
     UniformBandBound s (1 / 2) (fun l n => 1 / (carrierFrequency s n * (j l n : ℝ))) := by
   refine ⟨1, zero_le_one, 0, fun l n => ?_⟩
   have hk := carrierFrequency_pos s n
-  have hjabs : (1 : ℝ) ≤ |(j l n : ℝ)| := by exact_mod_cast Int.one_le_abs (hj l n)
-  have hden : carrierFrequency s n ≤ carrierFrequency s n * |(j l n : ℝ)| :=
-    le_mul_of_one_le_right hk.le hjabs
   simp only [Real.norm_eq_abs, abs_div, abs_one, abs_mul, abs_of_pos hk, pow_zero, mul_one, one_mul]
   calc
     1 / (carrierFrequency s n * |(j l n : ℝ)|) ≤ 1 / carrierFrequency s n :=
-      div_le_div_of_nonneg_left zero_le_one hk hden
+      div_le_div_of_nonneg_left zero_le_one hk (le_mul_of_one_le_right hk.le (show (1 : ℝ) ≤ |(j l n : ℝ)| by exact_mod_cast Int.one_le_abs (hj l n)) : carrierFrequency s n ≤ carrierFrequency s n * |(j l n : ℝ)|)
     _ ≤ Real.sqrt (s.epsilon n) :=
       (Scaling.reciprocal_frequency_bounds (s.epsilon_pos n) (s.epsilon_le_one n)).2
     _ = _ := Real.sqrt_eq_rpow _

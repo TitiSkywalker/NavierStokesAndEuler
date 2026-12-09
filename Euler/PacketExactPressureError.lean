@@ -63,7 +63,7 @@ variable (X Y : Icc (0 : ℝ) D.T → Space → Space)
 
 include hX hXY hY in
 theorem initializedExactPhysicalPressure_gradient
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+    t x :
     gradient (initializedExactPhysicalPressure M D hTime τ hτ hτT B δ hδ ξ hs α
       Cagree N hN k hk Q t (Y t)) x =
       gradient (fun y => initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
@@ -74,11 +74,11 @@ theorem initializedExactPhysicalPressure_gradient
       Cagree N hN k hk).κ=1 := mul_inv_cancel₀ hk0
   let S := initializedExactPacket M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk Q
   let R := initializedApproximationResidual M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk
-  have hpressure : S.pressure.pointField t (cylinderGraph period k D.m₀ (Y t x)) =
+  have hA : S.pressure.pointField t (cylinderGraph period k D.m₀ (Y t x)) =
       R.pressure.pointField t (cylinderGraph period k D.m₀ (Y t x)) +
         Q.pointPressure period t (cylinderGraph period k D.m₀ (Y t x)) :=
     exactPacketOfResidual_pressure_pointField period Q R t _
-  have hactual : R.pressure.pointField t (cylinderGraph period k D.m₀ (Y t x)) =
+  have hB : R.pressure.pointField t (cylinderGraph period k D.m₀ (Y t x)) =
       coordinatePressure D k (initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹)
         (t,(Y t x,k*⟪D.m₀,Y t x⟫_ℝ)) :=
     (initializedCoordinatePressureField M D hTime τ hτ hτT B δ hδ ξ hs α N k hk0).toFieldTower_pointField_raw
@@ -91,37 +91,30 @@ theorem initializedExactPhysicalPressure_gradient
     S.graphPotential_gradient k hkk t (Y t x),map_smul]
   change k⁻¹ • (D.FInv.field t (Y t x)).adjoint
     (S.pressure.pointField t (cylinderGraph period k D.m₀ (Y t x))) = _
-  rw [hpressure,hactual,map_add,smul_add,
+  rw [hA,hB,map_add,smul_add,
     Q.physicalPotential_gradient D period X Y hX hXY hY k hkk t x,
     gradient_physical_covector k D.m₀ _ t (Y t) _ x
       (continuousInverse_hasFDerivAt D X Y hX hXY hY t x) (hp.differentiable (by simp) _)]
   congr 1
-  simp only [coordinatePressure,covector,angularPressure,Pi.add_apply,Pi.smul_apply,
+  simp [coordinatePressure,covector,angularPressure,Pi.add_apply,Pi.smul_apply,
     map_add,map_smul,smul_smul]
   match_scalars <;> field_simp
 
 include hX hXY hY in
 theorem initializedExactPhysicalPressure_hessian
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+    t x :
     fderiv ℝ (gradient (initializedExactPhysicalPressure M D hTime τ hτ hτT B δ hδ ξ hs α
       Cagree N hN k hk Q t (Y t))) x =
       fderiv ℝ (gradient (fun y => initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
         (t,(Y t y,k*⟪D.m₀,Y t y⟫_ℝ)))) x +
       fderiv ℝ (gradient (Q.physicalPotential D period k Y t)) x := by
-  have hk0 : k ≠ 0 := by linarith
-  have hkk : k*(initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α
-      Cagree N hN k hk).κ=1 := mul_inv_cancel₀ hk0
-  have hp := ((initializedPressureWitness M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).changeTime hTime).smooth t
-  have hYc := continuousInverse_contDiff D X Y hX hXY hY t
-  have hfinite : ContDiff ℝ ∞ (fun y => initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
-      (t,(Y t y,k*⟪D.m₀,Y t y⟫_ℝ))) := hp.comp ((graphMap k D.m₀).contDiff.comp hYc)
-  have hc := Q.physicalPotential_smooth D period X Y hX hXY hY k hkk t
-  have he := funext (initializedExactPhysicalPressure_gradient M D hTime τ hτ hτT B δ hδ ξ hs α
-    Cagree N hN k hk Q X Y hX hXY hY t)
-  rw [he]
+  rw [(funext (initializedExactPhysicalPressure_gradient M D hTime τ hτ hτT B δ hδ ξ hs α
+      Cagree N hN k hk Q X Y hX hXY hY t))]
   exact fderiv_fun_add
-    ((EulerMeanSolenoidal.contDiff_gradient hfinite).differentiable (by simp) x)
-    ((EulerMeanSolenoidal.contDiff_gradient hc).differentiable (by simp) x)
+    ((EulerMeanSolenoidal.contDiff_gradient ((((initializedPressureWitness M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).changeTime hTime).smooth t).comp ((graphMap k D.m₀).contDiff.comp (continuousInverse_contDiff D X Y hX hXY hY t)) : ContDiff ℝ ∞ (fun y => initializedPressure M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
+      (t,(Y t y,k*⟪D.m₀,Y t y⟫_ℝ))))).differentiable (by simp) x)
+    ((EulerMeanSolenoidal.contDiff_gradient (Q.physicalPotential_smooth D period X Y hX hXY hY k (mul_inv_cancel₀ (show k ≠ 0 by linarith) : k*(initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α
+        Cagree N hN k hk).κ=1) t)).differentiable (by simp) x)
 
 variable
   (L : EulerTransversePacketJoin.Budget D τ hτ hτT B (Fin 4) 6)
@@ -133,7 +126,7 @@ variable
   (BC : CoefficientBudget (joinedSourceCoefficientData period M D τ hτ hτT B hTime))
   (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ L.R) (hcost : BC.termCost ≤ L.R)
   (hδ1 : δ ≤ 1) (hα : 0 < α) (hR : wordRadius (Fin 4) δ ≤ L.R)
-  (WP : EulerTransversePacketPrimary.Budget.GradeGuards (P := period) H NB (wordCost (Fin 4) 6 δ*‖ξ‖))
+  (WP : Budget.GradeGuards (P := period) H NB (wordCost (Fin 4) 6 δ*‖ξ‖))
   (S : Scales (Icc (0 : ℝ) M.T))
   (hgrowth : timeProfileChange S.growth hTime=α • L.fullProfile)
 
@@ -141,7 +134,7 @@ include H NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth hX hXY hY in
 theorem initializedExactPhysicalPressure_hessian_error
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hdet : ∀ t x, (EulerPacketPiola.operatorMatrix (D.F.field t x)).det=1)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+    t x :
     ‖fderiv ℝ (gradient (initializedExactPhysicalPressure M D hTime τ hτ hτT B δ hδ ξ hs α
       Cagree N hN k hk Q t (Y t))) x -
       (EulerPacketPrimaryPressure.coefficient τ hτ hτT B ξ hs α t (Y t x) *
@@ -151,8 +144,7 @@ theorem initializedExactPhysicalPressure_hessian_error
           ‖fderiv ℝ (gradient (Q.physicalPotential D period k Y t)) x‖ := by
   rw [initializedExactPhysicalPressure_hessian M D hTime τ hτ hτT B δ hδ ξ hs α
     Cagree N hN k hk Q X Y hX hXY hY t x]
-  have he : ∀ A E R : Space →L[ℝ] Space, A+E-R=(A-R)+E := by intros; abel
-  rw [he]
+  rw [(show ∀ A E R, A+E-R=(A-R)+E by intros; abel)]
   exact (norm_add_le _ _).trans (add_le_add
     (initializedPressure_hessian_bound M D hTime τ hτ hτT B δ hδ ξ hs α
       L H NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase

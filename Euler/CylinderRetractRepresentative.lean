@@ -34,18 +34,17 @@ variable (P : ℝ) [Fact (0 < P)] {U : Type*}
   (J : U →L[ℝ] Space) (L : Space →L[ℝ] U)
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
   (p : C(K,CylinderL2 P U))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
 def pointField (t : K) (x : LiftDomain P) : U :=
   L (EulerCylinderSmoothOrbit.pointField P (pathMap P J p) (pathMap_orbit_contDiff P J p hp) t x)
 
-theorem pointField_smooth (t : K) (x : LiftDomain P) :
+theorem pointField_smooth t x :
     ContDiff ℝ ∞ (localFieldLift P (pointField P J L p hp t) x) :=
   L.contDiff.comp (EulerCylinderSmoothOrbit.pointField_smooth P
     (pathMap P J p) (pathMap_orbit_contDiff P J p hp) t x)
 
-theorem pointField_continuous (t : K) : Continuous (pointField P J L p hp t) :=
-  smoothField_continuous P _ (pointField_smooth P J L p hp t)
+theorem pointField_continuous t : Continuous (pointField P J L p hp t) := by simp [smoothField_continuous, pointField_smooth]
 
 def pointPath (x : LiftDomain P) : C(K,U) :=
   ⟨fun t => pointField P J L p hp t x,
@@ -53,7 +52,7 @@ def pointPath (x : LiftDomain P) : C(K,U) :=
       (EulerCylinderSmoothOrbit.sobolevPath P 3 (pathMap P J p)
         (pathMap_orbit_contDiff P J p hp)).continuous)⟩
 
-theorem pointField_ae (hL : ∀ v : U, L (J v) = v) (t : K) :
+theorem pointField_ae (hL : ∀ v, L (J v) = v) t :
     p t =ᵐ[liftMeasure P] pointField P J L p hp t := by
   filter_upwards [map_ae P J (p t),EulerCylinderSmoothOrbit.pointField_ae P
     (pathMap P J p) (pathMap_orbit_contDiff P J p hp) t] with x hm he
@@ -61,8 +60,8 @@ theorem pointField_ae (hL : ∀ v : U, L (J v) = v) (t : K) :
   change p t x = L _
   rw [← he,hm,hL]
 
-theorem pointField_eq (hL : ∀ v : U, L (J v) = v) (t : K)
-    (f : LiftDomain P → U) (hf : Continuous f) (hrep : p t =ᵐ[liftMeasure P] f) :
+theorem pointField_eq (hL : ∀ v, L (J v) = v) t
+    f (hf : Continuous f) (hrep : p t =ᵐ[liftMeasure P] f) :
     pointField P J L p hp t = f :=
   Measure.eq_of_ae_eq ((pointField_ae P J L p hp hL t).symm.trans hrep)
     (pointField_continuous P J L p hp t) hf
@@ -71,23 +70,19 @@ section Time
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (p q : C(Icc (0 : ℝ) T,CylinderL2 P U))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
-  (hq : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a q))
-  (hd : ∀ t : Icc (0 : ℝ) T,
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
+  (hq : ContDiff ℝ ∞ (fun a => pathTranslate P a q))
+  (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT p) (q t) (Icc (0 : ℝ) T) t)
 
 include hd in
-theorem pointPath_hasDerivWithinAt (x : LiftDomain P) (t : Icc (0 : ℝ) T) :
+theorem pointPath_hasDerivWithinAt x t :
     HasDerivWithinAt (extendPath T hT (pointPath P J L p hp x))
-      (pointPath P J L q hq x t) (Icc (0 : ℝ) T) t := by
-  have hdJ (s : Icc (0 : ℝ) T) :
-      HasDerivWithinAt (extendPath T hT (pathMap P J p)) (pathMap P J q s)
-        (Icc (0 : ℝ) T) s :=
-    (map P J).hasFDerivAt.comp_hasDerivWithinAt (s : ℝ) (hd s)
-  exact L.hasFDerivAt.comp_hasDerivWithinAt (t : ℝ)
+      (pointPath P J L q hq x t) (Icc (0 : ℝ) T) t := L.hasFDerivAt.comp_hasDerivWithinAt (t : ℝ)
     (EulerCylinderSmoothOrbit.pointField_hasDerivWithinAt P T hT
       (pathMap P J p) (pathMap P J q) (pathMap_orbit_contDiff P J p hp)
-      (pathMap_orbit_contDiff P J q hq) hdJ t x)
+      (pathMap_orbit_contDiff P J q hq) (fun (s : Icc (0 : ℝ) T) ↦ ((map P J).hasFDerivAt.comp_hasDerivWithinAt (s : ℝ) (hd s) : HasDerivWithinAt (extendPath T hT (pathMap P J p)) (pathMap P J q s)
+        (Icc (0 : ℝ) T) s)) t x)
 
 end Time
 end EulerCylinderRetractRepresentative

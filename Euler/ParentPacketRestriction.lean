@@ -42,21 +42,16 @@ def restrictTime : Parent where
   initial := G.initial
   determinant t x := G.determinant (initialInclusion G.T S hST t) x
 
-theorem restrictTime_first (t : Icc (0 : ℝ) S) (x : Space) :
-    (G.restrictTime S hS hST).first.field t x=G.first.field (initialInclusion G.T S hST t) x := by
-  erw [first_apply]
-
-theorem restrictTime_strain (t : Icc (0 : ℝ) S) (x : Space) :
+theorem restrictTime_strain (t : Icc (0 : ℝ) S) x :
     (G.restrictTime S hS hST).strain.field t x=G.strain.field (initialInclusion G.T S hST t) x := by
   erw [strain_apply]
 
-theorem restrictTime_curvature (t : Icc (0 : ℝ) S) (x : Space) :
+theorem restrictTime_curvature (t : Icc (0 : ℝ) S) x :
     (G.restrictTime S hS hST).curvature.field t x=G.curvature.field (initialInclusion G.T S hST t) x := by
   erw [curvature_apply]
 
-theorem restrictTime_initialStrain (x : Space) :
-    (G.restrictTime S hS hST).initialStrain.field x=G.initialStrain.field x := by
-  erw [initialStrain_apply,initialStrain_apply,G.restrictTime_first]
+theorem restrictTime_initialStrain x :
+    (G.restrictTime S hS hST).initialStrain.field x=G.initialStrain.field x := by aesop
 
 end Parent
 

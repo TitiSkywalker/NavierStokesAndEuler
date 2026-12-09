@@ -42,28 +42,28 @@ structure Cutoff where
 
 /-- Coordinate antisymmetrization of a genuine derivative. -/
 def curlMatrix (A : Space →L[ℝ] Space) : Space :=
-  WithLp.toLp 2 (fun i : Fin 3 =>
+  WithLp.toLp 2 (fun i =>
     (A (EuclideanSpace.single (i+1) 1)) (i+2) -
       (A (EuclideanSpace.single (i+2) 1)) (i+1))
 
-theorem vectorCurl_eq_matrix (f : Space → Space) (x : Space)
+theorem vectorCurl_eq_matrix f x
     (hf : DifferentiableAt ℝ f x) : vectorCurl f x = curlMatrix (fderiv ℝ f x) := by
   ext i
-  simp only [vectorCurl, curl_apply, partialDerivative, fderiv_coordinate f x hf, curlMatrix]
+  simp [vectorCurl, curl_apply, partialDerivative, fderiv_coordinate f x hf, curlMatrix]
 
-theorem curlMatrix_add (A B : Space →L[ℝ] Space) :
+theorem curlMatrix_add A B :
     curlMatrix (A+B) = curlMatrix A + curlMatrix B := by
   ext i
-  simp only [curlMatrix, add_apply, PiLp.add_apply]
+  simp [curlMatrix, add_apply, PiLp.add_apply]
   ring
 
-theorem curlMatrix_smul (c : ℝ) (A : Space →L[ℝ] Space) :
+theorem curlMatrix_smul (c : ℝ) A :
     curlMatrix (c • A) = c • curlMatrix A := by
   ext i
-  simp only [curlMatrix, smul_apply, PiLp.smul_apply, smul_eq_mul]
+  simp [curlMatrix, smul_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-theorem vectorCurl_add (f g : Space → Space)
+theorem vectorCurl_add f g
     (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :
     vectorCurl (f+g) = vectorCurl f + vectorCurl g := by
   funext x
@@ -71,7 +71,7 @@ theorem vectorCurl_add (f g : Space → Space)
     ← vectorCurl_eq_matrix f x (hf x), ← vectorCurl_eq_matrix g x (hg x)]
   rfl
 
-theorem vectorCurl_smul (c : ℝ) (f : Space → Space) (hf : Differentiable ℝ f) :
+theorem vectorCurl_smul (c : ℝ) f (hf : Differentiable ℝ f) :
     vectorCurl (c • f) = c • vectorCurl f := by
   funext x
   rw [vectorCurl_eq_matrix _ x ((hf x).const_smul c), fderiv_const_smul (hf x) c,
@@ -85,44 +85,38 @@ theorem testCurl_memLp (χ : Cutoff) (f : Test) :
 /-- The literal curl of the cutoff times a compact vector test, in ordinary L². -/
 def testCurl (χ : Cutoff) (f : Test) : L2 := (testCurl_memLp χ f).toLp _
 
-theorem testCurl_ae (χ : Cutoff) (f : Test) :
+theorem testCurl_ae χ f :
     testCurl χ f =ᵐ[volume] vectorCurl (fun x => χ.field x • (f : Space → Space) x) :=
   (testCurl_memLp χ f).coeFn_toLp
 
-theorem testCurl_add (χ : Cutoff) (f g : Test) :
+theorem testCurl_add χ f g :
     testCurl χ (f+g) = testCurl χ f + testCurl χ g := by
   apply Lp.ext
   filter_upwards [testCurl_ae χ (f+g), testCurl_ae χ f, testCurl_ae χ g,
     Lp.coeFn_add (testCurl χ f) (testCurl χ g)] with x hfg hf hg ha
   simp only [Pi.add_apply] at ha
   rw [hfg, ha, hf, hg]
-  have hadd : (fun y => χ.field y • (↑(f+g) : Space → Space) y) =
-      (fun y => χ.field y • (f : Space → Space) y) +
-        (fun y => χ.field y • (g : Space → Space) y) := by
-    funext y
-    exact smul_add _ _ _
   have hdf : Differentiable ℝ (fun y => χ.field y • (f : Space → Space) y) :=
     (χ.smooth.smul f.smooth).differentiable (by simp)
-  have hdg : Differentiable ℝ (fun y => χ.field y • (g : Space → Space) y) :=
-    (χ.smooth.smul g.smooth).differentiable (by simp)
-  rw [hadd]
-  exact congrFun (vectorCurl_add _ _ hdf hdg) x
+  rw [(show (fun y => χ.field y • (↑(f+g) : Space → Space) y) =
+      (fun y => χ.field y • (f : Space → Space) y) +
+        (fun y => χ.field y • (g : Space → Space) y) by
+      funext y
+      exact smul_add _ _ _)]
+  exact congrFun (vectorCurl_add _ _ hdf ((χ.smooth.smul g.smooth).differentiable (by simp) : Differentiable ℝ (fun y => χ.field y • (g : Space → Space) y))) x
 
-theorem testCurl_smul (χ : Cutoff) (c : ℝ) (f : Test) :
+theorem testCurl_smul χ (c : ℝ) f :
     testCurl χ (c • f) = c • testCurl χ f := by
   apply Lp.ext
   filter_upwards [testCurl_ae χ (c • f), testCurl_ae χ f,
     Lp.coeFn_smul c (testCurl χ f)] with x hcf hf hs
-  simp only [Pi.smul_apply] at hs
+  simp [Pi.smul_apply] at hs
   rw [hcf, hs, hf]
-  have hsmul : (fun y => χ.field y • (↑(c • f) : Space → Space) y) =
-      c • (fun y => χ.field y • (f : Space → Space) y) := by
-    funext y
-    exact smul_comm (χ.field y) c ((f : Space → Space) y)
-  have hdf : Differentiable ℝ (fun y => χ.field y • (f : Space → Space) y) :=
-    (χ.smooth.smul f.smooth).differentiable (by simp)
-  rw [hsmul]
-  exact congrFun (vectorCurl_smul c _ hdf) x
+  rw [(show (fun y => χ.field y • (↑(c • f) : Space → Space) y) =
+      c • (fun y => χ.field y • (f : Space → Space) y) by
+      funext y
+      exact smul_comm (χ.field y) c ((f : Space → Space) y))]
+  exact congrFun (vectorCurl_smul c _ ((χ.smooth.smul f.smooth).differentiable (by simp) : Differentiable ℝ (fun y => χ.field y • (f : Space → Space) y))) x
 
 /-- The actual linear cutoff-curl operation on vector tests. -/
 def testCurlLinear (χ : Cutoff) : Test →ₗ[ℝ] L2 where
@@ -135,15 +129,15 @@ def cutoffBound (χ : Cutoff) : ℝ :=
   3 * cutoffCurlConstant *
     (lpNorm χ.field ∞ volume + lpNorm (gradient χ.field) 3 volume)
 
-theorem cutoffBound_nonneg (χ : Cutoff) : 0 ≤ cutoffBound χ := by
+theorem cutoffBound_nonneg χ : 0 ≤ cutoffBound χ := by
   unfold cutoffBound
   exact mul_nonneg (mul_nonneg (by norm_num) cutoffCurlConstant_pos.le)
     (add_nonneg lpNorm_nonneg lpNorm_nonneg)
 
-theorem testCurl_bound (χ : Cutoff) (f : Test) :
+theorem testCurl_bound χ f :
     ‖testCurlLinear χ f‖ ≤ cutoffBound χ * ‖homogeneousGradient f‖ := by
   change ‖testCurl χ f‖ ≤ _
-  rw [testCurl, Lp.norm_toLp, toReal_eLpNorm (testCurl_memLp χ f).aestronglyMeasurable]
+  simp only [testCurl, Lp.norm_toLp, toReal_eLpNorm (testCurl_memLp χ f).aestronglyMeasurable]
   calc
     _ ≤ cutoffCurlConstant *
         (lpNorm χ.field ∞ volume + lpNorm (gradient χ.field) 3 volume) *
@@ -163,21 +157,21 @@ theorem testCurl_bound (χ : Cutoff) (f : Test) :
 def cutoffCurl (χ : Cutoff) : homogeneousSpace →L[ℝ] L2 :=
   (testCurlLinear χ).extendOfNorm homogeneousGradient
 
-theorem cutoffCurl_on_test (χ : Cutoff) (f : Test) :
+theorem cutoffCurl_on_test χ f :
     cutoffCurl χ (homogeneousGradient f) = testCurl χ f :=
   LinearMap.extendOfNorm_eq homogeneousGradient_dense ⟨cutoffBound χ, testCurl_bound χ⟩ f
 
-theorem cutoffCurl_norm_le (χ : Cutoff) : ‖cutoffCurl χ‖ ≤ cutoffBound χ :=
+theorem cutoffCurl_norm_le χ : ‖cutoffCurl χ‖ ≤ cutoffBound χ :=
   LinearMap.opNorm_extendOfNorm_le homogeneousGradient_dense (cutoffBound_nonneg χ) (testCurl_bound χ)
 
 /-- The Riesz/weak-Newtonian representation of the cutoff curl functional. -/
 def weakPotential (χ : Cutoff) : L2 →L[ℝ] homogeneousSpace := (cutoffCurl χ).adjoint
 
 /-- The represented functional agrees exactly with the source's distributional pairing. -/
-theorem weakPotential_pairing (χ : Cutoff) (z : L2) (f : Test) :
+theorem weakPotential_pairing χ z f :
     ⟪weakPotential χ z, homogeneousGradient f⟫_ℝ =
       ∫ x, ⟪z x, vectorCurl (fun y => χ.field y • (f : Space → Space) y) x⟫_ℝ := by
-  rw [weakPotential, ContinuousLinearMap.adjoint_inner_left, cutoffCurl_on_test, MeasureTheory.L2.inner_def]
+  simp only [weakPotential, ContinuousLinearMap.adjoint_inner_left, cutoffCurl_on_test, L2.inner_def]
   apply integral_congr_ae
   filter_upwards [testCurl_ae χ f] with x hx
   rw [hx]
@@ -185,36 +179,31 @@ theorem weakPotential_pairing (χ : Cutoff) (z : L2) (f : Test) :
 /-- The actual bounded positive mean boundary operator `Tχ Tχ*`. -/
 def boundaryOperator (χ : Cutoff) : L2 →L[ℝ] L2 := (cutoffCurl χ).comp (weakPotential χ)
 
-theorem boundaryOperator_pairing (χ : Cutoff) (z w : L2) :
+theorem boundaryOperator_pairing χ z w :
     ⟪boundaryOperator χ z, w⟫_ℝ = ⟪weakPotential χ z, weakPotential χ w⟫_ℝ := by
   change ⟪cutoffCurl χ (weakPotential χ z), w⟫_ℝ = _
-  exact (ContinuousLinearMap.adjoint_inner_right (cutoffCurl χ) (weakPotential χ z) w).symm
+  apply (ContinuousLinearMap.adjoint_inner_right (cutoffCurl χ) (weakPotential χ z) w).symm
 
-theorem boundaryOperator_positive (χ : Cutoff) (z : L2) :
+theorem boundaryOperator_positive χ z :
     0 ≤ ⟪boundaryOperator χ z, z⟫_ℝ := by
   rw [boundaryOperator_pairing]
-  exact real_inner_self_nonneg
+  apply real_inner_self_nonneg
 
-theorem boundaryOperator_energy (χ : Cutoff) (z : L2) :
+theorem boundaryOperator_energy χ z :
     ⟪boundaryOperator χ z, z⟫_ℝ = ‖weakPotential χ z‖ ^ 2 := by
-  rw [boundaryOperator_pairing, real_inner_self_eq_norm_sq]
-
-/-- The actual test-level cutoff curl is solenoidal. -/
-theorem testCurl_solenoidal (χ : Cutoff) (f : Test) :
-    testCurl χ f ∈ solenoidalSpace := by
-  have hs : ContDiff ℝ ∞ (fun x => χ.field x • (f : Space → Space) x) := χ.smooth.smul f.smooth
-  exact curl_mem_solenoidal _ ((contDiff_piLp 2).mp hs) (testCurl_memLp χ f)
+  simp only [boundaryOperator_pairing, real_inner_self_eq_norm_sq]
 
 /-- Closedness of the ordinary solenoidal space preserves the curl constraint under completion. -/
-theorem cutoffCurl_solenoidal (χ : Cutoff) (u : homogeneousSpace) :
+theorem cutoffCurl_solenoidal χ u :
     cutoffCurl χ u ∈ solenoidalSpace := by
   refine homogeneousGradient_dense.induction_on u ?_ ?_
-  · exact EulerMeanSolenoidal.gradientSpace.isClosed_orthogonal.preimage (cutoffCurl χ).continuous
+  · apply gradientSpace.isClosed_orthogonal.preimage (cutoffCurl χ).continuous
   · intro f
     rw [cutoffCurl_on_test]
-    exact testCurl_solenoidal χ f
+    exact (fun χ f ↦ show testCurl χ f ∈ solenoidalSpace by
+        apply curl_mem_solenoidal _ ((contDiff_piLp 2).1 (χ.smooth.smul f.smooth : ContDiff ℝ ∞ (fun x => χ.field x • (f : Space → Space) x))) (testCurl_memLp χ f)) χ f
 
-theorem boundaryOperator_solenoidal (χ : Cutoff) (z : L2) :
+theorem boundaryOperator_solenoidal χ z :
     boundaryOperator χ z ∈ solenoidalSpace :=
   cutoffCurl_solenoidal χ (weakPotential χ z)
 
@@ -222,53 +211,47 @@ theorem boundaryOperator_solenoidal (χ : Cutoff) (z : L2) :
 def supportedSpace (χ : Cutoff) : Submodule ℝ L2 :=
   (LpToLpRestrictCLM Space Space ℝ volume 2 (tsupport χ.field)ᶜ).ker
 
-theorem supportedSpace_closed (χ : Cutoff) : IsClosed (supportedSpace χ : Set L2) :=
+theorem supportedSpace_closed χ : IsClosed (supportedSpace χ : Set L2) :=
   (LpToLpRestrictCLM Space Space ℝ volume 2 (tsupport χ.field)ᶜ).isClosed_ker
 
-theorem mem_supportedSpace_iff (χ : Cutoff) (z : L2) :
+theorem mem_supportedSpace_iff χ z :
     z ∈ supportedSpace χ ↔
       (z : Space → Space) =ᵐ[volume.restrict (tsupport χ.field)ᶜ] 0 := by
   change LpToLpRestrictCLM Space Space ℝ volume 2 (tsupport χ.field)ᶜ z = 0 ↔ _
-  constructor
-  · intro h
-    have ha := LpToLpRestrictCLM_coeFn (μ := (volume : Measure Space)) (p := 2)
-      ℝ (tsupport χ.field)ᶜ z
+  constructor <;> intro h
+  · have ha := LpToLpRestrictCLM_coeFn (μ := (volume : Measure Space)) (p := 2)
+          ℝ (tsupport χ.field)ᶜ z
     rw [h] at ha
     exact ha.symm.trans (Lp.coeFn_zero Space 2 _)
-  · intro h
-    apply Lp.ext
+  · apply Lp.ext
     exact (LpToLpRestrictCLM_coeFn ℝ (tsupport χ.field)ᶜ z).trans
       (h.trans (Lp.coeFn_zero Space 2 _).symm)
 
-/-- Multiplication by the cutoff and then curl has no support outside the cutoff support. -/
-theorem testCurl_supported (χ : Cutoff) (f : Test) : testCurl χ f ∈ supportedSpace χ := by
-  rw [mem_supportedSpace_iff]
-  have hs : tsupport (vectorCurl (fun x => χ.field x • (f : Space → Space) x)) ⊆
-      tsupport χ.field := by
-    apply tsupport_curl_subset _ _ (isClosed_tsupport χ.field)
-    intro i
-    exact tsupport_mul_subset_left
-  filter_upwards [ae_restrict_of_ae (testCurl_ae χ f),
-    ae_restrict_mem (isClosed_tsupport χ.field).measurableSet.compl] with x hx hm
-  rw [hx]
-  exact image_eq_zero_of_notMem_tsupport (fun h => hm (hs h))
-
 /-- Actual support is retained under homogeneous completion because L² restriction is continuous. -/
-theorem cutoffCurl_supported (χ : Cutoff) (u : homogeneousSpace) :
+theorem cutoffCurl_supported χ u :
     cutoffCurl χ u ∈ supportedSpace χ := by
   refine homogeneousGradient_dense.induction_on u ?_ ?_
   · exact (supportedSpace_closed χ).preimage (cutoffCurl χ).continuous
   · intro f
     rw [cutoffCurl_on_test]
-    exact testCurl_supported χ f
+    exact (fun χ f ↦ show testCurl χ f ∈ supportedSpace χ by
+        rw [mem_supportedSpace_iff]
+        filter_upwards [ae_restrict_of_ae (testCurl_ae χ f),
+          ae_restrict_mem (isClosed_tsupport χ.field).measurableSet.compl] with x hx hm
+        rw [hx]
+        exact image_eq_zero_of_notMem_tsupport (fun h => hm ((show tsupport (vectorCurl (fun x => χ.field x • (f : Space → Space) x)) ⊆
+            tsupport χ.field by
+            apply tsupport_curl_subset _ _ (isClosed_tsupport χ.field)
+            intro i
+            exact tsupport_mul_subset_left) h))) χ f
 
-theorem boundaryOperator_supported (χ : Cutoff) (z : L2) :
+theorem boundaryOperator_supported χ z :
     boundaryOperator χ z ∈ supportedSpace χ :=
   cutoffCurl_supported χ (weakPotential χ z)
 
 /-- The constructed mean boundary output vanishes almost everywhere outside the cutoff support. -/
-theorem boundaryOperator_zero_off_support (χ : Cutoff) (z : L2) :
+theorem boundaryOperator_zero_off_support χ z :
     (boundaryOperator χ z : Space → Space) =ᵐ[volume.restrict (tsupport χ.field)ᶜ] 0 :=
-  (mem_supportedSpace_iff χ _).mp (boundaryOperator_supported χ z)
+  (mem_supportedSpace_iff χ _).1 (boundaryOperator_supported χ z)
 
 end EulerMeanBoundary

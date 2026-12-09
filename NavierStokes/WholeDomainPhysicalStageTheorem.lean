@@ -31,6 +31,7 @@ public import Init.Prelude
 public import Init.Tactics
 public import Init.TacticsExtra
 public import Lean.Meta.Tactic.NormCast
+open Real
 
 @[expose] public section
 
@@ -42,41 +43,39 @@ open Set Function Filter ProblemStatement PhysicalWaveSum SharpGluedStageBounds
 open CorrectionInitialization.ActualPrimary ActualCandidateAssembly
 open scoped Topology ContDiff BigOperators
 
-private theorem commonDomain_subset (B N0 : ℕ) :
+private theorem commonDomain_subset B N0 :
     CutStageEstimates.physicalSublevel h (commonQ B N0) ⊆ ActualCandidateConstruction.physicalDomain B N0 :=
   fun _ hw => ⟨hw.1,hw.2.trans (commonQ_lt_original B N0)⟩
 
-private theorem physicalLoss_mono {k m : ℕ} (hkm : k ≤ m) :
+private theorem physicalLoss_mono {k m} (hkm : k ≤ m) :
     SharpPhysicalCarrier.physicalLoss h k ≤ SharpPhysicalCarrier.physicalLoss h m := by
   have hk : (k : ℝ) ≤ (m : ℝ) := by exact_mod_cast hkm
   unfold SharpPhysicalCarrier.physicalLoss SharpPhysicalCarrier.derivativeCost
   nlinarith [outgoing.data.h_pos]
 
-private theorem finite_log_bounds (B N0 m : ℕ) (F : ℕ → SpaceTime → ℝ) (e : ℝ)
-    (hF : ∀ k ≤ m, ∃ C : ℝ, 0 ≤ C ∧ ∃ P : ℕ,
+private theorem finite_log_bounds B N0 m (F : ℕ → SpaceTime → ℝ) (e : ℝ)
+    (hF : ∀ k ≤ m, ∃ C, 0 ≤ C ∧ ∃ P,
       ∀ w ∈ CutStageEstimates.physicalSublevel h (commonQ B N0),
-      F k w ≤ C * physicalQ h w ^ e * (1+|Real.log (physicalQ h w)|)^P) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∃ P : ℕ, ∀ k ≤ m,
+      F k w ≤ C * physicalQ h w ^ e * (1+|log (physicalQ h w)|)^P) :
+    ∃ C, 0 ≤ C ∧ ∃ P, ∀ k ≤ m,
       ∀ w ∈ CutStageEstimates.physicalSublevel h (commonQ B N0),
-      F k w ≤ C * physicalQ h w ^ e * (1+|Real.log (physicalQ h w)|)^P := by
+      F k w ≤ C * physicalQ h w ^ e * (1+|log (physicalQ h w)|)^P := by
   choose C hC P hb using fun k : Fin (m+1) => hF k.val (by omega)
   refine ⟨∑ k, C k,Finset.sum_nonneg (fun k _ => hC k),∑ k, P k,?_⟩
   intro k hk w hw
   let i : Fin (m+1) := ⟨k,by omega⟩
   have hq := (physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1).le
-  have hL : 1 ≤ 1+|Real.log (physicalQ h w)| := by linarith [abs_nonneg (Real.log (physicalQ h w))]
-  have hP : P i ≤ ∑ t, P t := Finset.single_le_sum (fun t _ => Nat.zero_le (P t)) (Finset.mem_univ i)
-  have hCi : C i ≤ ∑ t, C t := Finset.single_le_sum (fun t _ => hC t) (Finset.mem_univ i)
+  have hL : 1 ≤ 1+|log (physicalQ h w)| := by linarith [abs_nonneg (log (physicalQ h w))]
   exact (hb i w hw).trans ((mul_le_mul_of_nonneg_left
-    (pow_le_pow_right₀ hL hP) (mul_nonneg (hC i) (Real.rpow_nonneg hq _))).trans
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCi (Real.rpow_nonneg hq _))
+    (pow_le_pow_right₀ hL (Finset.single_le_sum (fun t _ => Nat.zero_le (P t)) (Finset.mem_univ i) : P i ≤ ∑ t, P t)) (mul_nonneg (hC i) (rpow_nonneg hq _))).trans
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun t _ => hC t) (Finset.mem_univ i) : C i ≤ ∑ t, C t) (rpow_nonneg hq _))
       (pow_nonneg (by linarith) _)))
 
-private theorem finite_power_bounds (B N0 m : ℕ) (F : ℕ → SpaceTime → ℝ) (e : ℝ)
-    (hF : ∀ k ≤ m, ∃ C : ℝ, 0 ≤ C ∧
+private theorem finite_power_bounds B N0 m (F : ℕ → SpaceTime → ℝ) (e : ℝ)
+    (hF : ∀ k ≤ m, ∃ C, 0 ≤ C ∧
       ∀ w ∈ CutStageEstimates.physicalSublevel h (commonQ B N0),
       F k w ≤ C * physicalQ h w ^ e) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ k ≤ m,
+    ∃ C, 0 ≤ C ∧ ∀ k ≤ m,
       ∀ w ∈ CutStageEstimates.physicalSublevel h (commonQ B N0),
       F k w ≤ C * physicalQ h w ^ e := by
   choose C hC hb using fun k : Fin (m+1) => hF k.val (by omega)
@@ -85,6 +84,6 @@ private theorem finite_power_bounds (B N0 m : ℕ) (F : ℕ → SpaceTime → �
   let i : Fin (m+1) := ⟨k,by omega⟩
   exact (hb i w hw).trans (mul_le_mul_of_nonneg_right
     (Finset.single_le_sum (fun t _ => hC t) (Finset.mem_univ i))
-    (Real.rpow_nonneg (physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1).le _))
+    (rpow_nonneg (physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1).le _))
 
 end NavierStokes.WholeDomainStageBounds

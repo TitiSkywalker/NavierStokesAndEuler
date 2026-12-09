@@ -36,7 +36,7 @@ variable (G : Parent)
   (m : Space) (hm : ‖m‖=1) (R : U ≃ₗᵢ[ℝ] referencePlane m)
   (S : Set Space) (hS : IsCompact S)
 
-theorem forward_primary_center_term (η : U) (δ : ℝ) (hδ : 0 < δ) (α k : ℝ)
+theorem forward_primary_center_term η δ (hδ : 0 < δ) α k
     (t : Icc (0 : ℝ) G.T) (Y : Space → Space) (hY : Y 0=0) :
     (α*deriv (profile δ) (k*⟪m,Y 0⟫_ℝ)) •
       rankOne ℝ (EulerPacketForwardFactorization.canonicalVelocity
@@ -44,16 +44,16 @@ theorem forward_primary_center_term (η : U) (δ : ℝ) (hδ : 0 < δ) (α k : �
         ((G.transverseData m hm R S hS).normal.field t (Y 0)) =
       (α/δ) • rankOne ℝ (G.sourceVelocity m hm R S hS η t) (G.sourceNormal m t) := by
   rw [hY]
-  simp only [inner_zero_right,mul_zero,profile_deriv_zero δ hδ,
+  simp [inner_zero_right,mul_zero,profile_deriv_zero δ hδ,
     EulerPacketForwardFactorization.canonicalVelocity,innerCutoff_zero,one_smul]
   rw [G.source_normal_eq m hm R S hS]
   rfl
 
 theorem joined_primary_center_term
-    (s : ℝ) (hs : 0 < s) (hsT : s < G.T)
+    s hs (hsT : s < G.T)
     (B : HistoryData ((G.transverseData m hm R S hS).initial s hs hsT.le))
-    (ξ : U) (hcut : tsupport innerCutoff ⊆ S)
-    (δ : ℝ) (hδ : 0 < δ) (α k : ℝ)
+    ξ (hcut : tsupport innerCutoff ⊆ S)
+    δ (hδ : 0 < δ) α k
     (t : Icc (0 : ℝ) G.T) (Y : Space → Space) (hY : Y 0=0) :
     (α*deriv (profile δ) (k*⟪m,Y 0⟫_ℝ)) •
       rankOne ℝ (EulerPacketPrimaryFactorization.canonicalVelocity s hs hsT B ξ hcut t (Y 0))
@@ -62,7 +62,7 @@ theorem joined_primary_center_term
         (G.sourceVelocity m hm R S hS (B.coefficients.labelCoordinate 0 ξ ⟨0,le_rfl,hs.le⟩) t)
         (G.sourceNormal m t) := by
   rw [hY]
-  simp only [inner_zero_right,mul_zero,profile_deriv_zero δ hδ,div_eq_mul_inv]
+  simp [inner_zero_right,mul_zero,profile_deriv_zero δ hδ,div_eq_mul_inv]
   erw [EulerPacketPrimaryFactorization.canonicalVelocity_eq_cutoff_uncut,
     innerCutoff_zero,one_smul,G.source_normal_eq m hm R S hS,
     G.joined_sourceVelocity m hm R S hS]
@@ -97,7 +97,7 @@ def forwardGeometryFrame (η : U) (hη : η ≠ 0)
     m hm R S hS mNew hmNew RNew SNew hSNew τ hτ η hη (α/δ) CM CH K error
     hCM hK he hMK hHK hM hH
   intro t ht
-  have htG : t ∈ Icc (0 : ℝ) G.T := ⟨hτ.trans ht.1,by simpa only [hTime] using ht.2⟩
+  have htG : t ∈ Icc (0 : ℝ) G.T := ⟨hτ.trans ht.1,by simpa [hTime] using ht.2⟩
   have h := hsource20 ⟨t,htG⟩ ht.1
   rw [G.forward_primary_center_term m hm R S hS η δ hδ α k ⟨t,htG⟩ (Y ⟨t,htG⟩) (hY _)] at h
   exact h
@@ -117,7 +117,7 @@ def joinedGeometryFrame
     (G.joined_initialCoordinate_ne_zero m hm R S hS s hs hsT B ξ hξ) (α/δ) CM CH K error
     hCM hK he hMK hHK hM hH
   intro t ht
-  have htG : t ∈ Icc (0 : ℝ) G.T := ⟨hτ.trans ht.1,by simpa only [hTime] using ht.2⟩
+  have htG : t ∈ Icc (0 : ℝ) G.T := ⟨hτ.trans ht.1,by simpa [hTime] using ht.2⟩
   have h := hsource20 ⟨t,htG⟩ ht.1
   rw [G.joined_primary_center_term m hm R S hS s hs hsT B ξ hcut δ hδ α k
     ⟨t,htG⟩ (Y ⟨t,htG⟩) (hY _)] at h

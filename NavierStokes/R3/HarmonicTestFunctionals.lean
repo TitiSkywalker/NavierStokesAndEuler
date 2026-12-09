@@ -21,6 +21,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.TacticsExtra
+open Real
 
 @[expose] public section
 
@@ -47,9 +48,9 @@ abbrev FrequencyL2 := Lp ℂ 2 (volume : Measure Space)
 /-- The `H³` bound supplies a Hilbert-space representative after a polynomial
 Fourier embedding. No Fourier transform of arbitrary `L²` functions is needed. -/
 theorem exists_inner_representation_of_fourierHNormSq_bound
-    (F : ComplexTest →ₗ[ℂ] ℂ) {C : ℝ} (hC : 0 ≤ C)
-    (hbound : ∀ ψ : ComplexTest, ‖F ψ‖ ≤ C * Real.sqrt (fourierHNormSq 3 ψ)) :
-    ∃ q : FrequencyL2, ∀ ψ : ComplexTest,
+    (F : ComplexTest →ₗ[ℂ] ℂ) {C} (hC : 0 ≤ C)
+    (hbound : ∀ ψ, ‖F ψ‖ ≤ C * sqrt (fourierHNormSq 3 ψ)) :
+    ∃ q, ∀ ψ,
       F ψ = @inner ℂ FrequencyL2 _ q (FourierSobolevWeights.B ψ) := by
   apply HilbertFunctionalExtension.exists_inner_representation
     FourierSobolevWeights.B FourierSobolevWeights.B_injective F
@@ -60,72 +61,58 @@ theorem exists_inner_representation_of_fourierHNormSq_bound
 /-- In particular, a functional with the stated Fourier bound is continuous
 for the Schwartz topology. -/
 theorem continuous_of_fourierHNormSq_bound
-    (F : ComplexTest →ₗ[ℂ] ℂ) {C : ℝ} (hC : 0 ≤ C)
-    (hbound : ∀ ψ : ComplexTest, ‖F ψ‖ ≤ C * Real.sqrt (fourierHNormSq 3 ψ)) :
+    (F : ComplexTest →ₗ[ℂ] ℂ) {C} (hC : 0 ≤ C)
+    (hbound : ∀ ψ, ‖F ψ‖ ≤ C * sqrt (fourierHNormSq 3 ψ)) :
     Continuous F := by
   obtain ⟨q, hq⟩ := exists_inner_representation_of_fourierHNormSq_bound F hC hbound
-  have hc : Continuous (fun ψ : ComplexTest =>
-      @inner ℂ FrequencyL2 _ q (FourierSobolevWeights.B ψ)) :=
-    continuous_const.inner FourierSobolevWeights.continuous_B
-  exact hc.congr fun ψ => (hq ψ).symm
-
-/-- A weighted `L²` representative that annihilates ordinary Laplacians is zero. -/
-theorem representative_eq_zero_of_harmonic
-    (q : FrequencyL2)
-    (hq : ∀ ψ : ComplexTest,
-      @inner ℂ FrequencyL2 _ q (FourierSobolevWeights.B (laplacianCLM ψ)) = 0) :
-    q = 0 := by
-  apply WeakFourierUniqueness.eq_zero_of_integral_weight_normSq_test_eq_zero q
-  intro φ
-  let ψ : ComplexTest := (FourierTransform.fourierCLE ℂ ComplexTest).symm φ
-  have hzero := hq ψ
-  rw [FourierSobolevWeights.inner_B_eq_integral] at hzero
-  let c : ℂ := -(4 * (Real.pi : ℂ) ^ 2)
-  have hc : c ≠ 0 := by
-    dsimp
-    apply neg_ne_zero.mpr
-    apply mul_ne_zero (by norm_num)
-    exact pow_ne_zero 2 (by exact_mod_cast Real.pi_ne_zero)
-  have hi : (fun ξ : Space => star (q ξ) *
-      (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) *
-        FourierTransform.fourierCLE ℂ ComplexTest (laplacianCLM ψ) ξ) =
-      (fun ξ : Space => c • (star (q ξ) *
-        (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) * ((‖ξ‖ ^ 2 : ℝ) : ℂ) * φ ξ)) := by
-    funext ξ
-    rw [fourier_laplacianCLM_apply]
-    simp only [ψ, ContinuousLinearEquiv.apply_symm_apply, smul_eq_mul]
-    ring
-  rw [hi, integral_smul] at hzero
-  change c * (∫ ξ : Space, star (q ξ) *
-    (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) * ((‖ξ‖ ^ 2 : ℝ) : ℂ) * φ ξ) = 0 at hzero
-  exact (mul_eq_zero.mp hzero).resolve_left hc
-
-/-- A harmonic Schwartz functional bounded in Fourier `H⁻³` vanishes. -/
-theorem eq_zero_of_harmonic
-    (F : ComplexTest →ₗ[ℂ] ℂ) {C : ℝ} (hC : 0 ≤ C)
-    (hbound : ∀ ψ : ComplexTest, ‖F ψ‖ ≤ C * Real.sqrt (fourierHNormSq 3 ψ))
-    (hharmonic : ∀ ψ : ComplexTest, F (laplacianCLM ψ) = 0) : F = 0 := by
-  obtain ⟨q, hq⟩ := exists_inner_representation_of_fourierHNormSq_bound F hC hbound
-  have hqzero : q = 0 := representative_eq_zero_of_harmonic q (fun ψ => by
-    rw [← hq]
-    exact hharmonic ψ)
-  ext ψ
-  change F ψ = 0
-  rw [hq, hqzero]
-  simp
+  exact (continuous_const.inner FourierSobolevWeights.continuous_B : Continuous (fun ψ =>
+      @inner ℂ FrequencyL2 _ q (FourierSobolevWeights.B ψ))).congr fun ψ => (hq ψ).symm
 
 /-- The pressure-recovery form: harmonicity need only be known against compactly
 supported tests. The Fourier bound supplies the continuity needed to pass to
 all Schwartz tests. No pressure pairing outside compact support is assumed. -/
 theorem eq_zero_of_compact_harmonic
-    (F : ComplexTest →ₗ[ℂ] ℂ) {C : ℝ} (hC : 0 ≤ C)
-    (hbound : ∀ ψ : ComplexTest, ‖F ψ‖ ≤ C * Real.sqrt (fourierHNormSq 3 ψ))
+    (F : ComplexTest →ₗ[ℂ] ℂ) {C} (hC : 0 ≤ C)
+    (hbound : ∀ ψ, ‖F ψ‖ ≤ C * sqrt (fourierHNormSq 3 ψ))
     (hharmonic : ∀ ψ : ComplexTest, HasCompactSupport (ψ : Space → ℂ) →
       F (laplacianCLM ψ) = 0) : F = 0 := by
-  apply eq_zero_of_harmonic F hC hbound
+  apply (fun (F : ComplexTest →ₗ[ℂ] ℂ) {C : ℝ} (hC : 0 ≤ C)
+      (hbound : ∀ ψ : ComplexTest, ‖F ψ‖ ≤ C * sqrt (fourierHNormSq 3 ψ))
+      (hharmonic : ∀ ψ : ComplexTest, F (laplacianCLM ψ) = 0) ↦ show F = 0 by
+      obtain ⟨q, hq⟩ := exists_inner_representation_of_fourierHNormSq_bound F hC hbound
+      ext ψ
+      change F ψ = 0
+      rw [hq, ((fun q
+            (hq : ∀ ψ : ComplexTest,
+              @inner ℂ FrequencyL2 _ q (FourierSobolevWeights.B (laplacianCLM ψ)) = 0) ↦ show q = 0 by
+            apply WeakFourierUniqueness.eq_zero_of_integral_weight_normSq_test_eq_zero q
+            intro φ
+            let ψ : ComplexTest := (FourierTransform.fourierCLE ℂ ComplexTest).symm φ
+            have hA := hq ψ
+            rw [FourierSobolevWeights.inner_B_eq_integral] at hA
+            let c : ℂ := -(4 * (Real.pi : ℂ) ^ 2)
+            rw [(show (fun ξ => star (q ξ) *
+                (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) *
+                  FourierTransform.fourierCLE ℂ ComplexTest (laplacianCLM ψ) ξ) =
+                (fun ξ => c • (star (q ξ) *
+                  (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) * ((‖ξ‖ ^ 2 : ℝ) : ℂ) * φ ξ)) by
+                funext ξ
+                rw [fourier_laplacianCLM_apply]
+                simp [ψ, ContinuousLinearEquiv.apply_symm_apply, smul_eq_mul]
+                ring), integral_smul] at hA
+            change c * (∫ ξ, star (q ξ) *
+              (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) * ((‖ξ‖ ^ 2 : ℝ) : ℂ) * φ ξ) = 0 at hA
+            exact (mul_eq_zero.1 hA).resolve_left (show c ≠ 0 by
+                dsimp
+                apply neg_ne_zero.2
+                apply mul_ne_zero (by norm_num)
+                exact pow_ne_zero 2 (by exact_mod_cast pi_ne_zero))) q (fun ψ => by
+          rw [← hq]
+          exact hharmonic ψ) : q = 0)]
+      simp) F hC hbound
   intro ψ
   exact SchwartzCompactApproximation.continuous_zero_of_compactSupport
-    (fun φ : ComplexTest => F (laplacianCLM φ))
+    (fun φ => F (laplacianCLM φ))
     ((continuous_of_fourierHNormSq_bound F hC hbound).comp laplacianCLM.continuous)
     hharmonic ψ
 

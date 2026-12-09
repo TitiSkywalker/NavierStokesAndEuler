@@ -45,26 +45,26 @@ def correctionDataOfFields (κ : ℝ) (hκ : |κ| ≤ 1)
     {z r : VectorField} (Z : Field P D.T z) (G : Field P D.T r) : Data P D.T :=
   correctionData D P κ hκ Z.toFieldTower G.toFieldTower
 
-@[simp] theorem correctionDataOfFields_approximation (κ : ℝ) (hκ : |κ| ≤ 1)
-    {z r : VectorField} (Z : Field P D.T z) (G : Field P D.T r) :
+@[simp] theorem correctionDataOfFields_approximation κ hκ
+    {z r} (Z : Field P D.T z) (G : Field P D.T r) :
     (correctionDataOfFields D P κ hκ Z G).approximation.field = Z.path := rfl
 
-@[simp] theorem correctionDataOfFields_residual (κ : ℝ) (hκ : |κ| ≤ 1)
-    {z r : VectorField} (Z : Field P D.T z) (G : Field P D.T r) :
+@[simp] theorem correctionDataOfFields_residual κ hκ
+    {z r} (Z : Field P D.T z) (G : Field P D.T r) :
     (correctionDataOfFields D P κ hκ Z G).residual.field = G.path := rfl
 
-@[simp] theorem correctionData_metric (κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+@[simp] theorem correctionData_metric κ hκ
+    Z G t x :
     (((correctionData D P κ hκ Z G).metric).coefficient t).coefficient x =
       (D.FInv.field t x.1).comp (D.FInv.field t x.1).adjoint := rfl
 
-@[simp] theorem correctionData_linear (κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+@[simp] theorem correctionData_linear κ hκ
+    Z G t x :
     (((correctionData D P κ hκ Z G).linear).coefficient t).coefficient x =
       (2 : ℝ) • (D.FInv.field t x.1).comp (D.F₁.field t x.1) := rfl
 
-theorem correctionData_quadratic (κ : ℝ) (hκ : |κ| ≤ 1)
-    (Z G : FieldTower P D.T) (i : Fin 3) (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+theorem correctionData_quadratic κ hκ
+    Z G i t x :
     (((correctionData D P κ hκ Z G).quadratic i).coefficient t).coefficient x =
       κ • (D.FInv.field t x.1).comp
         (fderiv ℝ (D.F.field t : Space → Space →L[ℝ] Space) x.1

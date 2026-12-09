@@ -43,7 +43,7 @@ variable {A : Parent} (S : SmoothState A)
   (nextEll : ℝ) (hnext : 0 < nextEll) (hnext1 : nextEll ≤ 1)
   (labels : LabelData (A.child G k m hgraph nextEll hnext hnext1))
 
-theorem packetChild_increment_fderiv (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem packetChild_increment_fderiv (t : Icc (0 : ℝ) A.T) x :
     fderiv ℝ (S.velocityIncrement
       (S.packetChild m hm J support hSupport B residual V hV symmetry G hG k hk hgraph
         nextEll hnext hnext1 labels) t) x =
@@ -51,29 +51,24 @@ theorem packetChild_increment_fderiv (t : Icc (0 : ℝ) A.T) (x : Space) :
         (A.ell⁻¹ • x) := by
   let F := S.packetChild m hm J support hSupport B residual V hV symmetry G hG k hk hgraph
     nextEll hnext hnext1 labels
-  have hnew : DifferentiableAt ℝ (fun y => F.evolution.velocity (t,y)) x :=
-    (F.evolution.velocity_smooth t).differentiable (by simp) x
-  have hold : DifferentiableAt ℝ (fun y => S.evolution.velocity (t,y)) x :=
+  have hA : DifferentiableAt ℝ (fun y => S.evolution.velocity (t,y)) x :=
     (S.evolution.velocity_smooth t).differentiable (by simp) x
   change fderiv ℝ (fun y => F.evolution.velocity (t,y)-S.evolution.velocity (t,y)) x = _
-  rw [fderiv_fun_sub hnew hold]
+  rw [fderiv_fun_sub ((F.evolution.velocity_smooth t).differentiable (by simp) x : DifferentiableAt ℝ (fun y => F.evolution.velocity (t,y)) x) hA]
   have he : fderiv ℝ (fun y => F.evolution.velocity (t,y)) x=
       fderiv ℝ (fun y => S.evolution.velocity (t,y)) x+
         fderiv ℝ (A.normalizedPacketVelocity m hm J support hSupport B residual k S.evolution.inverse t)
           (A.ell⁻¹ • x) :=
     A.exactPacketVelocity_fderiv m hm J support hSupport B residual k S.evolution.inverse
-      S.evolution.velocity t x hold
+      S.evolution.velocity t x hA
   rw [he,add_sub_cancel_left]
 
-theorem packetChild_center_error (C : Icc (0 : ℝ) A.T → Space →L[ℝ] Space) (error : ℝ)
+theorem packetChild_center_error (C : Icc (0 : ℝ) A.T → Space →L[ℝ] Space) error
     (herr : ∀ t, ‖fderiv ℝ
       (A.normalizedPacketVelocity m hm J support hSupport B residual k S.evolution.inverse t) 0-C t‖ ≤ error)
     (t : Icc (0 : ℝ) A.T) :
     ‖fderiv ℝ (S.velocityIncrement
       (S.packetChild m hm J support hSupport B residual V hV symmetry G hG k hk hgraph
-        nextEll hnext hnext1 labels) t) 0-C t‖ ≤ error := by
-  rw [S.packetChild_increment_fderiv m hm J support hSupport B residual V hV symmetry G hG k hk hgraph
-    nextEll hnext hnext1 labels t 0,smul_zero]
-  exact herr t
+        nextEll hnext hnext1 labels) t) 0-C t‖ ≤ error := by grind [smul_zero, S.packetChild_increment_fderiv]
 
 end EulerParentPacketFrames.SmoothState

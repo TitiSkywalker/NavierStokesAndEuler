@@ -22,6 +22,7 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
 public import Euler.TimeLpMap
+open Filter
 
 @[expose] public section
 
@@ -37,31 +38,22 @@ open scoped Topology
 
 variable (period : ℝ) [Fact (0 < period)]
 
-/-- The complete actual Bochner Sobolev space realizes every strong Cauchy sequence. -/
-theorem exists_sobolev_time_limit (q : ℕ) (T : ℝ)
-    (u : ℕ → TimeLp T (SobolevSpace period (2+q))) (hu : CauchySeq u) :
-    ∃ U : TimeLp T (SobolevSpace period (2+q)), Filter.Tendsto u Filter.atTop (𝓝 U) :=
-  cauchySeq_tendsto_of_complete hu
-
 /-- Completion supplies the genuine higher-order limit of the actual viscous approximations. -/
-theorem exists_maximal_mild_limit {q : ℕ} (ν : ℝ) (hν : 0 < ν) (T : ℝ) (hT : 0 ≤ T)
-    (u₀ : SobolevSpace period (q+1)) (f : C(Icc (0 : ℝ) T, SobolevSpace period q))
-    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1)))
-    (hsol : ∀ t : Icc (0 : ℝ) T,
+theorem exists_maximal_mild_limit {q} ν hν T hT
+    u₀ (f : C(Icc (0 : ℝ) T, SobolevSpace period q))
+    u
+    (hsol : ∀ t,
       u t = heatOperator period (q+1) (2*ν*t.val).toNNReal u₀ +
         ∫ r in (0 : ℝ)..t.val, heatKernel period q ν hν r (extendPath T hT f (t.val-r))) :
-    ∃ U : TimeLp T (SobolevSpace period (2+q)),
-      Filter.Tendsto (fun n => pathLp T hT (maximalApproximation period q T n u)) Filter.atTop (𝓝 U) := by
-  have hc : CauchySeq (fun n => pathLp T hT (maximalApproximation period q T n u)) :=
-    maximalApproximation_cauchy period ν hν T hT u₀ f u hsol
-  exact exists_sobolev_time_limit period q T (fun n => pathLp T hT (maximalApproximation period q T n u)) hc
+    ∃ U,
+      Tendsto (fun n => pathLp T hT (maximalApproximation period q T n u)) atTop (𝓝 U) := (fun u hu ↦ (cauchySeq_tendsto_of_complete hu : ∃ U, Tendsto u atTop (𝓝 U))) (fun n => pathLp T hT (maximalApproximation period q T n u)) (maximalApproximation_cauchy period ν hν T hT u₀ f u hsol : CauchySeq (fun n => pathLp T hT (maximalApproximation period q T n u)))
 
 /-- The actual higher-order limit restricts to the original viscous solution almost everywhere. -/
-theorem maximal_limit_restriction {q : ℕ} (T : ℝ) (hT : 0 ≤ T)
-    (u : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (U : TimeLp T (SobolevSpace period (2+q)))
-    (hU : Filter.Tendsto (fun n => pathLp T hT (maximalApproximation period q T n u)) Filter.atTop (𝓝 U)) :
+theorem maximal_limit_restriction {q} T hT
+    u U
+    (hU : Tendsto (fun n => pathLp T hT (maximalApproximation period q T n u)) atTop (𝓝 U)) :
     ((fun t => restrictOperator period (by omega : q+1 ≤ 2+q) (U t)) =ᵐ[timeMeasure T] extendPath T hT u) :=
   limit_restriction_ae T hT (restrictOperator period (by omega : q+1 ≤ 2+q))
-    (fun n => maximalApproximation period q T n u) u U hU (maximalApproximation_low_tendsto period q T u)
+    (maximalApproximation period q T · u) u U hU (maximalApproximation_low_tendsto period q T u)
 
 end EulerSobolevMaximalRegularity

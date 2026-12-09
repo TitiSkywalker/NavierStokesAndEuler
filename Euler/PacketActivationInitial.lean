@@ -35,11 +35,11 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (B : HistoryData (D.initial τ hτ hτT.le))
 
 theorem exists_activated_primary
-    (m v : ℝ → Space) (hm : m τ ≠ 0) (hv : v τ ≠ 0) (hmv : ⟪m τ,v τ⟫_ℝ=0)
+    m v (hm : m τ ≠ 0) (hv : v τ ≠ 0) (hmv : ⟪m τ,v τ⟫_ℝ=0)
     (hchoice : D.m₀=activationDirection (D.deformationEquiv ⟨τ,hτ.le,hτT.le⟩ 0)
       (cross (unit (m τ)) (unit (v τ))))
     (hHs : ∀ t, (B.H.field t 0).IsSymmetric)
-    (h CM CH ζ a ε : ℝ) (hh : 0 < h) (hLayer : 1 ≤ h*τ)
+    h CM CH ζ a ε (hh : 0 < h) (hLayer : 1 ≤ h*τ)
     (hCM : 0 ≤ CM) (hCH : 0 ≤ CH) (hζ : 0 ≤ ζ) (hε : 0 < ε)
     (hM : ∀ t : Icc (0 : ℝ) τ, ‖(D.initial τ hτ hτT.le).M.field t 0‖ ≤ CM*h)
     (hHnorm : ‖B.coefficients.labelHessian 0‖ ≤ CH*h^2)
@@ -51,40 +51,34 @@ theorem exists_activated_primary
       (cross (unit (m τ)) (unit (v τ)))
     0 < s₀ ∧
       scaledRay m v (fun s => D.normal.field (D.clamp s) 0) s₀ τ a ε 0 = ![0,0,1] ∧
-      ∃ ξ : U, ∃ lam : ℝ, ξ ≠ 0 ∧ 0 ≤ lam ∧
+      ∃ ξ, ∃ lam, ξ ≠ 0 ∧ 0 ≤ lam ∧
         lam ≤ 8*(activationConstant CM CH+1)/ε ∧
         ‖ξ‖ ≤ (8*(activationConstant CM CH+1)*D.inverseBound)/h ∧
-        scaledVelocity m v (fun s => uncutVelocity τ hτ hτT B ξ s 0) τ a ε 0 0 = -lam ∧
-        scaledVelocity m v (fun s => uncutVelocity τ hτ hτT B ξ s 0) τ a ε 0 1 = 1 := by
-  dsimp only
-  have hnormal := actual_normal_of_activation_choice D ⟨τ,hτ.le,hτT.le⟩ 0 _ hchoice
-  have hp : ⟪(D.initial τ hτ hτT.le).normal.field ⟨τ,hτ.le,le_rfl⟩ 0,unit (m τ)⟫_ℝ=0 := by
-    change ⟪D.normal.field ⟨τ,hτ.le,hτT.le⟩ 0,unit (m τ)⟫_ℝ=0
-    rw [hnormal,real_inner_smul_left,real_inner_comm,inner_cross_first,mul_zero]
-  have hq : ⟪(D.initial τ hτ hτT.le).normal.field ⟨τ,hτ.le,le_rfl⟩ 0,unit (v τ)⟫_ℝ=0 := by
-    change ⟪D.normal.field ⟨τ,hτ.le,hτT.le⟩ 0,unit (v τ)⟫_ℝ=0
-    rw [hnormal,real_inner_smul_left,real_inner_comm,inner_cross_second,mul_zero]
-  obtain ⟨ξ,hξ,hqξ,hplo,hphi,hξnorm⟩ := select_physical_history_coordinate B hHs
+        scaledVelocity m v (uncutVelocity τ hτ hτT B ξ · 0) τ a ε 0 0 = -lam ∧
+        scaledVelocity m v (uncutVelocity τ hτ hτT B ξ · 0) τ a ε 0 1 = 1 := by
+  dsimp
+  have hC := actual_normal_of_activation_choice D ⟨τ,hτ.le,hτT.le⟩ 0 _ hchoice
+  obtain ⟨ξ,hξ,hqξ,hE,hD,hξnorm⟩ := select_physical_history_coordinate B hHs
     h CM CH ζ hh hLayer hCM hCH hζ hM hHnorm
     (unit (m τ)) (unit (v τ)) (unit_norm hm) (unit_norm hv) (unit_inner_zero hmv)
-    hp hq hζsmall hB hBpp
+    (show ⟪(D.initial τ hτ hτT.le).normal.field ⟨τ,hτ.le,le_rfl⟩ 0,unit (m τ)⟫_ℝ=0 by
+        change ⟪D.normal.field ⟨τ,hτ.le,hτT.le⟩ 0,unit (m τ)⟫_ℝ=0
+        rw [hC,real_inner_smul_left,real_inner_comm,inner_cross_first,mul_zero]) (show ⟪(D.initial τ hτ hτT.le).normal.field ⟨τ,hτ.le,le_rfl⟩ 0,unit (v τ)⟫_ℝ=0 by
+        change ⟪D.normal.field ⟨τ,hτ.le,hτT.le⟩ 0,unit (v τ)⟫_ℝ=0
+        rw [hC,real_inner_smul_left,real_inner_comm,inner_cross_second,mul_zero]) hζsmall hB hBpp
   have hs := actual_activation_scaled_ray D m v ⟨τ,hτ.le,hτT.le⟩ a ε hm hv hmv hchoice
   refine ⟨hs.1,hs.2,ξ,-⟪B.coefficients.labelVelocity 0 ξ ⟨τ,hτ.le,le_rfl⟩,unit (m τ)⟫_ℝ/ε,
     hξ,?_⟩
   have hw : uncutVelocity τ hτ hτT B ξ τ 0 = B.coefficients.labelVelocity 0 ξ ⟨τ,hτ.le,le_rfl⟩ :=
     uncutVelocity_history τ hτ hτT B ξ ⟨τ,hτ.le,le_rfl⟩ 0
-  have hpw : ⟪unit (m τ),uncutVelocity τ hτ hτT B ξ τ 0⟫_ℝ =
-      ⟪B.coefficients.labelVelocity 0 ξ ⟨τ,hτ.le,le_rfl⟩,unit (m τ)⟫_ℝ := by
-    rw [hw,real_inner_comm]
-  have hqw : ⟪unit (v τ),uncutVelocity τ hτ hτT B ξ τ 0⟫_ℝ=1 := by
-    rw [hw,real_inner_comm]
-    exact hqξ
-  have hplo' : -(8*(activationConstant CM CH+1)) ≤
-      ⟪B.coefficients.labelVelocity 0 ξ ⟨τ,hτ.le,le_rfl⟩,unit (m τ)⟫_ℝ := by
-    convert! hplo using 1
-    ring
-  have hvinit := activation_scaled_velocity (a := a) hε hplo' hphi hpw hqw
-  refine ⟨hvinit.1,hvinit.2.1,?_,hvinit.2.2.1,hvinit.2.2.2⟩
+  have hA := activation_scaled_velocity (a := a) hε (show -(8*(activationConstant CM CH+1)) ≤
+      ⟪B.coefficients.labelVelocity 0 ξ ⟨τ,hτ.le,le_rfl⟩,unit (m τ)⟫_ℝ by
+      convert! hE using 1
+      ring) hD (show ⟪unit (m τ),uncutVelocity τ hτ hτT B ξ τ 0⟫_ℝ =
+      ⟪B.coefficients.labelVelocity 0 ξ ⟨τ,hτ.le,le_rfl⟩,unit (m τ)⟫_ℝ by rw [hw,real_inner_comm]) (show ⟪unit (v τ),uncutVelocity τ hτ hτT B ξ τ 0⟫_ℝ=1 by
+      rw [hw,real_inner_comm]
+      exact hqξ)
+  refine ⟨hA.1,hA.2.1,?_,hA.2.2.1,hA.2.2.2⟩
   apply hξnorm.trans
   apply div_le_div_of_nonneg_right _ hh.le
   exact mul_le_mul_of_nonneg_left (D.initial_inverseBound_le τ hτ hτT.le) (by

@@ -34,15 +34,15 @@ def toFieldTower (G : Field P T raw) : EulerAllOrderCorrectionData.FieldTower P 
 
 @[simp] theorem toFieldTower_field (G : Field P T raw) : G.toFieldTower.field = G.path := rfl
 
-@[simp] theorem toFieldTower_realization (G : Field P T raw) (q : ℕ) :
+@[simp] theorem toFieldTower_realization (G : Field P T raw) q :
     G.toFieldTower.realization q = sobolevPath P q G.path G.orbit := rfl
 
-@[simp] theorem toFieldTower_value (G : Field P T raw) (q : ℕ) (t : Icc (0 : ℝ) T) :
+@[simp] theorem toFieldTower_value (G : Field P T raw) q t :
     value P (G.toFieldTower.realization q t) = G.path t := G.toFieldTower.value_eq q t
 
 /-- The common value has the very same pointwise cylinder representative
 as the literal packet field. -/
-theorem toFieldTower_value_ae (G : Field P T raw) (q : ℕ) (t : Icc (0 : ℝ) T) :
+theorem toFieldTower_value_ae (G : Field P T raw) q t :
     (value P (G.toFieldTower.realization q t) : LiftDomain P → Space) =ᵐ[liftMeasure P]
       pointField P G.path G.orbit t := by
   rw [G.toFieldTower_value]
@@ -51,7 +51,7 @@ theorem toFieldTower_value_ae (G : Field P T raw) (q : ℕ) (t : Icc (0 : ℝ) T
 /-- Genuine time derivatives lift simultaneously to all finite Sobolev
 orders, including the one-sided derivatives at the interval endpoints. -/
 theorem toFieldTower_hasDerivWithinAt (G : Field P T raw) (H : Field P T raw_t)
-    (hT : 0 ≤ T) (hd : TimeDerivative hT G H) (q : ℕ) (t : Icc (0 : ℝ) T) :
+    hT (hd : TimeDerivative hT G H) q t :
     HasDerivWithinAt (extendPath T hT (G.toFieldTower.realization q))
       (H.toFieldTower.realization q t) (Icc (0 : ℝ) T) t :=
   sobolevPath_hasDerivWithinAt P T hT G.path H.path G.orbit H.orbit hd q t

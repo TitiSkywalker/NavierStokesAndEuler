@@ -41,16 +41,15 @@ open scoped ContDiff
 
 open Set InnerProductSpace EulerSmoothLimit
 
-theorem pressure_smooth {A : Parent} (E : Evolution A) (t : Icc (0 : ℝ) A.T) :
+theorem pressure_smooth {A} (E : Evolution A) (t : Icc (0 : ℝ) A.T) :
     ContDiff ℝ ∞ (fun x => E.pressure (t,x)) := by
-  apply contDiff_infty_iff_fderiv.mpr
+  apply contDiff_infty_iff_fderiv.2
   refine ⟨fun x => E.pressure_differentiable t x, ?_⟩
-  have he : fderiv ℝ (fun x => E.pressure (t,x))=
-      (toDual ℝ Space).toContinuousLinearMap ∘ E.force t := by
-    funext x
-    change fderiv ℝ (fun y => E.pressure (t,y)) x=(toDual ℝ Space) (E.force t x)
-    rw [← toDual_gradient,E.pressure_gradient]
-  rw [he]
+  rw [(show fderiv ℝ (fun x => E.pressure (t,x))=
+      (toDual ℝ Space).toContinuousLinearMap ∘ E.force t by
+      funext x
+      change fderiv ℝ (fun y => E.pressure (t,y)) x=(toDual ℝ Space) (E.force t x)
+      rw [← toDual_gradient,E.pressure_gradient])]
   exact (toDual ℝ Space).toContinuousLinearMap.contDiff.comp (E.force_smooth t)
 
 end EulerParentPacketFrames.Evolution
@@ -89,12 +88,10 @@ variable {c B : ℝ} (S : Scales c B)
 theorem previousShear_monotone : Monotone (previousShear S.J S.X) := by
   apply monotone_nat_of_le_succ
   intro n
-  have hp := S.previousShear_one n
-  have hs := S.shear_separation n
   change previousShear S.J S.X n ≤ shear S.J S.X n
-  linarith only [hp,hs,sq_nonneg (previousShear S.J S.X n-1)]
+  linarith only [(S.previousShear_one n),(S.shear_separation n),sq_nonneg (previousShear S.J S.X n-1)]
 
-theorem previousShear_double_base {n : ℕ} (hn : n ≠ 0) :
+theorem previousShear_double_base {n} (hn : n ≠ 0) :
     2*S.X^1000 ≤ previousShear S.J S.X n := by
   have hm := S.previousShear_monotone (show 1 ≤ n by omega)
   have hs := S.shear_separation 0
@@ -122,16 +119,14 @@ section General
 variable {c B : ℝ} {S : Scales c B} {n : ℕ} (P : Stage S n)
 
 theorem history_layer (hn : n ≠ 0) : 1 ≤ previousShear S.J S.X n*P.time := by
-  have hi : P.time⁻¹ ≤ previousShear S.J S.X n :=
-    (P.time_reciprocal hn).trans
+  exact (div_le_iff₀ (P.time_pos hn)).1 (by simpa [one_div] using ((P.time_reciprocal hn).trans
       ((EulerPacketSourceParameterScales.base_inverse_time_le S.J S.j_one S.X S.x_one).trans
-        (S.previousShear_double_base hn))
-  exact (div_le_iff₀ (P.time_pos hn)).mp (by simpa only [one_div] using hi)
+        (S.previousShear_double_base hn)) : P.time⁻¹ ≤ previousShear S.J S.X n))
 
 def joinedNormal (hn : n ≠ 0) : Space :=
   P.restrictedFrame.activationNormal (P.time_pos hn) P.time_lt_nextHorizon
 
-theorem joinedNormal_unit (hn : n ≠ 0) : ‖P.joinedNormal hn‖=1 :=
+theorem joinedNormal_unit hn : ‖P.joinedNormal hn‖=1 :=
   P.restrictedFrame.activationNormal_unit (P.time_pos hn) P.time_lt_nextHorizon
 
 def joinedData (hn : n ≠ 0) : Data (referencePlane (P.joinedNormal hn)) :=
@@ -144,26 +139,26 @@ def joinedHistory (hn : n ≠ 0) :
     HistoryData ((P.joinedData hn).initial P.time (P.time_pos hn) P.time_lt_nextHorizon.le) :=
   P.restrictedFrame.activationHistory (P.time_pos hn) P.time_lt_nextHorizon P.restrictedLow
 
-@[simp] theorem joinedFrame_a (hn : n ≠ 0) : (P.joinedFrame hn).a=P.frame.a :=
+@[simp] theorem joinedFrame_a hn : (P.joinedFrame hn).a=P.frame.a :=
   (P.restrictedFrame.activation_parameters (P.time_pos hn) P.time_lt_nextHorizon).1.trans
     P.restrictedFrame_a
-@[simp] theorem joinedFrame_sigma (hn : n ≠ 0) : (P.joinedFrame hn).sigma=P.frame.sigma :=
+@[simp] theorem joinedFrame_sigma hn : (P.joinedFrame hn).sigma=P.frame.sigma :=
   (P.restrictedFrame.activation_parameters (P.time_pos hn) P.time_lt_nextHorizon).2.1.trans
     P.restrictedFrame_sigma
-@[simp] theorem joinedFrame_shear (hn : n ≠ 0) : (P.joinedFrame hn).shear=P.frame.shear :=
+@[simp] theorem joinedFrame_shear hn : (P.joinedFrame hn).shear=P.frame.shear :=
   (P.restrictedFrame.activation_parameters (P.time_pos hn) P.time_lt_nextHorizon).2.2.1.trans
     P.restrictedFrame_shear
-@[simp] theorem joinedFrame_G (hn : n ≠ 0) : (P.joinedFrame hn).G=P.frame.G :=
+@[simp] theorem joinedFrame_G hn : (P.joinedFrame hn).G=P.frame.G :=
   (P.restrictedFrame.activation_parameters (P.time_pos hn) P.time_lt_nextHorizon).2.2.2.2.2.1.trans
     P.restrictedFrame_G
-@[simp] theorem joinedFrame_error (hn : n ≠ 0) : (P.joinedFrame hn).error=P.frame.error :=
+@[simp] theorem joinedFrame_error hn : (P.joinedFrame hn).error=P.frame.error :=
   (P.restrictedFrame.activation_parameters (P.time_pos hn) P.time_lt_nextHorizon).2.2.2.2.2.2.trans
     P.restrictedFrame_error
-@[simp] theorem joinedFrame_horizon (hn : n ≠ 0) :
+@[simp] theorem joinedFrame_horizon hn :
     (P.joinedFrame hn).horizon=P.restrictedFrame.horizon :=
   (P.restrictedFrame.activation_parameters (P.time_pos hn) P.time_lt_nextHorizon).2.2.2.2.1
 
-theorem joined_history_strain (hn : n ≠ 0) :
+theorem joined_history_strain hn :
     ‖EulerTransverseSourceCoefficientPath.pathEvaluation 0
       ((P.joinedData hn).initial P.time (P.time_pos hn) P.time_lt_nextHorizon.le).M.field‖ ≤
       gradientConstant*previousShear S.J S.X n := by
@@ -175,18 +170,16 @@ theorem joined_history_strain (hn : n ≠ 0) :
   exact P.restricted_strain_bound
     (initialInclusion P.restrictedParent.T P.time P.time_lt_nextHorizon.le t) 0
 
-theorem joined_history_hessian (hn : n ≠ 0) :
+theorem joined_history_hessian hn :
     ‖(P.joinedHistory hn).coefficients.labelHessian 0‖ ≤
       hessianConstant*(previousShear S.J S.X n)^2 := by
   apply (ContinuousMap.norm_le _ (mul_nonneg hessian_nonneg (sq_nonneg _))).2
   intro t
   change ‖P.restrictedParent.curvature.field
     (initialInclusion P.restrictedParent.T P.time P.time_lt_nextHorizon.le t) 0‖ ≤ _
-  have hp := P.restricted_curvature_bound
-    (initialInclusion P.restrictedParent.T P.time P.time_lt_nextHorizon.le t) 0
-  have hm := mul_le_mul_of_nonneg_left (S.olderShear_le n)
-    (mul_nonneg hessian_nonneg (zero_le_one.trans (S.previousShear_one n)))
-  exact hp.trans (by linarith only [hm])
+  exact (P.restricted_curvature_bound
+      (initialInclusion P.restrictedParent.T P.time P.time_lt_nextHorizon.le t) 0).trans (by linarith only [(mul_le_mul_of_nonneg_left (S.olderShear_le n)
+      (mul_nonneg hessian_nonneg (zero_le_one.trans (S.previousShear_one n))))])
 
 end General
 

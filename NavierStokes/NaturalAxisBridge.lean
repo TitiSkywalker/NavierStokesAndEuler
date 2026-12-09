@@ -20,6 +20,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Tactic.Ring
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -65,165 +66,135 @@ def radialEvaluation (I : Window) (ε : ℝ) (r : ℕ) (A : AxisSpace I ε) (p :
   p.1 * AxisEvaluation.mixedSeries I ε A 2 0 p +
     (r : ℝ) * AxisEvaluation.mixedSeries I ε A 1 0 p
 
-theorem partialY_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem partialY_profile I {ε} (hε : 0 < ε)
+    A {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     partialY (AxisEvaluation.profile I ε A) p = AxisEvaluation.mixedSeries I ε A 1 0 p := by
-  simpa only [partialY, AxisEvaluation.mixedSeries_zero] using
+  simpa [partialY, AxisEvaluation.mixedSeries_zero] using
     (AxisEvaluation.mixedSeries_hasDerivAt_Y I hε A 0 0 hp.1 hp.2).deriv
 
-theorem partialEta_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem partialEta_profile I {ε} (hε : 0 < ε)
+    A {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     partialEta (AxisEvaluation.profile I ε A) p = AxisEvaluation.mixedSeries I ε A 0 1 p := by
-  simpa only [partialEta, AxisEvaluation.mixedSeries_zero] using
+  simpa [partialEta, AxisEvaluation.mixedSeries_zero] using
     (AxisEvaluation.mixedSeries_hasDerivAt_eta I hε A 0 0 hp.1 hp.2).deriv
 
-theorem radialEvaluation_eq (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem radialEvaluation_eq I {ε} (hε : 0 < ε)
+    r A {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r A p = radialDifferential r (AxisEvaluation.profile I ε A) p := by
   have h2 := AxisEvaluation.iteratedDeriv_Y I hε A 0 0 2 hp.1 hp.2
-  simp only [AxisEvaluation.mixedSeries_zero, Nat.zero_add] at h2
+  simp [AxisEvaluation.mixedSeries_zero, Nat.zero_add] at h2
   rw [radialEvaluation, radialDifferential, partialY_profile I hε A hp, h2]
 
-theorem profile_add (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
+theorem profile_add I {ε} (hε : 0 < ε)
+    A B {p} (hp : |p.1| < 20) :
     AxisEvaluation.profile I ε (A + B) p =
       AxisEvaluation.profile I ε A p + AxisEvaluation.profile I ε B p := by
-  simpa only [AxisEvaluation.mixedSeries_zero] using
+  simpa [AxisEvaluation.mixedSeries_zero] using
     AxisEvaluation.mixedSeries_add I hε A B 0 0 hp
 
-theorem profile_smul (I : Window) (ε c : ℝ) (A : AxisSpace I ε) (p : ℝ × ℝ) :
+theorem profile_smul I ε c A p :
     AxisEvaluation.profile I ε (c • A) p = c * AxisEvaluation.profile I ε A p := by
-  simpa only [AxisEvaluation.mixedSeries_zero] using
+  simpa [AxisEvaluation.mixedSeries_zero] using
     AxisEvaluation.mixedSeries_smul I ε c A 0 0 p
 
-theorem profile_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
+theorem profile_sub I {ε} (hε : 0 < ε)
+    A B {p} (hp : |p.1| < 20) :
     AxisEvaluation.profile I ε (A - B) p =
       AxisEvaluation.profile I ε A p - AxisEvaluation.profile I ε B p := by
-  simpa only [AxisEvaluation.mixedSeries_zero] using
+  simpa [AxisEvaluation.mixedSeries_zero] using
     AxisEvaluation.mixedSeries_sub I hε A B 0 0 hp
 
-theorem radialEvaluation_add (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
+theorem radialEvaluation_add I {ε} (hε : 0 < ε)
+    r A B {p} (hp : |p.1| < 20) :
     radialEvaluation I ε r (A + B) p =
       radialEvaluation I ε r A p + radialEvaluation I ε r B p := by
-  simp only [radialEvaluation, AxisEvaluation.mixedSeries_add I hε A B _ _ hp]
+  simp [radialEvaluation, AxisEvaluation.mixedSeries_add I hε A B _ _ hp]
   ring
 
-theorem radialEvaluation_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
+theorem radialEvaluation_sub I {ε} (hε : 0 < ε)
+    r A B {p} (hp : |p.1| < 20) :
     radialEvaluation I ε r (A - B) p =
       radialEvaluation I ε r A p - radialEvaluation I ε r B p := by
-  simp only [radialEvaluation, AxisEvaluation.mixedSeries_sub I hε A B _ _ hp]
+  simp [radialEvaluation, AxisEvaluation.mixedSeries_sub I hε A B _ _ hp]
   ring
 
-theorem radialEvaluation_smul (I : Window) (ε c : ℝ)
-    (r : ℕ) (A : AxisSpace I ε) (p : ℝ × ℝ) :
-    radialEvaluation I ε r (c • A) p = c * radialEvaluation I ε r A p := by
-  simp only [radialEvaluation, AxisEvaluation.mixedSeries_smul]
-  ring
+theorem radialEvaluation_smul I ε c
+    r A p :
+    radialEvaluation I ε r (c • A) p = c * radialEvaluation I ε r A p := by grind [radialEvaluation, AxisEvaluation.mixedSeries_smul]
 
 /-- Fixed axis data have radial degree zero; parameter dependence remains unrestricted. -/
 def RadiallyConstant (I : Window) (ε : ℝ) (A : AxisSpace I ε) : Prop :=
-  ∀ n : ℕ, n ≠ 0 → ∀ η : ℝ, η ∈ I.interval → coefficient I (weight ε) A n η = 0
+  ∀ n, n ≠ 0 → ∀ η, η ∈ I.interval → coefficient I (weight ε) A n η = 0
 
-theorem profile_radiallyConstant (I : Window) (ε : ℝ) (A : AxisSpace I ε)
-    (hA : RadiallyConstant I ε A) (Y : ℝ) {η : ℝ} (hη : η ∈ I.interval) :
+theorem profile_radiallyConstant I ε A
+    (hA : RadiallyConstant I ε A) Y {η} (hη : η ∈ I.interval) :
     AxisEvaluation.profile I ε A (Y, η) = coefficient I (weight ε) A 0 η := by
   unfold AxisEvaluation.profile
   rw [tsum_eq_single 0]
   · simp
   · intro n hn
-    simp only [hA n hn η hη, mul_zero]
+    simp [hA n hn η hη, mul_zero]
 
-theorem radialEvaluation_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (A : AxisSpace I ε) (hA : RadiallyConstant I ε A)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
-    radialEvaluation I ε r A p = 0 := by
-  rw [radialEvaluation_eq I hε r A hp]
-  have hfun : (fun Y => AxisEvaluation.profile I ε A (Y, p.2)) =
-      fun _ : ℝ => coefficient I (weight ε) A 0 p.2 := by
-    funext Y
-    exact profile_radiallyConstant I ε A hA Y ⟨hp.2.1.le, hp.2.2.le⟩
-  simp only [radialDifferential, partialY, hfun]
-  norm_num [iteratedDeriv_succ, iteratedDeriv_zero]
-
-theorem coefficient_product_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (A B : AxisSpace I ε) (hA : RadiallyConstant I ε A)
-    (n : ℕ) {η : ℝ} (hη : η ∈ I.interval) :
+theorem coefficient_product_constant I {ε} hε
+    A B (hA : RadiallyConstant I ε A)
+    n {η} (hη : η ∈ I.interval) :
     coefficient I (weight ε) (AxisOperators.product I hε A B) n η =
       coefficient I (weight ε) A 0 η * coefficient I (weight ε) B n η := by
-  classical
   rw [AxisOperators.coefficient_product I hε A B n hη]
   apply Finset.sum_eq_single (0, n)
-  · intro ij hij hne
-    have hi : ij.1 ≠ 0 := by
-      intro hi
-      have hs := Finset.mem_antidiagonal.mp hij
-      apply hne
-      apply Prod.ext
-      · exact hi
-      · simpa only [hi, zero_add] using hs
-    simp only [hA ij.1 hi η hη, zero_mul]
+  · aesop
   · simp
 
 /-- A fixed parameter multiplier commutes with the radial differential expression. -/
-theorem radialEvaluation_product_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (A B : AxisSpace I ε) (hA : RadiallyConstant I ε A)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem radialEvaluation_product_constant I {ε} hε
+    r A B (hA : RadiallyConstant I ε A)
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r (AxisOperators.product I hε A B) p =
       AxisEvaluation.profile I ε A p * radialEvaluation I ε r B p := by
   have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
-  have hY : |p.1| < 20 := abs_lt.mpr hp.1
+  have hY : |p.1| < 20 := abs_lt.2 hp.1
   change AxisEvaluationAlgebra.radialValue I ε r (AxisOperators.product I hε A B) p =
     AxisEvaluation.profile I ε A p * AxisEvaluationAlgebra.radialValue I ε r B p
-  rw [AxisEvaluationAlgebra.radialValue_series I hε r _ hY,
-    AxisEvaluationAlgebra.radialValue_series I hε r _ hY,
-    profile_radiallyConstant I ε A hA p.1 hη, ← tsum_mul_left]
+  simp only [AxisEvaluationAlgebra.radialValue_series I hε r _ hY, profile_radiallyConstant I ε A hA p.1 hη, ← tsum_mul_left]
   apply tsum_congr
   intro n
   rw [coefficient_product_constant I hε A B hA (n + 1) hη]
   ring
 
-theorem profile_neg (I : Window) (ε : ℝ) (A : AxisSpace I ε) (p : ℝ × ℝ) :
-    AxisEvaluation.profile I ε (-A) p = -AxisEvaluation.profile I ε A p := by
-  simpa only [neg_one_smul, neg_one_mul] using profile_smul I ε (-1) A p
-
-theorem radialEvaluation_regularInverse (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (hr : 1 ≤ r) (A : AxisSpace I ε)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem radialEvaluation_regularInverse I {ε} hε
+    r hr A
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r (AxisOperators.regularInverse I hε r hr A) p =
-      AxisEvaluation.profile I ε A p :=
-  AxisEvaluationAlgebra.regularInverse_equation I hε r hr A
-    (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
+      AxisEvaluation.profile I ε A p := AxisEvaluationAlgebra.regularInverse_equation I hε r hr A
+    (abs_lt.2 hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
-theorem radialEvaluation_param (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (hr : 1 ≤ r) (A B : AxisSpace I ε)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem radialEvaluation_param I {ε} hε
+    r hr A B
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r (AxisOperators.inverseParamProduct I hε r hr A B) p =
       partialEta (AxisEvaluation.profile I ε A) p * AxisEvaluation.profile I ε B p := by
   rw [partialEta_profile I hε A hp]
   exact AxisEvaluationAlgebra.inverseParamProduct_equation I hε r hr A B
-    (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
+    (abs_lt.2 hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
-theorem radialEvaluation_dot (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (hr : 1 ≤ r) (A B : AxisSpace I ε)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem radialEvaluation_dot I {ε} hε
+    r hr A B
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r (AxisOperators.inverseDotProduct I hε r hr A B) p =
       AxisEvaluation.profile I ε A p * (p.1 * partialY (AxisEvaluation.profile I ε B) p) := by
   rw [partialY_profile I hε B hp]
   exact AxisEvaluationAlgebra.inverseDotProduct_equation I hε r hr A B
-    (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
+    (abs_lt.2 hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
-theorem radialEvaluation_mixed (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (r : ℕ) (hr : 1 ≤ r) (A B : AxisSpace I ε)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem radialEvaluation_mixed I {ε} hε
+    r hr A B
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r (AxisOperators.inverseMixed I hε r hr A B) p =
       partialEta (AxisEvaluation.profile I ε A) p *
         (p.1 * partialY (AxisEvaluation.profile I ε B) p) := by
-  rw [partialEta_profile I hε A hp, partialY_profile I hε B hp]
+  simp only [partialEta_profile I hε A hp, partialY_profile I hε B hp]
   exact AxisEvaluationAlgebra.inverseMixed_equation I hε r hr A B
-    (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
+    (abs_lt.2 hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
 /-- Fixed parameter functions appearing in the scaled natural equations. -/
 structure ParameterData where
@@ -349,111 +320,15 @@ structure IsScaledSolution (I : Window) (d : ParameterData) (t : ℝ) (a : ℝ �
   axial_equation : ∀ p ∈ AxisEvaluation.strip I 20,
     2 * radialDifferential 1 u p = -d.inverseL p.2 * d.zStar p.2 + t * axialRemainder d t u B P p
 
-theorem profile_inputValue (I : Window) (ε : ℝ) (A : AxisSpace I ε)
-    (hA : RadiallyConstant I ε A) {p : ℝ × ℝ} (hη : p.2 ∈ I.interval) :
+theorem profile_inputValue I ε A
+    (hA : RadiallyConstant I ε A) {p} (hη : p.2 ∈ I.interval) :
     AxisEvaluation.profile I ε A p = inputValue I ε A p.2 :=
   profile_radiallyConstant I ε A hA p.1 hη
 
-/-- Differentiating the actual first integrated remainder gives precisely
-the first scaled differential remainder, including the mixed term. -/
-theorem angular_remainder_evaluation (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
-    (hd : CompatibleData I ε χ d) (t : ℝ) (a : AxisSpace I ε)
-    (x : AxisSpace I ε × AxisSpace I ε) {p : ℝ × ℝ}
-    (hp : p ∈ AxisEvaluation.strip I 20) :
-    radialEvaluation I ε 2
-        (AxisContraction.naturalRemainder (AxisContraction.coefficientOperators I hε)
-          d (ContinuousLinearMap.id ℝ _) t a x).1 p =
-      angularRemainder (parameters I ε χ d) t
-        (AxisEvaluation.profile I ε x.1) (AxisEvaluation.profile I ε x.2)
-        (AxisEvaluation.profile I ε (AxisOperators.average I hε x.2)) p := by
-  have hY : |p.1| < 20 := abs_lt.mpr hp.1
-  have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
-  have radd := fun A B => radialEvaluation_add I hε 2 A B hY
-  have rsub := fun A B => radialEvaluation_sub I hε 2 A B hY
-  have rsmul := fun c A => radialEvaluation_smul I ε c 2 A p
-  have rj := fun A => radialEvaluation_regularInverse I hε 2 (by norm_num) A hp
-  have rp := fun A B => radialEvaluation_param I hε 2 (by norm_num) A B hp
-  have rd := fun A B => radialEvaluation_dot I hε 2 (by norm_num) A B hp
-  have rm := fun A B => radialEvaluation_mixed I hε 2 (by norm_num) A B hp
-  have rfactor := fun A => radialEvaluation_product_constant I hε 2 d.d A hd.d_radial hp
-  have rinv := fun A => radialEvaluation_product_constant I hε 2 d.inverseL A hd.inverseL_radial hp
-  have pmul := fun A B => AxisEvaluationAlgebra.profile_product I hε A B hY hη
-  have padd := fun A B => profile_add I hε A B hY
-  have psub := fun A B => profile_sub I hε A B hY
-  have psmul := fun c A => profile_smul I ε c A p
-  have pbase := fun A hA => profile_inputValue I ε A hA hη
-  dsimp only [AxisContraction.naturalRemainder, AxisContraction.coefficientOperators,
-    ContinuousLinearMap.id_apply]
-  simp only [rinv, radd, rsub, rsmul, rj, rp, rd, rm, rfactor]
-  simp only [AxisContraction.angularLinearCoefficient,
-    AxisContraction.angularQuadraticCoefficient, AxisContraction.averageCoefficient,
-    AxisContraction.angularSlowCoefficient,
-    pmul, padd, psub, psmul]
-  simp only [pbase d.one hd.one_radial, pbase d.eta hd.eta_radial,
-    pbase d.d hd.d_radial, pbase d.inverseL hd.inverseL_radial,
-    pbase d.uStar hd.uStar_radial, pbase d.wStar hd.wStar_radial,
-    pbase d.hStar hd.hStar_radial, pbase d.normalizedGradient hd.gradient_radial,
-    hd.one_value p.2 hη, hd.eta_value p.2 hη]
-  simp only [angularRemainder, reconstructedW, reconstructedU, reconstructedH, parameters]
-  ring
-
-/-- Differentiating the second integrated remainder gives the complete
-axial differential remainder, with the actual pressure derivatives. -/
-theorem axial_remainder_evaluation (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
-    (hd : CompatibleData I ε χ d) (t : ℝ) (a : AxisSpace I ε)
-    (x : AxisSpace I ε × AxisSpace I ε) {p : ℝ × ℝ}
-    (hp : p ∈ AxisEvaluation.strip I 20) :
-    radialEvaluation I ε 1
-        (AxisContraction.naturalRemainder (AxisContraction.coefficientOperators I hε)
-          d (ContinuousLinearMap.id ℝ _) t a x).2 p =
-      axialRemainder (parameters I ε χ d) t
-        (AxisEvaluation.profile I ε x.2)
-        (AxisEvaluation.profile I ε (AxisOperators.average I hε x.2))
-        (AxisEvaluation.profile I ε (pressureCoefficient I hε a x.1)) p := by
-  have hY : |p.1| < 20 := abs_lt.mpr hp.1
-  have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
-  have radd := fun A B => radialEvaluation_add I hε 1 A B hY
-  have rsub := fun A B => radialEvaluation_sub I hε 1 A B hY
-  have rsmul := fun c A => radialEvaluation_smul I ε c 1 A p
-  have rj := fun A => radialEvaluation_regularInverse I hε 1 (by norm_num) A hp
-  have rp := fun A B => radialEvaluation_param I hε 1 (by norm_num) A B hp
-  have rd := fun A B => radialEvaluation_dot I hε 1 (by norm_num) A B hp
-  have rm := fun A B => radialEvaluation_mixed I hε 1 (by norm_num) A B hp
-  have rfactor := fun A => radialEvaluation_product_constant I hε 1 d.d A hd.d_radial hp
-  have rinv := fun A => radialEvaluation_product_constant I hε 1 d.inverseL A hd.inverseL_radial hp
-  have pmul := fun A B => AxisEvaluationAlgebra.profile_product I hε A B hY hη
-  have padd := fun A B => profile_add I hε A B hY
-  have psub := fun A B => profile_sub I hε A B hY
-  have psmul := fun c A => profile_smul I ε c A p
-  have pneg := fun A => profile_neg I ε A p
-  have pbase := fun A hA => profile_inputValue I ε A hA hη
-  have pparam := fun A => AxisEvaluationAlgebra.parameterPrimitive_eq_deriv_eta
-    I hε A hp.1 hp.2
-  have pmy (A : AxisSpace I ε) :
-      AxisEvaluation.profile I ε (AxisOperators.mulY I hε A) p =
-        p.1 * partialY (AxisEvaluation.profile I ε (AxisOperators.primitive I hε A)) p := by
-    rw [AxisEvaluationAlgebra.profile_mulY I hε A hY hη,
-      partialY_profile I hε _ hp, AxisEvaluationAlgebra.primitive_Y_value I hε A hY hη]
-  dsimp only [AxisContraction.naturalRemainder, AxisContraction.coefficientOperators]
-  simp only [rinv, radd, rsub, rsmul, rj, rp, rd, rm, rfactor]
-  simp only [AxisContraction.axialLinearCoefficient, AxisContraction.axialQuadraticCoefficient,
-    AxisContraction.averageCoefficient,
-    pmul, padd, psub, psmul, pneg, pparam, pmy]
-  simp only [pbase d.one hd.one_radial, pbase d.eta hd.eta_radial,
-    pbase d.d hd.d_radial, pbase d.inverseL hd.inverseL_radial,
-    pbase d.uStar hd.uStar_radial, pbase d.uStarEta hd.uStarEta_radial,
-    pbase d.wStar hd.wStar_radial, pbase d.hStar hd.hStar_radial,
-    hd.one_value p.2 hη, hd.eta_value p.2 hη]
-  simp only [axialRemainder, reconstructedW, parameters, pressureCoefficient, pressureSource,
-    partialEta]
-  ring
-
 /-- Both integrated remainders have exactly zero axis value. -/
-theorem remainder_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (d : AxisContraction.AxisData (AxisSpace I ε)) (t : ℝ) (a : AxisSpace I ε)
-    (x : AxisSpace I ε × AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval) :
+theorem remainder_axis_zero I {ε} hε
+    d t a
+    x {η} (hη : η ∈ I.interval) :
     AxisEvaluation.profile I ε
         (AxisContraction.naturalRemainder (AxisContraction.coefficientOperators I hε)
           d (ContinuousLinearMap.id ℝ _) t a x).1 (0, η) = 0 ∧
@@ -461,76 +336,49 @@ theorem remainder_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
         (AxisContraction.naturalRemainder (AxisContraction.coefficientOperators I hε)
           d (ContinuousLinearMap.id ℝ _) t a x).2 (0, η) = 0 := by
   have hY : |(0 : ℝ)| < 20 := by norm_num
-  have padd := fun A B => profile_add I hε A B (p := (0, η)) hY
-  have psub := fun A B => profile_sub I hε A B (p := (0, η)) hY
-  have psmul := fun c A => profile_smul I ε c A (0, η)
   have pmul := fun A B => AxisEvaluationAlgebra.profile_product I hε A B hY hη
-  have pj := fun r hr A => AxisEvaluationAlgebra.regularInverse_axis_zero I hε r hr A hη
-  have pp := fun r hr A B => AxisEvaluationAlgebra.inverseParamProduct_axis_zero I hε r hr A B hη
-  have pd := fun r hr A B => AxisEvaluationAlgebra.inverseDotProduct_axis_zero I hε r hr A B hη
-  have pm := fun r hr A B => AxisEvaluationAlgebra.inverseMixed_axis_zero I hε r hr A B hη
   constructor <;>
     dsimp only [AxisContraction.naturalRemainder, AxisContraction.coefficientOperators,
-      ContinuousLinearMap.id_apply] <;>
-    simp only [padd, psub, psmul, pmul, pj, pp, pd, pm, mul_zero,
+      id_apply] <;>
+    simp only [(fun A B => profile_add I hε A B (p := (0, η)) hY), (fun A B => profile_sub I hε A B (p := (0, η)) hY), (fun c A => profile_smul I ε c A (0, η)), pmul, (fun r hr A => AxisEvaluationAlgebra.regularInverse_axis_zero I hε r hr A hη), (fun r hr A B => AxisEvaluationAlgebra.inverseParamProduct_axis_zero I hε r hr A B hη), (fun r hr A B => AxisEvaluationAlgebra.inverseDotProduct_axis_zero I hε r hr A B hη), (fun r hr A B => AxisEvaluationAlgebra.inverseMixed_axis_zero I hε r hr A B hη), mul_zero,
       add_zero, sub_zero]
 
-theorem naturalOperator_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ A : AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval) :
-    AxisEvaluation.profile I ε (AxisResolvent.naturalOperator I hε χ A) (0, η) = 0 := by
-  simp only [AxisResolvent.naturalOperator, _root_.smul_apply,
-    ContinuousLinearMap.comp_apply, profile_smul,
-    AxisEvaluationAlgebra.regularInverse_axis_zero I hε _ _ _ hη, mul_zero]
-
-theorem radialEvaluation_naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ A : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
-    radialEvaluation I ε 2 (AxisResolvent.naturalOperator I hε χ A) p =
-      (1 / 2 : ℝ) * inputValue I ε χ p.2 * AxisEvaluation.profile I ε A p := by
-  simp only [AxisResolvent.naturalOperator, _root_.smul_apply,
-    ContinuousLinearMap.comp_apply, radialEvaluation_smul]
-  rw [radialEvaluation_regularInverse I hε 2 (by norm_num) _ hp,
-    AxisEvaluationAlgebra.profile_product I hε χ A (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩,
-    profile_inputValue I ε χ hχ ⟨hp.2.1.le, hp.2.2.le⟩]
-  ring
-
-theorem pressure_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (a Φ : AxisSpace I ε) (ha : RadiallyConstant I ε a)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem pressure_equation I {ε} hε
+    a Φ (ha : RadiallyConstant I ε a)
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     partialY (AxisEvaluation.profile I ε (pressureCoefficient I hε a Φ)) p =
       (inputValue I ε a p.2) ^ 2 * (AxisEvaluation.profile I ε Φ p) ^ 2 := by
-  have hY : |p.1| < 20 := abs_lt.mpr hp.1
+  have hY : |p.1| < 20 := abs_lt.2 hp.1
   have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
   rw [pressureCoefficient, partialY_profile I hε _ hp,
     AxisEvaluationAlgebra.primitive_Y_value I hε _ hY hη]
-  simp only [pressureSource, AxisEvaluationAlgebra.profile_product I hε _ _ hY hη,
+  simp [pressureSource, AxisEvaluationAlgebra.profile_product I hε _ _ hY hη,
     profile_inputValue I ε a ha hη]
   ring
 
 /-- The pressure field is the ordinary integral from the axis, rather
 than merely a formal coefficient primitive. -/
-theorem pressure_integral (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (a Φ : AxisSpace I ε) (ha : RadiallyConstant I ε a)
-    {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
+theorem pressure_integral I {ε} hε
+    a Φ (ha : RadiallyConstant I ε a)
+    {p} (hp : p ∈ AxisEvaluation.strip I 20) :
     AxisEvaluation.profile I ε (pressureCoefficient I hε a Φ) p =
       ∫ y in (0 : ℝ)..p.1,
         (inputValue I ε a p.2) ^ 2 * (AxisEvaluation.profile I ε Φ (y, p.2)) ^ 2 := by
   rw [pressureCoefficient, AxisEvaluationAlgebra.primitive_integral I hε _ hp.1 hp.2]
   apply intervalIntegral.integral_congr
   intro y hy
-  have hY : |y| < 20 := abs_lt.mpr (AxisEvaluationAlgebra.radial_segment_mem hp.1 hy)
   have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
-  simp only [pressureSource, AxisEvaluationAlgebra.profile_product I hε _ _ hY hη,
+  simp [pressureSource, AxisEvaluationAlgebra.profile_product I hε _ _ (abs_lt.2 (AxisEvaluationAlgebra.radial_segment_mem hp.1 hy) : |y| < 20) hη,
     profile_inputValue I ε a ha (p := (y, p.2)) hη]
   ring
 
 /-- The integrated coefficient equations give the literal scaled equations
 for actual smooth functions on the open real strip. -/
-theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
-    (hd : CompatibleData I ε χ d) (t s : ℝ) (hst : 2 * s = t)
-    (a : AxisSpace I ε) (ha : RadiallyConstant I ε a)
-    (x : AxisSpace I ε × AxisSpace I ε)
+theorem integrated_solution I {ε} hε
+    χ d
+    (hd : CompatibleData I ε χ d) t s (hst : 2 * s = t)
+    a (ha : RadiallyConstant I ε a)
+    x
     (hφ : x.1 + AxisResolvent.naturalOperator I hε χ x.1 =
       d.one + s • (AxisContraction.naturalRemainder
         (AxisContraction.coefficientOperators I hε) d (ContinuousLinearMap.id ℝ _) t a x).1)
@@ -560,18 +408,21 @@ theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
   · intro η hη
     have hηc : η ∈ I.interval := ⟨hη.1.le, hη.2.le⟩
     have h0 : |(0 : ℝ)| < 20 := by norm_num
-    have he := congrArg (fun A => AxisEvaluation.profile I ε A (0, η)) hφ
+    have he := congrArg (AxisEvaluation.profile I ε · (0, η)) hφ
     simp only [profile_add I hε _ _ (p := (0, η)) h0,
-      naturalOperator_axis_zero I hε χ x.1 hηc,
+      (fun I {ε : ℝ} hε
+      (χ A : AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval) ↦ show AxisEvaluation.profile I ε (AxisResolvent.naturalOperator I hε χ A) (0, η) = 0 by
+          simp only [AxisResolvent.naturalOperator, _root_.smul_apply,
+            comp_apply, profile_smul,
+            AxisEvaluationAlgebra.regularInverse_axis_zero I hε _ _ _ hη, mul_zero]) I hε χ x.1 hηc,
       profile_smul, (remainder_axis_zero I hε d t a x hηc).1,
       profile_inputValue I ε d.one hd.one_radial (p := (0, η)) hηc,
       hd.one_value η hηc] at he
     simpa only [add_zero, mul_zero] using he
   · intro η hη
     have hηc : η ∈ I.interval := ⟨hη.1.le, hη.2.le⟩
-    have h0 : |(0 : ℝ)| < 20 := by norm_num
-    have he := congrArg (fun A => AxisEvaluation.profile I ε A (0, η)) hu
-    simp only [profile_add I hε _ _ (p := (0, η)) h0, profile_smul,
+    have he := congrArg (AxisEvaluation.profile I ε · (0, η)) hu
+    simp only [profile_add I hε _ _ (p := (0, η)) (show |(0 : ℝ)| < 20 by norm_num), profile_smul,
       AxisEvaluationAlgebra.regularInverse_axis_zero I hε 1 (by norm_num) _ hηc,
       (remainder_axis_zero I hε d t a x hηc).2] at he
     simpa only [mul_zero, add_zero] using he
@@ -581,17 +432,64 @@ theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
     exact AxisEvaluationAlgebra.primitive_axis_zero I hε _ ⟨hη.1.le, hη.2.le⟩
   · intro p hp
     rw [partialY_profile I hε _ hp]
-    exact AxisEvaluationAlgebra.average_equation I hε x.2 (abs_lt.mpr hp.1)
+    exact AxisEvaluationAlgebra.average_equation I hε x.2 (abs_lt.2 hp.1)
       ⟨hp.2.1.le, hp.2.2.le⟩
   · intro p hp
     exact AxisEvaluationAlgebra.average_integral I hε x.2 hp.1 hp.2
   · intro p hp
-    have hY : |p.1| < 20 := abs_lt.mpr hp.1
-    have he := congrArg (fun A => radialEvaluation I ε 2 A p) hφ
+    have hY : |p.1| < 20 := abs_lt.2 hp.1
+    have he := congrArg (radialEvaluation I ε 2 · p) hφ
     simp only [radialEvaluation_add I hε 2 _ _ hY,
-      radialEvaluation_naturalOperator I hε χ x.1 hd.chi_radial hp,
-      radialEvaluation_constant I hε 2 d.one hd.one_radial hp,
-      radialEvaluation_smul, angular_remainder_evaluation I hε χ d hd t a x hp,
+      (fun I {ε : ℝ} hε
+      (χ A : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
+      {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) ↦ show radialEvaluation I ε 2 (AxisResolvent.naturalOperator I hε χ A) p =
+        (1 / 2 : ℝ) * inputValue I ε χ p.2 * AxisEvaluation.profile I ε A p by
+          simp only [AxisResolvent.naturalOperator, _root_.smul_apply,
+            comp_apply, radialEvaluation_smul]
+          rw [radialEvaluation_regularInverse I hε 2 (by norm_num) _ hp,
+            AxisEvaluationAlgebra.profile_product I hε χ A (abs_lt.2 hp.1) ⟨hp.2.1.le, hp.2.2.le⟩,
+            profile_inputValue I ε χ hχ ⟨hp.2.1.le, hp.2.2.le⟩]
+          ring) I hε χ x.1 hd.chi_radial hp,
+      (fun I {ε : ℝ} (hε : 0 < ε)
+      r A (hA : RadiallyConstant I ε A)
+      {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) ↦ show radialEvaluation I ε r A p = 0 by
+          rw [radialEvaluation_eq I hε r A hp]
+          simp only [radialDifferential, partialY, (show (fun Y => AxisEvaluation.profile I ε A (Y, p.2)) =
+              fun _ => coefficient I (weight ε) A 0 p.2 by
+              funext Y
+              exact profile_radiallyConstant I ε A hA Y ⟨hp.2.1.le, hp.2.2.le⟩)]
+          norm_num [iteratedDeriv_succ, iteratedDeriv_zero]) I hε 2 d.one hd.one_radial hp,
+      radialEvaluation_smul, (fun I {ε : ℝ} hε
+      χ d
+      (hd : CompatibleData I ε χ d) t a
+      x {p : ℝ × ℝ}
+      (hp : p ∈ AxisEvaluation.strip I 20) ↦ show radialEvaluation I ε 2
+          (AxisContraction.naturalRemainder (AxisContraction.coefficientOperators I hε)
+            d (ContinuousLinearMap.id ℝ _) t a x).1 p =
+        angularRemainder (parameters I ε χ d) t
+          (AxisEvaluation.profile I ε x.1) (AxisEvaluation.profile I ε x.2)
+          (AxisEvaluation.profile I ε (AxisOperators.average I hε x.2)) p by
+          have hY : |p.1| < 20 := abs_lt.2 hp.1
+          have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
+          have pmul := fun A B => AxisEvaluationAlgebra.profile_product I hε A B hY hη
+          have padd := fun A B => profile_add I hε A B hY
+          have psub := fun A B => profile_sub I hε A B hY
+          have psmul := fun c A => profile_smul I ε c A p
+          have pbase := fun A hA => profile_inputValue I ε A hA hη
+          dsimp only [AxisContraction.naturalRemainder, AxisContraction.coefficientOperators,
+            id_apply]
+          simp only [(radialEvaluation_product_constant I hε 2 d.inverseL · hd.inverseL_radial hp), (fun A B => radialEvaluation_add I hε 2 A B hY), (fun A B => radialEvaluation_sub I hε 2 A B hY), (fun c A => radialEvaluation_smul I ε c 2 A p), (fun A => radialEvaluation_regularInverse I hε 2 (by norm_num) A hp), (fun A B => radialEvaluation_param I hε 2 (by norm_num) A B hp), (fun A B => radialEvaluation_dot I hε 2 (by norm_num) A B hp), (fun A B => radialEvaluation_mixed I hε 2 (by norm_num) A B hp), (radialEvaluation_product_constant I hε 2 d.d · hd.d_radial hp)]
+          simp only [AxisContraction.angularLinearCoefficient,
+            AxisContraction.angularQuadraticCoefficient, AxisContraction.averageCoefficient,
+            AxisContraction.angularSlowCoefficient,
+            pmul, padd, psub, psmul]
+          simp only [pbase d.one hd.one_radial, pbase d.eta hd.eta_radial,
+            pbase d.d hd.d_radial, pbase d.inverseL hd.inverseL_radial,
+            pbase d.uStar hd.uStar_radial, pbase d.wStar hd.wStar_radial,
+            pbase d.hStar hd.hStar_radial, pbase d.normalizedGradient hd.gradient_radial,
+            hd.one_value p.2 hη, hd.eta_value p.2 hη]
+          simp only [angularRemainder, reconstructedW, reconstructedU, reconstructedH, parameters]
+          ring) I hε χ d hd t a x hp,
       radialEvaluation_eq I hε 2 x.1 hp] at he
     change 2 * radialDifferential 2 (AxisEvaluation.profile I ε x.1) p =
       -inputValue I ε χ p.2 * AxisEvaluation.profile I ε x.1 p + _
@@ -603,13 +501,43 @@ theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
         linarith only [he]
       _ = _ := by rw [hst]
   · intro p hp
-    have hY : |p.1| < 20 := abs_lt.mpr hp.1
+    have hY : |p.1| < 20 := abs_lt.2 hp.1
     have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
-    have he := congrArg (fun A => radialEvaluation I ε 1 A p) hu
+    have he := congrArg (radialEvaluation I ε 1 · p) hu
     simp only [radialEvaluation_add I hε 1 _ _ hY,
       radialEvaluation_smul,
       radialEvaluation_regularInverse I hε 1 (by norm_num) _ hp,
-      axial_remainder_evaluation I hε χ d hd t a x hp,
+      (fun I {ε : ℝ} hε
+      χ d
+      (hd : CompatibleData I ε χ d) t a
+      x {p : ℝ × ℝ}
+      (hp : p ∈ AxisEvaluation.strip I 20) ↦ show radialEvaluation I ε 1
+          (AxisContraction.naturalRemainder (AxisContraction.coefficientOperators I hε)
+            d (ContinuousLinearMap.id ℝ _) t a x).2 p =
+        axialRemainder (parameters I ε χ d) t
+          (AxisEvaluation.profile I ε x.2)
+          (AxisEvaluation.profile I ε (AxisOperators.average I hε x.2))
+          (AxisEvaluation.profile I ε (pressureCoefficient I hε a x.1)) p by
+          have hY : |p.1| < 20 := abs_lt.2 hp.1
+          have hη : p.2 ∈ I.interval := ⟨hp.2.1.le, hp.2.2.le⟩
+          have pbase := fun A hA => profile_inputValue I ε A hA hη
+          dsimp only [AxisContraction.naturalRemainder, AxisContraction.coefficientOperators]
+          simp only [(radialEvaluation_product_constant I hε 1 d.inverseL · hd.inverseL_radial hp), (fun A B => radialEvaluation_add I hε 1 A B hY), (fun A B => radialEvaluation_sub I hε 1 A B hY), (fun c A => radialEvaluation_smul I ε c 1 A p), (fun A => radialEvaluation_regularInverse I hε 1 (by norm_num) A hp), (fun A B => radialEvaluation_param I hε 1 (by norm_num) A B hp), (fun A B => radialEvaluation_dot I hε 1 (by norm_num) A B hp), (fun A B => radialEvaluation_mixed I hε 1 (by norm_num) A B hp), (radialEvaluation_product_constant I hε 1 d.d · hd.d_radial hp)]
+          simp only [AxisContraction.axialLinearCoefficient, AxisContraction.axialQuadraticCoefficient,
+            AxisContraction.averageCoefficient,
+            (fun A B => AxisEvaluationAlgebra.profile_product I hε A B hY hη), (fun A B => profile_add I hε A B hY), (fun A B => profile_sub I hε A B hY), (fun c A => profile_smul I ε c A p), (fun A => (fun I ε A p ↦ show AxisEvaluation.profile I ε (-A) p = -AxisEvaluation.profile I ε A p by simpa only [neg_one_smul, neg_one_mul] using profile_smul I ε (-1) A p) I ε A p), (fun A => AxisEvaluationAlgebra.parameterPrimitive_eq_deriv_eta
+                I hε A hp.1 hp.2), (fun A ↦ show AxisEvaluation.profile I ε (AxisOperators.mulY I hε A) p =
+                p.1 * partialY (AxisEvaluation.profile I ε (AxisOperators.primitive I hε A)) p by
+                rw [AxisEvaluationAlgebra.profile_mulY I hε A hY hη,
+                  partialY_profile I hε _ hp, AxisEvaluationAlgebra.primitive_Y_value I hε A hY hη])]
+          simp only [pbase d.one hd.one_radial, pbase d.eta hd.eta_radial,
+            pbase d.d hd.d_radial, pbase d.inverseL hd.inverseL_radial,
+            pbase d.uStar hd.uStar_radial, pbase d.uStarEta hd.uStarEta_radial,
+            pbase d.wStar hd.wStar_radial, pbase d.hStar hd.hStar_radial,
+            hd.one_value p.2 hη, hd.eta_value p.2 hη]
+          simp only [axialRemainder, reconstructedW, parameters, pressureCoefficient, pressureSource,
+            partialEta]
+          ring) I hε χ d hd t a x hp,
       AxisEvaluationAlgebra.profile_product I hε d.inverseL d.zStar hY hη,
       profile_inputValue I ε d.inverseL hd.inverseL_radial hη,
       profile_inputValue I ε d.zStar hd.zStar_radial hη,
@@ -653,34 +581,34 @@ def errorConstant (I : Window) {ε : ℝ} (hε : 0 < ε)
     (AxisResolvent.naturalResolvent I hε χ)
     (‖referenceCoefficients I hε χ d‖ + 1) M (by positivity) hM
 
-theorem errorConstant_nonneg (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
-    (M : ℝ) (hM : 0 ≤ M) : 0 ≤ errorConstant I hε χ d M hM :=
+theorem errorConstant_nonneg I {ε} hε
+    χ (d : AxisContraction.AxisData (AxisSpace I ε))
+    M hM : 0 ≤ errorConstant I hε χ d M hM :=
   AxisContraction.remainderBound_nonneg _ _ _ _ _ _ _
 
 /-- Simultaneous estimates for every ordinary mixed derivative, uniform on
 each smaller radial interval and on the whole open parameter interval. -/
 def UniformMixedError (I : Window) (ε K : ℝ)
     (Φ u Φ₀ u₀ : ℝ × ℝ → ℝ) : Prop :=
-  ∀ R : ℝ, 1 ≤ R → R < 20 → ∀ k m : ℕ, ∀ p : ℝ × ℝ,
+  ∀ R, 1 ≤ R → R < 20 → ∀ k m, ∀ p,
     |p.1| ≤ R → p.2 ∈ Ioo I.left I.right →
       |mixedDerivative k m Φ p - mixedDerivative k m Φ₀ p| ≤
           AxisEvaluation.jetBound ε R k m * K ∧
         |mixedDerivative k m u p - mixedDerivative k m u₀ p| ≤
           AxisEvaluation.jetBound ε R k m * K
 
-theorem uniformMixedError_of_norm (I : Window) {ε : ℝ} (hε : 0 < ε)
-    (x x₀ : AxisSpace I ε × AxisSpace I ε) (K : ℝ) (hK : ‖x - x₀‖ ≤ K) :
+theorem uniformMixedError_of_norm I {ε} (hε : 0 < ε)
+    (x x₀ : AxisSpace I ε × AxisSpace I ε) K (hK : ‖x - x₀‖ ≤ K) :
     UniformMixedError I ε K
       (AxisEvaluation.profile I ε x.1) (AxisEvaluation.profile I ε x.2)
       (AxisEvaluation.profile I ε x₀.1) (AxisEvaluation.profile I ε x₀.2) := by
-  intro R hR hR20 k m p hY hη
+  intro R hR hA k m p hY hη
   constructor
-  · simpa only [mixedDerivative, Real.norm_eq_abs] using
-      AxisContraction.evaluated_mixed_error I hε hR hR20 x.1 x₀.1 K
+  · simpa [mixedDerivative, Real.norm_eq_abs] using
+      AxisContraction.evaluated_mixed_error I hε hR hA x.1 x₀.1 K
         ((norm_fst_le (x - x₀)).trans hK) k m hY hη
-  · simpa only [mixedDerivative, Real.norm_eq_abs] using
-      AxisContraction.evaluated_mixed_error I hε hR hR20 x.2 x₀.2 K
+  · simpa [mixedDerivative, Real.norm_eq_abs] using
+      AxisContraction.evaluated_mixed_error I hε hR hA x.2 x₀.2 K
         ((norm_snd_le (x - x₀)).trans hK) k m hY hη
 
 end NavierStokes.NaturalAxisBridge

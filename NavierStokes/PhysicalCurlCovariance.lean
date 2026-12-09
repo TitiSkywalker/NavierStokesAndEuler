@@ -32,6 +32,7 @@ public import Init.Tactics
 public import Init.TacticsExtra
 public import NavierStokes.LinearWaveBounds
 public import NavierStokes.SpatialCurl
+open Complex
 
 @[expose] public section
 
@@ -60,43 +61,26 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def realVector (a : ComplexVector) : Space :=
   AxisymmetricResidual.pack (a 0).re (a 1).re (a 2).re
 
-@[simp] theorem realVector_apply (a : ComplexVector) (i : Fin 3) :
+@[simp] theorem realVector_apply a i :
     realVector a i = (a i).re := by
   fin_cases i <;> simp [realVector]
 
 noncomputable def realCurl (R : E → ℝ) (Vr Vθ Vz : E → E)
     (a : E → Fin 3 → ℝ) (x : E) : Fin 3 → ℝ :=
-  ![(R x)⁻¹ * along Vθ (fun y => a y 2) x - along Vz (fun y => a y 1) x,
-    along Vz (fun y => a y 0) x - along Vr (fun y => a y 2) x,
-    along Vr (fun y => a y 1) x + (R x)⁻¹ * a x 1 -
-      (R x)⁻¹ * along Vθ (fun y => a y 0) x]
+  ![(R x)⁻¹ * along Vθ (a · 2) x - along Vz (a · 1) x,
+    along Vz (a · 0) x - along Vr (a · 2) x,
+    along Vr (a · 1) x + (R x)⁻¹ * a x 1 -
+      (R x)⁻¹ * along Vθ (a · 0) x]
 
-theorem real_cylindricalCurl (R : E → ℝ) (Vr Vθ Vz : E → E)
-    {a : E → ComplexVector} {x : E}
-    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x) (i : Fin 3) :
+theorem real_cylindricalCurl R Vr Vθ Vz
+    {a : E → ComplexVector} {x}
+    (ha : ∀ i, DifferentiableAt ℝ (a · i) x) i :
     (CurlClassBounds.cylindricalCurl R Vr Vθ Vz a x i).re =
       realCurl R Vr Vθ Vz (fun y j => (a y j).re) x i := by
   have hD (V : E → E) (j : Fin 3) :
-      along V (fun y => (a y j).re) x = (along V (fun y => a y j) x).re :=
-    LinearWaveResidual.along_map Complex.reCLM V (ha j)
-  fin_cases i <;>
-    simp [CurlClassBounds.cylindricalCurl, realCurl, hD, Complex.real_smul]
-
-/-- Curl, like its underlying alternating tensor, rotates with an oriented
-orthonormal cylindrical frame. -/
-theorem curlLinear_rotation (L : Space →L[ℝ] Space) (θ : ℝ) :
-    CylindricalResidual.frame (-θ) (SpatialCurl.curlLinear L) =
-      SpatialCurl.curlLinear ((CylindricalResidual.frame (-θ)).comp
-        (L.comp (CylindricalResidual.frame θ))) := by
-  ext i
-  fin_cases i <;>
-    simp [CylindricalResidual.frame_apply, AxisymmetricResidual.pack,
-      coordinateVector]
-  · ring
-  · ring
-  · linear_combination
-      -((L (EuclideanSpace.single 0 1)) 1 - (L (EuclideanSpace.single 1 1)) 0) *
-        Real.cos_sq_add_sin_sq θ
+      along V (fun y => (a y j).re) x = (along V (a · j) x).re :=
+    LinearWaveResidual.along_map reCLM V (ha j)
+  fin_cases i <;> simp [CurlClassBounds.cylindricalCurl, realCurl, hD, real_smul]
 
 noncomputable def cylindricalSpatialCurl (a : Space → Space) (q : Space) : Space :=
   AxisymmetricResidual.pack
@@ -104,178 +88,136 @@ noncomputable def cylindricalSpatialCurl (a : Space → Space) (q : Space) : Spa
     (CylindricalResidual.dCoord 2 a q 0 - CylindricalResidual.dCoord 0 a q 2)
     (CylindricalResidual.dCoord 0 a q 1 + a q 1 / q 0 - CylindricalResidual.dCoord 1 a q 0 / q 0)
 
+attribute [local simp] CylindricalResidual.connection_apply
+
+attribute [local simp] cylindricalSpatialCurl
+
+attribute [local simp] coordinateVector
+
 /-- The moving-frame connection term is part of the genuine Cartesian curl. -/
-theorem cartesianCurl_components {a : Space → Space} {q : Space}
+theorem cartesianCurl_components {a} {q}
     (ha : DifferentiableAt ℝ a (CylindricalResidual.chart q)) (hr : q 0 ≠ 0) :
     CylindricalResidual.frame (-(q 1)) (SpatialCurl.curl a (CylindricalResidual.chart q)) =
       cylindricalSpatialCurl (CylindricalResidual.components a) q := by
-  rw [SpatialCurl.curl, curlLinear_rotation]
+  rw [SpatialCurl.curl, (fun L θ ↦ show CylindricalResidual.frame (-θ) (SpatialCurl.curlLinear L) =
+        SpatialCurl.curlLinear ((CylindricalResidual.frame (-θ)).comp
+          (L.comp (CylindricalResidual.frame θ))) by
+      ext i
+      fin_cases i <;> simp [CylindricalResidual.frame_apply, AxisymmetricResidual.pack]
+      · ring
+      · ring
+      · linear_combination
+              -((L (EuclideanSpace.single 0 1)) 1 - (L (EuclideanSpace.single 1 1)) 0) *
+                Real.cos_sq_add_sin_sq θ)]
   ext i
   fin_cases i
   · change SpatialCurl.curlLinear _ 0 = _
     rw [SpatialCurl.curlLinear_apply_zero]
-    simp only [ContinuousLinearMap.comp_apply]
+    simp [ContinuousLinearMap.comp_apply]
     rw [CylindricalResidual.cartesianDerivative_components ha hr,
       CylindricalResidual.cartesianDerivative_components ha hr]
-    simp [cylindricalSpatialCurl, coordinateVector,
-      CylindricalResidual.connection_apply]
+    simp
     ring
-  · change SpatialCurl.curlLinear _ 1 = _
-    rw [SpatialCurl.curlLinear_apply_one]
-    simp only [ContinuousLinearMap.comp_apply]
-    rw [CylindricalResidual.cartesianDerivative_components ha hr,
-      CylindricalResidual.cartesianDerivative_components ha hr]
-    simp [cylindricalSpatialCurl, coordinateVector,
-      CylindricalResidual.connection_apply]
+  · simp [SpatialCurl.curlLinear_apply_one, ContinuousLinearMap.comp_apply, CylindricalResidual.cartesianDerivative_components ha hr, CylindricalResidual.cartesianDerivative_components]
   · change SpatialCurl.curlLinear _ 2 = _
     rw [SpatialCurl.curlLinear_apply_two]
-    simp only [ContinuousLinearMap.comp_apply]
+    simp [ContinuousLinearMap.comp_apply]
     rw [CylindricalResidual.cartesianDerivative_components ha hr,
       CylindricalResidual.cartesianDerivative_components ha hr]
-    simp [cylindricalSpatialCurl, coordinateVector,
-      CylindricalResidual.connection_apply]
+    simp
     ring
 
-theorem along_complex_pull {Γ : E → F} {V : E → E} {W : F → F}
-    {f : F → ℂ} {x : E} (c : ℂ) (k : ℝ)
+theorem along_complex_pull {Γ} {V} {W}
+    {f : F → ℂ} {x : E} c (k : ℝ)
     (hΓ : DifferentiableAt ℝ Γ x) (hf : DifferentiableAt ℝ f (Γ x))
     (hV : fderiv ℝ Γ x (V x) = k • W (Γ x)) :
     along V (fun y => c * f (Γ y)) x = c * (k : ℂ) * along W f (Γ x) := by
   have hd := (hf.hasFDerivAt.comp x hΓ.hasFDerivAt).const_mul c
-  dsimp only [Function.comp_def] at hd
+  dsimp [comp_def] at hd
   unfold along
   rw [hd.fderiv]
-  simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
-    hV, map_smul, Complex.real_smul, smul_eq_mul]
+  simp [_root_.smul_apply, ContinuousLinearMap.comp_apply,
+    hV, map_smul, real_smul, smul_eq_mul]
   ring
 
-theorem cylindricalCurl_pull {Γ : E → F} {R : F → ℝ} {r : E → ℝ}
-    {Vr Vθ Vz : F → F} {Sr Sθ Sz : E → E} {x : E} {l : ℝ}
+attribute [local simp] smul_eq_mul
+
+theorem cylindricalCurl_pull {Γ} {R} {r}
+    {Vr Vθ Vz} {Sr Sθ Sz} {x : E} {l : ℝ}
     (hl : l ≠ 0) (hr : r x ≠ 0) (hΓ : DifferentiableAt ℝ Γ x)
     (hDr : fderiv ℝ Γ x (Sr x) = l • Vr (Γ x))
     (hDθ : fderiv ℝ Γ x (Sθ x) = Vθ (Γ x))
     (hDz : fderiv ℝ Γ x (Sz x) = l • Vz (Γ x)) (hR : R (Γ x) = l * r x)
-    {a : F → ComplexVector} (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) (Γ x))
+    {a : F → ComplexVector} (ha : ∀ i, DifferentiableAt ℝ (a · i) (Γ x))
     (c : ℂ) :
     CurlClassBounds.cylindricalCurl r Sr Sθ Sz (fun y => c • a (Γ y)) x =
       (c * (l : ℂ)) • CurlClassBounds.cylindricalCurl R Vr Vθ Vz a (Γ x) := by
-  have hθ : fderiv ℝ Γ x (Sθ x) = (1 : ℝ) • Vθ (Γ x) := by simpa using hDθ
-  have h1 i := along_complex_pull c l hΓ (ha i) hDr
-  have h2 i := along_complex_pull c 1 hΓ (ha i) hθ
-  have h3 i := along_complex_pull c l hΓ (ha i) hDz
-  have hlc : (l : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hl
-  have hrc : (r x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr
   ext i
   fin_cases i <;>
-    simp [CurlClassBounds.cylindricalCurl, Pi.smul_apply, smul_eq_mul, h1, h2, h3,
-      hR, Complex.real_smul] <;> (try field_simp [hlc, hrc])
+    simp [CurlClassBounds.cylindricalCurl, Pi.smul_apply, (fun i ↦ along_complex_pull c l hΓ (ha i) hDr), (fun i ↦ along_complex_pull c 1 hΓ (ha i) (by simpa using hDθ : fderiv ℝ Γ x (Sθ x) = (1 : ℝ) • Vθ (Γ x))), (fun i ↦ along_complex_pull c l hΓ (ha i) hDz),
+      hR, real_smul] <;> (try field_simp [(ofReal_ne_zero.2 hl : (l : ℂ) ≠ 0), (ofReal_ne_zero.2 hr : (r x : ℂ) ≠ 0)])
 
-theorem phaseNormal_pull {Γ : E → F} {R : F → ℝ} {r : E → ℝ}
-    {Vr Vθ Vz : F → F} {Sr Sθ Sz : E → E} {x : E} {l : ℝ}
+theorem phaseNormal_pull {Γ} {R} {r}
+    {Vr Vθ Vz} {Sr Sθ Sz} {x : E} {l}
     (hl : l ≠ 0) (hr : r x ≠ 0) (hΓ : DifferentiableAt ℝ Γ x)
     (hDr : fderiv ℝ Γ x (Sr x) = l • Vr (Γ x))
     (hDθ : fderiv ℝ Γ x (Sθ x) = Vθ (Γ x))
     (hDz : fderiv ℝ Γ x (Sz x) = l • Vz (Γ x)) (hR : R (Γ x) = l * r x)
-    {Φ : F → ℝ} (hΦ : DifferentiableAt ℝ Φ (Γ x)) (b : ℝ) :
+    {Φ : F → ℝ} (hΦ : DifferentiableAt ℝ Φ (Γ x)) b :
     phaseNormal r Sr Sθ Sz (fun y => b * Φ (Γ y)) x =
       (b * l) • phaseNormal R Vr Vθ Vz Φ (Γ x) := by
-  have hθ : fderiv ℝ Γ x (Sθ x) = (1 : ℝ) • Vθ (Γ x) := by simpa using hDθ
-  have h1 := PhysicalResidualBridge.along_scaled_pull b l hΓ hΦ hDr
-  have h2 := PhysicalResidualBridge.along_scaled_pull b 1 hΓ hΦ hθ
-  have h3 := PhysicalResidualBridge.along_scaled_pull b l hΓ hΦ hDz
   ext i
-  fin_cases i <;> simp [phaseNormal, h1, h2, h3, hR, smul_eq_mul]
+  fin_cases i <;> simp [phaseNormal, (PhysicalResidualBridge.along_scaled_pull b l hΓ hΦ hDr), (PhysicalResidualBridge.along_scaled_pull b 1 hΓ hΦ (show fderiv ℝ Γ x (Sθ x) = (1 : ℝ) • Vθ (Γ x) by simpa using hDθ)), (PhysicalResidualBridge.along_scaled_pull b l hΓ hΦ hDz), hR]
   field_simp [hl, hr]
 
 theorem normalCoefficient_scale (n : Space) (a : ComplexVector) {s : ℝ}
     (hs : s ≠ 0) (c : ℝ) :
     CurlClassBounds.normalCoefficient (s • n) (c • a) =
-      (c / s) • CurlClassBounds.normalCoefficient n a := by
-  have hc : CurlClassBounds.normalCross (s • n) (c • a) =
-      (s * c) • CurlClassBounds.normalCross n a := by
-    simp [CurlClassBounds.normalCross, map_smul, smul_smul, mul_comm]
-  rw [CurlClassBounds.normalCoefficient, hc, norm_smul, Real.norm_eq_abs, mul_pow,
-    sq_abs, smul_smul, CurlClassBounds.normalCoefficient, smul_smul]
-  congr 1
-  have hsc : (s ^ 2)⁻¹ * (s * c) = c / s := by field_simp [hs]
-  calc
-    (s ^ 2 * ‖n‖ ^ 2)⁻¹ * (s * c) = (‖n‖ ^ 2)⁻¹ * ((s ^ 2)⁻¹ * (s * c)) := by
-      rw [mul_inv_rev]
-      ring
-    _ = (c / s) * (‖n‖ ^ 2)⁻¹ := by rw [hsc]; ring
+      (c / s) • CurlClassBounds.normalCoefficient n a := by grind [CurlClassBounds.normalCoefficient, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, smul_smul, CurlClassBounds.normalCross, map_smul, mul_comm, mul_inv_rev]
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] in
-theorem carrier_eq_of_products {K L : ℝ} {Φ : E → ℝ} {Ψ : F → ℝ} {x : E} {y : F}
+theorem carrier_eq_of_products {K L} {Φ} {Ψ} {x : E} {y : F}
     (h : K * Φ x = L * Ψ y) : carrier K Φ x = carrier L Ψ y := by
   unfold carrier phaseFactor
   congr 1
-  have hc : (K : ℂ) * (Φ x : ℂ) = (L : ℂ) * (Ψ y : ℂ) := by exact_mod_cast h
   calc
-    (K : ℂ) * Complex.I * (Φ x : ℂ) = ((K : ℂ) * (Φ x : ℂ)) * Complex.I := by ring
-    _ = ((L : ℂ) * (Ψ y : ℂ)) * Complex.I := by rw [hc]
+    (K : ℂ) * I * (Φ x : ℂ) = ((K : ℂ) * (Φ x : ℂ)) * I := by ring
+    _ = ((L : ℂ) * (Ψ y : ℂ)) * I := by rw [(show (K : ℂ) * (Φ x : ℂ) = (L : ℂ) * (Ψ y : ℂ) by exact_mod_cast h)]
     _ = _ := by ring
 
 /-- The phase rescaling and inverse carrier cancel exactly. This is why
 the potential has one fewer inverse length than the velocity. -/
-theorem vectorPotential_pull {Γ : E → F} {R : F → ℝ} {r : E → ℝ}
-    {Vr Vθ Vz : F → F} {Sr Sθ Sz : E → E} {x : E} {l b K L : ℝ}
+theorem vectorPotential_pull {Γ} {R} {r}
+    {Vr Vθ Vz} {Sr Sθ Sz} {x : E} {l b K L}
     (hl : l ≠ 0) (hr : r x ≠ 0) (hK : K ≠ 0) (hb : b ≠ 0) (hKL : K * b = L)
     (hΓ : DifferentiableAt ℝ Γ x)
     (hDr : fderiv ℝ Γ x (Sr x) = l • Vr (Γ x))
     (hDθ : fderiv ℝ Γ x (Sθ x) = Vθ (Γ x))
     (hDz : fderiv ℝ Γ x (Sz x) = l • Vz (Γ x)) (hR : R (Γ x) = l * r x)
-    {Φ : F → ℝ} (hΦ : DifferentiableAt ℝ Φ (Γ x)) (a : F → ComplexVector) (c : ℝ) :
+    {Φ} (hΦ : DifferentiableAt ℝ Φ (Γ x)) (a : F → ComplexVector) (c : ℝ) :
     CurlClassBounds.vectorPotential K r Sr Sθ Sz (fun y => b * Φ (Γ y))
       (fun y => c • a (Γ y)) x =
       (c / l) • CurlClassBounds.vectorPotential L R Vr Vθ Vz Φ a (Γ x) := by
-  have hN := phaseNormal_pull hl hr hΓ hDr hDθ hDz hR hΦ b
-  have hphase : carrier K (fun y => b * Φ (Γ y)) x = carrier L Φ (Γ x) :=
-    carrier_eq_of_products (by rw [← mul_assoc, hKL])
-  have hs : CurlClassBounds.inverseCarrier K * ((c / (b * l) : ℝ) : ℂ) =
-      ((c / l : ℝ) : ℂ) * CurlClassBounds.inverseCarrier L := by
-    rw [← hKL]
-    unfold CurlClassBounds.inverseCarrier
-    push_cast
-    field_simp [Complex.ofReal_ne_zero.mpr hK, Complex.ofReal_ne_zero.mpr hb,
-      Complex.ofReal_ne_zero.mpr hl]
   ext i
   simp only [CurlClassBounds.vectorPotential, vectorMode, mode, CurlClassBounds.coefficient,
-    hN, normalCoefficient_scale _ _ (mul_ne_zero hb hl) c, hphase, Pi.smul_apply,
-    Complex.real_smul, smul_eq_mul]
-  rw [← mul_assoc (CurlClassBounds.inverseCarrier K), hs]
+    (phaseNormal_pull hl hr hΓ hDr hDθ hDz hR hΦ b), normalCoefficient_scale _ _ (mul_ne_zero hb hl) c, (carrier_eq_of_products (by rw [← mul_assoc, hKL]) : carrier K (fun y => b * Φ (Γ y)) x = carrier L Φ (Γ x)), Pi.smul_apply,
+    real_smul, smul_eq_mul]
+  rw [← mul_assoc (CurlClassBounds.inverseCarrier K), (show CurlClassBounds.inverseCarrier K * ((c / (b * l) : ℝ) : ℂ) =
+      ((c / l : ℝ) : ℂ) * CurlClassBounds.inverseCarrier L by
+      rw [← hKL]
+      unfold CurlClassBounds.inverseCarrier
+      push_cast
+      field_simp [ofReal_ne_zero.2 hK, ofReal_ne_zero.2 hb,
+        ofReal_ne_zero.2 hl])]
   ring
-
-theorem realCurl_eq_cylindrical {a : VelocityField} {t : ℝ} {q : Space}
-    (ha : DifferentiableAt ℝ a (t, q)) (i : Fin 3) :
-    realCurl LinearWaveResidual.coordinateRadius (LinearWaveResidual.spaceDirection 0)
-      (LinearWaveResidual.spaceDirection 1) (LinearWaveResidual.spaceDirection 2)
-      (fun z j => a z j) (t, q) i = cylindricalSpatialCurl (fun y => a (t, y)) q i := by
-  have hs : DifferentiableAt ℝ (fun y => a (t, y)) q :=
-    ha.comp q ((differentiableAt_const t).prodMk differentiableAt_id)
-  have hfirst (k j : Fin 3) :
-      along (LinearWaveResidual.spaceDirection k) (fun z => a z j) (t, q) =
-        CylindricalResidual.dCoord k (fun y => a (t, y)) q j := by
-    have hj : DifferentiableAt ℝ (fun z => a z j) (t, q) :=
-      (AxisymmetricFields.projection j).differentiableAt.comp (t, q) ha
-    rw [LinearWaveResidual.along_space_slice hj]
-    exact CylindricalResidual.dCoord_map (AxisymmetricFields.projection j) hs k
-  fin_cases i <;>
-    simp [realCurl, cylindricalSpatialCurl, LinearWaveResidual.coordinateRadius,
-      hfirst] <;> ring
-
-theorem cylindricalSpatialCurl_congr {a b : Space → Space} {q : Space}
-    (hab : a =ᶠ[𝓝 q] b) : cylindricalSpatialCurl a q = cylindricalSpatialCurl b q := by
-  simp only [cylindricalSpatialCurl, CylindricalResidual.dCoord_congr hab 0,
-    CylindricalResidual.dCoord_congr hab 1, CylindricalResidual.dCoord_congr hab 2,
-    hab.eq_of_nhds]
 
 /-- A potential value identity gives its physical curl identity by the actual
 chain rule. It is not necessary to assume matching velocity fields. -/
-theorem curl_of_representation {A w : VelocityField} {t : ℝ} {q : Space}
+theorem curl_of_representation {A w : VelocityField} {t} {q}
     (hA : DifferentiableAt ℝ A (t, CylindricalResidual.chart q))
     (hw : DifferentiableAt ℝ w (t, q)) (hr : q 0 ≠ 0)
     (hrep : (fun z : SpaceTime => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
-      (fun z => CylindricalResidual.frame (z.2 1) (w z))) (i : Fin 3) :
+      (fun z => CylindricalResidual.frame (z.2 1) (w z))) i :
     CylindricalResidual.frame (-(q 1))
       (SpatialCurl.spatialCurl A (t, CylindricalResidual.chart q)) i =
       realCurl LinearWaveResidual.coordinateRadius (LinearWaveResidual.spaceDirection 0)
@@ -283,22 +225,35 @@ theorem curl_of_representation {A w : VelocityField} {t : ℝ} {q : Space}
         (fun z j => w z j) (t, q) i := by
   have hs : DifferentiableAt ℝ (fun y => A (t, y)) (CylindricalResidual.chart q) :=
     hA.comp _ ((differentiableAt_const t).prodMk differentiableAt_id)
-  have he : CylindricalResidual.components (fun y => A (t, y)) =ᶠ[𝓝 q] fun y => w (t, y) := by
-    have h := hrep.comp_tendsto (continuous_const.prodMk continuous_id).continuousAt
-    filter_upwards [h] with y hy
-    dsimp only [Function.comp_def, id_eq] at hy
-    change CylindricalResidual.frame (-(y 1)) (A (t, CylindricalResidual.chart y)) = _
-    rw [hy, CylindricalResidual.frame_inverse]
   change CylindricalResidual.frame (-(q 1)) (SpatialCurl.curl (fun y => A (t, y))
     (CylindricalResidual.chart q)) i = _
-  rw [cartesianCurl_components hs hr, cylindricalSpatialCurl_congr he]
-  exact (realCurl_eq_cylindrical hw i).symm
+  rw [cartesianCurl_components hs hr, (fun {a b : Space → Space} {q : Space}
+      (hab : a =ᶠ[𝓝 q] b) ↦ show cylindricalSpatialCurl a q = cylindricalSpatialCurl b q by
+      simp [cylindricalSpatialCurl, CylindricalResidual.dCoord_congr hab 0,
+        CylindricalResidual.dCoord_congr hab 1, CylindricalResidual.dCoord_congr hab 2,
+        hab.eq_of_nhds]) (show CylindricalResidual.components (fun y => A (t, y)) =ᶠ[𝓝 q] fun y => w (t, y) by
+            filter_upwards [(hrep.comp_tendsto (continuous_const.prodMk continuous_id).continuousAt)] with y hy
+            dsimp [comp_def, id_eq] at hy
+            change CylindricalResidual.frame (-(y 1)) (A (t, CylindricalResidual.chart y)) = _
+            rw [hy, CylindricalResidual.frame_inverse])]
+  exact ((fun {a : VelocityField} {t : ℝ} {q : Space}
+   (ha : DifferentiableAt ℝ a (t, q)) ↦ show realCurl LinearWaveResidual.coordinateRadius (LinearWaveResidual.spaceDirection 0)
+   (LinearWaveResidual.spaceDirection 1) (LinearWaveResidual.spaceDirection 2)
+   (fun z j => a z j) (t, q) i = cylindricalSpatialCurl (fun y => a (t, y)) q i by
+      fin_cases i <;>
+        simp [realCurl, LinearWaveResidual.coordinateRadius,
+          (fun (k j : Fin 3) ↦ show along (LinearWaveResidual.spaceDirection k) (a · j) (t, q) =
+            CylindricalResidual.dCoord k (fun y => a (t, y)) q j by
+              have hj : DifferentiableAt ℝ (a · j) (t, q) :=
+                (AxisymmetricFields.projection j).differentiableAt.comp (t, q) ha
+              rw [LinearWaveResidual.along_space_slice hj]
+              exact CylindricalResidual.dCoord_map (AxisymmetricFields.projection j) (ha.comp q ((differentiableAt_const t).prodMk differentiableAt_id)) k)] <;> ring) hw).symm
 
-theorem realVector_differentiableAt {a : E → ComplexVector} {x : E}
-    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x) :
+theorem realVector_differentiableAt {a : E → ComplexVector} {x}
+    (ha : ∀ i, DifferentiableAt ℝ (a · i) x) :
     DifferentiableAt ℝ (fun y => realVector (a y)) x := by
-  have hr i := Complex.reCLM.differentiableAt.comp x (ha i)
-  exact (((hr 0).smul_const _).add ((hr 1).smul_const _)).add ((hr 2).smul_const _)
+  have hr i := reCLM.differentiableAt.comp x (ha i)
+  apply (((hr 0).smul_const _).add ((hr 1).smul_const _)).add ((hr 2).smul_const _)
 
 namespace ScaledGraph
 
@@ -308,24 +263,20 @@ noncomputable def complexPotential (G : ScaledGraph) (c : ℝ) (B : Cylinder →
 noncomputable def realPotential (G : ScaledGraph) (c : ℝ) (B : Cylinder → ComplexVector) :
     VelocityField := fun z => realVector (complexPotential G c B z)
 
-theorem complexPotential_differentiableAt (G : ScaledGraph) {z : SpaceTime}
-    (hr : G.radialScale * z.2 0 ≠ 0) {B : Cylinder → ComplexVector}
-    (hB : ∀ i, DifferentiableAt ℝ (fun y => B y i) (G.map z)) (c : ℝ) (i : Fin 3) :
-    DifferentiableAt ℝ (fun y => complexPotential G c B y i) z :=
-  ((hB i).comp z ((G.map_smoothAt hr).differentiableAt (by simp))).const_mul (c : ℂ)
-
-theorem physical_curl (G : ScaledGraph) (hl : 0 < G.radialScale)
-    {B : Cylinder → ComplexVector} {t : ℝ} {q : Space} (hr : 0 < q 0)
-    (hB : ∀ i, DifferentiableAt ℝ (fun y => B y i) (G.map (t, q))) (c : ℝ)
+theorem physical_curl G (hl : 0 < G.radialScale)
+    {B : Cylinder → ComplexVector} {t} {q} (hr : 0 < q 0)
+    (hB : ∀ i, DifferentiableAt ℝ (B · i) (G.map (t, q))) c
     {A : VelocityField} (hA : DifferentiableAt ℝ A (t, CylindricalResidual.chart q))
     (hrep : (fun z : SpaceTime => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
-      (fun z => CylindricalResidual.frame (z.2 1) (realPotential G c B z))) (i : Fin 3) :
+      (fun z => CylindricalResidual.frame (z.2 1) (realPotential G c B z))) i :
     CylindricalResidual.frame (-(q 1))
       (SpatialCurl.spatialCurl A (t, CylindricalResidual.chart q)) i =
       c * G.radialScale * (CurlClassBounds.cylindricalCurl PhysicalResidualBridge.ScaledGraph.radius
         G.radial PhysicalResidualBridge.ScaledGraph.angular G.axial B (G.map (t, q)) i).re := by
   have hr' : G.radialScale * q 0 ≠ 0 := (mul_pos hl hr).ne'
-  have hb := complexPotential_differentiableAt G hr' hB c
+  have hb := (fun G {z : SpaceTime}
+      hr {B : Cylinder → ComplexVector}
+      (hB : ∀ i, DifferentiableAt ℝ (B · i) (G.map z)) c i ↦ ((((hB i).comp z ((G.map_smoothAt hr).differentiableAt (by simp))).const_mul (c : ℂ)) : DifferentiableAt ℝ (complexPotential G c B · i) z)) G hr' hB c
   rw [curl_of_representation hA (realVector_differentiableAt hb) hr.ne' hrep]
   simp only [realVector_apply]
   rw [← real_cylindricalCurl _ _ _ _ hb i]
@@ -336,7 +287,7 @@ theorem physical_curl (G : ScaledGraph) (hl : 0 < G.radialScale)
     (Sz := LinearWaveResidual.spaceDirection 2) hl.ne' hr.ne'
     ((G.map_smoothAt hr').differentiableAt (by simp)) (G.map_radial hr')
     (G.map_angular hr') (G.map_axial hr') rfl hB (c : ℂ)]
-  simp [smul_eq_mul, Complex.mul_re]
+  simp [mul_re]
 
 end ScaledGraph
 
@@ -354,13 +305,10 @@ namespace ScaledGraph
 noncomputable def radialCurve (G : ScaledGraph) (r : ℝ) : Cylinder :=
   ((1, ((0, 0), (G.frequency * GraphCalculus.radialSpeed G.exponent r) • G.radialVector)), 0)
 
-theorem radialCurve_smoothAt (G : ScaledGraph) {r : ℝ} (hr : r ≠ 0) :
-    ContDiffAt ℝ ∞ (radialCurve G) r := by
-  have hc : ContDiffAt ℝ ∞ (fun y : ℝ =>
-      (G.frequency * GraphCalculus.radialSpeed G.exponent y) • G.radialVector) r :=
-    (contDiffAt_const.mul (contDiffAt_const.mul
-      (contDiffAt_id.rpow_const_of_ne hr))).smul contDiffAt_const
-  exact (contDiffAt_const.prodMk (contDiffAt_const.prodMk hc)).prodMk contDiffAt_const
+theorem radialCurve_smoothAt G {r} (hr : r ≠ 0) :
+    ContDiffAt ℝ ∞ (radialCurve G) r := (contDiffAt_const.prodMk (contDiffAt_const.prodMk ((contDiffAt_const.mul (contDiffAt_const.mul
+      (contDiffAt_id.rpow_const_of_ne hr))).smul contDiffAt_const : ContDiffAt ℝ ∞ (fun y : ℝ =>
+      (G.frequency * GraphCalculus.radialSpeed G.exponent y) • G.radialVector) r))).prodMk contDiffAt_const
 
 theorem radial_aux_derivative (G : ScaledGraph) {x : Cylinder} (hx : x.1.1 ≠ 0)
     (v : Cylinder) (hv : v.1.1 = 0) : fderiv ℝ G.radial x v = 0 := by
@@ -396,15 +344,13 @@ theorem geometry (G : ScaledGraph) {U : Set Cylinder} (hU : IsOpen U)
     rw [G.radial_aux_derivative (hR x hx) _ rfl, hcθ, _root_.zero_apply]
   · intro x hx
     rw [G.radial_aux_derivative (hR x hx) _ rfl, hca, _root_.zero_apply]
-  · intro x hx
-    rw [hca, hcθ]
-    rfl
+  · grind
 
 end ScaledGraph
 
 open PhysicalResidualBridge (commonGraph)
 
-theorem commonGraph_potentialScale {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ) :
+theorem commonGraph_potentialScale {Q} (hQ : 0 < Q) h k :
     (commonGraph Q h k).velocityScale / (commonGraph Q h k).radialScale = Q ^ (-h) := by
   change Q ^ (-CoordinateAlgebra.A h) / Q ^ (-(1 / 2 : ℝ)) = Q ^ (-h)
   rw [← Real.rpow_sub hQ]
@@ -412,7 +358,7 @@ theorem commonGraph_potentialScale {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ) :
   unfold CoordinateAlgebra.A
   ring
 
-theorem commonGraph_curlScale {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ) :
+theorem commonGraph_curlScale {Q} (hQ : 0 < Q) h k :
     Q ^ (-h) * (commonGraph Q h k).radialScale = Q ^ (-CoordinateAlgebra.A h) := by
   change Q ^ (-h) * Q ^ (-(1 / 2 : ℝ)) = _
   rw [← Real.rpow_add hQ]
@@ -420,61 +366,15 @@ theorem commonGraph_curlScale {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ) :
   unfold CoordinateAlgebra.A
   ring
 
-/-- Arbitrary native or common covering index, with the exact potential
-weight `Q^(-h)` and velocity weight `Q^(-A)`. -/
-theorem commonGraph_physical_curl {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
-    {B : Cylinder → ComplexVector} {t : ℝ} {q : Space} (hr : 0 < q 0)
-    (hB : ∀ i, DifferentiableAt ℝ (fun y => B y i) ((commonGraph Q h k).map (t, q)))
-    {A : VelocityField} (hA : DifferentiableAt ℝ A (t, CylindricalResidual.chart q))
-    (hrep : (fun z : SpaceTime => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
-      (fun z => CylindricalResidual.frame (z.2 1)
-        (ScaledGraph.realPotential (commonGraph Q h k) (Q ^ (-h)) B z))) (i : Fin 3) :
-    (CurlClassBounds.cylindricalCurl PhysicalResidualBridge.ScaledGraph.radius
-      (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
-      (commonGraph Q h k).axial B ((commonGraph Q h k).map (t, q)) i).re =
-      Q ^ CoordinateAlgebra.A h * CylindricalResidual.frame (-(q 1))
-        (SpatialCurl.spatialCurl A (t, CylindricalResidual.chart q)) i := by
-  have he := ScaledGraph.physical_curl (commonGraph Q h k) (Real.rpow_pos_of_pos hQ _)
-    hr hB (Q ^ (-h)) hA hrep i
-  rw [commonGraph_curlScale hQ] at he
-  rw [he, ← mul_assoc, ← Real.rpow_add hQ, add_neg_cancel, Real.rpow_zero, one_mul]
-
-/-- Derivation of the potential pullback from raw amplitude and phase
-scaling. The real factor `b` also covers signed harmonics. -/
-theorem commonGraph_vectorPotential_pull {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
-    {K L : ℝ} (hK : K ≠ 0) (hL : L ≠ 0) {Φ : Cylinder → ℝ}
-    {x : SpaceTime} (hr : 0 < x.2 0)
-    (hΦ : DifferentiableAt ℝ Φ ((commonGraph Q h k).map x)) (a : Cylinder → ComplexVector) :
-    CurlClassBounds.vectorPotential K LinearWaveResidual.coordinateRadius
-      (LinearWaveResidual.spaceDirection 0) (LinearWaveResidual.spaceDirection 1)
-      (LinearWaveResidual.spaceDirection 2)
-      (fun y => (L / K) * Φ ((commonGraph Q h k).map y))
-      (fun y => Q ^ (-CoordinateAlgebra.A h) • a ((commonGraph Q h k).map y)) x =
-      Q ^ (-h) • CurlClassBounds.vectorPotential L PhysicalResidualBridge.ScaledGraph.radius
-        (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
-        (commonGraph Q h k).axial Φ a ((commonGraph Q h k).map x) := by
-  let G := commonGraph Q h k
-  have hl : 0 < G.radialScale := Real.rpow_pos_of_pos hQ _
-  have hr' : G.radialScale * x.2 0 ≠ 0 := (mul_pos hl hr).ne'
-  have hKL : K * (L / K) = L := by field_simp
-  have he := vectorPotential_pull (Γ := G.map) (r := LinearWaveResidual.coordinateRadius)
-    (R := PhysicalResidualBridge.ScaledGraph.radius) (x := x)
-    (Sr := LinearWaveResidual.spaceDirection 0) (Sθ := LinearWaveResidual.spaceDirection 1)
-    (Sz := LinearWaveResidual.spaceDirection 2) hl.ne' hr.ne' hK (div_ne_zero hL hK) hKL
-    ((G.map_smoothAt hr').differentiableAt (by simp)) (G.map_radial hr') (G.map_angular hr')
-    (G.map_axial hr') rfl hΦ a G.velocityScale
-  rw [commonGraph_potentialScale hQ] at he
-  exact he
-
-theorem vectorPotential_congr (K : ℝ) (R : E → ℝ) (Vr Vθ Vz : E → E)
-    {Φ Ψ : E → ℝ} {a b : E → ComplexVector} {x : E}
+theorem vectorPotential_congr K R Vr Vθ Vz
+    {Φ Ψ} {a b : E → ComplexVector} {x}
     (hΦ : Φ =ᶠ[𝓝 x] Ψ) (ha : a x = b x) :
     CurlClassBounds.vectorPotential K R Vr Vθ Vz Φ a x =
       CurlClassBounds.vectorPotential K R Vr Vθ Vz Ψ b x := by
   have hD (V : E → E) : along V Φ x = along V Ψ x :=
     congrArg (fun L : E →L[ℝ] ℝ => L (V x)) hΦ.fderiv_eq
   ext i
-  simp only [CurlClassBounds.vectorPotential, vectorMode, mode, CurlClassBounds.coefficient,
+  simp [CurlClassBounds.vectorPotential, vectorMode, mode, CurlClassBounds.coefficient,
     phaseNormal, hD, ha, carrier, hΦ.eq_of_nhds]
 
 /-- The single reference potential expressed in physical cylindrical
@@ -487,10 +387,10 @@ noncomputable def referencePotential (K : ℝ) (Ψ : SpaceTime → ℝ)
 
 /-- Potential covariance is derived from the primitive phase and amplitude
 identities. No identity between curls or corrected velocities is assumed. -/
-theorem referencePotential_eq_on {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
-    {U : Set Cylinder} (hU : IsOpen U) {K L : ℝ} (hK : K ≠ 0) (hL : L ≠ 0)
+theorem referencePotential_eq_on {Q} (hQ : 0 < Q) h k
+    {U} (hU : IsOpen U) {K L} (hK : K ≠ 0) (hL : L ≠ 0)
     {Φ : Cylinder → ℝ} (hΦ : ContDiffOn ℝ ∞ Φ U) (a : Cylinder → ComplexVector)
-    (Ψ : SpaceTime → ℝ) (v : SpaceTime → ComplexVector)
+    Ψ v
     (hphase : ∀ z ∈ (commonGraph Q h k).source U,
       K * Ψ z = L * Φ ((commonGraph Q h k).map z))
     (hamplitude : ∀ z ∈ (commonGraph Q h k).source U,
@@ -501,9 +401,8 @@ theorem referencePotential_eq_on {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
         (commonGraph Q h k).axial Φ a ((commonGraph Q h k).map z))
       ((commonGraph Q h k).source U) := by
   intro z hz
-  have ho := (commonGraph Q h k).source_open (Real.rpow_pos_of_pos hQ _) hU
   have he : Ψ =ᶠ[𝓝 z] fun y => (L / K) * Φ ((commonGraph Q h k).map y) := by
-    apply eventually_of_mem (ho.mem_nhds hz)
+    apply eventually_of_mem (((commonGraph Q h k).source_open (Real.rpow_pos_of_pos hQ _) hU).mem_nhds hz)
     intro y hy
     apply mul_left_cancel₀ hK
     rw [hphase y hy]
@@ -511,16 +410,37 @@ theorem referencePotential_eq_on {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
   unfold referencePotential
   rw [vectorPotential_congr K _ _ _ _
     (b := fun y => Q ^ (-CoordinateAlgebra.A h) • a ((commonGraph Q h k).map y)) he (hamplitude z hz)]
-  exact commonGraph_vectorPotential_pull hQ h k hK hL hz.1
+  exact (fun {Q : ℝ} hQ h k
+      {K L : ℝ} (hK : K ≠ 0) (hL : L ≠ 0) {Φ : Cylinder → ℝ}
+      {x : SpaceTime} (hr : 0 < x.2 0)
+      (hΦ : DifferentiableAt ℝ Φ ((commonGraph Q h k).map x)) a ↦ show CurlClassBounds.vectorPotential K LinearWaveResidual.coordinateRadius
+        (LinearWaveResidual.spaceDirection 0) (LinearWaveResidual.spaceDirection 1)
+        (LinearWaveResidual.spaceDirection 2)
+        (fun y => (L / K) * Φ ((commonGraph Q h k).map y))
+        (fun y => Q ^ (-CoordinateAlgebra.A h) • a ((commonGraph Q h k).map y)) x =
+        Q ^ (-h) • CurlClassBounds.vectorPotential L PhysicalResidualBridge.ScaledGraph.radius
+          (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
+          (commonGraph Q h k).axial Φ a ((commonGraph Q h k).map x) by
+      let G := commonGraph Q h k
+      have hl : 0 < G.radialScale := Real.rpow_pos_of_pos hQ _
+      have hr' : G.radialScale * x.2 0 ≠ 0 := (mul_pos hl hr).ne'
+      have he := vectorPotential_pull (Γ := G.map) (r := LinearWaveResidual.coordinateRadius)
+        (R := PhysicalResidualBridge.ScaledGraph.radius) (x := x)
+        (Sr := LinearWaveResidual.spaceDirection 0) (Sθ := LinearWaveResidual.spaceDirection 1)
+        (Sz := LinearWaveResidual.spaceDirection 2) hl.ne' hr.ne' hK (div_ne_zero hL hK) (show K * (L / K) = L by field_simp)
+        ((G.map_smoothAt hr').differentiableAt (by simp)) (G.map_radial hr') (G.map_angular hr')
+        (G.map_axial hr') rfl hΦ a G.velocityScale
+      rw [commonGraph_potentialScale hQ] at he
+      exact he) hQ h k hK hL hz.1
     ((hΦ.contDiffAt (hU.mem_nhds hz.2)).differentiableAt (by simp)) a
 
 /-- One Cartesian reference potential supplies every compatible band's
 actual corrected wave. Amplitude and phase compatibility are primitive
 field-value identities; the curl and cutoff derivatives are derived. -/
-theorem reference_correctedWave {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
-    {U : Set Cylinder} (hU : IsOpen U) (hR : ∀ x ∈ U, x.1.1 ≠ 0)
-    {K L : ℝ} (hK : K ≠ 0) (hL : L ≠ 0)
-    {Φ : Cylinder → ℝ} {a : Cylinder → ComplexVector}
+theorem reference_correctedWave {Q} (hQ : 0 < Q) h k
+    {U} (hU : IsOpen U) (hR : ∀ x ∈ U, x.1.1 ≠ 0)
+    {K L} (hK : K ≠ 0) (hL : L ≠ 0)
+    {Φ} {a : Cylinder → ComplexVector}
     (hΦ : ContDiffOn ℝ ∞ Φ U) (ha : ContDiffOn ℝ ∞ a U)
     (hn : ∀ x ∈ U, phaseNormal PhysicalResidualBridge.ScaledGraph.radius
       (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
@@ -528,16 +448,16 @@ theorem reference_correctedWave {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
     (ht : ∀ x ∈ U, normalDot (phaseNormal PhysicalResidualBridge.ScaledGraph.radius
       (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
       (commonGraph Q h k).axial Φ x) (a x) = 0)
-    (Ψ : SpaceTime → ℝ) (v : SpaceTime → ComplexVector)
+    Ψ v
     (hphase : ∀ z ∈ (commonGraph Q h k).source U,
       K * Ψ z = L * Φ ((commonGraph Q h k).map z))
     (hamplitude : ∀ z ∈ (commonGraph Q h k).source U,
       v z = Q ^ (-CoordinateAlgebra.A h) • a ((commonGraph Q h k).map z))
-    {t : ℝ} {q : Space} (hz : (t, q) ∈ (commonGraph Q h k).source U)
+    {t} {q} (hz : (t, q) ∈ (commonGraph Q h k).source U)
     {A : VelocityField} (hA : DifferentiableAt ℝ A (t, CylindricalResidual.chart q))
     (hAvalue : (fun z : SpaceTime => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
       (fun z => CylindricalResidual.frame (z.2 1) (realVector (referencePotential K Ψ v z))))
-    (i : Fin 3) :
+    i :
     (vectorMode L Φ (CurlClassBounds.realizedCoefficient L PhysicalResidualBridge.ScaledGraph.radius
       (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
       (commonGraph Q h k).axial Φ a) ((commonGraph Q h k).map (t, q)) i).re =
@@ -546,27 +466,39 @@ theorem reference_correctedWave {Q : ℝ} (hQ : 0 < Q) (h : ℝ) (k : ℕ)
   let G := commonGraph Q h k
   let B := CurlClassBounds.vectorPotential L PhysicalResidualBridge.ScaledGraph.radius
     G.radial PhysicalResidualBridge.ScaledGraph.angular G.axial Φ a
-  have hgeom := ScaledGraph.geometry G hU hR
-  have hBs := CurlClassBounds.vectorPotential_contDiffOn hgeom L hΦ ha hn
-  have hB i : DifferentiableAt ℝ (fun y => B y i) (G.map (t, q)) :=
-    (((contDiffOn_pi.mp hBs) i).contDiffAt (hU.mem_nhds hz.2)).differentiableAt (by simp)
+  have hC := ScaledGraph.geometry G hU hR
+  have hB i : DifferentiableAt ℝ (B · i) (G.map (t, q)) :=
+    (((contDiffOn_pi.1 (CurlClassBounds.vectorPotential_contDiffOn hC L hΦ ha hn)) i).contDiffAt (hU.mem_nhds hz.2)).differentiableAt (by simp)
   have he := referencePotential_eq_on hQ h k hU hK hL hΦ a Ψ v hphase hamplitude
-  have hre : (fun z : SpaceTime => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
-      (fun z => CylindricalResidual.frame (z.2 1) (ScaledGraph.realPotential G (Q ^ (-h)) B z)) := by
-    filter_upwards [hAvalue, (G.source_open (Real.rpow_pos_of_pos hQ _) hU).mem_nhds hz] with z hAz hzU
-    rw [hAz, he hzU]
-    congr 2
-  have hc := commonGraph_physical_curl hQ h k hz.1 hB hA hre i
-  rw [CurlClassBounds.cylindricalCurl_vectorPotential hgeom hL hΦ ha hn ht hz.2] at hc
-  exact hc
+  have hc := (fun {Q : ℝ} hQ h k
+      {B : Cylinder → ComplexVector} {t : ℝ} {q : Space} (hr : 0 < q 0)
+      (hB : ∀ i, DifferentiableAt ℝ (B · i) ((commonGraph Q h k).map (t, q)))
+      {A : VelocityField} (hA : DifferentiableAt ℝ A (t, CylindricalResidual.chart q))
+      (hD : (fun z : SpaceTime => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
+        (fun z => CylindricalResidual.frame (z.2 1)
+          (ScaledGraph.realPotential (commonGraph Q h k) (Q ^ (-h)) B z))) i ↦ show (CurlClassBounds.cylindricalCurl PhysicalResidualBridge.ScaledGraph.radius
+        (commonGraph Q h k).radial PhysicalResidualBridge.ScaledGraph.angular
+        (commonGraph Q h k).axial B ((commonGraph Q h k).map (t, q)) i).re =
+        Q ^ CoordinateAlgebra.A h * CylindricalResidual.frame (-(q 1))
+          (SpatialCurl.spatialCurl A (t, CylindricalResidual.chart q)) i by
+      have he := ScaledGraph.physical_curl (commonGraph Q h k) (Real.rpow_pos_of_pos hQ _)
+        hr hB (Q ^ (-h)) hA hD i
+      rw [commonGraph_curlScale hQ] at he
+      rw [he, ← mul_assoc, ← Real.rpow_add hQ, add_neg_cancel, Real.rpow_zero, one_mul]) hQ h k hz.1 hB hA (show (fun z => A (z.1, CylindricalResidual.chart z.2)) =ᶠ[𝓝 (t, q)]
+      (fun z => CylindricalResidual.frame (z.2 1) (ScaledGraph.realPotential G (Q ^ (-h)) B z)) by
+          filter_upwards [hAvalue, (G.source_open (Real.rpow_pos_of_pos hQ _) hU).mem_nhds hz] with z hAz hzU
+          rw [hAz, he hzU]
+          congr 2) i
+  rw [CurlClassBounds.cylindricalCurl_vectorPotential hC hL hΦ ha hn ht hz.2] at hc
+  apply hc
 
 /-! ## A concrete Cartesian potential in an actual inverse polar chart -/
 
 theorem realVector_smooth : ContDiff ℝ ∞ realVector := by
-  apply (contDiff_piLp 2).mpr
+  apply (contDiff_piLp 2).2
   intro i
-  simp only [realVector_apply]
-  exact Complex.reCLM.contDiff.comp (ContinuousLinearMap.proj i : ComplexVector →L[ℝ] ℂ).contDiff
+  simp [realVector_apply]
+  exact reCLM.contDiff.comp (ContinuousLinearMap.proj i : ComplexVector →L[ℝ] ℂ).contDiff
 
 noncomputable def polarInput (a : ℝ) (j : PolarCharts.Index) (z : SpaceTime) :
     PhysicalResidualBridge.Plane :=
@@ -581,20 +513,18 @@ noncomputable def cartesianPotential (a : ℝ) (j : PolarCharts.Index)
     (B : SpaceTime → ComplexVector) (z : SpaceTime) : Space :=
   CylindricalResidual.frame (polarInput a j z).2 (realVector (B (polarCoordinates a j z)))
 
-theorem polarInput_smooth {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) :
+theorem polarInput_smooth {a} (ha : 0 < a) j :
     ContDiff ℝ ∞ (polarInput a j) :=
   (PolarCharts.chart_contDiff ha j).comp PhysicalGraphBounds.radialProjection.contDiff
 
-theorem polarCoordinates_smooth {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) :
+theorem polarCoordinates_smooth {a} (ha : 0 < a) j :
     ContDiff ℝ ∞ (polarCoordinates a j) := by
   have hp := polarInput_smooth ha j
-  have hz : ContDiff ℝ ∞ (fun z : SpaceTime => z.2 2) :=
-    (PhysicalGraphBounds.coordinateProjection 2).contDiff
   exact contDiff_fst.prodMk (((hp.fst.smul contDiff_const).add
-    (hp.snd.smul contDiff_const)).add (hz.smul contDiff_const))
+    (hp.snd.smul contDiff_const)).add (((PhysicalGraphBounds.coordinateProjection 2).contDiff : ContDiff ℝ ∞ (fun z : SpaceTime => z.2 2)).smul contDiff_const))
 
-theorem cartesianPotential_smoothAt {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index)
-    {B : SpaceTime → ComplexVector} {z : SpaceTime}
+theorem cartesianPotential_smoothAt {a} (ha : 0 < a) j
+    {B} {z}
     (hB : ContDiffAt ℝ ∞ B (polarCoordinates a j z)) :
     ContDiffAt ℝ ∞ (cartesianPotential a j B) z :=
   (CylindricalResidual.contDiff_frame.contDiffAt.comp z (polarInput_smooth ha j).contDiffAt.snd).clm_apply
@@ -605,7 +535,7 @@ noncomputable def validCylindrical (a : ℝ) (j : PolarCharts.Index) : Set Space
     (z.2 1 - PolarCharts.offset j) ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2) ∧
     PolarCharts.polar (z.2 0, z.2 1) ∈ PolarCharts.chartDomain a j}
 
-theorem validCylindrical_open (a : ℝ) (j : PolarCharts.Index) :
+theorem validCylindrical_open a j :
     IsOpen (validCylindrical a j) :=
   (isOpen_lt continuous_const (PhysicalGraphBounds.coordinateProjection 0).continuous).inter
     ((isOpen_Ioo.preimage ((PhysicalGraphBounds.coordinateProjection 1).continuous.sub continuous_const)).inter
@@ -614,17 +544,15 @@ theorem validCylindrical_open (a : ℝ) (j : PolarCharts.Index) :
           ((PhysicalGraphBounds.coordinateProjection 0).continuous.prodMk
             (PhysicalGraphBounds.coordinateProjection 1).continuous))))
 
-theorem polarInput_forward {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) {z : SpaceTime}
+theorem polarInput_forward {a} (ha : 0 < a) j {z}
     (hz : z ∈ validCylindrical a j) :
     polarInput a j (z.1, CylindricalResidual.chart z.2) = (z.2 0, z.2 1) := by
-  have he : PhysicalGraphBounds.radialProjection (z.1, CylindricalResidual.chart z.2) =
-      PolarCharts.polar (z.2 0, z.2 1) := by
-    simp [PhysicalGraphBounds.radialProjection_apply, CylindricalResidual.chart, PolarCharts.polar]
   unfold polarInput
-  rw [he]
+  rw [(show PhysicalGraphBounds.radialProjection (z.1, CylindricalResidual.chart z.2) =
+      PolarCharts.polar (z.2 0, z.2 1) by simp [PhysicalGraphBounds.radialProjection_apply, CylindricalResidual.chart, PolarCharts.polar])]
   exact PolarCharts.chart_polar ha j hz.1 hz.2.1 hz.2.2
 
-theorem polarCoordinates_forward {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) {z : SpaceTime}
+theorem polarCoordinates_forward {a} (ha : 0 < a) j {z}
     (hz : z ∈ validCylindrical a j) :
     polarCoordinates a j (z.1, CylindricalResidual.chart z.2) = z := by
   unfold polarCoordinates
@@ -634,16 +562,16 @@ theorem polarCoordinates_forward {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) 
   · ext i
     fin_cases i <;> simp [CylindricalResidual.chart]
 
-theorem cartesianPotential_forward {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index)
-    (B : SpaceTime → ComplexVector) {z : SpaceTime} (hz : z ∈ validCylindrical a j) :
+theorem cartesianPotential_forward {a} (ha : 0 < a) j
+    B {z} (hz : z ∈ validCylindrical a j) :
     cartesianPotential a j B (z.1, CylindricalResidual.chart z.2) =
       CylindricalResidual.frame (z.2 1) (realVector (B z)) := by
   unfold cartesianPotential
   rw [polarInput_forward ha j hz, polarCoordinates_forward ha j hz]
 
-theorem cartesianPotential_forward_germ {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index)
-    (B : SpaceTime → ComplexVector) {z : SpaceTime} (hz : z ∈ validCylindrical a j) :
-    (fun w : SpaceTime => cartesianPotential a j B (w.1, CylindricalResidual.chart w.2)) =ᶠ[𝓝 z]
+theorem cartesianPotential_forward_germ {a} (ha : 0 < a) j
+    B {z} (hz : z ∈ validCylindrical a j) :
+    (fun w => cartesianPotential a j B (w.1, CylindricalResidual.chart w.2)) =ᶠ[𝓝 z]
       (fun w => CylindricalResidual.frame (w.2 1) (realVector (B w))) :=
   eventually_of_mem ((validCylindrical_open a j).mem_nhds hz)
     (fun _ hw => cartesianPotential_forward ha j B hw)
@@ -655,25 +583,24 @@ theorem frame_periodic : Periodic CylindricalResidual.frame (2 * Real.pi) := by
 
 /-- Periodicity of the full cylindrical potential gives equality of the
 constructed Cartesian potentials on chart overlaps. -/
-theorem cartesianPotential_overlap {a : ℝ} (ha : 0 < a) (i j : PolarCharts.Index)
-    (B : SpaceTime → ComplexVector)
-    (hB : ∀ t r z : ℝ, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
-    {x : SpaceTime}
+theorem cartesianPotential_overlap {a} (ha : 0 < a) i j
+    B
+    (hB : ∀ t r z, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
+    {x}
     (hi : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a i)
     (hj : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j) :
     cartesianPotential a i B x = cartesianPotential a j B x := by
   let f : PolarCharts.Plane → Space := fun p =>
     CylindricalResidual.frame p.2 (realVector (B (x.1, AxisymmetricResidual.pack p.1 p.2 (x.2 2))))
-  have hf (r : ℝ) : Periodic (fun θ => f (r, θ)) (2 * Real.pi) := by
-    intro θ
-    dsimp only [f]
-    rw [frame_periodic θ]
-    have hper := hB x.1 r (x.2 2) θ
-    dsimp only at hper
-    rw [hper]
-  exact PolarCharts.chart_periodic_agree ha f hf i j hi hj
+  exact PolarCharts.chart_periodic_agree ha f (fun r ↦ show Periodic (fun θ => f (r, θ)) (2 * Real.pi) by
+      intro θ
+      dsimp [f]
+      rw [frame_periodic θ]
+      have hA := hB x.1 r (x.2 2) θ
+      dsimp at hA
+      rw [hA]) i j hi hj
 
-theorem spatialCurl_congr {A B : VelocityField} {z : SpaceTime} (hAB : A =ᶠ[𝓝 z] B) :
+theorem spatialCurl_congr {A B : VelocityField} {z} (hAB : A =ᶠ[𝓝 z] B) :
     SpatialCurl.spatialCurl A z = SpatialCurl.spatialCurl B z :=
   SpatialCurl.curl_eq_of_eventuallyEq
     (hAB.comp_tendsto (continuous_const.prodMk continuous_id).continuousAt)
@@ -683,129 +610,113 @@ local inverse charts. Outside their union it is defined to be zero. -/
 noncomputable def globalCartesianPotential (a : ℝ) (B : SpaceTime → ComplexVector)
     (x : SpaceTime) : Space := by
   classical
-  exact if h : ∃ j : PolarCharts.Index,
+  exact if h : ∃ j,
       PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j then
     cartesianPotential a (Classical.choose h) B x
   else 0
 
-theorem globalCartesianPotential_eq_local {a : ℝ} (ha : 0 < a)
-    (B : SpaceTime → ComplexVector)
-    (hB : ∀ t r z : ℝ, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
-    {x : SpaceTime} (j : PolarCharts.Index)
+theorem globalCartesianPotential_eq_local {a} (ha : 0 < a)
+    B
+    (hB : ∀ t r z, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
+    {x} j
     (hj : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j) :
     globalCartesianPotential a B x = cartesianPotential a j B x := by
-  have he : ∃ i : PolarCharts.Index,
+  have he : ∃ i,
       PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a i := ⟨j, hj⟩
   rw [globalCartesianPotential, dite_eq_left he]
   exact cartesianPotential_overlap ha _ j B hB (Classical.choose_spec he) hj
 
-theorem globalCartesianPotential_germ_local {a : ℝ} (ha : 0 < a)
-    (B : SpaceTime → ComplexVector)
-    (hB : ∀ t r z : ℝ, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
-    {x : SpaceTime} (j : PolarCharts.Index)
-    (hj : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j) :
-    globalCartesianPotential a B =ᶠ[𝓝 x] cartesianPotential a j B := by
-  filter_upwards [PhysicalGraphBounds.radialProjection.continuous.continuousAt
-    ((PolarCharts.chartDomain_open a j).mem_nhds hj)] with y hy
-  exact globalCartesianPotential_eq_local ha B hB j hy
-
-theorem polarCoordinates_radius {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index)
-    {x : SpaceTime} (hj : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j) :
+theorem polarCoordinates_radius {a} (ha : 0 < a) j
+    {x} (hj : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j) :
     (polarCoordinates a j x).2 0 = PolarCharts.radius (PhysicalGraphBounds.radialProjection x) := by
   simp only [polarCoordinates, AxisymmetricResidual.pack_zero, polarInput]
   rw [PolarCharts.chart_eq_localChart ha j hj, PolarCharts.localChart_apply]
 
 theorem globalCartesianPotential_zero {a : ℝ} (ha : 0 < a)
-    {B : SpaceTime → ComplexVector}
-    (hzero : ∀ z : SpaceTime, z.2 0 ≤ a → B z = 0) {x : SpaceTime}
+    {B}
+    (hzero : ∀ z : SpaceTime, z.2 0 ≤ a → B z = 0) {x}
     (hx : PolarCharts.radius (PhysicalGraphBounds.radialProjection x) ≤ a) :
     globalCartesianPotential a B x = 0 := by
   unfold globalCartesianPotential
   split_ifs with h
   · let j := Classical.choose h
-    have hj := Classical.choose_spec h
-    have hz : (polarCoordinates a j x).2 0 ≤ a := by rw [polarCoordinates_radius ha j hj]; exact hx
     change cartesianPotential a j B x = 0
     unfold cartesianPotential
-    rw [hzero _ hz]
+    rw [hzero _ (show (polarCoordinates a j x).2 0 ≤ a by rw [polarCoordinates_radius ha j (Classical.choose_spec h)]; exact hx)]
     simp [realVector, AxisymmetricResidual.pack]
   · rfl
 
 theorem globalCartesianPotential_zero_germ {a : ℝ} (ha : 0 < a)
-    {B : SpaceTime → ComplexVector}
-    (hzero : ∀ z : SpaceTime, z.2 0 ≤ a → B z = 0) {x : SpaceTime}
+    {B}
+    (hzero : ∀ z : SpaceTime, z.2 0 ≤ a → B z = 0) {x}
     (hx : PolarCharts.radius (PhysicalGraphBounds.radialProjection x) < a) :
     globalCartesianPotential a B =ᶠ[𝓝 x] fun _ => 0 := by
-  have hc : Continuous (fun y : SpaceTime =>
-      PolarCharts.radius (PhysicalGraphBounds.radialProjection y)) :=
-    PolarCharts.radius_continuous.comp PhysicalGraphBounds.radialProjection.continuous
-  filter_upwards [(isOpen_lt hc continuous_const).mem_nhds hx] with y hy
+  filter_upwards [(isOpen_lt (PolarCharts.radius_continuous.comp PhysicalGraphBounds.radialProjection.continuous : Continuous (fun y =>
+      PolarCharts.radius (PhysicalGraphBounds.radialProjection y))) continuous_const).mem_nhds hx] with y hy
   exact globalCartesianPotential_zero ha hzero hy.le
 
 /-- The potential need only be smooth on the physical time domain; no
 extension through a possible singular terminal time is required. -/
 theorem globalCartesianPotential_smoothOn {a : ℝ} (ha : 0 < a)
-    {times : Set ℝ} (hTimes : IsOpen times) {B : SpaceTime → ComplexVector}
+    {times} (hTimes : IsOpen times) {B : SpaceTime → ComplexVector}
     (hB : ContDiffOn ℝ ∞ B {z | z.1 ∈ times ∧ 0 < z.2 0})
-    (hper : ∀ t r z : ℝ, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
+    (hper : ∀ t r z, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
     (hzero : ∀ z : SpaceTime, z.2 0 ≤ a → B z = 0) :
     ContDiffOn ℝ ∞ (globalCartesianPotential a B) (times ×ˢ (univ : Set Space)) := by
   intro x hx
   apply ContDiffAt.contDiffWithinAt
-  by_cases hex : ∃ j : PolarCharts.Index,
+  by_cases hex : ∃ j,
       PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j
   · obtain ⟨j, hj⟩ := hex
-    have hrot : 0 < (PolarCharts.rotate j (PhysicalGraphBounds.radialProjection x)).1 := by
-      have hv : a / 4 < (PolarCharts.rotate j (PhysicalGraphBounds.radialProjection x)).1 := hj
-      linarith
-    have hrad : 0 < PolarCharts.radius (PhysicalGraphBounds.radialProjection x) := by
-      rw [← PolarCharts.radius_rotate j]
-      exact PolarCharts.radius_pos_of_fst_pos hrot
-    have hz : (polarCoordinates a j x).1 ∈ times ∧ 0 < (polarCoordinates a j x).2 0 := by
-      constructor
-      · exact hx.1
-      · rw [polarCoordinates_radius ha j hj]
-        exact hrad
-    have hopen : IsOpen {z : SpaceTime | z.1 ∈ times ∧ 0 < z.2 0} :=
-      (hTimes.preimage continuous_fst).inter
-        (isOpen_lt continuous_const (PhysicalGraphBounds.coordinateProjection 0).continuous)
-    exact (cartesianPotential_smoothAt ha j (hB.contDiffAt (hopen.mem_nhds hz))).congr_of_eventuallyEq
-      (globalCartesianPotential_germ_local ha B hper j hj)
-  · have hnorm : ‖PhysicalGraphBounds.radialProjection x‖ ≤ a / 4 := by
+    exact (cartesianPotential_smoothAt ha j (hB.contDiffAt (((hTimes.preimage continuous_fst).inter
+        (isOpen_lt continuous_const (PhysicalGraphBounds.coordinateProjection 0).continuous) : IsOpen {z : SpaceTime | z.1 ∈ times ∧ 0 < z.2 0}).mem_nhds (show (polarCoordinates a j x).1 ∈ times ∧ 0 < (polarCoordinates a j x).2 0 by
+        constructor
+        · exact hx.1
+        · rw [polarCoordinates_radius ha j hj]
+          exact (show 0 < PolarCharts.radius (PhysicalGraphBounds.radialProjection x) by
+              rw [← PolarCharts.radius_rotate j]
+              exact PolarCharts.radius_pos_of_fst_pos (show 0 < (PolarCharts.rotate j (PhysicalGraphBounds.radialProjection x)).1 by
+                  have hv : a / 4 < (PolarCharts.rotate j (PhysicalGraphBounds.radialProjection x)).1 := hj
+                  linarith)))))).congr_of_eventuallyEq
+      ((fun {a : ℝ} ha
+      B
+      (hB : ∀ t r z : ℝ, Periodic (fun θ => B (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi))
+      {x : SpaceTime} j
+      (hj : PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a j) ↦ show globalCartesianPotential a B =ᶠ[𝓝 x] cartesianPotential a j B by
+          filter_upwards [PhysicalGraphBounds.radialProjection.continuous.continuousAt
+            ((PolarCharts.chartDomain_open a j).mem_nhds hj)] with y hy
+          exact globalCartesianPotential_eq_local ha B hB j hy) ha B hper j hj)
+  · have hA : ‖PhysicalGraphBounds.radialProjection x‖ ≤ a / 4 := by
       obtain ⟨j, hj⟩ := PolarCharts.exists_rotate_fst_ge (p := PhysicalGraphBounds.radialProjection x) le_rfl
       by_contra hh
       exact hex ⟨j, lt_of_lt_of_le (lt_of_not_ge hh) hj⟩
-    have hrad : PolarCharts.radius (PhysicalGraphBounds.radialProjection x) < a := by
-      have hb := PolarCharts.radius_le_two_norm (PhysicalGraphBounds.radialProjection x)
-      linarith
-    exact contDiffAt_const.congr_of_eventuallyEq (globalCartesianPotential_zero_germ ha hzero hrad)
+    exact contDiffAt_const.congr_of_eventuallyEq (globalCartesianPotential_zero_germ ha hzero (show PolarCharts.radius (PhysicalGraphBounds.radialProjection x) < a by
+        have hb := PolarCharts.radius_le_two_norm (PhysicalGraphBounds.radialProjection x)
+        linarith))
 
 /-- Integer angular frequency makes the complete potential periodic,
 including its normal coefficient and inverse carrier. -/
-theorem vectorPotential_fullTurn {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {θ : D} {R : D → ℝ} {Vr Vθ Vz : D → D}
-    {Φ : D → ℝ} {a : D → ComplexVector} {slope K : ℝ} (m : ℤ)
+theorem vectorPotential_fullTurn {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    {θ} {R} {Vr Vθ Vz}
+    {Φ} {a : D → ComplexVector} {slope K} (m : ℤ)
     (hR : CopyAngularInvariance.Invariant θ R)
     (hr : CopyAngularInvariance.Invariant θ Vr)
     (hθ : CopyAngularInvariance.Invariant θ Vθ)
     (hz : CopyAngularInvariance.Invariant θ Vz)
     (hΦ : CopyAngularInvariance.AffinePhase θ slope Φ)
-    (ha : CopyAngularInvariance.Invariant θ a) (hfreq : K * slope = (m : ℝ)) (x : D) :
+    (ha : CopyAngularInvariance.Invariant θ a) (hfreq : K * slope = (m : ℝ)) x :
     CurlClassBounds.vectorPotential K R Vr Vθ Vz Φ a (x + (2 * Real.pi) • θ) =
       CurlClassBounds.vectorPotential K R Vr Vθ Vz Φ a x := by
-  have hc := (CopyAngularInvariance.coefficient_invariant hR hr hθ hz hΦ ha).map
-    (fun v => CurlClassBounds.inverseCarrier K • v)
-  have he : phaseFactor K * ((slope * (2 * Real.pi) : ℝ) : ℂ) =
-      (m : ℂ) * (2 * Real.pi * Complex.I) := by
-    have hf : (K : ℂ) * (slope : ℂ) = (m : ℂ) := by exact_mod_cast hfreq
-    unfold phaseFactor
-    push_cast
-    calc
-      _ = ((K : ℂ) * (slope : ℂ)) * (2 * Real.pi * Complex.I) := by ring
-      _ = _ := by rw [hf]
   unfold CurlClassBounds.vectorPotential
-  rw [CopyAngularInvariance.vectorMode_translate hc hΦ, he,
-    Complex.exp_int_mul_two_pi_mul_I, one_smul]
+  rw [CopyAngularInvariance.vectorMode_translate ((CopyAngularInvariance.coefficient_invariant hR hr hθ hz hΦ ha).map
+      (CurlClassBounds.inverseCarrier K • ·)) hΦ, (show phaseFactor K * ((slope * (2 * Real.pi) : ℝ) : ℂ) =
+      (m : ℂ) * (2 * Real.pi * I) by
+      unfold phaseFactor
+      push_cast
+      calc
+        _ = ((K : ℂ) * (slope : ℂ)) * (2 * Real.pi * I) := by ring
+        _ = _ := by rw [(show (K : ℂ) * (slope : ℂ) = (m : ℂ) by exact_mod_cast hfreq)]),
+    exp_int_mul_two_pi_mul_I, one_smul]
 
 end
 

@@ -126,17 +126,17 @@ theorem exists_geometryForwardChoice
     I.parent.T⁻¹ I.total_le_one le_rfl
     I.neighborhood I.neighborhood_measurable I.neighborhood_open I.support_subset I.neighborhood_bound
     I.geometry.initialCoordinate I.delta_pos I.delta_le_one
-  obtain ⟨hn,Q,G,hgraph,hG,herror,hdisplacement,LC,hLC⟩ := I.label.forward_uniform_child S.evolution.inverse I.low
+  obtain ⟨hn,Q,G,hC,hG,hB,hA,LC,hLC⟩ := I.label.forward_uniform_child S.evolution.inverse I.low
     I.normal I.normal_unit I.coordinates I.support I.support_compact J
     I.geometry.δ I.delta_pos I.delta_le_one I.geometry.initialCoordinate I.cutoff_support I.alpha I.alpha_pos
     (profileEnvelope I.parameterSize) hp.1 hp.2.1 k hk (hp.2.2.trans hfrequency)
     hK hell nextEll hnext hnext1
-  refine ⟨⟨hn,Q,G,hgraph,hG,LC,hLC,hdisplacement,?_⟩⟩
+  refine ⟨⟨hn,Q,G,hC,hG,LC,hLC,hA,?_⟩⟩
   intro t x
   constructor
-  · exact (herror t x).1
+  · exact (hB t x).1
   · erw [forwardPressureTerm_eq_coefficient]
-    exact (herror t x).2
+    exact (hB t x).2
 
 namespace GeometryForwardChoice
 

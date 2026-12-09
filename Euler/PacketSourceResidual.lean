@@ -37,8 +37,8 @@ variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
 
 include hT in
 theorem source_residual_tail (A : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (κ : ℝ) (hκ : κ ≠ 0)
-    (t : Icc (0 : ℝ) M.T) (x : Space) (θ : ℝ) :
+    N (hN : 1 ≤ N) κ (hκ : κ ≠ 0)
+    (t : Icc (0 : ℝ) M.T) x θ :
     slicedMomentumResidual (Icc (0 : ℝ) M.T) κ
         ((sourceOperators P M D I).inverseFrame (t,(x,θ)))
         ((sourceOperators P M D I).strain (t,(x,θ)))

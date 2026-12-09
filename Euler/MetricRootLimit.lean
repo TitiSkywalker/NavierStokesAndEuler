@@ -12,6 +12,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Filter
 
 @[expose] public section
 
@@ -25,20 +26,19 @@ open MeasureTheory Set Real InnerProductSpace EulerNoncompactTransport EulerFini
 open scoped Topology
 
 /-- A regularized square root differs from the nonnegative root by at most the regularization. -/
-theorem regularized_root_le (q δ : ℝ) (hq : 0 ≤ q) (hδ : 0 ≤ δ) :
+theorem regularized_root_le q δ (hq : 0 ≤ q) (hδ : 0 ≤ δ) :
     √(q + δ ^ 2) ≤ √q + δ := by
-  apply Real.sqrt_le_iff.mpr
+  apply sqrt_le_iff.2
   refine ⟨add_nonneg (sqrt_nonneg q) hδ, ?_⟩
   have hsq := sq_sqrt hq
   have hp := mul_nonneg (sqrt_nonneg q) hδ
   linarith
 
 /-- The canonical positive regularization sequence converges at every quadratic energy value. -/
-theorem regularized_root_tendsto (q : ℝ) :
-    Filter.Tendsto (fun n => √(q + cutoffScale n ^ 2)) Filter.atTop (𝓝 (√q)) := by
-  have hq : Filter.Tendsto (fun n => q + cutoffScale n ^ 2) Filter.atTop (𝓝 q) := by
-    simpa only [zero_pow (by decide : 2 ≠ 0), add_zero] using
-      (tendsto_const_nhds.add (cutoffScale_tendsto.pow 2))
-  exact (continuous_sqrt.tendsto q).comp hq
+theorem regularized_root_tendsto q :
+    Tendsto (fun n => √(q + cutoffScale n ^ 2)) atTop (𝓝 (√q)) := by
+  exact (continuous_sqrt.tendsto q).comp (show Tendsto (q + cutoffScale · ^ 2) atTop (𝓝 q) by
+      simpa [zero_pow (by decide : 2 ≠ 0), add_zero] using
+        (tendsto_const_nhds.add (cutoffScale_tendsto.pow 2)))
 
 end EulerMetricRootLimit

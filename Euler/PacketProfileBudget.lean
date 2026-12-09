@@ -36,10 +36,10 @@ structure ProfileBudget (G : ProfileRegularity P T hT support a)
     (highShift p)
   pressure : (G.pressure.normalized hT (S.high p) (S.high_pos p)).WordBound 6 R 1 (highShift p)
 
-theorem Field.normalized_wordBound_congr {raw : VectorField}
-    (A : Field P T raw) (hT : 0 ≤ T)
-    (g k : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t) (hk : ∀ t, 0 < k t)
-    (he : g = k) (q d : ℕ) (R C : ℝ)
+theorem Field.normalized_wordBound_congr {raw}
+    (A : Field P T raw) hT
+    g k hg hk
+    (he : g = k) q d R C
     (hb : (A.normalized hT k hk).WordBound q R C d) :
     (A.normalized hT g hg).WordBound q R C d := by
   subst k
@@ -49,7 +49,7 @@ namespace ProfileBudget
 
 variable {S : Scales (Icc (0 : ℝ) T)} {R : ℝ}
 
-theorem transfer {p : ℕ} {support' : Set Space} (hTpos : 0 < T)
+theorem transfer {p} {support'} (hTpos : 0 < T)
     {G : ProfileRegularity P T hT support a} (hG : ProfileBudget G S R p)
     (H : ProfileRegularity P T hT support' a) : ProfileBudget H S R p where
   high := hG.high.normalized_of_raw_eq H.high hT (S.high p) (S.high_pos p) (fun _ _ _ => rfl)

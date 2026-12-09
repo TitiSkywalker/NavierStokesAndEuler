@@ -39,14 +39,14 @@ open Set EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay InnerProdu
 def scaledVelocity (m v w : ℝ → Space) (t₀ a ε τ : ℝ) (i : Fin 3) : ℝ :=
   movingVelocity m v w (physicalTime t₀ a ε τ) i / velocityScale ε i
 
-theorem scaledRay_restore (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
-    (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0) (i : Fin 3) :
+theorem scaledRay_restore m v r {s₀ t₀ a ε τ}
+    (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0) i :
     s₀*rayScale ε i*scaledRay m v r s₀ t₀ a ε τ i = movingRay m v r (physicalTime t₀ a ε τ) i := by
   unfold scaledRay
   field_simp [hs₀, rayScale_ne_zero hε i]
 
-theorem scaledVelocity_restore (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
-    (hε : ε ≠ 0) (i : Fin 3) :
+theorem scaledVelocity_restore m v w {t₀ a ε τ}
+    (hε : ε ≠ 0) i :
     velocityScale ε i*scaledVelocity m v w t₀ a ε τ i = movingVelocity m v w (physicalTime t₀ a ε τ) i := by
   unfold scaledVelocity
   field_simp [velocityScale_ne_zero hε i]
@@ -58,7 +58,7 @@ def scaledTransport (B M : Space →L[ℝ] Space) (m v : ℝ → Space) (a ε t 
   scaledVelocityEntry a ε (fun i j => frameMatrix M (unit (m t)) (unit (v t)) i j +
     frameSkew (frameMatrix B (unit (m t)) (unit (v t))) i j)
 
-theorem movingDenominator_scaling (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem movingDenominator_scaling m v r {s₀ t₀ a ε τ}
     (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0) :
     movingDenominator m v r (physicalTime t₀ a ε τ) = s₀^2 *
       rayDenominator ε (scaledRay m v r s₀ t₀ a ε τ 0)
@@ -67,7 +67,7 @@ theorem movingDenominator_scaling (m v r : ℝ → Space) {s₀ t₀ a ε τ : �
   simp_rw [← scaledRay_restore m v r hs₀ hε]
   exact scaling_denominator s₀ ε (scaledRay m v r s₀ t₀ a ε τ)
 
-theorem movingFlux_scaling (M : Space →L[ℝ] Space) (m v r w : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem movingFlux_scaling M m v r w {s₀ t₀ a ε τ}
     (ha : a ≠ 0) (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0) :
     movingFlux M m v r w (physicalTime t₀ a ε τ) = s₀*a*
       velocityNumerator (scaledAction M m v a ε (physicalTime t₀ a ε τ))
@@ -79,7 +79,7 @@ theorem movingFlux_scaling (M : Space →L[ℝ] Space) (m v r w : ℝ → Space)
   simp_rw [← scaledRay_restore m v r hs₀ hε, ← scaledVelocity_restore m v w hε]
   exact scaling_flux ha s₀ ε _ _ _
 
-theorem scaled_pairing_zero (m v r w : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem scaled_pairing_zero m v r w {s₀ t₀ a ε τ}
     (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
@@ -91,9 +91,9 @@ theorem scaled_pairing_zero (m v r w : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
   rw [hrw] at h
   simp_rw [← scaledRay_restore m v r hs₀ hε, ← scaledVelocity_restore m v w hε] at h
   rw [scaling_pairing] at h
-  exact (mul_eq_zero.mp h).resolve_left (mul_ne_zero hs₀ hε)
+  exact (mul_eq_zero.1 h).resolve_left (mul_ne_zero hs₀ hε)
 
-theorem scaled_denominator_ne_zero (m v r : ℝ → Space) {s₀ t₀ a ε τ : ℝ}
+theorem scaled_denominator_ne_zero m v r {s₀ t₀ a ε τ}
     (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
@@ -104,12 +104,12 @@ theorem scaled_denominator_ne_zero (m v r : ℝ → Space) {s₀ t₀ a ε τ : 
   rw [movingDenominator_eq m v r _ hm hv hmv] at h
   intro hz
   rw [hz, mul_zero] at h
-  exact pow_ne_zero 2 (norm_ne_zero_iff.mpr hr) h
+  exact pow_ne_zero 2 (norm_ne_zero_iff.2 hr) h
 
 /-- The actual three scaled velocity coordinates satisfy the exact projected
 system, including the small middle-row pressure factor `ε²`. -/
-theorem scaledVelocity_hasDerivWithinAt (B M : Space →L[ℝ] Space)
-    {m v r w : ℝ → Space} {s₀ t₀ a ε τ : ℝ} {S U : Set ℝ}
+theorem scaledVelocity_hasDerivWithinAt B M
+    {m v r w} {s₀ t₀ a ε τ} {S U}
     (ha : a ≠ 0) (hε : ε ≠ 0) (hs₀ : s₀ ≠ 0)
     (hmap : MapsTo (physicalTime t₀ a ε) U S)
     (hm : HasDerivWithinAt m (-B.adjoint (m (physicalTime t₀ a ε τ))) S (physicalTime t₀ a ε τ))
@@ -121,8 +121,8 @@ theorem scaledVelocity_hasDerivWithinAt (B M : Space →L[ℝ] Space)
         ‖r (physicalTime t₀ a ε τ)‖^2) • r (physicalTime t₀ a ε τ)) S (physicalTime t₀ a ε τ))
     (hm0 : m (physicalTime t₀ a ε τ) ≠ 0) (hv0 : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
-    (hr0 : r (physicalTime t₀ a ε τ) ≠ 0) (i : Fin 3) :
-    HasDerivWithinAt (fun σ => scaledVelocity m v w t₀ a ε σ i)
+    (hr0 : r (physicalTime t₀ a ε τ) ≠ 0) i :
+    HasDerivWithinAt (scaledVelocity m v w t₀ a ε · i)
       (scaledVelocityRhs (scaledAction M m v a ε (physicalTime t₀ a ε τ))
         (scaledTransport B M m v a ε (physicalTime t₀ a ε τ)) ε
         (scaledRay m v r s₀ t₀ a ε τ) (scaledVelocity m v w t₀ a ε τ) i) U τ := by
@@ -131,6 +131,6 @@ theorem scaledVelocity_hasDerivWithinAt (B M : Space →L[ℝ] Space)
   rw [movingFlux_scaling M m v r w ha hs₀ hε, movingDenominator_scaling m v r hs₀ hε] at h
   simp_rw [← scaledVelocity_restore m v w hε, ← scaledRay_restore m v r hs₀ hε] at h
   rw [scaling_velocity_rate ha hε hs₀ (scaled_denominator_ne_zero m v r hs₀ hε hm0 hv0 hmv hr0)] at h
-  simpa only [scaledVelocityRhs, scaledTransport, scaledVelocity, Function.comp_def] using h
+  simpa [scaledVelocityRhs, scaledTransport, scaledVelocity, Function.comp_def] using h
 
 end EulerPacketMovingFrame

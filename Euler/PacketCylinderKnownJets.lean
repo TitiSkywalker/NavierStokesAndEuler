@@ -44,7 +44,7 @@ variable {P T : ℝ} [Fact (0 < P)] {p : ℕ} {a : ℕ → Profile}
 
 /-- No grade at or above p is used to obtain the spatial part of the known jets. -/
 def PrefixFields.knownJet (F : PrefixFields P T p a) (O : Operators) (hp : 1 ≤ p) (i : ℕ) :
-    SpatialJetField P T (fun z => knownJets O p a z i) := by
+    SpatialJetField P T (knownJets O p a · i) := by
   classical
   by_cases hi : i < p
   · by_cases hz : i = 0

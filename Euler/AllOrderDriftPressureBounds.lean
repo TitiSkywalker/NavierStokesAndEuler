@@ -41,17 +41,14 @@ variable (period : ℝ) [Fact (0 < period)]
 
 /-- Scaling a small error and its first derivatives leaves a linear
 smallness factor in the actual quadratic source bound. -/
-theorem sourceBound_scaling {B0 B1 A0 A2 residual E DE δ : ℝ}
+theorem sourceBound_scaling {B0 B1 A0 A2 residual E DE δ}
     (hA2 : 0 ≤ A2) (hE : 0 ≤ E) (hDE : 0 ≤ DE)
     (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1) (hr : residual ≤ δ) :
     sourceBound period B0 B1 A0 A2 residual (δ*E) (δ*DE) ≤
       sourceBound period B0 B1 A0 A2 1 E DE*δ := by
   have hP := productConstant_nonneg period 3
-  have hquad : 0 ≤ productConstant period 3*E*DE + A2*productConstant period 3*E^2 := by positivity
-  have hsq : δ^2 ≤ δ := by nlinarith
-  have hm := mul_le_mul_of_nonneg_left hsq hquad
   unfold sourceBound
-  linarith only [hr, hm]
+  linarith only [hr, (mul_le_mul_of_nonneg_left (show δ^2 ≤ δ by nlinarith) (show 0 ≤ productConstant period 3*E*DE + A2*productConstant period 3*E^2 by positivity))]
 
 end EulerGevreyCorrectionSourceBounds
 
@@ -87,37 +84,30 @@ def Budget.timeDerivativeCost (B : Budget period hT A) (q : ℕ) (hq : 6 ≤ q) 
   (1+2*(B.spatial q hq).full.M*(448*(B.spatial q hq).full.B+1))*B.sourceCost period q hq
 
 theorem Budget.baseCorrectionSize_nonneg (B : Budget period hT A) :
-    0 ≤ B.baseCorrectionSize period := by
-  exact div_nonneg (zero_le_one.trans (metricAmplification_one_le B.metric.c_pos)) (by norm_num)
+    0 ≤ B.baseCorrectionSize period := div_nonneg (zero_le_one.trans (metricAmplification_one_le B.metric.c_pos)) (by norm_num)
 
-theorem Budget.sourceSize_le_delta (B : Budget period hT A) (q : ℕ) (hq : 6 ≤ q) :
+theorem Budget.sourceSize_le_delta (B : Budget period hT A) q hq :
     B.sourceSize period q hq ≤ B.sourceCost period q hq*B.delta := by
-  have hr : (B.spatial q hq).full.residual ≤ B.delta :=
-    (B.residual_le_delta period q hq).trans (by have := B.delta_pos; linarith)
   have hE := B.baseCorrectionSize_nonneg period
-  have hDE : 0 ≤ (8/B.initialRadius)*B.baseCorrectionSize period :=
-    mul_nonneg (div_nonneg (by norm_num) B.radius_pos.le) hE
-  have h := sourceBound_scaling period (B0 := (B.spatial q hq).full.B0)
-    (B1 := (B.spatial q hq).full.B1) (A0 := (B.spatial q hq).full.A0)
-    (B.spatial q hq).full.A2_nonneg hE hDE
-    B.delta_pos.le B.delta_le_one hr
-  convert h using 1
-  · dsimp [Budget.sourceSize, Budget.correctionSize, Budget.baseCorrectionSize]
-    congr 1 <;> ring
+  convert (sourceBound_scaling period (B0 := (B.spatial q hq).full.B0)
+      (B1 := (B.spatial q hq).full.B1) (A0 := (B.spatial q hq).full.A0)
+      (B.spatial q hq).full.A2_nonneg hE (mul_nonneg (div_nonneg (by norm_num) B.radius_pos.le) hE : 0 ≤ (8/B.initialRadius)*B.baseCorrectionSize period)
+      B.delta_pos.le B.delta_le_one ((B.residual_le_delta period q hq).trans (by have := B.delta_pos; linarith) : (B.spatial q hq).full.residual ≤ B.delta)) using 1
+  · grind [sourceSize, correctionSize, baseCorrectionSize]
   · rfl
 
-theorem tower_weightedNorm_eq (F : FieldTower period T) (s u N : ℕ)
-    (hs : N+6 ≤ s) (hu : N+6 ≤ u) (r : ℝ) (t : Icc (0 : ℝ) T) :
+theorem tower_weightedNorm_eq (F : FieldTower period T) s u N
+    (hs : N+6 ≤ s) (hu : N+6 ≤ u) r t :
     weightedNorm period 6 N r (F.realization s t) =
       weightedNorm period 6 N r (F.realization u t) := by
   apply weightedNorm_unique period 6 N r _ _ _ hs hu
-  rw [F.value_eq, F.value_eq]
+  simp only [F.value_eq]
 
 /-- The pressure is the actual common signed pressure obtained from the
 coercive elliptic inverse, with an explicit smaller-radius bound. -/
 theorem Budget.pressureTower_reducedNorm (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (N : ℕ) (hNq : N+4 ≤ q)
-    (s : ℕ) (hs : N+6 ≤ s) (t : Icc (0 : ℝ) T) :
+    (q : ℕ) (hq : 6 ≤ q) N (hNq : N+4 ≤ q)
+    s (hs : N+6 ≤ s) t :
     weightedNorm period 6 N (B.reducedRadius period) ((B.pressureTower period).realization s t) ≤
       2*(B.spatial q hq).full.M*B.sourceSize period q hq := by
   have hrR : B.reducedRadius period ≤ B.radius t := by
@@ -141,16 +131,15 @@ theorem Budget.pressureTower_reducedNorm (B : Budget period hT A)
 /-- The actual continuous time-derivative field has the bound obtained
 from its literal raw-source and signed-pressure equation. -/
 theorem Budget.timeDerivativeTower_reducedNorm (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (N : ℕ) (hNq : N+4 ≤ q)
-    (s : ℕ) (hs : N+6 ≤ s) (t : Icc (0 : ℝ) T) :
+    (q : ℕ) (hq : 6 ≤ q) N (hNq : N+4 ≤ q)
+    s (hs : N+6 ≤ s) t :
     weightedNorm period 6 N (B.reducedRadius period) ((B.timeDerivativeTower period).realization s t) ≤
       (1+2*(B.spatial q hq).full.M*(448*(B.spatial q hq).full.B+1))*B.sourceSize period q hq := by
-  have hrR : B.reducedRadius period ≤ B.radius t := by
-    have h := B.reducedRadius_le_half period t
-    have hp := (B.spatial q hq).full.radius_pos t
-    linarith
   have h := timeSource_smallerRadius_bound period (B.spatial q hq).full N (by omega) (by omega)
-    t (B.reducedRadius period) (B.reducedRadius_pos period) hrR
+    t (B.reducedRadius period) (B.reducedRadius_pos period) (show B.reducedRadius period ≤ B.radius t by
+        have h := B.reducedRadius_le_half period t
+        have hp := (B.spatial q hq).full.radius_pos t
+        linarith)
     (B.correctionSize period) ((8/B.initialRadius)*B.correctionSize period)
     ((B.fieldTower period).realization (q+3) t)
     (B.fieldTower_reducedNorm period (q+3) N (by omega) t)
@@ -165,26 +154,26 @@ theorem Budget.timeDerivativeTower_reducedNorm (B : Budget period hT A)
 
 /-- The actual pressure-gradient norm is linear in the target error. -/
 theorem Budget.pressureTower_reducedNorm_delta (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (N : ℕ) (hNq : N+4 ≤ q)
-    (s : ℕ) (hs : N+6 ≤ s) (t : Icc (0 : ℝ) T) :
+    q hq N (hNq : N+4 ≤ q)
+    s (hs : N+6 ≤ s) t :
     weightedNorm period 6 N (B.reducedRadius period) ((B.pressureTower period).realization s t) ≤
       B.pressureCost period q hq*B.delta := by
   have hM := zero_le_one.trans (B.spatial q hq).full.M_one_le
   exact (B.pressureTower_reducedNorm period q hq N hNq s hs t).trans
     ((mul_le_mul_of_nonneg_left (B.sourceSize_le_delta period q hq) (by positivity)).trans_eq
-      (by unfold Budget.pressureCost; ring))
+      (by unfold pressureCost; ring))
 
 /-- The actual first time derivative has the same linear target-error
 factor, at the same fixed radius and every finite external cutoff. -/
 theorem Budget.timeDerivativeTower_reducedNorm_delta (B : Budget period hT A)
-    (q : ℕ) (hq : 6 ≤ q) (N : ℕ) (hNq : N+4 ≤ q)
-    (s : ℕ) (hs : N+6 ≤ s) (t : Icc (0 : ℝ) T) :
+    q hq N (hNq : N+4 ≤ q)
+    s (hs : N+6 ≤ s) t :
     weightedNorm period 6 N (B.reducedRadius period) ((B.timeDerivativeTower period).realization s t) ≤
       B.timeDerivativeCost period q hq*B.delta := by
   have hM := zero_le_one.trans (B.spatial q hq).full.M_one_le
   have hB := (B.spatial q hq).full.B_nonneg
   exact (B.timeDerivativeTower_reducedNorm period q hq N hNq s hs t).trans
     ((mul_le_mul_of_nonneg_left (B.sourceSize_le_delta period q hq) (by positivity)).trans_eq
-      (by unfold Budget.timeDerivativeCost; ring))
+      (by unfold timeDerivativeCost; ring))
 
 end EulerAllOrderDriftCorrection

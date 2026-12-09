@@ -14,6 +14,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -31,24 +32,24 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
 /-- Only actual support and literal mean zero are added to the existing field witness. -/
-def transverseForcing (D : EulerTransversePacketProvider.Data U) {raw : VectorField}
+def transverseForcing (D : Data U) {raw : VectorField}
     (G : Field P D.T raw)
     (hs : ∀ t, G.path t ∈ Supported P Space D.support D.support_measurable)
     (hm : ∀ (t : Icc (0 : ℝ) D.T) x,
       (∫ θ in (0 : ℝ)..P, raw (t,(x,θ))) = 0) :
-    EulerTransversePacketProvider.Forcing P D raw where
+    Forcing P D raw where
   path := supportedPath P D.support D.support_measurable G.path hs
-  path_orbit := by simpa only [include_supportedPath] using G.orbit
-  raw_eq t x θ := by simpa only [include_supportedPath] using G.raw_eq t x θ
+  path_orbit := by simpa [include_supportedPath] using G.orbit
+  raw_eq t x θ := by simpa [include_supportedPath] using G.raw_eq t x θ
   mean_zero t := G.average_zero_of_raw_integral hm t
 
 /-- A literal compact-support proof may be used directly, without selecting a new representative. -/
-def transverseForcingOfRaw (D : EulerTransversePacketProvider.Data U) {raw : VectorField}
+def transverseForcingOfRaw (D : Data U) {raw : VectorField}
     (G : Field P D.T raw)
-    (hs : ∀ (t : Icc (0 : ℝ) D.T) x, x ∉ D.support → ∀ θ : ℝ, raw (t,(x,θ)) = 0)
+    (hs : ∀ (t : Icc (0 : ℝ) D.T) x, x ∉ D.support → ∀ θ, raw (t,(x,θ)) = 0)
     (hm : ∀ (t : Icc (0 : ℝ) D.T) x,
       (∫ θ in (0 : ℝ)..P, raw (t,(x,θ))) = 0) :
-    EulerTransversePacketProvider.Forcing P D raw :=
+    Forcing P D raw :=
   G.transverseForcing D (G.supported_of_raw_zero D.support D.support_measurable hs) hm
 
 end EulerPacketCylinderField.Field

@@ -86,32 +86,31 @@ noncomputable def freezeDirections (d : LinearWaveBounds.GraphDirections D) (m :
     LinearWaveBounds.GraphDirections D :=
   { d with radialScale := fun _ => d.radialScale m, fastScale := fun _ => d.fastScale m }
 
-@[simp] theorem freezeStrip_domain (s : StripData D) (m : ℕ) :
+@[simp] theorem freezeStrip_domain (s : StripData D) m :
     (freezeStrip s m).domain = s.domain := rfl
 
-@[simp] theorem freezeStrip_epsilon (s : StripData D) (m n : ℕ) :
+@[simp] theorem freezeStrip_epsilon (s : StripData D) m n :
     (freezeStrip s m).epsilon n = s.epsilon m := rfl
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-@[simp] theorem freezeState_covariance (u : State D) (m n : ℕ) (i j : Fin 3) :
+@[simp] theorem freezeState_covariance (u : State D) m n i j :
     (freezeState u m).covariance i j n = u.covariance i j m := rfl
 
-@[simp] theorem freezeState_theta (c : Context D) (u : State D) (m n : ℕ) :
+@[simp] theorem freezeState_theta c (u : State D) m n :
     (freezeState u m).thetaResidual (freezeContext c m) n = u.thetaResidual c m := rfl
 
-@[simp] theorem freezeState_axial (c : Context D) (u : State D) (m n : ℕ) :
+@[simp] theorem freezeState_axial c (u : State D) m n :
     (freezeState u m).axialResidual (freezeContext c m) n = u.axialResidual c m := rfl
 
-@[simp] theorem freezeContext_frame (c : Context D) (m n : ℕ) :
+@[simp] theorem freezeContext_frame (c : Context D) m n :
     HarmonicResidual.contextFrame (freezeContext c m) n = HarmonicResidual.contextFrame c m := rfl
 
-theorem freezeState_coherent (u : State D) (m n nr : ℕ) (U : Set D) :
+theorem freezeState_coherent u m n nr U :
     PhysicalResidualNaturality.StateOn U (ContinuousLinearEquiv.refl ℝ D) 1 1
       (freezeState u m) (freezeState u m) n nr := by
-  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [PhysicalResidualNaturality.ScalarOn, freezeState, freezeTriple]
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [PhysicalResidualNaturality.ScalarOn, freezeState, freezeTriple]
 
-theorem freezeContext_coherent (c : Context D) (m n nr : ℕ) (U : Set D) :
+theorem freezeContext_coherent c m n nr U :
     PhysicalResidualNaturality.ContextOn U (ContinuousLinearEquiv.refl ℝ D) 1 1
       (freezeContext c m) (freezeContext c m) n nr := by
   refine ⟨?_, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
@@ -122,19 +121,8 @@ end Freeze
 
 /-! ## The evaluation point carries no torus or angle dependence -/
 
-/-- Equality uses exactly the source and target epsilons. No equality of
-their unrelated domains, phase frames, or native backgrounds is needed. -/
-theorem stateRequest_freeze (s sr : StripData Cylinder) (P : SignedStressPrimitive.Patch)
-    (h : ℝ) (c : Context Point) (u : State Point) (m n : ℕ)
-    (hepsilon : sr.epsilon n = s.epsilon m) (x : Cylinder) :
-    PhysicalSignedWave.stateRequest sr P h (freezeContext c m) (freezeState u m) n x =
-      PhysicalSignedWave.stateRequest s P h c u m x := by
-  change (sr.epsilon n)⁻¹ • _ = (s.epsilon m)⁻¹ • _
-  rw [hepsilon]
-  rfl
-
 theorem stateRequest_freeze_full (s : StripData Point) (sr : StripData Cylinder)
-    (P : SignedStressPrimitive.Patch) (h : ℝ) (c : Context Point) (u : State Point) (m n : ℕ)
+    P h (c : Context Point) (u : State Point) m n
     (hepsilon : sr.epsilon n = s.epsilon m) (x : Cylinder) :
     PhysicalSignedWave.stateRequest sr P h (freezeContext c m) (freezeState u m) n x =
       LocalSignedRequest.fullRequest s P (2 * h) c u m (PhysicalResidualTZ.swapCylinder x) := by
@@ -142,23 +130,22 @@ theorem stateRequest_freeze_full (s : StripData Point) (sr : StripData Cylinder)
   rw [hepsilon]
   rfl
 
-@[simp] theorem stateRequest_freezeStrip (s : StripData Cylinder) (P : SignedStressPrimitive.Patch)
-    (h : ℝ) (c : Context Point) (u : State Point) (m n : ℕ) (x : Cylinder) :
+@[simp] theorem stateRequest_freezeStrip (s : StripData Cylinder) P
+    h (c : Context Point) (u : State Point) m n (x : Cylinder) :
     PhysicalSignedWave.stateRequest (freezeStrip s m) P h (freezeContext c m) (freezeState u m) n x =
-      PhysicalSignedWave.stateRequest s P h c u m x :=
-  stateRequest_freeze s (freezeStrip s m) P h c u m n rfl x
+      PhysicalSignedWave.stateRequest s P h c u m x := by aesop
 
 /-! ## Identity band views of the native primary -/
 
-theorem ratioPower_self {Q : ℝ} (hQ : 0 < Q) (a : ℝ) :
+theorem ratioPower_self {Q} (hQ : 0 < Q) a :
     PhysicalParticularWave.ratioPower Q Q a = 1 :=
   div_self (Real.rpow_pos_of_pos hQ a).ne'
 
-theorem slowChange_self (h : ℝ) {Q : ℝ} (hQ : 0 < Q) (z : Plane) :
+theorem slowChange_self h {Q} (hQ : 0 < Q) (z : Plane) :
     PhysicalSignedWave.slowChange h Q Q z = z := by
   simp [PhysicalSignedWave.slowChange, ratioPower_self hQ]
 
-theorem requestChart_self (h : ℝ) {Q : ℝ} (hQ : 0 < Q) :
+theorem requestChart_self h {Q} (hQ : 0 < Q) :
     PhysicalSignedWave.requestChart h hQ hQ 0 = ContinuousLinearEquiv.refl ℝ Point := by
   ext x <;>
   simp [PhysicalSignedWave.requestChart_apply, ratioPower_self hQ, slowChange_self h hQ,
@@ -184,15 +171,15 @@ noncomputable def identityViews (B : PhysicalSignedWave.PrimaryData U) (m : ℕ)
   directions := B.directions
   background := B.base
 
-@[simp] theorem identityViews_map (B : PhysicalSignedWave.PrimaryData U) (m : ℕ)
-    (h Q : ℝ) (cover : ℕ) (hQ : 0 < Q) (hfrequency : B.base.frequency m ≠ 0)
-    (n : ℕ) (x : Cylinder) :
+@[simp] theorem identityViews_map (B : PhysicalSignedWave.PrimaryData U) m
+    h Q cover hQ hfrequency
+    n (x : Cylinder) :
     (identityViews B m h Q cover hQ hfrequency).map n x = x := by
   simp [PhysicalSignedWave.PrimaryData.Views.map, identityViews,
     ratioPower_self hQ, CommonCoverSolve.coverPower]
 
-@[simp] theorem identityViews_velocity (B : PhysicalSignedWave.PrimaryData U) (m : ℕ)
-    (h Q : ℝ) (cover : ℕ) (hQ : 0 < Q) (hfrequency : B.base.frequency m ≠ 0) (n : ℕ) :
+@[simp] theorem identityViews_velocity (B : PhysicalSignedWave.PrimaryData U) m
+    h Q cover hQ hfrequency n :
     (identityViews B m h Q cover hQ hfrequency).velocity n = 1 :=
   ratioPower_self hQ _
 
@@ -227,14 +214,14 @@ noncomputable def stateData : (identityViews B m h Q cover hQ hfrequency).StateD
       (PhysicalSignedWave.requestChart h hQ hQ (cover - cover))
       (PhysicalParticularWave.velocityWeight h Q Q) (PhysicalParticularWave.ratioPower Q Q (1 / 2))
       (freezeState u m) (freezeState u m) n m
-    simp only [Nat.sub_self, requestChart_self, PhysicalParticularWave.velocityWeight, ratioPower_self hQ]
+    simp [Nat.sub_self, requestChart_self, PhysicalParticularWave.velocityWeight, ratioPower_self hQ]
     exact freezeState_coherent u m n m _
   context_coherent n := by
     change PhysicalResidualNaturality.ContextOn (PhysicalMeanDomain.slowDomain R.carrier)
       (PhysicalSignedWave.requestChart h hQ hQ (cover - cover))
       (PhysicalParticularWave.velocityWeight h Q Q) (PhysicalParticularWave.ratioPower Q Q (1 / 2))
       (freezeContext c m) (freezeContext c m) n m
-    simp only [Nat.sub_self, requestChart_self, PhysicalParticularWave.velocityWeight, ratioPower_self hQ]
+    simp [Nat.sub_self, requestChart_self, PhysicalParticularWave.velocityWeight, ratioPower_self hQ]
     exact freezeContext_coherent c m n m _
   time_pos x hx := R.time_pos _ (hslow x hx)
   fibers _ x hx _ _ := hslow x hx
@@ -245,13 +232,13 @@ noncomputable def stateData : (identityViews B m h Q cover hQ hfrequency).StateD
     rw [slowChange_self h hQ]
     exact hslow x hx
   reference_theta_smooth _ := by
-    simpa only [freezeState_theta] using (H.theta P.a_pos P.a_lt_b).smooth m
+    simpa [freezeState_theta] using (H.theta P.a_pos P.a_lt_b).smooth m
   reference_axial_smooth _ := by
-    simpa only [freezeState_axial] using (H.axial P.a_pos P.a_lt_b hp).smooth m
+    simpa [freezeState_axial] using (H.axial P.a_pos P.a_lt_b hp).smooth m
   reference_theta_periodic _ := by
-    simpa only [freezeState_theta] using (H.theta P.a_pos P.a_lt_b).periodic m
+    simpa [freezeState_theta] using (H.theta P.a_pos P.a_lt_b).periodic m
   reference_axial_periodic _ := by
-    simpa only [freezeState_axial] using (H.axial P.a_pos P.a_lt_b hp).periodic m
+    simpa [freezeState_axial] using (H.axial P.a_pos P.a_lt_b hp).periodic m
 
 /-- Exact binding to the original common-coordinate full signed request.
 The swap only puts the slow coordinates into their original `(time,axial)` order. -/

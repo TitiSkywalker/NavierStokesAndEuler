@@ -31,46 +31,41 @@ open Set MeasureTheory ContinuousLinearMap EulerSmoothLimit EulerLiftedGradientS
   EulerCylinderScalarPrimitive EulerCylinderFieldReflection
 open scoped ContDiff
 
-theorem terminal_map {U V : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+theorem terminal_map {U V} [NormedAddCommGroup U] [NormedSpace ℝ U]
     [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (δ : ℝ) (hδ : 0 < δ) (ξ : U) (L : U →L[ℝ] V) :
-    terminal δ hδ (L ξ) = EulerCylinderConstantMap.map period L (terminal δ hδ ξ) := by
+    δ hδ ξ (L : U →L[ℝ] V) :
+    terminal δ hδ (L ξ) = map period L (terminal δ hδ ξ) := by
   apply Lp.ext
   filter_upwards [terminal_ae δ hδ (L ξ),map_ae period L (terminal δ hδ ξ),
     terminal_ae δ hδ ξ] with x hl hr hu
   rw [hl,hr,hu]
   exact (L.map_smul (scalarField δ x) ξ).symm
 
-theorem terminal_vector_average (δ : ℝ) (hδ : 0 < δ) :
-    average period (terminal δ hδ unitVector) = 0 := by
-  let J := EulerCylinderSmoothOrbit.sobolev period 3 (terminal δ hδ unitVector)
-    (terminal_orbit_contDiff δ hδ unitVector)
-  have hval : value period J = terminal δ hδ unitVector :=
-    EulerCylinderSmoothOrbit.sobolev_value period 3 (terminal δ hδ unitVector)
-      (terminal_orbit_contDiff δ hδ unitVector)
-  have hrep : (value period J : LiftDomain period → Space) =ᵐ[liftMeasure period]
-      field δ unitVector := by
-    rw [hval]
-    exact terminal_ae δ hδ unitVector
-  have havg := (average_eq_zero_iff period J (field δ unitVector)
-    (compactField δ hδ unitVector).continuous hrep).2 (field_integral_zero δ unitVector)
-  rwa [hval] at havg
-
-theorem terminal_average_zero {U : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
-    [CompleteSpace U] (δ : ℝ) (hδ : 0 < δ) (ξ : U) :
+theorem terminal_average_zero {U} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    [CompleteSpace U] δ hδ (ξ : U) :
     average period (terminal δ hδ ξ) = 0 := by
   let L : Space →L[ℝ] U := (toSpanSingleton ℝ ξ).comp scalarProject
-  have hunit : scalarProject unitVector = 1 := by
-    simpa only [scalarEmbed,toSpanSingleton_apply,one_smul] using project_embed 1
-  have hL : L unitVector = ξ := by
-    change scalarProject unitVector • ξ = ξ
-    rw [hunit,one_smul]
-  rw [← hL,terminal_map δ hδ unitVector L,
-    average_intertwines period (EulerCylinderConstantMap.map period L)
+  have terminal_vector_average (δ : ℝ) (hδ : 0 < δ) :
+      average period (terminal δ hδ unitVector) = 0 := by
+    let J := sobolev period 3 (terminal δ hδ unitVector)
+      (terminal_orbit_contDiff δ hδ unitVector)
+    have hA : value period J = terminal δ hδ unitVector :=
+      sobolev_value period 3 (terminal δ hδ unitVector)
+        (terminal_orbit_contDiff δ hδ unitVector)
+    have hB := (average_eq_zero_iff period J (field δ unitVector)
+      (compactField δ hδ unitVector).continuous (show (value period J : LiftDomain period → Space) =ᵐ[liftMeasure period]
+        field δ unitVector by
+          rw [hA]
+          exact terminal_ae δ hδ unitVector)).2 (field_integral_zero δ unitVector)
+    rwa [hA] at hB
+  rw [← (show L unitVector = ξ by
+      change scalarProject unitVector • ξ = ξ
+      rw [(show scalarProject unitVector = 1 by simpa [scalarEmbed,toSpanSingleton_apply,one_smul] using project_embed 1),one_smul]),terminal_map δ hδ unitVector L,
+    average_intertwines period (map period L)
       (fun s u => map_translation period L (0,s) u),terminal_vector_average δ hδ,map_zero]
 
-theorem terminal_supported {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
-    (δ : ℝ) (hδ : 0 < δ) (ξ : U) (S : Set Space) (hS : MeasurableSet S)
+theorem terminal_supported {U} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
+    δ hδ ξ S hS
     (hs : tsupport innerCutoff ⊆ S) : terminal δ hδ ξ ∈ Supported period U S hS := by
   apply (mem_supportedSpace_ae (liftMeasure period) (spatialSet period S)
     (spatialSet_measurable period S hS) _).2
@@ -79,11 +74,11 @@ theorem terminal_supported {U : Type*} [NormedAddCommGroup U] [InnerProductSpace
   apply field_zero_outside δ ξ x
   exact fun hh => hn (hs hh)
 
-theorem terminal_reflection {U : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
-    (δ : ℝ) (hδ : 0 < δ) (ξ : U) :
+theorem terminal_reflection {U} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    δ hδ (ξ : U) :
     reflection period (terminal δ hδ ξ) = -terminal δ hδ ξ := by
-  simpa only [neg_one_smul] using reflection_of_representative period
+  simpa [neg_one_smul] using reflection_of_representative period
     (terminal δ hδ ξ) (field δ ξ) (terminal_ae δ hδ ξ) (-1)
-    (fun x => by simpa only [neg_one_smul] using field_odd δ ξ x)
+    (fun x => by simpa [neg_one_smul] using field_odd δ ξ x)
 
 end EulerPacketTerminalDatum

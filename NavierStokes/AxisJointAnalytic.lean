@@ -31,13 +31,12 @@ open scoped Topology
 
 private theorem ratio_lt_one {R s : ℝ} (hR : 1 ≤ R) (hs : R / 20 < s) :
     R * (1 / 20 / s) < 1 := by
-  have hs0 : 0 < s := lt_trans (by positivity : 0 < R / 20) hs
   calc
     R * (1 / 20 / s) = R / 20 / s := by ring
-    _ < 1 := (div_lt_one hs0).mpr hs
+    _ < 1 := (div_lt_one (lt_trans (by positivity : 0 < R / 20) hs : 0 < s)).2 hs
 
-private theorem term_bound {R s C : ℝ} (hR : 0 ≤ R) (_hC : 0 ≤ C) (_hs : 0 < s)
-    {Y z : ℂ} (hY : ‖Y‖ ≤ R) (n : ℕ)
+private theorem term_bound {R s C} (hR : 0 ≤ R) (_hC : 0 ≤ C) (_hs : 0 < s)
+    {Y z : ℂ} (hY : ‖Y‖ ≤ R) n
     (hz : ‖z‖ ≤ C * (1 / 20 / s) ^ n) :
     ‖Y ^ n * z‖ ≤ C * (R * (1 / 20 / s)) ^ n := by
   rw [norm_mul, norm_pow]

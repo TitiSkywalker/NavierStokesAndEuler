@@ -46,56 +46,43 @@ open scoped ContDiff Topology Interval
 noncomputable def moment (n : ℕ) (f : ℝ → ℝ) : ℝ := ∫ r, r ^ n * f r
 
 theorem weighted_integrable {f : ℝ → ℝ} (hf : Continuous f)
-    (hs : HasCompactSupport f) (n : ℕ) : Integrable (fun r => r ^ n * f r) :=
+    (hs : HasCompactSupport f) n : Integrable (fun r => r ^ n * f r) :=
   ((continuous_id.pow n).mul hf).integrable_of_hasCompactSupport hs.mul_left
 
-theorem moment_add {f g : ℝ → ℝ} (n : ℕ)
+theorem moment_add {f g} n
     (hf : Integrable (fun r => r ^ n * f r))
     (hg : Integrable (fun r => r ^ n * g r)) :
-    moment n (fun r => f r + g r) = moment n f + moment n g := by
-  simp only [moment, mul_add]
-  exact integral_add hf hg
+    moment n (fun r => f r + g r) = moment n f + moment n g := by simp_all [moment, mul_add, integral_add]
 
-theorem moment_sub {f g : ℝ → ℝ} (n : ℕ)
+theorem moment_sub {f g} n
     (hf : Integrable (fun r => r ^ n * f r))
     (hg : Integrable (fun r => r ^ n * g r)) :
-    moment n (fun r => f r - g r) = moment n f - moment n g := by
-  simp only [moment, mul_sub]
-  exact integral_sub hf hg
+    moment n (fun r => f r - g r) = moment n f - moment n g := by simp_all [moment, mul_sub, integral_sub]
 
-theorem moment_const_mul (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
-    moment n (fun r => c * f r) = c * moment n f := by
-  simp only [moment, ← mul_assoc, mul_comm _ c]
-  simp only [mul_assoc, integral_const_mul]
-
-theorem moment_mul_const (n : ℕ) (f : ℝ → ℝ) (c : ℝ) :
-    moment n (fun r => f r * c) = moment n f * c := by
-  simp only [moment, ← mul_assoc, integral_mul_const]
+theorem moment_const_mul n c f :
+    moment n (c * f ·) = c * moment n f := by simp [moment, ← mul_assoc, mul_comm _ c, mul_assoc, integral_const_mul, mul_comm]
 
 theorem deriv_smooth {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (deriv f) :=
   (hf.fderiv_right (by simp)).clm_apply contDiff_const
 
-theorem ae_radial_ne_zero : ∀ᵐ r : ℝ, r ≠ 0 := by
-  simpa only [mem_singleton_iff] using (countable_singleton (0 : ℝ)).ae_notMem volume
+theorem ae_radial_ne_zero : ∀ᵐ r : ℝ, r ≠ 0 := by simp [Measure.ae_ne]
 
 /-- Weighted integration by parts; compact support supplies both endpoint terms. -/
-theorem moment_deriv_succ {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hs : HasCompactSupport f) (n : ℕ) :
+theorem moment_deriv_succ {f} (hf : ContDiff ℝ ∞ f)
+    (hs : HasCompactSupport f) n :
     moment (n + 1) (deriv f) = -((n + 1 : ℕ) : ℝ) * moment n f := by
-  have hd : ∀ r : ℝ, HasDerivAt (fun s : ℝ => s ^ (n + 1))
-      (((n + 1 : ℕ) : ℝ) * r ^ n) r := by
-    intro r
-    simpa using (hasDerivAt_id r).fun_pow (n + 1)
-  have hi := integral_mul_deriv_eq_deriv_mul_of_integrable (fun r _ => hd r)
-    (fun r _ => (hf.differentiable (by simp) r).hasDerivAt)
-    (weighted_integrable (deriv_smooth hf).continuous hs.deriv (n + 1))
-    (by
-      change Integrable (fun r => (((n + 1 : ℕ) : ℝ) * r ^ n) * f r)
-      simpa only [mul_assoc] using
-        (weighted_integrable hf.continuous hs n).const_mul ((n + 1 : ℕ) : ℝ))
-    (weighted_integrable hf.continuous hs (n + 1))
-  simpa only [moment, Pi.mul_apply, mul_assoc, integral_const_mul, neg_mul] using hi
+  simpa only [moment, Pi.mul_apply, mul_assoc, integral_const_mul, neg_mul] using (integral_mul_deriv_eq_deriv_mul_of_integrable (fun r _ => (show ∀ r, HasDerivAt (fun s => s ^ (n + 1))
+      (((n + 1 : ℕ) : ℝ) * r ^ n) r by
+      intro r
+      simpa using (hasDerivAt_id r).fun_pow (n + 1)) r)
+      (fun r _ => (hf.differentiable (by simp) r).hasDerivAt)
+      (weighted_integrable (deriv_smooth hf).continuous hs.deriv (n + 1))
+      (by
+        change Integrable (fun r => (((n + 1 : ℕ) : ℝ) * r ^ n) * f r)
+        simpa only [mul_assoc] using
+          (weighted_integrable hf.continuous hs n).const_mul ((n + 1 : ℕ) : ℝ))
+      (weighted_integrable hf.continuous hs (n + 1)))
 
 noncomputable def radialDivergence (c : ℝ) (f : ℝ → ℝ) (r : ℝ) : ℝ :=
   deriv f r + c / r * f r
@@ -106,61 +93,55 @@ noncomputable def angularRadialViscosity (f : ℝ → ℝ) (r : ℝ) : ℝ :=
 noncomputable def axialRadialViscosity (f : ℝ → ℝ) (r : ℝ) : ℝ :=
   deriv (deriv f) r + deriv f r / r
 
-theorem weighted_angular_divergence_ae (f : ℝ → ℝ) :
+theorem weighted_angular_divergence_ae f :
     (fun r => r ^ 2 * radialDivergence 2 f r) =ᵐ[volume]
       (fun r => r ^ 2 * deriv f r + 2 * (r * f r)) := by
   filter_upwards [ae_radial_ne_zero] with r hr
   unfold radialDivergence
   field_simp [hr]
 
-theorem weighted_axial_divergence_ae (f : ℝ → ℝ) :
+theorem weighted_axial_divergence_ae f :
     (fun r => r * radialDivergence 1 f r) =ᵐ[volume]
       (fun r => r * deriv f r + f r) := by
   filter_upwards [ae_radial_ne_zero] with r hr
   unfold radialDivergence
   field_simp [hr]
 
-theorem angular_divergence_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem angular_divergence_integrable {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : Integrable (fun r => r ^ 2 * radialDivergence 2 f r) := by
   apply Integrable.congr _ (weighted_angular_divergence_ae f).symm
   have h := (weighted_integrable (deriv_smooth hf).continuous hs.deriv 2).add
     ((weighted_integrable hf.continuous hs 1).const_mul 2)
-  simp only [pow_one] at h
+  simp [pow_one] at h
   exact h
 
-theorem axial_divergence_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem axial_divergence_integrable {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : Integrable (fun r => r * radialDivergence 1 f r) := by
   apply Integrable.congr _ (weighted_axial_divergence_ae f).symm
   have h := (weighted_integrable (deriv_smooth hf).continuous hs.deriv 1).add
     (hf.continuous.integrable_of_hasCompactSupport hs)
-  simp only [pow_one] at h
+  simp [pow_one] at h
   exact h
 
-theorem moment_angular_divergence {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem moment_angular_divergence {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : moment 2 (radialDivergence 2 f) = 0 := by
-  have hi1 := weighted_integrable (deriv_smooth hf).continuous hs.deriv 2
-  have hi2 : Integrable (fun r => 2 * (r * f r)) := by
-    simpa only [pow_one] using (weighted_integrable hf.continuous hs 1).const_mul 2
   unfold moment
-  rw [integral_congr_ae (weighted_angular_divergence_ae f), integral_add hi1 hi2,
+  rw [integral_congr_ae (weighted_angular_divergence_ae f), integral_add (weighted_integrable (deriv_smooth hf).continuous hs.deriv 2) (show Integrable (fun r => 2 * (r * f r)) by simpa [pow_one] using (weighted_integrable hf.continuous hs 1).const_mul 2),
     integral_const_mul]
   have hb := moment_deriv_succ hf hs 1
   norm_num [moment] at hb
   linarith
 
-theorem moment_axial_divergence {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem moment_axial_divergence {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : moment 1 (radialDivergence 1 f) = 0 := by
-  have hi1 : Integrable (fun r => r * deriv f r) := by
-    simpa only [pow_one] using weighted_integrable (deriv_smooth hf).continuous hs.deriv 1
-  have hi2 : Integrable f := hf.continuous.integrable_of_hasCompactSupport hs
-  simp only [moment, pow_one]
-  rw [integral_congr_ae (weighted_axial_divergence_ae f), integral_add hi1 hi2]
+  simp [moment, pow_one]
+  rw [integral_congr_ae (weighted_axial_divergence_ae f), integral_add (by simpa [pow_one] using weighted_integrable (deriv_smooth hf).continuous hs.deriv 1) (hf.continuous.integrable_of_hasCompactSupport hs)]
   have hb := moment_deriv_succ hf hs 0
   norm_num [moment] at hb
   linarith
 
 /-- The radial pressure moment follows from the actual derivative equation. -/
-theorem pressure_moment {p g : ℝ → ℝ} (hp : ContDiff ℝ ∞ p)
+theorem pressure_moment {p g} (hp : ContDiff ℝ ∞ p)
     (hs : HasCompactSupport p) (hd : ∀ r, deriv p r = g r) :
     moment 1 p = -(1 / 2 : ℝ) * moment 2 g := by
   have hb := moment_deriv_succ hp hs 1
@@ -168,72 +149,62 @@ theorem pressure_moment {p g : ℝ → ℝ} (hp : ContDiff ℝ ∞ p)
   norm_num at hb
   linarith
 
-theorem pressure_moment_reconstructed {p g ρ : ℝ → ℝ} (P : ℝ)
-    (hp : ContDiff ℝ ∞ p) (hsp : HasCompactSupport p)
-    (hg : Continuous g) (hsg : HasCompactSupport g)
-    (hρ : Continuous ρ) (hsρ : HasCompactSupport ρ)
-    (hd : ∀ r, deriv p r = g r - ρ r * P) :
-    moment 1 p = -(1 / 2 : ℝ) * moment 2 g + (moment 2 ρ / 2) * P := by
-  rw [pressure_moment hp hsp hd,
-    moment_sub 2 (weighted_integrable hg hsg 2)
-      (by simpa only [mul_assoc] using
-        (weighted_integrable hρ hsρ 2).mul_const P), moment_mul_const]
-  ring
-
-theorem weighted_angular_viscosity_ae (f : ℝ → ℝ) :
+theorem weighted_angular_viscosity_ae f :
     (fun r => r ^ 2 * angularRadialViscosity f r) =ᵐ[volume]
       (fun r => r ^ 2 * deriv (deriv f) r + r * deriv f r - f r) := by
   filter_upwards [ae_radial_ne_zero] with r hr
   unfold angularRadialViscosity
   field_simp [hr]
 
-theorem weighted_axial_viscosity_ae (f : ℝ → ℝ) :
+theorem weighted_axial_viscosity_ae f :
     (fun r => r * axialRadialViscosity f r) =ᵐ[volume]
       (fun r => r * deriv (deriv f) r + deriv f r) := by
   filter_upwards [ae_radial_ne_zero] with r hr
   unfold axialRadialViscosity
   field_simp [hr]
 
-theorem angular_viscosity_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem angular_viscosity_integrable {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : Integrable (fun r => r ^ 2 * angularRadialViscosity f r) := by
   apply Integrable.congr _ (weighted_angular_viscosity_ae f).symm
-  have h1 : Integrable (fun r => r * deriv f r) := by
-    simpa only [pow_one] using weighted_integrable (deriv_smooth hf).continuous hs.deriv 1
   exact ((weighted_integrable (deriv_smooth (deriv_smooth hf)).continuous hs.deriv.deriv 2).add
-    h1).sub (hf.continuous.integrable_of_hasCompactSupport hs)
+    (show Integrable (fun r => r * deriv f r) by simpa [pow_one] using weighted_integrable (deriv_smooth hf).continuous hs.deriv 1)).sub (hf.continuous.integrable_of_hasCompactSupport hs)
 
-theorem axial_viscosity_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+theorem axial_viscosity_integrable {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : Integrable (fun r => r * axialRadialViscosity f r) := by
   apply Integrable.congr _ (weighted_axial_viscosity_ae f).symm
-  have h1 : Integrable (fun r => r * deriv (deriv f) r) := by
-    simpa only [pow_one] using
-      weighted_integrable (deriv_smooth (deriv_smooth hf)).continuous hs.deriv.deriv 1
-  exact h1.add ((deriv_smooth hf).continuous.integrable_of_hasCompactSupport hs.deriv)
+  exact (show Integrable (fun r => r * deriv (deriv f) r) by
+      simpa [pow_one] using
+        weighted_integrable (deriv_smooth (deriv_smooth hf)).continuous hs.deriv.deriv 1).add ((deriv_smooth hf).continuous.integrable_of_hasCompactSupport hs.deriv)
 
-theorem moment_angular_viscosity {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
+theorem moment_angular_viscosity {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : moment 2 (angularRadialViscosity f) = 0 := by
   have hi2 := weighted_integrable (deriv_smooth (deriv_smooth hf)).continuous hs.deriv.deriv 2
   have hi1 : Integrable (fun r => r * deriv f r) := by
-    simpa only [pow_one] using weighted_integrable (deriv_smooth hf).continuous hs.deriv 1
-  have hi0 : Integrable f := hf.continuous.integrable_of_hasCompactSupport hs
+    simpa [pow_one] using weighted_integrable (deriv_smooth hf).continuous hs.deriv 1
   have his : Integrable (fun r => r ^ 2 * deriv (deriv f) r + r * deriv f r) := hi2.add hi1
   unfold moment
   rw [integral_congr_ae (weighted_angular_viscosity_ae f),
-    integral_sub his hi0, integral_add hi2 hi1]
+    integral_sub his (hf.continuous.integrable_of_hasCompactSupport hs : Integrable f), integral_add hi2 hi1]
   have h2 := moment_deriv_succ (deriv_smooth hf) hs.deriv 1
   have h1 := moment_deriv_succ hf hs 0
   norm_num [moment] at h1 h2
   linarith
 
-theorem moment_axial_viscosity {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
+theorem moment_axial_viscosity {f} (hf : ContDiff ℝ ∞ f)
     (hs : HasCompactSupport f) : moment 1 (axialRadialViscosity f) = 0 := by
   have hi1 : Integrable (fun r => r * deriv (deriv f) r) := by
-    simpa only [pow_one] using
+    simpa [pow_one] using
       weighted_integrable (deriv_smooth (deriv_smooth hf)).continuous hs.deriv.deriv 1
-  have hi0 : Integrable (deriv f) :=
-    (deriv_smooth hf).continuous.integrable_of_hasCompactSupport hs.deriv
-  simp only [moment, pow_one]
-  rw [integral_congr_ae (weighted_axial_viscosity_ae f), integral_add hi1 hi0]
+  simp [moment, pow_one]
+  rw [integral_congr_ae (weighted_axial_viscosity_ae f), integral_add hi1 ((deriv_smooth hf).continuous.integrable_of_hasCompactSupport hs.deriv : Integrable (deriv f))]
   have h1 := moment_deriv_succ (deriv_smooth hf) hs.deriv 0
   norm_num [moment] at h1
   linarith
@@ -250,44 +221,41 @@ noncomputable def radialMoment (n : ℕ) (F : ℝ × P → ℝ) (p : P) : ℝ :=
 noncomputable def parameterPartial (v : P) (F : ℝ × P → ℝ) (x : ℝ × P) : ℝ :=
   fderiv ℝ F x (0, v)
 
-theorem parameterPartial_smooth (v : P) {F : ℝ × P → ℝ}
+theorem parameterPartial_smooth v {F : ℝ × P → ℝ}
     (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (parameterPartial v F) :=
   (hF.fderiv_right (by simp)).clm_apply contDiff_const
 
-theorem parameterPartial_supported (v : P) {a b : ℝ} {F : ℝ × P → ℝ}
+theorem parameterPartial_supported v {a b} {F : ℝ × P → ℝ}
     (hs : RadialAlias.RadiallySupported a b F) :
     RadialAlias.RadiallySupported a b (parameterPartial v F) :=
   RadialAlias.radialSupport_fderiv_apply hs (0, v)
 
-theorem radial_slice_smooth {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F) (p : P) :
+theorem radial_slice_smooth {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F) p :
     ContDiff ℝ ∞ (fun r => F (r, p)) :=
   hF.comp (contDiff_id.prodMk contDiff_const)
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem radial_slice_compact {a b : ℝ} {F : ℝ × P → ℝ}
-    (hs : RadialAlias.RadiallySupported a b F) (p : P) :
+theorem radial_slice_compact {a b} {F : ℝ × P → ℝ}
+    (hs : RadialAlias.RadiallySupported a b F) p :
     HasCompactSupport (fun r => F (r, p)) :=
   HasCompactSupport.intro isCompact_Icc (fun r hr => by
     by_contra h
     exact hr (hs h))
 
 omit [NormedSpace ℝ P] in
-theorem radialMoment_eq_interval {a b : ℝ} {F : ℝ × P → ℝ}
-    (hF : Continuous F) (hs : RadialAlias.RadiallySupported a b F) (n : ℕ) (p : P) :
+theorem radialMoment_eq_interval {a b} {F}
+    (hF : Continuous F) (hs : RadialAlias.RadiallySupported a b F) n (p : P) :
     radialMoment n F p = ∫ r in a..b, r ^ n * F (r, p) := by
   symm
   apply intervalIntegral.integral_eq_integral_of_support_subset
   have hc : Continuous (fun r => r ^ n * F (r, p)) :=
     (continuous_id.pow n).mul (hF.comp (continuous_id.prodMk continuous_const))
-  have hsp : support (fun r => r ^ n * F (r, p)) ⊆ Icc a b := by
-    intro r hr
-    exact hs (right_ne_zero_of_mul hr)
-  have hi : support (fun r => r ^ n * F (r, p)) ⊆ Ioo a b := by
-    simpa only [interior_Icc] using hc.isOpen_support.subset_interior_iff.mpr hsp
-  exact hi.trans Ioo_subset_Ioc_self
+  exact (show support (fun r => r ^ n * F (r, p)) ⊆ Ioo a b by simpa [interior_Icc] using hc.isOpen_support.subset_interior_iff.2 (show support (fun r => r ^ n * F (r, p)) ⊆ Icc a b by
+      intro r hr
+      exact hs (right_ne_zero_of_mul hr))).trans Ioo_subset_Ioc_self
 
 theorem parameterIntegral_fderiv_apply {F : P × ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
-    (a b : ℝ) (p v : P) :
+    a b p v :
     fderiv ℝ (fun q => ∫ r in a..b, F (q, r)) p v =
       ∫ r in a..b, fderiv ℝ F (p, r) (v, 0) := by
   rw [(TransportPrimitive.parameterIntegral_hasFDerivAt (g := F) hF a b p).fderiv,
@@ -296,47 +264,41 @@ theorem parameterIntegral_fderiv_apply {F : P × ℝ → ℝ} (hF : ContDiff ℝ
   · exact ((TransportPrimitive.parameterDerivative_contDiff hF).continuous.comp
       (continuous_const.prodMk continuous_id)).intervalIntegrable a b
 
-theorem weighted_swap_smooth {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F) (n : ℕ) :
+theorem weighted_swap_smooth {F} (hF : ContDiff ℝ ∞ F) n :
     ContDiff ℝ ∞ (fun x : P × ℝ => x.2 ^ n * F (x.2, x.1)) :=
   (contDiff_snd.pow n).mul (hF.comp (contDiff_snd.prodMk contDiff_fst))
 
-theorem radialMoment_smooth {a b : ℝ} {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F)
-    (hs : RadialAlias.RadiallySupported a b F) (n : ℕ) :
+theorem radialMoment_smooth {a b} {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F)
+    (hs : RadialAlias.RadiallySupported a b F) n :
     ContDiff ℝ ∞ (radialMoment n F) := by
-  have he : radialMoment n F = (fun p => ∫ r in a..b, r ^ n * F (r, p)) :=
-    funext (radialMoment_eq_interval hF.continuous hs n)
-  rw [he]
+  rw [(funext (radialMoment_eq_interval hF.continuous hs n) : radialMoment n F = (fun p => ∫ r in a..b, r ^ n * F (r, p)))]
   exact TransportPrimitive.parameterIntegral_contDiff
-    (g := fun x : P × ℝ => x.2 ^ n * F (x.2, x.1)) (weighted_swap_smooth hF n) a b
+    (g := fun x => x.2 ^ n * F (x.2, x.1)) (weighted_swap_smooth hF n) a b
 
-theorem radialMoment_parameterPartial {a b : ℝ} {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F)
-    (hs : RadialAlias.RadiallySupported a b F) (n : ℕ) (p v : P) :
+theorem radialMoment_parameterPartial {a b} {F} (hF : ContDiff ℝ ∞ F)
+    (hs : RadialAlias.RadiallySupported a b F) n (p v : P) :
     fderiv ℝ (radialMoment n F) p v = radialMoment n (parameterPartial v F) p := by
-  have he : radialMoment n F = (fun q => ∫ r in a..b, r ^ n * F (r, q)) :=
-    funext (radialMoment_eq_interval hF.continuous hs n)
-  rw [he, parameterIntegral_fderiv_apply (weighted_swap_smooth hF n),
+  rw [(funext (radialMoment_eq_interval hF.continuous hs n) : radialMoment n F = (fun q => ∫ r in a..b, r ^ n * F (r, q))), parameterIntegral_fderiv_apply (weighted_swap_smooth hF n),
     radialMoment_eq_interval (parameterPartial_smooth v hF).continuous
       (parameterPartial_supported v hs)]
   apply intervalIntegral.integral_congr
   intro r _
-  have hslice : HasFDerivAt (fun q : P => r ^ n * F (r, q))
-      ((r ^ n) • (fderiv ℝ F (r, p)).comp (ContinuousLinearMap.inr ℝ ℝ P)) p := by
-    exact (((hF.differentiable (by simp)) (r, p)).hasFDerivAt.comp p
-      (hasFDerivAt_prodMk_right r p)).const_mul (r ^ n)
-  have heq := (TransportPrimitive.parameter_hasFDerivAt
-    (g := fun x : P × ℝ => x.2 ^ n * F (x.2, x.1))
-    (weighted_swap_smooth hF n) p r).unique hslice
-  exact congrArg (fun L : P →L[ℝ] ℝ => L v) heq
+  exact congrArg (fun L => L v) ((TransportPrimitive.parameter_hasFDerivAt
+      (g := fun x => x.2 ^ n * F (x.2, x.1))
+      (weighted_swap_smooth hF n) p r).unique (show HasFDerivAt (fun q => r ^ n * F (r, q))
+        ((r ^ n) • (fderiv ℝ F (r, p)).comp (ContinuousLinearMap.inr ℝ ℝ P)) p by
+          exact (((hF.differentiable (by simp)) (r, p)).hasFDerivAt.comp p
+            (hasFDerivAt_prodMk_right r p)).const_mul (r ^ n)))
 
-theorem zero_mass_parameterPartial {a b : ℝ} {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F)
-    (hs : RadialAlias.RadiallySupported a b F) (n : ℕ)
+theorem zero_mass_parameterPartial {a b} {F} (hF : ContDiff ℝ ∞ F)
+    (hs : RadialAlias.RadiallySupported a b F) n
     (hm : radialMoment n F = 0) (p v : P) :
     radialMoment n (parameterPartial v F) p = 0 := by
   rw [← radialMoment_parameterPartial hF hs n p v, hm]
   simp
 
-theorem zero_mass_parameterPartial_twice {a b : ℝ} {F : ℝ × P → ℝ} (hF : ContDiff ℝ ∞ F)
-    (hs : RadialAlias.RadiallySupported a b F) (n : ℕ)
+theorem zero_mass_parameterPartial_twice {a b} {F} (hF : ContDiff ℝ ∞ F)
+    (hs : RadialAlias.RadiallySupported a b F) n
     (hm : radialMoment n F = 0) (p v w : P) :
     radialMoment n (parameterPartial w (parameterPartial v F)) p = 0 := by
   apply zero_mass_parameterPartial (parameterPartial_smooth v hF)
@@ -371,7 +333,7 @@ structure TorusPeriodic (F : (P × ℝ) × ℝ → ℝ) : Prop where
   first : ∀ q, F (q + ((0, 0), 1)) = F q
   second : ∀ q, F (q + ((0, 1), 0)) = F q
 
-theorem fixedPartial_smooth (v : (P × ℝ) × ℝ) {F : (P × ℝ) × ℝ → ℝ}
+theorem fixedPartial_smooth v {F : (P × ℝ) × ℝ → ℝ}
     (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (fixedPartial v F) :=
   (hF.fderiv_right (by simp)).clm_apply contDiff_const
 
@@ -381,7 +343,7 @@ theorem torusInner_smooth {F : (P × ℝ) × ℝ → ℝ} (hF : ContDiff ℝ ∞
 
 /-- Both parameter-integral interchanges are proved from joint smoothness on
 the compact torus coordinate square. -/
-theorem torusAverage_fderiv {F : (P × ℝ) × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (p v : P) :
+theorem torusAverage_fderiv {F} (hF : ContDiff ℝ ∞ F) (p v : P) :
     fderiv ℝ (torusAverage F) p v = torusAverage (slowPartial v F) p := by
   rw [show torusAverage F = (fun p => ∫ y in (0 : ℝ)..1, torusInner F (p, y)) from rfl,
     parameterIntegral_fderiv_apply (torusInner_smooth hF) 0 1 p v]
@@ -389,16 +351,15 @@ theorem torusAverage_fderiv {F : (P × ℝ) × ℝ → ℝ} (hF : ContDiff ℝ �
   intro y _
   exact parameterIntegral_fderiv_apply hF 0 1 (p, y) (v, 0)
 
-theorem torusAverage_add {F G : (P × ℝ) × ℝ → ℝ}
+theorem torusAverage_add {F G}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (p : P) :
     torusAverage (fun q => F q + G q) p = torusAverage F p + torusAverage G p := by
-  have he : torusInner (fun q => F q + G q) = (fun q => torusInner F q + torusInner G q) := by
-    funext q
-    exact intervalIntegral.integral_add
-      ((hF.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
-      ((hG.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
   unfold torusAverage
-  rw [he]
+  rw [(show torusInner (fun q => F q + G q) = (fun q => torusInner F q + torusInner G q) by
+      funext q
+      exact intervalIntegral.integral_add
+        ((hF.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
+        ((hG.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1))]
   exact intervalIntegral.integral_add
     (((torusInner_smooth hF).continuous.comp
       (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
@@ -406,97 +367,65 @@ theorem torusAverage_add {F G : (P × ℝ) × ℝ → ℝ}
       (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem torusAverage_coeff_mul (a : P → ℝ) (F : (P × ℝ) × ℝ → ℝ) (p : P) :
-    torusAverage (fun q => a q.1.1 * F q) p = a p * torusAverage F p := by
-  simp only [torusAverage, torusInner, intervalIntegral.integral_const_mul]
+theorem torusAverage_coeff_mul (a : P → ℝ) F p :
+    torusAverage (fun q => a q.1.1 * F q) p = a p * torusAverage F p := by simp [torusAverage, torusInner, intervalIntegral.integral_const_mul]
 
-theorem torusAverage_first_zero {F : (P × ℝ) × ℝ → ℝ}
-    (hF : ContDiff ℝ ∞ F) (hp : TorusPeriodic F) (p : P) :
-    torusAverage (fixedPartial ((0, 0), 1) F) p = 0 := by
-  have hi : ∀ y, torusInner (fixedPartial ((0, 0), 1) F) (p, y) = 0 := by
-    intro y
-    have hd : ∀ x, HasDerivAt (fun s => F ((p, y), s))
-        (fixedPartial ((0, 0), 1) F ((p, y), x)) x := by
-      intro x
-      exact ((hF.differentiable (by simp)) ((p, y), x)).hasFDerivAt.comp_hasDerivAt x
-        ((hasDerivAt_const x (p, y)).prodMk (hasDerivAt_id x))
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
-      (((fixedPartial_smooth ((0, 0), 1) hF).continuous.comp
-        (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
-    have he : F ((p, y), 1) = F ((p, y), 0) := by
-      simpa only [Prod.add_def, add_zero, zero_add] using hp.first ((p, y), 0)
-    rw [he, sub_self] at hftc
-    exact hftc
-  simp only [torusAverage, hi, intervalIntegral.integral_zero]
-
-theorem torusAverage_second_zero {F : (P × ℝ) × ℝ → ℝ}
-    (hF : ContDiff ℝ ∞ F) (hp : TorusPeriodic F) (p : P) :
-    torusAverage (fixedPartial ((0, 1), 0) F) p = 0 := by
-  have hd : ∀ y, HasDerivAt (fun s => torusInner F (p, s))
-      (torusInner (fixedPartial ((0, 1), 0) F) (p, y)) y := by
-    intro y
-    have hh := (((torusInner_smooth hF).differentiable (by simp)) (p, y)).hasFDerivAt.comp_hasDerivAt y
-      ((hasDerivAt_const y p).prodMk (hasDerivAt_id y))
-    have he := parameterIntegral_fderiv_apply hF 0 1 (p, y) (0, 1)
-    change fderiv ℝ (torusInner F) (p, y) (0, 1) =
-      torusInner (fixedPartial ((0, 1), 0) F) (p, y) at he
-    rw [he] at hh
-    exact hh
-  have hc : IntervalIntegrable
-      (fun y => torusInner (fixedPartial ((0, 1), 0) F) (p, y)) volume 0 1 :=
-    ((torusInner_smooth (fixedPartial_smooth ((0, 1), 0) hF)).continuous.comp
-    (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hd y) hc
-  have he : torusInner F (p, 1) = torusInner F (p, 0) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    simpa only [Prod.add_def, add_zero, zero_add] using hp.second ((p, 0), x)
-  simpa only [torusAverage, he, sub_self] using hftc
-
-theorem torusPartial_decompose (v : ℝ × ℝ) (F : (P × ℝ) × ℝ → ℝ) :
-    torusPartial v F = (fun q => v.1 * fixedPartial ((0, 0), 1) F q +
-      v.2 * fixedPartial ((0, 1), 0) F q) := by
-  funext q
-  have hv : (((0 : P), v.2), v.1) =
-      v.1 • (((0 : P), 0), (1 : ℝ)) + v.2 • (((0 : P), 1), (0 : ℝ)) := by
-    ext <;> simp
-  simp only [torusPartial, fixedPartial, hv, map_add, map_smul, smul_eq_mul]
-
-theorem torusAverage_torusPartial_zero (v : ℝ × ℝ) {F : (P × ℝ) × ℝ → ℝ}
+theorem torusAverage_torusPartial_zero v {F}
     (hF : ContDiff ℝ ∞ F) (hp : TorusPeriodic F) (p : P) :
     torusAverage (torusPartial v F) p = 0 := by
-  rw [torusPartial_decompose,
+  rw [(fun v (F : (P × ℝ) × ℝ → ℝ) ↦ show torusPartial v F = (fun q => v.1 * fixedPartial ((0, 0), 1) F q +
+        v.2 * fixedPartial ((0, 1), 0) F q) by
+      funext q
+      simp only [torusPartial, fixedPartial, (show (((0 : P), v.2), v.1) =
+          v.1 • (((0 : P), 0), (1 : ℝ)) + v.2 • (((0 : P), 1), (0 : ℝ)) by ext <;> simp), map_add, map_smul, smul_eq_mul]),
     torusAverage_add (contDiff_const.mul (fixedPartial_smooth _ hF))
       (contDiff_const.mul (fixedPartial_smooth _ hF))]
   rw [torusAverage_coeff_mul (fun _ => v.1), torusAverage_coeff_mul (fun _ => v.2),
-    torusAverage_first_zero hF hp, torusAverage_second_zero hF hp]
+    (fun {F : (P × ℝ) × ℝ → ℝ}
+      hF (hp : TorusPeriodic F) p ↦ show torusAverage (fixedPartial ((0, 0), 1) F) p = 0 by
+        simp only [torusAverage, (show ∀ y, torusInner (fixedPartial ((0, 0), 1) F) (p, y) = 0 by
+            intro y
+            have hA := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => (show ∀ x, HasDerivAt (fun s => F ((p, y), s))
+                (fixedPartial ((0, 0), 1) F ((p, y), x)) x by
+                intro x
+                exact ((hF.differentiable (by simp)) ((p, y), x)).hasFDerivAt.comp_hasDerivAt x
+                  ((hasDerivAt_const x (p, y)).prodMk (hasDerivAt_id x))) x)
+              (((fixedPartial_smooth ((0, 0), 1) hF).continuous.comp
+                (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1)
+            rw [(show F ((p, y), 1) = F ((p, y), 0) by simpa only [Prod.add_def, add_zero, zero_add] using hp.first ((p, y), 0)), sub_self] at hA
+            exact hA), intervalIntegral.integral_zero]) hF hp, (fun {F : (P × ℝ) × ℝ → ℝ}
+      hF (hp : TorusPeriodic F) p ↦ show torusAverage (fixedPartial ((0, 1), 0) F) p = 0 by
+        simpa only [torusAverage, (show torusInner F (p, 1) = torusInner F (p, 0) by
+            apply intervalIntegral.integral_congr
+            intro x _
+            simpa only [Prod.add_def, add_zero, zero_add] using hp.second ((p, 0), x)), sub_self] using (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => (show ∀ y, HasDerivAt (fun s => torusInner F (p, s))
+                (torusInner (fixedPartial ((0, 1), 0) F) (p, y)) y by
+                intro y
+                have hh := (((torusInner_smooth hF).differentiable (by simp)) (p, y)).hasFDerivAt.comp_hasDerivAt y
+                  ((hasDerivAt_const y p).prodMk (hasDerivAt_id y))
+                have he := parameterIntegral_fderiv_apply hF 0 1 (p, y) (0, 1)
+                change fderiv ℝ (torusInner F) (p, y) (0, 1) =
+                  torusInner (fixedPartial ((0, 1), 0) F) (p, y) at he
+                rw [he] at hh
+                exact hh) y) (((torusInner_smooth (fixedPartial_smooth ((0, 1), 0) hF)).continuous.comp
+                (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1 : IntervalIntegrable
+                (fun y => torusInner (fixedPartial ((0, 1), 0) F) (p, y)) volume 0 1))) hF hp]
   simp
 
 end Torus
 
 /-! ## The averaged chart balances and their exact weighted integrals -/
 
-theorem weighted_integrable_add {n : ℕ} {f g : ℝ → ℝ}
+theorem weighted_integrable_add {n} {f g : ℝ → ℝ}
     (hf : Integrable (fun r => r ^ n * f r))
     (hg : Integrable (fun r => r ^ n * g r)) :
-    Integrable (fun r => r ^ n * (f r + g r)) := by
-  have hh : Integrable (fun r => r ^ n * f r + r ^ n * g r) := hf.add hg
-  simpa only [mul_add] using hh
+    Integrable (fun r => r ^ n * (f r + g r)) := by simp_all [mul_add]
 
-theorem weighted_integrable_sub {n : ℕ} {f g : ℝ → ℝ}
-    (hf : Integrable (fun r => r ^ n * f r))
-    (hg : Integrable (fun r => r ^ n * g r)) :
-    Integrable (fun r => r ^ n * (f r - g r)) := by
-  have hh : Integrable (fun r => r ^ n * f r - r ^ n * g r) := hf.sub hg
-  simpa only [mul_sub] using hh
+theorem weighted_integrable_const_mul {n} {f : ℝ → ℝ}
+    (hf : Integrable (fun r => r ^ n * f r)) c :
+    Integrable (fun r => r ^ n * (c * f r)) := by simp [mul_left_comm, hf.const_mul]
 
-theorem weighted_integrable_const_mul {n : ℕ} {f : ℝ → ℝ}
-    (hf : Integrable (fun r => r ^ n * f r)) (c : ℝ) :
-    Integrable (fun r => r ^ n * (c * f r)) := by
-  have hh : Integrable (fun r => c * (r ^ n * f r)) := hf.const_mul c
-  simpa only [mul_left_comm] using hh
-
-theorem moment_balance_algebra (n : ℕ) (α β δ : ℝ) (f g h j k l : ℝ → ℝ)
+theorem moment_balance_algebra n α β δ f g h j k l
     (hf : Integrable (fun r => r ^ n * f r))
     (hg : Integrable (fun r => r ^ n * g r))
     (hh : Integrable (fun r => r ^ n * h r))
@@ -509,10 +438,13 @@ theorem moment_balance_algebra (n : ℕ) (α β δ : ℝ) (f g h j k l : ℝ →
   have hα := weighted_integrable_const_mul hf α
   have hβ := weighted_integrable_const_mul hh β
   have hδ := weighted_integrable_const_mul hk δ
-  have hleft := weighted_integrable_add (weighted_integrable_add hα hg) hβ
-  have hright := weighted_integrable_const_mul (weighted_integrable_add hj hδ) β
-  rw [moment_sub n (weighted_integrable_sub hleft hright) hl,
-    moment_sub n hleft hright, moment_add n (weighted_integrable_add hα hg) hβ,
+  have hB := weighted_integrable_add (weighted_integrable_add hα hg) hβ
+  have hA := weighted_integrable_const_mul (weighted_integrable_add hj hδ) β
+  rw [moment_sub n ((fun {n : ℕ} {f g : ℝ → ℝ}
+      (hf : Integrable (fun r => r ^ n * f r))
+      (hg : Integrable (fun r => r ^ n * g r)) ↦ show Integrable (fun r => r ^ n * (f r - g r)) by
+      simpa [mul_sub] using (hf.sub hg : Integrable (fun r => r ^ n * f r - r ^ n * g r))) hB hA) hl,
+    moment_sub n hB hA, moment_add n (weighted_integrable_add hα hg) hβ,
     moment_add n hα hg, moment_const_mul, moment_const_mul, moment_const_mul,
     moment_add n hj hδ, moment_const_mul]
 
@@ -537,16 +469,25 @@ variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 /-- Exact moment of the constructed compact pressure, including its normalized
 mean correction. The derivative used in the proof is a theorem of the actual
 physical transport integral, not an assumption here. -/
-theorem constructed_pressure_moment {d a b M : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (v : ℝ × ℝ)
+theorem constructed_pressure_moment {d a b M}
+    (ha : 0 < a) hab (hd : 0 < d) (v : ℝ × ℝ)
     {f : PressureStream.Lift S → ℝ} (hf : ContDiff ℝ ∞ f)
     (hs : RadialAlias.RadiallySupported a b f) (hper : PressureStream.TorusPeriodicLift f)
-    (s : S) :
+    s :
     moment 1 (fun r => PressureStream.torusAverage
       (PressureStream.meanPressure d a b M hab v f) (r, s)) =
       -(1 / 2 : ℝ) * moment 2 (fun r => PressureStream.torusAverage f (r, s)) +
         (moment 2 (PressureStream.rho a b hab) / 2) * PressureStream.pressureMass f s := by
-  exact pressure_moment_reconstructed (PressureStream.pressureMass f s)
+  exact (fun {p g ρ : ℝ → ℝ} P
+      (hp : ContDiff ℝ ∞ p) (hsp : HasCompactSupport p)
+      (hg : Continuous g) (hsg : HasCompactSupport g)
+      (hρ : Continuous ρ) (hsρ : HasCompactSupport ρ)
+      (hd : ∀ r, deriv p r = g r - ρ r * P) ↦ show moment 1 p = -(1 / 2 : ℝ) * moment 2 g + (moment 2 ρ / 2) * P by
+      rw [pressure_moment hp hsp hd,
+        moment_sub 2 (weighted_integrable hg hsg 2)
+          (by simpa [mul_assoc] using
+            (weighted_integrable hρ hsρ 2).mul_const P), (fun n f c ↦ show moment n (f · * c) = moment n f * c by simp [moment, ← mul_assoc, integral_mul_const])]
+      ring) (PressureStream.pressureMass f s)
     (PressureStream.torusAverage_slice_contDiff
       (PressureStream.meanPressure_contDiff ha hab hd v hf hs) s)
     (PressureStream.torusAverage_slice_hasCompactSupport

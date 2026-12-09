@@ -32,8 +32,8 @@ variable {B N0 : ℕ}
 
 /-- Cancel a positive native scale before applying a physical coordinate
 map. No regularity or linearity of that later map is required. -/
-theorem unscale_of_ratioPower {E : Type*} [MulAction ℝ E]
-    {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (a : ℝ)
+theorem unscale_of_ratioPower {E} [MulAction ℝ E]
+    {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr) a
     {v vr : E} (hv : v = PhysicalParticularWave.ratioPower Q Qr a • vr) :
     Q ^ (-a) • v = Qr ^ (-a) • vr := by
   rw [hv, smul_smul, mul_comm (Q ^ (-a)),
@@ -42,15 +42,13 @@ theorem unscale_of_ratioPower {E : Type*} [MulAction ℝ E]
 /-- The actual current-band vector potential becomes independent of the
 band once its native transformation law is supplied. -/
 theorem localPotentialMode_eq_of_native
-    (x : CycleState (Label B N0)) (l : Label B N0) (j : ℤ) (n m : ℕ)
-    (w : SpaceTime)
+    x (l : Label B N0) j n m
+    w
     (hpot : nativePotential x l j n (nativePoint n w) =
       PhysicalParticularWave.ratioPower (ChartScales.Q n) (ChartScales.Q m)
         CorrectionInitialization.ActualPrimary.h •
           nativePotential x l j m (nativePoint m w)) :
     localPotentialMode x l j n w = localPotentialMode x l j m w := by
-  have hv := unscale_of_ratioPower (ChartScales.Q_pos n) (ChartScales.Q_pos m)
-    CorrectionInitialization.ActualPrimary.h hpot
   change PhysicalCurlCovariance.realVector
       (CartesianCopySource.rotationMap (PhysicalGraphBounds.radialProjection w)
         ((ChartScales.Q n) ^ (-CorrectionInitialization.ActualPrimary.h) •
@@ -59,24 +57,24 @@ theorem localPotentialMode_eq_of_native
       (CartesianCopySource.rotationMap (PhysicalGraphBounds.radialProjection w)
         ((ChartScales.Q m) ^ (-CorrectionInitialization.ActualPrimary.h) •
           nativePotential x l j m (nativePoint m w)))
-  rw [hv]
+  rw [(unscale_of_ratioPower (ChartScales.Q_pos n) (ChartScales.Q_pos m)
+      CorrectionInitialization.ActualPrimary.h hpot)]
 
 /-- The pressure weight cancels the physical factor with exponent `-2A`.
 The real part is taken only after cancelling the complex native modes. -/
 theorem localPressureMode_eq_of_native
-    (x : CycleState (Label B N0)) (l : Label B N0) (j : ℤ) (n m : ℕ)
-    (w : SpaceTime)
+    x (l : Label B N0) j n m
+    w
     (hp : nativePressure x l j n (nativePoint n w) =
       PhysicalParticularWave.pressureWeight CorrectionInitialization.ActualPrimary.h
         (ChartScales.Q n) (ChartScales.Q m) •
           nativePressure x l j m (nativePoint m w)) :
     localPressureMode x l j n w = localPressureMode x l j m w := by
-  have hv := unscale_of_ratioPower (ChartScales.Q_pos n) (ChartScales.Q_pos m)
-    (2 * CoordinateAlgebra.A CorrectionInitialization.ActualPrimary.h) hp
   change (ChartScales.Q n) ^ (-2 * CoordinateAlgebra.A CorrectionInitialization.ActualPrimary.h) *
       (nativePressure x l j n (nativePoint n w)).re =
     (ChartScales.Q m) ^ (-2 * CoordinateAlgebra.A CorrectionInitialization.ActualPrimary.h) *
       (nativePressure x l j m (nativePoint m w)).re
-  simpa only [Complex.smul_re, smul_eq_mul, neg_mul] using congrArg Complex.re hv
+  simpa [Complex.smul_re, smul_eq_mul, neg_mul] using congrArg Complex.re (unscale_of_ratioPower (ChartScales.Q_pos n) (ChartScales.Q_pos m)
+      (2 * CoordinateAlgebra.A CorrectionInitialization.ActualPrimary.h) hp)
 
 end NavierStokes.CurrentParticularPhysicalCoherence

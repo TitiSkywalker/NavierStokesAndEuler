@@ -53,7 +53,7 @@ def radius (q : ℕ) (T Ti R C C₁ C₂ L : ℝ) : ℝ :=
   1+2*(weakCost q T R C C₁ C₂ L+gramCost q R C C₁ 1+gramCost q R C C₁ (Ti+2))*
     (sobolevCoefficientRadius (Fin 4) R+1)
 
-theorem operatorCost_nonneg (q : ℕ) (T R C C₁ C₂ L : ℝ)
+theorem operatorCost_nonneg q T R C C₁ C₂ L
     (hT : 0 ≤ T) (hR : 0 ≤ R) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
     0 ≤ operatorCost q T R C C₁ C₂ L :=
   sobolevCoefficientAmplitude_nonneg q R _ hR
@@ -61,14 +61,14 @@ theorem operatorCost_nonneg (q : ℕ) (T R C C₁ C₂ L : ℝ)
       scaledBoundaryOperatorAmplitude L hT (by unfold curvatureAmplitude; positivity)
       hC₁ scaledBoundaryOperatorAmplitude_nonneg)
 
-theorem forcingCost_nonneg (q : ℕ) (T R C C₁ : ℝ)
+theorem forcingCost_nonneg q T R C C₁
     (hT : 0 ≤ T) (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) :
     0 ≤ forcingCost q T R C C₁ := by
   have ha := sobolevCoefficientAmplitude_nonneg (ι := Fin 4) q R (T*(T*C₁+C)) hR (by positivity)
   unfold forcingCost forcingBlockAmplitude
   positivity
 
-theorem weakCost_one_le (q : ℕ) (T R C C₁ C₂ L : ℝ)
+theorem weakCost_one_le q T R C C₁ C₂ L
     (hT : 0 ≤ T) (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
     1 ≤ weakCost q T R C C₁ C₂ L := by
   have ho := operatorCost_nonneg q T R C C₁ C₂ L hT hR hC₁ hC₂
@@ -78,7 +78,7 @@ theorem weakCost_one_le (q : ℕ) (T R C C₁ C₂ L : ℝ)
   unfold weakCost
   exact le_add_of_nonneg_right (mul_nonneg hi (add_nonneg ho hf))
 
-theorem gramCost_nonneg (q : ℕ) (R C C₁ V : ℝ)
+theorem gramCost_nonneg q R C C₁ V
     (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) (hV : 0 ≤ V) :
     0 ≤ gramCost q R C C₁ V := by
   have hi : 0 ≤ gramInverseEnvelope C := by unfold gramInverseEnvelope; positivity
@@ -88,7 +88,7 @@ theorem gramCost_nonneg (q : ℕ) (R C C₁ V : ℝ)
   unfold gramCost inverseBlockCost
   positivity
 
-theorem radius_guards (q : ℕ) (T Ti R C C₁ C₂ L : ℝ)
+theorem radius_guards q T Ti R C C₁ C₂ L
     (hT : 0 ≤ T) (hTi : 0 ≤ Ti) (hR : 0 ≤ R) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
     2*weakCost q T R C C₁ C₂ L*(sobolevCoefficientRadius (Fin 4) R+1) ≤ radius q T Ti R C C₁ C₂ L ∧
     2*gramCost q R C C₁ 1*(sobolevCoefficientRadius (Fin 4) R+1) ≤ radius q T Ti R C C₁ C₂ L ∧
@@ -99,11 +99,11 @@ theorem radius_guards (q : ℕ) (T Ti R C C₁ C₂ L : ℝ)
   have hr := add_nonneg (sobolevCoefficientRadius_nonneg (ι := Fin 4) R hR) zero_le_one
   have hw' := mul_nonneg hw hr
   have hg' := mul_nonneg hg hr
-  have hgc' := mul_nonneg hgc hr
+  have hA := mul_nonneg hgc hr
   unfold radius
   constructor
   · linarith
-  constructor <;> linarith
+  · constructor <;> linarith
 
 variable (D : EulerMeanPacketProvider.Data) (q : ℕ) (Ti R C C₁ C₂ : ℝ)
   (hT : D.T ≤ 1) (hTi : D.T⁻¹ ≤ Ti) (hR : 1024 ≤ R)
@@ -115,19 +115,19 @@ variable (D : EulerMeanPacketProvider.Data) (q : ℕ) (Ti R C C₁ C₂ : ℝ)
 
 def sourceMeanBudget : EulerMeanPacketProvider.Budget D q (radius q D.T Ti R C C₁ C₂ D.L) := by
   have hR0 : 0 ≤ R := (by norm_num : (0 : ℝ) ≤ 1024).trans hR
-  have hTi0 : 0 ≤ Ti := (inv_nonneg.mpr D.T_pos.le).trans hTi
+  have hTi0 : 0 ≤ Ti := (inv_nonneg.2 D.T_pos.le).trans hTi
   have hzero : ∀ t x, ‖D.F.field t x‖ ≤ C := by
     intro t x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
       Nat.cast_one,pow_zero,mul_one,one_pow] using hF 0 t x
   have hone : ∀ t x, ‖D.F₁.field t x‖ ≤ C₁ := by
     intro t x
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
       Nat.cast_one,pow_zero,mul_one,one_pow] using hF₁ 0 t x
   have hInv := sourceInverse_bound D C C₁ hC hC₁ hdet hzero hone hT
   have hGram := gramInverse_bound D C hC hdet hzero
   have hi0 : 0 ≤ (sourceFixedCoercivity D.T D.F D.F₁ D.opInv)⁻¹ :=
-    inv_nonneg.mpr (sourceFixedCoercivity_pos D.T D.T_pos.le D.F D.F₁ D.opInv).le
+    inv_nonneg.2 (sourceFixedCoercivity_pos D.T D.T_pos.le D.F D.F₁ D.opInv).le
   have ho := operatorCost_nonneg q D.T R C C₁ C₂ D.L D.T_pos.le hR0 hC₁ hC₂
   have hf := forcingCost_nonneg q D.T R C C₁ D.T_pos.le hR0 hC hC₁
   have hs0 := sobolevInverseCost_nonneg (inverseEnvelope C C₁) _ (inverseEnvelope_nonneg C C₁) ho q
@@ -150,7 +150,7 @@ def sourceMeanBudget : EulerMeanPacketProvider.Budget D q (radius q D.T Ti R C C
     have hmul := mul_le_mul hTi hsqrt (sqrt_nonneg D.T) hTi0
     nlinarith
   have ht0 := coordinateTraceCost_nonneg D.T D.T_pos.le
-  have hg0 : 0 ≤ D.frameLower⁻¹ := inv_nonneg.mpr D.frameLower_pos.le
+  have hg0 : 0 ≤ D.frameLower⁻¹ := inv_nonneg.2 D.frameLower_pos.le
   have hd0 := accelerationBlockAmplitude_nonneg (ι := Fin 4) q R C C₁ 1 1 hR0 hC hC₁ zero_le_one zero_le_one
   have hdt := accelerationBlockAmplitude_nonneg (ι := Fin 4) q R C C₁ 1 (coordinateTraceCost D.T)
     hR0 hC hC₁ zero_le_one ht0

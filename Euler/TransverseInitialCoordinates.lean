@@ -52,15 +52,14 @@ def initialCoordinateDerivative (u : TimeLp T E) : TimeLp T U :=
   fieldProductDerivative T hT (frameLeftInversePath T Q c hc hQ)
     (frameLeftInverseDerivativePath T Q Q₁ c hc hQ) (initialPrimitiveTimeLp T hT u) u
 
-theorem initialCoordinates_initial (u : TimeLp T E) :
-    initialCoordinates T hT Q c hc hQ u 0 = 0 := by
-  simp only [initialCoordinates, initialRealPrimitive_initial, map_zero]
+theorem initialCoordinates_initial u :
+    initialCoordinates T hT Q c hc hQ u 0 = 0 := by simp [initialCoordinates, initialRealPrimitive_initial, map_zero]
 
-variable (hd : ∀ t : Icc (0 : ℝ) T,
+variable (hd : ∀ t,
   HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
 
 include hd in
-theorem initialCoordinates_h1 (u : TimeLp T E) :
+theorem initialCoordinates_h1 u :
     AbsolutelyContinuousOnInterval (initialCoordinates T hT Q c hc hQ u) 0 T ∧
       (initialCoordinateField T hT Q c hc hQ u : ℝ → U) =ᵐ[timeMeasure T]
         initialCoordinates T hT Q c hc hQ u ∧
@@ -75,42 +74,39 @@ theorem initialCoordinates_h1 (u : TimeLp T E) :
     (initialPrimitiveTimeLp_ae T hT u) (initialRealPrimitive_hasDerivAt_ae T u)
 
 /-- The constructed coordinates reconstruct the actual nonzero-terminal path. -/
-theorem initialCoordinates_reconstruct (u : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T u t)
-    (t : Icc (0 : ℝ) T) :
+theorem initialCoordinates_reconstruct u
+    (huRange : ∀ t, ∃ x, Q t x = initialRealPrimitive T u t)
+    t :
     Q t (initialCoordinates T hT Q c hc hQ u t) = initialRealPrimitive T u t := by
   obtain ⟨x, hx⟩ := huRange t
-  simp only [initialCoordinates, extendPath, projIcc_of_mem hT t.property]
+  simp [initialCoordinates, extendPath, projIcc_of_mem hT t.property]
   rw [← hx]
   change Q t (frameLeftInverse (Q t) c hc (hQ t) (Q t x)) = Q t x
   rw [frameLeftInverse_apply]
 
 include hd in
 /-- Differentiating reconstruction gives the literal physical velocity a.e. -/
-theorem initialCoordinateDerivative_reconstruct_ae (u : TimeLp T E)
-    (huRange : ∀ t : Icc (0 : ℝ) T, ∃ x : U, Q t x = initialRealPrimitive T u t) :
+theorem initialCoordinateDerivative_reconstruct_ae u
+    (huRange : ∀ t, ∃ x, Q t x = initialRealPrimitive T u t) :
     ∀ᵐ t ∂timeMeasure T,
       u t = extendPath T hT Q₁ t (initialCoordinates T hT Q c hc hQ u t) +
         extendPath T hT Q t (initialCoordinateDerivative T hT Q Q₁ c hc hQ u t) := by
   let ξ := initialCoordinateField T hT Q c hc hQ u
   let v := initialCoordinateDerivative T hT Q Q₁ c hc hQ u
   have hξ := initialCoordinates_h1 T hT Q Q₁ c hc hQ hd u
-  have hprod := fieldProduct_hasDerivAt_ae T hT Q Q₁ hd ξ v
-    (initialCoordinates T hT Q c hc hQ u) hξ.2.1 hξ.2.2
-  have hmem : ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T := by
-    change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
-    rw [← restrict_Ioo_eq_restrict_Icc]
-    exact ae_restrict_mem measurableSet_Ioo
-  filter_upwards [hmem, initialRealPrimitive_hasDerivAt_ae T u, hprod,
+  filter_upwards [(show ∀ᵐ t ∂timeMeasure T, t ∈ Ioo (0 : ℝ) T by
+      change ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), t ∈ Ioo (0 : ℝ) T
+      rw [← restrict_Ioo_eq_restrict_Icc]
+      exact ae_restrict_mem measurableSet_Ioo), initialRealPrimitive_hasDerivAt_ae T u, (fieldProduct_hasDerivAt_ae T hT Q Q₁ hd ξ v
+      (initialCoordinates T hT Q c hc hQ u) hξ.2.1 hξ.2.2),
     fieldProductDerivative_ae T hT Q Q₁ ξ v, hξ.2.1] with t ht hud hpd hp hξt
-  have he : initialRealPrimitive T u =ᶠ[𝓝 t]
-      (fun s => extendPath T hT Q s (initialCoordinates T hT Q c hc hQ u s)) := by
-    filter_upwards [Icc_mem_nhds ht.1 ht.2] with s hs
-    simpa only [extendPath, projIcc_of_mem hT hs] using
-      (initialCoordinates_reconstruct T hT Q c hc hQ u huRange ⟨s, hs⟩).symm
-  have hu := hud.unique (hpd.congr_of_eventuallyEq he)
+  have hu := hud.unique (hpd.congr_of_eventuallyEq (show initialRealPrimitive T u =ᶠ[𝓝 t]
+      (fun s => extendPath T hT Q s (initialCoordinates T hT Q c hc hQ u s)) by
+      filter_upwards [Icc_mem_nhds ht.1 ht.2] with s hs
+      simpa [extendPath, projIcc_of_mem hT hs] using
+        (initialCoordinates_reconstruct T hT Q c hc hQ u huRange ⟨s, hs⟩).symm))
   change u t = fieldProductDerivative T hT Q Q₁ ξ v t at hu
   rw [hu, hp]
-  exact congrArg (fun a => extendPath T hT Q₁ t a + extendPath T hT Q t (v t)) hξt
+  exact congrArg (extendPath T hT Q₁ t · + extendPath T hT Q t (v t)) hξt
 
 end EulerTransverseInitialCoordinates

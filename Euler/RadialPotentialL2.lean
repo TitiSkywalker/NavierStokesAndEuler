@@ -84,6 +84,10 @@ theorem radial_average_eq_quadratic (u : Space → Space) (hu : Continuous u) (x
   dsimp only
   rw [show 2 * r * r ^ 2 = 2 * r ^ 3 by ring]
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Squared L² energy of a dilated field, with its compensating factor. -/
 theorem quadratic_dilation_energy (u : Space → Space) {r : ℝ} (hr : r ≠ 0) :
     (∫ x : Space, ‖(2 * r ^ 3) • u (r ^ 2 • x)‖ ^ 2) =

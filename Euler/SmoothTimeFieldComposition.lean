@@ -59,30 +59,10 @@ theorem field_lipschitz (A : SmoothTimeField K E V) (t : K) :
   rw [← norm_iteratedFDeriv_one, ← A.jet_eq]
   exact ((A.jet 1 t).norm_coe_le_norm x).trans ((A.jet 1).norm_coe_le_norm t)
 
-omit [TopologicalSpace K] [CompactSpace K] [NormedAddCommGroup V] [NormedSpace ℝ V] in
-theorem positive_identity_jet (n : ℕ) (hn : 0 < n) (x : E) :
-    iteratedFDeriv ℝ n (id : E → E) 0 = iteratedFDeriv ℝ n (id : E → E) x := by
-  have hid : fderiv ℝ (id : E → E) = fun _ : E => ContinuousLinearMap.id ℝ E :=
-    funext (fun _ => fderiv_id)
-  cases n with
-  | zero => omega
-  | succ n =>
-    simp only [iteratedFDeriv_succ_eq_comp_right, hid, Function.comp_apply]
-    cases n with
-    | zero => rfl
-    | succ n => simp only [iteratedFDeriv_succ_const, Pi.zero_apply]
-
 def displacedJet (D : SmoothTimeField K E E) (n : ℕ) :
     C(K,E →ᵇ (E [×n]→L[ℝ] E)) :=
   ContinuousMap.const K (BoundedContinuousFunction.const E
     (iteratedFDeriv ℝ n (id : E → E) 0)) + D.jet n
-
-theorem displacedJet_apply (D : SmoothTimeField K E E) (n : ℕ) (hn : 0 < n)
-    (t : K) (x : E) :
-    displacedJet D n t x = iteratedFDeriv ℝ n (fun y => y+D.field t y) x := by
-  change iteratedFDeriv ℝ n (id : E → E) 0 + D.jet n t x = _
-  rw [positive_identity_jet n hn x, D.jet_eq]
-  exact (iteratedFDeriv_add_apply contDiffAt_id ((D.smooth t).contDiffAt.of_le (by simp))).symm
 
 def pulledJet (A : SmoothTimeField K E V) (D : SmoothTimeField K E E) (n : ℕ) :
     C(K,E →ᵇ (E [×n]→L[ℝ] V)) :=
@@ -116,7 +96,17 @@ theorem partitionJet_apply (A : SmoothTimeField K E V) (D : SmoothTimeField K E 
   rw [pulledJet_apply]
   congr 1
   funext i
-  exact displacedJet_apply D (c.partSize i) (c.partSize_pos i) t x
+  exact (fun (n : ℕ) (hn : 0 < n) ↦ show displacedJet D n t x = iteratedFDeriv ℝ n (fun y => y+D.field t y) x by
+      change iteratedFDeriv ℝ n (id : E → E) 0 + D.jet n t x = _
+      rw [(show iteratedFDeriv ℝ n (id : E → E) 0 = iteratedFDeriv ℝ n (id : E → E) x by
+          cases n with
+          | zero => omega
+          | succ n =>
+            simp only [iteratedFDeriv_succ_eq_comp_right, (funext (fun _ => fderiv_id) : fderiv ℝ (id : E → E) = fun _ : E => ContinuousLinearMap.id ℝ E), Function.comp_apply]
+            cases n with
+            | zero => rfl
+            | succ n => simp only [iteratedFDeriv_succ_const, Pi.zero_apply]), D.jet_eq]
+      exact (iteratedFDeriv_add_apply contDiffAt_id ((D.smooth t).contDiffAt.of_le (by simp))).symm) (c.partSize i) (c.partSize_pos i)
 
 def compDisplacement (A : SmoothTimeField K E V) (D : SmoothTimeField K E E) :
     SmoothTimeField K E V where

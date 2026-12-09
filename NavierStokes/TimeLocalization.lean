@@ -63,95 +63,87 @@ theorem activatedPressure_smooth (p : PressureField)
     ContDiffOn ℝ ∞ (activatedPressure p) preSingularDomain :=
   (timeSwitch_contDiff.comp contDiff_fst).contDiffOn.mul hp
 
-theorem activatedVelocity_periodic (u : VelocityField) (times : Set ℝ)
+theorem activatedVelocity_periodic (u : VelocityField) times
     (hu : UnitSpatialPeriodsOn times u) :
     UnitSpatialPeriodsOn times (activatedVelocity u) := by
   intro t ht x i
   change timeSwitch t • u (t, x + coordinateVector i) = timeSwitch t • u (t, x)
   rw [hu t ht x i]
 
-theorem activatedPressure_periodic (p : PressureField) (times : Set ℝ)
+theorem activatedPressure_periodic (p : PressureField) times
     (hp : UnitSpatialPeriodsOn times p) :
     UnitSpatialPeriodsOn times (activatedPressure p) := by
   intro t ht x i
   change timeSwitch t * p (t, x + coordinateVector i) = timeSwitch t * p (t, x)
   rw [hp t ht x i]
 
-theorem activatedVelocity_zero_early (u : VelocityField) {t : ℝ}
-    (ht : |t| ≤ 3 / 8) (x : Space) : activatedVelocity u (t, x) = 0 := by
-  simp only [activatedVelocity, timeSwitch_zero_of_abs_le ht, zero_smul]
+theorem activatedVelocity_zero_early u {t}
+    (ht : |t| ≤ 3 / 8) x : activatedVelocity u (t, x) = 0 := by
+  simp [activatedVelocity, timeSwitch_zero_of_abs_le ht, zero_smul]
 
-theorem activatedPressure_zero_early (p : PressureField) {t : ℝ}
-    (ht : |t| ≤ 3 / 8) (x : Space) : activatedPressure p (t, x) = 0 := by
-  simp only [activatedPressure, timeSwitch_zero_of_abs_le ht, zero_mul]
+theorem activatedPressure_zero_early p {t}
+    (ht : |t| ≤ 3 / 8) x : activatedPressure p (t, x) = 0 := by
+  simp [activatedPressure, timeSwitch_zero_of_abs_le ht, zero_mul]
 
 /-- No hypothesis on `u (0,x)` is required. -/
-theorem activatedVelocity_zero_initial (u : VelocityField) (x : Space) :
-    activatedVelocity u (0, x) = 0 :=
-  activatedVelocity_zero_early u (by norm_num) x
+theorem activatedVelocity_zero_initial u x :
+    activatedVelocity u (0, x) = 0 := by grind [activatedVelocity_zero_early]
 
-theorem activatedVelocity_eq_late (u : VelocityField) {t : ℝ}
-    (ht : 3 / 4 ≤ t) (x : Space) : activatedVelocity u (t, x) = u (t, x) := by
-  simp only [activatedVelocity, timeSwitch_one_of_three_quarters_le ht, one_smul]
+theorem activatedVelocity_eq_late u {t}
+    (ht : 3 / 4 ≤ t) x : activatedVelocity u (t, x) = u (t, x) := by
+  simp [activatedVelocity, timeSwitch_one_of_three_quarters_le ht, one_smul]
 
 /-- The entire spacetime field agrees locally, so all its existing local jets
 agree at every time strictly later than `3/4`. -/
-theorem activatedVelocity_eventuallyEq_late (u : VelocityField) {t : ℝ}
-    (ht : 3 / 4 < t) (x : Space) : activatedVelocity u =ᶠ[𝓝 (t, x)] u := by
-  have hs : (fun z : SpaceTime => timeSwitch z.1) =ᶠ[𝓝 (t, x)] (fun _ => 1) :=
+theorem activatedVelocity_eventuallyEq_late u {t}
+    (ht : 3 / 4 < t) x : activatedVelocity u =ᶠ[𝓝 (t, x)] u := by
+  have hs : (fun z => timeSwitch z.1) =ᶠ[𝓝 (t, x)] (fun _ => 1) :=
     (timeSwitch_eventually_one ht).comp_tendsto continuous_fst.continuousAt
   filter_upwards [hs] with z hz
-  simp only [activatedVelocity, hz, one_smul]
+  simp [activatedVelocity, hz, one_smul]
 
-theorem activatedPressure_eventuallyEq_late (p : PressureField) {t : ℝ}
-    (ht : 3 / 4 < t) (x : Space) : activatedPressure p =ᶠ[𝓝 (t, x)] p := by
-  have hs : (fun z : SpaceTime => timeSwitch z.1) =ᶠ[𝓝 (t, x)] (fun _ => 1) :=
+theorem activatedPressure_eventuallyEq_late p {t}
+    (ht : 3 / 4 < t) x : activatedPressure p =ᶠ[𝓝 (t, x)] p := by
+  have hs : (fun z => timeSwitch z.1) =ᶠ[𝓝 (t, x)] (fun _ => 1) :=
     (timeSwitch_eventually_one ht).comp_tendsto continuous_fst.continuousAt
   filter_upwards [hs] with z hz
-  simp only [activatedPressure, hz, one_mul]
+  simp [activatedPressure, hz, one_mul]
 
 /-- Restricting to a spatial slice is smooth also at time zero, because the
 slice maps entirely into the relative presingular domain. -/
 theorem spatial_smooth_including_initial
-    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (g : SpaceTime → V) (hg : ContDiffOn ℝ ∞ g preSingularDomain)
-    (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) :
-    ContDiff ℝ ∞ (fun x : Space => g (t, x)) := by
-  apply contDiffOn_univ.mp
+    t (ht : t ∈ Ico (0 : ℝ) 1) :
+    ContDiff ℝ ∞ (fun x => g (t, x)) := by
+  apply contDiffOn_univ.1
   exact hg.comp (contDiff_const.prodMk contDiff_id).contDiffOn (by
     intro x _
     exact ⟨ht, mem_univ x⟩)
 
-theorem activatedVelocity_divergence (u : VelocityField)
-    (hu : ContDiffOn ℝ ∞ u preSingularDomain)
-    (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) (x : Space) :
-    spatialDivergence (activatedVelocity u) t x =
-      timeSwitch t * spatialDivergence u t x := by
-  change spatialDivergence (fun z => timeSwitch t • u z) t x = _
-  exact spatialDivergence_const_smul u t x (timeSwitch t)
-    ((spatial_smooth_including_initial u hu t ht).differentiable (by simp) x)
-
 theorem activatedVelocity_divergence_free (u : VelocityField)
     (hu : ContDiffOn ℝ ∞ u preSingularDomain)
-    (hdiv : ∀ t ∈ Ico (0 : ℝ) 1, ∀ x : Space, spatialDivergence u t x = 0) :
-    ∀ t ∈ Ico (0 : ℝ) 1, ∀ x : Space,
+    (hdiv : ∀ t ∈ Ico (0 : ℝ) 1, ∀ x, spatialDivergence u t x = 0) :
+    ∀ t ∈ Ico (0 : ℝ) 1, ∀ x,
       spatialDivergence (activatedVelocity u) t x = 0 := by
   intro t ht x
-  rw [activatedVelocity_divergence u hu t ht x, hdiv t ht x, mul_zero]
+  rw [(fun u
+      (hu : ContDiffOn ℝ ∞ u preSingularDomain)
+      t (ht : t ∈ Ico (0 : ℝ) 1) x ↦ show spatialDivergence (activatedVelocity u) t x =
+        timeSwitch t * spatialDivergence u t x by
+      change spatialDivergence (timeSwitch t • u ·) t x = _
+      exact spatialDivergence_const_smul u t x (timeSwitch t)
+        ((spatial_smooth_including_initial u hu t ht).differentiable (by simp) x)) u hu t ht x, hdiv t ht x, mul_zero]
 
 /-- Activating the field does not remove speed blowup, because the switch is
 identically one on the final quarter of the time interval. -/
-theorem activatedVelocity_speed_unbounded (u : VelocityField)
+theorem activatedVelocity_speed_unbounded u
     (hu : SpeedUnboundedAtOne u) : SpeedUnboundedAtOne (activatedVelocity u) := by
   intro M hM δ hδ
-  have hsmall : 0 < min δ (1 / 4 : ℝ) := lt_min hδ (by norm_num)
-  obtain ⟨t, x, ht, hnear, hlarge⟩ := hu M hM (min δ (1 / 4)) hsmall
-  have hlate : 3 / 4 < t := by
-    have hmin := min_le_right δ (1 / 4 : ℝ)
-    linarith
+  obtain ⟨t, x, ht, hB, hA⟩ := hu M hM (min δ (1 / 4)) (lt_min hδ (by norm_num) : 0 < min δ (1 / 4 : ℝ))
   refine ⟨t, x, ht, ?_, ?_⟩
-  · have hmin := min_le_left δ (1 / 4 : ℝ)
+  · have hC := min_le_left δ (1 / 4 : ℝ)
     linarith
-  · simpa only [activatedVelocity_eq_late u hlate.le x] using hlarge
+  · grind [activatedVelocity_eq_late, min_le_right]
 
 end NavierStokes.TimeLocalization

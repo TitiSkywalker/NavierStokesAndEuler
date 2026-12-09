@@ -25,7 +25,7 @@ variable {A : Parent} (E : Evolution A) (O : OddData A)
 
 include O
 
-theorem strain_origin (t : Icc (0 : ℝ) A.T) :
+theorem strain_origin t :
     A.strain.field t 0=fderiv ℝ (fun y => E.velocity (t,y)) 0 := by
   rw [E.strain_eq,smul_zero,O.position_zero]
 

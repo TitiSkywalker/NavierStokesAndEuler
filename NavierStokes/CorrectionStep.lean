@@ -867,10 +867,6 @@ theorem gaugeTemporal_fastCancellation {U : Set (PressureStream.Lift S)} (hU : I
       (fderiv ℝ (desired n) x -
         fderiv ℝ ((temporalIncrementState g h index axial c u).axial n) x) x :=
     hdes.hasFDerivAt.sub hinc.hasFDerivAt
-  have he : c.operators.fastTime (temporalAxialDifference g h index c u) n x =
-      c.operators.fastTime desired n x -
-        c.operators.fastTime (temporalIncrementState g h index axial c u).axial n x := by
-    simp only [Operators.fastTime, hd.fderiv, _root_.sub_apply, mul_sub]
   constructor
   · rw [common_fastTime h index c hv hfast]
     change MeanChartCompatibility.fastAtIndex h n (index n)
@@ -879,11 +875,11 @@ theorem gaugeTemporal_fastCancellation {U : Set (PressureStream.Lift S)} (hU : I
     simp only [TemporalMeanUpdate.centered, meanBar]
     ring
   · have hdesired : c.operators.fastTime desired n x =
-        -(u.axialResidual c n x - meanBar (u.axialResidual c) n x) := by
-      rw [common_fastTime h index c hv hfast]
-      exact hzf
+          -(u.axialResidual c n x - meanBar (u.axialResidual c) n x) := by
+        rw [common_fastTime h index c hv hfast]
+        exact hzf
     change _ = -c.operators.fastTime (temporalAxialDifference g h index c u) n x
-    rw [he, hdesired]
+    rw [(show c.operators.fastTime (temporalAxialDifference g h index c u) n x = c.operators.fastTime desired n x - c.operators.fastTime (temporalIncrementState g h index axial c u).axial n x by simp only [Operators.fastTime, hd.fderiv, _root_.sub_apply, mul_sub]), hdesired]
     ring
 
 theorem gaugeTemporalStage_theta_exact {U : Set (PressureStream.Lift S)} (hU : IsOpen U)
@@ -910,7 +906,7 @@ theorem gaugeTemporalStage_theta_exact {U : Set (PressureStream.Lift S)} (hU : I
         (updated u.mean (temporalIncrementState g h index axial c u)) u.covariance c.virtualTheta := by
     simp [State.thetaResidual, temporalStageState,
       State.addIncrement]
-    all_goals rfl
+    rfl
   intro n x hx
   have hc := (gaugeTemporal_fastCancellation hU hV hUV g h index axial c u hv hfast
     hi hθ hz hpθ hpz n hx).1
@@ -954,7 +950,7 @@ theorem gaugeTemporalStage_axial_exact {U : Set (PressureStream.Lift S)} (hU : I
     rw [hpressure]
     simp [State.axialResidual, temporalStageState,
       State.addIncrement]
-    all_goals rfl
+    rfl
   intro n x hx
   have hc := (gaugeTemporal_fastCancellation hU hV hUV g h index axial c u hv hfast
     hi hθ hz hpθ hpz n hx).2
@@ -2588,12 +2584,10 @@ theorem localized_zero_of_mask (request : ℕ → D × ℝ → SignedWaveUpdate.
     {n : ℕ} {i : I} {x : D × ℝ} (hm : p.mask i n =ᶠ[𝓝 x] fun _ => 0) :
     ((p.copyData s request).localized i).amplitude n =ᶠ[𝓝 x] (fun _ => 0) ∧
     ((p.copyData s request).localized i).pressure n =ᶠ[𝓝 x] (fun _ => 0) := by
-  constructor
-  · filter_upwards [hm] with y hy
-    change p.cutoff i n y • (p.copyData s request).amplitude n i y = 0
+  constructor <;> filter_upwards [hm] with y hy
+  · change p.cutoff i n y • (p.copyData s request).amplitude n i y = 0
     rw [(raw_zero_of_mask request n i y hy).1, smul_zero]
-  · filter_upwards [hm] with y hy
-    change (p.cutoff i n y : ℂ) * (p.copyData s request).pressure n i y = 0
+  · change (p.cutoff i n y : ℂ) * (p.copyData s request).pressure n i y = 0
     rw [(raw_zero_of_mask request n i y hy).2, mul_zero]
 
 end PeriodizedSignedParameters
@@ -4213,13 +4207,11 @@ theorem finalBlock_uniform_cumulative
       (fun l n x => (p.finalBlock v c u l).velocity n i j x)) ∧
     (∀ i j, LabelSumBounds.UniformWaveClass p.strip P (17/25)
       (fun l n x => (p.finalBlock v c u l).velocity n i j x - (primary l).velocity n i j x)) := by
-  constructor
-  · intro i j
-    exact ((hold i j).add ((hpart i j).mono_exponent (by linarith))).add
-      ((hsigned i j).mono_exponent (by linarith))
-  · intro i j
-    apply (((hdiff i j).add ((hpart i j).mono_exponent (by linarith))).add
-      ((hsigned i j).mono_exponent (by linarith))).congr
+  constructor <;> intro i j
+  · exact ((hold i j).add ((hpart i j).mono_exponent (by linarith))).add
+          ((hsigned i j).mono_exponent (by linarith))
+  · apply (((hdiff i j).add ((hpart i j).mono_exponent (by linarith))).add
+          ((hsigned i j).mono_exponent (by linarith))).congr
     intro l n x hx
     change (v.blocks l).velocity n i j x - (primary l).velocity n i j x +
       (p.particularBlock v c u l).velocity n i j x + (p.signedBlock v c u l).velocity n i j x =
@@ -5508,7 +5500,7 @@ theorem finalBlock_pressure_zero (hold : ∀ l n, (v.blocks l).pressure n 0 = 0)
     ((p.signed l).exactBlock_pressure_zero p.strip (p.signedRequest v c u))
   intro n
   funext x
-  exact congrFun ((ParticularWaveAssembly.assembledBlock_zero _ _ _ _ _ _).2 n) (cycleAssoc x)
+  apply congrFun ((ParticularWaveAssembly.assembledBlock_zero _ _ _ _ _ _).2 n) (cycleAssoc x)
 
 theorem finalBlock_pressure_cumulative {P : ι → ℕ → CyclePoint → ℝ} {σ κ : ℝ}
     (hσ : 1/5 ≤ σ) (hκsmall : κ ≤ 1/100000)

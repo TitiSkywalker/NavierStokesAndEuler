@@ -13,6 +13,7 @@ public import Init.Grind.Tactics
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
+open EulerTransverseFixedEvolution
 
 @[expose] public section
 
@@ -77,75 +78,71 @@ variable (hQ : ContDiff ℝ ∞ (translateCoefficientPath D.Q))
 include hQ hQ₁ hH
 
 theorem velocityPath_orbit_contDiff (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f)) :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (D.velocityPath P (pathLp T D.time_pos.le f))) := by
-  have hs := EulerTransverseFixedEvolution.continuousVelocity_contDiff T D.time_pos.le
-    (fun a : LiftTangent => (D.shifted a.1).frame P)
-    (fun a : LiftTangent => (D.shifted a.1).frameDerivative P)
-    (fun a : LiftTangent => (D.shifted a.1).hessian P)
-    D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
-    (fun a => (D.shifted a.1).frame_derivative P)
-    D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
-    (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
-    (fun a => pathTranslate P a f) hf
-  convert hs using 1
+    (hf : ContDiff ℝ ∞ (pathTranslate P · f)) :
+    ContDiff ℝ ∞ (pathTranslate P · (D.velocityPath P (pathLp T D.time_pos.le f))) := by
+  convert (continuousVelocity_contDiff T D.time_pos.le
+      (fun a : LiftTangent => (D.shifted a.1).frame P)
+      (fun a => (D.shifted a.1).frameDerivative P)
+      (fun a => (D.shifted a.1).hessian P)
+      D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
+      (fun a => (D.shifted a.1).frame_derivative P)
+      D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
+      (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
+      (pathTranslate P · f) hf) using 1
   funext a
   apply ContinuousMap.ext
   intro t
-  exact (D.continuousVelocity_translation P a f t).symm
+  apply (D.continuousVelocity_translation P a f t).symm
 
 theorem accelerationPath_orbit_contDiff (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f)) :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (D.accelerationPath P f)) := by
-  have hs := EulerTransverseFixedEvolution.classicalAcceleration_contDiff T D.time_pos.le
-    (fun a : LiftTangent => (D.shifted a.1).frame P)
-    (fun a : LiftTangent => (D.shifted a.1).frameDerivative P)
-    (fun a : LiftTangent => (D.shifted a.1).hessian P)
-    D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
-    (fun a => (D.shifted a.1).frame_derivative P)
-    D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
-    (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
-    (fun a => pathTranslate P a f) hf
-  convert hs using 1
+    (hf : ContDiff ℝ ∞ (pathTranslate P · f)) :
+    ContDiff ℝ ∞ (pathTranslate P · (D.accelerationPath P f)) := by
+  convert (classicalAcceleration_contDiff T D.time_pos.le
+      (fun a : LiftTangent => (D.shifted a.1).frame P)
+      (fun a => (D.shifted a.1).frameDerivative P)
+      (fun a => (D.shifted a.1).hessian P)
+      D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
+      (fun a => (D.shifted a.1).frame_derivative P)
+      D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
+      (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
+      (pathTranslate P · f) hf) using 1
   funext a
   apply ContinuousMap.ext
   intro t
-  exact (D.accelerationPath_translation P a f t).symm
+  apply (D.accelerationPath_translation P a f t).symm
 
 theorem physicalVelocity_orbit_contDiff (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f)) :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (D.physicalVelocity P f)) := by
-  have hs := EulerTransverseFixedEvolution.physicalVelocity_contDiff T D.time_pos.le
-    (fun a : LiftTangent => (D.shifted a.1).frame P)
-    (fun a : LiftTangent => (D.shifted a.1).frameDerivative P)
-    (fun a : LiftTangent => (D.shifted a.1).hessian P)
-    D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
-    (fun a => (D.shifted a.1).frame_derivative P)
-    D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
-    (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
-    (fun a => pathTranslate P a f) hf
-  convert hs using 1
+    (hf : ContDiff ℝ ∞ (pathTranslate P · f)) :
+    ContDiff ℝ ∞ (pathTranslate P · (D.physicalVelocity P f)) := by
+  convert (physicalVelocity_contDiff T D.time_pos.le
+      (fun a : LiftTangent => (D.shifted a.1).frame P)
+      (fun a => (D.shifted a.1).frameDerivative P)
+      (fun a => (D.shifted a.1).hessian P)
+      D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
+      (fun a => (D.shifted a.1).frame_derivative P)
+      D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
+      (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
+      (pathTranslate P · f) hf) using 1
   funext a
   apply ContinuousMap.ext
   intro t
-  exact (D.physicalVelocity_translation P a f t).symm
+  apply (D.physicalVelocity_translation P a f t).symm
 
 theorem physicalDerivative_orbit_contDiff (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ContDiff ℝ ∞ (fun a => pathTranslate P a f)) :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (D.physicalDerivative P f)) := by
-  have hs := EulerTransverseFixedEvolution.physicalDerivative_contDiff T D.time_pos.le
-    (fun a : LiftTangent => (D.shifted a.1).frame P)
-    (fun a : LiftTangent => (D.shifted a.1).frameDerivative P)
-    (fun a : LiftTangent => (D.shifted a.1).hessian P)
-    D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
-    (fun a => (D.shifted a.1).frame_derivative P)
-    D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
-    (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
-    (fun a => pathTranslate P a f) hf
-  convert hs using 1
+    (hf : ContDiff ℝ ∞ (pathTranslate P · f)) :
+    ContDiff ℝ ∞ (pathTranslate P · (D.physicalDerivative P f)) := by
+  convert (physicalDerivative_contDiff T D.time_pos.le
+      (fun a : LiftTangent => (D.shifted a.1).frame P)
+      (fun a => (D.shifted a.1).frameDerivative P)
+      (fun a => (D.shifted a.1).hessian P)
+      D.lower D.lower_pos (fun a => (D.shifted a.1).frame_lower P)
+      (fun a => (D.shifted a.1).frame_derivative P)
+      D.potential D.potential_nonneg (fun a => (D.shifted a.1).hessian_upper P) D.small
+      (D.frameOrbit_contDiff P hQ) (D.frameDerivativeOrbit_contDiff P hQ₁) (D.hessianOrbit_contDiff P hH)
+      (pathTranslate P · f) hf) using 1
   funext a
   apply ContinuousMap.ext
   intro t
-  exact (D.physicalDerivative_translation P a f t).symm
+  apply (D.physicalDerivative_translation P a f t).symm
 
 end EulerCylinderDirichlet.Coefficients

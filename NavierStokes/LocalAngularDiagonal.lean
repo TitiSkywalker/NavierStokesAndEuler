@@ -47,17 +47,16 @@ noncomputable def slowQ (h : ℝ) (s : DirectAngularDiagonal.Slow) : ℝ :=
 noncomputable def localSlowDomain (h qbig : ℝ) : Set DirectAngularDiagonal.Slow :=
   {s | s.1 < 1 ∧ slowQ h s < qbig}
 
-theorem slowQ_smoothAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {s : DirectAngularDiagonal.Slow} (hs : s.1 < 1) : ContDiffAt ℝ ∞ (slowQ h) s := by
-  exact (SimilarityCoordinates.coordinateQ_smooth (by linarith : 0 < 2 * h)
-    (by linarith : 2 * h < 1) (p := (1 - s.1, s.2)) (sub_pos.mpr hs)).comp s
+theorem slowQ_smoothAt {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {s} (hs : s.1 < 1) : ContDiffAt ℝ ∞ (slowQ h) s := (SimilarityCoordinates.coordinateQ_smooth (by linarith : 0 < 2 * h)
+    (by linarith : 2 * h < 1) (p := (1 - s.1, s.2)) (sub_pos.2 hs)).comp s
     ((contDiffAt_const.sub contDiffAt_fst).prodMk contDiffAt_snd)
 
-theorem localSlowDomain_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (qbig : ℝ) :
+theorem localSlowDomain_open {h} (hh : 0 < h) (hh1 : h < 1 / 2) qbig :
     IsOpen (localSlowDomain h qbig) := by
-  apply isOpen_iff_mem_nhds.mpr
+  apply isOpen_iff_mem_nhds.2
   intro s hs
-  exact Filter.inter_mem (DirectAngularDiagonal.preterminalSlow_open.mem_nhds hs.1)
+  exact inter_mem (DirectAngularDiagonal.preterminalSlow_open.mem_nhds hs.1)
     ((slowQ_smoothAt hh hh1 hs.1).continuousAt (gt_mem_nhds hs.2))
 
 variable {h qbig : ℝ}
@@ -69,38 +68,30 @@ noncomputable def rawSeries
 
 /-! ## One common zero neighborhood above the cutoff support -/
 
-theorem cutStages_zero_germ {a : ℕ → ℝ} (ha0 : 0 < a 0) (ham : ∀ j, a 0 ≤ a j)
-    {q : SpaceTime → ℝ} {w : SpaceTime} (hq : ContinuousAt q w)
+theorem cutStages_zero_germ {a} (ha0 : 0 < a 0) (ham : ∀ j, a 0 ≤ a j)
+    {q} {w} (hq : ContinuousAt q w)
     (hlarge : 1 / a 0 < q w) (F : ℕ → VelocityField) :
     ∀ᶠ y in 𝓝 w, ∀ j, SolenoidalDiagonal.cutStage a q F j y = 0 := by
   filter_upwards [hq (lt_mem_nhds hlarge)] with y hy
   intro j
-  have haj := ha0.trans_le (ham j)
-  have hz := SmoothCutoffs.scaledCutoff_zero_of_inv_le haj
-    ((one_div_le_one_div_of_le ha0 (ham j)).trans hy.le)
-  simp only [SolenoidalDiagonal.cutStage, hz, zero_smul]
+  simp [SolenoidalDiagonal.cutStage, (SmoothCutoffs.scaledCutoff_zero_of_inv_le (ha0.trans_le (ham j))
+      ((one_div_le_one_div_of_le ha0 (ham j)).trans hy.le)), zero_smul]
 
-theorem sum_zero_germ {a : ℕ → ℝ} (ha0 : 0 < a 0) (ham : ∀ j, a 0 ≤ a j)
-    {q : SpaceTime → ℝ} {w : SpaceTime} (hq : ContinuousAt q w)
+theorem sum_zero_germ {a} (ha0 : 0 < a 0) (ham : ∀ j, a 0 ≤ a j)
+    {q} {w} (hq : ContinuousAt q w)
     (hlarge : 1 / a 0 < q w) (F : ℕ → VelocityField) :
     SolenoidalDiagonal.potentialSum a q F =ᶠ[𝓝 w] fun _ => 0 := by
   filter_upwards [cutStages_zero_germ ha0 ham hq hlarge F] with y hy
-  simp only [SolenoidalDiagonal.potentialSum, hy, tsum_zero]
+  simp [SolenoidalDiagonal.potentialSum, hy, tsum_zero]
 
 theorem angularSum_zero_germ (hh : 0 < h) (hh1 : h < 1 / 2)
     (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig))
-    {a : ℕ → ℝ} (ha0 : 0 < a 0) (ham : ∀ j, a 0 ≤ a j) (hgap : 1 / a 0 < qbig)
-    {w : SpaceTime} (ht : w.1 < 1) (hq : qbig ≤ PhysicalWaveSum.physicalQ h w) :
+    {a} (ha0 : 0 < a 0) (ham : ∀ j, a 0 ≤ a j) (hgap : 1 / a 0 < qbig)
+    {w} (ht : w.1 < 1) (hq : qbig ≤ PhysicalWaveSum.physicalQ h w) :
     DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar)
       =ᶠ[𝓝 w] fun _ => 0 :=
   sum_zero_germ ha0 ham (PhysicalWaveSum.physicalQ_smoothAt hh hh1 ht).continuousAt
     (hgap.trans_le hq) (rawSeries D)
-
-theorem spatialCut_zero_germ {f : VelocityField} {w : SpaceTime}
-    (hf : f =ᶠ[𝓝 w] fun _ => 0) :
-    SpatialLocalization.cutPotential f =ᶠ[𝓝 w] fun _ => 0 := by
-  filter_upwards [hf] with y hy
-  simp only [SpatialLocalization.cutPotential, hy, smul_zero]
 
 /-! ## Smoothness on the whole preterminal region -/
 
@@ -109,26 +100,25 @@ theorem qCoefficient_smooth (hh : 0 < h) (hh1 : h < 1 / 2) :
       (DirectAngularDiagonal.positiveDomain (localSlowDomain h qbig)) :=
   (DirectAngularDiagonal.qCoefficient_smooth hh hh1).mono (fun _ hp => ⟨hp.1.1, hp.2⟩)
 
-theorem physicalQ_smooth (hh : 0 < h) (hh1 : h < 1 / 2) :
-    ContDiffOn ℝ ∞ (fun w => DirectAngularDiagonal.qCoefficient h (DirectAngularDiagonal.cylPoint w))
-      (DirectAngularDiagonal.physicalDomain (localSlowDomain h qbig)) :=
-  fun _ hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw.1).contDiffWithinAt
-
 /-- Multiplication by the existing axisymmetric spatial cutoff preserves
 divergence of the same local-data diagonal on every preterminal point. -/
 theorem spatialCut_angularSum_divergence (hh : 0 < h) (hh1 : h < 1 / 2)
     (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig))
-    {a : ℕ → ℝ} (hat : Tendsto a atTop atTop) (ha0 : 0 < a 0)
+    {a} (hat : Tendsto a atTop atTop) (ha0 : 0 < a 0)
     (ham : ∀ j, a 0 ≤ a j) (hgap : 1 / a 0 < qbig)
-    (t : ℝ) (ht : t < 1) (x : Space) :
+    t (ht : t < 1) x :
     spatialDivergence (SpatialLocalization.cutPotential
       (DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar))) t x = 0 := by
   by_cases hq : PhysicalWaveSum.physicalQ h (t, x) < qbig
   · exact DirectAngularDiagonal.spatialCut_angularSum_divergence
       (localSlowDomain_open hh hh1 qbig) D hat (DirectAngularDiagonal.qCoefficient h)
-      (qCoefficient_smooth hh hh1) (physicalQ_smooth hh hh1)
+      (qCoefficient_smooth hh hh1) ((fun _ hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw.1).contDiffWithinAt : ContDiffOn ℝ ∞ (fun w => DirectAngularDiagonal.qCoefficient h (DirectAngularDiagonal.cylPoint w))
+   (DirectAngularDiagonal.physicalDomain (localSlowDomain h qbig))))
       (fun _ hx => PhysicalWaveSum.physicalQ_pos hh hh1 hx.1) (x := (t, x)) ⟨ht, hq⟩
-  · rw [DirectAngularDiagonal.divergence_congr (spatialCut_zero_germ
+  · rw [DirectAngularDiagonal.divergence_congr ((fun {f : VelocityField} {w : SpaceTime}
+      (hf : f =ᶠ[𝓝 w] fun _ => 0) ↦ show SpatialLocalization.cutPotential f =ᶠ[𝓝 w] fun _ => 0 by
+      filter_upwards [hf] with y hy
+      simp [SpatialLocalization.cutPotential, hy, smul_zero])
       (angularSum_zero_germ hh hh1 D ha0 ham hgap (w := (t, x)) ht (le_of_not_gt hq)))]
     simp [spatialDivergence, spatialDerivative]
 

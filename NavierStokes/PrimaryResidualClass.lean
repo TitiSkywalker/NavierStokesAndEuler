@@ -53,30 +53,33 @@ noncomputable def directions (c : CorrectionState.Context D) :
   fastScale := c.operators.fastCoefficient
   radialProfile := fun p => c.operators.radialProfile p.1
 
-theorem directions_radial (c : CorrectionState.Context D) (n : ℕ) :
+attribute [local simp] HarmonicResidual.liftDirection
+
+attribute [local simp] HarmonicResidual.contextFrame
+
+attribute [local simp] directions
+
+theorem directions_radial (c : CorrectionState.Context D) n :
     (directions c).radialField n =
       HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).radial := by
   funext p
-  simp [directions, LinearWaveBounds.GraphDirections.radialField,
-    HarmonicResidual.liftDirection, HarmonicResidual.contextFrame, smul_smul]
+  simp [LinearWaveBounds.GraphDirections.radialField, smul_smul]
 
-theorem directions_axial (s : StripData D) (c : CorrectionState.Context D)
-    (hε : s.epsilon = c.operators.epsilon) (n : ℕ) :
+theorem directions_axial s (c : CorrectionState.Context D)
+    (hε : s.epsilon = c.operators.epsilon) n :
     (directions c).axialField (HarmonicWaveInteraction.productStrip s) n =
       HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).axial := by
   funext p
-  simp [directions, LinearWaveBounds.GraphDirections.axialField,
-    HarmonicResidual.liftDirection, HarmonicResidual.contextFrame,
+  simp [LinearWaveBounds.GraphDirections.axialField,
     HarmonicWaveInteraction.productStrip, HarmonicWaveInteraction.pullbackStrip, hε]
 
 theorem directions_time (s : StripData D) (c : CorrectionState.Context D)
-    (hε : s.epsilon = c.operators.epsilon) (n : ℕ) :
+    (hε : s.epsilon = c.operators.epsilon) n :
     LinearWaveResidual.timeDirection ((HarmonicWaveInteraction.productStrip s).epsilon n)
       ((directions c).fastField n) (fun _ => (directions c).slow) =
         HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).time := by
   funext p
-  simp [directions, LinearWaveBounds.GraphDirections.fastField, LinearWaveResidual.timeDirection,
-    HarmonicResidual.liftDirection, HarmonicResidual.contextFrame,
+  simp [LinearWaveBounds.GraphDirections.fastField, LinearWaveResidual.timeDirection,
     HarmonicWaveInteraction.productStrip, HarmonicWaveInteraction.pullbackStrip, hε]
 
 /-- Matching concerns primitive fields, never a residual or a residual bound. -/
@@ -99,27 +102,27 @@ structure AngularData (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
   pressure : ∀ n, Invariant ((0 : D), 1) (a.pressure n)
   cutoff : ∀ n, Invariant ((0 : D), 1) (ψ n)
 
-theorem invariant_fst {E : Type} (f : D → E) :
+theorem invariant_fst {E} (f : D → E) :
     Invariant ((0 : D), 1) (fun p : D × ℝ => f p.1) := by
   intro p t
   simp
 
-theorem directions_radial_invariant (c : CorrectionState.Context D) (n : ℕ) :
+theorem directions_radial_invariant c n :
     Invariant ((0 : D), 1) ((directions c).radialField n) := by
   rw [directions_radial]
   exact invariant_fst (fun x => ((HarmonicResidual.contextFrame c n).radial x, (0 : ℝ)))
 
-theorem AngularData.corrected_amplitude {a : LinearWaveBounds.WaveCoefficients (D × ℝ)}
-    {ψ : ℕ → D × ℝ → ℝ} (ha : AngularData a ψ) (s : StripData D)
-    (c : CorrectionState.Context D) (n : ℕ) :
+theorem AngularData.corrected_amplitude {a}
+    {ψ} (ha : AngularData a ψ) s
+    c n :
     Invariant ((0 : D), 1)
       ((a.corrected (HarmonicWaveInteraction.productStrip s) (directions c) ψ).amplitude n) :=
   corrected_amplitude_invariant ψ ha.radius (directions_radial_invariant c)
     (fun _ => Invariant.const _) ha.phase ha.amplitude ha.cutoff n
 
-theorem AngularData.corrected_pressure {a : LinearWaveBounds.WaveCoefficients (D × ℝ)}
-    {ψ : ℕ → D × ℝ → ℝ} (ha : AngularData a ψ) (s : StripData D)
-    (c : CorrectionState.Context D) (n : ℕ) :
+theorem AngularData.corrected_pressure {a}
+    {ψ} (ha : AngularData a ψ) s
+    c n :
     Invariant ((0 : D), 1)
       ((a.corrected (HarmonicWaveInteraction.productStrip s) (directions c) ψ).pressure n) :=
   corrected_pressure_invariant ψ ha.pressure ha.cutoff n
@@ -134,55 +137,51 @@ theorem principal_invariant (hR : Invariant θ R) (hF : Invariant θ F)
     (hG : Invariant θ G) (hr : Invariant θ Vr) (hθ : Invariant θ Vθ)
     (hz : Invariant θ Vz) (hf : Invariant θ Vf)
     (hΦ : AffinePhase θ m Φ) (ha : Invariant θ a) (hp : Invariant θ p)
-    (ε k : ℝ) : Invariant θ (LinearWaveResidual.principal ε k R F G Vr Vθ Vz Vf Φ a p) := by
-  have hN := phaseNormal_invariant hR hr hθ hz hΦ
+    ε k : Invariant θ (LinearWaveResidual.principal ε k R F G Vr Vθ Vz Vf Φ a p) := by
   intro x t
   funext i
-  simp only [LinearWaveResidual.principal, LinearWaveResidual.shear,
+  simp [LinearWaveResidual.principal, LinearWaveResidual.shear,
     (ha.component i).along hf x t, hF.along hr x t, hG.along hr x t,
-    hN x t, hR x t, hF x t, ha x t, hp x t]
+    (phaseNormal_invariant hR hr hθ hz hΦ) x t, hR x t, hF x t, ha x t, hp x t]
 
 theorem remainder_invariant (hR : Invariant θ R) (hb : Invariant θ b)
     (hF : Invariant θ F) (hG : Invariant θ G) (hr : Invariant θ Vr)
     (hθ : Invariant θ Vθ) (hz : Invariant θ Vz) (hf : Invariant θ Vf)
     (hs : Invariant θ Vs) (hΦ : AffinePhase θ m Φ) (ha : Invariant θ a)
-    (hp : Invariant θ p) (ε k : ℝ) :
+    (hp : Invariant θ p) ε k :
     Invariant θ (LinearWaveResidual.remainder ε k R b F G Vr Vθ Vz Vf Vs Φ a p) := by
   have hN := phaseNormal_invariant hR hr hθ hz hΦ
-  have hB := base_invariant hR hb hF hG
   have ht : Invariant θ (LinearWaveResidual.timeDirection ε Vf Vs) :=
     hf.map₂ hs (fun v w => v - ε • w)
   intro x t
   funext i
-  simp only [LinearWaveResidual.remainder, LinearWaveResidual.slowTransport,
+  simp [LinearWaveResidual.remainder, LinearWaveResidual.slowTransport,
     LinearWaveResidual.materialPhaseDefect, LinearWaveResidual.baseDerivativeRemainder,
     LinearWaveResidual.strippedPressureGradient, LinearWaveResidual.viscousRemainder,
     (ha.component i).along hs x t, (ha.component i).along hr x t,
     (ha.component i).along hz x t, ((ha.component i).along hr).along hr x t,
     ((ha.component i).along hz).along hz x t, hΦ.along_invariant ht x t,
     hΦ.along_invariant hr x t, hΦ.along_invariant hθ x t, hΦ.along_invariant hz x t,
-    hb.along hr x t, (hB.component i).along hz x t, hp.along hr x t, hp.along hz x t,
-    (hN.map (fun N => N 0)).along hr x t, (hN.map (fun N => N 2)).along hz x t,
+    hb.along hr x t, ((base_invariant hR hb hF hG).component i).along hz x t, hp.along hr x t, hp.along hz x t,
+    (hN.map (· 0)).along hr x t, (hN.map (· 2)).along hz x t,
     hR x t, hb x t, hF x t, hG x t, hN x t, ha x t]
 
 end InvariantOperators
 
-theorem AngularData.constructedGood {a : LinearWaveBounds.WaveCoefficients (D × ℝ)}
-    {ψ : ℕ → D × ℝ → ℝ} (ha : AngularData a ψ) (s : StripData D)
-    (c : CorrectionState.Context D) (n : ℕ) :
+theorem AngularData.constructedGood {a}
+    {ψ} (ha : AngularData a ψ) s
+    c n :
     Invariant ((0 : D), 1)
       (a.constructedGood (HarmonicWaveInteraction.productStrip s) (directions c) ψ n) := by
   obtain ⟨m, hm⟩ := ha.phase n
-  have hc : Invariant ((0 : D), 1)
-      (((a.withCutoff ψ).curlCorrection (HarmonicWaveInteraction.productStrip s) (directions c)) n) :=
-    curlRemainder_invariant (ha.radius n) (directions_radial_invariant c n)
-      (Invariant.const _) (Invariant.const _)
-      (coefficient_invariant (ha.radius n) (directions_radial_invariant c n)
-        (Invariant.const _) (Invariant.const _) hm
-        ((ha.cutoff n).map₂ (ha.amplitude n) (fun r v => r • v))) (a.frequency n)
   exact (principal_invariant (ha.radius n) (ha.frequencyBase n) (ha.axialBase n)
     (directions_radial_invariant c n) (Invariant.const _) (Invariant.const _)
-    (Invariant.const _) hm hc (Invariant.const _) _ _).map₂
+    (Invariant.const _) hm (curlRemainder_invariant (ha.radius n) (directions_radial_invariant c n)
+        (Invariant.const _) (Invariant.const _)
+        (coefficient_invariant (ha.radius n) (directions_radial_invariant c n)
+          (Invariant.const _) (Invariant.const _) hm
+          ((ha.cutoff n).map₂ (ha.amplitude n) (fun r v => r • v))) (a.frequency n) : Invariant ((0 : D), 1)
+      (((a.withCutoff ψ).curlCorrection (HarmonicWaveInteraction.productStrip s) (directions c)) n)) (Invariant.const _) _ _).map₂
       (remainder_invariant (ha.radius n) (ha.radialBase n) (ha.frequencyBase n) (ha.axialBase n)
         (directions_radial_invariant c n) (Invariant.const _) (Invariant.const _)
         (Invariant.const _) (Invariant.const _) hm (ha.corrected_amplitude s c n)
@@ -208,11 +207,11 @@ structure Inputs (s : StripData D) (P : ℕ → D → ℝ) (κ : ℝ)
   normal_jets : PhaseJetBounds.PolynomialJets
     (CurlClassBounds.phaseDomain (HarmonicWaveInteraction.productStrip s))
     (a.normal (HarmonicWaveInteraction.productStrip s) (directions c))
-  normal_bounds : ∃ b M : ℝ, 0 < b ∧
+  normal_bounds : ∃ b M, 0 < b ∧
     (∀ n p, p.1 ∈ s.domain → b ≤ ‖a.normal (HarmonicWaveInteraction.productStrip s) (directions c) n p‖) ∧
     (∀ n p, p.1 ∈ s.domain → ‖a.normal (HarmonicWaveInteraction.productStrip s) (directions c) n p‖ ≤ M)
   inverse_frequency : BandBound (HarmonicWaveInteraction.productStrip s) (1 / 2)
-    (fun n => 1 / a.frequency n)
+    (1 / a.frequency ·)
   geometry : ∀ n, CurlClassBounds.CylindricalGeometry (HarmonicWaveInteraction.productStrip s).domain
     (a.radius n) ((directions c).radialField n) (fun _ => (directions c).angular)
     ((directions c).axialField (HarmonicWaveInteraction.productStrip s) n)
@@ -236,25 +235,25 @@ end Inputs
 
 noncomputable def realProjection : ℂ →L[ℝ] ℂ := Complex.ofRealCLM.comp Complex.reCLM
 
-@[simp] theorem realProjection_apply (z : ℂ) : realProjection z = (z.re : ℂ) := rfl
+@[simp] theorem realProjection_apply z : realProjection z = (z.re : ℂ) := rfl
 
 theorem divergence_map {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    (L : ℂ →L[ℝ] ℂ) (R : X → ℝ) (Vr Vθ Vz : X → X)
-    {v : X → ComplexVector} {x : X}
-    (hv : ∀ i, DifferentiableAt ℝ (fun y => v y i) x) :
+    (L : ℂ →L[ℝ] ℂ) R Vr Vθ Vz
+    {v} {x : X}
+    (hv : ∀ i, DifferentiableAt ℝ (v · i) x) :
     cylindricalDivergence R Vr Vθ Vz (fun y i => L (v y i)) x =
       L (cylindricalDivergence R Vr Vθ Vz v x) := by
   simp only [cylindricalDivergence, LinearWaveResidual.along_map L _ (hv _), map_add, map_smul]
 
-theorem pair_field_of_invariant {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {f : X × ℝ → ℂ} {Φ : X × ℝ → ℝ} (k : ℝ) (kp : ℤ)
+theorem pair_field_of_invariant {X} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {f} {Φ} k (kp : ℤ)
     (hf : Invariant ((0 : X), 1) f)
-    (hΦ : ∀ x θ, k * Φ (x, θ) = k * Φ (x, 0) + (kp : ℝ) * θ) (p : X × ℝ) :
+    (hΦ : ∀ x θ, k * Φ (x, θ) = k * Φ (x, 0) + (kp : ℝ) * θ) p :
     field (ErrorHarmonics.conjugatePair 1 (fun x => f (x, 0))) k
       (fun x => Φ (x, 0)) kp p = realProjection (mode k Φ f p) := by
   rw [ErrorHarmonics.field_conjugatePair, ← hΦ p.1 p.2]
   have hc := character_eq_carrier 1 k Φ p
-  simp only [Int.cast_one, mul_one] at hc
+  simp [Int.cast_one, mul_one] at hc
   rw [hc]
   change ((f (p.1, 0) * carrier k Φ p).re : ℂ) = ((f p * carrier k Φ p).re : ℂ)
   rw [invariant_eq_zeroSlice hf p.1 p.2]

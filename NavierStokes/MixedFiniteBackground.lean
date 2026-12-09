@@ -51,42 +51,35 @@ section General
 variable {D V : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-theorem raw_jetRate {l : Filter D} {q : D → ℝ} {A : ℕ → D → V}
-    {g L : ℕ → ℝ} {C : ℕ → ℕ → ℝ} {S : Set D}
+theorem raw_jetRate {l} {q} {A : ℕ → D → V}
+    {g L} {C} {S}
     (hraw : CutStageEstimates.RawStageBounds q A g L C (fun _ _ => 0) S)
     (hS : ∀ᶠ x in l, x ∈ S) (hq : ∀ᶠ x in l, 0 < q x ∧ q x ≤ 1)
-    {j : ℕ} (hj : 1 ≤ j) (m : ℕ) :
+    {j} (hj : 1 ≤ j) m :
     JetRate l q (A j) m (g j - L m) := by
   refine ⟨max (C j m) 0, le_max_right _ _, ?_⟩
   filter_upwards [hS, hq] with x hx hqx
-  have hb : ‖iteratedFDeriv ℝ m (A j) x‖ ≤ C j m * q x ^ (g j - L m) := by
-    simpa only [Real.rpow_zero, mul_one] using hraw j hj m x hx hqx.2
-  exact hb.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+  exact (show ‖iteratedFDeriv ℝ m (A j) x‖ ≤ C j m * q x ^ (g j - L m) by simpa [Real.rpow_zero, mul_one] using hraw j hj m x hx hqx.2).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
     (Real.rpow_nonneg hqx.1.le _))
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] [NormedSpace ℝ V] in
-theorem uncutPrefix_succ (A : ℕ → D → V) (N : ℕ) :
-    DiagonalJetBounds.uncutPrefix A (N + 1) =
-      fun x => DiagonalJetBounds.uncutPrefix A N x + A N x := by
-  funext x
-  exact Finset.sum_range_succ (fun j => A j x) N
-
-theorem nonemptyPrefix_jetRate {l : Filter D} {q : D → ℝ} {A : ℕ → D → V}
-    {U : Set D} {m : ℕ} {r : ℝ}
+theorem nonemptyPrefix_jetRate {l} {q} {A : ℕ → D → V}
+    {U} {m} {r}
     (hU : IsOpen U) (hlU : ∀ᶠ x in l, x ∈ U)
     (hA : ∀ j, ContDiffOn ℝ ∞ (A j) U)
     (hzero : JetRate l q (A 0) m r)
-    (hpos : ∀ j, 1 ≤ j → JetRate l q (A j) m r) (J : ℕ) :
+    (hpos : ∀ j, 1 ≤ j → JetRate l q (A j) m r) J :
     JetRate l q (DiagonalJetBounds.uncutPrefix A (J + 1)) m r := by
   induction J with
   | zero =>
-    have he : DiagonalJetBounds.uncutPrefix A (0 + 1) = A 0 := by
-      funext x
-      simp [DiagonalJetBounds.uncutPrefix]
-    rw [he]
+    rw [(show DiagonalJetBounds.uncutPrefix A (0 + 1) = A 0 by
+        funext x
+        simp [DiagonalJetBounds.uncutPrefix])]
     exact hzero
   | succ J ih =>
-    rw [show J.succ + 1 = (J + 1) + 1 from rfl, uncutPrefix_succ]
+    rw [show J.succ + 1 = (J + 1) + 1 from rfl, (fun A N ↦ show DiagonalJetBounds.uncutPrefix A (N + 1) =
+          fun x => DiagonalJetBounds.uncutPrefix A N x + A N x by
+        funext x
+        exact Finset.sum_range_succ (A · x) N)]
     exact ih.add (hpos (J + 1) (by omega)) hU hlU
       (ContDiffOn.sum (fun j _ => hA j)) (hA (J + 1))
 
@@ -95,31 +88,34 @@ end General
 noncomputable def stageVelocity (A B : ℕ → VelocityField) (j : ℕ) : VelocityField :=
   fun x => SpatialCurl.spatialCurl (A j) x + B j x
 
-theorem uncutVelocity_zero (A B : ℕ → VelocityField) :
+section
+
+attribute [local simp] DiagonalJetBounds.uncutPrefix
+
+theorem uncutVelocity_zero A B :
     MixedDiagonalResidual.uncutVelocity A B 0 = stageVelocity A B 0 := by
-  have hA : DiagonalJetBounds.uncutPrefix A (0 + 1) = A 0 := by
-    funext x
-    simp [DiagonalJetBounds.uncutPrefix]
-  have hB : DiagonalJetBounds.uncutPrefix B (0 + 1) = B 0 := by
-    funext x
-    simp [DiagonalJetBounds.uncutPrefix]
   funext x
   change SpatialCurl.spatialCurl (DiagonalJetBounds.uncutPrefix A (0 + 1)) x +
     DiagonalJetBounds.uncutPrefix B (0 + 1) x =
     SpatialCurl.spatialCurl (A 0) x + B 0 x
-  rw [hA, hB]
+  rw [(show DiagonalJetBounds.uncutPrefix A (0 + 1) = A 0 by
+      funext x
+      simp), (show DiagonalJetBounds.uncutPrefix B (0 + 1) = B 0 by
+      funext x
+      simp)]
 
-theorem uncutVelocity_eq_stagePrefix {U : Set SpaceTime} (hU : IsOpen U)
-    (A B : ℕ → VelocityField) (hA : ∀ j, ContDiffOn ℝ ∞ (A j) U) (J : ℕ) :
+end
+
+theorem uncutVelocity_eq_stagePrefix {U} (hU : IsOpen U)
+    A B (hA : ∀ j, ContDiffOn ℝ ∞ (A j) U) J :
     EqOn (MixedDiagonalResidual.uncutVelocity A B J)
       (DiagonalJetBounds.uncutPrefix (stageVelocity A B) (J + 1)) U := by
   intro x hx
-  have hcurl := PhysicalParticularWave.spatialCurl_finset_sum (Finset.range (J + 1)) A
-    (fun j _ => (hA j).contDiffAt (hU.mem_nhds hx) |>.differentiableAt (by simp))
-  change SpatialCurl.spatialCurl (fun w => ∑ i ∈ Finset.range (J + 1), A i w) x +
+  change SpatialCurl.spatialCurl (∑ i ∈ Finset.range (J + 1), A i ·) x +
     (∑ i ∈ Finset.range (J + 1), B i x) =
     ∑ i ∈ Finset.range (J + 1), (SpatialCurl.spatialCurl (A i) x + B i x)
-  rw [hcurl]
+  rw [(PhysicalParticularWave.spatialCurl_finset_sum (Finset.range (J + 1)) A
+      (fun j _ => (hA j).contDiffAt (hU.mem_nhds hx) |>.differentiableAt (by simp)))]
   rw [Finset.sum_add_distrib]
 
 /-- This version only needs a bound for the initialized physical velocity.
@@ -127,9 +123,9 @@ It imposes no growth assumption on the gauge of the initial potential. -/
 noncomputable def initialBackgroundLoss (Lzero LA LB : ℕ → ℝ) (m : ℕ) : ℝ :=
   max (Lzero m) (max (LA (m + 1)) (LB m))
 
-theorem mixed_background_from_initial {l : Filter SpaceTime} {q : SpaceTime → ℝ}
-    {A B : ℕ → VelocityField} {g LA LB Lzero : ℕ → ℝ}
-    {CA CB : ℕ → ℕ → ℝ} {U S : Set SpaceTime}
+theorem mixed_background_from_initial {l} {q}
+    {A B : ℕ → VelocityField} {g LA LB Lzero}
+    {CA CB} {U S}
     (hU : IsOpen U) (hlU : ∀ᶠ x in l, x ∈ U)
     (hS : ∀ᶠ x in l, x ∈ S) (hq : ∀ᶠ x in l, 0 < q x ∧ q x ≤ 1)
     (hA : ∀ j, ContDiffOn ℝ ∞ (A j) U)
@@ -138,33 +134,26 @@ theorem mixed_background_from_initial {l : Filter SpaceTime} {q : SpaceTime → 
     (hrawB : CutStageEstimates.RawStageBounds q B g LB CB (fun _ _ => 0) S)
     (hg : ∀ j, 1 ≤ j → 0 ≤ g j)
     (hzero : ∀ m, JetRate l q (MixedDiagonalResidual.uncutVelocity A B 0) m (-Lzero m))
-    (J m : ℕ) :
+    J m :
     JetRate l q (MixedDiagonalResidual.uncutVelocity A B J) m
       (-initialBackgroundLoss Lzero LA LB m) := by
-  have hLzero : Lzero m ≤ initialBackgroundLoss Lzero LA LB m := le_max_left _ _
   have hLA : LA (m + 1) ≤ initialBackgroundLoss Lzero LA LB m :=
     (le_max_left _ _).trans (le_max_right _ _)
   have hLB : LB m ≤ initialBackgroundLoss Lzero LA LB m :=
     (le_max_right _ _).trans (le_max_right _ _)
-  have hcurl (j : ℕ) : ContDiffOn ℝ ∞ (SpatialCurl.spatialCurl (A j)) U := by
+  have hC (j : ℕ) : ContDiffOn ℝ ∞ (SpatialCurl.spatialCurl (A j)) U := by
     intro x hx
     exact (SpatialCurl.contDiffAt_spatialCurl ((hA j).contDiffAt (hU.mem_nhds hx))
       (by simp)).contDiffWithinAt
-  have hstage (j : ℕ) : ContDiffOn ℝ ∞ (stageVelocity A B j) U :=
-    (hcurl j).add (hB j)
-  have hinit : JetRate l q (stageVelocity A B 0) m
-      (-initialBackgroundLoss Lzero LA LB m) := by
-    have hz := (hzero m).weaken hq (neg_le_neg hLzero)
-    rwa [uncutVelocity_zero] at hz
-  have hpos (j : ℕ) (hj : 1 ≤ j) : JetRate l q (stageVelocity A B j) m
-      (-initialBackgroundLoss Lzero LA LB m) := by
-    have hgain := hg j hj
-    have ha := ((raw_jetRate hrawA hS hq hj (m + 1)).spatialCurl hU hlU (hA j)).weaken hq
-      (show -initialBackgroundLoss Lzero LA LB m ≤ g j - LA (m + 1) by linarith)
-    have hb := (raw_jetRate hrawB hS hq hj m).weaken hq
-      (show -initialBackgroundLoss Lzero LA LB m ≤ g j - LB m by linarith)
-    exact ha.add hb hU hlU (hcurl j) (hB j)
-  exact (nonemptyPrefix_jetRate hU hlU hstage hinit hpos J).congr_on hU hlU
+  exact (nonemptyPrefix_jetRate hU hlU (fun j ↦ ((hC j).add (hB j) : ContDiffOn ℝ ∞ (stageVelocity A B j) U)) (show JetRate l q (stageVelocity A B 0) m
+      (-initialBackgroundLoss Lzero LA LB m) by
+      have hz := (hzero m).weaken hq (neg_le_neg (le_max_left _ _ : Lzero m ≤ initialBackgroundLoss Lzero LA LB m))
+      rwa [uncutVelocity_zero] at hz) (fun j hj ↦ show JetRate l q (stageVelocity A B j) m
+      (-initialBackgroundLoss Lzero LA LB m) by
+      have hD := hg j hj
+      exact (((raw_jetRate hrawA hS hq hj (m + 1)).spatialCurl hU hlU (hA j)).weaken hq
+          (show -initialBackgroundLoss Lzero LA LB m ≤ g j - LA (m + 1) by linarith)).add ((raw_jetRate hrawB hS hq hj m).weaken hq
+          (show -initialBackgroundLoss Lzero LA LB m ≤ g j - LB m by linarith)) hU hlU (hC j) (hB j)) J).congr_on hU hlU
     (uncutVelocity_eq_stagePrefix hU A B hA J).symm
 
 end NavierStokes.MixedFiniteBackground

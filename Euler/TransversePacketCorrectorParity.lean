@@ -27,30 +27,19 @@ open Set ContinuousLinearMap EulerSmoothLimit EulerLiftedGradientSpace EulerPack
   EulerPacketPiola EulerPacketAngularPotential EulerCylinderSmoothOrbit
 open scoped ContDiff
 
-theorem fderiv_of_even (f : LiftTangent → Space) (hf : ContDiff ℝ ∞ f)
-    (he : ∀ z, f (-z) = f z) (z : LiftTangent) : fderiv ℝ f (-z) = -fderiv ℝ f z := by
-  have hd := ((hf.differentiable (by simp) (-z)).hasFDerivAt).comp z
-    ((hasFDerivAt_id (𝕜 := ℝ) z).neg)
-  have heq : (fun y => f (-y)) = f := funext he
-  have h : fderiv ℝ f z = -fderiv ℝ f (-z) := by
-    simpa only [Function.comp_def, heq, comp_neg, comp_id] using hd.fderiv
-  simpa only [neg_neg] using congrArg Neg.neg h.symm
-
 namespace Data
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] (D : Data U)
   (P : ℝ) [Fact (0 < P)] (A : VectorField) (t : ℝ)
 
 theorem rawPotential_smooth (hA : ContDiff ℝ ∞ (fun y : LiftTangent => A (t,y))) :
-    ContDiff ℝ ∞ (fun y : LiftTangent => D.rawPotential P A (t,y)) := by
-  have hn (x : Space) : D.normal.field (D.clamp t) x ≠ 0 := by
-    intro hz
-    have hl := D.normal_lower (D.clamp t) x
-    rw [hz, norm_zero, zero_pow (by decide : 2 ≠ 0)] at hl
-    exact (not_le_of_gt D.normalLower_pos) hl
-  exact coveringPotential_contDiff P (Fact.out : 0 < P).le
+    ContDiff ℝ ∞ (fun y : LiftTangent => D.rawPotential P A (t,y)) := coveringPotential_contDiff P (Fact.out : 0 < P).le
     (fun x => D.normal.field (D.clamp t) x) (fun y => A (t,y))
-    (D.normal.smooth (D.clamp t)) hn hA
+    (D.normal.smooth (D.clamp t)) (fun (x : Space) ↦ show D.normal.field (D.clamp t) x ≠ 0 by
+        intro hz
+        have hl := D.normal_lower (D.clamp t) x
+        rw [hz, norm_zero, zero_pow (by decide : 2 ≠ 0)] at hl
+        exact (not_le_of_gt D.normalLower_pos) hl) hA
 
 variable (hInv : ∀ x, D.FInv.field (D.clamp t) (-x) = D.FInv.field (D.clamp t) x)
   (hA : ContDiff ℝ ∞ (fun y : LiftTangent => A (t,y)))
@@ -59,29 +48,29 @@ variable (hInv : ∀ x, D.FInv.field (D.clamp t) (-x) = D.FInv.field (D.clamp t)
   (hodd : ∀ x θ, A (t,(-x,-θ)) = -A (t,(x,θ)))
 
 include hInv hA hper hmean hodd in
-theorem rawPotential_even (x : Space) (θ : ℝ) :
-    D.rawPotential P A (t,(-x,-θ)) = D.rawPotential P A (t,(x,θ)) := by
-  have hn (y : Space) : D.normal.field (D.clamp t) (-y) = D.normal.field (D.clamp t) y := by
-    change (D.FInv.field (D.clamp t) (-y)).adjoint D.m₀ = (D.FInv.field (D.clamp t) y).adjoint D.m₀
-    rw [hInv]
-  exact potential_joint_even P (Fact.out : 0 < P).ne'
-    (fun y => D.normal.field (D.clamp t) y) (fun y θ => A (t,(y,θ))) hn
+theorem rawPotential_even x θ :
+    D.rawPotential P A (t,(-x,-θ)) = D.rawPotential P A (t,(x,θ)) := potential_joint_even P (Fact.out : 0 < P).ne'
+    (fun y => D.normal.field (D.clamp t) y) (fun y θ => A (t,(y,θ))) (fun (y : Space) ↦ show D.normal.field (D.clamp t) (-y) = D.normal.field (D.clamp t) y by
+        change (D.FInv.field (D.clamp t) (-y)).adjoint D.m₀ = (D.FInv.field (D.clamp t) y).adjoint D.m₀
+        rw [hInv])
     (fun y => hA.continuous.comp (continuous_const.prodMk continuous_id)) hper hmean hodd x θ
 
 include hInv hA hper hmean hodd in
-theorem curlCorrector_odd (x : Space) (θ : ℝ) :
+theorem curlCorrector_odd x θ :
     D.curlCorrector P A (t,(-x,-θ)) = -D.curlCorrector P A (t,(x,θ)) := by
   have he (z : LiftTangent) : D.rawPotential P A (t,-z) = D.rawPotential P A (t,z) :=
     D.rawPotential_even P A t hInv hA hper hmean hodd z.1 z.2
-  have hd := fderiv_of_even (fun z : LiftTangent => D.rawPotential P A (t,z))
-    (D.rawPotential_smooth P A t hA) he (x,θ)
   change curlOperator
       ((fderiv ℝ (fun z : LiftTangent => D.rawPotential P A (t,z)) (-(x,θ))).comp
-        ((ContinuousLinearMap.inl ℝ Space ℝ).comp (D.FInv.field (D.clamp t) (-x)))) =
+        ((inl ℝ Space ℝ).comp (D.FInv.field (D.clamp t) (-x)))) =
     -curlOperator
       ((fderiv ℝ (fun z : LiftTangent => D.rawPotential P A (t,z)) (x,θ)).comp
-        ((ContinuousLinearMap.inl ℝ Space ℝ).comp (D.FInv.field (D.clamp t) x)))
-  rw [hd, hInv, neg_comp, map_neg]
+        ((inl ℝ Space ℝ).comp (D.FInv.field (D.clamp t) x)))
+  rw [((fun (f : LiftTangent → Space) (hf : ContDiff ℝ ∞ f)
+        (he : ∀ z, f (-z) = f z) (z : LiftTangent) ↦ show fderiv ℝ f (-z) = -fderiv ℝ f z by
+        simpa [neg_neg] using congrArg Neg.neg (show fderiv ℝ f z = -fderiv ℝ f (-z) by simpa [Function.comp_def, (funext he : (fun y => f (-y)) = f), comp_neg, comp_id] using (((hf.differentiable (by simp) (-z)).hasFDerivAt).comp z
+            ((hasFDerivAt_id (𝕜 := ℝ) z).neg)).fderiv).symm) (fun z : LiftTangent => D.rawPotential P A (t,z))
+      (D.rawPotential_smooth P A t hA) he (x,θ)), hInv, neg_comp, map_neg]
 
 end Data
 
@@ -91,13 +80,13 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
 
-theorem corrector_odd (t : Icc (0 : ℝ) D.T)
+theorem corrector_odd t
     (hInv : ∀ x, D.FInv.field t (-x) = D.FInv.field t x)
-    (hA : ∀ x θ, G.vector I (t,(-x,-θ)) = -G.vector I (t,(x,θ))) (x : Space) (θ : ℝ) :
+    (hA : ∀ x θ, G.vector I (t,(-x,-θ)) = -G.vector I (t,(x,θ))) x θ :
     G.corrector I (t,(-x,-θ)) = -G.corrector I (t,(x,θ)) := by
   rw [← G.curlCorrector_eq I t (-x) (-θ), ← G.curlCorrector_eq I t x θ]
   apply D.curlCorrector_odd P (G.vector I) t
-  · simpa only [D.clamp_coe] using hInv
+  · simpa [D.clamp_coe] using hInv
   · exact G.vector_spatial_smooth I t
   · exact G.vector_periodic I t
   · exact G.vector_mean_zero I t

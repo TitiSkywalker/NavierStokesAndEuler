@@ -1,0 +1,80 @@
+[2026-12-08T09:16:41Z INFO  treant_optim::optimizer] copying /data/liguchan/Lean/projects/NavierStokesAndEuler-fork -> /data/liguchan/Lean/work/ns-rewrite
+[2026-12-08T09:16:41Z INFO  treant_optim::optimizer] copying /data/liguchan/Lean/projects/NavierStokesAndEuler-fork/.lake/build -> /data/liguchan/Lean/work/ns-rewrite/.lake/build (reflink where supported)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: library_dups: asks forest (core,occurrences,needs); a cache miss extracts dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: alias_merge: asks nothing; a cache miss extracts dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: collapse: asks nothing; a cache miss extracts dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: dead_haves: asks dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets); a cache miss extracts dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: have_elim: asks nothing; a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: local_rewrites: asks nothing; a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: proof_rules: asks proof_trees (core,occurrences,needs,tactics,used_fvars,goals); a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: simp_hoist: asks nothing; a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: text_rules: asks nothing; a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T09:18:07Z INFO  treant_optim::base] extract plan: proof_mutation: asks proof_trees (core,occurrences,needs,tactics,used_fvars,goals); a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T09:18:07Z INFO  treant_optim::pipeline] == library_dups (step 1/10)
+[2026-12-08T09:18:10Z INFO  treant_project::builder] import graph: 2659 files
+[2026-12-08T09:18:10Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs), extracting dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)): 2 files unchanged, 2657 to extract
+[2026-12-08T09:23:02Z INFO  treant_lean::extractor] Extracted 2659 files in 291.2s (sum of per-file times 40752.4s, speedup 139.97x on 256 workers)
+[2026-12-08T09:23:02Z INFO  treant_project::builder] forest: 52525 declarations, 558762 edges
+[2026-12-08T09:23:03Z INFO  treant_optim::methods::library_dups] library_dups: 2 import groups (modules declaring the same names): [2531, 88]
+[2026-12-08T09:23:05Z INFO  treant_optim_project::library_dups] library_dups: probe servers at 5000 heartbeats: 40044 declarations, 64 processes × 3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/3/4 workers
+[2026-12-08T09:32:44Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/work/ns-rewrite (forest (core,occurrences,needs), extracting dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets))
+[2026-12-08T09:32:44Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-08T09:32:53Z INFO  treant_project::builder] import graph: 2659 files
+[2026-12-08T09:32:54Z INFO  treant_lean::extractor] extraction cache (forest (core,occurrences,needs), extracting dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)): 2659 files unchanged, 0 to extract
+[2026-12-08T09:32:54Z INFO  treant_lean::extractor] Extracted 2659 files in 0.1s (sum of per-file times 0.0s, speedup 0.00x on 256 workers)
+[2026-12-08T09:32:54Z INFO  treant_project::builder] forest: 52525 declarations, 558762 edges
+[2026-12-08T09:32:55Z INFO  treant_optim_project::library_dups_apply] library_dups: measuring 185 edits in 179 files
+[2026-12-08T09:37:10Z INFO  treant_optim_project::library_dups_apply] library_dups: lake build with 69 edits
+lake build: 9026/11424 jobs (79%)
+lake build: 9140/11424 jobs (80%)
+lake build: 10282/11424 jobs (90%)
+lake build: 11343/11424 jobs (99%)
+[2026-12-08T09:45:06Z INFO  treant_optim::base] library_dups      ok       99 files     1618s  40118 candidates: hit 2123, miss 8159, trivial 1621, timeout 28141, skipped 74; hits: specialized 117, iff_direction 24, permuted 4, exact 5, side_goal 761, instance 1212; quality 45, more general 903, glue 109, hom wrappers 3, needing an import 0; 28141/40044 timeouts: raise --probe-heartbeats (now 5000) or use --probe-escalate; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/hits.jsonl; 2123 hits: deleted 19, re-proved 50, rejected 116, restored 0, skipped 1938; /data/liguchan/Lean/work/ns-rewrite/.lake/treant/library_dups/replaced.jsonl
+[2026-12-08T09:45:06Z INFO  treant_optim::pipeline] == alias_merge (step 2/10)
+[2026-12-08T09:50:42Z INFO  treant_optim_tree::gate] alias_merge: running lake build, round 1 (35 remaining)
+lake build: 9113/11424 jobs (79%)
+lake build: 9155/11424 jobs (80%)
+lake build: 10282/11424 jobs (90%)
+lake build: 11343/11424 jobs (99%)
+[2026-12-08T09:58:11Z INFO  treant_optim::base] alias_merge       ok       35 files      785s  35/2659 files shrunk, code chars 23889909 -> 23882917 (0 restored by the build)
+[2026-12-08T09:58:11Z INFO  treant_optim::pipeline] == collapse (step 3/10)
+
+thread '<unnamed>' (1541928) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (1541892) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541892) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541917) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541932) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541939) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541898) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541905) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541903) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 5 but the index is 5
+
+thread '<unnamed>' (1541951) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541941) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541922) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3
+
+thread '<unnamed>' (1541945) panicked at crates/treant-optim-compact/src/collapse.rs:592:29:
+index out of bounds: the len is 3 but the index is 3

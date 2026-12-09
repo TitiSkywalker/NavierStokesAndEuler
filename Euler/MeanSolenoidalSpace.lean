@@ -18,6 +18,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+open EuclideanSpace
 
 @[expose] public section
 
@@ -39,11 +40,10 @@ open MeasureTheory InnerProductSpace EulerSmoothLimit EulerCoerciveProjection
   EulerLiftedPressure
 open scoped ContDiff ENNReal NNReal
 
-abbrev L2 := MeasureTheory.Lp Space 2 (volume : Measure Space)
+abbrev L2 := Lp Space 2 (volume : Measure Space)
 
 theorem contDiff_gradient {φ : Space → ℝ} (hφ : ContDiff ℝ ∞ φ) :
-    ContDiff ℝ ∞ (gradient φ) := by
-  exact (toDual ℝ Space).symm.toContinuousLinearEquiv.contDiff.comp
+    ContDiff ℝ ∞ (gradient φ) := (toDual ℝ Space).symm.toContinuousLinearEquiv.contDiff.comp
     (hφ.fderiv_right (m := ∞) (by simp))
 
 theorem compactSupport_gradient {φ : Space → ℝ} (hφ : HasCompactSupport φ) :
@@ -58,8 +58,8 @@ def testGradient (φ : Space → ℝ) (hc : HasCompactSupport φ)
     (hs : ContDiff ℝ ∞ φ) : L2 :=
   (gradient_memLp hc hs).toLp (gradient φ)
 
-theorem testGradient_ae (φ : Space → ℝ) (hc : HasCompactSupport φ)
-    (hs : ContDiff ℝ ∞ φ) : testGradient φ hc hs =ᵐ[volume] gradient φ :=
+theorem testGradient_ae φ hc
+    hs : testGradient φ hc hs =ᵐ[volume] gradient φ :=
   (gradient_memLp hc hs).coeFn_toLp
 
 def gradientGenerators : Set L2 :=
@@ -79,23 +79,23 @@ def solenoidalSpace : Submodule ℝ L2 := gradientSpace.orthogonal
 instance : CompleteSpace solenoidalSpace :=
   gradientSpace.isClosed_orthogonal.completeSpace_coe
 
-theorem testGradient_mem (φ : Space → ℝ) (hc : HasCompactSupport φ)
-    (hs : ContDiff ℝ ∞ φ) : testGradient φ hc hs ∈ gradientSpace :=
+theorem testGradient_mem φ hc
+    hs : testGradient φ hc hs ∈ gradientSpace :=
   (Submodule.span ℝ gradientGenerators).le_topologicalClosure
     (Submodule.subset_span ⟨φ, hc, hs, testGradient_ae φ hc hs⟩)
 
-theorem weak_divergence_test {u : L2} (hu : u ∈ solenoidalSpace)
+theorem weak_divergence_test {u} (hu : u ∈ solenoidalSpace)
     (φ : Space → ℝ) (hc : HasCompactSupport φ) (hs : ContDiff ℝ ∞ φ) :
     ∫ x, ⟪gradient φ x, u x⟫_ℝ = 0 := by
   have h := hu (testGradient φ hc hs) (testGradient_mem φ hc hs)
-  rw [MeasureTheory.L2.inner_def] at h
+  rw [L2.inner_def] at h
   rw [← h]
   apply integral_congr_ae
   filter_upwards [testGradient_ae φ hc hs] with x hx
   rw [hx]
 
 /-- Orthogonality is equivalent to the ordinary distributional divergence test. -/
-theorem mem_solenoidal_iff (u : L2) : u ∈ solenoidalSpace ↔
+theorem mem_solenoidal_iff u : u ∈ solenoidalSpace ↔
     ∀ φ : Space → ℝ, HasCompactSupport φ → ContDiff ℝ ∞ φ →
       ∫ x, ⟪gradient φ x, u x⟫_ℝ = 0 := by
   constructor
@@ -106,43 +106,43 @@ theorem mem_solenoidal_iff (u : L2) : u ∈ solenoidalSpace ↔
       apply Submodule.span_le.2
       rintro g ⟨φ, hc, hs, hg⟩
       change ⟪u, g⟫_ℝ = 0
-      rw [real_inner_comm, MeasureTheory.L2.inner_def]
+      rw [real_inner_comm, L2.inner_def]
       calc
         (∫ x, ⟪g x, u x⟫_ℝ) = ∫ x, ⟪gradient φ x, u x⟫_ℝ := by
           apply integral_congr_ae
           filter_upwards [hg] with x hx
           rw [hx]
         _ = 0 := hu φ hc hs
-    have hclosure : gradientSpace ≤ K :=
-      (Submodule.span ℝ gradientGenerators).topologicalClosure_minimal hg
-        (innerSL ℝ u).isClosed_ker
+    have hA : gradientSpace ≤ K := by
+      apply ((Submodule.span ℝ gradientGenerators).topologicalClosure_minimal hg
+        (innerSL ℝ u).isClosed_ker)
     intro g hg
     rw [real_inner_comm]
-    exact hclosure hg
+    exact hA hg
 
 def solenoidalProjection : L2 →L[ℝ] L2 := solenoidalSpace.starProjection
 
-theorem solenoidalProjection_mem (u : L2) :
+theorem solenoidalProjection_mem u :
     solenoidalProjection u ∈ solenoidalSpace := solenoidalSpace.starProjection_apply_mem u
 
-theorem solenoidalProjection_apply_norm_le (u : L2) : ‖solenoidalProjection u‖ ≤ ‖u‖ :=
+theorem solenoidalProjection_apply_norm_le u : ‖solenoidalProjection u‖ ≤ ‖u‖ :=
   solenoidalSpace.norm_starProjection_apply_le u
 
 theorem solenoidal_orthogonal : solenoidalSpace.orthogonal = gradientSpace :=
   gradientSpace.orthogonal_orthogonal
 
 /-- The pressure component of the ordinary Helmholtz decomposition. -/
-theorem sub_solenoidalProjection_mem_gradient (u : L2) :
+theorem sub_solenoidalProjection_mem_gradient u :
     u - solenoidalProjection u ∈ gradientSpace := by
-  rw [← solenoidal_orthogonal]
+  simp only [← solenoidal_orthogonal]
   exact solenoidalSpace.sub_starProjection_mem_orthogonal u
 
-theorem solenoidalProjection_eq_zero_iff (u : L2) :
+theorem solenoidalProjection_eq_zero_iff u :
     solenoidalProjection u = 0 ↔ u ∈ gradientSpace := by
   change u ∈ solenoidalSpace.starProjection.ker ↔ u ∈ gradientSpace
-  rw [Submodule.ker_starProjection, solenoidal_orthogonal]
+  simp only [Submodule.ker_starProjection, solenoidal_orthogonal]
 
-theorem pressure_pairing_zero {p u : L2} (hp : p ∈ gradientSpace)
+theorem pressure_pairing_zero {p u} (hp : p ∈ gradientSpace)
     (hu : u ∈ solenoidalSpace) : ⟪p, u⟫_ℝ = 0 := hu p hp
 
 section ClassicalFields
@@ -150,54 +150,51 @@ section ClassicalFields
 open EulerVectorCalculus
 
 /-- Classical integration by parts against a compact smooth test, on R³. -/
-theorem gradient_test_integration_by_parts (u : Space → Space)
-    (hu : ContDiff ℝ ∞ u) (φ : Space → ℝ)
+theorem gradient_test_integration_by_parts u
+    (hu : ContDiff ℝ ∞ u) φ
     (hc : HasCompactSupport φ) (hs : ContDiff ℝ ∞ φ) :
     (∫ x, ⟪gradient φ x, u x⟫_ℝ) = -∫ x, φ x * divergence u x := by
   let ui (i : Fin 3) (x : Space) := u x i
   have hui (i : Fin 3) : ContDiff ℝ ∞ (ui i) :=
-    (EuclideanSpace.proj i : Space →L[ℝ] ℝ).contDiff.comp hu
+    (proj i : Space →L[ℝ] ℝ).contDiff.comp hu
   have hi₁ (i : Fin 3) : Integrable (fun x => partialDerivative φ i x * ui i x) :=
     ((contDiff_partialDerivative φ hs i).continuous.mul (hui i).continuous).integrable_of_hasCompactSupport
-        ((hc.fderiv_apply (𝕜 := ℝ) (EuclideanSpace.single i 1)).mul_right)
+        ((hc.fderiv_apply (𝕜 := ℝ) (single i 1)).mul_right)
   have hi₂ (i : Fin 3) : Integrable (fun x => φ x * partialDerivative (ui i) i x) :=
     (hs.continuous.mul (contDiff_partialDerivative _ (hui i) i).continuous).integrable_of_hasCompactSupport
       hc.mul_right
-  have hibp (i : Fin 3) : (∫ x, partialDerivative φ i x * ui i x) =
-      -∫ x, φ x * partialDerivative (ui i) i x := by
-    have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
-      (μ := (volume : Measure Space)) (v := EuclideanSpace.single i 1)
-      (hi₁ i) (hi₂ i)
-      ((hs.continuous.mul (hui i).continuous).integrable_of_hasCompactSupport hc.mul_right)
-      (fun x _ => (hs.differentiable (by simp)).differentiableAt)
-      (fun x _ => ((hui i).differentiable (by simp)).differentiableAt)
-    change (∫ x, φ x * partialDerivative (ui i) i x) =
-      -∫ x, partialDerivative φ i x * ui i x at h
-    linarith
-  have hinner (x : Space) : ⟪gradient φ x, u x⟫_ℝ =
-      ∑ i : Fin 3, partialDerivative φ i x * ui i x := by
-    rw [inner_gradient_left]
-    have hre : ∑ i : Fin 3, u x i • (EuclideanSpace.single i 1 : Space) = u x := by
-      simpa only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply] using
-        (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr (u x)
-    calc
-      fderiv ℝ φ x (u x) =
-          fderiv ℝ φ x (∑ i : Fin 3, u x i • EuclideanSpace.single i 1) :=
-        congrArg (fderiv ℝ φ x) hre.symm
-      _ = ∑ i : Fin 3, partialDerivative φ i x * ui i x := by
-        simp only [map_sum, map_smul, smul_eq_mul, partialDerivative, ui, mul_comm]
-  have hdiv (x : Space) : φ x * divergence u x =
-      ∑ i : Fin 3, φ x * partialDerivative (ui i) i x := by
-    rw [divergence_eq_coordinate_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 1
-    exact (fderiv_coordinate u x ((hu.differentiable (by simp)).differentiableAt)
-      i (EuclideanSpace.single i 1)).symm
-  simp_rw [hinner, hdiv]
+  simp_rw [(fun x ↦ show ⟪gradient φ x, u x⟫_ℝ =
+      ∑ i, partialDerivative φ i x * ui i x by
+      rw [inner_gradient_left]
+      have hre : ∑ i, u x i • (single i 1 : Space) = u x := by
+        simpa [basisFun_repr, basisFun_apply] using
+          (basisFun (Fin 3) ℝ).sum_repr (u x)
+      calc
+        fderiv ℝ φ x (u x) =
+            fderiv ℝ φ x (∑ i, u x i • single i 1) :=
+          congrArg (fderiv ℝ φ x) hre.symm
+        _ = ∑ i, partialDerivative φ i x * ui i x := by
+          simp [map_sum, map_smul, smul_eq_mul, partialDerivative, ui, mul_comm]), (fun x ↦ show φ x * divergence u x =
+      ∑ i, φ x * partialDerivative (ui i) i x by
+      rw [divergence_eq_coordinate_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      congr 1
+      exact (fderiv_coordinate u x ((hu.differentiable (by simp)).differentiableAt)
+        i (single i 1)).symm)]
   rw [integral_finsetSum _ (fun i _ => hi₁ i),
     integral_finsetSum _ (fun i _ => hi₂ i)]
-  simp only [hibp, Finset.sum_neg_distrib]
+  simp [(fun i ↦ show (∫ x, partialDerivative φ i x * ui i x) =
+      -∫ x, φ x * partialDerivative (ui i) i x by
+      have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+        (μ := (volume : Measure Space)) (v := single i 1)
+        (hi₁ i) (hi₂ i)
+        ((hs.continuous.mul (hui i).continuous).integrable_of_hasCompactSupport hc.mul_right)
+        (fun x _ => (hs.differentiable (by simp)).differentiableAt)
+        (fun x _ => ((hui i).differentiable (by simp)).differentiableAt)
+      change (∫ x, φ x * partialDerivative (ui i) i x) =
+        -∫ x, partialDerivative φ i x * ui i x at h
+      linarith), Finset.sum_neg_distrib]
 
 /-- A classical divergence-free L² field lies in the actual closed mean space. -/
 theorem smooth_mem_solenoidal (u : Space → Space) (hu : ContDiff ℝ ∞ u)
@@ -211,14 +208,13 @@ theorem smooth_mem_solenoidal (u : Space → Space) (hu : ContDiff ℝ ∞ u)
       filter_upwards [hLp.coeFn_toLp] with x hx
       rw [hx]
     _ = -∫ x, φ x * divergence u x := gradient_test_integration_by_parts u hu φ hc hs
-    _ = 0 := by simp only [hdiv, mul_zero, integral_zero, neg_zero]
+    _ = 0 := by simp [hdiv, mul_zero, integral_zero, neg_zero]
 
 /-- In particular, every smooth L² curl is solenoidal in the ordinary space. -/
-theorem curl_mem_solenoidal (ψ : Fin 3 → Space → ℝ)
+theorem curl_mem_solenoidal ψ
     (hψ : ∀ i, ContDiff ℝ ∞ (ψ i))
     (hLp : MemLp (curl ψ) 2 (volume : Measure Space)) :
-    hLp.toLp (curl ψ) ∈ solenoidalSpace :=
-  smooth_mem_solenoidal (curl ψ) (contDiff_curl ψ hψ) hLp (divergence_curl ψ hψ)
+    hLp.toLp (curl ψ) ∈ solenoidalSpace := by simp_all [smooth_mem_solenoidal, contDiff_curl, divergence_curl]
 
 end ClassicalFields
 

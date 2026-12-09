@@ -50,7 +50,7 @@ def sourcePacketPullbackField (N : ℕ) (κ : ℝ) :
     Field P M.T (fun z => (sourceOperators P M D I).inverseFrame z
       (fieldSum (N+1) κ (assembledVelocity N (sourceProfiles P M D I Iprimary)) z)) := by
   let a := sourceProfiles P M D I Iprimary
-  let term := fun i : ℕ =>
+  let term := fun i =>
     (sourcePairField P M D hT I Iprimary κ (i+1)).add
       ((sourceMeanPullbackField P M D hT I Iprimary (i+1)).smul (κ^(i+1)))
   let total := Field.finsetSum (range N) _ term
@@ -73,32 +73,31 @@ def sourcePacketPullbackField (N : ℕ) (κ : ℝ) :
     (sourceOperators P M D I).inverseFrame (t,(x,θ))
       (κ^(i+1) • (a (i+1)).high (t,(x,θ)) + κ^(i+2) • (a (i+1)).corrector (t,(x,θ))) +
       κ^(i+1) • (sourceOperators P M D I).inverseFrame (t,(x,θ)) ((a (i+1)).mean (t,(x,θ)))
-  simp only [map_add,map_smul,smul_add]
+  simp [map_add,map_smul,smul_add]
   abel
 
-theorem sourcePacketPullbackField_path (N : ℕ) (κ : ℝ) :
+theorem sourcePacketPullbackField_path N κ :
     (sourcePacketPullbackField P M D hT I Iprimary N κ).path =
       ∑ i ∈ range N, ((sourcePairField P M D hT I Iprimary κ (i+1)).path +
         κ^(i+1) • (sourceMeanPullbackField P M D hT I Iprimary (i+1)).path) := rfl
 
 theorem sourcePacketPullbackField_mem (A : SourceCoefficientAgreement M D)
-    (N : ℕ) (κ : ℝ) (t : Icc (0 : ℝ) M.T)
+    N κ t
     (Ξ : Space → Space) (hΞ : ContDiff ℝ ∞ Ξ)
     (hF : ∀ x, fderiv ℝ Ξ x = D.F.field (sourceTime M D hT t) x)
     (hdet : ∀ x, (EulerPacketPiola.operatorMatrix (D.F.field (sourceTime M D hT t) x)).det = 1) :
     (sourcePacketPullbackField P M D hT I Iprimary N κ).path t ∈ divergenceFreeSpace P κ D.m₀ := by
   rw [sourcePacketPullbackField_path]
   have he : (∑ i ∈ range N, ((sourcePairField P M D hT I Iprimary κ (i+1)).path +
-        κ^(i+1) • (sourceMeanPullbackField P M D hT I Iprimary (i+1)).path)) t =
-      ∑ i ∈ range N, ((sourcePairField P M D hT I Iprimary κ (i+1)).path t +
-        κ^(i+1) • (sourceMeanPullbackField P M D hT I Iprimary (i+1)).path t) :=
-    map_sum (ContinuousMap.evalCLM ℝ t) _ (range N)
+      κ^(i+1) • (sourceMeanPullbackField P M D hT I Iprimary (i+1)).path)) t =
+    ∑ i ∈ range N, ((sourcePairField P M D hT I Iprimary κ (i+1)).path t +
+      κ^(i+1) • (sourceMeanPullbackField P M D hT I Iprimary (i+1)).path t) := by apply (map_sum (ContinuousMap.evalCLM ℝ t) _ (range N))
   rw [he]
   apply (divergenceFreeSpace P κ D.m₀).sum_mem
   intro i _
   apply (divergenceFreeSpace P κ D.m₀).add_mem
   · exact sourcePairField_mem P M D hT I Iprimary κ (i+1) (by omega) t Ξ hΞ hF hdet
   · exact (divergenceFreeSpace P κ D.m₀).smul_mem (κ^(i+1))
-      (sourceMeanPullbackField_mem P M D hT I Iprimary A κ D.m₀ (i+1) t)
+          (sourceMeanPullbackField_mem P M D hT I Iprimary A κ D.m₀ (i+1) t)
 
 end EulerPacketCylinderField

@@ -26,13 +26,12 @@ variable {E F : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 theorem hasFDerivAt_inverse
-    (X : F → E) (Y : E → F) (x : E)
+    X Y x
     (J : F →L[ℝ] E) (I : E →L[ℝ] F)
     (hY : ContinuousAt Y x) (hX : HasFDerivAt X J (Y x))
     (hXY : ∀ᶠ y in 𝓝 x, X (Y y) = y)
     (hI : Function.LeftInverse I J) : HasFDerivAt Y I x := by
-  have h := HasFDerivAt.of_comp_of_leftInverse (f'symm := I)
-    hY hX (hasFDerivAt_id x) hXY hI
-  simpa only [ContinuousLinearMap.comp_id] using h
+  simpa [ContinuousLinearMap.comp_id] using (HasFDerivAt.of_comp_of_leftInverse (f'symm := I)
+      hY hX (hasFDerivAt_id x) hXY hI)
 
 end EulerContinuousInverseDerivative

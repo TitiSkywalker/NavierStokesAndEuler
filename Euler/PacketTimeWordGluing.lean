@@ -27,16 +27,16 @@ variable {X E ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 attribute [local instance] compactInterval
 
-@[simp] theorem glueOperator_apply (S τ : ℝ) (hτ0 : 0 ≤ τ) (hτS : τ ≤ S)
+@[simp] theorem glueOperator_apply S τ hτ0 hτS
     (u : Matching (E := E) S τ hτ0 hτS) :
     glueOperator S τ hτ0 hτS u = gluePath S τ hτ0 hτS u := rfl
 
 variable [Fintype ι]
 
 /-- Fixed H6 is the specialization q=6; no tensor-to-word conversion occurs. -/
-theorem glue_block_bound (S τ : ℝ) (hτ0 : 0 ≤ τ) (hτS : τ ≤ S)
-    (directions : ι → X) (q : ℕ) (f : X → Matching (E := E) S τ hτ0 hτS)
-    (hf : ContDiff ℝ ∞ f) (n : ℕ) (x : X) :
+theorem glue_block_bound S τ hτ0 hτS
+    (directions : ι → X) q (f : X → Matching (E := E) S τ hτ0 hτS)
+    (hf : ContDiff ℝ ∞ f) n x :
     block directions q (fun y => gluePath S τ hτ0 hτS (f y)) n x ≤
       block directions q f n x := by
   have h := block_comp_clm_le directions q (glueOperator S τ hτ0 hτS) f hf n x

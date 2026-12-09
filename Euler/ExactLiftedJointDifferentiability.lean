@@ -42,24 +42,21 @@ variable {P T : ℝ} [Fact (0 < P)] (A : FieldTower P T)
 def rawField (hT : 0 ≤ T) (q : ℝ × LiftTangent) : Vector3 :=
   A.pointField (projIcc 0 T hT q.1) (coveringMap P q.2)
 
-theorem rawField_hasFDerivAt (hT : 0 ≤ T) (t : ℝ) (ht : t ∈ Icc 0 T)
-    (u' : SobolevSpace P 3)
-    (hd : HasDerivAt (extendPath T hT (A.realization 3)) u' t) (z : LiftTangent) :
+theorem rawField_hasFDerivAt hT t ht
+    u'
+    (hd : HasDerivAt (extendPath T hT (A.realization 3)) u' t) z :
     HasFDerivAt (A.rawField hT)
       (((toSpanSingleton ℝ (pointEvaluation P (coveringMap P z) u')).comp (fst ℝ ℝ LiftTangent)) +
         (fieldFDeriv P (A.pointField ⟨t,ht⟩) (coveringMap P z)).comp (snd ℝ ℝ LiftTangent)) (t,z) := by
-  let E := fun y : LiftTangent => pointEvaluation P (coveringMap P y)
+  let E := fun y => pointEvaluation P (coveringMap P y)
   let u := extendPath T hT (A.realization 3)
-  have hs : HasFDerivAt (fun y => E y (u t))
-      (fieldFDeriv P (A.pointField ⟨t,ht⟩) (coveringMap P z)) z := by
-    have h := ((coverField_contDiff P (A.pointField ⟨t,ht⟩)
-      (A.pointField_smooth ⟨t,ht⟩)).differentiable (by simp) z).hasFDerivAt
-    rw [coverField_fderiv] at h
-    simpa only [E,u,extendPath,projIcc_of_mem hT ht,pointField,coveringMap] using h
-  have hc : ContinuousAt (fun y => E y u') z :=
-    ((representative_continuous P u').comp (coveringMap_isOpenQuotient P).continuous).continuousAt
   exact EulerBoundedEvaluation.hasFDerivAt E (sobolevEmbeddingConstant P 3)
-    (fun y => pointEvaluation_norm_le P (coveringMap P y)) u u' t z hd _ hs hc
+    (fun y => pointEvaluation_norm_le P (coveringMap P y)) u u' t z hd _ (show HasFDerivAt (E · (u t))
+      (fieldFDeriv P (A.pointField ⟨t,ht⟩) (coveringMap P z)) z by
+        have h := ((coverField_contDiff P (A.pointField ⟨t,ht⟩)
+          (A.pointField_smooth ⟨t,ht⟩)).differentiable (by simp) z).hasFDerivAt
+        rw [coverField_fderiv] at h
+        simpa [E,u,extendPath,projIcc_of_mem hT ht,pointField,coveringMap] using h) (((representative_continuous P u').comp (coveringMap_isOpenQuotient P).continuous).continuousAt : ContinuousAt (E · u') z)
 
 end EulerAllOrderCorrectionData.FieldTower
 
@@ -76,7 +73,7 @@ variable {P T : ℝ} [Fact (0 < P)] {hT : 0 < T} {A : Data P T} {B : Budget P hT
 def rawVelocity : ℝ × LiftTangent → Vector3 := S.velocity.rawField hT.le
 def rawPressure : ℝ × LiftTangent → Vector3 := S.pressure.rawField hT.le
 
-theorem rawVelocity_hasFDerivAt (t : ℝ) (ht : t ∈ Ioo 0 T) (z : LiftTangent) :
+theorem rawVelocity_hasFDerivAt t (ht : t ∈ Ioo 0 T) z :
     HasFDerivAt S.rawVelocity
       (((toSpanSingleton ℝ (S.pointTimeDerivative ⟨t,ht.1.le,ht.2.le⟩ (coveringMap P z))).comp
           (fst ℝ ℝ LiftTangent)) +
@@ -90,36 +87,38 @@ theorem rawVelocity_hasFDerivAt (t : ℝ) (ht : t ∈ Ioo 0 T) (z : LiftTangent)
   have hd : HasDerivAt (extendPath T hT.le (S.velocity.realization 3)) u' t := by
     have h := (restrictOperator P (by omega : 3 ≤ 6)).hasFDerivAt.comp_hasDerivAt t
       (S.equation 6 le_rfl t ht)
-    have he : (fun r => restrictOperator P (by omega : 3 ≤ 6)
-        (extendPath T hT.le (S.velocity.realization 6) r)) =
-        extendPath T hT.le (S.velocity.realization 3) := by
-      funext r
-      exact S.velocity.restrict_realization (by omega : 3 ≤ 6) _
     change HasDerivAt (fun r => restrictOperator P (by omega : 3 ≤ 6)
       (extendPath T hT.le (S.velocity.realization 6) r)) u' t at h
-    rwa [he] at h
-  have hv : pointEvaluation P (coveringMap P z) u' =
-      S.pointTimeDerivative ⟨t,ht.1.le,ht.2.le⟩ (coveringMap P z) := by
-    have h := (pointEvaluation P (coveringMap P z)).hasFDerivAt.comp_hasDerivAt t hd
-    change HasDerivAt (fun r => S.velocity.pointField (projIcc 0 T hT.le r) (coveringMap P z)) _ t at h
-    exact h.unique (S.pointField_hasDerivAt (coveringMap P z) t ht)
+    rwa [(show (fun r => restrictOperator P (by omega : 3 ≤ 6)
+        (extendPath T hT.le (S.velocity.realization 6) r)) =
+        extendPath T hT.le (S.velocity.realization 3) by
+        funext r
+        exact S.velocity.restrict_realization (by omega : 3 ≤ 6) _)] at h
   have h := S.velocity.rawField_hasFDerivAt hT.le t ⟨ht.1.le,ht.2.le⟩ u' hd z
-  rw [hv] at h
+  rw [(show pointEvaluation P (coveringMap P z) u' =
+      S.pointTimeDerivative ⟨t,ht.1.le,ht.2.le⟩ (coveringMap P z) by
+      have h := (pointEvaluation P (coveringMap P z)).hasFDerivAt.comp_hasDerivAt t hd
+      change HasDerivAt (fun r => S.velocity.pointField (projIcc 0 T hT.le r) (coveringMap P z)) _ t at h
+      exact h.unique (S.pointField_hasDerivAt (coveringMap P z) t ht))] at h
   exact h
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- The normalized equation now uses the genuine full Fréchet derivative of
 the actual covering-space field, as required by physical coordinate change. -/
-theorem raw_normalized_equation (t : ℝ) (ht : t ∈ Ioo 0 T) (z : LiftTangent) :
+theorem raw_normalized_equation t (ht : t ∈ Ioo 0 T) z :
     fderiv ℝ S.rawVelocity (t,z) (1,0) +
       (A.linear.coefficient ⟨t,ht.1.le,ht.2.le⟩).coefficient (coveringMap P z) (S.rawVelocity (t,z)) +
       fderiv ℝ S.rawVelocity (t,z) (0,transportDirection A.κ A.direction (S.rawVelocity (t,z))) +
-      (∑ i : Fin 3, (S.rawVelocity (t,z)) i •
+      (∑ i, (S.rawVelocity (t,z)) i •
         ((A.quadratic i).coefficient ⟨t,ht.1.le,ht.2.le⟩).coefficient (coveringMap P z)
           (S.rawVelocity (t,z))) +
       (A.metric.coefficient ⟨t,ht.1.le,ht.2.le⟩).coefficient (coveringMap P z)
         (S.rawPressure (t,z)) = 0 := by
   rw [(S.rawVelocity_hasFDerivAt t ht z).fderiv]
-  simpa only [rawVelocity,rawPressure,FieldTower.rawField,projIcc_of_mem hT.le ⟨ht.1.le,ht.2.le⟩,
+  simpa [rawVelocity,rawPressure,FieldTower.rawField,projIcc_of_mem hT.le ⟨ht.1.le,ht.2.le⟩,
     add_apply,comp_apply,toSpanSingleton_apply,coe_fst',coe_snd',one_smul,zero_smul,map_zero,
     zero_add,add_zero] using S.pointwise_equation ⟨t,ht.1.le,ht.2.le⟩ (coveringMap P z)
 

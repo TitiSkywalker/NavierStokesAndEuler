@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open ContinuousMap
 
 @[expose] public section
 
@@ -50,11 +51,10 @@ theorem continuous_angleExtend (f : C(Angles, E)) : Continuous (angleExtend f) :
 
 theorem norm_angleIntegral_le (f : C(Angles, E)) :
     ‖∫ θ in (0 : ℝ)..(2 * Real.pi), angleExtend f θ‖ ≤ (2 * Real.pi) * ‖f‖ := by
-  have h := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := (0 : ℝ)) (b := 2 * Real.pi) (f := angleExtend f)
-    (fun θ _ => f.norm_coe_le_norm (projIcc 0 (2 * Real.pi) Real.two_pi_pos.le θ))
   calc
-    _ ≤ ‖f‖ * |2 * Real.pi - 0| := h
+    _ ≤ ‖f‖ * |2 * Real.pi - 0| := (intervalIntegral.norm_integral_le_of_norm_le_const
+        (a := (0 : ℝ)) (b := 2 * Real.pi) (f := angleExtend f)
+        (fun θ _ => f.norm_coe_le_norm (projIcc 0 (2 * Real.pi) Real.two_pi_pos.le θ)))
     _ = (2 * Real.pi) * ‖f‖ := by rw [sub_zero, abs_of_pos Real.two_pi_pos]; ring
 
 /-- Integration is a bounded real-linear map on continuous angle paths. -/
@@ -85,17 +85,17 @@ noncomputable def sampleCircle (c : ℂ) {σ : ℝ} (hσ : 0 < σ) :
   } 1 (by
     intro f
     change ‖f.comp (circleInput c hσ)‖ ≤ 1 * ‖f‖
-    simpa only [one_mul] using
-      (ContinuousMap.norm_le (f.comp (circleInput c hσ)) (norm_nonneg f)).mpr
+    simpa [one_mul] using
+      (norm_le (f.comp (circleInput c hσ)) (norm_nonneg f)).2
         (fun θ => f.norm_coe_le_norm _))
 
 /-- Pointwise complex multiplication of a scalar angle path and a vector path. -/
 noncomputable def multiplyPaths (k : C(Angles, ℂ)) (v : C(Angles, E)) : C(Angles, E) :=
   ⟨fun θ => k θ • v θ, k.continuous.smul v.continuous⟩
 
-theorem norm_multiplyPaths_le (k : C(Angles, ℂ)) (v : C(Angles, E)) :
+theorem norm_multiplyPaths_le k (v : C(Angles, E)) :
     ‖multiplyPaths k v‖ ≤ ‖k‖ * ‖v‖ := by
-  apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mpr
+  apply (norm_le _ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).2
   intro θ
   change ‖k θ • v θ‖ ≤ _
   rw [norm_smul]
@@ -121,35 +121,19 @@ noncomputable def pathAction :
     (𝕜 := ℝ) (𝕜₂ := ℝ) (𝕜₃ := ℝ) 1
     (fun k v => by
       change ‖multiplyPaths k v‖ ≤ 1 * ‖k‖ * ‖v‖
-      simpa only [one_mul] using norm_multiplyPaths_le k v)
+      simpa [one_mul] using norm_multiplyPaths_le k v)
 
 /-- The fixed-circle Cauchy kernel, including the circle's tangent factor. -/
 noncomputable def kernel (c : ℂ) (σ : ℝ) (p : ℂ × ℝ) : ℂ :=
   (circleMap 0 σ p.2 * I) * (circleMap c σ p.2 - p.1)⁻¹
 
-theorem contDiffOn_kernel (c : ℂ) (σ : ℝ) :
-    ContDiffOn ℝ ∞ (kernel c σ) (ball c σ ×ˢ (univ : Set ℝ)) := by
-  have hc : ContDiff ℝ ∞ (fun p : ℂ × ℝ => circleMap c σ p.2) :=
-    (contDiff_circleMap c σ).comp contDiff_snd
-  have ht : ContDiff ℝ ∞ (fun p : ℂ × ℝ => circleMap 0 σ p.2 * I) :=
-    ((contDiff_circleMap 0 σ).comp contDiff_snd).mul contDiff_const
-  exact ht.contDiffOn.mul ((hc.sub contDiff_fst).contDiffOn.inv
-    (fun p hp => sub_ne_zero.mpr (circleMap_ne_mem_ball hp.1 p.2)))
+theorem contDiffOn_kernel c σ :
+    ContDiffOn ℝ ∞ (kernel c σ) (ball c σ ×ˢ (univ : Set ℝ)) := (((contDiff_circleMap 0 σ).comp contDiff_snd).mul contDiff_const : ContDiff ℝ ∞ (fun p : ℂ × ℝ => circleMap 0 σ p.2 * I)).contDiffOn.mul ((((contDiff_circleMap c σ).comp contDiff_snd : ContDiff ℝ ∞ (fun p : ℂ × ℝ => circleMap c σ p.2)).sub contDiff_fst).contDiffOn.inv
+    (fun p hp => sub_ne_zero.2 (circleMap_ne_mem_ball hp.1 p.2)))
 
 /-- The Cauchy kernel is smooth as a supremum-norm continuous path. -/
 noncomputable def kernelPath (c : ℂ) (σ : ℝ) : ℂ → C(Angles, ℂ) :=
   CompactSmoothFamily.family (Icc (0 : ℝ) (2 * Real.pi)) (kernel c σ)
-
-theorem contDiffOn_kernelPath (c : ℂ) (σ : ℝ) :
-    ContDiffOn ℝ ∞ (kernelPath c σ) (ball c σ) :=
-  CompactSmoothFamily.contDiffOn_family_of_joint (Icc (0 : ℝ) (2 * Real.pi))
-    (ball c σ) univ isOpen_ball isOpen_univ (subset_univ _)
-    (kernel c σ) (contDiffOn_kernel c σ)
-
-theorem kernelPath_apply (c : ℂ) (σ : ℝ) {z : ℂ} (hz : z ∈ ball c σ) (θ : Angles) :
-    kernelPath c σ z θ = (circleMap 0 σ θ * I) * (circleMap c σ θ - z)⁻¹ :=
-  CompactSmoothFamily.family_apply_of_joint (Icc (0 : ℝ) (2 * Real.pi)) (subset_univ _)
-    (kernel c σ) (contDiffOn_kernel c σ).continuousOn hz θ
 
 /-- Fixed-contour evaluation, defined for every continuous outer-disk input. -/
 noncomputable def cauchyValue (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
@@ -159,33 +143,24 @@ noncomputable def cauchyValue (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
 
 /-- Joint smoothness of the actual Cauchy integral follows from bounded
 bilinearity and supremum-norm smoothness of its two contour inputs. -/
-theorem contDiffOn_cauchyValue (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
-    {S : Set ℝ} (V : ℝ → C(Disk c σ, E)) (hV : ContDiffOn ℝ ∞ V S) :
-    ContDiffOn ℝ ∞ (cauchyValue c hσ V) (S ×ˢ ball c σ) := by
-  have hk : ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => kernelPath c σ p.2) (S ×ˢ ball c σ) :=
-    (contDiffOn_kernelPath c σ).comp contDiffOn_snd (fun p hp => hp.2)
-  have hv : ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => V p.1) (S ×ˢ ball c σ) :=
-    hV.comp contDiffOn_fst (fun p hp => hp.1)
-  have hs : ContDiffOn ℝ ∞
-      (fun p : ℝ × ℂ => sampleCircle c hσ (V p.1)) (S ×ˢ ball c σ) :=
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
-      (E := C(Disk c σ, E)) (F := C(Angles, E)) (sampleCircle c hσ)).comp_contDiffOn hv
-  have hpa : ContDiff ℝ ∞ (pathAction (E := E)) :=
-    ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞) (E := C(Angles, ℂ))
-      (F := C(Angles, E) →L[ℝ] C(Angles, E)) (pathAction (E := E))
-  have hp : ContDiffOn ℝ ∞
+theorem contDiffOn_cauchyValue c {σ} hσ
+    {S} (V : ℝ → C(Disk c σ, E)) (hV : ContDiffOn ℝ ∞ V S) :
+    ContDiffOn ℝ ∞ (cauchyValue c hσ V) (S ×ˢ ball c σ) := ((ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+    (E := C(Angles, E)) (F := E) (angleIntegral (E := E))).comp_contDiffOn (((ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞) (E := C(Angles, ℂ))
+          (F := C(Angles, E) →L[ℝ] C(Angles, E)) (pathAction (E := E)) : ContDiff ℝ ∞ (pathAction (E := E))).comp_contDiffOn (((fun (σ : ℝ) ↦ (CompactSmoothFamily.contDiffOn_family_of_joint (Icc (0 : ℝ) (2 * Real.pi))
+          (ball c σ) univ isOpen_ball isOpen_univ (subset_univ _)
+          (kernel c σ) (contDiffOn_kernel c σ) : ContDiffOn ℝ ∞ (kernelPath c σ) (ball c σ))) σ).comp contDiffOn_snd (fun p hp => hp.2) : ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => kernelPath c σ p.2) (S ×ˢ ball c σ))).clm_apply ((ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+          (E := C(Disk c σ, E)) (F := C(Angles, E)) (sampleCircle c hσ)).comp_contDiffOn (hV.comp contDiffOn_fst (fun p hp => hp.1) : ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => V p.1) (S ×ˢ ball c σ)) : ContDiffOn ℝ ∞
+        (fun p : ℝ × ℂ => sampleCircle c hσ (V p.1)) (S ×ˢ ball c σ)) : ContDiffOn ℝ ∞
       (fun p : ℝ × ℂ => pathAction (E := E) (kernelPath c σ p.2) (sampleCircle c hσ (V p.1)))
-      (S ×ˢ ball c σ) :=
-    (hpa.comp_contDiffOn hk).clm_apply hs
-  exact ((ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
-    (E := C(Angles, E)) (F := E) (angleIntegral (E := E))).comp_contDiffOn hp).const_smul _
+      (S ×ˢ ball c σ))).const_smul _
 
 /-- Continuous disk data supplies the boundary-continuity part of the Cauchy formula. -/
-theorem diffContOnCl_of_values (c : ℂ) {σ : ℝ} (v : C(Disk c σ, E)) (F : ℂ → E)
-    (hF : DifferentiableOn ℂ F (ball c σ)) (hvalues : ∀ z : Disk c σ, v z = F z) :
+theorem diffContOnCl_of_values c {σ} (v : C(Disk c σ, E)) F
+    (hF : DifferentiableOn ℂ F (ball c σ)) (hvalues : ∀ z, v z = F z) :
     DiffContOnCl ℂ F (ball c σ) := by
   apply DiffContOnCl.mk_ball hF
-  apply continuousOn_iff_continuous_domRestrict.mpr
+  apply continuousOn_iff_continuous_domRestrict.2
   convert! v.continuous using 1
   funext z
   exact (hvalues z).symm
@@ -194,14 +169,13 @@ variable [CompleteSpace E]
 
 /-- The jointly smooth Cauchy expression agrees with every holomorphic slice
 represented by the given continuous disk input. -/
-theorem cauchyValue_eq (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
-    (V : ℝ → C(Disk c σ, E)) (F : ℝ → ℂ → E) {r : ℝ}
+theorem cauchyValue_eq c {σ} hσ
+    (V : ℝ → C(Disk c σ, E)) (F : ℝ → ℂ → E) {r}
     (hF : DifferentiableOn ℂ (F r) (ball c σ))
-    (hvalues : ∀ z : Disk c σ, V r z = F r z) {z : ℂ} (hz : z ∈ ball c σ) :
+    (hvalues : ∀ z, V r z = F r z) {z} (hz : z ∈ ball c σ) :
     cauchyValue c hσ V (r, z) = F r z := by
-  have hC := diffContOnCl_of_values c (V r) (F r) hF hvalues
-  rw [← hC.two_pi_i_inv_smul_circleIntegral_sub_inv_smul hz]
-  apply congrArg (fun v : E => (2 * Real.pi * I : ℂ)⁻¹ • v)
+  rw [← (diffContOnCl_of_values c (V r) (F r) hF hvalues).two_pi_i_inv_smul_circleIntegral_sub_inv_smul hz]
+  apply congrArg (fun v => (2 * Real.pi * I : ℂ)⁻¹ • v)
   change (∫ θ in (0 : ℝ)..(2 * Real.pi), angleExtend
       (pathAction (E := E) (kernelPath c σ z) (sampleCircle c hσ (V r))) θ) =
     ∫ θ in (0 : ℝ)..(2 * Real.pi), deriv (circleMap c σ) θ •
@@ -209,23 +183,25 @@ theorem cauchyValue_eq (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
   apply intervalIntegral.integral_congr
   intro θ hθ
   rw [uIcc_of_le Real.two_pi_pos.le] at hθ
-  have he : angleExtend (pathAction (E := E) (kernelPath c σ z) (sampleCircle c hσ (V r))) θ =
-      kernelPath c σ z ⟨θ, hθ⟩ • V r (circleInput c hσ ⟨θ, hθ⟩) := by
-    rw [angleExtend, projIcc_of_mem Real.two_pi_pos.le hθ]
-    rfl
-  rw [he, kernelPath_apply c σ hz, hvalues]
-  dsimp only
+  have kernelPath_apply (c : ℂ) (σ : ℝ) {z : ℂ} (hz : z ∈ ball c σ) (θ : Angles) :
+      kernelPath c σ z θ = (circleMap 0 σ θ * I) * (circleMap c σ θ - z)⁻¹ := CompactSmoothFamily.family_apply_of_joint (Icc (0 : ℝ) (2 * Real.pi)) (subset_univ _)
+      (kernel c σ) (contDiffOn_kernel c σ).continuousOn hz θ
+  rw [(show angleExtend (pathAction (E := E) (kernelPath c σ z) (sampleCircle c hσ (V r))) θ =
+      kernelPath c σ z ⟨θ, hθ⟩ • V r (circleInput c hσ ⟨θ, hθ⟩) by
+      rw [angleExtend, projIcc_of_mem Real.two_pi_pos.le hθ]
+      rfl), kernelPath_apply c σ hz, hvalues]
+  dsimp
   rw [deriv_circleMap, mul_smul]
   rfl
 
 /-- A genuine smooth Banach-valued disk family of holomorphic slices is jointly
 real smooth throughout the open disk. -/
-theorem contDiffOn_of_disk_family (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
-    {S : Set ℝ} (V : ℝ → C(Disk c σ, E)) (F : ℝ → ℂ → E)
+theorem contDiffOn_of_disk_family c {σ} (hσ : 0 < σ)
+    {S} (V : ℝ → C(Disk c σ, E)) (F : ℝ → ℂ → E)
     (hV : ContDiffOn ℝ ∞ V S)
     (hF : ∀ r ∈ S, DifferentiableOn ℂ (F r) (ball c σ))
-    (hvalues : ∀ r ∈ S, ∀ z : Disk c σ, V r z = F r z) :
-    ContDiffOn ℝ ∞ (fun p : ℝ × ℂ => F p.1 p.2) (S ×ˢ ball c σ) := by
+    (hvalues : ∀ r ∈ S, ∀ z, V r z = F r z) :
+    ContDiffOn ℝ ∞ (fun p => F p.1 p.2) (S ×ˢ ball c σ) := by
   apply (contDiffOn_cauchyValue c hσ V hV).congr
   intro p hp
   exact (cauchyValue_eq c hσ V F (hF p.1 hp.1) (hvalues p.1 hp.1) hp.2).symm
@@ -237,58 +213,49 @@ noncomputable def jointDerivative (a b : E) : ℝ × ℂ →L[ℝ] E :=
     (((1 : ℂ →L[ℂ] ℂ).smulRight b).restrictScalars ℝ)
 
 omit [CompleteSpace E] in
-@[simp] theorem jointDerivative_apply (a b : E) (v : ℝ × ℂ) :
+@[simp] theorem jointDerivative_apply (a b : E) v :
     jointDerivative a b v = v.1 • a + v.2 • b := rfl
 
 omit [CompleteSpace E] in
 /-- Real differentiability into a compact-function Banach space upgrades to
 complex differentiability when every evaluation has a complex derivative.
 The complex linearity is proved by the separating evaluation maps. -/
-theorem differentiableAt_of_evaluations {K : Type*} [TopologicalSpace K] [CompactSpace K]
-    (G : ℂ → C(K, E)) {z : ℂ} (hG : DifferentiableAt ℝ G z)
-    (heval : ∀ x : K, DifferentiableAt ℂ (fun w => G w x) z) :
+theorem differentiableAt_of_evaluations {K} [TopologicalSpace K] [CompactSpace K]
+    (G : ℂ → C(K, E)) {z} (hG : DifferentiableAt ℝ G z)
+    (heval : ∀ x, DifferentiableAt ℂ (G · x) z) :
     DifferentiableAt ℂ G z := by
   let L := fderiv ℝ G z
   let Lc : ℂ →L[ℂ] C(K, E) := (1 : ℂ →L[ℂ] ℂ).smulRight (L 1)
-  have hL : Lc.restrictScalars ℝ = L := by
-    ext v x
-    let T := fderiv ℂ (fun w => G w x) z
-    have hEvalMap : HasFDerivAt (ContinuousMap.evalCLM ℝ x)
-        (ContinuousMap.evalCLM ℝ x) (G z) :=
-      ContinuousLinearMap.hasFDerivAt (𝕜 := ℝ) (E := C(K, E)) (F := E)
-        (ContinuousMap.evalCLM ℝ x)
-    have hreal : HasFDerivAt (fun w => G w x) ((ContinuousMap.evalCLM ℝ x).comp L) z :=
-      HasFDerivAt.comp (𝕜 := ℝ) (E := ℂ) (F := C(K, E)) (G := E) z hEvalMap hG.hasFDerivAt
-    have hc : HasFDerivAt (fun w => G w x) (T.restrictScalars ℝ) z :=
-      (heval x).hasFDerivAt.restrictScalars ℝ
-    have heq := hreal.unique hc
-    have h1 := congrArg (fun D : ℂ →L[ℝ] E => D 1) heq
-    have hv := congrArg (fun D : ℂ →L[ℝ] E => D v) heq
-    change L 1 x = T 1 at h1
-    change L v x = T v at hv
-    change v • L 1 x = L v x
-    rw [h1, hv]
-    simpa only [smul_eq_mul, mul_one] using (T.map_smul v 1).symm
-  exact (hasFDerivAt_of_restrictScalars ℝ (f' := Lc) hG.hasFDerivAt hL).differentiableAt
+  exact (hasFDerivAt_of_restrictScalars ℝ (f' := Lc) hG.hasFDerivAt (show Lc.restrictScalars ℝ = L by
+      ext v x
+      let T := fderiv ℂ (G · x) z
+      have heq := (HasFDerivAt.comp (𝕜 := ℝ) (E := ℂ) (F := C(K, E)) (G := E) z (ContinuousLinearMap.hasFDerivAt (𝕜 := ℝ) (E := C(K, E)) (F := E)
+            (evalCLM ℝ x) : HasFDerivAt (evalCLM ℝ x)
+          (evalCLM ℝ x) (G z)) hG.hasFDerivAt : HasFDerivAt (G · x) ((evalCLM ℝ x).comp L) z).unique ((heval x).hasFDerivAt.restrictScalars ℝ : HasFDerivAt (G · x) (T.restrictScalars ℝ) z)
+      have h1 := congrArg (fun D => D 1) heq
+      have hv := congrArg (fun D => D v) heq
+      change L 1 x = T 1 at h1
+      change L v x = T v at hv
+      change v • L 1 x = L v x
+      rw [h1, hv]
+      simpa [smul_eq_mul, mul_one] using (T.map_smul v 1).symm)).differentiableAt
 
 /-- Joint real smoothness near a compact radial set and holomorphic parameter
 slices give genuine complex differentiability of the compact-valued family.
 This is the input bridge for compact-family Volterra operators. -/
-theorem differentiableOn_family_of_joint {B : Type} [NormedAddCommGroup B] [NormedSpace ℂ B]
+theorem differentiableOn_family_of_joint {B} [NormedAddCommGroup B] [NormedSpace ℂ B]
     (K : Set ℝ) [CompactSpace K]
-    (U : Set ℂ) (V : Set ℝ) (hU : IsOpen U) (hV : IsOpen V) (hKV : K ⊆ V)
-    (G : ℂ × ℝ → B) (hG : ContDiffOn ℝ ∞ G (U ×ˢ V))
+    U V (hU : IsOpen U) (hV : IsOpen V) (hKV : K ⊆ V)
+    G (hG : ContDiffOn ℝ ∞ G (U ×ˢ V))
     (hhol : ∀ r ∈ K, DifferentiableOn ℂ (fun z => G (z, r)) U) :
     DifferentiableOn ℂ (CompactSmoothFamily.family (P := ℂ) (Z := ℝ) (E := B) K G) U := by
-  have hreal := CompactSmoothFamily.contDiffOn_family_of_joint
-    (P := ℂ) (Z := ℝ) (E := B) K U V hU hV hKV G hG
   intro z hz
   apply DifferentiableAt.differentiableWithinAt
   apply differentiableAt_of_evaluations (CompactSmoothFamily.family (P := ℂ) (Z := ℝ) (E := B) K G)
-    (((hreal z hz).contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp))
+    ((((CompactSmoothFamily.contDiffOn_family_of_joint
+        (P := ℂ) (Z := ℝ) (E := B) K U V hU hV hKV G hG) z hz).contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp))
   intro x
-  have hc := (hhol x x.2).differentiableAt (hU.mem_nhds hz)
-  apply hc.congr_of_eventuallyEq
+  apply ((hhol x x.2).differentiableAt (hU.mem_nhds hz)).congr_of_eventuallyEq
   filter_upwards [hU.mem_nhds hz] with w hw
   exact CompactSmoothFamily.family_apply_of_joint K hKV G hG.continuousOn hw x
 

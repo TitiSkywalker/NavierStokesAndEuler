@@ -33,19 +33,9 @@ open Finset EulerPhysicalL2Scaling EulerPacketTerminalDatum EulerPacketInitial
 def jetPolynomialMap (R : Polynomial ℝ) (s : ℕ) : Polynomial ℝ :=
   ∑ n ∈ range (s+1), R^n*Polynomial.C ((n.factorial : ℝ)^2)
 
-theorem jetPolynomialMap_eval (R : Polynomial ℝ) (s : ℕ) (X : ℝ) :
-    (jetPolynomialMap R s).eval X=jetPolynomial (R.eval X) s := by
-  simp only [jetPolynomialMap,jetPolynomial,Polynomial.eval_finsetSum,Polynomial.eval_mul,
-    Polynomial.eval_pow,Polynomial.eval_C]
-
 def physicalPolynomial (R : Polynomial ℝ) (C : ℝ) (s : ℕ) : Polynomial ℝ :=
   ∑ n ∈ range (s+1), Polynomial.C ((4*C)^n*Real.sqrt (2/period+2*period))*
     jetPolynomialMap R (n+1)
-
-theorem physicalPolynomial_eval (R : Polynomial ℝ) (C : ℝ) (s : ℕ) (X : ℝ) :
-    (physicalPolynomial R C s).eval X=physicalDerivativeCost period (R.eval X) C s := by
-  simp only [physicalPolynomial,physicalDerivativeCost,Polynomial.eval_finsetSum,
-    Polynomial.eval_mul,Polynomial.eval_C,jetPolynomialMap_eval]
 
 theorem jetPolynomial_mono {R S : ℝ} (hR : 0 ≤ R) (hRS : R ≤ S) (s : ℕ) :
     jetPolynomial R s ≤ jetPolynomial S s := by
@@ -77,7 +67,11 @@ def polynomial (s : ℕ) : Polynomial ℝ :=
 theorem polynomial_eval (s : ℕ) (X : ℝ) : (polynomial s).eval X=envelope s X := by
   unfold polynomial envelope highCost meanCost
   simp only [Polynomial.eval_add,Polynomial.eval_mul,
-    Polynomial.eval_one,Polynomial.eval_ofNat,physicalPolynomial_eval,
+    Polynomial.eval_one,Polynomial.eval_ofNat,(fun (R : Polynomial ℝ) (C : ℝ) (s : ℕ) (X : ℝ) ↦ show (physicalPolynomial R C s).eval X=physicalDerivativeCost period (R.eval X) C s by
+        simp only [physicalPolynomial,physicalDerivativeCost,Polynomial.eval_finsetSum,
+          Polynomial.eval_mul,Polynomial.eval_C,(fun (R : Polynomial ℝ) (s : ℕ) (X : ℝ) ↦ show (jetPolynomialMap R s).eval X=jetPolynomial (R.eval X) s by
+              simp only [jetPolynomialMap,jetPolynomial,Polynomial.eval_finsetSum,Polynomial.eval_mul,
+                Polynomial.eval_pow,Polynomial.eval_C])]),
     Polynomial.eval_X,gradePolynomial_eval]
   ring
 
@@ -89,23 +83,17 @@ theorem costs_le_envelope (s : ℕ) (R H X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H)
   have hc : 0 ≤ coordinateCost := norm_nonneg _
   have h1 := gradeCost_mono R H X hR hH hRX hHX 1
   have h2 := gradeCost_mono R H X hR hH hRX hHX 2
-  have hhigh : highCost R H ≤ highCost X X := by unfold highCost; linarith
-  have hmean : meanCost R H ≤ meanCost X X := by unfold meanCost; linarith
-  have hd1 := physicalDerivativeCost_mono (by positivity : 0 ≤ 4*R)
-    (by positivity : 0 ≤ coordinateCost*2) (by linarith : 4*R ≤ 4*X) le_rfl s
-  have hd2 := physicalDerivativeCost_mono (by positivity : 0 ≤ 4*R)
-    hc (by linarith : 4*R ≤ 4*X) (by linarith : coordinateCost ≤ coordinateCost*2) s
   have hv := highCost_nonneg X X hX
   have hm := meanCost_nonneg X X hX
   have hd := physicalDerivativeCost_nonneg period (4*X) (coordinateCost*2) (by positivity) (by positivity) s
-  have hh := mul_le_mul hhigh hd1
-    (physicalDerivativeCost_nonneg period (4*R) (coordinateCost*2) (by positivity) (by positivity) s) hv
-  have hm' := mul_le_mul hmean hd2
-    (physicalDerivativeCost_nonneg period (4*R) coordinateCost (by positivity) hc s) hm
   unfold envelope
   constructor
-  · linarith only [hh,mul_nonneg hm hd]
-  · linarith only [hm',mul_nonneg hv hd]
+  · linarith only [(mul_le_mul (show highCost R H ≤ highCost X X by unfold highCost; linarith) (physicalDerivativeCost_mono (by positivity : 0 ≤ 4*R)
+        (by positivity : 0 ≤ coordinateCost*2) (by linarith : 4*R ≤ 4*X) le_rfl s)
+      (physicalDerivativeCost_nonneg period (4*R) (coordinateCost*2) (by positivity) (by positivity) s) hv),mul_nonneg hm hd]
+  · linarith only [(mul_le_mul (show meanCost R H ≤ meanCost X X by unfold meanCost; linarith) (physicalDerivativeCost_mono (by positivity : 0 ≤ 4*R)
+        hc (by linarith : 4*R ≤ 4*X) (by linarith : coordinateCost ≤ coordinateCost*2) s)
+      (physicalDerivativeCost_nonneg period (4*R) coordinateCost (by positivity) hc s) hm),mul_nonneg hv hd]
 
 def sourcePolynomial (s : ℕ) : Polynomial ℝ :=
   (polynomial s).comp ((1+Polynomial.X+EulerPacketRadiusPolynomial.radiusPolynomial+

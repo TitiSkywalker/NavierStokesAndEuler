@@ -73,18 +73,17 @@ theorem a_pos : 0 < P.a := by linarith only [G.coupling_lower]
 
 include G in
 theorem epsilon_pos : 0 < P.epsilon :=
-  Real.sqrt_pos.mpr (div_pos G.a_pos G.shear_pos)
+  Real.sqrt_pos.2 (div_pos G.a_pos G.shear_pos)
 
 theorem error_nonneg : 0 ≤ P.forwardError G.radius :=
   add_nonneg P.error_nonneg (mul_nonneg (norm_nonneg _) G.radius_nonneg)
 
 def initialCoordinate : U := D.R.symm
-  ⟨unit (P.v 0),Submodule.mem_orthogonal_singleton_iff_inner_right.mpr (by
+  ⟨unit (P.v 0),Submodule.mem_orthogonal_singleton_iff_inner_right.2 (by
     rw [G.normal_choice,real_inner_comm]
     exact inner_cross_second _ _)⟩
 
-theorem initialCoordinate_map : (D.R G.initialCoordinate : Space)=unit (P.v 0) := by
-  exact congrArg (fun z : referencePlane D.m₀ => (z : Space)) (D.R.apply_symm_apply _)
+theorem initialCoordinate_map : (D.R G.initialCoordinate : Space)=unit (P.v 0) := congrArg (fun z : referencePlane D.m₀ => (z : Space)) (D.R.apply_symm_apply _)
 
 theorem initialCoordinate_norm : ‖G.initialCoordinate‖=1 := by
   rw [← D.R.norm_map G.initialCoordinate]
@@ -99,30 +98,28 @@ theorem initialCoordinate_ne_zero : G.initialCoordinate ≠ 0 := by
   norm_num at h
 
 include G in
-theorem initial_inverse (x : Space) :
+theorem initial_inverse x :
     D.FInv.field ⟨0,le_rfl,D.T_pos.le⟩ x=ContinuousLinearMap.id ℝ Space := by
   apply ContinuousLinearMap.ext
   intro v
-  have h := D.inverse_left ⟨0,le_rfl,D.T_pos.le⟩ x v
-  simpa only [G.initial_frame,ContinuousLinearMap.id_apply] using h
+  simpa [G.initial_frame,id_apply] using (D.inverse_left ⟨0,le_rfl,D.T_pos.le⟩ x v)
 
 include G in
-theorem initial_normal (x : Space) : sourceRay D x 0=cross (unit (P.m 0)) (unit (P.v 0)) := by
+theorem initial_normal x : sourceRay D x 0=cross (unit (P.m 0)) (unit (P.v 0)) := by
   change (D.FInv.field (D.clamp 0) x).adjoint D.m₀=_
-  rw [show D.clamp 0=⟨0,le_rfl,D.T_pos.le⟩ from Data.clamp_coe D ⟨0,le_rfl,D.T_pos.le⟩,
-    G.initial_inverse,adjoint_id,ContinuousLinearMap.id_apply,G.normal_choice]
+  simp only [show D.clamp 0=⟨0,le_rfl,D.T_pos.le⟩ from Data.clamp_coe D ⟨0,le_rfl,D.T_pos.le⟩, G.initial_inverse, adjoint_id, id_apply, G.normal_choice]
 
 variable [CompleteSpace U]
 
 def sourceVelocity (x : Space) (t : ℝ) : Space :=
-  EulerPacketForwardFactorization.uncutVelocity D G.initialCoordinate t x
+  uncutVelocity D G.initialCoordinate t x
 
-theorem initial_velocity (x : Space) : G.sourceVelocity x 0=unit (P.v 0) := by
+theorem initial_velocity x : G.sourceVelocity x 0=unit (P.v 0) := by
   rw [sourceVelocity,uncutVelocity_initial]
   change D.F.field ⟨0,le_rfl,D.T_pos.le⟩ x (D.R G.initialCoordinate)=_
-  rw [G.initial_frame,ContinuousLinearMap.id_apply,G.initialCoordinate_map]
+  rw [G.initial_frame,id_apply,G.initialCoordinate_map]
 
-theorem sourceVelocity_equation (x : Space) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) :
+theorem sourceVelocity_equation x t (ht : t ∈ Icc (0 : ℝ) D.T) :
     HasDerivWithinAt (G.sourceVelocity x)
       (-(sourceMatrix D x t) (G.sourceVelocity x t)+
         (2*⟪sourceRay D x t,(sourceMatrix D x t) (G.sourceVelocity x t)⟫_ℝ/
@@ -135,53 +132,47 @@ theorem sourceVelocity_equation (x : Space) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 
   exact h
 
 omit [CompleteSpace U] in
-theorem sourceRay_equation (x : Space) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) :
+theorem sourceRay_equation x t (ht : t ∈ Icc (0 : ℝ) D.T) :
     HasDerivWithinAt (sourceRay D x) (-(sourceMatrix D x t).adjoint (sourceRay D x t))
       (Icc (0 : ℝ) D.T) t := by
-  have h := EulerPacketPrimaryFactorization.canonicalNormal_equation (D := D) ⟨t,ht⟩ x
-  have hc : D.clamp t=⟨t,ht⟩ := Data.clamp_coe D ⟨t,ht⟩
   unfold sourceMatrix sourceRay
-  rw [hc]
-  exact h
+  rw [(Data.clamp_coe D ⟨t,ht⟩ : D.clamp t=⟨t,ht⟩)]
+  exact (EulerPacketPrimaryFactorization.canonicalNormal_equation (D := D) ⟨t,ht⟩ x)
 
-theorem initial_tangent (x : Space) : ⟪sourceRay D x 0,G.sourceVelocity x 0⟫_ℝ=0 := by
+theorem initial_tangent x : ⟪sourceRay D x 0,G.sourceVelocity x 0⟫_ℝ=0 := by
   rw [G.initial_normal,G.initial_velocity,real_inner_comm]
   exact inner_cross_second _ _
 
 omit [CompleteSpace U] in
 include G in
-theorem scaled_ray_initial (x : Space) :
+theorem scaled_ray_initial x :
     scaledRay P.m P.v (sourceRay D x) 1 0 P.a P.epsilon 0=![0,0,1] :=
   scaledRay_initial one_ne_zero (P.ray_nonzero 0 ⟨le_rfl,D.T_pos.le⟩)
     (P.velocity_nonzero 0 ⟨le_rfl,D.T_pos.le⟩) (P.tangent 0 ⟨le_rfl,D.T_pos.le⟩)
-    (by simpa only [one_smul] using G.initial_normal x)
+    (by simpa [one_smul] using G.initial_normal x)
 
-theorem scaled_velocity_initial (x : Space) :
+theorem scaled_velocity_initial x :
     scaledVelocity P.m P.v (G.sourceVelocity x) 0 P.a P.epsilon 0 0=0 ∧
     scaledVelocity P.m P.v (G.sourceVelocity x) 0 P.a P.epsilon 0 1=1 := by
-  have hp : ⟪unit (P.m 0),G.sourceVelocity x 0⟫_ℝ=0 := by
-    rw [G.initial_velocity]
-    exact unit_inner_zero (P.tangent 0 ⟨le_rfl,D.T_pos.le⟩)
-  have hq : ⟪unit (P.v 0),G.sourceVelocity x 0⟫_ℝ=1 := by
-    rw [G.initial_velocity]
-    exact unit_inner_self (P.velocity_nonzero 0 ⟨le_rfl,D.T_pos.le⟩)
-  have h := activation_scaled_velocity (a := P.a) G.epsilon_pos
-    (show -(0 : ℝ) ≤ 0 by norm_num) le_rfl hp hq
-  simpa only [neg_zero,zero_div] using h.2.2
+  simpa [neg_zero,zero_div] using (activation_scaled_velocity (a := P.a) G.epsilon_pos
+      (show -(0 : ℝ) ≤ 0 by norm_num) le_rfl (show ⟪unit (P.m 0),G.sourceVelocity x 0⟫_ℝ=0 by
+          rw [G.initial_velocity]
+          exact unit_inner_zero (P.tangent 0 ⟨le_rfl,D.T_pos.le⟩)) (show ⟪unit (P.v 0),G.sourceVelocity x 0⟫_ℝ=1 by
+          rw [G.initial_velocity]
+          exact unit_inner_self (P.velocity_nonzero 0 ⟨le_rfl,D.T_pos.le⟩))).2.2
 
 omit [CompleteSpace U] in
-theorem sourceError_bound (x : Space) (hx : ‖x‖ ≤ G.radius)
-    (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) : ‖P.sourceError x t‖ ≤ P.forwardError G.radius := by
+theorem sourceError_bound x (hx : ‖x‖ ≤ G.radius)
+    t (ht : t ∈ Icc (0 : ℝ) D.T) : ‖P.sourceError x t‖ ≤ P.forwardError G.radius := by
   have hd := EulerPacketActivationHistory.coefficient_difference D.M (D.clamp t) x 0
   rw [sub_zero] at hd
-  have hr := P.remainder_bound t ht
   calc
     ‖P.sourceError x t‖ = ‖(sourceMatrix D x t-sourceMatrix D 0 t)+P.sourceError 0 t‖ := by
       congr 1
       unfold ParentFrame.sourceError
       module
     _ ≤ ‖sourceMatrix D x t-sourceMatrix D 0 t‖+‖P.sourceError 0 t‖ := norm_add_le _ _
-    _ ≤ ‖D.M.derivative.field‖*‖x‖+P.error := add_le_add hd hr
+    _ ≤ ‖D.M.derivative.field‖*‖x‖+P.error := add_le_add hd (P.remainder_bound t ht)
     _ ≤ ‖D.M.derivative.field‖*G.radius+P.error :=
       add_le_add (mul_le_mul_of_nonneg_left hx (norm_nonneg _)) le_rfl
     _ = P.forwardError G.radius := by unfold ParentFrame.forwardError; ring

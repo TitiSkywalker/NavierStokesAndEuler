@@ -53,33 +53,31 @@ def frozenForcing (f : P → C(Icc (0 : ℝ) T,E)) (a₀ : P → E) (x y : P) : 
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 /-- The frozen coefficient at its base parameter is the identity. -/
-theorem frozenOperator_self (x : P) :
-    frozenOperator T hT B U g hg x x = ContinuousLinearMap.id ℝ _ := by
-  simp only [frozenOperator, sub_self, comp_zero, sub_zero]
+theorem frozenOperator_self x :
+    frozenOperator T hT B U g hg x x = ContinuousLinearMap.id ℝ _ := by simp [frozenOperator, sub_self, comp_zero, sub_zero]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 /-- The actual normalized Duhamel solution satisfies this bounded-operator equation. -/
-theorem frozenOperator_equation (f : P → C(Icc (0 : ℝ) T,E)) (a₀ : P → E) (x y : P) :
+theorem frozenOperator_equation f a₀ x y :
     frozenOperator T hT B U g hg x y ((U y).weightedSolution g hg (f y) (a₀ y)) =
       frozenForcing T hT B U g hg f a₀ x y := by
-  have hd : multiplier (B y-B x) = multiplier (B y)-multiplier (B x) := by
-    ext p t
-    rfl
   have h := (U x).weighted_frozen_solution g hg (U y) (f y) (a₀ y)
-  rw [hd, map_add] at h
+  rw [(show multiplier (B y-B x) = multiplier (B y)-multiplier (B x) by
+      ext p t
+      rfl), map_add] at h
   change (U y).weightedSolution g hg (f y) (a₀ y)-
       (U x).weightedForcing g hg ((multiplier (B y)-multiplier (B x))
         ((U y).weightedSolution g hg (f y) (a₀ y))) = _
-  exact sub_eq_iff_eq_add.mpr (by simpa only [frozenForcing, add_assoc] using h)
+  exact sub_eq_iff_eq_add.2 (by simpa [frozenForcing, add_assoc] using h)
 
 /-- The frozen coefficient is genuinely smooth in the translated coefficients. -/
-theorem frozenOperator_contDiff (hB : ContDiff ℝ ∞ B) (x : P) :
+theorem frozenOperator_contDiff (hB : ContDiff ℝ ∞ B) x :
     ContDiff ℝ ∞ (frozenOperator T hT B U g hg x) :=
   contDiff_const.sub (contDiff_const.clm_comp ((contDiff_multiplier B hB).sub contDiff_const))
 
 /-- The transformed data retain the actual parameter smoothness of the original data. -/
-theorem frozenForcing_contDiff (f : P → C(Icc (0 : ℝ) T,E)) (a₀ : P → E)
-    (hf : ContDiff ℝ ∞ f) (ha₀ : ContDiff ℝ ∞ a₀) (x : P) :
+theorem frozenForcing_contDiff f a₀
+    (hf : ContDiff ℝ ∞ f) (ha₀ : ContDiff ℝ ∞ a₀) x :
     ContDiff ℝ ∞ (frozenForcing T hT B U g hg f a₀ x) :=
   (((U x).weightedInitial g hg).contDiff.comp ha₀).add
     (((U x).weightedForcing g hg).contDiff.comp hf)

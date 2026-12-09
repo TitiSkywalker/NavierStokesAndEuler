@@ -35,18 +35,15 @@ theorem supportedMultiplier_weight (A : C(K,Space →ᵇ E →L[ℝ] F))
       weight g (supportedMultiplierMap period S hS A u) := by
   apply ContinuousMap.ext
   intro t
-  exact (supportedOperatorMap period S hS (A t)).map_smul (g t) (u t)
+  apply (supportedOperatorMap period S hS (A t)).map_smul (g t) (u t)
 
 theorem include_weight (u : C(K,Supported period E S hS)) :
     includePath period S hS (weight g u) = weight g (includePath period S hS u) := rfl
 
-theorem translate_weight (a : LiftTangent) (u : C(K,CylinderL2 period E)) :
-    pathTranslate period a (weight g u) = weight g (pathTranslate period a u) := by
-  apply ContinuousMap.ext
-  intro t
-  exact (translate period a).map_smul (g t) (u t)
+theorem translate_weight a (u : C(K,CylinderL2 period E)) :
+    pathTranslate period a (weight g u) = weight g (pathTranslate period a u) := by aesop
 
-theorem translate_normalize (hg : ∀ t, 0 < g t) (a : LiftTangent) (u : C(K,CylinderL2 period E)) :
+theorem translate_normalize hg a (u : C(K,CylinderL2 period E)) :
     pathTranslate period a (normalize g hg u) = normalize g hg (pathTranslate period a u) :=
   translate_weight period (reciprocal g hg) a u
 

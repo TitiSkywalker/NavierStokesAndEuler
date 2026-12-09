@@ -43,25 +43,6 @@ open scoped ContDiff BoundedContinuousFunction
 def normalizedCoefficientRadius (q : ℕ) (Rc C : ℝ) : ℝ :=
   max 1 (sobolevCoefficientAmplitude (Fin 4) q Rc C) * sobolevCoefficientRadius (Fin 4) Rc
 
-theorem normalizedCoefficientRadius_nonneg (q : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc) :
-    0 ≤ normalizedCoefficientRadius q Rc C :=
-  mul_nonneg (le_trans zero_le_one (le_max_left _ _)) (sobolevCoefficientRadius_nonneg Rc hRc)
-
-theorem amplitude_majorant_le_normalized (q : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc)
-    (n : ℕ) (hn : 1 ≤ n) :
-    sobolevCoefficientAmplitude (Fin 4) q Rc C * majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n ≤
-      majorant (normalizedCoefficientRadius q Rc C) 0 n := by
-  have hp : sobolevCoefficientAmplitude (Fin 4) q Rc C ≤
-      (max 1 (sobolevCoefficientAmplitude (Fin 4) q Rc C))^n :=
-    (le_max_right _ _).trans (by
-      simpa only [pow_one] using pow_le_pow_right₀
-        (le_max_left (1 : ℝ) (sobolevCoefficientAmplitude (Fin 4) q Rc C)) hn)
-  calc
-    _ ≤ (max 1 (sobolevCoefficientAmplitude (Fin 4) q Rc C))^n *
-        majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n :=
-      mul_le_mul_of_nonneg_right hp (majorant_nonneg _ (sobolevCoefficientRadius_nonneg Rc hRc) 0 n)
-    _ = _ := by simp only [majorant,normalizedCoefficientRadius,Nat.add_zero]; ring
-
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
   (P : ℝ) [Fact (0 < P)]
   (A : C(K,Space →ᵇ Space →L[ℝ] Space))
@@ -73,9 +54,17 @@ theorem coefficientJet_block_normalized (s q : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc
     (n : ℕ) (hn : 1 ≤ n) (t : K) :
     EulerH6Pressure.coefficientBlock P (coefficientJet P A hA s t) q n ≤
       R^n*(n.factorial : ℝ)^2 := by
-  have h := (coefficientJet_block_bound P A hA s q Rc C hRc hC hb n t).trans
-    (amplitude_majorant_le_normalized q Rc C hRc n hn)
-  exact h.trans (majorant_radius_mono _ R (normalizedCoefficientRadius_nonneg q Rc C hRc) hR 0 n)
+  exact ((coefficientJet_block_bound P A hA s q Rc C hRc hC hb n t).trans
+       ((show sobolevCoefficientAmplitude (Fin 4) q Rc C * majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n ≤
+      majorant (normalizedCoefficientRadius q Rc C) 0 n by
+           calc
+             _ ≤ (max 1 (sobolevCoefficientAmplitude (Fin 4) q Rc C))^n *
+                 majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n :=
+               mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (by
+                   simpa only [pow_one] using pow_le_pow_right₀
+                     (le_max_left (1 : ℝ) (sobolevCoefficientAmplitude (Fin 4) q Rc C)) hn) : sobolevCoefficientAmplitude (Fin 4) q Rc C ≤
+               (max 1 (sobolevCoefficientAmplitude (Fin 4) q Rc C))^n) (majorant_nonneg _ (sobolevCoefficientRadius_nonneg Rc hRc) 0 n)
+             _ = _ := by simp only [majorant,normalizedCoefficientRadius,Nat.add_zero]; ring))).trans (majorant_radius_mono _ R ((mul_nonneg (le_trans zero_le_one (le_max_left _ _)) (sobolevCoefficientRadius_nonneg Rc hRc) : 0 ≤ normalizedCoefficientRadius q Rc C)) hR 0 n)
 
 theorem weight_majorant_zero (ρ R : ℝ) (n : ℕ) :
     weight ρ n*majorant R 0 n = (ρ*R)^n := by
@@ -88,7 +77,6 @@ theorem coefficientJet_weighted_bound (s q N : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc
     (ρ : ℝ) (hρ : 0 < ρ) (hsmall : ρ*sobolevCoefficientRadius (Fin 4) Rc ≤ 1/2) (t : K) :
     weightedCoefficient P (coefficientJet P A hA s t) q N ρ ≤
       2*sobolevCoefficientAmplitude (Fin 4) q Rc C := by
-  have hB := sobolevCoefficientAmplitude_nonneg (ι := Fin 4) q Rc C hRc hC
   calc
     _ ≤ ∑ n ∈ range (N+1), weight ρ n *
         (sobolevCoefficientAmplitude (Fin 4) q Rc C * majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n) := by
@@ -105,6 +93,6 @@ theorem coefficientJet_weighted_bound (s q N : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc
       ring
     _ ≤ _ := (mul_le_mul_of_nonneg_left
       (sum_geometric_le_two _ (mul_nonneg hρ.le (sobolevCoefficientRadius_nonneg Rc hRc)) hsmall (N+1))
-      hB).trans_eq (mul_comm _ _)
+      (sobolevCoefficientAmplitude_nonneg (ι := Fin 4) q Rc C hRc hC)).trans_eq (mul_comm _ _)
 
 end EulerCoefficientPath

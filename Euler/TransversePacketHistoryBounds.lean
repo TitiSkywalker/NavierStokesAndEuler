@@ -35,17 +35,15 @@ open scoped ContDiff BoundedContinuousFunction
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] (D : Data U)
 
-theorem frame_spatial_bound (n : ℕ) (C : ℝ)
+theorem frame_spatial_bound n C
     (hb : ∀ t x, ‖iteratedFDeriv ℝ n (D.F.field t : Space → Space →L[ℝ] Space) x‖ ≤ C)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
-    ‖iteratedFDeriv ℝ n (D.frame.field t : Space → U →L[ℝ] Space) x‖ ≤ C :=
-  coefficient_derivative_bound D.m₀ D.R D.F n C hb t x
+    t x :
+    ‖iteratedFDeriv ℝ n (D.frame.field t : Space → U →L[ℝ] Space) x‖ ≤ C := by simp_all [coefficient_derivative_bound]
 
-theorem frameDerivative_spatial_bound (n : ℕ) (C : ℝ)
+theorem frameDerivative_spatial_bound n C
     (hb : ∀ t x, ‖iteratedFDeriv ℝ n (D.F₁.field t : Space → Space →L[ℝ] Space) x‖ ≤ C)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
-    ‖iteratedFDeriv ℝ n (D.frameDerivative.field t : Space → U →L[ℝ] Space) x‖ ≤ C :=
-  coefficient_derivative_bound D.m₀ D.R D.F₁ n C hb t x
+    t x :
+    ‖iteratedFDeriv ℝ n (D.frameDerivative.field t : Space → U →L[ℝ] Space) x‖ ≤ C := by simp_all [coefficient_derivative_bound]
 
 end EulerTransversePacketProvider.Data
 
@@ -54,21 +52,20 @@ namespace EulerLpCylinderTranslation
 open Set ContinuousLinearMap EulerSmoothLimit EulerLiftedGradientSpace EulerParameterWordGevrey
 open scoped ContDiff
 
-theorem trace_block_le (P : ℝ) [Fact (0 < P)]
-    {K V ι : Type*} [TopologicalSpace K] [CompactSpace K]
+theorem trace_block_le P [Fact (0 < P)]
+    {K V ι} [TopologicalSpace K] [CompactSpace K]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [Fintype ι]
-    (directions : ι → LiftTangent) (q : ℕ) (p : C(K,CylinderL2 P V))
-    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) (t : K) (n : ℕ) (a : LiftTangent) :
-    block directions q (fun b => translate P b (p t)) n a ≤
-      block directions q (fun b => pathTranslate P b p) n a := by
+    (directions : ι → LiftTangent) q (p : C(K,CylinderL2 P V))
+    (hp : ContDiff ℝ ∞ (pathTranslate P · p)) t n a :
+    block directions q (translate P · (p t)) n a ≤
+      block directions q (pathTranslate P · p) n a := by
   let L : C(K,CylinderL2 P V) →L[ℝ] CylinderL2 P V := ContinuousMap.evalCLM ℝ t
-  have hL : ‖L‖ ≤ 1 := by
-    apply opNorm_le_bound _ zero_le_one
-    intro f
-    change ‖f t‖ ≤ 1*‖f‖
-    simpa only [one_mul] using f.norm_coe_le_norm t
   exact (block_comp_clm_le directions q L _ hp n a).trans
-    ((mul_le_mul_of_nonneg_right hL (block_nonneg directions q _ n a)).trans_eq (one_mul _))
+    ((mul_le_mul_of_nonneg_right (show ‖L‖ ≤ 1 by
+        apply opNorm_le_bound _ zero_le_one
+        intro f
+        change ‖f t‖ ≤ 1*‖f‖
+        simpa [one_mul] using f.norm_coe_le_norm t) (block_nonneg directions q _ n a)).trans_eq (one_mul _))
 
 end EulerLpCylinderTranslation
 
@@ -94,15 +91,14 @@ variable {P : ℝ} [Fact (0 < P)]
   (hRstrong : 2*gramBlockCost ι q D.frameLower Rc C₀
     (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf 1)*(sobolevCoefficientRadius ι Rc+1) ≤ R)
   (hT1 : D.T ≤ 1) (d : ℕ)
-  (hforce : ∀ n, block directions q (fun a => pathTranslate P a (forcingPath G)) n 0 ≤ Cf*majorant R d n)
+  (hforce : ∀ n, block directions q (pathTranslate P · (forcingPath G)) n 0 ≤ Cf*majorant R d n)
 
 include hdir hRc hC₀ hC₁ hCH hCf hbF hbF₁ hbH hRweak hRstrong hT1 hforce
 
 /-- True continuous coordinate velocity of the actual zero-endpoint solve. -/
-theorem source_coordinate_bound (n : ℕ) :
-    block directions q (fun a => pathTranslate P a (B.coordinatePath G)) n 0 ≤
-      traceCost D.T*majorant R (d+2) n := by
-  exact B.coefficients.continuousVelocity_block_bound P directions hdir q
+theorem source_coordinate_bound n :
+    block directions q (pathTranslate P · (B.coordinatePath G)) n 0 ≤
+      traceCost D.T*majorant R (d+2) n := B.coefficients.continuousVelocity_block_bound P directions hdir q
     D.frame.translation_contDiff D.frameDerivative.translation_contDiff B.H.translation_contDiff
     Rc C₀ C₁ CH Cf R hRc hC₀ hC₁ hCH hCf
     (fun j a => D.frame.norm_iteratedFDeriv_translation_le j _
@@ -114,8 +110,8 @@ theorem source_coordinate_bound (n : ℕ) :
     hRweak hRstrong hT1 (forcingPath G) G.path_orbit d hforce n 0
 
 /-- The actual terminal trace used by the forward solve has the same bound. -/
-theorem source_terminal_bound (n : ℕ) :
-    block directions q (fun a => translate P a ((B.terminalInitial G).value : CylinderL2 P U)) n 0 ≤
+theorem source_terminal_bound n :
+    block directions q (translate P · ((B.terminalInitial G).value : CylinderL2 P U)) n 0 ≤
       traceCost D.T*majorant R (d+2) n :=
   (trace_block_le P directions q (B.coordinatePath G) (B.coordinatePath_orbit G)
     ⟨D.T,D.T_pos.le,le_rfl⟩ n 0).trans
@@ -123,10 +119,9 @@ theorem source_terminal_bound (n : ℕ) :
         hbF hbF₁ hbH hRweak hRstrong hT1 d hforce n)
 
 /-- Literal history velocity, with the fixed reference-plane contraction already discharged. -/
-theorem source_velocity_bound (n : ℕ) :
-    block directions q (fun a => pathTranslate P a (B.velocityPath G)) n 0 ≤
-      (3*sobolevCoefficientAmplitude ι q Rc C₀*traceCost D.T)*majorant R (d+2) n := by
-  exact B.coefficients.physicalVelocity_block_bound P directions hdir q
+theorem source_velocity_bound n :
+    block directions q (pathTranslate P · (B.velocityPath G)) n 0 ≤
+      (3*sobolevCoefficientAmplitude ι q Rc C₀*traceCost D.T)*majorant R (d+2) n := B.coefficients.physicalVelocity_block_bound P directions hdir q
     D.frame.translation_contDiff D.frameDerivative.translation_contDiff B.H.translation_contDiff
     Rc C₀ C₁ CH Cf R hRc hC₀ hC₁ hCH hCf
     (fun j a => D.frame.norm_iteratedFDeriv_translation_le j _
@@ -141,11 +136,10 @@ theorem source_velocity_bound (n : ℕ) :
 theorem source_derivative_bound
     (hRuniform : 2*gramBlockCost ι q D.frameLower Rc C₀
       (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf (traceCost D.T))*(sobolevCoefficientRadius ι Rc+1) ≤ R)
-    (n : ℕ) :
-    block directions q (fun a => pathTranslate P a (B.derivativePath G)) n 0 ≤
+    n :
+    block directions q (pathTranslate P · (B.derivativePath G)) n 0 ≤
       (3*sobolevCoefficientAmplitude ι q Rc C₁*traceCost D.T+
-        3*sobolevCoefficientAmplitude ι q Rc C₀)*majorant R (d+3) n := by
-  exact B.coefficients.physicalDerivative_block_bound P directions hdir q
+        3*sobolevCoefficientAmplitude ι q Rc C₀)*majorant R (d+3) n := B.coefficients.physicalDerivative_block_bound P directions hdir q
     D.frame.translation_contDiff D.frameDerivative.translation_contDiff B.H.translation_contDiff
     Rc C₀ C₁ CH Cf R hRc hC₀ hC₁ hCH hCf
     (fun j a => D.frame.norm_iteratedFDeriv_translation_le j _

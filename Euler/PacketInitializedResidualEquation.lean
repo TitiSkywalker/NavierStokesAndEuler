@@ -52,15 +52,6 @@ namespace EulerPacketCylinderField.Field
 
 open EulerPacketProfileRecursion
 
-theorem toFieldTower_eq_of_path_eq {P T : ℝ} [Fact (0 < P)]
-    {raw raw' : VectorField} (G : Field P T raw) (H : Field P T raw')
-    (h : G.path = H.path) : G.toFieldTower = H.toFieldTower := by
-  cases G
-  cases H
-  dsimp only at h
-  cases h
-  rfl
-
 end EulerPacketCylinderField.Field
 
 namespace EulerPacketTerminalDatum
@@ -93,7 +84,7 @@ def initializedVelocityDerivativeField (N : ℕ) (κ : ℝ) :
   (ProfileRegularity.velocityDerivativeField M.T_pos
     (fun i (_ : i ≤ N) => initializedProfileWitness M D hTime τ hτ hτT B δ hδ ξ hs α i) κ).changeTime hTime
 
-theorem initializedVelocityField_time (N : ℕ) (κ : ℝ) :
+theorem initializedVelocityField_time N κ :
     TimeDerivative D.T_pos.le
       (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N κ)
       (initializedVelocityDerivativeField M D hTime τ hτ hτT B δ hδ ξ hs α N κ) :=
@@ -103,15 +94,22 @@ theorem initializedVelocityField_time (N : ℕ) (κ : ℝ) :
 
 /-- The pairwise curl construction and the literal velocity sum represent
 the same normalized coordinate field. -/
-theorem initializedNormalizedField_path_eq (N : ℕ) (k : ℝ) :
+theorem initializedNormalizedField_path_eq N k :
     (initializedNormalizedField M D hTime τ hτ hτT B δ hδ ξ hs α N k).path =
       (coordinateField D (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹) k).path :=
   Field.path_eq_of_raw_eq _ _ (fun _ _ _ => rfl)
 
-theorem initializedNormalizedField_tower_eq (N : ℕ) (k : ℝ) :
+theorem initializedNormalizedField_tower_eq N k :
     (initializedNormalizedField M D hTime τ hτ hτT B δ hδ ξ hs α N k).toFieldTower =
-      (coordinateField D (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹) k).toFieldTower :=
-  Field.toFieldTower_eq_of_path_eq _ _
+      (coordinateField D (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹) k).toFieldTower := by
+  exact (fun {P T : ℝ} [Fact (0 < P)]
+      {raw raw' : VectorField} (G : Field P T raw) (H : Field P T raw')
+      (h : G.path = H.path) ↦ show G.toFieldTower = H.toFieldTower by
+      cases G
+      cases H
+      dsimp at h
+      cases h
+      rfl) _ _
     (initializedNormalizedField_path_eq M D hTime τ hτ hτT B δ hδ ξ hs α N k)
 
 def initializedCoordinateResidualField (Cagree : SourceCoefficientAgreement M D)
@@ -135,8 +133,8 @@ def initializedCoordinateResidualField (Cagree : SourceCoefficientAgreement M D)
 
 /-- This is the exact initialized correction data used by the quantitative
 budget, after identifying the two genuine realizations of its fields. -/
-theorem initializedCorrectionData_eq_coordinate (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k) (hκ : |k⁻¹| ≤ 1) :
+theorem initializedCorrectionData_eq_coordinate Cagree
+    N hN k hk hκ :
     initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk =
       coordinateData D k hκ
         (initializedVelocityField M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹)
@@ -154,7 +152,7 @@ def initializedApproximationResidual (Cagree : SourceCoefficientAgreement M D)
       (initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk) := by
   have hk0 : k ≠ 0 := by linarith
   have hκ : |k⁻¹| ≤ 1 := by
-    rw [abs_of_pos (inv_pos.mpr (by linarith : 0 < k))]
+    rw [abs_of_pos (inv_pos.2 (by linarith : 0 < k))]
     exact inv_le_one_of_one_le₀ (by linarith)
   let Pa := initializedCoordinatePressureField M D hTime τ hτ hτT B δ hδ ξ hs α N k hk0
   refine { pressure := Pa.toFieldTower, gradient := ?_, equation := ?_ }

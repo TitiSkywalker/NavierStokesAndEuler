@@ -42,17 +42,12 @@ variable (P : ℝ) [Fact (0 < P)] {U E : Type*}
 theorem fullOperatorMap_adjoint (Q : Space →ᵇ U →L[ℝ] E) :
     (fullOperatorMap P Q).adjoint = fullOperatorMap P (adjointMap Q) := by
   change (EulerLpOperatorField.full (liftMeasure P) (fieldLift P Q)).adjoint = _
-  rw [EulerLpOperatorField.full_adjoint]
+  simp only [EulerLpOperatorField.full_adjoint]
   rfl
 
-theorem average_fullOperator_back (Q : Space →ᵇ U →L[ℝ] E) (u : CylinderL2 P U) :
+theorem average_fullOperator_back (Q : Space →ᵇ U →L[ℝ] E) u :
     fullOperatorMap P Q ((average P).adjoint u) =
       (average P).adjoint (fullOperatorMap P Q u) := by
-  have hc (v : CylinderL2 P E) :
-      average P ((fullOperatorMap P Q).adjoint v) =
-        (fullOperatorMap P Q).adjoint (average P v) := by
-    rw [fullOperatorMap_adjoint]
-    exact average_fullOperator P (adjointMap Q) v
   apply ext_inner_right ℝ
   intro v
   calc
@@ -60,7 +55,10 @@ theorem average_fullOperator_back (Q : Space →ᵇ U →L[ℝ] E) (u : Cylinder
         ⟪(average P).adjoint u,(fullOperatorMap P Q).adjoint v⟫_ℝ :=
       (adjoint_inner_right (fullOperatorMap P Q) _ _).symm
     _ = ⟪u,average P ((fullOperatorMap P Q).adjoint v)⟫_ℝ := adjoint_inner_left _ _ _
-    _ = ⟪u,(fullOperatorMap P Q).adjoint (average P v)⟫_ℝ := congrArg (inner ℝ u) (hc v)
+    _ = ⟪u,(fullOperatorMap P Q).adjoint (average P v)⟫_ℝ := congrArg (inner ℝ u) ((fun v ↦ show average P ((fullOperatorMap P Q).adjoint v) =
+        (fullOperatorMap P Q).adjoint (average P v) by
+        rw [fullOperatorMap_adjoint]
+        apply average_fullOperator P (adjointMap Q) v) v)
     _ = ⟪fullOperatorMap P Q u,average P v⟫_ℝ := adjoint_inner_right _ _ _
     _ = ⟪(average P).adjoint (fullOperatorMap P Q u),v⟫_ℝ := (adjoint_inner_left _ _ _).symm
 
@@ -77,7 +75,7 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   (D : Coefficients T U E)
 
-theorem velocityPath_average (f : TimeLp T (CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem velocityPath_average f t :
     D.velocityPath P (timeLift T (average P) f) t = average P (D.velocityPath P f t) :=
   D.velocityPath_intertwines P D (average P) (average P)
     (fun t u => (average_fullOperator P (D.Q t) u).symm)
@@ -86,7 +84,7 @@ theorem velocityPath_average (f : TimeLp T (CylinderL2 P E)) (t : Icc (0 : ℝ) 
     (fun t u => average_fullOperator_back P (D.Q₁ t) u)
     (fun t u => (average_fullOperator P (D.H t) u).symm) f t
 
-theorem physicalVelocity_average (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_average f t :
     D.physicalVelocity P (pathAverage P f) t = average P (D.physicalVelocity P f t) :=
   D.physicalVelocity_intertwines P D (average P) (average P)
     (fun t u => (average_fullOperator P (D.Q t) u).symm)
@@ -95,36 +93,33 @@ theorem physicalVelocity_average (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Ic
     (fun t u => average_fullOperator_back P (D.Q₁ t) u)
     (fun t u => (average_fullOperator P (D.H t) u).symm) f t
 
-theorem physicalVelocity_zero (t : Icc (0 : ℝ) T) : D.physicalVelocity P 0 t = 0 := by
+theorem physicalVelocity_zero t : D.physicalVelocity P 0 t = 0 := by
   have hz : pathLp T D.time_pos.le (0 : C(Icc (0 : ℝ) T,CylinderL2 P E)) = 0 :=
     map_zero (pathLpOperator T D.time_pos.le)
   change D.frame P t (D.velocityPath P (pathLp T D.time_pos.le 0) t) = 0
   rw [hz]
-  simp only [map_zero,ContinuousMap.zero_apply]
+  simp [map_zero,ContinuousMap.zero_apply]
 
 variable (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (hf : ∀ t, average P (f t) = 0)
 
 omit [CompleteSpace E] in
 include hf in
-theorem averagedPath_zero : pathAverage P f = 0 := by
-  apply ContinuousMap.ext
-  intro t
-  exact hf t
+theorem averagedPath_zero : pathAverage P f = 0 :=
+  ContinuousMap.ext hf
 
 include hf in
-theorem velocityPath_mean_zero (t : Icc (0 : ℝ) T) :
+theorem velocityPath_mean_zero t :
     average P (D.velocityPath P (pathLp T D.time_pos.le f) t) = 0 := by
-  have hz : timeLift T (average P) (pathLp T D.time_pos.le f) = 0 := by
-    rw [← pathLp_timeLift]
-    change pathLp T D.time_pos.le (pathAverage P f) = 0
-    rw [averagedPath_zero P f hf]
-    exact map_zero (pathLpOperator T D.time_pos.le)
   have h := D.velocityPath_average P (pathLp T D.time_pos.le f) t
-  rw [hz,map_zero,ContinuousMap.zero_apply] at h
+  rw [(show timeLift T (average P) (pathLp T D.time_pos.le f) = 0 by
+      rw [← pathLp_timeLift]
+      change pathLp T D.time_pos.le (pathAverage P f) = 0
+      rw [averagedPath_zero P f hf]
+      apply map_zero (pathLpOperator T D.time_pos.le)),map_zero,ContinuousMap.zero_apply] at h
   exact h.symm
 
 include hf in
-theorem physicalVelocity_mean_zero (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_mean_zero t :
     average P (D.physicalVelocity P f t) = 0 := by
   rw [← D.physicalVelocity_average P f t,averagedPath_zero P f hf,D.physicalVelocity_zero P t]
 

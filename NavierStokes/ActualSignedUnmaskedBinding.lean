@@ -65,19 +65,16 @@ noncomputable def branchLabel (L : NativeLabel B N0) :
 theorem branch_request (L : NativeLabel B N0) :
     ((branch P u H hp L).state (branchLabel P u H hp L)).referenceRequest =
       (ActualSignedPhysicalBinding.nativeStateData (ActualSignedExterior.actualLabel L)
-        P u H hp).referenceRequest := by
-  exact ((ActualSignedExterior.family (states P u H hp)).singleton_referenceRequest L).trans
+        P u H hp).referenceRequest := ((ActualSignedExterior.family (states P u H hp)).singleton_referenceRequest L).trans
     (ActualSignedExterior.family_referenceRequest (states P u H hp) L)
 
 omit P u H hp in
 theorem layout_eq (L : NativeLabel B N0) :
     ActualSignedPhysicalData.layout ActualPrimary.slots ActualPrimary.outgoing.data.h_pos.le
       L.val L.property 0 = ActualSignedPhysicalBinding.layout (ActualSignedExterior.actualLabel L) := by
-  have he : ActualSignedPhysicalBinding.spatialLabel (ActualSignedExterior.actualLabel L) = L.val :=
-    congrArg Subtype.val (ActualSignedExterior.bandLabel_actualLabel L)
   unfold ActualSignedPhysicalBinding.layout
   congr 1
-  exact he.symm
+  exact (congrArg Subtype.val (ActualSignedExterior.bandLabel_actualLabel L) : ActualSignedPhysicalBinding.spatialLabel (ActualSignedExterior.actualLabel L) = L.val).symm
 
 /- Identity view maps identify the genuine native pulse, without a
 support or nonvanishing assumption. -/
@@ -87,76 +84,36 @@ theorem unit_reference (l : Label B N0) (k : Copy) (x : Cylinder) :
       (ActualSignedPhysicalBinding.layout l) (ActualSignedPhysicalBinding.nativeViews l) l.2 k
       (ActualSignedPhysicalBinding.reference l) x =
     ActualPeriodizedSignedRealization.referenceNativeUnit (ActualSignedPhysicalBinding.primary l)
-      (ActualSignedPhysicalBinding.layout l) l.2 (ActualSignedPhysicalBinding.reference l) k x := by
-  simp only [ActualPeriodizedSignedRealization.nativeUnit,
-    ActualPeriodizedSignedRealization.referenceNativeUnit,
-    ActualSignedPhysicalBinding.nativeViews_map]
-
-theorem reference_amplitude_formula (l : Label B N0) (k : Copy) (x : Cylinder) :
-    (ActualSignedPhysicalBinding.referenceCopies l P u H hp).amplitude
-      (ActualSignedPhysicalBinding.reference l) k x =
-    ActualPeriodizedSignedRealization.referenceScalar (ActualSignedPhysicalBinding.primary l)
-      (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2
-      (ActualSignedPhysicalBinding.reference l) x • CurlClassBounds.complexify
-      (ActualPeriodizedSignedRealization.referenceNativeUnit (ActualSignedPhysicalBinding.primary l)
-        (ActualSignedPhysicalBinding.layout l) l.2 (ActualSignedPhysicalBinding.reference l) k x) := by
-  change (ActualSignedPhysicalData.dynamicCoefficients ActualPrimary.slots
-    ActualPrimary.outgoing.data.h_pos.le (ActualSignedPhysicalBinding.spatialLabel l)
-    (ActualSignedPhysicalBinding.label_large l) 0 (ActualSignedPhysicalBinding.primary l)
-    (ActualSignedPhysicalBinding.nativeViews l)
-    (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2 k).amplitude
-      (ActualSignedPhysicalBinding.reference l) x = _
-  rw [ActualSignedPhysicalBinding.dynamicCoefficients_eq]
-  unfold ActualSignedPhysicalBinding.nativeCoefficients
-  rw [ActualPeriodizedSignedRealization.coefficients_amplitude_at, unit_reference]
-  rfl
-
-theorem reference_pressure_formula (l : Label B N0) (k : Copy) (x : Cylinder) :
-    (ActualSignedPhysicalBinding.referenceCopies l P u H hp).pressure
-      (ActualSignedPhysicalBinding.reference l) k x =
-    ActualPeriodizedSignedRealization.referenceScalar (ActualSignedPhysicalBinding.primary l)
-      (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2
-      (ActualSignedPhysicalBinding.reference l) x •
-      ActualPeriodizedSignedRealization.homogeneousPressure
-        ((ActualSignedPhysicalBinding.primary l).base.frequency (ActualSignedPhysicalBinding.reference l))
-        ((ActualSignedPhysicalBinding.primary l).base.normal (ActualSignedPhysicalBinding.primary l).strip
-          (ActualSignedPhysicalBinding.primary l).directions (ActualSignedPhysicalBinding.reference l) x)
-        ((ActualSignedPhysicalBinding.primary l).normalMotion (ActualSignedPhysicalBinding.reference l) x)
-        ((ActualSignedPhysicalBinding.primary l).action (ActualSignedPhysicalBinding.reference l) x)
-        (ActualPeriodizedSignedRealization.referenceNativeUnit (ActualSignedPhysicalBinding.primary l)
-          (ActualSignedPhysicalBinding.layout l) l.2 (ActualSignedPhysicalBinding.reference l) k x) := by
-  change (ActualSignedPhysicalData.dynamicCoefficients ActualPrimary.slots
-    ActualPrimary.outgoing.data.h_pos.le (ActualSignedPhysicalBinding.spatialLabel l)
-    (ActualSignedPhysicalBinding.label_large l) 0 (ActualSignedPhysicalBinding.primary l)
-    (ActualSignedPhysicalBinding.nativeViews l)
-    (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2 k).pressure
-      (ActualSignedPhysicalBinding.reference l) x = _
-  rw [ActualSignedPhysicalBinding.dynamicCoefficients_eq]
-  unfold ActualSignedPhysicalBinding.nativeCoefficients
-  rw [ActualPeriodizedSignedRealization.coefficients_pressure_at, unit_reference]
-  rfl
-
-theorem branch_amplitude_reference (L : NativeLabel B N0) (k : Copy) (x : Cylinder) :
-    ActualSignedPhysicalData.rawSignedAmplitude ActualPrimary.slots ActualPrimary.outgoing.data.h_pos.le
-      (branch P u H hp L) (branchLabel P u H hp L) k x =
-    (ActualSignedPhysicalBinding.referenceCopies (ActualSignedExterior.actualLabel L) P u H hp).amplitude
-      (ActualSignedPhysicalBinding.reference (ActualSignedExterior.actualLabel L)) k x := by
-  rw [reference_amplitude_formula]
-  unfold ActualSignedPhysicalData.rawSignedAmplitude
-  rw [branch_request]
-  change ActualPeriodizedSignedRealization.referenceScalar _ _ _ L.val.1 x •
-    CurlClassBounds.complexify (ActualPeriodizedSignedRealization.referenceNativeUnit _
-      (ActualSignedPhysicalData.layout ActualPrimary.slots ActualPrimary.outgoing.data.h_pos.le
-        L.val L.property 0) _ L.val.1 k x) = _
-  rw [layout_eq, ← ActualSignedExterior.actualLabel_reference L]
-  rfl
+      (ActualSignedPhysicalBinding.layout l) l.2 (ActualSignedPhysicalBinding.reference l) k x := by simp [ActualPeriodizedSignedRealization.nativeUnit, ActualPeriodizedSignedRealization.referenceNativeUnit, ActualSignedPhysicalBinding.nativeViews_map]
 
 theorem branch_pressure_reference (L : NativeLabel B N0) (k : Copy) (x : Cylinder) :
     ActualSignedPhysicalData.rawPressure ActualPrimary.slots ActualPrimary.outgoing.data.h_pos.le
       (branch P u H hp L) (branchLabel P u H hp L) k x =
     (ActualSignedPhysicalBinding.referenceCopies (ActualSignedExterior.actualLabel L) P u H hp).pressure
       (ActualSignedPhysicalBinding.reference (ActualSignedExterior.actualLabel L)) k x := by
-  rw [reference_pressure_formula]
+  rw [(fun l k x ↦ show (ActualSignedPhysicalBinding.referenceCopies l P u H hp).pressure
+        (ActualSignedPhysicalBinding.reference l) k x =
+      ActualPeriodizedSignedRealization.referenceScalar (ActualSignedPhysicalBinding.primary l)
+        (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2
+        (ActualSignedPhysicalBinding.reference l) x •
+        ActualPeriodizedSignedRealization.homogeneousPressure
+          ((ActualSignedPhysicalBinding.primary l).base.frequency (ActualSignedPhysicalBinding.reference l))
+          ((ActualSignedPhysicalBinding.primary l).base.normal (ActualSignedPhysicalBinding.primary l).strip
+            (ActualSignedPhysicalBinding.primary l).directions (ActualSignedPhysicalBinding.reference l) x)
+          ((ActualSignedPhysicalBinding.primary l).normalMotion (ActualSignedPhysicalBinding.reference l) x)
+          ((ActualSignedPhysicalBinding.primary l).action (ActualSignedPhysicalBinding.reference l) x)
+          (ActualPeriodizedSignedRealization.referenceNativeUnit (ActualSignedPhysicalBinding.primary l)
+            (ActualSignedPhysicalBinding.layout l) l.2 (ActualSignedPhysicalBinding.reference l) k x) by
+      change (ActualSignedPhysicalData.dynamicCoefficients ActualPrimary.slots
+        ActualPrimary.outgoing.data.h_pos.le (ActualSignedPhysicalBinding.spatialLabel l)
+        (ActualSignedPhysicalBinding.label_large l) 0 (ActualSignedPhysicalBinding.primary l)
+        (ActualSignedPhysicalBinding.nativeViews l)
+        (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2 k).pressure
+          (ActualSignedPhysicalBinding.reference l) x = _
+      rw [ActualSignedPhysicalBinding.dynamicCoefficients_eq]
+      unfold ActualSignedPhysicalBinding.nativeCoefficients
+      rw [ActualPeriodizedSignedRealization.coefficients_pressure_at, unit_reference]
+      rfl)]
   unfold ActualSignedPhysicalData.rawPressure
   rw [branch_request]
   change ActualPeriodizedSignedRealization.referenceScalar _ _ _ L.val.1 x •
@@ -180,7 +137,35 @@ theorem branch_potential_reference (L : NativeLabel B N0) (k : Copy) (x : Cylind
       ((ActualSignedPhysicalBinding.referenceCopies (ActualSignedExterior.actualLabel L) P u H hp).amplitude
         (ActualSignedPhysicalBinding.reference (ActualSignedExterior.actualLabel L)) k x) := by
   unfold ActualSignedPhysicalData.rawPotential
-  rw [branch_amplitude_reference]
+  rw [(fun L k x ↦ show ActualSignedPhysicalData.rawSignedAmplitude ActualPrimary.slots ActualPrimary.outgoing.data.h_pos.le
+        (branch P u H hp L) (branchLabel P u H hp L) k x =
+      (ActualSignedPhysicalBinding.referenceCopies (ActualSignedExterior.actualLabel L) P u H hp).amplitude
+        (ActualSignedPhysicalBinding.reference (ActualSignedExterior.actualLabel L)) k x by
+      rw [(fun l k x ↦ show (ActualSignedPhysicalBinding.referenceCopies l P u H hp).amplitude
+            (ActualSignedPhysicalBinding.reference l) k x =
+          ActualPeriodizedSignedRealization.referenceScalar (ActualSignedPhysicalBinding.primary l)
+            (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2
+            (ActualSignedPhysicalBinding.reference l) x • CurlClassBounds.complexify
+            (ActualPeriodizedSignedRealization.referenceNativeUnit (ActualSignedPhysicalBinding.primary l)
+              (ActualSignedPhysicalBinding.layout l) l.2 (ActualSignedPhysicalBinding.reference l) k x) by
+          change (ActualSignedPhysicalData.dynamicCoefficients ActualPrimary.slots
+            ActualPrimary.outgoing.data.h_pos.le (ActualSignedPhysicalBinding.spatialLabel l)
+            (ActualSignedPhysicalBinding.label_large l) 0 (ActualSignedPhysicalBinding.primary l)
+            (ActualSignedPhysicalBinding.nativeViews l)
+            (ActualSignedPhysicalBinding.nativeStateData l P u H hp).referenceRequest l.2 k).amplitude
+              (ActualSignedPhysicalBinding.reference l) x = _
+          rw [ActualSignedPhysicalBinding.dynamicCoefficients_eq]
+          unfold ActualSignedPhysicalBinding.nativeCoefficients
+          rw [ActualPeriodizedSignedRealization.coefficients_amplitude_at, unit_reference]
+          rfl)]
+      unfold ActualSignedPhysicalData.rawSignedAmplitude
+      rw [branch_request]
+      change ActualPeriodizedSignedRealization.referenceScalar _ _ _ L.val.1 x •
+        CurlClassBounds.complexify (ActualPeriodizedSignedRealization.referenceNativeUnit _
+          (ActualSignedPhysicalData.layout ActualPrimary.slots ActualPrimary.outgoing.data.h_pos.le
+            L.val L.property 0) _ L.val.1 k x) = _
+      rw [layout_eq, ← ActualSignedExterior.actualLabel_reference L]
+      rfl)]
   change CurlClassBounds.inverseCarrier
     ((ActualSignedPhysicalBinding.primary (ActualSignedExterior.actualLabel L)).base.frequency L.val.1) •
     CurlClassBounds.normalCoefficient
@@ -198,7 +183,7 @@ theorem waveMask_reference (L : NativeLabel B N0) (k : Copy) (x : Cylinder) :
   have he : ActualSignedPhysicalBinding.spatialLabel (ActualSignedExterior.actualLabel L) = L.val :=
     congrArg Subtype.val (ActualSignedExterior.bandLabel_actualLabel L)
   rw [← he]
-  simp only [ActualSignedPhysicalBinding.referenceCopies, ActualSignedPhysicalData.dynamicCopyData,
+  simp [ActualSignedPhysicalBinding.referenceCopies, ActualSignedPhysicalData.dynamicCopyData,
     ActualSignedPhysicalBinding.nativeViews_map]
   rfl
 
@@ -216,8 +201,7 @@ theorem cylinder_potential_factor (L : NativeLabel B N0) (k : Copy) (x : Cylinde
         (ActualSignedUnmaskedBounds.reference (ActualSignedExterior.actualLabel L))
         (ActualSignedPhysicalBinding.toCommonCylinder (ActualSignedExterior.actualLabel L) x) := by
   let l := ActualSignedExterior.actualLabel L
-  rw [branch_potential_reference P u H hp L k x, waveMask_reference P u H hp L k x]
-  rw [← map_smul]
+  rw [branch_potential_reference P u H hp L k x, waveMask_reference P u H hp L k x, ← map_smul]
   change ActualSignedPhysicalData.potentialMap _ _
     (((ActualSignedPhysicalBinding.referenceCopies l P u H hp).localized k).amplitude
       (ActualSignedPhysicalBinding.reference l) x) = _
@@ -258,7 +242,7 @@ theorem native_potential_factor (L : NativeLabel B N0) (k : Copy) (y : Native) :
           (ActualSignedPhysicalData.nativeCylinder y)) := by
   have he := cylinder_potential_factor P u H hp L k (ActualSignedPhysicalData.nativeCylinder y)
   rw [ActualSignedUnmaskedBounds.dyadicFactor_reference] at he
-  exact he
+  apply he
 
 theorem native_pressure_factor (L : NativeLabel B N0) (k : Copy) (y : Native) :
     ActualSignedPhysicalData.waveMask ActualPrimary.slots L.val
@@ -272,6 +256,6 @@ theorem native_pressure_factor (L : NativeLabel B N0) (k : Copy) (y : Native) :
           (ActualSignedPhysicalData.nativeCylinder y)) := by
   have he := cylinder_pressure_factor P u H hp L k (ActualSignedPhysicalData.nativeCylinder y)
   rw [ActualSignedUnmaskedBounds.dyadicFactor_reference] at he
-  exact he
+  apply he
 
 end NavierStokes.ActualSignedUnmaskedBinding

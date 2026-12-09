@@ -26,6 +26,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -56,11 +57,9 @@ theorem modulated_fields_radial_germ {p : Point} (hX : 0 < p.1) (heta : |p.2| �
       (fun X => W.axis.normalization * v.profiles.f (X, p.2))) ∧
     ((fun X => (EntranceAlignedBase.modulatedCoefficients H v).axial 0 (X, p.2)) =ᶠ[𝓝 p.1]
       (fun X => v.profiles.U (X, p.2))) := by
-  constructor
-  · filter_upwards [Ioi_mem_nhds hX] with X hXp
-    exact (EntranceAlignedBase.modulated_zero_fields H v (p := (X, p.2)) hXp.le heta).1
-  · filter_upwards [Ioi_mem_nhds hX] with X hXp
-    exact (EntranceAlignedBase.modulated_zero_fields H v (p := (X, p.2)) hXp.le heta).2.1
+  constructor <;> filter_upwards [Ioi_mem_nhds hX] with X hXp
+  · exact (EntranceAlignedBase.modulated_zero_fields H v (p := (X, p.2)) hXp.le heta).1
+  · exact (EntranceAlignedBase.modulated_zero_fields H v (p := (X, p.2)) hXp.le heta).2.1
 
 theorem modulated_frequency_eq {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
     BaseChartJets.leadingFrequency F.data.h W.axis.normalization
@@ -69,10 +68,8 @@ theorem modulated_frequency_eq {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
         v.profiles.f (BaseChartJets.normalizedCoordinates F.data.h p).2 := by
   have hh := ConstructedSlowBase.height_pos W
   have hh1 := ConstructedSlowBase.height_lt_half W
-  have hX := normalized_X_pos hh hh1 hT hR
-  have heta := BaseChartJets.normalizedCoordinates_eta hh hh1 hT
   rw [BaseChartJets.leadingFrequency_eq hh hh1 hT hR,
-    (EntranceAlignedBase.modulated_zero_fields H v hX.le heta.le).1]
+    (EntranceAlignedBase.modulated_zero_fields H v (normalized_X_pos hh hh1 hT hR).le (BaseChartJets.normalizedCoordinates_eta hh hh1 hT).le).1]
   field_simp [W.axis.normalization_pos.ne']
 
 theorem modulated_shear_eq {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
@@ -88,12 +85,12 @@ theorem modulated_shear_eq {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
   have hh := ConstructedSlowBase.height_pos W
   have hh1 := ConstructedSlowBase.height_lt_half W
   have hX := normalized_X_pos hh hh1 hT hR
-  have heta := (BaseChartJets.normalizedCoordinates_eta hh hh1 hT).le
-  have hg := modulated_fields_radial_germ H v hX heta
+  have hA := (BaseChartJets.normalizedCoordinates_eta hh hh1 hT).le
+  have hg := modulated_fields_radial_germ H v hX hA
   exact leading_shear_eq_profile v.profiles hh hh1 W.axis.normalization_pos.ne'
     (EntranceAlignedBase.modulated_smooth H v) hT hR
-    (d.domain_nonnegative hX.le (d.parameters_contains (abs_le.mp heta)))
-    (v.positive_f hX (abs_le.mp heta)).ne' hg.1 hg.2
+    (d.domain_nonnegative hX.le (d.parameters_contains (abs_le.1 hA)))
+    (v.positive_f hX (abs_le.1 hA)).ne' hg.1 hg.2
 
 end Modulated
 
@@ -108,8 +105,8 @@ noncomputable def planeOfPair : (ℝ × ℝ) →L[ℝ] Plane :=
 theorem planeOfPair_injective : Injective planeOfPair := by
   intro p q h
   apply Prod.ext
-  · exact congrArg (fun z : Plane => z 0) h
-  · exact congrArg (fun z : Plane => z 1) h
+  · exact congrArg (fun z => z 0) h
+  · exact congrArg (fun z => z 1) h
 
 noncomputable def planeEdgeFactor {J : Set ℝ} {c : ℝ} {S : (ℝ × ℝ) → ℝ × ℝ}
     (F : ActiveAnnulusWeight.EdgeFactor J c S) :
@@ -134,13 +131,12 @@ noncomputable def planeEdgeFactor {J : Set ℝ} {c : ℝ} {S : (ℝ × ℝ) → 
 theorem normalDirection_pos_smul (T : Plane) {c : ℝ} (hc : 0 < c) :
     PrimaryRepresentatives.normalDirection (c • T) = PrimaryRepresentatives.normalDirection T := by
   simp only [PrimaryRepresentatives.normalDirection, norm_smul,
-    Real.norm_of_nonneg hc.le, mul_inv_rev, smul_smul]
+    norm_of_nonneg hc.le, mul_inv_rev, smul_smul]
   rw [mul_assoc, inv_mul_cancel₀ hc.ne', mul_one]
 
-theorem normalDirection_continuousAt {S : (ℝ × ℝ) → Plane} {p : ℝ × ℝ}
+theorem normalDirection_continuousAt {S : (ℝ × ℝ) → Plane} {p}
     (hS : ContinuousAt S p) (hne : S p ≠ 0) :
-    ContinuousAt (fun q => PrimaryRepresentatives.normalDirection (S q)) p :=
-  (hS.norm.inv₀ (norm_ne_zero_iff.mpr hne)).smul hS
+    ContinuousAt (fun q => PrimaryRepresentatives.normalDirection (S q)) p := (hS.norm.inv₀ (norm_ne_zero_iff.2 hne)).smul hS
 
 /-- In the interior this is the actual stress normalized in the Euclidean
 norm. At the two endpoints it uses the corresponding genuine flat factor. -/
@@ -150,110 +146,48 @@ noncomputable def gluedDirection (a b : ℝ) (S BL BR : (ℝ × ℝ) → Plane)
   else if b ≤ p.2 then PrimaryRepresentatives.normalDirection (BR (p.1, b - p.2))
   else PrimaryRepresentatives.normalDirection (S p)
 
-theorem gluedDirection_interior {a b : ℝ} (S BL BR : (ℝ × ℝ) → Plane) {p : ℝ × ℝ}
+theorem gluedDirection_interior {a b} S BL BR {p}
     (hp : p.2 ∈ Ioo a b) : gluedDirection a b S BL BR p = PrimaryRepresentatives.normalDirection (S p) := by
-  simp [gluedDirection, not_le.mpr hp.1, not_le.mpr hp.2]
+  simp [gluedDirection, not_le.2 hp.1, not_le.2 hp.2]
 
-theorem gluedDirection_left_germ {J : Set ℝ} {a b cL cR : ℝ}
-    {S : (ℝ × ℝ) → Plane} (hab : a < b)
+theorem gluedDirection_left_germ {J} {a b cL cR}
+    {S} (hab : a < b)
     (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
     (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
-    {eta : ℝ} (_heta : eta ∈ J) :
+    {eta} (_heta : eta ∈ J) :
     gluedDirection a b S FL.coefficient FR.coefficient =ᶠ[𝓝[J ×ˢ Icc a b] (eta, a)]
       (fun q => PrimaryRepresentatives.normalDirection (FL.coefficient (q.1, q.2 - a))) := by
-  have hw : ∀ᶠ q : ℝ × ℝ in 𝓝 (eta, a), q.2 < a + FL.width :=
-    continuous_snd.continuousAt.eventually (Iio_mem_nhds (by linarith [FL.width_pos]))
-  have hb : ∀ᶠ q : ℝ × ℝ in 𝓝 (eta, a), q.2 < b :=
-    continuous_snd.continuousAt.eventually (Iio_mem_nhds hab)
-  filter_upwards [self_mem_nhdsWithin, hw.filter_mono nhdsWithin_le_nhds,
-    hb.filter_mono nhdsWithin_le_nhds] with q hq hqw hqb
+  filter_upwards [self_mem_nhdsWithin, (continuous_snd.continuousAt.eventually (Iio_mem_nhds (by linarith [FL.width_pos])) : ∀ᶠ q in 𝓝 (eta, a), q.2 < a + FL.width).filter_mono nhdsWithin_le_nhds,
+    (continuous_snd.continuousAt.eventually (Iio_mem_nhds hab) : ∀ᶠ q in 𝓝 (eta, a), q.2 < b).filter_mono nhdsWithin_le_nhds] with q hq hqw hqb
   by_cases hqa : q.2 ≤ a
   · simp only [gluedDirection, ite_eq_left hqa]
-  · simp only [gluedDirection, ite_eq_right hqa, ite_eq_right (not_le.mpr hqb)]
-    have hx : 0 < q.2 - a := sub_pos.mpr (lt_of_not_ge hqa)
+  · simp only [gluedDirection, ite_eq_right hqa, ite_eq_right (not_le.2 hqb)]
+    have hx : 0 < q.2 - a := sub_pos.2 (lt_of_not_ge hqa)
     have he := FL.identity q.1 hq.1 (q.2 - a) hx (by linarith)
     simp only [ActiveAnnulusWeight.leftChart] at he
     rw [show a + (q.2 - a) = q.2 by ring] at he
     change S q = _ at he
     rw [he, normalDirection_pos_smul _ (div_pos (FlatCutoff.edge_pos _ hx) (pow_pos hx _))]
 
-theorem gluedDirection_right_germ {J : Set ℝ} {a b cL cR : ℝ}
-    {S : (ℝ × ℝ) → Plane} (hab : a < b)
+theorem gluedDirection_right_germ {J} {a b cL cR}
+    {S} (hab : a < b)
     (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
     (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
-    {eta : ℝ} (_heta : eta ∈ J) :
+    {eta} (_heta : eta ∈ J) :
     gluedDirection a b S FL.coefficient FR.coefficient =ᶠ[𝓝[J ×ˢ Icc a b] (eta, b)]
       (fun q => PrimaryRepresentatives.normalDirection (FR.coefficient (q.1, b - q.2))) := by
-  have hw : ∀ᶠ q : ℝ × ℝ in 𝓝 (eta, b), b - FR.width < q.2 :=
-    continuous_snd.continuousAt.eventually (Ioi_mem_nhds (by linarith [FR.width_pos]))
-  have ha : ∀ᶠ q : ℝ × ℝ in 𝓝 (eta, b), a < q.2 :=
-    continuous_snd.continuousAt.eventually (Ioi_mem_nhds hab)
-  filter_upwards [self_mem_nhdsWithin, hw.filter_mono nhdsWithin_le_nhds,
-    ha.filter_mono nhdsWithin_le_nhds] with q hq hqw hqa
-  simp only [gluedDirection, ite_eq_right (not_le.mpr hqa)]
+  filter_upwards [self_mem_nhdsWithin, (continuous_snd.continuousAt.eventually (Ioi_mem_nhds (by linarith [FR.width_pos])) : ∀ᶠ q in 𝓝 (eta, b), b - FR.width < q.2).filter_mono nhdsWithin_le_nhds,
+    (continuous_snd.continuousAt.eventually (Ioi_mem_nhds hab) : ∀ᶠ q in 𝓝 (eta, b), a < q.2).filter_mono nhdsWithin_le_nhds] with q hq hqw hqa
+  simp only [gluedDirection, ite_eq_right (not_le.2 hqa)]
   by_cases hqb : b ≤ q.2
   · simp only [ite_eq_left hqb]
   · simp only [ite_eq_right hqb]
-    have hx : 0 < b - q.2 := sub_pos.mpr (lt_of_not_ge hqb)
+    have hx : 0 < b - q.2 := sub_pos.2 (lt_of_not_ge hqb)
     have he := FR.identity q.1 hq.1 (b - q.2) hx (by linarith)
     simp only [ActiveAnnulusWeight.rightChart] at he
     rw [show b - (b - q.2) = q.2 by ring] at he
     change S q = _ at he
     rw [he, normalDirection_pos_smul _ (div_pos (FlatCutoff.edge_pos _ hx) (pow_pos hx _))]
-
-theorem gluedDirection_continuousOn {J : Set ℝ} {a b cL cR : ℝ}
-    {S : (ℝ × ℝ) → Plane} (hab : a < b)
-    (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
-    (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
-    (hS : ∀ p ∈ J ×ˢ Ioo a b, ContinuousAt S p)
-    (hne : ∀ p ∈ J ×ˢ Ioo a b, S p ≠ 0) :
-    ContinuousOn (gluedDirection a b S FL.coefficient FR.coefficient) (J ×ˢ Icc a b) := by
-  rintro ⟨eta, y⟩ ⟨heta, hy⟩
-  by_cases hl : y = a
-  · subst y
-    have hB : ContinuousAt FL.coefficient (eta, 0) := FL.smooth.continuousOn.continuousAt
-      (FL.domain_open.mem_nhds (FL.boundary_mem ⟨heta, rfl⟩))
-    have hn := normalDirection_continuousAt hB (FL.boundary_ne_zero eta heta)
-    have hm : ContinuousAt (fun q : ℝ × ℝ => (q.1, q.2 - a)) (eta, a) :=
-      continuous_fst.continuousAt.prodMk (continuous_snd.continuousAt.sub continuousAt_const)
-    have hc := hn.comp_of_eq hm (by simp)
-    exact hc.continuousWithinAt.congr_of_eventuallyEq_of_mem
-      (gluedDirection_left_germ hab FL FR heta) ⟨heta, hy⟩
-  by_cases hr : y = b
-  · subst y
-    have hB : ContinuousAt FR.coefficient (eta, 0) := FR.smooth.continuousOn.continuousAt
-      (FR.domain_open.mem_nhds (FR.boundary_mem ⟨heta, rfl⟩))
-    have hn := normalDirection_continuousAt hB (FR.boundary_ne_zero eta heta)
-    have hm : ContinuousAt (fun q : ℝ × ℝ => (q.1, b - q.2)) (eta, b) :=
-      continuous_fst.continuousAt.prodMk (continuousAt_const.sub continuous_snd.continuousAt)
-    have hc := hn.comp_of_eq hm (by simp)
-    exact hc.continuousWithinAt.congr_of_eventuallyEq_of_mem
-      (gluedDirection_right_germ hab FL FR heta) ⟨heta, hy⟩
-  have hmid : y ∈ Ioo a b := ⟨lt_of_le_of_ne hy.1 (Ne.symm hl), lt_of_le_of_ne hy.2 hr⟩
-  have hn := normalDirection_continuousAt (hS (eta, y) ⟨heta, hmid⟩) (hne (eta, y) ⟨heta, hmid⟩)
-  apply (hn.continuousWithinAt (s := J ×ˢ Icc a b)).congr_of_eventuallyEq_of_mem _ ⟨heta, hy⟩
-  have hm : ∀ᶠ q : ℝ × ℝ in 𝓝 (eta, y), q.2 ∈ Ioo a b :=
-    continuous_snd.continuousAt.eventually (isOpen_Ioo.mem_nhds hmid)
-  filter_upwards [hm.filter_mono nhdsWithin_le_nhds] with q hq
-  exact gluedDirection_interior S FL.coefficient FR.coefficient hq
-
-theorem gluedDirection_norm {J : Set ℝ} {a b cL cR : ℝ}
-    {S : (ℝ × ℝ) → Plane} (_hab : a < b)
-    (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
-    (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
-    (hne : ∀ p ∈ J ×ˢ Ioo a b, S p ≠ 0) {p : ℝ × ℝ} (hp : p ∈ J ×ˢ Icc a b) :
-    ‖gluedDirection a b S FL.coefficient FR.coefficient p‖ = 1 := by
-  by_cases hl : p.2 ≤ a
-  · have he : p.2 = a := le_antisymm hl hp.2.1
-    rw [gluedDirection, ite_eq_left hl, he, sub_self]
-    exact PrimaryRepresentatives.normalDirection_unit (FL.boundary_ne_zero p.1 hp.1)
-  by_cases hr : b ≤ p.2
-  · have he : p.2 = b := le_antisymm hp.2.2 hr
-    rw [gluedDirection, ite_eq_right hl, ite_eq_left hr, he, sub_self]
-    exact PrimaryRepresentatives.normalDirection_unit (FR.boundary_ne_zero p.1 hp.1)
-  rw [gluedDirection_interior S FL.coefficient FR.coefficient ⟨lt_of_not_ge hl, lt_of_not_ge hr⟩]
-  exact PrimaryRepresentatives.normalDirection_unit (hne p ⟨hp.1, lt_of_not_ge hl, lt_of_not_ge hr⟩)
-
 
 theorem referenceCone_of_speed {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
     (hv : 2 < a * (1 + (c / a) ^ 2)) :
@@ -264,20 +198,18 @@ theorem referenceCone_of_speed {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
   have hm := mul_lt_mul_of_pos_left hv ha
   linarith
 
-theorem normalized_target_of_tilt {F a c : ℝ} (hF : 0 < F) (ha : 0 < a)
+theorem normalized_target_of_tilt {F a c} (hF : 0 < F) (ha : 0 < a)
     (hv : 2 < a * (1 + (c / a) ^ 2)) (B : ℝ × ℝ) (hB : 0 < B.1)
     (hin : 0 < 1 + (c / a) * (B.2 / B.1))
     (hgap : 0 < 2 * (1 + (c / a) * (B.2 / B.1)) ^ 2 -
       (a * (1 + (c / a) ^ 2) - 2) * (B.2 / B.1 - c / a) ^ 2) :
     PrimaryRepresentatives.TargetCone F (F • !₂[-a, -c])
-      (PrimaryRepresentatives.normalDirection (planeOfPair B)) := by
-  have hne : planeOfPair B ≠ 0 := by
-    intro hz
-    have hb := congrArg (fun z : Plane => z 0) hz
-    change B.1 = 0 at hb
-    exact hB.ne' hb
-  exact (targetCone_of_tilt hF ha hv (planeOfPair B) hB hin hgap).pos_smul
-    (inv_pos.mpr (norm_pos_iff.mpr hne))
+      (PrimaryRepresentatives.normalDirection (planeOfPair B)) := (targetCone_of_tilt hF ha hv (planeOfPair B) hB hin hgap).pos_smul
+    (inv_pos.2 (norm_pos_iff.2 (show planeOfPair B ≠ 0 by
+        intro hz
+        have hb := congrArg (fun z : Plane => z 0) hz
+        change B.1 = 0 at hb
+        exact hB.ne' hb)))
 
 section ClosedDirection
 
@@ -298,7 +230,7 @@ theorem exists_closed_direction (hcone : LeadingStressWeights.FullTrueCone v) :
         D p = PrimaryRepresentatives.normalDirection
           (planeOfPair (LeadingStressWeights.logStress v.profiles F.data.h p))) ∧
       ∀ p ∈ Icc (-1 : ℝ) 1 ×ˢ Icc (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W),
-        ∀ omega : ℝ, 0 < omega → PrimaryRepresentatives.ReferenceCone omega (logShear v omega p) ∧
+        ∀ omega, 0 < omega → PrimaryRepresentatives.ReferenceCone omega (logShear v omega p) ∧
           PrimaryRepresentatives.TargetCone omega (logShear v omega p) (D p) := by
   obtain ⟨FL, hFL, hDL⟩ := LeadingStressWeights.inner_direction_positive v hcone
   obtain ⟨FR, hFR, hDR⟩ := LeadingStressWeights.outer_direction_positive v
@@ -311,71 +243,94 @@ theorem exists_closed_direction (hcone : LeadingStressWeights.FullTrueCone v) :
     S L.coefficient R.coefficient
   have hab := LeadingStressWeights.edges_ordered W
   have hS (p : ℝ × ℝ) (hp : p ∈ Icc (-1 : ℝ) 1 ×ˢ
-      Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W)) : ContinuousAt S p := by
-    have hm := LeadingStressWeights.logStress_mem v (p := p) hp.1
-    exact planeOfPair.continuous.continuousAt.comp_of_eq
+      Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W)) : ContinuousAt S p := planeOfPair.continuous.continuousAt.comp_of_eq
       ((LeadingStressWeights.logStress_smooth v.profiles F.data.h).continuousOn.continuousAt
-        ((LeadingStressWeights.logStressDomain_open v.profiles F.data.h).mem_nhds hm)) rfl
+        ((LeadingStressWeights.logStressDomain_open v.profiles F.data.h).mem_nhds (LeadingStressWeights.logStress_mem v (p := p) hp.1))) rfl
   have hne (p : ℝ × ℝ) (hp : p ∈ Icc (-1 : ℝ) 1 ×ˢ
       Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W)) : S p ≠ 0 := by
     intro hz
     apply LeadingStressWeights.logStress_ne_zero v hcone hp.1 hp.2
     apply planeOfPair_injective
     simpa only [map_zero] using hz
-  refine ⟨D, gluedDirection_continuousOn hab L R hS hne,
-    (fun p hp => gluedDirection_norm hab L R hne hp),
+  refine ⟨D, (fun {J : Set ℝ} {a b cL cR : ℝ}
+      {S : (ℝ × ℝ) → Plane} (hab : a < b)
+      (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
+      (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
+      (hS : ∀ p ∈ J ×ˢ Ioo a b, ContinuousAt S p)
+      (hne : ∀ p ∈ J ×ˢ Ioo a b, S p ≠ 0) ↦ show ContinuousOn (gluedDirection a b S FL.coefficient FR.coefficient) (J ×ˢ Icc a b) by
+      rintro ⟨eta, y⟩ ⟨hA, hy⟩
+      by_cases hl : y = a
+      · subst y
+        exact ((normalDirection_continuousAt (FL.smooth.continuousOn.continuousAt
+            (FL.domain_open.mem_nhds (FL.boundary_mem ⟨hA, rfl⟩)) : ContinuousAt FL.coefficient (eta, 0)) (FL.boundary_ne_zero eta hA)).comp_of_eq (continuous_fst.continuousAt.prodMk (continuous_snd.continuousAt.sub continuousAt_const) : ContinuousAt (fun q => (q.1, q.2 - a)) (eta, a)) (by simp)).continuousWithinAt.congr_of_eventuallyEq_of_mem
+          (gluedDirection_left_germ hab FL FR hA) ⟨hA, hy⟩
+      by_cases hr : y = b
+      · subst y
+        exact ((normalDirection_continuousAt (FR.smooth.continuousOn.continuousAt
+            (FR.domain_open.mem_nhds (FR.boundary_mem ⟨hA, rfl⟩)) : ContinuousAt FR.coefficient (eta, 0)) (FR.boundary_ne_zero eta hA)).comp_of_eq (continuous_fst.continuousAt.prodMk (continuousAt_const.sub continuous_snd.continuousAt) : ContinuousAt (fun q => (q.1, b - q.2)) (eta, b)) (by simp)).continuousWithinAt.congr_of_eventuallyEq_of_mem
+          (gluedDirection_right_germ hab FL FR hA) ⟨hA, hy⟩
+      have hC : y ∈ Ioo a b := ⟨lt_of_le_of_ne hy.1 (Ne.symm hl), lt_of_le_of_ne hy.2 hr⟩
+      apply ((normalDirection_continuousAt (hS (eta, y) ⟨hA, hC⟩) (hne (eta, y) ⟨hA, hC⟩)).continuousWithinAt (s := J ×ˢ Icc a b)).congr_of_eventuallyEq_of_mem _ ⟨hA, hy⟩
+      filter_upwards [(continuous_snd.continuousAt.eventually (isOpen_Ioo.mem_nhds hC) : ∀ᶠ q in 𝓝 (eta, y), q.2 ∈ Ioo a b).filter_mono nhdsWithin_le_nhds] with q hq
+      exact gluedDirection_interior S FL.coefficient FR.coefficient hq) hab L R hS hne,
+    (fun p hp => (fun {J : Set ℝ} {a b cL cR : ℝ}
+      {S : (ℝ × ℝ) → Plane} _hab
+      (FL : ActiveAnnulusWeight.EdgeFactor J cL (ActiveAnnulusWeight.leftChart a S))
+      (FR : ActiveAnnulusWeight.EdgeFactor J cR (ActiveAnnulusWeight.rightChart b S))
+      (hne : ∀ p ∈ J ×ˢ Ioo a b, S p ≠ 0) {p : ℝ × ℝ} (hp : p ∈ J ×ˢ Icc a b) ↦ show ‖gluedDirection a b S FL.coefficient FR.coefficient p‖ = 1 by
+        by_cases hl : p.2 ≤ a
+        · have he : p.2 = a := le_antisymm hl hp.2.1
+          rw [gluedDirection, ite_eq_left hl, he, sub_self]
+          exact PrimaryRepresentatives.normalDirection_unit (FL.boundary_ne_zero p.1 hp.1)
+        by_cases hr : b ≤ p.2
+        · have he : p.2 = b := le_antisymm hp.2.2 hr
+          rw [gluedDirection, ite_eq_right hl, ite_eq_left hr, he, sub_self]
+          exact PrimaryRepresentatives.normalDirection_unit (FR.boundary_ne_zero p.1 hp.1)
+        rw [gluedDirection_interior S FL.coefficient FR.coefficient ⟨lt_of_not_ge hl, lt_of_not_ge hr⟩]
+        exact PrimaryRepresentatives.normalDirection_unit (hne p ⟨hp.1, lt_of_not_ge hl, lt_of_not_ge hr⟩)) hab L R hne hp),
     (fun p hp => gluedDirection_interior S L.coefficient R.coefficient hp.2), ?_⟩
-  rintro ⟨eta, y⟩ ⟨heta, hy⟩ omega homega
-  have hspeed := LeadingStressWeights.closed_shear_positive v hcone heta hy
-  have href : PrimaryRepresentatives.ReferenceCone omega (logShear v omega (eta, y)) :=
-    referenceCone_of_speed homega hspeed.1 hspeed.2
-  refine ⟨href, ?_⟩
+  rintro ⟨eta, y⟩ ⟨hA, hy⟩ omega hD
+  have hB := LeadingStressWeights.closed_shear_positive v hcone hA hy
+  refine ⟨(referenceCone_of_speed hD hB.1 hB.2 : PrimaryRepresentatives.ReferenceCone omega (logShear v omega (eta, y))), ?_⟩
   by_cases hl : y = LeadingStressWeights.leftEdge W
   · subst y
-    obtain ⟨dl, el, O, hdl, _, hel, _, _, _, hmargin, _⟩ := hDL.1
-    have hm := hmargin eta heta 0 ⟨le_rfl, hdl.le⟩
+    obtain ⟨dl, el, O, hdl, _, hel, _, _, _, hE, _⟩ := hDL.1
+    have hm := hE eta hA 0 ⟨le_rfl, hdl.le⟩
     have hin := hel.trans_le hm.1
-    have hgap := hel.trans_le hm.2
+    have hF := hel.trans_le hm.2
     simp only [ActiveAnnulusWeight.leftChart, add_zero,
       ActiveAnnulusWeight.directionProjection, ActiveAnnulusWeight.tilt, LeadingStressWeights.logSlope,
-      LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hgap
-    have ht := normalized_target_of_tilt homega hspeed.1 hspeed.2
-      (FL.coefficient (eta, 0)) (hFL eta heta) hin hgap
+      LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hF
     simpa only [D, gluedDirection, ite_eq_left le_rfl, sub_self, L, planeEdgeFactor,
-      logShear] using ht
+      logShear] using (normalized_target_of_tilt hD hB.1 hB.2
+          (FL.coefficient (eta, 0)) (hFL eta hA) hin hF)
   by_cases hr : y = LeadingStressWeights.rightEdge W
   · subst y
-    obtain ⟨dr, er, O, hdr, _, her, _, _, _, hmargin, _⟩ := hDR.1
-    have hm := hmargin eta heta 0 ⟨le_rfl, hdr.le⟩
+    obtain ⟨dr, er, O, hdr, _, her, _, _, _, hE, _⟩ := hDR.1
+    have hm := hE eta hA 0 ⟨le_rfl, hdr.le⟩
     have hin := her.trans_le hm.1
-    have hgap := her.trans_le hm.2
+    have hF := her.trans_le hm.2
     simp only [ActiveAnnulusWeight.rightChart, sub_zero,
       ActiveAnnulusWeight.directionProjection, ActiveAnnulusWeight.tilt, LeadingStressWeights.logSlope,
-      LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hgap
-    have ht := normalized_target_of_tilt homega hspeed.1 hspeed.2
-      (FR.coefficient (eta, 0)) (hFR eta heta) hin hgap
-    simpa only [D, gluedDirection, ite_eq_right (not_le.mpr hab), ite_eq_left le_rfl,
-      sub_self, R, planeEdgeFactor, logShear] using ht
-  have hmid : y ∈ Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W) :=
+      LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hF
+    simpa only [D, gluedDirection, ite_eq_right (not_le.2 hab), ite_eq_left le_rfl,
+      sub_self, R, planeEdgeFactor, logShear] using (normalized_target_of_tilt hD hB.1 hB.2
+          (FR.coefficient (eta, 0)) (hFR eta hA) hin hF)
+  have hC : y ∈ Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W) :=
     ⟨lt_of_le_of_ne hy.1 (Ne.symm hl), lt_of_le_of_ne hy.2 hr⟩
-  have hx : 0 < Real.exp y := Real.exp_pos _
-  have hleft : NominalConeAssembly.activeLeft W < Real.exp y :=
-    (Real.log_lt_iff_lt_exp (NominalConeAssembly.activeLeft_pos W)).mp hmid.1
-  have hright : Real.exp y < NominalConeAssembly.activeRight W :=
-    (Real.lt_log_iff_exp_lt (LeadingStressWeights.activeRight_pos W)).mp hmid.2
-  have hdom := d.domain_nonnegative (p := (Real.exp y, eta)) hx.le (d.parameters_contains heta)
-  have hf := v.positive_f (p := (Real.exp y, eta)) hx heta
-  have hs := NominalConeAssembly.modulated_shears_eq v.profiles hdom hx hf.ne'
-  have ht := (profile_spectral_cones v.profiles F.data.h hdom hx hf homega
-    (hcone (Real.exp y, eta) hleft hright heta)).2
+  have hx : 0 < exp y := exp_pos _
+  have hG := d.domain_nonnegative (p := (exp y, eta)) hx.le (d.parameters_contains hA)
+  have hf := v.positive_f (p := (exp y, eta)) hx hA
+  have hs := NominalConeAssembly.modulated_shears_eq v.profiles hG hx hf.ne'
+  have ht := (profile_spectral_cones v.profiles F.data.h hG hx hf hD
+    (hcone (exp y, eta) ((log_lt_iff_lt_exp (NominalConeAssembly.activeLeft_pos W)).1 hC.1 : NominalConeAssembly.activeLeft W < exp y) ((lt_log_iff_exp_lt (LeadingStressWeights.activeRight_pos W)).1 hC.2 : exp y < NominalConeAssembly.activeRight W) hA)).2
   rw [hs.1, hs.2] at ht
-  have he : S (eta, y) = stressVector v.profiles F.data.h (Real.exp y, eta) := rfl
-  have ht' := ht.pos_smul (inv_pos.mpr (norm_pos_iff.mpr (hne (eta, y) ⟨heta, hmid⟩)))
+  have he : S (eta, y) = stressVector v.profiles F.data.h (exp y, eta) := rfl
   change PrimaryRepresentatives.TargetCone omega _ (D (eta, y))
   rw [show D (eta, y) = PrimaryRepresentatives.normalDirection (S (eta, y)) from
-    gluedDirection_interior S L.coefficient R.coefficient hmid]
+    gluedDirection_interior S L.coefficient R.coefficient hC]
   simpa only [logShear, LeadingStressWeights.logShearA, LeadingStressWeights.logShearB,
-    LeadingStressWeights.logPoint, PrimaryRepresentatives.normalDirection, he] using ht'
+    LeadingStressWeights.logPoint, PrimaryRepresentatives.normalDirection, he] using (ht.pos_smul (inv_pos.2 (norm_pos_iff.2 (hne (eta, y) ⟨hA, hC⟩))))
 
 end ClosedDirection
 
@@ -386,7 +341,7 @@ noncomputable def referenceSet {F : OutgoingProfile.Profile} (W : NominalProfile
 noncomputable def referenceLogPoint {F : OutgoingProfile.Profile} (_W : NominalProfile.Witness F)
     (p : Slow) : ℝ × ℝ :=
   ((PositiveRepresentatives.stableInner F.data.h p).2,
-    Real.log (PositiveRepresentatives.stableInner F.data.h p).1)
+    log (PositiveRepresentatives.stableInner F.data.h p).1)
 
 structure ReferencePointData {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
     (p : Slow) : Prop where
@@ -398,20 +353,19 @@ structure ReferencePointData {F : OutgoingProfile.Profile} (W : NominalProfile.W
   log_mem : referenceLogPoint W p ∈ Icc (-1 : ℝ) 1 ×ˢ
     Icc (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W)
 
-theorem active_order {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F) :
+theorem active_order {F} (W : NominalProfile.Witness F) :
     NominalConeAssembly.activeLeft W < NominalConeAssembly.activeRight W := by
-  have he := Real.exp_lt_exp.mpr (LeadingStressWeights.edges_ordered W)
   simpa only [LeadingStressWeights.leftEdge, LeadingStressWeights.rightEdge,
-    Real.exp_log (NominalConeAssembly.activeLeft_pos W),
-    Real.exp_log (LeadingStressWeights.activeRight_pos W)] using he
+    exp_log (NominalConeAssembly.activeLeft_pos W),
+    exp_log (LeadingStressWeights.activeRight_pos W)] using (exp_lt_exp.2 (LeadingStressWeights.edges_ordered W))
 
-theorem referenceSet_compact {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F) :
+theorem referenceSet_compact {F} (W : NominalProfile.Witness F) :
     IsCompact (referenceSet W) :=
   PrimaryRepresentatives.referenceCompact_isCompact (ConstructedSlowBase.height_pos W).le
     (ConstructedSlowBase.height_lt_half W) (NominalConeAssembly.activeLeft_pos W) (active_order W).le
 
-theorem reference_point {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {p : Slow} (hp : p ∈ referenceSet W) : ReferencePointData W p := by
+theorem reference_point {F} (W : NominalProfile.Witness F)
+    {p} (hp : p ∈ referenceSet W) : ReferencePointData W p := by
   have hh := (ConstructedSlowBase.height_pos W).le
   have hh1 := ConstructedSlowBase.height_lt_half W
   have ha := NominalConeAssembly.activeLeft_pos W
@@ -421,8 +375,8 @@ theorem reference_point {F : OutgoingProfile.Profile} (W : NominalProfile.Witnes
   have he := PositiveRepresentatives.stableEta_mem_reference hh hh1 ha hab hp
   have hx : 0 < (PositiveRepresentatives.stableInner F.data.h p).1 := ha.trans_le hX.1
   refine ⟨hs, hs.1, (PositiveRepresentatives.stableQ_spec hs).1, hx, he, he, ?_, ?_⟩
-  · exact Real.log_le_log ha hX.1
-  · exact Real.log_le_log hx hX.2
+  · exact log_le_log ha hX.1
+  · exact log_le_log hx hX.2
 
 section ReferenceFunctions
 
@@ -436,9 +390,9 @@ noncomputable def referenceShear (p : Slow) : Plane :=
   referenceFrequency v p • !₂[-ActivationContinuation.shearA v.profiles (PositiveRepresentatives.stableInner F.data.h p),
     -ActivationContinuation.shearB v.profiles (PositiveRepresentatives.stableInner F.data.h p)]
 
-theorem referenceFrequency_pos {p : Slow} (hp : p ∈ referenceSet W) : 0 < referenceFrequency v p := by
+theorem referenceFrequency_pos {p} (hp : p ∈ referenceSet W) : 0 < referenceFrequency v p := by
   have h := reference_point W hp
-  exact mul_pos (Real.rpow_pos_of_pos h.scalar _) (v.positive_f h.inner_pos h.parameter)
+  exact mul_pos (rpow_pos_of_pos h.scalar _) (v.positive_f h.inner_pos h.parameter)
 
 theorem reference_continuous : ContinuousOn (referenceFrequency v) (referenceSet W) ∧
     ContinuousOn (referenceShear v) (referenceSet W) ∧ ContinuousOn (referenceLogPoint W) (referenceSet W) := by
@@ -450,23 +404,20 @@ theorem reference_continuous : ContinuousOn (referenceFrequency v) (referenceSet
     exact (PositiveRepresentatives.stablePullback_smoothAt hh hh1 _ h.stable
       (v.profiles.f_smooth.contDiffAt (d.domain.isOpen.mem_nhds
         (d.domain_nonnegative h.inner_pos.le (d.parameters_contains h.parameter))))).continuousAt.continuousWithinAt
-  have hA : ContinuousOn (fun p => ActivationContinuation.shearA v.profiles
-      (PositiveRepresentatives.stableInner F.data.h p)) (referenceSet W) := by
-    intro p hp
-    have h := reference_point W hp
-    have hs := NominalConeAssembly.shears_smoothAt v.profiles
-      (d.domain_nonnegative h.inner_pos.le (d.parameters_contains h.parameter)) h.inner_pos
-      (v.positive_f h.inner_pos h.parameter).ne'
-    exact (hs.1.comp p (PositiveRepresentatives.stableInner_smoothAt hh hh1 h.stable)).continuousAt.continuousWithinAt
-  have hC : ContinuousOn (fun p => ActivationContinuation.shearB v.profiles
-      (PositiveRepresentatives.stableInner F.data.h p)) (referenceSet W) := by
-    intro p hp
-    have h := reference_point W hp
-    have hs := NominalConeAssembly.shears_smoothAt v.profiles
-      (d.domain_nonnegative h.inner_pos.le (d.parameters_contains h.parameter)) h.inner_pos
-      (v.positive_f h.inner_pos h.parameter).ne'
-    exact (hs.2.comp p (PositiveRepresentatives.stableInner_smoothAt hh hh1 h.stable)).continuousAt.continuousWithinAt
-  refine ⟨hF, signedShear_continuousOn hF hA hC, ?_⟩
+  refine ⟨hF, signedShear_continuousOn hF (show ContinuousOn (fun p => ActivationContinuation.shearA v.profiles
+      (PositiveRepresentatives.stableInner F.data.h p)) (referenceSet W) by
+      intro p hp
+      have h := reference_point W hp
+      have hs := NominalConeAssembly.shears_smoothAt v.profiles
+        (d.domain_nonnegative h.inner_pos.le (d.parameters_contains h.parameter)) h.inner_pos
+        (v.positive_f h.inner_pos h.parameter).ne'
+      exact (hs.1.comp p (PositiveRepresentatives.stableInner_smoothAt hh hh1 h.stable)).continuousAt.continuousWithinAt) (show ContinuousOn (fun p => ActivationContinuation.shearB v.profiles
+      (PositiveRepresentatives.stableInner F.data.h p)) (referenceSet W) by
+      intro p hp
+      have h := reference_point W hp
+      exact ((NominalConeAssembly.shears_smoothAt v.profiles
+          (d.domain_nonnegative h.inner_pos.le (d.parameters_contains h.parameter)) h.inner_pos
+          (v.positive_f h.inner_pos h.parameter).ne').2.comp p (PositiveRepresentatives.stableInner_smoothAt hh hh1 h.stable)).continuousAt.continuousWithinAt), ?_⟩
   intro p hp
   have h := reference_point W hp
   have hs := (PositiveRepresentatives.stableInner_smoothAt hh hh1 h.stable).continuousAt
@@ -478,8 +429,8 @@ theorem stableInner_eq_normalized (W : NominalProfile.Witness F) {p : Slow} (hT 
     (ConstructedSlowBase.height_lt_half W) hT, BaseChartJets.normalizedCoordinates_eq]
   rfl
 
-theorem referenceFrequency_eq_actual (H : NominalConeAssembly.Certificate W)
-    {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) :
+theorem referenceFrequency_eq_actual H
+    {p} (hT : 0 < p.2.2) (hR : 0 < p.1) :
     referenceFrequency v p = BaseChartJets.leadingFrequency F.data.h W.axis.normalization
       (EntranceAlignedBase.modulatedCoefficients H v) p := by
   rw [modulated_frequency_eq H v hT hR]
@@ -488,29 +439,28 @@ theorem referenceFrequency_eq_actual (H : NominalConeAssembly.Certificate W)
     (ConstructedSlowBase.height_pos W) (ConstructedSlowBase.height_lt_half W) hT,
     BaseChartJets.normalizedCoordinates_eq]
 
-theorem referenceShear_eq_actual (H : NominalConeAssembly.Certificate W)
-    {p : Slow} (hT : 0 < p.2.2) (hR : 0 < p.1) : referenceShear v p =
+theorem referenceShear_eq_actual H
+    {p} (hT : 0 < p.2.2) (hR : 0 < p.1) : referenceShear v p =
       PhaseEstimates.shearVector (BaseChartJets.leadingFrequency F.data.h W.axis.normalization
         (EntranceAlignedBase.modulatedCoefficients H v))
         (BaseChartJets.leadingAxial F.data.h (EntranceAlignedBase.modulatedCoefficients H v)) p := by
   have hh := ConstructedSlowBase.height_pos W
   have hh1 := ConstructedSlowBase.height_lt_half W
   have hx := normalized_X_pos hh hh1 hT hR
-  have he := abs_le.mp (BaseChartJets.normalizedCoordinates_eta hh hh1 hT).le
+  have he := abs_le.1 (BaseChartJets.normalizedCoordinates_eta hh hh1 hT).le
   have hs := NominalConeAssembly.modulated_shears_eq v.profiles
     (d.domain_nonnegative hx.le (d.parameters_contains he)) hx (v.positive_f hx he).ne'
   rw [referenceShear, referenceFrequency_eq_actual v H hT hR, stableInner_eq_normalized W hT,
     modulated_shear_eq H v hT hR, hs.1, hs.2]
 
-theorem referenceLogPoint_profile {p : Slow} (hp : p ∈ referenceSet W) :
+theorem referenceLogPoint_profile {p} (hp : p ∈ referenceSet W) :
     LeadingStressWeights.logPoint (referenceLogPoint W p) = PositiveRepresentatives.stableInner F.data.h p := by
-  have h := reference_point W hp
   apply Prod.ext
-  · exact Real.exp_log h.inner_pos
+  · exact exp_log (reference_point W hp).inner_pos
   · rfl
 
 theorem reference_cone (hcone : LeadingStressWeights.FullTrueCone v)
-    {p : Slow} (hp : p ∈ referenceSet W) :
+    {p} (hp : p ∈ referenceSet W) :
     PrimaryRepresentatives.ReferenceCone (referenceFrequency v p) (referenceShear v p) := by
   have h := reference_point W hp
   obtain ⟨ha, hv⟩ := LeadingStressWeights.closed_shear_positive v hcone h.parameter h.log_mem.2
@@ -520,7 +470,7 @@ theorem reference_cone (hcone : LeadingStressWeights.FullTrueCone v)
     LeadingStressWeights.logSpeed, referenceLogPoint_profile hp] at ha hv
   exact referenceCone_of_speed (referenceFrequency_pos v hp) ha hv
 
-theorem modulated_positive_reference_cone (H : NominalConeAssembly.Certificate W)
+theorem modulated_positive_reference_cone H
     (hcone : LeadingStressWeights.FullTrueCone v) {p : Slow}
     (hp : p ∈ PositiveRepresentatives.positivePart (referenceSet W)) :
     PrimaryRepresentatives.ReferenceCone
@@ -550,18 +500,16 @@ theorem exists_reference_direction (hcone : LeadingStressWeights.FullTrueCone v)
   intro p hp
   have h := reference_point W hp
   have hs := hDs (referenceLogPoint W p) h.log_mem (referenceFrequency v p) (referenceFrequency_pos v hp)
-  have hshear : logShear v (referenceFrequency v p) (referenceLogPoint W p) = referenceShear v p := by
-    unfold logShear referenceShear LeadingStressWeights.logShearA LeadingStressWeights.logShearB
-    rw [referenceLogPoint_profile hp]
-  rw [hshear] at hs
+  rw [(show logShear v (referenceFrequency v p) (referenceLogPoint W p) = referenceShear v p by
+      unfold logShear referenceShear LeadingStressWeights.logShearA LeadingStressWeights.logShearB
+      rw [referenceLogPoint_profile hp])] at hs
   refine ⟨hDn _ h.log_mem, hs.1, hs.2, ?_⟩
-  intro hinner
-  have hlog : (referenceLogPoint W p).2 ∈
-      Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W) := by
-    constructor
-    · exact Real.log_lt_log (NominalConeAssembly.activeLeft_pos W) hinner.1
-    · exact Real.log_lt_log h.inner_pos hinner.2
-  have he := hDi (referenceLogPoint W p) ⟨h.parameter, hlog⟩
+  intro hA
+  have he := hDi (referenceLogPoint W p) ⟨h.parameter, (show (referenceLogPoint W p).2 ∈
+      Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W) by
+      constructor
+      · exact log_lt_log (NominalConeAssembly.activeLeft_pos W) hA.1
+      · exact log_lt_log h.inner_pos hA.2)⟩
   change T p = _ at he
   rw [he]
   change PrimaryRepresentatives.normalDirection (stressVector v.profiles F.data.h
@@ -571,7 +519,7 @@ theorem exists_reference_direction (hcone : LeadingStressWeights.FullTrueCone v)
 /-- All reference parameters and the mixed target margin are now derived
 for the actual positive-time representatives of the same aligned base.
 The constants and one threshold precede every active band and label. -/
-theorem modulated_representative_bounds (H : NominalConeAssembly.Certificate W)
+theorem modulated_representative_bounds H
     (hcone : LeadingStressWeights.FullTrueCone v) :
     let K := referenceSet W
     let F₀ := BaseChartJets.leadingFrequency F.data.h W.axis.normalization
@@ -584,11 +532,11 @@ theorem modulated_representative_bounds (H : NominalConeAssembly.Certificate W)
         Ioo (NominalConeAssembly.activeLeft W) (NominalConeAssembly.activeRight W) →
         T p = PrimaryRepresentatives.normalDirection
           (stressVector v.profiles F.data.h (PositiveRepresentatives.stableInner F.data.h p))) ∧
-      (∀ L : PositiveRepresentatives.ActiveLabel K,
+      (∀ L,
         PrimaryRepresentatives.ParameterBounds M (PositiveRepresentatives.representative K L).1
           (F₀ (PositiveRepresentatives.representative K L))
           (g₀ (PositiveRepresentatives.representative K L))) ∧
-      ∃ N : ℕ, ∀ L : PositiveRepresentatives.ActiveLabel K, N ≤ L.val.1 →
+      ∃ N, ∀ L, N ≤ L.val.1 →
         ∀ p ∈ PositiveRepresentatives.positivePart K,
           p ∈ PrimaryRepresentatives.gridBox L.val.1 L.val.2 2 →
           ⟪T p, PrimaryRepresentatives.normalDirection (g₀ (PositiveRepresentatives.representative K L))⟫_ℝ ≤ -eta ∧
@@ -598,8 +546,8 @@ theorem modulated_representative_bounds (H : NominalConeAssembly.Certificate W)
             ⟪T p, PrimaryRepresentatives.normalDirection (g₀ (PositiveRepresentatives.representative K L))⟫_ℝ| + eta ≤
             PrimaryRepresentatives.slopeRatio u := by
   dsimp only
-  obtain ⟨T, hT, hspec⟩ := exists_reference_direction v hcone
-  have hcont := reference_continuous v
+  obtain ⟨T, hT, hA⟩ := exists_reference_direction v hcone
+  have hB := reference_continuous v
   have hF : EqOn (BaseChartJets.leadingFrequency F.data.h W.axis.normalization
       (EntranceAlignedBase.modulatedCoefficients H v)) (referenceFrequency v)
       (PositiveRepresentatives.positivePart (referenceSet W)) := by
@@ -612,14 +560,14 @@ theorem modulated_representative_bounds (H : NominalConeAssembly.Certificate W)
     intro p hp
     exact (referenceShear_eq_actual v H hp.2 (reference_point W hp.1).radius).symm
   obtain ⟨M, hM, hMb⟩ := PositiveRepresentatives.representative_parameter_bounds
-    (referenceSet_compact W) hcont.1 hcont.2.1 (fun p hp => (reference_point W hp).radius)
-      (fun p hp => (hspec p hp).2.1) hF hg
+    (referenceSet_compact W) hB.1 hB.2.1 (fun p hp => (reference_point W hp).radius)
+      (fun p hp => (hA p hp).2.1) hF hg
   obtain ⟨u, eta, hu, he, N, hNb⟩ := PositiveRepresentatives.representative_target_margin
-    (T := T) (Text := T) (referenceSet_compact W) hcont.1 hcont.2.1 hT
-      (fun p hp => (hspec p hp).2.1) (fun p hp => (hspec p hp).2.2.1)
+    (T := T) (Text := T) (referenceSet_compact W) hB.1 hB.2.1 hT
+      (fun p hp => (hA p hp).2.1) (fun p hp => (hA p hp).2.2.1)
         hF hg (fun _ _ => rfl)
-  exact ⟨T, M, u, eta, hM, hu, he, hT, fun p hp => (hspec p hp).1,
-    fun p hp => (hspec p hp).2.2.2, hMb, N, hNb⟩
+  exact ⟨T, M, u, eta, hM, hu, he, hT, fun p hp => (hA p hp).1,
+    fun p hp => (hA p hp).2.2.2, hMb, N, hNb⟩
 
 end ReferenceFunctions
 

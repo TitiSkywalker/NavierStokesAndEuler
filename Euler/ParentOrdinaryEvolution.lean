@@ -28,31 +28,23 @@ open Set MeasureTheory EulerSmoothLimit EulerLpTranslation EulerLpTranslation.Sm
   EulerMeanSolenoidal EulerMeanClassical EulerOrdinarySobolev
 open scoped ContDiff
 
-variable {A : Parent} {E : EulerParentPacketFrames.Evolution A} (S : SobolevData E)
+variable {A : Parent} {E : Evolution A} (S : SobolevData E)
 
-theorem velocity_solenoidal (t : Icc (0 : ℝ) A.T) : (S.velocity t).toLp ∈ solenoidalSpace := by
-  let f : ℝ → EulerMeanSolenoidal.L2 := fun r => (S.velocity (projIcc 0 A.T A.T_pos.le r)).toLp
-  have hc : Continuous f := (continuous_toLp S.velocity (S.velocity_continuous 0)).comp
-    continuous_projIcc
-  have hclosed : IsClosed (solenoidalSpace : Set EulerMeanSolenoidal.L2) :=
-    gradientSpace.isClosed_orthogonal
-  have hi : Ioo (0 : ℝ) A.T ⊆ f ⁻¹' (solenoidalSpace : Set EulerMeanSolenoidal.L2) := by
-    intro r hr
-    change (S.velocity (projIcc 0 A.T A.T_pos.le r)).toLp ∈ solenoidalSpace
-    rw [projIcc_of_mem A.T_pos.le ⟨hr.1.le,hr.2.le⟩]
-    apply smooth_mem_solenoidal _ (S.velocity _).smooth (S.velocity _).memLp
-    intro x
-    have he : (S.velocity ⟨r,hr.1.le,hr.2.le⟩).field=(fun y => E.velocity (r,y)) :=
-      funext (fun y => (S.velocity_match ⟨r,hr.1.le,hr.2.le⟩ y).symm)
-    rw [he]
-    exact E.divergence_zero r hr x
-  have hh := closure_minimal hi (hclosed.preimage hc)
-  have ht : (t : ℝ) ∈ closure (Ioo (0 : ℝ) A.T) := by
-    rw [closure_Ioo A.T_pos.ne]
-    exact t.property
-  have hm := hh ht
+theorem velocity_solenoidal t : (S.velocity t).toLp ∈ solenoidalSpace := by
+  let f : ℝ → L2 := fun r => (S.velocity (projIcc 0 A.T A.T_pos.le r)).toLp
+  have hm := (closure_minimal (show Ioo (0 : ℝ) A.T ⊆ f ⁻¹' (solenoidalSpace : Set L2) by
+      intro r hr
+      change (S.velocity (projIcc 0 A.T A.T_pos.le r)).toLp ∈ solenoidalSpace
+      rw [projIcc_of_mem A.T_pos.le ⟨hr.1.le,hr.2.le⟩]
+      apply smooth_mem_solenoidal _ (S.velocity _).smooth (S.velocity _).memLp
+      intro x
+      rw [(funext (fun y => (S.velocity_match ⟨r,hr.1.le,hr.2.le⟩ y).symm) : (S.velocity ⟨r,hr.1.le,hr.2.le⟩).field=(fun y => E.velocity (r,y)))]
+      exact E.divergence_zero r hr x) ((gradientSpace.isClosed_orthogonal : IsClosed (solenoidalSpace : Set L2)).preimage ((continuous_toLp S.velocity (S.velocity_continuous 0)).comp
+      continuous_projIcc : Continuous f))) (show (t : ℝ) ∈ closure (Ioo (0 : ℝ) A.T) by
+      rw [closure_Ioo A.T_pos.ne]
+      exact t.property)
   change (S.velocity (projIcc 0 A.T A.T_pos.le (t : ℝ))).toLp ∈ solenoidalSpace at hm
-  simpa only [projIcc_of_mem A.T_pos.le t.property] using hm
+  simpa [projIcc_of_mem A.T_pos.le t.property] using hm
 
 def ordinaryEvolution : EulerOrdinarySobolev.Evolution A.T A.T_pos.le where
   velocity := S.velocity

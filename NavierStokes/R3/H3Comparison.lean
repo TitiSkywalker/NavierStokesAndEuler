@@ -44,18 +44,16 @@ private theorem integrable_inner_of_memLp {f g : Space → E}
 
 private theorem compact_inner_partial {f g : Space → E}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
-    (hcf : HasCompactSupport f) (hcg : HasCompactSupport g) (i : Fin 3) :
+    (hcf : HasCompactSupport f) (hcg : HasCompactSupport g) i :
     (∫ x, ⟪f x, spatialPartial i g x⟫_ℝ) =
       -(∫ x, ⟪spatialPartial i f x, g x⟫_ℝ) := by
   have hfl := smooth_compact_memLp hf hcf
   have hgl := smooth_compact_memLp hg hcg
-  have hdfl := smooth_compact_memLp (spatial_partial_contDiff hf i)
-    (hcf.fderiv_apply ℝ (coordinateVector i))
-  have hdgl := smooth_compact_memLp (spatial_partial_contDiff hg i)
-    (hcg.fderiv_apply ℝ (coordinateVector i))
   exact integral_bilinear_fderiv_right_eq_neg_left_of_integrable
     (B := innerSL ℝ)
-    (integrable_inner_of_memLp hdfl hgl) (integrable_inner_of_memLp hfl hdgl)
+    (integrable_inner_of_memLp (smooth_compact_memLp (spatial_partial_contDiff hf i)
+        (hcf.fderiv_apply ℝ (coordinateVector i))) hgl) (integrable_inner_of_memLp hfl (smooth_compact_memLp (spatial_partial_contDiff hg i)
+        (hcg.fderiv_apply ℝ (coordinateVector i))))
     (integrable_inner_of_memLp hfl hgl)
     (fun x _ => hf.differentiable (by simp) x)
     (fun x _ => hg.differentiable (by simp) x)

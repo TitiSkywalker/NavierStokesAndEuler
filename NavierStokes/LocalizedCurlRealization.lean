@@ -38,7 +38,7 @@ open scoped Topology ContDiff InnerProductSpace
 
 variable {D I : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
-theorem geometry_restrict {U V : Set D} {R : D → ℝ} {Vr Vθ Vz : D → D}
+theorem geometry_restrict {U V} {R} {Vr Vθ Vz : D → D}
     (G : CylindricalGeometry U R Vr Vθ Vz) (hV : IsOpen V) (hVU : V ⊆ U) :
     CylindricalGeometry V R Vr Vθ Vz :=
   { isOpen := hV
@@ -55,10 +55,8 @@ theorem geometry_restrict {U V : Set D} {R : D → ℝ} {Vr Vθ Vz : D → D}
     angular_axial := fun x hx => G.angular_axial x (hVU hx) }
 
 theorem normalDot_real_smul (N : ProblemStatement.Space) (r : ℝ)
-    (a : HarmonicCalculus.ComplexVector) :
-    normalDot N (r • a) = (r : ℂ) * normalDot N a := by
-  simp only [normalDot, Pi.smul_apply, Complex.real_smul]
-  ring
+    a :
+    normalDot N (r • a) = (r : ℂ) * normalDot N a := by grind [normalDot, Pi.smul_apply, Complex.real_smul]
 
 /-- Primitive smoothness, cylindrical geometry, and raw tangency on the
 genuine native phase patch. No corrected-wave equation is an input. -/
@@ -87,8 +85,8 @@ end RawData
 
 /-- The whole native corrected field and its potential vanish as germs
 whenever the cutoff amplitude does. No background regularity is needed. -/
-theorem native_zero_germs (a : CopyData D I) (s : StripData D) (d : GraphDirections D)
-    {n : ℕ} {i : I} {x : D}
+theorem native_zero_germs (a : CopyData D I) s d
+    {n} {i} {x}
     (ha : (a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0) :
     ((a.localized i).curlPotential s d n =ᶠ[𝓝 x] fun _ => 0) ∧
     ((a.corrected s d i).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧
@@ -96,22 +94,19 @@ theorem native_zero_germs (a : CopyData D I) (s : StripData D) (d : GraphDirecti
       ((a.corrected s d i).amplitude n) =ᶠ[𝓝 x] fun _ => 0) := by
   have hp := potential_germ ha (a.background.frequency n) (a.background.radius n)
     (a.background.phase n) (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-  have hpot : (a.localized i).curlPotential s d n =ᶠ[𝓝 x] fun _ => 0 := by
-    simp only [vectorPotential_zero] at hp
-    exact hp
   have hc := ParticularWaveAssembly.realizedCoefficient_germ ha (a.background.frequency n)
     (a.background.radius n) (d.radialField n) (fun _ => d.angular)
     (d.axialField s n) (a.background.phase n)
-  have hcor : (a.corrected s d i).amplitude n =ᶠ[𝓝 x] fun _ => 0 := by
-    simp only [realizedCoefficient_zero] at hc
-    exact hc
-  refine ⟨hpot, hcor, ?_⟩
-  filter_upwards [hcor] with y hy
+  have hA : (a.corrected s d i).amplitude n =ᶠ[𝓝 x] fun _ => 0 := by aesop
+  refine ⟨(show (a.localized i).curlPotential s d n =ᶠ[𝓝 x] fun _ => 0 by
+      simp [vectorPotential_zero] at hp
+      exact hp), hA, ?_⟩
+  filter_upwards [hA] with y hy
   ext j
-  simp only [vectorMode, mode, hy, Pi.zero_apply, zero_mul]
+  simp [vectorMode, mode, hy, Pi.zero_apply, zero_mul]
 
-theorem native_identities_of_zero_germ (a : CopyData D I) (s : StripData D)
-    (d : GraphDirections D) {n : ℕ} {i : I} {x : D}
+theorem native_identities_of_zero_germ (a : CopyData D I) s
+    d {n} {i} {x}
     (ha : (a.localized i).amplitude n =ᶠ[𝓝 x] fun _ => 0) :
     (cylindricalCurl (a.background.radius n) (d.radialField n) (fun _ => d.angular)
       (d.axialField s n) ((a.localized i).curlPotential s d n) x =
@@ -120,15 +115,13 @@ theorem native_identities_of_zero_germ (a : CopyData D I) (s : StripData D)
     cylindricalDivergence (a.background.radius n) (d.radialField n) (fun _ => d.angular)
       (d.axialField s n) (vectorMode (a.background.frequency n) (a.background.phase n)
         ((a.corrected s d i).amplitude n)) x = 0 := by
-  obtain ⟨hpot, _, hv⟩ := native_zero_germs a s d ha
-  have hc := ParticularWaveAssembly.curl_germ hpot (a.background.radius n)
-    (d.radialField n) (fun _ => d.angular) (d.axialField s n)
-  have hd := divergence_germ hv (a.background.radius n)
-    (d.radialField n) (fun _ => d.angular) (d.axialField s n)
+  obtain ⟨hA, _, hv⟩ := native_zero_germs a s d ha
   constructor
   · rw [hv.self_of_nhds]
-    simpa only [cylindricalCurl_zero] using hc.self_of_nhds
-  · simpa only [cylindricalDivergence_zero] using hd.self_of_nhds
+    simpa [cylindricalCurl_zero] using (ParticularWaveAssembly.curl_germ hA (a.background.radius n)
+        (d.radialField n) (fun _ => d.angular) (d.axialField s n)).self_of_nhds
+  · simpa [cylindricalDivergence_zero] using (divergence_germ hv (a.background.radius n)
+      (d.radialField n) (fun _ => d.angular) (d.axialField s n)).self_of_nhds
 
 namespace RawData
 

@@ -51,12 +51,7 @@ noncomputable def similarityData : ActualCycleExcluded.SimilarityData where
   slow_one := BaseContextAssembly.one_le_slowScale
   slow_scale := fun _ => le_max_right _ _
 
-/-- The normalization factor is exactly one, so the similarity gauge agrees
-with the common reconstruction used by initialization. -/
-theorem gauge_eq : similarityData.gauge = ActualPrimary.commonGauge :=
-  ActualInitialCoherence.commonGauge_eq_similarity.symm
-
 theorem gauge_eq_geometry : similarityData.gauge = ActualInitialization.geometry.gauge :=
-  gauge_eq
+  ActualInitialCoherence.commonGauge_eq_similarity.symm
 
 end NavierStokes.ActualCycleGeometry

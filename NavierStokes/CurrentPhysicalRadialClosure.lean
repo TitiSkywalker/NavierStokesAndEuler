@@ -35,20 +35,18 @@ open ProblemStatement PhysicalWaveSum ActualCurrentWaveSupport
 def radialScale (w : SpaceTime) (c : ℝ) : SpaceTime :=
   (w.1, c • w.2 + ((1 - c) * w.2 2) • EuclideanSpace.single 2 1)
 
-@[simp] theorem radialScale_one (w : SpaceTime) : radialScale w 1 = w := by
+@[simp] theorem radialScale_one w : radialScale w 1 = w := by
   simp [radialScale]
 
-@[simp] theorem radialScale_time (w : SpaceTime) (c : ℝ) : (radialScale w c).1 = w.1 := rfl
+@[simp] theorem radialScale_time w c : (radialScale w c).1 = w.1 := rfl
 
-@[simp] theorem radialScale_axial (w : SpaceTime) (c : ℝ) :
+@[simp] theorem radialScale_axial w c :
     (radialScale w c).2 2 = w.2 2 := by
-  simp only [radialScale, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+  simp [radialScale, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
     PiLp.single_apply, ite_eq_left]
   ring
 
-@[simp] theorem radialScale_q (h : ℝ) (w : SpaceTime) (c : ℝ) :
-    physicalQ h (radialScale w c) = physicalQ h w := by
-  simp only [physicalQ, SimilarityProfile.q, AxisymmetricFields.profilePoint,
-    radialScale_time, radialScale_axial]
+@[simp] theorem radialScale_q h w c :
+    physicalQ h (radialScale w c) = physicalQ h w := by simp [physicalQ, SimilarityProfile.q, AxisymmetricFields.profilePoint, radialScale_time, radialScale_axial]
 
 end NavierStokes.CurrentPhysicalRadialClosure

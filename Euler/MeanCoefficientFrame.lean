@@ -31,13 +31,13 @@ def adjointField (A : Field) : Field :=
   (ContinuousLinearMap.adjoint.toContinuousLinearEquiv.toContinuousLinearMap
     : (Space →L[ℝ] Space) →L[ℝ] (Space →L[ℝ] Space)).compLeftContinuousBounded Space A
 
-@[simp] theorem adjointField_apply (A : Field) (x : Space) :
+@[simp] theorem adjointField_apply A x :
     adjointField A x = (A x).adjoint := rfl
 
-theorem multiplier_adjointField (A : Field) : multiplier (adjointField A) = (multiplier A).adjoint :=
+theorem multiplier_adjointField A : multiplier (adjointField A) = (multiplier A).adjoint :=
   multiplier_adjoint A (adjointField A) (fun _ => rfl)
 
-theorem operatorPath_comp (T : ℝ) (A B C : C(Icc (0 : ℝ) T, Field))
+theorem operatorPath_comp T A B C
     (hABC : ∀ t x v, C t x v = A t x (B t x v)) :
     ∀ t (u : L2), operatorPath T C t u = operatorPath T A t (operatorPath T B t u) := by
   intro t u
@@ -45,9 +45,9 @@ theorem operatorPath_comp (T : ℝ) (A B C : C(Icc (0 : ℝ) T, Field))
   filter_upwards [multiplier_ae (C t) u, multiplier_ae (A t) (multiplier (B t) u),
     multiplier_ae (B t) u] with x hc ha hb
   change (multiplier (C t) u) x = (multiplier (A t) (multiplier (B t) u)) x
-  rw [hc, ha, hb, hABC]
+  simp only [hc, ha, hb, hABC]
 
-theorem operatorPath_neg_comp (T : ℝ) (A B C : C(Icc (0 : ℝ) T, Field))
+theorem operatorPath_neg_comp T A B C
     (hABC : ∀ t x v, C t x v = -(A t x (B t x v))) :
     ∀ t (u : L2), operatorPath T C t u = -(operatorPath T A t (operatorPath T B t u)) := by
   intro t u
@@ -57,10 +57,10 @@ theorem operatorPath_neg_comp (T : ℝ) (A B C : C(Icc (0 : ℝ) T, Field))
     with x hc ha hb hn
   change (multiplier (C t) u) x = (-(multiplier (A t) (multiplier (B t) u))) x
   rw [hc, hn]
-  simp only [Pi.neg_apply]
+  simp [Pi.neg_apply]
   rw [ha, hb, hABC]
 
-theorem operatorPath_identity_at (T : ℝ) (A : C(Icc (0 : ℝ) T, Field)) (t : Icc (0 : ℝ) T)
+theorem operatorPath_identity_at T A t
     (hA : ∀ x v, A t x v = v) : operatorPath T A t = ContinuousLinearMap.id ℝ L2 := by
   apply ContinuousLinearMap.ext
   intro u
@@ -69,16 +69,15 @@ theorem operatorPath_identity_at (T : ℝ) (A : C(Icc (0 : ℝ) T, Field)) (t : 
   exact hx.trans (hA x (u x))
 
 theorem operatorPath_initial_coefficient (T : ℝ) (hT : 0 ≤ T)
-    (A : C(Icc (0 : ℝ) T, Field)) (M : Field)
+    A (M : Field)
     (hAM : ∀ x, A ⟨0, le_rfl, hT⟩ x = M x) (C : ℝ≥0) (hC : ∀ x, ‖M x‖ ≤ C) :
     operatorPath T A ⟨0, le_rfl, hT⟩ =
       coefficientOperator M M.continuous.aestronglyMeasurable C hC := by
-  have he : A ⟨0, le_rfl, hT⟩ = M := BoundedContinuousFunction.ext hAM
   change multiplier (A ⟨0, le_rfl, hT⟩) = _
-  rw [he]
+  simp only [(BoundedContinuousFunction.ext hAM : A ⟨0, le_rfl, hT⟩ = M)]
   exact multiplier_eq_coefficientOperator M C hC
 
-theorem operatorPath_norm_le (T : ℝ) (A : C(Icc (0 : ℝ) T, Field)) :
+theorem operatorPath_norm_le T A :
     ‖operatorPath T A‖ ≤ ‖A‖ := by
   apply (ContinuousMap.norm_le (operatorPath T A) (norm_nonneg A)).2
   intro t

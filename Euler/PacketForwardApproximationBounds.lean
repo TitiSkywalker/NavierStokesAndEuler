@@ -44,7 +44,7 @@ variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
 
 include NB W LM WM BC hRc hcost hα hgrowth hprimaryBudget
 
-theorem forwardPacket_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardPacket_normalized_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     ((sourcePacketPullbackField P M D hTime (InitialData.zero P D) Y N k⁻¹).smul k).WordBound
       6 (4*L.R) (BC.multiplierCost*(fixedVelocityGradeCost L.R S.H0 1+
@@ -52,14 +52,10 @@ theorem forwardPacket_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 
   let a := sourceProfiles P M D (InitialData.zero P D) Y
   let G : ∀ i, i ≤ N → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
     fun i _ => sourceProfileWitness P M D hTime (InitialData.zero P D) Y i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => forwardSource_profile_budgets P M D hTime Y L NB W LM WM BC
-      hRc hcost S α hα hgrowth hprimaryBudget i hi
-  have h := ProfileRegularity.normalizedVelocity_bound M.T_pos G hG L.radius_one
-    (profiles_zero _ _) hN BC hRc k hk hbase
-  exact h.of_raw_eq _ (fun _ _ _ => rfl)
+  exact (ProfileRegularity.normalizedVelocity_bound M.T_pos G (fun i _ hi => forwardSource_profile_budgets P M D hTime Y L NB W LM WM BC hRc hcost S α hα hgrowth hprimaryBudget i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) L.radius_one
+      (profiles_zero _ _) hN BC hRc k hk hbase).of_raw_eq _ (fun _ _ _ => rfl)
 
-theorem forwardPacket_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardPacket_normal_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (((sourcePacketPullbackField P M D hTime (InitialData.zero P D) Y N k⁻¹).smul k).map
       (normalComponentMap D.m₀)).WordBound 6 (4*L.R)
@@ -67,21 +63,15 @@ theorem forwardPacket_normal_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 �
   let a := sourceProfiles P M D (InitialData.zero P D) Y
   let G : ∀ i, i ≤ N → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
     fun i _ => sourceProfileWitness P M D hTime (InitialData.zero P D) Y i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => forwardSource_profile_budgets P M D hTime Y L NB W LM WM BC
-      hRc hcost S α hα hgrowth hprimaryBudget i hi
-  have hb : (a 1).mean = 0 := by
-    simp only [a,sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile]
-  have ht : ∀ (t : Icc (0 : ℝ) M.T) x θ,
-      inner ℝ D.m₀ ((sourceOperators P M D (InitialData.zero P D)).inverseFrame (t,(x,θ))
-        ((a 1).high (t,(x,θ)))) = 0 := by
-    intro t x θ
-    have h := source_high_tangent P M D hTime (InitialData.zero P D) Y 1 t x θ
-    change inner ℝ ((D.FInv.field (D.clamp t) x).adjoint D.m₀) ((a 1).high (t,(x,θ))) = 0 at h
-    rw [ContinuousLinearMap.adjoint_inner_left] at h
-    exact h
-  have h := ProfileRegularity.normalizedNormal_bound M.T_pos G hG L.radius_one
-    (profiles_zero _ _) hb hN BC hRc D.m₀ D.m₀_unit.le ht k hk hbase
-  exact h.of_raw_eq _ (fun _ _ _ => rfl)
+  exact (ProfileRegularity.normalizedNormal_bound M.T_pos G (fun i _ hi => forwardSource_profile_budgets P M D hTime Y L NB W LM WM BC
+        hRc hcost S α hα hgrowth hprimaryBudget i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) L.radius_one
+      (profiles_zero _ _) (show (a 1).mean = 0 by simp [a,sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile]) hN BC hRc D.m₀ D.m₀_unit.le (show ∀ (t : Icc (0 : ℝ) M.T) x θ,
+        inner ℝ D.m₀ ((sourceOperators P M D (InitialData.zero P D)).inverseFrame (t,(x,θ))
+          ((a 1).high (t,(x,θ)))) = 0 by
+          intro t x θ
+          have h := source_high_tangent P M D hTime (InitialData.zero P D) Y 1 t x θ
+          change inner ℝ ((D.FInv.field (D.clamp t) x).adjoint D.m₀) ((a 1).high (t,(x,θ))) = 0 at h
+          rw [ContinuousLinearMap.adjoint_inner_left] at h
+          exact h) k hk hbase).of_raw_eq _ (fun _ _ _ => rfl)
 
 end EulerPacketCylinderField

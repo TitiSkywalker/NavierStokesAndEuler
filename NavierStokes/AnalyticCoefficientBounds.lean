@@ -27,6 +27,7 @@ public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 public import Mathlib.Analysis.SpecificLimits.Normed
+open Real
 
 @[expose] public section
 
@@ -50,12 +51,12 @@ open AxisCoefficientSpace
 def closedTube (I : Window) (ρ : ℝ) : Set ℂ :=
   {z | ∃ x ∈ I.interval, dist z (x : ℂ) ≤ ρ}
 
-theorem closedBall_subset_closedTube (I : Window) (ρ : ℝ)
+theorem closedBall_subset_closedTube I ρ
     {x : ℝ} (hx : x ∈ I.interval) :
     closedBall (x : ℂ) ρ ⊆ closedTube I ρ :=
   fun _ hz => ⟨x, hx, hz⟩
 
-theorem real_mem_closedTube (I : Window) {ρ : ℝ} (hρ : 0 ≤ ρ)
+theorem real_mem_closedTube I {ρ} (hρ : 0 ≤ ρ)
     {x : ℝ} (hx : x ∈ I.interval) : (x : ℂ) ∈ closedTube I ρ :=
   ⟨x, hx, by simpa using hρ⟩
 
@@ -66,23 +67,21 @@ structure UnitHolomorphic (I : Window) (ρ : ℝ) (f : ℂ → ℂ) : Prop where
   norm_le_one : ∀ z ∈ closedTube I ρ, ‖f z‖ ≤ 1
 
 /-- Bound one Cauchy coefficient directly by its circle integral. -/
-theorem norm_cauchyCoefficient_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
-    (hρ : 0 < ρ) (hb : ∀ z ∈ sphere c ρ, ‖f z‖ ≤ 1) (m : ℕ) :
+theorem norm_cauchyCoefficient_le {f : ℂ → ℂ} {c} {ρ}
+    (hρ : 0 < ρ) (hb : ∀ z ∈ sphere c ρ, ‖f z‖ ≤ 1) m :
     ‖cauchyPowerSeries f c ρ m (fun _ => 1)‖ ≤ (ρ⁻¹) ^ m := by
   rw [cauchyPowerSeries_apply]
-  have hbound : ∀ z ∈ sphere c ρ,
-      ‖(1 / (z - c)) ^ m • (z - c)⁻¹ • f z‖ ≤ (ρ⁻¹) ^ m * ρ⁻¹ := by
-    intro z hz
-    have hz' : ‖z - c‖ = ρ := by simpa only [mem_sphere, dist_eq_norm] using hz
-    rw [norm_smul, norm_smul, norm_pow, norm_div, norm_one, norm_inv, hz', one_div]
-    calc
-      (ρ⁻¹) ^ m * (ρ⁻¹ * ‖f z‖) ≤ (ρ⁻¹) ^ m * (ρ⁻¹ * 1) := by
-        gcongr
-        exact hb z hz
-      _ = (ρ⁻¹) ^ m * ρ⁻¹ := by ring
   calc
     _ ≤ ρ * ((ρ⁻¹) ^ m * ρ⁻¹) :=
-      circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hρ.le hbound
+      circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hρ.le (show ∀ z ∈ sphere c ρ,
+      ‖(1 / (z - c)) ^ m • (z - c)⁻¹ • f z‖ ≤ (ρ⁻¹) ^ m * ρ⁻¹ by
+          intro z hz
+          rw [norm_smul, norm_smul, norm_pow, norm_div, norm_one, norm_inv, (show ‖z - c‖ = ρ by simpa [mem_sphere, dist_eq_norm] using hz), one_div]
+          calc
+            (ρ⁻¹) ^ m * (ρ⁻¹ * ‖f z‖) ≤ (ρ⁻¹) ^ m * (ρ⁻¹ * 1) := by
+              gcongr
+              exact hb z hz
+            _ = (ρ⁻¹) ^ m * ρ⁻¹ := by ring)
     _ = (ρ⁻¹) ^ m := by
       calc
         ρ * ((ρ⁻¹) ^ m * ρ⁻¹) = (ρ⁻¹) ^ m * (ρ * ρ⁻¹) := by ring
@@ -90,37 +89,33 @@ theorem norm_cauchyCoefficient_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
 
 /-- Cauchy's estimate for every genuine complex derivative, derived from
 the circle-integral coefficients and the factorial derivative identity. -/
-theorem norm_iteratedDeriv_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
+theorem norm_iteratedDeriv_le {f : ℂ → ℂ} {c} {ρ}
     (hρ : 0 < ρ) (hf : DifferentiableOn ℂ f (closedBall c ρ))
-    (hb : ∀ z ∈ sphere c ρ, ‖f z‖ ≤ 1) (m : ℕ) :
+    (hb : ∀ z ∈ sphere c ρ, ‖f z‖ ≤ 1) m :
     ‖iteratedDeriv m f c‖ ≤ (m.factorial : ℝ) * (ρ⁻¹) ^ m := by
   let r : ℝ≥0 := ⟨ρ, hρ.le⟩
-  have hp := (show DifferentiableOn ℂ f (closedBall c (r : ℝ)) from hf).hasFPowerSeriesOnBall
-    (show 0 < r from hρ)
-  have heq : iteratedDeriv m f c =
-      m.factorial • cauchyPowerSeries f c ρ m (fun _ => 1) := by
-    rw [iteratedDeriv_eq_iteratedFDeriv]
-    exact (hp.factorial_smul (1 : ℂ) m).symm
-  rw [heq, nsmul_eq_mul, norm_mul, Complex.norm_natCast]
+  rw [(show iteratedDeriv m f c =
+      m.factorial • cauchyPowerSeries f c ρ m (fun _ => 1) by
+      rw [iteratedDeriv_eq_iteratedFDeriv]
+      exact (((show DifferentiableOn ℂ f (closedBall c (r : ℝ)) from hf).hasFPowerSeriesOnBall
+          (show 0 < r from hρ)).factorial_smul (1 : ℂ) m).symm), nsmul_eq_mul, norm_mul, Complex.norm_natCast]
   exact mul_le_mul_of_nonneg_left (norm_cauchyCoefficient_le hρ hb m) (by positivity)
 
 /-- The real part of a genuine complex jet, evaluated on the real axis. -/
 def realJet (f : ℂ → ℂ) (m : ℕ) (x : ℝ) : ℝ :=
   (iteratedDeriv m f (x : ℂ)).re
 
-theorem hasDerivAt_realJet {f : ℂ → ℂ} {x : ℝ}
-    (hf : AnalyticAt ℂ f (x : ℂ)) (m : ℕ) :
+theorem hasDerivAt_realJet {f} {x : ℝ}
+    (hf : AnalyticAt ℂ f (x : ℂ)) m :
     HasDerivAt (realJet f m) (realJet f (m + 1) x) x := by
-  have hm : AnalyticAt ℂ (iteratedDeriv m f) (x : ℂ) := by
-    simpa only [iteratedDeriv_eq_iterate] using hf.iterated_deriv m
   unfold realJet
-  simpa only [iteratedDeriv_succ] using hm.differentiableAt.hasDerivAt.real_of_complex
+  simpa [iteratedDeriv_succ] using (show AnalyticAt ℂ (iteratedDeriv m f) (x : ℂ) by simpa [iteratedDeriv_eq_iterate] using hf.iterated_deriv m).differentiableAt.hasDerivAt.real_of_complex
 
-theorem UnitHolomorphic.abs_realJet_le {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
-    (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
+theorem UnitHolomorphic.abs_realJet_le {I} {ρ} {f}
+    (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) m
+    {x} (hx : x ∈ I.interval) :
     |realJet f m x| ≤ (m.factorial : ℝ) * (ρ⁻¹) ^ m := by
-  apply (Complex.abs_re_le_norm _).trans
+  apply (abs_re_le_norm _).trans
   apply norm_iteratedDeriv_le hρ
   · exact hf.analytic.differentiableOn.mono (closedBall_subset_closedTube I ρ hx)
   · intro z hz
@@ -130,92 +125,80 @@ theorem UnitHolomorphic.abs_realJet_le {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
 /-- The loss in passing from a complex radius to the coefficient radius. -/
 def radiusLoss (q : ℝ) : ℝ := ∑' m : ℕ, ((m : ℝ) + 1) ^ 2 * q ^ m
 
-theorem summable_radiusLoss {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) :
+theorem summable_radiusLoss {q} (hq : 0 ≤ q) (hq1 : q < 1) :
     Summable (fun m : ℕ => ((m : ℝ) + 1) ^ 2 * q ^ m) := by
-  have hn : ‖q‖ < 1 := by simpa only [Real.norm_eq_abs, abs_of_nonneg hq] using hq1
-  have h2 := summable_pow_mul_geometric_of_norm_lt_one 2 hn
-  have h1 := summable_pow_mul_geometric_of_norm_lt_one 1 hn
-  have h0 := summable_geometric_of_norm_lt_one hn
-  convert! (h2.add (h1.mul_left 2)).add h0 using 1
+  have hn : ‖q‖ < 1 := by simpa [norm_eq_abs, abs_of_nonneg hq] using hq1
+  convert! ((summable_pow_mul_geometric_of_norm_lt_one 2 hn).add ((summable_pow_mul_geometric_of_norm_lt_one 1 hn).mul_left 2)).add (summable_geometric_of_norm_lt_one hn) using 1
   ext m
   ring
 
-theorem radiusLoss_nonneg {q : ℝ} (hq : 0 ≤ q) : 0 ≤ radiusLoss q :=
+theorem radiusLoss_nonneg {q} (hq : 0 ≤ q) : 0 ≤ radiusLoss q :=
   tsum_nonneg (fun _ => mul_nonneg (sq_nonneg _) (pow_nonneg hq _))
 
-theorem term_le_radiusLoss {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (m : ℕ) :
-    ((m : ℝ) + 1) ^ 2 * q ^ m ≤ radiusLoss q :=
-  (summable_radiusLoss hq hq1).le_tsum m
-    (fun _ _ => mul_nonneg (sq_nonneg _) (pow_nonneg hq _))
-
 /-- The Cauchy bound fits the exact degree-zero manuscript weight. -/
-theorem cauchy_bound_le_weight {ε ρ : ℝ} (hε : 0 < ε) (hερ : ε < ρ) (m : ℕ) :
+theorem cauchy_bound_le_weight {ε ρ} (hε : 0 < ε) (hερ : ε < ρ) m :
     (m.factorial : ℝ) * (ρ⁻¹) ^ m ≤
       radiusLoss (ε / ρ) * AxisWeightEstimates.weight ε 0 m := by
   have hρ : 0 < ρ := hε.trans hερ
   have hq : 0 ≤ ε / ρ := (div_pos hε hρ).le
-  have hq1 : ε / ρ < 1 := (div_lt_one hρ).mpr hερ
-  have hpow : (ε / ρ) ^ m * (ε⁻¹) ^ m = (ρ⁻¹) ^ m := by
-    rw [← mul_pow]
-    congr 1
-    field_simp
-  have hsq : ((m : ℝ) + 1) ^ 2 ≠ 0 := ne_of_gt (by positivity)
-  have heq : ((m : ℝ) + 1) ^ 2 * (ε / ρ) ^ m *
-      AxisWeightEstimates.weight ε 0 m = (m.factorial : ℝ) * (ρ⁻¹) ^ m := by
-    simp only [AxisWeightEstimates.weight, pow_zero, Nat.choose_self,
-      Nat.cast_zero, Nat.cast_one, zero_add, one_pow, one_mul, mul_one]
-    calc
-      ((m : ℝ) + 1) ^ 2 * (ε / ρ) ^ m *
-          ((ε⁻¹) ^ m * (m.factorial : ℝ) / ((m : ℝ) + 1) ^ 2) =
-          ((ε / ρ) ^ m * (ε⁻¹) ^ m) * (m.factorial : ℝ) := by
-            field_simp
-      _ = (m.factorial : ℝ) * (ρ⁻¹) ^ m := by rw [hpow, mul_comm]
-  rw [← heq]
-  exact mul_le_mul_of_nonneg_right (term_le_radiusLoss hq hq1 m)
+  have hq1 : ε / ρ < 1 := (div_lt_one hρ).2 hερ
+  rw [← (show ((m : ℝ) + 1) ^ 2 * (ε / ρ) ^ m *
+      AxisWeightEstimates.weight ε 0 m = (m.factorial : ℝ) * (ρ⁻¹) ^ m by
+      simp only [AxisWeightEstimates.weight, pow_zero, Nat.choose_self,
+        Nat.cast_zero, Nat.cast_one, zero_add, one_pow, one_mul, mul_one]
+      calc
+        ((m : ℝ) + 1) ^ 2 * (ε / ρ) ^ m *
+            ((ε⁻¹) ^ m * (m.factorial : ℝ) / ((m : ℝ) + 1) ^ 2) =
+            ((ε / ρ) ^ m * (ε⁻¹) ^ m) * (m.factorial : ℝ) := by
+              field_simp
+        _ = (m.factorial : ℝ) * (ρ⁻¹) ^ m := by rw [(show (ε / ρ) ^ m * (ε⁻¹) ^ m = (ρ⁻¹) ^ m by
+            rw [← mul_pow]
+            congr 1
+            field_simp), mul_comm])]
+  exact mul_le_mul_of_nonneg_right ((fun {q : ℝ} hq hq1 (m : ℕ) ↦ (((summable_radiusLoss hq hq1).le_tsum m
+      (fun _ _ => mul_nonneg (sq_nonneg _) (pow_nonneg hq _))) : ((m : ℝ) + 1) ^ 2 * q ^ m ≤ radiusLoss q)) hq hq1 m)
     (AxisWeightEstimates.weight_pos hε 0 m).le
 
 /-- A coefficient family concentrated at radial degree zero. -/
 def degreeZeroJet (f : ℂ → ℂ) (n m : ℕ) (x : ℝ) : ℝ :=
   if n = 0 then realJet f m x else 0
 
-theorem UnitHolomorphic.degreeZeroJet_continuous {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
-    (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (n m : ℕ) :
+theorem UnitHolomorphic.degreeZeroJet_continuous {I} {ρ} {f}
+    (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) n m :
     ContinuousOn (degreeZeroJet f n m) I.interval := by
-  change ContinuousOn (fun x => if n = 0 then realJet f m x else 0) I.interval
+  change ContinuousOn (if n = 0 then realJet f m · else 0) I.interval
   by_cases hn : n = 0
   · subst n
-    simp only [↓reduceIte]
+    simp [↓reduceIte]
     intro x hx
     exact (hasDerivAt_realJet
       (hf.analytic x (real_mem_closedTube I hρ.le hx)) m).continuousAt.continuousWithinAt
-  · simpa only [degreeZeroJet, ite_eq_right hn] using
-      (continuousOn_const : ContinuousOn (fun _ : ℝ => (0 : ℝ)) I.interval)
+  · simp [degreeZeroJet, ite_eq_right hn, ite_eq_right, continuousOn_const]
 
 theorem UnitHolomorphic.degreeZeroJet_hasDerivWithinAt
-    {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
-    (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (n m : ℕ)
-    {x : ℝ} (hx : x ∈ I.interval) :
+    {I} {ρ} {f}
+    (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) n m
+    {x} (hx : x ∈ I.interval) :
     HasDerivWithinAt (degreeZeroJet f n m) (degreeZeroJet f n (m + 1) x) I.interval x := by
-  change HasDerivWithinAt (fun y => if n = 0 then realJet f m y else 0)
+  change HasDerivWithinAt (if n = 0 then realJet f m · else 0)
     (if n = 0 then realJet f (m + 1) x else 0) I.interval x
   by_cases hn : n = 0
   · subst n
-    simp only [↓reduceIte]
+    simp [↓reduceIte]
     exact (hasDerivAt_realJet
       (hf.analytic x (real_mem_closedTube I hρ.le hx)) m).hasDerivWithinAt
-  · simpa only [ite_eq_right hn] using
-      (hasDerivWithinAt_const x I.interval (0 : ℝ))
+  · simp [ite_eq_right hn, ite_eq_right, hasDerivWithinAt_const]
 
-theorem UnitHolomorphic.degreeZeroJet_bound {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
+theorem UnitHolomorphic.degreeZeroJet_bound {I} {ε ρ} {f}
     (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ)
-    (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+    n m {x} (hx : x ∈ I.interval) :
     |degreeZeroJet f n m x| ≤
       radiusLoss (ε / ρ) * AxisWeightEstimates.weight ε n m := by
   by_cases hn : n = 0
   · subst n
-    simpa only [degreeZeroJet, ↓reduceIte] using
+    simpa [degreeZeroJet, ↓reduceIte] using
       (hf.abs_realJet_le (hε.trans hερ) m hx).trans (cauchy_bound_le_weight hε hερ m)
-  · simp only [degreeZeroJet, ite_eq_right hn, abs_zero]
+  · simp [degreeZeroJet, ite_eq_right hn, abs_zero]
     exact mul_nonneg (radiusLoss_nonneg (div_nonneg hε.le (hε.trans hερ).le))
       (AxisWeightEstimates.weight_pos hε n m).le
 
@@ -229,111 +212,91 @@ def UnitHolomorphic.toAxisSpace {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
     (radiusLoss (ε / ρ)) (radiusLoss_nonneg (div_nonneg hε.le (hε.trans hερ).le))
     (fun n m _ hx => hf.degreeZeroJet_bound hε hερ n m hx)
 
-theorem UnitHolomorphic.norm_toAxisSpace_le {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
-    (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ) :
+theorem UnitHolomorphic.norm_toAxisSpace_le {I} {ε ρ} {f}
+    (hf : UnitHolomorphic I ρ f) hε (hερ : ε < ρ) :
     ‖hf.toAxisSpace hε hερ‖ ≤ radiusLoss (ε / ρ) := by
-  unfold UnitHolomorphic.toAxisSpace
+  unfold toAxisSpace
   exact norm_ofJetFamily_le _ _ _ _ _ _ _ _ _
 
-theorem UnitHolomorphic.coefficient_toAxisSpace {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
-    (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ)
-    (n : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
+theorem UnitHolomorphic.coefficient_toAxisSpace {I} {ε ρ} {f}
+    (hf : UnitHolomorphic I ρ f) hε hερ
+    n {x} (hx : x ∈ I.interval) :
     coefficient I (AxisWeightEstimates.weight ε) (hf.toAxisSpace hε hερ) n x =
       if n = 0 then (f (x : ℂ)).re else 0 := by
-  unfold UnitHolomorphic.toAxisSpace
+  unfold toAxisSpace
   rw [coefficient_ofJetFamily _ _ _ _ _ _ _ _ _ n hx]
-  simp only [degreeZeroJet, realJet, iteratedDeriv_zero]
+  simp [degreeZeroJet, realJet, iteratedDeriv_zero]
 
 /-- The normalized axis exponential, defined on the whole complex plane
 but bounded using the common complex neighborhood. -/
 def normalizedExp (F : ℂ → ℂ) (Λ C : ℝ) (z : ℂ) : ℂ :=
-  Complex.exp ((Λ : ℂ) * F z) / (C : ℂ)
-
-/-- One lower bound on `C` supplies all derivative bounds simultaneously.
-The upper bound on `Re F` is imposed on the complex tube, not just its real axis. -/
-theorem normalizedExp_unitHolomorphic {I : Window} {ρ Λ C M : ℝ} {F : ℂ → ℂ}
-    (hF : AnalyticOnNhd ℂ F (closedTube I ρ))
-    (hM : ∀ z ∈ closedTube I ρ, (F z).re ≤ M)
-    (hΛ : 0 ≤ Λ) (hC : Real.exp (Λ * M) ≤ C) :
-    UnitHolomorphic I ρ (normalizedExp F Λ C) := by
-  have hCpos : 0 < C := (Real.exp_pos _).trans_le hC
-  have hCne : (C : ℂ) ≠ 0 := by exact_mod_cast hCpos.ne'
-  constructor
-  · intro z hz
-    unfold normalizedExp
-    exact ((analyticAt_const.mul (hF z hz)).cexp).div analyticAt_const hCne
-  · intro z hz
-    simp only [normalizedExp, norm_div, Complex.norm_exp, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos hCpos, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero]
-    apply (div_le_one hCpos).mpr
-    exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (hM z hz) hΛ)).trans hC
+  exp ((Λ : ℂ) * F z) / (C : ℂ)
 
 /-- Supremum over a fixed compact complex set, used for the literal
 normalization threshold `exp(Λ sup Re F)`. -/
 def realPartSup (F : ℂ → ℂ) (K : Set ℂ) : ℝ :=
   sSup ((fun z => (F z).re) '' K)
 
-theorem re_le_realPartSup {F : ℂ → ℂ} {K : Set ℂ}
-    (hK : IsCompact K) (hF : ContinuousOn F K) {z : ℂ} (hz : z ∈ K) :
+theorem re_le_realPartSup {F} {K}
+    (hK : IsCompact K) (hF : ContinuousOn F K) {z} (hz : z ∈ K) :
     (F z).re ≤ realPartSup F K :=
-  le_csSup (hK.bddAbove_image (Complex.continuous_re.comp_continuousOn hF))
+  le_csSup (hK.bddAbove_image (continuous_re.comp_continuousOn hF))
     (mem_image_of_mem (fun z => (F z).re) hz)
-
-theorem normalizedExp_re_of_real {F : ℂ → ℂ} {Λ C x : ℝ}
-    (hreal : (F (x : ℂ)).im = 0) :
-    (normalizedExp F Λ C (x : ℂ)).re = Real.exp (Λ * (F (x : ℂ)).re) / C := by
-  have heq : F (x : ℂ) = ((F (x : ℂ)).re : ℂ) := by
-    apply Complex.ext <;> simp [hreal]
-  rw [normalizedExp, heq, ← Complex.ofReal_mul, ← Complex.ofReal_exp,
-    ← Complex.ofReal_div, Complex.ofReal_re]
-  simp only [Complex.ofReal_re]
-
-/-- Uniform degree-zero data for every admissible pair `(Λ,C)`.
-The element is constructed from compatible actual derivatives, and its
-norm bound depends only on the two radii. -/
-theorem uniform_normalizedExp_axisData
-    {I : Window} {ε ρ M : ℝ} {F : ℂ → ℂ}
-    (hε : 0 < ε) (hερ : ε < ρ)
-    (hF : AnalyticOnNhd ℂ F (closedTube I ρ))
-    (hM : ∀ z ∈ closedTube I ρ, (F z).re ≤ M)
-    (hreal : ∀ x ∈ I.interval, (F (x : ℂ)).im = 0) :
-    ∀ Λ : ℝ, 0 ≤ Λ → ∀ C : ℝ, Real.exp (Λ * M) ≤ C →
-      ∃ a : AxisSpace I ε,
-        ‖a‖ ≤ radiusLoss (ε / ρ) ∧
-        (∀ x ∈ I.interval, coefficient I (AxisWeightEstimates.weight ε) a 0 x =
-          Real.exp (Λ * (F (x : ℂ)).re) / C) ∧
-        (∀ n : ℕ, n ≠ 0 → ∀ x ∈ I.interval,
-          coefficient I (AxisWeightEstimates.weight ε) a n x = 0) := by
-  intro Λ hΛ C hC
-  let hf := normalizedExp_unitHolomorphic hF hM hΛ hC
-  refine ⟨hf.toAxisSpace hε hερ, hf.norm_toAxisSpace_le hε hερ, ?_, ?_⟩
-  · intro x hx
-    rw [hf.coefficient_toAxisSpace hε hερ 0 hx, ite_eq_left rfl]
-    exact normalizedExp_re_of_real (hreal x hx)
-  · intro n hn x hx
-    rw [hf.coefficient_toAxisSpace hε hερ n hx, ite_eq_right hn]
 
 /-- The compact-neighborhood form uses exactly `C ≥ exp(Λ sup Re F)`.
 The order is: fix `I, ε, ρ, K, F`, then choose `Λ` and any sufficiently
 large `C`; the coefficient norm threshold remains the same. -/
 theorem uniform_normalizedExp_axisData_of_compact
-    {I : Window} {ε ρ : ℝ} {F : ℂ → ℂ} {K : Set ℂ}
+    {I : Window} {ε ρ} {F} {K}
     (hε : 0 < ε) (hερ : ε < ρ)
     (hK : IsCompact K) (hF : AnalyticOnNhd ℂ F K)
     (hcover : ∀ x ∈ I.interval, closedBall (x : ℂ) ρ ⊆ K)
     (hreal : ∀ x ∈ I.interval, (F (x : ℂ)).im = 0) :
-    ∀ Λ : ℝ, 0 ≤ Λ → ∀ C : ℝ, Real.exp (Λ * realPartSup F K) ≤ C →
+    ∀ Λ, 0 ≤ Λ → ∀ C, Real.exp (Λ * realPartSup F K) ≤ C →
       ∃ a : AxisSpace I ε,
         ‖a‖ ≤ radiusLoss (ε / ρ) ∧
         (∀ x ∈ I.interval, coefficient I (AxisWeightEstimates.weight ε) a 0 x =
           Real.exp (Λ * (F (x : ℂ)).re) / C) ∧
-        (∀ n : ℕ, n ≠ 0 → ∀ x ∈ I.interval,
+        (∀ n, n ≠ 0 → ∀ x ∈ I.interval,
           coefficient I (AxisWeightEstimates.weight ε) a n x = 0) := by
-  have hsub : closedTube I ρ ⊆ K := by
+  have hB : closedTube I ρ ⊆ K := by
     rintro z ⟨x, hx, hz⟩
     exact hcover x hx hz
-  exact uniform_normalizedExp_axisData hε hερ (hF.mono hsub)
-    (fun z hz => re_le_realPartSup hK hF.continuousOn (hsub hz)) hreal
+  exact (fun {I : Window} {ε ρ M : ℝ} {F : ℂ → ℂ}
+      (hε : 0 < ε) (hερ : ε < ρ)
+      (hF : AnalyticOnNhd ℂ F (closedTube I ρ))
+      (hM : ∀ z ∈ closedTube I ρ, (F z).re ≤ M)
+      (hreal : ∀ x ∈ I.interval, (F (x : ℂ)).im = 0) ↦ show ∀ Λ, 0 ≤ Λ → ∀ C, Real.exp (Λ * M) ≤ C →
+        ∃ a,
+          ‖a‖ ≤ radiusLoss (ε / ρ) ∧
+          (∀ x ∈ I.interval, coefficient I (AxisWeightEstimates.weight ε) a 0 x =
+            Real.exp (Λ * (F (x : ℂ)).re) / C) ∧
+          (∀ n, n ≠ 0 → ∀ x ∈ I.interval,
+            coefficient I (AxisWeightEstimates.weight ε) a n x = 0) by
+      intro Λ hΛ C hC
+      let hf := (fun {I : Window} {ρ Λ C M : ℝ} {F : ℂ → ℂ}
+          (hF : AnalyticOnNhd ℂ F (closedTube I ρ))
+          (hM : ∀ z ∈ closedTube I ρ, (F z).re ≤ M)
+          (hΛ : 0 ≤ Λ) (hC : Real.exp (Λ * M) ≤ C) ↦ show UnitHolomorphic I ρ (normalizedExp F Λ C) by
+          have hA : 0 < C := (exp_pos _).trans_le hC
+          constructor <;> intro z hz
+          · unfold normalizedExp
+            exact ((analyticAt_const.mul (hF z hz)).cexp).div analyticAt_const (show (C : ℂ) ≠ 0 by exact_mod_cast hA.ne')
+          · simp [normalizedExp, norm_div, norm_exp, norm_real,
+                  norm_eq_abs, abs_of_pos hA, mul_re, ofReal_re,
+                  ofReal_im, zero_mul, sub_zero]
+            apply (div_le_one hA).2
+            exact (exp_le_exp.2 (mul_le_mul_of_nonneg_left (hM z hz) hΛ)).trans hC) hF hM hΛ hC
+      refine ⟨hf.toAxisSpace hε hερ, hf.norm_toAxisSpace_le hε hερ, ?_, ?_⟩
+      · intro x hx
+        rw [hf.coefficient_toAxisSpace hε hερ 0 hx, ite_eq_left rfl]
+        exact (fun {F : ℂ → ℂ} {Λ C x : ℝ}
+          (hreal : (F (x : ℂ)).im = 0) ↦ show (normalizedExp F Λ C (x : ℂ)).re = Real.exp (Λ * (F (x : ℂ)).re) / C by
+            rw [normalizedExp, (show F (x : ℂ) = ((F (x : ℂ)).re : ℂ) by apply Complex.ext <;> simp [hreal]), ← ofReal_mul, ← ofReal_exp,
+              ← ofReal_div, ofReal_re]
+            simp [ofReal_re]) (hreal x hx)
+      · intro n hn x hx
+        rw [hf.coefficient_toAxisSpace hε hερ n hx, ite_eq_right hn]) hε hερ (hF.mono hB)
+    (fun z hz => re_le_realPartSup hK hF.continuousOn (hB hz)) hreal
 
 end NavierStokes.AnalyticCoefficientBounds

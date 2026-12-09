@@ -32,19 +32,19 @@ variable {P U E ι : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [Fintype ι]
 
 /-- The actual acceleration forcing retains the forcing/velocity grade and radius. -/
-theorem forcing_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (T : ℝ) (hT : 0 ≤ T) (Q Q₁ : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
-    (f : P → TimeLp T E) (v : P → TimeLp T U)
+theorem forcing_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    T hT (Q Q₁ : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
+    f v
     (hQ : ContDiff ℝ ∞ Q) (hQ₁ : ContDiff ℝ ∞ Q₁)
     (hf : ContDiff ℝ ∞ f) (hv : ContDiff ℝ ∞ v)
-    (Rc R C₀ C₁ Cf Cv : ℝ) (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
+    Rc R C₀ C₁ Cf Cv (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
     (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hCf : 0 ≤ Cf) (hCv : 0 ≤ Cv)
     (hbQ : ∀ n x, ‖iteratedFDeriv ℝ n Q x‖ ≤ C₀*majorant Rc 0 n)
     (hbQ₁ : ∀ n x, ‖iteratedFDeriv ℝ n Q₁ x‖ ≤ C₁*majorant Rc 0 n)
-    (d : ℕ)
+    d
     (hbf : ∀ n x, block directions q f n x ≤ Cf*majorant R d n)
     (hbv : ∀ n x, block directions q v n x ≤ Cv*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     block directions q (forcing T hT Q Q₁ f v) n x ≤
       accelerationBlockAmplitude ι q Rc C₀ C₁ Cf Cv*majorant R d n :=
   block_acceleration_forcing_of_tensor directions hd q
@@ -59,22 +59,22 @@ theorem forcing_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i
 
 /-- The genuine Gram solution adds one shift, with no change of radius or
 fixed Sobolev order and no assumption about solution derivatives. -/
-theorem solution_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
-    (T : ℝ) (hT : 0 ≤ T) (Q Q₁ : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
-    (c : ℝ) (hc : 0 < c) (hLower : ∀ x t w, c*‖w‖^2 ≤ ‖Q x t w‖^2)
-    (f : P → TimeLp T E) (v : P → TimeLp T U)
+theorem solution_block_bound (directions : ι → P) (hd : ∀ i, ‖directions i‖ ≤ 1) q
+    T hT (Q Q₁ : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
+    c hc (hLower : ∀ x t w, c*‖w‖^2 ≤ ‖Q x t w‖^2)
+    f v
     (hQ : ContDiff ℝ ∞ Q) (hQ₁ : ContDiff ℝ ∞ Q₁)
     (hf : ContDiff ℝ ∞ f) (hv : ContDiff ℝ ∞ v)
-    (Rc R C₀ C₁ Cf Cv : ℝ) (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
+    Rc R C₀ C₁ Cf Cv (hRc : 0 ≤ Rc) (hRcR : sobolevCoefficientRadius ι Rc ≤ R)
     (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hCf : 0 ≤ Cf) (hCv : 0 ≤ Cv)
     (hR : 2*gramBlockCost ι q c Rc C₀ (accelerationBlockAmplitude ι q Rc C₀ C₁ Cf Cv)*
       (sobolevCoefficientRadius ι Rc+1) ≤ R)
     (hbQ : ∀ n x, ‖iteratedFDeriv ℝ n Q x‖ ≤ C₀*majorant Rc 0 n)
     (hbQ₁ : ∀ n x, ‖iteratedFDeriv ℝ n Q₁ x‖ ≤ C₁*majorant Rc 0 n)
-    (d : ℕ)
+    d
     (hbf : ∀ n x, block directions q f n x ≤ Cf*majorant R d n)
     (hbv : ∀ n x, block directions q v n x ≤ Cv*majorant R d n)
-    (n : ℕ) (x : P) :
+    n x :
     block directions q (fun y => gramSolver T hT (Q y) c hc (hLower y)
       (forcing T hT Q Q₁ f v y)) n x ≤ majorant R (d+1) n :=
   gramSolution_block_gevrey directions hd q T hT Q c hc hLower hQ Rc C₀ hRc hC₀ hbQ

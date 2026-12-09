@@ -71,13 +71,13 @@ def exactPacketOfResidual (B : Budget P hT A) (R : ApproximationResidual P hT A)
   energy := B.correctedFieldTower_error_energy P
   equation := B.correctedFieldTower_hasDerivAt P R
 
-theorem exactPacketOfResidual_velocity_odd (B : Budget P hT A)
-    (R : ApproximationResidual P hT A) (E : ParityData P A) (t : Icc (0 : ℝ) T) :
+theorem exactPacketOfResidual_velocity_odd B
+    (R : ApproximationResidual P hT A) (E : ParityData P A) t :
     -reflection P ((exactPacketOfResidual P B R).velocity.field t) =
       (exactPacketOfResidual P B R).velocity.field t := by
   change -reflection P (A.approximation.field t+B.commonPath P t) =
     A.approximation.field t+B.commonPath P t
-  rw [map_add,neg_add,E.approximation,B.commonPath_odd P E]
+  simp only [map_add, neg_add, E.approximation, B.commonPath_odd P E]
 
 end EulerAllOrderDriftCorrection
 

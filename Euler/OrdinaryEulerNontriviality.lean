@@ -25,11 +25,7 @@ namespace EulerOrdinarySobolev
 open Set MeasureTheory EulerSmoothLimit EulerLpTranslation
   EulerLpTranslation.SmoothL2Field EulerMeanSolenoidal
 
-theorem zeroField_toLp : (zeroField : SmoothL2Field Space).toLp=0 := by
-  apply Lp.ext
-  filter_upwards [(zeroField : SmoothL2Field Space).toLp_ae,
-    Lp.coeFn_zero Space 2 (volume : Measure Space)] with x hx hz
-  exact hx.trans hz.symm
+theorem zeroField_toLp : (zeroField : SmoothL2Field Space).toLp=0 := by aesop
 
 /-- The identically zero unforced incompressible Euler solution on any
 nonnegative closed time interval, with identically zero pressure force. -/
@@ -45,9 +41,9 @@ def zeroEvolution (T : ℝ) (hT : 0 ≤ T) : Evolution T hT where
     rw [zeroField_toLp]
     exact gradientSpace.zero_mem
   time_law t _ht x := by
-    change HasDerivAt (fun _r : ℝ => (0 : Space))
-      (-fderiv ℝ (fun _y : Space => (0 : Space)) x 0-0) t
-    simpa only [fderiv_const_apply,zero_apply,neg_zero,sub_zero] using
+    change HasDerivAt (fun _r => (0 : Space))
+      (-fderiv ℝ (fun _y => (0 : Space)) x 0-0) t
+    simpa [fderiv_const_apply,zero_apply,neg_zero,sub_zero] using
       hasDerivAt_const t (0 : Space)
 
 namespace FiniteLifespan

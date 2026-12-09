@@ -86,28 +86,26 @@ namespace EulerParentStageHorizon
 open Real EulerPacketMovingFrame EulerPacketSourceScaleChoice
   EulerPacketSourceScaleSequence EulerPacketNestedHorizons
 
-theorem scaled_rate {a h : ℝ} (ha : 0 ≤ a) : a/sqrt (a/h)=sqrt (a*h) := by
+theorem scaled_rate {a h} (ha : 0 ≤ a) : a/sqrt (a/h)=sqrt (a*h) := by
   rw [sqrt_div ha,div_div_eq_mul_div,sqrt_mul ha]
   calc
     a*sqrt h/sqrt a = (a/sqrt a)*sqrt h := by ring
     _ = sqrt a*sqrt h := by rw [div_sqrt]
 
-theorem physical_rate {a h : ℝ} (ha : 0 ≤ a) : sqrt (a/h)/a=1/sqrt (a*h) := by
+theorem physical_rate {a h} (ha : 0 ≤ a) : sqrt (a/h)/a=1/sqrt (a*h) := by
   rw [one_div,← scaled_rate ha,inv_div]
 
-theorem physical_target_identity {a h β : ℝ} (ha : 0 ≤ a) (hβ : 0 ≤ β) (τ x : ℝ) :
+theorem physical_target_identity {a h β} (ha : 0 ≤ a) (hβ : 0 ≤ β) τ x :
     physicalTime τ a (sqrt (a/h)) (x/sqrt β)=τ+x/sqrt (β*a*h) := by
-  have hd : sqrt β*sqrt (a*h)=sqrt (β*a*h) := by
-    rw [← sqrt_mul hβ]
-    congr 1
-    ring
   unfold physicalTime
   rw [physical_rate ha]
-  have he : (1/sqrt (a*h))*(x/sqrt β)=x/(sqrt β*sqrt (a*h)) := by ring
-  rw [he,hd]
+  rw [(show (1/sqrt (a*h))*(x/sqrt β)=x/(sqrt β*sqrt (a*h)) by ring),(show sqrt β*sqrt (a*h)=sqrt (β*a*h) by
+      rw [← sqrt_mul hβ]
+      congr 1
+      ring)]
 
-theorem scaled_horizon_identity {a h β : ℝ} (ha : 0 < a) (hh : 0 < h) (hβ : 0 < β)
-    (τ x W : ℝ) :
+theorem scaled_horizon_identity {a h β} (ha : 0 < a) (hh : 0 < h) (hβ : 0 < β)
+    τ x W :
     a*(τ+x/sqrt (β*a*h)+2*W-τ)/sqrt (a/h)=x/sqrt β+2*sqrt (a*h)*W := by
   have hd : sqrt (β*a*h)=sqrt β*sqrt (a*h) := by
     rw [← sqrt_mul hβ.le]
@@ -117,7 +115,7 @@ theorem scaled_horizon_identity {a h β : ℝ} (ha : 0 < a) (hh : 0 < h) (hβ : 
     _ = (a/sqrt (a/h))*(x/(sqrt β*sqrt (a*h))+2*W) := by rw [hd]; ring
     _ = sqrt (a*h)*(x/(sqrt β*sqrt (a*h))+2*W) := by rw [scaled_rate ha.le]
     _ = _ := by
-      field_simp [(sqrt_pos.mpr hβ).ne',(sqrt_pos.mpr (mul_pos ha hh)).ne']
+      field_simp [(sqrt_pos.2 hβ).ne',(sqrt_pos.2 (mul_pos ha hh)).ne']
 
 end EulerParentStageHorizon
 
@@ -132,22 +130,22 @@ variable {A : Parent} {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U
   {support : Set Space} {hSupport : IsCompact support} {τ : ℝ}
   (P : ParentFrame (A.transverseData m hm R support hSupport) τ)
 
-theorem target_on_scales (J : ℕ) (X : ℝ) (a β : ℕ → ℝ) (n : ℕ)
+theorem target_on_scales J X a β n
     (ha : 0 ≤ a n) (hβ : 0 ≤ β n) (haMatch : P.a=a n)
     (hShear : P.shear=previousShear J X n) (hSigma : P.sigma=Real.sqrt (β n)) :
     physicalTime τ P.a P.epsilon (scaleSequence J X (n+1)/P.sigma)=
       τ+stepLength J X a β n := by
-  simp only [ParentFrame.epsilon,haMatch,hShear,hSigma]
+  simp [epsilon,haMatch,hShear,hSigma]
   exact physical_target_identity ha hβ τ _
 
-theorem restricted_horizon_on_scales (J : ℕ) (X : ℝ) (hX : 0 < X) (a β : ℕ → ℝ) (n : ℕ)
+theorem restricted_horizon_on_scales J X (hX : 0 < X) a β n
     (ha : 0 < a n) (hβ : 0 < β n) (haMatch : P.a=a n)
     (hShear : P.shear=previousShear J X n)
-    (S : ℝ) (hS : 0 < S) (hST : S ≤ A.T) (hτ : 0 ≤ τ)
+    S hS hST hτ
     (hSMatch : S=τ+stepLength J X a β n+2*timeWidth J X (n+1)) :
     (P.restrictTime S hS hST hτ).horizon=
       EulerPacketSourceScaleGuards.horizon J X (a n) (β n) n := by
-  rw [P.restrictTime_horizon,ParentFrame.epsilon,haMatch,hShear,hSMatch]
+  rw [P.restrictTime_horizon,epsilon,haMatch,hShear,hSMatch]
   exact scaled_horizon_identity ha (previousShear_pos J hX n) hβ τ
     (scaleSequence J X (n+1)) (timeWidth J X (n+1))
 

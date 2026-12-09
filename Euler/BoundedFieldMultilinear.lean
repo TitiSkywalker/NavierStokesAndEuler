@@ -12,6 +12,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+open BoundedContinuousFunction
 
 @[expose] public section
 
@@ -37,7 +38,7 @@ local instance instNormedSpaceRealBoundedContinuousFunction_euler_1_BoundedField
 
 def multilinearValue (L : ContinuousMultilinearMap ℝ V W)
     (f : ∀ i, α →ᵇ V i) : α →ᵇ W :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => L (fun i => f i x))
+  ofNormedAddCommGroup (fun x => L (f · x))
     (L.cont.comp (continuous_pi (fun i => (f i).continuous)))
     (‖L‖ * ∏ i, ‖f i‖) (fun x => (L.le_opNorm _).trans
       (mul_le_mul_of_nonneg_left
@@ -45,27 +46,27 @@ def multilinearValue (L : ContinuousMultilinearMap ℝ V W)
           (fun i _ => (f i).norm_coe_le_norm x)) (norm_nonneg L)))
 
 @[simp] theorem multilinearValue_apply (L : ContinuousMultilinearMap ℝ V W)
-    (f : ∀ i, α →ᵇ V i) (x : α) :
-    multilinearValue L f x = L (fun i => f i x) := rfl
+    (f : ∀ i, α →ᵇ V i) x :
+    multilinearValue L f x = L (f · x) := rfl
 
 theorem multilinearValue_norm (L : ContinuousMultilinearMap ℝ V W)
     (f : ∀ i, α →ᵇ V i) :
     ‖multilinearValue L f‖ ≤ ‖L‖ * ∏ i, ‖f i‖ :=
-  BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _
+  norm_ofNormedAddCommGroup_le _
     (mul_nonneg (norm_nonneg _) (Finset.prod_nonneg (fun _ _ => norm_nonneg _))) _
 
 def multilinearAlgebra (L : ContinuousMultilinearMap ℝ V W) :
-    MultilinearMap ℝ (fun i => α →ᵇ V i) (α →ᵇ W) := by
+    MultilinearMap ℝ (α →ᵇ V ·) (α →ᵇ W) := by
   classical
   refine MultilinearMap.mk' (multilinearValue L) ?_ ?_
   · intro f i a b
-    apply BoundedContinuousFunction.ext
+    apply ext
     intro x
-    change L (fun j => Function.update f i (a+b) j x) =
-      L (fun j => Function.update f i a j x) + L (fun j => Function.update f i b j x)
+    change L (Function.update f i (a+b) · x) =
+      L (Function.update f i a · x) + L (Function.update f i b · x)
     have he (c : α →ᵇ V i) :
-        (fun j => Function.update f i c j x) =
-          Function.update (fun j => f j x) i (c x) := by
+        (Function.update f i c · x) =
+          Function.update (f · x) i (c x) := by
       funext j
       by_cases hj : j = i
       · subst j; simp
@@ -73,13 +74,13 @@ def multilinearAlgebra (L : ContinuousMultilinearMap ℝ V W) :
     simp only [he, BoundedContinuousFunction.add_apply]
     exact L.map_update_add _ _ _ _
   · intro f i r a
-    apply BoundedContinuousFunction.ext
+    apply ext
     intro x
-    change L (fun j => Function.update f i (r • a) j x) =
-      r • L (fun j => Function.update f i a j x)
+    change L (Function.update f i (r • a) · x) =
+      r • L (Function.update f i a · x)
     have he (c : α →ᵇ V i) :
-        (fun j => Function.update f i c j x) =
-          Function.update (fun j => f j x) i (c x) := by
+        (Function.update f i c · x) =
+          Function.update (f · x) i (c x) := by
       funext j
       by_cases hj : j = i
       · subst j; simp
@@ -88,11 +89,11 @@ def multilinearAlgebra (L : ContinuousMultilinearMap ℝ V W) :
     exact L.map_update_smul _ _ _ _
 
 def multilinearMap (L : ContinuousMultilinearMap ℝ V W) :
-    ContinuousMultilinearMap ℝ (fun i => α →ᵇ V i) (α →ᵇ W) :=
+    ContinuousMultilinearMap ℝ (α →ᵇ V ·) (α →ᵇ W) :=
   (multilinearAlgebra L).mkContinuous ‖L‖ (multilinearValue_norm L)
 
 @[simp] theorem multilinearMap_apply (L : ContinuousMultilinearMap ℝ V W)
-    (f : ∀ i, α →ᵇ V i) (x : α) :
-    multilinearMap L f x = L (fun i => f i x) := rfl
+    (f : ∀ i, α →ᵇ V i) x :
+    multilinearMap L f x = L (f · x) := rfl
 
 end EulerBoundedFieldCalculus

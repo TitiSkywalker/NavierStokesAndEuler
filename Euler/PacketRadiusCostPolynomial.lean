@@ -15,6 +15,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Polynomial
 
 @[expose] public section
 
@@ -31,41 +32,36 @@ def inversePolynomial (I B : Polynomial ℝ) : ℕ → Polynomial ℝ
   | 0 => I
   | n+1 => I+inversePolynomial I B n+2^n*B*(inversePolynomial I B n)^2
 
-theorem inversePolynomial_eval (I B : Polynomial ℝ) (n : ℕ) (x : ℝ) :
+theorem inversePolynomial_eval I B n x :
     (inversePolynomial I B n).eval x=sobolevInverseCost (I.eval x) (B.eval x) n := by
   induction n with
   | zero => rfl
-  | succ n ih => simp only [inversePolynomial,sobolevInverseCost,Polynomial.eval_add,
-      Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,ih]
+  | succ n ih => simp [inversePolynomial,sobolevInverseCost,eval_add,
+      eval_mul,eval_pow,eval_ofNat,ih]
 
 def inverseBlockPolynomial (q : ℕ) (I R C D : Polynomial ℝ) : Polynomial ℝ :=
   1+inversePolynomial I (coefficientPolynomial q R C) q*(coefficientPolynomial q R C+D)
 
-theorem inverseBlockPolynomial_eval (q : ℕ) (I R C D : Polynomial ℝ) (x : ℝ) :
+theorem inverseBlockPolynomial_eval q I R C D x :
     (inverseBlockPolynomial q I R C D).eval x=
-      inverseBlockCost (Fin 4) q (I.eval x) (R.eval x) (C.eval x) (D.eval x) := by
-  simp only [inverseBlockPolynomial,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_one,
-    inversePolynomial_eval,coefficientPolynomial_eval,inverseBlockCost]
+      inverseBlockCost (Fin 4) q (I.eval x) (R.eval x) (C.eval x) (D.eval x) := by simp [inverseBlockPolynomial, eval_add, eval_mul, eval_one, inversePolynomial_eval, coefficientPolynomial_eval, inverseBlockCost]
 
-theorem inverseBlockCost_mono_all {ι : Type*} [Fintype ι] (q : ℕ)
-    {I R C D I' R' C' D' : ℝ} (hI : 0 ≤ I) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D)
+theorem inverseBlockCost_mono_all {ι} [Fintype ι] q
+    {I R C D I' R' C' D'} (hI : 0 ≤ I) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hi : I ≤ I') (hr : R ≤ R') (hc : C ≤ C') (hd : D ≤ D') :
     inverseBlockCost ι q I R C D ≤ inverseBlockCost ι q I' R' C' D' := by
   have hB := sobolevCoefficientAmplitude_nonneg (ι := ι) q R C hR hC
   have hb := sobolevCoefficientAmplitude_mono_all (ι := ι) q hR hC hr hc
-  have hS := sobolevInverseCost_mono hI hB hi hb q
-  have hS' := sobolevInverseCost_nonneg I' (sobolevCoefficientAmplitude ι q R' C')
-    (hI.trans hi) (hB.trans hb) q
   unfold inverseBlockCost
-  exact add_le_add le_rfl (mul_le_mul hS (add_le_add hb hd) (add_nonneg hB hD) hS')
+  exact add_le_add le_rfl (mul_le_mul (sobolevInverseCost_mono hI hB hi hb q) (add_le_add hb hd) (add_nonneg hB hD) (sobolevInverseCost_nonneg I' (sobolevCoefficientAmplitude ι q R' C')
+      (hI.trans hi) (hB.trans hb) q))
 
-theorem inverseBlockCost_one_le {ι : Type*} [Fintype ι] (q : ℕ)
-    {I R C D : ℝ} (hI : 0 ≤ I) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) :
+theorem inverseBlockCost_one_le {ι} [Fintype ι] q
+    {I R C D} (hI : 0 ≤ I) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) :
     1 ≤ inverseBlockCost ι q I R C D := by
   have hb := sobolevCoefficientAmplitude_nonneg (ι := ι) q R C hR hC
-  have hs := sobolevInverseCost_nonneg I (sobolevCoefficientAmplitude ι q R C) hI hb q
   unfold inverseBlockCost
-  exact le_add_of_nonneg_right (mul_nonneg hs (add_nonneg hb hD))
+  exact le_add_of_nonneg_right (mul_nonneg (sobolevInverseCost_nonneg I (sobolevCoefficientAmplitude ι q R C) hI hb q) (add_nonneg hb hD))
 
 end EulerParameterWordGevrey
 
@@ -125,7 +121,7 @@ def radiusEnvelope (W : ℝ) : ℝ :=
   18*W+2*requiredEnvelope W+meanEnvelope W+gradeEnvelope W*(1+terminalEnvelope W)
 
 def radiusPolynomial : Polynomial ℝ :=
-  let X : Polynomial ℝ := Polynomial.X
+  let X : Polynomial ℝ := X
   let a := coeffPoly X X
   let endpoint := 6*a*X
   let weak := inverseBlockPolynomial 6 (2*(1+2*X^5+2*X^2)^2) X (36*X^2*(1+X))
@@ -140,17 +136,17 @@ def radiusPolynomial : Polynomial ℝ :=
   let common := 6*a*(2*X+2)+6*a+physical
   let normal := coeffPoly (5*X+1) (1+X+6*X^2+729*X^6)
   let pressure := 3*coeffPoly (4*X) (3*X^2)*(1+6*a4*common)
-  let grade := common+135*normal^2*(Polynomial.C period*common)+3*Polynomial.C period*pressure
+  let grade := common+135*normal^2*(C period*common)+3*C period*pressure
   let mean := 3*a*(X+2)+3*(a*(X+2)+a)+3*a*(X+3*a+6*a*(X+2))
-  let terminal := coeffPoly jet (Polynomial.C (300*(9/rawBump 0)^3*terminalMass)*X^2)*X
+  let terminal := coeffPoly jet (C (300*(9/rawBump 0)^3*terminalMass)*X^2)*X
   18*X+2*required+mean+grade*(1+terminal)
 
-theorem radiusPolynomial_eval (W : ℝ) : radiusPolynomial.eval W=radiusEnvelope W := by
-  simp only [radiusPolynomial,radiusEnvelope,requiredEnvelope,weakEnvelope,strongEnvelope,
+theorem radiusPolynomial_eval W : radiusPolynomial.eval W=radiusEnvelope W := by
+  simp [radiusPolynomial,radiusEnvelope,requiredEnvelope,weakEnvelope,strongEnvelope,
     formEnvelope,endpointEnvelope,forwardEnvelope,jetEnvelope,meanEnvelope,
     gradeEnvelope,commonEnvelope,physicalEnvelope,normalEnvelope,pressureEnvelope,terminalEnvelope,
-    coeffPoly,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
-    Polynomial.eval_one,Polynomial.eval_X,Polynomial.eval_C,inversePolynomial_eval,
+    coeffPoly,eval_add,eval_mul,eval_pow,eval_ofNat,
+    eval_one,eval_X,eval_C,inversePolynomial_eval,
     inverseBlockPolynomial_eval,coefficientPolynomial_eval,coeff]
   congr 3
   ring_nf

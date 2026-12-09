@@ -11,6 +11,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
+open Real
 
 @[expose] public section
 
@@ -39,45 +40,36 @@ def pathMean : C(K,CylinderL2 P V) →L[ℝ] C(K,SpatialL2 V) :=
   (mean P).compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem pathMean_apply (p : C(K,CylinderL2 P V)) (t : K) :
+@[simp] theorem pathMean_apply (p : C(K,CylinderL2 P V)) t :
     pathMean P p t = mean P (p t) := rfl
 
 def spatialPathTranslation (a : Space) : C(K,SpatialL2 V) →L[ℝ] C(K,SpatialL2 V) :=
   (EulerLpTranslation.translation a).toContinuousLinearMap.compLeftContinuous ℝ K
 
-omit [CompactSpace K] in
-theorem pathMean_translation (p : C(K,CylinderL2 P V)) (a : LiftTangent) :
-    pathMean P (pathTranslate P a p) = spatialPathTranslation a.1 (pathMean P p) := by
-  apply ContinuousMap.ext
-  intro t
-  exact mean_translate P a (p t)
-
-theorem pathMean_norm : ‖pathMean (K := K) (V := V) P‖ ≤ P⁻¹*Real.sqrt P := by
-  have hc : 0 ≤ P⁻¹*Real.sqrt P :=
-    mul_nonneg (inv_nonneg.mpr (le_of_lt (Fact.out : 0 < P))) (Real.sqrt_nonneg P)
-  apply opNorm_le_bound _ hc
-  intro p
-  apply (ContinuousMap.norm_le _ (mul_nonneg hc (norm_nonneg p))).mpr
-  intro t
-  exact ((mean (V := V) P).le_of_opNorm_le (mean_norm P) (p t)).trans
-    (mul_le_mul_of_nonneg_left (p.norm_coe_le_norm t) hc)
-
 /-- All ordinary spatial derivatives of the mean are inherited from the actual mixed orbit. -/
 theorem pathMean_orbit_contDiff (p : C(K,CylinderL2 P V))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p)) :
-    ContDiff ℝ ∞ (fun a : Space => spatialPathTranslation a (pathMean P p)) := by
-  have h := (pathMean (K := K) (V := V) P).contDiff.comp
-    (hp.comp (contDiff_id.prodMk (contDiff_const : ContDiff ℝ ∞ (fun _ : Space => (0 : ℝ)))))
-  simpa only [Function.comp_def, pathMean_translation, id_eq] using h
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p)) :
+    ContDiff ℝ ∞ (fun a => spatialPathTranslation a (pathMean P p)) := by
+  simpa [Function.comp_def, (fun (p : C(K,CylinderL2 P V)) a ↦ show pathMean P (pathTranslate P a p) = spatialPathTranslation a.1 (pathMean P p) by
+      apply ContinuousMap.ext
+      intro t
+      exact mean_translate P a (p t)), id_eq] using ((pathMean (K := K) (V := V) P).contDiff.comp
+          (hp.comp (contDiff_id.prodMk (contDiff_const : ContDiff ℝ ∞ (fun _ => (0 : ℝ))))))
 
 variable {X ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Fintype ι]
 
-theorem pathMean_block_bound (directions : ι → X) (q : ℕ)
-    (f : X → C(K,CylinderL2 P V)) (hf : ContDiff ℝ ∞ f) (n : ℕ) (x : X) :
+theorem pathMean_block_bound (directions : ι → X) q
+    (f : X → C(K,CylinderL2 P V)) (hf : ContDiff ℝ ∞ f) n x :
     block directions q (fun y => pathMean P (f y)) n x ≤
-      (P⁻¹*Real.sqrt P)*block directions q f n x := by
-  have h := block_comp_clm_le (E := C(K,CylinderL2 P V)) (F := C(K,SpatialL2 V))
-    directions q (pathMean (K := K) (V := V) P) f hf n x
-  exact h.trans (mul_le_mul_of_nonneg_right (pathMean_norm P) (block_nonneg directions q f n x))
+      (P⁻¹*sqrt P)*block directions q f n x := (block_comp_clm_le (E := C(K,CylinderL2 P V)) (F := C(K,SpatialL2 V))
+      directions q (pathMean (K := K) (V := V) P) f hf n x).trans (mul_le_mul_of_nonneg_right ((show ‖pathMean (K := K) (V := V) P‖ ≤ P⁻¹*Real.sqrt P by
+      have hc : 0 ≤ P⁻¹*Real.sqrt P :=
+        mul_nonneg (inv_nonneg.2 (le_of_lt (Fact.out : 0 < P))) (Real.sqrt_nonneg P)
+      apply opNorm_le_bound _ hc
+      intro p
+      apply (ContinuousMap.norm_le _ (mul_nonneg hc (norm_nonneg p))).2
+      intro t
+      exact ((mean (V := V) P).le_of_opNorm_le (mean_norm P) (p t)).trans
+        (mul_le_mul_of_nonneg_left (p.norm_coe_le_norm t) hc))) (block_nonneg directions q f n x))
 
 end EulerCylinderSpatialMean

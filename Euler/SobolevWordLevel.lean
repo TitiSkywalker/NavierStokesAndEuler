@@ -41,7 +41,7 @@ def wordAtLevel {s : ℕ} (q n : ℕ) (w : Fin n → Fin 4) (h : n+q ≤ s) :
   (wordBlock period q n w).comp (restrictOperator period (by omega : q+n ≤ s))
 
 /-- The underlying L² value is the literal strong derivative coordinate of the original field. -/
-theorem wordAtLevel_value {s : ℕ} (q n : ℕ) (w : Fin n → Fin 4) (h : n+q ≤ s)
+theorem wordAtLevel_value {s} q n w h
     (u : SobolevSpace period s) :
     value period (wordAtLevel period q n w h u) = (toJet period u).word w := by
   change value period (wordBlock period q n w (restrictOperator period (by omega : q+n ≤ s) u)) = _
@@ -49,8 +49,8 @@ theorem wordAtLevel_value {s : ℕ} (q n : ℕ) (w : Fin n → Fin 4) (h : n+q �
   rfl
 
 /-- Every actual smooth representative has the expected classical word after this operation. -/
-theorem wordAtLevel_ae {s : ℕ} (q n : ℕ) (w : Fin n → Fin 4) (h : n+q ≤ s)
-    (u : SobolevSpace period s) (f : LiftDomain period → Vector3)
+theorem wordAtLevel_ae {s} q n w h
+    (u : SobolevSpace period s) f
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) :
     (value period (wordAtLevel period q n w h u) : LiftDomain period → Vector3) =ᵐ[liftMeasure period]
@@ -59,17 +59,17 @@ theorem wordAtLevel_ae {s : ℕ} (q n : ℕ) (w : Fin n → Fin 4) (h : n+q ≤ 
   exact jet_word_ae period (by omega) (value period u) (toJet period u) w f hu hf
 
 /-- The derivative-sum Sobolev norm is continuous on its complete finite-array space. -/
-theorem continuous_sumNorm (q : ℕ) : Continuous (sumNorm period (q := q)) := by
+theorem continuous_sumNorm q : Continuous (sumNorm period (q := q)) := by
   apply continuous_finsetSum
   intro w _
-  exact (wordOperator period w).continuous.norm
+  apply (wordOperator period w).continuous.norm
 
 /-- The word-at-level norm equals the corresponding genuine derivative-jet norm. -/
-theorem sumNorm_wordAtLevel {s q n : ℕ} (w : Fin n → Fin 4) (h : n+q ≤ s)
+theorem sumNorm_wordAtLevel {s q n} w h
     (u : SobolevSpace period s) :
     sumNorm period (wordAtLevel period q n w h u) =
-      (EulerH6Pressure.SpatialJet.derivativeJet (toJet period u) w h).sobolevNorm := by
+      (SpatialJet.derivativeJet (toJet period u) w h).sobolevNorm := by
   rw [sumNorm_eq_jet]
-  exact EulerH6Pressure.SpatialJet.norm_unique _ _ (wordAtLevel_value period q n w h u)
+  exact SpatialJet.norm_unique _ _ (wordAtLevel_value period q n w h u)
 
 end EulerSobolevWordLevel

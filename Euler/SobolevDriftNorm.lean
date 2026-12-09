@@ -25,6 +25,7 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Finset
 
 @[expose] public section
 
@@ -55,155 +56,129 @@ def driftLevelNorm {s : ℕ} (n : ℕ) (L : Vector3 →L[ℝ] Domain 4)
 /-- The drift norm at one external order, including all derivatives in the fixed base Sobolev block. -/
 def driftBlockNorm {s : ℕ} (q n : ℕ) (L : Vector3 →L[ℝ] Domain 4)
     (u : SobolevSpace period s) : ℝ :=
-  ∑ r ∈ Finset.range (q+1), driftLevelNorm period (n+r) L u
+  ∑ r ∈ range (q+1), driftLevelNorm period (n+r) L u
 
 /-- The weighted genuine drift norm, retaining cancellations in the fixed velocity map. -/
 def weightedDriftNorm {s : ℕ} (q N : ℕ) (ρ : ℝ) (L : Vector3 →L[ℝ] Domain 4)
     (u : SobolevSpace period s) : ℝ :=
-  ∑ n ∈ Finset.range (N+1), EulerPacketWeights.weight ρ n * driftBlockNorm period q n L u
+  ∑ n ∈ range (N+1), EulerPacketWeights.weight ρ n * driftBlockNorm period q n L u
 
-theorem driftWordOperator_eq {s n : ℕ} (hn : n ≤ s) (L : Vector3 →L[ℝ] Domain 4)
+theorem driftWordOperator_eq {s n} hn L
     (w : Fin n → Fin 4) (u : SobolevSpace period s) :
     L.compLpL 2 (liftMeasure period) ((toJet period u).word w) =
       driftWordOperator period L ⟨⟨n, Nat.lt_succ_of_le hn⟩, w⟩ u := by
-  rw [toJet_word period u hn]
+  simp only [toJet_word period u hn]
   rfl
 
-theorem driftLevelNorm_nonneg {s : ℕ} (n : ℕ) (L : Vector3 →L[ℝ] Domain 4)
+theorem driftLevelNorm_nonneg {s} n L
     (u : SobolevSpace period s) : 0 ≤ driftLevelNorm period n L u :=
-  Finset.sum_nonneg fun _ _ => norm_nonneg _
+  sum_nonneg fun _ _ => norm_nonneg _
 
-theorem driftBlockNorm_nonneg {s : ℕ} (q n : ℕ) (L : Vector3 →L[ℝ] Domain 4)
-    (u : SobolevSpace period s) : 0 ≤ driftBlockNorm period q n L u :=
-  Finset.sum_nonneg fun _ _ => driftLevelNorm_nonneg period _ L u
-
-theorem weightedDriftNorm_nonneg {s : ℕ} (q N : ℕ) (ρ : ℝ) (hρ : 0 < ρ)
-    (L : Vector3 →L[ℝ] Domain 4) (u : SobolevSpace period s) :
-    0 ≤ weightedDriftNorm period q N ρ L u :=
-  Finset.sum_nonneg fun n _ => mul_nonneg (EulerPacketWeights.weight_pos hρ n).le
-    (driftBlockNorm_nonneg period q n L u)
-
-/-- Valid drift coordinates are continuous on the complete finite Sobolev space. -/
-theorem continuous_driftLevelNorm {s n : ℕ} (hn : n ≤ s) (L : Vector3 →L[ℝ] Domain 4) :
-    Continuous (driftLevelNorm period (s := s) n L) := by
-  unfold driftLevelNorm
-  apply continuous_finsetSum
-  intro w _
-  simp_rw [driftWordOperator_eq period hn]
-  exact (driftWordOperator period L ⟨⟨n, Nat.lt_succ_of_le hn⟩, w⟩).continuous.norm
-
-theorem continuous_driftBlockNorm {s q n : ℕ} (h : n+q ≤ s) (L : Vector3 →L[ℝ] Domain 4) :
-    Continuous (driftBlockNorm period (s := s) q n L) := by
-  apply continuous_finsetSum
-  intro r hr
-  exact continuous_driftLevelNorm period (by have := Finset.mem_range.mp hr; omega) L
+theorem weightedDriftNorm_nonneg {s} q N ρ (hρ : 0 < ρ)
+    L (u : SobolevSpace period s) :
+    0 ≤ weightedDriftNorm period q N ρ L u := Finset.sum_nonneg fun n _ => mul_nonneg (EulerPacketWeights.weight_pos hρ n).le
+    ((fun {s : ℕ} (q n : ℕ) (L : Vector3 →L[ℝ] Domain 4)
+      (u : SobolevSpace period s) ↦ ((Finset.sum_nonneg fun _ _ => driftLevelNorm_nonneg period _ L u) : 0 ≤ driftBlockNorm period q n L u)) q n L u)
 
 /-- Joint continuity in radius and field follows directly from finite sums of continuous linear coordinates. -/
-theorem continuous_weightedDriftNorm_pair {s : ℕ} (q N : ℕ) (hN : N+q ≤ s)
-    (L : Vector3 →L[ℝ] Domain 4) :
+theorem continuous_weightedDriftNorm_pair {s} q N (hN : N+q ≤ s)
+    L :
     Continuous (fun p : ℝ × SobolevSpace period s => weightedDriftNorm period q N p.1 L p.2) := by
   apply continuous_finsetSum
   intro n hn
-  have hw : Continuous (fun p : ℝ × SobolevSpace period s => EulerPacketWeights.weight p.1 n) := by
-    unfold EulerPacketWeights.weight
-    fun_prop
-  exact hw.mul ((continuous_driftBlockNorm period
-    (by have := Finset.mem_range.mp hn; omega : n+q ≤ s) L).comp continuous_snd)
+  exact (show Continuous (fun p => EulerPacketWeights.weight p.1 n) by
+      unfold EulerPacketWeights.weight
+      fun_prop).mul (((fun {s q n : ℕ} (h : n+q ≤ s) L ↦ show Continuous (driftBlockNorm period (s := s) q n L) by
+      apply continuous_finsetSum
+      intro r hr
+      exact (fun {s n : ℕ} (hn : n ≤ s) ↦ show Continuous (driftLevelNorm period (s := s) n L) by
+          unfold driftLevelNorm
+          apply continuous_finsetSum
+          intro w _
+          simp_rw [driftWordOperator_eq period hn]
+          apply (driftWordOperator period L ⟨⟨n, Nat.lt_succ_of_le hn⟩, w⟩).continuous.norm) (by have := mem_range.1 hr; omega))
+    (by have := mem_range.1 hn; omega : n+q ≤ s) L).comp continuous_snd)
 
-theorem continuous_weightedDriftNorm {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ)
-    (L : Vector3 →L[ℝ] Domain 4) : Continuous (weightedDriftNorm period (s := s) q N ρ L) :=
+theorem continuous_weightedDriftNorm {s} q N (hN : N+q ≤ s) ρ
+    L : Continuous (weightedDriftNorm period (s := s) q N ρ L) :=
   (continuous_weightedDriftNorm_pair period q N hN L).comp (continuous_const.prodMk continuous_id)
 
-/-- The drift norm is subadditive without discarding its directional cancellations. -/
-theorem driftLevelNorm_add_le {s n : ℕ} (hn : n ≤ s) (L : Vector3 →L[ℝ] Domain 4)
-    (u v : SobolevSpace period s) :
-    driftLevelNorm period n L (u+v) ≤ driftLevelNorm period n L u + driftLevelNorm period n L v := by
-  unfold driftLevelNorm
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
-  intro w _
-  simp_rw [driftWordOperator_eq period hn]
-  rw [map_add]
-  exact norm_add_le _ _
-
-theorem weightedDriftNorm_add_le {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ) (hρ : 0 < ρ)
-    (L : Vector3 →L[ℝ] Domain 4) (u v : SobolevSpace period s) :
+theorem weightedDriftNorm_add_le {s} q N (hN : N+q ≤ s) ρ (hρ : 0 < ρ)
+    L (u v : SobolevSpace period s) :
     weightedDriftNorm period q N ρ L (u+v) ≤
       weightedDriftNorm period q N ρ L u + weightedDriftNorm period q N ρ L v := by
   unfold weightedDriftNorm
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
+  rw [← sum_add_distrib]
+  apply sum_le_sum
   intro n hn
   rw [← mul_add]
   apply mul_le_mul_of_nonneg_left _ (EulerPacketWeights.weight_pos hρ n).le
   unfold driftBlockNorm
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun r hr => driftLevelNorm_add_le period
-    (by have := Finset.mem_range.mp hn; have := Finset.mem_range.mp hr; omega) L u v
+  rw [← sum_add_distrib]
+  exact sum_le_sum fun r hr => (fun {s n : ℕ} (hn : n ≤ s) L
+      (u v : SobolevSpace period s) ↦ show driftLevelNorm period n L (u+v) ≤ driftLevelNorm period n L u + driftLevelNorm period n L v by
+      unfold driftLevelNorm
+      rw [← sum_add_distrib]
+      apply sum_le_sum
+      intro w _
+      simp_rw [driftWordOperator_eq period hn]
+      simp only [map_add]
+      exact norm_add_le _ _)
+    (by have := mem_range.1 hn; have := mem_range.1 hr; omega) L u v
 
 /-- The coarse comparison is used for the correction field, not for the prescribed drift. -/
-theorem driftLevelNorm_le {s : ℕ} (n : ℕ) (L : Vector3 →L[ℝ] Domain 4)
+theorem driftLevelNorm_le {s} n L
     (u : SobolevSpace period s) :
     driftLevelNorm period n L u ≤ ‖L‖ * levelNorm period (toJet period u) n := by
-  rw [levelNorm_eq_words, Finset.mul_sum]
-  exact Finset.sum_le_sum fun w _ =>
+  rw [levelNorm_eq_words, mul_sum]
+  exact sum_le_sum fun w _ =>
     ((L.compLpL 2 (liftMeasure period)).le_opNorm _).trans
       (mul_le_mul_of_nonneg_right L.norm_compLpL_le (norm_nonneg _))
 
-theorem weightedDriftNorm_le_weightedNorm {s : ℕ} (q N : ℕ) (ρ : ℝ) (hρ : 0 < ρ)
-    (L : Vector3 →L[ℝ] Domain 4) (u : SobolevSpace period s) :
-    weightedDriftNorm period q N ρ L u ≤ ‖L‖ * weightedNorm period q N ρ u := by
-  unfold weightedDriftNorm weightedNorm
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro n _
-  have h : driftBlockNorm period q n L u ≤ ‖L‖ * blockNorm period (toJet period u) q n := by
-    unfold driftBlockNorm blockNorm
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun r _ => driftLevelNorm_le period (n+r) L u
-  exact (mul_le_mul_of_nonneg_left h (EulerPacketWeights.weight_pos hρ n).le).trans_eq (by ring)
-
-omit [Fact (0 < period)] in
-/-- Four contractive coordinate functionals assemble into a map of norm at most four. -/
-theorem velocityMap_norm_le_four (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1) :
-    ‖velocityMap L‖ ≤ 4 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
-  intro z
-  calc
-    ‖velocityMap L z‖ ≤ ∑ i : Fin 4, ‖velocityMap L z i‖ := EulerSobolevDerivativeNorm.norm_le_sum_coordinates 4 _
-    _ ≤ ∑ _i : Fin 4, ‖z‖ := Finset.sum_le_sum fun i _ =>
-      ((L i).le_opNorm z).trans (by simpa using mul_le_mul_of_nonneg_right (hL i) (norm_nonneg z))
-    _ = _ := by simp
-
-theorem weightedDriftNorm_velocityMap_le {s : ℕ} (q N : ℕ) (ρ : ℝ) (hρ : 0 < ρ)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1) (u : SobolevSpace period s) :
-    weightedDriftNorm period q N ρ (velocityMap L) u ≤ 4 * weightedNorm period q N ρ u :=
-  (weightedDriftNorm_le_weightedNorm period q N ρ hρ (velocityMap L) u).trans
-    (mul_le_mul_of_nonneg_right (velocityMap_norm_le_four L hL) (weightedNorm_nonneg period q N ρ hρ u))
+theorem weightedDriftNorm_velocityMap_le {s} q N ρ (hρ : 0 < ρ)
+    L (hL : ∀ i, ‖L i‖ ≤ 1) (u : SobolevSpace period s) :
+    weightedDriftNorm period q N ρ (velocityMap L) u ≤ 4 * weightedNorm period q N ρ u := ((fun {s : ℕ} (q N : ℕ) (ρ : ℝ) (hρ : 0 < ρ)
+      (L : Vector3 →L[ℝ] Domain 4) (u : SobolevSpace period s) ↦ show weightedDriftNorm period q N ρ L u ≤ ‖L‖ * weightedNorm period q N ρ u by
+      unfold weightedDriftNorm weightedNorm
+      rw [Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro n _
+      exact (mul_le_mul_of_nonneg_left (show driftBlockNorm period q n L u ≤ ‖L‖ * blockNorm period (toJet period u) q n by
+          unfold driftBlockNorm blockNorm
+          rw [Finset.mul_sum]
+          exact Finset.sum_le_sum fun r _ => driftLevelNorm_le period (n+r) L u) (EulerPacketWeights.weight_pos hρ n).le).trans_eq (by ring)) q N ρ hρ (velocityMap L) u).trans
+    (mul_le_mul_of_nonneg_right ((show ‖velocityMap L‖ ≤ 4 by
+        apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
+        intro z
+        calc
+          ‖velocityMap L z‖ ≤ ∑ i : Fin 4, ‖velocityMap L z i‖ := EulerSobolevDerivativeNorm.norm_le_sum_coordinates 4 _
+          _ ≤ ∑ _i : Fin 4, ‖z‖ := Finset.sum_le_sum fun i _ =>
+            ((L i).le_opNorm z).trans (by simpa using mul_le_mul_of_nonneg_right (hL i) (norm_nonneg z))
+          _ = _ := by simp)) (weightedNorm_nonneg period q N ρ hρ u))
 
 section Classical
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- External-word Sobolev blocks equal the sum over the corresponding total derivative orders. -/
-theorem wordSobolevNorm_eq_total (q n : ℕ) (f : LiftDomain period → F) :
-    wordSobolevNorm period q n f = ∑ r ∈ Finset.range (q+1),
+theorem wordSobolevNorm_eq_total q n (f : LiftDomain period → F) :
+    wordSobolevNorm period q n f = ∑ r ∈ range (q+1),
       ∑ w : Fin (n+r) → Fin 4, (eLpNorm (iteratedFieldDerivative period w f) 2 (liftMeasure period)).toReal := by
   induction n generalizing f with
   | zero =>
-    simp only [wordSobolevNorm_zero, liftSobolevNorm]
-    apply Finset.sum_congr rfl
+    simp [wordSobolevNorm_zero, liftSobolevNorm]
+    apply sum_congr rfl
     intro r _
     rw [Nat.zero_add]
   | succ n ih =>
     rw [wordSobolevNorm_succ]
     simp_rw [ih]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [sum_comm]
+    apply sum_congr rfl
     intro r _
     rw [show n+1+r = (n+r)+1 by omega, ← Fintype.sum_prod_type']
     symm
-    exact Fintype.sum_equiv (EulerSpatialSobolevInverse.SpatialJet.wordSnocEquiv (n+r))
+    exact Fintype.sum_equiv (SpatialJet.wordSnocEquiv (n+r))
       (fun w => (eLpNorm (iteratedFieldDerivative period w f) 2 (liftMeasure period)).toReal)
       (fun v => (eLpNorm (iteratedFieldDerivative period v.2
         (EulerTransportDerivatives.fieldDerivative period (standardDirection v.1) f)) 2 (liftMeasure period)).toReal)
@@ -216,50 +191,46 @@ theorem wordSobolevNorm_eq_total (q n : ℕ) (f : LiftDomain period → F) :
 
 end Classical
 
-/-- Each postcomposed strong word agrees almost everywhere with the actual classical drift derivative. -/
-theorem driftWord_ae {s n : ℕ} (hn : n ≤ s) (L : Vector3 →L[ℝ] Domain 4)
-    (w : Fin n → Fin 4) (u : SobolevSpace period s) (f : LiftDomain period → Vector3)
-    (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
-    (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) :
-    (L.compLpL 2 (liftMeasure period) ((toJet period u).word w) : LiftDomain period → Domain 4)
-      =ᵐ[liftMeasure period] iteratedFieldDerivative period w (L ∘ f) := by
-  rw [iteratedFieldDerivative_postcomp period L w f hf]
-  filter_upwards [L.coeFn_compLpL ((toJet period u).word w),
-    jet_word_ae period hn (value period u) (toJet period u) w f hu hf] with x hx hy
-  rw [hx, hy]
-  rfl
-
-theorem driftLevelNorm_eq_classical {s n : ℕ} (hn : n ≤ s) (L : Vector3 →L[ℝ] Domain 4)
-    (u : SobolevSpace period s) (f : LiftDomain period → Vector3)
+theorem driftLevelNorm_eq_classical {s n} (hn : n ≤ s) L
+    (u : SobolevSpace period s) f
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) :
     driftLevelNorm period n L u = ∑ w : Fin n → Fin 4,
       (eLpNorm (iteratedFieldDerivative period w (L ∘ f)) 2 (liftMeasure period)).toReal := by
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro w _
   rw [Lp.norm_def]
-  exact congrArg ENNReal.toReal (eLpNorm_congr_ae (driftWord_ae period hn L w u f hu hf))
+  exact congrArg ENNReal.toReal (eLpNorm_congr_ae ((fun {s n : ℕ} (hn : n ≤ s) (L : Vector3 →L[ℝ] Domain 4)
+      (w : Fin n → Fin 4) (u : SobolevSpace period s) f
+      (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
+      (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) ↦ show (L.compLpL 2 (liftMeasure period) ((toJet period u).word w) : LiftDomain period → Domain 4)
+        =ᵐ[liftMeasure period] iteratedFieldDerivative period w (L ∘ f) by
+      rw [iteratedFieldDerivative_postcomp period L w f hf]
+      filter_upwards [L.coeFn_compLpL ((toJet period u).word w),
+        jet_word_ae period hn (value period u) (toJet period u) w f hu hf] with x hx hy
+      rw [hx, hy]
+      rfl) hn L w u f hu hf))
 
 /-- The rough drift block is exactly the classical external-word Sobolev norm on every smooth representative. -/
-theorem driftBlockNorm_eq_classical {s q n : ℕ} (h : n+q ≤ s) (L : Vector3 →L[ℝ] Domain 4)
-    (u : SobolevSpace period s) (f : LiftDomain period → Vector3)
+theorem driftBlockNorm_eq_classical {s q n} (h : n+q ≤ s) L
+    (u : SobolevSpace period s) f
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) :
     driftBlockNorm period q n L u = wordSobolevNorm period q n (L ∘ f) := by
   rw [wordSobolevNorm_eq_total]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro r hr
-  exact driftLevelNorm_eq_classical period (by have := Finset.mem_range.mp hr; omega) L u f hu hf
+  exact driftLevelNorm_eq_classical period (by have := mem_range.1 hr; omega) L u f hu hf
 
 /-- Exact representative identity for the finite weighted drift norm. -/
-theorem weightedDriftNorm_eq_classical {s : ℕ} (q N : ℕ) (hN : N+q ≤ s) (ρ : ℝ)
-    (L : Vector3 →L[ℝ] Domain 4) (u : SobolevSpace period s) (f : LiftDomain period → Vector3)
+theorem weightedDriftNorm_eq_classical {s} q N (hN : N+q ≤ s) ρ
+    L (u : SobolevSpace period s) f
     (hu : (value period u : LiftDomain period → Vector3) =ᵐ[liftMeasure period] f)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x)) :
     weightedDriftNorm period q N ρ L u =
-      ∑ n ∈ Finset.range (N+1), EulerPacketWeights.weight ρ n * wordSobolevNorm period q n (L ∘ f) := by
-  apply Finset.sum_congr rfl
+      ∑ n ∈ range (N+1), EulerPacketWeights.weight ρ n * wordSobolevNorm period q n (L ∘ f) := by
+  apply sum_congr rfl
   intro n hn
-  rw [driftBlockNorm_eq_classical period (by have := Finset.mem_range.mp hn; omega) L u f hu hf]
+  rw [driftBlockNorm_eq_classical period (by have := mem_range.1 hn; omega) L u f hu hf]
 
 end EulerSobolevDriftNorm

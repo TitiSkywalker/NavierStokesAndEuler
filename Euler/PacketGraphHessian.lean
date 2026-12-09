@@ -37,18 +37,16 @@ def spatialGradient (q : LiftTangent → ℝ) (z : LiftTangent) : Space :=
 def angularDerivative (q : LiftTangent → ℝ) (z : LiftTangent) : ℝ :=
   fderiv ℝ q z (0,1)
 
-theorem angularDerivative_contDiff {q : LiftTangent → ℝ} (hq : ContDiff ℝ ∞ q) :
-    ContDiff ℝ ∞ (angularDerivative q) :=
-  (contDiff_infty_iff_fderiv.mp hq).2.clm_apply contDiff_const
+theorem angularDerivative_contDiff {q} (hq : ContDiff ℝ ∞ q) :
+    ContDiff ℝ ∞ (angularDerivative q) := (contDiff_infty_iff_fderiv.1 hq).2.clm_apply contDiff_const
 
-theorem angularDerivative_eq_deriv {q : LiftTangent → ℝ} {z : LiftTangent}
+theorem angularDerivative_eq_deriv {q} {z}
     (hq : DifferentiableAt ℝ q z) :
-    angularDerivative q z = deriv (fun θ => q (z.1,θ)) z.2 := by
-  exact ((hq.hasFDerivAt.comp_hasDerivAt z.2
+    angularDerivative q z = deriv (fun θ => q (z.1,θ)) z.2 := ((hq.hasFDerivAt.comp_hasDerivAt z.2
     ((hasDerivAt_const z.2 z.1).prodMk (hasDerivAt_id z.2))).deriv).symm
 
-theorem angularSecond_eq_deriv {q : LiftTangent → ℝ} (hq : ContDiff ℝ ∞ q)
-    (z : LiftTangent) :
+theorem angularSecond_eq_deriv {q} (hq : ContDiff ℝ ∞ q)
+    z :
     angularDerivative (angularDerivative q) z =
       deriv (deriv (fun θ => q (z.1,θ))) z.2 := by
   rw [angularDerivative_eq_deriv ((angularDerivative_contDiff hq).differentiable (by simp) z)]
@@ -56,11 +54,15 @@ theorem angularSecond_eq_deriv {q : LiftTangent → ℝ} (hq : ContDiff ℝ ∞ 
   funext θ
   exact angularDerivative_eq_deriv (hq.differentiable (by simp) (z.1,θ))
 
-theorem graph_decomposition (k : ℝ) (m v : Space) :
+theorem graph_decomposition k (m v : Space) :
     graphMap k m v = (v,0)+(k*⟪m,v⟫_ℝ) • (0,1) := by
   ext i <;> simp [graphMap_apply]
 
-theorem gradient_graph {q : LiftTangent → ℝ} (k : ℝ) (m x : Space)
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
+theorem gradient_graph {q : LiftTangent → ℝ} k (m x : Space)
     (hq : DifferentiableAt ℝ q (graphMap k m x)) :
     gradient (fun y => q (graphMap k m y)) x =
       spatialGradient q (graphMap k m x)+

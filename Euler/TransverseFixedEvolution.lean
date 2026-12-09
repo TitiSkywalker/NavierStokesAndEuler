@@ -44,7 +44,7 @@ variable {U E : Type*}
   (T : ℝ) (hT : 0 ≤ T)
   (Q Q₁ : C(Icc (0 : ℝ) T,U →L[ℝ] E)) (H : C(Icc (0 : ℝ) T,E →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t v, c*‖v‖^2 ≤ ‖Q t v‖^2)
-  (hd : ∀ t : Icc (0 : ℝ) T,
+  (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
   (K : ℝ) (hK : 0 ≤ K) (hH : ∀ t v, ⟪H t v,v⟫_ℝ ≤ K*‖v‖^2)
   (hsmall : K*(T^2/2) ≤ 1/2)
@@ -62,7 +62,7 @@ def velocityPath : TimeLp T E →L[ℝ] C(Icc (0 : ℝ) T,U) :=
   (valuePart T hT).comp (velocityLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall)+
     (derivativePart T hT).comp (accelerationLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall)
 
-theorem accelerationLp_ae (f : TimeLp T E) :
+theorem accelerationLp_ae f :
     (accelerationLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f : ℝ → U) =ᵐ[timeMeasure T]
       fun t => gramInverse (Q (projIcc 0 T hT t)) c hc (hQ (projIcc 0 T hT t))
         ((Q (projIcc 0 T hT t)).adjoint (f t-(2 : ℝ) • Q₁ (projIcc 0 T hT t)
@@ -78,10 +78,10 @@ theorem accelerationLp_ae (f : TimeLp T E) :
       with t ha hm hw hs hv
   change w t = _ at hw
   change ((timeMultiplier T hT Q).adjoint w) t = _ at hm
-  rw [ha,hm,hw,Pi.sub_apply,hs,Pi.smul_apply,hv]
+  simp only [ha, hm, hw, Pi.sub_apply, hs, Pi.smul_apply, hv]
   rfl
 
-theorem accelerationLp_equation (f : TimeLp T E) :
+theorem accelerationLp_equation f :
     ∀ᵐ t ∂timeMeasure T,
       gram (extendPath T hT Q t) (accelerationLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f t) =
         (extendPath T hT Q t).adjoint (f t-(2 : ℝ) • extendPath T hT Q₁ t
@@ -92,22 +92,22 @@ theorem accelerationLp_equation (f : TimeLp T E) :
   exact gram_inverse_apply _ c hc (hQ (projIcc 0 T hT t)) _
 
 variable (Q₂ : C(Icc (0 : ℝ) T,U →L[ℝ] E))
-  (hd₁ : ∀ t : Icc (0 : ℝ) T,
+  (hd₁ : ∀ t,
     HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
   (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
 
 include hd₁ hframe in
-theorem velocityLp_h1 (hTpos : 0 < T) (f : TimeLp T E) :
-    ∃ v : ℝ → U, AbsolutelyContinuousOnInterval v 0 T ∧
+theorem velocityLp_h1 (hTpos : 0 < T) f :
+    ∃ v, AbsolutelyContinuousOnInterval v 0 T ∧
       (velocityLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f : ℝ → U) =ᵐ[timeMeasure T] v ∧
       ∀ᵐ t ∂timeMeasure T,
         HasDerivAt v (accelerationLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f t) t := by
-  obtain ⟨v,hv,hrep,hder,heq⟩ := EulerTransverseFixedStrong.exists_strong T hT Q Q₁ H c hc hQ
+  obtain ⟨v,hv,hA,hB,heq⟩ := exists_strong T hT Q Q₁ H c hc hQ
     hd K hK hH hsmall Q₂ hd₁ hframe hTpos f
-  refine ⟨v,hv,hrep,?_⟩
-  filter_upwards [hder,heq,hrep,accelerationLp_ae T hT Q Q₁ H c hc hQ hd K hK hH hsmall f]
+  refine ⟨v,hv,hA,?_⟩
+  filter_upwards [hB,heq,hA,accelerationLp_ae T hT Q Q₁ H c hc hQ hd K hK hH hsmall f]
     with t hdt het hvt hat
-  dsimp only [extendPath] at het
+  dsimp [extendPath] at het
   have hi := congrArg (gramInverse (Q (projIcc 0 T hT t)) c hc (hQ (projIcc 0 T hT t))) het
   rw [inverse_gram_apply] at hi
   change (velocityLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f) t = v t at hvt
@@ -115,24 +115,24 @@ theorem velocityLp_h1 (hTpos : 0 < T) (f : TimeLp T E) :
   rw [← hi]
   exact hdt
 
-theorem velocityPath_eq (hTpos : 0 < T) (f : TimeLp T E) (v : ℝ → U)
+theorem velocityPath_eq (hTpos : 0 < T) f v
     (hv : AbsolutelyContinuousOnInterval v 0 T)
     (hrep : (velocityLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f : ℝ → U) =ᵐ[timeMeasure T] v)
     (hder : ∀ᵐ t ∂timeMeasure T,
       HasDerivAt v (accelerationLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f t) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     velocityPath T hT Q Q₁ H c hc hQ hd K hK hH hsmall f t = v t :=
   reconstruction_eq_path T hTpos _ _ v hv hrep hder t
 
 include hd₁ hframe in
-theorem velocityPath_ae (hTpos : 0 < T) (f : TimeLp T E) :
+theorem velocityPath_ae (hTpos : 0 < T) f :
     (velocityLp T hT Q Q₁ H c hc hQ hd K hK hH hsmall f : ℝ → U) =ᵐ[timeMeasure T]
       extendPath T hT (velocityPath T hT Q Q₁ H c hc hQ hd K hK hH hsmall f) := by
-  obtain ⟨v,hv,hrep,hder⟩ := velocityLp_h1 T hT Q Q₁ H c hc hQ hd K hK hH hsmall Q₂ hd₁ hframe hTpos f
-  filter_upwards [hrep,ae_restrict_mem measurableSet_Icc] with t ht hmem
+  obtain ⟨v,hv,hB,hC⟩ := velocityLp_h1 T hT Q Q₁ H c hc hQ hd K hK hH hsmall Q₂ hd₁ hframe hTpos f
+  filter_upwards [hB,ae_restrict_mem measurableSet_Icc] with t ht hA
   rw [ht]
   change v t = velocityPath T hT Q Q₁ H c hc hQ hd K hK hH hsmall f (projIcc 0 T hT t)
-  rw [projIcc_of_mem hT hmem]
-  exact (velocityPath_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall hTpos f v hv hrep hder ⟨t,hmem⟩).symm
+  rw [projIcc_of_mem hT hA]
+  exact (velocityPath_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall hTpos f v hv hB hC ⟨t,hA⟩).symm
 
 end EulerTransverseFixedEvolution

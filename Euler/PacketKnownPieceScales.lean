@@ -52,35 +52,41 @@ def envelope (k : KnownPiece) (S : Scales K) (i : ℕ) : C(K,ℝ) :=
   | .high | .corrector => S.high i
   | .mean => S.mean i
 
-theorem profile_pos (k : KnownPiece) (S : Scales K) (i : ℕ) (t : K) :
+theorem profile_pos (k : KnownPiece) S i (t : K) :
     0 < k.profile S i t := by
-  cases k <;> first | exact S.high_pos _ _ | exact S.mean_pos _ _
+  cases k
+  · exact S.high_pos _ _
+  · exact S.mean_pos _ _
+  · exact S.high_pos _ _
 
-theorem envelope_pos (k : KnownPiece) (S : Scales K) (i : ℕ) (t : K) :
+theorem envelope_pos (k : KnownPiece) S i (t : K) :
     0 < k.envelope S i t := by
-  cases k <;> first | exact S.high_pos _ _ | exact S.mean_pos _ _
+  cases k
+  · exact S.high_pos _ _
+  · exact S.mean_pos _ _
+  · exact S.high_pos _ _
 
-theorem profile_le_envelope (k : KnownPiece) (S : Scales K) (i : ℕ) (t : K) :
+theorem profile_le_envelope (k : KnownPiece) S i (t : K) :
     k.profile S i t ≤ k.envelope S i t := by
   cases k
   · exact le_rfl
   · exact le_rfl
   · exact S.high_mono (Nat.sub_le i 1) t
 
-theorem profile_le_high (k : KnownPiece) (S : Scales K) (i : ℕ) (hk : k ≠ .mean) (t : K) :
+theorem profile_le_high (k : KnownPiece) S i (hk : k ≠ .mean) (t : K) :
     k.profile S i t ≤ S.high i t := by
   cases k
   · exact le_rfl
   · exact (hk rfl).elim
   · exact S.high_mono (Nat.sub_le i 1) t
 
-theorem active_one_le (k : KnownPiece) (p i : ℕ) (hi : k.active p i) : 1 ≤ i := by
-  cases k <;> simp only [active] at hi <;> omega
+theorem active_one_le (k : KnownPiece) p i (hi : k.active p i) : 1 ≤ i := by
+  cases k <;> simp [active] at hi <;> omega
 
-theorem shift_le_high (k : KnownPiece) (i : ℕ) : k.shift i ≤ highShift i := by
-  cases k <;> dsimp only [shift,highShift,meanShift] <;> omega
+theorem shift_le_high (k : KnownPiece) i : k.shift i ≤ highShift i := by
+  cases k <;> dsimp [shift,highShift,meanShift] <;> omega
 
-theorem slow_shift_room (k l : KnownPiece) (i j p : ℕ)
+theorem slow_shift_room (k l : KnownPiece) i j p
     (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p) :
     k.shift i+l.shift j+1 < meanForceShift p := by
   have hk := k.shift_le_high i
@@ -88,73 +94,64 @@ theorem slow_shift_room (k l : KnownPiece) (i j p : ℕ)
   have hs := slow_high_high_room i j p hi hj hij
   omega
 
-theorem fast_mean_shift_room (l : KnownPiece) (i j p : ℕ)
+theorem fast_mean_shift_room (l : KnownPiece) i j p
     (hi : 2 ≤ i) (hj : 1 ≤ j) (hij : i+j=p+1) :
-    KnownPiece.mean.shift i+l.shift j+1 < highForceShift p := by
+    mean.shift i+l.shift j+1 < highForceShift p := by
   have hl := l.shift_le_high j
   have hs := fast_mean_high_room i j p hi hj hij
   change meanShift i+_+1 < _
   omega
 
-theorem fast_corrector_shift_room (l : KnownPiece) (i j p : ℕ)
+theorem fast_corrector_shift_room (l : KnownPiece) i j p
     (hi : 2 ≤ i) (hj : 1 ≤ j) (hij : i+j=p+1) :
-    KnownPiece.corrector.shift i+l.shift j+1 < meanForceShift p := by
+    corrector.shift i+l.shift j+1 < meanForceShift p := by
   have hl := l.shift_le_high j
   have hs := fast_corrector_high_room i j p hi hj hij
   change highShift (i-1)+_+1 < _
   omega
 
-theorem envelope_slow_mean (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem slow_profile_mean (k l : KnownPiece) S i j p
     (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p) (t : K) :
-    k.envelope S i t*l.envelope S j t ≤ S.mean p t := by
-  cases k <;> cases l <;> dsimp only [envelope]
-  all_goals first
-    | exact S.slow_high_high_mean_bound i j p hi hj hij t
-    | exact S.slow_mean_high_mean_bound i j p hi hj hij t
-    | exact S.slow_mean_mean_bound i j p hi hj hij t
-    | simpa only [mul_comm] using S.slow_mean_high_mean_bound j i p hj hi (by omega) t
+    k.profile S i t*l.profile S j t ≤ S.mean p t := by
+  exact (mul_le_mul (k.profile_le_envelope S i t) (l.profile_le_envelope S j t)
+    (l.profile_pos S j t).le (k.envelope_pos S i t).le).trans
+      ((show k.envelope S i t*l.envelope S j t ≤ S.mean p t by
+          cases k <;> cases l <;> dsimp [envelope]
+          all_goals first
+            | exact S.slow_high_high_mean_bound i j p hi hj hij t
+            | exact S.slow_mean_high_mean_bound i j p hi hj hij t
+            | exact S.slow_mean_mean_bound i j p hi hj hij t
+            | simpa [mul_comm] using S.slow_mean_high_mean_bound j i p hj hi (by omega) t))
 
-theorem envelope_slow_high (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem slow_profile_high (k l : KnownPiece) S i j p
     (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p)
     (hhigh : ¬ (k = .mean ∧ l = .mean)) (t : K) :
-    k.envelope S i t*l.envelope S j t ≤ S.high p t := by
-  cases k <;> cases l <;> dsimp only [envelope]
-  all_goals first
-    | exact S.slow_high_high_high_bound i j p hi hj hij t
-    | exact S.slow_mean_high_high_bound i j p hi hj hij t
-    | simpa only [mul_comm] using S.slow_mean_high_high_bound j i p hj hi (by omega) t
-    | exact (hhigh ⟨rfl,rfl⟩).elim
-
-theorem slow_profile_mean (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
-    (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p) (t : K) :
-    k.profile S i t*l.profile S j t ≤ S.mean p t :=
-  (mul_le_mul (k.profile_le_envelope S i t) (l.profile_le_envelope S j t)
+    k.profile S i t*l.profile S j t ≤ S.high p t := by
+  exact (mul_le_mul (k.profile_le_envelope S i t) (l.profile_le_envelope S j t)
     (l.profile_pos S j t).le (k.envelope_pos S i t).le).trans
-      (envelope_slow_mean k l S i j p hi hj hij t)
+      ((show k.envelope S i t*l.envelope S j t ≤ S.high p t by
+          cases k <;> cases l <;> dsimp [envelope]
+          all_goals first
+            | exact S.slow_high_high_high_bound i j p hi hj hij t
+            | exact S.slow_mean_high_high_bound i j p hi hj hij t
+            | simpa [mul_comm] using S.slow_mean_high_high_bound j i p hj hi (by omega) t
+            | exact (hhigh ⟨rfl,rfl⟩).elim))
 
-theorem slow_profile_high (k l : KnownPiece) (S : Scales K) (i j p : ℕ)
-    (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p)
-    (hhigh : ¬ (k = .mean ∧ l = .mean)) (t : K) :
-    k.profile S i t*l.profile S j t ≤ S.high p t :=
-  (mul_le_mul (k.profile_le_envelope S i t) (l.profile_le_envelope S j t)
-    (l.profile_pos S j t).le (k.envelope_pos S i t).le).trans
-      (envelope_slow_high k l S i j p hi hj hij hhigh t)
-
-theorem fast_mean_profile_high (l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem fast_mean_profile_high (l : KnownPiece) S i j p
     (hl : l ≠ .mean) (hi : 1 ≤ i) (hj : 1 ≤ j) (hij : i+j=p+1) (t : K) :
-    KnownPiece.mean.profile S i t*l.profile S j t ≤ S.high p t :=
+    mean.profile S i t*l.profile S j t ≤ S.high p t :=
   (mul_le_mul_of_nonneg_left (l.profile_le_high S j hl t) (S.mean_pos i t).le).trans_eq
     (S.fast_mean_high_bound i j p hi hj hij t)
 
-theorem fast_corrector_profile_mean (l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem fast_corrector_profile_mean (l : KnownPiece) S i j p
     (hl : l ≠ .mean) (hi : 2 ≤ i) (hj : 1 ≤ j) (hij : i+j=p+1) (t : K) :
-    KnownPiece.corrector.profile S i t*l.profile S j t ≤ S.mean p t :=
+    corrector.profile S i t*l.profile S j t ≤ S.mean p t :=
   (mul_le_mul_of_nonneg_left (l.profile_le_high S j hl t) (S.high_pos (i-1) t).le).trans
     (S.fast_corrector_high_mean_bound i j p hi hj hij t)
 
-theorem fast_corrector_profile_high (l : KnownPiece) (S : Scales K) (i j p : ℕ)
+theorem fast_corrector_profile_high (l : KnownPiece) S i j p
     (hl : l ≠ .mean) (hi : 2 ≤ i) (hj : 1 ≤ j) (hij : i+j=p+1) (t : K) :
-    KnownPiece.corrector.profile S i t*l.profile S j t ≤ S.high p t :=
+    corrector.profile S i t*l.profile S j t ≤ S.high p t :=
   (mul_le_mul_of_nonneg_left (l.profile_le_high S j hl t) (S.high_pos (i-1) t).le).trans
     (S.fast_corrector_high_high_bound i j p hi hj hij t)
 

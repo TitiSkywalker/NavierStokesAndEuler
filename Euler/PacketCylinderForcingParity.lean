@@ -63,8 +63,7 @@ theorem PrefixOdd.knownJet_value_odd (H : PrefixOdd T p a) (hp : 1 ≤ p) (i : �
   intro t x θ
   by_cases hi : i < p
   · by_cases hz : i = 0
-    · subst i
-      simp [knownJets,history,velocityJet,show (0 : ℕ) < p by omega]
+    · simp_all [knownJets, history, velocityJet]
     · simp only [knownJets,history,hi,ite_true,velocityJet,hz]
       change (a i).high (t,(-x,-θ)) + (a i).mean (t,(-x,-θ)) +
         (a (i-1)).corrector (t,(-x,-θ)) =
@@ -80,11 +79,9 @@ theorem PrefixFields.nonlinear_odd (F : PrefixFields P T p a) (H : PrefixOdd T p
     (hI : ∀ (t : Icc (0 : ℝ) T) x θ, O.inverseFrame (t,(-x,-θ)) = O.inverseFrame (t,(x,θ)))
     (hN : ∀ (t : Icc (0 : ℝ) T) x θ, O.normal (t,(-x,-θ)) = O.normal (t,(x,θ))) :
     JointOdd T (fun z => nonlinearGrade (p+1) p (O.inverseFrame z) (O.normal z) (knownJets O p a z)) := by
-  have hs (i j : ℕ) := (F.knownJet O hp j).slowAdvection_odd O.inverseFrame hI
-    (H.knownJet_value_odd (O := O) hp i) (H.knownJet_value_odd (O := O) hp j)
-  have ha (i j : ℕ) := (F.knownJet O hp j).fastAdvection_odd O.normal hN
-    (H.knownJet_value_odd (O := O) hp i) (H.knownJet_value_odd (O := O) hp j)
-  exact (JointOdd.convolution (p+1) p _ hs).add (JointOdd.convolution (p+1) (p+1) _ ha)
+  exact (JointOdd.convolution (p+1) p _ (fun (i j : ℕ) ↦ (F.knownJet O hp j).slowAdvection_odd O.inverseFrame hI
+      (H.knownJet_value_odd (O := O) hp i) (H.knownJet_value_odd (O := O) hp j))).add (JointOdd.convolution (p+1) (p+1) _ (fun (i j : ℕ) ↦ (F.knownJet O hp j).fastAdvection_odd O.normal hN
+      (H.knownJet_value_odd (O := O) hp i) (H.knownJet_value_odd (O := O) hp j)))
 
 theorem PrefixFields.knownForce_odd (F : PrefixFields P T p a) (H : PrefixOdd T p a)
     (C : CoefficientData P T O) (hp : 1 ≤ p) (hT : 0 < T)
@@ -96,21 +93,17 @@ theorem PrefixFields.knownForce_odd (F : PrefixFields P T p a) (H : PrefixOdd T 
     (hN : ∀ (t : Icc (0 : ℝ) T) x θ, O.normal (t,(-x,-θ)) = O.normal (t,(x,θ))) :
     JointOdd T (EulerPacketProfileRecursion.knownForce O p a) := by
   have hC := H.corrector (p-1) (by omega)
-  have ht : JointOdd T corrector_t :=
-    (F.corrector (p-1) (by omega)).timeDerivative_odd Ct hT hCt hC
-  have hL : JointOdd T (fun z => linearPart (O.strain z) (slicedJet O.interval (a (p-1)).corrector z)) := by
-    intro t x θ
-    change (slicedJet O.interval (a (p-1)).corrector (t,(-x,-θ))).2 timeDirection +
-      O.strain (t,(-x,-θ)) ((a (p-1)).corrector (t,(-x,-θ))) =
-        -((slicedJet O.interval (a (p-1)).corrector (t,(x,θ))).2 timeDirection +
-          O.strain (t,(x,θ)) ((a (p-1)).corrector (t,(x,θ))))
-    simp only [C.interval_eq,(F.corrector (p-1) (by omega)).slicedJet_temporal hT Ct hCt,
-      ht t x θ,hM t x θ,hC t x θ,map_neg,neg_add]
-  have hQ : JointOdd T (fun z => slowPressure (O.inverseFrame z) (pressureJet (a (p-1)).highPressure z)) := by
-    intro t x θ
-    change (O.inverseFrame (t,(-x,-θ))).adjoint (pressureGradient (a (p-1)).highPressure (t,(-x,-θ))) =
-      -((O.inverseFrame (t,(x,θ))).adjoint (pressureGradient (a (p-1)).highPressure (t,(x,θ))))
-    rw [hI,hpressure,map_neg]
-  exact ((hL.add hQ).add (F.nonlinear_odd H hp hI hN)).neg
+  exact (((show JointOdd T (fun z => linearPart (O.strain z) (slicedJet O.interval (a (p-1)).corrector z)) by
+      intro t x θ
+      change (slicedJet O.interval (a (p-1)).corrector (t,(-x,-θ))).2 timeDirection +
+        O.strain (t,(-x,-θ)) ((a (p-1)).corrector (t,(-x,-θ))) =
+          -((slicedJet O.interval (a (p-1)).corrector (t,(x,θ))).2 timeDirection +
+            O.strain (t,(x,θ)) ((a (p-1)).corrector (t,(x,θ))))
+      simp only [C.interval_eq,(F.corrector (p-1) (by omega)).slicedJet_temporal hT Ct hCt,
+        ((F.corrector (p-1) (by omega)).timeDerivative_odd Ct hT hCt hC : JointOdd T corrector_t) t x θ,hM t x θ,hC t x θ,map_neg,neg_add]).add (show JointOdd T (fun z => slowPressure (O.inverseFrame z) (pressureJet (a (p-1)).highPressure z)) by
+      intro t x θ
+      change (O.inverseFrame (t,(-x,-θ))).adjoint (pressureGradient (a (p-1)).highPressure (t,(-x,-θ))) =
+        -((O.inverseFrame (t,(x,θ))).adjoint (pressureGradient (a (p-1)).highPressure (t,(x,θ))))
+      simp only [hI, hpressure, map_neg])).add (F.nonlinear_odd H hp hI hN)).neg
 
 end EulerPacketCylinderField

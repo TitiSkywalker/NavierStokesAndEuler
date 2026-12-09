@@ -1,0 +1,19 @@
+[2026-12-08T15:18:49Z INFO  treant_optim::base] extract plan: proof_rules: asks proof_trees (core,occurrences,needs,tactics,used_fvars,goals); a cache miss extracts proof_trees (core,occurrences,needs,tactics,used_fvars,goals)
+[2026-12-08T15:18:49Z INFO  treant_optim::pipeline] == proof_rules (step 1/1)
+[2026-12-08T15:18:49Z INFO  treant_optim::base] analyzing /data/liguchan/Lean/work/ns-rewrite (proof_trees (core,occurrences,needs,tactics,used_fvars,goals))
+[2026-12-08T15:18:49Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-08T15:18:58Z INFO  treant_project::builder] import graph: 2572 files
+[2026-12-08T15:18:58Z INFO  treant_lean::extractor] extraction cache (proof_trees (core,occurrences,needs,tactics,used_fvars,goals)): 227 files unchanged, 2345 to extract
+[2026-12-08T15:22:22Z INFO  treant_lean::extractor] Extracted 2572 files in 204.5s (sum of per-file times 25357.1s, speedup 123.97x on 256 workers)
+[2026-12-08T15:22:23Z INFO  treant_project::builder] forest: 35278 declarations, 365842 edges
+[2026-12-08T15:23:13Z INFO  treant_optim_tree::gate] regenerate: pre-check: 292 files compiled, 0 restored
+[2026-12-08T15:23:13Z INFO  treant_optim_tree::gate] regenerate: running lake build, round 1 (292 remaining)
+lake build: 8763/8902 jobs (98%)
+lake build: 8763/9344 jobs (93%)
+[2026-12-08T15:26:16Z INFO  treant_optim::base] proof_rules       ok      292 files      446s  292 files rewritten (3412 theorems changed, 0 files restored)
+[2026-12-08T15:26:17Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    proof_rules       ok      292 files      446s  292 files rewritten (3412 theorems changed, 0 files restored)
+workspace: /data/liguchan/Lean/work/ns-rewrite
+proof_rules       ok      292 files      446s  292 files rewritten (3412 theorems changed, 0 files restored)
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

@@ -72,77 +72,58 @@ theorem accelerationField_memLp_and_bound (B R C S C₁ S₁ : ℝ)
         2 (liftMeasure P)).toReal ≤
           (C₁+3*B*R*C)*(accelerationLpRadius R S S₁)^n*(n.factorial : ℝ)^2 := by
   let U := accelerationLpRadius R S S₁
-  have hU : 0 ≤ U := by dsimp [U,accelerationLpRadius]; positivity
-  have hRU : 4*R ≤ U := by dsimp [U,accelerationLpRadius]; linarith
-  have hSU : S ≤ U := by dsimp [U,accelerationLpRadius]; linarith
-  have hS₁U : S₁ ≤ U := by dsimp [U,accelerationLpRadius]; linarith
   let f : LiftTangent → LiftTangent →L[ℝ] LiftTangent := fderiv ℝ (A.field t : LiftTangent → LiftTangent)
   let g : LiftTangent → LiftTangent := A.field t
   have hf : ContDiff ℝ ∞ f := (A.smooth t).fderiv_right (m := ∞) (by simp)
   have hg : ContDiff ℝ ∞ g := A.smooth t
-  have hfB (j : ℕ) (q : LiftDomain P) :
-      ‖iteratedFDeriv ℝ j f (sectionPoint P q)‖ ≤ (B*R)*majorant U 0 j := by
-    rw [norm_iteratedFDeriv_fderiv]
-    have h := field_jet_bound T A B R hb (j+1) t (sectionPoint P q)
-    calc
-      _ ≤ B*majorant R 1 j := by simpa only [majorant,mul_assoc] using h
-      _ ≤ B*(R*majorant (4*R) 0 j) :=
-        mul_le_mul_of_nonneg_left (majorant_one_le_radius_four R hR j) hB
-      _ ≤ (B*R)*majorant U 0 j := by
-        rw [← mul_assoc]
-        exact mul_le_mul_of_nonneg_left (majorant_radius_mono (4*R) U (by positivity) hRU 0 j)
-          (mul_nonneg hB hR)
-  have hgC (j : ℕ) :
-      (eLpNorm (fun q => iteratedFDeriv ℝ j g (sectionPoint P q)) 2 (liftMeasure P)).toReal ≤
-        C*majorant U 0 j := by
-    calc
-      _ ≤ C*S^j*(j.factorial : ℝ)^2 := hNorm t j
-      _ = C*majorant S 0 j := by simp only [majorant,Nat.add_zero,mul_assoc]
-      _ ≤ C*majorant U 0 j :=
-        mul_le_mul_of_nonneg_left (majorant_radius_mono S U hS hSU 0 j) hC
-  have hm : AEStronglyMeasurable
-      (fun q => iteratedFDeriv ℝ n (fun y => f y (g y)) (sectionPoint P q)) (liftMeasure P) :=
-    (((hf.clm_apply hg).continuous_iteratedFDeriv (m := n) (by simp)).measurable.comp
-      (sectionPoint_measurable P)).aestronglyMeasurable
   obtain ⟨hp,hn⟩ := EulerGevreyProductLp.clm_apply_memLp_and_bound (liftMeasure P) (sectionPoint P)
-    f g hf hg n hm U (B*R) C hU (mul_nonneg hB hR) hC 0 0
-    (fun j _ => hfB j) (fun j _ => hLp t j) (fun j _ => hgC j)
+    f g hf hg n ((((hf.clm_apply hg).continuous_iteratedFDeriv (m := n) (by simp)).measurable.comp
+        (sectionPoint_measurable P)).aestronglyMeasurable : AEStronglyMeasurable
+      (fun q => iteratedFDeriv ℝ n (fun y => f y (g y)) (sectionPoint P q)) (liftMeasure P)) U (B*R) C (show 0 ≤ U by dsimp [U,accelerationLpRadius]; positivity) (mul_nonneg hB hR) hC 0 0
+    (fun j _ => (fun (j : ℕ) (q : LiftDomain P) ↦ show ‖iteratedFDeriv ℝ j f (sectionPoint P q)‖ ≤ (B*R)*majorant U 0 j by
+        rw [norm_iteratedFDeriv_fderiv]
+        calc
+          _ ≤ B*majorant R 1 j := by simpa only [majorant,mul_assoc] using (field_jet_bound T A B R hb (j+1) t (sectionPoint P q))
+          _ ≤ B*(R*majorant (4*R) 0 j) :=
+            mul_le_mul_of_nonneg_left (majorant_one_le_radius_four R hR j) hB
+          _ ≤ (B*R)*majorant U 0 j := by
+            rw [← mul_assoc]
+            exact mul_le_mul_of_nonneg_left (majorant_radius_mono (4*R) U (by positivity) (show 4*R ≤ U by dsimp [U,accelerationLpRadius]; linarith) 0 j)
+              (mul_nonneg hB hR)) j) (fun j _ => hLp t j) (fun j _ => (fun (j : ℕ) ↦ show (eLpNorm (fun q => iteratedFDeriv ℝ j g (sectionPoint P q)) 2 (liftMeasure P)).toReal ≤
+        C*majorant U 0 j by
+        calc
+          _ ≤ C*S^j*(j.factorial : ℝ)^2 := hNorm t j
+          _ = C*majorant S 0 j := by simp only [majorant,Nat.add_zero,mul_assoc]
+          _ ≤ C*majorant U 0 j :=
+            mul_le_mul_of_nonneg_left (majorant_radius_mono S U hS (show S ≤ U by dsimp [U,accelerationLpRadius]; linarith) 0 j) hC) j)
   let v : LiftDomain P → LiftTangent [×n]→L[ℝ] LiftTangent :=
     fun q => jetSeries P (A₁.field t : LiftTangent → LiftTangent) q n
   let w : LiftDomain P → LiftTangent [×n]→L[ℝ] LiftTangent :=
     fun q => iteratedFDeriv ℝ n (fun y => f y (g y)) (sectionPoint P q)
-  have he : (fun q => jetSeries P (accelerationField T A A₁ t) q n) = v+w := by
-    funext q
-    exact fun_iteratedFDeriv_add_apply ((A₁.smooth t).contDiffAt.of_le (by simp))
-      ((hf.clm_apply hg).contDiffAt.of_le (by simp))
-  have hv : MemLp v 2 (liftMeasure P) := hLp₁ t n
-  have hw : MemLp w 2 (liftMeasure P) := hp
   let H : Fin 2 → LiftDomain P → ℝ := fun i q => if i=0 then ‖v q‖ else ‖w q‖
-  have hH (i : Fin 2) : MemLp (H i) 2 (liftMeasure P) := by
-    fin_cases i
-    · exact hv.norm
-    · exact hw.norm
-  have hmacc : AEStronglyMeasurable
-      (fun q => jetSeries P (accelerationField T A A₁ t) q n) (liftMeasure P) :=
-    (((accelerationField_contDiff T A A₁ t).continuous_iteratedFDeriv (m := n) (by simp)).measurable.comp
-      (sectionPoint_measurable P)).aestronglyMeasurable
-  have hdom (q : LiftDomain P) : ‖jetSeries P (accelerationField T A A₁ t) q n‖ ≤
-      ∑ i : Fin 2, H i q := by
-    rw [congrFun he q]
-    simpa only [Fin.sum_univ_two,H,ite_true,Fin.isValue,one_ne_zero,ite_false,Pi.add_apply]
-      using norm_add_le (v q) (w q)
   obtain ⟨hacc,hreal⟩ := EulerGevreyProductLp.finite_domination (liftMeasure P) Finset.univ
-    (fun q => jetSeries P (accelerationField T A A₁ t) q n) hmacc H (fun i _ => hH i) hdom
+    (fun q => jetSeries P (accelerationField T A A₁ t) q n) ((((accelerationField_contDiff T A A₁ t).continuous_iteratedFDeriv (m := n) (by simp)).measurable.comp
+        (sectionPoint_measurable P)).aestronglyMeasurable : AEStronglyMeasurable
+      (fun q => jetSeries P (accelerationField T A A₁ t) q n) (liftMeasure P)) H (fun i _ => (fun (i : Fin 2) ↦ show MemLp (H i) 2 (liftMeasure P) by
+        fin_cases i
+        · apply (hLp₁ t n : MemLp v 2 (liftMeasure P)).norm
+        · exact (hp : MemLp w 2 (liftMeasure P)).norm) i) (fun (q : LiftDomain P) ↦ show ‖jetSeries P (accelerationField T A A₁ t) q n‖ ≤
+      ∑ i : Fin 2, H i q by
+        rw [congrFun (show (fun q => jetSeries P (accelerationField T A A₁ t) q n) = v+w by
+            funext q
+            exact fun_iteratedFDeriv_add_apply ((A₁.smooth t).contDiffAt.of_le (by simp))
+              ((hf.clm_apply hg).contDiffAt.of_le (by simp))) q]
+        simpa only [Fin.sum_univ_two,H,ite_true,Fin.isValue,one_ne_zero,ite_false,Pi.add_apply]
+          using norm_add_le (v q) (w q))
   refine ⟨hacc,?_⟩
-  have hreal' : (eLpNorm (fun q => jetSeries P (accelerationField T A A₁ t) q n)
-      2 (liftMeasure P)).toReal ≤ (eLpNorm v 2 (liftMeasure P)).toReal+(eLpNorm w 2 (liftMeasure P)).toReal := by
-    simpa only [Fin.sum_univ_two,H,ite_true,one_ne_zero,ite_false,eLpNorm_norm] using hreal
-  have hn₁ : (eLpNorm v 2 (liftMeasure P)).toReal ≤ C₁*majorant U 0 n := by
-    apply (hNorm₁ t n).trans
-    simpa only [majorant,Nat.add_zero,mul_assoc] using
-      mul_le_mul_of_nonneg_left (majorant_radius_mono S₁ U hS₁ hS₁U 0 n) hC₁
-  exact hreal'.trans ((add_le_add hn₁ hn).trans_eq (by
-    simp only [majorant,Nat.add_zero]; dsimp [U]; ring))
+  exact (show (eLpNorm (fun q => jetSeries P (accelerationField T A A₁ t) q n)
+      2 (liftMeasure P)).toReal ≤ (eLpNorm v 2 (liftMeasure P)).toReal+(eLpNorm w 2 (liftMeasure P)).toReal by simpa only [Fin.sum_univ_two,H,ite_true,one_ne_zero,ite_false,eLpNorm_norm] using hreal).trans ((add_le_add (show (eLpNorm v 2 (liftMeasure P)).toReal ≤ C₁*majorant U 0 n by
+      apply (hNorm₁ t n).trans
+      simpa only [majorant,Nat.add_zero,mul_assoc] using
+        mul_le_mul_of_nonneg_left (majorant_radius_mono S₁ U hS₁ (show S₁ ≤ U by dsimp [U,accelerationLpRadius]; linarith) 0 n) hC₁) hn).trans_eq (by
+    simp only [majorant,Nat.add_zero]
+    dsimp [U]
+    ring))
 
 variable (hA : ∀ (c : AddSubgroup.zmultiples P) (t : Icc (0 : ℝ) T) z,
     A.field t (z.1,(c : ℝ)+z.2)=A.field t z)
@@ -153,13 +134,11 @@ include hA hA₁ in
 omit [Fact (0 < P)] in
 theorem accelerationField_deck (t : Icc (0 : ℝ) T) (c : AddSubgroup.zmultiples P) (z : LiftTangent) :
     accelerationField T A A₁ t (z.1,(c : ℝ)+z.2)=accelerationField T A A₁ t z := by
-  have hd : fderiv ℝ (A.field t : LiftTangent → LiftTangent) (z.1,(c : ℝ)+z.2) =
-      fderiv ℝ (A.field t : LiftTangent → LiftTangent) z := by
-    apply ContinuousLinearMap.ext
-    intro v
-    have h := congrArg (fun L : LiftTangent [×1]→L[ℝ] LiftTangent => L (fun _ => v))
-      (iteratedFDeriv_deck P (A.field t : LiftTangent → LiftTangent) (fun d w => hA d t w) 1 c z)
-    simpa only [iteratedFDeriv_one_apply] using h
-  simp only [accelerationField,hA,hA₁,hd]
+  simp only [accelerationField,hA,hA₁,(show fderiv ℝ (A.field t : LiftTangent → LiftTangent) (z.1,(c : ℝ)+z.2) =
+      fderiv ℝ (A.field t : LiftTangent → LiftTangent) z by
+      apply ContinuousLinearMap.ext
+      intro v
+      simpa only [iteratedFDeriv_one_apply] using (congrArg (fun L : LiftTangent [×1]→L[ℝ] LiftTangent => L (fun _ => v))
+          (iteratedFDeriv_deck P (A.field t : LiftTangent → LiftTangent) (fun d w => hA d t w) 1 c z)))]
 
 end EulerSmoothCylinderFlow

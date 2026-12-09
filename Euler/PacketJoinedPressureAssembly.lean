@@ -46,7 +46,7 @@ def pressureGradientWitness (κ : ℝ) (m : Space) :
   GradientWitness.compact (scalar τ hτ hτT B Y)
     (pressurePath τ hτ hτT B Y) (pressurePath_orbit τ hτ hτT B Y)
     (scalar_eq_pointField τ hτ hτT B Y) D.support D.support_compact
-    (fun t => scalar_zero_outside τ hτ hτT B Y t)
+    (scalar_zero_outside τ hτ hτT B Y ·)
 
 end EulerTransversePacketPrimary
 
@@ -188,8 +188,8 @@ def initializedCoordinatePressureField (N : ℕ) (k : ℝ) (hk : k ≠ 0) :
   pressureField D k hk
     ((initializedPressureWitness M D hTime τ hτ hτT B δ hδ ξ hs α N k⁻¹).changeTime hTime)
 
-theorem initializedCoordinatePressureField_mem (N : ℕ) (k : ℝ) (hk : k ≠ 0)
-    (t : Icc (0 : ℝ) D.T) :
+theorem initializedCoordinatePressureField_mem N k hk
+    t :
     (initializedCoordinatePressureField M D hTime τ hτ hτT B δ hδ ξ hs α N k hk).path t ∈
       gradientSpace period k⁻¹ D.m₀ :=
   pressureField_mem D k hk _ t

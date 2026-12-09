@@ -45,37 +45,32 @@ def acceleration (P P₁ P₂ D D₁ D₂ : SmoothTimeField K E E) : SmoothTimeF
   (((((P₂.compDisplacement D).add (firstTerm P₁ D D₁)).add
     (firstTerm P₁ D D₁)).add (secondTerm P D D₁)).add D₂).add (firstTerm P D D₂)
 
-@[simp] theorem firstTerm_apply (P D V : SmoothTimeField K E E) (t : K) (x : E) :
+@[simp] theorem firstTerm_apply P D V (t : K) x :
     (firstTerm P D V).field t x = fderiv ℝ (P.field t : E → E) (x+D.field t x) (V.field t x) := by
   change P.derivativeField t (x+D.field t x) (V.field t x) = _
   rw [P.derivativeField_eq]
 
-@[simp] theorem secondTerm_apply (P D V : SmoothTimeField K E E) (t : K) (x : E) :
+@[simp] theorem secondTerm_apply P D V (t : K) x :
     (secondTerm P D V).field t x =
       fderiv ℝ (fderiv ℝ (P.field t : E → E)) (x+D.field t x) (V.field t x) (V.field t x) := by
   change P.derivative.derivativeField t (x+D.field t x) (V.field t x) (V.field t x) = _
-  rw [P.derivative.derivativeField_eq]
-  have he : (P.derivative.field t : E → E →L[ℝ] E) = fderiv ℝ (P.field t : E → E) :=
-    funext (P.derivativeField_eq t)
-  rw [he]
+  simp only [P.derivative.derivativeField_eq, (funext (P.derivativeField_eq t) : (P.derivative.field t : E → E →L[ℝ] E) = fderiv ℝ (P.field t : E → E))]
 
-@[simp] theorem displacement_apply (P D : SmoothTimeField K E E) (t : K) (x : E) :
+@[simp] theorem displacement_apply P D (t : K) (x : E) :
     (displacement P D).field t x = P.field t (x+D.field t x)+D.field t x := rfl
 
-@[simp] theorem velocity_apply (P P₁ D D₁ : SmoothTimeField K E E) (t : K) (x : E) :
+@[simp] theorem velocity_apply P P₁ D D₁ (t : K) x :
     (velocity P P₁ D D₁).field t x = P₁.field t (x+D.field t x)+D₁.field t x+
-      fderiv ℝ (P.field t : E → E) (x+D.field t x) (D₁.field t x) := by
-  simp only [velocity,SmoothTimeField.add_apply,compDisplacement_apply,firstTerm_apply]
+      fderiv ℝ (P.field t : E → E) (x+D.field t x) (D₁.field t x) := by simp [velocity, SmoothTimeField.add_apply, compDisplacement_apply, firstTerm_apply]
 
-@[simp] theorem acceleration_apply (P P₁ P₂ D D₁ D₂ : SmoothTimeField K E E) (t : K) (x : E) :
+@[simp] theorem acceleration_apply P P₁ P₂ D D₁ D₂ (t : K) x :
     (acceleration P P₁ P₂ D D₁ D₂).field t x = P₂.field t (x+D.field t x)+
       fderiv ℝ (P₁.field t : E → E) (x+D.field t x) (D₁.field t x)+
       fderiv ℝ (P₁.field t : E → E) (x+D.field t x) (D₁.field t x)+
       fderiv ℝ (fderiv ℝ (P.field t : E → E)) (x+D.field t x) (D₁.field t x) (D₁.field t x)+
-      D₂.field t x+fderiv ℝ (P.field t : E → E) (x+D.field t x) (D₂.field t x) := by
-  simp only [acceleration,SmoothTimeField.add_apply,compDisplacement_apply,firstTerm_apply,secondTerm_apply]
+      D₂.field t x+fderiv ℝ (P.field t : E → E) (x+D.field t x) (D₂.field t x) := by simp [acceleration, SmoothTimeField.add_apply, compDisplacement_apply, firstTerm_apply, secondTerm_apply]
 
-theorem map_composition (P D : SmoothTimeField K E E) (t : K) (x : E) :
+theorem map_composition P D (t : K) (x : E) :
     x+(displacement P D).field t x =
       (x+D.field t x)+P.field t (x+D.field t x) := by
   rw [displacement_apply]
@@ -88,10 +83,9 @@ variable {T : ℝ} {hT : 0 ≤ T} [CompleteSpace E]
 
 theorem displacement_time (hP : TimeDerivative T hT P P₁) (hD : TimeDerivative T hT D D₁) :
     TimeDerivative T hT (displacement P D) (velocity P P₁ D D₁) := by
-  have h := (hP.compDisplacement hD).add hD
-  apply h.congr_fields (fun _ _ => rfl)
+  apply ((hP.compDisplacement hD).add hD).congr_fields (fun _ _ => rfl)
   intro t x
-  simp only [velocity,firstTerm,SmoothTimeField.add_apply,compDisplacement_apply]
+  simp [velocity,firstTerm,SmoothTimeField.add_apply,compDisplacement_apply]
   abel
 
 variable [FiniteDimensional ℝ E]
@@ -99,12 +93,9 @@ variable [FiniteDimensional ℝ E]
 theorem velocity_time (hP : TimeDerivative T hT P P₁) (hP₁ : TimeDerivative T hT P₁ P₂)
     (hD : TimeDerivative T hT D D₁) (hD₁ : TimeDerivative T hT D₁ D₂) :
     TimeDerivative T hT (velocity P P₁ D D₁) (acceleration P P₁ P₂ D D₁ D₂) := by
-  have hd := SmoothTimeField.TimeDerivative.derivative T hT P P₁ hP
-  have hp := (hd.compDisplacement hD).applyField hD₁
-  have h := ((hP₁.compDisplacement hD).add hD₁).add hp
-  apply h.congr_fields (fun _ _ => rfl)
+  apply (((hP₁.compDisplacement hD).add hD₁).add (((TimeDerivative.derivative T hT P P₁ hP).compDisplacement hD).applyField hD₁)).congr_fields (fun _ _ => rfl)
   intro t x
-  simp only [acceleration,firstTerm,secondTerm,SmoothTimeField.add_apply,applyField_apply,compDisplacement_apply,
+  simp [acceleration,firstTerm,secondTerm,SmoothTimeField.add_apply,applyField_apply,compDisplacement_apply,
     _root_.add_apply]
   abel
 

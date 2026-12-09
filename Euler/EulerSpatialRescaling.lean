@@ -45,10 +45,7 @@ def pressure (ell : ℝ) (p : ℝ × E → ℝ) (q : ℝ × E) : ℝ :=
 omit [CompleteSpace E] in
 theorem velocity_hasFDerivAt (ell : ℝ) (u : ℝ × E → E) (q : ℝ × E)
     (hu : DifferentiableAt ℝ u (coordinates ell q)) :
-    HasFDerivAt (velocity ell u) (ell • (fderiv ℝ u (coordinates ell q)).comp (coordinates ell)) q := by
-  have hc : HasFDerivAt (coordinates ell : ℝ × E → ℝ × E) (coordinates ell) q :=
-    (coordinates (E := E) ell).hasFDerivAt
-  exact (hu.hasFDerivAt.comp q hc).const_smul ell
+    HasFDerivAt (velocity ell u) (ell • (fderiv ℝ u (coordinates ell q)).comp (coordinates ell)) q := (hu.hasFDerivAt.comp q ((coordinates (E := E) ell).hasFDerivAt : HasFDerivAt (coordinates ell : ℝ × E → ℝ × E) (coordinates ell) q)).const_smul ell
 
 theorem pressure_gradient (ell : ℝ) (hell : ell ≠ 0) (p : ℝ × E → ℝ) (q : ℝ × E)
     (hp : DifferentiableAt ℝ (fun y => p (q.1,y)) (ell⁻¹ • q.2)) :
@@ -63,6 +60,10 @@ theorem pressure_gradient (ell : ℝ) (hell : ell ≠ 0) (p : ℝ × E → ℝ) 
   simp only [smul_apply,comp_apply,id_apply,map_smul,smul_eq_mul]
   field_simp [hell]
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem momentumResidual_eq (ell : ℝ) (hell : ell ≠ 0)
     (u : ℝ × E → E) (p : ℝ × E → ℝ) (q : ℝ × E)
     (hu : DifferentiableAt ℝ u (coordinates ell q))
@@ -72,9 +73,7 @@ theorem momentumResidual_eq (ell : ℝ) (hell : ell ≠ 0)
   unfold momentumResidual
   rw [(velocity_hasFDerivAt ell u q hu).fderiv,pressure_gradient ell hell p q hp]
   simp only [smul_apply,comp_apply]
-  have hd : coordinates ell ((1 : ℝ),velocity ell u q) = (1,u (coordinates ell q)) := by
-    simp only [coordinates_apply,velocity,smul_smul,inv_mul_cancel₀ hell,one_smul]
-  rw [hd,← smul_add]
+  rw [(show coordinates ell ((1 : ℝ),velocity ell u q) = (1,u (coordinates ell q)) by simp only [coordinates_apply,velocity,smul_smul,inv_mul_cancel₀ hell,one_smul]),← smul_add]
   rfl
 
 theorem momentumResidual_zero (ell : ℝ) (hell : ell ≠ 0)

@@ -45,7 +45,7 @@ variable {O : Operators} {C : CoefficientData P T O} (BC : CoefficientBudget C)
 theorem tail_grade_bound
     (hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S R i)
     (hN : 1 ≤ N) (hR : 1 ≤ R) (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ R)
-    (ha : a 0=0) (hb : (a 1).mean=0) (n : ℕ) (hn : N+1 ≤ n) :
+    ha (hb : (a 1).mean=0) n hn :
     (tailGradeField hT G C ha n hn).WordBound 6 R
       ((1+18*((N+2 : ℕ) : ℝ)^2)*BC.termCost*S.H0^(2*n+2)) (110*(n+1)) :=
   (prefixThrough_bound hT G hG).tail_grade_bound BC hT hN hR hRc

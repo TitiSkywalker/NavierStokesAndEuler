@@ -54,7 +54,7 @@ def momentumForcing (H : C(Icc (0 : ℝ) T, E →L[ℝ] E))
     (timeMultiplier T hT Q).adjoint f
 
 /-- The momentum field is pointwise `Q(t)* u(t)` almost everywhere. -/
-theorem momentum_ae (u : TimeLp T E) :
+theorem momentum_ae u :
     (momentum T hT Q u : ℝ → U) =ᵐ[timeMeasure T]
       fun t => (extendPath T hT Q t).adjoint (u t) := by
   unfold momentum
@@ -62,8 +62,8 @@ theorem momentum_ae (u : TimeLp T E) :
   exact timeMultiplier_ae T hT (adjointPath T Q) u
 
 /-- The momentum forcing has its literal pointwise expression. -/
-theorem momentumForcing_ae (H : C(Icc (0 : ℝ) T, E →L[ℝ] E))
-    (u f : TimeLp T E) :
+theorem momentumForcing_ae H
+    u f :
     (momentumForcing T hT Q Q₁ H u f : ℝ → U) =ᵐ[timeMeasure T]
       fun t => (extendPath T hT Q₁ t).adjoint (u t) -
         (extendPath T hT Q t).adjoint
@@ -82,17 +82,17 @@ theorem momentumForcing_ae (H : C(Icc (0 : ℝ) T, E →L[ℝ] E))
     momentum_ae T hT Q (timeMultiplier T hT H (primitiveTimeLp T hT u)),
     momentum_ae T hT Q f,
     timeMultiplier_ae T hT H (primitiveTimeLp T hT u),
-    primitiveTimeLp_ae T hT u] with t hadd hsub hq₁ hq hqf hHu hJu
-  simp only [Pi.add_apply, Pi.sub_apply] at hadd hsub
-  rw [hadd, hsub, hq₁, hq, hqf, hHu, hJu]
+    primitiveTimeLp_ae T hT u] with t hA hB hq₁ hq hqf hHu hJu
+  simp only [Pi.add_apply, Pi.sub_apply] at hA hB
+  simp only [hA, hB, hq₁, hq, hqf, hHu, hJu]
 
 /-- Every zero-endpoint coordinate test gives a genuine admissible physical test. -/
 theorem productDerivative_mem_transverse
-    (hQ : ∀ t : Icc (0 : ℝ) T,
+    (hQ : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-    (m : Icc (0 : ℝ) T → E)
+    m
     (hm : ∀ t x, ⟪m t, Q t x⟫_ℝ = 0)
-    (v : TimeLp T U) (hv : initialTrace T hT v = 0) :
+    v (hv : initialTrace T hT v = 0) :
     productDerivative T hT Q Q₁ v ∈ transverseDerivatives T hT m := by
   constructor
   · rw [initialTrace_productDerivative T hT Q Q₁ hQ, hv, map_zero]
@@ -103,10 +103,10 @@ theorem productDerivative_mem_transverse
 /-- Generic momentum extraction from the actual product-test identity. This also
 applies to closed spatial Hilbert constraints, such as the solenoidal mean space. -/
 theorem momentum_weak_of_product_tests
-    (hQ : ∀ t : Icc (0 : ℝ) T,
+    (hQ : ∀ t,
       HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
-    (H : C(Icc (0 : ℝ) T, E →L[ℝ] E)) (u f : TimeLp T E)
-    (v : TimeLp T U)
+    H u f
+    v
     (htest : ⟪u, productDerivative T hT Q Q₁ v⟫_ℝ -
       ⟪timeMultiplier T hT H (primitiveTimeLp T hT u),
         primitiveTimeLp T hT (productDerivative T hT Q Q₁ v)⟫_ℝ =
@@ -114,8 +114,8 @@ theorem momentum_weak_of_product_tests
     ⟪momentum T hT Q u, v⟫_ℝ =
       -⟪momentumForcing T hT Q Q₁ H u f, primitiveTimeLp T hT v⟫_ℝ := by
   rw [primitiveTimeLp_productDerivative T hT Q Q₁ hQ] at htest
-  simp only [productDerivative, add_apply, comp_apply, inner_add_right] at htest
-  simp only [momentum, momentumForcing, inner_add_left, inner_sub_left,
+  simp [productDerivative, add_apply, comp_apply, inner_add_right] at htest
+  simp [momentum, momentumForcing, inner_add_left, inner_sub_left,
     adjoint_inner_left]
   linarith only [htest]
 

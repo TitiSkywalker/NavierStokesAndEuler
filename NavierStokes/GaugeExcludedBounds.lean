@@ -49,39 +49,23 @@ variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
 /-- An ordinary class for the literal radial forcing, before pressure
 reconstruction.  No class of `gr` is an input. -/
-theorem radialSource_mem {s : StripData D} {o : Operators D} {base mean : Triple D}
-    {κ γ : ℝ} (ho : OperatorBounds s o κ) (hb : BaseBounds s base)
-    (hm : MeanIncrementBounds.CumulativeBounds s mean)
+theorem radialSource_mem {s} {o} {base mean}
+    {κ γ} (ho : OperatorBounds s o κ) (hb : BaseBounds s base)
+    (hm : CumulativeBounds s mean)
     (W : Fin 3 → Fin 3 → MeanIncrementBounds.Field D) (hW : ∀ i j, MeanClass s γ (W i j)) :
     MeanClass s (min (9 / 10) γ - 2 * κ) (gr o base mean W) := by
   let ν : ℝ := min (9 / 10) γ
   have hν : ν ≤ 9 / 10 := min_le_left _ _
   have hνγ : ν ≤ γ := min_le_right _ _
   have hκ := ho.kappa_nonneg
-  have hrr : MeanClass s ν (radialRadial base mean) :=
-    ((Class.smul (Class.coefficient_mul hb.radial hm.radial) 2).mono_exponent (by linarith)).add
-      ((Class.product hm.radial hm.radial ho.weight_le_one).mono_exponent (by linarith))
-  have hzr : MeanClass s ν (axialRadial base mean) :=
-    (((Class.coefficient_mul hb.radial hm.axial).mono_exponent (by linarith)).add
+  exact Class.neg (Class.sub (Class.sub ((((ho.time hm.radial).mono_exponent (by linarith) : MeanClass s (ν - 2 * κ) (o.time mean.radial)).add ((ho.radialDiv ((((Class.smul (Class.coefficient_mul hb.radial hm.radial) 2).mono_exponent (by linarith)).add
+      ((Class.product hm.radial hm.radial ho.weight_le_one).mono_exponent (by linarith)) : MeanClass s ν (radialRadial base mean)).add ((hW 0 0).mono_exponent hνγ)) 1).mono_exponent (by linarith) : MeanClass s (ν - 2 * κ) (o.radialDiv 1 (radialRadial base mean + W 0 0)))).add ((ho.dz (((((Class.coefficient_mul hb.radial hm.axial).mono_exponent (by linarith)).add
       ((Class.mul_coefficient hm.radial hb.axial).mono_exponent (by linarith))).add
-        ((Class.product hm.radial hm.axial ho.weight_le_one).mono_exponent (by linarith))
-  have hθ : MeanClass s ν (radialAngular base mean) :=
-    ((Class.smul (Class.coefficient_mul hb.angular hm.angular) 2).mono_exponent (by linarith)).add
-      ((Class.product hm.angular hm.angular ho.weight_le_one).mono_exponent (by linarith))
-  have ht : MeanClass s (ν - 2 * κ) (o.time mean.radial) :=
-    (ho.time hm.radial).mono_exponent (by linarith)
-  have hr : MeanClass s (ν - 2 * κ) (o.radialDiv 1 (radialRadial base mean + W 0 0)) :=
-    (ho.radialDiv (hrr.add ((hW 0 0).mono_exponent hνγ)) 1).mono_exponent (by linarith)
-  have hz : MeanClass s (ν - 2 * κ) (o.dz (axialRadial base mean + W 2 0)) :=
-    (ho.dz (hzr.add ((hW 2 0).mono_exponent hνγ))).mono_exponent (by linarith)
-  have hi : MeanClass s (ν - 2 * κ) (o.invRadius * (radialAngular base mean + W 1 1)) :=
-    (ho.inv_mul (hθ.add ((hW 1 1).mono_exponent hνγ))).mono_exponent (by linarith)
-  have hv : MeanClass s (ν - 2 * κ) (o.viscosity 1 mean.radial) :=
-    (ho.viscosity hm.radial 1).mono_exponent (by linarith)
-  exact Class.neg (Class.sub (Class.sub ((ht.add hr).add hz) hi) hv)
+        ((Class.product hm.radial hm.axial ho.weight_le_one).mono_exponent (by linarith)) : MeanClass s ν (axialRadial base mean)).add ((hW 2 0).mono_exponent hνγ))).mono_exponent (by linarith) : MeanClass s (ν - 2 * κ) (o.dz (axialRadial base mean + W 2 0)))) ((ho.inv_mul ((((Class.smul (Class.coefficient_mul hb.angular hm.angular) 2).mono_exponent (by linarith)).add
+      ((Class.product hm.angular hm.angular ho.weight_le_one).mono_exponent (by linarith)) : MeanClass s ν (radialAngular base mean)).add ((hW 1 1).mono_exponent hνγ))).mono_exponent (by linarith) : MeanClass s (ν - 2 * κ) (o.invRadius * (radialAngular base mean + W 1 1)))) ((ho.viscosity hm.radial 1).mono_exponent (by linarith) : MeanClass s (ν - 2 * κ) (o.viscosity 1 mean.radial)))
 
-theorem state_gr_mem {s : StripData D} {c : CorrectionState.Context D}
-    {u : CorrectionState.State D} {κ γ : ℝ}
+theorem state_gr_mem {s} {c}
+    {u : CorrectionState.State D} {κ γ}
     (ho : OperatorBounds s c.operators κ) (hb : BaseBounds s c.base)
     (hu : CorrectionState.CumulativeBounds s u)
     (hW : ∀ i j, MeanClass s γ (u.covariance i j)) :
@@ -94,37 +78,35 @@ section VectorLifts
 
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 
-theorem pressureAlias_vector_mem {s : StripData (PressureStream.Lift S)} {β : ℝ}
-    (g : GaugeData S) (c : CorrectionState.Context (PressureStream.Lift S))
+theorem pressureAlias_vector_mem {s} {β}
+    g c
     (u : CorrectionState.State (PressureStream.Lift S))
     (hf : MeanClass s β (fun n z => pressureAliasState g c u n (z, 0) 0)) :
     MeanClass s β (fun n z => pressureAliasState g c u n (z, 0)) := by
-  have hm := hf.map (ContinuousLinearMap.single ℝ (fun _ : Fin 3 => ℝ) 0)
-  convert! hm using 1
+  convert! (hf.map (ContinuousLinearMap.single ℝ (fun _ : Fin 3 => ℝ) 0)) using 1
   funext n z i
   fin_cases i <;> simp [pressureAliasState]
 
-theorem temporalAlias_vector_mem {s : StripData (PressureStream.Lift S)} {β : ℝ}
-    (g : GaugeData S) (h : ℝ) (index : ℕ → ℕ)
-    (c : CorrectionState.Context (PressureStream.Lift S))
+theorem temporalAlias_vector_mem {s} {β}
+    g h index
+    c
     (u : CorrectionState.State (PressureStream.Lift S))
     (hf : MeanClass s β (fun n z => temporalAliasState g h index c u n (z, 0) 2)) :
     MeanClass s β (fun n z => temporalAliasState g h index c u n (z, 0)) := by
-  have hm := hf.map (ContinuousLinearMap.single ℝ (fun _ : Fin 3 => ℝ) 2)
-  convert! hm using 1
+  convert! (hf.map (ContinuousLinearMap.single ℝ (fun _ : Fin 3 => ℝ) 2)) using 1
   funext n z i
   fin_cases i <;> simp [temporalAliasState]
 
-theorem pressureAlias_angle_mem {s : StripData (PressureStream.Lift S)} {β : ℝ}
-    (g : GaugeData S) (c : CorrectionState.Context (PressureStream.Lift S))
+theorem pressureAlias_angle_mem {s} {β}
+    g c
     (u : CorrectionState.State (PressureStream.Lift S))
     (hf : MeanClass s β (fun n z => pressureAliasState g c u n (z, 0) 0)) :
     MeanClass (HarmonicWaveInteraction.productStrip s) β (pressureAliasState g c u) :=
   HarmonicWaveInteraction.class_lift (pressureAlias_vector_mem g c u hf)
 
-theorem temporalAlias_angle_mem {s : StripData (PressureStream.Lift S)} {β : ℝ}
-    (g : GaugeData S) (h : ℝ) (index : ℕ → ℕ)
-    (c : CorrectionState.Context (PressureStream.Lift S))
+theorem temporalAlias_angle_mem {s} {β}
+    g h index
+    c
     (u : CorrectionState.State (PressureStream.Lift S))
     (hf : MeanClass s β (fun n z => temporalAliasState g h index c u n (z, 0) 2)) :
     MeanClass (HarmonicWaveInteraction.productStrip s) β (temporalAliasState g h index c u) :=
@@ -163,20 +145,19 @@ variable {a b h Mbase cL cR : ℝ}
 include hM D hgapLower hS in
 /-- The actual pressure alias as a full vector, both on the stripped
 domain and on its angular lift.  Its source class is derived internally. -/
-theorem pressureAliasState_mean_bounds {κ γ : ℝ}
+theorem pressureAliasState_mean_bounds {κ γ}
     (H : MeanStateRegularity.PrimitiveData U a b c u)
     (ho : OperatorBounds (actualStrip (b := b) U ha hcL hcR hh L hL) c.operators κ)
     (hb : BaseBounds (actualStrip (b := b) U ha hcL hcR hh L hL) c.base)
     (hu : CorrectionState.CumulativeBounds (actualStrip (b := b) U ha hcL hcR hh L hL) u)
-    (hW : ∀ i j, MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) γ (u.covariance i j)) (β : ℝ) :
+    (hW : ∀ i j, MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) γ (u.covariance i j)) β :
     MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) β
       (fun n z => pressureAliasState (actualGauge h a b Mbase hab index) c u n (z, 0)) ∧
       MeanClass (HarmonicWaveInteraction.productStrip (actualStrip (b := b) U ha hcL hcR hh L hL)) β
         (pressureAliasState (actualGauge h a b Mbase hab index) c u) := by
-  have hreg := H.source ha hab
-  have hgr := state_gr_mem ho hb hu hW
+  have hA := H.source ha hab
   have hs := GaugeAliasDecay.pressureAliasState_radial_mem U ha hab hcL hcR hh hM index D
-    hgapLower L hL hS c u hreg.smooth hreg.supported hreg.periodic hgr β
+    hgapLower L hL hS c u hA.smooth hA.supported hA.periodic (state_gr_mem ho hb hu hW) β
   exact ⟨pressureAlias_vector_mem (actualGauge h a b Mbase hab index) c u hs,
     pressureAlias_angle_mem (actualGauge h a b Mbase hab index) c u hs⟩
 
@@ -184,21 +165,21 @@ include hM D hgapLower hgapUpper hS in
 /-- Regularity of the actual raw axial residual follows from the
 primitive fields and the pressure reconstruction invariant.  Only its
 ordinary incoming class is an induction input. -/
-theorem temporalAliasState_mean_bounds {α : ℝ}
+theorem temporalAliasState_mean_bounds {α}
     (H : MeanStateRegularity.PrimitiveData U a b c u)
     (hfixed : (reconstructState (actualGauge h a b Mbase hab index) c u).pressure = u.pressure)
     (hfast : c.operators.fastCoefficient =
       fun n => ChartScales.Tg ^ index n * ChartScales.Q n ^ (1 + h))
     (hv : c.operators.vT = (0, (0, TorusInverse.vector .temporal)))
-    (hraw : MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) α (u.axialResidual c)) (β : ℝ) :
+    (hraw : MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) α (u.axialResidual c)) β :
     MeanClass (actualStrip (b := b) U ha hcL hcR hh L hL) β
       (fun n z => temporalAliasState (actualGauge h a b Mbase hab index) h index c u n (z, 0)) ∧
       MeanClass (HarmonicWaveInteraction.productStrip (actualStrip (b := b) U ha hcL hcR hh L hL)) β
         (temporalAliasState (actualGauge h a b Mbase hab index) h index c u) := by
-  have hreg := H.axial_reconstructed (g := actualGauge h a b Mbase hab index) ha
+  have hA := H.axial_reconstructed (g := actualGauge h a b Mbase hab index) ha
     (ChartScales.radialExponent_pos h hh.le) (fun _ => rfl) hfixed
   have hs := GaugeAliasDecay.temporalAliasState_axial_mem U ha hab hcL hcR hh hM index D
-    hgapLower hgapUpper L hL hS c u hfast hv hreg.smooth hreg.supported hreg.periodic hraw β
+    hgapLower hgapUpper L hL hS c u hfast hv hA.smooth hA.supported hA.periodic hraw β
   exact ⟨temporalAlias_vector_mem (actualGauge h a b Mbase hab index) h index c u hs,
     temporalAlias_angle_mem (actualGauge h a b Mbase hab index) h index c u hs⟩
 

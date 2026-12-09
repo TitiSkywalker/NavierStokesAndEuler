@@ -56,32 +56,27 @@ theorem evolution_vorticity_support (S : ℝ) (hS : 0 < S) (hSL : S < lifespan.d
     funext x
     exact ((packets n).state.regularity.velocity_match
       ⟨s,s.property.1,s.property.2.trans (hST n)⟩ x).symm
-  have hnorm (n : ℕ) : tensorNorm 3 (U.difference (V n) ⟨0,le_rfl,hS.le⟩) =
-      derivativeSum 3 ((fun x => (packets n).state.evolution.velocity (0,x)) -
-        initialDatum.field) := by
-    rw [tensorNorm_eq_derivativeSum]
-    congr 1
-    funext x
-    rw [Evolution.difference,fieldSub_field]
-    change ((V n).velocity ⟨0,le_rfl,hS.le⟩).field x -
-      ((lifespan.evolution S hS hSL).velocity ⟨0,le_rfl,hS.le⟩).field x = _
-    rw [hfield,lifespan.evolution_initial S hS hSL]
-    rfl
-  have hinit : Tendsto (fun n => tensorNorm 3
-      (U.difference (V n) ⟨0,le_rfl,hS.le⟩)) atTop (𝓝 0) := by
-    simpa only [hnorm] using initialDatum_Hm 3
-  have hsupport (n : ℕ) : tsupport (vectorCurl ((V n).velocity t).field) ⊆
-      canonicalVorticityBall := by
-    rw [hfield]
-    exact packets_vorticity_support n ⟨t,t.property.1,t.property.2.trans (hST n)⟩
   apply closure_minimal _ Metric.isClosed_closedBall
   intro x hx
   by_contra hout
   have hz (n : ℕ) : vectorCurl ((V n).velocity t).field x = 0 :=
-    image_eq_zero_of_notMem_tsupport (fun hm => hout (hsupport n hm))
-  have hzero : Tendsto (fun n => vectorCurl ((V n).velocity t).field x) atTop (𝓝 0) := by
-    simpa only [hz] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : Space)) atTop (𝓝 0))
-  exact hx (tendsto_nhds_unique (U.curl_tendsto_of_initial_h3 V hinit t x) hzero)
+    image_eq_zero_of_notMem_tsupport (fun hm => hout ((fun (n : ℕ) ↦ show tsupport (vectorCurl ((V n).velocity t).field) ⊆
+      canonicalVorticityBall by
+        rw [hfield]
+        exact packets_vorticity_support n ⟨t,t.property.1,t.property.2.trans (hST n)⟩) n hm))
+  exact hx (tendsto_nhds_unique (U.curl_tendsto_of_initial_h3 V (show Tendsto (fun n => tensorNorm 3
+      (U.difference (V n) ⟨0,le_rfl,hS.le⟩)) atTop (𝓝 0) by
+      simpa only [(fun (n : ℕ) ↦ show tensorNorm 3 (U.difference (V n) ⟨0,le_rfl,hS.le⟩) =
+        derivativeSum 3 ((fun x => (packets n).state.evolution.velocity (0,x)) -
+          initialDatum.field) by
+          rw [tensorNorm_eq_derivativeSum]
+          congr 1
+          funext x
+          rw [Evolution.difference,fieldSub_field]
+          change ((V n).velocity ⟨0,le_rfl,hS.le⟩).field x -
+            ((lifespan.evolution S hS hSL).velocity ⟨0,le_rfl,hS.le⟩).field x = _
+          rw [hfield,lifespan.evolution_initial S hS hSL]
+          rfl)] using initialDatum_Hm 3) t x) (show Tendsto (fun n => vectorCurl ((V n).velocity t).field x) atTop (𝓝 0) by simpa only [hz] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : Space)) atTop (𝓝 0))))
 
 theorem canonical_vorticity_support (t : lifespan.Time) :
     tsupport (vectorCurl (lifespan.maximalVelocity t)) ⊆ canonicalVorticityBall :=
@@ -90,8 +85,7 @@ theorem canonical_vorticity_support (t : lifespan.Time) :
     (lifespan.intermediateTime t)
 
 theorem canonical_vorticity_eq_zero_outside (t : lifespan.Time) (x : Space)
-    (hx : x ∉ canonicalVorticityBall) : vectorCurl (lifespan.maximalVelocity t) x = 0 :=
-  image_eq_zero_of_notMem_tsupport (fun hm => hx (canonical_vorticity_support t hm))
+    (hx : x ∉ canonicalVorticityBall) : vectorCurl (lifespan.maximalVelocity t) x = 0 := by grind [image_eq_zero_of_notMem_tsupport, canonical_vorticity_support]
 
 theorem canonical_vorticity_hasCompactSupport (t : lifespan.Time) :
     HasCompactSupport (vectorCurl (lifespan.maximalVelocity t)) :=

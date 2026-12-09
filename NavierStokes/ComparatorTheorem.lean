@@ -34,12 +34,12 @@ open scoped ContDiff
 
 /-- Option (D), with exactly the comparator's quantifiers, from the project's
 closed candidate construction. -/
-theorem navier_stokes_breakdown_periodic (ν : ℝ) (hν : ν > 0) :
+theorem navier_stokes_breakdown_periodic ν (hν : ν > 0) :
     ∃ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
       (f : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3)),
       Comparator.InitialVelocityConditionPeriodic u₀ ∧ Comparator.ForceConditionPeriodic f ∧
       ¬ (∃ v p, Comparator.NavierStokesExistenceAndSmoothnessPeriodic ν u₀ f v p) := by
-  obtain ⟨u, p, f, K, h, hglobal⟩ := PeriodicPaper.periodic_corollary ν hν
-  exact option_D_of_paper_candidate h hglobal
+  obtain ⟨u, p, f, K, h, hA⟩ := PeriodicPaper.periodic_corollary ν hν
+  exact option_D_of_paper_candidate h hA
 
 end NavierStokes.ComparatorBridge

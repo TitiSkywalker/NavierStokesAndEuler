@@ -38,14 +38,13 @@ variable (G : Parent)
 theorem position_zero_of_odd
     (hodd : ∀ t, Function.Odd (G.displacement.field t : Space → Space))
     (t : Icc (0 : ℝ) G.T) : G.position t 0=0 := by
-  have hz : G.displacement.field t 0 = 0 := by
-    ext i
-    have h := congrArg (fun v : Space => v i) (hodd t 0)
-    simp only [neg_zero] at h
-    change (G.displacement.field t 0) i = -(G.displacement.field t 0) i at h
-    change (G.displacement.field t 0) i = 0
-    linarith
-  simp only [position,hz,zero_add]
+  simp only [position,(show G.displacement.field t 0 = 0 by
+      ext i
+      have h := congrArg (fun v : Space => v i) (hodd t 0)
+      simp only [neg_zero] at h
+      change (G.displacement.field t 0) i = -(G.displacement.field t 0) i at h
+      change (G.displacement.field t 0) i = 0
+      linarith),zero_add]
 
 variable (N : Parent) (hTime : N.T=G.T)
   (u w : ℝ → Space → Space)
@@ -61,17 +60,15 @@ include hTime hu hw hGvelocity hNvelocity hGodd hNodd
 theorem center_update_of_odd (t : Icc (0 : ℝ) N.T) :
     N.strain.field t 0 = G.centerStrain t+fderiv ℝ (w t) 0 := by
   let tg : Icc (0 : ℝ) G.T := ⟨t,by simpa only [hTime] using t.property⟩
-  have hsum : ∀ (s : Icc (0 : ℝ) N.T) x, DifferentiableAt ℝ (fun y => u s y+w s y) x := by
-    intro s x
-    exact (hu ⟨s,by simpa only [hTime] using s.property⟩ x).add (hw s x)
-  have hn := N.strain_physical (fun s y => u s y+w s y) hsum hNvelocity t 0
+  have hn := N.strain_physical (fun s y => u s y+w s y) (show ∀ (s : Icc (0 : ℝ) N.T) x, DifferentiableAt ℝ (fun y => u s y+w s y) x by
+      intro s x
+      exact (hu ⟨s,by simpa only [hTime] using s.property⟩ x).add (hw s x)) hNvelocity t 0
   rw [smul_zero,N.position_zero_of_odd hNodd] at hn
   have hg := G.strain_physical (fun s => u s) hu hGvelocity tg 0
   rw [smul_zero,G.position_zero_of_odd hGodd] at hg
-  have hb : G.centerStrain t=G.strain.field tg 0 := by
-    change G.strain.realField G.T G.T_pos.le (tg : ℝ) 0 = G.strain.field tg 0
-    exact G.strain.realField_apply G.T G.T_pos.le tg 0
-  rw [hn,hb,hg]
+  rw [hn,(show G.centerStrain t=G.strain.field tg 0 by
+      change G.strain.realField G.T G.T_pos.le (tg : ℝ) 0 = G.strain.field tg 0
+      exact G.strain.realField_apply G.T G.T_pos.le tg 0),hg]
   exact fderiv_fun_add (hu tg 0) (hw t 0)
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]

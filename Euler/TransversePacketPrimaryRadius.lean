@@ -51,15 +51,15 @@ def forwardRadius : ℝ :=
 def requiredRadius (extra : ℝ) : ℝ :=
   max extra (max L.R (max (weakRadius L) (max (strongRadius L) (max (uniformRadius L) (forwardRadius L)))))
 
-theorem le_requiredRadius (extra : ℝ) : L.R ≤ requiredRadius L extra :=
+theorem le_requiredRadius extra : L.R ≤ requiredRadius L extra :=
   (le_max_left _ _).trans (le_max_right _ _)
 
-theorem extra_le_requiredRadius (extra : ℝ) : extra ≤ requiredRadius L extra := le_max_left _ _
+theorem extra_le_requiredRadius extra : extra ≤ requiredRadius L extra := le_max_left _ _
 
 def enlargeForPrimary (extra : ℝ) : EulerTransversePacketJoin.Budget D τ hτ hτT B ι q :=
   L.enlargeRadius (requiredRadius L extra) (le_requiredRadius L extra)
 
-theorem requiredBudget (extra : ℝ) : Budget (enlargeForPrimary L extra) := {
+theorem requiredBudget extra : Budget (enlargeForPrimary L extra) := {
   history_weak := (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
   history_strong := (le_max_left _ _).trans ((le_max_right _ _).trans
     ((le_max_right _ _).trans (le_max_right _ _)))

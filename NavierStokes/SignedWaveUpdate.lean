@@ -30,6 +30,7 @@ public import NavierStokes.CopyAngularInvariance
 public import NavierStokes.MeanMomentBounds
 public import NavierStokes.PrimaryPulseBounds
 public import NavierStokes.SignedCovariance
+open Complex
 
 @[expose] public section
 
@@ -120,30 +121,27 @@ slow data, not on the signed solve or its derivatives. -/
 def FrozenAlong (v : D) (f : ℕ → D → E) : Prop :=
   ∀ n x (t : ℝ), f n (x + t • v) = f n x
 
-theorem FrozenAlong.derivative {v : D} {f : ℕ → D → E}
-    (hf : FrozenAlong v f) (n : ℕ) {x : D} (hd : DifferentiableAt ℝ (f n) x) :
+theorem FrozenAlong.derivative {v} {f : ℕ → D → E}
+    (hf : FrozenAlong v f) n {x} (hd : DifferentiableAt ℝ (f n) x) :
     fderiv ℝ (f n) x v = 0 := by
-  have hl : HasDerivAt (fun t : ℝ => x + t • v) v 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
   have hh : HasDerivAt (fun t : ℝ => f n (x + t • v)) (fderiv ℝ (f n) x v) 0 := by
-    apply HasFDerivAt.comp_hasDerivAt 0 _ hl
-    simpa only [zero_smul, add_zero] using hd.hasFDerivAt
-  have he : (fun t : ℝ => f n (x + t • v)) = fun _ => f n x := funext (hf n x)
-  rw [he] at hh
+    apply HasFDerivAt.comp_hasDerivAt 0 _ (show HasDerivAt (fun t : ℝ => x + t • v) v 0 by simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x)
+    simpa [zero_smul, add_zero] using hd.hasFDerivAt
+  rw [(funext (hf n x) : (fun t => f n (x + t • v)) = fun _ => f n x)] at hh
   exact hh.unique (hasDerivAt_const (0 : ℝ) (f n x))
 
-theorem signedScalar_frozen {s : StripData D} {H : ℕ → D → Mat2} {T R : ℕ → D → Vec2}
-    {mask : ℕ → D → ℝ} {v : D}
+theorem signedScalar_frozen {s} {H} {T R}
+    {mask} {v : D}
     (hH : FrozenAlong v H) (hT : FrozenAlong v T) (hR : FrozenAlong v R)
-    (hm : FrozenAlong v mask) (j : Fin 2) :
+    (hm : FrozenAlong v mask) j :
     FrozenAlong v (signedScalar s H T R mask j) := by
   intro n x t
-  simp only [signedScalar, hH n x t, hT n x t, hR n x t, hm n x t]
+  simp [signedScalar, hH n x t, hT n x t, hR n x t, hm n x t]
 
-theorem along_smul (V : D → D) {f : D → ℝ} {g : D → E} {x : D}
+theorem along_smul V {f : D → ℝ} {g : D → E} {x}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     along V (fun y => f y • g y) x = along V f x • g x + f x • along V g x := by
-  simp only [along, fderiv_fun_smul hf hg, _root_.add_apply,
+  simp [along, fderiv_fun_smul hf hg, _root_.add_apply,
     ContinuousLinearMap.smulRight_apply]
   exact add_comm _ _
 
@@ -155,8 +153,8 @@ theorem projectedRhs_smul (N Ndot v Av : Space) (δ c : ℝ) :
     inner_smul_right, PiLp.smul_apply]
   ring
 
-theorem shear_smul (R F G : D → ℝ) (Vr : D → D) (v : D → ComplexVector)
-    (c : D → ℝ) (x : D) :
+theorem shear_smul R F G Vr v
+    (c : D → ℝ) x :
     LinearWaveResidual.shear R F G Vr (fun y => c y • v y) x =
       c x • LinearWaveResidual.shear R F G Vr v x := by
   ext i
@@ -179,42 +177,40 @@ noncomputable def phaseFundamental {U : PhaseJetBounds.Domain ℕ PhaseCalculus.
 /-! ## Literal harmonic blocks, with the same carrier metadata -/
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem conjugatePair_apply (a : D → ℂ) (j : ℤ) (x : D) :
+theorem conjugatePair_apply a j (x : D) :
     ErrorHarmonics.conjugatePair 1 a j x =
       (if j = 1 then a x / 2 else 0) + conj (if -j = 1 then a x / 2 else 0) := by
-  classical
-  change Finsupp.single (1 : ℤ) (fun x => a x / 2) j x +
-    conj (Finsupp.single (1 : ℤ) (fun x => a x / 2) (-j) x) = _
-  by_cases hj : j = 1 <;> by_cases hjn : -j = 1 <;>
-    simp [hj, hjn]
+  change Finsupp.single (1 : ℤ) (a · / 2) j x +
+    conj (Finsupp.single (1 : ℤ) (a · / 2) (-j) x) = _
+  by_cases hj : j = 1 <;> by_cases hjn : -j = 1 <;> simp [hj, hjn]
 
 noncomputable def coefficientBlock (frequency : ℕ → ℝ) (phase : ℕ → D → ℝ)
     (angularFrequency : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
     CorrectionState.HarmonicBlock D where
-  velocity n i := ErrorHarmonics.conjugatePair 1 (fun x => v n x i)
+  velocity n i := ErrorHarmonics.conjugatePair 1 (v n · i)
   pressure n := ErrorHarmonics.conjugatePair 1 (p n)
   frequency := frequency
   phase := phase
   angularFrequency := angularFrequency
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem coefficientBlock_band (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
+theorem coefficientBlock_band k Φ kp
+    v (p : ℕ → D → ℂ) :
     (coefficientBlock k Φ kp v p).BandLimited 1 :=
-  ⟨fun n i => ErrorHarmonics.band_conjugatePair 1 (fun x => v n x i),
+  ⟨fun n i => ErrorHarmonics.band_conjugatePair 1 (v n · i),
     fun n => ErrorHarmonics.band_conjugatePair 1 (p n)⟩
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem coefficientBlock_symmetric (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
+theorem coefficientBlock_symmetric k Φ kp
+    v (p : ℕ → D → ℂ) :
     (∀ n i, HarmonicFields.ConjugateSymmetric ((coefficientBlock k Φ kp v p).velocity n i)) ∧
     ∀ n, HarmonicFields.ConjugateSymmetric ((coefficientBlock k Φ kp v p).pressure n) :=
-  ⟨fun n i => ErrorHarmonics.conjugatePair_symmetric 1 (fun x => v n x i),
+  ⟨fun n i => ErrorHarmonics.conjugatePair_symmetric 1 (v n · i),
     fun n => ErrorHarmonics.conjugatePair_symmetric 1 (p n)⟩
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem coefficientBlock_zero_coefficient (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
+theorem coefficientBlock_zero_coefficient k Φ kp
+    v (p : ℕ → D → ℂ) :
     (∀ n i, (coefficientBlock k Φ kp v p).velocity n i 0 = 0) ∧
     ∀ n, (coefficientBlock k Φ kp v p).pressure n 0 = 0 := by
   constructor
@@ -228,31 +224,28 @@ theorem coefficientBlock_zero_coefficient (k : ℕ → ℝ) (Φ : ℕ → D → 
     norm_num
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem coefficientBlock_velocity (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem coefficientBlock_velocity k Φ kp
+    v p n (x : D × ℝ) i :
     (coefficientBlock k Φ kp v p).oscillation n x i =
       (v n x.1 i * HarmonicFields.character 1 (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := ErrorHarmonics.pairedBlock_evaluation 1 k Φ kp v n x i
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem coefficientBlock_pressure (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) (n : ℕ) (x : D × ℝ) :
+theorem coefficientBlock_pressure k Φ kp
+    v p n (x : D × ℝ) :
     (coefficientBlock k Φ kp v p).oscillatoryPressure n x =
       (p n x.1 * HarmonicFields.character 1 (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := by
-  have h := congrArg Complex.re (ErrorHarmonics.field_conjugatePair 1 (p n) (k n) (Φ n) (kp n) x)
-  simp only [Complex.ofReal_re] at h
+  have h := congrArg re (ErrorHarmonics.field_conjugatePair 1 (p n) (k n) (Φ n) (kp n) x)
+  simp only [ofReal_re] at h
   exact h
 
-theorem conjugatePair_class {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
-    {a : ℕ → D → ℂ} (ha : MemClass s w α a) (j : ℤ) :
+theorem conjugatePair_class {s} {w} {α}
+    {a : ℕ → D → ℂ} (ha : MemClass s w α a) j :
     MemClass s w α (fun n x => ErrorHarmonics.conjugatePair 1 (a n) j x) := by
   have hp := LinearWaveBounds.constant_complex_mul ha (1 / 2)
-  have hn := hp.map (Complex.conjCLE : ℂ →L[ℝ] ℂ)
   by_cases hj : j = 1
-  · subst j
-    simpa [conjugatePair_apply, div_eq_mul_inv,
-      mul_comm] using hp
+  · grind [conjugatePair_apply, div_eq_mul_inv, mul_comm]
   by_cases hjn : -j = 1
-  · simpa [conjugatePair_apply, hj, hjn, div_eq_mul_inv, mul_comm] using hn
+  · simpa [conjugatePair_apply, hj, hjn, div_eq_mul_inv, mul_comm] using (hp.map (conjCLE : ℂ →L[ℝ] ℂ))
   · simpa [conjugatePair_apply, hj, hjn] using
       (MemClass.zero (E := ℂ) (α := α) ha.weight_nonneg)
 
@@ -266,7 +259,7 @@ noncomputable def blockOfCoefficients (a : LinearWaveBounds.WaveCoefficients (D 
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem blockOfCoefficients_represents
-    (a : LinearWaveBounds.WaveCoefficients (D × ℝ)) (kp : ℕ → ℤ)
+    (a : LinearWaveBounds.WaveCoefficients (D × ℝ)) kp
     (ha : ErrorHarmonics.AngleIndependent a.amplitude)
     (hp : ErrorHarmonics.AngleIndependent a.pressure)
     (hphase : ∀ n x θ, a.frequency n * a.phase n (x,θ) =
@@ -279,28 +272,22 @@ theorem blockOfCoefficients_represents
   · funext n x i
     rw [blockOfCoefficients, coefficientBlock_velocity]
     have hc := HarmonicFields.character_eq_carrier 1 (a.frequency n) (a.phase n) x
-    simp only [Int.cast_one, mul_one] at hc
+    simp [Int.cast_one, mul_one] at hc
     rw [← hphase, hc]
-    simp only [vectorMode, mode, ha n x.1 x.2]
+    simp [vectorMode, mode, ha n x.1 x.2]
   · funext n x
     rw [blockOfCoefficients, coefficientBlock_pressure]
     have hc := HarmonicFields.character_eq_carrier 1 (a.frequency n) (a.phase n) x
-    simp only [Int.cast_one, mul_one] at hc
+    simp [Int.cast_one, mul_one] at hc
     rw [← hphase, hc]
-    simp only [mode, hp n x.1 x.2]
+    simp [mode, hp n x.1 x.2]
 
 /-! ## The bar operation preserves the actual flat mean class -/
 
-theorem sigma_liftedTorusAverage (p : SignedStressPrimitive.Patch) (e : ℕ)
-    (f : PressureStream.Lift E → ℝ) (x : PressureStream.Lift E) :
+theorem sigma_liftedTorusAverage p e
+    f (x : PressureStream.Lift E) :
     SignedStressPrimitive.sigma p e (MeanMomentBounds.liftedTorusAverage f) x =
-      SignedStressPrimitive.barSigma p e f (x.1, x.2.1) := by
-  rcases x with ⟨r,z,Y⟩
-  simp only [SignedStressPrimitive.sigma, SignedStressPrimitive.barSigma,
-    SignedStressPrimitive.primitive, TransportPrimitive.compactIntegral,
-    TransportPrimitive.pastIntegral, TransportPrimitive.totalIntegral,
-    SignedStressPrimitive.weightedSource, MeanMomentBounds.liftedTorusAverage,
-    TransportPrimitive.shift, zero_mul, zero_smul, Prod.mk_add_mk, add_zero]
+      SignedStressPrimitive.barSigma p e f (x.1, x.2.1) := by aesop
 
 /-! ## Angular independence is proved before taking a zero-angle section -/
 
@@ -331,27 +318,27 @@ variable {s : StripData D} {d : LinearWaveBounds.GraphDirections D}
   {mask : ℕ → D → ℝ} {v Ndot : ℕ → D → Space} {A : ℕ → D → Space →L[ℝ] Space}
   {ψ : ℕ → D → ℝ} {m : ℕ → ℝ}
 
-theorem radialField (h : AngularInputs s d a H T R mask v Ndot A ψ m) (n : ℕ) :
+theorem radialField (h : AngularInputs s d a H T R mask v Ndot A ψ m) n :
     CopyAngularInvariance.Invariant d.angular (d.radialField n) := by
   intro x t
-  simp only [LinearWaveBounds.GraphDirections.radialField, h.radial_profile x t]
+  simp [LinearWaveBounds.GraphDirections.radialField, h.radial_profile x t]
 
-theorem normal (h : AngularInputs s d a H T R mask v Ndot A ψ m) (n : ℕ) :
+theorem normal (h : AngularInputs s d a H T R mask v Ndot A ψ m) n :
     CopyAngularInvariance.Invariant d.angular (a.normal s d n) :=
   CopyAngularInvariance.phaseNormal_invariant (h.radius n) (h.radialField n)
     (CopyAngularInvariance.Invariant.const _) (CopyAngularInvariance.Invariant.const _) (h.phase n)
 
-theorem amplitude (h : AngularInputs s d a H T R mask v Ndot A ψ m) (j : Fin 2) (n : ℕ) :
+theorem amplitude (h : AngularInputs s d a H T R mask v Ndot A ψ m) j n :
     CopyAngularInvariance.Invariant d.angular ((coefficients a s d H T R mask v Ndot A j).amplitude n) := by
   intro x t
-  simp only [coefficients, homogeneousCoefficients, signedVector, signedScalar,
+  simp [coefficients, homogeneousCoefficients, signedVector, signedScalar,
     h.matrix n x t, h.primary_target n x t, h.signed_target n x t,
     h.mask n x t, h.fundamental n x t]
 
-theorem pressure (h : AngularInputs s d a H T R mask v Ndot A ψ m) (j : Fin 2) (n : ℕ) :
+theorem pressure (h : AngularInputs s d a H T R mask v Ndot A ψ m) j n :
     CopyAngularInvariance.Invariant d.angular ((coefficients a s d H T R mask v Ndot A j).pressure n) := by
   intro x t
-  simp only [coefficients, homogeneousCoefficients, ParticularWaveBounds.projectedPressure,
+  simp [coefficients, homogeneousCoefficients, ParticularWaveBounds.projectedPressure,
     signedVector, signedScalar, h.matrix n x t, h.primary_target n x t,
     h.signed_target n x t, h.mask n x t, h.fundamental n x t, h.action n x t,
     h.normal_motion n x t, h.normal n x t]
@@ -382,17 +369,17 @@ noncomputable def sectionStrip (s : StripData (D × ℝ)) : StripData D where
   zeta_nonneg := fun _ hx => s.zeta_nonneg _ hx
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem angularAverage_re_field (c : HarmonicFields.Coefficients D) (k : ℝ)
-    (Φ : D → ℝ) (kp : ℤ) (x : D) :
+theorem angularAverage_re_field c k
+    Φ kp (x : D) :
     (∫ θ in (0 : ℝ)..2 * Real.pi, (HarmonicFields.field c k Φ kp (x,θ)).re) / (2 * Real.pi) =
       (HarmonicFields.angularMean (fun θ => HarmonicFields.field c k Φ kp (x,θ))).re := by
-  have hi := Complex.reCLM.intervalIntegral_comp_comm (μ := volume)
+  have hi := reCLM.intervalIntegral_comp_comm (μ := volume)
     ((HarmonicFields.field_angular_continuous c k Φ kp x).intervalIntegrable (0 : ℝ) (2 * Real.pi))
   change (∫ θ in (0 : ℝ)..2 * Real.pi, (HarmonicFields.field c k Φ kp (x,θ)).re) =
     (∫ θ in (0 : ℝ)..2 * Real.pi, HarmonicFields.field c k Φ kp (x,θ)).re at hi
   rw [hi]
-  simp [HarmonicFields.angularMean, HarmonicFields.period, Complex.mul_re, div_eq_mul_inv,
-    ← Complex.ofReal_inv, mul_comm]
+  simp [HarmonicFields.angularMean, HarmonicFields.period, mul_re, div_eq_mul_inv,
+    ← ofReal_inv, mul_comm]
 
 /-! ## Actual homogeneous ODE under the native clock -/
 

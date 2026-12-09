@@ -13,6 +13,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -29,48 +30,38 @@ namespace EulerBoundedLipschitzFlow.Data
 open scoped Topology NNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  (V : EulerBoundedLipschitzFlow.Data E)
-
-theorem flow_distance (s t s₀ t₀ : ℝ) (x x₀ : E) :
-    dist (V.flow s t x) (V.flow s₀ t₀ x₀) ≤
-      (dist x x₀ + V.speedBound*|s-s₀|) *
-        Real.exp (V.lipschitzConstant*|t-s|) + V.speedBound*|t-t₀| := by
-  have hs : dist x₀ (V.flow s₀ s x₀) ≤ V.speedBound*|s-s₀| := by
-    simpa only [V.flow_initial, Real.dist_eq, abs_sub_comm s₀ s] using
-      (V.flow_lipschitz_time s₀ x₀).dist_le_mul s₀ s
-  have hx : dist x (V.flow s₀ s x₀) ≤ dist x x₀ + V.speedBound*|s-s₀| :=
-    (dist_triangle x x₀ (V.flow s₀ s x₀)).trans (add_le_add (le_refl _) hs)
-  have hspace := V.flow_distance_initial s t x (V.flow s₀ s x₀)
-  rw [V.flow_cocycle] at hspace
-  have ht : dist (V.flow s₀ t x₀) (V.flow s₀ t₀ x₀) ≤ V.speedBound*|t-t₀| := by
-    simpa only [Real.dist_eq] using (V.flow_lipschitz_time s₀ x₀).dist_le_mul t t₀
-  calc
-    _ ≤ dist (V.flow s t x) (V.flow s₀ t x₀) + dist (V.flow s₀ t x₀) (V.flow s₀ t₀ x₀) :=
-      dist_triangle _ _ _
-    _ ≤ dist x (V.flow s₀ s x₀) * Real.exp (V.lipschitzConstant*|t-s|) +
-        V.speedBound*|t-t₀| := add_le_add hspace ht
-    _ ≤ _ := add_le_add
-      (mul_le_mul_of_nonneg_right hx (Real.exp_pos _).le) (le_refl _)
+  (V : Data E)
 
 theorem flow_joint_continuous :
     Continuous (fun p : ℝ × (ℝ × E) => V.flow p.1 p.2.1 p.2.2) := by
-  apply continuous_iff_continuousAt.mpr
+  apply continuous_iff_continuousAt.2
   intro p₀
   apply tendsto_iff_dist_tendsto_zero.2
-  have hc : Continuous (fun p : ℝ × (ℝ × E) =>
-      (dist p.2.2 p₀.2.2 + V.speedBound*|p.1-p₀.1|) *
-        Real.exp (V.lipschitzConstant*|p.2.1-p.1|) + V.speedBound*|p.2.1-p₀.2.1|) := by
-    fun_prop
   apply squeeze_zero
-    (f := fun p : ℝ × (ℝ × E) => dist (V.flow p.1 p.2.1 p.2.2)
+    (f := fun p => dist (V.flow p.1 p.2.1 p.2.2)
       (V.flow p₀.1 p₀.2.1 p₀.2.2))
     (g := fun p : ℝ × (ℝ × E) =>
       (dist p.2.2 p₀.2.2 + V.speedBound*|p.1-p₀.1|) *
-        Real.exp (V.lipschitzConstant*|p.2.1-p.1|) + V.speedBound*|p.2.1-p₀.2.1|)
+        exp (V.lipschitzConstant*|p.2.1-p.1|) + V.speedBound*|p.2.1-p₀.2.1|)
     (fun _ => dist_nonneg)
-    (fun p => V.flow_distance p.1 p.2.1 p₀.1 p₀.2.1 p.2.2 p₀.2.2)
-  simpa only [dist_self, sub_self, abs_zero, mul_zero, add_zero, zero_mul] using
-    hc.tendsto p₀
+    (fun p => (fun (s t s₀ t₀ : ℝ) (x x₀ : E) ↦ show dist (V.flow s t x) (V.flow s₀ t₀ x₀) ≤
+        (dist x x₀ + V.speedBound*|s-s₀|) *
+          exp (V.lipschitzConstant*|t-s|) + V.speedBound*|t-t₀| by
+        have hA := V.flow_distance_initial s t x (V.flow s₀ s x₀)
+        rw [V.flow_cocycle] at hA
+        calc
+          _ ≤ dist (V.flow s t x) (V.flow s₀ t x₀) + dist (V.flow s₀ t x₀) (V.flow s₀ t₀ x₀) :=
+            dist_triangle _ _ _
+          _ ≤ dist x (V.flow s₀ s x₀) * exp (V.lipschitzConstant*|t-s|) +
+              V.speedBound*|t-t₀| := add_le_add hA (show dist (V.flow s₀ t x₀) (V.flow s₀ t₀ x₀) ≤ V.speedBound*|t-t₀| by simpa [dist_eq] using (V.flow_lipschitz_time s₀ x₀).dist_le_mul t t₀)
+          _ ≤ _ := add_le_add
+            (mul_le_mul_of_nonneg_right ((dist_triangle x x₀ (V.flow s₀ s x₀)).trans (add_le_add (le_refl _) (show dist x₀ (V.flow s₀ s x₀) ≤ V.speedBound*|s-s₀| by
+                simpa [V.flow_initial, dist_eq, abs_sub_comm s₀ s] using
+                  (V.flow_lipschitz_time s₀ x₀).dist_le_mul s₀ s)) : dist x (V.flow s₀ s x₀) ≤ dist x x₀ + V.speedBound*|s-s₀|) (exp_pos _).le) (le_refl _)) p.1 p.2.1 p₀.1 p₀.2.1 p.2.2 p₀.2.2)
+  simpa [dist_self, sub_self, abs_zero, mul_zero, add_zero, zero_mul] using
+    (show Continuous (fun p =>
+      (dist p.2.2 p₀.2.2 + V.speedBound*|p.1-p₀.1|) *
+        exp (V.lipschitzConstant*|p.2.1-p.1|) + V.speedBound*|p.2.1-p₀.2.1|) by fun_prop).tendsto p₀
 
 def flowHomeomorph (s t : ℝ) : E ≃ₜ E where
   toFun := V.flow s t
@@ -86,24 +77,24 @@ def forward (t : ℝ) (x : E) : E := V.flow 0 t x
 
 def backward (t : ℝ) (x : E) : E := V.flow t 0 x
 
-@[simp] theorem backward_forward (t : ℝ) (x : E) :
+@[simp] theorem backward_forward t x :
     V.backward t (V.forward t x) = x := V.flow_inverse 0 t x
 
-@[simp] theorem forward_backward (t : ℝ) (x : E) :
+@[simp] theorem forward_backward t x :
     V.forward t (V.backward t x) = x := V.flow_inverse t 0 x
 
-@[simp] theorem forward_zero (x : E) : V.forward 0 x = x := V.flow_initial 0 x
+@[simp] theorem forward_zero x : V.forward 0 x = x := V.flow_initial 0 x
 
-@[simp] theorem backward_zero (x : E) : V.backward 0 x = x := V.flow_initial 0 x
+@[simp] theorem backward_zero x : V.backward 0 x = x := V.flow_initial 0 x
 
-theorem forward_hasDerivAt (t : ℝ) (x : E) :
-    HasDerivAt (fun s => V.forward s x) (V.velocity t (V.forward t x)) t :=
+theorem forward_hasDerivAt t x :
+    HasDerivAt (V.forward · x) (V.velocity t (V.forward t x)) t :=
   V.flow_hasDerivAt 0 t x
 
-theorem forward_joint_continuous : Continuous (Function.uncurry V.forward) :=
+theorem forward_joint_continuous : Continuous (uncurry V.forward) :=
   V.flow_joint_continuous.comp (continuous_const.prodMk continuous_id)
 
-theorem backward_joint_continuous : Continuous (Function.uncurry V.backward) :=
+theorem backward_joint_continuous : Continuous (uncurry V.backward) :=
   V.flow_joint_continuous.comp
     (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
 

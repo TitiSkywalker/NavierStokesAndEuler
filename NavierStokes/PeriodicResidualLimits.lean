@@ -47,31 +47,25 @@ noncomputable def cutResidual (A : VelocityField) (p : PressureField) : Velocity
   fun z => navierStokesResidual (SpatialLocalization.cutVelocity A)
     (SpatialLocalization.cutPressure p) z.1 z.2
 
-theorem cutResidual_smoothOn {A : VelocityField} {p : PressureField} {U : Set SpaceTime}
+theorem cutResidual_smoothOn {A : VelocityField} {p : PressureField} {U}
     (hU : IsOpen U) (hA : ContDiffOn ℝ ∞ A U) (hp : ContDiffOn ℝ ∞ p U) :
-    ContDiffOn ℝ ∞ (cutResidual A p) U := by
-  have hAc : ContDiffOn ℝ ∞ (SpatialLocalization.cutPotential A) U :=
-    (SpatialLocalization.spatialCutoff_contDiff.comp contDiff_snd).contDiffOn.smul hA
-  have huc : ContDiffOn ℝ ∞ (SpatialLocalization.cutVelocity A) U := by
-    intro z hz
-    exact (SpatialCurl.contDiffAt_spatialCurl
-      (hAc.contDiffAt (hU.mem_nhds hz)) (by simp)).contDiffWithinAt
-  exact ResidualRegularity.contDiffOn_residual hU huc
+    ContDiffOn ℝ ∞ (cutResidual A p) U := ResidualRegularity.contDiffOn_residual hU (show ContDiffOn ℝ ∞ (SpatialLocalization.cutVelocity A) U by
+      intro z hz
+      exact (SpatialCurl.contDiffAt_spatialCurl
+        (((SpatialLocalization.spatialCutoff_contDiff.comp contDiff_snd).contDiffOn.smul hA : ContDiffOn ℝ ∞ (SpatialLocalization.cutPotential A) U).contDiffAt (hU.mem_nhds hz)) (by simp)).contDiffWithinAt)
     ((SpatialLocalization.spatialCutoff_contDiff.comp contDiff_snd).contDiffOn.mul hp)
 
 theorem cutResidual_eventuallyEq {A B : VelocityField} {p q : PressureField}
-    {z : SpaceTime} (hA : A =ᶠ[𝓝 z] B) (hp : p =ᶠ[𝓝 z] q) :
+    {z} (hA : A =ᶠ[𝓝 z] B) (hp : p =ᶠ[𝓝 z] q) :
     cutResidual A p =ᶠ[𝓝 z] cutResidual B q := by
-  have hAc : SpatialLocalization.cutPotential A =ᶠ[𝓝 z]
-      SpatialLocalization.cutPotential B := by
-    filter_upwards [hA] with w hw
-    simp only [SpatialLocalization.cutPotential, hw]
-  have hpc : SpatialLocalization.cutPressure p =ᶠ[𝓝 z]
-      SpatialLocalization.cutPressure q := by
-    filter_upwards [hp] with w hw
-    simp only [SpatialLocalization.cutPressure, hw]
   exact ResidualRegularity.residual_eventuallyEq
-    (SolenoidalDiagonal.spatialCurl_eventuallyEq hAc) hpc
+    (SolenoidalDiagonal.spatialCurl_eventuallyEq (show SpatialLocalization.cutPotential A =ᶠ[𝓝 z]
+      SpatialLocalization.cutPotential B by
+        filter_upwards [hA] with w hw
+        simp [SpatialLocalization.cutPotential, hw])) (show SpatialLocalization.cutPressure p =ᶠ[𝓝 z]
+      SpatialLocalization.cutPressure q by
+        filter_upwards [hp] with w hw
+        simp [SpatialLocalization.cutPressure, hw])
 
 /-- Cutoff and actual differentiation turn extensions of the two inputs
 into a local extension of their full nonlinear residual. -/
@@ -110,23 +104,23 @@ noncomputable def nearestIndex (x : Space) : Fin 3 → ℤ := fun i => round (x 
 noncomputable def representative (x : Space) : Space :=
   x - CompactForceDecay.integerShift (nearestIndex x)
 
-theorem representative_mem_innerCube (x : Space) :
+theorem representative_mem_innerCube x :
     representative x ∈ PeriodicLocalization.innerCube (1 / 4) := by
   intro i
   have h := abs_sub_round (x i)
   change |(representative x) i| < 1 - 1 / 4
-  simp only [representative, PiLp.sub_apply, CompactForceDecay.integerShift_apply, nearestIndex]
+  simp [representative, PiLp.sub_apply, CompactForceDecay.integerShift_apply, nearestIndex]
   linarith
 
 @[simp] theorem representative_zero : representative (0 : Space) = 0 := by
   ext i
   simp [representative, nearestIndex, CompactForceDecay.integerShift_apply]
 
-theorem spatial_sub_tendsto_past (a x : Space) :
+theorem spatial_sub_tendsto_past a x :
     Tendsto (fun z : SpaceTime => (z.1, z.2 - a))
       (𝓝[SpacetimeEndpoint.openPast 1] (1, x))
       (𝓝[SpacetimeEndpoint.openPast 1] (1, x - a)) := by
-  apply tendsto_nhdsWithin_iff.mpr
+  apply tendsto_nhdsWithin_iff.2
   constructor
   · exact (continuous_fst.prodMk (continuous_snd.sub continuous_const)).continuousAt.tendsto.mono_left
       nhdsWithin_le_nhds
@@ -142,29 +136,25 @@ noncomputable def boundaryLimits (A : VelocityField) (p : PressureField)
   JointResidualLimits.boundaryLimits (cutResidual A p)
     (cutResidual_awayExtensions eA ep) (representative x)
 
-@[simp] theorem boundaryLimits_zero (A : VelocityField) (p : PressureField)
-    (eA : JointResidualLimits.AwayExtensions A)
-    (ep : JointResidualLimits.AwayExtensions p) (n : ℕ) :
-    boundaryLimits A p eA ep 0 n = 0 := by
-  simp only [boundaryLimits, representative_zero, JointResidualLimits.boundaryLimits_zero]
+@[simp] theorem boundaryLimits_zero A p
+    eA
+    ep n :
+    boundaryLimits A p eA ep 0 n = 0 := by simp [boundaryLimits, representative_zero, JointResidualLimits.boundaryLimits_zero]
 
-@[simp] theorem representative_integerShift (k : Fin 3 → ℤ) :
+@[simp] theorem representative_integerShift k :
     representative (CompactForceDecay.integerShift k) = 0 := by
   ext i
   simp [representative, nearestIndex, CompactForceDecay.integerShift_apply]
 
-theorem integerShift_eq_lattice (k : PeriodicLocalization.Lattice) :
-    CompactForceDecay.integerShift k = PeriodicLocalization.lattice k := by
-  ext i
-  simp only [CompactForceDecay.integerShift_apply, PeriodicLocalization.lattice_apply]
-
 /-- Every lattice copy of the distinguished origin has the same zero jets. -/
-@[simp] theorem boundaryLimits_lattice (A : VelocityField) (p : PressureField)
-    (eA : JointResidualLimits.AwayExtensions A)
-    (ep : JointResidualLimits.AwayExtensions p) (k : PeriodicLocalization.Lattice) (n : ℕ) :
+@[simp] theorem boundaryLimits_lattice A p
+    eA
+    ep k n :
     boundaryLimits A p eA ep (PeriodicLocalization.lattice k) n = 0 := by
-  rw [← integerShift_eq_lattice]
-  simp only [boundaryLimits, representative_integerShift, JointResidualLimits.boundaryLimits_zero]
+  rw [← (fun k ↦ show CompactForceDecay.integerShift k = PeriodicLocalization.lattice k by
+      ext i
+      simp [CompactForceDecay.integerShift_apply, PeriodicLocalization.lattice_apply])]
+  simp [boundaryLimits, representative_integerShift, JointResidualLimits.boundaryLimits_zero]
 
 /-! ## Direct candidate bridge with only original local analytic inputs -/
 

@@ -38,35 +38,25 @@ theorem majorant_succ_identity (R : ℝ) (d n : ℕ) :
 
 theorem majorant_mono_shift (R : ℝ) (hR : 1 ≤ R) (d D n : ℕ) (h : d ≤ D) :
     majorant R d n ≤ majorant R D n := by
-  have hf : ((n+d).factorial : ℝ) ≤ ((n+D).factorial : ℝ) := by
-    exact_mod_cast Nat.factorial_le (Nat.add_le_add_left h n)
-  have hs : ((n+d).factorial : ℝ)^2 ≤ ((n+D).factorial : ℝ)^2 :=
-    pow_le_pow_left₀ (by positivity) hf 2
-  exact mul_le_mul (pow_le_pow_right₀ hR (Nat.add_le_add_left h n)) hs
+  exact mul_le_mul (pow_le_pow_right₀ hR (Nat.add_le_add_left h n)) (pow_le_pow_left₀ (by positivity) (show ((n+d).factorial : ℝ) ≤ ((n+D).factorial : ℝ) by exact_mod_cast Nat.factorial_le (Nat.add_le_add_left h n)) 2 : ((n+d).factorial : ℝ)^2 ≤ ((n+D).factorial : ℝ)^2)
     (sq_nonneg _) (pow_nonneg (by linarith) _)
-
-theorem factorial_sum_split (n d : ℕ) :
-    (n+d).factorial ≤ 2^(n+d)*n.factorial*d.factorial := by
-  calc
-    (n+d).factorial=(n+d).choose n*n.factorial*d.factorial := by
-      simpa only [Nat.add_sub_cancel_left] using
-        (Nat.choose_mul_factorial_mul_factorial (show n ≤ n+d by omega)).symm
-    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.choose_le_two_pow (n+d) n))
 
 /-- Used once at the final coarse split, or for a fixed coefficient shift. -/
 theorem majorant_coarse_split (R : ℝ) (hR : 0 ≤ R) (d n : ℕ) :
     majorant R d n ≤ ((4*R)^d*(d.factorial : ℝ)^2)*majorant (4*R) 0 n := by
-  have hf : ((n+d).factorial : ℝ) ≤ (2 : ℝ)^(n+d)*(n.factorial : ℝ)*(d.factorial : ℝ) := by
-    exact_mod_cast factorial_sum_split n d
-  have hs := pow_le_pow_left₀ (show (0 : ℝ) ≤ ((n+d).factorial : ℝ) by positivity) hf 2
-  have hpow : ((2 : ℝ)^(n+d))^2=(4 : ℝ)^(n+d) := by
-    rw [← pow_mul, Nat.mul_comm, pow_mul]
-    norm_num
   calc
     majorant R d n ≤ R^(n+d)*((2 : ℝ)^(n+d)*(n.factorial : ℝ)*(d.factorial : ℝ))^2 :=
-      mul_le_mul_of_nonneg_left hs (pow_nonneg hR _)
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (show (0 : ℝ) ≤ ((n+d).factorial : ℝ) by positivity) (show ((n+d).factorial : ℝ) ≤ (2 : ℝ)^(n+d)*(n.factorial : ℝ)*(d.factorial : ℝ) by
+          exact_mod_cast (show (n+d).factorial ≤ 2^(n+d)*n.factorial*d.factorial by
+              calc
+                (n+d).factorial=(n+d).choose n*n.factorial*d.factorial := by
+                  simpa only [Nat.add_sub_cancel_left] using
+                    (Nat.choose_mul_factorial_mul_factorial (show n ≤ n+d by omega)).symm
+                _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.choose_le_two_pow (n+d) n)))) 2) (pow_nonneg hR _)
     _ = (4*R)^(n+d)*(n.factorial : ℝ)^2*(d.factorial : ℝ)^2 := by
-      simp only [mul_pow, hpow]
+      simp only [mul_pow, (show ((2 : ℝ)^(n+d))^2=(4 : ℝ)^(n+d) by
+          rw [← pow_mul, Nat.mul_comm, pow_mul]
+          norm_num)]
       ring
     _ = _ := by
       simp only [majorant, Nat.add_zero]

@@ -43,29 +43,26 @@ include B
 
 theorem tail_nonlinear_bound (hN : 1 ≤ N) (hR : 1 ≤ R)
     (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ R)
-    (hc : (a 0).corrector = 0) (hb : (a 1).mean = 0) (n : ℕ) :
+    (hc : (a 0).corrector = 0) (hb : (a 1).mean = 0) n :
     (F.tailNonlinearField C n).WordBound 6 R
       (18*((N+2 : ℕ) : ℝ)^2*BC.termCost*S.H0^(2*n+2)) (110*(n+1)) := by
   let J := F.knownJet O (by omega)
   have hA : 0 ≤ 9*BC.termCost*S.H0^(2*n+2) :=
     mul_nonneg (mul_nonneg (by norm_num) BC.termCost_nonneg) (pow_nonneg S.H0_pos.le _)
-  have hS := Field.wordBound_convolution (N+1) n
-    (fun i j z => slowAdvection (O.inverseFrame z) (knownJets O (N+1) a z i) (knownJets O (N+1) a z j))
-    (fun i j => SpatialJetField.slowAdvection C.inverse (J i) (J j))
-    6 R (9*BC.termCost*S.H0^(2*n+2)) (110*(n+1)) (zero_le_one.trans hR) hA
-    (fun i _ j _ hij => B.tail_slow_product_bound BC hN hR hRc hc hb i j n hij)
-  have hH := Field.wordBound_convolution (N+1) (n+1)
-    (fun i j z => fastAdvection (O.normal z) (knownJets O (N+1) a z i) (knownJets O (N+1) a z j))
-    (fun i j => SpatialJetField.fastAdvection C.normal (J i) (J j))
-    6 R (9*BC.termCost*S.H0^(2*n+2)) (110*(n+1)) (zero_le_one.trans hR) hA
-    (fun i _ j _ hij => B.tail_fast_product_bound BC hN hR hRc hc hb i j n hij)
-  have hs := hS.add hH
-  have he : ((N+1+1 : ℕ) : ℝ)^2*(9*BC.termCost*S.H0^(2*n+2))+
+  have hs := (Field.wordBound_convolution (N+1) n
+      (fun i j z => slowAdvection (O.inverseFrame z) (knownJets O (N+1) a z i) (knownJets O (N+1) a z j))
+      (fun i j => SpatialJetField.slowAdvection C.inverse (J i) (J j))
+      6 R (9*BC.termCost*S.H0^(2*n+2)) (110*(n+1)) (zero_le_one.trans hR) hA
+      (fun i _ j _ hij => B.tail_slow_product_bound BC hN hR hRc hc hb i j n hij)).add (Field.wordBound_convolution (N+1) (n+1)
+      (fun i j z => fastAdvection (O.normal z) (knownJets O (N+1) a z i) (knownJets O (N+1) a z j))
+      (fun i j => SpatialJetField.fastAdvection C.normal (J i) (J j))
+      6 R (9*BC.termCost*S.H0^(2*n+2)) (110*(n+1)) (zero_le_one.trans hR) hA
+      (fun i _ j _ hij => B.tail_fast_product_bound BC hN hR hRc hc hb i j n hij))
+  rw [(show ((N+1+1 : ℕ) : ℝ)^2*(9*BC.termCost*S.H0^(2*n+2))+
       ((N+1+1 : ℕ) : ℝ)^2*(9*BC.termCost*S.H0^(2*n+2)) =
-      18*((N+2 : ℕ) : ℝ)^2*BC.termCost*S.H0^(2*n+2) := by
-    push_cast
-    ring
-  rw [he] at hs
+      18*((N+2 : ℕ) : ℝ)^2*BC.termCost*S.H0^(2*n+2) by
+      push_cast
+      ring)] at hs
   exact hs.of_raw_eq (F.tailNonlinearField C n) (fun _ _ _ => rfl)
 
 end EulerPacketCylinderField.PrefixBound

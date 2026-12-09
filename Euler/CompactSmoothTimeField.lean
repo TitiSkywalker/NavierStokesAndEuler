@@ -47,16 +47,13 @@ theorem contDiffOn_spatial_fderiv {s : Set P} {u : P × E → V}
     ContDiffOn ℝ ∞ (fun z : P × E => fderiv ℝ (fun x => u (z.1, x)) z.2)
       (s ×ˢ univ) := by
   intro z hz
-  have ha : ContDiffOn ℝ ∞
-      (fun w : (P × E) × E => u (w.1.1, w.2))
-      ((s ×ˢ univ) ×ˢ univ) :=
-    hu.comp (contDiffOn_fst.fst.prodMk contDiffOn_snd)
-      (fun w hw => ⟨hw.1.1, mem_univ _⟩)
-  have hb := (ha (z, z.2) ⟨hz, mem_univ _⟩).fderivWithin
-    (f := fun (w : P × E) (x : E) => u (w.1, x))
-    contDiffWithinAt_snd uniqueDiffOn_univ (m := ∞) (by simp) hz
-    (fun _ _ => mem_univ _)
-  simpa only [fderivWithin_univ] using hb
+  simpa only [fderivWithin_univ] using (((hu.comp (contDiffOn_fst.fst.prodMk contDiffOn_snd)
+        (fun w hw => ⟨hw.1.1, mem_univ _⟩) : ContDiffOn ℝ ∞
+        (fun w : (P × E) × E => u (w.1.1, w.2))
+        ((s ×ˢ univ) ×ˢ univ)) (z, z.2) ⟨hz, mem_univ _⟩).fderivWithin
+      (f := fun (w : P × E) (x : E) => u (w.1, x))
+      contDiffWithinAt_snd uniqueDiffOn_univ (m := ∞) (by simp) hz
+      (fun _ _ => mem_univ _))
 
 /-- Every actual spatial jet is jointly smooth, including at the boundary of
 the parameter set. -/

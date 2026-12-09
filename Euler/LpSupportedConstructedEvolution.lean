@@ -41,18 +41,21 @@ variable (T : ℝ) (hT : 0 ≤ T) (B : C(Icc (0 : ℝ) T,Field (α := α) (V := 
 
 omit [MeasurableSpace α] [BorelSpace α] [SecondCountableTopology α] in
 /-- The constructed fields satisfy the literal pointwise homogeneous ODE. -/
-theorem fundamental_pointwise_derivative (t : ℝ) (ht : t ∈ Icc (0 : ℝ) T) (x : α) :
+theorem fundamental_pointwise_derivative t (ht : t ∈ Icc (0 : ℝ) T) x :
     HasDerivWithinAt
-      (fun s => extendPath (Y := Field (α := α) (V := V)) T hT (fundamentalPath T hT B).forward s x)
+      (extendPath (Y := Field (α := α) (V := V)) T hT (fundamentalPath T hT B).forward · x)
       ((extendPath (Y := Field (α := α) (V := V)) T hT B t x).comp
         (extendPath (Y := Field (α := α) (V := V)) T hT (fundamentalPath T hT B).forward t x))
       (Icc (0 : ℝ) T) t := by
   let ev : Field (α := α) (V := V) →L[ℝ] (V →L[ℝ] V) := BoundedContinuousFunction.evalCLM ℝ x
-  have hd := (ContinuousLinearMap.hasFDerivAt (𝕜 := ℝ)
-    (E := Field (α := α) (V := V)) (F := V →L[ℝ] V) ev).comp_hasDerivWithinAt t
-      ((fundamentalPath T hT B).derivative ⟨t,ht⟩)
-  simp only [extendPath, projIcc_of_mem hT ht]
-  convert hd using 1
-  all_goals rfl
+  simp [extendPath, projIcc_of_mem hT ht]
+  convert ((ContinuousLinearMap.hasFDerivAt (𝕜 := ℝ)
+      (E := Field (α := α) (V := V)) (F := V →L[ℝ] V) ev).comp_hasDerivWithinAt t
+        ((fundamentalPath T hT B).derivative ⟨t,ht⟩)) using 1
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
 
 end EulerLpSupportedConstructedEvolution

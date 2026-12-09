@@ -55,46 +55,33 @@ section Germs
 variable {X Y E I : Type*} [TopologicalSpace X] [TopologicalSpace Y]
   [NormedAddCommGroup E]
 
-/-- Pull back the native cells only near the evaluation point.  Global
-continuity of the physical graph at the axis is not needed. -/
-theorem copySum_pullback_germ (K : PeriodizedWaveBounds.Cells Y I) (n : ℕ)
-    (φ : X → Y) (f : I → X → E)
+theorem copySum_pullback_germ_cover (K : PeriodizedWaveBounds.Cells Y I) n
+    φ (f : I → X → E)
     (hs : ∀ i x, f i x ≠ 0 → φ x ∈ K.carrier n i)
-    {x : X} (hφ : ContinuousAt φ x) {i : I} (hi : φ x ∈ K.carrier n i) :
-    (fun y => ∑' k, f k y) =ᶠ[𝓝 x] f i := by
-  classical
-  have hn := hφ ((K.locallyFinite n).iInter_compl_mem_nhds (K.closed n) (φ x))
-  filter_upwards [hn] with y hy
-  apply tsum_eq_single i
-  intro j hji
-  have hxj : φ x ∉ K.carrier n j := fun hxj => hji (K.unique n j i (φ x) hxj hi)
-  by_contra hne
-  exact (mem_iInter₂.mp hy j hxj) (hs j y hne)
-
-theorem copySum_pullback_zero_germ (K : PeriodizedWaveBounds.Cells Y I) (n : ℕ)
-    (φ : X → Y) (f : I → X → E)
-    (hs : ∀ i x, f i x ≠ 0 → φ x ∈ K.carrier n i)
-    {x : X} (hφ : ContinuousAt φ x) (hi : ∀ i, φ x ∉ K.carrier n i) :
-    (fun y => ∑' k, f k y) =ᶠ[𝓝 x] fun _ => 0 := by
-  classical
-  have hn := hφ ((K.locallyFinite n).iInter_compl_mem_nhds (K.closed n) (φ x))
-  filter_upwards [hn] with y hy
-  suffices hz : ∀ i, f i y = 0 by simp only [hz, tsum_zero]
-  intro i
-  by_contra hne
-  exact (mem_iInter₂.mp hy i (hi i)) (hs i y hne)
-
-theorem copySum_pullback_germ_cover (K : PeriodizedWaveBounds.Cells Y I) (n : ℕ)
-    (φ : X → Y) (f : I → X → E)
-    (hs : ∀ i x, f i x ≠ 0 → φ x ∈ K.carrier n i)
-    {x : X} (hφ : ContinuousAt φ x) :
-    (∃ i, φ x ∈ K.carrier n i ∧ (fun y => ∑' k, f k y) =ᶠ[𝓝 x] f i) ∨
-      (fun y => ∑' k, f k y) =ᶠ[𝓝 x] fun _ => 0 := by
-  classical
+    {x} (hφ : ContinuousAt φ x) :
+    (∃ i, φ x ∈ K.carrier n i ∧ (∑' k, f k ·) =ᶠ[𝓝 x] f i) ∨
+      (∑' k, f k ·) =ᶠ[𝓝 x] fun _ => 0 := by
   by_cases hx : ∃ i, φ x ∈ K.carrier n i
   · obtain ⟨i, hi⟩ := hx
-    exact Or.inl ⟨i, hi, copySum_pullback_germ K n φ f hs hφ hi⟩
-  · exact Or.inr (copySum_pullback_zero_germ K n φ f hs hφ (not_exists.mp hx))
+    exact Or.inl ⟨i, hi, (fun K n
+      φ f
+      (hs : ∀ i x, f i x ≠ 0 → φ x ∈ K.carrier n i)
+      {x : X} (hφ : ContinuousAt φ x) {i : I} (hi : φ x ∈ K.carrier n i) ↦ show (∑' k, f k ·) =ᶠ[𝓝 x] f i by
+        have hn := hφ ((K.locallyFinite n).iInter_compl_mem_nhds (K.closed n) (φ x))
+        filter_upwards [hn] with y hy
+        apply tsum_eq_single i
+        intro j hji
+        by_contra hne
+        exact (mem_iInter₂.1 hy j (fun hxj => hji (K.unique n j i (φ x) hxj hi) : φ x ∉ K.carrier n j)) (hs j y hne)) K n φ f hs hφ hi⟩
+  · exact Or.inr ((fun K n
+      φ (f : I → X → E)
+      (hs : ∀ i x, f i x ≠ 0 → φ x ∈ K.carrier n i)
+      {x : X} (hφ : ContinuousAt φ x) (hi : ∀ i, φ x ∉ K.carrier n i) ↦ show (∑' k, f k ·) =ᶠ[𝓝 x] fun _ => 0 by
+      filter_upwards [(hφ ((K.locallyFinite n).iInter_compl_mem_nhds (K.closed n) (φ x)))] with y hy
+      suffices hz : ∀ i, f i y = 0 by simp [hz, tsum_zero]
+      intro i
+      by_contra hne
+      exact (mem_iInter₂.1 hy i (hi i)) (hs i y hne)) K n φ f hs hφ (not_exists.1 hx))
 
 end Germs
 
@@ -136,12 +123,12 @@ structure SupportCells {H : ℕ} {K : Type*} (f : CopyFamily H K) where
 
 variable {H Δ : ℕ} {K : Type*} {f : CopyFamily H K} {a b h r0 Z : ℝ}
 
-theorem SupportCells.term_mem (hc : SupportCells f) (I : WaveIndex H) (k : K)
-    (w : SpaceTime) (hw : f.term a h r0 I k w ≠ 0) :
+theorem SupportCells.term_mem (hc : SupportCells f) I k
+    w (hw : f.term a h r0 I k w ≠ 0) :
     commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k :=
-  hc.support I k (globalWave_ne_zero_amp hw)
+  hc.support I k (left_ne_zero_of_mul hw)
 
-theorem commonLift_continuousAt_of_annulus (ha : 0 < a) (n d : ℕ) {w : SpaceTime}
+theorem commonLift_continuousAt_of_annulus (ha : 0 < a) n d {w}
     (hw : PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a b) :
     ContinuousAt (commonLift h n d) w := by
   apply (commonLift_smoothAt h n d ?_).continuousAt
@@ -151,7 +138,7 @@ theorem commonLift_continuousAt_of_annulus (ha : 0 < a) (n d : ℕ) {w : SpaceTi
 /-- Closed-cell membership holds at every point where a copy can have a
 nonzero jet, including the boundary of its amplitude support. -/
 theorem SupportCells.term_tsupport_mem (hc : SupportCells f)
-    (ha : 0 < a) (I : WaveIndex H) (k : K) {w : SpaceTime}
+    (ha : 0 < a) I k {w}
     (hann : PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b)
     (hw : w ∈ tsupport (f.term a h r0 I k)) :
     commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k :=
@@ -175,7 +162,7 @@ structure LocalStrippedClass (f : CopyFamily H K) (hc : SupportCells f)
     physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val →
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b →
     commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
     ∀ i ≤ m, ‖iteratedFDeriv ℝ i (f.carrier k I.1).F
       (PhysicalGraphBounds.slotMap (PolarCharts.chart a chart)
@@ -185,7 +172,7 @@ structure LocalStrippedClass (f : CopyFamily H K) (hc : SupportCells f)
     physicalParams h w ∈ labelRegion (CoordinateAlgebra.D h) I.1.val →
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PhysicalGraphBounds.annulus a b →
     commonLift h I.1.val.1 (f.gap I.1) w ∈ (hc.cells I.1).carrier I.1.val.1 k →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 w ∈ PolarCharts.chartDomain a chart →
     ∀ i ≤ m, ‖iteratedFDeriv ℝ i (f.carrier k I.1).G
       (PhysicalGraphBounds.slotMap (PolarCharts.chart a chart)
@@ -198,8 +185,7 @@ open WeightedClasses
 
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {ι : Type*}
 
-theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl m
+theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ := by aesop
 
 /-- Actual cutoff amplitudes, pulled from their weighted native coefficient
 through the common-coordinate map.  Only the map's positive jets are bounded;
@@ -211,7 +197,7 @@ structure CommonChart (f : CopyFamily H K) (hc : SupportCells f)
   domain : K → WaveIndex H → Set LiftPoint
   open_domain : ∀ k I, IsOpen (domain k I)
   smooth : ∀ k I, ContDiffOn ℝ ∞ (map k I) (domain k I)
-  positive_jets : ∀ m : ℕ, ∃ B : ℝ, 1 ≤ B ∧ ∃ q : ℕ,
+  positive_jets : ∀ m, ∃ B, 1 ≤ B ∧ ∃ q,
     ∀ k I x, x ∈ domain k I → ∀ j, 1 ≤ j → j ≤ m →
       ‖iteratedFDeriv ℝ j (map k I) x‖ ≤ B * ChartScales.S I.1.val.1 ^ q
   amplitude_eq : ∀ k I, f.amplitude k I = fun x =>
@@ -241,24 +227,24 @@ structure CarrierBounds (f : CopyFamily H K) (hc : SupportCells f) (a b h r0 : �
     physicalParams h z ∈ labelRegion (CoordinateAlgebra.D h) I.1.val →
     PhysicalGraphBounds.scaledRadial I.1.val.1 z ∈ PhysicalGraphBounds.annulus a b →
     commonLift h I.1.val.1 (f.gap I.1) z ∈ (hc.cells I.1).carrier I.1.val.1 k →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 z ∈ PolarCharts.chartDomain a chart →
     (PhysicalGraphBounds.slotMap (PolarCharts.chart a chart)
       (ChartScales.timeCoefficient h I.1.val.1) (f.carrier k I.1).center r0
       (PhysicalGraphBounds.physicalLift h I.1.val.1 z)).1 ∈ region k I.1
 
-theorem CarrierBounds.profile_bound {hc : SupportCells f}
-    (hb : CarrierBounds f hc a b h r0) (m : ℕ) :
-    ∃ B : ℝ, 1 ≤ B ∧ ∃ p : ℕ, ∀ k L x, x ∈ hb.region k L → ∀ j ≤ m,
+theorem CarrierBounds.profile_bound {hc}
+    (hb : CarrierBounds f hc a b h r0) m :
+    ∃ B, 1 ≤ B ∧ ∃ p, ∀ k L x, x ∈ hb.region k L → ∀ j ≤ m,
       ‖iteratedFDeriv ℝ j (f.carrier k L).F x‖ ≤ B * ChartScales.S L.val.1 ^ p ∧
       ‖iteratedFDeriv ℝ j (f.carrier k L).G x‖ ≤ B * ChartScales.S L.val.1 ^ p := by
   obtain ⟨B, hB, p, hp⟩ := hb.jets.bound m
   refine ⟨B, hB, p, ?_⟩
   intro k L x hx j hj
-  have hpair := (hb.jets.smooth (k, L)).contDiffAt ((hb.open_region k L).mem_nhds hx)
+  have hA := (hb.jets.smooth (k, L)).contDiffAt ((hb.open_region k L).mem_nhds hx)
   have he := hp (k, L) j hj x hx
   rw [PhysicalGraphBounds.iteratedFDeriv_pair
-    (hpair.fst.of_le (nat_le_infty j)) (hpair.snd.of_le (nat_le_infty j)),
+    (hA.fst.of_le (nat_le_infty j)) (hA.snd.of_le (nat_le_infty j)),
     ContinuousMultilinearMap.opNorm_prod] at he
   exact ⟨(le_max_left _ _).trans he, (le_max_right _ _).trans he⟩
 
@@ -274,17 +260,14 @@ noncomputable def nativeCenter (g : Geometry) (k : TorusInverse.Frequency) : Pla
   g.center + TorusAverages.latticePoint k
 
 /-- The center used by a copy is its own lattice translate. -/
-theorem native_offset (g : Geometry) (k : TorusInverse.Frequency) (Y : Plane) :
+theorem native_offset g k (Y : Plane) :
     coverPower g.gap Y - nativeCenter g k = g.basis (g.coordinates k Y) := by
   rw [Geometry.coordinates, ContinuousLinearEquiv.apply_symm_apply]
   unfold nativeCenter
   abel
 
-theorem nativeGraph_eq_cover_commonLift (h : ℝ) (n d : ℕ) (w : SpaceTime) :
-    PhysicalGraphBounds.nativeGraph h n w = coverPower d (commonLift h n d w).2 := by
-  change PhysicalGraphBounds.nativeGraph h n w =
-    coverPower d ((coverPower d).symm (PhysicalGraphBounds.nativeGraph h n w))
-  rw [ContinuousLinearEquiv.apply_symm_apply]
+theorem nativeGraph_eq_cover_commonLift h n d w :
+    PhysicalGraphBounds.nativeGraph h n w = coverPower d (commonLift h n d w).2 := (ContinuousLinearEquiv.symm_apply_eq (coverPower d)).1 rfl
 
 variable {F : CopyFamily H TorusInverse.Frequency}
 
@@ -294,19 +277,19 @@ disjointness, both through `PeriodizedWaveBounds.nativeCells`. -/
 noncomputable def nativeSupportCells (g : BandLabel → Geometry) (U : BandLabel → Set Plane)
     (hU : ∀ L, IsCompact (U L))
     (hinj : ∀ L, InjOn TorusAverages.quotientPoint
-      ((fun z => (g L).center + (g L).basis z) '' U L))
+      (((g L).center + (g L).basis ·) '' U L))
     (hs : ∀ k I x, F.amplitude k I x ≠ 0 → (g I.1).coordinates k x.2 ∈ U I.1) :
     SupportCells F where
   cells L := PeriodizedWaveBounds.nativeCells (P := PhysicalGraphBounds.ChartPoint)
     (fun _ => g L) (fun _ => U L) (fun _ => hU L) (fun _ => hinj L)
   support I k x hx := hs k I x hx
 
-@[simp] theorem nativeSupportCells_mem (g : BandLabel → Geometry) (U : BandLabel → Set Plane)
-    (hU : ∀ L, IsCompact (U L))
+@[simp] theorem nativeSupportCells_mem (g : BandLabel → Geometry) U
+    hU
     (hinj : ∀ L, InjOn TorusAverages.quotientPoint
-      ((fun z => (g L).center + (g L).basis z) '' U L))
+      (((g L).center + (g L).basis ·) '' U L))
     (hs : ∀ k I x, F.amplitude k I x ≠ 0 → (g I.1).coordinates k x.2 ∈ U I.1)
-    (I : WaveIndex H) (k : TorusInverse.Frequency) (x : LiftPoint) :
+    (I : WaveIndex H) k x :
     x ∈ ((nativeSupportCells g U hU hinj hs).cells I.1).carrier I.1.val.1 k ↔
       (g I.1).coordinates k x.2 ∈ U I.1 := Iff.rfl
 
@@ -314,17 +297,15 @@ end NativeCells
 
 /-! ## Exact support and vector-valued consequences -/
 
-theorem CopyFamily.sum_nonzero_term (f : CopyFamily H K) {a h r0 : ℝ} {w : SpaceTime}
+theorem CopyFamily.sum_nonzero_term (f : CopyFamily H K) {a h r0} {w}
     (hw : f.sum a h r0 w ≠ 0) : ∃ I k, f.term a h r0 I k w ≠ 0 := by
-  classical
   by_contra! hn
-  have hp : ∀ I, f.periodized a h r0 I w = 0 := by
-    intro I
-    simp only [CopyFamily.periodized, hn, tsum_zero]
-  exact hw (by simp only [CopyFamily.sum, hp, finsum_zero])
+  exact hw (by simp [sum, (show ∀ I, f.periodized a h r0 I w = 0 by
+      intro I
+      simp [periodized, hn, tsum_zero]), finsum_zero])
 
 noncomputable def vectorSum (f : Fin 3 → CopyFamily H K) (a h r0 : ℝ)
-    (w : SpaceTime) : Space := ∑ i : Fin 3, realCoordinate i ((f i).sum a h r0 w)
+    (w : SpaceTime) : Space := ∑ i, realCoordinate i ((f i).sum a h r0 w)
 
 section WeightedVector
 

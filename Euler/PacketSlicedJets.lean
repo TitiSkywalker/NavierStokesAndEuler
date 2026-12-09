@@ -45,46 +45,44 @@ def joinDerivative (v : E) (D : SpatialDomain →L[ℝ] E) : Domain →L[ℝ] E 
   (ContinuousLinearMap.fst ℝ ℝ SpatialDomain).smulRight v+
     D.comp (ContinuousLinearMap.snd ℝ ℝ SpatialDomain)
 
-theorem joinDerivative_apply (v : E) (D : SpatialDomain →L[ℝ] E) (h : Domain) :
+theorem joinDerivative_apply v (D : SpatialDomain →L[ℝ] E) h :
     joinDerivative v D h=h.1 • v+D h.2 := rfl
 
 def slicedJet (s : Set ℝ) (f : Domain → E) (z : Domain) : Jet E :=
   (f z, joinDerivative (derivWithin (fun t => f (t,z.2)) s z.1)
     (fderiv ℝ (fun y => f (z.1,y)) z.2))
 
-theorem slicedJet_time (s : Set ℝ) (f : Domain → E) (z : Domain) :
+theorem slicedJet_time s (f : Domain → E) z :
     (slicedJet s f z).2 timeDirection=derivWithin (fun t => f (t,z.2)) s z.1 := by
   change (1 : ℝ) • derivWithin (fun t => f (t,z.2)) s z.1+
     (fderiv ℝ (fun y => f (z.1,y)) z.2) (0 : SpatialDomain)=_
   simp
 
-theorem slicedJet_space (s : Set ℝ) (f : Domain → E) (z : Domain) (v : Space) :
+theorem slicedJet_space s (f : Domain → E) z v :
     (slicedJet s f z).2 (spatialInjection v)=fderiv ℝ (fun y => f (z.1,y)) z.2 (v,0) := by
   simp [slicedJet, joinDerivative, spatialInjection]
 
-theorem slicedJet_angle (s : Set ℝ) (f : Domain → E) (z : Domain) :
+theorem slicedJet_angle s (f : Domain → E) z :
     (slicedJet s f z).2 angleDirection=fderiv ℝ (fun y => f (z.1,y)) z.2 (0,1) := by
   simp [slicedJet, joinDerivative, angleDirection]
 
 /-- The time entry is the derivative furnished by the actual interval evolution. -/
-theorem slicedJet_time_eq (s : Set ℝ) (f : Domain → E) (z : Domain) (v : E)
+theorem slicedJet_time_eq s f z (v : E)
     (hs : UniqueDiffWithinAt ℝ s z.1) (ht : HasDerivWithinAt (fun t => f (t,z.2)) v s z.1) :
     (slicedJet s f z).2 timeDirection=v := by
   rw [slicedJet_time, ht.derivWithin hs]
 
-theorem slicedJet_fieldSum (s : Set ℝ) (M : ℕ) (κ : ℝ) (u : ℕ → Domain → E) (z : Domain)
+theorem slicedJet_fieldSum s M κ (u : ℕ → Domain → E) z
     (hs : UniqueDiffWithinAt ℝ s z.1)
     (ht : ∀ n ≤ M, DifferentiableWithinAt ℝ (fun t => u n (t,z.2)) s z.1)
     (hx : ∀ n ≤ M, DifferentiableAt ℝ (fun y => u n (z.1,y)) z.2) :
     slicedJet s (fieldSum M κ u) z=evaluate M κ (fun n => slicedJet s (u n) z) := by
-  have htime := HasDerivWithinAt.fun_sum (u := range (M+1))
-    (fun n hn => ((ht n (by have h := mem_range.mp hn; omega)).hasDerivWithinAt).const_smul (κ^n))
-  have hspace := HasFDerivAt.fun_sum (u := range (M+1))
-    (fun n hn => ((hx n (by have h := mem_range.mp hn; omega)).hasFDerivAt).const_smul (κ^n))
   have hdt : derivWithin (fun t => fieldSum M κ u (t,z.2)) s z.1=
-      ∑ n ∈ range (M+1), κ^n • derivWithin (fun t => u n (t,z.2)) s z.1 := htime.derivWithin hs
+      ∑ n ∈ range (M+1), κ^n • derivWithin (fun t => u n (t,z.2)) s z.1 := (HasDerivWithinAt.fun_sum (u := range (M+1))
+          (fun n hn => ((ht n (by have h := mem_range.1 hn; omega)).hasDerivWithinAt).const_smul (κ^n))).derivWithin hs
   have hdx : fderiv ℝ (fun y => fieldSum M κ u (z.1,y)) z.2=
-      ∑ n ∈ range (M+1), κ^n • fderiv ℝ (fun y => u n (z.1,y)) z.2 := hspace.fderiv
+      ∑ n ∈ range (M+1), κ^n • fderiv ℝ (fun y => u n (z.1,y)) z.2 := (HasFDerivAt.fun_sum (u := range (M+1))
+          (fun n hn => ((hx n (by have h := mem_range.1 hn; omega)).hasFDerivAt).const_smul (κ^n))).fderiv
   apply Prod.ext
   · change (∑ n ∈ range (M+1), κ^n • u n z)=
       (AddMonoidHom.fst E (Domain →L[ℝ] E)) (∑ n ∈ range (M+1), κ^n • slicedJet s (u n) z)
@@ -100,7 +98,7 @@ theorem slicedJet_fieldSum (s : Set ℝ) (M : ℕ) (κ : ℝ) (u : ℕ → Domai
         (derivWithin (fun t => u n (t,z.2)) s z.1) (fderiv ℝ (fun y => u n (z.1,y)) z.2)
     apply ContinuousLinearMap.ext
     intro h
-    simp only [joinDerivative_apply, Finset.smul_sum, _root_.sum_apply,
+    simp only [joinDerivative_apply, smul_sum, _root_.sum_apply,
       smul_apply, smul_smul, sum_add_distrib, smul_add]
     congr 1
     apply sum_congr rfl

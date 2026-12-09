@@ -1,0 +1,17 @@
+[2026-12-08T13:37:45Z INFO  treant_optim::base] extract plan: dead_haves: asks dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets); a cache miss extracts dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)
+[2026-12-08T13:37:45Z INFO  treant_optim::pipeline] == dead_haves (step 1/1)
+[2026-12-08T13:37:45Z INFO  treant_project::builder] lake build (default targets)
+[2026-12-08T13:37:54Z INFO  treant_lean::extractor] extraction cache (dead_haves (core,occurrences,needs,tactics,used_fvars,goals,proof_lets)): 0 files unchanged, 2572 to extract
+[2026-12-08T13:42:13Z INFO  treant_lean::extractor] Extracted 2572 files in 258.8s (sum of per-file times 40395.0s, speedup 156.10x on 256 workers)
+[2026-12-08T13:46:58Z INFO  treant_optim_tree::gate] dead_haves: running lake build, round 1 (38 remaining)
+lake build: 9138/11337 jobs (80%)
+lake build: 10612/11337 jobs (93%)
+lake build: 9185/9351 jobs (98%)
+[2026-12-08T13:47:58Z INFO  treant_optim_tree::dead_haves] dead_haves: 56/56 kept in 38 files, 0 restored
+[2026-12-08T13:48:20Z INFO  treant_optim::base] dead_haves        ok       38 files      635s  56/56 dead have/let removed in 38 files (0 restored); kept: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/dead_haves/kept.jsonl
+[2026-12-08T13:48:20Z INFO  treant_optim::optimizer] 
+    workspace: /data/liguchan/Lean/work/ns-rewrite
+    dead_haves        ok       38 files      635s  56/56 dead have/let removed in 38 files (0 restored); kept: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/dead_haves/kept.jsonl
+workspace: /data/liguchan/Lean/work/ns-rewrite
+dead_haves        ok       38 files      635s  56/56 dead have/let removed in 38 files (0 restored); kept: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/dead_haves/kept.jsonl
+summary: /data/liguchan/Lean/work/ns-rewrite/.lake/treant/pipeline/summary.md

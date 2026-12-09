@@ -72,16 +72,16 @@ def PrefixFields.tailGradeField (F : PrefixFields P T (N+1) a)
     (hCt : TimeDerivative hT.le (F.corrector N (by omega)) Ct)
     (pressure : Field P T (pressureGradient (a N).highPressure))
     (ha : a 0=0) (n : ℕ) (hn : N+1 ≤ n) :
-    Field P T (fun z => recursiveGrade O N a z n) :=
+    Field P T (recursiveGrade O N a · n) :=
   ((F.tailLinearField C hT Ct hCt pressure n).add (F.tailNonlinearField C n)).congr
     (fun _ _ _ => recursiveGrade_tail O N n hn a ha _)
 
 theorem PrefixFields.tailGradeField_path (F : PrefixFields P T (N+1) a)
-    (C : CoefficientData P T O) (hT : 0 < T) {corrector_t : VectorField}
+    (C : CoefficientData P T O) hT {corrector_t}
     (Ct : Field P T corrector_t)
-    (hCt : TimeDerivative hT.le (F.corrector N (by omega)) Ct)
-    (pressure : Field P T (pressureGradient (a N).highPressure))
-    (ha : a 0=0) (n : ℕ) (hn : N+1 ≤ n) :
+    hCt
+    pressure
+    ha n hn :
     (F.tailGradeField C hT Ct hCt pressure ha n hn).path =
       (F.tailLinearField C hT Ct hCt pressure n).path + (F.tailNonlinearField C n).path := rfl
 
@@ -92,17 +92,17 @@ def PrefixFields.tailSumField (F : PrefixFields P T (N+1) a)
     (Ct : Field P T corrector_t)
     (hCt : TimeDerivative hT.le (F.corrector N (by omega)) Ct)
     (pressure : Field P T (pressureGradient (a N).highPressure)) (ha : a 0=0) (κ : ℝ) :
-    Field P T (fun z => ∑ n ∈ tailGrades N, κ^n • recursiveGrade O N a z n) := by
+    Field P T (∑ n ∈ tailGrades N, κ^n • recursiveGrade O N a · n) := by
   let term := fun q : {n // n ∈ tailGrades N} =>
-    (F.tailGradeField C hT Ct hCt pressure ha q.1 (Finset.mem_Ico.mp q.2).1).smul (κ^q.1)
+    (F.tailGradeField C hT Ct hCt pressure ha q.1 (Finset.mem_Ico.1 q.2).1).smul (κ^q.1)
   let G := Field.finsetSum (tailGrades N).attach _ term
   refine G.congr ?_
   intro t x θ
   change (∑ n ∈ tailGrades N, κ^n • recursiveGrade O N a (t,(x,θ)) n) =
     (∑ q ∈ (tailGrades N).attach,
-      (κ^q.1 • (fun z => recursiveGrade O N a z q.1) : VectorField)) (t,(x,θ))
+      (κ^q.1 • (recursiveGrade O N a · q.1) : VectorField)) (t,(x,θ))
   rw [Finset.sum_apply]
-  simpa only [Pi.smul_apply] using (Finset.sum_attach (tailGrades N)
+  simpa [Pi.smul_apply] using (sum_attach (tailGrades N)
     (fun n => κ^n • recursiveGrade O N a (t,(x,θ)) n)).symm
 
 namespace ProfileRegularity
@@ -116,14 +116,14 @@ def prefixThrough (hT : 0 < T)
 def tailGradeField (hT : 0 < T)
     (G : ∀ i, i ≤ N → ProfileRegularity P T hT.le S (a i))
     (C : CoefficientData P T O) (ha : a 0=0) (n : ℕ) (hn : N+1 ≤ n) :
-    Field P T (fun z => recursiveGrade O N a z n) :=
+    Field P T (recursiveGrade O N a · n) :=
   (prefixThrough hT G).tailGradeField C hT (G N le_rfl).correctorDerivative
     (G N le_rfl).corrector_time (G N le_rfl).pressure ha n hn
 
 def tailSumField (hT : 0 < T)
     (G : ∀ i, i ≤ N → ProfileRegularity P T hT.le S (a i))
     (C : CoefficientData P T O) (ha : a 0=0) (κ : ℝ) :
-    Field P T (fun z => ∑ n ∈ tailGrades N, κ^n • recursiveGrade O N a z n) :=
+    Field P T (∑ n ∈ tailGrades N, κ^n • recursiveGrade O N a · n) :=
   (prefixThrough hT G).tailSumField C hT (G N le_rfl).correctorDerivative
     (G N le_rfl).corrector_time (G N le_rfl).pressure ha κ
 

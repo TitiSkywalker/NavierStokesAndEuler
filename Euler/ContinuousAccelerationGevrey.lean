@@ -42,20 +42,12 @@ omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 /-- The continuous acceleration is the genuine continuous Gram solve. -/
 theorem acceleration_eq_solve :
     (fun x => accelerationPath T (Q x) (Q₁ x) c hc (hLower x) (v x) (f x)) =
-      fun x => solve T (Q x) c hc (hLower x) (forcing Q Q₁ f v x) := by
-  funext x
-  apply ContinuousMap.ext
-  intro t
-  rfl
+      fun x => solve T (Q x) c hc (hLower x) (forcing Q Q₁ f v x) := by aesop
 
 /-- Actual uniform-time acceleration depends smoothly on the actual coefficients and data. -/
-theorem acceleration_contDiff {n : ℕ∞ω}
+theorem acceleration_contDiff {n}
     (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁)
     (hv : ContDiff ℝ n v) (hf : ContDiff ℝ n f) :
-    ContDiff ℝ n (fun x => accelerationPath T (Q x) (Q₁ x) c hc (hLower x) (v x) (f x)) :=
-  Eq.mpr (congrArg (fun g : P → C(Icc (0 : ℝ) T,U) => ContDiff ℝ n g)
-    (acceleration_eq_solve T Q Q₁ c hc hLower v f))
-    (solve_contDiff T c hc Q hLower (forcing Q Q₁ f v) hQ
-      (forcing_contDiff Q Q₁ f v hQ hQ₁ hf hv))
+    ContDiff ℝ n (fun x => accelerationPath T (Q x) (Q₁ x) c hc (hLower x) (v x) (f x)) := by simp_all [acceleration_eq_solve, solve_contDiff, forcing_contDiff]
 
 end EulerContinuousAccelerationGevrey

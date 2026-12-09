@@ -32,21 +32,19 @@ variable (period : ℝ) [Fact (0 < period)]
 /-- Actual lifted transport is a bounded map H¹→L² for each fixed Hq velocity, q≥3. -/
 def transportOperator {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3)
     (z : SobolevSpace period q) : SobolevSpace period 1 →L[ℝ] LiftL2 period :=
-  ∑ i : Fin 4, (scalarProductBilinear period hq (velocityComponents κ m i) z).comp
+  ∑ i, (scalarProductBilinear period hq (velocityComponents κ m i) z).comp
     ((valueOperator period 0).comp (derivativeOperator period 0 i))
 
 /-- The Sobolev transport operator is the literal sum of coefficient-times-coordinate-derivative products. -/
-theorem transportOperator_apply {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3)
-    (z : SobolevSpace period q) (e : SobolevSpace period 1) :
-    transportOperator period hq κ m z e = ∑ i : Fin 4,
+theorem transportOperator_apply {q} hq κ m
+    (z : SobolevSpace period q) e :
+    transportOperator period hq κ m z e = ∑ i,
       scalarProduct period hq (velocityComponents κ m i) z
-        (value period (derivativeOperator period 0 i e)) := by
-  simp only [transportOperator, sum_apply, ContinuousLinearMap.comp_apply]
-  rfl
+        (value period (derivativeOperator period 0 i e)) := by aesop
 
 /-- A smooth representative of an actual H¹ class has its full classical gradient in L². -/
 theorem representative_fderiv_memLp (e : SobolevSpace period 1)
-    (g : LiftDomain period → Vector3)
+    g
     (he : (value period e : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
     MemLp (fun x => fderiv ℝ (localFieldLift period g x) 0) 2 (liftMeasure period) := by
@@ -57,35 +55,34 @@ theorem representative_fderiv_memLp (e : SobolevSpace period 1)
     (derivativeOperator_hasDerivAt period i e))
 
 /-- On any actual smooth representative, Sobolev transport equals the genuine classical lifted differential expression. -/
-theorem transportOperator_eq_representative {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3)
-    (z : SobolevSpace period q) (e : SobolevSpace period 1) (g : LiftDomain period → Vector3)
+theorem transportOperator_eq_representative {q} hq κ m
+    (z : SobolevSpace period q) e g
     (he : (value period e : LiftDomain period → Vector3) =ᵐ[liftMeasure period] g)
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x))
-    (hDg : MemLp (fun x => fderiv ℝ (localFieldLift period g x) 0) 2 (liftMeasure period))
-    (B : ℝ≥0) (hzB : ∀ᵐ x ∂liftMeasure period, ‖value period z x‖ ≤ B) :
+    hDg
+    (B : ℝ≥0) hzB :
     transportOperator period hq κ m z e =
       EulerRepresentativeMetricEvolution.liftedTransport period κ m g (value period z) hDg B hzB := by
   rw [transportOperator_apply]
   apply Lp.ext
-  have hd (i : Fin 4) := EulerStrongSmoothJet.translation_derivative_ae period (standardDirection i)
-    (value period e) (value period (derivativeOperator period 0 i e)) g he hg
-    (derivativeOperator_hasDerivAt period i e)
-  filter_upwards [Lp.coeFn_finsetSum Finset.univ (fun i : Fin 4 =>
+  filter_upwards [Lp.coeFn_finsetSum Finset.univ (fun i =>
     scalarProduct period hq (velocityComponents κ m i) z (value period (derivativeOperator period 0 i e))),
-    ae_all_iff.mpr (fun i => scalarProduct_ae period hq (velocityComponents κ m i) z
-      (value period (derivativeOperator period 0 i e))), ae_all_iff.mpr hd,
+    ae_all_iff.2 (fun i => scalarProduct_ae period hq (velocityComponents κ m i) z
+      (value period (derivativeOperator period 0 i e))), ae_all_iff.2 (fun i ↦ EulerStrongSmoothJet.translation_derivative_ae period (standardDirection i)
+          (value period e) (value period (derivativeOperator period 0 i e)) g he hg
+          (derivativeOperator_hasDerivAt period i e)),
     EulerRepresentativeMetricEvolution.liftedTransport_ae period κ m g (value period z) hDg B hzB]
-    with x hsum hprod hder htrans
-  simp only [Finset.sum_apply] at hsum
-  rw [hsum, htrans, ← velocityComponents_direction κ m (value period z x), map_sum]
+    with x hA hC hD hB
+  simp only [Finset.sum_apply] at hA
+  simp only [hA, hB, ← velocityComponents_direction κ m (value period z x), map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [hprod i, hder i, map_smul]
+  rw [hC i, hD i, map_smul]
   rfl
 
 /-- Metric transport cancellation extends from actual smooth convolutions to every H¹ field. -/
-theorem metric_transport_bound {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3)
-    (K : SmoothCoefficient period) (z : SobolevSpace period q) (e : SobolevSpace period 1)
+theorem metric_transport_bound {q} hq κ m
+    (K : SmoothCoefficient period) (z : SobolevSpace period q) e
     (hsym : ∀ x v w, ⟪K.coefficient x v, w⟫_ℝ = ⟪v, K.coefficient x w⟫_ℝ)
     (hz : value period z ∈ divergenceFreeSpace period κ m)
     (B : ℝ≥0) (hzB : ∀ᵐ x ∂liftMeasure period, ‖value period z x‖ ≤ B) :
@@ -97,20 +94,20 @@ theorem metric_transport_bound {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3)
   have hEv := (valueOperator period 1).continuous.continuousAt.tendsto.comp hE
   have hT := (transportOperator period hq κ m z).continuous.continuousAt.tendsto.comp hE
   have hK := K.operator.continuous.continuousAt.tendsto.comp hEv
-  have hleft := (hK.inner (𝕜 := ℝ) hT).abs
-  have hright := (hEv.norm.pow 2).const_mul
+  have hC := (hK.inner (𝕜 := ℝ) hT).abs
+  have hB := (hEv.norm.pow 2).const_mul
     ((1 / 2 : ℝ) * K.firstBound * ((|κ| + ‖m‖) * B))
-  apply le_of_tendsto_of_tendsto hleft hright
+  apply le_of_tendsto_of_tendsto hC hB
   apply Filter.Eventually.of_forall
   intro n
-  have hrep := sobolevMollifier_representative period n e
+  have hA := sobolevMollifier_representative period n e
   have hg := smoothMollifier_smooth period n (value period e)
-  have hDg := representative_fderiv_memLp period (E n) (g n) hrep hg
-  have heq := transportOperator_eq_representative period hq κ m z (E n) (g n) hrep hg hDg B hzB
+  have hDg := representative_fderiv_memLp period (E n) (g n) hA hg
+  have heq := transportOperator_eq_representative period hq κ m z (E n) (g n) hA hg hDg B hzB
   change |⟪K.operator (value period (E n)), transportOperator period hq κ m z (E n)⟫_ℝ| ≤ _
-  rw [heq]
+  simp only [heq]
   exact EulerRepresentativeMetricEvolution.metric_transport_inner_bound period κ m K.coefficient K.measurable
-    (value period (E n)) (g n) (value period z) hrep K.smooth hg hDg hsym hz
+    (value period (E n)) (g n) (value period z) hA K.smooth hg hDg hsym hz
     K.bound K.firstBound B K.norm_bound K.norm_first hzB
 
 end EulerSobolevMetricTransport

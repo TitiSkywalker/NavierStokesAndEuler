@@ -23,6 +23,7 @@ public import Init.SimpLemmas
 public import Init.Tactics
 public import NavierStokes.ActualCycleParameters
 public import NavierStokes.ActualWaveRegularityData
+open Prod
 
 @[expose] public section
 
@@ -83,38 +84,37 @@ omit [NormedSpace ℝ D] in
 theorem mul (ha : CoefficientsTranslation U v a) (hb : CoefficientsTranslation U v b) :
     CoefficientsTranslation U v (a * b) := by
   intro j x hx
-  simp only [HarmonicFields.convolution_apply]
+  simp [convolution_apply]
   apply Finset.sum_congr rfl
   intro m _
   rw [ha m x hx, hb (j - m) x hx]
 
 omit [NormedSpace ℝ D] in
-theorem constant {f : D → ℂ} (hf : TranslationOn U v f) :
+theorem constant {f} (hf : TranslationOn U v f) :
     CoefficientsTranslation U v (constantCoefficient f) := by
-  classical
   intro j x hx
-  simp only [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  split_ifs <;> simp only [hf x hx, Pi.zero_apply]
+  simp [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  split_ifs <;> simp [hf x hx, Pi.zero_apply]
 
 theorem differentiate (ha : CoefficientsTranslation U v a) (hU : IsOpen U)
-    {V : D → D} {Φ : D → ℝ} (hV : TranslationOn U v V)
-    (hΦ : TranslationOn U v Φ) (k : ℝ) :
+    {V} {Φ} (hV : TranslationOn U v V)
+    (hΦ : TranslationOn U v Φ) k :
     CoefficientsTranslation U v (HarmonicFields.differentiate V k Φ a) := by
   intro j x hx
-  simp only [HarmonicFields.differentiate_apply, derivativeCoefficient,
+  simp [differentiate_apply, derivativeCoefficient,
     (ha j).along hV hU x hx, hΦ.along hV hU x hx, ha j x hx]
 
 omit [NormedSpace ℝ D] in
-theorem angular (ha : CoefficientsTranslation U v a) (k : ℤ) :
+theorem angular (ha : CoefficientsTranslation U v a) k :
     CoefficientsTranslation U v (angularDifferentiate k a) := by
   intro j x hx
-  simp only [angularDifferentiate_apply, ha j x hx]
+  simp [angularDifferentiate_apply, ha j x hx]
 
 omit [NormedSpace ℝ D] in
 theorem realProjection (ha : CoefficientsTranslation U v a) :
     CoefficientsTranslation U v (realCoefficients a) := by
   intro j x hx
-  simp only [realCoefficients_apply, ha j x hx, ha (-j) x hx]
+  simp [realCoefficients_apply, ha j x hx, ha (-j) x hx]
 
 omit [NormedSpace ℝ D] in
 theorem nonconstant (ha : CoefficientsTranslation U v a) :
@@ -137,7 +137,7 @@ variable {U : Set D} {v : D} {g : Frame D}
   {Φ : D → ℝ} (hΦ : TranslationOn U v Φ) (k : ℝ) (kp : ℤ)
 
 include hg hU hΦ in
-theorem scalarLaplacian {a : HarmonicFields.Coefficients D}
+theorem scalarLaplacian {a}
     (ha : CoefficientsTranslation U v a) :
     CoefficientsTranslation U v (HarmonicResidual.scalarLaplacian g k Φ kp a) := by
   have hr := ha.differentiate hU hg.radial hΦ k
@@ -148,7 +148,7 @@ theorem scalarLaplacian {a : HarmonicFields.Coefficients D}
     ((ha.differentiate hU hg.axial hΦ k).differentiate hU hg.axial hΦ k)
 
 omit [NormedSpace ℝ D] in
-theorem rotate {a : VectorCoefficients D}
+theorem rotate {a}
     (ha : ∀ i, CoefficientsTranslation U v (a i)) :
     ∀ i, CoefficientsTranslation U v (HarmonicResidual.rotate a i) := by
   intro i
@@ -158,7 +158,7 @@ theorem rotate {a : VectorCoefficients D}
   · exact CoefficientsTranslation.zero
 
 include hg hU hΦ in
-theorem vectorLaplacian {a : VectorCoefficients D}
+theorem vectorLaplacian {a}
     (ha : ∀ i, CoefficientsTranslation U v (a i)) :
     ∀ i, CoefficientsTranslation U v (HarmonicResidual.vectorLaplacian g k Φ kp a i) := by
   intro i
@@ -168,7 +168,7 @@ theorem vectorLaplacian {a : VectorCoefficients D}
         (rotate (fun i => (ha i).angular kp) i)).add (rotate (rotate ha) i)))
 
 include hg hU hΦ in
-theorem transport {a b : VectorCoefficients D}
+theorem transport {a b}
     (ha : ∀ i, CoefficientsTranslation U v (a i))
     (hb : ∀ i, CoefficientsTranslation U v (b i)) :
     ∀ i, CoefficientsTranslation U v (HarmonicResidual.transport g k Φ kp a b i) := by
@@ -179,7 +179,7 @@ theorem transport {a b : VectorCoefficients D}
     ((ha 2).mul ((hb i).differentiate hU hg.axial hΦ k))
 
 include hg hU hΦ in
-theorem gradient {p : HarmonicFields.Coefficients D}
+theorem gradient {p}
     (hp : CoefficientsTranslation U v p) :
     ∀ i, CoefficientsTranslation U v (HarmonicResidual.gradient g k Φ kp p i) := by
   intro i
@@ -190,7 +190,7 @@ theorem gradient {p : HarmonicFields.Coefficients D}
   · exact hp.differentiate hU hg.axial hΦ k
 
 include hg hU hΦ in
-theorem linearResidual {B a : VectorCoefficients D} {p : HarmonicFields.Coefficients D}
+theorem linearResidual {B a} {p}
     (hB : ∀ i, CoefficientsTranslation U v (B i))
     (ha : ∀ i, CoefficientsTranslation U v (a i)) (hp : CoefficientsTranslation U v p) :
     ∀ i, CoefficientsTranslation U v (HarmonicResidual.linearResidual g k Φ kp B a p i) := by
@@ -201,7 +201,7 @@ theorem linearResidual {B a : VectorCoefficients D} {p : HarmonicFields.Coeffici
       (hg.vectorLaplacian hU hΦ k kp ha i))
 
 include hg hU hΦ in
-theorem nonlinearResidual {B a : VectorCoefficients D} {p : HarmonicFields.Coefficients D}
+theorem nonlinearResidual {B a} {p}
     (hB : ∀ i, CoefficientsTranslation U v (B i))
     (ha : ∀ i, CoefficientsTranslation U v (a i)) (hp : CoefficientsTranslation U v p) :
     ∀ i, CoefficientsTranslation U v (HarmonicResidual.nonlinearResidual g k Φ kp B a p i) :=
@@ -211,9 +211,9 @@ end FrameTranslation
 
 /-- The actual finite residual, including both excluded-error inputs,
 commutes with a translation when its primitive data do. -/
-theorem residualSource_translation {U : Set D} {v : D} (hU : IsOpen U)
-    (c : Context D) (u : State D) (b : HarmonicBlock D)
-    (G A : HarmonicResidual.BlockCoefficients D) (n : ℕ)
+theorem residualSource_translation {U} {v} (hU : IsOpen U)
+    c u b
+    (G A : BlockCoefficients D) n
     (hg : FrameTranslation U v (contextFrame c n))
     (hB : TranslationOn U v (contextBase c n))
     (hM : TranslationOn U v (stateMean u n))
@@ -221,15 +221,12 @@ theorem residualSource_translation {U : Set D} {v : D} (hU : IsOpen U)
     (hv : ∀ i, CoefficientsTranslation U v (b.velocity n i))
     (hp : CoefficientsTranslation U v (b.pressure n))
     (hG : ∀ i, CoefficientsTranslation U v (G n i))
-    (hA : ∀ i, CoefficientsTranslation U v (A n i)) (j : ℤ) :
+    (hA : ∀ i, CoefficientsTranslation U v (A n i)) j :
     TranslationOn U v (ParticularWaveAssembly.residualSource c u b G A j n) := by
-  have hBM : ∀ i, CoefficientsTranslation U v (constantVector (contextBase c n + stateMean u n) i) :=
-    fun i => CoefficientsTranslation.constant ((hB.component i).map₂ (hM.component i) (· + ·))
-  have hr := hg.nonlinearResidual hU hΦ (b.frequency n) (b.angularFrequency n)
-    hBM (fun i => (hv i).realProjection) hp.realProjection
   intro z hz
   funext i
-  exact (((hr i).sub (hG i)).sub (hA i)).realProjection.nonconstant j z hz
+  exact ((((hg.nonlinearResidual hU hΦ (b.frequency n) (b.angularFrequency n)
+      (fun i => CoefficientsTranslation.constant ((hB.component i).map₂ (hM.component i) (· + ·)) : ∀ i, CoefficientsTranslation U v (constantVector (contextBase c n + stateMean u n) i)) (fun i => (hv i).realProjection) hp.realProjection) i).sub (hG i)).sub (hA i)).realProjection.nonconstant j z hz
 
 end TranslationCalculus
 
@@ -237,10 +234,6 @@ end TranslationCalculus
 
 noncomputable def pointDeck (k : TorusInverse.Frequency) : Point :=
   (0, (0, TorusAverages.latticePoint k))
-
-theorem add_pointDeck (z : Point) (k : TorusInverse.Frequency) :
-    z + pointDeck k = (z.1, (z.2.1, z.2.2 + TorusAverages.latticePoint k)) := by
-  simp only [pointDeck, Prod.add_def, add_zero]
 
 structure Periodic {B N0 : ℕ} (x : CycleState (Index B N0)) : Prop where
   velocity : ∀ l n, ActualWaveRegularityData.Ordered l n → ∀ k i,
@@ -254,7 +247,7 @@ structure Periodic {B N0 : ℕ} (x : CycleState (Index B N0)) : Prop where
       (x.coefficients.gaussian l n i)
 
 /-- The literal initialized state has every auxiliary period required below. -/
-theorem initial (B N0 : ℕ) : Periodic (ActualInitialization.initialCycleState B N0) where
+theorem initial B N0 : Periodic (ActualInitialization.initialCycleState B N0) where
   velocity l n hn k i j z _ :=
     ActualSeedPeriodicity.primary_velocity_periodic l n hn i j k z
   pressure l n hn k j z _ :=
@@ -264,7 +257,7 @@ theorem initial (B N0 : ℕ) : Periodic (ActualInitialization.initialCycleState 
 
 /-- Addition of the two actual wave increments preserves the coefficient
 periods. The mean and axisymmetric updates do not alter these coefficients. -/
-theorem Periodic.step_of_waves {B N0 : ℕ} {x : CycleState (Index B N0)}
+theorem Periodic.step_of_waves {B N0} {x}
     (h : Periodic x) (p : CycleParameters (Index B N0)) (c : Context Point)
     (hp : ∀ l n, ActualWaveRegularityData.Ordered l n → ∀ k,
       (∀ i, CoefficientsTranslation ActualInitialization.geometry.domain (pointDeck k)
@@ -288,37 +281,6 @@ theorem Periodic.step_of_waves {B N0 : ℕ} {x : CycleState (Index B N0)}
   gaussian l n hn k i := ((h.gaussian l n hn k i).add ((hp l n hn k).2.2 i)).add
     ((hs l n hn k).2.2 i)
 
-theorem domain_deck (k : TorusInverse.Frequency) {z : Point}
-    (hz : z ∈ ActualInitialization.geometry.domain) :
-    z + pointDeck k ∈ ActualInitialization.geometry.domain := by
-  change (z + pointDeck k).2.1 ∈ ActualPrimary.standardRegion.carrier
-  simp only [pointDeck, Prod.add_def, add_zero]
-  exact hz
-
-theorem context_frame_translation (B n : ℕ) (k : TorusInverse.Frequency) :
-    FrameTranslation ActualInitialization.geometry.domain (pointDeck k)
-      (contextFrame (ActualPrimary.commonContext B) n) := by
-  constructor
-  · intro z _
-    change (z + pointDeck k).1 = z.1
-    simp only [pointDeck, Prod.add_def, add_zero]
-  · intro z _
-    change _ + (_ * RadialPullback.radialJacobian _ (z + pointDeck k).1) • _ = _
-    simp only [pointDeck, Prod.add_def, add_zero]
-    rfl
-  · exact TranslationOn.const _
-  · exact TranslationOn.const _
-
-theorem context_base_translation (B n : ℕ) (k : TorusInverse.Frequency) :
-    TranslationOn ActualInitialization.geometry.domain (pointDeck k)
-      (contextBase (ActualPrimary.commonContext B) n) := by
-  intro z _
-  simp only [contextBase, ActualPrimary.commonContext, CommonBaseContext.context,
-    BaseContextAssembly.nativeContext, BaseContextAssembly.context, BaseContextAssembly.base,
-    BaseContextAssembly.radialBase, BaseContextAssembly.frequencyBase, BaseContextAssembly.axialBase,
-    BaseContextAssembly.physicalPoint, BaseContextAssembly.slowCoordinates_apply,
-    pointDeck, Prod.add_def, add_zero]
-
 section CurrentSource
 
 variable {B N0 : ℕ} {σ : ℝ} {x : CycleState (Index B N0)}
@@ -327,33 +289,33 @@ variable {B N0 : ℕ} {σ : ℝ} {x : CycleState (Index B N0)}
     ActualInitialization.tangentBlock P S σ x)
 
 include H in
-theorem state_mean_translation (n : ℕ) (k : TorusInverse.Frequency) :
+theorem state_mean_translation n k :
     TranslationOn ActualInitialization.geometry.domain (pointDeck k) (stateMean x.state n) := by
   intro z hz
   have hr := H.primitives.mean.radial.periodic n z.1 z.2.1 hz z.2.2 k
   have ha := H.primitives.mean.angular.periodic n z.1 z.2.1 hz z.2.2 k
   have hz' := H.primitives.mean.axial.periodic n z.1 z.2.1 hz z.2.2 k
   dsimp only at hr ha hz'
-  simp only [stateMean, add_pointDeck, TorusAverages.latticePoint]
+  simp only [stateMean, (fun z k ↦ show z + pointDeck k = (z.1, (z.2.1, z.2.2 + TorusAverages.latticePoint k)) by simp only [pointDeck, add_def, add_zero]), TorusAverages.latticePoint]
   rw [hr, ha, hz']
 
 include H in
-theorem state_phase_translation (l : Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (k : TorusInverse.Frequency) :
+theorem state_phase_translation (l : Index B N0) n
+    (hn : ActualWaveRegularityData.Ordered l n) k :
     TranslationOn ActualInitialization.geometry.domain (pointDeck k)
       ((x.coefficients.blocks l).phase n) := by
   rw [← (H.carrier l).phase]
   intro z _
   change (ActualPrimary.chartCoefficients l.2 l.1).phase n (z + pointDeck k, 0) =
     (ActualPrimary.chartCoefficients l.2 l.1).phase n (z, 0)
-  simpa only [ActualPrimaryCoherence.chartDeck, pointDeck, Prod.add_def, add_zero] using
+  simpa [ActualPrimaryCoherence.chartDeck, pointDeck, add_def, add_zero] using
     ActualPrimaryCoherence.chart_phase_periodic l.2 l.1 n hn k (z, 0)
 
 include H in
 /-- Every actual residual coefficient has the common periods on an ordered band.
 This uses the separate per-label hypotheses, not merely the total velocity. -/
-theorem source_ordered (h : Periodic x) (l : Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (j : ℤ) (k : TorusInverse.Frequency) :
+theorem source_ordered (h : Periodic x) (l : Index B N0) n
+    (hn : ActualWaveRegularityData.Ordered l n) j k :
     TranslationOn ActualInitialization.geometry.domain (pointDeck k)
       (ParticularWaveAssembly.residualSource (ActualPrimary.commonContext B) x.state
         (x.coefficients.blocks l) (x.coefficients.gaussian l)
@@ -361,7 +323,25 @@ theorem source_ordered (h : Periodic x) (l : Index B N0) (n : ℕ)
   apply residualSource_translation ActualInitialization.geometry.domain_open
     (ActualPrimary.commonContext B) x.state (x.coefficients.blocks l)
     (x.coefficients.gaussian l) (x.coefficients.aliasCoefficients l) n
-    (context_frame_translation B n k) (context_base_translation B n k)
+    ((fun (B n : ℕ) k ↦ show FrameTranslation ActualInitialization.geometry.domain (pointDeck k)
+        (contextFrame (ActualPrimary.commonContext B) n) by
+        constructor
+        · intro z _
+          change (z + pointDeck k).1 = z.1
+          simp [pointDeck, add_def, add_zero]
+        · intro z _
+          change _ + (_ * RadialPullback.radialJacobian _ (z + pointDeck k).1) • _ = _
+          simp [pointDeck, add_def, add_zero]
+          rfl
+        · exact TranslationOn.const _
+        · exact TranslationOn.const _) B n k) ((fun (B n : ℕ) k ↦ show TranslationOn ActualInitialization.geometry.domain (pointDeck k)
+        (contextBase (ActualPrimary.commonContext B) n) by
+        intro z _
+        simp [contextBase, ActualPrimary.commonContext, CommonBaseContext.context,
+          BaseContextAssembly.nativeContext, BaseContextAssembly.context, BaseContextAssembly.base,
+          BaseContextAssembly.radialBase, BaseContextAssembly.frequencyBase, BaseContextAssembly.axialBase,
+          BaseContextAssembly.physicalPoint, BaseContextAssembly.slowCoordinates_apply,
+          pointDeck, add_def, add_zero]) B n k)
     (state_mean_translation H n k) (state_phase_translation H l n hn k)
     (h.velocity l n hn k) (h.pressure l n hn k) (h.gaussian l n hn k)
   intro i
@@ -375,7 +355,7 @@ theorem source_all (h : Periodic x)
       ParticularWaveAssembly.residualSource (ActualPrimary.commonContext B) x.state
         (x.coefficients.blocks l) (x.coefficients.gaussian l)
         (x.coefficients.aliasCoefficients l) j n z = 0)
-    (l : Index B N0) (n : ℕ) (j : ℤ) (k : TorusInverse.Frequency) :
+    l n j k :
     TranslationOn ActualInitialization.geometry.domain (pointDeck k)
       (ParticularWaveAssembly.residualSource (ActualPrimary.commonContext B) x.state
         (x.coefficients.blocks l) (x.coefficients.gaussian l)
@@ -383,7 +363,11 @@ theorem source_all (h : Periodic x)
   by_cases hn : ActualWaveRegularityData.Ordered l n
   · exact source_ordered H h l n hn j k
   · intro z hz
-    rw [hzero l n hn j (z + pointDeck k) (domain_deck k hz), hzero l n hn j z hz]
+    rw [hzero l n hn j (z + pointDeck k) ((fun k {z : Point}
+      (hz : z ∈ ActualInitialization.geometry.domain) ↦ show z + pointDeck k ∈ ActualInitialization.geometry.domain by
+        change (z + pointDeck k).2.1 ∈ ActualPrimary.standardRegion.carrier
+        simp [pointDeck, add_def, add_zero]
+        exact hz) k hz), hzero l n hn j z hz]
 
 end CurrentSource
 
@@ -398,13 +382,13 @@ noncomputable def copies {B N0 : ℕ} (x : CycleState (Index B N0))
     (StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.gaussian l))
     (StateReindex.blockCoefficients cycleAssoc.symm (x.coefficients.aliasCoefficients l)) j
 
-theorem copies_source {B N0 : ℕ} (x : CycleState (Index B N0))
-    (l : Index B N0) (j : ℤ) (n : ℕ) (z : ActualWaveRegularity.ParticularSpace) :
+theorem copies_source {B N0} x
+    (l : Index B N0) j n (z : ParticularSpace) :
     (copies x l j).source n z =
       ParticularWaveAssembly.residualSource (ActualPrimary.commonContext B) x.state
         (x.coefficients.blocks l) (x.coefficients.gaussian l)
         (x.coefficients.aliasCoefficients l) j n
-        (ActualWaveRegularity.particularChart.symm z).1 := by
+        (particularChart.symm z).1 := by
   change ParticularWaveAssembly.residualSource
     (StateReindex.context cycleAssoc.symm (ActualPrimary.commonContext B))
     (StateReindex.state cycleAssoc.symm x.state)
@@ -424,17 +408,16 @@ variable {B N0 : ℕ} {σ : ℝ} {x : CycleState (Index B N0)}
     ActualInitialization.tangentBlock P S σ x)
 
 include H in
-theorem copies_source_ordered (h : Periodic x) (l : Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (j : ℤ)
-    (z : ActualWaveRegularity.ParticularSpace)
-    (hz : z ∈ ActualWaveRegularity.nativeDomain ActualWaveRegularity.particularChart
+theorem copies_source_ordered (h : Periodic x) (l : Index B N0) n
+    (hn : ActualWaveRegularityData.Ordered l n) j
+    z
+    (hz : z ∈ nativeDomain particularChart
       ActualPrimary.standardRegion) :
     CommonCoverSolve.PeriodicAt ((copies x l j).source n) z.1 := by
   intro Y k
   rw [copies_source, copies_source]
-  have hy : (z.1.1.1, (z.1.1.2, Y)) ∈ ActualInitialization.geometry.domain := hz.1
-  have hh := source_ordered H h l n hn j k (z.1.1.1, (z.1.1.2, Y)) hy
-  simp only [pointDeck, Prod.add_def, add_zero] at hh
+  have hh := source_ordered H h l n hn j k (z.1.1.1, (z.1.1.2, Y)) (hz.1 : (z.1.1.1, (z.1.1.2, Y)) ∈ ActualInitialization.geometry.domain)
+  simp [pointDeck, add_def, add_zero] at hh
   exact hh
 
 include H in
@@ -446,15 +429,14 @@ theorem copies_source_periodic (h : Periodic x)
       ParticularWaveAssembly.residualSource (ActualPrimary.commonContext B) x.state
         (x.coefficients.blocks l) (x.coefficients.gaussian l)
         (x.coefficients.aliasCoefficients l) j n z = 0)
-    (l : Index B N0) (j : ℤ) (n : ℕ) (z : ActualWaveRegularity.ParticularSpace)
-    (hz : z ∈ ActualWaveRegularity.nativeDomain ActualWaveRegularity.particularChart
+    l j n z
+    (hz : z ∈ nativeDomain particularChart
       ActualPrimary.standardRegion) :
     CommonCoverSolve.PeriodicAt ((copies x l j).source n) z.1 := by
   intro Y k
   rw [copies_source, copies_source]
-  have hy : (z.1.1.1, (z.1.1.2, Y)) ∈ ActualInitialization.geometry.domain := hz.1
-  have hh := source_all H h hzero l n j k (z.1.1.1, (z.1.1.2, Y)) hy
-  simp only [pointDeck, Prod.add_def, add_zero] at hh
+  have hh := source_all H h hzero l n j k (z.1.1.1, (z.1.1.2, Y)) (hz.1 : (z.1.1.1, (z.1.1.2, Y)) ∈ ActualInitialization.geometry.domain)
+  simp [pointDeck, add_def, add_zero] at hh
   exact hh
 
 end NativeSource
@@ -467,7 +449,7 @@ variable {B N0 : ℕ} {σ : ℝ} {x : CycleState (Index B N0)}
     ActualInitialization.tangentBlock P S σ x)
 
 include H in
-theorem native_sources_periodic (h : Periodic x) (l : Index B N0) (n : ℕ)
+theorem native_sources_periodic (h : Periodic x) (l : Index B N0) n
     (hn : ActualWaveRegularityData.Ordered l n) :
     ActualWaveCoefficientPeriodicity.NativeSourcesPeriodic x.coefficients
       (ActualPrimary.commonContext B) x.state l n := by

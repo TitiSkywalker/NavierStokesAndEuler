@@ -27,17 +27,20 @@ variable (P : ℝ) [Fact (0 < P)] {U E : Type*}
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-theorem fullOperator_translation_back (a : LiftTangent) (Q : EulerSmoothLimit.Space →ᵇ U →L[ℝ] E)
-    (u : CylinderL2 P U) :
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
+theorem fullOperator_translation_back a (Q : EulerSmoothLimit.Space →ᵇ U →L[ℝ] E)
+    u :
     fullOperatorMap P Q (((translate P a).toContinuousLinearMap).adjoint u) =
       ((translate P a).toContinuousLinearMap).adjoint
         (fullOperatorMap P (translated Q a.1) u) := by
   rw [translate_adjoint,translate_adjoint]
   change fullOperatorMap P Q (translate P (-a) u) =
     translate P (-a) (fullOperatorMap P (translated Q a.1) u)
-  have he := congrArg (translate (V := E) P (-a))
-    (fullOperator_translation P a Q (translate P (-a) u))
-  simpa only [translate_add,add_neg_cancel,neg_add_cancel,translate_zero] using he.symm
+  simpa [translate_add,add_neg_cancel,neg_add_cancel,translate_zero] using (congrArg (translate (V := E) P (-a))
+      (fullOperator_translation P a Q (translate P (-a) u))).symm
 
 end EulerLpCylinderRectangular
 
@@ -75,32 +78,32 @@ def shifted (a : Space) : Coefficients T U E where
 variable (P : ℝ) [Fact (0 < P)]
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem shifted_frame (a : LiftTangent) (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem shifted_frame a t u :
     (D.shifted a.1).frame P t (translate P a u) = translate P a (D.frame P t u) :=
   fullOperator_translation P a (D.Q t) u
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem shifted_frameDerivative (a : LiftTangent) (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem shifted_frameDerivative a t u :
     (D.shifted a.1).frameDerivative P t (translate P a u) = translate P a (D.frameDerivative P t u) :=
   fullOperator_translation P a (D.Q₁ t) u
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem shifted_hessian (a : LiftTangent) (t : Icc (0 : ℝ) T) (u : CylinderL2 P E) :
+theorem shifted_hessian a t u :
     (D.shifted a.1).hessian P t (translate P a u) = translate P a (D.hessian P t u) :=
   fullOperator_translation P a (D.H t) u
 
-theorem shifted_frame_back (a : LiftTangent) (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem shifted_frame_back a t u :
     D.frame P t (((translate P a).toContinuousLinearMap).adjoint u) =
       ((translate P a).toContinuousLinearMap).adjoint ((D.shifted a.1).frame P t u) :=
   fullOperator_translation_back P a (D.Q t) u
 
-theorem shifted_frameDerivative_back (a : LiftTangent) (t : Icc (0 : ℝ) T) (u : CylinderL2 P U) :
+theorem shifted_frameDerivative_back a t u :
     D.frameDerivative P t (((translate P a).toContinuousLinearMap).adjoint u) =
       ((translate P a).toContinuousLinearMap).adjoint ((D.shifted a.1).frameDerivative P t u) :=
   fullOperator_translation_back P a (D.Q₁ t) u
 
-theorem continuousVelocity_translation (a : LiftTangent)
-    (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem continuousVelocity_translation a
+    f t :
     (D.shifted a.1).velocityPath P (pathLp T D.time_pos.le (pathTranslate P a f)) t =
       translate P a (D.velocityPath P (pathLp T D.time_pos.le f) t) :=
   D.continuousVelocity_intertwines P (D.shifted a.1)
@@ -108,24 +111,24 @@ theorem continuousVelocity_translation (a : LiftTangent)
     (D.shifted_frame P a) (D.shifted_frameDerivative P a)
     (D.shifted_frame_back P a) (D.shifted_frameDerivative_back P a) (D.shifted_hessian P a) f t
 
-theorem accelerationPath_translation (a : LiftTangent)
-    (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem accelerationPath_translation a
+    f t :
     (D.shifted a.1).accelerationPath P (pathTranslate P a f) t = translate P a (D.accelerationPath P f t) :=
   D.accelerationPath_intertwines P (D.shifted a.1)
     (translate P a).toContinuousLinearMap (translate P a).toContinuousLinearMap
     (D.shifted_frame P a) (D.shifted_frameDerivative P a)
     (D.shifted_frame_back P a) (D.shifted_frameDerivative_back P a) (D.shifted_hessian P a) f t
 
-theorem physicalVelocity_translation (a : LiftTangent)
-    (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_translation a
+    f t :
     (D.shifted a.1).physicalVelocity P (pathTranslate P a f) t = translate P a (D.physicalVelocity P f t) :=
   D.physicalVelocity_intertwines P (D.shifted a.1)
     (translate P a).toContinuousLinearMap (translate P a).toContinuousLinearMap
     (D.shifted_frame P a) (D.shifted_frameDerivative P a)
     (D.shifted_frame_back P a) (D.shifted_frameDerivative_back P a) (D.shifted_hessian P a) f t
 
-theorem physicalDerivative_translation (a : LiftTangent)
-    (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem physicalDerivative_translation a
+    f t :
     (D.shifted a.1).physicalDerivative P (pathTranslate P a f) t = translate P a (D.physicalDerivative P f t) :=
   D.physicalDerivative_intertwines P (D.shifted a.1)
     (translate P a).toContinuousLinearMap (translate P a).toContinuousLinearMap

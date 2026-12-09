@@ -31,8 +31,8 @@ variable {u₀ : Space → Space} {v : Space → ℝ → Space} {p : Space → �
 
 include h
 
-theorem vorticity_bounded_on_compact (K : Set Space) (hK : IsCompact K) (T : ℝ) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ t ∈ Icc (0 : ℝ) T, ∀ x ∈ K,
+theorem vorticity_bounded_on_compact K (hK : IsCompact K) T :
+    ∃ M, 0 ≤ M ∧ ∀ t ∈ Icc (0 : ℝ) T, ∀ x ∈ K,
       ‖vectorCurl (v · t) x‖ ≤ M := by
   obtain ⟨C, hC⟩ := h.spatial_fderiv_bounded_on_compact K hK T
   refine ⟨‖ComparatorBridge.curlMatrixCLM‖ * max C 0,

@@ -28,8 +28,8 @@ open Set EulerSmoothLimit EulerMeanCoefficients EulerPacketPointJets
   EulerPacketProfileRecursion EulerGevrey EulerTransverseBoundedFrame
 open scoped ContDiff BoundedContinuousFunction
 
-theorem MatrixCoefficient.path_eq_of_raw_eq {T : ℝ}
-    {raw raw' : Domain → Space →L[ℝ] Space}
+theorem MatrixCoefficient.path_eq_of_raw_eq {T}
+    {raw raw'}
     (G : MatrixCoefficient T raw) (H : MatrixCoefficient T raw')
     (he : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(x,θ)) = raw' (t,(x,θ))) :
     G.path = H.path := by
@@ -39,7 +39,7 @@ theorem MatrixCoefficient.path_eq_of_raw_eq {T : ℝ}
   intro x
   exact (G.raw_eq t x 0).symm.trans ((he t x 0).trans (H.raw_eq t x 0))
 
-theorem VectorCoefficient.path_eq_of_raw_eq {T : ℝ} {raw raw' : VectorField}
+theorem VectorCoefficient.path_eq_of_raw_eq {T} {raw raw'}
     (G : VectorCoefficient T raw) (H : VectorCoefficient T raw')
     (he : ∀ (t : Icc (0 : ℝ) T) x θ, raw (t,(x,θ)) = raw' (t,(x,θ))) :
     G.path = H.path := by
@@ -74,17 +74,17 @@ def CoefficientBudget.of_raw_eq {P T : ℝ} {O O' : Operators}
     rw [← G.normal.path_eq_of_raw_eq H.normal hn]
     exact B.normal_bound n a
 
-theorem MatrixCoefficient.changeTime_translation_bound {T T' : ℝ}
-    {raw : Domain → Space →L[ℝ] Space} (G : MatrixCoefficient T raw)
-    (h : T = T') (n : ℕ) (a : Space) (C : ℝ)
+theorem MatrixCoefficient.changeTime_translation_bound {T T'}
+    {raw} (G : MatrixCoefficient T raw)
+    (h : T = T') n a C
     (hb : ‖iteratedFDeriv ℝ n (translateCoefficientPath G.path) a‖ ≤ C) :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath (G.changeTime h).path) a‖ ≤ C := by
   subst T'
   exact hb
 
-theorem VectorCoefficient.changeTime_translation_bound {T T' : ℝ}
-    {raw : VectorField} (G : VectorCoefficient T raw)
-    (h : T = T') (n : ℕ) (a : Space) (C : ℝ)
+theorem VectorCoefficient.changeTime_translation_bound {T T'}
+    {raw} (G : VectorCoefficient T raw)
+    (h : T = T') n a C
     (hb : ‖iteratedFDeriv ℝ n (translateCoefficientPath G.path) a‖ ≤ C) :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath (G.changeTime h).path) a‖ ≤ C := by
   subst T'

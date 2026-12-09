@@ -40,8 +40,8 @@ open MeasureTheory Set EulerLiftedGradientSpace EulerCylinderSobolevSpace EulerC
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- Actual inviscid corrections constructed at neighboring Sobolev orders coincide after restriction. -/
-theorem inviscid_corrections_compatible {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 ≤ T)
-    (D : CorrectionData period (q+1) (Icc (0 : ℝ) T))
+theorem inviscid_corrections_compatible {q} hq T hT
+    D
     (KG : ∀ t, CoefficientJet period standardDirection q (D.metric.coefficient t))
     (KL : ∀ t, CoefficientJet period standardDirection q (D.linear.coefficient t))
     (KQ : ∀ i t, CoefficientJet period standardDirection q ((D.quadratic i).coefficient t))

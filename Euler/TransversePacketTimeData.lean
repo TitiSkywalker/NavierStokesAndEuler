@@ -49,48 +49,42 @@ def inverseDerivative : C(Icc (0 : ℝ) D.T,Space →ᵇ Space →L[ℝ] Space) 
 def normalDerivative : C(Icc (0 : ℝ) D.T,Space →ᵇ Space) :=
   mapCoefficientPath (normalMap D.m₀) D.inverseDerivative
 
-@[simp] theorem inverseDerivative_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem inverseDerivative_apply t x :
     D.inverseDerivative t x = -((D.FInv.field t x).comp (D.M.field t x)) := rfl
 
-@[simp] theorem normalDerivative_apply (t : Icc (0 : ℝ) D.T) (x : Space) :
+@[simp] theorem normalDerivative_apply t x :
     D.normalDerivative t x = -((D.M.field t x).adjoint (D.normal.field t x)) := by
   change (-((D.FInv.field t x).comp (D.M.field t x))).adjoint D.m₀ =
     -((D.M.field t x).adjoint ((D.FInv.field t x).adjoint D.m₀))
-  simp only [map_neg, adjoint_comp, neg_apply, comp_apply]
+  simp [map_neg, adjoint_comp, neg_apply, comp_apply]
 
 /-- No differentiability of F⁻¹ is assumed: it follows from the actual inverse identities and F_t=MF. -/
-theorem inverse_hasDerivWithinAt (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) (x : Space) :
-    HasDerivWithinAt (fun r => extendPath D.T D.T_pos.le D.FInv.field r x)
+theorem inverse_hasDerivWithinAt t (ht : t ∈ Icc (0 : ℝ) D.T) x :
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.FInv.field · x)
       (extendPath D.T D.T_pos.le D.inverseDerivative t x) (Icc (0 : ℝ) D.T) t := by
-  have hFG (r : ℝ) (_hr : r ∈ Icc (0 : ℝ) D.T) :
-      (extendPath D.T D.T_pos.le D.F.field r x).comp
-        (extendPath D.T D.T_pos.le D.FInv.field r x) = ContinuousLinearMap.id ℝ Space := by
-    apply ContinuousLinearMap.ext
-    intro v
-    exact D.inverse_right (projIcc 0 D.T D.T_pos.le r) x v
-  have hGF (r : ℝ) (_hr : r ∈ Icc (0 : ℝ) D.T) :
-      (extendPath D.T D.T_pos.le D.FInv.field r x).comp
-        (extendPath D.T D.T_pos.le D.F.field r x) = ContinuousLinearMap.id ℝ Space := by
-    apply ContinuousLinearMap.ext
-    intro v
-    exact D.inverse_left (projIcc 0 D.T D.T_pos.le r) x v
-  have hF₁ : extendPath D.T D.T_pos.le D.F₁.field t x =
-      (extendPath D.T D.T_pos.le D.M.field t x).comp
-        (extendPath D.T D.T_pos.le D.F.field t x) := by
-    apply ContinuousLinearMap.ext
-    intro v
-    exact D.strain_equation (projIcc 0 D.T D.T_pos.le t) x v
   have hF := D.frame_time t ht x
-  rw [hF₁] at hF
+  rw [(show extendPath D.T D.T_pos.le D.F₁.field t x =
+      (extendPath D.T D.T_pos.le D.M.field t x).comp
+        (extendPath D.T D.T_pos.le D.F.field t x) by
+      apply ContinuousLinearMap.ext
+      intro v
+      exact D.strain_equation (projIcc 0 D.T D.T_pos.le t) x v)] at hF
   exact EulerDeformationTime.inverse_strain_hasDerivWithinAt (Icc (0 : ℝ) D.T) t ht
-    (fun r => extendPath D.T D.T_pos.le D.F.field r x)
-    (fun r => extendPath D.T D.T_pos.le D.FInv.field r x)
-    (extendPath D.T D.T_pos.le D.M.field t x) hFG hGF hF
+    (extendPath D.T D.T_pos.le D.F.field · x)
+    (extendPath D.T D.T_pos.le D.FInv.field · x)
+    (extendPath D.T D.T_pos.le D.M.field t x) (fun r _hr ↦ show (extendPath D.T D.T_pos.le D.F.field r x).comp
+        (extendPath D.T D.T_pos.le D.FInv.field r x) = ContinuousLinearMap.id ℝ Space by
+        apply ContinuousLinearMap.ext
+        intro v
+        exact D.inverse_right (projIcc 0 D.T D.T_pos.le r) x v) (fun r _hr ↦ show (extendPath D.T D.T_pos.le D.FInv.field r x).comp
+        (extendPath D.T D.T_pos.le D.F.field r x) = ContinuousLinearMap.id ℝ Space by
+        apply ContinuousLinearMap.ext
+        intro v
+        exact D.inverse_left (projIcc 0 D.T D.T_pos.le r) x v) hF
 
-theorem normal_hasDerivWithinAt (t : ℝ) (ht : t ∈ Icc (0 : ℝ) D.T) (x : Space) :
-    HasDerivWithinAt (fun r => extendPath D.T D.T_pos.le D.normal.field r x)
-      (extendPath D.T D.T_pos.le D.normalDerivative t x) (Icc (0 : ℝ) D.T) t := by
-  exact (normalMap D.m₀).hasFDerivAt.comp_hasDerivWithinAt t
+theorem normal_hasDerivWithinAt t (ht : t ∈ Icc (0 : ℝ) D.T) x :
+    HasDerivWithinAt (extendPath D.T D.T_pos.le D.normal.field · x)
+      (extendPath D.T D.T_pos.le D.normalDerivative t x) (Icc (0 : ℝ) D.T) t := (normalMap D.m₀).hasFDerivAt.comp_hasDerivWithinAt t
     (D.inverse_hasDerivWithinAt t ht x)
 
 theorem inverseDerivative_translation :
@@ -128,30 +122,30 @@ theorem normalPathMap_norm :
   apply opNorm_le_bound _ zero_le_one
   intro A
   rw [one_mul]
-  apply (ContinuousMap.norm_le _ (norm_nonneg A)).mpr
+  apply (ContinuousMap.norm_le _ (norm_nonneg A)).2
   intro t
-  apply (BoundedContinuousFunction.norm_le (norm_nonneg A)).mpr
+  apply (BoundedContinuousFunction.norm_le (norm_nonneg A)).2
   intro x
   change ‖normalMap D.m₀ (A t x)‖ ≤ ‖A‖
   calc
     _ ≤ ‖normalMap D.m₀‖ * ‖A t x‖ := (normalMap D.m₀).le_opNorm _
     _ ≤ 1 * ‖A t x‖ := mul_le_mul_of_nonneg_right (normalMap_norm D.m₀ D.m₀_unit) (norm_nonneg _)
-    _ ≤ ‖A‖ := by simpa only [one_mul] using ((A t).norm_coe_le_norm x).trans (A.norm_coe_le_norm t)
+    _ ≤ ‖A‖ := by simpa [one_mul] using ((A t).norm_coe_le_norm x).trans (A.norm_coe_le_norm t)
 
-theorem inverseDerivative_bound (R CI CM : ℝ) (hR : 0 ≤ R) (hCI : 0 ≤ CI) (hCM : 0 ≤ CM)
+theorem inverseDerivative_bound R CI CM (hR : 0 ≤ R) (hCI : 0 ≤ CI) (hCM : 0 ≤ CM)
     (hI : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.FInv.field) a‖ ≤ CI*majorant R 0 n)
     (hM : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.M.field) a‖ ≤ CM*majorant R 0 n)
-    (n : ℕ) (a : Space) :
+    n a :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath D.inverseDerivative) a‖ ≤ (3*CI*CM)*majorant R 0 n := by
   rw [D.inverseDerivative_translation]
   exact neg_bound _ R (3*CI*CM) 0
     (pathComposition_bound _ _ D.FInv.translation_contDiff D.M.translation_contDiff
       R CI CM hR hCI hCM 0 0 hI hM) n a
 
-theorem normalDerivative_bound (R CI CM : ℝ) (hR : 0 ≤ R) (hCI : 0 ≤ CI) (hCM : 0 ≤ CM)
+theorem normalDerivative_bound R CI CM (hR : 0 ≤ R) (hCI : 0 ≤ CI) (hCM : 0 ≤ CM)
     (hI : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.FInv.field) a‖ ≤ CI*majorant R 0 n)
     (hM : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.M.field) a‖ ≤ CM*majorant R 0 n)
-    (n : ℕ) (a : Space) :
+    n a :
     ‖iteratedFDeriv ℝ n (translateCoefficientPath D.normalDerivative) a‖ ≤ (3*CI*CM)*majorant R 0 n := by
   rw [D.normalDerivative_translation]
   exact contraction_bound (mapCoefficientPath (K := Icc (0 : ℝ) D.T) (normalMap D.m₀))
@@ -166,12 +160,12 @@ theorem potentialDerivative_orbit : ContDiff ℝ ∞ (translateCoefficientPath D
   potentialTimePath_orbit D.normal D.normalDerivative D.normalLower D.normalLower_pos D.normal_lower
     D.normalDerivative_orbit
 
-theorem potential_hasDerivWithinAt (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem potential_hasDerivWithinAt t x :
     HasDerivWithinAt (fun r => extendPath D.T D.T_pos.le
       (potentialCoefficient D.normal D.normalLower D.normalLower_pos D.normal_lower) r x)
       (D.potentialDerivative t x) (Icc (0 : ℝ) D.T) t := by
   convert potentialTimePath_hasDerivWithinAt D.T D.T_pos.le D.normal D.normalDerivative
     D.normalLower D.normalLower_pos D.normal_lower D.normal_hasDerivWithinAt t x using 1
-  dsimp only [potentialDerivative]
+  dsimp [potentialDerivative]
 
 end EulerTransversePacketProvider.Data

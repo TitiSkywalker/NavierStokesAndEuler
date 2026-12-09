@@ -42,11 +42,9 @@ open scoped Topology ContDiff Interval BigOperators
 
 open ProblemStatement AxisymmetricFields
 
-private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
+private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by aesop
 
-private theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
-  simpa only [ENat.coe_top_add_one] using (le_rfl : (∞ : WithTop ℕ∞) ≤ ∞)
+private theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by aesop
 
 noncomputable def physicalQ (h : ℝ) (p : ProfilePoint) : ℝ :=
   SimilarityCoordinates.coordinateQ (2 * h) (1 - p.1, p.2.2)
@@ -54,13 +52,13 @@ noncomputable def physicalQ (h : ℝ) (p : ProfilePoint) : ℝ :=
 noncomputable def physicalEta (h : ℝ) (p : ProfilePoint) : ℝ :=
   SimilarityCoordinates.coordinateEta (2 * h) (1 - p.1, p.2.2)
 
-theorem physicalQ_at_zero_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {t : ℝ} (ht : t < 1) (s : ℝ) : physicalQ h (t, (s, 0)) = 1 - t := by
+theorem physicalQ_at_zero_z {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {t} (ht : t < 1) s : physicalQ h (t, (s, 0)) = 1 - t := by
   apply (SimilarityCoordinates.eq_coordinateQ (by linarith) (by linarith)
-    (p := (1 - t, 0)) (sub_pos.mpr ht) (sub_pos.mpr ht) ?_).symm
+    (p := (1 - t, 0)) (sub_pos.2 ht) (sub_pos.2 ht) ?_).symm
   simp [SimilarityCoordinates.forwardScalar]
 
-theorem physicalEta_at_zero_z (h t s : ℝ) : physicalEta h (t, (s, 0)) = 0 := by
+theorem physicalEta_at_zero_z h t s : physicalEta h (t, (s, 0)) = 0 := by
   simp [physicalEta, SimilarityCoordinates.coordinateEta]
 
 end NavierStokes.NaturalCore

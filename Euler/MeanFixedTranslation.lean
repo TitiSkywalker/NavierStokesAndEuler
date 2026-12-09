@@ -72,7 +72,7 @@ theorem fixedMeanTrace_translate (u : TimeLp T solenoidalSpace) :
     (timeTranslation_initialTrace T hT a (fixedMeanDerivative T hT F F₁ u))
 
 /-- The two actual initial boundary terms transform together. -/
-theorem boundaryCoefficient_translate (u : L2) :
+theorem boundaryCoefficient_translate u :
     (translateOperator a M0 + L • translateOperator a A) (translation a u) =
       translation a ((M0+L • A) u) := by
   simp only [add_apply, smul_apply, translateOperator_translation, map_add, map_smul]
@@ -84,27 +84,22 @@ theorem fixedMeanForm_translate (u v : TimeLp T solenoidalSpace) :
   have hD (z) := fixedMeanDerivative_translate T hT a F F₁ z
   have hJ (z) := fixedMeanPrimitive_translate T hT a F F₁ z
   have hR (z) := fixedMeanTrace_translate T hT a F F₁ z
-  have hkin := (congrArg₂ (fun x y : TimeLp T L2 => ⟪x,y⟫_ℝ) (hD u) (hD v)).trans
-    ((timeTranslation T a).inner_map_map (fixedMeanDerivative T hT F F₁ u) (fixedMeanDerivative T hT F F₁ v))
-  have hHJ := (congrArg (timeMultiplier T hT (translatePath T a H)) (hJ u)).trans
-    (timeMultiplier_translate T hT a H (fixedMeanPrimitive T hT F F₁ u))
-  have hpot := (congrArg₂ (fun x y : TimeLp T L2 => ⟪x,y⟫_ℝ) hHJ (hJ v)).trans
-    ((timeTranslation T a).inner_map_map
-      (timeMultiplier T hT H (fixedMeanPrimitive T hT F F₁ u)) (fixedMeanPrimitive T hT F F₁ v))
-  have hCR := (congrArg (translateOperator a M0+L • translateOperator a A) (hR u)).trans
-    (boundaryCoefficient_translate a M0 A L (fixedMeanTrace T hT F F₁ u))
-  have hboundary := (congrArg₂ (fun x y : L2 => ⟪x,y⟫_ℝ) hCR (hR v)).trans
-    ((translation a).inner_map_map ((M0+L • A) (fixedMeanTrace T hT F F₁ u)) (fixedMeanTrace T hT F F₁ v))
   exact (fixedMeanOperator_inner T hT (translatePath T a F) (translatePath T a F₁)
       (translatePath T a H) (translateOperator a M0) (translateOperator a A) L
       (timeSolenoidalTranslation T a u) (timeSolenoidalTranslation T a v)).trans
-    ((congrArg₂ (fun x y : ℝ => x+y) (congrArg₂ (fun x y : ℝ => x-y) hkin hpot) hboundary).trans
+    ((congrArg₂ (fun x y => x+y) (congrArg₂ (fun x y => x-y) ((congrArg₂ (fun x y => ⟪x,y⟫_ℝ) (hD u) (hD v)).trans
+        ((timeTranslation T a).inner_map_map (fixedMeanDerivative T hT F F₁ u) (fixedMeanDerivative T hT F F₁ v))) ((congrArg₂ (fun x y => ⟪x,y⟫_ℝ) ((congrArg (timeMultiplier T hT (translatePath T a H)) (hJ u)).trans
+            (timeMultiplier_translate T hT a H (fixedMeanPrimitive T hT F F₁ u))) (hJ v)).trans
+        ((timeTranslation T a).inner_map_map
+          (timeMultiplier T hT H (fixedMeanPrimitive T hT F F₁ u)) (fixedMeanPrimitive T hT F F₁ v)))) ((congrArg₂ (fun x y => ⟪x,y⟫_ℝ) ((congrArg (translateOperator a M0+L • translateOperator a A) (hR u)).trans
+              (boundaryCoefficient_translate a M0 A L (fixedMeanTrace T hT F F₁ u))) (hR v)).trans
+        ((translation a).inner_map_map ((M0+L • A) (fixedMeanTrace T hT F F₁ u)) (fixedMeanTrace T hT F F₁ v)))).trans
       (fixedMeanOperator_inner T hT F F₁ H M0 A L u v).symm)
 
 theorem timeSolenoidalTranslation_neg_cancel (v : TimeLp T solenoidalSpace) :
     timeSolenoidalTranslation T a (timeSolenoidalTranslation T (-a) v) = v :=
   (timeSolenoidalTranslation_add T a (-a) v).trans
-    ((congrArg (fun b : Space => timeSolenoidalTranslation T b v) (add_neg_cancel a)).trans
+    ((congrArg (fun b => timeSolenoidalTranslation T b v) (add_neg_cancel a)).trans
       (timeSolenoidalTranslation_zero T v))
 
 /-- Testing after every spatial translation still determines a Hilbert vector. -/
@@ -114,9 +109,9 @@ theorem eq_of_translated_pairing (x y : TimeLp T solenoidalSpace)
   apply ext_inner_right ℝ
   intro v
   have hv := timeSolenoidalTranslation_neg_cancel T a v
-  exact (congrArg (fun w : TimeLp T solenoidalSpace => ⟪x,w⟫_ℝ) hv).symm.trans
+  exact (congrArg (fun w => ⟪x,w⟫_ℝ) hv).symm.trans
     ((h (timeSolenoidalTranslation T (-a) v)).trans
-      (congrArg (fun w : TimeLp T solenoidalSpace => ⟪y,w⟫_ℝ) hv))
+      (congrArg (fun w => ⟪y,w⟫_ℝ) hv))
 
 /-- Covariance is an equality of the actual fixed-space bounded operators. -/
 theorem fixedMeanOperator_translate (u : TimeLp T solenoidalSpace) :
@@ -128,28 +123,23 @@ theorem fixedMeanOperator_translate (u : TimeLp T solenoidalSpace) :
     ((timeSolenoidalTranslation T a).inner_map_map (fixedMeanOperator T hT F F₁ H M0 A L u) v).symm
 
 /-- The same positive coercivity constant holds for all genuinely translated coefficients. -/
-theorem translatedMeanOperator_coercive (c : ℝ)
+theorem translatedMeanOperator_coercive c
     (hcoercive : ∀ v, c*‖v‖^2 ≤ ⟪fixedMeanOperator T hT F F₁ H M0 A L v,v⟫_ℝ)
-    (v : TimeLp T solenoidalSpace) :
-    c*‖v‖^2 ≤ ⟪translatedMeanOperator T hT a F F₁ H M0 A L v,v⟫_ℝ := by
-  have h := hcoercive (timeSolenoidalTranslation T (-a) v)
-  have heq := fixedMeanForm_translate T hT a F F₁ H M0 A L
-    (timeSolenoidalTranslation T (-a) v) (timeSolenoidalTranslation T (-a) v)
-  have hpair := congrArg (fun w : TimeLp T solenoidalSpace =>
-    ⟪translatedMeanOperator T hT a F F₁ H M0 A L w,w⟫_ℝ)
-    (timeSolenoidalTranslation_neg_cancel T a v)
-  have hnorm := congrArg (fun r : ℝ => c*r^2) ((timeSolenoidalTranslation T (-a)).norm_map v)
-  exact hnorm.symm.trans_le (h.trans_eq (heq.symm.trans hpair))
+    v :
+    c*‖v‖^2 ≤ ⟪translatedMeanOperator T hT a F F₁ H M0 A L v,v⟫_ℝ := (congrArg (fun r : ℝ => c*r^2) ((timeSolenoidalTranslation T (-a)).norm_map v)).symm.trans_le ((hcoercive (timeSolenoidalTranslation T (-a) v)).trans_eq ((fixedMeanForm_translate T hT a F F₁ H M0 A L
+      (timeSolenoidalTranslation T (-a) v) (timeSolenoidalTranslation T (-a) v)).symm.trans (congrArg (fun w : TimeLp T solenoidalSpace =>
+      ⟪translatedMeanOperator T hT a F F₁ H M0 A L w,w⟫_ℝ)
+      (timeSolenoidalTranslation_neg_cancel T a v))))
 
 /-- The forcing adjoint transforms by the same actual spatial action. -/
-theorem fixedMeanPrimitive_adjoint_translate (f : TimeLp T L2) :
+theorem fixedMeanPrimitive_adjoint_translate f :
     (translatedMeanPrimitive T hT a F F₁).adjoint (timeTranslation T a f) =
       timeSolenoidalTranslation T a ((fixedMeanPrimitive T hT F F₁).adjoint f) := by
   apply eq_of_translated_pairing T a
   intro v
   exact (adjoint_inner_left (translatedMeanPrimitive T hT a F F₁)
       (timeSolenoidalTranslation T a v) (timeTranslation T a f)).trans
-    ((congrArg (fun z : TimeLp T L2 => ⟪timeTranslation T a f,z⟫_ℝ)
+    ((congrArg (fun z => ⟪timeTranslation T a f,z⟫_ℝ)
         (fixedMeanPrimitive_translate T hT a F F₁ v)).trans
       (((timeTranslation T a).inner_map_map f (fixedMeanPrimitive T hT F F₁ v)).trans
         ((adjoint_inner_left (fixedMeanPrimitive T hT F F₁) v f).symm.trans

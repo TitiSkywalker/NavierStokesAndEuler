@@ -13,6 +13,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.Tactics
+open EulerTransversePacketProvider
 
 @[expose] public section
 
@@ -27,10 +28,10 @@ open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion
 
 variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-  {D : EulerTransversePacketProvider.Data U} {raw : VectorField}
+  {D : Data U} {raw : VectorField}
 
-theorem ProfileParity.primary (G : EulerTransversePacketProvider.Forcing P D raw)
-    (I : EulerTransversePacketProvider.InitialData P D) (O : Operators)
+theorem ProfileParity.primary (G : Forcing P D raw)
+    (I : InitialData P D) O
     (hcorrector : O.curlCorrector = D.curlCorrector P)
     (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
     (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
@@ -49,8 +50,8 @@ theorem ProfileParity.primary (G : EulerTransversePacketProvider.Forcing P D raw
   highPressure := G.scalar_even I hSym hF hM hraw hI
   meanPressure _ _ _ := rfl
 
-theorem homogeneousPrimaryParity (D : EulerTransversePacketProvider.Data U)
-    (I : EulerTransversePacketProvider.InitialData P D) (O : Operators)
+theorem homogeneousPrimaryParity (D : Data U)
+    (I : InitialData P D) O
     (hcorrector : O.curlCorrector = D.curlCorrector P)
     (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
     (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)

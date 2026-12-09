@@ -20,6 +20,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import NavierStokes.CorrectionStep
+open Complex
 
 @[expose] public section
 
@@ -49,147 +50,120 @@ structure BlockData (V : Set D) (b : HarmonicBlock D) : Prop where
   velocity : ∀ n i, HarmonicResidual.SmoothCoefficients V (b.velocity n i)
   pressure : ∀ n, HarmonicResidual.SmoothCoefficients V (b.pressure n)
 
-theorem BlockData.oscillation {V : Set D} {b : HarmonicBlock D} (H : BlockData V b)
-    (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun x => b.oscillation n x i) (LiftedMeanResidual.cylinder V) :=
-  Complex.reCLM.contDiff.comp_contDiffOn
+theorem BlockData.oscillation {V} {b : HarmonicBlock D} (H : BlockData V b)
+    n i :
+    ContDiffOn ℝ ∞ (b.oscillation n · i) (LiftedMeanResidual.cylinder V) :=
+  reCLM.contDiff.comp_contDiffOn
     (HarmonicResidual.field_smoothOn (H.velocity n i) (H.phase n) _ _)
 
-theorem BlockData.oscillatoryPressure {V : Set D} {b : HarmonicBlock D} (H : BlockData V b)
-    (n : ℕ) : ContDiffOn ℝ ∞ (b.oscillatoryPressure n) (LiftedMeanResidual.cylinder V) :=
-  Complex.reCLM.contDiff.comp_contDiffOn
+theorem BlockData.oscillatoryPressure {V} {b : HarmonicBlock D} (H : BlockData V b)
+    n : ContDiffOn ℝ ∞ (b.oscillatoryPressure n) (LiftedMeanResidual.cylinder V) :=
+  reCLM.contDiff.comp_contDiffOn
     (HarmonicResidual.field_smoothOn (H.pressure n) (H.phase n) _ _)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem block_oscillation_periodic (V : Set D) (b : HarmonicBlock D) (n : ℕ) (i : Fin 3) :
-    LiftedMeanResidual.PeriodicOn V (fun x => b.oscillation n x i) := by
+theorem block_oscillation_periodic V (b : HarmonicBlock D) n i :
+    LiftedMeanResidual.PeriodicOn V (b.oscillation n · i) := by
   intro x _ θ
-  exact congrArg Complex.re (field_angular_periodic (b.velocity n i) (b.frequency n)
+  exact congrArg re (field_angular_periodic (b.velocity n i) (b.frequency n)
     (b.phase n) (b.angularFrequency n) x θ)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem block_pressure_periodic (V : Set D) (b : HarmonicBlock D) (n : ℕ) :
+theorem block_pressure_periodic V (b : HarmonicBlock D) n :
     LiftedMeanResidual.PeriodicOn V (b.oscillatoryPressure n) := by
   intro x _ θ
-  exact congrArg Complex.re (field_angular_periodic (b.pressure n) (b.frequency n)
+  exact congrArg re (field_angular_periodic (b.pressure n) (b.frequency n)
     (b.phase n) (b.angularFrequency n) x θ)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem block_pressure_continuous (b : HarmonicBlock D) (n : ℕ) (x : D) :
+theorem block_pressure_continuous (b : HarmonicBlock D) n x :
     Continuous (fun θ => b.oscillatoryPressure n (x, θ)) :=
-  Complex.continuous_re.comp (field_angular_continuous (b.pressure n) (b.frequency n)
+  continuous_re.comp (field_angular_continuous (b.pressure n) (b.frequency n)
     (b.phase n) (b.angularFrequency n) x)
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem block_pressure_mean_zero (b : HarmonicBlock D)
-    (hz : ∀ n, b.pressure n 0 = 0) (hk : ∀ n, b.angularFrequency n ≠ 0)
-    (n : ℕ) (x : D) : angularAverage b.oscillatoryPressure n x = 0 := by
-  change HarmonicResidual.realAngularMean (fun θ =>
-    (field (b.pressure n) (b.frequency n) (b.phase n) (b.angularFrequency n) (x, θ)).re) = 0
-  rw [HarmonicResidual.realAngularMean_field _ _ _ (hk n), hz]
-  rfl
-
-/-- The real and complex cylindrical divergence operators agree on
-the actual real-valued components, including their Fréchet derivatives. -/
-theorem ofReal_realDivergence (R : D × ℝ → ℝ) (Vr Vθ Vz : D × ℝ → D × ℝ)
-    {v : D × ℝ → Fin 3 → ℝ} {x : D × ℝ}
-    (hv : ∀ i, DifferentiableAt ℝ (fun y => v y i) x) :
-    (LiftedMeanResidual.realDivergence R Vr Vθ Vz v x : ℂ) =
-      cylindricalDivergence R Vr Vθ Vz (fun y i => (v y i : ℂ)) x := by
-  have hd (V : D × ℝ → D × ℝ) (i : Fin 3) :
-      along V (fun y => (v y i : ℂ)) x = ((along V (fun y => v y i) x : ℝ) : ℂ) := by
-    exact LinearWaveResidual.along_map Complex.ofRealCLM V (hv i)
-  simp only [LiftedMeanResidual.realDivergence, cylindricalDivergence, hd, Complex.ofReal_add, Complex.ofReal_div, Complex.real_smul]
-  push_cast
-  ring
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 /-- A zero velocity harmonic also removes its derivative contribution. -/
-theorem singleMode_zero {b : HarmonicBlock D} (hz : ZeroMode b) (n : ℕ) :
+theorem singleMode_zero {b : HarmonicBlock D} (hz : ZeroMode b) n :
     singleMode b 0 n = 0 := by
-  have he := amplitude_zero hz n
   ext x i
   simp only [singleMode, HarmonicResidual.vectorField, field, evaluate_single]
   change amplitude b 0 n x.1 i * _ = 0
-  rw [he]
+  rw [(amplitude_zero hz n)]
   simp
 
 /-- Per-mode solenoidality implies divergence zero for the actual
 finite harmonic field. The zero harmonic is controlled explicitly. -/
-theorem block_divergence_zero {s : WeightedClasses.StripData D} {c : Context D}
-    {b : HarmonicBlock D} (H : BlockData s.domain b) (hz : ZeroMode b)
+theorem block_divergence_zero {s} {c}
+    {b} (H : BlockData s.domain b) (hz : ZeroMode b)
     (hk : ∀ n, b.angularFrequency n ≠ 0) (hs : ModeSolenoidal s c b)
-    (n : ℕ) {x : D × ℝ} (hx : x ∈ LiftedMeanResidual.cylinder s.domain) :
+    n {x : D × ℝ} (hx : x ∈ LiftedMeanResidual.cylinder s.domain) :
     LiftedMeanResidual.realDivergence (LiftedMeanResidual.liftScalar c.operators.radius)
       (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
       (LiftedMeanResidual.axialDirection c n) (b.oscillation n) x = 0 := by
   let g := HarmonicResidual.contextFrame c n
-  have hreg (i : Fin 3) : HarmonicResidual.SmoothCoefficients s.domain (blockAmplitude b n i) :=
+  have hB (i : Fin 3) : HarmonicResidual.SmoothCoefficients s.domain (blockAmplitude b n i) :=
     (H.velocity n i).realCoefficients
-  have hsingle (j : ℤ) (θ : ℝ) :
-      cylindricalDivergence (fun y => g.radius y.1) (HarmonicResidual.liftDirection g.radial)
-        HarmonicResidual.angularDirection (HarmonicResidual.liftDirection g.axial)
-        (singleMode b j n) (x.1, θ) = 0 := by
-    by_cases hj : j = 0
-    · subst j
-      rw [singleMode_zero hz n]
-      simp [cylindricalDivergence]
-    · exact hs j hj n (x.1, θ) hx.1
-  have hc (j : ℤ) : divergenceCoefficients g (b.frequency n) (b.phase n)
-      (b.angularFrequency n) (blockAmplitude b n) j x.1 = 0 := by
-    have hfield : ∀ θ, field
-        (AddMonoidAlgebra.single j (divergenceCoefficients g (b.frequency n) (b.phase n)
-          (b.angularFrequency n) (blockAmplitude b n) j))
-        (b.frequency n) (b.phase n) (b.angularFrequency n) (x.1, θ) =
-        field 0 (b.frequency n) (b.phase n) (b.angularFrequency n) (x.1, θ) := by
-      intro θ
-      rw [← divergenceCoefficients_single, field_divergenceCoefficients s.isOpen_domain g
-        (b.frequency n) (H.phase n) (b.angularFrequency n)
-        (fun i => AddMonoidAlgebra.single j (blockAmplitude b n i j))
-        (fun i => smoothCoefficients_single (hreg i j) j) (show (x.1, θ) ∈
-          HarmonicResidual.liftDomain s.domain from ⟨hx.1, mem_univ θ⟩),
-        HarmonicResidual.field_zero]
-      exact hsingle j θ
-    have he := coefficient_eq_of_field_eq_at _ 0 (b.frequency n) (b.phase n) (hk n) j x.1 hfield
-    simpa only [AddMonoidAlgebra.coeff_single, AddMonoidAlgebra.coeff_zero, Finsupp.single_eq_same, Finsupp.zero_apply, Pi.zero_apply] using he
-  have hfield : HarmonicResidual.vectorField (blockAmplitude b n)
+  have hA := field_divergenceCoefficients s.isOpen_domain g (b.frequency n) (H.phase n)
+    (b.angularFrequency n) (blockAmplitude b n) hB hx
+  rw [(show HarmonicResidual.vectorField (blockAmplitude b n)
       (b.frequency n) (b.phase n) (b.angularFrequency n) =
-      fun y i => (b.oscillation n y i : ℂ) := by
-    ext y i
-    exact HarmonicResidual.field_realCoefficients _ _ _ _ _
-  have hdiv := field_divergenceCoefficients s.isOpen_domain g (b.frequency n) (H.phase n)
-    (b.angularFrequency n) (blockAmplitude b n) hreg hx
-  rw [hfield, WaveStateRegularity.field_eq_zero_of_coefficients _ _ _ _ _ hc] at hdiv
-  apply Complex.ofReal_eq_zero.mp
-  rw [ofReal_realDivergence _ _ _ _ (fun i =>
+      fun y i => (b.oscillation n y i : ℂ) by
+      ext y i
+      exact HarmonicResidual.field_realCoefficients _ _ _ _ _), WaveStateRegularity.field_eq_zero_of_coefficients _ _ _ _ _ (fun j ↦ show divergenceCoefficients g (b.frequency n) (b.phase n)
+      (b.angularFrequency n) (blockAmplitude b n) j x.1 = 0 by
+      simpa only [AddMonoidAlgebra.coeff_single, AddMonoidAlgebra.coeff_zero, Finsupp.single_eq_same, Finsupp.zero_apply, Pi.zero_apply] using (coefficient_eq_of_field_eq_at _ 0 (b.frequency n) (b.phase n) (hk n) j x.1 (show ∀ θ, field
+          (AddMonoidAlgebra.single j (divergenceCoefficients g (b.frequency n) (b.phase n)
+            (b.angularFrequency n) (blockAmplitude b n) j))
+          (b.frequency n) (b.phase n) (b.angularFrequency n) (x.1, θ) =
+          field 0 (b.frequency n) (b.phase n) (b.angularFrequency n) (x.1, θ) by
+          intro θ
+          rw [← divergenceCoefficients_single, field_divergenceCoefficients s.isOpen_domain g
+            (b.frequency n) (H.phase n) (b.angularFrequency n)
+            (fun i => AddMonoidAlgebra.single j (blockAmplitude b n i j))
+            (fun i => smoothCoefficients_single (hB i j) j) (show (x.1, θ) ∈
+              HarmonicResidual.liftDomain s.domain from ⟨hx.1, mem_univ θ⟩),
+            HarmonicResidual.field_zero]
+          exact (fun j θ ↦ show cylindricalDivergence (g.radius ·.1) (HarmonicResidual.liftDirection g.radial)
+        HarmonicResidual.angularDirection (HarmonicResidual.liftDirection g.axial)
+        (singleMode b j n) (x.1, θ) = 0 by
+              by_cases hj : j = 0
+              · subst j
+                rw [singleMode_zero hz n]
+                simp [cylindricalDivergence]
+              · exact hs j hj n (x.1, θ) hx.1) j θ)))] at hA
+  apply ofReal_eq_zero.1
+  rw [(fun R (Vr Vθ Vz : D × ℝ → D × ℝ)
+      {v : D × ℝ → Fin 3 → ℝ} {x : D × ℝ}
+      (hv : ∀ i, DifferentiableAt ℝ (v · i) x) ↦ show (LiftedMeanResidual.realDivergence R Vr Vθ Vz v x : ℂ) =
+        cylindricalDivergence R Vr Vθ Vz (fun y i => (v y i : ℂ)) x by
+      simp only [LiftedMeanResidual.realDivergence, cylindricalDivergence, (fun V i ↦ show along V (fun y => (v y i : ℂ)) x = ((along V (v · i) x : ℝ) : ℂ) by exact LinearWaveResidual.along_map ofRealCLM V (hv i)), ofReal_add, ofReal_div, real_smul]
+      push_cast
+      ring) _ _ _ _ (fun i =>
     ((H.oscillation n i).contDiffAt ((LiftedMeanResidual.cylinder_open s.isOpen_domain).mem_nhds hx)).differentiableAt
       (by simp))]
-  exact hdiv.symm
+  exact hA.symm
 
-theorem realDivergence_sum {ι : Type} (J : Finset ι)
-    (R : D × ℝ → ℝ) (Vr Vθ Vz : D × ℝ → D × ℝ)
-    (v : ι → D × ℝ → Fin 3 → ℝ) {x : D × ℝ}
-    (hv : ∀ j ∈ J, ∀ i, DifferentiableAt ℝ (fun y => v j y i) x) :
-    LiftedMeanResidual.realDivergence R Vr Vθ Vz (fun y i => ∑ j ∈ J, v j y i) x =
-      ∑ j ∈ J, LiftedMeanResidual.realDivergence R Vr Vθ Vz (v j) x := by
-  simp only [LiftedMeanResidual.realDivergence,
-    ParticularWaveAssembly.along_finset_sum J Vr _ (fun j hj => hv j hj 0),
-    ParticularWaveAssembly.along_finset_sum J Vθ _ (fun j hj => hv j hj 1),
-    ParticularWaveAssembly.along_finset_sum J Vz _ (fun j hj => hv j hj 2),
-    Finset.sum_div, Finset.sum_add_distrib]
-
-theorem fieldSum_divergence_zero {ι : Type} {s : WeightedClasses.StripData D} {c : Context D}
-    (labels : ℕ → Finset ι) (b : ι → HarmonicBlock D)
+theorem fieldSum_divergence_zero {ι : Type} {s} {c}
+    labels (b : ι → HarmonicBlock D)
     (H : ∀ l, BlockData s.domain (b l)) (hz : ∀ l, ZeroMode (b l))
     (hk : ∀ l n, (b l).angularFrequency n ≠ 0) (hs : ∀ l, ModeSolenoidal s c (b l))
-    (n : ℕ) {x : D × ℝ} (hx : x ∈ LiftedMeanResidual.cylinder s.domain) :
+    n {x} (hx : x ∈ LiftedMeanResidual.cylinder s.domain) :
     LiftedMeanResidual.realDivergence (LiftedMeanResidual.liftScalar c.operators.radius)
       (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
       (LiftedMeanResidual.axialDirection c n)
       (LabelSumBounds.fieldSum labels (fun l => (b l).oscillation) n) x = 0 := by
   change LiftedMeanResidual.realDivergence _ _ _ _ (fun y i => ∑ l ∈ labels n,
     (b l).oscillation n y i) x = 0
-  rw [realDivergence_sum _ _ _ _ _ _ (fun l _ i =>
+  rw [(fun {ι : Type} J
+      R (Vr Vθ Vz : D × ℝ → D × ℝ)
+      (v : ι → D × ℝ → Fin 3 → ℝ) {x : D × ℝ}
+      (hv : ∀ j ∈ J, ∀ i, DifferentiableAt ℝ (v j · i) x) ↦ show LiftedMeanResidual.realDivergence R Vr Vθ Vz (fun y i => ∑ j ∈ J, v j y i) x =
+        ∑ j ∈ J, LiftedMeanResidual.realDivergence R Vr Vθ Vz (v j) x by
+      simp [LiftedMeanResidual.realDivergence,
+        ParticularWaveAssembly.along_finset_sum J Vr _ (fun j hj => hv j hj 0),
+        ParticularWaveAssembly.along_finset_sum J Vθ _ (fun j hj => hv j hj 1),
+        ParticularWaveAssembly.along_finset_sum J Vz _ (fun j hj => hv j hj 2),
+        Finset.sum_div, Finset.sum_add_distrib]) _ _ _ _ _ _ (fun l _ i =>
     (((H l).oscillation n i).contDiffAt
       ((LiftedMeanResidual.cylinder_open s.isOpen_domain).mem_nhds hx)).differentiableAt (by simp))]
   exact Finset.sum_eq_zero (fun l _ => block_divergence_zero (H l) (hz l) (hk l) (hs l) n hx)
@@ -197,13 +171,18 @@ theorem fieldSum_divergence_zero {ι : Type} {s : WeightedClasses.StripData D} {
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem pressureSum_mean_zero {ι : Type} (labels : ℕ → Finset ι) (b : ι → HarmonicBlock D)
     (hz : ∀ l n, (b l).pressure n 0 = 0) (hk : ∀ l n, (b l).angularFrequency n ≠ 0)
-    (n : ℕ) (x : D) :
+    n x :
     angularAverage (fun n y => ∑ l ∈ labels n, (b l).oscillatoryPressure n y) n x = 0 := by
   change HarmonicResidual.realAngularMean (fun θ =>
     ∑ l ∈ labels n, (b l).oscillatoryPressure n (x, θ)) = 0
   rw [HarmonicResidual.realAngularMean_sum (labels n) _
     (fun l _ => block_pressure_continuous (b l) n x)]
-  exact Finset.sum_eq_zero (fun l _ => block_pressure_mean_zero (b l) (hz l) (hk l) n x)
+  exact Finset.sum_eq_zero (fun l _ => (fun (b : HarmonicBlock D)
+   (hz : ∀ n, b.pressure n 0 = 0) (hk : ∀ n, b.angularFrequency n ≠ 0) ↦ show angularAverage b.oscillatoryPressure n x = 0 by
+      change HarmonicResidual.realAngularMean (fun θ =>
+        (field (b.pressure n) (b.frequency n) (b.phase n) (b.angularFrequency n) (x, θ)).re) = 0
+      rw [HarmonicResidual.realAngularMean_field _ _ _ (hk n), hz]
+      rfl) (b l) (hz l) (hk l))
 
 abbrev Point := CyclePoint
 abbrev Plane := PressureStream.Plane
@@ -235,22 +214,17 @@ structure StepData {ι : Type} {coord : ℝ} (U : LocalSignedRequest.SlowRegion 
   angular : ∀ l n, (v.blocks l).angularFrequency n ≠ 0
   signed_carrier : ∀ l, SameCarrier (v.blocks l) (p.signedBlock v c u l)
 
-theorem particular_pressure_zero {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
-    (c : Context Point) (u : State Point) (l : ι) (n : ℕ) :
+theorem particular_pressure_zero {ι} (p : CycleParameters ι) v
+    (c : Context Point) (u : State Point) l n :
     (p.particularBlock v c u l).pressure n 0 = 0 := by
   ext x
-  exact congrFun ((ParticularWaveAssembly.assembledBlock_zero _ _ _ _ _ _).2 n) (cycleAssoc x)
-
-theorem signed_pressure_zero {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
-    (c : Context Point) (u : State Point) (l : ι) (n : ℕ) :
-    (p.signedBlock v c u l).pressure n 0 = 0 :=
-  (p.signed l).exactBlock_pressure_zero p.strip (p.signedRequest v c u) n
+  apply congrFun ((ParticularWaveAssembly.assembledBlock_zero _ _ _ _ _ _).2 n) (cycleAssoc x)
 
 theorem gaugeWaveStage_divergence (g : VariableGaugeMean.GaugeData Plane)
-    (c : Context Point) (u : State Point) (w : Oscillation Point) (q : OscillatoryScalar Point)
-    (e : ExcludedErrors Point) (n : ℕ) (x : Point × ℝ)
-    (hu : ∀ i, DifferentiableAt ℝ (fun y => u.totalVelocity c n y i) x)
-    (hw : ∀ i, DifferentiableAt ℝ (fun y => w n y i) x) :
+    c (u : State Point) (w : Oscillation Point) (q : OscillatoryScalar Point)
+    (e : ExcludedErrors Point) n x
+    (hu : ∀ i, DifferentiableAt ℝ (u.totalVelocity c n · i) x)
+    (hw : ∀ i, DifferentiableAt ℝ (w n · i) x) :
     fullDivergence c (gaugeWaveStage g c u w q e) n x = fullDivergence c u n x +
       LiftedMeanResidual.realDivergence (LiftedMeanResidual.liftScalar c.operators.radius)
         (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
@@ -258,23 +232,11 @@ theorem gaugeWaveStage_divergence (g : VariableGaugeMean.GaugeData Plane)
   have hz : meanLift (zeroTriple : Triple Point) = 0 := by
     ext n y i
     fin_cases i <;> rfl
-  have hi (i : Fin 3) : DifferentiableAt ℝ
-      (fun y => meanLift (zeroTriple : Triple Point) n y i + w n y i) x := by
-    simpa only [hz, Pi.zero_apply, zero_add] using hw i
-  have he := fullDivergence_actual_update c u zeroTriple 0 w q e n x hu hi
+  have he := fullDivergence_actual_update c u zeroTriple 0 w q e n x hu (fun i ↦ show DifferentiableAt ℝ
+      (fun y => meanLift (zeroTriple : Triple Point) n y i + w n y i) x by simpa [hz, Pi.zero_apply, zero_add] using hw i)
   change fullDivergence c (u.addIncrement zeroTriple 0 w q e) n x = _
-  simp only [hz, Pi.zero_apply, zero_add] at he
+  simp [hz, Pi.zero_apply, zero_add] at he
   exact he
-
-theorem next_errors_total {ι : Type} (p : CycleParameters ι) (v : CycleCoefficients ι)
-    (c : Context Point) (u : State Point) :
-    (p.next v c u).errors.total = u.errors.total + p.particularGaussian v c u +
-      p.signedGaussian v c u + (fun n x => p.nextAxisymmetricAlias v c u 0 n x.1) := by
-  unfold ExcludedErrors.total
-  rw [p.next_base_error, p.next_gaussian_error, p.next_alias_lift]
-  ext n x i
-  simp only [Pi.add_apply]
-  ring
 
 namespace StepData
 
@@ -284,33 +246,30 @@ variable {ι : Type} {coord : ℝ} {U : LocalSignedRequest.SlowRegion coord}
 
 include H
 
-theorem particular_angular (l : ι) (n : ℕ) :
-    (p.particularBlock v c u l).angularFrequency n ≠ 0 := H.angular l n
-
-theorem signed_angular (l : ι) (n : ℕ) :
+theorem signed_angular l n :
     (p.signedBlock v c u l).angularFrequency n ≠ 0 := by
   rw [(H.signed_carrier l).angular]
   exact H.angular l n
 
-theorem particular_smooth (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun x => p.particularVelocity v c u n x i)
+theorem particular_smooth n i :
+    ContDiffOn ℝ ∞ (p.particularVelocity v c u n · i)
       (LiftedMeanResidual.cylinder p.strip.domain) :=
   ContDiffOn.sum (fun l _ => (H.particular_regular l).oscillation n i)
 
-theorem signed_smooth (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun x => p.signedVelocity v c u n x i)
+theorem signed_smooth n i :
+    ContDiffOn ℝ ∞ (p.signedVelocity v c u n · i)
       (LiftedMeanResidual.cylinder p.strip.domain) :=
   ContDiffOn.sum (fun l _ => (H.signed_regular l).oscillation n i)
 
-theorem particular_divergence (n : ℕ) {x : Point × ℝ}
+theorem particular_divergence n {x : Point × ℝ}
     (hx : x ∈ LiftedMeanResidual.cylinder p.strip.domain) :
     LiftedMeanResidual.realDivergence (LiftedMeanResidual.liftScalar c.operators.radius)
       (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
       (LiftedMeanResidual.axialDirection c n) (p.particularVelocity v c u n) x = 0 :=
   fieldSum_divergence_zero v.labels (p.particularBlock v c u) H.particular_regular
-    (p.particularBlock_zero v c u) H.particular_angular H.particular_solenoidal n hx
+    (p.particularBlock_zero v c u) H.angular H.particular_solenoidal n hx
 
-theorem signed_divergence (n : ℕ) {x : Point × ℝ}
+theorem signed_divergence n {x : Point × ℝ}
     (hx : x ∈ LiftedMeanResidual.cylinder p.strip.domain) :
     LiftedMeanResidual.realDivergence (LiftedMeanResidual.liftScalar c.operators.radius)
       (LiftedMeanResidual.radialDirection c n) LiftedMeanResidual.angularDirection
@@ -320,16 +279,16 @@ theorem signed_divergence (n : ℕ) {x : Point × ℝ}
     H.signed_angular H.signed_solenoidal n hx
 
 theorem next_oscillation_smooth
-    (hu : ∀ n i, ContDiffOn ℝ ∞ (fun x => u.oscillation n x i)
-      (LiftedMeanResidual.cylinder p.strip.domain)) (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun x => (p.next v c u).oscillation n x i)
+    (hu : ∀ n i, ContDiffOn ℝ ∞ (u.oscillation n · i)
+      (LiftedMeanResidual.cylinder p.strip.domain)) n i :
+    ContDiffOn ℝ ∞ ((p.next v c u).oscillation n · i)
       (LiftedMeanResidual.cylinder p.strip.domain) := by
   rw [p.next_oscillation]
   exact ((hu n i).add (H.particular_smooth n i)).add (H.signed_smooth n i)
 
 theorem next_pressure_smooth
     (hu : ∀ n, ContDiffOn ℝ ∞ (u.oscillatoryPressure n)
-      (LiftedMeanResidual.cylinder p.strip.domain)) (n : ℕ) :
+      (LiftedMeanResidual.cylinder p.strip.domain)) n :
     ContDiffOn ℝ ∞ ((p.next v c u).oscillatoryPressure n)
       (LiftedMeanResidual.cylinder p.strip.domain) := by
   rw [p.next_oscillatoryPressure]
@@ -338,9 +297,9 @@ theorem next_pressure_smooth
 
 omit H in
 theorem next_oscillation_periodic
-    (hu : ∀ n i, LiftedMeanResidual.PeriodicOn p.strip.domain (fun x => u.oscillation n x i))
-    (n : ℕ) (i : Fin 3) :
-    LiftedMeanResidual.PeriodicOn p.strip.domain (fun x => (p.next v c u).oscillation n x i) := by
+    (hu : ∀ n i, LiftedMeanResidual.PeriodicOn p.strip.domain (u.oscillation n · i))
+    n i :
+    LiftedMeanResidual.PeriodicOn p.strip.domain ((p.next v c u).oscillation n · i) := by
   rw [p.next_oscillation]
   intro x hx θ
   change u.oscillation n (x, θ + _) i + (∑ l ∈ v.labels n,
@@ -356,7 +315,7 @@ theorem next_oscillation_periodic
 
 omit H in
 theorem next_pressure_periodic
-    (hu : ∀ n, LiftedMeanResidual.PeriodicOn p.strip.domain (u.oscillatoryPressure n)) (n : ℕ) :
+    (hu : ∀ n, LiftedMeanResidual.PeriodicOn p.strip.domain (u.oscillatoryPressure n)) n :
     LiftedMeanResidual.PeriodicOn p.strip.domain ((p.next v c u).oscillatoryPressure n) := by
   rw [p.next_oscillatoryPressure]
   intro x hx θ
@@ -370,22 +329,22 @@ theorem next_pressure_periodic
   · exact Finset.sum_congr rfl (fun l _ => block_pressure_periodic _ _ n x hx θ)
 
 theorem next_oscillation_mean_zero
-    (hu : ∀ n i, ContDiffOn ℝ ∞ (fun x => u.oscillation n x i)
+    (hu : ∀ n i, ContDiffOn ℝ ∞ (u.oscillation n · i)
       (LiftedMeanResidual.cylinder p.strip.domain))
     (hz : ∀ n x, x ∈ p.strip.domain → ∀ i,
       angularAverage (fun k y => u.oscillation k y i) n x = 0)
-    (n : ℕ) {x : Point} (hx : x ∈ p.strip.domain) (i : Fin 3) :
+    n {x : Point} (hx : x ∈ p.strip.domain) i :
     angularAverage (fun k y => (p.next v c u).oscillation k y i) n x = 0 := by
   have huc := LiftedMeanResidual.continuous_slice p.strip.isOpen_domain (hu n i).continuousOn hx
   have hpc : Continuous (fun θ => p.particularVelocity v c u n (x, θ) i) :=
     LabelSumBounds.fieldSum_angularContinuous v.labels
-    (fun l => (p.particularBlock v c u l).oscillation) (fun _ => CorrectionStep.block_angularContinuous _) n x i
+    (fun l => (p.particularBlock v c u l).oscillation) (fun _ => block_angularContinuous _) n x i
   have hsc : Continuous (fun θ => p.signedVelocity v c u n (x, θ) i) :=
     LabelSumBounds.fieldSum_angularContinuous v.labels
-    (fun l => (p.signedBlock v c u l).oscillation) (fun _ => CorrectionStep.block_angularContinuous _) n x i
+    (fun l => (p.signedBlock v c u l).oscillation) (fun _ => block_angularContinuous _) n x i
   have hpz : angularMeanVector (p.particularVelocity v c u) n x i = 0 :=
     congrFun (congrFun (congrFun (fieldSum_angularMean_zero v.labels
-    (p.particularBlock v c u) (p.particularBlock_zero v c u) H.particular_angular) n) x) i
+    (p.particularBlock v c u) (p.particularBlock_zero v c u) H.angular) n) x) i
   have hsz : angularMeanVector (p.signedVelocity v c u) n x i = 0 :=
     congrFun (congrFun (congrFun (fieldSum_angularMean_zero v.labels
     (p.signedBlock v c u) (fun l => (p.signed l).exactBlock_zero _ _) H.signed_angular) n) x) i
@@ -405,7 +364,7 @@ theorem next_pressure_mean_zero
     (hu : ∀ n, ContDiffOn ℝ ∞ (u.oscillatoryPressure n)
       (LiftedMeanResidual.cylinder p.strip.domain))
     (hz : ∀ n x, x ∈ p.strip.domain → angularAverage u.oscillatoryPressure n x = 0)
-    (n : ℕ) {x : Point} (hx : x ∈ p.strip.domain) :
+    n {x : Point} (hx : x ∈ p.strip.domain) :
     angularAverage (p.next v c u).oscillatoryPressure n x = 0 := by
   have huc := LiftedMeanResidual.continuous_slice p.strip.isOpen_domain (hu n).continuousOn hx
   have hpc : Continuous (fun θ => p.particularPressure v c u n (x, θ)) :=
@@ -425,10 +384,11 @@ theorem next_pressure_mean_zero
     angularAverage (p.signedPressure v c u) n x = 0
   have hpz : angularAverage (p.particularPressure v c u) n x = 0 :=
     pressureSum_mean_zero v.labels (p.particularBlock v c u)
-      (particular_pressure_zero p v c u) H.particular_angular n x
+      (particular_pressure_zero p v c u) H.angular n x
   have hsz : angularAverage (p.signedPressure v c u) n x = 0 :=
     pressureSum_mean_zero v.labels (p.signedBlock v c u)
-      (signed_pressure_zero p v c u) H.signed_angular n x
+      ((fun {ι : Type} (p : CycleParameters ι) v
+      c u l n ↦ ((p.signed l).exactBlock_pressure_zero p.strip (p.signedRequest v c u) n : (p.signedBlock v c u l).pressure n 0 = 0)) p v c u) H.signed_angular n x
   rw [hz n x hx, hpz, hsz]
   norm_num
 
@@ -436,21 +396,22 @@ omit H in
 theorem next_excluded_continuous
     (hu : ∀ n x, x ∈ p.strip.domain → ∀ i,
       Continuous (fun θ => u.errors.total n (x, θ) i))
-    (n : ℕ) {x : Point} (hx : x ∈ p.strip.domain) (i : Fin 3) :
+    n {x : Point} (hx : x ∈ p.strip.domain) i :
     Continuous (fun θ => (p.next v c u).errors.total n (x, θ) i) := by
-  rw [next_errors_total]
+  rw [(fun {ι : Type} (p : CycleParameters ι) v
+      c u ↦ show (p.next v c u).errors.total = u.errors.total + p.particularGaussian v c u +
+        p.signedGaussian v c u + (fun n x => p.nextAxisymmetricAlias v c u 0 n x.1) by
+      unfold ExcludedErrors.total
+      rw [p.next_base_error, p.next_gaussian_error, p.next_alias_lift]
+      ext n x i
+      simp [Pi.add_apply]
+      ring)]
   have hs := p.gaussianIncrement_angularContinuous v c u
   change Continuous (fun θ => ((u.errors.total n (x, θ) i + p.particularGaussian v c u n (x, θ) i) +
     p.signedGaussian v c u n (x, θ) i) + p.nextAxisymmetricAlias v c u 0 n x i)
   exact (((hu n x hx i).add (hs.1 n x i)).add (hs.2 n x i)).add continuous_const
 
 end StepData
-
-theorem meanHypotheses_angularData {V : Set Point} {c : Context Point} {u : State Point}
-    (H : LiftedMeanResidual.MeanHypotheses V c u) : ActualInitialMeanEquation.AngularData V u :=
-  ⟨H.oscillation_smooth, H.oscillatoryPressure_smooth, H.oscillation_periodic,
-    H.oscillatoryPressure_periodic, H.oscillation_mean_zero, H.oscillatoryPressure_mean_zero,
-    H.base_error_continuous, H.excluded_continuous⟩
 
 namespace StepData
 
@@ -476,9 +437,9 @@ theorem next_angularData (HA : ActualInitialMeanEquation.AngularData p.strip.dom
 /-- Each wave contributes zero actual divergence; both subsequent mean
 increments are the genuine divergence-free stream reconstructions. -/
 theorem next_fullDivergence
-    (hu : ∀ n i, ContDiffOn ℝ ∞ (fun x => u.oscillation n x i)
+    (hu : ∀ n i, ContDiffOn ℝ ∞ (u.oscillation n · i)
       (LiftedMeanResidual.cylinder p.strip.domain))
-    (n : ℕ) {x : Point × ℝ} (hx : x ∈ LiftedMeanResidual.cylinder p.strip.domain) :
+    n {x : Point × ℝ} (hx : x ∈ LiftedMeanResidual.cylinder p.strip.domain) :
     fullDivergence c (p.next v c u) n x = fullDivergence c u n x := by
   obtain ⟨slowTime, temporal, hop⟩ := H.operators
   have HP₁ : MeanStateRegularity.PrimitiveData U p.gauge.radial.inner p.gauge.radial.outer
@@ -490,65 +451,55 @@ theorem next_fullDivergence
     HP₁.waveStage p.gauge (p.signedVelocity v c u) (p.signedPressure v c u)
       (p.signedGaussian v c u) H.signed_covariance
   have hs₁ (k : ℕ) (i : Fin 3) : ContDiffOn ℝ ∞
-      (fun y => (p.afterParticular v c u).oscillation k y i)
+      ((p.afterParticular v c u).oscillation k · i)
       (LiftedMeanResidual.cylinder p.strip.domain) :=
     (hu k i).add (H.particular_smooth k i)
   have hs₂ (k : ℕ) (i : Fin 3) : ContDiffOn ℝ ∞
-      (fun y => (p.afterSigned v c u).oscillation k y i)
+      ((p.afterSigned v c u).oscillation k · i)
       (LiftedMeanResidual.cylinder p.strip.domain) :=
     (hs₁ k i).add (H.signed_smooth k i)
   have HPt : MeanStateRegularity.PrimitiveData U p.gauge.radial.inner p.gauge.radial.outer
       c (p.afterTemporal v c u) :=
     MeanStageRegularity.temporalStage_primitive HP₂ H.inner_pos H.exponent_pos H.length rfl
       p.timeExponent p.commonIndex p.axial
-  have hst (k : ℕ) (i : Fin 3) : ContDiffOn ℝ ∞
-      (fun y => (p.afterTemporal v c u).oscillation k y i)
-      (LiftedMeanResidual.cylinder p.strip.domain) := by
-    simpa only [CycleParameters.afterTemporal, VariableGaugeMean.temporalStageState,
-      VariableGaugeMean.reconstructState, State.addIncrement, Pi.add_apply, Pi.zero_apply, add_zero]
-      using hs₂ k i
-  have hgt := MeanStageRegularity.rankGeometry_for_state HPt H.inner_pos
-    p.gauge.radial.inner_lt_outer H.rank
-  have hnhds := (LiftedMeanResidual.cylinder_open p.strip.isOpen_domain).mem_nhds hx
-  have du₀ (i : Fin 3) : DifferentiableAt ℝ (fun y => u.totalVelocity c n y i) x :=
-    ((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive H.primitive H.domain hu n i).contDiffAt
-      hnhds).differentiableAt (by simp)
-  have du₁ (i : Fin 3) : DifferentiableAt ℝ
-      (fun y => (p.afterParticular v c u).totalVelocity c n y i) x :=
-    ((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive HP₁ H.domain hs₁ n i).contDiffAt
-      hnhds).differentiableAt (by simp)
-  have du₂ (i : Fin 3) : DifferentiableAt ℝ
-      (fun y => (p.afterSigned v c u).totalVelocity c n y i) x :=
-    ((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive HP₂ H.domain hs₂ n i).contDiffAt
-      hnhds).differentiableAt (by simp)
-  have dut (i : Fin 3) : DifferentiableAt ℝ
-      (fun y => (p.afterTemporal v c u).totalVelocity c n y i) x :=
-    ((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive HPt H.domain hst n i).contDiffAt
-      hnhds).differentiableAt (by simp)
+  have hA := (LiftedMeanResidual.cylinder_open p.strip.isOpen_domain).mem_nhds hx
   have hw₁ := gaugeWaveStage_divergence p.gauge c u (p.particularVelocity v c u)
-    (p.particularPressure v c u) ⟨0, p.particularGaussian v c u, 0⟩ n x du₀
-    (fun i => ((H.particular_smooth n i).contDiffAt hnhds).differentiableAt (by simp))
+    (p.particularPressure v c u) ⟨0, p.particularGaussian v c u, 0⟩ n x (fun i ↦ ((((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive H.primitive H.domain hu n i).contDiffAt
+        hA).differentiableAt (by simp)) : DifferentiableAt ℝ (u.totalVelocity c n · i) x))
+    (fun i => ((H.particular_smooth n i).contDiffAt hA).differentiableAt (by simp))
   rw [H.particular_divergence n hx, add_zero] at hw₁
   have hw₂ := gaugeWaveStage_divergence p.gauge c (p.afterParticular v c u) (p.signedVelocity v c u)
-    (p.signedPressure v c u) ⟨0, p.signedGaussian v c u, 0⟩ n x du₁
-    (fun i => ((H.signed_smooth n i).contDiffAt hnhds).differentiableAt (by simp))
+    (p.signedPressure v c u) ⟨0, p.signedGaussian v c u, 0⟩ n x (fun i ↦ ((((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive HP₁ H.domain hs₁ n i).contDiffAt
+        hA).differentiableAt (by simp)) : DifferentiableAt ℝ
+      ((p.afterParticular v c u).totalVelocity c n · i) x))
+    (fun i => ((H.signed_smooth n i).contDiffAt hA).differentiableAt (by simp))
   rw [H.signed_divergence n hx, add_zero] at hw₂
-  have ht := ActualInitialMeanEquation.temporalStage_fullDivergence_local HP₂ H.inner_pos
-    H.exponent_pos H.length rfl p.timeExponent p.commonIndex p.axial slowTime temporal hop
-    n (H.domain hx.1).2 (H.domain hx.1).1.ne' x.2 du₂
-  have hr := ActualInitialMeanEquation.rankStage_fullDivergence_local hgt H.length
-    p.axial slowTime temporal hop n (H.domain hx.1).2 (H.domain hx.1).1.ne' x.2 dut
-  exact hr.trans (ht.trans (hw₂.trans hw₁))
+  exact (ActualInitialMeanEquation.rankStage_fullDivergence_local (MeanStageRegularity.rankGeometry_for_state HPt H.inner_pos
+      p.gauge.radial.inner_lt_outer H.rank) H.length
+      p.axial slowTime temporal hop n (H.domain hx.1).2 (H.domain hx.1).1.ne' x.2 (fun i ↦ ((((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive HPt H.domain (fun k i ↦ show ContDiffOn ℝ ∞
+          ((p.afterTemporal v c u).oscillation k · i)
+          (LiftedMeanResidual.cylinder p.strip.domain) by
+            simpa [CycleParameters.afterTemporal, VariableGaugeMean.temporalStageState,
+              VariableGaugeMean.reconstructState, State.addIncrement, Pi.add_apply, Pi.zero_apply, add_zero]
+              using hs₂ k i) n i).contDiffAt
+          hA).differentiableAt (by simp)) : DifferentiableAt ℝ
+      ((p.afterTemporal v c u).totalVelocity c n · i) x))).trans ((ActualInitialMeanEquation.temporalStage_fullDivergence_local HP₂ H.inner_pos
+          H.exponent_pos H.length rfl p.timeExponent p.commonIndex p.axial slowTime temporal hop
+          n (H.domain hx.1).2 (H.domain hx.1).1.ne' x.2 (fun i ↦ ((((ActualInitialMeanEquation.totalVelocity_smooth_of_primitive HP₂ H.domain hs₂ n i).contDiffAt
+              hA).differentiableAt (by simp)) : DifferentiableAt ℝ
+            ((p.afterSigned v c u).totalVelocity c n · i) x))).trans (hw₂.trans hw₁))
 
 /-- The complete primitive mean-PDE hypotheses are preserved by the
 actual four updates, including pressure reconstruction and error refresh. -/
 theorem next_meanHypotheses (HM : LiftedMeanResidual.MeanHypotheses p.strip.domain c u) :
     LiftedMeanResidual.MeanHypotheses p.strip.domain c (p.next v c u) := by
-  have HP := p.next_primitive v c u U H.inner_pos H.exponent_pos H.length H.primitive
-    H.particular_covariance H.signed_covariance H.rank
-  apply ActualInitialMeanEquation.meanHypotheses_of_primitive HP.1 H.inner_pos H.exponent_pos
+  apply ActualInitialMeanEquation.meanHypotheses_of_primitive (p.next_primitive v c u U H.inner_pos H.exponent_pos H.length H.primitive
+      H.particular_covariance H.signed_covariance H.rank).1 H.inner_pos H.exponent_pos
     H.length (p.next_reconstructed v c u) p.strip.isOpen_domain H.domain
-    (H.next_angularData (meanHypotheses_angularData HM)) HM.base_divergence
+    (H.next_angularData ((fun {V : Set Point} {c : Context Point} {u : State Point}
+      H ↦ (⟨H.oscillation_smooth, H.oscillatoryPressure_smooth, H.oscillation_periodic,
+        H.oscillatoryPressure_periodic, H.oscillation_mean_zero, H.oscillatoryPressure_mean_zero,
+        H.base_error_continuous, H.excluded_continuous⟩ : ActualInitialMeanEquation.AngularData V u)) HM)) HM.base_divergence
   intro n x hx
   exact (H.next_fullDivergence HM.oscillation_smooth n hx).trans (HM.total_divergence n x hx)
 

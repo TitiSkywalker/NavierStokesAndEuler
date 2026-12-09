@@ -89,8 +89,7 @@ theorem twice_slowCost_le : 2*B.slowCost ≤ B.termCost := by
   unfold termCost
   linarith
 
-theorem twice_fastCost_le : 2*B.fastCost ≤ B.termCost :=
-  (mul_le_mul_of_nonneg_left B.fastCost_le_slowCost (by norm_num)).trans B.twice_slowCost_le
+theorem twice_fastCost_le : 2*B.fastCost ≤ B.termCost := by grind [mul_le_mul_of_nonneg_left, B.fastCost_le_slowCost, B.twice_slowCost_le]
 
 theorem twice_linearCost_le : 2*B.linearCost ≤ B.termCost := by
   have hs := B.slowCost_nonneg
@@ -106,33 +105,31 @@ variable {J K : Domain → VectorJet} (G : SpatialJetField P T J) (H : SpatialJe
   (hT : 0 ≤ T) (g h b : C(Icc (0 : ℝ) T,ℝ))
   (hg : ∀ t, 0 < g t) (hh : ∀ t, 0 < h t) (hb : ∀ t, 0 < b t)
 
-theorem slow_bound {R : ℝ} {d e : ℕ}
+theorem slow_bound {R} {d e}
     (hG : (G.field.normalized hT g hg).WordBound 6 R 1 d)
     (hH : (H.field.normalized hT h hh).WordBound 6 R 1 e)
     (hR : 0 ≤ R) (hRc : sobolevCoefficientRadius (Fin 4) B.Rc ≤ R)
     (hp : ∀ t, g t*h t ≤ b t) :
     ((SpatialJetField.slowAdvection C.inverse G H).normalized hT b hb).WordBound 6 R
       B.slowCost (d+e+1) := by
-  have hbound := G.slowAdvection_normalized_bound H hT g h b hg hh hb C.inverse hG hH
-    hR zero_le_one zero_le_one B.Rc B.amplitude B.Rc_nonneg B.amplitude_nonneg hRc
-    B.inverse_bound 1 zero_le_one
-    (productProfileRatio_abs_le g h b (fun t => (hg t).le) (fun t => (hh t).le) hb 1
-      (by simpa only [one_mul] using hp))
-  simpa only [one_mul,mul_one,slowCost,multiplierCost] using hbound
+  simpa [one_mul,mul_one,slowCost,multiplierCost] using (G.slowAdvection_normalized_bound H hT g h b hg hh hb C.inverse hG hH
+      hR zero_le_one zero_le_one B.Rc B.amplitude B.Rc_nonneg B.amplitude_nonneg hRc
+      B.inverse_bound 1 zero_le_one
+      (productProfileRatio_abs_le g h b (fun t => (hg t).le) (fun t => (hh t).le) hb 1
+        (by simpa [one_mul] using hp)))
 
-theorem fast_bound {R : ℝ} {d e : ℕ}
+theorem fast_bound {R} {d e}
     (hG : (G.field.normalized hT g hg).WordBound 6 R 1 d)
     (hH : (H.field.normalized hT h hh).WordBound 6 R 1 e)
     (hR : 0 ≤ R) (hRc : sobolevCoefficientRadius (Fin 4) B.Rc ≤ R)
     (hp : ∀ t, g t*h t ≤ b t) :
     ((SpatialJetField.fastAdvection C.normal G H).normalized hT b hb).WordBound 6 R
       B.fastCost (d+e+1) := by
-  have hbound := G.fastAdvection_normalized_bound H hT g h b hg hh hb C.normal hG hH
-    hR zero_le_one zero_le_one B.Rc B.amplitude B.Rc_nonneg B.amplitude_nonneg hRc
-    B.normal_bound 1 zero_le_one
-    (productProfileRatio_abs_le g h b (fun t => (hg t).le) (fun t => (hh t).le) hb 1
-      (by simpa only [one_mul] using hp))
-  simpa only [one_mul,mul_one,fastCost,multiplierCost] using hbound
+  simpa [one_mul,mul_one,fastCost,multiplierCost] using (G.fastAdvection_normalized_bound H hT g h b hg hh hb C.normal hG hH
+      hR zero_le_one zero_le_one B.Rc B.amplitude B.Rc_nonneg B.amplitude_nonneg hRc
+      B.normal_bound 1 zero_le_one
+      (productProfileRatio_abs_le g h b (fun t => (hg t).le) (fun t => (hh t).le) hb 1
+        (by simpa [one_mul] using hp)))
 
 end CoefficientBudget
 end EulerPacketCylinderField

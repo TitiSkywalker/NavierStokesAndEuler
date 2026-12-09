@@ -54,7 +54,7 @@ variable (P : ℝ) [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
 
 include NB W LM WM BC hRc hcost hα hgrowth hprimaryBudget hprimaryMean hprimaryTangent
 
-theorem joinedTailSum_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk : 4 ≤ k)
+theorem joinedTailSum_normalized_bound N (hN : 1 ≤ N) k X (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ))
     (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ)) :
@@ -64,41 +64,32 @@ theorem joinedTailSum_normalized_bound (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk 
   let a := joinedSourceProfiles P M D τ hτ hτT B primary
   let G : ∀ i, i ≤ N → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
     fun i _ => joinedSourceProfileWitness P M D hTime τ hτ hτT B primary hprimary i
-  have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-    fun i _ hi => joinedSource_profile_budgets P M D hTime τ hτ hτT B L NB W LM WM BC
-      hRc hcost S α hα hgrowth primary hprimary hprimaryBudget hprimaryMean hprimaryTangent i hi
-  have ha : a 0=0 := profiles_zero _ _
-  have hb : (a 1).mean=0 := by
-    simpa only [a,joinedSourceProfiles,profiles_one] using hprimaryMean
-  exact ProfileRegularity.normalized_tail_bound M.T_pos G BC hG hN L.radius_bounds.1 hRc ha hb
+  exact ProfileRegularity.normalized_tail_bound M.T_pos G BC (fun i _ hi => joinedSource_profile_budgets P M D hTime τ hτ hτT B L NB W LM WM BC
+      hRc hcost S α hα hgrowth primary hprimary hprimaryBudget hprimaryMean hprimaryTangent i hi : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i) hN L.radius_bounds.1 hRc (profiles_zero _ _ : a 0=0) (show (a 1).mean=0 by simpa [a,joinedSourceProfiles,profiles_one] using hprimaryMean)
     k X hk hbase hcoef hX hNX
 
 omit primary hprimary hprimaryBudget hprimaryMean hprimaryTangent in
 /-- All later-grade bounds and equations are proved by the actual source
 recursion. The remaining hypotheses are the fixed source and primary data,
 and the explicit scalar frequency guards. -/
-theorem joinedResidual_normalized_bound (A : VectorField) (π : ScalarField)
+theorem joinedResidual_normalized_bound A π
     (hp : ProfileRegularity P M.T M.T_pos.le D.support
       (primaryProfile (joinedSourceOperators P M D τ hτ hτT B) A π))
     (hpBudget : ProfileBudget hp S L.R 1)
-    (hπ : ∀ t : Icc (0 : ℝ) M.T, ContDiff ℝ ∞ (fun y : Space × ℝ => π (t,y)))
-    (htan : ∀ (t : Icc (0 : ℝ) M.T) x θ, inner ℝ (D.normalField (t,(x,θ))) (A (t,(x,θ))) = 0)
-    (hpEquation : ∀ (t : Icc (0 : ℝ) M.T) x θ,
-      linearPart (D.strain (t,(x,θ))) (slicedJet (Icc (0 : ℝ) M.T) A (t,(x,θ)))+
-        fastPressure (D.normalField (t,(x,θ))) (pressureJet π (t,(x,θ)))=0)
-    (Cagree : SourceCoefficientAgreement M D)
-    (N : ℕ) (hN : 1 ≤ N) (k X : ℝ) (hk : 4 ≤ k)
+    (hπ : ∀ t : Icc (0 : ℝ) M.T, ContDiff ℝ ∞ (fun y => π (t,y)))
+    htan
+    hpEquation
+    Cagree
+    N hN k X (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (hcoef : BC.multiplierCost ≤ k^(1/100 : ℝ))
     (hX : 6 ≤ X) (hNX : X-1 ≤ (N : ℝ)) :
     (((joinedSourceCoefficientData P M D τ hτ hτT B hTime).inverse.multiply
       (joinedResidualField P M D hTime τ hτ hτT B A π hp hπ htan hpEquation Cagree N hN
         k⁻¹ (inv_ne_zero (by linarith)))).smul k).WordBound
-          6 (4*L.R) (Real.exp (-(7/10)*X*Real.log k)) 0 := by
-  have h := joinedTailSum_normalized_bound P M D hTime τ hτ hτT B L NB W LM WM BC
-    hRc hcost S α hα hgrowth
-    (primaryProfile (joinedSourceOperators P M D τ hτ hτT B) A π) hp hpBudget rfl htan
-    N hN k X hk hbase hcoef hX hNX
-  exact h.of_path_eq _ rfl
+          6 (4*L.R) (Real.exp (-(7/10)*X*Real.log k)) 0 := (joinedTailSum_normalized_bound P M D hTime τ hτ hτT B L NB W LM WM BC
+      hRc hcost S α hα hgrowth
+      (primaryProfile (joinedSourceOperators P M D τ hτ hτT B) A π) hp hpBudget rfl htan
+      N hN k X hk hbase hcoef hX hNX).of_path_eq _ rfl
 
 end EulerPacketCylinderField

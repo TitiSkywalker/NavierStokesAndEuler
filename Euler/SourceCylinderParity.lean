@@ -35,14 +35,12 @@ variable {K U E : Type*} [TopologicalSpace K] [CompactSpace K]
   (Q Q₁ : SmoothCoefficientPath K (U →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t x v, c*‖v‖^2 ≤ ‖Q.field t x v‖^2)
 
-theorem sourceForcing_even (hE : ∀ t x, Q.field t (-x) = Q.field t x) (t : K) (x : Space) :
-    sourceForcing Q c hc hQ t (-x) = sourceForcing Q c hc hQ t x := by
-  simp only [sourceForcing, leftInversePath_apply, hE]
+theorem sourceForcing_even (hE : ∀ t x, Q.field t (-x) = Q.field t x) t x :
+    sourceForcing Q c hc hQ t (-x) = sourceForcing Q c hc hQ t x := by grind [sourceForcing, leftInversePath_apply]
 
 theorem sourceGenerator_even (hE : ∀ t x, Q.field t (-x) = Q.field t x)
-    (hE₁ : ∀ t x, Q₁.field t (-x) = Q₁.field t x) (t : K) (x : Space) :
-    sourceGenerator Q Q₁ c hc hQ t (-x) = sourceGenerator Q Q₁ c hc hQ t x := by
-  simp only [sourceGenerator, generatorPath_apply, hE, hE₁]
+    (hE₁ : ∀ t x, Q₁.field t (-x) = Q₁.field t x) t x :
+    sourceGenerator Q Q₁ c hc hQ t (-x) = sourceGenerator Q Q₁ c hc hQ t x := by grind [sourceGenerator, generatorPath_apply]
 
 end Coefficients
 
@@ -62,15 +60,15 @@ variable (P : ℝ) [Fact (0 < P)]
   (ha₀ : reflection P (a₀ : CylinderL2 P U) = -(a₀ : CylinderL2 P U))
 
 include hE hf in
-theorem projectedForcing_reflection_neg (t : Icc (0 : ℝ) T) :
+theorem projectedForcing_reflection_neg t :
     reflection P (projectedForcing P S hS Q c hc hQ f t : CylinderL2 P U) =
       -(projectedForcing P S hS Q c hc hQ f t : CylinderL2 P U) := by
   change reflection P (fullOperatorMap P (sourceForcing Q c hc hQ t) (f t : CylinderL2 P E)) =
     -fullOperatorMap P (sourceForcing Q c hc hQ t) (f t : CylinderL2 P E)
-  rw [reflection_fullOperator P _ (sourceForcing_even Q c hc hQ hE t), hf, map_neg]
+  simp only [reflection_fullOperator P _ (sourceForcing_even Q c hc hQ hE t), hf, map_neg]
 
 include hSym hE hE₁ hf ha₀ in
-theorem coordinates_reflection_neg (t : Icc (0 : ℝ) T) :
+theorem coordinates_reflection_neg t :
     reflection P (coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) =
       -(coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U) :=
   solution_full_reflection_neg P S hS hSym T hT (sourceGenerator Q Q₁ c hc hQ)
@@ -79,13 +77,12 @@ theorem coordinates_reflection_neg (t : Icc (0 : ℝ) T) :
     (projectedForcing_reflection_neg P S hS T Q c hc hQ hE f hf) ha₀ t
 
 include hSym hE hE₁ hf ha₀ in
-theorem velocity_reflection_neg (t : Icc (0 : ℝ) T) :
+theorem velocity_reflection_neg t :
     reflection P (velocity P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P E) =
       -(velocity P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P E) := by
   change reflection P (fullOperatorMap P (Q.field t)
       (coordinates P S hS T hT Q Q₁ c hc hQ f a₀ t : CylinderL2 P U)) = _
-  rw [reflection_fullOperator P _ (hE t),
-    coordinates_reflection_neg P S hS hSym T hT Q Q₁ c hc hQ hE hE₁ f a₀ hf ha₀, map_neg]
+  simp only [reflection_fullOperator P _ (hE t), coordinates_reflection_neg P S hS hSym T hT Q Q₁ c hc hQ hE hE₁ f a₀ hf ha₀, map_neg]
   rfl
 
 end Evolution

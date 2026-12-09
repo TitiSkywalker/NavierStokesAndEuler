@@ -13,6 +13,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.Tactics
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+open Function
 
 @[expose] public section
 
@@ -26,7 +27,7 @@ namespace EulerFlowL2Transport
 open Set MeasureTheory EulerLiftedGradientSpace EulerMetricTransport
 
 def inverseHomeomorph (X Y : Vector3 → Vector3)
-    (hYX : Function.LeftInverse Y X) (hXY : Function.RightInverse Y X)
+    (hYX : LeftInverse Y X) (hXY : RightInverse Y X)
     (hX : Continuous X) (hY : Continuous Y) : Vector3 ≃ₜ Vector3 where
   toFun := X
   invFun := Y
@@ -35,31 +36,29 @@ def inverseHomeomorph (X Y : Vector3 → Vector3)
   continuous_toFun := hX
   continuous_invFun := hY
 
-theorem inverse_measurePreserving (X Y : Vector3 → Vector3)
+theorem inverse_measurePreserving X Y
     (F : Vector3 → Vector3 →L[ℝ] Vector3)
     (hX : ∀ x, HasFDerivAt X (F x) x)
-    (hYX : Function.LeftInverse Y X) (hXY : Function.RightInverse Y X)
+    (hYX : LeftInverse Y X) (hXY : RightInverse Y X)
     (hY : Continuous Y) (hdet : ∀ x, (F x).det=1) :
     MeasurePreserving Y volume volume := by
   let e := inverseHomeomorph X Y hYX hXY
-    (continuous_iff_continuousAt.mpr (fun x => (hX x).continuousAt)) hY
-  have hm : MeasurePreserving e.toMeasurableEquiv volume volume :=
-    EulerDeformationVolume.measurePreserving_of_det_one volume X F hX
-      ⟨hYX.injective,hXY.surjective⟩ hdet
-  exact MeasurePreserving.symm e.toMeasurableEquiv hm
+    (continuous_iff_continuousAt.2 (fun x => (hX x).continuousAt)) hY
+  exact MeasurePreserving.symm e.toMeasurableEquiv (EulerDeformationVolume.measurePreserving_of_det_one volume X F hX
+      ⟨hYX.injective,hXY.surjective⟩ hdet : MeasurePreserving e.toMeasurableEquiv volume volume)
 
 variable {K E : Type*} [TopologicalSpace K] [NormedAddCommGroup E]
   (X Y : K → Vector3 → Vector3) (F : K → Vector3 → Vector3 →L[ℝ] Vector3)
   (hX : ∀ t x, HasFDerivAt (X t) (F t x) x)
-  (hYX : ∀ t, Function.LeftInverse (Y t) (X t))
-  (hXY : ∀ t, Function.RightInverse (Y t) (X t))
-  (hY : Continuous (Function.uncurry Y)) (hdet : ∀ t x, (F t x).det=1)
+  (hYX : ∀ t, LeftInverse (Y t) (X t))
+  (hXY : ∀ t, RightInverse (Y t) (X t))
+  (hY : Continuous (uncurry Y)) (hdet : ∀ t x, (F t x).det=1)
 
 def inversePath : C(K,C(Vector3,Vector3)) :=
-  (⟨Function.uncurry Y,hY⟩ : C(K × Vector3,Vector3)).curry
+  (⟨uncurry Y,hY⟩ : C(K × Vector3,Vector3)).curry
 
 include hX hYX hXY hY hdet in
-theorem inversePath_measurePreserving (t : K) :
+theorem inversePath_measurePreserving t :
     MeasurePreserving (inversePath Y hY t) volume volume :=
   inverse_measurePreserving (X t) (Y t) (F t) (hX t) (hYX t) (hXY t)
     (Continuous.uncurry_left t hY) (hdet t)

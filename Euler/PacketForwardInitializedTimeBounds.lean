@@ -48,20 +48,19 @@ def forwardInitializedNormalizedDerivativeField (N : ℕ) (k : ℝ) :=
     (forwardInitializedVelocityField M D hTime δ hδ ξ hs α N k⁻¹)
     (forwardInitializedVelocityDerivativeField M D hTime δ hδ ξ hs α N k⁻¹) k
 
-theorem forwardInitializedNormalizedField_time (N : ℕ) (k : ℝ) :
+theorem forwardInitializedNormalizedField_time N k :
     TimeDerivative D.T_pos.le
       (forwardInitializedNormalizedField M D hTime δ hδ ξ hs α N k)
       (forwardInitializedNormalizedDerivativeField M D hTime δ hδ ξ hs α N k) := by
-  have h := coordinateField_time D
-    (forwardInitializedVelocityField M D hTime δ hδ ξ hs α N k⁻¹)
-    (forwardInitializedVelocityDerivativeField M D hTime δ hδ ξ hs α N k⁻¹) k
-    (forwardInitializedVelocityField_time M D hTime δ hδ ξ hs α N k⁻¹)
   intro t
   change HasDerivWithinAt
     (EulerVolterraConvolution.extendPath D.T D.T_pos.le
       (forwardInitializedNormalizedField M D hTime δ hδ ξ hs α N k).path) _ _ _
   rw [forwardInitializedNormalizedField_path_eq M D hTime δ hδ ξ hs α N k]
-  exact h t
+  exact (coordinateField_time D
+      (forwardInitializedVelocityField M D hTime δ hδ ξ hs α N k⁻¹)
+      (forwardInitializedVelocityDerivativeField M D hTime δ hδ ξ hs α N k⁻¹) k
+      (forwardInitializedVelocityField_time M D hTime δ hδ ξ hs α N k⁻¹)) t
 
 variable
   (L : EulerTransversePacketForward.Budget D (Fin 4) 6)
@@ -78,7 +77,7 @@ variable
 
 include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem forwardInitializedNormalizedDerivativeField_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedNormalizedDerivativeField_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ)) :
     (forwardInitializedNormalizedDerivativeField M D hTime δ hδ ξ hs α N k).WordBound
       6 (4*L.R) (6*NB.blockAmplitude*
@@ -89,35 +88,28 @@ theorem forwardInitializedNormalizedDerivativeField_bound (N : ℕ) (hN : 1 ≤ 
   have hG : ∀ i (hi : i ≤ N), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
     fun i _ hi => forwardInitialized_profile_budgets M D hTime δ hδ ξ hs α
       L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth i hi
-  have hzero : forwardInitializedProfiles M D δ hδ ξ hs α 0 = 0 := profiles_zero _ _
+  have hD : forwardInitializedProfiles M D δ hδ ξ hs α 0 = 0 := profiles_zero _ _
   have hk0 : 0 ≤ k := by linarith
-  have hsmall : k⁻¹*tailBase L.R S.H0 BC.termCost N ≤ 1/2 := by
-    simpa only [div_eq_mul_inv,mul_comm] using
-      EulerPacketTailBound.grade_ratio_le_half k (tailBase L.R S.H0 BC.termCost N) hk hbase
-  have hv := (ProfileRegularity.velocity_bound M.T_pos G hG L.radius_one hzero hN
-    BC.termCost BC.one_le_termCost k⁻¹ (inv_nonneg.mpr hk0) hsmall).changeTime hTime
-  have ht := (ProfileRegularity.velocityDerivative_bound M.T_pos G hG L.radius_one hzero hN
-    BC.termCost BC.one_le_termCost k⁻¹ (inv_nonneg.mpr hk0) hsmall).changeTime hTime
+  have hA : k⁻¹*tailBase L.R S.H0 BC.termCost N ≤ 1/2 := by grind [div_eq_mul_inv, mul_comm, EulerPacketTailBound.grade_ratio_le_half]
   have hKR : sobolevCoefficientRadius (Fin 4) NB.coefficientRadius ≤ 4*L.R :=
     NB.radius.trans (by have := L.radius_one; linarith)
-  have hlow1 := fixedVelocityGradeCost_nonneg L.R S.H0 (zero_le_one.trans L.radius_one) 1
-  have hlow2 := fixedVelocityGradeCost_nonneg L.R S.H0 (zero_le_one.trans L.radius_one) 2
-  have ha := (inverseTimeCoefficient D).normalized_approximation_bound
-    (forwardInitializedVelocityField M D hTime δ hδ ξ hs α N k⁻¹)
-    NB.coefficientRadius NB.coefficientAmplitude NB.coefficient_bounds.1 NB.coefficient_bounds.2.1
-    (fun n a => (NB.coefficient_bounds.2.2 n a).2.1) hv
-    (by have := L.radius_one; linarith) hKR hk
-    (tailBase_nonneg L.R S.H0 BC.termCost BC.termCost_nonneg N) hbase hlow1 hlow2
-  have hb := (inverseCoefficient D).normalized_approximation_bound
-    (forwardInitializedVelocityDerivativeField M D hTime δ hδ ξ hs α N k⁻¹)
-    NB.coefficientRadius NB.coefficientAmplitude NB.coefficient_bounds.1 NB.coefficient_bounds.2.1
-    (fun n a => (NB.coefficient_bounds.2.2 n a).1) ht
-    (by have := L.radius_one; linarith) hKR hk
-    (tailBase_nonneg L.R S.H0 BC.termCost BC.termCost_nonneg N) hbase hlow1 hlow2
-  have hh := (ha.add hb).of_raw_eq
-    (forwardInitializedNormalizedDerivativeField M D hTime δ hδ ξ hs α N k)
-    (fun _ _ _ => smul_add _ _ _)
-  convert hh using 1
+  have hB := fixedVelocityGradeCost_nonneg L.R S.H0 (zero_le_one.trans L.radius_one) 1
+  have hC := fixedVelocityGradeCost_nonneg L.R S.H0 (zero_le_one.trans L.radius_one) 2
+  convert ((((inverseTimeCoefficient D).normalized_approximation_bound
+        (forwardInitializedVelocityField M D hTime δ hδ ξ hs α N k⁻¹)
+        NB.coefficientRadius NB.coefficientAmplitude NB.coefficient_bounds.1 NB.coefficient_bounds.2.1
+        (fun n a => (NB.coefficient_bounds.2.2 n a).2.1) ((ProfileRegularity.velocity_bound M.T_pos G hG L.radius_one hD hN
+            BC.termCost BC.one_le_termCost k⁻¹ (inv_nonneg.2 hk0) hA).changeTime hTime)
+        (by have := L.radius_one; linarith) hKR hk
+        (tailBase_nonneg L.R S.H0 BC.termCost BC.termCost_nonneg N) hbase hB hC).add ((inverseCoefficient D).normalized_approximation_bound
+        (forwardInitializedVelocityDerivativeField M D hTime δ hδ ξ hs α N k⁻¹)
+        NB.coefficientRadius NB.coefficientAmplitude NB.coefficient_bounds.1 NB.coefficient_bounds.2.1
+        (fun n a => (NB.coefficient_bounds.2.2 n a).1) ((ProfileRegularity.velocityDerivative_bound M.T_pos G hG L.radius_one hD hN
+            BC.termCost BC.one_le_termCost k⁻¹ (inv_nonneg.2 hk0) hA).changeTime hTime)
+        (by have := L.radius_one; linarith) hKR hk
+        (tailBase_nonneg L.R S.H0 BC.termCost BC.termCost_nonneg N) hbase hB hC)).of_raw_eq
+      (forwardInitializedNormalizedDerivativeField M D hTime δ hδ ξ hs α N k)
+      (fun _ _ _ => smul_add _ _ _)) using 1
   dsimp [EulerTransversePacketJoin.NormalBudget.blockAmplitude]
   ring
 

@@ -30,7 +30,7 @@ variable {P : ℝ} [Fact (0 < P)]
 
 def smul (Y : InitialData P D) (a : ℝ) : InitialData P D where
   value := a • Y.value
-  orbit := by simpa only [Submodule.coe_smul_of_tower,map_smul] using Y.orbit.const_smul a
+  orbit := by simpa [Submodule.coe_smul_of_tower,map_smul] using Y.orbit.const_smul a
   mean_zero := by
     change average P (a • (Y.value : CylinderL2 P U)) = 0
     rw [map_smul,Y.mean_zero,smul_zero]
@@ -56,19 +56,19 @@ theorem forwardInitial_eq_smul : (forwardInitial τ hτ hτT B Z).value =
   change B.coefficients.endpointCoordinate P (Z.value : CylinderL2 P U) ⟨τ,hτ.le,le_rfl⟩ =
     a • B.coefficients.endpointCoordinate P (Y.value : CylinderL2 P U) ⟨τ,hτ.le,le_rfl⟩
   have he : (Z.value : CylinderL2 P U) = a • (Y.value : CylinderL2 P U) := congrArg Subtype.val h
-  rw [he,map_smul,ContinuousMap.smul_apply]
+  simp only [he, map_smul, ContinuousMap.smul_apply]
 
 theorem pastVelocity_eq_smul : pastVelocity τ hτ hτT B Z = a • pastVelocity τ hτ hτT B Y := by
   change B.coefficients.endpointVelocity P (Z.value : CylinderL2 P U) =
     a • B.coefficients.endpointVelocity P (Y.value : CylinderL2 P U)
   have he : (Z.value : CylinderL2 P U) = a • (Y.value : CylinderL2 P U) := congrArg Subtype.val h
-  rw [he,map_smul]
+  simp only [he, map_smul]
 
 theorem pastDerivative_eq_smul : pastDerivative τ hτ hτT B Z = a • pastDerivative τ hτ hτT B Y := by
   change B.coefficients.endpointDerivative P (Z.value : CylinderL2 P U) =
     a • B.coefficients.endpointDerivative P (Y.value : CylinderL2 P U)
   have he : (Z.value : CylinderL2 P U) = a • (Y.value : CylinderL2 P U) := congrArg Subtype.val h
-  rw [he,map_smul]
+  simp only [he, map_smul]
 
 theorem futureVelocity_eq_smul : futureVelocity τ hτ hτT B Z = a • futureVelocity τ hτ hτT B Y := by
   unfold futureVelocity
@@ -81,7 +81,7 @@ theorem futureVelocity_eq_smul : futureVelocity τ hτ hτT B Z = a • futureVe
       apply Subtype.ext
       change (0 : CylinderL2 P Space) = a • 0
       exact (smul_zero a).symm) (forwardInitial_eq_smul τ hτ hτT B Y Z a h)]
-  exact (includePath P D.support D.support_measurable).map_smul a _
+  apply (includePath P D.support D.support_measurable).map_smul a _
 
 theorem futureDerivative_eq_smul : futureDerivative τ hτ hτT B Z = a • futureDerivative τ hτ hτT B Y := by
   unfold futureDerivative
@@ -94,7 +94,7 @@ theorem futureDerivative_eq_smul : futureDerivative τ hτ hτT B Z = a • futu
       apply Subtype.ext
       change (0 : CylinderL2 P Space) = a • 0
       exact (smul_zero a).symm) (forwardInitial_eq_smul τ hτ hτT B Y Z a h)]
-  exact (includePath P D.support D.support_measurable).map_smul a _
+  apply (includePath P D.support D.support_measurable).map_smul a _
 
 theorem velocityPath_eq_smul : velocityPath τ hτ hτT B Z = a • velocityPath τ hτ hτT B Y := by
   apply ContinuousMap.ext
@@ -103,10 +103,10 @@ theorem velocityPath_eq_smul : velocityPath τ hτ hτT B Z = a • velocityPath
   by_cases ht : (t : ℝ) ≤ τ
   · let th : Icc (0 : ℝ) τ := ⟨t,t.property.1,ht⟩
     rw [velocityPath_left τ hτ hτT B Z th,velocityPath_left τ hτ hτT B Y th,
-      pastVelocity_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
-  · let tr : Icc τ D.T := ⟨t,(not_le.mp ht).le,t.property.2⟩
+        pastVelocity_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
+  · let tr : Icc τ D.T := ⟨t,(not_le.1 ht).le,t.property.2⟩
     rw [velocityPath_right τ hτ hτT B Z tr,velocityPath_right τ hτ hτT B Y tr,
-      futureVelocity_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
+        futureVelocity_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
 
 theorem derivativePath_eq_smul : derivativePath τ hτ hτT B Z = a • derivativePath τ hτ hτT B Y := by
   apply ContinuousMap.ext
@@ -115,9 +115,9 @@ theorem derivativePath_eq_smul : derivativePath τ hτ hτT B Z = a • derivati
   by_cases ht : (t : ℝ) ≤ τ
   · let th : Icc (0 : ℝ) τ := ⟨t,t.property.1,ht⟩
     rw [derivativePath_left τ hτ hτT B Z th,derivativePath_left τ hτ hτT B Y th,
-      pastDerivative_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
-  · let tr : Icc τ D.T := ⟨t,(not_le.mp ht).le,t.property.2⟩
+        pastDerivative_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
+  · let tr : Icc τ D.T := ⟨t,(not_le.1 ht).le,t.property.2⟩
     rw [derivativePath_right τ hτ hτT B Z tr,derivativePath_right τ hτ hτT B Y tr,
-      futureDerivative_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
+        futureDerivative_eq_smul τ hτ hτT B Y Z a h,ContinuousMap.smul_apply]
 
 end EulerTransversePacketPrimary

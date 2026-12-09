@@ -50,7 +50,7 @@ theorem forwardInitial_reflection_neg :
 
 include hSym
 
-theorem futureVelocity_reflection_neg (t : Icc (0 : ℝ) (D.T-τ)) :
+theorem futureVelocity_reflection_neg t :
     reflection P (futureVelocity τ hτ hτT B G t) = -futureVelocity τ hτ hτT B G t :=
   (G.tail τ hτ.le hτT).velocityPath_reflection_neg (forwardInitial τ hτ hτT B G) hSym
     (fun s x => hF (tailInclusion D.T τ hτ.le s) x)
@@ -58,7 +58,7 @@ theorem futureVelocity_reflection_neg (t : Icc (0 : ℝ) (D.T-τ)) :
     (fun s x θ => hraw (tailInclusion D.T τ hτ.le s) x θ)
     (forwardInitial_reflection_neg τ hτ hτT B G hF hM hH hraw) t
 
-theorem velocityPath_reflection_neg (t : Icc (0 : ℝ) D.T) :
+theorem velocityPath_reflection_neg t :
     reflection P (velocityPath τ hτ hτT B G t) = -velocityPath τ hτ hτT B G t := by
   apply join_mem D.T τ hτ.le hτT.le _ _ (velocity_match τ hτ hτT B G)
     {u | reflection P u = -u} _ _ t
@@ -68,12 +68,12 @@ theorem velocityPath_reflection_neg (t : Icc (0 : ℝ) D.T) :
       (fun s x θ => hraw (initialInclusion D.T τ hτT.le s) x θ)
   · exact futureVelocity_reflection_neg τ hτ hτT B G hSym hF hM hH hraw
 
-theorem vector_odd (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem vector_odd (t : Icc (0 : ℝ) D.T) x θ :
     vector τ hτ hτT B G (t,(-x,-θ)) = -vector τ hτ hτT B G (t,(x,θ)) :=
   (vectorField τ hτ hτT B G).raw_odd_of_reflection_neg t
     (velocityPath_reflection_neg τ hτ hτT B G hSym hF hM hH hraw t) x θ
 
-theorem scalar_even (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem scalar_even (t : Icc (0 : ℝ) D.T) x θ :
     scalar τ hτ hτT B G (t,(-x,-θ)) = scalar τ hτ hτT B G (t,(x,θ)) := by
   by_cases ht : (t : ℝ) ≤ τ
   · let th : Icc (0 : ℝ) τ := ⟨t,t.property.1,ht⟩
@@ -82,9 +82,9 @@ theorem scalar_even (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
       (fun s x => hF (initialInclusion D.T τ hτT.le s) x)
       (fun s x => hM (initialInclusion D.T τ hτT.le s) x) hH
       (fun s x θ => hraw (initialInclusion D.T τ hτT.le s) x θ) th x θ
-  · let tr : Icc τ D.T := ⟨t,(not_le.mp ht).le,t.property.2⟩
+  · let tr : Icc τ D.T := ⟨t,(not_le.1 ht).le,t.property.2⟩
     let tf : Icc (0 : ℝ) (D.T-τ) :=
-      ⟨(t : ℝ)-τ,sub_nonneg.mpr tr.property.1,sub_le_sub_right t.property.2 τ⟩
+      ⟨(t : ℝ)-τ,sub_nonneg.2 tr.property.1,sub_le_sub_right t.property.2 τ⟩
     rw [scalar_right τ hτ hτT B G tr (-x) (-θ),scalar_right τ hτ hτT B G tr x θ]
     exact (G.tail τ hτ.le hτT).scalar_even (forwardInitial τ hτ hτT B G) hSym
       (fun s x => hF (tailInclusion D.T τ hτ.le s) x)
@@ -92,11 +92,11 @@ theorem scalar_even (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
       (fun s x θ => hraw (tailInclusion D.T τ hτ.le s) x θ)
       (forwardInitial_reflection_neg τ hτ hτT B G hF hM hH hraw) tf x θ
 
-theorem curlCorrector_odd (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem curlCorrector_odd (t : Icc (0 : ℝ) D.T) x θ :
     D.curlCorrector P (vector τ hτ hτT B G) (t,(-x,-θ)) =
       -D.curlCorrector P (vector τ hτ hτT B G) (t,(x,θ)) := by
   apply D.curlCorrector_odd P (vector τ hτ hτT B G) t
-  · simpa only [Data.clamp_coe] using D.inverse_even hF t
+  · simpa [Data.clamp_coe] using D.inverse_even hF t
   · exact (vectorField τ hτ hτT B G).raw_smooth t
   · exact vector_periodic τ hτ hτT B G t
   · exact vector_mean_zero τ hτ hτT B G t

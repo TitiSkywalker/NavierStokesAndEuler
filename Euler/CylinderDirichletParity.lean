@@ -34,13 +34,13 @@ variable (P : ℝ) [Fact (0 < P)] {V : Type*}
 
 theorem reflection_adjoint : (reflection (V := V) P).toContinuousLinearMap.adjoint =
     (reflection P).toContinuousLinearMap := by
-  apply ContinuousLinearMap.ext
+  apply ext
   intro u
   apply ext_inner_right ℝ
   intro v
   rw [adjoint_inner_left]
   change ⟪u,reflection P v⟫_ℝ = ⟪reflection P u,v⟫_ℝ
-  simpa only [reflection_involutive] using
+  simpa [reflection_involutive] using
     (reflection (V := V) P).inner_map_map (reflection P u) v
 
 end EulerCylinderFieldReflection
@@ -61,7 +61,7 @@ variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {U E : Type*}
 
 include hQ hQ₁ hH
 
-theorem continuousVelocity_reflection (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t : Icc (0 : ℝ) T) :
+theorem continuousVelocity_reflection f t :
     D.velocityPath P (pathLp T D.time_pos.le (pathReflection P f)) t =
       reflection P (D.velocityPath P (pathLp T D.time_pos.le f) t) := by
   apply D.continuousVelocity_intertwines P D
@@ -70,27 +70,26 @@ theorem continuousVelocity_reflection (f : C(Icc (0 : ℝ) T,CylinderL2 P E)) (t
     (fun s u => (reflection_fullOperator P (D.Q₁ s) (hQ₁ s) u).symm)
     _ _ (fun s u => (reflection_fullOperator P (D.H s) (hH s) u).symm) f t
   · intro s u
-    rw [reflection_adjoint,reflection_adjoint]
+    simp only [reflection_adjoint]
     exact (reflection_fullOperator P (D.Q s) (hQ s) u).symm
   · intro s u
     rw [reflection_adjoint,reflection_adjoint]
     exact (reflection_fullOperator P (D.Q₁ s) (hQ₁ s) u).symm
 
-theorem velocityPath_odd (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ∀ t, reflection P (f t) = -f t) (t : Icc (0 : ℝ) T) :
+theorem velocityPath_odd f
+    (hf : ∀ t, reflection P (f t) = -f t) t :
     reflection P (D.velocityPath P (pathLp T D.time_pos.le f) t) =
       -(D.velocityPath P (pathLp T D.time_pos.le f) t) := by
-  have he : pathReflection P f = -f := ContinuousMap.ext hf
-  rw [← D.continuousVelocity_reflection P hQ hQ₁ hH f t,he]
+  rw [← D.continuousVelocity_reflection P hQ hQ₁ hH f t,(ContinuousMap.ext hf : pathReflection P f = -f)]
   have hn : pathLp T D.time_pos.le (-f) = -(pathLp T D.time_pos.le f) :=
     map_neg (pathLpOperator T D.time_pos.le) f
-  rw [hn,map_neg,ContinuousMap.neg_apply]
+  simp only [hn, map_neg, ContinuousMap.neg_apply]
 
-theorem physicalVelocity_odd (f : C(Icc (0 : ℝ) T,CylinderL2 P E))
-    (hf : ∀ t, reflection P (f t) = -f t) (t : Icc (0 : ℝ) T) :
+theorem physicalVelocity_odd f
+    (hf : ∀ t, reflection P (f t) = -f t) t :
     reflection P (D.physicalVelocity P f t) = -(D.physicalVelocity P f t) := by
   change reflection P (fullOperatorMap P (D.Q t) (D.velocityPath P (pathLp T D.time_pos.le f) t)) = _
-  rw [reflection_fullOperator P (D.Q t) (hQ t),D.velocityPath_odd P hQ hQ₁ hH f hf t,map_neg]
+  simp only [reflection_fullOperator P (D.Q t) (hQ t), D.velocityPath_odd P hQ hQ₁ hH f hf t, map_neg]
   rfl
 
 end EulerCylinderDirichlet.Coefficients

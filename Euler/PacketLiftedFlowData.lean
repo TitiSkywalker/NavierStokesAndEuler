@@ -37,11 +37,9 @@ def physicalInputRadius (R Rt ρ : ℝ) : ℝ :=
 def physicalInputSize (P k C0 Cn Ev : ℝ) [Fact (0 < P)] : ℝ :=
   liftedInputConstant P*((C0+Cn)/k+2*Ev)
 
-theorem envelope_radius_mono {C R S : ℝ} (hC : 0 ≤ C) (hR : 0 ≤ R)
-    (hRS : R ≤ S) (n : ℕ) :
-    C*R^n*(n.factorial : ℝ)^2 ≤ C*S^n*(n.factorial : ℝ)^2 :=
-  mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hR hRS n) hC) (sq_nonneg _)
+theorem envelope_radius_mono {C R S} (hC : 0 ≤ C) (hR : 0 ≤ R)
+    (hRS : R ≤ S) n :
+    C*R^n*(n.factorial : ℝ)^2 ≤ C*S^n*(n.factorial : ℝ)^2 := by grind [mul_le_mul_of_nonneg_right, mul_le_mul_of_nonneg_left, pow_le_pow_left₀, sq_nonneg]
 
 variable (P : ℝ) [Fact (0 < P)] {T : ℝ} {hT : 0 < T} {A : EulerAllOrderCorrectionData.Data P T}
   (B : Budget P hT A) {raw raw_t : VectorField}
@@ -69,7 +67,7 @@ def Budget.physicalFlowData (G : Field P T raw) (H : Field P T raw_t)
     positivity
   have hamp1 : 0 ≤ 2*liftedInputConstant P*(Ch+Et) := by positivity
   have hκ1 : |A.κ| ≤ 1 := by
-    rw [hκ,abs_of_pos (inv_pos.mpr (by linarith : 0 < k))]
+    rw [hκ,abs_of_pos (inv_pos.2 (by linarith : 0 < k))]
     exact inv_le_one_of_one_le₀ hk
   refine {
     time_nonneg := hT.le

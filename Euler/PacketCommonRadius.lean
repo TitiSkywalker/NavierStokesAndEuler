@@ -36,13 +36,13 @@ def enlargeRadius (R' : ℝ) (h : R ≤ R') : Budget D q R' where
   forcing_one := M.forcing_one
   forcing_time := M.forcing_time
 
-@[simp] theorem enlargeRadius_velocityCost (R' : ℝ) (h : R ≤ R') :
+@[simp] theorem enlargeRadius_velocityCost R' h :
     (M.enlargeRadius R' h).velocityCost = M.velocityCost := rfl
 
-@[simp] theorem enlargeRadius_derivativeCost (R' : ℝ) (h : R ≤ R') :
+@[simp] theorem enlargeRadius_derivativeCost R' h :
     (M.enlargeRadius R' h).derivativeCost = M.derivativeCost := rfl
 
-@[simp] theorem enlargeRadius_pressureGradientCost (R' : ℝ) (h : R ≤ R') :
+@[simp] theorem enlargeRadius_pressureGradientCost R' h :
     (M.enlargeRadius R' h).pressureGradientCost = M.pressureGradientCost := rfl
 
 end EulerMeanPacketProvider.Budget
@@ -68,13 +68,13 @@ def Budget.enlargeRadius (L : Budget D τ hτ hτT B ι q) (R' : ℝ) (h : L.R �
     forward_radius := L.forward_radius.trans h }
 
 @[simp] theorem Budget.enlargeRadius_R (L : Budget D τ hτ hτT B ι q)
-    (R' : ℝ) (h : L.R ≤ R') : (L.enlargeRadius R' h).R = R' := rfl
+    R' h : (L.enlargeRadius R' h).R = R' := rfl
 
 @[simp] theorem Budget.enlargeRadius_fullProfile (L : Budget D τ hτ hτT B ι q)
-    (R' : ℝ) (h : L.R ≤ R') : (L.enlargeRadius R' h).fullProfile = L.fullProfile := rfl
+    R' h : (L.enlargeRadius R' h).fullProfile = L.fullProfile := rfl
 
 @[simp] theorem Budget.enlargeRadius_commonCost (L : Budget D τ hτ hτT B ι q)
-    (R' : ℝ) (h : L.R ≤ R') : (L.enlargeRadius R' h).commonCost = L.commonCost := rfl
+    R' h : (L.enlargeRadius R' h).commonCost = L.commonCost := rfl
 
 /-- The normal inverse radius and the actual inverse-frame/strain jets stay
 fixed; only the target radius of their multiplier bound is enlarged. -/
@@ -84,15 +84,15 @@ def NormalBudget.enlargeRadius {R : ℝ} (N : NormalBudget D q R) (R' : ℝ) (h 
 variable {P : ℝ}
   (L : Budget D τ hτ hτT B (Fin 4) q) (N : NormalBudget D q L.R)
 
-@[simp] theorem Budget.enlargeRadius_pressureAmplitude (R' : ℝ) (h : L.R ≤ R') :
+@[simp] theorem Budget.enlargeRadius_pressureAmplitude R' h :
     (L.enlargeRadius R' h).pressureAmplitude (P := P) (N.enlargeRadius R' h) =
       L.pressureAmplitude (P := P) N := rfl
 
-@[simp] theorem Budget.enlargeRadius_correctorAmplitude (R' : ℝ) (h : L.R ≤ R') :
+@[simp] theorem Budget.enlargeRadius_correctorAmplitude R' h :
     (L.enlargeRadius R' h).correctorAmplitude (P := P) (N.enlargeRadius R' h) =
       L.correctorAmplitude (P := P) N := rfl
 
-@[simp] theorem Budget.enlargeRadius_correctorTimeAmplitude (R' : ℝ) (h : L.R ≤ R') :
+@[simp] theorem Budget.enlargeRadius_correctorTimeAmplitude R' h :
     (L.enlargeRadius R' h).correctorTimeAmplitude (P := P) (N.enlargeRadius R' h) =
       L.correctorTimeAmplitude (P := P) N := rfl
 
@@ -163,22 +163,22 @@ theorem commonRadius_bounds :
   have hmp := M.costs_nonneg.2.2.2
   have hlv := L.commonCost_nonneg
   have hlc := L.correctorAmplitude_nonneg (P := P) N
-  have hlct := L.correctorTimeAmplitude_nonneg (P := P) N
+  have hA := L.correctorTimeAmplitude_nonneg (P := P) N
   have hlp := L.pressureAmplitude_nonneg (P := P) N
-  dsimp only [commonRadius]
+  dsimp [commonRadius]
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> linarith
 
 /-- Every target radius at least this fixed threshold allows the actual
 enlarged budgets, with their original source constants and time profile. -/
-theorem commonRadius_guards (R' : ℝ) (h : commonRadius M L N CB ≤ R') :
+theorem commonRadius_guards R' (h : commonRadius M L N CB ≤ R') :
     ∃ (hM : Rm ≤ R') (hL : L.R ≤ R'),
       EulerMeanPacketProvider.Budget.GradeGuards (M.enlargeRadius R' hM) ∧
       EulerTransversePacketJoin.Budget.GradeGuards (P := P)
         (L.enlargeRadius R' hL) (N.enlargeRadius R' hL) ∧
       CB.termCost ≤ R' ∧ sobolevCoefficientRadius (Fin 4) CB.Rc ≤ R' := by
-  obtain ⟨hm,hl,hc,hrc,hmv,hmt,hmp,hlv,hlc,hlct,hlp⟩ := commonRadius_bounds M L N CB
+  obtain ⟨hm,hl,hc,hrc,hmv,hmt,hmp,hlv,hlc,hA,hlp⟩ := commonRadius_bounds M L N CB
   refine ⟨hm.trans h,hl.trans h,?_,?_,hc.trans h,hrc.trans h⟩
   · exact ⟨hmv.trans h,hmt.trans h,hmp.trans h⟩
-  · exact ⟨hlv.trans h,hlc.trans h,hlct.trans h,hlp.trans h⟩
+  · exact ⟨hlv.trans h,hlc.trans h,hA.trans h,hlp.trans h⟩
 
 end EulerPacketCommonRadius

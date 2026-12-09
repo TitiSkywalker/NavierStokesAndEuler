@@ -23,6 +23,7 @@ public import Init.SimpLemmas
 public import Init.Tactics
 public import Lean.Meta.Tactic.NormCast
 public import Euler.PacketForwardPrimaryShear
+open EulerPacketForwardShear
 
 @[expose] public section
 
@@ -54,23 +55,22 @@ def forwardInitializedPressureHessianCost {D : Data U} {q : ℕ} {R₀ : ℝ}
 variable (M : EulerMeanPacketProvider.Data) (D : Data U) (hTime : M.T = D.T)
   (δ : ℝ) (hδ : 0 < δ) (ξ : U) (hs : tsupport innerCutoff ⊆ D.support) (α : ℝ)
 
-theorem forwardInitializedAngularPressure_smooth (t : ℝ) :
+theorem forwardInitializedAngularPressure_smooth t :
     ContDiff ℝ ∞ (fun z => forwardInitializedAngularPressure D δ hδ ξ hs α (t,z)) := by
   have hq := pressure_smooth D (initialData D δ hδ (α • ξ) hs) t
-  simp only [forwardInitializedAngularPressure,pressureJet_angle]
+  simp [forwardInitializedAngularPressure,pressureJet_angle]
   change ContDiff ℝ ∞ (angularDerivative (fun y =>
     scalar D (initialData D δ hδ (α • ξ) hs) (t,y)))
   exact angularDerivative_contDiff hq
 
-theorem forwardInitializedAngularPressure_second (t : Icc (0 : ℝ) D.T) (z : LiftTangent) :
+theorem forwardInitializedAngularPressure_second (t : Icc (0 : ℝ) D.T) z :
     angularDerivative (fun w => forwardInitializedAngularPressure D δ hδ ξ hs α (t,w)) z =
-      EulerPacketForwardShear.pressureCoefficient D ξ α t z.1 * deriv (profile δ) z.2 := by
-  have hq := pressure_smooth D (initialData D δ hδ (α • ξ) hs) t
-  simp only [forwardInitializedAngularPressure,pressureJet_angle]
+      pressureCoefficient D ξ α t z.1 * deriv (profile δ) z.2 := by
+  simp [forwardInitializedAngularPressure,pressureJet_angle]
   change angularDerivative (angularDerivative (fun w =>
     scalar D (initialData D δ hδ (α • ξ) hs) (t,w))) z = _
-  rw [angularSecond_eq_deriv hq]
-  exact EulerPacketForwardShear.scalar_second_deriv D δ hδ ξ hs α t z.1 z.2
+  rw [angularSecond_eq_deriv (pressure_smooth D (initialData D δ hδ (α • ξ) hs) t)]
+  exact scalar_second_deriv D δ hδ ξ hs α t z.1 z.2
 
 variable
   (L : EulerTransversePacketForward.Budget D (Fin 4) 6)
@@ -87,16 +87,16 @@ variable
 
 include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth
 
-theorem forwardInitializedPressure_hessian_bound (N : ℕ) (hN : 1 ≤ N) (k : ℝ) (hk : 4 ≤ k)
+theorem forwardInitializedPressure_hessian_bound N (hN : 1 ≤ N) k (hk : 4 ≤ k)
     (hbase : tailBase L.R S.H0 BC.termCost N ≤ k^(1/100 : ℝ))
     (X Y : Icc (0 : ℝ) D.T → Space → Space)
     (hX : ∀ t x, HasFDerivAt (X t) (D.F.field t x) x)
     (hXY : ∀ t x, X t (Y t x)=x) (hY : Continuous (Function.uncurry Y))
     (hdet : ∀ t x, (EulerPacketPiola.operatorMatrix (D.F.field t x)).det=1)
-    (t : Icc (0 : ℝ) D.T) (x : Space) :
+    (t : Icc (0 : ℝ) D.T) x :
     ‖fderiv ℝ (gradient (fun y => forwardInitializedPressure M D δ hδ ξ hs α N k⁻¹
         (t,(Y t y,k*⟪D.m₀,Y t y⟫_ℝ)))) x -
-      (EulerPacketForwardShear.pressureCoefficient D ξ α t (Y t x) *
+      (pressureCoefficient D ξ α t (Y t x) *
         deriv (profile δ) (k*⟪D.m₀,Y t x⟫_ℝ)) •
       rankOne ℝ (D.normal.field t (Y t x)) (D.normal.field t (Y t x))‖ ≤
         forwardInitializedPressureHessianCost NB L.R S.H0 L.Rc L.C₀/k := by
@@ -109,50 +109,41 @@ theorem forwardInitializedPressure_hessian_bound (N : ℕ) (hN : 1 ≤ N) (k : �
   let a : LiftTangent → ℝ := fun z => forwardInitializedAngularPressure D δ hδ ξ hs α (t,z)
   let J : Space → Space →L[ℝ] Space := fun y => D.FInv.field t (Y t y)
   have hYd := continuousInverse_differentiable D X Y hX hXY hY
-  have hYder := continuousInverse_hasFDerivAt D X Y hX hXY hY
+  have hA := continuousInverse_hasFDerivAt D X Y hX hXY hY
   have hJ : DifferentiableAt ℝ J x :=
     ((D.FInv.smooth t).differentiable (by simp) (Y t x)).comp x (hYd t x)
   have ha : ContDiff ℝ ∞ a := forwardInitializedAngularPressure_smooth D δ hδ ξ hs α t
-  have hf := fastForce_hasFDerivAt a k hk0.ne' D.m₀ (Y t) J x (hYder t x) hJ
+  have hf := fastForce_hasFDerivAt a k hk0.ne' D.m₀ (Y t) J x (hA t x) hJ
     (ha.differentiable (by simp) _)
-  have hsecond : angularDerivative a (graphMap k D.m₀ (Y t x)) =
-      EulerPacketForwardShear.pressureCoefficient D ξ α t (Y t x)*
+  have hB : angularDerivative a (graphMap k D.m₀ (Y t x)) =
+      pressureCoefficient D ξ α t (Y t x)*
         deriv (profile δ) (k*⟪D.m₀,Y t x⟫_ℝ) :=
     forwardInitializedAngularPressure_second D δ hδ ξ hs α t _
   have hn : transportedNormal D.m₀ J x = D.normal.field t (Y t x) := rfl
-  rw [hsecond,hn] at hf
-  have hRF := forwardInitializedCovectorRemainder_bound M D hTime δ hδ ξ hs α
-    L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase
-  have hAF := forwardInitializedAngularPressure_bound M D hTime δ hδ ξ hs α
-    L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth
-  have hfast := fastHessianRemainder_bound NB
-    (forwardInitializedAngularPressure D δ hδ ξ hs α) AF (4*L.R)
-    (fixedVelocityGradeCost L.R S.H0 1) (by positivity)
-    (fixedVelocityGradeCost_nonneg L.R S.H0 hr0 1) hAF k hk0 t (Y t) x (hYder t x)
-    (ha.differentiable (by simp) _)
-  have htail := physicalCovector_error_bound D RF (4*L.R)
-    (fixedVelocityGradeCost L.R S.H0 2+2) (by positivity)
-    (by have h := fixedVelocityGradeCost_nonneg L.R S.H0 hr0 2; linarith)
-    k (by linarith) hRF L.Rc L.C₀ L.Rc_nonneg L.C₀_nonneg hdet L.frame_bound
-    X Y hX hYd hXY t x
-  have htaild : DifferentiableAt ℝ (physicalCovector D RF k Y t) x := by
-    have hI := (adjoint.differentiableAt.comp x hJ)
-    have hR := (RF.raw_graph_contDiff t k D.m₀).differentiable (by simp) (Y t x)
-    have hRg := hR.comp x (hYd t x)
-    exact hI.clm_apply hRg
-  have he : gradient (fun y => forwardInitializedPressure M D δ hδ ξ hs α N k⁻¹
-      (t,(Y t y,k*⟪D.m₀,Y t y⟫_ℝ))) =
-      fastForce a k D.m₀ (Y t) J + physicalCovector D RF k Y t := by
-    funext y
-    exact forwardInitializedPressure_gradient_decomposition M D hTime δ hδ ξ hs α
-      N k hk0.ne' t (Y t) y (hYder t y)
+  simp only [hB, hn] at hf
   calc
     _ = ‖fastHessianRemainder a k D.m₀ (Y t) J x +
         fderiv ℝ (physicalCovector D RF k Y t) x‖ := by
-      rw [he,fderiv_add hf.differentiableAt htaild,hf.fderiv]
+      rw [(show gradient (fun y => forwardInitializedPressure M D δ hδ ξ hs α N k⁻¹
+      (t,(Y t y,k*⟪D.m₀,Y t y⟫_ℝ))) =
+      fastForce a k D.m₀ (Y t) J + physicalCovector D RF k Y t by
+          funext y
+          exact forwardInitializedPressure_gradient_decomposition M D hTime δ hδ ξ hs α
+            N k hk0.ne' t (Y t) y (hA t y)),fderiv_add hf.differentiableAt (show DifferentiableAt ℝ (physicalCovector D RF k Y t) x by
+                exact ((adjoint.differentiableAt.comp x hJ)).clm_apply (((RF.raw_graph_contDiff t k D.m₀).differentiable (by simp) (Y t x)).comp x (hYd t x))),hf.fderiv]
       congr 1
       abel
-    _ ≤ _ := (norm_add_le _ _).trans ((add_le_add hfast htail).trans_eq (by
+    _ ≤ _ := (norm_add_le _ _).trans ((add_le_add (fastHessianRemainder_bound NB
+        (forwardInitializedAngularPressure D δ hδ ξ hs α) AF (4*L.R)
+        (fixedVelocityGradeCost L.R S.H0 1) (by positivity)
+        (fixedVelocityGradeCost_nonneg L.R S.H0 hr0 1) (forwardInitializedAngularPressure_bound M D hTime δ hδ ξ hs α
+            L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth) k hk0 t (Y t) x (hA t x)
+        (ha.differentiable (by simp) _)) (physicalCovector_error_bound D RF (4*L.R)
+        (fixedVelocityGradeCost L.R S.H0 2+2) (by positivity)
+        (by have h := fixedVelocityGradeCost_nonneg L.R S.H0 hr0 2; linarith)
+        k (by linarith) (forwardInitializedCovectorRemainder_bound M D hTime δ hδ ξ hs α
+            L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth N hN k hk hbase) L.Rc L.C₀ L.Rc_nonneg L.C₀_nonneg hdet L.frame_bound
+        X Y hX hYd hXY t x)).trans_eq (by
       unfold forwardInitializedPressureHessianCost
       ring))
 

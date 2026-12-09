@@ -14,6 +14,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
+open EulerPacketInitializedOutputCost
 
 @[expose] public section
 
@@ -32,15 +33,13 @@ def profileEnvelope (X : ℝ) : ℝ :=
 def profilePolynomial : Polynomial ℝ :=
   1+sourcePolynomial+Polynomial.C (8*Real.exp 6)*Polynomial.X*(1+sourcePolynomial)
 
-theorem profilePolynomial_eval (X : ℝ) : profilePolynomial.eval X=profileEnvelope X := by
-  simp only [profilePolynomial,profileEnvelope,Polynomial.eval_add,Polynomial.eval_mul,
-    Polynomial.eval_C,Polynomial.eval_X,Polynomial.eval_one,sourcePolynomial_eval]
+theorem profilePolynomial_eval X : profilePolynomial.eval X=profileEnvelope X := by simp [profilePolynomial, profileEnvelope, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one, sourcePolynomial_eval]
 
-theorem sourceEnvelope_one (X : ℝ) (hX : 1 ≤ X) : 1 ≤ sourceEnvelope X := by
+theorem sourceEnvelope_one X (hX : 1 ≤ X) : 1 ≤ sourceEnvelope X := by
   have hi := (inputEnvelope_bounds X X hX le_rfl).1
   exact hi.trans (EulerPacketSourceRadius.le_sourceRadiusEnvelope _ (zero_le_one.trans hi))
 
-theorem profileEnvelope_bounds (X : ℝ) (hX : 1 ≤ X) :
+theorem profileEnvelope_bounds X (hX : 1 ≤ X) :
     1 ≤ profileEnvelope X ∧ sourceEnvelope X ≤ profileEnvelope X ∧
     8*Real.exp 6*X*(1+sourceEnvelope X) ≤ profileEnvelope X := by
   have hX0 := zero_le_one.trans hX
@@ -50,7 +49,7 @@ theorem profileEnvelope_bounds (X : ℝ) (hX : 1 ≤ X) :
   unfold profileEnvelope
   exact ⟨by linarith,by linarith,by linarith⟩
 
-theorem profile_amplitude_le (X δ h C : ℝ) (hX : 1 ≤ X)
+theorem profile_amplitude_le X δ h C (hX : 1 ≤ X)
     (_hδ : 0 ≤ δ) (hδ1 : δ ≤ 1) (hh : 0 ≤ h) (hhX : h ≤ X)
     (hC : 0 ≤ C) (hCS : C ≤ sourceEnvelope X) :
     8*Real.exp 6*δ*h*(1+C) ≤ profileEnvelope X := by
@@ -62,26 +61,23 @@ theorem profile_amplitude_le (X δ h C : ℝ) (hX : 1 ≤ X)
     _ ≤ _ := (profileEnvelope_bounds X hX).2.2
 
 def frequencyPolynomial : Polynomial ℝ :=
-  Polynomial.C EulerPacketInitializedOutputCost.uniformConstant*
-    profilePolynomial^EulerPacketInitializedOutputCost.uniformPower
+  Polynomial.C uniformConstant*
+    profilePolynomial^uniformPower
 
 def frequencyConstant : ℝ := coefficientCost frequencyPolynomial
 def frequencyPower : ℕ := frequencyPolynomial.natDegree
 
 theorem frequencyConstant_pos : 0 < frequencyConstant := coefficientCost_pos _
 
-theorem frequencyPolynomial_eval (X : ℝ) :
-    frequencyPolynomial.eval X=EulerPacketInitializedOutputCost.uniformConstant*
-      (profileEnvelope X)^EulerPacketInitializedOutputCost.uniformPower := by
-  unfold frequencyPolynomial
-  simp only [Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_pow,
-    profilePolynomial_eval]
-
-theorem frequency_bound (X : ℝ) (hX : 1 ≤ X) :
-    EulerPacketInitializedOutputCost.uniformConstant*
-      (profileEnvelope X)^EulerPacketInitializedOutputCost.uniformPower ≤
+theorem frequency_bound X (hX : 1 ≤ X) :
+    uniformConstant*
+      (profileEnvelope X)^uniformPower ≤
       frequencyConstant*X^frequencyPower := by
-  rw [← frequencyPolynomial_eval]
+  rw [← (fun X ↦ show frequencyPolynomial.eval X=uniformConstant*
+        (profileEnvelope X)^uniformPower by
+      unfold frequencyPolynomial
+      simp [Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_pow,
+        profilePolynomial_eval])]
   exact (le_abs_self _).trans (eval_bound frequencyPolynomial X hX)
 
 end EulerPacketUniformSource
@@ -181,7 +177,7 @@ theorem source_uniform_primitives :
   refine ⟨hR.mono (profileEnvelope_bounds X hX).2.1,?_⟩
   intro t
   apply (J.budget_profile_amplitude hball L hg t).trans
-  simpa only [add_zero,mul_one] using
+  simpa [add_zero,mul_one] using
     profile_amplitude_le X J.δ J.hchild 0 hX J.delta_nonneg hδ1 J.child_nonneg hhX
       le_rfl (zero_le_one.trans (sourceEnvelope_one X hX))
 

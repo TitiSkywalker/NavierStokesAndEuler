@@ -56,20 +56,11 @@ theorem positiveCoefficientSum_bound (ρ Rc : ℝ) (hρ : 0 < ρ) (hRc : 0 ≤ R
     _ ≤ ∑ l ∈ range N, (ρ*Rc)^(l+1) := by
       apply sum_le_sum
       intro l hl
-      have h := mul_le_mul_of_nonneg_left (hA (l+1) (by omega) (by have := mem_range.mp hl; omega)) (weight_pos hρ (l+1)).le
-      have he : weight ρ (l+1) * (Rc^(l+1)*((l+1).factorial : ℝ)^2) = (ρ*Rc)^(l+1) := by
-        unfold weight
-        rw [mul_pow]
-        field_simp [factorial_cast_ne_zero]
-      exact h.trans_eq he
+      exact (mul_le_mul_of_nonneg_left (hA (l+1) (by omega) (by have := mem_range.1 hl; omega)) (weight_pos hρ (l+1)).le).trans_eq (show weight ρ (l+1) * (Rc^(l+1)*((l+1).factorial : ℝ)^2) = (ρ*Rc)^(l+1) by
+          unfold weight
+          rw [mul_pow]
+          field_simp [factorial_cast_ne_zero])
     _ ≤ _ := geometric_tail_le_two_mul (ρ*Rc) (mul_nonneg hρ.le hRc) hsmall N
-
-/-- The delayed pressure sum is exactly the shifted sum strictly below the cutoff. -/
-theorem delayed_weighted_sum (ρ : ℝ) (N : ℕ) (P : ℕ → ℝ) :
-    (∑ j ∈ range (N+1), (j : ℝ)*weight ρ j*delayed P j) =
-      ∑ j ∈ range N, ((j+1 : ℕ) : ℝ)*weight ρ (j+1)*P j := by
-  rw [sum_range_succ']
-  simp only [delayed, Nat.cast_zero, zero_mul, add_zero]
 
 /-- The external commutator is controlled by the shifted lower-order pressure sum, without pressure order N. -/
 theorem commutator_weighted_shifted (ρ Rc : ℝ) (hρ : 0 < ρ) (hRc : 0 ≤ Rc)
@@ -78,28 +69,25 @@ theorem commutator_weighted_shifted (ρ Rc : ℝ) (hρ : 0 < ρ) (hRc : 0 ≤ Rc
     (hA : ∀ l, 1 ≤ l → l ≤ N → A l ≤ Rc^l * (l.factorial : ℝ)^2) :
     (∑ n ∈ range (N+1), weight ρ n * commutatorConvolution A P n) ≤
       2*Rc * ∑ j ∈ range N, ((j+1 : ℕ) : ℝ)*weight ρ (j+1)*P j := by
-  have ha : ∀ l, 0 ≤ positivePart A l := fun l => by unfold positivePart; split <;> first | exact le_rfl | exact hA0 l
-  have hp : ∀ l, 0 ≤ delayed P l := by intro l; cases l with | zero => exact le_rfl | succ l => exact hP l
-  have he : (∑ n ∈ range (N+1), weight ρ n * commutatorConvolution A P n) =
+  rw [(show (∑ n ∈ range (N+1), weight ρ n * commutatorConvolution A P n) =
       ∑ n ∈ range (N+1), ∑ l ∈ range n,
-        weight ρ n * (n.choose (l+1) : ℝ) * positivePart A (l+1) * delayed P (n-l) := by
-    simp only [commutatorConvolution_eq_sum, mul_sum]
-    apply sum_congr rfl
-    intro n _
-    apply sum_congr rfl
-    intro l hl
-    have hn : n-l = (n-(l+1))+1 := by have := mem_range.mp hl; omega
-    rw [hn]
-    simp only [positivePart, Nat.add_one_ne_zero, ite_false, delayed]
-    ring
-  rw [he]
-  have h := external_commutator_sum ρ hρ N (positivePart A) (delayed P) ha hp
-  rw [delayed_weighted_sum] at h
-  have hs : 0 ≤ ∑ j ∈ range N, ((j+1 : ℕ) : ℝ)*weight ρ (j+1)*P j :=
-    sum_nonneg fun j _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (weight_pos hρ _).le) (hP j)
+        weight ρ n * (n.choose (l+1) : ℝ) * positivePart A (l+1) * delayed P (n-l) by
+      simp only [commutatorConvolution_eq_sum, mul_sum]
+      apply sum_congr rfl
+      intro n _
+      apply sum_congr rfl
+      intro l hl
+      rw [(show n-l = (n-(l+1))+1 by have := mem_range.1 hl; omega)]
+      simp only [positivePart, Nat.add_one_ne_zero, ite_false, delayed]
+      ring)]
+  have h := external_commutator_sum ρ hρ N (positivePart A) (delayed P) (fun l => by unfold positivePart; split <;> first | exact le_rfl | exact hA0 l : ∀ l, 0 ≤ positivePart A l) (show ∀ l, 0 ≤ delayed P l by intro l; cases l with | zero => exact le_rfl | succ l => exact hP l)
+  rw [(fun (ρ : ℝ) (N : ℕ) (P : ℕ → ℝ) ↦ show (∑ j ∈ range (N+1), (j : ℝ)*weight ρ j*delayed P j) =
+        ∑ j ∈ range N, ((j+1 : ℕ) : ℝ)*weight ρ (j+1)*P j by
+      rw [sum_range_succ']
+      simp only [delayed, Nat.cast_zero, zero_mul, add_zero])] at h
   exact h.trans ((mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (positiveCoefficientSum_bound ρ Rc hρ hRc hsmall N A hA)
-      (inv_nonneg.mpr hρ.le)) hs).trans_eq (by field_simp [hρ.ne']))
+      (inv_nonneg.2 hρ.le)) (sum_nonneg fun j _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (weight_pos hρ _).le) (hP j) : 0 ≤ ∑ j ∈ range N, ((j+1 : ℕ) : ℝ)*weight ρ (j+1)*P j)).trans_eq (by field_simp [hρ.ne']))
 
 end EulerPressureCommutatorWeights
 
@@ -118,10 +106,9 @@ theorem commutatorBlock_weighted_shifted {s q : ℕ} {A : SmoothCoefficient peri
     (hcoeff : ∀ l, 1 ≤ l → l ≤ N → coefficientBlock period K q l ≤ Rc^l*(l.factorial : ℝ)^2) :
     (∑ n ∈ Finset.range (N+1), weight ρ n * commutatorBlock K P q n) ≤
       2*Rc * ∑ j ∈ Finset.range N, ((j+1 : ℕ) : ℝ)*weight ρ (j+1)*blockNorm period P q j := by
-  have h := Finset.sum_le_sum (s := Finset.range (N+1)) (fun n hn =>
-    mul_le_mul_of_nonneg_left (commutatorBlock_bound K P (by have := Finset.mem_range.mp hn; omega : n+q ≤ s))
-      (weight_pos hρ n).le)
-  exact h.trans (EulerPressureCommutatorWeights.commutator_weighted_shifted ρ Rc hρ hRc hsmall N
+  exact (Finset.sum_le_sum (s := Finset.range (N+1)) (fun n hn =>
+      mul_le_mul_of_nonneg_left (commutatorBlock_bound K P (by have := Finset.mem_range.1 hn; omega : n+q ≤ s))
+        (weight_pos hρ n).le)).trans (EulerPressureCommutatorWeights.commutator_weighted_shifted ρ Rc hρ hRc hsmall N
     (coefficientBlock period K q) (blockNorm period P q)
     (fun _ => coefficientBlock_nonneg K) (fun _ => blockNorm_nonneg P) hcoeff)
 

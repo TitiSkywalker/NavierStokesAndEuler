@@ -35,6 +35,7 @@ public import Init.TacticsExtra
 public import NavierStokes.CopyAngularInvariance
 public import NavierStokes.ErrorHarmonics
 public import NavierStokes.ParticularWaveBounds
+open Complex
 
 @[expose] public section
 
@@ -57,46 +58,38 @@ open scoped BigOperators Topology ContDiff ComplexConjugate
 /-- One finite signed harmonic range, without the mean coefficient. -/
 noncomputable def modes (N : ℕ) : Finset ℤ := (Finset.Icc (-(N : ℤ)) N).erase 0
 
-@[simp] theorem mem_modes (N : ℕ) (j : ℤ) :
-    j ∈ modes N ↔ j ≠ 0 ∧ j.natAbs ≤ N := by
-  simp only [modes, Finset.mem_erase, Finset.mem_Icc]
-  omega
+@[simp] theorem mem_modes N j :
+    j ∈ modes N ↔ j ≠ 0 ∧ j.natAbs ≤ N := by grind [modes, Finset.mem_erase, Finset.mem_Icc]
 
-@[simp] theorem neg_mem_modes (N : ℕ) (j : ℤ) : -j ∈ modes N ↔ j ∈ modes N := by
-  simp only [mem_modes, neg_ne_zero, Int.natAbs_neg]
+@[simp] theorem neg_mem_modes N j : -j ∈ modes N ↔ j ∈ modes N := by aesop
 
-theorem pair_apply {D : Type} (j m : ℤ) (a : D → ℂ) (x : D) :
+theorem pair_apply {D} j m a (x : D) :
     conjugatePair j a m x =
       (if m = j then a x / 2 else 0) + conj (if -m = j then a x / 2 else 0) := by
-  classical
-  change Finsupp.single j (fun x => a x / 2) m x +
-    conj (Finsupp.single j (fun x => a x / 2) (-m) x) = _
+  change Finsupp.single j (a · / 2) m x +
+    conj (Finsupp.single j (a · / 2) (-m) x) = _
   by_cases hm : j = m <;> by_cases hn : j = -m
-  · simp only [Finsupp.single_apply, ite_eq_left hm, ite_eq_left hn, ite_eq_left hm.symm, ite_eq_left hn.symm]
-  · simp only [Finsupp.single_apply, ite_eq_left hm, ite_eq_right hn, ite_eq_left hm.symm,
-      ite_eq_right (Ne.symm hn), Pi.zero_apply]
-  · simp only [Finsupp.single_apply, ite_eq_right hm, ite_eq_left hn, ite_eq_right (Ne.symm hm),
-      ite_eq_left hn.symm, Pi.zero_apply]
-  · simp only [Finsupp.single_apply, ite_eq_right hm, ite_eq_right hn, ite_eq_right (Ne.symm hm),
-      ite_eq_right (Ne.symm hn), Pi.zero_apply]
+  · simp [Finsupp.single_apply, ite_eq_left hm, ite_eq_left hn, ite_eq_left hm.symm, ite_eq_left hn.symm]
+  · aesop
+  · simp [Finsupp.single_apply, ite_eq_right hm, ite_eq_left hn, ite_eq_right (Ne.symm hm),
+        ite_eq_left hn.symm, Pi.zero_apply]
+  · aesop
 
 /-- Pairing each signed Fourier source introduces no extra factor of two.
 Every coefficient is recovered exactly, including the absent mean. -/
-theorem signed_pairs_reconstruct {D : Type} (c : Coefficients D) (N : ℕ)
+theorem signed_pairs_reconstruct {D} (c : Coefficients D) N
     (hc : ConjugateSymmetric c) (h0 : c 0 = 0) (hN : BandLimited c N) :
     (∑ j ∈ modes N, conjugatePair j (c j)) = c := by
-  classical
   ext m x
-  have he : (∑ j ∈ modes N, conjugatePair j (c j)) m x =
+  rw [(show (∑ j ∈ modes N, conjugatePair j (c j)) m x =
       (if m ∈ modes N then c m x / 2 else 0) +
-        conj (if -m ∈ modes N then c (-m) x / 2 else 0) := by
-    rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_apply]
-    simp only [pair_apply, Finset.sum_add_distrib]
-    congr 1
-    · simp []
-    · rw [← map_sum]
-      simp []
-  rw [he]
+        conj (if -m ∈ modes N then c (-m) x / 2 else 0) by
+      rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_apply]
+      simp only [pair_apply, Finset.sum_add_distrib]
+      congr 1
+      · simp []
+      · rw [← map_sum]
+        simp [])]
   simp only [neg_mem_modes]
   by_cases hm : m ∈ modes N
   · simp only [ite_eq_left hm, hc m x, map_div₀, map_ofNat, starRingEnd_self_apply]
@@ -104,9 +97,9 @@ theorem signed_pairs_reconstruct {D : Type} (c : Coefficients D) (N : ℕ)
   · have hz : c m = 0 := by
       by_cases hm0 : m = 0
       · simpa [hm0] using h0
-      · apply Finsupp.notMem_support_iff.mp
+      · apply Finsupp.notMem_support_iff.1
         intro hs
-        exact hm ((mem_modes N m).mpr ⟨hm0, hN m hs⟩)
+        exact hm ((mem_modes N m).2 ⟨hm0, hN m hs⟩)
     simp only [ite_eq_right hm, hz, Pi.zero_apply, map_zero, add_zero]
 
 /-- The actual source coefficient, with no convention-dependent scaling. -/
@@ -115,68 +108,68 @@ noncomputable def residualSource {D : Type} [NormedAddCommGroup D] [NormedSpace 
     (G A : HarmonicResidual.BlockCoefficients D) (j : ℤ) (n : ℕ) (x : D) : ComplexVector :=
   fun i => (HarmonicResidual.residualBlock c u b G A).velocity n i j x
 
-theorem residualSource_zero {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (c : Context D) (u : State D) (b : HarmonicBlock D)
-    (G A : HarmonicResidual.BlockCoefficients D) (n : ℕ) (x : D) :
+theorem residualSource_zero {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    c u b
+    G A n (x : D) :
     residualSource c u b G A 0 n x = 0 := by
   funext i
-  simp only [residualSource, HarmonicResidual.residualBlock_zero_mode, Pi.zero_apply]
+  simp [residualSource, HarmonicResidual.residualBlock_zero_mode, Pi.zero_apply]
 
 /-- A pair at the original label's carrier, for both velocity and pressure. -/
 noncomputable def modeBlock {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
     (kp : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) : HarmonicBlock D where
-  velocity n i := conjugatePair j (fun x => v n x i)
+  velocity n i := conjugatePair j (v n · i)
   pressure n := conjugatePair j (p n)
   frequency := k
   phase := Φ
   angularFrequency := kp
 
-theorem modeBlock_band {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
+theorem modeBlock_band {D} j k Φ
+    kp v (p : ℕ → D → ℂ) :
     (modeBlock j k Φ kp v p).BandLimited j.natAbs :=
-  ⟨fun n i => band_conjugatePair j (fun x => v n x i), fun n => band_conjugatePair j (p n)⟩
+  ⟨fun n i => band_conjugatePair j (v n · i), fun n => band_conjugatePair j (p n)⟩
 
-theorem modeBlock_real {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
+theorem modeBlock_real {D} j k Φ
+    kp v (p : ℕ → D → ℂ) :
     RealBlock (modeBlock j k Φ kp v p) :=
-  ⟨fun n i => conjugatePair_symmetric j (fun x => v n x i), fun n => conjugatePair_symmetric j (p n)⟩
+  ⟨fun n i => conjugatePair_symmetric j (v n · i), fun n => conjugatePair_symmetric j (p n)⟩
 
-theorem modeBlock_zero {D : Type} {j : ℤ} (hj : j ≠ 0)
-    (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
+theorem modeBlock_zero {D} {j} (hj : j ≠ 0)
+    k Φ kp
+    v (p : ℕ → D → ℂ) :
     (∀ n i, (modeBlock j k Φ kp v p).velocity n i 0 = 0) ∧
     (∀ n, (modeBlock j k Φ kp v p).pressure n 0 = 0) := by
   constructor
   · intro n i
     funext x
-    simp only [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
+    simp [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
   · intro n
     funext x
-    simp only [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
+    simp [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
 
 noncomputable def assembledBlock {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
     (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ) : HarmonicBlock D :=
   sumBlock (modes N) k Φ kp (fun j => modeBlock j k Φ kp (v j) (p j))
 
-theorem assembledBlock_band {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ) :
+theorem assembledBlock_band {D} N k Φ
+    kp v (p : ℤ → ℕ → D → ℂ) :
     (assembledBlock N k Φ kp v p).BandLimited N := by
   apply sumBlock_band
   intro j hj
-  exact ⟨fun n i => ((modeBlock_band j k Φ kp (v j) (p j)).1 n i).mono ((mem_modes N j).mp hj).2,
-    fun n => ((modeBlock_band j k Φ kp (v j) (p j)).2 n).mono ((mem_modes N j).mp hj).2⟩
+  exact ⟨fun n i => ((modeBlock_band j k Φ kp (v j) (p j)).1 n i).mono ((mem_modes N j).1 hj).2,
+    fun n => ((modeBlock_band j k Φ kp (v j) (p j)).2 n).mono ((mem_modes N j).1 hj).2⟩
 
-theorem assembledBlock_real {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ) :
+theorem assembledBlock_real {D} N k Φ
+    kp v (p : ℤ → ℕ → D → ℂ) :
     RealBlock (assembledBlock N k Φ kp v p) :=
   sumBlock_real _ _ _ _ _ (fun j _ => modeBlock_real j k Φ kp (v j) (p j))
 
 /-- Reassemble the actual signed residual sources, without changing label,
 phase, frequency, or normalization. -/
-theorem residualSource_reconstruct {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (c : Context D) (u : State D) (b : HarmonicBlock D)
-    (G A : HarmonicResidual.BlockCoefficients D) (N : ℕ)
-    (hN : (HarmonicResidual.residualBlock c u b G A).BandLimited N) (n : ℕ) (i : Fin 3) :
+theorem residualSource_reconstruct {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    c u b
+    (G A : HarmonicResidual.BlockCoefficients D) N
+    (hN : (HarmonicResidual.residualBlock c u b G A).BandLimited N) n i :
     (assembledBlock N b.frequency b.phase b.angularFrequency
       (residualSource c u b G A) (fun _ _ _ => 0)).velocity n i =
       (HarmonicResidual.residualBlock c u b G A).velocity n i :=
@@ -203,59 +196,51 @@ noncomputable def transportTangent (t : TangentData P H) (φ : Q → P)
   damping z := t.damping (φ z.1, z.2)
   source z := amplitude • t.source (φ z.1, coverPower gap z.2)
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] [CompleteSpace H] in
-theorem transportTangent_linearData (t : TangentData P H) (φ : Q → P)
-    (gap : ℕ) (amplitude : ℝ) :
-    (transportTangent t φ gap amplitude).linearData =
-      CopySolveCompatibility.scaleSource
-        (CopySolveCompatibility.transformData t.linearData φ gap) amplitude := rfl
-
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem copySolve_transport (t : TangentData P H) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
-    (copy : Frequency) (q : Q) (Y : Plane) :
+theorem copySolve_transport (t : TangentData P H) φ
+    g {a b} (hab : a ≤ b) gap amplitude
+    copy (q : Q) Y :
     (transportTangent t φ gap amplitude).linearData.copySolve
       (CopySolveCompatibility.refineGeometry g gap) hab copy (q, Y) =
         amplitude • t.linearData.copySolve g hab copy (φ q, coverPower gap Y) := by
+  have transportTangent_linearData (t : TangentData P H) (φ : Q → P)
+      (gap : ℕ) (amplitude : ℝ) :
+      (transportTangent t φ gap amplitude).linearData =
+        CopySolveCompatibility.scaleSource
+          (CopySolveCompatibility.transformData t.linearData φ gap) amplitude := rfl
   rw [transportTangent_linearData, CopySolveCompatibility.copySolve_scaleSource,
     CopySolveCompatibility.copySolve_transform]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem copyPressureReal_transport (t : TangentData P H) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
-    (copy : Frequency) (q : Q) (Y : Plane) :
+theorem copyPressureReal_transport (t : TangentData P H) φ
+    g {a b} (hab : a ≤ b) gap amplitude
+    copy (q : Q) Y :
     ParticularWaveBounds.copyPressureReal (transportTangent t φ gap amplitude)
       (CopySolveCompatibility.refineGeometry g gap) hab copy (q, Y) =
-        amplitude * ParticularWaveBounds.copyPressureReal t g hab copy (φ q, coverPower gap Y) := by
-  simp only [ParticularWaveBounds.copyPressureReal]
-  rw [copySolve_transport]
-  simp only [transportTangent,
-    ParticularWaveBounds.nativePoint, CopySolveCompatibility.coordinates_refine,
-    TangentProjection.pressureCoefficient, map_smul, real_inner_smul_right]
-  ring
+        amplitude * ParticularWaveBounds.copyPressureReal t g hab copy (φ q, coverPower gap Y) := by grind [ParticularWaveBounds.copyPressureReal, copySolve_transport, transportTangent, ParticularWaveBounds.nativePoint, CopySolveCompatibility.coordinates_refine, TangentProjection.pressureCoefficient, map_smul, real_inner_smul_right]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
 /-- Pressure transports with its own inverse carrier frequency. -/
-theorem copyPressure_transport (t : TangentData P H) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude referenceFrequency frequency : ℝ)
+theorem copyPressure_transport (t : TangentData P H) φ
+    g {a b} (hab : a ≤ b) gap amplitude referenceFrequency frequency
     (hreference : referenceFrequency ≠ 0) (hfrequency : frequency ≠ 0)
-    (copy : Frequency) (q : Q) (Y : Plane) :
+    copy (q : Q) Y :
     ParticularWaveBounds.copyPressure (transportTangent t φ gap amplitude)
       (CopySolveCompatibility.refineGeometry g gap) hab copy frequency (q, Y) =
         (amplitude * referenceFrequency / frequency) •
           ParticularWaveBounds.copyPressure t g hab copy referenceFrequency (φ q, coverPower gap Y) := by
   have hr : (referenceFrequency : ℂ) ≠ 0 := by exact_mod_cast hreference
   have hf : (frequency : ℂ) ≠ 0 := by exact_mod_cast hfrequency
-  simp only [ParticularWaveBounds.copyPressure, copyPressureReal_transport,
-    Complex.ofReal_mul, Complex.ofReal_div, Complex.real_smul]
+  simp [ParticularWaveBounds.copyPressure, copyPressureReal_transport,
+    ofReal_mul, ofReal_div, real_smul]
   field_simp
 
 end ReferenceTransport
 
 /-! ## Full angular fields and grouped coefficient classes -/
 
-theorem assembledBlock_zero {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ) :
+theorem assembledBlock_zero {D} N k Φ
+    kp v (p : ℤ → ℕ → D → ℂ) :
     (∀ n i, (assembledBlock N k Φ kp v p).velocity n i 0 = 0) ∧
     (∀ n, (assembledBlock N k Φ kp v p).pressure n 0 = 0) := by
   constructor
@@ -264,13 +249,13 @@ theorem assembledBlock_zero {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ →
     rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
     apply Finset.sum_eq_zero
     intro j hj
-    exact (modeBlock_zero ((mem_modes N j).mp hj).1 k Φ kp (v j) (p j)).1 n i
+    exact (modeBlock_zero ((mem_modes N j).1 hj).1 k Φ kp (v j) (p j)).1 n i
   · intro n
     change (∑ j ∈ modes N, (modeBlock j k Φ kp (v j) (p j)).pressure n) 0 = 0
     rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
     apply Finset.sum_eq_zero
     intro j hj
-    exact (modeBlock_zero ((mem_modes N j).mp hj).1 k Φ kp (v j) (p j)).2 n
+    exact (modeBlock_zero ((mem_modes N j).1 hj).1 k Φ kp (v j) (p j)).2 n
 
 /-! ## Complex reference transport, including pressure -/
 
@@ -286,8 +271,8 @@ noncomputable def transportSource (f : P × Plane → ComplexVector) (φ : Q →
   fun q => amplitude • f (φ q.1, coverPower gap q.2)
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem realData_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (φ : Q → P) (gap : ℕ) (amplitude : ℝ) :
+theorem realData_transport t
+    f (φ : Q → P) gap amplitude :
     realData (transportTangent t φ gap amplitude) (transportSource f φ gap amplitude) =
       transportTangent (realData t f) φ gap amplitude := by
   unfold realData transportTangent transportSource
@@ -296,8 +281,8 @@ theorem realData_transport (t : TangentData P ProblemStatement.Space)
   exact map_smul realPart amplitude _
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem imagData_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (φ : Q → P) (gap : ℕ) (amplitude : ℝ) :
+theorem imagData_transport t
+    f (φ : Q → P) gap amplitude :
     imagData (transportTangent t φ gap amplitude) (transportSource f φ gap amplitude) =
       transportTangent (imagData t f) φ gap amplitude := by
   unfold imagData transportTangent transportSource
@@ -306,9 +291,9 @@ theorem imagData_transport (t : TangentData P ProblemStatement.Space)
   exact map_smul imagPart amplitude _
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem copyVelocity_transport (t : TangentData P ProblemStatement.Space) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
-    (copy : Frequency) (q : Q) (Y : Plane) :
+theorem copyVelocity_transport t (φ : Q → P)
+    g {a b} (hab : a ≤ b) gap amplitude
+    copy q Y :
     copyVelocity (transportTangent t φ gap amplitude)
       (CopySolveCompatibility.refineGeometry g gap) hab copy (q,Y) =
         amplitude • copyVelocity t g hab copy (φ q, coverPower gap Y) := by
@@ -316,29 +301,29 @@ theorem copyVelocity_transport (t : TangentData P ProblemStatement.Space) (φ : 
   rw [copySolve_transport, map_smul]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem complexCopyVelocity_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
-    (copy : Frequency) (q : Q) (Y : Plane) :
+theorem complexCopyVelocity_transport t
+    f (φ : Q → P)
+    g {a b} (hab : a ≤ b) gap amplitude
+    copy q Y :
     complexCopyVelocity (transportTangent t φ gap amplitude) (transportSource f φ gap amplitude)
       (CopySolveCompatibility.refineGeometry g gap) hab copy (q,Y) =
         amplitude • complexCopyVelocity t f g hab copy (φ q, coverPower gap Y) := by
-  simp only [complexCopyVelocity, realData_transport, imagData_transport,
-    copyVelocity_transport, smul_add, smul_comm Complex.I amplitude]
+  simp [complexCopyVelocity, realData_transport, imagData_transport,
+    copyVelocity_transport, smul_add, smul_comm I amplitude]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem complexCopyPressure_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ)
-    (amplitude referenceFrequency frequency : ℝ)
+theorem complexCopyPressure_transport t
+    f (φ : Q → P)
+    g {a b} (hab : a ≤ b) gap
+    amplitude referenceFrequency frequency
     (hreference : referenceFrequency ≠ 0) (hfrequency : frequency ≠ 0)
-    (copy : Frequency) (q : Q) (Y : Plane) :
+    copy q Y :
     complexCopyPressure (transportTangent t φ gap amplitude) (transportSource f φ gap amplitude)
       (CopySolveCompatibility.refineGeometry g gap) hab copy frequency (q,Y) =
         (amplitude * referenceFrequency / frequency) •
           complexCopyPressure t f g hab copy referenceFrequency (φ q, coverPower gap Y) := by
-  simp only [complexCopyPressure, realData_transport, imagData_transport,
-    copyPressure_transport _ _ _ _ _ _ _ _ hreference hfrequency, Complex.real_smul]
+  simp [complexCopyPressure, realData_transport, imagData_transport,
+    copyPressure_transport _ _ _ _ _ _ _ _ hreference hfrequency, real_smul]
   ring
 
 end ComplexTransport
@@ -398,33 +383,23 @@ open CommonCoverSolve TorusInverse ParticularWaveBounds CopyAngularInvariance
 
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
-theorem complexCopyVelocity_invariant {θ : P} {t : TangentData P ProblemStatement.Space}
+theorem complexCopyVelocity_invariant {θ} {t}
     {source : P × Plane → ComplexVector} (ht : TangentInvariant θ t)
-    (hs : Invariant (θ, (0 : Plane)) source) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (k : Frequency) : Invariant (θ, (0 : Plane)) (complexCopyVelocity t source g hab k) := by
-  have hr : TangentInvariant θ (realData t source) :=
-    ⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map ParticularWaveBounds.realPart⟩
-  have hi : TangentInvariant θ (imagData t source) :=
-    ⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map imagPart⟩
-  exact ((hr.copySolve_invariant g hab k).map CurlClassBounds.complexify).map₂
-    ((hi.copySolve_invariant g hab k).map CurlClassBounds.complexify) (fun v w => v + Complex.I • w)
+    (hs : Invariant (θ, (0 : Plane)) source) g {a b} (hab : a ≤ b)
+    k : Invariant (θ, (0 : Plane)) (complexCopyVelocity t source g hab k) := (((⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map ParticularWaveBounds.realPart⟩ : TangentInvariant θ (realData t source)).copySolve_invariant g hab k).map CurlClassBounds.complexify).map₂
+    (((⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map imagPart⟩ : TangentInvariant θ (imagData t source)).copySolve_invariant g hab k).map CurlClassBounds.complexify) (fun v w => v + I • w)
 
-theorem complexCopyPressure_invariant {θ : P} {t : TangentData P ProblemStatement.Space}
+theorem complexCopyPressure_invariant {θ} {t}
     {source : P × Plane → ComplexVector} (ht : TangentInvariant θ t)
-    (hs : Invariant (θ, (0 : Plane)) source) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (k : Frequency) (frequency : ℝ) :
-    Invariant (θ, (0 : Plane)) (complexCopyPressure t source g hab k frequency) := by
-  have hr : TangentInvariant θ (realData t source) :=
-    ⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map ParticularWaveBounds.realPart⟩
-  have hi : TangentInvariant θ (imagData t source) :=
-    ⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map imagPart⟩
-  exact (hr.copyPressure_invariant g hab k frequency).map₂
-    (hi.copyPressure_invariant g hab k frequency) (fun v w => v + Complex.I * w)
+    (hs : Invariant (θ, (0 : Plane)) source) g {a b} (hab : a ≤ b)
+    k frequency :
+    Invariant (θ, (0 : Plane)) (complexCopyPressure t source g hab k frequency) := ((⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map ParticularWaveBounds.realPart⟩ : TangentInvariant θ (realData t source)).copyPressure_invariant g hab k frequency).map₂
+    ((⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map imagPart⟩ : TangentInvariant θ (imagData t source)).copyPressure_invariant g hab k frequency) (fun v w => v + Complex.I * w)
 
 noncomputable def angleLift {E : Type} (f : P × Plane → E) : (P × ℝ) × Plane → E :=
   fun z => f (z.1.1, z.2)
 
-theorem angleLift_invariant {E : Type} (f : P × Plane → E) :
+theorem angleLift_invariant {E} (f : P × Plane → E) :
     Invariant (((0 : P), (1 : ℝ)), (0 : Plane)) (angleLift f) := by
   rintro ⟨⟨p,θ⟩,Y⟩ t
   simp [angleLift]
@@ -437,7 +412,7 @@ noncomputable def angleTangent (t : TangentData P ProblemStatement.Space) :
   damping := angleLift t.damping
   source := angleLift t.source
 
-theorem angleTangent_invariant (t : TangentData P ProblemStatement.Space) :
+theorem angleTangent_invariant t :
     TangentInvariant ((0 : P), (1 : ℝ)) (angleTangent t) :=
   ⟨angleLift_invariant _, angleLift_invariant _, angleLift_invariant _,
     angleLift_invariant _, angleLift_invariant _⟩
@@ -456,8 +431,8 @@ noncomputable def angleShuffle : ((P × Plane) × ℝ) ≃ₗᵢ[ℝ] ((P × ℝ
     change max (max ‖p‖ ‖θ‖) ‖Y‖ = max (max ‖p‖ ‖Y‖) ‖θ‖
     ac_rfl
 
-theorem invariant_angleShuffle {E : Type} {f : (P × ℝ) × Plane → E}
-    (hf : Invariant (((0 : P), (1 : ℝ)), (0 : Plane)) f) (x : P × Plane) (θ : ℝ) :
+theorem invariant_angleShuffle {E} {f : (P × ℝ) × Plane → E}
+    (hf : Invariant (((0 : P), (1 : ℝ)), (0 : Plane)) f) x θ :
     f (angleShuffle (x,θ)) = f (angleShuffle (x,0)) := by
   simpa [angleShuffle] using hf (angleShuffle (x,0)) θ
 
@@ -473,59 +448,50 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {θ : E} {R b F G Φ : E → ℝ} {Vr Vθ Vz Vf Vs : E → E}
 variable {a : E → ComplexVector} {p : E → ℂ} {m : ℝ}
 
-theorem principal_invariant (ε K : ℝ) (hR : Invariant θ R)
+theorem principal_invariant ε K (hR : Invariant θ R)
     (hF : Invariant θ F) (hG : Invariant θ G)
     (hr : Invariant θ Vr) (hθ : Invariant θ Vθ) (hz : Invariant θ Vz)
     (hf : Invariant θ Vf) (hΦ : AffinePhase θ m Φ)
     (ha : Invariant θ a) (hp : Invariant θ p) :
-    Invariant θ (LinearWaveResidual.principal ε K R F G Vr Vθ Vz Vf Φ a p) := by
-  have hN := phaseNormal_invariant hR hr hθ hz hΦ
+    Invariant θ (principal ε K R F G Vr Vθ Vz Vf Φ a p) := by
   intro x t
-  have hsh : shear R F G Vr a (x + t • θ) = shear R F G Vr a x := by
-    simp only [shear, hF x t, hR x t, ha x t,
-      hF.along hr x t, hG.along hr x t]
   funext i
-  simp only [LinearWaveResidual.principal, hsh, hN x t, ha x t, hp x t, (ha.component i).along hf x t]
+  simp [principal, (show shear R F G Vr a (x + t • θ) = shear R F G Vr a x by
+      simp [shear, hF x t, hR x t, ha x t,
+        hF.along hr x t, hG.along hr x t]), (phaseNormal_invariant hR hr hθ hz hΦ) x t, ha x t, hp x t, (ha.component i).along hf x t]
 
-theorem remainder_invariant (ε K : ℝ) (hR : Invariant θ R) (hb : Invariant θ b)
+theorem remainder_invariant ε K (hR : Invariant θ R) (hb : Invariant θ b)
     (hF : Invariant θ F) (hG : Invariant θ G)
     (hr : Invariant θ Vr) (hθ : Invariant θ Vθ) (hz : Invariant θ Vz)
     (hf : Invariant θ Vf) (hs : Invariant θ Vs) (hΦ : AffinePhase θ m Φ)
     (ha : Invariant θ a) (hp : Invariant θ p) :
     Invariant θ (remainder ε K R b F G Vr Vθ Vz Vf Vs Φ a p) := by
   have hN := phaseNormal_invariant hR hr hθ hz hΦ
-  have hB := base_invariant hR hb hF hG
   have ht : Invariant θ (timeDirection ε Vf Vs) := hf.map₂ hs (fun v w => v - ε • w)
   intro x t
-  have hdef : materialPhaseDefect R b F G Vr Vθ Vz (timeDirection ε Vf Vs) Φ (x + t • θ) =
-      materialPhaseDefect R b F G Vr Vθ Vz (timeDirection ε Vf Vs) Φ x := by
-    simp only [materialPhaseDefect, hb x t, hF x t, hG x t,
-      hΦ.along_invariant ht x t, hΦ.along_invariant hr x t,
-      hΦ.along_invariant hθ x t, hΦ.along_invariant hz x t]
-  have hvis : viscousRemainder R Vr Vθ Vz K Φ a (x + t • θ) =
-      viscousRemainder R Vr Vθ Vz K Φ a x := by
-    funext i
-    simp only [viscousRemainder, hR x t, ha x t, hN x t,
-      (ha.component i).along hr x t, (ha.component i).along hz x t,
-      ((ha.component i).along hr).along hr x t, ((ha.component i).along hz).along hz x t,
-      (hN.map (fun N => N 0)).along hr x t, (hN.map (fun N => N 2)).along hz x t]
-  have hder : baseDerivativeRemainder R b F G Vr Vz a (x + t • θ) =
-      baseDerivativeRemainder R b F G Vr Vz a x := by
-    funext i
-    simp only [baseDerivativeRemainder, ha x t, hb x t, hR x t,
-      hb.along hr x t, (hB.component i).along hz x t]
-  have hslow : slowTransport ε b G Vs Vr Vz a (x + t • θ) =
-      slowTransport ε b G Vs Vr Vz a x := by
-    funext i
-    simp only [slowTransport, hb x t, hG x t, (ha.component i).along hs x t,
-      (ha.component i).along hr x t, (ha.component i).along hz x t]
-  have hgrad : strippedPressureGradient Vr Vz p (x + t • θ) = strippedPressureGradient Vr Vz p x := by
-    simp only [strippedPressureGradient, hp.along hr x t, hp.along hz x t]
   funext i
-  simp only [remainder, hslow, hdef, ha x t, hder, hgrad, hvis]
+  simp [remainder, (show slowTransport ε b G Vs Vr Vz a (x + t • θ) =
+      slowTransport ε b G Vs Vr Vz a x by
+      funext i
+      simp [slowTransport, hb x t, hG x t, (ha.component i).along hs x t,
+        (ha.component i).along hr x t, (ha.component i).along hz x t]), (show materialPhaseDefect R b F G Vr Vθ Vz (timeDirection ε Vf Vs) Φ (x + t • θ) =
+      materialPhaseDefect R b F G Vr Vθ Vz (timeDirection ε Vf Vs) Φ x by
+      simp [materialPhaseDefect, hb x t, hF x t, hG x t,
+        hΦ.along_invariant ht x t, hΦ.along_invariant hr x t,
+        hΦ.along_invariant hθ x t, hΦ.along_invariant hz x t]), ha x t, (show baseDerivativeRemainder R b F G Vr Vz a (x + t • θ) =
+      baseDerivativeRemainder R b F G Vr Vz a x by
+      funext i
+      simp [baseDerivativeRemainder, ha x t, hb x t, hR x t,
+        hb.along hr x t, ((base_invariant hR hb hF hG).component i).along hz x t]), (show strippedPressureGradient Vr Vz p (x + t • θ) = strippedPressureGradient Vr Vz p x by simp [strippedPressureGradient, hp.along hr x t, hp.along hz x t]), (show viscousRemainder R Vr Vθ Vz K Φ a (x + t • θ) =
+      viscousRemainder R Vr Vθ Vz K Φ a x by
+      funext i
+      simp [viscousRemainder, hR x t, ha x t, hN x t,
+        (ha.component i).along hr x t, (ha.component i).along hz x t,
+        ((ha.component i).along hr).along hr x t, ((ha.component i).along hz).along hz x t,
+        (hN.map (· 0)).along hr x t, (hN.map (· 2)).along hz x t])]
 
-theorem constructedGood_invariant {s : StripData E} {d : GraphDirections E}
-    {a : WaveCoefficients E} (ψ : ℕ → E → ℝ)
+theorem constructedGood_invariant {s} {d}
+    {a : WaveCoefficients E} ψ
     (hR : ∀ n, Invariant d.angular (a.radius n))
     (hb : ∀ n, Invariant d.angular (a.radialBase n))
     (hF : ∀ n, Invariant d.angular (a.frequencyBase n))
@@ -535,20 +501,14 @@ theorem constructedGood_invariant {s : StripData E} {d : GraphDirections E}
     (hΦ : ∀ n, ∃ m, AffinePhase d.angular m (a.phase n))
     (ha : ∀ n, Invariant d.angular (a.amplitude n))
     (hp : ∀ n, Invariant d.angular (a.pressure n))
-    (hψ : ∀ n, Invariant d.angular (ψ n)) (n : ℕ) :
+    (hψ : ∀ n, Invariant d.angular (ψ n)) n :
     Invariant d.angular (a.constructedGood s d ψ n) := by
   obtain ⟨m, hm⟩ := hΦ n
-  have hcut : Invariant d.angular ((a.withCutoff ψ).amplitude n) :=
-    (hψ n).map₂ (ha n) (fun r v => r • v)
-  have hcor : Invariant d.angular ((a.withCutoff ψ).curlCorrection s d n) :=
-    curlRemainder_invariant (hR n) (hr n) (Invariant.const _) (hz n)
-      (coefficient_invariant (hR n) (hr n) (Invariant.const _) (hz n) hm hcut) (a.frequency n)
-  have hcorr := corrected_amplitude_invariant ψ hR hr hz hΦ ha hψ n
-  have hpcorr := corrected_pressure_invariant (s := s) ψ hp hψ n
   exact (principal_invariant (s.epsilon n) (a.frequency n) (hR n) (hF n) (hG n)
-    (hr n) (Invariant.const _) (hz n) (Invariant.const _) hm hcor (Invariant.const 0)).map₂
+    (hr n) (Invariant.const _) (hz n) (Invariant.const _) hm (curlRemainder_invariant (hR n) (hr n) (Invariant.const _) (hz n)
+        (coefficient_invariant (hR n) (hr n) (Invariant.const _) (hz n) hm ((hψ n).map₂ (ha n) (fun r v => r • v) : Invariant d.angular ((a.withCutoff ψ).amplitude n))) (a.frequency n) : Invariant d.angular ((a.withCutoff ψ).curlCorrection s d n)) (Invariant.const 0)).map₂
     (remainder_invariant (s.epsilon n) (a.frequency n) (hR n) (hb n) (hF n) (hG n)
-      (hr n) (Invariant.const _) (hz n) (Invariant.const _) (Invariant.const _) hm hcorr hpcorr)
+      (hr n) (Invariant.const _) (hz n) (Invariant.const _) (Invariant.const _) hm (corrected_amplitude_invariant ψ hR hr hz hΦ ha hψ n) (corrected_pressure_invariant (s := s) ψ hp hψ n))
     (fun u v => u + v)
 
 end OperatorInvariance
@@ -559,24 +519,18 @@ section NativeLocalization
 
 open CommonCoverSolve TorusInverse TorusAverages ParticularWaveBounds
 
-theorem native_coordinate_image (g : Geometry) (k : Frequency) (Y : Plane) :
+theorem native_coordinate_image (g : Geometry) k Y :
     g.center + g.basis (g.coordinates k Y) = latticePoint (-k) + coverPower g.gap Y := by
-  simp only [Geometry.coordinates, ContinuousLinearEquiv.apply_symm_apply]
-  have hn : latticePoint (-k) = -latticePoint k := by ext <;> simp [latticePoint]
-  rw [hn]
+  simp [Geometry.coordinates, ContinuousLinearEquiv.apply_symm_apply]
+  rw [(show latticePoint (-k) = -latticePoint k by ext <;> simp [latticePoint])]
   abel
 
-theorem native_copy_unique (g : Geometry) {Ω : Set Plane}
-    (hinj : InjOn quotientPoint ((fun z => g.center + g.basis z) '' Ω))
-    {k l : Frequency} {Y : Plane}
-    (hk : g.coordinates k Y ∈ Ω) (hl : g.coordinates l Y ∈ Ω) : k = l := by
-  have hk' : latticePoint (-k) + coverPower g.gap Y ∈
-      (fun z => g.center + g.basis z) '' Ω :=
-    ⟨g.coordinates k Y, hk, native_coordinate_image g k Y⟩
-  have hl' : latticePoint (-l) + coverPower g.gap Y ∈
-      (fun z => g.center + g.basis z) '' Ω :=
-    ⟨g.coordinates l Y, hl, native_coordinate_image g l Y⟩
-  exact neg_injective (latticeTranslate_unique hinj hk' hl')
+theorem native_copy_unique (g : Geometry) {Ω}
+    (hinj : InjOn quotientPoint ((g.center + g.basis ·) '' Ω))
+    {k l} {Y}
+    (hk : g.coordinates k Y ∈ Ω) (hl : g.coordinates l Y ∈ Ω) : k = l := neg_injective (latticeTranslate_unique hinj (⟨g.coordinates k Y, hk, native_coordinate_image g k Y⟩ : latticePoint (-k) + coverPower g.gap Y ∈
+      (fun z => g.center + g.basis z) '' Ω) (⟨g.coordinates l Y, hl, native_coordinate_image g l Y⟩ : latticePoint (-l) + coverPower g.gap Y ∈
+      (fun z => g.center + g.basis z) '' Ω))
 
 variable {P H : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup H] [NormedSpace ℝ H] [CompleteSpace H]
@@ -597,35 +551,25 @@ theorem angleTangent_eq_transport (t : TangentData P ProblemStatement.Space) :
   unfold angleTangent transportTangent angleLift
   congr 1
   funext p
-  simp only [coverPower, ContinuousLinearEquiv.refl_apply, one_smul]
+  simp [coverPower, ContinuousLinearEquiv.refl_apply, one_smul]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 theorem angleSource_eq_transport (f : P × Plane → ComplexVector) :
-    angleLift f = transportSource f Prod.fst 0 1 := by
-  funext p
-  simp only [angleLift, transportSource, coverPower, ContinuousLinearEquiv.refl_apply, one_smul]
+    angleLift f = transportSource f Prod.fst 0 1 := by grind [angleLift, transportSource, coverPower, ContinuousLinearEquiv.refl_apply, one_smul]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem complexCopyVelocity_angle (t : TangentData P ProblemStatement.Space)
-    (source : P × Plane → ComplexVector) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (copy : Frequency) (p : P) (θ : ℝ) (Y : Plane) :
+theorem complexCopyVelocity_angle t
+    source g {a b} (hab : a ≤ b)
+    copy (p : P) θ Y :
     complexCopyVelocity (angleTangent t) (angleLift source) g hab copy ((p,θ),Y) =
-      complexCopyVelocity t source g hab copy (p,Y) := by
-  have he := complexCopyVelocity_transport t source (Prod.fst : P × ℝ → P) g hab 0 1 copy (p,θ) Y
-  simpa only [← angleTangent_eq_transport, ← angleSource_eq_transport,
-    CopySolveCompatibility.refineGeometry, Nat.add_zero, coverPower,
-    ContinuousLinearEquiv.refl_apply, one_smul] using he
+      complexCopyVelocity t source g hab copy (p,Y) := by aesop
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem complexCopyPressure_angle (t : TangentData P ProblemStatement.Space)
-    (source : P × Plane → ComplexVector) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (copy : Frequency) {K : ℝ} (hK : K ≠ 0) (p : P) (θ : ℝ) (Y : Plane) :
+theorem complexCopyPressure_angle t
+    source g {a b} (hab : a ≤ b)
+    copy {K} (hK : K ≠ 0) (p : P) θ Y :
     complexCopyPressure (angleTangent t) (angleLift source) g hab copy K ((p,θ),Y) =
-      complexCopyPressure t source g hab copy K (p,Y) := by
-  have he := complexCopyPressure_transport t source (Prod.fst : P × ℝ → P) g hab 0 1 K K hK hK copy (p,θ) Y
-  simpa only [← angleTangent_eq_transport, ← angleSource_eq_transport,
-    CopySolveCompatibility.refineGeometry, Nat.add_zero, coverPower,
-    ContinuousLinearEquiv.refl_apply, one_mul, div_self hK, one_smul] using he
+      complexCopyPressure t source g hab copy K (p,Y) := by aesop
 
 /-- Frequency and phase are constructed from the original residual block.
 Only the background fields of `base` are retained. -/
@@ -635,21 +579,21 @@ noncomputable def actualCarrier (base : WaveCoefficients ((P × ℝ) × Plane))
     phase := fun n z => b.phase n (z.1.1,z.2) + (b.angularFrequency n : ℝ) / b.frequency n * z.1.2
     frequency := fun n => (j : ℝ) * b.frequency n }
 
-theorem actualCarrier_phase (base : WaveCoefficients ((P × ℝ) × Plane))
-    (b : HarmonicBlock (P × Plane)) (j : ℤ) (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (n : ℕ) (x : P × Plane) (θ : ℝ) :
+theorem actualCarrier_phase base
+    b j (hfrequency : ∀ n, b.frequency n ≠ 0)
+    n (x : P × Plane) θ :
     (actualCarrier base b j).frequency n * (actualCarrier base b j).phase n (angleShuffle (x,θ)) =
       (j : ℝ) * (b.frequency n * b.phase n x + (b.angularFrequency n : ℝ) * θ) := by
   change ((j : ℝ) * b.frequency n) *
     (b.phase n x + (b.angularFrequency n : ℝ) / b.frequency n * θ) = _
   field_simp [hfrequency n]
 
-theorem actualCarrier_affine (base : WaveCoefficients ((P × ℝ) × Plane))
-    (b : HarmonicBlock (P × Plane)) (j : ℤ) (n : ℕ) :
+theorem actualCarrier_affine base
+    b j n :
     AffinePhase (((0 : P), (1 : ℝ)), (0 : Plane))
       ((b.angularFrequency n : ℝ) / b.frequency n) ((actualCarrier base b j).phase n) := by
   rintro ⟨⟨p,θ⟩,Y⟩ t
-  simp only [actualCarrier, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
+  simp [actualCarrier, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
     smul_zero, add_zero, smul_eq_mul, mul_one]
   ring
 
@@ -673,78 +617,62 @@ open CurlClassBounds hiding ComplexVector
 variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-theorem along_germ {f g : E → F} {x : E} (h : f =ᶠ[𝓝 x] g) (V : E → E) :
+theorem along_germ {f g : E → F} {x} (h : f =ᶠ[𝓝 x] g) V :
     along V f =ᶠ[𝓝 x] along V g := by
   filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy
-  simp only [along, hy]
+  simp [along, hy]
 
-theorem curl_germ {a b : E → ComplexVector} {x : E} (h : a =ᶠ[𝓝 x] b)
-    (R : E → ℝ) (Vr Vθ Vz : E → E) :
+theorem curl_germ {a b : E → ComplexVector} {x} (h : a =ᶠ[𝓝 x] b)
+    R Vr Vθ Vz :
     cylindricalCurl R Vr Vθ Vz a =ᶠ[𝓝 x] cylindricalCurl R Vr Vθ Vz b := by
-  have hr (i : Fin 3) := along_germ (h.fun_comp (fun v => v i)) Vr
-  have hθ (i : Fin 3) := along_germ (h.fun_comp (fun v => v i)) Vθ
-  have hz (i : Fin 3) := along_germ (h.fun_comp (fun v => v i)) Vz
-  filter_upwards [h, Filter.eventually_all.mpr hr, Filter.eventually_all.mpr hθ,
-    Filter.eventually_all.mpr hz] with y hy hyr hyθ hyz
-  dsimp only [Function.comp_def] at hyr hyθ hyz
-  simp only [cylindricalCurl, hyr, hyθ, hyz, hy]
+  have hθ (i : Fin 3) := along_germ (h.fun_comp (· i)) Vθ
+  filter_upwards [h, eventually_all.2 (fun i ↦ (along_germ (h.fun_comp (· i)) Vr)), eventually_all.2 hθ,
+    eventually_all.2 (fun i ↦ (along_germ (h.fun_comp (· i)) Vz))] with y hy hyr hyθ hyz
+  dsimp [comp_def] at hyr hyθ hyz
+  simp [cylindricalCurl, hyr, hyθ, hyz, hy]
 
-theorem realizedCoefficient_germ {a b : E → ComplexVector} {x : E} (h : a =ᶠ[𝓝 x] b)
-    (K : ℝ) (R : E → ℝ) (Vr Vθ Vz : E → E) (Φ : E → ℝ) :
+theorem realizedCoefficient_germ {a b : E → ComplexVector} {x} (h : a =ᶠ[𝓝 x] b)
+    K R Vr Vθ Vz Φ :
     realizedCoefficient K R Vr Vθ Vz Φ a =ᶠ[𝓝 x]
       realizedCoefficient K R Vr Vθ Vz Φ b := by
-  have hc : coefficient R Vr Vθ Vz Φ a =ᶠ[𝓝 x] coefficient R Vr Vθ Vz Φ b := by
-    filter_upwards [h] with y hy
-    simp only [coefficient, hy]
-  filter_upwards [h, curl_germ hc R Vr Vθ Vz] with y hy hcy
-  simp only [realizedCoefficient, curlRemainder, hy, hcy]
+  filter_upwards [h, curl_germ (show coefficient R Vr Vθ Vz Φ a =ᶠ[𝓝 x] coefficient R Vr Vθ Vz Φ b by
+      filter_upwards [h] with y hy
+      simp [coefficient, hy]) R Vr Vθ Vz] with y hy hcy
+  simp [realizedCoefficient, curlRemainder, hy, hcy]
 
 omit [NormedSpace ℝ E] in
-theorem vectorMode_germ {a b : E → ComplexVector} {x : E} (h : a =ᶠ[𝓝 x] b)
-    (K : ℝ) (Φ : E → ℝ) : vectorMode K Φ a =ᶠ[𝓝 x] vectorMode K Φ b := by
+theorem vectorMode_germ {a b} {x} (h : a =ᶠ[𝓝 x] b)
+    K (Φ : E → ℝ) : vectorMode K Φ a =ᶠ[𝓝 x] vectorMode K Φ b := by
   filter_upwards [h] with y hy
   funext i
-  simp only [vectorMode, mode, hy]
+  simp [vectorMode, mode, hy]
 
 omit [NormedSpace ℝ E] in
-theorem mode_germ {p q : E → ℂ} {x : E} (h : p =ᶠ[𝓝 x] q)
-    (K : ℝ) (Φ : E → ℝ) : mode K Φ p =ᶠ[𝓝 x] mode K Φ q := by
+theorem mode_germ {p q} {x} (h : p =ᶠ[𝓝 x] q)
+    K (Φ : E → ℝ) : mode K Φ p =ᶠ[𝓝 x] mode K Φ q := by
   filter_upwards [h] with y hy
-  simp only [mode, hy]
+  simp [mode, hy]
 
-theorem laplacian_germ {f g : E → ℂ} {x : E} (h : f =ᶠ[𝓝 x] g)
-    (R : E → ℝ) (Vr Vθ Vz : E → E) :
-    cylindricalLaplacian R Vr Vθ Vz f =ᶠ[𝓝 x] cylindricalLaplacian R Vr Vθ Vz g := by
-  filter_upwards [along_germ (along_germ h Vr) Vr, along_germ h Vr,
-    along_germ (along_germ h Vθ) Vθ, along_germ (along_germ h Vz) Vz] with y hrr hr hθθ hzz
-  simp only [cylindricalLaplacian, hrr, hr, hθθ, hzz]
-
-theorem vectorLaplacian_germ {a b : E → ComplexVector} {x : E} (h : a =ᶠ[𝓝 x] b)
-    (R : E → ℝ) (Vr Vθ Vz : E → E) :
-    cylindricalVectorLaplacian R Vr Vθ Vz a =ᶠ[𝓝 x] cylindricalVectorLaplacian R Vr Vθ Vz b := by
-  have hl (i : Fin 3) := laplacian_germ (h.fun_comp (fun v => v i)) R Vr Vθ Vz
-  have hθ (i : Fin 3) := along_germ (h.fun_comp (fun v => v i)) Vθ
-  filter_upwards [h, Filter.eventually_all.mpr hl, Filter.eventually_all.mpr hθ] with y hy hly hyθ
-  dsimp only [Function.comp_def] at hly hyθ
-  have he : (fun i => along Vθ (fun y => a y i) y) = (fun i => along Vθ (fun y => b y i) y) := funext hyθ
-  funext i
-  simp only [cylindricalVectorLaplacian, hly, he, hy]
-
-theorem linearResidual_germ {a b : E → ComplexVector} {p q : E → ℂ} {x : E}
+theorem linearResidual_germ {a b} {p q} {x}
     (ha : a =ᶠ[𝓝 x] b) (hp : p =ᶠ[𝓝 x] q)
-    (ε : ℝ) (R : E → ℝ) (Vr Vθ Vz Vt : E → E) (B : E → ComplexVector) :
+    ε R Vr Vθ Vz Vt (B : E → ComplexVector) :
     linearResidual ε R Vr Vθ Vz Vt B a p =ᶠ[𝓝 x] linearResidual ε R Vr Vθ Vz Vt B b q := by
-  have hr (i : Fin 3) := along_germ (ha.fun_comp (fun v => v i)) Vr
-  have hθ (i : Fin 3) := along_germ (ha.fun_comp (fun v => v i)) Vθ
-  have hz (i : Fin 3) := along_germ (ha.fun_comp (fun v => v i)) Vz
-  have ht (i : Fin 3) := along_germ (ha.fun_comp (fun v => v i)) Vt
-  filter_upwards [ha, Filter.eventually_all.mpr hr, Filter.eventually_all.mpr hθ,
-    Filter.eventually_all.mpr hz, Filter.eventually_all.mpr ht,
+  have hr (i : Fin 3) := along_germ (ha.fun_comp (· i)) Vr
+  filter_upwards [ha, eventually_all.2 hr, eventually_all.2 (fun i ↦ (along_germ (ha.fun_comp (· i)) Vθ)),
+    eventually_all.2 (fun i ↦ (along_germ (ha.fun_comp (· i)) Vz)), eventually_all.2 (fun i ↦ (along_germ (ha.fun_comp (· i)) Vt)),
     along_germ hp Vr, along_germ hp Vθ, along_germ hp Vz,
-    vectorLaplacian_germ ha R Vr Vθ Vz] with y hay hry hθy hzy hty hpr hpθ hpz hl
-  dsimp only [Function.comp_def] at hry hθy hzy hty
+    (fun {a b : E → ComplexVector} {x : E} (h : a =ᶠ[𝓝 x] b) ↦ show cylindricalVectorLaplacian R Vr Vθ Vz a =ᶠ[𝓝 x] cylindricalVectorLaplacian R Vr Vθ Vz b by
+        have hl (i : Fin 3) := (fun {f g : E → ℂ} {x : E} (h : f =ᶠ[𝓝 x] g) ↦ show cylindricalLaplacian R Vr Vθ Vz f =ᶠ[𝓝 x] cylindricalLaplacian R Vr Vθ Vz g by
+            filter_upwards [along_germ (along_germ h Vr) Vr, along_germ h Vr,
+              along_germ (along_germ h Vθ) Vθ, along_germ (along_germ h Vz) Vz] with y hrr hr hθθ hzz
+            simp [cylindricalLaplacian, hrr, hr, hθθ, hzz]) (h.fun_comp (· i))
+        filter_upwards [h, eventually_all.2 hl, eventually_all.2 (fun i ↦ (along_germ (h.fun_comp (· i)) Vθ))] with y hy hly hyθ
+        dsimp [comp_def] at hly hyθ
+        funext i
+        simp [cylindricalVectorLaplacian, hly, (funext hyθ : (fun i => along Vθ (a · i) y) = (fun i => along Vθ (b · i) y)), hy]) ha] with y hay hry hθy hzy hty hpr hpθ hpz hl
+  dsimp [comp_def] at hry hθy hzy hty
   funext i
-  simp only [linearResidual, transport, gradient, hry, hθy, hzy, hty, hay, hpr, hpθ, hpz, hl]
+  simp [linearResidual, transport, gradient, hry, hθy, hzy, hty, hay, hpr, hpθ, hpz, hl]
 
 end DifferentialGerms
 
@@ -774,67 +702,51 @@ end CommonLocalCurl
 
 /-! ## Finite fields at the original residual carrier -/
 
-theorem modeBlock_value {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ)
-    (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem modeBlock_value {D} j k Φ
+    kp v p
+    n (x : D × ℝ) i :
     (modeBlock j k Φ kp v p).oscillation n x i =
       (v n x.1 i * character j (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := by
-  change (field (conjugatePair j (fun y => v n y i)) (k n) (Φ n) (kp n) x).re = _
-  rw [field_conjugatePair, Complex.ofReal_re]
+  change (field (conjugatePair j (v n · i)) (k n) (Φ n) (kp n) x).re = _
+  rw [field_conjugatePair, ofReal_re]
 
-theorem modeBlock_pressure_value {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ)
-    (n : ℕ) (x : D × ℝ) :
+theorem modeBlock_pressure_value {D} j k Φ
+    kp v p
+    n (x : D × ℝ) :
     (modeBlock j k Φ kp v p).oscillatoryPressure n x =
       (p n x.1 * character j (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := by
   change (field (conjugatePair j (p n)) (k n) (Φ n) (kp n) x).re = _
-  rw [field_conjugatePair, Complex.ofReal_re]
+  rw [field_conjugatePair, ofReal_re]
 
-theorem assembledBlock_value {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ)
-    (n : ℕ) (x : D × ℝ) (i : Fin 3) :
+theorem assembledBlock_value {D} N k Φ
+    kp v p
+    n (x : D × ℝ) i :
     (assembledBlock N k Φ kp v p).oscillation n x i =
       ∑ j ∈ modes N, (v j n x.1 i * character j (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := by
-  have he := sumBlock_represents (modes N) k Φ kp (fun j => modeBlock j k Φ kp (v j) (p j))
-    (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
   change (sumBlock (modes N) k Φ kp (fun j => modeBlock j k Φ kp (v j) (p j))).oscillation n x i = _
-  rw [he]
-  simp only [Finset.sum_apply, modeBlock_value]
+  rw [(sumBlock_represents (modes N) k Φ kp (fun j => modeBlock j k Φ kp (v j) (p j))
+      (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl))]
+  simp [Finset.sum_apply, modeBlock_value]
 
-theorem assembledBlock_pressure_value {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ)
-    (n : ℕ) (x : D × ℝ) :
+theorem assembledBlock_pressure_value {D} N k Φ
+    kp v p
+    n (x : D × ℝ) :
     (assembledBlock N k Φ kp v p).oscillatoryPressure n x =
       ∑ j ∈ modes N, (p j n x.1 * character j (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := by
-  classical
   change (field (∑ j ∈ modes N, (modeBlock j k Φ kp (v j) (p j)).pressure n)
     (k n) (Φ n) (kp n) x).re = _
-  simp only [field, evaluate_eq_hom, map_sum, Complex.re_sum]
+  simp only [field, evaluate_eq_hom, map_sum, re_sum]
   apply Finset.sum_congr rfl
   intro j hj
   exact modeBlock_pressure_value j k Φ kp (v j) (p j) n x
 
-theorem residualSource_field {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (c : Context D) (u : State D) (b : HarmonicBlock D)
-    (G A : HarmonicResidual.BlockCoefficients D) (N : ℕ)
-    (hN : (HarmonicResidual.residualBlock c u b G A).BandLimited N)
-    (n : ℕ) (x : D × ℝ) (i : Fin 3) :
-    (HarmonicResidual.residualBlock c u b G A).oscillation n x i =
-      ∑ j ∈ modes N, (residualSource c u b G A j n x.1 i *
-        character j (b.frequency n * b.phase n x.1 + (b.angularFrequency n : ℝ) * x.2)).re := by
-  rw [← assembledBlock_value N b.frequency b.phase b.angularFrequency
-    (residualSource c u b G A) (fun _ _ _ => 0)]
-  change (field _ (b.frequency n) (b.phase n) (b.angularFrequency n) x).re =
-    (field _ (b.frequency n) (b.phase n) (b.angularFrequency n) x).re
-  rw [residualSource_reconstruct c u b G A N hN n i]
-
-theorem finite_cancellation {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (c : Context D) (u : State D) (b : HarmonicBlock D)
-    (G A : HarmonicResidual.BlockCoefficients D) (N : ℕ)
+theorem finite_cancellation {D} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    c u b
+    G A N
     (hN : (HarmonicResidual.residualBlock c u b G A).BandLimited N)
     (res : ℤ → ℕ → D × ℝ → ComplexVector)
-    (good gaussian : ℤ → ℕ → D → ComplexVector)
-    (n : ℕ) (x : D × ℝ)
+    good gaussian
+    n x
     (hcancel : ∀ j ∈ modes N, ∀ i,
       res j n x i + residualSource c u b G A j n x.1 i *
         character j (b.frequency n * b.phase n x.1 + (b.angularFrequency n : ℝ) * x.2) =
@@ -845,36 +757,42 @@ theorem finite_cancellation {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D
       (assembledBlock N b.frequency b.phase b.angularFrequency good (fun _ _ _ => 0)).oscillation n x +
         (assembledBlock N b.frequency b.phase b.angularFrequency gaussian (fun _ _ _ => 0)).oscillation n x := by
   funext i
-  simp only [Pi.add_apply, residualSource_field c u b G A N hN, assembledBlock_value]
+  simp only [Pi.add_apply, (fun {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
+      c u b
+      (G A : HarmonicResidual.BlockCoefficients D) N
+      (hN : (HarmonicResidual.residualBlock c u b G A).BandLimited N)
+      n x i ↦ show (HarmonicResidual.residualBlock c u b G A).oscillation n x i =
+        ∑ j ∈ modes N, (residualSource c u b G A j n x.1 i *
+          character j (b.frequency n * b.phase n x.1 + (b.angularFrequency n : ℝ) * x.2)).re by
+      rw [← assembledBlock_value N b.frequency b.phase b.angularFrequency
+        (residualSource c u b G A) (fun _ _ _ => 0)]
+      change (field _ (b.frequency n) (b.phase n) (b.angularFrequency n) x).re =
+        (field _ (b.frequency n) (b.phase n) (b.angularFrequency n) x).re
+      rw [residualSource_reconstruct c u b G A N hN n i]) c u b G A N hN, assembledBlock_value]
   rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j hj
-  have hh := congrArg Complex.re (hcancel j hj i)
-  simpa only [Complex.add_re, add_mul] using hh
+  simpa only [add_re, add_mul] using (congrArg re (hcancel j hj i))
 
 /-- The real differential operator commutes with the actual finite sum
 of real parts. This connects the coefficient cancellation to one field. -/
 theorem real_linearResidual_sum {E ι : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (J : Finset ι) {U : Set E} (hU : IsOpen U) (ε : ℝ) (R : E → ℝ)
-    {Vr Vθ Vz : E → E} (Vt : E → E)
+    J {U} (hU : IsOpen U) ε R
+    {Vr Vθ Vz} Vt
     (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    (B : E → Fin 3 → ℝ) (v : ι → E → ComplexVector) (p : ι → E → ℂ)
-    (hv : ∀ l ∈ J, ∀ i, ContDiffOn ℝ ∞ (fun y => v l y i) U)
-    (hp : ∀ l ∈ J, ContDiffOn ℝ ∞ (p l) U) {x : E}
-    (hB : ∀ i, DifferentiableAt ℝ (fun y => B y i) x) (hx : x ∈ U) :
+    B (v : ι → E → ComplexVector) (p : ι → E → ℂ)
+    (hv : ∀ l ∈ J, ∀ i, ContDiffOn ℝ ∞ (v l · i) U)
+    (hp : ∀ l ∈ J, ContDiffOn ℝ ∞ (p l) U) {x}
+    (hB : ∀ i, DifferentiableAt ℝ (B · i) x) (hx : x ∈ U) :
     LinearWaveResidual.realComponentLinearResidual ε R Vr Vθ Vz Vt B
       (fun y i => ∑ l ∈ J, (v l y i).re) (fun y => ∑ l ∈ J, (p l y).re) x =
         fun i => ∑ l ∈ J, (LinearWaveResidual.linearResidual ε R Vr Vθ Vz Vt
           (LinearWaveResidual.realLift B) (v l) (p l) x i).re := by
-  have hs (i : Fin 3) : ContDiffOn ℝ ∞ (fun y => (∑ l ∈ J, v l) y i) U := by
-    simpa only [Finset.sum_apply] using ContDiffOn.sum (fun l hl => hv l hl i)
-  have hps : ContDiffOn ℝ ∞ (fun y => (∑ l ∈ J, p l) y) U := by
-    simpa only [Finset.sum_apply] using ContDiffOn.sum hp
-  have he := LinearWaveResidual.realMap_linearResidual Complex.reCLM ε R Vt hU hr hθ hz hs hB
-    ((hps.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) hx
+  have he := LinearWaveResidual.realMap_linearResidual reCLM ε R Vt hU hr hθ hz (fun i ↦ show ContDiffOn ℝ ∞ ((∑ l ∈ J, v l) · i) U by simpa [Finset.sum_apply] using ContDiffOn.sum (fun l hl => hv l hl i)) hB
+    (((show ContDiffOn ℝ ∞ ((∑ l ∈ J, p l) ·) U by simpa [Finset.sum_apply] using ContDiffOn.sum hp).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) hx
   rw [HarmonicResidual.Actual.linearResidual_sum J hU ε R Vt hr hθ hz
     (LinearWaveResidual.realLift B) v p hv hp hx] at he
-  simpa only [Finset.sum_apply, Complex.reCLM_apply, Complex.re_sum] using he.symm
+  simpa [Finset.sum_apply, reCLM_apply, re_sum] using he.symm
 
 /-! ## Restriction of actual native coefficients to the angular section -/
 
@@ -887,12 +805,12 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 noncomputable def sectionStrip (s : StripData ((P × ℝ) × Plane)) : StripData (P × Plane) :=
   SignedWaveUpdate.sectionStrip (reindexStrip (angleShuffle (P := P)) s)
 
-theorem actualCarrier_character (base : WaveCoefficients ((P × ℝ) × Plane))
-    (b : HarmonicBlock (P × Plane)) (j : ℤ) (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (n : ℕ) (x : (P × Plane) × ℝ) :
+theorem actualCarrier_character base
+    b j (hfrequency : ∀ n, b.frequency n ≠ 0)
+    n (x : (P × Plane) × ℝ) :
     carrier ((actualCarrier base b j).frequency n) ((actualCarrier base b j).phase n) (angleShuffle x) =
       character j (b.frequency n * b.phase n x.1 + (b.angularFrequency n : ℝ) * x.2) := by
-  have he := congrArg Complex.ofReal (actualCarrier_phase base b j hfrequency n x.1 x.2)
+  have he := congrArg ofReal (actualCarrier_phase base b j hfrequency n x.1 x.2)
   push_cast at he
   unfold character carrier phaseFactor
   congr 1
@@ -998,8 +916,8 @@ structure LocalControl (r : Reference P) (charts : BandCharts P)
   patch : ℕ → Set Plane
   patch_open : ∀ n, IsOpen (patch n)
   patch_injective : ∀ n, InjOn TorusAverages.quotientPoint
-    ((fun z => (bandGeometry r charts n).center + (bandGeometry r charts n).basis z) '' patch n)
-  cutoff_support : ∀ n, Function.support r.cutoff ⊆ patch n
+    (((bandGeometry r charts n).center + (bandGeometry r charts n).basis ·) '' patch n)
+  cutoff_support : ∀ n, support r.cutoff ⊆ patch n
   domain_patch : ∀ n x, x ∈ s.domain → (bandGeometry r charts n).coordinates (copy n) x.2 ∈ patch n
   cutoff_match : ∀ n, EqOn (nativeCutoff r charts copy n) (slot.cutoff n) s.domain
 
@@ -1070,39 +988,36 @@ variable {D} {N : ℕ} {α κ : ℝ} (C : D.controls N α κ)
 end AssemblyData
 
 theorem along_finset_sum {E F ι : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (J : Finset ι) (V : E → E)
-    (f : ι → E → F) {x : E} (hf : ∀ j ∈ J, DifferentiableAt ℝ (f j) x) :
-    along V (fun y => ∑ j ∈ J, f j y) x = ∑ j ∈ J, along V (f j) x := by
-  simp only [along, fderiv_fun_sum hf, _root_.sum_apply]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] J V
+    (f : ι → E → F) {x} (hf : ∀ j ∈ J, DifferentiableAt ℝ (f j) x) :
+    along V (∑ j ∈ J, f j ·) x = ∑ j ∈ J, along V (f j) x := by
+  simp [along, fderiv_fun_sum hf, _root_.sum_apply]
 
 theorem divergence_finset_sum {E ι : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (J : Finset ι) (R : E → ℝ) (Vr Vθ Vz : E → E) (v : ι → E → ComplexVector) {x : E}
-    (hv : ∀ j ∈ J, ∀ i, DifferentiableAt ℝ (fun y => v j y i) x) :
+    J R Vr Vθ Vz (v : ι → E → ComplexVector) {x}
+    (hv : ∀ j ∈ J, ∀ i, DifferentiableAt ℝ (v j · i) x) :
     cylindricalDivergence R Vr Vθ Vz (fun y i => ∑ j ∈ J, v j y i) x =
-      ∑ j ∈ J, cylindricalDivergence R Vr Vθ Vz (v j) x := by
-  simp only [cylindricalDivergence, along_finset_sum J Vr _ (fun j hj => hv j hj 0),
-    along_finset_sum J Vθ _ (fun j hj => hv j hj 1),
-    along_finset_sum J Vz _ (fun j hj => hv j hj 2), Finset.smul_sum, Finset.sum_add_distrib]
+      ∑ j ∈ J, cylindricalDivergence R Vr Vθ Vz (v j) x := by simp_all [cylindricalDivergence, Finset.smul_sum, Finset.sum_add_distrib, along_finset_sum]
 
 theorem divergence_map {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : ℂ →L[ℝ] ℂ) (R : E → ℝ) (Vr Vθ Vz : E → E) {v : E → ComplexVector} {x : E}
-    (hv : ∀ i, DifferentiableAt ℝ (fun y => v y i) x) :
+    (L : ℂ →L[ℝ] ℂ) R Vr Vθ Vz {v} {x : E}
+    (hv : ∀ i, DifferentiableAt ℝ (v · i) x) :
     cylindricalDivergence R Vr Vθ Vz (fun y i => L (v y i)) x =
       L (cylindricalDivergence R Vr Vθ Vz v x) := by
   simp only [cylindricalDivergence, LinearWaveResidual.along_map L _ (hv _), map_add, map_smul]
 
 theorem real_divergence_sum_zero {E ι : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (J : Finset ι) (R : E → ℝ) (Vr Vθ Vz : E → E) (v : ι → E → ComplexVector) {x : E}
-    (hv : ∀ j ∈ J, ∀ i, DifferentiableAt ℝ (fun y => v j y i) x)
+    J R Vr Vθ Vz (v : ι → E → ComplexVector) {x}
+    (hv : ∀ j ∈ J, ∀ i, DifferentiableAt ℝ (v j · i) x)
     (hdiv : ∀ j ∈ J, cylindricalDivergence R Vr Vθ Vz (v j) x = 0) :
     cylindricalDivergence R Vr Vθ Vz (fun y i => ((∑ j ∈ J, (v j y i).re : ℝ) : ℂ)) x = 0 := by
-  let L : ℂ →L[ℝ] ℂ := Complex.ofRealCLM.comp Complex.reCLM
-  have hs (i : Fin 3) : DifferentiableAt ℝ (fun y => ∑ j ∈ J, v j y i) x :=
+  let L : ℂ →L[ℝ] ℂ := ofRealCLM.comp reCLM
+  have hs (i : Fin 3) : DifferentiableAt ℝ (∑ j ∈ J, v j · i) x :=
     DifferentiableAt.fun_sum (fun j hj => hv j hj i)
   have he := divergence_map L R Vr Vθ Vz hs
   rw [divergence_finset_sum J R Vr Vθ Vz v hv, Finset.sum_eq_zero hdiv, map_zero] at he
-  simpa only [L, ContinuousLinearMap.comp_apply, Complex.reCLM_apply, Complex.ofRealCLM_apply,
-    Complex.re_sum] using he
+  simpa [L, ContinuousLinearMap.comp_apply, reCLM_apply, ofRealCLM_apply,
+    re_sum] using he
 
 namespace AssemblyData
 

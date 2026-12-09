@@ -60,60 +60,52 @@ def zeroGraphField (t : Icc (0 : ℝ) T) : SmoothL2Field Space where
 def zeroGraphCoefficient : SmoothTimeField (Icc (0 : ℝ) T) Space Space :=
   A.toSmoothTimeField.precompLinear (ContinuousLinearMap.inl ℝ Space ℝ)
 
-@[simp] theorem zeroGraphField_apply (t : Icc (0 : ℝ) T) (x : Space) :
-    (A.zeroGraphField t).field x=A.pointField t (coveringMap P (x,0)) := by
-  simp only [zeroGraphField,physicalPointField,EulerCylinderPhysicalTensor.physicalField,
-    EulerGraphPressurePotential.cylinderGraph,coveringMap,inner_zero_left,mul_zero]
+@[simp] theorem zeroGraphField_apply t x :
+    (A.zeroGraphField t).field x=A.pointField t (coveringMap P (x,0)) := by simp [zeroGraphField, physicalPointField, EulerCylinderPhysicalTensor.physicalField, EulerGraphPressurePotential.cylinderGraph, coveringMap, inner_zero_left, mul_zero]
 
-@[simp] theorem zeroGraphCoefficient_apply (t : Icc (0 : ℝ) T) (x : Space) :
+@[simp] theorem zeroGraphCoefficient_apply t x :
     A.zeroGraphCoefficient.field t x=(A.zeroGraphField t).field x := by
   rw [zeroGraphField_apply]
   rfl
 
-theorem zeroGraphField_jetLp (n : ℕ) (t : Icc (0 : ℝ) T) :
-    (A.zeroGraphField t).jetLp n=A.physicalTensorPath 1 0 n t := by
-  apply Lp.ext
-  exact (SmoothL2Field.jetLp_ae _ n).trans (A.physicalTensorPath_ae 1 0 n t).symm
+theorem zeroGraphField_jetLp n t :
+    (A.zeroGraphField t).jetLp n=A.physicalTensorPath 1 0 n t := by aesop
 
-theorem zeroGraphField_jetLp_continuous (n : ℕ) :
+theorem zeroGraphField_jetLp_continuous n :
     Continuous (fun t => (A.zeroGraphField t).jetLp n) := by
-  simp only [zeroGraphField_jetLp]
-  exact (A.physicalTensorPath 1 0 n).continuous
+  simp [zeroGraphField_jetLp]
+  apply (A.physicalTensorPath 1 0 n).continuous
 
 variable (ρ C : ℝ) (hρ : 0 < ρ) (hC : 0 ≤ C)
   (hb : ∀ n (t : Icc (0 : ℝ) T), weightedNorm P 6 n ρ (A.realization (n+6) t) ≤ C)
 
 include hρ hC hb in
-theorem zeroGraphCoefficient_bound (n : ℕ) :
+theorem zeroGraphCoefficient_bound n :
     ‖A.zeroGraphCoefficient.jet n‖ ≤ (sobolevEmbeddingConstant P 3*C)*
       (‖coordinateEquiv.symm.toContinuousLinearMap‖*ρ⁻¹)^n*(n.factorial : ℝ)^2 := by
-  have h := A.toSmoothTimeField.precompLinear_jet_norm_le
-    (ContinuousLinearMap.inl ℝ Space ℝ) n
-  have hL := pow_le_pow_left₀ (norm_nonneg (ContinuousLinearMap.inl ℝ Space ℝ))
-    EulerLiftedSmoothTimeField.spatialInjection_norm n
-  have hh := h.trans (mul_le_mul_of_nonneg_left hL (norm_nonneg (A.toSmoothTimeField.jet n)))
-  simp only [one_pow,mul_one] at hh
-  exact hh.trans (A.toSmoothTimeField_jet_weighted n ρ C hρ hC (hb n))
+  have hh := (A.toSmoothTimeField.precompLinear_jet_norm_le
+      (ContinuousLinearMap.inl ℝ Space ℝ) n).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg (ContinuousLinearMap.inl ℝ Space ℝ))
+      EulerLiftedSmoothTimeField.spatialInjection_norm n) (norm_nonneg (A.toSmoothTimeField.jet n)))
+  simp [one_pow,mul_one] at hh
+  apply hh.trans (A.toSmoothTimeField_jet_weighted n ρ C hρ hC (hb n))
 
 include hρ hC hb in
-theorem zeroGraphField_bound (t : Icc (0 : ℝ) T) :
+theorem zeroGraphField_bound t :
     (A.zeroGraphField t).HasJetBound
       (Real.sqrt (2/P+2*P)*C*(1+‖coordinateEquiv.symm.toContinuousLinearMap‖*ρ⁻¹))
       (4*(‖coordinateEquiv.symm.toContinuousLinearMap‖*ρ⁻¹)) := by
   let f : LiftTangent → Space := A.toSmoothTimeField.field t
-  have he : (A.zeroGraphField t).field = f ∘ graphMap 1 (0 : Space) := by
-    funext x
-    rw [zeroGraphField_apply]
-    change A.pointField t (coveringMap P (x,0)) = A.pointField t (coveringMap P (x,1*inner ℝ (0 : Space) x))
-    rw [inner_zero_left,mul_zero]
-  apply (SmoothL2Field.hasJetBound_iff _ _ _).mpr
+  apply (SmoothL2Field.hasJetBound_iff _ _ _).2
   intro n
-  have hh := (graph_Lp_bound P f (cover_periodic P (A.pointField t))
-    (A.toSmoothTimeField.smooth t) 1 0 C (‖coordinateEquiv.symm.toContinuousLinearMap‖*ρ⁻¹)
-    hC (by positivity)
-    (fun j => A.coverTensor_memLp j t)
-    (fun j => A.coverTensor_weighted j ρ C hρ t (hb j t)) n).2
-  rw [he]
-  simpa only [graphFactor,norm_zero,mul_zero,add_zero,mul_one] using hh
+  rw [(show (A.zeroGraphField t).field = f ∘ graphMap 1 (0 : Space) by
+      funext x
+      rw [zeroGraphField_apply]
+      change A.pointField t (coveringMap P (x,0)) = A.pointField t (coveringMap P (x,1*inner ℝ (0 : Space) x))
+      rw [inner_zero_left,mul_zero])]
+  simpa [graphFactor,norm_zero,mul_zero,add_zero,mul_one] using ((graph_Lp_bound P f (cover_periodic P (A.pointField t))
+      (A.toSmoothTimeField.smooth t) 1 0 C (‖coordinateEquiv.symm.toContinuousLinearMap‖*ρ⁻¹)
+      hC (by positivity)
+      (A.coverTensor_memLp · t)
+      (fun j => A.coverTensor_weighted j ρ C hρ t (hb j t)) n).2)
 
 end EulerAllOrderCorrectionData.FieldTower

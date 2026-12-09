@@ -50,21 +50,9 @@ noncomputable def scalarData : CopyData ((P × ℝ) × Plane) Frequency :=
     (fun n => (div_pos (hL n) (hc n)).le)
     (fun n => ActualGaussianCoverage.nativeCutoff (r n) (L n) (hr n) (hL n) (rate n))
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem scalarData_amplitude (n : ℕ) (k : Frequency) :
-    (scalarData base t f g r L rate hr hL hc).amplitude n k =
-      ParticularWaveBounds.complexCopyVelocity (t n) (f n) (g n)
-        (div_pos (hL n) (hc n)).le k := rfl
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem scalarData_pressure (n : ℕ) (k : Frequency) :
-    (scalarData base t f g r L rate hr hL hc).pressure n k =
-      ParticularWaveBounds.complexCopyPressure (t n) (f n) (g n)
-        (div_pos (hL n) (hc n)).le k (base.frequency n) := rfl
-
 variable
     (hinj : ∀ n, InjOn TorusAverages.quotientPoint
-      ((fun z => (g n).center + (g n).basis z) ''
+      (((g n).center + (g n).basis ·) ''
         ActualGaussianCoverage.outerCell (r n) (L n) (rate n)))
 
 noncomputable def scalarCells : Cells ((P × ℝ) × Plane) Frequency :=
@@ -72,7 +60,7 @@ noncomputable def scalarCells : Cells ((P × ℝ) × Plane) Frequency :=
     (fun _ => ActualGaussianCoverage.outerCell_compact _ _ _) hinj
 
 omit [NormedSpace ℝ P] in
-theorem scalarData_cutoff_support (n : ℕ) (k : Frequency) :
+theorem scalarData_cutoff_support n k :
     support ((scalarData base t f g r L rate hr hL hc).cutoff n k) ⊆
       (scalarCells g r L rate hinj).carrier n k :=
   native_cutoff_support (g n)
@@ -87,52 +75,54 @@ include hf hinj
 
 /-- Outside the source carrier, each padded native cell has a zero
 cutoff or a zero whole-path Volterra solve. -/
-theorem scalarData_native_zero_alternative (n : ℕ) (k : Frequency)
-    {x : (P × ℝ) × Plane} (hx : x.1.1 ∈ U)
+theorem scalarData_native_zero_alternative n k
+    {x} (hx : x.1.1 ∈ U)
     (hk : x ∈ (scalarCells g r L rate hinj).carrier n k)
     (hn : (x.1.1, x.2) ∉ ActualGaussianCoverage.sourceRegion (S n) (g n) (r n) (L n) (rate n)) :
     ((scalarData base t f g r L rate hr hL hc).cutoff n k =ᶠ[𝓝 x] fun _ => 0) ∨
     (((scalarData base t f g r L rate hr hL hc).amplitude n k =ᶠ[𝓝 x] fun _ => 0) ∧
      ((scalarData base t f g r L rate hr hL hc).pressure n k =ᶠ[𝓝 x] fun _ => 0)) := by
-  have hk' : (g n).coordinates k x.2 ∈ ActualGaussianCoverage.outerCell (r n) (L n) (rate n) := hk
   by_cases ht : ((g n).coordinates k x.2).2 ∈ Ioo 0 (L n / rate n)
-  · have hzero (hpath : ∀ v ∈ Icc 0 (L n / rate n),
+  · have hB (hA : ∀ v ∈ Icc 0 (L n / rate n),
         (x.1.1, (g n).path k x.2 v) ∉
           ActualGaussianCoverage.sourceRegion (S n) (g n) (r n) (L n) (rate n)) :
         ((scalarData base t f g r L rate hr hL hc).amplitude n k =ᶠ[𝓝 x] fun _ => 0) ∧
         ((scalarData base t f g r L rate hr hL hc).pressure n k =ᶠ[𝓝 x] fun _ => 0) := by
-      rw [scalarData_amplitude, scalarData_pressure]
+      rw [(fun n k ↦ (rfl : (scalarData base t f g r L rate hr hL hc).amplitude n k =
+        ParticularWaveBounds.complexCopyVelocity (t n) (f n) (g n)
+          (div_pos (hL n) (hc n)).le k)), (fun n k ↦ (rfl : (scalarData base t f g r L rate hr hL hc).pressure n k =
+        ParticularWaveBounds.complexCopyPressure (t n) (f n) (g n)
+          (div_pos (hL n) (hc n)).le k (base.frequency n)))]
       exact ⟨ActualGaussianCoverage.complexCopyVelocity_zero_germ _ _ _ _
-        (fun v hv => hf n (x.1, (g n).path k x.2 v) hx (hpath v hv)),
+        (fun v hv => hf n (x.1, (g n).path k x.2 v) hx (hA v hv)),
         LabelSupportPreservation.complexCopyPressure_zero_germ _ _ _ _ _ ht
-        (fun v hv => hf n (x.1, (g n).path k x.2 v) hx (hpath v hv))⟩
+        (fun v hv => hf n (x.1, (g n).path k x.2 v) hx (hA v hv))⟩
     by_cases hp : x.1.1 ∈ S n
     · by_cases hxi : ((g n).coordinates k x.2).1 ∈ Icc (-(r n)) (r n)
       · left
-        have htime : ((g n).coordinates k x.2).2 ∉
-            Icc ((L n / rate n) / 6) (5 * (L n / rate n) / 6) := by
-          intro hv
-          apply hn
-          exact ⟨hp, mem_iUnion.mpr ⟨k, hxi, hv⟩⟩
         exact (LabelSupportPreservation.nativeCutoff_source_time_zero_germ
-          (hr n) (hL n) (hc n) htime).comp_tendsto
+          (hr n) (hL n) (hc n) (show ((g n).coordinates k x.2).2 ∉
+            Icc ((L n / rate n) / 6) (5 * (L n / rate n) / 6) by
+              intro hv
+              apply hn
+              exact ⟨hp, mem_iUnion.2 ⟨k, hxi, hv⟩⟩)).comp_tendsto
             (((g n).coordinates_contDiff k).continuous.comp continuous_snd).continuousAt
       · right
-        apply hzero
+        apply hB
         intro v hv hh
-        obtain ⟨i, hi⟩ := mem_iUnion.mp hh.2
+        obtain ⟨i, hi⟩ := mem_iUnion.1 hh.2
         exact ActualGaussianCoverage.path_sourceCell_excluded (g n) (hr n) (hL n) (hc n)
-          (hinj n) hk' hxi v hv i hi
+          (hinj n) (hk : (g n).coordinates k x.2 ∈ ActualGaussianCoverage.outerCell (r n) (L n) (rate n)) hxi v hv i hi
     · right
-      exact hzero (fun _ _ hh => hp hh.1)
+      exact hB (fun _ _ hh => hp hh.1)
   · left
     exact (ActualGaussianCoverage.nativeCutoff_time_zero_germ
       (hr n) (hL n) (hc n) ht).comp_tendsto
         (((g n).coordinates_contDiff k).continuous.comp continuous_snd).continuousAt
 
-theorem scalarData_zero_germs (s : StripData ((P × ℝ) × Plane))
-    (d : GraphDirections ((P × ℝ) × Plane)) (n : ℕ)
-    {x : (P × ℝ) × Plane} (hx : x.1.1 ∈ U)
+theorem scalarData_zero_germs s
+    d n
+    {x} (hx : x.1.1 ∈ U)
     (hn : (x.1.1, x.2) ∉ ActualGaussianCoverage.sourceRegion (S n) (g n) (r n) (L n) (rate n)) :
     let a := scalarData base t f g r L rate hr hL hc
     ((a.commonCorrected s d).amplitude n =ᶠ[𝓝 x] fun _ => 0) ∧

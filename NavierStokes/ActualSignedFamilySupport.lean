@@ -35,30 +35,30 @@ open Set Function Filter ProblemStatement CorrectionInitialization
 open CorrectionInitialization.ActualPrimary PhysicalWaveSum PhysicalCopyBounds
 open scoped Topology ContDiff
 
-theorem gate_zeroCopies {H : ℕ} {K : Type*} :
+attribute [local simp] DependentSignedPhysicalFamily.zeroCopies
+
+theorem gate_zeroCopies {H} {K} :
     PositiveTimeCopyFamily.gate
       (DependentSignedPhysicalFamily.zeroCopies : CopyFamily H K) =
-        DependentSignedPhysicalFamily.zeroCopies := by
-  simp only [PositiveTimeCopyFamily.gate, DependentSignedPhysicalFamily.zeroCopies, ite_self]
+        DependentSignedPhysicalFamily.zeroCopies := by simp [PositiveTimeCopyFamily.gate, ite_self]
 
-theorem gate_copyAt {H : ℕ} {K : Type*}
+theorem gate_copyAt {H} {K}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
-    (L : BandLabel) :
+    L :
     PositiveTimeCopyFamily.gate (f.copyAt copies L) =
       f.copyAt (fun l => PositiveTimeCopyFamily.gate (copies l)) L := by
-  classical
   by_cases hL : L ∈ f.active
   · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
   · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL, gate_zeroCopies]
 
-theorem gate_diagonal {H : ℕ} {K : Type*}
+theorem gate_diagonal {H} {K}
     (f : BandLabel → CopyFamily H K) :
     PositiveTimeCopyFamily.gate (DependentSignedPhysicalFamily.diagonal f) =
       DependentSignedPhysicalFamily.diagonal
         (fun L => PositiveTimeCopyFamily.gate (f L)) := rfl
 
-theorem gate_assembled {H : ℕ} {K : Type*}
+theorem gate_assembled {H} {K}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K) :
     PositiveTimeCopyFamily.gate (f.assembled copies) =
@@ -69,10 +69,10 @@ theorem gate_assembled {H : ℕ} {K : Type*}
   funext L
   exact gate_copyAt f copies L
 
-theorem gated_assembled_support {H : ℕ} {K : Type*}
+theorem gated_assembled_support {H} {K}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
-    {a b h r Z : ℝ} {gap : ℕ}
+    {a b h r Z} {gap}
     (hs : ∀ L, LocalPhysicalCopyBounds.SupportData
       (PositiveTimeCopyFamily.gate (copies L)) a b h r Z gap) :
     LocalPhysicalCopyBounds.SupportData
@@ -80,10 +80,10 @@ theorem gated_assembled_support {H : ℕ} {K : Type*}
   rw [gate_assembled]
   exact DependentSignedPhysicalFamily.diagonalSupport _ (f.branchSupport _ hs)
 
-theorem gated_assembled_smooth {H : ℕ} {K : Type*}
+theorem gated_assembled_smooth {H} {K}
     (f : DependentSignedPhysicalFamily.Family)
     (copies : ActualSignedPhysicalData.NativeLabel f.active → CopyFamily H K)
-    {a h r : ℝ}
+    {a h r}
     (hs : ∀ L, LocalPhysicalCopyBounds.SmoothData
       (PositiveTimeCopyFamily.gate (copies L)) a h r) :
     LocalPhysicalCopyBounds.SmoothData
@@ -114,7 +114,7 @@ include hgeo
 
 /-- Global support of the aggregate follows from the primitive masks and
 targets of its selected singletons. -/
-theorem potential_support (i : Fin 3) :
+theorem potential_support i :
     LocalPhysicalCopyBounds.SupportData (potentialCopies s i)
       ActualPolarCoverage.inner ActualPolarCoverage.outer h slots.radius 2 0 := by
   apply gated_assembled_support
@@ -146,7 +146,7 @@ variable
 include hn
 
 /-- Only the native regularity near actual copy support is used. -/
-theorem potential_smooth (i : Fin 3) :
+theorem potential_smooth i :
     LocalPhysicalCopyBounds.SmoothData (potentialCopies s i)
       ActualPolarCoverage.inner h slots.radius := by
   apply gated_assembled_smooth
@@ -176,48 +176,44 @@ omit hgeo hn
 
 /-- A nonzero original potential amplitude at positive lift time lies in
 the actual source strip. No geometry or output estimate is assumed. -/
-theorem potential_source_domain (i : Fin 3) (k : TorusInverse.Frequency)
-    (I : WaveIndex 1) (x : PhysicalGraphBounds.LiftPoint)
+theorem potential_source_domain i k
+    I (x : PhysicalGraphBounds.LiftPoint)
     (hx : x ∈ PositiveTimeCopyFamily.liftPast)
     (hne : ((ActualSignedExterior.family s).potentialCopies slots outgoing.data.h_pos.le i).amplitude
       k I x ≠ 0) :
     x ∈ (CartesianCopySource.pullStrip ActualPrimaryBounds.strip
       ActualPolarCoverage.inner ActualPolarCoverage.outer ActualPolarCoverage.inner_pos).domain := by
-  classical
   change ((ActualSignedExterior.family s).copyAt
     (fun L => ActualSignedPhysicalData.potentialFamily slots outgoing.data.h_pos.le
       ((ActualSignedExterior.family s).singleton L) i) I.1).amplitude k I x ≠ 0 at hne
   by_cases hI : I.1 ∈ (ActualSignedExterior.family s).active
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hI] at hne
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hI] at hne
     exact PositiveTimeSignedData.potential_source_domain slots outgoing.data.h_pos.le
       ((ActualSignedExterior.family s).singleton ⟨I.1.val, I.1.property, hI⟩)
       (PositiveTimeSignedData.singletonLocalization s ⟨I.1.val, I.1.property, hI⟩)
       outgoing.data.h_pos outgoing.data.h_lt_half
       (PrimaryTargetBounds.leftRadius_pos nominal)
       (PrimaryTargetBounds.rightRadius_pos nominal) i k I x hx hne
-  · exact (hne (by simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hI,
-      DependentSignedPhysicalFamily.zeroCopies])).elim
+  · simp_all [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hI, dite_eq_right]
 
-theorem pressure_source_domain (k : TorusInverse.Frequency)
-    (I : WaveIndex 1) (x : PhysicalGraphBounds.LiftPoint)
+theorem pressure_source_domain k
+    I (x : PhysicalGraphBounds.LiftPoint)
     (hx : x ∈ PositiveTimeCopyFamily.liftPast)
     (hne : ((ActualSignedExterior.family s).pressureCopies slots outgoing.data.h_pos.le).amplitude
       k I x ≠ 0) :
     x ∈ (CartesianCopySource.pullStrip ActualPrimaryBounds.strip
       ActualPolarCoverage.inner ActualPolarCoverage.outer ActualPolarCoverage.inner_pos).domain := by
-  classical
   change ((ActualSignedExterior.family s).copyAt
     (fun L => ActualSignedPhysicalData.pressureFamily slots outgoing.data.h_pos.le
       ((ActualSignedExterior.family s).singleton L)) I.1).amplitude k I x ≠ 0 at hne
   by_cases hI : I.1 ∈ (ActualSignedExterior.family s).active
-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hI] at hne
+  · simp [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hI] at hne
     exact PositiveTimeSignedData.pressure_source_domain slots outgoing.data.h_pos.le
       ((ActualSignedExterior.family s).singleton ⟨I.1.val, I.1.property, hI⟩)
       (PositiveTimeSignedData.singletonLocalization s ⟨I.1.val, I.1.property, hI⟩)
       outgoing.data.h_pos outgoing.data.h_lt_half
       (PrimaryTargetBounds.leftRadius_pos nominal)
       (PrimaryTargetBounds.rightRadius_pos nominal) k I x hx hne
-  · exact (hne (by simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hI,
-      DependentSignedPhysicalFamily.zeroCopies])).elim
+  · simp_all [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hI, dite_eq_right]
 
 end NavierStokes.ActualSignedFamilySupport

@@ -26,6 +26,7 @@ public import Init.Tactics
 public import Mathlib.Algebra.Polynomial.Laurent
 public import NavierStokes.AxisymmetricResidual
 public import NavierStokes.HarmonicFields
+open Finset
 
 @[expose] public section
 
@@ -46,74 +47,69 @@ open HarmonicFields CorrectionState
 open scoped BigOperators ContDiff Topology ComplexConjugate
 
 noncomputable def conjugatePair {D : Type} (j : ℤ) (a : D → ℂ) : Coefficients D := by
-  let c : Coefficients D := AddMonoidAlgebra.single j (fun x => a x / 2)
+  let c : Coefficients D := AddMonoidAlgebra.single j (a · / 2)
   exact c + conjugateReverse c
 
-theorem evaluate_conjugatePair {D : Type} (j : ℤ) (a : D → ℂ) (x : D) (φ : ℝ) :
+theorem evaluate_conjugatePair {D} j a (x : D) φ :
     evaluate (conjugatePair j a) x φ = ((a x * character j φ).re : ℂ) := by
   rw [conjugatePair, evaluate_add, evaluate_conjugateReverse, evaluate_single,
     Complex.re_eq_add_conj]
-  simp only [map_mul, map_div₀, map_ofNat]
+  simp [map_mul, map_div₀, map_ofNat]
   ring
 
-theorem field_conjugatePair {D : Type} (j : ℤ) (a : D → ℂ) (k : ℝ) (Φ : D → ℝ)
-    (kp : ℤ) (p : D × ℝ) :
+theorem field_conjugatePair {D} j a k Φ
+    kp (p : D × ℝ) :
     field (conjugatePair j a) k Φ kp p =
       ((a p.1 * character j (k * Φ p.1 + (kp : ℝ) * p.2)).re : ℂ) :=
   evaluate_conjugatePair j a p.1 _
 
-theorem conjugatePair_symmetric {D : Type} (j : ℤ) (a : D → ℂ) :
+theorem conjugatePair_symmetric {D} j (a : D → ℂ) :
     ConjugateSymmetric (conjugatePair j a) := by
-  classical
   intro m x
-  let c : Coefficients D := AddMonoidAlgebra.single j (fun x => a x / 2)
+  let c : Coefficients D := AddMonoidAlgebra.single j (a · / 2)
   change c (-m) x + conj (c (-(-m)) x) = conj (c m x + conj (c (-m) x))
-  simp only [map_add, neg_neg, starRingEnd_self_apply]
+  simp [map_add, neg_neg, starRingEnd_self_apply]
   exact add_comm _ _
 
-theorem band_single {D : Type} (j : ℤ) (a : D → ℂ) :
-    HarmonicFields.BandLimited (AddMonoidAlgebra.single j a : Coefficients D) j.natAbs := by
+theorem band_single {D : Type} j a :
+    BandLimited (AddMonoidAlgebra.single j a : Coefficients D) j.natAbs := by
   intro m hm
-  have he := Finset.mem_singleton.mp (Finsupp.support_single_subset hm)
-  exact he ▸ le_rfl
+  exact (Finset.mem_singleton.1 (Finsupp.support_single_subset hm)) ▸ le_rfl
 
-theorem band_conjugateReverse {D : Type} {c : Coefficients D} {N : ℕ}
-    (hc : HarmonicFields.BandLimited c N) : HarmonicFields.BandLimited (conjugateReverse c) N := by
+theorem band_conjugateReverse {D : Type} {c : Coefficients D} {N}
+    (hc : BandLimited c N) : BandLimited (conjugateReverse c) N := by
   intro j hj
-  have hm : -j ∈ c.support := by
-    by_contra hn
-    have hz := Finsupp.notMem_support_iff.mp hn
-    have hzero : conjugateReverse c j = 0 := by
-      funext x
-      simp only [conjugateReverse_apply, hz, Pi.zero_apply, map_zero]
-    exact (Finsupp.mem_support_iff.mp hj) hzero
-  simpa only [Int.natAbs_neg] using hc (-j) hm
+  simpa [Int.natAbs_neg] using hc (-j) (show -j ∈ c.support by
+      by_contra hn
+      exact (Finsupp.mem_support_iff.1 hj) (show conjugateReverse c j = 0 by
+          funext x
+          simp [conjugateReverse_apply, (Finsupp.notMem_support_iff.1 hn), Pi.zero_apply, map_zero]))
 
-theorem band_conjugatePair {D : Type} (j : ℤ) (a : D → ℂ) :
-    HarmonicFields.BandLimited (conjugatePair j a) j.natAbs :=
-  (band_single j (fun x => a x / 2)).add
-    (band_conjugateReverse (band_single j (fun x => a x / 2)))
+theorem band_conjugatePair {D} j (a : D → ℂ) :
+    BandLimited (conjugatePair j a) j.natAbs :=
+  (band_single j (a · / 2)).add
+    (band_conjugateReverse (band_single j (a · / 2)))
 
 noncomputable def pairedBlock {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
     (kp : ℕ → ℤ) (a : ℕ → D → HarmonicCalculus.ComplexVector) : HarmonicBlock D where
-  velocity n i := conjugatePair j (fun x => a n x i)
+  velocity n i := conjugatePair j (a n · i)
   pressure _ := 0
   frequency := k
   phase := Φ
   angularFrequency := kp
 
-theorem pairedBlock_band {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (a : ℕ → D → HarmonicCalculus.ComplexVector) :
+theorem pairedBlock_band {D} j k Φ
+    kp (a : ℕ → D → HarmonicCalculus.ComplexVector) :
     HarmonicBlock.BandLimited (pairedBlock j k Φ kp a) j.natAbs := by
-  refine ⟨fun n i => band_conjugatePair j (fun x => a n x i), ?_⟩
+  refine ⟨fun n i => band_conjugatePair j (a n · i), ?_⟩
   intro n l hl
   simp [pairedBlock] at hl
 
-theorem pairedBlock_evaluation {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (a : ℕ → D → HarmonicCalculus.ComplexVector) (n : ℕ) (p : D × ℝ) (i : Fin 3) :
+theorem pairedBlock_evaluation {D} j k Φ
+    kp a n (p : D × ℝ) i :
     (pairedBlock j k Φ kp a).oscillation n p i =
       (a n p.1 i * character j (k n * Φ n p.1 + (kp n : ℝ) * p.2)).re := by
-  have h := congrArg Complex.re (field_conjugatePair j (fun x => a n x i) (k n) (Φ n) (kp n) p)
+  have h := congrArg Complex.re (field_conjugatePair j (a n · i) (k n) (Φ n) (kp n) p)
   simp only [Complex.ofReal_re] at h
   exact h
 
@@ -125,14 +121,11 @@ noncomputable def zeroBlock {D : Type} (k : ℕ → ℝ) (Φ : ℕ → D → ℝ
   phase := Φ
   angularFrequency := kp
 
-theorem zeroBlock_symmetric {D : Type} (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (a : MeanVector D) (n : ℕ) (i : Fin 3) :
+theorem zeroBlock_symmetric {D} k Φ kp
+    (a : MeanVector D) n i :
     ConjugateSymmetric ((zeroBlock k Φ kp a).velocity n i) := by
   intro j x
-  classical
-  by_cases hj : j = 0
-  · simp [zeroBlock, constantCoefficient, hj]
-  · simp [zeroBlock, constantCoefficient, hj]
+  by_cases hj : j = 0 <;> simp [zeroBlock, constantCoefficient, hj]
 
 section GaussianErrors
 
@@ -149,18 +142,17 @@ theorem dfast_angleIndependent (d : LinearWaveBounds.GraphDirections (D × ℝ))
   let q : D → ℝ := fun y => ψ n (y, 0)
   let L : D × ℝ →L[ℝ] D := ContinuousLinearMap.fst ℝ D ℝ
   have hq : ContDiff ℝ ∞ q := (hψ n).comp (contDiff_id.prodMk contDiff_const)
-  have he : ψ n = q ∘ L := funext (fun p => hψa n p.1 p.2)
   have hd (t : ℝ) := (((hq.differentiable (by simp)) x).hasFDerivAt).comp (x, t) L.hasFDerivAt
-  simp only [LinearWaveBounds.GraphDirections.Dfast, LinearWaveBounds.GraphDirections.fastField,
-    HarmonicCalculus.along, he, (hd θ).fderiv, (hd 0).fderiv]
+  simp [LinearWaveBounds.GraphDirections.Dfast, LinearWaveBounds.GraphDirections.fastField,
+    HarmonicCalculus.along, (funext (fun p => hψa n p.1 p.2) : ψ n = q ∘ L), (hd θ).fderiv, (hd 0).fderiv]
 
-theorem excludedSlotError_angleIndependent (d : LinearWaveBounds.GraphDirections (D × ℝ))
-    {ψ : ℕ → D × ℝ → ℝ} {a source : ℕ → D × ℝ → HarmonicCalculus.ComplexVector}
+theorem excludedSlotError_angleIndependent d
+    {ψ} {a source : ℕ → D × ℝ → HarmonicCalculus.ComplexVector}
     (hψ : ∀ n, ContDiff ℝ ∞ (ψ n)) (hψa : AngleIndependent ψ)
     (ha : AngleIndependent a) (hs : AngleIndependent source) :
     AngleIndependent (LinearWaveBounds.excludedSlotError d ψ a source) := by
   intro n x θ
-  simp only [LinearWaveBounds.excludedSlotError, dfast_angleIndependent d hψ hψa n x θ,
+  simp [LinearWaveBounds.excludedSlotError, dfast_angleIndependent d hψ hψa n x θ,
     hψa n x θ, ha n x θ, hs n x θ]
 
 /-- The retained Gaussian term as a literal real carrier field. -/
@@ -175,17 +167,17 @@ noncomputable def gaussianBlock (d : LinearWaveBounds.GraphDirections (D × ℝ)
     (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) : HarmonicBlock D :=
   pairedBlock j k Φ kp (fun n x => LinearWaveBounds.excludedSlotError d ψ a source n (x, 0))
 
-theorem gaussianBlock_band (d : LinearWaveBounds.GraphDirections (D × ℝ))
-    (ψ : ℕ → D × ℝ → ℝ) (a source : ℕ → D × ℝ → HarmonicCalculus.ComplexVector)
-    (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) :
+theorem gaussianBlock_band d
+    ψ a source
+    j k (Φ : ℕ → D → ℝ) kp :
     HarmonicBlock.BandLimited (gaussianBlock d ψ a source j k Φ kp) j.natAbs :=
   pairedBlock_band j k Φ kp _
 
 /-- The witness evaluates to the actual error, from primitive angular
 independence and the actual phase identity. No error representation is assumed. -/
-theorem gaussianBlock_represents (d : LinearWaveBounds.GraphDirections (D × ℝ))
-    {ψ : ℕ → D × ℝ → ℝ} {a source : ℕ → D × ℝ → HarmonicCalculus.ComplexVector}
-    (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (Ψ : ℕ → D × ℝ → ℝ) (kp : ℕ → ℤ)
+theorem gaussianBlock_represents d
+    {ψ} {a source}
+    j k Φ (Ψ : ℕ → D × ℝ → ℝ) kp
     (hψ : ∀ n, ContDiff ℝ ∞ (ψ n)) (hψa : AngleIndependent ψ)
     (ha : AngleIndependent a) (hs : AngleIndependent source)
     (hphase : ∀ n x θ, k n * Ψ n (x, θ) = k n * Φ n x + (kp n : ℝ) * θ) :
@@ -197,8 +189,7 @@ theorem gaussianBlock_represents (d : LinearWaveBounds.GraphDirections (D × ℝ
     character j (k n * Φ n p.1 + (kp n : ℝ) * p.2)).re =
       (LinearWaveBounds.excludedSlotError d ψ a source n p i * HarmonicCalculus.carrier
         (k n * (j : ℝ)) (Ψ n) p).re
-  rw [← character_eq_carrier j (k n) (Ψ n) p, hphase n p.1 p.2]
-  rw [excludedSlotError_angleIndependent d hψ hψa ha hs n p.1 p.2]
+  rw [← character_eq_carrier j (k n) (Ψ n) p, hphase n p.1 p.2, excludedSlotError_angleIndependent d hψ hψa ha hs n p.1 p.2]
 
 end GaussianErrors
 
@@ -212,33 +203,30 @@ end AliasErrors
 def RealBlock {D : Type} (b : HarmonicBlock D) : Prop :=
   (∀ n i, ConjugateSymmetric (b.velocity n i)) ∧ ∀ n, ConjugateSymmetric (b.pressure n)
 
-theorem symmetric_add {D : Type} {a b : Coefficients D}
-    (ha : ConjugateSymmetric a) (hb : ConjugateSymmetric b) :
-    ConjugateSymmetric (a + b) := by
-  intro j x
-  change a (-j) x + b (-j) x = conj (a j x + b j x)
-  rw [map_add, ha j x, hb j x]
-
-theorem band_sum {D ι : Type} (s : Finset ι) (a : ι → Coefficients D) (N : ℕ)
-    (ha : ∀ l ∈ s, HarmonicFields.BandLimited (a l) N) :
-    HarmonicFields.BandLimited (∑ l ∈ s, a l) N := by
+theorem band_sum {D ι : Type} s (a : ι → Coefficients D) N
+    (ha : ∀ l ∈ s, BandLimited (a l) N) :
+    BandLimited (∑ l ∈ s, a l) N := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [HarmonicFields.BandLimited]
+  | empty => simp [BandLimited]
   | @insert l s hl ih =>
-    rw [Finset.sum_insert hl]
-    exact (ha l (Finset.mem_insert_self _ _)).add
+    rw [sum_insert hl]
+    exact (ha l (mem_insert_self _ _)).add
       (ih (fun m hm => ha m (Finset.mem_insert_of_mem hm)))
 
-theorem symmetric_sum {D ι : Type} (s : Finset ι) (a : ι → Coefficients D)
+theorem symmetric_sum {D ι : Type} s (a : ι → Coefficients D)
     (ha : ∀ l ∈ s, ConjugateSymmetric (a l)) :
     ConjugateSymmetric (∑ l ∈ s, a l) := by
   classical
   induction s using Finset.induction_on with
   | empty => intro j x; simp
   | @insert l s hl ih =>
-    rw [Finset.sum_insert hl]
-    exact symmetric_add (ha l (Finset.mem_insert_self _ _))
+    rw [sum_insert hl]
+    exact (fun {D : Type} {a b : Coefficients D}
+        (ha : ConjugateSymmetric a) (hb : ConjugateSymmetric b) ↦ show ConjugateSymmetric (a + b) by
+        intro j x
+        change a (-j) x + b (-j) x = conj (a j x + b j x)
+        rw [map_add, ha j x, hb j x]) (ha l (mem_insert_self _ _))
       (ih (fun m hm => ha m (Finset.mem_insert_of_mem hm)))
 
 /-- Accumulation is coefficient addition within one fixed label. Distinct
@@ -252,29 +240,28 @@ noncomputable def sumBlock {D ι : Type} (s : Finset ι)
   phase := Φ
   angularFrequency := kp
 
-theorem sumBlock_band {D ι : Type} (s : Finset ι)
-    (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) (b : ι → HarmonicBlock D)
-    (N : ℕ) (hb : ∀ l ∈ s, HarmonicBlock.BandLimited (b l) N) :
+theorem sumBlock_band {D ι} s
+    k Φ kp (b : ι → HarmonicBlock D)
+    N (hb : ∀ l ∈ s, HarmonicBlock.BandLimited (b l) N) :
     HarmonicBlock.BandLimited (sumBlock s k Φ kp b) N :=
   ⟨fun n i => band_sum s _ N (fun l hl => (hb l hl).1 n i),
     fun n => band_sum s _ N (fun l hl => (hb l hl).2 n)⟩
 
-theorem sumBlock_real {D ι : Type} (s : Finset ι)
-    (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) (b : ι → HarmonicBlock D)
+theorem sumBlock_real {D ι} s
+    k Φ kp (b : ι → HarmonicBlock D)
     (hb : ∀ l ∈ s, RealBlock (b l)) : RealBlock (sumBlock s k Φ kp b) :=
   ⟨fun n i => symmetric_sum s _ (fun l hl => (hb l hl).1 n i),
     fun n => symmetric_sum s _ (fun l hl => (hb l hl).2 n)⟩
 
-theorem sumBlock_represents {D ι : Type} (s : Finset ι)
-    (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) (b : ι → HarmonicBlock D)
+theorem sumBlock_represents {D ι} s
+    k Φ kp (b : ι → HarmonicBlock D)
     (hk : ∀ l ∈ s, (b l).frequency = k) (hΦ : ∀ l ∈ s, (b l).phase = Φ)
     (hkp : ∀ l ∈ s, (b l).angularFrequency = kp) :
     (sumBlock s k Φ kp b).oscillation = ∑ l ∈ s, (b l).oscillation := by
-  classical
   funext n p i
-  simp only [HarmonicBlock.oscillation, sumBlock, field, evaluate_eq_hom, map_sum,
+  simp [HarmonicBlock.oscillation, sumBlock, field, evaluate_eq_hom, map_sum,
     Finset.sum_apply, Complex.re_sum]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro l hl
   rw [hk l hl, hΦ l hl, hkp l hl]
 

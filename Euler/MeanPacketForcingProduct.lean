@@ -33,8 +33,8 @@ def multiply (G : Forcing D raw) (A : SmoothCoefficientPath (Icc (0 : ℝ) D.T) 
     Forcing D (fun z => A.field (D.clamp z.1) z.2.1 (raw z)) :=
   ofSlices (fun r => product A (D.clamp r) (G.slices r))
     (fun n => by
-      simpa only [Data.clamp_coe] using continuous_product_jet A
-        (fun t : Icc (0 : ℝ) D.T => G.slices t) G.jets_continuous n)
+      simpa [Data.clamp_coe] using continuous_product_jet A
+        (fun t => G.slices t) G.jets_continuous n)
     (fun t x θ => by rw [G.raw_eq t x θ]; rfl)
 
 end EulerMeanPacketProvider.Forcing

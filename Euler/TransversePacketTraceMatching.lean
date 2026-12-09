@@ -37,31 +37,31 @@ variable {P : ℝ} [Fact (0 < P)]
   (B : HistoryData (D.initial τ hτ hτT.le)) {raw : VectorField} (G : Forcing P D raw)
 
 omit [Fact (0 < P)] [CompleteSpace U] in
-theorem source_coefficient_match {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem source_coefficient_match {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (A : SmoothCoefficientPath (Icc (0 : ℝ) D.T) V) :
     (A.comp (initialInclusion D.T τ hτT.le)).field ⟨τ,hτ.le,le_rfl⟩ =
-      (A.comp (tailInclusion D.T τ hτ.le)).field ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ := by
+      (A.comp (tailInclusion D.T τ hτ.le)).field ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ := by
   change A.field ⟨τ,hτ.le,hτT.le⟩ = A.field ⟨τ+0,by linarith,by linarith⟩
-  simp only [add_zero]
+  simp [add_zero]
 
 omit [Fact (0 < P)] [CompleteSpace U] in
 theorem normal_match :
     (D.initial τ hτ hτT.le).normal.field ⟨τ,hτ.le,le_rfl⟩ =
-      (D.tail τ hτ.le hτT).normal.field ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ :=
+      (D.tail τ hτ.le hτT).normal.field ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ :=
   source_coefficient_match τ hτ hτT D.normal
 
 omit [CompleteSpace U] in
 theorem forcing_match :
     ((G.initial τ hτ hτT.le).path ⟨τ,hτ.le,le_rfl⟩ : CylinderL2 P Space) =
-      ((G.tail τ hτ.le hτT).path ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ : CylinderL2 P Space) := by
+      ((G.tail τ hτ.le hτT).path ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ : CylinderL2 P Space) := by
   change (G.path ⟨τ,hτ.le,hτT.le⟩ : CylinderL2 P Space) =
     (G.path ⟨τ+0,by linarith,by linarith⟩ : CylinderL2 P Space)
-  simp only [add_zero]
+  simp [add_zero]
 
 /-- The same physical first-order equation determines the same derivative
 from the matching velocity and forcing. -/
 theorem derivative_match : pastDerivative τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩ =
-    futureDerivative τ hτ hτT B G ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ := by
+    futureDerivative τ hτ hτT B G ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ := by
   let Dh := D.initial τ hτ hτT.le
   let Df := D.tail τ hτ.le hτT
   let Gh := G.initial τ hτ hτT.le
@@ -69,12 +69,11 @@ theorem derivative_match : pastDerivative τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩
   let Bh := B
   let I := forwardInitial τ hτ hτT B G
   let th : Icc (0 : ℝ) τ := ⟨τ,hτ.le,le_rfl⟩
-  let tf : Icc (0 : ℝ) (D.T-τ) := ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩
+  let tf : Icc (0 : ℝ) (D.T-τ) := ⟨0,le_rfl,(sub_pos.2 hτT).le⟩
   have hM : Dh.M.field th = Df.M.field tf := source_coefficient_match τ hτ hτT D.M
   have hm : Dh.normal.field th = Df.normal.field tf := normal_match τ hτ hτT
-  have hforce : (Gh.path th : CylinderL2 P Space) = (Gf.path tf : CylinderL2 P Space) :=
+  have hA : (Gh.path th : CylinderL2 P Space) = (Gf.path tf : CylinderL2 P Space) :=
     forcing_match τ hτ hτT G
-  have hv := velocity_match τ hτ hτT B G
   have hh := Bh.balance_ae Gh th
   have hf := EulerSourceCylinderEquation.velocity_balance_ae P D.support D.support_measurable
     Df.T Df.T_pos.le Df.frame Df.frameDerivative Df.frameLower Df.frameLower_pos Df.frame_lower
@@ -90,7 +89,7 @@ theorem derivative_match : pastDerivative τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩
       ((⟪Df.normal.field tf x.1,(Gf.path tf : CylinderL2 P Space) x⟫_ℝ-
         2*⟪Df.normal.field tf x.1,Df.M.field tf x.1 (futureVelocity τ hτ hτT B G tf x)⟫_ℝ)/
         ‖Df.normal.field tf x.1‖^2) • Df.normal.field tf x.1 = (Gf.path tf : CylinderL2 P Space) x at hf
-  rw [hM,hm,hforce,hv] at hh
+  rw [hM,hm,hA,(velocity_match τ hτ hτT B G)] at hh
   apply Lp.ext
   filter_upwards [hh,hf] with x hx hy
   exact add_right_cancel (add_right_cancel (hx.trans hy.symm))
@@ -98,20 +97,13 @@ theorem derivative_match : pastDerivative τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩
 /-- The normalized pressure integral has the same input scalar L² class on
 both sides of the junction. -/
 theorem pressure_match : pastPressure τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩ =
-    futurePressure τ hτ hτT B G ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ := by
+    futurePressure τ hτ hτT B G ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ := by
   let Dh := D.initial τ hτ hτT.le
   let Df := D.tail τ hτ.le hτT
   let th : Icc (0 : ℝ) τ := ⟨τ,hτ.le,le_rfl⟩
-  let tf : Icc (0 : ℝ) (D.T-τ) := ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩
+  let tf : Icc (0 : ℝ) (D.T-τ) := ⟨0,le_rfl,(sub_pos.2 hτT).le⟩
   have hM : Dh.M.field th = Df.M.field tf := source_coefficient_match τ hτ hτT D.M
   have hm : Dh.normal.field th = Df.normal.field tf := normal_match τ hτ hτT
-  have hN : normalFunctional Dh.normal Dh.normalLower Dh.normalLower_pos Dh.normal_lower th =
-      normalFunctional Df.normal Df.normalLower Df.normalLower_pos Df.normal_lower tf := by
-    apply BoundedContinuousFunction.ext
-    intro x
-    apply ContinuousLinearMap.ext
-    intro v
-    erw [normalFunctional_apply,normalFunctional_apply,hm]
   change primitive P (fullOperatorMap P
       (normalFunctional Dh.normal Dh.normalLower Dh.normalLower_pos Dh.normal_lower th)
       (((G.initial τ hτ hτT.le).path th : CylinderL2 P Space)-(2 : ℝ) •
@@ -120,10 +112,14 @@ theorem pressure_match : pastPressure τ hτ hτT B G ⟨τ,hτ.le,le_rfl⟩ =
       (normalFunctional Df.normal Df.normalLower Df.normalLower_pos Df.normal_lower tf)
       (((G.tail τ hτ.le hτT).path tf : CylinderL2 P Space)-(2 : ℝ) •
         fullOperatorMap P (Df.M.field tf) (futureVelocity τ hτ hτT B G tf)))
-  have hforce : ((G.initial τ hτ hτT.le).path th : CylinderL2 P Space) =
+  have hA : ((G.initial τ hτ hτT.le).path th : CylinderL2 P Space) =
       ((G.tail τ hτ.le hτT).path tf : CylinderL2 P Space) := forcing_match τ hτ hτT G
-  have hv : pastVelocity τ hτ hτT B G th = futureVelocity τ hτ hτT B G tf :=
-    velocity_match τ hτ hτT B G
-  rw [hN,hM,hforce,hv]
+  rw [(show normalFunctional Dh.normal Dh.normalLower Dh.normalLower_pos Dh.normal_lower th =
+      normalFunctional Df.normal Df.normalLower Df.normalLower_pos Df.normal_lower tf by
+      apply BoundedContinuousFunction.ext
+      intro x
+      apply ContinuousLinearMap.ext
+      intro v
+      erw [normalFunctional_apply,normalFunctional_apply,hm]),hM,hA,(velocity_match τ hτ hτT B G : pastVelocity τ hτ hτT B G th = futureVelocity τ hτ hτT B G tf)]
 
 end EulerTransversePacketJoin

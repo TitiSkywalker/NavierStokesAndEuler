@@ -65,14 +65,14 @@ def solve : C(Icc (0 : ℝ) T,U) →L[ℝ] C(Icc (0 : ℝ) T,U) :=
   multiplier (gramInversePath T Q c hc hQ)
 
 /-- The continuous solution satisfies the actual coefficient equation. -/
-theorem solve_equation (f : C(Icc (0 : ℝ) T,U)) :
+theorem solve_equation f :
     multiplier (gramPath T Q) (solve T Q c hc hQ f) = f := by
   apply ContinuousMap.ext
   intro t
   exact gram_inverse_apply (Q t) c hc (hQ t) (f t)
 
 /-- The constructed inverse is also a left inverse in the uniform path space. -/
-theorem solve_left_inverse (f : C(Icc (0 : ℝ) T,U)) :
+theorem solve_left_inverse f :
     solve T Q c hc hQ (multiplier (gramPath T Q) f) = f := by
   apply ContinuousMap.ext
   intro t
@@ -85,19 +85,16 @@ theorem solve_norm : ‖solve T Q c hc hQ‖ ≤ c⁻¹ :=
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- The actual Gram path is smoothly parameterized in the uniform time norm. -/
-theorem gramPath_contDiff (Qp : P → C(Icc (0 : ℝ) T,U →L[ℝ] E)) {n : ℕ∞ω}
+theorem gramPath_contDiff (Qp : P → C(Icc (0 : ℝ) T,U →L[ℝ] E)) {n}
     (hQp : ContDiff ℝ n Qp) : ContDiff ℝ n (fun x => gramPath T (Qp x)) :=
   contDiff_compose (fun x => adjointMap (Qp x)) Qp (contDiff_adjoint Qp hQp) hQp
 
 /-- Actual inverse-path regularity follows from the constructed Banach-algebra unit. -/
 theorem gramInversePath_contDiff (Qp : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
-    (hLower : ∀ x t v, c*‖v‖^2 ≤ ‖Qp x t v‖^2) {n : ℕ∞ω}
+    (hLower : ∀ x t v, c*‖v‖^2 ≤ ‖Qp x t v‖^2) {n}
     (hQp : ContDiff ℝ n Qp) :
     ContDiff ℝ n (fun x => gramInversePath T (Qp x) c hc (hLower x)) := by
-  have heq : (fun x => gramInversePath T (Qp x) c hc (hLower x)) =
-      Ring.inverse ∘ (fun x => gramPath T (Qp x)) :=
-    funext (fun x => gramInversePath_eq_ringInverse T (Qp x) c hc (hLower x))
-  rw [heq, contDiff_iff_contDiffAt]
+  simp only [(funext (fun x => gramInversePath_eq_ringInverse T (Qp x) c hc (hLower x)) : (fun x => gramInversePath T (Qp x) c hc (hLower x)) = Ring.inverse ∘ (fun x => gramPath T (Qp x))), contDiff_iff_contDiffAt]
   intro x
   exact (contDiffAt_ringInverse ℝ (R := C(Icc (0 : ℝ) T,U →L[ℝ] U))
     (gramPathUnit T (Qp x) c hc (hLower x))).comp x
@@ -105,29 +102,26 @@ theorem gramInversePath_contDiff (Qp : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
 
 /-- The genuinely constructed uniform-time solution is smoothly parameterized. -/
 theorem solve_contDiff (Qp : P → C(Icc (0 : ℝ) T,U →L[ℝ] E))
-    (hLower : ∀ x t v, c*‖v‖^2 ≤ ‖Qp x t v‖^2) (f : P → C(Icc (0 : ℝ) T,U))
-    {n : ℕ∞ω} (hQp : ContDiff ℝ n Qp) (hf : ContDiff ℝ n f) :
+    (hLower : ∀ x t v, c*‖v‖^2 ≤ ‖Qp x t v‖^2) f
+    {n} (hQp : ContDiff ℝ n Qp) (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => solve T (Qp x) c hc (hLower x) (f x)) :=
   contDiff_apply (fun x => gramInversePath T (Qp x) c hc (hLower x)) f
     (gramInversePath_contDiff T c hc Qp hLower hQp) hf
 
 /-- The actual Gram coefficient has the uniform factorial product bound. -/
 theorem gramPath_bound (Qp : P → C(Icc (0 : ℝ) T,U →L[ℝ] E)) (hQp : ContDiff ℝ ∞ Qp)
-    (R C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C)
-    (hb : ∀ n x, ‖iteratedFDeriv ℝ n Qp x‖ ≤ C*majorant R 0 n) (n : ℕ) (x : P) :
+    R C (hR : 0 ≤ R) (hC : 0 ≤ C)
+    (hb : ∀ n x, ‖iteratedFDeriv ℝ n Qp x‖ ≤ C*majorant R 0 n) n x :
     ‖iteratedFDeriv ℝ n (fun y => gramPath T (Qp y)) x‖ ≤ (3*C^2)*majorant R 0 n := by
-  have h := compose_bound (fun y => adjointMap (Qp y)) Qp
-    (contDiff_adjoint Qp hQp) hQp R C C hR hC hC 0 0
-    (EulerContinuousPathComposition.adjoint_bound Qp hQp R C hR hC 0 hb) hb n x
-  have he : 3*C*C = 3*C^2 := by ring
-  have hfun : (fun y => gramPath T (Qp y)) =
-      fun y => compose (adjointMap (Qp y)) (Qp y) := by
-    funext y
-    apply ContinuousMap.ext
-    intro t
-    rfl
-  exact (congrArg (fun g : P → C(Icc (0 : ℝ) T,U →L[ℝ] U) =>
-    ‖iteratedFDeriv ℝ n g x‖) hfun).trans_le
-      (by simpa only [Nat.add_zero, he] using h)
+  exact (congrArg (fun g =>
+    ‖iteratedFDeriv ℝ n g x‖) (show (fun y => gramPath T (Qp y)) =
+      fun y => compose (adjointMap (Qp y)) (Qp y) by
+        funext y
+        apply ContinuousMap.ext
+        intro t
+        rfl)).trans_le
+      (by simpa [Nat.add_zero, (show 3*C*C = 3*C^2 by ring)] using (compose_bound (fun y => adjointMap (Qp y)) Qp
+          (contDiff_adjoint Qp hQp) hQp R C C hR hC hC 0 0
+          (EulerContinuousPathComposition.adjoint_bound Qp hQp R C hR hC 0 hb) hb n x))
 
 end EulerContinuousGramPath

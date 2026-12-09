@@ -41,13 +41,13 @@ variable {U E : Type*}
 variable (T : ℝ) (hT : 0 ≤ T)
   (Q Q₁ : C(Icc (0 : ℝ) T, U →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t x, c * ‖x‖^2 ≤ ‖Q t x‖^2)
-  (hd : ∀ t : Icc (0 : ℝ) T,
+  (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
 
 include hd in
 /-- Differentiating the constructed left inverse recovers every coordinate
 H¹ derivative. No initial condition is needed for this transport identity. -/
-theorem coordinateDerivative_productDerivative (v : TimeLp T U) :
+theorem coordinateDerivative_productDerivative v :
     coordinateDerivative T hT Q Q₁ c hc hQ (productDerivative T hT Q Q₁ v) = v := by
   apply terminalPrimitive_injective T hT
   apply ContinuousMap.ext
@@ -75,7 +75,7 @@ theorem transportCost_pos : 0 < transportCost T Q Q₁ c := by
 
 include hc hQ hd in
 /-- The coordinate derivative norm is bounded by the physical derivative norm. -/
-theorem norm_le_transportCost_productDerivative (v : TimeLp T U) :
+theorem norm_le_transportCost_productDerivative v :
     ‖v‖ ≤ transportCost T Q Q₁ c * ‖productDerivative T hT Q Q₁ v‖ := by
   calc
     ‖v‖ = ‖coordinateDerivative T hT Q Q₁ c hc hQ (productDerivative T hT Q Q₁ v)‖ := by
@@ -89,14 +89,10 @@ theorem norm_le_transportCost_productDerivative (v : TimeLp T U) :
 
 include hc hQ hd in
 /-- A quantitative lower bound for the transported kinetic energy. -/
-theorem productDerivative_norm_sq_lower (v : TimeLp T U) :
+theorem productDerivative_norm_sq_lower v :
     (transportCost T Q Q₁ c)⁻¹ ^ 2 * ‖v‖^2 ≤ ‖productDerivative T hT Q Q₁ v‖^2 := by
   have hC := transportCost_pos T hT Q Q₁ c hc
-  have hn := norm_le_transportCost_productDerivative T hT Q Q₁ c hc hQ hd v
-  have hdiv : ‖v‖ / transportCost T Q Q₁ c ≤ ‖productDerivative T hT Q Q₁ v‖ :=
-    (div_le_iff₀ hC).2 (by simpa only [mul_comm] using hn)
-  have hs := (sq_le_sq₀ (div_nonneg (norm_nonneg v) hC.le) (norm_nonneg _)).2 hdiv
-  simpa only [div_eq_mul_inv, mul_pow, mul_comm] using hs
+  simpa [div_eq_mul_inv, mul_pow, mul_comm] using ((sq_le_sq₀ (div_nonneg (norm_nonneg v) hC.le) (norm_nonneg _)).2 ((div_le_iff₀ hC).2 (by simpa [mul_comm] using (norm_le_transportCost_productDerivative T hT Q Q₁ c hc hQ hd v)) : ‖v‖ / transportCost T Q Q₁ c ≤ ‖productDerivative T hT Q Q₁ v‖))
 
 /-- The fixed Hilbert space of coordinate derivatives with zero initial trace.
 Terminal zero is already supplied by the primitive. -/
@@ -110,7 +106,7 @@ instance zeroTraceDerivatives_complete (T : ℝ) (hT : 0 ≤ T) :
 
 variable (m : Icc (0 : ℝ) T → E)
   (hTangent : ∀ t x, ⟪m t, Q t x⟫_ℝ = 0)
-  (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x : U, Q t x = η)
+  (hRange : ∀ t η, ⟪m t, η⟫_ℝ = 0 → ∃ x, Q t x = η)
 
 /-- Actual differentiation transports the fixed coordinate space to the
 physical zero-endpoint moving-plane space. -/
@@ -135,7 +131,7 @@ def transverseBackward : transverseDerivatives T hT m →L[ℝ] zeroTraceDerivat
 
 include hRange in
 /-- The forward transport recovers every physical transverse derivative. -/
-theorem transverseForward_backward (u : transverseDerivatives T hT m) :
+theorem transverseForward_backward u :
     transverseForward T hT Q Q₁ hd m hTangent
       (transverseBackward T hT Q Q₁ c hc hQ hd m u) = u := by
   apply Subtype.ext

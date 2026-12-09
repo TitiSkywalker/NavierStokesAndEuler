@@ -103,6 +103,7 @@ public import Mathlib.Tactic.ToAdditive
 public import Mathlib.Tactic.ToDual
 public import Mathlib.Tactic.Widget.Calc
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+open OrderedFinpartition
 
 @[expose] public section
 
@@ -126,26 +127,12 @@ variable {n : ℕ}
 
 lemma sum_partSize (c : OrderedFinpartition n) :
     ∑ i, c.partSize i = n := by
-  simpa only [Fintype.card_sigma, Fintype.card_fin] using
+  simpa [Fintype.card_sigma, Fintype.card_fin] using
     Fintype.card_congr c.equivSigma
 
 lemma sum_partSize_real (c : OrderedFinpartition n) :
     ∑ i, (c.partSize i : ℝ) = n := by
   exact_mod_cast sum_partSize c
-
-lemma sum_partSize_succ_sq_le (c : OrderedFinpartition n) :
-    ∑ i, ((c.partSize i : ℝ) + 1)^2 ≤ 2 * ((n : ℝ) + 1)^2 := by
-  have hl : (c.length : ℝ) ≤ n := by exact_mod_cast c.length_le
-  calc
-    _ ≤ ∑ i, ((n : ℝ) + 1) * ((c.partSize i : ℝ) + 1) := by
-      apply Finset.sum_le_sum
-      intro i _
-      have hi : (c.partSize i : ℝ) ≤ n := by exact_mod_cast c.partSize_le i
-      linarith [mul_nonneg (sub_nonneg.mpr hi) (show 0 ≤ (c.partSize i : ℝ) + 1 by positivity)]
-    _ = ((n : ℝ) + 1) * ((n : ℝ) + c.length) := by
-      rw [← Finset.mul_sum, Finset.sum_add_distrib, sum_partSize_real]
-      simp
-    _ ≤ _ := by nlinarith
 
 def factorialProduct (c : OrderedFinpartition n) : ℝ :=
   ∏ i, ((c.partSize i).factorial : ℝ)
@@ -156,91 +143,90 @@ def partitionWeight (x : ℝ) (c : OrderedFinpartition n) : ℝ :=
 def partitionSum (n : ℕ) (x : ℝ) : ℝ :=
   ∑ c : OrderedFinpartition n, partitionWeight x c
 
-lemma partitionWeight_nonneg (x : ℝ) (hx : 0 ≤ x) (c : OrderedFinpartition n) :
-    0 ≤ partitionWeight x c := by
-  unfold partitionWeight
-  positivity
-
 lemma factorialProduct_extendLeft (c : OrderedFinpartition n) :
     factorialProduct c.extendLeft = factorialProduct c := by
-  change (∏ i : Fin (c.length+1),
+  change (∏ i,
     (Nat.factorial (Fin.cons (α := fun _ => ℕ) 1 c.partSize i) : ℝ)) =
-    ∏ i : Fin c.length, ((c.partSize i).factorial : ℝ)
+    ∏ i, ((c.partSize i).factorial : ℝ)
   rw [Fin.prod_univ_succ]
   simp
 
-lemma factorialProduct_extendMiddle (c : OrderedFinpartition n) (i : Fin c.length) :
+lemma factorialProduct_extendMiddle (c : OrderedFinpartition n) i :
     factorialProduct (c.extendMiddle i) =
       ((c.partSize i : ℝ) + 1) * factorialProduct c := by
-  change (∏ j : Fin c.length,
+  change (∏ j,
     ((Function.update c.partSize i (c.partSize i+1) j).factorial : ℝ)) =
-      ((c.partSize i : ℝ) + 1) * ∏ j : Fin c.length, ((c.partSize j).factorial : ℝ)
-  have he : (fun j : Fin c.length =>
+      ((c.partSize i : ℝ) + 1) * ∏ j, ((c.partSize j).factorial : ℝ)
+  rw [(show (fun j =>
       ((Function.update c.partSize i (c.partSize i+1) j).factorial : ℝ)) =
       fun j => (if j = i then (c.partSize i : ℝ) + 1 else 1) *
-        ((c.partSize j).factorial : ℝ) := by
-    funext j
-    by_cases h : j = i
-    · subst j
-      simp [Nat.factorial_succ]
-    · simp [h]
-  rw [he, Finset.prod_mul_distrib]
+        ((c.partSize j).factorial : ℝ) by
+      funext j
+      by_cases h : j = i
+      · subst j
+        simp [Nat.factorial_succ]
+      · simp [h]), Finset.prod_mul_distrib]
   simp
 
-lemma partitionWeight_extendLeft (x : ℝ) (c : OrderedFinpartition n) :
-    partitionWeight x c.extendLeft =
-      (x * ((c.length : ℝ) + 1)^2) * partitionWeight x c := by
-  simp only [partitionWeight, OrderedFinpartition.extendLeft_length,
-    factorialProduct_extendLeft, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
-    Nat.cast_one]
-  ring
-
-lemma partitionWeight_extendMiddle (x : ℝ) (c : OrderedFinpartition n) (i : Fin c.length) :
-    partitionWeight x (c.extendMiddle i) =
-      ((c.partSize i : ℝ) + 1)^2 * partitionWeight x c := by
-  simp only [partitionWeight, OrderedFinpartition.extendMiddle_length,
-    factorialProduct_extendMiddle]
-  ring
-
-lemma partitionSum_succ (n : ℕ) (x : ℝ) :
-    partitionSum (n+1) x =
-      ∑ c : OrderedFinpartition n,
-        (x * ((c.length : ℝ) + 1)^2 + ∑ i, ((c.partSize i : ℝ) + 1)^2) *
-          partitionWeight x c := by
-  unfold partitionSum
-  rw [← (OrderedFinpartition.extendEquiv n).sum_comp]
-  simp only [Fintype.sum_sigma, Fintype.sum_option, OrderedFinpartition.extendEquiv_apply,
-    OrderedFinpartition.extend_none, OrderedFinpartition.extend_some,
-    partitionWeight_extendLeft, partitionWeight_extendMiddle, ← Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro c _
-  ring
-
-lemma partitionSum_succ_le (n : ℕ) (x : ℝ) (hx : 0 ≤ x) :
-    partitionSum (n+1) x ≤ ((n : ℝ) + 1)^2 * (x+2) * partitionSum n x := by
-  rw [partitionSum_succ, partitionSum, Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro c _
-  have hl : (c.length : ℝ) ≤ n := by exact_mod_cast c.length_le
-  have hs : ((c.length : ℝ) + 1)^2 ≤ ((n : ℝ) + 1)^2 := by gcongr
-  apply mul_le_mul_of_nonneg_right _ (partitionWeight_nonneg x hx c)
-  calc
-    _ ≤ x * ((n : ℝ) + 1)^2 + 2 * ((n : ℝ) + 1)^2 :=
-      add_le_add (mul_le_mul_of_nonneg_left hs hx) (sum_partSize_succ_sq_le c)
-    _ = _ := by ring
-
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- The entire factorial-square Faà di Bruno partition sum has one fixed
 exponential radius, independent of the differentiation order. -/
-theorem partitionSum_le (n : ℕ) (x : ℝ) (hx : 0 ≤ x) :
+theorem partitionSum_le n x (hx : 0 ≤ x) :
     partitionSum n x ≤ (x+2)^n * (n.factorial : ℝ)^2 := by
   induction n with
   | zero =>
     simp [partitionSum, partitionWeight, factorialProduct,
-      OrderedFinpartition.default_eq]
+      default_eq]
   | succ n ih =>
     calc
       _ ≤ ((n : ℝ) + 1)^2 * (x+2) * partitionSum n x :=
-        partitionSum_succ_le n x hx
+        (show partitionSum (n+1) x ≤ ((n : ℝ) + 1)^2 * (x+2) * partitionSum n x by
+            rw [(fun n x ↦ show partitionSum (n+1) x =
+                  ∑ c,
+                    (x * ((c.length : ℝ) + 1)^2 + ∑ i, ((c.partSize i : ℝ) + 1)^2) *
+                      partitionWeight x c by
+                unfold partitionSum
+                rw [← (extendEquiv n).sum_comp]
+                simp [Fintype.sum_sigma, Fintype.sum_option, extendEquiv_apply,
+                  extend_none, extend_some,
+                  (fun x (c : OrderedFinpartition n) ↦ show partitionWeight x c.extendLeft =
+                      (x * ((c.length : ℝ) + 1)^2) * partitionWeight x c by
+                      simp [partitionWeight, extendLeft_length,
+                        factorialProduct_extendLeft, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
+                        Nat.cast_one]
+                      ring), (fun x (c : OrderedFinpartition n) i ↦ show partitionWeight x (c.extendMiddle i) =
+                      ((c.partSize i : ℝ) + 1)^2 * partitionWeight x c by
+                      simp [partitionWeight, extendMiddle_length,
+                        factorialProduct_extendMiddle]
+                      ring), ← Finset.sum_mul]
+                apply Finset.sum_congr rfl
+                intro c _
+                ring), partitionSum, Finset.mul_sum]
+            apply Finset.sum_le_sum
+            intro c _
+            have hl : (c.length : ℝ) ≤ n := by exact_mod_cast c.length_le
+            have hs : ((c.length : ℝ) + 1)^2 ≤ ((n : ℝ) + 1)^2 := by gcongr
+            apply mul_le_mul_of_nonneg_right _ ((fun x hx c ↦ show 0 ≤ partitionWeight x c by
+                unfold partitionWeight
+                positivity) x hx c)
+            calc
+              _ ≤ x * ((n : ℝ) + 1)^2 + 2 * ((n : ℝ) + 1)^2 :=
+                add_le_add (mul_le_mul_of_nonneg_left hs hx) ((fun c ↦ show ∑ i, ((c.partSize i : ℝ) + 1)^2 ≤ 2 * ((n : ℝ) + 1)^2 by
+                    have hl : (c.length : ℝ) ≤ n := by exact_mod_cast c.length_le
+                    calc
+                      _ ≤ ∑ i, ((n : ℝ) + 1) * ((c.partSize i : ℝ) + 1) := by
+                        apply Finset.sum_le_sum
+                        intro i _
+                        have hi : (c.partSize i : ℝ) ≤ n := by exact_mod_cast c.partSize_le i
+                        linarith [mul_nonneg (sub_nonneg.2 hi) (show 0 ≤ (c.partSize i : ℝ) + 1 by positivity)]
+                      _ = ((n : ℝ) + 1) * ((n : ℝ) + c.length) := by
+                        rw [← Finset.mul_sum, Finset.sum_add_distrib, sum_partSize_real]
+                        simp
+                      _ ≤ _ := by nlinarith) c)
+              _ = _ := by ring)
       _ ≤ ((n : ℝ) + 1)^2 * (x+2) * ((x+2)^n * (n.factorial : ℝ)^2) := by
         gcongr
       _ = _ := by

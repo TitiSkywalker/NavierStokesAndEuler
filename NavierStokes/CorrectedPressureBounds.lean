@@ -21,6 +21,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -57,99 +58,81 @@ noncomputable def releaseSquare (d : TailData) : ℝ :=
 
 noncomputable def editSize (d : TailData) (K : ℝ) : ℝ := K * d.core.lam ^ (28 : ℕ)
 
-theorem releaseSquare_pos (d : TailData) : 0 < releaseSquare d :=
+theorem releaseSquare_pos d : 0 < releaseSquare d :=
   sq_pos_of_pos (finalAngular_pos d _)
 
-theorem editSize_nonneg {d : TailData} {K : ℝ} (w : ResetWitness d K) :
+theorem editSize_nonneg {d} {K} (w : ResetWitness d K) :
     0 ≤ editSize d K :=
   (norm_nonneg (w.coefficients 0)).trans (w.coefficient_bound 0)
 
-theorem relative_abs_le_two_norm (c : Coeff) (t : ℝ) : |relative c t| ≤ 2 * ‖c‖ := by
-  have h0 : |c 0| ≤ ‖c‖ := by simpa only [Real.norm_eq_abs] using norm_le_pi_norm c 0
-  have h1 : |c 1| ≤ ‖c‖ := by simpa only [Real.norm_eq_abs] using norm_le_pi_norm c 1
+theorem relative_abs_le_two_norm c t : |relative c t| ≤ 2 * ‖c‖ := by
   have hb (j : Fin 2) : |bump j t| ≤ 1 := by
     rw [abs_of_nonneg (bump_nonneg j t)]
     exact bump_le_one j t
   calc
     _ ≤ |c 0| * |bump 0 t| + |c 1| * |bump 1 t| := by
-      simpa only [relative, abs_mul] using abs_add_le (c 0 * bump 0 t) (c 1 * bump 1 t)
+      simpa [relative, abs_mul] using abs_add_le (c 0 * bump 0 t) (c 1 * bump 1 t)
     _ ≤ ‖c‖ * 1 + ‖c‖ * 1 := add_le_add
-      (mul_le_mul h0 (hb 0) (abs_nonneg _) (norm_nonneg _))
-      (mul_le_mul h1 (hb 1) (abs_nonneg _) (norm_nonneg _))
+      (mul_le_mul (by simpa [norm_eq_abs] using norm_le_pi_norm c 0 : |c 0| ≤ ‖c‖) (hb 0) (abs_nonneg _) (norm_nonneg _))
+      (mul_le_mul (by simpa [norm_eq_abs] using norm_le_pi_norm c 1 : |c 1| ≤ ‖c‖) (hb 1) (abs_nonneg _) (norm_nonneg _))
     _ = _ := by ring
 
-theorem relative_eta_hasDerivAt {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (eta t : ℝ) :
+theorem relative_eta_hasDerivAt {d} {K}
+    (w : ResetWitness d K) eta t :
     HasDerivAt (fun q => relative (w.coefficients q) t)
       (relative (deriv w.coefficients eta) t) eta := by
   have hc := (w.smooth.differentiable (by simp) eta).hasDerivAt
-  simpa only [relative] using
-    ((hasDerivAt_pi.mp hc 0).mul_const (bump 0 t)).fun_add
-      ((hasDerivAt_pi.mp hc 1).mul_const (bump 1 t))
+  simpa [relative] using
+    ((hasDerivAt_pi.1 hc 0).mul_const (bump 0 t)).fun_add
+      ((hasDerivAt_pi.1 hc 1).mul_const (bump 1 t))
 
-theorem relative_eta_bound {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (eta t : ℝ) :
+theorem relative_eta_bound {d} {K}
+    (w : ResetWitness d K) eta t :
     |relative (deriv w.coefficients eta) t| ≤ 2 * editSize d K :=
   (relative_abs_le_two_norm _ _).trans
     (mul_le_mul_of_nonneg_left (w.eta_derivative_bound eta) (by norm_num))
 
-theorem corrected_square_comparison {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (p : ℝ × ℝ) :
+theorem corrected_square_comparison {d} {K}
+    (w : ResetWitness d K) p :
     (1 / 4) * finalAngular d p ^ 2 ≤ correctedAngular d w.coefficients p ^ 2 ∧
       correctedAngular d w.coefficients p ^ 2 ≤ (9 / 4) * finalAngular d p ^ 2 := by
-  have hr := abs_le.mp (w.small_jets p.2 (p.1 - correctionCenter d)).1
+  have hr := abs_le.1 (w.small_jets p.2 (p.1 - correctionCenter d)).1
   have hsq : (1 / 4 : ℝ) ≤ (1 + relative (w.coefficients p.2)
       (p.1 - correctionCenter d)) ^ 2 ∧
       (1 + relative (w.coefficients p.2) (p.1 - correctionCenter d)) ^ 2 ≤ 9 / 4 := by
     constructor <;> nlinarith
-  simp only [correctedAngular, mul_pow]
+  simp [correctedAngular, mul_pow]
   constructor
-  · simpa only [mul_comm (1 / 4 : ℝ)] using
-      mul_le_mul_of_nonneg_left hsq.1 (sq_nonneg (finalAngular d p))
-  · simpa only [mul_comm (9 / 4 : ℝ)] using
-      mul_le_mul_of_nonneg_left hsq.2 (sq_nonneg (finalAngular d p))
+  · grind [mul_comm (1 / 4 : ℝ), mul_comm, mul_le_mul_of_nonneg_left, sq_nonneg]
+  · simpa [mul_comm (9 / 4 : ℝ)] using
+            mul_le_mul_of_nonneg_left hsq.2 (sq_nonneg (finalAngular d p))
 
-theorem baseE_square_ratio (lam amp t r : ℝ) :
-    baseE lam amp t ^ 2 = baseE lam amp r ^ 2 * Real.exp ((1 + 2 * lam) * (r - t)) := by
-  simp only [baseE, mul_pow, ← Real.exp_nat_mul]
-  rw [mul_assoc, ← Real.exp_add]
-  congr 2
-  ring
-
-theorem window_square_bounds (d : TailData) {t : ℝ}
-    (ht : t ∈ Icc (d.releaseStart - 4) d.releaseStart) (eta : ℝ) :
+theorem window_square_bounds d {t}
+    (ht : t ∈ Icc (d.releaseStart - 4) d.releaseStart) eta :
     releaseSquare d ≤ finalAngular d (t, eta) ^ 2 ∧
-      finalAngular d (t, eta) ^ 2 ≤ Real.exp 5 * releaseSquare d := by
-  have hdt : 0 ≤ d.releaseStart - t := sub_nonneg.mpr ht.2
-  have hdt4 : d.releaseStart - t ≤ 4 := by linarith [ht.1]
-  have h0 : 0 ≤ (1 + 2 * d.core.lam) * (d.releaseStart - t) :=
-    mul_nonneg (by linarith [d.core.lam_pos]) hdt
+      finalAngular d (t, eta) ^ 2 ≤ exp 5 * releaseSquare d := by
+  have hdt : 0 ≤ d.releaseStart - t := sub_nonneg.2 ht.2
   have h5 : (1 + 2 * d.core.lam) * (d.releaseStart - t) ≤ 5 := by
     have hm := mul_le_mul (show 1 + 2 * d.core.lam ≤ (6 / 5 : ℝ) by linarith [d.core.lam_lt])
-      hdt4 hdt (by norm_num)
+      (by linarith [ht.1] : d.releaseStart - t ≤ 4) hdt (by norm_num)
     linarith
   have htR : d.releaseStart ∈ Icc (d.releaseStart - 4) d.releaseStart := by
     constructor <;> linarith
-  rw [original_matches_reference d eta ht, baseE_square_ratio _ _ t d.releaseStart]
-  have hR : releaseSquare d = baseE d.core.lam (referenceAmplitude d) d.releaseStart ^ 2 := by
-    rw [releaseSquare, original_matches_reference d 0 htR]
-  rw [← hR]
+  rw [original_matches_reference d eta ht, (fun (lam amp r : ℝ) ↦ show baseE lam amp t ^ 2 = baseE lam amp r ^ 2 * exp ((1 + 2 * lam) * (r - t)) by
+      simp [baseE, mul_pow, ← exp_nat_mul]
+      rw [mul_assoc, ← exp_add]
+      congr 2
+      ring) _ _ d.releaseStart]
+  rw [← (by rw [releaseSquare, original_matches_reference d 0 htR] : releaseSquare d = baseE d.core.lam (referenceAmplitude d) d.releaseStart ^ 2)]
   constructor
-  · exact le_mul_of_one_le_right (releaseSquare_pos d).le (Real.one_le_exp_iff.mpr h0)
-  · simpa only [mul_comm (Real.exp 5)] using
-      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr h5) (releaseSquare_pos d).le
+  · exact le_mul_of_one_le_right (releaseSquare_pos d).le (one_le_exp_iff.2 (mul_nonneg (by linarith [d.core.lam_pos]) hdt : 0 ≤ (1 + 2 * d.core.lam) * (d.releaseStart - t)))
+  · simpa [mul_comm (exp 5)] using
+            mul_le_mul_of_nonneg_left (exp_le_exp.2 h5) (releaseSquare_pos d).le
 
-theorem editDensity_contDiff {d : TailData} {K : ℝ} (w : ResetWitness d K) :
+theorem editDensity_contDiff {d} {K} (w : ResetWitness d K) :
     ContDiff ℝ ∞ (editDensity w) :=
   ((correctedAngular_contDiff d w.coefficients w.smooth).pow 2).sub
     ((finalAngular_contDiff d).pow 2)
-
-theorem editDensity_eq {d : TailData} {K : ℝ} (w : ResetWitness d K) (t eta : ℝ) :
-    editDensity w (t, eta) = baseE d.core.lam (referenceAmplitude d) t ^ 2 *
-      ((1 + relative (w.coefficients eta) (t - correctionCenter d)) ^ 2 - 1) := by
-  rw [editDensity, corrected_pressure_reference]
-  unfold modifiedE
-  ring
 
 noncomputable def editDensityEta {d : TailData} {K : ℝ}
     (w : ResetWitness d K) (p : ℝ × ℝ) : ℝ :=
@@ -157,26 +140,13 @@ noncomputable def editDensityEta {d : TailData} {K : ℝ}
     (1 + relative (w.coefficients p.2) (p.1 - correctionCenter d)) *
     relative (deriv w.coefficients p.2) (p.1 - correctionCenter d)
 
-theorem editDensity_hasDerivAt_eta {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (t eta : ℝ) :
-    HasDerivAt (fun q => editDensity w (t, q)) (editDensityEta w (t, eta)) eta := by
-  have heq : (fun q => editDensity w (t, q)) = fun q =>
-      baseE d.core.lam (referenceAmplitude d) t ^ 2 *
-        ((1 + relative (w.coefficients q) (t - correctionCenter d)) ^ 2 - 1) :=
-    funext (editDensity_eq w t)
-  rw [heq]
-  convert! ((((relative_eta_hasDerivAt w eta (t - correctionCenter d)).const_add 1).pow 2).sub_const 1).const_mul
-    (baseE d.core.lam (referenceAmplitude d) t ^ 2) using 1
-  dsimp [editDensityEta]
-  ring
-
-theorem editDensityEta_zero_outside {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (eta : ℝ) {t : ℝ}
+theorem editDensityEta_zero_outside {d} {K}
+    (w : ResetWitness d K) eta {t}
     (ht : t ∉ Ioo (d.releaseStart - 4) d.releaseStart) : editDensityEta w (t, eta) = 0 := by
-  simp only [editDensityEta, relative_zero_outside d _ ht, mul_zero]
+  simp [editDensityEta, relative_zero_outside d _ ht, mul_zero]
 
-theorem editDensityEta_continuous_t {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (eta : ℝ) : Continuous (fun t => editDensityEta w (t, eta)) := by
+theorem editDensityEta_continuous_t {d} {K}
+    (w : ResetWitness d K) eta : Continuous (fun t => editDensityEta w (t, eta)) := by
   apply Continuous.mul
   · apply Continuous.mul
     · exact continuous_const.mul (((baseE_contDiff _ _).continuous).pow 2)
@@ -185,194 +155,177 @@ theorem editDensityEta_continuous_t {d : TailData} {K : ℝ}
   · exact (relative_contDiff (deriv w.coefficients eta)).continuous.comp
       (continuous_id.sub continuous_const)
 
-theorem editDensityEta_abs_le {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (t eta : ℝ) :
-    |editDensityEta w (t, eta)| ≤ 6 * editSize d K * Real.exp 5 * releaseSquare d := by
+theorem editDensityEta_abs_le {d} {K}
+    (w : ResetWitness d K) t eta :
+    |editDensityEta w (t, eta)| ≤ 6 * editSize d K * exp 5 * releaseSquare d := by
   have hR := releaseSquare_pos d
   by_cases ht : t ∈ Ioo (d.releaseStart - 4) d.releaseStart
   · have hs := (w.small_jets eta (t - correctionCenter d)).1
     have hr := relative_eta_bound w eta (t - correctionCenter d)
-    have hsize := editSize_nonneg w
+    have hB := editSize_nonneg w
     have ha : |1 + relative (w.coefficients eta) (t - correctionCenter d)| ≤ 3 / 2 := by
       have h := abs_add_le (1 : ℝ) (relative (w.coefficients eta) (t - correctionCenter d))
       norm_num at h
       linarith
-    have hbase : baseE d.core.lam (referenceAmplitude d) t ^ 2 ≤ Real.exp 5 * releaseSquare d := by
+    have hA : baseE d.core.lam (referenceAmplitude d) t ^ 2 ≤ exp 5 * releaseSquare d := by
       rw [← original_matches_reference d eta ⟨ht.1.le, ht.2.le⟩]
       exact (window_square_bounds d ⟨ht.1.le, ht.2.le⟩ eta).2
     rw [editDensityEta, abs_mul, abs_mul, abs_mul,
       abs_of_nonneg (sq_nonneg (baseE d.core.lam (referenceAmplitude d) t))]
     norm_num
-    have h1 := mul_le_mul_of_nonneg_left hbase (show (0 : ℝ) ≤ 2 by norm_num)
+    have h1 := mul_le_mul_of_nonneg_left hA (show (0 : ℝ) ≤ 2 by norm_num)
     have h2 := mul_le_mul h1 ha (abs_nonneg _) (by positivity : 0 ≤ 2 * (Real.exp 5 * releaseSquare d))
     have h3 := mul_le_mul h2 hr (abs_nonneg _)
       (by positivity : 0 ≤ 2 * (Real.exp 5 * releaseSquare d) * (3 / 2))
     linarith
   · rw [editDensityEta_zero_outside w eta ht, abs_zero]
     exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (editSize_nonneg w))
-      (Real.exp_pos _).le) (releaseSquare_pos d).le
+      (exp_pos _).le) (releaseSquare_pos d).le
 
-theorem integral_Ioi_increment {f : ℝ → ℝ} (hf : Integrable f) (a y : ℝ) :
-    (∫ t in Ioi y, f t) = (∫ t in Ioi a, f t) - ∫ t in a..y, f t := by
-  have ha := intervalIntegral.integral_Iic_add_Ioi (b := a) hf.integrableOn hf.integrableOn
-  have hy := intervalIntegral.integral_Iic_add_Ioi (b := y) hf.integrableOn hf.integrableOn
-  have hd := intervalIntegral.integral_Iic_sub_Iic (a := a) (b := y)
-    hf.integrableOn hf.integrableOn
-  linarith
-
-theorem correctedPi_increment {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (a y eta : ℝ) :
+theorem correctedPi_increment {d} {K}
+    (w : ResetWitness d K) a y eta :
     correctedPi w y eta = correctedPi w a eta +
       (1 / 2) * ∫ t in a..y, correctedAngular d w.coefficients (t, eta) ^ 2 := by
-  rw [correctedPi, integral_Ioi_increment (corrected_square_integrable w eta) a y,
+  rw [correctedPi, (fun {f : ℝ → ℝ} (hf : Integrable f) ↦ show (∫ t in Ioi y, f t) = (∫ t in Ioi a, f t) - ∫ t in a..y, f t by
+      have ha := intervalIntegral.integral_Iic_add_Ioi (b := a) hf.integrableOn hf.integrableOn
+      have hy := intervalIntegral.integral_Iic_add_Ioi (b := y) hf.integrableOn hf.integrableOn
+      have hd := intervalIntegral.integral_Iic_sub_Iic (a := a) (b := y)
+        hf.integrableOn hf.integrableOn
+      linarith) (corrected_square_integrable w eta),
     correctedPi]
   ring
 
-theorem correctedPi_eq_before {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : y ≤ d.releaseStart - 4) (eta : ℝ) :
+theorem correctedPi_eq_before {d} {K}
+    (w : ResetWitness d K) {y} (hy : y ≤ d.releaseStart - 4) eta :
     correctedPi w y eta = Pi d y eta := corrected_future_pressure_eq w hy eta
 
-theorem correctedPi_eq_after {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : d.releaseStart ≤ y) (eta : ℝ) :
+theorem correctedPi_eq_after {d} {K}
+    (w : ResetWitness d K) {y} (hy : d.releaseStart ≤ y) eta :
     correctedPi w y eta = Pi d y eta := by
   unfold correctedPi Pi
   congr 1
   apply integral_congr_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   rw [correctedAngular_unchanged d w.coefficients eta]
-  intro hmem
-  exact (not_lt_of_ge (hy.trans ht.le)) hmem.2
-
-theorem correctedPi_eq_partial {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
-    correctedPi w y eta = Pi d y eta +
-      (1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensity w (t, eta) := by
-  have hn : IntervalIntegrable (fun t => correctedAngular d w.coefficients (t, eta) ^ 2)
-      volume (d.releaseStart - 4) y :=
-    (corrected_square_integrable w eta).intervalIntegrable
-  have ho : IntervalIntegrable (fun t => finalAngular d (t, eta) ^ 2)
-      volume (d.releaseStart - 4) y :=
-    (SchedulePressure.angular_square_integrable d eta).intervalIntegrable
-  rw [correctedPi_increment w (d.releaseStart - 4) y eta,
-    correctedPi_eq_before w le_rfl eta, Pi_increment d (d.releaseStart - 4) y eta]
-  simp only [editDensity]
-  rw [intervalIntegral.integral_sub hn ho]
-  ring
+  intro hA
+  exact (not_lt_of_ge (hy.trans ht.le)) hA.2
 
 noncomputable def pressureChange {d : TailData} {K : ℝ}
     (w : ResetWitness d K) (y eta : ℝ) : ℝ := correctedPi w y eta - Pi d y eta
 
-theorem pressureChange_eq_partial {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
-    pressureChange w y eta = (1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensity w (t, eta) := by
-  rw [pressureChange, correctedPi_eq_partial]
-  ring
-
-theorem pressureChange_zero_before {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : y ≤ d.releaseStart - 4) (eta : ℝ) :
-    pressureChange w y eta = 0 := by rw [pressureChange, correctedPi_eq_before w hy, sub_self]
-
-theorem pressureChange_zero_after {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : d.releaseStart ≤ y) (eta : ℝ) :
-    pressureChange w y eta = 0 := by rw [pressureChange, correctedPi_eq_after w hy, sub_self]
-
-theorem pressureChange_hasDerivAt_eta {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem pressureChange_hasDerivAt_eta {d} {K}
+    (w : ResetWitness d K) y eta :
     HasDerivAt (pressureChange w y)
       ((1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensityEta w (t, eta)) eta := by
   have hc (q : ℝ) : Continuous (fun t => editDensity w (t, q)) :=
     (editDensity_contDiff w).continuous.comp (continuous_id.prodMk continuous_const)
-  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun q t => editDensity w (t, q)) (F' := fun q t => editDensityEta w (t, q))
-    (x₀ := eta) (μ := volume) (a := d.releaseStart - 4) (b := y)
-    (bound := fun _ => 6 * editSize d K * Real.exp 5 * releaseSquare d)
-    (Metric.ball_mem_nhds eta (show (0 : ℝ) < 1 by norm_num))
-    (Eventually.of_forall fun q => (hc q).aestronglyMeasurable)
-    ((hc eta).intervalIntegrable _ _)
-    ((editDensityEta_continuous_t w eta).aestronglyMeasurable)
-    (Eventually.of_forall fun t _ q _ => by
-      simpa only [Real.norm_eq_abs] using editDensityEta_abs_le w t q)
-    intervalIntegrable_const
-    (Eventually.of_forall fun t _ q _ => editDensity_hasDerivAt_eta w t q)
-  have heq : pressureChange w y = fun q =>
-      (1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensity w (t, q) :=
-    funext (pressureChange_eq_partial w y)
-  rw [heq]
-  exact h.2.const_mul (1 / 2)
+  rw [(funext ((fun {d : TailData} {K : ℝ}
+      (w : ResetWitness d K) (y eta : ℝ) ↦ show pressureChange w y eta = (1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensity w (t, eta) by
+        rw [pressureChange, (fun {d : TailData} {K : ℝ}
+            (w : ResetWitness d K) (y eta : ℝ) ↦ show correctedPi w y eta = Pi d y eta +
+              (1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensity w (t, eta) by
+            have hn : IntervalIntegrable (fun t => correctedAngular d w.coefficients (t, eta) ^ 2)
+                volume (d.releaseStart - 4) y :=
+              (corrected_square_integrable w eta).intervalIntegrable
+            have ho : IntervalIntegrable (fun t => finalAngular d (t, eta) ^ 2)
+                volume (d.releaseStart - 4) y :=
+              (SchedulePressure.angular_square_integrable d eta).intervalIntegrable
+            rw [correctedPi_increment w (d.releaseStart - 4) y eta,
+              correctedPi_eq_before w le_rfl eta, Pi_increment d (d.releaseStart - 4) y eta]
+            simp [editDensity]
+            rw [intervalIntegral.integral_sub hn ho]
+            ring)]
+        ring) w y) : pressureChange w y = fun q =>
+      (1 / 2) * ∫ t in (d.releaseStart - 4)..y, editDensity w (t, q))]
+  exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (F := fun q t => editDensity w (t, q)) (F' := fun q t => editDensityEta w (t, q))
+      (x₀ := eta) (μ := volume) (a := d.releaseStart - 4) (b := y)
+      (bound := fun _ => 6 * editSize d K * exp 5 * releaseSquare d)
+      (Metric.ball_mem_nhds eta (show (0 : ℝ) < 1 by norm_num))
+      (Eventually.of_forall fun q => (hc q).aestronglyMeasurable)
+      ((hc eta).intervalIntegrable _ _)
+      ((editDensityEta_continuous_t w eta).aestronglyMeasurable)
+      (Eventually.of_forall fun t _ q _ => by
+        simpa [norm_eq_abs] using editDensityEta_abs_le w t q)
+      intervalIntegrable_const
+      (Eventually.of_forall fun t _ q _ => (fun {d : TailData} {K : ℝ}
+        (w : ResetWitness d K) (t eta : ℝ) ↦ show HasDerivAt (fun q => editDensity w (t, q)) (editDensityEta w (t, eta)) eta by
+          rw [(funext ((fun {d : TailData} {K : ℝ} (w : ResetWitness d K) (t eta : ℝ) ↦ show editDensity w (t, eta) = baseE d.core.lam (referenceAmplitude d) t ^ 2 *
+              ((1 + relative (w.coefficients eta) (t - correctionCenter d)) ^ 2 - 1) by
+              rw [editDensity, corrected_pressure_reference]
+              unfold modifiedE
+              ring) w t) : (fun q => editDensity w (t, q)) = fun q =>
+              baseE d.core.lam (referenceAmplitude d) t ^ 2 *
+                ((1 + relative (w.coefficients q) (t - correctionCenter d)) ^ 2 - 1))]
+          convert! ((((relative_eta_hasDerivAt w eta (t - correctionCenter d)).const_add 1).pow 2).sub_const 1).const_mul
+            (baseE d.core.lam (referenceAmplitude d) t ^ 2) using 1
+          dsimp [editDensityEta]
+          ring) w t q)).2.const_mul (1 / 2)
 
-theorem correctedPi_hasDerivAt_eta {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem correctedPi_hasDerivAt_eta {d} {K}
+    (w : ResetWitness d K) y eta :
     HasDerivAt (correctedPi w y)
       (deriv (Pi d y) eta + (1 / 2) *
         ∫ t in (d.releaseStart - 4)..y, editDensityEta w (t, eta)) eta := by
-  have heq : correctedPi w y = fun q => Pi d y q + pressureChange w y q := by
-    funext q
-    simp [pressureChange]
-  rw [heq]
+  rw [(show correctedPi w y = fun q => Pi d y q + pressureChange w y q by simp [pressureChange])]
   exact ((Pi_contDiff_eta d y).differentiable (by simp) eta).hasDerivAt.add
     (pressureChange_hasDerivAt_eta w y eta)
 
-theorem correctedPi_deriv_eta {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem correctedPi_deriv_eta {d} {K}
+    (w : ResetWitness d K) y eta :
     deriv (correctedPi w y) eta = deriv (Pi d y) eta + deriv (pressureChange w y) eta := by
   rw [(correctedPi_hasDerivAt_eta w y eta).deriv,
     (pressureChange_hasDerivAt_eta w y eta).deriv]
 
-theorem pressureChange_deriv_zero_before {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : y ≤ d.releaseStart - 4) (eta : ℝ) :
+theorem pressureChange_deriv_zero_before {d} {K}
+    (w : ResetWitness d K) {y} (hy : y ≤ d.releaseStart - 4) eta :
     deriv (pressureChange w y) eta = 0 := by
-  have heq : pressureChange w y = fun _ => 0 := funext (pressureChange_zero_before w hy)
-  rw [heq]
+  rw [(funext ((fun {d : TailData} {K : ℝ} (w : ResetWitness d K) {y : ℝ} (hy : y ≤ d.releaseStart - 4) eta ↦ show pressureChange w y eta = 0 by rw [pressureChange, correctedPi_eq_before w hy, sub_self]) w hy) : pressureChange w y = fun _ => 0)]
   simp
 
-theorem pressureChange_deriv_zero_after {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : d.releaseStart ≤ y) (eta : ℝ) :
+theorem pressureChange_deriv_zero_after {d} {K}
+    (w : ResetWitness d K) {y} (hy : d.releaseStart ≤ y) eta :
     deriv (pressureChange w y) eta = 0 := by
-  have heq : pressureChange w y = fun _ => 0 := funext (pressureChange_zero_after w hy)
-  rw [heq]
+  rw [(funext ((fun {d : TailData} {K : ℝ} (w : ResetWitness d K) {y : ℝ} (hy : d.releaseStart ≤ y) eta ↦ show pressureChange w y eta = 0 by rw [pressureChange, correctedPi_eq_after w hy, sub_self]) w hy) : pressureChange w y = fun _ => 0)]
   simp
 
-theorem cleanPi_eta_independent_after_flatten (d : TailData) {y : ℝ}
-    (hy : d.flattenEnd ≤ y) (eta eta' : ℝ) : Pi d y eta = Pi d y eta' := by
-  unfold Pi
-  congr 1
-  apply integral_congr_ae
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  rw [finalAngular_eta_independent d eta eta' (hy.trans ht.le)]
-
-theorem correctedPi_eta_independent_after {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : d.releaseStart ≤ y) (eta eta' : ℝ) :
+theorem correctedPi_eta_independent_after {d} {K}
+    (w : ResetWitness d K) {y} (hy : d.releaseStart ≤ y) eta eta' :
     correctedPi w y eta = correctedPi w y eta' := by
   rw [correctedPi_eq_after w hy, correctedPi_eq_after w hy]
-  exact cleanPi_eta_independent_after_flatten d ((releaseStart_gt_flattenEnd d).le.trans hy) _ _
+  exact (fun {y : ℝ}
+   hy (eta eta' : ℝ) ↦ show Pi d y eta = Pi d y eta' by
+      unfold Pi
+      congr 1
+      apply integral_congr_ae
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      rw [finalAngular_eta_independent d eta eta' (hy.trans ht.le)]) ((releaseStart_gt_flattenEnd d).le.trans hy) _ _
 
-theorem correctedPi_deriv_eta_zero_after {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y : ℝ} (hy : d.releaseStart ≤ y) (eta : ℝ) :
+theorem correctedPi_deriv_eta_zero_after {d} {K}
+    (w : ResetWitness d K) {y} (hy : d.releaseStart ≤ y) eta :
     deriv (correctedPi w y) eta = 0 := by
-  have heq : correctedPi w y = fun _ => correctedPi w y 0 :=
-    funext (fun q => correctedPi_eta_independent_after w hy q 0)
-  rw [heq]
+  rw [(funext (correctedPi_eta_independent_after w hy · 0) : correctedPi w y = fun _ => correctedPi w y 0)]
   simp
 
-theorem half_partial_integral_abs_le {f : ℝ → ℝ} {B r y : ℝ}
+theorem half_partial_integral_abs_le {f : ℝ → ℝ} {B r y}
     (hB : 0 ≤ B) (hy : y ∈ Icc (r - 4) r) (hbound : ∀ t, |f t| ≤ B) :
     |(1 / 2 : ℝ) * ∫ t in (r - 4)..y, f t| ≤ 2 * B := by
   have hi := intervalIntegral.norm_integral_le_of_norm_le_const
     (a := r - 4) (b := y) (f := f)
-    (fun t _ => by simpa only [Real.norm_eq_abs] using hbound t)
-  have hlen : |y - (r - 4)| ≤ 4 := by
+    (fun t _ => by simpa [norm_eq_abs] using hbound t)
+  have hA : |y - (r - 4)| ≤ 4 := by
     rw [abs_of_nonneg (by linarith [hy.1])]
     linarith [hy.2]
-  rw [Real.norm_eq_abs] at hi
+  rw [norm_eq_abs] at hi
   rw [abs_mul]
   rw [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-  linarith [mul_le_mul_of_nonneg_left hlen hB]
+  linarith [mul_le_mul_of_nonneg_left hA hB]
 
-theorem pressureChange_deriv_abs_le {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem pressureChange_deriv_abs_le {d} {K}
+    (w : ResetWitness d K) y eta :
     |deriv (pressureChange w y) eta| ≤
-      12 * editSize d K * Real.exp 5 * releaseSquare d := by
-  have hsize := editSize_nonneg w
+      12 * editSize d K * exp 5 * releaseSquare d := by
+  have hA := editSize_nonneg w
   have hR := releaseSquare_pos d
   by_cases hl : y ≤ d.releaseStart - 4
   · rw [pressureChange_deriv_zero_before w hl, abs_zero]
@@ -382,23 +335,22 @@ theorem pressureChange_deriv_abs_le {d : TailData} {K : ℝ}
     positivity
   rw [(pressureChange_hasDerivAt_eta w y eta).deriv]
   have h := half_partial_integral_abs_le
-    (B := 6 * editSize d K * Real.exp 5 * releaseSquare d)
+    (B := 6 * editSize d K * exp 5 * releaseSquare d)
     (by positivity) ⟨(le_of_not_ge hl), (le_of_not_ge hr)⟩
-    (fun t => editDensityEta_abs_le w t eta)
+    (editDensityEta_abs_le w · eta)
   convert! h using 1
   ring
 
-theorem clean_square_le_corrected {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (p : ℝ × ℝ) :
-    finalAngular d p ^ 2 ≤ 4 * correctedAngular d w.coefficients p ^ 2 := by
-  linarith [(corrected_square_comparison w p).1]
+theorem clean_square_le_corrected {d} {K}
+    (w : ResetWitness d K) p :
+    finalAngular d p ^ 2 ≤ 4 * correctedAngular d w.coefficients p ^ 2 := by grind [corrected_square_comparison]
 
 /-- The edit derivative is controlled by the actual local corrected field. -/
-theorem pressureChange_deriv_abs_le_corrected {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem pressureChange_deriv_abs_le_corrected {d} {K}
+    (w : ResetWitness d K) y eta :
     |deriv (pressureChange w y) eta| ≤
-      (48 * Real.exp 5 * editSize d K) * correctedAngular d w.coefficients (y, eta) ^ 2 := by
-  have hsize := editSize_nonneg w
+      (48 * exp 5 * editSize d K) * correctedAngular d w.coefficients (y, eta) ^ 2 := by
+  have hA := editSize_nonneg w
   by_cases hl : y ≤ d.releaseStart - 4
   · rw [pressureChange_deriv_zero_before w hl, abs_zero]
     positivity
@@ -410,25 +362,25 @@ theorem pressureChange_deriv_abs_le_corrected {d : TailData} {K : ℝ}
       (clean_square_le_corrected w _)
   apply (pressureChange_deriv_abs_le w y eta).trans
   have h := mul_le_mul_of_nonneg_left hR
-    (show 0 ≤ 12 * editSize d K * Real.exp 5 by positivity)
+    (show 0 ≤ 12 * editSize d K * exp 5 by positivity)
   convert! h using 1
   ring
 
-theorem correctedPi_nonpos {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) : correctedPi w y eta ≤ 0 := by
+theorem correctedPi_nonpos {d} {K}
+    (w : ResetWitness d K) y eta : correctedPi w y eta ≤ 0 := by
   unfold correctedPi
   exact mul_nonpos_of_nonpos_of_nonneg (by norm_num) (integral_nonneg fun _ => sq_nonneg _)
 
-theorem correctedPi_abs_eq {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem correctedPi_abs_eq {d} {K}
+    (w : ResetWitness d K) y eta :
     |correctedPi w y eta| = (1 / 2) *
       ∫ t in Ioi y, correctedAngular d w.coefficients (t, eta) ^ 2 := by
   rw [abs_of_nonpos (correctedPi_nonpos w y eta)]
   unfold correctedPi
   ring
 
-theorem correctedPi_abs_le {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y eta : ℝ} (hy : 0 ≤ y) (heta : |eta| ≤ 1) :
+theorem correctedPi_abs_le {d} {K}
+    (w : ResetWitness d K) {y eta} (hy : 0 ≤ y) (heta : |eta| ≤ 1) :
     |correctedPi w y eta| ≤ ((9 / 2) * envelopeConstant) *
       correctedAngular d w.coefficients (y, eta) ^ 2 := by
   have hi : (∫ t in Ioi y, correctedAngular d w.coefficients (t, eta) ^ 2) ≤
@@ -447,10 +399,10 @@ theorem correctedPi_abs_le {d : TailData} {K : ℝ}
   convert! h using 1
   ring
 
-theorem correctedPi_deriv_abs_le {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) {y eta : ℝ} (hy : 0 ≤ y) (heta : |eta| ≤ 1) :
+theorem correctedPi_deriv_abs_le {d} {K}
+    (w : ResetWitness d K) {y eta} (hy : 0 ≤ y) (heta : |eta| ≤ 1) :
     |deriv (correctedPi w y) eta| ≤
-      (8 * envelopeConstant * |eta| + 48 * Real.exp 5 * editSize d K) *
+      (8 * envelopeConstant * |eta| + 48 * exp 5 * editSize d K) *
         correctedAngular d w.coefficients (y, eta) ^ 2 := by
   have hc : |deriv (Pi d y) eta| ≤ (8 * envelopeConstant * |eta|) *
       correctedAngular d w.coefficients (y, eta) ^ 2 := by
@@ -464,47 +416,47 @@ theorem correctedPi_deriv_abs_le {d : TailData} {K : ℝ}
   apply (abs_add_le _ _).trans
   calc
     _ ≤ (8 * envelopeConstant * |eta|) * correctedAngular d w.coefficients (y, eta) ^ 2 +
-        (48 * Real.exp 5 * editSize d K) * correctedAngular d w.coefficients (y, eta) ^ 2 :=
+        (48 * exp 5 * editSize d K) * correctedAngular d w.coefficients (y, eta) ^ 2 :=
       add_le_add hc (pressureChange_deriv_abs_le_corrected w y eta)
     _ = _ := by ring
 
-noncomputable def correctedConstant : ℝ := 13 * envelopeConstant + 48 * Real.exp 5
+noncomputable def correctedConstant : ℝ := 13 * envelopeConstant + 48 * exp 5
 
 theorem correctedConstant_pos : 0 < correctedConstant := by
   have h := envelopeConstant_pos
   unfold correctedConstant
   positivity
 
-theorem corrected_bounds_of_small {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (hsmall : editSize d K ≤ 1) {y eta : ℝ}
+theorem corrected_bounds_of_small {d} {K}
+    (w : ResetWitness d K) (hsmall : editSize d K ≤ 1) {y eta}
     (hy : 0 ≤ y) (heta : |eta| ≤ 1) :
     |correctedPi w y eta| ≤ correctedConstant * correctedAngular d w.coefficients (y, eta) ^ 2 ∧
     |deriv (correctedPi w y) eta| ≤ correctedConstant * correctedAngular d w.coefficients (y, eta) ^ 2 := by
   have hM := envelopeConstant_pos
-  have he := Real.exp_pos (5 : ℝ)
-  have hfirst : (9 / 2 : ℝ) * envelopeConstant ≤ correctedConstant := by
+  have he := exp_pos (5 : ℝ)
+  have hB : (9 / 2 : ℝ) * envelopeConstant ≤ correctedConstant := by
     unfold correctedConstant
     linarith
-  have hderiv : 8 * envelopeConstant * |eta| + 48 * Real.exp 5 * editSize d K ≤
+  have hA : 8 * envelopeConstant * |eta| + 48 * exp 5 * editSize d K ≤
       correctedConstant := by
     have hη := mul_le_mul_of_nonneg_left heta (show 0 ≤ 8 * envelopeConstant by positivity)
-    have hs := mul_le_mul_of_nonneg_left hsmall (show 0 ≤ 48 * Real.exp 5 by positivity)
+    have hs := mul_le_mul_of_nonneg_left hsmall (show 0 ≤ 48 * exp 5 by positivity)
     unfold correctedConstant
     linarith
   exact ⟨(correctedPi_abs_le w hy heta).trans
-      (mul_le_mul_of_nonneg_right hfirst (sq_nonneg _)),
+      (mul_le_mul_of_nonneg_right hB (sq_nonneg _)),
     (correctedPi_deriv_abs_le w hy heta).trans
-      (mul_le_mul_of_nonneg_right hderiv (sq_nonneg _))⟩
+      (mul_le_mul_of_nonneg_right hA (sq_nonneg _))⟩
 
 /-- Canonical forward pressure with the unchanged whole-axis pressure datum. -/
-theorem correctedPi_eq_axisPressure_add {d : TailData} {K : ℝ}
-    (w : ResetWitness d K) (y eta : ℝ) :
+theorem correctedPi_eq_axisPressure_add {d} {K}
+    (w : ResetWitness d K) y eta :
     correctedPi w y eta = SchedulePressure.axisPressure d eta + (1 / 2) *
       ∫ t in Iic y, correctedAngular d w.coefficients (t, eta) ^ 2 := by
   have hi := corrected_square_integrable w eta
   have hz := w.pressure_neutral eta
   rw [integral_sub hi (SchedulePressure.angular_square_integrable d eta)] at hz
-  have hsum := intervalIntegral.integral_Iic_add_Ioi (b := y) hi.integrableOn hi.integrableOn
+  have hA := intervalIntegral.integral_Iic_add_Ioi (b := y) hi.integrableOn hi.integrableOn
   unfold correctedPi SchedulePressure.axisPressure
   linarith
 

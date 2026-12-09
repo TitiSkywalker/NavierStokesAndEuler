@@ -21,6 +21,7 @@ public import Init.Tactics
 public import NavierStokes.GaugeStateCoherence
 public import NavierStokes.MeanStageRegularity
 public import NavierStokes.TemporalStateCoherence
+open Finset
 
 @[expose] public section
 
@@ -41,7 +42,7 @@ open PhysicalResidualNaturality GaugeStateCoherence
 open scoped Topology ContDiff BigOperators
 
 abbrev Plane := PressureStream.Plane
-abbrev Point := CorrectionStep.CyclePoint
+abbrev Point := CyclePoint
 
 /-- Fixed physical geometry of the recurrence. The radial exponent, gauge
 and normalized rank coefficients are constructed from these parameters. -/
@@ -67,11 +68,11 @@ noncomputable def Geometry.gauge (G : Geometry) : VariableGaugeMean.GaugeData Pl
   VariableGaugeMean.similarityGauge G.h (ChartScales.radialExponent G.h)
     G.inner G.outer G.frequency G.inner_lt_outer G.index
 
-noncomputable def Geometry.rank (G : Geometry) : CorrectionState.RankData Plane :=
+noncomputable def Geometry.rank (G : Geometry) : RankData Plane :=
   RankStateBounds.normalizedData (2 * G.h) (CoordinateAlgebra.A G.h)
     G.rankAmplitude G.rankShape G.rankInner G.rankOuter
 
-noncomputable def Geometry.operators (G : Geometry) : MeanIncrementBounds.Operators Point :=
+noncomputable def Geometry.operators (G : Geometry) : Operators Point :=
   CommonBaseContext.operators G.h G.index G.operatorInner G.operatorOuter G.operator_lt
 
 /-- Identifications of primitive data, not conclusions about a state. -/
@@ -98,15 +99,12 @@ def AxisBand (G : Geometry) (V : Set Plane) (n m k : ℕ) (a : AxisymmetricAlias
 
 /-! ## Finite label sums without equality of the two active sets -/
 
-theorem sum_eq_mul_sum_of_support {ι : Type*} (s t : Finset ι) (a : ℝ)
+theorem sum_eq_mul_sum_of_support {ι} s t a
     (f g : ι → ℝ) (hf : ∀ i, i ∉ s → f i = 0) (hg : ∀ i, i ∉ t → g i = 0)
     (he : ∀ i, f i = a * g i) : (∑ i ∈ s, f i) = a * ∑ i ∈ t, g i := by
   classical
-  have hs : (∑ i ∈ s, f i) = ∑ i ∈ s ∪ t, f i := by
-    exact Finset.sum_subset (Finset.subset_union_left) (fun i _ hi => hf i hi)
-  have ht : (∑ i ∈ t, g i) = ∑ i ∈ s ∪ t, g i := Finset.sum_subset (Finset.subset_union_right) (fun i _ hi => hg i hi)
-  rw [hs, ht, Finset.mul_sum]
-  exact Finset.sum_congr rfl (fun i _ => he i)
+  rw [(show (∑ i ∈ s, f i) = ∑ i ∈ s ∪ t, f i by exact sum_subset (Finset.subset_union_left) (fun i _ hi => hf i hi)), (sum_subset (Finset.subset_union_right) (fun i _ hi => hg i hi) : (∑ i ∈ t, g i) = ∑ i ∈ s ∪ t, g i), mul_sum]
+  exact sum_congr rfl (fun i _ => he i)
 
 /-- Primitive wave transport with the velocity, pressure and excluded
 Gaussian terms in their respective physical units. -/
@@ -132,8 +130,8 @@ structure LabelWavesOn {ι : Type} (U : Set Point) (e : Point ≃L[ℝ] Point) (
     (b i).oscillation m (e x,theta) = 0 ∧ (b i).oscillatoryPressure m (e x,theta) = 0 ∧
       (g i).oscillation m (e x,theta) = 0
 
-theorem LabelWavesOn.sum {ι : Type} {U : Set Point} {e : Point ≃L[ℝ] Point} {c l : ℝ}
-    {labels : ℕ → Finset ι} {b g : ι → HarmonicBlock Point} {n m : ℕ}
+theorem LabelWavesOn.sum {ι} {U} {e} {c l}
+    {labels} {b g : ι → HarmonicBlock Point} {n m}
     (H : LabelWavesOn U e c l labels b g n m) :
     WaveOn U e c l
       (LabelSumBounds.fieldSum labels (fun i => (b i).oscillation))
@@ -170,64 +168,11 @@ theorem LabelWavesOn.sum {ι : Type} {U : Set Point} {e : Point ≃L[ℝ] Point}
 
 /-! ## Algebraic state operations retain all old errors -/
 
-theorem add_wave_on {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ} {u : State D} {ur : State E} {n m : ℕ}
-    {w g : Oscillation D} {p : OscillatoryScalar D}
-    {wr gr : Oscillation E} {pr : OscillatoryScalar E}
-    (H : StateOn U e c l u ur n m) (W : WaveOn U e c l w p g wr pr gr n m) :
-    StateOn U e c l
-      (u.addIncrement zeroTriple 0 w p ⟨0,g,0⟩)
-      (ur.addIncrement zeroTriple 0 wr pr ⟨0,gr,0⟩) n m := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [State.addIncrement, updated_zeroTriple] using H.mean
-  · simpa only [State.addIncrement, add_zero] using H.pressure
-  · intro x hx theta i
-    change u.oscillation n (x,theta) i + w n (x,theta) i = _
-    rw [H.oscillation x hx theta i, W.velocity x hx theta i]
-    exact (mul_add _ _ _).symm
-  · intro x hx theta
-    change u.oscillatoryPressure n (x,theta) + p n (x,theta) = _
-    rw [H.oscillatoryPressure x hx theta, W.pressure x hx theta]
-    exact (mul_add _ _ _).symm
-  · simpa only [State.addIncrement, ExcludedErrors.add, add_zero] using H.baseError
-  · intro x hx theta i
-    change u.errors.gaussian n (x,theta) i + g n (x,theta) i = _
-    rw [H.gaussian x hx theta i, W.gaussian x hx theta i]
-    exact (mul_add _ _ _).symm
-  · simpa only [State.addIncrement, ExcludedErrors.add, add_zero] using H.aliasError
-
-theorem refresh_pressure_alias_on {S T : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
-    [NormedAddCommGroup T] [NormedSpace ℝ T]
-    {U : Set (PressureStream.Lift S)} {e : PressureStream.Lift S ≃L[ℝ] PressureStream.Lift T}
-    {c l : ℝ} {g : VariableGaugeMean.GaugeData S} {gr : VariableGaugeMean.GaugeData T}
-    {C : Context (PressureStream.Lift S)} {Cr : Context (PressureStream.Lift T)}
-    {old current : State (PressureStream.Lift S)} {oldr currentr : State (PressureStream.Lift T)}
-    {n m : ℕ} (H : StateOn U e c l current currentr n m)
-    (hnew : ∀ x ∈ U, ∀ theta i,
-      VariableGaugeMean.pressureAliasState g C current n (x,theta) i =
-        (c*c*l) * VariableGaugeMean.pressureAliasState gr Cr currentr m (e x,theta) i)
-    (hold : ∀ x ∈ U, ∀ theta i,
-      VariableGaugeMean.pressureAliasState g C old n (x,theta) i =
-        (c*c*l) * VariableGaugeMean.pressureAliasState gr Cr oldr m (e x,theta) i) :
-    StateOn U e c l (gaugeRefreshPressureAlias g C old current)
-      (gaugeRefreshPressureAlias gr Cr oldr currentr) n m := by
-  refine ⟨H.mean, H.pressure, H.oscillation, H.oscillatoryPressure, H.baseError, H.gaussian, ?_⟩
-  intro x hx theta i
-  change current.errors.aliasError n (x,theta) i +
-    (VariableGaugeMean.pressureAliasState g C current n (x,theta) i -
-      VariableGaugeMean.pressureAliasState g C old n (x,theta) i) =
-    (c*c*l) * (currentr.errors.aliasError m (e x,theta) i +
-      (VariableGaugeMean.pressureAliasState gr Cr currentr m (e x,theta) i -
-        VariableGaugeMean.pressureAliasState gr Cr oldr m (e x,theta) i))
-  rw [H.aliasError x hx theta i, hnew x hx theta i, hold x hx theta i]
-  ring
-
 /-! ## All analytic source data come from the incoming primitive fields -/
 
-theorem debtRegular_of_primitive {coord a b : ℝ} {U : LocalSignedRequest.SlowRegion coord}
+theorem debtRegular_of_primitive {coord a b} {U : LocalSignedRequest.SlowRegion coord}
     {c : Context Point} {u : State Point}
-    (H : MeanStateRegularity.PrimitiveData U a b c u) (ha : 0 < a) (hab : a < b) (n : ℕ) :
+    (H : MeanStateRegularity.PrimitiveData U a b c u) (ha : 0 < a) (hab : a < b) n :
     RankStateCoherence.DebtRegular U.carrier c u n := by
   have hR := H.source ha hab
   have hT := (H.angular_flux ha hab).axial
@@ -246,12 +191,12 @@ theorem exponent_pos (R : Realizes G p c) : 0 < p.gauge.radial.exponent := by
   rw [R.gauge]
   exact ChartScales.radialExponent_pos G.h G.h_pos.le
 
-theorem length (R : Realizes G p c) (n : ℕ) :
+theorem length (R : Realizes G p c) n :
     p.gauge.length n = VariableGaugeMean.qLength (2 * G.h) := by
   rw [R.gauge]
   rfl
 
-theorem gauge_on (R : Realizes G p c) {V : Set Plane} (n m k : ℕ)
+theorem gauge_on (R : Realizes G p c) {V : Set Plane} n m k
     (hi : G.index n + k = G.index m) (htime : ∀ s ∈ V, 0 < s.1) :
     GaugeOn V (bandScale n m) (bandSlowEquiv G.h n m).toContinuousLinearMap k
       p.gauge p.gauge n m := by
@@ -259,22 +204,20 @@ theorem gauge_on (R : Realizes G p c) {V : Set Plane} (n m k : ℕ)
   exact similarityGaugeOn G.h_pos G.h_lt_half (ChartScales.radialExponent G.h)
     G.inner G.outer G.frequency G.inner_lt_outer G.index n m k hi htime
 
-theorem axial_on (R : Realizes G p c) (n m k : ℕ) :
+theorem axial_on (R : Realizes G p c) n m k :
     ((bandSlowEquiv G.h n m).toContinuousLinearMap.prodMap (TemporalMeanUpdate.coverMap k))
       (c.operators.epsilon n • p.axial) =
         bandScale n m • (c.operators.epsilon m • p.axial) := by
   rw [R.operators, R.axial]
   exact TemporalStateCoherence.band_axial_transport G.h n m k
 
-theorem clock_on (R : Realizes G p c) (n m k : ℕ)
+theorem clock_on (R : Realizes G p c) n m k
     (hi : G.index n + k = G.index m) :
     TemporalStateCoherence.clock p.timeExponent n (p.commonIndex n) * ChartScales.Tg ^ k =
       (bandVelocityScale G.h n m * bandScale n m) *
-        TemporalStateCoherence.clock p.timeExponent m (p.commonIndex m) := by
-  rw [R.timeExponent, R.index]
-  exact TemporalStateCoherence.clock_band_transport G.h n m (G.index n) (G.index m) k hi
+        TemporalStateCoherence.clock p.timeExponent m (p.commonIndex m) := by grind [R.timeExponent, R.index, TemporalStateCoherence.clock_band_transport]
 
-theorem fast_on (R : Realizes G p c) (n m k : ℕ)
+theorem fast_on (R : Realizes G p c) n m k
     (hi : G.index n + k = G.index m) :
     bandChartEquiv G.h n m k (c.operators.fastCoefficient n • c.operators.vT) =
       (bandVelocityScale G.h n m * bandScale n m) •
@@ -283,7 +226,7 @@ theorem fast_on (R : Realizes G p c) (n m k : ℕ)
   exact TemporalStateCoherence.common_fast_transport G.h G.index
     G.operatorInner G.operatorOuter G.operator_lt n m k hi
 
-theorem rank_on (R : Realizes G p c) {V : Set Plane} (n m : ℕ)
+theorem rank_on (R : Realizes G p c) {V : Set Plane} n m
     (htime : ∀ s ∈ V, 0 < s.1) :
     RankStateCoherence.RankOn V (bandSlowEquiv G.h n m) (bandScale n m)
       (bandVelocityScale G.h n m) p.rank p.rank n m := by
@@ -308,9 +251,9 @@ structure StagePrimitives {ι : Type} (G : Geometry) (p : CycleParameters ι)
     (p.afterRank v c u)
   rankGeometry : LocalRankDefect.RankGeometry p.gauge p.rank U.carrier c (p.afterTemporal v c u)
 
-theorem stage_primitives {ι : Type} {G : Geometry} {p : CycleParameters ι}
-    {v : CycleCoefficients ι} {c : Context Point} {u : State Point}
-    {U : LocalSignedRequest.SlowRegion (2 * G.h)} (R : Realizes G p c)
+theorem stage_primitives {ι} {G} {p}
+    {v : CycleCoefficients ι} {c} {u : State Point}
+    {U} (R : Realizes G p c)
     (H : MeanStateRegularity.PrimitiveData U p.gauge.radial.inner p.gauge.radial.outer c u)
     (hX₁ : ∀ i j, GaugeMomentBalances.MovingField U p.gauge.radial.inner p.gauge.radial.outer
       (SignedMeanGain.covarianceIncrement u.oscillation (p.particularVelocity v c u) i j))
@@ -325,8 +268,7 @@ theorem stage_primitives {ι : Type} {G : Geometry} {p : CycleParameters ι}
   have H₃ := MeanStageRegularity.temporalStage_primitive H₂ R.inner_pos R.exponent_pos R.length rfl
     p.timeExponent p.commonIndex p.axial
   have Hgeom := MeanStageRegularity.rankGeometry_for_state H₃ R.inner_pos p.gauge.radial.inner_lt_outer hg
-  have H₄ := MeanStageRegularity.rankStage_primitive H₃ Hgeom R.length p.axial
-  exact ⟨H₁, H₂, H₃, H₄, Hgeom⟩
+  exact ⟨H₁, H₂, H₃, (MeanStageRegularity.rankStage_primitive H₃ Hgeom R.length p.axial), Hgeom⟩
 
 section OnePair
 
@@ -353,10 +295,10 @@ theorem reconstruction_and_alias_band
       (p.gauge.length m) U.carrier (u.gr c m) := by
     rw [R.length]
     exact hr.supported m
-  exact ⟨GaugeStateCoherence.reconstructState_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
+  exact ⟨reconstructState_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
     hV U.isOpen hmap p.gauge p.gauge c c u u n m R.inner_pos R.exponent_pos hg HS HC
     (hr.smooth m) (hr.periodic m) hs,
-    GaugeStateCoherence.pressureAliasState_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
+    pressureAliasState_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
     hV U.isOpen hmap p.gauge p.gauge c c u u n m R.inner_pos R.exponent_pos hg HS HC
     (hr.smooth m) (hr.periodic m) hs⟩
 
@@ -369,10 +311,32 @@ theorem wave_stage_band {w g : Oscillation Point} {q : OscillatoryScalar Point}
       (bandVelocityScale G.h n m) (bandScale n m) w q g w q g n m) :
     StateBand G V n m k (gaugeWaveStage p.gauge c u w q ⟨0,g,0⟩) := by
   have HP := H.waveStage p.gauge w q g hX
-  have Hbefore : MeanStateRegularity.PrimitiveData U p.gauge.radial.inner p.gauge.radial.outer c
-      (u.addIncrement zeroTriple 0 w q ⟨0,g,0⟩) :=
-    ⟨HP.operators, HP.base, HP.mean, HP.covariance, HP.virtualTheta, HP.virtualAxial⟩
-  exact (reconstruction_and_alias_band R hV hsub n m k hi hmap HC Hbefore (add_wave_on HS HW)).1
+  exact (reconstruction_and_alias_band R hV hsub n m k hi hmap HC (⟨HP.operators, HP.base, HP.mean, HP.covariance, HP.virtualTheta, HP.virtualAxial⟩ : MeanStateRegularity.PrimitiveData U p.gauge.radial.inner p.gauge.radial.outer c
+      (u.addIncrement zeroTriple 0 w q ⟨0,g,0⟩)) ((fun {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
+      [NormedAddCommGroup E] [NormedSpace ℝ E]
+      {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ} {u : State D} {ur : State E} {n m : ℕ}
+      {w g : Oscillation D} {p : OscillatoryScalar D}
+      {wr gr : Oscillation E} {pr : OscillatoryScalar E}
+      (H : StateOn U e c l u ur n m) (W : WaveOn U e c l w p g wr pr gr n m) ↦ show StateOn U e c l
+        (u.addIncrement zeroTriple 0 w p ⟨0,g,0⟩)
+        (ur.addIncrement zeroTriple 0 wr pr ⟨0,gr,0⟩) n m by
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · simpa [State.addIncrement, updated_zeroTriple] using H.mean
+      · simpa [State.addIncrement, add_zero] using H.pressure
+      · intro x hx theta i
+        change u.oscillation n (x,theta) i + w n (x,theta) i = _
+        rw [H.oscillation x hx theta i, W.velocity x hx theta i]
+        exact (mul_add _ _ _).symm
+      · intro x hx theta
+        change u.oscillatoryPressure n (x,theta) + p n (x,theta) = _
+        rw [H.oscillatoryPressure x hx theta, W.pressure x hx theta]
+        exact (mul_add _ _ _).symm
+      · simpa [State.addIncrement, ExcludedErrors.add, add_zero] using H.baseError
+      · intro x hx theta i
+        change u.errors.gaussian n (x,theta) i + g n (x,theta) i = _
+        rw [H.gaussian x hx theta i, W.gaussian x hx theta i]
+        exact (mul_add _ _ _).symm
+      · simpa [State.addIncrement, ExcludedErrors.add, add_zero] using H.aliasError) HS HW)).1
 
 end OnePair
 
@@ -409,10 +373,10 @@ structure CycleTransport {ι : Type} (G : Geometry) (p : CycleParameters ι)
   currentPressureAlias : ErrorBand G V n m k
     (VariableGaugeMean.pressureAliasState p.gauge c (p.afterRank v c u))
 
-theorem cycle_transport {ι : Type} {G : Geometry} {p : CycleParameters ι}
-    {v : CycleCoefficients ι} {c : Context Point} {u : State Point}
+theorem cycle_transport {ι} {G} {p}
+    {v : CycleCoefficients ι} {c} {u}
     {U : LocalSignedRequest.SlowRegion (2 * G.h)} {V : Set Plane}
-    (R : Realizes G p c) (hV : IsOpen V) (hsub : V ⊆ U.carrier) (n m k : ℕ)
+    (R : Realizes G p c) (hV : IsOpen V) (hsub : V ⊆ U.carrier) n m k
     (hi : G.index n + k = G.index m) (hmap : MapsTo (bandSlowEquiv G.h n m) V U.carrier)
     (HC : ContextBand G V n m k c) (HS : StateBand G V n m k u)
     (H : MeanStateRegularity.PrimitiveData U p.gauge.radial.inner p.gauge.radial.outer c u)
@@ -427,53 +391,72 @@ theorem cycle_transport {ι : Type} {G : Geometry} {p : CycleParameters ι}
     wave_stage_band R hV hsub n m k hi hmap HC H HS hX₁ HW.particular.sum
   have H₂ : StateBand G V n m k (p.afterSigned v c u) :=
     wave_stage_band R hV hsub n m k hi hmap HC HP.particular H₁ hX₂ HW.signed.sum
-  have htime : ∀ s ∈ V, 0 < s.1 := fun s hs => U.time_pos s (hsub hs)
-  have hGauge := R.gauge_on n m k hi htime
-  have hTheta := HP.signed.theta R.inner_pos p.gauge.radial.inner_lt_outer
-  have hAxial := HP.signed.axial_reconstructed R.inner_pos R.exponent_pos R.length rfl
-  have hTemporalSource := HP.temporal.source R.inner_pos p.gauge.radial.inner_lt_outer
-  have hAxialSupport : VariableGaugeMean.SupportedGauge p.gauge.radial.inner p.gauge.radial.outer
+  have hG : ∀ s ∈ V, 0 < s.1 := fun s hs => U.time_pos s (hsub hs)
+  have hF := R.gauge_on n m k hi hG
+  have hE := HP.signed.theta R.inner_pos p.gauge.radial.inner_lt_outer
+  have hD := HP.signed.axial_reconstructed R.inner_pos R.exponent_pos R.length rfl
+  have hA := HP.temporal.source R.inner_pos p.gauge.radial.inner_lt_outer
+  have hC : VariableGaugeMean.SupportedGauge p.gauge.radial.inner p.gauge.radial.outer
       (p.gauge.length m) U.carrier ((p.afterSigned v c u).axialResidual c m) := by
     rw [R.length]
-    exact hAxial.supported m
-  have hTemporalSupport : VariableGaugeMean.SupportedGauge p.gauge.radial.inner p.gauge.radial.outer
-      (p.gauge.length m) U.carrier ((p.afterTemporal v c u).gr c m) := by
-    rw [R.length]
-    exact hTemporalSource.supported m
+    exact hD.supported m
   have H₃ : StateBand G V n m k (p.afterTemporal v c u) :=
     TemporalStateCoherence.temporalStage_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
       hV U.isOpen hmap p.gauge p.gauge c c (p.afterSigned v c u) (p.afterSigned v c u)
-      p.timeExponent p.commonIndex p.commonIndex n m R.inner_pos R.exponent_pos hGauge H₂ HC
-      (R.clock_on n m k hi) (hAxial.smooth m) (hAxial.periodic m) hAxialSupport
-      p.axial p.axial (R.axial_on n m k) (hTheta.smooth m) (hTheta.periodic m) (R.fast_on n m k hi)
-      (hTemporalSource.smooth m) (hTemporalSource.periodic m) hTemporalSupport
-  have hAlias : ErrorBand G V n m k
-      (VariableGaugeMean.temporalAliasState p.gauge p.timeExponent p.commonIndex c (p.afterSigned v c u)) :=
-    TemporalStateCoherence.temporalAliasState_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
-      hV U.isOpen hmap p.gauge p.gauge c c (p.afterSigned v c u) (p.afterSigned v c u)
-      p.timeExponent p.commonIndex p.commonIndex n m R.inner_pos R.exponent_pos hGauge H₂ HC
-      (R.clock_on n m k hi) (hAxial.smooth m) (hAxial.periodic m) hAxialSupport
-      p.axial p.axial (R.axial_on n m k) (hTheta.smooth m) (hTheta.periodic m) (R.fast_on n m k hi)
-  have hRankSource := HP.ranked.source R.inner_pos p.gauge.radial.inner_lt_outer
-  have hRankSupport : VariableGaugeMean.SupportedGauge p.gauge.radial.inner p.gauge.radial.outer
-      (p.gauge.length m) U.carrier ((p.afterRank v c u).gr c m) := by
-    rw [R.length]
-    exact hRankSource.supported m
+      p.timeExponent p.commonIndex p.commonIndex n m R.inner_pos R.exponent_pos hF H₂ HC
+      (R.clock_on n m k hi) (hD.smooth m) (hD.periodic m) hC
+      p.axial p.axial (R.axial_on n m k) (hE.smooth m) (hE.periodic m) (R.fast_on n m k hi)
+      (hA.smooth m) (hA.periodic m) (show VariableGaugeMean.SupportedGauge p.gauge.radial.inner p.gauge.radial.outer
+      (p.gauge.length m) U.carrier ((p.afterTemporal v c u).gr c m) by
+          rw [R.length]
+          exact hA.supported m)
+  have hB := HP.ranked.source R.inner_pos p.gauge.radial.inner_lt_outer
   have H₄ : StateBand G V n m k (p.afterRank v c u) :=
     RankStateCoherence.rankStageState_on (bandScale_pos n m)
       (Real.rpow_pos_of_pos (div_pos (ChartScales.Q_pos n) (ChartScales.Q_pos m)) _).ne'
       (bandSlowEquiv G.h n m) k hV U.isOpen hmap H₃ HC
       (debtRegular_of_primitive HP.temporal R.inner_pos p.gauge.radial.inner_lt_outer m)
-      (R.rank_on n m htime) hGauge HP.rankGeometry p.axial p.axial (R.axial_on n m k)
-      (hRankSource.smooth m) (hRankSource.periodic m) hRankSupport
-  have hOld := (reconstruction_and_alias_band R hV hsub n m k hi hmap HC H HS).2
-  have hNew := (reconstruction_and_alias_band R hV hsub n m k hi hmap HC HP.ranked H₄).2
-  exact ⟨H₁, H₂, H₃, H₄, refresh_pressure_alias_on H₄ hNew hOld, hAlias, hOld, hNew⟩
+      (R.rank_on n m hG) hF HP.rankGeometry p.axial p.axial (R.axial_on n m k)
+      (hB.smooth m) (hB.periodic m) (show VariableGaugeMean.SupportedGauge p.gauge.radial.inner p.gauge.radial.outer
+      (p.gauge.length m) U.carrier ((p.afterRank v c u).gr c m) by
+          rw [R.length]
+          exact hB.supported m)
+  have hI := (reconstruction_and_alias_band R hV hsub n m k hi hmap HC H HS).2
+  have hH := (reconstruction_and_alias_band R hV hsub n m k hi hmap HC HP.ranked H₄).2
+  exact ⟨H₁, H₂, H₃, H₄, (fun {S T : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
+      [NormedAddCommGroup T] [NormedSpace ℝ T]
+      {U : Set (PressureStream.Lift S)} {e : PressureStream.Lift S ≃L[ℝ] PressureStream.Lift T}
+      {c l : ℝ} {g : VariableGaugeMean.GaugeData S} {gr : VariableGaugeMean.GaugeData T}
+      {C : Context (PressureStream.Lift S)} {Cr : Context (PressureStream.Lift T)}
+      {old current : State (PressureStream.Lift S)} {oldr currentr : State (PressureStream.Lift T)}
+      {n m : ℕ} (H : StateOn U e c l current currentr n m)
+      (hJ : ∀ x ∈ U, ∀ theta i,
+        VariableGaugeMean.pressureAliasState g C current n (x,theta) i =
+          (c*c*l) * VariableGaugeMean.pressureAliasState gr Cr currentr m (e x,theta) i)
+      (hK : ∀ x ∈ U, ∀ theta i,
+        VariableGaugeMean.pressureAliasState g C old n (x,theta) i =
+          (c*c*l) * VariableGaugeMean.pressureAliasState gr Cr oldr m (e x,theta) i) ↦ show StateOn U e c l (gaugeRefreshPressureAlias g C old current)
+        (gaugeRefreshPressureAlias gr Cr oldr currentr) n m by
+      refine ⟨H.mean, H.pressure, H.oscillation, H.oscillatoryPressure, H.baseError, H.gaussian, ?_⟩
+      intro x hx theta i
+      change current.errors.aliasError n (x,theta) i +
+        (VariableGaugeMean.pressureAliasState g C current n (x,theta) i -
+          VariableGaugeMean.pressureAliasState g C old n (x,theta) i) =
+        (c*c*l) * (currentr.errors.aliasError m (e x,theta) i +
+          (VariableGaugeMean.pressureAliasState gr Cr currentr m (e x,theta) i -
+            VariableGaugeMean.pressureAliasState gr Cr oldr m (e x,theta) i))
+      rw [H.aliasError x hx theta i, hJ x hx theta i, hK x hx theta i]
+      ring) H₄ hH hI, (TemporalStateCoherence.temporalAliasState_on (bandScale_pos n m) (bandSlowEquiv G.h n m) k
+          hV U.isOpen hmap p.gauge p.gauge c c (p.afterSigned v c u) (p.afterSigned v c u)
+          p.timeExponent p.commonIndex p.commonIndex n m R.inner_pos R.exponent_pos hF H₂ HC
+          (R.clock_on n m k hi) (hD.smooth m) (hD.periodic m) hC
+          p.axial p.axial (R.axial_on n m k) (hE.smooth m) (hE.periodic m) (R.fast_on n m k hi) : ErrorBand G V n m k
+      (VariableGaugeMean.temporalAliasState p.gauge p.timeExponent p.commonIndex c (p.afterSigned v c u))), hI, hH⟩
 
-theorem CycleTransport.axis {ι : Type} {G : Geometry} {p : CycleParameters ι}
-    {v : CycleCoefficients ι} {c : Context Point} {u : State Point}
-    {V : Set Plane} {n m k : ℕ} (H : CycleTransport G p v c u V n m k)
-    {a : AxisymmetricAlias} (HA : AxisBand G V n m k a) :
+theorem CycleTransport.axis {ι} {G} {p}
+    {v : CycleCoefficients ι} {c} {u}
+    {V} {n m k} (H : CycleTransport G p v c u V n m k)
+    {a} (HA : AxisBand G V n m k a) :
     AxisBand G V n m k (p.nextAxisymmetricAlias v c u a) := by
   intro x hx i
   change a n x i +
@@ -491,9 +474,9 @@ theorem CycleTransport.axis {ι : Type} {G : Geometry} {p : CycleParameters ι}
 
 /-- The primitive wave laws also propagate the complete individual
 harmonic blocks, so they remain available to the next reference solve. -/
-theorem block_fields_next {ι : Type} {G : Geometry} {p : CycleParameters ι}
-    {v : CycleCoefficients ι} {c : Context Point} {u : State Point}
-    {V : Set Plane} {n m k : ℕ} (HW : CycleWavesOn G p v c u V n m k)
+theorem block_fields_next {ι} {G} {p}
+    {v} {c} {u}
+    {V} {n m k} (HW : CycleWavesOn G p v c u V n m k)
     (hc : ∀ l, SameCarrier (v.blocks l) (p.signedBlock v c u l)) (l : ι)
     (H : BlockFieldsOn (PhysicalMeanDomain.slowDomain V) (bandChartEquiv G.h n m k)
       (bandVelocityScale G.h n m) (bandScale n m) (v.blocks l) (v.blocks l)
@@ -537,11 +520,11 @@ theorem block_fields_next {ι : Type} {G : Geometry} {p : CycleParameters ι}
 /-- One fixed geometry and one fixed slow domain suffice for the entire
 actual recurrence. Only each stage's two native wave laws and covariance
 changes are supplied; next-state coherence is proved by induction. -/
-theorem iterate_state_axis {ι : Type} (G : Geometry) (p : ℕ → CycleParameters ι)
-    (c : Context Point) (seed : CycleState ι)
+theorem iterate_state_axis {ι} G p
+    c (seed : CycleState ι)
     (R : ∀ j, Realizes G (p j) c)
     {U : LocalSignedRequest.SlowRegion (2 * G.h)} {V : Set Plane}
-    (hV : IsOpen V) (hsub : V ⊆ U.carrier) (n m k : ℕ)
+    (hV : IsOpen V) (hsub : V ⊆ U.carrier) n m k
     (hi : G.index n + k = G.index m) (hmap : MapsTo (bandSlowEquiv G.h n m) V U.carrier)
     (HC : ContextBand G V n m k c)
     (HS : StateBand G V n m k seed.state) (HA : AxisBand G V n m k seed.axisymmetricAlias)
@@ -565,27 +548,23 @@ theorem iterate_state_axis {ι : Type} (G : Geometry) (p : ℕ → CycleParamete
   | zero => exact ⟨HS, HA, HP⟩
   | succ j ih =>
     let x := CycleState.iterate p c seed j
-    have hinner : (p j).gauge.radial.inner = G.inner := by rw [(R j).gauge]; rfl
-    have houter : (p j).gauge.radial.outer = G.outer := by rw [(R j).gauge]; rfl
-    have Hp : MeanStateRegularity.PrimitiveData U (p j).gauge.radial.inner (p j).gauge.radial.outer c x.state := by
-      rw [hinner, houter]
-      exact ih.2.2
-    have Hrank : LocalRankDefect.RankGeometry (p j).gauge (p j).rank U.carrier c x.state := by
-      rw [(R j).gauge, (R j).rank]
-      exact MeanStageRegularity.rankGeometry_for_state ih.2.2 G.inner_pos G.inner_lt_outer HG
+    have hA : (p j).gauge.radial.inner = G.inner := by rw [(R j).gauge]; rfl
+    have hB : (p j).gauge.radial.outer = G.outer := by rw [(R j).gauge]; rfl
+    have Hp : MeanStateRegularity.PrimitiveData U (p j).gauge.radial.inner (p j).gauge.radial.outer c x.state := by grind
+    have Hrank : LocalRankDefect.RankGeometry (p j).gauge (p j).rank U.carrier c x.state := by grind [(R j).gauge, (R j).rank, MeanStageRegularity.rankGeometry_for_state, G.inner_pos, G.inner_lt_outer]
     have HX₁ : ∀ i l, GaugeMomentBalances.MovingField U (p j).gauge.radial.inner (p j).gauge.radial.outer
         (SignedMeanGain.covarianceIncrement x.state.oscillation ((p j).particularVelocity x.coefficients c x.state) i l) := by
-      rw [hinner, houter]
+      rw [hA, hB]
       exact hX₁ j
     have HX₂ : ∀ i l, GaugeMomentBalances.MovingField U (p j).gauge.radial.inner (p j).gauge.radial.outer
         (SignedMeanGain.covarianceIncrement ((p j).afterParticular x.coefficients c x.state).oscillation
           ((p j).signedVelocity x.coefficients c x.state) i l) := by
-      rw [hinner, houter]
+      rw [hA, hB]
       exact hX₂ j
     have Hnext := cycle_transport (R j) hV hsub n m k hi hmap HC ih.1 Hp HX₁ HX₂ Hrank (HW j)
     have Hprimitive := ((p j).next_primitive x.coefficients c x.state U
       (R j).inner_pos (R j).exponent_pos (R j).length Hp HX₁ HX₂ Hrank).1
-    rw [hinner, houter] at Hprimitive
+    rw [hA, hB] at Hprimitive
     exact ⟨Hnext.next, Hnext.axis ih.2.1, Hprimitive⟩
 
 /-! ## Explicit retention of the current pressure and all temporal aliases -/

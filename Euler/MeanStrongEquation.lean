@@ -63,43 +63,6 @@ structure StrongMeanEvolution (T : ℝ) (hT : 0 ≤ T)
     solenoidalProjection ((extendPath T hT F t).adjoint
       (f t - (2 : ℝ) • extendPath T hT F₁ t (velocity t : L2)))
 
-/-- At the initial identity frame, the derived momentum condition cancels M0.
-The range assumption here is only the genuine solenoidal range of A. -/
-theorem initial_momentum_cancellation (F₀ F₁ M0 A : L2 →L[ℝ] L2) (L : ℝ)
-    (hF₀ : F₀ = ContinuousLinearMap.id ℝ L2) (hF₁ : F₁ = M0)
-    (z v : solenoidalSpace) (hAz : A (z : L2) ∈ solenoidalSpace)
-    (hm : gram (F₀.comp solenoidalSpace.subtypeL) v +
-      (F₀.comp solenoidalSpace.subtypeL).adjoint (F₁ (z : L2)) =
-      (F₀.comp solenoidalSpace.subtypeL).adjoint ((M0+L • A) (z : L2))) :
-    (v : L2) = L • A (z : L2) := by
-  subst F₀ F₁
-  have hm' : v + solenoidalSpace.orthogonalProjectionOnto (M0 (z : L2)) =
-      solenoidalSpace.orthogonalProjectionOnto ((M0+L • A) (z : L2)) := by
-    simpa only [id_comp, gram, Submodule.adjoint_subtypeL, comp_apply,
-      Submodule.subtypeL_apply, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self] using hm
-  simp only [add_apply, smul_apply, map_add, map_smul] at hm'
-  have hv : v = L • solenoidalSpace.orthogonalProjectionOnto (A (z : L2)) := by
-    apply add_left_cancel (a := solenoidalSpace.orthogonalProjectionOnto (M0 (z : L2)))
-    exact (add_comm _ _).trans hm'
-  have hproj : (solenoidalSpace.orthogonalProjectionOnto (A (z : L2)) : L2) = A (z : L2) :=
-    congrArg (fun w : solenoidalSpace => (w : L2))
-      (solenoidalSpace.orthogonalProjectionOnto_mem_subspace_eq_self ⟨A (z : L2), hAz⟩)
-  have he := congrArg (fun w : solenoidalSpace => (w : L2)) hv
-  change (v : L2) = L • (solenoidalSpace.orthogonalProjectionOnto (A (z : L2)) : L2) at he
-  exact he.trans (congrArg (fun x : L2 => L • x) hproj)
-
-/-- A frame Gram equation on L²σ is exactly the ordinary projected spatial equation. -/
-theorem ordinary_projected_equation (F F₁ : L2 →L[ℝ] L2) (f : L2)
-    (a v : solenoidalSpace)
-    (h : gram (F.comp solenoidalSpace.subtypeL) a =
-      (F.comp solenoidalSpace.subtypeL).adjoint (f-(2 : ℝ) • F₁ (v : L2))) :
-    solenoidalProjection (F.adjoint (F (a : L2))) =
-      solenoidalProjection (F.adjoint (f-(2 : ℝ) • F₁ (v : L2))) := by
-  have he := congrArg (fun w : solenoidalSpace => (w : L2)) h
-  simpa only [gram, adjoint_comp, Submodule.adjoint_subtypeL, comp_apply,
-    Submodule.subtypeL_apply, Submodule.coe_orthogonalProjectionOnto_apply,
-    solenoidalProjection] using he
-
 variable (T : ℝ) (hT : 0 ≤ T)
   (FInv F F₁ F₂ H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
   (M0 A : L2 →L[ℝ] L2) (L : ℝ)
@@ -139,7 +102,6 @@ theorem meanWeakSolution_strong
     solenoidalFrame_hasDerivWithinAt T hT F₁ F₂ hF₁
   have hRange : ∀ t : Icc (0 : ℝ) T, ∃ x : solenoidalSpace, Q t x = realPrimitive T (u : TimeLp T L2) t :=
     meanPrimitive_in_frame_range T hT FInv F hRight u
-  have hframe : ∀ t, Q₂ t = -(H t).comp (Q t) := solenoidalFrame_ode T F F₂ H hODE
   obtain ⟨p, hpAC, hp₀, hp, hpder⟩ :=
     meanMomentum_with_initial T hT FInv F F₁ hF hInv H M0 A L u f hu
   let z := coordinatePrimitive T hT Q c hc hQ (u : TimeLp T L2)
@@ -149,19 +111,14 @@ theorem meanWeakSolution_strong
     H (u : TimeLp T L2) f hRange p hpAC hp hpder
   have hz : ∀ t : Icc (0 : ℝ) T, (z t : L2) = FInv t (realPrimitive T (u : TimeLp T L2) t) := by
     intro t
-    have hrec := coordinatePrimitive_reconstruct_of_range T hT Q c hc hQ
-      (u : TimeLp T L2) hRange t
-    have hi := congrArg (fun x : L2 => FInv t x) hrec
+    have hi := congrArg (fun x : L2 => FInv t x) (coordinatePrimitive_reconstruct_of_range T hT Q c hc hQ
+        (u : TimeLp T L2) hRange t)
     change FInv t (F t (z t : L2)) = _ at hi
     exact (hInv t (z t : L2)).symm.trans hi
   have hF₀ : F ⟨0, le_rfl, hT⟩ = ContinuousLinearMap.id ℝ L2 := by
     apply ContinuousLinearMap.ext
     intro x
     simpa only [hFInv₀, id_apply] using hInv ⟨0, le_rfl, hT⟩ x
-  have hz₀ : (z 0 : L2) = meanTrace T hT FInv u := by
-    have h := hz ⟨0, le_rfl, hT⟩
-    exact h.trans (congrArg (fun G : L2 →L[ℝ] L2 =>
-      G (realPrimitive T (u : TimeLp T L2) 0)) hFInv₀)
   refine ⟨{
     label := z
     velocity := v
@@ -186,18 +143,42 @@ theorem meanWeakSolution_strong
         (F₁ ⟨0, le_rfl, hT⟩ (z 0 : L2)) =
       ((F ⟨0, le_rfl, hT⟩).comp solenoidalSpace.subtypeL).adjoint
         ((M0+L • A) (meanTrace T hT FInv u)) at hm
-    have hb := congrArg (fun x : L2 =>
-      ((F ⟨0, le_rfl, hT⟩).comp solenoidalSpace.subtypeL).adjoint ((M0+L • A) x)) hz₀.symm
-    exact initial_momentum_cancellation _ _ M0 A L hF₀ hF₁₀ (z 0) (v 0)
-      (hAσ (z 0 : L2) (z 0).property) (hm.trans hb)
+    exact (fun (F₀ F₁ M0 A : L2 →L[ℝ] L2) (L : ℝ)
+      (hF₀ : F₀ = ContinuousLinearMap.id ℝ L2) (hF₁ : F₁ = M0)
+      (z v : solenoidalSpace) (hAz : A (z : L2) ∈ solenoidalSpace)
+      (hm : gram (F₀.comp solenoidalSpace.subtypeL) v +
+        (F₀.comp solenoidalSpace.subtypeL).adjoint (F₁ (z : L2)) =
+        (F₀.comp solenoidalSpace.subtypeL).adjoint ((M0+L • A) (z : L2))) ↦ show (v : L2) = L • A (z : L2) by
+        subst F₀ F₁
+        have hm' : v + solenoidalSpace.orthogonalProjectionOnto (M0 (z : L2)) =
+            solenoidalSpace.orthogonalProjectionOnto ((M0+L • A) (z : L2)) := by
+          simpa only [id_comp, gram, Submodule.adjoint_subtypeL, comp_apply,
+            Submodule.subtypeL_apply, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self] using hm
+        simp only [add_apply, smul_apply, map_add, map_smul] at hm'
+        have he := congrArg (fun w : solenoidalSpace => (w : L2)) (show v = L • solenoidalSpace.orthogonalProjectionOnto (A (z : L2)) by
+            apply add_left_cancel (a := solenoidalSpace.orthogonalProjectionOnto (M0 (z : L2)))
+            apply (add_comm _ _).trans hm')
+        change (v : L2) = L • (solenoidalSpace.orthogonalProjectionOnto (A (z : L2)) : L2) at he
+        exact he.trans (congrArg (fun x : L2 => L • x) (congrArg (fun w : solenoidalSpace => (w : L2))
+            (solenoidalSpace.orthogonalProjectionOnto_mem_subspace_eq_self ⟨A (z : L2), hAz⟩) : (solenoidalSpace.orthogonalProjectionOnto (A (z : L2)) : L2) = A (z : L2)))) _ _ M0 A L hF₀ hF₁₀ (z 0) (v 0)
+      (hAσ (z 0 : L2) (z 0).property) (hm.trans (congrArg (fun x : L2 =>
+          ((F ⟨0, le_rfl, hT⟩).comp solenoidalSpace.subtypeL).adjoint ((M0+L • A) x)) (show (z 0 : L2) = meanTrace T hT FInv u by
+              exact (hz ⟨0, le_rfl, hT⟩).trans (congrArg (fun G : L2 →L[ℝ] L2 =>
+                G (realPrimitive T (u : TimeLp T L2) 0)) hFInv₀)).symm))
   · filter_upwards [coordinatePrimitive_hasDerivAt_ae T hT Q Q₁ c hc hQ hd
-      (u : TimeLp T L2), hV.2.1] with t hdt hvt
-    exact hdt.congr_deriv hvt
+          (u : TimeLp T L2), hV.2.1] with t hdt hvt
+    apply hdt.congr_deriv hvt
   · filter_upwards [velocityRepresentative_projected_equation T hT Q Q₁ Q₂ c hc hQ hd hd₁
-      H (u : TimeLp T L2) f hRange hframe p hpAC hp hpder, hV.2.1] with t he hvt
-    have hr := congrArg (fun w : solenoidalSpace =>
-      (Q (projIcc 0 T hT t)).adjoint (f t - (2 : ℝ) • Q₁ (projIcc 0 T hT t) w)) hvt
-    exact ordinary_projected_equation (F (projIcc 0 T hT t)) (F₁ (projIcc 0 T hT t))
-      (f t) (a t) (v t) (he.trans hr)
+          H (u : TimeLp T L2) f hRange (solenoidalFrame_ode T F F₂ H hODE : ∀ t, Q₂ t = -(H t).comp (Q t)) p hpAC hp hpder, hV.2.1] with t he hvt
+    exact (fun (F F₁ : L2 →L[ℝ] L2) (f : L2)
+      (a v : solenoidalSpace)
+      (h : gram (F.comp solenoidalSpace.subtypeL) a =
+        (F.comp solenoidalSpace.subtypeL).adjoint (f-(2 : ℝ) • F₁ (v : L2))) ↦ show solenoidalProjection (F.adjoint (F (a : L2))) =
+        solenoidalProjection (F.adjoint (f-(2 : ℝ) • F₁ (v : L2))) by
+        simpa only [gram, adjoint_comp, Submodule.adjoint_subtypeL, comp_apply,
+          Submodule.subtypeL_apply, Submodule.coe_orthogonalProjectionOnto_apply,
+          solenoidalProjection] using (congrArg (fun w : solenoidalSpace => (w : L2)) h)) (F (projIcc 0 T hT t)) (F₁ (projIcc 0 T hT t))
+      (f t) (a t) (v t) (he.trans (congrArg (fun w : solenoidalSpace =>
+          (Q (projIcc 0 T hT t)).adjoint (f t - (2 : ℝ) • Q₁ (projIcc 0 T hT t) w)) hvt))
 
 end EulerMeanVariationalInverse

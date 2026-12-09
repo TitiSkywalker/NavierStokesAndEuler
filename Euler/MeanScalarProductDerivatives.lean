@@ -26,21 +26,14 @@ namespace EulerMeanHarmonic
 open InnerProductSpace EulerSmoothLimit EulerVectorCalculus
 open scoped ContDiff
 
-theorem partialDerivative_add {f g : Space → ℝ} {x : Space}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (i : Fin 3) :
-    partialDerivative (f + g) i x = partialDerivative f i x + partialDerivative g i x := by
-  unfold partialDerivative
-  rw [(hf.hasFDerivAt.add hg.hasFDerivAt).fderiv]
-  rfl
-
-theorem partialDerivative_mul {f g : Space → ℝ} {x : Space}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (i : Fin 3) :
+theorem partialDerivative_mul {f g} {x}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) i :
     partialDerivative (f * g) i x = g x * partialDerivative f i x + f x * partialDerivative g i x := by
   rw [← gradient_coordinate, gradient_mul hf hg]
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, gradient_coordinate]
+  simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, gradient_coordinate]
 
-theorem secondPartial_mul (f g : Space → ℝ) (hf : ContDiff ℝ ∞ f)
-    (hg : ContDiff ℝ ∞ g) (i : Fin 3) (x : Space) :
+theorem secondPartial_mul f g (hf : ContDiff ℝ ∞ f)
+    (hg : ContDiff ℝ ∞ g) i x :
     partialDerivative (partialDerivative (f * g) i) i x =
       g x * partialDerivative (partialDerivative f i) i x +
         2 * partialDerivative f i x * partialDerivative g i x +
@@ -56,7 +49,11 @@ theorem secondPartial_mul (f g : Space → ℝ) (hf : ContDiff ℝ ∞ f)
     ((hg.mul hdf).differentiable (by simp)).differentiableAt
   have h₂ : DifferentiableAt ℝ (f * partialDerivative g i) x :=
     ((hf.mul hdg).differentiable (by simp)).differentiableAt
-  rw [heq, partialDerivative_add h₁ h₂ i,
+  rw [heq, (fun {f g : Space → ℝ} {x : Space}
+   (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) ↦ show partialDerivative (f + g) i x = partialDerivative f i x + partialDerivative g i x by
+      unfold partialDerivative
+      simp only [(hf.hasFDerivAt.add hg.hasFDerivAt).fderiv]
+      rfl) h₁ h₂,
     partialDerivative_mul (f := g) (g := partialDerivative f i)
       ((hg.differentiable (by simp)).differentiableAt)
       ((hdf.differentiable (by simp)).differentiableAt),

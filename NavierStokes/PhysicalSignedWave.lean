@@ -30,6 +30,7 @@ public import Init.SizeOf
 public import Init.Tactics
 public import Init.TacticsExtra
 public import NavierStokes.PhysicalParticularWave
+open Real
 
 @[expose] public section
 
@@ -62,91 +63,56 @@ theorem weights_smul_target (H : Mat2) (T : Vec2) (a : ℝ) :
   fin_cases j <;> simp [SmoothCovariance.weights, SmoothCovariance.cramerNumerator,
     smul_eq_mul] <;> ring
 
-theorem inverse_smul_target (H : Mat2) (T : Vec2) (a : ℝ) :
-    H⁻¹.mulVec (a • T) = a • H⁻¹.mulVec T := by
-  ext j
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem amplitudes_square_scale (H : Mat2) (T : Vec2) {a : ℝ} (ha : 0 ≤ a) :
     SmoothCovariance.amplitudes H (a ^ 2 • T) = a • SmoothCovariance.amplitudes H T := by
   ext j
-  simp only [SmoothCovariance.amplitudes, weights_smul_target, Pi.smul_apply, smul_eq_mul]
-  rw [Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha]
-
-/-- Both the signed numerator and the original primary target acquire the
-same squared scale.  The quotient is therefore multiplied by the positive
-scale, including points where its totalized denominator is zero. -/
-theorem increment_square_scale (H : Mat2) (T R : Vec2) {a : ℝ} (ha : 0 < a) (j : Fin 2) :
-    SignedCovariance.increment H (a ^ 2 • T) (a ^ 2 • R) j =
-      a * SignedCovariance.increment H T R j := by
-  simp only [SignedCovariance.increment, inverse_smul_target,
-    amplitudes_square_scale H T ha.le, Pi.smul_apply, smul_eq_mul]
-  by_cases hb : SmoothCovariance.amplitudes H T j = 0
-  · simp only [hb, mul_zero, div_zero]
-  · field_simp
+  simp [SmoothCovariance.amplitudes, weights_smul_target, Pi.smul_apply, smul_eq_mul]
+  rw [sqrt_mul (sq_nonneg a), sqrt_sq ha]
 
 noncomputable def coefficientScale (epsilon referenceEpsilon velocityScale : ℝ) : ℝ :=
-  velocityScale * Real.sqrt referenceEpsilon / Real.sqrt epsilon
+  velocityScale * sqrt referenceEpsilon / sqrt epsilon
 
-theorem coefficientScale_pos {epsilon referenceEpsilon velocityScale : ℝ}
+theorem coefficientScale_pos {epsilon referenceEpsilon velocityScale}
     (he : 0 < epsilon) (hr : 0 < referenceEpsilon) (hv : 0 < velocityScale) :
-    0 < coefficientScale epsilon referenceEpsilon velocityScale :=
-  div_pos (mul_pos hv (Real.sqrt_pos.mpr hr)) (Real.sqrt_pos.mpr he)
+    0 < coefficientScale epsilon referenceEpsilon velocityScale := div_pos (mul_pos hv (sqrt_pos.2 hr)) (sqrt_pos.2 he)
 
-theorem coefficientScale_square {epsilon referenceEpsilon velocityScale : ℝ}
+theorem coefficientScale_square {epsilon referenceEpsilon velocityScale}
     (he : 0 < epsilon) (hr : 0 ≤ referenceEpsilon) :
     coefficientScale epsilon referenceEpsilon velocityScale ^ 2 =
       velocityScale ^ 2 * referenceEpsilon / epsilon := by
   unfold coefficientScale
-  rw [div_pow, mul_pow, Real.sq_sqrt hr, Real.sq_sqrt he.le]
+  rw [div_pow, mul_pow, sq_sqrt hr, sq_sqrt he.le]
 
-theorem sqrt_mul_coefficientScale {epsilon referenceEpsilon velocityScale : ℝ}
+theorem sqrt_mul_coefficientScale {epsilon referenceEpsilon velocityScale}
     (he : 0 < epsilon) :
-    Real.sqrt epsilon * coefficientScale epsilon referenceEpsilon velocityScale =
-      velocityScale * Real.sqrt referenceEpsilon := by
+    sqrt epsilon * coefficientScale epsilon referenceEpsilon velocityScale =
+      velocityScale * sqrt referenceEpsilon := by
   unfold coefficientScale
   field_simp
 
 /-- The primary square root and the signed inverse quotient have exactly
 the same velocity scaling.  The matrix and column are unchanged. -/
-theorem primary_scalar_scale (H : Mat2) (T : Vec2) (mask : ℝ)
-    {epsilon referenceEpsilon velocityScale : ℝ}
-    (he : 0 < epsilon) (hr : 0 < referenceEpsilon) (hv : 0 < velocityScale) (j : Fin 2) :
+theorem primary_scalar_scale (H : Mat2) (T : Vec2) mask
+    {epsilon referenceEpsilon velocityScale}
+    (he : 0 < epsilon) (hr : 0 < referenceEpsilon) (hv : 0 < velocityScale) j :
     PartitionedCovariance.amplitude epsilon mask H
       (coefficientScale epsilon referenceEpsilon velocityScale ^ 2 • T) j =
       velocityScale * PartitionedCovariance.amplitude referenceEpsilon mask H T j := by
   unfold PartitionedCovariance.amplitude
   rw [amplitudes_square_scale H T (coefficientScale_pos he hr hv).le]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  have h := sqrt_mul_coefficientScale (referenceEpsilon := referenceEpsilon)
-    (velocityScale := velocityScale) he
+  simp [Pi.smul_apply, smul_eq_mul]
   calc
-    _ = (Real.sqrt epsilon * coefficientScale epsilon referenceEpsilon velocityScale) *
+    _ = (sqrt epsilon * coefficientScale epsilon referenceEpsilon velocityScale) *
         SmoothCovariance.amplitudes H T j * mask := by ring
-    _ = _ := by rw [h]; ring
-
-theorem signed_scalar_scale (H : Mat2) (T R : Vec2) (mask : ℝ)
-    {epsilon referenceEpsilon velocityScale : ℝ}
-    (he : 0 < epsilon) (hr : 0 < referenceEpsilon) (hv : 0 < velocityScale) (j : Fin 2) :
-    Real.sqrt epsilon * SignedCovariance.increment H
-      (coefficientScale epsilon referenceEpsilon velocityScale ^ 2 • T)
-      (coefficientScale epsilon referenceEpsilon velocityScale ^ 2 • R) j * mask =
-      velocityScale * (Real.sqrt referenceEpsilon * SignedCovariance.increment H T R j * mask) := by
-  rw [increment_square_scale H T R (coefficientScale_pos he hr hv)]
-  have h := sqrt_mul_coefficientScale (referenceEpsilon := referenceEpsilon)
-    (velocityScale := velocityScale) he
-  calc
-    _ = (Real.sqrt epsilon * coefficientScale epsilon referenceEpsilon velocityScale) *
-        SignedCovariance.increment H T R j * mask := by ring
-    _ = _ := by rw [h]; ring
+    _ = _ := by rw [(sqrt_mul_coefficientScale (referenceEpsilon := referenceEpsilon)
+        (velocityScale := velocityScale) he)]; ring
 
 end QuotientAlgebra
 
 /-! ## A concrete periodic reference phase with native clock germs -/
 
 structure ReferencePhase where
-  geometry : CommonCoverSolve.Geometry
+  geometry : Geometry
   window : PeriodicPhaseAssembly.ClockWindow
   epsilon : ℝ
   axialFrequency : ℝ
@@ -173,63 +139,6 @@ end ReferencePhase
 
 section ActualRequest
 
-/-- The primitive is taken from the actual current-state residual on
-every radius and fast coordinate of the stated slow fiber.  Graph-only
-agreement is not used in this theorem. -/
-theorem fullRequest_chart (s sr : StripData Point) (P : SignedStressPrimitive.Patch)
-    (coord coordr : ℝ) (c cr : CorrectionState.Context Point)
-    (u ur : CorrectionState.State Point) (n nr : ℕ)
-    {l : ℝ} (hl : 0 < l) (C : LocalSignedRequest.Plane →L[ℝ] LocalSignedRequest.Plane)
-    (gap : ℕ) (sourceScale : ℝ) (t : LocalSignedRequest.Plane)
-    (hq : 0 < SimilarityCoordinates.coordinateQ coord t)
-    {V : Set LocalSignedRequest.Plane} (hV : IsOpen V) (ht : C t ∈ V)
-    (hθ : ContDiffOn ℝ ∞ (ur.thetaResidual cr nr) (PhysicalMeanDomain.slowDomain V))
-    (hz : ContDiffOn ℝ ∞ (ur.axialResidual cr nr) (PhysicalMeanDomain.slowDomain V))
-    (hpθ : PhysicalMeanDomain.PeriodicOn V (ur.thetaResidual cr nr))
-    (hpz : PhysicalMeanDomain.PeriodicOn V (ur.axialResidual cr nr))
-    (hlength : Real.sqrt (SimilarityCoordinates.coordinateQ coordr (C t)) =
-      l * Real.sqrt (SimilarityCoordinates.coordinateQ coord t))
-    (heθ : ∀ r Y, u.thetaResidual c n (r, (t, Y)) =
-      sourceScale * ur.thetaResidual cr nr (l * r, (C t, TemporalMeanUpdate.coverMap gap Y)))
-    (hez : ∀ r Y, u.axialResidual c n (r, (t, Y)) =
-      sourceScale * ur.axialResidual cr nr (l * r, (C t, TemporalMeanUpdate.coverMap gap Y)))
-    (r : ℝ) (Y : LocalSignedRequest.Plane) (angle : ℝ) :
-    LocalSignedRequest.fullRequest s P coord c u n ((r, (t, Y)), angle) =
-      (sourceScale / l * sr.epsilon nr / s.epsilon n) •
-        LocalSignedRequest.fullRequest sr P coordr cr ur nr
-          ((l * r, (C t, TemporalMeanUpdate.coverMap gap Y)), angle) := by
-  have h1 := LocalSignedRequest.physicalBarSigma_chart P 2 hl hq C gap sourceScale
-    hV ht hθ hpθ hlength heθ r
-  have h2 := LocalSignedRequest.physicalBarSigma_chart P 1 hl hq C gap sourceScale
-    hV ht hz hpz hlength hez r
-  have hn := (s.epsilon_pos n).ne'
-  have hr := (sr.epsilon_pos nr).ne'
-  ext j
-  fin_cases j
-  · simp [LocalSignedRequest.fullRequest, LocalSignedRequest.normalizedRequest,
-      LocalSignedRequest.requestedStress, Pi.smul_apply, smul_eq_mul,
-      Matrix.cons_val_zero, h1] ;
-    field_simp [hl.ne']
-  · simp [LocalSignedRequest.fullRequest, LocalSignedRequest.normalizedRequest,
-      LocalSignedRequest.requestedStress, Pi.smul_apply, Matrix.cons_val_one, h2] ;
-    field_simp [hl.ne']
-
-theorem source_over_radial {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
-    PhysicalParticularWave.sourceWeight h Q Qr / PhysicalParticularWave.ratioPower Q Qr (1 / 2) =
-      PhysicalParticularWave.velocityWeight h Q Qr ^ 2 := by
-  unfold PhysicalParticularWave.sourceWeight PhysicalParticularWave.velocityWeight
-  rw [PhysicalParticularWave.ratioPower_div hQ hQr, pow_two,
-    PhysicalParticularWave.ratioPower_mul hQ hQr]
-  congr 1
-  ring
-
-theorem physical_request_factor {Q Qr epsilon referenceEpsilon : ℝ}
-    (hQ : 0 < Q) (hQr : 0 < Qr) (he : 0 < epsilon) (hr : 0 ≤ referenceEpsilon) (h : ℝ) :
-    (PhysicalParticularWave.sourceWeight h Q Qr /
-      PhysicalParticularWave.ratioPower Q Qr (1 / 2)) * referenceEpsilon / epsilon =
-      coefficientScale epsilon referenceEpsilon (PhysicalParticularWave.velocityWeight h Q Qr) ^ 2 := by
-  rw [coefficientScale_square he hr, source_over_radial hQ hQr]
-
 end ActualRequest
 
 /-! ## The actual current-state request on the full free lift -/
@@ -244,34 +153,33 @@ noncomputable def requestChart (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr
     (PhysicalResidualNaturality.chartEquiv h hQ hQr gap)).trans
       PhysicalResidualTZ.swapSlow.toContinuousLinearEquiv
 
-theorem requestChart_apply (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
-    (gap : ℕ) (x : Point) :
+theorem requestChart_apply h {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr)
+    gap x :
     requestChart h hQ hQr gap x =
       (PhysicalParticularWave.ratioPower Q Qr (1 / 2) * x.1,
         (slowChange h Q Qr x.2.1, TemporalMeanUpdate.coverMap gap x.2.2)) := by
   rw [MeanChartCompatibility.coverMap_eq_coverPower]
   rfl
 
-theorem ratioPower_eq_div_rpow {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (p : ℝ) :
-    PhysicalParticularWave.ratioPower Q Qr p = (Q / Qr) ^ p := (Real.div_rpow hQ.le hQr.le p).symm
+theorem ratioPower_eq_div_rpow {Q Qr} (hQ : 0 < Q) (hQr : 0 < Qr) p :
+    PhysicalParticularWave.ratioPower Q Qr p = (Q / Qr) ^ p := (div_rpow hQ.le hQr.le p).symm
 
-theorem slowChange_coordinateQ {h Q Qr : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hQ : 0 < Q) (hQr : 0 < Qr) {t : LocalSignedRequest.Plane} (ht : 0 < t.1) :
+theorem slowChange_coordinateQ {h Q Qr} (hh : 0 < h) (hh1 : h < 1 / 2)
+    (hQ : 0 < Q) (hQr : 0 < Qr) {t} (ht : 0 < t.1) :
     SimilarityCoordinates.coordinateQ (2 * h) (slowChange h Q Qr t) =
       (Q / Qr) * SimilarityCoordinates.coordinateQ (2 * h) t := by
-  have he := SimilarityHomogeneity.coordinateQ_scale_h hh hh1 (div_pos hQ hQr) ht (z := t.2)
   change SimilarityCoordinates.coordinateQ (2 * h)
       (PhysicalParticularWave.ratioPower Q Qr 1 * t.1,
         PhysicalParticularWave.ratioPower Q Qr (CoordinateAlgebra.D h) * t.2) = _
-  simpa only [ratioPower_eq_div_rpow hQ hQr, Real.rpow_one] using he
+  simpa [ratioPower_eq_div_rpow hQ hQr, rpow_one] using (SimilarityHomogeneity.coordinateQ_scale_h hh hh1 (div_pos hQ hQr) ht (z := t.2))
 
-theorem slowChange_length {h Q Qr : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hQ : 0 < Q) (hQr : 0 < Qr) {t : LocalSignedRequest.Plane} (ht : 0 < t.1) :
-    Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) (slowChange h Q Qr t)) =
+theorem slowChange_length {h Q Qr} (hh : 0 < h) (hh1 : h < 1 / 2)
+    (hQ : 0 < Q) (hQr : 0 < Qr) {t} (ht : 0 < t.1) :
+    sqrt (SimilarityCoordinates.coordinateQ (2 * h) (slowChange h Q Qr t)) =
       PhysicalParticularWave.ratioPower Q Qr (1 / 2) *
-        Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) t) := by
-  rw [slowChange_coordinateQ hh hh1 hQ hQr ht, Real.sqrt_mul (div_pos hQ hQr).le,
-    Real.sqrt_eq_rpow, ratioPower_eq_div_rpow hQ hQr]
+        sqrt (SimilarityCoordinates.coordinateQ (2 * h) t) := by
+  rw [slowChange_coordinateQ hh hh1 hQ hQr ht, sqrt_mul (div_pos hQ hQr).le,
+    sqrt_eq_rpow, ratioPower_eq_div_rpow hQ hQr]
 
 /-- The strip and input coordinates are moved together. Its epsilon is
 definitionally the epsilon of the same full-angle wave strip. -/
@@ -284,34 +192,36 @@ noncomputable def stateRequest (s : StripData Cylinder) (P : SignedStressPrimiti
   fun n x => LocalSignedRequest.fullRequest (stateStrip s) P (2 * h) c u n
     (PhysicalResidualTZ.swapCylinder x)
 
-theorem stateRequest_invariant (s : StripData Cylinder) (P : SignedStressPrimitive.Patch)
-    (h : ℝ) (c : CorrectionState.Context Point) (u : CorrectionState.State Point) (n : ℕ) :
+attribute [local simp] LocalSignedRequest.fullRequest
+
+theorem stateRequest_invariant s P
+    h c u n :
     CopyAngularInvariance.Invariant (0, 1) (stateRequest s P h c u n) := by
   intro x t
-  simp [stateRequest, LocalSignedRequest.fullRequest, PhysicalResidualTZ.swapCylinder_apply]
+  simp [stateRequest, PhysicalResidualTZ.swapCylinder_apply]
 
 /-- Naturality of the actual request is a consequence of primitive
 current-state and background coherence on an open free-lift neighborhood
 containing the whole integration fiber. No residual or quotient
 compatibility is a hypothesis. -/
-theorem fullRequest_of_state (s sr : StripData Point) (P : SignedStressPrimitive.Patch)
-    {h Q Qr : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (hQ : 0 < Q) (hQr : 0 < Qr)
-    (c cr : CorrectionState.Context Point) (u ur : CorrectionState.State Point)
-    (n nr gap : ℕ) {W : Set Point} (hW : IsOpen W)
+theorem fullRequest_of_state (s sr : StripData Point) P
+    {h Q Qr} (hh : 0 < h) (hh1 : h < 1 / 2) (hQ : 0 < Q) (hQr : 0 < Qr)
+    c cr u ur
+    n nr gap {W} (hW : IsOpen W)
     (H : PhysicalResidualNaturality.StateOn W (requestChart h hQ hQr gap)
       (PhysicalParticularWave.velocityWeight h Q Qr)
       (PhysicalParticularWave.ratioPower Q Qr (1 / 2)) u ur n nr)
     (G : PhysicalResidualNaturality.ContextOn W (requestChart h hQ hQr gap)
       (PhysicalParticularWave.velocityWeight h Q Qr)
       (PhysicalParticularWave.ratioPower Q Qr (1 / 2)) c cr n nr)
-    (t : LocalSignedRequest.Plane) (ht : 0 < t.1)
+    t (ht : 0 < t.1)
     (hfiber : ∀ r Y, (r, (t, Y)) ∈ W)
-    {V : Set LocalSignedRequest.Plane} (hV : IsOpen V) (htV : slowChange h Q Qr t ∈ V)
+    {V} (hV : IsOpen V) (htV : slowChange h Q Qr t ∈ V)
     (hθ : ContDiffOn ℝ ∞ (ur.thetaResidual cr nr) (PhysicalMeanDomain.slowDomain V))
     (hz : ContDiffOn ℝ ∞ (ur.axialResidual cr nr) (PhysicalMeanDomain.slowDomain V))
     (hpθ : PhysicalMeanDomain.PeriodicOn V (ur.thetaResidual cr nr))
     (hpz : PhysicalMeanDomain.PeriodicOn V (ur.axialResidual cr nr))
-    (r : ℝ) (Y : LocalSignedRequest.Plane) (angle : ℝ) :
+    r (Y : LocalSignedRequest.Plane) angle :
     LocalSignedRequest.fullRequest s P (2 * h) c u n ((r, (t, Y)), angle) =
       coefficientScale (s.epsilon n) (sr.epsilon nr)
         (PhysicalParticularWave.velocityWeight h Q Qr) ^ 2 •
@@ -319,13 +229,56 @@ theorem fullRequest_of_state (s sr : StripData Point) (P : SignedStressPrimitive
         (requestChart h hQ hQr gap (r, (t, Y)), angle) := by
   have hl := PhysicalParticularWave.ratioPower_pos hQ hQr (1 / 2)
   have hθeq (r : ℝ) (Y : LocalSignedRequest.Plane) := H.thetaResidual G hW hl.ne' (r, (t, Y)) (hfiber r Y)
-  have hzeq (r : ℝ) (Y : LocalSignedRequest.Plane) := H.axialResidual G hW hl.ne' (r, (t, Y)) (hfiber r Y)
-  simp only [requestChart_apply, PhysicalResidualNaturality.weight_source hQ hQr] at hθeq hzeq
-  have he := fullRequest_chart s sr P (2 * h) (2 * h) c cr u ur n nr hl
+  have hB (r : ℝ) (Y : LocalSignedRequest.Plane) := H.axialResidual G hW hl.ne' (r, (t, Y)) (hfiber r Y)
+  simp only [requestChart_apply, PhysicalResidualNaturality.weight_source hQ hQr] at hθeq hB
+  have he := (fun (s sr : StripData Point) P
+      (coord coordr : ℝ) (c cr : CorrectionState.Context Point)
+      (u ur : CorrectionState.State Point) (n nr : ℕ)
+      {l : ℝ} (hl : 0 < l) (C : LocalSignedRequest.Plane →L[ℝ] LocalSignedRequest.Plane)
+      gap sourceScale t
+      (hq : 0 < SimilarityCoordinates.coordinateQ coord t)
+      {V : Set LocalSignedRequest.Plane} (hV : IsOpen V) (ht : C t ∈ V)
+      (hθ : ContDiffOn ℝ ∞ (ur.thetaResidual cr nr) (PhysicalMeanDomain.slowDomain V))
+      (hz : ContDiffOn ℝ ∞ (ur.axialResidual cr nr) (PhysicalMeanDomain.slowDomain V))
+      (hpθ : PhysicalMeanDomain.PeriodicOn V (ur.thetaResidual cr nr))
+      (hpz : PhysicalMeanDomain.PeriodicOn V (ur.axialResidual cr nr))
+      (hA : sqrt (SimilarityCoordinates.coordinateQ coordr (C t)) =
+        l * sqrt (SimilarityCoordinates.coordinateQ coord t))
+      (heθ : ∀ r Y, u.thetaResidual c n (r, (t, Y)) =
+        sourceScale * ur.thetaResidual cr nr (l * r, (C t, TemporalMeanUpdate.coverMap gap Y)))
+      (hez : ∀ r Y, u.axialResidual c n (r, (t, Y)) =
+        sourceScale * ur.axialResidual cr nr (l * r, (C t, TemporalMeanUpdate.coverMap gap Y)))
+      r Y angle ↦ show LocalSignedRequest.fullRequest s P coord c u n ((r, (t, Y)), angle) =
+        (sourceScale / l * sr.epsilon nr / s.epsilon n) •
+          LocalSignedRequest.fullRequest sr P coordr cr ur nr
+            ((l * r, (C t, TemporalMeanUpdate.coverMap gap Y)), angle) by
+      have hn := (s.epsilon_pos n).ne'
+      have hr := (sr.epsilon_pos nr).ne'
+      ext j
+      fin_cases j
+      · simp [LocalSignedRequest.normalizedRequest,
+          LocalSignedRequest.requestedStress, Pi.smul_apply, smul_eq_mul,
+          cons_val_zero, (LocalSignedRequest.physicalBarSigma_chart P 2 hl hq C gap sourceScale
+              hV ht hθ hpθ hA heθ r)] ;
+        field_simp [hl.ne']
+      · simp [LocalSignedRequest.normalizedRequest,
+          LocalSignedRequest.requestedStress, Pi.smul_apply, cons_val_one, (LocalSignedRequest.physicalBarSigma_chart P 1 hl hq C gap sourceScale
+              hV ht hz hpz hA hez r)] ;
+        field_simp [hl.ne']) s sr P (2 * h) (2 * h) c cr u ur n nr hl
     (slowChange h Q Qr) gap (PhysicalParticularWave.sourceWeight h Q Qr) t
     (SimilarityCoordinates.coordinateQ_spec (by linarith) (by linarith) ht).1 hV htV hθ hz hpθ hpz
-    (slowChange_length hh hh1 hQ hQr ht) hθeq hzeq r Y angle
-  rw [physical_request_factor hQ hQr (s.epsilon_pos n) (sr.epsilon_pos nr).le] at he
+    (slowChange_length hh hh1 hQ hQr ht) hθeq hB r Y angle
+  rw [(fun {Q Qr epsilon referenceEpsilon : ℝ}
+      (hQ : 0 < Q) (hQr : 0 < Qr) (he : 0 < epsilon) (hr : 0 ≤ referenceEpsilon) h ↦ show (PhysicalParticularWave.sourceWeight h Q Qr /
+        PhysicalParticularWave.ratioPower Q Qr (1 / 2)) * referenceEpsilon / epsilon =
+        coefficientScale epsilon referenceEpsilon (PhysicalParticularWave.velocityWeight h Q Qr) ^ 2 by
+      rw [coefficientScale_square he hr, (fun {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) h ↦ show PhysicalParticularWave.sourceWeight h Q Qr / PhysicalParticularWave.ratioPower Q Qr (1 / 2) =
+            PhysicalParticularWave.velocityWeight h Q Qr ^ 2 by
+          unfold PhysicalParticularWave.sourceWeight PhysicalParticularWave.velocityWeight
+          rw [PhysicalParticularWave.ratioPower_div hQ hQr, pow_two,
+            PhysicalParticularWave.ratioPower_mul hQ hQr]
+          congr 1
+          ring) hQ hQr]) hQ hQr (s.epsilon_pos n) (sr.epsilon_pos nr).le] at he
   simpa only [requestChart_apply] using he
 
 section CoefficientTransport
@@ -335,21 +288,38 @@ variable {D E : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
 /-- Exact pointwise transport of the literal signed quotient coefficient
 from primitive matrix, targets, mask and primary fundamental identities. -/
-theorem signedVector_transport (s : StripData D) (sr : StripData E)
+theorem signedVector_transport s sr
     (H : ℕ → D → Mat2) (Hr : ℕ → E → Mat2)
     (T R : ℕ → D → Vec2) (Tr Rr : ℕ → E → Vec2)
-    (mask : ℕ → D → ℝ) (maskr : ℕ → E → ℝ)
+    mask maskr
     (v : ℕ → D → Space) (vr : ℕ → E → Space)
-    (n nr : ℕ) (x : D) (xr : E) {c : ℝ} (hc : 0 < c)
+    n nr x xr {c} (hc : 0 < c)
     (hH : H n x = Hr nr xr)
     (hT : T n x = coefficientScale (s.epsilon n) (sr.epsilon nr) c ^ 2 • Tr nr xr)
     (hR : R n x = coefficientScale (s.epsilon n) (sr.epsilon nr) c ^ 2 • Rr nr xr)
-    (hm : mask n x = maskr nr xr) (hv : v n x = vr nr xr) (j : Fin 2) :
+    (hm : mask n x = maskr nr xr) (hv : v n x = vr nr xr) j :
     SignedWaveUpdate.signedVector s H T R mask v j n x =
       c • SignedWaveUpdate.signedVector sr Hr Tr Rr maskr vr j nr xr := by
-  simp only [SignedWaveUpdate.signedVector, SignedWaveUpdate.signedScalar,
+  simp [SignedWaveUpdate.signedVector, SignedWaveUpdate.signedScalar,
     hH, hT, hR, hm, hv]
-  rw [signed_scalar_scale (Hr nr xr) (Tr nr xr) (Rr nr xr) (maskr nr xr)
+  rw [(fun H (T R : Vec2) mask
+      {epsilon referenceEpsilon velocityScale : ℝ}
+      (he : 0 < epsilon) (hr : 0 < referenceEpsilon) (hv : 0 < velocityScale) j ↦ show sqrt epsilon * SignedCovariance.increment H
+        (coefficientScale epsilon referenceEpsilon velocityScale ^ 2 • T)
+        (coefficientScale epsilon referenceEpsilon velocityScale ^ 2 • R) j * mask =
+        velocityScale * (sqrt referenceEpsilon * SignedCovariance.increment H T R j * mask) by
+      rw [(fun H (T R : Vec2) {a : ℝ} (ha : 0 < a) j ↦ show SignedCovariance.increment H (a ^ 2 • T) (a ^ 2 • R) j =
+            a * SignedCovariance.increment H T R j by
+          simp [SignedCovariance.increment, (fun (H : Mat2) T (a : ℝ) ↦ (mulVec_smul H⁻¹ a T : H⁻¹.mulVec (a • T) = a • H⁻¹.mulVec T)),
+            amplitudes_square_scale H T ha.le, Pi.smul_apply, smul_eq_mul]
+          by_cases hb : SmoothCovariance.amplitudes H T j = 0
+          · simp [hb, mul_zero, div_zero]
+          · field_simp) H T R (coefficientScale_pos he hr hv)]
+      calc
+        _ = (sqrt epsilon * coefficientScale epsilon referenceEpsilon velocityScale) *
+            SignedCovariance.increment H T R j * mask := by ring
+        _ = _ := by rw [(sqrt_mul_coefficientScale (referenceEpsilon := referenceEpsilon)
+            (velocityScale := velocityScale) he)]; ring) (Hr nr xr) (Tr nr xr) (Rr nr xr) (maskr nr xr)
     (s.epsilon_pos n) (sr.epsilon_pos nr) hc j]
   rw [smul_smul]
 
@@ -365,7 +335,7 @@ theorem homogeneousPressure_scale (K Kr rate c normalScale : ℝ)
   have hns : (normalScale : ℂ) ≠ 0 := by exact_mod_cast hs
   rw [show (0 : Space) = (rate * c) • (0 : Space) by simp,
     NormalScaling.pressureCoefficient_rescale N Ndot v Av 0 rate c hs]
-  simp only [smul_zero, Complex.ofReal_mul, Complex.ofReal_div, Complex.real_smul]
+  simp [smul_zero, Complex.ofReal_mul, Complex.ofReal_div, Complex.real_smul]
   field_simp
 
 end CoefficientTransport
@@ -448,8 +418,8 @@ structure Regular (request : ℕ → Cylinder → Vec2) (reference : ℕ) (colum
   coordinate_mem : ∀ x ∈ B.strip.domain,
     B.coordinate reference x ∈ U.carrier reference ×ˢ Ioo (0 : ℝ) 1
   prefactor : ∀ j, PhaseJetBounds.PolynomialJets U (fun n _ => B.prefactor j n)
-  target : ∀ j, ContDiffOn ℝ ∞ (fun x => B.target reference x j) B.strip.domain
-  request : ∀ j, ContDiffOn ℝ ∞ (fun x => request reference x j) B.strip.domain
+  target : ∀ j, ContDiffOn ℝ ∞ (B.target reference · j) B.strip.domain
+  request : ∀ j, ContDiffOn ℝ ∞ (request reference · j) B.strip.domain
   mask : ContDiffOn ℝ ∞ (B.mask reference) B.strip.domain
   cone : ∀ x ∈ B.strip.domain,
     SmoothCovariance.StrictCone (B.matrix reference x) (B.target reference x)
@@ -499,18 +469,18 @@ structure ChartGeometry (a : LinearWaveBounds.WaveCoefficients Cylinder)
   angular : (fun _ => d.angular) = PhysicalResidualBridge.ScaledGraph.angular
   axial : d.axialField s n = (PhysicalResidualBridge.commonGraph Q h cover).axial
 
-theorem ChartGeometry.normal {a : LinearWaveBounds.WaveCoefficients Cylinder}
-    {s : StripData Cylinder} {d : LinearWaveBounds.GraphDirections Cylinder}
-    {n cover : ℕ} {h Q : ℝ} (G : ChartGeometry a s d n h Q cover) :
+theorem ChartGeometry.normal {a}
+    {s} {d}
+    {n cover} {h Q} (G : ChartGeometry a s d n h Q cover) :
     a.normal s d n = phaseNormal PhysicalResidualBridge.ScaledGraph.radius
       (PhysicalResidualBridge.commonGraph Q h cover).radial PhysicalResidualBridge.ScaledGraph.angular
       (PhysicalResidualBridge.commonGraph Q h cover).axial (a.phase n) := by
   unfold LinearWaveBounds.WaveCoefficients.normal
   rw [G.radius, G.radial, G.angular, G.axial]
 
-theorem ChartGeometry.normal_invariant {a : LinearWaveBounds.WaveCoefficients Cylinder}
-    {s : StripData Cylinder} {d : LinearWaveBounds.GraphDirections Cylinder}
-    {n cover : ℕ} {h Q slope : ℝ} (G : ChartGeometry a s d n h Q cover)
+theorem ChartGeometry.normal_invariant {a}
+    {s} {d}
+    {n cover} {h Q slope} (G : ChartGeometry a s d n h Q cover)
     (hphi : CopyAngularInvariance.AffinePhase (0, 1) slope (a.phase n)) :
     CopyAngularInvariance.Invariant (0, 1) (a.normal s d n) := by
   rw [G.normal]
@@ -564,9 +534,9 @@ noncomputable def normal (n : ℕ) : ℝ :=
 noncomputable def coefficients (request : ℕ → Cylinder → Vec2) (j : Fin 2) :
     LinearWaveBounds.WaveCoefficients Cylinder :=
   B.viewCoefficients V.strip V.directions V.background V.frequency V.velocity V.clock V.normal
-    (fun n => V.map n) reference request j
+    (V.map ·) reference request j
 
-noncomputable def cutoff : ℕ → Cylinder → ℝ := B.viewCutoff (fun n => V.map n) reference
+noncomputable def cutoff : ℕ → Cylinder → ℝ := B.viewCutoff (V.map ·) reference
 
 /-! ## Pressure is transported from the same reference coefficient -/
 

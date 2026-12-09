@@ -54,7 +54,7 @@ theorem displacementFamily_contDiff : ContDiff ℝ ∞ (displacementFamily T hT 
 theorem displacementFamily_integral (x : E) :
     displacementFamily T hT A x = integral T hT (velocityFamily T hT A x) := by
   unfold displacementFamily velocityFamily
-  exact sub_eq_iff_eq_add.mpr (by
+  exact sub_eq_iff_eq_add.2 (by
     simpa only [add_comm] using pathFamily_integral T hT A x)
 
 def velocityJetPath (n : ℕ) (x : E) : C(Icc (0 : ℝ) T,E [×n]→L[ℝ] E) :=
@@ -70,19 +70,15 @@ theorem velocityJetPath_apply (n : ℕ) (x : E) (t : Icc (0 : ℝ) T) :
 
 theorem displacementJetPath_integral (n : ℕ) (x : E) :
     displacementJetPath T hT A n x = integral T hT (velocityJetPath T hT A n x) := by
-  have he : displacementFamily T hT A =
-      (integral T hT) ∘ velocityFamily T hT A :=
-    funext (displacementFamily_integral T hT A)
   unfold displacementJetPath
-  rw [he, (integral T hT).iteratedFDeriv_comp_left
+  rw [(funext (displacementFamily_integral T hT A) : displacementFamily T hT A =
+      (integral T hT) ∘ velocityFamily T hT A), (integral T hT).iteratedFDeriv_comp_left
     (velocityFamily_contDiff T hT A).contDiffAt (by simp)]
   exact tensorPath_integral T hT n _
 
 theorem displacementJetPath_hasDerivWithinAt (n : ℕ) (x : E) (t : Icc (0 : ℝ) T) :
     HasDerivWithinAt (extendPath T hT (displacementJetPath T hT A n x))
-      (velocityJetPath T hT A n x t) (Icc (0 : ℝ) T) t := by
-  rw [displacementJetPath_integral]
-  exact integral_hasDerivWithinAt T hT _ t
+      (velocityJetPath T hT A n x t) (Icc (0 : ℝ) T) t := by simp [displacementJetPath_integral, integral_hasDerivWithinAt]
 
 /-- The clamped extension is used only to state derivatives on the closed
 time interval; there it is exactly the constructed flow minus its label. -/
@@ -114,13 +110,7 @@ theorem displacementJetPath_apply (n : ℕ) (x : E) (t : ℝ) :
 
 theorem velocityJetPath_displacement (n : ℕ) (x : E) (t : Icc (0 : ℝ) T) :
     velocityJetPath T hT A n x t =
-      iteratedFDeriv ℝ n (fun y => A.field t (y + displacement T hT A t y)) x := by
-  rw [velocityJetPath_apply]
-  congr 1
-  funext y
-  rw [displacement_eq]
-  congr 1
-  abel
+      iteratedFDeriv ℝ n (fun y => A.field t (y + displacement T hT A t y)) x := by simp [velocityJetPath_apply, displacement_eq]
 
 /-- Every actual spatial tensor has the differentiated ODE as its genuine
 time derivative, including one-sided derivatives at both endpoints. -/
@@ -128,20 +118,14 @@ theorem displacement_jet_hasDerivWithinAt (n : ℕ) (x : E) (t : Icc (0 : ℝ) T
     HasDerivWithinAt (fun s => iteratedFDeriv ℝ n (displacement T hT A s) x)
       (iteratedFDeriv ℝ n (fun y => A.field t (y + displacement T hT A t y)) x)
       (Icc (0 : ℝ) T) t := by
-  have he : (fun s => iteratedFDeriv ℝ n (displacement T hT A s) x) =
-      extendPath T hT (displacementJetPath T hT A n x) :=
-    funext (fun s => (displacementJetPath_apply T hT A n x s).symm)
-  rw [he, ← velocityJetPath_displacement]
+  rw [(funext (fun s => (displacementJetPath_apply T hT A n x s).symm) : (fun s => iteratedFDeriv ℝ n (displacement T hT A s) x) =
+      extendPath T hT (displacementJetPath T hT A n x)), ← velocityJetPath_displacement]
   exact displacementJetPath_hasDerivWithinAt T hT A n x t
 
 theorem velocity_jet_continuous (n : ℕ) (x : E) :
     Continuous (fun t : Icc (0 : ℝ) T => iteratedFDeriv ℝ n
       (fun y => A.field t (y + displacement T hT A t y)) x) := by
-  have he : (fun t : Icc (0 : ℝ) T => iteratedFDeriv ℝ n
-      (fun y => A.field t (y + displacement T hT A t y)) x) =
-      velocityJetPath T hT A n x :=
-    funext (fun t => (velocityJetPath_displacement T hT A n x t).symm)
-  rw [he]
+  simp only [(funext (fun t => (velocityJetPath_displacement T hT A n x t).symm) : (fun t : Icc (0 : ℝ) T => iteratedFDeriv ℝ n (fun y => A.field t (y + displacement T hT A t y)) x) = velocityJetPath T hT A n x)]
   exact (velocityJetPath T hT A n x).continuous
 
 end EulerSmoothBanachFlow

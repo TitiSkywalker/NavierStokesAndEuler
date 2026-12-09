@@ -45,7 +45,7 @@ def evolutionOfProjectedEquation (A : Icc (0 : ℝ) T → SmoothL2Field Space)
   time_law t ht x := by
     have h := pointwise_derivative_of_l2 T hT A (fun s => projectedRhs (A s)) hA.1
       (projectedRhs_continuous A hA.1) hA.2.2 ⟨t,ht.1.le,ht.2.le⟩ x
-    simpa only [projectedRhs_field] using h.hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+    simpa [projectedRhs_field] using h.hasDerivAt (Icc_mem_nhds ht.1 ht.2)
 
 theorem Evolution.isSmoothProjectedEuler (U : Evolution T hT) (hpos : 0 < T) :
     IsSmoothProjectedEuler (hT := hT) U.velocity := by

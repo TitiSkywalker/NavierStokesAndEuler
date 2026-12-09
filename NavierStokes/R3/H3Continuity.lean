@@ -37,9 +37,8 @@ open NavierStokes.PeriodicIntegration (spatialPartial)
 open NavierStokes.PeriodicUniqueness (slab spatial_smooth)
 
 @[simp] theorem derivativeH3Norm_zero : derivativeH3Norm (fun _ : Space => (0 : Space)) = 0 := by
-  have hz (i : Fin 3) : spatialPartial i (fun _ : Space => (0 : Space)) = fun _ => 0 := by
-    funext x
-    simp [spatialPartial]
-  simp [derivativeH3Norm, derivativeH3Energy, mixedEnergy, squareEnergy, hz]
+  simp [derivativeH3Norm, derivativeH3Energy, mixedEnergy, squareEnergy, (fun i ↦ show spatialPartial i (fun _ => (0 : Space)) = fun _ => 0 by
+      funext x
+      simp [spatialPartial])]
 
 end NavierStokesR3.H3Embedding

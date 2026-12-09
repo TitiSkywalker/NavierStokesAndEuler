@@ -34,11 +34,11 @@ variable (k : ℝ) (m : Vector3) (T : ℝ) (hT : 0 ≤ T)
 def graphCoefficient : SmoothTimeField (Icc (0 : ℝ) T) Vector3 Vector3 :=
   (A.precompLinear (graphLinear k m)).map (fst ℝ Vector3 ℝ)
 
-@[simp] theorem graphCoefficient_apply (t : Icc (0 : ℝ) T) (x : Vector3) :
+@[simp] theorem graphCoefficient_apply t x :
     (graphCoefficient k m T A).field t x = (A.field t (graphLinear k m x)).1 := rfl
 
 theorem graphCoefficient_timeDerivative
-    (A₁ : SmoothTimeField (Icc (0 : ℝ) T) LiftTangent LiftTangent)
+    A₁
     (htime : SmoothTimeField.TimeDerivative T hT A A₁) :
     SmoothTimeField.TimeDerivative T hT (graphCoefficient k m T A) (graphCoefficient k m T A₁) :=
   (htime.precompLinear (graphLinear k m)).map (fst ℝ Vector3 ℝ)
@@ -46,33 +46,31 @@ theorem graphCoefficient_timeDerivative
 variable (hgraph : ∀ t z, graphConstraint k m (A.field t z)=0)
 
 include hgraph in
-theorem flowData_tangent (r : ℝ) (z : LiftTangent) :
+theorem flowData_tangent r z :
     graphConstraint k m ((flowData T hT A).velocity r z)=0 :=
   hgraph (projIcc 0 T hT r) z
 
 include hgraph in
-theorem graph_flow_eq (s t : ℝ) (x : Vector3) :
+theorem graph_flow_eq s t x :
     graphFlow k m (flowData T hT A) s t x =
       (flowData T hT (graphCoefficient k m T A)).flow s t x := by
   let V := flowData T hT (graphCoefficient k m T A)
-  have hd (r : ℝ) : HasDerivAt (fun q => graphFlow k m (flowData T hT A) s q x)
-      (V.velocity r (graphFlow k m (flowData T hT A) s r x)) r :=
-    graphFlow_hasDerivAt k m (flowData T hT A) (flowData_tangent k m T hT A hgraph) s r x
-  exact congrFun (V.flow_unique s x (fun q => graphFlow k m (flowData T hT A) s q x)
-    hd (graphFlow_initial k m (flowData T hT A) s x)) t
+  exact congrFun (V.flow_unique s x (graphFlow k m (flowData T hT A) s · x)
+    (fun r ↦ (graphFlow_hasDerivAt k m (flowData T hT A) (flowData_tangent k m T hT A hgraph) s r x : HasDerivAt (graphFlow k m (flowData T hT A) s · x)
+      (V.velocity r (graphFlow k m (flowData T hT A) s r x)) r)) (graphFlow_initial k m (flowData T hT A) s x)) t
 
 include hgraph in
-theorem graph_flow_cover (s t : ℝ) (x : Vector3) :
+theorem graph_flow_cover s t x :
     (flowData T hT A).flow s t (graphLinear k m x) =
       graphLinear k m ((flowData T hT (graphCoefficient k m T A)).flow s t x) := by
   rw [graphFlow_invariant k m (flowData T hT A) (flowData_tangent k m T hT A hgraph),
     graph_flow_eq k m T hT A hgraph]
 
 include hgraph in
-theorem graph_displacement_eq (t : Icc (0 : ℝ) T) (x : Vector3) :
+theorem graph_displacement_eq (t : Icc (0 : ℝ) T) x :
     (displacement T hT A t (graphLinear k m x)).1 =
       displacement T hT (graphCoefficient k m T A) t x := by
-  rw [displacement_eq,displacement_eq]
+  simp only [displacement_eq]
   change ((flowData T hT A).flow 0 t (graphLinear k m x)-graphLinear k m x).1 = _
   rw [graph_flow_cover k m T hT A hgraph]
   rfl
@@ -81,7 +79,7 @@ variable (hdiv : ∀ t z,
   LinearMap.trace ℝ LiftTangent (fderiv ℝ (A.field t : LiftTangent → LiftTangent) z).toLinearMap=0)
 
 include hgraph hdiv in
-theorem graphCoefficient_trace_zero (t : Icc (0 : ℝ) T) (x : Vector3) :
+theorem graphCoefficient_trace_zero t x :
     LinearMap.trace ℝ Vector3
       (fderiv ℝ ((graphCoefficient k m T A).field t : Vector3 → Vector3) x).toLinearMap=0 :=
   graphVelocity_trace_zero k m (A.field t) ((A.smooth t).differentiable (by simp))

@@ -97,15 +97,6 @@ theorem meanTrace_norm_sq (T : ℝ) (hT : 0 ≤ T)
     ‖meanTrace T hT FInv u‖^2 ≤ T*‖u‖^2 :=
   initialTrace_norm_sq_le T hT (u : TimeLp T L2)
 
-/-- The normalization of the deformation makes the initial physical trace solenoidal. -/
-theorem meanTrace_mem (T : ℝ) (hT : 0 ≤ T)
-    (FInv : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
-    (hF0 : FInv ⟨0, le_rfl, hT⟩ = ContinuousLinearMap.id ℝ L2)
-    (u : meanDerivatives T hT FInv) : meanTrace T hT FInv u ∈ solenoidalSpace := by
-  have hu := u.property ⟨0, le_rfl, hT⟩
-  rw [hF0, id_apply] at hu
-  exact hu
-
 /-- Only the boundary lower bound on actual solenoidal traces is needed. -/
 theorem meanTrace_boundary (T : ℝ) (hT : 0 ≤ T)
     (FInv : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
@@ -117,7 +108,10 @@ theorem meanTrace_boundary (T : ℝ) (hT : 0 ≤ T)
     -B*‖meanTrace T hT FInv u‖^2 ≤
       ⟪(M0+L • A) (meanTrace T hT FInv u), meanTrace T hT FInv u⟫_ℝ := by
   simpa only [add_apply, smul_apply, inner_add_left, real_inner_smul_left] using
-    hboundary (meanTrace T hT FInv u) (meanTrace_mem T hT FInv hF0 u)
+    hboundary (meanTrace T hT FInv u) ((show meanTrace T hT FInv u ∈ solenoidalSpace by
+        have hu := u.property ⟨0, le_rfl, hT⟩
+        rw [hF0, id_apply] at hu
+        exact hu))
 
 variable (T : ℝ) (hT : 0 ≤ T)
   (FInv : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))

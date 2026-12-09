@@ -43,31 +43,31 @@ def materialAccelerationJet (t : Icc (0 : ℝ) T) (q : LiftDomain P) (n : ℕ) :
   jetSeries P (materialAcceleration T hT A A₁ t) q n
 
 include hA hA₁ hdiv in
-theorem materialAccelerationJet_memLp_and_bound (B R C S C₁ S₁ : ℝ)
+theorem materialAccelerationJet_memLp_and_bound B R C S C₁ S₁
     (hB : 0 ≤ B) (hR : 0 < R) (hC : 0 ≤ C) (hS : 0 ≤ S)
     (hC₁ : 0 ≤ C₁) (hS₁ : 0 ≤ S₁) (hsmall : B*R*T ≤ 1/8)
     (hb : ∀ n, ‖A.jet n‖ ≤ B*R^n*(n.factorial : ℝ)^2)
     (hLp : ∀ (t : Icc (0 : ℝ) T) j,
-      MemLp (fun q => jetSeries P (A.field t : LiftTangent → LiftTangent) q j) 2 (liftMeasure P))
+      MemLp (jetSeries P (A.field t : LiftTangent → LiftTangent) · j) 2 (liftMeasure P))
     (hNorm : ∀ (t : Icc (0 : ℝ) T) j,
-      (eLpNorm (fun q => jetSeries P (A.field t : LiftTangent → LiftTangent) q j)
+      (eLpNorm (jetSeries P (A.field t : LiftTangent → LiftTangent) · j)
         2 (liftMeasure P)).toReal ≤ C*S^j*(j.factorial : ℝ)^2)
     (hLp₁ : ∀ (t : Icc (0 : ℝ) T) j,
-      MemLp (fun q => jetSeries P (A₁.field t : LiftTangent → LiftTangent) q j) 2 (liftMeasure P))
+      MemLp (jetSeries P (A₁.field t : LiftTangent → LiftTangent) · j) 2 (liftMeasure P))
     (hNorm₁ : ∀ (t : Icc (0 : ℝ) T) j,
-      (eLpNorm (fun q => jetSeries P (A₁.field t : LiftTangent → LiftTangent) q j)
+      (eLpNorm (jetSeries P (A₁.field t : LiftTangent → LiftTangent) · j)
         2 (liftMeasure P)).toReal ≤ C₁*S₁^j*(j.factorial : ℝ)^2)
-    (n : ℕ) (t : Icc (0 : ℝ) T) :
-    MemLp (fun q => materialAccelerationJet P T hT A A₁ t q n) 2 (liftMeasure P) ∧
-      (eLpNorm (fun q => materialAccelerationJet P T hT A A₁ t q n)
+    n t :
+    MemLp (materialAccelerationJet P T hT A A₁ t · n) 2 (liftMeasure P) ∧
+      (eLpNorm (materialAccelerationJet P T hT A A₁ t · n)
         2 (liftMeasure P)).toReal ≤
           (C₁+3*B*R*C)*(flowRadius B R T (accelerationLpRadius R S S₁))^n*(n.factorial : ℝ)^2 := by
-  have hout := accelerationField_memLp_and_bound P T A A₁ B R C S C₁ S₁
+  have hD := accelerationField_memLp_and_bound P T A A₁ B R C S C₁ S₁
     hB hR.le hC hS hC₁ hS₁ hb hLp hNorm hLp₁ hNorm₁
   apply composeJet_memLp_and_bound P T hT A hA hdiv (accelerationField T A A₁ t)
     (accelerationField_contDiff T A A₁ t) (accelerationField_deck P T A A₁ hA hA₁ t)
     B R (C₁+3*B*R*C) (accelerationLpRadius R S S₁)
     hB hR (by positivity) (by unfold accelerationLpRadius; positivity)
-    hsmall hb n (fun j _ => (hout j t).1) (fun j _ => (hout j t).2) t
+    hsmall hb n (fun j _ => (hD j t).1) (fun j _ => (hD j t).2) t
 
 end EulerSmoothCylinderFlow

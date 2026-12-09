@@ -67,64 +67,56 @@ def mixedMultiplier (a : LiftTangent) : C(K,CylinderL2 period E) →L[ℝ] C(K,C
 
 include hA in
 theorem mixedMultiplier_contDiff : ContDiff ℝ ∞ (mixedMultiplier period A) :=
-  (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
+  (contDiff (𝕜 := ℝ) (n := ∞)
     (E := C(K,Space →ᵇ E →L[ℝ] F))
     (F := C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F))
-    (fullMultiplierMap period)).comp (hA.comp (ContinuousLinearMap.fst ℝ Space ℝ).contDiff)
+    (fullMultiplierMap period)).comp (hA.comp (fst ℝ Space ℝ).contDiff)
 
 include hA in
 /-- The genuine mixed multiplier jets have exactly the bounded-field coefficient bound. -/
-theorem mixedMultiplier_bound (n : ℕ) (C : ℝ)
-    (hb : ∀ a, ‖iteratedFDeriv ℝ n (translateCoefficientPath A) a‖ ≤ C) (a : LiftTangent) :
+theorem mixedMultiplier_bound n C
+    (hb : ∀ a, ‖iteratedFDeriv ℝ n (translateCoefficientPath A) a‖ ≤ C) a :
     ‖iteratedFDeriv ℝ n (mixedMultiplier period A) a‖ ≤ C := by
   let f := translateCoefficientPath A
-  have hright : ‖iteratedFDeriv ℝ n (f ∘ ContinuousLinearMap.fst ℝ Space ℝ) a‖ ≤ C := by
-    rw [(ContinuousLinearMap.fst ℝ Space ℝ).iteratedFDeriv_comp_right hA a (by simp)]
-    apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
-    calc
-      _ ≤ ‖iteratedFDeriv ℝ n f a.1‖ * ∏ _i : Fin n, (1 : ℝ) := by
-        apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-        exact Finset.prod_le_prod (fun _ _ => norm_nonneg _)
-          (fun _ _ => ContinuousLinearMap.norm_fst_le ℝ Space ℝ)
-      _ ≤ C := by simpa only [Finset.prod_const_one,mul_one] using hb a.1
-  have hleft := ContinuousLinearMap.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := LiftTangent)
-    (F := C(K,Space →ᵇ E →L[ℝ] F))
-    (G := C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F))
-    (fullMultiplierMap period)
-    ((hA.comp (ContinuousLinearMap.fst ℝ Space ℝ).contDiff).contDiffAt (x := a)) (n := n) (by simp)
-  exact hleft.trans ((mul_le_mul_of_nonneg_right (fullMultiplierMap_norm period)
-    (norm_nonneg _)).trans (by simpa only [one_mul] using hright))
+  exact (norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (E := LiftTangent)
+      (F := C(K,Space →ᵇ E →L[ℝ] F))
+      (G := C(K,CylinderL2 period E) →L[ℝ] C(K,CylinderL2 period F))
+      (fullMultiplierMap period)
+      ((hA.comp (fst ℝ Space ℝ).contDiff).contDiffAt (x := a)) (n := n) (by simp)).trans ((mul_le_mul_of_nonneg_right (fullMultiplierMap_norm period)
+    (norm_nonneg _)).trans (by simpa [one_mul] using (show ‖iteratedFDeriv ℝ n (f ∘ fst ℝ Space ℝ) a‖ ≤ C by
+        rw [(fst ℝ Space ℝ).iteratedFDeriv_comp_right hA a (by simp)]
+        apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
+        calc
+          _ ≤ ‖iteratedFDeriv ℝ n f a.1‖ * ∏ _i : Fin n, (1 : ℝ) := by
+            apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+            exact Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+              (fun _ _ => ContinuousLinearMap.norm_fst_le ℝ Space ℝ)
+          _ ≤ C := by simpa [Finset.prod_const_one,mul_one] using hb a.1)))
 
 include hA in
 /-- Applying the physical frame or projected-forcing coefficient preserves actual mixed smoothness. -/
 theorem product_orbit_contDiff (u : C(K,CylinderL2 period E))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a u)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (fullMultiplierMap period A u)) := by
-  have he : (fun a : LiftTangent => pathTranslate period a (fullMultiplierMap period A u)) =
-      (fun a => mixedMultiplier period A a (pathTranslate period a u)) :=
-    funext (fun a => (fullMultiplier_translation period a A u).symm)
-  rw [he]
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a u)) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a (fullMultiplierMap period A u)) := by
+  rw [(funext (fun a => (fullMultiplier_translation period a A u).symm) : (fun a => pathTranslate period a (fullMultiplierMap period A u)) = (fun a => mixedMultiplier period A a (pathTranslate period a u)))]
   exact (mixedMultiplier_contDiff period A hA).clm_apply hu
 
 include hA in
 /-- True fixed-Hq mixed word bounds for actual coefficient application. The
 field radius R is identical on both sides. -/
-theorem product_orbit_block_bound (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)
+theorem product_orbit_block_bound (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) q
     (u : C(K,CylinderL2 period E))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a u))
-    (Rc C R D : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a u))
+    Rc C R D (hRc : 0 ≤ Rc) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hR : sobolevCoefficientRadius ι Rc ≤ R)
     (hbA : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath A) a‖ ≤ C*majorant Rc 0 n)
-    (d : ℕ) (hbu : ∀ n, block directions q (fun a : LiftTangent => pathTranslate period a u) n 0 ≤
-      D*majorant R d n) (n : ℕ) :
-    block directions q (fun a : LiftTangent => pathTranslate period a (fullMultiplierMap period A u)) n 0 ≤
+    d (hbu : ∀ n, block directions q (fun a => pathTranslate period a u) n 0 ≤
+      D*majorant R d n) n :
+    block directions q (fun a => pathTranslate period a (fullMultiplierMap period A u)) n 0 ≤
       (3*sobolevCoefficientAmplitude ι q Rc C*D)*majorant R d n := by
-  have he : (fun a : LiftTangent => pathTranslate period a (fullMultiplierMap period A u)) =
-      (fun a => mixedMultiplier period A a (pathTranslate period a u)) :=
-    funext (fun a => (fullMultiplier_translation period a A u).symm)
-  rw [he]
+  simp only [(funext (fun a => (fullMultiplier_translation period a A u).symm) : (fun a => pathTranslate period a (fullMultiplierMap period A u)) = (fun a => mixedMultiplier period A a (pathTranslate period a u)))]
   exact block_clm_apply_gevrey_at directions q (mixedMultiplier period A)
-    (fun a : LiftTangent => pathTranslate period a u) (mixedMultiplier_contDiff period A hA) hu 0
+    (fun a => pathTranslate period a u) (mixedMultiplier_contDiff period A hA) hu 0
     (sobolevCoefficientRadius ι Rc) R (sobolevCoefficientAmplitude ι q Rc C) D
     (sobolevCoefficientRadius_nonneg Rc hRc) hR (sobolevCoefficientAmplitude_nonneg q Rc C hRc hC) hD
     (fun j => coefficientBlock_of_tensor_bound directions hd q (mixedMultiplier period A)
@@ -133,12 +125,10 @@ theorem product_orbit_block_bound (directions : ι → LiftTangent) (hd : ∀ i,
     d hbu n
 
 include hA in
-theorem supported_product_orbit_contDiff (S : Set Space) (hS : MeasurableSet S)
+theorem supported_product_orbit_contDiff S hS
     (u : C(K,Supported period E S hS))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS u))) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (includePath period S hS
-      (supportedMultiplierMap period S hS A u))) := by
-  rw [include_supportedMultiplier]
-  exact product_orbit_contDiff period A hA (includePath period S hS u) hu
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS u))) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a (includePath period S hS
+      (supportedMultiplierMap period S hS A u))) := by simp_all [include_supportedMultiplier, product_orbit_contDiff]
 
 end EulerLpCylinderRectangular

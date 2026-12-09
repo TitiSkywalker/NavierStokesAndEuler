@@ -40,41 +40,33 @@ def pathTranslation (T : ℝ) (a : Space) :
     C(Icc (0 : ℝ) T, L2) →L[ℝ] C(Icc (0 : ℝ) T, L2) :=
   (translation a).toContinuousLinearMap.compLeftContinuous ℝ (Icc (0 : ℝ) T)
 
-@[simp] theorem pathTranslation_apply (T : ℝ) (a : Space)
-    (p : C(Icc (0 : ℝ) T, L2)) (t : Icc (0 : ℝ) T) :
+@[simp] theorem pathTranslation_apply T a
+    p t :
     pathTranslation T a p t = translation a (p t) := rfl
 
-/-- Translation of the actual continuous reconstruction equals reconstruction
-of the translated value and derivative fields. -/
-theorem pathTranslation_reconstruction (T : ℝ) (hT : 0 ≤ T) (a : Space)
-    (p q : TimeLp T L2) :
-    pathTranslation T a (reconstruction T hT (p,q)) =
-      reconstruction T hT (timeTranslation T a p, timeTranslation T a q) := by
-  apply ContinuousMap.ext
-  intro t
-  exact (reconstruction_timeLift T hT (translation a).toContinuousLinearMap p q t).symm
-
 /-- Uniform-in-time spatial regularity follows from the actual two-field H¹ data. -/
-theorem reconstruction_translation_contDiff (T : ℝ) (hT : 0 ≤ T)
-    (p q : TimeLp T L2) {n : ℕ∞ω}
-    (hp : ContDiff ℝ n (fun a : Space => timeTranslation T a p))
-    (hq : ContDiff ℝ n (fun a : Space => timeTranslation T a q)) :
-    ContDiff ℝ n (fun a : Space => pathTranslation T a (reconstruction T hT (p,q))) := by
-  have heq : (fun a : Space => pathTranslation T a (reconstruction T hT (p,q))) =
-      fun a : Space => reconstruction T hT (timeTranslation T a p, timeTranslation T a q) :=
-    funext (fun a => pathTranslation_reconstruction T hT a p q)
-  exact Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T, L2) => ContDiff ℝ n g) heq)
+theorem reconstruction_translation_contDiff T hT
+    p q {n}
+    (hp : ContDiff ℝ n (fun a => timeTranslation T a p))
+    (hq : ContDiff ℝ n (fun a => timeTranslation T a q)) :
+    ContDiff ℝ n (fun a => pathTranslation T a (reconstruction T hT (p,q))) := Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T, L2) => ContDiff ℝ n g) (funext (fun a => (fun (T : ℝ) (hT : 0 ≤ T) (a : Space)
+      (p q : TimeLp T L2) ↦ show pathTranslation T a (reconstruction T hT (p,q)) =
+        reconstruction T hT (timeTranslation T a p, timeTranslation T a q) by
+        apply ContinuousMap.ext
+        intro t
+        apply (reconstruction_timeLift T hT (translation a).toContinuousLinearMap p q t).symm) T hT a p q) : (fun a : Space => pathTranslation T a (reconstruction T hT (p,q))) =
+      fun a : Space => reconstruction T hT (timeTranslation T a p, timeTranslation T a q)))
     (reconstruction_contDiff T hT (fun a : Space => timeTranslation T a p)
       (fun a : Space => timeTranslation T a q) hp hq)
 
 /-- Every actual time value has a smooth ordinary spatial translation orbit. -/
-theorem pathTranslation_evaluation_contDiff (T : ℝ)
-    (p : C(Icc (0 : ℝ) T, L2)) {n : ℕ∞ω}
-    (hp : ContDiff ℝ n (fun a : Space => pathTranslation T a p)) (t : Icc (0 : ℝ) T) :
-    ContDiff ℝ n (fun a : Space => translation a (p t)) := by
-  change ContDiff ℝ n ((ContinuousMap.evalCLM ℝ t) ∘ (fun a : Space => pathTranslation T a p))
-  exact ContDiff.comp (g := ContinuousMap.evalCLM ℝ t) (f := fun a : Space => pathTranslation T a p)
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
+theorem pathTranslation_evaluation_contDiff T
+    p {n}
+    (hp : ContDiff ℝ n (fun a => pathTranslation T a p)) t :
+    ContDiff ℝ n (fun a => translation a (p t)) := by
+  change ContDiff ℝ n ((ContinuousMap.evalCLM ℝ t) ∘ (fun a => pathTranslation T a p))
+  exact ContDiff.comp (g := ContinuousMap.evalCLM ℝ t) (f := fun a => pathTranslation T a p)
+    (contDiff (𝕜 := ℝ) (n := n)
       (E := C(Icc (0 : ℝ) T, L2)) (F := L2) (ContinuousMap.evalCLM ℝ t)) hp
 
 end EulerMeanTimeContinuousTranslation

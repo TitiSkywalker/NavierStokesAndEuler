@@ -33,22 +33,22 @@ open Set InnerProductSpace EulerTimeLp EulerTerminalTimePrimitive EulerMeanSolen
 with the literal projected equation and original initial velocity condition. -/
 theorem meanSolver_strong (T : ℝ) (hT : 0 ≤ T)
     (FInv F F₁ F₂ H : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
-    (M0 A : L2 →L[ℝ] L2) (L K B : ℝ) (hK : 0 ≤ K) (hB : 0 ≤ B)
-    (hFInv₀ : FInv ⟨0, le_rfl, hT⟩ = ContinuousLinearMap.id ℝ L2)
-    (hH : ∀ t z, ⟪H t z, z⟫_ℝ ≤ K*‖z‖^2)
-    (hboundary : ∀ z : L2, z ∈ solenoidalSpace →
+    (M0 A : L2 →L[ℝ] L2) L K B hK hB
+    hFInv₀
+    hH
+    (hboundary : ∀ z, z ∈ solenoidalSpace →
       -B*‖z‖^2 ≤ ⟪M0 z, z⟫_ℝ+L*⟪A z, z⟫_ℝ)
-    (hsmall : K*(T^2/2)+B*T ≤ 1/2)
-    (hF : ∀ t : Icc (0 : ℝ) T,
+    hsmall
+    (hF : ∀ t,
       HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t)
-    (hF₁ : ∀ t : Icc (0 : ℝ) T,
+    (hF₁ : ∀ t,
       HasDerivWithinAt (extendPath T hT F₁) (F₂ t) (Icc (0 : ℝ) T) t)
     (hInv : ∀ (t : Icc (0 : ℝ) T) (x : L2), FInv t (F t x) = x)
     (hRight : ∀ (t : Icc (0 : ℝ) T) (x : L2), F t (FInv t x) = x)
     (hF₁₀ : F₁ ⟨0, le_rfl, hT⟩ = M0)
     (hODE : ∀ t, F₂ t = -(H t).comp (F t))
-    (hAσ : ∀ z : L2, z ∈ solenoidalSpace → A z ∈ solenoidalSpace)
-    (f : TimeLp T L2) :
+    (hAσ : ∀ z, z ∈ solenoidalSpace → A z ∈ solenoidalSpace)
+    f :
     Nonempty (StrongMeanEvolution T hT FInv F F₁ A L
       (meanSolver T hT FInv H M0 A L K B hK hB hFInv₀ hH hboundary hsmall f) f) :=
   meanWeakSolution_strong T hT FInv F F₁ F₂ H M0 A L hF hF₁ hInv hRight hFInv₀ hF₁₀ hODE hAσ

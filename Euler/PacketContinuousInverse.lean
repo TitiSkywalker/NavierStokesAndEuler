@@ -35,23 +35,23 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (hY : Continuous (Function.uncurry Y))
 
 include hX hXY hY in
-theorem continuousInverse_hasFDerivAt (t : Icc (0 : ℝ) D.T) (x : Space) :
+theorem continuousInverse_hasFDerivAt t x :
     HasFDerivAt (Y t) (D.FInv.field t (Y t x)) x :=
   hasFDerivAt_inverse (X t) (Y t) x (D.F.field t (Y t x)) (D.FInv.field t (Y t x))
     (hY.uncurry_left t).continuousAt (hX t (Y t x))
     (Filter.Eventually.of_forall (hXY t)) (D.inverse_left t (Y t x))
 
 include hX hXY hY in
-theorem continuousInverse_differentiable (t : Icc (0 : ℝ) D.T) :
+theorem continuousInverse_differentiable t :
     Differentiable ℝ (Y t) :=
   fun x => (continuousInverse_hasFDerivAt D X Y hX hXY hY t x).differentiableAt
 
 include hX hXY hY in
-theorem continuousInverse_contDiff (t : Icc (0 : ℝ) D.T) : ContDiff ℝ ∞ (Y t) :=
+theorem continuousInverse_contDiff t : ContDiff ℝ ∞ (Y t) :=
   inverseFlow_contDiff D X Y hX (continuousInverse_differentiable D X Y hX hXY hY) hXY t
 
 include hX hXY hY in
-theorem continuousInverse_jet_continuous (n : ℕ) :
+theorem continuousInverse_jet_continuous n :
     Continuous (fun p : Icc (0 : ℝ) D.T × Space =>
       iteratedFDeriv ℝ n (Y p.1) p.2) :=
   inverseFlow_jet_continuous D X Y hX

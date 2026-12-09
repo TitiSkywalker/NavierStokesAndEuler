@@ -23,6 +23,7 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
 public import Euler.MeanPacketParity
+open EulerMeanPacketProvider
 
 @[expose] public section
 
@@ -43,56 +44,47 @@ variable {P T : ℝ} [Fact (0 < P)] {O : Operators} {p : ℕ} {a : ℕ → Profi
 
 theorem PrefixFields.meanForce_odd (F : PrefixFields P T p a) (H : PrefixOdd T p a)
     (C : CoefficientData P T O) (E : CoefficientEven T O) (hp : 1 ≤ p) (hT : 0 < T)
-    {corrector_t : VectorField} (Ct : Field P T corrector_t)
+    {corrector_t} (Ct : Field P T corrector_t)
     (hCt : TimeDerivative hT.le (F.corrector (p-1) (by omega)) Ct)
     (pressure : Field P T (pressureGradient (a (p-1)).highPressure))
     (hpressure : JointOdd T (pressureGradient (a (p-1)).highPressure)) :
     JointOdd T (EulerPacketProfileRecursion.meanForce O p a) := by
-  have hk := F.knownForce_odd H C hp hT Ct hCt hpressure E.inverse E.strain E.normal
-  have hm := (F.knownForce C hp hT Ct hCt pressure).angleMean_odd hk
-  simpa only [EulerPacketProfileRecursion.meanForce,C.period_eq] using hm
+  simpa [EulerPacketProfileRecursion.meanForce,C.period_eq] using ((F.knownForce C hp hT Ct hCt pressure).angleMean_odd (F.knownForce_odd H C hp hT Ct hCt hpressure E.inverse E.strain E.normal))
 
 theorem PrefixFields.highForce_odd (F : PrefixFields P T p a) (H : PrefixOdd T p a)
     (C : CoefficientData P T O) (E : CoefficientEven T O) (hp : 2 ≤ p) (hT : 0 < T)
-    {corrector_t : VectorField} (Ct : Field P T corrector_t)
+    {corrector_t} (Ct : Field P T corrector_t)
     (hCt : TimeDerivative hT.le (F.corrector (p-1) (by omega)) Ct)
     (pressure : Field P T (pressureGradient (a (p-1)).highPressure))
     (hpressure : JointOdd T (pressureGradient (a (p-1)).highPressure))
     (hnewMean : JointOdd T (meanResult O p a).1) :
-    JointOdd T (EulerPacketProfileRecursion.highForce O p a) := by
-  have hk := F.knownForce_odd H C (by omega) hT Ct hCt hpressure E.inverse E.strain E.normal
-  have hm := F.meanForce_odd H C E (by omega) hT Ct hCt pressure hpressure
-  have hB : JointOdd T (fun z => (slicedJet O.interval (meanResult O p a).1 z).1) := hnewMean
-  have hA : JointOdd T (fun z => (slicedJet O.interval (a 1).high z).1) := H.high 1 (by omega)
-  have ha := (SpatialJetField.ofField O.interval (F.high 1 (by omega))).fastAdvection_odd
-    (J := slicedJet O.interval (meanResult O p a).1) O.normal E.normal hB hA
-  exact (hk.sub hm).sub ha
+    JointOdd T (EulerPacketProfileRecursion.highForce O p a) := ((F.knownForce_odd H C (by omega) hT Ct hCt hpressure E.inverse E.strain E.normal).sub (F.meanForce_odd H C E (by omega) hT Ct hCt pressure hpressure)).sub ((SpatialJetField.ofField O.interval (F.high 1 (by omega))).fastAdvection_odd
+      (J := slicedJet O.interval (meanResult O p a).1) O.normal E.normal (hnewMean : JointOdd T (fun z => (slicedJet O.interval (meanResult O p a).1 z).1)) (H.high 1 (by omega) : JointOdd T (fun z => (slicedJet O.interval (a 1).high z).1)))
 
-theorem PrefixFields.actualMean_odd (M : EulerMeanPacketProvider.Data)
+theorem PrefixFields.actualMean_odd M
     (F : PrefixFields P M.T p a) (H : PrefixOdd M.T p a)
     (C : CoefficientData P M.T O) (E : CoefficientEven M.T O)
-    (hM : EulerMeanPacketProvider.EvenData M) (hp : 1 ≤ p)
-    {corrector_t : VectorField} (Ct : Field P M.T corrector_t)
+    (hM : EvenData M) (hp : 1 ≤ p)
+    {corrector_t} (Ct : Field P M.T corrector_t)
     (hCt : TimeDerivative M.T_pos.le (F.corrector (p-1) (by omega)) Ct)
     (pressure : Field P M.T (pressureGradient (a (p-1)).highPressure))
     (hpressure : JointOdd M.T (pressureGradient (a (p-1)).highPressure))
-    (hmean : O.meanSolve = EulerMeanPacketProvider.meanSolve M) :
+    (hmean : O.meanSolve = meanSolve M) :
     JointOdd M.T (meanResult O p a).1 := by
-  have hf := F.meanForce_odd H C E hp M.T_pos Ct hCt pressure hpressure
   intro t x θ
   rw [meanResult,hmean]
-  exact EulerMeanPacketProvider.meanSolve_odd M hM _ ⟨F.meanForcing M C hp Ct hCt pressure⟩
-    (fun s y => by simpa only [neg_zero] using hf s y 0) t x θ
+  exact meanSolve_odd M hM _ ⟨F.meanForcing M C hp Ct hCt pressure⟩
+    (fun s y => by simpa [neg_zero] using (F.meanForce_odd H C E hp M.T_pos Ct hCt pressure hpressure) s y 0) t x θ
 
-theorem PrefixFields.actualHighForce_odd (M : EulerMeanPacketProvider.Data)
+theorem PrefixFields.actualHighForce_odd M
     (F : PrefixFields P M.T p a) (H : PrefixOdd M.T p a)
     (C : CoefficientData P M.T O) (E : CoefficientEven M.T O)
-    (hM : EulerMeanPacketProvider.EvenData M) (hp : 2 ≤ p)
-    {corrector_t : VectorField} (Ct : Field P M.T corrector_t)
+    (hM : EvenData M) (hp : 2 ≤ p)
+    {corrector_t} (Ct : Field P M.T corrector_t)
     (hCt : TimeDerivative M.T_pos.le (F.corrector (p-1) (by omega)) Ct)
     (pressure : Field P M.T (pressureGradient (a (p-1)).highPressure))
     (hpressure : JointOdd M.T (pressureGradient (a (p-1)).highPressure))
-    (hmean : O.meanSolve = EulerMeanPacketProvider.meanSolve M) :
+    (hmean : O.meanSolve = meanSolve M) :
     JointOdd M.T (EulerPacketProfileRecursion.highForce O p a) :=
   F.highForce_odd H C E hp M.T_pos Ct hCt pressure hpressure
     (F.actualMean_odd M H C E hM (by omega) Ct hCt pressure hpressure hmean)

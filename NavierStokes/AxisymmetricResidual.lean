@@ -39,57 +39,54 @@ open scoped BigOperators ContDiff
 def pack (a b c : ℝ) : Space :=
   a • coordinateVector 0 + b • coordinateVector 1 + c • coordinateVector 2
 
-@[simp] theorem pack_zero (a b c : ℝ) : pack a b c 0 = a := by
-  simp [pack, coordinateVector]
-@[simp] theorem pack_one (a b c : ℝ) : pack a b c 1 = b := by
-  simp [pack, coordinateVector]
-@[simp] theorem pack_two (a b c : ℝ) : pack a b c 2 = c := by
-  simp [pack, coordinateVector]
+attribute [local simp] coordinateVector
+
+@[simp] theorem pack_zero a b c : pack a b c 0 = a := by
+  simp [pack]
+@[simp] theorem pack_one a b c : pack a b c 1 = b := by
+  simp [pack]
+@[simp] theorem pack_two a b c : pack a b c 2 = c := by
+  simp [pack]
 
 def packDerivative {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (a b c : E →L[ℝ] ℝ) : E →L[ℝ] Space :=
   a.smulRight (coordinateVector 0) + b.smulRight (coordinateVector 1) +
     c.smulRight (coordinateVector 2)
 
-@[simp] theorem packDerivative_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (a b c : E →L[ℝ] ℝ) (v : E) : packDerivative a b c v = pack (a v) (b v) (c v) := rfl
+@[simp] theorem packDerivative_apply {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    a b c (v : E) : packDerivative a b c v = pack (a v) (b v) (c v) := rfl
 
-theorem hasFDerivAt_pack {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {a b c : E → ℝ} {da db dc : E →L[ℝ] ℝ} {x : E}
+theorem hasFDerivAt_pack {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {a b c} {da db dc : E →L[ℝ] ℝ} {x}
     (ha : HasFDerivAt a da x) (hb : HasFDerivAt b db x) (hc : HasFDerivAt c dc x) :
     HasFDerivAt (fun y => pack (a y) (b y) (c y)) (packDerivative da db dc) x :=
   ((ha.smul_const _).add (hb.smul_const _)).add (hc.smul_const _)
 
-theorem fderiv_pack_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {a b c : E → ℝ} {x : E} (ha : DifferentiableAt ℝ a x)
+theorem fderiv_pack_apply {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {a b c} {x} (ha : DifferentiableAt ℝ a x)
     (hb : DifferentiableAt ℝ b x) (hc : DifferentiableAt ℝ c x) (v : E) :
     fderiv ℝ (fun y => pack (a y) (b y) (c y)) x v =
       pack (fderiv ℝ a x v) (fderiv ℝ b x v) (fderiv ℝ c x v) := by
-  rw [(hasFDerivAt_pack ha.hasFDerivAt hb.hasFDerivAt hc.hasFDerivAt).fderiv]
+  simp only [(hasFDerivAt_pack ha.hasFDerivAt hb.hasFDerivAt hc.hasFDerivAt).fderiv]
   rfl
 
 def direction (g : Space → ℝ) (i : Fin 3) (x : Space) : ℝ :=
   fderiv ℝ g x (coordinateVector i)
 
 def scalarLaplacian (g : Space → ℝ) (x : Space) : ℝ :=
-  ∑ i : Fin 3, direction (fun y => direction g i y) i x
+  ∑ i, direction (direction g i ·) i x
 
 def vectorLaplacian (g : Space → Space) (x : Space) : Space :=
-  ∑ i : Fin 3, fderiv ℝ (fun y => fderiv ℝ g y (coordinateVector i)) x (coordinateVector i)
+  ∑ i, fderiv ℝ (fderiv ℝ g · (coordinateVector i)) x (coordinateVector i)
 
-theorem direction_neg (a : Space → ℝ) (i : Fin 3) (x : Space) :
-    direction (fun y => -a y) i x = -direction a i x := by
-  simp [direction]
-
-theorem scalarLaplacian_neg (a : Space → ℝ) (x : Space) :
-    scalarLaplacian (fun y => -a y) x = -scalarLaplacian a x := by
-  simp only [scalarLaplacian, direction_neg, Finset.sum_neg_distrib]
+theorem scalarLaplacian_neg a x :
+    scalarLaplacian (-a ·) x = -scalarLaplacian a x := by simp [scalarLaplacian, Finset.sum_neg_distrib, direction]
 
 def lift (G : Profile) (t : ℝ) (x : Space) : ℝ := G (profilePoint t x)
 
 /-- No smooth extension across the singular time is required by this hypothesis. -/
 private def SliceC2 (G : Profile) (t : ℝ) : Prop :=
-  ∀ x : Space, ContDiffAt ℝ 2 G (profilePoint t x)
+  ∀ x, ContDiffAt ℝ 2 G (profilePoint t x)
 
 def partialT (G : Profile) (p : ProfilePoint) : ℝ := fderiv ℝ G p (1, (0, 0))
 def laplaceScalar (G : Profile) (p : ProfilePoint) : ℝ :=
@@ -127,7 +124,7 @@ def timeProfileJacobian : ℝ →L[ℝ] ProfilePoint :=
 def timeProfileDerivative (G : Profile) (p : ProfilePoint) : ℝ →L[ℝ] ℝ :=
   (fderiv ℝ G p).comp timeProfileJacobian
 
-@[simp] theorem timeProfileDerivative_one (G : Profile) (p : ProfilePoint) :
+@[simp] theorem timeProfileDerivative_one G p :
     timeProfileDerivative G p 1 = partialT G p := rfl
 
 def residualRadial (B F U P : Profile) (p : ProfilePoint) : ℝ :=
@@ -142,7 +139,7 @@ def fromPotentialF (K : Profile) (p : ProfilePoint) : ℝ := -partialS K p
 def fromPotentialU (H : Profile) (p : ProfilePoint) : ℝ := H p + p.2.1 * partialS H p
 
 /-- Connect the residual convention to the already constructed curl field. -/
-theorem velocity_from_potential_at (H K : Profile) (t : ℝ) (x : Space)
+theorem velocity_from_potential_at (H K : Profile) t x
     (hH : DifferentiableAt ℝ H (profilePoint t x))
     (hK : DifferentiableAt ℝ K (profilePoint t x)) :
     AxisymmetricFields.velocity H K (t, x) =
@@ -150,15 +147,13 @@ theorem velocity_from_potential_at (H K : Profile) (t : ℝ) (x : Space)
   ext i
   fin_cases i
   · change AxisymmetricFields.velocity H K (t, x) 0 = _
-    rw [AxisymmetricFields.velocity_zero H K t x hH hK]
+    rw [velocity_zero H K t x hH hK]
     simp [velocity, componentX, lift, fromPotentialB, fromPotentialF]
     ring
   · change AxisymmetricFields.velocity H K (t, x) 1 = _
-    rw [AxisymmetricFields.velocity_one H K t x hH hK]
+    rw [velocity_one H K t x hH hK]
     simp [velocity, componentY, lift, fromPotentialB, fromPotentialF]
     ring
-  · change AxisymmetricFields.velocity H K (t, x) 2 = _
-    rw [AxisymmetricFields.velocity_two H K t x hH hK]
-    simp [velocity, lift, fromPotentialU, profilePoint]
+  · simp [velocity_two H K t x hH hK, velocity, lift, fromPotentialU, profilePoint, velocity_two]
 
 end NavierStokes.AxisymmetricResidual

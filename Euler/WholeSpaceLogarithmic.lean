@@ -13,6 +13,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open Real
 
 @[expose] public section
 
@@ -40,31 +41,25 @@ theorem splitCost_pos : 0 < splitCost := by
 
 /-- The bound is proved for the genuine derivative of A.  H only bounds
 its actual third L² derivative tensor; the elliptic equation is literal. -/
-theorem elliptic_derivative_logarithmic (A G J : SmoothL2Field ℝ) (a b j : Fin 3)
+theorem elliptic_derivative_logarithmic (A G J : SmoothL2Field ℝ) a b j
     (hΔ : ∀ y, Δ A.field y = partialDerivative G.field a y-partialDerivative J.field b y)
-    (W : ℝ) (hG : ∀ y, ‖G.field y‖ ≤ W) (hJ : ∀ y, ‖J.field y‖ ≤ W)
-    (H : ℝ) (hH : ‖A.jetLp 3‖ ≤ H) (x : Space) :
+    W (hG : ∀ y, ‖G.field y‖ ≤ W) (hJ : ∀ y, ‖J.field y‖ ≤ W)
+    H (hH : ‖A.jetLp 3‖ ≤ H) x :
     ‖partialDerivative A.field j x‖ ≤
-      4*splitCost*(1+‖A.toLp‖+W*Real.log (Real.exp 1+H)) := by
-  have hH0 : 0 ≤ H := (norm_nonneg (A.jetLp 3)).trans hH
-  have hW : 0 ≤ W := (norm_nonneg (G.field x)).trans (hG x)
+      4*splitCost*(1+‖A.toLp‖+W*log (exp 1+H)) := by
   apply EulerLogarithmicCutoff.optimize _ splitCost ‖A.toLp‖ W H
-    splitCost_nonneg (norm_nonneg _) hH0
+    splitCost_nonneg (norm_nonneg _) ((norm_nonneg (A.jetLp 3)).trans hH : 0 ≤ H)
   intro ε hε hε1
-  have he : 0 ≤ -Real.log ε := neg_nonneg.mpr (Real.log_nonpos hε.le hε1.le)
-  have hr : 0 ≤ ε^((1:ℝ)/4) := Real.rpow_nonneg hε.le _
-  have hl : lowCost ≤ splitCost := by unfold splitCost; linarith [middleCost_nonneg]
-  have hm : middleCost ≤ splitCost := by unfold splitCost; linarith [lowCost_nonneg]
-  have hh : (3:ℝ) ≤ splitCost := by unfold splitCost; linarith [lowCost_nonneg, middleCost_nonneg]
+  have hr : 0 ≤ ε^((1:ℝ)/4) := rpow_nonneg hε.le _
   calc
-    _ ≤ lowCost*‖A.toLp‖+middleCost*W*(-Real.log ε)+3*ε^((1:ℝ)/4)*‖A.jetLp 3‖ :=
+    _ ≤ lowCost*‖A.toLp‖+middleCost*W*(-log ε)+3*ε^((1:ℝ)/4)*‖A.jetLp 3‖ :=
       elliptic_derivative_split A G J a b j hΔ W hG hJ x hε hε1.le
-    _ = lowCost*‖A.toLp‖+middleCost*(W*(-Real.log ε))+3*(ε^((1:ℝ)/4)*‖A.jetLp 3‖) := by ring
-    _ ≤ splitCost*‖A.toLp‖+splitCost*(W*(-Real.log ε))+splitCost*(ε^((1:ℝ)/4)*H) := by
+    _ = lowCost*‖A.toLp‖+middleCost*(W*(-log ε))+3*(ε^((1:ℝ)/4)*‖A.jetLp 3‖) := by ring
+    _ ≤ splitCost*‖A.toLp‖+splitCost*(W*(-log ε))+splitCost*(ε^((1:ℝ)/4)*H) := by
       apply add_le_add
-      · exact add_le_add (mul_le_mul_of_nonneg_right hl (norm_nonneg _))
-          (mul_le_mul_of_nonneg_right hm (mul_nonneg hW he))
-      · exact mul_le_mul hh (mul_le_mul_of_nonneg_left hH hr)
+      · exact add_le_add (mul_le_mul_of_nonneg_right (show lowCost ≤ splitCost by unfold splitCost; linarith [middleCost_nonneg]) (norm_nonneg _))
+          (mul_le_mul_of_nonneg_right (show middleCost ≤ splitCost by unfold splitCost; linarith [lowCost_nonneg]) (mul_nonneg ((norm_nonneg (G.field x)).trans (hG x) : 0 ≤ W) (neg_nonneg.2 (log_nonpos hε.le hε1.le) : 0 ≤ -log ε)))
+      · exact mul_le_mul (show (3:ℝ) ≤ splitCost by unfold splitCost; linarith [lowCost_nonneg, middleCost_nonneg]) (mul_le_mul_of_nonneg_left hH hr)
           (mul_nonneg hr (norm_nonneg _)) splitCost_nonneg
     _ = _ := by ring
 

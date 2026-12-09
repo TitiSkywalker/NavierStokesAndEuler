@@ -50,15 +50,13 @@ include NB hδ1 hα hR WP hgrowth in
 theorem forwardInitialized_primary_budget :
     ProfileBudget (forwardSourcePrimaryWitness period M D hTime (initialData D δ hδ (α • ξ) hs))
       S L.R 1 := by
-  have hg : (S.changeTime hTime).growth=α • L.g := (S.growth_changeTime hTime).trans hgrowth
-  have hD := forwardPrimary_profile_budget L NB δ hδ hδ1 ξ hs α hα hR WP
-    (sourceOperators period M D (InitialData.zero period D)) rfl (S.changeTime hTime) hg
-  have hM := hD.changeTime hTime.symm M.T_pos.le
+  have hM := (forwardPrimary_profile_budget L NB δ hδ hδ1 ξ hs α hα hR WP
+      (sourceOperators period M D (InitialData.zero period D)) rfl (S.changeTime hTime) ((S.growth_changeTime hTime).trans hgrowth : (S.changeTime hTime).growth=α • L.g)).changeTime hTime.symm M.T_pos.le
   rw [Scales.changeTime_roundtrip] at hM
   exact hM
 
 include NB W LM WM BC hRc hcost hδ1 hα hR WP hgrowth in
-theorem forwardInitialized_profile_budgets (p : ℕ) (hp : 1 ≤ p) :
+theorem forwardInitialized_profile_budgets p (hp : 1 ≤ p) :
     ProfileBudget (forwardInitializedProfileWitness M D hTime δ hδ ξ hs α p) S L.R p :=
   forwardSource_profile_budgets period M D hTime (initialData D δ hδ (α • ξ) hs)
     L NB W LM WM BC hRc hcost S α hα hgrowth

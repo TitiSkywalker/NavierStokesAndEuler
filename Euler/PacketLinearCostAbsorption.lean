@@ -27,13 +27,6 @@ public import Init.Tactics
 
 namespace EulerGevrey
 
-theorem amplitude_absorbed (A R : ℝ) (hA : 0 ≤ A) (hAR : A ≤ R) (d n : ℕ) :
-    A*majorant R d n ≤ majorant R (d+1) n := by
-  have hcount : 1 ≤ (d+1)^2 := by
-    simpa only using Nat.pow_le_pow_left (by omega : 1 ≤ d+1) 2
-  have h := finite_cost_absorbed A R hA hAR 1 (d+1) n (by omega) hcount
-  simpa only [Nat.cast_one,mul_one,Nat.add_sub_cancel] using h
-
 end EulerGevrey
 
 namespace EulerPacketCylinderField.Field
@@ -46,7 +39,8 @@ variable {P T : ℝ} [Fact (0 < P)] {raw : VectorField} {G : Field P T raw}
 theorem WordBound.absorb_amplitude (hG : G.WordBound q R A d) (hA : 0 ≤ A) (hAR : A ≤ R) :
     G.WordBound q R 1 (d+1) := by
   intro n
-  simpa only [one_mul] using (hG n).trans (amplitude_absorbed A R hA hAR d n)
+  simpa [one_mul] using (hG n).trans ((fun (A R : ℝ) (hA : 0 ≤ A) (hAR : A ≤ R) (d n : ℕ) ↦ show A*majorant R d n ≤ majorant R (d+1) n by
+      simpa [Nat.cast_one,mul_one,Nat.add_sub_cancel] using (finite_cost_absorbed A R hA hAR 1 (d+1) n (by omega) (show 1 ≤ (d+1)^2 by simpa using Nat.pow_le_pow_left (by omega : 1 ≤ d+1) 2))) A R hA hAR d n)
 
 theorem WordBound.absorb_amplitude_to (hG : G.WordBound q R A d)
     (hR : 1 ≤ R) (hA : 0 ≤ A) (hAR : A ≤ R) (hde : d+1 ≤ e) : G.WordBound q R 1 e :=

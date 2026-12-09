@@ -9,6 +9,7 @@ public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+open BoundedContinuousFunction
 
 @[expose] public section
 
@@ -50,18 +51,18 @@ local instance : NormedSpace ℝ (α →ᵇ G) := inferInstance
 
 /-- The literal pointwise bounded bilinear field. -/
 def bilinearValue (B : E →L[ℝ] F →L[ℝ] G) (f : α →ᵇ E) (g : α →ᵇ F) : α →ᵇ G :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => B (f x) (g x))
+  ofNormedAddCommGroup (fun x => B (f x) (g x))
     ((B.continuous.comp f.continuous).clm_apply g.continuous) (‖B‖*‖f‖*‖g‖)
     (fun x => (B.le_opNorm₂ (f x) (g x)).trans
       (mul_le_mul (mul_le_mul_of_nonneg_left (f.norm_coe_le_norm x) (norm_nonneg B))
         (g.norm_coe_le_norm x) (norm_nonneg _) (mul_nonneg (norm_nonneg B) (norm_nonneg f))))
 
-@[simp] theorem bilinearValue_apply (B : E →L[ℝ] F →L[ℝ] G) (f : α →ᵇ E) (g : α →ᵇ F) (x : α) :
+@[simp] theorem bilinearValue_apply (B : E →L[ℝ] F →L[ℝ] G) f (g : α →ᵇ F) x :
     bilinearValue B f g x = B (f x) (g x) := rfl
 
-theorem bilinearValue_norm (B : E →L[ℝ] F →L[ℝ] G) (f : α →ᵇ E) (g : α →ᵇ F) :
+theorem bilinearValue_norm (B : E →L[ℝ] F →L[ℝ] G) f (g : α →ᵇ F) :
     ‖bilinearValue B f g‖ ≤ ‖B‖*‖f‖*‖g‖ :=
-  BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _ (by positivity) _
+  norm_ofNormedAddCommGroup_le _ (by positivity) _
 
 /-- Bilinearity is proved on the actual coefficient functions. -/
 def bilinearLinear (B : E →L[ℝ] F →L[ℝ] G) : (α →ᵇ E) →ₗ[ℝ] (α →ᵇ F) →ₗ[ℝ] (α →ᵇ G) where
@@ -80,19 +81,19 @@ def bilinearLinear (B : E →L[ℝ] F →L[ℝ] G) : (α →ᵇ E) →ₗ[ℝ] (
     intro h
     apply BoundedContinuousFunction.ext
     intro x
-    exact congrArg (fun L : F →L[ℝ] G => L (h x)) (map_add B (f x) (g x))
+    exact congrArg (fun L => L (h x)) (map_add B (f x) (g x))
   map_smul' r f := by
     apply LinearMap.ext
     intro h
     apply BoundedContinuousFunction.ext
     intro x
-    exact congrArg (fun L : F →L[ℝ] G => L (h x)) (map_smul B r (f x))
+    exact congrArg (fun L => L (h x)) (map_smul B r (f x))
 
 /-- The actual bilinear map on bounded continuous fields. -/
 def bilinearMap (B : E →L[ℝ] F →L[ℝ] G) : (α →ᵇ E) →L[ℝ] (α →ᵇ F) →L[ℝ] (α →ᵇ G) :=
   (bilinearLinear B).mkContinuous₂ ‖B‖ (bilinearValue_norm B)
 
-@[simp] theorem bilinearMap_apply (B : E →L[ℝ] F →L[ℝ] G) (f : α →ᵇ E) (g : α →ᵇ F) (x : α) :
+@[simp] theorem bilinearMap_apply (B : E →L[ℝ] F →L[ℝ] G) (f : α →ᵇ E) g x :
     bilinearMap B f g x = B (f x) (g x) := rfl
 
 end Bilinear
@@ -123,7 +124,7 @@ local instance : NormedSpace ℝ ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ
 def compositionMap : (α →ᵇ E →L[ℝ] F) →L[ℝ] (α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ U →L[ℝ] F) :=
   bilinearMap (compL ℝ U E F)
 
-@[simp] theorem compositionMap_apply (A : α →ᵇ E →L[ℝ] F) (B : α →ᵇ U →L[ℝ] E) (x : α) :
+@[simp] theorem compositionMap_apply (A : α →ᵇ E →L[ℝ] F) (B : α →ᵇ U →L[ℝ] E) x :
     compositionMap A B x = (A x).comp (B x) := rfl
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
@@ -147,18 +148,18 @@ def pathCompositionMap : C(K,α →ᵇ E →L[ℝ] F) →L[ℝ]
     ((compositionMap (α := α) (U := U) (E := E) (F := F)).compLeftContinuous ℝ K)
 
 @[simp] theorem pathCompositionMap_apply (A : C(K,α →ᵇ E →L[ℝ] F))
-    (B : C(K,α →ᵇ U →L[ℝ] E)) (t : K) (x : α) :
+    (B : C(K,α →ᵇ U →L[ℝ] E)) t x :
     pathCompositionMap A B t x = (A t x).comp (B t x) := rfl
 
 theorem pathCompositionMap_norm : ‖pathCompositionMap (α := α) (K := K) (U := U) (E := E) (F := F)‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro A
-  rw [one_mul]
+  simp only [one_mul]
   apply opNorm_le_bound _ (norm_nonneg A)
   intro B
   apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg A) (norm_nonneg B))).2
   intro t
-  apply (BoundedContinuousFunction.norm_le (mul_nonneg (norm_nonneg A) (norm_nonneg B))).2
+  apply (norm_le (mul_nonneg (norm_nonneg A) (norm_nonneg B))).2
   intro x
   exact (opNorm_comp_le (A t x) (B t x)).trans
     (mul_le_mul (((A t).norm_coe_le_norm x).trans (A.norm_coe_le_norm t))
@@ -168,9 +169,9 @@ variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- Genuine smoothness of pointwise field composition in the uniform time-space norm. -/
 theorem pathComposition_contDiff (A : P → C(K,α →ᵇ E →L[ℝ] F))
-    (B : P → C(K,α →ᵇ U →L[ℝ] E)) {n : ℕ∞ω} (hA : ContDiff ℝ n A) (hB : ContDiff ℝ n B) :
+    (B : P → C(K,α →ᵇ U →L[ℝ] E)) {n} (hA : ContDiff ℝ n A) (hB : ContDiff ℝ n B) :
     ContDiff ℝ n (fun y => pathCompositionMap (A y) (B y)) :=
-  ((ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
+  ((contDiff (𝕜 := ℝ) (n := n)
     (E := C(K,α →ᵇ E →L[ℝ] F))
     (F := C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ U →L[ℝ] F))
     (pathCompositionMap (α := α) (K := K) (U := U) (E := E) (F := F))).comp hA).clm_apply hB
@@ -178,13 +179,10 @@ theorem pathComposition_contDiff (A : P → C(K,α →ᵇ E →L[ℝ] F))
 /-- The actual field product has the same factorial convolution bound. -/
 theorem pathComposition_bound (A : P → C(K,α →ᵇ E →L[ℝ] F))
     (B : P → C(K,α →ᵇ U →L[ℝ] E)) (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B)
-    (R C D : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) (c d : ℕ)
+    R C D (hR : 0 ≤ R) (hC : 0 ≤ C) (hD : 0 ≤ D) c d
     (hbA : ∀ n x, ‖iteratedFDeriv ℝ n A x‖ ≤ C*majorant R c n)
-    (hbB : ∀ n x, ‖iteratedFDeriv ℝ n B x‖ ≤ D*majorant R d n) (n : ℕ) (x : P) :
-    ‖iteratedFDeriv ℝ n (fun y => pathCompositionMap (A y) (B y)) x‖ ≤ (3*C*D)*majorant R (c+d) n :=
-  bilinear_bound (pathCompositionMap (α := α) (K := K) (U := U) (E := E) (F := F))
-    (pathCompositionMap_norm (α := α) (K := K) (U := U) (E := E) (F := F))
-    A B hA hB R C D hR hC hD c d hbA hbB n x
+    (hbB : ∀ n x, ‖iteratedFDeriv ℝ n B x‖ ≤ D*majorant R d n) n x :
+    ‖iteratedFDeriv ℝ n (fun y => pathCompositionMap (A y) (B y)) x‖ ≤ (3*C*D)*majorant R (c+d) n := by simp_all [bilinear_bound, pathCompositionMap_norm]
 
 end Composition
 
@@ -209,7 +207,7 @@ local instance : NormedSpace ℝ ((α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ
 def adjointMap : (α →ᵇ U →L[ℝ] E) →L[ℝ] (α →ᵇ E →L[ℝ] U) :=
   (realAdjoint (U := U) (E := E)).compLeftContinuousBounded α
 
-@[simp] theorem adjointMap_apply (A : α →ᵇ U →L[ℝ] E) (x : α) : adjointMap A x = (A x).adjoint := rfl
+@[simp] theorem adjointMap_apply (A : α →ᵇ U →L[ℝ] E) x : adjointMap A x = (A x).adjoint := rfl
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
@@ -225,7 +223,7 @@ def pathAdjointMap : C(K,α →ᵇ U →L[ℝ] E) →L[ℝ] C(K,α →ᵇ E →L
   (adjointMap (α := α) (U := U) (E := E)).compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem pathAdjointMap_apply (A : C(K,α →ᵇ U →L[ℝ] E)) (t : K) (x : α) :
+@[simp] theorem pathAdjointMap_apply (A : C(K,α →ᵇ U →L[ℝ] E)) t x :
     pathAdjointMap A t x = (A t x).adjoint := rfl
 
 theorem pathAdjointMap_norm : ‖pathAdjointMap (α := α) (K := K) (U := U) (E := E)‖ ≤ 1 := by
@@ -234,11 +232,11 @@ theorem pathAdjointMap_norm : ‖pathAdjointMap (α := α) (K := K) (U := U) (E 
   rw [one_mul]
   apply (ContinuousMap.norm_le _ (norm_nonneg A)).2
   intro t
-  apply (BoundedContinuousFunction.norm_le (norm_nonneg A)).2
+  apply (norm_le (norm_nonneg A)).2
   intro x
   change ‖(A t x).adjoint‖ ≤ ‖A‖
   rw [LinearIsometryEquiv.norm_map]
-  exact ((A t).norm_coe_le_norm x).trans (A.norm_coe_le_norm t)
+  apply ((A t).norm_coe_le_norm x).trans (A.norm_coe_le_norm t)
 
 end Adjoint
 

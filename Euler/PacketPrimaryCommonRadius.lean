@@ -49,9 +49,9 @@ theorem gradeRadius_bounds :
     (le_max_right _ _).trans ((le_max_right _ _).trans
       ((le_max_right _ _).trans (le_max_right _ _)))⟩
 
-theorem gradeRadius_guards (hC : 0 ≤ C) (R' : ℝ)
+theorem gradeRadius_guards (hC : 0 ≤ C) R'
     (hR : H.gradeRadius (P := P) N C ≤ R') :
-    ∃ h : L.R ≤ R', GradeGuards (P := P) (H.enlargeRadius R' h)
+    ∃ h, GradeGuards (P := P) (H.enlargeRadius R' h)
       (N.enlargeRadius R' h) C := by
   have hb := H.gradeRadius_bounds (P := P) N C
   refine ⟨hb.1.trans hR, ?_⟩

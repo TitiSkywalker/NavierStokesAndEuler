@@ -53,14 +53,14 @@ def framePathRestriction (T : ℝ) :
     C(Icc (0 : ℝ) T, L2 →L[ℝ] L2) →L[ℝ] C(Icc (0 : ℝ) T, solenoidalSpace →L[ℝ] L2) :=
   frameRestriction.compLeftContinuous ℝ (Icc (0 : ℝ) T)
 
-@[simp] theorem framePathRestriction_apply (T : ℝ) (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) :
+@[simp] theorem framePathRestriction_apply T F :
     framePathRestriction T F = solenoidalFrame T F := rfl
 
 /-- Solenoidal frame restriction is a norm contraction. -/
-theorem framePathRestriction_norm (T : ℝ) : ‖framePathRestriction T‖ ≤ 1 := by
+theorem framePathRestriction_norm T : ‖framePathRestriction T‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro F
-  simpa only [framePathRestriction_apply, one_mul] using solenoidalFrame_norm_le T F
+  simpa [framePathRestriction_apply, one_mul] using solenoidalFrame_norm_le T F
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   (T : ℝ) (hT : 0 ≤ T)
@@ -72,7 +72,7 @@ theorem contDiff_solenoidalFrame (hF : ContDiff ℝ n F) :
     ContDiff ℝ n (fun p => solenoidalFrame T (F p)) := by
   change ContDiff ℝ n ((framePathRestriction T) ∘ F)
   exact ContDiff.comp (g := framePathRestriction T) (f := F)
-    (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := n)
+    (contDiff (𝕜 := ℝ) (n := n)
       (E := C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
       (F := C(Icc (0 : ℝ) T, solenoidalSpace →L[ℝ] L2)) (framePathRestriction T)) hF
 
@@ -95,15 +95,10 @@ theorem contDiff_fixedMeanOperator
     (hM0 : ContDiff ℝ n M0) (hA : ContDiff ℝ n A) :
     ContDiff ℝ n (fun p => fixedMeanOperator T hT (F p) (F₁ p) (H p) (M0 p) (A p) L) := by
   have hD := contDiff_fixedMeanDerivative T hT F F₁ hF hF₁
-  have hDadj : ContDiff ℝ n (fun p => (fixedMeanDerivative T hT (F p) (F₁ p)).adjoint) :=
-    (realAdjoint (U := TimeLp T solenoidalSpace) (E := TimeLp T L2)).contDiff.comp hD
-  have hHC := contDiff_timeMultiplier T hT H hH
-  have hC : ContDiff ℝ n (fun p => M0 p+L • A p) := hM0.add (hA.const_smul L)
-  have hbase : ContDiff ℝ n (fun p =>
+  exact ((realAdjoint (U := TimeLp T solenoidalSpace) (E := TimeLp T L2)).contDiff.comp hD : ContDiff ℝ n (fun p => (fixedMeanDerivative T hT (F p) (F₁ p)).adjoint)).clm_comp ((show ContDiff ℝ n (fun p =>
       meanOperator (primitiveTimeLp T hT) (initialTrace T hT)
-        (timeMultiplier T hT (H p)) (M0 p+L • A p)) := by
-    exact (contDiff_const.sub (contDiff_const.clm_comp (hHC.clm_comp contDiff_const))).add
-      (contDiff_const.clm_comp (hC.clm_comp contDiff_const))
-  exact hDadj.clm_comp (hbase.clm_comp hD)
+        (timeMultiplier T hT (H p)) (M0 p+L • A p)) by
+      exact (contDiff_const.sub (contDiff_const.clm_comp ((contDiff_timeMultiplier T hT H hH).clm_comp contDiff_const))).add
+        (contDiff_const.clm_comp ((hM0.add (hA.const_smul L) : ContDiff ℝ n (fun p => M0 p+L • A p)).clm_comp contDiff_const))).clm_comp hD)
 
 end EulerMeanFixedCoefficientRegularity

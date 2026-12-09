@@ -76,15 +76,15 @@ def pressurePath {q : ℕ} (hq : 6 ≤ q) {T : ℝ} (D : CorrectionData period q
       (rawPath period hq D e).continuous).neg⟩
 
 /-- The actual lower raw source is exactly the lower restriction used by the constructed Bochner source. -/
-theorem rawPath_lower {q : ℕ} (hq : 6 ≤ q) {T : ℝ}
+theorem rawPath_lower {q} hq {T}
     (D : CorrectionData period (q+1) (Icc (0 : ℝ) T))
     (KG : ∀ t, CoefficientJet period standardDirection q (D.metric.coefficient t))
     (KL : ∀ t, CoefficientJet period standardDirection q (D.linear.coefficient t))
     (KQ : ∀ i t, CoefficientJet period standardDirection q ((D.quadratic i).coefficient t))
-    (hG : Continuous (fun t => coefficientSobolevOperator period (KG t)))
-    (hL : Continuous (fun t => coefficientSobolevOperator period (KL t)))
-    (hQ : ∀ i, Continuous (fun t => coefficientSobolevOperator period (KQ i t)))
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (t : Icc (0 : ℝ) T) :
+    hG
+    hL
+    hQ
+    e t :
     rawPath period hq (lowerData period D KG KL KQ hG hL hQ) e t =
       lowerRawValue period hq T (EulerSobolevTransport.velocityComponents D.κ D.direction)
         (EulerSobolevTransport.velocityComponents_norm D.κ D.direction D.scale_bound D.direction_bound)
@@ -92,9 +92,9 @@ theorem rawPath_lower {q : ℕ} (hq : 6 ≤ q) {T : ℝ}
   correctionData_rawSource_split period (lowerData period D KG KL KQ hG hL hQ) hq t (e t)
 
 /-- The actual continuous pressure path lies in the genuine lifted gradient space at every time. -/
-theorem pressurePath_gradient {q : ℕ} (hq : 6 ≤ q) {T : ℝ}
-    (D : CorrectionData period q (Icc (0 : ℝ) T))
-    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) (t : Icc (0 : ℝ) T) :
+theorem pressurePath_gradient {q} hq {T}
+    D
+    (e : C(Icc (0 : ℝ) T, SobolevSpace period (q+1))) t :
     value period (pressurePath period hq D e t) ∈ gradientSpace period D.κ D.direction :=
   D.pressure_mem_gradient period hq t (e t)
 

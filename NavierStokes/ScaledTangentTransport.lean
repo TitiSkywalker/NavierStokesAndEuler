@@ -35,15 +35,15 @@ open scoped Topology ContDiff InnerProductSpace
 
 section Geometry
 
-theorem coordinates_transport (g : Geometry) (gap : ℕ) (shift rate : ℝ)
-    (hrate : rate ≠ 0) (copy : Frequency) (Y : Plane) :
+theorem coordinates_transport g gap shift rate
+    hrate copy Y :
     CopySolveCompatibility.nativeTimeMap shift rate
       ((CopySolveCompatibility.transportGeometry g gap shift rate hrate).coordinates copy Y) =
         g.coordinates copy (coverPower gap Y) := by
   rw [CopySolveCompatibility.transportGeometry, CopySolveCompatibility.coordinates_refine, CopySolveCompatibility.coordinates_timeGeometry]
 
-theorem slotDirection_transport (g : Geometry) (gap : ℕ) (shift rate : ℝ)
-    (hrate : rate ≠ 0) :
+theorem slotDirection_transport g gap shift rate
+    hrate :
     coverPower gap (slotDirection (CopySolveCompatibility.transportGeometry g gap shift rate hrate)) =
       rate • slotDirection g := by
   apply (coverPower g.gap).injective
@@ -52,22 +52,20 @@ theorem slotDirection_transport (g : Geometry) (gap : ℕ) (shift rate : ℝ)
         ((CommonCoverClass.scaledBasis g.basis rate hrate) (0, 1)))) = _
   rw [← CopySolveCompatibility.coverPower_add, ContinuousLinearEquiv.apply_symm_apply,
     CommonCoverClass.scaledBasis_transverse]
-  simp only [slotDirection, map_smul, ContinuousLinearEquiv.apply_symm_apply]
+  simp [slotDirection, map_smul, ContinuousLinearEquiv.apply_symm_apply]
 
-theorem current_slot_iff (g : Geometry) (gap : ℕ) (shift rate : ℝ)
-    (hrate : 0 < rate) (copy : Frequency) (Y : Plane) (a b : ℝ) :
+theorem current_slot_iff g gap (shift rate : ℝ)
+    (hrate : 0 < rate) copy Y a b :
     ((CopySolveCompatibility.transportGeometry g gap shift rate hrate.ne').coordinates copy Y).2 ∈ Icc a b ↔
       (g.coordinates copy (coverPower gap Y)).2 ∈
         Icc (shift + rate * a) (shift + rate * b) := by
   have he := congrArg Prod.snd (coordinates_transport g gap shift rate hrate.ne' copy Y)
   change shift + rate * _ = _ at he
   rw [← he]
-  constructor
-  · intro h
-    exact ⟨CopySolveCompatibility.time_interval_mono shift hrate h.1,
-      CopySolveCompatibility.time_interval_mono shift hrate h.2⟩
-  · intro h
-    constructor <;> nlinarith [h.1, h.2]
+  constructor <;> intro h
+  · exact ⟨CopySolveCompatibility.time_interval_mono shift hrate h.1,
+          CopySolveCompatibility.time_interval_mono shift hrate h.2⟩
+  · constructor <;> nlinarith [h.1, h.2]
 
 end Geometry
 
@@ -112,8 +110,8 @@ omit [NormedAddCommGroup P] [NormedSpace ℝ P] [CompleteSpace H] in
 /-- Normal scaling changes neither tangent projection nor the resulting
 ODE.  Moving the clock factor from the forcing map into the source
 preserves its actual converted forcing. -/
-theorem transportTangent_sameInputs (t : TangentData P H) (parameter : Q → P)
-    (gap : ℕ) (shift rate amplitude normalScale : ℝ) (hnormal : normalScale ≠ 0) (q : Q) :
+theorem transportTangent_sameInputs (t : TangentData P H) parameter
+    gap shift rate amplitude normalScale (hnormal : normalScale ≠ 0) (q : Q) :
     CopySolveCompatibility.SameInputsAt
       (transportTangent t parameter gap shift rate amplitude normalScale).linearData
       (CopySolveCompatibility.transportData t.linearData parameter gap shift rate amplitude) q := by
@@ -128,7 +126,7 @@ theorem transportTangent_sameInputs (t : TangentData P H) (parameter : Q → P)
         (parameter q, CopySolveCompatibility.nativeTimeMap shift rate z)))
         (amplitude • t.source (parameter q, coverPower gap Y))
     rw [NormalScaling.negativeTangentProjection_smul _ hnormal]
-    simp only [_root_.smul_apply, map_smul, smul_smul, mul_comm rate amplitude]
+    simp [_root_.smul_apply, map_smul, smul_smul, mul_comm rate amplitude]
 
 end TangentTransport
 
@@ -144,9 +142,9 @@ variable {P Q : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem realData_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (parameter : Q → P) (gap : ℕ)
-    (shift rate amplitude normalScale : ℝ) :
+theorem realData_transport t
+    f (parameter : Q → P) gap
+    shift rate amplitude normalScale :
     realData (transportTangent t parameter gap shift rate amplitude normalScale)
       (transportSource f parameter gap rate amplitude) =
         transportTangent (realData t f) parameter gap shift rate amplitude normalScale := by
@@ -156,9 +154,9 @@ theorem realData_transport (t : TangentData P ProblemStatement.Space)
   exact map_smul realPart (rate * amplitude) _
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem imagData_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (parameter : Q → P) (gap : ℕ)
-    (shift rate amplitude normalScale : ℝ) :
+theorem imagData_transport t
+    f (parameter : Q → P) gap
+    shift rate amplitude normalScale :
     imagData (transportTangent t parameter gap shift rate amplitude normalScale)
       (transportSource f parameter gap rate amplitude) =
         transportTangent (imagData t f) parameter gap shift rate amplitude normalScale := by

@@ -31,20 +31,18 @@ open Set MeasureTheory EulerSmoothLimit EulerGevrey
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-theorem hasJetBound_of_support_sup (A : SmoothL2Field V) (K : Set Space)
+theorem hasJetBound_of_support_sup (A : SmoothL2Field V) K
     (hK : volume K ≠ ⊤) (hs : tsupport A.field ⊆ K)
-    (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) (hb : HasSupBound A.field C R) :
+    C R (hC : 0 ≤ C) (hR : 0 ≤ R) (hb : HasSupBound A.field C R) :
     A.HasJetBound (C*(volume K).toReal^(1/2 : ℝ)) R := by
   intro n
-  have hzero : ∀ x ∉ K, iteratedFDeriv ℝ n A.field x=0 := by
-    intro x hx
-    by_contra hn
-    exact hx (hs (support_iteratedFDeriv_subset n hn))
-  have h := EulerMeanBoundary.lpNorm_le_bound_volume (iteratedFDeriv ℝ n A.field)
-    (A.integrable n).aestronglyMeasurable K hK (C*R^n*(n.factorial : ℝ)^2)
-    (by positivity) (hb n) hzero 2
   rw [norm_jetLp,toReal_eLpNorm (A.integrable n).aestronglyMeasurable]
-  convert h using 1
+  convert (EulerMeanBoundary.lpNorm_le_bound_volume (iteratedFDeriv ℝ n A.field)
+      (A.integrable n).aestronglyMeasurable K hK (C*R^n*(n.factorial : ℝ)^2)
+      (by positivity) (hb n) (show ∀ x ∉ K, iteratedFDeriv ℝ n A.field x=0 by
+          intro x hx
+          by_contra hn
+          exact hx (hs (support_iteratedFDeriv_subset n hn))) 2) using 1
   norm_num
   ring
 

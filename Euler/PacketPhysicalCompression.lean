@@ -34,8 +34,8 @@ namespace EulerPacketMovingFrame
 open EulerSmoothLimit EulerPacketNormalizedPrimary EulerPacketRay EulerPacketFrameRenewal
   EulerPacketTargetCompression InnerProductSpace ContinuousLinearMap
 
-theorem normalizedCompression_eq (M : Space →L[ℝ] Space) (m v r : ℝ → Space)
-    {s₀ t₀ a ε τ : ℝ} (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
+theorem normalizedCompression_eq M m v r
+    {s₀ t₀ a ε τ} (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
     (hD : 0 < rayDenominator ε (scaledRay m v r s₀ t₀ a ε τ 0)
@@ -47,28 +47,22 @@ theorem normalizedCompression_eq (M : Space →L[ℝ] Space) (m v r : ℝ → Sp
   let R := scaledRay m v r s₀ t₀ a ε τ
   let p := unit (m (physicalTime t₀ a ε τ))
   let q := unit (v (physicalTime t₀ a ε τ))
-  have hp : ⟪p,p⟫_ℝ = 1 := unit_inner_self hm
-  have hq : ⟪q,q⟫_ℝ = 1 := unit_inner_self hv
-  have hpq : ⟪p,q⟫_ℝ = 0 := unit_inner_zero hmv
-  have hnum : ⟪r (physicalTime t₀ a ε τ),M (r (physicalTime t₀ a ε τ))⟫_ℝ =
-      s₀^2*quadraticForm3 (frameMatrix M p q) (R 0) (ε*R 1) (R 2) := by
-    have hf := frame_flux M p q (r (physicalTime t₀ a ε τ)) (r (physicalTime t₀ a ε τ)) hp hq hpq
-    change (∑ i : Fin 3, movingRay m v r (physicalTime t₀ a ε τ) i*
-      (∑ j : Fin 3, frameMatrix M p q i j*movingRay m v r (physicalTime t₀ a ε τ) j)) = _ at hf
-    rw [← hf]
-    simp_rw [← scaledRay_restore m v r hs₀ hε]
-    norm_num [Fin.sum_univ_three, rayScale, quadraticForm3, Fin.ext_iff, R]
-    ring
-  have hnorm := scaledRay_norm_sq m v r hs₀ hε hm hv hmv
-  have hden : ‖r (physicalTime t₀ a ε τ)‖*‖r (physicalTime t₀ a ε τ)‖ =
-      s₀^2*rayDenominator ε (R 0) (R 1) (R 2) := by simpa only [pow_two] using hnorm
-  rw [normalizedCoupling_eq, hnum, hden]
-  have hDne := ne_of_gt hD
-  dsimp only [R, p, q]
+  rw [normalizedCoupling_eq, (show ⟪r (physicalTime t₀ a ε τ),M (r (physicalTime t₀ a ε τ))⟫_ℝ =
+      s₀^2*quadraticForm3 (frameMatrix M p q) (R 0) (ε*R 1) (R 2) by
+      have hf := frame_flux M p q (r (physicalTime t₀ a ε τ)) (r (physicalTime t₀ a ε τ)) (unit_inner_self hm : ⟪p,p⟫_ℝ = 1) (unit_inner_self hv : ⟪q,q⟫_ℝ = 1) (unit_inner_zero hmv : ⟪p,q⟫_ℝ = 0)
+      change (∑ i, movingRay m v r (physicalTime t₀ a ε τ) i*
+        (∑ j, frameMatrix M p q i j*movingRay m v r (physicalTime t₀ a ε τ) j)) = _ at hf
+      rw [← hf]
+      simp_rw [← scaledRay_restore m v r hs₀ hε]
+      norm_num [Fin.sum_univ_three, rayScale, quadraticForm3, Fin.ext_iff, R]
+      ring), (show ‖r (physicalTime t₀ a ε τ)‖*‖r (physicalTime t₀ a ε τ)‖ =
+      s₀^2*rayDenominator ε (R 0) (R 1) (R 2) by simpa [pow_two] using (scaledRay_norm_sq m v r hs₀ hε hm hv hmv))]
+  have hA := ne_of_gt hD
+  dsimp [R, p, q]
   field_simp
 
-theorem physical_parent_compression (B M E : Space →L[ℝ] Space) (h : ℝ) (m v r : ℝ → Space)
-    {s₀ t₀ a ε τ : ℝ} (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
+theorem physical_parent_compression (B M E : Space →L[ℝ] Space) h m v r
+    {s₀ t₀ a ε τ} (hs₀ : s₀ ≠ 0) (hε : ε ≠ 0)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
     (hD : 0 < rayDenominator ε (scaledRay m v r s₀ t₀ a ε τ 0)
@@ -88,8 +82,8 @@ theorem physical_parent_compression (B M E : Space →L[ℝ] Space) (h : ℝ) (m
   exact (abs_add_le _ _).trans (add_le_add (frameMatrix_abs_le B _ _ hp hq hpq i j)
     (frameMatrix_abs_le E _ _ hp hq hpq i j))
 
-theorem physical_target_compression (B M E : Space →L[ℝ] Space) (h : ℝ) (m v r : ℝ → Space)
-    {s₀ t₀ a ε τ β Θ K e : ℝ} (hs₀ : s₀ ≠ 0) (hε : 0 < ε)
+theorem physical_target_compression (B M E : Space →L[ℝ] Space) h m v r
+    {s₀ t₀ a ε τ β Θ K e} (hs₀ : s₀ ≠ 0) (hε : 0 < ε)
     (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)
     (hmv : ⟪m (physicalTime t₀ a ε τ),v (physicalTime t₀ a ε τ)⟫_ℝ = 0)
     (hparent : M = B+h • rankOne ℝ (unit (v (physicalTime t₀ a ε τ)))
@@ -106,13 +100,10 @@ theorem physical_target_compression (B M E : Space →L[ℝ] Space) (h : ℝ) (m
       normalizedCoupling M (r (physicalTime t₀ a ε τ)) (r (physicalTime t₀ a ε τ)) < 0) := by
   have hs := target_compression_order40 hβ hβupper hτ hτΘ hΘ hK he hε.le hεe hh
     hsmall hscale hP hQ hN
-  have hb := physical_parent_compression B M E h m v r hs₀ (ne_of_gt hε) hm hv hmv hs.1 hparent
-  have hbound := hb.trans (add_le_add hs.2 (le_refl (3*(‖B‖+‖E‖))))
-  refine ⟨hbound, ?_⟩
-  intro hdom
-  have hd : 3*(‖B‖+‖E‖) < h*ε/(10*τ) :=
-    (lt_div_iff₀ (by positivity : 0 < 10*τ)).mpr (by linarith only [hdom])
-  rw [neg_div] at hbound
-  linarith only [hbound, hd]
+  have hA := (physical_parent_compression B M E h m v r hs₀ (ne_of_gt hε) hm hv hmv hs.1 hparent).trans (add_le_add hs.2 (le_refl (3*(‖B‖+‖E‖))))
+  refine ⟨hA, ?_⟩
+  intro hB
+  rw [neg_div] at hA
+  linarith only [hA, ((lt_div_iff₀ (by positivity : 0 < 10*τ)).2 (by linarith only [hB]) : 3*(‖B‖+‖E‖) < h*ε/(10*τ))]
 
 end EulerPacketMovingFrame

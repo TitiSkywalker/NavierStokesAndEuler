@@ -53,20 +53,16 @@ theorem cross_cross (m a : Space) :
   simp only [cross, ofLp_toLp, cross_cross_eq_smul_sub_smul', toLp_sub, toLp_smul,
     dot_eq_inner, real_inner_self_eq_norm_sq]
 
-theorem cross_negative_normalized (m a : Space) (hm : m ≠ 0)
-    (ha : ⟪m,a⟫_ℝ=0) : cross m (-((‖m‖^2)⁻¹) • cross m a)=a := by
-  change crossLeft m (-((‖m‖^2)⁻¹) • cross m a)=a
-  rw [map_smul, crossLeft_apply, cross_cross, ha, zero_smul, zero_sub, smul_neg,
-    smul_smul]
-  have hnorm : ‖m‖^2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hm)
-  simp only [neg_mul, inv_mul_cancel₀ hnorm, neg_smul, one_smul, neg_neg]
-
 /-- Its normalization is exactly the linear map used inside the angular primitive for Q. -/
 def potentialMultiplier (m : Space) : Space →L[ℝ] Space :=
   (-((‖m‖^2)⁻¹)) • crossLeft m
 
 theorem cross_potentialMultiplier (m a : Space) (hm : m ≠ 0)
-    (ha : ⟪m,a⟫_ℝ=0) : cross m (potentialMultiplier m a)=a :=
-  cross_negative_normalized m a hm ha
+    (ha : ⟪m,a⟫_ℝ=0) : cross m (potentialMultiplier m a)=a := by
+  exact (show cross m (-((‖m‖^2)⁻¹) • cross m a)=a by
+      change crossLeft m (-((‖m‖^2)⁻¹) • cross m a)=a
+      rw [map_smul, crossLeft_apply, cross_cross, ha, zero_smul, zero_sub, smul_neg,
+        smul_smul]
+      simp only [neg_mul, inv_mul_cancel₀ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hm) : ‖m‖^2 ≠ 0), neg_smul, one_smul, neg_neg])
 
 end EulerPacketCrossProduct

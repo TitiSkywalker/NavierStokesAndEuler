@@ -51,21 +51,21 @@ local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatContinuousLine
 local instance instNormedSpaceRealContinuousMapElemIccOfNatContinuousLinearMapIdSubtypeAEEqFunLiftDomainLiftMeasureMemAddSubgroupCylinderL2_1_CylinderDirichletSobolev : NormedSpace ℝ C(Icc (0 : ℝ) T,CylinderL2 P E →L[ℝ] CylinderL2 P E) := inferInstance
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem frameOrbit_bound (hQ : ContDiff ℝ ∞ (translateCoefficientPath D.Q)) (n : ℕ) (C : ℝ)
+theorem frameOrbit_bound (hQ : ContDiff ℝ ∞ (translateCoefficientPath D.Q)) n C
     (hb : ∀ a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.Q) a‖ ≤ C) (a : LiftTangent) :
-    ‖iteratedFDeriv ℝ n (fun b : LiftTangent => (D.shifted b.1).frame P) a‖ ≤ C :=
+    ‖iteratedFDeriv ℝ n (fun b => (D.shifted b.1).frame P) a‖ ≤ C :=
   mixedOperatorPath_bound P D.Q hQ n C hb a
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem frameDerivativeOrbit_bound (hQ₁ : ContDiff ℝ ∞ (translateCoefficientPath D.Q₁)) (n : ℕ) (C : ℝ)
+theorem frameDerivativeOrbit_bound (hQ₁ : ContDiff ℝ ∞ (translateCoefficientPath D.Q₁)) n C
     (hb : ∀ a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.Q₁) a‖ ≤ C) (a : LiftTangent) :
-    ‖iteratedFDeriv ℝ n (fun b : LiftTangent => (D.shifted b.1).frameDerivative P) a‖ ≤ C :=
+    ‖iteratedFDeriv ℝ n (fun b => (D.shifted b.1).frameDerivative P) a‖ ≤ C :=
   mixedOperatorPath_bound P D.Q₁ hQ₁ n C hb a
 
 omit [CompleteSpace U] [CompleteSpace E] in
-theorem hessianOrbit_bound (hH : ContDiff ℝ ∞ (translateCoefficientPath D.H)) (n : ℕ) (C : ℝ)
+theorem hessianOrbit_bound (hH : ContDiff ℝ ∞ (translateCoefficientPath D.H)) n C
     (hb : ∀ a, ‖iteratedFDeriv ℝ n (translateCoefficientPath D.H) a‖ ≤ C) (a : LiftTangent) :
-    ‖iteratedFDeriv ℝ n (fun b : LiftTangent => (D.shifted b.1).hessian P) a‖ ≤ C :=
+    ‖iteratedFDeriv ℝ n (fun b => (D.shifted b.1).hessian P) a‖ ≤ C :=
   mixedOperatorPath_bound P D.H hH n C hb a
 
 variable {ι : Type*} [Fintype ι]

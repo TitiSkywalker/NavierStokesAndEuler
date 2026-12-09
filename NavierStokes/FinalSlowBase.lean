@@ -22,6 +22,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
 public import NavierStokes.EntranceAlignedBase
+open Real
 
 @[expose] public section
 
@@ -51,9 +52,9 @@ noncomputable def edgeExponent : ℝ := W.controls.activationTime ^ 2
 
 theorem edgeExponent_pos : 0 < edgeExponent W := sq_pos_of_pos W.controls.activationTime_pos
 
-noncomputable def logLeft : ℝ := Real.log (NominalConeAssembly.activeLeft W)
+noncomputable def logLeft : ℝ := log (NominalConeAssembly.activeLeft W)
 
-noncomputable def logRight : ℝ := Real.log (NominalConeAssembly.activeRight W)
+noncomputable def logRight : ℝ := log (NominalConeAssembly.activeRight W)
 
 noncomputable def annulus : Set Inner :=
   Ioo (NominalConeAssembly.activeLeft W) (NominalConeAssembly.activeRight W) ×ˢ Icc (-1 : ℝ) 1
@@ -66,48 +67,22 @@ noncomputable def edgeDistance : Inner → ℝ := BaseResidual.activeDelta (logL
 noncomputable def boxRadius (upper : ℝ) : ℝ := max upper (NominalConeAssembly.activeRight W)
 
 theorem terminal_pos : 0 < NominalConeAssembly.activeRight W :=
-  mul_pos W.controls.radius_pos (Real.exp_pos _)
+  mul_pos W.controls.radius_pos (exp_pos _)
 
 theorem logRight_eq : logRight W = ConstructedSlowBase.activeRight W := by
-  have he := congrArg Real.log (EntranceAlignedBase.exp_right_eq_cone W)
-  simp only [Real.log_exp] at he
+  have he := congrArg log (EntranceAlignedBase.exp_right_eq_cone W)
+  simp [log_exp] at he
   exact he.symm
 
-theorem boxRadius_eq (upper : ℝ) : boxRadius W upper = ConstructedSlowBase.scaleUpper W upper := by
+theorem boxRadius_eq upper : boxRadius W upper = ConstructedSlowBase.scaleUpper W upper := by
   unfold boxRadius ConstructedSlowBase.scaleUpper ConstructedSlowBase.activeUpper
   rw [EntranceAlignedBase.exp_right_eq_cone]
 
 theorem annulus_eq : annulus W = BaseResidual.activeWindow (logLeft W) (logRight W) := by
-  simp only [annulus, BaseResidual.activeWindow, logLeft, logRight,
-    Real.exp_log (NominalConeAssembly.activeLeft_pos W), Real.exp_log (terminal_pos W)]
+  simp [annulus, BaseResidual.activeWindow, logLeft, logRight,
+    exp_log (NominalConeAssembly.activeLeft_pos W), exp_log (terminal_pos W)]
 
 end Geometry
-
-/-- Equality on a dense open part determines every ambient derivative when
-both functions are smooth at the points of the larger set. -/
-theorem iteratedFDeriv_eq_on_dense {E V : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {f g : E → V} {s t : Set E} (hs : IsOpen s) (hst : s ⊆ t)
-    (hts : t ⊆ closure s)
-    (hf : ∀ p ∈ t, ContDiffAt ℝ ∞ f p)
-    (hg : ∀ p ∈ t, ContDiffAt ℝ ∞ g p)
-    (he : EqOn f g s) (m : ℕ) : EqOn (iteratedFDeriv ℝ m f) (iteratedFDeriv ℝ m g) t := by
-  have hj : EqOn (iteratedFDeriv ℝ m f) (iteratedFDeriv ℝ m g) s := by
-    intro p hp
-    have hfg : f =ᶠ[𝓝 p] g := by
-      filter_upwards [hs.mem_nhds hp] with q hq
-      exact he hq
-    exact (SolenoidalDiagonal.iteratedFDeriv_eventuallyEq hfg m).self_of_nhds
-  apply hj.of_subset_closure _ _ hst hts
-  · intro p hp
-    have hd : ContDiffAt ℝ ∞ (iteratedFDeriv ℝ m f) p :=
-      (hf p hp).iteratedFDeriv_right (WithTop.coe_le_coe.mpr le_top)
-    exact hd.continuousAt.continuousWithinAt
-  · intro p hp
-    have hd : ContDiffAt ℝ ∞ (iteratedFDeriv ℝ m g) p :=
-      (hg p hp).iteratedFDeriv_right (WithTop.coe_le_coe.mpr le_top)
-    exact hd.continuousAt.continuousWithinAt
 
 section Fields
 
@@ -133,30 +108,46 @@ theorem stressZeroCore : BaseResidual.StressZeroCore (coefficients H v) (Nominal
 /-- The literal stress of the same finite modulated profile. -/
 noncomputable def leadingStress : Inner → Inner := LeadingStressWeights.stress v.profiles F.data.h
 
-theorem leadingStress_smoothAt {p : Inner} (hX : 0 < p.1) (heta : p.2 ∈ Icc (-1 : ℝ) 1) :
+theorem leadingStress_smoothAt {p} (hX : 0 < p.1) (heta : p.2 ∈ Icc (-1 : ℝ) 1) :
     ContDiffAt ℝ ∞ (leadingStress v) p :=
   LeadingStressWeights.stress_contDiffAt v.profiles F.data.h
     (ld.domain_nonnegative hX.le (ld.parameters_contains heta)) hX (v.positive_f hX heta).ne'
     (NaturalAxisData.L_pos W.axis.small heta).ne'
 
-theorem leading_stress_eq {p : Inner} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
+theorem leading_stress_eq {p} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
     BaseResidual.stressPair (coefficients H v) 0 p = leadingStress v p :=
   EntranceAlignedBase.modulated_leading_pair_eq H v hX heta
 
 /-- Equality of full derivative tensors holds at both closed parameter
 endpoints as well as in the interior. No ambient endpoint germ is assumed. -/
-theorem leading_stress_jets (m : ℕ) {p : Inner} (hX : 0 < p.1)
+theorem leading_stress_jets m {p} (hX : 0 < p.1)
     (heta : p.2 ∈ Icc (-1 : ℝ) 1) :
     iteratedFDeriv ℝ m (BaseResidual.stressPair (coefficients H v) 0) p =
       iteratedFDeriv ℝ m (leadingStress v) p := by
-  apply iteratedFDeriv_eq_on_dense (s := Ioi 0 ×ˢ Ioo (-1 : ℝ) 1)
+  apply (fun {E V : Type}
+      [NormedAddCommGroup E] [NormedSpace ℝ E]
+      [NormedAddCommGroup V] [NormedSpace ℝ V]
+      {f g : E → V} {s t : Set E} (hs : IsOpen s) (hst : s ⊆ t)
+      hts
+      (hf : ∀ p ∈ t, ContDiffAt ℝ ∞ f p)
+      (hg : ∀ p ∈ t, ContDiffAt ℝ ∞ g p)
+      (he : EqOn f g s) m ↦ show EqOn (iteratedFDeriv ℝ m f) (iteratedFDeriv ℝ m g) t by
+      apply (show EqOn (iteratedFDeriv ℝ m f) (iteratedFDeriv ℝ m g) s by
+          intro p hp
+          exact (SolenoidalDiagonal.iteratedFDeriv_eventuallyEq (show f =ᶠ[𝓝 p] g by
+              filter_upwards [hs.mem_nhds hp] with q hq
+              exact he hq) m).self_of_nhds).of_subset_closure _ _ hst hts
+      · intro p hp
+        exact ((hf p hp).iteratedFDeriv_right (WithTop.coe_le_coe.2 le_top) : ContDiffAt ℝ ∞ (iteratedFDeriv ℝ m f) p).continuousAt.continuousWithinAt
+      · intro p hp
+        exact ((hg p hp).iteratedFDeriv_right (WithTop.coe_le_coe.2 le_top) : ContDiffAt ℝ ∞ (iteratedFDeriv ℝ m g) p).continuousAt.continuousWithinAt) (s := Ioi 0 ×ˢ Ioo (-1 : ℝ) 1)
     (t := Ioi 0 ×ˢ Icc (-1 : ℝ) 1) (isOpen_Ioi.prod isOpen_Ioo)
     (fun _ hp => ⟨hp.1, hp.2.1.le, hp.2.2.le⟩) _
     (fun _ _ => (BaseResidual.stressPair_smooth (coefficients_smooth H v) 0).contDiffAt)
     (fun _ hp => leadingStress_smoothAt v hp.1 hp.2)
-    (fun _ hp => leading_stress_eq H v hp.1.le (abs_le.mpr ⟨hp.2.1.le, hp.2.2.le⟩)) m ⟨hX, heta⟩
+    (fun _ hp => leading_stress_eq H v hp.1.le (abs_le.2 ⟨hp.2.1.le, hp.2.2.le⟩)) m ⟨hX, heta⟩
   intro q hq
-  simpa only [closure_prod_eq, closure_Ioi, closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1), mem_prod, mem_Ici]
+  simpa [closure_prod_eq, closure_Ioi, closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1), mem_prod, mem_Ici]
     using (show q.1 ≥ 0 ∧ q.2 ∈ Icc (-1 : ℝ) 1 from ⟨hq.1.le, hq.2⟩)
 
 theorem leading_weighted (hcone : LeadingStressWeights.FullTrueCone v) :
@@ -166,46 +157,42 @@ theorem leading_weighted (hcone : LeadingStressWeights.FullTrueCone v) :
   LeadingStressWeights.weighted_bounds v hcone
 
 theorem leading_lowerBound (hcone : LeadingStressWeights.FullTrueCone v) :
-    ∃ m : ℝ, 0 < m ∧ ∀ p ∈ annulus W, m * weight W p ≤ ‖leadingStress v p‖ := by
+    ∃ m, 0 < m ∧ ∀ p ∈ annulus W, m * weight W p ≤ ‖leadingStress v p‖ := by
   obtain ⟨m, hm, hb⟩ := (leading_weighted v hcone).1
   refine ⟨m, hm, fun p hp => ?_⟩
   have hx : 0 < p.1 := (NominalConeAssembly.activeLeft_pos W).trans hp.1.1
-  have hy : Real.log p.1 ∈ Ioo (logLeft W) (logRight W) :=
-    ⟨Real.log_lt_log (NominalConeAssembly.activeLeft_pos W) hp.1.1, Real.log_lt_log hx hp.1.2⟩
-  have he := hb p.2 hp.2 (Real.log p.1) hy
-  simp only [weight, BaseResidual.activeZeta, ActiveAnnulusWeight.radialWeight, ite_eq_left hx,
-    LeadingStressWeights.logStress, LeadingStressWeights.logPoint, Function.comp_apply,
-    Real.exp_log hx] at he ⊢
+  have he := hb p.2 hp.2 (log p.1) (⟨log_lt_log (NominalConeAssembly.activeLeft_pos W) hp.1.1, log_lt_log hx hp.1.2⟩ : log p.1 ∈ Ioo (logLeft W) (logRight W))
+  simp [weight, BaseResidual.activeZeta, ActiveAnnulusWeight.radialWeight, ite_eq_left hx,
+    LeadingStressWeights.logStress, LeadingStressWeights.logPoint, comp_apply,
+    exp_log hx] at he ⊢
   exact he
 
-theorem leading_radial_jets (hcone : LeadingStressWeights.FullTrueCone v) (m : ℕ) :
-    ∃ D : ℝ, 0 < D ∧ ∃ N : ℕ, ∀ w ∈ annulus W,
+theorem leading_radial_jets (hcone : LeadingStressWeights.FullTrueCone v) m :
+    ∃ D, 0 < D ∧ ∃ N, ∀ w ∈ annulus W,
       ‖iteratedFDeriv ℝ m (leadingStress v) w‖ ≤
         D * weight W w * (edgeDistance W w)⁻¹ ^ N := by
   obtain ⟨D, hD, N, hb⟩ := (leading_weighted v hcone).2.2 m
   refine ⟨D, hD, N, fun w hw => ?_⟩
-  have hX := (NominalConeAssembly.activeLeft_pos W).trans hw.1.1
-  have he : leadingStress v =ᶠ[𝓝 w]
+  rw [(SolenoidalDiagonal.iteratedFDeriv_eventuallyEq (show leadingStress v =ᶠ[𝓝 w]
       (ActiveAnnulusWeight.radialPullback (LeadingStressWeights.logStress v.profiles F.data.h) ∘
-        BaseResidual.swapInner) := by
-    filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds hX)] with y hy
-    simp [leadingStress, ActiveAnnulusWeight.radialPullback, ActiveAnnulusWeight.logChart,
-      LeadingStressWeights.logStress, LeadingStressWeights.logPoint, Function.comp_def]
-    change LeadingStressWeights.stress v.profiles F.data.h y =
-      LeadingStressWeights.stress v.profiles F.data.h (Real.exp (Real.log y.1), y.2)
-    rw [Real.exp_log hy]
-  rw [(SolenoidalDiagonal.iteratedFDeriv_eventuallyEq he m).self_of_nhds,
+        BaseResidual.swapInner) by
+      filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds ((NominalConeAssembly.activeLeft_pos W).trans hw.1.1))] with y hy
+      simp [leadingStress, ActiveAnnulusWeight.radialPullback, ActiveAnnulusWeight.logChart,
+        LeadingStressWeights.logStress, LeadingStressWeights.logPoint, comp_def]
+      change LeadingStressWeights.stress v.profiles F.data.h y =
+        LeadingStressWeights.stress v.profiles F.data.h (exp (log y.1), y.2)
+      rw [exp_log hy]) m).self_of_nhds,
     BaseResidual.swapInner.norm_iteratedFDeriv_comp_right]
-  have hbound := hb w.2 hw.2 w.1
-    (show w.1 ∈ Ioo (Real.exp (logLeft W)) (Real.exp (logRight W)) from by
-      simpa only [logLeft, logRight, Real.exp_log (NominalConeAssembly.activeLeft_pos W),
-        Real.exp_log (terminal_pos W)] using hw.1)
-  simp only [weight, edgeDistance, BaseResidual.activeZeta, BaseResidual.activeDelta,
-    inv_pow] at hbound ⊢
-  exact hbound
+  have hA := hb w.2 hw.2 w.1
+    (show w.1 ∈ Ioo (exp (logLeft W)) (exp (logRight W)) from by
+      simpa [logLeft, logRight, exp_log (NominalConeAssembly.activeLeft_pos W),
+        exp_log (terminal_pos W)] using hw.1)
+  simp [weight, edgeDistance, BaseResidual.activeZeta, BaseResidual.activeDelta,
+    inv_pow] at hA ⊢
+  exact hA
 
-theorem leading_coefficient_jets (hcone : LeadingStressWeights.FullTrueCone v) (m : ℕ) :
-    ∃ D : ℝ, 0 < D ∧ ∃ N : ℕ, ∀ w ∈ annulus W,
+theorem leading_coefficient_jets (hcone : LeadingStressWeights.FullTrueCone v) m :
+    ∃ D, 0 < D ∧ ∃ N, ∀ w ∈ annulus W,
       ‖iteratedFDeriv ℝ m (BaseResidual.stressPair (coefficients H v) 0) w‖ ≤
         D * weight W w * (edgeDistance W w)⁻¹ ^ N := by
   obtain ⟨D, hD, N, hb⟩ := leading_radial_jets v hcone m
@@ -217,33 +204,33 @@ theorem leading_coefficient_jets (hcone : LeadingStressWeights.FullTrueCone v) (
 noncomputable def scales (upper : ℝ) (B : ℕ) : ℕ → ℕ :=
   EntranceAlignedBase.scales H v (edgeExponent W) (edgeExponent_pos W) upper B
 
-theorem scales_spec (upper : ℝ) (B : ℕ) : B ≤ scales H v upper B 0 ∧
+theorem scales_spec upper B : B ≤ scales H v upper B 0 ∧
     AdmissibleScales F.data.h
       (BaseResidual.weightedBundle W.axis.normalization (coefficients H v) (weight W))
       (innerBox 0 (boxRadius W upper)) (scales H v upper B) := by
-  simpa only [scales, coefficients, weight, logLeft, ← logRight_eq W, ← boxRadius_eq W upper] using
+  simpa [scales, coefficients, weight, logLeft, ← logRight_eq W, ← boxRadius_eq W upper] using
     EntranceAlignedBase.scales_spec H v (edgeExponent W) (edgeExponent_pos W) upper B
 
-theorem scales_admissible (upper : ℝ) (B : ℕ) :
+theorem scales_admissible upper B :
     AdmissibleScales F.data.h (coefficientBundle W.axis.normalization (coefficients H v))
       (innerBox 0 (boxRadius W upper)) (scales H v upper B) := by
-  simpa only [scales, coefficients, ← boxRadius_eq W upper] using
+  simpa [scales, coefficients, ← boxRadius_eq W upper] using
     EntranceAlignedBase.scales_admissible H v (edgeExponent W) (edgeExponent_pos W) upper B
 
-theorem scales_strictMono (upper : ℝ) (B : ℕ) : StrictMono (scales H v upper B) :=
+theorem scales_strictMono upper B : StrictMono (scales H v upper B) :=
   (scales_spec H v upper B).2.strictMono
 
-theorem scales_admissible_on (upper : ℝ) (B : ℕ) {lo hi : ℝ}
+theorem scales_admissible_on upper B {lo hi}
     (hlo : 0 ≤ lo) (hhi : hi ≤ boxRadius W upper) :
     AdmissibleScales F.data.h (coefficientBundle W.axis.normalization (coefficients H v))
       (innerBox lo hi) (scales H v upper B) :=
   ConstructedSlowBase.admissibleScales_mono (scales_admissible H v upper B)
     (fun _ hp => ⟨⟨hlo.trans hp.1.1, hp.1.2.trans hhi⟩, hp.2⟩)
 
-theorem weighted_bound (upper : ℝ) (B : ℕ) :
+theorem weighted_bound upper B :
     ConstructedSlowBase.WeightedStressBound (scales H v upper B) F.data.h (coefficients H v)
       (edgeExponent W) (logLeft W) (logRight W) := by
-  simpa only [scales, coefficients, logLeft, ← logRight_eq W] using
+  simpa [scales, coefficients, logLeft, ← logRight_eq W] using
     EntranceAlignedBase.scales_weighted H v (edgeExponent W) (edgeExponent_pos W) upper B
 
 noncomputable def velocity (upper : ℝ) (B : ℕ) : ProblemStatement.VelocityField :=
@@ -261,44 +248,44 @@ noncomputable def error (upper : ℝ) (B : ℕ) : ProblemStatement.SpaceTime →
 noncomputable def normalizedStress (upper : ℝ) (B : ℕ) : Chart → Inner :=
   BaseResidual.normalizedTensor (scales H v upper B) F.data.h (coefficients H v)
 
-theorem normalizedStress_smoothAt (upper : ℝ) (B : ℕ) {y : Chart} (hy : 0 < y.1) :
+theorem normalizedStress_smoothAt upper B {y} (hy : 0 < y.1) :
     ContDiffAt ℝ ∞ (normalizedStress H v upper B) y :=
   slowSum_smoothAt (scales_strictMono H v upper B)
     (BaseResidual.stressPair_smooth (coefficients_smooth H v)) F.data.h hy
 
-theorem velocity_smooth (upper : ℝ) (B : ℕ) :
+theorem velocity_smooth upper B :
     ContDiffOn ℝ ∞ (velocity H v upper B) BaseResidual.past :=
   baseVelocity_smooth (scales_strictMono H v upper B) F.data.h_pos F.data.h_lt_half
     (coefficients_smooth H v) W.axis.normalization
 
-theorem pressure_smooth (upper : ℝ) (B : ℕ) :
+theorem pressure_smooth upper B :
     ContDiffOn ℝ ∞ (pressure H v upper B) BaseResidual.past :=
   BaseResidual.basePressure_smooth (scales_strictMono H v upper B) F.data.h_pos F.data.h_lt_half
     (coefficients_smooth H v) W.axis.normalization
 
-theorem stressForce_smooth (upper : ℝ) (B : ℕ) :
+theorem stressForce_smooth upper B :
     ContDiffOn ℝ ∞ (stressForce H v upper B) BaseResidual.past :=
   BaseResidual.baseStressForce_smooth_past (scales_strictMono H v upper B) F.data.h_pos F.data.h_lt_half
     (NominalConeAssembly.activeLeft_pos W) (coefficients_smooth H v) (stressZeroCore H v)
 
-theorem error_smooth (upper : ℝ) (B : ℕ) :
+theorem error_smooth upper B :
     ContDiffOn ℝ ∞ (error H v upper B) BaseResidual.past :=
   (ResidualRegularity.contDiffOn_residual BaseResidual.past_isOpen
     (velocity_smooth H v upper B) (pressure_smooth H v upper B)).sub (stressForce_smooth H v upper B)
 
-theorem divergence_zero (upper : ℝ) (B : ℕ) {t : ℝ} (ht : t < 1) (x : ProblemStatement.Space) :
+theorem divergence_zero upper B {t} (ht : t < 1) x :
     ProblemStatement.spatialDivergence (velocity H v upper B) t x = 0 :=
   baseVelocity_divergence_zero (scales_strictMono H v upper B) F.data.h_pos F.data.h_lt_half
     (coefficients_smooth H v) W.axis.normalization ht x
 
-theorem residual_identity (upper : ℝ) (B : ℕ) (z : ProblemStatement.SpaceTime) :
+theorem residual_identity upper B z :
     ProblemStatement.navierStokesResidual (velocity H v upper B) (pressure H v upper B) z.1 z.2 =
       stressForce H v upper B z + error H v upper B z :=
   BaseResidual.baseResidual_identity _ _ _ _ z
 
-theorem error_jetRate (upper : ℝ) (B : ℕ) {l : Filter ProblemStatement.SpaceTime} {radius : ℝ}
+theorem error_jetRate upper B {l} {radius}
     (P : BaseResidual.PhysicalApproach l F.data.h 0 radius) (hr : radius ≤ boxRadius W upper)
-    (m : ℕ) (n : ℝ) (hn : 0 ≤ n) :
+    m n (hn : 0 ≤ n) :
     DiagonalResidual.JetRate l (fun z => (cartesianChart F.data.h z).1) (error H v upper B) m n :=
   ConstructedSlowBase.repaired_jetRate
     (EntranceAlignedBase.smallLocalization W H v.profiles v.finiteModification ld.after_initial)
@@ -309,26 +296,26 @@ theorem error_jetRate (upper : ℝ) (B : ℕ) {l : Filter ProblemStatement.Space
 
 theorem leading_origin : (coefficients H v).axial 0 (0, 0) = W.axis.j := by
   have he := EntranceAlignedBase.modulated_leading_axis H v (eta := 0) (by constructor <;> norm_num)
-  simp only [mul_zero, zero_add] at he
+  simp [mul_zero, zero_add] at he
   exact he
 
-theorem axis_tendsto (upper : ℝ) (B : ℕ) :
-    Tendsto (fun t : ℝ => ‖velocity H v upper B (t, 0)‖) (𝓝[<] 1) atTop := by
+theorem axis_tendsto upper B :
+    Tendsto (fun t => ‖velocity H v upper B (t, 0)‖) (𝓝[<] 1) atTop := by
   apply BaseResidual.baseVelocity_axis_tendsto_atTop (scales_strictMono H v upper B)
     F.data.h_pos F.data.h_lt_half (coefficients_smooth H v) W.axis.normalization
     (fun _ hn => (EntranceAlignedBase.modulated_positive_axis H v hn (by norm_num : |(0 : ℝ)| ≤ 1)).2.1)
   rw [leading_origin]
   exact W.axis.small.j_pos
 
-theorem weighted_jets (upper : ℝ) (B m : ℕ) :
-    ∃ D : ℝ, 0 < D ∧ ∃ N : ℕ, ∀ q : ℝ, 0 < q → q ≤ 1 → ∀ w ∈ annulus W,
+theorem weighted_jets upper B m :
+    ∃ D, 0 < D ∧ ∃ N, ∀ q, 0 < q → q ≤ 1 → ∀ w ∈ annulus W,
       ‖blownJet m (fun y => normalizedStress H v upper B y -
         BaseResidual.stressPair (coefficients H v) 0 y.2) (q, w)‖ ≤
         D * q ^ F.data.h * weight W w * (edgeDistance W w)⁻¹ ^ N := by
   obtain ⟨D, hD, N, hb⟩ := weighted_bound H v upper B m
-  exact ⟨D, hD, N, fun q hq hq1 w hw => hb q hq hq1 w (by simpa only [← annulus_eq W] using hw)⟩
+  exact ⟨D, hD, N, fun q hq hq1 w hw => hb q hq hq1 w (by simpa [← annulus_eq W] using hw)⟩
 
-theorem physical_stress_eq_normalized (upper : ℝ) (B : ℕ) {p : Chart} (hp : p.1 < 1) :
+theorem physical_stress_eq_normalized upper B {p} (hp : p.1 < 1) :
     (baseStressTheta (scales H v upper B) F.data.h W.axis.normalization (coefficients H v) p,
       baseStressAxial (scales H v upper B) F.data.h W.axis.normalization (coefficients H v) p) =
       (physicalChart F.data.h p).1 ^ (-CoordinateAlgebra.A F.data.h - 1 / 2) •
@@ -336,39 +323,37 @@ theorem physical_stress_eq_normalized (upper : ℝ) (B : ℕ) {p : Chart} (hp : 
   BaseResidual.physicalTensor_eq_normalized (scales_strictMono H v upper B) F.data.h_pos F.data.h_lt_half
     W.axis.normalization (coefficients H v) hp
 
-theorem coefficient_stress_zero_left (n : ℕ) {p : Inner} (hp : p.1 ≤ NominalConeAssembly.activeLeft W) :
+theorem coefficient_stress_zero_left n {p} (hp : p.1 ≤ NominalConeAssembly.activeLeft W) :
     (coefficients H v).stressTheta n p = 0 ∧ (coefficients H v).stressAxial n p = 0 :=
   EntranceAlignedBase.aligned_stress_zero_left W H v.profiles v.finiteModification ld.after_initial n hp
 
-theorem coefficient_stress_zero_right (n : ℕ) {p : Inner}
+theorem coefficient_stress_zero_right n {p}
     (hp : NominalConeAssembly.activeRight W ≤ p.1) (heta : p.2 ∈ Icc (-1 : ℝ) 1) :
     (coefficients H v).stressTheta n p = 0 ∧ (coefficients H v).stressAxial n p = 0 :=
   EntranceAlignedBase.modulated_stress_zero_right H v n hp heta
 
-theorem normalizedStress_zero_left (upper : ℝ) (B : ℕ) (q : ℝ) {w : Inner}
+theorem normalizedStress_zero_left upper B q {w}
     (hw : w.1 ≤ NominalConeAssembly.activeLeft W) : normalizedStress H v upper B (q, w) = 0 :=
   BaseResidual.slowSum_zero_of_all (scales H v upper B) F.data.h q
     (fun n => Prod.ext (coefficient_stress_zero_left H v n hw).1 (coefficient_stress_zero_left H v n hw).2)
 
-theorem normalizedStress_zero_outside (upper : ℝ) (B : ℕ) (q : ℝ) {w : Inner}
+theorem normalizedStress_zero_outside upper B q {w}
     (hw : w.1 ∉ Icc (NominalConeAssembly.activeLeft W) (NominalConeAssembly.activeRight W))
     (heta : w.2 ∈ Icc (-1 : ℝ) 1) : normalizedStress H v upper B (q, w) = 0 :=
   EntranceAlignedBase.modulated_normalizedTensor_zero H v (scales H v upper B) q hw heta
 
-theorem physicalStress_zero_right (upper : ℝ) (B : ℕ) {p : Chart} (hp : p.1 < 1)
+theorem physicalStress_zero_right upper B {p} (hp : p.1 < 1)
     (hX : NominalConeAssembly.activeRight W ≤ (physicalChart F.data.h p).2.1) :
     baseStressTheta (scales H v upper B) F.data.h W.axis.normalization (coefficients H v) p = 0 ∧
     baseStressAxial (scales H v upper B) F.data.h W.axis.normalization (coefficients H v) p = 0 := by
-  have heta := (physicalChart_inner_mem F.data.h_pos F.data.h_lt_half hp
+  have hA := (physicalChart_inner_mem F.data.h_pos F.data.h_lt_half hp
     (show (physicalChart F.data.h p).2.1 ∈ Icc (physicalChart F.data.h p).2.1
       (physicalChart F.data.h p).2.1 from ⟨le_rfl, le_rfl⟩)).2
-  constructor
-  · apply BaseResidual.physicalProfile_zero_of_all
-    exact fun n => (coefficient_stress_zero_right H v n hX heta).1
-  · apply BaseResidual.physicalProfile_zero_of_all
-    exact fun n => (coefficient_stress_zero_right H v n hX heta).2
+  constructor <;> apply BaseResidual.physicalProfile_zero_of_all
+  · exact fun n => (coefficient_stress_zero_right H v n hX hA).1
+  · exact fun n => (coefficient_stress_zero_right H v n hX hA).2
 
-theorem stressForce_zero_right (upper : ℝ) (B : ℕ) {z : ProblemStatement.SpaceTime}
+theorem stressForce_zero_right upper B {z}
     (ht : z.1 < 1) (hX : NominalConeAssembly.activeRight W < (cartesianChart F.data.h z).2.1) :
     stressForce H v upper B z = 0 := by
   let p := AxisymmetricFields.profilePoint z.1 z.2
@@ -376,40 +361,32 @@ theorem stressForce_zero_right (upper : ℝ) (B : ℕ) {z : ProblemStatement.Spa
   let axial := baseStressAxial (scales H v upper B) F.data.h W.axis.normalization (coefficients H v)
   let O : Set Inner := Ioi (NominalConeAssembly.activeRight W) ×ˢ univ
   have hp : p ∈ SimilarityProfile.physicalDomain F.data.h O := ⟨ht, hX, mem_univ _⟩
-  have htheta : theta =ᶠ[𝓝 p] fun _ => 0 := by
+  have hB : theta =ᶠ[𝓝 p] fun _ => 0 := by
     filter_upwards [(SimilarityProfile.isOpen_physicalDomain F.data.h_pos F.data.h_lt_half
       (isOpen_Ioi.prod isOpen_univ)).mem_nhds hp] with y hy
     exact (physicalStress_zero_right H v upper B hy.1 hy.2.1.le).1
-  have haxial : axial =ᶠ[𝓝 p] fun _ => 0 := by
+  have hA : axial =ᶠ[𝓝 p] fun _ => 0 := by
     filter_upwards [(SimilarityProfile.isOpen_physicalDomain F.data.h_pos F.data.h_lt_half
       (isOpen_Ioi.prod isOpen_univ)).mem_nhds hp] with y hy
     exact (physicalStress_zero_right H v upper B hy.1 hy.2.1.le).2
-  have ht0 := htheta.self_of_nhds
-  have ha0 := haxial.self_of_nhds
-  have htd : SimilarityProfile.partialS theta p = 0 := by
-    simp [SimilarityProfile.partialS, htheta.fderiv_eq]
-  have had : SimilarityProfile.partialS axial p = 0 := by
-    simp [SimilarityProfile.partialS, haxial.fderiv_eq]
   change BaseResidual.stressForce theta axial z = 0
   simp only [BaseResidual.stressForce, SlowResidualMatching.tangentialStressForce,
     LeadingStress.radialDivergence]
   change AxisymmetricResidual.pack
-    (_ * (Real.sqrt (2 * p.2.1) * SimilarityProfile.partialS theta p + 2 * theta p / _))
-    (_ * (Real.sqrt (2 * p.2.1) * SimilarityProfile.partialS theta p + 2 * theta p / _))
-    (-(Real.sqrt (2 * p.2.1) * SimilarityProfile.partialS axial p + 1 * axial p / _)) = _
-  simp [ht0, ha0, htd, had, AxisymmetricResidual.pack]
+    (_ * (sqrt (2 * p.2.1) * SimilarityProfile.partialS theta p + 2 * theta p / _))
+    (_ * (sqrt (2 * p.2.1) * SimilarityProfile.partialS theta p + 2 * theta p / _))
+    (-(sqrt (2 * p.2.1) * SimilarityProfile.partialS axial p + 1 * axial p / _)) = _
+  simp [(hB.self_of_nhds), (hA.self_of_nhds), (show SimilarityProfile.partialS theta p = 0 by simp [SimilarityProfile.partialS, hB.fderiv_eq]), (show SimilarityProfile.partialS axial p = 0 by simp [SimilarityProfile.partialS, hA.fderiv_eq]), AxisymmetricResidual.pack]
 
-theorem stressForce_exterior_germ (upper : ℝ) (B : ℕ) {z : ProblemStatement.SpaceTime}
+theorem stressForce_exterior_germ upper B {z}
     (ht : z.1 < 1) (hX : NominalConeAssembly.activeRight W < (cartesianChart F.data.h z).2.1) :
     stressForce H v upper B =ᶠ[𝓝 z] fun _ => 0 := by
-  have hO : IsOpen {w : Inner | NominalConeAssembly.activeRight W < w.1} :=
-    isOpen_lt continuous_const continuous_fst
-  filter_upwards [(BaseResidual.chartedDomain_isOpen F.data.h_pos F.data.h_lt_half hO).mem_nhds
-    (show z ∈ BaseResidual.chartedDomain F.data.h {w : Inner | NominalConeAssembly.activeRight W < w.1}
+  filter_upwards [(BaseResidual.chartedDomain_isOpen F.data.h_pos F.data.h_lt_half (isOpen_lt continuous_const continuous_fst : IsOpen {w : Inner | NominalConeAssembly.activeRight W < w.1})).mem_nhds
+    (show z ∈ BaseResidual.chartedDomain F.data.h {w | NominalConeAssembly.activeRight W < w.1}
       from ⟨ht, hX⟩)] with y hy
   exact stressForce_zero_right H v upper B hy.1 hy.2
 
-theorem stressForce_core_germ (upper : ℝ) (B : ℕ) {z : ProblemStatement.SpaceTime}
+theorem stressForce_core_germ upper B {z}
     (ht : z.1 < 1) (hX : (cartesianChart F.data.h z).2.1 < NominalConeAssembly.activeLeft W) :
     stressForce H v upper B =ᶠ[𝓝 z] fun _ => 0 :=
   BaseResidual.baseStressForce_core_germ F.data.h_pos F.data.h_lt_half (scales H v upper B)
@@ -420,7 +397,7 @@ separately assumed support or heat-flow conclusion. -/
 theorem realizesScheme : ModulatedExterior.RealizesScheme (EntranceAlignedBase.modulatedScheme H v)
     v.finiteModification.contains (coefficients H v) := ⟨rfl, rfl, rfl⟩
 
-theorem exterior_fields_eq_heat (upper : ℝ) (B : ℕ) :
+theorem exterior_fields_eq_heat upper B :
     EqOn (velocity H v upper B) (BaseExterior.heatVelocity (BaseExterior.nominalHeatNormalization W) F.data.h)
       (BaseExterior.cartesianExterior F.data.h (BaseExterior.nominalExteriorRadius W)) ∧
     EqOn (pressure H v upper B) (BaseExterior.heatPressureField (BaseExterior.nominalHeatNormalization W) F.data.h)
@@ -430,7 +407,7 @@ theorem exterior_fields_eq_heat (upper : ℝ) (B : ℕ) :
     (coefficients_smooth H v) (ModulatedExterior.actual_squared_swirl_restored v)
     (scales_strictMono H v upper B)
 
-theorem exterior_residual_zero (upper : ℝ) (B : ℕ) {z : ProblemStatement.SpaceTime}
+theorem exterior_residual_zero upper B {z}
     (hz : z ∈ BaseExterior.cartesianExterior F.data.h (BaseExterior.nominalExteriorRadius W)) :
     ProblemStatement.navierStokesResidual (velocity H v upper B) (pressure H v upper B) z.1 z.2 = 0 :=
   ModulatedExterior.realized_base_residual_zero W v.profiles v.finiteModification (realizesScheme H v)

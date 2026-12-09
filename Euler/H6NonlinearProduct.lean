@@ -28,6 +28,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+open Finset
 
 @[expose] public section
 
@@ -48,17 +49,7 @@ section FieldCalculus
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 omit [Fact (0 < period)] in
-theorem fieldDerivative_add (a : LiftTangent) (f g : LiftDomain period → F)
-    (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
-    (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
-    fieldDerivative period a (f + g) = fieldDerivative period a f + fieldDerivative period a g := by
-  funext x
-  have h := (((hf x).differentiable (by simp)) 0).hasFDerivAt.add
-    (((hg x).differentiable (by simp)) 0).hasFDerivAt
-  exact congrArg (fun A : LiftTangent →L[ℝ] F => A a) h.fderiv
-
-omit [Fact (0 < period)] in
-theorem word_add {n : ℕ} (w : Fin n → Fin 4) (f g : LiftDomain period → F)
+theorem word_add {n} (w : Fin n → Fin 4) (f g : LiftDomain period → F)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
     iteratedFieldDerivative period w (f + g) =
@@ -66,12 +57,17 @@ theorem word_add {n : ℕ} (w : Fin n → Fin 4) (f g : LiftDomain period → F)
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [iteratedFieldDerivative_succ, ih (Fin.tail w), fieldDerivative_add period _ _ _
+    rw [iteratedFieldDerivative_succ, ih (Fin.tail w), (fun a (f g : LiftDomain period → F)
+        (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
+        (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) ↦ show fieldDerivative period a (f + g) = fieldDerivative period a f + fieldDerivative period a g by
+        funext x
+        exact congrArg (fun A => A a) ((((hf x).differentiable (by simp)) 0).hasFDerivAt.add
+            (((hg x).differentiable (by simp)) 0).hasFDerivAt).fderiv) _ _ _
       (iteratedFieldDerivative_smooth period _ f hf) (iteratedFieldDerivative_smooth period _ g hg)]
     rfl
 
 omit [Fact (0 < period)] in
-theorem word_init_last {n : ℕ} (w : Fin (n + 1) → Fin 4) (f : LiftDomain period → F) :
+theorem word_init_last {n} w (f : LiftDomain period → F) :
     iteratedFieldDerivative period w f = iteratedFieldDerivative period (Fin.init w)
       (fieldDerivative period (standardDirection (w (Fin.last n))) f) := by
   induction n with
@@ -87,17 +83,16 @@ theorem word_init_last {n : ℕ} (w : Fin (n + 1) → Fin 4) (f : LiftDomain per
 
 theorem derivative_all_memLp (f : LiftDomain period → F)
     (hfL2 : ∀ j, ∀ w : Fin j → Fin 4,
-      MemLp (iteratedFieldDerivative period w f) 2 (liftMeasure period)) (i : Fin 4) :
+      MemLp (iteratedFieldDerivative period w f) 2 (liftMeasure period)) i :
     ∀ j, ∀ w : Fin j → Fin 4,
       MemLp (iteratedFieldDerivative period w (fieldDerivative period (standardDirection i) f))
         2 (liftMeasure period) := by
   intro j w
   let v : Fin 1 → Fin 4 := fun _ => i
-  have h := word_memLp period (show 1+j ≤ 1+j by omega) w v f
-    (fun r _ z => hfL2 r z)
-  exact h
+  exact (word_memLp period (show 1+j ≤ 1+j by omega) w v f
+      (fun r _ z => hfL2 r z))
 
-theorem word_all_memLp {n : ℕ} (w : Fin n → Fin 4) (f : LiftDomain period → F)
+theorem word_all_memLp {n} (w : Fin n → Fin 4) (f : LiftDomain period → F)
     (hfL2 : ∀ j, ∀ v : Fin j → Fin 4,
       MemLp (iteratedFieldDerivative period v f) 2 (liftMeasure period)) :
     ∀ j, ∀ v : Fin j → Fin 4,
@@ -106,7 +101,7 @@ theorem word_all_memLp {n : ℕ} (w : Fin n → Fin 4) (f : LiftDomain period �
   intro j v
   exact word_memLp period (show n+j ≤ n+j by omega) v w f (fun r _ z => hfL2 r z)
 
-theorem sobolev_add_le (q : ℕ) (f g : LiftDomain period → F)
+theorem sobolev_add_le q (f g : LiftDomain period → F)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x))
     (hfL2 : ∀ j ≤ q, ∀ w : Fin j → Fin 4,
@@ -115,36 +110,35 @@ theorem sobolev_add_le (q : ℕ) (f g : LiftDomain period → F)
       MemLp (iteratedFieldDerivative period w g) 2 (liftMeasure period)) :
     liftSobolevNorm period q (f + g) ≤ liftSobolevNorm period q f + liftSobolevNorm period q g := by
   unfold liftSobolevNorm
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
+  rw [← sum_add_distrib]
+  apply sum_le_sum
   intro j hj
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
+  rw [← sum_add_distrib]
+  apply sum_le_sum
   intro w _
   rw [word_add period w f g hf hg]
-  have hfj := hfL2 j (by have := Finset.mem_range.1 hj; omega) w
-  have hgj := hgL2 j (by have := Finset.mem_range.1 hj; omega) w
-  have he := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hfj.eLpNorm_ne_top, hgj.eLpNorm_ne_top⟩)
-    (eLpNorm_add_le hfj.1 hgj.1 (by norm_num : (1 : ℝ≥0∞) ≤ 2))
-  simpa only [ENNReal.toReal_add hfj.eLpNorm_ne_top hgj.eLpNorm_ne_top] using he
+  have hfj := hfL2 j (by have := mem_range.1 hj; omega) w
+  have hgj := hgL2 j (by have := mem_range.1 hj; omega) w
+  simpa [ENNReal.toReal_add hfj.eLpNorm_ne_top hgj.eLpNorm_ne_top] using (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hfj.eLpNorm_ne_top, hgj.eLpNorm_ne_top⟩)
+      (eLpNorm_add_le hfj.1 hgj.1 (by norm_num : (1 : ℝ≥0∞) ≤ 2)))
 
 /-- Sum of actual Hq norms of all external derivative words of exactly order n. -/
 def wordSobolevNorm (q n : ℕ) (f : LiftDomain period → F) : ℝ :=
   ∑ w : Fin n → Fin 4, liftSobolevNorm period q (iteratedFieldDerivative period w f)
 
-theorem wordSobolevNorm_nonneg (q n : ℕ) (f : LiftDomain period → F) :
+theorem wordSobolevNorm_nonneg q n (f : LiftDomain period → F) :
     0 ≤ wordSobolevNorm period q n f :=
-  Finset.sum_nonneg (fun _ _ => liftSobolevNorm_nonneg period q _)
+  sum_nonneg (fun _ _ => liftSobolevNorm_nonneg period q _)
 
-@[simp] theorem wordSobolevNorm_zero (q : ℕ) (f : LiftDomain period → F) :
+@[simp] theorem wordSobolevNorm_zero q (f : LiftDomain period → F) :
     wordSobolevNorm period q 0 f = liftSobolevNorm period q f := by simp [wordSobolevNorm]
 
-theorem wordSobolevNorm_succ (q n : ℕ) (f : LiftDomain period → F) :
+theorem wordSobolevNorm_succ q n (f : LiftDomain period → F) :
     wordSobolevNorm period q (n + 1) f =
-      ∑ i : Fin 4, wordSobolevNorm period q n (fieldDerivative period (standardDirection i) f) := by
+      ∑ i, wordSobolevNorm period q n (fieldDerivative period (standardDirection i) f) := by
   unfold wordSobolevNorm
   rw [← Fintype.sum_prod_type']
-  exact Fintype.sum_equiv (EulerSpatialSobolevInverse.SpatialJet.wordSnocEquiv n)
+  exact Fintype.sum_equiv (SpatialJet.wordSnocEquiv n)
     (fun w => liftSobolevNorm period q (iteratedFieldDerivative period w f))
     (fun v => liftSobolevNorm period q (iteratedFieldDerivative period v.2
       (fieldDerivative period (standardDirection v.1) f)))
@@ -154,15 +148,15 @@ theorem wordSobolevNorm_succ (q n : ℕ) (f : LiftDomain period → F) :
           (fieldDerivative period (standardDirection (w (Fin.last n))) f))
       rw [word_init_last period w f])
 
-theorem wordSobolevNorm_add_le (q n : ℕ) (f g : LiftDomain period → F)
+theorem wordSobolevNorm_add_le q n (f g : LiftDomain period → F)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x))
     (hfL2 : ∀ j, ∀ w : Fin j → Fin 4, MemLp (iteratedFieldDerivative period w f) 2 (liftMeasure period))
     (hgL2 : ∀ j, ∀ w : Fin j → Fin 4, MemLp (iteratedFieldDerivative period w g) 2 (liftMeasure period)) :
     wordSobolevNorm period q n (f + g) ≤ wordSobolevNorm period q n f + wordSobolevNorm period q n g := by
   unfold wordSobolevNorm
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
+  rw [← sum_add_distrib]
+  apply sum_le_sum
   intro w _
   rw [word_add period w f g hf hg]
   exact sobolev_add_le period q _ _ (iteratedFieldDerivative_smooth period w f hf)
@@ -173,21 +167,19 @@ theorem wordSobolevNorm_add_le (q n : ℕ) (f g : LiftDomain period → F)
 end FieldCalculus
 
 omit [Fact (0 < period)] in
-theorem fieldDerivative_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (a : LiftTangent) (f : LiftDomain period → ℝ) (g : LiftDomain period → F)
+theorem fieldDerivative_smul {F} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    a (f : LiftDomain period → ℝ) (g : LiftDomain period → F)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x)) :
     fieldDerivative period a (fun x => f x • g x) =
       (fun x => fieldDerivative period a f x • g x) + (fun x => f x • fieldDerivative period a g x) := by
   funext x
-  have h := (((hf x).differentiable (by simp)) 0).hasFDerivAt.smul
-    (((hg x).differentiable (by simp)) 0).hasFDerivAt
-  have he := congrArg (fun A : LiftTangent →L[ℝ] F => A a) h.fderiv
   change fderiv ℝ (localFieldLift period f x • localFieldLift period g x) 0 a = _
-  simpa [fieldDerivative, localFieldLift, add_comm] using he
+  simpa [fieldDerivative, localFieldLift, add_comm] using (congrArg (fun A => A a) ((((hf x).differentiable (by simp)) 0).hasFDerivAt.smul
+      (((hg x).differentiable (by simp)) 0).hasFDerivAt).fderiv)
 
 /-- All actual derivative words of a smooth H-infinity scalar-vector product lie in L². -/
-theorem product_all_memLp (q : ℕ) (f : LiftDomain period → ℝ) (g : LiftDomain period → Domain q)
+theorem product_all_memLp q (f : LiftDomain period → ℝ) (g : LiftDomain period → Domain q)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x))
     (hfL2 : ∀ j, ∀ w : Fin j → Fin 4, MemLp (iteratedFieldDerivative period w f) 2 (liftMeasure period))
@@ -200,18 +192,13 @@ theorem product_all_memLp (q : ℕ) (f : LiftDomain period → ℝ) (g : LiftDom
     intro w
     apply MemLp.of_eval_piLp
     intro i
-    have h := real_product_word_memLp period (show 0 ≤ 6 by omega) w f (coordinate q i ∘ g)
-      hf (postcomp_smooth period _ g hg) (fun r _ v => hfL2 r v)
-      (fun r _ v => postcomp_word_memLp period (show r ≤ r by omega) _ g hg (fun a _ z => hgL2 a z) v)
-    exact h
+    exact (real_product_word_memLp period (show 0 ≤ 6 by omega) w f (coordinate q i ∘ g)
+        hf (postcomp_smooth period _ g hg) (fun r _ v => hfL2 r v)
+        (fun r _ v => postcomp_word_memLp period (show r ≤ r by omega) _ g hg (fun a _ z => hgL2 a z) v))
   | succ j ih =>
     intro w
     rw [word_init_last period w, fieldDerivative_smul period _ f g hf hg]
-    rw [word_add period (Fin.init w)
-      (fun x => fieldDerivative period (standardDirection (w (Fin.last j))) f x • g x)
-      (fun x => f x • fieldDerivative period (standardDirection (w (Fin.last j))) g x)
-      (fun x => (fieldDerivative_smooth period _ f hf x).smul (hg x))
-      (fun x => (hf x).smul (fieldDerivative_smooth period _ g hg x))]
+    simp only [word_add period (Fin.init w) (fun x => fieldDerivative period (standardDirection (w (Fin.last j))) f x • g x) (fun x => f x • fieldDerivative period (standardDirection (w (Fin.last j))) g x) (fun x => (fieldDerivative_smooth period _ f hf x).smul (hg x)) (fun x => (hf x).smul (fieldDerivative_smooth period _ g hg x))]
     exact (ih _ _ (fieldDerivative_smooth period _ f hf) hg
       (derivative_all_memLp period f hfL2 _) hgL2 (Fin.init w)).add
       (ih _ _ hf (fieldDerivative_smooth period _ g hg) hfL2
@@ -220,11 +207,11 @@ theorem product_all_memLp (q : ℕ) (f : LiftDomain period → ℝ) (g : LiftDom
 /-- The H⁶ algebra constant is fixed, independently of the external derivative order. -/
 def productConstant (q : ℕ) : ℝ := (q : ℝ) * (5461 * 128 * lowDerivativeConstant period)
 
-theorem productConstant_nonneg (q : ℕ) : 0 ≤ productConstant period q :=
+theorem productConstant_nonneg q : 0 ≤ productConstant period q :=
   mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (by norm_num) (lowDerivativeConstant_nonneg period))
 
 /-- Exact external-order binomial convolution for actual scalar-vector products in fixed H⁶. -/
-theorem product_wordSobolevNorm_bound (q n : ℕ)
+theorem product_wordSobolevNorm_bound q n
     (f : LiftDomain period → ℝ) (g : LiftDomain period → Domain q)
     (hf : ∀ x, ContDiff ℝ ∞ (localFieldLift period f x))
     (hg : ∀ x, ContDiff ℝ ∞ (localFieldLift period g x))
@@ -232,7 +219,7 @@ theorem product_wordSobolevNorm_bound (q n : ℕ)
     (hgL2 : ∀ j, ∀ w : Fin j → Fin 4, MemLp (iteratedFieldDerivative period w g) 2 (liftMeasure period)) :
     wordSobolevNorm period 6 n (fun x => f x • g x) ≤
       productConstant period q * leibnizConvolution
-        (fun l => wordSobolevNorm period 6 l f) (fun l => wordSobolevNorm period 6 l g) n := by
+        (wordSobolevNorm period 6 · f) (wordSobolevNorm period 6 · g) n := by
   induction n generalizing f g with
   | zero =>
     simpa [leibnizConvolution, productConstant, mul_assoc] using
@@ -240,30 +227,30 @@ theorem product_wordSobolevNorm_bound (q n : ℕ)
   | succ n ih =>
     rw [wordSobolevNorm_succ]
     calc
-      _ ≤ ∑ i : Fin 4, productConstant period q *
+      _ ≤ ∑ i, productConstant period q *
           (leibnizConvolution
-            (fun l => wordSobolevNorm period 6 l (fieldDerivative period (standardDirection i) f))
-            (fun l => wordSobolevNorm period 6 l g) n +
+            (wordSobolevNorm period 6 · (fieldDerivative period (standardDirection i) f))
+            (wordSobolevNorm period 6 · g) n +
            leibnizConvolution
-            (fun l => wordSobolevNorm period 6 l f)
-            (fun l => wordSobolevNorm period 6 l (fieldDerivative period (standardDirection i) g)) n) := by
-        apply Finset.sum_le_sum
+            (wordSobolevNorm period 6 · f)
+            (wordSobolevNorm period 6 · (fieldDerivative period (standardDirection i) g)) n) := by
+        apply sum_le_sum
         intro i _
         rw [fieldDerivative_smul period _ f g hf hg]
         have hdf := fieldDerivative_smooth period (standardDirection i) f hf
         have hdg := fieldDerivative_smooth period (standardDirection i) g hg
-        have hdfL2 := derivative_all_memLp period f hfL2 i
-        have hdgL2 := derivative_all_memLp period g hgL2 i
+        have hA := derivative_all_memLp period f hfL2 i
+        have hB := derivative_all_memLp period g hgL2 i
         exact (wordSobolevNorm_add_le period 6 n
           (fun x => fieldDerivative period (standardDirection i) f x • g x)
           (fun x => f x • fieldDerivative period (standardDirection i) g x)
           (fun x => (hdf x).smul (hg x))
           (fun x => (hf x).smul (hdg x))
-          (product_all_memLp period q _ g hdf hg hdfL2 hgL2)
-          (product_all_memLp period q f _ hf hdg hfL2 hdgL2)).trans
-          ((add_le_add (ih _ _ hdf hg hdfL2 hgL2) (ih _ _ hf hdg hfL2 hdgL2)).trans_eq (mul_add ..).symm)
+          (product_all_memLp period q _ g hdf hg hA hgL2)
+          (product_all_memLp period q f _ hf hdg hfL2 hB)).trans
+          ((add_le_add (ih _ _ hdf hg hA hgL2) (ih _ _ hf hdg hfL2 hB)).trans_eq (mul_add ..).symm)
       _ = _ := by
-        rw [← Finset.mul_sum, Finset.sum_add_distrib,
+        rw [← mul_sum, sum_add_distrib,
           sum_leibnizConvolution_left, sum_leibnizConvolution_right]
         simp_rw [← wordSobolevNorm_succ]
         rw [leibnizConvolution_succ, add_comm]

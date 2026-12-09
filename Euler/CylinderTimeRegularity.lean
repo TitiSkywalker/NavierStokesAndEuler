@@ -38,30 +38,30 @@ variable (period : ℝ) [Fact (0 < period)]
 
 /-- The genuine representative obtained by bounded H3 point evaluation. -/
 def pointField (p : C(K,LiftL2 period))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a p))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate period a p))
     (t : K) (x : LiftDomain period) : Space :=
   EulerSobolevPointEvaluation.pointEvaluation period x (sobolevPath period 3 p hp t)
 
 /-- The bounded point evaluation is exactly the smooth representative of each actual L² slice. -/
 theorem pointField_eq_representative (p : C(K,LiftL2 period))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a p)) (t : K) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate period a p)) t :
     pointField period p hp t = representative period (p t) (path_evaluation_smooth period p hp t) := by
   funext x
   apply EulerSobolevPointEvaluation.pointEvaluation_eq
   · exact smoothField_continuous period _ (representative_smooth period _ _)
-  · simpa only [sobolevPath_value] using representative_ae period (p t) (path_evaluation_smooth period p hp t)
+  · simpa [sobolevPath_value] using representative_ae period (p t) (path_evaluation_smooth period p hp t)
 
 /-- Every time slice is genuinely smooth in all three spatial and the angular variable. -/
 theorem pointField_smooth (p : C(K,LiftL2 period))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a p))
-    (t : K) (x : LiftDomain period) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate period a p))
+    t x :
     ContDiff ℝ ∞ (localFieldLift period (pointField period p hp t) x) := by
   rw [pointField_eq_representative]
   exact representative_smooth period _ _ x
 
 /-- The reconstructed field represents the original, rather than a separate chosen solution. -/
 theorem pointField_ae (p : C(K,LiftL2 period))
-    (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a p)) (t : K) :
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslate period a p)) t :
     (p t : LiftDomain period → Space) =ᵐ[liftMeasure period] pointField period p hp t := by
   rw [pointField_eq_representative]
   exact representative_ae period _ _
@@ -69,20 +69,19 @@ theorem pointField_ae (p : C(K,LiftL2 period))
 section Derivative
 
 variable (T : ℝ) (hT : 0 ≤ T) (p f : C(Icc (0 : ℝ) T,LiftL2 period))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a p))
-  (hf : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a f))
-  (hd : ∀ t : Icc (0 : ℝ) T, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate period a p))
+  (hf : ContDiff ℝ ∞ (fun a => pathTranslate period a f))
+  (hd : ∀ t, HasDerivWithinAt (extendPath T hT p) (f t) (Icc (0 : ℝ) T) t)
 
 include hd in
 /-- The time equation is actual in each complete Sobolev space, by injectivity of its L² inclusion. -/
-theorem sobolevPath_hasDerivWithinAt (q : ℕ) (t : Icc (0 : ℝ) T) :
+theorem sobolevPath_hasDerivWithinAt q t :
     HasDerivWithinAt (extendPath T hT (sobolevPath period q p hp))
       (sobolevPath period q f hf t) (Icc (0 : ℝ) T) t := by
   apply hasDerivWithinAt_of_injective_map (valueOperator period q) (value_injective period)
     T hT (sobolevPath period q p hp) (sobolevPath period q f hf)
   intro r hr
-  have hdr := (hd ⟨r,hr.1.le,hr.2.le⟩).hasDerivAt (Icc_mem_nhds hr.1 hr.2)
-  convert hdr using 1
+  convert ((hd ⟨r,hr.1.le,hr.2.le⟩).hasDerivAt (Icc_mem_nhds hr.1 hr.2)) using 1
   · funext s
     exact sobolevPath_value period q p hp (projIcc 0 T hT s)
   · change value period (sobolevPath period q f hf (projIcc 0 T hT r)) = f ⟨r,hr.1.le,hr.2.le⟩
@@ -90,12 +89,10 @@ theorem sobolevPath_hasDerivWithinAt (q : ℕ) (t : Icc (0 : ℝ) T) :
 
 include hd in
 /-- The pointwise PDE time derivative holds within the closed interval at every cylinder point. -/
-theorem pointField_hasDerivWithinAt (t : Icc (0 : ℝ) T) (x : LiftDomain period) :
+theorem pointField_hasDerivWithinAt t x :
     HasDerivWithinAt (fun s => pointField period p hp (projIcc 0 T hT s) x)
-      (pointField period f hf t x) (Icc (0 : ℝ) T) t := by
-  have h := (EulerSobolevPointEvaluation.pointEvaluation period x).hasFDerivAt.comp_hasDerivWithinAt
-    (t : ℝ) (sobolevPath_hasDerivWithinAt period T hT p f hp hf hd 3 t)
-  exact h
+      (pointField period f hf t x) (Icc (0 : ℝ) T) t := ((EulerSobolevPointEvaluation.pointEvaluation period x).hasFDerivAt.comp_hasDerivWithinAt
+      (t : ℝ) (sobolevPath_hasDerivWithinAt period T hT p f hp hf hd 3 t))
 
 end Derivative
 

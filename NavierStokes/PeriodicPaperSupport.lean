@@ -42,81 +42,74 @@ open ProblemStatement PeriodicLocalization Set Filter
 open scoped Topology ContDiff
 
 /-- The interior of the centered fundamental unit cube. -/
-def fundamentalInterior : Set Space := {x | ∀ i : Fin 3, |x i| < 1 / 2}
+def fundamentalInterior : Set Space := {x | ∀ i, |x i| < 1 / 2}
 
 /-- The closed centered fundamental unit cube. -/
-def fundamentalCube : Set Space := {x | ∀ i : Fin 3, |x i| ≤ 1 / 2}
+def fundamentalCube : Set Space := {x | ∀ i, |x i| ≤ 1 / 2}
 
 /-- An arbitrary zero extension after the singular time. -/
 def beforeOne {V : Type*} [Zero V] (g : SpaceTime → V) (z : SpaceTime) : V :=
   if z.1 < 1 then g z else 0
 
-theorem beforeOne_eq {V : Type*} [Zero V] (g : SpaceTime → V)
-    {z : SpaceTime} (hz : z.1 < 1) : beforeOne g z = g z := by
-  simp only [beforeOne, ite_eq_left hz]
+theorem beforeOne_eq {V} [Zero V] (g : SpaceTime → V)
+    {z} (hz : z.1 < 1) : beforeOne g z = g z := by
+  simp [beforeOne, ite_eq_left hz]
 
-theorem beforeOne_eventuallyEq {V : Type*} [Zero V] (g : SpaceTime → V)
-    {z : SpaceTime} (hz : z.1 < 1) : beforeOne g =ᶠ[𝓝 z] g := by
+theorem beforeOne_eventuallyEq {V} [Zero V] (g : SpaceTime → V)
+    {z} (hz : z.1 < 1) : beforeOne g =ᶠ[𝓝 z] g := by
   filter_upwards [continuous_fst.continuousAt.eventually_lt_const hz] with w hw
   exact beforeOne_eq g hw
 
-theorem beforeOne_smooth {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem beforeOne_smooth {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {g : SpaceTime → V} (hg : ContDiffOn ℝ ∞ g preSingularDomain) :
     ContDiffOn ℝ ∞ (beforeOne g) preSingularDomain := by
   apply hg.congr
   intro z hz
   exact beforeOne_eq g hz.1.2
 
-theorem beforeOne_supported {V : Type*} [NormedAddCommGroup V]
-    {g : SpaceTime → V} {r : ℝ}
-    (hg : ∀ t < (1 : ℝ), ∀ x : Space, g (t, x) ≠ 0 → ∀ i, |x i| ≤ r) :
+theorem beforeOne_supported {V} [NormedAddCommGroup V]
+    {g : SpaceTime → V} {r}
+    (hg : ∀ t < (1 : ℝ), ∀ x, g (t, x) ≠ 0 → ∀ i, |x i| ≤ r) :
     SupportedInCube r (beforeOne g) := by
   intro z hz
   by_cases ht : z.1 < 1
-  · exact hg z.1 ht z.2 (by simpa only [beforeOne, ite_eq_left ht] using hz)
-  · exact False.elim (hz (by simp only [beforeOne, ite_eq_right ht]))
+  · exact hg z.1 ht z.2 (by simpa [beforeOne, ite_eq_left ht] using hz)
+  · exact False.elim (hz (by simp [beforeOne, ite_eq_right ht]))
 
 /-- Lattice periodization preserves unbounded speed when the original
 support is contained strictly within the fundamental cube. -/
-theorem speedUnbounded_periodize {u : VelocityField} {r : ℝ}
+theorem speedUnbounded_periodize {u : VelocityField} {r}
     (hu : SupportedInCube r u) (hr : r < 1 / 2) (h : SpeedUnboundedAtOne u) :
     SpeedUnboundedAtOne (periodize u) := by
   intro M hM δ hδ
-  obtain ⟨t, x, ht, hnear, hlarge⟩ := h M hM δ hδ
-  have hne : u (t, x) ≠ 0 := by
-    intro hz
-    rw [hz, norm_zero] at hlarge
-    linarith
-  have hx : ∀ i : Fin 3, |x i| ≤ 1 / 2 :=
-    fun i => (hu (t, x) hne i).trans hr.le
-  exact ⟨t, x, ht, hnear, by rwa [periodize_eq_on_unitCube hu hr hx]⟩
+  obtain ⟨t, x, ht, hB, hA⟩ := h M hM δ hδ
+  exact ⟨t, x, ht, hB, by rwa [periodize_eq_on_unitCube hu hr (fun i => (hu (t, x) (show u (t, x) ≠ 0 by
+      intro hz
+      rw [hz, norm_zero] at hA
+      linarith) i).trans hr.le : ∀ i, |x i| ≤ 1 / 2)]⟩
 
-theorem speedUnbounded_beforeOne {u : VelocityField} (h : SpeedUnboundedAtOne u) :
+theorem speedUnbounded_beforeOne {u} (h : SpeedUnboundedAtOne u) :
     SpeedUnboundedAtOne (beforeOne u) := by
   intro M hM δ hδ
-  obtain ⟨t, x, ht, hnear, hlarge⟩ := h M hM δ hδ
-  exact ⟨t, x, ht, hnear, by rwa [beforeOne_eq u ht.2]⟩
+  obtain ⟨t, x, ht, hA, hB⟩ := h M hM δ hδ
+  exact ⟨t, x, ht, hA, by rwa [beforeOne_eq u ht.2]⟩
 
 /-- Inside the closed fundamental cube the support of the periodized field
 is contained in the original compact set, including at cube boundary points. -/
-theorem periodize_tsupport_on_fundamentalCube {V : Type*} [NormedAddCommGroup V]
-    {g : SpaceTime → V} {r : ℝ} {K : Set Space}
-    (hg : SupportedInCube r g) (hr : r < 1 / 2) {t : ℝ}
-    (hK : tsupport (fun x : Space => g (t, x)) ⊆ K) :
-    tsupport (fun x : Space => periodize g (t, x)) ∩ fundamentalCube ⊆ K := by
-  rintro x ⟨hx, hcube⟩
-  by_contra hnot
-  have hnotg : x ∉ tsupport (fun y : Space => g (t, y)) := fun h => hnot (hK h)
-  have hzero := notMem_tsupport_iff_eventuallyEq.mp hnotg
-  have hinner : x ∈ innerCube r := by
-    intro i
-    have := hcube i
-    linarith
-  have heq : (fun y : Space => periodize g (t, y)) =ᶠ[𝓝 x]
-      (fun y : Space => g (t, y)) := by
-    filter_upwards [(isOpen_innerCube r).mem_nhds hinner] with y hy
-    exact periodize_eq_on_innerCube hg hy t
-  exact (notMem_tsupport_iff_eventuallyEq.mpr (heq.trans hzero)) hx
+theorem periodize_tsupport_on_fundamentalCube {V} [NormedAddCommGroup V]
+    {g : SpaceTime → V} {r} {K}
+    (hg : SupportedInCube r g) (hr : r < 1 / 2) {t}
+    (hK : tsupport (fun x => g (t, x)) ⊆ K) :
+    tsupport (fun x => periodize g (t, x)) ∩ fundamentalCube ⊆ K := by
+  rintro x ⟨hx, hA⟩
+  by_contra hB
+  exact (notMem_tsupport_iff_eventuallyEq.2 ((show (fun y => periodize g (t, y)) =ᶠ[𝓝 x]
+      (fun y => g (t, y)) by
+      filter_upwards [(isOpen_innerCube r).mem_nhds (show x ∈ innerCube r by
+          intro i
+          have := hA i
+          linarith)] with y hy
+      exact periodize_eq_on_innerCube hg hy t).trans (notMem_tsupport_iff_eventuallyEq.1 (fun h => hB (hK h) : x ∉ tsupport (fun y => g (t, y)))))) hx
 
 /-- Compact spacetime support gives a common future time endpoint. -/
 theorem compactFutureTimeSupport_of_hasCompactSupport {f : VelocityField}

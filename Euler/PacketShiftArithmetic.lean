@@ -48,33 +48,33 @@ def meanShift (p : ℕ) : ℕ := 100*p-140
 def highForceShift (p : ℕ) : ℕ := highShift p-10
 def meanForceShift (p : ℕ) : ℕ := meanShift p-10
 
-theorem slow_high_high_room (i j p : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j) (hp : i+j=p) :
+theorem slow_high_high_room i j p (hi : 1 ≤ i) (hj : 1 ≤ j) (hp : i+j=p) :
     highShift i+highShift j+2+8 ≤ meanForceShift p := by
-  dsimp only [highShift, meanShift, meanForceShift]
+  dsimp [highShift, meanShift, meanForceShift]
   omega
 
-theorem fast_mean_high_room (i j p : ℕ) (hi : 2 ≤ i) (hj : 1 ≤ j) (hp : i+j=p+1) :
+theorem fast_mean_high_room i j p (hi : 2 ≤ i) (hj : 1 ≤ j) (hp : i+j=p+1) :
     meanShift i+highShift j+2+8 ≤ highForceShift p := by
-  dsimp only [highShift, meanShift, highForceShift]
+  dsimp [highShift, meanShift, highForceShift]
   omega
 
-theorem fast_corrector_high_room (i j p : ℕ) (hi : 2 ≤ i) (hj : 1 ≤ j) (hp : i+j=p+1) :
+theorem fast_corrector_high_room i j p (hi : 2 ≤ i) (hj : 1 ≤ j) (hp : i+j=p+1) :
     highShift (i-1)+highShift j+2+8 ≤ meanForceShift p := by
-  dsimp only [highShift, meanShift, meanForceShift]
+  dsimp [highShift, meanShift, meanForceShift]
   omega
 
-theorem previous_linear_room (p : ℕ) (hp : 2 ≤ p) :
+theorem previous_linear_room p (hp : 2 ≤ p) :
     highShift (p-1)+2+8 ≤ meanForceShift p := by
-  dsimp only [highShift, meanShift, meanForceShift]
+  dsimp [highShift, meanShift, meanForceShift]
   omega
 
-theorem mean_force_le_high_force (p : ℕ) : meanForceShift p ≤ highForceShift p := by
-  dsimp only [highShift, meanShift, meanForceShift, highForceShift]
+theorem mean_force_le_high_force p : meanForceShift p ≤ highForceShift p := by
+  dsimp [highShift, meanShift, meanForceShift, highForceShift]
   omega
 
-theorem force_shift_dominates_grade (p : ℕ) (hp : 2 ≤ p) :
+theorem force_shift_dominates_grade p (hp : 2 ≤ p) :
     25*p ≤ meanForceShift p ∧ 25*p ≤ highForceShift p := by
-  dsimp only [highShift, meanShift, meanForceShift, highForceShift]
+  dsimp [highShift, meanShift, meanForceShift, highForceShift]
   omega
 
 end EulerPacketShiftArithmetic

@@ -30,23 +30,21 @@ variable {K V W : Type*} [TopologicalSpace K] [CompactSpace K]
 def map (L : V →L[ℝ] W) (A : SmoothCoefficientPath K V) : SmoothCoefficientPath K W where
   field := mapCoefficientPath L A.field
   smooth t := L.contDiff.comp (A.smooth t)
-  jet n := mapCoefficientPath (ContinuousLinearMap.compContinuousMultilinearMapL ℝ
+  jet n := mapCoefficientPath (compContinuousMultilinearMapL ℝ
     (fun _ : Fin n => Space) V W L) (A.jet n)
   jet_eq n t x := by
     change L.compContinuousMultilinearMap (A.jet n t x) =
-      iteratedFDeriv ℝ n (fun y : Space => L (A.field t y)) x
+      iteratedFDeriv ℝ n (fun y => L (A.field t y)) x
     rw [A.jet_eq]
     exact (L.iteratedFDeriv_comp_left ((A.smooth t).contDiffAt (x := x)) (i := n) (by simp)).symm
 
-@[simp] theorem map_apply (L : V →L[ℝ] W) (A : SmoothCoefficientPath K V) (t : K) (x : Space) :
+@[simp] theorem map_apply (L : V →L[ℝ] W) (A : SmoothCoefficientPath K V) t x :
     (map L A).field t x = L (A.field t x) := rfl
 
 /-- Contraction of coefficient values preserves every actual spatial derivative bound. -/
 theorem map_derivative_bound (L : V →L[ℝ] W) (hL : ‖L‖ ≤ 1) (A : SmoothCoefficientPath K V)
-    (n : ℕ) (C : ℝ)
-    (hb : ∀ t x, ‖iteratedFDeriv ℝ n (A.field t : Space → V) x‖ ≤ C) (t : K) (x : Space) :
-    ‖iteratedFDeriv ℝ n ((map L A).field t : Space → W) x‖ ≤ C := by
-  have h := L.norm_iteratedFDeriv_comp_left ((A.smooth t).contDiffAt (x := x)) (n := n) (by simp)
-  exact h.trans ((mul_le_mul_of_nonneg_right hL (norm_nonneg _)).trans (by simpa only [one_mul] using hb t x))
+    n C
+    (hb : ∀ t x, ‖iteratedFDeriv ℝ n (A.field t : Space → V) x‖ ≤ C) t x :
+    ‖iteratedFDeriv ℝ n ((map L A).field t : Space → W) x‖ ≤ C := (L.norm_iteratedFDeriv_comp_left ((A.smooth t).contDiffAt (x := x)) (n := n) (by simp)).trans ((mul_le_mul_of_nonneg_right hL (norm_nonneg _)).trans (by simpa [one_mul] using hb t x))
 
 end EulerMeanCoefficients.SmoothCoefficientPath

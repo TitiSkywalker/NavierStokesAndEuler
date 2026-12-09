@@ -31,18 +31,18 @@ open EulerPacketMovingFrame EulerPacketSourceScaleChoice
 theorem sigma_mul_le_two {σ x : ℝ} (h : σ^2*x^2 ≤ 2) : σ*x ≤ 2 := by
   linarith only [h,sq_nonneg (σ*x-2)]
 
-theorem tilt_small_of_cost {ι : Type*} (G : PhysicalGeometryData ι)
-    {cost : ℕ → ℝ} {η : ℝ} (n : ℕ) (hs : SmallSeries cost η)
+theorem tilt_small_of_cost {ι} (G : PhysicalGeometryData ι)
+    {cost} {η} n (hs : SmallSeries cost η)
     (hη : η ≤ 1/2) (h : G.tiltError ≤ cost n) : G.tiltError ≤ 1/2 :=
   h.trans ((hs.term_le n).trans hη)
 
 /-- Apply this to the matching certificate proved by either actual
 target-renewal constructor. It supplies exactly the finite-prefix step. -/
-theorem literal_step {ι : Type*} {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+theorem literal_step {ι} {V} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     {D : EulerTransversePacketProvider.Data V} {G : PhysicalGeometryData ι}
     {Q : EulerPacketSourceGeometry.ParentFrame D G.targetTime}
     (H : EulerParentPacketFrames.RenewalAtTarget G Q)
-    (J : ℕ) (X : ℝ) (n : ℕ) {cost : ℕ → ℝ} {η : ℝ}
+    J X n {cost} {η}
     (hs : SmallSeries cost η) (hη : η ≤ 1/2)
     (hcost : G.couplingError ≤ cost n ∧ G.tiltError ≤ cost n)
     (hy : G.y=(scaleSequence J X (n+1))⁻¹) :
@@ -68,8 +68,8 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (hball : (1/2 : ℝ) ≤ A.radius)
 
 theorem renewal_errors_on_scales
-    (J D0 : ℕ) (hJ : 2 ≤ J) (C c CF X a : ℝ) (hC : 1 ≤ C) (hCF : 1 ≤ CF)
-    (hX : 1 ≤ X) (ha : a ≤ 2) (n : ℕ)
+    J D0 (hJ : 2 ≤ J) C c CF X a (hC : 1 ≤ C) (hCF : 1 ≤ CF)
+    (hX : 1 ≤ X) (ha : a ≤ 2) n
     (haMatch : P.a=a) (hShear : P.shear=previousShear J X n)
     (hTheta : P.horizon ≤ sourceTheta J C (scaleSequence J X) n)
     (hG : P.G ≤ CF*(1+olderShear J X n))
@@ -81,7 +81,7 @@ theorem renewal_errors_on_scales
       (A.lowGeometry hball).tiltError ≤ renewalCost J D0 C c CF X n := by
   apply actual_errors_le_cost (A.lowGeometry hball) J D0 hJ C c CF X a hC hCF hX ha n
   · change P.epsilon=epsilon J X a n
-    simp only [ParentFrame.epsilon,epsilon,haMatch,hShear]
+    simp [ParentFrame.epsilon,epsilon,haMatch,hShear]
   · exact hTheta
   · exact hG
   · exact add_le_add hError hNeighbor
@@ -101,8 +101,8 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (hball : (1/2 : ℝ) ≤ A.radius)
 
 theorem renewal_errors_on_scales
-    (J D0 : ℕ) (hJ : 2 ≤ J) (C c CF X a : ℝ) (hC : 1 ≤ C) (hCF : 1 ≤ CF)
-    (hX : 1 ≤ X) (ha : a ≤ 2) (n : ℕ)
+    J D0 (hJ : 2 ≤ J) C c CF X a (hC : 1 ≤ C) (hCF : 1 ≤ CF)
+    (hX : 1 ≤ X) (ha : a ≤ 2) n
     (haMatch : P.a=a) (hShear : P.shear=previousShear J X n)
     (hTheta : P.horizon ≤ sourceTheta J C (scaleSequence J X) n)
     (hG : P.G ≤ CF*(1+olderShear J X n))
@@ -114,7 +114,7 @@ theorem renewal_errors_on_scales
       (A.lowGeometry hball).tiltError ≤ renewalCost J D0 C c CF X n := by
   apply actual_errors_le_cost (A.lowGeometry hball) J D0 hJ C c CF X a hC hCF hX ha n
   · change P.epsilon=epsilon J X a n
-    simp only [ParentFrame.epsilon,epsilon,haMatch,hShear]
+    simp [ParentFrame.epsilon,epsilon,haMatch,hShear]
   · exact hTheta
   · exact hG
   · exact add_le_add hError hNeighbor

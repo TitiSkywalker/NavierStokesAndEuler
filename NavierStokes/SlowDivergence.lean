@@ -40,22 +40,15 @@ def radialFlux (h lam : ℝ) (U : Field) (p : Point) : ℝ :=
     (2 * p.2 * U p - 2 * p.2 * (CoordinateAlgebra.D h + lam) * average U p -
       CoordinateAlgebra.d p.2 * SimilarityProfile.partialEta (average U) p)
 
-theorem radialFlux_div_radial (h lam : ℝ) (U : Field) {p : Point} (hX : p.1 ≠ 0) :
+theorem radialFlux_div_radial h lam U {p} (hX : p.1 ≠ 0) :
     radialFlux h lam U p / p.1 = (CoordinateAlgebra.L h p.2)⁻¹ *
       (2 * p.2 * U p - 2 * p.2 * (CoordinateAlgebra.D h + lam) * average U p -
-        CoordinateAlgebra.d p.2 * SimilarityProfile.partialEta (average U) p) := by
-  dsimp [radialFlux]
-  rw [div_eq_mul_inv, div_eq_mul_inv]
-  calc
-    _ = (p.1 * p.1⁻¹) * ((CoordinateAlgebra.L h p.2)⁻¹ *
-      (2 * p.2 * U p - 2 * p.2 * (CoordinateAlgebra.D h + lam) * average U p -
-        CoordinateAlgebra.d p.2 * SimilarityProfile.partialEta (average U) p)) := by ring
-    _ = _ := by rw [mul_inv_cancel₀ hX, one_mul]
+        CoordinateAlgebra.d p.2 * SimilarityProfile.partialEta (average U) p) := by grind [radialFlux, div_eq_mul_inv, mul_inv_cancel₀ hX, one_mul, mul_inv_cancel₀]
 
 /-- Rewriting the formula through actual radial histories removes every
 division by X and permits differentiation at the axis. -/
 theorem radialFlux_eq_histories (Ω : RadialDomain) {U : Field}
-    (hU : ContDiffOn ℝ ∞ U Ω.carrier) (h lam : ℝ) {p : Point} (hp : p ∈ Ω.carrier) :
+    (hU : ContDiffOn ℝ ∞ U Ω.carrier) h lam {p} (hp : p ∈ Ω.carrier) :
     radialFlux h lam U p =
       (2 * p.2 * (p.1 * U p) -
         2 * p.2 * (CoordinateAlgebra.D h + lam) * primitive U p -
@@ -63,20 +56,16 @@ theorem radialFlux_eq_histories (Ω : RadialDomain) {U : Field}
             CoordinateAlgebra.L h p.2 := by
   have hη : SimilarityProfile.partialEta (average U) p = average (parameterPartial U) p :=
     parameterPartial_average Ω hU hp
-  simp only [radialFlux, hη, primitive_eq_mul_average]
+  simp [radialFlux, hη, primitive_eq_mul_average]
   ring
 
 theorem radialFlux_smoothAt (Ω : RadialDomain) {U : Field}
-    (hU : ContDiffOn ℝ ∞ U Ω.carrier) (h lam : ℝ) {p : Point} (hp : p ∈ Ω.carrier)
-    (hL : CoordinateAlgebra.L h p.2 ≠ 0) : ContDiffAt ℝ ∞ (radialFlux h lam U) p := by
-  have hu := hU.contDiffAt (Ω.isOpen.mem_nhds hp)
-  have ha := (average_smooth Ω hU).contDiffAt (Ω.isOpen.mem_nhds hp)
-  have hη := (parameterPartial_smooth Ω (average_smooth Ω hU)).contDiffAt (Ω.isOpen.mem_nhds hp)
-  exact (contDiffAt_fst.div
+    (hU : ContDiffOn ℝ ∞ U Ω.carrier) h lam {p} (hp : p ∈ Ω.carrier)
+    (hL : CoordinateAlgebra.L h p.2 ≠ 0) : ContDiffAt ℝ ∞ (radialFlux h lam U) p := (contDiffAt_fst.div
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))) hL).mul
-      ((((contDiffAt_const.mul contDiffAt_snd).mul hu).sub
-        (((contDiffAt_const.mul contDiffAt_snd).mul contDiffAt_const).mul ha)).sub
-          ((contDiffAt_const.sub (contDiffAt_snd.pow 2)).mul hη))
+      ((((contDiffAt_const.mul contDiffAt_snd).mul (hU.contDiffAt (Ω.isOpen.mem_nhds hp))).sub
+        (((contDiffAt_const.mul contDiffAt_snd).mul contDiffAt_const).mul ((average_smooth Ω hU).contDiffAt (Ω.isOpen.mem_nhds hp)))).sub
+          ((contDiffAt_const.sub (contDiffAt_snd.pow 2)).mul ((parameterPartial_smooth Ω (average_smooth Ω hU)).contDiffAt (Ω.isOpen.mem_nhds hp))))
 
 end NavierStokes.SlowDivergence
 

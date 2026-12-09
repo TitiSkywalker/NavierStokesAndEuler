@@ -74,9 +74,6 @@ def rowOperator (i : Fin 3) : Space →L[ℝ] EndSpace :=
 @[simp] theorem rowOperator_apply (i : Fin 3) (a v : Space) :
     rowOperator i a v = (inner ℝ a v) • basis i := rfl
 
-theorem rowOperator_norm (i : Fin 3) (a : Space) : ‖rowOperator i a‖ ≤ ‖a‖ :=
-  rowLinear_norm i a
-
 def cofactorValue (A B : EndSpace) : EndSpace :=
   rowOperator 0 (crossOperator (A (basis 1)) (B (basis 2)))+
   rowOperator 1 (crossOperator (A (basis 2)) (B (basis 0)))+
@@ -105,7 +102,7 @@ def cofactorLinear : EndSpace →ₗ[ℝ] EndSpace →ₗ[ℝ] EndSpace where
 theorem cofactorValue_norm (A B : EndSpace) : ‖cofactorValue A B‖ ≤ 3*‖A‖*‖B‖ := by
   have h (i j k : Fin 3) :
       ‖rowOperator i (crossOperator (A (basis j)) (B (basis k)))‖ ≤ ‖A‖*‖B‖ := by
-    apply (rowOperator_norm i _).trans
+    apply (rowLinear_norm i _).trans
     change ‖cross (A (basis j)) (B (basis k))‖ ≤ ‖A‖*‖B‖
     exact (cross_norm_le _ _).trans (mul_le_mul
       (by simpa only [basis_norm,mul_one] using A.le_opNorm (basis j))

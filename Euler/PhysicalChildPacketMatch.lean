@@ -28,9 +28,9 @@ open Set InnerProductSpace EulerSmoothLimit EulerLiftedGradientSpace EulerGraphI
   EulerAllOrderCorrectionData EulerAllOrderDriftCorrection EulerGraphPressurePotential
   EulerMetricTransport EulerPacketPhysicalTransform
 
-variable (A : EulerParentPacketFrames.Parent)
-  {P : ℝ} [Fact (0 < P)] {C : EulerAllOrderCorrectionData.Data P A.T}
-  (B : EulerAllOrderDriftCorrection.Budget P A.T_pos C)
+variable (A : Parent)
+  {P : ℝ} [Fact (0 < P)] {C : Data P A.T}
+  (B : Budget P A.T_pos C)
 
 def correctedPacketVelocity (k : ℝ) (Y u : Icc (0 : ℝ) A.T → Space → Space)
     (t : Icc (0 : ℝ) A.T) (x : Space) : Space :=
@@ -40,18 +40,16 @@ def correctedPacketVelocity (k : ℝ) (Y u : Icc (0 : ℝ) A.T → Space → Spa
 def packetInverse (Y : Icc (0 : ℝ) A.T → Space → Space) (q : ℝ × Space) : Space :=
   A.ell⁻¹ • Y (projIcc 0 A.T A.T_pos.le q.1) (A.ell • q.2)
 
-theorem correctedPacketVelocity_eq_physical (k : ℝ)
-    (Y u : Icc (0 : ℝ) A.T → Space → Space) (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem correctedPacketVelocity_eq_physical k
+    Y u t x :
     A.correctedPacketVelocity B k Y u t x =
       u t x + A.ell • physicalVelocity C.κ k C.direction
         (fun q => A.frame.realField A.T A.T_pos.le q.1 q.2)
         ((B.correctedFieldTower P).rawField A.T_pos.le) (A.packetInverse Y) (t,A.ell⁻¹ • x) := by
-  have hx : A.ell • (A.ell⁻¹ • x)=x := by
-    rw [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul]
-  simp only [correctedPacketVelocity,EulerPacketPhysicalTransform.physicalVelocity,
-    EulerPacketPhysicalTransform.inverseCoordinates,EulerPacketPhysicalTransform.graphVelocity,
-    EulerPacketPhysicalTransform.spaceTimeGraph_apply,packetInverse,FieldTower.rawField,SmoothTimeField.realField_apply,
-    projIcc_of_mem A.T_pos.le t.property,hx,cylinderGraph,coveringMap]
+  simp [correctedPacketVelocity,physicalVelocity,
+    inverseCoordinates,EulerPacketPhysicalTransform.graphVelocity,
+    spaceTimeGraph_apply,packetInverse,FieldTower.rawField,SmoothTimeField.realField_apply,
+    projIcc_of_mem A.T_pos.le t.property,(show A.ell • (A.ell⁻¹ • x)=x by rw [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul]),cylinderGraph,coveringMap]
 
 variable {raw : EulerPacketProfileRecursion.VectorField}
   (V : EulerPacketCylinderField.Field P A.T raw)
@@ -60,25 +58,24 @@ variable {raw : EulerPacketProfileRecursion.VectorField}
   (hG : G.A=B.liftedPacketCoefficient P V)
 
 include hV hG in
-theorem graphPushforwardVelocity_corrected (k : ℝ)
-    (Y u : Icc (0 : ℝ) A.T → Space → Space) (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem graphPushforwardVelocity_corrected k
+    Y u t x :
     A.graphPushforwardVelocity G k C.direction Y u t x = A.correctedPacketVelocity B k Y u t x := by
-  have h := A.graphPushforwardVelocity_packet G k C.direction Y u C.κ
-    (fun s q => (B.correctedFieldTower P).pointField s (coveringMap P q))
-    (by
-      intro s q
-      rw [hG]
-      exact B.liftedPacketCoefficient_eq_corrected P V hV s q) t x
-  simpa only [correctedPacketVelocity,graphLinear_apply,cylinderGraph,coveringMap] using h
+  simpa only [correctedPacketVelocity,graphLinear_apply,cylinderGraph,coveringMap] using (A.graphPushforwardVelocity_packet G k C.direction Y u C.κ
+      (fun s q => (B.correctedFieldTower P).pointField s (coveringMap P q))
+      (by
+        intro s q
+        rw [hG]
+        exact B.liftedPacketCoefficient_eq_corrected P V hV s q) t x)
 
 include hV hG in
-theorem child_velocity_corrected (k : ℝ)
-    (hgraph : ∀ t q, graphConstraint k C.direction (G.A.field t q)=0)
-    (nextEll : ℝ) (hnext : 0 < nextEll) (hnext1 : nextEll ≤ 1)
-    (Y u : Icc (0 : ℝ) A.T → Space → Space)
+theorem child_velocity_corrected k
+    hgraph
+    nextEll hnext hnext1
+    Y u
     (hYX : ∀ t x, Y t (A.position t x)=x)
     (hvelocity : ∀ t x, A.velocity.field t x=u t (A.position t x))
-    (t : Icc (0 : ℝ) A.T) (x : Space) :
+    (t : Icc (0 : ℝ) A.T) x :
     (A.child G k C.direction hgraph nextEll hnext hnext1).velocity.field t x =
       A.correctedPacketVelocity B k Y u t
         ((A.child G k C.direction hgraph nextEll hnext hnext1).position t x) :=

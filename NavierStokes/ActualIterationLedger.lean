@@ -57,52 +57,47 @@ private noncomputable def kappa : ℝ := 1 / 100000
 
 @[simp] theorem sigma_zero : sigma 0 = 1 / 5 := ExponentLedger.stage_parameter_zero
 
-theorem sigma_formula (J : ℕ) : sigma J = 1 / 5 + (J : ℝ) / 10 := rfl
+theorem sigma_formula J : sigma J = 1 / 5 + (J : ℝ) / 10 := rfl
 
-theorem sigma_succ (J : ℕ) : sigma (J + 1) = sigma J + 1 / 10 :=
+theorem sigma_succ J : sigma (J + 1) = sigma J + 1 / 10 :=
   ExponentLedger.stage_parameter_succ J
 
-theorem sigma_admissible (J : ℕ) : 1 / 5 ≤ sigma J :=
+theorem sigma_admissible J : 1 / 5 ≤ sigma J :=
   ExponentLedger.stage_parameter_admissible J
 
-@[simp] theorem inputSigma_succ (j : ℕ) : inputSigma (j + 1) = sigma j := by
+@[simp] theorem inputSigma_succ j : inputSigma (j + 1) = sigma j := by
   simp [inputSigma]
 
-theorem inputSigma_formula {j : ℕ} (hj : 1 ≤ j) :
+theorem inputSigma_formula {j} (hj : 1 ≤ j) :
     inputSigma j = 1 / 10 + (j : ℝ) / 10 := by
-  simp only [inputSigma, sigma_formula, Nat.cast_sub hj, Nat.cast_one]
+  simp [inputSigma, sigma_formula, Nat.cast_sub hj, Nat.cast_one]
   ring
 
-@[simp] theorem gain_zero (h : ℝ) : gain h 0 = 0 := by simp [gain]
+@[simp] theorem gain_zero h : gain h 0 = 0 := by simp [gain]
 
-theorem gain_nonneg {h : ℝ} (hh : 0 ≤ h) (j : ℕ) : 0 ≤ gain h j := by
+theorem gain_nonneg {h} (hh : 0 ≤ h) j : 0 ≤ gain h j := by
   unfold gain
   positivity
 
-theorem gain_pos {h : ℝ} (hh : 0 < h) {j : ℕ} (hj : 1 ≤ j) : 0 < gain h j := by
+theorem gain_pos {h} (hh : 0 < h) {j} (hj : 1 ≤ j) : 0 < gain h j := by
   have hn : (0 : ℝ) < j := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hj)
   unfold gain
   positivity
 
-theorem gain_monotone {h : ℝ} (hh : 0 ≤ h) : Monotone (gain h) := by
+theorem gain_monotone {h} (hh : 0 ≤ h) : Monotone (gain h) := by
   intro j k hjk
-  have hk : (j : ℝ) ≤ k := by exact_mod_cast hjk
-  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hk hh) (by norm_num)
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (show (j : ℝ) ≤ k by exact_mod_cast hjk) hh) (by norm_num)
 
-theorem gain_add_tendsto_atTop {h : ℝ} (hh : 0 < h) (a : ℝ) :
-    Tendsto (fun j => gain h j + a) atTop atTop := by
-  apply Filter.tendsto_atTop.mpr
-  intro b
-  obtain ⟨N, hN⟩ := exists_nat_gt (10 * (b - a) / h)
-  filter_upwards [eventually_ge_atTop N] with j hj
-  have hn : (N : ℝ) ≤ j := by exact_mod_cast hj
-  have hp := (div_lt_iff₀ hh).mp hN
-  have hm := mul_le_mul_of_nonneg_left hn hh.le
-  unfold gain
-  linarith
-
-theorem gain_tendsto_atTop {h : ℝ} (hh : 0 < h) : Tendsto (gain h) atTop atTop := by
-  simpa only [add_zero] using gain_add_tendsto_atTop hh 0
+theorem gain_tendsto_atTop {h} (hh : 0 < h) : Tendsto (gain h) atTop atTop := by
+  simpa [add_zero] using (fun {h : ℝ} hh a ↦ show Tendsto (gain h · + a) atTop atTop by
+      apply tendsto_atTop.2
+      intro b
+      obtain ⟨N, hN⟩ := exists_nat_gt (10 * (b - a) / h)
+      filter_upwards [eventually_ge_atTop N] with j hj
+      have hp := (div_lt_iff₀ hh).1 hN
+      have hm := mul_le_mul_of_nonneg_left (show (N : ℝ) ≤ j by exact_mod_cast hj) hh.le
+      unfold gain
+      linarith) hh 0
 
 /-! ## The native increment exponents and their physical comparison -/
 
@@ -116,52 +111,37 @@ noncomputable def wavePressureNative (κ : ℝ) (j : ℕ) : ℝ := waveNative κ
 noncomputable def meanNative (κ : ℝ) (j : ℕ) : ℝ :=
   ExponentLedger.meanUpdateExponent (inputSigma j) κ
 
-theorem waveNative_formula (κ : ℝ) {j : ℕ} (hj : 1 ≤ j) :
+theorem waveNative_formula κ {j} (hj : 1 ≤ j) :
     waveNative κ j = (j : ℝ) / 10 + (3 / 5 - κ) := by
   rw [waveNative, ExponentLedger.waveExponent, inputSigma_formula hj]
   ring
 
-theorem wavePressureNative_formula (κ : ℝ) {j : ℕ} (hj : 1 ≤ j) :
-    wavePressureNative κ j = (j : ℝ) / 10 + (11 / 10 - κ) := by
-  rw [wavePressureNative, waveNative_formula κ hj]
-  ring
-
-theorem meanNative_formula (κ : ℝ) {j : ℕ} (hj : 1 ≤ j) :
-    meanNative κ j = (j : ℝ) / 10 + (11 / 10 - 2 * κ) := by
-  rw [meanNative, ExponentLedger.meanUpdateExponent, ExponentLedger.meanExponent, inputSigma_formula hj]
-  ring
-
-theorem wave_physical_gap (h κ : ℝ) {j : ℕ} (hj : 1 ≤ j) :
-    h * waveNative κ j = gain h j + h * (3 / 5 - κ) := by
-  rw [waveNative_formula κ hj]
-  unfold gain
-  ring
-
-theorem pressure_physical_gap (h κ : ℝ) {j : ℕ} (hj : 1 ≤ j) :
-    h * wavePressureNative κ j = gain h j + h * (11 / 10 - κ) := by
-  rw [wavePressureNative_formula κ hj]
-  unfold gain
-  ring
-
-theorem mean_physical_gap (h κ : ℝ) {j : ℕ} (hj : 1 ≤ j) :
-    h * meanNative κ j = gain h j + h * (11 / 10 - 2 * κ) := by
-  rw [meanNative_formula κ hj]
-  unfold gain
-  ring
-
-theorem gain_le_wave {h κ : ℝ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000) {j : ℕ} (hj : 1 ≤ j) :
+theorem gain_le_wave {h κ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000) {j} (hj : 1 ≤ j) :
     gain h j ≤ h * waveNative κ j := by
-  rw [wave_physical_gap h κ hj]
+  rw [(fun (h κ : ℝ) {j : ℕ} (hj : 1 ≤ j) ↦ show h * waveNative κ j = gain h j + h * (3 / 5 - κ) by
+      rw [waveNative_formula κ hj]
+      unfold gain
+      ring) h κ hj]
   exact le_add_of_nonneg_right (mul_nonneg hh (by linarith))
 
-theorem gain_le_wavePressure {h κ : ℝ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000) {j : ℕ} (hj : 1 ≤ j) :
+theorem gain_le_wavePressure {h κ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000) {j} (hj : 1 ≤ j) :
     gain h j ≤ h * wavePressureNative κ j := by
-  rw [pressure_physical_gap h κ hj]
+  rw [(fun (h κ : ℝ) {j : ℕ} (hj : 1 ≤ j) ↦ show h * wavePressureNative κ j = gain h j + h * (11 / 10 - κ) by
+      rw [(fun κ {j : ℕ} (hj : 1 ≤ j) ↦ show wavePressureNative κ j = (j : ℝ) / 10 + (11 / 10 - κ) by
+          rw [wavePressureNative, waveNative_formula κ hj]
+          ring) κ hj]
+      unfold gain
+      ring) h κ hj]
   exact le_add_of_nonneg_right (mul_nonneg hh (by linarith))
 
-theorem gain_le_mean {h κ : ℝ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000) {j : ℕ} (hj : 1 ≤ j) :
+theorem gain_le_mean {h κ} (hh : 0 ≤ h) (hκ : κ ≤ 1 / 100000) {j} (hj : 1 ≤ j) :
     gain h j ≤ h * meanNative κ j := by
-  rw [mean_physical_gap h κ hj]
+  rw [(fun (h κ : ℝ) {j : ℕ} (hj : 1 ≤ j) ↦ show h * meanNative κ j = gain h j + h * (11 / 10 - 2 * κ) by
+      rw [(fun κ {j : ℕ} (hj : 1 ≤ j) ↦ show meanNative κ j = (j : ℝ) / 10 + (11 / 10 - 2 * κ) by
+          rw [meanNative, ExponentLedger.meanUpdateExponent, ExponentLedger.meanExponent, inputSigma_formula hj]
+          ring) κ hj]
+      unfold gain
+      ring) h κ hj]
   exact le_add_of_nonneg_right (mul_nonneg hh (by linarith))
 
 structure Offsets where
@@ -174,19 +154,15 @@ structure Offsets where
 /-! ## Residual indexing after a finite number of cycles -/
 
 noncomputable def residualWave (J : ℕ) : ℝ := ExponentLedger.waveExponent (sigma J)
-theorem residualWave_formula (J : ℕ) : residualWave J = (J : ℝ) / 10 + 7 / 10 := by
-  rw [residualWave, ExponentLedger.waveExponent, sigma_formula]
-  ring
 
-theorem residual_physical_gap (h : ℝ) (J : ℕ) :
-    h * residualWave J = gain h J + 7 * h / 10 := by
-  rw [residualWave_formula]
-  unfold gain
-  ring
-
-theorem gain_le_residualWave {h : ℝ} (hh : 0 ≤ h) (J : ℕ) :
+theorem gain_le_residualWave {h} (hh : 0 ≤ h) J :
     gain h J ≤ h * residualWave J := by
-  rw [residual_physical_gap]
+  rw [(fun h J ↦ show h * residualWave J = gain h J + 7 * h / 10 by
+      rw [(fun J ↦ show residualWave J = (J : ℝ) / 10 + 7 / 10 by
+          rw [residualWave, ExponentLedger.waveExponent, sigma_formula]
+          ring)]
+      unfold gain
+      ring)]
   linarith
 
 /-! ## Binding the ledger to the actual physical-stage interface -/

@@ -15,6 +15,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -38,47 +39,40 @@ open scoped FourierTransform ComplexConjugate RealInnerProductSpace
 
 open ProblemStatement Comparison
 
-/-- The transformed test can be paired with any integrable complex function. -/
-theorem integrable_rieszTest_mul (i j : Fin 3) (ψ : ComplexTest)
-    {f : Space → ℂ} (hf : Integrable f) :
-    Integrable (fun x : Space => rieszTest i j ψ x * f x) := by
-  apply hf.bdd_mul (continuous_rieszTest i j ψ).aestronglyMeasurable
-  exact Filter.Eventually.of_forall (norm_rieszTest_le_integral i j ψ)
-
 /-- The integrable input may also be placed on the left of the pairing. -/
-theorem integrable_mul_rieszTest (i j : Fin 3) (ψ : ComplexTest)
-    {f : Space → ℂ} (hf : Integrable f) :
-    Integrable (fun x : Space => f x * rieszTest i j ψ x) := by
-  simpa only [mul_comm] using integrable_rieszTest_mul i j ψ hf
+theorem integrable_mul_rieszTest i j ψ
+    {f} (hf : Integrable f) :
+    Integrable (fun x => f x * rieszTest i j ψ x) := by
+  simpa [mul_comm] using (fun (i j : Fin 3) ψ
+      {f : Space → ℂ} (hf : Integrable f) ↦ show Integrable (fun x => rieszTest i j ψ x * f x) by
+      apply hf.bdd_mul (continuous_rieszTest i j ψ).aestronglyMeasurable
+      exact Filter.Eventually.of_forall (norm_rieszTest_le_integral i j ψ)) i j ψ hf
 
-/-- Fourier duality with the inverse Fourier kernel. -/
-theorem integral_fourierInv_mul {f g : Space → ℂ}
-    (hf : Integrable f) (hg : Integrable g) :
-    (∫ x : Space, 𝓕⁻ f x * g x) =
-      ∫ ξ : Space, f ξ * 𝓕 g (-ξ) := by
-  have hflip : (-innerₗ Space).flip = -innerₗ Space := by
-    ext x y
-    exact congrArg Neg.neg (real_inner_comm y x).symm
-  have h := VectorFourier.integral_fourierIntegral_smul_eq_flip
-    (e := Real.fourierChar) (L := -innerₗ Space)
-    (μ := (volume : Measure Space)) (ν := (volume : Measure Space))
-    Real.continuous_fourierChar (innerSL ℝ).continuous₂.neg hf hg
-  rw [hflip] at h
-  simp only [smul_eq_mul] at h
-  change (∫ x : Space, 𝓕⁻ f x * g x) = ∫ ξ : Space, f ξ * 𝓕⁻ g ξ at h
-  simpa only [Real.fourierInv_eq_fourier_neg] using h
-
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 /-- Hermitian Fourier pairing for the actual double Riesz transform. -/
-theorem rieszTest_pairing_fourier_conj (i j : Fin 3) (ψ φ : ComplexTest) :
-    (∫ x : Space, rieszTest i j ψ x * conj (φ x)) =
-      ∫ ξ : Space, (rieszSymbol i j ξ : ℂ) * 𝓕 ψ ξ * conj (𝓕 φ ξ) := by
-  have hφ : Integrable (fun x : Space => conj (φ x)) :=
-    (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp φ.integrable
-  rw [rieszTest, integral_fourierInv_mul (integrable_rieszMultiplier i j ψ) hφ]
+theorem rieszTest_pairing_fourier_conj i j (ψ φ : ComplexTest) :
+    (∫ x, rieszTest i j ψ x * conj (φ x)) =
+      ∫ ξ, (rieszSymbol i j ξ : ℂ) * 𝓕 ψ ξ * conj (𝓕 φ ξ) := by
+  rw [rieszTest, (fun {f g : Space → ℂ}
+      (hf : Integrable f) (hg : Integrable g) ↦ show (∫ x, 𝓕⁻ f x * g x) =
+        ∫ ξ, f ξ * 𝓕 g (-ξ) by
+      have h := VectorFourier.integral_fourierIntegral_smul_eq_flip
+        (e := fourierChar) (L := -innerₗ Space)
+        (μ := (volume : Measure Space)) (ν := (volume : Measure Space))
+        continuous_fourierChar (innerSL ℝ).continuous₂.neg hf hg
+      rw [(show (-innerₗ Space).flip = -innerₗ Space by
+          ext x y
+          exact congrArg Neg.neg (real_inner_comm y x).symm)] at h
+      simp [smul_eq_mul] at h
+      change (∫ x, 𝓕⁻ f x * g x) = ∫ ξ, f ξ * 𝓕⁻ g ξ at h
+      simpa [fourierInv_eq_fourier_neg] using h) (integrable_rieszMultiplier i j ψ) ((Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp φ.integrable : Integrable (fun x => conj (φ x)))]
   apply integral_congr_ae
   filter_upwards [] with ξ
   rw [SchwartzParseval.fourier_conj_apply,
-    Real.fourierInv_eq_fourier_neg, neg_neg]
-  simp only [FourierTransform.fourierCLE_apply, SchwartzMap.fourier_coe]
+    fourierInv_eq_fourier_neg, neg_neg]
+  simp [FourierTransform.fourierCLE_apply, SchwartzMap.fourier_coe]
 
 end NavierStokesR3.RieszTestOperators

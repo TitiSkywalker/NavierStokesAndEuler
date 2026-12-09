@@ -51,7 +51,7 @@ theorem labelCost_one : 1 ≤ L.labelCost := by
   dsimp [labelCost]
   linarith
 
-theorem displacement_labelBound (t : Icc (0 : ℝ) I.T) :
+theorem displacement_labelBound t :
     HasLabelBound L.labelCost (L.displacementField t) := by
   obtain ⟨h1,h2,h3,h4,h5⟩ := L.costs_nonneg
   apply SmoothL2Field.hasLabelBound_of_jet_bound (L.displacementField t)
@@ -60,7 +60,7 @@ theorem displacement_labelBound (t : Icc (0 : ℝ) I.T) :
   · dsimp [labelCost]; linarith
   · dsimp [labelCost]; linarith
 
-theorem velocity_labelBound (t : Icc (0 : ℝ) I.T) :
+theorem velocity_labelBound t :
     HasLabelBound L.labelCost (L.velocityField t) := by
   obtain ⟨h1,h2,h3,h4,h5⟩ := L.costs_nonneg
   apply SmoothL2Field.hasLabelBound_of_jet_bound (L.velocityField t)
@@ -68,7 +68,7 @@ theorem velocity_labelBound (t : Icc (0 : ℝ) I.T) :
   · dsimp [labelCost]; linarith
   · dsimp [labelCost]; linarith
 
-theorem acceleration_labelBound (t : Icc (0 : ℝ) I.T) :
+theorem acceleration_labelBound t :
     HasLabelBound L.labelCost (L.accelerationField t) := by
   obtain ⟨h1,h2,h3,h4,h5⟩ := L.costs_nonneg
   apply SmoothL2Field.hasLabelBound_of_jet_bound (L.accelerationField t)

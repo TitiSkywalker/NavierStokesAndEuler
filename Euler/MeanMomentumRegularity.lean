@@ -34,14 +34,14 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (FInv F F' : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2))
 
 /-- The frame adjoint is the actual ordinary solenoidal projection of `F*`. -/
-theorem solenoidalFrame_adjoint (t : Icc (0 : ℝ) T) :
+theorem solenoidalFrame_adjoint t :
     (solenoidalFrame T F t).adjoint =
       solenoidalSpace.orthogonalProjectionOnto.comp (F t).adjoint := by
   change ((F t).comp solenoidalSpace.subtypeL).adjoint = _
   calc
     _ = solenoidalSpace.subtypeL.adjoint.comp (F t).adjoint :=
       adjoint_comp _ _
-    _ = _ := congrArg (fun A : L2 →L[ℝ] solenoidalSpace => A.comp (F t).adjoint)
+    _ = _ := congrArg (fun A => A.comp (F t).adjoint)
       (Submodule.adjoint_subtypeL solenoidalSpace)
 
 end EulerMeanVariationalInverse

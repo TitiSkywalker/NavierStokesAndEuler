@@ -39,26 +39,15 @@ abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℝ
 def matrixAntisym (A : Mat3) : Fin 3 → ℝ :=
   ![A 2 1 - A 1 2, A 0 2 - A 2 0, A 1 0 - A 0 1]
 
-/-- The adjugate transformation law is a polynomial identity, without invertibility assumptions. -/
-theorem matrixAntisym_congruence (F A : Mat3) :
-    matrixAntisym (F.transpose * A * F) = F.adjugate.mulVec (matrixAntisym A) := by
-  ext i
-  fin_cases i <;>
-    norm_num [matrixAntisym, Matrix.mul_apply, Matrix.transpose_apply,
-      Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.adjugate_fin_three,
-      Matrix.cons_val_two] <;>
-    ring
-
 def operatorMatrix (A : Space →L[ℝ] Space) : Mat3 :=
   fun i j => (A (EuclideanSpace.single j 1)) i
 
 theorem operatorMatrix_apply (A : Space →L[ℝ] Space) (x : Space) (i : Fin 3) :
     (A x) i = (operatorMatrix A).mulVec (WithLp.ofLp x) i := by
-  have hx : (∑ j : Fin 3, x j • EuclideanSpace.single j (1 : ℝ)) = x := by
-    ext j
-    simp [Pi.single_apply]
   calc
-    (A x) i = (A (∑ j : Fin 3, x j • EuclideanSpace.single j (1 : ℝ))) i := by rw [hx]
+    (A x) i = (A (∑ j : Fin 3, x j • EuclideanSpace.single j (1 : ℝ))) i := by rw [(show (∑ j : Fin 3, x j • EuclideanSpace.single j (1 : ℝ)) = x by
+        ext j
+        simp [Pi.single_apply])]
     _ = (operatorMatrix A).mulVec (WithLp.ofLp x) i := by
       simp only [map_sum, map_smul, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
         Matrix.mulVec, dotProduct]
@@ -75,56 +64,9 @@ theorem operatorMatrix_id : operatorMatrix (ContinuousLinearMap.id ℝ Space) = 
   ext i j
   simp [operatorMatrix, Matrix.one_apply]
 
-theorem operatorMatrix_adjoint (A : Space →L[ℝ] Space) :
-    operatorMatrix A.adjoint = (operatorMatrix A).transpose := by
-  ext i j
-  have hi := A.adjoint_inner_right (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)
-  simpa only [operatorMatrix, Matrix.transpose_apply, EuclideanSpace.inner_single_left,
-    EuclideanSpace.inner_single_right, conj_trivial, one_mul] using hi
-
 theorem matrixAntisym_operator (A : Space →L[ℝ] Space) :
-    matrixAntisym (operatorMatrix A) = WithLp.ofLp (curlMatrix A) := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem operatorMatrix_inverse (F : Space ≃L[ℝ] Space) :
-    operatorMatrix F.toContinuousLinearMap * operatorMatrix F.symm.toContinuousLinearMap = 1 := by
-  rw [← operatorMatrix_comp]
-  have he : F.toContinuousLinearMap.comp F.symm.toContinuousLinearMap =
-      ContinuousLinearMap.id ℝ Space := by ext x; simp
-  rw [he, operatorMatrix_id]
-
-theorem adjugate_operatorMatrix (F : Space ≃L[ℝ] Space)
-    (hdet : (operatorMatrix F.toContinuousLinearMap).det = 1) :
-    (operatorMatrix F.toContinuousLinearMap).adjugate =
-      operatorMatrix F.symm.toContinuousLinearMap := by
-  calc
-    (operatorMatrix F.toContinuousLinearMap).adjugate =
-        (operatorMatrix F.toContinuousLinearMap).adjugate *
-          (operatorMatrix F.toContinuousLinearMap * operatorMatrix F.symm.toContinuousLinearMap) := by
-      rw [operatorMatrix_inverse, Matrix.mul_one]
-    _ = ((operatorMatrix F.toContinuousLinearMap).adjugate *
-          operatorMatrix F.toContinuousLinearMap) * operatorMatrix F.symm.toContinuousLinearMap :=
-      (Matrix.mul_assoc _ _ _).symm
-    _ = operatorMatrix F.symm.toContinuousLinearMap := by
-      rw [Matrix.adjugate_mul, hdet, one_smul, Matrix.one_mul]
-
-/-- The actual Euclidean curl tensor transforms by the inverse under a unit Jacobian. -/
-theorem curlMatrix_congruence (F : Space ≃L[ℝ] Space)
-    (hdet : (operatorMatrix F.toContinuousLinearMap).det = 1)
-    (A : Space →L[ℝ] Space) :
-    curlMatrix (F.toContinuousLinearMap.adjoint.comp (A.comp F.toContinuousLinearMap)) =
-      F.symm (curlMatrix A) := by
-  have hm := matrixAntisym_congruence (operatorMatrix F.toContinuousLinearMap) (operatorMatrix A)
-  rw [adjugate_operatorMatrix F hdet] at hm
-  ext i
-  change (curlMatrix (F.toContinuousLinearMap.adjoint.comp (A.comp F.toContinuousLinearMap))) i =
-    (F.symm.toContinuousLinearMap (curlMatrix A)) i
-  rw [operatorMatrix_apply F.symm.toContinuousLinearMap (curlMatrix A) i]
-  have he := congrFun hm i
-  rw [Matrix.mul_assoc, ← operatorMatrix_adjoint, ← operatorMatrix_comp, ← operatorMatrix_comp,
-    matrixAntisym_operator, matrixAntisym_operator] at he
-  exact he
+    matrixAntisym (operatorMatrix A) = WithLp.ofLp (curlMatrix A) :=
+  List.ofFn_inj.mp rfl
 
 /-- Algebraic Piola curl identity for a genuine first derivative in label coordinates. -/
 theorem curlMatrix_piola (F : Space ≃L[ℝ] Space)
@@ -132,11 +74,44 @@ theorem curlMatrix_piola (F : Space ≃L[ℝ] Space)
     (B : Space →L[ℝ] Space) :
     curlMatrix (F.toContinuousLinearMap.adjoint.comp B) =
       F.symm (curlMatrix (B.comp F.symm.toContinuousLinearMap)) := by
-  have h := curlMatrix_congruence F hdet (B.comp F.symm.toContinuousLinearMap)
-  have he : (B.comp F.symm.toContinuousLinearMap).comp F.toContinuousLinearMap = B := by
-    ext x
-    simp
-  rw [he] at h
+  have h := (fun (A : Space →L[ℝ] Space) ↦ show curlMatrix (F.toContinuousLinearMap.adjoint.comp (A.comp F.toContinuousLinearMap)) =
+   F.symm (curlMatrix A) by
+      have hm := (fun (F A : Mat3) ↦ show matrixAntisym (F.transpose * A * F) = F.adjugate.mulVec (matrixAntisym A) by
+          ext i
+          fin_cases i <;>
+            norm_num [matrixAntisym, Matrix.mul_apply, Matrix.transpose_apply,
+              Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.adjugate_fin_three,
+              Matrix.cons_val_two] <;>
+            ring) (operatorMatrix F.toContinuousLinearMap) (operatorMatrix A)
+      rw [(show (operatorMatrix F.toContinuousLinearMap).adjugate =
+       operatorMatrix F.symm.toContinuousLinearMap by
+          calc
+            (operatorMatrix F.toContinuousLinearMap).adjugate =
+                (operatorMatrix F.toContinuousLinearMap).adjugate *
+                  (operatorMatrix F.toContinuousLinearMap * operatorMatrix F.symm.toContinuousLinearMap) := by
+              rw [(fun (F : Space ≃L[ℝ] Space) ↦ show operatorMatrix F.toContinuousLinearMap * operatorMatrix F.symm.toContinuousLinearMap = 1 by
+                  rw [← operatorMatrix_comp]
+                  rw [(show F.toContinuousLinearMap.comp F.symm.toContinuousLinearMap =
+                      ContinuousLinearMap.id ℝ Space by ext x; simp), operatorMatrix_id]), Matrix.mul_one]
+            _ = ((operatorMatrix F.toContinuousLinearMap).adjugate *
+                  operatorMatrix F.toContinuousLinearMap) * operatorMatrix F.symm.toContinuousLinearMap :=
+              (Matrix.mul_assoc _ _ _).symm
+            _ = operatorMatrix F.symm.toContinuousLinearMap := by
+              rw [Matrix.adjugate_mul, hdet, one_smul, Matrix.one_mul])] at hm
+      ext i
+      change (curlMatrix (F.toContinuousLinearMap.adjoint.comp (A.comp F.toContinuousLinearMap))) i =
+        (F.symm.toContinuousLinearMap (curlMatrix A)) i
+      rw [operatorMatrix_apply F.symm.toContinuousLinearMap (curlMatrix A) i]
+      have he := congrFun hm i
+      rw [Matrix.mul_assoc, ← (fun (A : Space →L[ℝ] Space) ↦ show operatorMatrix A.adjoint = (operatorMatrix A).transpose by
+          ext i j
+          simpa only [operatorMatrix, Matrix.transpose_apply, EuclideanSpace.inner_single_left,
+            EuclideanSpace.inner_single_right, conj_trivial, one_mul] using (A.adjoint_inner_right (EuclideanSpace.single i 1) (EuclideanSpace.single j 1))), ← operatorMatrix_comp, ← operatorMatrix_comp,
+        matrixAntisym_operator, matrixAntisym_operator] at he
+      exact he) (B.comp F.symm.toContinuousLinearMap)
+  rw [(show (B.comp F.symm.toContinuousLinearMap).comp F.toContinuousLinearMap = B by
+      ext x
+      simp)] at h
   exact h
 
 end EulerPacketPiola

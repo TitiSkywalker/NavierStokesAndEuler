@@ -42,25 +42,23 @@ variable {J : Type*} [TopologicalSpace J] [CompactSpace J]
 theorem coefficient_gradient_bound (F : SmoothCoefficientPath J EndSpace)
     (A : J → SmoothL2Field Space) (L : Space →L[ℝ] Space) (hL : ‖L‖ ≤ 1)
     (heq : ∀ t x, F.field t x = fderiv ℝ (A t).field (L x))
-    (K : ℝ) (hK : 0 ≤ K) (hb : ∀ t, HasLabelBound K (A t))
-    (n : ℕ) (t : J) (x : Space) :
+    K (hK : 0 ≤ K) (hb : ∀ t, HasLabelBound K (A t))
+    n t x :
     ‖iteratedFDeriv ℝ n (F.field t : Space → EndSpace) x‖ ≤
       gradientAmplitude K*majorant (coefficientRadius K) 0 n := by
-  have he : (F.field t : Space → EndSpace) = fun y => fderiv ℝ (A t).field (L y) := funext (heq t)
-  rw [he]
+  rw [(funext (heq t) : (F.field t : Space → EndSpace) = fun y => fderiv ℝ (A t).field (L y))]
   exact source_gradient_bound (A t).toLp (A t).translation_contDiff (A t).field (A t).smooth
     (A t).toLp_ae K hK (hb t) L hL n x
 
 theorem coefficient_deformation_bound (F : SmoothCoefficientPath J EndSpace)
     (A : J → SmoothL2Field Space) (L : Space →L[ℝ] Space) (hL : ‖L‖ ≤ 1)
     (heq : ∀ t x, F.field t x = ContinuousLinearMap.id ℝ Space+fderiv ℝ (A t).field (L x))
-    (K : ℝ) (hK : 0 ≤ K) (hb : ∀ t, HasLabelBound K (A t))
-    (n : ℕ) (t : J) (x : Space) :
+    K (hK : 0 ≤ K) (hb : ∀ t, HasLabelBound K (A t))
+    n t x :
     ‖iteratedFDeriv ℝ n (F.field t : Space → EndSpace) x‖ ≤
       frameAmplitude K*majorant (coefficientRadius K) 0 n := by
-  have he : (F.field t : Space → EndSpace) =
-      fun y => ContinuousLinearMap.id ℝ Space+fderiv ℝ (A t).field (L y) := funext (heq t)
-  rw [he]
+  rw [(funext (heq t) : (F.field t : Space → EndSpace) =
+      fun y => ContinuousLinearMap.id ℝ Space+fderiv ℝ (A t).field (L y))]
   exact source_deformation_bound (A t).toLp (A t).translation_contDiff (A t).field (A t).smooth
     (A t).toLp_ae K hK (hb t) L hL n x
 

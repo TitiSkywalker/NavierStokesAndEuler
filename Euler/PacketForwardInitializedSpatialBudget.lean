@@ -67,7 +67,7 @@ def forwardInitializedMetricBudget (q : ℕ) :
     MetricBudget period D.T D.T_pos.le
       ((forwardInitializedCorrectionData M D hTime δ hδ ξ hs α Cagree N hN k hk).atOrder period (q+1)) :=
   sourceMetricBudgetOfFields D period k⁻¹
-    (by rw [abs_of_pos (inv_pos.mpr (by linarith : 0 < k))]
+    (by rw [abs_of_pos (inv_pos.2 (by linarith : 0 < k))]
         exact inv_le_one_of_one_le₀ (by linarith))
     (forwardInitializedNormalizedField M D hTime δ hδ ξ hs α N k)
     (forwardInitializedNormalizedResidualField M D hTime δ hδ ξ hs α Cagree N hN k hk) q
@@ -151,7 +151,7 @@ def forwardInitializedDriftBudget (q : ℕ) (hq : 6 ≤ q) :
     L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth Cagree N hN k hk hbase
     (((q+1)+1)+1) (q-4) (by omega) (ρ t) (hρ t) (hpacket t) t
 
-theorem forwardInitializedDriftBudget_growth (q : ℕ) (hq : 6 ≤ q) :
+theorem forwardInitializedDriftBudget_growth q hq :
     combinedConstant period
       (forwardInitializedDriftBudget M D hTime δ hδ ξ hs α Cagree N hN k hk
         L NB W LM WM BC hRc hcost hδ1 hα hR WP S hgrowth hbase X hcoef hX hNX Kc ρ hρ hpacket hpressure q hq).full

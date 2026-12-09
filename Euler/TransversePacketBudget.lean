@@ -51,7 +51,7 @@ variable
 structure Budget where
   g : C(Icc (0 : ℝ) (D.T-τ),ℝ)
   positive : ∀ t, 0 < g t
-  initial_one : g ⟨0,le_rfl,(sub_pos.mpr hτT).le⟩ = 1
+  initial_one : g ⟨0,le_rfl,(sub_pos.2 hτT).le⟩ = 1
   neighborhood : Set Space
   neighborhood_measurable : MeasurableSet neighborhood
   neighborhood_open : IsOpen neighborhood
@@ -89,12 +89,12 @@ structure Budget where
   forward_radius :
     2*forwardSobolevCost ι q (D.T-τ) C (traceCost τ)
       (forcingCost ι q Ri C₀*1) (18*Ri*C₀*C₁) (4*Ri)*(sobolevCoefficientRadius ι (4*Ri)+1) ≤ R
-  propagator : ∀ t s : Icc (0 : ℝ) (D.T-τ), s ≤ t → ∀ x : Space, ‖x‖ ≤ (1/2 : ℝ) →
-    ‖((fundamentalPath (D.T-τ) (sub_pos.mpr hτT).le
+  propagator : ∀ t s, s ≤ t → ∀ x, ‖x‖ ≤ (1/2 : ℝ) →
+    ‖((fundamentalPath (D.T-τ) (sub_pos.2 hτT).le
         (sourceGenerator (D.tail τ hτ.le hτT).frame (D.tail τ hτ.le hτT).frameDerivative
           (D.tail τ hτ.le hτT).frameLower (D.tail τ hτ.le hτT).frameLower_pos
           (D.tail τ hτ.le hτT).frame_lower)).forward t x).comp
-      ((fundamentalPath (D.T-τ) (sub_pos.mpr hτT).le
+      ((fundamentalPath (D.T-τ) (sub_pos.2 hτT).le
         (sourceGenerator (D.tail τ hτ.le hτT).frame (D.tail τ hτ.le hτT).frameDerivative
           (D.tail τ hτ.le hτT).frameLower (D.tail τ hτ.le hτT).frameLower_pos
           (D.tail τ hτ.le hτT).frame_lower)).backward s x)‖ ≤ C*g t/g s
@@ -106,7 +106,7 @@ variable {D τ hτ hτT B ι q} (L : Budget D τ hτ hτT B ι q)
 def fullProfile : C(Icc (0 : ℝ) D.T,ℝ) :=
   EulerElapsedTimePathGluing.profile D.T τ hτ.le hτT.le L.g L.initial_one
 
-theorem fullProfile_pos (t : Icc (0 : ℝ) D.T) : 0 < L.fullProfile t :=
+theorem fullProfile_pos t : 0 < L.fullProfile t :=
   EulerElapsedTimePathGluing.profile_pos D.T τ hτ.le hτT.le L.g L.initial_one L.positive t
 
 theorem radius_bounds : 1 ≤ L.R ∧ sobolevCoefficientRadius ι L.Rc ≤ L.R :=

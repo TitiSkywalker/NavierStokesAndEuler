@@ -34,7 +34,7 @@ variable (period : ℝ) [Fact (0 < period)]
 def map (L : E →L[ℝ] F) : CylinderL2 period E →L[ℝ] CylinderL2 period F :=
   L.compLpL 2 (liftMeasure period)
 
-theorem map_ae (L : E →L[ℝ] F) (u : CylinderL2 period E) :
+theorem map_ae (L : E →L[ℝ] F) u :
     map period L u =ᵐ[liftMeasure period] fun x => L (u x) := L.coeFn_compLpL u
 
 theorem map_norm (L : E →L[ℝ] F) : ‖map period L‖ ≤ ‖L‖ := L.norm_compLpL_le
@@ -54,7 +54,7 @@ theorem map_comp (L : F →L[ℝ] G) (M : E →L[ℝ] F) :
   intro u
   exact Lp.ext (map_ae period (ContinuousLinearMap.id ℝ E) u)
 
-theorem map_translation (L : E →L[ℝ] F) (a : LiftTangent) (u : CylinderL2 period E) :
+theorem map_translation (L : E →L[ℝ] F) a u :
     map period L (translate period a u) = translate period a (map period L u) := by
   apply Lp.ext
   filter_upwards [map_ae period L (translate period a u),translate_ae period a u,
@@ -69,7 +69,7 @@ def pathMap (L : E →L[ℝ] F) : C(K,CylinderL2 period E) →L[ℝ] C(K,Cylinde
   (map period L).compLeftContinuous ℝ K
 
 omit [CompactSpace K] in
-@[simp] theorem pathMap_apply (L : E →L[ℝ] F) (u : C(K,CylinderL2 period E)) (t : K) :
+@[simp] theorem pathMap_apply (L : E →L[ℝ] F) u (t : K) :
     pathMap period L u t = map period L (u t) := rfl
 
 theorem pathMap_norm (L : E →L[ℝ] F) : ‖pathMap (K := K) period L‖ ≤ ‖L‖ := by
@@ -82,19 +82,17 @@ theorem pathMap_norm (L : E →L[ℝ] F) : ‖pathMap (K := K) period L‖ ≤ �
       (mul_le_mul_of_nonneg_left (u.norm_coe_le_norm t) (norm_nonneg L)))
 
 omit [CompactSpace K] in
-theorem pathMap_translation (L : E →L[ℝ] F) (a : LiftTangent) (u : C(K,CylinderL2 period E)) :
+theorem pathMap_translation (L : E →L[ℝ] F) a (u : C(K,CylinderL2 period E)) :
     pathMap period L (pathTranslate period a u) = pathTranslate period a (pathMap period L u) := by
   apply ContinuousMap.ext
   intro t
   exact map_translation period L a (u t)
 
 theorem pathMap_orbit_contDiff (L : E →L[ℝ] F) (u : C(K,CylinderL2 period E))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a u)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (pathMap period L u)) := by
-  have he : (fun a : LiftTangent => pathTranslate period a (pathMap period L u)) =
-      (fun a => pathMap period L (pathTranslate period a u)) :=
-    funext (fun a => (pathMap_translation period L a u).symm)
-  rw [he]
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a u)) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a (pathMap period L u)) := by
+  rw [(funext (fun a => (pathMap_translation period L a u).symm) : (fun a => pathTranslate period a (pathMap period L u)) =
+      (fun a => pathMap period L (pathTranslate period a u)))]
   exact (pathMap period L).contDiff.comp hu
 
 end EulerCylinderConstantMap

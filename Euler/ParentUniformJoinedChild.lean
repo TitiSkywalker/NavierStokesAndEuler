@@ -81,7 +81,7 @@ theorem joined_uniform_child :
       (∀ (t : Icc (0 : ℝ) A.T) (x : Space),
         ‖(G.displacementField k m A.ell A.ell_pos t).field x‖ ≤ k^(-(1/4 : ℝ))) ∧
       ∃ LC : LabelData (A.child G k m hgraph nextEll hnext hnext1), LC.K=k^80 := by
-  obtain ⟨hn,Q,G,E,_,_,hG,_,hgraph,_,herror,hmatch,hlabel,hdisplacement⟩ :=
+  obtain ⟨hn,Q,G,E,_,_,hG,_,hgraph,_,hC,hA,hD,hB⟩ :=
     initialized_uniform_child_label_bounds (A.meanData H) (A.transverseData m hm R S hS) rfl
       τ hτ hτT (A.historyOn H m hm R S hS τ hτ hτT)
       δ hδ hδ1 ξ hs α hα J.linear J.normal (JoinedInputs.mean (U := U) J)
@@ -94,10 +94,10 @@ theorem joined_uniform_child :
       L.displacement_bound L.velocity_bound L.acceleration_bound 6
       hk.child_bound hKk hk.embedding_bound hk.derivative_bound hinv
   let LC := L.child G k m hgraph nextEll hnext hnext1 E
-    (fun t => (hmatch t).1) (fun t => (hmatch t).2.1) (fun t => (hmatch t).2.2.1)
-    (fun t => (hmatch t).2.2.2.1) (fun t => (hmatch t).2.2.2.2.1)
-    (fun t => (hmatch t).2.2.2.2.2.1)
-    (k^80) (one_le_pow₀ hk.one_le) hlabel
-  exact ⟨hn,Q,G,hgraph,hG,herror,hdisplacement,LC,rfl⟩
+    (fun t => (hA t).1) (fun t => (hA t).2.1) (fun t => (hA t).2.2.1)
+    (fun t => (hA t).2.2.2.1) (fun t => (hA t).2.2.2.2.1)
+    (fun t => (hA t).2.2.2.2.2.1)
+    (k^80) (one_le_pow₀ hk.one_le) hD
+  exact ⟨hn,Q,G,hgraph,hG,hC,hB,LC,rfl⟩
 
 end EulerParentPacketFrames.LabelData

@@ -30,6 +30,7 @@ public import Init.Tactics
 public import Init.TacticsExtra
 public import NavierStokes.SpatialCurl
 public import NavierStokes.WeightedRadialPrimitive
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -52,7 +53,7 @@ open scoped Topology ContDiff BigOperators
 
 
 theorem nat_le_infty (m : ℕ) : (m : WithTop ℕ∞) ≤ ∞ :=
-  ENat.natCast_le_of_coe_top_le_withTop le_rfl m
+  le_of_inf_eq rfl
 
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -67,69 +68,66 @@ structure FlatGeometry (s : StripData D) (cL cR L : ℝ) (ρ : D → ℝ) : Prop
   delta_eq : ∀ x ∈ s.domain, s.delta x = WeightedRadialPrimitive.delta L (ρ x)
   zeta_eq : ∀ x ∈ s.domain, s.zeta x = WeightedRadialPrimitive.zeta cL cR L (ρ x)
 
-theorem edge_rpow {x : ℝ} (hx : 0 < x) (a c : ℝ) :
+theorem edge_rpow {x} (hx : 0 < x) a c :
     FlatCutoff.edge a x ^ c = FlatCutoff.edge (c * a) x := by
   rw [FlatCutoff.edge_of_pos a hx, FlatCutoff.edge_of_pos (c * a) hx,
     ← Real.exp_mul]
   congr 1
   ring
 
-theorem zeta_rpow {L x : ℝ} (hx : x ∈ Ioo 0 L) (cL cR c : ℝ) :
+theorem zeta_rpow {L x} (hx : x ∈ Ioo 0 L) cL cR c :
     WeightedRadialPrimitive.zeta cL cR L x ^ c = WeightedRadialPrimitive.zeta (c * cL) (c * cR) L x := by
   rw [WeightedRadialPrimitive.zeta, Real.mul_rpow (FlatCutoff.edge_nonneg _ _)
     (FlatCutoff.edge_nonneg _ _), edge_rpow hx.1,
-    edge_rpow (sub_pos.mpr hx.2), WeightedRadialPrimitive.zeta]
+    edge_rpow (sub_pos.2 hx.2), WeightedRadialPrimitive.zeta]
 
 /-- Exponential flatness absorbs any fixed inverse-edge power, uniformly
 at both endpoints and for every positive fractional power of the weight. -/
 theorem flat_edge_uniform {cL cR c : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (hc : 0 < c) (L : ℝ) (m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ x ∈ Ioo (0 : ℝ) L,
+    (hc : 0 < c) L m :
+    ∃ K, 0 ≤ K ∧ ∀ x ∈ Ioo (0 : ℝ) L,
       (max 1 (WeightedRadialPrimitive.delta L x)⁻¹) ^ m * WeightedRadialPrimitive.zeta cL cR L x ^ c ≤ K := by
   obtain ⟨K, hK, hb⟩ := WeightedRadialPrimitive.weight_uniform_bound (mul_pos hc hcL) (mul_pos hc hcR) L m
   refine ⟨K, hK, ?_⟩
   intro x hx
-  have hd : 1 ≤ (WeightedRadialPrimitive.delta L x)⁻¹ :=
-    (one_le_inv₀ (WeightedRadialPrimitive.delta_pos hx)).mpr (WeightedRadialPrimitive.delta_le_one L x)
-  rw [max_eq_right hd, zeta_rpow hx]
-  simpa only [WeightedRadialPrimitive.weight, div_eq_mul_inv, inv_pow, mul_comm] using hb x hx
+  rw [max_eq_right ((one_le_inv₀ (WeightedRadialPrimitive.delta_pos hx)).2 (WeightedRadialPrimitive.delta_le_one L x) : 1 ≤ (WeightedRadialPrimitive.delta L x)⁻¹), zeta_rpow hx]
+  simpa [WeightedRadialPrimitive.weight, div_eq_mul_inv, inv_pow, mul_comm] using hb x hx
 
-theorem FlatGeometry.uniform {s : StripData D} {cL cR L : ℝ} {ρ : D → ℝ}
-    (hg : FlatGeometry s cL cR L ρ) {c : ℝ} (hc : 0 < c) (m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ x ∈ s.domain,
+theorem FlatGeometry.uniform {s} {cL cR L} {ρ : D → ℝ}
+    (hg : FlatGeometry s cL cR L ρ) {c : ℝ} (hc : 0 < c) m :
+    ∃ K, 0 ≤ K ∧ ∀ x ∈ s.domain,
       (max 1 (s.delta x)⁻¹) ^ m * s.zeta x ^ c ≤ K := by
   obtain ⟨K, hK, hb⟩ := flat_edge_uniform hg.left_pos hg.right_pos hc L m
   refine ⟨K, hK, fun x hx => ?_⟩
   rw [hg.delta_eq x hx, hg.zeta_eq x hx]
   exact hb (ρ x) (hg.position x hx)
 
-theorem movingStrip_flatGeometry {coord : ℝ} (U : LocalSignedRequest.SlowRegion coord)
-    {a b cL cR : ℝ} (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) :
+theorem movingStrip_flatGeometry {coord} (U : LocalSignedRequest.SlowRegion coord)
+    {a b cL cR} ha hcL hcR
+    ε S hε hεone
+    hS :
     FlatGeometry (LocalSignedRequest.movingStripData U a b cL cR ha hcL hcR ε S hε hεone hS)
       cL cR (WeightedRadialPrimitive.logLength a b)
       (fun x => WeightedRadialPrimitive.logPosition a (LocalSignedRequest.profileMap coord x).1) := by
   refine ⟨hcL, hcR, ?_, fun _ _ => rfl, fun _ _ => rfl⟩
   intro x hx
   exact WeightedRadialPrimitive.logPosition_mem ha
-    ((LocalSignedRequest.movingStrip_domain U a b cL cR ha hcL hcR ε S hε hεone hS x).mp hx).2
+    ((LocalSignedRequest.movingStrip_domain U a b cL cR ha hcL hcR ε S hε hεone hS x).1 hx).2
 
 /-- Remove the edge growth from an actual uniform coefficient class.  The
 input envelope may depend on the label and band; its domination is uniform. -/
-theorem UniformClass.edge_absorbed {s : StripData D} {cL cR L : ℝ} {ρ : D → ℝ}
+theorem UniformClass.edge_absorbed {s} {cL cR L} {ρ}
     (hg : FlatGeometry s cL cR L ρ) {c α : ℝ} (hc : 0 < c)
-    {w : ι → ℕ → D → ℝ} {f : ι → ℕ → D → E}
+    {w} {f : ι → ℕ → D → E}
     (hf : UniformClass s w α f)
-    (hw : ∀ l n x, x ∈ s.domain → w l n x ≤ s.zeta x ^ c) (m : ℕ) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ p : ℕ, ∀ l n x, x ∈ s.domain → ∀ j ≤ m,
+    (hw : ∀ l n x, x ∈ s.domain → w l n x ≤ s.zeta x ^ c) m :
+    ∃ A, 0 ≤ A ∧ ∃ p, ∀ l n x, x ∈ s.domain → ∀ j ≤ m,
       ‖iteratedFDeriv ℝ j (f l n) x‖ ≤ A * s.epsilon n ^ α * s.slow n ^ p := by
   obtain ⟨C, hC, p, hb⟩ := hf.bounds m
   obtain ⟨K, hK, hKx⟩ := hg.uniform hc p
   refine ⟨C * K, mul_nonneg hC hK, p, ?_⟩
   intro l n x hx j hj
   have he : 0 ≤ s.epsilon n ^ α := (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le
-  have hs : 0 ≤ s.slow n ^ p := pow_nonneg (zero_le_one.trans (s.one_le_slow n)) _
   calc
     _ ≤ majorant s (w l) α C p n x := hb l n x hx j hj
     _ ≤ C * s.epsilon n ^ α * s.growth n x ^ p * s.zeta x ^ c :=
@@ -140,7 +138,7 @@ theorem UniformClass.edge_absorbed {s : StripData D} {cL cR L : ℝ} {ρ : D →
       rw [StripData.growth, mul_pow]
       ring
     _ ≤ (C * s.epsilon n ^ α * s.slow n ^ p) * K :=
-      mul_le_mul_of_nonneg_left (hKx x hx) (mul_nonneg (mul_nonneg hC he) hs)
+      mul_le_mul_of_nonneg_left (hKx x hx) (mul_nonneg (mul_nonneg hC he) (pow_nonneg (zero_le_one.trans (s.one_le_slow n)) _ : 0 ≤ s.slow n ^ p))
     _ = _ := by ring
 
 /-- Primitive input for the physical bridge.  In particular, `uniform`
@@ -149,10 +147,10 @@ coefficient, not a prescribed bound for its derivatives. -/
 structure SourceBounds (s : StripData D) (h α : ℝ)
     (w : ι → ℕ → D → ℝ) (f : ι → ℕ → D → E) : Prop where
   uniform : UniformClass s w α f
-  flat_geometry : ∃ cL cR L : ℝ, ∃ ρ : D → ℝ, FlatGeometry s cL cR L ρ
+  flat_geometry : ∃ cL cR L, ∃ ρ, FlatGeometry s cL cR L ρ
   weight_le : ∃ c : ℝ, 0 < c ∧ ∀ l n x, x ∈ s.domain → w l n x ≤ s.zeta x ^ c
   epsilon_eq : ∀ n, s.epsilon n = ChartScales.epsilon h n
-  slow_le : ∃ K : ℝ, 1 ≤ K ∧ ∃ q : ℕ,
+  slow_le : ∃ K, 1 ≤ K ∧ ∃ q,
     ∀ n, 4 ≤ n → s.slow n ≤ K * ChartScales.S n ^ q
   smooth : ∀ l n, ContDiff ℝ ∞ (f l n)
   support : ∀ l n, tsupport (f l n) ⊆ closure s.domain
@@ -163,9 +161,9 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- A local form of the genuine higher chain-rule estimate.  Only positive
 derivatives of the coordinate map are needed; the map's values may be unbounded. -/
-theorem composition_jet_bound {g : D → E} {φ : X → D} {U : Set X}
+theorem composition_jet_bound {g : D → E} {φ} {U}
     (hg : ContDiff ℝ ∞ g) (hU : IsOpen U) (hφ : ContDiffOn ℝ ∞ φ U)
-    {x : X} (hx : x ∈ U) (m : ℕ) {A B : ℝ} (hA : 0 ≤ A) (hB : 1 ≤ B)
+    {x : X} (hx : x ∈ U) m {A B} (hA : 0 ≤ A) (hB : 1 ≤ B)
     (hgb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i g (φ x)‖ ≤ A)
     (hφb : ∀ i, 1 ≤ i → i ≤ m → ‖iteratedFDeriv ℝ i φ x‖ ≤ B) :
     ∀ j ≤ m, ‖iteratedFDeriv ℝ j (g ∘ φ) x‖ ≤ (m.factorial : ℝ) * A * B ^ m := by
@@ -192,7 +190,7 @@ structure CommonChart {H : ℕ} (F : PhysicalWaveSum.WaveFamily H)
   domain : PhysicalWaveSum.WaveIndex H → Set PhysicalWaveSum.LiftPoint
   open_domain : ∀ I, IsOpen (domain I)
   smooth : ∀ I, ContDiffOn ℝ ∞ (map I) (domain I)
-  positive_jets : ∀ m : ℕ, ∃ B : ℝ, 1 ≤ B ∧ ∃ q : ℕ,
+  positive_jets : ∀ m, ∃ B, 1 ≤ B ∧ ∃ q,
     ∀ I x, x ∈ domain I → ∀ j, 1 ≤ j → j ≤ m →
       ‖iteratedFDeriv ℝ j (map I) x‖ ≤ B * ChartScales.S I.1.val.1 ^ q
   amplitude_eq : ∀ I, F.amplitude I = fun x =>
@@ -227,7 +225,7 @@ structure CarrierBounds {H : ℕ} (F : PhysicalWaveSum.WaveFamily H) (a b h r0 :
     PhysicalWaveSum.physicalParams h z ∈
       PhysicalWaveSum.labelRegion (CoordinateAlgebra.D h) I.1.val →
     PhysicalGraphBounds.scaledRadial I.1.val.1 z ∈ PhysicalGraphBounds.annulus a b →
-    ∀ chart : PolarCharts.Index,
+    ∀ chart,
     PhysicalGraphBounds.scaledRadial I.1.val.1 z ∈ PolarCharts.chartDomain a chart →
     (PhysicalGraphBounds.slotMap (PolarCharts.chart a chart)
       (ChartScales.timeCoefficient h I.1.val.1) (F.carrier I.1).center r0
@@ -238,19 +236,21 @@ It depends on the derivative order and fixed scaling parameters only. -/
 noncomputable def physicalLoss (h σ : ℝ) (m : ℕ) : ℝ :=
   PhysicalGraphBounds.waveLoss h m - σ
 
-@[simp] theorem physicalLoss_potential (h : ℝ) (m : ℕ) :
-    physicalLoss h (-h) m = PhysicalGraphBounds.waveLoss h m + h := by
-  simp [physicalLoss]
+attribute [local simp] physicalLoss
 
-@[simp] theorem physicalLoss_velocity (h : ℝ) (m : ℕ) :
+@[simp] theorem physicalLoss_potential h m :
+    physicalLoss h (-h) m = PhysicalGraphBounds.waveLoss h m + h := by
+  simp
+
+@[simp] theorem physicalLoss_velocity h m :
     physicalLoss h (-CoordinateAlgebra.A h) m =
       PhysicalGraphBounds.waveLoss h m + CoordinateAlgebra.A h := by
-  simp [physicalLoss]
+  simp
 
-@[simp] theorem physicalLoss_pressure (h : ℝ) (m : ℕ) :
+@[simp] theorem physicalLoss_pressure h m :
     physicalLoss h (-(2 * CoordinateAlgebra.A h)) m =
       PhysicalGraphBounds.waveLoss h m + 2 * CoordinateAlgebra.A h := by
-  simp [physicalLoss]
+  simp
 
 /-! ### The actual Cartesian-to-cylindrical coefficient map -/
 
@@ -260,7 +260,7 @@ noncomputable def cartesianRadius (y : PhysicalGraphBounds.Plane) : ℝ :=
   Real.sqrt (y.1 ^ 2 + y.2 ^ 2)
 
 theorem cartesianRadius_smooth :
-    ContDiffOn ℝ ∞ cartesianRadius {y : PhysicalGraphBounds.Plane | y ≠ 0} := by
+    ContDiffOn ℝ ∞ cartesianRadius {y | y ≠ 0} := by
   intro y hy
   exact (((contDiffAt_fst.pow 2).add (contDiffAt_snd.pow 2)).sqrt
     (PhysicalGraphBounds.sum_sq_pos hy).ne').contDiffWithinAt
@@ -268,15 +268,15 @@ theorem cartesianRadius_smooth :
 /-- Slow order `(T,Z)` and the actual common auxiliary coordinate. -/
 noncomputable def slowFast : PhysicalWaveSum.LiftPoint →L[ℝ]
     ((ℝ × ℝ) × PhysicalGraphBounds.Plane) :=
-  (((ContinuousLinearMap.snd ℝ ℝ ℝ).comp PhysicalGraphBounds.liftZT).prod
-    ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp PhysicalGraphBounds.liftZT)).prod
-    (ContinuousLinearMap.snd ℝ PhysicalGraphBounds.ChartPoint PhysicalGraphBounds.Plane)
+  (((snd ℝ ℝ ℝ).comp PhysicalGraphBounds.liftZT).prod
+    ((fst ℝ ℝ ℝ).comp PhysicalGraphBounds.liftZT)).prod
+    (snd ℝ PhysicalGraphBounds.ChartPoint PhysicalGraphBounds.Plane)
 
-@[simp] theorem slowFast_apply (x : PhysicalWaveSum.LiftPoint) :
+@[simp] theorem slowFast_apply x :
     slowFast x = ((x.1.1, x.1.2.2.2), x.2) := rfl
 
 theorem norm_slowFast_le : ‖slowFast‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
+  refine opNorm_le_bound _ zero_le_one ?_
   intro x
   rw [one_mul, slowFast_apply]
   change max (max ‖x.1.1‖ ‖x.1.2.2.2‖) ‖x.2‖ ≤ ‖x‖
@@ -291,56 +291,50 @@ noncomputable def cylindricalMap (x : PhysicalWaveSum.LiftPoint) : CylindricalPo
   (cartesianRadius (PhysicalGraphBounds.liftXY x), slowFast x)
 
 noncomputable def cylindricalDomain (a b : ℝ) : Set PhysicalWaveSum.LiftPoint :=
-  (fun x => ‖PhysicalGraphBounds.liftXY x‖) ⁻¹' Ioo (a / 2) (b + 1)
+  (‖PhysicalGraphBounds.liftXY ·‖) ⁻¹' Ioo (a / 2) (b + 1)
 
-theorem cylindricalDomain_open (a b : ℝ) : IsOpen (cylindricalDomain a b) :=
+theorem cylindricalDomain_open a b : IsOpen (cylindricalDomain a b) :=
   isOpen_Ioo.preimage PhysicalGraphBounds.liftXY.continuous.norm
 
-theorem cylindricalDomain_axisFree {a b : ℝ} (ha : 0 < a)
-    {x : PhysicalWaveSum.LiftPoint} (hx : x ∈ cylindricalDomain a b) :
+theorem cylindricalDomain_axisFree {a b} (ha : 0 < a)
+    {x} (hx : x ∈ cylindricalDomain a b) :
     PhysicalGraphBounds.liftXY x ≠ 0 := by
   intro he
   have hp : a / 2 < ‖PhysicalGraphBounds.liftXY x‖ := hx.1
   rw [he, norm_zero] at hp
   linarith
 
-theorem cylindricalMap_smooth {a b : ℝ} (ha : 0 < a) :
+theorem cylindricalMap_smooth {a b} (ha : 0 < a) :
     ContDiffOn ℝ ∞ cylindricalMap (cylindricalDomain a b) :=
   (cartesianRadius_smooth.comp PhysicalGraphBounds.liftXY.contDiff.contDiffOn
     (fun _ hx => cylindricalDomain_axisFree ha hx)).prodMk slowFast.contDiff.contDiffOn
 
 /-- All positive jets of the actual radius map are uniformly bounded on
 a fixed padded annulus, regardless of slow or auxiliary coordinates. -/
-theorem cylindricalMap_positiveJets {a b : ℝ} (ha : 0 < a) (m : ℕ) :
-    ∃ B : ℝ, 1 ≤ B ∧ ∀ x ∈ cylindricalDomain a b, ∀ j, 1 ≤ j → j ≤ m →
+theorem cylindricalMap_positiveJets {a b} (ha : 0 < a) m :
+    ∃ B, 1 ≤ B ∧ ∀ x ∈ cylindricalDomain a b, ∀ j, 1 ≤ j → j ≤ m →
       ‖iteratedFDeriv ℝ j cylindricalMap x‖ ≤ B := by
   obtain ⟨B, hB, hb⟩ := PhysicalGraphBounds.compact_jet_bound
-    PhysicalGraphBounds.axisFree_open cartesianRadius_smooth
+    isOpen_ne cartesianRadius_smooth
     (PhysicalGraphBounds.isCompact_annulus (a / 2) (b + 1))
     (PhysicalGraphBounds.annulus_axisFree (half_pos ha)) m
   refine ⟨B, hB, ?_⟩
   intro x hx j hj hjm
-  have haxis := cylindricalDomain_axisFree ha hx
-  have hann : PhysicalGraphBounds.liftXY x ∈ PhysicalGraphBounds.annulus (a / 2) (b + 1) := by
-    refine ⟨?_, hx.1.le⟩
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hx.2.le
-  have hrad : ContDiffAt ℝ ∞ (cartesianRadius ∘ PhysicalGraphBounds.liftXY) x :=
-    (cartesianRadius_smooth.contDiffAt (PhysicalGraphBounds.axisFree_open.mem_nhds haxis)).comp x
-      PhysicalGraphBounds.liftXY.contDiff.contDiffAt
-  have hrb : ‖iteratedFDeriv ℝ j (cartesianRadius ∘ PhysicalGraphBounds.liftXY) x‖ ≤ B := by
-    exact (PhysicalGraphBounds.norm_jet_comp_linear PhysicalGraphBounds.axisFree_open
-      cartesianRadius_smooth PhysicalGraphBounds.liftXY haxis j).trans
-      ((mul_le_mul (hb j hjm _ hann)
-        (pow_le_one₀ (norm_nonneg _) PhysicalGraphBounds.norm_liftXY_le)
-        (by positivity) (zero_le_one.trans hB)).trans_eq (mul_one B))
+  have hA := cylindricalDomain_axisFree ha hx
   change ‖iteratedFDeriv ℝ j
     (fun y => ((cartesianRadius ∘ PhysicalGraphBounds.liftXY) y, slowFast y)) x‖ ≤ B
-  rw [PhysicalGraphBounds.iteratedFDeriv_pair (hrad.of_le (nat_le_infty j))
-    (slowFast.contDiff.contDiffAt.of_le (nat_le_infty j)), ContinuousMultilinearMap.opNorm_prod]
-  exact max_le hrb ((PhysicalGraphBounds.norm_positive_jet_linear_le slowFast x hj).trans
+  simp only [PhysicalGraphBounds.iteratedFDeriv_pair (((cartesianRadius_smooth.contDiffAt (isOpen_ne.mem_nhds hA)).comp x PhysicalGraphBounds.liftXY.contDiff.contDiffAt : ContDiffAt ℝ ∞ (cartesianRadius ∘ PhysicalGraphBounds.liftXY) x).of_le (nat_le_infty j)) (slowFast.contDiff.contDiffAt.of_le (nat_le_infty j)), ContinuousMultilinearMap.opNorm_prod]
+  exact max_le (show ‖iteratedFDeriv ℝ j (cartesianRadius ∘ PhysicalGraphBounds.liftXY) x‖ ≤ B by
+      exact (PhysicalGraphBounds.norm_jet_comp_linear isOpen_ne
+        cartesianRadius_smooth PhysicalGraphBounds.liftXY hA j).trans
+        ((mul_le_mul (hb j hjm _ (show PhysicalGraphBounds.liftXY x ∈ PhysicalGraphBounds.annulus (a / 2) (b + 1) by
+            refine ⟨?_, hx.1.le⟩
+            simpa [Metric.mem_closedBall, dist_zero_right] using hx.2.le))
+          (pow_le_one₀ (norm_nonneg _) PhysicalGraphBounds.norm_liftXY_le)
+          (by positivity) (zero_le_one.trans hB)).trans_eq (mul_one B))) ((PhysicalGraphBounds.norm_positive_jet_linear_le slowFast x hj).trans
     (norm_slowFast_le.trans hB))
 
-@[simp] theorem liftXY_commonLift (h : ℝ) (n d : ℕ) (z : ProblemStatement.SpaceTime) :
+@[simp] theorem liftXY_commonLift h n d z :
     PhysicalGraphBounds.liftXY (PhysicalWaveSum.commonLift h n d z) =
       PhysicalGraphBounds.scaledRadial n z := by
   change PhysicalGraphBounds.liftXY (PhysicalGraphBounds.physicalLift h n z) = _
@@ -348,18 +342,18 @@ theorem cylindricalMap_positiveJets {a b : ℝ} (ha : 0 < a) (m : ℕ) :
 
 /-- The actual common graph has the expected cylindrical radius, scaled
 slow variables, and inverse-covered auxiliary coordinate. -/
-theorem cylindricalMap_commonLift (h : ℝ) (n d : ℕ) (z : ProblemStatement.SpaceTime) :
+theorem cylindricalMap_commonLift h n d z :
     cylindricalMap (PhysicalWaveSum.commonLift h n d z) =
       (cartesianRadius (PhysicalGraphBounds.scaledRadial n z),
         (((1 - z.1) / ChartScales.Q n, ChartScales.Q n ^ (-CoordinateAlgebra.D h) * z.2 2),
           (CommonCoverSolve.coverPower d).symm (PhysicalGraphBounds.nativeGraph h n z))) := by
   rw [cylindricalMap, liftXY_commonLift, slowFast_apply]
-  simp only [PhysicalWaveSum.commonLift, Function.comp_apply, PhysicalWaveSum.downLift_apply,
+  simp [PhysicalWaveSum.commonLift, comp_apply, PhysicalWaveSum.downLift_apply,
     PhysicalGraphBounds.physicalLift, PhysicalGraphBounds.physicalChart_time]
   simp [PhysicalGraphBounds.physicalChart, PhysicalGraphBounds.chartLinear_apply]
 
-theorem commonLift_mem_cylindricalDomain {a b : ℝ} (ha : 0 < a)
-    (h : ℝ) (n d : ℕ) (z : ProblemStatement.SpaceTime)
+theorem commonLift_mem_cylindricalDomain {a b} (ha : 0 < a)
+    h n d z
     (hz : PhysicalGraphBounds.scaledRadial n z ∈ PhysicalGraphBounds.annulus a b) :
     PhysicalWaveSum.commonLift h n d z ∈ cylindricalDomain a b := by
   change a / 2 < ‖PhysicalGraphBounds.liftXY (PhysicalWaveSum.commonLift h n d z)‖ ∧
@@ -367,7 +361,7 @@ theorem commonLift_mem_cylindricalDomain {a b : ℝ} (ha : 0 < a)
   rw [liftXY_commonLift]
   have hlo : a ≤ ‖PhysicalGraphBounds.scaledRadial n z‖ := hz.2
   have hhi : ‖PhysicalGraphBounds.scaledRadial n z‖ ≤ b := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hz.1
+    simpa [Metric.mem_closedBall, dist_zero_right] using hz.1
   constructor <;> linarith
 
 end NavierStokes.PhysicalClassBounds

@@ -46,7 +46,7 @@ def mapCoefficientPath (L : V →L[ℝ] W) : C(K, Space →ᵇ V) →L[ℝ] C(K,
 
 omit [CompactSpace K] in
 @[simp] theorem mapCoefficientPath_apply (L : V →L[ℝ] W)
-    (A : C(K, Space →ᵇ V)) (t : K) (x : Space) : mapCoefficientPath L A t x = L (A t x) := rfl
+    (A : C(K, Space →ᵇ V)) t x : mapCoefficientPath L A t x = L (A t x) := rfl
 
 end Mapping
 
@@ -74,7 +74,7 @@ def derivativeField (A : SmoothCoefficientPath K V) : C(K, Space →ᵇ (Space �
   mapCoefficientPath
     (continuousMultilinearCurryFin1 ℝ Space V).toContinuousLinearEquiv.toContinuousLinearMap (A.jet 1)
 
-theorem derivativeField_eq (A : SmoothCoefficientPath K V) (t : K) (x : Space) :
+theorem derivativeField_eq (A : SmoothCoefficientPath K V) t x :
     A.derivativeField t x = fderiv ℝ (A.field t : Space → V) x := by
   change continuousMultilinearCurryFin1 ℝ Space V (A.jet 1 t x) = _
   rw [A.jet_eq]
@@ -90,7 +90,7 @@ def derivativeJet (A : SmoothCoefficientPath K V) (n : ℕ) :
     (continuousMultilinearCurryRightEquiv' ℝ n Space V).toContinuousLinearEquiv.toContinuousLinearMap
       (A.jet (n+1))
 
-theorem derivativeJet_eq (A : SmoothCoefficientPath K V) (n : ℕ) (t : K) (x : Space) :
+theorem derivativeJet_eq (A : SmoothCoefficientPath K V) n t x :
     A.derivativeJet n t x = iteratedFDeriv ℝ n (fderiv ℝ (A.field t : Space → V)) x := by
   change continuousMultilinearCurryRightEquiv' ℝ n Space V (A.jet (n+1) t x) = _
   rw [A.jet_eq, iteratedFDeriv_succ_eq_comp_right]
@@ -110,14 +110,14 @@ def derivative (A : SmoothCoefficientPath K V) : SmoothCoefficientPath K (Space 
     rw [he]
     exact A.derivativeJet_eq n t x
 
-theorem translation_hasFDerivAt (A : SmoothCoefficientPath K V) (a : Space) :
+theorem translation_hasFDerivAt (A : SmoothCoefficientPath K V) a :
     HasFDerivAt (translateCoefficientPath A.field)
       (pathDerivativeMap (translateCoefficientPath A.derivative.field a)) a := by
   apply translateCoefficientPath_hasFDerivAt A.field A.derivative.field A.smooth
     A.derivativeField_eq ‖A.jet 2‖ (norm_nonneg _)
   intro t x
   rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv, ← A.jet_eq]
-  exact ((A.jet 2 t).norm_coe_le_norm x).trans ((A.jet 2).norm_coe_le_norm t)
+  apply ((A.jet 2 t).norm_coe_le_norm x).trans ((A.jet 2).norm_coe_le_norm t)
 
 theorem translation_fderiv (A : SmoothCoefficientPath K V) :
     fderiv ℝ (translateCoefficientPath A.field) =
@@ -130,7 +130,7 @@ theorem translation_contDiff_nat_aux (n : ℕ) :
   induction n with
   | zero =>
     intro V _ _ A
-    exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
+    exact contDiff_zero.2 (continuous_iff_continuousAt.2
       (fun a => (A.translation_hasFDerivAt a).continuousAt))
   | succ n ih =>
     intro V _ _ A
@@ -144,8 +144,7 @@ theorem translation_contDiff_nat_aux (n : ℕ) :
 
 /-- Smoothness in the spatial translation parameter holds in the uniform time-path topology. -/
 theorem translation_contDiff (A : SmoothCoefficientPath K V) :
-    ContDiff ℝ ∞ (translateCoefficientPath A.field) :=
-  contDiff_infty.mpr (fun n => translation_contDiff_nat_aux n V A)
+    ContDiff ℝ ∞ (translateCoefficientPath A.field) := by simp [contDiff_infty, translation_contDiff_nat_aux]
 
 end SmoothCoefficientPath
 

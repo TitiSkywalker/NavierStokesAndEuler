@@ -42,49 +42,47 @@ open scoped ContDiff
 
 /-- The canonical smooth spatial representative of an actual continuous L² path. -/
 def pathRepresentative (T : ℝ) (p : C(Icc (0 : ℝ) T,L2))
-    (hp : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a p))
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslation T a p))
     (t : Icc (0 : ℝ) T) : Space → Space :=
   representative (p t) (pathTranslation_evaluation_contDiff T p hp t)
 
-theorem pathRepresentative_smooth (T : ℝ) (p : C(Icc (0 : ℝ) T,L2))
-    (hp : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a p)) (t : Icc (0 : ℝ) T) :
+theorem pathRepresentative_smooth T p
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslation T a p)) t :
     ContDiff ℝ ∞ (pathRepresentative T p hp t) := representative_smooth _ _
 
-theorem pathRepresentative_ae (T : ℝ) (p : C(Icc (0 : ℝ) T,L2))
-    (hp : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a p)) (t : Icc (0 : ℝ) T) :
+theorem pathRepresentative_ae T p
+    (hp : ContDiff ℝ ∞ (fun a => pathTranslation T a p)) t :
     (p t : Space → Space) =ᵐ[volume] pathRepresentative T p hp t := representative_ae _ _
 
 /-- An actual L² equation between continuous spatial representatives holds everywhere. -/
-theorem representative_equation (B D R f : L2)
-    (hB : SmoothOrbit B) (hD : SmoothOrbit D) (hR : SmoothOrbit R) (hf : SmoothOrbit f)
-    (M : Field) (heq : D+multiplier M B+R=f) (x : Space) :
+theorem representative_equation B D R f
+    hB hD hR hf
+    M (heq : D+multiplier M B+R=f) x :
     representative D hD x+M x (representative B hB x)+representative R hR x =
-      representative f hf x := by
-  have hae : (fun y => representative D hD y+M y (representative B hB y)+representative R hR y)
-      =ᵐ[volume] representative f hf := by
-    filter_upwards [representative_ae B hB, representative_ae D hD, representative_ae R hR,
-      representative_ae f hf, multiplier_ae M B, Lp.coeFn_add D (multiplier M B),
-      Lp.coeFn_add (D+multiplier M B) R] with y hby hdy hry hfy hmy hsum hsum2
-    have hy := congrArg (fun z : L2 => z y) heq
-    rw [hsum2] at hy
-    simp only [Pi.add_apply] at hy
-    rw [hsum] at hy
-    simpa only [Pi.add_apply, hmy, hby, hdy, hry, hfy] using hy
-  exact congrFun (Measure.eq_of_ae_eq hae
+      representative f hf x := congrFun (Measure.eq_of_ae_eq (show (fun y => representative D hD y+M y (representative B hB y)+representative R hR y)
+      =ᵐ[volume] representative f hf by
+      filter_upwards [representative_ae B hB, representative_ae D hD, representative_ae R hR,
+        representative_ae f hf, multiplier_ae M B, Lp.coeFn_add D (multiplier M B),
+        Lp.coeFn_add (D+multiplier M B) R] with y hby hdy hry hfy hmy hsum hsum2
+      have hy := congrArg (fun z : L2 => z y) heq
+      rw [hsum2] at hy
+      simp only [Pi.add_apply] at hy
+      rw [hsum] at hy
+      simpa only [Pi.add_apply, hmy, hby, hdy, hry, hfy] using hy)
     (((representative_smooth D hD).continuous.add
       (M.continuous.clm_apply (representative_smooth B hB).continuous)).add
         (representative_smooth R hR).continuous)
     (representative_smooth f hf).continuous) x
 
-theorem pathRepresentative_equation (T : ℝ)
-    (B D R f : C(Icc (0 : ℝ) T,L2))
-    (hB : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a B))
-    (hD : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a D))
-    (hR : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a R))
-    (hf : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a f))
+theorem pathRepresentative_equation T
+    B D R f
+    (hB : ContDiff ℝ ∞ (fun a => pathTranslation T a B))
+    (hD : ContDiff ℝ ∞ (fun a => pathTranslation T a D))
+    (hR : ContDiff ℝ ∞ (fun a => pathTranslation T a R))
+    (hf : ContDiff ℝ ∞ (fun a => pathTranslation T a f))
     (M : C(Icc (0 : ℝ) T,Field))
     (heq : ∀ t, D t+multiplier (M t) (B t)+R t=f t)
-    (t : Icc (0 : ℝ) T) (x : Space) :
+    t x :
     pathRepresentative T D hD t x+M t x (pathRepresentative T B hB t x)+
       pathRepresentative T R hR t x = pathRepresentative T f hf t x :=
   representative_equation (B t) (D t) (R t) (f t)
@@ -100,7 +98,7 @@ variable (T : ℝ) (hT : 0 ≤ T)
   (c : ℝ) (hc : 0 < c)
   (hLower : ∀ t v, c*‖v‖^2 ≤ ‖solenoidalFrame T (operatorPath T F.field) t v‖^2)
   (fC : C(Icc (0 : ℝ) T,L2))
-  (hR : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a (s.pressurePath c hc hLower fC)))
+  (hR : ContDiff ℝ ∞ (fun a => pathTranslation T a (s.pressurePath c hc hLower fC)))
 
 /-- The concrete normalized scalar mean pressure, constructed by a radial integral. -/
 def pressureScalar (t : Icc (0 : ℝ) T) : Space → ℝ :=
@@ -108,44 +106,41 @@ def pressureScalar (t : Icc (0 : ℝ) T) : Space → ℝ :=
     (pathRepresentative T (s.pressurePath c hc hLower fC) hR t x))
 
 /-- Spatial smoothness, normalization, and exact gradient of the constructed pressure. -/
-theorem pressureScalar_spec (t : Icc (0 : ℝ) T) :
+theorem pressureScalar_spec t :
     ContDiff ℝ ∞ (pressureScalar T hT F F₁ FInv s c hc hLower fC hR t) ∧
     pressureScalar T hT F F₁ FInv s c hc hLower fC hR t 0 = 0 ∧
     ∀ x, gradient (pressureScalar T hT F F₁ FInv s c hc hLower fC hR t) x =
-      (F.field t x).adjoint (pathRepresentative T (s.pressurePath c hc hLower fC) hR t x) := by
-  have hAdj : ContDiff ℝ ∞ (fun x : Space => (F.field t x).adjoint) :=
-    (EulerTransverseGramInverse.realAdjoint (U := Space) (E := Space)).contDiff.comp (F.smooth t)
-  exact weighted_pressure_has_potential (F.field t) (adjointField (F.field t)) (fun _ => rfl)
+      (F.field t x).adjoint (pathRepresentative T (s.pressurePath c hc hLower fC) hR t x) := weighted_pressure_has_potential (F.field t) (adjointField (F.field t)) (fun _ => rfl)
     (s.pressurePath c hc hLower fC t) (s.pressurePath_gradient c hc hLower fC t)
     (pathRepresentative T (s.pressurePath c hc hLower fC) hR t)
-    (pathRepresentative_ae T _ hR t) (hAdj.clm_apply (pathRepresentative_smooth T _ hR t))
+    (pathRepresentative_ae T _ hR t) (((EulerTransverseGramInverse.realAdjoint (U := Space) (E := Space)).contDiff.comp (F.smooth t) : ContDiff ℝ ∞ (fun x : Space => (F.field t x).adjoint)).clm_apply (pathRepresentative_smooth T _ hR t))
 
 /-- The physical pressure force is exactly the actual residual, because the
 inverse-transpose cancels the transpose of the given frame. -/
 theorem pressureScalar_physicalGradient
     (Finv : C(Icc (0 : ℝ) T,Field))
     (hFinv : ∀ t x v, F.field t x (Finv t x v) = v)
-    (t : Icc (0 : ℝ) T) (x : Space) :
+    t x :
     (Finv t x).adjoint (gradient (pressureScalar T hT F F₁ FInv s c hc hLower fC hR t) x) =
       pathRepresentative T (s.pressurePath c hc hLower fC) hR t x := by
   rw [(pressureScalar_spec T hT F F₁ FInv s c hc hLower fC hR t).2.2 x]
   apply ext_inner_right ℝ
   intro v
-  rw [adjoint_inner_left, adjoint_inner_left, hFinv]
+  simp only [adjoint_inner_left, hFinv]
 
 /-- The constructed pressure gives the literal pointwise source equation. -/
 theorem pressureScalar_equation
     (hTpos : 0 < T)
-    (hFTime : ∀ t : Icc (0 : ℝ) T,
+    (hFTime : ∀ t,
       HasDerivWithinAt (extendPath T hT (operatorPath T F.field))
         (operatorPath T F₁.field t) (Icc (0 : ℝ) T) t)
     (M : SmoothCoefficientPath (Icc (0 : ℝ) T) (Space →L[ℝ] Space))
     (hMF : ∀ t x v, F₁.field t x v = M.field t x (F.field t x v))
     (Finv : C(Icc (0 : ℝ) T,Field)) (hFinv : ∀ t x v, F.field t x (Finv t x v) = v)
-    (hB : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a s.continuousVelocity))
-    (hD : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a (s.classicalPhysicalDerivative c hc hLower fC)))
-    (hfC : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a fC))
-    (t : Icc (0 : ℝ) T) (x : Space) :
+    (hB : ContDiff ℝ ∞ (fun a => pathTranslation T a s.continuousVelocity))
+    (hD : ContDiff ℝ ∞ (fun a => pathTranslation T a (s.classicalPhysicalDerivative c hc hLower fC)))
+    (hfC : ContDiff ℝ ∞ (fun a => pathTranslation T a fC))
+    t x :
     pathRepresentative T (s.classicalPhysicalDerivative c hc hLower fC) hD t x+
       M.field t x (pathRepresentative T s.continuousVelocity hB t x)+
       (Finv t x).adjoint (gradient (pressureScalar T hT F F₁ FInv s c hc hLower fC hR t) x) =

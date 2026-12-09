@@ -41,10 +41,10 @@ variable {P U E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- The Gram solve is the actual smoothly parameterized coercive solution. -/
-theorem gramSolution_contDiff (T : ℝ) (hT : 0 ≤ T)
+theorem gramSolution_contDiff T hT
     (Q : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
-    (c : ℝ) (hc : 0 < c) (hLower : ∀ x t v, c*‖v‖^2 ≤ ‖Q x t v‖^2)
-    (f : P → TimeLp T U) {n : ℕ∞ω} (hQ : ContDiff ℝ n Q) (hf : ContDiff ℝ n f) :
+    c hc (hLower : ∀ x t v, c*‖v‖^2 ≤ ‖Q x t v‖^2)
+    f {n} (hQ : ContDiff ℝ n Q) (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (fun x => gramSolver T hT (Q x) c hc (hLower x) (f x)) :=
   contDiff_coerciveSolution_variable (fun x => gramOperator T hT (Q x)) (fun _ => c)
     (fun _ => hc) (fun x => gramOperator_coercive T hT (Q x) c (hLower x)) f

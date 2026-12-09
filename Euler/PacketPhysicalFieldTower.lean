@@ -31,10 +31,10 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 def reconstructedTower : FieldTower P D.T :=
   (Z.multiply ((frameCoefficient D).toCoefficientTower P)).smul κ
 
-theorem reconstructedTower_pointField (t : Icc (0 : ℝ) D.T) (x : LiftDomain P) :
+theorem reconstructedTower_pointField t x :
     (reconstructedTower D P κ Z).pointField t x =
       κ • D.F.field t x.1 (Z.pointField t x) := by
-  rw [reconstructedTower,FieldTower.smul_pointField,FieldTower.multiply_pointField]
+  simp only [reconstructedTower, FieldTower.smul_pointField, FieldTower.multiply_pointField]
   rfl
 
 variable (X Y : Icc (0 : ℝ) D.T → Space → Space)

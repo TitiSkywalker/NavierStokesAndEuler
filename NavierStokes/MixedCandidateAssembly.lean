@@ -86,10 +86,10 @@ structure StageEstimates (h qbig : ℝ) (A B : ℕ → VelocityField)
       (fun z => navierStokesResidual (MixedDiagonalResidual.uncutVelocity A B J)
         (DiagonalJetBounds.uncutPrefix P (J + 1)) z.1 z.2) m (gain J - residualLoss m)
 
-theorem StageEstimates.exists_schedule {h qbig : ℝ}
-    {A B : ℕ → VelocityField} {P : ℕ → PressureField}
+theorem StageEstimates.exists_schedule {h qbig}
+    {A B} {P}
     (E : StageEstimates h qbig A B P) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (hqbig : 0 < qbig) (lower : ℕ) :
+    (hqbig : 0 < qbig) lower :
     ∃ a : ℕ → ℕ, lower ≤ a 0 ∧ (∀ j, 0 < a j) ∧
       (∀ j, 2 * a j ≤ a (j + 1)) ∧ StrictMono a ∧
       Tendsto (fun j => (a j : ℝ)) atTop atTop ∧
@@ -97,20 +97,19 @@ theorem StageEstimates.exists_schedule {h qbig : ℝ}
       MixedDiagonalSchedule.ThreeSmoothSums a h A B P ∧
       JointResidualLimits.VanishingJointJets
         (MixedDiagonalResidual.residual (fun j => (a j : ℝ)) (PhysicalWaveSum.physicalQ h) A B P) := by
-  have hS : ∀ᶠ z in 𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space)),
-      z ∈ PhysicalWaveSum.preterminal := by
-    filter_upwards [self_mem_nhdsWithin] with z hz
-    exact hz.1
-  obtain ⟨a, hal, hap, had, ham, hat, hrecip, _, hs, hz⟩ :=
+  obtain ⟨a, hal, hap, had, ham, hat, hA, _, hs, hz⟩ :=
     MixedDiagonalResidual.exists_physical_schedule_residual_zero hh hh1 hqbig
-      PhysicalWaveSum.preterminal_open (Subset.refl _) hS
+      PhysicalWaveSum.preterminal_open (Subset.refl _) (show ∀ᶠ z in 𝓝[SpacetimeEndpoint.openPast 1] (1, (0 : Space)),
+      z ∈ PhysicalWaveSum.preterminal by
+          filter_upwards [self_mem_nhdsWithin] with z hz
+          exact hz.1)
       E.potential_smooth E.direct_smooth E.pressure_smooth
       E.gain E.potentialLoss E.directLoss E.pressureLoss E.backgroundLoss E.residualLoss
       E.potentialConstant E.directConstant E.pressureConstant
       E.potentialLog E.directLog E.pressureLog
       E.potential_bound E.direct_bound E.pressure_bound
       E.gain_zero E.gain_pos E.gain_mono E.gain_top E.finite_background E.finite_residual lower
-  exact ⟨a, hal, hap, had, ham, hat, hrecip, hs, hz⟩
+  exact ⟨a, hal, hap, had, ham, hat, hA, hs, hz⟩
 
 section ActualBase
 
@@ -125,18 +124,15 @@ noncomputable def pressureStages (upper : ℝ) (bandFloor : ℕ)
   fun j w => if j = 0 then FinalSlowBase.pressure H v upper bandFloor w + initial w
     else stages (j - 1) w
 
-theorem pressureStages_zero (upper : ℝ) (bandFloor : ℕ)
-    (initial : PressureField) (stages : ℕ → PressureField) (w : SpaceTime) :
+theorem pressureStages_zero upper bandFloor
+    initial stages w :
     pressureStages H v upper bandFloor initial stages 0 w =
       FinalSlowBase.pressure H v upper bandFloor w + initial w := by
   simp [pressureStages]
 
-theorem pressureStages_succ (upper : ℝ) (bandFloor : ℕ)
-    (initial : PressureField) (stages : ℕ → PressureField) (j : ℕ) :
-    pressureStages H v upper bandFloor initial stages (j + 1) = stages j := by
-  funext w
-  simp only [pressureStages, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ite_false,
-    Nat.add_sub_cancel]
+theorem pressureStages_succ upper bandFloor
+    initial stages j :
+    pressureStages H v upper bandFloor initial stages (j + 1) = stages j := by aesop
 
 end ActualBase
 

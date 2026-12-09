@@ -44,6 +44,7 @@ public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.LinearCombination
 public import NavierStokes.SimilarityProfile
 public import NavierStokes.VolterraAnalyticBounds
+open ContDiffAt
 
 @[expose] public section
 
@@ -198,91 +199,72 @@ def JetSystem (h lam C r eta : K) (b : BaseJet K) (s : SourceJet K)
     matrixRHS h lam C r eta b s (jetVector r phi u k p) (parameterJetVector phi u k p q₄ q₅)
 
 omit [CharZero K] in
-theorem A1_shape (h r eta : K) (b : BaseJet K) (i j : Fin 6)
+theorem A1_shape h r eta (b : BaseJet K) i j
     (hij : i.val < 4 ∨ 4 ≤ j.val) : A1 h r eta b i j = 0 := by
   fin_cases i <;> fin_cases j <;> norm_num [A1] at hij <;> norm_num [A1]
 
-/-- Direct multiplication of the displayed matrices reproduces the expanded
-right sides, with the pressure radial derivative explicitly substituted. -/
-theorem matrixRHS_jet (h lam C r eta : K) (b : BaseJet K) (s : SourceJet K)
-    (phi u k p : Jet K) (q₄ q₅ : K) :
-    matrixRHS h lam C r eta b s (jetVector r phi u k p) (parameterJetVector phi u k p q₄ q₅) =
-      ![2 * r * phi.radial, 2 * r * u.radial, -2 * r * u.radial,
-        2 * r * pressureValue C b s phi,
-        2 * angularRHS h lam eta (r ^ 2) b s phi u k,
-        2 * axialRHS h lam eta (r ^ 2) b s phi u k {p with radial := pressureValue C b s phi}] := by
-  ext i
-  fin_cases i <;>
-    simp [matrixRHS, A0, A1, forcing, jetVector, parameterJetVector,
-      pressureValue, pressureSource, angularRHS, axialRHS, timeValue, axialValue,
-      betaValue] <;> ring
+theorem average_row_iff {r} (hr : r ≠ 0) (ux kx kv : K) :
+    2 * r * kx + 2 / r * kv = -(2 * r * ux) ↔ r ^ 2 * (ux + kx) + kv = 0 := by grind
 
-theorem average_row_iff {r : K} (hr : r ≠ 0) (ux kx kv : K) :
-    2 * r * kx + 2 / r * kv = -(2 * r * ux) ↔ r ^ 2 * (ux + kx) + kv = 0 := by
-  constructor
-  · intro h
-    field_simp [hr] at h
-    linear_combination h
-  · intro h
-    field_simp [hr]
-    linear_combination h
-
-theorem second_row_iff {r : K} (hr : r ≠ 0) (v vx rhs : K) (c : K) :
+theorem second_row_iff {r} (hr : r ≠ 0) v vx rhs (c : K) :
     2 * v + 4 * r ^ 2 * vx + c / r * (2 * r * v) = 2 * rhs ↔
-      2 * (r ^ 2 * vx + ((c + 1) / 2) * v) = rhs := by
-  have he : c / r * (2 * r * v) = 2 * c * v := by field_simp
-  rw [he]
-  constructor
-  · intro h
-    linear_combination (norm := ring_nf) (1 / 2 : K) * h
-  · intro h
-    linear_combination (norm := ring_nf) (2 : K) * h
+      2 * (r ^ 2 * vx + ((c + 1) / 2) * v) = rhs := by grind
+
+attribute [local simp] radialJetVector
+
+attribute [local simp] jetVector
 
 /-- Equivalence with the expanded profile equations, including the average
 row and the pressure-row substitution. Only the change of radial coordinate
 requires `r≠0`; the matrices themselves are nonsingular at the axis. -/
-theorem jetSystem_iff_expanded {h lam C r eta : K} (hr : r ≠ 0)
-    (b : BaseJet K) (s : SourceJet K) (phi u k p : Jet K) (q₄ q₅ : K) :
+theorem jetSystem_iff_expanded {h lam C r eta} (hr : r ≠ 0)
+    b s phi u k p (q₄ q₅ : K) :
     JetSystem h lam C r eta b s phi u k p q₄ q₅ ↔
       ExpandedEquations h lam C eta (r ^ 2) b s phi u k p := by
   unfold JetSystem
-  rw [matrixRHS_jet]
+  rw [(fun (h lam C r eta : K) b s
+      (phi u k p : Jet K) (q₄ q₅ : K) ↦ show matrixRHS h lam C r eta b s (jetVector r phi u k p) (parameterJetVector phi u k p q₄ q₅) =
+        ![2 * r * phi.radial, 2 * r * u.radial, -2 * r * u.radial,
+          2 * r * pressureValue C b s phi,
+          2 * angularRHS h lam eta (r ^ 2) b s phi u k,
+          2 * axialRHS h lam eta (r ^ 2) b s phi u k {p with radial := pressureValue C b s phi}] by
+      ext i
+      fin_cases i <;>
+        simp [matrixRHS, A0, A1, forcing, parameterJetVector,
+          pressureValue, pressureSource, angularRHS, axialRHS, timeValue, axialValue,
+          betaValue] <;> ring)]
   constructor
   · intro hh
     have h2 := congrFun hh 2
     have h3 := congrFun hh 3
     have h4 := congrFun hh 4
     have h5 := congrFun hh 5
-    simp [radialJetVector, diagonal, jetVector] at h2 h3 h4 h5
-    have hk := (average_row_iff hr _ _ _).mp h2
-    have hp : p.radial = pressureValue C b s phi := h3.resolve_right hr
-    have hphi := (second_row_iff hr phi.radial phi.radial2
-      (angularRHS h lam eta (r ^ 2) b s phi u k) 3).mp h4
+    simp [diagonal] at h2 h3 h4 h5
     have hu := (second_row_iff hr u.radial u.radial2
-      (axialRHS h lam eta (r ^ 2) b s phi u k {p with radial := pressureValue C b s phi}) 1).mp (by simpa only [one_div] using h5)
-    have hpjet : {p with radial := pressureValue C b s phi} = p := by
+      (axialRHS h lam eta (r ^ 2) b s phi u k {p with radial := pressureValue C b s phi}) 1).1 (by simpa [one_div] using h5)
+    have hA : {p with radial := pressureValue C b s phi} = p := by
       cases p
       simp_all
-    rw [hpjet] at hu
-    refine ⟨hk, hp, ?_, ?_⟩
-    · convert! hphi using 1; norm_num
-    · convert! hu using 1; norm_num
-  · rintro ⟨hk, hp, hphi, hu⟩
-    have hpjet : {p with radial := pressureValue C b s phi} = p := by
-      cases p
-      simp_all
+    rw [hA] at hu
+    refine ⟨((average_row_iff hr _ _ _).1 h2), (h3.resolve_right hr : p.radial = pressureValue C b s phi), ?_, ?_⟩
+    · grind
+    · convert! hu using 1
+      norm_num
+  · rintro ⟨hk, hp, hB, hu⟩
     ext i
     fin_cases i
-    · simp [radialJetVector, diagonal, jetVector]
-    · simp [radialJetVector, diagonal, jetVector]
-    · simpa [radialJetVector, diagonal, jetVector] using (average_row_iff hr _ _ _).mpr hk
-    · simp [radialJetVector, diagonal, jetVector, hp]
-    · simpa [radialJetVector, diagonal, jetVector] using
-        (second_row_iff hr phi.radial phi.radial2 (angularRHS h lam eta (r ^ 2) b s phi u k) 3).mpr
-          (by convert! hphi using 1; norm_num)
-    · rw [hpjet]
-      simpa [radialJetVector, diagonal, jetVector] using
-        (second_row_iff hr u.radial u.radial2 (axialRHS h lam eta (r ^ 2) b s phi u k p) 1).mpr
+    · simp [diagonal]
+    · simp [diagonal]
+    · simpa [diagonal] using (average_row_iff hr _ _ _).2 hk
+    · simp [diagonal, hp]
+    · simpa [diagonal] using
+              (second_row_iff hr phi.radial phi.radial2 (angularRHS h lam eta (r ^ 2) b s phi u k) 3).2
+                (by convert! hB using 1; norm_num)
+    · rw [(show {p with radial := pressureValue C b s phi} = p by
+              cases p
+              simp_all)]
+      simpa [diagonal] using
+        (second_row_iff hr u.radial u.radial2 (axialRHS h lam eta (r ^ 2) b s phi u k p) 1).2
           (by convert! hu using 1; norm_num)
 
 
@@ -298,29 +280,26 @@ noncomputable def lowerConvolution (n : ℕ) (F : ℕ → ℕ → K) : K :=
   ∑ i ∈ Finset.range (n - 1), F (i + 1) (n - (i + 1))
 
 omit [CharZero K] in
- theorem convolution_split {n : ℕ} (hn : 0 < n) (F : ℕ → ℕ → K) :
+ theorem convolution_split {n} (hn : 0 < n) (F : ℕ → ℕ → K) :
     convolution n F = F 0 n + F n 0 + lowerConvolution n F := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
   unfold convolution lowerConvolution
   rw [Finset.sum_range_succ']
-  simp only [Nat.succ_sub_one]
+  simp [Nat.succ_sub_one]
   rw [Finset.sum_range_succ]
-  simp only [Nat.sub_self, Nat.sub_zero]
+  simp [Nat.sub_self, Nat.sub_zero]
   ring
 
-theorem lower_indices {n i : ℕ} (hi : i ∈ Finset.range (n - 1)) :
-    0 < i + 1 ∧ i + 1 < n ∧ 0 < n - (i + 1) ∧ n - (i + 1) < n := by
-  have := Finset.mem_range.mp hi
-  omega
-
 omit [CharZero K] in
-theorem lowerConvolution_congr {n : ℕ} {F G : ℕ → ℕ → K}
+theorem lowerConvolution_congr {n} {F G : ℕ → ℕ → K}
     (h : ∀ i, i < n → ∀ j, j < n → F i j = G i j) :
     lowerConvolution n F = lowerConvolution n G := by
   apply Finset.sum_congr rfl
   intro i hi
-  have hidx := lower_indices hi
-  exact h _ hidx.2.1 _ hidx.2.2.2
+  have hA := (fun {n i : ℕ} (hi : i ∈ Finset.range (n - 1)) ↦ show 0 < i + 1 ∧ i + 1 < n ∧ 0 < n - (i + 1) ∧ n - (i + 1) < n by
+      have := Finset.mem_range.1 hi
+      omega) hi
+  exact h _ hA.2.1 _ hA.2.2.2
 
 noncomputable def angularConvection (h eta X : K) (phi u : ℕ → Jet K)
     (beta : ℕ → K) (i j : ℕ) : K :=
@@ -347,7 +326,7 @@ noncomputable def baseAtOrderZero (phi u : ℕ → Jet K) (beta : ℕ → K) : B
   ⟨phi 0, u 0, beta 0⟩
 
 /-- The beta formula is precisely (21), with `Ubar=U+K`. -/
-theorem betaValue_eq_average_formula (h lam eta : K) (u k : Jet K) :
+theorem betaValue_eq_average_formula h lam eta (u k : Jet K) :
     betaValue h lam eta u k =
       (2 * eta * u.value - 2 * eta * (dScale h + lam) * (u.value + k.value) -
         edge eta * (u.parameter + k.parameter)) / ell h eta := by
@@ -357,14 +336,14 @@ theorem betaValue_eq_average_formula (h lam eta : K) (u k : Jet K) :
 
 omit [CharZero K] in
 /-- Replacing `V=X beta` in the angular convection is exact away from the axis. -/
-theorem angularConvection_radial_term {X : K} (hX : X ≠ 0) (beta f fx : K) :
+theorem angularConvection_radial_term {X} (hX : X ≠ 0) (beta f fx : K) :
     beta * (X * fx + f) = (X * beta) * (fx + f / X) := by
   field_simp
 
 omit [CharZero K] in
 /-- Endpoint extraction, including the exact lower-order sums. -/
-theorem angularRHS_eq_convolution (h eta X : K) {n : ℕ} (hn : 0 < n)
-    (phi u : ℕ → Jet K) (beta : ℕ → K) (k : Jet K)
+theorem angularRHS_eq_convolution h eta X {n} (hn : 0 < n)
+    phi u beta k
     (previousAngularDiffusion previousAxialDiffusion omegaQuotient : K)
     (hbeta : beta n = betaValue h (slowPower h n) eta (u n) k) :
     angularRHS h (slowPower h n) eta X (baseAtOrderZero phi u beta)
@@ -373,13 +352,13 @@ theorem angularRHS_eq_convolution (h eta X : K) {n : ℕ} (hn : 0 < n)
     timeValue h (angularPower h + slowPower h n) eta X (phi n) +
       convolution n (angularConvection h eta X phi u beta) - previousAngularDiffusion := by
   rw [convolution_split hn]
-  simp only [angularRHS, baseAtOrderZero, lowerSource, angularConvection, slowPower,
+  simp [angularRHS, baseAtOrderZero, lowerSource, angularConvection, slowPower,
     Nat.cast_zero, mul_zero, zero_mul, add_zero, hbeta]
   ring
 
 omit [CharZero K] in
-theorem axialRHS_eq_convolution (h eta X : K) {n : ℕ} (hn : 0 < n)
-    (phi u : ℕ → Jet K) (beta : ℕ → K) (k p : Jet K)
+theorem axialRHS_eq_convolution h eta X {n} (hn : 0 < n)
+    phi u beta k p
     (previousAngularDiffusion previousAxialDiffusion omegaQuotient : K)
     (hbeta : beta n = betaValue h (slowPower h n) eta (u n) k) :
     axialRHS h (slowPower h n) eta X (baseAtOrderZero phi u beta)
@@ -389,21 +368,9 @@ theorem axialRHS_eq_convolution (h eta X : K) {n : ℕ} (hn : 0 < n)
       convolution n (axialConvection h eta X u beta) +
       axialValue h (-2 * a h + slowPower h n) eta X p - previousAxialDiffusion := by
   rw [convolution_split hn]
-  simp only [axialRHS, baseAtOrderZero, lowerSource, axialConvection, slowPower,
+  simp [axialRHS, baseAtOrderZero, lowerSource, axialConvection, slowPower,
     Nat.cast_zero, mul_zero, zero_mul, add_zero, hbeta]
   ring
-
-theorem pressureValue_eq_convolution (h C eta X : K) {n : ℕ} (hn : 0 < n)
-    (phi u : ℕ → Jet K) (beta : ℕ → K)
-    (previousAngularDiffusion previousAxialDiffusion omegaQuotient : K) :
-    pressureValue C (baseAtOrderZero phi u beta)
-      (lowerSource h eta X n phi u beta previousAngularDiffusion previousAxialDiffusion omegaQuotient)
-      (phi n) =
-    inverseSquare C * convolution n (fun i j => (phi i).value * (phi j).value) - omegaQuotient / 2 := by
-  rw [convolution_split hn]
-  simp only [pressureValue, pressureSource, baseAtOrderZero, lowerSource]
-  ring
-
 
 /-- Positive-order equations (22) before extraction of the endpoint terms.
 The average relation is the derivative of `X Ubar = ∫₀ˣ U`, with `K=Ubar-U`.
@@ -422,8 +389,8 @@ def PositiveOrderEquations (h C eta X : K) (n : ℕ) (phi u : ℕ → Jet K)
       convolution n (axialConvection h eta X u beta) +
       axialValue h (-2 * a h + slowPower h n) eta X p - previousAxialDiffusion
 
-theorem expanded_iff_positiveOrder (h C eta X : K) {n : ℕ} (hn : 0 < n)
-    (phi u : ℕ → Jet K) (beta : ℕ → K) (k p : Jet K)
+theorem expanded_iff_positiveOrder h C eta X {n} (hn : 0 < n)
+    phi u beta k p
     (previousAngularDiffusion previousAxialDiffusion omegaQuotient : K)
     (hbeta : beta n = betaValue h (slowPower h n) eta (u n) k) :
     ExpandedEquations h (slowPower h n) C eta X (baseAtOrderZero phi u beta)
@@ -434,7 +401,15 @@ theorem expanded_iff_positiveOrder (h C eta X : K) {n : ℕ} (hn : 0 < n)
   unfold ExpandedEquations PositiveOrderEquations
   rw [angularRHS_eq_convolution h eta X hn phi u beta k _ _ _ hbeta,
     axialRHS_eq_convolution h eta X hn phi u beta k p _ _ _ hbeta,
-    pressureValue_eq_convolution h C eta X hn phi u beta]
+    (fun (h C eta X : K) {n : ℕ} (hn : 0 < n)
+      (phi u : ℕ → Jet K) beta
+      (previousAngularDiffusion previousAxialDiffusion omegaQuotient : K) ↦ show pressureValue C (baseAtOrderZero phi u beta)
+        (lowerSource h eta X n phi u beta previousAngularDiffusion previousAxialDiffusion omegaQuotient)
+        (phi n) =
+      inverseSquare C * convolution n (fun i j => (phi i).value * (phi j).value) - omegaQuotient / 2 by
+        rw [convolution_split hn]
+        simp [pressureValue, pressureSource, baseAtOrderZero, lowerSource]
+        ring) h C eta X hn phi u beta]
 
 end Algebra
 
@@ -447,97 +422,82 @@ open SimilarityProfile
 noncomputable def actualJet (f : InnerProfile) (w : InnerPoint) : Jet ℝ :=
   ⟨f w, partialX f w, partialX (partialX f) w, partialEta f w⟩
 
-theorem partialX_contDiffAt {f : InnerProfile} {w : InnerPoint}
-    (hf : ContDiffAt ℝ 2 f w) : ContDiffAt ℝ 1 (partialX f) w := by
-  exact (hf.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).clm_apply contDiffAt_const
+theorem partialX_contDiffAt {f : InnerProfile} {w}
+    (hf : ContDiffAt ℝ 2 f w) : ContDiffAt ℝ 1 (partialX f) w := (hf.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).clm_apply contDiffAt_const
 
-theorem hasDerivAt_squareProfile {f : InnerProfile} {r eta : ℝ}
+theorem hasDerivAt_squareProfile {f : InnerProfile} {r eta}
     (hf : DifferentiableAt ℝ f (r ^ 2, eta)) :
     HasDerivAt (fun s => f (s ^ 2, eta)) (2 * r * partialX f (r ^ 2, eta)) r := by
-  have hc := hf.hasFDerivAt.comp_hasDerivAt r
-    (((hasDerivAt_id r).pow 2).prodMk (hasDerivAt_const r eta))
-  convert! hc using 1
+  convert! (hf.hasFDerivAt.comp_hasDerivAt r
+      (((hasDerivAt_id r).pow 2).prodMk (hasDerivAt_const r eta))) using 1
   simp [fderiv_inner_apply]
   ring
 
-theorem hasDerivAt_parameterProfile {f : InnerProfile} {X eta : ℝ}
+theorem hasDerivAt_parameterProfile {f : InnerProfile} {X eta}
     (hf : DifferentiableAt ℝ f (X, eta)) :
     HasDerivAt (fun z => f (X, z)) (partialEta f (X, eta)) eta := by
-  have hc := hf.hasFDerivAt.comp_hasDerivAt eta
-    ((hasDerivAt_const eta X).prodMk (hasDerivAt_id eta))
-  simpa [fderiv_inner_apply, Function.comp_def] using hc
+  simpa [fderiv_inner_apply, Function.comp_def] using (hf.hasFDerivAt.comp_hasDerivAt eta
+      ((hasDerivAt_const eta X).prodMk (hasDerivAt_id eta)))
 
-theorem hasDerivAt_squareProfile_radial {f : InnerProfile} {r eta : ℝ}
+theorem hasDerivAt_squareProfile_radial {f : InnerProfile} {r eta}
     (hf : ContDiffAt ℝ 2 f (r ^ 2, eta)) :
     HasDerivAt (fun s => 2 * s * partialX f (s ^ 2, eta))
       (2 * partialX f (r ^ 2, eta) + 4 * r ^ 2 * partialX (partialX f) (r ^ 2, eta)) r := by
-  have hc := ((hasDerivAt_id r).const_mul 2).mul
-    (hasDerivAt_squareProfile ((partialX_contDiffAt hf).differentiableAt (by norm_num)))
-  convert! hc using 1
-  simp only [id_eq]
+  convert! (((hasDerivAt_id r).const_mul 2).mul
+      (hasDerivAt_squareProfile ((partialX_contDiffAt hf).differentiableAt (by norm_num)))) using 1
+  simp [id_eq]
   ring
 
 noncomputable def profileVector (phi u k p : InnerProfile) (r eta : ℝ) : Fin 6 → ℝ :=
   jetVector r (actualJet phi (r ^ 2, eta)) (actualJet u (r ^ 2, eta))
     (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta))
 
-theorem profileVector_radial {phi u k p : InnerProfile} {r eta : ℝ}
-    (hphi : ContDiffAt ℝ 2 phi (r ^ 2, eta)) (hu : ContDiffAt ℝ 2 u (r ^ 2, eta))
-    (hk : DifferentiableAt ℝ k (r ^ 2, eta)) (hp : DifferentiableAt ℝ p (r ^ 2, eta)) :
-    (fun i => deriv (fun s => profileVector phi u k p s eta i) r) =
-      radialJetVector r (actualJet phi (r ^ 2, eta)) (actualJet u (r ^ 2, eta))
-        (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta)) := by
-  have hphi' := hphi.differentiableAt (by norm_num)
-  have hu' := hu.differentiableAt (by norm_num)
-  ext i
-  fin_cases i <;> simp only [profileVector, actualJet, radialJetVector]
-  · exact (hasDerivAt_squareProfile hphi').deriv
-  · exact (hasDerivAt_squareProfile hu').deriv
-  · exact (hasDerivAt_squareProfile hk).deriv
-  · exact (hasDerivAt_squareProfile hp).deriv
-  · exact (hasDerivAt_squareProfile_radial hphi).deriv
-  · exact (hasDerivAt_squareProfile_radial hu).deriv
-
-theorem profileVector_parameter {phi u k p : InnerProfile} {r eta : ℝ}
-    (hphi : DifferentiableAt ℝ phi (r ^ 2, eta)) (hu : DifferentiableAt ℝ u (r ^ 2, eta))
-    (hk : DifferentiableAt ℝ k (r ^ 2, eta)) (hp : DifferentiableAt ℝ p (r ^ 2, eta)) :
-    (fun i => deriv (fun z => profileVector phi u k p r z i) eta) =
-      parameterJetVector (actualJet phi (r ^ 2, eta)) (actualJet u (r ^ 2, eta))
-        (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta))
-        (deriv (fun z => profileVector phi u k p r z 4) eta)
-        (deriv (fun z => profileVector phi u k p r z 5) eta) := by
-  ext i
-  fin_cases i <;> simp only [profileVector, actualJet, parameterJetVector]
-  · exact (hasDerivAt_parameterProfile hphi).deriv
-  · exact (hasDerivAt_parameterProfile hu).deriv
-  · exact (hasDerivAt_parameterProfile hk).deriv
-  · exact (hasDerivAt_parameterProfile hp).deriv
-  · rfl
-  · rfl
-
 /-- The displayed first-order system uses actual derivatives of the actual
 profiles, not independent formal jet variables. -/
 def ProfileSystem (h lam C r eta : ℝ) (b : BaseJet ℝ) (s : SourceJet ℝ)
     (phi u k p : InnerProfile) : Prop :=
-  (fun i => deriv (fun q => profileVector phi u k p q eta i) r +
+  (fun i => deriv (profileVector phi u k p · eta i) r +
     diagonal i / r * profileVector phi u k p r eta i) =
       matrixRHS h lam C r eta b s (profileVector phi u k p r eta)
-        (fun i => deriv (fun z => profileVector phi u k p r z i) eta)
+        (fun i => deriv (profileVector phi u k p r · i) eta)
 
-theorem profileSystem_iff_expanded {h lam C r eta : ℝ} (hr : r ≠ 0)
-    (b : BaseJet ℝ) (s : SourceJet ℝ) {phi u k p : InnerProfile}
+theorem profileSystem_iff_expanded {h lam C r eta} (hr : r ≠ 0)
+    b s {phi u k p : InnerProfile}
     (hphi : ContDiffAt ℝ 2 phi (r ^ 2, eta)) (hu : ContDiffAt ℝ 2 u (r ^ 2, eta))
     (hk : DifferentiableAt ℝ k (r ^ 2, eta)) (hp : DifferentiableAt ℝ p (r ^ 2, eta)) :
     ProfileSystem h lam C r eta b s phi u k p ↔
       ExpandedEquations h lam C eta (r ^ 2) b s (actualJet phi (r ^ 2, eta))
         (actualJet u (r ^ 2, eta)) (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta)) := by
   unfold ProfileSystem
-  rw [profileVector_parameter (hphi.differentiableAt (by norm_num))
+  rw [(fun {phi u k p : InnerProfile} {r eta : ℝ}
+      (hphi : DifferentiableAt ℝ phi (r ^ 2, eta)) (hu : DifferentiableAt ℝ u (r ^ 2, eta))
+      (hk : DifferentiableAt ℝ k (r ^ 2, eta)) (hp : DifferentiableAt ℝ p (r ^ 2, eta)) ↦ show (fun i => deriv (profileVector phi u k p r · i) eta) =
+        parameterJetVector (actualJet phi (r ^ 2, eta)) (actualJet u (r ^ 2, eta))
+          (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta))
+          (deriv (profileVector phi u k p r · 4) eta)
+          (deriv (profileVector phi u k p r · 5) eta) by
+      ext i
+      fin_cases i <;> simp only [profileVector, actualJet, parameterJetVector]
+      · exact (hasDerivAt_parameterProfile hphi).deriv
+      · exact (hasDerivAt_parameterProfile hu).deriv
+      · exact (hasDerivAt_parameterProfile hk).deriv
+      · exact (hasDerivAt_parameterProfile hp).deriv
+      · rfl
+      · rfl) (hphi.differentiableAt (by norm_num))
     (hu.differentiableAt (by norm_num)) hk hp]
-  have hdr := profileVector_radial hphi hu hk hp
-  simp_rw [show ∀ i, deriv (fun q => profileVector phi u k p q eta i) r =
+  simp_rw [show ∀ i, deriv (profileVector phi u k p · eta i) r =
       radialJetVector r (actualJet phi (r ^ 2, eta)) (actualJet u (r ^ 2, eta))
-        (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta)) i from congrFun hdr]
+        (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta)) i from congrFun (show (fun i => deriv (profileVector phi u k p · eta i) r) =
+      radialJetVector r (actualJet phi (r ^ 2, eta)) (actualJet u (r ^ 2, eta))
+        (actualJet k (r ^ 2, eta)) (actualJet p (r ^ 2, eta)) by
+            ext i
+            fin_cases i <;> simp only [profileVector, actualJet, radialJetVector]
+            · exact (hasDerivAt_squareProfile (hphi.differentiableAt (by norm_num))).deriv
+            · exact (hasDerivAt_squareProfile (hu.differentiableAt (by norm_num))).deriv
+            · exact (hasDerivAt_squareProfile hk).deriv
+            · exact (hasDerivAt_squareProfile hp).deriv
+            · exact (hasDerivAt_squareProfile_radial hphi).deriv
+            · exact (hasDerivAt_squareProfile_radial hu).deriv)]
   exact jetSystem_iff_expanded hr b s _ _ _ _ _ _
 
 
@@ -550,7 +510,7 @@ noncomputable def precedingDiffusion (h power : ℝ) (F : ℕ → InnerProfile) 
     Z h (power + slowPower h (n - 1) - dScale h)
       (Z h (power + slowPower h (n - 1)) (F (n - 1)))
 
-theorem precedingDiffusion_congr (h power : ℝ) {F G : ℕ → InnerProfile} {n : ℕ}
+theorem precedingDiffusion_congr h power {F G} {n}
     (hFG : ∀ j, j < n → F j = G j) :
     precedingDiffusion h power F n = precedingDiffusion h power G n := by
   cases n with
@@ -562,36 +522,33 @@ regular representative of the preceding `Ω/X`. -/
 noncomputable def actualLowerSource (h : ℝ) (n : ℕ) (phi u beta : ℕ → InnerProfile)
     (omegaQuotient : InnerProfile) (w : InnerPoint) : SourceJet ℝ :=
   lowerSource h w.2 w.1 n (fun j => actualJet (phi j) w) (fun j => actualJet (u j) w)
-    (fun j => beta j w) (precedingDiffusion h (angularPower h) phi n w)
+    (beta · w) (precedingDiffusion h (angularPower h) phi n w)
     (precedingDiffusion h (axialPower h) u n w) (omegaQuotient w)
 
-theorem actualLowerSource_congr (h : ℝ) {n : ℕ}
-    {phi u beta phi' u' beta' : ℕ → InnerProfile} (omegaQuotient : InnerProfile)
+theorem actualLowerSource_congr h {n}
+    {phi u beta phi' u' beta'} omegaQuotient
     (hphi : ∀ j, j < n → phi j = phi' j)
     (hu : ∀ j, j < n → u j = u' j) (hbeta : ∀ j, j < n → beta j = beta' j)
-    (w : InnerPoint) :
+    w :
     actualLowerSource h n phi u beta omegaQuotient w =
       actualLowerSource h n phi' u' beta' omegaQuotient w := by
-  have ha : lowerConvolution n (angularConvection h w.2 w.1
-      (fun j => actualJet (phi j) w) (fun j => actualJet (u j) w) (fun j => beta j w)) =
+  simp [actualLowerSource, lowerSource, (show lowerConvolution n (angularConvection h w.2 w.1
+      (fun j => actualJet (phi j) w) (fun j => actualJet (u j) w) (beta · w)) =
       lowerConvolution n (angularConvection h w.2 w.1
-      (fun j => actualJet (phi' j) w) (fun j => actualJet (u' j) w) (fun j => beta' j w)) := by
-    apply lowerConvolution_congr
-    intro i hi j hj
-    simp only [angularConvection, hphi j hj, hu i hi, hbeta i hi]
-  have hb : lowerConvolution n (axialConvection h w.2 w.1
-      (fun j => actualJet (u j) w) (fun j => beta j w)) =
+      (fun j => actualJet (phi' j) w) (fun j => actualJet (u' j) w) (beta' · w)) by
+      apply lowerConvolution_congr
+      intro i hi j hj
+      simp [angularConvection, hphi j hj, hu i hi, hbeta i hi]), (show lowerConvolution n (axialConvection h w.2 w.1
+      (fun j => actualJet (u j) w) (beta · w)) =
       lowerConvolution n (axialConvection h w.2 w.1
-      (fun j => actualJet (u' j) w) (fun j => beta' j w)) := by
-    apply lowerConvolution_congr
-    intro i hi j hj
-    simp only [axialConvection, hu i hi, hu j hj, hbeta i hi]
-  have hc : lowerConvolution n (fun i j => (actualJet (phi i) w).value * (actualJet (phi j) w).value) =
-      lowerConvolution n (fun i j => (actualJet (phi' i) w).value * (actualJet (phi' j) w).value) := by
-    apply lowerConvolution_congr
-    intro i hi j hj
-    rw [hphi i hi, hphi j hj]
-  simp only [actualLowerSource, lowerSource, ha, hb, hc,
+      (fun j => actualJet (u' j) w) (beta' · w)) by
+      apply lowerConvolution_congr
+      intro i hi j hj
+      simp [axialConvection, hu i hi, hu j hj, hbeta i hi]), (show lowerConvolution n (fun i j => (actualJet (phi i) w).value * (actualJet (phi j) w).value) =
+      lowerConvolution n (fun i j => (actualJet (phi' i) w).value * (actualJet (phi' j) w).value) by
+      apply lowerConvolution_congr
+      intro i hi j hj
+      rw [hphi i hi, hphi j hj]),
     precedingDiffusion_congr h (angularPower h) hphi,
     precedingDiffusion_congr h (axialPower h) hu]
 
@@ -600,24 +557,21 @@ noncomputable def averageDefect (u : InnerProfile) : InnerProfile :=
   fun w => ProfileHistories.average u w - u w
 
 theorem betaValue_averageDefect (Ω : ProfileHistories.RadialDomain) {u : InnerProfile}
-    (hu : ContDiffOn ℝ ∞ u Ω.carrier) (h lam : ℝ) {w : InnerPoint}
+    (hu : ContDiffOn ℝ ∞ u Ω.carrier) h lam {w : InnerPoint}
     (hw : w ∈ Ω.carrier) (hX : w.1 ≠ 0) :
     betaValue h lam w.2 (actualJet u w) (actualJet (averageDefect u) w) =
       SlowDivergence.radialFlux h lam u w / w.1 := by
-  have hua := (hu.contDiffAt (Ω.isOpen.mem_nhds hw)).differentiableAt (by simp)
-  have haa := ((ProfileHistories.average_smooth Ω hu).contDiffAt
-    (Ω.isOpen.mem_nhds hw)).differentiableAt (by simp)
-  have hde : partialEta (averageDefect u) w =
-      partialEta (ProfileHistories.average u) w - partialEta u w := by
-    change (fderiv ℝ (fun v => ProfileHistories.average u v - u v) w) (0, 1) = _
-    rw [fderiv_fun_sub haa hua]
-    rfl
   rw [betaValue_eq_average_formula, SlowDivergence.radialFlux_div_radial h lam u hX]
-  simp only [actualJet]
-  rw [hde]
-  simp only [averageDefect, dScale, edge, ell, CoordinateAlgebra.D,
+  simp [actualJet]
+  rw [(show partialEta (averageDefect u) w =
+      partialEta (ProfileHistories.average u) w - partialEta u w by
+      change (fderiv ℝ (fun v => ProfileHistories.average u v - u v) w) (0, 1) = _
+      rw [fderiv_fun_sub (((ProfileHistories.average_smooth Ω hu).contDiffAt
+          (Ω.isOpen.mem_nhds hw)).differentiableAt (by simp)) ((hu.contDiffAt (Ω.isOpen.mem_nhds hw)).differentiableAt (by simp))]
+      rfl)]
+  simp [averageDefect, dScale, edge, ell, CoordinateAlgebra.D,
     CoordinateAlgebra.d, CoordinateAlgebra.L]
-  simp only [div_eq_mul_inv]
+  simp [div_eq_mul_inv]
   ring
 
 end ActualProfiles
@@ -650,149 +604,806 @@ noncomputable def coefficient1 (h : ℂ) (F : CoefficientData) : Coeff :=
 noncomputable def sourceField (h C : ℂ) (F : CoefficientData) : Field :=
   fun r z => forcing h C (r : ℂ) z (coefficientSource F (r ^ 2) z)
 
-theorem coefficient1_shape (h : ℂ) (F : CoefficientData) :
+theorem coefficient1_shape h F :
     DerivativeShape (coefficient1 h F) := by
   intro r z i j hij
   exact A1_shape h (r : ℂ) z _ i j hij
 
-theorem diagonal_eq_exponent (i : Fin 6) :
+theorem diagonal_eq_exponent i :
     (diagonal i : ℂ) = (exponent i : ℂ) := by
   fin_cases i <;> norm_num [diagonal, exponent]
 
- theorem coefficient0_parity (h lam C : ℂ) (F : CoefficientData) :
+ theorem coefficient0_parity h lam C F :
     CoefficientParity (coefficient0 h lam C F) := by
   intro r z i j
-  simp only [coefficient0, neg_sq, Complex.ofReal_neg]
+  simp [coefficient0, neg_sq, Complex.ofReal_neg]
   fin_cases i <;> fin_cases j <;> simp [A0, paritySign]
 
- theorem coefficient1_parity (h : ℂ) (F : CoefficientData) :
+ theorem coefficient1_parity h F :
     CoefficientParity (coefficient1 h F) := by
   intro r z i j
-  simp only [coefficient1, neg_sq, Complex.ofReal_neg]
+  simp [coefficient1, neg_sq, Complex.ofReal_neg]
   fin_cases i <;> fin_cases j <;> simp [A1, paritySign]
 
-theorem sourceField_parity (h C : ℂ) (F : CoefficientData) :
+theorem sourceField_parity h C F :
     ForcingParity (sourceField h C F) := by
   intro r z i
-  simp only [sourceField, neg_sq, Complex.ofReal_neg]
+  simp [sourceField, neg_sq, Complex.ofReal_neg]
   fin_cases i <;> simp [forcing, paritySign]
 
-private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData}
-    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (F i) (w.1 ^ 2, w.2)) (i : Fin 11) :
-    ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w :=
+private theorem data_square_contDiffAt {n} {F : CoefficientData}
+    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (F i) (w.1 ^ 2, w.2)) i :
+    ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w :=
   (hF i).comp w ((contDiffAt_fst.pow 2).prodMk contDiffAt_snd)
 
- theorem coefficient0_contDiffAt_of_pullback {n : WithTop ℕ∞} {h lam C : ℂ} {F : CoefficientData}
-    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w)
-    (hL : ell h w.2 ≠ 0) (i j : Fin 6) :
-    ContDiffAt ℝ n (fun v : ℝ × ℂ => coefficient0 h lam C F v.1 v.2 i j) w := by
-  have hdata := hF
+ theorem coefficient0_contDiffAt_of_pullback {n} {h lam C} {F}
+    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w)
+    (hL : ell h w.2 ≠ 0) i j :
+    ContDiffAt ℝ n (fun v => coefficient0 h lam C F v.1 v.2 i j) w := by
+  have hA := hF
   change 1 - 2 * h * w.2 ^ 2 ≠ 0 at hL
-  have hlinv : ContDiffAt ℝ n (fun v : ℝ × ℂ => (1 - 2 * h * v.2 ^ 2)⁻¹) w :=
+  have hC : ContDiffAt ℝ n (fun v => (1 - 2 * h * v.2 ^ 2)⁻¹) w :=
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))).inv hL
-  have hcoe : ContDiffAt ℝ n (fun v : ℝ × ℂ => (v.1 : ℂ)) w :=
+  have hB : ContDiffAt ℝ n (fun v => (v.1 : ℂ)) w :=
     Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst
-  fin_cases i <;> fin_cases j <;>
-    simp [coefficient0, A0, coefficientBase, axialValue, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
-    (repeat' first
-      | exact contDiffAt_const
-      | exact hdata _
-      | exact contDiffAt_snd
-      | exact hcoe
-      | exact hlinv
-      | apply ContDiffAt.add
-      | apply ContDiffAt.sub
-      | apply ContDiffAt.mul
-      | apply ContDiffAt.neg)
+  fin_cases i <;> fin_cases j <;> simp [coefficient0, A0, coefficientBase, axialValue, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv]
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · apply mul
+    · apply mul
+      · apply mul
+        · exact contDiffAt_const
+        · exact hB
+      · exact contDiffAt_const
+    · exact hA _
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · apply mul
+    · exact contDiffAt_const
+    · apply sub
+      · exact hA _
+      · apply mul
+        · apply mul
+          · exact contDiffAt_const
+          · apply sub
+            · exact contDiffAt_const
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact contDiffAt_snd
+              · exact hA _
+        · exact hC
+  · apply mul
+    · exact contDiffAt_const
+    · apply add <;> apply mul
+      · apply sub
+        · apply add <;> apply mul
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+            · exact contDiffAt_const
+          · exact hA _
+          · apply sub
+            · exact contDiffAt_const
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact contDiffAt_snd
+              · exact contDiffAt_snd
+          · exact hA _
+        · apply mul
+          · apply mul <;> apply mul
+            · exact contDiffAt_const
+            · exact contDiffAt_snd
+            · apply mul
+              · exact contDiffAt_const
+              · exact hB
+            · exact hB
+          · exact hA _
+      · exact hC
+      · apply mul
+        · apply mul
+          · apply mul
+            · exact contDiffAt_const
+            · exact contDiffAt_snd
+          · exact contDiffAt_const
+        · apply add
+          · apply mul
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact hB
+              · exact hB
+            · exact hA _
+          · exact hA _
+      · exact hC
+  · apply neg
+    apply mul
+    · apply mul
+      · apply mul
+        · apply mul
+          · exact contDiffAt_const
+          · exact contDiffAt_snd
+        · exact contDiffAt_const
+      · apply add
+        · apply mul
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact hB
+            · exact hB
+          · exact hA _
+        · exact hA _
+    · exact hC
+  · exact contDiffAt_const
+  · apply mul
+    · exact hB
+    · apply add
+      · apply mul
+        · apply sub
+          · exact contDiffAt_const
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+            · exact hA _
+        · exact hC
+      · exact hA _
+  · exact contDiffAt_const
+  · apply neg
+    apply mul
+    · apply mul
+      · apply mul
+        · apply mul <;> apply mul
+          · exact contDiffAt_const
+          · exact contDiffAt_snd
+          · apply mul
+            · exact contDiffAt_const
+            · exact hB
+          · exact hB
+        · exact contDiffAt_const
+      · exact hA _
+    · exact hC
+  · apply mul
+    · exact contDiffAt_const
+    · apply add
+      · apply add <;> apply mul
+        · apply mul
+          · exact contDiffAt_const
+          · apply sub
+            · exact contDiffAt_const
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact contDiffAt_snd
+              · exact hA _
+        · exact hC
+        · apply sub
+          · apply add <;> apply mul
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact contDiffAt_snd
+              · exact contDiffAt_const
+            · exact hA _
+            · apply sub
+              · exact contDiffAt_const
+              · apply mul
+                · apply mul
+                  · exact contDiffAt_const
+                  · exact contDiffAt_snd
+                · exact contDiffAt_snd
+            · exact hA _
+          · apply mul
+            · apply mul <;> apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+              · apply mul
+                · exact contDiffAt_const
+                · exact hB
+              · exact hB
+            · exact hA _
+        · exact hC
+      · apply mul
+        · apply mul <;> apply mul
+          · apply mul
+            · exact contDiffAt_const
+            · exact contDiffAt_snd
+          · exact contDiffAt_const
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact hB
+            · exact hB
+          · exact hA _
+        · exact hC
+  · apply neg
+    apply mul
+    · apply mul <;> apply mul
+      · apply mul
+        · exact contDiffAt_const
+        · exact contDiffAt_snd
+      · exact contDiffAt_const
+      · apply mul
+        · apply mul
+          · exact contDiffAt_const
+          · exact hB
+        · exact hB
+      · exact hA _
+    · exact hC
+  · apply mul
+    · apply mul
+      · apply mul
+        · exact contDiffAt_const
+        · exact contDiffAt_snd
+      · exact contDiffAt_const
+    · exact hC
+  · exact contDiffAt_const
+  · apply mul
+    · exact hB
+    · apply add
+      · apply mul
+        · apply sub
+          · exact contDiffAt_const
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+            · exact hA _
+        · exact hC
+      · exact hA _
 
- theorem coefficient1_contDiffAt_of_pullback {n : WithTop ℕ∞} {h : ℂ} {F : CoefficientData}
-    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w)
-    (hL : ell h w.2 ≠ 0) (i j : Fin 6) :
-    ContDiffAt ℝ n (fun v : ℝ × ℂ => coefficient1 h F v.1 v.2 i j) w := by
-  have hdata := hF
+ theorem coefficient1_contDiffAt_of_pullback {n} {h} {F}
+    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w)
+    (hL : ell h w.2 ≠ 0) i j :
+    ContDiffAt ℝ n (fun v => coefficient1 h F v.1 v.2 i j) w := by
+  have hA := hF
   change 1 - 2 * h * w.2 ^ 2 ≠ 0 at hL
-  have hlinv : ContDiffAt ℝ n (fun v : ℝ × ℂ => (1 - 2 * h * v.2 ^ 2)⁻¹) w :=
+  have hC : ContDiffAt ℝ n (fun v => (1 - 2 * h * v.2 ^ 2)⁻¹) w :=
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))).inv hL
-  have hcoe : ContDiffAt ℝ n (fun v : ℝ × ℂ => (v.1 : ℂ)) w :=
+  have hB : ContDiffAt ℝ n (fun v => (v.1 : ℂ)) w :=
     Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst
-  fin_cases i <;> fin_cases j <;>
-    simp [coefficient1, A1, coefficientBase, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
-    (repeat' first
-      | exact contDiffAt_const
-      | exact hdata _
-      | exact contDiffAt_snd
-      | exact hcoe
-      | exact hlinv
-      | apply ContDiffAt.add
-      | apply ContDiffAt.sub
-      | apply ContDiffAt.mul
-      | apply ContDiffAt.neg)
+  fin_cases i <;> fin_cases j <;> simp [coefficient1, A1, coefficientBase, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv]
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · apply mul
+    · apply mul
+      · exact contDiffAt_const
+      · apply add <;> apply mul
+        · exact contDiffAt_const
+        · exact contDiffAt_snd
+        · apply sub
+          · exact contDiffAt_const
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+            · exact contDiffAt_snd
+        · exact hA _
+    · exact hC
+  · apply neg
+    apply mul
+    · apply mul
+      · apply mul
+        · exact contDiffAt_const
+        · apply sub
+          · exact contDiffAt_const
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+            · exact contDiffAt_snd
+      · apply add
+        · apply mul
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact hB
+            · exact hB
+          · exact hA _
+        · exact hA _
+    · exact hC
+  · apply neg
+    apply mul
+    · apply mul
+      · apply mul
+        · exact contDiffAt_const
+        · apply sub
+          · exact contDiffAt_const
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact contDiffAt_snd
+            · exact contDiffAt_snd
+      · apply add
+        · apply mul
+          · apply mul
+            · apply mul
+              · exact contDiffAt_const
+              · exact hB
+            · exact hB
+          · exact hA _
+        · exact hA _
+    · exact hC
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · exact contDiffAt_const
+  · apply mul
+    · apply mul
+      · exact contDiffAt_const
+      · apply sub
+        · apply add <;> apply mul
+          · exact contDiffAt_const
+          · exact contDiffAt_snd
+          · apply sub
+            · exact contDiffAt_const
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact contDiffAt_snd
+              · exact contDiffAt_snd
+          · exact hA _
+        · apply mul
+          · apply sub
+            · exact contDiffAt_const
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact contDiffAt_snd
+              · exact contDiffAt_snd
+          · apply mul
+            · apply mul
+              · apply mul
+                · exact contDiffAt_const
+                · exact hB
+              · exact hB
+            · exact hA _
+    · exact hC
+  · apply neg
+    apply mul
+    · apply mul <;> apply mul
+      · exact contDiffAt_const
+      · apply sub
+        · exact contDiffAt_const
+        · apply mul
+          · apply mul
+            · exact contDiffAt_const
+            · exact contDiffAt_snd
+          · exact contDiffAt_snd
+      · apply mul
+        · apply mul
+          · exact contDiffAt_const
+          · exact hB
+        · exact hB
+      · exact hA _
+    · exact hC
+  · apply mul
+    · apply mul
+      · exact contDiffAt_const
+      · apply sub
+        · exact contDiffAt_const
+        · apply mul
+          · apply mul
+            · exact contDiffAt_const
+            · exact contDiffAt_snd
+          · exact contDiffAt_snd
+    · exact hC
+  · exact contDiffAt_const
+  · exact contDiffAt_const
 
- theorem sourceField_contDiffAt_of_pullback {n : WithTop ℕ∞} {h C : ℂ} {F : CoefficientData}
-    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w)
-    (hL : ell h w.2 ≠ 0) (i : Fin 6) :
-    ContDiffAt ℝ n (fun v : ℝ × ℂ => sourceField h C F v.1 v.2 i) w := by
-  have hdata := hF
+ theorem sourceField_contDiffAt_of_pullback {n} {h C} {F}
+    {w : ℝ × ℂ} (hF : ∀ i, ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w)
+    (hL : ell h w.2 ≠ 0) i :
+    ContDiffAt ℝ n (fun v => sourceField h C F v.1 v.2 i) w := by
   change 1 - 2 * h * w.2 ^ 2 ≠ 0 at hL
-  have hlinv : ContDiffAt ℝ n (fun v : ℝ × ℂ => (1 - 2 * h * v.2 ^ 2)⁻¹) w :=
-    (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))).inv hL
-  have hcoe : ContDiffAt ℝ n (fun v : ℝ × ℂ => (v.1 : ℂ)) w :=
-    Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst
   fin_cases i <;>
     simp [sourceField, forcing, coefficientSource, ell,
       Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
     (repeat' first
       | exact contDiffAt_const
-      | exact hdata _
+      | exact (hF) _
       | exact contDiffAt_snd
-      | exact hcoe
-      | exact hlinv
-      | apply ContDiffAt.add
-      | apply ContDiffAt.sub
-      | apply ContDiffAt.mul)
+      | exact (Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst : ContDiffAt ℝ n (fun v => (v.1 : ℂ)) w)
+      | exact ((contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))).inv hL : ContDiffAt ℝ n (fun v => (1 - 2 * h * v.2 ^ 2)⁻¹) w)
+      | apply add
+      | apply sub
+      | apply mul)
 
- theorem coefficient0_analyticAt {h lam C : ℂ} {F : CoefficientData} {r : ℝ} {z : ℂ}
-    (hF : ∀ i, AnalyticAt ℂ (fun v => F i (r ^ 2, v)) z) (hL : ell h z ≠ 0) (i j : Fin 6) :
-    AnalyticAt ℂ (fun v => coefficient0 h lam C F r v i j) z := by
+ theorem coefficient0_analyticAt {h lam C} {F} {r} {z}
+    (hF : ∀ i, AnalyticAt ℂ (fun v => F i (r ^ 2, v)) z) (hL : ell h z ≠ 0) i j :
+    AnalyticAt ℂ (coefficient0 h lam C F r · i j) z := by
   change 1 - 2 * h * z ^ 2 ≠ 0 at hL
-  have hlinv : AnalyticAt ℂ (fun v : ℂ => (1 - 2 * h * v ^ 2)⁻¹) z :=
+  have hA : AnalyticAt ℂ (fun v => (1 - 2 * h * v ^ 2)⁻¹) z :=
     (analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))).inv hL
-  fin_cases i <;> fin_cases j <;>
-    simp [coefficient0, A0, coefficientBase, axialValue, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
-    (repeat' first
-      | exact analyticAt_const
-      | exact hF _
-      | exact analyticAt_id
-      | exact hlinv
-      | apply AnalyticAt.fun_add
-      | apply AnalyticAt.fun_sub
-      | apply AnalyticAt.fun_mul
-      | apply AnalyticAt.fun_neg)
+  fin_cases i <;> fin_cases j <;> simp [coefficient0, A0, coefficientBase, axialValue, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv]
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_mul
+    · exact analyticAt_const
+    · exact hF _
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_mul
+    · exact analyticAt_const
+    · apply AnalyticAt.fun_sub
+      · exact hF _
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_sub
+            · exact analyticAt_const
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact hF _
+        · exact hA
+  · apply AnalyticAt.fun_mul
+    · exact analyticAt_const
+    · apply AnalyticAt.fun_add <;> apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_sub
+        · apply AnalyticAt.fun_add <;> apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact analyticAt_const
+          · exact hF _
+          · apply AnalyticAt.fun_sub
+            · exact analyticAt_const
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact analyticAt_id
+          · exact hF _
+        · apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact analyticAt_const
+          · exact hF _
+      · exact hA
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact analyticAt_id
+          · exact analyticAt_const
+        · apply AnalyticAt.fun_add
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact hF _
+          · exact hF _
+      · exact hA
+  · apply AnalyticAt.fun_neg
+    apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · exact analyticAt_id
+        · exact analyticAt_const
+      · apply AnalyticAt.fun_add
+        · apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · exact hF _
+        · exact hF _
+    · exact hA
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_mul
+    · exact analyticAt_const
+    · apply AnalyticAt.fun_add
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_sub
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact hF _
+        · exact hA
+      · exact hF _
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_neg
+    apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact analyticAt_id
+          · exact analyticAt_const
+        · exact analyticAt_const
+      · exact hF _
+    · exact hA
+  · apply AnalyticAt.fun_mul
+    · exact analyticAt_const
+    · apply AnalyticAt.fun_add
+      · apply AnalyticAt.fun_add <;> apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_sub
+            · exact analyticAt_const
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact hF _
+        · exact hA
+        · apply AnalyticAt.fun_sub
+          · apply AnalyticAt.fun_add <;> apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact analyticAt_const
+            · exact hF _
+            · apply AnalyticAt.fun_sub
+              · exact analyticAt_const
+              · apply AnalyticAt.fun_mul
+                · apply AnalyticAt.fun_mul
+                  · exact analyticAt_const
+                  · exact analyticAt_id
+                · exact analyticAt_id
+            · exact hF _
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact analyticAt_const
+            · exact hF _
+        · exact hA
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_mul <;> apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact analyticAt_id
+          · exact analyticAt_const
+          · exact analyticAt_const
+          · exact hF _
+        · exact hA
+  · apply AnalyticAt.fun_neg
+    apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul <;> apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_mul
+        · exact analyticAt_const
+        · exact analyticAt_id
+      · exact analyticAt_const
+      · exact analyticAt_const
+      · exact hF _
+    · exact hA
+  · apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_mul
+        · exact analyticAt_const
+        · exact analyticAt_id
+      · exact analyticAt_const
+    · exact hA
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_mul
+    · exact analyticAt_const
+    · apply AnalyticAt.fun_add
+      · apply AnalyticAt.fun_mul
+        · apply AnalyticAt.fun_sub
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact hF _
+        · exact hA
+      · exact hF _
 
- theorem coefficient1_analyticAt {h : ℂ} {F : CoefficientData} {r : ℝ} {z : ℂ}
-    (hF : ∀ i, AnalyticAt ℂ (fun v => F i (r ^ 2, v)) z) (hL : ell h z ≠ 0) (i j : Fin 6) :
-    AnalyticAt ℂ (fun v => coefficient1 h F r v i j) z := by
+ theorem coefficient1_analyticAt {h} {F} {r} {z}
+    (hF : ∀ i, AnalyticAt ℂ (fun v => F i (r ^ 2, v)) z) (hL : ell h z ≠ 0) i j :
+    AnalyticAt ℂ (coefficient1 h F r · i j) z := by
   change 1 - 2 * h * z ^ 2 ≠ 0 at hL
-  have hlinv : AnalyticAt ℂ (fun v : ℂ => (1 - 2 * h * v ^ 2)⁻¹) z :=
+  have hA : AnalyticAt ℂ (fun v => (1 - 2 * h * v ^ 2)⁻¹) z :=
     (analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))).inv hL
-  fin_cases i <;> fin_cases j <;>
-    simp [coefficient1, A1, coefficientBase, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
-    (repeat' first
-      | exact analyticAt_const
-      | exact hF _
-      | exact analyticAt_id
-      | exact hlinv
-      | apply AnalyticAt.fun_add
-      | apply AnalyticAt.fun_sub
-      | apply AnalyticAt.fun_mul
-      | apply AnalyticAt.fun_neg)
+  fin_cases i <;> fin_cases j <;> simp [coefficient1, A1, coefficientBase, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv]
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · exact analyticAt_const
+      · apply AnalyticAt.fun_add <;> apply AnalyticAt.fun_mul
+        · exact analyticAt_const
+        · exact analyticAt_id
+        · apply AnalyticAt.fun_sub
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact analyticAt_id
+        · exact hF _
+    · exact hA
+  · apply AnalyticAt.fun_neg
+    apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_mul
+        · exact analyticAt_const
+        · apply AnalyticAt.fun_sub
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact analyticAt_id
+      · apply AnalyticAt.fun_add
+        · apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · exact hF _
+        · exact hF _
+    · exact hA
+  · apply AnalyticAt.fun_neg
+    apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · apply AnalyticAt.fun_mul
+        · exact analyticAt_const
+        · apply AnalyticAt.fun_sub
+          · exact analyticAt_const
+          · apply AnalyticAt.fun_mul
+            · apply AnalyticAt.fun_mul
+              · exact analyticAt_const
+              · exact analyticAt_id
+            · exact analyticAt_id
+      · apply AnalyticAt.fun_add
+        · apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · exact hF _
+        · exact hF _
+    · exact hA
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · exact analyticAt_const
+  · apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · exact analyticAt_const
+      · apply AnalyticAt.fun_sub
+        · apply AnalyticAt.fun_add <;> apply AnalyticAt.fun_mul
+          · exact analyticAt_const
+          · exact analyticAt_id
+          · apply AnalyticAt.fun_sub
+            · exact analyticAt_const
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact analyticAt_id
+          · exact hF _
+        · apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_sub
+            · exact analyticAt_const
+            · apply AnalyticAt.fun_mul
+              · apply AnalyticAt.fun_mul
+                · exact analyticAt_const
+                · exact analyticAt_id
+              · exact analyticAt_id
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact hF _
+    · exact hA
+  · apply AnalyticAt.fun_neg
+    apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul <;> apply AnalyticAt.fun_mul
+      · exact analyticAt_const
+      · apply AnalyticAt.fun_sub
+        · exact analyticAt_const
+        · apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact analyticAt_id
+          · exact analyticAt_id
+      · exact analyticAt_const
+      · exact hF _
+    · exact hA
+  · apply AnalyticAt.fun_mul
+    · apply AnalyticAt.fun_mul
+      · exact analyticAt_const
+      · apply AnalyticAt.fun_sub
+        · exact analyticAt_const
+        · apply AnalyticAt.fun_mul
+          · apply AnalyticAt.fun_mul
+            · exact analyticAt_const
+            · exact analyticAt_id
+          · exact analyticAt_id
+    · exact hA
+  · exact analyticAt_const
+  · exact analyticAt_const
 
- theorem sourceField_analyticAt {h C : ℂ} {F : CoefficientData} {r : ℝ} {z : ℂ}
-    (hF : ∀ i, AnalyticAt ℂ (fun v => F i (r ^ 2, v)) z) (hL : ell h z ≠ 0) (i : Fin 6) :
-    AnalyticAt ℂ (fun v => sourceField h C F r v i) z := by
+ theorem sourceField_analyticAt {h C} {F} {r} {z}
+    (hF : ∀ i, AnalyticAt ℂ (fun v => F i (r ^ 2, v)) z) (hL : ell h z ≠ 0) i :
+    AnalyticAt ℂ (sourceField h C F r · i) z := by
   change 1 - 2 * h * z ^ 2 ≠ 0 at hL
-  have hlinv : AnalyticAt ℂ (fun v : ℂ => (1 - 2 * h * v ^ 2)⁻¹) z :=
-    (analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))).inv hL
   fin_cases i <;>
     simp [sourceField, forcing, coefficientSource, pressureSource, ell,
       Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
@@ -800,31 +1411,31 @@ private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData
       | exact analyticAt_const
       | exact hF _
       | exact analyticAt_id
-      | exact hlinv
+      | exact ((analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))).inv hL : AnalyticAt ℂ (fun v => (1 - 2 * h * v ^ 2)⁻¹) z)
       | apply AnalyticAt.fun_add
       | apply AnalyticAt.fun_sub
       | apply AnalyticAt.fun_mul)
 
 
-theorem coefficient0_contDiffOn_of_pullback {n : WithTop ℕ∞} {h lam C : ℂ}
-    {F : CoefficientData} {S : Set (ℝ × ℂ)}
-    (hF : ∀ w ∈ S, ∀ i, ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w)
-    (hL : ∀ w ∈ S, ell h w.2 ≠ 0) (i j : Fin 6) :
-    ContDiffOn ℝ n (fun v : ℝ × ℂ => coefficient0 h lam C F v.1 v.2 i j) S :=
+theorem coefficient0_contDiffOn_of_pullback {n} {h lam C}
+    {F} {S : Set (ℝ × ℂ)}
+    (hF : ∀ w ∈ S, ∀ i, ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w)
+    (hL : ∀ w ∈ S, ell h w.2 ≠ 0) i j :
+    ContDiffOn ℝ n (fun v => coefficient0 h lam C F v.1 v.2 i j) S :=
   fun w hw => (coefficient0_contDiffAt_of_pullback (hF w hw) (hL w hw) i j).contDiffWithinAt
 
-theorem coefficient1_contDiffOn_of_pullback {n : WithTop ℕ∞} {h : ℂ}
-    {F : CoefficientData} {S : Set (ℝ × ℂ)}
-    (hF : ∀ w ∈ S, ∀ i, ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w)
-    (hL : ∀ w ∈ S, ell h w.2 ≠ 0) (i j : Fin 6) :
-    ContDiffOn ℝ n (fun v : ℝ × ℂ => coefficient1 h F v.1 v.2 i j) S :=
+theorem coefficient1_contDiffOn_of_pullback {n} {h}
+    {F} {S : Set (ℝ × ℂ)}
+    (hF : ∀ w ∈ S, ∀ i, ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w)
+    (hL : ∀ w ∈ S, ell h w.2 ≠ 0) i j :
+    ContDiffOn ℝ n (fun v => coefficient1 h F v.1 v.2 i j) S :=
   fun w hw => (coefficient1_contDiffAt_of_pullback (hF w hw) (hL w hw) i j).contDiffWithinAt
 
-theorem sourceField_contDiffOn_of_pullback {n : WithTop ℕ∞} {h C : ℂ}
-    {F : CoefficientData} {S : Set (ℝ × ℂ)}
-    (hF : ∀ w ∈ S, ∀ i, ContDiffAt ℝ n (fun v : ℝ × ℂ => F i (v.1 ^ 2, v.2)) w)
-    (hL : ∀ w ∈ S, ell h w.2 ≠ 0) (i : Fin 6) :
-    ContDiffOn ℝ n (fun v : ℝ × ℂ => sourceField h C F v.1 v.2 i) S :=
+theorem sourceField_contDiffOn_of_pullback {n} {h C}
+    {F} {S : Set (ℝ × ℂ)}
+    (hF : ∀ w ∈ S, ∀ i, ContDiffAt ℝ n (fun v => F i (v.1 ^ 2, v.2)) w)
+    (hL : ∀ w ∈ S, ell h w.2 ≠ 0) i :
+    ContDiffOn ℝ n (fun v => sourceField h C F v.1 v.2 i) S :=
   fun w hw => (sourceField_contDiffAt_of_pullback (hF w hw) (hL w hw) i).contDiffWithinAt
 
 end ComplexCoefficients
@@ -843,80 +1454,61 @@ noncomputable def complexBase (b : BaseJet ℝ) : BaseJet ℂ :=
 noncomputable def complexSource (s : SourceJet ℝ) : SourceJet ℂ :=
   ⟨s.angular, s.axial, s.pressureProduct, s.omegaQuotient⟩
 
-theorem A0_ofReal (h lam C r eta : ℝ) (b : BaseJet ℝ) :
-    A0 (h : ℂ) (lam : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ) (complexBase b) =
-      (A0 h lam C r eta b).map Complex.ofReal := by
-  -- Normalize casts once before splitting into the 36 matrix entries.
-  simp only [A0, complexBase, complexJet, angularPower, axialPower,
-    axialValue, inverseSquare, a, dScale, ell, edge,
-    ← Complex.ofReal_zero, ← Complex.ofReal_one, ← Complex.ofReal_ofNat,
-    ← Complex.ofReal_add, ← Complex.ofReal_sub, ← Complex.ofReal_mul,
-    ← Complex.ofReal_div, ← Complex.ofReal_neg, ← Complex.ofReal_pow,
-    ← Complex.ofReal_inv]
-  apply Matrix.ext
-  intro i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-theorem A1_ofReal (h r eta : ℝ) (b : BaseJet ℝ) :
-    A1 (h : ℂ) (r : ℂ) (eta : ℂ) (complexBase b) =
-      (A1 h r eta b).map Complex.ofReal := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [A1, complexBase, complexJet, dScale, ell, edge]
-
-theorem forcing_ofReal (h C r eta : ℝ) (s : SourceJet ℝ) :
-    forcing (h : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ) (complexSource s) =
-      fun i => ((forcing h C r eta s i : ℝ) : ℂ) := by
-  ext i
-  fin_cases i <;>
-    simp [forcing, complexSource, pressureSource, inverseSquare, ell]
-
-theorem diagonal_ofReal (i : Fin 6) :
-    (diagonal i : ℂ) = ((diagonal i : ℝ) : ℂ) := by
-  fin_cases i <;> norm_num [diagonal]
-
-/-- Taking real parts commutes with the explicit system at real input jets. -/
-theorem matrixRHS_realPart (h lam C r eta : ℝ) (b : BaseJet ℝ) (s : SourceJet ℝ)
-    (w v : Vec) (i : Fin 6) :
-    (matrixRHS (h : ℂ) (lam : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ)
-      (complexBase b) (complexSource s) w v i).re =
-    matrixRHS h lam C r eta b s (fun j => (w j).re) (fun j => (v j).re) i := by
-  simp only [matrixRHS, A0_ofReal, A1_ofReal, forcing_ofReal, Pi.add_apply, Complex.add_re]
-  simp [Matrix.mulVec, dotProduct, Matrix.map]
-
 noncomputable def realTrace (W : Field) (r eta : ℝ) (i : Fin 6) : ℝ :=
   (W r (eta : ℂ) i).re
 
 /-- A complex solution with real coefficients yields a real solution by
 componentwise real part. Both radial and parameter derivatives in the result
 are actual real derivatives; no reality of the chosen complex solution is assumed. -/
-theorem realTrace_solves_system (h lam C r eta : ℝ) (b : BaseJet ℝ) (s : SourceJet ℝ)
-    (W : Field)
-    (hr : ∀ i, DifferentiableAt ℝ (fun q => W q (eta : ℂ) i) r)
-    (hz : ∀ i, DifferentiableAt ℂ (fun z => W r z i) (eta : ℂ))
-    (hW : ∀ i, deriv (fun q => W q (eta : ℂ) i) r +
+theorem realTrace_solves_system (h lam C r eta : ℝ) b s
+    W
+    (hr : ∀ i, DifferentiableAt ℝ (W · (eta : ℂ) i) r)
+    (hz : ∀ i, DifferentiableAt ℂ (W r · i) (eta : ℂ))
+    (hW : ∀ i, deriv (W · (eta : ℂ) i) r +
       (diagonal i : ℂ) / (r : ℂ) * W r (eta : ℂ) i =
       matrixRHS (h : ℂ) (lam : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ)
         (complexBase b) (complexSource s) (W r (eta : ℂ))
-        (fun j => deriv (fun z => W r z j) (eta : ℂ)) i) :
-    ∀ i, deriv (fun q => realTrace W q eta i) r +
+        (fun j => deriv (W r · j) (eta : ℂ)) i) :
+    ∀ i, deriv (realTrace W · eta i) r +
       (diagonal i : ℝ) / r * realTrace W r eta i =
       matrixRHS h lam C r eta b s (realTrace W r eta)
-        (fun j => deriv (fun z => realTrace W r z j) eta) i := by
-  have hrd (i : Fin 6) : deriv (fun q => realTrace W q eta i) r =
-      (deriv (fun q => W q (eta : ℂ) i) r).re := by
-    exact (Complex.reCLM.hasFDerivAt.comp_hasDerivAt r (hr i).hasDerivAt).deriv
-  have hzd (i : Fin 6) : deriv (fun z => realTrace W r z i) eta =
-      (deriv (fun z => W r z i) (eta : ℂ)).re :=
+        (fun j => deriv (realTrace W r · j) eta) i := by
+  have hzd (i : Fin 6) : deriv (realTrace W r · i) eta =
+      (deriv (W r · i) (eta : ℂ)).re :=
     (hz i).hasDerivAt.real_of_complex.deriv
   intro i
   have he := congrArg Complex.re (hW i)
-  have hc : (diagonal i : ℂ) / (r : ℂ) = (((diagonal i : ℝ) / r : ℝ) : ℂ) := by
-    rw [diagonal_ofReal, Complex.ofReal_div]
-  rw [Complex.add_re, hc, Complex.mul_re, matrixRHS_realPart] at he
-  rw [hrd i]
+  have matrixRHS_realPart (h lam C r eta : ℝ) (b : BaseJet ℝ) (s : SourceJet ℝ)
+      (w v : Vec) (i : Fin 6) :
+      (matrixRHS (h : ℂ) (lam : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ)
+        (complexBase b) (complexSource s) w v i).re =
+      matrixRHS h lam C r eta b s (fun j => (w j).re) (fun j => (v j).re) i := by
+    have A0_ofReal (h lam C r eta : ℝ) (b : BaseJet ℝ) :
+        A0 (h : ℂ) (lam : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ) (complexBase b) =
+          (A0 h lam C r eta b).map Complex.ofReal := by
+      -- Normalize casts once before splitting into the 36 matrix entries.
+      simp [A0, complexBase, complexJet, angularPower, axialPower,
+        axialValue, inverseSquare, a, dScale, ell, edge,
+        ← Complex.ofReal_zero, ← Complex.ofReal_one, ← Complex.ofReal_ofNat,
+        ← Complex.ofReal_add, ← Complex.ofReal_sub, ← Complex.ofReal_mul,
+        ← Complex.ofReal_div, ← Complex.ofReal_neg, ← Complex.ofReal_pow,
+        ← Complex.ofReal_inv]
+      apply Matrix.ext
+      intro i j
+      fin_cases i <;> fin_cases j <;> rfl
+    simp [matrixRHS, A0_ofReal, (fun (h r eta : ℝ) b ↦ show A1 (h : ℂ) (r : ℂ) (eta : ℂ) (complexBase b) =
+          (A1 h r eta b).map Complex.ofReal by
+        ext i j
+        fin_cases i <;> fin_cases j <;> simp [A1, complexBase, complexJet, dScale, ell, edge]), (fun (h C r eta : ℝ) s ↦ show forcing (h : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ) (complexSource s) =
+          fun i => ((forcing h C r eta s i : ℝ) : ℂ) by
+        ext i
+        fin_cases i <;> simp [forcing, complexSource, pressureSource, inverseSquare, ell]), Pi.add_apply, Complex.add_re]
+    simp [Matrix.mulVec, dotProduct, Matrix.map]
+  rw [Complex.add_re, (show (diagonal i : ℂ) / (r : ℂ) = (((diagonal i : ℝ) / r : ℝ) : ℂ) by rw [(fun i ↦ show (diagonal i : ℂ) = ((diagonal i : ℝ) : ℂ) by fin_cases i <;> norm_num [diagonal]), Complex.ofReal_div]), Complex.mul_re, matrixRHS_realPart] at he
+  rw [(fun i ↦ show deriv (realTrace W · eta i) r =
+      (deriv (W · (eta : ℂ) i) r).re by exact (Complex.reCLM.hasFDerivAt.comp_hasDerivAt r (hr i).hasDerivAt).deriv) i]
   simp_rw [hzd]
-  simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at he
+  simp [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at he
   exact he
 
 end RealOutput

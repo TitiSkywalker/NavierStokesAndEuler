@@ -76,14 +76,6 @@ def cutoffDirectionalMap (L : Cutoff → E)
     (hsmul : ∀ χ c, L (χ.scale c) = c • L χ) (χ : Cutoff) (a : Space) :
     cutoffDirectionalMap L hadd hsmul χ a = L (χ.directional a) := rfl
 
-theorem cutoffOperation_differenceError (L : Cutoff → E)
-    (hsmul : ∀ χ c, L (χ.scale c) = c • L χ)
-    (hsub : ∀ χ ψ, L (χ.sub ψ) = L χ - L ψ) (χ : Cutoff) (a b : Space) :
-    L ((χ.translate a).differenceError (b-a) 1) =
-      L (χ.translate b) - L (χ.translate a) - L ((χ.translate a).directional (b-a)) := by
-  rw [Cutoff.differenceError, hsub, Cutoff.differenceQuotient, hsmul, hsub]
-  simp only [inv_one, one_smul, Cutoff.translate_add, add_sub_cancel]
-
 /-- The proved cutoff dual norm and a genuine Taylor remainder give the full Fréchet derivative. -/
 theorem cutoffOperation_hasFDerivAt (L : Cutoff → E)
     (hadd : ∀ χ ψ, L (χ.add ψ) = L χ + L ψ)
@@ -93,26 +85,26 @@ theorem cutoffOperation_hasFDerivAt (L : Cutoff → E)
     HasFDerivAt (fun b : Space => L (χ.translate b))
       (cutoffDirectionalMap L hadd hsmul (χ.translate a)) a := by
   obtain ⟨R, M₂, M₃, hM₂, hM₃, hs, h₂, h₃⟩ := (χ.translate a).exists_taylor_controls
-  have hstep : ∀ᶠ b : Space in 𝓝 a, ‖b-a‖ ≤ 1 := by
-    have hc : ContinuousAt (fun b : Space => ‖b-a‖) a := by fun_prop
-    exact (hc.eventually (gt_mem_nhds (by simp : ‖a-a‖ < 1))).mono (fun _ h => h.le)
-  have hrem (b : Space) (hb : ‖b-a‖ ≤ 1) :
-      ‖L (χ.translate b) - L (χ.translate a) -
-        cutoffDirectionalMap L hadd hsmul (χ.translate a) (b-a)‖ ≤
-          cutoffDifferenceConstant R M₂ M₃ * ‖b-a‖^2 := by
-    rw [cutoffDirectionalMap_apply, ← cutoffOperation_differenceError L hsmul hsub]
-    have H := (hbound _).trans
-      (cutoffBound_differenceError (χ.translate a) R M₂ M₃ hM₂ hM₃ hs h₂ h₃
-        (b-a) 1 one_ne_zero (by simpa only [one_smul] using hb))
-    simpa only [abs_one, mul_one] using H
-  apply hasFDerivAt_iff_tendsto.mpr
+  apply hasFDerivAt_iff_tendsto.2
   refine squeeze_zero' (Eventually.of_forall (fun b =>
-    mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (norm_nonneg _))) ?_ ?_
+    mul_nonneg (inv_nonneg.2 (norm_nonneg _)) (norm_nonneg _))) ?_ ?_
       (g := fun b : Space => cutoffDifferenceConstant R M₂ M₃ * ‖b-a‖)
-  · filter_upwards [hstep] with b hb
+  · filter_upwards [(show ∀ᶠ b : Space in 𝓝 a, ‖b-a‖ ≤ 1 by
+      exact ((show ContinuousAt (fun b : Space => ‖b-a‖) a by fun_prop).eventually (gt_mem_nhds (by simp : ‖a-a‖ < 1))).mono (fun _ h => h.le))] with b hb
     calc
       _ ≤ ‖b-a‖⁻¹ * (cutoffDifferenceConstant R M₂ M₃ * ‖b-a‖^2) :=
-        mul_le_mul_of_nonneg_left (hrem b hb) (inv_nonneg.mpr (norm_nonneg _))
+        mul_le_mul_of_nonneg_left ((fun (b : Space) (hb : ‖b-a‖ ≤ 1) ↦ show ‖L (χ.translate b) - L (χ.translate a) -
+        cutoffDirectionalMap L hadd hsmul (χ.translate a) (b-a)‖ ≤
+          cutoffDifferenceConstant R M₂ M₃ * ‖b-a‖^2 by
+            rw [cutoffDirectionalMap_apply, ← (fun (L : Cutoff → E)
+              (hsmul : ∀ χ c, L (χ.scale c) = c • L χ)
+              (hsub : ∀ χ ψ, L (χ.sub ψ) = L χ - L ψ) (χ : Cutoff) (a b : Space) ↦ show L ((χ.translate a).differenceError (b-a) 1) =
+                L (χ.translate b) - L (χ.translate a) - L ((χ.translate a).directional (b-a)) by
+                rw [Cutoff.differenceError, hsub, Cutoff.differenceQuotient, hsmul, hsub]
+                simp only [inv_one, one_smul, Cutoff.translate_add, add_sub_cancel]) L hsmul hsub]
+            simpa only [abs_one, mul_one] using ((hbound _).trans
+                (cutoffBound_differenceError (χ.translate a) R M₂ M₃ hM₂ hM₃ hs h₂ h₃
+                  (b-a) 1 one_ne_zero (by simpa only [one_smul] using hb)))) b hb) (inv_nonneg.2 (norm_nonneg _))
       _ = cutoffDifferenceConstant R M₂ M₃ * ‖b-a‖ := by
         by_cases h : ‖b-a‖ = 0
         · simp only [h, inv_zero, zero_mul, mul_zero]
@@ -127,22 +119,21 @@ theorem cutoffOperation_contDiff (L : Cutoff → E)
     (hsub : ∀ χ ψ, L (χ.sub ψ) = L χ - L ψ)
     (hbound : ∀ χ, ‖L χ‖ ≤ cutoffBound χ) (χ : Cutoff) :
     ContDiff ℝ ∞ (fun a : Space => L (χ.translate a)) := by
-  have hnat : ∀ n : ℕ, ∀ ψ : Cutoff, ContDiff ℝ n (fun a : Space => L (ψ.translate a)) := by
-    intro n
-    induction n with
-    | zero =>
-      intro ψ
-      exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr
-        (fun a => (cutoffOperation_hasFDerivAt L hadd hsmul hsub hbound ψ a).continuousAt))
-    | succ n ih =>
-      intro ψ
-      apply contDiff_succ_iff_hasFDerivAt.mpr
-      refine ⟨fun a => cutoffDirectionalMap L hadd hsmul (ψ.translate a), ?_,
-        fun a => cutoffOperation_hasFDerivAt L hadd hsmul hsub hbound ψ a⟩
-      apply contDiff_clm_apply_iff.mpr
-      intro b
-      simpa only [cutoffDirectionalMap_apply, Cutoff.directional_translate] using ih (ψ.directional b)
-  exact contDiff_iff_forall_nat_le.mpr (fun n _ => hnat n χ)
+  exact contDiff_iff_forall_nat_le.2 (fun n _ => (show ∀ n : ℕ, ∀ ψ : Cutoff, ContDiff ℝ n (fun a : Space => L (ψ.translate a)) by
+      intro n
+      induction n with
+      | zero =>
+        intro ψ
+        exact contDiff_zero.2 (continuous_iff_continuousAt.2
+          (fun a => (cutoffOperation_hasFDerivAt L hadd hsmul hsub hbound ψ a).continuousAt))
+      | succ n ih =>
+        intro ψ
+        apply contDiff_succ_iff_hasFDerivAt.2
+        refine ⟨fun a => cutoffDirectionalMap L hadd hsmul (ψ.translate a), ?_,
+          fun a => cutoffOperation_hasFDerivAt L hadd hsmul hsub hbound ψ a⟩
+        apply contDiff_clm_apply_iff.2
+        intro b
+        simpa only [cutoffDirectionalMap_apply, Cutoff.directional_translate] using ih (ψ.directional b)) n χ)
 
 end LinearCutoffOperation
 
@@ -152,9 +143,7 @@ theorem cutoffCurl_contDiff (χ : Cutoff) :
     cutoffCurl_norm_le χ
 
 theorem weakPotential_contDiff (χ : Cutoff) :
-    ContDiff ℝ ∞ (fun a : Space => weakPotential (χ.translate a)) :=
-  cutoffOperation_contDiff weakPotential weakPotential_add weakPotential_scale weakPotential_sub
-    weakPotential_operatorNorm_le χ
+    ContDiff ℝ ∞ (fun a : Space => weakPotential (χ.translate a)) := by simp [cutoffOperation_contDiff, weakPotential_add, weakPotential_scale, weakPotential_sub, weakPotential_operatorNorm_le]
 
 /-- Joint translation of both cutoffs is smooth in the full three-dimensional parameter. -/
 theorem mixedBoundaryOperator_contDiff (χ ψ : Cutoff) :

@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -33,7 +34,7 @@ open Set MeasureTheory EulerSmoothLimit EulerLiftedGradientSpace EulerLpTranslat
   EulerSobolevSourceExponent
 open scoped ContDiff
 
-theorem coarsen_graph_bounds (k ell : ℝ) (hk : 1 ≤ k) (hell : 0 < ell)
+theorem coarsen_graph_bounds k ell (hk : 1 ≤ k) (hell : 0 < ell)
     (hi : ell⁻¹ ≤ k^(3/4 : ℝ)) (A B C : SmoothL2Field Space)
     (ha : A.HasJetBound (k^(-(1/2 : ℝ)+1/4)) (ell⁻¹*k^(1+(1/4 : ℝ))))
     (hb : B.HasJetBound (k^(-(1/2 : ℝ)+1/4)) (ell⁻¹*k^(1+(1/4 : ℝ))))
@@ -43,22 +44,20 @@ theorem coarsen_graph_bounds (k ell : ℝ) (hk : 1 ≤ k) (hell : 0 < ell)
     A.HasJetBound k (k^2) ∧ B.HasJetBound k (k^2) ∧ C.HasJetBound k (k^2) ∧
       HasSupBound A.field k (k^2) ∧ HasSupBound B.field k (k^2) := by
   have hk0 : 0 ≤ k := zero_le_one.trans hk
-  have hsmall : k^(-(1/2 : ℝ)+1/4) ≤ k := by
-    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hk
+  have hA : k^(-(1/2 : ℝ)+1/4) ≤ k := by
+    simpa [rpow_one] using rpow_le_rpow_of_exponent_le hk
       (by norm_num : -(1/2 : ℝ)+1/4 ≤ 1)
-  have hlarge : k^(1/4 : ℝ) ≤ k := by
-    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hk (by norm_num : (1/4 : ℝ) ≤ 1)
   have hr : ell⁻¹*k^(1+(1/4 : ℝ)) ≤ k^2 := by
     calc
       _ ≤ k^(3/4 : ℝ)*k^(1+(1/4 : ℝ)) :=
-        mul_le_mul_of_nonneg_right hi (Real.rpow_nonneg hk0 _)
-      _ = k^2 := by rw [← Real.rpow_add (lt_of_lt_of_le zero_lt_one hk)]; norm_num
-  have hr0 : 0 ≤ ell⁻¹*k^(1+(1/4 : ℝ)) := mul_nonneg (inv_nonneg.mpr hell.le) (Real.rpow_nonneg hk0 _)
-  exact ⟨ha.mono (Real.rpow_nonneg hk0 _) hr0 hsmall hr,
-    hb.mono (Real.rpow_nonneg hk0 _) hr0 hsmall hr,
-    hc.mono (Real.rpow_nonneg hk0 _) hr0 hlarge hr,
-    has.mono (Real.rpow_nonneg hk0 _) hr0 hsmall hr,
-    hbs.mono (Real.rpow_nonneg hk0 _) hr0 hsmall hr⟩
+        mul_le_mul_of_nonneg_right hi (rpow_nonneg hk0 _)
+      _ = k^2 := by rw [← rpow_add (lt_of_lt_of_le zero_lt_one hk)]; norm_num
+  have hr0 : 0 ≤ ell⁻¹*k^(1+(1/4 : ℝ)) := mul_nonneg (inv_nonneg.2 hell.le) (rpow_nonneg hk0 _)
+  exact ⟨ha.mono (rpow_nonneg hk0 _) hr0 hA hr,
+    hb.mono (rpow_nonneg hk0 _) hr0 hA hr,
+    hc.mono (rpow_nonneg hk0 _) hr0 (show k^(1/4 : ℝ) ≤ k by simpa [rpow_one] using rpow_le_rpow_of_exponent_le hk (by norm_num : (1/4 : ℝ) ≤ 1)) hr,
+    has.mono (rpow_nonneg hk0 _) hr0 hA hr,
+    hbs.mono (rpow_nonneg hk0 _) hr0 hA hr⟩
 
 variable {P T : ℝ} [Fact (0 < P)] (G : EulerPhysicalGraphFlowBounds.Data P T)
   (k : ℝ) (m : Vector3) (hgraph : ∀ t z, graphConstraint k m (G.A.field t z)=0)
@@ -68,9 +67,9 @@ variable {P T : ℝ} [Fact (0 < P)] (G : EulerPhysicalGraphFlowBounds.Data P T)
   (hD : ∀ t, HasLabelBound K (D t)) (hV : ∀ t, HasLabelBound K (V t)) (hW : ∀ t, HasLabelBound K (W t))
 
 include hgraph hK hD hV hW in
-theorem exists_source_child_fields (q : ℕ) (hk : 69 ≤ k) (hKk : K ≤ k)
+theorem exists_source_child_fields q (hk : 69 ≤ k) (hKk : K ≤ k)
     (hbig : 2+45*embeddingCost ≤ k) (hcost : fixedCost q ≤ k)
-    (hb : ∀ t : Icc (0 : ℝ) T,
+    (hb : ∀ t,
       (G.displacementField k m ell hell t).HasJetBound k (k^2) ∧
       (G.velocityField k m ell hell t).HasJetBound k (k^2) ∧
       (G.accelerationFieldL2 k m ell hell t).HasJetBound k (k^2) ∧

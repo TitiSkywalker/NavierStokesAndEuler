@@ -36,7 +36,7 @@ structure SmoothRepairFamily (P : FiveProfileMoments.Patch) (b : ℝ)
     FiveProfileMoments.physicalMoments P b (A eta) (G eta) (coefficients N eta) = d N eta
   positive : ∀ N eta, eta ∈ region N → ∀ X, 0 < X →
     0 < FiveProfileMoments.physicalE P b (A eta) (coefficients N eta) X
-  rates : ∀ q : ℕ, ∃ Nq C : ℝ, 1 ≤ Nq ∧ 0 < C ∧ ∀ N : ℝ, Nq ≤ N →
+  rates : ∀ q, ∃ Nq C, 1 ≤ Nq ∧ 0 < C ∧ ∀ N, Nq ≤ N →
     JetBounds.FiniteJetBound q (coefficients N) S (C / N)
 
 variable {a m p₁ p₂ : Point → ℝ} {K B : Set Point}

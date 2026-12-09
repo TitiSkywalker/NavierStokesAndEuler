@@ -70,7 +70,7 @@ theorem joinedSourceProfiles_parity
     (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
     (hDM : ∀ t x, D.M.field t (-x) = D.M.field t x)
     (hBH : ∀ t x, B.H.field t (-x) = B.H.field t x)
-    (hprimaryParity : ProfileParity M.T primary) (p : ℕ) :
+    (hprimaryParity : ProfileParity M.T primary) p :
     ProfileParity M.T (joinedSourceProfiles P M D τ hτ hτT B primary p) :=
   joined_profiles_parity M D hT τ hτ hτT B (joinedSourceCoefficientData P M D τ hτ hτT B hT)
     rfl rfl rfl (joinedSourceCoefficientEven P M D τ hτ hτT B hF hDM) eM

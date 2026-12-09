@@ -20,6 +20,7 @@ public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
 public import Mathlib.Topology.UniformSpace.Pi
+open Fin
 
 @[expose] public section
 
@@ -36,26 +37,26 @@ open scoped Topology
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- One genuine derivative is controlled by its parent word and one available higher derivative. -/
-theorem word_square_le_parent {s n : ℕ} (h : n+2 ≤ s) (u : SobolevSpace period s)
-    (w : Fin n → Fin 4) (i : Fin 4) :
-    ‖word period u (by omega : n+1 ≤ s) (Fin.cons i w)‖^2 ≤
+theorem word_square_le_parent {s n} (h : n+2 ≤ s) u
+    w i :
+    ‖word period u (by omega : n+1 ≤ s) (cons i w)‖^2 ≤
       ‖word period u (by omega : n ≤ s) w‖*‖u‖ := by
   have hp := translation_derivative_pairing period (standardDirection i)
     (word period u (by omega : n ≤ s) w)
-    (word period u (by omega : n+1 ≤ s) (Fin.cons i w))
-    (word period u (by omega : n+1 ≤ s) (Fin.cons i w))
-    (word period u h (Fin.cons i (Fin.cons i w)))
+    (word period u (by omega : n+1 ≤ s) (cons i w))
+    (word period u (by omega : n+1 ≤ s) (cons i w))
+    (word period u h (cons i (cons i w)))
     (word_hasDerivAt period u (by omega : n < s) w i)
-    (word_hasDerivAt period u (by omega : n+1 < s) (Fin.cons i w) i)
+    (word_hasDerivAt period u (by omega : n+1 < s) (cons i w) i)
   rw [real_inner_self_eq_norm_sq] at hp
   calc
     _ = -inner ℝ (word period u (by omega : n ≤ s) w)
-        (word period u h (Fin.cons i (Fin.cons i w))) := hp
+        (word period u h (cons i (cons i w))) := hp
     _ ≤ |inner ℝ (word period u (by omega : n ≤ s) w)
-        (word period u h (Fin.cons i (Fin.cons i w)))| := neg_le_abs _
+        (word period u h (cons i (cons i w)))| := neg_le_abs _
     _ ≤ ‖word period u (by omega : n ≤ s) w‖*
-        ‖word period u h (Fin.cons i (Fin.cons i w))‖ := abs_real_inner_le_norm _ _
+        ‖word period u h (cons i (cons i w))‖ := abs_real_inner_le_norm _ _
     _ ≤ _ := mul_le_mul_of_nonneg_left
-      (word_norm_le period u ⟨⟨n+2,Nat.lt_succ_of_le h⟩,Fin.cons i (Fin.cons i w)⟩) (norm_nonneg _)
+      (word_norm_le period u ⟨⟨n+2,Nat.lt_succ_of_le h⟩,cons i (cons i w)⟩) (norm_nonneg _)
 
 end EulerSobolevInterpolation

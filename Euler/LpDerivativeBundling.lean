@@ -11,6 +11,7 @@ public import Init.Grind.Ext
 public import Init.Grind.Tactics
 public import Init.Notation
 public import Init.Prelude
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -31,20 +32,20 @@ variable {X P V : Type*} [MeasurableSpace X]
 def bundlingLinear : Lp (P →L[ℝ] V) 2 μ →ₗ[ℝ] (P →L[ℝ] Lp V 2 μ) where
   toFun := derivativeMap μ
   map_add' D E := by
-    apply ContinuousLinearMap.ext
+    apply ext
     intro a
-    exact ((ContinuousLinearMap.apply ℝ V a).compLpL 2 μ).map_add D E
+    exact ((apply ℝ V a).compLpL 2 μ).map_add D E
   map_smul' c D := by
-    apply ContinuousLinearMap.ext
+    apply ext
     intro a
-    exact ((ContinuousLinearMap.apply ℝ V a).compLpL 2 μ).map_smul c D
+    exact ((apply ℝ V a).compLpL 2 μ).map_smul c D
 
 def derivativeBundling : Lp (P →L[ℝ] V) 2 μ →L[ℝ] (P →L[ℝ] Lp V 2 μ) where
   toLinearMap := bundlingLinear μ
   cont := AddMonoidHomClass.continuous_of_bound (bundlingLinear (P := P) (V := V) μ) 1
     (fun D => by
       change ‖derivativeMap μ D‖ ≤ 1 * ‖D‖
-      simpa only [one_mul] using derivativeMap_norm_le μ D)
+      simpa [one_mul] using derivativeMap_norm_le μ D)
 
 @[simp] theorem derivativeBundling_apply (D : Lp (P →L[ℝ] V) 2 μ) :
     derivativeBundling μ D = derivativeMap μ D := rfl
@@ -52,6 +53,6 @@ def derivativeBundling : Lp (P →L[ℝ] V) 2 μ →L[ℝ] (P →L[ℝ] Lp V 2 �
 theorem derivativeBundling_norm_le_one : ‖derivativeBundling (P := P) (V := V) μ‖ ≤ 1 :=
   (derivativeBundling (P := P) (V := V) μ).opNorm_le_bound zero_le_one (fun D => by
     change ‖derivativeMap μ D‖ ≤ 1 * ‖D‖
-    simpa only [one_mul] using derivativeMap_norm_le μ D)
+    simpa [one_mul] using derivativeMap_norm_le μ D)
 
 end EulerLpDerivative

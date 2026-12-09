@@ -17,6 +17,7 @@ public import Init.Notation
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Std.Data.DTreeMap.Internal.Balancing
+open Real
 
 @[expose] public section
 
@@ -40,7 +41,7 @@ open CorrectionInitialization CorrectionInitialization.ActualPrimary
 open ActualSignedStageControls
 
 
-abbrev Label (B N0 : ℕ) := ActualSignedStageControls.SignedLabel B N0
+abbrev Label (B N0 : ℕ) := SignedLabel B N0
 abbrev Full := ActualSignedStageControls.FullPoint
 abbrev Copy := TorusInverse.Frequency
 abbrev CV := CurlClassBounds.ComplexVector
@@ -54,10 +55,6 @@ noncomputable def gridMask (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) : �
 noncomputable def dyadicFactor (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) : ℝ :=
   SquaredPartition.dyadicProfile (SimilarityCoordinates.coordinateQ (2 * h)
     ((nativePoint l n k x).1.2.2, (nativePoint l n k x).1.2.1))
-
-theorem mask_factor (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
-    ActualSignedStageControls.mask l k n x = dyadicFactor l k n x * gridMask l k n x :=
-  spatialMask_eq l.1 (nativePoint l n k x).1
 
 /-- The actual signed solve, changing only its slow mask. -/
 noncomputable def coefficients (request : ℕ → Full → SignedWaveUpdate.Vec2)
@@ -82,16 +79,18 @@ noncomputable def potential (request : ℕ → Full → SignedWaveUpdate.Vec2)
       (amplitude request l k n x)
 
 theorem scalar_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+    (l : Label B N0) (k : Copy) n (x : Full) :
     SignedWaveUpdate.signedScalar fullStrip (matrix l k) (target l k) request
-      (ActualSignedStageControls.mask l k) l.2 n x =
+      (mask l k) l.2 n x =
       dyadicFactor l k n x * SignedWaveUpdate.signedScalar fullStrip (matrix l k)
         (target l k) request (gridMask l k) l.2 n x := by
-  simp only [SignedWaveUpdate.signedScalar, mask_factor]
+  have mask_factor (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+      mask l k n x = dyadicFactor l k n x * gridMask l k n x := spatialMask_eq l.1 (nativePoint l n k x).1
+  simp [SignedWaveUpdate.signedScalar, mask_factor]
   ring
 
 theorem raw_amplitude_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+    (l : Label B N0) (k : Copy) n (x : Full) :
     (((parameters l).copyData ActualPrimaryBounds.strip request).raw k).amplitude n x =
       dyadicFactor l k n x • (coefficients request l k).amplitude n x := by
   rw [parameters_raw]
@@ -101,7 +100,7 @@ theorem raw_amplitude_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
   rw [ActualPeriodizedSignedRealization.coefficients_amplitude_at, scalar_factor, mul_smul]
 
 theorem raw_pressure_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+    (l : Label B N0) (k : Copy) n (x : Full) :
     (((parameters l).copyData ActualPrimaryBounds.strip request).raw k).pressure n x =
       dyadicFactor l k n x • (coefficients request l k).pressure n x := by
   rw [parameters_raw]
@@ -112,7 +111,7 @@ theorem raw_pressure_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
 
 /-- The original once-localized velocity retains precisely one Gaussian. -/
 theorem amplitude_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+    (l : Label B N0) (k : Copy) n (x : Full) :
     (((parameters l).copyData ActualPrimaryBounds.strip request).localized k).amplitude n x =
       dyadicFactor l k n x • amplitude request l k n x := by
   change cutoff l k n x •
@@ -121,7 +120,7 @@ theorem amplitude_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
   rfl
 
 theorem pressure_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+    (l : Label B N0) (k : Copy) n (x : Full) :
     (((parameters l).copyData ActualPrimaryBounds.strip request).localized k).pressure n x =
       dyadicFactor l k n x • pressure request l k n x := by
   change cutoff l k n x •
@@ -130,58 +129,42 @@ theorem pressure_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
   rfl
 
 theorem potential_factor (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) (n : ℕ) (x : Full) :
+    (l : Label B N0) (k : Copy) n (x : Full) :
     CurlClassBounds.inverseCarrier ((chartCoefficients l.2 l.1).frequency n) •
       CurlClassBounds.normalCoefficient ((chartCoefficients l.2 l.1).normal fullStrip (directions B) n x)
         ((((parameters l).copyData ActualPrimaryBounds.strip request).localized k).amplitude n x) =
       dyadicFactor l k n x • potential request l k n x := by
   rw [amplitude_factor]
-  simp only [potential, CurlClassBounds.normalCoefficient, CurlClassBounds.normalCross_real_smul,
+  simp [potential, CurlClassBounds.normalCoefficient, CurlClassBounds.normalCross_real_smul,
     smul_comm (dyadicFactor l k n x)]
 
-theorem grid_native_jets (U : LocalSignedRequest.SlowRegion (2 * h)) :
+theorem grid_native_jets U :
     PolynomialJets (slowJetDomain (B := B) (N0 := N0) U).toDomain
       (fun l => PrimaryRepresentatives.nativeMask (BaseChartJets.cellBand l.2)
         (PrimaryGeometryAssembly.label nominal l.2).2) :=
-  PrimaryCopyBounds.nativeMask_jets (slowJetDomain (B := B) (N0 := N0) U).toDomain
-    (fun l => BaseChartJets.cellBand l.2)
+  nativeMask_jets (slowJetDomain (B := B) (N0 := N0) U).toDomain
+    (BaseChartJets.cellBand ·.2)
     (fun l => (PrimaryGeometryAssembly.label nominal l.2).2)
-    (fun l => l.2.val.property.1) (fun _ => rfl)
-
-/-- The native grid bound is independent of the dyadic profile, including
-all of its derivatives. Its constants precede labels and copies. -/
-theorem gridMask_local_jets :
-    PeriodizedWaveBounds.UniformLocalJets fullStrip (fun _ _ _ => 1) 0
-      (phaseCell (B := B) (N0 := N0)) (fun l n k => gridMask l k n) := by
-  have hm := (grid_native_jets (B := B) (N0 := N0) ActualPhaseDefect.paddedRegion).lift_slot
-    (fun i => (phases B N0 i.1).V i.2) (fun i => (phases B N0 i.1).openV i.2)
-  have hp := uniform_of_primary (w := fun _ _ _ => 1) (ActualPrimaryBounds.polynomial_on_control hm)
-  apply ActualSignedControl.uniform_local_congr hp
-  intro l n k x _ hc
-  apply Filter.Eventually.of_forall
-  intro y
-  change PrimaryRepresentatives.nativeMask (BaseChartJets.cellBand l.1)
-      (PrimaryGeometryAssembly.label nominal l.1).2 (ActualPrimaryBounds.fullCopy (l.2, l.1) n k y).1 = _
-  rw [← nativePoint_eq_fullCopy l n k hc.1.1]
-  rfl
+    (·.2.val.property.1) (fun _ => rfl)
 
 /-- Cramer's quotient and the actual normalized homogeneous pulse give
 the unmasked amplitude and pressure bounds; no output bound is an input. -/
-theorem raw_jets {β : ℝ} {request : ℕ → Full → SignedWaveUpdate.Vec2}
+theorem raw_jets {β} {request}
     (hR : ∀ q, PeriodizedWaveBounds.UniformLocalJets fullStrip
       (fun _ _ x => fullStrip.zeta x) β (phaseCell (B := B) (N0 := N0))
       (fun _ n _ x => request n x q)) :
     PeriodizedWaveBounds.UniformLocalJets fullStrip
-      (fun (l : Label B N0) n x => Real.sqrt (fullStrip.zeta x) * envelope l n x) (β + 1 / 2) phaseCell
+      (fun (l : Label B N0) n x => sqrt (fullStrip.zeta x) * envelope l n x) (β + 1 / 2) phaseCell
       (fun l n k => (coefficients request l k).amplitude n) ∧
     PeriodizedWaveBounds.UniformLocalJets fullStrip
-      (fun (l : Label B N0) n x => Real.sqrt (fullStrip.zeta x) * envelope l n x) (β + 1) phaseCell
+      (fun (l : Label B N0) n x => sqrt (fullStrip.zeta x) * envelope l n x) (β + 1) phaseCell
       (fun l n k => (coefficients request l k).pressure n) := by
-  classical
   cases isEmpty_or_nonempty (Label B N0) with
   | inl h =>
       let := h
-      constructor <;> refine ⟨fun l => isEmptyElim l, fun _ => ⟨0, le_rfl, 0, fun l => isEmptyElim l⟩⟩
+      constructor
+      · refine ⟨fun l => isEmptyElim l, fun _ => ⟨0, le_rfl, 0, fun l => isEmptyElim l⟩⟩
+      · refine ⟨fun l => isEmptyElim l, fun _ => ⟨0, le_rfl, 0, fun l => isEmptyElim l⟩⟩
   | inr h =>
       let := h
       have hw : ∀ l n x, x ∈ fullStrip.domain → 0 ≤ envelope (B := B) (N0 := N0) l n x :=
@@ -192,83 +175,86 @@ theorem raw_jets {β : ℝ} {request : ℕ → Full → SignedWaveUpdate.Vec2}
         (R := fun (_ : Label B N0) (_ : Copy) => request)
         (H := matrix) (T := target) (mask := gridMask) (v := fundamental)
         (Ndot := normalMotion) (A := action) (W := envelope)
-        (nativeCovariance B N0) hR gridMask_local_jets fundamental_local_jets hw
+        (nativeCovariance B N0) hR (show PeriodizedWaveBounds.UniformLocalJets fullStrip (fun _ _ _ => 1) 0
+            (phaseCell (B := B) (N0 := N0)) (fun l n k => gridMask l k n) by
+            apply ActualSignedControl.uniform_local_congr (uniform_of_primary (w := fun _ _ _ => 1) (ActualPrimaryBounds.polynomial_on_control ((grid_native_jets (B := B) (N0 := N0) ActualPhaseDefect.paddedRegion).lift_slot
+                (fun i => (phases B N0 i.1).V i.2) (fun i => (phases B N0 i.1).openV i.2))))
+            intro l n k x _ hc
+            apply Eventually.of_forall
+            intro y
+            change PrimaryRepresentatives.nativeMask (BaseChartJets.cellBand l.1)
+                (PrimaryGeometryAssembly.label nominal l.1).2 (ActualPrimaryBounds.fullCopy (l.2, l.1) n k y).1 = _
+            rw [← nativePoint_eq_fullCopy l n k hc.1.1]
+            rfl) fundamental_local_jets hw
         normal_local_jets normalMotion_local_jets action_local_jets
         (ActualPrimaryBounds.normalFloor_pos B N0)
         (fun l n k x hx hc => (normal_range (l := l) (n := n) (k := k) (x := x) hx hc).1)
         (fun l n k x hx hc => (normal_range (l := l) (n := n) (k := k) (x := x) hx hc).2)
         inverse_frequency_uniform j
-      have hweight l n x hx := mul_nonneg (Real.sqrt_nonneg (fullStrip.zeta x)) (hw l n x hx)
-      exact ⟨uniform_select_two (fun j => (hh j).1) hweight,
-        uniform_select_two (fun j => (hh j).2) hweight⟩
+      have hA l n x hx := mul_nonneg (sqrt_nonneg (fullStrip.zeta x)) (hw l n x hx)
+      exact ⟨uniform_select_two (fun j => (hh j).1) hA,
+        uniform_select_two (fun j => (hh j).2) hA⟩
 
-theorem localized_jets {β : ℝ} {request : ℕ → Full → SignedWaveUpdate.Vec2}
+theorem localized_jets {β} {request}
     (hR : ∀ q, PeriodizedWaveBounds.UniformLocalJets fullStrip
       (fun _ _ x => fullStrip.zeta x) β (phaseCell (B := B) (N0 := N0))
       (fun _ n _ x => request n x q)) :
     PeriodizedWaveBounds.UniformLocalJets fullStrip
-      (fun (l : Label B N0) n x => Real.sqrt (fullStrip.zeta x) * envelope l n x) (β + 1 / 2) phaseCell
+      (fun (l : Label B N0) n x => sqrt (fullStrip.zeta x) * envelope l n x) (β + 1 / 2) phaseCell
       (fun l n k => amplitude request l k n) ∧
     PeriodizedWaveBounds.UniformLocalJets fullStrip
-      (fun (l : Label B N0) n x => Real.sqrt (fullStrip.zeta x) * envelope l n x) (β + 1) phaseCell
+      (fun (l : Label B N0) n x => sqrt (fullStrip.zeta x) * envelope l n x) (β + 1) phaseCell
       (fun l n k => pressure request l k n) := by
-  classical
   cases isEmpty_or_nonempty (Label B N0) with
   | inl h =>
       let := h
-      constructor <;> refine ⟨fun l => isEmptyElim l, fun _ => ⟨0, le_rfl, 0, fun l => isEmptyElim l⟩⟩
+      constructor
+      · refine ⟨fun l => isEmptyElim l, fun _ => ⟨0, le_rfl, 0, fun l => isEmptyElim l⟩⟩
+      · refine ⟨fun l => isEmptyElim l, fun _ => ⟨0, le_rfl, 0, fun l => isEmptyElim l⟩⟩
   | inr h =>
       let := h
-      have hw (l : Label B N0) n x (_ : x ∈ fullStrip.domain) := mul_nonneg (Real.sqrt_nonneg (fullStrip.zeta x))
+      have hw (l : Label B N0) n x (_ : x ∈ fullStrip.domain) := mul_nonneg (sqrt_nonneg (fullStrip.zeta x))
         (ActualPrimaryBounds.fullEnvelope_nonneg (l.2, l.1) n x)
       exact ⟨SignedCopyBounds.uniform_smul cutoff_local_jets (raw_jets hR).1 hw,
         SignedCopyBounds.uniform_smul cutoff_local_jets (raw_jets hR).2 hw⟩
 
-theorem potential_jets {β : ℝ} {request : ℕ → Full → SignedWaveUpdate.Vec2}
+theorem potential_jets {β} {request}
     (hR : ∀ q, PeriodizedWaveBounds.UniformLocalJets fullStrip
       (fun _ _ x => fullStrip.zeta x) β (phaseCell (B := B) (N0 := N0))
       (fun _ n _ x => request n x q)) :
     PeriodizedWaveBounds.UniformLocalJets fullStrip
-      (fun (l : Label B N0) n x => Real.sqrt (fullStrip.zeta x) * envelope l n x) (β + 1) phaseCell
-      (fun l n k => potential request l k n) := by
-  have ha := LocalizedWaveBounds.LocalClass.of_uniformLocalJets
-    (fun (l : Label B N0) n x (_ : x ∈ fullStrip.domain) =>
-      mul_nonneg (Real.sqrt_nonneg (fullStrip.zeta x))
-        (ActualPrimaryBounds.fullEnvelope_nonneg (l.2, l.1) n x)) (localized_jets hR).1
-  have hn := (ActualSignedOutputBounds.background_inputs (B := B) (N0 := N0) request).normal
-  have hcross := (hn.map CurlClassBounds.complexify).bilinear ha CurlClassBounds.complexCrossLinear
-  have hinv := (ActualSignedOutputBounds.background_inputs (B := B) (N0 := N0) request).normalInverse_class
-    (ActualPrimaryBounds.normalFloor_pos B N0)
-    (fun n i x hx hi => (ActualSignedOutputBounds.normal_range request i.1 n i.2 hx hi).1)
-    (fun n i x hx hi => (ActualSignedOutputBounds.normal_range request i.1 n i.2 hx hi).2)
-  have hc := LocalizedWaveBounds.unweighted_smul hinv hcross
-  have hh := (LocalizedWaveBounds.unweighted_smul
-    (ActualSignedOutputBounds.inverse_frequency request) hc).map
-      (Complex.I • ContinuousLinearMap.id ℝ CV)
-  have hp : LocalizedWaveBounds.LocalWave fullStrip
+      (fun (l : Label B N0) n x => sqrt (fullStrip.zeta x) * envelope l n x) (β + 1) phaseCell
+      (fun l n k => potential request l k n) := (show LocalizedWaveBounds.LocalWave fullStrip
       (ActualSignedOutputBounds.jointCell (B := B) (N0 := N0))
       (fun n i x => envelope i.1 n x) (β + 1)
-      (fun n i => potential request i.1 i.2 n) := by
-    have hh' := hh
-    simp only [one_mul, zero_add, show (1 / 2 : ℝ) + (β + 1 / 2) = β + 1 by ring] at hh'
-    apply hh'.congr
-    intro n i x
-    ext j
-    simp only [_root_.smul_apply, ContinuousLinearMap.id_apply, Pi.smul_apply,
-      Complex.real_smul, smul_eq_mul, potential, CurlClassBounds.normalCoefficient,
-      CurlClassBounds.inverseCarrier]
-    change Complex.I * (((1 / ((chartCoefficients i.1.2 i.1.1).frequency n) : ℝ) : ℂ) * _) =
-      (Complex.I / (((chartCoefficients i.1.2 i.1.1).frequency n : ℝ) : ℂ)) * _
-    push_cast
-    ring_nf
-    rfl
-  exact hp.to_uniformLocalJets
+      (fun n i => potential request i.1 i.2 n) by
+      have hh' := ((LocalizedWaveBounds.unweighted_smul
+          (ActualSignedOutputBounds.inverse_frequency request) (LocalizedWaveBounds.unweighted_smul ((ActualSignedOutputBounds.background_inputs (B := B) (N0 := N0) request).normalInverse_class
+              (ActualPrimaryBounds.normalFloor_pos B N0)
+              (fun n i x hx hi => (ActualSignedOutputBounds.normal_range request i.1 n i.2 hx hi).1)
+              (fun n i x hx hi => (ActualSignedOutputBounds.normal_range request i.1 n i.2 hx hi).2)) ((((ActualSignedOutputBounds.background_inputs (B := B) (N0 := N0) request).normal).map CurlClassBounds.complexify).bilinear (LocalizedWaveBounds.LocalClass.of_uniformLocalJets
+                  (fun (l : Label B N0) n x (_ : x ∈ fullStrip.domain) =>
+                    mul_nonneg (Real.sqrt_nonneg (fullStrip.zeta x))
+                      (ActualPrimaryBounds.fullEnvelope_nonneg (l.2, l.1) n x)) (localized_jets hR).1) CurlClassBounds.complexCrossLinear))).map
+            (Complex.I • ContinuousLinearMap.id ℝ CV))
+      simp only [one_mul, zero_add, show (1 / 2 : ℝ) + (β + 1 / 2) = β + 1 by ring] at hh'
+      apply hh'.congr
+      intro n i x
+      ext j
+      simp only [_root_.smul_apply, ContinuousLinearMap.id_apply, Pi.smul_apply,
+        Complex.real_smul, smul_eq_mul, potential, CurlClassBounds.normalCoefficient,
+        CurlClassBounds.inverseCarrier]
+      change Complex.I * (((1 / ((chartCoefficients i.1.2 i.1.1).frequency n) : ℝ) : ℂ) * _) =
+        (Complex.I / (((chartCoefficients i.1.2 i.1.1).frequency n : ℝ) : ℂ)) * _
+      push_cast
+      ring_nf
+      rfl).to_uniformLocalJets
 
 /-! ## Removing the cutoff preserves the literal own-band zero germs -/
 
 noncomputable def reference (l : Label B N0) : ℕ := BaseChartJets.cellBand l.1
 
-theorem dyadicFactor_reference (l : Label B N0) (k : Copy) (x : Full) :
+theorem dyadicFactor_reference (l : Label B N0) k x :
     dyadicFactor l k (reference l) x =
       SquaredPartition.dyadicProfile (SimilarityCoordinates.coordinateQ (2 * h) x.1.2.1) := by
   unfold dyadicFactor
@@ -278,7 +264,7 @@ theorem dyadicFactor_reference (l : Label B N0) (k : Copy) (x : Full) :
   rw [nativeSlow_toAbsolute]
   rfl
 
-theorem dyadic_reference_nonzero (l : Label B N0) (k : Copy) {x : Full}
+theorem dyadic_reference_nonzero (l : Label B N0) k {x : Full}
     (hx : x ∈ ActualWaveRegularity.fullDomain standardRegion) :
     dyadicFactor l k (reference l) x ≠ 0 := by
   rw [dyadicFactor_reference]
@@ -286,13 +272,7 @@ theorem dyadic_reference_nonzero (l : Label B N0) (k : Copy) {x : Full}
   rw [SquaredPartition.dyadicProfile_support]
   exact hx.1.2
 
-theorem dyadic_reference_nonzero_germ (l : Label B N0) (k : Copy) {x : Full}
-    (hx : x ∈ fullStrip.domain) :
-    ∀ᶠ y in 𝓝 x, dyadicFactor l k (reference l) y ≠ 0 := by
-  filter_upwards [fullStrip.isOpen_domain.mem_nhds hx] with y hy
-  exact dyadic_reference_nonzero l k (ActualWaveRegularityData.strip_subset_fullDomain hy)
-
-theorem own_phaseCell_or_zero (request : ℕ → Full → SignedWaveUpdate.Vec2)
+theorem own_phaseCell_or_zero request
     (l : Label B N0) (k : Copy) {x : Full} (hx : x ∈ fullStrip.domain) :
     x ∈ phaseCell l (reference l) k ∨
       ((amplitude request l k (reference l) =ᶠ[𝓝 x] fun _ => 0) ∧
@@ -301,21 +281,23 @@ theorem own_phaseCell_or_zero (request : ℕ → Full → SignedWaveUpdate.Vec2)
   rcases ActualSignedOutputBounds.phaseCell_or_localized_zero request l (reference l) k hx with hc | ⟨ha, hp⟩
   · exact Or.inl hc
   · right
-    have hne := dyadic_reference_nonzero_germ l k hx
+    have hne : ∀ᶠ y in 𝓝 x, dyadicFactor l k (reference l) y ≠ 0 := by
+      filter_upwards [fullStrip.isOpen_domain.mem_nhds hx] with y hy
+      exact dyadic_reference_nonzero l k (ActualWaveRegularityData.strip_subset_fullDomain hy)
     have hza : amplitude request l k (reference l) =ᶠ[𝓝 x] fun _ => 0 := by
       filter_upwards [ha, hne] with y hy hn
       have he := amplitude_factor request l k (reference l) y
       rw [show (((parameters l).copyData ActualPrimaryBounds.strip request).localized k).amplitude
         (reference l) y = 0 from hy] at he
-      exact (smul_eq_zero.mp he.symm).resolve_left hn
+      exact (smul_eq_zero.1 he.symm).resolve_left hn
     refine ⟨hza, ?_, ?_⟩
     · filter_upwards [hp, hne] with y hy hn
       have he := pressure_factor request l k (reference l) y
       rw [show (((parameters l).copyData ActualPrimaryBounds.strip request).localized k).pressure
         (reference l) y = 0 from hy] at he
-      exact (smul_eq_zero.mp he.symm).resolve_left hn
+      exact (smul_eq_zero.1 he.symm).resolve_left hn
     · filter_upwards [hza] with y hy
-      simp only [potential, hy, CurlClassBounds.normalCoefficient, CurlClassBounds.normalCross,
+      simp [potential, hy, CurlClassBounds.normalCoefficient, CurlClassBounds.normalCross,
         map_zero, smul_zero]
 
 /-- The band index is frozen only discretely, at the original label's own
@@ -325,34 +307,33 @@ noncomputable def ownField {E : Type} [Zero E]
     (i : Label B N0 × Copy) (n : ℕ) (x : Full) : E :=
   if n = reference i.1 then f i.1 i.2 n x else 0
 
-theorem ownField_reference {E : Type} [Zero E]
-    (f : Label B N0 → Copy → ℕ → Full → E) (i : Label B N0 × Copy) :
+theorem ownField_reference {E} [Zero E]
+    (f : Label B N0 → Copy → ℕ → Full → E) i :
     ownField f i (reference i.1) = f i.1 i.2 (reference i.1) := by
   funext x
   exact ite_eq_left rfl
 
-theorem ownField_other {E : Type} [Zero E]
-    (f : Label B N0 → Copy → ℕ → Full → E) (i : Label B N0 × Copy)
-    {n : ℕ} (hn : n ≠ reference i.1) : ownField f i n = fun _ => 0 := by
+theorem ownField_other {E} [Zero E]
+    (f : Label B N0 → Copy → ℕ → Full → E) i
+    {n} (hn : n ≠ reference i.1) : ownField f i n = fun _ => 0 := by
   funext x
   exact ite_eq_right hn
 
-theorem ownField_uniform {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : Label B N0 → Copy → ℕ → Full → E} {α : ℝ}
+theorem ownField_uniform {E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : Label B N0 → Copy → ℕ → Full → E} {α}
     {w : Label B N0 → ℕ → Full → ℝ}
     (hw : ∀ l n x, x ∈ fullStrip.domain → 0 ≤ w l n x)
     (hf : PeriodizedWaveBounds.UniformLocalJets fullStrip w α phaseCell (fun l n k => f l k n))
     (hc : ∀ l k x, x ∈ fullStrip.domain →
       x ∈ phaseCell l (reference l) k ∨ f l k (reference l) =ᶠ[𝓝 x] fun _ => 0) :
-    LabelSumBounds.UniformClass fullStrip (fun i => w i.1) α (ownField f) := by
-  classical
+    LabelSumBounds.UniformClass fullStrip (w ·.1) α (ownField f) := by
   refine ⟨fun i => hw i.1, ?_, ?_⟩
   · intro i n x hx
     by_cases hn : n = reference i.1
     · subst n
       rw [ownField_reference]
-      rcases hc i.1 i.2 x hx with hcell | hz
-      · exact (hf.smooth i.1 _ i.2 x hx hcell).contDiffWithinAt
+      rcases hc i.1 i.2 x hx with hA | hz
+      · exact (hf.smooth i.1 _ i.2 x hx hA).contDiffWithinAt
       · have hh : ContDiffAt ℝ ∞ (f i.1 i.2 (reference i.1)) x :=
           contDiffAt_const.congr_of_eventuallyEq hz
         exact hh.contDiffWithinAt
@@ -365,35 +346,33 @@ theorem ownField_uniform {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     by_cases hn : n = reference i.1
     · subst n
       rw [ownField_reference]
-      rcases hc i.1 i.2 x hx with hcell | hz
-      · exact hb i.1 _ i.2 x hx hcell j hj
+      rcases hc i.1 i.2 x hx with hA | hz
+      · exact hb i.1 _ i.2 x hx hA j hj
       · rw [PeriodizedWaveBounds.jets_eq_of_germ hz j]
-        simpa only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero] using
+        simpa [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero] using
           majorant_nonneg fullStrip (w i.1) α hC p (reference i.1) x (hw i.1 _ x hx)
     · rw [ownField_other f i hn]
-      simp only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
+      simp [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
       exact majorant_nonneg fullStrip (w i.1) α hC p n x (hw i.1 n x hx)
 
-theorem own_potential_pressure_class {β : ℝ} {request : ℕ → Full → SignedWaveUpdate.Vec2}
+theorem own_potential_pressure_class {β} {request}
     (hR : ∀ q, PeriodizedWaveBounds.UniformLocalJets fullStrip
       (fun _ _ x => fullStrip.zeta x) β (phaseCell (B := B) (N0 := N0))
       (fun _ n _ x => request n x q)) :
     LabelSumBounds.UniformClass fullStrip
-      (fun (i : Label B N0 × Copy) n x => Real.sqrt (fullStrip.zeta x) * envelope i.1 n x) (β + 1)
+      (fun (i : Label B N0 × Copy) n x => sqrt (fullStrip.zeta x) * envelope i.1 n x) (β + 1)
       (ownField (potential request)) ∧
     LabelSumBounds.UniformClass fullStrip
-      (fun (i : Label B N0 × Copy) n x => Real.sqrt (fullStrip.zeta x) * envelope i.1 n x) (β + 1)
+      (fun (i : Label B N0 × Copy) n x => sqrt (fullStrip.zeta x) * envelope i.1 n x) (β + 1)
       (ownField (pressure request)) := by
   have hw (l : Label B N0) n x (_ : x ∈ fullStrip.domain) :=
-    mul_nonneg (Real.sqrt_nonneg (fullStrip.zeta x)) (ActualPrimaryBounds.fullEnvelope_nonneg (l.2, l.1) n x)
-  refine ⟨ownField_uniform hw (potential_jets hR) ?_, ownField_uniform hw (localized_jets hR).2 ?_⟩
-  · intro l k x hx
-    exact (own_phaseCell_or_zero request l k hx).imp id (fun hh => hh.2.2)
-  · intro l k x hx
-    exact (own_phaseCell_or_zero request l k hx).imp id (fun hh => hh.2.1)
+    mul_nonneg (sqrt_nonneg (fullStrip.zeta x)) (ActualPrimaryBounds.fullEnvelope_nonneg (l.2, l.1) n x)
+  refine ⟨ownField_uniform hw (potential_jets hR) ?_, ownField_uniform hw (localized_jets hR).2 ?_⟩ <;> intro l k x hx
+  · exact (own_phaseCell_or_zero request l k hx).imp id (·.2.2)
+  · exact (own_phaseCell_or_zero request l k hx).imp id (·.2.1)
 
-theorem own_zero_outside (request : ℕ → Full → SignedWaveUpdate.Vec2)
-    (l : Label B N0) (k : Copy) {x : Full}
+theorem own_zero_outside request
+    (l : Label B N0) k {x : Full}
     (hx : x ∈ ActualWaveRegularity.fullDomain standardRegion)
     (hout : ActualWaveRegularityData.radius x ∉ Ioo
       (PrimaryTargetBounds.leftRadius nominal) (PrimaryTargetBounds.rightRadius nominal)) :
@@ -408,9 +387,7 @@ theorem own_zero_outside (request : ℕ → Full → SignedWaveUpdate.Vec2)
     (reference l) x = 0 from hz.1] at ha
   rw [show (((parameters l).copyData ActualPrimaryBounds.strip request).raw k).pressure
     (reference l) x = 0 from hz.2] at hp
-  have hza := (smul_eq_zero.mp ha.symm).resolve_left hne
-  have hzp := (smul_eq_zero.mp hp.symm).resolve_left hne
-  simp only [amplitude, pressure, potential, hza, hzp, CurlClassBounds.normalCoefficient,
+  simp [amplitude, pressure, potential, ((smul_eq_zero.1 ha.symm).resolve_left hne), ((smul_eq_zero.1 hp.symm).resolve_left hne), CurlClassBounds.normalCoefficient,
     CurlClassBounds.normalCross, map_zero, smul_zero, and_self]
 
 /-! ## The request is the measured current residual -/

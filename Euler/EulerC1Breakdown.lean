@@ -39,12 +39,12 @@ def maximalGradientNorm (t : L.Time) : ℝ := ‖finiteField (L.maximalField t).
 
 def maximalC1Norm (t : L.Time) : ℝ := L.maximalVelocityNorm t+L.maximalGradientNorm t
 
-theorem maximalVelocityNorm_nonneg (t : L.Time) : 0 ≤ L.maximalVelocityNorm t := norm_nonneg _
+theorem maximalVelocityNorm_nonneg t : 0 ≤ L.maximalVelocityNorm t := norm_nonneg _
 
-theorem maximalGradientNorm_le_iff (t : L.Time) (K : ℝ) :
+theorem maximalGradientNorm_le_iff t K :
     L.maximalGradientNorm t ≤ K ↔ ∀ x, ‖fderiv ℝ (L.maximalVelocity t) x‖ ≤ K := by
   rw [maximalGradientNorm,BoundedContinuousFunction.norm_le_of_nonempty]
-  simp only [finiteField_apply]
+  simp [finiteField_apply]
   rfl
 
 theorem maximalVelocityNorm_continuous : Continuous L.maximalVelocityNorm :=
@@ -57,18 +57,18 @@ theorem maximalGradientNorm_continuous : Continuous L.maximalGradientNorm :=
 theorem maximalC1Norm_continuous : Continuous L.maximalC1Norm :=
   L.maximalVelocityNorm_continuous.add L.maximalGradientNorm_continuous
 
-theorem maximalVelocity_gradient_unbounded_near_endpoint (τ K : ℝ) (hτ : τ < L.duration) :
+theorem maximalVelocity_gradient_unbounded_near_endpoint τ K (hτ : τ < L.duration) :
     ∃ (t : L.Time) (x : Space), τ < t ∧ K < ‖fderiv ℝ (L.maximalVelocity t) x‖ := by
   obtain ⟨S,hS,hSL,t,x,ht,hx⟩ := L.gradient_unbounded_near_endpoint τ K hτ
   refine ⟨L.shorterTime S hSL t,x,ht,?_⟩
   rwa [L.maximalVelocity_eq_evolution S hS hSL t]
 
-theorem maximalGradientNorm_unbounded_near_endpoint (τ K : ℝ) (hτ : τ < L.duration) :
+theorem maximalGradientNorm_unbounded_near_endpoint τ K (hτ : τ < L.duration) :
     ∃ t : L.Time, τ < t ∧ K < L.maximalGradientNorm t := by
   obtain ⟨t,x,ht,hx⟩ := L.maximalVelocity_gradient_unbounded_near_endpoint τ K hτ
-  exact ⟨t,ht,hx.trans_le ((L.maximalGradientNorm_le_iff t _).mp le_rfl x)⟩
+  exact ⟨t,ht,hx.trans_le ((L.maximalGradientNorm_le_iff t _).1 le_rfl x)⟩
 
-theorem maximalC1Norm_unbounded_near_endpoint (τ K : ℝ) (hτ : τ < L.duration) :
+theorem maximalC1Norm_unbounded_near_endpoint τ K (hτ : τ < L.duration) :
     ∃ t : L.Time, τ < t ∧ K < L.maximalC1Norm t := by
   obtain ⟨t,ht,hK⟩ := L.maximalGradientNorm_unbounded_near_endpoint τ K hτ
   exact ⟨t,ht,hK.trans_le (le_add_of_nonneg_left (L.maximalVelocityNorm_nonneg t))⟩

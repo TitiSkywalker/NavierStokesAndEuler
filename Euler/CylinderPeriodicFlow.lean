@@ -30,20 +30,19 @@ variable (P : ℝ) [Fact (0 < P)] (V : EulerBoundedLipschitzFlow.Data LiftTangen
 
 include hV in
 omit [Fact (0 < P)] in
-theorem flow_deck (s t : ℝ) (c : AddSubgroup.zmultiples P) (z : LiftTangent) :
+theorem flow_deck s t (c : AddSubgroup.zmultiples P) z :
     V.flow s t (z.1,(c : ℝ)+z.2) = ((V.flow s t z).1,(c : ℝ)+(V.flow s t z).2) := by
   have shift (w : LiftTangent) : w+(0,(c : ℝ)) = (w.1,(c : ℝ)+w.2) := by
     apply Prod.ext <;> simp [add_comm]
-  have hp : ∀ r w, V.velocity r (w+(0,(c : ℝ)))=V.velocity r w := by
-    intro r w
-    rw [shift]
-    exact hV c r w
-  simpa only [shift] using V.flow_add_eq (0,(c : ℝ)) hp s t z
+  simpa [shift] using V.flow_add_eq (0,(c : ℝ)) (show ∀ r w, V.velocity r (w+(0,(c : ℝ)))=V.velocity r w by
+      intro r w
+      rw [shift]
+      exact hV c r w) s t z
 
 def flow (s t : ℝ) : LiftDomain P → LiftDomain P := descendMap P (V.flow s t)
 
 include hV in
-theorem flow_measurePreserving (s t : ℝ) (hf : MeasurePreserving (V.flow s t) volume volume) :
+theorem flow_measurePreserving s t (hf : MeasurePreserving (V.flow s t) volume volume) :
     MeasurePreserving (flow P V s t) (liftMeasure P) (liftMeasure P) :=
   descendMap_measurePreserving P (V.flow s t) (flow_deck P V hV s t) hf
 

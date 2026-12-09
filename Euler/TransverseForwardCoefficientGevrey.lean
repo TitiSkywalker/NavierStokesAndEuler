@@ -37,14 +37,13 @@ open Set ContinuousLinearMap EulerGevrey EulerOperatorGevreyCalculus
   EulerTransverseForwardInverse EulerTransverseForwardRegularity
 open scoped ContDiff
 
-theorem inverseRadius_bounds (c C Rc R : ℝ) (hc : 0 < c) (hRc : 0 ≤ Rc)
+theorem inverseRadius_bounds c C Rc R (hc : 0 < c) (hRc : 0 ≤ Rc)
     (hR : 2*gramCost c C 1*(Rc+1) ≤ R) : 0 ≤ R ∧ Rc ≤ 4*R := by
-  have hi : 0 ≤ c⁻¹ := inv_nonneg.mpr hc.le
-  have hcost : 1 ≤ gramCost c C 1 := by
-    unfold gramCost
-    nlinarith [sq_nonneg C]
+  have hi : 0 ≤ c⁻¹ := inv_nonneg.2 hc.le
   have hp : 0 ≤ (gramCost c C 1-1)*(Rc+1) :=
-    mul_nonneg (sub_nonneg.mpr hcost) (by linarith)
+    mul_nonneg (sub_nonneg.2 (show 1 ≤ gramCost c C 1 by
+        unfold gramCost
+        nlinarith only [sq_nonneg C, hc, hR, hi])) (by linarith)
   constructor <;> linarith
 
 variable {P V E : Type*}

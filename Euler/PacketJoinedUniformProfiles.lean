@@ -59,7 +59,7 @@ include N W LM WM BC hRc hcost hα hgrowth hprimaryBudget hprimaryMean hprimaryT
 
 /-- The hypotheses are fixed source budgets and the primary estimate. No
 later-grade forcing or solution estimate is assumed. -/
-theorem joinedSource_profile_budgets (p : ℕ) : 1 ≤ p →
+theorem joinedSource_profile_budgets p : 1 ≤ p →
     ProfileBudget (joinedSourceProfileWitness P M D hTime τ hτ hτT B primary hprimary p) S L.R p := by
   induction p using Nat.strong_induction_on with
   | h p ih =>
@@ -74,26 +74,19 @@ theorem joinedSource_profile_budgets (p : ℕ) : 1 ≤ p →
     let C := joinedSourceCoefficientData P M D τ hτ hτT B hTime
     let G : ∀ i, i < p → ProfileRegularity P M.T M.T_pos.le D.support (a i) :=
       fun i _ => joinedSourceProfileWitness P M D hTime τ hτ hτT B primary hprimary i
-    have hG : ∀ i (hi : i < p), 1 ≤ i → ProfileBudget (G i hi) S L.R i :=
-      fun i hi hi1 => ih i hi hi1
-    have he : a p = EulerPacketProfileRecursion.step O p a :=
+    have he : a p = step O p a :=
       profiles_step O primary p hp2
     let H := (joinedSourceProfileWitness P M D hTime τ hτ hτT B primary hprimary p).congr he
-    have hc₀ : (a 0).corrector = 0 := by simp only [a,joinedSourceProfiles,profiles_zero]; rfl
-    have hB₁ : (a 1).mean = 0 := by simpa only [a,joinedSourceProfiles,profiles_one] using hprimaryMean
-    have hA : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
-        inner ℝ (O.normal (t,(x,θ))) ((a i).high (t,(x,θ))) = 0 := by
-      intro i _ t x θ
-      by_cases hi0 : i = 0
-      · subst i
-        simp only [a,joinedSourceProfiles,profiles_zero]
-        exact inner_zero_right _
-      · exact joinedSource_high_tangent_all P M D hTime τ hτ hτT B primary hprimary
-          hprimaryTangent i (by omega) t x θ
-    have hStep : ProfileBudget H S L.R p :=
-      ProfileBudget.joinedStep M D hTime τ hτ hτT B L N W LM WM C BC rfl rfl rfl hRc hcost S
-        hp2 G hG hc₀ hB₁ hA (α*meanScale S.H0 p) (S.gradeFactor_pos α hα p)
-        (S.high_timeProfile_eq hTime L.fullProfile α hgrowth p) H
-    exact hStep.of_profile_eq M.T_pos _ he.symm
+    exact (ProfileBudget.joinedStep M D hTime τ hτ hτT B L N W LM WM C BC rfl rfl rfl hRc hcost S
+        hp2 G (fun i hi hi1 => ih i hi hi1 : ∀ i (hi : i < p), 1 ≤ i → ProfileBudget (G i hi) S L.R i) (show (a 0).corrector = 0 by simp only [a,joinedSourceProfiles,profiles_zero]; rfl) (show (a 1).mean = 0 by simpa only [a,joinedSourceProfiles,profiles_one] using hprimaryMean) (show ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
+        inner ℝ (O.normal (t,(x,θ))) ((a i).high (t,(x,θ))) = 0 by
+            intro i _ t x θ
+            by_cases hi0 : i = 0
+            · subst i
+              simp only [a,joinedSourceProfiles,profiles_zero]
+              exact inner_zero_right _
+            · exact joinedSource_high_tangent_all P M D hTime τ hτ hτT B primary hprimary
+                hprimaryTangent i (by omega) t x θ) (α*meanScale S.H0 p) (S.gradeFactor_pos α hα p)
+        (S.high_timeProfile_eq hTime L.fullProfile α hgrowth p) H : ProfileBudget H S L.R p).of_profile_eq M.T_pos _ he.symm
 
 end EulerPacketCylinderField

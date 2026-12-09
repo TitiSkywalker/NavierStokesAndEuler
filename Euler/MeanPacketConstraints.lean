@@ -42,21 +42,19 @@ def coordinateOrdinaryPath : C(Icc (0 : ℝ) D.T,L2) :=
   (solenoidalSpace.subtypeL.compLeftContinuous ℝ (Icc (0 : ℝ) D.T))
     G.solution.coordinateVelocityPath
 
-@[simp] theorem coordinateOrdinaryPath_apply (t : Icc (0 : ℝ) D.T) :
+@[simp] theorem coordinateOrdinaryPath_apply t :
     G.coordinateOrdinaryPath t = (G.solution.velocity t : L2) := rfl
 
 theorem coordinateOrdinaryPath_orbit :
-    ContDiff ℝ ∞ (fun a : Space => pathTranslation D.T a G.coordinateOrdinaryPath) := by
+    ContDiff ℝ ∞ (fun a => pathTranslation D.T a G.coordinateOrdinaryPath) := by
   let J : C(Icc (0 : ℝ) D.T,solenoidalSpace) →L[ℝ] C(Icc (0 : ℝ) D.T,L2) :=
     solenoidalSpace.subtypeL.compLeftContinuous ℝ (Icc (0 : ℝ) D.T)
-  have hJ := ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := ∞)
-    (E := C(Icc (0 : ℝ) D.T,solenoidalSpace)) (F := C(Icc (0 : ℝ) D.T,L2)) J
-  exact hJ.comp G.coordinatePath_orbit
+  exact (contDiff (𝕜 := ℝ) (n := ∞)
+      (E := C(Icc (0 : ℝ) D.T,solenoidalSpace)) (F := C(Icc (0 : ℝ) D.T,L2)) J).comp G.coordinatePath_orbit
 
 /-- The inverse-frame field is the actual solenoidal coordinate class. -/
-theorem inverse_velocityPath (t : Icc (0 : ℝ) D.T) :
-    D.opInv t (G.velocityPath t) = G.coordinateOrdinaryPath t := by
-  exact (congrArg (D.opInv t)
+theorem inverse_velocityPath t :
+    D.opInv t (G.velocityPath t) = G.coordinateOrdinaryPath t := (congrArg (D.opInv t)
     (G.solution.continuousVelocity_eq_physicalPath D.T_pos D.opF_time t)).trans
       ((congrArg (fun r : Icc (0 : ℝ) D.T =>
         D.opInv t (D.opF r (G.solution.velocity t : L2)))
@@ -64,52 +62,46 @@ theorem inverse_velocityPath (t : Icc (0 : ℝ) D.T) :
           (D.opInv_left t (G.solution.velocity t : L2)))
 
 /-- This equality identifies the raw inverse-frame velocity pointwise. -/
-theorem inverse_vector_eq_coordinate (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem inverse_vector_eq_coordinate (t : Icc (0 : ℝ) D.T) x θ :
     D.inverseFrame (t,(x,θ)) (G.vector (t,(x,θ))) =
       pathRepresentative D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t x := by
-  have hae : (fun y => D.FInv t y (pathRepresentative D.T G.velocityPath G.velocityPath_orbit t y))
-      =ᵐ[volume] pathRepresentative D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t := by
-    filter_upwards [pathRepresentative_ae D.T G.velocityPath G.velocityPath_orbit t,
-      pathRepresentative_ae D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t,
-      multiplier_ae (D.FInv t) (G.velocityPath t)] with y hB hv hM
-    have he := congrArg (fun z : L2 => z y) (G.inverse_velocityPath t)
-    change multiplier (D.FInv t) (G.velocityPath t) y = G.coordinateOrdinaryPath t y at he
-    rw [hM, hB, hv] at he
-    exact he
-  have he := congrFun (Measure.eq_of_ae_eq hae
-    ((D.FInv t).continuous.clm_apply
-      (pathRepresentative_smooth D.T G.velocityPath G.velocityPath_orbit t).continuous)
-    (pathRepresentative_smooth D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t).continuous) x
-  simpa only [Data.inverseFrame, vector, Data.clamp_coe] using he
+  simpa [Data.inverseFrame, vector, Data.clamp_coe] using (congrFun (Measure.eq_of_ae_eq (show (fun y => D.FInv t y (pathRepresentative D.T G.velocityPath G.velocityPath_orbit t y))
+        =ᵐ[volume] pathRepresentative D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t by
+        filter_upwards [pathRepresentative_ae D.T G.velocityPath G.velocityPath_orbit t,
+          pathRepresentative_ae D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t,
+          multiplier_ae (D.FInv t) (G.velocityPath t)] with y hB hv hM
+        have he := congrArg (fun z => z y) (G.inverse_velocityPath t)
+        change multiplier (D.FInv t) (G.velocityPath t) y = G.coordinateOrdinaryPath t y at he
+        simp only [hM, hB, hv] at he
+        exact he)
+      ((D.FInv t).continuous.clm_apply
+        (pathRepresentative_smooth D.T G.velocityPath G.velocityPath_orbit t).continuous)
+      (pathRepresentative_smooth D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t).continuous) x)
 
 /-- The source's divergence constraint holds as an ordinary pointwise derivative. -/
-theorem inverse_vector_divergence (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem inverse_vector_divergence (t : Icc (0 : ℝ) D.T) x θ :
     divergence
       (fun y => D.inverseFrame (t,(y,θ)) (G.vector (t,(y,θ)))) x = 0 := by
-  have he : (fun y => D.inverseFrame (t,(y,θ)) (G.vector (t,(y,θ)))) =
-      pathRepresentative D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t :=
-    funext (fun y => G.inverse_vector_eq_coordinate t y θ)
-  rw [he]
+  rw [(funext (G.inverse_vector_eq_coordinate t · θ) : (fun y => D.inverseFrame (t,(y,θ)) (G.vector (t,(y,θ)))) =
+      pathRepresentative D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t)]
   exact representative_divergence (G.coordinateOrdinaryPath t) (G.solution.velocity t).property
     (pathTranslation_evaluation_contDiff D.T G.coordinateOrdinaryPath G.coordinateOrdinaryPath_orbit t) x
 
 /-- The initial raw velocity is the actual localized boundary value. -/
-theorem initial_vector_ae (θ : ℝ) :
+theorem initial_vector_ae θ :
     (fun x => G.vector (0,(x,θ))) =ᵐ[volume]
       (D.L • boundaryOperator (scaledCutoff D.ℓ D.ℓ_pos) (G.solution.label 0 : L2) : L2) := by
   let t₀ : Icc (0 : ℝ) D.T := ⟨0, le_rfl, D.T_pos.le⟩
   have hr := (pathRepresentative_ae D.T G.velocityPath G.velocityPath_orbit t₀).symm
-  have hi : G.velocityPath t₀ =
-      D.L • boundaryOperator (scaledCutoff D.ℓ D.ℓ_pos) (G.solution.label 0 : L2) :=
-    (G.solution.continuousVelocity_eq_physicalPath D.T_pos D.opF_time t₀).trans
-      (G.solution.physicalPath_initial D.opF_initial)
-  rw [hi] at hr
-  simpa only [vector, Data.clamp, projIcc_of_mem D.T_pos.le (show (0 : ℝ) ∈ Icc 0 D.T from
+  rw [((G.solution.continuousVelocity_eq_physicalPath D.T_pos D.opF_time t₀).trans
+      (G.solution.physicalPath_initial D.opF_initial) : G.velocityPath t₀ =
+      D.L • boundaryOperator (scaledCutoff D.ℓ D.ℓ_pos) (G.solution.label 0 : L2))] at hr
+  simpa [vector, Data.clamp, projIcc_of_mem D.T_pos.le (show (0 : ℝ) ∈ Icc 0 D.T from
     ⟨le_rfl, D.T_pos.le⟩)] using hr
 
 /-- The initial support is contained in the source's scaled radius-two ball. -/
-theorem initial_vector_support (θ : ℝ) :
-    tsupport (fun x => G.vector (0,(x,θ))) ⊆ {x : Space | ‖D.ℓ • x‖ ≤ 2} :=
+theorem initial_vector_support θ :
+    tsupport (fun x => G.vector (0,(x,θ))) ⊆ {x | ‖D.ℓ • x‖ ≤ 2} :=
   scaledBoundary_continuous_support D.ℓ D.ℓ_pos D.L (G.solution.label 0 : L2)
     (fun x => G.vector (0,(x,θ)))
     ((G.vector_spatial_smooth 0).continuous.comp (continuous_id.prodMk continuous_const))

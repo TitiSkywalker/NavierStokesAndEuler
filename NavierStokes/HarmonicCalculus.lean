@@ -24,6 +24,7 @@ public import Init.NotationExtra
 public import Init.Prelude
 public import Init.SimpLemmas
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
+open Complex
 
 @[expose] public section
 
@@ -51,149 +52,139 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 noncomputable def along (V : E → E) (f : E → F) (x : E) : F :=
   fderiv ℝ f x (V x)
 
-theorem contDiffOn_along {U : Set E} {V : E → E} {f : E → F}
+theorem contDiffOn_along {U} {V} {f : E → F}
     (hU : IsOpen U) (hV : ContDiffOn ℝ ∞ V U) (hf : ContDiffOn ℝ ∞ f U) :
     ContDiffOn ℝ ∞ (along V f) U :=
   (hf.fderiv_of_isOpen hU (by simp)).clm_apply hV
 
-theorem along_congr {U : Set E} {V : E → E} {f g : E → F} {x : E}
+theorem along_congr {U} {V} {f g : E → F} {x}
     (hU : IsOpen U) (hfg : EqOn f g U) (hx : x ∈ U) :
     along V f x = along V g x := by
   have he : f =ᶠ[𝓝 x] g := eventually_of_mem (hU.mem_nhds hx) hfg
   exact congrArg (fun L : E →L[ℝ] F => L (V x)) he.fderiv_eq
 
-theorem along_add (V : E → E) {f g : E → F} {x : E}
+theorem along_add V {f g : E → F} {x}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     along V (fun y => f y + g y) x = along V f x + along V g x := by
-  simp only [along, fderiv_fun_add hf hg, _root_.add_apply]
+  simp [along, fderiv_fun_add hf hg, _root_.add_apply]
 
-theorem along_mul (V : E → E) {f g : E → ℂ} {x : E}
+theorem along_mul V {f g : E → ℂ} {x}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     along V (fun y => f y * g y) x = along V f x * g x + f x * along V g x := by
-  simp only [along, fderiv_fun_mul hf hg, _root_.add_apply,
+  simp [along, fderiv_fun_mul hf hg, _root_.add_apply,
     _root_.smul_apply, smul_eq_mul]
   ring
 
-theorem along_const_mul (V : E → E) (c : ℂ) {f : E → ℂ} {x : E}
+theorem along_const_mul V c {f : E → ℂ} {x}
     (hf : DifferentiableAt ℝ f x) :
-    along V (fun y => c * f y) x = c * along V f x := by
-  simp only [along, fderiv_const_mul hf c, _root_.smul_apply, smul_eq_mul]
+    along V (c * f ·) x = c * along V f x := by
+  simp [along, fderiv_const_mul hf c, _root_.smul_apply, smul_eq_mul]
 
-theorem along_ofReal (V : E → E) {f : E → ℝ} {x : E}
+theorem along_ofReal V {f : E → ℝ} {x}
     (hf : DifferentiableAt ℝ f x) :
-    along V (fun y => (f y : ℂ)) x = Complex.ofReal (along V f x) := by
-  have hd := Complex.ofRealCLM.hasFDerivAt.comp x hf.hasFDerivAt
+    along V (fun y => (f y : ℂ)) x = ofReal (along V f x) := by
+  have hd := ofRealCLM.hasFDerivAt.comp x hf.hasFDerivAt
   dsimp only [Function.comp_def] at hd
-  change fderiv ℝ (fun y => Complex.ofRealCLM (f y)) x (V x) = _
+  change fderiv ℝ (fun y => ofRealCLM (f y)) x (V x) = _
   rw [hd.fderiv]
   rfl
 
 /-- The imaginary frequency `i κ`. -/
-noncomputable def phaseFactor (κ : ℝ) : ℂ := (κ : ℂ) * Complex.I
+noncomputable def phaseFactor (κ : ℝ) : ℂ := (κ : ℂ) * I
 
-theorem phaseFactor_sq (κ : ℝ) : phaseFactor κ ^ 2 = -(κ : ℂ) ^ 2 := by
-  simp [phaseFactor, mul_pow, Complex.I_sq]
+theorem phaseFactor_sq κ : phaseFactor κ ^ 2 = -(κ : ℂ) ^ 2 := by
+  simp [phaseFactor, mul_pow, I_sq]
 
-@[simp] theorem norm_phaseFactor (κ : ℝ) : ‖phaseFactor κ‖ = |κ| := by
+@[simp] theorem norm_phaseFactor κ : ‖phaseFactor κ‖ = |κ| := by
   simp [phaseFactor, Real.norm_eq_abs]
 
 /-- `κ = k*j` gives the carrier in the manuscript. -/
 noncomputable def carrier (κ : ℝ) (Φ : E → ℝ) (x : E) : ℂ :=
-  Complex.exp (phaseFactor κ * (Φ x : ℂ))
+  exp (phaseFactor κ * (Φ x : ℂ))
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-@[simp] theorem carrier_ne_zero (κ : ℝ) (Φ : E → ℝ) (x : E) :
-    carrier κ Φ x ≠ 0 := Complex.exp_ne_zero _
+@[simp] theorem carrier_ne_zero κ Φ (x : E) :
+    carrier κ Φ x ≠ 0 := exp_ne_zero _
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-@[simp] theorem norm_carrier (κ : ℝ) (Φ : E → ℝ) (x : E) :
+@[simp] theorem norm_carrier κ Φ (x : E) :
     ‖carrier κ Φ x‖ = 1 := by
-  have he : phaseFactor κ * (Φ x : ℂ) = ((κ * Φ x : ℝ) : ℂ) * Complex.I := by
-    simp only [phaseFactor, Complex.ofReal_mul]
-    ring
-  rw [carrier, he, Complex.norm_exp_ofReal_mul_I]
+  rw [carrier, (show phaseFactor κ * (Φ x : ℂ) = ((κ * Φ x : ℝ) : ℂ) * I by
+      simp [phaseFactor, ofReal_mul]
+      ring), norm_exp_ofReal_mul_I]
 
-theorem contDiffOn_carrier {U : Set E} (κ : ℝ) {Φ : E → ℝ}
-    (hΦ : ContDiffOn ℝ ∞ Φ U) : ContDiffOn ℝ ∞ (carrier κ Φ) U := (contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn hΦ)).cexp
+theorem contDiffOn_carrier {U} κ {Φ : E → ℝ}
+    (hΦ : ContDiffOn ℝ ∞ Φ U) : ContDiffOn ℝ ∞ (carrier κ Φ) U := (contDiffOn_const.mul (ofRealCLM.contDiff.comp_contDiffOn hΦ)).cexp
 
-theorem differentiableAt_carrier (κ : ℝ) {Φ : E → ℝ} {x : E}
-    (hΦ : DifferentiableAt ℝ Φ x) : DifferentiableAt ℝ (carrier κ Φ) x := by
-  exact ((Complex.ofRealCLM.hasFDerivAt.comp x hΦ.hasFDerivAt).const_mul
+theorem differentiableAt_carrier κ {Φ} {x : E}
+    (hΦ : DifferentiableAt ℝ Φ x) : DifferentiableAt ℝ (carrier κ Φ) x := ((Complex.ofRealCLM.hasFDerivAt.comp x hΦ.hasFDerivAt).const_mul
     (phaseFactor κ)).cexp.differentiableAt
-
-theorem along_carrier (V : E → E) (κ : ℝ) {Φ : E → ℝ} {x : E}
-    (hΦ : DifferentiableAt ℝ Φ x) :
-    along V (carrier κ Φ) x =
-      phaseFactor κ * Complex.ofReal (along V Φ x) * carrier κ Φ x := by
-  have hd := ((Complex.ofRealCLM.hasFDerivAt.comp x hΦ.hasFDerivAt).const_mul
-    (phaseFactor κ)).cexp
-  dsimp only [Function.comp_def] at hd
-  change fderiv ℝ (fun y => Complex.exp (phaseFactor κ * Complex.ofRealCLM (Φ y))) x
-      (V x) = _
-  rw [hd.fderiv]
-  simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
-    Complex.ofRealCLM_apply, smul_eq_mul, carrier, along]
-  ring
 
 /-- A coefficient multiplied by one actual complex harmonic. -/
 noncomputable def mode (κ : ℝ) (Φ : E → ℝ) (a : E → ℂ) (x : E) : ℂ :=
   a x * carrier κ Φ x
 
-theorem contDiffOn_mode {U : Set E} (κ : ℝ) {Φ : E → ℝ} {a : E → ℂ}
+theorem contDiffOn_mode {U} κ {Φ} {a : E → ℂ}
     (hΦ : ContDiffOn ℝ ∞ Φ U) (ha : ContDiffOn ℝ ∞ a U) :
     ContDiffOn ℝ ∞ (mode κ Φ a) U := ha.mul (contDiffOn_carrier κ hΦ)
 
 /-- First product formula, with the phase derivative and the coefficient
 derivative separated. -/
-theorem along_mode (V : E → E) (κ : ℝ) {Φ : E → ℝ} {a : E → ℂ} {x : E}
+theorem along_mode V κ {Φ} {a} {x : E}
     (hΦ : DifferentiableAt ℝ Φ x) (ha : DifferentiableAt ℝ a x) :
     along V (mode κ Φ a) x =
-      (along V a x + phaseFactor κ * Complex.ofReal (along V Φ x) * a x) *
+      (along V a x + phaseFactor κ * ofReal (along V Φ x) * a x) *
         carrier κ Φ x := by
   unfold mode
-  rw [along_mul V ha (differentiableAt_carrier κ hΦ), along_carrier V κ hΦ]
+  rw [along_mul V ha (differentiableAt_carrier κ hΦ), (fun V κ {Φ : E → ℝ} {x : E}
+      (hΦ : DifferentiableAt ℝ Φ x) ↦ show along V (carrier κ Φ) x =
+        phaseFactor κ * ofReal (along V Φ x) * carrier κ Φ x by
+      have hd := ((ofRealCLM.hasFDerivAt.comp x hΦ.hasFDerivAt).const_mul
+        (phaseFactor κ)).cexp
+      dsimp only [Function.comp_def] at hd
+      change fderiv ℝ (fun y => exp (phaseFactor κ * ofRealCLM (Φ y))) x
+          (V x) = _
+      rw [hd.fderiv]
+      simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
+        ofRealCLM_apply, smul_eq_mul, carrier, along]
+      ring) V κ hΦ]
   ring
 
 /-- Second product formula. Because the direction field is inside `along`,
 its derivative is present in both `along V (along V a)` and the second phase
 derivative; no constancy of the field is assumed. -/
-theorem along_along_mode {U : Set E} {V : E → E} (κ : ℝ)
-    {Φ : E → ℝ} {a : E → ℂ} {x : E}
+theorem along_along_mode {U} {V} κ
+    {Φ} {a} {x : E}
     (hU : IsOpen U) (hV : ContDiffOn ℝ ∞ V U)
     (hΦ : ContDiffOn ℝ ∞ Φ U) (ha : ContDiffOn ℝ ∞ a U) (hx : x ∈ U) :
     along V (along V (mode κ Φ a)) x =
       (along V (along V a) x +
-        2 * phaseFactor κ * Complex.ofReal (along V Φ x) * along V a x +
-        (phaseFactor κ * Complex.ofReal (along V (along V Φ) x) -
-          (κ : ℂ) ^ 2 * Complex.ofReal (along V Φ x) ^ 2) * a x) * carrier κ Φ x := by
+        2 * phaseFactor κ * ofReal (along V Φ x) * along V a x +
+        (phaseFactor κ * ofReal (along V (along V Φ) x) -
+          (κ : ℂ) ^ 2 * ofReal (along V Φ x) ^ 2) * a x) * carrier κ Φ x := by
   let b : E → ℂ := fun y =>
-    along V a y + phaseFactor κ * Complex.ofReal (along V Φ y) * a y
+    along V a y + phaseFactor κ * ofReal (along V Φ y) * a y
   have hDa := contDiffOn_along hU hV ha
   have hDΦ := contDiffOn_along hU hV hΦ
-  have hDc : ContDiffOn ℝ ∞ (fun y => Complex.ofReal (along V Φ y)) U :=
-    Complex.ofRealCLM.contDiff.comp_contDiffOn hDΦ
+  have hDc : ContDiffOn ℝ ∞ (fun y => ofReal (along V Φ y)) U :=
+    ofRealCLM.contDiff.comp_contDiffOn hDΦ
   have hb : ContDiffOn ℝ ∞ b U := hDa.add ((contDiffOn_const.mul hDc).mul ha)
-  have hfirst : EqOn (along V (mode κ Φ a)) (mode κ Φ b) U := by
-    intro y hy
-    exact along_mode V κ ((hΦ.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))
-      ((ha.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))
   have da := (ha.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have dDa := (hDa.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
   have dΦ := (hΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have dDΦ := (hDΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
   have dDc := (hDc.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have db := (hb.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  rw [along_congr hU hfirst hx, along_mode V κ dΦ db]
-  have hDb : along V b x = along V (along V a) x +
-      phaseFactor κ * Complex.ofReal (along V (along V Φ) x) * a x +
-      phaseFactor κ * Complex.ofReal (along V Φ x) * along V a x := by
-    dsimp only [b]
-    rw [along_add V dDa ((differentiableAt_const _).fun_mul dDc |>.fun_mul da),
-      along_mul V ((differentiableAt_const _).fun_mul dDc) da,
-      along_const_mul V (phaseFactor κ) dDc, along_ofReal V dDΦ]
-    ring
-  rw [hDb]
-  dsimp only [b]
+  rw [along_congr hU (show EqOn (along V (mode κ Φ a)) (mode κ Φ b) U by
+      intro y hy
+      exact along_mode V κ ((hΦ.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))
+        ((ha.contDiffAt (hU.mem_nhds hy)).differentiableAt (by simp))) hx, along_mode V κ dΦ ((hb.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))]
+  rw [(show along V b x = along V (along V a) x +
+      phaseFactor κ * ofReal (along V (along V Φ) x) * a x +
+      phaseFactor κ * ofReal (along V Φ x) * along V a x by
+      dsimp [b]
+      rw [along_add V ((hDa.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) ((differentiableAt_const _).fun_mul dDc |>.fun_mul da),
+        along_mul V ((differentiableAt_const _).fun_mul dDc) da,
+        along_const_mul V (phaseFactor κ) dDc, along_ofReal V ((hDΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))]
+      ring)]
+  dsimp [b]
   have hs := phaseFactor_sq κ
   ring_nf at hs ⊢
   rw [hs]
@@ -219,60 +210,26 @@ noncomputable def phaseSquare (R : E → ℝ) (Vr Vθ Vz : E → E)
   (along Vr Φ x) ^ 2 + ((R x) ^ 2)⁻¹ * (along Vθ Φ x) ^ 2 +
     (along Vz Φ x) ^ 2
 
-theorem phaseSquare_eq_norm_sq (R : E → ℝ) (Vr Vθ Vz : E → E)
-    (Φ : E → ℝ) (x : E) :
+attribute [local simp] phaseNormal
+
+theorem phaseSquare_eq_norm_sq R Vr Vθ Vz
+    Φ (x : E) :
     phaseSquare R Vr Vθ Vz Φ x = ‖phaseNormal R Vr Vθ Vz Φ x‖ ^ 2 := by
   rw [PhaseCalculus.vec3_norm_sq]
-  simp [phaseSquare, phaseNormal]
+  simp [phaseSquare]
   ring
 
 /-- The phase/coefficient cross term in the scalar Laplacian. -/
 noncomputable def phaseCross (R : E → ℝ) (Vr Vθ Vz : E → E)
     (Φ : E → ℝ) (a : E → ℂ) (x : E) : ℂ :=
-  Complex.ofReal (along Vr Φ x) * along Vr a x +
-    Complex.ofReal (((R x) ^ 2)⁻¹) * Complex.ofReal (along Vθ Φ x) * along Vθ a x +
-    Complex.ofReal (along Vz Φ x) * along Vz a x
-
-/-- Exact phase-square, cross, and phase-divergence decomposition. -/
-theorem cylindricalLaplacian_mode {U : Set E} (R : E → ℝ)
-    {Vr Vθ Vz : E → E} (κ : ℝ) {Φ : E → ℝ} {a : E → ℂ} {x : E}
-    (hU : IsOpen U) (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U)
-    (hz : ContDiffOn ℝ ∞ Vz U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (ha : ContDiffOn ℝ ∞ a U) (hx : x ∈ U) :
-    cylindricalLaplacian R Vr Vθ Vz (mode κ Φ a) x =
-      (cylindricalLaplacian R Vr Vθ Vz a x +
-        2 * phaseFactor κ * phaseCross R Vr Vθ Vz Φ a x +
-        (phaseFactor κ * Complex.ofReal (cylindricalLaplacian R Vr Vθ Vz Φ x) -
-          (κ : ℂ) ^ 2 * Complex.ofReal (phaseSquare R Vr Vθ Vz Φ x)) * a x) *
-        carrier κ Φ x := by
-  have da := (ha.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have dΦ := (hΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  unfold cylindricalLaplacian
-  rw [along_along_mode κ hU hr hΦ ha hx, along_along_mode κ hU hθ hΦ ha hx,
-    along_along_mode κ hU hz hΦ ha hx, along_mode Vr κ dΦ da]
-  simp only [phaseCross, phaseSquare, Complex.real_smul, smul_eq_mul,
-    Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_pow]
-  ring
-
-/-- Equivalent formulation using the squared Euclidean length of the actual normal. -/
-theorem cylindricalLaplacian_mode_normal {U : Set E} (R : E → ℝ)
-    {Vr Vθ Vz : E → E} (κ : ℝ) {Φ : E → ℝ} {a : E → ℂ} {x : E}
-    (hU : IsOpen U) (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U)
-    (hz : ContDiffOn ℝ ∞ Vz U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (ha : ContDiffOn ℝ ∞ a U) (hx : x ∈ U) :
-    cylindricalLaplacian R Vr Vθ Vz (mode κ Φ a) x =
-      (cylindricalLaplacian R Vr Vθ Vz a x +
-        2 * phaseFactor κ * phaseCross R Vr Vθ Vz Φ a x +
-        (phaseFactor κ * Complex.ofReal (cylindricalLaplacian R Vr Vθ Vz Φ x) -
-          (κ : ℂ) ^ 2 * Complex.ofReal (‖phaseNormal R Vr Vθ Vz Φ x‖ ^ 2)) * a x) *
-        carrier κ Φ x := by
-  rw [← phaseSquare_eq_norm_sq]
-  exact cylindricalLaplacian_mode R κ hU hr hθ hz hΦ ha hx
+  ofReal (along Vr Φ x) * along Vr a x +
+    ofReal (((R x) ^ 2)⁻¹) * ofReal (along Vθ Φ x) * along Vθ a x +
+    ofReal (along Vz Φ x) * along Vz a x
 
 /-- An angular derivative which is constant near the point has zero next
 angular derivative. This applies to the affine angular phase and to angularly
 independent stripped coefficients. -/
-theorem along_along_eq_zero_of_const {U : Set E} {V : E → E} {f : E → F}
+theorem along_along_eq_zero_of_const {U} {V} {f}
     {c : F} {x : E} (hU : IsOpen U) (hf : EqOn (along V f) (fun _ => c) U)
     (hx : x ∈ U) : along V (along V f) x = 0 := by
   rw [along_congr hU hf hx]
@@ -280,25 +237,24 @@ theorem along_along_eq_zero_of_const {U : Set E} {V : E → E} {f : E → F}
 
 /-- With no angular coefficient dependence, its scalar Laplacian contains
 only radial and axial coefficient derivatives. -/
-theorem cylindricalLaplacian_angular_independent {U : Set E} (R : E → ℝ)
-    (Vr Vθ Vz : E → E) {f : E → F} {x : E}
+theorem cylindricalLaplacian_angular_independent {U} R
+    Vr Vθ Vz {f : E → F} {x}
     (hU : IsOpen U) (hf : EqOn (along Vθ f) (fun _ => 0) U) (hx : x ∈ U) :
     cylindricalLaplacian R Vr Vθ Vz f x =
       along Vr (along Vr f) x + (R x)⁻¹ • along Vr f x + along Vz (along Vz f) x := by
-  simp only [cylindricalLaplacian, along_along_eq_zero_of_const hU hf hx,
+  simp [cylindricalLaplacian, along_along_eq_zero_of_const hU hf hx,
     smul_zero, add_zero]
 
 /-- For an affine angular phase, the phase-divergence term is exactly
 `Dr n_r + n_r/R + Dz n_z`. -/
-theorem cylindricalLaplacian_phase {U : Set E} (R : E → ℝ)
-    (Vr Vθ Vz : E → E) {Φ : E → ℝ} {p : ℝ} {x : E}
+theorem cylindricalLaplacian_phase {U} R
+    Vr Vθ Vz {Φ} {p} {x : E}
     (hU : IsOpen U) (hΦθ : EqOn (along Vθ Φ) (fun _ => p) U) (hx : x ∈ U) :
     cylindricalLaplacian R Vr Vθ Vz Φ x =
-      along Vr (fun y => phaseNormal R Vr Vθ Vz Φ y 0) x +
+      along Vr (phaseNormal R Vr Vθ Vz Φ · 0) x +
         phaseNormal R Vr Vθ Vz Φ x 0 / R x +
-        along Vz (fun y => phaseNormal R Vr Vθ Vz Φ y 2) x := by
-  simp [cylindricalLaplacian, along_along_eq_zero_of_const hU hΦθ hx,
-    phaseNormal, smul_eq_mul, div_eq_mul_inv]
+        along Vz (phaseNormal R Vr Vθ Vz Φ · 2) x := by
+  simp [cylindricalLaplacian, along_along_eq_zero_of_const hU hΦθ hx, smul_eq_mul, div_eq_mul_inv]
   ring
 
 /-! ## Divergence and the longitudinal gain -/
@@ -310,7 +266,7 @@ noncomputable def normalDot (n : EuclideanSpace ℝ (Fin 3)) (a : ComplexVector)
   (n 0 : ℂ) * a 0 + (n 1 : ℂ) * a 1 + (n 2 : ℂ) * a 2
 
 noncomputable def vectorMode (κ : ℝ) (Φ : E → ℝ) (a : E → ComplexVector)
-    (x : E) : ComplexVector := fun i => mode κ Φ (fun y => a y i) x
+    (x : E) : ComplexVector := fun i => mode κ Φ (a · i) x
 
 /-- The derivative of the cylindrical frame with respect to angle. -/
 noncomputable def angularGenerator (a : ComplexVector) : ComplexVector :=
@@ -321,109 +277,125 @@ connections. Its identification with Cartesian vector Laplacian belongs to
 the cylindrical coordinate calculus. -/
 noncomputable def cylindricalVectorLaplacian (R : E → ℝ) (Vr Vθ Vz : E → E)
     (a : E → ComplexVector) (x : E) : ComplexVector := fun i =>
-  cylindricalLaplacian R Vr Vθ Vz (fun y => a y i) x + ((R x) ^ 2)⁻¹ •
-    (2 * angularGenerator (fun j => along Vθ (fun y => a y j) x) i +
+  cylindricalLaplacian R Vr Vθ Vz (a · i) x + ((R x) ^ 2)⁻¹ •
+    (2 * angularGenerator (fun j => along Vθ (a · j) x) i +
       angularGenerator (angularGenerator (a x)) i)
 
 /-- Harmonic vector Laplacian, including the additional angular frame
 term `2 i κ (n_θ/R) J a`. All coefficient and phase derivatives remain actual
 directional Fréchet derivatives. -/
-theorem cylindricalVectorLaplacian_vectorMode {U : Set E} (R : E → ℝ)
-    {Vr Vθ Vz : E → E} (κ : ℝ) {Φ : E → ℝ} {a : E → ComplexVector} {x : E}
+theorem cylindricalVectorLaplacian_vectorMode {U} R
+    {Vr Vθ Vz} κ {Φ} {a} {x : E}
     (hU : IsOpen U) (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U)
     (hz : ContDiffOn ℝ ∞ Vz U) (hΦ : ContDiffOn ℝ ∞ Φ U)
-    (ha : ∀ i, ContDiffOn ℝ ∞ (fun y => a y i) U) (hx : x ∈ U) :
+    (ha : ∀ i, ContDiffOn ℝ ∞ (a · i) U) (hx : x ∈ U) :
     cylindricalVectorLaplacian R Vr Vθ Vz (vectorMode κ Φ a) x = fun i =>
       (cylindricalVectorLaplacian R Vr Vθ Vz a x i +
-        2 * phaseFactor κ * phaseCross R Vr Vθ Vz Φ (fun y => a y i) x +
-        (phaseFactor κ * Complex.ofReal (cylindricalLaplacian R Vr Vθ Vz Φ x) -
-          (κ : ℂ) ^ 2 * Complex.ofReal (‖phaseNormal R Vr Vθ Vz Φ x‖ ^ 2)) * a x i +
-        2 * phaseFactor κ * Complex.ofReal (phaseNormal R Vr Vθ Vz Φ x 1 / R x) *
+        2 * phaseFactor κ * phaseCross R Vr Vθ Vz Φ (a · i) x +
+        (phaseFactor κ * ofReal (cylindricalLaplacian R Vr Vθ Vz Φ x) -
+          (κ : ℂ) ^ 2 * ofReal (‖phaseNormal R Vr Vθ Vz Φ x‖ ^ 2)) * a x i +
+        2 * phaseFactor κ * ofReal (phaseNormal R Vr Vθ Vz Φ x 1 / R x) *
           angularGenerator (a x) i) * carrier κ Φ x := by
   have dΦ := (hΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have da i := ((ha i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have hL i := cylindricalLaplacian_mode_normal R κ hU hr hθ hz hΦ (ha i) hx
   have hD (i : Fin 3) : along Vθ (fun y => a y i * carrier κ Φ y) x =
-      (along Vθ (fun y => a y i) x +
-        phaseFactor κ * Complex.ofReal (along Vθ Φ x) * a x i) * carrier κ Φ x :=
-    along_mode Vθ κ dΦ (da i)
+      (along Vθ (a · i) x +
+        phaseFactor κ * ofReal (along Vθ Φ x) * a x i) * carrier κ Φ x :=
+    along_mode Vθ κ dΦ ((fun i ↦ (((ha i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))) i)
   funext i
-  change cylindricalLaplacian R Vr Vθ Vz (mode κ Φ (fun y => a y i)) x + _ = _
-  rw [hL i]
+  change cylindricalLaplacian R Vr Vθ Vz (mode κ Φ (a · i)) x + _ = _
+  rw [(fun i ↦ ((fun {U : Set E} R
+      {Vr Vθ Vz : E → E} κ {Φ : E → ℝ} {a : E → ℂ} {x : E}
+      (hU : IsOpen U) (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U)
+      (hz : ContDiffOn ℝ ∞ Vz U) (hΦ : ContDiffOn ℝ ∞ Φ U)
+      (ha : ContDiffOn ℝ ∞ a U) (hx : x ∈ U) ↦ show cylindricalLaplacian R Vr Vθ Vz (mode κ Φ a) x =
+        (cylindricalLaplacian R Vr Vθ Vz a x +
+          2 * phaseFactor κ * phaseCross R Vr Vθ Vz Φ a x +
+          (phaseFactor κ * ofReal (cylindricalLaplacian R Vr Vθ Vz Φ x) -
+            (κ : ℂ) ^ 2 * ofReal (‖phaseNormal R Vr Vθ Vz Φ x‖ ^ 2)) * a x) *
+          carrier κ Φ x by
+      rw [← phaseSquare_eq_norm_sq]
+      exact (fun {U : Set E} R
+          {Vr Vθ Vz : E → E} κ {Φ : E → ℝ} {a : E → ℂ} {x : E}
+          (hU : IsOpen U) (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U)
+          (hz : ContDiffOn ℝ ∞ Vz U) (hΦ : ContDiffOn ℝ ∞ Φ U)
+          (ha : ContDiffOn ℝ ∞ a U) (hx : x ∈ U) ↦ show cylindricalLaplacian R Vr Vθ Vz (mode κ Φ a) x =
+            (cylindricalLaplacian R Vr Vθ Vz a x +
+              2 * phaseFactor κ * phaseCross R Vr Vθ Vz Φ a x +
+              (phaseFactor κ * ofReal (cylindricalLaplacian R Vr Vθ Vz Φ x) -
+                (κ : ℂ) ^ 2 * ofReal (phaseSquare R Vr Vθ Vz Φ x)) * a x) *
+              carrier κ Φ x by
+          unfold cylindricalLaplacian
+          rw [along_along_mode κ hU hr hΦ ha hx, along_along_mode κ hU hθ hΦ ha hx,
+            along_along_mode κ hU hz hΦ ha hx, along_mode Vr κ ((hΦ.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) ((ha.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))]
+          simp [phaseCross, phaseSquare, real_smul, smul_eq_mul,
+            ofReal_add, ofReal_mul, ofReal_pow]
+          ring) R κ hU hr hθ hz hΦ ha hx) R κ hU hr hθ hz hΦ (ha i) hx)) i]
   fin_cases i <;>
     simp [cylindricalVectorLaplacian, angularGenerator, vectorMode, hD 0, hD 1,
-      mode, phaseNormal, Complex.real_smul, pow_two] <;> ring
+      mode, real_smul, pow_two] <;> ring
 
 /-- Angularly independent coefficients retain only the `J² a/R²`
 connection, namely `-(a_r,a_θ,0)/R²`. -/
-theorem cylindricalVectorLaplacian_angular_independent {U : Set E} (R : E → ℝ)
-    (Vr Vθ Vz : E → E) {a : E → ComplexVector} {x : E}
+theorem cylindricalVectorLaplacian_angular_independent {U} R
+    Vr Vθ Vz {a} {x : E}
     (hU : IsOpen U)
-    (haθ : ∀ i, EqOn (along Vθ (fun y => a y i)) (fun _ => 0) U) (hx : x ∈ U) :
+    (haθ : ∀ i, EqOn (along Vθ (a · i)) (fun _ => 0) U) (hx : x ∈ U) :
     cylindricalVectorLaplacian R Vr Vθ Vz a x = fun i =>
-      along Vr (along Vr (fun y => a y i)) x +
-        (R x)⁻¹ • along Vr (fun y => a y i) x +
-        along Vz (along Vz (fun y => a y i)) x +
+      along Vr (along Vr (a · i)) x +
+        (R x)⁻¹ • along Vr (a · i) x +
+        along Vz (along Vz (a · i)) x +
         ((R x) ^ 2)⁻¹ • angularGenerator (angularGenerator (a x)) i := by
   funext i
   unfold cylindricalVectorLaplacian
   rw [cylindricalLaplacian_angular_independent R Vr Vθ Vz hU (haθ i) hx]
-  have he : (fun j => along Vθ (fun y => a y j) x) = 0 := by
-    funext j
-    exact haθ j hx
-  rw [he]
-  have hzero : angularGenerator 0 = 0 := by
-    funext j
-    fin_cases j <;> simp [angularGenerator]
-  simp only [hzero, Pi.zero_apply, mul_zero, zero_add]
+  rw [(show (fun j => along Vθ (a · j) x) = 0 by
+      funext j
+      exact haθ j hx)]
+  simp [(show angularGenerator 0 = 0 by
+      funext j
+      fin_cases j <;> simp [angularGenerator]), Pi.zero_apply, mul_zero, zero_add]
 
 /-- Divergence of physical cylindrical components in prescribed directions. -/
 noncomputable def cylindricalDivergence (R : E → ℝ) (Vr Vθ Vz : E → E)
     (a : E → ComplexVector) (x : E) : ℂ :=
-  along Vr (fun y => a y 0) x + (R x)⁻¹ • a x 0 +
-    (R x)⁻¹ • along Vθ (fun y => a y 1) x + along Vz (fun y => a y 2) x
+  along Vr (a · 0) x + (R x)⁻¹ • a x 0 +
+    (R x)⁻¹ • along Vθ (a · 1) x + along Vz (a · 2) x
 
 /-- The divergence of a coefficient with no angular dependence. -/
 noncomputable def strippedDivergence (R : E → ℝ) (Vr Vz : E → E)
     (a : E → ComplexVector) (x : E) : ℂ :=
-  along Vr (fun y => a y 0) x + (R x)⁻¹ • a x 0 + along Vz (fun y => a y 2) x
-
-theorem cylindricalDivergence_vectorMode (R : E → ℝ) (Vr Vθ Vz : E → E)
-    (κ : ℝ) {Φ : E → ℝ} {a : E → ComplexVector} {x : E}
-    (hΦ : DifferentiableAt ℝ Φ x)
-    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x) :
-    cylindricalDivergence R Vr Vθ Vz (vectorMode κ Φ a) x =
-      (cylindricalDivergence R Vr Vθ Vz a x +
-        phaseFactor κ * normalDot (phaseNormal R Vr Vθ Vz Φ x) (a x)) * carrier κ Φ x := by
-  unfold cylindricalDivergence vectorMode
-  rw [along_mode Vr κ hΦ (ha 0), along_mode Vθ κ hΦ (ha 1),
-    along_mode Vz κ hΦ (ha 2)]
-  simp [normalDot, phaseNormal, mode, Complex.real_smul, div_eq_mul_inv]
-  ring
+  along Vr (a · 0) x + (R x)⁻¹ • a x 0 + along Vz (a · 2) x
 
 /-- Exact harmonic divergence forces the longitudinal identity. The only
 coefficient angular derivative used by divergence is that of `a_θ`. -/
-theorem longitudinal_identity (R : E → ℝ) (Vr Vθ Vz : E → E)
-    (κ : ℝ) {Φ : E → ℝ} {a : E → ComplexVector} {x : E}
+theorem longitudinal_identity R Vr Vθ Vz
+    κ {Φ} {a} {x : E}
     (hΦ : DifferentiableAt ℝ Φ x)
-    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x)
-    (haθ : along Vθ (fun y => a y 1) x = 0)
+    (ha : ∀ i, DifferentiableAt ℝ (a · i) x)
+    (haθ : along Vθ (a · 1) x = 0)
     (hdiv : cylindricalDivergence R Vr Vθ Vz (vectorMode κ Φ a) x = 0) :
     phaseFactor κ * normalDot (phaseNormal R Vr Vθ Vz Φ x) (a x) =
       -strippedDivergence R Vr Vz a x := by
-  rw [cylindricalDivergence_vectorMode R Vr Vθ Vz κ hΦ ha] at hdiv
-  have he := (mul_eq_zero.mp hdiv).resolve_right (carrier_ne_zero κ Φ x)
-  have he' : strippedDivergence R Vr Vz a x +
-      phaseFactor κ * normalDot (phaseNormal R Vr Vθ Vz Φ x) (a x) = 0 := by
-    simpa only [cylindricalDivergence, strippedDivergence, haθ, smul_zero, add_zero] using he
-  exact eq_neg_of_add_eq_zero_left (by simpa only [add_comm] using he')
+  rw [(fun R (Vr Vθ Vz : E → E)
+      κ {Φ : E → ℝ} {a : E → ComplexVector} {x : E}
+      (hΦ : DifferentiableAt ℝ Φ x)
+      (ha : ∀ i, DifferentiableAt ℝ (a · i) x) ↦ show cylindricalDivergence R Vr Vθ Vz (vectorMode κ Φ a) x =
+        (cylindricalDivergence R Vr Vθ Vz a x +
+          phaseFactor κ * normalDot (phaseNormal R Vr Vθ Vz Φ x) (a x)) * carrier κ Φ x by
+      unfold cylindricalDivergence vectorMode
+      rw [along_mode Vr κ hΦ (ha 0), along_mode Vθ κ hΦ (ha 1),
+        along_mode Vz κ hΦ (ha 2)]
+      simp [normalDot, mode, real_smul, div_eq_mul_inv]
+      ring) R Vr Vθ Vz κ hΦ ha] at hdiv
+  exact eq_neg_of_add_eq_zero_left (by simpa [add_comm] using (show strippedDivergence R Vr Vz a x +
+      phaseFactor κ * normalDot (phaseNormal R Vr Vθ Vz Φ x) (a x) = 0 by simpa [cylindricalDivergence, strippedDivergence, haθ, smul_zero, add_zero] using ((mul_eq_zero.1 hdiv).resolve_right (carrier_ne_zero κ Φ x))))
 
 /-- The complex coefficient in the direction of the unit real normal. -/
 noncomputable def longitudinalCoefficient (n : EuclideanSpace ℝ (Fin 3))
     (a : ComplexVector) : ℂ := normalDot n a / (‖n‖ : ℂ)
 
-@[simp] theorem norm_longitudinalCoefficient (n : EuclideanSpace ℝ (Fin 3))
-    (a : ComplexVector) :
+@[simp] theorem norm_longitudinalCoefficient n
+    a :
     ‖longitudinalCoefficient n a‖ = ‖normalDot n a‖ / ‖n‖ := by
   simp [longitudinalCoefficient]
 

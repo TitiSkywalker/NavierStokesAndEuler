@@ -24,7 +24,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (L : Budget D τ hτ hτT B (Fin 4) 6) (NB : NormalBudget D 6 L.R)
   (P : ℝ) [Fact (0 < P)]
 
-theorem correctionCoefficients_primitive_bound (X : ℝ) (hX : 1 ≤ X)
+theorem correctionCoefficients_primitive_bound X (hX : 1 ≤ X)
     (hLR : L.Rc ≤ X) (hNR : NB.Rc ≤ X) (hC0 : L.C₀ ≤ X)
     (hC1 : L.C₁ ≤ X) (hCI : NB.C ≤ X) :
     CorrectionBounds D P (L.correctionCoefficients NB P) (primitiveEnvelope P X) := by
@@ -47,7 +47,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (NB : EulerTransversePacketJoin.NormalBudget D 6 L.R)
   (P : ℝ) [Fact (0 < P)]
 
-theorem correctionCoefficients_primitive_bound (X : ℝ) (hX : 1 ≤ X)
+theorem correctionCoefficients_primitive_bound X (hX : 1 ≤ X)
     (hLR : L.Rc ≤ X) (hNR : NB.Rc ≤ X) (hC0 : L.C₀ ≤ X)
     (hC1 : L.C₁ ≤ X) (hCI : NB.C ≤ X) :
     CorrectionBounds D P (L.correctionCoefficients NB P) (primitiveEnvelope P X) := by

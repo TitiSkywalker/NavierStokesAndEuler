@@ -84,51 +84,41 @@ theorem derivative_bound (A : CompactField P V) :
   rw [fieldFDeriv,fderiv_localFieldLift_shift] at hx
   exact hx
 
-omit [Fact (0 < P)] in
-/-- One compact set contains every translate by a covering vector of norm at most one. -/
-theorem translation_support (A : CompactField P V) :
-    ∃ K : Set (LiftDomain P), IsCompact K ∧ tsupport A.field ⊆ K ∧
-      ∀ a : LiftTangent, ‖a‖ ≤ 1 → ∀ x ∉ K, A.field (x+coveringMap P a) = 0 := by
-  let K := (fun p : LiftDomain P × LiftTangent => p.1-coveringMap P p.2) ''
-    (tsupport A.field ×ˢ Metric.closedBall (0 : LiftTangent) 1)
-  have hK : IsCompact K := (A.compact.isCompact.prod (isCompact_closedBall _ _)).image
-    (continuous_fst.sub ((coveringMap_isOpenQuotient P).continuous.comp continuous_snd))
-  refine ⟨K,hK,?_,?_⟩
-  · intro x hx
-    refine ⟨(x,0),⟨hx,by simp⟩,?_⟩
-    simp [coveringMap]
-  · intro a ha x hx
-    by_contra hn
-    apply hx
-    refine ⟨(x+coveringMap P a,a),⟨subset_tsupport A.field hn,?_⟩,?_⟩
-    · simpa only [Metric.mem_closedBall,dist_zero_right] using ha
-    · exact add_sub_cancel_right x (coveringMap P a)
-
-theorem increment_bound (A : CompactField P V) :
-    ∃ M : LiftDomain P → ℝ, MemLp M 2 (liftMeasure P) ∧ (∀ x, 0 ≤ M x) ∧
-      ∀ a : LiftTangent, ‖a‖ ≤ 1 → ∀ x,
-        ‖A.field (x+coveringMap P a)-A.field x‖ ≤ M x*‖a‖ := by
-  obtain ⟨C,hC,hb⟩ := A.derivative_bound
-  obtain ⟨K,hK,hsub,hshift⟩ := A.translation_support
-  refine ⟨K.indicator (fun _ => C),memLp_indicator_const 2 hK.isClosed.measurableSet C
-    (Or.inr hK.measure_ne_top),fun x => Set.indicator_nonneg (fun _ _ => hC) x,?_⟩
-  intro a ha x
-  by_cases hx : x ∈ K
-  · rw [Set.indicator_of_mem hx]
-    have hh := Convex.norm_image_sub_le_of_norm_fderiv_le
-      (𝕜 := ℝ) (f := localFieldLift P A.field x) (s := Set.univ)
-      (fun b _ => (A.smooth x).differentiable (by simp) b) (fun b _ => hb x b)
-      (convex_univ : Convex ℝ (Set.univ : Set LiftTangent)) (Set.mem_univ 0) (Set.mem_univ a)
-    change ‖A.field (x.1+a.1,x.2+(a.2 : AddCircle P))-A.field x‖ ≤ C*‖a‖
-    simpa only [localFieldLift,Prod.fst_zero,Prod.snd_zero,AddCircle.coe_zero,
-      add_zero,sub_zero] using hh
-  · have hzero : A.field x = 0 := image_eq_zero_of_notMem_tsupport (fun hs => hx (hsub hs))
-    simp only [hshift a ha x hx,hzero,sub_zero,norm_zero,Set.indicator_of_notMem hx,zero_mul,le_refl]
-
 theorem hasFDerivAt_zero (A : CompactField P V) :
     HasFDerivAt (fun a : LiftTangent => translate P a A.toLp)
       (derivativeMap (liftMeasure P) A.derivative.toLp) 0 := by
-  obtain ⟨M,hM,hM0,hb⟩ := A.increment_bound
+  obtain ⟨M,hM,hM0,hb⟩ : ∃ M : LiftDomain P → ℝ, MemLp M 2 (liftMeasure P) ∧ (∀ x, 0 ≤ M x) ∧
+      ∀ a : LiftTangent, ‖a‖ ≤ 1 → ∀ x,
+        ‖A.field (x+coveringMap P a)-A.field x‖ ≤ M x*‖a‖ := by
+    obtain ⟨C,hC,hb⟩ := A.derivative_bound
+    obtain ⟨K,hK,hsub,hshift⟩ : ∃ K : Set (LiftDomain P), IsCompact K ∧ tsupport A.field ⊆ K ∧
+        ∀ a : LiftTangent, ‖a‖ ≤ 1 → ∀ x ∉ K, A.field (x+coveringMap P a) = 0 := by
+      let K := (fun p : LiftDomain P × LiftTangent => p.1-coveringMap P p.2) ''
+        (tsupport A.field ×ˢ Metric.closedBall (0 : LiftTangent) 1)
+      refine ⟨K,((A.compact.isCompact.prod (isCompact_closedBall _ _)).image
+          (continuous_fst.sub ((coveringMap_isOpenQuotient P).continuous.comp continuous_snd)) : IsCompact K),?_,?_⟩
+      · intro x hx
+        refine ⟨(x,0),⟨hx,by simp⟩,?_⟩
+        simp [coveringMap]
+      · intro a ha x hx
+        by_contra hn
+        apply hx
+        refine ⟨(x+coveringMap P a,a),⟨subset_tsupport A.field hn,?_⟩,?_⟩
+        · simpa only [Metric.mem_closedBall,dist_zero_right] using ha
+        · exact add_sub_cancel_right x (coveringMap P a)
+    refine ⟨K.indicator (fun _ => C),memLp_indicator_const 2 hK.isClosed.measurableSet C
+      (Or.inr hK.measure_ne_top),fun x => Set.indicator_nonneg (fun _ _ => hC) x,?_⟩
+    intro a ha x
+    by_cases hx : x ∈ K
+    · rw [Set.indicator_of_mem hx]
+      change ‖A.field (x.1+a.1,x.2+(a.2 : AddCircle P))-A.field x‖ ≤ C*‖a‖
+      simpa only [localFieldLift,Prod.fst_zero,Prod.snd_zero,AddCircle.coe_zero,
+        add_zero,sub_zero] using (Convex.norm_image_sub_le_of_norm_fderiv_le
+            (𝕜 := ℝ) (f := localFieldLift P A.field x) (s := Set.univ)
+            (fun b _ => (A.smooth x).differentiable (by simp) b) (fun b _ => hb x b)
+            (convex_univ : Convex ℝ (Set.univ : Set LiftTangent)) (Set.mem_univ 0) (Set.mem_univ a))
+    · have hzero : A.field x = 0 := image_eq_zero_of_notMem_tsupport (fun hs => hx (hsub hs))
+      simp only [hshift a ha x hx,hzero,sub_zero,norm_zero,Set.indicator_of_notMem hx,zero_mul,le_refl]
   refine hasFDerivAt_of_dominated (liftMeasure P)
     (fun a : LiftTangent => translate P a A.toLp)
     (fun a x => A.field (x+coveringMap P a)) ?_ A.derivative.toLp ?_ M hM (Eventually.of_forall hM0) ?_
@@ -157,14 +147,11 @@ theorem derivativeMap_translation (D : CylinderL2 P (LiftTangent →L[ℝ] V)) (
     (measurePreserving_translation P (coveringMap P a)).quasiMeasurePreserving.ae
       (derivativeMap_ae (liftMeasure P) D v)] with x hm ht hv hd
   change derivativeMap (liftMeasure P) (translate P a D) v x = translate P a (derivativeMap (liftMeasure P) D v) x
-  rw [hm,ht,hv,hd]
+  simp only [hm, ht, hv, hd]
 
 theorem translation_hasFDerivAt (A : CompactField P V) (a : LiftTangent) :
     HasFDerivAt (fun b : LiftTangent => translate P b A.toLp)
-      (derivativeMap (liftMeasure P) (translate P a A.derivative.toLp)) a := by
-  rw [derivativeMap_translation]
-  exact EulerIsometricAction.hasFDerivAt_all (translate P) (translate_add P)
-    A.toLp _ A.hasFDerivAt_zero a
+      (derivativeMap (liftMeasure P) (translate P a A.derivative.toLp)) a := by simp [derivativeMap_translation, EulerIsometricAction.hasFDerivAt_all, translate_add, A.hasFDerivAt_zero]
 
 theorem translation_fderiv (A : CompactField P V) :
     fderiv ℝ (fun a : LiftTangent => translate P a A.toLp) =
@@ -177,7 +164,7 @@ theorem translation_contDiff_aux (n : ℕ) :
   induction n with
   | zero =>
     intro V _ _ A
-    exact contDiff_zero.mpr (translate_continuous P A.toLp)
+    exact contDiff_zero.2 (translate_continuous P A.toLp)
   | succ n ih =>
     intro V _ _ A
     rw [Nat.cast_add,Nat.cast_one,contDiff_succ_iff_fderiv]
@@ -189,8 +176,7 @@ theorem translation_contDiff_aux (n : ℕ) :
 
 /-- All four covering directions are differentiated in the actual L² norm. -/
 theorem translation_contDiff (A : CompactField P V) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => translate P a A.toLp) :=
-  contDiff_infty.mpr (fun n => translation_contDiff_aux n V A)
+    ContDiff ℝ ∞ (fun a : LiftTangent => translate P a A.toLp) := by simp [contDiff_infty, translation_contDiff_aux]
 
 end CompactField
 end EulerCylinderCompact

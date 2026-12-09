@@ -13,6 +13,7 @@ public import Init.Grind.Tactics
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
+open EulerPacketInitial
 
 @[expose] public section
 
@@ -34,32 +35,32 @@ variable (M : EulerMeanPacketProvider.Data)
   (B : HistoryData (D.initial τ hτ hτT.le))
   (δ : ℝ) (hδ : 0 < δ) (ξ : U) (hs : tsupport innerCutoff ⊆ D.support) (α : ℝ)
 
-theorem initializedInitial_split (N : ℕ) (k : ℝ) :
+theorem initializedInitial_split N k :
     scale M.ℓ (fun x => initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹
       (0,(x,k*inner ℝ D.m₀ x))) =
       initializedInitialHigh M D τ hτ hτT B δ hδ ξ hs α N k +
       initializedInitialMean M D τ hτ hτT B δ hδ ξ hs α N k := by
   funext x
-  have h := congrFun (EulerPacketInitial.packet_split N k⁻¹ 0
+  have h := congrFun (packet_split N k⁻¹ 0
     (initializedProfiles M D τ hτ hτT B δ hδ ξ hs α))
     (0,(M.ℓ⁻¹ • x,k*inner ℝ D.m₀ (M.ℓ⁻¹ • x)))
-  simp only [EulerPacketInitial.timeSlice,Pi.add_apply] at h
-  simpa only [initializedInitialHigh,initializedInitialMean,scale,Pi.add_apply,
-    smul_add,initializedVelocity] using congrArg (fun v : Space => M.ℓ • v) h
+  simp [timeSlice,Pi.add_apply] at h
+  simpa [initializedInitialHigh,initializedInitialMean,scale,Pi.add_apply,
+    smul_add,initializedVelocity] using congrArg (fun v => M.ℓ • v) h
 
 include hTime in
-theorem initializedInitialHigh_memLp (N n : ℕ) (k : ℝ) :
+theorem initializedInitialHigh_memLp N n k :
     MemLp (iteratedFDeriv ℝ n (initializedInitialHigh M D τ hτ hτT B δ hδ ξ hs α N k)) 2 volume := by
-  let G := EulerPacketInitial.highField
+  let G := highField
     (fun i (_ : i ≤ N) => initializedProfileWitness M D hTime τ hτ hτT B δ hδ ξ hs α i)
     ⟨0,le_rfl,M.T_pos.le⟩ k⁻¹
   exact scale_jet_memLp M.ℓ M.ℓ_pos _ (G.raw_graph_contDiff ⟨0,le_rfl,M.T_pos.le⟩ k D.m₀) n
     (G.raw_graph_tensor_memLp ⟨0,le_rfl,M.T_pos.le⟩ k D.m₀ n)
 
 include hTime in
-theorem initializedInitialMean_memLp (N n : ℕ) (k : ℝ) :
+theorem initializedInitialMean_memLp N n k :
     MemLp (iteratedFDeriv ℝ n (initializedInitialMean M D τ hτ hτT B δ hδ ξ hs α N k)) 2 volume := by
-  let G := EulerPacketInitial.meanField
+  let G := meanField
     (fun i (_ : i ≤ N) => initializedProfileWitness M D hTime τ hτ hτT B δ hδ ξ hs α i)
     ⟨0,le_rfl,M.T_pos.le⟩ k⁻¹
   exact scale_jet_memLp M.ℓ M.ℓ_pos _ (G.raw_graph_contDiff ⟨0,le_rfl,M.T_pos.le⟩ k D.m₀) n
@@ -69,12 +70,10 @@ variable (Cagree : SourceCoefficientAgreement M D) (N : ℕ) (hN : 1 ≤ N) (k :
   (Q : Budget period D.T_pos
     (initializedCorrectionData M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk))
 
-theorem initializedExactPhysicalVelocity_initial (x : Space) :
+theorem initializedExactPhysicalVelocity_initial x :
     initializedExactPhysicalVelocity M D hTime τ hτ hτT B δ hδ ξ hs α Cagree N hN k hk Q
       ⟨0,le_rfl,D.T_pos.le⟩ id x =
-      initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹ (0,(x,k*inner ℝ D.m₀ x)) := by
-  rw [initializedExactPhysicalVelocity_eq,Q.pointField_initial,map_zero,smul_zero,add_zero]
-  rfl
+      initializedVelocity M D τ hτ hτT B δ hδ ξ hs α N k⁻¹ (0,(x,k*inner ℝ D.m₀ x)) := by simp [initializedExactPhysicalVelocity_eq, Q.pointField_initial, map_zero, smul_zero, add_zero]
 
 theorem initializedExactPhysicalVelocity_initial_split :
     scale M.ℓ (initializedExactPhysicalVelocity M D hTime τ hτ hτT B δ hδ ξ hs α

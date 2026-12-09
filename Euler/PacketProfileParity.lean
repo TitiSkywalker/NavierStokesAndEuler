@@ -34,7 +34,7 @@ structure ProfileParity (T : ℝ) (a : Profile) : Prop where
 
 namespace ProfileParity
 
-theorem zero (T : ℝ) : ProfileParity T (0 : Profile) where
+theorem zero T : ProfileParity T (0 : Profile) where
   high := JointOdd.zero T
   mean := JointOdd.zero T
   corrector := JointOdd.zero T
@@ -46,13 +46,13 @@ theorem zero (T : ℝ) : ProfileParity T (0 : Profile) where
   highPressure _ _ _ := rfl
   meanPressure _ _ _ := rfl
 
-theorem prefixOdd {T : ℝ} {p : ℕ} {a : ℕ → Profile}
+theorem prefixOdd {T} {p} {a}
     (H : ∀ i, i < p → ProfileParity T (a i)) : PrefixOdd T p a where
   high i hi := (H i hi).high
   mean i hi := (H i hi).mean
   corrector i hi := (H i hi).corrector
 
-theorem changeTime {T T' : ℝ} {a : Profile} (H : ProfileParity T a) (h : T = T') :
+theorem changeTime {T T'} {a} (H : ProfileParity T a) (h : T = T') :
     ProfileParity T' a := by
   subst T'
   exact H
@@ -64,7 +64,7 @@ include H
 
 end ProfileParity
 
-theorem JointOdd.changeTime {T T' : ℝ} {raw : VectorField} (H : JointOdd T raw) (h : T = T') :
+theorem JointOdd.changeTime {T T'} {raw} (H : JointOdd T raw) (h : T = T') :
     JointOdd T' raw := by
   subst T'
   exact H

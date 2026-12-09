@@ -28,14 +28,14 @@ open scoped ContDiff
 def normal (F : Space → Space ≃L[ℝ] Space) (m₀ : Space) (y : Space) : Space :=
   (F y).symm.toContinuousLinearMap.adjoint m₀
 
-theorem normal_ne_zero (F : Space → Space ≃L[ℝ] Space) (m₀ : Space) (hm₀ : m₀ ≠ 0)
-    (y : Space) : normal F m₀ y ≠ 0 := by
+theorem normal_ne_zero F m₀ (hm₀ : m₀ ≠ 0)
+    y : normal F m₀ y ≠ 0 := by
   intro hz
-  have he := congrArg (fun v : Space => ⟪v,F y m₀⟫_ℝ) hz
+  have he := congrArg (fun v => ⟪v,F y m₀⟫_ℝ) hz
   change ⟪(F y).symm.toContinuousLinearMap.adjoint m₀,F y m₀⟫_ℝ = ⟪0,F y m₀⟫_ℝ at he
   rw [ContinuousLinearMap.adjoint_inner_left] at he
   simp only [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply, inner_zero_left] at he
-  exact hm₀ (inner_self_eq_zero.mp he)
+  exact hm₀ (inner_self_eq_zero.1 he)
 
 variable (P : ℝ) [Fact (0 < P)]
 
@@ -54,7 +54,7 @@ def pairLp (p : ℕ) : LiftL2 P :=
     (field_compact P (normal F m₀) A hAc)
     (field_smooth P (normal F m₀) A hN (normal_ne_zero F m₀ hm₀) hA hmean) p
 
-theorem pairLp_mem (p : ℕ) :
+theorem pairLp_mem p :
     pairLp P κ m₀ Ξ A hΞ hAc F hN hm₀ hA hmean p ∈ divergenceFreeSpace P κ m₀ :=
   piolaPairLp_mem P κ m₀ Ξ (field P (normal F m₀) A) hΞ
     (field_compact P (normal F m₀) A hAc)
@@ -64,7 +64,7 @@ theorem pairLp_mem (p : ℕ) :
 theorem pairLp_ae
     (hF : ∀ y, fderiv ℝ Ξ y = (F y).toContinuousLinearMap)
     (hdet : ∀ y, (operatorMatrix (F y).toContinuousLinearMap).det=1)
-    (htan : ∀ x, ⟪normal F m₀ x.1,A x⟫_ℝ=0) (p : ℕ) :
+    (htan : ∀ x, ⟪normal F m₀ x.1,A x⟫_ℝ=0) p :
     (pairLp P κ m₀ Ξ A hΞ hAc F hN hm₀ hA hmean p : LiftDomain P → Space) =ᵐ[liftMeasure P]
       fun x => (F x.1).symm (κ^p • A x+κ^(p+1) • corrector P F m₀ A x) :=
   piolaPairLp_ae P κ m₀ Ξ A (field P (normal F m₀) A) hΞ

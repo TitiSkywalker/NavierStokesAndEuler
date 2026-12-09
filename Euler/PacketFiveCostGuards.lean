@@ -28,7 +28,7 @@ open EulerPacketCorrectionConstants EulerPacketCorrectionCoefficients
 
 variable (P : ℝ) [Fact (0 < P)]
 
-theorem growthEnvelope_nonneg (X : ℝ) (hX : 0 ≤ X) : 0 ≤ growthEnvelope P X := by
+theorem growthEnvelope_nonneg X (hX : 0 ≤ X) : 0 ≤ growthEnvelope P X := by
   have hv := velocity_nonneg X X X hX hX
   have hp := productConstant_nonneg P 3
   have hs := sourceConstant_nonneg hX hX
@@ -36,24 +36,8 @@ theorem growthEnvelope_nonneg (X : ℝ) (hX : 0 ≤ X) : 0 ≤ growthEnvelope P 
   have hl := lossConstant_nonneg P hX
   have he := sobolevEmbeddingConstant_nonneg P 6
   unfold growthEnvelope rawGrowth
-  dsimp only
+  dsimp
   positivity
-
-theorem fiveEnvelope_components (X : ℝ) (hX : 0 ≤ X) :
-    tailPolynomialConstant X X X ≤ fiveEnvelope P X ∧
-    X ≤ fiveEnvelope P X ∧
-    12*growthEnvelope P X*X ≤ fiveEnvelope P X ∧
-    8*growthEnvelope P X*X*drift X X X*inverseRadiusEnvelope X ≤ fiveEnvelope P X ∧
-    8*growthEnvelope P X*X*inverseRadiusEnvelope X ≤ fiveEnvelope P X := by
-  have ht := tailPolynomialConstant_nonneg X X X hX
-  have hg := growthEnvelope_nonneg P X hX
-  have hd := drift_nonneg X X X hX hX
-  have hi : 0 ≤ inverseRadiusEnvelope X := by unfold inverseRadiusEnvelope; positivity
-  have h₁ : 0 ≤ 12*growthEnvelope P X*X := by positivity
-  have h₂ : 0 ≤ 8*growthEnvelope P X*X*drift X X X*inverseRadiusEnvelope X := by positivity
-  have h₃ : 0 ≤ 8*growthEnvelope P X*X*inverseRadiusEnvelope X := by positivity
-  unfold fiveEnvelope
-  exact ⟨by linarith,by linarith,by linarith,by linarith,by linarith⟩
 
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   (D : EulerTransversePacketProvider.Data U) (Kc : CorrectionCoefficientBudget D P)
@@ -83,12 +67,25 @@ theorem five_costs_bound :
   have hdX := drift_nonneg X X X hX0 hX0
   have hρ := (initialRadius_bounds R Kc.M Kc.Rc hR (zero_le_one.trans Kc.M_one_le) Kc.Rc_nonneg).1
   have hiR : (initialRadius R Kc.M Kc.Rc)⁻¹ ≤ inverseRadiusEnvelope X := by
-    simp only [initialRadius,one_div,inv_inv]
+    simp [initialRadius,one_div,inv_inv]
     unfold inverseRadiusEnvelope
-    have hprod := mul_le_mul hM hRc Kc.Rc_nonneg hX0
+    have hA := mul_le_mul hM hRc Kc.Rc_nonneg hX0
     linarith
   have hp := fiveEnvelope_power P X hX
-  obtain ⟨hc₁,hc₂,hc₃,hc₄,hc₅⟩ := fiveEnvelope_components P X hX0
+  obtain ⟨hc₁,hc₂,hc₃,hc₄,hc₅⟩ := (fun X hX ↦ show tailPolynomialConstant X X X ≤ fiveEnvelope P X ∧
+      X ≤ fiveEnvelope P X ∧
+      12*growthEnvelope P X*X ≤ fiveEnvelope P X ∧
+      8*growthEnvelope P X*X*drift X X X*inverseRadiusEnvelope X ≤ fiveEnvelope P X ∧
+      8*growthEnvelope P X*X*inverseRadiusEnvelope X ≤ fiveEnvelope P X by
+      have ht := tailPolynomialConstant_nonneg X X X hX
+      have hg := growthEnvelope_nonneg P X hX
+      have hd := drift_nonneg X X X hX hX
+      have hi : 0 ≤ inverseRadiusEnvelope X := by unfold inverseRadiusEnvelope; positivity
+      have h₁ : 0 ≤ 12*growthEnvelope P X*X := by positivity
+      have h₂ : 0 ≤ 8*growthEnvelope P X*X*drift X X X*inverseRadiusEnvelope X := by positivity
+      have h₃ : 0 ≤ 8*growthEnvelope P X*X*inverseRadiusEnvelope X := by positivity
+      unfold fiveEnvelope
+      exact ⟨by linarith,by linarith,by linarith,by linarith,by linarith⟩) X hX0
   refine ⟨?_,hCX.trans (hc₂.trans hp),?_,?_,?_⟩
   · apply le_trans _ (hc₁.trans hp)
     unfold tailPolynomialConstant

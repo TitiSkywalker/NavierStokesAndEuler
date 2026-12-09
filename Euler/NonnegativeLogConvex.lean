@@ -52,19 +52,19 @@ variable (x : ℕ → ℝ) (hx : ∀ n, 0 ≤ x n)
 
 include hx hc
 
-theorem cross (a d : ℕ) : x (a+1)*x (a+d) ≤ x a*x (a+d+1) := by
+theorem cross a d : x (a+1)*x (a+d) ≤ x a*x (a+d+1) := by
   induction d with
   | zero => simp only [Nat.add_zero]; exact le_of_eq (mul_comm _ _)
   | succ d ih =>
     by_cases hz : x (a+d)=0
     · have hz' : x (a+d+1)=0 := by
-        have h := hc (a+d)
-        rw [hz,zero_mul] at h
-        nlinarith [hx (a+d+1)]
+            have h := hc (a+d)
+            rw [hz,zero_mul] at h
+            nlinarith [hx (a+d+1)]
       simpa only [Nat.add_succ,hz',mul_zero] using
         mul_nonneg (hx a) (hx (a+d+2))
     · have hp : 0 < x (a+d) := lt_of_le_of_ne (hx (a+d)) (Ne.symm hz)
-      apply (mul_le_mul_iff_right₀ hp).mp
+      apply (mul_le_mul_iff_right₀ hp).1
       calc
         x (a+d)*(x (a+1)*x (a+d.succ)) =
             (x (a+1)*x (a+d))*x (a+d+1) := by simp only [Nat.add_succ]; ring
@@ -74,18 +74,18 @@ theorem cross (a d : ℕ) : x (a+1)*x (a+d) ≤ x a*x (a+d+1) := by
         _ ≤ x a*(x (a+d)*x (a+d+2)) := mul_le_mul_of_nonneg_left (hc _) (hx a)
         _ = x (a+d)*(x a*x (a+d.succ+1)) := by simp only [Nat.add_succ]; ring
 
-theorem pair (a k d : ℕ) :
+theorem pair a k d :
     x (a+k)*x (a+k+d) ≤ x a*x (a+2*k+d) := by
   induction k generalizing d with
   | zero => simp
   | succ k ih =>
-    have h := cross x hx hc (a+k) (d+1)
-    have hh := ih (d+2)
-    convert h.trans hh using 1 <;> congr 2 <;> omega
+    convert (cross x hx hc (a+k) (d+1)).trans (ih (d+2)) using 1 <;> congr 2 <;> omega
 
-theorem between (s a b : ℕ) (hsa : s ≤ a) (hab : a ≤ b) :
+theorem between s a b (hsa : s ≤ a) (hab : a ≤ b) :
     x a*x b ≤ x s*x (a+b-s) := by
-  have h := pair x hx hc s (a-s) (b-a)
-  convert h using 1 <;> congr 2 <;> omega
+  convert (pair x hx hc s (a-s) (b-a)) using 1
+  · congr 2 <;> omega
+  · congr 2
+    omega
 
 end EulerNonnegativeLogConvex

@@ -35,17 +35,16 @@ open scoped ContDiff BoundedContinuousFunction
 
 open EulerSmoothLimit
 
-theorem jet_joint_continuous {K V : Type*} [TopologicalSpace K] [CompactSpace K]
+theorem jet_joint_continuous {K V} [TopologicalSpace K] [CompactSpace K]
     [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (A : SmoothCoefficientPath K V) (n : ℕ) :
+    (A : SmoothCoefficientPath K V) n :
     Continuous (fun p : K × Space =>
       iteratedFDeriv ℝ n (A.field p.1 : Space → V) p.2) := by
-  have heq : (fun p : K × Space =>
+  rw [(show (fun p : K × Space =>
       iteratedFDeriv ℝ n (A.field p.1 : Space → V) p.2) =
-      fun p => A.jet n p.1 p.2 := by
-    funext p
-    exact (A.jet_eq n p.1 p.2).symm
-  rw [heq]
+      fun p => A.jet n p.1 p.2 by
+      funext p
+      exact (A.jet_eq n p.1 p.2).symm)]
   fun_prop
 
 end EulerMeanCoefficients.SmoothCoefficientPath
@@ -66,10 +65,9 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 include hX hY hXY hYjoint in
 /-- Every spatial inverse-flow jet is jointly continuous in time and space,
 derived from the original coefficient path and actual inverse relation. -/
-theorem inverseFlow_jet_continuous (n : ℕ) :
+theorem inverseFlow_jet_continuous n :
     Continuous (fun p : Icc (0 : ℝ) D.T × Space =>
-      iteratedFDeriv ℝ n (Y p.1) p.2) := by
-  exact continuous_iteratedFDeriv_of_fderiv_eq_comp Y
+      iteratedFDeriv ℝ n (Y p.1) p.2) := continuous_iteratedFDeriv_of_fderiv_eq_comp Y
     (fun t => (D.FInv.field t : Space → Space →L[ℝ] Space)) hYjoint hY
     D.FInv.smooth D.FInv.jet_joint_continuous
     (inverseFlow_fderiv D X Y hX hY hXY) n

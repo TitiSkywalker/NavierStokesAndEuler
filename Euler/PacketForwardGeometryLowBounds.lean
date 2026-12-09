@@ -87,7 +87,7 @@ theorem good_primary_size (t : Icc (0 : ℝ) D.T)
   · rw [hcut,zero_mul]
     positivity [G.delta_nonneg,G.child_nonneg,goodRatio_pos]
   have hx : ‖x‖ ≤ (1/2 : ℝ) := by
-    have hm := innerCutoff_support (subset_tsupport _ (Function.mem_support.mpr hcut))
+    have hm := innerCutoff_support (subset_tsupport _ (Function.mem_support.2 hcut))
     exact le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hm)
   have hg := good_amplitude_size (G.lowGeometry hball) ⟨x,hx⟩ (scaledTime 0 P.a P.epsilon t)
     ⟨ht,(G.scaledTime_mem t).2⟩
@@ -108,10 +108,9 @@ theorem good_primary_flux (t : Icc (0 : ℝ) D.T)
   rw [canonicalVelocity,map_smul,real_inner_smul_right]
   by_cases hcut : innerCutoff x=0
   · simp only [hcut,zero_mul,le_refl]
-  have hx : ‖x‖ ≤ (1/2 : ℝ) := by
-    have hm := innerCutoff_support (subset_tsupport _ (Function.mem_support.mpr hcut))
-    exact le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hm)
-  have hg := good_flux (G.lowGeometry hball) ⟨x,hx⟩ (scaledTime 0 P.a P.epsilon t)
+  have hg := good_flux (G.lowGeometry hball) ⟨x,(show ‖x‖ ≤ (1/2 : ℝ) by
+      have hm := innerCutoff_support (subset_tsupport _ (Function.mem_support.2 hcut))
+      exact le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hm))⟩ (scaledTime 0 P.a P.epsilon t)
     ⟨ht,(G.scaledTime_mem t).2⟩
   change 0 < ⟪D.normal.field (D.clamp (physicalTime 0 P.a P.epsilon (scaledTime 0 P.a P.epsilon t))) x,
     D.M.field (D.clamp (physicalTime 0 P.a P.epsilon (scaledTime 0 P.a P.epsilon t))) x
@@ -127,9 +126,7 @@ theorem early_primary_size (t : Icc (0 : ℝ) D.T)
   by_cases hcut : innerCutoff x=0
   · rw [hcut,zero_mul]
     positivity [G.delta_nonneg,G.child_nonneg,G.earlyRatio_nonneg]
-  have hx : ‖x‖ ≤ (1/2 : ℝ) := by
-    have hm := innerCutoff_support (subset_tsupport _ (Function.mem_support.mpr hcut))
-    exact le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hm)
+  have hx : ‖x‖ ≤ (1/2 : ℝ) := le_of_lt (by simpa only [Metric.mem_ball,dist_zero_right] using (innerCutoff_support (subset_tsupport _ (Function.mem_support.2 hcut))))
   have hg := early_amplitude_size (G.lowGeometry hball) ⟨x,hx⟩ (scaledTime 0 P.a P.epsilon t)
     ⟨(G.scaledTime_mem t).1,ht⟩
   rw [G.lowGeometry_size hball t x hx] at hg

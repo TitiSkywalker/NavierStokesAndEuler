@@ -38,26 +38,25 @@ theorem symmetry : ParityData P (inputData P u C R hC hR) :=
   EulerSmallCorrection.parityData (EulerStaticCylinder.field P 1 u)
     (fun _ x _ => hodd x) (amplitude P C R hC hR)
 
-theorem exactPacket_odd (t : Icc (0 : ℝ) 1) :
+theorem exactPacket_odd t :
     -EulerCylinderReflection.reflection P ((exactPacket P u C R hC hR hu hdiv).velocity.field t) =
       (exactPacket P u C R hC hR hu hdiv).velocity.field t :=
   exactPacketOfResidual_velocity_odd P (correctionBudget P u C R hC hR hu hdiv)
     _ (symmetry P u C R hC hR hodd) t
 
-theorem unit_velocity_odd (t : ℝ) (x : Space) :
+theorem unit_velocity_odd t x :
     EulerConstantEuler.velocity (exactPacket P u C R hC hR hu hdiv) (t,-x) =
       -EulerConstantEuler.velocity (exactPacket P u C R hC hR hu hdiv) (t,x) := by
   let s := projIcc 0 1 zero_le_one t
-  have h := continuous_representative_odd P
-    ((exactPacket P u C R hC hR hu hdiv).velocity.field s)
-    ((exactPacket P u C R hC hR hu hdiv).velocity.pointField s)
-    (exactPacket_odd P u C R hC hR hu hdiv hodd s)
-    (smoothField_continuous P _ ((exactPacket P u C R hC hR hu hdiv).velocity.pointField_smooth s))
-    ((exactPacket P u C R hC hR hu hdiv).velocity.pointField_ae s) (x,(0 : AddCircle P))
-  simpa only [Prod.neg_mk,neg_zero,EulerConstantEuler.velocity,ExactLiftedPacket.rawVelocity,
-    FieldTower.rawField,coveringMap,AddCircle.coe_zero] using h
+  simpa [Prod.neg_mk,neg_zero,EulerConstantEuler.velocity,ExactLiftedPacket.rawVelocity,
+    FieldTower.rawField,coveringMap,AddCircle.coe_zero] using (continuous_representative_odd P
+        ((exactPacket P u C R hC hR hu hdiv).velocity.field s)
+        ((exactPacket P u C R hC hR hu hdiv).velocity.pointField s)
+        (exactPacket_odd P u C R hC hR hu hdiv hodd s)
+        (smoothField_continuous P _ ((exactPacket P u C R hC hR hu hdiv).velocity.pointField_smooth s))
+        ((exactPacket P u C R hC hR hu hdiv).velocity.pointField_ae s) (x,(0 : AddCircle P)))
 
-theorem localVelocity_odd (t : ℝ) (x : Space) :
+theorem localVelocity_odd t x :
     localVelocity P u C R hC hR hu hdiv (t,-x)= -localVelocity P u C R hC hR hu hdiv (t,x) := by
   unfold localVelocity EulerTimeRescaling.velocity
   rw [EulerTimeRescaling.coordinates_apply,EulerTimeRescaling.coordinates_apply,

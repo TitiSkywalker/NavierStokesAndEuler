@@ -46,7 +46,7 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     ‖iteratedFDeriv ℝ n (D.F.field t : Space → (Space →L[ℝ] Space)) x‖ ≤ C*majorant R 0 n)
 
 include hX hYX hXY hYjoint hdet in
-theorem inversePath_volume (t : Icc (0 : ℝ) D.T) :
+theorem inversePath_volume t :
     MeasurePreserving (inversePath Y hYjoint t) volume volume := by
   apply inversePath_measurePreserving X Y (fun s x => D.F.field s x) hX hYX hXY hYjoint
   intro s x
@@ -62,7 +62,7 @@ def tensorPath (n : ℕ) :
     (fun i hi hin => inverseFlow_finiteOrderBound D X Y hX
       (continuousInverse_differentiable D X Y hX hXY hYjoint) hXY R C hR hC hdet hF n i hi hin)
 
-theorem tensorPath_ae (n : ℕ) (t : Icc (0 : ℝ) D.T) :
+theorem tensorPath_ae n t :
     (tensorPath D Z k m X Y hX hYX hXY hYjoint R C hR hC hdet hF n t :
       Space → (Space [×n]→L[ℝ] Space)) =ᵐ[volume]
       iteratedFDeriv ℝ n (fun x => Z.pointField t (cylinderGraph P k m (Y t x))) :=

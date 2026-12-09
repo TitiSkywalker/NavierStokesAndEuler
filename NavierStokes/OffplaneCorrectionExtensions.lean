@@ -44,32 +44,32 @@ noncomputable def stableQ (coord : ℝ) (s : Slow) : ℝ :=
 
 noncomputable def stableLength (coord : ℝ) (s : Slow) : ℝ := Real.sqrt (stableQ coord s)
 
-theorem stableQ_pos {coord : ℝ} {s : Slow}
+theorem stableQ_pos {coord} {s : Slow}
     (hs : s ∈ PositiveRepresentatives.stableTarget coord) : 0 < stableQ coord s :=
   (PositiveRepresentatives.stableInverse_spec hs).1.1
 
-theorem stableQ_contDiffAt {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1) {s : Slow}
+theorem stableQ_contDiffAt {coord} (hc : 0 < coord) (hc1 : coord < 1) {s : Slow}
     (hs : s ∈ PositiveRepresentatives.stableTarget coord) : ContDiffAt ℝ ∞ (stableQ coord) s :=
   (PositiveRepresentatives.stableInverse_smoothAt hc.le hc1.le hs).fst
 
-theorem stableLength_pos {coord : ℝ} {s : Slow}
+theorem stableLength_pos {coord} {s : Slow}
     (hs : s ∈ PositiveRepresentatives.stableTarget coord) : 0 < stableLength coord s :=
-  Real.sqrt_pos.mpr (stableQ_pos hs)
+  Real.sqrt_pos.2 (stableQ_pos hs)
 
-theorem stableLength_contDiffAt {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1) {s : Slow}
+theorem stableLength_contDiffAt {coord} (hc : 0 < coord) (hc1 : coord < 1) {s : Slow}
     (hs : s ∈ PositiveRepresentatives.stableTarget coord) :
     ContDiffAt ℝ ∞ (stableLength coord) s :=
   (stableQ_contDiffAt hc hc1 hs).sqrt (stableQ_pos hs).ne'
 
-theorem stableLength_contDiffOn {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1) :
+theorem stableLength_contDiffOn {coord} (hc : 0 < coord) (hc1 : coord < 1) :
     ContDiffOn ℝ ∞ (stableLength coord) (PositiveRepresentatives.stableTarget coord) :=
   fun _ hs => (stableLength_contDiffAt hc hc1 hs).contDiffWithinAt
 
-theorem stableQ_eq_coordinateQ {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1)
-    {s : Slow} (hs : 0 < s.1) : stableQ coord s = SimilarityCoordinates.coordinateQ coord s := congrArg Prod.fst (PositiveRepresentatives.stableInverse_eq_inverseMap hc hc1 hs)
+theorem stableQ_eq_coordinateQ {coord} (hc : 0 < coord) (hc1 : coord < 1)
+    {s} (hs : 0 < s.1) : stableQ coord s = SimilarityCoordinates.coordinateQ coord s := congrArg Prod.fst (PositiveRepresentatives.stableInverse_eq_inverseMap hc hc1 hs)
 
-theorem stableLength_eq_qLength {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1)
-    {s : Slow} (hs : 0 < s.1) : stableLength coord s = VariableGaugeMean.qLength coord s := congrArg Real.sqrt (stableQ_eq_coordinateQ hc hc1 hs)
+theorem stableLength_eq_qLength {coord} (hc : 0 < coord) (hc1 : coord < 1)
+    {s} (hs : 0 < s.1) : stableLength coord s = VariableGaugeMean.qLength coord s := congrArg Real.sqrt (stableQ_eq_coordinateQ hc hc1 hs)
 
 /-- A neighborhood on which the moving radial interval has fixed positive
 inner and finite outer bounds.  These bounds are constructed from the
@@ -89,7 +89,7 @@ namespace Window
 
 variable {coord a b : ℝ} (W : Window coord a b)
 
-theorem length_pos {s : Slow} (hs : s ∈ W.carrier) : 0 < stableLength coord s :=
+theorem length_pos {s} (hs : s ∈ W.carrier) : 0 < stableLength coord s :=
   stableLength_pos (W.stable hs)
 
 theorem length_smooth (hc : 0 < coord) (hc1 : coord < 1) :
@@ -111,8 +111,8 @@ noncomputable def positiveSlow : Set Slow := {s | 0 < s.1}
 def FiberAgreement {V : Type*} (U : Set Slow) (F f : Lift → V) : Prop :=
   EqOn F f (PhysicalMeanDomain.slowDomain (U ∩ positiveSlow))
 
-theorem FiberAgreement.fiber {V : Type*} {U : Set Slow} {F f : Lift → V}
-    (h : FiberAgreement U F f) {s : Slow} (hs : s ∈ U) (ht : 0 < s.1) :
+theorem FiberAgreement.fiber {V} {U} {F f : Lift → V}
+    (h : FiberAgreement U F f) {s} (hs : s ∈ U) (ht : 0 < s.1) :
     ∀ r Y, F (r, (s, Y)) = f (r, (s, Y)) :=
   fun _ _ => h ⟨hs, ht⟩
 
@@ -123,8 +123,8 @@ variable {coord a b : ℝ} (W : Window coord a b)
 
 include hc hc1
 
-theorem compactPrimitive_smooth (ha : 0 < a) (hab : a < b) {d : ℝ} (hd : 0 < d)
-    (M : ℝ) (v : Slow) {f : Lift → ℝ}
+theorem compactPrimitive_smooth (ha : 0 < a) (hab : a < b) {d} (hd : 0 < d)
+    M (v : Slow) {f : Lift → ℝ}
     (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain W.carrier))
     (hs : VariableGaugeMean.SupportedGauge a b (stableLength coord) W.carrier f) :
     ContDiffOn ℝ ∞ (VariableGaugeMean.compactPrimitive d a b M (stableLength coord) v f)
@@ -132,7 +132,7 @@ theorem compactPrimitive_smooth (ha : 0 < a) (hab : a < b) {d : ℝ} (hd : 0 < d
   VariableGaugeMean.compactPrimitive_contDiffOn W.lower_pos W.lower_lt_upper ha hab hd v
     W.isOpen (W.length_smooth hc hc1) (fun _ hs => W.length_pos hs) W.left W.right hf hs
 
-theorem pressureSource_smooth (hab : a < b) {f : Lift → ℝ}
+theorem pressureSource_smooth hab {f : Lift → ℝ}
     (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain W.carrier))
     (hs : VariableGaugeMean.SupportedGauge a b (stableLength coord) W.carrier f) :
     ContDiffOn ℝ ∞ (VariableGaugeMean.pressureSource a b hab (stableLength coord) f)
@@ -141,8 +141,8 @@ theorem pressureSource_smooth (hab : a < b) {f : Lift → ℝ}
     (fun _ hs => W.length_pos hs)).mul
       (PhysicalMeanDomain.liftedPressureMass_contDiffOn W.isOpen hf (W.fixed_support hs)))
 
-theorem meanPressure_smooth (ha : 0 < a) (hab : a < b) {d : ℝ} (hd : 0 < d)
-    (M : ℝ) (v : Slow) {f : Lift → ℝ}
+theorem meanPressure_smooth (ha : 0 < a) hab {d} (hd : 0 < d)
+    M (v : Slow) {f : Lift → ℝ}
     (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain W.carrier))
     (hs : VariableGaugeMean.SupportedGauge a b (stableLength coord) W.carrier f) :
     ContDiffOn ℝ ∞ (VariableGaugeMean.meanPressure d a b M hab (stableLength coord) v f)
@@ -160,26 +160,26 @@ variable {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1)
 
 include hc hc1 he
 
-theorem compactPrimitive_agreement (d a b M : ℝ) (v : Slow) :
+theorem compactPrimitive_agreement d a b M (v : Slow) :
     FiberAgreement U (VariableGaugeMean.compactPrimitive d a b M (stableLength coord) v F)
       (VariableGaugeMean.compactPrimitive d a b M (VariableGaugeMean.qLength coord) v f) := by
   intro p hp
-  dsimp only [VariableGaugeMean.compactPrimitive]
+  dsimp [VariableGaugeMean.compactPrimitive]
   rw [stableLength_eq_qLength hc hc1 hp.2]
   exact PhysicalMeanDomain.physicalCompact_fiberLocal d _ _ M v F f p.2.1
     (he.fiber hp.1 hp.2) p.1 p.2.2
 
-theorem pressureSource_agreement (a b : ℝ) (hab : a < b) :
+theorem pressureSource_agreement a b hab :
     FiberAgreement U (VariableGaugeMean.pressureSource a b hab (stableLength coord) F)
       (VariableGaugeMean.pressureSource a b hab (VariableGaugeMean.qLength coord) f) := by
   intro p hp
   have hm : PressureStream.pressureMass F p.2.1 = PressureStream.pressureMass f p.2.1 :=
     PhysicalMeanDomain.liftedPressureMass_fiberLocal F f p.2.1 (he.fiber hp.1 hp.2) p.1 p.2.2
-  dsimp only [VariableGaugeMean.pressureSource, VariableGaugeMean.density,
+  dsimp [VariableGaugeMean.pressureSource, VariableGaugeMean.density,
     VariableGaugeMean.radialRatio]
   rw [he hp, hm, stableLength_eq_qLength hc hc1 hp.2]
 
-theorem meanPressure_agreement (d a b M : ℝ) (hab : a < b) (v : Slow) :
+theorem meanPressure_agreement d a b M hab (v : Slow) :
     FiberAgreement U (VariableGaugeMean.meanPressure d a b M hab (stableLength coord) v F)
       (VariableGaugeMean.meanPressure d a b M hab (VariableGaugeMean.qLength coord) v f) :=
   compactPrimitive_agreement hc hc1 (pressureSource_agreement hc hc1 he a b hab) d a b M v
@@ -269,60 +269,53 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 noncomputable def physicalQExtension (h : ℝ) (w : SpaceTime) : ℝ :=
   (EndpointCoordinates.cartesianExtension h w).1
 
-theorem physicalQExtension_eq {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {w : SpaceTime} (ht : w.1 < 1) : physicalQExtension h w = PhysicalWaveSum.physicalQ h w :=
+theorem physicalQExtension_eq {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {w} (ht : w.1 < 1) : physicalQExtension h w = PhysicalWaveSum.physicalQ h w :=
   congrArg Prod.fst (EndpointCoordinates.cartesianExtension_eq_physical hh hh1 ht)
 
 /-- Only finitely many stages survive near a positive-q endpoint.  Their
 extensions are combined with the same scalar cutoffs and the same schedule.
 The preceding model/mean constructors supply the finite-stage extensions. -/
-theorem diagonal_extension {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    {a : ℕ → ℝ} (ha : Tendsto a atTop atTop) {F : ℕ → SpaceTime → V}
+theorem diagonal_extension {h} (hh : 0 < h) (hh1 : h < 1 / 2)
+    {a} (ha : Tendsto a atTop atTop) {F : ℕ → SpaceTime → V}
     {x : Space} (hx : x 2 ≠ 0)
     (he : ∀ j, Nonempty (JointResidualLimits.OneSidedExtension (F j) x)) :
     Nonempty (JointResidualLimits.OneSidedExtension
       (SolenoidalDiagonal.potentialSum a (PhysicalWaveSum.physicalQ h) F) x) := by
-  classical
   obtain ⟨U, hU, hxU, hUD, _, _, hqU⟩ := EndpointCoordinates.cartesian_endpoint_neighborhood hh hh1 hx
   obtain ⟨N, hN⟩ := SmoothCutoffs.scaledCutoffs_zero_on_common_neighborhood a ha
     (EndpointCoordinates.endpointRoot_pos (2 * h) hx)
   let e : ∀ j, JointResidualLimits.OneSidedExtension (F j) x := fun j => Classical.choice (he j)
   let D : Set SpaceTime := U ∩ ⋂ j ∈ Finset.range N, (e j).domain
-  have hD : IsOpen D := hU.inter (isOpen_biInter_finset fun j _ => (e j).isOpen)
-  have hxD : (1, x) ∈ D := ⟨hxU, mem_iInter.mpr fun j => mem_iInter.mpr fun _ => (e j).mem⟩
-  have hsub (j : ℕ) (hj : j ∈ Finset.range N) : D ⊆ (e j).domain :=
-    fun w hw => mem_iInter.mp (mem_iInter.mp hw.2 j) hj
-  have hq : ContDiffOn ℝ ∞ (physicalQExtension h) D :=
-    (EndpointCoordinates.cartesianExtension_smoothOn hh hh1).fst.mono (fun _ hw => hUD hw.1)
+  have hA (j : ℕ) (hj : j ∈ Finset.range N) : D ⊆ (e j).domain :=
+    fun w hw => mem_iInter.1 (mem_iInter.1 hw.2 j) hj
   refine ⟨{
     value := fun w => ∑ j ∈ Finset.range N,
       SmoothCutoffs.scaledCutoff (a j) (physicalQExtension h w) • (e j).value w
     domain := D
-    isOpen := hD
-    mem := hxD
+    isOpen := (hU.inter (isOpen_biInter_finset fun j _ => (e j).isOpen) : IsOpen D)
+    mem := (⟨hxU, mem_iInter.2 fun j => mem_iInter.2 fun _ => (e j).mem⟩ : (1, x) ∈ D)
     smooth := ?_
     agrees := ?_ }⟩
   · apply ContDiffOn.sum
     intro j hj
-    exact ((SmoothCutoffs.scaledCutoff_contDiff (a j)).comp_contDiffOn hq).smul
-      ((e j).smooth.mono (hsub j hj))
+    exact ((SmoothCutoffs.scaledCutoff_contDiff (a j)).comp_contDiffOn ((EndpointCoordinates.cartesianExtension_smoothOn hh hh1).fst.mono (fun _ hw => hUD hw.1) : ContDiffOn ℝ ∞ (physicalQExtension h) D)).smul
+      ((e j).smooth.mono (hA j hj))
   · intro w hw
     have hqt := physicalQExtension_eq hh hh1 hw.2.1
-    have hlow : EndpointCoordinates.endpointRoot (2 * h) (x 2) / 2 < PhysicalWaveSum.physicalQ h w := by
-      rw [← hqt]
-      exact (hqU w hw.1.1).1
-    have hsum : SolenoidalDiagonal.potentialSum a (PhysicalWaveSum.physicalQ h) F w =
-        ∑ j ∈ Finset.range N, SolenoidalDiagonal.cutStage a (PhysicalWaveSum.physicalQ h) F j w := by
-      apply tsum_eq_sum
-      intro j hj
-      simp only [SolenoidalDiagonal.cutStage, hN j
-        (Nat.le_of_not_gt (by simpa only [Finset.mem_range] using hj)) _ hlow, zero_smul]
-    rw [hsum]
+    rw [(show SolenoidalDiagonal.potentialSum a (PhysicalWaveSum.physicalQ h) F w =
+        ∑ j ∈ Finset.range N, SolenoidalDiagonal.cutStage a (PhysicalWaveSum.physicalQ h) F j w by
+        apply tsum_eq_sum
+        intro j hj
+        simp [SolenoidalDiagonal.cutStage, hN j
+          (Nat.le_of_not_gt (by simpa [Finset.mem_range] using hj)) _ (show EndpointCoordinates.endpointRoot (2 * h) (x 2) / 2 < PhysicalWaveSum.physicalQ h w by
+              rw [← hqt]
+              exact (hqU w hw.1.1).1), zero_smul])]
     apply Finset.sum_congr rfl
     intro j hj
     change SmoothCutoffs.scaledCutoff (a j) (physicalQExtension h w) • (e j).value w =
       SmoothCutoffs.scaledCutoff (a j) (PhysicalWaveSum.physicalQ h w) • F j w
-    rw [hqt, (e j).agrees ⟨hsub j hj hw.1, hw.2⟩]
+    rw [hqt, (e j).agrees ⟨hA j hj hw.1, hw.2⟩]
 
 end DiagonalCutoffs
 

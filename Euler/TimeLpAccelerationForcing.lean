@@ -45,9 +45,9 @@ def forcing (T : ℝ) (hT : 0 ≤ T)
     (f x - (2 : ℝ) • timeMultiplier T hT (Q₁ x) (v x))
 
 /-- The actual strong forcing is smoothly parameterized whenever its inputs are. -/
-theorem forcing_contDiff (T : ℝ) (hT : 0 ≤ T)
+theorem forcing_contDiff T hT
     (Q Q₁ : P → C(Icc (0 : ℝ) T, U →L[ℝ] E))
-    (f : P → TimeLp T E) (v : P → TimeLp T U) {n : ℕ∞ω}
+    f v {n}
     (hQ : ContDiff ℝ n Q) (hQ₁ : ContDiff ℝ n Q₁)
     (hf : ContDiff ℝ n f) (hv : ContDiff ℝ n v) :
     ContDiff ℝ n (forcing T hT Q Q₁ f v) :=

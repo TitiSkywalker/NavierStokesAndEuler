@@ -58,12 +58,12 @@ def velocity (f : C(Icc (0 : ℝ) T,E)) (a₀ : V) : C(Icc (0 : ℝ) T,E) :=
   multiplier Q (coordinates T hT Q Q₁ c hc hQ U f a₀)
 
 /-- The constructed coordinate attains the prescribed initial datum. -/
-@[simp] theorem coordinates_initial (f : C(Icc (0 : ℝ) T,E)) (a₀ : V) :
+@[simp] theorem coordinates_initial f a₀ :
     coordinates T hT Q Q₁ c hc hQ U f a₀ ⟨0,le_rfl,hT⟩ = a₀ :=
   U.solution_initial _ _
 
 /-- The actual initial physical velocity is `Q(0)a₀`. -/
-@[simp] theorem velocity_initial (f : C(Icc (0 : ℝ) T,E)) (a₀ : V) :
+@[simp] theorem velocity_initial f a₀ :
     velocity T hT Q Q₁ c hc hQ U f a₀ ⟨0,le_rfl,hT⟩ = Q ⟨0,le_rfl,hT⟩ a₀ := by
   change Q ⟨0,le_rfl,hT⟩ (coordinates T hT Q Q₁ c hc hQ U f a₀ ⟨0,le_rfl,hT⟩) = _
   rw [coordinates_initial]

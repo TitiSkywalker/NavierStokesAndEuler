@@ -36,20 +36,19 @@ theorem add (hG : TimeDerivative hT G G') (hH : TimeDerivative hT H H') :
   intro t
   exact (hG t).add (hH t)
 
-theorem smul (hG : TimeDerivative hT G G') (c : ℝ) :
+theorem smul (hG : TimeDerivative hT G G') c :
     TimeDerivative hT (G.smul c) (G'.smul c) := by
   intro t
   exact (hG t).const_smul c
 
-theorem finsetSum {ι : Type*} (s : Finset ι) (f f' : ι → VectorField)
-    (G : ∀ i, Field P T (f i)) (G' : ∀ i, Field P T (f' i))
+theorem finsetSum {ι} s (f f' : ι → VectorField)
+    G (G' : ∀ i, Field P T (f' i))
     (hG : ∀ i ∈ s, TimeDerivative hT (G i) (G' i)) :
     TimeDerivative hT (Field.finsetSum s f G) (Field.finsetSum s f' G') := by
   intro t
-  have h := HasDerivWithinAt.fun_sum (u := s) (fun i hi => hG i hi t)
   change HasDerivWithinAt (fun r => (∑ i ∈ s, (G i).path) (projIcc 0 T hT r))
     ((∑ i ∈ s, (G' i).path) t) (Icc (0 : ℝ) T) t
-  simp only [ContinuousMap.sum_apply]
-  exact h
+  simp [ContinuousMap.sum_apply]
+  exact (HasDerivWithinAt.fun_sum (u := s) (fun i hi => hG i hi t))
 
 end EulerPacketCylinderField.TimeDerivative

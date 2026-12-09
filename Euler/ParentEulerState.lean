@@ -50,40 +50,28 @@ namespace Evolution
 
 variable {A : Parent} (E : Evolution A)
 
-theorem acceleration_match (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem acceleration_match t x :
     A.acceleration.field t x= -E.force t (A.position t x) :=
   A.acceleration_physical_of_euler E.velocity E.pressure E.force E.force_continuous
     E.pressure_gradient E.velocity_match E.velocity_differentiable E.momentum_zero t x
 
-theorem velocity_pullback (t : Icc (0 : ℝ) A.T) (x : Space) :
-    E.velocity (t,x)=A.velocity.field t (E.inverse.field t x) := by
-  rw [E.velocity_match,E.inverse.right_inverse]
-
-theorem force_pullback (t : Icc (0 : ℝ) A.T) (x : Space) :
-    E.force t x= -A.acceleration.field t (E.inverse.field t x) := by
-  rw [E.acceleration_match,E.inverse.right_inverse,neg_neg]
-
 theorem velocity_smooth (t : Icc (0 : ℝ) A.T) :
     ContDiff ℝ ∞ (fun x => E.velocity (t,x)) := by
-  have he : (fun x => E.velocity (t,x))=A.velocity.field t ∘ E.inverse.field t :=
-    funext (E.velocity_pullback t)
-  rw [he]
+  rw [(funext ((fun (t : Icc (0 : ℝ) A.T) x ↦ show E.velocity (t,x)=A.velocity.field t (E.inverse.field t x) by rw [E.velocity_match,E.inverse.right_inverse]) t) : (fun x => E.velocity (t,x))=A.velocity.field t ∘ E.inverse.field t)]
   exact (A.velocity.smooth t).comp (E.inverse.smooth t)
 
-theorem force_smooth (t : Icc (0 : ℝ) A.T) : ContDiff ℝ ∞ (E.force t) := by
-  have he : E.force t=(fun x => -A.acceleration.field t (E.inverse.field t x)) :=
-    funext (E.force_pullback t)
-  rw [he]
+theorem force_smooth t : ContDiff ℝ ∞ (E.force t) := by
+  rw [(funext ((fun t x ↦ show E.force t x= -A.acceleration.field t (E.inverse.field t x) by rw [E.acceleration_match,E.inverse.right_inverse,neg_neg]) t) : E.force t=(fun x => -A.acceleration.field t (E.inverse.field t x)))]
   exact ((A.acceleration.smooth t).comp (E.inverse.smooth t)).neg
 
-theorem strain_eq (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem strain_eq t x :
     A.strain.field t x=
       fderiv ℝ (fun y => E.velocity (t,y)) (A.position t (A.ell • x)) :=
   A.strain_physical (fun s y => E.velocity (s,y))
     (fun s y => ((E.velocity_smooth s).differentiable (by simp)).differentiableAt)
     E.velocity_match t x
 
-theorem curvature_eq (t : Icc (0 : ℝ) A.T) (x : Space) :
+theorem curvature_eq t x :
     A.curvature.field t x=fderiv ℝ (E.force t) (A.position t (A.ell • x)) :=
   A.curvature_physical E.force
     (fun s y => ((E.force_smooth s).differentiable (by simp)).differentiableAt)

@@ -28,7 +28,7 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerTransverseFrameCoordinates EulerPacketMovingFrame EulerPacketNormalizedPrimary
   EulerPacketCrossProduct EulerPacketPrimaryFactorization
 
-theorem activation_cross_ne_zero (m v : Space) (hm : m ≠ 0) (hv : v ≠ 0)
+theorem activation_cross_ne_zero m v (hm : m ≠ 0) (hv : v ≠ 0)
     (hmv : ⟪m,v⟫_ℝ=0) : cross (unit m) (unit v) ≠ 0 := by
   have h := (frame_orthonormal (unit m) (unit v)
     (unit_inner_self hm) (unit_inner_self hv) (unit_inner_zero hmv)).norm_eq_one 2

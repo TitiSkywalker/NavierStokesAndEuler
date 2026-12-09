@@ -30,10 +30,10 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
 
-theorem scalar_eq_pointField (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem scalar_eq_pointField (t : Icc (0 : ℝ) D.T) x θ :
     G.scalar I (t,(x,θ)) =
       scalarPointField P (G.pressurePath I) (G.pressurePath_orbit I) t (x,(θ : AddCircle P)) := by
-  simpa only [scalar,Data.clamp_coe] using congrFun
+  simpa [scalar,Data.clamp_coe] using congrFun
     (EulerSourceCylinderClassical.pressureField_eq_pointField P D.support D.support_measurable
       D.support_compact D.T D.T_pos.le D.frame D.frameDerivative D.frameLower D.frameLower_pos
       D.frame_lower G.path I.value G.path_orbit I.orbit D.M D.normal D.normalLower

@@ -26,10 +26,10 @@ open Set EulerLiftedGradientSpace EulerCylinderSobolevSpace EulerSobolevHeatGene
 variable (period : ℝ) [Fact (0 < period)]
 
 /-- The actual pointwise viscous derivative equals evaluation of its continuous source path. -/
-theorem hasDerivAt_path {s q : ℕ} (hs : 2 ≤ s) (ν T : ℝ) (hT : 0 ≤ T)
+theorem hasDerivAt_path {s q} hs ν T hT
     (u : C(Icc (0 : ℝ) T,SobolevSpace period s))
     (f : C(Icc (0 : ℝ) T,SobolevSpace period q))
-    (r : ℝ) (hr : r ∈ Ioo 0 T)
+    r (hr : r ∈ Ioo 0 T)
     (hd : HasDerivAt (fun x => value period (extendPath T hT u x))
       (ν • laplacianEvaluation period s hs (u ⟨r,hr.1.le,hr.2.le⟩) +
         value period (f ⟨r,hr.1.le,hr.2.le⟩)) r) :
@@ -37,7 +37,7 @@ theorem hasDerivAt_path {s q : ℕ} (hs : 2 ≤ s) (ν T : ℝ) (hT : 0 ≤ T)
       (extendPath T hT (viscousDefect period hs ν T u + valuePath period T f) r) r := by
   apply hd.congr_deriv
   change _ = (viscousDefect period hs ν T u + valuePath period T f) (projIcc 0 T hT r)
-  rw [projIcc_of_mem hT ⟨hr.1.le,hr.2.le⟩]
+  simp only [projIcc_of_mem hT ⟨hr.1.le,hr.2.le⟩]
   rfl
 
 end EulerViscousPathDerivative

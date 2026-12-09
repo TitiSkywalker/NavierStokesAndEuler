@@ -12,6 +12,7 @@ public import Init.Grind.Cases
 public import Init.Grind.Tactics
 public import Init.Prelude
 public import Init.SimpLemmas
+open Polynomial
 
 @[expose] public section
 
@@ -38,21 +39,21 @@ def outputEnvelope (X : ℝ) : ℝ :=
   1+baseEnvelope X+2*X*sourceEnvelope P X+(1+2*X*(448*X+1))*sourceEnvelope P X
 
 def outputPolynomial : Polynomial ℝ :=
-  let X : Polynomial ℝ := Polynomial.X
-  let p := Polynomial.C (productConstant P 3)
-  let b := (1+Polynomial.C (Real.sqrt 5461)*X)*Polynomial.C (1/2)
+  let X : Polynomial ℝ := X
+  let p := C (productConstant P 3)
+  let b := (1+C (Real.sqrt 5461)*X)*C (1/2)
   let v := velocityPolynomial
   let d := 8*(1+8*X+4*X^2+X)*b
   let s := p*(2*v+b)*d+1+(p*(48*v*X)+X+2*X*p*(2*v))*b+X*p*b^2
   1+b+2*X*s+(1+2*X*(448*X+1))*s
 
-theorem outputPolynomial_eval (X : ℝ) : (outputPolynomial P).eval X=outputEnvelope P X := by
+theorem outputPolynomial_eval X : (outputPolynomial P).eval X=outputEnvelope P X := by
   unfold outputPolynomial outputEnvelope sourceEnvelope baseEnvelope inverseRadiusEnvelope sourceBound
   dsimp only
-  simp only [Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_one,Polynomial.eval_ofNat,
-    Polynomial.eval_C,Polynomial.eval_pow,Polynomial.eval_X,velocityPolynomial_eval,div_eq_mul_inv,one_mul]
+  simp only [eval_add,eval_mul,eval_one,eval_ofNat,
+    eval_C,eval_pow,eval_X,velocityPolynomial_eval,div_eq_mul_inv,one_mul]
 
-theorem output_components (X : ℝ) (hX : 0 ≤ X) :
+theorem output_components X (hX : 0 ≤ X) :
     1 ≤ outputEnvelope P X ∧ baseEnvelope X ≤ outputEnvelope P X ∧
     2*X*sourceEnvelope P X ≤ outputEnvelope P X ∧
     (1+2*X*(448*X+1))*sourceEnvelope P X ≤ outputEnvelope P X := by
@@ -73,7 +74,7 @@ theorem correctionBase_nonneg : 0 ≤ correctionBase D := by
   unfold correctionBase metricAmplification
   positivity [D.inverseBound_pos]
 
-theorem correctionSourceCost_nonneg (R H C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) :
+theorem correctionSourceCost_nonneg R H C (hR : 0 ≤ R) (hC : 0 ≤ C) :
     0 ≤ correctionSourceCost D P Kc R H C := by
   have hv := velocity_nonneg R H C hR hC
   have hb := correctionBase_nonneg D
@@ -82,7 +83,7 @@ theorem correctionSourceCost_nonneg (R H C : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) 
   exact sourceBound_nonneg P (by positivity) (by positivity) Kc.A0_nonneg Kc.A2_nonneg
     zero_le_one hb (by positivity)
 
-theorem correction_output_bound (R H C X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H) (hC : 0 ≤ C)
+theorem correction_output_bound R H C X (hR : 0 ≤ R) (hH : 0 ≤ H) (hC : 0 ≤ C)
     (hRX : R ≤ X) (hHX : H ≤ X) (hCX : C ≤ X) (hi : D.inverseBound ≤ X)
     (hB : Kc.B ≤ X) (hM : Kc.M ≤ X) (hA0 : Kc.A0 ≤ X) (hA2 : Kc.A2 ≤ X)
     (hRc : Kc.Rc ≤ X) :
@@ -99,17 +100,17 @@ theorem correction_output_bound (R H C X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H) (h
   have hbX : 0 ≤ baseEnvelope X := by unfold baseEnvelope; positivity
   have hb : correctionBase D ≤ baseEnvelope X := by
     unfold correctionBase metricAmplification baseEnvelope
-    simp only [div_eq_mul_inv,inv_inv]
+    simp [div_eq_mul_inv,inv_inv]
     gcongr
   have hρ := (initialRadius_bounds R Kc.M Kc.Rc hR
     (zero_le_one.trans Kc.M_one_le) Kc.Rc_nonneg).1
   have hiR : (initialRadius R Kc.M Kc.Rc)⁻¹ ≤ inverseRadiusEnvelope X := by
-    simp only [initialRadius,one_div,inv_inv]
+    simp [initialRadius,one_div,inv_inv]
     unfold inverseRadiusEnvelope
     have hp := mul_le_mul hM hRc Kc.Rc_nonneg hX
     linarith
   have hiX : 0 ≤ inverseRadiusEnvelope X := by unfold inverseRadiusEnvelope; positivity
-  have hder : 12*velocity R H C*(4*R) ≤ 48*velocity X X X*X := by
+  have hA : 12*velocity R H C*(4*R) ≤ 48*velocity X X X*X := by
     calc
       _ = 48*velocity R H C*R := by ring
       _ ≤ _ := by gcongr

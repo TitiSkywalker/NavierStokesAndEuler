@@ -58,7 +58,7 @@ variable
   (hRforcing : sobolevCoefficientRadius ι (4*Ri) ≤ R)
   (hR : 2*forwardSobolevCost ι q D.T C A (forcingCost ι q Ri C₀*Cf) (18*Ri*C₀*C₁) (4*Ri)*
     (sobolevCoefficientRadius ι (4*Ri)+1) ≤ R)
-  (hH3 : ∀ t s : Icc (0 : ℝ) D.T, s ≤ t → ∀ x : Space, ‖x‖ ≤ (1/2 : ℝ) →
+  (hH3 : ∀ t s, s ≤ t → ∀ x, ‖x‖ ≤ (1/2 : ℝ) →
     ‖((fundamentalPath D.T D.T_pos.le
         (sourceGenerator D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower)).forward t x).comp
       ((fundamentalPath D.T D.T_pos.le
@@ -67,13 +67,13 @@ variable
   (hforce : ∀ n, block directions q (fun a => pathTranslate P a
     (normalize g hg (includePath P D.support D.support_measurable G.path))) n 0 ≤ Cf*majorant R d n)
   (hinitial : ∀ n, block directions q
-    (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ A*majorant R d n)
+    (translate P · (I.value : CylinderL2 P U)) n 0 ≤ A*majorant R d n)
 
 include hdir hΩ hΩo hsub hΩball hg0 hC hA hCf hRc hC₀ hC₁ hRi hbF hbF₁ hRforcing hR hH3 hforce hinitial
 
 /-- The literal forward packet velocity divided by g, at the input radius. -/
 theorem source_velocity_normalized_bound
-    (hRframe : sobolevCoefficientRadius ι Rc ≤ R) (n : ℕ) :
+    (hRframe : sobolevCoefficientRadius ι Rc ≤ R) n :
     block directions q (fun a => pathTranslate P a
       (normalize g hg (includePath P D.support D.support_measurable (G.velocityPath I)))) n 0 ≤
         (3*sobolevCoefficientAmplitude ι q Rc C₀)*majorant R (d+1) n := by
@@ -85,7 +85,7 @@ theorem source_velocity_normalized_bound
     (normalize g hg (includePath P D.support D.support_measurable
       (velocity P D.support D.support_measurable D.T D.T_pos.le
         D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value)))) n 0 ≤ _
-  rw [he]
+  simp only [he]
   exact physical_forward_block_bound P D.T D.T_pos.le D.support D.support_measurable
     D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower g hg
     (normalize g hg G.path) I.value directions hdir q Ω hΩ D.support_compact hΩo hsub hΩball hg0
@@ -96,7 +96,7 @@ theorem source_velocity_normalized_bound
     hRforcing hRframe hR hH3 d hforce hinitial n
 
 /-- This is A_t/g for the actual raw solution, not a derivative of A/g. -/
-theorem source_derivative_normalized_bound (hRone : 1 ≤ R) (n : ℕ) :
+theorem source_derivative_normalized_bound (hRone : 1 ≤ R) n :
     block directions q (fun a => pathTranslate P a
       (normalize g hg (includePath P D.support D.support_measurable (G.derivativePath I)))) n 0 ≤
         physicalCost ι q Ri C₀ C₁ Cf 1*majorant R (d+1) n := by
@@ -108,7 +108,7 @@ theorem source_derivative_normalized_bound (hRone : 1 ≤ R) (n : ℕ) :
     (normalize g hg (includePath P D.support D.support_measurable
       (velocityDerivative P D.support D.support_measurable D.T D.T_pos.le
         D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value)))) n 0 ≤ _
-  rw [he]
+  simp only [he]
   exact derivative_forward_block_bound P D.T D.T_pos.le D.support D.support_measurable
     D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower g hg
     (normalize g hg G.path) I.value directions hdir q Ω hΩ D.support_compact hΩo hsub hΩball hg0

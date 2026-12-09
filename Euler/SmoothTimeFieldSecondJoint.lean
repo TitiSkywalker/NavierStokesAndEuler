@@ -34,26 +34,23 @@ variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
 
 theorem jointDerivative_contDiffAt_one
     (hA : TimeDerivative T hT A A₁) (hA₁ : TimeDerivative T hT A₁ A₂)
-    (t : ℝ) (ht : t ∈ Ioo 0 T) (x : E) :
+    t (ht : t ∈ Ioo 0 T) x :
     ContDiffAt ℝ 1 (Function.uncurry (jointDerivative T hT A A₁)) (t,x) := by
-  have hq := realField_contDiffAt_one T hT A₁ A₂ hA₁ t ht x
-  have hJ := realField_contDiffAt_one T hT A.derivative A₁.derivative
-    (TimeDerivative.derivative T hT A A₁ hA) t ht x
-  have hs := (ContinuousLinearMap.toSpanSingletonLIE ℝ V).toContinuousLinearEquiv.contDiff.contDiffAt.comp
-    (t,x) hq
   let L : ((ℝ →L[ℝ] V) × (E →L[ℝ] V)) →L[ℝ] ((ℝ × E) →L[ℝ] V) :=
     (ContinuousLinearMap.coprodEquivL (𝕜 := ℝ) (E := ℝ) (F := E) (G := V) ℝ).toContinuousLinearMap
   exact (ContinuousLinearMap.contDiff (𝕜 := ℝ) (n := 1)
     (E := (ℝ →L[ℝ] V) × (E →L[ℝ] V)) (F := (ℝ × E) →L[ℝ] V) L).contDiffAt.comp
-    (t,x) (hs.prodMk hJ)
+    (t,x) (((ContinuousLinearMap.toSpanSingletonLIE ℝ V).toContinuousLinearEquiv.contDiff.contDiffAt.comp
+        (t,x) (realField_contDiffAt_one T hT A₁ A₂ hA₁ t ht x)).prodMk (realField_contDiffAt_one T hT A.derivative A₁.derivative
+        (TimeDerivative.derivative T hT A A₁ hA) t ht x))
 
 theorem realField_contDiffAt_two
     (hA : TimeDerivative T hT A A₁) (hA₁ : TimeDerivative T hT A₁ A₂)
-    (t : ℝ) (ht : t ∈ Ioo 0 T) (x : E) :
+    t (ht : t ∈ Ioo 0 T) x :
     ContDiffAt ℝ 2 (Function.uncurry (A.realField T hT)) (t,x) := by
   rw [show (2 : ℕ∞ω) = ((1 : ℕ)+1) from rfl,contDiffAt_succ_iff_hasFDerivAt]
   refine ⟨Function.uncurry (jointDerivative T hT A A₁),
-    ⟨{p : ℝ × E | p.1 ∈ Ioo 0 T},?_,?_⟩,
+    ⟨{p | p.1 ∈ Ioo 0 T},?_,?_⟩,
     jointDerivative_contDiffAt_one T hT A A₁ A₂ hA hA₁ t ht x⟩
   · exact (continuous_fst.tendsto (t,x)).eventually (Ioo_mem_nhds ht.1 ht.2)
   · intro p hp

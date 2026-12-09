@@ -45,21 +45,18 @@ theorem scalarMollification_sq_le (φ : ContDiffBump (0 : Space))
       (φ.contDiff_normed (n := (⊤ : ℕ∞))).continuous (hf.locallyIntegrable (by norm_num)) x
   have hf2 : Integrable (fun y => f y ^ 2) volume :=
     (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hf
-  have hi2 : Integrable (fun y => φ.normed volume y * f (x-y)^2) volume :=
-    φ.hasCompactSupport_normed.convolutionExists_left (ContinuousLinearMap.lsmul ℝ ℝ)
-      (φ.contDiff_normed (n := (⊤ : ℕ∞))).continuous hf2.locallyIntegrable x
   have hi0 := φ.integrable_normed (μ := (volume : Measure Space))
   have H : (∫ y, (2*m) * (φ.normed volume y * f (x-y)) -
       m^2 * φ.normed volume y) ≤ ∫ y, φ.normed volume y * f (x-y)^2 := by
-    apply integral_mono ((hi.const_mul (2*m)).sub (hi0.const_mul (m^2))) hi2
+    apply integral_mono ((hi.const_mul (2*m)).sub (hi0.const_mul (m^2))) (φ.hasCompactSupport_normed.convolutionExists_left (ContinuousLinearMap.lsmul ℝ ℝ)
+        (φ.contDiff_normed (n := (⊤ : ℕ∞))).continuous hf2.locallyIntegrable x : Integrable (fun y => φ.normed volume y * f (x-y)^2) volume)
     intro y
     change (2*m) * (φ.normed volume y * f (x-y)) -
       m^2 * φ.normed volume y ≤ φ.normed volume y * f (x-y)^2
     have h := mul_nonneg (φ.nonneg_normed (μ := (volume : Measure Space)) y)
       (sq_nonneg (f (x-y)-m))
     linarith
-  rw [integral_sub (hi.const_mul (2*m)) (hi0.const_mul (m^2)),
-    integral_const_mul, integral_const_mul, φ.integral_normed] at H
+  simp only [integral_sub (hi.const_mul (2*m)) (hi0.const_mul (m^2)), integral_const_mul, φ.integral_normed] at H
   have hm : (∫ y, φ.normed volume y * f (x-y)) = m := rfl
   rw [hm] at H
   change m^2 ≤ ∫ y, φ.normed volume y * f (x-y)^2
@@ -68,10 +65,8 @@ theorem scalarMollification_sq_le (φ : ContDiffBump (0 : Space))
 theorem scalarMollification_sq_integrable (φ : ContDiffBump (0 : Space))
     (f : Space → ℝ) (hf : MemLp f 2 volume) :
     Integrable (fun x => scalarMollification φ f x ^ 2) volume := by
-  have hf2 : Integrable (fun y => f y ^ 2) volume :=
-    (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hf
   have hc : Integrable (scalarMollification φ (fun y => f y ^ 2)) volume :=
-    φ.integrable_normed.integrable_convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf2
+    φ.integrable_normed.integrable_convolution (ContinuousLinearMap.lsmul ℝ ℝ) ((memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hf : Integrable (fun y => f y ^ 2) volume)
   apply hc.mono' ((scalarMollification_smooth φ f hf).continuous.pow 2).aestronglyMeasurable
   filter_upwards [] with x
   change ‖scalarMollification φ f x ^ 2‖ ≤ _

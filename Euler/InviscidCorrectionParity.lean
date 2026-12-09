@@ -38,8 +38,8 @@ local instance inviscidParitySpace (q : ℕ) : NormedSpace ℝ (SobolevSpace per
 source's genuine parity hypotheses on the prescribed fields and coefficients.
 The reflected path solves the literal same equation; uniqueness is proved
 by the existing metric-energy theorem, not assumed. -/
-theorem inviscid_correction_odd {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 ≤ T)
-    (D : CorrectionData period q (Icc (0 : ℝ) T)) (B : StabilityBudget period hT D)
+theorem inviscid_correction_odd {q} hq T hT
+    D (B : StabilityBudget period hT D)
     (hG : ∀ t x, (D.metric.coefficient t).coefficient (-x) = (D.metric.coefficient t).coefficient x)
     (hL : ∀ t x, (D.linear.coefficient t).coefficient (-x) = (D.linear.coefficient t).coefficient x)
     (hQ : ∀ t i x, ((D.quadratic i).coefficient t).coefficient (-x) = -((D.quadratic i).coefficient t).coefficient x)
@@ -54,29 +54,24 @@ theorem inviscid_correction_odd {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 0 ≤ T
     (hud : ∀ t, value period (u t) ∈ divergenceFreeSpace period D.κ D.direction) :
     ∀ t, oddReflection period (q+1) (u t) = u t := by
   let v := (oddReflection period (q+1)).compLeftContinuous ℝ (Icc (0 : ℝ) T) u
-  have hv0 : v ⟨0,le_rfl,hT⟩ = 0 := by
-    change oddReflection period (q+1) (u ⟨0,le_rfl,hT⟩) = 0
-    rw [hi, map_zero]
-  have hv : ∀ t (ht : t ∈ Ioo 0 T),
-      HasDerivAt (fun r => value period (extendPath T hT v r))
-        (value period ((D.coefficients period hq).apply ⟨t,ht.1.le,ht.2.le⟩ (v ⟨t,ht.1.le,ht.2.le⟩))) t := by
-    intro t ht
-    let τ : Icc (0 : ℝ) T := ⟨t,ht.1.le,ht.2.le⟩
-    have hd := ((reflection period).toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t (hu t ht)).neg
-    have he := congrArg (value period (q := q))
-      (correction_source_oddReflection period hq D τ (hG τ) (hL τ) (hQ τ) (hzOdd τ) (hrOdd τ) (u τ))
-    rw [value_oddReflection] at he
-    convert! hd using 1
-    · funext r
-      change value period (oddReflection period (q+1) (u (projIcc 0 T hT r))) =
-        -reflection period (value period (u (projIcc 0 T hT r)))
-      exact value_oddReflection period _
-    · exact he.symm
-  have hvd : ∀ t, value period (v t) ∈ divergenceFreeSpace period D.κ D.direction := by
-    intro t
-    exact oddReflection_divergenceFree period D.κ D.direction (u t) (hud t)
-  have he := inviscid_correction_unique period hq T hT D B u v (hi.trans hv0.symm) hu hv hz hud hvd
   intro t
-  exact (congrArg (fun f => f t) he).symm
+  exact (congrArg (· t) (inviscid_correction_unique period hq T hT D B u v (hi.trans (show v ⟨0,le_rfl,hT⟩ = 0 by
+      change oddReflection period (q+1) (u ⟨0,le_rfl,hT⟩) = 0
+      simp only [hi, map_zero]).symm) hu (show ∀ t (ht : t ∈ Ioo 0 T),
+      HasDerivAt (fun r => value period (extendPath T hT v r))
+        (value period ((D.coefficients period hq).apply ⟨t,ht.1.le,ht.2.le⟩ (v ⟨t,ht.1.le,ht.2.le⟩))) t by
+      intro t ht
+      let τ : Icc (0 : ℝ) T := ⟨t,ht.1.le,ht.2.le⟩
+      have he := congrArg (value period (q := q))
+        (correction_source_oddReflection period hq D τ (hG τ) (hL τ) (hQ τ) (hzOdd τ) (hrOdd τ) (u τ))
+      simp only [value_oddReflection] at he
+      convert! (((reflection period).toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t (hu t ht)).neg) using 1
+      · funext r
+        change value period (oddReflection period (q+1) (u (projIcc 0 T hT r))) =
+          -reflection period (value period (u (projIcc 0 T hT r)))
+        exact value_oddReflection period _
+      · exact he.symm) hz hud (show ∀ t, value period (v t) ∈ divergenceFreeSpace period D.κ D.direction by
+      intro t
+      exact oddReflection_divergenceFree period D.κ D.direction (u t) (hud t)))).symm
 
 end EulerInviscidCorrectionParity

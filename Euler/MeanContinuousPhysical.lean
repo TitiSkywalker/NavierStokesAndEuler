@@ -50,23 +50,23 @@ variable (T : ℝ) (F : C(Icc (0 : ℝ) T,L2 →L[ℝ] L2))
 
 /-- The actual continuous frame product has the exact translated product orbit. -/
 theorem framePathApply_orbit_eq :
-    (fun a : Space => pathTranslation T a (multiplier (solenoidalFrame T F) v)) =
-      fun a : Space => multiplier (solenoidalFrame T (translatePath T a F))
+    (fun a => pathTranslation T a (multiplier (solenoidalFrame T F) v)) =
+      fun a => multiplier (solenoidalFrame T (translatePath T a F))
         (coordinatePathTranslation T a v) := by
   funext a
   apply ContinuousMap.ext
   intro t
   exact (EulerMeanPointwiseGramTranslation.frame_translation a (F t) (v t)).symm
 
-theorem framePathApply_translation_contDiff {n : ℕ∞ω}
-    (hF : ContDiff ℝ n (fun a : Space => translatePath T a F))
-    (hv : ContDiff ℝ n (fun a : Space => coordinatePathTranslation T a v)) :
-    ContDiff ℝ n (fun a : Space => pathTranslation T a (multiplier (solenoidalFrame T F) v)) :=
-  Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T,L2) => ContDiff ℝ n g)
+theorem framePathApply_translation_contDiff {n}
+    (hF : ContDiff ℝ n (fun a => translatePath T a F))
+    (hv : ContDiff ℝ n (fun a => coordinatePathTranslation T a v)) :
+    ContDiff ℝ n (fun a => pathTranslation T a (multiplier (solenoidalFrame T F) v)) :=
+  Eq.mpr (congrArg (fun g => ContDiff ℝ n g)
     (framePathApply_orbit_eq T F v))
     (contDiff_apply (fun a => solenoidalFrame T (translatePath T a F))
-      (fun a => coordinatePathTranslation T a v)
-      (contDiff_solenoidalFrame T (fun a => translatePath T a F) hF) hv)
+      (coordinatePathTranslation T · v)
+      (contDiff_solenoidalFrame T (translatePath T · F) hF) hv)
 
 end EulerMeanContinuousPhysical
 
@@ -96,29 +96,27 @@ theorem classicalPhysicalDerivative_eq_products :
   rfl
 
 /-- The actual continuous coordinate acceleration has a smooth spatial orbit. -/
-theorem classicalAcceleration_translation_contDiff {n : ℕ∞ω}
-    (hF : ContDiff ℝ n (fun a : Space => translatePath T a F))
-    (hF₁ : ContDiff ℝ n (fun a : Space => translatePath T a F₁))
-    (hv : ContDiff ℝ n (fun a : Space => coordinatePathTranslation T a s.coordinateVelocityPath))
-    (hf : ContDiff ℝ n (fun a : Space => pathTranslation T a fC)) :
-    ContDiff ℝ n (fun a : Space => coordinatePathTranslation T a (s.classicalAcceleration c hc hLower fC)) :=
+theorem classicalAcceleration_translation_contDiff {n}
+    (hF : ContDiff ℝ n (fun a => translatePath T a F))
+    (hF₁ : ContDiff ℝ n (fun a => translatePath T a F₁))
+    (hv : ContDiff ℝ n (fun a => coordinatePathTranslation T a s.coordinateVelocityPath))
+    (hf : ContDiff ℝ n (fun a => pathTranslation T a fC)) :
+    ContDiff ℝ n (fun a => coordinatePathTranslation T a (s.classicalAcceleration c hc hLower fC)) :=
   meanAccelerationPath_translation_contDiff T F F₁ c hc hLower s.coordinateVelocityPath fC hF hF₁ hv hf
 
 /-- The actual continuous B_t has a smooth spatial orbit, derived from the constructed acceleration. -/
-theorem classicalPhysicalDerivative_translation_contDiff {n : ℕ∞ω}
-    (hF : ContDiff ℝ n (fun a : Space => translatePath T a F))
-    (hF₁ : ContDiff ℝ n (fun a : Space => translatePath T a F₁))
-    (hv : ContDiff ℝ n (fun a : Space => coordinatePathTranslation T a s.coordinateVelocityPath))
-    (hf : ContDiff ℝ n (fun a : Space => pathTranslation T a fC)) :
-    ContDiff ℝ n (fun a : Space => pathTranslation T a (s.classicalPhysicalDerivative c hc hLower fC)) := by
-  have he : (fun a : Space => pathTranslation T a (s.classicalPhysicalDerivative c hc hLower fC)) =
+theorem classicalPhysicalDerivative_translation_contDiff {n}
+    (hF : ContDiff ℝ n (fun a => translatePath T a F))
+    (hF₁ : ContDiff ℝ n (fun a => translatePath T a F₁))
+    (hv : ContDiff ℝ n (fun a => coordinatePathTranslation T a s.coordinateVelocityPath))
+    (hf : ContDiff ℝ n (fun a => pathTranslation T a fC)) :
+    ContDiff ℝ n (fun a => pathTranslation T a (s.classicalPhysicalDerivative c hc hLower fC)) := Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T,L2) => ContDiff ℝ n g) (show (fun a : Space => pathTranslation T a (s.classicalPhysicalDerivative c hc hLower fC)) =
       fun a : Space =>
         pathTranslation T a (multiplier (solenoidalFrame T F₁) s.coordinateVelocityPath) +
-        pathTranslation T a (multiplier (solenoidalFrame T F) (s.classicalAcceleration c hc hLower fC)) := by
-    funext a
-    exact (congrArg (pathTranslation T a) (s.classicalPhysicalDerivative_eq_products c hc hLower fC)).trans
-      ((pathTranslation T a).map_add _ _)
-  exact Eq.mpr (congrArg (fun g : Space → C(Icc (0 : ℝ) T,L2) => ContDiff ℝ n g) he)
+        pathTranslation T a (multiplier (solenoidalFrame T F) (s.classicalAcceleration c hc hLower fC)) by
+      funext a
+      exact (congrArg (pathTranslation T a) (s.classicalPhysicalDerivative_eq_products c hc hLower fC)).trans
+        ((pathTranslation T a).map_add _ _)))
     ((framePathApply_translation_contDiff T F₁ s.coordinateVelocityPath hF₁ hv).add
       (framePathApply_translation_contDiff T F (s.classicalAcceleration c hc hLower fC) hF
         (s.classicalAcceleration_translation_contDiff c hc hLower fC hF hF₁ hv hf)))

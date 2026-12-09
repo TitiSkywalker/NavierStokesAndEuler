@@ -38,33 +38,24 @@ theorem variable_linear_stability (T : ℝ) (hT : 0 ≤ T)
   let Y' := fun r => Real.exp (-C*I r)*(X' r-C*extendPath T hT K r*X r)
   have hI (r : ℝ) : HasDerivAt I (extendPath T hT K r) r :=
     realIntegral_hasDerivAt T hT K r
-  have hcI : Continuous I := (show Differentiable ℝ I from
-    fun r => (hI r).differentiableAt).continuous
-  have hcY : ContinuousOn Y (Icc 0 T) :=
-    hcont.mul ((Real.continuous_exp.comp (hcI.const_mul (-C))).continuousOn)
-  have hdY (r : ℝ) (hr : r ∈ Ico 0 T) : HasDerivWithinAt Y (Y' r) (Icc 0 T) r := by
-    have h := (hder r hr).mul (((hI r).const_mul (-C)).exp.hasDerivWithinAt)
-    have he : Y' r = X' r*Real.exp (-C*I r)+
-        X r*(Real.exp (-C*I r)*(-C*extendPath T hT K r)) := by
+  have hy := linear_stability_within Y Y' 0 T (hcont.mul ((Real.continuous_exp.comp (((show Differentiable ℝ I from
+      fun r => (hI r).differentiableAt).continuous : Continuous I).const_mul (-C))).continuousOn) : ContinuousOn Y (Icc 0 T)) (fun (r : ℝ) (hr : r ∈ Ico 0 T) ↦ show HasDerivWithinAt Y (Y' r) (Icc 0 T) r by
+      rw [(show Y' r = X' r*Real.exp (-C*I r)+
+          X r*(Real.exp (-C*I r)*(-C*extendPath T hT K r)) by
+          dsimp [Y']
+          ring)]
+      exact ((hder r hr).mul (((hI r).const_mul (-C)).exp.hasDerivWithinAt))) (fun (r : ℝ) (hr : r ∈ Ico 0 T) ↦ show Y' r ≤ 0*Y r by
       dsimp [Y']
-      ring
-    rw [he]
-    exact h
-  have hbY (r : ℝ) (hr : r ∈ Ico 0 T) : Y' r ≤ 0*Y r := by
-    dsimp [Y']
-    rw [zero_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
-      (sub_nonpos.mpr (hineq r hr))
-  have hy := linear_stability_within Y Y' 0 T hcY hdY hbY t t.property
+      rw [zero_mul]
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
+        (sub_nonpos.2 (hineq r hr))) t t.property
   have hI0 : I 0=0 := intervalIntegral.integral_same
-  have hY0 : Y 0=X 0 := by simp only [Y,hI0,mul_zero,Real.exp_zero,mul_one]
-  simp only [hY0,zero_mul,Real.exp_zero,mul_one] at hy
-  have he : (X 0*Real.exp (C*I t))*Real.exp (-C*I t)=X 0 := by
-    rw [mul_assoc,← Real.exp_add]
-    simp only [show C*I t+-C*I t=0 by ring,Real.exp_zero,mul_one]
-  apply (mul_le_mul_iff_left₀ (Real.exp_pos (-C*I t))).mp
+  simp only [(show Y 0=X 0 by simp only [Y,hI0,mul_zero,Real.exp_zero,mul_one]),zero_mul,Real.exp_zero,mul_one] at hy
+  apply (mul_le_mul_iff_left₀ (Real.exp_pos (-C*I t))).1
   change Y t ≤ (X 0*Real.exp (C*I t))*Real.exp (-C*I t)
-  rw [he]
+  rw [(show (X 0*Real.exp (C*I t))*Real.exp (-C*I t)=X 0 by
+      rw [mul_assoc,← Real.exp_add]
+      simp only [show C*I t+-C*I t=0 by ring,Real.exp_zero,mul_one])]
   exact hy
 
 end EulerOrdinarySobolev

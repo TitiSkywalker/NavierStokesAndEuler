@@ -45,11 +45,10 @@ def sourceConstant (C : ℝ) : ℝ :=
   EulerPacketParameterEnvelope.constant C (boundaryConstant gradientConstant) terminalCap
 
 theorem terminalCap_one : 1 ≤ terminalCap := by
-  have h := terminalConstant_nonneg gradientConstant hessianConstant hessian_nonneg
   unfold terminalCap
-  linarith only [h]
+  linarith only [(terminalConstant_nonneg gradientConstant hessianConstant hessian_nonneg)]
 
-theorem sourceConstant_pos (C : ℝ) : 0 < sourceConstant C :=
+theorem sourceConstant_pos C : 0 < sourceConstant C :=
   EulerPacketParameterEnvelope.constant_pos C (boundaryConstant gradientConstant) terminalCap
     (boundaryConstant_pos gradientConstant gradient_nonneg).le (zero_le_one.trans terminalCap_one)
 
@@ -60,31 +59,27 @@ def frequencySpec (C : ℝ) : CostSpec :=
     (by have h := frequencyConstant_pos; linarith) (sourceConstant_pos C)
     20 1000 (frequencyPower+1) (theta/100) (by norm_num [theta])
 
-theorem previousShear_one (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 1 ≤ X) (n : ℕ) :
+theorem previousShear_one J (hJ : 1 ≤ J) X (hX : 1 ≤ X) n :
     1 ≤ previousShear J X n := by
   cases n with
   | zero => exact one_le_pow₀ hX
   | succ n =>
     apply one_le_exp
-    have hx := sequence_one_le J hJ X hX n
-    exact div_nonneg (zero_le_one.trans hx) (by positivity)
+    exact div_nonneg (zero_le_one.trans (sequence_one_le J hJ X hX n)) (by positivity)
 
-theorem frequency_guard (J : ℕ) (C X P : ℝ) (n : ℕ)
+theorem frequency_guard J C X P n
     (hP : 1 ≤ P) (hPE : P ≤ envelope J C X n)
     (hcost : (frequencySpec C).cost J (scaleSequence J X) n ≤ 1) :
     frequencyConstant*P^frequencyPower ≤ smallPower (frequency J X n) := by
   have hE : 1 ≤ envelope J C X n := hP.trans hPE
-  have hguard := guard_of_cost_le J (1+frequencyConstant) (sourceConstant C) 320
-    (by have h := frequencyConstant_pos; linarith) (sourceConstant_pos C)
-    20 1000 (frequencyPower+1) (theta/100) (by norm_num [theta]) X n hcost
-  apply le_trans _ hguard
-  have hpow := pow_le_pow_left₀ (zero_le_one.trans hP) hPE frequencyPower
-  have hstep := pow_le_pow_right₀ hE (Nat.le_add_right frequencyPower 1)
+  apply le_trans _ (guard_of_cost_le J (1+frequencyConstant) (sourceConstant C) 320
+      (by have h := frequencyConstant_pos; linarith) (sourceConstant_pos C)
+      20 1000 (frequencyPower+1) (theta/100) (by norm_num [theta]) X n hcost)
   have hC := frequencyConstant_pos.le
   calc
-    _ ≤ frequencyConstant*(envelope J C X n)^frequencyPower := mul_le_mul_of_nonneg_left hpow hC
+    _ ≤ frequencyConstant*(envelope J C X n)^frequencyPower := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (zero_le_one.trans hP) hPE frequencyPower) hC
     _ ≤ (1+frequencyConstant)*(envelope J C X n)^(frequencyPower+1) :=
-      mul_le_mul (le_add_of_nonneg_left zero_le_one) hstep
+      mul_le_mul (le_add_of_nonneg_left zero_le_one) (pow_le_pow_right₀ hE (Nat.le_add_right frequencyPower 1))
         (pow_nonneg (zero_le_one.trans hE) _) (add_nonneg zero_le_one hC)
 
 end EulerNormalPacketParameters
@@ -104,8 +99,8 @@ variable {A : Parent} (L : LabelData A) (H : LowBounds A)
   (P : ParentFrame (A.transverseData m hm R support hsupport) τ)
   (G : Guards hτ hτT P (A.historyOn H m hm R support hsupport τ hτ hτT))
 
-theorem normalParameterSize_bound (J D : ℕ) (hJ : 2 ≤ J) (C X : ℝ) (hC : 1 ≤ C) (hX : 1 ≤ X)
-    (n : ℕ) (Ti TiTotal : ℝ)
+theorem normalParameterSize_bound J D (hJ : 2 ≤ J) C X (hC : 1 ≤ C) (hX : 1 ≤ X)
+    n Ti TiTotal
     (hbaseH : X^1000 ≤ exp (X/((J-1 : ℕ) : ℝ)^7))
     (hbaseK : X^D ≤ exp (X/((J-1 : ℕ) : ℝ)^4))
     (hK : L.K ≤ previousFrequency J D X n^80)
@@ -118,26 +113,22 @@ theorem normalParameterSize_bound (J D : ℕ) (hJ : 2 ≤ J) (C X : ℝ) (hC : 1
     (hshear : P.shear=previousShear J X n) :
     L.geometryParameterSize H m hm R support hsupport τ hτ hτT P G Ti TiTotal G.terminal ≤
       envelope J C X n := by
-  have hprev : 1 ≤ P.shear := hshear.symm ▸ previousShear_one J (by omega) X hX n
-  have hterm := L.selected_terminal_bound m hm R support hsupport G hprev
-  rw [hM,hH] at hterm
-  have hterm' : ‖G.terminal‖ ≤ terminalCap*L.K^4 := hterm.trans
-    (mul_le_mul_of_nonneg_right (by unfold terminalCap; linarith) (pow_nonneg (zero_le_one.trans L.K_one) _))
-  have hboundary := boundary_parameter_bound gradientConstant H.Bc H.L X hX hBc hL
-  have hEi : P.epsilon⁻¹ ≤ 2*previousShear J X n := by
-    rw [← hshear]
-    exact P.epsilon_inv_le_twice_shear G.coupling_lower hprev
-  have hraw := EulerPacketParameterEnvelope.source_size_le J D hJ X hX
-    C (boundaryConstant gradientConstant) terminalCap 80 320 hC
-    (boundaryConstant_pos gradientConstant gradient_nonneg).le (zero_le_one.trans terminalCap_one)
-    (by norm_num) (by norm_num) (by norm_num) 4 (by norm_num) hbaseH hbaseK n
-    L.K Ti TiTotal (560*P.horizon^10/P.epsilon) H.L ‖G.terminal‖ P.horizon P.epsilon⁻¹
-    (zero_le_one.trans L.K_one) (by simpa only [rpow_ofNat] using hK)
-    hTi hTiTotal hboundary hterm' (zero_le_one.trans G.horizon_lower) hΘ
-    (inv_nonneg.mpr G.epsilon_pos.le) hEi (by rw [div_eq_mul_inv])
+  have hA : 1 ≤ P.shear := hshear.symm ▸ previousShear_one J (by omega) X hX n
+  have hB := L.selected_terminal_bound m hm R support hsupport G hA
+  rw [hM,hH] at hB
   change EulerParentInitializedRadius.parameterSize L.K Ti TiTotal (560*P.horizon^10/P.epsilon)
     H.L G.δ ‖G.terminal‖+G.hchild ≤ _
   rw [hδ,hh]
-  exact hraw
+  exact (EulerPacketParameterEnvelope.source_size_le J D hJ X hX
+      C (boundaryConstant gradientConstant) terminalCap 80 320 hC
+      (boundaryConstant_pos gradientConstant gradient_nonneg).le (zero_le_one.trans terminalCap_one)
+      (by norm_num) (by norm_num) (by norm_num) 4 (by norm_num) hbaseH hbaseK n
+      L.K Ti TiTotal (560*P.horizon^10/P.epsilon) H.L ‖G.terminal‖ P.horizon P.epsilon⁻¹
+      (zero_le_one.trans L.K_one) (by simpa [rpow_ofNat] using hK)
+      hTi hTiTotal (boundary_parameter_bound gradientConstant H.Bc H.L X hX hBc hL) (hB.trans
+          (mul_le_mul_of_nonneg_right (by unfold terminalCap; linarith) (pow_nonneg (zero_le_one.trans L.K_one) _)) : ‖G.terminal‖ ≤ terminalCap*L.K^4) (zero_le_one.trans G.horizon_lower) hΘ
+      (inv_nonneg.2 G.epsilon_pos.le) (show P.epsilon⁻¹ ≤ 2*previousShear J X n by
+          rw [← hshear]
+          exact P.epsilon_inv_le_twice_shear G.coupling_lower hA) (by rw [div_eq_mul_inv]))
 
 end EulerParentPacketFrames.LabelData

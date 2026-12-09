@@ -29,9 +29,9 @@ variable {P T : ℝ} [Fact (0 < P)]
   {coef : EulerPacketPointJets.Domain → Space →L[ℝ] Space}
   (K : MatrixCoefficient T coef) {raw : VectorField} (G : Field P T raw)
 
-theorem normalized_approximation_bound (Rc C : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C)
+theorem normalized_approximation_bound Rc C (hRc : 0 ≤ Rc) (hC : 0 ≤ C)
     (hK : ∀ n a, ‖iteratedFDeriv ℝ n (translateCoefficientPath K.path) a‖ ≤ C*majorant Rc 0 n)
-    {R k B C₁ C₂ : ℝ}
+    {R k B C₁ C₂}
     (hG : G.WordBound 6 R (k⁻¹*C₁+(k⁻¹)^2*C₂+2*B*(k⁻¹*B)^3) 0)
     (hR : 0 ≤ R) (hKR : sobolevCoefficientRadius (Fin 4) Rc ≤ R)
     (hk : 4 ≤ k) (hB0 : 0 ≤ B) (hB : B ≤ k^(1/100 : ℝ))
@@ -39,14 +39,9 @@ theorem normalized_approximation_bound (Rc C : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤
     ((K.multiply G).smul k).WordBound 6 R
       ((3*sobolevCoefficientAmplitude (Fin 4) 6 Rc C)*(C₁+C₂+1)) 0 := by
   have hk0 : 0 ≤ k := by linarith
-  have hi : 0 ≤ k⁻¹ := inv_nonneg.mpr hk0
-  have hA : 0 ≤ k⁻¹*C₁+(k⁻¹)^2*C₂+2*B*(k⁻¹*B)^3 := by positivity
-  have h := (hG.multiply K Rc C hRc hC hA hKR hK).smul k
+  have hi : 0 ≤ k⁻¹ := inv_nonneg.2 hk0
+  have h := (hG.multiply K Rc C hRc hC (show 0 ≤ k⁻¹*C₁+(k⁻¹)^2*C₂+2*B*(k⁻¹*B)^3 by positivity) hKR hK).smul k
   rw [abs_of_nonneg hk0] at h
-  have hc : 0 ≤ 3*sobolevCoefficientAmplitude (Fin 4) 6 Rc C :=
-    mul_nonneg (by norm_num) (sobolevCoefficientAmplitude_nonneg 6 Rc C hRc hC)
-  have hb4 := fourth_power_le_frequency k B (by linarith) hB0 hB
-  have hs := mul_le_mul_of_nonneg_left (normalized_low_high_le k B C₁ C₂ (by linarith) hC₂ hb4) hc
-  exact h.mono_amplitude hR (by simpa only [mul_assoc,mul_left_comm] using hs)
+  exact h.mono_amplitude hR (by simpa [mul_assoc,mul_left_comm] using (mul_le_mul_of_nonneg_left (normalized_low_high_le k B C₁ C₂ (by linarith) hC₂ (fourth_power_le_frequency k B (by linarith) hB0 hB)) (mul_nonneg (by norm_num) (sobolevCoefficientAmplitude_nonneg 6 Rc C hRc hC) : 0 ≤ 3*sobolevCoefficientAmplitude (Fin 4) 6 Rc C)))
 
 end EulerPacketCylinderField.MatrixCoefficient

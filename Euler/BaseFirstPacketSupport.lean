@@ -16,6 +16,7 @@ public import Init.Notation
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
+open Metric
 
 @[expose] public section
 
@@ -30,20 +31,6 @@ namespace EulerBaseDatum
 open Set EulerSmoothLimit EulerParentPacketFrames EulerPacketSupport
   EulerPacketTerminalDatum EulerPacketSourceFrequency
 
-theorem packetBase_initial_support (β : ℝ) (hβ : |β| ≤ 1) (ell : ℝ)
-    (hell : 0 < ell) (hell1 : ell ≤ 1) (T : ℝ) (hT : 0 < T) (hTB : T ≤ initialTime) :
-    tsupport (fun x => (packetBaseState β hβ ell hell hell1 T hT hTB).evolution.velocity (0,x)) ⊆
-      Metric.closedBall 0 2 := by
-  let A := packetBaseParent β hβ ell hell hell1 T hT hTB
-  let S := packetBaseState β hβ ell hell hell1 T hT hTB
-  have he : (fun x => S.evolution.velocity (0,x))=velocity (linear β) := by
-    funext x
-    have hm := S.evolution.velocity_match A.zeroTime x
-    rw [A.position_initial] at hm
-    exact hm.symm.trans (initial_velocity β hβ ell hell hell1 x)
-  rw [he]
-  exact velocity_support _
-
 namespace FirstPacketChoice
 
 variable {β : ℝ} {hβ : |β| ≤ 1} {ell : ℝ} {hell : 0 < ell} {hell1 : ell ≤ 1}
@@ -53,20 +40,30 @@ variable {β : ℝ} {hβ : |β| ≤ 1} {ell : ℝ} {hell : 0 < ell} {hell1 : ell
   (F : FirstPacketChoice β hβ ell hell hell1 T hT hTB δ hδ hchild k hk nextEll hnext hnext1)
 
 theorem initial_support :
-    tsupport (fun x => F.state.evolution.velocity (0,x)) ⊆ Metric.closedBall 0 2 := by
+    tsupport (fun x => F.state.evolution.velocity (0,x)) ⊆ closedBall 0 2 := by
   let A := packetBaseParent β hβ ell hell hell1 T hT hTB
   let S := packetBaseState β hβ ell hell hell1 T hT hTB
   let H := packetBaseLowBounds β hβ ell hell hell1 T hT hTB
   have hd := A.exactForwardPacket_initial_increment_support H
     firstNormal firstNormal_unit firstFrame support compact δ hδ firstCoordinate
     (subset_refl _) (δ*hchild) (truncation k) F.hn k hk.four F.Q S.evolution.inverse
-    rfl (subset_halfBall.trans Metric.ball_subset_closedBall) S.evolution.velocity
+    rfl (subset_halfBall.trans ball_subset_closedBall) S.evolution.velocity
   change tsupport ((fun x => F.state.evolution.velocity (0,x))-
-    (fun x => S.evolution.velocity (0,x))) ⊆ Metric.closedBall 0 (ell/2) at hd
+    (fun x => S.evolution.velocity (0,x))) ⊆ closedBall 0 (ell/2) at hd
   exact support_of_difference (fun x => S.evolution.velocity (0,x))
     (fun x => F.state.evolution.velocity (0,x)) 2
-    (packetBase_initial_support β hβ ell hell hell1 T hT hTB)
-    (hd.trans (Metric.closedBall_subset_closedBall (by linarith only [hell1])))
+    ((fun β hβ ell
+      hell hell1 T hT hTB ↦ show tsupport (fun x => (packetBaseState β hβ ell hell hell1 T hT hTB).evolution.velocity (0,x)) ⊆
+        closedBall 0 2 by
+        let A := packetBaseParent β hβ ell hell hell1 T hT hTB
+        let S := packetBaseState β hβ ell hell hell1 T hT hTB
+        rw [(show (fun x => S.evolution.velocity (0,x))=velocity (linear β) by
+            funext x
+            have hm := S.evolution.velocity_match A.zeroTime x
+            rw [A.position_initial] at hm
+            exact hm.symm.trans (initial_velocity β hβ ell hell hell1 x))]
+        exact velocity_support _) β hβ ell hell hell1 T hT hTB)
+    (hd.trans (closedBall_subset_closedBall (by linarith only [hell1])))
 
 end FirstPacketChoice
 end EulerBaseDatum
@@ -78,7 +75,7 @@ open Set EulerSmoothLimit
 variable {c B : ℝ} (S : Scales c B)
 
 theorem firstStage_initial_support :
-    tsupport (fun x => S.firstStage.state.evolution.velocity (0,x)) ⊆ Metric.closedBall 0 2 :=
+    tsupport (fun x => S.firstStage.state.evolution.velocity (0,x)) ⊆ closedBall 0 2 :=
   (S.first.packet S.j_one).initial_support
 
 end EulerPacketInductionScales.Scales

@@ -45,7 +45,7 @@ local instance instInnerProductSpaceRealSubtypeAEEqFunSpaceVolumeMemAddSubgroupL
 def ReflectionInvariant (A : L2 →L[ℝ] L2) : Prop :=
   ∀ u, A (reflection u) = reflection (A u)
 
-theorem timeMultiplier_reflection (T : ℝ) (hT : 0 ≤ T)
+theorem timeMultiplier_reflection T hT
     (F : C(Icc (0 : ℝ) T,L2 →L[ℝ] L2)) (hF : ∀ t, ReflectionInvariant (F t))
     (u : TimeLp T L2) :
     timeMultiplier T hT F (timeReflection T u) = timeReflection T (timeMultiplier T hT F u) := by
@@ -56,7 +56,7 @@ theorem timeMultiplier_reflection (T : ℝ) (hT : 0 ≤ T)
   exact (h₁.trans (congrArg (F (projIcc 0 T hT t)) h₂)).trans
     ((hF (projIcc 0 T hT t) (u t)).trans ((congrArg reflection h₄).symm.trans h₃.symm))
 
-theorem frameMultiplier_reflection (T : ℝ) (hT : 0 ≤ T)
+theorem frameMultiplier_reflection T hT
     (F : C(Icc (0 : ℝ) T,L2 →L[ℝ] L2)) (hF : ∀ t, ReflectionInvariant (F t))
     (u : TimeLp T solenoidalSpace) :
     timeMultiplier T hT (solenoidalFrame T F) (timeSolenoidalReflection T u) =

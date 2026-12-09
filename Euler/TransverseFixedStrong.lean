@@ -39,7 +39,7 @@ variable {U E : Type*}
   (T : ℝ) (hT : 0 ≤ T)
   (Q Q₁ : C(Icc (0 : ℝ) T,U →L[ℝ] E)) (H : C(Icc (0 : ℝ) T,E →L[ℝ] E))
   (c : ℝ) (hc : 0 < c) (hQ : ∀ t v, c*‖v‖^2 ≤ ‖Q t v‖^2)
-  (hd : ∀ t : Icc (0 : ℝ) T,
+  (hd : ∀ t,
     HasDerivWithinAt (extendPath T hT Q) (Q₁ t) (Icc (0 : ℝ) T) t)
   (K : ℝ) (hK : 0 ≤ K) (hH : ∀ t v, ⟪H t v,v⟫_ℝ ≤ K*‖v‖^2)
   (hsmall : K*(T^2/2) ≤ 1/2)
@@ -49,22 +49,22 @@ def physicalDerivative : TimeLp T E →L[ℝ] TimeLp T E :=
   (fixedFrameDerivative T hT Q Q₁).comp
     (fixedFrameSolver T hT Q Q₁ H c hc hQ hd K hK hH hsmall)
 
-theorem physicalDerivative_range (f : TimeLp T E) (t : Icc (0 : ℝ) T) :
-    ∃ v : U, Q t v = realPrimitive T
+theorem physicalDerivative_range f t :
+    ∃ v, Q t v = realPrimitive T
       (physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f) t := by
   let w := fixedFrameSolver T hT Q Q₁ H c hc hQ hd K hK hH hsmall f
   refine ⟨terminalPrimitive T hT (w : TimeLp T U) t, ?_⟩
   exact (terminalPrimitive_productDerivative T hT Q Q₁ hd (w : TimeLp T U) t).symm
 
 /-- The existing coordinate derivative is exactly the solved fixed-space field. -/
-theorem coordinateDerivative_eq (f : TimeLp T E) :
+theorem coordinateDerivative_eq f :
     coordinateDerivative T hT Q Q₁ c hc hQ
       (physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f) =
       (fixedFrameSolver T hT Q Q₁ H c hc hQ hd K hK hH hsmall f : TimeLp T U) :=
   coordinateDerivative_productDerivative T hT Q Q₁ c hc hQ hd _
 
 /-- Actual product tests supply the weak momentum identity for this inverse. -/
-theorem momentum_weak (f : TimeLp T E) (v : TimeLp T U)
+theorem momentum_weak f v
     (hv : initialTrace T hT v = 0) :
     ⟪momentum T hT Q (physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f),v⟫_ℝ =
       -⟪momentumForcing T hT Q Q₁ H
@@ -75,16 +75,16 @@ theorem momentum_weak (f : TimeLp T E) (v : TimeLp T U)
   exact fixedFrameSolver_weak T hT Q Q₁ H c hc hQ hd K hK hH hsmall f ⟨v,hv⟩
 
 variable (Q₂ : C(Icc (0 : ℝ) T,U →L[ℝ] E))
-  (hd₁ : ∀ t : Icc (0 : ℝ) T,
+  (hd₁ : ∀ t,
     HasDerivWithinAt (extendPath T hT Q₁) (Q₂ t) (Icc (0 : ℝ) T) t)
   (hframe : ∀ t, Q₂ t = -((H t).comp (Q t)))
 
 include hd₁ hframe in
 /-- A true H¹ coordinate velocity and equation (10) follow from the fixed
 coercive solve. There is no assumed strong solution or ambient normal. -/
-theorem exists_strong (hTpos : 0 < T) (f : TimeLp T E) :
+theorem exists_strong (hTpos : 0 < T) f :
     let u := physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f
-    ∃ v : ℝ → U,
+    ∃ v,
       AbsolutelyContinuousOnInterval v 0 T ∧
       (fixedFrameSolver T hT Q Q₁ H c hc hQ hd K hK hH hsmall f : ℝ → U) =ᵐ[timeMeasure T] v ∧
       (∀ᵐ t ∂timeMeasure T,
@@ -93,13 +93,13 @@ theorem exists_strong (hTpos : 0 < T) (f : TimeLp T E) :
         gram (extendPath T hT Q t) (coordinateSecondDerivative T hT Q Q₁ Q₂ c hc hQ H u f t) =
           (extendPath T hT Q t).adjoint (f t-(2 : ℝ) • extendPath T hT Q₁ t (v t)) := by
   let u := physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f
-  obtain ⟨v,_,hv,hrep,_,hder,heq⟩ := exists_strong_of_weak_momentum T hT Q Q₁ Q₂ c hc hQ hd hd₁
+  obtain ⟨v,_,hv,hA,_,hB,heq⟩ := exists_strong_of_weak_momentum T hT Q Q₁ Q₂ c hc hQ hd hd₁
     hTpos H u f (physicalDerivative_range T hT Q Q₁ H c hc hQ hd K hK hH hsmall f)
     hframe (momentum_weak T hT Q Q₁ H c hc hQ hd K hK hH hsmall f)
-  refine ⟨v,hv,?_,hder,heq⟩
+  refine ⟨v,hv,?_,hB,heq⟩
   change (coordinateDerivative T hT Q Q₁ c hc hQ
-    (physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f) : ℝ → U) =ᵐ[timeMeasure T] v at hrep
-  rw [coordinateDerivative_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall f] at hrep
-  exact hrep
+    (physicalDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall f) : ℝ → U) =ᵐ[timeMeasure T] v at hA
+  rw [coordinateDerivative_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall f] at hA
+  exact hA
 
 end EulerTransverseFixedStrong

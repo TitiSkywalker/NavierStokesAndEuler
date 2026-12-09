@@ -26,6 +26,7 @@ public import Init.SimpLemmas
 public import Init.SizeOf
 public import Init.Tactics
 public import NavierStokes.ParametricRephase
+open Real
 
 @[expose] public section
 
@@ -64,21 +65,21 @@ def logE (F : Profile) : ℝ × ℝ → ℝ :=
 
 def logU (F : Profile) : ℝ × ℝ → ℝ := axial F.data.core F.amp
 
-def E (F : Profile) (p : ℝ × ℝ) : ℝ := F.logE (Real.log p.1, p.2)
+def E (F : Profile) (p : ℝ × ℝ) : ℝ := F.logE (log p.1, p.2)
 
-def U (F : Profile) (p : ℝ × ℝ) : ℝ := F.logU (Real.log p.1, p.2)
+def U (F : Profile) (p : ℝ × ℝ) : ℝ := F.logU (log p.1, p.2)
 
-def H (F : Profile) (p : ℝ × ℝ) : ℝ := Real.sqrt (2 * p.1) * F.E p
+def H (F : Profile) (p : ℝ × ℝ) : ℝ := sqrt (2 * p.1) * F.E p
 
 def powerE (F : Profile) (X : ℝ) : ℝ :=
   powerConstant F.data * X ^ (-(1 / 2 + F.data.h))
 
-def powerH (F : Profile) (X : ℝ) : ℝ := Real.sqrt (2 * X) * F.powerE X
+def powerH (F : Profile) (X : ℝ) : ℝ := sqrt (2 * X) * F.powerE X
 
-def massWeight (F : Profile) (eta y : ℝ) : ℝ := Real.exp y * F.logU (y, eta)
+def massWeight (F : Profile) (eta y : ℝ) : ℝ := exp y * F.logU (y, eta)
 
 def angularWeight (F : Profile) (eta y : ℝ) : ℝ :=
-  Real.sqrt 2 * Real.exp (3 * y / 2) * F.logE (y, eta) * F.logU (y, eta)
+  sqrt 2 * exp (3 * y / 2) * F.logE (y, eta) * F.logU (y, eta)
 
 def M (F : Profile) (eta X : ℝ) : ℝ := ∫ u in Ioc 0 X, F.U (u, eta)
 
@@ -94,7 +95,7 @@ def pressureWeight (F : Profile) (eta y : ℝ) : ℝ := F.logE (y, eta) ^ 2
 def logPi (F : Profile) (p : ℝ × ℝ) : ℝ :=
   -(1 / 2 : ℝ) * ∫ y in Ioi p.1, F.pressureWeight p.2 y
 
-def Pi (F : Profile) (p : ℝ × ℝ) : ℝ := F.logPi (Real.log p.1, p.2)
+def Pi (F : Profile) (p : ℝ × ℝ) : ℝ := F.logPi (log p.1, p.2)
 
 def axisDatum (F : Profile) (eta : ℝ) : ℝ :=
   -(1 / 2 : ℝ) * ∫ y, F.pressureWeight eta y
@@ -111,29 +112,28 @@ theorem logE_contDiff (F : Profile) : ContDiff ℝ ∞ F.logE :=
 theorem logU_contDiff (F : Profile) : ContDiff ℝ ∞ F.logU :=
   axial_contDiff F.data.core F.amp_contDiff
 
-theorem E_pos (F : Profile) (p : ℝ × ℝ) : 0 < F.E p :=
+theorem E_pos (F : Profile) p : 0 < F.E p :=
   F.reset.positive _
 
-theorem logE_before (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ F.data.core.endpoint) :
+theorem logE_before (F : Profile) eta {y} (hy : y ≤ F.data.core.endpoint) :
     F.logE (y, eta) = angular F.data.core.P F.data.core.dropLength F.data.core.lam (y, eta) := by
-  have hout : y ∉ Ioo (F.data.releaseStart - 4) F.data.releaseStart := by
-    intro h
-    linarith [last_four_after_flatten F.data, flattenEnd_gt_core F.data, h.1]
-  rw [logE, correctedAngular_unchanged F.data F.reset.coefficients eta hout,
+  rw [logE, correctedAngular_unchanged F.data F.reset.coefficients eta (show y ∉ Ioo (F.data.releaseStart - 4) F.data.releaseStart by
+      intro h
+      linarith [last_four_after_flatten F.data, flattenEnd_gt_core F.data, h.1]),
     finalAngular_before F.data eta hy]
 
-theorem logE_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    F.logE (y, eta) = F.data.core.P * shape eta * Real.exp (y / 10) := by
+theorem logE_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
+    F.logE (y, eta) = F.data.core.P * shape eta * exp (y / 10) := by
   rw [F.logE_before eta (hy.trans (SchedulePressure.endpoint_pos F.data).le)]
   exact angular_ideal F.data.core.dropLength_pos.le hy
 
-theorem logU_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
+theorem logU_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
     F.logU (y, eta) = 4 * eta := axial_ideal F.data.core F.amp eta hy
 
-theorem logU_after (F : Profile) (eta : ℝ) {y : ℝ} (hy : F.data.core.endpoint ≤ y) :
+theorem logU_after (F : Profile) eta {y} (hy : F.data.core.endpoint ≤ y) :
     F.logU (y, eta) = 0 := axial_after_pulse F.data.core F.amp eta hy
 
-theorem angular_product_unchanged (F : Profile) (eta y : ℝ) :
+theorem angular_product_unchanged (F : Profile) eta y :
     F.logE (y, eta) * F.logU (y, eta) =
       angular F.data.core.P F.data.core.dropLength F.data.core.lam (y, eta) * F.logU (y, eta) := by
   by_cases hy : y ≤ F.data.core.endpoint
@@ -141,40 +141,38 @@ theorem angular_product_unchanged (F : Profile) (eta y : ℝ) :
   · rw [F.logU_after eta (le_of_not_ge hy)]
     simp
 
-theorem logE_eventual (F : Profile) (eta : ℝ) {y : ℝ} (hy : tailEnd F.data ≤ y) :
-    F.logE (y, eta) = powerConstant F.data * Real.exp (-(1 / 2 + F.data.h) * y) := by
-  have hr : F.data.releaseStart ≤ y := by
-    have ht := tailStart_gt_release F.data
-    dsimp [tailEnd] at hy
-    linarith
-  rw [logE, ReleaseMoments.corrected_eq_release F.data F.reset.coefficients eta hr]
+theorem logE_eventual (F : Profile) eta {y} (hy : tailEnd F.data ≤ y) :
+    F.logE (y, eta) = powerConstant F.data * exp (-(1 / 2 + F.data.h) * y) := by
+  rw [logE, ReleaseMoments.corrected_eq_release F.data F.reset.coefficients eta (show F.data.releaseStart ≤ y by
+      have ht := tailStart_gt_release F.data
+      dsimp [tailEnd] at hy
+      linarith)]
   exact finalAngular_eventual_power F.data 0 hy
 
-theorem E_ideal (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X) (hX' : X ≤ 1) :
+theorem E_ideal (F : Profile) eta {X} (hX : 0 < X) (hX' : X ≤ 1) :
     F.E (X, eta) = F.data.core.P * shape eta * X ^ (1 / 10 : ℝ) := by
-  rw [E, F.logE_ideal eta (Real.log_nonpos hX.le hX'), Real.rpow_def_of_pos hX]
+  rw [E, F.logE_ideal eta (log_nonpos hX.le hX'), rpow_def_of_pos hX]
   congr 2
   ring
 
-theorem U_ideal (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X) (hX' : X ≤ 1) :
-    F.U (X, eta) = 4 * eta := F.logU_ideal eta (Real.log_nonpos hX.le hX')
+theorem U_ideal (F : Profile) eta {X} (hX : 0 < X) (hX' : X ≤ 1) :
+    F.U (X, eta) = 4 * eta := F.logU_ideal eta (log_nonpos hX.le hX')
 
-theorem E_eventual (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X)
-    (hfar : tailEnd F.data ≤ Real.log X) : F.E (X, eta) = F.powerE X := by
-  rw [E, F.logE_eventual eta hfar, powerE, Real.rpow_def_of_pos hX]
+theorem E_eventual (F : Profile) eta {X} (hX : 0 < X)
+    (hfar : tailEnd F.data ≤ log X) : F.E (X, eta) = F.powerE X := by
+  rw [E, F.logE_eventual eta hfar, powerE, rpow_def_of_pos hX]
   congr 2
   ring
 
-theorem U_after (F : Profile) (eta : ℝ) {X : ℝ}
-    (hfar : F.data.core.endpoint ≤ Real.log X) : F.U (X, eta) = 0 := F.logU_after eta hfar
+theorem U_after (F : Profile) eta {X}
+    (hfar : F.data.core.endpoint ≤ log X) : F.U (X, eta) = 0 := F.logU_after eta hfar
 
 end Profile
 
 def domain : Set (ℝ × ℝ) := Ioi 0 ×ˢ univ
 
 theorem logarithmic_coordinates_contDiffOn :
-    ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => (Real.log p.1, p.2)) domain := by
-  exact (contDiffOn_fst.log (fun p hp => ne_of_gt hp.1)).prodMk contDiffOn_snd
+    ContDiffOn ℝ ∞ (fun p => (log p.1, p.2)) domain := (contDiffOn_fst.log (fun p hp => ne_of_gt hp.1)).prodMk contDiffOn_snd
 
 namespace Profile
 open scoped ContDiff Topology
@@ -185,35 +183,29 @@ theorem E_contDiffOn (F : Profile) : ContDiffOn ℝ ∞ F.E domain :=
 theorem U_contDiffOn (F : Profile) : ContDiffOn ℝ ∞ F.U domain :=
   F.logU_contDiff.comp_contDiffOn logarithmic_coordinates_contDiffOn
 
-theorem H_contDiffOn (F : Profile) : ContDiffOn ℝ ∞ F.H domain := by
-  exact ((contDiffOn_const.mul contDiffOn_fst).sqrt
+theorem H_contDiffOn (F : Profile) : ContDiffOn ℝ ∞ F.H domain := ((contDiffOn_const.mul contDiffOn_fst).sqrt
     (fun p hp => ne_of_gt (mul_pos (by norm_num) hp.1))).mul F.E_contDiffOn
 
-theorem pressureChange_zero (F : Profile) (eta : ℝ) {y : ℝ}
+theorem pressureChange_zero (F : Profile) eta {y}
     (hy : y ∉ Ioo (F.data.releaseStart - 4) F.data.releaseStart) :
     F.pressureChange eta y = 0 := by
   simp [pressureChange, pressureWeight, logE,
     correctedAngular_unchanged F.data F.reset.coefficients eta hy]
 
-theorem pressureChange_integrable (F : Profile) (eta : ℝ) : Integrable (F.pressureChange eta) := by
-  have hc : Continuous (F.pressureChange eta) :=
-    (((F.logE_contDiff.comp (contDiff_id.prodMk contDiff_const)).pow 2).sub
-      (((finalAngular_contDiff F.data).comp (contDiff_id.prodMk contDiff_const)).pow 2)).continuous
-  have hs : support (F.pressureChange eta) ⊆ Icc (F.data.releaseStart - 4) F.data.releaseStart := by
-    intro y hy
-    by_contra hn
-    apply hy
-    exact F.pressureChange_zero eta (fun hm => hn ⟨hm.1.le, hm.2.le⟩)
-  exact hc.integrable_of_hasCompactSupport
-    (HasCompactSupport.of_support_subset_isCompact isCompact_Icc hs)
+theorem pressureChange_integrable (F : Profile) eta : Integrable (F.pressureChange eta) := ((((F.logE_contDiff.comp (contDiff_id.prodMk contDiff_const)).pow 2).sub
+      (((finalAngular_contDiff F.data).comp (contDiff_id.prodMk contDiff_const)).pow 2)).continuous : Continuous (F.pressureChange eta)).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_support_subset_isCompact isCompact_Icc (show support (F.pressureChange eta) ⊆ Icc (F.data.releaseStart - 4) F.data.releaseStart by
+        intro y hy
+        by_contra hn
+        apply hy
+        exact F.pressureChange_zero eta (fun hm => hn ⟨hm.1.le, hm.2.le⟩)))
 
-theorem pressureWeight_integrable (F : Profile) (eta : ℝ) : Integrable (F.pressureWeight eta) := by
-  have h := (F.pressureChange_integrable eta).add (SchedulePressure.angular_square_integrable F.data eta)
-  convert! h using 1
+theorem pressureWeight_integrable (F : Profile) eta : Integrable (F.pressureWeight eta) := by
+  convert! ((F.pressureChange_integrable eta).add (SchedulePressure.angular_square_integrable F.data eta)) using 1
   funext y
   simp [pressureChange]
 
-theorem pressureWeight_integral (F : Profile) (eta : ℝ) :
+theorem pressureWeight_integral (F : Profile) eta :
     (∫ y, F.pressureWeight eta y) = ∫ y, finalAngular F.data (y, eta) ^ 2 := by
   have h := F.reset.pressure_neutral eta
   change (∫ y, F.pressureWeight eta y - finalAngular F.data (y, eta) ^ 2) = 0 at h
@@ -222,11 +214,9 @@ theorem pressureWeight_integral (F : Profile) (eta : ℝ) :
 
 theorem axisDatum_eq (F : Profile) : F.axisDatum = SchedulePressure.axisPressure F.data := by
   funext eta
-  exact congrArg (fun a : ℝ => -(1 / 2 : ℝ) * a) (F.pressureWeight_integral eta)
+  exact congrArg (fun a => -(1 / 2 : ℝ) * a) (F.pressureWeight_integral eta)
 
-theorem axisDatum_contDiff (F : Profile) : ContDiff ℝ ∞ F.axisDatum := by
-  rw [F.axisDatum_eq]
-  exact SchedulePressure.axisPressure_contDiff F.data
+theorem axisDatum_contDiff (F : Profile) : ContDiff ℝ ∞ F.axisDatum := by simp [F.axisDatum_eq, SchedulePressure.axisPressure_contDiff]
 
 theorem axisDatum_analytic_extension (F : Profile) :
     AnalyticOnNhd ℂ (SchedulePressure.complexAxisPressure F.data) PressureDatum.strip ∧
@@ -239,9 +229,9 @@ end Profile
 
 /-- Actual incoming exponential tails, integrated through any nonnegative
 clock time. No finite-prefix constant is an additional assumption. -/
-theorem exponential_prefix_integral (f : ℝ → ℝ) (hf : Continuous f)
-    (a b : ℝ) (hb : 0 < b) (he : ∀ y ≤ 0, f y = a * Real.exp (b * y))
-    {y : ℝ} (hy : 0 ≤ y) :
+theorem exponential_prefix_integral f (hf : Continuous f)
+    a b (hb : 0 < b) (he : ∀ y ≤ 0, f y = a * exp (b * y))
+    {y} (hy : 0 ≤ y) :
     IntegrableOn f (Iic y) ∧ (∫ t in Iic y, f t) = a / b + ∫ t in (0 : ℝ)..y, f t := by
   have h0 : IntegrableOn f (Iic (0 : ℝ)) :=
     IntegrableOn.congr_fun ((integrableOn_exp_mul_Iic hb 0).const_mul a)
@@ -249,14 +239,13 @@ theorem exponential_prefix_integral (f : ℝ → ℝ) (hf : Continuous f)
   have hi : IntegrableOn f (Iic y) := by
     rw [← Iic_union_Ioc_eq_Iic hy]
     exact h0.union hf.integrableOn_Ioc
-  have hv : (∫ t in Iic (0 : ℝ), f t) = a / b := by
-    calc
-      _ = ∫ t in Iic (0 : ℝ), a * Real.exp (b * t) :=
-        setIntegral_congr_fun measurableSet_Iic (fun t ht => he t ht)
-      _ = _ := by rw [integral_const_mul, integral_exp_mul_Iic hb]; simp [div_eq_mul_inv]
   refine ⟨hi, ?_⟩
   have h := intervalIntegral.integral_Iic_sub_Iic h0 hi
-  rw [hv] at h
+  rw [(show (∫ t in Iic (0 : ℝ), f t) = a / b by
+      calc
+        _ = ∫ t in Iic (0 : ℝ), a * exp (b * t) :=
+          setIntegral_congr_fun measurableSet_Iic (fun t ht => he t ht)
+        _ = _ := by rw [integral_const_mul, integral_exp_mul_Iic hb]; simp [div_eq_mul_inv])] at h
   linarith
 
 /-- Compact parameter integration supplies joint smoothness of the actual
@@ -264,317 +253,273 @@ variable-endpoint primitive. -/
 theorem primitive_joint_contDiff (f : ℝ × ℝ → ℝ) (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (fun p : ℝ × ℝ => ∫ t in (0 : ℝ)..p.1, f (t, p.2)) := by
   let G : (ℝ × ℝ) × ℝ → ℝ := fun z => f (z.1.1 * z.2, z.1.2)
-  have hG : ContDiff ℝ ∞ G :=
-    hf.comp ((contDiff_fst.fst.mul contDiff_snd).prodMk contDiff_fst.snd)
-  have hi : ContDiff ℝ ∞ (fun p => ∫ t in (0 : ℝ)..1, G (p, t)) :=
-    contDiffOn_univ.mp (ParametricRephase.intervalIntegral_contDiffOn_of_joint G univ
-      isOpen_univ hG.contDiffOn 0 1 (by norm_num))
-  have he : (fun p : ℝ × ℝ => ∫ t in (0 : ℝ)..p.1, f (t, p.2)) =
-      (fun p => p.1 * ∫ t in (0 : ℝ)..1, G (p, t)) := by
-    funext p
-    simpa only [G, smul_eq_mul, mul_zero, mul_one] using
-      (intervalIntegral.smul_integral_comp_mul_left (fun t => f (t, p.2)) p.1
-        (a := 0) (b := 1)).symm
-  rw [he]
-  exact contDiff_fst.mul hi
+  rw [(show (fun p => ∫ t in (0 : ℝ)..p.1, f (t, p.2)) =
+      (fun p => p.1 * ∫ t in (0 : ℝ)..1, G (p, t)) by
+      funext p
+      simpa [G, smul_eq_mul, mul_zero, mul_one] using
+        (intervalIntegral.smul_integral_comp_mul_left (fun t => f (t, p.2)) p.1
+          (a := 0) (b := 1)).symm)]
+  exact contDiff_fst.mul (contDiffOn_univ.1 (ParametricRephase.intervalIntegral_contDiffOn_of_joint G univ
+      isOpen_univ (hf.comp ((contDiff_fst.fst.mul contDiff_snd).prodMk contDiff_fst.snd) : ContDiff ℝ ∞ G).contDiffOn 0 1 (by norm_num)) : ContDiff ℝ ∞ (fun p => ∫ t in (0 : ℝ)..1, G (p, t)))
 
 namespace Profile
 open scoped ContDiff Topology
 
-theorem massWeight_continuous (F : Profile) (eta : ℝ) : Continuous (F.massWeight eta) :=
-  Real.continuous_exp.mul ((F.logU_contDiff.comp (contDiff_id.prodMk contDiff_const)).continuous)
+theorem massWeight_continuous (F : Profile) eta : Continuous (F.massWeight eta) :=
+  continuous_exp.mul ((F.logU_contDiff.comp (contDiff_id.prodMk contDiff_const)).continuous)
 
-theorem angularWeight_continuous (F : Profile) (eta : ℝ) : Continuous (F.angularWeight eta) :=
+theorem angularWeight_continuous (F : Profile) eta : Continuous (F.angularWeight eta) :=
   (((contDiff_const.mul ((contDiff_const.mul contDiff_id).div_const 2).exp).mul
     (F.logE_contDiff.comp (contDiff_id.prodMk contDiff_const))).mul
       (F.logU_contDiff.comp (contDiff_id.prodMk contDiff_const))).continuous
 
-theorem massWeight_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    F.massWeight eta y = (4 * eta) * Real.exp (1 * y) := by
-  simp only [massWeight, F.logU_ideal eta hy, one_mul]
+theorem massWeight_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
+    F.massWeight eta y = (4 * eta) * exp (1 * y) := by
+  simp [massWeight, F.logU_ideal eta hy, one_mul]
   ring
 
-theorem angularWeight_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    F.angularWeight eta y = (4 * Real.sqrt 2 * F.data.core.P * eta * shape eta) *
-      Real.exp ((8 / 5 : ℝ) * y) := by
+theorem angularWeight_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
+    F.angularWeight eta y = (4 * sqrt 2 * F.data.core.P * eta * shape eta) *
+      exp ((8 / 5 : ℝ) * y) := by
   have hw := ReleaseMoments.correctedWeight_ideal F.data F.reset.coefficients eta hy
-  change Real.exp (3 * y / 2) * F.logE (y, eta) = _ at hw
-  rw [angularWeight, F.logU_ideal eta hy, mul_assoc (Real.sqrt 2), hw]
+  change exp (3 * y / 2) * F.logE (y, eta) = _ at hw
+  rw [angularWeight, F.logU_ideal eta hy, mul_assoc (sqrt 2), hw]
   ring
 
-theorem massWeight_integral_Iic (F : Profile) (eta : ℝ) {y : ℝ} (hy : 0 ≤ y) :
+theorem massWeight_integral_Iic (F : Profile) eta {y} (hy : 0 ≤ y) :
     IntegrableOn (F.massWeight eta) (Iic y) ∧
       (∫ t in Iic y, F.massWeight eta t) = massMoment F.data.core F.amp eta y := by
-  have h := exponential_prefix_integral (F.massWeight eta) (F.massWeight_continuous eta)
-    (4 * eta) 1 (by norm_num) (fun _ ht => F.massWeight_ideal eta ht) hy
-  simpa only [div_one, massMoment, massWeight, logU] using h
+  simpa [div_one, massMoment, massWeight, logU] using (exponential_prefix_integral (F.massWeight eta) (F.massWeight_continuous eta)
+      (4 * eta) 1 (by norm_num) (fun _ ht => F.massWeight_ideal eta ht) hy)
 
-theorem angularWeight_integral_Iic (F : Profile) (eta : ℝ) {y : ℝ} (hy : 0 ≤ y) :
+theorem angularWeight_integral_Iic (F : Profile) eta {y} (hy : 0 ≤ y) :
     IntegrableOn (F.angularWeight eta) (Iic y) ∧
       (∫ t in Iic y, F.angularWeight eta t) = angularMoment F.data.core F.amp eta y := by
   have h := exponential_prefix_integral (F.angularWeight eta) (F.angularWeight_continuous eta)
-    (4 * Real.sqrt 2 * F.data.core.P * eta * shape eta) (8 / 5) (by norm_num)
+    (4 * sqrt 2 * F.data.core.P * eta * shape eta) (8 / 5) (by norm_num)
       (fun _ ht => F.angularWeight_ideal eta ht) hy
   refine ⟨h.1, h.2.trans ?_⟩
-  have he : (∫ t in (0 : ℝ)..y, F.angularWeight eta t) =
-      ∫ t in (0 : ℝ)..y, Real.sqrt 2 * Real.exp (3 * t / 2) *
-        angular F.data.core.P F.data.core.dropLength F.data.core.lam (t, eta) * F.logU (t, eta) := by
-    apply intervalIntegral.integral_congr
-    intro t _
-    dsimp only [angularWeight]
-    simpa only [mul_assoc] using congrArg (fun z => Real.sqrt 2 * Real.exp (3 * t / 2) * z)
-      (F.angular_product_unchanged eta t)
-  rw [he]
+  rw [(show (∫ t in (0 : ℝ)..y, F.angularWeight eta t) =
+      ∫ t in (0 : ℝ)..y, sqrt 2 * exp (3 * t / 2) *
+        angular F.data.core.P F.data.core.dropLength F.data.core.lam (t, eta) * F.logU (t, eta) by
+      apply intervalIntegral.integral_congr
+      intro t _
+      dsimp [angularWeight]
+      simpa [mul_assoc] using congrArg (Real.sqrt 2 * Real.exp (3 * t / 2) * ·)
+        (F.angular_product_unchanged eta t))]
   unfold angularMoment logU
   ring
 
-theorem massWeight_integrable (F : Profile) (eta : ℝ) : Integrable (F.massWeight eta) := by
+theorem massWeight_integrable (F : Profile) eta : Integrable (F.massWeight eta) := by
   apply (F.massWeight_integral_Iic eta (SchedulePressure.endpoint_pos F.data).le).1.integrable_of_forall_notMem_eq_zero
   intro y hy
-  simp [massWeight, F.logU_after eta (le_of_lt (not_le.mp hy))]
+  simp [massWeight, F.logU_after eta (le_of_lt (not_le.1 hy))]
 
-theorem angularWeight_integrable (F : Profile) (eta : ℝ) : Integrable (F.angularWeight eta) := by
+theorem angularWeight_integrable (F : Profile) eta : Integrable (F.angularWeight eta) := by
   apply (F.angularWeight_integral_Iic eta (SchedulePressure.endpoint_pos F.data).le).1.integrable_of_forall_notMem_eq_zero
   intro y hy
-  simp [angularWeight, F.logU_after eta (le_of_lt (not_le.mp hy))]
+  simp [angularWeight, F.logU_after eta (le_of_lt (not_le.1 hy))]
 
-theorem massWeight_integral_zero (F : Profile) (eta : ℝ) : (∫ y, F.massWeight eta y) = 0 := by
-  have h : (∫ y in Iic F.data.core.endpoint, F.massWeight eta y) = ∫ y, F.massWeight eta y := by
-    apply setIntegral_eq_integral_of_forall_compl_eq_zero
-    intro y hy
-    simp [massWeight, F.logU_after eta (le_of_lt (not_le.mp hy))]
-  rw [← h, (F.massWeight_integral_Iic eta (SchedulePressure.endpoint_pos F.data).le).2]
-  exact massMoment_endpoint F.data.core F.amp eta
-
-theorem angularWeight_integral_zero (F : Profile) (eta : ℝ) : (∫ y, F.angularWeight eta y) = 0 := by
-  have h : (∫ y in Iic F.data.core.endpoint, F.angularWeight eta y) = ∫ y, F.angularWeight eta y := by
-    apply setIntegral_eq_integral_of_forall_compl_eq_zero
-    intro y hy
-    simp [angularWeight, F.logU_after eta (le_of_lt (not_le.mp hy))]
-  rw [← h, (F.angularWeight_integral_Iic eta (SchedulePressure.endpoint_pos F.data).le).2]
-  exact angularMoment_endpoint F.data.core F.amp eta
-
-theorem pressureWeight_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    F.pressureWeight eta y = (F.data.core.P ^ 2 * shape eta ^ 2) * Real.exp ((1 / 5 : ℝ) * y) := by
+theorem pressureWeight_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
+    F.pressureWeight eta y = (F.data.core.P ^ 2 * shape eta ^ 2) * exp ((1 / 5 : ℝ) * y) := by
   simp only [pressureWeight, F.logE_ideal eta hy, mul_pow]
-  rw [pow_two (Real.exp _), ← Real.exp_add]
+  rw [pow_two (exp _), ← exp_add]
   congr 2
   ring
 
-theorem pressureWeight_integral_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
+theorem pressureWeight_integral_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
     (∫ t in Iic y, F.pressureWeight eta t) =
-      5 * F.data.core.P ^ 2 * shape eta ^ 2 * Real.exp (y / 5) := by
+      5 * F.data.core.P ^ 2 * shape eta ^ 2 * exp (y / 5) := by
   calc
-    _ = ∫ t in Iic y, (F.data.core.P ^ 2 * shape eta ^ 2) * Real.exp ((1 / 5 : ℝ) * t) :=
+    _ = ∫ t in Iic y, (F.data.core.P ^ 2 * shape eta ^ 2) * exp ((1 / 5 : ℝ) * t) :=
       setIntegral_congr_fun measurableSet_Iic (fun t ht => F.pressureWeight_ideal eta (ht.trans hy))
     _ = _ := by
       rw [integral_const_mul, integral_exp_mul_Iic (by norm_num : (0 : ℝ) < 1 / 5)]
-      have he : (1 / 5 : ℝ) * y = y / 5 := by ring
-      rw [he]
+      rw [(show (1 / 5 : ℝ) * y = y / 5 by ring)]
       ring
 
-theorem logPi_eq_primitive (F : Profile) (y eta : ℝ) :
+theorem logPi_eq_primitive (F : Profile) y eta :
     F.logPi (y, eta) = F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 +
       (1 / 2) * ∫ t in (0 : ℝ)..y, F.pressureWeight eta t := by
   have hi := F.pressureWeight_integrable eta
-  have hsplit := intervalIntegral.integral_Iic_add_Ioi
+  have hA := intervalIntegral.integral_Iic_add_Ioi
     (hi.integrableOn (s := Iic y)) (hi.integrableOn (s := Ioi y))
   have hd := intervalIntegral.integral_Iic_sub_Iic
     (hi.integrableOn (s := Iic (0 : ℝ))) (hi.integrableOn (s := Iic y))
   rw [F.pressureWeight_integral_ideal eta le_rfl] at hd
-  norm_num only [zero_div, Real.exp_zero, mul_one] at hd
-  dsimp only [logPi, axisDatum]
+  norm_num only [zero_div, exp_zero, mul_one] at hd
+  dsimp [logPi, axisDatum]
   linarith
 
 theorem logPi_contDiff (F : Profile) : ContDiff ℝ ∞ F.logPi := by
-  have he : F.logPi = fun p : ℝ × ℝ =>
+  rw [(show F.logPi = fun p =>
       F.axisDatum p.2 + (5 / 2) * F.data.core.P ^ 2 * shape p.2 ^ 2 +
-        (1 / 2) * ∫ t in (0 : ℝ)..p.1, F.pressureWeight p.2 t := by
-    funext p
-    exact F.logPi_eq_primitive p.1 p.2
-  rw [he]
+        (1 / 2) * ∫ t in (0 : ℝ)..p.1, F.pressureWeight p.2 t by
+      funext p
+      exact F.logPi_eq_primitive p.1 p.2)]
   exact ((F.axisDatum_contDiff.comp contDiff_snd).add
     (contDiff_const.mul ((shape_contDiff.comp contDiff_snd).pow 2))).add
-      (contDiff_const.mul (primitive_joint_contDiff (fun p => F.logE p ^ 2) (F.logE_contDiff.pow 2)))
+      (contDiff_const.mul (primitive_joint_contDiff (F.logE · ^ 2) (F.logE_contDiff.pow 2)))
 
 theorem Pi_contDiffOn (F : Profile) : ContDiffOn ℝ ∞ F.Pi domain :=
   F.logPi_contDiff.comp_contDiffOn logarithmic_coordinates_contDiffOn
 
-theorem logPi_ideal (F : Profile) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
+theorem logPi_ideal (F : Profile) eta {y} (hy : y ≤ 0) :
     F.logPi (y, eta) = F.axisDatum eta +
-      (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * Real.exp (y / 5) := by
+      (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * exp (y / 5) := by
   have hi := F.pressureWeight_integrable eta
   have hs := intervalIntegral.integral_Iic_add_Ioi
     (hi.integrableOn (s := Iic y)) (hi.integrableOn (s := Ioi y))
   rw [F.pressureWeight_integral_ideal eta hy] at hs
-  dsimp only [logPi, axisDatum]
+  dsimp [logPi, axisDatum]
   linarith
 
-theorem Pi_ideal (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X) (hX' : X ≤ 1) :
+theorem Pi_ideal (F : Profile) eta {X} (hX : 0 < X) (hX' : X ≤ 1) :
     F.Pi (X, eta) = F.axisDatum eta +
       (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * X ^ (1 / 5 : ℝ) := by
-  rw [Pi, F.logPi_ideal eta (Real.log_nonpos hX.le hX'), Real.rpow_def_of_pos hX]
+  rw [Pi, F.logPi_ideal eta (log_nonpos hX.le hX'), rpow_def_of_pos hX]
   congr 3
   ring
 
-theorem mass_comp_exp (F : Profile) (eta y : ℝ) :
-    |Real.exp y| • F.U (Real.exp y, eta) = F.massWeight eta y := by
-  simp only [abs_of_pos (Real.exp_pos y), smul_eq_mul, U, Real.log_exp, massWeight]
+theorem mass_comp_exp (F : Profile) eta y :
+    |exp y| • F.U (exp y, eta) = F.massWeight eta y := by
+  simp [abs_of_pos (exp_pos y), smul_eq_mul, U, log_exp, massWeight]
 
-theorem angular_comp_exp (F : Profile) (eta y : ℝ) :
-    |Real.exp y| • (F.H (Real.exp y, eta) * F.U (Real.exp y, eta)) = F.angularWeight eta y := by
-  simp only [abs_of_pos (Real.exp_pos y), smul_eq_mul, H, E, U, Real.log_exp, angularWeight]
-  rw [← mul_assoc (Real.exp y), ← mul_assoc (Real.exp y), ReleaseMoments.exponential_radial_weight]
+theorem angular_comp_exp (F : Profile) eta y :
+    |exp y| • (F.H (exp y, eta) * F.U (exp y, eta)) = F.angularWeight eta y := by
+  simp only [abs_of_pos (exp_pos y), smul_eq_mul, H, E, U, log_exp, angularWeight]
+  rw [← mul_assoc (exp y), ← mul_assoc (exp y), ReleaseMoments.exponential_radial_weight]
 
-theorem mass_integrable (F : Profile) (eta : ℝ) :
+theorem mass_integrable (F : Profile) eta :
     IntegrableOn (fun X => F.U (X, eta)) (Ioi 0) := by
-  rw [← Real.range_exp, ← image_univ]
+  rw [← range_exp, ← image_univ]
   apply (integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ
-    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) Real.exp_injective.injOn _).mpr
+    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) exp_injective.injOn _).2
   simp_rw [F.mass_comp_exp]
   exact (F.massWeight_integrable eta).integrableOn
 
-theorem angular_integrable (F : Profile) (eta : ℝ) :
+theorem angular_integrable (F : Profile) eta :
     IntegrableOn (fun X => F.H (X, eta) * F.U (X, eta)) (Ioi 0) := by
-  rw [← Real.range_exp, ← image_univ]
+  rw [← range_exp, ← image_univ]
   apply (integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ
-    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) Real.exp_injective.injOn _).mpr
+    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) exp_injective.injOn _).2
   simp_rw [F.angular_comp_exp]
   exact (F.angularWeight_integrable eta).integrableOn
 
-theorem mass_integral_zero (F : Profile) (eta : ℝ) :
+theorem mass_integral_zero (F : Profile) eta :
     (∫ X in Ioi 0, F.U (X, eta)) = 0 := by
-  rw [← Real.range_exp, ← image_univ,
+  rw [← range_exp, ← image_univ,
     integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ
-      (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) Real.exp_injective.injOn]
+      (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) exp_injective.injOn]
   simp_rw [F.mass_comp_exp]
-  rw [setIntegral_univ, F.massWeight_integral_zero]
+  rw [setIntegral_univ, (fun (F : Profile) eta ↦ show (∫ y, F.massWeight eta y) = 0 by
+      rw [← (show (∫ y in Iic F.data.core.endpoint, F.massWeight eta y) = ∫ y, F.massWeight eta y by
+          apply setIntegral_eq_integral_of_forall_compl_eq_zero
+          intro y hy
+          simp [massWeight, F.logU_after eta (le_of_lt (not_le.1 hy))]), (F.massWeight_integral_Iic eta (SchedulePressure.endpoint_pos F.data).le).2]
+      exact massMoment_endpoint F.data.core F.amp eta)]
 
-theorem angular_integral_zero (F : Profile) (eta : ℝ) :
+theorem angular_integral_zero (F : Profile) eta :
     (∫ X in Ioi 0, F.H (X, eta) * F.U (X, eta)) = 0 := by
-  rw [← Real.range_exp, ← image_univ,
+  rw [← range_exp, ← image_univ,
     integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ
-      (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) Real.exp_injective.injOn]
+      (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) exp_injective.injOn]
   simp_rw [F.angular_comp_exp]
-  rw [setIntegral_univ, F.angularWeight_integral_zero]
+  rw [setIntegral_univ, (fun (F : Profile) eta ↦ show (∫ y, F.angularWeight eta y) = 0 by
+      rw [← (show (∫ y in Iic F.data.core.endpoint, F.angularWeight eta y) = ∫ y, F.angularWeight eta y by
+          apply setIntegral_eq_integral_of_forall_compl_eq_zero
+          intro y hy
+          simp [angularWeight, F.logU_after eta (le_of_lt (not_le.1 hy))]), (F.angularWeight_integral_Iic eta (SchedulePressure.endpoint_pos F.data).le).2]
+      exact angularMoment_endpoint F.data.core F.amp eta)]
 
-theorem M_at_exp (F : Profile) (eta : ℝ) {y : ℝ} (hy : 0 ≤ y) :
-    F.M eta (Real.exp y) = massMoment F.data.core F.amp eta y := by
-  rw [M, ← ReleaseMoments.image_exp_Iic,
+theorem M_at_exp (F : Profile) eta {y} (hy : 0 ≤ y) :
+    F.M eta (exp y) = massMoment F.data.core F.amp eta y := by
+  rw [M, ← image_exp_Iic,
     integral_image_eq_integral_abs_deriv_smul measurableSet_Iic
-      (fun t _ => (Real.hasDerivAt_exp t).hasDerivWithinAt) Real.exp_injective.injOn]
+      (fun t _ => (Real.hasDerivAt_exp t).hasDerivWithinAt) exp_injective.injOn]
   simp_rw [F.mass_comp_exp]
   exact (F.massWeight_integral_Iic eta hy).2
 
-theorem J_at_exp (F : Profile) (eta : ℝ) {y : ℝ} (hy : 0 ≤ y) :
-    F.J eta (Real.exp y) = angularMoment F.data.core F.amp eta y := by
-  rw [J, ← ReleaseMoments.image_exp_Iic,
+theorem J_at_exp (F : Profile) eta {y} (hy : 0 ≤ y) :
+    F.J eta (exp y) = angularMoment F.data.core F.amp eta y := by
+  rw [J, ← image_exp_Iic,
     integral_image_eq_integral_abs_deriv_smul measurableSet_Iic
-      (fun t _ => (Real.hasDerivAt_exp t).hasDerivWithinAt) Real.exp_injective.injOn]
+      (fun t _ => (Real.hasDerivAt_exp t).hasDerivWithinAt) exp_injective.injOn]
   simp_rw [F.angular_comp_exp]
   exact (F.angularWeight_integral_Iic eta hy).2
 
-theorem moments_after (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X)
-    (hfar : F.data.core.endpoint ≤ Real.log X) : F.M eta X = 0 ∧ F.J eta X = 0 := by
-  have hy : 0 ≤ Real.log X := (SchedulePressure.endpoint_pos F.data).le.trans hfar
-  have hM := F.M_at_exp eta hy
-  have hJ := F.J_at_exp eta hy
-  rw [Real.exp_log hX, massMoment_after_pulse F.data.core F.amp eta hfar] at hM
-  rw [Real.exp_log hX, angularMoment_after_pulse F.data.core F.amp eta hfar] at hJ
-  exact ⟨hM, hJ⟩
+theorem moments_after (F : Profile) eta {X} (hX : 0 < X)
+    (hfar : F.data.core.endpoint ≤ log X) : F.M eta X = 0 ∧ F.J eta X = 0 := by grind [exp_log hX, massMoment_after_pulse F.data.core F.amp eta hfar, angularMoment_after_pulse F.data.core F.amp eta hfar, SchedulePressure.endpoint_pos, F.M_at_exp, F.J_at_exp, exp_log, massMoment_after_pulse, angularMoment_after_pulse]
 
-theorem energyDensity_eq (F : Profile) (eta : ℝ) :
+theorem energyDensity_eq (F : Profile) eta :
     F.energyDensity eta = CorrectedPulseAmplitude.radialEnergyIntegrand F.data F.reset.coefficients F.amp eta 1 := by
   funext X
-  simp only [energyDensity, E, U, logE, logU, CorrectedPulseAmplitude.radialEnergyIntegrand, div_one]
+  simp [energyDensity, E, U, logE, logU, CorrectedPulseAmplitude.radialEnergyIntegrand, div_one]
 
-theorem energy_integrable (F : Profile) (eta : ℝ) : IntegrableOn (F.energyDensity eta) (Ioi 0) := by
-  rw [F.energyDensity_eq]
-  exact CorrectedPulseAmplitude.radialEnergy_integrable F.data F.reset.coefficients F.amp eta 1 (by norm_num)
+theorem energy_integrable (F : Profile) eta : IntegrableOn (F.energyDensity eta) (Ioi 0) := by simp [F.energyDensity_eq, CorrectedPulseAmplitude.radialEnergy_integrable]
 
-theorem totalS_eq (F : Profile) (eta : ℝ) :
+theorem totalS_eq (F : Profile) eta :
     F.totalS eta = CorrectedPulseAmplitude.totalEnergy F.data F.reset.coefficients (F.amp eta) eta := by
   unfold totalS
   rw [F.energyDensity_eq, CorrectedPulseAmplitude.radialEnergy_integral F.data F.reset.coefficients
     F.amp eta 1 (by norm_num), one_mul]
 
-theorem renormalized_integrable (F : Profile) (eta : ℝ) :
+theorem renormalized_integrable (F : Profile) eta :
     IntegrableOn (fun X => F.H (X, eta) - F.powerH X) (Ioi 0) :=
   ReleaseMoments.ResetWitness.renormalized_radial_integrable F.reset eta
 
-theorem renormalized_angular_moment (F : Profile) (eta : ℝ) :
+theorem renormalized_angular_moment (F : Profile) eta :
     (∫ X in Ioi 0, F.H (X, eta) - F.powerH X) = 0 :=
   ReleaseMoments.ResetWitness.renormalized_angular_moment F.reset eta
 
-theorem angular_history_eventual (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X)
-    (hfar : tailEnd F.data ≤ Real.log X) :
+theorem angular_history_eventual (F : Profile) eta {X} (hX : 0 < X)
+    (hfar : tailEnd F.data ≤ log X) :
     (∫ u in Ioc 0 X, F.H (u, eta)) = X * F.H (X, eta) / (1 - F.data.h) :=
   ReleaseMoments.ResetWitness.radial_history_eventual F.reset eta hX hfar
 
-theorem Pi_tendsto_axis (F : Profile) (eta : ℝ) :
+theorem Pi_tendsto_axis (F : Profile) eta :
     Tendsto (fun X => F.Pi (X, eta)) (𝓝[>] (0 : ℝ)) (𝓝 (F.axisDatum eta)) := by
-  have hp : Tendsto (fun X : ℝ => X ^ (1 / 5 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) := by
-    have h : ContinuousAt (fun X : ℝ => X ^ (1 / 5 : ℝ)) 0 :=
-      (Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 1 / 5)).continuousAt
-    simpa only [Real.zero_rpow (by norm_num : (1 / 5 : ℝ) ≠ 0)] using
-      h.continuousWithinAt.tendsto (s := Ioi (0 : ℝ))
-  have he : (fun X => F.Pi (X, eta)) =ᶠ[𝓝[>] (0 : ℝ)]
-      (fun X => F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * X ^ (1 / 5 : ℝ)) := by
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))] with X hX hX'
-    exact F.Pi_ideal eta hX hX'.le
-  have ht : Tendsto
-      (fun X => F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * X ^ (1 / 5 : ℝ))
-      (𝓝[>] (0 : ℝ)) (𝓝 (F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * 0)) :=
-    tendsto_const_nhds.add (hp.const_mul ((5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2))
-  simpa only [mul_zero, add_zero] using ht.congr' he.symm
+  simpa [mul_zero, add_zero] using (tendsto_const_nhds.add ((show Tendsto (fun X => X ^ (1 / 5 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) by
+      simpa [zero_rpow (by norm_num : (1 / 5 : ℝ) ≠ 0)] using
+        ((continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 1 / 5)).continuousAt : ContinuousAt (fun X : ℝ => X ^ (1 / 5 : ℝ)) 0).continuousWithinAt.tendsto (s := Ioi (0 : ℝ))).const_mul ((5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2)) : Tendsto
+      (F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * · ^ (1 / 5 : ℝ))
+      (𝓝[>] (0 : ℝ)) (𝓝 (F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * 0))).congr' (show (fun X => F.Pi (X, eta)) =ᶠ[𝓝[>] (0 : ℝ)]
+      (F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * · ^ (1 / 5 : ℝ)) by
+      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))] with X hX hX'
+      exact F.Pi_ideal eta hX hX'.le).symm
 
 end Profile
-
-theorem image_exp_Ioi (y : ℝ) : Real.exp '' Ioi y = Ioi (Real.exp y) := by
-  ext X
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact Real.exp_lt_exp.mpr ht
-  · intro hX
-    have hp : 0 < X := (Real.exp_pos y).trans hX
-    refine ⟨Real.log X, ?_, Real.exp_log hp⟩
-    exact Real.exp_lt_exp.mp (by rw [Real.exp_log hp]; exact hX)
 
 namespace Profile
 open scoped ContDiff Topology
 
 def canonicalKernel (F : Profile) (eta X : ℝ) : ℝ := F.E (X, eta) ^ 2 / X
 
-theorem canonicalKernel_comp_exp (F : Profile) (eta y : ℝ) :
-    |Real.exp y| • F.canonicalKernel eta (Real.exp y) = F.pressureWeight eta y := by
-  simp only [abs_of_pos (Real.exp_pos y), smul_eq_mul, canonicalKernel, E, Real.log_exp, pressureWeight]
+theorem canonicalKernel_comp_exp (F : Profile) eta y :
+    |exp y| • F.canonicalKernel eta (exp y) = F.pressureWeight eta y := by
+  simp [abs_of_pos (exp_pos y), smul_eq_mul, canonicalKernel, E, log_exp, pressureWeight]
   field_simp
 
-theorem canonicalKernel_integrable (F : Profile) (eta : ℝ) :
+theorem canonicalKernel_integrable (F : Profile) eta :
     IntegrableOn (F.canonicalKernel eta) (Ioi 0) := by
-  rw [← Real.range_exp, ← image_univ]
+  rw [← range_exp, ← image_univ]
   apply (integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ
-    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) Real.exp_injective.injOn _).mpr
+    (fun y _ => (Real.hasDerivAt_exp y).hasDerivWithinAt) exp_injective.injOn _).2
   simp_rw [F.canonicalKernel_comp_exp]
   exact (F.pressureWeight_integrable eta).integrableOn
 
-theorem Pi_canonical (F : Profile) (eta : ℝ) {X : ℝ} (hX : 0 < X) :
+theorem Pi_canonical (F : Profile) eta {X} (hX : 0 < X) :
     F.Pi (X, eta) = -(1 / 2 : ℝ) * ∫ u in Ioi X, F.E (u, eta) ^ 2 / u := by
   have h := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
-    (fun y (_ : y ∈ Ioi (Real.log X)) => (Real.hasDerivAt_exp y).hasDerivWithinAt)
-    Real.exp_injective.injOn (F.canonicalKernel eta)
-  rw [image_exp_Ioi, Real.exp_log hX] at h
+    (fun y (_ : y ∈ Ioi (log X)) => (Real.hasDerivAt_exp y).hasDerivWithinAt)
+    exp_injective.injOn (F.canonicalKernel eta)
+  rw [image_exp_Ioi, exp_log hX] at h
   simp_rw [F.canonicalKernel_comp_exp] at h
-  change -(1 / 2 : ℝ) * (∫ y in Ioi (Real.log X), F.pressureWeight eta y) = _
+  change -(1 / 2 : ℝ) * (∫ y in Ioi (log X), F.pressureWeight eta y) = _
   rw [← h]
   rfl
 
-theorem tailEnd_after_endpoint (F : Profile) : F.data.core.endpoint ≤ tailEnd F.data := by
-  have hf := flattenEnd_gt_core F.data
-  have hr := releaseStart_gt_flattenEnd F.data
-  have ht := tailStart_gt_release F.data
-  dsimp only [tailEnd]
-  linarith
+theorem tailEnd_after_endpoint (F : Profile) : F.data.core.endpoint ≤ tailEnd F.data := by grind [tailEnd, flattenEnd_gt_core, releaseStart_gt_flattenEnd, tailStart_gt_release]
 
 end Profile
 
@@ -587,31 +532,31 @@ structure Specification (F : Profile) (C : ℝ) : Prop where
   momentum_smooth : ContDiffOn ℝ ∞ F.H domain
   pressure_smooth : ContDiffOn ℝ ∞ F.Pi domain
   angular_positive : ∀ p ∈ domain, 0 < F.E p
-  amplitude_bounds : ∀ eta : ℝ, eta ^ 2 ≤ 1 →
+  amplitude_bounds : ∀ eta, eta ^ 2 ≤ 1 →
     9 / 10 < F.amp eta ∧ F.amp eta < 6 / 5 ∧
-      |deriv F.amp eta| ≤ C * F.data.core.lam * (1 + Real.log (1 / F.data.core.lam))
-  mass_integrable : ∀ eta : ℝ, IntegrableOn (fun X => F.U (X, eta)) (Ioi 0)
-  angular_integrable : ∀ eta : ℝ, IntegrableOn (fun X => F.H (X, eta) * F.U (X, eta)) (Ioi 0)
-  mass_total_zero : ∀ eta : ℝ, (∫ X in Ioi 0, F.U (X, eta)) = 0
-  angular_total_zero : ∀ eta : ℝ, (∫ X in Ioi 0, F.H (X, eta) * F.U (X, eta)) = 0
-  after_pulse : ∀ eta X : ℝ, 0 < X → F.data.core.endpoint ≤ Real.log X →
+      |deriv F.amp eta| ≤ C * F.data.core.lam * (1 + log (1 / F.data.core.lam))
+  mass_integrable : ∀ eta, IntegrableOn (fun X => F.U (X, eta)) (Ioi 0)
+  angular_integrable : ∀ eta, IntegrableOn (fun X => F.H (X, eta) * F.U (X, eta)) (Ioi 0)
+  mass_total_zero : ∀ eta, (∫ X in Ioi 0, F.U (X, eta)) = 0
+  angular_total_zero : ∀ eta, (∫ X in Ioi 0, F.H (X, eta) * F.U (X, eta)) = 0
+  after_pulse : ∀ eta X, 0 < X → F.data.core.endpoint ≤ log X →
     F.U (X, eta) = 0 ∧ F.M eta X = 0 ∧ F.J eta X = 0
-  energy_integrable : ∀ eta : ℝ, IntegrableOn (F.energyDensity eta) (Ioi 0)
-  energy_zero : ∀ eta : ℝ, eta ^ 2 ≤ 1 → F.totalS eta = 0
-  renormalized_integrable : ∀ eta : ℝ, IntegrableOn (fun X => F.H (X, eta) - F.powerH X) (Ioi 0)
-  renormalized_zero : ∀ eta : ℝ, (∫ X in Ioi 0, F.H (X, eta) - F.powerH X) = 0
-  eventual_power : ∀ eta X : ℝ, 0 < X → tailEnd F.data ≤ Real.log X →
+  energy_integrable : ∀ eta, IntegrableOn (F.energyDensity eta) (Ioi 0)
+  energy_zero : ∀ eta, eta ^ 2 ≤ 1 → F.totalS eta = 0
+  renormalized_integrable : ∀ eta, IntegrableOn (fun X => F.H (X, eta) - F.powerH X) (Ioi 0)
+  renormalized_zero : ∀ eta, (∫ X in Ioi 0, F.H (X, eta) - F.powerH X) = 0
+  eventual_power : ∀ eta X, 0 < X → tailEnd F.data ≤ log X →
     F.U (X, eta) = 0 ∧ F.E (X, eta) = F.powerE X ∧
       (∫ u in Ioc 0 X, F.H (u, eta)) = X * F.H (X, eta) / (1 - F.data.h)
-  ideal_prefix : ∀ eta X : ℝ, 0 < X → X ≤ 1 →
+  ideal_prefix : ∀ eta X, 0 < X → X ≤ 1 →
     F.E (X, eta) = F.data.core.P * shape eta * X ^ (1 / 10 : ℝ) ∧
     F.U (X, eta) = 4 * eta ∧
     F.Pi (X, eta) = F.axisDatum eta + (5 / 2) * F.data.core.P ^ 2 * shape eta ^ 2 * X ^ (1 / 5 : ℝ)
-  pressure_integrable : ∀ eta : ℝ, IntegrableOn (F.canonicalKernel eta) (Ioi 0)
-  pressure_canonical : ∀ eta X : ℝ, 0 < X →
+  pressure_integrable : ∀ eta, IntegrableOn (F.canonicalKernel eta) (Ioi 0)
+  pressure_canonical : ∀ eta X, 0 < X →
     F.Pi (X, eta) = -(1 / 2 : ℝ) * ∫ u in Ioi X, F.E (u, eta) ^ 2 / u
   same_axis_datum : F.axisDatum = SchedulePressure.axisPressure F.data
-  axis_limit : ∀ eta : ℝ, Tendsto (fun X => F.Pi (X, eta)) (𝓝[>] (0 : ℝ)) (𝓝 (F.axisDatum eta))
+  axis_limit : ∀ eta, Tendsto (fun X => F.Pi (X, eta)) (𝓝[>] (0 : ℝ)) (𝓝 (F.axisDatum eta))
   analytic_axis_datum : AnalyticOnNhd ℂ (SchedulePressure.complexAxisPressure F.data) PressureDatum.strip ∧
     ∀ eta : ℝ, SchedulePressure.complexAxisPressure F.data (eta : ℂ) = (F.axisDatum eta : ℂ)
 

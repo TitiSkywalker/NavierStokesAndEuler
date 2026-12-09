@@ -43,46 +43,37 @@ def correction : E →L[ℝ] S :=
 def stationaryPart : E →L[ℝ] E :=
   ContinuousLinearMap.id ℝ E - S.subtypeL.comp (correction S A c hc hA)
 
-theorem stationaryPart_eq (x : E) :
+theorem stationaryPart_eq x :
     stationaryPart S A c hc hA x = x - (correction S A c hc hA x : E) := rfl
 
-theorem correction_equation (x : E) (v : S) :
-    ⟪A (correction S A c hc hA x : E), (v : E)⟫_ℝ = ⟪A x, (v : E)⟫_ℝ := by
-  rw [← projectedOperator_inner S A]
-  change ⟪projectedOperator S A
-    (projectedInverse S A c hc hA (S.orthogonalProjectionOnto (A x))), v⟫_ℝ = _
-  rw [projectedOperator_inverse_apply]
-  exact S.inner_orthogonalProjectionOnto_eq_of_mem_right v (A x)
-
 /-- The constructed extension satisfies all zero-trace stationary equations. -/
-theorem stationaryPart_orthogonal (x : E) (v : S) :
+theorem stationaryPart_orthogonal x (v : S) :
     ⟪A (stationaryPart S A c hc hA x), (v : E)⟫_ℝ = 0 := by
-  rw [stationaryPart_eq, map_sub, inner_sub_left, correction_equation, sub_self]
+  rw [stationaryPart_eq, map_sub, inner_sub_left, (fun x (v : S) ↦ show ⟪A (correction S A c hc hA x : E), (v : E)⟫_ℝ = ⟪A x, (v : E)⟫_ℝ by
+      rw [← projectedOperator_inner S A]
+      change ⟪projectedOperator S A
+        (projectedInverse S A c hc hA (S.orthogonalProjectionOnto (A x))), v⟫_ℝ = _
+      rw [projectedOperator_inverse_apply]
+      exact S.inner_orthogonalProjectionOnto_eq_of_mem_right v (A x)), sub_self]
 
-theorem stationaryPart_sub_mem (x : E) : stationaryPart S A c hc hA x - x ∈ S := by
-  rw [stationaryPart_eq]
-  have he : x - (correction S A c hc hA x : E) - x =
-      -(correction S A c hc hA x : E) := by abel
-  rw [he]
-  exact S.neg_mem (correction S A c hc hA x).property
+theorem stationaryPart_sub_mem x : stationaryPart S A c hc hA x - x ∈ S := by simp [stationaryPart_eq, S.neg_mem]
 
 /-- Energy splits orthogonally along the stationary extension and zero-trace variations. -/
-theorem energy_split (hAs : A.IsSymmetric) (x : E) (v : S) :
+theorem energy_split (hAs : A.IsSymmetric) x (v : S) :
     ⟪A (stationaryPart S A c hc hA x + (v : E)),
       stationaryPart S A c hc hA x + (v : E)⟫_ℝ =
         ⟪A (stationaryPart S A c hc hA x), stationaryPart S A c hc hA x⟫_ℝ +
           ⟪A (v : E), (v : E)⟫_ℝ := by
   have hz := stationaryPart_orthogonal S A c hc hA x v
-  have hz' : ⟪A (v : E), stationaryPart S A c hc hA x⟫_ℝ = 0 := by
-    have hs := hAs (v : E) (stationaryPart S A c hc hA x)
-    change ⟪A (v : E), stationaryPart S A c hc hA x⟫_ℝ =
-      ⟪(v : E), A (stationaryPart S A c hc hA x)⟫_ℝ at hs
-    rw [hs, real_inner_comm]
-    exact hz
-  simp only [map_add, inner_add_left, inner_add_right, hz, hz', add_zero, zero_add]
+  simp [map_add, inner_add_left, inner_add_right, hz, (show ⟪A (v : E), stationaryPart S A c hc hA x⟫_ℝ = 0 by
+      have hs := hAs (v : E) (stationaryPart S A c hc hA x)
+      change ⟪A (v : E), stationaryPart S A c hc hA x⟫_ℝ =
+        ⟪(v : E), A (stationaryPart S A c hc hA x)⟫_ℝ at hs
+      rw [hs, real_inner_comm]
+      exact hz), add_zero, zero_add]
 
 /-- The solved extension minimizes the actual quadratic form in its trace class. -/
-theorem stationaryPart_minimizes (hAs : A.IsSymmetric) (x : E) :
+theorem stationaryPart_minimizes (hAs : A.IsSymmetric) x :
     ⟪A (stationaryPart S A c hc hA x), stationaryPart S A c hc hA x⟫_ℝ ≤
       ⟪A x, x⟫_ℝ := by
   have he := energy_split S A c hc hA hAs x (correction S A c hc hA x)
@@ -103,20 +94,17 @@ def endpointOperator (L : U →L[ℝ] E) : U →L[ℝ] U :=
   (endpointExtension S A c hc hA L).adjoint.comp
     (A.comp (endpointExtension S A c hc hA L))
 
-theorem endpointOperator_inner (L : U →L[ℝ] E) (x y : U) :
+theorem endpointOperator_inner L (x y : U) :
     ⟪endpointOperator S A c hc hA L x, y⟫_ℝ =
-      ⟪A (endpointExtension S A c hc hA L x), endpointExtension S A c hc hA L y⟫_ℝ := by
-  simp only [endpointOperator, comp_apply, adjoint_inner_left]
+      ⟪A (endpointExtension S A c hc hA L x), endpointExtension S A c hc hA L y⟫_ℝ := by simp [endpointOperator, comp_apply, adjoint_inner_left]
 
 /-- Positivity is inherited from the actual displacement form. -/
 theorem endpointOperator_positive (hAs : A.IsSymmetric) (L : U →L[ℝ] E) :
-    (endpointOperator S A c hc hA L).IsPositive := by
-  have hp : A.IsPositive := (ContinuousLinearMap.isPositive_iff A).2
-    ⟨hAs, fun x => (mul_nonneg hc.le (sq_nonneg ‖x‖)).trans (hA x)⟩
-  exact hp.adjoint_conj (endpointExtension S A c hc hA L)
+    (endpointOperator S A c hc hA L).IsPositive := ((ContinuousLinearMap.isPositive_iff A).2
+      ⟨hAs, fun x => (mul_nonneg hc.le (sq_nonneg ‖x‖)).trans (hA x)⟩ : A.IsPositive).adjoint_conj (endpointExtension S A c hc hA L)
 
 /-- Any explicit admissible trial controls the endpoint quadratic form. -/
-theorem endpointOperator_trial_bound (hAs : A.IsSymmetric) (L : U →L[ℝ] E) (x : U) :
+theorem endpointOperator_trial_bound (hAs : A.IsSymmetric) L (x : U) :
     ⟪endpointOperator S A c hc hA L x, x⟫_ℝ ≤ ⟪A (L x), L x⟫_ℝ := by
   rw [endpointOperator_inner]
   exact stationaryPart_minimizes S A c hc hA hAs (L x)
@@ -124,22 +112,16 @@ theorem endpointOperator_trial_bound (hAs : A.IsSymmetric) (L : U →L[ℝ] E) (
 omit [CompleteSpace E] in
 /-- A nonnegative quadratic-form bound gives the same operator-norm bound. -/
 theorem positive_norm_le_of_quadratic (B : E →L[ℝ] E) (hB : B.IsPositive)
-    (C : ℝ) (hC : 0 ≤ C) (hb : ∀ x, ⟪B x, x⟫_ℝ ≤ C * ‖x‖ ^ 2) : ‖B‖ ≤ C := by
-  apply ContinuousLinearMap.opNorm_le_of_re_inner_le hC
+    C (hC : 0 ≤ C) (hb : ∀ x, ⟪B x, x⟫_ℝ ≤ C * ‖x‖ ^ 2) : ‖B‖ ≤ C := by
+  apply opNorm_le_of_re_inner_le hC
   intro x y hx hy
-  have hx' : ⟪B x, x⟫_ℝ ≤ C := by simpa only [hx, one_pow, mul_one] using hb x
-  have hy' : ⟪B y, y⟫_ℝ ≤ C := by simpa only [hy, one_pow, mul_one] using hb y
-  have hcross := EulerDNSelection.positive_cross_sq_le B hB x y
-  have hprod := mul_le_mul hx' hy' (hB.inner_nonneg_left y) hC
-  have hs : |⟪B x, y⟫_ℝ| ^ 2 ≤ C ^ 2 := by
-    rw [sq_abs]
-    linarith only [hcross, hprod]
-  have habs := (sq_le_sq₀ (abs_nonneg _) hC).1 hs
-  exact (le_abs_self _).trans habs
+  exact (le_abs_self _).trans ((sq_le_sq₀ (abs_nonneg _) hC).1 (show |⟪B x, y⟫_ℝ| ^ 2 ≤ C ^ 2 by
+      rw [sq_abs]
+      linarith only [(EulerDNSelection.positive_cross_sq_le B hB x y), (mul_le_mul (show ⟪B x, x⟫_ℝ ≤ C by simpa [hx, one_pow, mul_one] using hb x) (show ⟪B y, y⟫_ℝ ≤ C by simpa [hy, one_pow, mul_one] using hb y) (hB.inner_nonneg_left y) hC)]))
 
 /-- The endpoint norm is controlled by the energy of the trial, without an inverse norm loss. -/
 theorem endpointOperator_norm_le (hAs : A.IsSymmetric) (L : U →L[ℝ] E)
-    (C : ℝ) (hC : 0 ≤ C) (hL : ∀ x, ⟪A (L x), L x⟫_ℝ ≤ C * ‖x‖ ^ 2) :
+    C (hC : 0 ≤ C) (hL : ∀ x, ⟪A (L x), L x⟫_ℝ ≤ C * ‖x‖ ^ 2) :
     ‖endpointOperator S A c hc hA L‖ ≤ C := by
   apply positive_norm_le_of_quadratic _ (endpointOperator_positive S A c hc hA hAs L) C hC
   intro x

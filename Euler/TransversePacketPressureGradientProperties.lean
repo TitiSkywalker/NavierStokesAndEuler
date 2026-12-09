@@ -32,7 +32,7 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} {raw : VectorField} (G : Forcing P D raw) (I : InitialData P D)
 
-theorem scalarGradient_zero_outside (t : ℝ) (x : Space) (hx : x ∉ D.support) (θ : ℝ) :
+theorem scalarGradient_zero_outside t x (hx : x ∉ D.support) θ :
     pressureGradient (G.scalar I) (t,(x,θ)) = 0 :=
   pressureGradient_zero_outside (G.scalar I) t D.support D.support_compact.isClosed
     (G.scalar_zero_outside I t) x hx θ
@@ -43,7 +43,7 @@ theorem scalarGradient_odd
     (hM : ∀ t x, D.M.field t (-x) = D.M.field t x)
     (hraw : ∀ (t : Icc (0 : ℝ) D.T) x θ, raw (t,(-x,-θ)) = -raw (t,(x,θ)))
     (hinit : reflection P (I.value : CylinderL2 P U) = -(I.value : CylinderL2 P U))
-    (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+    (t : Icc (0 : ℝ) D.T) x θ :
     pressureGradient (G.scalar I) (t,(-x,-θ)) = -pressureGradient (G.scalar I) (t,(x,θ)) :=
   pressureGradient_odd (G.scalar I) t (G.scalar_spatial_smooth I t)
     (G.scalar_even I hSym hF hM hraw hinit t) x θ

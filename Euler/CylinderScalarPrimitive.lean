@@ -48,20 +48,14 @@ theorem scalarEmbed_norm : ‖scalarEmbed‖ = 1 := by
 theorem scalarProject_norm : ‖scalarProject‖ = 1 := by
   rw [scalarProject,innerSL_apply_norm,unitVector_norm]
 
-@[simp] theorem project_embed (r : ℝ) : scalarProject (scalarEmbed r) = r := by
+@[simp] theorem project_embed r : scalarProject (scalarEmbed r) = r := by
   change ⟪unitVector,r • unitVector⟫_ℝ = r
   rw [inner_smul_right,real_inner_self_eq_norm_sq,unitVector_norm,one_pow,mul_one]
 
 variable (period : ℝ) [Fact (0 < period)]
 
-def embed : CylinderL2 period ℝ →L[ℝ] LiftL2 period := EulerCylinderConstantMap.map period scalarEmbed
-def project : LiftL2 period →L[ℝ] CylinderL2 period ℝ := EulerCylinderConstantMap.map period scalarProject
-
-theorem embed_norm : ‖embed period‖ ≤ 1 :=
-  (map_norm period scalarEmbed).trans_eq scalarEmbed_norm
-
-theorem project_norm : ‖project period‖ ≤ 1 :=
-  (map_norm period scalarProject).trans_eq scalarProject_norm
+def embed : CylinderL2 period ℝ →L[ℝ] LiftL2 period := map period scalarEmbed
+def project : LiftL2 period →L[ℝ] CylinderL2 period ℝ := map period scalarProject
 
 def primitive : CylinderL2 period ℝ →L[ℝ] CylinderL2 period ℝ :=
   (project period).comp ((EulerCylinderAnglePrimitive.primitive period).comp (embed period))
@@ -71,27 +65,29 @@ theorem primitive_norm : ‖primitive period‖ ≤ period := by
   apply opNorm_le_bound _ hP.le
   intro u
   change ‖project period (EulerCylinderAnglePrimitive.primitive period (embed period u))‖ ≤ period*‖u‖
+  have embed_norm : ‖embed period‖ ≤ 1 := (map_norm period scalarEmbed).trans_eq scalarEmbed_norm
+  have project_norm : ‖project period‖ ≤ 1 := (map_norm period scalarProject).trans_eq scalarProject_norm
   calc
     _ ≤ ‖EulerCylinderAnglePrimitive.primitive period (embed period u)‖ :=
       ((project period).le_opNorm _).trans (by
-        simpa only [one_mul] using mul_le_mul_of_nonneg_right (project_norm period) (norm_nonneg _))
+        simpa [one_mul] using mul_le_mul_of_nonneg_right (project_norm) (norm_nonneg _))
     _ ≤ period*‖embed period u‖ := ((EulerCylinderAnglePrimitive.primitive period).le_opNorm _).trans
       (mul_le_mul_of_nonneg_right (EulerCylinderAnglePrimitive.primitive_norm period) (norm_nonneg _))
     _ ≤ period*‖u‖ := mul_le_mul_of_nonneg_left (((embed period).le_opNorm u).trans (by
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right (embed_norm period) (norm_nonneg u))) hP.le
+      simpa [one_mul] using mul_le_mul_of_nonneg_right (embed_norm) (norm_nonneg u))) hP.le
 
 /-- All mixed translations commute with the actual scalar primitive. -/
-theorem primitive_translation (a : LiftTangent) (u : CylinderL2 period ℝ) :
+theorem primitive_translation a u :
     primitive period (translate period a u) = translate period a (primitive period u) := by
-  change EulerCylinderConstantMap.map period scalarProject
-      (EulerCylinderAnglePrimitive.primitive period (EulerCylinderConstantMap.map period scalarEmbed
+  change map period scalarProject
+      (EulerCylinderAnglePrimitive.primitive period (map period scalarEmbed
         (translate period a u))) = _
   rw [map_translation]
   have hv : EulerCylinderAnglePrimitive.primitive period
-      (translate period a (EulerCylinderConstantMap.map period scalarEmbed u)) =
-      translate period a (EulerCylinderAnglePrimitive.primitive period (EulerCylinderConstantMap.map period scalarEmbed u)) :=
+      (translate period a (map period scalarEmbed u)) =
+      translate period a (EulerCylinderAnglePrimitive.primitive period (map period scalarEmbed u)) :=
     EulerCylinderAnglePrimitive.primitive_translation period (coveringMap period a)
-      (EulerCylinderConstantMap.map period scalarEmbed u)
+      (map period scalarEmbed u)
   rw [hv,map_translation]
   rfl
 
@@ -116,34 +112,29 @@ theorem pathPrimitive_norm : ‖pathPrimitive (K := K) period‖ ≤ period := b
       (mul_le_mul_of_nonneg_left (u.norm_coe_le_norm t) hP.le))
 
 omit [CompactSpace K] in
-theorem pathPrimitive_translation (a : LiftTangent) (u : C(K,CylinderL2 period ℝ)) :
+theorem pathPrimitive_translation a (u : C(K,CylinderL2 period ℝ)) :
     pathPrimitive period (pathTranslate period a u) = pathTranslate period a (pathPrimitive period u) := by
   apply ContinuousMap.ext
   intro t
   exact primitive_translation period a (u t)
 
 theorem pathPrimitive_orbit_contDiff (u : C(K,CylinderL2 period ℝ))
-    (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a u)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a (pathPrimitive period u)) := by
-  have he : (fun a : LiftTangent => pathTranslate period a (pathPrimitive period u)) =
-      (fun a => pathPrimitive period (pathTranslate period a u)) :=
-    funext (fun a => (pathPrimitive_translation period a u).symm)
-  rw [he]
-  exact (pathPrimitive period).contDiff.comp hu
+    (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a u)) :
+    ContDiff ℝ ∞ (fun a => pathTranslate period a (pathPrimitive period u)) := by
+  rw [(funext (fun a => (pathPrimitive_translation period a u).symm) : (fun a => pathTranslate period a (pathPrimitive period u)) =
+      (fun a => pathPrimitive period (pathTranslate period a u)))]
+  apply (pathPrimitive period).contDiff.comp hu
 
-theorem pathPrimitive_block_le {ι : Type*} [Fintype ι] (directions : ι → LiftTangent) (q : ℕ)
-    (u : C(K,CylinderL2 period ℝ)) (hu : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate period a u))
-    (n : ℕ) (a : LiftTangent) :
-    block directions q (fun b : LiftTangent => pathTranslate period b (pathPrimitive period u)) n a ≤
-      period*block directions q (fun b : LiftTangent => pathTranslate period b u) n a := by
-  have he : (fun b : LiftTangent => pathTranslate period b (pathPrimitive period u)) =
-      (fun b => pathPrimitive period (pathTranslate period b u)) :=
-    funext (fun b => (pathPrimitive_translation period b u).symm)
-  rw [he]
+theorem pathPrimitive_block_le {ι} [Fintype ι] (directions : ι → LiftTangent) q
+    (u : C(K,CylinderL2 period ℝ)) (hu : ContDiff ℝ ∞ (fun a => pathTranslate period a u))
+    n a :
+    block directions q (fun b => pathTranslate period b (pathPrimitive period u)) n a ≤
+      period*block directions q (fun b => pathTranslate period b u) n a := by
+  simp only [(funext (fun b => (pathPrimitive_translation period b u).symm) : (fun b => pathTranslate period b (pathPrimitive period u)) = (fun b => pathPrimitive period (pathTranslate period b u)))]
   exact (block_comp_clm_le (P := LiftTangent) (E := C(K,CylinderL2 period ℝ))
     (F := C(K,CylinderL2 period ℝ)) directions q (pathPrimitive (K := K) period)
-    (fun b : LiftTangent => pathTranslate period b u) hu n a).trans
+    (fun b => pathTranslate period b u) hu n a).trans
     (mul_le_mul_of_nonneg_right (pathPrimitive_norm (K := K) period)
-      (block_nonneg directions q (fun b : LiftTangent => pathTranslate period b u) n a))
+      (block_nonneg directions q (fun b => pathTranslate period b u) n a))
 
 end EulerCylinderScalarPrimitive

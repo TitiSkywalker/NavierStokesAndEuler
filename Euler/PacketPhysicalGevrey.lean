@@ -69,23 +69,19 @@ theorem graphReconstruction_gevrey (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space)
     ‖iteratedFDeriv ℝ n (graphReconstruction D P κ k e t) x‖ ≤
       (|κ| *3*C*A)*majorant (R+frequencyFactor k D.m₀*S) 0 n := by
   let Rg := R+frequencyFactor k D.m₀*S
-  have hRg : 0 ≤ Rg := add_nonneg hR (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS)
-  have hFR : ∀ n x, ‖iteratedFDeriv ℝ n (D.F.field t : Space → (Space →L[ℝ] Space)) x‖ ≤
-      C*majorant Rg 0 n := fun n x => (hF n t x).trans
-    (mul_le_mul_of_nonneg_left (majorant_radius_mono R Rg hR
-      (le_add_of_nonneg_right (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS)) 0 n) hC)
-  have heR : ∀ n x, ‖iteratedFDeriv ℝ n (physicalField P k D.m₀ (e t)) x‖ ≤
-      A*majorant Rg 0 n := fun n x =>
-    (physicalField_gevrey P k D.m₀ (e t) (he t) A S (fun n x => hb n t x) n x).trans
-      (mul_le_mul_of_nonneg_left (majorant_radius_mono (frequencyFactor k D.m₀*S) Rg
-        (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS) (le_add_of_nonneg_left hR) 0 n) hA)
-  have hprod := clm_apply_bound (D.F.field t) (physicalField P k D.m₀ (e t))
-    (D.F.smooth t) (physicalField_contDiff P k D.m₀ (e t) (he t)) Rg C A hRg hC hA 0 0 hFR heR n x
   change ‖iteratedFDeriv ℝ n (fun y => κ • (D.F.field t y (physicalField P k D.m₀ (e t) y))) x‖ ≤ _
   rw [iteratedFDeriv_const_smul_apply'
     (((D.F.smooth t).clm_apply (physicalField_contDiff P k D.m₀ (e t) (he t))).contDiffAt.of_le
       (by simp : (n : ℕ∞ω) ≤ ∞)),norm_smul,Real.norm_eq_abs]
-  exact (mul_le_mul_of_nonneg_left hprod (abs_nonneg κ)).trans_eq (by simp only [Nat.zero_add]; ring)
+  exact (mul_le_mul_of_nonneg_left (clm_apply_bound (D.F.field t) (physicalField P k D.m₀ (e t))
+      (D.F.smooth t) (physicalField_contDiff P k D.m₀ (e t) (he t)) Rg C A (add_nonneg hR (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS) : 0 ≤ Rg) hC hA 0 0 (fun n x => (hF n t x).trans
+          (mul_le_mul_of_nonneg_left (majorant_radius_mono R Rg hR
+            (le_add_of_nonneg_right (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS)) 0 n) hC) : ∀ n x, ‖iteratedFDeriv ℝ n (D.F.field t : Space → (Space →L[ℝ] Space)) x‖ ≤
+        C*majorant Rg 0 n) (fun n x =>
+          (physicalField_gevrey P k D.m₀ (e t) (he t) A S (fun n x => hb n t x) n x).trans
+            (mul_le_mul_of_nonneg_left (majorant_radius_mono (frequencyFactor k D.m₀*S) Rg
+              (mul_nonneg (frequencyFactor_nonneg k D.m₀) hS) (le_add_of_nonneg_left hR) 0 n) hA) : ∀ n x, ‖iteratedFDeriv ℝ n (physicalField P k D.m₀ (e t)) x‖ ≤
+        A*majorant Rg 0 n) n x) (abs_nonneg κ)).trans_eq (by simp only [Nat.zero_add]; ring)
 
 variable (X Y : Icc (0 : ℝ) D.T → Space → Space)
   (hX : ∀ t x, HasFDerivAt (X t) (D.F.field t x) x)

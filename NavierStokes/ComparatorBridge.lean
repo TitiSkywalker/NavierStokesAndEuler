@@ -34,6 +34,7 @@ public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Tactic.NormNum.Result
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+open EuclideanSpace
 
 @[expose] public section
 
@@ -61,34 +62,32 @@ def toComparator {V : Type*} (f : SpaceTime → V) : Space → ℝ → V :=
 def fromComparator {V : Type*} (f : Space → ℝ → V) : SpaceTime → V :=
   fun z => f z.2 z.1
 
-theorem divergence_eq (v : VelocityField) (t : ℝ) (x : Space) :
+theorem divergence_eq v t x :
     spatialDivergence v t x = Comparator.divergence (fun y => v (t, y)) x := by
-  rw [Comparator.divergence, LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin 3) ℝ)]
+  rw [Comparator.divergence, LinearMap.trace_eq_sum_inner _ (basisFun (Fin 3) ℝ)]
   simp [spatialDivergence, spatialDerivative, coordinateVector,
-    EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left]
+    basisFun_apply, inner_single_left]
 
-theorem gradient_eq (p : PressureField) (t : ℝ) (x : Space) :
+theorem gradient_eq p t x :
     pressureGradient p t x = gradient (fun y => p (t, y)) x := by
-  apply ext_inner_left_basis (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+  apply ext_inner_left_basis (basisFun (Fin 3) ℝ).toBasis
   intro i
-  simp [pressureGradient, coordinateVector, EuclideanSpace.basisFun_apply,
-    inner_gradient_right, EuclideanSpace.inner_single_left, Pi.single_apply]
+  simp [pressureGradient, coordinateVector, basisFun_apply,
+    inner_gradient_right, inner_single_left, Pi.single_apply]
 
-theorem laplacian_eq (v : VelocityField) (t : ℝ) (x : Space)
+theorem laplacian_eq v t x
     (hv : ContDiff ℝ 2 (fun y => v (t, y))) :
     spatialLaplacian v t x = Δ (fun y => v (t, y)) x := by
-  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis _ (EuclideanSpace.basisFun (Fin 3) ℝ)]
-  simp only [spatialLaplacian, spatialDerivative, EuclideanSpace.basisFun_apply,
+  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis _ (basisFun (Fin 3) ℝ)]
+  simp only [spatialLaplacian, spatialDerivative, basisFun_apply,
     coordinateVector]
   apply Finset.sum_congr rfl
   intro i _
   rw [iteratedFDeriv_two_apply]
-  have hd : DifferentiableAt ℝ (fderiv ℝ (fun y => v (t, y))) x :=
-    (hv.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num) x
-  rw [fderiv_clm_apply hd (differentiableAt_const _)]
+  rw [fderiv_clm_apply ((hv.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num) x : DifferentiableAt ℝ (fderiv ℝ (fun y => v (t, y))) x) (differentiableAt_const _)]
   simp
 
-theorem temporalDerivative_eq (v : VelocityField) {t : ℝ} (ht : 0 < t) (x : Space) :
+theorem temporalDerivative_eq v {t} (ht : 0 < t) x :
     temporalDerivative v t x = derivWithin (fun s => v (s, x)) (Ici 0) t := by
   rw [derivWithin_of_mem_nhds (Ici_mem_nhds ht)]
   rfl
@@ -97,30 +96,31 @@ theorem temporalDerivative_eq (v : VelocityField) {t : ℝ} (ht : 0 < t) (x : Sp
 def rescale {V : Type*} [SMul ℝ V] (a c : ℝ) (f : SpaceTime → V) : SpaceTime → V :=
   fun z => a • f (c * z.1, z.2)
 
-theorem fromComparator_smooth {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem fromComparator_smooth {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {f : Space → ℝ → V} (hf : ContDiffOn ℝ ∞ (↿f) (univ ×ˢ Ici 0)) :
-    ContDiffOn ℝ ∞ (fromComparator f) futureDomain := by
-  exact hf.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
+    ContDiffOn ℝ ∞ (fromComparator f) futureDomain := hf.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
     (fun z hz => ⟨mem_univ _, hz.1⟩)
 
-theorem toComparator_smooth {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem toComparator_smooth {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {f : SpaceTime → V} (hf : ContDiffOn ℝ ∞ f futureDomain) :
-    ContDiffOn ℝ ∞ (↿(toComparator f)) (univ ×ˢ Ici 0) := by
-  exact hf.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
+    ContDiffOn ℝ ∞ (↿(toComparator f)) (univ ×ˢ Ici 0) := hf.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
     (fun z hz => ⟨hz.2, mem_univ _⟩)
 
-theorem toComparator_jet_norm (f : VelocityField) (m : ℕ) (x : Space)
-    {t : ℝ} (ht : 0 ≤ t) :
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
+theorem toComparator_jet_norm (f : VelocityField) m x
+    {t} (ht : 0 ≤ t) :
     ‖iteratedFDerivWithin ℝ m (↿(toComparator f)) (univ ×ˢ Ici 0) (x, t)‖ =
       ‖iteratedFDerivWithin ℝ m f futureDomain (t, x)‖ := by
-  change ‖iteratedFDerivWithin ℝ m (fun z : Space × ℝ => f (z.2, z.1))
+  change ‖iteratedFDerivWithin ℝ m (fun z => f (z.2, z.1))
     (univ ×ˢ Ici 0) (x, t)‖ = _
   have hs : UniqueDiffOn ℝ futureDomain :=
     (uniqueDiffOn_Ici 0).prod uniqueDiffOn_univ
-  have he : (LinearIsometryEquiv.prodComm ℝ Space ℝ) ⁻¹' futureDomain = univ ×ˢ Ici 0 := by
-    ext z
-    simp [futureDomain, and_comm]
-  simpa [he, Function.comp_def, Prod.swap] using
+  simpa [(show (LinearIsometryEquiv.prodComm ℝ Space ℝ) ⁻¹' futureDomain = univ ×ˢ Ici 0 by
+      ext z
+      simp [futureDomain, and_comm]), comp_def, Prod.swap] using
     (LinearIsometryEquiv.prodComm ℝ Space ℝ).norm_iteratedFDerivWithin_comp_right f hs
       (x := (x, t)) ⟨ht, mem_univ _⟩ m
 
@@ -128,8 +128,8 @@ theorem toComparator_jet_norm (f : VelocityField) (m : ℕ) (x : Space)
 theorem forceConditionPeriodic_of_decay {f : VelocityField}
     (hf : ContDiffOn ℝ ∞ f futureDomain)
     (hp : UnitSpatialPeriodsOn (Ici 0) f)
-    (hd : ∀ m : ℕ, ∀ K : ℝ, 0 ≤ K → ∃ C : ℝ, 0 < C ∧
-      ∀ t : ℝ, 0 ≤ t → ∀ x : Space,
+    (hd : ∀ m, ∀ K : ℝ, 0 ≤ K → ∃ C, 0 < C ∧
+      ∀ t, 0 ≤ t → ∀ x,
         ‖iteratedFDerivWithin ℝ m f futureDomain (t, x)‖ ≤ C * (1 + t) ^ (-K)) :
     Comparator.ForceConditionPeriodic (toComparator f) := by
   refine ⟨⟨toComparator_smooth hf⟩, ?_, ?_⟩
@@ -152,40 +152,39 @@ theorem zero_initial_condition :
   · intro x i
     rfl
 
-theorem rescale_spatialDerivative (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space) :
+theorem rescale_spatialDerivative a c (v : VelocityField) t x :
     spatialDerivative (rescale a c v) t x = a • spatialDerivative v (c * t) x := congrFun (fderiv_const_smul_field (𝕜 := ℝ) a) x
 
-theorem rescale_divergence (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space) :
+theorem rescale_divergence a c (v : VelocityField) t x :
     spatialDivergence (rescale a c v) t x = a * spatialDivergence v (c * t) x := by
   simp [spatialDivergence, rescale_spatialDerivative, Finset.mul_sum]
 
-theorem rescale_advection (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space) :
+theorem rescale_advection a c (v : VelocityField) t x :
     advection (rescale a c v) t x = a ^ 2 • advection v (c * t) x := by
   simp [advection, rescale_spatialDerivative, rescale, smul_smul, pow_two]
 
-theorem rescale_gradient (a c : ℝ) (p : PressureField) (t : ℝ) (x : Space) :
+theorem rescale_gradient a c (p : PressureField) t x :
     pressureGradient (rescale a c p) t x = a • pressureGradient p (c * t) x := by
   unfold pressureGradient rescale
   simp only [← Pi.smul_def, fderiv_const_smul_field]
   simp [smul_smul, Finset.smul_sum]
 
-theorem rescale_laplacian (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space) :
+theorem rescale_laplacian a c (v : VelocityField) t x :
     spatialLaplacian (rescale a c v) t x = a • spatialLaplacian v (c * t) x := by
   simp only [spatialLaplacian, rescale_spatialDerivative, smul_apply]
   simp only [← Pi.smul_def, fderiv_const_smul_field]
   simp [Finset.smul_sum]
 
-theorem rescale_temporalDerivative (a c : ℝ) (v : VelocityField) (t : ℝ) (x : Space)
+theorem rescale_temporalDerivative a c (v : VelocityField) t x
     (hv : DifferentiableAt ℝ (fun s => v (s, x)) (c * t)) :
     temporalDerivative (rescale a c v) t x = (a * c) • temporalDerivative v (c * t) x := by
-  have hd := (hv.hasDerivAt.scomp t ((hasDerivAt_id t).const_mul c)).const_smul a
   change deriv (fun s => a • v (c * s, x)) t =
     (a * c) • deriv (fun s => v (s, x)) (c * t)
-  simpa only [Function.comp_def, Pi.smul_def, mul_one, smul_smul] using hd.deriv
+  simpa only [comp_def, Pi.smul_def, mul_one, smul_smul] using ((hv.hasDerivAt.scomp t ((hasDerivAt_id t).const_mul c)).const_smul a).deriv
 
-theorem smooth_space_slice {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem smooth_space_slice {V} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {v : SpaceTime → V} (hv : ContDiffOn ℝ ∞ v futureDomain)
-    {t : ℝ} (ht : 0 ≤ t) : ContDiff ℝ ∞ (fun x => v (t, x)) := by
+    {t} (ht : 0 ≤ t) : ContDiff ℝ ∞ (fun x => v (t, x)) := by
   rw [← contDiffOn_univ]
   exact hv.comp (contDiff_const.prodMk contDiff_id).contDiffOn
     (fun _ _ => ⟨ht, mem_univ _⟩)
@@ -196,20 +195,18 @@ structure GlobalSolutionOne (f : VelocityField) (v : VelocityField) (p : Pressur
   pressure_smooth : ContDiffOn ℝ ∞ p futureDomain
   velocity_periodic : UnitSpatialPeriodsOn (Ici 0) v
   pressure_periodic : UnitSpatialPeriodsOn (Ici 0) p
-  initial_velocity : ∀ x : Space, v (0, x) = 0
-  divergence_free : ∀ t : ℝ, 0 ≤ t → ∀ x : Space, spatialDivergence v t x = 0
-  navier_stokes : ∀ t : ℝ, 0 < t → ∀ x : Space, navierStokesResidual v p t x = f (t, x)
+  initial_velocity : ∀ x, v (0, x) = 0
+  divergence_free : ∀ t, 0 ≤ t → ∀ x, spatialDivergence v t x = 0
+  navier_stokes : ∀ t, 0 < t → ∀ x, navierStokesResidual v p t x = f (t, x)
 
-theorem comparator_equation {ν : ℝ} {u₀ : Space → Space} {f v : Space → ℝ → Space}
+theorem comparator_equation {ν} {u₀ : Space → Space} {f v : Space → ℝ → Space}
     {p : Space → ℝ → ℝ}
     (h : Comparator.NavierStokesExistenceAndSmoothnessPeriodic ν u₀ f v p)
-    {t : ℝ} (ht : 0 < t) (x : Space) :
+    {t} (ht : 0 < t) x :
     temporalDerivative (fromComparator v) t x + advection (fromComparator v) t x -
       ν • spatialLaplacian (fromComparator v) t x +
       pressureGradient (fromComparator p) t x = f x t := by
-  have hv := smooth_space_slice (fromComparator_smooth h.velocity_smooth) ht.le
-  rw [temporalDerivative_eq _ ht, laplacian_eq _ _ _ (hv.of_le (by
-    exact (ENat.natCast_lt_of_coe_top_le_withTop le_rfl 2).le)), gradient_eq]
+  rw [temporalDerivative_eq _ ht, laplacian_eq _ _ _ ((smooth_space_slice (fromComparator_smooth h.velocity_smooth) ht.le).of_le ((ENat.natCast_lt_of_coe_top_le_withTop le_rfl 2).le)), gradient_eq]
   change derivWithin (v x) (Ici 0) t + fderiv ℝ (v · t) x (v x t) -
     ν • Δ (v · t) x + gradient (p · t) x = f x t
   rw [h.navier_stokes x t ht.le]

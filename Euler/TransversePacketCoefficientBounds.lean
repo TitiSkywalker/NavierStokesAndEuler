@@ -53,7 +53,7 @@ local instance instNormedAddCommGroupContinuousMapElemRealIccOfNatTBoundedContin
 local instance instNormedSpaceRealContinuousMapElemIccOfNatTBoundedContinuousFunctionSpace_TransversePacketCoefficientBounds : NormedSpace ℝ C(Icc (0 : ℝ) D.T,Space →ᵇ Space) := inferInstance
 
 /-- All four coefficients used in C and C_t follow from the original F⁻¹ and M bounds. -/
-theorem corrector_coefficient_bounds (R C Ri : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C) (hRi : 0 ≤ Ri)
+theorem corrector_coefficient_bounds R C Ri (hR : 0 ≤ R) (hC : 0 ≤ C) (hRi : 0 ≤ Ri)
     (hInv : 2*gramCost D.normalLower C 1*(R+1) ≤ Ri)
     (hI : ∀ n t x, ‖iteratedFDeriv ℝ n (D.FInv.field t : Space → Space →L[ℝ] Space) x‖ ≤
       C*majorant R 0 n)
@@ -77,13 +77,8 @@ theorem corrector_coefficient_bounds (R C Ri : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C
   have hN : 0 ≤ 3*Ri*C := by positivity
   have hD : 0 ≤ 3*C^2 := by positivity
   have hDt : 0 ≤ 27*(3*Ri*C)^2*(3*C^2) := by positivity
-  have hCc : 0 ≤ Cc := by dsimp [Cc,correctorCoefficientAmplitude]; positivity
   have hC0 : C ≤ Cc := by dsimp [Cc,correctorCoefficientAmplitude]; linarith
-  have hC1 : 3*C^2 ≤ Cc := by dsimp [Cc,correctorCoefficientAmplitude]; linarith
-  have hCN : 3*Ri*C ≤ Cc := by dsimp [Cc,correctorCoefficientAmplitude]; linarith
-  have hCT : 27*(3*Ri*C)^2*(3*C^2) ≤ Cc := by
-    dsimp [Cc,correctorCoefficientAmplitude]
-    linarith
+  have hCT : 27*(3*Ri*C)^2*(3*C^2) ≤ Cc := by grind [correctorCoefficientAmplitude]
   have hIb (n : ℕ) (a : Space) :
       ‖iteratedFDeriv ℝ n (translateCoefficientPath D.FInv.field) a‖ ≤ C*majorant Rc 0 n :=
     (D.FInv.norm_iteratedFDeriv_translation_le n (C*majorant R 0 n)
@@ -94,38 +89,23 @@ theorem corrector_coefficient_bounds (R C Ri : ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C
     (D.M.norm_iteratedFDeriv_translation_le n (C*majorant R 0 n)
       (mul_nonneg hC (majorant_nonneg R hR 0 n)) (hM n) a).trans
         (mul_le_mul_of_nonneg_left (majorant_radius_mono R Rc hR hRR 0 n) hC)
-  have hnormal (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space) :
+  have hA (n : ℕ) (t : Icc (0 : ℝ) D.T) (x : Space) :
       ‖iteratedFDeriv ℝ n (D.normal.field t : Space → Space) x‖ ≤ C*majorant R 0 n :=
     normalCoefficient_derivative_bound D.m₀ D.FInv D.m₀_unit n (C*majorant R 0 n) (hI n) t x
-  have hNb (n : ℕ) (a : Space) :
-      ‖iteratedFDeriv ℝ n (translateCoefficientPath
-        (normalFunctional D.normal D.normalLower D.normalLower_pos D.normal_lower)) a‖ ≤
-          (3*Ri*C)*majorant Rc 0 n :=
-    (normalFunctional_translation_bound D.normal D.normalLower D.normalLower_pos D.normal_lower
-      R C Ri hR hC hInv hnormal n a).trans
-        (mul_le_mul_of_nonneg_left (majorant_radius_mono (4*Ri) Rc (by positivity) hIR 0 n) hN)
-  have hKb (n : ℕ) (a : Space) :
-      ‖iteratedFDeriv ℝ n (translateCoefficientPath D.potentialCoefficientPath) a‖ ≤
-        (3*Ri*C)*majorant Rc 0 n :=
-    (potentialCoefficient_translation_bound D.normal D.normalLower D.normalLower_pos D.normal_lower
-      R C Ri hR hC hInv hnormal n a).trans
-        (mul_le_mul_of_nonneg_left (majorant_radius_mono (4*Ri) Rc (by positivity) hIR 0 n) hN)
-  have hIt (n : ℕ) (a : Space) :
-      ‖iteratedFDeriv ℝ n (translateCoefficientPath D.inverseDerivative) a‖ ≤ (3*C^2)*majorant Rc 0 n := by
-    simpa only [pow_two, mul_assoc] using D.inverseDerivative_bound Rc C C hRc hC hC hIb hMb n a
-  have hmt (n : ℕ) (a : Space) :
-      ‖iteratedFDeriv ℝ n (translateCoefficientPath D.normalDerivative) a‖ ≤ (3*C^2)*majorant Rc 0 n := by
-    simpa only [pow_two, mul_assoc] using D.normalDerivative_bound Rc C C hRc hC hC hIb hMb n a
-  have hKt (n : ℕ) (a : Space) :
-      ‖iteratedFDeriv ℝ n (translateCoefficientPath D.potentialDerivative) a‖ ≤
-        (27*(3*Ri*C)^2*(3*C^2))*majorant Rc 0 n :=
-    potentialTimePath_bound D.normal D.normalDerivative D.normalLower D.normalLower_pos D.normal_lower
-      D.normalDerivative_orbit Rc (3*Ri*C) (3*C^2) hRc hN hD hNb hmt n a
-  refine ⟨hRc,hCc,fun n a => ?_⟩
+  refine ⟨hRc,(show 0 ≤ Cc by dsimp [Cc,correctorCoefficientAmplitude]; positivity),fun n a => ?_⟩
   have hmj := majorant_nonneg Rc hRc 0 n
   exact ⟨(hIb n a).trans (mul_le_mul_of_nonneg_right hC0 hmj),
-    (hIt n a).trans (mul_le_mul_of_nonneg_right hC1 hmj),
-    (hKb n a).trans (mul_le_mul_of_nonneg_right hCN hmj),
-    (hKt n a).trans (mul_le_mul_of_nonneg_right hCT hmj)⟩
+    ((fun n a ↦ show ‖iteratedFDeriv ℝ n (translateCoefficientPath D.inverseDerivative) a‖ ≤ (3*C^2)*majorant Rc 0 n by simpa [pow_two, mul_assoc] using D.inverseDerivative_bound Rc C C hRc hC hC hIb hMb n a) n a).trans (mul_le_mul_of_nonneg_right (by dsimp [Cc,correctorCoefficientAmplitude]; linarith : 3*C^2 ≤ Cc) hmj),
+    ((fun n a ↦ (((potentialCoefficient_translation_bound D.normal D.normalLower D.normalLower_pos D.normal_lower
+        R C Ri hR hC hInv hA n a).trans
+          (mul_le_mul_of_nonneg_left (majorant_radius_mono (4*Ri) Rc (by positivity) hIR 0 n) hN)) : ‖iteratedFDeriv ℝ n (translateCoefficientPath D.potentialCoefficientPath) a‖ ≤
+        (3*Ri*C)*majorant Rc 0 n)) n a).trans (mul_le_mul_of_nonneg_right (show 3*Ri*C ≤ Cc by dsimp [Cc,correctorCoefficientAmplitude]; linarith) hmj),
+    ((fun n a ↦ ((potentialTimePath_bound D.normal D.normalDerivative D.normalLower D.normalLower_pos D.normal_lower
+        D.normalDerivative_orbit Rc (3*Ri*C) (3*C^2) hRc hN hD (fun n a ↦ (((normalFunctional_translation_bound D.normal D.normalLower D.normalLower_pos D.normal_lower
+            R C Ri hR hC hInv hA n a).trans
+              (mul_le_mul_of_nonneg_left (majorant_radius_mono (4*Ri) Rc (by positivity) hIR 0 n) hN)) : ‖iteratedFDeriv ℝ n (translateCoefficientPath
+          (normalFunctional D.normal D.normalLower D.normalLower_pos D.normal_lower)) a‖ ≤
+            (3*Ri*C)*majorant Rc 0 n)) (fun n a ↦ show ‖iteratedFDeriv ℝ n (translateCoefficientPath D.normalDerivative) a‖ ≤ (3*C^2)*majorant Rc 0 n by simpa [pow_two, mul_assoc] using D.normalDerivative_bound Rc C C hRc hC hC hIb hMb n a) n a) : ‖iteratedFDeriv ℝ n (translateCoefficientPath D.potentialDerivative) a‖ ≤
+        (27*(3*Ri*C)^2*(3*C^2))*majorant Rc 0 n)) n a).trans (mul_le_mul_of_nonneg_right hCT hmj)⟩
 
 end EulerTransversePacketProvider.Data

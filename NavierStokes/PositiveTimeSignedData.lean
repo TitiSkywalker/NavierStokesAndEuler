@@ -25,6 +25,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import NavierStokes.ActualSignedPhysicalData
+open Real
 
 @[expose] public section
 
@@ -59,8 +60,8 @@ structure PrimitiveLocalization {h : ℝ}
     (f.primary L).target L.val.1 (nativeCylinder y) ≠ 0 →
     1 / 2 ≤ SimilarityCoordinates.coordinateQ (2 * h) y.2.1 ∧
       SimilarityCoordinates.coordinateQ (2 * h) y.2.1 ≤ 2 ∧
-      a ≤ y.1 / Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ∧
-      y.1 / Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ≤ b
+      a ≤ y.1 / sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ∧
+      y.1 / sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ≤ b
   domain : ∀ (L : NativeLabel f.active) (y : Native), y ∈ nativePast → 0 ≤ y.1 →
     (f.primary L).mask L.val.1 (nativeCylinder y) ≠ 0 →
     (f.primary L).target L.val.1 (nativeCylinder y) ≠ 0 → y ∈ s.domain
@@ -82,44 +83,42 @@ include hloc
 /-- Positive-time primitive localization supplies the actual Cartesian
 annulus and slow-coordinate bound. -/
 theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2)
-    (ha : 0 < a) (hb : 0 < b) (L : NativeLabel f.active) (x : LiftPoint)
+    (ha : 0 < a) (hb : 0 < b) L x
     (hx : 0 < x.1.1)
     (hm : (f.primary L).mask L.val.1 (cylinderZero x) ≠ 0)
     (hT : (f.primary L).target L.val.1 (cylinderZero x) ≠ 0) :
     PhysicalGraphBounds.liftXY x ∈ PhysicalGraphBounds.annulus (a / 4) (2 * b) ∧
       ‖PhysicalGraphBounds.liftZT x‖ ≤ 2 := by
   let y := PhysicalClassBounds.cylindricalMap x
-  have hy := hloc.normalized L y hx (Real.sqrt_nonneg _) hm hT
+  have hy := hloc.normalized L y hx (sqrt_nonneg _) hm hT
   have hq : 0 < SimilarityCoordinates.coordinateQ (2 * h) y.2.1 := by linarith [hy.1]
-  have hs := Real.sqrt_pos.mpr hq
-  have hslow := normalized_slow_norm hh0 hh1 hx hy.1 hy.2.1
-  have hlo : 1 / 2 ≤ Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) :=
-    (Real.le_sqrt (by norm_num) hq.le).mpr (by linarith [hy.1])
-  have hhi : Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ≤ 2 :=
-    (Real.sqrt_le_left (by norm_num)).mpr (by linarith [hy.2.1])
-  have hradlo := (le_div_iff₀ hs).mp hy.2.2.1
-  have hradhi := (div_le_iff₀ hs).mp hy.2.2.2
+  have hs := sqrt_pos.2 hq
+  have hB := normalized_slow_norm hh0 hh1 hx hy.1 hy.2.1
+  have hlo : 1 / 2 ≤ sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) :=
+    (le_sqrt (by norm_num) hq.le).2 (by linarith [hy.1])
+  have hhi : sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ≤ 2 :=
+    (sqrt_le_left (by norm_num)).2 (by linarith [hy.2.1])
+  have hC := (le_div_iff₀ hs).1 hy.2.2.1
+  have hA := (div_le_iff₀ hs).1 hy.2.2.2
   have hR : y.1 = PolarCharts.radius (PhysicalGraphBounds.liftXY x) := rfl
-  rw [hR] at hradlo hradhi
-  have hnorm : ‖PhysicalGraphBounds.liftXY x‖ ≤ 2 * b := by
-    exact (PolarCharts.norm_le_radius _).trans (hradhi.trans
-      (by simpa only [mul_comm] using mul_le_mul_of_nonneg_left hhi hb.le))
-  have hnormlo : a / 4 ≤ ‖PhysicalGraphBounds.liftXY x‖ := by
-    have hradius := PolarCharts.radius_le_two_norm (PhysicalGraphBounds.liftXY x)
-    have hmul := mul_le_mul_of_nonneg_left hlo ha.le
-    linarith
+  rw [hR] at hC hA
   constructor
-  · exact ⟨by simpa only [Metric.mem_closedBall, dist_zero_right] using hnorm, hnormlo⟩
+  · exact ⟨by simpa [Metric.mem_closedBall, dist_zero_right] using (show ‖PhysicalGraphBounds.liftXY x‖ ≤ 2 * b by
+      exact (PolarCharts.norm_le_radius _).trans (hA.trans
+        (by simpa [mul_comm] using mul_le_mul_of_nonneg_left hhi hb.le))), (show a / 4 ≤ ‖PhysicalGraphBounds.liftXY x‖ by
+      have hD := PolarCharts.radius_le_two_norm (PhysicalGraphBounds.liftXY x)
+      have hE := mul_le_mul_of_nonneg_left hlo ha.le
+      linarith)⟩
   · change max ‖x.1.2.2.2‖ ‖x.1.1‖ ≤ 2
-    change max ‖x.1.1‖ ‖x.1.2.2.2‖ ≤ 2 at hslow
-    simpa only [max_comm] using hslow
+    change max ‖x.1.1‖ ‖x.1.2.2.2‖ ≤ 2 at hB
+    simpa [max_comm] using hB
 
-theorem primitive_domain (L : NativeLabel f.active) (x : LiftPoint)
+theorem primitive_domain L x
     (hx : 0 < x.1.1)
     (hm : (f.primary L).mask L.val.1 (cylinderZero x) ≠ 0)
     (hT : (f.primary L).target L.val.1 (cylinderZero x) ≠ 0) :
     PhysicalClassBounds.cylindricalMap x ∈ s.domain :=
-  hloc.domain L _ hx (Real.sqrt_nonneg _) hm hT
+  hloc.domain L _ hx (sqrt_nonneg _) hm hT
 
 end Localization
 
@@ -133,10 +132,10 @@ variable {D h : ℝ}
 /-- Only the positive-time representative changes; the native potential
 source and every carrier are the original ones. -/
 noncomputable def potentialCopies (i : Fin 3) : PhysicalCopyBounds.CopyFamily 1 Frequency :=
-  PositiveTimeCopyFamily.gate (ActualSignedPhysicalData.potentialFamily sys hh f i)
+  PositiveTimeCopyFamily.gate (potentialFamily sys hh f i)
 
 noncomputable def pressureCopies : PhysicalCopyBounds.CopyFamily 1 Frequency :=
-  PositiveTimeCopyFamily.gate (ActualSignedPhysicalData.pressureFamily sys hh f)
+  PositiveTimeCopyFamily.gate (pressureFamily sys hh f)
 
 noncomputable def potentialCells (i : Fin 3) :
     PhysicalCopyBounds.SupportCells (potentialCopies sys hh f i) :=
@@ -155,7 +154,7 @@ include hloc G hh0 hh1 ha hb
 
 /-- The globally quantified support record is valid for the explicit
 positive-time amplitude representative. -/
-theorem potential_support (i : Fin 3) :
+theorem potential_support i :
     LocalPhysicalCopyBounds.SupportData (potentialCopies sys hh f i)
       (a / 4) (2 * b) h sys.radius 2 0 where
   gap_le _ := le_rfl
@@ -164,37 +163,37 @@ theorem potential_support (i : Fin 3) :
     by_cases hL : L ∈ f.active
     · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
       simpa only [potentialCopies, PositiveTimeCopyFamily.gate,
-        ActualSignedPhysicalData.potentialFamily, extendedCarrier, dite_eq_left hL] using
+        potentialFamily, extendedCarrier, dite_eq_left hL] using
         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
-    · exact ⟨0, by simp [potentialCopies, ActualSignedPhysicalData.potentialFamily, extendedCarrier, hL,
+    · exact ⟨0, by simp [potentialCopies, potentialFamily, extendedCarrier, hL,
         ActualSignedPhysicalData.carrier]⟩
   geometry_support k I w hw := by
-    obtain ⟨hpast, hraw⟩ := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
-      (ActualSignedPhysicalData.potentialFamily sys hh f i) k I _).mp hw
-    change 0 < (PhysicalWaveSum.commonLift h I.1.val.1 0 w).1.1 at hpast
-    change (ActualSignedPhysicalData.potentialFamily sys hh f i).amplitude k I
-      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hraw
-    rw [commonLift_zero] at hpast hraw
-    obtain ⟨hL, _, hm, ht⟩ := potential_amplitude_inputs sys hh f i k I _ hraw
+    obtain ⟨hB, hA⟩ := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
+      (potentialFamily sys hh f i) k I _).1 hw
+    change 0 < (PhysicalWaveSum.commonLift h I.1.val.1 0 w).1.1 at hB
+    change (potentialFamily sys hh f i).amplitude k I
+      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hA
+    rw [commonLift_zero] at hB hA
+    obtain ⟨hL, _, hm, ht⟩ := potential_amplitude_inputs sys hh f i k I _ hA
     have hn := primitive_annulus hloc hh0 hh1 ha hb
-      ⟨I.1.val, I.1.property, hL⟩ _ hpast hm ht
+      ⟨I.1.val, I.1.property, hL⟩ _ hB hm ht
     refine ⟨?_, hn.2, ?_⟩
     · simpa only [PhysicalGraphBounds.liftXY_physicalLift] using hn.1
-    · have hc := potential_amplitude_mem sys hh f i k I _ hraw
-      have hwid := width_on_core sys I.1.val 0 k
+    · have hc := potential_amplitude_mem sys hh f i k I _ hA
+      have hC := width_on_core sys I.1.val 0 k
         (PhysicalGraphBounds.physicalLift h I.1.val.1 w).2 hc
       change |PhysicalGraphBounds.etaCoordinate
         (PhysicalGraphBounds.nativeGraph h I.1.val.1 w -
           (extendedCarrier (h := h) f I.1 k).center)| ≤ sys.radius
       rw [extendedCarrier_center]
-      exact hwid
+      exact hC
   mask_support k I w hw hne := by
-    have hraw := ((PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
-      (ActualSignedPhysicalData.potentialFamily sys hh f i) k I _).mp hne).2
-    change (ActualSignedPhysicalData.potentialFamily sys hh f i).amplitude k I
-      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hraw
-    rw [commonLift_zero] at hraw
-    obtain ⟨hL, _, hm, _⟩ := potential_amplitude_inputs sys hh f i k I _ hraw
+    have hA := ((PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
+      (potentialFamily sys hh f i) k I _).1 hne).2
+    change (potentialFamily sys hh f i).amplitude k I
+      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hA
+    rw [commonLift_zero] at hA
+    obtain ⟨hL, _, hm, _⟩ := potential_amplitude_inputs sys hh f i k I _ hA
     rw [← hloc.mask_pullback ⟨I.1.val, I.1.property, hL⟩ w hw]
     exact hm
 
@@ -207,43 +206,43 @@ theorem pressure_support :
     by_cases hL : L ∈ f.active
     · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
       simpa only [pressureCopies, PositiveTimeCopyFamily.gate,
-        ActualSignedPhysicalData.pressureFamily, extendedCarrier, dite_eq_left hL] using
+        pressureFamily, extendedCarrier, dite_eq_left hL] using
         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
-    · exact ⟨0, by simp [pressureCopies, ActualSignedPhysicalData.pressureFamily, extendedCarrier, hL,
+    · exact ⟨0, by simp [pressureCopies, pressureFamily, extendedCarrier, hL,
         ActualSignedPhysicalData.carrier]⟩
   geometry_support k I w hw := by
-    obtain ⟨hpast, hraw⟩ := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
-      (ActualSignedPhysicalData.pressureFamily sys hh f) k I _).mp hw
-    change 0 < (PhysicalWaveSum.commonLift h I.1.val.1 0 w).1.1 at hpast
-    change (ActualSignedPhysicalData.pressureFamily sys hh f).amplitude k I
-      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hraw
-    rw [commonLift_zero] at hpast hraw
-    obtain ⟨hL, _, hm, ht⟩ := pressure_amplitude_inputs sys hh f k I _ hraw
+    obtain ⟨hB, hA⟩ := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
+      (pressureFamily sys hh f) k I _).1 hw
+    change 0 < (PhysicalWaveSum.commonLift h I.1.val.1 0 w).1.1 at hB
+    change (pressureFamily sys hh f).amplitude k I
+      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hA
+    rw [commonLift_zero] at hB hA
+    obtain ⟨hL, _, hm, ht⟩ := pressure_amplitude_inputs sys hh f k I _ hA
     have hn := primitive_annulus hloc hh0 hh1 ha hb
-      ⟨I.1.val, I.1.property, hL⟩ _ hpast hm ht
+      ⟨I.1.val, I.1.property, hL⟩ _ hB hm ht
     refine ⟨?_, hn.2, ?_⟩
     · simpa only [PhysicalGraphBounds.liftXY_physicalLift] using hn.1
-    · have hc := pressure_amplitude_mem sys hh f k I _ hraw
-      have hwid := width_on_core sys I.1.val 0 k
+    · have hc := pressure_amplitude_mem sys hh f k I _ hA
+      have hC := width_on_core sys I.1.val 0 k
         (PhysicalGraphBounds.physicalLift h I.1.val.1 w).2 hc
       change |PhysicalGraphBounds.etaCoordinate
         (PhysicalGraphBounds.nativeGraph h I.1.val.1 w -
           (extendedCarrier (h := h) f I.1 k).center)| ≤ sys.radius
       rw [extendedCarrier_center]
-      exact hwid
+      exact hC
   mask_support k I w hw hne := by
-    have hraw := ((PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
-      (ActualSignedPhysicalData.pressureFamily sys hh f) k I _).mp hne).2
-    change (ActualSignedPhysicalData.pressureFamily sys hh f).amplitude k I
-      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hraw
-    rw [commonLift_zero] at hraw
-    obtain ⟨hL, _, hm, _⟩ := pressure_amplitude_inputs sys hh f k I _ hraw
+    have hA := ((PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff
+      (pressureFamily sys hh f) k I _).1 hne).2
+    change (pressureFamily sys hh f).amplitude k I
+      (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hA
+    rw [commonLift_zero] at hA
+    obtain ⟨hL, _, hm, _⟩ := pressure_amplitude_inputs sys hh f k I _ hA
     rw [← hloc.mask_pullback ⟨I.1.val, I.1.property, hL⟩ w hw]
     exact hm
 
 omit hloc G hh0 hh1 hb in
 theorem potential_amplitude_smooth (hn : NativeRegular sys hh f)
-    (i : Fin 3) (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1) :
+    i k I :
     ContDiffOn ℝ ∞ ((potentialCopies sys hh f i).amplitude k I) (liftedNativePast a b) := by
   apply (ActualSignedPhysicalData.potential_amplitude_smooth sys hh f ha hn i k I).congr
   intro x hx
@@ -251,14 +250,14 @@ theorem potential_amplitude_smooth (hn : NativeRegular sys hh f)
 
 omit hloc G hh0 hh1 hb in
 theorem pressure_amplitude_smooth (hn : NativeRegular sys hh f)
-    (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1) :
+    k I :
     ContDiffOn ℝ ∞ ((pressureCopies sys hh f).amplitude k I) (liftedNativePast a b) := by
   apply (ActualSignedPhysicalData.pressure_amplitude_smooth sys hh f ha hn k I).congr
   intro x hx
   exact PositiveTimeCopyFamily.gate_amplitude_eq _ _ _ hx.2
 
 theorem potentialSmooth (hp : NativeProfiles (h := h) f) (hn : NativeRegular sys hh f)
-    (i : Fin 3) :
+    i :
     LocalPhysicalCopyBounds.SmoothData (potentialCopies sys hh f i) (a / 4) h sys.radius := by
   let hr := potential_support sys hh f hloc G hh0 hh1 ha hb i
   constructor
@@ -271,8 +270,8 @@ theorem potentialSmooth (hp : NativeProfiles (h := h) f) (hn : NativeRegular sys
       (div_pos ha (by norm_num)) I k (hr.tsupport_geometry I k ht).1 ht
     have hl := term_tsupport_labelRegion hr hh0 hh1 I k hw ht
     have hp' := hp.covers I.1 w hw hl
-      (by simpa only [potentialCopies, PositiveTimeCopyFamily.gate,
-        ActualSignedPhysicalData.potentialFamily, commonLift_zero] using hc.2)
+      (by simpa [potentialCopies, PositiveTimeCopyFamily.gate,
+        potentialFamily, commonLift_zero] using hc.2)
     change LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).F
         (LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 k).withChart j) _ _ _ _ _) ∧
       LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).G
@@ -296,8 +295,8 @@ theorem pressureSmooth (hp : NativeProfiles (h := h) f) (hn : NativeRegular sys 
       (div_pos ha (by norm_num)) I k (hr.tsupport_geometry I k ht).1 ht
     have hl := term_tsupport_labelRegion hr hh0 hh1 I k hw ht
     have hp' := hp.covers I.1 w hw hl
-      (by simpa only [pressureCopies, PositiveTimeCopyFamily.gate,
-        ActualSignedPhysicalData.pressureFamily, commonLift_zero] using hc.2)
+      (by simpa [pressureCopies, PositiveTimeCopyFamily.gate,
+        pressureFamily, commonLift_zero] using hc.2)
     change LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).F
         (LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 k).withChart j) _ _ _ _ _) ∧
       LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).G
@@ -335,7 +334,7 @@ noncomputable def identitySourceChart {N : ℕ} {K I : Type}
   positive_jets m := by
     refine ⟨1, le_rfl, 0, ?_⟩
     intro k J x hx j hj hjm
-    simp only [pow_zero, mul_one]
+    simp [pow_zero, mul_one]
     exact (PhysicalGraphBounds.norm_positive_jet_linear_le
       (ContinuousLinearMap.id ℝ LiftPoint) x hj).trans (by simp)
   amplitude_eq k J x hx :=
@@ -347,8 +346,8 @@ noncomputable def identitySourceChart {N : ℕ} {K I : Type}
         (PhysicalGraphBounds.annulus_axisFree ha hrad))).continuousAt
     apply hm.continuousWithinAt.mem_closure hz
     intro y hy
-    have hraw := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff f k J _).mp
-      (PhysicalWaveSum.globalWave_ne_zero_amp hy)
+    have hraw := (PositiveTimeCopyFamily.gate_amplitude_ne_zero_iff f k J _).1
+      (left_ne_zero_of_mul hy)
     exact ⟨hd k J _ hraw.1 hraw.2, hraw.1⟩
 
 section WaveData
@@ -364,10 +363,10 @@ variable {D h : ℝ}
 
 include hloc hh0 hh1 ha hb
 
-theorem potential_source_domain (i : Fin 3) (k : Frequency)
-    (I : PhysicalWaveSum.WaveIndex 1) (x : LiftPoint)
+theorem potential_source_domain i k
+    I (x : LiftPoint)
     (hx : x ∈ PositiveTimeCopyFamily.liftPast)
-    (hne : (ActualSignedPhysicalData.potentialFamily sys hh f i).amplitude k I x ≠ 0) :
+    (hne : (potentialFamily sys hh f i).amplitude k I x ≠ 0) :
     x ∈ (CartesianCopySource.pullStrip s (a / 4) (2 * b)
       (div_pos ha (by norm_num))).domain := by
   obtain ⟨hL, _, hm, ht⟩ := potential_amplitude_inputs sys hh f i k I x hne
@@ -375,13 +374,13 @@ theorem potential_source_domain (i : Fin 3) (k : Frequency)
     ⟨I.1.val, I.1.property, hL⟩ x hx hm ht
   refine ⟨?_, primitive_domain hloc ⟨I.1.val, I.1.property, hL⟩ x hx hm ht⟩
   have hu : ‖PhysicalGraphBounds.liftXY x‖ ≤ 2 * b := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hg.1.1
+    simpa [Metric.mem_closedBall, dist_zero_right] using hg.1.1
   have hl : a / 4 ≤ ‖PhysicalGraphBounds.liftXY x‖ := hg.1.2
   exact ⟨by change a / 4 / 2 < _; linarith, by change _ < 2 * b + 1; linarith⟩
 
-theorem pressure_source_domain (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1)
+theorem pressure_source_domain k I
     (x : LiftPoint) (hx : x ∈ PositiveTimeCopyFamily.liftPast)
-    (hne : (ActualSignedPhysicalData.pressureFamily sys hh f).amplitude k I x ≠ 0) :
+    (hne : (pressureFamily sys hh f).amplitude k I x ≠ 0) :
     x ∈ (CartesianCopySource.pullStrip s (a / 4) (2 * b)
       (div_pos ha (by norm_num))).domain := by
   obtain ⟨hL, _, hm, ht⟩ := pressure_amplitude_inputs sys hh f k I x hne
@@ -389,7 +388,7 @@ theorem pressure_source_domain (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1)
     ⟨I.1.val, I.1.property, hL⟩ x hx hm ht
   refine ⟨?_, primitive_domain hloc ⟨I.1.val, I.1.property, hL⟩ x hx hm ht⟩
   have hu : ‖PhysicalGraphBounds.liftXY x‖ ≤ 2 * b := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hg.1.1
+    simpa [Metric.mem_closedBall, dist_zero_right] using hg.1.1
   have hl : a / 4 ≤ ‖PhysicalGraphBounds.liftXY x‖ := hg.1.2
   exact ⟨by change a / 4 / 2 < _; linarith, by change _ < 2 * b + 1; linarith⟩
 
@@ -456,7 +455,7 @@ theorem singletonLocalization
     rw [ActualSignedExterior.actualLabel_reference L] at he
     have hl : ActualSignedPhysicalBinding.spatialLabel (ActualSignedExterior.actualLabel L) = L.val :=
       congrArg Subtype.val (ActualSignedExterior.bandLabel_actualLabel L)
-    simpa only [hl] using he
+    simpa [hl] using he
 
 end Actual
 

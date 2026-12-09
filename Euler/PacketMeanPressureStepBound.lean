@@ -20,6 +20,7 @@ public import Init.Omega.Int
 public import Init.Omega.LinearCombo
 public import Init.Prelude
 public import Init.Tactics
+open EulerMeanPacketProvider
 
 @[expose] public section
 
@@ -34,11 +35,11 @@ namespace EulerPacketCylinderField.ProfileBudget
 open Set EulerSmoothLimit EulerPacketPointJets EulerPacketProfileRecursion
   EulerPacketTimeProfile EulerPacketShiftArithmetic EulerParameterWordGevrey
 
-variable {P : ℝ} [Fact (0 < P)] (M : EulerMeanPacketProvider.Data)
-  {R : ℝ} (LM : EulerMeanPacketProvider.Budget M 6 R)
-  (WM : EulerMeanPacketProvider.Budget.GradeGuards LM)
+variable {P : ℝ} [Fact (0 < P)] (M : Data)
+  {R : ℝ} (LM : Budget M 6 R)
+  (WM : Budget.GradeGuards LM)
   {O : Operators} (C : CoefficientData P M.T O) (BC : CoefficientBudget C)
-  (hmean : O.meanSolve=EulerMeanPacketProvider.meanSolve M)
+  (hmean : O.meanSolve=meanSolve M)
   (hRc : sobolevCoefficientRadius (Fin 4) BC.Rc ≤ R) (hcost : BC.termCost ≤ R)
   (S : Scales (Icc (0 : ℝ) M.T)) {support : Set Space}
   {p : ℕ} {a : ℕ → Profile} (hp : 2 ≤ p)
@@ -60,23 +61,17 @@ theorem meanPressure_step_exists :
     mean := fun i hi hi2 => (hG i hi (by omega)).mean
     corrector := fun i hi hi1 => (hG i hi hi1).corrector
   }
-  have hB : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
-      (a i).mean (t,(x,θ))=(a i).mean (t,(x,0)) := fun i hi => (G i hi).mean_angle
   let MF := F.meanForce C (by omega) M.T_pos V.correctorDerivative V.corrector_time V.pressure
-  have hMF : (MF.normalized M.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
-      6 R 1 (meanForceShift p) :=
-    BF.meanForce_bound hp M.T_pos V.correctorDerivative V.corrector_time V.pressure BC
-      hV.correctorDerivative hV.pressure LM.radius_bounds.1 hRc hcost hc₀ hB₁ hA hB
-  let hm : Nonempty (EulerMeanPacketProvider.Forcing M (meanForce O p a)) :=
+  let hm : Nonempty (Forcing M (meanForce O p a)) :=
     ⟨F.meanForcing M C (by omega) V.correctorDerivative V.corrector_time V.pressure⟩
   let GM := Classical.choice hm
-  have hsolve : O.meanSolve (meanForce O p a)=(GM.vector,GM.scalar) := by
-    rw [hmean,EulerMeanPacketProvider.meanSolve_of_admissible M _ hm]
-  have hscalar : (step O p a).meanPressure=GM.scalar := congrArg Prod.snd hsolve
   let Q : Field P M.T (pressureGradient (step O p a).meanPressure) :=
     (GM.pressureGradientCylinderField P).congr
-      (fun t x θ => congrFun (congrArg pressureGradient hscalar) (t,(x,θ)))
+      (fun t x θ => congrFun (congrArg pressureGradient (congrArg Prod.snd (show O.meanSolve (meanForce O p a)=(GM.vector,GM.scalar) by rw [hmean,meanSolve_of_admissible M _ hm]) : (step O p a).meanPressure=GM.scalar)) (t,(x,θ)))
   refine ⟨Q,?_⟩
-  exact (LM.grade_bounds WM S GM MF p hp hMF).2.2.of_path_eq _ rfl
+  exact (LM.grade_bounds WM S GM MF p hp (BF.meanForce_bound hp M.T_pos V.correctorDerivative V.corrector_time V.pressure BC
+      hV.correctorDerivative hV.pressure LM.radius_bounds.1 hRc hcost hc₀ hB₁ hA (fun i hi => (G i hi).mean_angle : ∀ i, i < p → ∀ (t : Icc (0 : ℝ) M.T) x θ,
+      (a i).mean (t,(x,θ))=(a i).mean (t,(x,0))) : (MF.normalized M.T_pos.le (S.mean p) (S.mean_pos p)).WordBound
+      6 R 1 (meanForceShift p))).2.2.of_path_eq _ rfl
 
 end EulerPacketCylinderField.ProfileBudget

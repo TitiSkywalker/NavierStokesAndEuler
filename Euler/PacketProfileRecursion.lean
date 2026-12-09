@@ -100,35 +100,6 @@ def step (O : Operators) (p : ℕ) (a : ℕ → Profile) : Profile :=
   let h := O.highSolve (highForce O p a)
   ⟨h.1,b.1,O.curlCorrector h.1,h.2,b.2⟩
 
-theorem velocityJet_congr (s : Set ℝ) (p : ℕ) (a b : ℕ → Profile)
-    (h : ∀ i<p, a i=b i) (z : Domain) (i : ℕ) (hi : i<p) :
-    velocityJet s a z i=velocityJet s b z i := by
-  by_cases hz : i=0
-  · simp only [velocityJet, hz, ite_true]
-  · simp only [velocityJet, hz, h i hi, h (i-1) (by omega)]
-
-theorem knownJets_congr (O : Operators) (p : ℕ) (hp : 1 ≤ p) (a b : ℕ → Profile)
-    (h : ∀ i<p, a i=b i) (z : Domain) : knownJets O p a z=knownJets O p b z := by
-  unfold knownJets
-  rw [h (p-1) (by omega)]
-  exact history_congr p _ _ _ (fun i hi => velocityJet_congr O.interval p a b h z i hi)
-
-theorem knownForce_congr (O : Operators) (p : ℕ) (hp : 1 ≤ p) (a b : ℕ → Profile)
-    (h : ∀ i<p, a i=b i) : knownForce O p a=knownForce O p b := by
-  funext z
-  unfold knownForce
-  rw [h (p-1) (by omega), knownJets_congr O p hp a b h z]
-
-/-- At p≥2 the complete new profile depends only on the strict prefix. -/
-theorem step_congr (O : Operators) (p : ℕ) (hp : 2 ≤ p) (a b : ℕ → Profile)
-    (h : ∀ i<p, a i=b i) : step O p a=step O p b := by
-  have hf := knownForce_congr O p (by omega) a b h
-  have h₁ := h 1 (by omega)
-  have hh : highForce O p a=highForce O p b := by
-    funext z
-    simp only [highForce, meanResult, meanForce, hf, h₁]
-  simp only [step, meanResult, meanForce, hf, hh]
-
 def recursionStep (O : Operators) (primary : Profile) (p : ℕ)
     (a : (i : ℕ) → i<p → Profile) : Profile :=
   if p=0 then 0 else if p=1 then primary else
@@ -155,7 +126,23 @@ theorem profiles_step (O : Operators) (primary : Profile) (p : ℕ) (hp : 2 ≤ 
     profiles O primary p=step O p (profiles O primary) := by
   rw [profiles_unfold]
   simp only [recursionStep, show p ≠ 0 by omega, show p ≠ 1 by omega, ite_false]
-  apply step_congr O p hp
+  apply (fun (O : Operators) (p : ℕ) (hp : 2 ≤ p) (a b : ℕ → Profile)
+      (h : ∀ i<p, a i=b i) ↦ show step O p a=step O p b by
+      have hf := (fun (hp : 1 ≤ p) ↦ show knownForce O p a=knownForce O p b by
+          funext z
+          unfold knownForce
+          rw [h (p-1) (by omega), (fun (O : Operators) (p : ℕ) (hp : 1 ≤ p) (a b : ℕ → Profile)
+              (h : ∀ i<p, a i=b i) (z : Domain) ↦ show knownJets O p a z=knownJets O p b z by
+              unfold knownJets
+              rw [h (p-1) (by omega)]
+              exact history_congr p _ _ _ (fun i hi => (fun (s : Set ℝ) (p : ℕ) (a b : ℕ → Profile)
+                  (h : ∀ i<p, a i=b i) (z : Domain) (i : ℕ) (hi : i<p) ↦ show velocityJet s a z i=velocityJet s b z i by
+                  by_cases hz : i=0
+                  · simp only [velocityJet, hz, ite_true]
+                  · simp only [velocityJet, hz, h i hi, h (i-1) (by omega)]) O.interval p a b h z i hi)) O p hp a b h z]) (by omega)
+      simp only [step, meanResult, meanForce, hf, (show highForce O p a=highForce O p b by
+          funext z
+          simp only [highForce, meanResult, meanForce, hf, (h 1 (by omega))])]) O p hp
   intro i hi
   simp only [dite_eq_left hi]
 

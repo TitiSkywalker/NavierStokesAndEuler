@@ -24,13 +24,13 @@ open Set ContinuousLinearMap EulerTimeIntervalGlue EulerPacketTimePathGluing
   EulerVolterraConvolution EulerParameterWordGevrey
 open scoped ContDiff
 
-attribute [local instance] EulerPacketTimePathGluing.compactInterval
+attribute [local instance] compactInterval
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   (S τ : ℝ) (hτ0 : 0 ≤ τ) (hτS : τ ≤ S)
   (u : C(Icc (0 : ℝ) τ,E)) (v : C(Icc (0 : ℝ) (S-τ),E))
-  (hm : u ⟨τ,hτ0,le_rfl⟩ = v ⟨0,le_rfl,sub_nonneg.mpr hτS⟩)
+  (hm : u ⟨τ,hτ0,le_rfl⟩ = v ⟨0,le_rfl,sub_nonneg.2 hτS⟩)
 
 theorem join_map (L : E →L[ℝ] F) :
     L.compLeftContinuous ℝ (Icc (0 : ℝ) S) (join S τ hτ0 hτS u v hm) =
@@ -55,37 +55,31 @@ open scoped ContDiff
 variable (P : ℝ) [Fact (0 < P)] {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   (S τ : ℝ) (hτ0 : 0 ≤ τ) (hτS : τ ≤ S)
   (u : C(Icc (0 : ℝ) τ,CylinderL2 P V)) (v : C(Icc (0 : ℝ) (S-τ),CylinderL2 P V))
-  (hm : u ⟨τ,hτ0,le_rfl⟩ = v ⟨0,le_rfl,sub_nonneg.mpr hτS⟩)
+  (hm : u ⟨τ,hτ0,le_rfl⟩ = v ⟨0,le_rfl,sub_nonneg.2 hτS⟩)
 
-theorem join_translation (a : LiftTangent) :
+theorem join_translation a :
     pathTranslate P a (join S τ hτ0 hτS u v hm) =
       join S τ hτ0 hτS (pathTranslate P a u) (pathTranslate P a v)
         (congrArg (translate P a) hm) :=
   join_map S τ hτ0 hτS u v hm (translate P a).toContinuousLinearMap
 
-variable (hu : ContDiff ℝ ∞ (fun a => pathTranslate P a u))
-  (hv : ContDiff ℝ ∞ (fun a => pathTranslate P a v))
+variable (hu : ContDiff ℝ ∞ (pathTranslate P · u))
+  (hv : ContDiff ℝ ∞ (pathTranslate P · v))
 
 include hu hv in
 theorem join_orbit_contDiff :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (join S τ hτ0 hτS u v hm)) := by
-  have he : (fun a => pathTranslate P a (join S τ hτ0 hτS u v hm)) =
-      fun a => join S τ hτ0 hτS (pathTranslate P a u) (pathTranslate P a v)
-        (congrArg (translate P a) hm) := funext (join_translation P S τ hτ0 hτS u v hm)
-  rw [he]
-  exact join_contDiff S τ hτ0 hτS (fun a => pathTranslate P a u) (fun a => pathTranslate P a v)
+    ContDiff ℝ ∞ (pathTranslate P · (join S τ hτ0 hτS u v hm)) := by
+  simp only [(funext (join_translation P S τ hτ0 hτS u v hm) : (pathTranslate P · (join S τ hτ0 hτS u v hm)) = fun a => join S τ hτ0 hτS (pathTranslate P a u) (pathTranslate P a v) (congrArg (translate P a) hm))]
+  exact join_contDiff S τ hτ0 hτS (pathTranslate P · u) (pathTranslate P · v)
     hu hv (fun a => congrArg (translate P a) hm)
 
 include hu hv in
-theorem join_orbit_block {ι : Type*} [Fintype ι] (directions : ι → LiftTangent) (q n : ℕ) (a : LiftTangent) :
-    block directions q (fun b => pathTranslate P b (join S τ hτ0 hτS u v hm)) n a ≤
-      block directions q (fun b => pathTranslate P b u) n a+
-        block directions q (fun b => pathTranslate P b v) n a := by
-  have he : (fun b => pathTranslate P b (join S τ hτ0 hτS u v hm)) =
-      fun b => join S τ hτ0 hτS (pathTranslate P b u) (pathTranslate P b v)
-        (congrArg (translate P b) hm) := funext (join_translation P S τ hτ0 hτS u v hm)
-  rw [he]
-  exact join_block_bound S τ hτ0 hτS (fun b => pathTranslate P b u) (fun b => pathTranslate P b v)
+theorem join_orbit_block {ι} [Fintype ι] (directions : ι → LiftTangent) q n a :
+    block directions q (pathTranslate P · (join S τ hτ0 hτS u v hm)) n a ≤
+      block directions q (pathTranslate P · u) n a+
+        block directions q (pathTranslate P · v) n a := by
+  simp only [(funext (join_translation P S τ hτ0 hτS u v hm) : (pathTranslate P · (join S τ hτ0 hτS u v hm)) = fun b => join S τ hτ0 hτS (pathTranslate P b u) (pathTranslate P b v) (congrArg (translate P b) hm))]
+  exact join_block_bound S τ hτ0 hτS (pathTranslate P · u) (pathTranslate P · v)
     hu hv (fun b => congrArg (translate P b) hm) directions q n a
 
 end EulerLpCylinderTranslation

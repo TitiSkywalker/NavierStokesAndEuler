@@ -32,27 +32,21 @@ open scoped ContDiff Topology
 def vorticityField (A : SmoothL2Field Space) : SmoothL2Field Space :=
   mapField curlOperator A.derivative
 
-theorem vorticityField_apply (A : SmoothL2Field Space) (x : Space) :
+theorem vorticityField_apply A x :
     (vorticityField A).field x=vectorCurl A.field x :=
   (vectorCurl_eq_matrix A.field x (A.smooth.differentiable (by simp) x)).symm
 
-theorem vorticityField_continuous {K : Type*} [TopologicalSpace K]
-    (A : K → SmoothL2Field Space) (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) (n : ℕ) :
+theorem vorticityField_continuous {K} [TopologicalSpace K]
+    (A : K → SmoothL2Field Space) (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) n :
     Continuous (fun t => (vorticityField (A t)).jetLp n) :=
   continuous_jetLp_mapField curlOperator (fun t => (A t).derivative)
     (continuous_jetLp_derivative A hA) n
 
 def vorticityNorm (A : SmoothL2Field Space) : ℝ := ‖finiteField (vorticityField A)‖
 
-theorem vorticityNorm_nonneg (A : SmoothL2Field Space) : 0 ≤ vorticityNorm A := norm_nonneg _
+theorem vorticityNorm_nonneg A : 0 ≤ vorticityNorm A := norm_nonneg _
 
-theorem vorticityNorm_le_iff (A : SmoothL2Field Space) (K : ℝ) :
-    vorticityNorm A ≤ K ↔ ∀ x, ‖vectorCurl A.field x‖ ≤ K := by
-  unfold vorticityNorm
-  rw [BoundedContinuousFunction.norm_le_of_nonempty]
-  simp only [finiteField_apply,vorticityField_apply]
-
-theorem vorticityNorm_continuous {K : Type*} [TopologicalSpace K]
+theorem vorticityNorm_continuous {K} [TopologicalSpace K]
     (A : K → SmoothL2Field Space) (hA : ∀ n, Continuous (fun t => (A t).jetLp n)) :
     Continuous (fun t => vorticityNorm (A t)) :=
   (continuous_finiteField (fun t => vorticityField (A t)) (vorticityField_continuous A hA)).norm
@@ -64,16 +58,18 @@ variable {T : ℝ} {hT : 0 ≤ T} (U : Evolution T hT)
 def vorticityNormPath : C(Icc (0 : ℝ) T,ℝ) :=
   ⟨fun t => vorticityNorm (U.velocity t),vorticityNorm_continuous U.velocity U.velocity_continuous⟩
 
-theorem vorticityNormPath_nonneg (t : Icc (0 : ℝ) T) : 0 ≤ U.vorticityNormPath t :=
+theorem vorticityNormPath_nonneg t : 0 ≤ U.vorticityNormPath t :=
   vorticityNorm_nonneg _
 
-theorem vorticityNormPath_le_iff (t : Icc (0 : ℝ) T) (K : ℝ) :
-    U.vorticityNormPath t ≤ K ↔ ∀ x, ‖vectorCurl (U.velocity t).field x‖ ≤ K :=
-  vorticityNorm_le_iff _ K
+theorem vorticityNormPath_le_iff t K :
+    U.vorticityNormPath t ≤ K ↔ ∀ x, ‖vectorCurl (U.velocity t).field x‖ ≤ K := by
+  exact (fun A ↦ show vorticityNorm A ≤ K ↔ ∀ x, ‖vectorCurl A.field x‖ ≤ K by
+      unfold vorticityNorm
+      rw [BoundedContinuousFunction.norm_le_of_nonempty]
+      simp [finiteField_apply,vorticityField_apply]) _
 
-theorem pointwise_vorticity_le (t : Icc (0 : ℝ) T) (x : Space) :
-    ‖vectorCurl (U.velocity t).field x‖ ≤ U.vorticityNormPath t :=
-  (U.vorticityNormPath_le_iff t _).mp le_rfl x
+theorem pointwise_vorticity_le t x :
+    ‖vectorCurl (U.velocity t).field x‖ ≤ U.vorticityNormPath t := (U.vorticityNormPath_le_iff t _).1 le_rfl x
 
 def vorticityIntegral (t : Icc (0 : ℝ) T) : ℝ := realIntegral T hT U.vorticityNormPath t
 
@@ -83,16 +79,15 @@ theorem vorticityIntegral_mono (s t : Icc (0 : ℝ) T) (hst : (s : ℝ) ≤ t) :
     (Eventually.of_forall (fun r => U.vorticityNormPath_nonneg (projIcc 0 T hT r)))
     ((extendPath_continuous T hT U.vorticityNormPath).intervalIntegrable 0 t)
 
-theorem vorticityIntegral_le_const (K : ℝ)
-    (hK : ∀ t x, ‖vectorCurl (U.velocity t).field x‖ ≤ K) (t : Icc (0 : ℝ) T) :
+theorem vorticityIntegral_le_const K
+    (hK : ∀ t x, ‖vectorCurl (U.velocity t).field x‖ ≤ K) t :
     U.vorticityIntegral t ≤ K*(t : ℝ) := by
-  have hc := extendPath_continuous T hT U.vorticityNormPath
   calc
     _ ≤ ∫ _r in (0 : ℝ)..(t : ℝ), K :=
-      intervalIntegral.integral_mono_on t.property.1 (hc.intervalIntegrable 0 t)
+      intervalIntegral.integral_mono_on t.property.1 ((extendPath_continuous T hT U.vorticityNormPath).intervalIntegrable 0 t)
         (continuous_const.intervalIntegrable 0 t) (fun r _ =>
-          (U.vorticityNormPath_le_iff (projIcc 0 T hT r) K).mpr (hK _))
-    _ = _ := by simp only [intervalIntegral.integral_const,sub_zero]; ring
+          (U.vorticityNormPath_le_iff (projIcc 0 T hT r) K).2 (hK _))
+    _ = _ := by simp [intervalIntegral.integral_const,sub_zero]; ring
 
 end Evolution
 end EulerOrdinarySobolev

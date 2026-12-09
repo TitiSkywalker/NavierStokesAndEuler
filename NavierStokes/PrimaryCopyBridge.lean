@@ -62,9 +62,8 @@ noncomputable def reindex {P Q : Type} (d : PrimaryODE.FrameData P) (φ : Q → 
   eigenRate z := d.eigenRate (φ z.1, z.2)
   viscosity z := d.viscosity (φ z.1, z.2)
 
-theorem reindex_kinematics {P Q : Type} (d : PrimaryODE.FrameData P) (φ : Q → P)
-    {q : Q} {I : Set ℝ} (h : d.Kinematics (φ q) I) : (reindex d φ).Kinematics q I := by
-  exact ⟨h.beta_ne_zero, h.eigenvector_ne_zero, h.beta_deriv, h.rho_deriv,
+theorem reindex_kinematics {P Q} d (φ : Q → P)
+    {q} {I} (h : d.Kinematics (φ q) I) : (reindex d φ).Kinematics q I := ⟨h.beta_ne_zero, h.eigenvector_ne_zero, h.beta_deriv, h.rho_deriv,
     h.eigenvector_deriv, h.frameK_deriv, h.frameN_deriv⟩
 
 noncomputable def copyParameter {P : Type} (g : CommonCoverSolve.Geometry)
@@ -78,32 +77,27 @@ noncomputable def copySource {P : Type} (f : P × Plane → Space)
     (g : CommonCoverSolve.Geometry) (k : Frequency) (z : (P × Plane) × ℝ) : Space :=
   f (z.1.1, g.path k z.1.2 z.2)
 
-@[simp] theorem copyFrame_normal {P : Type} (d : PrimaryODE.FrameData (P × ℝ))
-    (g : CommonCoverSolve.Geometry) (k : Frequency) (z : (P × Plane) × ℝ) :
+@[simp] theorem copyFrame_normal {P} d
+    g k (z : (P × Plane) × ℝ) :
     (copyFrame d g k).normal z = d.normal (copyParameter g k z.1, z.2) := rfl
 
-@[simp] theorem copyFrame_normalMotion {P : Type} (d : PrimaryODE.FrameData (P × ℝ))
-    (g : CommonCoverSolve.Geometry) (k : Frequency) (z : (P × Plane) × ℝ) :
+@[simp] theorem copyFrame_normalMotion {P} d
+    g k (z : (P × Plane) × ℝ) :
     (copyFrame d g k).normalMotion z = d.normalMotion (copyParameter g k z.1, z.2) := rfl
 
-@[simp] theorem copyFrame_ambient {P : Type} (d : PrimaryODE.FrameData (P × ℝ))
-    (g : CommonCoverSolve.Geometry) (k : Frequency) (z : (P × Plane) × ℝ) (w : State) :
+@[simp] theorem copyFrame_ambient {P} d
+    g k (z : (P × Plane) × ℝ) (w : State) :
     (copyFrame d g k).ambient z w = d.ambient (copyParameter g k z.1, z.2) w := rfl
-
-theorem ambient_zero {P : Type} (d : PrimaryODE.FrameData P) (z : P × ℝ) :
-    d.ambient z 0 = 0 := by
-  ext i
-  fin_cases i <;> simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent]
 
 /-! ## The native tangent data can be built directly from the frame -/
 
 noncomputable def baseOperator (F : ℝ) (g : State) : Space →L[ℝ] Space :=
   MovingFrameODE.packCLM.comp
-    (((-2 * F) • PiLp.proj 2 (fun _ : Fin 3 => ℝ) 1).prod
-      ((PiLp.proj 2 (fun _ : Fin 3 => ℝ) 0).smulRight
+    (((-2 * F) • PiLp.proj 2 (fun _ => ℝ) 1).prod
+      ((PiLp.proj 2 (fun _ => ℝ) 0).smulRight
         ((2 * F) • MovingFrameODE.unitTheta + g)))
 
-@[simp] theorem baseOperator_apply (F : ℝ) (g : State) (x : Space) :
+@[simp] theorem baseOperator_apply F g x :
     baseOperator F g x = MovingFrameODE.baseAction F g x := rfl
 
 noncomputable def nativePoint {P : Type} (z : P × Plane) : (P × ℝ) × ℝ :=
@@ -123,18 +117,9 @@ structure FrameMatchesAt {P : Type} (d : PrimaryODE.FrameData (P × ℝ))
     (t : CommonCoverSolve.TangentData P Space) (j : ℤ) (q : P × ℝ) (I : Set ℝ) : Prop where
   normal : ∀ v ∈ I, t.normal (q.1, (q.2, v)) = d.normal (q, v)
   normalMotion : ∀ v ∈ I, t.normalDot (q.1, (q.2, v)) = d.normalMotion (q, v)
-  action : ∀ v ∈ I, ∀ x : Space,
+  action : ∀ v ∈ I, ∀ x,
     t.action (q.1, (q.2, v)) x = MovingFrameODE.baseAction (d.F (q, v)) (d.shear (q, v)) x
   damping : ∀ v ∈ I, t.damping (q.1, (q.2, v)) = d.damping j (q, v)
-
-theorem frameTangentData_matches {P : Type} (d : PrimaryODE.FrameData (P × ℝ))
-    (j : ℤ) (f : P × Plane → Space) (q : P × ℝ) (I : Set ℝ) :
-    FrameMatchesAt d (frameTangentData d j f) j q I := by
-  constructor
-  · intro v hv; rfl
-  · intro v hv; rfl
-  · intro v hv x; rfl
-  · intro v hv; rfl
 
 /-! ## Uniqueness with continuity only along the actual finite copy paths -/
 
@@ -146,28 +131,25 @@ variable {P V H : Type} [NormedAddCommGroup P]
   {a b : ℝ}
 
 theorem anchoredSolve_hasDerivAt_along
-    (d : CommonCoverSolve.LinearData P V H) (g : CommonCoverSolve.Geometry)
+    (d : CommonCoverSolve.LinearData P V H) g
     (hab : a ≤ b) (k : Frequency) {Ω : Set (P × Plane)}
     (hA : ContinuousOn (d.coefficientAlong g k) (Ω ×ˢ Icc a b))
     (hf : ContinuousOn (d.forcingAlong g k) (Ω ×ˢ Icc a b))
-    {q : P × Plane} (hq : q ∈ Ω) {v : ℝ} (hv : v ∈ Icc a b) :
+    {q} (hq : q ∈ Ω) {v} (hv : v ∈ Icc a b) :
     HasDerivAt (d.anchoredSolve g hab k q)
       (d.coefficientAlong g k (q, v) (d.anchoredSolve g hab k q v) + d.forcingAlong g k (q, v)) v := by
-  have hAc := SmoothPathFamily.slice_continuous hA hq
-  have hfc := SmoothPathFamily.slice_continuous hf hq
-  have hd := ParametricODE.solutionExtension_hasDerivAt hab
-    (d.coefficientPath g k q) 0 (d.forcingPath g k q) ⟨v, hv⟩
   unfold CommonCoverSolve.LinearData.anchoredSolve
-  simpa only [CommonCoverSolve.LinearData.anchoredSolve,
+  simpa [CommonCoverSolve.LinearData.anchoredSolve,
     CommonCoverSolve.LinearData.coefficientPath, CommonCoverSolve.LinearData.forcingPath,
-    SmoothPathFamily.pathFamily_apply _ _ hAc, SmoothPathFamily.pathFamily_apply _ _ hfc] using hd
+    SmoothPathFamily.pathFamily_apply _ _ (SmoothPathFamily.slice_continuous hA hq), SmoothPathFamily.pathFamily_apply _ _ (SmoothPathFamily.slice_continuous hf hq)] using (ParametricODE.solutionExtension_hasDerivAt hab
+        (d.coefficientPath g k q) 0 (d.forcingPath g k q) ⟨v, hv⟩)
 
 theorem anchoredSolve_unique_along
-    (d : CommonCoverSolve.LinearData P V H) (g : CommonCoverSolve.Geometry)
+    (d : CommonCoverSolve.LinearData P V H) g
     (hab : a ≤ b) (k : Frequency) {Ω : Set (P × Plane)}
     (hA : ContinuousOn (d.coefficientAlong g k) (Ω ×ˢ Icc a b))
     (hf : ContinuousOn (d.forcingAlong g k) (Ω ×ˢ Icc a b))
-    {q : P × Plane} (hq : q ∈ Ω) {u : ℝ → H} (hu0 : u a = 0)
+    {q} (hq : q ∈ Ω) {u} (hu0 : u a = 0)
     (hu : ∀ v ∈ Icc a b, HasDerivAt u
       (d.coefficientAlong g k (q, v) (u v) + d.forcingAlong g k (q, v)) v) :
     EqOn u (d.anchoredSolve g hab k q) (Icc a b) := by
@@ -200,22 +182,24 @@ noncomputable def reconstructedPath (hab : a ≤ b) (q : P × Plane) : ℝ → S
   PrimaryODE.ambientSolution hab (copyFrame d g k) j (fun _ => 0) (copySource t.source g k) q
 
 omit [NormedAddCommGroup P] in
-theorem reconstructedPath_initial (hab : a ≤ b) (q : P × Plane) :
+theorem reconstructedPath_initial (hab : a ≤ b) q :
     reconstructedPath d t j g k hab q a = 0 := by
   unfold reconstructedPath PrimaryODE.ambientSolution
   rw [PrimaryODE.solution_initial]
-  exact ambient_zero _ _
+  exact (fun {P : Type} (d : PrimaryODE.FrameData P) z ↦ show d.ambient z 0 = 0 by
+      ext i
+      fin_cases i <;> simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent]) _ _
 
 omit [NormedAddCommGroup P] in
-theorem linear_rhs_eq_projected {q : P × Plane} {v : ℝ} {I : Set ℝ}
-    (hm : FrameMatchesAt d t j (copyParameter g k q) I) (hv : v ∈ I) (x : Space) :
+theorem linear_rhs_eq_projected {q} {v} {I}
+    (hm : FrameMatchesAt d t j (copyParameter g k q) I) (hv : v ∈ I) x :
     t.linearData.coefficientAlong g k (q, v) x + t.linearData.forcingAlong g k (q, v) =
       TangentProjection.projectedRhs ((copyFrame d g k).normal (q, v))
         ((copyFrame d g k).normalMotion (q, v)) x
         (MovingFrameODE.baseAction ((copyFrame d g k).F (q, v))
           ((copyFrame d g k).shear (q, v)) x)
         (copySource t.source g k (q, v)) ((copyFrame d g k).damping j (q, v)) := by
-  simp only [CommonCoverSolve.LinearData.coefficientAlong, CommonCoverSolve.LinearData.forcingAlong,
+  simp [CommonCoverSolve.LinearData.coefficientAlong, CommonCoverSolve.LinearData.forcingAlong,
     CommonCoverSolve.TangentData.linearData, CommonCoverSolve.negativeTangentProjection_apply,
     ← sub_eq_add_neg, TangentODE.projectedOperator_apply]
   change TangentProjection.projectedRhs
@@ -227,9 +211,9 @@ theorem linear_rhs_eq_projected {q : P × Plane} {v : ℝ} {I : Set ℝ}
   rw [hm.normal v hv, hm.normalMotion v hv, hm.action v hv x, hm.damping v hv]
   rfl
 
-theorem reconstructedPath_hasDerivAt (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (h : Inputs d t j g k Ω a b) {q : P × Plane} (hq : q ∈ Ω)
-    {v : ℝ} (hv : v ∈ Icc a b) :
+theorem reconstructedPath_hasDerivAt (hab : a ≤ b) {Ω}
+    (h : Inputs d t j g k Ω a b) {q} (hq : q ∈ Ω)
+    {v} (hv : v ∈ Icc a b) :
     HasDerivAt (reconstructedPath d t j g k hab q)
       (t.linearData.coefficientAlong g k (q, v) (reconstructedPath d t j g k hab q v) +
         t.linearData.forcingAlong g k (q, v)) v := by
@@ -240,16 +224,16 @@ theorem reconstructedPath_hasDerivAt (hab : a ≤ b) {Ω : Set (P × Plane)}
 
 /-- Equality on the closed interval follows from the actual forced equation
 and the common zero initial value, with no ambient energy estimate. -/
-theorem reconstructedPath_eq_anchoredSolve (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (h : Inputs d t j g k Ω a b) {q : P × Plane} (hq : q ∈ Ω) :
+theorem reconstructedPath_eq_anchoredSolve (hab : a ≤ b) {Ω}
+    (h : Inputs d t j g k Ω a b) {q} (hq : q ∈ Ω) :
     EqOn (reconstructedPath d t j g k hab q) (t.linearData.anchoredSolve g hab k q) (Icc a b) :=
   anchoredSolve_unique_along t.linearData g hab k h.ambient_coefficient h.ambient_forcing hq
     (reconstructedPath_initial d t j g k hab q)
     (fun _ hv => reconstructedPath_hasDerivAt d t j g k hab h hq hv)
 
-theorem reconstructedPath_tangent (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (h : Inputs d t j g k Ω a b) {q : P × Plane} (hq : q ∈ Ω)
-    {v : ℝ} (hv : v ∈ Icc a b) :
+theorem reconstructedPath_tangent (hab : a ≤ b) {Ω}
+    (h : Inputs d t j g k Ω a b) {q} (hq : q ∈ Ω)
+    {v} (hv : v ∈ Icc a b) :
     ⟪t.normal (q.1, ((g.coordinates k q.2).1, v)), reconstructedPath d t j g k hab q v⟫_ℝ = 0 := by
   change ⟪t.normal ((copyParameter g k q).1, ((copyParameter g k q).2, v)), _⟫_ℝ = 0
   rw [(h.compatibility q hq).normal v hv]
@@ -267,21 +251,21 @@ noncomputable def reparamPath (a : ℝ) (z : (P × Plane) × ℝ) : Space :=
 noncomputable def reparamCopy (a : ℝ) (q : P × Plane) : Space :=
   reparamPath d t j g k a (q, (g.coordinates k q.2).2)
 
-theorem reparamPath_eq_reconstructedPath (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (h : Inputs d t j g k Ω a b) {z : (P × Plane) × ℝ} (hz : z ∈ Ω ×ˢ Icc a b) :
+theorem reparamPath_eq_reconstructedPath (hab : a ≤ b) {Ω}
+    (h : Inputs d t j g k Ω a b) {z} (hz : z ∈ Ω ×ˢ Icc a b) :
     reparamPath d t j g k a z = reconstructedPath d t j g k hab z.1 z.2 := by
   unfold reparamPath
   rw [JointODE.reparamSolution_eq_actualSolution hab _ _ _ h.modal_coefficient h.modal_forcing hz]
   rfl
 
-theorem reparamPath_eq_anchoredSolve (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (h : Inputs d t j g k Ω a b) {z : (P × Plane) × ℝ} (hz : z ∈ Ω ×ˢ Icc a b) :
+theorem reparamPath_eq_anchoredSolve (hab : a ≤ b) {Ω}
+    (h : Inputs d t j g k Ω a b) {z} (hz : z ∈ Ω ×ˢ Icc a b) :
     reparamPath d t j g k a z = t.linearData.anchoredSolve g hab k z.1 z.2 := by
   rw [reparamPath_eq_reconstructedPath d t j g k hab h hz]
   exact reconstructedPath_eq_anchoredSolve d t j g k hab h hz.1 hz.2
 
-theorem reparamCopy_eq_copySolve (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (h : Inputs d t j g k Ω a b) {q : P × Plane} (hq : q ∈ Ω)
+theorem reparamCopy_eq_copySolve (hab : a ≤ b) {Ω}
+    (h : Inputs d t j g k Ω a b) {q} (hq : q ∈ Ω)
     (hv : (g.coordinates k q.2).2 ∈ Icc a b) :
     reparamCopy d t j g k a q = t.linearData.copySolve g hab k q :=
   reparamPath_eq_anchoredSolve d t j g k hab h ⟨hq, hv⟩
@@ -298,12 +282,12 @@ theorem currentTime_contDiff : ContDiff ℝ ∞ (currentTime (P := P) g k) :=
 noncomputable def copyInterior (Ω : Set (P × Plane)) (a b : ℝ) : Set (P × Plane) :=
   Ω ∩ (currentTime (P := P) g k) ⁻¹' Ioo a b
 
-theorem copyInterior_isOpen {Ω : Set (P × Plane)} (hΩ : IsOpen Ω) (a b : ℝ) :
+theorem copyInterior_isOpen {Ω : Set (P × Plane)} (hΩ : IsOpen Ω) a b :
     IsOpen (copyInterior g k Ω a b) :=
   hΩ.inter (isOpen_Ioo.preimage (currentTime_contDiff g k).continuous)
 
 omit [NormedSpace ℝ P] in
-theorem reparamCopy_eqOn (hab : a ≤ b) {Ω : Set (P × Plane)}
+theorem reparamCopy_eqOn (hab : a ≤ b) {Ω}
     (h : Inputs d t j g k Ω a b) :
     EqOn (reparamCopy d t j g k a) (t.linearData.copySolve g hab k)
       (copyInterior g k Ω a b) := by
@@ -312,13 +296,12 @@ theorem reparamCopy_eqOn (hab : a ≤ b) {Ω : Set (P × Plane)}
 
 /-- This equality transfers bounds for modal reconstruction to actual full
 jets of the common-cover output; it introduces no energy estimate. -/
-theorem reparamCopy_iteratedFDeriv_eq (hab : a ≤ b) {Ω : Set (P × Plane)}
-    (hΩ : IsOpen Ω) (h : Inputs d t j g k Ω a b) {q : P × Plane}
-    (hq : q ∈ copyInterior g k Ω a b) (n : ℕ) :
+theorem reparamCopy_iteratedFDeriv_eq (hab : a ≤ b) {Ω}
+    (hΩ : IsOpen Ω) (h : Inputs d t j g k Ω a b) {q}
+    (hq : q ∈ copyInterior g k Ω a b) n :
     iteratedFDeriv ℝ n (reparamCopy d t j g k a) q =
       iteratedFDeriv ℝ n (t.linearData.copySolve g hab k) q := by
-  have he := (reparamCopy_eqOn d t j g k hab h).iteratedFDerivWithin (𝕜 := ℝ) n hq
-  simpa only [iteratedFDerivWithin_of_isOpen _ (copyInterior_isOpen g k hΩ a b) hq] using he
+  simpa [iteratedFDerivWithin_of_isOpen _ (copyInterior_isOpen g k hΩ a b) hq] using ((reparamCopy_eqOn d t j g k hab h).iteratedFDerivWithin (𝕜 := ℝ) n hq)
 
 end Bridge
 
@@ -340,33 +323,18 @@ noncomputable def baseOperatorFamily : (ℝ × State) →L[ℝ] (Space →L[ℝ]
         simp [baseOperator_apply, MovingFrameODE.baseAction, MovingFrameODE.pack, MovingFrameODE.tail] <;>
         ring }
 
-@[simp] theorem baseOperatorFamily_apply (z : ℝ × State) :
+@[simp] theorem baseOperatorFamily_apply z :
     baseOperatorFamily z = baseOperator z.1 z.2 := rfl
 
-theorem projectedOperator_continuousOn {X H : Type*} [TopologicalSpace X]
+theorem projectedOperator_continuousOn {X H} [TopologicalSpace X]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-    {S : Set X} {n nd : X → H} {A : X → H →L[ℝ] H} {δ : X → ℝ}
+    {S} {n nd} {A : X → H →L[ℝ] H} {δ}
     (hn : ContinuousOn n S) (hnd : ContinuousOn nd S) (hA : ContinuousOn A S)
     (hδ : ContinuousOn δ S) (hne : ∀ z ∈ S, n z ≠ 0) :
-    ContinuousOn (fun z => TangentODE.projectedOperator (n z) (nd z) (A z) (δ z)) S := by
-  have hlin : ContinuousOn (fun z => (innerSL ℝ (n z)).comp (A z) - innerSL ℝ (nd z)) S :=
-    (((innerSL ℝ).continuous.comp_continuousOn hn).clm_comp hA).sub
-      ((innerSL ℝ).continuous.comp_continuousOn hnd)
-  have hv : ContinuousOn (fun z => (⟪n z, n z⟫_ℝ)⁻¹ • n z) S :=
-    ((hn.inner hn).inv₀ (fun z hz => inner_self_ne_zero.mpr (hne z hz))).smul hn
-  have ho : ContinuousOn (fun z =>
+    ContinuousOn (fun z => TangentODE.projectedOperator (n z) (nd z) (A z) (δ z)) S := (hA.neg.add (isBoundedBilinearMap_smulRight.continuous.comp_continuousOn (((((innerSL ℝ).continuous.comp_continuousOn hn).clm_comp hA).sub
+      ((innerSL ℝ).continuous.comp_continuousOn hnd) : ContinuousOn (fun z => (innerSL ℝ (n z)).comp (A z) - innerSL ℝ (nd z)) S).prodMk (((hn.inner hn).inv₀ (fun z hz => inner_self_ne_zero.2 (hne z hz))).smul hn : ContinuousOn (fun z => (⟪n z, n z⟫_ℝ)⁻¹ • n z) S)) : ContinuousOn (fun z =>
       ((innerSL ℝ (n z)).comp (A z) - innerSL ℝ (nd z)).smulRight
-        ((⟪n z, n z⟫_ℝ)⁻¹ • n z)) S :=
-    isBoundedBilinearMap_smulRight.continuous.comp_continuousOn (hlin.prodMk hv)
-  exact (hA.neg.add ho).sub (hδ.smul continuousOn_const)
-
-theorem projectedForcing_continuousOn {X : Type*} [TopologicalSpace X]
-    {S : Set X} {n f : X → Space} (hn : ContinuousOn n S) (hf : ContinuousOn f S)
-    (hne : ∀ z ∈ S, n z ≠ 0) :
-    ContinuousOn (fun z => -TangentProjection.tangentProj (n z) (f z)) S := by
-  unfold TangentProjection.tangentProj
-  exact (hf.fun_sub (((hn.inner hf).div (hn.inner hn)
-    (fun z hz => inner_self_ne_zero.mpr (hne z hz))).fun_smul hn)).fun_neg
+        ((⟪n z, n z⟫_ℝ)⁻¹ • n z)) S)).sub (hδ.smul continuousOn_const)
 
 section SmoothFrame
 
@@ -385,21 +353,24 @@ theorem frame_normalMotion_continuousOn (h : d.SmoothOn S) : ContinuousOn d.norm
       ((h.betaDot.continuousOn.smul (h.frame 0).continuousOn).add
         ((h.beta.continuousOn.mul h.rotation.continuousOn).smul (h.frame 1).continuousOn)))
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 theorem frame_baseOperator_continuousOn (h : d.SmoothOn S) :
     ContinuousOn (fun z => baseOperator (d.F z) (d.shear z)) S := by
   have hc : ContinuousOn (fun z => baseOperatorFamily (d.F z, d.shear z)) S :=
     baseOperatorFamily.continuous.comp_continuousOn (h.F.continuousOn.prodMk h.shear.continuousOn)
-  simpa only [baseOperatorFamily_apply] using hc
+  simpa [baseOperatorFamily_apply] using hc
 
 end SmoothFrame
 
-theorem reindex_smoothOn {P Q : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    [NormedAddCommGroup Q] [NormedSpace ℝ Q] (d : PrimaryODE.FrameData P) (φ : Q → P)
+theorem reindex_smoothOn {P Q} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    [NormedAddCommGroup Q] [NormedSpace ℝ Q] d φ
     {S : Set (P × ℝ)} {Ω : Set (Q × ℝ)} (hd : d.SmoothOn S)
-    (hφ : ContDiffOn ℝ ∞ (fun z : Q × ℝ => (φ z.1, z.2)) Ω)
-    (hmap : MapsTo (fun z : Q × ℝ => (φ z.1, z.2)) Ω S) :
-    (reindex d φ).SmoothOn Ω := by
-  exact ⟨hd.beta.comp hφ hmap, hd.betaDot.comp hφ hmap, hd.rho.comp hφ hmap,
+    (hφ : ContDiffOn ℝ ∞ (fun z => (φ z.1, z.2)) Ω)
+    (hmap : MapsTo (fun z => (φ z.1, z.2)) Ω S) :
+    (reindex d φ).SmoothOn Ω := ⟨hd.beta.comp hφ hmap, hd.betaDot.comp hφ hmap, hd.rho.comp hφ hmap,
     hd.rhoDot.comp hφ hmap, hd.rotation.comp hφ hmap, hd.F.comp hφ hmap,
     hd.shear.comp hφ hmap, fun i => (hd.frame i).comp hφ hmap,
     hd.eigenvalue.comp hφ hmap, hd.eigenvector.comp hφ hmap,
@@ -411,39 +382,48 @@ section CanonicalInputs
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   (d : PrimaryODE.FrameData (P × ℝ)) (g : CommonCoverSolve.Geometry) (k : Frequency)
 
-theorem copySource_contDiffOn {f : P × Plane → Space} {S : Set (P × Plane)}
-    {Ω : Set ((P × Plane) × ℝ)} (hf : ContDiffOn ℝ ∞ f S)
-    (hmap : MapsTo (fun z : (P × Plane) × ℝ => (z.1.1, g.path k z.1.2 z.2)) Ω S) :
+theorem copySource_contDiffOn {f} {S : Set (P × Plane)}
+    {Ω} (hf : ContDiffOn ℝ ∞ f S)
+    (hmap : MapsTo (fun z => (z.1.1, g.path k z.1.2 z.2)) Ω S) :
     ContDiffOn ℝ ∞ (copySource f g k) Ω :=
   hf.comp (g.pathArgument_contDiff k).contDiffOn hmap
 
 /-- For the concrete tangent datum built from the moving frame, no matching
 or ambient continuity obligation is left over: smooth inputs and the actual
 frame kinematics imply every bridge hypothesis. -/
-theorem inputs_of_smooth_frame (j : ℤ) (f : P × Plane → Space)
-    {Ω : Set (P × Plane)} {a b : ℝ}
+theorem inputs_of_smooth_frame j f
+    {Ω} {a b}
     (hd : (copyFrame d g k).SmoothOn (Ω ×ˢ Icc a b))
     (hf : ContDiffOn ℝ ∞ (copySource f g k) (Ω ×ˢ Icc a b))
     (hk : ∀ q ∈ Ω, d.Kinematics (copyParameter g k q) (Icc a b)) :
     Inputs d (frameTangentData d j f) j g k Ω a b := by
   have hn : ContinuousOn (copyFrame d g k).normal (Ω ×ˢ Icc a b) := frame_normal_continuousOn hd
-  have hnd : ContinuousOn (copyFrame d g k).normalMotion (Ω ×ˢ Icc a b) :=
-    frame_normalMotion_continuousOn hd
   have hn0 : ∀ z ∈ Ω ×ˢ Icc a b, (copyFrame d g k).normal z ≠ 0 := by
     intro z hz
     exact MovingFrameODE.normal_ne_zero _ ((hk z.1 hz.1).beta_ne_zero z.2 hz.2)
   refine ⟨(hd.coefficient j).continuousOn, (hd.forcing hf).continuousOn, ?_, ?_, hk,
-    fun q _ => frameTangentData_matches d j f (copyParameter g k q) _⟩
+    fun q _ => (fun {P : Type} d
+      j f (q : P × ℝ) I ↦ show FrameMatchesAt d (frameTangentData d j f) j q I by
+        constructor
+        · intro v hv; rfl
+        · intro v hv; rfl
+        · intro v hv x; rfl
+        · intro v hv; rfl) d j f (copyParameter g k q) _⟩
   · change ContinuousOn (fun z => TangentODE.projectedOperator ((copyFrame d g k).normal z)
       ((copyFrame d g k).normalMotion z)
       (baseOperator ((copyFrame d g k).F z) ((copyFrame d g k).shear z))
       ((copyFrame d g k).damping j z)) (Ω ×ˢ Icc a b)
-    exact projectedOperator_continuousOn hn hnd (frame_baseOperator_continuousOn hd)
+    exact projectedOperator_continuousOn hn (frame_normalMotion_continuousOn hd : ContinuousOn (copyFrame d g k).normalMotion (Ω ×ˢ Icc a b)) (frame_baseOperator_continuousOn hd)
       (continuousOn_const.mul hd.viscosity.continuousOn) hn0
   · change ContinuousOn (fun z => CommonCoverSolve.negativeTangentProjection
       ((copyFrame d g k).normal z) (copySource f g k z)) (Ω ×ˢ Icc a b)
-    simpa only [CommonCoverSolve.negativeTangentProjection_apply] using
-      projectedForcing_continuousOn hn hf.continuousOn hn0
+    simpa [CommonCoverSolve.negativeTangentProjection_apply] using
+      (fun {X : Type} [TopologicalSpace X]
+      {S : Set X} {n f : X → Space} (hn : ContinuousOn n S) (hf : ContinuousOn f S)
+      (hne : ∀ z ∈ S, n z ≠ 0) ↦ show ContinuousOn (fun z => -TangentProjection.tangentProj (n z) (f z)) S by
+          unfold TangentProjection.tangentProj
+          exact (hf.fun_sub (((hn.inner hf).div (hn.inner hn)
+            (fun z hz => inner_self_ne_zero.2 (hne z hz))).fun_smul hn)).fun_neg) hn hf.continuousOn hn0
 
 end CanonicalInputs
 

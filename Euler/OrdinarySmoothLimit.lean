@@ -51,36 +51,33 @@ structure SmoothLimitData (A : ℕ → Icc (0 : ℝ) T → SmoothL2Field Space)
 
 theorem nonempty_smoothLimitData (hT : 0 ≤ T)
     (A : ℕ → Icc (0 : ℝ) T → SmoothL2Field Space)
-    (hA : ∀ k n, Continuous (fun t => (A k t).jetLp n))
-    (hb : ∀ q, ∃ M : ℝ, ∀ k t, tensorNorm q (A k t) ≤ M)
+    hA
+    (hb : ∀ q, ∃ M, ∀ k t, tensorNorm q (A k t) ≤ M)
     (h0 : CauchySeq (fun k => fieldPath (A k) (hA k))) : Nonempty (SmoothLimitData A hA) := by
   obtain ⟨u,hu⟩ := cauchySeq_tendsto_of_complete h0
   choose v hv using exists_sobolevPath_limit hT A hA hb h0
-  have he (q : ℕ) : (valueOperator 1 q).compLeftContinuous ℝ (Icc (0 : ℝ) T) (v q)=
-      ordinaryLift.toContinuousLinearMap.compLeftContinuous ℝ (Icc (0 : ℝ) T) u := by
-    let L := (valueOperator 1 q).compLeftContinuous ℝ (Icc (0 : ℝ) T)
-    let R := ordinaryLift.toContinuousLinearMap.compLeftContinuous ℝ (Icc (0 : ℝ) T)
-    have hleft := (L.continuous.tendsto (v q)).comp (hv q)
-    have hright := (R.continuous.tendsto u).comp hu
-    have heq : (fun k => L (sobolevPath (A k) (hA k) q))=
-        fun k => R (fieldPath (A k) (hA k)) := by
-      funext k
-      apply ContinuousMap.ext
-      intro t
-      exact ordinarySobolev_value q (A k t).toLp (A k t).translation_contDiff
-    simp only [Function.comp_def] at hleft
-    rw [heq] at hleft
-    exact tendsto_nhds_unique hleft hright
   let B : SobolevTower T := {
     field := u
     realization := v
-    value_eq := fun q t => congrArg (fun p : C(Icc (0 : ℝ) T,LiftL2 1) => p t) (he q) }
+    value_eq := fun q t => congrArg (fun p => p t) ((fun q ↦ show (valueOperator 1 q).compLeftContinuous ℝ (Icc (0 : ℝ) T) (v q)=
+      ordinaryLift.toContinuousLinearMap.compLeftContinuous ℝ (Icc (0 : ℝ) T) u by
+        let L := (valueOperator 1 q).compLeftContinuous ℝ (Icc (0 : ℝ) T)
+        let R := ordinaryLift.toContinuousLinearMap.compLeftContinuous ℝ (Icc (0 : ℝ) T)
+        have hB := (L.continuous.tendsto (v q)).comp (hv q)
+        simp [Function.comp_def] at hB
+        rw [(show (fun k => L (sobolevPath (A k) (hA k) q))=
+            fun k => R (fieldPath (A k) (hA k)) by
+            funext k
+            apply ContinuousMap.ext
+            intro t
+            exact ordinarySobolev_value q (A k t).toLp (A k t).translation_contDiff)] at hB
+        exact tendsto_nhds_unique hB ((R.continuous.tendsto u).comp hu)) q) }
   exact ⟨⟨B,hu,hv⟩⟩
 
 def smoothLimitData (hT : 0 ≤ T)
     (A : ℕ → Icc (0 : ℝ) T → SmoothL2Field Space)
     (hA : ∀ k n, Continuous (fun t => (A k t).jetLp n))
-    (hb : ∀ q, ∃ M : ℝ, ∀ k t, tensorNorm q (A k t) ≤ M)
+    (hb : ∀ q, ∃ M, ∀ k t, tensorNorm q (A k t) ≤ M)
     (h0 : CauchySeq (fun k => fieldPath (A k) (hA k))) : SmoothLimitData A hA :=
   Classical.choice (nonempty_smoothLimitData hT A hA hb h0)
 
@@ -91,7 +88,7 @@ variable {A : ℕ → Icc (0 : ℝ) T → SmoothL2Field Space}
 
 abbrev field (t : Icc (0 : ℝ) T) : SmoothL2Field Space := L.tower.smoothField t
 
-theorem field_continuous (n : ℕ) : Continuous (fun t => (L.field t).jetLp n) :=
+theorem field_continuous n : Continuous (fun t => (L.field t).jetLp n) :=
   L.tower.smoothField_jet_continuous n
 
 theorem fieldPath_eq : fieldPath L.field L.field_continuous=L.tower.field := by
@@ -99,39 +96,34 @@ theorem fieldPath_eq : fieldPath L.field L.field_continuous=L.tower.field := by
   exact L.tower.smoothField_toLp
 
 theorem fieldPath_convergence :
-    Tendsto (fun k => fieldPath (A k) (hA k)) atTop (𝓝 (fieldPath L.field L.field_continuous)) := by
-  rw [L.fieldPath_eq]
-  exact L.value_convergence
+    Tendsto (fun k => fieldPath (A k) (hA k)) atTop (𝓝 (fieldPath L.field L.field_continuous)) := by simp [L.fieldPath_eq, L.value_convergence]
 
-theorem jetPath_convergence (n : ℕ) :
+theorem jetPath_convergence n :
     Tendsto (fun k => jetPath (A k) (hA k) n) atTop (𝓝 (jetPath L.field L.field_continuous n)) := by
   let C := (ordinaryTensorOperator n).compLeftContinuous ℝ (Icc (0 : ℝ) T)
-  have h := (C.continuous.tendsto (L.tower.realization n)).comp (L.sobolev_convergence n)
-  have ha (k : ℕ) : C (sobolevPath (A k) (hA k) n)=jetPath (A k) (hA k) n := by
-    apply ContinuousMap.ext
-    intro t
-    exact ordinaryTensorOperator_apply (A k t) n
-  have hb : C (L.tower.realization n)=jetPath L.field L.field_continuous n := by
-    apply ContinuousMap.ext
-    exact L.tower.tensorOperator_realization n
-  simpa only [Function.comp_def,ha,hb] using h
+  simpa [Function.comp_def,(fun k ↦ show C (sobolevPath (A k) (hA k) n)=jetPath (A k) (hA k) n by
+      apply ContinuousMap.ext
+      intro t
+      exact ordinaryTensorOperator_apply (A k t) n),(show C (L.tower.realization n)=jetPath L.field L.field_continuous n by
+      apply ContinuousMap.ext
+      exact L.tower.tensorOperator_realization n)] using ((C.continuous.tendsto (L.tower.realization n)).comp (L.sobolev_convergence n))
 
-theorem jet_convergence (n : ℕ) (t : Icc (0 : ℝ) T) :
+theorem jet_convergence n t :
     Tendsto (fun k => (A k t).jetLp n) atTop (𝓝 ((L.field t).jetLp n)) :=
   ((ContinuousMap.evalCLM ℝ t).continuous.tendsto _).comp (L.jetPath_convergence n)
 
-theorem toLp_convergence (t : Icc (0 : ℝ) T) :
+theorem toLp_convergence t :
     Tendsto (fun k => (A k t).toLp) atTop (𝓝 ((L.field t).toLp)) :=
   ((ContinuousMap.evalCLM ℝ t).continuous.tendsto _).comp L.fieldPath_convergence
 
-theorem tensorNorm_convergence (q : ℕ) (t : Icc (0 : ℝ) T) :
+theorem tensorNorm_convergence q t :
     Tendsto (fun k => tensorNorm q (A k t)) atTop (𝓝 (tensorNorm q (L.field t))) :=
   tendsto_finsetSum _ (fun n _ => (L.jet_convergence n t).norm)
 
-theorem tensorNorm_bound (q : ℕ) (M : ℝ)
-    (hb : ∀ k t, tensorNorm q (A k t) ≤ M) (t : Icc (0 : ℝ) T) :
+theorem tensorNorm_bound q M
+    (hb : ∀ k t, tensorNorm q (A k t) ≤ M) t :
     tensorNorm q (L.field t) ≤ M :=
-  le_of_tendsto (L.tensorNorm_convergence q t) (Eventually.of_forall (fun k => hb k t))
+  le_of_tendsto (L.tensorNorm_convergence q t) (Eventually.of_forall (hb · t))
 
 end SmoothLimitData
 end EulerOrdinarySobolev

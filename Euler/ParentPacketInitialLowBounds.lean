@@ -27,17 +27,15 @@ namespace EulerPacketPhysicalLowBounds
 
 open EulerSmoothLimit EulerPeriodicProfile
 
-theorem norm_le_of_shear_error (V : Matrix) (amp δ θ ev size : ℝ) (r w : Space)
+theorem norm_le_of_shear_error V amp δ θ ev size r w
     (hamp : 0 ≤ amp) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hsize : amp*(‖r‖*‖w‖) ≤ δ*size)
     (herr : ‖V-shearTerm amp (deriv (profile δ) θ) r w‖ ≤ ev) : ‖V‖ ≤ size+ev := by
-  have hshear : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size :=
-    (shearTerm_norm_le amp _ δ r w hamp (profile_deriv_abs δ hδ hδ1 θ)).trans
-      ((div_le_iff₀ hδ).2 (by linarith only [hsize]))
   have h := norm_of_remainder V 0 (shearTerm amp (deriv (profile δ) θ) r w) ev
-    (by simpa only [sub_zero] using herr)
-  simp only [norm_zero,zero_add] at h
-  exact h.trans (add_le_add hshear le_rfl)
+    (by simpa [sub_zero] using herr)
+  simp [norm_zero,zero_add] at h
+  exact h.trans (add_le_add ((shearTerm_norm_le amp _ δ r w hamp (profile_deriv_abs δ hδ hδ1 θ)).trans
+      ((div_le_iff₀ hδ).2 (by linarith only [hsize])) : ‖shearTerm amp (deriv (profile δ) θ) r w‖ ≤ size) le_rfl)
 
 end EulerPacketPhysicalLowBounds
 
@@ -72,8 +70,8 @@ variable {τ : ℝ} {hτ : 0 < τ} {hτT : τ < A.T}
 
 include hk hδ hδ1 in
 theorem exactPacket_bad_gradient_increment
-    (ev ep : ℝ) (herr : E.SourceErrors m hm J support hSupport B residual k G hball hs ev ep)
-    (t : Icc (0 : ℝ) A.T) (ht : scaledTime τ F.a F.epsilon t ≤ 1) (x : Space) :
+    ev ep (herr : E.SourceErrors m hm J support hSupport B residual k G hball hs ev ep)
+    (t : Icc (0 : ℝ) A.T) (ht : scaledTime τ F.a F.epsilon t ≤ 1) x :
     ‖fderiv ℝ (fun y => A.exactPacketVelocity m hm J support hSupport B residual k E.inverse.field E.velocity (t,y)) x-
       fderiv ℝ (fun y => E.velocity (t,y)) x‖ ≤ G.hchild*G.badRatio+ev := by
   rw [(E.exactPacket_derivative_split m hm J support hSupport B residual k hk t x).1,add_sub_cancel_left]
@@ -82,20 +80,18 @@ theorem exactPacket_bad_gradient_increment
     ((A.transverseData m hm J support hSupport).normal.field t (E.inverse.normalized t (A.ell⁻¹ • x)))
     (canonicalVelocity τ hτ hτT H G.terminal hs t (E.inverse.normalized t (A.ell⁻¹ • x)))
     (G.primaryAmplitude_nonneg hball) hδ hδ1
-  · simpa only [mul_assoc] using G.bad_primary_size hball t ht (E.inverse.normalized t (A.ell⁻¹ • x)) hs
+  · simpa [mul_assoc] using G.bad_primary_size hball t ht (E.inverse.normalized t (A.ell⁻¹ • x)) hs
   · exact (herr t (A.ell⁻¹ • x)).1
 
 include hk hδ hδ1 in
 theorem exactPacket_initial_gradient_increment
-    (ev ep : ℝ) (herr : E.SourceErrors m hm J support hSupport B residual k G hball hs ev ep)
-    (x : Space) :
+    ev ep (herr : E.SourceErrors m hm J support hSupport B residual k G hball hs ev ep)
+    x :
     ‖fderiv ℝ (fun y => A.exactPacketVelocity m hm J support hSupport B residual k E.inverse.field E.velocity (0,y)) x-
       fderiv ℝ (fun y => E.velocity (0,y)) x‖ ≤ G.hchild*G.badRatio+ev := by
   apply E.exactPacket_bad_gradient_increment m hm J support hSupport B residual k hk G hball hs hδ hδ1 ev ep herr A.zeroTime _ x
   change (F.a/F.epsilon)*(0-τ) ≤ 1
-  have h : (F.a/F.epsilon)*(0-τ) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos (div_nonneg G.a_pos.le G.epsilon_pos.le) (by linarith only [hτ])
-  linarith only [h]
+  linarith only [(mul_nonpos_of_nonneg_of_nonpos (div_nonneg G.a_pos.le G.epsilon_pos.le) (by linarith only [hτ]) : (F.a/F.epsilon)*(0-τ) ≤ 0)]
 
 end Joined
 
@@ -107,8 +103,8 @@ variable {F : ParentFrame (A.transverseData m hm J support hSupport) 0}
 
 include hk hδ hδ1 in
 theorem exactForwardPacket_early_gradient_increment
-    (ev ep : ℝ) (herr : E.ForwardSourceErrors m hm J support hSupport B residual k G hball ev ep)
-    (t : Icc (0 : ℝ) A.T) (ht : scaledTime 0 F.a F.epsilon t ≤ 1) (x : Space) :
+    ev ep (herr : E.ForwardSourceErrors m hm J support hSupport B residual k G hball ev ep)
+    (t : Icc (0 : ℝ) A.T) (ht : scaledTime 0 F.a F.epsilon t ≤ 1) x :
     ‖fderiv ℝ (fun y => A.exactPacketVelocity m hm J support hSupport B residual k E.inverse.field E.velocity (t,y)) x-
       fderiv ℝ (fun y => E.velocity (t,y)) x‖ ≤ G.hchild*G.earlyRatio+ev := by
   rw [(E.exactPacket_derivative_split m hm J support hSupport B residual k hk t x).1,add_sub_cancel_left]
@@ -117,13 +113,13 @@ theorem exactForwardPacket_early_gradient_increment
     ((A.transverseData m hm J support hSupport).normal.field t (E.inverse.normalized t (A.ell⁻¹ • x)))
     (EulerPacketForwardFactorization.canonicalVelocity (A.transverseData m hm J support hSupport) G.initialCoordinate t (E.inverse.normalized t (A.ell⁻¹ • x)))
     (G.primaryAmplitude_nonneg hball) hδ hδ1
-  · simpa only [mul_assoc] using G.early_primary_size hball t ht (E.inverse.normalized t (A.ell⁻¹ • x))
+  · simpa [mul_assoc] using G.early_primary_size hball t ht (E.inverse.normalized t (A.ell⁻¹ • x))
   · exact (herr t (A.ell⁻¹ • x)).1
 
 include hk hδ hδ1 in
 theorem exactForwardPacket_initial_gradient_increment
-    (ev ep : ℝ) (herr : E.ForwardSourceErrors m hm J support hSupport B residual k G hball ev ep)
-    (x : Space) :
+    ev ep (herr : E.ForwardSourceErrors m hm J support hSupport B residual k G hball ev ep)
+    x :
     ‖fderiv ℝ (fun y => A.exactPacketVelocity m hm J support hSupport B residual k E.inverse.field E.velocity (0,y)) x-
       fderiv ℝ (fun y => E.velocity (0,y)) x‖ ≤ G.hchild*G.earlyRatio+ev := by
   apply E.exactForwardPacket_early_gradient_increment m hm J support hSupport B residual k hk G hball hδ hδ1 ev ep herr A.zeroTime _ x

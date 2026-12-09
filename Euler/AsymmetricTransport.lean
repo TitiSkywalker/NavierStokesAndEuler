@@ -33,23 +33,20 @@ local instance asymmetricSpace (q : ℕ) : NormedSpace ℝ (SobolevSpace period 
 def asymmetricTransport {s : ℕ} (hs : 6 ≤ s)
     (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1) :
     SobolevSpace period s →L[ℝ] SobolevSpace period (s+1) →L[ℝ] SobolevSpace period s :=
-  ∑ i : Fin 4, (productHqBilinear period hs (L i) (hL i)).bilinearComp
+  ∑ i, (productHqBilinear period hs (L i) (hL i)).bilinearComp
     (ContinuousLinearMap.id ℝ (SobolevSpace period s)) (derivativeOperator period s i)
 
 /-- The literal scalar-times-derivative formula of asymmetric transport. -/
-theorem asymmetricTransport_apply {s : ℕ} (hs : 6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u : SobolevSpace period s) (v : SobolevSpace period (s+1)) :
-    asymmetricTransport period hs L hL u v = ∑ i : Fin 4,
-      productHq period hs (L i) (hL i) u (derivativeOperator period s i v) := by
-  simp only [asymmetricTransport, sum_apply, ContinuousLinearMap.bilinearComp_apply,
-    ContinuousLinearMap.id_apply, productHqBilinear_apply]
+theorem asymmetricTransport_apply {s} hs
+    L hL
+    u v :
+    asymmetricTransport period hs L hL u v = ∑ i,
+      productHq period hs (L i) (hL i) u (derivativeOperator period s i v) := by aesop
 
 /-- The asymmetric map agrees with the already constructed genuine transport on common inputs. -/
-theorem asymmetricTransport_eq {s : ℕ} (hs : 6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1)
-    (u v : SobolevSpace period (s+1)) :
-    asymmetricTransport period hs L hL (truncateOperator period s u) v = transportBilinear period hs L hL u v := by
-  rw [asymmetricTransport_apply, transportBilinear_apply]
+theorem asymmetricTransport_eq {s} hs
+    L hL
+    u v :
+    asymmetricTransport period hs L hL (truncateOperator period s u) v = transportBilinear period hs L hL u v := by aesop
 
 end EulerAsymmetricTransport

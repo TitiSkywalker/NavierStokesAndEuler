@@ -28,6 +28,7 @@ public import Init.Prelude
 public import Init.SimpLemmas
 public import Init.Tactics
 public import Lean.Meta.Tactic.NormCast
+open EulerPacketForwardPrimary
 
 @[expose] public section
 
@@ -65,50 +66,46 @@ namespace Budget
 variable (L : Budget D (Fin 4) 6)
   (N : EulerTransversePacketJoin.NormalBudget D 6 L.R)
 
-theorem scalar_grade_bound_pred (C : ℝ) (W : GradeGuards (P := P) L N C)
-    (G : Forcing P D raw) (I : InitialData P D)
-    (c : ℝ) (hc : 0 < c) (d e : ℕ) (hroom : d+3 ≤ e)
+theorem scalar_grade_bound_pred C (W : GradeGuards (P := P) L N C)
+    (G : Forcing P D raw) I
+    c hc d e (hroom : d+3 ≤ e)
     (hforce : ∀ n, block standardDirection 6 (fun a => pathTranslate P a
       (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ (c*C)*majorant L.R d n)
     (hinitial : ∀ n, block standardDirection 6
-      (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n) :
+      (translate P · (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n) :
     ((scalarField G I).normalized D.T_pos.le (c • L.g)
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 (e-1) := by
-  have hb : ((scalarField G I).normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R ((L.pressureAmplitude (P := P) N*C)*c) (d+1) := by
-    apply scalarEmbeddingField_normalized_bound _ _ _ _ D.T_pos.le L.g L.positive
-    intro n
-    simpa only [mul_assoc,mul_left_comm] using
-      L.pressure_bound N G I (c*C) (mul_nonneg hc.le W.data_nonneg) d hforce hinitial n
-  have hnonneg := mul_nonneg (L.pressureAmplitude_nonneg (P := P) N) W.data_nonneg
-  have hcost : L.pressureAmplitude (P := P) N*C ≤ L.R := by
-    linarith [W.pressureGradient]
-  exact (hb.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
-    L.radius_one hnonneg hcost (by omega)
+  have hA := mul_nonneg (L.pressureAmplitude_nonneg (P := P) N) W.data_nonneg
+  exact ((show ((scalarField G I).normalized D.T_pos.le L.g L.positive).WordBound
+      6 L.R ((L.pressureAmplitude (P := P) N*C)*c) (d+1) by
+      apply scalarEmbeddingField_normalized_bound _ _ _ _ D.T_pos.le L.g L.positive
+      intro n
+      simpa [mul_assoc,mul_left_comm] using
+        L.pressure_bound N G I (c*C) (mul_nonneg hc.le W.data_nonneg) d hforce hinitial n).scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
+    L.radius_one hA (show L.pressureAmplitude (P := P) N*C ≤ L.R by linarith [W.pressureGradient]) (by omega)
 
-theorem angular_grade_bound (C : ℝ) (W : GradeGuards (P := P) L N C)
-    (G : Forcing P D raw) (I : InitialData P D)
-    (c : ℝ) (hc : 0 < c) (d e : ℕ) (hroom : d+3 ≤ e)
+theorem angular_grade_bound C (W : GradeGuards (P := P) L N C)
+    (G : Forcing P D raw) I
+    c hc d e (hroom : d+3 ≤ e)
     (hforce : ∀ n, block standardDirection 6 (fun a => pathTranslate P a
       (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ (c*C)*majorant L.R d n)
     (hinitial : ∀ n, block standardDirection 6
-      (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n) :
+      (translate P · (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n) :
     ((angularField G I).normalized D.T_pos.le (c • L.g)
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 e := by
-  have hh := angularGradientField_normalized_bound _ _ _ _ D.T_pos.le
-    (c • L.g) (smul_profile_pos L.g L.positive c hc)
-    D.m₀ D.m₀_unit.le (zero_le_one.trans L.radius_one) zero_le_one
-    (L.scalar_grade_bound_pred N C W G I c hc d e hroom hforce hinitial)
-  simpa only [angularField,Field.normalized_path,
-    show e-1+1=e by omega] using hh
+  simpa [angularField,Field.normalized_path,
+    show e-1+1=e by omega] using (angularGradientField_normalized_bound _ _ _ _ D.T_pos.le
+        (c • L.g) (smul_profile_pos L.g L.positive c hc)
+        D.m₀ D.m₀_unit.le (zero_le_one.trans L.radius_one) zero_le_one
+        (L.scalar_grade_bound_pred N C W G I c hc d e hroom hforce hinitial))
 
-theorem scalar_grade_bound (C : ℝ) (W : GradeGuards (P := P) L N C)
-    (G : Forcing P D raw) (I : InitialData P D)
-    (c : ℝ) (hc : 0 < c) (d e : ℕ) (hroom : d+3 ≤ e)
+theorem scalar_grade_bound C (W : GradeGuards (P := P) L N C)
+    (G : Forcing P D raw) I
+    c hc d e (hroom : d+3 ≤ e)
     (hforce : ∀ n, block standardDirection 6 (fun a => pathTranslate P a
       (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ (c*C)*majorant L.R d n)
     (hinitial : ∀ n, block standardDirection 6
-      (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n) :
+      (translate P · (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n) :
     ((scalarField G I).normalized D.T_pos.le (c • L.g)
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 e :=
   (L.scalar_grade_bound_pred N C W G I c hc d e hroom hforce hinitial).mono_shift
@@ -116,8 +113,8 @@ theorem scalar_grade_bound (C : ℝ) (W : GradeGuards (P := P) L N C)
 
 theorem forced_scalar_and_angular_grade_bound
     (W : GradeGuards (P := P) L N 1)
-    (G : Forcing P D raw) (F : Field P D.T raw) (c : ℝ) (hc : 0 < c)
-    (p : ℕ) (hp : 2 ≤ p)
+    (G : Forcing P D raw) (F : Field P D.T raw) c hc
+    p (hp : 2 ≤ p)
     (hforce : (F.normalized D.T_pos.le (c • L.g)
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 (highForceShift p)) :
     ((scalarField G (InitialData.zero P D)).normalized D.T_pos.le (c • L.g)
@@ -128,37 +125,36 @@ theorem forced_scalar_and_angular_grade_bound
       6 L.R (c*1) (highForceShift p) :=
     (hforce.unscale_profile D.T_pos.le L.g L.positive c hc).transfer _
   have hi (n : ℕ) : block standardDirection 6
-      (fun a => translate P a ((InitialData.zero P D).value : CylinderL2 P U)) n 0 ≤
+      (translate P · ((InitialData.zero P D).value : CylinderL2 P U)) n 0 ≤
         (c*1)*majorant L.R (highForceShift p) n := by
-    simpa only [InitialData.zero,Submodule.coe_zero,map_zero,block_zero_function,mul_one] using
+    simpa [InitialData.zero,Submodule.coe_zero,map_zero,block_zero_function,mul_one] using
       mul_nonneg hc.le (majorant_nonneg L.R (zero_le_one.trans L.radius_one) (highForceShift p) n)
-  have hroom : highForceShift p+3 ≤ highShift p := by
-    simp only [highForceShift,highShift]
+  have hA : highForceShift p+3 ≤ highShift p := by
+    simp [highForceShift,highShift]
     omega
-  exact ⟨L.scalar_grade_bound N 1 W G (InitialData.zero P D) c hc _ _ hroom hf hi,
-    L.angular_grade_bound N 1 W G (InitialData.zero P D) c hc _ _ hroom hf hi⟩
+  exact ⟨L.scalar_grade_bound N 1 W G (InitialData.zero P D) c hc _ _ hA hf hi,
+    L.angular_grade_bound N 1 W G (InitialData.zero P D) c hc _ _ hA hf hi⟩
 
 theorem primary_scalar_and_angular_grade_bound
-    (C : ℝ) (W : GradeGuards (P := P) L N C) (Y : InitialData P D)
-    (α : ℝ) (hα : 0 < α)
+    C (W : GradeGuards (P := P) L N C) (Y : InitialData P D)
+    α hα
     (hYb : ∀ n, block standardDirection 6
-      (fun a => translate P a (Y.value : CylinderL2 P U)) n 0 ≤ (α*C)*majorant L.R 0 n) :
-    ((scalarField (EulerPacketForwardPrimary.forcing D) Y).normalized D.T_pos.le (α • L.g)
+      (translate P · (Y.value : CylinderL2 P U)) n 0 ≤ (α*C)*majorant L.R 0 n) :
+    ((scalarField (forcing D) Y).normalized D.T_pos.le (α • L.g)
       (smul_profile_pos L.g L.positive α hα)).WordBound 6 L.R 1 (highShift 1) ∧
-    ((angularField (EulerPacketForwardPrimary.forcing D) Y).normalized D.T_pos.le (α • L.g)
+    ((angularField (forcing D) Y).normalized D.T_pos.le (α • L.g)
       (smul_profile_pos L.g L.positive α hα)).WordBound 6 L.R 1 (highShift 1) := by
-  let G := EulerPacketForwardPrimary.forcing (P := P) D
+  let G := forcing (P := P) D
   have hf (n : ℕ) : block standardDirection 6 (fun a => pathTranslate P a
       (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ (α*C)*majorant L.R 0 n := by
-    have hh : HistoryData.forcingPath G = 0 := by
-      unfold HistoryData.forcingPath
-      rw [EulerPacketForwardPrimary.forcing_path_zero,map_zero]
-    simpa only [hh,map_zero,block_zero_function] using
+    simpa [(show HistoryData.forcingPath G = 0 by
+        unfold HistoryData.forcingPath
+        rw [forcing_path_zero,map_zero]),map_zero,block_zero_function] using
       mul_nonneg (mul_nonneg hα.le W.data_nonneg)
         (majorant_nonneg L.R (zero_le_one.trans L.radius_one) 0 n)
-  have hroom : 0+3 ≤ highShift 1 := by norm_num [highShift]
-  exact ⟨L.scalar_grade_bound N C W G Y α hα 0 _ hroom hf hYb,
-    L.angular_grade_bound N C W G Y α hα 0 _ hroom hf hYb⟩
+  have hA : 0+3 ≤ highShift 1 := by norm_num [highShift]
+  exact ⟨L.scalar_grade_bound N C W G Y α hα 0 _ hA hf hYb,
+    L.angular_grade_bound N C W G Y α hα 0 _ hA hf hYb⟩
 
 end Budget
 

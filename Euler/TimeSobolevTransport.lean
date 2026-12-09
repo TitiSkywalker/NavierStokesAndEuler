@@ -47,10 +47,10 @@ def transportTime {s : ℕ} (hs : 6 ≤ s)
   timeMultiplier T hT (transportPath period hs L hL T u) v
 
 /-- The actual Bochner transport is literal asymmetric Sobolev transport almost everywhere in time. -/
-theorem transportTime_ae {s : ℕ} (hs : 6 ≤ s)
-    (L : Fin 4 → Vector3 →L[ℝ] ℝ) (hL : ∀ i, ‖L i‖ ≤ 1) (T : ℝ) (hT : 0 ≤ T)
-    (u : C(Icc (0 : ℝ) T, SobolevSpace period s))
-    (v : TimeLp T (SobolevSpace period (s+1))) :
+theorem transportTime_ae {s} hs
+    L hL T hT
+    u
+    v :
     (transportTime period hs L hL T hT u v : ℝ → SobolevSpace period s) =ᵐ[timeMeasure T]
       fun t => asymmetricTransport period hs L hL (extendPath T hT u t) (v t) :=
   timeMultiplier_ae T hT (transportPath period hs L hL T u) v

@@ -28,6 +28,7 @@ public import Mathlib.Analysis.Calculus.TangentCone.Prod
 public import Mathlib.Tactic.Basic
 public import Mathlib.Topology.ExtendFrom
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+open ContinuousLinearMap
 
 @[expose] public section
 
@@ -54,10 +55,9 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 noncomputable def timeVector : (ℝ × X) := (1, 0)
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
+  le_of_inf_eq rfl
 
-theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
-  simpa only [ENat.coe_top_add_one] using (le_rfl : (∞ : WithTop ℕ∞) ≤ ∞)
+theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by aesop
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
@@ -69,14 +69,14 @@ noncomputable def normalIter (s : Set (ℝ × X)) (f : (ℝ × X) → V) : ℕ �
   | n + 1 => directional s (normalIter s f n) timeVector
 
 omit [FiniteDimensional ℝ X] in
-theorem directional_contDiffOn {s : Set (ℝ × X)} {f : (ℝ × X) → V}
-    (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) (v : (ℝ × X)) :
+theorem directional_contDiffOn {s} {f : (ℝ × X) → V}
+    (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) v :
     ContDiffOn ℝ ∞ (directional s f v) s :=
   (hf.fderivWithin hs infty_add_one_le).clm_apply contDiffOn_const
 
 omit [FiniteDimensional ℝ X] in
-theorem normalIter_contDiffOn {s : Set (ℝ × X)} {f : (ℝ × X) → V}
-    (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) (n : ℕ) :
+theorem normalIter_contDiffOn {s} {f : (ℝ × X) → V}
+    (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) n :
     ContDiffOn ℝ ∞ (normalIter s f n) s := by
   induction n with
   | zero => exact hf
@@ -85,29 +85,27 @@ theorem normalIter_contDiffOn {s : Set (ℝ × X)} {f : (ℝ × X) → V}
 omit [FiniteDimensional ℝ X] in
 /-- Schwarz's theorem commutes two fixed directional derivatives on a
 regular closed domain; no symmetry of full higher tensors is assumed. -/
-theorem directional_commute {s : Set (ℝ × X)} {f : (ℝ × X) → V}
+theorem directional_commute {s} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s)
-    (hregular : s ⊆ closure (interior s)) {z : (ℝ × X)} (hz : z ∈ s)
-    (v w : (ℝ × X)) :
+    (hregular : s ⊆ closure (interior s)) {z} (hz : z ∈ s)
+    v w :
     directional s (directional s f v) w z =
       directional s (directional s f w) v z := by
   have hd := ((hf.fderivWithin hs infty_add_one_le).differentiableOn (by simp)) z hz
-  have hv := fderivWithin_clm_apply (c := fderivWithin ℝ f s) (u := fun _ => v)
-    (hs z hz) hd (differentiableWithinAt_const v)
-  have hw := fderivWithin_clm_apply (c := fderivWithin ℝ f s) (u := fun _ => w)
-    (hs z hz) hd (differentiableWithinAt_const w)
   unfold directional
-  rw [hv, hw]
-  simp only [fderivWithin_const_apply, ContinuousLinearMap.comp_zero, zero_add]
+  rw [(fderivWithin_clm_apply (c := fderivWithin ℝ f s) (u := fun _ => v)
+      (hs z hz) hd (differentiableWithinAt_const v)), (fderivWithin_clm_apply (c := fderivWithin ℝ f s) (u := fun _ => w)
+      (hs z hz) hd (differentiableWithinAt_const w))]
+  simp [fderivWithin_const_apply, comp_zero, zero_add]
   exact ((hf z hz).isSymmSndFDerivWithinAt
     (by simp [minSmoothness_of_isRCLikeNormedField])
     hs (hregular hz) hz).eq w v
 
 omit [FiniteDimensional ℝ X] in
 /-- Any fixed directional derivative commutes with every normal iterate. -/
-theorem normalIter_directional {s : Set (ℝ × X)} {f : (ℝ × X) → V}
+theorem normalIter_directional {s} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s)
-    (hregular : s ⊆ closure (interior s)) (v : (ℝ × X)) (n : ℕ) :
+    (hregular : s ⊆ closure (interior s)) v n :
     EqOn (normalIter s (directional s f v) n)
       (directional s (normalIter s f n) v) s := by
   induction n with
@@ -116,115 +114,94 @@ theorem normalIter_directional {s : Set (ℝ × X)} {f : (ℝ × X) → V}
     intro z hz
     change directional s (normalIter s (directional s f v) n) timeVector z =
       directional s (directional s (normalIter s f n) timeVector) v z
-    have heq := fderivWithin_congr' (𝕜 := ℝ) ih hz
     change fderivWithin ℝ (normalIter s (directional s f v) n) s z timeVector = _
-    rw [heq]
+    rw [(fderivWithin_congr' (𝕜 := ℝ) ih hz)]
     exact directional_commute (normalIter_contDiffOn hf hs n) hs hregular hz v timeVector
 
 omit [FiniteDimensional ℝ X] in
 /-- The joint normal iterates equal the genuine one-dimensional derivatives
 of the time slice, including at a one-sided boundary. -/
-theorem time_slice_iteratedDerivWithin {I : Set ℝ} {f : (ℝ × X) → V}
+theorem time_slice_iteratedDerivWithin {I} {f : (ℝ × X) → V}
     (hI : UniqueDiffOn ℝ I) (hf : ContDiffOn ℝ ∞ f (I ×ˢ univ))
-    (x : X) (n : ℕ) :
+    x n :
     EqOn (iteratedDerivWithin n (fun t => f (t, x)) I)
       (fun t => normalIter (I ×ˢ univ) f n (t, x)) I := by
   induction n with
-  | zero => simp only [iteratedDerivWithin_zero, normalIter, eqOn_refl]
+  | zero => simp [iteratedDerivWithin_zero, normalIter, eqOn_refl]
   | succ n ih =>
     intro t ht
     rw [iteratedDerivWithin_succ, derivWithin_congr ih (ih ht)]
-    have hsmooth := normalIter_contDiffOn hf (hI.prod uniqueDiffOn_univ) n
-    have hdiff := hsmooth.differentiableOn (by simp) (t, x) ⟨ht, mem_univ x⟩
-    have hcurve := hdiff.hasFDerivWithinAt.comp t
-      (hasFDerivAt_prodMk_left t x).hasFDerivWithinAt
-      (fun y hy => show (y, x) ∈ I ×ˢ univ from ⟨hy, mem_univ x⟩)
-    have hderiv : HasDerivWithinAt (fun y => normalIter (I ×ˢ univ) f n (y, x))
-        (normalIter (I ×ˢ univ) f (n + 1) (t, x)) I t := by
-      simpa only [Function.comp_def, ContinuousLinearMap.comp_apply,
-        ContinuousLinearMap.inl_apply, normalIter, directional, timeVector] using
-        hcurve.hasDerivWithinAt
-    exact hderiv.derivWithin (hI t ht)
+    exact (show HasDerivWithinAt (fun y => normalIter (I ×ˢ univ) f n (y, x))
+        (normalIter (I ×ˢ univ) f (n + 1) (t, x)) I t by
+        simpa [Function.comp_def, comp_apply,
+          inl_apply, normalIter, directional, timeVector] using
+          (((normalIter_contDiffOn hf (hI.prod uniqueDiffOn_univ) n).differentiableOn (by simp) (t, x) ⟨ht, mem_univ x⟩).hasFDerivWithinAt.comp t
+              (hasFDerivAt_prodMk_left t x).hasFDerivWithinAt
+              (fun y hy => show (y, x) ∈ I ×ˢ univ from ⟨hy, mem_univ x⟩)).hasDerivWithinAt).derivWithin (hI t ht)
 
 omit [FiniteDimensional ℝ X] in
 /-- Matching boundary values gives matching tangential derivatives; together
 with the first normal derivative this determines the full Frechet derivative. -/
-theorem boundary_fderiv_eq {s t : Set (ℝ × X)} {f g : (ℝ × X) → V} {T : ℝ}
+theorem boundary_fderiv_eq {s t} {f g : (ℝ × X) → V} {T}
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g t)
-    (hBs : ∀ x : X, (T, x) ∈ s) (hBt : ∀ x : X, (T, x) ∈ t)
-    (hvalue : ∀ x : X, f (T, x) = g (T, x))
-    (hnormal : ∀ x : X, directional s f timeVector (T, x) =
-      directional t g timeVector (T, x)) (x : X) :
+    (hBs : ∀ x, (T, x) ∈ s) (hBt : ∀ x, (T, x) ∈ t)
+    (hvalue : ∀ x, f (T, x) = g (T, x))
+    (hnormal : ∀ x, directional s f timeVector (T, x) =
+      directional t g timeVector (T, x)) x :
     fderivWithin ℝ f s (T, x) = fderivWithin ℝ g t (T, x) := by
-  have hfD := (hf.differentiableOn (by simp) (T, x) (hBs x)).hasFDerivWithinAt
-  have hgD := (hg.differentiableOn (by simp) (T, x) (hBt x)).hasFDerivWithinAt
-  have hftrace : HasFDerivAt (fun y : X => f (T, y))
-      ((fderivWithin ℝ f s (T, x)).comp (ContinuousLinearMap.inr ℝ ℝ X)) x := by
-    have h := hfD.comp x (s := univ) (hasFDerivAt_prodMk_right T x).hasFDerivWithinAt
-      (fun y _ => hBs y)
-    simpa only [Function.comp_def, hasFDerivWithinAt_univ] using h
-  have hgtrace : HasFDerivAt (fun y : X => g (T, y))
-      ((fderivWithin ℝ g t (T, x)).comp (ContinuousLinearMap.inr ℝ ℝ X)) x := by
-    have h := hgD.comp x (s := univ) (hasFDerivAt_prodMk_right T x).hasFDerivWithinAt
-      (fun y _ => hBt y)
-    simpa only [Function.comp_def, hasFDerivWithinAt_univ] using h
-  have htan := hftrace.unique (hgtrace.congr_of_eventuallyEq (Eventually.of_forall hvalue))
   apply ContinuousLinearMap.ext
   intro v
-  have hspatial := congrArg (fun A : X →L[ℝ] V => A v.2) htan
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply] at hspatial
-  have htime : fderivWithin ℝ f s (T, x) timeVector =
+  have hA := congrArg (fun A => A v.2) ((show HasFDerivAt (fun y => f (T, y))
+      ((fderivWithin ℝ f s (T, x)).comp (inr ℝ ℝ X)) x by
+      simpa [Function.comp_def, hasFDerivWithinAt_univ] using (((hf.differentiableOn (by simp) (T, x) (hBs x)).hasFDerivWithinAt).comp x (s := univ) (hasFDerivAt_prodMk_right T x).hasFDerivWithinAt
+          (fun y _ => hBs y))).unique ((show HasFDerivAt (fun y => g (T, y))
+      ((fderivWithin ℝ g t (T, x)).comp (inr ℝ ℝ X)) x by
+      simpa [Function.comp_def, hasFDerivWithinAt_univ] using (((hg.differentiableOn (by simp) (T, x) (hBt x)).hasFDerivWithinAt).comp x (s := univ) (hasFDerivAt_prodMk_right T x).hasFDerivWithinAt
+          (fun y _ => hBt y))).congr_of_eventuallyEq (Eventually.of_forall hvalue)))
+  simp [comp_apply, inr_apply] at hA
+  have hB : fderivWithin ℝ f s (T, x) timeVector =
       fderivWithin ℝ g t (T, x) timeVector := hnormal x
-  have hv : v = v.1 • timeVector + (0, v.2) := by
-    ext <;> simp [timeVector]
-  rw [hv, map_add, map_add, map_smul, map_smul, htime, hspatial]
+  rw [(show v = v.1 • timeVector + (0, v.2) by ext <;> simp [timeVector]), map_add, map_add, map_smul, map_smul, hB, hA]
 
 omit [FiniteDimensional ℝ X] in
 /-- Matching normal trace functions implies matching normal traces after
 any directional derivative. The proof derives, rather than assumes, the
 necessary tangential and mixed derivative equalities. -/
-theorem normal_match_directional {s t : Set (ℝ × X)} {f g : (ℝ × X) → V} {T : ℝ}
+theorem normal_match_directional {s t} {f g : (ℝ × X) → V} {T}
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g t)
     (hs : UniqueDiffOn ℝ s) (ht : UniqueDiffOn ℝ t)
     (hregularS : s ⊆ closure (interior s)) (hregularT : t ⊆ closure (interior t))
-    (hBs : ∀ x : X, (T, x) ∈ s) (hBt : ∀ x : X, (T, x) ∈ t)
-    (hmatch : ∀ n : ℕ, ∀ x : X, normalIter s f n (T, x) = normalIter t g n (T, x))
-    (v : (ℝ × X)) (n : ℕ) (x : X) :
+    (hBs : ∀ x, (T, x) ∈ s) (hBt : ∀ x, (T, x) ∈ t)
+    (hmatch : ∀ n, ∀ x, normalIter s f n (T, x) = normalIter t g n (T, x))
+    v n x :
     normalIter s (directional s f v) n (T, x) =
       normalIter t (directional t g v) n (T, x) := by
   rw [normalIter_directional hf hs hregularS v n (hBs x),
     normalIter_directional hg ht hregularT v n (hBt x)]
-  have hD := boundary_fderiv_eq (normalIter_contDiffOn hf hs n)
-    (normalIter_contDiffOn hg ht n) hBs hBt (hmatch n) (hmatch (n + 1)) x
-  exact congrArg (fun A : (ℝ × X) →L[ℝ] V => A v) hD
+  exact congrArg (fun A => A v) (boundary_fderiv_eq (normalIter_contDiffOn hf hs n)
+      (normalIter_contDiffOn hg ht n) hBs hBt (hmatch n) (hmatch (n + 1)) x)
 
 noncomputable def past (T : ℝ) : Set (ℝ × X) := Iic T ×ˢ univ
 noncomputable def future (T : ℝ) : Set (ℝ × X) := Ici T ×ˢ univ
 
 omit [FiniteDimensional ℝ X] in
-theorem past_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (past (X := X) T) :=
+theorem past_uniqueDiff T : UniqueDiffOn ℝ (past (X := X) T) :=
   (uniqueDiffOn_Iic T).prod uniqueDiffOn_univ
 
 omit [FiniteDimensional ℝ X] in
-theorem future_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (future (X := X) T) :=
+theorem future_uniqueDiff T : UniqueDiffOn ℝ (future (X := X) T) :=
   (uniqueDiffOn_Ici T).prod uniqueDiffOn_univ
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem past_regular (T : ℝ) : past (X := X) T ⊆ closure (interior (past T)) := by
-  simp only [past, interior_prod_eq, interior_Iic,
-    interior_univ, closure_prod_eq, closure_Iio, closure_univ]
-  exact Subset.rfl
+theorem past_regular T : past (X := X) T ⊆ closure (interior (past T)) := by simp [past, interior_prod_eq, interior_Iic, interior_univ, closure_prod_eq, closure_Iio, closure_univ]
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem future_regular (T : ℝ) : future (X := X) T ⊆ closure (interior (future T)) := by
-  simp only [future, interior_prod_eq, interior_Ici, interior_univ, closure_prod_eq,
-    closure_Ioi, closure_univ]
-  exact Subset.rfl
+theorem future_regular T : future (X := X) T ⊆ closure (interior (future T)) := by simp [future, interior_prod_eq, interior_Ici, interior_univ, closure_prod_eq, closure_Ioi, closure_univ]
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem past_union_future (T : ℝ) : past (X := X) T ∪ future T = univ := by
+theorem past_union_future T : past (X := X) T ∪ future T = univ := by
   ext z
-  simp only [past, future, mem_union, mem_prod,
+  simp [past, future, mem_union, mem_prod,
     mem_Iic, mem_Ici, mem_univ, and_true, iff_true]
   exact le_total z.1 T
 
@@ -233,14 +210,14 @@ noncomputable def glue {W : Type*} (T : ℝ) (f g : (ℝ × X) → W) (z : (ℝ 
   if z.1 ≤ T then f z else g z
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem glue_eqOn_past {W : Type*} (T : ℝ) (f g : (ℝ × X) → W) :
+theorem glue_eqOn_past {W} T (f g : (ℝ × X) → W) :
     EqOn (glue T f g) f (past T) := by
   intro z hz
   exact ite_eq_left hz.1
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : (ℝ × X) → W}
-    (hvalue : ∀ x : X, f (T, x) = g (T, x)) :
+theorem glue_eqOn_future {W} {T} {f g : (ℝ × X) → W}
+    (hvalue : ∀ x, f (T, x) = g (T, x)) :
     EqOn (glue T f g) g (future T) := by
   rintro ⟨t, x⟩ ht
   by_cases h : t ≤ T
@@ -251,12 +228,12 @@ theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : (ℝ × X) → W}
 
 omit [FiniteDimensional ℝ X] in
 /-- Actual full Frechet derivatives glue when their boundary values match. -/
-theorem hasFDerivAt_glue {T : ℝ} {f g : (ℝ × X) → V}
+theorem hasFDerivAt_glue {T} {f g}
     {df dg : (ℝ × X) → (ℝ × X) →L[ℝ] V}
     (hf : ∀ z ∈ past T, HasFDerivWithinAt f (df z) (past T) z)
     (hg : ∀ z ∈ future T, HasFDerivWithinAt g (dg z) (future T) z)
-    (hvalue : ∀ x : X, f (T, x) = g (T, x))
-    (hderiv : ∀ x : X, df (T, x) = dg (T, x)) (z : (ℝ × X)) :
+    (hvalue : ∀ x, f (T, x) = g (T, x))
+    (hderiv : ∀ x, df (T, x) = dg (T, x)) z :
     HasFDerivAt (glue T f g) (glue T df dg z) z := by
   have hL (y : (ℝ × X)) (hy : y ∈ past T) :
       HasFDerivWithinAt (glue T f g) (df y) (past T) y :=
@@ -266,30 +243,28 @@ theorem hasFDerivAt_glue {T : ℝ} {f g : (ℝ × X) → V}
     (hg y hy).congr' (glue_eqOn_future hvalue) hy
   rcases z with ⟨t, x⟩
   rcases lt_trichotomy t T with hlt | heq | hgt
-  · have hmem : past T ∈ 𝓝 (t, x) :=
-      prod_mem_nhds (Iic_mem_nhds hlt) Filter.univ_mem
-    simpa only [glue, ite_eq_left hlt.le] using
-      (hL (t, x) ⟨hlt.le, mem_univ x⟩).hasFDerivAt hmem
+  · have hA : past T ∈ 𝓝 (t, x) :=
+      prod_mem_nhds (Iic_mem_nhds hlt) univ_mem
+    simpa [glue, ite_eq_left hlt.le] using
+      (hL (t, x) ⟨hlt.le, mem_univ x⟩).hasFDerivAt hA
   · subst t
-    have hright : HasFDerivWithinAt (glue T f g) (df (T, x))
-        (future T) (T, x) := by
-      rw [hderiv x]
-      exact hR (T, x) ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩
-    have h := (hL (T, x) ⟨mem_Iic.mpr (le_refl T), mem_univ x⟩).union hright
-    simpa only [past_union_future, hasFDerivWithinAt_univ, glue, ite_eq_left le_rfl] using h
-  · have hmem : future T ∈ 𝓝 (t, x) :=
-      prod_mem_nhds (Ici_mem_nhds hgt) Filter.univ_mem
-    simpa only [glue, ite_eq_right (not_le_of_gt hgt)] using
-      (hR (t, x) ⟨hgt.le, mem_univ x⟩).hasFDerivAt hmem
+    simpa [past_union_future, hasFDerivWithinAt_univ, glue, ite_eq_left le_rfl] using ((hL (T, x) ⟨mem_Iic.2 (le_refl T), mem_univ x⟩).union (show HasFDerivWithinAt (glue T f g) (df (T, x))
+        (future T) (T, x) by
+        rw [hderiv x]
+        exact hR (T, x) ⟨mem_Ici.2 (le_refl T), mem_univ x⟩))
+  · have hA : future T ∈ 𝓝 (t, x) :=
+      prod_mem_nhds (Ici_mem_nhds hgt) univ_mem
+    simpa [glue, ite_eq_right (not_le_of_gt hgt)] using
+      (hR (t, x) ⟨hgt.le, mem_univ x⟩).hasFDerivAt hA
 
 omit [FiniteDimensional ℝ X] in
 /-- First-order joint gluing needs only value and first normal-derivative
 matching; spatial derivative matching is a consequence. -/
-theorem hasFDerivAt_glue_of_normal {T : ℝ} {f g : (ℝ × X) → V}
+theorem hasFDerivAt_glue_of_normal {T} {f g : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
-    (hvalue : ∀ x : X, f (T, x) = g (T, x))
-    (hnormal : ∀ x : X, directional (past T) f timeVector (T, x) =
-      directional (future T) g timeVector (T, x)) (z : (ℝ × X)) :
+    (hvalue : ∀ x, f (T, x) = g (T, x))
+    (hnormal : ∀ x, directional (past T) f timeVector (T, x) =
+      directional (future T) g timeVector (T, x)) z :
     HasFDerivAt (glue T f g)
       (glue T (fderivWithin ℝ f (past T)) (fderivWithin ℝ g (future T)) z) z := by
   apply hasFDerivAt_glue
@@ -298,56 +273,54 @@ theorem hasFDerivAt_glue_of_normal {T : ℝ} {f g : (ℝ × X) → V}
   · intro y hy
     exact (hg.differentiableOn (by simp) y hy).hasFDerivWithinAt
   · exact hvalue
-  · exact boundary_fderiv_eq hf hg (fun x => ⟨mem_Iic.mpr (le_refl T), mem_univ x⟩)
-      (fun x => ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩) hvalue hnormal
+  · exact boundary_fderiv_eq hf hg (⟨mem_Iic.2 (le_refl T), mem_univ ·⟩)
+      (⟨mem_Ici.2 (le_refl T), mem_univ ·⟩) hvalue hnormal
 
 /-- Finite-order induction from all matching normal jets. The induction
 keeps the codomain fixed and differentiates in each spacetime direction. -/
-theorem contDiff_glue_finite {T : ℝ} {f g : (ℝ × X) → V}
+theorem contDiff_glue_finite {T} {f g : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
-    (hmatch : ∀ n : ℕ, ∀ x : X,
+    (hmatch : ∀ n, ∀ x,
       normalIter (past T) f n (T, x) = normalIter (future T) g n (T, x))
     (m : ℕ) : ContDiff ℝ m (glue T f g) := by
   induction m generalizing f g with
   | zero =>
-    exact contDiff_zero.mpr (continuous_iff_continuousAt.mpr (fun z =>
+    exact contDiff_zero.2 (continuous_iff_continuousAt.2 (fun z =>
       (hasFDerivAt_glue_of_normal hf hg (hmatch 0) (hmatch 1) z).continuousAt))
   | succ m ih =>
     have hD := hasFDerivAt_glue_of_normal hf hg (hmatch 0) (hmatch 1)
-    have hsucc : ContDiff ℝ ((m : WithTop ℕ∞) + 1) (glue T f g) := by
-      apply contDiff_succ_iff_fderiv_apply.mpr
-      refine ⟨fun z => (hD z).differentiableAt, by simp, ?_⟩
-      intro v
-      have hdirection : (fun z => fderiv ℝ (glue T f g) z v) =
-          glue T (directional (past T) f v) (directional (future T) g v) := by
-        funext z
-        rw [(hD z).fderiv]
-        by_cases hz : z.1 ≤ T <;> simp only [glue, directional, hz, ite_true, ite_false]
-      rw [hdirection]
-      apply ih (directional_contDiffOn hf (past_uniqueDiff T) v)
-        (directional_contDiffOn hg (future_uniqueDiff T) v)
-      exact normal_match_directional hf hg (past_uniqueDiff T) (future_uniqueDiff T)
-        (past_regular T) (future_regular T)
-        (fun x => ⟨mem_Iic.mpr (le_refl T), mem_univ x⟩)
-        (fun x => ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩) hmatch v
-    simpa only [Nat.cast_add, Nat.cast_one] using hsucc
+    simpa [Nat.cast_add, Nat.cast_one] using (show ContDiff ℝ ((m : WithTop ℕ∞) + 1) (glue T f g) by
+        apply contDiff_succ_iff_fderiv_apply.2
+        refine ⟨fun z => (hD z).differentiableAt, by simp, ?_⟩
+        intro v
+        rw [(show (fderiv ℝ (glue T f g) · v) =
+            glue T (directional (past T) f v) (directional (future T) g v) by
+            funext z
+            rw [(hD z).fderiv]
+            by_cases hz : z.1 ≤ T <;> simp [glue, directional, hz, ite_true, ite_false])]
+        apply ih (directional_contDiffOn hf (past_uniqueDiff T) v)
+          (directional_contDiffOn hg (future_uniqueDiff T) v)
+        exact normal_match_directional hf hg (past_uniqueDiff T) (future_uniqueDiff T)
+          (past_regular T) (future_regular T)
+          (⟨mem_Iic.2 (le_refl T), mem_univ ·⟩)
+          (⟨mem_Ici.2 (le_refl T), mem_univ ·⟩) hmatch v)
 
 /-- Joint `C∞` gluing, expressed in actual one-sided time-slice jets.
 No matching of mixed Frechet tensors is assumed: it is derived from the
 normal trace functions and Schwarz's theorem. -/
-theorem contDiff_glue {T : ℝ} {f g : (ℝ × X) → V}
+theorem contDiff_glue {T} {f g : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
-    (hmatch : ∀ n : ℕ, ∀ x : X,
+    (hmatch : ∀ n, ∀ x,
       iteratedDerivWithin n (fun t => f (t, x)) (Iic T) T =
         iteratedDerivWithin n (fun t => g (t, x)) (Ici T) T) :
     ContDiff ℝ ∞ (glue T f g) := by
-  apply contDiff_infty.mpr
+  apply contDiff_infty.2
   apply contDiff_glue_finite hf hg
   intro n x
   exact (time_slice_iteratedDerivWithin (uniqueDiffOn_Iic T) hf x n
-    (mem_Iic.mpr (le_refl T))).symm.trans ((hmatch n x).trans
+    (mem_Iic.2 (le_refl T))).symm.trans ((hmatch n x).trans
       (time_slice_iteratedDerivWithin (uniqueDiffOn_Ici T) hg x n
-        (mem_Ici.mpr (le_refl T))))
+        (mem_Ici.2 (le_refl T))))
 
 /-- The actual normal jet of a closed-past field, viewed as a spatial
 coefficient for the Taylor--Borel construction. -/
@@ -355,19 +328,17 @@ noncomputable def normalTrace (T : ℝ) (f : (ℝ × X) → V) (n : ℕ) (x : X)
   normalIter (past T) f n (T, x)
 
 omit [FiniteDimensional ℝ X] in
-theorem normalTrace_contDiff {T : ℝ} {f : (ℝ × X) → V}
-    (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) :
-    ContDiff ℝ ∞ (normalTrace T f n) := by
-  exact (normalIter_contDiffOn hf (past_uniqueDiff T) n).comp_contDiff
+theorem normalTrace_contDiff {T} {f : (ℝ × X) → V}
+    (hf : ContDiffOn ℝ ∞ f (past T)) n :
+    ContDiff ℝ ∞ (normalTrace T f n) := (normalIter_contDiffOn hf (past_uniqueDiff T) n).comp_contDiff
     (contDiff_const.prodMk contDiff_id : ContDiff ℝ ∞ (fun x : X => (T, x)))
     (fun x => show (T, x) ∈ past T from ⟨le_refl T, mem_univ x⟩)
 
 omit [FiniteDimensional ℝ X] in
-theorem normalTrace_eq_time_jet {T : ℝ} {f : (ℝ × X) → V}
-    (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) (x : X) :
-    normalTrace T f n x = iteratedDerivWithin n (fun t => f (t, x)) (Iic T) T :=
-  (time_slice_iteratedDerivWithin (uniqueDiffOn_Iic T) hf x n
-    (mem_Iic.mpr (le_refl T))).symm
+theorem normalTrace_eq_time_jet {T} {f : (ℝ × X) → V}
+    (hf : ContDiffOn ℝ ∞ f (past T)) n x :
+    normalTrace T f n x = iteratedDerivWithin n (fun t => f (t, x)) (Iic T) T := (time_slice_iteratedDerivWithin (uniqueDiffOn_Iic T) hf x n
+    (mem_Iic.2 (le_refl T))).symm
 
 section Complete
 
@@ -380,8 +351,8 @@ noncomputable def smoothExtension (T : ℝ) (f : (ℝ × X) → V) (hf : ContDif
   glue T f (SpatialBorelExtension.rightExtension (normalTrace T f)
     (normalTrace_contDiff hf) T)
 
-theorem smoothExtension_contDiff {T : ℝ} {f : (ℝ × X) → V}
-    (hf : ContDiffOn ℝ ∞ f (past T)) : ContDiff ℝ ∞ (smoothExtension T f hf) := by
+theorem smoothExtension_contDiff {T} {f : (ℝ × X) → V}
+    hf : ContDiff ℝ ∞ (smoothExtension T f hf) := by
   apply contDiff_glue hf
     (SpatialBorelExtension.rightExtension_contDiff (normalTrace T f)
       (normalTrace_contDiff hf) T).contDiffOn
@@ -390,8 +361,8 @@ theorem smoothExtension_contDiff {T : ℝ} {f : (ℝ × X) → V}
   exact (normalTrace_eq_time_jet hf n x).symm
 
 omit [CompleteSpace V] in
-theorem smoothExtension_eqOn_past {T : ℝ} {f : (ℝ × X) → V}
-    (hf : ContDiffOn ℝ ∞ f (past T)) : EqOn (smoothExtension T f hf) f (past T) :=
+theorem smoothExtension_eqOn_past {T} {f : (ℝ × X) → V}
+    hf : EqOn (smoothExtension T f hf) f (past T) :=
   glue_eqOn_past T f _
 
 end Complete
@@ -405,7 +376,7 @@ open Set Filter
 open scoped Topology ContDiff
 
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
-  (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le
+  le_of_inf_eq rfl
 
 section Closure
 
@@ -415,132 +386,118 @@ variable {Y V : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 omit [NormedSpace ℝ Y] [NormedSpace ℝ V] in
 /-- Uniform continuity makes the actual values Cauchy at every point of the
 closure. Completeness supplies a limit; it is not an input assumption. -/
-theorem exists_limit_of_uniformContinuousOn {s : Set Y} {f : Y → V}
-    (hf : UniformContinuousOn f s) {x : Y} (hx : x ∈ closure s) :
-    ∃ v : V, Tendsto f (𝓝[s] x) (𝓝 v) := by
-  have : (𝓝[s] x).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hx
-  apply cauchy_map_iff_exists_tendsto.mp
-  apply cauchy_map_iff'.mpr
+theorem exists_limit_of_uniformContinuousOn {s} {f : Y → V}
+    (hf : UniformContinuousOn f s) {x} (hx : x ∈ closure s) :
+    ∃ v, Tendsto f (𝓝[s] x) (𝓝 v) := by
+  have : (𝓝[s] x).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hx
+  apply cauchy_map_iff_exists_tendsto.1
+  apply cauchy_map_iff'.2
   apply hf.mono_left
   refine le_inf (cauchy_nhds.mono nhdsWithin_le_nhds).2 ?_
   have hp : 𝓝[s] x ≤ 𝓟 s := inf_le_right
-  simpa only [Filter.prod_principal_principal] using Filter.prod_mono hp hp
+  simpa [prod_principal_principal] using Filter.prod_mono hp hp
 
 omit [CompleteSpace V] in
 /-- The genuine joint derivatives are differentiable inside the open set. -/
-theorem actualJet_hasFDerivAt {s : Set Y} {f : Y → V}
-    (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) (n : ℕ) {x : Y} (hx : x ∈ s) :
+theorem actualJet_hasFDerivAt {s} {f : Y → V}
+    (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) n {x} (hx : x ∈ s) :
     HasFDerivAt (iteratedFDeriv ℝ n f)
-      (iteratedFDeriv ℝ (n + 1) f x).curryLeft x := by
-  have horder : (1 : WithTop ℕ∞) + n ≤ ∞ := by
-    simpa only [Nat.cast_add, Nat.cast_one] using nat_le_infty (1 + n)
-  have hsm : ContDiffAt ℝ 1 (iteratedFDeriv ℝ n f) x :=
-    ((hf x hx).contDiffAt (hs.mem_nhds hx)).iteratedFDeriv_right horder
-  exact (hsm.differentiableAt (by norm_num)).hasFDerivAt
+      (iteratedFDeriv ℝ (n + 1) f x).curryLeft x := ((((hf x hx).contDiffAt (hs.mem_nhds hx)).iteratedFDeriv_right (show (1 : WithTop ℕ∞) + n ≤ ∞ by simpa [Nat.cast_add, Nat.cast_one] using nat_le_infty (1 + n)) : ContDiffAt ℝ 1 (iteratedFDeriv ℝ n f) x).differentiableAt (by norm_num)).hasFDerivAt
 
 omit [CompleteSpace V] in
 /-- A bound for derivative `n+1` controls differences of the actual `n`-th
 joint derivative on the convex set. -/
-theorem actualJet_uniformContinuousOn {s : Set Y} {f : Y → V}
+theorem actualJet_uniformContinuousOn {s} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
-    (n : ℕ) : UniformContinuousOn (iteratedFDeriv ℝ n f) s := by
+    (hb : ∀ n, ∃ C, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
+    n : UniformContinuousOn (iteratedFDeriv ℝ n f) s := by
   obtain ⟨C, hC⟩ := hb (n + 1)
   let K : NNReal := ⟨max C 0, le_max_right _ _⟩
-  have hLip : LipschitzOnWith K (iteratedFDeriv ℝ n f) s := by
-    apply hc.lipschitzOnWith_of_nnnorm_hasFDerivWithin_le
-      (fun x hx => (actualJet_hasFDerivAt hs hf n hx).hasFDerivWithinAt)
-    intro x hx
-    change ‖(iteratedFDeriv ℝ (n + 1) f x).curryLeft‖₊ ≤ K
-    apply NNReal.coe_le_coe.mp
-    change ‖(iteratedFDeriv ℝ (n + 1) f x).curryLeft‖ ≤ max C 0
-    rw [ContinuousMultilinearMap.curryLeft_norm]
-    exact (hC x hx).trans (le_max_left _ _)
-  exact hLip.uniformContinuousOn
+  exact (show LipschitzOnWith K (iteratedFDeriv ℝ n f) s by
+      apply hc.lipschitzOnWith_of_nnnorm_hasFDerivWithin_le
+        (fun x hx => (actualJet_hasFDerivAt hs hf n hx).hasFDerivWithinAt)
+      intro x hx
+      change ‖(iteratedFDeriv ℝ (n + 1) f x).curryLeft‖₊ ≤ K
+      apply NNReal.coe_le_coe.1
+      change ‖(iteratedFDeriv ℝ (n + 1) f x).curryLeft‖ ≤ max C 0
+      rw [ContinuousMultilinearMap.curryLeft_norm]
+      exact (hC x hx).trans (le_max_left _ _)).uniformContinuousOn
 
 /-- The continuous completion of an actual joint derivative tensor. -/
 noncomputable def closureJet (s : Set Y) (f : Y → V) (n : ℕ) :
     Y → (Y[×n]→L[ℝ] V) := extendFrom s (iteratedFDeriv ℝ n f)
 
-theorem closureJet_limit {s : Set Y} {f : Y → V}
+theorem closureJet_limit {s} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
-    (n : ℕ) {x : Y} (hx : x ∈ closure s) :
+    (hb : ∀ n, ∃ C, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
+    n {x} (hx : x ∈ closure s) :
     Tendsto (iteratedFDeriv ℝ n f) (𝓝[s] x) (𝓝 (closureJet s f n x)) :=
   tendsto_extendFrom (exists_limit_of_uniformContinuousOn
     (actualJet_uniformContinuousOn hs hc hf hb n) hx)
 
-theorem closureJet_continuousOn {s : Set Y} {f : Y → V}
+theorem closureJet_continuousOn {s} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
-    (n : ℕ) : ContinuousOn (closureJet s f n) (closure s) :=
+    (hb : ∀ n, ∃ C, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
+    n : ContinuousOn (closureJet s f n) (closure s) :=
   continuousOn_extendFrom Subset.rfl (fun _ hx => exists_limit_of_uniformContinuousOn
     (actualJet_uniformContinuousOn hs hc hf hb n) hx)
 
 omit [CompleteSpace V] in
-theorem closureJet_eq {s : Set Y} {f : Y → V}
+theorem closureJet_eq {s} {f : Y → V}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s)
-    (n : ℕ) {x : Y} (hx : x ∈ s) : closureJet s f n x = iteratedFDeriv ℝ n f x :=
+    n {x} (hx : x ∈ s) : closureJet s f n x = iteratedFDeriv ℝ n f x :=
   extendFrom_extends
     (fun _ hy => (actualJet_hasFDerivAt hs hf n hy).continuousAt.continuousWithinAt) x hx
 
 omit [CompleteSpace V] in
-theorem closureJet_eventuallyEq {s : Set Y} {f : Y → V}
+theorem closureJet_eventuallyEq {s} {f : Y → V}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s)
-    (n : ℕ) {x : Y} (hx : x ∈ s) :
+    n {x} (hx : x ∈ s) :
     closureJet s f n =ᶠ[𝓝 x] iteratedFDeriv ℝ n f := by
   filter_upwards [hs.mem_nhds hx] with y hy
   exact closureJet_eq hs hf n hy
-
-/-- The mean-value theorem identifies the derivatives of the completed
-tensors on the boundary, including all mixed derivative directions. -/
-theorem closureJet_hasFDerivWithinAt {s : Set Y} {f : Y → V}
-    (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
-    (n : ℕ) {x : Y} (hx : x ∈ closure s) :
-    HasFDerivWithinAt (closureJet s f n)
-      (closureJet s f (n + 1) x).curryLeft (closure s) x := by
-  have hD (y : Y) (hy : y ∈ s) : HasFDerivAt (closureJet s f n)
-      (iteratedFDeriv ℝ (n + 1) f y).curryLeft y :=
-    (actualJet_hasFDerivAt hs hf n hy).congr_of_eventuallyEq
-      (closureJet_eventuallyEq hs hf n hy)
-  apply hasFDerivWithinAt_closure_of_tendsto_fderiv
-    (fun y hy => (hD y hy).differentiableAt.differentiableWithinAt) hc hs
-    (fun y hy => (closureJet_continuousOn hs hc hf hb n y hy).mono subset_closure)
-  let A : (Y[×(n + 1)]→L[ℝ] V) →L[ℝ] (Y →L[ℝ] (Y[×n]→L[ℝ] V)) :=
-    (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) => Y) V).toContinuousLinearEquiv.toContinuousLinearMap
-  have hlim := A.continuous.continuousAt.tendsto.comp (closureJet_limit hs hc hf hb (n + 1) hx)
-  apply hlim.congr'
-  filter_upwards [self_mem_nhdsWithin] with y hy
-  exact (hD y hy).fderiv.symm
 
 /-- Complete the values using the zeroth tensor. -/
 noncomputable def closedField (s : Set Y) (f : Y → V) (x : Y) : V :=
   (closureJet s f 0 x).curry0
 
 omit [CompleteSpace V] in
-theorem closedField_eq {s : Set Y} {f : Y → V}
-    (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) {x : Y} (hx : x ∈ s) :
+theorem closedField_eq {s} {f : Y → V}
+    (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) {x} (hx : x ∈ s) :
     closedField s f x = f x := by
   rw [closedField, closureJet_eq hs hf 0 hx]
   rfl
 
 /-- Actual uniform joint derivative bounds give joint smoothness on the
 closure. In particular no one-sided trace regularity is assumed. -/
-theorem closedField_contDiffOn {s : Set Y} {f : Y → V}
+theorem closedField_contDiffOn {s} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C) :
-    ContDiffOn ℝ ∞ (closedField s f) (closure s) := by
-  have ht : HasFTaylorSeriesUpToOn ∞ (closedField s f)
-      (fun x n => closureJet s f n x) (closure s) := by
-    constructor
-    · intro x hx
-      rfl
-    · intro n hn x hx
-      exact closureJet_hasFDerivWithinAt hs hc hf hb n hx
-    · intro n hn
-      exact closureJet_continuousOn hs hc hf hb n
-  exact ht.contDiffOn
+    (hb : ∀ n, ∃ C, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C) :
+    ContDiffOn ℝ ∞ (closedField s f) (closure s) := (show HasFTaylorSeriesUpToOn ∞ (closedField s f)
+      (fun x n => closureJet s f n x) (closure s) by
+      constructor
+      · intro x hx
+        rfl
+      · intro n hn x hx
+        exact (fun {s : Set Y} {f : Y → V}
+        (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
+        (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
+        (n : ℕ) {x : Y} (hx : x ∈ closure s) ↦ show HasFDerivWithinAt (closureJet s f n)
+          (closureJet s f (n + 1) x).curryLeft (closure s) x by
+            have hD (y : Y) (hy : y ∈ s) : HasFDerivAt (closureJet s f n)
+                (iteratedFDeriv ℝ (n + 1) f y).curryLeft y :=
+              (actualJet_hasFDerivAt hs hf n hy).congr_of_eventuallyEq
+                (closureJet_eventuallyEq hs hf n hy)
+            apply hasFDerivWithinAt_closure_of_tendsto_fderiv
+              (fun y hy => (hD y hy).differentiableAt.differentiableWithinAt) hc hs
+              (fun y hy => (closureJet_continuousOn hs hc hf hb n y hy).mono subset_closure)
+            let A : (Y[×(n + 1)]→L[ℝ] V) →L[ℝ] (Y →L[ℝ] (Y[×n]→L[ℝ] V)) :=
+              (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) => Y) V).toContinuousLinearEquiv.toContinuousLinearMap
+            apply (A.continuous.continuousAt.tendsto.comp (closureJet_limit hs hc hf hb (n + 1) hx)).congr'
+            filter_upwards [self_mem_nhdsWithin] with y hy
+            apply (hD y hy).fderiv.symm) hs hc hf hb n hx
+      · intro n hn
+        exact closureJet_continuousOn hs hc hf hb n).contDiffOn
 
 end Closure
 
@@ -556,21 +513,14 @@ omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
 theorem openStrip_isOpen : IsOpen (openStrip (X := X)) := isOpen_Ioo.prod isOpen_univ
 
 omit [FiniteDimensional ℝ X] in
-theorem openStrip_convex : Convex ℝ (openStrip (X := X)) :=
-  (convex_Ioo (-1 : ℝ) 1).prod convex_univ
-
-omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem closure_openStrip : closure (openStrip (X := X)) = closedStrip := by
-  simp only [openStrip, closedStrip, closure_prod_eq,
-    closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1), closure_univ]
-
-omit [FiniteDimensional ℝ X] in
 theorem stripClosedField_contDiffOn {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f openStrip)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
+    (hb : ∀ n, ∃ C, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
     ContDiffOn ℝ ∞ (closedField openStrip f) closedStrip := by
-  simpa only [closure_openStrip] using
-    closedField_contDiffOn openStrip_isOpen openStrip_convex hf hb
+  simpa [(show closure (openStrip (X := X)) = closedStrip by
+      simp [openStrip, closedStrip, closure_prod_eq,
+        closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1), closure_univ])] using
+    closedField_contDiffOn openStrip_isOpen ((convex_Ioo (-1 : ℝ) 1).prod convex_univ) hf hb
 
 private theorem closedInterval_subset_closure_openInterval :
     Icc (-1 : ℝ) 1 ⊆ closure (Ioo (-1 : ℝ) 1) := by
@@ -584,20 +534,20 @@ theorem lowerClamp_contDiff : ContDiff ℝ ∞ lowerClamp :=
   contDiff_id.mul (Real.smoothTransition.contDiff.comp
     ((contDiff_const.mul contDiff_id).add contDiff_const))
 
-theorem lowerClamp_eq {t : ℝ} (ht : -1 / 2 ≤ t) : lowerClamp t = t := by
-  rw [lowerClamp, Real.smoothTransition.one_of_one_le (by linarith), mul_one]
+theorem lowerClamp_eq {t} (ht : -1 / 2 ≤ t) : lowerClamp t = t := by grind [lowerClamp, mul_one, Real.smoothTransition.one_of_one_le]
 
-theorem lowerClamp_mem {t : ℝ} (ht : t ≤ 1) : lowerClamp t ∈ Icc (-1 : ℝ) 1 := by
-  by_cases hlow : t ≤ -1
-  · rw [lowerClamp, Real.smoothTransition.zero_of_nonpos (by linarith), mul_zero]
-    norm_num
-  · have hgt : -1 < t := lt_of_not_ge hlow
-    by_cases hneg : t ≤ 0
+theorem lowerClamp_mem {t} (ht : t ≤ 1) : lowerClamp t ∈ Icc (-1 : ℝ) 1 := by
+  by_cases hA : t ≤ -1
+  · grind [lowerClamp, mul_zero, Real.smoothTransition.zero_of_nonpos]
+  · have hgt : -1 < t := lt_of_not_ge hA
+    by_cases hB : t ≤ 0
     · have ha := Real.smoothTransition.nonneg (2 * t + 2)
       have hb := Real.smoothTransition.le_one (2 * t + 2)
-      have hupper := mul_nonpos_of_nonpos_of_nonneg hneg ha
-      dsimp only [lowerClamp]
-      constructor <;> nlinarith
+      have hC := mul_nonpos_of_nonpos_of_nonneg hB ha
+      dsimp [lowerClamp]
+      constructor
+      · nlinarith
+      · linarith
     · rw [lowerClamp_eq (by linarith)]
       exact ⟨hgt.le, ht⟩
 
@@ -613,21 +563,17 @@ theorem clamped_contDiffOn {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f close
 noncomputable def upperClosed (f : ℝ × X → V) (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ℝ × X → V := Gluing.smoothExtension 1 (clamped f) (clamped_contDiffOn hf)
 
-theorem upperClosed_contDiff {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
+theorem upperClosed_contDiff {f : ℝ × X → V} hf :
     ContDiff ℝ ∞ (upperClosed f hf) := Gluing.smoothExtension_contDiff (clamped_contDiffOn hf)
 
 omit [CompleteSpace V] in
-theorem upperClosed_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
-    {t : ℝ} (hlo : -1 / 2 ≤ t) (hhi : t ≤ 1) (x : X) : upperClosed f hf (t, x) = f (t, x) := by
+theorem upperClosed_eq {f : ℝ × X → V} hf
+    {t} (hlo : -1 / 2 ≤ t) (hhi : t ≤ 1) x : upperClosed f hf (t, x) = f (t, x) := by
   rw [upperClosed, Gluing.smoothExtension_eqOn_past (clamped_contDiffOn hf)
     (show (t, x) ∈ Gluing.past 1 from ⟨hhi, mem_univ x⟩)]
-  simp only [clamped, lowerClamp_eq hlo]
+  simp [clamped, lowerClamp_eq hlo]
 
 noncomputable def reflect (f : ℝ × X → V) (z : ℝ × X) : V := f (-z.1, z.2)
-
-omit [FiniteDimensional ℝ X] [CompleteSpace V] in
-theorem reflect_contDiff {f : ℝ × X → V} (hf : ContDiff ℝ ∞ f) :
-    ContDiff ℝ ∞ (reflect f) := hf.comp (contDiff_fst.neg.prodMk contDiff_snd)
 
 omit [FiniteDimensional ℝ X] [CompleteSpace V] in
 theorem reflect_contDiffOn {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
@@ -641,16 +587,8 @@ theorem reflect_contDiffOn {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f close
 noncomputable def lowerClosed (f : ℝ × X → V) (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ℝ × X → V := reflect (upperClosed (reflect f) (reflect_contDiffOn hf))
 
-theorem lowerClosed_contDiff {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
-    ContDiff ℝ ∞ (lowerClosed f hf) :=
-  reflect_contDiff (upperClosed_contDiff (reflect_contDiffOn hf))
-
-omit [CompleteSpace V] in
-theorem lowerClosed_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
-    {t : ℝ} (hlo : -1 ≤ t) (hhi : t ≤ 1 / 2) (x : X) : lowerClosed f hf (t, x) = f (t, x) := by
-  change upperClosed (reflect f) (reflect_contDiffOn hf) (-t, x) = f (t, x)
-  rw [upperClosed_eq (reflect_contDiffOn hf) (by linarith) (by linarith)]
-  simp only [reflect, neg_neg]
+theorem lowerClosed_contDiff {f : ℝ × X → V} hf :
+    ContDiff ℝ ∞ (lowerClosed f hf) := (fun {f : ℝ × X → V} hf ↦ (hf.comp (contDiff_fst.neg.prodMk contDiff_snd) : ContDiff ℝ ∞ (reflect f))) (upperClosed_contDiff (reflect_contDiffOn hf))
 
 /-- Use the lower continuation for negative parameters and the upper
 continuation for positive ones. They agree on a whole central strip. -/
@@ -659,46 +597,49 @@ noncomputable def closedStripExtension (f : ℝ × X → V)
   if z.1 ≤ 0 then lowerClosed f hf z else upperClosed f hf z
 
 omit [CompleteSpace V] in
-theorem closedStripExtension_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
-    {z : ℝ × X} (hz : z ∈ closedStrip) : closedStripExtension f hf z = f z := by
+theorem closedStripExtension_eq {f : ℝ × X → V} hf
+    {z} (hz : z ∈ closedStrip) : closedStripExtension f hf z = f z := by
   rcases z with ⟨t, x⟩
   by_cases ht : t ≤ 0
   · rw [closedStripExtension, ite_eq_left ht]
-    exact lowerClosed_eq hf hz.1.1 (by linarith) x
+    exact (fun {f : ℝ × X → V} hf
+      {t : ℝ} (hlo : -1 ≤ t) (hhi : t ≤ 1 / 2) x ↦ show lowerClosed f hf (t, x) = f (t, x) by
+        change upperClosed (reflect f) (reflect_contDiffOn hf) (-t, x) = f (t, x)
+        rw [upperClosed_eq (reflect_contDiffOn hf) (by linarith) (by linarith)]
+        simp [reflect, neg_neg]) hf hz.1.1 (by linarith) x
   · rw [closedStripExtension, ite_eq_right ht]
     exact upperClosed_eq hf (by linarith) hz.1.2 x
 
 theorem closedStripExtension_contDiff {f : ℝ × X → V}
-    (hf : ContDiffOn ℝ ∞ f closedStrip) : ContDiff ℝ ∞ (closedStripExtension f hf) := by
+    hf : ContDiff ℝ ∞ (closedStripExtension f hf) := by
   rw [contDiff_iff_contDiffAt]
   intro z
-  rcases lt_trichotomy z.1 0 with hneg | hzero | hpos
+  rcases lt_trichotomy z.1 0 with hB | hA | hC
   · apply (lowerClosed_contDiff hf).contDiffAt.congr_of_eventuallyEq
-    filter_upwards [(continuous_fst.tendsto z).eventually (Iio_mem_nhds hneg)] with y hy
+    filter_upwards [(continuous_fst.tendsto z).eventually (Iio_mem_nhds hB)] with y hy
     exact ite_eq_left hy.le
   · apply (upperClosed_contDiff hf).contDiffAt.congr_of_eventuallyEq
-    have hband : z.1 ∈ Ioo (-1 / 2 : ℝ) (1 / 2) := by rw [hzero]; norm_num
-    filter_upwards [(continuous_fst.tendsto z).eventually (isOpen_Ioo.mem_nhds hband)] with y hy
+    filter_upwards [(continuous_fst.tendsto z).eventually (isOpen_Ioo.mem_nhds (show z.1 ∈ Ioo (-1 / 2 : ℝ) (1 / 2) by rw [hA]; norm_num))] with y hy
     rw [closedStripExtension_eq hf ⟨⟨by linarith [hy.1], by linarith [hy.2]⟩, mem_univ y.2⟩,
       upperClosed_eq hf hy.1.le (by linarith [hy.2]) y.2]
   · apply (upperClosed_contDiff hf).contDiffAt.congr_of_eventuallyEq
-    filter_upwards [(continuous_fst.tendsto z).eventually (Ioi_mem_nhds hpos)] with y hy
+    filter_upwards [(continuous_fst.tendsto z).eventually (Ioi_mem_nhds hC)] with y hy
     exact ite_eq_right (not_le_of_gt hy)
 
 /-- The constructed extension takes only interior smoothness and bounds on
 the actual joint derivatives as inputs. -/
 noncomputable def extension (f : ℝ × X → V) (hf : ContDiffOn ℝ ∞ f openStrip)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
+    (hb : ∀ n, ∃ C, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
     ℝ × X → V := closedStripExtension (closedField openStrip f) (stripClosedField_contDiffOn hf hb)
 
-theorem extension_contDiff {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f openStrip)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
+theorem extension_contDiff {f : ℝ × X → V} hf
+    (hb : ∀ n, ∃ C, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
     ContDiff ℝ ∞ (extension f hf hb) :=
   closedStripExtension_contDiff (stripClosedField_contDiffOn hf hb)
 
-theorem extension_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f openStrip)
-    (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C)
-    {z : ℝ × X} (hz : z ∈ openStrip) : extension f hf hb z = f z := by
+theorem extension_eq {f : ℝ × X → V} hf
+    (hb : ∀ n, ∃ C, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C)
+    {z} (hz : z ∈ openStrip) : extension f hf hb z = f z := by
   rw [extension, closedStripExtension_eq (stripClosedField_contDiffOn hf hb)
     ⟨⟨hz.1.1.le, hz.1.2.le⟩, hz.2⟩]
   exact closedField_eq openStrip_isOpen hf hz

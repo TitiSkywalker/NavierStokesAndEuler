@@ -21,7 +21,7 @@ namespace EulerAllOrderCorrectionData.FieldTower
 open Set EulerCylinderSobolevSpace EulerVolterraConvolution
 
 variable {P T : ℝ} [Fact (0 < P)]
-  (A B : EulerAllOrderCorrectionData.FieldTower P T)
+  (A B : FieldTower P T)
 
 local instance restrictionGroup (q : ℕ) : NormedAddCommGroup (SobolevSpace P q) := inferInstance
 local instance restrictionSpace (q : ℕ) : NormedSpace ℝ (SobolevSpace P q) := inferInstance

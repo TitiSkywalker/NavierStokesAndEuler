@@ -123,16 +123,8 @@ constants obtained from the fixed slot assembly. -/
 theorem covariance_class (hσ : 1/5 ≤ σ) :
     SignedMeanGain.TensorClass ActualInitialization.strip (1+σ)
       (SignedMeanGain.covarianceIncrement x.state.oscillation (particularVelocity x)) := by
-  have hinj n : Set.InjOn (label (B := B) (N0 := N0) n) (x.coefficients.labels n : Set (Index B N0)) :=
-    ActualPrimaryCovariance.signedLabelOf_injective.injOn
-  have hlevel n (l : Index B N0) (_hl : l ∈ x.coefficients.labels n) : 1 ≤ (label n l).1 :=
-    l.1.val.property.1
-  have hrep : x.state.oscillation = LabelSumBounds.fieldSum x.coefficients.labels
-      (fun l => (x.coefficients.blocks l).oscillation) := by
-    funext n z i
-    exact H.representation.velocity n z i
-  have hcov := assembledCovarianceIncrement_mem (show (1:ℝ)/2 ≤ 1/2+σ by linarith)
-    x.coefficients.labels label hinj hlevel ActualPrimaryCovariance.physicalWindow
+  have hA := assembledCovarianceIncrement_mem (show (1:ℝ)/2 ≤ 1/2+σ by linarith)
+    x.coefficients.labels label (fun n ↦ (ActualPrimaryCovariance.signedLabelOf_injective.injOn : InjOn (label (B := B) (N0 := N0) n) (x.coefficients.labels n : Set (Index B N0)))) (fun n l _hl ↦ (l.1.val.property.1 : 1 ≤ (label n l).1)) ActualPrimaryCovariance.physicalWindow
     ActualPrimaryCovariance.physicalWindow_continuousOn ActualPrimaryCovariance.absoluteAuxiliary
     x.coefficients.blocks (particularBlocks x) x.coefficients.residualBand H.bands.velocityPressure
     ((ActualCycleParameters.fixedParameters B N0).particularBlock_band x.coefficients
@@ -142,9 +134,12 @@ theorem covariance_class (hσ : 1/5 ≤ σ) :
       (ActualPrimary.commonContext B) x.state)
     (fun l n z _ => ActualInitialization.envelope_nonneg l n z)
     (fun l n z _ => ActualInitialization.envelope_le_one l n z)
-    H.angular d.old_support d.particular_support x.state hrep
-  simp only [show (1:ℝ)/2+(1/2+σ) = 1+σ by ring] at hcov ⊢
-  exact hcov
+    H.angular d.old_support d.particular_support x.state (show x.state.oscillation = LabelSumBounds.fieldSum x.coefficients.labels
+      (fun l => (x.coefficients.blocks l).oscillation) by
+        funext n z i
+        exact H.representation.velocity n z i)
+  simp only [show (1:ℝ)/2+(1/2+σ) = 1+σ by ring] at hA ⊢
+  exact hA
 
 theorem covariance_moving : ∀ i j, GaugeMomentBalances.MovingField ActualPrimary.standardRegion
     ActualInitialization.patch.a ActualInitialization.patch.b
@@ -155,23 +150,18 @@ theorem covariance_moving : ∀ i j, GaugeMomentBalances.MovingField ActualPrima
 /-- Prepare the actual signed request without any signed-wave estimate
 or complete four-stage input record. -/
 theorem postParticular_gain (hσ : 1/5 ≤ σ) : Result x σ := by
-  have hCov := covariance_class H d hσ
-  have hMove := covariance_moving H d
-  have hPr := H.primitives.waveStage ActualPrimary.commonGauge (particularVelocity x)
-    (particularPressure x) (particularGaussian x) hMove
-  have hRec : reconstructState ActualPrimary.commonGauge (ActualPrimary.commonContext B)
-      (postParticular x) = postParticular x :=
-    GaugeMomentBalances.reconstructState_idempotent _ _ _
-  have hFixed : (reconstructState ActualPrimary.commonGauge (ActualPrimary.commonContext B)
-      x.state).pressure = x.state.pressure :=
-    congrArg (fun u : State Point => u.pressure) H.reconstructed
+  have hC := covariance_class H d hσ
+  have hA := covariance_moving H d
   obtain ⟨hθ, hz⟩ := H.raw_mean_bounds
-  obtain ⟨hp, hcum, htheta, haxial, hdebt, hrequest⟩ := waveStage_mean_gain ActualInitialization.geometry
+  obtain ⟨hp, hG, hE, hD, hF, hB⟩ := waveStage_mean_gain ActualInitialization.geometry
     (ActualPrimary.commonContext B) x.state (particularVelocity x) (particularPressure x)
     (particularGaussian x) hσ (ActualInitialization.operators B).kappa_nonneg
     (show ChartScales.kappa ≤ 1/100000 by rfl) H.primitives (ActualInitialization.operators B)
-    (ActualInitialization.base_bounds B) H.cumulative hFixed hθ hz H.debt hMove hCov
-  exact ⟨hCov, hMove, hPr, hRec, hp, hcum, htheta, haxial, hdebt, hrequest⟩
+    (ActualInitialization.base_bounds B) H.cumulative (congrArg (fun u => u.pressure) H.reconstructed : (reconstructState ActualPrimary.commonGauge (ActualPrimary.commonContext B)
+      x.state).pressure = x.state.pressure) hθ hz H.debt hA hC
+  exact ⟨hC, hA, (H.primitives.waveStage ActualPrimary.commonGauge (particularVelocity x)
+      (particularPressure x) (particularGaussian x) hA), (GaugeMomentBalances.reconstructState_idempotent _ _ _ : reconstructState ActualPrimary.commonGauge (ActualPrimary.commonContext B)
+      (postParticular x) = postParticular x), hp, hG, hE, hD, hF, hB⟩
 
 end Gain
 

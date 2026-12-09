@@ -61,7 +61,7 @@ def derivativeField (A : SmoothTimeField K E V) : C(K,E →ᵇ (E →L[ℝ] V)) 
   mapPath (continuousMultilinearCurryFin1 ℝ E V).toContinuousLinearEquiv.toContinuousLinearMap
     (A.jet 1)
 
-theorem derivativeField_eq (A : SmoothTimeField K E V) (t : K) (x : E) :
+theorem derivativeField_eq (A : SmoothTimeField K E V) t x :
     A.derivativeField t x = fderiv ℝ (A.field t : E → V) x := by
   change continuousMultilinearCurryFin1 ℝ E V (A.jet 1 t x) = _
   rw [A.jet_eq]
@@ -76,7 +76,7 @@ def derivativeJet (A : SmoothTimeField K E V) (n : ℕ) :
     (continuousMultilinearCurryRightEquiv' ℝ n E V).toContinuousLinearEquiv.toContinuousLinearMap
     (A.jet (n+1))
 
-theorem derivativeJet_eq (A : SmoothTimeField K E V) (n : ℕ) (t : K) (x : E) :
+theorem derivativeJet_eq (A : SmoothTimeField K E V) n t x :
     A.derivativeJet n t x = iteratedFDeriv ℝ n (fderiv ℝ (A.field t : E → V)) x := by
   change continuousMultilinearCurryRightEquiv' ℝ n E V (A.jet (n+1) t x) = _
   rw [A.jet_eq, iteratedFDeriv_succ_eq_comp_right]
@@ -108,7 +108,7 @@ def toSmoothTimeField {K V : Type} [TopologicalSpace K] [CompactSpace K]
     SmoothTimeField K Space V :=
   ⟨A.field, A.smooth, A.jet, A.jet_eq⟩
 
-@[simp] theorem toSmoothTimeField_field {K V : Type} [TopologicalSpace K] [CompactSpace K]
+@[simp] theorem toSmoothTimeField_field {K V} [TopologicalSpace K] [CompactSpace K]
     [NormedAddCommGroup V] [NormedSpace ℝ V] (A : SmoothCoefficientPath K V) :
     A.toSmoothTimeField.field = A.field := rfl
 

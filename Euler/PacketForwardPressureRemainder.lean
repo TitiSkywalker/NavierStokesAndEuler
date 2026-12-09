@@ -71,38 +71,29 @@ theorem forwardInitializedPressure_gradient_decomposition (N : ℕ) (k : ℝ) (h
           (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))) := by
   let tm : Icc (0 : ℝ) M.T := ⟨t.val,by simpa only [hTime] using t.property⟩
   let a := forwardInitializedProfiles M D δ hδ ξ hs α
-  have hm (i : ℕ) : ContDiff ℝ ∞ (fun z => (a i).meanPressure (t,z)) :=
-    source_meanPressure_smooth period M D hTime (InitialData.zero period D)
-      (initialData D δ hδ (α • ξ) hs) i t
-  have hh (i : ℕ) : ContDiff ℝ ∞ (fun z => (a i).highPressure (t,z)) :=
-    source_highPressure_smooth period M D hTime (InitialData.zero period D)
-      (initialData D δ hδ (α • ξ) hs) i t
-  have ha (i : ℕ) : (pressureJet (a i).meanPressure (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))).2 angleDirection=0 :=
-    source_meanPressure_angle period M D hTime (InitialData.zero period D)
-      (initialData D δ hδ (α • ξ) hs) i t _ _
-  have hp : DifferentiableAt ℝ
+  rw [gradient_physical_covector k D.m₀ _ t Y _ x hY (((forwardInitializedPressureWitness M D hTime δ hδ ξ hs α N k⁻¹).smooth tm).differentiable
+      (by simp) _ : DifferentiableAt ℝ
       (fun z => forwardInitializedPressure M D δ hδ ξ hs α N k⁻¹ (t,z))
-      (graphMap k D.m₀ (Y x)) :=
-    ((forwardInitializedPressureWitness M D hTime δ hδ ξ hs α N k⁻¹).smooth tm).differentiable
-      (by simp) _
-  rw [gradient_physical_covector k D.m₀ _ t Y _ x hY hp]
+      (graphMap k D.m₀ (Y x)))]
   have he := covector_finite N k⁻¹ (inv_ne_zero hk) D.m₀ a
     (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))
-    (fun i _ => (hm i).differentiable (by simp) _) (fun i _ => (hh i).differentiable (by simp) _)
-    (fun i _ => ha i)
+    (fun i _ => ((fun (i : ℕ) ↦ (source_meanPressure_smooth period M D hTime (InitialData.zero period D)
+        (initialData D δ hδ (α • ξ) hs) i t : ContDiff ℝ ∞ (fun z => (a i).meanPressure (t,z)))) i).differentiable (by simp) _) (fun i _ => ((fun (i : ℕ) ↦ (source_highPressure_smooth period M D hTime (InitialData.zero period D)
+            (initialData D δ hδ (α • ξ) hs) i t : ContDiff ℝ ∞ (fun z => (a i).highPressure (t,z)))) i).differentiable (by simp) _)
+    (fun i _ => (fun (i : ℕ) ↦ (source_meanPressure_angle period M D hTime (InitialData.zero period D)
+        (initialData D δ hδ (α • ξ) hs) i t _ _ : (pressureJet (a i).meanPressure (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ))).2 angleDirection=0)) i)
   rw [inv_inv] at he
   change covector k D.m₀ (forwardInitializedPressure M D δ hδ ξ hs α N k⁻¹)
     (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) = _ at he
   rw [he]
   have h1 : (a 1).highPressure=scalar D (initialData D δ hδ (α • ξ) hs) :=
     forwardInitializedProfiles_one_highPressure M D δ hδ ξ hs α
-  have hv : fieldSum (N+1) k⁻¹ (covectorGrades N D.m₀ a) (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) =
+  rw [(show fieldSum (N+1) k⁻¹ (covectorGrades N D.m₀ a) (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) =
       k⁻¹ • angularPressure D.m₀ (a 1).highPressure (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) +
       forwardInitializedCovectorRemainder M D δ hδ ξ hs α N k⁻¹
-        (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) := by
-    dsimp only [forwardInitializedCovectorRemainder,covectorRemainder,Pi.sub_apply,Pi.smul_apply]
-    abel
-  rw [hv,map_add,map_smul]
+        (t,(Y x,k*⟪D.m₀,Y x⟫_ℝ)) by
+      dsimp only [forwardInitializedCovectorRemainder,covectorRemainder,Pi.sub_apply,Pi.smul_apply]
+      abel),map_add,map_smul]
   simp only [fastForce,transportedNormal,graphMap_apply,angularPressure,
     forwardInitializedAngularPressure,map_smul,h1]
 
@@ -138,12 +129,10 @@ theorem forwardInitializedAngularPressure_bound :
   have hb := K.angular_bound.remove_profile M.T_pos.le (S.high 1) (S.high_pos 1)
     (S.H0^(2*1)) (pow_nonneg S.H0_pos.le _) (S.high_le_coarse 1 le_rfl)
   simp only [mul_one] at hb
-  have ha : S.H0^2 ≤ 3*S.H0^(2*1) := by
-    norm_num only [Nat.mul_one]
-    linarith [sq_nonneg S.H0]
-  have hc := (hb.mono_amplitude (zero_le_one.trans L.radius_one) ha).fixed_velocity_grade
-    (n := 1) (zero_le_one.trans L.radius_one) S.H0_pos.le
-  exact (hc.changeTime hTime).of_raw_eq _
+  exact (((hb.mono_amplitude (zero_le_one.trans L.radius_one) (show S.H0^2 ≤ 3*S.H0^(2*1) by
+      norm_num only [Nat.mul_one]
+      linarith [sq_nonneg S.H0])).fixed_velocity_grade
+      (n := 1) (zero_le_one.trans L.radius_one) S.H0_pos.le).changeTime hTime).of_raw_eq _
     (fun _ _ _ => by rw [forwardInitializedProfiles_one_highPressure]; rfl)
 
 def forwardInitializedCovectorRemainderField (N : ℕ) (hN : 1 ≤ N) (κ : ℝ) :

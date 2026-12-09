@@ -51,42 +51,32 @@ theorem initial_amplitude_bound
       (C*A)*majorant R e n := by
   by_cases hz : A = 0
   · have hv := value_zero_of_block_zero_bound directions q
-      (fun a => translate P a (Y.value : CylinderL2 P U)) 0
-      (by simpa only [hz,zero_mul] using hb 0)
+          (fun a => translate P a (Y.value : CylinderL2 P U)) 0
+          (by simpa only [hz,zero_mul] using hb 0)
     rw [translate_zero] at hv
-    have hy : Y.value = 0 := Subtype.ext hv
-    have hS : S Y = 0 := by
-      have he := hm Y Y 0 (hy.trans (zero_smul ℝ Y.value).symm)
-      simpa only [zero_smul] using he
-    simp only [hS,map_zero,block_zero_function,hz,mul_zero,zero_mul,le_refl]
+    simp only [(show S Y = 0 by
+        simpa only [zero_smul] using (hm Y Y 0 ((Subtype.ext hv : Y.value = 0).trans (zero_smul ℝ Y.value).symm))),map_zero,block_zero_function,hz,mul_zero,zero_mul,le_refl]
   · have hApos : 0 < A := lt_of_le_of_ne hA (Ne.symm hz)
     let Z := Y.smul A⁻¹
-    have hZ (j : ℕ) : block directions q
-        (fun a => translate P a (Z.value : CylinderL2 P U)) j 0 ≤ majorant R d j := by
-      have he : (fun a => translate P a (Z.value : CylinderL2 P U)) =
-          fun a => A⁻¹ • translate P a (Y.value : CylinderL2 P U) := by
-        funext a
-        exact (translate P a).map_smul A⁻¹ (Y.value : CylinderL2 P U)
-      rw [he]
-      simpa only [one_mul] using block_normalize_bound directions q
-        (fun a => translate P a (Y.value : CylinderL2 P U)) Y.orbit
-        A hApos R 1 d j 0 (by simpa only [one_mul] using hb j)
-    have hrestore : S Y = A • S Z := by
-      rw [hm Y Z A⁻¹ rfl,smul_smul,mul_inv_cancel₀ hz,one_smul]
-    have hsZ : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (normalize g hg (S Z))) := by
-      have he : (fun a : LiftTangent => pathTranslate P a (normalize g hg (S Z))) =
-          fun a => normalize g hg (pathTranslate P a (S Z)) := by
-        funext a
-        apply ContinuousMap.ext
-        intro t
-        exact (translate P a).map_smul (g t)⁻¹ (S Z t)
-      rw [he]
-      exact (normalize (E := CylinderL2 P V) g hg).contDiff.comp (hs Z)
-    have hr := block_restore_bound directions q
-      (fun a => pathTranslate P a (normalize g hg (S Z)))
-      (fun a => pathTranslate P a (normalize g hg (S Y)))
-      hsZ A hA
-      (fun a => by rw [hrestore,map_smul,map_smul]) R C e n 0 (hunit Z hZ n)
-    exact hr.trans_eq (by ring)
+    exact (block_restore_bound directions q
+        (fun a => pathTranslate P a (normalize g hg (S Z)))
+        (fun a => pathTranslate P a (normalize g hg (S Y)))
+        (show ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (normalize g hg (S Z))) by
+            rw [(show (fun a : LiftTangent => pathTranslate P a (normalize g hg (S Z))) =
+                fun a => normalize g hg (pathTranslate P a (S Z)) by
+                funext a
+                apply ContinuousMap.ext
+                intro t
+                exact (translate P a).map_smul (g t)⁻¹ (S Z t))]
+            apply (normalize (E := CylinderL2 P V) g hg).contDiff.comp (hs Z)) A hA
+        (fun a => by rw [(show S Y = A • S Z by rw [hm Y Z A⁻¹ rfl,smul_smul,mul_inv_cancel₀ hz,one_smul]),map_smul,map_smul]) R C e n 0 (hunit Z (fun (j : ℕ) ↦ show block directions q
+          (fun a => translate P a (Z.value : CylinderL2 P U)) j 0 ≤ majorant R d j by
+            rw [(show (fun a => translate P a (Z.value : CylinderL2 P U)) =
+                fun a => A⁻¹ • translate P a (Y.value : CylinderL2 P U) by
+                funext a
+                exact (translate P a).map_smul A⁻¹ (Y.value : CylinderL2 P U))]
+            simpa only [one_mul] using block_normalize_bound directions q
+              (fun a => translate P a (Y.value : CylinderL2 P U)) Y.orbit
+              A hApos R 1 d j 0 (by simpa only [one_mul] using hb j)) n)).trans_eq (by ring)
 
 end EulerTransversePacketProvider

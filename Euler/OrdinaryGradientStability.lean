@@ -14,6 +14,7 @@ public import Init.Grind.Tactics
 public import Init.NotationExtra
 public import Init.Prelude
 public import Init.Tactics
+open Real
 
 @[expose] public section
 
@@ -32,49 +33,46 @@ open scoped Topology
 
 variable {T : ℝ} {hT : 0 ≤ T}
 
-theorem l2EnergyDerivative_gradient (U V : Evolution T hT) (t : Icc (0 : ℝ) T) :
+theorem l2EnergyDerivative_gradient (U V : Evolution T hT) t :
     U.l2EnergyDerivative V t ≤ 2*U.gradientNormPath t*U.l2EnergyPath V t := by
   rw [l2EnergyDerivative,differenceDerivative_eq]
   apply differenceRhs_l2_bound _ _ _ _ (U.pointwise_gradient_le t)
   · have he : (addField (U.velocity t) (U.difference V t)).field=(V.velocity t).field := by
-      funext x
-      simp only [addField_field,difference,fieldSub_field]
-      abel
+          funext x
+          simp only [addField_field,difference,fieldSub_field]
+          abel
     rw [he]
     exact solenoidal_representative_divergence _ (V.solenoidal t) _ (V.velocity t).smooth
       (V.velocity t).toLp_ae
-  · rw [difference,toLp_fieldSub]
+  · simp only [difference, toLp_fieldSub]
     exact solenoidalSpace.sub_mem (V.solenoidal t) (U.solenoidal t)
-  · rw [pressureDifference,toLp_fieldSub]
+  · simp only [pressureDifference, toLp_fieldSub]
     exact gradientSpace.sub_mem (V.gradient t) (U.gradient t)
 
-theorem l2_energy_gradientIntegral (U V : Evolution T hT) (t : Icc (0 : ℝ) T) :
-    ‖(U.difference V t).toLp‖^2 ≤
-      ‖(U.difference V ⟨0,le_rfl,hT⟩).toLp‖^2*Real.exp (2*U.gradientIntegral t) := by
-  have hd (r : ℝ) (hr : r ∈ Ico 0 T) :
-      HasDerivWithinAt (extendPath T hT (U.l2EnergyPath V))
-        (U.l2EnergyDerivative V (projIcc 0 T hT r)) (Icc 0 T) r := by
-    have h := U.l2Energy_hasDerivWithinAt V ⟨r,hr.1,hr.2.le⟩
-    simpa only [projIcc_of_mem hT (show r ∈ Icc 0 T from ⟨hr.1,hr.2.le⟩)] using h
-  have hb (r : ℝ) (_hr : r ∈ Ico 0 T) :
-      U.l2EnergyDerivative V (projIcc 0 T hT r) ≤
-        2*extendPath T hT U.gradientNormPath r*extendPath T hT (U.l2EnergyPath V) r :=
-    U.l2EnergyDerivative_gradient V (projIcc 0 T hT r)
-  have h := variable_linear_stability T hT
-    (extendPath T hT (U.l2EnergyPath V))
-    (fun r => U.l2EnergyDerivative V (projIcc 0 T hT r)) 2 U.gradientNormPath
-    ((U.l2EnergyPath V).continuous.comp continuous_projIcc).continuousOn hd hb t
-  simpa only [extendPath,projIcc_of_mem hT t.property,
-    projIcc_of_mem hT (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩),
-    l2EnergyPath,ContinuousMap.coe_mk,gradientIntegral] using h
-
-theorem l2_stability_gradientIntegral (U V : Evolution T hT) (t : Icc (0 : ℝ) T) :
+theorem l2_stability_gradientIntegral (U V : Evolution T hT) t :
     ‖(U.difference V t).toLp‖ ≤
-      ‖(U.difference V ⟨0,le_rfl,hT⟩).toLp‖*Real.exp (U.gradientIntegral t) := by
-  have h := U.l2_energy_gradientIntegral V t
-  rw [two_mul,Real.exp_add] at h
-  have hp : 0 ≤ ‖(U.difference V ⟨0,le_rfl,hT⟩).toLp‖*Real.exp (U.gradientIntegral t) := by
+      ‖(U.difference V ⟨0,le_rfl,hT⟩).toLp‖*exp (U.gradientIntegral t) := by
+  have h : ‖(U.difference V t).toLp‖^2 ≤
+      ‖(U.difference V ⟨0,le_rfl,hT⟩).toLp‖^2*exp (2*U.gradientIntegral t) := by
+    have hd (r : ℝ) (hr : r ∈ Ico 0 T) :
+        HasDerivWithinAt (extendPath T hT (U.l2EnergyPath V))
+          (U.l2EnergyDerivative V (projIcc 0 T hT r)) (Icc 0 T) r := by
+      have h := U.l2Energy_hasDerivWithinAt V ⟨r,hr.1,hr.2.le⟩
+      simpa [projIcc_of_mem hT (show r ∈ Icc 0 T from ⟨hr.1,hr.2.le⟩)] using h
+    have hb (r : ℝ) (_hr : r ∈ Ico 0 T) :
+        U.l2EnergyDerivative V (projIcc 0 T hT r) ≤
+          2*extendPath T hT U.gradientNormPath r*extendPath T hT (U.l2EnergyPath V) r :=
+      U.l2EnergyDerivative_gradient V (projIcc 0 T hT r)
+    have h := variable_linear_stability T hT
+      (extendPath T hT (U.l2EnergyPath V))
+      (fun r => U.l2EnergyDerivative V (projIcc 0 T hT r)) 2 U.gradientNormPath
+      ((U.l2EnergyPath V).continuous.comp continuous_projIcc).continuousOn hd hb t
+    simpa [extendPath,projIcc_of_mem hT t.property,
+      projIcc_of_mem hT (show (0 : ℝ) ∈ Icc 0 T from ⟨le_rfl,hT⟩),
+      l2EnergyPath,ContinuousMap.coe_mk,gradientIntegral] using h
+  rw [two_mul,exp_add] at h
+  have hp : 0 ≤ ‖(U.difference V ⟨0,le_rfl,hT⟩).toLp‖*exp (U.gradientIntegral t) := by
     positivity
-  nlinarith [norm_nonneg (U.difference V t).toLp]
+  nlinarith only [norm_nonneg (U.difference V t).toLp, h, hp]
 
 end EulerOrdinarySobolev.Evolution

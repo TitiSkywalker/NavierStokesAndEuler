@@ -55,7 +55,7 @@ def velocityGradeDerivativeField (i : ℕ) : Field P T (velocityTimeCoefficients
     (fun j hj => (G j hj).corrector.timeDerivativeField hT (G j hj).correctorDerivative
       (G j hj).corrector_time) i
 
-theorem velocityGrade_time (i : ℕ) :
+theorem velocityGrade_time i :
     TimeDerivative hT.le (velocityGradeField hT G i) (velocityGradeDerivativeField hT G i) :=
   TimeDerivative.assembleFamily N _ _ _ _ _ _ _ _
     (fun j hj => ((G j hj).high_time.add (G j hj).mean_time))
@@ -68,7 +68,7 @@ def velocityDerivativeField (κ : ℝ) :
     Field P T (fieldSum (N+1) κ (velocityTimeCoefficients (T := T) (N := N) (a := a))) :=
   Field.evaluateFamily (N+1) κ _ (velocityGradeDerivativeField hT G)
 
-theorem velocityField_time (κ : ℝ) :
+theorem velocityField_time κ :
     TimeDerivative hT.le (velocityField hT G κ) (velocityDerivativeField hT G κ) :=
   TimeDerivative.evaluateFamily (N+1) κ _ _ _ _ (velocityGrade_time hT G)
 

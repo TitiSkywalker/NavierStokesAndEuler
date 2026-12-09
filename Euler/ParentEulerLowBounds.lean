@@ -29,18 +29,18 @@ namespace EulerPacketPhysicalLowBounds
 
 open InnerProductSpace ContinuousLinearMap EulerSmoothLimit
 
-theorem quadratic_lower_of_norm (M : Matrix) (e : ℝ) (he : ‖M‖ ≤ e) (z : Space) :
+theorem quadratic_lower_of_norm (M : Matrix) e (he : ‖M‖ ≤ e) z :
     -e*‖z‖^2 ≤ ⟪M z,z⟫_ℝ := by
   have h := (quadratic_le_norm (-M) z).trans
-    (mul_le_mul_of_nonneg_right (by simpa only [norm_neg] using he) (sq_nonneg ‖z‖))
-  simp only [neg_apply,inner_neg_left] at h
+    (mul_le_mul_of_nonneg_right (by simpa [norm_neg] using he) (sq_nonneg ‖z‖))
+  simp [neg_apply,inner_neg_left] at h
   linarith only [h]
 
-theorem quadratic_lower_of_difference (M N : Matrix) (C e : ℝ)
-    (hC : ∀ z, -C*‖z‖^2 ≤ ⟪M z,z⟫_ℝ) (he : ‖N-M‖ ≤ e) (z : Space) :
+theorem quadratic_lower_of_difference (M N : Matrix) C e
+    (hC : ∀ z, -C*‖z‖^2 ≤ ⟪M z,z⟫_ℝ) (he : ‖N-M‖ ≤ e) z :
     -(C+e)*‖z‖^2 ≤ ⟪N z,z⟫_ℝ := by
   have h := quadratic_lower_of_norm (N-M) e he z
-  simp only [sub_apply,inner_sub_left] at h
+  simp [sub_apply,inner_sub_left] at h
   linarith only [h,hC z]
 
 end EulerPacketPhysicalLowBounds
@@ -52,36 +52,32 @@ open Set InnerProductSpace EulerSmoothLimit EulerMeanHarmonic
 
 variable {A : Parent} (E : Evolution A)
 
-theorem initialStrain_eq (x : Space) :
+theorem initialStrain_eq x :
     A.initialStrain.field x=fderiv ℝ (fun y => E.velocity (0,y)) (A.ell • x) :=
   A.initialStrain_physical (fun t y => E.velocity (t,y))
     (fun t _ => (E.velocity_smooth t).differentiable (by simp) |>.differentiableAt)
     E.velocity_match x
 
-theorem initial_gradient_lower_exterior (H : LowBounds A) (x : Space)
-    (hx : H.r ≤ ‖x‖) (z : Space) :
+theorem initial_gradient_lower_exterior (H : LowBounds A) x
+    (hx : H.r ≤ ‖x‖) z :
     -H.Be*‖z‖^2 ≤ ⟪fderiv ℝ (fun y => E.velocity (0,y)) x z,z⟫_ℝ := by
-  have hx' : H.r ≤ ‖A.ell • (A.ell⁻¹ • x)‖ := by
-    simpa only [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using hx
-  have h := H.exterior_lower (A.ell⁻¹ • x) hx' z
+  have h := H.exterior_lower (A.ell⁻¹ • x) (show H.r ≤ ‖A.ell • (A.ell⁻¹ • x)‖ by simpa [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using hx) z
   rw [E.initialStrain_eq] at h
-  simpa only [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using h
+  simpa [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using h
 
-theorem initial_gradient_lower_core (H : LowBounds A) (x : Space)
-    (hx : ‖x‖ < H.r) (z : Space) :
+theorem initial_gradient_lower_core (H : LowBounds A) x
+    (hx : ‖x‖ < H.r) z :
     -H.Bc*‖z‖^2 ≤ ⟪fderiv ℝ (fun y => E.velocity (0,y)) x z,z⟫_ℝ := by
-  have hx' : ‖A.ell • (A.ell⁻¹ • x)‖ < H.r := by
-    simpa only [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using hx
-  have h := H.core_lower (A.ell⁻¹ • x) hx' z
+  have h := H.core_lower (A.ell⁻¹ • x) (show ‖A.ell • (A.ell⁻¹ • x)‖ < H.r by simpa [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using hx) z
   rw [E.initialStrain_eq] at h
-  simpa only [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using h
+  simpa [smul_smul,mul_inv_cancel₀ A.ell_pos.ne',one_smul] using h
 
 def lowBoundsFromPhysical (Be Bc L r K : ℝ)
     (hBe : 0 ≤ Be) (hBc : 0 ≤ Bc) (hL : boundaryLocalizationC1*Bc ≤ L)
     (hr : 0 ≤ r) (hrq : r ≤ 1/4) (hK : 0 ≤ K)
-    (hexterior : ∀ x, r ≤ ‖x‖ → ∀ z : Space,
+    (hexterior : ∀ x, r ≤ ‖x‖ → ∀ z,
       -Be*‖z‖^2 ≤ ⟪fderiv ℝ (fun y => E.velocity (0,y)) x z,z⟫_ℝ)
-    (hcore : ∀ x, ‖x‖ < r → ∀ z : Space,
+    (hcore : ∀ x, ‖x‖ < r → ∀ z,
       -Bc*‖z‖^2 ≤ ⟪fderiv ℝ (fun y => E.velocity (0,y)) x z,z⟫_ℝ)
     (hpressure : ∀ t x z, ⟪fderiv ℝ (E.force t) x z,z⟫_ℝ ≤ K*‖z‖^2)
     (hsmall : K*(A.T^2/2)+Be*A.T+boundaryLocalizationC2*Bc*r^3*A.T ≤ 1/2) :

@@ -37,11 +37,11 @@ open Set InnerProductSpace ContinuousLinearMap EulerSmoothLimit
   EulerTransversePacketProvider EulerMeanCoefficients EulerPacketPiola EulerGevrey
 open scoped ContDiff BoundedContinuousFunction
 
-theorem normal_reflection_norm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+theorem normal_reflection_norm {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (m r : E) : ‖-r+(2*⟪m,r⟫_ℝ/‖m‖^2) • m‖ = ‖r‖ := by
   by_cases hm : m=0
-  · simp only [hm,inner_zero_left,mul_zero,smul_zero,add_zero,norm_neg]
-  have hn : ‖m‖^2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hm)
+  · aesop
+  have hn : ‖m‖^2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 hm)
   have hh : ‖-r+(2*⟪m,r⟫_ℝ/‖m‖^2) • m‖^2 = ‖r‖^2 := by
     rw [norm_add_sq_real]
     simp only [norm_neg,inner_smul_right,inner_neg_left,norm_smul,
@@ -55,26 +55,26 @@ variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteS
   (D : Data U)
 
 omit [CompleteSpace U] in
-theorem physicalRhs_norm (t : Icc (0 : ℝ) D.T) (x w : Space) :
+theorem physicalRhs_norm t x w :
     ‖physicalRhs D t x w‖ = ‖D.M.field t x w‖ :=
   normal_reflection_norm (D.normal.field t x) (D.M.field t x w)
 
 omit [CompleteSpace U] in
 /-- No inverse normal bound or all-order coefficient norm occurs in the
 shortness condition. The derivative equation is required literally. -/
-theorem physicalGrowth_one_of_short (S : Set Space) (C : ℝ) (hC : 0 ≤ C)
-    (hM : ∀ t : Icc (0 : ℝ) D.T, ∀ x ∈ S, ‖D.M.field t x‖ ≤ C)
+theorem physicalGrowth_one_of_short S C (hC : 0 ≤ C)
+    (hM : ∀ t, ∀ x ∈ S, ‖D.M.field t x‖ ≤ C)
     (hshort : C*D.T ≤ 1/2) : PhysicalGrowth D S (fun _ => 1) 2 := by
   intro x hx w hd _ t s hst
   let f' : ℝ → Space := fun r => physicalRhs D (projIcc 0 D.T D.T_pos.le r) x (w r)
   have hd' (r : ℝ) (hr : r ∈ Icc (0 : ℝ) D.T) :
       HasDerivWithinAt w (f' r) (Icc (0 : ℝ) D.T) r := by
-    simpa only [f',projIcc_of_mem D.T_pos.le hr] using hd ⟨r,hr⟩
+    simpa [f',projIcc_of_mem D.T_pos.le hr] using hd ⟨r,hr⟩
   have hb (r : ℝ) (hr : r ∈ Icc (0 : ℝ) D.T) : ‖f' r‖ ≤ C*‖w r‖ := by
-    simp only [f',projIcc_of_mem D.T_pos.le hr,physicalRhs_norm]
+    simp [f',projIcc_of_mem D.T_pos.le hr,physicalRhs_norm]
     exact ((D.M.field ⟨r,hr⟩ x).le_opNorm _).trans
       (mul_le_mul_of_nonneg_right (hM ⟨r,hr⟩ x hx) (norm_nonneg _))
-  simpa only [mul_one,div_one] using
+  simpa [mul_one,div_one] using
     EulerShortTimeLinearGrowth.norm_le_two D.T C hC w f' hd' hb hshort s t hst
 
 local instance instNormedRingContinuousLinearMapRealId_euler_PacketShortTimePhysicalGrowth : NormedRing (U →L[ℝ] U) := inferInstance
@@ -93,7 +93,7 @@ def shortPhysicalForwardBudget (q : ℕ) (R C C₁ CM : ℝ)
     (hshort : CM*D.T ≤ 1/2) :
     EulerTransversePacketForward.Budget D (Fin 4) q := by
   have hf (r : Icc (0 : ℝ) D.T) (y : Space) : ‖D.F.field r y‖ ≤ C := by
-    simpa only [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
+    simpa [norm_iteratedFDeriv_zero,majorant,Nat.zero_add,Nat.factorial_zero,
       Nat.cast_one,pow_zero,mul_one,one_pow] using hF 0 r y
   let S : Set Space := {x | ‖x‖ ≤ (1/2 : ℝ)}
   have hphysical : PhysicalGrowth D S (fun _ => 1) 2 :=
@@ -104,7 +104,7 @@ def shortPhysicalForwardBudget (q : ℕ) (R C C₁ CM : ℝ)
   intro t s hst x hx
   have hh := propagator_bound_of_deformation D S (fun _ => 1) (by intro r; norm_num)
     2 C (by norm_num) hC hphysical (fun r y _ => hdet r y) (fun r y _ => hf r y) t s hst x hx
-  simpa only [ContinuousMap.one_apply,mul_one,div_one,propagator,fundamental,
+  simpa [ContinuousMap.one_apply,mul_one,div_one,propagator,fundamental,
     show 3*C^3*2=6*C^3 by ring] using hh
 
 end EulerPacketSourcePropagator

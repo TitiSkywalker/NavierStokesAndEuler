@@ -38,12 +38,10 @@ abbrev normalResidualField := EulerSourceCylinderClassical.normalResidual
   D.frame D.frameDerivative D.frameLower D.frameLower_pos D.frame_lower G.path I.value
   G.path_orbit I.orbit D.M D.normal
 
-theorem normalResidualField_formula (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem normalResidualField_formula t (x : Space) (θ : ℝ) :
     G.normalResidualField I t (x,(θ : AddCircle P)) =
       (⟪D.normal.field t x,raw (t,(x,θ))⟫_ℝ -
-        2*⟪D.normal.field t x,D.M.field t x (G.vector I (t,(x,θ)))⟫_ℝ) / ‖D.normal.field t x‖^2 := by
-  simp only [normalResidualField,EulerSourceCylinderClassical.normalResidual,
-    vector,Data.clamp_coe,G.raw_eq]
+        2*⟪D.normal.field t x,D.M.field t x (G.vector I (t,(x,θ)))⟫_ℝ) / ‖D.normal.field t x‖^2 := by simp [normalResidualField, EulerSourceCylinderClassical.normalResidual, vector, Data.clamp_coe, G.raw_eq]
 
 variable (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
   (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
@@ -51,20 +49,24 @@ variable (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
   (hraw : ∀ (t : Icc (0 : ℝ) D.T) x θ, raw (t,(-x,-θ)) = -raw (t,(x,θ)))
   (hinit : reflection P (I.value : CylinderL2 P U) = -(I.value : CylinderL2 P U))
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+set_option linter.unusedSimpArgs false in
 include hSym hF hM hraw hinit in
-theorem normalResidualField_odd (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem normalResidualField_odd t (x : Space) θ :
     G.normalResidualField I t (-x,((-θ : ℝ) : AddCircle P)) =
       -G.normalResidualField I t (x,(θ : AddCircle P)) := by
   rw [G.normalResidualField_formula,G.normalResidualField_formula,
     D.normal_even hF,hM,hraw,G.vector_odd I hSym hF hM hraw hinit]
-  simp only [map_neg,inner_neg_right]
+  simp [map_neg,inner_neg_right]
   ring
 
 include hSym hF hM hraw hinit in
-theorem scalar_even (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
+theorem scalar_even (t : Icc (0 : ℝ) D.T) x θ :
     G.scalar I (t,(-x,-θ)) = G.scalar I (t,(x,θ)) := by
   unfold scalar
-  simp only [Data.clamp_coe]
+  simp [Data.clamp_coe]
   exact classicalPrimitive_joint_even P (G.normalResidualField I t) _ _
     (G.normalResidualField_odd I hSym hF hM hraw hinit t) x θ
 

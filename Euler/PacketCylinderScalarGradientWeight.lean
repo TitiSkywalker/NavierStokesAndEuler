@@ -34,25 +34,20 @@ variable {P : ℝ} [Fact (0 < P)]
   {K : Type*} [TopologicalSpace K] [CompactSpace K]
 
 theorem pathMap_timeWeight
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E F} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (L : E →L[ℝ] F) (g : C(K,ℝ)) (p : C(K,CylinderL2 P E)) :
-    pathMap P L (weight g p) = weight g (pathMap P L p) := by
-  apply ContinuousMap.ext
-  intro t
-  exact (map P L).map_smul (g t) (p t)
+    (L : E →L[ℝ] F) (g : C(K,ℝ)) p :
+    pathMap P L (weight g p) = weight g (pathMap P L p) := by aesop
 
 variable (p : C(K,CylinderL2 P ℝ))
-  (hp : ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a p))
+  (hp : ContDiff ℝ ∞ (fun a => pathTranslate P a p))
 
 include hp in
 theorem scalarWeightedOrbit (g : C(K,ℝ)) :
-    ContDiff ℝ ∞ (fun a : LiftTangent => pathTranslate P a (weight g p)) := by
-  have he : (fun a : LiftTangent => pathTranslate P a (weight g p)) =
-      weight g ∘ (fun a : LiftTangent => pathTranslate P a p) :=
-    funext (fun a => translate_weight P g a p)
-  rw [he]
-  exact (weight g).contDiff.comp hp
+    ContDiff ℝ ∞ (fun a => pathTranslate P a (weight g p)) := by
+  rw [(funext (translate_weight P g · p) : (fun a => pathTranslate P a (weight g p)) =
+      weight g ∘ (fun a => pathTranslate P a p))]
+  apply (weight g).contDiff.comp hp
 
 include hp in
 theorem scalarGradientPath_weight (g : C(K,ℝ)) :
@@ -61,24 +56,23 @@ theorem scalarGradientPath_weight (g : C(K,ℝ)) :
   rw [map_sum]
   apply sum_congr rfl
   intro i _
-  rw [pathMap_timeWeight,derivativePath_weight P g (pathMap P scalarEmbed p)
-    (pathMap_orbit_contDiff P scalarEmbed p hp) i.succ,pathMap_timeWeight]
+  simp only [pathMap_timeWeight, derivativePath_weight P g (pathMap P scalarEmbed p) (pathMap_orbit_contDiff P scalarEmbed p hp) i.succ]
 
 include hp in
-theorem scalarGradientPath_normalize (g : C(K,ℝ)) (hg : ∀ t, 0 < g t) :
+theorem scalarGradientPath_normalize (g : C(K,ℝ)) hg :
     scalarGradientPath (normalize g hg p) = normalize g hg (scalarGradientPath p) :=
   scalarGradientPath_weight p hp (reciprocal g hg)
 
 include hp in
-theorem scalarGradientPath_normalized_majorant (g : C(K,ℝ)) (hg : ∀ t, 0 < g t)
-    (q : ℕ) (R A : ℝ) (d : ℕ)
+theorem scalarGradientPath_normalized_majorant (g : C(K,ℝ)) hg
+    q R A d
     (hb : ∀ n, block standardDirection q
-      (fun a : LiftTangent => pathTranslate P a (normalize g hg p)) n 0 ≤ A*majorant R d n)
-    (n : ℕ) :
+      (fun a => pathTranslate P a (normalize g hg p)) n 0 ≤ A*majorant R d n)
+    n :
     block standardDirection q
-      (fun a : LiftTangent => pathTranslate P a (normalize g hg (scalarGradientPath p))) n 0 ≤
+      (fun a => pathTranslate P a (normalize g hg (scalarGradientPath p))) n 0 ≤
         (3*A)*majorant R (d+1) n := by
-  rw [← scalarGradientPath_normalize p hp g hg]
+  simp only [← scalarGradientPath_normalize p hp g hg]
   exact scalarGradientPath_majorant (normalize g hg p)
     (scalarWeightedOrbit p hp (reciprocal g hg)) q R A d hb n
 

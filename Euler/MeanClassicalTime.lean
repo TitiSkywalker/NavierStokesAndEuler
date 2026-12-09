@@ -50,11 +50,9 @@ variable {T : ℝ} {hT : 0 ≤ T}
 /-- The original coordinate velocity is continuous on the closed time interval. -/
 def coordinateVelocityPath : C(Icc (0 : ℝ) T, solenoidalSpace) :=
   ⟨fun t => s.velocity t, by
-    have hc : ContinuousOn s.velocity (Icc (0 : ℝ) T) := by
-      simpa only [uIcc_of_le hT] using s.velocity_ac.continuousOn
-    exact hc.domRestrict⟩
+    exact (show ContinuousOn s.velocity (Icc (0 : ℝ) T) by simpa [uIcc_of_le hT] using s.velocity_ac.continuousOn).domRestrict⟩
 
-@[simp] theorem coordinateVelocityPath_apply (t : Icc (0 : ℝ) T) :
+@[simp] theorem coordinateVelocityPath_apply t :
     s.coordinateVelocityPath t = s.velocity t := rfl
 
 /-- This is a continuous representative of the actual L² coordinate velocity. -/
@@ -62,7 +60,7 @@ theorem coordinateVelocityPath_ae :
     (s.velocityLp : ℝ → solenoidalSpace) =ᵐ[timeMeasure T] extendPath T hT s.coordinateVelocityPath := by
   filter_upwards [s.velocity_ae, ae_restrict_mem measurableSet_Icc] with t hv ht
   change s.velocityLp t = s.velocity (projIcc 0 T hT t)
-  rw [projIcc_of_mem hT ht]
+  simp only [projIcc_of_mem hT ht]
   exact hv
 
 /-- The already proved projected equation is the ordinary solenoidal Gram equation. -/
@@ -72,11 +70,10 @@ theorem gram_equation_ae :
       (solenoidalFrame T F (projIcc 0 T hT t)).adjoint
         (f t-(2 : ℝ) • solenoidalFrame T F₁ (projIcc 0 T hT t) (s.velocityLp t)) := by
   filter_upwards [s.equation, s.velocity_ae] with t ht hv
-  have hh := congrArg (fun v : solenoidalSpace =>
-    solenoidalProjection ((F (projIcc 0 T hT t)).adjoint
-      (f t-(2 : ℝ) • F₁ (projIcc 0 T hT t) (v : L2)))) hv
   exact gram_equation_of_ordinary (F (projIcc 0 T hT t)) (F₁ (projIcc 0 T hT t))
-    (f t) (s.acceleration t) (s.velocityLp t) (ht.trans hh.symm)
+    (f t) (s.acceleration t) (s.velocityLp t) (ht.trans (congrArg (fun v : solenoidalSpace =>
+        solenoidalProjection ((F (projIcc 0 T hT t)).adjoint
+          (f t-(2 : ℝ) • F₁ (projIcc 0 T hT t) (v : L2)))) hv).symm)
 
 variable (c : ℝ) (hc : 0 < c)
   (hLower : ∀ t v, c*‖v‖^2 ≤ ‖solenoidalFrame T F t v‖^2)
@@ -118,9 +115,9 @@ theorem classicalPhysicalDerivative_ae
 at every time, including the endpoint derivatives within the interval. -/
 theorem physical_hasDerivWithinAt
     (hf : (f : ℝ → L2) =ᵐ[timeMeasure T] extendPath T hT fC)
-    (hF : ∀ t : Icc (0 : ℝ) T,
+    (hF : ∀ t,
       HasDerivWithinAt (extendPath T hT F) (F₁ t) (Icc (0 : ℝ) T) t)
-    (t : Icc (0 : ℝ) T) :
+    t :
     HasDerivWithinAt s.physicalPath (s.classicalPhysicalDerivative c hc hLower fC t)
       (Icc (0 : ℝ) T) t := by
   have hp := s.physical_h1 hF

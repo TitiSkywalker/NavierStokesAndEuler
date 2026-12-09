@@ -37,17 +37,17 @@ def transportConstant (B M : ℝ) : ℝ :=
 def lossConstant (M : ℝ) : ℝ := (4+32*M)*productConstant period 3
 
 omit [Fact (0 < period)] in
-theorem sourceConstant_nonneg {B M : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M) : 0 ≤ sourceConstant B M := by
+theorem sourceConstant_nonneg {B M} (hB : 0 ≤ B) (hM : 0 ≤ M) : 0 ≤ sourceConstant B M := by
   unfold sourceConstant
   positivity
 
-theorem transportConstant_nonneg {B M : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M) : 0 ≤ transportConstant period B M := by
+theorem transportConstant_nonneg {B M} (hB : 0 ≤ B) (hM : 0 ≤ M) : 0 ≤ transportConstant period B M := by
   unfold transportConstant
   exact add_nonneg (mul_nonneg (by norm_num) (baseTransportConstant_nonneg period))
     (mul_nonneg (mul_nonneg (by norm_num) hB)
       (mul_nonneg (mul_nonneg (by norm_num) hM) (mul_nonneg (by norm_num) (lowerProductConstant_nonneg period 3))))
 
-theorem lossConstant_nonneg {M : ℝ} (hM : 0 ≤ M) : 0 ≤ lossConstant period M :=
+theorem lossConstant_nonneg {M} (hM : 0 ≤ M) : 0 ≤ lossConstant period M :=
   mul_nonneg (by linarith) (productConstant_nonneg period 3)
 
 end EulerGevreyCorrectionBound

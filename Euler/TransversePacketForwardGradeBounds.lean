@@ -86,7 +86,7 @@ variable (C : ℝ) (W : GradeGuards (P := P) L N C)
   (hforce : ∀ n, block standardDirection 6 (fun a => pathTranslate P a
     (normalize L.g L.positive (HistoryData.forcingPath G))) n 0 ≤ (c*C)*majorant L.R d n)
   (hinitial : ∀ n, block standardDirection 6
-    (fun a => translate P a (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n)
+    (translate P · (I.value : CylinderL2 P U)) n 0 ≤ (c*C)*majorant L.R d n)
 
 include W hc hroom hforce hinitial
 
@@ -102,45 +102,40 @@ theorem grade_fields :
     ((G.scalarGradientField I).normalized D.T_pos.le (c • L.g)
       (smul_profile_pos L.g L.positive c hc)).WordBound 6 L.R 1 e := by
   have ha := mul_nonneg hc.le W.data_nonneg
-  have hd : ∀ i : Fin 4, ‖standardDirection i‖ ≤ 1 := by
+  have hd : ∀ i, ‖standardDirection i‖ ≤ 1 := by
     intro i
     cases i using Fin.cases <;> simp [Prod.norm_def]
-  have hv : ((G.vectorField I).normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R ((L.commonCost*C)*c) (d+1) := by
-    intro n
-    simpa only [Field.normalized_path,Forcing.vectorField,mul_assoc,mul_left_comm] using
-      L.velocity_common_bound G I standardDirection hd (c*C) ha d hforce hinitial n
-  have ht : ((G.vectorDerivativeField I).normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R ((L.commonCost*C)*c) (d+1) := by
-    intro n
-    simpa only [Field.normalized_path,Forcing.vectorDerivativeField,mul_assoc,mul_left_comm] using
-      L.derivative_common_bound G I standardDirection hd (c*C) ha d hforce hinitial n
-  have hC : ((G.curlCorrectorField I).normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R ((L.correctorAmplitude (P := P) N*C)*c) (d+2) := by
-    intro n
-    simpa only [Field.normalized_path,Forcing.curlCorrectorField,mul_assoc,mul_left_comm] using
-      L.corrector_bound N G I (c*C) ha d hforce hinitial n
-  have hCt : ((G.correctorDerivativeField I).normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R ((L.correctorTimeAmplitude (P := P) N*C)*c) (d+2) := by
-    intro n
-    simpa only [Field.normalized_path,Forcing.correctorDerivativeField,mul_assoc,mul_left_comm] using
-      L.corrector_time_bound N G I (c*C) ha d hforce hinitial n
-  have hπ : ((G.scalarGradientField I).normalized D.T_pos.le L.g L.positive).WordBound
-      6 L.R ((3*L.pressureAmplitude (P := P) N*C)*c) (d+2) := by
-    intro n
-    simpa only [Field.normalized_path,mul_assoc,mul_left_comm] using
-      L.pressure_gradient_bound N G I (c*C) ha d hforce hinitial n
   refine ⟨?_,?_,?_,?_,?_⟩
-  · exact (hv.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
-      L.radius_one (mul_nonneg L.commonCost_nonneg W.data_nonneg) W.common (by omega)
-  · exact (ht.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
-      L.radius_one (mul_nonneg L.commonCost_nonneg W.data_nonneg) W.common (by omega)
-  · exact (hC.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
-      L.radius_one (mul_nonneg (L.correctorAmplitude_nonneg N) W.data_nonneg) W.corrector (by omega)
-  · exact (hCt.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
-      L.radius_one (mul_nonneg (L.correctorTimeAmplitude_nonneg N) W.data_nonneg) W.correctorTime (by omega)
-  · exact (hπ.scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
-      L.radius_one (mul_nonneg (mul_nonneg (by norm_num) (L.pressureAmplitude_nonneg N)) W.data_nonneg)
-      W.pressureGradient (by omega)
+  · exact ((show ((G.vectorField I).normalized D.T_pos.le L.g L.positive).WordBound
+        6 L.R ((L.commonCost*C)*c) (d+1) by
+        intro n
+        simpa [Field.normalized_path,Forcing.vectorField,mul_assoc,mul_left_comm] using
+          L.velocity_common_bound G I standardDirection hd (c*C) ha d hforce hinitial n).scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
+        L.radius_one (mul_nonneg L.commonCost_nonneg W.data_nonneg) W.common (by omega)
+  · exact ((show ((G.vectorDerivativeField I).normalized D.T_pos.le L.g L.positive).WordBound
+        6 L.R ((L.commonCost*C)*c) (d+1) by
+        intro n
+        simpa [Field.normalized_path,Forcing.vectorDerivativeField,mul_assoc,mul_left_comm] using
+          L.derivative_common_bound G I standardDirection hd (c*C) ha d hforce hinitial n).scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
+        L.radius_one (mul_nonneg L.commonCost_nonneg W.data_nonneg) W.common (by omega)
+  · exact ((show ((G.curlCorrectorField I).normalized D.T_pos.le L.g L.positive).WordBound
+        6 L.R ((L.correctorAmplitude (P := P) N*C)*c) (d+2) by
+        intro n
+        simpa [Field.normalized_path,Forcing.curlCorrectorField,mul_assoc,mul_left_comm] using
+          L.corrector_bound N G I (c*C) ha d hforce hinitial n).scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
+        L.radius_one (mul_nonneg (L.correctorAmplitude_nonneg N) W.data_nonneg) W.corrector (by omega)
+  · exact ((show ((G.correctorDerivativeField I).normalized D.T_pos.le L.g L.positive).WordBound
+        6 L.R ((L.correctorTimeAmplitude (P := P) N*C)*c) (d+2) by
+        intro n
+        simpa [Field.normalized_path,Forcing.correctorDerivativeField,mul_assoc,mul_left_comm] using
+          L.corrector_time_bound N G I (c*C) ha d hforce hinitial n).scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
+        L.radius_one (mul_nonneg (L.correctorTimeAmplitude_nonneg N) W.data_nonneg) W.correctorTime (by omega)
+  · exact ((show ((G.scalarGradientField I).normalized D.T_pos.le L.g L.positive).WordBound
+        6 L.R ((3*L.pressureAmplitude (P := P) N*C)*c) (d+2) by
+        intro n
+        simpa [Field.normalized_path,mul_assoc,mul_left_comm] using
+          L.pressure_gradient_bound N G I (c*C) ha d hforce hinitial n).scale_profile D.T_pos.le L.g L.positive c hc).absorb_amplitude_to
+        L.radius_one (mul_nonneg (mul_nonneg (by norm_num) (L.pressureAmplitude_nonneg N)) W.data_nonneg)
+        W.pressureGradient (by omega)
 
 end EulerTransversePacketForward.Budget
