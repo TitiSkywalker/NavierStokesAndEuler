@@ -177,3 +177,7 @@ experiment that takes that final tree as its input; `treant/10-rewrite`'s README
 ## The project's README
 
 The project's original README is [here](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).
+
+## License
+
+This fork is licensed under the Apache License, Version 2.0 (see [LICENSE](LICENSE)), the license of the upstream project. The modifications made in this fork are Copyright 2026 Guchan Li and are released under the same license; [NOTICE](NOTICE) keeps the upstream copyright and attribution notices and describes the modifications.

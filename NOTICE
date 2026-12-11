@@ -1,0 +1,25 @@
+Navier-Stokes and Euler finite-time blowup, Lean 4 formalization
+Copyright 2026 OpenAI
+
+This repository is made available under the Apache License, Version 2.0 (see the file LICENSE).
+
+The files ComparatorChallenges/Euler.lean, ComparatorChallenges/NavierStokes.lean, Euler/SolutionDefinitions.lean
+and NavierStokes/ComparatorDefinitions.lean contain material from the Formal Conjectures project
+(Copyright 2026 The Formal Conjectures Authors, Apache License, Version 2.0), as stated in their headers.
+
+This repository depends on, but does not include, Lean 4 (https://github.com/leanprover/lean4) and Mathlib
+(https://github.com/leanprover-community/mathlib4), under the Apache License, Version 2.0, and the other Lake
+packages listed in lake-manifest.json, which are fetched at build time.
+
+--------------------------------------------------------------------------------
+Modifications
+Copyright 2026 Guchan Li
+
+The modifications made in this fork, on its main branch and on its treant/* branches, are Copyright 2026 Guchan Li
+and are licensed under the Apache License, Version 2.0 (see LICENSE). They were produced with Treant, an optimizer
+for Lean projects, starting from upstream commit f9e8bc5 of https://github.com/openai/NavierStokesAndEuler,
+and consist of deleting unused modules, commands and declarations, rewriting proofs, converting files to Lean
+`module` files, merging modules, changing imports, adding instance shortcuts and other changes recorded in
+the documentation and experiment artifacts of this fork. Every modified file is identified, with its changes,
+by this repository's git history and by the per-stage diffs and reports under experiments/treant-perf/. The
+original copyright and licence notices above are retained unchanged.
