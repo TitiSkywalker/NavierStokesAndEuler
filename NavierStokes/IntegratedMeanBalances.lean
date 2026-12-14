@@ -1,5 +1,5 @@
 module
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.PressureStream
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,6 +1,6 @@
 module
 public import NavierStokes.NaturalAxisBridge
-public import NavierStokes.AxisSeries
+public import NavierStokes.AxisProfile
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

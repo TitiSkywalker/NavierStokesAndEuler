@@ -1,6 +1,6 @@
 module
 public import Euler.MeanPacketBudget
-public import Euler.PacketTimeProfiles
+public import Euler.PacketTimeProfileArithmetic
 public import Euler.PacketLinearCostAbsorption
 public import Euler.PacketCylinderBoundTransfer
 set_option Elab.async true

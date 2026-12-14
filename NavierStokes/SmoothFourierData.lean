@@ -1,5 +1,5 @@
 module
-public import NavierStokes.TorusInverse
+public import NavierStokes.DiophantineGraph
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.PSeries

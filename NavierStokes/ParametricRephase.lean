@@ -1,5 +1,5 @@
 module
-public import NavierStokes.SmoothLoop
+public import NavierStokes.LoopMoments
 public import NavierStokes.SmoothParameterIntegral
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 set_option Elab.async true

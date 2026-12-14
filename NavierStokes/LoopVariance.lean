@@ -1,5 +1,5 @@
 module
-public import NavierStokes.SmoothLoop
+public import NavierStokes.LoopMoments
 public import Mathlib.Probability.Moments.MGFAnalytic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 set_option Elab.async true

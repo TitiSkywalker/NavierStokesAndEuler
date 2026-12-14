@@ -1,7 +1,7 @@
 module
 public import NavierStokes.R3.WholeSpaceEnergyLimit
 public import NavierStokes.R3.LocalizedFluxEstimates
-public import NavierStokes.R3.ComparisonRateBound
+public import NavierStokes.R3.ComparisonYoung
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
