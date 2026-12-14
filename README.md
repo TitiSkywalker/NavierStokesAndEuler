@@ -40,19 +40,19 @@ Import loading falls 16.16T → 12.93T (−20.0%) and elaboration 48.02T → 37.
 
 Ten operations ran; `kernel` was skipped.
 
-| operation | what it does | edits | instructions |
-|---|---|---|---|
-| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | 64.48T (−3.91%) |
-| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.00%) |
-| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.31T (−14.24%) |
-| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.60T (−3.09%) |
-| modularize | turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses | 2,581 files, 5 repair edits | 50.67T (−5.45%) |
-| privatize | marks declarations private when no other module uses them; build-gated, kept declarations excluded | 40 marks in 27 files | 50.67T (+0.00%) |
-| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 64 files | 50.62T (−0.10%) |
-| imports | gives each file the exact set of imported modules it uses | 29,020 edits in 1,765 files (654 reverted) | 50.24T (−0.76%) |
-| dead_modules (second pass) | deletes what the import edits orphaned | 0 of 2,572 modules | 50.24T (+0.00%) |
-| instances | adds shortcut instances for slow, repeated typeclass searches | 2 shortcuts in 2 files | 50.18T (−0.12%) |
-| **whole tree, after the rerun** |  |  | **50.18T (−25.23%)** |
+| operation | what it does | edits | instructions | peak RSS mean | p99 | max | build disk |
+|---|---|---|---|---|---|---|---|
+| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | 64.48T (−3.91%) | 3.72 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB |
+| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.00%) | 3.73 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB |
+| dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.31T (−14.24%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | 9.28 GB |
+| speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.60T (−3.09%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | 9.28 GB |
+| modularize | turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses | 2,581 files, 5 repair edits | 50.67T (−5.45%) | 2.07 GiB | 3.82 GiB | 6.50 GiB | 7.52 GB |
+| privatize | marks declarations private when no other module uses them; build-gated, kept declarations excluded | 40 marks in 27 files | 50.67T (+0.00%) | 2.07 GiB | 3.82 GiB | 6.50 GiB | 7.51 GB |
+| merge | folds thin wrapper modules into what they wrap | 13 wrappers, 64 files | 50.62T (−0.10%) | 2.07 GiB | 3.82 GiB | 6.50 GiB | 7.53 GB |
+| imports | gives each file the exact set of imported modules it uses | 29,020 edits in 1,765 files (654 reverted) | 50.24T (−0.76%) | 2.03 GiB | 3.81 GiB | 4.02 GiB | 7.35 GB |
+| dead_modules (second pass) | deletes what the import edits orphaned | 0 of 2,572 modules | 50.24T (+0.00%) | 2.03 GiB | 3.81 GiB | 4.02 GiB | 7.35 GB |
+| instances | adds shortcut instances for slow, repeated typeclass searches | 2 shortcuts in 2 files | 50.18T (−0.12%) | 2.03 GiB | 3.82 GiB | 4.04 GiB | 7.32 GB |
+| **whole tree, after the rerun** |  |  | **50.18T (−25.23%)** | **2.02 GiB (−45.7%)** | **3.82 GiB (−45.0%)** | **4.04 GiB (−42.4%)** | **7.32 GB (−23.5%)** |
 
 The dominant operation is still `dead_theorems` (−14.24%), then `modularize` (−5.45%), `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). New in this rerun: `privatize` is neutral in instructions (40 declarations marked in 27 modules), `merge` folds 13 wrappers, and the second `dead_modules` finds nothing.
 
