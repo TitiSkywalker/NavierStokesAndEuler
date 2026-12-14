@@ -15,6 +15,10 @@
 
 ## 1. Performance optimization (2026-12-14 rerun)
 
+> Performance branches: `treant/05-modularize`, `treant/06-privatize`, `treant/07-merge`, `treant/08-imports`,
+> `treant/09-dead_modules`, `treant/10-instances`. The rewrite branch `treant/10-rewrite` is the earlier, independent
+> rewrite run and was not remeasured.
+>
 > Starts from `f9e8bc5`; stages 01–04 (dead code and `speedup_trials`) are the earlier run's tree. The rerun starts with
 > `modularize` (green in 1,084s at 128 workers; the resulting source is identical to the earlier modularize tree), then
 > applies `privatize`, `merge`, `imports`, a second `dead_modules`, and `instances`. `kernel` is skipped.
@@ -70,7 +74,7 @@ The rerun's config, stage logs, reports and det tables are in `local/ns-rerun/` 
 
 ## 2. Proof rewrite (independent run)
 
-> Starts from the performance run's final tree (`treant/09-instances`) and applies only the rewrite line: ten operations
+> Starts from the earlier performance run's final tree (`treant/09-instances`) and applies only the rewrite line: ten operations
 > that shorten and canonicalize proofs. Branch `treant/10-rewrite` carries the tree; its README and artifacts are
 > [here](https://github.com/TitiSkywalker/NavierStokesAndEuler/tree/treant/10-rewrite).
 
@@ -142,7 +146,7 @@ for p in experiments/treant-rewrite/0*/changes.patch.gz; do gzip -dc "$p" | git 
 ### Where this sits
 
 This run is **not a stage of the performance run** and does not extend it: the performance run ends at
-`treant/09-instances` with its 50.33T (−25.00%) result unchanged. `treant/10-rewrite` is a second, independent
+`treant/09-instances` with its 50.33T (−25.00%) result unchanged; that branch is from the earlier run and is retained in history. `treant/10-rewrite` is a second, independent
 experiment that takes that final tree as its input; `treant/10-rewrite`'s README documents it in full.
 
 ## The project's README
