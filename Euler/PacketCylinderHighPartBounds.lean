@@ -1,4 +1,9 @@
-import Euler.PacketCylinderWeightedLinear
+module
+public import Euler.PacketCylinderWeightedLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds for literal high projection and for the zero fields in masked grade families. -/
 

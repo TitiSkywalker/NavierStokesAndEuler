@@ -1,4 +1,9 @@
-import Euler.LpCylinderCoefficientTime
+module
+public import Euler.LpCylinderCoefficientTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time derivatives for the full-cylinder rectangular products. -/
 

@@ -1,7 +1,12 @@
-import Euler.ParentUniformJoinedChild
-import Euler.ParentInitializedState
-import Euler.PacketChildLowBounds
-import Euler.PacketInitialExactLimit
+module
+public import Euler.ParentUniformJoinedChild
+public import Euler.ParentInitializedState
+public import Euler.PacketChildLowBounds
+public import Euler.PacketInitialExactLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual activation geometry and one uniform frequency comparison
 construct the joined packet, its physical state, and both source errors. -/

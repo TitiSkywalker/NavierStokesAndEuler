@@ -1,11 +1,11 @@
-import NavierStokes.ChartScales
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Topology.Algebra.Support
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.ChartScales
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concrete squared partitions on the line and on slow-coordinate grids

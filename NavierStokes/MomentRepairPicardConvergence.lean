@@ -1,4 +1,9 @@
-import NavierStokes.SmoothMomentRepair
+module
+public import NavierStokes.SmoothMomentRepair
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Convergence of the actual quadratic moment-repair iterates
 

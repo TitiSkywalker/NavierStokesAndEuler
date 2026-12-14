@@ -1,4 +1,9 @@
-import Euler.PacketRecursiveBase
+module
+public import Euler.PacketRecursiveBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal residual of the generated finite packet contains only the uncancelled tail. -/
 

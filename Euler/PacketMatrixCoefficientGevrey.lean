@@ -1,7 +1,11 @@
-import Euler.PacketMatrixCoefficientAlgebra
-import Euler.PacketCylinderCoefficientBounds
-import Euler.GevreyFixedShift
-import Euler.MeanCoefficientPathJets
+module
+public import Euler.PacketMatrixCoefficientAlgebra
+public import Euler.PacketCylinderCoefficientBounds
+public import Euler.GevreyFixedShift
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds for the actual composition, scalar multiple and spatial derivative
 of packet matrix-coefficient witnesses.  The derivative radius enlargement

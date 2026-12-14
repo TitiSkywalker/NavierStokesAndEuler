@@ -1,6 +1,10 @@
-import NavierStokes.PeriodizedWaveBounds
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.SignedWaveUpdate
+module
+public import NavierStokes.PeriodizedWaveBounds
+public import NavierStokes.UniformPrimaryWeights
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform native-cell bounds for actual signed coefficients

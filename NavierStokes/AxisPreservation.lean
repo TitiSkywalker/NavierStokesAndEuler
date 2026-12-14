@@ -1,5 +1,10 @@
-import NavierStokes.PhysicalWaveSum
-import NavierStokes.SolenoidalDiagonal
+module
+public import NavierStokes.PhysicalWaveSum
+public import NavierStokes.SolenoidalDiagonal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Preservation of the axis value under annular corrections

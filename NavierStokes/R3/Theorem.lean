@@ -1,7 +1,12 @@
-import NavierStokes.R3.ActualCandidate
-import NavierStokes.R3.CandidateBreakdown
-import NavierStokes.R3.ViscosityScaling
-import NavierStokes.R3.IntegratedDissipation
+module
+public import NavierStokes.R3.ActualCandidate
+public import NavierStokes.R3.CandidateBreakdown
+public import NavierStokes.R3.ViscosityScaling
+public import NavierStokes.R3.IntegratedDissipation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Theorem 1.1: unconditional whole-space forced Navier–Stokes blowup

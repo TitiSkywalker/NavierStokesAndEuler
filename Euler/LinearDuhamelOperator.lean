@@ -1,5 +1,10 @@
-import Euler.LinearDuhamel
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.LinearDuhamel
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual bounded solution and Volterra inverse

@@ -1,8 +1,12 @@
-import NavierStokes.R3.H3Comparison
-import NavierStokes.R3.SchwartzCompactApproximation
-import Mathlib.Analysis.Distribution.TemperedDistribution
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+public import NavierStokes.R3.H3Comparison
+public import NavierStokes.R3.SchwartzCompactApproximation
+public import Mathlib.Analysis.Distribution.TemperedDistribution
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Weak derivatives of L² fields and the curl of an arbitrary C¹ pressure
 gradient. The pressure itself need not be integrable at infinity. -/

@@ -1,5 +1,9 @@
-import Euler.SmoothTimeFieldTimeJets
-import Mathlib.Algebra.Group.EvenFunction
+module
+public import Euler.SmoothTimeFieldTimeJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial derivatives and genuine within-time derivatives preserve
 the expected parity, including the closed interval's endpoints. -/

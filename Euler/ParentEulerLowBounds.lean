@@ -1,5 +1,10 @@
-import Euler.ParentEulerState
-import Euler.PacketPhysicalLowBounds
+module
+public import Euler.ParentEulerState
+public import Euler.PacketPhysicalLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Low-order source guards can be carried from one actual physical
 Euler state to the next. The only update costs are the initial velocity

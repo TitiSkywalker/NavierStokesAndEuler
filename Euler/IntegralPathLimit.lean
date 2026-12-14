@@ -1,5 +1,9 @@
-import Euler.VolterraConvolution
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+public import Euler.VolterraConvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Passing genuine Banach-valued evolution equations through uniform time-path limits. -/
 

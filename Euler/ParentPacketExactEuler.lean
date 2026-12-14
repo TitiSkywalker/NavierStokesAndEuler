@@ -1,5 +1,10 @@
-import Euler.ParentNormalizedEuler
-import Euler.PacketExactEulerianField
+module
+public import Euler.ParentNormalizedEuler
+public import Euler.PacketExactEulerianField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual source packet is Euler in the physical parent coordinates.
 The normalized frame and inverse identities are supplied by the parent

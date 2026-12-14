@@ -1,6 +1,11 @@
-import Euler.SmoothL2CoefficientPath
-import Euler.SeparatingTimeDerivative
-import Euler.SobolevRestriction
+module
+public import Euler.SmoothL2CoefficientPath
+public import Euler.SeparatingTimeDerivative
+public import Euler.SobolevRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise evolution of smooth L² fields upgrades to genuine strong
 Sobolev evolution when all spatial L² jets of the field and its prescribed

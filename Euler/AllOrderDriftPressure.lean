@@ -1,5 +1,10 @@
-import Euler.AllOrderDriftFinite
-import Euler.CorrectionAssemblyPressureParity
+module
+public import Euler.AllOrderDriftFinite
+public import Euler.CorrectionAssemblyPressureParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual common pressure and a canonically normalized scalar graph pressure
 constructed from all-order drift-aware input budgets. -/

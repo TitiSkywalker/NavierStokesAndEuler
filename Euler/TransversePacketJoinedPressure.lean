@@ -1,7 +1,12 @@
-import Euler.TransversePacketJoinedField
-import Euler.SourceCylinderPressureWeight
-import Euler.PacketCylinderScalarGradientWeight
-import Euler.ElapsedTimePathWeight
+module
+public import Euler.TransversePacketJoinedField
+public import Euler.SourceCylinderPressureWeight
+public import Euler.PacketCylinderScalarGradientWeight
+public import Euler.ElapsedTimePathWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The joined pressure is the actual global normal-residual primitive

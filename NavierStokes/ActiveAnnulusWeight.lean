@@ -1,10 +1,11 @@
-import NavierStokes.ActivationCone
-import NavierStokes.FlatCutoff
-import NavierStokes.UniformCone
-import NavierStokes.EdgeWeightJets
-import NavierStokes.TerminalEdgeFactor
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Topology.Separation.Hausdorff
+module
+public import NavierStokes.ActivationCone
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.TerminalEdgeFactor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # One flat weight on the active annulus

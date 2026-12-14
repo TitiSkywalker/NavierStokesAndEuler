@@ -1,4 +1,9 @@
-import Euler.CylinderMeasureDescent
+module
+public import Euler.CylinderMeasureDescent
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical descent of periodic cover fields and deck-equivariant maps
 to the cylinder, with genuine continuity, inverse and volume properties. -/

@@ -1,6 +1,11 @@
-import Euler.MeanHarmonicCutoffEnergy
-import Euler.MeanVectorIdentities
-import Euler.LpSpatialCutoff
+module
+public import Euler.MeanHarmonicCutoffEnergy
+public import Euler.MeanVectorIdentities
+public import Euler.LpSpatialCutoff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Elliptic recovery for classical fields without assuming Sobolev regularity.
 

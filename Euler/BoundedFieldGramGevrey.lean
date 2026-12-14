@@ -1,7 +1,12 @@
-import Euler.BoundedFieldGramInverse
-import Euler.BoundedInverseGevrey
-import Euler.TimeLpGramGevrey
-import Euler.GevreyFixedShift
+module
+public import Euler.BoundedFieldGramInverse
+public import Euler.BoundedInverseGevrey
+public import Euler.TimeLpGramGevrey
+public import Euler.GevreyFixedShift
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual factorial estimates for the uniformly bounded space-time Gram inverse. -/
 

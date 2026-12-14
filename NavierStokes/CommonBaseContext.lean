@@ -1,6 +1,11 @@
-import NavierStokes.BaseContextAssembly
-import NavierStokes.BaseStressClasses
-import NavierStokes.PhysicalResidualNaturality
+module
+public import NavierStokes.BaseContextAssembly
+public import NavierStokes.BaseStressClasses
+public import NavierStokes.PhysicalResidualNaturality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual slow base on a coarsest common integer cover

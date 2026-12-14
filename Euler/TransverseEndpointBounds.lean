@@ -1,6 +1,11 @@
-import Euler.CoerciveEndpointBounds
-import Euler.TransverseEndpointParameter
-import Euler.TimeLpCoefficientGevrey
+module
+public import Euler.CoerciveEndpointBounds
+public import Euler.TransverseEndpointParameter
+public import Euler.TimeLpCoefficientGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Coefficient-only estimates for the nonzero-terminal transverse construction.

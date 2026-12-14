@@ -1,5 +1,10 @@
-import Euler.PDEEnergyLimit
-import Euler.TimeLpSubinterval
+module
+public import Euler.PDEEnergyLimit
+public import Euler.TimeLpSubinterval
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine finite-Sobolev PDE energy passage on every time subinterval. -/
 

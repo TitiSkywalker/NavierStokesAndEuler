@@ -1,4 +1,9 @@
-import Euler.SmallCorrectionBounds
+module
+public import Euler.SmallCorrectionBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine all-order correction budget for small smooth data with the
 identity metric. Every field and coefficient estimate is derived from the

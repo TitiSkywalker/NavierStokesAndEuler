@@ -1,5 +1,10 @@
-import Euler.SmoothBanachFlow
-import Euler.ContinuousInverseDerivative
+module
+public import Euler.SmoothBanachFlow
+public import Euler.ContinuousInverseDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The genuine invertible Jacobian of the constructed nonlinear flow

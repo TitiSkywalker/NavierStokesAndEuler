@@ -1,6 +1,10 @@
-import Euler.CylinderDirichletNaturality
-import Euler.CylinderAngleAverage
-import Euler.TimeLpLinearity
+module
+public import Euler.CylinderDirichletNaturality
+public import Euler.CylinderAngleAverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual zero angular mean of the history solution

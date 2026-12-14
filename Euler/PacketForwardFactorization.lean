@@ -1,5 +1,10 @@
-import Euler.PacketForwardPrimary
-import Euler.PacketPrimaryUncut
+module
+public import Euler.PacketForwardPrimary
+public import Euler.PacketPrimaryUncut
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual zero-history primary is the compact angular profile times
 the genuine homogeneous physical propagator.  Its scalar pressure has the

@@ -1,7 +1,12 @@
-import Euler.TransverseInitialInverse
-import Euler.TransverseEndpointDifference
-import Euler.TransverseEndpointEquation
-import Euler.TimeH1Reconstruction
+module
+public import Euler.TransverseInitialInverse
+public import Euler.TransverseEndpointDifference
+public import Euler.TransverseEndpointEquation
+public import Euler.TimeH1Reconstruction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The coordinate derivative and its continuous history representative for the

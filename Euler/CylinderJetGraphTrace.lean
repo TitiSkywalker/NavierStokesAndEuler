@@ -1,5 +1,10 @@
-import Euler.CylinderDescentJets
-import Euler.LpParameterIntegral
+module
+public import Euler.CylinderDescentJets
+public import Euler.LpParameterIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A phase-independent L² trace estimate for actual descended tensors.
 One extra angular derivative suffices, and its norm is controlled by

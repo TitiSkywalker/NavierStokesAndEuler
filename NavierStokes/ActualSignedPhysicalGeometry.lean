@@ -1,6 +1,11 @@
-import NavierStokes.ActualPolarCoverage
-import NavierStokes.ActualSignedPotentialCoherence
-import NavierStokes.ActualSignedPhysicalData
+module
+public import NavierStokes.ActualPolarCoverage
+public import NavierStokes.ActualSignedPotentialCoherence
+public import NavierStokes.ActualSignedPhysicalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Geometry for current signed waves in physical polar charts

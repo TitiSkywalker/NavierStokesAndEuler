@@ -1,4 +1,9 @@
-import Euler.LpDerivativeMap
+module
+public import Euler.LpDerivativeMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The L² derivative-field construction is a contraction between the actual Banach spaces. -/
 

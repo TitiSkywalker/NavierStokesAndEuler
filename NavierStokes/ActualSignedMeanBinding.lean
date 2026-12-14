@@ -1,9 +1,13 @@
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualInitialization
-import NavierStokes.BandReindexedSignedMeanGain
-import NavierStokes.SignedCrossDefectClass
-import NavierStokes.ActualCycleParameters
+module
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualInitialization
+public import NavierStokes.SignedCrossDefectClass
+public import NavierStokes.ActualCycleParameters
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual signed mean cross and its physical scale

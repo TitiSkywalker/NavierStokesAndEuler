@@ -1,4 +1,9 @@
-import Euler.PacketScaledRay
+module
+public import Euler.PacketScaledRay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Tangency is preserved by the actual ray and projected velocity ODEs. -/
 

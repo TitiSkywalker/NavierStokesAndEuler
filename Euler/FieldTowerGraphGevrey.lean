@@ -1,8 +1,13 @@
-import Euler.FieldTowerJetLp
-import Euler.FieldTowerPhysicalContinuity
-import Euler.PhysicalGraphGevrey
-import Euler.SmoothTimeFieldPrecomp
-import Euler.LiftedSmoothTimeField
+module
+public import Euler.FieldTowerJetLp
+public import Euler.FieldTowerPhysicalContinuity
+public import Euler.PhysicalGraphGevrey
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.LiftedSmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine coherent cylinder tower with a weighted bound yields actual
 ordinary three-dimensional smooth L² slices and bounded coefficient paths.

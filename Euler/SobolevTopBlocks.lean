@@ -1,4 +1,9 @@
-import Euler.SobolevWordBlockCoordinates
+module
+public import Euler.SobolevWordBlockCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual higher Sobolev norms controlled by lower norms and finitely many top derivative blocks. -/
 

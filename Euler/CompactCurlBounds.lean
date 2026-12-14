@@ -1,5 +1,10 @@
-import Euler.CompactSmoothBounds
-import Euler.CurlTimeDerivative
+module
+public import Euler.CompactSmoothBounds
+public import Euler.CurlTimeDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint smoothness bounds the actual spatial vorticity on every fixed
 compact spatial set and every closed finite time interval. -/

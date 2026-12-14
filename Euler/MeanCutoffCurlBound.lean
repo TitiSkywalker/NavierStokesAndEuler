@@ -1,6 +1,11 @@
-import Euler.EulerProof
-import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
-import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+module
+public import Euler.EulerProof
+public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine ordinary-space cutoff-curl dual estimate. All spatial norms and
 integrals in this file use Lebesgue measure on Euclidean three-space. -/

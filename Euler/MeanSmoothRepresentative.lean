@@ -1,5 +1,10 @@
-import Euler.MeanOrdinaryLift
-import Euler.IsometricActionCalculus
+module
+public import Euler.MeanOrdinaryLift
+public import Euler.IsometricActionCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine smooth ordinary-space representatives reconstructed from smooth L² translation orbits. -/
 

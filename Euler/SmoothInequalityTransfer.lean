@@ -1,4 +1,9 @@
-import Euler.HeatAllOrders
+module
+public import Euler.HeatAllOrders
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Transfer of continuous real inequalities from actual smooth H∞ representatives to finite Sobolev fields. -/
 

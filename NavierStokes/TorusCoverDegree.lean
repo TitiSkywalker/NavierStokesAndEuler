@@ -1,5 +1,10 @@
-import NavierStokes.CommonCoverSolve
-import NavierStokes.TorusCoverLattice
+module
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.TorusCoverLattice
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Sheets of the integer torus cover

@@ -1,4 +1,9 @@
-import Euler.AllOrderCorrectionStability
+module
+public import Euler.AllOrderCorrectionStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Constructed compatible inviscid corrections at every finite Sobolev order. -/
 

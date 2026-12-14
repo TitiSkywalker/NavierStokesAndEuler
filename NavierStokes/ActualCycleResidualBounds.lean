@@ -1,11 +1,13 @@
-import NavierStokes.PhysicalResidualJetBounds
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualInitialExcluded
-import NavierStokes.GaugeExcludedBounds
-import NavierStokes.ActualIterationLedger
-import NavierStokes.GlobalBaseError
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ActualPolarCoverage
+module
+public import NavierStokes.PhysicalResidualJetBounds
+public import NavierStokes.ActualInitialization
+public import NavierStokes.ActualIterationLedger
+public import NavierStokes.ActualCarrierGeometry
+public import NavierStokes.ActualPolarCoverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Residual estimates from the actual correction-cycle invariant

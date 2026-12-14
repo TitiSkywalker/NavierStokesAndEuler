@@ -1,5 +1,10 @@
-import Euler.ComparatorSobolevEvolution
-import Euler.ComparatorMaximalFields
+module
+public import Euler.ComparatorSobolevEvolution
+public import Euler.ComparatorMaximalFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The canonical maximal solution in the reference's ordinary-function
 Sobolev class. All regularity is inherited from its existing shorter evolutions. -/

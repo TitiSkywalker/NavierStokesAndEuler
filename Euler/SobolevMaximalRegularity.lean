@@ -1,5 +1,9 @@
-import Euler.MaximalTopCauchy
-import Euler.TimeLpMap
+module
+public import Euler.MaximalTopCauchy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine all-finite-order maximal regularity for actual viscous cylinder mild solutions. -/
 

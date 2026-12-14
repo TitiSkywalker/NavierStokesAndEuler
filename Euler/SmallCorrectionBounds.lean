@@ -1,5 +1,10 @@
-import Euler.SmallCorrectionScales
-import Euler.PacketFieldSobolevBudget
+module
+public import Euler.SmallCorrectionScales
+public import Euler.PacketFieldSobolevBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal spatial convection of a small smooth cylinder field has
 a quadratic residual envelope at every Sobolev order. No residual estimate

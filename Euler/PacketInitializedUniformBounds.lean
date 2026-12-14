@@ -1,6 +1,11 @@
-import Euler.PacketInitializedUniformBudget
-import Euler.PacketInitializedParameterBounds
-import Euler.PacketCorrectionOutputPolynomial
+module
+public import Euler.PacketInitializedUniformBudget
+public import Euler.PacketInitializedParameterBounds
+public import Euler.PacketCorrectionOutputPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The very same canonical correction has uniform all-order weighted
 bounds for its field, pressure and actual time derivative. -/

@@ -1,6 +1,11 @@
-import Euler.PacketCoefficientTower
-import Euler.PacketMatrixCoefficientAlgebra
-import Euler.TransversePacketForcing
+module
+public import Euler.PacketCoefficientTower
+public import Euler.PacketMatrixCoefficientAlgebra
+public import Euler.TransversePacketForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The correction coefficients constructed from the prescribed deformation.
 The order-zero terms have the positive sign of the transformed equation;

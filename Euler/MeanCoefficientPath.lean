@@ -1,5 +1,10 @@
-import Euler.BoundedCoefficientSmooth
-import Euler.MeanCoefficientTime
+module
+public import Euler.BoundedCoefficientSmooth
+public import Euler.MeanCoefficientTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial translation calculus for coefficients uniformly on a compact time interval. -/
 

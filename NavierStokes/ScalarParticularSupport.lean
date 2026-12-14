@@ -1,4 +1,9 @@
-import NavierStokes.LabelSupportPreservation
+module
+public import NavierStokes.LabelSupportPreservation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Scalar-clock support of the actual particular solve

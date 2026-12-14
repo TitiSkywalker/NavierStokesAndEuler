@@ -1,4 +1,9 @@
-import Euler.PacketProfileBudget
+module
+public import Euler.PacketProfileBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time-endpoint equality transports the actual path norm and its profile without changing any bound. -/
 

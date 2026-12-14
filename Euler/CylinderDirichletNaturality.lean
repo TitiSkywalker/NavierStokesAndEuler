@@ -1,7 +1,12 @@
-import Euler.CylinderDirichletData
-import Euler.FixedEvolutionNaturality
-import Euler.GramNaturality
-import Euler.CylinderTranslationAdjoint
+module
+public import Euler.CylinderDirichletData
+public import Euler.FixedEvolutionNaturality
+public import Euler.GramNaturality
+public import Euler.CylinderTranslationAdjoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial intertwiners for the actual cylinder history

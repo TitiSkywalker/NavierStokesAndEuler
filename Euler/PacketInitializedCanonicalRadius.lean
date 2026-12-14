@@ -1,4 +1,9 @@
-import Euler.PacketInitializedRadius
+module
+public import Euler.PacketInitializedRadius
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal common radius of the initialized packet, with named
 budgets that retain it. Quantitative bounds must concern this radius,

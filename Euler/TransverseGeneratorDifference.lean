@@ -1,6 +1,10 @@
-import Euler.TransverseEndpointBounds
-import Euler.TransverseForwardInverse
-import Euler.TransverseStrongEstimates
+module
+public import Euler.TransverseEndpointBounds
+public import Euler.TransverseForwardInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial size and coefficient sensitivity of the actual source (10) generator. -/
 

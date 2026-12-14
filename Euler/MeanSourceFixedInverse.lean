@@ -1,5 +1,10 @@
-import Euler.MeanSourceVariationalInverse
-import Euler.MeanSourceOperatorRegularity
+module
+public import Euler.MeanSourceVariationalInverse
+public import Euler.MeanSourceOperatorRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual source mean inverse on a fixed spatial Hilbert space

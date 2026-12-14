@@ -1,5 +1,10 @@
-import Euler.BaseEulerSobolev
-import Euler.BaseEulerSign
+module
+public import Euler.BaseEulerSobolev
+public import Euler.BaseEulerSign
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The initial induction state is completely constructed from the
 compact β-family. A single positive time and a single label constant

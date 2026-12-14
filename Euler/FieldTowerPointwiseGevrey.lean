@@ -1,6 +1,10 @@
-import Euler.FieldTowerRepresentative
-import Euler.SobolevWordLevel
-import Euler.GevreyRadiusReduction
+module
+public import Euler.FieldTowerRepresentative
+public import Euler.GevreyRadiusReduction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual pointwise mixed derivatives from the finite weighted Sobolev
 norms of one coherent field tower. No pointwise estimate is assumed. -/

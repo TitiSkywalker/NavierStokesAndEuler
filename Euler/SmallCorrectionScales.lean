@@ -1,4 +1,9 @@
-import Euler.ConstantCorrectionData
+module
+public import Euler.ConstantCorrectionData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An explicit positive amplitude puts any finite Gevrey datum and
 quadratic residual envelope in the all-order correction regime. The

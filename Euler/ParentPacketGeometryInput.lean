@@ -1,5 +1,10 @@
-import Euler.ParentPacketJoinedInput
-import Euler.PacketGeometryJoinedBudget
+module
+public import Euler.ParentPacketJoinedInput
+public import Euler.PacketGeometryJoinedBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual activation geometry fills the remaining propagator input
 in the parent-to-packet constructor. All three source budgets share one

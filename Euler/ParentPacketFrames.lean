@@ -1,10 +1,14 @@
-import Euler.SmoothTimeFieldOrdinary
-import Euler.SmoothTimeFieldPrecomp
-import Euler.SmoothTimeFieldTimeJets
-import Euler.SmoothTimeFieldBilinear
-import Euler.SmoothTimeFieldAlgebra
-import Euler.PacketCofactorOperator
-import Euler.BoundedCoefficientSmooth
+module
+public import Euler.SmoothTimeFieldOrdinary
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.SmoothTimeFieldTimeJets
+public import Euler.SmoothTimeFieldBilinear
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.PacketCofactorOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The packet coefficients are constructed from the actual parent
 particle-map displacement and its two time derivatives. The inverse is

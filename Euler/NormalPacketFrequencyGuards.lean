@@ -1,6 +1,11 @@
-import Euler.ParentNormalPacketParameters
-import Euler.PacketInitialScaleSummability
-import Euler.PacketUniversalFrequency
+module
+public import Euler.ParentNormalPacketParameters
+public import Euler.PacketInitialScaleSummability
+public import Euler.PacketUniversalFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same normal-stage frequency comparison also supplies the
 parent-label and physical support-scale inequalities for the child flow. -/

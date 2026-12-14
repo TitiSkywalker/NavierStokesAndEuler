@@ -1,5 +1,9 @@
-import NavierStokes.WeightedRadialPrimitive
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+public import NavierStokes.WeightedRadialPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical power-coordinate pullback of the weighted radial inverse

@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerRestriction
+module
+public import Euler.OrdinaryEulerRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! H³ stability on varying initial horizons. The comparison constant
 uses only the original reference Euler solution and its full horizon. -/

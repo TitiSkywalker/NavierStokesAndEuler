@@ -1,11 +1,12 @@
-import NavierStokes.StressAlgebra
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.ParametricFlatFactor
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+public import NavierStokes.StressAlgebra
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.ParametricFlatFactor
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine smooth profile histories

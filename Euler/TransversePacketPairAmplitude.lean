@@ -1,5 +1,10 @@
-import Euler.TransversePacketAmplitude
-import Euler.TransversePacketPrimaryHomogeneity
+module
+public import Euler.TransversePacketAmplitude
+public import Euler.TransversePacketPrimaryHomogeneity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Homogeneity restores a common arbitrary envelope for genuine forcing
 and initial data, without adding either envelope to the radius guards. -/

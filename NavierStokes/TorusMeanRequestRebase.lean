@@ -1,5 +1,10 @@
-import NavierStokes.PhysicalSignedWave
-import NavierStokes.MeanStateRegularity
+module
+public import NavierStokes.PhysicalSignedWave
+public import NavierStokes.MeanStateRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A common-torus signed request with native wave geometry

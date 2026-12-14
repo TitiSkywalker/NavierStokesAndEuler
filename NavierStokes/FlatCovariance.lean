@@ -1,6 +1,10 @@
-import NavierStokes.FlatCutoff
-import NavierStokes.SmoothCovariance
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+public import NavierStokes.FlatCutoff
+public import NavierStokes.SmoothCovariance
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Covariance amplitudes across an exponential-flat edge

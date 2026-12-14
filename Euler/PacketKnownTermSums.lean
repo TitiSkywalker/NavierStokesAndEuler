@@ -1,5 +1,10 @@
-import Euler.PacketKnownTermFields
-import Euler.PacketCylinderFieldUnique
+module
+public import Euler.PacketKnownTermFields
+public import Euler.PacketCylinderFieldUnique
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Exact mean and high forcing sums.  Periodic BA/BC terms are absent from the

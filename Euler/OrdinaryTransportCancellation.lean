@@ -1,5 +1,10 @@
-import Euler.OrdinaryFieldAlgebra
-import Euler.OrdinaryL2Integration
+module
+public import Euler.OrdinaryFieldAlgebra
+public import Euler.OrdinaryL2Integration
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The exact ordinary transport energy cancellation on noncompact
 smooth L² fields. Products and all required pairings are actual L²/L¹ objects. -/

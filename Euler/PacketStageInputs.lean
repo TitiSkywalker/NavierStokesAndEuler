@@ -1,8 +1,13 @@
-import Euler.PacketStageGuards
-import Euler.PacketStagePhysicalBounds
-import Euler.ParentGeometryForwardChoice
-import Euler.PacketInitialInput
-import Euler.ParentForwardNormalParameters
+module
+public import Euler.PacketStageGuards
+public import Euler.PacketStagePhysicalBounds
+public import Euler.ParentGeometryForwardChoice
+public import Euler.PacketInitialInput
+public import Euler.ParentForwardNormalParameters
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual packet inputs at every finite stage, together with the
 source-only parameter cap and the chosen frequency guard. -/

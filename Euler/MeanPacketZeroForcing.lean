@@ -1,4 +1,9 @@
-import Euler.MeanPacketHomogeneity
+module
+public import Euler.MeanPacketHomogeneity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Zero forcing produces the actual zero velocity, derivative, and pressure force. -/
 

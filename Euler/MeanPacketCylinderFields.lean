@@ -1,6 +1,11 @@
-import Euler.MeanPacketOrbitForcing
-import Euler.PacketCylinderFieldAlgebra
-import Euler.CylinderSpatialMean
+module
+public import Euler.MeanPacketOrbitForcing
+public import Euler.PacketCylinderFieldAlgebra
+public import Euler.CylinderSpatialMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual mean outputs as constant-angle cylinder paths

@@ -1,5 +1,10 @@
-import Euler.PacketFieldGraphBounds
-import Euler.PacketCylinderScalarGradient
+module
+public import Euler.PacketFieldGraphBounds
+public import Euler.PacketCylinderScalarGradient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Full space-angle derivative tensors are bounded by the actual packet
 word budgets. This includes the scalar pressure via its norm-one embedding. -/

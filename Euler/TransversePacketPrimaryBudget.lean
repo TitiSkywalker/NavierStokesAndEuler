@@ -1,5 +1,10 @@
-import Euler.TransversePacketBudget
-import Euler.CylinderEndpointBounds
+module
+public import Euler.TransversePacketBudget
+public import Euler.CylinderEndpointBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Additional source-only radius guards for the primary endpoint history.

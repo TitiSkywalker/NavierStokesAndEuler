@@ -1,4 +1,9 @@
-import NavierStokes.CorrectionInitialization
+module
+public import NavierStokes.CorrectionInitialization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The material defect of the actual primary chart phase

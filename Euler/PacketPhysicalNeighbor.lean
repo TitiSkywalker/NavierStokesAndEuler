@@ -1,5 +1,10 @@
-import Euler.PacketPhysicalStage
-import Euler.PacketNeighborControlled
+module
+public import Euler.PacketPhysicalStage
+public import Euler.PacketNeighborControlled
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual neighboring physical primaries satisfy the amplification estimate

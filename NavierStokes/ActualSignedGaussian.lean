@@ -1,7 +1,10 @@
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualInitialExcluded
-import NavierStokes.UniformBlockBounds
+module
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualWaveRegularityData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Gaussian cutoff errors of the actual signed correction

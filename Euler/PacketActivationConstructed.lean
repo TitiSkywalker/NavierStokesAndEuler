@@ -1,5 +1,10 @@
-import Euler.PacketActivationInitial
-import Euler.PacketActivationSourceData
+module
+public import Euler.PacketActivationInitial
+public import Euler.PacketActivationSourceData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fully constructed normal and terminal coordinate for a positive
 activation time.  The initial matching statements concern the actual

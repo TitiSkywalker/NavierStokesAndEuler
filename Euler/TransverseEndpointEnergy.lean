@@ -1,6 +1,11 @@
-import Euler.InitialTimePrimitive
-import Euler.DirichletEndpointReduction
-import Euler.TransverseVariationalInverse
+module
+public import Euler.InitialTimePrimitive
+public import Euler.DirichletEndpointReduction
+public import Euler.TransverseVariationalInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual endpoint energy in the activation argument.  Paths are genuine

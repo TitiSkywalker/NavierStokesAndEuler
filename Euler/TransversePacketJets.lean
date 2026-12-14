@@ -1,4 +1,9 @@
-import Euler.TransversePacketProvider
+module
+public import Euler.TransversePacketProvider
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed forward transverse provider in the literal packet jet equation. -/
 

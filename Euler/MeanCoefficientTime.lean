@@ -1,5 +1,10 @@
-import Euler.MeanCoefficientMultipliers
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.MeanCoefficientMultipliers
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Pointwise time differentiation of actual matrix fields yields differentiation

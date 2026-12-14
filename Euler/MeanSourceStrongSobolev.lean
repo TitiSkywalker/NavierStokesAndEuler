@@ -1,6 +1,11 @@
-import Euler.MeanSourceSpatialRegularity
-import Euler.MeanStrongGevrey
-import Euler.MeanSourceSobolev
+module
+public import Euler.MeanSourceSpatialRegularity
+public import Euler.MeanStrongGevrey
+public import Euler.MeanSourceSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concrete source estimates for the strong mean inverse

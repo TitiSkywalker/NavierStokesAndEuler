@@ -1,6 +1,11 @@
-import NavierStokes.ActualSignedPhysicalGeometry
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualSignedNativeRegularity
+module
+public import NavierStokes.ActualSignedPhysicalGeometry
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualSignedNativeRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Zeros of the actual signed physical coefficients

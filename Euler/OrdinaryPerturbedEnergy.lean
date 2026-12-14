@@ -1,4 +1,9 @@
-import Euler.OrdinaryRegularizationError
+module
+public import Euler.OrdinaryRegularizationError
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual L² stability of projected Euler with a small additive
 defect. The reference gradient is the only solution coefficient. -/

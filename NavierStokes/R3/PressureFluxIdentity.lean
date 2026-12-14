@@ -1,7 +1,11 @@
-import NavierStokes.R3.PressureRecoveryHelpers
-import NavierStokes.R3.LocalizedTransport
-import NavierStokes.R3.PressureFunctionals
-import NavierStokes.R3.RieszLinearityDecay
+module
+public import NavierStokes.R3.PressureRecoveryHelpers
+public import NavierStokes.R3.LocalizedTransport
+public import NavierStokes.R3.PressureFunctionals
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # From scalar pressure-gradient identification to the cutoff pressure flux

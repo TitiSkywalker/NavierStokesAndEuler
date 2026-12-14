@@ -1,5 +1,10 @@
-import Euler.OrdinaryTameEnergy
-import Euler.OrdinaryEulerL2Stability
+module
+public import Euler.OrdinaryTameEnergy
+public import Euler.OrdinaryEulerL2Stability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every integer Sobolev order propagates on the same interval on which
 the actual H³ norm is bounded. There is no order-dependent shortening

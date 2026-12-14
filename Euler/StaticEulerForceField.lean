@@ -1,5 +1,10 @@
-import Euler.StaticEulerRegularity
-import Euler.FieldTowerGraphGevrey
+module
+public import Euler.StaticEulerRegularity
+public import Euler.FieldTowerGraphGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual normalized Euler pressure force has smooth ordinary L²
 slices, with all derivative tensors continuous in time. -/

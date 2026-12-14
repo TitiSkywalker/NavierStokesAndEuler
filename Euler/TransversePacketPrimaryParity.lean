@@ -1,6 +1,11 @@
-import Euler.TransversePacketPrimaryPaths
-import Euler.CylinderEndpointParity
-import Euler.TransversePacketParity
+module
+public import Euler.TransversePacketPrimaryPaths
+public import Euler.CylinderEndpointParity
+public import Euler.TransversePacketParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Odd compact terminal data propagate through the genuine history and forward primary solve. -/
 

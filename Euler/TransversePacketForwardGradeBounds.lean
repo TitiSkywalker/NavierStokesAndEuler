@@ -1,5 +1,10 @@
-import Euler.TransversePacketForwardFullBounds
-import Euler.PacketJoinedGradeBounds
+module
+public import Euler.TransversePacketForwardFullBounds
+public import Euler.PacketJoinedGradeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed source costs close the direct-forward packet grade bounds.  The
 profile's positive scalar factor cancels exactly; one spare shift pays the

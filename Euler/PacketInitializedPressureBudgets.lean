@@ -1,6 +1,11 @@
-import Euler.PacketAngularPressureStepBound
-import Euler.PacketMeanPressureStepBound
-import Euler.PacketInitializedProfiles
+module
+public import Euler.PacketAngularPressureStepBound
+public import Euler.PacketMeanPressureStepBound
+public import Euler.PacketInitializedProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual initialized recursion has both mean and angular pressure
 budgets at every grade. All bounds are derived from the source solvers. -/

@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3Definitions
-import NavierStokes.R3.H3CompactHelpers
+module
+public import NavierStokes.R3.H3Definitions
+public import NavierStokes.R3.H3CompactHelpers
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Continuity in the whole-space derivative H³ norm
 

@@ -1,7 +1,12 @@
-import Euler.PacketInitializedHessianError
-import Euler.AllOrderDriftFieldDecomposition
-import Euler.ExactLiftedGraphPressure
-import Euler.PacketPhysicalCorrectionPotential
+module
+public import Euler.PacketInitializedHessianError
+public import Euler.AllOrderDriftFieldDecomposition
+public import Euler.ExactLiftedGraphPressure
+public import Euler.PacketPhysicalCorrectionPotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The canonical scalar pressure of the actual exact packet has the
 finite pressure's Hessian plus the Hessian of its actual correction.

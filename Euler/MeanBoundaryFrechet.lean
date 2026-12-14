@@ -1,5 +1,10 @@
-import Euler.MeanBoundaryDerivative
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+module
+public import Euler.MeanBoundaryDerivative
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Full spatial-parameter smoothness of the actual localized Newtonian operators. -/
 

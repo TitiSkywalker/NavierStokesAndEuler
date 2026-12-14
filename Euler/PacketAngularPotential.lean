@@ -1,5 +1,10 @@
-import Euler.PacketCrossProduct
-import Euler.AnglePrimitiveBounds
+module
+public import Euler.PacketCrossProduct
+public import Euler.AnglePrimitiveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The vector potential Q of a tangent, mean-zero, periodic high coefficient. -/
 

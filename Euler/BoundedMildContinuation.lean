@@ -1,4 +1,9 @@
-import Euler.QuadraticMildPasting
+module
+public import Euler.QuadraticMildPasting
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine finite-time continuation of actual viscous mild solutions from an a priori Sobolev bound. -/
 

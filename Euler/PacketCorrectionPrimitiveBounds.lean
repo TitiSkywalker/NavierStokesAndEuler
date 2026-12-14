@@ -1,6 +1,11 @@
-import Euler.PacketCorrectionPrimitivePolynomial
-import Euler.PacketCorrectionMetricBounds
-import Euler.PacketParentCoefficientBounds
+module
+public import Euler.PacketCorrectionPrimitivePolynomial
+public import Euler.PacketCorrectionMetricBounds
+public import Euler.PacketParentCoefficientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The polynomial primitive envelope applies to the constructed correction
 coefficients, using only the original deformation and inverse-deformation jets. -/

@@ -1,6 +1,9 @@
-import Euler.SmoothTimeField
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+public import Euler.SmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete data required of compact solenoidal velocity truncations.
 The actual radial-potential construction supplies this record separately. -/

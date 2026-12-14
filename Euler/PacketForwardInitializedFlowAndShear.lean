@@ -1,6 +1,11 @@
-import Euler.PacketForwardInitializedFlowBounds
-import Euler.PacketForwardGlobalShear
-import Euler.PacketForwardExactPressureError
+module
+public import Euler.PacketForwardInitializedFlowBounds
+public import Euler.PacketForwardGlobalShear
+public import Euler.PacketForwardExactPressureError
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One zero-history correction satisfies the source shear/Hessian
 estimates and all physical graph-flow bounds simultaneously. The full

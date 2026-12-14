@@ -1,8 +1,10 @@
-import NavierStokes.BaseResidual
-import NavierStokes.PhysicalHeatCoordinates
-import NavierStokes.TerminalPressure
-import NavierStokes.HeatProfileExtension
-import NavierStokes.AssembledSlowBase
+module
+public import NavierStokes.BaseResidual
+public import NavierStokes.AssembledSlowBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual pure-heat exterior of the summed slow base

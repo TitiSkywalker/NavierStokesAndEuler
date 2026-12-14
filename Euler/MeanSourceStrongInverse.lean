@@ -1,6 +1,11 @@
-import Euler.MeanSourceVariationalInverse
-import Euler.MeanStrongInverse
-import Euler.MeanBoundaryPhysicalSupport
+module
+public import Euler.MeanSourceVariationalInverse
+public import Euler.MeanStrongInverse
+public import Euler.MeanBoundaryPhysicalSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual strong mean inverse under the manuscript's spatial hypotheses. -/
 

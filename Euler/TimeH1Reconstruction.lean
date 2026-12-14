@@ -1,6 +1,11 @@
-import Euler.TimeH1PointwiseBounds
-import Euler.TimeWeakDerivative
-import Euler.TimeLpCoefficientGevrey
+module
+public import Euler.TimeH1PointwiseBounds
+public import Euler.TimeWeakDerivative
+public import Euler.TimeLpCoefficientGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A bounded reconstruction of genuine time-H¹ fields

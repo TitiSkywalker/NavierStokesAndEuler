@@ -1,9 +1,12 @@
-import NavierStokes.ActualCycleParameters
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ScalarParticularSupport
-import NavierStokes.ActualCarrierTransport
-import NavierStokes.ActualCoreSupport
-import NavierStokes.ActualWaveRegularityData
+module
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.ActualCarrierTransport
+public import NavierStokes.ActualCoreSupport
+public import NavierStokes.ActualWaveRegularityData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual finite signed-wave assembly

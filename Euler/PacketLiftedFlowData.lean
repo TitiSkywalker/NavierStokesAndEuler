@@ -1,5 +1,10 @@
-import Euler.PhysicalGraphFlowBounds
-import Euler.PacketLiftedTimeBounds
+module
+public import Euler.PhysicalGraphFlowBounds
+public import Euler.PacketLiftedTimeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed actual correction and the derived approximation bounds
 construct physical graph-flow data. No new solution or inverse is an input. -/

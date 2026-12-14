@@ -1,7 +1,10 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.LocalizedWaveBounds
-import NavierStokes.UniformBlockBounds
-import NavierStokes.ActualPhaseDefect
+module
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.ActualPhaseDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform estimates for the chosen primary waves

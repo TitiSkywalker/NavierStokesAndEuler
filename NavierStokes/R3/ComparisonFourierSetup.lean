@@ -1,5 +1,10 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+module
+public import NavierStokes.R3.ComparisonSetup
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Fourier test expressions used in pressure recovery -/
 

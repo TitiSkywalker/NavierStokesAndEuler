@@ -1,5 +1,10 @@
-import Euler.InviscidCorrectionParity
-import Euler.CorrectionAssemblyRealizations
+module
+public import Euler.InviscidCorrectionParity
+public import Euler.CorrectionAssemblyRealizations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Odd parity of the actual common correction and pressure assembled from finite genuine solutions. -/
 

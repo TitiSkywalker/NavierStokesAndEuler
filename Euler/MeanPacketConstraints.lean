@@ -1,4 +1,9 @@
-import Euler.MeanPacketProvider
+module
+public import Euler.MeanPacketProvider
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Classical constraints of the actual mean packet provider

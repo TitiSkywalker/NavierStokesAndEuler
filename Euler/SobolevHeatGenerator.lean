@@ -1,6 +1,11 @@
-import Euler.SobolevHeatKernel
-import Euler.CylinderHeatLaplacian
-import Euler.H6Pressure
+module
+public import Euler.SobolevHeatKernel
+public import Euler.CylinderHeatLaplacian
+public import Euler.H6Pressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A bounded actual Laplacian evaluation and the genuine heat generator on finite Sobolev data. -/
 

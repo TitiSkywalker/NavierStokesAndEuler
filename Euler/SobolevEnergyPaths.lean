@@ -1,7 +1,12 @@
-import Euler.MetricPathConvergence
-import Euler.WeightedForcingTime
-import Euler.TimeLpPairing
-import Euler.SobolevViscousEnergy
+module
+public import Euler.MetricPathConvergence
+public import Euler.WeightedForcingTime
+public import Euler.TimeLpPairing
+public import Euler.SobolevViscousEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine continuous energy paths and their weighted strong limits. -/
 

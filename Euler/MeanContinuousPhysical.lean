@@ -1,5 +1,9 @@
-import Euler.MeanContinuousAcceleration
-import Euler.MeanPhysicalTranslation
+module
+public import Euler.MeanContinuousAcceleration
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform-time spatial calculus for the actual physical mean derivative

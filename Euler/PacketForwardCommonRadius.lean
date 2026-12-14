@@ -1,5 +1,10 @@
-import Euler.TransversePacketForwardGradeBounds
-import Euler.PacketCommonRadius
+module
+public import Euler.TransversePacketForwardGradeBounds
+public import Euler.PacketCommonRadius
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One finite source radius accommodates the zero-history primary, every
 forced direct-forward grade, the mean solve and the nonlinear coefficients.

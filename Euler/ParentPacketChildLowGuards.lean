@@ -1,5 +1,10 @@
-import Euler.ParentPacketInitialLowBounds
-import Euler.ParentEulerChild
+module
+public import Euler.ParentPacketInitialLowBounds
+public import Euler.ParentEulerChild
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The next packet's localized lower initial-gradient bounds and upper
 pressure bound are consequences of the exact physical estimates. The

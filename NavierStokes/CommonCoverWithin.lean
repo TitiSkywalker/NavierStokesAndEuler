@@ -1,6 +1,11 @@
-import NavierStokes.WithinJointODE
-import NavierStokes.CommonCoverSolve
-import NavierStokes.CommonCoverClass
+module
+public import NavierStokes.WithinJointODE
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.CommonCoverClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Common-torus inverse at a one-sided slow endpoint
 

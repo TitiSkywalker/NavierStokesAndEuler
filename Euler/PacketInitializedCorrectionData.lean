@@ -1,6 +1,11 @@
-import Euler.PacketInitializedBounds
-import Euler.PacketCorrectionSourceData
-import Euler.PacketCorrectionConstants
+module
+public import Euler.PacketInitializedBounds
+public import Euler.PacketCorrectionSourceData
+public import Euler.PacketCorrectionConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The fully initialized finite packet supplies the actual all-order data
 of the correction equation, with its derived word estimates. -/

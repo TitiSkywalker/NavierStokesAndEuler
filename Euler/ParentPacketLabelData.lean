@@ -1,6 +1,10 @@
-import Euler.ParentPacketSourceData
-import Euler.PhysicalChildParent
-import Euler.PacketParentLabelBudgets
+module
+public import Euler.ParentPacketSourceData
+public import Euler.PhysicalChildParent
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal physical-label bounds feed the source coefficient factory.
 The constructed child inherits this interface from its proved three-field

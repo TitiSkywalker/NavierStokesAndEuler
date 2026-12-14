@@ -1,5 +1,10 @@
-import Euler.EulerProof
-import Euler.ClosedIntervalDerivativeExtension
+module
+public import Euler.EulerProof
+public import Euler.ClosedIntervalDerivativeExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Normalized coefficient motion from genuine one-sided time derivatives. -/
 

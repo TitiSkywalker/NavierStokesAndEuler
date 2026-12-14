@@ -1,7 +1,12 @@
-import Euler.IsometricActionWords
-import Euler.LpCylinderOrbit
-import Euler.CylinderTranslationAdjoint
-import Euler.MeanPathLpBlocks
+module
+public import Euler.IsometricActionWords
+public import Euler.LpCylinderOrbit
+public import Euler.CylinderTranslationAdjoint
+public import Euler.MeanPathLpBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact mixed-word invariance on cylinder L² and its time-function spaces. -/
 

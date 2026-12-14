@@ -1,8 +1,13 @@
-import Euler.MeanConcreteTranslation
-import Euler.MeanCoefficientPathJets
-import Euler.MeanBoundaryFrechet
-import Euler.MeanFixedCoefficientRegularity
-import Euler.MeanTranslatedInverse
+module
+public import Euler.MeanConcreteTranslation
+public import Euler.MeanCoefficientPathJets
+public import Euler.MeanBoundaryFrechet
+public import Euler.MeanFixedCoefficientRegularity
+public import Euler.MeanTranslatedInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial regularity of the actual source mean operator

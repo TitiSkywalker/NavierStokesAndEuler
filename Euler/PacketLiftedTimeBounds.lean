@@ -1,4 +1,9 @@
-import Euler.PacketLiftedCoefficientBounds
+module
+public import Euler.PacketLiftedCoefficientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual lifted time coefficient has simultaneous sup and cylinder
 L² bounds from the genuine approximation and correction time derivatives. -/

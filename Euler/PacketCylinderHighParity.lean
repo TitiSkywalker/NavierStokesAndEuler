@@ -1,6 +1,10 @@
-import Euler.PacketCylinderForcingParity
-import Euler.PacketCylinderMeanStep
-import Euler.MeanPacketParity
+module
+public import Euler.PacketCylinderForcingParity
+public import Euler.PacketCylinderMeanStep
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual mean step and literal high-force expression preserve joint odd parity. -/
 

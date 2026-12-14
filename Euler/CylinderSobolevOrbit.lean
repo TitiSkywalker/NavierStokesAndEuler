@@ -1,5 +1,10 @@
-import Euler.CylinderPathWords
-import Euler.HilbertProductSubspaceRetraction
+module
+public import Euler.CylinderPathWords
+public import Euler.HilbertProductSubspaceRetraction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smoothness of the actual translated continuous Sobolev path

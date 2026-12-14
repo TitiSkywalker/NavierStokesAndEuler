@@ -1,4 +1,9 @@
-import Euler.HeatHessianEnergy
+module
+public import Euler.HeatHessianEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine H² bound by H¹ and the cylinder Laplacian, used in strong maximal-regularity limits. -/
 

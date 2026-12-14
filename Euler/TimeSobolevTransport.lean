@@ -1,6 +1,11 @@
-import Euler.AsymmetricTransport
-import Euler.TimeLpMultiplier
-import Euler.SobolevTimeRegularization
+module
+public import Euler.AsymmetricTransport
+public import Euler.TimeLpMultiplier
+public import Euler.SobolevTimeRegularization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual derivative-losing transport on continuous coefficients and square-integrable higher Sobolev states. -/
 

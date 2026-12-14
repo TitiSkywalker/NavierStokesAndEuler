@@ -1,6 +1,10 @@
-import Euler.OrdinaryRegularizedFlow
-import Euler.OrdinaryQuadraticControl
-import Euler.OrdinaryEulerHigherEnergy
+module
+public import Euler.OrdinaryRegularizedFlow
+public import Euler.OrdinaryQuadraticControl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform energy bounds for the actual regularized flows. Symmetry
 and translation commutation transfer the exact energy production to

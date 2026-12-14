@@ -1,6 +1,11 @@
-import Euler.PacketGraphFlowFieldBounds
-import Euler.PacketGraphFlowSupBounds
-import Euler.PacketUniformFrequencyMargin
+module
+public import Euler.PacketGraphFlowFieldBounds
+public import Euler.PacketGraphFlowSupBounds
+public import Euler.PacketUniformFrequencyMargin
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The quarter-power physical-flow bounds follow from the same tiny-power
 source comparison and one parent-independent numerical margin. -/

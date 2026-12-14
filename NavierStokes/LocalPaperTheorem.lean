@@ -1,10 +1,15 @@
-import NavierStokes.LocalPotentialRebundle
-import NavierStokes.LocalResidualFlatness
-import NavierStokes.LocalScheduleWitness
-import NavierStokes.LocalScheduleAngular
-import NavierStokes.LocalScaleApproach
-import NavierStokes.LocalJetBounds
-import NavierStokes.LocalPaperDomain
+module
+public import NavierStokes.LocalPotentialRebundle
+public import NavierStokes.LocalResidualFlatness
+public import NavierStokes.LocalScheduleWitness
+public import NavierStokes.LocalScheduleAngular
+public import NavierStokes.LocalScaleApproach
+public import NavierStokes.LocalJetBounds
+public import NavierStokes.LocalPaperDomain
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The local theorem, with all conclusions for the same fields

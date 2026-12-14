@@ -1,4 +1,9 @@
-import Euler.QuadraticHeatLocal
+module
+public import Euler.QuadraticHeatLocal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A uniform positive restart time for bounded data in the actual viscous Sobolev equation. -/
 

@@ -1,4 +1,9 @@
-import NavierStokes.R3.CompactEnergy
+module
+public import NavierStokes.R3.CompactEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Transport and pressure with a compact spatial weight

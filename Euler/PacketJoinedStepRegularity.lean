@@ -1,6 +1,11 @@
-import Euler.PacketProfileRegularity
-import Euler.TransversePacketJoinedProvider
-import Euler.PacketCylinderPressureLocality
+module
+public import Euler.PacketProfileRegularity
+public import Euler.TransversePacketJoinedProvider
+public import Euler.PacketCylinderPressureLocality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine recursion step using the full history/forward transverse inverse. -/
 

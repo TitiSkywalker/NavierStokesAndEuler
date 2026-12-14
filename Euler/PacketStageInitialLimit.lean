@@ -1,7 +1,12 @@
-import Euler.PacketStageInputs
-import Euler.PacketSourceScaleShift
-import Euler.PacketInitialSmoothLimit
-import Euler.PacketStageContradiction
+module
+public import Euler.PacketStageInputs
+public import Euler.PacketSourceScaleShift
+public import Euler.PacketInitialSmoothLimit
+public import Euler.PacketStageContradiction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initial increments of an actual stage family have one
 smooth L² limit in every Sobolev order. The finite exceptional prefix

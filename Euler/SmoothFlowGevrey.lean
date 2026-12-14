@@ -1,5 +1,10 @@
-import Euler.SmoothFlowJets
-import Euler.GevreyFlowFinite
+module
+public import Euler.SmoothFlowJets
+public import Euler.GevreyFlowFinite
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source-scale Gevrey bounds for the actual globally constructed Picard
 flow.  Only bounds on the given velocity jets and the small product BRT

@@ -1,7 +1,12 @@
-import Euler.PacketStageGrowth
-import Euler.ParentOrdinaryEvolution
-import Euler.OrdinaryEulerVaryingHorizon
-import Euler.SmoothL2Series
+module
+public import Euler.PacketStageGrowth
+public import Euler.ParentOrdinaryEvolution
+public import Euler.OrdinaryEulerVaryingHorizon
+public import Euler.SmoothL2Series
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Any actual family of packet stages with convergent H³ initial data
 excludes an ordinary Euler evolution on the base horizon. Each stage is

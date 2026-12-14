@@ -1,7 +1,12 @@
-import Euler.CanonicalPacketHorizons
-import Euler.StageVorticityConfinement
-import Euler.H3CurlConvergence
-import Euler.OrdinaryEulerMaximal
+module
+public import Euler.CanonicalPacketHorizons
+public import Euler.StageVorticityConfinement
+public import Euler.H3CurlConvergence
+public import Euler.OrdinaryEulerMaximal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniformly compact vorticity of the canonical packet solution

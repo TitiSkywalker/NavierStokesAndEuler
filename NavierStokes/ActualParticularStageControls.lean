@@ -1,11 +1,15 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.ScaledActualParticularControl
-import NavierStokes.ScaledParticularFrameJets
-import NavierStokes.ActualParticularBackground
-import NavierStokes.ActualCarrierTransportBase
-import NavierStokes.ScalarParticularSupport
-import NavierStokes.NativeCutoffJets
-import NavierStokes.ParticularPaddedBackground
+module
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.ScaledParticularFrameJets
+public import NavierStokes.ActualParticularBackground
+public import NavierStokes.ActualCarrierTransportBase
+public import NavierStokes.ScalarParticularSupport
+public import NavierStokes.NativeCutoffJets
+public import NavierStokes.ParticularPaddedBackground
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual particular-wave data on the active label-band pairs

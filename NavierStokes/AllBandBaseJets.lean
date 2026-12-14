@@ -1,4 +1,9 @@
-import NavierStokes.BaseRadialJets
+module
+public import NavierStokes.BaseRadialJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Base-field jet bounds on every dyadic band

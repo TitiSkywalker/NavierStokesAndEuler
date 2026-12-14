@@ -1,7 +1,10 @@
-import Euler.OrdinaryWordConstraints
-import Euler.SmoothFieldSobolevTime
-import Euler.CylinderSobolevOperators
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+public import Euler.OrdinaryWordConstraints
+public import Euler.SmoothFieldSobolevTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong time differentiation of every actual ordinary L² word,
 derived from the pointwise evolution and continuous L² spatial jets. -/

@@ -1,4 +1,9 @@
-import Euler.DuhamelDifferentiation
+module
+public import Euler.DuhamelDifferentiation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual heat Duhamel integral satisfies the inhomogeneous equation in L². -/
 

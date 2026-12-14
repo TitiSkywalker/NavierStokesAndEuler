@@ -1,8 +1,13 @@
-import NavierStokes.PeriodicLocalization
-import NavierStokes.SolenoidalDiagonal
-import NavierStokes.CylindricalResidual
-import NavierStokes.ResidualRegularity
-import NavierStokes.TimeLocalization
+module
+public import NavierStokes.PeriodicLocalization
+public import NavierStokes.SolenoidalDiagonal
+public import NavierStokes.CylindricalResidual
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.TimeLocalization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial localization through actual Cartesian potentials

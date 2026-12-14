@@ -1,4 +1,9 @@
-import Euler.CylinderPathProductBounds
+module
+public import Euler.CylinderPathProductBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A literal product with one mixed cylinder derivative consumes exactly one shift. -/
 

@@ -1,4 +1,9 @@
-import NavierStokes.AxisSeries
+module
+public import NavierStokes.AxisSeries
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The numerical bounds for the axis comparison profile

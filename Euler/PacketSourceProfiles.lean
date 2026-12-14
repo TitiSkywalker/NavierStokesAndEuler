@@ -1,5 +1,10 @@
-import Euler.PacketConstructedProfiles
-import Euler.PacketSourceOperators
+module
+public import Euler.PacketConstructedProfiles
+public import Euler.PacketSourceOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Qualitative admissibility of the actual source packet recursion

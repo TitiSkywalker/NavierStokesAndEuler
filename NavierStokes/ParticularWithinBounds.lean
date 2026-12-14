@@ -1,5 +1,10 @@
-import NavierStokes.WithinJointODE
-import NavierStokes.ParticularWaveBounds
+module
+public import NavierStokes.WithinJointODE
+public import NavierStokes.ParticularWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The particular inverse estimate at closed slow and pulse endpoints -/
 

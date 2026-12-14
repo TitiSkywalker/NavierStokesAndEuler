@@ -1,10 +1,12 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.R3.SpatialEnergyScaling
-import NavierStokes.R3.SpatialSupportScaling
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.R3.SpatialEnergyScaling
+public import NavierStokes.R3.SpatialSupportScaling
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial changes of viscosity preserving the singular time

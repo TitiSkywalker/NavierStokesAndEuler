@@ -1,6 +1,11 @@
-import Euler.PacketParentMeanCoercivity
-import Euler.ParameterSobolevCostMonotone
-import Euler.TransversePacketBudget
+module
+public import Euler.PacketParentMeanCoercivity
+public import Euler.ParameterSobolevCostMonotone
+public import Euler.TransversePacketBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial source envelopes for all transverse inverse radius guards.
 The input inverse bound is derived from determinant-one deformation data;

@@ -1,5 +1,10 @@
-import NavierStokes.ActualCyclePreservation
-import NavierStokes.CurrentSignedCurl
+module
+public import NavierStokes.ActualCyclePreservation
+public import NavierStokes.CurrentSignedCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Omitted labels in the actual current signed fields

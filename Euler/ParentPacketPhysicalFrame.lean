@@ -1,4 +1,9 @@
-import Euler.ParentPacketGeometryFrame
+module
+public import Euler.ParentPacketGeometryFrame
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The next source's center expansion follows from the actual physical
 velocity update. Odd particle displacements fix the origin, and the two

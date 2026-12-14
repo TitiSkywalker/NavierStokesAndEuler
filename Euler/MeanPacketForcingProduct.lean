@@ -1,6 +1,11 @@
-import Euler.MeanPacketForcingAlgebra
-import Euler.MeanPacketProvider
-import Euler.LpSmoothCoefficientContinuity
+module
+public import Euler.MeanPacketForcingAlgebra
+public import Euler.MeanPacketProvider
+public import Euler.LpSmoothCoefficientContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual multiplication closure for admissible mean forcing. -/
 

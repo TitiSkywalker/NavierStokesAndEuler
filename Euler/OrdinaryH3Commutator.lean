@@ -1,5 +1,10 @@
-import Euler.OrdinaryH3Products
-import Euler.OrdinaryTransportCancellation
+module
+public import Euler.OrdinaryH3Products
+public import Euler.OrdinaryTransportCancellation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual ordinary H³ transport commutator, without derivative loss. -/
 

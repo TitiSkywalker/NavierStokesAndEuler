@@ -1,7 +1,11 @@
-import NavierStokes.FiveRowRank
-import NavierStokes.UniformAngularReset
-import NavierStokes.JetBounds
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import NavierStokes.FiveRowRank
+public import NavierStokes.UniformAngularReset
+public import NavierStokes.JetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Five actual profile moments on a reserved positive patch

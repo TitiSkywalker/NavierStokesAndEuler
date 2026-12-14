@@ -1,10 +1,12 @@
-import NavierStokes.AnalyticCoefficientBounds
-import NavierStokes.AnalyticPrimitive
-import NavierStokes.NaturalAxisRange
-import NavierStokes.NaturalAxisBridge
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Tactic.FunProp
+module
+public import NavierStokes.AnalyticCoefficientBounds
+public import NavierStokes.AnalyticPrimitive
+public import NavierStokes.NaturalAxisRange
+public import NavierStokes.NaturalAxisBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual fixed coefficients of the natural-axis problem

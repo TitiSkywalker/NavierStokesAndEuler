@@ -1,7 +1,12 @@
-import Euler.PacketLiftedCoefficient
-import Euler.LiftedSmoothTimeFieldBounds
-import Euler.PacketFieldJetLp
-import Euler.CylinderJetLpAlgebra
+module
+public import Euler.PacketLiftedCoefficient
+public import Euler.LiftedSmoothTimeFieldBounds
+public import Euler.PacketFieldJetLp
+public import Euler.CylinderJetLpAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One fixed coefficient radius controls both the true cover sup norms
 and the actual cylinder L² norms of the corrected lifted velocity. -/

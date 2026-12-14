@@ -1,6 +1,10 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.R3.ComparisonSetup
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth spatial cutoffs for whole-space comparison

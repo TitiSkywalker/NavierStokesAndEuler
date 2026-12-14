@@ -1,5 +1,9 @@
-import Euler.MeanSolenoidalSpace
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
+module
+public import Euler.MeanSolenoidalSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Currying an actual L² field of derivatives into a bounded derivative operator. -/
 

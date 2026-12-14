@@ -1,5 +1,10 @@
-import Euler.MeanCurlTensor
-import Euler.MeanHarmonicDerivatives
+module
+public import Euler.MeanCurlTensor
+public import Euler.MeanHarmonicDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ordinary smooth vector-calculus identities with the canonical Mathlib Laplacian. -/
 

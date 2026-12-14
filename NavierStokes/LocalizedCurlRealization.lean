@@ -1,5 +1,10 @@
-import NavierStokes.LocalizedWaveBounds
-import NavierStokes.ParticularCopyBounds
+module
+public import NavierStokes.LocalizedWaveBounds
+public import NavierStokes.ParticularCopyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Curl realization on native phase patches

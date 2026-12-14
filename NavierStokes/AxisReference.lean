@@ -1,5 +1,10 @@
-import NavierStokes.NaturalAxisBridge
-import NavierStokes.AxisSeries
+module
+public import NavierStokes.NaturalAxisBridge
+public import NavierStokes.AxisSeries
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Identification and positivity of the actual natural-axis reference

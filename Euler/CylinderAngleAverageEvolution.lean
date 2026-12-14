@@ -1,7 +1,12 @@
-import Euler.CylinderAngleAverage
-import Euler.LpCylinderCoefficientTime
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelOperator
+module
+public import Euler.CylinderAngleAverage
+public import Euler.LpCylinderCoefficientTime
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual supported Duhamel solution preserves zero angular mean. -/
 

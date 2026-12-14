@@ -1,4 +1,9 @@
-import Euler.TransverseEndpointEnergy
+module
+public import Euler.TransverseEndpointEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Uniqueness and trial independence for the actual nonzero-terminal transverse

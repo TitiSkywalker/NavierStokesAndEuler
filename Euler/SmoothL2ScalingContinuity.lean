@@ -1,5 +1,9 @@
-import Euler.PhysicalGraphGevrey
-import Euler.LpSmoothCoefficientProduct
+module
+public import Euler.PhysicalGraphGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Physical spatial dilation preserves continuity of every actual L²
 jet. The proof uses its explicit bounded action on differences. -/

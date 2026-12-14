@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Unbounded finite partial integrals of a nonnegative function force
 its extended integral on the half-open interval to be infinite. Local

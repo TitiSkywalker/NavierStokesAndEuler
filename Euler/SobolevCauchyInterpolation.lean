@@ -1,4 +1,9 @@
-import Euler.SobolevPathInterpolation
+module
+public import Euler.SobolevPathInterpolation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform Sobolev bounds and actual L² convergence give strong convergence below the top derivative order. -/
 

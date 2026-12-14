@@ -1,6 +1,10 @@
-import Euler.EulerC1Breakdown
-import Mathlib.Topology.Order.AtTopBotIxx
-import Mathlib.Order.Filter.ENNReal
+module
+public import Euler.EulerC1Breakdown
+public import Mathlib.Topology.Order.AtTopBotIxx
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact infinite upper limits at the maximal time. The endpoint filter
 is the pullback of the ordinary left-neighborhood filter, so its meaning

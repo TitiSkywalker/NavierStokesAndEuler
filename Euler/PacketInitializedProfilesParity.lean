@@ -1,6 +1,10 @@
-import Euler.PacketInitializedProfiles
-import Euler.PacketPrimarySourceParity
-import Euler.PacketJoinedSourceProfiles
+module
+public import Euler.PacketInitializedProfiles
+public import Euler.PacketPrimarySourceParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every initialized profile inherits reflection parity from the actual
 terminal wave and the prescribed source coefficient symmetries. -/

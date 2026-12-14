@@ -1,6 +1,11 @@
-import Euler.PacketInfiniteConstruction
-import Euler.PacketFirstStageSupport
-import Euler.CurlSupport
+module
+public import Euler.PacketInfiniteConstruction
+public import Euler.PacketFirstStageSupport
+public import Euler.CurlSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Common initial support of every constructed packet stage

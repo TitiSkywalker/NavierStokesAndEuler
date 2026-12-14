@@ -1,4 +1,9 @@
-import Euler.PacketWithinStage
+module
+public import Euler.PacketWithinStage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ray control for the genuine within-interval packet equations. -/
 

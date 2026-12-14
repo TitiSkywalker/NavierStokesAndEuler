@@ -1,5 +1,10 @@
-import Euler.CylinderOrbitSobolev
-import Euler.InjectivePathDerivativeWithin
+module
+public import Euler.CylinderOrbitSobolev
+public import Euler.InjectivePathDerivativeWithin
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual smooth cylinder fields from continuous mixed-orbit paths

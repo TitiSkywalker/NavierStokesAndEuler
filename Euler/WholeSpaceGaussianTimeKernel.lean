@@ -1,5 +1,9 @@
-import Euler.WholeSpaceGaussianKernel
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+public import Euler.WholeSpaceGaussianKernel
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal time derivative of the Gaussian density and local domination. -/
 

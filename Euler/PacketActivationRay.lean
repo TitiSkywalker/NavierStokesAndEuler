@@ -1,5 +1,10 @@
-import Euler.PacketInitialGeometry
-import Euler.PacketPrimaryDynamics
+module
+public import Euler.PacketInitialGeometry
+public import Euler.PacketPrimaryDynamics
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal normalized covector choice for the next source normal.
 It has unit length and its inverse-transpose transport is exactly the

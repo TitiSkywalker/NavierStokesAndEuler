@@ -1,5 +1,10 @@
-import NavierStokes.HarmonicWaveInteraction
-import NavierStokes.SignedWaveUpdate
+module
+public import NavierStokes.HarmonicWaveInteraction
+public import NavierStokes.SignedWaveUpdate
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Initial primary residual classes

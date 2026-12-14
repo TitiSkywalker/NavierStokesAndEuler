@@ -1,4 +1,9 @@
-import Euler.PacketPotentialNormalMap
+module
+public import Euler.PacketPotentialNormalMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An inverse-free polynomial formula for the actual normal multiplier's time derivative. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketBeforeTargetSize
+module
+public import Euler.PacketBeforeTargetSize
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The primary size remains controlled on the short interval after target.

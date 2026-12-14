@@ -1,5 +1,9 @@
-import NavierStokes.ActualCurrentWaveSupport
-import NavierStokes.LabelSumBounds
+module
+public import NavierStokes.ActualCurrentWaveSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical jet bounds for the actual current particular label sum

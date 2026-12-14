@@ -1,5 +1,10 @@
-import NavierStokes.JetBounds
-import NavierStokes.PrimaryODE
+module
+public import NavierStokes.JetBounds
+public import NavierStokes.PrimaryODE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform slow jets of the actual phase geometry

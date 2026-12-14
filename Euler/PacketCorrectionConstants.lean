@@ -1,4 +1,9 @@
-import Euler.PacketFiniteCoarseBounds
+module
+public import Euler.PacketFiniteCoarseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed source costs for the normalized packet and its smaller transport drift. -/
 

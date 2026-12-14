@@ -1,6 +1,11 @@
-import Euler.LpSupportedMultiplier
-import Euler.BoundedFieldTimeDerivative
-import Euler.LinearDuhamel
+module
+public import Euler.LpSupportedMultiplier
+public import Euler.BoundedFieldTimeDerivative
+public import Euler.LinearDuhamel
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Lifting the localized homogeneous propagator to actual spatial L²

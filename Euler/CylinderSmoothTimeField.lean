@@ -1,6 +1,11 @@
-import Euler.CylinderBoundedCover
-import Euler.ContinuousBoundedTensor
-import Euler.SmoothTimeFieldJoint
+module
+public import Euler.CylinderBoundedCover
+public import Euler.ContinuousBoundedTensor
+public import Euler.SmoothTimeFieldJoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual smooth bounded real-cover coefficients obtained from a smooth
 mixed translation orbit in cylinder L². Every spatial tensor jet is a

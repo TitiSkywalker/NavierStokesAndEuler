@@ -1,4 +1,9 @@
-import Euler.BoundedLipschitzFlow
+module
+public import Euler.BoundedLipschitzFlow
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual bounded Lipschitz flow is jointly continuous in both times
 and the initial point. Reversing its two time arguments gives its genuine

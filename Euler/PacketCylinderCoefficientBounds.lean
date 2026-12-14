@@ -1,6 +1,10 @@
-import Euler.PacketCylinderCoefficientData
-import Euler.PacketCylinderFieldAdvection
-import Euler.BoundedFieldCalculus
+module
+public import Euler.PacketCylinderCoefficientData
+public import Euler.PacketCylinderFieldAdvection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Norm-one coefficient constructions used by the actual slow and fast packet terms. -/
 

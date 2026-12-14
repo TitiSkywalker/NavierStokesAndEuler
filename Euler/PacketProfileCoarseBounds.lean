@@ -1,6 +1,11 @@
-import Euler.PacketProfileBudget
-import Euler.PacketMeanGradeBounds
-import Euler.PacketCoarseMajorant
+module
+public import Euler.PacketProfileBudget
+public import Euler.PacketMeanGradeBounds
+public import Euler.PacketCoarseMajorant
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Removing the bounded time profile and performing the one final coarse factorial split. -/
 

@@ -1,4 +1,9 @@
-import Euler.CylinderSlowCurl
+module
+public import Euler.CylinderSlowCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal slow curl as a continuous cylinder L² path with same-radius bounds. -/
 

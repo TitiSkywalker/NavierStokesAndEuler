@@ -1,6 +1,10 @@
-import Euler.PDEMajorantLimit
-import Euler.RegularizedMetricPaths
-import Euler.SobolevMaximalRegularity
+module
+public import Euler.PDEMajorantLimit
+public import Euler.RegularizedMetricPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Full energy-order signed Gevrey bounds from genuine viscous mild solutions with continuous scalar coefficient majorants. -/
 

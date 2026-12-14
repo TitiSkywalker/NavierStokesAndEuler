@@ -1,6 +1,11 @@
-import Euler.PacketPiolaAlgebra
-import Euler.PacketPotentialMultiplier
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.PacketPiolaAlgebra
+public import Euler.PacketPotentialMultiplier
+public import Euler.OperatorGevreyCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A determinant-one three-dimensional matrix has a quadratic inverse.
 This realizes the cofactor as an actual bounded bilinear map; its estimates

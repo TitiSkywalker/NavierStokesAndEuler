@@ -1,5 +1,10 @@
-import Euler.FiniteMetricEnergy
-import Euler.TimeLp
+module
+public import Euler.FiniteMetricEnergy
+public import Euler.TimeLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual L²-time convergence of finite Hilbert forcing norms. -/
 

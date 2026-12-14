@@ -1,5 +1,9 @@
-import Euler.LpDerivativeMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+public import Euler.LpDerivativeMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Dominated convergence in genuine L², also for Banach-valued representatives. -/
 

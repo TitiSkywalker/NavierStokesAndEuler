@@ -1,6 +1,11 @@
-import NavierStokes.MixedDiagonalResidual
-import NavierStokes.MixedDiagonalExtensions
-import NavierStokes.LocalAngularDiagonal
+module
+public import NavierStokes.MixedDiagonalResidual
+public import NavierStokes.MixedDiagonalExtensions
+public import NavierStokes.LocalAngularDiagonal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Candidate assembly from the actual finite-stage obligations

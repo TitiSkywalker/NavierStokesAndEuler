@@ -1,5 +1,9 @@
-import NavierStokes.R3.CompactEnergy
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+public import NavierStokes.R3.CompactEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The time primitive of the spatial L² norm of a compact force

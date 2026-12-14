@@ -1,5 +1,10 @@
-import NavierStokes.R3.PressureRecovery
-import NavierStokes.R3.PressureFluxIdentity
+module
+public import NavierStokes.R3.PressureRecovery
+public import NavierStokes.R3.PressureFluxIdentity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual pressure flux equals the canonical pressure flux

@@ -1,6 +1,11 @@
-import Euler.HeatGradientIntegral
-import Euler.SobolevEllipticBound
-import Euler.TimeLp
+module
+public import Euler.HeatGradientIntegral
+public import Euler.SobolevEllipticBound
+public import Euler.TimeLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine L²-time H² estimate for regularized heat solutions, with only L² forcing. -/
 

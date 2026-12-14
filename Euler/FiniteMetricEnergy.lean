@@ -1,4 +1,9 @@
-import Euler.MetricHeatEnergy
+module
+public import Euler.MetricHeatEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Finite sums of genuine Hilbert metric energies, with viscosity and explicit norm comparison. -/
 

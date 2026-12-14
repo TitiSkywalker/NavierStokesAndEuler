@@ -1,4 +1,9 @@
-import Euler.MeanCurlIntegration
+module
+public import Euler.MeanCurlIntegration
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The localized weak Newtonian potential produces the source's actual curl field `w`.

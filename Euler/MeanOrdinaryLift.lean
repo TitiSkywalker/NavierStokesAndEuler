@@ -1,4 +1,9 @@
-import Euler.MeanTimeTranslation
+module
+public import Euler.MeanTimeTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An isometric embedding of ordinary R³ L² into the angle-independent part of the unit cylinder. -/
 

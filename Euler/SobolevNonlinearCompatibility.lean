@@ -1,5 +1,10 @@
-import Euler.AsymmetricTransport
-import Euler.SobolevPressureResolvent
+module
+public import Euler.AsymmetricTransport
+public import Euler.SobolevPressureResolvent
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact consistency of actual products, transport, and pressure across the Sobolev scale. -/
 

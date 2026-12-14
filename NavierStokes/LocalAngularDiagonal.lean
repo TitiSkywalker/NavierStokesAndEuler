@@ -1,5 +1,10 @@
-import NavierStokes.MixedAxisPreservation
-import NavierStokes.CutStageEstimates
+module
+public import NavierStokes.MixedAxisPreservation
+public import NavierStokes.CutStageEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Direct angular diagonal from local raw data

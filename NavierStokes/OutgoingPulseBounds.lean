@@ -1,6 +1,10 @@
-import NavierStokes.OutgoingSchedule
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import NavierStokes.OutgoingSchedule
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative bounds for the constructed outgoing pulse

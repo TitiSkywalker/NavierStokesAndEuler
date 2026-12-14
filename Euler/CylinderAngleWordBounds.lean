@@ -1,6 +1,11 @@
-import Euler.CylinderAnglePrimitive
-import Euler.ParameterSobolevProductGevrey
-import Euler.LpCylinderOrbit
+module
+public import Euler.CylinderAnglePrimitive
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.LpCylinderOrbit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius mixed-word and continuous-time estimates for the actual angular operator. -/
 

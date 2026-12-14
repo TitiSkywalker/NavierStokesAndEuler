@@ -1,7 +1,12 @@
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualCycleGeometry
+module
+public import NavierStokes.ActualInitialization
+public import NavierStokes.ActualParticularStageControls
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualCycleGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Literal cycle parameters on the initialized labels

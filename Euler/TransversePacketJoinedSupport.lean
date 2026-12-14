@@ -1,5 +1,10 @@
-import Euler.TransversePacketJoinedField
-import Euler.TransversePacketRegularity
+module
+public import Euler.TransversePacketJoinedField
+public import Euler.TransversePacketRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual support and angular normalization of the joined transverse provider. -/
 

@@ -1,5 +1,10 @@
-import Euler.MovingNormalProjection
-import Euler.TerminalProjectionTrial
+module
+public import Euler.MovingNormalProjection
+public import Euler.TerminalProjectionTrial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The explicit activation trial and its endpoint-energy bound.  The trial uses

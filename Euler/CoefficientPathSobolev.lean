@@ -1,5 +1,10 @@
-import Euler.CoefficientPathSmooth
-import Euler.SobolevOperatorCoordinates
+module
+public import Euler.CoefficientPathSmooth
+public import Euler.SobolevOperatorCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed coefficient jets act continuously in operator norm
 on every finite cylinder Sobolev space. -/

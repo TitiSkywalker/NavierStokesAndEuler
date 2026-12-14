@@ -1,5 +1,9 @@
-import NavierStokes.ActualGaussianCoverage
-import NavierStokes.HarmonicWaveInteraction
+module
+public import NavierStokes.ActualGaussianCoverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Preservation of the actual closed carrier of a harmonic label

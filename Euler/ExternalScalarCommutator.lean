@@ -1,5 +1,10 @@
-import Euler.BaseTransportCommutator
-import Euler.H6TransportSource
+module
+public import Euler.BaseTransportCommutator
+public import Euler.H6TransportSource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual fixed-H⁶ external scalar multiplication commutators with positive-order binomial bounds. -/
 

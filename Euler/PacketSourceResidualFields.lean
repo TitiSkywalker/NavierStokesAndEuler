@@ -1,5 +1,10 @@
-import Euler.PacketResidualTailActual
-import Euler.PacketSourceResidual
+module
+public import Euler.PacketResidualTailActual
+public import Euler.PacketSourceResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual tail-grade and full residual fields for the source construction.
 The full residual is identified with its finite tail by the equations of the

@@ -1,5 +1,9 @@
-import NavierStokes.WholeDomainPhysicalCompact
-import NavierStokes.SlowBaseEndpoint
+module
+public import NavierStokes.WholeDomainPhysicalCompact
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Parabolic normalization of the entire exterior heat region -/
 

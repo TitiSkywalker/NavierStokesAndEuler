@@ -1,6 +1,10 @@
-import Euler.TransversePacketPrimaryHomogeneity
-import Euler.ParameterSobolevScaling
-import Euler.ElapsedTimePathWeight
+module
+public import Euler.TransversePacketPrimaryHomogeneity
+public import Euler.ElapsedTimePathWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Unit-data estimates extend to arbitrary actual terminal amplitudes at the same radius. -/
 

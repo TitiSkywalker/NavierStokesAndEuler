@@ -1,4 +1,9 @@
-import Euler.PacketApproximationNormalization
+module
+public import Euler.PacketApproximationNormalization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed smooth matrix coefficients preserve the finite packet's
 inverse-frequency normalization with an explicit, frequency-independent

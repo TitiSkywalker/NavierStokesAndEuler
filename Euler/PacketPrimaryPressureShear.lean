@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryScaling
-import Euler.PacketGraphHessian
+module
+public import Euler.PacketPrimaryScaling
+public import Euler.PacketGraphHessian
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The leading pressure tensor of the actual joined primary.  Both angular
 derivatives below are derivatives of its constructed scalar pressure. -/

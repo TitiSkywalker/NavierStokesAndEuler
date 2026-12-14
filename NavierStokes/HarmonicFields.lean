@@ -1,7 +1,11 @@
-import NavierStokes.HarmonicCalculus
-import NavierStokes.MeanResidual
-import Mathlib.Algebra.MonoidAlgebra.Support
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+public import NavierStokes.HarmonicCalculus
+public import NavierStokes.MeanResidual
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Finite integer-harmonic fields

@@ -1,7 +1,12 @@
-import Euler.AllOrderDriftFinite
-import Euler.CorrectionAssemblyRealizations
-import Euler.CorrectionAssemblyTime
-import Euler.CorrectionAssemblyParity
+module
+public import Euler.AllOrderDriftFinite
+public import Euler.CorrectionAssemblyRealizations
+public import Euler.CorrectionAssemblyTime
+public import Euler.CorrectionAssemblyParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # One all-order correction from the actual small-drift construction

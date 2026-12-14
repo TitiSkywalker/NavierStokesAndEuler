@@ -1,5 +1,9 @@
-import Euler.HilbertCoerciveParameter
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import Euler.HilbertCoerciveParameter
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual all-order estimates for a coercive inverse

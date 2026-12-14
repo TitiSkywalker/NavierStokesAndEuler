@@ -1,8 +1,12 @@
-import NavierStokes.R3.ParabolicDefinitions
-import NavierStokes.ResidualRegularity
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
+module
+public import NavierStokes.R3.ParabolicDefinitions
+public import NavierStokes.ResidualRegularity
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

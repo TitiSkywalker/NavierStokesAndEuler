@@ -1,7 +1,12 @@
-import Euler.PacketMatrixNormalization
-import Euler.PacketForwardInitializedResidualEquation
-import Euler.PacketForwardCommonRadius
-import Euler.PacketSourceFrequency
+module
+public import Euler.PacketMatrixNormalization
+public import Euler.PacketForwardInitializedResidualEquation
+public import Euler.PacketForwardCommonRadius
+public import Euler.PacketSourceFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual derivative of the zero-history initialized normalized approximation
 has a source-dependent Gevrey bound uniform in the truncation frequency.

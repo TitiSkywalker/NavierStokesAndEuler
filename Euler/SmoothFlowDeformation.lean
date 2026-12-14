@@ -1,9 +1,14 @@
-import Euler.SmoothFlowCoefficientPaths
-import Euler.SmoothTimeFieldComposition
-import Euler.SmoothTimeFieldBilinear
-import Euler.SmoothTimeFieldAlgebra
-import Euler.SmoothTimeFieldTimeJets
-import Euler.SmoothTimeFieldDerivativeBounds
+module
+public import Euler.SmoothFlowCoefficientPaths
+public import Euler.SmoothTimeFieldComposition
+public import Euler.SmoothTimeFieldBilinear
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.SmoothTimeFieldTimeJets
+public import Euler.SmoothTimeFieldDerivativeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual deformation, first time derivative, and second time derivative
 as smooth bounded coefficient paths. Every spatial jet is continuous in

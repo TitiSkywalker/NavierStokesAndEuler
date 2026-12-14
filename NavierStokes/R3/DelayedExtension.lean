@@ -1,5 +1,9 @@
-import NavierStokes.R3.ProblemStatement
-import Mathlib.Tactic.Linarith
+module
+public import NavierStokes.R3.ProblemStatement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth extension by zero to negative times

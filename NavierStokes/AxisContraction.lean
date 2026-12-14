@@ -1,14 +1,13 @@
-import NavierStokes.AxisCoefficientSpace
-import NavierStokes.AxisEvaluation
-import NavierStokes.AxisOperators
-import NavierStokes.AxisResolvent
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisEvaluation
+public import NavierStokes.AxisOperators
+public import NavierStokes.AxisResolvent
+public import Mathlib.Topology.MetricSpace.Contracting
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The nonlinear natural-axis fixed point

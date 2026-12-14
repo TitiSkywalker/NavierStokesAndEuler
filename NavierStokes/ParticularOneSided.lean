@@ -1,6 +1,11 @@
-import NavierStokes.ParticularWithinPressure
-import NavierStokes.ParticularWithinBounds
-import NavierStokes.GenericEndpointExtension
+module
+public import NavierStokes.ParticularWithinPressure
+public import NavierStokes.ParticularWithinBounds
+public import NavierStokes.GenericEndpointExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The slow-time-zero clause of the common-torus particular inverse
 

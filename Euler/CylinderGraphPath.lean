@@ -1,4 +1,9 @@
-import Euler.CylinderGraphRealization
+module
+public import Euler.CylinderGraphRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restriction to a fixed continuous phase graph preserves time continuity
 in actual spatial L². The proof uses the uniform trace estimate for differences. -/

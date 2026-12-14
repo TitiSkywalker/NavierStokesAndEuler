@@ -1,4 +1,9 @@
-import Euler.TimeH1FrameTransport
+module
+public import Euler.TimeH1FrameTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual transverse inverse on a fixed Hilbert space

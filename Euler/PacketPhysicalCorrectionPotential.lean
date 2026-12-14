@@ -1,5 +1,10 @@
-import Euler.PacketContinuousInverse
-import Euler.AllOrderDriftPressure
+module
+public import Euler.PacketContinuousInverse
+public import Euler.AllOrderDriftPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The signed pressure correction has a genuine scalar potential in
 physical coordinates. Its gradient is exactly the inverse-transpose

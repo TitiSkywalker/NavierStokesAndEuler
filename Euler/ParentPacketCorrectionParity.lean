@@ -1,7 +1,12 @@
-import Euler.ParentPacketParity
-import Euler.ParentPacketJoinedInput
-import Euler.PacketLiftedParity
-import Euler.PacketForwardInitializedCorrectionParity
+module
+public import Euler.ParentPacketParity
+public import Euler.ParentPacketJoinedInput
+public import Euler.PacketLiftedParity
+public import Euler.PacketForwardInitializedCorrectionParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual odd parent fields supply the parity data for both initialized
 packet branches. The resulting corrected coefficient, and hence the

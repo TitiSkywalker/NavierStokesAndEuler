@@ -1,5 +1,9 @@
-import Euler.CorrectionLowerData
-import Euler.SobolevCorrectionCompatibility
+module
+public import Euler.CorrectionLowerData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear correction source is identical across compatible Sobolev levels. -/
 

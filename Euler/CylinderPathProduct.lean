@@ -1,6 +1,11 @@
-import Euler.CylinderSobolevOrbit
-import Euler.SobolevProduct
-import Euler.ContinuousPathComposition
+module
+public import Euler.CylinderSobolevOrbit
+public import Euler.SobolevProduct
+public import Euler.ContinuousPathComposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual nonlinear products of smooth continuous cylinder paths

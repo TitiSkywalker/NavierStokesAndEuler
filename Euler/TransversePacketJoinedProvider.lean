@@ -1,8 +1,13 @@
-import Euler.TransversePacketJoinedParity
-import Euler.TransversePacketJoinedEquation
-import Euler.TransversePacketJoinedPressure
-import Euler.TransversePacketHomogeneity
-import Euler.PacketCylinderFieldUnique
+module
+public import Euler.TransversePacketJoinedParity
+public import Euler.TransversePacketJoinedEquation
+public import Euler.TransversePacketJoinedPressure
+public import Euler.TransversePacketHomogeneity
+public import Euler.PacketCylinderFieldUnique
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Total raw-field provider for a positive history time

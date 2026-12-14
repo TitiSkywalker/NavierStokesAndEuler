@@ -1,4 +1,9 @@
-import Euler.MeanVectorIdentities
+module
+public import Euler.MeanVectorIdentities
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Classical integration by parts and its extension to the actual homogeneous gradient space. -/
 

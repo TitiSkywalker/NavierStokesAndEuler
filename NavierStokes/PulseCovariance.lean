@@ -1,9 +1,12 @@
-import NavierStokes.SmoothCovariance
-import NavierStokes.FlatCovariance
-import NavierStokes.GaussianEnvelope
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import NavierStokes.SmoothCovariance
+public import NavierStokes.FlatCovariance
+public import NavierStokes.GaussianEnvelope
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concentration of actual pulse covariance columns

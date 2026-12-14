@@ -1,4 +1,9 @@
-import Euler.AllOrderCorrectionCoherence
+module
+public import Euler.AllOrderCorrectionCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete uniform Gevrey budgets for one coherent family of prescribed data. -/
 

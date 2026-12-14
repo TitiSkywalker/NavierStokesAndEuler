@@ -1,6 +1,10 @@
-import NavierStokes.R3.ComparisonCutoffs
-import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
-import Mathlib.MeasureTheory.Function.LpSpace.Complete
+module
+public import NavierStokes.R3.ComparisonCutoffs
+public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Homogeneous Sobolev bounds for smooth square-integrable functions

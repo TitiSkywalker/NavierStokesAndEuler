@@ -1,5 +1,10 @@
-import NavierStokes.R3.RieszSymbolRegularity
-import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+module
+public import NavierStokes.R3.RieszSymbolRegularity
+public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Linearity and decay of Riesz test operators

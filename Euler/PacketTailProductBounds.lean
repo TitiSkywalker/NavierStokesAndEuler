@@ -1,5 +1,10 @@
-import Euler.PacketFiniteVelocityBounds
-import Euler.PacketUnweightedAdvection
+module
+public import Euler.PacketFiniteVelocityBounds
+public import Euler.PacketUnweightedAdvection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds for the actual advection products in the surviving finite packet tail. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketPhysicalCoefficients
+module
+public import Euler.PacketPhysicalCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuity of the actual rescaled moving-frame matrices. -/
 

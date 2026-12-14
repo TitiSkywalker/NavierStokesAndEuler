@@ -1,5 +1,10 @@
-import Euler.MeanScalarMollification
-import Euler.MeanHarmonicScaling
+module
+public import Euler.MeanScalarMollification
+public import Euler.MeanHarmonicScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed shrinking compact mollifier and distributional scalar harmonicity. -/
 

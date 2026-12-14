@@ -1,5 +1,9 @@
-import NavierStokes.PrimaryRepresentatives
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+public import NavierStokes.PrimaryRepresentatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Positive-time representatives and the genuine stable inverse branch

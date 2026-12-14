@@ -1,7 +1,12 @@
-import Euler.TransversePacketPrimaryHistory
-import Euler.TransversePacketPiolaData
-import Euler.PacketFrameCoefficients
-import Euler.PacketPhysicalEulerTransform
+module
+public import Euler.TransversePacketPrimaryHistory
+public import Euler.TransversePacketPiolaData
+public import Euler.PacketFrameCoefficients
+public import Euler.PacketPhysicalEulerTransform
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual compact primary has exactly the source rank-one shear at
 zero phase throughout its history interval, including the activation time.

@@ -1,6 +1,11 @@
-import Euler.TransverseCoordinateRegularity
-import Euler.TransverseStrongAlgebra
-import Euler.TimeH1FieldProduct
+module
+public import Euler.TransverseCoordinateRegularity
+public import Euler.TransverseStrongAlgebra
+public import Euler.TimeH1FieldProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Strong transverse evolution from the actual variational solve

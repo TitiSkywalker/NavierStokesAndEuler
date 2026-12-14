@@ -1,4 +1,9 @@
-import Euler.SmoothL2Gevrey
+module
+public import Euler.SmoothL2Gevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The fixed physical Sobolev order costs a polynomial in the Gevrey
 radius. Explicit coarse powers leave room for the source exponent

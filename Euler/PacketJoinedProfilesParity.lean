@@ -1,5 +1,10 @@
-import Euler.PacketJoinedProfilesRegularity
-import Euler.PacketJoinedStepParity
+module
+public import Euler.PacketJoinedProfilesRegularity
+public import Euler.PacketJoinedStepParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every grade constructed with the joined inverse has the prescribed joint parity. -/
 

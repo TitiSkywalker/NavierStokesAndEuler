@@ -1,5 +1,10 @@
-import NavierStokes.AxisHolomorphic
-import NavierStokes.HolomorphicFamily
+module
+public import NavierStokes.AxisHolomorphic
+public import NavierStokes.HolomorphicFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint smoothness of the actual holomorphic axis profile

@@ -1,6 +1,9 @@
-import Euler.LpBochnerRealization
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+public import Euler.LpBochnerRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual integration of uniformly L²-bounded parameter families.
 The result is proved directly on raw jointly measurable representatives,

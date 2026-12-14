@@ -1,5 +1,10 @@
-import Euler.EulerCorrectionLocal
-import Euler.MildEquationBridge
+module
+public import Euler.EulerCorrectionLocal
+public import Euler.MildEquationBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed local viscous Euler correction satisfies the actual differential equation and pressure constraint. -/
 

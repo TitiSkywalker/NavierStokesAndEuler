@@ -1,6 +1,11 @@
-import Euler.TerminalLayerRamp
-import Euler.TimeH1PointwiseBounds
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.TerminalLayerRamp
+public import Euler.TimeH1PointwiseBounds
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 An explicit terminal-layer H¹ trial obtained by multiplying a differentiable

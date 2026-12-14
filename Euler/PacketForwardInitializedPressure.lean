@@ -1,5 +1,10 @@
-import Euler.PacketSourcePressureAssembly
-import Euler.PacketForwardInitializedProfiles
+module
+public import Euler.PacketSourcePressureAssembly
+public import Euler.PacketForwardInitializedProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite zero-history pressure and its actual lifted gradient. -/
 

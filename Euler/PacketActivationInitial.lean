@@ -1,6 +1,10 @@
-import Euler.PacketActivationFrame
-import Euler.PacketActivationRay
-import Euler.PacketPrimaryUncut
+module
+public import Euler.PacketActivationFrame
+public import Euler.PacketActivationRay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual center initial data for the geometric propagation theorem.
 The selected terminal coordinate drives the same stationary history and

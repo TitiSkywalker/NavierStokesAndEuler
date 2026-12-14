@@ -1,5 +1,10 @@
-import Euler.SobolevProductJet
-import Euler.GeneralRealCylinderAlgebra
+module
+public import Euler.SobolevProductJet
+public import Euler.GeneralRealCylinderAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine smooth product bound expressed in the complete cylinder Sobolev norm. -/
 

@@ -1,6 +1,10 @@
-import Euler.PacketCylinderKnownForce
-import Euler.PacketCylinderAngularRegularity
-import Euler.CylinderAngleAverageTime
+module
+public import Euler.PacketCylinderKnownForce
+public import Euler.PacketCylinderAngularRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal recursively constructed high forcing has zero angular mean. -/
 

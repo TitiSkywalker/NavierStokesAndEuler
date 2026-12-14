@@ -1,10 +1,13 @@
-import NavierStokes.SignedCovariance
-import NavierStokes.SignedStressPrimitive
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.ErrorHarmonics
-import NavierStokes.MeanMomentBounds
-import NavierStokes.CopyAngularInvariance
+module
+public import NavierStokes.SignedCovariance
+public import NavierStokes.SignedStressPrimitive
+public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.ErrorHarmonics
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constructed signed wave increments

@@ -1,5 +1,9 @@
-import Euler.CorrectionEnergyTime
-import Euler.GevreyCorrectionSplit
+module
+public import Euler.CorrectionEnergyTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual lower Sobolev equation and its continuous source and pressure paths. -/
 

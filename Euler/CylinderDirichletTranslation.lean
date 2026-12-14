@@ -1,5 +1,9 @@
-import Euler.CylinderDirichletNaturality
-import Euler.MeanCoefficientPath
+module
+public import Euler.CylinderDirichletNaturality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual history solve commutes with all mixed spatial/angular translations. -/
 

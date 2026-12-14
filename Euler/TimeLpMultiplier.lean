@@ -1,4 +1,9 @@
-import Euler.TimeLpMap
+module
+public import Euler.TimeLpMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual bounded time-dependent linear operators on Bochner L² time fields. -/
 

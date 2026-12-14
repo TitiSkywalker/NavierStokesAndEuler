@@ -1,6 +1,11 @@
-import Euler.OrdinarySmoothWords
-import Euler.OrdinarySobolevL4
-import Euler.GevreyProductLp
+module
+public import Euler.OrdinarySmoothWords
+public import Euler.OrdinarySobolevL4
+public import Euler.GevreyProductLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed finite-order bounds for genuine ordinary L² derivative words. -/
 

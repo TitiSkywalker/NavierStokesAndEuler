@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact parameter restriction and injective subalphabet bounds for genuine derivative words. -/
 

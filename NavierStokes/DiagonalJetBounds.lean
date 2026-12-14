@@ -1,5 +1,9 @@
-import NavierStokes.SolenoidalDiagonal
-import Mathlib.Analysis.Normed.Group.InfiniteSum
+module
+public import NavierStokes.SolenoidalDiagonal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative jets of the actual diagonal sum

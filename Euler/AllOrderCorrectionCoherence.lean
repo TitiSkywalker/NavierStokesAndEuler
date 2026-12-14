@@ -1,4 +1,9 @@
-import Euler.AllOrderCorrectionData
+module
+public import Euler.AllOrderCorrectionData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact repeated restriction of coherent prescribed coefficient and field data. -/
 

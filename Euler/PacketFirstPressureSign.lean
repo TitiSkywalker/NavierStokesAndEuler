@@ -1,6 +1,10 @@
-import Euler.PacketShortTimePhysicalGrowth
-import Euler.PacketForwardFactorization
-import Euler.TransversePacketTimeData
+module
+public import Euler.PacketShortTimePhysicalGrowth
+public import Euler.PacketForwardFactorization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Positivity of the first packet's actual pressure numerator on a short
 base interval. The normal and uncut velocity are the constructed source

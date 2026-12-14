@@ -1,6 +1,11 @@
-import Euler.CorrectionEnergyBound
-import Euler.GevreyGrowthBudget
-import Euler.NonlinearEnergyConstants
+module
+public import Euler.CorrectionEnergyBound
+public import Euler.GevreyGrowthBudget
+public import Euler.NonlinearEnergyConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete coefficient and background budgets for the actual nonlinear correction energy theorem. -/
 

@@ -1,6 +1,11 @@
-import Euler.LpSmoothFieldJets
-import Euler.LpSmoothFamilyJets
-import Euler.MeanTimeTranslation
+module
+public import Euler.LpSmoothFieldJets
+public import Euler.LpSmoothFamilyJets
+public import Euler.MeanTimeTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual spatial derivatives of the forcing supply the time-space translation hypotheses. -/
 

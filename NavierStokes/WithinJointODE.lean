@@ -1,5 +1,10 @@
-import NavierStokes.WithinPathFamily
-import NavierStokes.JointODE
+module
+public import NavierStokes.WithinPathFamily
+public import NavierStokes.JointODE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Joint ODE jets on closed parameter and pulse domains -/
 

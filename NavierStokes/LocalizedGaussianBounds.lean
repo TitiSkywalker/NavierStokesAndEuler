@@ -1,5 +1,10 @@
-import NavierStokes.HarmonicSourceSupport
-import NavierStokes.LocalizedWaveBounds
+module
+public import NavierStokes.HarmonicSourceSupport
+public import NavierStokes.LocalizedWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Gaussian cutoff errors from support-local primitive estimates

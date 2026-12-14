@@ -1,5 +1,10 @@
-import Euler.ChildParticleTime
-import Euler.ChildParticleFieldBounds
+module
+public import Euler.ChildParticleTime
+public import Euler.ChildParticleFieldBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The L² child fields used in the estimates are exactly the actual
 first and second time derivatives of the composed particle map. -/

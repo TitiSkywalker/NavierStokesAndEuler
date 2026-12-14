@@ -1,6 +1,11 @@
-import NavierStokes.R3.WholeSpaceComparisonClosure
-import NavierStokes.R3.PressureFlux
-import NavierStokes.R3.CompactComparisonBounds
+module
+public import NavierStokes.R3.WholeSpaceComparisonClosure
+public import NavierStokes.R3.PressureFlux
+public import NavierStokes.R3.CompactComparisonBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Whole-space finite-energy comparison

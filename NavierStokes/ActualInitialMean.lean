@@ -1,8 +1,13 @@
-import NavierStokes.ActualBaseResidual
-import NavierStokes.CorrectionInitialization
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualPrimaryCoherence
+module
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualPrimaryCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Mean estimates for the chosen initial primary family

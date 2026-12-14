@@ -1,4 +1,9 @@
-import Euler.GevreyRestriction
+module
+public import Euler.GevreyRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Radius reduction for actual finite weighted Sobolev norms. -/
 

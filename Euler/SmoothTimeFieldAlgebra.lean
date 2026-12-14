@@ -1,4 +1,9 @@
-import Euler.SmoothTimeFieldLinear
+module
+public import Euler.SmoothTimeFieldLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Addition of actual smooth bounded fields and their genuine time jets. -/
 

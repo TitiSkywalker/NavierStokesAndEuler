@@ -1,6 +1,10 @@
-import Euler.PacketPrimaryUncut
-import Euler.TransverseActivationSelection
-import Euler.TransverseEndpointUniqueness
+module
+public import Euler.PacketPrimaryUncut
+public import Euler.TransverseActivationSelection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The stationary path selected by the actual activation argument is the
 same history used by the packet, after matching its physical terminal trace. -/

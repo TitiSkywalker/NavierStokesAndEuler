@@ -1,6 +1,9 @@
-import Euler.TransversePacketJoinedCorrector
-import Euler.CylinderLocalSupport
-import Euler.CylinderCorrectorMeanZero
+module
+public import Euler.TransversePacketJoinedCorrector
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Support and zero angular mean of the literal joined corrector and its actual time derivative. -/
 

@@ -1,6 +1,11 @@
-import NavierStokes.PrimaryCopyBounds
-import NavierStokes.SignedCopyBounds
-import NavierStokes.PhysicalSignedWave
+module
+public import NavierStokes.PrimaryCopyBounds
+public import NavierStokes.SignedCopyBounds
+public import NavierStokes.PhysicalSignedWave
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Controls from the actual shared primary construction

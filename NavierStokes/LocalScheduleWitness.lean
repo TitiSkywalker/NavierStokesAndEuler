@@ -1,5 +1,10 @@
-import NavierStokes.ActualCandidateAssembly
-import NavierStokes.R3.ActualCandidate
+module
+public import NavierStokes.ActualCandidateAssembly
+public import NavierStokes.R3.ActualCandidate
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Endpoint extensions for every admissible diagonal schedule

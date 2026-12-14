@@ -1,5 +1,9 @@
-import Euler.IsometricActionCalculus
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.IsometricActionCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A true orbit derivative gives a global increment bound for a linear isometric action. -/
 

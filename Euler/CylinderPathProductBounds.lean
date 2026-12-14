@@ -1,6 +1,10 @@
-import Euler.CylinderPathProduct
-import Euler.CylinderSobolevWordBounds
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.CylinderPathProduct
+public import Euler.CylinderSobolevWordBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Same-radius fixed-H6 estimates for actual cylinder products

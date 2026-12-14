@@ -1,6 +1,11 @@
-import Euler.PacketParentMeanCoercivity
-import Euler.ParameterSobolevCostMonotone
-import Euler.MeanPacketBudget
+module
+public import Euler.PacketParentMeanCoercivity
+public import Euler.ParameterSobolevCostMonotone
+public import Euler.MeanPacketBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine mean-solver budget from parent deformation jets.  All inverse
 costs and the final radius are explicit finite polynomials in those jets,

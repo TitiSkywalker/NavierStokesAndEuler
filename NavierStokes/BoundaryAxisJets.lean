@@ -1,9 +1,12 @@
-import NavierStokes.EvenSmoothDescent
-import NavierStokes.ParametricEvenDescent
-import NavierStokes.HolomorphicFamily
-import NavierStokes.VolterraRegularity
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+public import NavierStokes.EvenSmoothDescent
+public import NavierStokes.ParametricEvenDescent
+public import NavierStokes.HolomorphicFamily
+public import NavierStokes.VolterraRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Canonical axis jets without a negative squared-radius extension

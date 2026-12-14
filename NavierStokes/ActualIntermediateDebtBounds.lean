@@ -1,5 +1,10 @@
-import NavierStokes.ActualParticularMeanGain
-import NavierStokes.CorrectionAnalyticStep
+module
+public import NavierStokes.ActualParticularMeanGain
+public import NavierStokes.CorrectionAnalyticStep
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Measured debt before the actual rank correction

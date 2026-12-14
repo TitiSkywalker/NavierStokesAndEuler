@@ -1,7 +1,11 @@
-import Euler.SmoothTimeFieldJoint
-import Euler.SmoothTimeSuperposition
-import Euler.SmoothPathTimeJets
-import Euler.BoundedFieldTimeDerivative
+module
+public import Euler.SmoothTimeFieldJoint
+public import Euler.SmoothPathTimeJets
+public import Euler.BoundedFieldTimeDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A literal time derivative of smooth bounded fields differentiates
 every actual spatial jet, both pointwise and in the uniform field norm. -/

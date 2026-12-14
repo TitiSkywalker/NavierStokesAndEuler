@@ -1,5 +1,10 @@
-import Euler.PacketInitialFields
-import Euler.PhysicalL2Scaling
+module
+public import Euler.PacketInitialFields
+public import Euler.PhysicalL2Scaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Common compact support for the two actual initial increments after
 the physical spatial dilation. -/

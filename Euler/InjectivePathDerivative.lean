@@ -1,4 +1,9 @@
-import Euler.IntegralPathLimit
+module
+public import Euler.IntegralPathLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Lifting an actual continuous evolution equation through an injective bounded linear map. -/
 

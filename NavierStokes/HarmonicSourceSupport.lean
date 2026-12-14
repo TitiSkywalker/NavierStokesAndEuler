@@ -1,4 +1,9 @@
-import NavierStokes.PeriodizedWaveBounds
+module
+public import NavierStokes.PeriodizedWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Support of the actual harmonic residual supplied to a copy solve

@@ -1,5 +1,9 @@
-import NavierStokes.PhysicalSignedWave
-import NavierStokes.PeriodizedWaveBounds
+module
+public import NavierStokes.PhysicalSignedWave
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual native-copy realization of the signed reference wave

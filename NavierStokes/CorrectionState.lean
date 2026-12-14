@@ -1,7 +1,12 @@
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.HarmonicFields
-import NavierStokes.TemporalMeanUpdate
-import NavierStokes.MeanRankUpdate
+module
+public import NavierStokes.MeanIncrementBounds
+public import NavierStokes.HarmonicFields
+public import NavierStokes.TemporalMeanUpdate
+public import NavierStokes.MeanRankUpdate
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concrete fields and residuals for the correction construction

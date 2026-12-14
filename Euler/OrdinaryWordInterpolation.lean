@@ -1,6 +1,11 @@
-import Euler.OrdinaryWordBounds
-import Euler.OrdinaryL2Integration
-import Euler.NonnegativeLogConvex
+module
+public import Euler.OrdinaryWordBounds
+public import Euler.OrdinaryL2Integration
+public import Euler.NonnegativeLogConvex
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine L² interpolation of ordinary derivative words. Integration
 by parts gives log-convexity of the largest norm at each order. This

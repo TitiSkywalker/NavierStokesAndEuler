@@ -1,6 +1,11 @@
-import Euler.MeanVelocityOperator
-import Euler.TransverseStrongEstimates
-import Euler.TimeH1PointwiseBounds
+module
+public import Euler.MeanVelocityOperator
+public import Euler.TransverseStrongEstimates
+public import Euler.TimeH1PointwiseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative time estimates for the genuine mean inverse

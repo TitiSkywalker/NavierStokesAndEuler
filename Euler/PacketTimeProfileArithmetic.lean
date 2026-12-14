@@ -1,4 +1,9 @@
-import Euler.PacketCylinderWeightedProduct
+module
+public import Euler.PacketCylinderWeightedProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact time-profile bookkeeping for the high, mean, and previous-corrector terms. -/
 

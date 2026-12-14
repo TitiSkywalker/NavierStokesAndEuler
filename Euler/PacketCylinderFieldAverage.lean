@@ -1,6 +1,11 @@
-import Euler.PacketCylinderFieldAlgebra
-import Euler.MeanPacketAngularForcing
-import Euler.CylinderAngleAverageTime
+module
+public import Euler.PacketCylinderFieldAlgebra
+public import Euler.MeanPacketAngularForcing
+public import Euler.CylinderAngleAverageTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal angular averaging preserves actual raw cylinder-path admissibility. -/
 

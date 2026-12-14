@@ -1,4 +1,9 @@
-import Euler.EulerProof
+module
+public import Euler.EulerProof
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Dissipation of the genuine cylinder Laplacian in a variable positive metric. -/
 

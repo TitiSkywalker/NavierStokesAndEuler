@@ -1,5 +1,10 @@
-import Euler.SmoothCylinderComposition
-import Euler.GevreyProductLp
+module
+public import Euler.SmoothCylinderComposition
+public import Euler.GevreyProductLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual material acceleration has cylinder L² bounds with the
 small source amplitudes retained. The product term uses one bounded

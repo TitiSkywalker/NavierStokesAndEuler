@@ -1,6 +1,11 @@
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.ActualBaseVelocityBounds
-import NavierStokes.MixedFiniteBackground
+module
+public import NavierStokes.PhysicalStageBounds
+public import NavierStokes.ActualBaseVelocityBounds
+public import NavierStokes.MixedFiniteBackground
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Initial physical velocity bounds from the actual base and native data

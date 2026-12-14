@@ -1,4 +1,9 @@
-import Euler.CorrectionDifference
+module
+public import Euler.CorrectionDifference
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed, actual coefficient budgets for L² viscosity stability. -/
 

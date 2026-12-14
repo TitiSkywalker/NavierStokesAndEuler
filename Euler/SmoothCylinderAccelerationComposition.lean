@@ -1,4 +1,9 @@
-import Euler.SmoothCylinderAccelerationLp
+module
+public import Euler.SmoothCylinderAccelerationLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual composed acceleration field of the constructed periodic
 flow has L² Gevrey jets with its original source amplitudes. -/

@@ -1,4 +1,9 @@
-import Euler.AllOrderDriftPressureBounds
+module
+public import Euler.AllOrderDriftPressureBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The smaller-radius estimates also retain the actual residual envelope. -/
 

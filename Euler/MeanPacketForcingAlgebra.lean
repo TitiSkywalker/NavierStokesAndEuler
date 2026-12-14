@@ -1,5 +1,10 @@
-import Euler.MeanPacketForcing
-import Euler.LpSmoothFieldAlgebra
+module
+public import Euler.MeanPacketForcing
+public import Euler.LpSmoothFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine algebraic closure of admissible mean forcing

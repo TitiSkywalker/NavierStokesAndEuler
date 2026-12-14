@@ -1,34 +1,14 @@
-import NavierStokes.CorrectionState
-import NavierStokes.PartitionedCovariance
-import NavierStokes.LinearWaveBounds
-import NavierStokes.TemporalMeanUpdate
-import NavierStokes.MeanRankUpdate
-import NavierStokes.CorrectionStep
-import NavierStokes.IntegratedMeanBalances
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.WaveInteractionBounds
-import NavierStokes.HarmonicCovariance
-import NavierStokes.ErrorHarmonics
-import NavierStokes.PrimaryFieldAssembly
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.StateMomentBalances
-import NavierStokes.SignedWaveUpdate
-import NavierStokes.VariableGaugeMean
-import NavierStokes.PrimaryMaterialDefect
-import NavierStokes.PrimaryResidualClass
-import NavierStokes.LabelSumBounds
-import NavierStokes.LocalRankDefect
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.RankStateBounds
-import NavierStokes.MovingMomentBounds
-import NavierStokes.GaugeMassPreservation
-import NavierStokes.PrimaryTargetBounds
-import NavierStokes.BaseContextAssembly
-import NavierStokes.CommonBaseContext
-import NavierStokes.PeriodicPhaseAssembly
-import NavierStokes.BaseRankPatch
-import NavierStokes.ActualSignedGeometry
-import NavierStokes.NativeBandExtension
+module
+public import NavierStokes.CorrectionState
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.CorrectionStep
+public import NavierStokes.BaseRankPatch
+public import NavierStokes.NativeBandExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Construction of the initial correction fields

@@ -1,6 +1,11 @@
-import Euler.MeanPacketData
-import Euler.PacketProfileRecursion
-import Euler.MeanClassicalSpatialTime
+module
+public import Euler.MeanPacketData
+public import Euler.PacketProfileRecursion
+public import Euler.MeanClassicalSpatialTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Admissible raw mean forcing and its actual solved continuous paths

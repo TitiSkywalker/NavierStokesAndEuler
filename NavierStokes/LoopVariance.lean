@@ -1,9 +1,11 @@
-import NavierStokes.SmoothLoop
-import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+public import NavierStokes.SmoothLoop
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual exponential tilt variance

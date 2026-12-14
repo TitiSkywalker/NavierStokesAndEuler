@@ -1,4 +1,9 @@
-import Euler.PacketSourceRegularity
+module
+public import Euler.PacketSourceRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact angular mean and raw corrector identities for the constructed source profiles. -/
 

@@ -1,4 +1,9 @@
-import Euler.UnshiftedPressure
+module
+public import Euler.UnshiftedPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual external pressure commutators controlled by the shifted pressure sum below the velocity cutoff. -/
 

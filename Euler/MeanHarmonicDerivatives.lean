@@ -1,4 +1,9 @@
-import Euler.MeanHarmonicLaplacian
+module
+public import Euler.MeanHarmonicLaplacian
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Harmonicity of actual coordinate derivatives on an open subset of R³. -/
 

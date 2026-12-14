@@ -1,5 +1,10 @@
-import Euler.ParentEulerState
-import Euler.SmoothEulerEvolution
+module
+public import Euler.ParentEulerState
+public import Euler.SmoothEulerEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual physical velocity and pressure force in every Sobolev
 order. Strong time evolution follows from their classical Euler equation

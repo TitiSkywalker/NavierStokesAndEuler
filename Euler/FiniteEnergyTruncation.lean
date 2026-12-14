@@ -1,8 +1,12 @@
-import Euler.EulerProof
-import Euler.CompactParameterIntegral
-import Euler.MeanCutoffCurlBound
-import Euler.RadialPotentialL2
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+public import Euler.EulerProof
+public import Euler.CompactParameterIntegral
+public import Euler.MeanCutoffCurlBound
+public import Euler.RadialPotentialL2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Divergence-free truncation by a radial vector potential

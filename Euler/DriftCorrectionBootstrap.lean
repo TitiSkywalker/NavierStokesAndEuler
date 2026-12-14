@@ -1,5 +1,10 @@
-import Euler.DriftCorrectionMildEnergy
-import Euler.CorrectionEnergyBootstrap
+module
+public import Euler.DriftCorrectionMildEnergy
+public import Euler.CorrectionEnergyBootstrap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear viscous correction closes its shrinking-radius Gevrey bootstrap from the constructed mild equation. -/
 

@@ -1,5 +1,9 @@
-import Euler.CylinderSobolevWordBounds
-import Euler.SobolevJointEvaluation
+module
+public import Euler.CylinderSobolevWordBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The real periodic lift of a genuine cylinder H3 field is bounded and
 continuous. This construction uses the cylinder norm, never an L² norm on

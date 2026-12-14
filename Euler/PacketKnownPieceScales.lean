@@ -1,6 +1,10 @@
-import Euler.PacketKnownPieces
-import Euler.PacketTimeProfiles
-import Euler.PacketShiftArithmetic
+module
+public import Euler.PacketKnownPieces
+public import Euler.PacketTimeProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform shifts and actual time profiles for the three known pieces of every grade. -/
 

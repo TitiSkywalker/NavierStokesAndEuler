@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3Energy
-import NavierStokes.R3.H3StrongSolution
+module
+public import NavierStokes.R3.H3Energy
+public import NavierStokes.R3.H3StrongSolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Weak–strong comparison in the ordinary H³ class -/
 

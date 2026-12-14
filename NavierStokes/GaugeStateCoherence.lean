@@ -1,5 +1,10 @@
-import NavierStokes.PhysicalResidualNaturality
-import NavierStokes.VariableGaugeMean
+module
+public import NavierStokes.PhysicalResidualNaturality
+public import NavierStokes.VariableGaugeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the actual moving-gauge pressure reconstruction

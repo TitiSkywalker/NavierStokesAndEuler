@@ -1,5 +1,10 @@
-import Euler.PacketForwardCanonicalRadius
-import Euler.PacketInitializedParameterBounds
+module
+public import Euler.PacketForwardCanonicalRadius
+public import Euler.PacketInitializedParameterBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The direct-forward branch uses the identical fixed polynomial cost
 envelope as the positive-history branch. -/

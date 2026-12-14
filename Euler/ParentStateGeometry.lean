@@ -1,5 +1,10 @@
-import Euler.ParentState
-import Euler.ParentPacketPrimaryCenter
+module
+public import Euler.ParentState
+public import Euler.ParentPacketPrimaryCenter
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Geometric renewal between two actual Euler states. Their spatial
 regularity, particle velocity laws and fixed origin are supplied by the

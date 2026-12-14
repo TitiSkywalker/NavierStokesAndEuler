@@ -1,4 +1,9 @@
-import Euler.H6PressureCommutator
+module
+public import Euler.H6PressureCommutator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual coercive pressure inverse in fixed Sobolev blocks, followed by external Gevrey weighting. -/
 

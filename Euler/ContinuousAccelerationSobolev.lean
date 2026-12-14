@@ -1,6 +1,11 @@
-import Euler.ContinuousAccelerationGevrey
-import Euler.ContinuousGramSobolev
-import Euler.ParameterSobolevAcceleration
+module
+public import Euler.ContinuousAccelerationGevrey
+public import Euler.ContinuousGramSobolev
+public import Euler.ParameterSobolevAcceleration
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual uniform-time acceleration in fixed Sobolev word blocks

@@ -1,5 +1,10 @@
-import Euler.TransverseGramPath
-import Euler.TransverseMomentumRegularity
+module
+public import Euler.TransverseGramPath
+public import Euler.TransverseMomentumRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine time-H¹ transverse coordinates

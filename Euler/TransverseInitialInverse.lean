@@ -1,6 +1,10 @@
-import Euler.TransverseEndpointBounds
-import Euler.TransverseInitialCoordinates
-import Euler.TransverseStrongEstimates
+module
+public import Euler.TransverseEndpointBounds
+public import Euler.TransverseInitialCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual left inverse of initial-zero moving-frame differentiation.  This

@@ -1,6 +1,10 @@
-import Euler.PacketParentCoefficientBounds
-import Euler.MeanPacketData
-import Euler.MeanStrongEstimates
+module
+public import Euler.PacketParentCoefficientBounds
+public import Euler.MeanPacketData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit polynomial bounds for the actual mean Gram and time-form
 inverse constants, derived from a determinant-one parent deformation. -/

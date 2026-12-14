@@ -1,5 +1,10 @@
-import Euler.PacketTriangular
-import Euler.PeriodicDerivativeMean
+module
+public import Euler.PacketTriangular
+public import Euler.PeriodicDerivativeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The known forcing at a recursive grade uses only previously constructed coefficients. -/
 

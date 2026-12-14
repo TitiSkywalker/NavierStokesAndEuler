@@ -1,5 +1,10 @@
-import NavierStokes.ReferenceUniformStocks
-import NavierStokes.AppendixJoiningResults
+module
+public import NavierStokes.ReferenceUniformStocks
+public import NavierStokes.AppendixJoiningResults
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The literal linear joining-width estimate at the actual held endpoint -/
 

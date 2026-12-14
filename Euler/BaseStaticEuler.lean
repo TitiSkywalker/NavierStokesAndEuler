@@ -1,8 +1,13 @@
-import Euler.StaticEulerGevrey
-import Euler.StaticEulerParity
-import Euler.BaseEulerLabelData
-import Euler.BaseEulerParity
-import Euler.ParentEulerState
+module
+public import Euler.StaticEulerGevrey
+public import Euler.StaticEulerParity
+public import Euler.BaseEulerLabelData
+public import Euler.BaseEulerParity
+public import Euler.ParentEulerState
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The locally constructed ordinary Euler solution supplies a concrete
 first parent, its label budget and its genuine particle inverse. All

@@ -1,4 +1,9 @@
-import NavierStokes.ActualInitialization
+module
+public import NavierStokes.ActualInitialization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual initial support retains its radial and native dyadic cores

@@ -1,7 +1,10 @@
-import Euler.PacketPrimaryFactorization
-import Euler.PacketPrimaryScaling
-import Euler.FixedEndpointClassical
-import Euler.TransversePacketTimeData
+module
+public import Euler.PacketPrimaryFactorization
+public import Euler.PacketPrimaryScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Tangency, the physical tangent ODE, and nonvanishing of the actual
 canonical primary. Nonvanishing follows from the prescribed nonzero

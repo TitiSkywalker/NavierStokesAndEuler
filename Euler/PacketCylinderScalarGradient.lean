@@ -1,5 +1,10 @@
-import Euler.PacketCylinderJetOperations
-import Euler.CylinderScalarTime
+module
+public import Euler.PacketCylinderJetOperations
+public import Euler.CylinderScalarTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal spatial gradient of an actual scalar cylinder path is an actual vector path. -/
 

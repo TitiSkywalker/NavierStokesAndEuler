@@ -1,6 +1,11 @@
-import Euler.SmoothCoefficientPath
-import Euler.BoundedCoefficientJets
-import Euler.MeanCoefficientFrame
+module
+public import Euler.SmoothCoefficientPath
+public import Euler.BoundedCoefficientJets
+public import Euler.MeanCoefficientFrame
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform time-path bounds for actual spatial derivatives of the multiplication operators. -/
 

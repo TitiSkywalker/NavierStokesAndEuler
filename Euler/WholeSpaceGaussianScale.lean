@@ -1,5 +1,9 @@
-import Euler.WholeSpaceGaussianKernel
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import Euler.WholeSpaceGaussianKernel
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same Gaussian average as a continuous dilation of a fixed kernel. -/
 

@@ -1,5 +1,10 @@
-import Euler.PacketJoinedSourcePiola
-import Euler.PacketJetAssembly
+module
+public import Euler.PacketJoinedSourcePiola
+public import Euler.PacketJetAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite joined packet, including its terminal corrector, satisfies the lifted constraint. -/
 

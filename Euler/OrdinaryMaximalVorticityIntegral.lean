@@ -1,5 +1,10 @@
-import Euler.OrdinaryMaximalVorticity
-import Euler.NonnegativeImproperIntegral
+module
+public import Euler.OrdinaryMaximalVorticity
+public import Euler.NonnegativeImproperIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonnegative vorticity density of a maximal Euler solution
 has an infinite extended integral whenever its genuine partial vorticity

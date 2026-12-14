@@ -1,7 +1,12 @@
-import NavierStokes.WholeDomainBaseBounds
-import NavierStokes.WholeDomainInitializationBounds
-import NavierStokes.WholeDomainPrefixBounds
-import NavierStokes.SharpParticularStageBounds
+module
+public import NavierStokes.WholeDomainBaseBounds
+public import NavierStokes.WholeDomainInitializationBounds
+public import NavierStokes.WholeDomainPrefixBounds
+public import NavierStokes.SharpParticularStageBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

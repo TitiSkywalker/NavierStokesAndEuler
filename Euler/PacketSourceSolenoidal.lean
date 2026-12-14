@@ -1,6 +1,11 @@
-import Euler.PacketSourcePiola
-import Euler.PacketCylinderMeanSolenoidal
-import Euler.PacketJetAssembly
+module
+public import Euler.PacketSourcePiola
+public import Euler.PacketCylinderMeanSolenoidal
+public import Euler.PacketJetAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual finite source packet satisfies the lifted L² constraint

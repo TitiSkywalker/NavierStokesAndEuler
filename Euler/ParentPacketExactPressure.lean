@@ -1,4 +1,9 @@
-import Euler.ParentPacketExactEuler
+module
+public import Euler.ParentPacketExactEuler
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual scalar pressure of the corrected source packet has the
 constructed continuous physical pressure force, at every time. -/

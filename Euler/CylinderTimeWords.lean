@@ -1,6 +1,11 @@
-import Euler.CylinderTimeRegularity
-import Euler.CylinderClassicalWordBounds
-import Euler.SobolevWordBlocks
+module
+public import Euler.CylinderTimeRegularity
+public import Euler.CylinderClassicalWordBounds
+public import Euler.SobolevWordBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every actual classical spatial/angular word differentiates in time on the closed interval. -/
 

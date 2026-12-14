@@ -1,6 +1,11 @@
-import Euler.OrdinaryEulerVorticity
-import Euler.OrdinaryEulerContinuation
-import Euler.OrdinaryEulerMaximal
+module
+public import Euler.OrdinaryEulerVorticity
+public import Euler.OrdinaryEulerContinuation
+public import Euler.OrdinaryEulerMaximal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual vorticity supremum norms and their partial integrals on a
 half-open maximal Euler interval. All quantities agree exactly with

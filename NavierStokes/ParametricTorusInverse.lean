@@ -1,6 +1,10 @@
-import NavierStokes.SmoothFourierData
-import NavierStokes.TransportPrimitive
-import Mathlib.Analysis.Calculus.SmoothSeries
+module
+public import NavierStokes.SmoothFourierData
+public import NavierStokes.TransportPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual smooth torus inverse with an external real parameter

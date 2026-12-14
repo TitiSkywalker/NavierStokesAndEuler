@@ -1,4 +1,9 @@
-import NavierStokes.R3.ParabolicDefinitions
+module
+public import NavierStokes.R3.ParabolicDefinitions
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Energy and blowup under an affine parabolic change of variables

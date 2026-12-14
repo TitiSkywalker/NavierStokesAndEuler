@@ -1,6 +1,11 @@
-import Euler.TransversePacketPressureGradient
-import Euler.PacketCylinderScalarGradientWeight
-import Euler.SourceCylinderPressureWeight
+module
+public import Euler.TransversePacketPressureGradient
+public import Euler.PacketCylinderScalarGradientWeight
+public import Euler.SourceCylinderPressureWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds for the actual high-pressure gradient from the normalized forcing and solved velocity. -/
 

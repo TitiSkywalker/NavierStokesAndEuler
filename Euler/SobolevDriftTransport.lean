@@ -1,5 +1,10 @@
-import Euler.SobolevDriftNorm
-import Euler.DriftPreservingTransport
+module
+public import Euler.SobolevDriftNorm
+public import Euler.DriftPreservingTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Sharp drift-preserving transport and pressure estimates for actual finite Sobolev fields. -/
 

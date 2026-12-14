@@ -1,5 +1,10 @@
-import Euler.PacketExactPhysicalMomentum
-import Euler.PacketVolumeDivergence
+module
+public import Euler.PacketExactPhysicalMomentum
+public import Euler.PacketVolumeDivergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual exact packet remains incompressible after the genuine
 unit-Jacobian parent-flow coordinate change. -/

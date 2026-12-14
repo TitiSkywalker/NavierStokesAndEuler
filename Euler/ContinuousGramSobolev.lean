@@ -1,5 +1,10 @@
-import Euler.ContinuousGramGevrey
-import Euler.TimeLpGramSobolev
+module
+public import Euler.ContinuousGramGevrey
+public import Euler.TimeLpGramSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual uniform-time Gram inverse in fixed Sobolev word blocks. -/
 

@@ -1,4 +1,9 @@
-import Euler.MildWordEquation
+module
+public import Euler.MildWordEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual highest derivative words preserve the gained-derivative heat mild formula. -/
 

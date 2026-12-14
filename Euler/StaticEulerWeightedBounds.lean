@@ -1,6 +1,11 @@
-import Euler.StaticEulerCorrection
-import Euler.AllOrderDriftPressureBounds
-import Euler.AllOrderDriftFieldDecomposition
+module
+public import Euler.StaticEulerCorrection
+public import Euler.AllOrderDriftPressureBounds
+public import Euler.AllOrderDriftFieldDecomposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit bounds for the constructed small-data solution. All constants
 are functions of the datum's supplied Gevrey bounds and the fixed period;

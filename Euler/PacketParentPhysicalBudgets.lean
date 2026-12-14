@@ -1,7 +1,12 @@
-import Euler.PacketParentLabelBudgets
-import Euler.PacketParentJoinedBudget
-import Euler.PacketParentForwardBudget
-import Euler.PacketSourcePropagator
+module
+public import Euler.PacketParentLabelBudgets
+public import Euler.PacketParentJoinedBudget
+public import Euler.PacketParentForwardBudget
+public import Euler.PacketSourcePropagator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source-budget constructors using the literal parent fields in (21) and
 the physical tangent growth estimate.  H3 for the constructed coordinate

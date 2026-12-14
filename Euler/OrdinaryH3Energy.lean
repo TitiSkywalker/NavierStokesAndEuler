@@ -1,5 +1,10 @@
-import Euler.OrdinaryH3Commutator
-import Euler.OrdinaryWordConstraints
+module
+public import Euler.OrdinaryH3Commutator
+public import Euler.OrdinaryWordConstraints
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine spatial H³ difference-energy estimate for ordinary Euler.
 The pressure term vanishes exactly. The constant uses only the reference

@@ -1,7 +1,11 @@
-import Euler.PacketProfileRegularity
-import Euler.PacketRecursiveBase
-import Euler.TransversePacketPressureGradientProperties
-import Euler.TransversePacketCorrectorOperator
+module
+public import Euler.PacketProfileRegularity
+public import Euler.PacketRecursiveBase
+public import Euler.TransversePacketPressureGradientProperties
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine homogeneous high-mode solution supplies the primary profile's regularity. -/
 

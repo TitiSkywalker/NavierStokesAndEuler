@@ -1,13 +1,18 @@
-import NavierStokes.OutgoingDilation
-import NavierStokes.OutgoingHistories
-import NavierStokes.NaturalEntrance
-import NavierStokes.ReferencePath
-import NavierStokes.ShapeTransition
-import NavierStokes.FiveProfileMoments
-import NavierStokes.TransitionRamp
-import NavierStokes.HeatedOutgoing
-import NavierStokes.ActivationContinuation
-import NavierStokes.ExtendedHeatedOutgoing
+module
+public import NavierStokes.OutgoingDilation
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.ReferencePath
+public import NavierStokes.ShapeTransition
+public import NavierStokes.FiveProfileMoments
+public import NavierStokes.TransitionRamp
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.ActivationContinuation
+public import NavierStokes.ExtendedHeatedOutgoing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A common witness for nominal-profile assembly

@@ -1,5 +1,10 @@
-import Euler.TimeLpMultiplier
-import Euler.TimeLpLinearity
+module
+public import Euler.TimeLpMultiplier
+public import Euler.TimeLpLinearity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous time-path application and its exact Bochner compatibility. -/
 

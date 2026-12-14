@@ -1,5 +1,9 @@
-import Euler.TransversePacketForwardGradeBounds
-import Euler.TransversePacketInitial
+module
+public import Euler.TransversePacketForwardGradeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every forced direct-forward grade starts from zero and obeys the genuine
 five-field grade budget at the common radius. -/

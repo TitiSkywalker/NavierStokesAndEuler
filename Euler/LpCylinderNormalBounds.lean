@@ -1,5 +1,10 @@
-import Euler.LpCylinderRectangularRegularity
-import Euler.ParameterSobolevOperations
+module
+public import Euler.LpCylinderRectangularRegularity
+public import Euler.ParameterSobolevOperations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual normal pressure residuals preserve the fixed-Sobolev mixed-word radius. -/
 

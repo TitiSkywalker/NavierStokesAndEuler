@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerContinuation
+module
+public import Euler.OrdinaryEulerContinuation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine zero Euler solution rules out zero initial data for a
 positive finite maximal lifespan. -/

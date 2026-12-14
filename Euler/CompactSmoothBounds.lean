@@ -1,6 +1,9 @@
-import Euler.ClassicalBridge
-import Mathlib.Analysis.Calculus.TangentCone.Prod
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import Euler.ClassicalBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint smoothness in the reference bounds spatial derivatives on every fixed
 compact spatial set and closed finite time interval, including time zero. -/

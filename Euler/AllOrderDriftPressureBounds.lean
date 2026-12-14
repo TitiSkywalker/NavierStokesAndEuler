@@ -1,6 +1,11 @@
-import Euler.AllOrderDriftRadiusBounds
-import Euler.CorrectionAssemblySourceTower
-import Euler.GevreyCorrectionSourceBounds
+module
+public import Euler.AllOrderDriftRadiusBounds
+public import Euler.CorrectionAssemblySourceTower
+public import Euler.GevreyCorrectionSourceBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smaller-radius quantitative bounds for the constructed common pressure
 and the actual first time derivative of the correction. -/

@@ -1,6 +1,11 @@
-import Euler.CylinderClassicalSolenoidal
-import Euler.CylinderSpatialEmbedding
-import Euler.MeanClassicalConstraints
+module
+public import Euler.CylinderClassicalSolenoidal
+public import Euler.CylinderSpatialEmbedding
+public import Euler.MeanClassicalConstraints
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine smooth ordinary solenoidal L² field remains solenoidal on the periodic cylinder. -/
 

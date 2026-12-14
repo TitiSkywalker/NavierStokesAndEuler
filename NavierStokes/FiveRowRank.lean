@@ -1,5 +1,9 @@
-import NavierStokes.LocalizedMomentRepair
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.LocalizedMomentRepair
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The five-row rank repair on an unaltered power-law patch

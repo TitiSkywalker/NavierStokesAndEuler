@@ -1,5 +1,10 @@
-import NavierStokes.ComparatorDefinitions
-import NavierStokes.ProblemStatement
+module
+public import NavierStokes.ComparatorDefinitions
+public import NavierStokes.ProblemStatement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coordinate and viscosity bridge to the periodic Clay statement

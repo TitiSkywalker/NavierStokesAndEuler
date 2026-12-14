@@ -1,6 +1,10 @@
-import NavierStokes.CommonBaseContext
-import NavierStokes.CopyAngularInvariance
-import NavierStokes.GaugeStateCoherence
+module
+public import NavierStokes.CommonBaseContext
+public import NavierStokes.GaugeStateCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual fixed-base residual in every common chart

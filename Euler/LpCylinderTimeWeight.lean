@@ -1,5 +1,10 @@
-import Euler.LpCylinderRectangular
-import Euler.ContinuousTimeWeight
+module
+public import Euler.LpCylinderRectangular
+public import Euler.ContinuousTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual scalar time weighting commutes with cylinder inclusion, translations, and rectangular multiplication. -/
 

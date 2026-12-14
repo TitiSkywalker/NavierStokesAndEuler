@@ -1,5 +1,10 @@
-import NavierStokes.AxisHolomorphic
-import Mathlib.Analysis.Complex.LocallyUniformLimit
+module
+public import NavierStokes.AxisHolomorphic
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Holomorphic radial coefficients with a common geometric bound -/
 

@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryGradeBounds
-import Euler.TransversePacketPrimaryRadius
+module
+public import Euler.PacketPrimaryGradeBounds
+public import Euler.TransversePacketPrimaryRadius
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The primary grade imposes only finitely many fixed lower bounds on the
 external radius.  Enlarging it leaves the time profile and every source cost

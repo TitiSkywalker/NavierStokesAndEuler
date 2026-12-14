@@ -1,5 +1,9 @@
-import Euler.ParentPacketLabelData
-import Euler.SmoothL2GevreyCalculus
+module
+public import Euler.ParentPacketLabelData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Keeping the physical label scale in the coefficient bounds gives one
 factor ell for each normalized spatial derivative. This factor is needed

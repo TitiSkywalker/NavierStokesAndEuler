@@ -1,6 +1,11 @@
-import Euler.OrdinaryGradientStability
-import Euler.OrdinaryHelmholtzField
-import Euler.OrdinaryEulerRestriction
+module
+public import Euler.OrdinaryGradientStability
+public import Euler.OrdinaryHelmholtzField
+public import Euler.OrdinaryEulerRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniqueness of actual smooth ordinary Euler evolutions, including
 their pressure force. No assumed energy inequality is needed. -/

@@ -1,5 +1,10 @@
-import Euler.SobolevSmoothApproximation
-import Euler.SobolevSmoothProduct
+module
+public import Euler.SobolevSmoothApproximation
+public import Euler.SobolevSmoothProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Positive-time Gaussian heat has every actual Sobolev derivative, enabling genuine H∞ approximations. -/
 

@@ -1,8 +1,12 @@
-import Euler.TransversePacketPrimaryEquation
-import Euler.TransversePacketPrimaryParity
-import Euler.PacketCylinderScalarGradient
-import Euler.PacketCylinderFieldSupport
-import Euler.PacketCylinderTimeParity
+module
+public import Euler.TransversePacketPrimaryEquation
+public import Euler.TransversePacketPrimaryParity
+public import Euler.PacketCylinderFieldSupport
+public import Euler.PacketCylinderTimeParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical raw fields for the actual terminal-history/forward primary
 solution, with genuine time derivative, support, mean and tangent constraints. -/

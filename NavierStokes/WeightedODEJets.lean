@@ -1,6 +1,10 @@
-import NavierStokes.SmoothPathFamily
-import NavierStokes.ViscousPropagator
-import Mathlib.Data.List.OfFn
+module
+public import NavierStokes.SmoothPathFamily
+public import NavierStokes.ViscousPropagator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted estimates for actual parameter derivatives of linear ODE solutions

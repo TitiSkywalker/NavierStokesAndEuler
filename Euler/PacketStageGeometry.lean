@@ -1,7 +1,11 @@
-import Euler.PacketStageRestriction
-import Euler.ParentNeighborThreshold
-import Euler.ParentPacketGeometryGuards
-import Euler.ParentForwardGeometryGuards
+module
+public import Euler.PacketStageRestriction
+public import Euler.ParentNeighborThreshold
+public import Euler.ParentForwardGeometryGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual next packet geometry is constructed from the current
 finite stage. Source normals, history bounds and the neighboring-label

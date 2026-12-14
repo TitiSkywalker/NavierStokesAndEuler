@@ -1,4 +1,9 @@
-import NavierStokes.AssembledSlowBase
+module
+public import NavierStokes.AssembledSlowBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Stress confinement for the coherent repaired slow sequence

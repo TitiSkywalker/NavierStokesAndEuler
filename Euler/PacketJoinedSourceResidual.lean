@@ -1,5 +1,10 @@
-import Euler.PacketJoinedSourceRegularity
-import Euler.PacketRecursiveResidual
+module
+public import Euler.PacketJoinedSourceRegularity
+public import Euler.PacketRecursiveResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual finite packet built by the complete joined inverse has precisely

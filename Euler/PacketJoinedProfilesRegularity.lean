@@ -1,4 +1,9 @@
-import Euler.PacketJoinedStepRegularity
+module
+public import Euler.PacketJoinedStepRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! All-grade admissibility for the actual history/forward packet recursion. -/
 

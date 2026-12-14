@@ -1,4 +1,9 @@
-import Euler.TransverseEndpointVelocity
+module
+public import Euler.TransverseEndpointVelocity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Classical differentiation of the nonzero-terminal stationary coordinates.

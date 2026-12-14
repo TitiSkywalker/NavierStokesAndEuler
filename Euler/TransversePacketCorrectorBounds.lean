@@ -1,6 +1,11 @@
-import Euler.TransversePacketCorrector
-import Euler.CylinderSlowCurlWeight
-import Euler.CylinderPotentialTimeWeight
+module
+public import Euler.TransversePacketCorrector
+public import Euler.CylinderSlowCurlWeight
+public import Euler.CylinderPotentialTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius estimates for the actual corrector, divided by the prescribed time profile. -/
 

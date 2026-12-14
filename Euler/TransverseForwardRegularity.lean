@@ -1,6 +1,11 @@
-import Euler.TransverseForwardInverse
-import Euler.LinearDuhamelParameter
-import Euler.ContinuousGramPath
+module
+public import Euler.TransverseForwardInverse
+public import Euler.LinearDuhamelParameter
+public import Euler.ContinuousGramPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine parameter regularity of the transverse forward inverse

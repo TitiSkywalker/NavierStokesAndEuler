@@ -1,6 +1,10 @@
-import Euler.PacketInitializedRadiusPolynomial
-import Euler.PacketParentMeanBudget
-import Euler.ParentCoefficientPolynomial
+module
+public import Euler.PacketInitializedRadiusPolynomial
+public import Euler.ParentCoefficientPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial control of the original source-solver radii, before the
 canonical primary/common enlargement. The boundary coefficient L is an

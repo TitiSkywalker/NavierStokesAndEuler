@@ -1,7 +1,11 @@
-import Euler.OrdinarySobolevTower
-import Euler.OrdinaryEulerUniqueness
-import Euler.OrdinaryFieldScaling
-import Mathlib.Analysis.Normed.Operator.Banach
+module
+public import Euler.OrdinarySobolevTower
+public import Euler.OrdinaryEulerUniqueness
+public import Euler.OrdinaryFieldScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual smooth regularizers of ordinary solenoidal L². Their maps
 into every complete Sobolev space are bounded by the closed graph

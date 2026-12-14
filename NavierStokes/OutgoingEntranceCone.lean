@@ -1,9 +1,14 @@
-import NavierStokes.SchedulePressure
-import NavierStokes.ProfileHistories
-import NavierStokes.OutgoingPulseBounds
-import NavierStokes.FuturePressureBounds
-import NavierStokes.OutgoingHistories
-import NavierStokes.UniformCone
+module
+public import NavierStokes.SchedulePressure
+public import NavierStokes.ProfileHistories
+public import NavierStokes.OutgoingPulseBounds
+public import NavierStokes.FuturePressureBounds
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.UniformCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual outgoing histories through the axial drop

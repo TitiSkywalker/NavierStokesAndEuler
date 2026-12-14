@@ -1,8 +1,12 @@
-import Euler.ProjectedForcingFields
-import Euler.RegularizedForcingRepresentative
-import Euler.SobolevWordValueIdentity
-import Euler.TimeCorrectionStrongIdentity
-import Euler.RegularizedMetricPaths
+module
+public import Euler.ProjectedForcingFields
+public import Euler.RegularizedForcingRepresentative
+public import Euler.TimeCorrectionStrongIdentity
+public import Euler.RegularizedMetricPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Constructed nonlinear time fields and their exact full-order metric forcing for the Euler correction. -/
 

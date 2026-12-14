@@ -1,7 +1,12 @@
-import Euler.PacketCorrectionCoefficientBudget
-import Euler.PacketSourceCoefficientBudget
-import Euler.PacketJoinedSourceOperators
-import Euler.TransversePacketNormalBudget
+module
+public import Euler.PacketCorrectionCoefficientBudget
+public import Euler.PacketSourceCoefficientBudget
+public import Euler.PacketJoinedSourceOperators
+public import Euler.TransversePacketNormalBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Both nonlinear-profile and exact-correction coefficient budgets are
 derived from the original joined-source coefficient bounds. -/

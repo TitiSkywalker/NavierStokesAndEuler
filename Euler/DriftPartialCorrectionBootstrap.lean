@@ -1,6 +1,10 @@
-import Euler.DriftCorrectionBootstrap
-import Euler.CorrectionBudgetRestriction
-import Euler.CorrectionContinuation
+module
+public import Euler.DriftCorrectionBootstrap
+public import Euler.CorrectionContinuation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear Gevrey bootstrap applies uniformly to every partial correction solution. -/
 

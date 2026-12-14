@@ -1,6 +1,10 @@
-import NavierStokes.PeriodicLocalization
-import NavierStokes.R3.ProblemStatement
-import Mathlib.Analysis.Calculus.FDeriv.Const
+module
+public import NavierStokes.PeriodicLocalization
+public import NavierStokes.R3.ProblemStatement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Support of the periodic construction on its fundamental cube

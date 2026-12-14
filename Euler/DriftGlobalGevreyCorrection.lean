@@ -1,6 +1,11 @@
-import Euler.DriftPartialCorrectionBootstrap
-import Euler.GevreyPathNorm
-import Euler.CorrectionMildEquation
+module
+public import Euler.DriftPartialCorrectionBootstrap
+public import Euler.GevreyPathNorm
+public import Euler.CorrectionMildEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual global-in-time viscous correction from concrete Gevrey coefficient and residual budgets. -/
 

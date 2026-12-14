@@ -1,6 +1,11 @@
-import NavierStokes.SlowRecursion
-import NavierStokes.ActivationHolomorphic
-import NavierStokes.TransitionRamp
+module
+public import NavierStokes.SlowRecursion
+public import NavierStokes.ActivationHolomorphic
+public import NavierStokes.TransitionRamp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual natural/ACT base in the all-order local axis recursion

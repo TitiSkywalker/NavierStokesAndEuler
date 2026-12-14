@@ -1,7 +1,12 @@
-import NavierStokes.OutgoingTail
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+module
+public import NavierStokes.OutgoingTail
+public import NavierStokes.ParametricRephase
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Energy of the constructed outgoing tail

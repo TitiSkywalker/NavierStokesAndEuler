@@ -1,6 +1,11 @@
-import Euler.ParentPacketScaledBounds
-import Euler.ParentPacketRestriction
-import Euler.PacketFirstPressureSign
+module
+public import Euler.ParentPacketScaledBounds
+public import Euler.ParentPacketRestriction
+public import Euler.PacketFirstPressureSign
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine base parent can be restricted to one explicit positive
 time on which the low-order source guards hold. The constants depend

@@ -1,4 +1,9 @@
-import NavierStokes.ActualSignedCoherence
+module
+public import NavierStokes.ActualSignedCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Full-fiber coherence of the actual signed Gaussian error

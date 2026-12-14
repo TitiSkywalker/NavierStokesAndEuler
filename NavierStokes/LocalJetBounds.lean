@@ -1,7 +1,11 @@
-import NavierStokes.JointResidualLimits
-import NavierStokes.LocalScaleGeometry
-import NavierStokes.AnnularEndpoint
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.JointResidualLimits
+public import NavierStokes.LocalScaleGeometry
+public import NavierStokes.AnnularEndpoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform local jet bounds up to the terminal slice

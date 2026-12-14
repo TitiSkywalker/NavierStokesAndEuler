@@ -1,6 +1,11 @@
-import Euler.CylinderPathWords
-import Euler.CylinderTimeGradient
-import Euler.PacketCurlCoordinates
+module
+public import Euler.CylinderPathWords
+public import Euler.CylinderTimeGradient
+public import Euler.PacketCurlCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal slow curl as a continuous cylinder L² path with same-radius bounds. -/
 

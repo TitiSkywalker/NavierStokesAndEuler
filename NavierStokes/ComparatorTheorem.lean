@@ -1,7 +1,11 @@
-import NavierStokes.ComparatorBridge
-import NavierStokes.ActualCandidateAssembly
-import NavierStokes.CandidateConsequences
-import NavierStokes.PeriodicPaperComparator
+module
+public import NavierStokes.ComparatorBridge
+public import NavierStokes.ActualCandidateAssembly
+public import NavierStokes.PeriodicPaperComparator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The full periodic corollary implies option (D)

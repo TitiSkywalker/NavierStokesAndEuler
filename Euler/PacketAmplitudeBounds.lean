@@ -1,5 +1,10 @@
-import Euler.PacketHorizonSize
-import Euler.PacketTargetAmplification
+module
+public import Euler.PacketHorizonSize
+public import Euler.PacketTargetAmplification
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds for the actual source choice of the packet amplitude. -/
 

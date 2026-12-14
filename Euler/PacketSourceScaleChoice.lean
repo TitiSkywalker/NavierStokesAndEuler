@@ -1,4 +1,9 @@
-import Euler.PacketSourceScaleBounds
+module
+public import Euler.PacketSourceScaleBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 A common choice of the starting stage and base scale for the concrete

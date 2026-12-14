@@ -1,5 +1,10 @@
-import Euler.SmoothL2Gevrey
-import Euler.GevreyProductLp
+module
+public import Euler.SmoothL2Gevrey
+public import Euler.GevreyProductLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The classical label Sobolev norm also bounds the actual L² tensor
 jets, so a parent satisfying (21) supplies every outer L² input needed

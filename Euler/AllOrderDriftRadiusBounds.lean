@@ -1,5 +1,10 @@
-import Euler.AllOrderDriftCorrection
-import Euler.GevreyRadiusReduction
+module
+public import Euler.AllOrderDriftCorrection
+public import Euler.GevreyRadiusReduction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual weighted correction and derivative bounds at a fixed positive radius. -/
 

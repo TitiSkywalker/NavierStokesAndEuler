@@ -1,4 +1,9 @@
-import NavierStokes.AxisOperators
+module
+public import NavierStokes.AxisOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Inserting undifferentiated factors inside the regular radial inverse. -/
 

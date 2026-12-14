@@ -1,6 +1,10 @@
-import NavierStokes.TrueConeLoop
-import NavierStokes.FlatPrimitivePaper
-import Mathlib.Topology.MetricSpace.Thickening
+module
+public import NavierStokes.TrueConeLoop
+public import NavierStokes.FlatPrimitivePaper
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compact loop data specified on a neighborhood of the closed parameter
 set suffice for the loop construction and its uniform cone margin. -/

@@ -1,7 +1,10 @@
-import NavierStokes.SmoothParameterIntegral
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.FDeriv.Extend
+module
+public import NavierStokes.SmoothParameterIntegral
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The radial heat continuation profile

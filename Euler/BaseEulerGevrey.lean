@@ -1,5 +1,10 @@
-import Euler.BaseEulerDatum
-import Euler.CompactSmoothL2Bounds
+module
+public import Euler.BaseEulerDatum
+public import Euler.CompactSmoothL2Bounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual compact base datum has factorial bounds uniform in the
 small transverse parameter. All constants use the fixed cutoff only. -/

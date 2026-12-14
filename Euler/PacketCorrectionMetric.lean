@@ -1,4 +1,9 @@
-import Euler.PacketSourceCorrectionCoefficients
+module
+public import Euler.PacketSourceCorrectionCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Positivity and the literal inverse identity for the pressure metric.
 Both follow from the prescribed deformation and its two-sided inverse. -/

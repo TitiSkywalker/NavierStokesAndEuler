@@ -1,4 +1,9 @@
-import Euler.SmoothFlowTimeGevrey
+module
+public import Euler.SmoothFlowTimeGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Frequency arithmetic for the genuine graph-flow estimates. Fixed
 source constants affect only the frequency threshold. The power losses

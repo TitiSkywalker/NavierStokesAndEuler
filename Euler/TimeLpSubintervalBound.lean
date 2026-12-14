@@ -1,5 +1,10 @@
-import Euler.TimeLpSubinterval
-import Euler.PDESubintervalEnergyLimit
+module
+public import Euler.TimeLpSubinterval
+public import Euler.PDESubintervalEnergyLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual L² forcing bounds imply continuous scalar integral majorants on every time subinterval. -/
 

@@ -1,10 +1,10 @@
-import NavierStokes.GaussianEnvelope
-import NavierStokes.TangentODE
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.GaussianEnvelope
+public import NavierStokes.TangentODE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Energy estimates for the viscous two-mode equation

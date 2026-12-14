@@ -1,5 +1,10 @@
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.VariableGaugeMean
+module
+public import NavierStokes.DefectIncrementBounds
+public import NavierStokes.VariableGaugeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Rank correction on the actual open slow domain

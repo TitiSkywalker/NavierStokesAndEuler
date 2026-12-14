@@ -1,5 +1,10 @@
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualCycleParameters
+module
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualCycleParameters
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Deck translations of the actual wave-block coefficients

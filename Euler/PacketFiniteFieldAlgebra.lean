@@ -1,5 +1,10 @@
-import Euler.PacketTimeAlgebra
-import Euler.PacketJetAssembly
+module
+public import Euler.PacketTimeAlgebra
+public import Euler.PacketJetAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual path and time-derivative witnesses for finite coefficient assembly. -/
 

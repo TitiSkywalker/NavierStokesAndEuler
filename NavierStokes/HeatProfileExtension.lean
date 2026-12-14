@@ -1,6 +1,11 @@
-import NavierStokes.RadialHeatProfile
-import NavierStokes.BorelExtension
-import NavierStokes.EndpointExtension
+module
+public import NavierStokes.RadialHeatProfile
+public import NavierStokes.BorelExtension
+public import NavierStokes.EndpointExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A genuine smooth extension of the radial heat profile

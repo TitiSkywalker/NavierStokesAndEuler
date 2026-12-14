@@ -1,4 +1,9 @@
-import Euler.MeanMollifierLimit
+module
+public import Euler.MeanMollifierLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Scalar test functions and component energies for actual R³ vector fields. -/
 

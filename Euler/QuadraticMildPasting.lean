@@ -1,4 +1,9 @@
-import Euler.WindowSource
+module
+public import Euler.WindowSource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact continuation-by-pasting for the actual projected quadratic viscous equation. -/
 

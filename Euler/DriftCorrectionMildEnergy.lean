@@ -1,6 +1,9 @@
-import Euler.DriftCorrectionEnergyBound
-import Euler.CorrectionEnergyRestriction
-import Euler.MildMajorantEnergy
+module
+public import Euler.DriftCorrectionEnergyBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual nonlinear correction mild solutions obey the drift-sensitive integral energy estimate. -/
 

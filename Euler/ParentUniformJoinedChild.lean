@@ -1,6 +1,11 @@
-import Euler.ParentPacketChildChoice
-import Euler.PacketInitializedUniformChild
-import Euler.PacketUniversalFrequency
+module
+public import Euler.ParentPacketChildChoice
+public import Euler.PacketInitializedUniformChild
+public import Euler.PacketUniversalFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The positive-history packet at the fixed frequency constructs the
 actual next parent, with the same errors and the k^80 label bound. -/

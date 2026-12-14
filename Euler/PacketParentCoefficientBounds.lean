@@ -1,6 +1,11 @@
-import Euler.PacketCofactorGevrey
-import Euler.MeanCoefficientPathJets
-import Euler.TransversePacketData
+module
+public import Euler.PacketCofactorGevrey
+public import Euler.MeanCoefficientPathJets
+public import Euler.TransversePacketData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual parent deformation supplies inverse and strain bounds with
 polynomial constants.  Determinant one removes any inverse-derivative input. -/

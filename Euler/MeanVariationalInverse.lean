@@ -1,6 +1,11 @@
-import Euler.TerminalTimePrimitive
-import Euler.MeanSolenoidalSpace
-import Euler.MeanVariationalOperator
+module
+public import Euler.TerminalTimePrimitive
+public import Euler.MeanSolenoidalSpace
+public import Euler.MeanVariationalOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A genuine mean time-variational inverse on ordinary spatial L²

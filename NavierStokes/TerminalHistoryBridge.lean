@@ -1,10 +1,14 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.TerminalEdgeFactor
-import NavierStokes.LeadingStress
-import NavierStokes.HeatSwitchCone
-import NavierStokes.TerminalCone
-import NavierStokes.HeatSwitchHistoryDerivatives
-import NavierStokes.HeatTailHistoryLimits
+module
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.TerminalEdgeFactor
+public import NavierStokes.HeatSwitchCone
+public import NavierStokes.TerminalCone
+public import NavierStokes.HeatSwitchHistoryDerivatives
+public import NavierStokes.HeatTailHistoryLimits
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The same compensated histories and the terminal backward stress

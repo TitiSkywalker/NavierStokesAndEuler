@@ -1,12 +1,17 @@
-import NavierStokes.ActualSignedPotentialCoherence
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualSignedNativeRegularity
-import NavierStokes.ActualPhysicalPrefixFields
-import NavierStokes.ActualSignedReferenceGeometry
-import NavierStokes.ActualSignedPhysicalGeometry
-import NavierStokes.ActualSignedCurrentSupport
-import NavierStokes.ActualSignedPhysicalZeros
-import NavierStokes.SignedPhysicalSumCalculus
+module
+public import NavierStokes.ActualSignedPotentialCoherence
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualSignedNativeRegularity
+public import NavierStokes.ActualPhysicalPrefixFields
+public import NavierStokes.ActualSignedReferenceGeometry
+public import NavierStokes.ActualSignedPhysicalGeometry
+public import NavierStokes.ActualSignedCurrentSupport
+public import NavierStokes.ActualSignedPhysicalZeros
+public import NavierStokes.SignedPhysicalSumCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The canonical signed physical family and its current-band realization

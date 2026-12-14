@@ -1,6 +1,11 @@
-import NavierStokes.CorrectionState
-import NavierStokes.WaveInteractionBounds
-import NavierStokes.HarmonicResidual
+module
+public import NavierStokes.CorrectionState
+public import NavierStokes.WaveInteractionBounds
+public import NavierStokes.HarmonicResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Covariance of actual finite real harmonic fields

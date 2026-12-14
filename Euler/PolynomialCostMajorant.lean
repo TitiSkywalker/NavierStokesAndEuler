@@ -1,6 +1,11 @@
-import Mathlib.Algebra.Polynomial.Eval.Degree
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
+module
+public import Mathlib.Algebra.Polynomial.Eval.Degree
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed polynomial has one uniform power bound on the whole range
 x ≥ 1. This extracts an actual degree and constant for scalar cost formulas. -/

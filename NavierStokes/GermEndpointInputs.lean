@@ -1,6 +1,11 @@
-import NavierStokes.ActualEndpointInputs
-import NavierStokes.GermCandidateAssembly
-import NavierStokes.InitialPhysicalData
+module
+public import NavierStokes.ActualEndpointInputs
+public import NavierStokes.GermCandidateAssembly
+public import NavierStokes.InitialPhysicalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Endpoint inputs for physical fields assembled by germs

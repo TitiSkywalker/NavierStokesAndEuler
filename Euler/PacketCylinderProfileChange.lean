@@ -1,5 +1,10 @@
-import Euler.PacketCylinderWeightedLinear
-import Euler.PacketGradeAbsorption
+module
+public import Euler.PacketCylinderWeightedLinear
+public import Euler.PacketGradeAbsorption
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Comparison of the actual time profiles and absorption of a finite family at a fixed radius. -/
 

@@ -1,5 +1,10 @@
-import Euler.PacketNeighborStability
-import Euler.PacketWithinRay
+module
+public import Euler.PacketNeighborStability
+public import Euler.PacketWithinRay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The normalized physical equations retain the actual neighboring initial

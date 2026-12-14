@@ -1,6 +1,10 @@
-import Euler.PacketMeanPressureGradient
-import Euler.PacketSourceProfiles
-import Euler.TransversePacketPressureGradient
+module
+public import Euler.PacketMeanPressureGradient
+public import Euler.PacketSourceProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual direct-forward source packet has a lifted pressure gradient.
 Every component is constructed from its mean or oscillatory inverse. -/

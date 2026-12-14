@@ -1,4 +1,9 @@
-import Euler.PacketGradeAbsorption
+module
+public import Euler.PacketGradeAbsorption
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single spare shift absorbs every fixed linear-operator amplitude at the same radius. -/
 

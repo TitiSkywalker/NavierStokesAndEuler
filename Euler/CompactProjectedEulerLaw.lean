@@ -1,6 +1,11 @@
-import Euler.ProjectedEulerPairing
-import Euler.CompactProjectedPairing
-import Euler.CompactSolenoidalDensity
+module
+public import Euler.ProjectedEulerPairing
+public import Euler.CompactProjectedPairing
+public import Euler.CompactSolenoidalDensity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The Comparator solution satisfies the weak projected Euler equation

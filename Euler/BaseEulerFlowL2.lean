@@ -1,7 +1,9 @@
-import Euler.BaseEulerParent
-import Euler.SmoothL2GevreyCalculus
-import Euler.LpParameterIntegral
-import Euler.SmoothTimeFieldTimeJets
+module
+public import Euler.BaseEulerParent
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual ordinary L² displacement, material velocity and acceleration
 for the base flow. The displacement estimate integrates the real spatial

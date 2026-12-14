@@ -1,6 +1,11 @@
-import Euler.LpCylinderRectangular
-import Euler.ParameterSobolevProductAt
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.LpCylinderRectangular
+public import Euler.ParameterSobolevProductAt
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Same-radius mixed cylinder bounds for the physical frame and forcing

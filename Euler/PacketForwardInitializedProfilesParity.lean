@@ -1,6 +1,10 @@
-import Euler.PacketForwardInitializedProfiles
-import Euler.PacketSourceParity
-import Euler.PacketTerminalAdmissible
+module
+public import Euler.PacketForwardInitializedProfiles
+public import Euler.PacketSourceParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reflection parity of every zero-history profile, derived from the
 literal terminal wave and the prescribed coefficient symmetries. -/

@@ -1,5 +1,10 @@
-import Euler.ParentPacketLabelData
-import Euler.SmoothTimeFieldRestriction
+module
+public import Euler.ParentPacketLabelData
+public import Euler.SmoothTimeFieldRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restricting the actual parent to a nested horizon preserves its
 flow identities, physical-label budget and the source low-order guards. -/

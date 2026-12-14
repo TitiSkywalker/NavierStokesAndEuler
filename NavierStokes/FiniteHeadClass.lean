@@ -1,4 +1,9 @@
-import NavierStokes.WeightedClasses
+module
+public import NavierStokes.WeightedClasses
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact-weight exponent changes for finitely many initial bands

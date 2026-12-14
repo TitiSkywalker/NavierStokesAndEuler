@@ -1,5 +1,9 @@
-import Euler.TimeLpGramInverse
-import Euler.HilbertCoerciveGevrey
+module
+public import Euler.TimeLpGramInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform factorial estimates for the actual time Gram inverse

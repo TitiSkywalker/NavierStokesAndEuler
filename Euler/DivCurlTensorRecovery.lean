@@ -1,9 +1,14 @@
-import Euler.DivCurlRecovery
-import Euler.LpFiniteTensorReconstruction
-import Euler.LpSmoothField
-import Mathlib.MeasureTheory.SpecificCodomains.WithLp
-import Euler.TensorCoordinateEnergyBound
-import Euler.LpBochnerRealization
+module
+public import Euler.DivCurlRecovery
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.LpSmoothField
+public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+public import Euler.TensorCoordinateEnergyBound
+public import Euler.LpBochnerRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Recover the actual all-order L² Fréchet tensors from scalar coordinate
 derivatives. The derivative hypotheses used here are consequences of compact

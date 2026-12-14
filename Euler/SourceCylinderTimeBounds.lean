@@ -1,6 +1,10 @@
-import Euler.SourceCylinderForcing
-import Euler.LpCylinderTimeWeight
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.SourceCylinderForcing
+public import Euler.LpCylinderTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Same-radius bounds for the actual forward time right side

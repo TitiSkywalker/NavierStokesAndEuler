@@ -1,6 +1,11 @@
-import Euler.SourceCylinderPressureField
-import Euler.SourceCylinderWeight
-import Euler.SourceNormalResidualBounds
+module
+public import Euler.SourceCylinderPressureField
+public import Euler.SourceCylinderWeight
+public import Euler.SourceNormalResidualBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The pressure estimate is for the actual normalized PDE pressure

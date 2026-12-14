@@ -1,13 +1,10 @@
-import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import Mathlib.Topology.Instances.Int
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Abel
+module
+public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+public import Mathlib.Tactic.Positivity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Rational auxiliary slots separated under bounded covering powers

@@ -1,7 +1,12 @@
-import Euler.LpFiniteTensorReconstruction
-import Euler.MeanClassicalWordBounds
-import Euler.MeanPathSpatialRepresentative
-import Euler.LpSmoothFieldAlgebra
+module
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.MeanClassicalWordBounds
+public import Euler.MeanPathSpatialRepresentative
+public import Euler.LpSmoothFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Literal smooth L² fields from the actual solved translation orbit

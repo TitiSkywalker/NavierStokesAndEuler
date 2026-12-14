@@ -1,8 +1,13 @@
-import NavierStokes.MaximalLifespan
-import NavierStokes.PeriodicSobolev
-import NavierStokes.CompactForceDecay
-import NavierStokes.CandidateFromLimits
-import NavierStokes.MixedPeriodicAssembly
+module
+public import NavierStokes.MaximalLifespan
+public import NavierStokes.PeriodicSobolev
+public import NavierStokes.CompactForceDecay
+public import NavierStokes.CandidateFromLimits
+public import NavierStokes.MixedPeriodicAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Consequences of the actual candidate fields

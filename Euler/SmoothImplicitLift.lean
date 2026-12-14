@@ -1,4 +1,9 @@
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+module
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A continuous, already constructed solution of a smooth identity is
 smooth when the derivative in its value variable is invertible. The local

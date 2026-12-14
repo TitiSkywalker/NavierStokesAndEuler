@@ -1,6 +1,11 @@
-import Euler.CorrectionEnergyMajorants
-import Euler.CorrectionEnergyRestriction
-import Euler.MildMajorantEnergy
+module
+public import Euler.CorrectionEnergyMajorants
+public import Euler.CorrectionEnergyRestriction
+public import Euler.MildMajorantEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual nonlinear correction mild solutions obey the full-order continuous scalar integral energy estimate. -/
 

@@ -1,6 +1,11 @@
-import Euler.TransversePacketTraceMatching
-import Euler.ElapsedTimePathNaturality
-import Euler.TransversePacketCylinderFields
+module
+public import Euler.TransversePacketTraceMatching
+public import Euler.ElapsedTimePathNaturality
+public import Euler.TransversePacketCylinderFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual complete forced transverse path

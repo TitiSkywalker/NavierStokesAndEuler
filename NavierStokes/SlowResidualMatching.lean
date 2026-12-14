@@ -1,9 +1,14 @@
-import NavierStokes.SlowExpansionResidual
-import NavierStokes.SlowRecursion
-import NavierStokes.LeadingStress
-import NavierStokes.SlowStressSupport
-import NavierStokes.SlowBorelBase
-import NavierStokes.RenormalizedHeatMoment
+module
+public import NavierStokes.SlowExpansionResidual
+public import NavierStokes.SlowRecursion
+public import NavierStokes.LeadingStress
+public import NavierStokes.SlowStressSupport
+public import NavierStokes.SlowBorelBase
+public import NavierStokes.RenormalizedHeatMoment
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Finite slow residuals and their radial stress primitives

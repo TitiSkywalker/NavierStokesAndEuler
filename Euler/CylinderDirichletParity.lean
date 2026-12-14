@@ -1,6 +1,10 @@
-import Euler.CylinderDirichletNaturality
-import Euler.CylinderFieldReflection
-import Euler.TimeLpLinearity
+module
+public import Euler.CylinderDirichletNaturality
+public import Euler.CylinderFieldReflection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint parity of the constructed cylinder history

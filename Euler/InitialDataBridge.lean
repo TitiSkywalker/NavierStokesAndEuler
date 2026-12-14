@@ -1,6 +1,9 @@
-import Euler.SolutionDefinitions
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+module
+public import Euler.SolutionDefinitions
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compact smooth data satisfy the independent challenge's rapid-decay condition. -/
 

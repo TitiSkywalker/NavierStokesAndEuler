@@ -1,5 +1,10 @@
-import Euler.PacketTailLinearBounds
-import Euler.PacketTailNonlinearBounds
+module
+public import Euler.PacketTailLinearBounds
+public import Euler.PacketTailNonlinearBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Each surviving grade of the literal packet residual has a fixed-radius estimate. -/
 

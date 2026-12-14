@@ -1,6 +1,11 @@
-import Euler.PacketCylinderKnownForce
-import Euler.PacketCylinderSpatialInvariance
-import Euler.PacketSlicedAssembly
+module
+public import Euler.PacketCylinderKnownForce
+public import Euler.PacketCylinderSpatialInvariance
+public import Euler.PacketSlicedAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The three actual, strictly known pieces of a recursive velocity jet. -/
 

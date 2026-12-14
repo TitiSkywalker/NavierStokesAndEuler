@@ -1,4 +1,9 @@
-import NavierStokes.R3.ComparisonFourierSetup
+module
+public import NavierStokes.R3.ComparisonFourierSetup
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Bounded Riesz symbols and smooth Riesz transforms of test functions

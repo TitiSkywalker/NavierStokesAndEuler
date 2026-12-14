@@ -1,4 +1,9 @@
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform bounds on a genuine time derivative turn a continuous family
 of paths into a continuous path of bounded fields. -/

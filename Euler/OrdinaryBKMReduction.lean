@@ -1,6 +1,11 @@
-import Euler.OrdinaryEulerLogarithmicControl
-import Euler.OrdinaryEulerVorticity
-import Euler.OrdinaryEulerContinuation
+module
+public import Euler.OrdinaryEulerLogarithmicControl
+public import Euler.OrdinaryEulerVorticity
+public import Euler.OrdinaryEulerContinuation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reduction of the vorticity blowup criterion to the whole-space
 logarithmic gradient inequality. The geometric inequality remains an

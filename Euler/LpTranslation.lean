@@ -1,7 +1,10 @@
-import Euler.LpDerivativeMap
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
-import Mathlib.Analysis.Calculus.UniformLimitsDeriv
-import Euler.IsometricActionCalculus
+module
+public import Euler.LpDerivativeMap
+public import Euler.IsometricActionCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine ordinary-space L² translations and closedness of their full derivative. -/
 

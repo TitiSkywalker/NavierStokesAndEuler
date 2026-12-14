@@ -1,5 +1,10 @@
-import Euler.ContinuousTimeIntegral
-import Euler.InitialTimePrimitive
+module
+public import Euler.ContinuousTimeIntegral
+public import Euler.InitialTimePrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual continuous-time integral agrees with both Bochner primitive constructions. -/
 

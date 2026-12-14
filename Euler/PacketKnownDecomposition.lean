@@ -1,4 +1,9 @@
-import Euler.PacketKnownPieces
+module
+public import Euler.PacketKnownPieces
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Exact finite A/B/C decomposition of the known force.  The only fast products

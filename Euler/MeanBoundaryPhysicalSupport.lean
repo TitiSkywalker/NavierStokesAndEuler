@@ -1,4 +1,9 @@
-import Euler.MeanScaledCutoff
+module
+public import Euler.MeanScaledCutoff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual initial support in physical-label coordinates for the mean boundary operator. -/
 

@@ -1,4 +1,9 @@
-import Euler.UniformHeatLocal
+module
+public import Euler.UniformHeatLocal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact pasting of actual continuous solution paths on adjacent compact time intervals. -/
 

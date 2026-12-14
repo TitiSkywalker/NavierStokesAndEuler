@@ -1,4 +1,9 @@
-import Euler.BoundedFieldForwardGenerator
+module
+public import Euler.BoundedFieldForwardGenerator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual source forward coefficient and its translated factorial bounds

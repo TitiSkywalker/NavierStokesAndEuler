@@ -1,6 +1,10 @@
-import Euler.PacketKnownTermBounds
-import Euler.PacketKnownTermSums
-import Mathlib.Algebra.BigOperators.Option
+module
+public import Euler.PacketKnownTermBounds
+public import Euler.PacketKnownTermSums
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual mean and high forcing estimates at one fixed radius, uniform in the packet grade. -/
 

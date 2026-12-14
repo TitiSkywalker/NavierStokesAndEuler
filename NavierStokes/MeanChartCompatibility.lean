@@ -1,5 +1,10 @@
-import NavierStokes.CorrectionState
-import NavierStokes.CommonCoverClass
+module
+public import NavierStokes.CorrectionState
+public import NavierStokes.CommonCoverClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Naturality of the actual mean operators

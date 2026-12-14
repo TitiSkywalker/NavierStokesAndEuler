@@ -1,9 +1,11 @@
-import NavierStokes.AxisymmetricResidual
-import NavierStokes.SimilarityProfile
-import NavierStokes.RadialFluxResidual
-import NavierStokes.LocalAxisymmetricResidual
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+public import NavierStokes.AxisymmetricResidual
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.RadialFluxResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Finite slow expansions and their physical residuals

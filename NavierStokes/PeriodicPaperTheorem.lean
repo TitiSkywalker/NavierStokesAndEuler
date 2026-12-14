@@ -1,10 +1,14 @@
-import NavierStokes.PeriodicPaperSupport
-import NavierStokes.PeriodicPaperScalingSupport
-import NavierStokes.R3.ParabolicScaling
-import NavierStokes.R3.Theorem
-import NavierStokes.PeriodizePDE
-import NavierStokes.PeriodicViscosity
-import NavierStokes.CandidateConsequences
+module
+public import NavierStokes.PeriodicPaperSupport
+public import NavierStokes.PeriodicPaperScalingSupport
+public import NavierStokes.R3.ParabolicScaling
+public import NavierStokes.R3.Theorem
+public import NavierStokes.PeriodizePDE
+public import NavierStokes.PeriodicViscosity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The full periodic corollary of the paper

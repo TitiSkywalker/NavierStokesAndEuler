@@ -1,4 +1,9 @@
-import Euler.PacketStageInitialLimit
+module
+public import Euler.PacketStageInitialLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The full smooth initial datum retains the common support of its
 finite initial base and its actual summable packet increments. -/

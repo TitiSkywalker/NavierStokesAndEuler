@@ -1,4 +1,9 @@
-import Euler.PacketTerminalInitialData
+module
+public import Euler.PacketTerminalInitialData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A common-radius envelope for the literal compact terminal wave. -/
 

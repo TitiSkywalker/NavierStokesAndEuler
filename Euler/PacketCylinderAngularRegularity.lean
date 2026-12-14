@@ -1,5 +1,10 @@
-import Euler.PacketCylinderFieldAverage
-import Euler.PacketCylinderJetOperations
+module
+public import Euler.PacketCylinderFieldAverage
+public import Euler.PacketCylinderJetOperations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine periodicity and zero-mean identities for raw cylinder-path witnesses. -/
 

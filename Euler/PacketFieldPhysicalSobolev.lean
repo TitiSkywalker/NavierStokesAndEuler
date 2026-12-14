@@ -1,6 +1,11 @@
-import Euler.PacketFieldGraphBounds
-import Euler.FieldTowerPhysicalL2
-import Euler.PhysicalL2Scaling
+module
+public import Euler.PacketFieldGraphBounds
+public import Euler.FieldTowerPhysicalL2
+public import Euler.PhysicalL2Scaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed physical Sobolev bounds from the genuine all-order cylinder
 word bounds. The constants are finite polynomials at each fixed order;

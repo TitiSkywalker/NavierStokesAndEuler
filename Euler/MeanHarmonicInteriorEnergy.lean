@@ -1,4 +1,9 @@
-import Euler.MeanInteriorCutoffs
+module
+public import Euler.MeanInteriorCutoffs
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Two local energy steps for smooth harmonic functions on the unit ball. -/
 

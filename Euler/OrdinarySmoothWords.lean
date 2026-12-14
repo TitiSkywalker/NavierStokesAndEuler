@@ -1,6 +1,11 @@
-import Euler.LpSmoothFieldAlgebra
-import Euler.ParameterWordHigher
-import Euler.SmoothL2Gevrey
+module
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.ParameterWordHigher
+public import Euler.SmoothL2Gevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite coordinate derivatives of ordinary smooth L² fields.
 The word fields retain all genuine L² derivatives; no Sobolev regularity

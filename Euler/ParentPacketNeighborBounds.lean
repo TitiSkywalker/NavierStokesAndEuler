@@ -1,5 +1,10 @@
-import Euler.ParentPacketScaledBounds
-import Euler.PacketActivationLipschitz
+module
+public import Euler.ParentPacketScaledBounds
+public import Euler.PacketActivationLipschitz
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual source coefficient differences retain a factor ell.
 The stationary history sensitivity is linear in these differences, so

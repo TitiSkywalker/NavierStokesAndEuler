@@ -1,5 +1,10 @@
-import Euler.TimeWeakDerivative
-import Euler.TimeH1PointwiseBounds
+module
+public import Euler.TimeWeakDerivative
+public import Euler.TimeH1PointwiseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Integration by parts for an actual H¹ representative against zero-endpoint

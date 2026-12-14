@@ -1,5 +1,10 @@
-import Euler.MeanBoundaryCoercivity
-import Euler.MeanVariationalInverse
+module
+public import Euler.MeanBoundaryCoercivity
+public import Euler.MeanVariationalInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The mean inverse with the source's actual nonlocal boundary operator.

@@ -1,5 +1,9 @@
-import Euler.EulerProof
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+module
+public import Euler.EulerProof
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The ordinary three-dimensional solenoidal space for the mean inverse

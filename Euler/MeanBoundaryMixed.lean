@@ -1,4 +1,9 @@
-import Euler.MeanBoundaryOperator
+module
+public import Euler.MeanBoundaryOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine mixed cutoff Newtonian operators and their quantitative dependence on both cutoffs. -/
 

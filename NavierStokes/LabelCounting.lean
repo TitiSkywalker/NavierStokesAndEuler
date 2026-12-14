@@ -1,8 +1,11 @@
-import NavierStokes.SquaredPartition
-import Mathlib.Data.Set.Card
-import NavierStokes.LabelCountingFinite
-import Mathlib.Analysis.Normed.Group.Bounded
-import NavierStokes.PhysicalWaveSum
+module
+public import NavierStokes.SquaredPartition
+public import NavierStokes.LabelCountingFinite
+public import NavierStokes.PhysicalWaveSum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative counts of slow-grid labels

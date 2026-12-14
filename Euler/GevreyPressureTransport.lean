@@ -1,5 +1,10 @@
-import Euler.GevreyTransportCommutator
-import Euler.NonlinearPressureLower
+module
+public import Euler.GevreyTransportCommutator
+public import Euler.NonlinearPressureLower
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Cutoff-independent nonlinear pressure bounds for actual finite-Sobolev transport sources. -/
 

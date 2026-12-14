@@ -1,5 +1,9 @@
-import Euler.LiftedTransportComponents
-import Euler.CylinderSobolevDensity
+module
+public import Euler.LiftedTransportComponents
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine metric transport energy on finite Sobolev fields, obtained by smooth convolution limits. -/
 

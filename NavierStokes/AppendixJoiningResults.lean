@@ -1,4 +1,9 @@
-import NavierStokes.ReferenceBounds
+module
+public import NavierStokes.ReferenceBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Additional literal bounds in the axis and joining appendices

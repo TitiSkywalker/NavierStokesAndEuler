@@ -1,6 +1,11 @@
-import Euler.CylinderPotentialPath
-import Euler.LpCylinderFullTime
-import Euler.PacketCurlTime
+module
+public import Euler.CylinderPotentialPath
+public import Euler.LpCylinderFullTime
+public import Euler.PacketCurlTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time derivatives of the constructed vector potential and its slow curl. -/
 

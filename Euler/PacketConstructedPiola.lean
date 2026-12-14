@@ -1,4 +1,9 @@
-import Euler.PacketPeriodicPotential
+module
+public import Euler.PacketPeriodicPotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual high/corrector pair, with all potential regularity derived from the high field. -/
 

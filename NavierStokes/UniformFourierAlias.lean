@@ -1,7 +1,12 @@
-import NavierStokes.FourierAlias
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.RadialPullback
-import NavierStokes.SmoothFamilyTorusInverse
+module
+public import NavierStokes.FourierAlias
+public import NavierStokes.WeightedRadialPrimitive
+public import NavierStokes.RadialPullback
+public import NavierStokes.SmoothFamilyTorusInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform seminorm bounds for families of exact Fourier aliases

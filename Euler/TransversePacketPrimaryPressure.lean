@@ -1,8 +1,12 @@
-import Euler.TransversePacketPrimaryField
-import Euler.CylinderScalarAverage
-import Euler.CylinderScalarParity
-import Euler.PacketCylinderPressureLocality
-import Euler.TransversePacketJets
+module
+public import Euler.TransversePacketPrimaryField
+public import Euler.CylinderScalarParity
+public import Euler.PacketCylinderPressureLocality
+public import Euler.TransversePacketJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The primary pressure is the actual mean-zero angular primitive of the
 normal residual.  Its field satisfies the homogeneous packet equation. -/

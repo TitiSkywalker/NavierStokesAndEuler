@@ -1,4 +1,9 @@
-import Euler.GevreyMetricEstimate
+module
+public import Euler.GevreyMetricEstimate
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual complete-Sobolev control from a positive-radius finite Gevrey bound, for parabolic continuation. -/
 

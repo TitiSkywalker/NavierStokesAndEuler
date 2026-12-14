@@ -1,6 +1,10 @@
-import NavierStokes.R3.ComparisonFourierSetup
-import NavierStokes.R3.RieszSymbolRegularity
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+public import NavierStokes.R3.ComparisonFourierSetup
+public import NavierStokes.R3.RieszSymbolRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Heat multipliers for the double Riesz transform

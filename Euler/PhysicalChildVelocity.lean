@@ -1,5 +1,10 @@
-import Euler.PhysicalChildParent
-import Euler.ParentPacketPhysicalCoefficients
+module
+public import Euler.PhysicalChildParent
+public import Euler.ParentPacketPhysicalCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed child particle velocity is the Eulerian pushforward
 of the actual graph velocity. The normalized packet formula follows

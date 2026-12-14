@@ -1,19 +1,21 @@
-import NavierStokes.CorrectionAnalyticStep
-import NavierStokes.ActualCycleParameters
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ActualCoreSupport
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualParticularMeanGain
-import NavierStokes.ActualSignedOutputBounds
-import NavierStokes.ActualSignedGaussian
-import NavierStokes.ActualCycleAssembly
-import NavierStokes.ActualSignedMeanBinding
-import NavierStokes.ActualSignedCommonDynamics
-import NavierStokes.ActualParticularCycleData
-import NavierStokes.ActualIntermediateDebtBounds
-import NavierStokes.ActualCycleCoherence
-import NavierStokes.ActualCyclePeriodicity
-import NavierStokes.ActualIterationLedger
+module
+public import NavierStokes.CorrectionAnalyticStep
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.ActualCoreSupport
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualParticularMeanGain
+public import NavierStokes.ActualSignedOutputBounds
+public import NavierStokes.ActualSignedGaussian
+public import NavierStokes.ActualCycleAssembly
+public import NavierStokes.ActualSignedMeanBinding
+public import NavierStokes.ActualSignedCommonDynamics
+public import NavierStokes.ActualParticularCycleData
+public import NavierStokes.ActualIntermediateDebtBounds
+public import NavierStokes.ActualIterationLedger
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Preservation by the actual correction cycle

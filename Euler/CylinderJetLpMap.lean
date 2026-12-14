@@ -1,5 +1,10 @@
-import Euler.CylinderJetLp
-import Euler.LiftedSmoothTimeField
+module
+public import Euler.CylinderJetLp
+public import Euler.LiftedSmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounded linear maps act on the actual descended tensors and their
 L² classes. In particular the small normal component is retained in the

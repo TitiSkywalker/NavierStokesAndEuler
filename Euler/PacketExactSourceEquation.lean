@@ -1,7 +1,9 @@
-import Euler.ExactLiftedJointDifferentiability
-import Euler.PacketCorrectionSourceData
-import Euler.PacketCoordinateResidual
-import Euler.TransversePacketPiolaData
+module
+public import Euler.ExactLiftedJointDifferentiability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual pointwise equation of the exact packet, expressed with the
 prescribed deformation and its genuine time and spatial derivatives. -/

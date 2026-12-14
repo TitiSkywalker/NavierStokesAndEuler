@@ -1,6 +1,11 @@
-import NavierStokes.PhysicalWaveSum
-import NavierStokes.HarmonicCovariance
-import NavierStokes.PrimaryPulseBounds
+module
+public import NavierStokes.PhysicalWaveSum
+public import NavierStokes.HarmonicCovariance
+public import NavierStokes.PrimaryPulseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform weighted bounds for actual label sums

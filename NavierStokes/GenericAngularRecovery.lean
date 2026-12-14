@@ -1,4 +1,9 @@
-import NavierStokes.GenericSolenoidalRealization
+module
+public import NavierStokes.GenericSolenoidalRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

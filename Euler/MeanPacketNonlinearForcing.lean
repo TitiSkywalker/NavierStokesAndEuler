@@ -1,5 +1,10 @@
-import Euler.MeanPacketForcingProduct
-import Euler.SmoothL2CoefficientPath
+module
+public import Euler.MeanPacketForcingProduct
+public import Euler.SmoothL2CoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Nonlinear closure of actual admissible mean forcing

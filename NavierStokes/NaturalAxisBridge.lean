@@ -1,7 +1,10 @@
-import NavierStokes.AxisContraction
-import NavierStokes.AxisEvaluationAlgebra
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.AxisContraction
+public import NavierStokes.AxisEvaluationAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # From the coefficient fixed point to actual natural-axis profiles

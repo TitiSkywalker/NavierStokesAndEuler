@@ -1,10 +1,13 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.NaturalProfile
-import NavierStokes.NaturalEntrance
-import NavierStokes.ReferencePath
-import NavierStokes.ReferenceJetBounds
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+public import NavierStokes.ProfileHistories
+public import NavierStokes.NaturalProfile
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.ReferencePath
+public import NavierStokes.ReferenceJetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Bounds for the actual reference continuation

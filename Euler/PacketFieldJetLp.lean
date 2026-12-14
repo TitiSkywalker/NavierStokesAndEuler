@@ -1,5 +1,10 @@
-import Euler.FieldTowerJetLp
-import Euler.PacketFieldSobolev
+module
+public import Euler.FieldTowerJetLp
+public import Euler.PacketFieldSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual cylinder L² tensor bounds from the finite packet's ordered-word
 budgets. The single coordinate conversion affects only the input radius. -/

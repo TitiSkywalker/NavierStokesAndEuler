@@ -1,5 +1,10 @@
-import Euler.ContinuousBoundedTensor
-import Euler.SmoothTimeField
+module
+public import Euler.ContinuousBoundedTensor
+public import Euler.SmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous bounded coordinate fields reconstruct the actual tensor
 field. This is a qualitative finite-dimensional construction; subsequent

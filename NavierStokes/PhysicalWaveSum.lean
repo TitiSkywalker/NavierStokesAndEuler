@@ -1,8 +1,12 @@
-import NavierStokes.PhysicalGraphBounds
-import NavierStokes.CommonCoverSolve
-import NavierStokes.SquaredPartition
-import NavierStokes.SimilarityProfile
-import Mathlib.Data.Set.Card
+module
+public import NavierStokes.PhysicalGraphBounds
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.SquaredPartition
+public import NavierStokes.SimilarityProfile
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical waves on common covers and locally finite label sums

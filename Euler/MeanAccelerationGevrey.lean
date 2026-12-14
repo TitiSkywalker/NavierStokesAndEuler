@@ -1,6 +1,11 @@
-import Euler.MeanGramTranslation
-import Euler.MeanFixedCoefficientGevrey
-import Euler.TimeLpAccelerationForcing
+module
+public import Euler.MeanGramTranslation
+public import Euler.MeanFixedCoefficientGevrey
+public import Euler.TimeLpAccelerationForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine spatial estimates for mean acceleration

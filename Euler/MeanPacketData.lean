@@ -1,8 +1,12 @@
-import Euler.MeanSourceStrongInverse
-import Euler.MeanSourceSpatialRegularity
-import Euler.MeanPressureRepresentative
-import Euler.ContinuousForcingTimeLp
-import Euler.TimeLpLinearity
+module
+public import Euler.MeanSourceStrongInverse
+public import Euler.MeanSourceSpatialRegularity
+public import Euler.MeanPressureRepresentative
+public import Euler.ContinuousForcingTimeLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concrete source data for the mean packet provider

@@ -1,5 +1,10 @@
-import Euler.ContinuousForcingTranslation
-import Euler.MeanForcingTranslation
+module
+public import Euler.ContinuousForcingTranslation
+public import Euler.MeanForcingTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuous ordinary forcing jets supply the Bochner hypotheses

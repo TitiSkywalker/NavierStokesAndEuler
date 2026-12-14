@@ -1,7 +1,11 @@
-import NavierStokes.CommonCoverSolve
-import NavierStokes.PhysicalGraphBounds
-import NavierStokes.WeightedClasses
-import NavierStokes.SimilarityHomogeneity
+module
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.PhysicalGraphBounds
+public import NavierStokes.SimilarityHomogeneity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform stripped jets on a common cover

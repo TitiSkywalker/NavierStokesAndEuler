@@ -1,6 +1,11 @@
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.WaveEnvelopeTransport
-import NavierStokes.LabelSumBounds
+module
+public import NavierStokes.ParticularWaveAssembly
+public import NavierStokes.WaveEnvelopeTransport
+public import NavierStokes.LabelSumBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Whole-lift bounds from the actual native copies

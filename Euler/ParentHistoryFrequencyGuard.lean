@@ -1,5 +1,10 @@
-import Euler.PacketNestedHorizons
-import Euler.PacketSourceParameterScales
+module
+public import Euler.PacketNestedHorizons
+public import Euler.PacketSourceParameterScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reciprocal history times fit the literal previous-frequency budget.
 Only the first geometric step needs coupling and tilt bounds. All later

@@ -1,5 +1,9 @@
-import Euler.PacketActivationRay
-import Euler.TransversePacketHistoryData
+module
+public import Euler.PacketActivationRay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source deformation can be equipped with the actual activation
 normal.  The new reference plane is the literal orthogonal complement,

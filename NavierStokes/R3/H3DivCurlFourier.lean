@@ -1,5 +1,10 @@
-import NavierStokes.R3.WeakFourierUniqueness
-import Mathlib.Analysis.Fourier.LpSpace
+module
+public import NavierStokes.R3.WeakFourierUniqueness
+public import Mathlib.Analysis.Fourier.LpSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Orthogonality of square integrable divergence-free and curl-free fields -/
 

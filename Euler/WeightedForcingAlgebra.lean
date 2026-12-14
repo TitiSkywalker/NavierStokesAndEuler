@@ -1,4 +1,9 @@
-import Euler.WeightedCylinderEnergy
+module
+public import Euler.WeightedCylinderEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact triangle inequalities for the actual finite Hilbert forcing families. -/
 

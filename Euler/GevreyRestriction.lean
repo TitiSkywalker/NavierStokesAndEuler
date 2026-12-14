@@ -1,4 +1,9 @@
-import Euler.GevreyDifferentiatedEquation
+module
+public import Euler.GevreyDifferentiatedEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact restriction compatibility of actual finite Gevrey energies and derivative losses. -/
 

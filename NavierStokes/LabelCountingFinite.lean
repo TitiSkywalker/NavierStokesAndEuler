@@ -1,5 +1,9 @@
-import NavierStokes.SlotColoring
-import Mathlib.Data.Set.Card
+module
+public import NavierStokes.SlotColoring
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

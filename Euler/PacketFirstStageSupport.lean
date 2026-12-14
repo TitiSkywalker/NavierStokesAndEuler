@@ -1,5 +1,10 @@
-import Euler.BaseFirstPacketSupport
-import Euler.PacketForwardSuccessor
+module
+public import Euler.BaseFirstPacketSupport
+public import Euler.PacketForwardSuccessor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite initial base used by the limiting construction is the
 actual first normal forward packet over the actual first packet state. -/

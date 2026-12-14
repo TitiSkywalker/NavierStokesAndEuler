@@ -1,5 +1,10 @@
-import Euler.GevreyCompositionPartitions
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+public import Euler.GevreyCompositionPartitions
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Composition preserves the Gevrey-two factorial bound

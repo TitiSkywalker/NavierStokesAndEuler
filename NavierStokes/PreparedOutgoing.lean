@@ -1,6 +1,11 @@
-import NavierStokes.ScheduledProfileChoice
-import NavierStokes.MatchingDebtBounds
-import NavierStokes.OutgoingCone
+module
+public import NavierStokes.ScheduledProfileChoice
+public import NavierStokes.MatchingDebtBounds
+public import NavierStokes.OutgoingCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # One prepared outgoing profile and arbitrarily late nominal matching

@@ -1,4 +1,9 @@
-import Euler.PacketInductionStage
+module
+public import Euler.PacketInductionStage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The next literal activation and horizon are constructed from the
 current actual frame. Restriction preserves the actual Euler state,

@@ -1,5 +1,10 @@
-import Euler.MeanTimeTranslation
-import Euler.MeanDisplacementRegularity
+module
+public import Euler.MeanTimeTranslation
+public import Euler.MeanDisplacementRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual translated coefficient operators for the mean equation

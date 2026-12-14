@@ -1,7 +1,12 @@
-import Euler.TransversePacketPressureGradient
-import Euler.TransversePacketPressureParity
-import Euler.PacketCylinderPressureLocality
-import Euler.PacketCylinderFieldSupport
+module
+public import Euler.TransversePacketPressureGradient
+public import Euler.TransversePacketPressureParity
+public import Euler.PacketCylinderPressureLocality
+public import Euler.PacketCylinderFieldSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Support and joint odd parity of the actual high-pressure gradient used in the recursion. -/
 

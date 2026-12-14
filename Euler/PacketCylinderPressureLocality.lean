@@ -1,4 +1,9 @@
-import Euler.PacketCylinderScalarGradient
+module
+public import Euler.PacketCylinderScalarGradient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial support and joint parity of the literal pressure-gradient term. -/
 

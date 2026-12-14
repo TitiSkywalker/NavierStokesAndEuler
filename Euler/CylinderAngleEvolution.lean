@@ -1,6 +1,11 @@
-import Euler.CylinderAngleRepresentative
-import Euler.CylinderAngleWordBounds
-import Euler.CylinderTimeRegularity
+module
+public import Euler.CylinderAngleRepresentative
+public import Euler.CylinderAngleWordBounds
+public import Euler.CylinderTimeRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time differentiation of the actual normalized angular integral on the cylinder. -/
 

@@ -1,7 +1,12 @@
-import NavierStokes.PhysicalMeanJetBounds
-import NavierStokes.OffplaneCorrectionExtensions
-import NavierStokes.CyclePhysicalPrefixes
-import NavierStokes.CorrectionInitialization
+module
+public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.OffplaneCorrectionExtensions
+public import NavierStokes.CyclePhysicalPrefixes
+public import NavierStokes.CorrectionInitialization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual Cartesian curls of the mean stream potentials

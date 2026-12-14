@@ -1,4 +1,9 @@
-import Euler.TimeLp
+module
+public import Euler.TimeLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong Cauchy convergence from a quadratic norm estimate in complete-space arguments. -/
 

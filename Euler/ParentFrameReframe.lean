@@ -1,6 +1,10 @@
-import Euler.ParentPacketSourceData
-import Euler.PacketSourceGeometryData
-import Euler.PacketActivationSourceData
+module
+public import Euler.ParentPacketSourceData
+public import Euler.PacketSourceGeometryData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Changing the source normal and reference plane leaves the older
 physical frame and its scalar parameters unchanged. The source strain

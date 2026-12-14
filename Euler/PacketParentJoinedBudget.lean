@@ -1,5 +1,10 @@
-import Euler.PacketParentTransverseCosts
-import Euler.PacketParentJacobiCoefficient
+module
+public import Euler.PacketParentTransverseCosts
+public import Euler.PacketParentJacobiCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Construct the joined transverse budget from the parent deformation,
 its two actual time derivatives, and the source weighted propagator.

@@ -1,4 +1,9 @@
-import Euler.OrdinarySobolevTower
+module
+public import Euler.OrdinarySobolevTower
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A Cauchy sequence of genuine smooth L² paths with uniform bounds at
 every Sobolev order has a single genuine smooth limit path. All its

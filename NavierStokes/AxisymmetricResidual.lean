@@ -1,5 +1,9 @@
-import NavierStokes.AxisymmetricFields
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.AxisymmetricFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Cartesian Navier--Stokes residual in regular axisymmetric coordinates

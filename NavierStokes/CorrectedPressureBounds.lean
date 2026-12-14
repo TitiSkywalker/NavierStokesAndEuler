@@ -1,5 +1,10 @@
-import NavierStokes.FuturePressureBounds
-import NavierStokes.TransportPrimitive
+module
+public import NavierStokes.FuturePressureBounds
+public import NavierStokes.TransportPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Pressure through the actual angular reset

@@ -1,6 +1,11 @@
-import Euler.CorrectionOperators
-import Euler.SobolevPressureTime
-import Euler.QuadraticHeatLocal
+module
+public import Euler.CorrectionOperators
+public import Euler.SobolevPressureTime
+public import Euler.QuadraticHeatLocal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual time-dependent coefficients and nonlinear source of the lifted Euler correction. -/
 

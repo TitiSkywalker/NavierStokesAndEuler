@@ -1,5 +1,10 @@
-import Euler.LpCylinderTranslation
-import Euler.ParameterSobolevLinear
+module
+public import Euler.LpCylinderTranslation
+public import Euler.ParameterSobolevLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed bounded maps on actual cylinder L² classes and continuous paths. -/
 

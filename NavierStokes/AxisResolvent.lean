@@ -1,9 +1,10 @@
-import NavierStokes.AxisCoefficientSpace
-import NavierStokes.AxisOperators
-import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.InfiniteSum.Ring
-import Mathlib.Tactic.GCongr
+module
+public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The natural-axis resolvent from factorial decay of radial shifts

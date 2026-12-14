@@ -1,5 +1,10 @@
-import Euler.CylinderSobolevEmbedding
-import Euler.ClassicalPressureCurl
+module
+public import Euler.CylinderSobolevEmbedding
+public import Euler.ClassicalPressureCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual continuous representatives and point evaluation as bounded linear maps on cylinder H3. -/
 

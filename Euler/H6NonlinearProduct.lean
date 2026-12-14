@@ -1,5 +1,10 @@
-import Euler.H6PressureConstants
-import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+module
+public import Euler.H6PressureConstants
+public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed H⁶ algebra estimates at every external derivative order, for actual nonlinear fields. -/
 

@@ -1,6 +1,11 @@
-import Euler.ParentFrameReframe
-import Euler.ParentPacketJoinedInput
-import Euler.PacketForwardGeometryData
+module
+public import Euler.ParentFrameReframe
+public import Euler.ParentPacketJoinedInput
+public import Euler.PacketForwardGeometryData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source direction at a stage is constructed from the actual
 parent deformation and older frame. Both branch-specific normal-choice

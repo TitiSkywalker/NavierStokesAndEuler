@@ -1,6 +1,10 @@
-import Euler.EulerProof
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Euler.TimeLpMultiplier
+module
+public import Euler.EulerProof
+public import Euler.TimeLpMultiplier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The constructed Hilbert operator for the transverse displacement form

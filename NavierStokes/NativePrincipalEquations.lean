@@ -1,4 +1,9 @@
-import NavierStokes.ParticularCopyBounds
+module
+public import NavierStokes.ParticularCopyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Principal equations on actual native cells

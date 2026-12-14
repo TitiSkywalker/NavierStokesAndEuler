@@ -1,4 +1,9 @@
-import Euler.QuadraticCoefficients
+module
+public import Euler.QuadraticCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Positive-time existence for the actual projected quadratic cylinder correction equation. -/
 

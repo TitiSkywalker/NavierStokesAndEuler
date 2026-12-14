@@ -1,7 +1,12 @@
-import Euler.BaseInductionStage
-import Euler.PacketForwardSuccessor
-import Euler.PacketJoinedSuccessor
-import Euler.PacketStageGrowth
+module
+public import Euler.BaseInductionStage
+public import Euler.PacketForwardSuccessor
+public import Euler.PacketJoinedSuccessor
+public import Euler.PacketStageGrowth
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual infinite packet family, from the concrete first stage
 and the two genuine successor constructions. -/

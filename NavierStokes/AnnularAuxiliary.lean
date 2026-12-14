@@ -1,5 +1,10 @@
-import NavierStokes.ParametricRadialExtension
-import NavierStokes.TransportPrimitive
+module
+public import NavierStokes.ParametricRadialExtension
+public import NavierStokes.TransportPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!+# Smooth auxiliary fields for an annulus
 

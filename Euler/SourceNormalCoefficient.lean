@@ -1,5 +1,10 @@
-import Euler.SourceForwardCoefficient
-import Euler.SmoothCoefficientPathMap
+module
+public import Euler.SourceForwardCoefficient
+public import Euler.SmoothCoefficientPathMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual scalar normal coefficient as a one-column Gram inverse

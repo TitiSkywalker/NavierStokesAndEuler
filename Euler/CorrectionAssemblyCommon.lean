@@ -1,6 +1,11 @@
-import Euler.CorrectionAssemblyCompatibility
-import Euler.ClassicalDivergence
-import Euler.SobolevJointEvaluation
+module
+public import Euler.CorrectionAssemblyCompatibility
+public import Euler.ClassicalDivergence
+public import Euler.SobolevJointEvaluation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A common actual smooth lifted correction assembled from finite solves and proved uniqueness. -/
 

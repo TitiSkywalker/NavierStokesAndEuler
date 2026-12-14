@@ -1,10 +1,13 @@
-import NavierStokes.ParametricHeatTail
-import NavierStokes.ParametricRephase
-import NavierStokes.SimilarityProfile
-import NavierStokes.OutgoingDilation
-import NavierStokes.HeatedOutgoing
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+public import NavierStokes.ParametricHeatTail
+public import NavierStokes.ParametricRephase
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.OutgoingDilation
+public import NavierStokes.HeatedOutgoing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The renormalized angular moment and physical axial viscosity

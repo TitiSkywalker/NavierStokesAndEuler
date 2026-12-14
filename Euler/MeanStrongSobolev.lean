@@ -1,7 +1,12 @@
-import Euler.MeanTimeSobolev
-import Euler.MeanAccelerationSobolev
-import Euler.MeanClassicalSpatialTime
-import Euler.MeanStrongContinuousGevrey
+module
+public import Euler.MeanTimeSobolev
+public import Euler.MeanAccelerationSobolev
+public import Euler.MeanClassicalSpatialTime
+public import Euler.MeanStrongContinuousGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed-Hq bounds for the actual classical mean field and its time derivative

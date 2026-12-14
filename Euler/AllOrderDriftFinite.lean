@@ -1,5 +1,10 @@
-import Euler.AllOrderDriftBudget
-import Euler.DriftGlobalInviscidGevrey
+module
+public import Euler.AllOrderDriftBudget
+public import Euler.DriftGlobalInviscidGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite inviscid corrections constructed from the all-order drift-aware input budget. -/
 

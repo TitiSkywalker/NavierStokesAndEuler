@@ -1,7 +1,12 @@
-import Euler.MeanSobolevBoundedField
-import Euler.LpSmoothJetField
-import Euler.SmoothCoefficientPathMap
-import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+module
+public import Euler.MeanSobolevBoundedField
+public import Euler.LpSmoothJetField
+public import Euler.SmoothCoefficientPathMap
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual bounded smooth coefficient paths from smooth L² jets

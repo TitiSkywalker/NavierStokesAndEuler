@@ -1,6 +1,11 @@
-import Euler.PhysicalGraphGevrey
-import Euler.SmoothPhysicalGraphFlow
-import Euler.SmoothCylinderAccelerationComposition
+module
+public import Euler.PhysicalGraphGevrey
+public import Euler.SmoothPhysicalGraphFlow
+public import Euler.SmoothCylinderAccelerationComposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual physical graph flow has smooth square-integrable
 displacement, velocity and acceleration, with explicit Gevrey bounds.

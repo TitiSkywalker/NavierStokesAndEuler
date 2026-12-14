@@ -1,7 +1,12 @@
-import Euler.PacketFieldSmoothTimeField
-import Euler.CorrectionSmoothTimeField
-import Euler.AllOrderDriftFieldDecomposition
-import Euler.CylinderJetLp
+module
+public import Euler.PacketFieldSmoothTimeField
+public import Euler.CorrectionSmoothTimeField
+public import Euler.AllOrderDriftFieldDecomposition
+public import Euler.CylinderJetLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual smooth four-dimensional coefficients of the corrected packet.
 The lifted field equals the constructed exact velocity, has the genuine

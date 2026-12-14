@@ -1,4 +1,9 @@
-import Euler.EulerSpatialRescaling
+module
+public import Euler.EulerSpatialRescaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine Euler time/amplitude scaling. A solution starting from
 ε u₀ on [0,1] gives a solution starting from u₀ on [0,ε]. -/

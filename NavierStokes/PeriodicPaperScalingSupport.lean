@@ -1,6 +1,11 @@
-import NavierStokes.PeriodicPaperSupport
-import NavierStokes.R3.ParabolicDefinitions
-import NavierStokes.R3.ParabolicSupport
+module
+public import NavierStokes.PeriodicPaperSupport
+public import NavierStokes.R3.ParabolicDefinitions
+public import NavierStokes.R3.ParabolicSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Support bounds for the compressed fields used on the torus -/
 

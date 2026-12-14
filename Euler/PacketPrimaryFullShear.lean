@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryFactorization
-import Euler.PacketPrimaryShearIdentity
+module
+public import Euler.PacketPrimaryFactorization
+public import Euler.PacketPrimaryShearIdentity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact rank-one primary shear throughout the joined history and forward
 interval, obtained from the proved factorization of the actual primary. -/

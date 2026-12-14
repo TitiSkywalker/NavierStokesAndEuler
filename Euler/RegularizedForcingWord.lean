@@ -1,6 +1,11 @@
-import Euler.RegularizedWordTime
-import Euler.TimePathApply
-import Euler.TransportL2Time
+module
+public import Euler.RegularizedWordTime
+public import Euler.TimePathApply
+public import Euler.TransportL2Time
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete forcing for the regularized word PDE and its strong energy-order time limit. -/
 

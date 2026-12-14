@@ -1,5 +1,10 @@
-import Euler.MeanFixedFrameTransport
-import Euler.HilbertCoerciveTransport
+module
+public import Euler.MeanFixedFrameTransport
+public import Euler.HilbertCoerciveTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual mean variational inverse on a fixed Hilbert space

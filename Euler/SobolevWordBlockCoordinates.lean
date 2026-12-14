@@ -1,4 +1,9 @@
-import Euler.SobolevWordBlocks
+module
+public import Euler.SobolevWordBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact derivative coordinates of genuine Sobolev word blocks. -/
 

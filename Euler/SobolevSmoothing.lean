@@ -1,4 +1,9 @@
-import Euler.CylinderSobolevDerivatives
+module
+public import Euler.CylinderSobolevDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine one-derivative L² smoothing lifts to the complete cylinder Sobolev scale. -/
 

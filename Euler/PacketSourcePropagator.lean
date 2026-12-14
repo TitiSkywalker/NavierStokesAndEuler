@@ -1,7 +1,11 @@
-import Euler.PacketParentCoefficientBounds
-import Euler.SourceForwardCoefficient
-import Euler.LpSupportedConstructedEvolution
-import Euler.TransverseNormalResidual
+module
+public import Euler.PacketParentCoefficientBounds
+public import Euler.SourceForwardCoefficient
+public import Euler.LpSupportedConstructedEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed source coordinate propagator is an actual physical
 tangent solution after multiplication by F R.  Consequently a physical

@@ -1,4 +1,9 @@
-import Euler.ParentGeometryChoiceInitial
+module
+public import Euler.ParentGeometryChoiceInitial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual chosen packet states preserve common compact initial
 support. The forward mean contribution is localized even when its

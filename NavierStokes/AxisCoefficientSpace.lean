@@ -1,12 +1,12 @@
-import NavierStokes.AxisWeightEstimates
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.AxisWeightEstimates
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A complete coefficient space with compatible actual derivatives

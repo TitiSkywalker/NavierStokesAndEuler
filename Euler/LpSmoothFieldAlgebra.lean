@@ -1,4 +1,9 @@
-import Euler.LpSmoothFieldJets
+module
+public import Euler.LpSmoothFieldJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Algebra of literal smooth square-integrable spatial fields

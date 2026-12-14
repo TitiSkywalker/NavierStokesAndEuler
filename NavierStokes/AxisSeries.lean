@@ -1,8 +1,10 @@
-import NavierStokes.AxisProfile
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Tactic.GCongr
+module
+public import NavierStokes.AxisProfile
+public import Mathlib.Analysis.Calculus.SmoothSeries
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Convergent series for the leading natural axis profile

@@ -1,4 +1,9 @@
-import Euler.EulerCorrectionLocal
+module
+public import Euler.EulerCorrectionLocal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual correction coefficient data restricted along continuous time maps. -/
 

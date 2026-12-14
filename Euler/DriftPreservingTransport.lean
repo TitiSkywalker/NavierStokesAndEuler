@@ -1,5 +1,10 @@
-import Euler.GevreyTransportCommutator
-import Euler.GevreyPressureShifted
+module
+public import Euler.GevreyTransportCommutator
+public import Euler.GevreyPressureShifted
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual transport and pressure bounds retaining the small four-component drift norm. -/
 

@@ -1,7 +1,11 @@
-import Euler.TransverseFixedSpaceInverse
-import Euler.TimeLpCoefficientMap
-import Euler.HilbertCoerciveParameter
-import Euler.TransverseGramInverse
+module
+public import Euler.TransverseFixedSpaceInverse
+public import Euler.TimeLpCoefficientMap
+public import Euler.HilbertCoerciveParameter
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual all-order parameter regularity of the transverse inverse

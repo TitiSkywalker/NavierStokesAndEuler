@@ -1,5 +1,9 @@
-import Euler.CylinderSobolevOperators
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+public import Euler.CylinderSobolevOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine bounded angular primitive on the full cylinder L² space. -/
 

@@ -1,7 +1,11 @@
-import NavierStokes.JointResidualLimits
-import NavierStokes.SpatialLocalization
-import NavierStokes.CandidateFromLimits
-import Mathlib.Algebra.Order.Round
+module
+public import NavierStokes.JointResidualLimits
+public import NavierStokes.SpatialLocalization
+public import NavierStokes.CandidateFromLimits
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual residual limits after spatial localization and periodization

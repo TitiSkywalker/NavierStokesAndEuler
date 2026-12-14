@@ -1,5 +1,10 @@
-import Euler.SmoothFlowJacobian
-import Euler.LinearEvolutionDeterminant
+module
+public import Euler.SmoothFlowJacobian
+public import Euler.LinearEvolutionDeterminant
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual flow of a trace-free smooth bounded velocity preserves its
 Jacobian determinant and Haar volume, in every finite dimension. -/

@@ -1,4 +1,9 @@
-import Euler.PacketSourceFrequency
+module
+public import Euler.PacketSourceFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual correction target absorbs every fixed power of the frequency. -/
 

@@ -1,8 +1,13 @@
-import Euler.PacketTerminalDatum
-import Euler.CylinderAngleAverageRepresentative
-import Euler.CylinderScalarPrimitive
-import Euler.CylinderSmoothOrbit
-import Euler.CylinderFieldReflection
+module
+public import Euler.PacketTerminalDatum
+public import Euler.CylinderAngleAverageRepresentative
+public import Euler.CylinderScalarPrimitive
+public import Euler.CylinderSmoothOrbit
+public import Euler.CylinderFieldReflection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal terminal datum belongs to the actual supported, mean-zero cylinder space. -/
 

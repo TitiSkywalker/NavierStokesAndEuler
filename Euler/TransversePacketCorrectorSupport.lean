@@ -1,5 +1,10 @@
-import Euler.TransversePacketCorrector
-import Euler.CylinderLocalSupport
+module
+public import Euler.TransversePacketCorrector
+public import Euler.CylinderLocalSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compact support of the actual transverse potential, corrector, and their time derivatives. -/
 

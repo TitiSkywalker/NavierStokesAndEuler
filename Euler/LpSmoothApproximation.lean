@@ -1,5 +1,9 @@
-import Euler.LpSpatialCutoff
-import Euler.LpDerivativeBundling
+module
+public import Euler.LpSpatialCutoff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compact approximation proves actual translation differentiability for noncompact smooth L² fields. -/
 

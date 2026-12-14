@@ -1,5 +1,9 @@
-import Euler.ClosedTranslationGraph
-import Mathlib.Topology.Algebra.Module.ClosedSubmodule
+module
+public import Euler.ClosedTranslationGraph
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A complete cylinder Sobolev space constructed from closed graphs of actual L² derivatives. -/
 

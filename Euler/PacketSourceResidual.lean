@@ -1,6 +1,11 @@
-import Euler.PacketSourceRegularity
-import Euler.PacketSourceEquations
-import Euler.PacketRecursiveResidual
+module
+public import Euler.PacketSourceRegularity
+public import Euler.PacketSourceEquations
+public import Euler.PacketRecursiveResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual constructed source packet has only the uncancelled residual tail

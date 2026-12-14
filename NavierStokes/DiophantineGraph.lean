@@ -1,9 +1,10 @@
-import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.Tactic.Positivity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Diophantine bounds for the manuscript's graph directions

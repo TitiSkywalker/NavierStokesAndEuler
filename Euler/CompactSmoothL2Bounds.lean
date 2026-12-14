@@ -1,5 +1,9 @@
-import Euler.SmoothL2GevreyCalculus
-import Euler.MeanCutoffDifferenceBound
+module
+public import Euler.SmoothL2GevreyCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compact support turns actual uniform tensor bounds into the ordinary
 L² tensor bounds used in the label Sobolev estimates. -/

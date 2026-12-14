@@ -1,5 +1,10 @@
-import Euler.PacketAngularPotential
-import Euler.AnglePrimitiveParity
+module
+public import Euler.PacketAngularPotential
+public import Euler.AnglePrimitiveParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Jointly odd transverse profiles give the actual jointly even vector potential. -/
 

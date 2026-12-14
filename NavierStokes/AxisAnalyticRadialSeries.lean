@@ -1,5 +1,10 @@
-import NavierStokes.AxisAnalyticCoefficients
-import NavierStokes.CauchyRestriction
+module
+public import NavierStokes.AxisAnalyticCoefficients
+public import NavierStokes.CauchyRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # A convergent radial series in a Banach space of parameter-disk functions -/
 

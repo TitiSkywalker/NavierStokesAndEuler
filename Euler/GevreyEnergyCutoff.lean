@@ -1,5 +1,10 @@
-import Euler.GevreyEnergyLimit
-import Euler.EnergyWordCoordinates
+module
+public import Euler.GevreyEnergyLimit
+public import Euler.EnergyWordCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Monotonicity of the actual finite Gevrey metric energy in the external cutoff. -/
 

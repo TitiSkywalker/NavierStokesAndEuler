@@ -1,6 +1,11 @@
-import Euler.PacketPressureWitness
-import Euler.PacketGraphHessian
-import Euler.PacketRecursiveCancellation
+module
+public import Euler.PacketPressureWitness
+public import Euler.PacketGraphHessian
+public import Euler.PacketRecursiveCancellation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine physical pressure gradient has a finite covector
 expansion. The angular factor k shifts only the high-pressure series. -/

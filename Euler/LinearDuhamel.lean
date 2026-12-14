@@ -1,5 +1,9 @@
-import Euler.TimeH1OperatorProduct
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+module
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The forced initial value problem from a homogeneous evolution

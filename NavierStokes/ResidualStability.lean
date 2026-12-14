@@ -1,9 +1,13 @@
-import NavierStokes.ResidualCalculus
-import NavierStokes.ResidualRegularity
-import NavierStokes.SpatialCurl
-import NavierStokes.JetBounds
-import NavierStokes.Flatness
-import Mathlib.Analysis.Calculus.FDeriv.Prod
+module
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.SpatialCurl
+public import NavierStokes.JetBounds
+public import NavierStokes.Flatness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Stability of the actual Navier--Stokes residual under flat perturbations

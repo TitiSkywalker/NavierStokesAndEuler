@@ -1,5 +1,10 @@
-import Euler.PacketGeometryData
-import Euler.PacketShearMotion
+module
+public import Euler.PacketGeometryData
+public import Euler.PacketShearMotion
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Consequences of the literal numerical guards for a physical geometry stage. -/
 

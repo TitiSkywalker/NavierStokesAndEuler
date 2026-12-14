@@ -1,6 +1,11 @@
-import Euler.PacketJoinedGradeBounds
-import Euler.PacketMeanGradeBounds
-import Euler.PacketCylinderTermBudget
+module
+public import Euler.PacketJoinedGradeBounds
+public import Euler.PacketMeanGradeBounds
+public import Euler.PacketCylinderTermBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Monotone enlargement of the actual source budgets and a common external
 radius for the mean, forced transverse and nonlinear packet estimates. -/

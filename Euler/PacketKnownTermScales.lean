@@ -1,5 +1,10 @@
-import Euler.PacketKnownDecomposition
-import Euler.PacketKnownPieceScales
+module
+public import Euler.PacketKnownDecomposition
+public import Euler.PacketKnownPieceScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every nonzero known summand fits strictly below its target forcing shift. -/
 

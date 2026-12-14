@@ -1,5 +1,10 @@
-import Euler.PacketCylinderCoefficientData
-import Euler.CoefficientPathOrbit
+module
+public import Euler.PacketCylinderCoefficientData
+public import Euler.CoefficientPathOrbit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal composition, scaling and spatial differentiation of the
 actual matrix-coefficient witnesses. -/

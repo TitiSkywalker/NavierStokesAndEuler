@@ -1,5 +1,10 @@
-import Euler.MeanMomentumRegularity
-import Euler.TimeWeakBoundary
+module
+public import Euler.MeanMomentumRegularity
+public import Euler.TimeWeakBoundary
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The mean variational solve determines its actual initial momentum trace

@@ -1,4 +1,9 @@
-import Euler.PacketTailBound
+module
+public import Euler.PacketTailBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source's exponential tail follows quantitatively from its polynomial grade base. -/
 

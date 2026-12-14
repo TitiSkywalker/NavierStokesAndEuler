@@ -1,5 +1,10 @@
-import Euler.CorrectionContinuation
-import Euler.EulerCorrectionEquation
+module
+public import Euler.CorrectionContinuation
+public import Euler.EulerCorrectionEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every actual continued mild correction obeys the literal viscous PDE with its genuine coercive pressure. -/
 

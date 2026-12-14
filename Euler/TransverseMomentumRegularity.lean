@@ -1,7 +1,12 @@
-import Euler.TransverseVariationalInverse
-import Euler.TransverseGramInverse
-import Euler.TimeWeakDerivative
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.TransverseVariationalInverse
+public import Euler.TransverseGramInverse
+public import Euler.TimeWeakDerivative
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual momentum regularity of the transverse variational inverse

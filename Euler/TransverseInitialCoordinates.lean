@@ -1,6 +1,11 @@
-import Euler.InitialTimePrimitive
-import Euler.TransverseGramPath
-import Euler.TimeH1FieldProduct
+module
+public import Euler.InitialTimePrimitive
+public import Euler.TransverseGramPath
+public import Euler.TimeH1FieldProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual moving-frame coordinates for initial-zero H¹ paths with arbitrary

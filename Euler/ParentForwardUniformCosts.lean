@@ -1,5 +1,10 @@
-import Euler.PacketSourceUniformEnvelope
-import Euler.ParentForwardRadiusPolynomial
+module
+public import Euler.PacketSourceUniformEnvelope
+public import Euler.ParentForwardRadiusPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual first-normal-stage geometry supplies the same polynomial
 source guard for its direct-forward packet. -/

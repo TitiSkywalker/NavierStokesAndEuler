@@ -1,4 +1,9 @@
-import Euler.PacketSourceScaleChoice
+module
+public import Euler.PacketSourceScaleChoice
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The literal sequences in (37), including the polynomial initial shear and

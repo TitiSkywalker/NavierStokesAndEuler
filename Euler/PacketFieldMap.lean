@@ -1,4 +1,9 @@
-import Euler.PacketFieldSobolev
+module
+public import Euler.PacketFieldSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact bounded-map naturality of every genuine Sobolev coordinate of
 an actual packet field. -/

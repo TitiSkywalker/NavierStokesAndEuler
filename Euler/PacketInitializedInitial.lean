@@ -1,7 +1,12 @@
-import Euler.PacketInitializedRemainder
-import Euler.PacketInitialPhysical
-import Euler.PacketInitialSupport
-import Euler.PacketSourceInitialMean
+module
+public import Euler.PacketInitializedRemainder
+public import Euler.PacketInitialPhysical
+public import Euler.PacketInitialSupport
+public import Euler.PacketSourceInitialMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source (22) for the literal initialized packet. The constants at
 each fixed Sobolev order are independent of its truncation and frequency. -/

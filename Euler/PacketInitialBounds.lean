@@ -1,7 +1,12 @@
-import Euler.PacketInitialFields
-import Euler.PacketFiniteCoarseBounds
-import Euler.PacketFiniteSumBounds
-import Euler.PacketFiniteFrequencyBounds
+module
+public import Euler.PacketInitialFields
+public import Euler.PacketFiniteCoarseBounds
+public import Euler.PacketFiniteSumBounds
+public import Euler.PacketFiniteFrequencyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Initial high and mean estimates retain their distinct small factors.
 The only truncation-dependent quantity is the already controlled tail base. -/

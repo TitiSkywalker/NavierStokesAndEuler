@@ -1,5 +1,9 @@
-import NavierStokes.FlatCutoff
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+public import NavierStokes.FlatCutoff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Jointly smooth zero extension from locally uniform Gaussian bounds

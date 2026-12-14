@@ -1,4 +1,9 @@
-import Euler.PacketFiniteLifespan
+module
+public import Euler.PacketFiniteLifespan
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Every packet horizon covers the canonical lifespan

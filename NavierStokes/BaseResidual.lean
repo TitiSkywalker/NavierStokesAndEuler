@@ -1,12 +1,17 @@
-import NavierStokes.SlowBorelBase
-import NavierStokes.NaturalCore
-import NavierStokes.DiagonalResidual
-import NavierStokes.ParametricModulation
-import NavierStokes.SlowResidualMatching
-import NavierStokes.ParametricRadialExtension
-import NavierStokes.ActiveAnnulusWeight
-import NavierStokes.AxisTailRegularity
-import NavierStokes.SlowFirstOrderEdge
+module
+public import NavierStokes.SlowBorelBase
+public import NavierStokes.NaturalCore
+public import NavierStokes.DiagonalResidual
+public import NavierStokes.ParametricModulation
+public import NavierStokes.SlowResidualMatching
+public import NavierStokes.ParametricRadialExtension
+public import NavierStokes.ActiveAnnulusWeight
+public import NavierStokes.AxisTailRegularity
+public import NavierStokes.SlowFirstOrderEdge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Residual and axis values of the asymptotically summed slow base

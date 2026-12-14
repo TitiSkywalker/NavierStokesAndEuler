@@ -1,9 +1,14 @@
-import Euler.MeanContinuousPressure
-import Euler.MeanClassicalConstraints
-import Euler.MeanCoefficientFrame
-import Euler.SmoothCoefficientPath
-import Euler.MeanPathSpatialRepresentative
-import Euler.MeanClassicalWordBounds
+module
+public import Euler.MeanContinuousPressure
+public import Euler.MeanClassicalConstraints
+public import Euler.MeanCoefficientFrame
+public import Euler.SmoothCoefficientPath
+public import Euler.MeanPathSpatialRepresentative
+public import Euler.MeanClassicalWordBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A normalized scalar pressure for the actual mean solution

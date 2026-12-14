@@ -1,7 +1,10 @@
-import Euler.TerminalTimePrimitive
-import Euler.TimeLpMultiplier
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.TerminalTimePrimitive
+public import Euler.TimeLpMultiplier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Products of genuine time-H¹ paths and differentiable operator paths

@@ -1,8 +1,10 @@
-import NavierStokes.TangentODE
-import NavierStokes.GaussianEnvelope
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.TangentODE
+public import NavierStokes.GaussianEnvelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual growing mode stays in a narrow cone

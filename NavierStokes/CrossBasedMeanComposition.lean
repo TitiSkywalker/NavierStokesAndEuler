@@ -1,5 +1,10 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.FiniteHeadClass
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.FiniteHeadClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Mean composition with the actual signed cross covariance

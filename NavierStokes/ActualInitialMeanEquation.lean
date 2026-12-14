@@ -1,5 +1,9 @@
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.LiftedMeanResidual
+module
+public import NavierStokes.ActualInitialCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual initialized mean equation and incompressibility

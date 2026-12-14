@@ -1,7 +1,9 @@
-import NavierStokes.SpatialCurl
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.SpatialCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth axisymmetric fields in Cartesian coordinates

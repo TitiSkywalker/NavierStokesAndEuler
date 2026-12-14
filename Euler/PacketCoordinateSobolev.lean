@@ -1,7 +1,11 @@
-import Euler.PacketCoordinateResidual
-import Euler.PacketCorrectionSourceData
-import Euler.CorrectionResidualCancellation
-import Euler.LiftedTransportComponents
+module
+public import Euler.PacketCoordinateResidual
+public import Euler.PacketCorrectionSourceData
+public import Euler.CorrectionResidualCancellation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual coordinate residual identity in every finite Sobolev space.
 This discharges the approximation equation, using the source coefficients

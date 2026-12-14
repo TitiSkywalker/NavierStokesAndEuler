@@ -1,6 +1,10 @@
-import Euler.MeanTimeContinuousTranslation
-import Euler.TimeLpLinearity
-import Euler.ParameterSobolevLinear
+module
+public import Euler.MeanTimeContinuousTranslation
+public import Euler.ParameterSobolevLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform-time spatial word bounds imply the genuine Bochner word bounds. -/
 

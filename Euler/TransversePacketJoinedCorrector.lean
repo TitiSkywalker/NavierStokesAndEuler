@@ -1,5 +1,10 @@
-import Euler.TransversePacketJoinedSupport
-import Euler.TransversePacketCorrectorOperator
+module
+public import Euler.TransversePacketJoinedSupport
+public import Euler.TransversePacketCorrectorOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The literal corrector of the joined high solution

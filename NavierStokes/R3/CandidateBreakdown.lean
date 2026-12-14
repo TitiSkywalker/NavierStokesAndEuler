@@ -1,4 +1,9 @@
-import NavierStokes.R3.WholeSpaceUniqueness
+module
+public import NavierStokes.R3.WholeSpaceUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A compact singular candidate excludes a global finite-energy solution

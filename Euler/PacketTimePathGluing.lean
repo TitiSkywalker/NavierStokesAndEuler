@@ -1,5 +1,10 @@
-import Euler.TimeIntervalGlue
-import Euler.ParameterWordCalculus
+module
+public import Euler.TimeIntervalGlue
+public import Euler.ParameterWordCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Gluing matching continuous paths is one fixed linear contraction. -/
 

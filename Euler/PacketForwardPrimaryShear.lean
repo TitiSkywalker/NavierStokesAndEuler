@@ -1,6 +1,11 @@
-import Euler.PacketForwardFactorization
-import Euler.PacketPrimaryGlobalShear
-import Euler.PacketPrimaryPressureShear
+module
+public import Euler.PacketForwardFactorization
+public import Euler.PacketPrimaryGlobalShear
+public import Euler.PacketPrimaryPressureShear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal shear and pressure Hessian of the primary starting at time
 zero.  The leading tensors are derivatives of the actual constructed

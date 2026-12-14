@@ -1,6 +1,11 @@
-import Euler.PacketProfileRegularity
-import Euler.TransverseHighSolveFields
-import Euler.TransversePacketPressureGradientProperties
+module
+public import Euler.PacketProfileRegularity
+public import Euler.TransverseHighSolveFields
+public import Euler.TransversePacketPressureGradientProperties
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One literal profile-recursion step carries genuine path, time-derivative and locality witnesses. -/
 

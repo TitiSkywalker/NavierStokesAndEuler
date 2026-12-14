@@ -1,5 +1,10 @@
-import Euler.GevreyComposition
-import Euler.GevreyInversePartitions
+module
+public import Euler.GevreyComposition
+public import Euler.GevreyInversePartitions
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Gevrey bounds from the actual inverse-map differential identity

@@ -1,5 +1,10 @@
-import Euler.SobolevInterpolation
-import Euler.VolterraConvolution
+module
+public import Euler.SobolevInterpolation
+public import Euler.VolterraConvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual uniform-in-time interpolation and its Cauchy consequence. -/
 

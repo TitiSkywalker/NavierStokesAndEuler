@@ -1,5 +1,10 @@
-import Euler.SmoothTimeAmplitudeScaling
-import Euler.PhysicalGraphGevrey
+module
+public import Euler.SmoothTimeAmplitudeScaling
+public import Euler.PhysicalGraphGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative spatial jet bounds under actual Euler time/amplitude
 rescaling. The constants are explicit and the spatial radius is unchanged. -/

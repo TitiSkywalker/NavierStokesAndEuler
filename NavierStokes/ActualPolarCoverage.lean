@@ -1,5 +1,10 @@
-import NavierStokes.PhysicalResidualJetBounds
-import NavierStokes.ActualInitialization
+module
+public import NavierStokes.PhysicalResidualJetBounds
+public import NavierStokes.ActualInitialization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual polar graph coverage of the nominal active annulus

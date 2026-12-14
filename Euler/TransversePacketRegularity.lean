@@ -1,4 +1,9 @@
-import Euler.TransversePacketProvider
+module
+public import Euler.TransversePacketProvider
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint continuity and actual spatial support of the concrete forward packet fields. -/
 

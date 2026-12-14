@@ -1,7 +1,12 @@
-import Euler.PacketCylinderKnownJets
-import Euler.PacketCylinderJetOperations
-import Euler.PacketCylinderConvolution
-import Euler.PacketCylinderFieldAverage
+module
+public import Euler.PacketCylinderKnownJets
+public import Euler.PacketCylinderJetOperations
+public import Euler.PacketCylinderConvolution
+public import Euler.PacketCylinderFieldAverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Literal recursive forcing is an actual smooth cylinder L² path

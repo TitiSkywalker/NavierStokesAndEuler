@@ -1,5 +1,10 @@
-import Euler.CylinderSobolevDensity
-import Euler.H6NonlinearProduct
+module
+public import Euler.CylinderSobolevDensity
+public import Euler.H6NonlinearProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine L∞ control of finite-order cylinder Sobolev fields, obtained by smooth density. -/
 

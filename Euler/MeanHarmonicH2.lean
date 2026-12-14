@@ -1,5 +1,10 @@
-import Euler.MeanHarmonicInteriorEnergy
-import Euler.MeanScalarProductDerivatives
+module
+public import Euler.MeanHarmonicInteriorEnergy
+public import Euler.MeanScalarProductDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual second-derivative estimate for the localized harmonic function. -/
 

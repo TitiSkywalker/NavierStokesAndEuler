@@ -1,5 +1,10 @@
-import Euler.TimeH1Reconstruction
-import Euler.TimeLpBoundedMap
+module
+public import Euler.TimeH1Reconstruction
+public import Euler.TimeLpBoundedMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Bounded maps commute with the genuine time-H¹ reconstruction

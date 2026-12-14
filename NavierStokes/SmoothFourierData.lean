@@ -1,10 +1,12 @@
-import NavierStokes.TorusInverse
-import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
+module
+public import NavierStokes.TorusInverse
+public import Mathlib.Analysis.Fourier.AddCircleMulti
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.PSeries
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fourier coefficients of actual smooth periodic functions

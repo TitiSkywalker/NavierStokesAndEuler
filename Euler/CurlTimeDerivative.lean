@@ -1,5 +1,9 @@
-import Euler.MeanBoundaryOperator
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+public import Euler.MeanBoundaryOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Local mixed-derivative commutation for the ordinary spatial curl. -/
 noncomputable section

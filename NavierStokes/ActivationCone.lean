@@ -1,11 +1,14 @@
-import NavierStokes.ConeAlgebra
-import NavierStokes.StressActivation
-import NavierStokes.UniformCone
-import NavierStokes.NaturalEntrance
-import NavierStokes.ActivationBounds
-import NavierStokes.ActivationStocks
-import Mathlib.Tactic.GCongr
-import Mathlib.Topology.UniformSpace.HeineCantor
+module
+public import NavierStokes.ConeAlgebra
+public import NavierStokes.StressActivation
+public import NavierStokes.UniformCone
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.ActivationBounds
+public import NavierStokes.ActivationStocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Initial activation cone estimates

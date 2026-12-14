@@ -1,9 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Order.LeftRightNhds
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Diagonal cutoff scales from actual logarithmic limits

@@ -1,6 +1,10 @@
-import NavierStokes.R3.ActualCandidate
-import NavierStokes.ActualExteriorPrefix
-import NavierStokes.BaseAngularGrowth
+module
+public import NavierStokes.R3.ActualCandidate
+public import NavierStokes.BaseAngularGrowth
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Angular growth of the selected solution in the inner core

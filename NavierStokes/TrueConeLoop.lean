@@ -1,8 +1,12 @@
-import NavierStokes.LoopVariance
-import NavierStokes.UniformCone
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Algebra.Field.Periodic
+module
+public import NavierStokes.LoopVariance
+public import NavierStokes.UniformCone
+public import NavierStokes.ParametricRephase
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Construction of the true-cone loop

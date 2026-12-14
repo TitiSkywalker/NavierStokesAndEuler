@@ -1,6 +1,10 @@
-import Euler.TransversePacketData
-import Euler.CylinderDirichletData
-import Euler.BoundedFieldCalculus
+module
+public import Euler.TransversePacketData
+public import Euler.CylinderDirichletData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Source Hessian data construct the transverse history inverse

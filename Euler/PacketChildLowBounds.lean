@@ -1,6 +1,11 @@
-import Euler.PacketChildFieldMatch
-import Euler.PacketGeometryLowBounds
-import Euler.ParentEulerState
+module
+public import Euler.PacketChildFieldMatch
+public import Euler.PacketGeometryLowBounds
+public import Euler.ParentEulerState
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Sharp whole-horizon low-order propagation for the actual child
 fields. On good times only the negative part of f' can increase the

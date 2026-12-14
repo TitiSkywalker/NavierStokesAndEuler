@@ -1,7 +1,12 @@
-import Euler.PacketInductionStage
-import Euler.ParentOrdinaryEvolution
-import Euler.OrdinaryEulerLocalCauchy
-import Euler.SmoothL2Series
+module
+public import Euler.PacketInductionStage
+public import Euler.ParentOrdinaryEvolution
+public import Euler.OrdinaryEulerLocalCauchy
+public import Euler.SmoothL2Series
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual stage family with convergent initial data has a genuine
 positive-time Euler solution for its limiting datum. Only the already

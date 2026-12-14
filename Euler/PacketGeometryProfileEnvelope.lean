@@ -1,7 +1,11 @@
-import Euler.PacketGeometryJoinedBudget
-import Euler.ParentForwardGeometryInput
-import Euler.PacketProfileEnvelope
-import Euler.PacketParentCoefficientBounds
+module
+public import Euler.PacketGeometryJoinedBudget
+public import Euler.ParentForwardGeometryInput
+public import Euler.PacketProfileEnvelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The chosen geometric growth profile carries a polynomial amplitude
 bound. This controls the actual grade scale, including its history part. -/

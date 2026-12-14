@@ -1,4 +1,9 @@
-import Euler.GevreyGeneratingComposition
+module
+public import Euler.GevreyGeneratingComposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite generating sum for genuine derivatives.  This file derives
 the identity-map contribution and the composition estimate needed by the

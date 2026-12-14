@@ -1,6 +1,11 @@
-import Euler.PacketProfileParity
-import Euler.TransversePacketJoinedProvider
-import Euler.PacketCylinderPressureLocality
+module
+public import Euler.PacketProfileParity
+public import Euler.TransversePacketJoinedProvider
+public import Euler.PacketCylinderPressureLocality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The complete history/forward high inverse preserves the actual recursive symmetries. -/
 

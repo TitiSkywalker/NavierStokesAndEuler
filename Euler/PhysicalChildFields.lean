@@ -1,5 +1,10 @@
-import Euler.ChildParticleFieldBounds
-import Euler.PhysicalGraphFlowSupBounds
+module
+public import Euler.ChildParticleFieldBounds
+public import Euler.PhysicalGraphFlowSupBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Applying the child composition estimate to the actual physical
 graph flow. The input fields are the concrete displacement, velocity and

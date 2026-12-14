@@ -1,6 +1,11 @@
-import Euler.LinearDuhamelFrozenOperator
-import Euler.ParameterSobolevCoefficient
-import Euler.ParameterSobolevLinear
+module
+public import Euler.LinearDuhamelFrozenOperator
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative bounds for the actual frozen forward equation

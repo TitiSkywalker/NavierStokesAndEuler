@@ -1,6 +1,11 @@
-import NavierStokes.CopySolveCompatibility
-import NavierStokes.LinearWaveBounds
-import NavierStokes.HarmonicFields
+module
+public import NavierStokes.CopySolveCompatibility
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.HarmonicFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Angular invariance of constructed stripped copy and curl coefficients

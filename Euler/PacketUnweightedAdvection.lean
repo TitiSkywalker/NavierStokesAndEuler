@@ -1,4 +1,9 @@
-import Euler.PacketCylinderLinearTermBudget
+module
+public import Euler.PacketCylinderLinearTermBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal advection fields obey the same fixed coefficient costs before the final tail split. -/
 

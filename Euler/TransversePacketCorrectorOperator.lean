@@ -1,5 +1,10 @@
-import Euler.TransversePacketCylinderFields
-import Euler.TransversePacketCorrectorMean
+module
+public import Euler.TransversePacketCylinderFields
+public import Euler.TransversePacketCorrectorMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal raw-field corrector operator used by the recursive packet definition. -/
 

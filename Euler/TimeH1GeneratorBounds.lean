@@ -1,7 +1,12 @@
-import Euler.TimeH1Reconstruction
-import Euler.ContinuousPathCalculus
-import Euler.CoerciveEndpointBounds
-import Euler.TransverseEndpointBounds
+module
+public import Euler.TimeH1Reconstruction
+public import Euler.ContinuousPathCalculus
+public import Euler.CoerciveEndpointBounds
+public import Euler.TransverseEndpointBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform-time polynomial bounds from an actual L² value and generator derivative. -/
 

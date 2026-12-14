@@ -1,6 +1,11 @@
-import Euler.ViscosityCauchy
-import Euler.SobolevCauchyInterpolation
-import Euler.SobolevPathLimits
+module
+public import Euler.ViscosityCauchy
+public import Euler.SobolevCauchyInterpolation
+public import Euler.SobolevPathLimits
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong lower-Sobolev compactness of an actual uniformly bounded correction family. -/
 

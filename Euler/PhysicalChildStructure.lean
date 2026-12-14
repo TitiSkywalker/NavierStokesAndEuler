@@ -1,5 +1,10 @@
-import Euler.PhysicalGraphTimeFields
-import Euler.ChildParticleJacobian
+module
+public import Euler.PhysicalGraphTimeFields
+public import Euler.ChildParticleJacobian
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Initial identity and determinant one for the actual child coefficient
 map. These invariants pass directly to the next parent coefficient data. -/

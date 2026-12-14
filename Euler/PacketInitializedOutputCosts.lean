@@ -1,5 +1,10 @@
-import Euler.PacketInitializedUniformBounds
-import Euler.PacketPhysicalCostPolynomial
+module
+public import Euler.PacketInitializedUniformBounds
+public import Euler.PacketPhysicalCostPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One fixed polynomial controls both correction admissibility and every
 source multiplier in the same-Q shear/Hessian and graph-flow estimates. -/

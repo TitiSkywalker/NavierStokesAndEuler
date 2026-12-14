@@ -1,6 +1,11 @@
-import Euler.MeanSolenoidalReflection
-import Euler.MeanTimeTranslation
-import Euler.TimeH1ReconstructionNaturality
+module
+public import Euler.MeanSolenoidalReflection
+public import Euler.MeanTimeTranslation
+public import Euler.TimeH1ReconstructionNaturality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine spatial reflection on the mean time Hilbert spaces. -/
 

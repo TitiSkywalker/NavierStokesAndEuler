@@ -1,6 +1,11 @@
-import Euler.PacketRecursiveForcing
-import Euler.PacketSlicedAssembly
-import Euler.PacketRecursionAlgebra
+module
+public import Euler.PacketRecursiveForcing
+public import Euler.PacketSlicedAssembly
+public import Euler.PacketRecursionAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual coefficient equations of the recursively constructed packet fields. -/
 

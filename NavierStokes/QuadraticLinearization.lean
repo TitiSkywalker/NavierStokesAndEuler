@@ -1,5 +1,9 @@
-import NavierStokes.SmoothMomentRepair
-import Mathlib.Analysis.Normed.Ring.Units
+module
+public import NavierStokes.SmoothMomentRepair
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

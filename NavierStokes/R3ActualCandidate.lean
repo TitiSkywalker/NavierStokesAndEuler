@@ -1,5 +1,10 @@
-import NavierStokes.R3CompactCandidate
-import NavierStokes.ActualCandidateAssembly
+module
+public import NavierStokes.R3CompactCandidate
+public import NavierStokes.ActualCandidateAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The project's actual sums give a compact whole-space candidate

@@ -1,7 +1,11 @@
-import NavierStokes.PowerMomentMatrix
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Matrix.Normed
+module
+public import NavierStokes.PowerMomentMatrix
+public import NavierStokes.ParametricRephase
+public import Mathlib.Analysis.Matrix.Normed
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth families of actual power moment matrices

@@ -1,6 +1,9 @@
-import NavierStokes.UniformAngularReset
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.MeasureTheory.Function.Jacobian
+module
+public import NavierStokes.UniformAngularReset
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual angular history through the release and terminal tail

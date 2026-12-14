@@ -1,5 +1,10 @@
-import Euler.PacketForwardHessianError
-import Euler.PacketForwardExactFields
+module
+public import Euler.PacketForwardHessianError
+public import Euler.PacketForwardExactFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The canonical pressure Hessian of the exact forward packet differs
 from the literal primary normal tensor by its proved finite tail and

@@ -1,6 +1,11 @@
-import Euler.TransversePacketHistoryParity
-import Euler.TransversePacketJoinedCorrectorSupport
-import Euler.PacketCylinderTimeParity
+module
+public import Euler.TransversePacketHistoryParity
+public import Euler.TransversePacketJoinedCorrectorSupport
+public import Euler.PacketCylinderTimeParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint parity of the complete constructed high inverse, pressure and actual corrector. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketPhysicalNormBounds
+module
+public import Euler.PacketPhysicalNormBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual target amplification and the resulting exponential gain for

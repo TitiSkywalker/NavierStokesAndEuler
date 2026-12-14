@@ -1,5 +1,10 @@
-import Euler.CylinderDirichletData
-import Euler.FixedEndpointStrong
+module
+public import Euler.CylinderDirichletData
+public import Euler.FixedEndpointStrong
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual affine-terminal inverse on the cylinder

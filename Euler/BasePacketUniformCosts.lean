@@ -1,6 +1,11 @@
-import Euler.ParentShortForwardRadius
-import Euler.PacketSourceUniformEnvelope
-import Euler.BasePacketSetup
+module
+public import Euler.ParentShortForwardRadius
+public import Euler.PacketSourceUniformEnvelope
+public import Euler.BasePacketSetup
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The concrete compact base Euler solution supplies a uniform polynomial
 source envelope for its first packet, independent of beta and the support scale. -/

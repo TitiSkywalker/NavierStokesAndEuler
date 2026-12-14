@@ -1,5 +1,10 @@
-import Euler.LiftedSmoothTimeField
-import Euler.SmoothTimeFieldAlgebra
+module
+public import Euler.LiftedSmoothTimeField
+public import Euler.SmoothTimeFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The true lifted coefficient of an approximation plus correction has
 a small amplitude controlled by the scaled spatial field, the actual

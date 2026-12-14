@@ -1,12 +1,14 @@
-import NavierStokes.ValidDyadicBandCover
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.ActualCycleParameters
-import NavierStokes.ActualCycleCoherence
-import NavierStokes.ActualCyclePreservation
-import NavierStokes.ActualCurrentWaveSupport
-import NavierStokes.ActualParticularPotentialCoherence
-import NavierStokes.CurrentParticularPhysicalCoherence
-import NavierStokes.ActualParticularCycleData
+module
+public import NavierStokes.ValidDyadicBandCover
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.ActualCyclePreservation
+public import NavierStokes.ActualCurrentWaveSupport
+public import NavierStokes.ActualParticularPotentialCoherence
+public import NavierStokes.CurrentParticularPhysicalCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual particular waves on valid physical charts

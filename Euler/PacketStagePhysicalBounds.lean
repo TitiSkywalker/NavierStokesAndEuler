@@ -1,4 +1,9 @@
-import Euler.PacketStageRestriction
+module
+public import Euler.PacketStageRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Physical estimates on the actual shortened parent state. -/
 

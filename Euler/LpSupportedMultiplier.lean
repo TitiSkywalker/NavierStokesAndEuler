@@ -1,5 +1,9 @@
-import Euler.LpSupportedSubspace
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+public import Euler.LpSupportedSubspace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual coefficient multiplication on supported spatial L²

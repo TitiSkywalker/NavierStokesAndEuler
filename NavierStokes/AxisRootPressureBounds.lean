@@ -1,4 +1,9 @@
-import NavierStokes.NaturalAxisRange
+module
+public import NavierStokes.NaturalAxisRange
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Pressure-scaled positivity at the actual natural-axis root -/
 

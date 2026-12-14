@@ -1,6 +1,10 @@
-import Euler.MeanL2Scaling
-import Euler.LpDominatedConvergence
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+public import Euler.MeanL2Scaling
+public import Euler.LpDominatedConvergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical dilation f(x) ↦ ell*f(x/ell), including actual spatial
 derivatives and their genuine Banach-valued L² norms. -/

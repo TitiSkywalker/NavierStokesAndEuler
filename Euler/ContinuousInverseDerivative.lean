@@ -1,4 +1,9 @@
-import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+module
+public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual continuous inverse has the inverse Jacobian as its derivative.
 This is the easy half of the inverse function theorem; no differentiability

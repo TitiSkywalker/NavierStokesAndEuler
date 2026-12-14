@@ -1,5 +1,10 @@
-import NavierStokes.PrimaryODE
-import NavierStokes.CommonCoverSolve
+module
+public import NavierStokes.PrimaryODE
+public import NavierStokes.CommonCoverSolve
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The reconstructed forced solution is the actual copy solve

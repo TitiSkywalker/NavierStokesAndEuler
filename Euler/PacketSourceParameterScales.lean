@@ -1,5 +1,10 @@
-import Euler.PacketUniformFrequencyScales
-import Euler.PacketBaseGuardScales
+module
+public import Euler.PacketUniformFrequencyScales
+public import Euler.PacketBaseGuardScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Elementary bounds for the literal source parameters in (39).
 Polynomial factors include the growing base core constant and inverse

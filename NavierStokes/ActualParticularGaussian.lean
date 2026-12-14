@@ -1,5 +1,9 @@
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.ActualGaussianCoverage
+module
+public import NavierStokes.ActualParticularStageControls
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The weighted Gaussian error of the actual particular update

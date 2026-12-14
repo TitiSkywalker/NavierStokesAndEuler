@@ -1,6 +1,9 @@
-import Euler.MeanBoundaryDifference
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+module
+public import Euler.MeanBoundaryDifference
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform bounds for actual cutoff difference quotients from classical derivative bounds. -/
 

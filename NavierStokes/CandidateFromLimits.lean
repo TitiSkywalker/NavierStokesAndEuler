@@ -1,6 +1,11 @@
-import NavierStokes.PastExtension
-import NavierStokes.SpacetimeGluing
-import NavierStokes.CompactForceDecay
+module
+public import NavierStokes.PastExtension
+public import NavierStokes.SpacetimeGluing
+public import NavierStokes.CompactForceDecay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Conditional candidate construction from actual residual derivative limits

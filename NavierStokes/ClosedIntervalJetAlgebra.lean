@@ -1,5 +1,9 @@
-import NavierStokes.WeightedQuotients
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import NavierStokes.WeightedQuotients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

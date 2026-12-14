@@ -1,6 +1,11 @@
-import Euler.ParameterSobolevCostMonotone
-import Euler.CoefficientJetPressureBounds
-import Euler.PolynomialCostMajorant
+module
+public import Euler.ParameterSobolevCostMonotone
+public import Euler.CoefficientJetPressureBounds
+public import Euler.PolynomialCostMajorant
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint monotonicity and genuine polynomial formulas for fixed-order
 coefficient and pressure constants. These give uniform parent-scale bounds. -/

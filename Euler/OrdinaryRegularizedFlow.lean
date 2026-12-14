@@ -1,6 +1,10 @@
-import Euler.OrdinaryRegularizedEquation
-import Euler.OrdinaryStrongTime
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.OrdinaryRegularizedEquation
+public import Euler.OrdinaryStrongTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The regularized L² flow has genuine smooth spatial representatives,
 continuous jets of every order, and its true time derivative. -/

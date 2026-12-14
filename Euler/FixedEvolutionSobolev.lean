@@ -1,9 +1,13 @@
-import Euler.TransverseFixedSobolev
-import Euler.TimeLpAccelerationSobolev
-import Euler.TimeH1SobolevReconstruction
-import Euler.ContinuousAccelerationSobolev
-import Euler.MeanPathLpBlocks
-import Euler.PacketMajorantShift
+module
+public import Euler.TransverseFixedSobolev
+public import Euler.TimeLpAccelerationSobolev
+public import Euler.TimeH1SobolevReconstruction
+public import Euler.ContinuousAccelerationSobolev
+public import Euler.MeanPathLpBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Same-radius history acceleration and time trace

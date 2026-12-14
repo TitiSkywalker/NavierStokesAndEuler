@@ -1,4 +1,9 @@
-import Euler.PacketCorrectionRapidDecay
+module
+public import Euler.PacketCorrectionRapidDecay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal correction target and a fixed inverse-frequency packet
 amplitude give the small lifted velocity required by the finite flow

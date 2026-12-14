@@ -1,5 +1,10 @@
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualWaveRegularityData
+module
+public import NavierStokes.ActualInitialization
+public import NavierStokes.ActualWaveRegularityData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Torus periodicity of the actual seed coefficients

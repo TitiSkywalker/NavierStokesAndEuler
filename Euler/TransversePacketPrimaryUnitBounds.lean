@@ -1,5 +1,10 @@
-import Euler.TransversePacketPrimaryBudget
-import Euler.TransversePacketPrimaryPaths
+module
+public import Euler.TransversePacketPrimaryBudget
+public import Euler.TransversePacketPrimaryPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Unit-terminal-data estimates for the actual joined primary. The same

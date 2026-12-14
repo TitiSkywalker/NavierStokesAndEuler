@@ -1,5 +1,9 @@
-import Euler.SobolevHeatGenerator
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+public import Euler.SobolevHeatGenerator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual viscous term vanishes uniformly for a uniformly Sobolev-bounded approximation family. -/
 

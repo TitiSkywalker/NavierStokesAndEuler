@@ -1,4 +1,9 @@
-import Euler.PacketPrimaryPressureShear
+module
+public import Euler.PacketPrimaryPressureShear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The low-order estimates behind source (20).  The upper quadratic-form
 bound uses only the negative part of the angular derivative.  Its cost

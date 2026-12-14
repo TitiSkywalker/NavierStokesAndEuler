@@ -1,5 +1,9 @@
-import Euler.RegularizedEnergyFamily
-import Euler.FamilyNormTime
+module
+public import Euler.RegularizedEnergyFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal metric, loss, and forcing paths for the actual full-order word regularization. -/
 

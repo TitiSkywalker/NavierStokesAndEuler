@@ -1,5 +1,10 @@
-import Euler.RegularizedTopBlocks
-import Euler.SobolevWordConstraints
+module
+public import Euler.RegularizedTopBlocks
+public import Euler.SobolevWordConstraints
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every energy-order word of the actual heat-regularized mild solution obeys its genuine L² differential equation. -/
 

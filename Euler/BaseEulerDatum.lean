@@ -1,6 +1,9 @@
-import Euler.GevreyCompactProduct
-import Euler.PacketPotentialRegularity
-import Euler.MeanSolenoidalSpace
+module
+public import Euler.GevreyCompactProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The compact initial velocity in the manuscript is constructed using
 the fixed factorial-bounded outer cutoff and the actual curl potential. -/

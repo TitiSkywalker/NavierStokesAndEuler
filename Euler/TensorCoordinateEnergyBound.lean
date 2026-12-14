@@ -1,4 +1,9 @@
-import Euler.LpFiniteTensorReconstruction
+module
+public import Euler.LpFiniteTensorReconstruction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Bounding a tensor by the energies of its coordinate evaluations

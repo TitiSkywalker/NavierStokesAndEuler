@@ -1,5 +1,10 @@
-import Euler.GevreyGeneratingDerivatives
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+public import Euler.GevreyGeneratingDerivatives
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Finite-order small-flow estimates.  The only evolution input is the
 literal integral (or, in the final theorem, differential) equation for

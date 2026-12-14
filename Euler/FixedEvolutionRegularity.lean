@@ -1,8 +1,12 @@
-import Euler.TransverseFixedClassical
-import Euler.TransverseParameterRegularity
-import Euler.TimeLpAccelerationForcing
-import Euler.ContinuousAccelerationGevrey
-import Euler.TimeLpLinearity
+module
+public import Euler.TransverseFixedClassical
+public import Euler.TransverseParameterRegularity
+public import Euler.TimeLpAccelerationForcing
+public import Euler.ContinuousAccelerationGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth dependence of the actual fixed-coordinate history

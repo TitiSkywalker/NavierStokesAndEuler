@@ -1,6 +1,11 @@
-import Euler.OrdinarySmoothLimit
-import Euler.PacketFieldPhysicalSobolev
-import Euler.SmoothL2ScalingContinuity
+module
+public import Euler.OrdinarySmoothLimit
+public import Euler.PacketFieldPhysicalSobolev
+public import Euler.SmoothL2ScalingContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A series of genuine smooth spatial L² fields that is absolutely
 summable at every finite Sobolev order has one smooth L² sum. -/

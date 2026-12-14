@@ -1,6 +1,10 @@
-import Euler.PacketCylinderScalarGradient
-import Euler.CylinderConstantMapBounds
-import Euler.ParameterSobolevFiniteSum
+module
+public import Euler.PacketCylinderScalarGradient
+public import Euler.CylinderConstantMapBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual scalar pressure gradient uses one external word and keeps the same radius. -/
 

@@ -1,8 +1,12 @@
-import Euler.SmoothL2Gevrey
-import Euler.GevreyCompositionLp
-import Euler.GevreyProductLp
-import Euler.GevreyFixedShift
-import Euler.GevreyGeneratingDerivatives
+module
+public import Euler.SmoothL2Gevrey
+public import Euler.GevreyCompositionLp
+public import Euler.GevreyProductLp
+public import Euler.GevreyGeneratingDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative calculus for concrete smooth L² fields, with the outer
 factor in L² and the inner coordinate change preserving volume. -/

@@ -1,5 +1,10 @@
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.LinearWaveBounds
+module
+public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.LinearWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Assembly of the actual primary tangent field

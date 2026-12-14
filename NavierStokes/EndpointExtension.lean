@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth gluing from matching one-sided derivative jets

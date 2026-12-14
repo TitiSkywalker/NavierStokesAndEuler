@@ -1,6 +1,10 @@
-import Euler.MeanClassicalTime
-import Euler.MeanStrongGevrey
-import Euler.TimeH1ReconstructionNaturality
+module
+public import Euler.MeanClassicalTime
+public import Euler.MeanStrongGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual continuous coordinate-velocity spatial orbits

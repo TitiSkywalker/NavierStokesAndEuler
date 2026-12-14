@@ -1,5 +1,9 @@
-import Euler.DivCurlRecovery
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import Euler.DivCurlRecovery
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint spatial coordinate derivatives and uniform energy bounds for
 families supported in a fixed compact set. -/

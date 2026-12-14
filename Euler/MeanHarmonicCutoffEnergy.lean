@@ -1,5 +1,10 @@
-import Euler.MeanHarmonicDerivatives
-import Euler.MeanScalarSobolev
+module
+public import Euler.MeanHarmonicDerivatives
+public import Euler.MeanScalarSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative cutoff energy estimates used in the three-dimensional interior bound. -/
 

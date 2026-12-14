@@ -1,5 +1,10 @@
-import Euler.GevreyComposition
-import Euler.VolumeSobolevComposition
+module
+public import Euler.GevreyComposition
+public import Euler.VolumeSobolevComposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Gevrey-two composition with the outer derivatives in actual L².
 Only the inner positive derivatives are bounded in sup norm.  The outer

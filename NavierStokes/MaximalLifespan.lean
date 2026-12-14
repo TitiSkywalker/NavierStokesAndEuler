@@ -1,4 +1,9 @@
-import NavierStokes.PeriodicUniqueness
+module
+public import NavierStokes.PeriodicUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Conditional maximal classical lifespan of the candidate

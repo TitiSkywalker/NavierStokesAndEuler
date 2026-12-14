@@ -1,4 +1,9 @@
-import NavierStokes.R3.ProblemStatement
+module
+public import NavierStokes.R3.ProblemStatement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact support under spatial rescaling

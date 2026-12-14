@@ -1,5 +1,10 @@
-import Euler.ParentHistoryFrequencyGuard
-import Euler.ParentPacketNeighborScaleGuard
+module
+public import Euler.ParentHistoryFrequencyGuard
+public import Euler.ParentPacketNeighborScaleGuard
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed coefficient thresholds for the literal neighboring-label guard.
 The history reciprocal is derived from the initial geometric step, and

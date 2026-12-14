@@ -1,5 +1,10 @@
-import NavierStokes.R3.CompactEnergy
-import Mathlib.MeasureTheory.Function.L2Space
+module
+public import NavierStokes.R3.CompactEnergy
+public import Mathlib.MeasureTheory.Function.L2Space
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial Cauchy--Schwarz for the force work

@@ -1,6 +1,11 @@
-import Euler.PacketForwardInitializedProfiles
-import Euler.PacketForwardResidualBounds
-import Euler.PacketForwardApproximationBounds
+module
+public import Euler.PacketForwardInitializedProfiles
+public import Euler.PacketForwardResidualBounds
+public import Euler.PacketForwardApproximationBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite velocity, normal drift and residual estimates for the
 zero-history recursion initialized by the literal compact periodic wave. -/

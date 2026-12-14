@@ -1,4 +1,9 @@
-import Euler.TransverseBoundedGeometry
+module
+public import Euler.TransverseBoundedGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Source deformation data for the concrete transverse packet provider

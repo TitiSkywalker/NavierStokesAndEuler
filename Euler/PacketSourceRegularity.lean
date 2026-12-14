@@ -1,4 +1,9 @@
-import Euler.PacketSourceProfiles
+module
+public import Euler.PacketSourceProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal slice and scalar-pressure regularity of the actually generated source profiles. -/
 

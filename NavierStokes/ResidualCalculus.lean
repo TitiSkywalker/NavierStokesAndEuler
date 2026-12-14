@@ -1,7 +1,10 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Tactic.Abel
+module
+public import NavierStokes.ProblemStatement
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Calculus of the physical Navier--Stokes residual

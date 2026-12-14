@@ -1,7 +1,11 @@
-import Euler.ComparatorTimeShift
-import Euler.EvolutionTimeShift
-import Euler.OrdinaryEulerUniqueness
-import Mathlib.Topology.Order.IntermediateValue
+module
+public import Euler.ComparatorTimeShift
+public import Euler.EvolutionTimeShift
+public import Euler.OrdinaryEulerUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Identification after local regularity recovery

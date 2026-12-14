@@ -1,8 +1,12 @@
-import Euler.TransverseGevreyInverse
-import Euler.FixedEvolutionRegularity
-import Euler.ParameterSobolevTensorInverse
-import Euler.ParameterSobolevProductGevrey
-import Euler.ParameterSobolevLinear
+module
+public import Euler.TransverseGevreyInverse
+public import Euler.FixedEvolutionRegularity
+public import Euler.ParameterSobolevTensorInverse
+public import Euler.ParameterSobolevProductGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Same-radius fixed-Sobolev estimates for the actual transverse history

@@ -1,5 +1,9 @@
-import Euler.ParentParticleRegularity
-import Euler.ParentLagrangianEuler
+module
+public import Euler.ParentParticleRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical Euler evolution carried by a particle parent. Its
 acceleration law and the smoothness of its closed spatial slices are

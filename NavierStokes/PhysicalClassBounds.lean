@@ -1,7 +1,10 @@
-import NavierStokes.LabelSumBounds
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.LocalSignedRequest
-import NavierStokes.SpatialCurl
+module
+public import NavierStokes.LabelSumBounds
+public import NavierStokes.LocalSignedRequest
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform weighted coefficients and physical wave sums

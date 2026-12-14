@@ -1,7 +1,11 @@
-import Euler.ParentParticleInverse
-import Euler.SmoothTimeFieldParity
-import Euler.SmoothFlowParity
-import Euler.MeanPacketReflection
+module
+public import Euler.ParentParticleInverse
+public import Euler.SmoothTimeFieldParity
+public import Euler.SmoothFlowParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Oddness of the actual displacement propagates to its true velocity
 and acceleration, fixes the origin, and gives every even source

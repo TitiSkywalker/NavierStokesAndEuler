@@ -1,6 +1,11 @@
-import Euler.ParameterSobolevInverse
-import Euler.ParameterSobolevCommutator
-import Euler.ParameterWordInverse
+module
+public import Euler.ParameterSobolevInverse
+public import Euler.ParameterSobolevCommutator
+public import Euler.ParameterWordInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A single-radius inverse estimate in genuine fixed Sobolev blocks

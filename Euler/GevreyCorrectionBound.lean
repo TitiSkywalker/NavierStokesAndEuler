@@ -1,5 +1,10 @@
-import Euler.GevreyUniformConstants
-import Euler.GevreyRestriction
+module
+public import Euler.GevreyUniformConstants
+public import Euler.GevreyRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear correction forcing with explicit constants independent of the derivative cutoff. -/
 

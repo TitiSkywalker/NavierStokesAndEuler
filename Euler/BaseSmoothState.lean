@@ -1,5 +1,10 @@
-import Euler.BaseEulerState
-import Euler.ParentState
+module
+public import Euler.BaseEulerState
+public import Euler.ParentState
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The concrete compactly supported datum supplies the full recursive
 state: the physical Euler solution, all Sobolev orders, particle labels,

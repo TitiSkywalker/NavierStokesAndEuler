@@ -1,4 +1,9 @@
-import Euler.ClassicalPressureCurl
+module
+public import Euler.ClassicalPressureCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual smooth representatives of the closed divergence-free space have pointwise lifted divergence zero. -/
 

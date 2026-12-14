@@ -1,4 +1,9 @@
-import Euler.PacketBudgetTimeChange
+module
+public import Euler.PacketBudgetTimeChange
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One positive growth profile and one scalar amplitude determine all grade profiles. -/
 

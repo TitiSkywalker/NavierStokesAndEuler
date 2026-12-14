@@ -1,4 +1,9 @@
-import Euler.PacketRemainderBounds
+module
+public import Euler.PacketRemainderBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The transported primary has zero normal component, so the actual normal drift is small. -/
 

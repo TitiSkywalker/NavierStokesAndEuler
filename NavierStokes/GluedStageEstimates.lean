@@ -1,9 +1,13 @@
-import NavierStokes.ActualStageEstimates
-import NavierStokes.ActualParticularCycleData
-import NavierStokes.ActualValidBandWaves
-import NavierStokes.InitialPhysicalData
-import NavierStokes.CurrentParticularLabelBounds
-import NavierStokes.ActualCurrentParticularBounds
+module
+public import NavierStokes.ActualStageEstimates
+public import NavierStokes.ActualValidBandWaves
+public import NavierStokes.InitialPhysicalData
+public import NavierStokes.CurrentParticularLabelBounds
+public import NavierStokes.ActualCurrentParticularBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Stage estimates with the current-band particular fields

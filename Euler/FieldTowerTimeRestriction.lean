@@ -1,4 +1,9 @@
-import Euler.FieldTowerRepresentative
+module
+public import Euler.FieldTowerRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine derivative at one Sobolev order gives the same derivative at
 all lower orders of the coherent towers. -/

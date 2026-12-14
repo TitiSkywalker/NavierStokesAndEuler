@@ -1,5 +1,10 @@
-import Euler.LpCylinderRegularForward
-import Euler.LinearDuhamelSobolevGevrey
+module
+public import Euler.LpCylinderRegularForward
+public import Euler.LinearDuhamelSobolevGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Localized H3 gives actual mixed cylinder L² fixed-Hq forward estimates

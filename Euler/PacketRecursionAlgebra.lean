@@ -1,5 +1,10 @@
-import Euler.PacketLowGrades
-import Euler.FiniteGradeAssembly
+module
+public import Euler.PacketLowGrades
+public import Euler.FiniteGradeAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The coefficient equations of the literal assembled packet give the force in (14). -/
 

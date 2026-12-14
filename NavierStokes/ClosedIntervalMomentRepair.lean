@@ -1,7 +1,12 @@
-import NavierStokes.ClosedIntervalCkOperators
-import NavierStokes.MomentRepairPicard
-import NavierStokes.QuadraticLinearization
-import NavierStokes.SmoothQuadraticBranch
+module
+public import NavierStokes.ClosedIntervalCkOperators
+public import NavierStokes.MomentRepairPicard
+public import NavierStokes.QuadraticLinearization
+public import NavierStokes.SmoothQuadraticBranch
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

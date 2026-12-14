@@ -1,4 +1,9 @@
-import Euler.SobolevProductApproximation
+module
+public import Euler.SobolevProductApproximation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual pointwise multiplication on the complete cylinder Sobolev spaces Hq, q≥6. -/
 

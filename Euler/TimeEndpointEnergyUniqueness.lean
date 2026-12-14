@@ -1,6 +1,11 @@
-import Euler.TimeContinuousPrimitive
-import Euler.TimeH1WeakPairing
-import Euler.TransverseEndpointEnergy
+module
+public import Euler.TimeContinuousPrimitive
+public import Euler.TimeH1WeakPairing
+public import Euler.TransverseEndpointEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Uniqueness for an actual twice differentiable zero-endpoint path follows

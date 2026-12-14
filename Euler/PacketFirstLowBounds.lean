@@ -1,6 +1,10 @@
-import Euler.PacketForwardGeometryLowBounds
-import Euler.PacketShortTimePhysicalGrowth
-import Euler.TransversePacketTimeData
+module
+public import Euler.PacketForwardGeometryLowBounds
+public import Euler.PacketShortTimePhysicalGrowth
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! On the short base interval the actual normal and homogeneous
 velocity have absolute size at most two. This gives the first packet's

@@ -1,9 +1,13 @@
-import NavierStokes.PhysicalMeanJetBounds
-import NavierStokes.PhysicalResidualTZ
-import NavierStokes.UniformHarmonicInteraction
-import NavierStokes.AnnularEndpoint
-import NavierStokes.DiagonalResidual
-import NavierStokes.ResidualPolarGraph
+module
+public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.PhysicalResidualTZ
+public import NavierStokes.UniformHarmonicInteraction
+public import NavierStokes.AnnularEndpoint
+public import NavierStokes.ResidualPolarGraph
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical jets of the actual finite-state residual

@@ -1,5 +1,10 @@
-import Euler.LpFiniteTensorReconstruction
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A continuous multilinear map with continuous-path values gives a
 genuine continuous path of tensors. Finite spatial coordinates establish

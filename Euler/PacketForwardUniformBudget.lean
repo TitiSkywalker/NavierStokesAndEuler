@@ -1,7 +1,11 @@
-import Euler.PacketForwardUniformCosts
-import Euler.PacketForwardInitializedAllOrderBudget
-import Euler.PacketInitializedUniformBounds
-import Euler.PacketProfileEnvelope
+module
+public import Euler.PacketForwardUniformCosts
+public import Euler.PacketForwardInitializedAllOrderBudget
+public import Euler.PacketInitializedUniformBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual zero-history correction from the same fixed polynomial
 frequency comparison, together with its uniform weighted output bounds. -/

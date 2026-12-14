@@ -1,8 +1,13 @@
-import NavierStokes.SlowRecursion
-import NavierStokes.PositiveOrderMoments
-import NavierStokes.TransportPrimitive
-import NavierStokes.SlowStressSupport
-import NavierStokes.SlowResidualMatching
+module
+public import NavierStokes.SlowRecursion
+public import NavierStokes.PositiveOrderMoments
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.SlowStressSupport
+public import NavierStokes.SlowResidualMatching
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Globalization of the positive slow profiles

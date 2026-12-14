@@ -1,5 +1,9 @@
-import Euler.PacketInitializedInitialExact
-import Euler.LpSmoothField
+module
+public import Euler.PacketInitializedInitialExact
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ordinary smooth square-integrable fields realizing both actual
 initial increments, with the same concrete high and mean functions. -/

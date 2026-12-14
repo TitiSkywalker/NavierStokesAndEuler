@@ -1,6 +1,11 @@
-import Euler.ParentStateGeometry
-import Euler.ParentPacketGeometryGuards
-import Euler.PacketGeometryAssembly
+module
+public import Euler.ParentStateGeometry
+public import Euler.ParentPacketGeometryGuards
+public import Euler.PacketGeometryAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative parameters at a genuine geometric target. The matching
 certificate below is proved for the actual state renewal constructors in

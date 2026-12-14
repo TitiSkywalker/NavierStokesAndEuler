@@ -1,5 +1,10 @@
-import Euler.MeanBoundaryMixed
-import Euler.MeanSolenoidalTranslation
+module
+public import Euler.MeanBoundaryMixed
+public import Euler.MeanSolenoidalTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual translation action on homogeneous gradients and localized Newtonian operators. -/
 

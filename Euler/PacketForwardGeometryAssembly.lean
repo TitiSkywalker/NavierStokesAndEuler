@@ -1,5 +1,10 @@
-import Euler.PacketForwardGeometryData
-import Euler.PacketGeometrySourceGrowth
+module
+public import Euler.PacketForwardGeometryData
+public import Euler.PacketGeometrySourceGrowth
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first normal stage satisfies the full physical amplification
 geometry. The source normal, primary and all ODEs are the actual forward

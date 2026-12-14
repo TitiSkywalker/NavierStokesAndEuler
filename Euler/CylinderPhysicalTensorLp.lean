@@ -1,4 +1,9 @@
-import Euler.CylinderPhysicalTensor
+module
+public import Euler.CylinderPhysicalTensor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ordinary derivative tensors of the actual graph field lie in spatial
 L², with explicit frequency loss and the genuine graph-word norms. -/

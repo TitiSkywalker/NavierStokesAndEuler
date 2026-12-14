@@ -1,5 +1,10 @@
-import NavierStokes.LocalPaperHeat
-import NavierStokes.R3.Theorem
+module
+public import NavierStokes.LocalPaperHeat
+public import NavierStokes.R3.Theorem
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Localization of the same fields as the local theorem

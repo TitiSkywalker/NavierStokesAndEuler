@@ -1,6 +1,11 @@
-import Euler.PacketCylinderFieldAlgebra
-import Euler.CylinderPathAdvection
-import Euler.LpCylinderRectangularRegularity
+module
+public import Euler.PacketCylinderFieldAlgebra
+public import Euler.CylinderPathAdvection
+public import Euler.LpCylinderRectangularRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual nonlinear and coefficient operations on raw cylinder-path witnesses. -/
 

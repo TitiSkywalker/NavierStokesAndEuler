@@ -1,6 +1,11 @@
-import Euler.CorrectionTime
-import Euler.QuadraticHeatConstraint
-import Euler.LiftedTransportComponents
+module
+public import Euler.CorrectionTime
+public import Euler.QuadraticHeatConstraint
+public import Euler.LiftedTransportComponents
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine local divergence-free viscous correction for the transformed Euler equation. -/
 

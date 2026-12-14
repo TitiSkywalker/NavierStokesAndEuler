@@ -1,5 +1,10 @@
-import Euler.UnshiftedPressure
-import Euler.LowerTransportSource
+module
+public import Euler.UnshiftedPressure
+public import Euler.LowerTransportSource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual unshifted Gevrey product and lower-pressure estimates with constants independent of truncation. -/
 

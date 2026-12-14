@@ -1,8 +1,13 @@
-import Euler.RegularizedWordConvergence
-import Euler.SobolevMaximalRegularity
-import Euler.TimeLpStrongOperators
-import Euler.TimeLpLinearity
-import Euler.TimeLpObservation
+module
+public import Euler.RegularizedWordConvergence
+public import Euler.SobolevMaximalRegularity
+public import Euler.TimeLpStrongOperators
+public import Euler.TimeLpLinearity
+public import Euler.TimeLpObservation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong L²-time convergence of actual energy-order regularized state, source, and pressure words. -/
 

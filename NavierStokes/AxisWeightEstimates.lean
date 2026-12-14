@@ -1,12 +1,12 @@
-import Mathlib.Data.Nat.Choose.Vandermonde
-import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+public import Mathlib.Data.Nat.Choose.Vandermonde
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concrete coefficient estimates for the natural-axis norm

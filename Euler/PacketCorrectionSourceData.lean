@@ -1,5 +1,10 @@
-import Euler.PacketCorrectionMetric
-import Euler.PacketFieldTower
+module
+public import Euler.PacketCorrectionMetric
+public import Euler.PacketFieldTower
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual all-order correction data from the source deformation and two
 prescribed packet fields. No correction solution or energy budget is assumed. -/

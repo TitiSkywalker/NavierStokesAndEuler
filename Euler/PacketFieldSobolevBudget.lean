@@ -1,5 +1,10 @@
-import Euler.PacketFieldSobolev
-import Euler.PacketTailBound
+module
+public import Euler.PacketFieldSobolev
+public import Euler.PacketTailBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual packet word bounds give the finite weighted Sobolev budgets
 used by the nonlinear correction, with no change to the spatial radius. -/

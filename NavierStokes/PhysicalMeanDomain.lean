@@ -1,7 +1,12 @@
-import NavierStokes.MeanRankUpdate
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.TemporalMeanUpdate
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+public import NavierStokes.MeanRankUpdate
+public import NavierStokes.MeanIncrementBounds
+public import NavierStokes.TemporalMeanUpdate
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Mean reconstruction on an open slow domain

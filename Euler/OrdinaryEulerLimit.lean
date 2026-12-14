@@ -1,5 +1,10 @@
-import Euler.OrdinaryAdvectionLimit
-import Euler.OrdinaryStrongTime
+module
+public import Euler.OrdinaryAdvectionLimit
+public import Euler.OrdinaryStrongTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A common-interval Euler limit constructed from genuine smooth Euler
 evolutions. The only compactness inputs are actual uniform Sobolev

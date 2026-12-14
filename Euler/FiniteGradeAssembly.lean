@@ -1,4 +1,9 @@
-import Euler.FiniteGradeSupport
+module
+public import Euler.FiniteGradeSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reindexing the literal primary/corrector packet into its actual power coefficients. -/
 

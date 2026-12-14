@@ -1,6 +1,11 @@
-import Euler.PacketActivationConstructed
-import Euler.PacketActivationLipschitz
-import Euler.PacketActivationScales
+module
+public import Euler.PacketActivationConstructed
+public import Euler.PacketActivationLipschitz
+public import Euler.PacketActivationScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Construction of geometric source data from the actual parent strain,
 normal and stationary primary.  Only the older homogeneous frame, parent

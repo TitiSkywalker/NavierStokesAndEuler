@@ -1,4 +1,9 @@
-import NavierStokes.R3.SpatialSupportScaling
+module
+public import NavierStokes.R3.SpatialSupportScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Support after affine time and spatial rescaling

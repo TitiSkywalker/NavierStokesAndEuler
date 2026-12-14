@@ -1,5 +1,10 @@
-import Euler.ParentGeometryInitialBounds
-import Euler.PacketInitialSmoothFields
+module
+public import Euler.ParentGeometryInitialBounds
+public import Euler.PacketInitialSmoothFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine parent/geometry inputs for an initial increment. The high and
 mean fields below are the actual solved profiles, not prescribed bounds. -/

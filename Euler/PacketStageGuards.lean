@@ -1,5 +1,9 @@
-import Euler.PacketStageGeometry
-import Euler.PacketForwardGeometryLowBounds
+module
+public import Euler.PacketStageGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal forward and joined source guards for the next packet of an
 actual finite stage. The radius is one, the spike and target shear are

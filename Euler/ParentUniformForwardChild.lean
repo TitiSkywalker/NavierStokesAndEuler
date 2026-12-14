@@ -1,6 +1,11 @@
-import Euler.ParentPacketForwardChildChoice
-import Euler.PacketForwardUniformChild
-import Euler.PacketUniversalFrequency
+module
+public import Euler.ParentPacketForwardChildChoice
+public import Euler.PacketForwardUniformChild
+public import Euler.PacketUniversalFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The uniform direct-forward source comparison constructs the actual
 next parent and its k^80 labels, with the same global physical errors. -/

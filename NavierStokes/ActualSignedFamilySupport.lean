@@ -1,4 +1,9 @@
-import NavierStokes.PositiveTimeSignedData
+module
+public import NavierStokes.PositiveTimeSignedData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Support and local smoothness of the actual signed copy family

@@ -1,5 +1,10 @@
-import Euler.PacketActivationInitial
-import Euler.PacketActivationLipschitz
+module
+public import Euler.PacketActivationInitial
+public import Euler.PacketActivationLipschitz
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual source normal and the same selected terminal coordinate
 give the scaled neighboring-label initial errors.  Their constants only

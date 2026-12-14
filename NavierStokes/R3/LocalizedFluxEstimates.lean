@@ -1,6 +1,11 @@
-import NavierStokes.R3.LocalizedDifferenceEnergy
-import NavierStokes.R3.WeightedSobolev
-import NavierStokes.R3.ComparisonCutoffs
+module
+public import NavierStokes.R3.LocalizedDifferenceEnergy
+public import NavierStokes.R3.WeightedSobolev
+public import NavierStokes.R3.ComparisonCutoffs
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Non-pressure terms in the localized difference energy balance

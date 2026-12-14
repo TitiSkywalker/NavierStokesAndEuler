@@ -1,5 +1,9 @@
-import Euler.AllOrderCorrectionBudget
-import Euler.GevreyStabilityBudget
+module
+public import Euler.AllOrderCorrectionBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One concrete stability budget compares every finite realization of the same prescribed data. -/
 

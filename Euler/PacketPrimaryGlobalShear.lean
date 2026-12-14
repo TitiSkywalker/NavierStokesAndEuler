@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryScaling
-import Euler.PacketPressureFastHessian
+module
+public import Euler.PacketPrimaryScaling
+public import Euler.PacketPressureFastHessian
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The primary's literal velocity gradient at every spatial point.  Its
 fast derivative is the source shear, and the slow derivative has an

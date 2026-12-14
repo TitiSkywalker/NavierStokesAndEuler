@@ -1,7 +1,11 @@
-import Euler.PacketMeanPressureGradient
-import Euler.PacketInitializedProfiles
-import Euler.PacketJoinedSourceResidual
-import Euler.TransversePacketJoinedSupport
+module
+public import Euler.PacketMeanPressureGradient
+public import Euler.PacketInitializedProfiles
+public import Euler.PacketJoinedSourceResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initialized finite packet has a genuine pressure-gradient
 Field in the closed lifted gradient space.  Both the mean and oscillatory

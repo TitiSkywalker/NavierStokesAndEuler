@@ -1,6 +1,11 @@
-import Euler.OrdinaryH3Energy
-import Euler.OrdinaryWordTime
-import Euler.SmoothEulerEvolution
+module
+public import Euler.OrdinaryH3Energy
+public import Euler.OrdinaryWordTime
+public import Euler.SmoothEulerEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual Euler evolutions and their genuine H³ difference-energy law.
 The record contains only the fields, their classical Euler equation,

@@ -1,6 +1,11 @@
-import Euler.SmoothTimeField
-import Euler.SmoothPathTimeJets
-import Euler.BoundedPathFamily
+module
+public import Euler.SmoothTimeField
+public import Euler.SmoothPathTimeJets
+public import Euler.BoundedPathFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Constructing literal bounded smooth coefficient paths from an actual
 smooth path family and uniform bounds on its differentiated evolution. -/

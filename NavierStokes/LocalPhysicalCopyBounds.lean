@@ -1,5 +1,9 @@
-import NavierStokes.PhysicalCopyBounds
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+public import NavierStokes.PhysicalCopyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical copy bounds from local native smoothness

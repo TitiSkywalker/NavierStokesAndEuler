@@ -1,5 +1,10 @@
-import Euler.VolterraFixedPoint
-import Euler.SobolevHeatKernel
+module
+public import Euler.VolterraFixedPoint
+public import Euler.SobolevHeatKernel
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniqueness, initial traces, and genuine positive time budgets for the Volterra construction. -/
 

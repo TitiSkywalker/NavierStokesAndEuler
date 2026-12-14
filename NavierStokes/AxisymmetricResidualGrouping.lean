@@ -1,4 +1,9 @@
-import NavierStokes.HarmonicResidual
+module
+public import NavierStokes.HarmonicResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Grouping the actual residual with an independent axisymmetric alias

@@ -1,6 +1,11 @@
-import Euler.InitialH1OperatorProduct
-import Euler.TransverseEndpointUniqueness
-import Euler.TransverseFixedSpaceInverse
+module
+public import Euler.InitialH1OperatorProduct
+public import Euler.TransverseEndpointUniqueness
+public import Euler.TransverseFixedSpaceInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The nonzero-terminal variational inverse on the same fixed coordinate Hilbert

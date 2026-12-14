@@ -1,5 +1,10 @@
-import Euler.TransversePacketCorrectorSupport
-import Euler.PacketCylinderField
+module
+public import Euler.TransversePacketCorrectorSupport
+public import Euler.PacketCylinderField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual cylinder-path witnesses for the constructed transverse solution and corrector. -/
 

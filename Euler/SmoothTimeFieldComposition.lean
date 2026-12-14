@@ -1,6 +1,10 @@
-import Euler.BoundedFieldPullback
-import Euler.BoundedFieldMultilinear
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+module
+public import Euler.BoundedFieldPullback
+public import Euler.BoundedFieldMultilinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Composition with identity plus a bounded smooth displacement preserves
 the actual continuous-time bounded spatial jets. The finite Faà di Bruno

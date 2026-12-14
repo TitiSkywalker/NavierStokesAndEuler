@@ -1,5 +1,9 @@
-import Euler.BoundedLipschitzFlow
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+public import Euler.BoundedLipschitzFlow
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A bounded quadratic vector field whose radial energy vanishes has
 a genuine global flow on a real Hilbert space. Radial normalization

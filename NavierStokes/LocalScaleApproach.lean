@@ -1,6 +1,11 @@
-import NavierStokes.LocalScaleGeometry
-import NavierStokes.DiagonalResidual
-import NavierStokes.SpacetimeEndpoint
+module
+public import NavierStokes.LocalScaleGeometry
+public import NavierStokes.DiagonalResidual
+public import NavierStokes.SpacetimeEndpoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform small-scale bounds at bounded similarity radius

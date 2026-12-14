@@ -1,7 +1,11 @@
-import Euler.ConstantCorrectionData
-import Euler.ExactLiftedGraphPressure
-import Euler.FieldTowerPhysicalContinuity
-import Euler.LpSmoothField
+module
+public import Euler.ConstantCorrectionData
+public import Euler.ExactLiftedGraphPressure
+public import Euler.FieldTowerPhysicalContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! With spatial scale one and angular direction zero, the zero-angle
 slice of the actual exact lifted solution solves ordinary three-dimensional

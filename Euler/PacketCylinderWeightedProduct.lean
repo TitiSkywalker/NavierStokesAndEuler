@@ -1,4 +1,9 @@
-import Euler.PacketCylinderFieldWeight
+module
+public import Euler.PacketCylinderFieldWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Products of actual normalized fields use only the pointwise ratio of their time profiles. -/
 

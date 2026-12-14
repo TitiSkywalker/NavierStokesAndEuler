@@ -1,5 +1,9 @@
-import Euler.FinitePathTensor
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+public import Euler.FinitePathTensor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Transposing a tensor with continuous bounded path values gives an
 actual continuous path of bounded tensor fields. Finite coordinates prove

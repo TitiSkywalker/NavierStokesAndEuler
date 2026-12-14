@@ -1,5 +1,10 @@
-import Euler.SmoothCoefficientPath
-import Euler.ContinuousPathCalculus
+module
+public import Euler.SmoothCoefficientPath
+public import Euler.ContinuousPathCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth substitution of a continuous path into a smooth coefficient field

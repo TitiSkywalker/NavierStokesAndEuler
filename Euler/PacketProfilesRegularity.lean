@@ -1,4 +1,9 @@
-import Euler.PacketProfileStepRegularity
+module
+public import Euler.PacketProfileStepRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine regularity through the full literal profile recursion

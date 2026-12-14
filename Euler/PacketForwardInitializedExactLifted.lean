@@ -1,7 +1,12 @@
-import Euler.PacketInitializedExactLifted
-import Euler.PacketForwardInitializedResidualEquation
-import Euler.PacketForwardInitializedCorrectionChoice
-import Euler.PacketForwardInitializedCorrectionParity
+module
+public import Euler.PacketInitializedExactLifted
+public import Euler.PacketForwardInitializedResidualEquation
+public import Euler.PacketForwardInitializedCorrectionChoice
+public import Euler.PacketForwardInitializedCorrectionParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source budgets and the actual zero-history initialized residual construct exact
 corrected lifted packets at every sufficiently large frequency. -/

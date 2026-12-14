@@ -1,4 +1,9 @@
-import Euler.TransverseHistoryPolynomialCost
+module
+public import Euler.TransverseHistoryPolynomialCost
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual zeroth-order history costs are bounded by fixed scalar
 polynomials in the parent coefficient bounds and reciprocal horizon. -/

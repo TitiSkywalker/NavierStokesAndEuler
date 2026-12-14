@@ -1,5 +1,10 @@
-import NavierStokes.ParametricFlatFactor
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+public import NavierStokes.ParametricFlatFactor
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The flat primitive lemma with coefficients specified only near a compact
 parameter rectangle. The factor includes the manuscript's explicit `1/2`. -/

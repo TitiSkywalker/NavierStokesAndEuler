@@ -1,7 +1,12 @@
-import NavierStokes.BasePhaseGeometry
-import NavierStokes.AlignedProfileSpectralCone
-import NavierStokes.PrimaryGeometryAssembly
-import NavierStokes.LocalSignedRequest
+module
+public import NavierStokes.BasePhaseGeometry
+public import NavierStokes.AlignedProfileSpectralCone
+public import NavierStokes.PrimaryGeometryAssembly
+public import NavierStokes.LocalSignedRequest
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual primary covariance and the flat target

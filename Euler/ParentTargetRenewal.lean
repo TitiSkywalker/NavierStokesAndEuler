@@ -1,5 +1,10 @@
-import Euler.ParentRenewalParameters
-import Euler.PacketForwardGeometryLowBounds
+module
+public import Euler.ParentRenewalParameters
+public import Euler.PacketForwardGeometryLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The geometric target of the actual forward or joined primary is the
 activation time of the next parent frame. These factories are the checked

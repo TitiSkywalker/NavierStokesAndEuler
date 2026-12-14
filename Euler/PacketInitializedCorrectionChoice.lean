@@ -1,6 +1,11 @@
-import Euler.PacketInitializedAllOrderBudget
-import Euler.PacketInitializedRadius
-import Euler.PacketJoinedCoefficientBudgets
+module
+public import Euler.PacketInitializedAllOrderBudget
+public import Euler.PacketInitializedRadius
+public import Euler.PacketJoinedCoefficientBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The original source budgets produce actual correction budgets for all
 sufficiently large frequencies. Primary estimates, coefficient estimates,

@@ -1,5 +1,9 @@
-import Euler.WholeSpaceGaussianHigh
-import Euler.MeanVectorIdentities
+module
+public import Euler.WholeSpaceGaussianHigh
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The logarithmic middle heat scales for an actual elliptic curl equation. -/
 

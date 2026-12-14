@@ -1,10 +1,10 @@
-import NavierStokes.MomentRepair
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+public import NavierStokes.MomentRepair
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth dependence of quadratic moment repair

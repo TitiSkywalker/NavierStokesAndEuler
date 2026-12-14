@@ -1,4 +1,9 @@
-import Euler.TimeLpLinearity
+module
+public import Euler.TimeLpLinearity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite families of continuous and Bochner time fields, with exact norm-topology compatibility. -/
 

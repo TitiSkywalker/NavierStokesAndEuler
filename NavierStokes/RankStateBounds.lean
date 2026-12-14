@@ -1,4 +1,9 @@
-import NavierStokes.LocalRankDefect
+module
+public import NavierStokes.LocalRankDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual moving-strip bounds for the rank increment

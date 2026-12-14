@@ -1,8 +1,12 @@
-import NavierStokes.VolterraRegularity
-import NavierStokes.ParametricEvenDescent
-import NavierStokes.PositiveAxisSystem
-import NavierStokes.HolomorphicFamily
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+public import NavierStokes.VolterraRegularity
+public import NavierStokes.ParametricEvenDescent
+public import NavierStokes.PositiveAxisSystem
+public import NavierStokes.HolomorphicFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual positive-order axis solutions

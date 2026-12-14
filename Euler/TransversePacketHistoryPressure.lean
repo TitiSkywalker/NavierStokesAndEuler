@@ -1,6 +1,9 @@
-import Euler.TransversePacketHistory
-import Euler.CylinderScalarAverage
-import Euler.CylinderScalarTime
+module
+public import Euler.TransversePacketHistory
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual normalized scalar pressure for the transverse history

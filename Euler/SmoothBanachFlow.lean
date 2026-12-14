@@ -1,8 +1,13 @@
-import Euler.FiniteIntervalFlow
-import Euler.SmoothTimeSuperposition
-import Euler.SmoothImplicitLift
-import Euler.LinearFundamentalPath
-import Euler.LinearDuhamelOperator
+module
+public import Euler.FiniteIntervalFlow
+public import Euler.SmoothTimeSuperposition
+public import Euler.SmoothImplicitLift
+public import Euler.LinearFundamentalPath
+public import Euler.LinearDuhamelOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth dependence of the constructed flow on its initial position

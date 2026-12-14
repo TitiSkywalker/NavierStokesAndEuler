@@ -1,5 +1,10 @@
-import NavierStokes.UniformBlockBounds
-import NavierStokes.UniformHarmonicInteraction
+module
+public import NavierStokes.UniformBlockBounds
+public import NavierStokes.UniformHarmonicInteraction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact transport of mean bounds and residual coefficient classes

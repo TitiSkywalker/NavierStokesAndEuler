@@ -1,5 +1,10 @@
-import Euler.CylinderEndpointData
-import Euler.TransverseSourceCoefficientPath
+module
+public import Euler.CylinderEndpointData
+public import Euler.TransverseSourceCoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Evaluation of the actual cylinder coefficients at a spatial label. -/
 

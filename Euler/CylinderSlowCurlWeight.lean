@@ -1,5 +1,10 @@
-import Euler.CylinderSlowCurlTime
-import Euler.CylinderPotentialWeight
+module
+public import Euler.CylinderSlowCurlTime
+public import Euler.CylinderPotentialWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact time-profile normalization of the actual slow curl and its time derivative. -/
 

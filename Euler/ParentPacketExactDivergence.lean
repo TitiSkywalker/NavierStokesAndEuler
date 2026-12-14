@@ -1,5 +1,9 @@
-import Euler.ParentPacketExactEuler
-import Euler.PacketExactPhysicalEuler
+module
+public import Euler.ParentPacketExactEuler
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Incompressibility of the actual corrected parent velocity. The
 normalized packet uses the parent's genuine determinant-one Jacobian,

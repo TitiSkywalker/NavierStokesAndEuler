@@ -1,5 +1,10 @@
-import Euler.PacketScaledVelocitySystem
-import Euler.ClosedIntervalDerivativeExtension
+module
+public import Euler.PacketScaledVelocitySystem
+public import Euler.ClosedIntervalDerivativeExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual closed-interval packet equations feed the checked scalar

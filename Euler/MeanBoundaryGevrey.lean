@@ -1,4 +1,9 @@
-import Euler.MeanBoundaryIterated
+module
+public import Euler.MeanBoundaryIterated
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Factorial bounds for actual spatial derivatives of the localized Newtonian operator family. -/
 

@@ -1,6 +1,11 @@
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.ResidualPolarGraph
-import NavierStokes.CurrentPhysicalChartJets
+module
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.ResidualPolarGraph
+public import NavierStokes.CurrentPhysicalChartJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Normalized polar germs of the actual current particular modes

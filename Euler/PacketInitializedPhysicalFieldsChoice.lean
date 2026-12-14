@@ -1,5 +1,10 @@
-import Euler.PacketInitializedPhysicalChoice
-import Euler.PacketPhysicalPressureGevrey
+module
+public import Euler.PacketInitializedPhysicalChoice
+public import Euler.PacketPhysicalPressureGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single actual correction has small physical velocity and pressure
 force derivatives simultaneously. The first derivative of the pressure

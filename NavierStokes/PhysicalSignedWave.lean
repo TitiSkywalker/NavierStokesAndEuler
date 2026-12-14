@@ -1,8 +1,13 @@
-import NavierStokes.LocalSignedRequest
-import NavierStokes.PhysicalParticularWave
-import NavierStokes.PrimaryFieldAssembly
-import NavierStokes.PhysicalResidualNaturality
-import NavierStokes.PeriodicPhaseAssembly
+module
+public import NavierStokes.LocalSignedRequest
+public import NavierStokes.PhysicalParticularWave
+public import NavierStokes.PrimaryFieldAssembly
+public import NavierStokes.PhysicalResidualNaturality
+public import NavierStokes.PeriodicPhaseAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Signed quotient waves from one physical primary reference

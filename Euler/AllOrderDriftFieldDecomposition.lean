@@ -1,6 +1,11 @@
-import Euler.AllOrderDriftGraph
-import Euler.FieldTowerAlgebra
-import Euler.PacketInitializedExactLifted
+module
+public import Euler.AllOrderDriftGraph
+public import Euler.FieldTowerAlgebra
+public import Euler.PacketInitializedExactLifted
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise decomposition of the actual corrected velocity and pressure.
 The identities concern the constructed exact packet, not an arbitrary

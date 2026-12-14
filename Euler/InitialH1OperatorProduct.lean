@@ -1,6 +1,11 @@
-import Euler.InitialTimePrimitive
-import Euler.TimeH1FieldProduct
-import Euler.TimeWeakDerivative
+module
+public import Euler.InitialTimePrimitive
+public import Euler.TimeH1FieldProduct
+public import Euler.TimeWeakDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Initial-zero versions of the actual H¹ product and reconstruction lemmas.

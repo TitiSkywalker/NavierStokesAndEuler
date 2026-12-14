@@ -1,5 +1,10 @@
-import Euler.SobolevNonlinearCompatibility
-import Euler.CorrectionTime
+module
+public import Euler.SobolevNonlinearCompatibility
+public import Euler.CorrectionTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact restriction and time continuity of the actual order-zero correction source. -/
 

@@ -1,5 +1,10 @@
-import Euler.PacketJoinedSourceOperators
-import Euler.PacketJoinedProfilesParity
+module
+public import Euler.PacketJoinedSourceOperators
+public import Euler.PacketJoinedProfilesParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual source profiles for the complete high inverse. The primary datum is a

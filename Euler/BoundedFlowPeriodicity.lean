@@ -1,4 +1,9 @@
-import Euler.BoundedFlowContinuity
+module
+public import Euler.BoundedFlowContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Periodicity of the prescribed velocity gives exact translation
 equivariance of the constructed global flow, by ODE uniqueness. -/

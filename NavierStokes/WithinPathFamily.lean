@@ -1,4 +1,9 @@
-import NavierStokes.SmoothPathFamily
+module
+public import NavierStokes.SmoothPathFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Smooth parameter families on a convex closed domain
 

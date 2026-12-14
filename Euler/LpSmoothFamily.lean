@@ -1,5 +1,9 @@
-import Euler.LpDominatedDerivative
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.LpDominatedDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smooth parameter dependence in actual L² from square-integrable fiberwise jets. -/
 

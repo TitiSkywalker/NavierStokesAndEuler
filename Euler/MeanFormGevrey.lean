@@ -1,6 +1,11 @@
-import Euler.MeanVariationalOperator
-import Euler.HilbertCoerciveTransport
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.MeanVariationalOperator
+public import Euler.HilbertCoerciveTransport
+public import Euler.OperatorGevreyCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Polynomial factorial bounds for the full mean variational form

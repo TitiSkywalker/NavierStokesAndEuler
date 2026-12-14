@@ -1,4 +1,9 @@
-import Euler.SourcePotentialTime
+module
+public import Euler.SourcePotentialTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The potential time coefficient from an actual continuous, translation-smooth normal derivative path. -/
 

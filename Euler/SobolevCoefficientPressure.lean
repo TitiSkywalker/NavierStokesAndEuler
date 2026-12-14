@@ -1,5 +1,10 @@
-import Euler.CylinderSobolevOperators
-import Euler.H6Pressure
+module
+public import Euler.CylinderSobolevOperators
+public import Euler.H6Pressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual coefficient multiplication and the coercive projected pressure inverse as Sobolev CLMs. -/
 

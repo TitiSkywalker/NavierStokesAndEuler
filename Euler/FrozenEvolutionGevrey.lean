@@ -1,4 +1,9 @@
-import Euler.HilbertCoerciveGevrey
+module
+public import Euler.HilbertCoerciveGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Differentiating a genuine frozen-evolution identity

@@ -1,6 +1,11 @@
-import Euler.GevreyBaseTransport
-import Euler.GevreyPressureEnergy
-import Euler.WeightedForcingAlgebra
+module
+public import Euler.GevreyBaseTransport
+public import Euler.GevreyPressureEnergy
+public import Euler.WeightedForcingAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal differentiated forcing arrays and their actual finite Gevrey norms. -/
 

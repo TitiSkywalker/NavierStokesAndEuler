@@ -1,6 +1,11 @@
-import Euler.ClassicalBridge
-import Euler.InitialDataBridge
-import Euler.LpSmoothField
+module
+public import Euler.ClassicalBridge
+public import Euler.InitialDataBridge
+public import Euler.LpSmoothField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Interface to the current Euler development

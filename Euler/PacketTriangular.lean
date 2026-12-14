@@ -1,5 +1,10 @@
-import Euler.PacketPointJets
-import Euler.FiniteGradeTriangular
+module
+public import Euler.PacketPointJets
+public import Euler.FiniteGradeTriangular
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear packet operators have the triangular dependence claimed in (14). -/
 

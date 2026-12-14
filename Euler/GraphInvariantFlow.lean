@@ -1,5 +1,9 @@
-import Euler.BoundedFlowContinuity
-import Euler.EulerProof
+module
+public import Euler.BoundedFlowContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A lifted flow tangent to the oscillating graph gives an actual
 three-dimensional flow, with inverse and the projected differential

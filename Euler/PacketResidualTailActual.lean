@@ -1,5 +1,10 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketSourceRegularity
+module
+public import Euler.PacketResidualTailFields
+public import Euler.PacketSourceRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual sliced momentum coefficient equals the tail decomposition using

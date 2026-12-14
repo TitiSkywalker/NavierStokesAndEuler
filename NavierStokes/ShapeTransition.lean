@@ -1,9 +1,11 @@
-import NavierStokes.OutgoingSchedule
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.ParametricFlatFactor
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+public import NavierStokes.OutgoingSchedule
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.ParametricFlatFactor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The explicit shape transition and its reset-prefix debts

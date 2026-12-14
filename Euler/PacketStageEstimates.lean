@@ -1,6 +1,11 @@
-import Euler.PacketStageGuards
-import Euler.ParentRenewalScaleApplication
-import Euler.PacketStageLowPropagation
+module
+public import Euler.PacketStageGuards
+public import Euler.ParentRenewalScaleApplication
+public import Euler.PacketStageLowPropagation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual stage guards satisfy the fixed pressure, initial-gradient
 and frame-renewal budgets used by the induction. -/

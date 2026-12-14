@@ -1,5 +1,10 @@
-import Euler.CorrectionSourceRestriction
-import Euler.InviscidCorrectionUniqueness
+module
+public import Euler.CorrectionSourceRestriction
+public import Euler.InviscidCorrectionUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual inviscid corrections agree across compatible Sobolev levels. -/
 

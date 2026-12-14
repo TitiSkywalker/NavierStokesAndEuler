@@ -1,7 +1,12 @@
-import Euler.PacketInductionScaleBounds
-import Euler.ParentStageHorizon
-import Euler.ParentStageDirection
-import Euler.BaseFirstPacketFrame
+module
+public import Euler.PacketInductionScaleBounds
+public import Euler.ParentStageHorizon
+public import Euler.ParentStageDirection
+public import Euler.BaseFirstPacketFrame
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The invariant for a finite, actually constructed packet stage.
 All fields refer to its genuine Euler state, source guards and frame.

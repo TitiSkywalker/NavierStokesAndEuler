@@ -1,4 +1,9 @@
-import Euler.H6Pressure
+module
+public import Euler.H6Pressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Uniform finite-order product and pressure constants from bounds on the

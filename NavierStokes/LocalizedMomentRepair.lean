@@ -1,6 +1,11 @@
-import NavierStokes.SmoothCutoffs
-import NavierStokes.PowerMomentMatrix
-import NavierStokes.MomentRepair
+module
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.PowerMomentMatrix
+public import NavierStokes.MomentRepair
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constructed smooth moment repairs

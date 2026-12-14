@@ -1,5 +1,10 @@
-import Euler.SobolevDriftNorm
-import Euler.PacketCylinderFieldAdvection
+module
+public import Euler.SobolevDriftNorm
+public import Euler.PacketCylinderFieldAdvection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual four-component transport vector retains the small normal
 component separately from its three scaled spatial components. -/

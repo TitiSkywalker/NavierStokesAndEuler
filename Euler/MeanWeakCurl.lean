@@ -1,5 +1,9 @@
-import Euler.MeanSolenoidalSpace
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+module
+public import Euler.MeanSolenoidalSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary closed L² gradient space has zero distributional curl.
 For smooth representatives this gives actual pointwise symmetry of the derivative. -/

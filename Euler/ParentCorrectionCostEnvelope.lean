@@ -1,5 +1,10 @@
-import Euler.ParentCoefficientPolynomial
-import Euler.PacketCorrectionPrimitiveBounds
+module
+public import Euler.ParentCoefficientPolynomial
+public import Euler.PacketCorrectionPrimitiveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Composing the actual coefficient envelope with the parent label
 polynomial gives a single fixed polynomial in the parent size K. -/

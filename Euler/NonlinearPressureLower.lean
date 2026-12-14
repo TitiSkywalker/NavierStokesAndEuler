@@ -1,5 +1,10 @@
-import Euler.UnshiftedProducts
-import Euler.H6NonlinearPressure
+module
+public import Euler.UnshiftedProducts
+public import Euler.H6NonlinearPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The lower Sobolev pressure estimate needed for the base energy commutator. -/
 

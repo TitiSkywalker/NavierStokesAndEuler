@@ -1,6 +1,11 @@
-import Euler.BaseEulerInput
-import Euler.StaticEulerForceField
-import Euler.ParentEulerSobolev
+module
+public import Euler.BaseEulerInput
+public import Euler.StaticEulerForceField
+public import Euler.ParentEulerSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The concrete local base evolution has actual continuous L² jets for
 both velocity and pressure force. Consequently its Euler equation holds

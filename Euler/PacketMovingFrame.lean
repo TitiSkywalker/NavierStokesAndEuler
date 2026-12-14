@@ -1,5 +1,9 @@
-import Euler.PacketNormalizedPrimary
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+public import Euler.PacketNormalizedPrimary
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The oriented orthonormal frame built from the actual normalized primary.

@@ -1,5 +1,10 @@
-import Euler.PacketLiftedPiola
-import Euler.PacketAngularPotential
+module
+public import Euler.PacketLiftedPiola
+public import Euler.PacketAngularPotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The exact fast/slow splitting of the packet curl.  The angular term is the

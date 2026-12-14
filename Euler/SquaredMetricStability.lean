@@ -1,5 +1,9 @@
-import Euler.SobolevViscousEnergy
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+public import Euler.SobolevViscousEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Squared metric stability with a viscosity-sized source, including zero energy. -/
 

@@ -1,5 +1,9 @@
-import Euler.TransversePacketPiolaData
-import Euler.PacketCylinderField
+module
+public import Euler.TransversePacketPiolaData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal raw curl-corrector equals the genuine periodic Piola corrector. -/
 

@@ -1,10 +1,12 @@
-import NavierStokes.OscillatoryCurl
-import NavierStokes.HarmonicCalculus
-import NavierStokes.WeightedClasses
-import NavierStokes.PhaseJetBounds
-import NavierStokes.Scaling
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.ContDiff.WithLp
+module
+public import NavierStokes.OscillatoryCurl
+public import NavierStokes.HarmonicCalculus
+public import NavierStokes.WeightedClasses
+public import NavierStokes.PhaseJetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted classes of actual cylindrical curl corrections

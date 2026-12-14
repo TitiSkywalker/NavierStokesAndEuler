@@ -1,5 +1,10 @@
-import Euler.PacketInitialInput
-import Euler.PacketInitialScaleSummability
+module
+public import Euler.PacketInitialInput
+public import Euler.PacketInitialScaleSummability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source (22) for a sequence of the actual solved packet increments.
 Only the source parameter cap and literal scale identities are supplied;

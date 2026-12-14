@@ -1,5 +1,10 @@
-import Euler.TransverseEndpointVelocity
-import Euler.TransverseActivationTrial
+module
+public import Euler.TransverseEndpointVelocity
+public import Euler.TransverseActivationTrial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Source (26) for the actual stationary transverse solution.  The endpoint

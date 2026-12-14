@@ -1,6 +1,11 @@
-import Euler.HeatMaximalCauchy
-import Euler.RegularizedMildEquation
-import Euler.TimeLpMap
+module
+public import Euler.HeatMaximalCauchy
+public import Euler.RegularizedMildEquation
+public import Euler.TimeLpMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine maximal spatial regularity of the actual viscous mild solution, proved by strong Cauchy limits. -/
 

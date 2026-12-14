@@ -1,5 +1,10 @@
-import Euler.PacketForwardGeometryAssembly
-import Euler.PacketGeometryLowBounds
+module
+public import Euler.PacketForwardGeometryAssembly
+public import Euler.PacketGeometryLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual forward primary has the same universal good-time size
 and pressure sign as the joined primary. At time zero and on the early

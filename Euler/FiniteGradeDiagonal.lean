@@ -1,5 +1,9 @@
-import Euler.FiniteGradeAlgebra
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
+module
+public import Euler.FiniteGradeAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite residual convolution is exactly the source's sum over i+j=n. -/
 

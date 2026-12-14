@@ -1,6 +1,11 @@
-import Euler.PacketInitializedCorrectionNorms
-import Euler.PacketCorrectionGrowth
-import Euler.AllOrderDriftBudget
+module
+public import Euler.PacketInitializedCorrectionNorms
+public import Euler.PacketCorrectionGrowth
+public import Euler.AllOrderDriftBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite-order correction budgets for the initialized packet.
 All coefficient and field bounds are supplied by the checked constructions. -/

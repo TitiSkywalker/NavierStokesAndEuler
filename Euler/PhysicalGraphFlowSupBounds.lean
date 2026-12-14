@@ -1,6 +1,11 @@
-import Euler.PhysicalGraphFlowBounds
-import Euler.SmoothL2GevreyCalculus
-import Euler.SmoothFlowCoefficientPaths
+module
+public import Euler.PhysicalGraphFlowBounds
+public import Euler.SmoothL2GevreyCalculus
+public import Euler.SmoothFlowCoefficientPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform bounds needed for composition with the physical graph flow.
 The small lifted displacement controls positive derivatives of the

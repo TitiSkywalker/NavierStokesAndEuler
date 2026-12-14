@@ -1,5 +1,10 @@
-import Euler.PacketCylinderFieldSupport
-import Euler.PacketCylinderKnownJets
+module
+public import Euler.PacketCylinderFieldSupport
+public import Euler.PacketCylinderKnownJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual spatial jets outside a closed support and for angle-independent fields. -/
 

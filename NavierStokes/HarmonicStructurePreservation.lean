@@ -1,4 +1,9 @@
-import NavierStokes.HarmonicWaveInteraction
+module
+public import NavierStokes.HarmonicWaveInteraction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Structure preserved by actual harmonic block addition

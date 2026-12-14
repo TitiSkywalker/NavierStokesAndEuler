@@ -1,6 +1,11 @@
-import Euler.OrdinaryL2Integration
-import Euler.MeanOrbitSmoothL2Field
-import Euler.MeanClassicalConstraints
+module
+public import Euler.OrdinaryL2Integration
+public import Euler.MeanOrbitSmoothL2Field
+public import Euler.MeanClassicalConstraints
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine smooth L² gradient belongs to the closed ordinary gradient
 space, even when its scalar potential is not square-integrable. The

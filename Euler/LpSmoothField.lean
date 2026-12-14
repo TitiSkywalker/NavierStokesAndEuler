@@ -1,4 +1,9 @@
-import Euler.LpSmoothApproximation
+module
+public import Euler.LpSmoothApproximation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual all-order translation regularity from ordinary square-integrable spatial derivatives. -/
 

@@ -1,6 +1,11 @@
-import Euler.PacketFieldMap
-import Euler.PacketFieldSobolevBudget
-import Euler.LiftedVelocitySplit
+module
+public import Euler.PacketFieldMap
+public import Euler.PacketFieldSobolevBudget
+public import Euler.LiftedVelocitySplit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual small drift budget from the packet's spatial and normal
 word bounds, with the same radius and no full-velocity substitution. -/

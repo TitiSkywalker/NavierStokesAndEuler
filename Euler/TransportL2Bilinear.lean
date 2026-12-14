@@ -1,5 +1,10 @@
-import Euler.SobolevTransportCommutator
-import Euler.SobolevMetricTransport
+module
+public import Euler.SobolevTransportCommutator
+public import Euler.SobolevMetricTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine transport as a bounded bilinear map from Sobolev velocity and an H¹ transported field into L². -/
 

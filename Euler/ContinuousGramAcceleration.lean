@@ -1,4 +1,9 @@
-import Euler.TransverseStrongEstimates
+module
+public import Euler.TransverseStrongEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuous acceleration from the genuine Gram inverse

@@ -1,5 +1,9 @@
-import Euler.PacketNormalTimeMap
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+module
+public import Euler.PacketNormalTimeMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time derivatives of the inverse deformation and its transported normal. -/
 

@@ -1,15 +1,15 @@
-import NavierStokes.ChartScales
-import NavierStokes.GraphCalculus
-import NavierStokes.SlotGeometry
-import NavierStokes.AxisymmetricFields
-import NavierStokes.JetBounds
-import NavierStokes.PhaseCalculus
-import NavierStokes.CoordinateAlgebra
-import NavierStokes.PolarCharts
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.ChartScales
+public import NavierStokes.GraphCalculus
+public import NavierStokes.AxisymmetricFields
+public import NavierStokes.JetBounds
+public import NavierStokes.PhaseCalculus
+public import NavierStokes.CoordinateAlgebra
+public import NavierStokes.PolarCharts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical derivatives of the native graph

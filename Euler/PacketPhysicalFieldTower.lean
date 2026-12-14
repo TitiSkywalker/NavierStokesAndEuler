@@ -1,6 +1,11 @@
-import Euler.FieldTowerAlgebra
-import Euler.FlowL2Transport
-import Euler.PacketSourceCorrectionCoefficients
+module
+public import Euler.FieldTowerAlgebra
+public import Euler.FlowL2Transport
+public import Euler.PacketSourceCorrectionCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reconstruction W=κFz is a genuine all-order field tower. Its graph
 restriction and its actual inverse-flow pullback are continuous spatial L²

@@ -1,5 +1,10 @@
-import Euler.PacketGevreyProfileChoice
-import Euler.ElapsedTimePathWeight
+module
+public import Euler.PacketGevreyProfileChoice
+public import Euler.ElapsedTimePathWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual grade scale is controlled by the source bound on `alpha*g`.
 No reciprocal of alpha or extremum ratio of g enters this estimate. -/

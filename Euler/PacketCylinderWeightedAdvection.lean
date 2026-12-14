@@ -1,6 +1,11 @@
-import Euler.PacketCylinderWeightedProduct
-import Euler.PacketCylinderWeightedLinear
-import Euler.PacketCylinderCoefficientBounds
+module
+public import Euler.PacketCylinderWeightedProduct
+public import Euler.PacketCylinderWeightedLinear
+public import Euler.PacketCylinderCoefficientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius normalized bounds for the literal slow and fast packet jet expressions. -/
 

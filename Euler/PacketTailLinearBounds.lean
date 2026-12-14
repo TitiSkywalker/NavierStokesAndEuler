@@ -1,6 +1,11 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketFiniteVelocityBounds
-import Euler.PacketCylinderLinearTermBudget
+module
+public import Euler.PacketResidualTailFields
+public import Euler.PacketFiniteVelocityBounds
+public import Euler.PacketCylinderLinearTermBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The only surviving linear tail grade has the same fixed coefficient budget. -/
 

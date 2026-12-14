@@ -1,5 +1,10 @@
-import Euler.ParameterSobolevGevrey
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.ParameterSobolevGevrey
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # One-time coefficient absorption for a genuine fixed-Sobolev inverse

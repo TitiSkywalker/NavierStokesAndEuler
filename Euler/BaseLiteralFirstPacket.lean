@@ -1,6 +1,10 @@
-import Euler.BaseFirstPacketChoice
-import Euler.BaseFirstPacketScales
-import Euler.PacketSourceScaleSequence
+module
+public import Euler.BaseFirstPacketChoice
+public import Euler.BaseFirstPacketScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal base scale constructs the first actual smooth Euler
 packet state and its localized source bounds. -/

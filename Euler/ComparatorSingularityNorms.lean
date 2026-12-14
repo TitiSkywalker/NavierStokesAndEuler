@@ -1,5 +1,10 @@
-import Euler.SolutionDefinitions
-import Euler.EulerSingularity
+module
+public import Euler.SolutionDefinitions
+public import Euler.EulerSingularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The extended spatial suprema in the independent challenge agree with the
 ordinary development's bounded-function norms on every smooth Sobolev slice. -/

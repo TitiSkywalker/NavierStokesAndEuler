@@ -1,4 +1,9 @@
-import Euler.BaseEulerGevrey
+module
+public import Euler.BaseEulerGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single factorial budget for every base datum with |β|≤1.
 In particular this covers β=x₀⁻² with x₀≥1, independently of the

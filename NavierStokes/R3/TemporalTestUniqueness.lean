@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.MeasureTheory.Measure.OpenPos
+module
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Pointwise recovery from compact temporal tests -/
 

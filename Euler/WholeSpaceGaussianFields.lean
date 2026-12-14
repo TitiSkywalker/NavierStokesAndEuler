@@ -1,8 +1,12 @@
-import Euler.WholeSpaceGaussianEvolution
-import Euler.WholeSpaceGaussianLow
-import Euler.MeanSobolevBoundedField
-import Euler.OrdinaryH3Norms
-import Euler.MeanHarmonicDerivatives
+module
+public import Euler.WholeSpaceGaussianEvolution
+public import Euler.WholeSpaceGaussianLow
+public import Euler.MeanSobolevBoundedField
+public import Euler.OrdinaryH3Norms
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The heat estimates specialized to genuine ordinary smooth L² fields. -/
 

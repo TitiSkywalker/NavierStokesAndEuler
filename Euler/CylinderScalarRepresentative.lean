@@ -1,7 +1,12 @@
-import Euler.CylinderScalarPrimitive
-import Euler.CylinderScalarClassical
-import Euler.CylinderAngleRepresentative
-import Euler.AnglePrimitiveMap
+module
+public import Euler.CylinderScalarPrimitive
+public import Euler.CylinderScalarClassical
+public import Euler.CylinderAngleRepresentative
+public import Euler.AnglePrimitiveMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual scalar L² primitive represents the classical pressure integral

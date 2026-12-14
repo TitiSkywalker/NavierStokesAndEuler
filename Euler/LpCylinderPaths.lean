@@ -1,6 +1,11 @@
-import Euler.LpCylinderTranslation
-import Euler.ParameterSobolevLinear
-import Euler.ParameterSobolevLocal
+module
+public import Euler.LpCylinderTranslation
+public import Euler.ParameterSobolevLinear
+public import Euler.ParameterSobolevLocal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuous paths and actual mixed translations in supported cylinder L²

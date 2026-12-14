@@ -1,5 +1,10 @@
-import Euler.PacketInitializedAllOrderBudget
-import Euler.PolynomialCostMajorant
+module
+public import Euler.PacketInitializedAllOrderBudget
+public import Euler.PolynomialCostMajorant
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single explicit polynomial controls the five scalar costs used by
 the actual all-order packet correction. This is a uniform estimate on

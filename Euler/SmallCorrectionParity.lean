@@ -1,6 +1,9 @@
-import Euler.SmallCorrectionResidual
-import Euler.PacketFieldParityAlgebra
-import Euler.PacketCylinderJetParity
+module
+public import Euler.SmallCorrectionResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Odd static data give the genuine parity hypotheses of the constructed
 correction. In particular the actual convection residual is odd; this is

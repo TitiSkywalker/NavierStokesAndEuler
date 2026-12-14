@@ -1,5 +1,10 @@
-import Euler.SobolevRestriction
-import Euler.SobolevHeat
+module
+public import Euler.SobolevRestriction
+public import Euler.SobolevHeat
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounded actual derivative-word blocks on the complete Sobolev scale. -/
 

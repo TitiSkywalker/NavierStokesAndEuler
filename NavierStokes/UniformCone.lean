@@ -1,6 +1,10 @@
-import NavierStokes.ConeAlgebra
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Thickening
+module
+public import NavierStokes.ConeAlgebra
+public import Mathlib.Topology.MetricSpace.Thickening
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact-family uniformity and stability of the stress cone

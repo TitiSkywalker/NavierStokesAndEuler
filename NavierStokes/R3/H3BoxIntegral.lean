@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3Definitions
-import Mathlib.MeasureTheory.Integral.Pi
+module
+public import NavierStokes.R3.H3Definitions
+public import Mathlib.MeasureTheory.Integral.Pi
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 
@@ -11,7 +16,7 @@ open NavierStokes.ProblemStatement NavierStokes.PeriodicIntegration
 
 private def unitMeasure : Measure ℝ := volume.restrict (Icc 0 1)
 
-private instance : IsFiniteMeasure unitMeasure := by
+instance : IsFiniteMeasure unitMeasure := by
   unfold unitMeasure
   infer_instance
 

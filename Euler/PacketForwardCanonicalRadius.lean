@@ -1,4 +1,9 @@
-import Euler.PacketForwardRadiusPolynomial
+module
+public import Euler.PacketForwardRadiusPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Named direct-forward budgets at the literal canonical source radius. -/
 

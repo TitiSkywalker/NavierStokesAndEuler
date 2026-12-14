@@ -1,5 +1,10 @@
-import Euler.ParentGeometryChoiceCenter
-import Euler.ParentForwardInitialSupport
+module
+public import Euler.ParentGeometryChoiceCenter
+public import Euler.ParentForwardInitialSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The initial traces of the actual chosen Euler states are the same
 compact high and mean increments used in the initial-data convergence

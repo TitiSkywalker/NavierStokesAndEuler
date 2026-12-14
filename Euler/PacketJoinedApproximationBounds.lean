@@ -1,6 +1,11 @@
-import Euler.PacketJoinedUniformProfiles
-import Euler.PacketJoinedSourceSolenoidal
-import Euler.PacketNormalDriftBounds
+module
+public import Euler.PacketJoinedUniformProfiles
+public import Euler.PacketJoinedSourceSolenoidal
+public import Euler.PacketNormalDriftBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual joined packet has a bounded normalized velocity and a small normal drift. -/
 

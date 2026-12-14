@@ -1,6 +1,10 @@
-import Euler.MeanBoundaryOperator
-import Euler.PacketCrossProduct
-import Mathlib.LinearAlgebra.Matrix.Adjugate
+module
+public import Euler.MeanBoundaryOperator
+public import Euler.PacketCrossProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The finite-dimensional algebra in the curl Piola identity.  Antisymmetrizing

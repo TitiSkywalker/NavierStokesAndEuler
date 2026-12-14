@@ -1,5 +1,10 @@
-import Euler.PacketProfilesRegularity
-import Euler.PacketPrimaryRegularity
+module
+public import Euler.PacketProfilesRegularity
+public import Euler.PacketPrimaryRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual homogeneous primary and recursively solved profiles

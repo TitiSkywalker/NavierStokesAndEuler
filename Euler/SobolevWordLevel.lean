@@ -1,5 +1,10 @@
-import Euler.SobolevWordBlocks
-import Euler.SobolevGevreyOperators
+module
+public import Euler.SobolevWordBlocks
+public import Euler.SobolevGevreyOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual derivative words at any lower Sobolev level, with exact representative and norm identities. -/
 

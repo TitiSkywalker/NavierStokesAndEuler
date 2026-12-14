@@ -1,6 +1,11 @@
-import Euler.ParentPacketNeighborBounds
-import Euler.ParentPacketJoinedInput
-import Euler.PacketSourceGeometryData
+module
+public import Euler.ParentPacketNeighborBounds
+public import Euler.ParentPacketJoinedInput
+public import Euler.PacketSourceGeometryData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial variation of the actual activation history retains the
 parent's label scale.  The constants are computed from the prescribed

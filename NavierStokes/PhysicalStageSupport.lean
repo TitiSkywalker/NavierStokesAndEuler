@@ -1,6 +1,11 @@
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.MixedCandidateAssembly
-import NavierStokes.ActualInitialization
+module
+public import NavierStokes.PhysicalStageBounds
+public import NavierStokes.MixedCandidateAssembly
+public import NavierStokes.ActualInitialization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A common shrinking support for actual physical increments

@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerL2Stability
+module
+public import Euler.OrdinaryEulerL2Stability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A uniform short-time bound for a nonnegative genuine energy with
 a quadratic differential upper bound. -/

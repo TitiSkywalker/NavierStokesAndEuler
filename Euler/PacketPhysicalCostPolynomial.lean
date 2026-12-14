@@ -1,9 +1,14 @@
-import Euler.PacketCorrectionOutputPolynomial
-import Euler.PacketInitializedRadiusPolynomial
-import Euler.PacketWeightedPhysicalErrors
-import Euler.PacketExactGlobalShear
-import Euler.PacketInitializedHessianError
-import Euler.PacketLiftedFlowData
+module
+public import Euler.PacketCorrectionOutputPolynomial
+public import Euler.PacketInitializedRadiusPolynomial
+public import Euler.PacketWeightedPhysicalErrors
+public import Euler.PacketExactGlobalShear
+public import Euler.PacketInitializedHessianError
+public import Euler.PacketLiftedFlowData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed polynomial envelopes for the physical remainder, correction
 error and lifted-flow input costs. All spatial derivative orders here are

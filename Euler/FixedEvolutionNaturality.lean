@@ -1,6 +1,11 @@
-import Euler.FixedFrameNaturality
-import Euler.TransverseFixedEvolution
-import Euler.TimeH1ReconstructionNaturality
+module
+public import Euler.FixedFrameNaturality
+public import Euler.TransverseFixedEvolution
+public import Euler.TimeH1ReconstructionNaturality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Naturality of the genuine continuous Dirichlet velocity

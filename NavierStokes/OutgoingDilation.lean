@@ -1,5 +1,10 @@
-import NavierStokes.OutgoingProfile
-import NavierStokes.TerminalCompensation
+module
+public import NavierStokes.OutgoingProfile
+public import NavierStokes.TerminalCompensation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual radial dilation of the constructed outgoing profile

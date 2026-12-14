@@ -1,5 +1,10 @@
-import NavierStokes.LocalHeatPressure
-import NavierStokes.DirectAngularDiagonal
+module
+public import NavierStokes.LocalHeatPressure
+public import NavierStokes.DirectAngularDiagonal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The literal exterior heat profile in radial coordinates

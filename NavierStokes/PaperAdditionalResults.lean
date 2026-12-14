@@ -1,30 +1,35 @@
-import NavierStokes.LabelCounting
-import NavierStokes.TorusCoverDegree
-import NavierStokes.MeanLocalDefectBounds
-import NavierStokes.AxisModelBounds
-import NavierStokes.AxisInverseFactors
-import NavierStokes.NaturalAxisJointAnalytic
-import NavierStokes.NaturalExitBounds
-import NavierStokes.OutgoingNegativeSlopeCone
-import NavierStokes.AppendixJoiningResults
-import NavierStokes.ReferenceEndpointRate
-import NavierStokes.AxisRootPressureBounds
-import NavierStokes.AppendixHeatResults
-import NavierStokes.TerminalEdgePaper
-import NavierStokes.FlatPrimitivePaper
-import NavierStokes.SeedConePaper
-import NavierStokes.SeedHandbackJets
-import NavierStokes.SmoothExponentialMomentMatrix
-import NavierStokes.RegularSingularIntegral
-import NavierStokes.PositiveAxisDifferential
-import NavierStokes.PaperLocalization
-import NavierStokes.R3.H3MaximalLifespan
-import NavierStokes.GenericSummationRealization
-import NavierStokes.GenericSupportLocalSummation
-import NavierStokes.ClosedIntervalMomentRepair
-import NavierStokes.UniformQuadraticBranch
-import NavierStokes.ParameterizedMomentRepair
-import NavierStokes.ModulatedProfileJetRates
-import NavierStokes.TrueConeLoopPaper
-import NavierStokes.WholeDomainPhysicalStageTheorem
-import NavierStokes.ParticularOneSided
+module
+public import NavierStokes.LabelCounting
+public import NavierStokes.TorusCoverDegree
+public import NavierStokes.MeanLocalDefectBounds
+public import NavierStokes.AxisModelBounds
+public import NavierStokes.AxisInverseFactors
+public import NavierStokes.NaturalAxisJointAnalytic
+public import NavierStokes.NaturalExitBounds
+public import NavierStokes.OutgoingNegativeSlopeCone
+public import NavierStokes.AppendixJoiningResults
+public import NavierStokes.ReferenceEndpointRate
+public import NavierStokes.AxisRootPressureBounds
+public import NavierStokes.AppendixHeatResults
+public import NavierStokes.TerminalEdgePaper
+public import NavierStokes.FlatPrimitivePaper
+public import NavierStokes.SeedConePaper
+public import NavierStokes.SeedHandbackJets
+public import NavierStokes.SmoothExponentialMomentMatrix
+public import NavierStokes.RegularSingularIntegral
+public import NavierStokes.PositiveAxisDifferential
+public import NavierStokes.PaperLocalization
+public import NavierStokes.R3.H3MaximalLifespan
+public import NavierStokes.GenericSummationRealization
+public import NavierStokes.GenericSupportLocalSummation
+public import NavierStokes.ClosedIntervalMomentRepair
+public import NavierStokes.UniformQuadraticBranch
+public import NavierStokes.ParameterizedMomentRepair
+public import NavierStokes.ModulatedProfileJetRates
+public import NavierStokes.TrueConeLoopPaper
+public import NavierStokes.WholeDomainPhysicalStageTheorem
+public import NavierStokes.ParticularOneSided
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section

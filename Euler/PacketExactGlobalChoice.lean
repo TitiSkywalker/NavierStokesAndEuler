@@ -1,6 +1,11 @@
-import Euler.PacketExactGlobalShear
-import Euler.PacketExactPressureError
-import Euler.PacketInitializedHessianChoice
+module
+public import Euler.PacketExactGlobalShear
+public import Euler.PacketExactPressureError
+public import Euler.PacketInitializedHessianChoice
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Both global identities in source (20) for one actual exact packet.
 The velocity and canonical scalar pressure have uniform O(1/k) errors. -/

@@ -1,5 +1,10 @@
-import Euler.CylinderCompactTranslation
-import Euler.PacketPeriodicPotential
+module
+public import Euler.CylinderCompactTranslation
+public import Euler.PacketPeriodicPotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The literal compact terminal datum χ₁(y) fδ(θ) ξT.  The periodic variable

@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3UniformApproximation
-import NavierStokes.R3.H3Continuity
+module
+public import NavierStokes.R3.H3UniformApproximation
+public import NavierStokes.R3.H3Continuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Curves in the genuine whole-space H³ topology
 

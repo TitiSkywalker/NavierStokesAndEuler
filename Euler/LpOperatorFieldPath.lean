@@ -1,5 +1,10 @@
-import Euler.LpOperatorField
-import Euler.BoundedFieldTimeDerivative
+module
+public import Euler.LpOperatorField
+public import Euler.BoundedFieldTimeDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual rectangular L² frame paths and their time derivatives

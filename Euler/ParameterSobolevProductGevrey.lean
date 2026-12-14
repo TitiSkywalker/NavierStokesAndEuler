@@ -1,5 +1,9 @@
-import Euler.ParameterSobolevLinear
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.ParameterSobolevLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Multiplication preserves the radius of genuine fixed-Sobolev word blocks

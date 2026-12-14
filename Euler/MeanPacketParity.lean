@@ -1,4 +1,9 @@
-import Euler.MeanPacketReflection
+module
+public import Euler.MeanPacketReflection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Odd velocity and even normalized pressure for the actual mean provider. -/
 

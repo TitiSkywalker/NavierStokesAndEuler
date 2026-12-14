@@ -1,4 +1,9 @@
-import Euler.SmoothPathSuperposition
+module
+public import Euler.SmoothPathSuperposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smooth bounded fields on a general real normed domain, with actual
 spatial jets continuous in the uniform time-path norm. This extends the

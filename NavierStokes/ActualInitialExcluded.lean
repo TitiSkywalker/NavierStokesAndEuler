@@ -1,15 +1,18 @@
-import NavierStokes.GaugeExcludedBounds
-import NavierStokes.ActualBaseResidual
-import NavierStokes.GlobalBaseError
-import NavierStokes.SlowBaseEndpoint
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualGaussianCoverage
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualInitialMean
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.ActualPhaseJetBounds
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+public import NavierStokes.GaugeExcludedBounds
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.GlobalBaseError
+public import NavierStokes.SlowBaseEndpoint
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualInitialMean
+public import NavierStokes.ActualInitialCoherence
+public import NavierStokes.ActualPhaseJetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Excluded errors of the actual initialized state

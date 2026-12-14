@@ -1,5 +1,10 @@
-import Euler.PacketInitializedCorrectionData
-import Euler.PacketFieldDrift
+module
+public import Euler.PacketInitializedCorrectionData
+public import Euler.PacketFieldDrift
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Cutoff-independent background, derivative, drift and residual budgets
 for the actual initialized correction data. -/

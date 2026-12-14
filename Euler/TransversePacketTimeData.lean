@@ -1,6 +1,11 @@
-import Euler.TransversePacketData
-import Euler.DeformationTimeInverse
-import Euler.SourcePotentialTimePath
+module
+public import Euler.TransversePacketData
+public import Euler.DeformationTimeInverse
+public import Euler.SourcePotentialTimePath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time identities derived from the source deformation data, including the actual inverse and normal paths. -/
 

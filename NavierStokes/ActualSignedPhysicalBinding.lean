@@ -1,8 +1,13 @@
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualReferenceRebase
-import NavierStokes.TorusMeanRequestRebase
-import NavierStokes.ActualCycleParameters
+module
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualReferenceRebase
+public import NavierStokes.TorusMeanRequestRebase
+public import NavierStokes.ActualCycleParameters
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual signed family at its native reference bands

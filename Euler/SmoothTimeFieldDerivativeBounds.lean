@@ -1,4 +1,9 @@
-import Euler.SmoothTimeField
+module
+public import Euler.SmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Norms of literal derivative coefficient paths. Currying incurs no
 constant, and the bound is uniform in both the time and label variables. -/

@@ -1,4 +1,9 @@
-import Euler.LpCylinderPaths
+module
+public import Euler.LpCylinderPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual mixed translation orbits are smooth everywhere as soon as they are smooth at zero. -/
 

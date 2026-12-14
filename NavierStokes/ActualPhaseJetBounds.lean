@@ -1,6 +1,10 @@
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualGaussianCoverage
-import NavierStokes.ActualPrimaryCoherence
+module
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Ordinary jets of the selected primary phase

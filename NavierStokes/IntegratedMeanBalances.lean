@@ -1,8 +1,10 @@
-import NavierStokes.TransportPrimitive
-import NavierStokes.PressureStream
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Analysis.Calculus.Deriv.Support
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
+module
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.PressureStream
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Integrated tangential balances from actual radial differential expressions

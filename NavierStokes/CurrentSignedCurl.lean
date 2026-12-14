@@ -1,7 +1,12 @@
-import NavierStokes.ActualSignedPotentialCoherence
-import NavierStokes.ActualSignedOutputBounds
-import NavierStokes.ActualSignedCommonDynamics
-import NavierStokes.ActualPhysicalPrefixFields
+module
+public import NavierStokes.ActualSignedPotentialCoherence
+public import NavierStokes.ActualSignedOutputBounds
+public import NavierStokes.ActualSignedCommonDynamics
+public import NavierStokes.ActualPhysicalPrefixFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The curl of the actual current signed potential

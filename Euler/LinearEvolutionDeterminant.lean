@@ -1,8 +1,10 @@
-import Euler.LinearFundamentalPath
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Matrix.Normed
+module
+public import Euler.LinearFundamentalPath
+public import Mathlib.Analysis.Matrix.Normed
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Jacobi's formula in every finite dimension, and determinant preservation
 for the actual linear evolution with trace-free coefficient. -/

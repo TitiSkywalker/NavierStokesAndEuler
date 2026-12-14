@@ -1,6 +1,11 @@
-import Euler.PacketScalarPressureGrade
-import Euler.PacketForwardPrimaryBounds
-import Euler.PacketForwardForcedBounds
+module
+public import Euler.PacketScalarPressureGrade
+public import Euler.PacketForwardPrimaryBounds
+public import Euler.PacketForwardForcedBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Scalar pressure and angular pressure-gradient grade bounds for the actual
 zero-history solve. Forced grades have zero initial data; the primary keeps

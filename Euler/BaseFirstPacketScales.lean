@@ -1,7 +1,12 @@
-import Euler.BasePacketFrequencyCost
-import Euler.PacketUniversalFrequency
-import Euler.PacketLowConstants
-import Euler.PacketLowBoundPropagation
+module
+public import Euler.BasePacketFrequencyCost
+public import Euler.PacketUniversalFrequency
+public import Euler.PacketLowConstants
+public import Euler.PacketLowBoundPropagation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal polynomial first-packet scales satisfy every local,
 frequency and localized lower-bound guard after the final base choice. -/

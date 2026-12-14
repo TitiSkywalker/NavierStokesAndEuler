@@ -1,6 +1,11 @@
-import NavierStokes.OutgoingDilation
-import NavierStokes.ParametricTerminalCompensation
-import NavierStokes.HeatProfileExtension
+module
+public import NavierStokes.OutgoingDilation
+public import NavierStokes.ParametricTerminalCompensation
+public import NavierStokes.HeatProfileExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The physical heat continuation with exact terminal compensation

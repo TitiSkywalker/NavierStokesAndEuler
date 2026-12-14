@@ -1,4 +1,9 @@
-import NavierStokes.GaugeMomentBalances
+module
+public import NavierStokes.GaugeMomentBalances
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Arbitrary decay of the actual moving-gauge compactification alias

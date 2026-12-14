@@ -1,6 +1,11 @@
-import Euler.MeanContinuousPhysical
-import Euler.MeanContinuousSobolev
-import Euler.TimeH1SobolevReconstruction
+module
+public import Euler.MeanContinuousPhysical
+public import Euler.MeanContinuousSobolev
+public import Euler.TimeH1SobolevReconstruction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine mean time traces and physical fields in fixed Sobolev word blocks

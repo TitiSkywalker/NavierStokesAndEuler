@@ -1,6 +1,10 @@
-import NavierStokes.ActivationStocks
-import NavierStokes.ReferenceJetBounds
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import NavierStokes.ActivationStocks
+public import NavierStokes.ReferenceJetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The stock-driven ACT continuation and its final two ramps

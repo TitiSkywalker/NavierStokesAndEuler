@@ -1,5 +1,10 @@
-import Euler.MeanVectorIdentities
-import Euler.MeanScalarProductDerivatives
+module
+public import Euler.MeanVectorIdentities
+public import Euler.MeanScalarProductDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary curl identity for the Euler convection term on ℝ³. -/
 

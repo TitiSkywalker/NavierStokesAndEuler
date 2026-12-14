@@ -1,6 +1,11 @@
-import Euler.GevreyRestriction
-import Euler.GevreyMetricEstimate
-import Euler.MetricPathConvergence
+module
+public import Euler.GevreyRestriction
+public import Euler.GevreyMetricEstimate
+public import Euler.MetricPathConvergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite Gevrey metric energy passes to strong Sobolev limits. -/
 

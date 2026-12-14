@@ -1,5 +1,10 @@
-import Euler.TransversePacketInitial
-import Euler.TransversePacketCylinderFields
+module
+public import Euler.TransversePacketInitial
+public import Euler.TransversePacketCylinderFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The raw forward field attains the actual continuous representative of
 its prescribed supported initial coordinates. -/

@@ -1,5 +1,9 @@
-import NavierStokes.R3.ConservativeDifference
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+public import NavierStokes.R3.ConservativeDifference
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact time tests of the conservative pressure identity

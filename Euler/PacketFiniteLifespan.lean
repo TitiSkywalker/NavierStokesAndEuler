@@ -1,7 +1,12 @@
-import Euler.PacketInfiniteConstruction
-import Euler.PacketStageInitialLimit
-import Euler.PacketStageLocalExistence
-import Euler.OrdinaryEulerLifespan
+module
+public import Euler.PacketInfiniteConstruction
+public import Euler.PacketStageInitialLimit
+public import Euler.PacketStageLocalExistence
+public import Euler.OrdinaryEulerLifespan
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The limiting initial datum of the actual recursive packet family.
 Its genuine Euler solutions have a positive, finite maximal horizon. -/

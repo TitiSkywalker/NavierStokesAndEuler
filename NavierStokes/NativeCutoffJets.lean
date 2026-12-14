@@ -1,4 +1,9 @@
-import NavierStokes.ActualGaussianCoverage
+module
+public import NavierStokes.ActualGaussianCoverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Jets of the literal transported native cutoff

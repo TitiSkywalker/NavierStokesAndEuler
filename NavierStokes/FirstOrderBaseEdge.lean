@@ -1,8 +1,13 @@
-import NavierStokes.GlobalStressSupport
-import NavierStokes.SlowFirstOrderEdge
-import NavierStokes.TerminalHistoryBridge
-import NavierStokes.BaseResidual
-import NavierStokes.ModulatedProfileAssembly
+module
+public import NavierStokes.GlobalStressSupport
+public import NavierStokes.SlowFirstOrderEdge
+public import NavierStokes.TerminalHistoryBridge
+public import NavierStokes.BaseResidual
+public import NavierStokes.ModulatedProfileAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The first stress coefficient on the terminal collar

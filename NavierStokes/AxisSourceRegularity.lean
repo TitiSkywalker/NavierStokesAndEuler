@@ -1,6 +1,9 @@
-import NavierStokes.SimilarityProfile
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
+module
+public import NavierStokes.SimilarityProfile
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Radial divisibility and regular slow-order sources

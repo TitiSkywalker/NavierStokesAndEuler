@@ -1,6 +1,10 @@
-import Euler.ParentRenewalScaleCosts
-import Euler.ParentRenewalPrefix
-import Euler.PacketForwardGeometryLowBounds
+module
+public import Euler.ParentRenewalScaleCosts
+public import Euler.ParentRenewalPrefix
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The fixed scalar envelope bounds the literal lowGeometry of both
 source branches. Its inputs are the existing frame and neighbor costs,

@@ -1,5 +1,10 @@
-import Euler.OrdinaryGradientStability
-import Euler.OrdinaryEulerCauchy
+module
+public import Euler.OrdinaryGradientStability
+public import Euler.OrdinaryEulerCauchy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Common-interval smooth Euler limits under a uniform bound on the
 actual time integral of the velocity gradient. The H³ bound, all higher

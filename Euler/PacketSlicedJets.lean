@@ -1,5 +1,9 @@
-import Euler.PacketPointJets
-import Mathlib.Analysis.Calculus.Deriv.Add
+module
+public import Euler.PacketPointJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual PDE jets on a closed time interval.  Time derivatives are within the

@@ -1,5 +1,10 @@
-import Euler.CorrectionEnergyData
-import Euler.TimeLpSubintervalBound
+module
+public import Euler.CorrectionEnergyData
+public import Euler.TimeLpSubintervalBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous scalar majorants derived from actual coefficient budgets and actual nonlinear time fields. -/
 

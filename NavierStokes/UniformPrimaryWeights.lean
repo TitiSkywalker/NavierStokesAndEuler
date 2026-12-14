@@ -1,6 +1,10 @@
-import NavierStokes.LabelSumBounds
-import NavierStokes.LinearWaveBounds
-import Mathlib.Data.Countable.Defs
+module
+public import NavierStokes.LabelSumBounds
+public import NavierStokes.LinearWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform primary weights and curl estimates

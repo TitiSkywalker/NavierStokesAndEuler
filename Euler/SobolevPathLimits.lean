@@ -1,4 +1,9 @@
-import Euler.ViscosityCauchy
+module
+public import Euler.ViscosityCauchy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine norm, trace, and divergence constraints persist under actual uniform Sobolev limits. -/
 

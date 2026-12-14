@@ -1,6 +1,10 @@
-import Euler.LpSmoothApproximation
-import Euler.MeanCutoffCurlBound
-import Mathlib.MeasureTheory.Function.LpSpace.Complete
+module
+public import Euler.LpSmoothApproximation
+public import Euler.MeanCutoffCurlBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary three-dimensional H¹ product estimate. The homogeneous
 L⁶ inequality is extended from compact fields by genuine cutoff limits;

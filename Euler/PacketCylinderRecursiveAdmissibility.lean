@@ -1,6 +1,11 @@
-import Euler.PacketCylinderMeanStep
-import Euler.PacketCylinderHighSupport
-import Euler.PacketCylinderHighForcing
+module
+public import Euler.PacketCylinderMeanStep
+public import Euler.PacketCylinderHighSupport
+public import Euler.PacketCylinderHighForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal recursive high forcing is admissible for the constructed transverse inverse. -/
 

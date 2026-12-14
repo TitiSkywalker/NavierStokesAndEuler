@@ -1,11 +1,16 @@
-import NavierStokes.ReleaseMoments
-import NavierStokes.CorrectedPulseAmplitude
-import NavierStokes.FuturePressureBounds
-import NavierStokes.UniformCone
-import NavierStokes.CoordinateAlgebra
-import NavierStokes.OutgoingHistories
-import NavierStokes.CorrectedPressureBounds
-import NavierStokes.PulseCone
+module
+public import NavierStokes.ReleaseMoments
+public import NavierStokes.CorrectedPulseAmplitude
+public import NavierStokes.FuturePressureBounds
+public import NavierStokes.UniformCone
+public import NavierStokes.CoordinateAlgebra
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.CorrectedPressureBounds
+public import NavierStokes.PulseCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual outgoing tail and its cone estimates

@@ -1,7 +1,10 @@
-import NavierStokes.ActivationStocks
-import NavierStokes.JetBounds
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.ActivationStocks
+public import NavierStokes.JetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative stock bounds from actual field and history data

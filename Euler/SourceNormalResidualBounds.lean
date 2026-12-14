@@ -1,6 +1,11 @@
-import Euler.SourceNormalCoefficient
-import Euler.LpCylinderNormalBounds
-import Euler.CylinderScalarPrimitive
+module
+public import Euler.SourceNormalCoefficient
+public import Euler.LpCylinderNormalBounds
+public import Euler.CylinderScalarPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Source coefficient bounds for the actual pressure path

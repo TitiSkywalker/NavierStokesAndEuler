@@ -1,6 +1,10 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.VariableGaugeMean
-import Mathlib.Algebra.Order.Archimedean.Basic
+module
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.VariableGaugeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical jets of coherent mean fields

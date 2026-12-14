@@ -1,4 +1,9 @@
-import Euler.MeanVelocityPressure
+module
+public import Euler.MeanVelocityPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual bounded linear mean velocity inverse

@@ -1,13 +1,10 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Topology.LocallyFinite
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.ProblemStatement
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial periodization in physical Euclidean three-space

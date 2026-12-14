@@ -1,6 +1,11 @@
-import NavierStokes.R3.CompactSchwartz
-import NavierStokes.R3.ComparisonFourierSetup
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+module
+public import NavierStokes.R3.CompactSchwartz
+public import NavierStokes.R3.ComparisonFourierSetup
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weak uniqueness for the weighted Fourier representation

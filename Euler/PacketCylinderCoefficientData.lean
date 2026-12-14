@@ -1,5 +1,10 @@
-import Euler.PacketCylinderFieldProducts
-import Euler.BoundedFieldCalculus
+module
+public import Euler.PacketCylinderFieldProducts
+public import Euler.BoundedFieldCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual bounded coefficient paths identified with the raw packet coefficients. -/
 

@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerGradientControl
-import Euler.PacketPotentialRegularity
+module
+public import Euler.OrdinaryEulerGradientControl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine ordinary vorticity fields, their continuous supremum norms,
 and actual time integrals. These are literal curls of the velocity. -/

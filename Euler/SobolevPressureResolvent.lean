@@ -1,4 +1,9 @@
-import Euler.SobolevCoefficientPressure
+module
+public import Euler.SobolevCoefficientPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact resolvent identities for the actual coercive pressure operators on complete Sobolev spaces. -/
 

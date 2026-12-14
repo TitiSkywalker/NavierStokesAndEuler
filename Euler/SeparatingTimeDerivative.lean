@@ -1,4 +1,9 @@
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A continuous Banach-valued path has its strong time derivative once
 that derivative is continuous and is verified through a separating family

@@ -1,13 +1,17 @@
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualSignedNativeProfiles
-import NavierStokes.ActualPhaseJetBounds
-import NavierStokes.PositiveTimeCopyFamily
-import NavierStokes.PositiveTimeSignedData
-import NavierStokes.ActualSignedReferenceGeometry
-import NavierStokes.ActualSignedFamilySupport
-import NavierStokes.ActualSignedNativeRegularity
-import NavierStokes.ActualSignedNativeBounds
-import NavierStokes.GluedStageEstimates
+module
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualSignedNativeProfiles
+public import NavierStokes.PositiveTimeCopyFamily
+public import NavierStokes.PositiveTimeSignedData
+public import NavierStokes.ActualSignedReferenceGeometry
+public import NavierStokes.ActualSignedFamilySupport
+public import NavierStokes.ActualSignedNativeRegularity
+public import NavierStokes.ActualSignedNativeBounds
+public import NavierStokes.GluedStageEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical wave data for the actual signed cycle fields

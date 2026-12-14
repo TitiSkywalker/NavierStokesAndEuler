@@ -1,4 +1,9 @@
-import Euler.CylinderConstantMap
+module
+public import Euler.CylinderConstantMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed bounded maps preserve the same external-word radius for actual cylinder paths. -/
 

@@ -1,7 +1,12 @@
-import NavierStokes.PhysicalMeanDomain
-import NavierStokes.SignedWaveUpdate
-import NavierStokes.MeanChartCompatibility
-import NavierStokes.HarmonicWaveInteraction
+module
+public import NavierStokes.PhysicalMeanDomain
+public import NavierStokes.SignedWaveUpdate
+public import NavierStokes.MeanChartCompatibility
+public import NavierStokes.HarmonicWaveInteraction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A physical signed request on its moving radial shell

@@ -1,5 +1,10 @@
-import NavierStokes.DiagonalJetBounds
-import NavierStokes.ResidualStability
+module
+public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.ResidualStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Residual flatness from quantitative finite-stage data

@@ -1,5 +1,10 @@
-import Euler.SobolevParityOperators
-import Euler.EulerCorrectionEquation
+module
+public import Euler.SobolevParityOperators
+public import Euler.EulerCorrectionEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint odd symmetry of the actual correction source and its coercive pressure. -/
 

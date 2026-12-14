@@ -1,4 +1,9 @@
-import Euler.PacketUniformInitialBounds
+module
+public import Euler.PacketUniformInitialBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed-order source polynomial bounds for the literal initial increments.
 These use the same finite frequency guard as the constructed exact packet. -/

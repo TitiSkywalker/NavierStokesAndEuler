@@ -1,7 +1,12 @@
-import Euler.PacketFiniteFieldAlgebra
-import Euler.PacketCylinderBoundTransfer
-import Euler.PacketCylinderHighPartBounds
-import Euler.PacketTailBound
+module
+public import Euler.PacketFiniteFieldAlgebra
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketCylinderHighPartBounds
+public import Euler.PacketTailBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A finite packet sum keeps its first two grades separate from the geometric tail. -/
 

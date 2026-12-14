@@ -1,6 +1,11 @@
-import Euler.FunctionalVelocity
-import Euler.SobolevWordLevel
-import Euler.GevreyCorrectionSplit
+module
+public import Euler.FunctionalVelocity
+public import Euler.SobolevWordLevel
+public import Euler.GevreyCorrectionSplit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine external transport commutator as a bounded bilinear Sobolev operator. -/
 

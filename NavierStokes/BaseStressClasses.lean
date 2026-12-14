@@ -1,4 +1,9 @@
-import NavierStokes.BaseContextAssembly
+module
+public import NavierStokes.BaseContextAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted classes of the actual base stress

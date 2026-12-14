@@ -1,6 +1,10 @@
-import Euler.CylinderSpatialEmbedding
-import Euler.CylinderAngleAverage
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+public import Euler.CylinderSpatialEmbedding
+public import Euler.CylinderAngleAverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine bounded cylinder-to-spatial mean, defined by the adjoint of constant extension. -/
 

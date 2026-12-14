@@ -1,5 +1,10 @@
-import Euler.CylinderCoverTensor
-import Euler.CylinderDescentJets
+module
+public import Euler.CylinderCoverTensor
+public import Euler.CylinderDescentJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine descended derivative tensors of a smooth cylinder field
 lie in cylinder L² whenever its actual coordinate words do. The bound

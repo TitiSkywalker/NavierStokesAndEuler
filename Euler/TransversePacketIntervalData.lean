@@ -1,5 +1,10 @@
-import Euler.TransversePacketHistoryData
-import Euler.SmoothCoefficientTimeRestriction
+module
+public import Euler.TransversePacketHistoryData
+public import Euler.SmoothCoefficientTimeRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual source data on the history and forward time intervals

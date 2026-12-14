@@ -1,8 +1,9 @@
-import NavierStokes.R3.H3WeakEmbedding
-import NavierStokes.R3.CompactTimeIntegral
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+public import NavierStokes.R3.H3WeakEmbedding
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # L² time differentiation for compact smooth fields
 

@@ -1,4 +1,9 @@
-import Euler.CylinderSobolevSpace
+module
+public import Euler.CylinderSobolevSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous operators and exact norm comparisons on the actual complete cylinder Sobolev spaces. -/
 

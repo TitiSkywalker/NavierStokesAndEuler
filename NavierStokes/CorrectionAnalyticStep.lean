@@ -1,8 +1,13 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.CrossBasedMeanComposition
-import NavierStokes.ActualCycleExcluded
-import NavierStokes.CycleMeanEquation
-import NavierStokes.SignedCrossDefectClass
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.CrossBasedMeanComposition
+public import NavierStokes.ActualCycleExcluded
+public import NavierStokes.CycleMeanEquation
+public import NavierStokes.SignedCrossDefectClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Analytic preservation for the literal correction cycle

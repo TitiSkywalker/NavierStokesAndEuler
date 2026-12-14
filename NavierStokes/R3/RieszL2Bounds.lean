@@ -1,7 +1,11 @@
-import NavierStokes.R3.RieszPairing
-import NavierStokes.R3.SchwartzParseval
-import NavierStokes.R3.CompactSchwartz
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+public import NavierStokes.R3.RieszPairing
+public import NavierStokes.R3.CompactSchwartz
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The `L²` bound for Riesz operators on Schwartz tests

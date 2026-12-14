@@ -1,4 +1,9 @@
-import Euler.PacketSourceScaleSequence
+module
+public import Euler.PacketSourceScaleSequence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform frequency separation for polynomial source sizes. These
 costs can be placed in the same finite list as the geometric and pressure

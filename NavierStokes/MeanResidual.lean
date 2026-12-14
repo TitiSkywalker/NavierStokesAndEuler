@@ -1,5 +1,10 @@
-import NavierStokes.CylindricalResidual
-import NavierStokes.TransportPrimitive
+module
+public import NavierStokes.CylindricalResidual
+public import NavierStokes.TransportPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact angularly averaged Navier--Stokes balances

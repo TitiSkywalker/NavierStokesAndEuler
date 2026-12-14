@@ -1,6 +1,9 @@
-import Euler.ParentParticleInverse
-import Euler.SmoothFlowDeformation
-import Euler.SmoothTimeFieldRestriction
+module
+public import Euler.ParentParticleInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine ordinary flow of a smooth divergence-free velocity gives
 the first parent particle data. Its horizon can be shortened by an explicit

@@ -1,5 +1,10 @@
-import NavierStokes.AxisAnalyticRadialSeries
-import NavierStokes.HolomorphicFamilyAnalytic
+module
+public import NavierStokes.AxisAnalyticRadialSeries
+public import NavierStokes.HolomorphicFamilyAnalytic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Joint real analyticity of the actual evaluated axis profiles
 

@@ -1,6 +1,10 @@
-import NavierStokes.FlatPrimitiveFactor
-import NavierStokes.ParametricKernelBounds
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+public import NavierStokes.FlatPrimitiveFactor
+public import NavierStokes.ParametricKernelBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint dependence of terminal flat primitive factors

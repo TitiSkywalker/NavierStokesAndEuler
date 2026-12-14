@@ -1,4 +1,9 @@
-import Euler.CylinderDirichletNaturality
+module
+public import Euler.CylinderDirichletNaturality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial support is preserved by the actual zero-endpoint history inverse. -/
 

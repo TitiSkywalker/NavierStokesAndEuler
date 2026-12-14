@@ -1,4 +1,9 @@
-import Euler.PacketMajorantShift
+module
+public import Euler.PacketMajorantShift
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A polynomial base controls every surviving finite packet grade after the final factorial split. -/
 

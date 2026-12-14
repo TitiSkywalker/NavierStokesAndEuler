@@ -1,5 +1,9 @@
-import Euler.SobolevTransportCommutator
-import Euler.LowerTransportSource
+module
+public import Euler.SobolevTransportCommutator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The fixed-base transport commutator estimate with only H⁶ velocity norms. -/
 

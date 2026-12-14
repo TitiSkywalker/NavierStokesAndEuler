@@ -1,9 +1,13 @@
-import NavierStokes.ParametricTorusInverse
-import NavierStokes.SmoothFamilyTorusInverse
-import NavierStokes.PressureStream
-import NavierStokes.ChartScales
-import NavierStokes.TorusAverages
-import NavierStokes.UniformFourierAlias
+module
+public import NavierStokes.ParametricTorusInverse
+public import NavierStokes.SmoothFamilyTorusInverse
+public import NavierStokes.PressureStream
+public import NavierStokes.TorusAverages
+public import NavierStokes.UniformFourierAlias
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The exact temporal mean update

@@ -1,6 +1,10 @@
-import Euler.SmallCorrectionBounds
-import Euler.ExactLiftedPointwise
-import Euler.PacketTimeAlgebra
+module
+public import Euler.SmallCorrectionBounds
+public import Euler.ExactLiftedPointwise
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! For a static approximation the prescribed residual is exactly its
 spatial convection, at every finite Sobolev order. This verifies the

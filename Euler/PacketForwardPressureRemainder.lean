@@ -1,8 +1,11 @@
-import Euler.PacketPressureRemainder
-import Euler.PacketForwardRemainder
-import Euler.PacketForwardPressureBudgets
-import Euler.PacketForwardInitializedPressure
-import Euler.PacketPressureFastHessian
+module
+public import Euler.PacketPressureRemainder
+public import Euler.PacketForwardRemainder
+public import Euler.PacketForwardPressureBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual forward finite pressure has its actual leading angular force
 and a uniformly small covector remainder. -/

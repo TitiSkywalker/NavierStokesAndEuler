@@ -1,9 +1,12 @@
-import NavierStokes.EndpointCoordinates
-import NavierStokes.ModulatedExterior
-import NavierStokes.FinalSlowBase
-import NavierStokes.JointResidualLimits
-import NavierStokes.SpacetimeGluing
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+public import NavierStokes.EndpointCoordinates
+public import NavierStokes.ModulatedExterior
+public import NavierStokes.FinalSlowBase
+public import NavierStokes.JointResidualLimits
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Endpoint extensions of the actual summed slow base

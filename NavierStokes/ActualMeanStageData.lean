@@ -1,6 +1,9 @@
-import NavierStokes.ActualMeanPhysicalData
-import NavierStokes.LocalAngularDiagonal
-import NavierStokes.PhysicalStageSupport
+module
+public import NavierStokes.ActualMeanPhysicalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Angular stage data for the actual physical means

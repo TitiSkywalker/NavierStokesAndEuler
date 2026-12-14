@@ -1,5 +1,10 @@
-import NavierStokes.SmoothPowerMomentMatrix
-import NavierStokes.ExponentialMomentMatrix
+module
+public import NavierStokes.SmoothPowerMomentMatrix
+public import NavierStokes.ExponentialMomentMatrix
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth parameter families of exponential bump moments

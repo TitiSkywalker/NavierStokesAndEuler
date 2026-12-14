@@ -1,9 +1,10 @@
-import Euler.PacketSourceCorrectionCoefficients
-import Euler.TransversePacketTimeData
-import Euler.PacketCylinderFieldAlgebra
-import Euler.PacketSlicedResidual
-import Euler.LpCylinderFullTime
-import Euler.CylinderPathBilinear
+module
+public import Euler.PacketSourceCorrectionCoefficients
+public import Euler.TransversePacketTimeData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time and spatial derivatives of z = k F⁻¹ W.  The inverse
 derivative is derived from the prescribed deformation, including at the

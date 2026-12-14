@@ -1,6 +1,10 @@
-import Euler.GevreyDifferentiatedEquation
-import Euler.RegularizedEnergyFamily
-import Euler.SobolevWordBlockCoordinates
+module
+public import Euler.GevreyDifferentiatedEquation
+public import Euler.RegularizedEnergyFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact concatenated coordinates connecting energy regularization to the actual external/base Gevrey forcing. -/
 

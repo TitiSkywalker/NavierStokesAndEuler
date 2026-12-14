@@ -1,6 +1,10 @@
-import NavierStokes.ClosedIntervalJetAlgebra
-import NavierStokes.NaturalAxisData
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+public import NavierStokes.ClosedIntervalJetAlgebra
+public import NavierStokes.NaturalAxisData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Parameter-jet comparison for the actual five cumulative seed histories

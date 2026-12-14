@@ -1,5 +1,10 @@
-import Euler.TransversePacketCorrectorOperator
-import Euler.PacketPotentialParity
+module
+public import Euler.TransversePacketCorrectorOperator
+public import Euler.PacketPotentialParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal corrector preserves joint odd parity under the actual even inverse deformation. -/
 

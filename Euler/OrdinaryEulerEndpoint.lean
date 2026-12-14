@@ -1,6 +1,11 @@
-import Euler.OrdinaryEulerRescaling
-import Euler.OrdinaryEulerUniqueness
-import Euler.OrdinaryGradientLimit
+module
+public import Euler.OrdinaryEulerRescaling
+public import Euler.OrdinaryEulerUniqueness
+public import Euler.OrdinaryGradientLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine smooth endpoint under a finite gradient integral. Shorter
 Euler solutions are rescaled to a common interval; the already proved

@@ -1,6 +1,11 @@
-import Euler.SobolevTopBlocks
-import Euler.TimeLp
-import Euler.QuadraticCauchy
+module
+public import Euler.SobolevTopBlocks
+public import Euler.TimeLp
+public import Euler.QuadraticCauchy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong time-space completion controlled by genuine finite spatial derivative blocks. -/
 

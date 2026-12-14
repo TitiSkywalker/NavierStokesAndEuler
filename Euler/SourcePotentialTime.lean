@@ -1,5 +1,10 @@
-import Euler.SourcePotentialTimeCoefficient
-import Euler.CylinderPotentialTime
+module
+public import Euler.SourcePotentialTimeCoefficient
+public import Euler.CylinderPotentialTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source vector potential has its genuine, explicitly constructed time derivative. -/
 

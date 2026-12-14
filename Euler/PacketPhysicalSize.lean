@@ -1,4 +1,9 @@
-import Euler.PacketScaledVelocity
+module
+public import Euler.PacketScaledVelocity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual physical norms and normalized next-frame coupling in the scaled

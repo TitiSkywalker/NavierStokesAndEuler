@@ -1,9 +1,14 @@
-import Euler.PacketPhysicalLowBounds
-import Euler.ParentPacketExactPressure
-import Euler.ParentParticleInverse
-import Euler.ParentPacketHistoryLowBounds
-import Euler.PacketExactShearError
-import Euler.PacketExactPressureError
+module
+public import Euler.PacketPhysicalLowBounds
+public import Euler.ParentPacketExactPressure
+public import Euler.ParentParticleInverse
+public import Euler.ParentPacketHistoryLowBounds
+public import Euler.PacketExactShearError
+public import Euler.PacketExactPressureError
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal rescaling and field identities for a child packet.  The
 physical velocity gradient and scalar-pressure Hessian retain the

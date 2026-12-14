@@ -1,7 +1,12 @@
-import Euler.SourceCylinderMeanZero
-import Euler.SourceCylinderPressureSource
-import Euler.SourceCylinderClassicalEquation
-import Euler.CylinderScalarAverage
+module
+public import Euler.SourceCylinderMeanZero
+public import Euler.SourceCylinderPressureSource
+public import Euler.SourceCylinderClassicalEquation
+public import Euler.CylinderScalarAverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The solved normal pressure source has zero angular mean

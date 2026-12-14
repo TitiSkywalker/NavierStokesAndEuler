@@ -1,6 +1,11 @@
-import Euler.TerminalTimePrimitive
-import Euler.TransverseVariationalOperator
-import Euler.TransverseFrameCoordinates
+module
+public import Euler.TerminalTimePrimitive
+public import Euler.TransverseVariationalOperator
+public import Euler.TransverseFrameCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual zero-endpoint transverse displacement inverse

@@ -1,11 +1,15 @@
-import Euler.CorrectionSourceRestriction
-import Euler.QuadraticSourceLimit
-import Euler.IntegralPathLimit
-import Euler.SobolevPathLimits
-import Euler.ViscosityDefect
-import Euler.CorrectionLimitPathDerivative
-import Euler.ViscousPathDerivative
-import Euler.ViscousSourcePathLimit
+module
+public import Euler.CorrectionSourceRestriction
+public import Euler.QuadraticSourceLimit
+public import Euler.IntegralPathLimit
+public import Euler.SobolevPathLimits
+public import Euler.ViscosityDefect
+public import Euler.CorrectionLimitPathDerivative
+public import Euler.ViscousSourcePathLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal inviscid correction equation follows from the actual strongly convergent viscous family. -/
 

@@ -1,4 +1,9 @@
-import Euler.SobolevTranslationDifferentiation
+module
+public import Euler.SobolevTranslationDifferentiation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine restrictions between any two finite cylinder Sobolev orders. -/
 

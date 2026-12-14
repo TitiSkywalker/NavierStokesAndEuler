@@ -1,5 +1,9 @@
-import Euler.EulerProof
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+public import Euler.EulerProof
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The endpoint Schur complement of a coercive quadratic form.  The stationary

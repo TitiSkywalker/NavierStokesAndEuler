@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerVorticity
-import Euler.MeanVectorIdentities
+module
+public import Euler.OrdinaryEulerVorticity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Scalar components of genuine smooth velocity and vorticity fields,
 their exact elliptic identity, and a fixed coordinate operator bound. -/

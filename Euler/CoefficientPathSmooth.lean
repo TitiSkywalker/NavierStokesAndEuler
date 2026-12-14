@@ -1,6 +1,11 @@
-import Euler.CoefficientPathOrbit
-import Euler.LpCylinderRectangular
-import Euler.AllOrderCorrectionData
+module
+public import Euler.CoefficientPathOrbit
+public import Euler.LpCylinderRectangular
+public import Euler.AllOrderCorrectionData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine bounded smooth cylinder coefficients and all their derivative
 jets are constructed from the actual coefficient translation orbit. -/

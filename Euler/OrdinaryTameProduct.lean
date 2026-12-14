@@ -1,5 +1,10 @@
-import Euler.OrdinaryWordInterpolation
-import Euler.OrdinaryH3Products
+module
+public import Euler.OrdinaryWordInterpolation
+public import Euler.OrdinaryH3Products
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Tame products of genuine ordinary derivatives.  The low norm is
 H³ and the high norm has any integer order at least three.  The only

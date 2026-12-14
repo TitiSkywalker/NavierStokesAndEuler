@@ -1,6 +1,11 @@
-import Euler.TimeLpAccelerationForcing
-import Euler.TimeLpGramSobolev
-import Euler.ParameterSobolevAcceleration
+module
+public import Euler.TimeLpAccelerationForcing
+public import Euler.TimeLpGramSobolev
+public import Euler.ParameterSobolevAcceleration
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual projected acceleration in the same fixed Sobolev word blocks. -/
 

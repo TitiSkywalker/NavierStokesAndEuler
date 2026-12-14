@@ -1,4 +1,9 @@
-import Euler.FieldTowerRepresentative
+module
+public import Euler.FieldTowerRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual algebra of coherent all-order fields, including multiplication
 by the genuine coefficient towers of the source deformation. -/

@@ -1,6 +1,11 @@
-import Euler.ContinuousPathComposition
-import Euler.TransverseGramPath
-import Euler.TransverseStrongEstimates
+module
+public import Euler.ContinuousPathComposition
+public import Euler.TransverseGramPath
+public import Euler.TransverseStrongEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine inverse Gram calculus in the uniform time norm

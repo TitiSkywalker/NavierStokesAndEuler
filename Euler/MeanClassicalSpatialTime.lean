@@ -1,5 +1,10 @@
-import Euler.MeanContinuousPhysical
-import Euler.MeanPathTimeDerivative
+module
+public import Euler.MeanContinuousPhysical
+public import Euler.MeanPathTimeDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Classical spatial representatives of the actual mean time evolution

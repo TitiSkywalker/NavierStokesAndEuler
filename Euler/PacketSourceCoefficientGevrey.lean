@@ -1,5 +1,10 @@
-import Euler.PacketSourceCorrectionCoefficients
-import Euler.PacketMatrixCoefficientGevrey
+module
+public import Euler.PacketSourceCorrectionCoefficients
+public import Euler.PacketMatrixCoefficientGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source bounds for the actual pressure metric, linear coefficient and
 three quadratic coefficients.  Their common coefficient radius and amplitudes

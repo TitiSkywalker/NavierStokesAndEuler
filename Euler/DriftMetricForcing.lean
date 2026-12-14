@@ -1,5 +1,10 @@
-import Euler.DriftNonlinearEstimate
-import Euler.DriftEnergyConstants
+module
+public import Euler.DriftNonlinearEstimate
+public import Euler.DriftEnergyConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual correction forcing in metric energy with distinct full-background and small-drift budgets. -/
 

@@ -1,5 +1,10 @@
-import Euler.ProjectedEnergyForcing
-import Euler.SobolevWordValueIdentity
+module
+public import Euler.ProjectedEnergyForcing
+public import Euler.SobolevWordValueIdentity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact energy forcing from the literal raw, projected, and signed-pressure field identities. -/
 

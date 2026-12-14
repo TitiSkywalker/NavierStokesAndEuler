@@ -1,4 +1,9 @@
-import Euler.GaussianHeatSmoothing
+module
+public import Euler.GaussianHeatSmoothing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine four-coordinate cylinder heat semigroup and simultaneous derivative gain. -/
 

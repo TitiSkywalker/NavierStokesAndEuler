@@ -1,6 +1,11 @@
-import Euler.ParentEulerChild
-import Euler.ParentEulerSobolev
-import Euler.ParentPacketSobolevFields
+module
+public import Euler.ParentEulerChild
+public import Euler.ParentEulerSobolev
+public import Euler.ParentPacketSobolevFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed child Euler evolution remains in the actual
 all-order spatial Sobolev class. Its fields are the parent fields plus

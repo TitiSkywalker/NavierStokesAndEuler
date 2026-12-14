@@ -1,5 +1,10 @@
-import Euler.BasePacketSetup
-import Euler.ParentHomogeneousPacketLowBounds
+module
+public import Euler.BasePacketSetup
+public import Euler.ParentHomogeneousPacketLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first packet's size and sign hypotheses are proved for the
 concrete base solution on its actual restricted horizon. -/

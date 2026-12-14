@@ -1,5 +1,9 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.MeasureTheory.Integral.Prod
+module
+public import NavierStokes.R3.ComparisonSetup
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Cancellation in the heat-kernel commutator

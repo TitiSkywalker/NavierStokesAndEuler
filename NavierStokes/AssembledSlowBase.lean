@@ -1,12 +1,16 @@
-import NavierStokes.GlobalSlowProfiles
-import NavierStokes.ParametricRadialExtension
-import NavierStokes.SlowBorelBase
-import NavierStokes.ModulatedHistories
-import NavierStokes.ModulatedCone
-import NavierStokes.ReservedPatches
-import NavierStokes.NominalProfile
-import NavierStokes.ActualSlowAxis
-import NavierStokes.NaturalCoefficientBridge
+module
+public import NavierStokes.GlobalSlowProfiles
+public import NavierStokes.ParametricRadialExtension
+public import NavierStokes.ModulatedHistories
+public import NavierStokes.ModulatedCone
+public import NavierStokes.ReservedPatches
+public import NavierStokes.NominalProfile
+public import NavierStokes.ActualSlowAxis
+public import NavierStokes.NaturalCoefficientBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Assembling the actual global slow coefficients and their common base

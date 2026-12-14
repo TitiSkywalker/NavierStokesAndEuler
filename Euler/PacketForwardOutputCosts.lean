@@ -1,7 +1,12 @@
-import Euler.PacketForwardUniformBudget
-import Euler.PacketInitializedOutputCosts
-import Euler.PacketForwardGlobalShear
-import Euler.PacketForwardHessianError
+module
+public import Euler.PacketForwardUniformBudget
+public import Euler.PacketInitializedOutputCosts
+public import Euler.PacketForwardGlobalShear
+public import Euler.PacketForwardHessianError
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The direct-forward physical output costs obey the same fixed
 polynomial envelope, with no bound on extrema of the growth profile. -/

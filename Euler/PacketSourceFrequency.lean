@@ -1,5 +1,9 @@
-import Euler.PacketCorrectionScalar
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+public import Euler.PacketCorrectionScalar
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal source truncation floor(k^ϑ), ϑ=10⁻⁶, meets the packet
 and correction guards from finitely many fixed-cost bounds. -/

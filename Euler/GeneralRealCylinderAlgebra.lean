@@ -1,5 +1,10 @@
-import Euler.GeneralCylinderAlgebra
-import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+module
+public import Euler.GeneralCylinderAlgebra
+public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual real and scalar-vector cylinder multiplication at every fixed Sobolev order q≥6. -/
 

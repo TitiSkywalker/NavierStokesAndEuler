@@ -1,5 +1,10 @@
-import Euler.ParentGeometryChoiceCenter
-import Euler.ParentTargetRenewal
+module
+public import Euler.ParentGeometryChoiceCenter
+public import Euler.ParentTargetRenewal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual frame renewal for the very correction and flow chosen by
 the geometric packet factories. Center source matching is derived. -/

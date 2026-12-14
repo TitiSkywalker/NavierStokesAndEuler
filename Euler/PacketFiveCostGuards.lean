@@ -1,4 +1,9 @@
-import Euler.PacketFiveCostPolynomial
+module
+public import Euler.PacketFiveCostPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform, explicit frequency guards for the actual packet correction.
 A single polynomial source bound suffices simultaneously for all five

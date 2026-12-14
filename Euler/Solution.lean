@@ -1,10 +1,15 @@
-import Euler.InitialDataBridge
-import Euler.ComparatorLocalEvolution
-import Euler.ComparatorIdentification
-import Euler.CanonicalVorticityConfinement
-import Euler.CompactVorticityContradiction
-import Euler.EulerFiniteLifespan
-import Euler.ComparatorMaximalSolution
+module
+public import Euler.InitialDataBridge
+public import Euler.ComparatorLocalEvolution
+public import Euler.ComparatorIdentification
+public import Euler.CanonicalVorticityConfinement
+public import Euler.CompactVorticityContradiction
+public import Euler.EulerFiniteLifespan
+public import Euler.ComparatorMaximalSolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The independent solution to the unforced Euler Comparator challenge.

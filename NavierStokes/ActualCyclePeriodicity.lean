@@ -1,7 +1,12 @@
-import NavierStokes.ActualCycleParameters
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualSeedPeriodicity
-import NavierStokes.ActualWaveCoefficientPeriodicity
+module
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualSeedPeriodicity
+public import NavierStokes.ActualWaveCoefficientPeriodicity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Auxiliary periodicity of the actual correction coefficients

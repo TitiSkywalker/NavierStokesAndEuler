@@ -1,5 +1,10 @@
-import Euler.ViscosityDefect
-import Euler.ViscosityCauchy
+module
+public import Euler.ViscosityDefect
+public import Euler.ViscosityCauchy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A pointwise viscous derivative expressed as a continuous path. -/
 

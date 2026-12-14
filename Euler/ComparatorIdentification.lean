@@ -1,5 +1,10 @@
-import Euler.ComparatorEvolutionIdentification
-import Euler.OrdinaryEulerMaximal
+module
+public import Euler.ComparatorEvolutionIdentification
+public import Euler.OrdinaryEulerMaximal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Local recovery and ordinary uniqueness identify the canonical maximal
 velocity with every global Comparator solution. -/

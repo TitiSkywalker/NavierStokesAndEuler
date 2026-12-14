@@ -1,5 +1,10 @@
-import Euler.PacketCylinderFieldWeight
-import Euler.PacketCylinderFieldAverage
+module
+public import Euler.PacketCylinderFieldWeight
+public import Euler.PacketCylinderFieldAverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Linear operations and spatial derivatives of actual profile-normalized packet fields. -/
 

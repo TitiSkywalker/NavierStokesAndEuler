@@ -1,6 +1,11 @@
-import Euler.TransverseEndpointCoordinates
-import Euler.TransverseGeneratorDifference
-import Euler.TimeH1GeneratorBounds
+module
+public import Euler.TransverseEndpointCoordinates
+public import Euler.TransverseGeneratorDifference
+public import Euler.TimeH1GeneratorBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Polynomial uniform-time bounds and neighboring-label estimates for the

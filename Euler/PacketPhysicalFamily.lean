@@ -1,6 +1,11 @@
-import Euler.PacketPhysicalNeighbor
-import Euler.PacketBeforeTargetSize
-import Euler.PacketScalarUniqueness
+module
+public import Euler.PacketPhysicalNeighbor
+public import Euler.PacketBeforeTargetSize
+public import Euler.PacketScalarUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Uniform neighboring amplification and before-target size control from the

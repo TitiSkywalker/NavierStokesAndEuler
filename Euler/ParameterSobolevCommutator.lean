@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevBlocks
+module
+public import Euler.ParameterSobolevBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Positive external-order commutators in actual fixed Sobolev blocks

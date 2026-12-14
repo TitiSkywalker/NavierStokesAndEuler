@@ -1,6 +1,11 @@
-import Euler.CorrectionAssemblyPressure
-import Euler.CanonicalGraphPotential
-import Euler.CommonPressureRepresentative
+module
+public import Euler.CorrectionAssemblyPressure
+public import Euler.CanonicalGraphPotential
+public import Euler.CommonPressureRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical smooth pressure reconstruction for the generic finite-solution assembly. -/
 

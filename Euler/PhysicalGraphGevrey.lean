@@ -1,6 +1,11 @@
-import Euler.CylinderGraphGevrey
-import Euler.PhysicalL2Scaling
-import Euler.SmoothL2Gevrey
+module
+public import Euler.CylinderGraphGevrey
+public import Euler.PhysicalL2Scaling
+public import Euler.SmoothL2Gevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete smooth L² fields obtained from the periodic cover, its
 oscillating graph, a linear projection and the physical label dilation.

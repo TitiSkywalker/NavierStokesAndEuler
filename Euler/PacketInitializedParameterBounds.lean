@@ -1,4 +1,9 @@
-import Euler.PacketInitializedUniformCosts
+module
+public import Euler.PacketInitializedUniformCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reusable bounds for the actual parameters entering the canonical
 correction. They all use the same fixed polynomial envelope. -/

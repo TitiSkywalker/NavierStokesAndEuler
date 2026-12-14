@@ -1,6 +1,10 @@
-import Euler.LpTranslation
-import Euler.LpDominatedDerivative
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.LpTranslation
+public import Euler.LpDominatedDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine L² derivative of translations of compact smooth ordinary-space fields. -/
 

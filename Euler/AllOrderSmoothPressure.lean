@@ -1,5 +1,10 @@
-import Euler.AllOrderPressureCoherence
-import Euler.GraphPressurePotential
+module
+public import Euler.AllOrderPressureCoherence
+public import Euler.GraphPressurePotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smooth actual pressure and graph potentials of the constructed common inviscid correction. -/
 

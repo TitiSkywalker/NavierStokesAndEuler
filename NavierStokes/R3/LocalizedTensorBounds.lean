@@ -1,4 +1,9 @@
-import NavierStokes.R3.WeightedSobolev
+module
+public import NavierStokes.R3.WeightedSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted tensor bounds for the localized pressure

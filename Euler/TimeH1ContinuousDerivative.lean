@@ -1,6 +1,9 @@
-import Euler.TimeH1PointwiseBounds
-import Euler.VolterraConvolution
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
+module
+public import Euler.TimeH1PointwiseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuous derivatives upgrade genuine time-H¹ paths to classical paths

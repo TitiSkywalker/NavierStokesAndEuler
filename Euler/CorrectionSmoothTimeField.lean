@@ -1,7 +1,12 @@
-import Euler.FieldTowerSmoothTimeField
-import Euler.AllOrderDriftPressureBounds
-import Euler.SmoothTimeFieldAlgebra
-import Euler.LiftedSmoothTimeField
+module
+public import Euler.FieldTowerSmoothTimeField
+public import Euler.AllOrderDriftPressureBounds
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.LiftedSmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed all-order correction and its true time derivative
 are actual smooth bounded cover coefficients. Their quantitative bounds

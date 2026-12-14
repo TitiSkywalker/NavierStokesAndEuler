@@ -1,4 +1,9 @@
-import Euler.PacketSizeComparison
+module
+public import Euler.PacketSizeComparison
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The before-target part of the physical primary-size estimate.  The input

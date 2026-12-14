@@ -1,5 +1,10 @@
-import Euler.SmoothGraphFlow
-import Euler.SmoothScaledFlow
+module
+public import Euler.SmoothGraphFlow
+public import Euler.SmoothScaledFlow
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The true physical graph flow and its first two time derivatives.
 The change of labels is an actual ODE conjugacy, and the resulting
