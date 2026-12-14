@@ -962,12 +962,12 @@ section PhysicalIdentification
 
 open ProblemStatement
 
-noncomputable def physicalField (f : MeanResidual.Scalar) : Field SpaceTime := fun _ => f
+private noncomputable def physicalField (f : MeanResidual.Scalar) : Field SpaceTime := fun _ => f
 
-noncomputable def physicalTriple (b : MeanResidual.Components) : Triple SpaceTime :=
+private noncomputable def physicalTriple (b : MeanResidual.Components) : Triple SpaceTime :=
   ⟨physicalField (b 0), physicalField (b 1), physicalField (b 2)⟩
 
-noncomputable def physicalCovariance (w : MeanResidual.Components) :
+private noncomputable def physicalCovariance (w : MeanResidual.Components) :
     Fin 3 → Fin 3 → Field SpaceTime := fun i j => physicalField (MeanResidual.covariance w i j)
 
 private theorem physical_thetaRadial (b m w : MeanResidual.Components) :

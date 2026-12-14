@@ -390,7 +390,7 @@ theorem normalDot_complexify (N a : ProblemStatement.Space) :
 
 /-- The coefficient family to which the cutoff and exact-curl construction
 is applied; neither velocity nor pressure is supplied as an output input. -/
-noncomputable def copyCoefficients (base : LinearWaveBounds.WaveCoefficients (P × Plane))
+private noncomputable def copyCoefficients (base : LinearWaveBounds.WaveCoefficients (P × Plane))
     (t : ℕ → TangentData P ProblemStatement.Space) (g : ℕ → Geometry)
     (copy : ℕ → Frequency) (L : ℕ → ℝ) (hL : ∀ n, 0 < L n) :
     LinearWaveBounds.WaveCoefficients (P × Plane) :=

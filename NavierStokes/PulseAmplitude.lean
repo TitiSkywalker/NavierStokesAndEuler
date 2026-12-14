@@ -1209,7 +1209,7 @@ theorem energyIntegrand_integrable (d : OutgoingTail.TailData) (A eta : ℝ) :
   have h := (energyIntegrand_integrable_Iic d A eta (coreEndpoint_pos d.core).le).union hr
   simpa only [Iic_union_Ioi, integrableOn_univ] using h
 
-def radialEnergyIntegrand (d : OutgoingTail.TailData) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
+private def radialEnergyIntegrand (d : OutgoingTail.TailData) (amp : ℝ → ℝ) (eta XR X : ℝ) : ℝ :=
   axial d.core amp (Real.log (X / XR), eta) ^ 2 -
     OutgoingTail.finalAngular d (Real.log (X / XR), eta) ^ 2 / 2
 

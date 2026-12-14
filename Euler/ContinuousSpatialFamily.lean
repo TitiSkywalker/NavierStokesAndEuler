@@ -76,7 +76,7 @@ def derivativeBundling : C(K,Space →L[ℝ] V) →L[ℝ] (Space →L[ℝ] C(K,V
       change ‖derivativeMap D‖ ≤ 1*‖D‖
       simpa only [one_mul] using derivativeMap_norm_le D)
 
-theorem derivativeBundling_norm_le_one : ‖derivativeBundling (K := K) (V := V)‖ ≤ 1 := by
+private theorem derivativeBundling_norm_le_one : ‖derivativeBundling (K := K) (V := V)‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
   intro D
   change ‖derivativeMap D‖ ≤ 1*‖D‖

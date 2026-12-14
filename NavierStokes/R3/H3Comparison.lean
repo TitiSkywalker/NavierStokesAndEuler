@@ -24,7 +24,7 @@ open NavierStokes.PeriodicUniqueness (spatial_partial_contDiff)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-theorem integrable_inner_of_memLp {f g : Space → E}
+private theorem integrable_inner_of_memLp {f g : Space → E}
     (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     Integrable (fun x => ⟪f x, g x⟫_ℝ) := by
   apply (L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)).congr

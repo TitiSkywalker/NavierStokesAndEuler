@@ -32,7 +32,7 @@ def FiniteJetBound (m : ℕ) (f : D → E) (s : Set D) (C : ℝ) : Prop :=
   ∀ n : ℕ, n ≤ m → ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C
 
 /-- An order-dependent bound for all actual derivatives on `s`. -/
-def AllJetBound (f : D → E) (s : Set D) (C : ℕ → ℝ) : Prop :=
+private def AllJetBound (f : D → E) (s : Set D) (C : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C n
 
 theorem FiniteJetBound.mono {m : ℕ} {f : D → E} {s : Set D} {A B : ℝ}
@@ -139,7 +139,7 @@ theorem FiniteJetBound.bilinear {m : ℕ} (B : E →L[ℝ] F →L[ℝ] G)
     _ = _ := by ring
 
 /-- The order profile produced by the binomial Leibniz sum. -/
-def leibnizProfile (A B : ℕ → ℝ) (n : ℕ) : ℝ :=
+private def leibnizProfile (A B : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * A i * B (n - i)
 
 private theorem binomial_norm_sum_le_profile {f : D → E} {g : D → F}

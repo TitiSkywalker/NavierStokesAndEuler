@@ -1059,7 +1059,7 @@ variable {a b : ℝ} {s : StripData Native}
 
 include hloc
 
-theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 < b)
+private theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 < b)
     (L : NativeLabel f.active) (x : LiftPoint)
     (hm : (f.primary L).mask L.val.1 (cylinderZero x) ≠ 0)
     (hT : (f.primary L).target L.val.1 (cylinderZero x) ≠ 0) :
@@ -1091,7 +1091,7 @@ theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 <
     change max ‖x.1.1‖ ‖x.1.2.2.2‖ ≤ 2 at hslow
     simpa only [max_comm] using hslow
 
-theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
+private theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
     (ha : 0 < a) (hb : 0 < b) (i : Fin 3) :
     LocalPhysicalCopyBounds.SupportData (potentialFamily sys hh f i) (a / 4) (2 * b) h sys.radius 2 0 where
   gap_le _ := le_rfl
@@ -1124,7 +1124,7 @@ theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h <
 
 /-- The actual vector-potential sum is an axis-preserving copy potential,
 with the same fixed outer radius used by the physical stage estimates. -/
-noncomputable def copyPotential (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
+private noncomputable def copyPotential (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
     (ha : 0 < a) (hb : 0 < b) : MixedAxisPreservation.CopyPotential h where
   Copy := Frequency
   harmonics := 1

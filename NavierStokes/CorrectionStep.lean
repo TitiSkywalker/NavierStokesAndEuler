@@ -62,7 +62,7 @@ end JointChanges
 
 /-- A bound on each actual tensor entry. It is not a bound on the resulting
 residual and contains no update-preservation assertion. -/
-def TensorClass (s : StripData D) (α : ℝ) (X : Tensor D) : Prop :=
+private def TensorClass (s : StripData D) (α : ℝ) (X : Tensor D) : Prop :=
   ∀ i j, MeanClass s α (X i j)
 
 section CovarianceBounds

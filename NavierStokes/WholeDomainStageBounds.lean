@@ -37,7 +37,7 @@ private theorem baseResidual_smooth (B : ℕ) :
 
 /-- At nonzero limiting axial coordinate the genuine endpoint chart has
 a positive limiting scale. -/
-theorem physicalQ_tendsto_offplane {x : Space} (hx : x 2 ≠ 0) :
+private theorem physicalQ_tendsto_offplane {x : Space} (hx : x 2 ≠ 0) :
     Tendsto (physicalQ h) (𝓝[SpacetimeEndpoint.openPast 1] (1,x))
       (𝓝 ((EndpointCoordinates.cartesianExtension h (1,x)).1)) := by
   have hc := (EndpointCoordinates.cartesianExtension_smoothAt outgoing.data.h_pos
