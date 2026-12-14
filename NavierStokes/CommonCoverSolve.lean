@@ -1,9 +1,9 @@
 module
 public import NavierStokes.TorusAverages
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 public import NavierStokes.SlotGeometry
-public import NavierStokes.SmoothPathFamily
+import NavierStokes.SmoothPathFamily
 public import NavierStokes.JointODE
-public import NavierStokes.WeightedODEJets
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

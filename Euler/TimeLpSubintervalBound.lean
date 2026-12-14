@@ -1,5 +1,5 @@
 module
-public import Euler.TimeLpSubinterval
+import Euler.TimeLpSubinterval
 public import Euler.PDESubintervalEnergyLimit
 set_option Elab.async true
 set_option backward.privateInPublic true

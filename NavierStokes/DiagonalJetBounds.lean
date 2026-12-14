@@ -1,5 +1,6 @@
 module
 public import NavierStokes.SolenoidalDiagonal
+import NavierStokes.DiagonalScale
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

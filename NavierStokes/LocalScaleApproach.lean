@@ -1,7 +1,14 @@
 module
-public import NavierStokes.LocalScaleGeometry
-public import NavierStokes.DiagonalResidual
-public import NavierStokes.SpacetimeEndpoint
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.ProblemStatement
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.ContinuousMap.Polynomial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

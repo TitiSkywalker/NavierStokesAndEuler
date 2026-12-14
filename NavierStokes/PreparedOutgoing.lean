@@ -1,6 +1,6 @@
 module
 public import NavierStokes.ScheduledProfileChoice
-public import NavierStokes.MatchingDebtBounds
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.OutgoingCone
 set_option Elab.async true
 set_option backward.privateInPublic true

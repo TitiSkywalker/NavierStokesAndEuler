@@ -1,6 +1,7 @@
 module
 public import Euler.PacketInitialInput
 public import Euler.PacketInitialScaleSummability
+public import Euler.PacketSourceParameterScales
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

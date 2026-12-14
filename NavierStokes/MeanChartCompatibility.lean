@@ -1,6 +1,9 @@
 module
 public import NavierStokes.CorrectionState
 public import NavierStokes.CommonCoverClass
+public import NavierStokes.SimilarityHomogeneity
+public import NavierStokes.ViscousPropagator
+public import NavierStokes.WeightedODEJets
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

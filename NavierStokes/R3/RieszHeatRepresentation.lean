@@ -1,5 +1,5 @@
 module
-public import NavierStokes.R3.ComparisonFourierSetup
+import NavierStokes.R3.ComparisonFourierSetup
 public import NavierStokes.R3.RieszSymbolRegularity
 set_option Elab.async true
 set_option backward.privateInPublic true

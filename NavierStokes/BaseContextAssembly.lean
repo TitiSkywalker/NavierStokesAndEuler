@@ -7,6 +7,7 @@ public import NavierStokes.PrimaryMaterialDefect
 public import NavierStokes.PhysicalResidualTZ
 public import NavierStokes.PrimaryTargetBounds
 public import NavierStokes.AllBandBaseJets
+public import NavierStokes.UniformPrimaryWeights
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,11 @@
 module
-public import NavierStokes.R3.H3Embedding
-public import NavierStokes.R3.H3Approximation
+public import NavierStokes.R3.H3Definitions
+import Mathlib.MeasureTheory.Group.Integral
+import NavierStokes.PeriodicSobolev
+import NavierStokes.R3.ProblemStatement
+import NavierStokes.R3.H3Approximation
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.MeasureTheory.Function.L2Space
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

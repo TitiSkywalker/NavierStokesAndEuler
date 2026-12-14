@@ -1,8 +1,8 @@
 module
 public import NavierStokes.LinearWaveResidual
-public import NavierStokes.WeightedClasses
+import NavierStokes.WeightedClasses
 public import NavierStokes.CurlClassBounds
-public import NavierStokes.GaussianTailFlat
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,10 +1,31 @@
 module
-public import Euler.CylinderDirichletRegularity
-public import Euler.CylinderActionWords
-public import Euler.LpCylinderPathBounds
-public import Euler.TransverseFixedSobolev
-public import Euler.FixedEvolutionSobolev
-public import Euler.CylinderDirichletSobolev
+import Euler.CylinderDirichletRegularity
+import Euler.CylinderActionWords
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Euler.LpCylinderRectangularRegularity
+import Euler.PacketMajorantShift
+import Euler.LpCylinderPathBounds
+import Euler.TransverseFixedSobolev
+import Euler.TimeLpAccelerationSobolev
+import Euler.FixedEvolutionSobolev
+import Euler.CylinderDirichletSobolev
 public import Euler.CylinderDirichletTimeBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

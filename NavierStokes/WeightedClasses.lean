@@ -1,6 +1,25 @@
 module
 public import NavierStokes.JetBounds
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Algebra.FreeAlgebra
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
+import Mathlib.Topology.Sets.Closeds
+import Mathlib.Algebra.FreeMonoid.UniqueProds
+import Mathlib.Analysis.InnerProductSpace.Defs
+import Mathlib.Analysis.Normed.Lp.ProdLp
+import Mathlib.Data.Fintype.Order
+import Mathlib.Data.Fintype.Parity
+import Mathlib.Data.Matrix.Reflection
+import Mathlib.LinearAlgebra.Matrix.Action
+import Mathlib.LinearAlgebra.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+import Mathlib.RingTheory.RootsOfUnity.Basic
+import Mathlib.Topology.MetricSpace.Gluing
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

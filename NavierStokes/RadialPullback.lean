@@ -1,5 +1,8 @@
 module
 public import NavierStokes.WeightedRadialPrimitive
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

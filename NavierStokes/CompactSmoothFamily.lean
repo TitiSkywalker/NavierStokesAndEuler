@@ -1,6 +1,8 @@
 module
 public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
 public import Mathlib.Topology.ContinuousMap.Compact
 set_option Elab.async true
 set_option backward.privateInPublic true

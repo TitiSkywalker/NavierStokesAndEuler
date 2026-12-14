@@ -1,5 +1,6 @@
 module
 public import NavierStokes.ActivationBounds
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.NaturalEntrance
 set_option Elab.async true
 set_option backward.privateInPublic true

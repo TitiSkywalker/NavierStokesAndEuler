@@ -1,6 +1,14 @@
 module
 public import NavierStokes.CorrectionState
 public import NavierStokes.WaveInteractionBounds
+public import NavierStokes.CurlClassBounds
+public import NavierStokes.CurlGeometry
+public import NavierStokes.JointODE
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.ResidualStability
+public import NavierStokes.WeightedODEJets
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

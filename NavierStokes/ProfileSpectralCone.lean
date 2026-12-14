@@ -1,6 +1,9 @@
 module
-public import NavierStokes.ModulatedProfileAssembly
-public import NavierStokes.PrimaryRepresentatives
+public import NavierStokes.LeadingStress
+public import NavierStokes.NominalConeAssembly
+import NavierStokes.ModulatedProfileAssembly
+import Mathlib.NumberTheory.Real.Irrational
+import NavierStokes.PrimaryRepresentatives
 public import NavierStokes.BaseChartJets
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,6 +1,9 @@
 module
 public import NavierStokes.UniformAngularReset
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.TailEnergyBounds
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

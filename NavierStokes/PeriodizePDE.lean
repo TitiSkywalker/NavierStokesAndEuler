@@ -1,7 +1,7 @@
 module
-public import NavierStokes.PeriodicLocalization
+import NavierStokes.PeriodicLocalization
 public import NavierStokes.PeriodizeLatticeCover
-public import NavierStokes.ResidualRegularity
+import NavierStokes.ResidualRegularity
 public import NavierStokes.R3.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true

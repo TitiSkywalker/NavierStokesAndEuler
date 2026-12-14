@@ -1,6 +1,8 @@
 module
-public import Euler.FlowEscapeBound
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Euler.FlowEscapeBound
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import all Aesop.Tree.Data
@@ -67,6 +69,7 @@ import all Mathlib.Data.Num.Bitwise
 import all Mathlib.Data.PFun
 import all Mathlib.Data.PNat.Prime
 import all Mathlib.Data.Semiquot
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

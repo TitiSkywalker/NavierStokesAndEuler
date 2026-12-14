@@ -1,10 +1,12 @@
 module
-public import Mathlib.Analysis.Calculus.TangentCone.Prod
-public import NavierStokes.ProblemStatement
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import NavierStokes.ProblemStatement
 public import NavierStokes.PeriodicIntegration
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

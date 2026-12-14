@@ -1,6 +1,8 @@
 module
 public import Euler.PacketProfileRegularity
 public import Euler.PacketRecursiveBase
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketRecursionAlgebra
 public import Euler.TransversePacketPressureGradientProperties
 set_option Elab.async true
 set_option backward.privateInPublic true

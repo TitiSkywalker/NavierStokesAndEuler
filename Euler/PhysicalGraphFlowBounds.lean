@@ -1,7 +1,24 @@
 module
 public import Euler.PhysicalGraphGevrey
 public import Euler.SmoothPhysicalGraphFlow
+public import Euler.ContinuousInverseDerivative
+public import Euler.GevreyComposition
+public import Euler.LinearEvolutionDeterminant
+public import Euler.SeparatingTimeDerivative
+public import Euler.SmoothFlowAcceleration
+public import Euler.SmoothImplicitLift
+public import Euler.SmoothPathSuperposition
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
+public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+public import Mathlib.Analysis.Matrix.Normed
 public import Euler.SmoothCylinderAccelerationComposition
+public import Euler.GevreyFlowLpIntegration
+public import Euler.GevreyProductLp
+public import Euler.SmoothCylinderComposition
+public import Euler.SmoothCylinderGevrey
+public import Euler.VolumeSobolevComposition
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

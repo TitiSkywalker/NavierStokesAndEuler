@@ -1,10 +1,13 @@
 module
 public import NavierStokes.SlowBorelBase
-public import NavierStokes.NaturalCore
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Analysis.Normed.Operator.Prod
+import NavierStokes.NaturalCore
+import NavierStokes.BlowupImplication
 public import NavierStokes.DiagonalResidual
-public import NavierStokes.ParametricModulation
-public import NavierStokes.SlowResidualMatching
-public import NavierStokes.ParametricRadialExtension
+import NavierStokes.ResidualRegularity
+import NavierStokes.ParametricModulation
+import NavierStokes.SlowResidualMatching
 public import NavierStokes.ActiveAnnulusWeight
 public import NavierStokes.AxisTailRegularity
 public import NavierStokes.SlowFirstOrderEdge

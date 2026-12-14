@@ -1,6 +1,13 @@
 module
 public import Euler.PacketSourceCorrectionCoefficients
 public import Euler.TransversePacketTimeData
+public import Euler.CylinderPotentialTime
+public import Euler.DeformationTimeInverse
+public import Euler.LpCylinderFullTime
+public import Euler.PacketCurlTime
+public import Euler.PacketNormalTimeMap
+public import Euler.PacketPeriodicPotential
+public import Euler.SourcePotentialTime
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

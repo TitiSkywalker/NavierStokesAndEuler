@@ -1,6 +1,8 @@
 module
 public import Euler.AllOrderDriftBudget
-public import Euler.DriftGlobalInviscidGevrey
+import Euler.AllOrderCorrectionCoherence
+import Euler.InviscidSobolevEvolution
+import Euler.DriftGlobalInviscidGevrey
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

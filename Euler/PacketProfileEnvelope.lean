@@ -1,6 +1,7 @@
 module
 public import Euler.PacketGevreyProfileChoice
 public import Euler.ElapsedTimePathWeight
+public import Euler.CylinderTimePrecomposition
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,5 +1,11 @@
 module
-public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+import Mathlib.Algebra.CharP.Defs
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import Mathlib.Analysis.Normed.Group.AddTorsor
+import Mathlib.SetTheory.Cardinal.NatCard
+import Mathlib.Topology.Algebra.ContinuousAffineMap
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,11 +1,11 @@
 module
 
-public import Mathlib.NumberTheory.Real.Irrational
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.Prod
 
 set_option Elab.async true
 set_option backward.privateInPublic true

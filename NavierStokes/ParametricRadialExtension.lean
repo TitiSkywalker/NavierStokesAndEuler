@@ -1,5 +1,16 @@
 module
-public import NavierStokes.BoundaryAxisJets
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.AxisWeightEstimates
+import NavierStokes.ParametricEvenDescent
+import Mathlib.Analysis.BoxIntegral.Partition.Basic
+import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+import Mathlib.Data.Nat.Choose.Vandermonde
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import NavierStokes.EvenSmoothDescent
+import NavierStokes.ParametricRephase
 public import NavierStokes.SpacetimeGluing
 set_option Elab.async true
 set_option backward.privateInPublic true

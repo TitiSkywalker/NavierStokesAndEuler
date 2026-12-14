@@ -1,6 +1,8 @@
 module
 public import Euler.CorrectionEnergyData
-public import Euler.TimeLpSubintervalBound
+public import Euler.EnergyMetricPaths
+public import Euler.NonlinearEnergyConstants
+import Euler.TimeLpSubintervalBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

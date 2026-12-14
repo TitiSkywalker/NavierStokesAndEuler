@@ -2,6 +2,7 @@ module
 public import Euler.TransversePacketPressureGradient
 public import Euler.PacketCylinderScalarGradientWeight
 public import Euler.SourceCylinderPressureWeight
+public import Euler.SourceCylinderWeight
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

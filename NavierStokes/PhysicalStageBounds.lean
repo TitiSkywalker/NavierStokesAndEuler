@@ -2,6 +2,15 @@ module
 public import NavierStokes.PhysicalMeanJetBounds
 public import NavierStokes.MixedDiagonalSchedule
 public import NavierStokes.TailGaugePotential
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.AlignedProfileSpectralCone
+public import NavierStokes.BlowupImplication
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.NaturalCore
+public import NavierStokes.ZerothStressIdentity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

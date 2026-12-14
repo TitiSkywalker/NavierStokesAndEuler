@@ -1,5 +1,6 @@
 module
 public import NavierStokes.SmoothFourierData
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.LoopMoments
 public import NavierStokes.PulseCovariance
 set_option Elab.async true

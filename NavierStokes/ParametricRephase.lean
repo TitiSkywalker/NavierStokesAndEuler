@@ -1,7 +1,8 @@
 module
 public import NavierStokes.LoopMoments
-public import NavierStokes.SmoothParameterIntegral
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import NavierStokes.SmoothParameterIntegral
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

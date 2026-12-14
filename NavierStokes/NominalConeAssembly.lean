@@ -1,10 +1,10 @@
 module
-public import NavierStokes.NominalProfile
-public import NavierStokes.MatchingDebtBounds
-public import NavierStokes.OutgoingCone
-public import NavierStokes.HeatSwitchCone
-public import NavierStokes.TerminalHistoryBridge
-public import NavierStokes.TrueConeLoop
+import NavierStokes.NominalProfile
+import NavierStokes.MatchingDebtBounds
+import NavierStokes.OutgoingCone
+import NavierStokes.HeatSwitchCone
+import NavierStokes.TerminalHistoryBridge
+import NavierStokes.TrueConeLoop
 public import NavierStokes.ModulatedCone
 public import NavierStokes.MatchingConeBounds
 public import NavierStokes.PreparedOutgoing

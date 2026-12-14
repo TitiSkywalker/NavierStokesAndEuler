@@ -1,5 +1,7 @@
 module
 public import Euler.CompactCurlBounds
+public import Euler.CompactSmoothBounds
+public import Mathlib
 public import Euler.OrdinaryEulerBKM
 set_option Elab.async true
 set_option backward.privateInPublic true

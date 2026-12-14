@@ -1,7 +1,10 @@
 module
 public import Euler.PacketGraphFlowFieldBounds
 public import Euler.PacketGraphFlowSupBounds
+public import Euler.PhysicalGraphFlowSupBounds
 public import Euler.PacketUniformFrequencyMargin
+public import Euler.PacketCorrectionConstants
+public import Euler.PacketCorrectionRapidDecay
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

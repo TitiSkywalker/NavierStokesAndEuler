@@ -1,6 +1,8 @@
 module
 public import Euler.PacketKnownPieces
 public import Euler.PacketTimeProfileArithmetic
+public import Euler.PacketCylinderProfileChange
+public import Euler.PacketCylinderWeightedProduct
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

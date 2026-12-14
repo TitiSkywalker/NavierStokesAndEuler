@@ -1,7 +1,13 @@
 module
 public import Euler.ComparatorEvolutionIdentification
 public import Euler.ComparatorLocalCompactVorticity
+public import Euler.ComparatorTruncationFamily
+public import Euler.ContinuousInverseDerivative
+public import Euler.LinearEvolutionDeterminant
+public import Euler.SmoothImplicitLift
+public import Euler.VorticityTransport
 public import Euler.ComparatorUniformSpatialJets
+public import Euler.CompactSpatialJets
 public import Euler.DivCurlTensorRecovery
 public import Euler.CompactVorticityTimeUpgrade
 public import Euler.CompactProjectedEulerLaw

@@ -1,5 +1,6 @@
 module
 public import Euler.DriftCorrectionMildEnergy
+import Euler.IntegralEnergyBootstrap
 public import Euler.CorrectionEnergyBootstrap
 set_option Elab.async true
 set_option backward.privateInPublic true

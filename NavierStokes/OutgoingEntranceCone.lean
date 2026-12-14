@@ -1,10 +1,12 @@
 module
-public import NavierStokes.SchedulePressure
-public import NavierStokes.ProfileHistories
-public import NavierStokes.OutgoingPulseBounds
+public import NavierStokes.NaturalAxisCoefficients
+import NavierStokes.SchedulePressure
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.ProfileHistories
+import NavierStokes.OutgoingPulseBounds
 public import NavierStokes.FuturePressureBounds
 public import NavierStokes.OutgoingHistories
-public import NavierStokes.UniformCone
+import NavierStokes.PulseAmplitude
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

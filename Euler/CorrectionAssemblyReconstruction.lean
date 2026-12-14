@@ -1,5 +1,6 @@
 module
 public import Euler.CorrectionAssemblyPressure
+public import Euler.SobolevJointEvaluation
 public import Euler.CanonicalGraphPotential
 public import Euler.CommonPressureRepresentative
 set_option Elab.async true

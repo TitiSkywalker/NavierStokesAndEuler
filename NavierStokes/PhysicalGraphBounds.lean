@@ -1,11 +1,20 @@
 module
 public import NavierStokes.ChartScales
-public import NavierStokes.GraphCalculus
+public import NavierStokes.SlotGeometry
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Extend
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.RingTheory.Polynomial.Pochhammer
 public import NavierStokes.AxisymmetricFields
-public import NavierStokes.JetBounds
+import NavierStokes.JetBounds
 public import NavierStokes.PhaseCalculus
 public import NavierStokes.CoordinateAlgebra
 public import NavierStokes.PolarCharts
+import Mathlib.MeasureTheory.Covering.Besicovitch
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

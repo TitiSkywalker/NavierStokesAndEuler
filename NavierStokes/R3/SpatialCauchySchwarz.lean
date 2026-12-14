@@ -1,6 +1,10 @@
 module
 public import NavierStokes.R3.CompactEnergy
 public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import NavierStokes.R3.CompactForceBound
+public import NavierStokes.R3.ScalarEnergyBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

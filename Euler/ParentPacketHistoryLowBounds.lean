@@ -2,6 +2,10 @@ module
 public import Euler.ParentPacketHessianSymmetry
 public import Euler.ParentPacketJoinedInput
 public import Euler.CylinderEndpointLabels
+public import Euler.CoerciveEndpointBounds
+public import Euler.CylinderEndpointData
+public import Euler.TransverseEndpointDifference
+public import Euler.TransverseEndpointUniqueness
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

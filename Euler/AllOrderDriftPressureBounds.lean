@@ -1,6 +1,8 @@
 module
 public import Euler.AllOrderDriftRadiusBounds
+import Euler.GevreyRadiusReduction
 public import Euler.CorrectionAssemblySourceTower
+public import Euler.AllOrderDriftPressure
 public import Euler.GevreyCorrectionSourceBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

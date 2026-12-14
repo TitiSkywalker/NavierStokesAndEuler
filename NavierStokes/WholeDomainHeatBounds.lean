@@ -1,6 +1,9 @@
 module
-public import NavierStokes.WholeDomainHeatScaling
-public import NavierStokes.WholeDomainHeatCompact
+public import NavierStokes.PhysicalWaveSum
+import NavierStokes.CommonCoverSolve
+import NavierStokes.PhysicalGraphBounds
+import NavierStokes.SimilarityProfile
+import NavierStokes.SquaredPartition
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

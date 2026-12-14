@@ -1,7 +1,7 @@
 module
 public import Euler.CorrectionEnergyTime
-public import Euler.EnergyMetricPaths
-public import Euler.GevreyMetricForcing
+import Euler.EnergyMetricPaths
+import Euler.GevreyCorrectionBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

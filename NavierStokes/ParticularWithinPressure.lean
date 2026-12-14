@@ -1,6 +1,16 @@
 module
 public import NavierStokes.CommonCoverWithin
 public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.CurlGeometry
+public import NavierStokes.FlatZeroExtension
+public import NavierStokes.Flatness
+public import NavierStokes.HarmonicFields
+public import NavierStokes.LocalAxisymmetricResidual
+public import NavierStokes.MeanResidual
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.ResidualStability
+public import NavierStokes.SignedCovariance
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

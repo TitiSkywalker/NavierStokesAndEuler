@@ -1,7 +1,11 @@
 module
-public import NavierStokes.R3.L2TimeDerivative
-public import NavierStokes.R3.H3CompactCurve
-public import NavierStokes.R3.H3StrongSolution
+import Mathlib.Analysis.BoxIntegral.Box.Basic
+import NavierStokes.R3.CompactEnergy
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import NavierStokes.PeriodicUniqueness
+import NavierStokes.R3.CompactForceBound
+import NavierStokes.R3.CompactTimeIntegral
+import NavierStokes.R3.ScalarEnergyBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,9 @@
 module
 public import NavierStokes.LocalHeatPressure
 public import NavierStokes.DirectAngularDiagonal
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.OffplaneCorrectionExtensions
+public import NavierStokes.TimeLocalization
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

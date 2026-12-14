@@ -1,5 +1,7 @@
 module
 public import NavierStokes.SlotColoring
+public import Mathlib.Tactic.Positivity
+public import NavierStokes.SlotGeometry
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

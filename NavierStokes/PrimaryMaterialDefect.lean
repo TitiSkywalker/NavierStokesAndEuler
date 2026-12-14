@@ -1,5 +1,9 @@
 module
-public import NavierStokes.BasePhaseGeometry
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+public import NavierStokes.PrimaryPulseBounds
+import NavierStokes.CurlClassBounds
+import NavierStokes.GaussianTailFlat
+import NavierStokes.SignedCovariance
 public import NavierStokes.LinearWaveBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

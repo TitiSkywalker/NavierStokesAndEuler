@@ -1,5 +1,9 @@
 module
 public import NavierStokes.R3.ComparisonFiniteEnergy
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Topology.MetricSpace.CauSeqFilter
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

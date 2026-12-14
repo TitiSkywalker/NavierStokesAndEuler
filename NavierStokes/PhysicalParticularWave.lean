@@ -4,6 +4,7 @@ public import NavierStokes.PhysicalCurlCovariance
 public import NavierStokes.PhysicalResidualTZ
 public import NavierStokes.StateReindex
 public import NavierStokes.ScaledTangentTransport
+public import NavierStokes.NormalScaling
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,5 +1,7 @@
 module
 public import Euler.TransversePacketPrimaryBudget
+public import Euler.CylinderEndpointBounds
+public import Euler.TransversePacketForwardBounds
 public import Euler.TransversePacketPrimaryPaths
 set_option Elab.async true
 set_option backward.privateInPublic true

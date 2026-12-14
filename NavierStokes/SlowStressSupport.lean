@@ -1,7 +1,8 @@
 module
 public import NavierStokes.PositiveOrderMoments
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.SlowExpansionResidual
-public import NavierStokes.WeightedRadialPrimitive
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

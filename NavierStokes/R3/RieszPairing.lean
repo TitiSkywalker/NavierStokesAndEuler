@@ -1,6 +1,7 @@
 module
 public import NavierStokes.R3.RieszSymbolRegularity
-public import NavierStokes.R3.SchwartzParseval
+import NavierStokes.R3.ComparisonSetup
+import NavierStokes.R3.SchwartzParseval
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

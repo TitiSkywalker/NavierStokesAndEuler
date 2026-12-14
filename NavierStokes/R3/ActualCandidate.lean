@@ -1,6 +1,8 @@
 module
 public import NavierStokes.R3ActualCandidate
 public import NavierStokes.R3.CompactEnergy
+public import NavierStokes.R3.CompactForceBound
+public import NavierStokes.R3.ScalarEnergyBound
 public import NavierStokes.R3.PositiveTimeForce
 set_option Elab.async true
 set_option backward.privateInPublic true

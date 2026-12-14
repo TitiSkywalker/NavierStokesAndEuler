@@ -1,8 +1,13 @@
 module
-public import NavierStokes.ParametricHeatTail
-public import NavierStokes.ParametricRephase
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.SmoothParameterIntegral
+import NavierStokes.ParametricHeatTail
+import NavierStokes.ParametricRephase
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import NavierStokes.SimilarityProfile
-public import NavierStokes.OutgoingDilation
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import NavierStokes.OutgoingDilation
 public import NavierStokes.HeatedOutgoing
 set_option Elab.async true
 set_option backward.privateInPublic true

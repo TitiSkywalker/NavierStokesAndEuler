@@ -1,5 +1,6 @@
 module
 public import Euler.BaseEulerDatum
+public import Euler.GevreyCompactProduct
 public import Euler.CompactSmoothL2Bounds
 set_option Elab.async true
 set_option backward.privateInPublic true

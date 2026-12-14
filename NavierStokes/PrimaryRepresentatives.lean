@@ -1,6 +1,8 @@
 module
 public import NavierStokes.PartitionedCovariance
-public import NavierStokes.UniformCone
+import Mathlib.NumberTheory.Real.Irrational
+public import NavierStokes.PhaseEstimates
+import NavierStokes.UniformCone
 public import NavierStokes.SimilarityHomogeneity
 set_option Elab.async true
 set_option backward.privateInPublic true

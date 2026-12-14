@@ -1,5 +1,7 @@
 module
 public import NavierStokes.R3.PressureRecovery
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
 public import NavierStokes.R3.PressureFluxIdentity
 set_option Elab.async true
 set_option backward.privateInPublic true

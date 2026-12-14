@@ -1,7 +1,9 @@
 module
 public import Euler.ParentPacketFrames
+public import Euler.SmoothTimeFieldOrdinary
 public import Euler.PhysicalChildStructure
 public import Euler.PacketVolumeDivergence
+public import Euler.PacketParentFlowDifferentiation
 public import Euler.ChildParticleFieldTime
 set_option Elab.async true
 set_option backward.privateInPublic true

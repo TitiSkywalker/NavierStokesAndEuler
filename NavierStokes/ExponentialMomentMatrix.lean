@@ -1,5 +1,7 @@
 module
 public import NavierStokes.PowerMomentMatrix
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

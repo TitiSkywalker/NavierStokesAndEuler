@@ -1,5 +1,9 @@
 module
 public import Euler.AllOrderDriftGraph
+public import Euler.CorrectionAssemblySourceTower
+public import Euler.FieldTowerCanonicalGraph
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerTimeRestriction
 public import Euler.FieldTowerAlgebra
 public import Euler.PacketInitializedExactLifted
 set_option Elab.async true

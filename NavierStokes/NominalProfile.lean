@@ -1,12 +1,12 @@
 module
-public import NavierStokes.OutgoingDilation
-public import NavierStokes.OutgoingHistories
-public import NavierStokes.NaturalEntrance
-public import NavierStokes.ReferencePath
+import NavierStokes.OutgoingDilation
+import NavierStokes.ProfileHistories
+import NavierStokes.NaturalEntrance
+import NavierStokes.ReferencePath
 public import NavierStokes.ShapeTransition
 public import NavierStokes.FiveProfileMoments
-public import NavierStokes.TransitionRamp
-public import NavierStokes.HeatedOutgoing
+import NavierStokes.TransitionRamp
+import NavierStokes.HeatedOutgoing
 public import NavierStokes.ActivationContinuation
 public import NavierStokes.ExtendedHeatedOutgoing
 set_option Elab.async true

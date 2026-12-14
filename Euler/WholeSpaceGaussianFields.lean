@@ -1,5 +1,7 @@
 module
 public import Euler.WholeSpaceGaussianEvolution
+public import Euler.LpParameterIntegral
+public import Euler.WholeSpaceGaussianScale
 public import Euler.WholeSpaceGaussianLow
 public import Euler.MeanSobolevBoundedField
 public import Euler.OrdinaryH3Norms

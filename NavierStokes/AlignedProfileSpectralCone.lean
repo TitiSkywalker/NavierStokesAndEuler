@@ -1,6 +1,8 @@
 module
 public import NavierStokes.ProfileSpectralCone
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.EntranceAlignedBase
+public import NavierStokes.LeadingStressWeights
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

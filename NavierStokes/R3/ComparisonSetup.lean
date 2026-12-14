@@ -1,7 +1,14 @@
 module
 public import NavierStokes.R3.ProblemStatement
-public import NavierStokes.PeriodicUniqueness
-public import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+public import NavierStokes.PeriodicIntegration
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

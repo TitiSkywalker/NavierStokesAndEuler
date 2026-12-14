@@ -3,6 +3,8 @@ public import NavierStokes.ParametricTorusInverse
 public import NavierStokes.SmoothFamilyTorusInverse
 public import NavierStokes.PressureStream
 public import NavierStokes.TorusAverages
+public import NavierStokes.FlatCovariance
+public import NavierStokes.PulseGrowth
 public import NavierStokes.UniformFourierAlias
 set_option Elab.async true
 set_option backward.privateInPublic true

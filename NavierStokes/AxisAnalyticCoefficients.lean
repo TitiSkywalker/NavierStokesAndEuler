@@ -1,6 +1,9 @@
 module
 public import NavierStokes.AxisHolomorphic
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Data.Nat.Choose.Vandermonde
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

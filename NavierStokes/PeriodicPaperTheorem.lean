@@ -1,7 +1,9 @@
 module
 public import NavierStokes.PeriodicPaperSupport
 public import NavierStokes.PeriodicPaperScalingSupport
+public import NavierStokes.R3.ParabolicSupport
 public import NavierStokes.R3.ParabolicScaling
+public import NavierStokes.R3.ParabolicEnergy
 public import NavierStokes.R3.Theorem
 public import NavierStokes.PeriodizePDE
 public import NavierStokes.PeriodicViscosity

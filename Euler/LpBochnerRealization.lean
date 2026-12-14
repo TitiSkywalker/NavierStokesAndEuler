@@ -1,6 +1,9 @@
 module
-public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.InnerProductSpace.Defs
+import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.L1
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

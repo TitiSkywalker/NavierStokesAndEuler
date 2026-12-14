@@ -1,9 +1,18 @@
 module
 public import NavierStokes.FiveRowRank
+public import Mathlib.Topology.MetricSpace.Contracting
+public import NavierStokes.MomentRepair
 public import NavierStokes.FiveProfileMoments
+public import NavierStokes.SmoothMomentRepair
 public import NavierStokes.PressureStream
 public import NavierStokes.PhysicalCoordinateBounds
 public import NavierStokes.ReservedPatches
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import NavierStokes.AxisEvaluationAlgebra
+public import NavierStokes.AxisReference
+public import NavierStokes.NaturalProfile
+public import NavierStokes.ParametricRephase
+public import NavierStokes.ReleaseMoments
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

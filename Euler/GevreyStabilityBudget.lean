@@ -1,5 +1,6 @@
 module
-public import Euler.ViscosityCauchy
+public import Euler.CorrectionStabilityBudget
+import Euler.CorrectionDifferenceMetric
 public import Euler.CorrectionEnergyData
 public import Euler.CorrectionLowerData
 set_option Elab.async true

@@ -1,7 +1,8 @@
 module
-public import NavierStokes.ModulatedExterior
-public import NavierStokes.JointResidualLimits
+import NavierStokes.ModulatedExterior
+import NavierStokes.JointResidualLimits
 public import NavierStokes.SlowBaseEndpoint
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

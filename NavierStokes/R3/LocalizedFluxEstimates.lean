@@ -1,6 +1,10 @@
 module
-public import NavierStokes.R3.LocalizedDifferenceEnergy
+import NavierStokes.R3.LocalizedDifferenceEnergy
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.MeasureTheory.Function.L2Space
 public import NavierStokes.R3.WeightedSobolev
+import NavierStokes.R3.LpNormTools
+import NavierStokes.R3.WeightedInterpolation
 public import NavierStokes.R3.ComparisonCutoffs
 set_option Elab.async true
 set_option backward.privateInPublic true

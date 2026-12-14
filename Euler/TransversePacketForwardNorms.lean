@@ -1,5 +1,11 @@
 module
 public import Euler.TransversePacketForwardBudget
+public import Euler.CylinderActionWords
+public import Euler.LpCylinderPathBounds
+public import Euler.MeanPathLpBlocks
+public import Euler.TimeH1SobolevReconstruction
+public import Euler.TimeLpAccelerationSobolev
+public import Euler.TimeLpStrongContinuity
 public import Euler.TransversePacketPairAmplitude
 set_option Elab.async true
 set_option backward.privateInPublic true

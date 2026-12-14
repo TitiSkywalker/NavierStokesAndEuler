@@ -1,6 +1,7 @@
 module
 public import NavierStokes.OutgoingSchedule
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import NavierStokes.MomentRepair
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

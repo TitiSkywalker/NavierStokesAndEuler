@@ -1,10 +1,12 @@
 module
 public import NavierStokes.PhaseJetBounds
-public import NavierStokes.WeightedClasses
-public import NavierStokes.WeightedQuotients
+import NavierStokes.WeightedClasses
+public import NavierStokes.JointODE
+import NavierStokes.WeightedODEJets
 public import NavierStokes.PartitionedCovariance
-public import NavierStokes.CurlClassBounds
-public import NavierStokes.SignedCovariance
+import NavierStokes.GraphCalculus
+import NavierStokes.SpatialCurl
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.GaussianTailFlat
 set_option Elab.async true
 set_option backward.privateInPublic true

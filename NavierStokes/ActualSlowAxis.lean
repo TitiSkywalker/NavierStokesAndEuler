@@ -1,7 +1,7 @@
 module
 public import NavierStokes.SlowRecursion
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.ActivationHolomorphic
-public import NavierStokes.TransitionRamp
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

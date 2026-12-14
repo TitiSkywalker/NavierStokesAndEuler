@@ -1,5 +1,17 @@
 module
 public import Euler.PacketCylinderSpatialInvariance
+public import Euler.AnglePrimitiveBounds
+public import Euler.AnglePrimitiveMap
+public import Euler.AnglePrimitiveSpatialRegularity
+public import Euler.AnglePrimitiveTranslation
+public import Euler.CompactParameterIntegral
+public import Euler.CylinderLocalSupport
+public import Euler.CylinderPathProductSupport
+public import Euler.CylinderRawSupport
+public import Euler.PacketCylinderFieldSupport
+public import Euler.PacketCylinderKnownJets
+public import Euler.PacketPeriodicPotential
+public import Euler.PacketPiola
 public import Euler.PacketCylinderCoefficientData
 set_option Elab.async true
 set_option backward.privateInPublic true

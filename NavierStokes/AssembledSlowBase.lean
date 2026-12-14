@@ -1,11 +1,29 @@
 module
 public import NavierStokes.GlobalSlowProfiles
+public import NavierStokes.SlowBorelBase
 public import NavierStokes.ParametricRadialExtension
-public import NavierStokes.ModulatedHistories
-public import NavierStokes.ModulatedCone
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.AEMeasurable
+import Mathlib.Probability.Kernel.Defs
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import Mathlib.Topology.Algebra.NonUnitalStarAlgebra
+import Mathlib.Topology.Algebra.StarSubalgebra
+import Mathlib.Analysis.Normed.Field.UnitBall
+import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
+import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
+import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lp
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.Algebra.NonUnitalAlgebra
+import Mathlib.Topology.ContinuousMap.Polynomial
+import NavierStokes.ActivationStocks
+import NavierStokes.FiveProfileMoments
+import NavierStokes.ShapeTransition
 public import NavierStokes.ReservedPatches
 public import NavierStokes.NominalProfile
-public import NavierStokes.ActualSlowAxis
+import NavierStokes.ActualSlowAxis
 public import NavierStokes.NaturalCoefficientBridge
 set_option Elab.async true
 set_option backward.privateInPublic true

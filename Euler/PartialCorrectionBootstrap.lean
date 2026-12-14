@@ -2,6 +2,7 @@ module
 public import Euler.CorrectionEnergyBootstrap
 public import Euler.CorrectionBudgetRestriction
 public import Euler.CorrectionContinuation
+public import Euler.IntegralEnergyBootstrap
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

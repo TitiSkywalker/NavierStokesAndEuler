@@ -1,6 +1,8 @@
 module
 public import Euler.ParentPacketScaledBounds
 public import Euler.PacketShortTimePhysicalGrowth
+public import Euler.PacketShortTimePropagator
+public import Euler.ShortTimeLinearGrowth
 public import Euler.PacketCommonRadius
 set_option Elab.async true
 set_option backward.privateInPublic true

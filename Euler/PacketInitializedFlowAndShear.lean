@@ -3,6 +3,7 @@ public import Euler.PacketLiftedFlowData
 public import Euler.PacketWeightedPhysicalErrors
 public import Euler.PacketGraphFlowFieldBounds
 public import Euler.PacketGraphFlowSupBounds
+public import Euler.PhysicalGraphFlowSupBounds
 public import Euler.PacketExactGlobalChoice
 public import Euler.PacketInitializedTimeBounds
 public import Euler.PacketLiftedSmallness

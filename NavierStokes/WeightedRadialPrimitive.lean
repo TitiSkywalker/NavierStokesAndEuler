@@ -1,7 +1,12 @@
 module
 public import NavierStokes.FlatPrimitiveFactor
-public import NavierStokes.ParametricFlatFactor
-public import NavierStokes.UniformCone
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Topology.ContinuousMap.Ordered
+import Mathlib.Analysis.Normed.Operator.Prod
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import NavierStokes.UniformCone
 public import NavierStokes.RadialAlias
 public import NavierStokes.WeightedClasses
 set_option Elab.async true

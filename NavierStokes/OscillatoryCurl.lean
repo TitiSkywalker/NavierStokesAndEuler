@@ -1,9 +1,9 @@
 module
 public import NavierStokes.SpatialCurl
-public import NavierStokes.ResidualStability
-public import NavierStokes.CurlGeometry
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

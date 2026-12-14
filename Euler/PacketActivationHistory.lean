@@ -1,6 +1,32 @@
 module
-public import Euler.PacketPrimaryUncut
-public import Euler.TransverseActivationSelection
+public import Euler.CylinderEndpointLabels
+import Euler.MeanGradientTestSpace
+import Euler.TransverseEndpointUniqueness
+public import Euler.TransversePacketHistoryData
+import Mathlib.Algebra.Lie.Basic
+import Mathlib.Analysis.ODE.PicardLindelof
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.AEMeasurable
+import Mathlib.RingTheory.MvPowerSeries.Basic
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.ReduceModChar
+import Euler.CylinderEndpointData
+import Euler.TransversePacketData
+import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
+import Euler.TransverseActivationSelection
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

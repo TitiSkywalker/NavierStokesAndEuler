@@ -1,5 +1,11 @@
 module
 public import Euler.SobolevDriftNorm
+public import Euler.H5RealCylinderAlgebra
+public import Euler.H6NonlinearPressure
+public import Euler.HeatAllOrders
+public import Euler.LiftedTransportComponents
+public import Euler.SobolevTransport
+public import Euler.UnshiftedPressure
 public import Euler.PacketCylinderFieldAdvection
 set_option Elab.async true
 set_option backward.privateInPublic true

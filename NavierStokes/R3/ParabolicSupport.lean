@@ -1,5 +1,8 @@
 module
-public import NavierStokes.R3.SpatialSupportScaling
+public import NavierStokes.R3.ProblemStatement
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import NavierStokes.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

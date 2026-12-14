@@ -1,7 +1,8 @@
 module
 public import NavierStokes.PositiveAxisExistence
-public import NavierStokes.RegularSingularIntegral
-public import NavierStokes.CompactHolomorphicFamily
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Covering.Besicovitch
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

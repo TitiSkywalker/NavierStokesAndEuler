@@ -1,6 +1,10 @@
 module
 public import NavierStokes.R3.ComparisonCutoffs
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import NavierStokes.R3.WeightedSobolev
+import NavierStokes.R3.LpNormTools
+import NavierStokes.R3.WeightedInterpolation
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

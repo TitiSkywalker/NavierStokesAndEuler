@@ -1,5 +1,6 @@
 module
 public import NavierStokes.ActivationStocks
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import NavierStokes.ReferenceJetBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

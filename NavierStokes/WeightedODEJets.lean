@@ -1,6 +1,6 @@
 module
 public import NavierStokes.SmoothPathFamily
-public import NavierStokes.ViscousPropagator
+import NavierStokes.ViscousPropagator
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

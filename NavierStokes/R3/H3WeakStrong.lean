@@ -1,5 +1,6 @@
 module
-public import NavierStokes.R3.H3Energy
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.R3.H3UniformApproximation
 public import NavierStokes.R3.H3StrongSolution
 set_option Elab.async true
 set_option backward.privateInPublic true

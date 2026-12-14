@@ -1,7 +1,18 @@
 module
 public import Euler.ClassicalBridge
+public import Mathlib
 public import Euler.TruncationFamily
+public import Euler.HilbertCoerciveGevrey
+public import Euler.MeanBoundaryTranslation
+public import Euler.MeanCoefficientTime
+public import Euler.MeanCutoffTaylor
+public import Euler.OperatorGevreyCalculus
+public import Euler.SmoothPathSuperposition
+public import Euler.TimeLpMap
+public import Euler.TransverseVariationalOperator
 public import Euler.TruncationFamilySmooth
+public import Euler.FlowEscapeBound
+public import Euler.RadialPotentialL2
 public import Euler.CompactSmoothTimeField
 set_option Elab.async true
 set_option backward.privateInPublic true

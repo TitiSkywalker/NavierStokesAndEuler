@@ -1,7 +1,12 @@
 module
 public import NavierStokes.R3.HeatKernelCancellation
-public import NavierStokes.R3.PairedKernelBound
-public import NavierStokes.R3.RadialKernelBounds
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import NavierStokes.R3.PairedKernelBound
+import NavierStokes.R3.RadialKernelBounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Topology.ContinuousMap.Ordered
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

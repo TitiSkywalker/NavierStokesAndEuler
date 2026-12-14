@@ -1,8 +1,9 @@
 module
 public import Euler.DriftViscousCorrectionFamily
-public import Euler.GevreyStabilityBudget
-public import Euler.GevreyFamilyCompactness
-public import Euler.GevreyEnergyPathLimit
+import Euler.GevreyStabilityBudget
+import Euler.GevreyFamilyCompactness
+import Euler.SobolevCauchyInterpolation
+import Euler.GevreyEnergyPathLimit
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

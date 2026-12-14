@@ -1,5 +1,6 @@
 module
 public import Euler.PacketContinuousInverse
+import Euler.TransverseVariationalInverse
 public import Euler.AllOrderDriftPressure
 set_option Elab.async true
 set_option backward.privateInPublic true

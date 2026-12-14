@@ -1,6 +1,6 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Positivity.Finset
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

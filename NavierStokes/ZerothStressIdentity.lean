@@ -1,5 +1,10 @@
 module
 public import NavierStokes.AssembledSlowBase
+import Mathlib.Algebra.Polynomial.Module.Basic
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

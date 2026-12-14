@@ -1,7 +1,18 @@
 module
-public import NavierStokes.PhysicalCopyBounds
-public import NavierStokes.SimilarityApproach
-public import NavierStokes.TailGaugePotential
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+public import NavierStokes.PhysicalWaveSum
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import NavierStokes.CommonCoverSolve
+import NavierStokes.LocalAxisymmetricResidual
+import NavierStokes.PhysicalCoordinateBounds
+import NavierStokes.PrimaryPulseBounds
+import NavierStokes.ReservedPatches
+import NavierStokes.SimilarityHomogeneity
+import NavierStokes.SimilarityApproach
+public import NavierStokes.SlowBaseEndpoint
+import NavierStokes.EndpointCoordinates
+import NavierStokes.FinalSlowBase
+import NavierStokes.JointResidualLimits
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

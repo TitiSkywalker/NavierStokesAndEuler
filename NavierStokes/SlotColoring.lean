@@ -1,5 +1,6 @@
 module
-public import NavierStokes.SlotGeometry
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 set_option Elab.async true
 set_option backward.privateInPublic true

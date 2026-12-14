@@ -1,6 +1,8 @@
 module
-public import Euler.GlobalInviscidGevrey
-public import Euler.InviscidCorrectionCompatibility
+public import Euler.CorrectionEnergyData
+public import Euler.CorrectionLowerData
+import Euler.GevreyGrowthBudget
+import Euler.NonlinearEnergyConstants
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

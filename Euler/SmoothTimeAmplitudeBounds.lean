@@ -1,5 +1,10 @@
 module
 public import Euler.SmoothTimeAmplitudeScaling
+public import Euler.EulerSpatialRescaling
+public import Euler.PacketPhysicalEulerTransform
+public import Euler.SmoothPathSuperposition
+public import Euler.SmoothTimeSuperposition
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Euler.PhysicalGraphGevrey
 set_option Elab.async true
 set_option backward.privateInPublic true

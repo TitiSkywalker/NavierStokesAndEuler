@@ -1,9 +1,8 @@
 module
-public import NavierStokes.ResidualCalculus
-public import NavierStokes.ResidualRegularity
+import NavierStokes.ResidualCalculus
+import NavierStokes.ResidualRegularity
 public import NavierStokes.SpatialCurl
-public import NavierStokes.JetBounds
-public import NavierStokes.Flatness
+import NavierStokes.JetBounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

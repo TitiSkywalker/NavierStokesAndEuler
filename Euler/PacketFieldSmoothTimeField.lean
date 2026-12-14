@@ -1,7 +1,15 @@
 module
 public import Euler.CylinderSmoothTimeField
+public import Euler.FinitePathTensor
+public import Euler.LpDerivativeBundling
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.LpMultilinearBundling
+public import Euler.SmoothPathSuperposition
+public import Euler.SmoothTimeSuperposition
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Euler.PacketFieldTensorBounds
 public import Euler.SmoothTimeFieldAlgebra
+public import Euler.SmoothTimeFieldLinear
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

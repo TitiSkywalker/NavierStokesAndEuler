@@ -1,5 +1,7 @@
 module
 public import Euler.ComparatorTimeShift
+public import Euler.ClassicalBridge
+public import Mathlib
 public import Euler.EvolutionTimeShift
 public import Euler.OrdinaryEulerUniqueness
 set_option Elab.async true

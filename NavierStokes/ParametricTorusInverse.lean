@@ -1,6 +1,8 @@
 module
 public import NavierStokes.SmoothFourierData
-public import NavierStokes.RadialAlias
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import NavierStokes.RadialAlias
+import Mathlib.Data.Nat.Choose.Multinomial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

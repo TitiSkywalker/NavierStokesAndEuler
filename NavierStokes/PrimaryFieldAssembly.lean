@@ -1,5 +1,6 @@
 module
 public import NavierStokes.PrimaryPulseBounds
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.LinearWaveBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

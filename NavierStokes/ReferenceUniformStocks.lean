@@ -1,6 +1,6 @@
 module
 public import NavierStokes.ReferenceUniformJets
-public import NavierStokes.ClosedIntervalJetAlgebra
+import NavierStokes.ClosedIntervalJetAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

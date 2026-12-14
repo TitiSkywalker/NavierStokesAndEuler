@@ -1,5 +1,6 @@
 module
 public import NavierStokes.PhysicalGraphBounds
+import Mathlib.MeasureTheory.Covering.Besicovitch
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

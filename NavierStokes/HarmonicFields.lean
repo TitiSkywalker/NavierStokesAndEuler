@@ -1,6 +1,8 @@
 module
 public import NavierStokes.HarmonicCalculus
-public import NavierStokes.MeanResidual
+import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true

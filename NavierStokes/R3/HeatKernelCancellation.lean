@@ -1,5 +1,12 @@
 module
-public import NavierStokes.R3.ComparisonSetup
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+public import Mathlib.MeasureTheory.Integral.Prod
+public import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.BoxIntegral.Partition.Basic
+import Mathlib.MeasureTheory.Function.LpSeminorm.Prod
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import NavierStokes.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

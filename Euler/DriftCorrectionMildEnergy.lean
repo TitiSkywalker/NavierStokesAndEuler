@@ -1,5 +1,7 @@
 module
 public import Euler.DriftCorrectionEnergyBound
+public import Euler.CorrectionEnergyRestriction
+import Euler.MildMajorantEnergy
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

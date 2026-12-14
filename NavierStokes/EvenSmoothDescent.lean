@@ -1,8 +1,16 @@
 module
 public import NavierStokes.SmoothParameterIntegral
 public import NavierStokes.SmoothCutoffs
-public import Mathlib.Analysis.Calculus.FDeriv.Extend
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Extend
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.MeasureTheory.Covering.Differentiation
+import Mathlib.MeasureTheory.Integral.Bochner.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Bochner.VitaliCaratheodory
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

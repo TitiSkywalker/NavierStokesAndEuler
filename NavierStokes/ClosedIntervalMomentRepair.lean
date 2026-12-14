@@ -1,8 +1,6 @@
 module
 public import NavierStokes.ClosedIntervalCk
-public import NavierStokes.MomentRepairPicard
-public import NavierStokes.QuadraticLinearization
-public import NavierStokes.SmoothQuadraticBranch
+import Mathlib.Data.Nat.Choose.Multinomial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

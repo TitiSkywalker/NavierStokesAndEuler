@@ -1,5 +1,10 @@
 module
-public import Euler.AllOrderDriftBudget
+public import Euler.AllOrderCorrectionData
+import Euler.EnergyMetricPaths
+import Euler.GevreyUniformConstants
+import Euler.H6PressureConstants
+import Euler.GlobalInviscidGevrey
+import Euler.InviscidCorrectionCompatibility
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

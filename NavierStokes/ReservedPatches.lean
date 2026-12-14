@@ -1,5 +1,6 @@
 module
 public import NavierStokes.HeatedOutgoing
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
 public import NavierStokes.FiveProfileMoments
 set_option Elab.async true
 set_option backward.privateInPublic true

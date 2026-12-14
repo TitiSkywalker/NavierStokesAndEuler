@@ -1,6 +1,7 @@
 module
 public import NavierStokes.ActiveAnnulusWeight
 public import NavierStokes.ModulatedProfileAssembly
+public import NavierStokes.TerminalHistoryBridge
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

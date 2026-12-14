@@ -2,6 +2,11 @@ module
 public import Euler.TransversePacketPrimaryPaths
 public import Euler.CylinderEndpointParity
 public import Euler.TransversePacketParity
+public import Euler.AnglePrimitiveParity
+public import Euler.LinearDuhamelSymmetry
+public import Euler.PacketCylinderParity
+public import Euler.PacketPotentialParity
+public import Euler.TransversePacketCorrectorMean
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

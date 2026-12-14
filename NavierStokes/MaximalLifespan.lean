@@ -1,5 +1,7 @@
 module
 public import NavierStokes.PeriodicUniqueness
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

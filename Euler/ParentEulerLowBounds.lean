@@ -1,6 +1,7 @@
 module
 public import Euler.ParentEulerState
 public import Euler.PacketPhysicalLowBounds
+public import Euler.PacketPrimaryPressureShear
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,7 +1,8 @@
 module
 public import NavierStokes.PeriodicPaperSupport
 public import NavierStokes.R3.ParabolicDefinitions
-public import NavierStokes.R3.ParabolicSupport
+import Mathlib.Topology.ContinuousMap.Compact
+import NavierStokes.R3.ParabolicSupport
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

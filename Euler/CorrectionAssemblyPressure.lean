@@ -1,5 +1,7 @@
 module
-public import Euler.CorrectionAssemblyCommon
+public import Euler.CorrectionAssemblyCompatibility
+import Euler.CorrectionSourceRestriction
+import Euler.CorrectionAssemblyData
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

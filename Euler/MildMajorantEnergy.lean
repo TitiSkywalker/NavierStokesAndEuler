@@ -1,6 +1,7 @@
 module
-public import Euler.PDEMajorantLimit
+import Euler.PDEMajorantLimit
 public import Euler.RegularizedMetricPaths
+public import Euler.TransportL2Time
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

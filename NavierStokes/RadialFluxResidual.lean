@@ -1,7 +1,7 @@
 module
 public import NavierStokes.AxisymmetricResidual
-public import NavierStokes.LocalAxisymmetricResidual
-public import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Inv
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

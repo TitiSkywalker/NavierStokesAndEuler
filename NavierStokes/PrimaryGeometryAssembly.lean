@@ -1,5 +1,7 @@
 module
 public import NavierStokes.FinalSlowBase
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+public import NavierStokes.AlignedProfileSpectralCone
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

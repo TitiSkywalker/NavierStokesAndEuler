@@ -1,6 +1,5 @@
 module
 public import NavierStokes.SimilarityProfile
-public import NavierStokes.Scaling
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,5 +1,6 @@
 module
 public import NavierStokes.R3CompactCandidate
+public import Mathlib
 public import NavierStokes.ActualCandidateAssembly
 set_option Elab.async true
 set_option backward.privateInPublic true

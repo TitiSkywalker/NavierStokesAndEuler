@@ -1,7 +1,6 @@
 module
 public import Euler.SmoothFlowAcceleration
-public import Euler.SmoothFlowJacobian
-public import Euler.SmoothPathJoint
+import Euler.SmoothPathJoint
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

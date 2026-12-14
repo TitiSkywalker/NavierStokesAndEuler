@@ -1,6 +1,10 @@
 module
 public import Euler.InviscidCorrectionParity
-public import Euler.CorrectionAssemblyRealizations
+import Euler.ClassicalPressureCurl
+public import Euler.CorrectionAssemblyCommon
+import Euler.ClassicalDivergence
+import Euler.CorrectionAssemblyCompatibility
+import Euler.SobolevJointEvaluation
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

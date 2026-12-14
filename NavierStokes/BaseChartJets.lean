@@ -1,7 +1,15 @@
 module
 public import NavierStokes.BasePhaseGeometry
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.SlowBorelBase
-public import NavierStokes.ConstructedSlowBase
+import Mathlib.Algebra.Polynomial.Module.Basic
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import NavierStokes.NaturalCore
+import Mathlib.Algebra.Polynomial.Module.AEval
+import NavierStokes.BlowupImplication
+import NavierStokes.NaturalProfile
 public import NavierStokes.PositiveRepresentatives
 set_option Elab.async true
 set_option backward.privateInPublic true

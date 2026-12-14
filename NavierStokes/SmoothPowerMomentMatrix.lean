@@ -1,6 +1,12 @@
 module
-public import NavierStokes.PowerMomentMatrix
-public import NavierStokes.ParametricRephase
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Integral.Average
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.MeasureTheory.Covering.Differentiation
 public import Mathlib.Analysis.Matrix.Normed
 set_option Elab.async true
 set_option backward.privateInPublic true

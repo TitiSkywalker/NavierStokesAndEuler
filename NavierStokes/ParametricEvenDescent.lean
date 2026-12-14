@@ -1,6 +1,7 @@
 module
 public import NavierStokes.EvenSmoothDescent
-public import NavierStokes.ParametricRephase
+import NavierStokes.ParametricRephase
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

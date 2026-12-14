@@ -1,6 +1,12 @@
 module
-public import NavierStokes.PhysicalStageBounds
-public import NavierStokes.SharpPhysicalCopyBounds
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.ContinuousMap.Polynomial
+import NavierStokes.PhysicalGraphBounds
+import NavierStokes.SharpPhysicalCarrier
+import NavierStokes.SharpPhysicalPhase
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

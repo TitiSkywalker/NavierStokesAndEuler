@@ -1,5 +1,9 @@
 module
-public import Euler.PacketCylinderFieldProducts
+public import Euler.PacketCylinderField
+import Euler.CylinderCoveringDerivative
+import Euler.PacketProfileRecursion
+import Euler.SobolevProduct
+import Euler.SobolevWordBlocks
 public import Euler.AllOrderCorrectionData
 set_option Elab.async true
 set_option backward.privateInPublic true

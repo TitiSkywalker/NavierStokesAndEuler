@@ -1,5 +1,5 @@
 module
-public import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,9 @@
 module
 public import Euler.TransversePacketCorrectorOperator
+public import Euler.CylinderCoveringDerivative
+public import Euler.CylinderLocalSupport
+public import Euler.TransversePacketCorrectorMean
+public import Euler.TransversePacketCorrectorSupport
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

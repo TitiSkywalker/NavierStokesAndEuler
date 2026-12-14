@@ -1,6 +1,5 @@
 module
 public import NavierStokes.R3.H3PressureDistribution
-public import NavierStokes.R3.H3DivCurlFourier
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

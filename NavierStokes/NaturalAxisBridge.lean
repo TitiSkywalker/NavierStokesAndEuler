@@ -1,6 +1,7 @@
 module
 public import NavierStokes.AxisContraction
-public import NavierStokes.AxisEvaluationAlgebra
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import NavierStokes.AxisEvaluationAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

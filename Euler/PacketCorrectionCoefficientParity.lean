@@ -1,7 +1,15 @@
 module
 public import Euler.PacketCorrectionSourceData
 public import Euler.TransversePacketParity
+public import Euler.AnglePrimitiveParity
+public import Euler.CylinderLocalSupport
+public import Euler.LinearDuhamelSymmetry
+public import Euler.PacketPotentialParity
+public import Euler.TransversePacketCorrectorMean
+public import Euler.TransversePacketCorrectorSupport
 public import Euler.CorrectionAssemblyParity
+public import Euler.ClassicalDivergence
+public import Euler.CorrectionAssemblyRealizations
 public import Euler.PacketCylinderJetParity
 set_option Elab.async true
 set_option backward.privateInPublic true

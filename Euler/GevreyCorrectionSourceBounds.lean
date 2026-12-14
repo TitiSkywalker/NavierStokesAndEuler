@@ -1,8 +1,9 @@
 module
-public import Euler.GevreyNonlinearEstimate
-public import Euler.GevreyRadiusReduction
+import Euler.GevreyNonlinearEstimate
+import Euler.GevreyUniformConstants
+import Euler.GevreyRadiusReduction
 public import Euler.CorrectionEnergyData
-public import Euler.InviscidSobolevEvolution
+import Euler.InviscidSobolevEvolution
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

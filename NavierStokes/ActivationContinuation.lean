@@ -1,5 +1,6 @@
 module
 public import NavierStokes.ReferenceBounds
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.ActivationCone
 public import NavierStokes.TransitionRamp
 set_option Elab.async true

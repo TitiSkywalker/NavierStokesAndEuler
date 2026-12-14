@@ -1,7 +1,7 @@
 module
 
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 set_option Elab.async true

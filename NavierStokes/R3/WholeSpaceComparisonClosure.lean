@@ -1,7 +1,9 @@
 module
-public import NavierStokes.R3.WholeSpaceEnergyLimit
+import NavierStokes.R3.WholeSpaceEnergyLimit
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.MeasureTheory.Function.L2Space
 public import NavierStokes.R3.LocalizedFluxEstimates
-public import NavierStokes.R3.ComparisonYoung
+import NavierStokes.R3.ComparisonYoung
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

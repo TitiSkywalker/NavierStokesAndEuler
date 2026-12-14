@@ -1,6 +1,13 @@
 module
 public import NavierStokes.HarmonicFields
 public import NavierStokes.LinearWaveBounds
+public import NavierStokes.CurlGeometry
+public import NavierStokes.GaussianTailFlat
+public import NavierStokes.JointODE
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.ResidualStability
+public import NavierStokes.WeightedODEJets
 public import NavierStokes.CorrectionState
 set_option Elab.async true
 set_option backward.privateInPublic true

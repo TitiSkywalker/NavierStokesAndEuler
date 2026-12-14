@@ -1,7 +1,7 @@
 module
 public import NavierStokes.R3.HeatKernel
-public import NavierStokes.R3.GaussianMoments
-public import NavierStokes.R3.RieszTestOperators
+import NavierStokes.R3.GaussianMoments
+import NavierStokes.R3.RieszTestOperators
 public import NavierStokes.R3.RieszHeatRepresentation
 set_option Elab.async true
 set_option backward.privateInPublic true

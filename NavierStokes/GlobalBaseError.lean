@@ -1,7 +1,8 @@
 module
 public import NavierStokes.FinalSlowBase
-public import NavierStokes.SimilarityApproach
-public import NavierStokes.JointResidualLimits
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Topology.FiberBundle.Basic
+import NavierStokes.SimilarityApproach
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

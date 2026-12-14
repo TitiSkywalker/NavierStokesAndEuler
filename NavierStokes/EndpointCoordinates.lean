@@ -1,6 +1,8 @@
 module
 public import NavierStokes.PositiveRepresentatives
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 public import NavierStokes.SlowBorelBase
+import Mathlib.Data.Nat.Choose.Multinomial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

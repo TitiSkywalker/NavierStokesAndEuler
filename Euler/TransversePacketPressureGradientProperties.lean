@@ -1,8 +1,17 @@
 module
 public import Euler.TransversePacketPressureGradient
 public import Euler.TransversePacketPressureParity
+public import Euler.AnglePrimitiveParity
+public import Euler.CylinderLocalSupport
+public import Euler.CylinderScalarParity
+public import Euler.LinearDuhamelSymmetry
+public import Euler.PacketCylinderParity
+public import Euler.PacketPotentialParity
+public import Euler.TransversePacketCorrectorMean
+public import Euler.TransversePacketCorrectorSupport
 public import Euler.PacketCylinderPressureLocality
 public import Euler.PacketCylinderFieldSupport
+public import Euler.CylinderPathProductSupport
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

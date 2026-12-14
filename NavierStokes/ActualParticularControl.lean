@@ -1,6 +1,7 @@
 module
 public import NavierStokes.ParticularCopyBounds
 public import NavierStokes.ScaledTangentTransport
+public import NavierStokes.NormalScaling
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

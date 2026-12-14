@@ -1,5 +1,8 @@
 module
 public import NavierStokes.R3.ComparisonCutoffs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 set_option Elab.async true
 set_option backward.privateInPublic true

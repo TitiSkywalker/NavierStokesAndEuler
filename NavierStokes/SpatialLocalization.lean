@@ -1,9 +1,7 @@
 module
 public import NavierStokes.PeriodicLocalization
 public import NavierStokes.SolenoidalDiagonal
-public import NavierStokes.CylindricalResidual
-public import NavierStokes.ResidualRegularity
-public import NavierStokes.TimeLocalization
+import NavierStokes.AxisymmetricFields
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import Euler.ParentFrameReframe
 public import Euler.ParentPacketRestriction
 public import Euler.PacketNestedHorizons
+public import Euler.PacketSourceScaleGuards
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

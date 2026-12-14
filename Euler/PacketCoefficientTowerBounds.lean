@@ -1,6 +1,9 @@
 module
 public import Euler.PacketCoefficientTower
 public import Euler.CoefficientPathPressureBounds
+public import Euler.CoefficientPathWeightedBounds
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketTailBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

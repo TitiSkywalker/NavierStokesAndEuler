@@ -2,6 +2,7 @@ module
 public import Euler.PhysicalGraphFlowBounds
 public import Euler.SmoothL2GevreyCalculus
 public import Euler.SmoothFlowCoefficientPaths
+public import Euler.SmoothPathJoint
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

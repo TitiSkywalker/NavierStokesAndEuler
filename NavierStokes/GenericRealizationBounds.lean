@@ -1,5 +1,8 @@
 module
-public import NavierStokes.MixedFiniteBackground
+import NavierStokes.DiagonalResidual
+public import NavierStokes.MixedDiagonalSchedule
+import NavierStokes.CutStageEstimates
+import NavierStokes.ResidualStability
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

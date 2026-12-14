@@ -1,6 +1,11 @@
 module
 public import NavierStokes.FlatPrimitiveFactor
-public import NavierStokes.ParametricKernelBounds
+import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.ParametricKernelBounds
+import Mathlib.Data.Nat.Choose.Multinomial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

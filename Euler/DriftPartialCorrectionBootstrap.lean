@@ -1,6 +1,6 @@
 module
 public import Euler.DriftCorrectionBootstrap
-public import Euler.CorrectionContinuation
+import Euler.CorrectionContinuation
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,9 @@
 module
 public import NavierStokes.R3.H3Definitions
-public import NavierStokes.R3.H3CompactHelpers
+import NavierStokes.PeriodicUniqueness
+public import NavierStokes.R3.ProblemStatement
+import NavierStokes.R3.H3CompactHelpers
+import Mathlib.MeasureTheory.Covering.Besicovitch
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

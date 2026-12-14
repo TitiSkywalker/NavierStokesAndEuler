@@ -1,7 +1,14 @@
 module
 public import Euler.MeanCylinderSolenoidal
+public import Euler.ClassicalDivergence
+public import Euler.CylinderClassicalSolenoidal
 public import Euler.MeanPacketCylinderFields
 public import Euler.CylinderTerminalAmplitude
+public import Euler.CoerciveEndpointBounds
+public import Euler.CylinderEndpointRegularity
+public import Euler.TimeH1WeakPairing
+public import Euler.TransverseEndpointDifference
+public import Euler.TransverseEndpointUniqueness
 public import Euler.SmoothL2Gevrey
 set_option Elab.async true
 set_option backward.privateInPublic true

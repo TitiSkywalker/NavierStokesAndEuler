@@ -1,7 +1,9 @@
 module
 public import Euler.CorrectionEnergyBound
+import Euler.EnergyMetricPaths
+import Euler.H6PressureConstants
 public import Euler.GevreyGrowthBudget
-public import Euler.NonlinearEnergyConstants
+import Euler.NonlinearEnergyConstants
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

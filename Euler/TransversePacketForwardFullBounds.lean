@@ -2,6 +2,8 @@ module
 public import Euler.TransversePacketForwardNorms
 public import Euler.TransversePacketNormalBudget
 public import Euler.TransversePacketCorrectorBounds
+public import Euler.CylinderPotentialTimeWeight
+public import Euler.CylinderSlowCurlWeight
 public import Euler.TransversePacketPressureGradientBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

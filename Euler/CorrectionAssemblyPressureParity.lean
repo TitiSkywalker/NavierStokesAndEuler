@@ -1,6 +1,7 @@
 module
 public import Euler.CorrectionAssemblyParity
 public import Euler.CorrectionAssemblyReconstruction
+public import Euler.CorrectionAssemblyRealizations
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

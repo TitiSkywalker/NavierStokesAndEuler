@@ -1,5 +1,11 @@
 module
 public import NavierStokes.R3.ComparisonSetup
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.InnerProductSpace.ProdL2
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Function.L2Space
+import NavierStokes.PeriodicUniqueness
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

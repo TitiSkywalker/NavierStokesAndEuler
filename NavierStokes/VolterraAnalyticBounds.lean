@@ -1,7 +1,6 @@
 module
 public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import NavierStokes.AnalyticCoefficientBounds
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

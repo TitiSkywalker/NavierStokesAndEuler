@@ -1,7 +1,9 @@
 module
 public import NavierStokes.PartitionedCovariance
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+public import NavierStokes.FlatCovariance
 public import NavierStokes.WeightedQuotients
-public import NavierStokes.WeightedClasses
+import NavierStokes.WeightedClasses
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

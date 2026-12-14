@@ -1,5 +1,6 @@
 module
 public import NavierStokes.AssembledSlowBase
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

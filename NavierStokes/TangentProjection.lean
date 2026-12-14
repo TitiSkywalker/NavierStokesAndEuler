@@ -1,7 +1,15 @@
 module
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Normed.Group.Completion
+import Mathlib.Analysis.Normed.Module.Alternating.Basic
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+import Mathlib.Analysis.Normed.Lp.Matrix
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Topology.Algebra.Module.Alternating.Topology
+import Mathlib.Topology.MetricSpace.Completion
+import Mathlib.Util.Superscript
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

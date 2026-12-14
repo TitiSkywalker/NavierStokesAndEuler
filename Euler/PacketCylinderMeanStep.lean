@@ -2,6 +2,9 @@ module
 public import Euler.PacketCylinderHighMean
 public import Euler.MeanPacketCylinderFields
 public import Euler.MeanPacketContract
+public import Euler.MeanBoundaryReflection
+public import Euler.MeanPacketJets
+public import Euler.MeanPacketParity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

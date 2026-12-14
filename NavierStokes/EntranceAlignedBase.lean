@@ -1,7 +1,8 @@
 module
 public import NavierStokes.ConstructedSlowBase
-public import NavierStokes.ZerothStressIdentity
-public import NavierStokes.LeadingStressWeights
+public import NavierStokes.FirstOrderBaseEdge
+import NavierStokes.ZerothStressIdentity
+import NavierStokes.LeadingStressWeights
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

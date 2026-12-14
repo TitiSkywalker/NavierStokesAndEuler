@@ -1,7 +1,12 @@
 module
 public import Euler.StaticEulerCorrection
 public import Euler.ConstantEulerGraph
+public import Euler.CylinderPhysicalTensorDifference
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerTimeRestriction
 public import Euler.EulerTimeRescaling
+public import Euler.EulerSpatialRescaling
+public import Euler.PacketPhysicalEulerTransform
 public import Euler.PacketFieldGraphBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

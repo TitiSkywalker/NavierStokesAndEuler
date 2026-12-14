@@ -1,6 +1,14 @@
 module
 public import NavierStokes.HarmonicResidual
 public import NavierStokes.WaveInteractionBounds
+public import NavierStokes.CurlClassBounds
+public import NavierStokes.CurlGeometry
+public import NavierStokes.JointODE
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.ResidualStability
+public import NavierStokes.WeightedODEJets
 attribute [local simp] Finsupp.single_apply
 
 set_option Elab.async true

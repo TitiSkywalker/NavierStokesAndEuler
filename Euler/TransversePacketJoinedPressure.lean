@@ -1,6 +1,7 @@
 module
 public import Euler.TransversePacketJoinedField
 public import Euler.SourceCylinderPressureWeight
+public import Euler.SourceCylinderWeight
 public import Euler.PacketCylinderScalarGradientWeight
 public import Euler.ElapsedTimePathWeight
 set_option Elab.async true

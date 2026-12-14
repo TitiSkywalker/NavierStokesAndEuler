@@ -2,6 +2,13 @@ module
 public import Euler.GevreyInviscidEnergyCompactness
 public import Euler.CorrectionLimitEquation
 public import Euler.InviscidSobolevEvolution
+public import Euler.GevreyEnergyPathLimit
+public import Euler.GevreyFamilyCompactness
+public import Euler.InjectivePathDerivative
+public import Euler.SobolevCauchyInterpolation
+public import Euler.SobolevL2Stability
+public import Euler.SquaredMetricStability
+public import Euler.ViscousSourcePathLimit
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

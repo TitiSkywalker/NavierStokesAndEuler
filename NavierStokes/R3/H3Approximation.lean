@@ -1,6 +1,16 @@
 module
-public import NavierStokes.R3.CompactEnergy
-public import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Covering.Besicovitch
+public import NavierStokes.PeriodicUniqueness
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Covering.Differentiation
+import NavierStokes.PeriodicIntegration
+import Mathlib.MeasureTheory.Function.L2Space
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

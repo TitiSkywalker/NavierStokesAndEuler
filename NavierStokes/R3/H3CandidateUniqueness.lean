@@ -3,6 +3,11 @@ public import NavierStokes.R3.H3WeakStrong
 public import NavierStokes.R3.H3CandidateStrong
 public import NavierStokes.R3.H3PressureOrthogonality
 public import NavierStokes.R3.CompactComparisonBounds
+public import NavierStokes.R3.ComparisonFiniteEnergy
+public import NavierStokes.R3.H3CompactCurve
+public import NavierStokes.R3.H3DivCurlFourier
+public import NavierStokes.R3.H3Energy
+public import NavierStokes.R3.L2TimeDerivative
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

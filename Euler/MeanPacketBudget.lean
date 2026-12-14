@@ -1,6 +1,11 @@
 module
 public import Euler.MeanCylinderWordBounds
 public import Euler.MeanPacketPathEnvelope
+public import Euler.MeanAccelerationSobolev
+public import Euler.MeanBoundaryReflection
+public import Euler.MeanPacketConstraints
+public import Euler.MeanPacketZeroForcing
+public import Euler.MeanSourceTimeSobolev
 public import Euler.MeanPacketPressureForcing
 public import Euler.MeanPacketJets
 public import Euler.PacketCylinderCoefficientBounds

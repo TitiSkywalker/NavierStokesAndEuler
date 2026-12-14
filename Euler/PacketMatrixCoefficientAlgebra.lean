@@ -1,6 +1,8 @@
 module
 public import Euler.PacketCylinderCoefficientData
 public import Euler.CoefficientPathOrbit
+public import Euler.BoundedCoefficientJets
+public import Euler.MeanCoefficientPathJets
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

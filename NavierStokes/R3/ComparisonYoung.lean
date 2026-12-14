@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Positivity.Finset
 
 set_option Elab.async true
 set_option backward.privateInPublic true

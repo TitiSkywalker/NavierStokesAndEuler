@@ -3,6 +3,11 @@ public import NavierStokes.R3.H3Comparison
 public import NavierStokes.R3.SchwartzCompactApproximation
 public import Mathlib.Analysis.Distribution.TemperedDistribution
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import NavierStokes.R3.CompactEnergy
+public import NavierStokes.R3.CompactForceBound
+public import NavierStokes.R3.ComparisonSetup
+public import NavierStokes.R3.H3Approximation
+public import NavierStokes.R3.ScalarEnergyBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

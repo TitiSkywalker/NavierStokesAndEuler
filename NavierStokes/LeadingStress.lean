@@ -1,8 +1,12 @@
 module
-public import NavierStokes.ProfileHistories
-public import NavierStokes.SimilarityProfile
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.ProfileHistories
+import NavierStokes.SimilarityProfile
 public import NavierStokes.SlowDivergence
-public import NavierStokes.SlowExpansionResidual
+import NavierStokes.SlowExpansionResidual
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

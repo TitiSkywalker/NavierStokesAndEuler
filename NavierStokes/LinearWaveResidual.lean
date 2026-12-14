@@ -1,7 +1,8 @@
 module
 public import NavierStokes.HarmonicCalculus
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.CylindricalResidual
-public import NavierStokes.TangentProjection
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

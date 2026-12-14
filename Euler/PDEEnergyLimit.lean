@@ -2,6 +2,8 @@ module
 public import Euler.WeightedSobolevEnergy
 public import Euler.TimeLpPairing
 public import Euler.SobolevEnergyPaths
+public import Euler.TimeLpMap
+public import Euler.WeightedForcingTime
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

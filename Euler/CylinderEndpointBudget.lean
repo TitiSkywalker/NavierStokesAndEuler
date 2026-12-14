@@ -1,6 +1,32 @@
 module
-public import Euler.CylinderEndpointRegularity
-public import Euler.CylinderDirichletPhysicalBounds
+public import Euler.CylinderDirichletData
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Euler.FixedEvolutionRegularity
+import Euler.LpCylinderFullTime
+import Euler.LpOperatorFieldAlgebra
+import Euler.ParameterSobolevCoefficient
+import Euler.ParameterSobolevProductGevrey
+import Euler.TimeH1ReconstructionNaturality
+public import Euler.FixedEvolutionSobolev
+import Euler.TimeLpAccelerationSobolev
+import Euler.ContinuousAccelerationSobolev
+import Euler.MeanPathLpBlocks
+import Euler.TimeH1SobolevReconstruction
+import Euler.TransverseFixedSobolev
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

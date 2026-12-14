@@ -1,5 +1,12 @@
 module
-public import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Topology.Sets.Compacts
+public import NavierStokes.ProblemStatement
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Integral.Bochner.L1
+import Mathlib.Topology.QuasiSeparated
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,9 @@
 module
-public import NavierStokes.GaussianTailFlat
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import NavierStokes.PhysicalGraphBounds
+import NavierStokes.PulseGrowth
 public import NavierStokes.CommonCoverClass
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

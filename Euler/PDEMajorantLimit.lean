@@ -1,6 +1,6 @@
 module
 public import Euler.PDESubintervalEnergyLimit
-public import Euler.WeightedSobolevMajorant
+import Euler.WeightedSobolevMajorant
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

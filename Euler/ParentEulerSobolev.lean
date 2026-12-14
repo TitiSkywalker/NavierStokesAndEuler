@@ -1,6 +1,7 @@
 module
 public import Euler.ParentEulerState
 public import Euler.SmoothEulerEvolution
+public import Euler.SmoothFieldSobolevTime
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

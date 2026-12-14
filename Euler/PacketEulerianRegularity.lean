@@ -1,5 +1,13 @@
 module
 public import Euler.PacketSourceSmoothField
+public import Euler.ContinuousInverseDerivative
+public import Euler.InverseMapJetContinuity
+public import Euler.MeanTimeTranslation
+public import Euler.PacketParentFlowDifferentiation
+public import Euler.PacketVolumeDivergence
+public import Euler.SmoothL2CoefficientPath
+public import Euler.TimeLpStrongContinuity
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
 public import Euler.PacketPhysicalFieldTower
 set_option Elab.async true
 set_option backward.privateInPublic true

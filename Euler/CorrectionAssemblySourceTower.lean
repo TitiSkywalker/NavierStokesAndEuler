@@ -1,6 +1,7 @@
 module
 public import Euler.AllOrderDriftCorrection
-public import Euler.AllOrderDriftPressure
+import Euler.CorrectionViscosityStability
+import Euler.InviscidSobolevEvolution
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,7 @@
 module
 public import Euler.TransversePacketJoinedSupport
 public import Euler.TransversePacketCorrectorOperator
+public import Euler.TransversePacketCorrectorMean
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

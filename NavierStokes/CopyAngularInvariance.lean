@@ -1,7 +1,7 @@
 module
 public import NavierStokes.CopySolveCompatibility
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.LinearWaveBounds
-public import NavierStokes.HarmonicFields
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

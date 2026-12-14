@@ -1,8 +1,13 @@
 module
 public import NavierStokes.StressAlgebra
-public import NavierStokes.SmoothParameterIntegral
+import NavierStokes.SmoothParameterIntegral
 public import NavierStokes.ParametricFlatFactor
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Topology.ContinuousMap.Ordered
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

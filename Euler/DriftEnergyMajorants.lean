@@ -1,5 +1,8 @@
 module
-public import Euler.CorrectionEnergyScalar
+public import Euler.CorrectionEnergyMajorants
+public import Euler.TimeLpSubintervalBound
+import Euler.CorrectionEnergyData
+import Euler.PDESubintervalEnergyLimit
 public import Euler.DriftCorrectionBudget
 public import Euler.DriftEnergyConstants
 set_option Elab.async true

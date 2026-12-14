@@ -1,7 +1,8 @@
 module
 public import Euler.AllOrderDriftFinite
+import Euler.CorrectionViscosityStability
+import Euler.InviscidSobolevEvolution
 public import Euler.CorrectionAssemblyRealizations
-public import Euler.CorrectionAssemblyTime
 public import Euler.CorrectionAssemblyParity
 set_option Elab.async true
 set_option backward.privateInPublic true

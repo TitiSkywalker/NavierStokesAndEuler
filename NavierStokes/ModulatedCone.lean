@@ -1,6 +1,7 @@
 module
-public import NavierStokes.ParametricModulation
-public import NavierStokes.StressActivation
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import NavierStokes.ParametricModulation
+import NavierStokes.StressActivation
 public import NavierStokes.ModulatedStockBounds
 public import NavierStokes.ModulatedHistories
 set_option Elab.async true

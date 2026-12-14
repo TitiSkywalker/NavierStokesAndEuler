@@ -1,5 +1,8 @@
 module
 public import Euler.PacketRadiusCostPolynomial
+public import Euler.PacketInitializedCanonicalRadius
+public import Euler.PacketParentTransverseCosts
+public import Euler.PolynomialCostMajorant
 public import Euler.PacketParentMeanBudget
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,6 +1,13 @@
 module
 public import Euler.SmoothTimeFieldLinear
+public import Euler.SmoothPathSuperposition
+public import Euler.SmoothTimeSuperposition
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Euler.LiftedTransportTrace
+public import Euler.FieldTowerRepresentative
+public import Euler.GlobalInviscidGevrey
+public import Euler.InviscidCorrectionCompatibility
+public import Euler.InviscidDifferencePDE
 public import Euler.PacketNormalDriftBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

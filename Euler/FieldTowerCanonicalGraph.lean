@@ -1,6 +1,8 @@
 module
-public import Euler.FieldTowerGraphDerivative
-public import Euler.FieldTowerTimeRestriction
+public import Euler.FieldTowerGraph
+import Euler.AllOrderCorrectionData
+import Euler.CylinderGraphPath
+public import Euler.FieldTowerRepresentative
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

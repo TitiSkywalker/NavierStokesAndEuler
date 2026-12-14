@@ -1,5 +1,10 @@
 module
 public import Euler.BoundedFieldPullback
+public import Euler.MeanBoundaryTranslation
+public import Euler.MeanCoefficientTime
+public import Euler.MeanCutoffTaylor
+public import Euler.SmoothPathSuperposition
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 public import Euler.BoundedFieldMultilinear
 set_option Elab.async true
 set_option backward.privateInPublic true

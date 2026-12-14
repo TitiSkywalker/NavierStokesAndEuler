@@ -1,6 +1,9 @@
 module
-public import NavierStokes.TransitionRamp
-public import NavierStokes.SharpPhaseJetAlgebra
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.NaturalEntrance
+import NavierStokes.ReferencePath
+import NavierStokes.NaturalProfile
+import NavierStokes.ProfileHistories
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

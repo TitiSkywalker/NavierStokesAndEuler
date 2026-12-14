@@ -2,6 +2,9 @@ module
 public import Euler.OrdinarySmoothWords
 public import Euler.OrdinarySobolevL4
 public import Euler.GevreyProductLp
+public import Euler.GevreyComposition
+public import Euler.GevreyCompositionLp
+public import Euler.VolumeSobolevComposition
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

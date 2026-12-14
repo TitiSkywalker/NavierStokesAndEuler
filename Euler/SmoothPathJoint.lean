@@ -1,6 +1,23 @@
 module
 public import Euler.SmoothPathTimeJets
 public import Mathlib.Analysis.Calculus.FDeriv.Partial
+public import Euler.LpDerivativeBundling
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.LpMultilinearBundling
+public import Euler.TimeLpMap
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Distribution.Sobolev
+public import Mathlib.Analysis.Fourier.Convolution
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import Mathlib.Tactic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

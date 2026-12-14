@@ -1,8 +1,10 @@
 module
 public import NavierStokes.SignedCovariance
+public import NavierStokes.FlatZeroExtension
 public import NavierStokes.SignedStressPrimitive
 public import NavierStokes.PrimaryPulseBounds
 public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.SimilarityHomogeneity
 public import NavierStokes.ErrorHarmonics
 set_option Elab.async true
 set_option backward.privateInPublic true

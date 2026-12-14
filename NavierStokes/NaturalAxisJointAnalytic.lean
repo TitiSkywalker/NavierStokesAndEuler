@@ -1,6 +1,19 @@
 module
 public import NavierStokes.AxisJointAnalytic
 public import NavierStokes.NaturalEntrance
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.MeasureTheory.Integral.ExpDecay
+public import Mathlib.Topology.ContinuousMap.Units
+public import Mathlib.Topology.MetricSpace.Contracting
+public import NavierStokes.AxisAnalyticRadialSeries
+public import NavierStokes.AxisEvaluationAlgebra
+public import NavierStokes.HolomorphicFamilyAnalytic
+public import NavierStokes.ParametricKernelBounds
+public import NavierStokes.ProfileHistories
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

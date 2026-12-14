@@ -1,6 +1,28 @@
 module
-public import NavierStokes.WeightedQuotients
-public import NavierStokes.ParametricFlatFactor
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import NavierStokes.FlatCutoff
+import Mathlib.Algebra.Polynomial.Degree.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.Analysis.Normed.Operator.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.MeasureTheory.Measure.Stieltjes
+import Mathlib.Topology.Algebra.Module.ClosedSubmodule
+import Mathlib.Topology.ContinuousMap.Ordered
+import Mathlib.Topology.Instances.Matrix
+import NavierStokes.ParametricKernelBounds
+import Mathlib.Analysis.InnerProductSpace.Defs
+import Mathlib.Analysis.Normed.Lp.ProdLp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.MeasureTheory.Covering.Differentiation
+import Mathlib.Topology.Order.LeftRightLim
+import NavierStokes.FlatKernelBounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

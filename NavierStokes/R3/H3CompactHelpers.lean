@@ -1,5 +1,14 @@
 module
-public import NavierStokes.R3.ViscousEnergyBalance
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.PeriodicUniqueness
+import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Covering.Differentiation
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import NavierStokes.PeriodicIntegration
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

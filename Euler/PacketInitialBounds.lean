@@ -3,6 +3,7 @@ public import Euler.PacketInitialFields
 public import Euler.PacketFiniteCoarseBounds
 public import Euler.PacketFiniteSumBounds
 public import Euler.PacketFiniteFrequencyBounds
+public import Euler.PacketExponentialTail
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

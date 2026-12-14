@@ -1,7 +1,9 @@
 module
 public import NavierStokes.R3.WholeSpaceComparisonClosure
-public import NavierStokes.R3.PressureFlux
-public import NavierStokes.R3.CompactComparisonBounds
+import NavierStokes.R3.PressureFlux
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import NavierStokes.R3.CompactComparisonBounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

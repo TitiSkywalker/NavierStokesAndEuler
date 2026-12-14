@@ -3,6 +3,8 @@ public import Euler.MeanPacketCylinderFields
 public import Euler.CylinderSpatialMeanPath
 public import Euler.ParameterWordRestriction
 public import Euler.CylinderActionWords
+public import Euler.CylinderTranslationAdjoint
+public import Euler.MeanPathLpBlocks
 public import Euler.PacketCylinderFieldBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

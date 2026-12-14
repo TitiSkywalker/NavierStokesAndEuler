@@ -1,5 +1,8 @@
 module
-public import NavierStokes.GenericJetRateAlgebra
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.DiagonalResidual
+import NavierStokes.DiagonalJetBounds
+import NavierStokes.ResidualStability
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

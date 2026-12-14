@@ -1,5 +1,11 @@
 module
 public import NavierStokes.R3.H3WeakEmbedding
+public import Mathlib.MeasureTheory.Function.L2Space
+public import NavierStokes.R3.CompactEnergy
+public import NavierStokes.R3.CompactForceBound
+public import NavierStokes.R3.H3Approximation
+public import NavierStokes.R3.H3Embedding
+public import NavierStokes.R3.ScalarEnergyBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

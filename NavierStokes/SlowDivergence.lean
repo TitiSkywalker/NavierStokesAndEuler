@@ -1,5 +1,8 @@
 module
 public import NavierStokes.ProfileHistories
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Covering.Besicovitch
 public import NavierStokes.SimilarityProfile
 set_option Elab.async true
 set_option backward.privateInPublic true

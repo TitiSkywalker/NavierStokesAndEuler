@@ -1,5 +1,6 @@
 module
 public import Euler.OrdinaryMollifier
+public import Euler.IsometricActionDerivativeBound
 public import Euler.OrdinarySmoothingOperator
 set_option Elab.async true
 set_option backward.privateInPublic true

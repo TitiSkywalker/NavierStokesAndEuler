@@ -1,5 +1,6 @@
 module
 public import NavierStokes.NaturalEntrance
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.ReferencePath
 set_option Elab.async true
 set_option backward.privateInPublic true

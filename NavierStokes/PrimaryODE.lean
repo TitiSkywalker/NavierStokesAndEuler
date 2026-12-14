@@ -1,10 +1,12 @@
 module
-public import NavierStokes.MovingFrameODE
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import NavierStokes.MovingFrameODE
 public import NavierStokes.SmoothPathFamily
-public import NavierStokes.WeightedODEJets
-public import NavierStokes.PulseCovariance
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.ExpDecay
 public import NavierStokes.PhaseEstimates
-public import NavierStokes.JointODE
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
