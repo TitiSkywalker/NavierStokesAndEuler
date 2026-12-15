@@ -42,6 +42,16 @@ theorem linear_heat_rhs_sub {X Y Z : Type*} [NormedAddCommGroup X] [NormedSpace 
     L (ν • A (u-v)+(f-g)) = L (ν • A u+f)-L (ν • A v+g) := by
   rw [map_sub A, smul_sub, sub_add_sub_comm, map_sub L]
 
+
+instance _root_.instShortcutHSubContinuousMapClosedc3d5de (period : ℝ) [Fact (0 < period)] (T : ℝ) : HSub C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3)) := inferInstance
+
+
+instance _root_.instShortcutHSubContinuousMapClosedc97c8e (period : ℝ) [Fact (0 < period)] (T : ℝ) : HSub C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 1))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 1))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 1)) := inferInstance
+
 /-- The difference of two actual differentiated heat equations is the same linear equation with difference source. -/
 theorem first_derivative_difference (T : ℝ) (hT : 0 ≤ T) (ν : ℝ)
     (u v : C(Icc (0 : ℝ) T, SobolevSpace period 3))
